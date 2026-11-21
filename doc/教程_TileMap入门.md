@@ -54,6 +54,57 @@
 
 ---
 
+## 1.5 四个面板各管什么（**改错地方就会看到「只读」**）
+
+这是最容易卡住新手的地方。先记住这张表：
+
+| 你想改的东西 | 去哪个面板 / 在哪 | 具体例子 |
+|---|---|---|
+| 一张 PNG **怎么变成引擎里的资源**（压缩、mipmap、尺寸上限、修透明边） | **Import 面板**（文件系统里**单击**选中该 PNG 后出现） | 把 `Size Limit` 调小省显存 |
+| **资源对象自己的属性** | **Inspector**（右侧） | TileSet 的 `Tile Size`、AtlasSource 的 `Texture Region Size` |
+| **资源怎么被切成瓦片**（挂哪张图、切多大、有哪些瓦片） | **TileSet 面板**（底部；打开 `.tres` 后出现） | 添加 Atlas Source、点格子建瓦片 |
+| **场景里哪一格放哪块瓦片** | **TileMap 面板**（底部；选中 `TileMapLayer` 节点后出现） | 画 16×10 的地图 |
+
+### 为什么 PNG 在 Inspector 里总是「只读」
+
+因为对你来说 PNG 只是**源文件**，引擎真正加载的是**导入产物**：
+
+    pavedtile.png                            ← 源文件（1024×1024，你复制进工程的）
+         │  按 Import 面板里的参数处理（参数记在 pavedtile.png.import）
+         ▼
+    .godot/imported/pavedtile.png-xxx.ctex   ← 导入产物（本机实测 557 KB，引擎实际用的东西）
+
+`.ctex` 是「生成物」，所以它的属性不允许直接改 —— 要改的是**生成规则**（Import 面板），
+改完点面板底部的 **Reimport**，`.ctex` 会重新生成。
+
+> 这也解释了你为什么找不到 `Texture Region Size` 或看到只读：
+> **那个属性不在 PNG 上**，而是在 TileSet 内部的 **AtlasSource** 上；PNG 只是被 AtlasSource 引用的贴图。
+
+### 判断「我是不是改错地方了」的三个信号
+
+| 你看到的 | 说明 | 该怎么走 |
+|---|---|---|
+| 右侧显示 `CompressedTexture2D` 且属性灰掉/只读 | 你在看**导入资源**（PNG 本体） | 改切块规则 → 去 TileSet 面板选 source；改压缩 → 去 Import 面板 |
+| 底部没有 **TileSet** 标签 | 你没有打开任何 TileSet 资源 | 双击 `battle_tileset.tres`；或选中 `Ground` 改用 TileMap 面板 |
+| 有 TileSet 面板但找不到 `Texture Region Size` | 你选中的是 TileSet **根**，不是某个 source | 在面板**左侧**点选一个 source |
+
+### 什么时候才真的需要 Import 面板
+
+做关卡地图时**基本不需要**。只有这几种情况会进去：
+
+- 图片太大想省显存 → `Size Limit`
+- 贴图边缘有黑/白边 → `Fix Alpha Border`
+- 缩小后想更清晰 → 开 `Mipmaps`（并配合节点上的 `Texture Filter = Linear Mipmap`）
+- 想换压缩模式 → `Compress Mode`
+
+⚠️ 打开 Import 面板改完参数，**必须点面板底部的 `Reimport` 才生效**，不点等于没改。
+
+> 顺带纠正一个常见误解：**Godot 4 的「纹理过滤（Filter）」不在 Import 面板里**。
+> 它属于**节点**（`Sprite2D` / `TileMapLayer` 等 CanvasItem 的 `Texture Filter` 属性），
+> 或者项目设置里的全局默认值。
+
+---
+
 ## 2. 把地形纹理复制进工程（约 2 分钟）
 
 **为什么必须复制？** Godot 的 `res://` 根目录是 `game/`；
@@ -139,8 +190,11 @@
   如果图是 512×512，就填 512。
 - **点了格子但瓦片列表还是空的**：点面板里的
   **Create Tiles in Non-Transparent Texture Regions**（在非透明区域自动建瓦片）。
-- **图片发虚**：1024 缩到 32 会轻微模糊。想锐利些：把 `tile_size` 改成 64，
-  或在文件系统里选中该 PNG → Inspector → Filter 改 Nearest。
+- **图片发虚**：1024 缩到 32 会轻微模糊（引擎默认用线性过滤 Linear）。想锐利些：
+  1. 选中 `Ground`（TileMapLayer 节点）→ Inspector → **`Texture Filter`** 改成 **`Nearest`**（最直接）；
+  2. 或把 `tile_size` 改成 64（格子里容纳更多像素）；
+  3. 想全局生效：`项目 → 项目设置` 搜 `texture_filter`，把默认画布纹理过滤改成 Nearest。
+  ⚠️ 注意：**Godot 4 的「纹理过滤」不在 Import 面板里**（Import 管的是压缩、mipmap、尺寸上限这些）。
 
 ✅ **本步自检**：TileSet 面板左侧有 4 个 source，每个都含 1 块瓦片。
 
@@ -240,6 +294,7 @@
 | 涂不上去（点格子没反应） | 没选中瓦片 / 没选中 `Ground` | 先在右侧调色板点一块瓦片，再确认场景面板选中 `Ground` |
 | F6 一片漆黑 | 没有 Camera2D，或相机 `Enabled` 没勾 | 加相机，Position (256,160)、Zoom (2,2) |
 | 底部出现黄色警告提到 TileMap | 用了老节点 | 删掉，改用 `TileMapLayer` |
+| 右侧属性全是灰的、写着只读 | 你在看 **PNG 导入资源**，不是 TileSet 的 source | 见 §1.5：改切块要去 TileSet 面板选 source；改压缩去 Import 面板 |
 
 > 如果你看到的菜单措辞与我写的不完全一致（Godot 小版本会改文案），按**语义**找同类项即可。
 > 实在找不到就告诉我你在哪一步、看到什么，我换一种等价做法带你走。
