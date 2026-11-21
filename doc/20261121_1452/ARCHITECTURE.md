@@ -224,7 +224,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 26 个文件 | headless 断言套件（1010 项断言，全部是 `-s` 脚本测试） |
+| `tests/` | 29 个文件 | headless 断言套件（1097 项断言，全部是 `-s` 脚本测试） |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -351,6 +351,11 @@ ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──�
 | `MoveCommit` | `ui/battle/` | 构造可提交的 `MoveAction`（注入 `spend_ap`、落格回调同步寻路拓扑） | 不判断可达性、不自己扣 AP |
 | `ClickRouter` | `ui/battle/` | 纯判定「点这一格该做什么」（`CLEAR`/`SELECT_UNIT`/`TARGET_ENEMY`/`MOVE_TO`），返回 `Result` | 不改任何状态；不模拟输入即可断言 |
 | `AttackPreview` | `ui/battle/` | 一次开火的预判视图：摊平 `preview_volley()` + 补 AP 是否付得起；**探身推导只在这里写一次**（R-13） | 不复制任何公式（A-21）；不改状态、不消耗随机数/弹药 |
+| `AttackCommit` | `ui/battle/` | 构造可提交的 `AttackAction`（rng 用 `session.rng`、代价走 `ApEconomy`、`on_damage` 挂士气广播） | 不算公式；本轮 `allow_combo=false`（T-106 未做） |
+| `SkillCatalog` | `ui/battle/` | 技能栏的**唯一**声明处（10 项：id/图标/是否已实现/缺哪个任务）+ 纯判定 `availability()` | 不做行动、不改状态；未实现项必须带任务号 |
+| `SkillSlot` | `ui/battle/` | 一个技能按钮：36×36 图标 + 视觉置灰 | **不用 `Button.disabled`**（那样点击不触发，无法满足「置灰点击要打日志」A-27） |
+| `SkillBar` | `ui/battle/` | 按 `SkillCatalog` 摆 10 个按钮、按当前单位刷新可用性、转发 `skill_pressed` | 不认识任何战斗规则 |
+| `SkillCommit` | `ui/battle/` | 监视 / 换弹的行动构造器（`OverwatchAction`、`ReloadAction`） | 不判断可用性（那是 SkillCatalog）、不算公式 |
 | `BattleBoardView` | `ui/battle/` | 高亮画布（可达格两色 + 悬停/选中/目标描边） | 只画不读：状态全部由场景 `set_*` 推入 |
 | `AiActionSource` | `ui/battle/` | 薄适配器，包 `AiDriver`；`END_TURN` 映射成 false | 不含任何决策逻辑（A-22） |
 | `PlayerActionSource` | `ui/battle/` | 玩家意图队列：`push_action` / `request_end_turn` | 无待提交意图时返回 false（避免无 UI 时死锁），不猜 UI 存在 |

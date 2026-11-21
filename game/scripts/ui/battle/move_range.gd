@@ -9,9 +9,14 @@ extends RefCounted
 ##     其余                  → 记下步数与代价，再用 `ApEconomy.can_purchase(ap, cost)` 过一遍
 ##   16×10 = 160 格，单次 < 1ms。地图若变大再做「一次 BFS 出全范围」，届时单列任务。
 ##
-## AP 分档完全由 `ApEconomy.move_cost()` 决定，UI 里**不许**写死 1/2（R-27）：
-##   ONE_AP  = 步数 ≤ SPEED（收 1 AP，不结束回合）
-##   ALL_AP  = SPEED < 步数 ≤ 2×SPEED（收全部 AP 并结束回合）
+## AP 分档完全由 `ApEconomy.move_cost()` 决定，UI 里**不许**写死 1/2（R-27）。
+##
+## **颜色语义（2026-11-21 用户确认，对齐 XCOM）**：颜色回答的是「这一步会不会把我的 AP 用光」，
+## 而不是「这一步会不会结束回合」——这两件事并不等价：
+##   · 步数 ≤ SPEED 且 AP ≥ 2：收 1 AP、不结束回合 → 还剩 AP → **蓝**（ONE_AP）
+##   · 步数 ≤ SPEED 但 AP = 1：收 1 AP、不结束回合，**但 AP 会归零** → **黄/橙**（ALL_AP）
+##   · SPEED < 步数 ≤ 2×SPEED：收全部 AP 且结束回合 → **黄/橙**（ALL_AP）
+## 所以 `Tier.ALL_AP` 的名字读作「把 AP 用光」，不要读成「结束回合」。
 ##
 ## 不做：不改棋盘、不移动单位、不扣 AP（扣费只能走 UnitState.spend_ap，A-17）。
 
@@ -57,7 +62,9 @@ static func compute(
 				continue
 			out._steps[cell] = steps
 			out._costs[cell] = cost
-			out._tiers[cell] = Tier.ALL_AP if cost.ends_turn else Tier.ONE_AP
+			# 用光 AP 的两种情形：动作本身就消耗全部（ends_turn），或者 AP 只够付这一笔。
+			var drains_all_ap: bool = cost.ends_turn or (cost.ap > 0 and cost.ap >= p_ap)
+			out._tiers[cell] = Tier.ALL_AP if drains_all_ap else Tier.ONE_AP
 	return out
 
 

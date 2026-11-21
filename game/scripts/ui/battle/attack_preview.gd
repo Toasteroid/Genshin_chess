@@ -30,6 +30,12 @@ var attacker_id: int = -1
 var defender_id: int = -1
 
 
+## R-13：**探身 == 该单位正处于监视状态**。这是全项目唯一一处推导，
+## `AttackPreview` 与 `AttackCommit` 都必须走它，禁止各写一遍。
+static func defender_exposed(defender: UnitState) -> bool:
+	return defender != null and defender.is_on_overwatch()
+
+
 ## 算一次预判。p_ap_cost 为空时按主武器开火规则取 `all_remaining()`。
 static func compute(
 	attacker: UnitState,
@@ -46,8 +52,7 @@ static func compute(
 	out.attacker_id = attacker.unit_id
 	out.defender_id = defender.unit_id
 
-	# R-13：探身 == 该单位正处于监视状态。**唯一推导处**。
-	var defender_is_exposed: bool = defender.is_on_overwatch()
+	var defender_is_exposed: bool = defender_exposed(defender)
 	var preview: AttackResolver.VolleyPreview = AttackResolver.preview_volley(
 		attacker, defender, weapon,
 		grid.get_cell_of(attacker.unit_id), grid.get_cell_of(defender.unit_id),

@@ -1,0 +1,150 @@
+class_name SkillCatalog
+extends RefCounted
+## 表现层：技能栏的**唯一**声明处（UI-07）。
+##
+## 为什么集中在一个文件：
+##   技能 → 图标 → 是否已实现 → 缺哪个 Action，这几件事如果散在按钮节点或场景里，
+##   以后每加一个技能都要改三处。这里一张表说了算（AGENTS §8.6：单一职责 + 禁止硬编码）。
+##
+## 两类「不可用」要分清（用户口径 A-27：先摆齐后接线）：
+##   · `implemented = false` → **还没做**（置灰 + 点击打日志指向任务号）；
+##   · `implemented = true` 但当前局面不可用（没弹药 / 满弹匣 / 没武器）→ 也置灰，但这是**规则**造成的。
+##
+## 纯静态数据 + 纯判定函数：不持有状态，测试不需要节点树。
+
+const MOVE: StringName = &"move"
+const OVERWATCH: StringName = &"overwatch"
+const MAIN_FIRE: StringName = &"main_weapon_fire"
+const SUB_FIRE: StringName = &"sub_weapon_fire"
+const MELEE_FIRE: StringName = &"melee_fire"
+const CROUCH: StringName = &"squatdown"
+const WAIT: StringName = &"wait"
+const RESCUE: StringName = &"emergent_medical"
+const RELOAD: StringName = &"reload"
+const END_TURN: StringName = &"end_turn"
+
+const ICON_DIR: String = "res://assets/ui/button/"
+
+
+class Entry extends RefCounted:
+	var id: StringName = &""
+	var label: String = ""
+	var icon_path: String = ""
+	## 逻辑层是否已经有对应 Action；false 时按钮必须置灰并说明缺什么
+	var implemented: bool = false
+	## 未实现时指向 TASKS_BATTLE 的任务号（例："UI-20"），点击日志要打出来
+	var missing_task: String = ""
+
+
+## 技能表（顺序就是技能栏从左到右的顺序，见 玩家操控UI.md §1.2）。
+static func entries() -> Array[Entry]:
+	return [
+		_make(MOVE, "移动", "move.png", true),
+		_make(OVERWATCH, "监视", "overwatch.png", true),
+		_make(MAIN_FIRE, "主武器射击", "main_weapon_fire.png", true),
+		_make(SUB_FIRE, "副武器射击", "sub_weapon_fire.png", false, "UI-22"),
+		_make(MELEE_FIRE, "近战砍击", "melee_fire.png", true),
+		_make(CROUCH, "蹲伏", "squatdown.png", false, "UI-20"),
+		_make(WAIT, "等待", "wait.png", true),
+		_make(RESCUE, "救援倒地友军", "emergent_medical.png", false, "UI-21"),
+		_make(RELOAD, "换弹", "reload.png", true),
+		_make(END_TURN, "结束回合", "endturn.png", true),
+	]
+
+
+static func _make(id: StringName, label: String, icon_file: String, implemented: bool,
+		missing_task: String = "") -> Entry:
+	var entry: Entry = Entry.new()
+	entry.id = id
+	entry.label = label
+	entry.icon_path = ICON_DIR + icon_file
+	entry.implemented = implemented
+	entry.missing_task = missing_task
+	return entry
+
+
+static func entry_of(id: StringName) -> Entry:
+	for entry: Entry in entries():
+		if entry.id == id:
+			return entry
+	return null
+
+
+## 已实现的技能数（终端状态应为 7：移动/监视/主武器/近战/等待/换弹/结束回合）
+static func implemented_count() -> int:
+	var n: int = 0
+	for entry: Entry in entries():
+		if entry.implemented:
+			n += 1
+	return n
+
+
+## 当前局面下这个技能该不该显示 / 能不能点。
+## 返回 { visible: bool, enabled: bool, reason: String }，reason 只在不可用时非空。
+## **纯判定**：不改状态、不查棋盘（瞄准合法性由 AttackPreview 管）。
+static func availability(
+	id: StringName,
+	unit: UnitState,
+	main_weapon: WeaponState,
+	side_weapon: WeaponState
+) -> Dictionary:
+	var entry: Entry = entry_of(id)
+	if entry == null:
+		return _state(false, false, "未知技能")
+	if not entry.implemented:
+		return _state(true, false, "未实现，见 TASKS_BATTLE %s" % entry.missing_task)
+	if unit == null or not unit.is_active():
+		return _state(true, false, "单位无法行动")
+	var ap: int = unit.get_ap()
+	match id:
+		MOVE:
+			return _state(true, ap > 0, "" if ap > 0 else "AP 不足")
+		OVERWATCH:
+			if main_weapon == null or main_weapon.definition == null \
+					or main_weapon.definition.is_melee():
+				return _state(false, false, "没有远程主武器")
+			if ap < 1:
+				return _state(true, false, "AP 不足")
+			if main_weapon.available_shots() <= 0:
+				return _state(true, false, "没有弹药")
+			return _state(true, true, "")
+		MAIN_FIRE:
+			if main_weapon == null or main_weapon.definition == null:
+				return _state(false, false, "没有主武器")
+			if ap < 1:
+				return _state(true, false, "AP 不足")
+			if main_weapon.available_shots() <= 0:
+				return _state(true, false, "没有弹药，需要换弹")
+			return _state(true, true, "")
+		MELEE_FIRE:
+			var melee: WeaponState = _melee_weapon(main_weapon, side_weapon)
+			if melee == null:
+				return _state(false, false, "没有近战武器")
+			return _state(true, ap >= 1, "" if ap >= 1 else "AP 不足")
+		WAIT:
+			return _state(true, true, "")
+		RELOAD:
+			if main_weapon == null or main_weapon.definition == null \
+					or main_weapon.definition.is_melee() \
+					or main_weapon.has_infinite_ammo():
+				return _state(false, false, "这把武器不需要换弹")
+			if ap < 1:
+				return _state(true, false, "AP 不足")
+			if not main_weapon.needs_reload():
+				return _state(true, false, "弹匣是满的")
+			return _state(true, true, "")
+		END_TURN:
+			return _state(true, true, "")
+	return _state(false, false, "未实现")
+
+
+## 主/副武器里的那把手持近战（没有则 null）。
+static func _melee_weapon(main_weapon: WeaponState, side_weapon: WeaponState) -> WeaponState:
+	for weapon: WeaponState in [main_weapon, side_weapon]:
+		if weapon != null and weapon.definition != null and weapon.definition.is_melee():
+			return weapon
+	return null
+
+
+static func _state(visible: bool, enabled: bool, reason: String) -> Dictionary:
+	return {"visible": visible, "enabled": enabled, "reason": reason}

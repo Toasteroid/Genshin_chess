@@ -39,6 +39,9 @@ var selection: SelectionState = SelectionState.new()
 var move_range: MoveRange = null
 var player_source: PlayerActionSource = null
 var ai_source: AiActionSource = null
+## 底部技能栏（UI-07/08）：按钮由 SkillCatalog 声明，点击在这里分发
+var skill_bar: SkillBar = null
+var skill_panel: Control = null
 
 var _unit_views: Dictionary = {}
 var _nodes: Dictionary = {}
@@ -56,6 +59,22 @@ func _ready() -> void:
 	if not missing.is_empty():
 		push_error("BattleSceneInnertest: 约定节点缺失 %s（见 TASKS_BATTLE §1 / A-26）" % str(missing))
 		return
+
+	# 技能栏：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）
+	skill_panel = get_node_or_null(^"BattleHUD/SkillBar") as Control
+	if skill_panel != null:
+		skill_bar = SkillBar.new()
+		skill_bar.name = "SkillButtons"
+		skill_panel.add_child(skill_bar)
+		skill_bar.anchor_left = 0.0
+		skill_bar.anchor_top = 0.0
+		skill_bar.anchor_right = 1.0
+		skill_bar.anchor_bottom = 1.0
+		skill_bar.offset_left = 12.0
+		skill_bar.offset_top = 28.0
+		skill_bar.offset_right = -12.0
+		skill_bar.offset_bottom = -8.0
+		skill_bar.skill_pressed.connect(_on_skill_pressed)
 
 	# ① 棋盘：手绘 TileMapLayer 一次性读成 GridState
 	grid = TileMapBoardBuilder.build(terrain)
@@ -102,6 +121,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if board_view != null:
 			board_view.set_hover(cell)
 		return
+	# 右键 / Esc = 结束当前单位回合（放弃剩余 AP）。
+	# 技能栏（UI-08）做好前必须有这个入口：否则单位还剩 1 AP 时走完一步就无事可做 == 卡死。
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_RIGHT:
+		_request_end_turn()
+		return
+	if event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_ESCAPE:
+		_request_end_turn()
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_click(BoardInteraction.cell_of(_world_of(event.position)))
@@ -124,6 +153,16 @@ func _on_click(cell: Vector2i) -> void:
 			_sync_view()
 		ClickRouter.Pick.TARGET_ENEMY:
 			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
+			# 已经锁着这个目标 → 视为「确认开火」。
+			# 临时交互：等 UI-07 的技能栏做好后，改成点「主武器开火」按钮。
+			if selection.mode == SelectionState.Mode.ATTACK_TARGET \
+					and selection.target_unit_id == enemy.unit_id:
+				var actor_now: UnitState = session.current_unit()
+				var weapon_now: WeaponState = null
+				if actor_now != null:
+					weapon_now = scenario.main_weapon_of(actor_now.unit_id)
+				_try_attack(enemy, weapon_now)
+				return
 			if selection.pick_enemy(enemy):
 				move_range = null
 				_show_attack_preview(enemy)
@@ -147,6 +186,123 @@ func _show_attack_preview(enemy: UnitState) -> void:
 	var head: String = lines[0] if lines.size() > 0 else "-"
 	_set_hud("目标 u%d｜%s" % [enemy.unit_id, head])
 	print("[Innertest] 预判 u%d -> u%d：%s" % [actor.unit_id, enemy.unit_id, ", ".join(lines)])
+
+
+## 确认开火：先过一遍预判（不合法就只报原因、不提交），再构造 AttackAction 交给玩家来源。
+## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
+func _request_end_turn() -> void:
+	if session == null or session.is_over():
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	player_source.request_end_turn()
+	selection.clear()
+	move_range = null
+	_sync_view()
+	_advance_until_player_turn()
+
+
+# ---------------------------------------------------------------- 技能栏分发（UI-08）
+
+func _on_skill_pressed(id: StringName) -> void:
+	if session == null or session.is_over():
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	match id:
+		SkillCatalog.END_TURN:
+			_request_end_turn()
+		SkillCatalog.WAIT:
+			_do_wait()
+		SkillCatalog.RELOAD:
+			_do_skill_action(SkillCommit.build_reload(
+				actor, scenario.main_weapon_of(actor.unit_id), session.event_sink()))
+		SkillCatalog.OVERWATCH:
+			_do_skill_action(SkillCommit.build_overwatch(
+				actor, scenario.main_weapon_of(actor.unit_id), grid, balance,
+				session.rng, scenario.lookup(), session.register_reaction, session.event_sink()))
+		SkillCatalog.MAIN_FIRE:
+			_try_attack_selected(scenario.main_weapon_of(actor.unit_id))
+		SkillCatalog.MELEE_FIRE:
+			_try_attack_selected(_melee_weapon_of(actor))
+		SkillCatalog.MOVE:
+			_begin_player_turn(actor)
+		_:
+			push_warning("[Innertest] 技能 %s 未接线" % id)
+
+
+## 把玩家提交的技能行动交给 session，然后推到我方下一个回合。
+func _do_skill_action(action: BattleAction) -> void:
+	if action == null:
+		_set_hud("技能不可用")
+		return
+	player_source.push_action(action)
+	selection.clear()
+	move_range = null
+	_sync_view()
+	_advance_until_player_turn()
+
+
+## 等待：0 AP，把自己推到本大回合行动轴末端（R-28）。
+func _do_wait() -> void:
+	if not session.wait_current():
+		_set_hud("现在不能等待")
+		return
+	selection.clear()
+	move_range = null
+	_sync_view()
+	_advance_until_player_turn()
+
+
+## 技能栏的「开火」需要先选定目标（左键点敌人）。
+func _try_attack_selected(weapon: WeaponState) -> void:
+	if selection.mode != SelectionState.Mode.ATTACK_TARGET or selection.target_unit_id < 0:
+		_set_hud("先用左键点一个敌人选定目标")
+		return
+	var enemy: UnitState = scenario.unit_by_id(selection.target_unit_id)
+	if enemy == null:
+		_set_hud("目标已不在了")
+		return
+	_try_attack(enemy, weapon)
+
+
+## 该单位手上的近战武器（主/副里找），没有则 null。
+func _melee_weapon_of(unit: UnitState) -> WeaponState:
+	for weapon: WeaponState in [
+			scenario.main_weapon_of(unit.unit_id), scenario.side_weapon_of(unit.unit_id)]:
+		if weapon != null and weapon.definition != null and weapon.definition.is_melee():
+			return weapon
+	return null
+
+
+func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER \
+			or selection.selected_unit_id != actor.unit_id:
+		selection.clear()
+		_sync_view()
+		return
+	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
+	if not preview.legal:
+		_set_hud("不能开火：%s" % preview.reject_reason)
+		print("[Innertest] 开火被拒：%s" % preview.reject_reason)
+		selection.clear()
+		_sync_view()
+		return
+	var attack: AttackAction = AttackCommit.build(
+		actor, enemy, weapon, grid, balance,
+		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"))
+	if attack == null:
+		selection.clear()
+		_sync_view()
+		return
+	player_source.push_action(attack)
+	selection.clear()
+	move_range = null
+	_sync_view()
+	_advance_until_player_turn()
 
 
 func _try_move(cell: Vector2i) -> void:
@@ -214,7 +370,8 @@ func _advance_until_player_turn() -> void:
 func _begin_player_turn(actor: UnitState) -> void:
 	selection.pick_unit(actor)
 	_recompute_move_range(actor)
-	_set_hud("我方 u%d 的回合（AP %d，速度 %d）" % [
+	_refresh_skill_bar(actor)
+	_set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合" % [
 		actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
 	_sync_view()
 	# headless 冒烟验证用：能打印出这行就说明「推进到玩家回合」这条链是通的
@@ -295,6 +452,19 @@ func _cell_of_unit(unit_id: int) -> Vector2i:
 	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
 		return BoardInteraction.OUT_OF_BOUNDS
 	return grid.get_cell_of(unit_id)
+
+
+## 按当前行动单位刷新技能栏的可用性（不认识规则，规则在 SkillCatalog）。
+func _refresh_skill_bar(actor: UnitState) -> void:
+	if skill_bar == null:
+		return
+	if actor == null or scenario == null:
+		skill_bar.refresh(null, null, null)
+		return
+	skill_bar.refresh(
+		actor,
+		scenario.main_weapon_of(actor.unit_id),
+		scenario.side_weapon_of(actor.unit_id))
 
 
 func _set_hud(text: String) -> void:

@@ -1,87 +1,228 @@
 extends SceneTree
-## 场景级回归：真的点一下「蓝格」，单位必须走过去。
+## 场景级回归：真实点击链路（UI-04b 移动 + UI-06 开火）。
 ##
-## 这是 UI-04b 那条链（点击 -> ClickRouter -> MoveCommit -> PlayerActionSource -> session）的端到端断言，
-## 只测纯函数是盖不住「排队了但没人把它交给 session」这类接线的错。
+## 为什么必须有这一层：纯函数套件全绿也盖不住「接线断了」——
+## 曾出现过「意图排队了但没人交给 session」和「逻辑动了视图不动」两个 bug，
+## 只有实例化真场景 + 调 _on_click() + 断言状态才能抓到。
 ##
-## 手法：实例化真实场景 -> 等一帧让 _ready 跑完 -> 直接调 scene._on_click(cell)（等同鼠标点格）
-## -> 断言单位位置与 AP 变了。
+## 手法：两个**独立**场景实例（互不影响）——
+##   A 用来测「点格子移动」，B 用来测「点敌人两次开火」。
 
 const SCENE_PATH: String = "res://scenes/battle/battle_scene_innertest.tscn"
 
 var _checks: int = 0
 var _failures: int = 0
-var _scene = null
+var _scenes: Array = []
 
 
 func _initialize() -> void:
-	print("=== 场景点击链路（UI-04b 回归）===")
+	print("=== 场景点击链路（UI-04b / UI-06 回归）===")
 	_run.call_deferred()
 
 
 func _run() -> void:
+	var a = await _spawn()
+	if a == null:
+		_finish()
+		return
+	await _test_click_to_move(a)
+
+	var b = await _spawn()
+	if b != null:
+		await _test_click_to_fire(b)
+
+	var c = await _spawn()
+	if c != null:
+		await _test_end_turn(c)
+
+	var d = await _spawn()
+	if d != null:
+		await _test_skill_bar(d)
+
+	_finish()
+
+
+func _spawn():
 	var packed: PackedScene = load(SCENE_PATH)
 	if packed == null:
 		_check("场景可加载", false)
-		_finish()
-		return
-	_scene = packed.instantiate()
-	get_root().add_child(_scene)
+		return null
+	var scene = packed.instantiate()
+	get_root().add_child(scene)
+	_scenes.append(scene)
 	await process_frame
 	await process_frame
+	return scene
 
-	_check("场景装配出 session", _scene.session != null)
-	_check("场景装配出 pathfinder", _scene.pathfinder != null)
-	if _scene.session == null or _scene.pathfinder == null:
-		_finish()
+
+# ---------------------------------------------------------------- A. 点格子移动
+
+func _test_click_to_move(scene) -> void:
+	_check("场景装配出 session", scene.session != null)
+	_check("场景装配出 pathfinder", scene.pathfinder != null)
+	if scene.session == null or scene.pathfinder == null:
 		return
-	_check("推进到了我方回合并自动选中", _scene.selection.mode == SelectionState.Mode.UNIT)
-	_check("算出了行棋范围", _scene.move_range != null and _scene.move_range.count() > 0)
+	_check("推进到我方回合并自动选中", scene.selection.mode == SelectionState.Mode.UNIT)
+	_check("算出了行棋范围", scene.move_range != null and scene.move_range.count() > 0)
 
-	var actor: UnitState = _scene.session.current_unit()
+	var actor: UnitState = scene.session.current_unit()
 	_check("当前是我方单位", actor != null and actor.side == UnitState.Side.PLAYER)
 	if actor == null:
-		_finish()
 		return
 
-	# 找一个 1 AP 档的空格（代价确定，不会因耗尽 AP 中断）
 	var target: Vector2i = BoardInteraction.OUT_OF_BOUNDS
-	if _scene.move_range != null:
-		for cell: Vector2i in _scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP):
-			if _scene.grid.get_occupant(cell) < 0:
+	if scene.move_range != null:
+		for cell: Vector2i in scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP):
+			if scene.grid.get_occupant(cell) < 0:
 				target = cell
 				break
 	_check("场上存在可点的 1 AP 空格", target != BoardInteraction.OUT_OF_BOUNDS)
 	if target == BoardInteraction.OUT_OF_BOUNDS:
-		_finish()
 		return
 
-	var from_cell: Vector2i = _scene.grid.get_cell_of(actor.unit_id)
+	var from_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
 	var ap_before: int = actor.get_ap()
-	var view_before: Vector2 = Vector2.ZERO
-	var view = _scene._unit_views.get(actor.unit_id, null)
-	if view != null:
-		view_before = view.position
+	var view = scene._unit_views.get(actor.unit_id, null)
+	var view_before: Vector2 = view.position if view != null else Vector2.ZERO
 
-	# —— 等同于用鼠标点那个格子
-	_scene._on_click(target)
+	scene._on_click(target)
 
-	_check("单位真的走到了被点的格子", _scene.grid.get_cell_of(actor.unit_id) == target)
-	_check("起点确实变了", _scene.grid.get_cell_of(actor.unit_id) != from_cell)
+	_check("单位真的走到了被点的格子", scene.grid.get_cell_of(actor.unit_id) == target)
+	_check("起点确实变了", scene.grid.get_cell_of(actor.unit_id) != from_cell)
 	_check("AP 从 %d 降到 %d" % [ap_before, actor.get_ap()], actor.get_ap() < ap_before)
-
-	# 视图位置是 0.12s 的补间（UnitView.move_to），必须等一帧以上再看
 	if view != null:
 		await create_timer(0.3).timeout
 		await process_frame
 		_check("单位视图也换了位置", view.position != view_before)
 
-	_finish()
+
+# ---------------------------------------------------------------- B. 点敌人两次开火
+
+func _test_click_to_fire(scene) -> void:
+	var actor: UnitState = scene.session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		_check("开火前轮到我方单位", false)
+		return
+	_check("开火前自动选中我方单位", scene.selection.mode == SelectionState.Mode.UNIT)
+
+	var weapon: WeaponState = scene.scenario.main_weapon_of(actor.unit_id)
+	var target: UnitState = null
+	for candidate: UnitState in scene.scenario.units_of_side(UnitState.Side.ENEMY):
+		if not candidate.is_active():
+			continue
+		var p: AttackPreview = AttackPreview.compute(actor, candidate, weapon, scene.grid, scene.balance)
+		if p.legal:
+			target = candidate
+			break
+	if target == null:
+		# 本回合够不到（arena 出生点双方相距 15 格，而 bow_01 射程 12）：
+		# 那就验证「拒绝」这条接线 —— 它同样是 UI-06 的一部分。
+		var enemy: UnitState = scene.scenario.units_of_side(UnitState.Side.ENEMY)[0]
+		var enemy_cell: Vector2i = scene.grid.get_cell_of(enemy.unit_id)
+		var hp0: int = enemy.get_hp()
+		var ap0: int = actor.get_ap()
+		scene._on_click(enemy_cell)
+		_check("够不到时点敌人仍先进入 ATTACK_TARGET（先给预判）",
+			scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
+		scene._on_click(enemy_cell)
+		_check("确认开火被拒：没有提交行动（AP 不变）", actor.get_ap() == ap0)
+		_check("被拒后清空选中", scene.selection.mode == SelectionState.Mode.NONE)
+		_check("被拒时目标没掉血", enemy.get_hp() == hp0)
+		print("[scene_flow] 本回合无可开火目标（出生间距 15 > 弓射程 12），已验证拒绝分支")
+		return
+	_check("场上存在可开火目标", true)
+
+	var cell: Vector2i = scene.grid.get_cell_of(target.unit_id)
+	var hp_before: int = target.get_hp()
+
+	scene._on_click(cell)
+	_check("第一次点敌人 -> ATTACK_TARGET（红框）", scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
+	_check("第一次点不造成伤害", target.get_hp() == hp_before)
+
+	scene._on_click(cell)
+	_check("开火后攻击者 AP 归零", actor.get_ap() == 0)
+	var hit: bool = target.get_hp() < hp_before or not target.is_active()
+	if hit:
+		_check("命中时目标掉血（%d -> %d）" % [hp_before, target.get_hp()], target.get_hp() < hp_before)
+	else:
+		_check("打空时目标血量不变（单发可打空是合法结果，R-08）", target.get_hp() == hp_before)
+	_check("开火后回到「等我方输入」或战斗结束",
+		scene.session.is_over() or scene.selection.mode == SelectionState.Mode.UNIT)
+	print("[scene_flow] 开火结果：%s（u%d HP %d -> %d）" % [
+		"命中" if hit else "打空", target.unit_id, hp_before, target.get_hp()])
+
+
+## UI-06 补的「结束回合」入口：放弃剩余 AP 后必须真的换到下一个人/下一回合，
+## 否则单位剩 1 AP 时会无路可走（用户报的「卡死」就是这个）。
+func _test_end_turn(scene) -> void:
+	var before_round: int = scene.session.round_number()
+	var before_unit: UnitState = scene.session.current_unit()
+	_check("结束回合前是我方回合",
+		before_unit != null and before_unit.side == UnitState.Side.PLAYER)
+	if before_unit == null:
+		return
+	var before_ap: int = before_unit.get_ap()
+	_check("结束回合前还有 AP（说明确实会卡在这里）", before_ap > 0)
+
+	scene._request_end_turn()
+
+	var after_unit: UnitState = scene.session.current_unit()
+	_check("结束后不再停在原来那个单位",
+		after_unit == null or after_unit.unit_id != before_unit.unit_id \
+			or scene.session.round_number() > before_round)
+	_check("原单位 AP 已清零（放弃剩余 AP）", before_unit.get_ap() == 0)
+	_check("结束后要么战斗结束、要么又轮到我方输入",
+		scene.session.is_over() or scene.selection.mode == SelectionState.Mode.UNIT)
+
+
+## UI-07/08 接线：技能栏真的建出来了，可用性按规则算，点「结束回合」真的推进回合。
+func _test_skill_bar(scene) -> void:
+	_check("场景建出了技能栏", scene.skill_bar != null)
+	if scene.skill_bar == null:
+		return
+
+	var all_ids: Array = []
+	for entry: SkillCatalog.Entry in SkillCatalog.entries():
+		all_ids.append(entry.id)
+		if scene.skill_bar.slot_of(entry.id) == null:
+			_check("技能栏缺按钮：%s" % entry.id, false)
+	_check("10 个技能按钮都建出来了", all_ids.size() == 10)
+
+	var available: Array[StringName] = scene.skill_bar.available_ids()
+	_check("移动可用", available.has(SkillCatalog.MOVE))
+	_check("监视可用（有弓有弹药）", available.has(SkillCatalog.OVERWATCH))
+	_check("主武器开火可用", available.has(SkillCatalog.MAIN_FIRE))
+	_check("等待可用", available.has(SkillCatalog.WAIT))
+	_check("结束回合可用", available.has(SkillCatalog.END_TURN))
+	_check("满弹匣时换弹置灰", not available.has(SkillCatalog.RELOAD))
+	_check("没近战武器时近战按钮隐藏", not scene.skill_bar.slot_of(SkillCatalog.MELEE_FIRE).visible)
+	_check("未实现的蹲伏可见但置灰",
+		scene.skill_bar.slot_of(SkillCatalog.CROUCH).visible \
+			and not scene.skill_bar.slot_of(SkillCatalog.CROUCH).is_available())
+	_check("未实现的副武器可见但置灰",
+		not scene.skill_bar.slot_of(SkillCatalog.SUB_FIRE).is_available())
+
+	# 走**真实路径**：点一个置灰的按钮 → 按钮自己打日志、不派发（A-27「置灰点击必须说明缺什么」）
+	var ap_before: int = scene.session.current_unit().get_ap()
+	var crouch_slot: SkillSlot = scene.skill_bar.slot_of(SkillCatalog.CROUCH)
+	crouch_slot._on_pressed()
+	_check("点未实现技能不会改变 AP", scene.session.current_unit().get_ap() == ap_before)
+	_check("置灰按钮的 tooltip 说明了缺什么",
+		crouch_slot.tooltip_text.contains("UI-20"))
+
+	# 点「结束回合」真的推进
+	var before_unit: UnitState = scene.session.current_unit()
+	scene._on_skill_pressed(SkillCatalog.END_TURN)
+	var after_unit: UnitState = scene.session.current_unit()
+	_check("点结束回合后不再停在原单位",
+		after_unit == null or after_unit.unit_id != before_unit.unit_id \
+			or scene.session.round_number() > 1)
 
 
 func _finish() -> void:
-	if _scene != null and is_instance_valid(_scene):
-		_scene.queue_free()
+	for scene in _scenes:
+		if scene != null and is_instance_valid(scene):
+			scene.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 

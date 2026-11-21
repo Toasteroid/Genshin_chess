@@ -84,6 +84,10 @@
 | D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene_innertest.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
 | D-922 | **UI-05 开火预判** | `ui/battle/attack_preview.gd`：摊平 `preview_volley()` + 补 `affordable`（`preview_volley` 不管 AP）；探身推导只此一处（`is_on_overwatch`）；已接进场景（选中敌人时 HUD 显示预判并打印分项）；新增 `tests/test_ui_battle_attack_preview.gd` | 23 | ✅ |
 | D-923 | **修：点格子无法移动（两处接线 bug）** | ① 我方回合的排队意图从未交给 session —— 推进循环补 `submit_next()`；② `MoveAction` 不产 `MOVED` 事件，玩家移动后视图不跟随 —— 补 `_sync_unit_positions()`。新增场景级回归 `tests/test_ui_battle_scene_flow.gd`（先复现 4 项红，再修到全绿） | 10 | ✅ |
+| D-924 | **UI-06 开火提交** | `ui/battle/attack_commit.gd`：构造 `AttackAction`（rng 用 `session.rng`、`on_damage` 挂士气广播、`allow_combo=false`）；场景接线「点敌人一次选定、再点一次开火」；新增 `tests/test_ui_battle_attack_commit.gd`，并把 `test_ui_battle_scene_flow.gd` 扩到 15 项（含开火/拒绝两分支） | 26 + 5 | ✅ |
+| D-925 | **修：剩 1 AP 时卡死 + 颜色语义** | ① 场景补「结束回合」临时入口（右键 / Esc → `request_end_turn()`），解决单位剩 1 AP 无路可走；② `MoveRange` 分档改为「会不会把 AP 用光」（`ends_turn or cost.ap >= 当前AP`），AP=1 时全部黄色、对齐 XCOM 口径；测试 +3（move_range）+5（scene_flow） | 8 | ✅ |
+| D-926 | **UI-07 技能栏外壳** | `ui/battle/skill_catalog.gd`（10 项唯一声明 + `availability()`）、`skill_slot.gd`（**刻意不用 Button.disabled**，保证置灰点击能打日志）、`skill_bar.gd`；`tests/test_ui_battle_skill_catalog.gd`（18 项） | 18 | ✅ |
+| D-927 | **UI-08 技能接线** | `ui/battle/skill_commit.gd`（监视/换弹构造器）+ 场景 `_on_skill_pressed()` 分发 7 个技能；`tests/test_ui_battle_skill_wiring.gd`（16 项）+ 场景级扩到 34 项 | 16 + 13 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 

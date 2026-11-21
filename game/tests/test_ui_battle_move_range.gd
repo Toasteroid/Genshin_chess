@@ -91,8 +91,22 @@ func _test_ap_gate(pathfinder: BattlePathfinder, origin: Vector2i, speed: int) -
 	_check("AP=0 时没有可达格", no_ap.count() == 0)
 	var one_ap: MoveRange = MoveRange.compute(pathfinder, origin, speed, 1)
 	_check("AP=1 时仍可移动", one_ap.count() > 0)
-	_check("AP=1 时 1AP 档仍可用",
-		one_ap.cells_of_tier(MoveRange.Tier.ONE_AP).size() > 0)
+
+	# 用户 2026-11-21 确认的颜色语义（对齐 XCOM）：AP=1 时任何移动都会把 AP 用光，
+	# 所以**全部格子都该是 ALL_AP（黄）**，一个蓝色都不该有。
+	_check("AP=1 时没有蓝色格（全部会用光 AP）",
+		one_ap.cells_of_tier(MoveRange.Tier.ONE_AP).size() == 0)
+	_check("AP=1 时可达格全部是黄色",
+		one_ap.cells_of_tier(MoveRange.Tier.ALL_AP).size() == one_ap.count())
+	# 但「用光 AP」不等于「结束回合」：1 AP 的短移动仍不结束回合
+	var any_cell: Vector2i = one_ap.cells_of_tier(MoveRange.Tier.ALL_AP)[0]
+	var cost: ApEconomy.Cost = one_ap.cost_of(any_cell)
+	_check("AP=1 的短移动：颜色是黄但代价仍是 1 AP 且不结束回合",
+		cost.ap == 1 and not cost.ends_turn and cost.consumes_all == false)
+
+	# AP=2 时短移动仍是蓝色（不会用光）
+	var two_ap: MoveRange = MoveRange.compute(pathfinder, origin, speed, 2)
+	_check("AP=2 时短移动是蓝色", two_ap.cells_of_tier(MoveRange.Tier.ONE_AP).size() > 0)
 
 
 func _test_commit_build(scenario: BattleScenario, unit: UnitState) -> void:
