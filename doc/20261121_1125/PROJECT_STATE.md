@@ -42,11 +42,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：17 个
-断言总数：763 项，全部通过
+测试套件：18 个
+断言总数：781 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：49 个（shared 3 / systems/combat 14 / systems/rng 1 / core 25 / core/ai 6）
-测试脚本：17 个
+战斗相关脚本：53 个（shared 3 / systems/combat 14 / systems/rng 1 / core 25 / core/ai 6 / ui/battle 4）
+测试脚本：18 个
 数据文件：13 个（combat 1 / ai 1 / battles 1 / weapons 5 / hediffs 4 / units 1）
 ```
 

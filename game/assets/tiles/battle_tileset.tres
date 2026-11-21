@@ -1,0 +1,33 @@
+[gd_resource type="TileSet" format=3 uid="uid://c6dw565c6sfeb"]
+
+[ext_resource type="Texture2D" uid="uid://b53k2abq86sgu" path="res://assets/tiles/pavedtile.png" id="1_pavedtile"]
+[ext_resource type="Texture2D" uid="uid://b5eeqr12rnr6g" path="res://assets/tiles/gravel.png" id="2_gravel"]
+[ext_resource type="Texture2D" uid="uid://kt5gp01yfs2r" path="res://assets/tiles/roughhewnrock.png" id="3_roughhewnrock"]
+[ext_resource type="Texture2D" uid="uid://y8x5yj76c000" path="res://assets/tiles/roughstone.png" id="4_roughstone"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_open"]
+texture = ExtResource("1_pavedtile")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_passable"]
+texture = ExtResource("2_gravel")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_impassable"]
+texture = ExtResource("3_roughhewnrock")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_blocker"]
+texture = ExtResource("4_roughstone")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_open")
+sources/1 = SubResource("TileSetAtlasSource_passable")
+sources/2 = SubResource("TileSetAtlasSource_impassable")
+sources/3 = SubResource("TileSetAtlasSource_blocker")

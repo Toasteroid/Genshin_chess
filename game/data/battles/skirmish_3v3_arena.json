@@ -1,0 +1,89 @@
+{
+  "_comment": "3v3 自动演示。棋盘来自美术手绘的 TileMapLayer（scenes/battle/battle_3v3.tscn 的 Terrain），这里只写部队与出生格。",
+  "id": "skirmish_3v3_arena",
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261122,
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "layla",
+      "cell": [
+        0,
+        2
+      ],
+      "main_weapon": "bow_01",
+      "level1_override": {
+        "MOTIVE": 130
+      }
+    },
+    {
+      "unit_id": 2,
+      "side": "PLAYER",
+      "config": "layla",
+      "cell": [
+        0,
+        4
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 120
+      }
+    },
+    {
+      "unit_id": 3,
+      "side": "PLAYER",
+      "config": "layla",
+      "cell": [
+        0,
+        6
+      ],
+      "main_weapon": "sword_01",
+      "level1_override": {
+        "MOTIVE": 110
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "layla",
+      "cell": [
+        15,
+        2
+      ],
+      "main_weapon": "bow_01",
+      "level1_override": {
+        "MOTIVE": 125
+      }
+    },
+    {
+      "unit_id": 12,
+      "side": "ENEMY",
+      "config": "layla",
+      "cell": [
+        15,
+        4
+      ],
+      "main_weapon": "sniper_01",
+      "level1_override": {
+        "MOTIVE": 115
+      }
+    },
+    {
+      "unit_id": 13,
+      "side": "ENEMY",
+      "config": "layla",
+      "cell": [
+        15,
+        6
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 105
+      }
+    }
+  ]
+}

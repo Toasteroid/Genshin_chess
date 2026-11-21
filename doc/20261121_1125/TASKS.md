@@ -60,7 +60,9 @@
 
 | # | 任务 | 卡在哪 | 下一步 |
 |---|---|---|---|
-| **T-002** | **战斗场景 + 棋盘可视化** | 需要用户**手动**完成一个 TileMap 教学场景（第一次接触 Godot，要亲手走一遍流程） | 用户按 [教程_TileMap入门.md](教程_TileMap入门.md) 做出 `tilemap_lab.tscn` + `battle_tileset.tres`，Agent 再用 MCP 读回校验，然后实现正式 BattleScene |
+| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈 |
+| T-002a | 手绘地图 → 逻辑棋盘 | ✅ 完成 | `TileMapBoardBuilder`：TileMapLayer 一次性读成 GridState（贴图名映射 + 负坐标平移），`test_battle_board_builder` 18 项 |
+| T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（defeat），单位/血条/倒地/阵亡/HUD 均可见 |
 
 ---
 

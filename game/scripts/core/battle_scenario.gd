@@ -38,6 +38,8 @@ var _seed: int = DEFAULT_SEED
 var _main_weapons: Dictionary = {}
 var _side_weapons: Dictionary = {}
 var _by_id: Dictionary = {}
+## int -> Vector2i：配置里写的出生格，adopt_grid() 用它把单位重新落格
+var _spawn_cells: Dictionary = {}
 
 
 # ---------------------------------------------------------------- 装配入口
@@ -123,6 +125,27 @@ func make_pathfinder() -> BattlePathfinder:
 	var finder: BattlePathfinder = BattlePathfinder.new()
 	finder.setup(grid, occupant_blocks())
 	return finder
+
+
+## 用外部棋盘替换装配时自带的那块（典型场景：棋盘来自美术手绘的 TileMapLayer）。
+## 会按配置里的出生格把每个单位重新落格；任一格不合法就返回 false 并记进 errors。
+## 注意：棋盘状态的唯一所有者仍是 GridState（A-17），本方法只是「换个棋盘再落一次格」。
+func adopt_grid(p_grid: GridState) -> bool:
+	if p_grid == null:
+		errors.append("adopt_grid: 传入的 GridState 为空")
+		return false
+	grid = p_grid
+	var ok: bool = true
+	for unit: UnitState in units:
+		var cell: Vector2i = _spawn_cells.get(unit.unit_id, Vector2i(-1, -1))
+		if cell.x < 0:
+			errors.append("adopt_grid: 单位 %d 没有出生格" % unit.unit_id)
+			ok = false
+			continue
+		if not grid.place_unit(unit.unit_id, cell):
+			errors.append("adopt_grid: 单位 %d 无法落在 %s" % [unit.unit_id, str(cell)])
+			ok = false
+	return ok
 
 
 # ---------------------------------------------------------------- 内部装配
@@ -222,6 +245,7 @@ func _apply_units(entries: Array) -> void:
 		var coords: Array = entry.get("cell", []) as Array
 		if coords.size() == 2:
 			var cell: Vector2i = Vector2i(int(coords[0]), int(coords[1]))
+			_spawn_cells[unit_id] = cell
 			if not grid.place_unit(unit_id, cell):
 				errors.append("单位 %d 无法落在 %s（越界 / 地形不可走 / 该格已被占）" % [unit_id, str(cell)])
 		else:
