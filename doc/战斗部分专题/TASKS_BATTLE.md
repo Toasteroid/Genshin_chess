@@ -213,7 +213,9 @@ roughhewnrock / roughstone —— 你手绘地图正在用它们，不碰）+ `t
 
 | 分组 | 数量 | 处理 | 结果 |
 |---|---|---|---|
-| `avatar_frame_{shield,strike,support}` | 3 | **不压缩** | 244×244 / 172×172 / 192×192 原样保留 |
+| `avatar_frame_{shield,strike,support}` | 3 | **归一化为 256×256**（UI-09，2026-11-21） | 原图仍在 `button/` 未动；归一化副本进 `avatar/normalized/` |
+| `avatar_pic/*`（6 张大头照） | 6 | **就地覆盖为 256×256**（UI-09） | 原图（258~768）备份到 `_vendor/originals/ui/avatar/avatar_pic/`（gitignore） |
+| `avatar/full_pic_in_scenerio/*`（6 张完整立绘） | 6 | **不处理，仅入库** | 最大 7200×3600 / 约 50.8MB；留给角色详情/选人界面 |
 | `HPBar` / `_Boss` / `_Elite` / `_Inscribe` | 4 | **不压缩** | 256×24 / 160×44 / 320×48 / 510×48 原样保留 |
 | 其余（10 个通用技能 + 14 元素图标 + 4 状态指示器） | 28 | 直接拉伸 36×36 并覆盖 | 全部 36×36 |
 
@@ -879,8 +881,8 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 
 | 类别 | 归一化后 |
 |---|---|
-| 头像框 | `avatar_frame_shield.png` / `avatar_frame_strike.png` / `avatar_frame_support.png`（各 256×256） |
-| 大头照 | `Layla-shield` / `Linnea-support` / `Nicole-shield` / `Sandrone-strike` / `Vesna-strike` / `Vodyanitsa-support`（各 256×256） |
+| 头像框 | `avatar_frame_shield.png` / `avatar_frame_strike.png` / `avatar_frame_support.png`（各 256×256，在 `avatar/normalized/`） |
+| 大头照 | `Layla-shield` / `Linnea-support` / `Nicole-shield` / `Sandrone-strike` / `Vesna-strike` / `Vodyanitsa-support`（各 256×256，**已覆盖回 `avatar/avatar_pic/`**，原图在 `_vendor/originals`） |
 
 **交付物**：
 
