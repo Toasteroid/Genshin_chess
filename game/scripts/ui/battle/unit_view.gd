@@ -13,10 +13,19 @@ const BAR_OFFSET: float = 16.0
 var unit: UnitState = null
 var side_color: Color = Color.WHITE
 
+## 当前正在跑的位移动画。**必须保留引用并在下次移动前 kill**：
+## 否则多个 tween 同时改 `position`，旧的那个会朝过期目标跑，
+## 表现就是「单位瞬移回上一个位置」（用户 2026-11-21 报的 bug）。
+var _tween: Tween = null
+## 位移的**目标**位置（不是当前位置）。仍在补间时它已经等于终点，
+## 外部据此判断「要不要再发一次移动」，避免每帧新建 tween。
+var _target: Vector2 = Vector2.ZERO
+
 
 func configure(p_unit: UnitState, p_color: Color) -> void:
 	unit = p_unit
 	side_color = p_color
+	_target = position
 	queue_redraw()
 
 
@@ -26,10 +35,29 @@ func refresh() -> void:
 
 
 ## 平滑移动到某格的世界坐标（表现层自己 await 自己的补间，逻辑层不等）。
+## 目标与上一次相同则直接返回 —— 这样调用方可以放心地「每帧对齐一次」。
 func move_to(target: Vector2, duration: float = 0.12) -> void:
-	var tween: Tween = create_tween()
-	tween.tween_property(self, "position", target, duration)
-	await tween.finished
+	if _target == target and _tween != null and _tween.is_valid():
+		return
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_target = target
+	_tween = create_tween()
+	_tween.tween_property(self, "position", target, duration)
+	await _tween.finished
+
+
+## 位移终点（仍在补间时 = 终点，而不是当前位置）。
+func target_position() -> Vector2:
+	return _target
+
+
+## 直接落位（初始化 / 瞬移），无动画。
+func snap_to(target: Vector2) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_target = target
+	position = target
 
 
 func _draw() -> void:
@@ -64,6 +92,22 @@ func _draw() -> void:
 	elif ratio <= 0.6:
 		hp_color = Color(0.9, 0.75, 0.3)
 	draw_rect(Rect2(origin, Vector2(BAR_WIDTH * ratio, BAR_HEIGHT)), hp_color)
+
+	# 血量数字。**必须有**：一次 12 点伤害在 26px 宽的血条上只有约 3px，
+	# 用户 2026-11-21 就是因为看不出来而以为「敌人从没掉过血」。
+	var font: Font = ThemeDB.fallback_font
+	if font != null:
+		var text: String = hp_text()
+		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+		draw_string(font, Vector2(-text_size.x * 0.5, BAR_OFFSET + 14.0), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.92, 0.93, 0.96, 0.95))
+
+
+## 血条旁显示的文字（同时供测试断言 —— 让「画面有没有更新」变成可验证的）。
+func hp_text() -> String:
+	if unit == null:
+		return ""
+	return "%d/%d" % [unit.get_hp(), unit.get_max_hp()]
 
 	# 监视中：头顶一圈提示
 	if unit.is_on_overwatch():
