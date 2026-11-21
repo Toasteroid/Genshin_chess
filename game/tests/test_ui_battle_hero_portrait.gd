@@ -49,6 +49,8 @@ func _test_frames() -> void:
 		_check("%s 定位能加载头像框" % role, portrait.has_frame())
 		_check("%s 的框路径正确（%s）" % [role, portrait.frame_path.get_file()],
 			portrait.frame_path.ends_with("avatar_frame_%s.png" % role))
+		_check("%s 的框来自 button/（已覆盖回原位）" % role,
+			portrait.frame_path.contains("/avatar_frame") and portrait.frame_path.contains("/button/"))
 		_check("%s 的框尺寸统一为 256x256（实际 %s）" % [role, str(portrait.frame_size())],
 			portrait.frame_size() == Vector2i(256, 256))
 	portrait.free()
@@ -67,6 +69,8 @@ func _test_portraits() -> void:
 		_check("头像 %s 尺寸为 256x256（实际 %s）" % [name_value, str(portrait.portrait_size())],
 			portrait.portrait_size() == Vector2i(256, 256))
 	portrait.configure("shield", "Layla-shield")
+	# 真遮罩：大头照必须是「裁剪节点」的子节点，且裁剪节点只做裁剪不显示自己
+	_check("大头照被真正裁剪（clip_children 生效）", portrait.is_portrait_masked())
 	var first_path: String = portrait.portrait_path
 	portrait.configure("strike", "Sandrone-strike")
 	_check("换角色会换头像（%s -> %s）" % [first_path.get_file(), portrait.portrait_path.get_file()],
@@ -104,10 +108,38 @@ func _test_vitals(scenario: BattleScenario) -> void:
 	_check("受伤后 HP 文字同步（%s）" % bar.hp_text(),
 		bar.hp_text() == "%d/%d" % [unit.get_hp(), max_hp])
 
+	# WILL 满值必须来自单位（每个角色不同），不许写死 100
+	var max_will: float = unit.get_will_max()
+	_check("WILL 满值来自单位接口（%.1f）" % max_will, max_will > 0.0)
+	_check("WILL 文字写成 当前/满值（%s）" % bar.will_text(),
+		bar.will_text() == "%d/%d" % [int(round(unit.get_will())), int(round(max_will))])
+	_check("WILL 比例 = 当前/满值（%.3f）" % bar.will_ratio(),
+		absf(bar.will_ratio() - clampf(unit.get_will() / max_will, 0.0, 1.0)) < 0.001)
+	# 满值不是 100 时，用 100 归一会算错 —— 直接验证这一点
+	var different: UnitState = _make_unit_with_will(500, 60.0)
+	bar.configure(different)
+	_check("满值 60 的角色：开局比例为 1.0（若写死 100 会得到 0.6）",
+		absf(bar.will_ratio() - 1.0) < 0.001)
+	different.change_will(-30.0)
+	bar.configure(different)
+	_check("扣 30 后比例为 0.5", absf(bar.will_ratio() - 0.5) < 0.001)
+
 	bar.configure(null)
 	_check("传 null 清空（比例 0、文字 -）",
 		bar.hp_ratio() == 0.0 and bar.hp_text() == "-")
 	bar.free()
+
+
+## 造一个 WILL 满值指定的单位（验证「满值不是 100」时比例仍然正确）。
+func _make_unit_with_will(unit_id: int, will_value: float) -> UnitState:
+	var unit: UnitState = UnitState.new()
+	unit.setup(unit_id, UnitState.Side.PLAYER, {
+		"level1": {"HP": 90, "SPEED": 5, "SHOOT": 0.9, "STRIKE": 0.5,
+			"WILL": will_value, "MOTIVE": 100},
+		"level2": {"DEF": 3, "SHOOT_DIM": 0.0, "STRIKE_DIM": 0.0, "ARMOR": 0,
+			"SHIELD": 0, "DMGMUL": 0.0, "DMGPLUS": 0},
+	})
+	return unit
 
 
 func _check(label: String, condition: bool) -> void:

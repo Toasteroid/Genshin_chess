@@ -469,13 +469,15 @@ func _build_top_bar() -> void:
 	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
 	hero_portrait.position = Vector2(12.0, 12.0)
 	hero_portrait.size = Vector2(avatar_side, avatar_side)
-	top_bar.add_child(hero_portrait)
 
 	vitals_bars = VitalsBars.new()
 	vitals_bars.name = "VitalsBars"
 	vitals_bars.position = Vector2(12.0 + avatar_side - 10.0, 22.0)
 	vitals_bars.size = Vector2(300.0, 60.0)
+	# **渲染顺序**：双条先加、头像后加 —— 后加的兄弟在上层，
+	# 于是双条左端真的被头像框挡住（不是画在框上面）。
 	top_bar.add_child(vitals_bars)
+	top_bar.add_child(hero_portrait)
 
 	# 顶部那一行提示文字挪到头像右侧，避免和头像重叠
 	var hint: Control = get_node_or_null(^"BattleHUD/TopBar/Hint") as Control

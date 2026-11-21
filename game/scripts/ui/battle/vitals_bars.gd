@@ -33,10 +33,12 @@ func configure(unit: UnitState) -> void:
 	var max_hp: int = unit.get_max_hp()
 	_hp_ratio = 0.0 if max_hp <= 0 else clampf(float(unit.get_hp()) / float(max_hp), 0.0, 1.0)
 	_hp_ratio = clampf(_hp_ratio, 0.0, 1.0)
-	# WILL 的满值没有单独接口：用「当前 WILL / 开局 WILL」不可得，这里按 100 归一（R-19 的士气基准）
-	_will_ratio = clampf(unit.get_will() / 100.0, 0.0, 1.0)
+	# WILL 满值**每个角色不同**（来自 level1.WILL，经 AttributeSet.WILL 聚合，可能被 Hediff 改），
+	# 所以必须用 `get_will_max()`，不许写死 100（用户 2026-11-21 指出）。
+	var max_will: float = unit.get_will_max()
+	_will_ratio = 0.0 if max_will <= 0.0 else clampf(unit.get_will() / max_will, 0.0, 1.0)
 	_hp_text = "%d/%d" % [unit.get_hp(), max_hp]
-	_will_text = "%d" % int(round(unit.get_will()))
+	_will_text = "%d/%d" % [int(round(unit.get_will())), int(round(max_will))]
 	queue_redraw()
 
 

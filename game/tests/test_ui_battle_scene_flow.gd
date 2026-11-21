@@ -81,6 +81,11 @@ func _test_click_to_move(scene) -> void:
 	_check("角色栏加载了当前单位的头像框", scene.hero_portrait.has_frame())
 	_check("双条 HP 文字与当前单位一致（%s）" % scene.vitals_bars.hp_text(),
 		scene.vitals_bars.hp_text() == "%d/%d" % [actor.get_hp(), actor.get_max_hp()])
+	_check("双条渲染在头像**之下**（左端被头像框挡住）",
+		scene.vitals_bars.get_index() < scene.hero_portrait.get_index())
+	_check("大头照被真正裁剪（不是靠内缩避让）", scene.hero_portrait.is_portrait_masked())
+	_check("双条 WILL 文字用真实满值（%s）" % scene.vitals_bars.will_text(),
+		scene.vitals_bars.will_text().contains("/"))
 	_check("头像框来自该单位的定位（%s）" % scene.scenario.role_of(actor.unit_id),
 		scene.hero_portrait.frame_path.ends_with(
 			"avatar_frame_%s.png" % scene.scenario.role_of(actor.unit_id)))
