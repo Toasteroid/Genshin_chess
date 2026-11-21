@@ -66,10 +66,11 @@ func _ready() -> void:
 	_spawn_unit_views()
 
 	# ⑤ 驱动
+	# 用 AiActionSource 包一层：BattleFlow 不再认识 AiDriver（UI-01 插口）
 	var ai: AiDriver = AiDriver.new(balance)
 	_flow = BattleFlow.new()
 	_flow.step_delay = step_delay
-	_flow.setup(session, scenario, pathfinder, ai)
+	_flow.setup(session, scenario, pathfinder, AiActionSource.new(ai))
 	_flow.event_played.connect(_on_event)
 	_flow.finished.connect(_on_finished)
 	_flow.failed.connect(_on_failed)

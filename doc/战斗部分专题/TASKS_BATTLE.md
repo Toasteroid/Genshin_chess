@@ -233,7 +233,7 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
 
 ### M1 · 看得见、点得动（先把「玩家接管」这条路打通）
 
-#### UI-01 表现层输入插口 `ActionSource` · P0 · core 改动：无
+#### UI-01 表现层输入插口 `ActionSource` ✅ **已完成（2026-11-21）** · P0 · core 改动：无
 
 - **目标**：把 `BattleFlow` 里**硬编码**的 `AiDriver` 换成一个可替换的插口，
   之后每做一个技能都只需接一个新 `ActionSource` 分支，不用再改循环。
@@ -246,6 +246,26 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
   1. 新增 `tests/test_ui_battle_action_source.gd`：断言「玩家未提交时不推进」「提交后推进一次」「`BATTLE_OVER` 后不再请求」
   2. **回归**：headless 跑 `battle_3v3.tscn` 仍打印 `[Battle3v3] 结束: defeat, 回合 6`
 - **不做**：不改 `core/ai/` 的任何一行（`AiDriver` 原样保留，只被 `AiActionSource` 包一层）
+
+**实际交付（与计划的差异都记在这里）**：
+
+| 文件 | 结果 |
+|---|---|
+| `ui/battle/action_source.gd` | ✅ 契约：`submit_next(...) -> bool`，**true = 已压入一个行动，false = 本回合无行动**（由 BattleFlow 调 `end_turn`） |
+| `ui/battle/ai_action_source.gd` | ✅ 薄适配器，额外暴露 `last_decision` 便于断言；`END_TURN` 映射为 `false` |
+| `ui/battle/player_action_source.gd` | ✅ `push_action()` / `request_end_turn()` / `has_pending_action()`；**无待提交意图时返回 false**（不会在无 UI 时卡死） |
+| `ui/battle/battle_flow.gd` | ✅ `ai: AiDriver` → `source: BattleActionSource`，循环只认插口 |
+| `ui/battle/battle_3v3_scene.gd` | ✅ 改成 `AiActionSource.new(ai)`，行为不变 |
+| `tests/test_ui_battle_action_source.gd` | ✅ **17 项断言** |
+
+**一处与计划的偏差（要记住）**：计划里 `PlayerActionSource` 写的是「等玩家；await 允许出现在这一层」。
+实际实现**先不做 await**：没有玩家 UI 可等时，await 会把 `BattleFlow.run()` 永久挂住。
+所以现在的契约是「没意图 → 返回 false → 结束当前单位回合」，确定且可测。
+真正的「挂起等玩家」等 UI-03/UI-06 有界面可等了再在那层用 await，**不要在插口里猜 UI 存在**。
+
+**验证**：
+1. `test_ui_battle_action_source.gd` 17 项全过（含「无意图不推进」「消费一次」「AI 的 END_TURN 映射」）
+2. **回归**：`battle_3v3.tscn` 仍打印 `[Battle3v3] 结束: defeat, 回合 6` → 重构行为中性
 
 #### UI-02 屏幕坐标 ↔ 棋盘格 · P0 · core 改动：无
 

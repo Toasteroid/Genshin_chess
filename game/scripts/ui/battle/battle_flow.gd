@@ -16,7 +16,8 @@ const MAX_STEPS: int = 6000
 var session: BattleSession = null
 var scenario: BattleScenario = null
 var pathfinder: BattlePathfinder = null
-var ai: AiDriver = null
+## 行动来源插口（UI-01）：AI 与玩家都是它的实现，循环本身不再认识 AiDriver。
+var source: BattleActionSource = null
 ## 每个事件播放后停多久（秒），纯粹是观感
 var step_delay: float = 0.05
 
@@ -25,17 +26,17 @@ func setup(
 	p_session: BattleSession,
 	p_scenario: BattleScenario,
 	p_pathfinder: BattlePathfinder,
-	p_ai: AiDriver
+	p_source: BattleActionSource
 ) -> void:
 	session = p_session
 	scenario = p_scenario
 	pathfinder = p_pathfinder
-	ai = p_ai
+	source = p_source
 
 
-## 一路推到战斗结束（AI 对 AI）。玩家接管时，把 submit 换成等输入即可。
+## 一路推到战斗结束。驱动来源由 setup() 注入 —— 换 AI/玩家不改这里（UI-01）。
 func run() -> void:
-	if session == null or ai == null:
+	if session == null or source == null:
 		failed.emit("BattleFlow 未正确初始化")
 		return
 
@@ -57,8 +58,8 @@ func run() -> void:
 			failed.emit("推进停在 IDLE（step %d）" % steps)
 			return
 
-		var decision: AiDecision = ai.submit_one(session, scenario, pathfinder)
-		if decision.kind == AiDecision.Kind.END_TURN or not ai.last_submitted:
+		# 来源没提交行动（AI 决定结束回合 / 玩家还没下指令）→ 结束当前单位回合
+		if not source.submit_next(session, scenario, pathfinder):
 			session.end_turn()
 		await get_tree().process_frame
 

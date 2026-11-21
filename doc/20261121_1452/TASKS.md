@@ -77,6 +77,7 @@
 | D-914 | **打断 `InventorySystem` ↔ `ItemTooltip` 解析环**（T-113，A-29） | `InventorySystem` 改为发 `tooltip_requested`/`tooltip_dismissed` 信号、不再引用 `ItemTooltip`；`ItemTooltip` 订阅信号；`PriceSection` 补 vendor/player_inventory 空引用防护；两者按包的原意注册 Autoload（ARCHITECTURE §7.1 登记） | — | ✅ |
 | D-915 | **长桌族改 3 格** | 11 个长桌基名（24 个文件）从 2 格改为 `96×32`/`32×96`；`tableshort` 保持 32×32 | — | ✅ |
 | D-916 | **数量确认彻底解耦**（A-30） | `InventoryModel` 删除 `_quantity_selector` 与 group 查找，改为 `split_requested`/`purchase_requested` 信号 + `resolve_quantity()`；新增界面层中介 `QuantityPrompt`；`VendorInventory` 改用 `_request_quantity_prompt`/`_apply_quantity` 钩子（顺手修 `_quick_buy` 不复位）；`ItemTooltip` 撤出 Autoload 改由 `ExampleShowcase` 接线并 `_exit_tree` 断开；新增场景测试 `tests/inventory_quantity_flow.tscn` | 28 | ✅ |
+| D-917 | **UI-01 行动来源插口** | `ui/battle/action_source.gd`（`submit_next → bool` 契约）、`ai_action_source.gd`（薄适配 `AiDriver`）、`player_action_source.gd`（`push_action`/`request_end_turn`，无意图时让出回合避免死锁）；`battle_flow.gd` 的 `ai` 字段改为 `source`，`battle_3v3_scene.gd` 改用 `AiActionSource` | 17 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 

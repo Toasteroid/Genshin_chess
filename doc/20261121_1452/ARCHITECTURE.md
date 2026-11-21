@@ -224,7 +224,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 19 个文件 | headless 断言套件（867 项断言，全部是 `-s` 脚本测试） |
+| `tests/` | 20 个文件 | headless 断言套件（884 项断言，全部是 `-s` 脚本测试） |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -343,7 +343,10 @@ ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──�
 |---|---|---|---|
 | `TileMapBoardBuilder` | `ui/battle/` | TileMapLayer → GridState（按贴图文件名映射，负坐标平移） | 运行时不参与地形判定；不持有棋盘状态 |
 | `UnitView` | `ui/battle/` | 画一个单位（圆点/血条/监视环/倒地/阵亡） | 不写 `UnitState` |
-| `BattleFlow` | `ui/battle/` | 表现层推进循环，await 只在这里 | 不含战斗规则；不直接改状态 |
+| `BattleFlow` | `ui/battle/` | 表现层推进循环，await 只在这里 | 不含战斗规则；不直接改状态；**不认识 AiDriver**（UI-01 起只认 `BattleActionSource`） |
+| `BattleActionSource` | `ui/battle/` | 行动来源插口：`submit_next(...) -> bool`（true = 已压入一个行动） | 不持有状态、不推进循环 |
+| `AiActionSource` | `ui/battle/` | 薄适配器，包 `AiDriver`；`END_TURN` 映射成 false | 不含任何决策逻辑（A-22） |
+| `PlayerActionSource` | `ui/battle/` | 玩家意图队列：`push_action` / `request_end_turn` | 无待提交意图时返回 false（避免无 UI 时死锁），不猜 UI 存在 |
 | `Battle3v3Scene` | `ui/battle/` | 场景装配 + 事件播放 + HUD | 不做决策、不算公式 |
 
 ### 9.3 场景树现状（`scenes/battle/`）
