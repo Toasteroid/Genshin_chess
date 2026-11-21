@@ -1,0 +1,110 @@
+class_name SelectionState
+extends RefCounted
+## 表现层：玩家当前选中了什么（UI-03）。
+##
+## 纯值对象 —— 只记「选中了谁 / 处于哪种模式 / 悬停在哪一格」：
+##   · **不读棋盘、不算可达性、不判断某格有没有单位**；
+##   · 那些由调用方（场景 + BoardInteraction + BattlePathfinder）先判定，
+##     再把结论交给这里（`pick_*` 的入参是**已经算好的一击**，不是坐标或 id）。
+##
+## 四条转移（TASKS_BATTLE §4 / UI-03）：
+##   点我方单位 → UNIT
+##   点敌人     → ATTACK_TARGET（仅当已有 UNIT）
+##   点可达空地 → MOVE_TARGET（仅当已有 UNIT；可达性由调用方判断）
+##   点其他/取消 → NONE
+
+
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET }
+
+var mode: int = Mode.NONE
+## 当前被操作的我方单位；NONE 时为 -1
+var selected_unit_id: int = -1
+## ATTACK_TARGET 时的目标单位；其余模式为 -1
+var target_unit_id: int = -1
+## 鼠标悬停格（仅记录，不做判定）
+var hover_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+
+
+# ---------------------------------------------------------------- 静态判定
+
+## 能否被「选中来操作」：我方 且 能行动。
+## 倒地 / 死亡 / 已撤离都不可选中（R-15 / R-16）。
+static func can_select(unit: UnitState) -> bool:
+	return unit != null and unit.side == UnitState.Side.PLAYER and unit.is_active()
+
+
+## 能否被「选为攻击目标」：敌方 且 可被瞄准。
+##
+## 注意 `is_active()` 与 `can_be_targeted()` **目前恰好同值，但语义不同**：
+## 前者问「能不能行动」，后者问「能不能挨打」。将来出现「蹲伏 / 掩体导致
+## 不可选中」这类规则时两者会分叉 —— 所以这里坚持用 can_be_targeted()，不要合并。
+static func can_attack(unit: UnitState) -> bool:
+	return unit != null and unit.side != UnitState.Side.PLAYER and unit.can_be_targeted()
+
+
+# ---------------------------------------------------------------- 状态转移
+
+## 点我方单位：可选中就选中，否则（他人单位 / 倒地 / 死亡 / 空）清空。
+func pick_unit(unit: UnitState) -> bool:
+	if not can_select(unit):
+		clear()
+		return false
+	selected_unit_id = unit.unit_id
+	target_unit_id = -1
+	mode = Mode.UNIT
+	return true
+
+
+## 点敌人：只有已经选中我方单位时才进入 ATTACK_TARGET，否则清空。
+func pick_enemy(unit: UnitState) -> bool:
+	if mode != Mode.UNIT or not can_attack(unit):
+		clear()
+		return false
+	target_unit_id = unit.unit_id
+	mode = Mode.ATTACK_TARGET
+	return true
+
+
+## 点可达空地：只有已经选中我方单位时才转到 MOVE_TARGET。
+## **可达性必须由调用方先判断**（BattlePathfinder），本类不查棋盘。
+func pick_reachable_cell(cell: Vector2i) -> bool:
+	if mode != Mode.UNIT:
+		clear()
+		return false
+	hover_cell = cell
+	target_unit_id = -1
+	mode = Mode.MOVE_TARGET
+	return true
+
+
+## 点空处 / 不可达格 / 按 Esc 取消：回到 NONE。
+## 刻意**不动** `hover_cell` —— 它记的是鼠标位置，与「选中了谁」无关（高亮还要用）。
+func clear() -> void:
+	mode = Mode.NONE
+	selected_unit_id = -1
+	target_unit_id = -1
+
+
+## 悬停格只做记录（高亮用），不参与判定。
+func set_hover(cell: Vector2i) -> void:
+	hover_cell = cell
+
+
+# ---------------------------------------------------------------- 查询
+
+func is_empty() -> bool:
+	return mode == Mode.NONE
+
+
+## 模式名，供日志与断言使用（不要用裸 enum 数字写日志）。
+func mode_name() -> String:
+	match mode:
+		Mode.NONE:
+			return "NONE"
+		Mode.UNIT:
+			return "UNIT"
+		Mode.ATTACK_TARGET:
+			return "ATTACK_TARGET"
+		Mode.MOVE_TARGET:
+			return "MOVE_TARGET"
+	return "UNKNOWN(%d)" % mode

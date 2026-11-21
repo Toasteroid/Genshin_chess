@@ -294,13 +294,37 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
 **验证**：21 项断言（中心/边界/负坐标/越界哨兵/矩形/identity 变换/zoom=2 变换/往返稳定性），
 另加 `battle_3v3.tscn` 端到端回归（`defeat / 回合 6`）证明搬移没有破坏演示场景。
 
-#### UI-03 选中 / 取消选中 · P1 · core 改动：无
+#### UI-03 选中 / 取消选中 ✅ **已完成（2026-11-21）** · P1 · core 改动：无
 
-- **交付物**：`selection_state.gd`（纯值对象：`selected_unit_id` / `mode` / `hover_cell`）
-- **规则（本文档定义，可改）**：
-  点我方单位 → `UNIT`；点敌人 → `ATTACK_TARGET`（仅当已有 `UNIT` 选中）；
-  点可达空地 → `MOVE_TARGET`；点其他 → 清空回 `NONE`
-- **验收**：headless 断言四种转移 + 「倒地/死亡单位不可选中」（注意 `is_active()` 与 `can_be_targeted()` 语义不同，两个都要断）
+- **交付物**：`ui/battle/selection_state.gd`（纯值对象）+ `tests/test_ui_battle_selection_state.gd`（**32 项断言**）
+
+**四条转移（原文规则未改）**：点我方单位 → `UNIT`；点敌人 → `ATTACK_TARGET`（仅当已有 `UNIT`）；
+点可达空地 → `MOVE_TARGET`（仅当已有 `UNIT`）；点其他 → 清空回 `NONE`。
+
+**实际 API**：
+
+| 成员 | 作用 |
+|---|---|
+| `mode` / `selected_unit_id` / `target_unit_id` / `hover_cell` | 状态字段 |
+| `pick_unit(unit)` / `pick_enemy(unit)` / `pick_reachable_cell(cell)` / `clear()` | 四条转移 |
+| `set_hover(cell)` | 只记录鼠标悬停格（高亮用），不参与判定 |
+| `is_empty()` / `mode_name()` | 查询（`mode_name()` 供日志与断言，不写裸数字） |
+| `static can_select(unit)` | 我方 且 `is_active()`（倒地/死亡/撤离都不可选中） |
+| `static can_attack(unit)` | 敌方 且 `can_be_targeted()` |
+
+**两个关键取舍**：
+
+1. **`can_select` 用 `is_active()`，`can_attack` 用 `can_be_targeted()`** —— 这两个方法**目前恰好同值**
+   （`UnitState.can_be_targeted()` 直接返回 `is_active()`），但语义不同：前者问「能不能行动」，
+   后者问「能不能挨打」。将来出现「蹲伏/掩体导致不可选中」时两者会分叉，
+   **测试里对两者都做了断言**，防止有人图省事把它们合并成一个。
+2. **`clear()` 不动 `hover_cell`**：悬停是鼠标位置，与选中无关（高亮还要用它）。这一点也写进了断言。
+
+**纯度**：`SelectionState` **不读棋盘、不算可达性、不查某格有没有单位**。
+「这一击打到了什么」由调用方（场景 + `BoardInteraction` + `BattlePathfinder`）先判定，
+再把结论交给 `pick_*`。所以本类没有任何 core 依赖以外的东西，测试也不需要节点树。
+
+**尚未接线**：本步只交付状态对象与断言；鼠标点击接线在 **UI-04**（要同时用到移动范围）。
 
 #### UI-04 移动范围 + 移动提交 · P1 · core 改动：无
 
