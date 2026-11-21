@@ -326,16 +326,33 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
 
 **尚未接线**：本步只交付状态对象与断言；鼠标点击接线在 **UI-04**（要同时用到移动范围）。
 
-#### UI-04 移动范围 + 移动提交 · P1 · core 改动：无
+#### UI-04 移动范围 + 移动提交 ✅ **已完成（2026-11-21）** · P1 · core 改动：无
 
-- **可达格算法**：遍历棋盘每格问 `pathfinder.steps_between(from, cell)`，**不新增 core API**
-  （16×10 = 160 格，单次选择 < 1ms；地图变大再优化，届时单列任务）
-- **分档着色**：`ApEconomy.move_cost(distance_tiles, speed)` → `Cost`（自带 `end_turn`），
-  再用 `ApEconomy.can_purchase(ap, cost)` 分三色（1 AP / 全部 AP / 不可达）
-- **提交**：`MoveAction.new(unit_id, path, on_enter, is_alive, motive, ap_cost, spend_ap)` → `session.submit(...)`
-  （注意第 1 个参数是 `unit_id`，不是 `UnitState` —— 按 A-20 用 `Callable(unit, "spend_ap")` 注入扣费）
-- **红线**：AP 只能走 `can_purchase()` → `spend_ap()`（**先验后扣**，R-27 / R-38 / §3.4），UI 不得自己扣
-- **验收**：断言可达集合 = 手算切比雪夫过滤集；`> 2×SPEED` 的格不可选；实际移动后 AP 与 `ApEconomy` 的档位一致
+- **交付物**：`ui/battle/move_range.gd`（可达格 + AP 分档）+ `ui/battle/move_commit.gd`（构造 MoveAction）
+  + `tests/test_ui_battle_move_range.gd`（**25 项断言**，含端到端「提交后真的走过去、AP 按档位扣」）
+
+**实际 API**：
+
+| 成员 | 作用 |
+|---|---|
+| `MoveRange.compute(pathfinder, from_cell, speed, ap)` | 一次算出可达集合（`Tier.UNREACHABLE / ONE_AP / ALL_AP`） |
+| `is_reachable` / `tier_of` / `steps_of` / `cost_of` / `cells` / `cells_of_tier` | 查询 |
+| `MoveCommit.build(unit, path, grid, pathfinder)` | 构造 MoveAction；空路径 / 超 2×SPEED → `null` |
+
+**算法与红线（原文要求均已满足）**：
+- 遍历每格问 `pathfinder.steps_between()`，**没有新增 core API**；
+- 分档完全走 `ApEconomy.move_cost()` + `can_purchase()`，**UI 里没有写死 1/2**；
+- 扣费只注入 `Callable(unit, "spend_ap")`，先验后扣由 `MoveAction` 第一步保证（R-27 / R-38 / §3.4）；
+- 落格仍由 `GridState.place_unit` 完成，每次落格同步 `pathfinder.sync_cells()`。
+
+**一处把计划里的断言改对了（重要）**：
+计划写的是「断言可达集合 = 手算切比雪夫过滤集」，但实测**有墙时寻路要绕行**，
+实际步数会**大于**切比雪夫距离（`BattlePathfinder` 注释里「步数恒等于切比雪夫」只在开阔地成立）。
+所以断言改成：**每格步数 ≥ 切比雪夫（下界）** + **至少有一批格相等**。
+AP 仍按**实际步数**计，与 R-27 的「移动按格数」一致。
+
+**尚未接线**：本步仍只交付算法与提交器；把鼠标点击真正接进场景（需要场景持有 session + 单位视图）
+建议作为 **UI-04b** 单独做，免得一个提交里混进「场景搭建」这种大改动。
 
 ### M2 · 能开火
 

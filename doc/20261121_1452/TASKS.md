@@ -80,6 +80,7 @@
 | D-917 | **UI-01 行动来源插口** | `ui/battle/action_source.gd`（`submit_next → bool` 契约）、`ai_action_source.gd`（薄适配 `AiDriver`）、`player_action_source.gd`（`push_action`/`request_end_turn`，无意图时让出回合避免死锁）；`battle_flow.gd` 的 `ai` 字段改为 `source`，`battle_3v3_scene.gd` 改用 `AiActionSource` | 17 | ✅ |
 | D-918 | **UI-02 棋盘格换算** | `ui/battle/board_interaction.gd`：`cell_center` / `cell_of` / `cell_at`（越界哨兵）/ `cell_rect` / `screen_to_world` / `world_to_screen`；`battle_3v3_scene` 的 `CELL_SIZE` 与 `cell_center()` **已删除**改为调用它（搬移不复制）；新增 `tests/test_ui_battle_board_interaction.gd` | 21 | ✅ |
 | D-919 | **UI-03 选中状态** | `ui/battle/selection_state.gd`：`Mode{NONE,UNIT,ATTACK_TARGET,MOVE_TARGET}` + `pick_unit/pick_enemy/pick_reachable_cell/clear` + `can_select`（is_active）/ `can_attack`（can_be_targeted）；`clear()` 不动 `hover_cell`；新增 `tests/test_ui_battle_selection_state.gd` | 32 | ✅ |
+| D-920 | **UI-04 移动范围 + 提交** | `ui/battle/move_range.gd`（可达格 + `Tier{UNREACHABLE,ONE_AP,ALL_AP}`，遍历每格问 `steps_between`）、`ui/battle/move_commit.gd`（构造 `MoveAction`，注入 `spend_ap`，落格同步寻路拓扑）；新增 `tests/test_ui_battle_move_range.gd`。**修正计划里的断言**：有墙时步数 > 切比雪夫，改为下界断言 | 25 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 
