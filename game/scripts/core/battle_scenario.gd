@@ -40,6 +40,10 @@ var _side_weapons: Dictionary = {}
 var _by_id: Dictionary = {}
 ## int -> Vector2i：配置里写的出生格，adopt_grid() 用它把单位重新落格
 var _spawn_cells: Dictionary = {}
+## int -> String：角色定位（shield / strike / support），决定用哪种头像框
+var _roles: Dictionary = {}
+## int -> String：头像资源名（对应 assets/ui/avatar/normalized/<name>.png）
+var _avatars: Dictionary = {}
 
 
 # ---------------------------------------------------------------- 装配入口
@@ -86,6 +90,16 @@ func units_of_side(side: int) -> Array[UnitState]:
 		if unit.side == side:
 			out.append(unit)
 	return out
+
+
+## 角色定位：shield（盾卫）/ strike（输出）/ support（辅助）。缺省为空串。
+func role_of(unit_id: int) -> String:
+	return str(_roles.get(unit_id, ""))
+
+
+## 头像资源名（不含路径与扩展名）。缺省为空串。
+func avatar_of(unit_id: int) -> String:
+	return str(_avatars.get(unit_id, ""))
 
 
 ## int -> UnitState 的查找器，供 OverwatchModule / WillBroadcaster 等注入使用。
@@ -241,6 +255,15 @@ func _apply_units(entries: Array) -> void:
 			var side_state: WeaponState = _make_weapon(side_id, unit_id)
 			if side_state != null:
 				_side_weapons[unit_id] = side_state
+
+		# 展示用元数据（进 JSON，不硬编码进 UI）：定位决定头像框，头像决定大头照。
+		# 战斗配置可以按单位覆盖，缺省回落到单位配置。
+		var role_value: String = str(entry.get("role", config.get("role", "")))
+		if not role_value.is_empty():
+			_roles[unit_id] = role_value
+		var avatar_value: String = str(entry.get("avatar", config.get("avatar", "")))
+		if not avatar_value.is_empty():
+			_avatars[unit_id] = avatar_value
 
 		var coords: Array = entry.get("cell", []) as Array
 		if coords.size() == 2:

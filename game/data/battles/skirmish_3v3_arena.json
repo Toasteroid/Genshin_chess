@@ -9,6 +9,8 @@
   "units": [
     {
       "unit_id": 1,
+      "avatar": "Layla-shield",
+      "role": "shield",
       "side": "PLAYER",
       "config": "layla",
       "cell": [
@@ -22,6 +24,8 @@
     },
     {
       "unit_id": 2,
+      "avatar": "Linnea-support",
+      "role": "support",
       "side": "PLAYER",
       "config": "layla",
       "cell": [
@@ -35,6 +39,8 @@
     },
     {
       "unit_id": 3,
+      "avatar": "Sandrone-strike",
+      "role": "strike",
       "side": "PLAYER",
       "config": "layla",
       "cell": [
@@ -48,6 +54,8 @@
     },
     {
       "unit_id": 11,
+      "avatar": "Nicole-shield",
+      "role": "shield",
       "side": "ENEMY",
       "config": "layla",
       "cell": [
@@ -61,6 +69,8 @@
     },
     {
       "unit_id": 12,
+      "avatar": "Vesna-strike",
+      "role": "strike",
       "side": "ENEMY",
       "config": "layla",
       "cell": [
@@ -74,6 +84,8 @@
     },
     {
       "unit_id": 13,
+      "avatar": "Vodyanitsa-support",
+      "role": "support",
       "side": "ENEMY",
       "config": "layla",
       "cell": [
