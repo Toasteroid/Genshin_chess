@@ -117,15 +117,16 @@ func _test_turn_advance() -> void:
 	manager.end_turn()
 	_check("B 结束后大回合结束", manager.is_round_over())
 
-	# AP 耗尽自动结束回合
+	# 「AP 耗尽自动结束回合」不归 TurnManager：
+	# 它由 UnitTurnAction.needs_external_input() 承担（回合主体阶段的阻塞判定），
+	# 对应的断言搬到了 tests/test_action_costs.gd，避免同一个规则两处维护。
 	var c: UnitState = _unit(7, UnitState.Side.PLAYER, 150.0)
 	var d: UnitState = _unit(8, UnitState.Side.ENEMY, 100.0)
 	var manager2: TurnManager = _manager([c, d])
 	manager2.begin_round()
-	_check("AP 还有时不自动结束", not manager2.maybe_auto_end_turn())
+	_check("AP 还有时可以继续行动", c.get_ap() > 0)
 	c.set_ap(0)
-	_check("AP 归零后自动结束当前回合", manager2.maybe_auto_end_turn())
-	_check("自动结束后轮到 D", manager2.current_id() == 8)
+	_check("AP 归零是单位状态的变化", c.get_ap() == 0)
 
 
 # ---------------------------------------------------------------- 等待

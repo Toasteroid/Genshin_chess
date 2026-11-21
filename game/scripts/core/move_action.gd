@@ -9,6 +9,10 @@ extends BattleAction
 
 var unit_id: int = -1
 var path: Array[Vector2i] = []
+## 本次移动的 AP 代价（R-27）。为 null 表示不收费（既有调用方保持原行为）。
+var ap_cost: ApEconomy.Cost = null
+## 扣费失败时的原因，供编排层/表现层读取（如 "no_ap"）。
+var rejected_reason: String = ""
 
 var _index: int = 0
 var _on_enter: Callable
@@ -16,23 +20,37 @@ var _is_alive: Callable
 var _motive: float = 0.0
 var _begin_emitted: bool = false
 var _end_emitted: bool = false
+var _cost_paid: bool = false
+var _spend_ap: Callable
 
 
+## spend_ap 由调用方注入（通常是 Callable(unit, "spend_ap")）：
+## 本类刻意不依赖 UnitState，扣费规则只存在于状态所有者 + ApEconomy 里（A-13 / A-17）。
 func _init(
 	p_unit_id: int,
 	p_path: Array[Vector2i],
 	p_on_enter: Callable = Callable(),
 	p_is_alive: Callable = Callable(),
-	p_motive: float = 0.0
+	p_motive: float = 0.0,
+	p_ap_cost: ApEconomy.Cost = null,
+	p_spend_ap: Callable = Callable()
 ) -> void:
 	unit_id = p_unit_id
 	path = p_path
 	_on_enter = p_on_enter
 	_is_alive = p_is_alive
 	_motive = p_motive
+	ap_cost = p_ap_cost
+	_spend_ap = p_spend_ap
 
 
 func step() -> InterruptContext:
+	# AP 在第一步先付清：付不出就整个移动作废（不允许「走了一半才发现没 AP」）
+	if not _cost_paid:
+		_cost_paid = true
+		if not _pay_move_cost():
+			return null
+
 	# 移动开始前的插入点（借机攻击之类的「你还没走」时机）
 	if not _begin_emitted:
 		_begin_emitted = true
@@ -63,6 +81,23 @@ func step() -> InterruptContext:
 		_on_enter.call(unit_id, to_cell)
 
 	return InterruptContext.make(InterruptContext.Point.MOVE_TILE, unit_id, from_cell, to_cell)
+
+
+## 扣移动 AP。公式在 ApEconomy.move_cost()，本类只负责「在哪一刻扣」。
+## 先校验后扣减由状态所有者的 spend_ap() 保证（AGENTS.md §3.4）。
+func _pay_move_cost() -> bool:
+	if ap_cost == null:
+		return true
+	if not _spend_ap.is_valid():
+		push_error("MoveAction: 指定了 ap_cost 却没有注入 spend_ap")
+		rejected_reason = "no_ap"
+		abort()
+		return false
+	if not bool(_spend_ap.call(ap_cost)):
+		rejected_reason = "no_ap"
+		abort()
+		return false
+	return true
 
 
 func tiles_done() -> int:

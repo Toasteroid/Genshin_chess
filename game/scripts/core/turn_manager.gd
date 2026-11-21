@@ -167,18 +167,6 @@ func forfeit_turn() -> void:
 	end_turn()
 
 
-## AP 归零则自动结束当前回合（已确认规则：AP 耗尽自动结束回合）。
-## 每次消耗 AP 之后调用；返回是否真的结束了回合。
-func maybe_auto_end_turn() -> bool:
-	var unit: UnitState = current_unit()
-	if unit == null:
-		return false
-	if unit.get_ap() > 0:
-		return false
-	end_turn()
-	return true
-
-
 ## 「等待」技能：不花 AP，把自己挪到本大回合行动轴的最末端。
 ## 注意：挪动延迟到 end_turn() 执行——这样「等待」和「结束回合」只需一条出口，
 ## 不会出现「已经挪过一次、end_turn 又弹一次」的错位。
