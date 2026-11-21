@@ -97,6 +97,23 @@ systems/combat/combat_balance   → shared/config_loader
 systems/combat/targeting        → shared/cell_kind
 core/grid_state           → shared/cell_kind
 core/attack_action        → shared/board_metrics
+
+core/battle_pathfinder    → core/grid_state（同模块）+ 引擎 AStarGrid2D
+core/battle_scenario      → core/{grid_state, unit_state, battle_session, battle_pathfinder}
+                          → systems/combat/{weapon_registry, combat_balance}
+                          → shared/config_loader
+core/downed_timer         → core/unit_state + systems/combat/combat_balance + systems/rng
+core/reload_action        → core/{ap_economy, battle_event} + systems/combat/weapon_state
+core/attack_resolver      → core/downed_timer（新增，同模块）
+core/turn_start_action    → core/downed_timer（新增，同模块）
+core/ai/ai_weights        → shared/config_loader
+core/ai/ai_target_scorer  → core/{unit_state, attack_resolver, ap_economy}
+                          → systems/combat/{combat_targeting, combat_balance}
+core/ai/ai_move_planner   → core/{unit_state, battle_pathfinder, ai_target_scorer}
+                          → systems/combat/combat_targeting + shared/board_metrics
+core/ai/ai_brain          → core/ai/{ai_target_scorer, ai_move_planner, ai_decision}
+core/ai/ai_driver         → core/{battle_session, attack_action, move_action, reload_action, overwatch_module}
+                          → core/battle_scenario + core/ai/*
 ```
 
 **反向边：无。环：无。**
@@ -201,19 +218,37 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 目录 | 现状 | 职责 |
 |---|---|---|
 | `scripts/shared/` | 3 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量 |
-| `scripts/systems/combat/` | 13 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性 |
+| `scripts/systems/combat/` | 14 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
-| `scripts/core/` | 21 个战斗文件 + 2 个既有文件 | 状态所有者、回合、行动栈、反应模块、编排 |
-| `scripts/ui/` | 既有 | 欢迎页 / 首页 / 存档页 / 设置页（**未接入战斗**） |
+| `scripts/core/` | 25 个战斗文件 + 2 个既有文件 | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配 |
+| `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
+| `scripts/ui/` | 既有 8 个 | 欢迎页 / 首页 / 存档页 / 设置页（**未接入战斗**） |
 | `scripts/inventory|itemization|tooltip|equipment|vendor/` | 既有（美术资源包自带） | 与战斗无关，暂未接入 |
-| `tests/` | 11 个文件 | headless 断言套件 |
-| `data/combat/` | `balance.json` | 全部可调战斗参数 |
+| `tests/` | 17 个文件 | headless 断言套件 |
+| `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
+| `data/ai/` | `weights.json` | AI 权重（新增） |
+| `data/battles/` | `skirmish_3v3.json` | 战斗场景配置（新增） |
 | `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
 | `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
 | `data/units/` | `layla.json` | 单位配置示例 |
-| `scenes/` | 仅 `scenes/ui/*` | **尚无战斗场景** |
+| `scenes/` | 仅 `scenes/ui/*` | **尚无战斗场景**（T-002 进行中） |
 
 **目前没有任何 `.tscn` 引用战斗脚本** —— 战斗核心是纯逻辑，可在 headless 下完整运行。
+
+### 6.1 第二轮新增模块（寻路 / 装配 / AI / 倒地）
+
+| 模块 | 位置 | 职责 | 不许做什么 |
+|---|---|---|---|
+| `BattlePathfinder` | `core/` | 包 `AStarGrid2D`，把 `GridState` 投影成寻路拓扑；`rebuild/sync_cell/sync_cells` 结尾强制 `update()` | 不修改棋盘（`place_unit` 仍由 `GridState` 独占）；不猜「谁阻挡」，由注入的 `Callable` 决定 |
+| `BattleScenario` | `core/` | 读 `data/battles/*.json` → 棋盘 + 单位 + 武器实例 + 随机流；提供 `make_session()/make_pathfinder()/occupant_blocks()/lookup()` | 不含战斗规则；装配错误只记 `errors` 不崩 |
+| `DownedTimer` | `core/` | 倒地倒计时的**唯一** roll 入口（4~8 来自 `balance.json`） | 不在别处再写一遍 `4~8`；敌方不倒地（R-15） |
+| `ReloadAction` | `core/` | 通用技能「换弹」：1 AP、不结束回合 | 不是某个角色的技能（A-04） |
+| `AiWeights` | `core/ai/` | `data/ai/weights.json` 的强类型视图 | 不认识单位 / 棋盘 |
+| `AiTargetScorer` | `core/ai/` | 目标打分，**调用 `AttackResolver.preview_volley()`** | 不复制任何公式（A-13） |
+| `AiMovePlanner` | `core/ai/` | 落点评分（`BattlePathfinder` + `CombatTargeting`） | 不移动单位、不扣 AP，只给方案 |
+| `AiBrain` | `core/ai/` | 优先级编排：打 → 换弹 → 移动 → 监视 → 结束回合 | 只产出 `AiDecision`，不改状态、不造 Action |
+| `AiDriver` | `core/ai/` | 决策 → `BattleAction` → `session.submit()` | 一次只提交一个行动；**不写推进循环**（循环属于表现层，A-05） |
+| `AttackResolver.preview_volley` | `core/` | 与实战共用 `_prepare()` 链路的纯预判 | 不消耗随机数 / 弹药，不改状态 |
 
 ---
 
@@ -233,10 +268,12 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 
 ## 8. 已知缺口
 
-| 缺口 | 影响 |
-|---|---|
-| 没有敌人 AI | 无法自动打完一场战斗，只能由测试逐动提交 |
-| 没有战斗场景 / 棋盘可视化 | 玩家看不到任何东西 |
-| 没有叙事系统 | `LINE_TRIGGER` 事件没有消费者 |
-| `HEDIFF_TICK` / `DAMAGE_DEALT` 插入点未真正产生 | 目前只有预留常量 |
-| BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 |
+| 缺口 | 影响 | 状态 |
+|---|---|---|
+| ~~没有敌人 AI~~ | 无法自动打完一场战斗 | ✅ 第二轮已补 v1（`core/ai/`） |
+| ~~移动不扣 AP~~ | 单位可无限免费移动 | ✅ 第二轮已补（`MoveAction` 可选 `ap_cost`） |
+| ~~倒地倒计时不 roll~~ | 倒地者永远不会因倒计时死亡 | ✅ 第二轮已补（`DownedTimer`） |
+| 没有战斗场景 / 棋盘可视化 | 玩家看不到任何东西 | ⏳ T-002（DOING，先做 TileMap 教学场景） |
+| 没有叙事系统 | `LINE_TRIGGER` 事件没有消费者 | ⏳ T-003 |
+| `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
+| BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |

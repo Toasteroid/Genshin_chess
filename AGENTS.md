@@ -131,7 +131,7 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
 ### 8.5 Autoload 白名单制
 
 - Autoload 只允许放**真正全局且无业务归属**的东西：`EventBus`、`GameState`（若确为全局唯一）、配置加载器。
-- **禁止**把某个系统的内部逻辑塞进 Autoload 图省事；新增 Autoload 必须在 `AGENTS.md` 或 `docs/` 中登记用途。
+- **禁止**把某个系统的内部逻辑塞进 Autoload 图省事；新增 Autoload 必须在 `AGENTS.md` 或 `doc/` 中登记用途。
 - Autoload 之间不得互相直接调用形成隐式环；跨 Autoload 通信同样走信号。
 
 ### 8.6 文件与函数的粒度红线

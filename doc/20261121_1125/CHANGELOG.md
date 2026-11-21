@@ -320,3 +320,129 @@
 | 重命名文件 | 1 个（`line_of_sight` → `combat_line_of_sight`，避类名冲突） |
 | 修掉的真实缺陷 | 15 个 |
 | 修掉的测试自身错误 | 9 处 |
+
+---
+---
+
+# 第二轮 — 方案 A：寻路 → 装配 → AI → 规则补全
+
+> 用户指令：先把项目提交到 Gitee 建私有仓库保留可回滚版本，然后按「方案 A」执行
+> （先补 AStarGrid2D 寻路，再做最小战斗装配，最后做简单 AI）。
+> 每个批次都是「改完 → 跑测试 → 提交」，共 5 个提交。
+
+## 第 17 轮 — Gitee 建仓 + 版本基线
+
+**没有代码改动。**
+
+- 用 Gitee API 建**私有**仓库 `toasteroid/Genshin_Chess`（`private=true, auto_init=false`）
+- 根目录新增 `.gitignore`：排除 `gitee_token.txt`（含明文账号密码）与 `.godot/`
+- `git init -b master`，首次提交 6203 个文件 / 224.7 MB（`.git` 压缩后 189.7 MB）
+- 打基线标签 `v0.1.0-combat-core`（542 断言全绿的状态）
+- 推送时把 token 拼进一次性 URL，推送后把 `origin` 换回不含凭据的干净地址
+
+> 踩的坑：`git add -A` 在本机要 **185 秒**（6203 个文件 + 杀毒扫描），
+> 第一次执行时撞上工具 120 秒上限被杀，留下 0 字节的 `.git/index.lock` 导致后续操作报
+> 「Another git process seems to be running」。确认无 git 进程后删掉锁文件才恢复。
+
+## 第 18 轮 — 接入 AStarGrid2D（`BattlePathfinder`）
+
+**提交 `0ebdacb`。**
+
+用户选的方案 A 明确了顺序：AI 必须能走路，而 `MoveAction` 要求调用方先算好路径，
+AGENTS §3.3 又强制必须用 `AStarGrid2D`。此前全项目 `AStar` 命中 0 处。
+
+| 新增 | 说明 |
+|---|---|
+| `core/battle_pathfinder.gd` | 只读 `GridState`；`rebuild/sync_cell/sync_cells` 结尾强制 `update()`；`find_path()` 返回不含起点的格子序列 |
+| `tests/test_battle_pathfinder.gd` | **45 项**，含「有障碍绕行」「被围死无路径」两个 AGENTS §7 硬要求场景 |
+
+### 两个坑
+
+1. **类名撞车（差点重演旧事故）**：`addons/ai_search/grid_pathfinder.gd` 已占用
+   `class_name GridPathfinder`。直接沿用会像当年的 `LineOfSight` 一样让整个项目解析失败。
+   改名 `BattlePathfinder`，并且是**先全项目搜重名再写文件**。
+2. **`update()` 顺序反了**：`rebuild()` 里原本「先写固体、最后 update()」，
+   而 `update()` 会重建 points 数组、把刚写的固体全部清掉 ——
+   现象是 `rebuild` 之后一个固体都没有、只有 `sync_cell` 生效。
+   测试跑了 11 项失败才定位。正确顺序：**先 `update()` 初始化，再 `set_point_solid`**。
+
+## 第 19 轮 — JSON 战斗装配（`BattleScenario`）
+
+**提交 `8d994d0`。**
+
+| 新增 | 说明 |
+|---|---|
+| `core/battle_scenario.gd` | `data/battles/*.json` → 棋盘（格子类型 + 落格）+ 单位 + **武器实例**（每单位独立）+ 随机流；`make_session/make_pathfinder/occupant_blocks/lookup` |
+| `data/battles/skirmish_3v3.json` | 16×10，我方 3 人 vs 敌方 3 人，含掩体/纯障碍 |
+| `tests/test_battle_scenario.gd` | **55 项**（含越界 / 未知阵营 / 未知武器 / 重复 id / 缺 config / 读不到的 JSON 六类装配错误） |
+
+### 修的坑
+
+- **JSON 的 `null` 直接 `str()` 会变成 `"<null>"`**，制造一个不存在的武器 id
+  （`layla.json` 的 `"side": null` 正好踩中）→ 统一走 `_as_id()`
+- 测试自身两处错误：把**敌方**单位当成可以「倒地」（R-15 敌人不会倒地）；
+  拿 `bool` 类型的 `roll_chance` 结果当浮点比较随机流（改用 `roll_float`）
+
+## 第 20 轮 — 行动经济补全（移动 AP / 换弹 / 删死代码）
+
+**提交 `44f056a`。** 用户已确认三项修复。
+
+写 AI 时必须回答「还能走几格、走完还剩几点 AP」，核对后发现：
+
+| 编号 | 缺口 | 证据 | 修法 |
+|---|---|---|---|
+| G-1 | **移动 AP 从来没扣过** | `ApEconomy.move_cost()` 有公式、52 项断言覆盖，但**全项目 0 个调用点**；`MoveAction` 完全不碰 AP | `MoveAction._init` 增加可选 `p_ap_cost` + `p_spend_ap`（默认不收费，既有调用方行为不变），第一步先付清，付不出就 `abort` |
+| G-2 | **换弹没有 Action** | 只有 `ApEconomy.reload_cost()` 与 `WeaponState.reload()` | 新增 `core/reload_action.gd`（1 AP、不结束回合，满匣/近战/无 AP 都拒绝且不白花 AP） |
+| G-3 | `TurnManager.maybe_auto_end_turn()` 是死代码 | 0 调用点（真实逻辑在 `UnitTurnAction`） | 删除，把对应断言搬到新测试 |
+
+`tests/test_action_costs.gd`：**41 项**（三档移动计价 / 不收费移动向后兼容 /
+AP 不足整体作废 / 超过 2×SPEED 不可执行 / 换弹四类拒绝）。
+
+> GDScript 的坑：typed `Array` 参数不能默认 `null`
+> （`Cannot assign a value of type "null" as "Array"`），`ReloadAction` 第一次提交即解析失败。
+
+## 第 21 轮 — 简单 AI v1 + 端到端 3v3
+
+**提交 `b64e6f2`。** 用户确认「先聚焦跑起来，复杂 AI 后面递进」。
+
+| 新增 | 说明 |
+|---|---|
+| `core/ai/ai_weights.gd` + `data/ai/weights.json` | 权重全进配置 |
+| `core/ai/ai_decision.gd` | 决策值对象（纯值，便于断言「AI 想干什么」） |
+| `core/ai/ai_target_scorer.gd` | 目标打分，**调用 `AttackResolver.preview_volley()`**，不复制公式 |
+| `core/ai/ai_move_planner.gd` | 落点评分：能开火 / 掩体 / 打不到我 / 接近敌人 / 路程成本 |
+| `core/ai/ai_brain.gd` | 优先级：能打就打 → 空弹匣换弹 → 移动 → 开监视 → 结束回合 |
+| `core/ai/ai_driver.gd` | 决策 → `BattleAction` → `session.submit()`；一次一个行动，不写循环 |
+| `core/attack_resolver.gd`（改） | 抽出 `_prepare()`（合法性与命中/伤害链的唯一真相）+ 新增纯函数 `preview_volley()` |
+| `tests/test_ai_brain.gd` | **40 项** |
+| `tests/test_battle_ai_3v3.gd` | **13 项**：双方全 AI 的 headless 3v3，含终止性断言并打印战报 |
+
+**3v3 实测战报**：6 大回合、攻击 26 次、20 次伤害事件、426 HP 伤害、1 阵亡 3 倒地，
+结果 defeat；双方都开过火，AI 移动 5 次、换弹 1 次。
+
+## 第 22 轮 — 倒地倒计时真正 roll（G-4）
+
+**提交 `98699b7`。** 3v3 实跑刷出警告后暴露的规则级漏洞，用户选方案 A。
+
+- **G-4**：R-15「我方倒地后随机 4~8 回合死亡」在生产代码里**从未 roll 过** ——
+  `enter_downed()` 只有测试在调用，实战倒地者 `_downed_turns_left` 恒为 0，
+  `TurnStartAction` 每次推进都 `push_warning` 并跳过递减。
+  （战报里 `[倒地 0]` 就是这个原因。）
+- 修法：新增 `core/downed_timer.gd`（唯一 roll 入口，边界值来自 `balance.json` 的
+  `downed.turns_min/turns_max`）；`AttackResolver` 在 `became_downed` 时**当场** roll；
+  `TurnStartAction` 补上「被 Hediff 打倒」的 roll，并修正「倒地那回合不递减」。
+- `tests/test_downed_timer.gd`：**28 项**。
+- 修复后战报从 `[倒地 0]×3` 变成 `[倒地 1]/[倒地 5]/[倒地 4]`，警告消失。
+
+## 第二轮状态汇总
+
+| 项 | 数值 |
+|---|---|
+| 测试套件 | 11 → **17** |
+| 断言总数 | 542 → **763**，全部通过 |
+| 新增脚本 | 寻路 1 / 装配 1 / 倒地 1 / 换弹 1 / AI 6 / 解析器重构 1 |
+| 新增测试 | 6 个套件（45 + 55 + 41 + 40 + 13 + 28 项） |
+| 新增数据 | `data/ai/weights.json`、`data/battles/skirmish_3v3.json`、`balance.json` 的 `downed` 段 |
+| 修掉的真实缺陷 | 4 个（G-1 移动 AP / G-2 换弹 / G-3 死代码 / G-4 倒地倒计时） |
+| 主场景启动 | `--quit-after 60` → exit=0，无脚本错误 |
+| 版本管理 | Gitee 私有仓库 + 5 个提交 + 基线标签 |

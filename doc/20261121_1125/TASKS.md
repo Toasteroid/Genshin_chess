@@ -1,13 +1,14 @@
 # TASKS.md — 任务看板
 
-> 更新时间：**2026-11-21**
+> 更新时间：**2026-11-21（第二轮收尾）**
 > 状态定义：
 > - **DONE** — 已完成且通过验证
 > - **DOING** — 正在进行
 > - **TODO** — 已确认要做，未开始
 > - **BLOCKED** — 被某个未决问题卡住（必须写明卡在哪）
 >
-> 当前：**DOING 为空** —— 本轮处于阶段性收尾，等用户指示下一阶段。
+> 当前：**DOING = T-002 战斗场景** —— 卡在「用户手动完成 TileMap 教学场景」这一步（详见
+> [教程_TileMap入门.md](教程_TileMap入门.md)），完成后 Agent 接手正式 BattleScene。
 
 ---
 
@@ -28,114 +29,67 @@
 | D-009 | 确认架构重设计（行动栈 + 插入点，舍弃阶段状态机） | A-01 |
 | D-010 | 确认驱动器模型（B 方案：表现层驱动逻辑） | A-05 |
 
-### 阶段 1：公式层
+### 阶段 1~8：第一轮（战斗核心逻辑层）
 
 | # | 任务 | 产出 | 断言 |
 |---|---|---|---|
-| D-101 | 闪避率公式 | `combat/evasion.gd` | 12 |
-| D-102 | 命中率公式（含武器距离曲线） | `combat/hit_chance.gd` | 17 |
-| D-103 | 伤害链 / 碎甲 / 护盾分摊 | `combat/damage.gd` | 10 |
-| D-104 | 平衡参数集中化 | `data/combat/balance.json` | — |
-| D-105 | 士气公式（撤退概率、三段损失） | `combat/will_events.gd` | 13 |
-| D-106 | 护盾合并语义（8 个用例） | `combat/shield.gd` | 11 |
-| D-107 | 行动轴排序 | `core/turn_order.gd` | 6 |
-| D-108 | 两套距离度量 | `shared/board_metrics.gd` | 13 |
-| D-109 | AP 代价模型 | `core/ap_economy.gd` | 39 |
+| D-101~D-109 | 公式层（闪避/命中/伤害/平衡/士气/护盾/行动轴/距离/AP） | `systems/combat/*`、`core/turn_order.gd`、`shared/board_metrics.gd` | 178 |
+| D-201~D-204 | 棋盘与视线（格子类型/GridState/Bresenham/可选中性） | `shared/cell_kind.gd`、`core/grid_state.gd`、`combat_line_of_sight`、`targeting` | 109 |
+| D-301~D-305 | 属性三层 / RNG / Hediff / UnitState | `core/attribute_set.gd`、`unit_state.gd`、`combat/hediff_*` | 144 |
+| D-401~D-404 | 武器与一次开火 | `combat/weapon_*`、`core/attack_resolver.gd` | 102 |
+| D-501~D-505 | 行动栈 / 插入点 / 反应模块 / 监视 | `core/battle_*.gd`、`move_action`、`reaction_module`、`overwatch_module` | 19 |
+| D-601~D-607 | 回合流转 / 事件 / 三阶段动作 / 士气广播 / 编排层 | `core/turn_*`、`battle_event.gd`、`battle_session.gd` | 86 |
+| D-701 | 消除 `core ↔ combat` 双向依赖 | 新建 `scripts/shared/`，移动 3 个文件 | — |
+| D-801 | 阶段总结文档 | `doc/20261121_1125/` 下 8 份 | — |
 
-### 阶段 2：棋盘与视线
+### 阶段 9：第二轮（方案 A：寻路 → 装配 → AI → 规则补全）
 
-| # | 任务 | 产出 | 断言 |
-|---|---|---|---|
-| D-201 | 格子类型 | `shared/cell_kind.gd` | 12 |
-| D-202 | 棋盘状态唯一所有者（可序列化） | `core/grid_state.gd` | 26 |
-| D-203 | Bresenham 视线 | `combat/combat_line_of_sight.gd` | 10 |
-| D-204 | 可选中性与掩体加成 | `combat/targeting.gd` | 17 |
-
-### 阶段 3：属性、Hediff、单位
-
-| # | 任务 | 产出 | 断言 |
-|---|---|---|---|
-| D-301 | 三层属性 + 三种修饰聚合 | `core/attribute_set.gd` | 29 |
-| D-302 | 可存档确定性 RNG | `systems/rng/deterministic_rng.gd` | 19 |
-| D-303 | Hediff 定义 / 实例 / 注册表 | `combat/hediff_*.gd` | — |
-| D-304 | 单位状态唯一所有者 | `core/unit_state.gd` | 51 |
-| D-305 | Hediff 数据（燃烧 / 蹲伏×2） | `data/hediffs/*.json` | 17 |
-
-### 阶段 4：武器与开火
-
-| # | 任务 | 产出 | 断言 |
-|---|---|---|---|
-| D-401 | 武器定义 / 实例 / 注册表 | `combat/weapon_*.gd` | 31 |
-| D-402 | 平衡参数的强类型视图 | `combat/combat_balance.gd` | — |
-| D-403 | 一次开火的完整编排 | `core/attack_resolver.gd` | 40 |
-| D-404 | 武器数据（弓 / 狙击 / 三连发 / 剑） | `data/weapons/*.json` | — |
-
-### 阶段 5：回合外行动
-
-| # | 任务 | 产出 | 断言 |
-|---|---|---|---|
-| D-501 | 行动基类与插入点 | `core/battle_action.gd`、`interrupt_context.gd` | — |
-| D-502 | 行动栈调度器 | `core/battle_director.gd` | 19 |
-| D-503 | 逐格移动行动 | `core/move_action.gd` | — |
-| D-504 | 反应模块基类（三档 AP 政策） | `core/reaction_module.gd` | 13 |
-| D-505 | 监视模块（真开火） | `core/overwatch_module.gd` | 19 |
-
-### 阶段 6：回合流转与编排
-
-| # | 任务 | 产出 | 断言 |
-|---|---|---|---|
-| D-601 | 大回合 / 行动轴 / AP / 等待 / 胜负 | `core/turn_manager.gd` | 44 |
-| D-602 | 事件类型定义 | `core/battle_event.gd` | — |
-| D-603 | 回合三阶段动作 | `turn_start_action.gd`、`unit_turn_action.gd`、`turn_end_action.gd` | — |
-| D-604 | 开火行动 | `core/attack_action.gd` | — |
-| D-605 | 士气目击广播 | `core/will_broadcaster.gd` | 5 |
-| D-606 | 编排层（B 方案驱动器） | `core/battle_session.gd` | 42 |
-| D-607 | 端到端验证（互射 + 监视插队） | `tests/test_battle_session.gd` | 42 |
-
-### 阶段 7：架构治理
-
-| # | 任务 | 产出 |
-|---|---|---|
-| D-701 | 消除 `core ↔ combat` 双向依赖 | 新建 `scripts/shared/`，移动 3 个文件 |
-
-### 阶段 8：文档
-
-| # | 任务 | 产出 |
-|---|---|---|
-| D-801 | 阶段总结 | `doc/20261121_1125/` 下 8 份文档 |
+| # | 任务 | 产出 | 断言 | 提交 |
+|---|---|---|---|---|
+| D-901 | **接入 `AStarGrid2D` 寻路**（T-004） | `core/battle_pathfinder.gd`（避让 `class_name GridPathfinder` 撞名）+ `tests/test_battle_pathfinder.gd` | 45 | `0ebdacb` |
+| D-902 | **JSON 战斗装配层**（T-104 最小版） | `core/battle_scenario.gd`、`data/battles/skirmish_3v3.json`、`tests/test_battle_scenario.gd` | 55 | `8d994d0` |
+| D-903 | **移动 AP 计费 + 通用技能换弹**（G-1/G-2/G-3） | `move_action.gd` 加可选 `ap_cost`、新增 `core/reload_action.gd`、删 `TurnManager.maybe_auto_end_turn`、`tests/test_action_costs.gd` | 41 | `44f056a` |
+| D-904 | **AI 与实战共用命中链** | `attack_resolver.gd` 抽出 `_prepare()` + 新增纯函数 `preview_volley()` | 既有 143 项不变 | `b64e6f2` |
+| D-905 | **敌人 AI v1**（T-001） | `core/ai/` 7 个文件（weights/decision/scorer/move_planner/brain/driver + `data/ai/weights.json`）、`tests/test_ai_brain.gd`、`tests/test_battle_ai_3v3.gd` | 53 | `b64e6f2` |
+| D-906 | **倒地倒计时真正 roll**（G-4，用户选方案 A） | `core/downed_timer.gd`、`balance.json` 的 `downed` 段、`tests/test_downed_timer.gd` | 28 | `98699b7` |
+| D-907 | 建立版本管理 | Gitee 私有仓库 + 基线标签 `v0.1.0-combat-core` | — | `3101c20` |
 
 ---
 
 ## DOING
 
-*（空）*
+| # | 任务 | 卡在哪 | 下一步 |
+|---|---|---|---|
+| **T-002** | **战斗场景 + 棋盘可视化** | 需要用户**手动**完成一个 TileMap 教学场景（第一次接触 Godot，要亲手走一遍流程） | 用户按 [教程_TileMap入门.md](教程_TileMap入门.md) 做出 `tilemap_lab.tscn` + `battle_tileset.tres`，Agent 再用 MCP 读回校验，然后实现正式 BattleScene |
 
 ---
 
 ## TODO
 
-### 下一阶段（用户指定顺序）
-
 | # | 任务 | 优先级 | 说明 |
 |---|---|---|---|
-| T-001 | **敌人 AI（简单规则版）** | 高 | 就近找掩体 / 打低血 / 最近射击 / 有 LoS 就开监视。只产出 `BattleAction` 交给 `submit()`。验收：headless 3v3 双方 AI 自动打完并输出战报 |
-| T-002 | **战斗场景 + 棋盘可视化** | 高 | 格子/掩体/单位绘制、选中、范围高亮、目标选择、技能栏（含「结束回合 / 等待」）。表现层驱动循环 `await` |
-| T-003 | **叙事系统（台词气泡）** | 中 | 订阅 `LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；触发条件进配置 |
-| T-004 | **接 `AStarGrid2D`** | 中 | `GridState` → solid 格同步；**改障碍后必须 `update()`**；必须验证「有障碍/无路径」 |
+| T-003 | **叙事系统（台词气泡）** | 中 | 订阅 `LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；触发条件进配置。开工前需定「订阅 BattleEvent 还是新增 EventBus」 |
+| T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**真正产生 | 中 | 目前 `BattleEvent.Kind.DAMAGE_DEALT` 会发事件，但同名的 `InterruptContext.Point.*` **插入点**仍只有常量预留 |
+| T-102 | 剧情化敌人撤退 | 低 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘寻路；不计战功、不算击杀 |
+| T-103 | 反应模块的注册方式 | 中 | 目前是代码注册；应按 A-04 改为「角色配置 JSON + 武器装备」共同决定 |
+| T-105 | 战斗中存档 | 中 | 各状态所有者都有 `to_dict`/`load_from_dict`，但**没有组装成存档文件**的模块 |
+| T-106 | 连击的挂起流程 | 低 | `AttackResolver` 已产出 `combo_available`，但没有「请玩家选目标 → 再压一次 AttackAction」的上层实现 |
+| T-107 | 三级属性被技能修改的入口 | 低 | `AttributeSet.set_resource` 已有，但还没有「技能施加修饰」的数据通道 |
+| T-108 | 治疗 / 奶血 | 低 | R-15 已确认「残血可以奶，倒地只能撤」，但没有任何治疗实现 |
+| T-109 | 护具与武器的实际加成 | 中 | `assign_equipment` 只存 id，没有把护具的 DEF/ARMOR 折进 `AttributeSet` |
+| T-110 | **AI v2** | 中 | v1 已跑通；v2 方向：掩体偏好权重、换弹时机、副武器、连击、按角色配置装配反应模块 |
+| T-111 | AI 的「移动后开火」组合 | 低 | v1 是「能打就打、打不到才移动」，没有「为了更好的射击位置放弃当前这次射击」的评估 |
 
-### 技术债 / 补充
+---
 
-| # | 任务 | 说明 |
+## 技术债登记（本轮发现并已修的）
+
+| 编号 | 问题 | 状态 |
 |---|---|---|
-| T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` 插入点真正产生 | 目前只有常量预留，尚未在 `TurnStartAction` / `AttackAction` 里开放 |
-| T-102 | 剧情化敌人撤退 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘的寻路；**不计入战功、不算击杀** |
-| T-103 | 反应模块的注册方式 | 目前是代码注册；应按 A-04 改为「角色配置 JSON + 武器/装备」共同决定（a+c） |
-| T-104 | 角色配置加载器 | 目前只有 `data/units/layla.json` 示例，没有 roster 管理 |
-| T-105 | 战斗中存档 | 各状态所有者都已有 `to_dict`/`load_from_dict`，但**没有把它们组装成存档文件**的模块 |
-| T-106 | 连击的挂起流程 | `AttackResolver` 已产出 `combo_available`，但**没有上层实现「请玩家选目标 → 再压一次 AttackAction」** |
-| T-107 | 三级属性被技能修改的入口 | `AttributeSet.set_resource` 已有，但还没有「技能施加修饰」的数据通道 |
-| T-108 | 治疗 / 奶血 | R-15 已确认「残血可以奶，倒地只能撤」，但**没有任何治疗实现** |
-| T-109 | 护具与武器的实际加成 | `assign_equipment` 只存 id，**没有把护具的 DEF/ARMOR 折进 `AttributeSet`** |
+| G-1 | 移动 AP 从未扣过（`ApEconomy.move_cost` 0 调用点，单位可无限免费移动） | ✅ 已修（D-903） |
+| G-2 | 换弹没有 Action（只有 `reload_cost` 与 `WeaponState.reload()`） | ✅ 已修（D-903） |
+| G-3 | `TurnManager.maybe_auto_end_turn()` 是死代码 | ✅ 已删（D-903） |
+| G-4 | 倒地倒计时从未 roll（`enter_downed` 只有测试在调用，倒地者永远停在倒计时 0） | ✅ 已修（D-906） |
 
 ---
 
@@ -144,6 +98,3 @@
 | # | 任务 | 卡在什么 |
 |---|---|---|
 | B-001 | *（无）* | 当前没有阻塞项 |
-
-> 说明：上一轮曾有一项「BURST 逐发原子步」待定，用户已明确
-> **整次开火就是一个原子步、多发之间不插队**（R-09），因此该项**已关闭、不再需要**。
