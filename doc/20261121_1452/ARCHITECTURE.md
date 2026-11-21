@@ -83,7 +83,7 @@ shared  ←  systems/*  ←  core
 ### 当前依赖清单
 
 ```
-core/attack_resolver      → systems/combat/{evasion, hit_chance, damage, targeting}
+core/attack_resolver      → systems/combat/{evasion, hit_chance, damage, targeting, peek}
 core/unit_state           → systems/combat/{damage, shield, hediff_instance}
 core/will_broadcaster     → systems/combat/targeting
 core/overwatch_module     → systems/combat/{weapon_state, combat_balance, targeting}
@@ -95,6 +95,7 @@ systems/combat/hediff_registry  → shared/config_loader
 systems/combat/weapon_registry  → shared/config_loader
 systems/combat/combat_balance   → shared/config_loader
 systems/combat/targeting        → shared/cell_kind
+systems/combat/peek             → shared/{cell_kind, board_metrics} + systems/combat/line_of_sight
 core/grid_state           → shared/cell_kind
 core/attack_action        → shared/board_metrics
 
@@ -224,7 +225,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 29 个文件 | headless 断言套件（1097 项断言，全部是 `-s` 脚本测试） |
+| `tests/` | 32 个文件 | headless 断言套件（1199 项断言，全部是 `-s` 脚本测试） |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -246,7 +247,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `ReloadAction` | `core/` | 通用技能「换弹」：1 AP、不结束回合 | 不是某个角色的技能（A-04） |
 | `AiWeights` | `core/ai/` | `data/ai/weights.json` 的强类型视图 | 不认识单位 / 棋盘 |
 | `AiTargetScorer` | `core/ai/` | 目标打分，**调用 `AttackResolver.preview_volley()`** | 不复制任何公式（A-13） |
-| `AiMovePlanner` | `core/ai/` | 落点评分（`BattlePathfinder` + `CombatTargeting`） | 不移动单位、不扣 AP，只给方案 |
+| `AiMovePlanner` | `core/ai/` | 落点评分（`BattlePathfinder` + `CombatTargeting`）；**按真实 `path.size()` 过滤付不起的落点**（R-44 之后必需） | 不移动单位、不扣 AP，只给方案；切比雪夫半径只是候选范围、**不是代价** |
 | `AiBrain` | `core/ai/` | 优先级编排：打 → 换弹 → 移动 → 监视 → 结束回合 | 只产出 `AiDecision`，不改状态、不造 Action |
 | `AiDriver` | `core/ai/` | 决策 → `BattleAction` → `session.submit()` | 一次只提交一个行动；**不写推进循环**（循环属于表现层，A-05） |
 | `AttackResolver.preview_volley` | `core/` | 与实战共用 `_prepare()` 链路的纯预判 | 不消耗随机数 / 弹药，不改状态 |

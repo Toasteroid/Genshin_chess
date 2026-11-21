@@ -88,6 +88,15 @@
 | D-925 | **修：剩 1 AP 时卡死 + 颜色语义** | ① 场景补「结束回合」临时入口（右键 / Esc → `request_end_turn()`），解决单位剩 1 AP 无路可走；② `MoveRange` 分档改为「会不会把 AP 用光」（`ends_turn or cost.ap >= 当前AP`），AP=1 时全部黄色、对齐 XCOM 口径；测试 +3（move_range）+5（scene_flow） | 8 | ✅ |
 | D-926 | **UI-07 技能栏外壳** | `ui/battle/skill_catalog.gd`（10 项唯一声明 + `availability()`）、`skill_slot.gd`（**刻意不用 Button.disabled**，保证置灰点击能打日志）、`skill_bar.gd`；`tests/test_ui_battle_skill_catalog.gd`（18 项） | 18 | ✅ |
 | D-927 | **UI-08 技能接线** | `ui/battle/skill_commit.gd`（监视/换弹构造器）+ 场景 `_on_skill_pressed()` 分发 7 个技能；`tests/test_ui_battle_skill_wiring.gd`（16 项）+ 场景级扩到 34 项 | 16 + 13 | ✅ |
+| D-928 | **修：AP=1 时范围反而变大（R-44）+ AI 死循环** | `ApEconomy.Cost` 新增 `requires_full_ap`，冲刺档要求满 AP（2）；`MoveRange` 未改（规则在逻辑层）；连带修 `AiMovePlanner` 按**真实路径步数**过滤付不起的落点；登记 R-44 / R-45 | 6 + 3 | ✅ |
+| D-929 | **探身射击判定位置（R-46/R-47）** | 新增 `systems/combat/peek.gd`（四项候选规则 + 攻防两方判定位置），接进 `AttackResolver._prepare()` 作为唯一真相；监视者判定位置恒为探身格（只影响可选中性，掩体闪避仍按真实格）；棋盘画探身箭头；修正 R-13 措辞 | 20 + 6 | ✅ |
+| D-930 | **重画 innertest 地图（为测探身）** | 拆掉两道竖墙 + 4 个纯障碍、取消长条可通过掩体；改为 **10 个孤立的单格全身掩体** + 8 个可通过掩体（坐标见 TASKS_BATTLE §4.4.1）；实测 u1@(2,2)→u12 探身至 (3,3) 合法 | — | ✅ |
+| D-931 | **修：被开枪后「瞬移回去」** | `UnitView.move_to()` 未 kill 旧 tween + `_sync_unit_positions()` 按当前位置比较 → 每次推进新建 tween 叠加，旧补间把单位拉回旧位置。改为保存 `_tween/_target`、`kill()` 旧补间、按 `target_position()` 判幂等，并加 `snap_to()`；新增 `test_ui_battle_unit_view.gd`（7 项） | 7 + 1 | ✅ |
+| D-932 | **修：探身只准四格 + 「更近」降为优先级** | 判定格改为**四正交邻格**（斜向不允许）；「更靠近敌人」从过滤条件降为**优先级**（正对掩体时横探必然更远）；距离比较改用整数平方距离（`euclidean_tiles()` 的 floor 会把 √17≈4.12 和 4.00 抹平）；登记 R-46 二次修正 | 0（改写既有断言） | ✅ |
+| D-933 | **HUD 说清「为什么打不到」** | `AttackPreview` 增加武器字段（名称/射程/是否近战/实际距离）+ `reason_text()` 中文原因 + `weapon_text()`；拒绝时显示 `不可开火：射程外（单手剑｜近战 1 格，当前 4 格）`。原因是用户实机看到英文 `out of range` 以为是 bug（其实是短剑打 4 格） | +27 | ✅ |
+| D-934 | **修：再点一次敌人无反应** | `ClickRouter` 新增 `CONFIRM_TARGET`（原来第二次点击模式已是 ATTACK_TARGET，落到 CLEAR）；场景改为显式分发；并**重做开火测试**：先挪进射程再点两下，断言真的结算（实测命中 u12 90→78） | 6 + 3 | ✅ |
+| D-935 | **修：伤害看不见 + 箭头残留 + 无结果反馈** | 逻辑层一直有掉血（弓 90→78 / 步枪 78→62 / 剑 90→72 实测）；缺的是可见性：① `UnitView` 加血量数字 `hp_text()`；② 新增 `_clear_selection()` 统一清选中+范围+探身箭头；③ HUD 显示「命中 X 伤害 / 打空」；断言补到玩家可见层（血条文字、箭头、HUD 文案） | +10 | ✅ |
+| D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 
