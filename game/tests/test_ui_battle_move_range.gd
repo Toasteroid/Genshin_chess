@@ -104,9 +104,24 @@ func _test_ap_gate(pathfinder: BattlePathfinder, origin: Vector2i, speed: int) -
 	_check("AP=1 的短移动：颜色是黄但代价仍是 1 AP 且不结束回合",
 		cost.ap == 1 and not cost.ends_turn and cost.consumes_all == false)
 
-	# AP=2 时短移动仍是蓝色（不会用光）
+	# R-44（用户 2026-11-21 确认）：冲刺（SPEED < d ≤ 2×SPEED）要求满 AP。
+	# 所以 AP=1 时**不能**再选冲刺格 —— 这是修掉「走一步之后范围反而变大」的关键。
+	var over_speed: int = 0
+	for cell: Vector2i in one_ap.cells():
+		if one_ap.steps_of(cell) > speed:
+			over_speed += 1
+	_check("AP=1 时没有超过 SPEED 的可达格（冲刺需满 AP，R-44）", over_speed == 0)
+
+	# AP=2 时短移动仍是蓝色（不会用光），且冲刺格存在
 	var two_ap: MoveRange = MoveRange.compute(pathfinder, origin, speed, 2)
 	_check("AP=2 时短移动是蓝色", two_ap.cells_of_tier(MoveRange.Tier.ONE_AP).size() > 0)
+	var long_moves: int = 0
+	for cell: Vector2i in two_ap.cells():
+		if two_ap.steps_of(cell) > speed:
+			long_moves += 1
+	_check("AP=2 时存在冲刺格（%d 格）" % long_moves, long_moves > 0)
+	_check("AP=2 的可达格数 > AP=1 的可达格数（满 AP 才能冲）",
+		two_ap.count() > one_ap.count())
 
 
 func _test_commit_build(scenario: BattleScenario, unit: UnitState) -> void:

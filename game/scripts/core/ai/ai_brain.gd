@@ -107,9 +107,12 @@ static func _decide_move(
 	# v1 只做「1 AP 以内」的移动：<= SPEED 格，收 1 AP 且不结束回合，
 	# 这样走完还能在同一回合开火。/ 超过 SPEED 要收全部 AP 并结束回合，留给后续版本。
 	var speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
+	# 最后那个 actor.get_ap() 很关键：planner 按**真实路径步数**过滤付不起的落点（R-44）。
+	# 绕墙时真实步数可能大于切比雪夫半径 -> 代价落进冲刺档 -> AP<2 时会被 MoveAction 拒绝，
+	# 而 AI 每轮又重规划同一个落点 —— 不传 AP 就会打成死循环（第 1 回合 4000 步不结束）。
 	var option: AiMovePlanner.Option = AiMovePlanner.best_option(
 		actor, actor_cell, pathfinder, weapon, targets, grid,
-		cell_kind_of, balance, weights, speed
+		cell_kind_of, balance, weights, speed, actor.get_ap()
 	)
 	if option == null:
 		return null

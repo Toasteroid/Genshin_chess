@@ -21,6 +21,10 @@ class Option extends RefCounted:
 
 ## 在 max_steps（切比雪夫）以内找最优落点。
 ## 返回值一定优于「原地不动」；没有更好的选择时返回 null（AI 就不该走动）。
+##
+## `ap` 用来过滤「付不起」的落点 —— 必须按**实际路径步数**算代价，不能用切比雪夫距离：
+## 绕墙时真实步数会大于切比雪夫半径，代价可能落进「冲刺档」，而冲刺要求满 AP（R-44）。
+## 传 <= 0 表示不过滤（保持既有调用方行为）。
 static func best_option(
 	actor: UnitState,
 	actor_cell: Vector2i,
@@ -31,7 +35,8 @@ static func best_option(
 	cell_kind_of: Callable,
 	balance: CombatBalance,
 	weights: AiWeights,
-	max_steps: int
+	max_steps: int,
+	ap: int = -1
 ) -> Option:
 	if max_steps <= 0 or pathfinder == null or not pathfinder.is_ready():
 		return null
@@ -50,6 +55,12 @@ static func best_option(
 			var path: Array[Vector2i] = pathfinder.find_path(actor_cell, cell)
 			if path.is_empty():
 				continue
+			# 按真实步数判断付不付得起（冲刺要求满 AP，R-44）；
+			# 否则 AI 会反复规划一个必被拒绝的落点，实测会死循环。
+			if ap > 0:
+				var patrol_speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
+				if not ApEconomy.can_purchase(ap, ApEconomy.move_cost(path.size(), patrol_speed)):
+					continue
 			var option: Option = score_cell(actor, cell, path, pathfinder, weapon, targets,
 				grid, cell_kind_of, balance, weights)
 			if best == null or option.score > best.score:

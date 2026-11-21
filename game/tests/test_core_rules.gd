@@ -84,9 +84,15 @@ func _test_move_cost() -> void:
 	_check("移动13格 -> 不可执行", c13.impossible)
 	_check("移动13格 can_purchase=false", not Ap.can_purchase(2, c13))
 
-	# AP=1 也能走 SPEED~2*SPEED 那一档（C7-3）
-	_check("AP=1 走 7 格 -> 允许", Ap.can_purchase(1, Ap.move_cost(7, speed)))
-	_check("AP=1 走 7 格后 AP 归零", Ap.ap_after(1, Ap.move_cost(7, speed)) == 0)
+	# R-44（用户 2026-11-21 确认）：冲刺（SPEED < d ≤ 2*SPEED）要求**满 AP**。
+	# 旧规则允许 AP=1 也能冲刺，等于「1 AP 换双倍距离」，被判定为漏洞。
+	_check("AP=1 走 7 格 -> 不允许（冲刺需满 AP）", not Ap.can_purchase(1, Ap.move_cost(7, speed)))
+	_check("AP=2 走 7 格 -> 允许", Ap.can_purchase(2, Ap.move_cost(7, speed)))
+	_check("AP=2 走 7 格后 AP 归零", Ap.ap_after(2, Ap.move_cost(7, speed)) == 0)
+	_check("AP=1 走 6 格（=SPEED）仍允许且只花 1 AP",
+		Ap.can_purchase(1, Ap.move_cost(6, speed)) and Ap.ap_after(1, Ap.move_cost(6, speed)) == 0)
+	_check("「收全部 AP」的非冲刺行动 AP=1 仍可发起（R-27，开火/监视/蹲伏）",
+		Ap.can_purchase(1, Ap.all_remaining()))
 
 	# 两段各判一次（C7-4）：0.5*SPEED + 0.5*SPEED = 各 1 AP
 	var seg1: Ap.Cost = Ap.move_cost(3, speed)
