@@ -97,6 +97,7 @@
 | D-934 | **修：再点一次敌人无反应** | `ClickRouter` 新增 `CONFIRM_TARGET`（原来第二次点击模式已是 ATTACK_TARGET，落到 CLEAR）；场景改为显式分发；并**重做开火测试**：先挪进射程再点两下，断言真的结算（实测命中 u12 90→78） | 6 + 3 | ✅ |
 | D-935 | **修：伤害看不见 + 箭头残留 + 无结果反馈** | 逻辑层一直有掉血（弓 90→78 / 步枪 78→62 / 剑 90→72 实测）；缺的是可见性：① `UnitView` 加血量数字 `hp_text()`；② 新增 `_clear_selection()` 统一清选中+范围+探身箭头；③ HUD 显示「命中 X 伤害 / 打空」；断言补到玩家可见层（血条文字、箭头、HUD 文案） | +10 | ✅ |
 | D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
+| D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 

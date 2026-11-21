@@ -872,6 +872,44 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **为什么「等待」不能白赚 AP**：AP 在**大回合**开始统一刷新（R-29），单位回合结束不清零再刷，
 所以等待只是把自己排到轴末，不会重置 AP。这条由 `test_ui_battle_skill_wiring.gd` 的等待用例守着。
 
+#### UI-09 上方角色栏 ✅ **已完成（2026-11-21）** · P1 · core 改动：无
+
+**素材归一化（用户要求）**：三种头像框（原 244 / 172 / 192 不等）与 6 张大头照（原 258~768）
+统一缩放到 **256×256**，输出到 `assets/ui/avatar/normalized/`，**原始文件不动**。
+
+| 类别 | 归一化后 |
+|---|---|
+| 头像框 | `avatar_frame_shield.png` / `avatar_frame_strike.png` / `avatar_frame_support.png`（各 256×256） |
+| 大头照 | `Layla-shield` / `Linnea-support` / `Nicole-shield` / `Sandrone-strike` / `Vesna-strike` / `Vodyanitsa-support`（各 256×256） |
+
+**交付物**：
+
+| 文件 | 职责 |
+|---|---|
+| `ui/battle/hero_portrait.gd` | 按「定位 + 头像名」画头像：内部一律按 256 逻辑坐标画，再缩放到控件大小；大头照内缩 14% 让框压住边缘 |
+| `ui/battle/vitals_bars.gd` | HP（绿）+ WILL（黄）双条；只读 `UnitState`，导出比例/文字供断言 |
+| `battle_scene_innertest.gd` | 在 `BattleHUD/TopBar` 里建头像 + 双条；回合开始 / 开火后 / 战斗结束时刷新；双条左端压到头像下面（遮挡处理） |
+
+**数据来源（不硬编码在 UI）**：`data/units/layla.json` 增加 `role` 与 `avatar`；
+战斗配置可按单位覆盖（`skirmish_3v3_arena.json` 里 6 个单位各配了一个头像，便于肉眼分辨）。
+读取入口：`BattleScenario.role_of(unit_id)` / `avatar_of(unit_id)`。
+
+**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+
+| # | 操作 | 预期结果 |
+|---|---|---|
+| 1 | 进场看左上角 | 出现**方形头像框 + 里面的大头照**（框和大头照都来自 normalized 目录） |
+| 2 | 看头像右侧 | 两条量条：**上绿（HP）下黄（WILL）**，条上有文字如 `HP 90/90` |
+| 3 | 回合轮到不同的我方单位 | 头像**换成那个单位**的（u1 莱依拉盾卫框 / u2 Linnea 辅助框 / u3 Sandrone 输出框） |
+| 4 | 让该单位受伤后再看 | 绿条变短、文字同步变化 |
+| 5 | **反例**：头像和量条不重叠、不超出面板 | 头像左端压住量条左端（遮挡处理），整体在 120px 高的 TopBar 内 |
+
+**已知边界**：
+- **完整立绘**（`full_pic_in_scenerio/`，最大 7200×3600）本轮**没有接入** —— 竖长立绘不适合塞进 120px 的顶栏，
+  留给「角色详情 / 选人界面」；本轮只用大头照。
+- WILL 的满值目前没有单独接口，双条按 **100** 归一（R-19 的士气基准）；等 WILL 上限进数据后再改成读上限。
+- 头像框与双条的**遮挡目前靠布局叠加**（双条压在头像下层、左端内缩 10px），还不是真正的裁剪遮罩。
+
 ### M3 · 信息可读
 
 #### UI-09 上方角色栏 `TopBar` · P1 · core 改动：无
