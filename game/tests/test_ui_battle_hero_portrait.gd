@@ -51,6 +51,12 @@ func _test_frames() -> void:
 			portrait.frame_path.ends_with("avatar_frame_%s.png" % role))
 		_check("%s 的框来自 button/（已覆盖回原位）" % role,
 			portrait.frame_path.contains("/avatar_frame") and portrait.frame_path.contains("/button/"))
+		# 三种框形状不同：裁剪窗口必须跟着变（曾用统一的白色圆角矩形，结果整块变白）
+		var expected: String = "diamond" if role == "shield" else ("circle" if role == "strike" else "square")
+		_check("%s 的裁剪窗口形状 = %s（实际 %s）" % [role, expected, portrait.window_shape],
+			portrait.window_shape == expected)
+		_check("%s 的内窗比例在合理范围（%.2f）" % [role, portrait.window_inset],
+			portrait.window_inset > 0.0 and portrait.window_inset < 0.3)
 		_check("%s 的框尺寸统一为 256x256（实际 %s）" % [role, str(portrait.frame_size())],
 			portrait.frame_size() == Vector2i(256, 256))
 	portrait.free()

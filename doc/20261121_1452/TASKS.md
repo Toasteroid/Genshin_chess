@@ -99,6 +99,7 @@
 | D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
 | D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
+| D-939 | **修：头像白板 + 双条文字看不清** | 三种框形状不同（菱形/方框/圆环），改为按定位选裁剪形状 + **先框后照**（照片裁剪后画在框之上，装饰在裁剪区外不受影响）；双条数值移到条外侧、字号 12、条高 18；用 CPU 合成三张预览图肉眼验证 | 44→59 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 
