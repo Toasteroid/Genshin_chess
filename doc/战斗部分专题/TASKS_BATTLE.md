@@ -387,19 +387,85 @@ AP 仍按**实际步数**计，与 R-27 的「移动按格数」一致。
 - 没有动画/飘字，移动是 `UnitView.move_to` 的 0.12s 补间；
 - 只有一个我方单位能操作（当前行动单位），点别的我方单位只会切换选中、不会移交行动权。
 
+**手动检测卡**（`F6` 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+
+| # | 操作 | 预期结果 |
+|---|---|---|
+| 1 | 进场不做任何操作 | 我方 u1 上有**黄框**；周围出现**蓝/橙两色格**；HUD 两行：`我方 u1 的回合（AP 2，速度 5）` / `第 1 大回合｜UNIT` |
+| 2 | 鼠标划过棋盘 | 当前格出现**白色细框**跟随 |
+| 3 | 点一个**蓝格** | 单位**真的平移过去**（贴图跟着动，不是只有框变了）；AP `2 → 1`；范围按剩余 AP 重算 |
+| 4 | 点一个**橙格**（新回合里） | AP 归零并**结束回合**；随后敌方行动，再回到我方下一个回合 |
+| 5 | 先点我方单位，再点敌人 | 敌人出现**红框**；HUD 显示 `目标 uX｜距离 … 命中 …%`；控制台打印 `[Innertest] 预判 u1 -> uX：…` |
+| 6 | **反例**：连着点同一个敌人两次 | 第一次红框出现；**第二次清空选中**（红框消失）—— 证明「只在已选中我方时才能瞄」 |
+| 7 | **反例**：点范围外的空地 | 黄框与范围**消失**（CLEAR） |
+
+**已知边界**：本步**不能开火**（UI-06 才接），所以打不死人、也看不到伤害飘字；
+敌人的倒地/死亡拦截只能靠 headless 断言（UI-03 的 32 项）验证。
+
 **验证**：
 1. `test_ui_battle_click_router.gd` 14 项全过（四条转移 + 越界 / 死者 / 没选中时的敌人 / 不可达空格）；
 2. headless 跑 `battle_scene_innertest.tscn`：`[Innertest] 轮到我方 u1（AP 2，可达格 69）`，
    **证明「装配 → 推进到玩家回合 → 算出行棋范围」这条链是通的**（F6 打开即可点击）。
 
+### 4.1 手动验收发现的两个真 bug（2026-11-21，已修 + 已加回归）
+
+用户手动点测报：「点我方单位出黄框，再点蓝/橙色格子**无法行动**」。
+先写场景级回归 `tests/test_ui_battle_scene_flow.gd` 复现（当时 10 项里 4 项红），再修。
+
+| # | 根因 | 修法 |
+|---|---|---|
+| 1 | **玩家意图进了队列，但没人交给 session**。`_advance_until_player_turn()` 对我方回合只 `return` 去等点击，从不调 `player_source.submit_next()`，于是 `MoveAction` 永远躺在 `PlayerActionSource` 里 | 推进循环里增加一段：**我方回合若 `has_pending_action()` 或 `is_end_requested()`，先 `submit_next()` 再 `continue`**；只有真正没意图时才停下等点击 |
+| 2 | **`MoveAction` 自己不产出 `MOVED` 事件**（AI 那边是 `AiDriver` 在提交后手动补发），所以玩家移动后视图收不到任何信号，画面不动 | 场景在推进结束（轮到我方 / 战斗结束）时调 `_sync_unit_positions()`，把逻辑位置对齐到 `UnitView` |
+
+**教训**：这两个都属于「纯函数都对、接线断了」的错，只有**场景级**测试能抓到；
+从此这类接线改动必须配一条「实例化真场景 + 调 `_on_click()` + 断言状态与视图」的回归。
+
 ### M2 · 能开火
 
-#### UI-05 目标选择 + 命中/伤害预判 · P1 · core 改动：无
+#### UI-05 目标选择 + 命中/伤害预判 ✅ **已完成（2026-11-21）** · P1 · core 改动：无
 
-- **交付物**：`attack_preview.gd`（把 `preview_volley` 的结果整理成可显示的分项）
-- **关键推导只写一处**：`defender_is_exposed` = 目标 `is_on_overwatch()`（R-13）；
-  `cell_kind_of` = `Callable(grid, "cell_kind_at")`
-- **验收**：断言「目标在监视 → exposed=true 且掩体加成符合 R-12」；「无 LoS → `legal=false` 且 `reject_reason=no_line_of_sight`」；「AP=0 → `no_ap`」
+- **交付物**：`ui/battle/attack_preview.gd` + `tests/test_ui_battle_attack_preview.gd`（**23 项断言**）
+  已接进场景：选中敌人时 HUD 显示预判首行，并打印完整分项
+
+**三条纪律（都写进代码注释了）**：
+1. **不复制公式**：唯一真相是 `AttackResolver._prepare()`（A-21），本类只调 `preview_volley()` 并摊平结果；
+2. **探身推导只写一处**：`defender_is_exposed = defender.is_on_overwatch()`（R-13）；
+3. **补上 preview 不管的那一项**：`preview_volley()` 只做合法性与数值链、**不看 AP**，
+   本类补 `affordable = can_purchase(ap, all_remaining())`，付不起就把 `reject_reason` 置为 `no_ap`。
+   （默认代价与 `AttackAction` 的默认值保持一致，不是自己拍的数字。）
+
+**对外字段**：`legal / reject_reason / distance / is_melee / shots / hit_chance / evasion /
+range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost / affordable`，
+另有 `describe()` 返回分行文本（UI-10 的信息面板会用它）。
+
+**测试怎么构造受控局面（不靠手绘地图）**：
+
+| 局面 | 断言 |
+|---|---|
+| 攻击者(1,1) → 目标(3,1)，全空地 | 合法，记下基线闪避 |
+| 中间放**不可通过掩体**且目标未监视 | `no_line_of_sight`（R-12/R-14） |
+| 同一局面、目标**正在监视**（探身） | 合法，且闪避恰好多出 `balance.cover_full`（≈R-12 的 40%） |
+| AP=0 / AP=2 | `no_ap` / 可开火；`ap_cost.consumes_all == true` |
+| 距离 39 格 | `out_of_range` |
+| 倒地目标 | `target_invalid` |
+| 近战相邻 / 近战隔一格 | 合法 / `out_of_range`；近战不吃掩体（R-11） |
+
+**手动检测卡**（`F6` 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+
+| # | 操作 | 预期结果 |
+|---|---|---|
+| 1 | 先点我方单位（出黄框），再点一个**看得见**的敌人 | HUD 出现 `目标 uX｜距离 N 格｜命中 XX%｜发数 M`；控制台打印 `[Innertest] 预判 u1 -> uX：…` |
+| 2 | 同一次选中后点**站在掩体后**的敌人（需要它在监视状态才会显示可打） | 若敌人不在监视且被不可通过掩体挡住 → HUD 显示 `不可开火：no_line_of_sight` |
+| 3 | 把 AP 用光后 | 本回合再点敌人 → HUD 显示 `不可开火：no_ap`（AP 那一项由 AttackPreview 补，不是引擎给的） |
+| 4 | **反例**：点一个**倒地队友**（当前打不出倒地，见已知边界） | 不可选中（本项只能靠 headless 断言） |
+
+**已知边界**：现在还不能开火，所以「掩体后敌人探身才能打」「AP=0 → no_ap」这两条在自由游玩里**需要特定局面才能凑出来**；
+它们的正确性由 `tests/test_ui_battle_attack_preview.gd` 的 23 项受控断言保证（那套用人工搭的棋盘，能稳定造出这些局面）。
+
+**两个踩坑（值得记）**：
+1. **裸造的单位 AP=0**（不在 `BattleSession` 里就没人给 AP），不先 `set_ap()` 会一律被判 `no_ap`；
+2. **`enter_downed()` 对敌方是空操作**（R-15：敌人没有倒地），所以「倒地目标」的用例必须用**我方**单位造、
+   攻击者换成敌方 —— 否则这个用例会假通过。
 
 #### UI-06 开火提交 · P1 · core 改动：无
 

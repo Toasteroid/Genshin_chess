@@ -34,6 +34,7 @@ var scenario: BattleScenario = null
 var session: BattleSession = null
 var pathfinder: BattlePathfinder = null
 
+var balance: CombatBalance = null
 var selection: SelectionState = SelectionState.new()
 var move_range: MoveRange = null
 var player_source: PlayerActionSource = null
@@ -63,7 +64,7 @@ func _ready() -> void:
 		return
 
 	# ② 部队 + 会话 + 寻路
-	var balance: CombatBalance = CombatBalance.load_from()
+	balance = CombatBalance.load_from()
 	var registry: WeaponRegistry = WeaponRegistry.new()
 	registry.load_all()
 	scenario = BattleScenario.from_json(scenario_path, balance, registry)
@@ -125,7 +126,7 @@ func _on_click(cell: Vector2i) -> void:
 			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
 			if selection.pick_enemy(enemy):
 				move_range = null
-				_set_hud("目标 u%d（开火将在 UI-05/06 接线）" % enemy.unit_id)
+				_show_attack_preview(enemy)
 			_sync_view()
 		ClickRouter.Pick.MOVE_TO:
 			_try_move(cell)
@@ -133,6 +134,19 @@ func _on_click(cell: Vector2i) -> void:
 			selection.clear()
 			move_range = null
 			_sync_view()
+
+
+## 选中敌人时把命中/伤害预判显示到 HUD（正式排版在 UI-10 的信息面板）。
+func _show_attack_preview(enemy: UnitState) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or balance == null or enemy == null:
+		return
+	var preview: AttackPreview = AttackPreview.compute(
+		actor, enemy, scenario.main_weapon_of(actor.unit_id), grid, balance)
+	var lines: PackedStringArray = preview.describe()
+	var head: String = lines[0] if lines.size() > 0 else "-"
+	_set_hud("目标 u%d｜%s" % [enemy.unit_id, head])
+	print("[Innertest] 预判 u%d -> u%d：%s" % [actor.unit_id, enemy.unit_id, ", ".join(lines)])
 
 
 func _try_move(cell: Vector2i) -> void:
@@ -166,6 +180,7 @@ func _advance_until_player_turn() -> void:
 		var state: int = session.advance()
 		_play_events()
 		if state == BattleSession.State.BATTLE_OVER:
+			_sync_unit_positions()
 			_set_hud("战斗结束：%s" % session.over_text())
 			return
 		if state != BattleSession.State.WAITING_INPUT:
@@ -175,20 +190,36 @@ func _advance_until_player_turn() -> void:
 			session.end_turn()
 			continue
 		if actor.side == UnitState.Side.PLAYER:
-			# 自动选中当前行动单位，F6 打开就能看到移动范围
-			selection.pick_unit(actor)
-			_recompute_move_range(actor)
-			_set_hud("我方 u%d 的回合（AP %d，速度 %d）" % [
-				actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
-			# headless 冒烟验证用：能打印出这行就说明「推进到玩家回合」这条链是通的
-			print("[Innertest] 轮到我方 u%d（AP %d，可达格 %d）" % [
-				actor.unit_id, actor.get_ap(), 0 if move_range == null else move_range.count()])
-			_sync_view()
+			# 玩家有排队的意图（待提交行动 / 请求结束回合）→ **必须在这里交给 session**，
+			# 否则意图只会躺在 PlayerActionSource 里，单位永远不动（UI-04b 的 bug 就出在这）。
+			if player_source.has_pending_action() or player_source.is_end_requested():
+				var submitted: bool = player_source.submit_next(session, scenario, pathfinder)
+				selection.clear()
+				move_range = null
+				_sync_view()
+				if not submitted:
+					session.end_turn()
+				continue
+			# 没有意图 → 停下来等点击
+			_sync_unit_positions()
+			_begin_player_turn(actor)
 			return
 		# 敌方：AI 行动，没提交就结束回合
 		if not ai_source.submit_next(session, scenario, pathfinder):
 			session.end_turn()
 	_set_hud("推进步数超限（疑似死循环）")
+
+
+## 我方回合开始：自动选中当前单位并算出行棋范围（F6 打开就能看到范围）。
+func _begin_player_turn(actor: UnitState) -> void:
+	selection.pick_unit(actor)
+	_recompute_move_range(actor)
+	_set_hud("我方 u%d 的回合（AP %d，速度 %d）" % [
+		actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
+	_sync_view()
+	# headless 冒烟验证用：能打印出这行就说明「推进到玩家回合」这条链是通的
+	print("[Innertest] 轮到我方 u%d（AP %d，可达格 %d）" % [
+		actor.unit_id, actor.get_ap(), 0 if move_range == null else move_range.count()])
 
 
 func _play_events() -> void:
@@ -214,6 +245,19 @@ func _spawn_unit_views() -> void:
 		view.position = BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id))
 		unit_layer.add_child(view)
 		_unit_views[unit.unit_id] = view
+
+
+## 把「逻辑位置」同步到视图。
+## 为什么需要它：**MoveAction 自己不产出 MOVED 事件**（AI 那边是 AiDriver 在提交后补发），
+## 所以玩家移动后视图收不到任何信号。表现层必须自己在推进结束时对齐一次。
+func _sync_unit_positions() -> void:
+	for unit_id: int in _unit_views.keys():
+		var view: UnitView = _unit_views[unit_id]
+		if view == null or not is_instance_valid(view) or not grid.has_unit(unit_id):
+			continue
+		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+		if view.position != target:
+			view.move_to(target)
 
 
 func _move_view(unit_id: int) -> void:
