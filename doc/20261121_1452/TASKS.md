@@ -81,6 +81,7 @@
 | D-918 | **UI-02 棋盘格换算** | `ui/battle/board_interaction.gd`：`cell_center` / `cell_of` / `cell_at`（越界哨兵）/ `cell_rect` / `screen_to_world` / `world_to_screen`；`battle_3v3_scene` 的 `CELL_SIZE` 与 `cell_center()` **已删除**改为调用它（搬移不复制）；新增 `tests/test_ui_battle_board_interaction.gd` | 21 | ✅ |
 | D-919 | **UI-03 选中状态** | `ui/battle/selection_state.gd`：`Mode{NONE,UNIT,ATTACK_TARGET,MOVE_TARGET}` + `pick_unit/pick_enemy/pick_reachable_cell/clear` + `can_select`（is_active）/ `can_attack`（can_be_targeted）；`clear()` 不动 `hover_cell`；新增 `tests/test_ui_battle_selection_state.gd` | 32 | ✅ |
 | D-920 | **UI-04 移动范围 + 提交** | `ui/battle/move_range.gd`（可达格 + `Tier{UNREACHABLE,ONE_AP,ALL_AP}`，遍历每格问 `steps_between`）、`ui/battle/move_commit.gd`（构造 `MoveAction`，注入 `spend_ap`，落格同步寻路拓扑）；新增 `tests/test_ui_battle_move_range.gd`。**修正计划里的断言**：有墙时步数 > 切比雪夫，改为下界断言 | 25 | ✅ |
+| D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene_innertest.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
 
 > 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
 

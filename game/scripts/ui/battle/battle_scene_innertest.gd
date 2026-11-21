@@ -1,89 +1,267 @@
 class_name BattleSceneInnertest
 extends Node2D
-## 表现层：正式战斗场景的骨架（内部测试用）。
+## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
-## 依据：TASKS_BATTLE §1 + **A-26**（三栏归 BattleHUD，CONVENTIONS §4.2 是唯一准绳）。
+## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
 ##
-## 本脚本只做两件事：
-##   ① 把约定的场景树真正摆出来，并自检每个约定节点都能解析到（§8.4：不靠猜层级）；
-##   ② 自检「手绘 TileMapLayer → GridState」这条链仍然通（R-43：瓦片层只是投影）。
+## 本脚本只做**装配与转发**：
+##   Terrain --TileMapBoardBuilder--> GridState（棋盘唯一所有者，R-43）
+##   JSON  --BattleScenario--> UnitState / WeaponState
+##   点击 --BoardInteraction--> 格子 --ClickRouter--> SelectionState / MoveRange
+##   MoveCommit --> PlayerActionSource --> BattleSession
 ##
-## 不做：装配战斗 / 画单位 / 接输入 —— 那些是 UI-01 之后的任务。
-## 不持有可变状态：`grid` 只是 TileMapBoardBuilder 一次读出的那份棋盘，本类只读不写。
+## 不做什么：不算公式、不改逻辑状态、不 await 逻辑层（A-05）。
 
 @export var terrain_path: NodePath = ^"Terrain"
 @export var board_view_path: NodePath = ^"BoardView"
 @export var unit_view_layer_path: NodePath = ^"UnitViewLayer"
 @export var fx_layer_path: NodePath = ^"FxLayer"
 @export var bubble_layer_path: NodePath = ^"BubbleLayer"
-@export var top_bar_path: NodePath = ^"BattleHUD/TopBar"
-@export var skill_bar_path: NodePath = ^"BattleHUD/SkillBar"
-@export var info_panel_path: NodePath = ^"BattleHUD/InfoPanel"
-@export var turn_order_bar_path: NodePath = ^"BattleHUD/TurnOrderBar"
+@export var hud_path: NodePath = ^"BattleHUD/TopBar/Hint"
+@export_file("*.json") var scenario_path: String = "res://data/battles/skirmish_3v3_arena.json"
+@export var player_color: Color = Color(0.35, 0.62, 0.95)
+@export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 
 var terrain: TileMapLayer = null
-## 棋盘（只读）。唯一所有者仍是这份 GridState 自己（A-17 / R-43）。
-var grid: GridState = null
+var board_view: BattleBoardView = null
+var unit_layer: Node2D = null
+var hud_label: Label = null
+var camera: Camera2D = null
 
+## 棋盘（只读；唯一所有者是这份 GridState 自己，A-17 / R-43）
+var grid: GridState = null
+var scenario: BattleScenario = null
+var session: BattleSession = null
+var pathfinder: BattlePathfinder = null
+
+var selection: SelectionState = SelectionState.new()
+var move_range: MoveRange = null
+var player_source: PlayerActionSource = null
+var ai_source: AiActionSource = null
+
+var _unit_views: Dictionary = {}
 var _nodes: Dictionary = {}
 
 
 func _ready() -> void:
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
-	_bind("BoardView", board_view_path, missing)
-	_bind("UnitViewLayer", unit_view_layer_path, missing)
+	board_view = _bind("BoardView", board_view_path, missing) as BattleBoardView
+	unit_layer = _bind("UnitViewLayer", unit_view_layer_path, missing) as Node2D
 	_bind("FxLayer", fx_layer_path, missing)
 	_bind("BubbleLayer", bubble_layer_path, missing)
-	_bind("TopBar", top_bar_path, missing)
-	_bind("SkillBar", skill_bar_path, missing)
-	_bind("InfoPanel", info_panel_path, missing)
-	_bind("TurnOrderBar", turn_order_bar_path, missing)
+	hud_label = _bind("HUD", hud_path, missing) as Label
+	camera = get_node_or_null(^"Camera2D") as Camera2D
 	if not missing.is_empty():
 		push_error("BattleSceneInnertest: 约定节点缺失 %s（见 TASKS_BATTLE §1 / A-26）" % str(missing))
 		return
 
+	# ① 棋盘：手绘 TileMapLayer 一次性读成 GridState
 	grid = TileMapBoardBuilder.build(terrain)
 	if grid == null:
-		push_error("BattleSceneInnertest: 从 Terrain 读不出棋盘（TileMapBoardBuilder.build 返回 null）")
+		push_error("BattleSceneInnertest: 从 Terrain 读不出棋盘")
 		return
 
-	var size: Vector2i = grid.get_grid_size()
+	# ② 部队 + 会话 + 寻路
+	var balance: CombatBalance = CombatBalance.load_from()
+	var registry: WeaponRegistry = WeaponRegistry.new()
+	registry.load_all()
+	scenario = BattleScenario.from_json(scenario_path, balance, registry)
+	if scenario == null or scenario.has_errors():
+		push_error("BattleSceneInnertest: 部队装配失败 %s" % str(scenario.errors if scenario != null else "null"))
+		return
+	if not scenario.adopt_grid(grid):
+		push_error("BattleSceneInnertest: 出生格不合法 %s" % str(scenario.errors))
+		return
+	session = scenario.make_session()
+	pathfinder = scenario.make_pathfinder()
+
+	# ③ 行动来源：我方由玩家点，敌方由 AI
+	player_source = PlayerActionSource.new()
+	ai_source = AiActionSource.new(AiDriver.new(balance))
+
+	# ④ 视图
+	_spawn_unit_views()
+	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
-	print("[Innertest] 棋盘 %d×%d，格子统计 %s" % [size.x, size.y, _kind_stats()])
+	print("[Innertest] 棋盘 %d×%d" % [grid.get_grid_size().x, grid.get_grid_size().y])
+
+	# ⑤ 推进到我方第一个可操作回合
+	_advance_until_player_turn()
 
 
-## 按 @export 的 NodePath 取节点，取不到就记进 missing（不在 _ready 里猜层级）。
+# ---------------------------------------------------------------- 输入
+
+func _unhandled_input(event: InputEvent) -> void:
+	if session == null:
+		return
+	if event is InputEventMouseMotion:
+		var cell: Vector2i = BoardInteraction.cell_of(_world_of(event.position))
+		selection.set_hover(cell)
+		if board_view != null:
+			board_view.set_hover(cell)
+		return
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		_on_click(BoardInteraction.cell_of(_world_of(event.position)))
+
+
+func _world_of(screen_pos: Vector2) -> Vector2:
+	if camera == null:
+		return screen_pos
+	return BoardInteraction.screen_to_world(screen_pos, camera.get_canvas_transform())
+
+
+func _on_click(cell: Vector2i) -> void:
+	var result: ClickRouter.Result = ClickRouter.decide(cell, grid, scenario, selection, move_range)
+	match result.pick:
+		ClickRouter.Pick.SELECT_UNIT:
+			var unit: UnitState = scenario.unit_by_id(result.unit_id)
+			if selection.pick_unit(unit):
+				_recompute_move_range(unit)
+				_set_hud("选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()])
+			_sync_view()
+		ClickRouter.Pick.TARGET_ENEMY:
+			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
+			if selection.pick_enemy(enemy):
+				move_range = null
+				_set_hud("目标 u%d（开火将在 UI-05/06 接线）" % enemy.unit_id)
+			_sync_view()
+		ClickRouter.Pick.MOVE_TO:
+			_try_move(cell)
+		_:
+			selection.clear()
+			move_range = null
+			_sync_view()
+
+
+func _try_move(cell: Vector2i) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER \
+			or selection.selected_unit_id != actor.unit_id:
+		selection.clear()
+		move_range = null
+		_sync_view()
+		return
+	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell)
+	var action: MoveAction = MoveCommit.build(actor, path, grid, pathfinder)
+	if action == null:
+		selection.clear()
+		move_range = null
+		_sync_view()
+		return
+	player_source.push_action(action)
+	selection.clear()
+	move_range = null
+	_sync_view()
+	_advance_until_player_turn()
+
+
+# ---------------------------------------------------------------- 推进（表现层驱动）
+
+## 一直推进到「轮到某个我方单位且等输入」为止；期间 AI 单位自己行动。
+func _advance_until_player_turn() -> void:
+	for _i: int in 800:
+		var state: int = session.advance()
+		_play_events()
+		if state == BattleSession.State.BATTLE_OVER:
+			_set_hud("战斗结束：%s" % session.over_text())
+			return
+		if state != BattleSession.State.WAITING_INPUT:
+			continue
+		var actor: UnitState = session.current_unit()
+		if actor == null:
+			session.end_turn()
+			continue
+		if actor.side == UnitState.Side.PLAYER:
+			# 自动选中当前行动单位，F6 打开就能看到移动范围
+			selection.pick_unit(actor)
+			_recompute_move_range(actor)
+			_set_hud("我方 u%d 的回合（AP %d，速度 %d）" % [
+				actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
+			# headless 冒烟验证用：能打印出这行就说明「推进到玩家回合」这条链是通的
+			print("[Innertest] 轮到我方 u%d（AP %d，可达格 %d）" % [
+				actor.unit_id, actor.get_ap(), 0 if move_range == null else move_range.count()])
+			_sync_view()
+			return
+		# 敌方：AI 行动，没提交就结束回合
+		if not ai_source.submit_next(session, scenario, pathfinder):
+			session.end_turn()
+	_set_hud("推进步数超限（疑似死循环）")
+
+
+func _play_events() -> void:
+	for event: BattleEvent in session.drain_events():
+		match event.kind:
+			BattleEvent.Kind.MOVED:
+				_move_view(event.unit_id)
+			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
+			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
+			BattleEvent.Kind.UNIT_DIED, BattleEvent.Kind.UNIT_RETREATED, \
+			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
+				_refresh_view(event.unit_id)
+				if event.other_id >= 0:
+					_refresh_view(event.other_id)
+
+
+# ---------------------------------------------------------------- 视图
+
+func _spawn_unit_views() -> void:
+	for unit: UnitState in scenario.units:
+		var view: UnitView = UnitView.new()
+		view.configure(unit, player_color if unit.side == UnitState.Side.PLAYER else enemy_color)
+		view.position = BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id))
+		unit_layer.add_child(view)
+		_unit_views[unit.unit_id] = view
+
+
+func _move_view(unit_id: int) -> void:
+	var view: UnitView = _unit_views.get(unit_id, null)
+	if view != null:
+		view.move_to(BoardInteraction.cell_center(grid.get_cell_of(unit_id)))
+
+
+func _refresh_view(unit_id: int) -> void:
+	var view: UnitView = _unit_views.get(unit_id, null)
+	if view != null:
+		view.refresh()
+
+
+func _recompute_move_range(unit: UnitState) -> void:
+	if unit == null:
+		move_range = null
+		return
+	var speed: int = unit.attributes.get_final_int(AttributeSet.SPEED)
+	move_range = MoveRange.compute(
+		pathfinder, grid.get_cell_of(unit.unit_id), speed, unit.get_ap())
+
+
+func _sync_view() -> void:
+	if board_view == null:
+		return
+	var show_range: bool = selection.mode == SelectionState.Mode.UNIT \
+			and move_range != null
+	board_view.set_move_range(move_range if show_range else null)
+	board_view.set_selected(_cell_of_unit(selection.selected_unit_id))
+	board_view.set_target(_cell_of_unit(selection.target_unit_id))
+
+
+func _cell_of_unit(unit_id: int) -> Vector2i:
+	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
+		return BoardInteraction.OUT_OF_BOUNDS
+	return grid.get_cell_of(unit_id)
+
+
+func _set_hud(text: String) -> void:
+	if hud_label != null:
+		hud_label.text = "%s\n第 %d 大回合｜%s" % [
+			text, session.round_number() if session != null else 0, selection.mode_name()]
+
+
 func _bind(label: String, path: NodePath, missing: Array[String]) -> Node:
 	var node: Node = get_node_or_null(path)
 	if node == null:
 		missing.append("%s(%s)" % [label, str(path)])
 	_nodes[label] = node
 	return node
-
-
-func _kind_stats() -> String:
-	var counts: Dictionary = {}
-	var size: Vector2i = grid.get_grid_size()
-	for y: int in size.y:
-		for x: int in size.x:
-			var kind: int = grid.cell_kind_at(Vector2i(x, y))
-			counts[kind] = int(counts.get(kind, 0)) + 1
-	var parts: PackedStringArray = []
-	for kind: int in [CellKind.Type.OPEN, CellKind.Type.PASSABLE_COVER,
-			CellKind.Type.IMPASSABLE_COVER, CellKind.Type.BLOCKER]:
-		parts.append("%s=%d" % [_kind_name(kind), int(counts.get(kind, 0))])
-	return ", ".join(parts)
-
-
-func _kind_name(kind: int) -> String:
-	match kind:
-		CellKind.Type.OPEN:
-			return "空地"
-		CellKind.Type.PASSABLE_COVER:
-			return "可通过掩体"
-		CellKind.Type.IMPASSABLE_COVER:
-			return "不可通过掩体"
-		CellKind.Type.BLOCKER:
-			return "纯障碍"
-	return "未知(%d)" % kind

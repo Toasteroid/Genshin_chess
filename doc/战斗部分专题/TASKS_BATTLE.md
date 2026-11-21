@@ -354,6 +354,44 @@ AP 仍按**实际步数**计，与 R-27 的「移动按格数」一致。
 **尚未接线**：本步仍只交付算法与提交器；把鼠标点击真正接进场景（需要场景持有 session + 单位视图）
 建议作为 **UI-04b** 单独做，免得一个提交里混进「场景搭建」这种大改动。
 
+
+#### UI-04b 鼠标接线（场景第一次真的能点）✅ **已完成（2026-11-21）** · P1 · core 改动：无
+
+原计划里没有这一步，但 UI-04 只交付了算法，**点不出来**。所以拆出一个独立批次把链接上。
+
+**交付物**：
+
+| 文件 | 作用 |
+|---|---|
+| `ui/battle/click_router.gd` | **纯判定**：点这一格该做什么（`CLEAR` / `SELECT_UNIT` / `TARGET_ENEMY` / `MOVE_TO`）。不改状态，返回 `Result` 值对象 |
+| `ui/battle/board_view.gd` | 高亮画布：可达格两色填充 + 悬停/选中/目标描边。**只画不读**，状态由场景推 |
+| `ui/battle/battle_scene_innertest.gd` | 重写为真正的战斗场景：装配 session/场景/寻路、生成 `UnitView`、接鼠标、驱动推进到玩家回合 |
+| `tests/test_ui_battle_click_router.gd` | **14 项断言**（点击语义路由，不模拟输入事件） |
+
+**输入链路（单向，逐段可测）**：
+
+```
+鼠标 --screen_to_world--> 世界坐标 --cell_of--> 格子 --ClickRouter.decide--> 意图
+  SELECT_UNIT  -> SelectionState.pick_unit + MoveRange.compute
+  TARGET_ENEMY -> SelectionState.pick_enemy（开火留给 UI-05/06）
+  MOVE_TO      -> pathfinder.find_path + MoveCommit.build + PlayerActionSource.push_action
+  CLEAR        -> SelectionState.clear
+```
+
+**推进方式（表现层驱动，A-05）**：`_advance_until_player_turn()` 循环 `session.advance()`：
+我方回合 → 自动选中当前单位并算移动范围后**停下来等点击**；敌方回合 → `AiActionSource` 行动，
+没提交就 `end_turn()`。整个循环**没有 await 逻辑层**。
+
+**已知边界（本步不做）**：
+- 点击敌人只进入 `ATTACK_TARGET` 并显示红框，**开火**在 UI-06；
+- 没有动画/飘字，移动是 `UnitView.move_to` 的 0.12s 补间；
+- 只有一个我方单位能操作（当前行动单位），点别的我方单位只会切换选中、不会移交行动权。
+
+**验证**：
+1. `test_ui_battle_click_router.gd` 14 项全过（四条转移 + 越界 / 死者 / 没选中时的敌人 / 不可达空格）；
+2. headless 跑 `battle_scene_innertest.tscn`：`[Innertest] 轮到我方 u1（AP 2，可达格 69）`，
+   **证明「装配 → 推进到玩家回合 → 算出行棋范围」这条链是通的**（F6 打开即可点击）。
+
 ### M2 · 能开火
 
 #### UI-05 目标选择 + 命中/伤害预判 · P1 · core 改动：无
