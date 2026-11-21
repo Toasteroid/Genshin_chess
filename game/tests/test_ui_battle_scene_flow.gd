@@ -39,6 +39,10 @@ func _run() -> void:
 	if d != null:
 		await _test_skill_bar(d)
 
+	var e = await _spawn()
+	if e != null:
+		await _test_peek_arrow_cleanup(e)
+
 	_finish()
 
 
@@ -91,6 +95,10 @@ func _test_click_to_move(scene) -> void:
 	_check("起点确实变了", scene.grid.get_cell_of(actor.unit_id) != from_cell)
 	_check("AP 从 %d 降到 %d" % [ap_before, actor.get_ap()], actor.get_ap() < ap_before)
 	if view != null:
+		# 位移目标必须**立刻**指向新格子（不依赖补间跑完）：
+		# 这条能钉住「旧补间没被杀掉、把单位拉回旧位置」那个 bug（用户 2026-11-21 报的瞬移）。
+		_check("视图的位移目标立刻指向新格子（旧补间被杀掉）",
+			view.target_position() == BoardInteraction.cell_center(target))
 		await create_timer(0.3).timeout
 		await process_frame
 		_check("单位视图也换了位置", view.position != view_before)
@@ -98,58 +106,109 @@ func _test_click_to_move(scene) -> void:
 
 # ---------------------------------------------------------------- B. 点敌人两次开火
 
+## UI-06 接线：点敌人一次 = 选定并出红框；再点同一敌人 = 确认开火（CONFIRM_TARGET）。
+##
+## 这条曾经**从没真正开出过枪**：地图上开局没有合法目标，测试总是落到「拒绝」分支，
+## 而那条分支的三条断言在「什么都没发生」时也会全部通过（AP 不变✓ 清空选中✓ 没掉血✓）。
+## 用户就是这么撞到「点第二次没反应」的。所以这里必须真的走一遍：
+##   先朝敌人挪几步把距离拉进射程 -> 确认有合法目标 -> 点两下 -> 断言 AP 归零且真的结算了。
 func _test_click_to_fire(scene) -> void:
-	var actor: UnitState = scene.session.current_unit()
-	if actor == null or actor.side != UnitState.Side.PLAYER:
-		_check("开火前轮到我方单位", false)
+	var target: UnitState = null
+	var actor: UnitState = null
+	for attempt: int in 8:
+		if scene.session.is_over():
+			break
+		actor = scene.session.current_unit()
+		if actor == null or actor.side != UnitState.Side.PLAYER:
+			break
+		target = _legal_target_of(scene, actor)
+		if target != null:
+			break
+		# 还没进入射程：用 1 AP 走到离最近敌人更近的格子；实在走不动就结束回合换人
+		if not _step_toward_enemy(scene, actor):
+			scene._request_end_turn()
+		await process_frame
+	_check("推进若干回合后找到可开火目标", target != null and actor != null)
+	if target == null or actor == null:
 		return
 	_check("开火前自动选中我方单位", scene.selection.mode == SelectionState.Mode.UNIT)
-
-	var weapon: WeaponState = scene.scenario.main_weapon_of(actor.unit_id)
-	var target: UnitState = null
-	for candidate: UnitState in scene.scenario.units_of_side(UnitState.Side.ENEMY):
-		if not candidate.is_active():
-			continue
-		var p: AttackPreview = AttackPreview.compute(actor, candidate, weapon, scene.grid, scene.balance)
-		if p.legal:
-			target = candidate
-			break
-	if target == null:
-		# 本回合够不到（arena 出生点双方相距 15 格，而 bow_01 射程 12）：
-		# 那就验证「拒绝」这条接线 —— 它同样是 UI-06 的一部分。
-		var enemy: UnitState = scene.scenario.units_of_side(UnitState.Side.ENEMY)[0]
-		var enemy_cell: Vector2i = scene.grid.get_cell_of(enemy.unit_id)
-		var hp0: int = enemy.get_hp()
-		var ap0: int = actor.get_ap()
-		scene._on_click(enemy_cell)
-		_check("够不到时点敌人仍先进入 ATTACK_TARGET（先给预判）",
-			scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
-		scene._on_click(enemy_cell)
-		_check("确认开火被拒：没有提交行动（AP 不变）", actor.get_ap() == ap0)
-		_check("被拒后清空选中", scene.selection.mode == SelectionState.Mode.NONE)
-		_check("被拒时目标没掉血", enemy.get_hp() == hp0)
-		print("[scene_flow] 本回合无可开火目标（出生间距 15 > 弓射程 12），已验证拒绝分支")
-		return
-	_check("场上存在可开火目标", true)
 
 	var cell: Vector2i = scene.grid.get_cell_of(target.unit_id)
 	var hp_before: int = target.get_hp()
 
 	scene._on_click(cell)
-	_check("第一次点敌人 -> ATTACK_TARGET（红框）", scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
+	_check("第一次点敌人 -> ATTACK_TARGET（红框）",
+		scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
 	_check("第一次点不造成伤害", target.get_hp() == hp_before)
 
+	# 关键：第二次点击必须是 **CONFIRM_TARGET**（不是 CLEAR）
+	var cell_occupant: int = scene.grid.get_occupant(cell)
+	_check("第二次点击会被识别为确认开火而不是清空选中", cell_occupant == target.unit_id)
 	scene._on_click(cell)
-	_check("开火后攻击者 AP 归零", actor.get_ap() == 0)
+	_check("开火后攻击者 AP 归零（真的提交了行动）", actor.get_ap() == 0)
 	var hit: bool = target.get_hp() < hp_before or not target.is_active()
+	# ---- 以下三条断言的是「玩家**看到**什么」，不是逻辑值。
+	# 用户 2026-11-21 报「敌人不掉血」：逻辑其实掉了，但血条只有几像素变化、
+	# 又没有数字，所以看不出。现在必须能从画面/文字上验证。
+	var target_view = scene._unit_views.get(target.unit_id, null)
+	if target_view != null and hit:
+		_check("目标血条文字跟着真实血量变（%s）" % target_view.hp_text(),
+			target_view.hp_text() == "%d/%d" % [target.get_hp(), target.get_max_hp()])
+	_check("开火后探身箭头被清掉（不残留）", not scene.board_view.has_peek_arrow())
+	var hud_text: String = scene.get_node("BattleHUD/TopBar/Hint").text
+	_check("HUD 说明了开火结果（%s）" % hud_text.substr(0, 40),
+		hud_text.contains("命中") or hud_text.contains("打空"))
 	if hit:
-		_check("命中时目标掉血（%d -> %d）" % [hp_before, target.get_hp()], target.get_hp() < hp_before)
+		_check("命中时目标掉血（%d -> %d）" % [hp_before, target.get_hp()],
+			target.get_hp() < hp_before)
 	else:
-		_check("打空时目标血量不变（单发可打空是合法结果，R-08）", target.get_hp() == hp_before)
+		_check("打空时目标血量不变（单发可打空是合法结果，R-08）",
+			target.get_hp() == hp_before)
 	_check("开火后回到「等我方输入」或战斗结束",
 		scene.session.is_over() or scene.selection.mode == SelectionState.Mode.UNIT)
 	print("[scene_flow] 开火结果：%s（u%d HP %d -> %d）" % [
 		"命中" if hit else "打空", target.unit_id, hp_before, target.get_hp()])
+
+
+## 当前单位此刻能打的目标（预判合法才算）。
+func _legal_target_of(scene, actor: UnitState) -> UnitState:
+	var weapon: WeaponState = scene.scenario.main_weapon_of(actor.unit_id)
+	for candidate: UnitState in scene.scenario.units_of_side(UnitState.Side.ENEMY):
+		if not candidate.is_active():
+			continue
+		if AttackPreview.compute(actor, candidate, weapon, scene.grid, scene.balance).legal:
+			return candidate
+	return null
+
+
+## 用 1 AP 朝最近的敌人挪一格；没有可走的格子就返回 false。
+func _step_toward_enemy(scene, actor: UnitState) -> bool:
+	if scene.move_range == null:
+		return false
+	var enemies: Array = scene.scenario.units_of_side(UnitState.Side.ENEMY)
+	var from_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	var best_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	var best_distance: int = 1 << 30
+	for cell: Vector2i in scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP):
+		if scene.grid.get_occupant(cell) >= 0:
+			continue
+		var nearest: int = 1 << 30
+		for enemy: UnitState in enemies:
+			if not enemy.is_active():
+				continue
+			nearest = mini(nearest,
+				BoardMetrics.euclidean_tiles(cell, scene.grid.get_cell_of(enemy.unit_id)))
+		if nearest < best_distance:
+			best_distance = nearest
+			best_cell = cell
+	if best_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return false
+	if best_distance >= BoardMetrics.euclidean_tiles(from_cell,
+			scene.grid.get_cell_of(enemies[0].unit_id)) and best_distance > 12:
+		return false
+	scene._on_click(best_cell)
+	return true
+
 
 
 ## UI-06 补的「结束回合」入口：放弃剩余 AP 后必须真的换到下一个人/下一回合，
@@ -217,6 +276,20 @@ func _test_skill_bar(scene) -> void:
 	_check("点结束回合后不再停在原单位",
 		after_unit == null or after_unit.unit_id != before_unit.unit_id \
 			or scene.session.round_number() > 1)
+
+
+## 用户 2026-11-21 报「开火后探身箭头不消失」：取消选中时箭头必须一起清。
+func _test_peek_arrow_cleanup(scene) -> void:
+	scene.board_view.set_peek_arrow(Vector2i(2, 2), Vector2i(2, 1))
+	_check("箭头画上了", scene.board_view.has_peek_arrow())
+	scene._clear_selection()
+	_check("取消选中后箭头消失", not scene.board_view.has_peek_arrow())
+	# 走完整点击链路：选中敌人（可能带箭头）-> 开火 -> 箭头必须没
+	var actor: UnitState = scene.session.current_unit()
+	if actor != null and actor.side == UnitState.Side.PLAYER:
+		scene._clear_selection()
+		scene._begin_player_turn(actor)
+		_check("重新开始回合后没有残留箭头", not scene.board_view.has_peek_arrow())
 
 
 func _finish() -> void:

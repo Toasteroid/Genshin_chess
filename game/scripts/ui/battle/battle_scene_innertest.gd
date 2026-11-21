@@ -153,26 +153,22 @@ func _on_click(cell: Vector2i) -> void:
 			_sync_view()
 		ClickRouter.Pick.TARGET_ENEMY:
 			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
-			# 已经锁着这个目标 → 视为「确认开火」。
-			# 临时交互：等 UI-07 的技能栏做好后，改成点「主武器开火」按钮。
-			if selection.mode == SelectionState.Mode.ATTACK_TARGET \
-					and selection.target_unit_id == enemy.unit_id:
-				var actor_now: UnitState = session.current_unit()
-				var weapon_now: WeaponState = null
-				if actor_now != null:
-					weapon_now = scenario.main_weapon_of(actor_now.unit_id)
-				_try_attack(enemy, weapon_now)
-				return
 			if selection.pick_enemy(enemy):
 				move_range = null
 				_show_attack_preview(enemy)
 			_sync_view()
+		ClickRouter.Pick.CONFIRM_TARGET:
+			# 再点一次同一个敌人 = 确认开火（临时交互；正式按钮在技能栏 UI-08）
+			var enemy2: UnitState = scenario.unit_by_id(result.unit_id)
+			var actor_now: UnitState = session.current_unit()
+			var weapon_now: WeaponState = null
+			if actor_now != null:
+				weapon_now = scenario.main_weapon_of(actor_now.unit_id)
+			_try_attack(enemy2, weapon_now)
 		ClickRouter.Pick.MOVE_TO:
 			_try_move(cell)
 		_:
-			selection.clear()
-			move_range = null
-			_sync_view()
+			_clear_selection()
 
 
 ## 选中敌人时把命中/伤害预判显示到 HUD（正式排版在 UI-10 的信息面板）。
@@ -182,6 +178,8 @@ func _show_attack_preview(enemy: UnitState) -> void:
 		return
 	var preview: AttackPreview = AttackPreview.compute(
 		actor, enemy, scenario.main_weapon_of(actor.unit_id), grid, balance)
+	# 探身箭头（R-46）：把「往哪个方向探出身」画在棋盘上
+	_set_peek_arrow(preview)
 	var lines: PackedStringArray = preview.describe()
 	var head: String = lines[0] if lines.size() > 0 else "-"
 	_set_hud("目标 u%d｜%s" % [enemy.unit_id, head])
@@ -197,9 +195,7 @@ func _request_end_turn() -> void:
 	if actor == null or actor.side != UnitState.Side.PLAYER:
 		return
 	player_source.request_end_turn()
-	selection.clear()
-	move_range = null
-	_sync_view()
+	_clear_selection()
 	_advance_until_player_turn()
 
 
@@ -239,9 +235,7 @@ func _do_skill_action(action: BattleAction) -> void:
 		_set_hud("技能不可用")
 		return
 	player_source.push_action(action)
-	selection.clear()
-	move_range = null
-	_sync_view()
+	_clear_selection()
 	_advance_until_player_turn()
 
 
@@ -250,9 +244,7 @@ func _do_wait() -> void:
 	if not session.wait_current():
 		_set_hud("现在不能等待")
 		return
-	selection.clear()
-	move_range = null
-	_sync_view()
+	_clear_selection()
 	_advance_until_player_turn()
 
 
@@ -281,50 +273,51 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:
-		selection.clear()
-		_sync_view()
+		_clear_selection()
 		return
 	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
 	if not preview.legal:
-		_set_hud("不能开火：%s" % preview.reject_reason)
+		_set_hud("不能开火：%s（%s，当前 %d 格）" % [
+			AttackPreview.reason_text(preview.reject_reason), preview.weapon_text(), preview.grid_distance])
 		print("[Innertest] 开火被拒：%s" % preview.reject_reason)
-		selection.clear()
-		_sync_view()
+		_clear_selection()
 		return
 	var attack: AttackAction = AttackCommit.build(
 		actor, enemy, weapon, grid, balance,
 		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"))
 	if attack == null:
-		selection.clear()
-		_sync_view()
+		_clear_selection()
 		return
+	var hp_before: int = enemy.get_hp()
 	player_source.push_action(attack)
-	selection.clear()
-	move_range = null
-	_sync_view()
+	_clear_selection()
 	_advance_until_player_turn()
+	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
+	var dealt: int = hp_before - enemy.get_hp()
+	if dealt > 0:
+		_set_hud("命中 u%d：造成 %d 伤害，剩 %d/%d HP" % [
+			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
+		print("[Innertest] 开火命中 u%d：%d 伤害，剩 %d/%d" % [
+			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
+	else:
+		_set_hud("打空：%s 未造成伤害（AP 已用光）" % weapon.definition.display_name)
+		print("[Innertest] 打空：u%d 未受伤" % enemy.unit_id)
 
 
 func _try_move(cell: Vector2i) -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:
-		selection.clear()
-		move_range = null
-		_sync_view()
+		_clear_selection()
 		return
 	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell)
 	var action: MoveAction = MoveCommit.build(actor, path, grid, pathfinder)
 	if action == null:
-		selection.clear()
-		move_range = null
-		_sync_view()
+		_clear_selection()
 		return
 	player_source.push_action(action)
-	selection.clear()
-	move_range = null
-	_sync_view()
+	_clear_selection()
 	_advance_until_player_turn()
 
 
@@ -350,9 +343,7 @@ func _advance_until_player_turn() -> void:
 			# 否则意图只会躺在 PlayerActionSource 里，单位永远不动（UI-04b 的 bug 就出在这）。
 			if player_source.has_pending_action() or player_source.is_end_requested():
 				var submitted: bool = player_source.submit_next(session, scenario, pathfinder)
-				selection.clear()
-				move_range = null
-				_sync_view()
+				_clear_selection()
 				if not submitted:
 					session.end_turn()
 				continue
@@ -399,7 +390,7 @@ func _spawn_unit_views() -> void:
 	for unit: UnitState in scenario.units:
 		var view: UnitView = UnitView.new()
 		view.configure(unit, player_color if unit.side == UnitState.Side.PLAYER else enemy_color)
-		view.position = BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id))
+		view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id)))
 		unit_layer.add_child(view)
 		_unit_views[unit.unit_id] = view
 
@@ -413,7 +404,9 @@ func _sync_unit_positions() -> void:
 		if view == null or not is_instance_valid(view) or not grid.has_unit(unit_id):
 			continue
 		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
-		if view.position != target:
+		# 比「目标位置」而不是「当前位置」：补间进行中当前位置必然不等于终点，
+		# 按当前位置比较会每次推进都新建一个 tween，叠在一起互相拉扯。
+		if view.target_position() != target:
 			view.move_to(target)
 
 
@@ -465,6 +458,26 @@ func _refresh_skill_bar(actor: UnitState) -> void:
 		actor,
 		scenario.main_weapon_of(actor.unit_id),
 		scenario.side_weapon_of(actor.unit_id))
+
+
+## 探身时画箭头，不探身时清掉（避免残留上一条）。
+func _set_peek_arrow(preview: AttackPreview) -> void:
+	if board_view == null:
+		return
+	if preview != null and preview.used_peek:
+		board_view.set_peek_arrow(preview.attack_from_cell, preview.judgement_cell)
+	else:
+		board_view.set_peek_arrow(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+## 统一的「取消选中」入口：选中 / 范围 / **探身箭头** 一起清。
+## 之前各调用点各写一遍，漏了箭头 —— 用户 2026-11-21 报「开火后箭头不消失」就是这个。
+func _clear_selection() -> void:
+	selection.clear()
+	move_range = null
+	_set_peek_arrow(null)
+	_sync_view()
 
 
 func _set_hud(text: String) -> void:
