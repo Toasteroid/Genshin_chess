@@ -1,0 +1,15 @@
+{
+  "_comment": "近战武器：ammo_cap 为 0 视为无限弹药，max_range = 1（相邻 8 格）。",
+  "id": "sword_01",
+  "name": "单手剑",
+  "kind": "melee",
+  "attack": 18,
+  "def_pen": 0.0,
+  "armor_pierce_rate": 0.06,
+  "armor_pierce_sum": 3,
+  "max_range": 1,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "effects": []
+}

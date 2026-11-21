@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://pk4b38quw1v"]
+
+[ext_resource type="Script" path="res://scripts/ui/home_page.gd" id="1_cps5c"]
+
+[node name="Home" type="Control" unique_id=1433771141]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_cps5c")
+
+[node name="Background" type="TextureRect" parent="." unique_id=2144343834]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ContentCenter" type="CenterContainer" parent="." unique_id=960688674]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MenuColumn" type="VBoxContainer" parent="ContentCenter" unique_id=1567193779]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TitleEn" type="Label" parent="ContentCenter/MenuColumn" unique_id=572364282]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "The Silent Spring"
+horizontal_alignment = 1
+
+[node name="TitleZh" type="Label" parent="ContentCenter/MenuColumn" unique_id=1570011971]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "寂静的春天"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="ContentCenter/MenuColumn" unique_id=1295795884]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ButtonColumn" type="VBoxContainer" parent="ContentCenter/MenuColumn" unique_id=71246134]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=970135377]
+unique_name_in_owner = true

@@ -1,0 +1,55 @@
+class_name HediffDefinition
+extends RefCounted
+## 数据层：Hediff（状态效果）的静态定义。从 res://data/hediffs/*.json 加载。
+##
+## 依据 B5 / P0-3（已确认）：
+##   叠层：max_stacks 封顶；叠满后再施加只刷新持续时间（不继续涨叠层）。
+##   持续时间：每个 Hediff 在「拥有者自己回合开始时」执行
+##             ① 结算持续效果（扣血等） → ② duration - 1 → ③ 减到 0 则移除
+##
+## 修饰以「每层」为单位写在配置里，实例层再乘以层数（multiply 是 factor^stacks）。
+##
+## 蹲伏会「立刻扑灭燃烧」（D4），因此燃烧定义里带 cleared_by_crouch。
+
+
+var id: String = ""
+var display_name: String = ""
+var max_stacks: int = 1
+var duration_turns: int = 1
+
+## 每层施加的修饰
+var flat_per_stack: Dictionary = {}
+var percent_per_stack: Dictionary = {}
+var multiply_per_stack: Dictionary = {}
+
+## 每层在回合开始时的固定扣血（0 = 无）
+var tick_damage: int = 0
+## 扣血是否无视护甲与减伤（燃烧 = true）
+var tick_ignores_defense: bool = true
+## 是否会被蹲伏立刻清除
+var cleared_by_crouch: bool = false
+## 是否代表「蹲伏」姿态（用于 is_crouched 判定，避免另存一份布尔状态）
+var grants_crouch: bool = false
+## 是否属于「可被驱散」的减益（供后续驱散技能使用）
+var is_debuff: bool = true
+
+
+static func from_dict(data: Dictionary) -> HediffDefinition:
+	var definition: HediffDefinition = HediffDefinition.new()
+	definition.id = str(data.get("id", ""))
+	definition.display_name = str(data.get("name", definition.id))
+	definition.max_stacks = maxi(1, int(data.get("max_stacks", 1)))
+	definition.duration_turns = maxi(1, int(data.get("duration_turns", 1)))
+	definition.flat_per_stack = (data.get("flat_per_stack", {}) as Dictionary).duplicate()
+	definition.percent_per_stack = (data.get("percent_per_stack", {}) as Dictionary).duplicate()
+	definition.multiply_per_stack = (data.get("multiply_per_stack", {}) as Dictionary).duplicate()
+	definition.tick_damage = int(data.get("tick_damage", 0))
+	definition.tick_ignores_defense = bool(data.get("tick_ignores_defense", true))
+	definition.cleared_by_crouch = bool(data.get("cleared_by_crouch", false))
+	definition.grants_crouch = bool(data.get("grants_crouch", false))
+	definition.is_debuff = bool(data.get("is_debuff", true))
+	return definition
+
+
+func is_valid() -> bool:
+	return not id.is_empty()

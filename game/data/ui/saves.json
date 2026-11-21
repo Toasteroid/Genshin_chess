@@ -1,0 +1,5 @@
+{
+  "slot_count": 50,
+  "columns": 5,
+  "home_scene": "res://scenes/ui/home.tscn"
+}

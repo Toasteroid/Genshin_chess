@@ -1,0 +1,231 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Amber_headgear.label>(원신) 엠버 머리장식</Amber_headgear.label>
+  <Amber_headgear.description>(원신) 엠버 머리장식</Amber_headgear.description>
+  <Barbara_headgear.label>(원신) 바바라 머리장식</Barbara_headgear.label>
+  <Barbara_headgear.description>(원신) 바바라 머리장식</Barbara_headgear.description>
+  <Hutao_headgear.label>(원신) 호두 머리장식</Hutao_headgear.label>
+  <Hutao_headgear.description>(원신) 호두 머리장식</Hutao_headgear.description>
+  <Mona_headgear.label>(원신) 모나 머리장식</Mona_headgear.label>
+  <Mona_headgear.description>(원신) 모나 머리장식</Mona_headgear.description>
+  <Keqing_headgear.label>(원신) 각청 머리장식</Keqing_headgear.label>
+  <Keqing_headgear.description>(원신) 각청 머리장식</Keqing_headgear.description>
+  <Ganyu_headgear.label>(원신) 감우 머리장식</Ganyu_headgear.label>
+  <Ganyu_headgear.description>(원신) 감우 머리장식</Ganyu_headgear.description>
+  <Lisa_headgear.label>(원신) 리사 머리장식</Lisa_headgear.label>
+  <Lisa_headgear.description>(원신) 리사 머리장식</Lisa_headgear.description>
+  <Lumine_headgear.label>(원신) 루미네 머리장식</Lumine_headgear.label>
+  <Lumine_headgear.description>(원신) 루미네 머리장식</Lumine_headgear.description>
+  <Yanfei_headgear.label>(원신) 연비 머리장식</Yanfei_headgear.label>
+  <Yanfei_headgear.description>(원신) 연비 머리장식</Yanfei_headgear.description>
+  <Venti_headgear.label>(원신) 벤티 머리장식</Venti_headgear.label>
+  <Venti_headgear.description>(원신) 벤티 머리장식</Venti_headgear.description>
+  <Yaemiko_headgear.label>(원신) 야에 미코 머리장식</Yaemiko_headgear.label>
+  <Yaemiko_headgear.description>(원신) 야에 미코 머리장식</Yaemiko_headgear.description>
+  <Shenhe_headgear.label>(원신) 신학 머리장식</Shenhe_headgear.label>
+  <Shenhe_headgear.description>(원신) 신학 머리장식</Shenhe_headgear.description>
+  <Raidenshogun_headgear.label>(원신) 라이덴 쇼군 머리장식</Raidenshogun_headgear.label>
+  <Raidenshogun_headgear.description>(원신) 라이덴 쇼군 머리장식</Raidenshogun_headgear.description>
+  <Noelle_headgear.label>(원신) 노엘 머리장식</Noelle_headgear.label>
+  <Noelle_headgear.description>(원신) 노엘 머리장식</Noelle_headgear.description>
+  <Collei_headgear.label>(원신) 콜레이 머리장식</Collei_headgear.label>
+  <Collei_headgear.description>(원신) 콜레이 머리장식</Collei_headgear.description>
+  <Nilou_headgear.label>(원신) 닐루 머리장식</Nilou_headgear.label>
+  <Nilou_headgear.description>(원신) 닐루 머리장식</Nilou_headgear.description>
+  <Tartaglia_headgear.label>(원신) 타르탈리아 머리장식</Tartaglia_headgear.label>
+  <Tartaglia_headgear.description>(원신) 타르탈리아 머리장식</Tartaglia_headgear.description>
+  <Nahida_headgear.label>(원신) 나히다 머리장식</Nahida_headgear.label>
+  <Nahida_headgear.description>(원신) 나히다 머리장식</Nahida_headgear.description>
+  <Candace_headgear.label>(원신) 캔디스 머리장식</Candace_headgear.label>
+  <Candace_headgear.description>(원신) 캔디스 머리장식</Candace_headgear.description>
+  <Charlotte_headgear.label>(원신) 샤를로테 머리장식</Charlotte_headgear.label>
+  <Charlotte_headgear.description>(원신) 샤를로테 머리장식</Charlotte_headgear.description>
+  <Wanderer_headgear.label>(원신) 방랑자 머리장식</Wanderer_headgear.label>
+  <Wanderer_headgear.description>(원신) 방랑자 머리장식</Wanderer_headgear.description>
+  <Furina_headgear.label>(원신) 푸리나 머리장식</Furina_headgear.label>
+  <Furina_headgear.description>(원신) 푸리나 머리장식</Furina_headgear.description>
+  <Kujou_sara_headgear.label>(원신) 쿠죠 사라 머리장식</Kujou_sara_headgear.label>
+  <Kujou_sara_headgear.description>(원신) 쿠죠 사라 머리장식</Kujou_sara_headgear.description>
+  <Lyney_headgear.label>(원신) 리니 머리장식</Lyney_headgear.label>
+  <Lyney_headgear.description>(원신) 리니 머리장식</Lyney_headgear.description>
+  <Freminet_headgear.label>(원신) 프레미네 머리장식</Freminet_headgear.label>
+  <Freminet_headgear.description>(원신) 프레미네 머리장식</Freminet_headgear.description>
+  <Navia_headgear.label>(원신) 나비아 머리장식</Navia_headgear.label>
+  <Navia_headgear.description>(원신) 나비아 머리장식</Navia_headgear.description>
+  <Layla_headgear.label>(원신) 레일라 머리장식</Layla_headgear.label>
+  <Layla_headgear.description>(원신) 레일라 머리장식</Layla_headgear.description>
+  <Qiqi_headgear.label>(원신) 치치 머리장식</Qiqi_headgear.label>
+  <Qiqi_headgear.description>(원신) 치치 머리장식</Qiqi_headgear.description>
+  <Yunjin_headgear.label>(원신) 운근 머리장식</Yunjin_headgear.label>
+  <Yunjin_headgear.description>(원신) 운근 머리장식</Yunjin_headgear.description>
+  <Clorinde_headgear.label>(원신) 클로린드 머리장식</Clorinde_headgear.label>
+  <Clorinde_headgear.description>(원신) 클로린드 머리장식</Clorinde_headgear.description>
+  <Citlali_headgear.label>(원신) 시틀라리 머리장식</Citlali_headgear.label>
+  <Citlali_headgear.description>(원신) 시틀라리 머리장식</Citlali_headgear.description>
+  <Escoffier_headgear.label>(원신) 에스코피에 머리장식</Escoffier_headgear.label>
+  <Escoffier_headgear.description>(원신) 에스코피에 머리장식</Escoffier_headgear.description>
+  <Alice_headgear.label>(원신) 앨리스 머리장식</Alice_headgear.label>
+  <Alice_headgear.description>(원신) 앨리스 머리장식</Alice_headgear.description>
+  <Nicole_headgear.label>(원신) 니콜 머리장식</Nicole_headgear.label>
+  <Nicole_headgear.description>(원신) 니콜 머리장식</Nicole_headgear.description>
+  <Sandrone_headgear.label>(원신) 산드로네 머리장식</Sandrone_headgear.label>
+  <Sandrone_headgear.description>(원신) 산드로네 머리장식</Sandrone_headgear.description>
+
+  <Aether_uniform.label>(원신) 아이테르 의상</Aether_uniform.label>
+  <Aether_uniform.description>여행자의 코스튬. 여행자와 긴 여정을 함께하기 적합한 실용적인 복장이다.</Aether_uniform.description>
+  <Amber_uniform.label>(원신) 엠버 의상</Amber_uniform.label>
+  <Amber_uniform.description>엠버의 코스튬. 정찰 기사에 알맞은 기동성이 뛰어난 복장이다.</Amber_uniform.description>
+  <Ayaka_uniform.label>(원신) 아야카 의상</Ayaka_uniform.label>
+  <Ayaka_uniform.description>카미사토 아야카의 코스튬. 갑옷으로 덮힌 의상은 ‘백로공주’ 의 고결함과 강인한 기품을 살려주는 복장이다.</Ayaka_uniform.description>
+  <Barbara_uniform.label>(원신) 바바라 의상</Barbara_uniform.label>
+  <Barbara_uniform.description>바바라의 코스튬. 바바라의 스타일이 잘 살아있는 페보니우스 성당의 부제 제복이다.</Barbara_uniform.description>
+  <Fischl_uniform.label>(원신) 피슬 의상</Fischl_uniform.label>
+  <Fischl_uniform.description>피슬의 코스튬. '단죄의 황녀'가 티바트 대륙을 순례하며 착용한 복장이다.</Fischl_uniform.description>
+  <Hutao_uniform.label>(원신) 호두 의상</Hutao_uniform.label>
+  <Hutao_uniform.description>호두의 코스튬. '왕생당'의 당주가 일할 때 입는 일상복이다.</Hutao_uniform.description>
+  <Mona_uniform.label>(원신) 모나 의상</Mona_uniform.label>
+  <Mona_uniform.description>모나의 코스튬. 원단 사용량을 줄여 저렴하면서도 편한 점성술사의 복장이다.</Mona_uniform.description>
+  <Keqing_uniform.label>(원신) 각청 의상</Keqing_uniform.label>
+  <Keqing_uniform.description>각청의 코스튬. 고급 원단으로 만든 플레어 스커트 복장이다.</Keqing_uniform.description>
+  <Ganyu_uniform.label>(원신) 감우 의상</Ganyu_uniform.label>
+  <Ganyu_uniform.description>감우의 코스튬. '삼안오현 선인'의 축복을 받은 우아한 복장이다.</Ganyu_uniform.description>
+  <Lisa_uniform.label>(원신) 리사 의상</Lisa_uniform.label>
+  <Lisa_uniform.description>리사의 코스튬. 장미 장식으로 우아함을 한껏 살린 스커트 복장이다.</Lisa_uniform.description>
+  <Lumine_uniform.label>(원신) 루미네 의상</Lumine_uniform.label>
+  <Lumine_uniform.description>여행자의 코스튬. 여행자와 긴 여정을 함께하기 적합한 실용적인 복장이다.</Lumine_uniform.description>
+  <Yanfei_uniform.label>(원신) 연비 의상</Yanfei_uniform.label>
+  <Yanfei_uniform.description>연비의 코스튬. 법률 자문가 연비가 외근 나갈 때 입는 복장이다.</Yanfei_uniform.description>
+  <Venti_uniform.label>(원신) 벤티 의상</Venti_uniform.label>
+  <Venti_uniform.description>벤티의 코스튬. 자유롭고 캐주얼한 음유시인의 복장이다.</Venti_uniform.description>
+  <Zhongli_uniform.label>(원신) 종려 의상</Zhongli_uniform.label>
+  <Zhongli_uniform.description>종려의 코스튬. '왕생당' 객경인 종려 선생이 요즘 가장 선호하는 일상복이다.</Zhongli_uniform.description>
+  <Xiao_uniform.label>(원신) 소 의상</Xiao_uniform.label>
+  <Xiao_uniform.description>소의 코스튬. 천 년 동안 요마를 물리쳐온 옛 전투복이다.</Xiao_uniform.description>
+  <Albedo_uniform.label>(원신) 알베도 의상</Albedo_uniform.label>
+  <Albedo_uniform.description>알베도의 코스튬. 알베도가 실험할 때마다 입는 페보니우스 기사단의 연금술사 제복이다.</Albedo_uniform.description>
+  <Beidou_uniform.label>(원신) 북두 의상</Beidou_uniform.label>
+  <Beidou_uniform.description>북두의 코스튬. 북두의 기백이 묻어나는 가벼운 스커트 복장이다.</Beidou_uniform.description>
+  <Kaeya_uniform.label>(원신) 케이아 의상</Kaeya_uniform.label>
+  <Kaeya_uniform.description>케이아의 코스튬. 네이비 퍼로 옷깃을 장식한 시크한 복장이다.</Kaeya_uniform.description>
+  <Jean_uniform.label>(원신) 진 의상</Jean_uniform.label>
+  <Jean_uniform.description>진의 코스튬. 기사의 풍격을 잘 살린 깔끔한 복장이다.</Jean_uniform.description>
+  <Eula_uniform.label>(원신) 유라 의상</Eula_uniform.label>
+  <Eula_uniform.description>유라의 코스튬. 단정함과 우아한 자태를 돋보이게 하는 기사 복장이다.</Eula_uniform.description>
+  <Yaemiko_uniform.label>(원신) 야에 미코 의상</Yaemiko_uniform.label>
+  <Yaemiko_uniform.description>야에 미코의 코스튬. '나루카미 다이샤'의 고귀한 무녀의 신분을 나타낸다. 순백의 의복 위에 그려진 영원히 시들지 않는 신성한 벚나무의 꽃처럼 그녀의 아름다움도 영원하길</Yaemiko_uniform.description>
+  <Kokomi_uniform.label>(원신) 코코미 의상</Kokomi_uniform.label>
+  <Kokomi_uniform.description>산고노미야 코코미의 코스튬. 와타츠미섬에서 나는 보물로 장식한 값비싼 복장이다.</Kokomi_uniform.description>
+  <Shenhe_uniform.label>(원신) 신학 의상</Shenhe_uniform.label>
+  <Shenhe_uniform.description>신학의 예복 코스튬. 다년간 신학과 수행을 함께 한 의상이기도 하다. 몸을 둘러싼 붉은 끈은 굴레이자 가호다.</Shenhe_uniform.description>
+  <Raidenshogun_uniform.label>(원신) 라이덴 쇼군 의상</Raidenshogun_uniform.label>
+  <Raidenshogun_uniform.description>라이덴 쇼군의 코스튬. '번개의 삼파문' 문양으로 최고 위상을 얻은 위대한 기모노이다.</Raidenshogun_uniform.description>
+  <Yoimiya_uniform.label>(원신) 요이미야 의상</Yoimiya_uniform.label>
+  <Yoimiya_uniform.description>요이미야의 코스튬. 각 해 축제의 기념물들이 자유로운 방식으로 한가득 장식되어 있다.</Yoimiya_uniform.description>
+  <Noelle_uniform.label>(원신) 노엘 의상</Noelle_uniform.label>
+  <Noelle_uniform.description>노엘의 코스튬. 갑옷과 두툼한 벨벳으로 만든 무거운 스커트 복장이다.</Noelle_uniform.description>
+  <Diluc_uniform.label>(원신) 다이루크 의상</Diluc_uniform.label>
+  <Diluc_uniform.description>다이루크의 코스튬. 화려하진 않지만 기품을 살려주는 귀족 복장이다.</Diluc_uniform.description>
+  <Collei_uniform.label>(원신) 콜레이 의상</Collei_uniform.label>
+  <Collei_uniform.description>콜레이의 코스튬. 이제 더 이상 무거운 망토 아래에서 움츠리고 있을 필요 없다. 새로 자라는 잎사귀처럼 기지개를 활짝 켜고 새로운 아침을 맞이하자.</Collei_uniform.description>
+  <Ningguang_uniform.label>(원신) 응광 의상</Ningguang_uniform.label>
+  <Ningguang_uniform.description>응광의 코스튬. 정교한 자수로 우아한 분위기를 자아내는 하늘하늘한 스커트 복장이다.</Ningguang_uniform.description>
+  <Nilou_uniform.label>(원신) 닐루 의상</Nilou_uniform.label>
+  <Nilou_uniform.description>닐루의 코스튬. 꽃도 안개도 아니지만, 닐루가 회전하면 무용복이 꽃처럼 안개처럼 피어오른다.</Nilou_uniform.description>
+  <Tartaglia_uniform.label>(원신) 타르탈리아 의상</Tartaglia_uniform.label>
+  <Tartaglia_uniform.description>타르탈리아의 코스튬. 우인단 11번째 집행관의 신분을 나타내는 영광스러운 복장이다.</Tartaglia_uniform.description>
+  <Nahida_uniform.label>(원신) 나히다 의상</Nahida_uniform.label>
+  <Nahida_uniform.description>나히다의 코스튬. 오직 참된 지식을 서술하는 참언과 묘언만이 지혜의 신을 꾸밀 수 있으므로, 신도들은 그녀의 모든 옷과 장신구를 일종의 신탁으로 여겼다.</Nahida_uniform.description>
+  <Yelan_uniform.label>(원신) 야란 의상</Yelan_uniform.label>
+  <Yelan_uniform.description>야란의 코스튬. 주인과 함께 오랜 세월 동안 어둠속에 잠들어 있던 의복 한밤중에 피어난 난과 같은 신비로운 분위기를 풍긴다.</Yelan_uniform.description>
+  <Faruzan_uniform.label>(원신) 파루잔 의상</Faruzan_uniform.label>
+  <Faruzan_uniform.description>파루잔의 코스튬. 백 년 전 아카데미아에서 유행했던 스타일이지만, 지금은 아무도 입지 않는다. 소박하고 우아한 스타일은 외부 세계에 흔들리지 않는 그녀의 순수함을 상징한다.</Faruzan_uniform.description>
+  <Candace_uniform.label>(원신) 캔디스 의상</Candace_uniform.label>
+  <Candace_uniform.description>캔디스의 코스튬. 옷에 수놓은 황금빛 사막과 고향의 밤하늘은 어디를 가든 늘 캔디스와 함께한다.</Candace_uniform.description>
+  <Dehya_uniform.label>(원신) 데히야 의상</Dehya_uniform.label>
+  <Dehya_uniform.description>데히야의 코스튬. 사자가 포효하면 작열하는 태양조차 두려움에 떤다는 이야기가 있다. 비록 데히야는 그 이야기를 믿기엔 너무 커 버렸지만, 사막에서 석양을 보며 어린 시절 이야기와 이야기꾼을 추억하는 데는 방해가 되진 않는다.</Dehya_uniform.description>
+  <Charlotte_uniform.label>(원신) 샤를로테 의상</Charlotte_uniform.label>
+  <Charlotte_uniform.description>샤를로트의 코스튬. '만약 보도가 사실이 아니라면, 네가 그만큼 가까이 가지 못했단 뜻이야' 샤를로트가 보도 업무에 대한 얘기를 할 때 자주 하는 말이다. 때론 '물론 네가 쓰는 렌즈가 별로인 걸 수도 있어'라는 말을 덧붙일 때도 있다.</Charlotte_uniform.description>
+  <Lynette_uniform.label>(원신) 리넷 의상</Lynette_uniform.label>
+  <Lynette_uniform.description>리넷의 코스튬. 고양이는 그림자 속에 숨어있다가 자신이 모습을 드러내고 싶을 때만 나타난다. 마치 한 마술 조수처럼 도무지 종잡을 수 없다.</Lynette_uniform.description>
+  <Razor_uniform.label>(원신) 레이저 의상</Razor_uniform.label>
+  <Razor_uniform.description>레이저의 코스튬. 야외에서 뛰어다니기 편한 복장이다.</Razor_uniform.description>
+  <Wanderer_uniform.label>(원신) 방랑자 의상</Wanderer_uniform.label>
+  <Wanderer_uniform.description>방랑자의 코스튬. 수행자의 일상복으로 삿갓은 방랑자에게 잠시 비를 피할 공간이 되어주지만, 마음속에 휘몰아치는 번개 폭풍 앞에서는 아무 소용이 없다.</Wanderer_uniform.description>
+  <Furina_uniform.label>(원신) 푸리나 의상</Furina_uniform.label>
+  <Furina_uniform.description>푸리나의 코스튬. 막이 오르면 무대 위의 슈퍼스타는 반짝이며 빛나야 한다. 보석이 화려하게 수놓인 옷들도, 그녀 앞에선 그저 조연일 뿐이다.</Furina_uniform.description>
+  <Kirara_uniform.label>(원신) 키라라 의상</Kirara_uniform.label>
+  <Kirara_uniform.description>키라라의 코스튬. '편안한 방식으로 아름다운 꽃을 입는다'는 원칙에 따라 유명 디자이너 치오리가 키라라를 위해 만들었다.</Kirara_uniform.description>
+  <xiangling_uniform.label>(원신) 향릉 의상</xiangling_uniform.label>
+  <xiangling_uniform.description>향릉의 코스튬. 매콤한 열정이 넘쳐흐르는 가벼운 복장이다.</xiangling_uniform.description>
+  <Kujou_sara_uniform.label>(원신) 쿠죠 사라 의상</Kujou_sara_uniform.label>
+  <Kujou_sara_uniform.description>쿠죠 사라의 코스튬. 신을 마주하는 경건한 자가 입기에 적합한 깔끔하고 단정한 복장이다.</Kujou_sara_uniform.description>
+  <Nevilette_uniform.label>(원신) 느비예트 의상</Nevilette_uniform.label>
+  <Nevilette_uniform.description>느비예트의 코스튬. 위엄이 느껴지는 동시에 우아한 최고 심판관 의복이다. 디자인이 복잡해 행동할 때 조금 불편하지만, 옷의 주인에겐 자신의 신분에 걸맞은 것이 편리함보다 중요할 것이다.</Nevilette_uniform.description>
+  <Lyney_uniform.label>(원신) 리니 의상</Lyney_uniform.label>
+  <Lyney_uniform.description>리니의 코스튬. 고양이는 완전히 신뢰하는 사람 앞에서만 기지개를 켜고, 다른 사람 앞에서는 발톱을 숨긴 채 미소를 짓는다. 마치 한 마술사의 달콤한 속삭임처럼 친근하면서도 속내가 있다.</Lyney_uniform.description>
+  <Freminet_uniform.label>(원신) 프레미네 의상</Freminet_uniform.label>
+  <Freminet_uniform.description>프레미네의 코스튬. 두 번째 피부처럼 잠수부를 감싸, 고요한 바다 밑바닥으로 끊임없이 이끄는 잠수복 세트이다.</Freminet_uniform.description>
+  <Navia_uniform.label>(원신) 나비아 의상</Navia_uniform.label>
+  <Navia_uniform.description>나비아의 코스튬. 폰타인 숙녀 이미지에 가장 잘 어울리는 우아한 드레스이지만 전통과는 거리가 먼, 모험을 좋아하고 큰 소리로 웃는 숙녀에 의해 새로운 느낌을 자아낸다.</Navia_uniform.description>
+  <Wriothesley_uniform.label>(원신) 라이오슬리 의상</Wriothesley_uniform.label>
+  <Wriothesley_uniform.description>라이오슬리의 코스튬. 그의 위엄과 힘이 동시에 드러나는 복장으로, 거친 회색 늑대 사슬은 라이오슬리가 가진 메로피드 요새 통치권에 대한 상징이다.</Wriothesley_uniform.description>
+  <Layla_uniform.label>(원신) 레일라 의상</Layla_uniform.label>
+  <Layla_uniform.description>레일라의 코스튬. 어둡고 고요한 밤, 하늘을 수놓은 별들이 그녀를 감싸 가장 달콤한 꿈으로 인도한다 이것은 레일라의 가장 아름다운 소원이다.</Layla_uniform.description>
+  <Gorou_uniform.label>(원신) 고로 의상</Gorou_uniform.label>
+  <Gorou_uniform.description>고로의 코스튬. 명사수 고로 장성이 활을 더 쉽게 사용할 수 있도록 제작된 가벼운 갑옷이다. 어깨와 팔꿈치 부분이 갑옷으로 이루어져 있어 활을 제어하기 훨씬 편리하다.</Gorou_uniform.description>
+  <Qiqi_uniform.label>(원신) 치치 의상</Qiqi_uniform.label>
+  <Qiqi_uniform.description>치치의 코스튬. 부적이 붙어있어 치치를 안심시켜주는 약초 채집용 아동복이다.</Qiqi_uniform.description>
+  <Sayu_uniform.label>(원신) 사유 의상</Sayu_uniform.label>
+  <Sayu_uniform.description>사유의 코스튬. 신비로운 생물인 '너구리'에게 영감을 받아 디자인된 신비로운 복장이다.</Sayu_uniform.description>
+  <Yunjin_uniform.label>(원신) 운근 의상</Yunjin_uniform.label>
+  <Yunjin_uniform.description>운근의 예복 코스튬. 비운 상회의 솜씨 좋은 재봉사가 제작한 치마. 운근의 마음을 첫눈에 사로잡은 이 스커트는, 그날 이후 운근이 가장 즐겨 입는 의상이 되었다고 한다.</Yunjin_uniform.description>
+  <Clorinde_uniform.label>(원신) 클로린드 의상</Clorinde_uniform.label>
+  <Clorinde_uniform.description>클로린드의 코스튬. 힘이 받쳐주지 않는다면 법률의 존엄성과 정의를 기반으로 한 질서는 유지되기 어렵다. 그리고 제복을 입은 클로린드는 그 무엇보다도 강력한 억제력이다.</Clorinde_uniform.description>
+  <Chiori_uniform.label>(원신) 치오리 의상</Chiori_uniform.label>
+  <Chiori_uniform.description>치오리의 코스튬. 치오리 본인이 직접 디자인해 제작한 우아한 옷으로 품질이 우수하고 이나즈마의 특색이 명확하게 드러난다. 치오리는 이 옷을 입고 패션 평론 잡지의 표지를 장식한 적이 있는데, 독특한 미감으로 폰타인 패션계를 이끄는 인물이 되었다.</Chiori_uniform.description>
+  <Tighnari_uniform.label>(원신) 타이나리 의상</Tighnari_uniform.label>
+  <Tighnari_uniform.description>타이나리의 코스튬. 화초와 나무의 색깔을 사용해 자연의 생기를 표현했다. 숲의 순찰관 타이나리는 의상까지도 숲의 기운을 가진 걸 더 선호하기 때문이다.</Tighnari_uniform.description>
+  <Arlecchino_uniform.label>(원신) 아를레키노 의상</Arlecchino_uniform.label>
+  <Arlecchino_uniform.description>아를레키노의 코스튬. 재액의 달이 다시 떠오르고, 차갑게 식은 붉은 달빛이 그녀를 감싼다. 이 달빛을 증거로 삼아 험난한 운명이 끝에 도달하는 순간, 그녀는 가득히 채운 생명의 잔을 들 것이다.</Arlecchino_uniform.description>
+  <Kazuha_uniform.label>(원신) 카즈하 의상</Kazuha_uniform.label>
+  <Kazuha_uniform.description>카에데하라 카즈하의 코스튬. 단풍 문양의 낭인 복장이다.</Kazuha_uniform.description>
+  <Alhaitham_uniform.label>(원신) 알하이탐 의상</Alhaitham_uniform.label>
+  <Alhaitham_uniform.description>알하이탐의 코스튬. '별거 아닌 일로 서기관님을 귀찮게 하지 마세요. 그런 일을 피하고자 헤드폰을 끼고 계신 거니까요' 침묵의 신전 직원의 경험담</Alhaitham_uniform.description>
+  <Mualani_uniform.label>(원신) 말라니 의상</Mualani_uniform.label>
+  <Mualani_uniform.description>말라니의 코스튬. 말라니는 원래 옷에 모든 물고기 모양 장식을 달고 싶다는 참신한 의견을 냈지만, 옷 가게에서는 완곡하게 거절했다. 하지만 현재의 간소화된 디자인도 매우 개성 넘치는 편이라, 의뢰인은 사람들 사이에서 이 열정적인 가이드를 쉽게 알아볼 수 있다.</Mualani_uniform.description>
+  <Ayato_uniform.label>(원신) 아야토 의상</Ayato_uniform.label>
+  <Ayato_uniform.description>카미사토 아야토의 코스튬. 희귀한 원단으로 만들어진 기모노로, 원단의 무늬에서 마치 높은 산의 샘물처럼 무겁고 장엄한 기운이 뿜어져 나온다.</Ayato_uniform.description>
+  <Mavuika_uniform.label>(원신) 마비카 의상</Mavuika_uniform.label>
+  <Mavuika_uniform.description>마비카의 코스튬. 우리 사이를 걷는 태양이 모든 어두운 밤을 비추고, 모든 불씨를 밝히고, 모든 이에게 용기를 준다. 그녀의 찬란한 빛은 영원히 꺼지지 않을 것이다.</Mavuika_uniform.description>
+  <Citlali_uniform.label>(원신) 시틀라리 의상</Citlali_uniform.label>
+  <Citlali_uniform.description>시틀라리의 코스튬. 샤먼은 과거와 미래를 엿보는 예언자다. 그녀들에게 눈동자는 상징적으로 특별한 의미가 있다. 시틀라리의 허리에 걸쳐진 옷 위에는 '계시의 눈' 문양이 그려져 있다. 그녀의 신분과 취향에 완벽하게 부합한다.</Citlali_uniform.description>
+  <Mizuki_uniform.label>(원신) 미즈키 의상</Mizuki_uniform.label>
+  <Mizuki_uniform.description>유메미즈키 미즈키의 코스튬. 밤안개 개고, 봄바람에 깨어나, 꿈을 다듬네 나팔꽃빛 비녀와 소매를 다듬을 때 달빛 어린 얼굴에 희망의 바람이 살며시 스치고 간다.</Mizuki_uniform.description>
+  <Sigewinne_uniform.label>(원신) 시그윈 의상</Sigewinne_uniform.label>
+  <Sigewinne_uniform.description>시그윈의 코스튬. 밝은 컬러는 수간호사인 시그윈 본인을 나타낸다. 칠흑같이 어두운 물 아래에서 밝게 빛나는 시그윈은 한줄기 태양 빛과 같다.</Sigewinne_uniform.description>
+ <Varesa_uniform.label>(원신) 바레사 의상</Varesa_uniform.label>
+  <Varesa_uniform.description>바레사의 코스튬. 바레사에게 달콤함은 하늘이 내린 선물이다. 분홍색과 청록색 케이크, 과일차, 그리고 사탕까지…. 이것들은 세상 모든 행복의 원천이다! 하지만 안타깝게도 그녀의 코치는 그렇게 생각하지 않는 것 같다</Varesa_uniform.description>
+ <Escoffier_uniform.label>(원신) 에스코피에 의상</Escoffier_uniform.label>
+  <Escoffier_uniform.description>에스코피에 의상</Escoffier_uniform.description>
+ <Lan_yan_uniform.label>(원신) 남연 의상</Lan_yan_uniform.label>
+  <Lan_yan_uniform.description>남연의 코스튬. 침옥 협곡의 남씨 가문에는 은빛 장신구를 차는 전통이 있다. 남연의 장신구는 모두 가족이 선물해 준 것이다. 그녀가 걸을 때면 산속에 은 방울 소리가 울려 퍼지는데, 꼭 봄날의 즐거운 노랫소리 같다</Lan_yan_uniform.description>
+ <Xilonen_uniform.label>(원신) 실로닌 의상</Xilonen_uniform.label>
+  <Xilonen_uniform.description>실로닌의 코스튬. 금빛 겉옷에 짧고 간결한 이너를 조합한 실로닌의 일상복이다. 실로닌은 보통 겉옷을 벗고 가벼운 옷차림으로 일을 시작하는데, 달리 말해 실로닌이 겉옷을 걸쳤다는 건 휴식 시간이 되었다는 뜻이다</Xilonen_uniform.description>
+ <Lauma_uniform.label>(원신) 라우마 의상</Lauma_uniform.label>
+  <Lauma_uniform.description>라우마의 코스튬. 달의 제사장 라우마는 사슴과 인간의 형태 사이를 오간다. 하지만 그녀의 모습과 무관하게, 변하지 않는 것은 모든 생명체를 향한 그녀의 헌신과 사랑이다.</Lauma_uniform.description>
+ <Columbina_uniform.label>(원신) 콜롬비나 의상</Columbina_uniform.label>
+  <Columbina_uniform.description>콜롬비나의 코스튬. 월령들은 「서리달 아이」가 바친 직물에 달빛을 더해, 콜롬비나를 위한 가볍고 우아한 옷을 만들었다. 그 사실을 몰랐던 「서리달 아이」들은 이 옷 역시 「쿠타르」의 기적이라 여겼다. 그래서 콜롬비나는 이후 종종 「쿠타르님, 당신 같은 손재주를 내려주세요」라는 소원을 듣게 되었다</Columbina_uniform.description>
+ <Alice_uniform.label>(원신) 앨리스 의상</Alice_uniform.label>
+  <Alice_uniform.description>(원신) 앨리스 의상</Alice_uniform.description>
+ <Linnea_uniform.label>(원신) 린네아 의상</Linnea_uniform.label>
+  <Linnea_uniform.description>린네아의 코스튬. 아름다움과 실용성을 겸비한 특별 맞춤형 모험복으로, 루미(와 미래에 찾아올 수 있는 다른 친구들)를 위한 전용 휴대용 집도 준비되어 있다. 유일한 문제는 이 집에서 밖을 볼 수 있는 창문이 단 하나뿐이라는 것이다. 과연 누가 창가에 살게 될지는 린네아와 친구들이 신중하게 논의해 봐야 할 문제다</Linnea_uniform.description>
+ <Nicole_uniform.label>(원신) 니콜 의상</Nicole_uniform.label>
+  <Nicole_uniform.description>니콜의 코스튬. 이것은 「천 년 동안 대지를 떠돌던 천사가 언어와 시로 엮어 낸 날개옷」이다. 물론 농담이다. 그 말이 사실이라면 날마다 새 옷으로 갈아입지 않을 이유가 없을 테니까. 설령 진짜라고 해도, 티타임이 변장 무도회로 바뀌는 일을 막으려면 이런 상상은 이쯤에서 접는 편이 낫다. 어쨌든 하늘에 계신 그분도 사람들이 천사의 모습으로 꾸미는 것까지는 막지 않았으니까</Nicole_uniform.description>
+ <Sandrone_uniform.label>(원신) 산드로네 의상</Sandrone_uniform.label>
+  <Sandrone_uniform.description>산드로네의 코스튬. 새로운 삶을 얻은 그녀는 이제 자신을 위한 새 옷을 한 벌 마련할 때가 되었다고 생각했다. 새로운 인생에는 새로운 드레스가 어울리는 법이니까. 물론 숙녀다운 우아함과 화려함, 기품도 빠질 수 없다… 그리고 전투 중에 옷이 망가지거나 커피와 찻물이 튀지 않기를 빌어야겠지</Sandrone_uniform.description>
+ <Odette_uniform.label>(원신) 오데트 의상</Odette_uniform.label>
+  <Odette_uniform.description>오데트의 코스튬. 백조에서 영감을 받아 정교하게 제작된 발레복. 성실한 발레리나와 수없이 많은 밤을 함께했다. 장식된 보석은 무대 조명 아래서 언제나 차분하고 우아하게 반짝이는데, 이는 맑고 투명한 발레리나 본인의 모습과 닮아 있다</Odette_uniform.description>
+ <Vesna_uniform.label>(원신) 베스나 의상</Vesna_uniform.label>
+  <Vesna_uniform.description>베스나의 코스튬. 겨울군 제복의 기본 디자인을 바탕으로 베스나가 직접 조금 손을 봤다. 멋진 건 사실이지만, 비싼 것도 사실이라 베스나가 올린 겨울군 전체 제복 교체 신청은 아직까지도 승인되지 않았다.</Vesna_uniform.description>
+
+</LanguageData>

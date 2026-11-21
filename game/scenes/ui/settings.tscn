@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://t3rbk18e5a75"]
+
+[ext_resource type="Script" uid="uid://djg7xu6g2o0di" path="res://scripts/ui/settings_page.gd" id="1_8wfqe"]
+
+[node name="Settings" type="Control" unique_id=1441572731]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_8wfqe")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=436422008]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.08, 0.11, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=171496943]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Center" unique_id=774388863]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Column" unique_id=1243207846]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "设置"
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="Center/Column" unique_id=1341242798]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "选择窗口分辨率（设计分辨率 1920×1080，UI 按比例缩放）"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/Column" unique_id=1461323048]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="OptionColumn" type="VBoxContainer" parent="Center/Column" unique_id=1804893321]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Spacer2" type="Control" parent="Center/Column" unique_id=1144007175]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="Center/Column" unique_id=1527285138]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "返回首页"

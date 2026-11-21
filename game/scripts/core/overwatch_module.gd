@@ -1,0 +1,233 @@
+class_name OverwatchModule
+extends ReactionModule
+## 逻辑层：监视（反应模块）。
+##
+## 已确认的行为：
+##   关心 MOVE_TILE 插入点（敌人走进 LoS 的那一格就开火）
+##   AP 政策：立刻消耗全部剩余 AP
+##   每次监视行动只触发 1 次，触发后监视结束
+##   无命中惩罚（鼓励玩家用监视）
+##   吃武器特效、消耗弹药
+##   目标被击倒/击杀 -> 由行动栈自然中止剩余移动
+##
+## 本模块把「该不该开火」与「怎么开火」分离：
+##   能不能打 -> can_trigger（纯状态判断，不改状态）
+##   打了之后改什么 -> OverwatchAttackAction（真正结算时才改状态）
+
+
+var shooter: UnitState
+var weapon: WeaponState
+var grid: GridState
+var balance: CombatBalance
+var rng: DeterministicRng
+var unit_lookup: Callable
+
+## 模块关心某个单位被算作敌方的判定（默认按 UnitState.side 不同）。
+var is_hostile: Callable = Callable()
+
+## 每次触发的结算结果，供测试与上层消费（后续改为信号）
+var results: Array = []
+
+
+func _init(
+	p_shooter: UnitState,
+	p_weapon: WeaponState,
+	p_grid: GridState,
+	p_balance: CombatBalance,
+	p_rng: DeterministicRng,
+	p_unit_lookup: Callable
+) -> void:
+	shooter = p_shooter
+	weapon = p_weapon
+	grid = p_grid
+	balance = p_balance
+	rng = p_rng
+	unit_lookup = p_unit_lookup
+	priority = 10
+
+
+func module_id() -> String:
+	return "overwatch"
+
+
+func reaction_points() -> Array:
+	return [InterruptContext.Point.MOVE_TILE]
+
+
+func ap_policy() -> int:
+	# AP 在「开启监视」时就已经全部付清（OverwatchAction），
+	# 所以触发开火这一刻不再扣 AP，政策为 NONE。
+	return ApPolicy.NONE
+
+
+func owner_unit() -> UnitState:
+	return shooter
+
+
+func can_trigger(context: InterruptContext) -> bool:
+	if shooter == null or not shooter.is_active() or not shooter.is_on_overwatch():
+		return false
+	if weapon == null or weapon.definition == null or not weapon.can_fire():
+		return false
+	if context.actor_id == shooter.unit_id:
+		return false
+
+	var mover: UnitState = _lookup(context.actor_id)
+	if mover == null or not mover.is_active():
+		return false
+	if not _is_hostile(mover):
+		return false
+
+	var shooter_cell: Vector2i = grid.get_cell_of(shooter.unit_id)
+	if shooter_cell.x < 0:
+		return false
+
+	var distance: int = BoardMetrics.euclidean_tiles(shooter_cell, context.to_cell)
+	if distance > weapon.definition.max_range:
+		return false
+
+	# 监视没有朝向限制（P0-E：四处张望），只要有 LoS 与射程
+	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
+	if not CombatTargeting.can_be_targeted(shooter_cell, context.to_cell, cell_kind_of, false):
+		return false
+
+	return true
+
+
+func build_actions(context: InterruptContext) -> Array:
+	var mover: UnitState = _lookup(context.actor_id)
+	if mover == null:
+		return []
+	var action: OverwatchAttackAction = OverwatchAttackAction.new(self, mover, context.to_cell)
+	return [action]
+
+
+## 真正结算一次监视射击。由行动栈驱动，一步完成。
+class OverwatchAttackAction extends BattleAction:
+	var module: OverwatchModule
+	var mover: UnitState
+	var target_cell: Vector2i
+	var result: AttackResolver.VolleyResult = null
+
+	func _init(p_module: OverwatchModule, p_mover: UnitState, p_cell: Vector2i) -> void:
+		module = p_module
+		mover = p_mover
+		target_cell = p_cell
+
+	func step() -> InterruptContext:
+		if result == null:
+			var shooter_cell: Vector2i = module.grid.get_cell_of(module.shooter.unit_id)
+			var cell_kind_of: Callable = Callable(module.grid, "cell_kind_at")
+			# 监视者在敌方回合处于「探身」状态，因此 target_is_exposed = true
+			result = AttackResolver.resolve_volley(
+				module.shooter,
+				mover,
+				module.weapon,
+				shooter_cell,
+				target_cell,
+				true,
+				cell_kind_of,
+				module.balance,
+				module.rng,
+				false   # 监视射击不触发连击（已确认）
+			)
+			# 监视是一次性资源：触发后立刻结束
+			module.shooter.set_on_overwatch(false)
+			module.consume_ap()
+			module.results.append(result)
+			complete()
+			return InterruptContext.make(
+				InterruptContext.Point.SHOT_RESOLVED,
+				module.shooter.unit_id,
+				shooter_cell,
+				target_cell,
+				mover.unit_id
+			)
+		complete()
+		return null
+
+	func interrupt_motive() -> float:
+		return module.shooter.attributes.get_final(AttributeSet.MOTIVE)
+
+	func interrupt_unit_id() -> int:
+		return module.shooter.unit_id
+
+	func label() -> String:
+		return "overwatch(u%d->u%d)" % [module.shooter.unit_id, mover.unit_id]
+
+
+# ---------------------------------------------------------------- 内部
+
+func _lookup(unit_id: int) -> UnitState:
+	if not unit_lookup.is_valid():
+		return null
+	return unit_lookup.call(unit_id) as UnitState
+
+
+func _is_hostile(mover: UnitState) -> bool:
+	if is_hostile.is_valid():
+		return bool(is_hostile.call(mover))
+	return mover.side != shooter.side
+
+
+## 开启监视的行动：消耗全部剩余 AP、置监视标记、把模块注册进 BattleDirector。
+class OverwatchAction extends BattleAction:
+	var unit: UnitState
+	var weapon: WeaponState
+	var grid: GridState
+	var balance: CombatBalance
+	var rng: DeterministicRng
+	var unit_lookup: Callable
+	var register: Callable
+	var events: Array
+
+	func _init(
+		p_unit: UnitState,
+		p_weapon: WeaponState,
+		p_grid: GridState,
+		p_balance: CombatBalance,
+		p_rng: DeterministicRng,
+		p_unit_lookup: Callable,
+		p_register: Callable,
+		p_events: Array
+	) -> void:
+		unit = p_unit
+		weapon = p_weapon
+		grid = p_grid
+		balance = p_balance
+		rng = p_rng
+		unit_lookup = p_unit_lookup
+		register = p_register
+		events = p_events
+
+	func step() -> InterruptContext:
+		if is_finished():
+			return null
+		# 先校验再扣（AGENTS.md §3.4）
+		if not ApEconomy.can_purchase(unit.get_ap(), ApEconomy.all_remaining()):
+			_emit("rejected:no_ap")
+			complete()
+			return null
+		if weapon == null or not weapon.can_fire():
+			_emit("rejected:no_ammo")
+			complete()
+			return null
+
+		unit.spend_ap(ApEconomy.all_remaining())
+		unit.set_on_overwatch(true)
+		var module: OverwatchModule = OverwatchModule.new(unit, weapon, grid, balance, rng, unit_lookup)
+		if register.is_valid():
+			register.call(module)
+		if events != null:
+			events.append(BattleEvent.make(BattleEvent.Kind.OVERWATCH_SET, unit.unit_id))
+		complete()
+		return InterruptContext.make(InterruptContext.Point.ACTION_END, unit.unit_id)
+
+	func _emit(reason: String) -> void:
+		if events != null:
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.ACTION_PERFORMED, unit.unit_id, -1, 0.0, reason
+			))
+
+	func label() -> String:
+		return "overwatch_set(u%d)" % unit.unit_id

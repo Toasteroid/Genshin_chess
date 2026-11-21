@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+<HairDef>
+    <label>Mar. 7th</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/mar7th</texPath>
+    <defName>March_7th</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Himeko</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/himeko</texPath>
+    <defName>Himeko</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Asta</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/asta</texPath>
+    <defName>Asta</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Bronya</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/broya</texPath>
+    <defName>Bronya</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Fu xuan</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/fuxuan</texPath>
+    <defName>Fu_xuan</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Herta</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/herta</texPath>
+    <defName>Herta</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Kafka</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/kafka</texPath>
+    <defName>Kafka</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Natasha</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/natasha</texPath>
+    <defName>Natasha</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Silver wolf</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/silverwolf</texPath>
+    <defName>Silver_wolf</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Sushang</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/sushang</texPath>
+    <defName>Sushang</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Qingque</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/qingque</texPath>
+    <defName>Qingque</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Stelle</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/stelle</texPath>
+    <defName>Stelle</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Caelus</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/caelus</texPath>
+    <defName>Caelus</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Jingliu</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/jingliu</texPath>
+    <defName>Jingliu</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Topaz</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/topaz</texPath>
+    <defName>Topaz</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Jing yuan</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/jingyuan</texPath>
+    <defName>Jing_yuan</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Blade</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/blade</texPath>
+    <defName>blade</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Huohuo</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/huohuo</texPath>
+    <defName>Huohuo</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Imbibitor Lunae</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/imbibitorlunae</texPath>
+    <defName>Imbibitor_Lunae</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Ruan mei</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/ruanmai</texPath>
+    <defName>Ruan_mei</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Tingyun</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/tingyun</texPath>
+    <defName>Tingyun</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Dr. ratio</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/ratio</texPath>
+    <defName>Ratio</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Firefly</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/firefly</texPath>
+    <defName>Firefly</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Sparkle</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/sparkle</texPath>
+    <defName>Sparkle</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Robin</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/robin</texPath>
+    <defName>Robin</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Acheron</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/acheron</texPath>
+    <defName>Acheron</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Aventurine</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/aventurine</texPath>
+    <defName>Aventurine</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Yunli</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/yunli</texPath>
+    <defName>Yunli</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Black swan</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/blackswan</texPath>
+    <defName>Black_swan</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Feixiao</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/feixiao</texPath>
+    <defName>Feixiao</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>The Herta</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/theherta</texPath>
+    <defName>The_Herta</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Aglaea</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/aglaea</texPath>
+    <defName>Aglaea</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Sunday</label>
+    <styleGender>Male</styleGender>
+    <texPath>Hair/sunday</texPath>
+    <defName>Sunday</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Hyacine</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/hyacine</texPath>
+    <defName>Hyacine</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Castorice</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/castorice</texPath>
+    <defName>Castorice</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Cerydra</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/cerydra</texPath>
+    <defName>Cerydra</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Cyrene</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/cyrene</texPath>
+    <defName>Cyrene</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Evernight</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/evernight</texPath>
+    <defName>Evernight</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Sparxie</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/sparxie</texPath>
+    <defName>Sparxie</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Evanescia</label>
+    <styleGender>Female</styleGender>
+    <texPath>Hair/evanescia</texPath>
+    <defName>Evanescia</defName>
+		<styleTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Urban</li>
+		</styleTags>
+  </HairDef> 
+
+</Defs>

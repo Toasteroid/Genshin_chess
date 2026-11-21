@@ -1,0 +1,15 @@
+{
+  "_comment": "三连发：一次开火行为射出 3 发子弹，每发独立判定命中并各消耗 1 发弹药（P1-2）。",
+  "id": "burst_rifle",
+  "name": "连发步枪",
+  "kind": "ranged",
+  "attack": 8,
+  "def_pen": 0.10,
+  "armor_pierce_rate": 0.03,
+  "armor_pierce_sum": 1,
+  "max_range": 10,
+  "ammo_cap": 30,
+  "burst": 3,
+  "accuracy_profile": [],
+  "effects": []
+}

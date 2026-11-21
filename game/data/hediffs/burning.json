@@ -1,0 +1,13 @@
+{
+  "id": "burning",
+  "name": "燃烧",
+  "max_stacks": 1,
+  "duration_turns": 2,
+  "tick_damage": 2,
+  "tick_ignores_defense": true,
+  "cleared_by_crouch": true,
+  "grants_crouch": false,
+  "is_debuff": true,
+
+  "_comment": "每回合开始扣 2 点固定伤害，无视护甲与减伤；不可叠层，持续 2 回合。蹲伏会立刻清除。"
+}

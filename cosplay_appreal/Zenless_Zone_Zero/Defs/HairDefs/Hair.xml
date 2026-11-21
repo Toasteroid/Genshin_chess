@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+<HairDef>
+    <label>Ellen Joe</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/ellenjoe</texPath>
+    <defName>Ellen_Joe</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Nicole Demara</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/nicoledemara</texPath>
+    <defName>Nicole_Demara</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Hoshimi Miyabi</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/hoshimimiyabi</texPath>
+    <defName>Hoshimi_Miyabi</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Alexandrina Sebastiane</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/alexandrinasebastiane</texPath>
+    <defName>Alexandrina_Sebastiane</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Belle</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/belle</texPath>
+    <defName>Belle</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Corin Wickes</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/corinwickes</texPath>
+    <defName>Corin_Wickes</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Zhu Yuan</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/zhuyuan</texPath>
+    <defName>Zhu_Yuan</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Qingyi</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/qingyi</texPath>
+    <defName>Qingyi</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Jane Doe</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/janedoe</texPath>
+    <defName>Jane_Doe</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Burnice White</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/burnicewhite</texPath>
+    <defName>Burnice_White</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Tsukishiro Yanagi</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/tsukishiroyanagi</texPath>
+    <defName>Tsukishiro_Yanagi</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Astra Yao</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/astrayao</texPath>
+    <defName>Astra_Yao</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Evelyn Chevalier</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/evelynchevalier</texPath>
+    <defName>Evelyn_Chevalier</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Vivian</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/vivian</texPath>
+    <defName>Vivian</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Ukinami Yuzuha</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/ukinamiyuzuha</texPath>
+    <defName>Ukinami_Yuzuha</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Alice Thymefield</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/alicethymefield</texPath>
+    <defName>Alice_Thymefield</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Ye Shunguang</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/yeshunguang</texPath>
+    <defName>Ye_Shunguang</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Sunna</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/sunna</texPath>
+    <defName>Sunna</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+<HairDef>
+    <label>Aria</label>
+    <hairGender>Female</hairGender>
+    <texPath>Hair/aria</texPath>
+    <defName>Aria</defName>
+		<hairTags>
+			<li>Punk</li>
+			<li>Rural</li>
+			<li>Tribal</li>
+			<li>Urban</li>
+		</hairTags>
+  </HairDef> 
+
+</Defs>

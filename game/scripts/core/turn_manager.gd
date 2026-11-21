@@ -1,0 +1,230 @@
+class_name TurnManager
+extends RefCounted
+## 逻辑层：回合流转的唯一所有者（大回合 / 单位回合 / 行动轴 / AP 刷新）。
+##
+## 已确认的模型（Q1–Q5）：
+##   「大回合」= 按 MOTIVE 从大到小排出行动轴，依次让每个单位行动一次。
+##   每个单位在自己的回合开始前 AP = 2（全局常量 2）。
+##   AP 归零 -> 自动结束该单位回合。
+##   「放弃剩余 AP」是一个特殊的无收益技能（UI 放在技能栏里让玩家手动点）。
+##   「等待」不花 AP，把自己挪到本大回合行动轴的最末端（战场兄弟 / 英雄无敌口径）。
+##   因此同一单位可以在同一大回合内被轮到多次。
+##   中途召唤/增援入场：当回合 AP = 0，不能行动，只进下一个大回合的行动轴。
+##   倒地单位仍占一个回合槽位（倒计时在「自己回合开始」递减），AP = 0、无操作。
+##   当一个单位在大回合结束时，全场 AP 均为 0；随后进入下一个大回合并刷新 AP。
+##
+## 行动轴的排序键（与 TurnOrder 一致）：
+##   MOTIVE 降序 -> 同值我方优先 -> 同阵营同值按局内 ID 升序（确定性，禁止随机）
+
+
+## 一个单位回合开始时的处理结果（由 TurnStartAction 产出）。
+class TurnResult extends RefCounted:
+	var unit_id: int = -1
+	var hediff_damage: int = 0
+	var downed_ticked: bool = false
+	var died: bool = false
+	var forced_retreat: bool = false
+	var skipped: bool = false
+
+
+var _units: Array[UnitState] = []
+## 本大回合的行动轴（unit_id），[0] 是当前行动者
+var _order: Array[int] = []
+var _round: int = 0
+var _balance: CombatBalance
+var _rng: DeterministicRng
+var _log: Array[String] = []
+## 已经通过 wait() 预约了「结束时挪到轴末」而不是出轴
+var _pending_wait: bool = false
+
+
+func setup(units: Array[UnitState], balance: CombatBalance, rng: DeterministicRng) -> void:
+	_units = units.duplicate()
+	_balance = balance
+	_rng = rng
+	_round = 0
+	_order.clear()
+	_log.clear()
+
+
+# ---------------------------------------------------------------- 查询
+
+func round_number() -> int:
+	return _round
+
+
+func action_axis() -> Array[int]:
+	return _order.duplicate()
+
+
+func current_id() -> int:
+	if _order.is_empty():
+		return -1
+	return _order[0]
+
+
+func current_unit() -> UnitState:
+	return get_unit(current_id())
+
+
+func is_round_over() -> bool:
+	return _order.is_empty()
+
+
+func log() -> Array[String]:
+	return _log
+
+
+func get_unit(unit_id: int) -> UnitState:
+	for unit: UnitState in _units:
+		if unit.unit_id == unit_id:
+			return unit
+	return null
+
+
+func all_units() -> Array[UnitState]:
+	return _units.duplicate()
+
+
+## 能在行动轴上排队的单位：未死亡、未撤离（倒地者仍然占槽位）。
+func _can_hold_turn_slot(unit: UnitState) -> bool:
+	return not unit.is_dead() and not unit.is_retreating()
+
+
+# ---------------------------------------------------------------- 大回合
+
+## 开始一个新大回合：重建行动轴 + 刷新全场 AP。
+func begin_round() -> void:
+	_round += 1
+	_order.clear()
+
+	var entries: Array = []
+	for unit: UnitState in _units:
+		if not _can_hold_turn_slot(unit):
+			continue
+		entries.append(TurnOrder.make_entry(
+			unit.unit_id,
+			unit.attributes.get_final(AttributeSet.MOTIVE),
+			unit.side == UnitState.Side.PLAYER,
+			unit
+		))
+	TurnOrder.sort_entries(entries)
+	for entry: Dictionary in entries:
+		_order.append(int(entry[TurnOrder.FIELD_UNIT_ID]))
+
+	# AP 在每个大回合开始时刷新一次（等待不刷 AP，否则等待会变成白赚 AP）
+	for unit: UnitState in _units:
+		if unit.is_active():
+			unit.set_ap(_balance.ap_max)
+		else:
+			unit.set_ap(0)
+
+	_log.append("round %d start, axis=%s" % [_round, str(_order)])
+
+
+# ---------------------------------------------------------------- 单位回合
+#
+# 注意：本类**不再**负责 Hediff 结算、倒地倒计时、WILL 撤退判定。
+# 这些是「回合开始时发生的规则」，已经搬进 TurnStartAction，
+# 这样它们会自动获得 TURN_START 插入点，反应模块才能挂上去。
+# 本类只剩「当前该谁」这一个纯查询。
+
+## 跳过已死亡/已撤离的单位，返回当前该行动的单位 ID（-1 表示本大回合已无人可行动）。
+func resolve_current() -> int:
+	while not _order.is_empty():
+		var unit: UnitState = current_unit()
+		if unit == null or unit.is_dead() or unit.is_retreating():
+			_order.pop_front()
+			continue
+		return unit.unit_id
+	return -1
+
+
+## 结束当前单位的回合：清空其 AP 并移出行动轴（若已预约等待则挪到轴末）。
+func end_turn() -> void:
+	if _order.is_empty():
+		return
+
+	if _pending_wait:
+		_pending_wait = false
+		var waiting_id: int = _order.pop_front()
+		_order.append(waiting_id)
+		_log.append("u%d waited, axis=%s" % [waiting_id, str(_order)])
+		return
+
+	var unit: UnitState = current_unit()
+	if unit != null:
+		unit.set_ap(0)
+		# 注意：这里**不清** on_overwatch。
+		# 监视必须跨过自己的回合、一直保持到敌人回合结束；
+		# 它的清除时机是「自己下一次回合开始」或「触发开火」。
+	_order.pop_front()
+	_log.append("round %d turn end, axis=%s" % [_round, str(_order)])
+
+
+## 「放弃剩余 AP」技能：等价于直接结束回合。
+func forfeit_turn() -> void:
+	end_turn()
+
+
+## AP 归零则自动结束当前回合（已确认规则：AP 耗尽自动结束回合）。
+## 每次消耗 AP 之后调用；返回是否真的结束了回合。
+func maybe_auto_end_turn() -> bool:
+	var unit: UnitState = current_unit()
+	if unit == null:
+		return false
+	if unit.get_ap() > 0:
+		return false
+	end_turn()
+	return true
+
+
+## 「等待」技能：不花 AP，把自己挪到本大回合行动轴的最末端。
+## 注意：挪动延迟到 end_turn() 执行——这样「等待」和「结束回合」只需一条出口，
+## 不会出现「已经挪过一次、end_turn 又弹一次」的错位。
+## 已经是最后一个行动者时没有意义，返回 false 且不改变状态。
+func wait() -> bool:
+	if _order.size() <= 1:
+		return false
+	var unit: UnitState = current_unit()
+	if unit == null:
+		return false
+	_pending_wait = true
+	_log.append("u%d chooses wait" % unit.unit_id)
+	return true
+
+
+# ---------------------------------------------------------------- 入场 / 退场
+
+## 中途入场（召唤物 / 增援）：本大回合 AP = 0 且不进行动轴，下一个大回合才参与。
+func add_unit_late(unit: UnitState) -> void:
+	_units.append(unit)
+	unit.set_ap(0)
+	_log.append("u%d joins late (AP=0, next round)" % unit.unit_id)
+
+
+## 单位彻底离场（死亡 / 撤离）。
+func remove_unit(unit_id: int) -> void:
+	_remove_from_axis(unit_id)
+
+
+func _remove_from_axis(unit_id: int) -> void:
+	_order.erase(unit_id)
+
+
+# ---------------------------------------------------------------- 全灭判定
+
+## 敌方全灭 -> 胜利。
+func is_victory() -> bool:
+	for unit: UnitState in _units:
+		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
+			return false
+	return true
+
+
+## 我方全员无法行动（倒地 / 撤离 / 死亡）-> 立刻战败（P0-B 已确认）。
+func is_defeat() -> bool:
+	for unit: UnitState in _units:
+		if unit.side == UnitState.Side.PLAYER and unit.is_active():
+			return false
+	return true

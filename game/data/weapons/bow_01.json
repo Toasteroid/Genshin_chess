@@ -1,0 +1,17 @@
+{
+  "_comment": "标准远程武器示例。1 次开火射 1 发，带『命中后连击』特效。",
+  "id": "bow_01",
+  "name": "西风猎弓",
+  "kind": "ranged",
+  "attack": 12,
+  "def_pen": 0.05,
+  "armor_pierce_rate": 0.04,
+  "armor_pierce_sum": 2,
+  "max_range": 12,
+  "ammo_cap": 6,
+  "burst": 1,
+  "accuracy_profile": [],
+  "effects": [
+    { "kind": "combo" }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "_comment": "战斗公式的平衡参数。公式代码只读取本文件的数值，调平衡时只改这里。对应 doc/战棋战斗机制.md。",
+  "version": 1,
+
+  "evasion": {
+    "defense_softness": 40.0,
+    "_comment": "闪避率 D% = DEF / (DEF + defense_softness)。40 来自文档：DEF 40 => 50%。",
+    "min": 0.0,
+    "max": 1.0
+  },
+
+  "range": {
+    "free_range": 4,
+    "_comment": "distance <= free_range 时命中侧系数恒为 1.0；distance > free_range 时 SHOOT^(distance-free_range)。",
+    "distance_rounding": "floor"
+  },
+
+  "cover": {
+    "full": 0.40,
+    "half": 0.20,
+    "_comment": "不可通过掩体(探身中) +0.40；可通过掩体 +0.20。直接加算到闪避率上。"
+  },
+
+  "damage": {
+    "floor": 0.0,
+    "_comment": "最终伤害下限。A1：允许为 0。"
+  },
+
+  "shield": {
+    "_comment": "P0-4：shield_new = max(shield_old, min(shield_old + grant, max_cap))，上限取该单位拥有的盾技能中最高的那个。"
+  },
+
+  "will": {
+    "_comment": "撤退概率 = 100% - (retreat_base + WILL上限 * retreat_per_point)，下限 retreat_min。WILL 30 => 40%，45 => 25%，60 => 10%。",
+    "retreat_base": 0.3,
+    "retreat_per_point": 0.01,
+    "retreat_min": 0.1,
+    "loss_on_damaged": 1,
+    "loss_on_downed": 15,
+    "loss_on_death_extra": 15,
+    "witness_range": 15
+  },
+
+  "ap": {
+    "_comment": "C5：AP 恒为常量 2，与 XCOM 一致。后续提升空间是『某行动不消耗 AP』。",
+    "max": 2
+  },
+
+  "hp": {
+    "_comment": "P0-D：敌我双方 int HP，伤害向下取整。",
+    "rounding": "floor"
+  }
+}

@@ -1,0 +1,21 @@
+# ===== 本地敏感文件（禁止提交）=====
+gitee_token.txt
+
+# ===== Godot 缓存与导入产物（AGENTS.md §5 禁止提交 .godot/）=====
+.godot/
+game/.godot/
+*.translation
+
+# ===== Godot 导出产物 =====
+build/
+export/
+*.exe
+*.pck
+*.zip.tmp
+
+# ===== 系统/编辑器杂物 =====
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+.~lock.*

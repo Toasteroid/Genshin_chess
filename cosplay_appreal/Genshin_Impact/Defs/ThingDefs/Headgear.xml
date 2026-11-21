@@ -1,0 +1,1893 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Headgear -->
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Amber_headgear</defName>
+		<label>Amber headgear</label>
+		<description>Amber headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/amberheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/amberheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Barbara_headgear</defName>
+		<label>Barbara headgear</label>
+		<description>Barbara headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/barbaraheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/barbaraheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Hutao_headgear</defName>
+		<label>Hutao headgear</label>
+		<description>Hutao headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/hutaoheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/hutaoheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Mona_headgear</defName>
+		<label>Mona headgear</label>
+		<description>Mona headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/monaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/monaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+ <ThingDef ParentName="HatMakeableBase">
+		<defName>Keqing_headgear</defName>
+		<label>Keqing headgear</label>
+		<description>Keqing headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/keqingheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/keqingheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Ganyu_headgear</defName>
+		<label>Ganyu headgear</label>
+		<description>Ganyu headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/ganyuheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/ganyuheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Lisa_headgear</defName>
+		<label>Lisa headgear</label>
+		<description>Lisa headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/lisaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/lisaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Lumine_headgear</defName>
+		<label>Lumine headgear</label>
+		<description>Lumine headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/lumineheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/lumineheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Yanfei_headgear</defName>
+		<label>Yanfei headgear</label>
+		<description>Yanfei headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/yanfeiheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/yanfeiheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+ <ThingDef ParentName="HatMakeableBase">
+		<defName>Venti_headgear</defName>
+		<label>Venti headgear</label>
+		<description>Venti headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/ventiheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/ventiheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Yaemiko_headgear</defName>
+		<label>Yaemiko headgear</label>
+		<description>Yaemiko headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/yaemikoheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/yaemikoheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Shenhe_headgear</defName>
+		<label>Shenhe headgear</label>
+		<description>Shenhe headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/shenheheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/shenheheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Raidenshogun_headgear</defName>
+		<label>Raidenshogun headgear</label>
+		<description>Raidenshogun headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/raidenshogunheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/raidenshogunheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Noelle_headgear</defName>
+		<label>Noelle headgear</label>
+		<description>Noelle headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/noelleheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/noelleheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Collei_headgear</defName>
+		<label>Collei headgear</label>
+		<description>Collei headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/colleiheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/colleiheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Nilou_headgear</defName>
+		<label>Nilou headgear</label>
+		<description>Nilou headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/nilouheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/nilouheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Tartaglia_headgear</defName>
+		<label>Tartaglia headgear</label>
+		<description>Tartaglia headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/tartagliaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/tartagliaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Nahida_headgear</defName>
+		<label>Nahida headgear</label>
+		<description>Nahida headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/nahidaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/nahidaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Candace_headgear</defName>
+		<label>Candace headgear</label>
+		<description>Candace headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/candaceheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/candaceheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Charlotte_headgear</defName>
+		<label>Charlotte headgear</label>
+		<description>Charlotte headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/charlotteheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/charlotteheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Wanderer_headgear</defName>
+		<label>Wanderer headgear</label>
+		<description>Wanderer headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/wandererheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/wandererheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Furina_headgear</defName>
+		<label>Furina headgear</label>
+		<description>Furina headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/furinaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/furinaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Kujou_sara_headgear</defName>
+		<label>Kujou sara headgear</label>
+		<description>Kujousara headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/saraheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/saraheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Lyney_headgear</defName>
+		<label>Lyney headgear</label>
+		<description>Lyney headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/lyneyheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/lyneyheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Freminet_headgear</defName>
+		<label>Freminet headgear</label>
+		<description>Freminet headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/freminetheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/freminetheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Navia_headgear</defName>
+		<label>Navia headgear</label>
+		<description>Navia headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/naviaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/naviaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Layla_headgear</defName>
+		<label>Layla headgear</label>
+		<description>Layla headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/laylaheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/laylaheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Qiqi_headgear</defName>
+		<label>Qiqi headgear</label>
+		<description>Qiqi headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/qiqiheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/qiqiheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Yunjin_headgear</defName>
+		<label>Yunjin headgear</label>
+		<description>Yunjin headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/yunjinheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/yunjinheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Clorinde_headgear</defName>
+		<label>Clorinde headgear</label>
+		<description>Clorinde headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/clorindeheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/clorindeheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Citlali_headgear</defName>
+		<label>Citlali headgear</label>
+		<description>Citlali headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/citlaliheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/citlaliheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Escoffier_headgear</defName>
+		<label>Escoffier headgear</label>
+		<description>Escoffier headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/escoffierheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/escoffierheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Alice_headgear</defName>
+		<label>Alice headgear</label>
+		<description>Alice headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/aliceheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/aliceheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Nicole_headgear</defName>
+		<label>Nicole headgear</label>
+		<description>Nicole headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/nicoleheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/nicoleheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+  <ThingDef ParentName="HatMakeableBase">
+		<defName>Sandrone_headgear</defName>
+		<label>Sandrone headgear</label>
+		<description>Sandrone headgear</description>
+		<graphicData>
+			<texPath>Things/Apparel/sandroneheadgear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<tradeability>Sellable</tradeability>
+		<statBases>
+			<WorkToMake>5000</WorkToMake>
+			<Mass>0.15</Mass>
+			<MaxHitPoints>250</MaxHitPoints>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.50</ArmorRating_Heat>
+			<Insulation_Cold>10</Insulation_Cold> 
+			<Insulation_Heat>10</Insulation_Heat>
+			<Beauty>5</Beauty> 
+			<EquipDelay>0.5</EquipDelay>
+		</statBases>
+		<equippedStatOffsets>
+			<SocialImpact>0.2</SocialImpact>
+			<PsychicSensitivity>-0.2</PsychicSensitivity>
+		</equippedStatOffsets>
+		<costList>
+			<Cloth>100</Cloth>
+			<DevilstrandCloth>50</DevilstrandCloth>
+		</costList>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+		<generateCommonality>0</generateCommonality>
+		<apparel>
+			<bodyPartGroups>
+				<li>FullHead</li>
+			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/sandroneheadgear</wornGraphicPath>
+			<layers>
+				<li>Overhead</li>
+			</layers>
+		</apparel>
+		<colorGenerator Class="ColorGenerator_Options">
+			<options>
+				<li>
+					<weight>10</weight>
+					<only>RGBA(1,1,1,1)</only>
+				</li>
+			</options>
+		</colorGenerator>
+	</ThingDef>
+
+</Defs>

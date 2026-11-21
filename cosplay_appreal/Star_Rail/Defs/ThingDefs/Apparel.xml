@@ -1,0 +1,2635 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+<!-- cloth -->
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>March_7th_uniform</defName>
+    <label>Mar. 7th uniform</label>
+    <description>Mar. 7th unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/mar7th</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/mar7th</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Himeko_uniform</defName>
+    <label>Himeko uniform</label>
+    <description>Himeko unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/himeko</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/himeko</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Asta_uniform</defName>
+    <label>Asta uniform</label>
+    <description>Asta unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/asta</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/asta</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Bronya_uniform</defName>
+    <label>Bronya uniform</label>
+    <description>Bronya unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/broya</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/broya</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Fu_xuan_uniform</defName>
+    <label>Fu xuan uniform</label>
+    <description>Fu xuan unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/fuxuan</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/fuxuan</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Herta_uniform</defName>
+    <label>Herta uniform</label>
+    <description>Herta unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/herta</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/herta</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Kafka_uniform</defName>
+    <label>Kafka uniform</label>
+    <description>Kafka unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/kafka</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/kafka</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Natasha_uniform</defName>
+    <label>Natasha uniform</label>
+    <description>Natasha unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/natasha</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/natasha</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Silver_wolf_uniform</defName>
+    <label>Silver wolf uniform</label>
+    <description>Silver wolf unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/silverwolf</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/silverwolf</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Sushang_uniform</defName>
+    <label>Sushang uniform</label>
+    <description>Sushang unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sushang</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/sushang</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Qingque_uniform</defName>
+    <label>Qingque uniform</label>
+    <description>Qingque unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/qingque</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/qingque</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Stelle_uniform</defName>
+    <label>Stelle uniform</label>
+    <description>Stelle unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/stelle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/stelle</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Caelus_uniform</defName>
+    <label>Caelus uniform</label>
+    <description>Caelus unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/caelus</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/caelus</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Jingliu_uniform</defName>
+    <label>Jingliu uniform</label>
+    <description>Jingliu unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/jingliu</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/jingliu</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Topaz_uniform</defName>
+    <label>Topaz uniform</label>
+    <description>Topaz unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/topaz</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/topaz</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Jing_yuan_uniform</defName>
+    <label>Jing yuan uniform</label>
+    <description>Jing yuan unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/jingyuan</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/jingyuan</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Blade_uniform</defName>
+    <label>Blade uniform</label>
+    <description>Blade unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/blade</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/blade</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Huohuo_uniform</defName>
+    <label>Huohuo uniform</label>
+    <description>Huohuo unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/huohuo</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/huohuo</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Imbibitor_lunae_uniform</defName>
+    <label>Imbibitor lunae uniform</label>
+    <description>Imbibitor lunae unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/imbibitorlunae</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/imbibitorlunae</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Ruan_mei_uniform</defName>
+    <label>Ruan mei uniform</label>
+    <description>Ruan mei unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/ruanmai</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/ruanmai</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Tingyun_uniform</defName>
+    <label>Tingyun uniform</label>
+    <description>Tingyun unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/tingyun</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/tingyun</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Ratio_uniform</defName>
+    <label>Dr. ratio uniform</label>
+    <description>Dr. ratio unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/ratio</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/ratio</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Firefly_uniform</defName>
+    <label>Firefly uniform</label>
+    <description>Firefly unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/firefly</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/firefly</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Sparkle_uniform</defName>
+    <label>Sparkle uniform</label>
+    <description>Sparkle unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sparkle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/sparkle</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Robin_uniform</defName>
+    <label>Robin uniform</label>
+    <description>Robin unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/robin</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/robin</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Acheron_uniform</defName>
+    <label>Acheron uniform</label>
+    <description>Acheron unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/acheron</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/acheron</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Aventurine_uniform</defName>
+    <label>Aventurine uniform</label>
+    <description>Aventurine unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/aventurine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/aventurine</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Yunli_uniform</defName>
+    <label>Yunli uniform</label>
+    <description>Yunli unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/yunli</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/yunli</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Black_swan_uniform</defName>
+    <label>Black swan uniform</label>
+    <description>Black swan unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/blackswan</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/blackswan</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Feixiao_uniform</defName>
+    <label>Feixiao uniform</label>
+    <description>Feixiao swan unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/feixiao</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/feixiao</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>The_Herta_uniform</defName>
+    <label>The Herta uniform</label>
+    <description>The Herta unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/theherta</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/theherta</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Aglaea_uniform</defName>
+    <label>Aglaea uniform</label>
+    <description>Aglaea unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/aglaea</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/aglaea</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Sunday_uniform</defName>
+    <label>Sunday uniform</label>
+    <description>Sunday unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sunday</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/sunday</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Hyacine_uniform</defName>
+    <label>Hyacine uniform</label>
+    <description>Hyacine unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/hyacine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/hyacine</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Castorice_uniform</defName>
+    <label>Castorice uniform</label>
+    <description>Castorice unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/castorice</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/castorice</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Cerydra_uniform</defName>
+    <label>Cerydra uniform</label>
+    <description>Cerydra unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/cerydra</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/cerydra</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Cyrene_uniform</defName>
+    <label>Cyrene uniform</label>
+    <description>Cyrene unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/cyrene</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/cyrene</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Evernight_uniform</defName>
+    <label>Evernight uniform</label>
+    <description>Evernight unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/evernight</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/evernight</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ 
+ 
+ 
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Sparxie_uniform</defName>
+    <label>Sparxie uniform</label>
+    <description>Sparxie unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sparxie</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/sparxie</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ <ThingDef ParentName="ApparelMakeableBase">
+    <defName>Evanescia_uniform</defName>
+    <label>Evanescia uniform</label>
+    <description>Evanescia unform</description>
+    <graphicData>
+      <texPath>Things/Apparel/evanescia</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/evanescia</wornGraphicPath>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>workbench_of_creation</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+</Defs>

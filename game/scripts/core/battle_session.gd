@@ -1,0 +1,288 @@
+class_name BattleSession
+extends RefCounted
+## 逻辑层：战斗编排层（B 方案）。
+##
+## 唯一职责：按顺序把「该压的栈」压上去，并把事件攒进队列。
+## 本层**不含任何战斗规则**（规则在 TurnManager / AttackResolver / ReactionModule 里）。
+##
+## 为什么是这个形状（用户已确认）：
+##   逻辑层不自己往前冲，而是被表现层一步一步「拨动」：
+##       while session.advance() != BattleOver:
+##           for e in session.drain_events(): await play(e)
+##   所以逻辑层里没有 await，画面与逻辑永远同步，
+##   每一次 advance() 之间都是天然存档点。
+##
+## 一个单位回合被拆成三个栈动作：
+##       TurnStartAction  -> 开 TURN_START 插入点 + 结算 Hediff/倒地/撤退
+##       UnitTurnAction   -> 等玩家/AI 提交行动（阻塞点）
+##       TurnEndAction    -> 开 TURN_END 插入点 + 出行动轴
+##
+## 大回合推进：TurnManager 的行动轴空了就开新的大回合并刷新 AP。
+
+
+enum State { IDLE, WAITING_INPUT, BATTLE_OVER }
+enum Phase { NEED_TURN_START, NEED_UNIT_TURN, NEED_TURN_END }
+
+const MAX_ADVANCE_LOOPS: int = 1000
+
+
+var grid: GridState
+var units: Array = []
+var turn_manager: TurnManager
+var director: BattleDirector
+var rng: DeterministicRng
+var balance: CombatBalance
+
+var _events: Array = []
+var _phase: int = Phase.NEED_TURN_START
+var _current_unit: UnitState = null
+var _unit_turn: UnitTurnAction = null
+var _over: bool = false
+var _over_text: String = ""
+var _modules: Array = []
+
+
+func setup(
+	p_grid: GridState,
+	p_units: Array,
+	p_balance: CombatBalance,
+	p_rng: DeterministicRng
+) -> void:
+	grid = p_grid
+	units = p_units.duplicate()
+	balance = p_balance
+	rng = p_rng
+
+	var typed: Array[UnitState] = []
+	for unit: UnitState in units:
+		typed.append(unit)
+
+	turn_manager = TurnManager.new()
+	turn_manager.setup(typed, balance, rng)
+
+	director = BattleDirector.new()
+	_phase = Phase.NEED_TURN_START
+	_events.clear()
+	_modules.clear()
+	_over = false
+	_over_text = ""
+
+
+func begin() -> void:
+	turn_manager.begin_round()
+	_events.append(BattleEvent.make(
+		BattleEvent.Kind.ROUND_START, -1, -1, float(turn_manager.round_number())
+	))
+
+
+# ---------------------------------------------------------------- 推进
+
+## 推进一步。返回 State。
+func advance() -> int:
+	if _over:
+		return State.BATTLE_OVER
+
+	var guard: int = 0
+	while true:
+		guard += 1
+		if guard > MAX_ADVANCE_LOOPS:
+			push_error("BattleSession.advance: 推进次数超限，可能存在死循环")
+			return State.IDLE
+
+		if _check_battle_over():
+			return State.BATTLE_OVER
+
+		if not director.is_idle():
+			var state: int = director.run_until_blocked()
+			if state == BattleDirector.RunState.WAITING_INPUT:
+				return State.WAITING_INPUT
+			continue
+
+		if not _push_next_phase_action():
+			if turn_manager.is_round_over():
+				_start_new_round()
+				continue
+			return State.IDLE
+
+	return State.IDLE
+
+
+## 玩家 / AI 提交一个行动。
+func submit(action: BattleAction) -> bool:
+	if _over or _unit_turn == null or _unit_turn.is_finished():
+		return false
+	director.push(action)
+	return true
+
+
+## 玩家点「结束回合 / 放弃剩余 AP」。
+func end_turn() -> void:
+	if _unit_turn != null:
+		_unit_turn.request_end_turn()
+
+
+## 「等待」技能：0 AP，把自己推到本大回合行动轴最末端。
+func wait_current() -> bool:
+	if _unit_turn == null or _unit_turn.is_finished():
+		return false
+	if not turn_manager.wait():
+		return false
+	_unit_turn.request_end_turn()
+	return true
+
+
+## 把反应模块挂到行动栈上（监视等）。
+func register_reaction(module: InterruptSource) -> void:
+	if module == null:
+		return
+	_modules.append(module)
+	director.register_source(module)
+
+
+## 一次受伤事件后的士气广播（目击者 -1）。
+## 由 AttackAction 的 on_damage 回调触发，战斗逻辑仍在逻辑层内闭环。
+func broadcast_damage_will(target: UnitState) -> void:
+	if target == null or balance == null or grid == null:
+		return
+	var changes: Array = WillBroadcaster.broadcast(
+		target, units, grid,
+		-float(balance.will_loss_damaged),
+		balance.will_witness_range
+	)
+	for change: Dictionary in changes:
+		_events.append(BattleEvent.make(
+			BattleEvent.Kind.LINE_TRIGGER,
+			int(change["unit_id"]),
+			target.unit_id,
+			float(change["delta"]),
+			"will_changed"
+		))
+
+
+## 单位 HP 归零 / 死亡时的士气广播（-15 / 再 -15）。
+func broadcast_downed_will(target: UnitState, died: bool) -> void:
+	if target == null or balance == null or grid == null:
+		return
+	var delta: float = -float(balance.will_loss_downed)
+	if died:
+		delta -= float(balance.will_loss_death_extra)
+	var changes: Array = WillBroadcaster.broadcast(
+		target, units, grid, delta, balance.will_witness_range
+	)
+	for change: Dictionary in changes:
+		_events.append(BattleEvent.make(
+			BattleEvent.Kind.LINE_TRIGGER,
+			int(change["unit_id"]),
+			target.unit_id,
+			float(change["delta"]),
+			"will_changed"
+		))
+
+
+# ---------------------------------------------------------------- 查询
+
+func current_unit() -> UnitState:
+	return _current_unit
+
+
+func state() -> int:
+	if _over:
+		return State.BATTLE_OVER
+	if director != null and director.has_blocking_action():
+		return State.WAITING_INPUT
+	return State.IDLE
+
+
+func is_over() -> bool:
+	return _over
+
+
+func over_text() -> String:
+	return _over_text
+
+
+func round_number() -> int:
+	return turn_manager.round_number() if turn_manager != null else 0
+
+
+## 取走事件（取完即清空）。表现层在自己的循环里消费它。
+func drain_events() -> Array:
+	var out: Array = _events.duplicate()
+	_events.clear()
+	return out
+
+
+func peek_events() -> Array:
+	return _events.duplicate()
+
+
+## 事件数组本身（不是副本）。供行动在结算时直接追加事件。
+## 只有同一个动作栈内的行动会用到，外部请用 drain_events() / peek_events()。
+func event_sink() -> Array:
+	return _events
+
+
+func trace() -> Array[String]:
+	return director.trace() if director != null else []
+
+
+# ---------------------------------------------------------------- 内部
+
+func _push_next_phase_action() -> bool:
+	match _phase:
+		Phase.NEED_TURN_START:
+			var unit_id: int = turn_manager.resolve_current()
+			if unit_id == -1:
+				return false
+			_current_unit = turn_manager.get_unit(unit_id)
+			if _current_unit == null:
+				return false
+			director.push(TurnStartAction.new(
+				_current_unit, balance, rng, turn_manager, _events
+			))
+			_phase = Phase.NEED_UNIT_TURN
+			return true
+
+		Phase.NEED_UNIT_TURN:
+			if _current_unit == null:
+				return false
+			_unit_turn = UnitTurnAction.new(_current_unit)
+			director.push(_unit_turn)
+			_phase = Phase.NEED_TURN_END
+			return true
+
+		Phase.NEED_TURN_END:
+			director.push(TurnEndAction.new(_current_unit, turn_manager, _events))
+			_phase = Phase.NEED_TURN_START
+			_current_unit = null
+			_unit_turn = null
+			return true
+
+	return false
+
+
+func _start_new_round() -> void:
+	_events.append(BattleEvent.make(
+		BattleEvent.Kind.ROUND_END, -1, -1, float(turn_manager.round_number())
+	))
+	turn_manager.begin_round()
+	_events.append(BattleEvent.make(
+		BattleEvent.Kind.ROUND_START, -1, -1, float(turn_manager.round_number())
+	))
+	_phase = Phase.NEED_TURN_START
+
+
+func _check_battle_over() -> bool:
+	if _over:
+		return true
+	if turn_manager.is_victory():
+		_over = true
+		_over_text = "victory"
+		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 1.0, "victory"))
+		return true
+	if turn_manager.is_defeat():
+		_over = true
+		_over_text = "defeat"
+		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "defeat"))
+		return true
+	return false

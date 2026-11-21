@@ -1,0 +1,1073 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+<!-- cloth -->
+
+  <ThingDef Name="BaseGIApparel" Abstract="True" ParentName="ApparelMakeableBase">
+	<tradeability>Sellable</tradeability>
+	<costList>
+			<Cloth>140</Cloth>
+			<DevilstrandCloth>75</DevilstrandCloth>
+	</costList>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+	  <MaxHitPoints>500</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1.2</Mass>
+      <ArmorRating_Blunt>0.7</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>10</Insulation_Cold> 
+	    <Insulation_Heat>40</Insulation_Heat>
+	    <Beauty>15</Beauty>
+	  <EquipDelay>2</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>0.5</MoveSpeed>
+      <SocialImpact>0.3</SocialImpact>
+    </equippedStatOffsets>
+    <apparel>
+      <bodyPartGroups>
+		    <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+		    <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Shell</li> 
+      </layers>
+        <shellRenderedBehindHead>true</shellRenderedBehindHead>
+    </apparel>
+	  <generateCommonality>0</generateCommonality>
+	  <recipeMaker>
+		<recipeUsers Inherit="false">
+			<li>GI_TailoringBench</li>
+		</recipeUsers>
+	  </recipeMaker>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options>
+        <li>
+          <weight>10</weight>
+          <only>RGBA(1,1,1,1)</only>
+        </li>
+      </options>
+    </colorGenerator>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Aether_uniform</defName>
+    <label>Aether uniform</label>
+    <description>Aether uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/aether</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/aether</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Amber_uniform</defName>
+    <label>Amber uniform</label>
+    <description>Amber uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/amber</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/amber</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Ayaka_uniform</defName>
+    <label>Ayaka uniform</label>
+    <description>Ayaka uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/ayaka</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/ayaka</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Barbara_uniform</defName>
+    <label>Barbara uniform</label>
+    <description>Barbara uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/barbara</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/barbara</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Fischl_uniform</defName>
+    <label>Fischl uniform</label>
+    <description>Fischl uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/fischl</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/fischl</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Hutao_uniform</defName>
+    <label>Hutao uniform</label>
+    <description>Hutao uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/hutao</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/hutao</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Mona_uniform</defName>
+    <label>Mona uniform</label>
+    <description>Mona uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/mona</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/mona</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Keqing_uniform</defName>
+    <label>Keqing uniform</label>
+    <description>Keqing uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/keqing</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/keqing</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Ganyu_uniform</defName>
+    <label>Ganyu uniform</label>
+    <description>Ganyu uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/ganyu</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/ganyu</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Lisa_uniform</defName>
+    <label>Lisa uniform</label>
+    <description>Lisa uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/lisa</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/lisa</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Lumine_uniform</defName>
+    <label>Lumine uniform</label>
+    <description>Lumine uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/lumine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/lumine</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Yanfei_uniform</defName>
+    <label>Yanfei uniform</label>
+    <description>Yanfei uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/yanfei</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/yanfei</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Venti_uniform</defName>
+    <label>Venti uniform</label>
+    <description>Venti uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/venti</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/venti</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Zhongli_uniform</defName>
+    <label>Zhongli uniform</label>
+    <description>Zhongli uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/zhongli</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/zhongli</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Xiao_uniform</defName>
+    <label>Xiao uniform</label>
+    <description>Xiao uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/xiao</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/xiao</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Albedo_uniform</defName>
+    <label>Albedo uniform</label>
+    <description>Albedo uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/albedo</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/albedo</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Beidou_uniform</defName>
+    <label>Beidou uniform</label>
+    <description>Beidou uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/beidou</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/beidou</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Kaeya_uniform</defName>
+    <label>Kaeya uniform</label>
+    <description>Kaeya uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/kaeya</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/kaeya</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Jean_uniform</defName>
+    <label>Jean uniform</label>
+    <description>Jean uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/jean</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/jean</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Eula_uniform</defName>
+    <label>Eula uniform</label>
+    <description>Eula uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/eula</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/eula</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Yaemiko_uniform</defName>
+    <label>Yaemiko uniform</label>
+    <description>Yaemiko uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/yaemiko</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/yaemiko</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Kokomi_uniform</defName>
+    <label>Kokomi uniform</label>
+    <description>Kokomi uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/kokomi</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/kokomi</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Shenhe_uniform</defName>
+    <label>Shenhe uniform</label>
+    <description>Shenhe uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/shenhe</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/shenhe</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Raidenshogun_uniform</defName>
+    <label>Raidenshogun uniform</label>
+    <description>Raidenshogun uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/raidenshogun</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/raidenshogun</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Yoimiya_uniform</defName>
+    <label>Yoimiya uniform</label>
+    <description>Yoimiya uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/yoimiya</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/yoimiya</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Noelle_uniform</defName>
+    <label>Noelle uniform</label>
+    <description>Noelle uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/noelle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/noelle</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Diluc_uniform</defName>
+    <label>Diluc uniform</label>
+    <description>Diluc uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/diluc</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/diluc</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Collei_uniform</defName>
+    <label>Collei uniform</label>
+    <description>Collei uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/collei</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/collei</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Ningguang_uniform</defName>
+    <label>Ningguang uniform</label>
+    <description>Ningguang uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/ningguang</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/ningguang</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Nilou_uniform</defName>
+    <label>Nilou uniform</label>
+    <description>Nilou uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/nilou</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/nilou</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Tartaglia_uniform</defName>
+    <label>Tartaglia uniform</label>
+    <description>Tartaglia uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/tartaglia</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/tartaglia</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Nahida_uniform</defName>
+    <label>Nahida uniform</label>
+    <description>Nahida uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/nahida</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/nahida</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Yelan_uniform</defName>
+    <label>Yelan uniform</label>
+    <description>Yelan uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/yelan</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/yelan</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Faruzan_uniform</defName>
+    <label>Faruzan uniform</label>
+    <description>Faruzan uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/faruzan</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/faruzan</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Candace_uniform</defName>
+    <label>Candace uniform</label>
+    <description>Candace uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/candace</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/candace</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Dehya_uniform</defName>
+    <label>Dehya uniform</label>
+    <description>Dehya uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/dehya</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/dehya</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Charlotte_uniform</defName>
+    <label>Charlotte uniform</label>
+    <description>Charlotte uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/charlotte</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/charlotte</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Lynette_uniform</defName>
+    <label>Lynette uniform</label>
+    <description>Lynette uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/lynette</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/lynette</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Razor_uniform</defName>
+    <label>Razor uniform</label>
+    <description>Razor uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/razor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/razor</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Wanderer_uniform</defName>
+    <label>Wanderer uniform</label>
+    <description>Wanderer uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/wanderer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/wanderer</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Furina_uniform</defName>
+    <label>Furina uniform</label>
+    <description>Furina uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/furina</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/furina</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Kirara_uniform</defName>
+    <label>Kirara uniform</label>
+    <description>Kirara uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/kirara</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/kirara</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>xiangling_uniform</defName>
+    <label>xiangling uniform</label>
+    <description>xiangling uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/xiangling</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/xiangling</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Kujou_sara_uniform</defName>
+    <label>Kujou_sara uniform</label>
+    <description>Kujou_sara uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sara</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/sara</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Nevilette_uniform</defName>
+    <label>Nevilette uniform</label>
+    <description>Nevilette uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/nevilette</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/nevilette</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Lyney_uniform</defName>
+    <label>Lyney uniform</label>
+    <description>Lyney uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/lyney</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/lyney</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Freminet_uniform</defName>
+    <label>Freminet uniform</label>
+    <description>Freminet uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/freminet</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/freminet</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Navia_uniform</defName>
+    <label>Navia uniform</label>
+    <description>Navia uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/navia</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/navia</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Wriothesley_uniform</defName>
+    <label>Wriothesley uniform</label>
+    <description>Wriothesley uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/wriothesley</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/wriothesley</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Layla_uniform</defName>
+    <label>Layla uniform</label>
+    <description>Layla uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/layla</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/layla</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Gorou_uniform</defName>
+    <label>Gorou uniform</label>
+    <description>Gorou uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/gorou</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/gorou</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Qiqi_uniform</defName>
+    <label>Qiqi uniform</label>
+    <description>Qiqi uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/qiqi</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/qiqi</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Sayu_uniform</defName>
+    <label>Sayu uniform</label>
+    <description>Sayu uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sayu</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/sayu</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Yunjin_uniform</defName>
+    <label>Yunjin uniform</label>
+    <description>Yunjin uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/yunjin</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/yunjin</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Clorinde_uniform</defName>
+    <label>Clorinde uniform</label>
+    <description>Clorinde uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/clorinde</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/clorinde</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Chiori_uniform</defName>
+    <label>Chiori uniform</label>
+    <description>Chiori uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/chiori</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/chiori</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Tighnari_uniform</defName>
+    <label>Tighnari uniform</label>
+    <description>Tighnari uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/tighnari</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/tighnari</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Arlecchino_uniform</defName>
+    <label>Arlecchino uniform</label>
+    <description>Arlecchino uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/arlecchino</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/arlecchino</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Kazuha_uniform</defName>
+    <label>Kazuha uniform</label>
+    <description>Arlecchino uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/kazuha</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/kazuha</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Alhaitham_uniform</defName>
+    <label>Alhaitham uniform</label>
+    <description>Alhaitham uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/alhaitham</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/alhaitham</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Mualani_uniform</defName>
+    <label>Mualani uniform</label>
+    <description>Mualani uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/mualani</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/mualani</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Ayato_uniform</defName>
+    <label>Ayato uniform</label>
+    <description>Ayato uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/ayato</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/ayato</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Mavuika_uniform</defName>
+    <label>Mavuika uniform</label>
+    <description>Mavuika uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/mavuika</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/mavuika</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Citlali_uniform</defName>
+    <label>Citlali uniform</label>
+    <description>Citlali uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/citlali</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/citlali</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Mizuki_uniform</defName>
+    <label>Mizuki uniform</label>
+    <description>Mizuki uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/mizuki</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/mizuki</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Sigewinne_uniform</defName>
+    <label>Sigewinne uniform</label>
+    <description>Sigewinne uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sigewinne</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/sigewinne</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Varesa_uniform</defName>
+    <label>Varesa uniform</label>
+    <description>Varesa uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/varesa</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/varesa</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Escoffier_uniform</defName>
+    <label>Escoffier uniform</label>
+    <description>Escoffier uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/escoffier</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/escoffier</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Lan_yan_uniform</defName>
+    <label>Lan_yan uniform</label>
+    <description>Lan_yan uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/lanyan</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/lanyan</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Xilonen_uniform</defName>
+    <label>Xilonen uniform</label>
+    <description>Xilonen uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/xilonen</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/xilonen</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Lauma_uniform</defName>
+    <label>Lauma uniform</label>
+    <description>Lauma uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/lauma</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/lauma</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Columbina_uniform</defName>
+    <label>Columbina uniform</label>
+    <description>Columbina uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/columbina</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/columbina</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Alice_uniform</defName>
+    <label>Alice uniform</label>
+    <description>Alice uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/alice</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/alice</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Linnea_uniform</defName>
+    <label>Linnea uniform</label>
+    <description>Linnea uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/linnea</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/linnea</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Nicole_uniform</defName>
+    <label>Nicole uniform</label>
+    <description>Nicole uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/nicole</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/nicole</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Sandrone_uniform</defName>
+    <label>Sandrone uniform</label>
+    <description>Sandrone uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/sandrone</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/sandrone</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Odette_uniform</defName>
+    <label>Odette uniform</label>
+    <description>Odette uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/odette</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/odette</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+ <ThingDef ParentName="BaseGIApparel">
+    <defName>Vesna_uniform</defName>
+    <label>Vesna uniform</label>
+    <description>Vesna uniform</description>
+    <graphicData>
+      <texPath>Things/Apparel/vesna</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/vesna</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+</Defs>

@@ -1,0 +1,20 @@
+{
+  "_comment": "狙击枪：近距离反而降低命中（A2）。曲线以『距离 -> 命中侧系数』表表达，超出表覆盖范围回退到 SHOOT^(d-4)。",
+  "id": "sniper_01",
+  "name": "狙击枪",
+  "kind": "ranged",
+  "attack": 30,
+  "def_pen": 0.35,
+  "armor_pierce_rate": 0.08,
+  "armor_pierce_sum": 4,
+  "max_range": 20,
+  "ammo_cap": 3,
+  "burst": 1,
+  "accuracy_profile": [
+    { "max_distance": 1, "multiplier": 0.55 },
+    { "max_distance": 2, "multiplier": 0.70 },
+    { "max_distance": 3, "multiplier": 0.85 },
+    { "max_distance": 4, "multiplier": 1.00 }
+  ],
+  "effects": []
+}

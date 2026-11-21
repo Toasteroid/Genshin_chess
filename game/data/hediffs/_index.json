@@ -1,0 +1,8 @@
+{
+  "_comment": "Hediff 定义索引。每个条目一个文件，便于单个 Hediff 独立调平衡。",
+  "files": [
+    "burning.json",
+    "crouch_shield.json",
+    "crouch_other.json"
+  ]
+}

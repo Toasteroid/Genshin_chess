@@ -1,0 +1,45 @@
+{
+  "en": {
+    "font": "res://assets/fonts/HFPoet.ttf",
+    "font_size": 88,
+    "outline_size": 8,
+    "outline_color": "#7fc4ff88",
+    "gradient_top": "#8dc4ff",
+    "gradient_bottom": "#e8f7ff"
+  },
+  "zh": {
+    "font": "res://assets/fonts/STKaiti.ttf",
+    "families": [
+      "STKaiti",
+      "华文楷体",
+      "KaiTi",
+      "楷体"
+    ],
+    "font_size": 32,
+    "skew": 0.18,
+    "color": "#dceaf7",
+    "outline_size": 0
+  },
+  "title": {
+    "font_size": 150,
+    "outline_size": 10
+  },
+  "home_title": {
+    "font_size": 112,
+    "outline_size": 8
+  },
+  "home_title_zh": {
+    "font_size": 58
+  },
+  "menu": {
+    "font_size": 48,
+    "bar_texture": "res://assets/ui/genshin/UI_SubBar_0s_Outline.png",
+    "bar_width": 620,
+    "bar_height": 88,
+    "spacing": 14,
+    "tint": "#2f5f8f",
+    "tint_hover": "#3f7dba",
+    "tint_disabled": "#22384c",
+    "label_color": "#dceaf7"
+  }
+}

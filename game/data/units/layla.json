@@ -1,0 +1,37 @@
+{
+  "_comment": "单位配置示例。一级/二级/三级属性全部显式写出，不依赖任何隐式默认值（用户要求）。",
+  "id": "layla",
+  "name": "莱依拉",
+  "side_hint": "player",
+
+  "level1": {
+    "HP": 90,
+    "SPEED": 5,
+    "SHOOT": 0.95,
+    "STRIKE": 0.55,
+    "WILL": 40,
+    "MOTIVE": 110
+  },
+
+  "level2": {
+    "DEF": 3,
+    "SHOOT_DIM": 0.0,
+    "STRIKE_DIM": 0.0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0.0,
+    "DMGPLUS": 0
+  },
+
+  "level3": {
+    "shield_skill_cap": 45,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+
+  "equipment": {
+    "main": "bow_01",
+    "side": null,
+    "armor": "armor_light_01"
+  }
+}

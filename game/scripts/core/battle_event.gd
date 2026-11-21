@@ -1,0 +1,95 @@
+class_name BattleEvent
+extends RefCounted
+## 逻辑层：战斗事件（逻辑层 → 表现层的唯一出口）。
+##
+## 依据 B 方案（用户已确认）：
+##   逻辑层只负责把「发生了什么」塞进事件队列，然后立刻返回。
+##   表现层自己从队列里取事件、自己 await 动画与台词气泡。
+##   逻辑层里不出现任何 await，也不知道 UI 的存在。
+##
+## 台词气泡也走这一条路：逻辑层只发 LINE_TRIGGER，要不要停顿由表现层决定。
+
+
+enum Kind {
+	ROUND_START,
+	ROUND_END,
+	TURN_START,
+	TURN_END,
+	ACTION_PERFORMED,
+	MOVED,
+	DAMAGE_DEALT,
+	UNIT_DOWNED,
+	UNIT_DIED,
+	UNIT_EVACUATED,
+	UNIT_RETREATED,
+	FORCED_RETREAT,
+	SHIELD_BROKEN,
+	ARMOR_PIERCED,
+	OVERWATCH_SET,
+	OVERWATCH_TRIGGERED,
+	LINE_TRIGGER,
+	BATTLE_OVER,
+}
+
+
+var kind: int = Kind.ACTION_PERFORMED
+## 事件主体（谁做的 / 谁受影响）
+var unit_id: int = -1
+## 事件的另一方（被攻击者 / 被目击者等），无则 -1
+var other_id: int = -1
+## 数值（伤害量 / WILL 变化量 / 削甲量…）
+var amount: float = 0.0
+## 文本（台词 ID / 原因说明）
+var text: String = ""
+
+
+static func make(
+	p_kind: int,
+	p_unit_id: int = -1,
+	p_other_id: int = -1,
+	p_amount: float = 0.0,
+	p_text: String = ""
+) -> BattleEvent:
+	var event: BattleEvent = BattleEvent.new()
+	event.kind = p_kind
+	event.unit_id = p_unit_id
+	event.other_id = p_other_id
+	event.amount = p_amount
+	event.text = p_text
+	return event
+
+
+static func kind_name(p_kind: int) -> String:
+	match p_kind:
+		Kind.ROUND_START: return "ROUND_START"
+		Kind.ROUND_END: return "ROUND_END"
+		Kind.TURN_START: return "TURN_START"
+		Kind.TURN_END: return "TURN_END"
+		Kind.ACTION_PERFORMED: return "ACTION"
+		Kind.MOVED: return "MOVED"
+		Kind.DAMAGE_DEALT: return "DAMAGE"
+		Kind.UNIT_DOWNED: return "DOWNED"
+		Kind.UNIT_DIED: return "DIED"
+		Kind.UNIT_EVACUATED: return "EVACUATED"
+		Kind.UNIT_RETREATED: return "RETREATED"
+		Kind.FORCED_RETREAT: return "FORCED_RETREAT"
+		Kind.SHIELD_BROKEN: return "SHIELD_BROKEN"
+		Kind.ARMOR_PIERCED: return "ARMOR_PIERCED"
+		Kind.OVERWATCH_SET: return "OVERWATCH_SET"
+		Kind.OVERWATCH_TRIGGERED: return "OVERWATCH_TRIGGERED"
+		Kind.LINE_TRIGGER: return "LINE"
+		Kind.BATTLE_OVER: return "BATTLE_OVER"
+		_: return "UNKNOWN"
+
+
+func describe() -> String:
+	var parts: Array[String] = [kind_name(kind)]
+	if unit_id >= 0:
+		parts.append("u%d" % unit_id)
+	if other_id >= 0:
+		parts.append("->u%d" % other_id)
+	if amount != 0.0:
+		parts.append("%.1f" % amount)
+	if not text.is_empty():
+		parts.append(text)
+	return ":".join(parts)
