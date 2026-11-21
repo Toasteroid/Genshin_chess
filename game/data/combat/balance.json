@@ -46,6 +46,12 @@
     "max": 2
   },
 
+  "downed": {
+    "_comment": "R-15：我方 HP 归零后倒地，随机 4~8 个『自己的回合』后死亡（敌方没有倒地，直接死）。",
+    "turns_min": 4,
+    "turns_max": 8
+  },
+
   "hp": {
     "_comment": "P0-D：敌我双方 int HP，伤害向下取整。",
     "rounding": "floor"

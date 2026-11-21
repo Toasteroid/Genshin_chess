@@ -150,6 +150,9 @@ static func resolve_volley(
 			result.total_hp_damage += shot.hp_damage
 			if outcome.became_downed:
 				result.defender_downed = true
+				# 倒地倒计时必须在「受伤瞬间」写进状态：否则倒地者永远停在倒计时 0，
+				# 随机 4~8 回合后死亡的规则（R-15）就形同不存在。
+				DownedTimer.enter_downed_with_roll(defender, rng, balance)
 			if outcome.died:
 				result.defender_died = true
 		result.shots.append(shot)

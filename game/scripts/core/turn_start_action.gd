@@ -65,6 +65,7 @@ func _settle_turn_start() -> void:
 		unit.set_on_overwatch(false)
 
 	# ② Hediff 结算
+	var was_downed_before: bool = unit.is_downed()
 	result.hediff_damage = unit.advance_hediff_turns_by_one()
 	if result.hediff_damage > 0:
 		_emit(BattleEvent.Kind.DAMAGE_DEALT, unit.unit_id, -1, float(result.hediff_damage), "hediff")
@@ -75,6 +76,14 @@ func _settle_turn_start() -> void:
 
 	# ② 倒地倒计时（倒地者不行动，也不做撤退判定）
 	if unit.is_downed():
+		# 两种情况下倒计时还没写过，必须在这里补 roll：
+		#   1) 本回合刚被 Hediff 打倒（倒地发生在 Hediff 结算内部，那里拿不到随机流）
+		#   2) 历史状态里倒计时就是 0（旧存档 / 早期版本留下的倒地者）
+		# 而且「倒地那一回合不递减倒计时」（RULE §11.2）——补 roll 的这一回合也不减。
+		if not was_downed_before or unit.get_downed_turns_left() <= 0:
+			DownedTimer.enter_downed_with_roll(unit, rng, balance)
+			unit.set_ap(0)
+			return
 		result.downed_ticked = true
 		if unit.advance_downed_turn():
 			result.died = true

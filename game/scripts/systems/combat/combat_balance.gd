@@ -27,6 +27,9 @@ var will_witness_range: int = 15
 
 var ap_max: int = 2
 
+var downed_turns_min: int = 4
+var downed_turns_max: int = 8
+
 
 static func from_dict(data: Dictionary) -> CombatBalance:
 	var balance: CombatBalance = CombatBalance.new()
@@ -57,6 +60,10 @@ static func from_dict(data: Dictionary) -> CombatBalance:
 
 	var ap: Dictionary = data.get("ap", {}) as Dictionary
 	balance.ap_max = int(ap.get("max", 2))
+
+	var downed: Dictionary = data.get("downed", {}) as Dictionary
+	balance.downed_turns_min = int(downed.get("turns_min", 4))
+	balance.downed_turns_max = int(downed.get("turns_max", 8))
 
 	return balance
 
