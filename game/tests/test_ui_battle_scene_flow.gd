@@ -74,6 +74,17 @@ func _test_click_to_move(scene) -> void:
 	if actor == null:
 		return
 
+	# ---- UI-09 上方角色栏：头像 + 双条必须真的挂到当前单位上
+	_check("角色栏建出来了（头像 + 双条）",
+		scene.hero_portrait != null and scene.vitals_bars != null)
+	_check("角色栏加载了当前单位的头像", scene.hero_portrait.has_portrait())
+	_check("角色栏加载了当前单位的头像框", scene.hero_portrait.has_frame())
+	_check("双条 HP 文字与当前单位一致（%s）" % scene.vitals_bars.hp_text(),
+		scene.vitals_bars.hp_text() == "%d/%d" % [actor.get_hp(), actor.get_max_hp()])
+	_check("头像框来自该单位的定位（%s）" % scene.scenario.role_of(actor.unit_id),
+		scene.hero_portrait.frame_path.ends_with(
+			"avatar_frame_%s.png" % scene.scenario.role_of(actor.unit_id)))
+
 	var target: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 	if scene.move_range != null:
 		for cell: Vector2i in scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP):

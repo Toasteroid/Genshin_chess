@@ -42,6 +42,10 @@ var ai_source: AiActionSource = null
 ## 底部技能栏（UI-07/08）：按钮由 SkillCatalog 声明，点击在这里分发
 var skill_bar: SkillBar = null
 var skill_panel: Control = null
+## 上方当前操控角色栏（UI-09）：头像框 + 大头照 + HP/WILL 双条
+var hero_portrait: HeroPortrait = null
+var vitals_bars: VitalsBars = null
+var top_bar: Control = null
 
 var _unit_views: Dictionary = {}
 var _nodes: Dictionary = {}
@@ -59,6 +63,9 @@ func _ready() -> void:
 	if not missing.is_empty():
 		push_error("BattleSceneInnertest: 约定节点缺失 %s（见 TASKS_BATTLE §1 / A-26）" % str(missing))
 		return
+
+	# 上方角色栏：在 BattleHUD/TopBar 里建头像 + 双条（.tscn 只提供 Panel 与 Hint）
+	_build_top_bar()
 
 	# 技能栏：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）
 	skill_panel = get_node_or_null(^"BattleHUD/SkillBar") as Control
@@ -294,6 +301,7 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 	_advance_until_player_turn()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
+	_refresh_top_bar(session.current_unit())
 	if dealt > 0:
 		_set_hud("命中 u%d：造成 %d 伤害，剩 %d/%d HP" % [
 			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
@@ -330,6 +338,7 @@ func _advance_until_player_turn() -> void:
 		_play_events()
 		if state == BattleSession.State.BATTLE_OVER:
 			_sync_unit_positions()
+			_refresh_top_bar(session.current_unit())
 			_set_hud("战斗结束：%s" % session.over_text())
 			return
 		if state != BattleSession.State.WAITING_INPUT:
@@ -362,6 +371,7 @@ func _begin_player_turn(actor: UnitState) -> void:
 	selection.pick_unit(actor)
 	_recompute_move_range(actor)
 	_refresh_skill_bar(actor)
+	_refresh_top_bar(actor)
 	_set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合" % [
 		actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
 	_sync_view()
@@ -445,6 +455,44 @@ func _cell_of_unit(unit_id: int) -> Vector2i:
 	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
 		return BoardInteraction.OUT_OF_BOUNDS
 	return grid.get_cell_of(unit_id)
+
+
+## 上方角色栏：头像框（按定位）+ 大头照 + HP/WILL 双条。
+## 布局参照《玩家操控UI.md》1.1：头像在左，双条紧贴右侧，左端压到头像下面（遮挡处理）。
+func _build_top_bar() -> void:
+	top_bar = get_node_or_null(^"BattleHUD/TopBar") as Control
+	if top_bar == null:
+		return
+	var avatar_side: float = 96.0
+	hero_portrait = HeroPortrait.new()
+	hero_portrait.name = "HeroPortrait"
+	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
+	hero_portrait.position = Vector2(12.0, 12.0)
+	hero_portrait.size = Vector2(avatar_side, avatar_side)
+	top_bar.add_child(hero_portrait)
+
+	vitals_bars = VitalsBars.new()
+	vitals_bars.name = "VitalsBars"
+	vitals_bars.position = Vector2(12.0 + avatar_side - 10.0, 22.0)
+	vitals_bars.size = Vector2(300.0, 60.0)
+	top_bar.add_child(vitals_bars)
+
+	# 顶部那一行提示文字挪到头像右侧，避免和头像重叠
+	var hint: Control = get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
+	if hint != null:
+		hint.offset_left = 12.0 + avatar_side + 300.0 + 8.0
+
+
+## 按当前行动单位刷新角色栏（没有单位时清空）。
+func _refresh_top_bar(actor: UnitState) -> void:
+	if hero_portrait == null or vitals_bars == null:
+		return
+	if actor == null or scenario == null:
+		hero_portrait.configure("", "")
+		vitals_bars.configure(null)
+		return
+	hero_portrait.configure(scenario.role_of(actor.unit_id), scenario.avatar_of(actor.unit_id))
+	vitals_bars.configure(actor)
 
 
 ## 按当前行动单位刷新技能栏的可用性（不认识规则，规则在 SkillCatalog）。
