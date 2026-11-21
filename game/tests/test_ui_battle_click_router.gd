@@ -30,6 +30,8 @@ func _initialize() -> void:
 	_test_unit_cells(grid, scenario, ally, foe, ally_cell, foe_cell, move_range)
 	_test_empty_cells(grid, scenario, ally, ally_cell, move_range)
 	_test_invalid(scenario, ally, foe_cell)
+	# 注意：前面的用例会把单位打成倒地/死亡，所以这一组必须用**全新**的 scenario
+	_test_confirm_target()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -92,6 +94,44 @@ func _test_empty_cells(grid: GridState, scenario: BattleScenario, ally: UnitStat
 	if far != BoardInteraction.OUT_OF_BOUNDS:
 		var r3: ClickRouter.Result = ClickRouter.decide(far, grid, scenario, armed, move_range)
 		_check("选中后点不可达空格 -> CLEAR", r3.pick == ClickRouter.Pick.CLEAR)
+
+
+## 用户 2026-11-21 报「点第二次没反应」：第二次点击时模式已是 ATTACK_TARGET，
+## 曾经落到 CLEAR（把选中清掉）。现在必须是 CONFIRM_TARGET。
+func _test_confirm_target() -> void:
+	var scenario: BattleScenario = _make_scenario()
+	var grid: GridState = scenario.grid
+	var pathfinder: BattlePathfinder = scenario.make_pathfinder()
+	var ally: UnitState = scenario.units_of_side(UnitState.Side.PLAYER)[0]
+	var foe: UnitState = scenario.units_of_side(UnitState.Side.ENEMY)[0]
+	var ally_cell: Vector2i = grid.get_cell_of(ally.unit_id)
+	var foe_cell: Vector2i = grid.get_cell_of(foe.unit_id)
+	var move_range: MoveRange = MoveRange.compute(
+		pathfinder, ally_cell, ally.attributes.get_final_int(AttributeSet.SPEED), 2)
+	var selection: SelectionState = SelectionState.new()
+	selection.pick_unit(ally)
+	var first: ClickRouter.Result = ClickRouter.decide(foe_cell, grid, scenario, selection, move_range)
+	_check("第一次点敌人 -> TARGET_ENEMY", first.pick == ClickRouter.Pick.TARGET_ENEMY)
+	selection.pick_enemy(foe)
+	var second: ClickRouter.Result = ClickRouter.decide(foe_cell, grid, scenario, selection, move_range)
+	_check("第二次点同一个敌人 -> CONFIRM_TARGET（不是 CLEAR）",
+		second.pick == ClickRouter.Pick.CONFIRM_TARGET)
+	_check("CONFIRM_TARGET 带上了目标 id", second.unit_id == foe.unit_id)
+	_check("CONFIRM_TARGET 可读名",
+		ClickRouter.pick_name(ClickRouter.Pick.CONFIRM_TARGET) == "CONFIRM_TARGET")
+
+	# 点**另一个**敌人 = 换目标（不是确认）
+	var others: Array = scenario.units_of_side(UnitState.Side.ENEMY)
+	if others.size() > 1:
+		var other: UnitState = others[1]
+		var other_cell: Vector2i = grid.get_cell_of(other.unit_id)
+		var switched: ClickRouter.Result = ClickRouter.decide(other_cell, grid, scenario, selection, move_range)
+		_check("锁定目标时点另一个敌人 -> 换目标（TARGET_ENEMY）",
+			switched.pick == ClickRouter.Pick.TARGET_ENEMY and switched.unit_id == other.unit_id)
+
+	# 锁定目标时点自己 -> 回到 SELECT_UNIT
+	var self_pick: ClickRouter.Result = ClickRouter.decide(ally_cell, grid, scenario, selection, move_range)
+	_check("锁定目标时点自己 -> SELECT_UNIT", self_pick.pick == ClickRouter.Pick.SELECT_UNIT)
 
 
 func _test_invalid(scenario: BattleScenario, ally: UnitState, foe_cell: Vector2i) -> void:

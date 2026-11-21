@@ -5,14 +5,19 @@ extends RefCounted
 ## 纯判定 —— **不修改任何状态**，只返回一个结果对象，由场景去执行。
 ## 这样鼠标语义可以在 headless 下断言，不必模拟输入事件。
 ##
-## 判定优先级（与 UI-03 的四条转移一一对应）：
-##   格里是我方可操作单位            → SELECT_UNIT
-##   格里是敌人 且 已选中我方单位    → TARGET_ENEMY
-##   空格 且 已选中我方单位 且 可达  → MOVE_TO
+## 判定优先级：
+##   格里是我方可操作单位                     → SELECT_UNIT
+##   格里是敌人 且 已选中我方单位             → TARGET_ENEMY（选定并显示预判）
+##   **格里是敌人 且 它已经是被锁定的目标**   → CONFIRM_TARGET（再点一次 = 确认开火）
+##   空格 且 已选中我方单位 且 可达           → MOVE_TO
 ##   其余（越界 / 倒地者 / 没选中时的敌人 / 不可达空格）→ CLEAR
+##
+## 坑（2026-11-21 用户报「点第二次没反应」）：**PICK 曾经只允许从 UNIT 模式点敌人**，
+## 于是第二次点击（此时模式已是 ATTACK_TARGET）落到 CLEAR —— 等于把选中清掉，什么都没发生。
+## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET }
 
 
 ## 判定结果（值对象，便于断言）。
@@ -41,11 +46,19 @@ static func decide(
 			result.pick = Pick.SELECT_UNIT
 			result.unit_id = unit.unit_id
 			return result
-		if selection != null and selection.mode == SelectionState.Mode.UNIT \
-				and SelectionState.can_attack(unit):
-			result.pick = Pick.TARGET_ENEMY
-			result.unit_id = unit.unit_id
-			return result
+		if selection != null and SelectionState.can_attack(unit):
+			# 已经锁着这个目标 -> 再点一次是「确认开火」（UI-06 的临时交互）
+			if selection.mode == SelectionState.Mode.ATTACK_TARGET \
+					and selection.target_unit_id == unit.unit_id:
+				result.pick = Pick.CONFIRM_TARGET
+				result.unit_id = unit.unit_id
+				return result
+			# 已选中我方单位时点敌人 -> 选定目标（含「换一个目标」）
+			if selection.mode == SelectionState.Mode.UNIT \
+					or selection.mode == SelectionState.Mode.ATTACK_TARGET:
+				result.pick = Pick.TARGET_ENEMY
+				result.unit_id = unit.unit_id
+				return result
 		return result
 
 	if selection != null and selection.mode == SelectionState.Mode.UNIT \
@@ -65,4 +78,6 @@ static func pick_name(pick: int) -> String:
 			return "TARGET_ENEMY"
 		Pick.MOVE_TO:
 			return "MOVE_TO"
+		Pick.CONFIRM_TARGET:
+			return "CONFIRM_TARGET"
 	return "UNKNOWN(%d)" % pick
