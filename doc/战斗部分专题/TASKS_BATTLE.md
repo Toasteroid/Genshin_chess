@@ -267,11 +267,32 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
 1. `test_ui_battle_action_source.gd` 17 项全过（含「无意图不推进」「消费一次」「AI 的 END_TURN 映射」）
 2. **回归**：`battle_3v3.tscn` 仍打印 `[Battle3v3] 结束: defeat, 回合 6` → 重构行为中性
 
-#### UI-02 屏幕坐标 ↔ 棋盘格 · P0 · core 改动：无
+#### 屏幕坐标 ↔ 棋盘格 ✅ **已完成（2026-11-21）** · P0 · core 改动：无
 
-- **交付物**：`board_interaction.gd`（纯函数：`cell_at(world_pos)` / `cell_center(cell)`）
-- **注意**：`battle_3v3_scene.cell_center()` 已有同名实现 —— **搬移，不复制**（AGENTS §8.8）
-- **验收**：`tests/test_ui_battle_board_interaction.gd` 断言 (0,0) 中心 = (16,16) px、右边界格、越界返回 `OUT_OF_BOUNDS`、相机 `zoom=2` 时的屏幕→世界换算
+- **交付物**：`ui/battle/board_interaction.gd`（**21 项断言**的 `tests/test_ui_battle_board_interaction.gd`）
+- **搬移**：`battle_3v3_scene` 的 `CELL_SIZE` 与 `cell_center()` **已删除**，改为调 `BoardInteraction`（不复制）
+
+**实际 API（与计划略有扩展）**：
+
+| 函数 | 用途 |
+|---|---|
+| `cell_center(cell) -> Vector2` | 格子中心世界坐标（`(0,0)` → `(16,16)`） |
+| `cell_rect(cell) -> Rect2` | 格子矩形，给高亮/拾取框用 |
+| `cell_of(world) -> Vector2i` | 世界 → 格，**不做边界检查**（可能负数） |
+| `cell_at(world, grid_size) -> Vector2i` | 世界 → 格 + 边界检查，越界返回 `OUT_OF_BOUNDS` |
+| `screen_to_world(screen, canvas_transform)` | 屏幕 → 世界（纯函数） |
+| `world_to_screen(world, canvas_transform)` | 世界 → 屏幕（逆变换，UI 定位用） |
+
+**两个设计决定（要记住）**：
+
+1. **屏幕↔世界只接受 `Transform2D`，不接受 `Camera2D`**。
+   这样它是纯函数，headless 下用构造出来的变换就能断言缩放/偏移；
+   调用方从相机取 `cam.get_canvas_transform()` 传进来即可。
+2. **`OUT_OF_BOUNDS = Vector2i(-1,-1)` 与 `BattlePathfinder.OUT_OF_BOUNDS` 取同一个值**，
+   测试里有一条断言专门守这个一致性 —— 免得「拾取到哪格」和「寻路找不到」出现两套越界表示。
+
+**验证**：21 项断言（中心/边界/负坐标/越界哨兵/矩形/identity 变换/zoom=2 变换/往返稳定性），
+另加 `battle_3v3.tscn` 端到端回归（`defeat / 回合 6`）证明搬移没有破坏演示场景。
 
 #### UI-03 选中 / 取消选中 · P1 · core 改动：无
 

@@ -9,7 +9,6 @@ extends Node2D
 ##
 ## 本脚本不修改任何逻辑状态：只读 GridState / UnitState，位置与血量变化都靠事件触发刷新。
 
-const CELL_SIZE: int = 32
 const PLAYER_COLOR: Color = Color(0.35, 0.62, 0.95)
 const ENEMY_COLOR: Color = Color(0.92, 0.42, 0.35)
 
@@ -85,17 +84,10 @@ func _spawn_unit_views() -> void:
 	for unit: UnitState in scenario.units:
 		var view: UnitView = UnitView.new()
 		view.configure(unit, PLAYER_COLOR if unit.side == UnitState.Side.PLAYER else ENEMY_COLOR)
-		view.position = cell_center(grid.get_cell_of(unit.unit_id))
+		view.position = BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id))
 		unit_layer.add_child(view)
 		_unit_views[unit.unit_id] = view
 
-
-## 格子坐标 -> 世界坐标（像素中心）。棋盘左上角在 (0,0)。
-func cell_center(cell: Vector2i) -> Vector2:
-	return Vector2(
-		float(cell.x) * CELL_SIZE + CELL_SIZE * 0.5,
-		float(cell.y) * CELL_SIZE + CELL_SIZE * 0.5
-	)
 
 
 func _refresh(unit_id: int) -> void:
@@ -127,7 +119,7 @@ func _move_view(unit_id: int) -> void:
 	var view: UnitView = _unit_views.get(unit_id, null)
 	if view == null or grid == null:
 		return
-	view.move_to(cell_center(grid.get_cell_of(unit_id)))
+	view.move_to(BoardInteraction.cell_center(grid.get_cell_of(unit_id)))
 
 
 func _on_finished(result_text: String) -> void:
