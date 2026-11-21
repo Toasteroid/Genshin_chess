@@ -1,0 +1,154 @@
+{
+  "_comment": "AI 冒烟场景：3 对 3。玩家在左、敌人在右，中间散布掩体。level1_override 只用于测试场景微调（例如固定行动轴顺序），真实角色数据仍放在 data/units/ 下。",
+  "id": "skirmish_3v3",
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261121,
+  "cells": [
+    {
+      "cell": [
+        7,
+        0
+      ],
+      "kind": "IMPASSABLE_COVER"
+    },
+    {
+      "cell": [
+        7,
+        1
+      ],
+      "kind": "IMPASSABLE_COVER"
+    },
+    {
+      "cell": [
+        7,
+        8
+      ],
+      "kind": "IMPASSABLE_COVER"
+    },
+    {
+      "cell": [
+        7,
+        9
+      ],
+      "kind": "IMPASSABLE_COVER"
+    },
+    {
+      "cell": [
+        5,
+        5
+      ],
+      "kind": "PASSABLE_COVER"
+    },
+    {
+      "cell": [
+        10,
+        4
+      ],
+      "kind": "PASSABLE_COVER"
+    },
+    {
+      "cell": [
+        11,
+        7
+      ],
+      "kind": "BLOCKER"
+    },
+    {
+      "cell": [
+        4,
+        2
+      ],
+      "kind": "PASSABLE_COVER"
+    },
+    {
+      "cell": [
+        12,
+        6
+      ],
+      "kind": "PASSABLE_COVER"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "layla",
+      "cell": [
+        2,
+        3
+      ],
+      "main_weapon": "bow_01",
+      "level1_override": {
+        "MOTIVE": 130
+      }
+    },
+    {
+      "unit_id": 2,
+      "side": "PLAYER",
+      "config": "layla",
+      "cell": [
+        1,
+        4
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 120
+      }
+    },
+    {
+      "unit_id": 3,
+      "side": "PLAYER",
+      "config": "layla",
+      "cell": [
+        2,
+        5
+      ],
+      "main_weapon": "sword_01",
+      "level1_override": {
+        "MOTIVE": 110
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "layla",
+      "cell": [
+        13,
+        3
+      ],
+      "main_weapon": "bow_01",
+      "level1_override": {
+        "MOTIVE": 125
+      }
+    },
+    {
+      "unit_id": 12,
+      "side": "ENEMY",
+      "config": "layla",
+      "cell": [
+        14,
+        4
+      ],
+      "main_weapon": "sniper_01",
+      "level1_override": {
+        "MOTIVE": 115
+      }
+    },
+    {
+      "unit_id": 13,
+      "side": "ENEMY",
+      "config": "layla",
+      "cell": [
+        13,
+        5
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 105
+      }
+    }
+  ]
+}
