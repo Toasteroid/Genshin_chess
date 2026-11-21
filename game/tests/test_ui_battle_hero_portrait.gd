@@ -62,6 +62,8 @@ func _test_portraits() -> void:
 	for name_value: String in names:
 		portrait.configure("shield", name_value)
 		_check("头像 %s 能加载" % name_value, portrait.has_portrait())
+		_check("头像 %s 来自 avatar_pic（已覆盖回原位）" % name_value,
+			portrait.portrait_path.contains("/avatar_pic/"))
 		_check("头像 %s 尺寸为 256x256（实际 %s）" % [name_value, str(portrait.portrait_size())],
 			portrait.portrait_size() == Vector2i(256, 256))
 	portrait.configure("shield", "Layla-shield")
