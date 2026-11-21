@@ -147,15 +147,25 @@ func _test_target_rejections() -> void:
 		[far], grid, _kind_of(grid), _balance, _weights)
 	_check("超出射程的目标不进候选", ranked.is_empty())
 
-	# 视线被挡：不可通过掩体夹在中间，且目标未探身
+	# 视线被掩体挡住：R-46 之后 AI 会**自动探身**，所以这个目标仍然可打
 	var walled: GridState = _grid()
 	walled.set_cell_kind(Vector2i(2, 1), CellKind.Type.IMPASSABLE_COVER)
 	var blocked_target: UnitState = _unit(12, UnitState.Side.ENEMY)
 	walled.place_unit(1, Vector2i(1, 1))
 	walled.place_unit(12, Vector2i(3, 1))
-	var blocked: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), _weapon("bow_01"),
+	var peekable: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), _weapon("bow_01"),
 		[blocked_target], walled, _kind_of(walled), _balance, _weights)
-	_check("被全身掩体挡住且未探身 -> 不可选中", blocked.is_empty())
+	_check("被掩体挡住时 AI 会自动探身，目标仍进候选（R-46）", not peekable.is_empty())
+
+	# 但**纯障碍**不是掩体，绕不过去 -> 仍然不可选中
+	var obstacle_grid: GridState = _grid()
+	obstacle_grid.set_cell_kind(Vector2i(2, 1), CellKind.Type.BLOCKER)
+	var behind_obstacle: UnitState = _unit(13, UnitState.Side.ENEMY)
+	obstacle_grid.place_unit(1, Vector2i(1, 1))
+	obstacle_grid.place_unit(13, Vector2i(3, 1))
+	var blocked: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), _weapon("bow_01"),
+		[behind_obstacle], obstacle_grid, _kind_of(obstacle_grid), _balance, _weights)
+	_check("纯障碍挡住且未探身 -> 不可选中", blocked.is_empty())
 
 	# 对照：同一个目标开启监视（探身）后就能打
 	blocked_target.set_on_overwatch(true)

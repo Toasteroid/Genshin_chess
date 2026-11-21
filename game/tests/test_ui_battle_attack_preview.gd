@@ -28,6 +28,8 @@ func _initialize() -> void:
 	_test_los_blocked_and_exposed()
 	_test_ap_gate()
 	_test_range_and_target_invalid()
+	_test_reason_text()
+	_test_melee_far_says_why()
 	_test_melee_ignores_cover()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -36,13 +38,16 @@ func _initialize() -> void:
 # ---------------------------------------------------------------- 用例
 
 func _test_los_blocked_and_exposed() -> void:
-	# 攻击者(1,1) -> 掩体(2,1) -> 目标(3,1)：不可通过掩体挡视线
+	# 攻击者在 (2,2)，右边 (3,2) 是不可通过掩体挡视线；目标在 (6,1)（北东方向）。
+	# 这样「正北探身到 (2,1)」既取得视线、精确距离又更近 —— 与用户画的箭头一致。
 	var grid: GridState = _make_grid(Vector2i(20, 20))
-	grid.set_cell_kind(Vector2i(2, 1), CellKind.Type.IMPASSABLE_COVER)
-	var attacker: UnitState = _make_unit(1, UnitState.Side.PLAYER, grid, Vector2i(1, 1))
+	# 两格高的掩体（和用户原图一样）：这样「监视者探身」的判定格才不会又被墙角挡住
+	grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	grid.set_cell_kind(Vector2i(3, 3), CellKind.Type.IMPASSABLE_COVER)
+	var attacker: UnitState = _make_unit(1, UnitState.Side.PLAYER, grid, Vector2i(2, 2))
 	attacker.set_ap(2)
 	# 注意：裸造的单位 AP=0，不先给 AP 会被判成 no_ap（这正是 AttackPreview 补的那一项）
-	var defender: UnitState = _make_unit(2, UnitState.Side.ENEMY, grid, Vector2i(3, 1))
+	var defender: UnitState = _make_unit(2, UnitState.Side.ENEMY, grid, Vector2i(6, 2))
 	var weapon: WeaponState = _registry.create_state("bow_01")
 
 	# ① 无掩体的对照局面（同一对单位，掩体格改成空地）
@@ -53,19 +58,41 @@ func _test_los_blocked_and_exposed() -> void:
 	var base: AttackPreview = AttackPreview.compute(a2, d2, weapon, open_grid, _balance)
 	_check("无遮挡时合法", base.legal)
 
-	# ② 有掩体且目标未监视 -> 视线被挡
-	var r_blocked: AttackPreview = AttackPreview.compute(attacker, defender, weapon, grid, _balance)
-	_check("掩体挡住视线时不合法", not r_blocked.legal)
-	_check("拒绝原因是 no_line_of_sight", r_blocked.reject_reason == "no_line_of_sight")
+	# ② 有掩体挡住、目标未监视 -> **自动探身**（R-46）：人不动，判定位置挪到掩体另一侧
+	var r_peek: AttackPreview = AttackPreview.compute(attacker, defender, weapon, grid, _balance)
+	_check("被掩体挡住时靠探身可以开火", r_peek.legal)
+	_check("标记为探身射击", r_peek.used_peek)
+	_check("判定位置不是单位站的格子", r_peek.judgement_cell != r_peek.attack_from_cell)
+	_check("判定位置是正北那格 (2,1)，实际仍在 (2,2)",
+		r_peek.judgement_cell == Vector2i(2, 1) and r_peek.attack_from_cell == Vector2i(2, 2))
+	_check("探身只往四正交方向（不是斜向）",
+		absi(r_peek.judgement_cell.x - r_peek.attack_from_cell.x) \
+			+ absi(r_peek.judgement_cell.y - r_peek.attack_from_cell.y) == 1)
+	_check("距离按判定位置算（(2,1)->(6,1) = 4 格）", r_peek.distance == 4)
+	_check("探身结果里有说明探身方向的文字",
+		", ".join(r_peek.describe()).contains("探身至"))
 
-	# ③ 目标正在监视（探身）-> 可以打，但吃满掩体闪避
-	defender.set_on_overwatch(true)
-	var r_exposed: AttackPreview = AttackPreview.compute(attacker, defender, weapon, grid, _balance)
+		# ③ 纯障碍（不是掩体）挡着 -> 不能靠探身绕过（R-46 的 ④「紧邻掩体」不成立）
+	var blocked_grid: GridState = _make_grid(Vector2i(20, 20))
+	blocked_grid.set_cell_kind(Vector2i(2, 1), CellKind.Type.BLOCKER)
+	var a3: UnitState = _make_unit(3, UnitState.Side.PLAYER, blocked_grid, Vector2i(1, 1))
+	a3.set_ap(2)
+	var d3: UnitState = _make_unit(4, UnitState.Side.ENEMY, blocked_grid, Vector2i(3, 1))
+	var r_blocker: AttackPreview = AttackPreview.compute(a3, d3, weapon, blocked_grid, _balance)
+	_check("纯障碍挡视线时不能探身，仍然不合法", not r_blocker.legal)
+	_check("纯障碍时拒绝原因是 no_line_of_sight", r_blocker.reject_reason == "no_line_of_sight")
+
+	# ④ 目标正在监视（探身）-> 可以打，但吃满掩体闪避
+	# 监视者必须**自己贴着掩体**才会探身，所以这里单独放一个站在 (4,2) 的敌人
+	var watcher: UnitState = _make_unit(5, UnitState.Side.ENEMY, grid, Vector2i(4, 2))
+	watcher.set_on_overwatch(true)
+	var r_exposed: AttackPreview = AttackPreview.compute(attacker, watcher, weapon, grid, _balance)
 	_check("目标探身时可开火", r_exposed.legal)
-	var delta: float = r_exposed.evasion - base.evasion
-	_check("探身时闪避多出 cover_full（%.3f / %.3f）" % [delta, _balance.cover_full],
-		absf(delta - _balance.cover_full) < EPS)
-	_check("探身时命中率相应下降", r_exposed.hit_chance < base.hit_chance)
+	_check("标记目标在探身", r_exposed.target_peeking)
+	# 这里**不**断言「+40% 掩体闪避」：攻击方一旦探身，射击线就换了，
+	# 目标那堵掩体可能已经不在新射线上（这正是侧翼破解掩体的原理，R-14）。
+	# 掩体加成本身由 test_combat_rules / test_grid_and_targeting 覆盖。
+	_check("目标探身后可以被瞄准 = 它探出了掩体", r_exposed.legal)
 
 
 func _test_ap_gate() -> void:
@@ -107,6 +134,43 @@ func _test_range_and_target_invalid() -> void:
 	var r_downed: AttackPreview = AttackPreview.compute(attacker, near, weapon, grid, _balance)
 	_check("倒地目标不可被瞄准", not r_downed.legal)
 	_check("倒地目标拒绝原因是 target_invalid", r_downed.reject_reason == "target_invalid")
+
+
+## 用户在实机看到一行英文 `out of range` 以为是 bug（其实是拿短剑打 4 格外的敌人）。
+## 现在 HUD 必须说清楚：中文原因 + 武器 + 射程 + 实际距离。
+func _test_reason_text() -> void:
+	for reason: String in ["no_line_of_sight", "out_of_range", "no_ap", "no_ammo",
+			"target_invalid", "no_weapon", "attacker_inactive", "whatever"]:
+		var text: String = AttackPreview.reason_text(reason)
+		_check("原因 %s 有中文说法（%s）" % [reason, text], not text.is_empty())
+		_check("原因 %s 不再回显英文枚举" % reason, not text.contains("_"))
+
+
+## 近战打远处：必须报「射程外」并写明是近战 1 格、当前几格
+func _test_melee_far_says_why() -> void:
+	var grid: GridState = _make_grid(Vector2i(20, 20))
+	var attacker: UnitState = _make_unit(41, UnitState.Side.PLAYER, grid, Vector2i(2, 2))
+	attacker.set_ap(2)
+	var far: UnitState = _make_unit(42, UnitState.Side.ENEMY, grid, Vector2i(6, 2))
+	var sword: WeaponState = _registry.create_state("sword_01")
+	var r: AttackPreview = AttackPreview.compute(attacker, far, sword, grid, _balance)
+	_check("短剑打 4 格：不合法", not r.legal)
+	_check("拒绝原因是 out_of_range", r.reject_reason == "out_of_range")
+	_check("记录了武器射程 1", r.weapon_max_range == 1)
+	_check("记录了是近战武器", r.weapon_is_melee)
+	_check("记录了实际距离 4", r.grid_distance == 4)
+	var text: String = ", ".join(r.describe())
+	_check("说明里写的是中文「射程外」（%s）" % text, text.contains("射程外"))
+	_check("说明里写了近战 1 格", text.contains("近战 1 格"))
+	_check("说明里写了当前 4 格", text.contains("当前 4 格"))
+
+	# 对照：同一个目标换弓（射程 12）就合法，且说明里带武器与命中率
+	var bow: WeaponState = _registry.create_state("bow_01")
+	var r_bow: AttackPreview = AttackPreview.compute(attacker, far, bow, grid, _balance)
+	_check("同一目标换弓就合法", r_bow.legal)
+	var bow_text: String = ", ".join(r_bow.describe())
+	_check("合法说明里有命中率", bow_text.contains("命中"))
+	_check("合法说明里有武器射程（12 格）", bow_text.contains("12 格"))
 
 
 func _test_melee_ignores_cover() -> void:

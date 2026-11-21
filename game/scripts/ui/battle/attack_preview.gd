@@ -8,6 +8,9 @@ extends RefCounted
 ##   2. **探身推导只在这里写一次**：`defender_is_exposed = 目标正在监视`（R-13），
 ##      别的地方不许再推导一遍。
 ##   3. **补上 preview 不管的那一项：AP 是否付得起**（R-27 / AGENTS §3.4 先验后扣）。
+##
+## 探身（R-46/R-47）**不在这里实现**：判定位置由 `CombatPeek` + `AttackResolver._prepare()` 决定，
+## 本类只是把 `attacker_peeked` / `attacker_cell` 摊出来给 UI 画箭头。
 ##      `preview_volley()` 只做合法性与数值链，不看 AP；`AttackAction` 的默认代价是
 ##      `ApEconomy.all_remaining()`，本类保持一致。
 
@@ -28,6 +31,21 @@ var ap_cost: ApEconomy.Cost = null
 var affordable: bool = false
 var attacker_id: int = -1
 var defender_id: int = -1
+
+## 探身（R-46/R-47）：单位站的那格 vs 实际用来结算的「判定位置」。
+## UI 用这两格画探身箭头；`used_peek == false` 时两者相同。
+var attack_from_cell: Vector2i = Vector2i(-1, -1)
+var judgement_cell: Vector2i = Vector2i(-1, -1)
+var used_peek: bool = false
+## 目标是否正在探身（监视中）：它的判定位置会露出掩体
+var target_peeking: bool = false
+
+## 本次用的武器信息（用户 2026-11-21 要求）：不写清楚就没法解释「为什么贴脸还 out_of_range」
+var weapon_name: String = ""
+var weapon_max_range: int = 0
+var weapon_is_melee: bool = false
+## 两个**实际站位**之间的欧氏距离（判定位置可能不同，这里只用于显示）
+var grid_distance: int = 0
 
 
 ## R-13：**探身 == 该单位正处于监视状态**。这是全项目唯一一处推导，
@@ -71,6 +89,16 @@ static func compute(
 	out.damage_per_hit = preview.damage_per_hit
 	out.armor_snapshot = preview.armor_snapshot
 	out.expected_damage = preview.hit_chance * float(preview.shots) * preview.damage_per_hit
+	out.attack_from_cell = grid.get_cell_of(attacker.unit_id)
+	var defender_cell: Vector2i = grid.get_cell_of(defender.unit_id)
+	out.grid_distance = BoardMetrics.euclidean_tiles(out.attack_from_cell, defender_cell)
+	if weapon != null and weapon.definition != null:
+		out.weapon_name = weapon.definition.display_name
+		out.weapon_max_range = weapon.definition.max_range
+		out.weapon_is_melee = weapon.definition.is_melee()
+	out.judgement_cell = preview.attacker_cell
+	out.used_peek = preview.attacker_peeked
+	out.target_peeking = preview.defender_peeked
 
 	# AP：preview 不管这一项，这里补上（与 AttackAction 默认代价保持一致）
 	out.ap_cost = p_ap_cost if p_ap_cost != null else ApEconomy.all_remaining()
@@ -81,13 +109,50 @@ static func compute(
 	return out
 
 
+## 拒绝原因的中文说法。**HUD 不许直接显示 `out_of_range` 这种英文枚举**：
+## 用户 2026-11-21 就是因为看到一行英文 `out of range` 而以为是 bug（其实是拿短剑打 4 格外的敌人）。
+static func reason_text(reason: String) -> String:
+	match reason:
+		"no_line_of_sight":
+			return "视线被挡"
+		"out_of_range":
+			return "射程外"
+		"no_ap":
+			return "AP 不足"
+		"no_ammo":
+			return "没有弹药"
+		"target_invalid":
+			return "目标不可选"
+		"no_weapon":
+			return "没有武器"
+		"attacker_inactive":
+			return "单位无法行动"
+		_:
+			return "不可开火"
+
+
+## 武器的简短说明：`单手剑｜近战 1 格` / `西风猎弓｜12 格`。
+func weapon_text() -> String:
+	if weapon_name.is_empty() and weapon_max_range <= 0:
+		return "未知武器"
+	var range_text: String = "近战 %d 格" % weapon_max_range if weapon_is_melee \
+		else "%d 格" % weapon_max_range
+	return "%s｜%s" % [weapon_name, range_text]
+
+
 ## 供信息面板显示的分行文本（本步只用来打日志/HUD，UI-10 再做正式排版）。
 func describe() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if not legal:
-		lines.append("不可开火：%s" % reject_reason)
+		# 把「哪把武器、射程多少、实际几格」一起说出来，否则玩家无法理解为什么打不到
+		lines.append("不可开火：%s（%s，当前 %d 格）" % [
+			reason_text(reject_reason), weapon_text(), grid_distance])
 		return lines
-	lines.append("距离 %d 格｜命中 %.0f%%｜发数 %d" % [distance, hit_chance * 100.0, shots])
+	var peek_note: String = ""
+	if used_peek:
+		peek_note = "（探身至 (%d,%d)）" % [judgement_cell.x, judgement_cell.y]
+	lines.append("距离 %d 格｜命中 %.0f%%｜发数 %d%s｜%s" % [
+		distance, hit_chance * 100.0, shots, peek_note, weapon_text()])
 	lines.append("每发伤害 %.1f｜护甲 %.1f｜总闪避 %.0f%%" % [damage_per_hit, armor_snapshot, evasion * 100.0])
 	lines.append("期望伤害 %.1f" % expected_damage)
 	return lines

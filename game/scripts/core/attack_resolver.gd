@@ -19,11 +19,16 @@ extends RefCounted
 ##   resolve_volley()  真正开火（消耗随机数 / 弹药 / 修改状态）
 ##   preview_volley()  预判（不消耗任何东西，供 AI 决策使用）
 ##   两者共用同一条 _prepare() 链路 —— 否则 AI 就得复制一遍命中链，变成两份真相。
+##
+## 探身（R-46/R-47）也在这条链路里：`_prepare()` 第一步就把「判定位置」算好，
+## 因此预判、真实开火、AI 决策、监视反应射击看到的探身结果是同一个。
 
 
 class ShotResult extends RefCounted:
 	var index: int = 0
 	var hit: bool = false
+	## 这一发实际掷出的随机值（-1 = 命中率 0% 或 100%，没有投骰）。诊断用。
+	var roll: float = -1.0
 	var hit_chance: float = 0.0
 	var evasion: float = 0.0
 	var range_multiplier: float = 1.0
@@ -47,6 +52,8 @@ class VolleyResult extends RefCounted:
 	var defender_died: bool = false
 	var combo_available: bool = false
 	var rejected_reason: String = ""
+	## 本次结算用的判定链（诊断 / 日志用，便于解释「为什么没掉血」）
+	var chain: VolleyChain = null
 
 
 ## 一次开火的「链路」：全部合法性与命中 / 伤害侧参数。
@@ -64,6 +71,13 @@ class VolleyChain extends RefCounted:
 	var armor_snapshot: float = 0.0
 	var damage_per_hit: float = 0.0
 	var shots: int = 0
+	## 实际参与结算的「判定位置」（R-46/R-47）。探身时它们≠单位站的那格。
+	var attacker_cell: Vector2i = Vector2i(-1, -1)
+	var defender_cell: Vector2i = Vector2i(-1, -1)
+	## 防守方判定位置：只用于「攻击方能不能看到它」；距离/掩体仍用 defender_cell
+	var defender_los_cell: Vector2i = Vector2i(-1, -1)
+	var attacker_peeked: bool = false
+	var defender_peeked: bool = false
 
 
 ## 一次开火的预判结果。不消耗随机数、不消耗弹药、不修改任何状态。
@@ -78,6 +92,12 @@ class VolleyPreview extends RefCounted:
 	var range_multiplier: float = 1.0
 	var damage_per_hit: float = 0.0
 	var armor_snapshot: float = 0.0
+	## 判定位置：探身时 attacker_cell ≠ 单位实际站的格（UI 据此画探身箭头）
+	var attacker_cell: Vector2i = Vector2i(-1, -1)
+	var defender_cell: Vector2i = Vector2i(-1, -1)
+	var defender_los_cell: Vector2i = Vector2i(-1, -1)
+	var attacker_peeked: bool = false
+	var defender_peeked: bool = false
 
 	## 期望打掉的护盾量（护盾先承伤）
 	func expected_shield_damage(shield: float) -> float:
@@ -112,6 +132,7 @@ static func resolve_volley(
 		attacker_cell, defender_cell, defender_is_exposed,
 		cell_kind_of, balance
 	)
+	result.chain = chain
 	if not chain.legal:
 		result.rejected_reason = chain.reject_reason
 		return result
@@ -130,8 +151,9 @@ static func resolve_volley(
 		shot.evasion = 1.0 - chain.evasion_multiplier
 		shot.range_multiplier = chain.range_multiplier
 
-		if rng.roll_chance(chain.shot_chance):
-			shot.hit = true
+		shot.hit = rng.roll_chance(chain.shot_chance)
+		shot.roll = rng.last_roll
+		if shot.hit:
 			result.any_hit = true
 
 			# 碎甲判定：每发独立投骰，但统一在整次开火后施加
@@ -207,6 +229,11 @@ static func preview_volley(
 	preview.range_multiplier = chain.range_multiplier
 	preview.damage_per_hit = chain.damage_per_hit
 	preview.armor_snapshot = chain.armor_snapshot
+	preview.attacker_cell = chain.attacker_cell
+	preview.defender_cell = chain.defender_cell
+	preview.defender_los_cell = chain.defender_los_cell
+	preview.attacker_peeked = chain.attacker_peeked
+	preview.defender_peeked = chain.defender_peeked
 	return preview
 
 
@@ -230,6 +257,19 @@ static func _prepare(
 	chain.definition = definition
 	chain.is_melee = definition.is_melee()
 
+	# ---- 判定位置（R-46/R-47）：探身只改「从哪算」，不改人站的位置。
+	# 放在最前面，保证距离 / LoS / 掩体加成 / 命中全部用同一组坐标（A-21 单一真相）。
+	var positions: Dictionary = CombatPeek.resolve_positions(
+		attacker_cell, defender_cell, defender_is_exposed, cell_kind_of)
+	attacker_cell = positions["attacker_cell"]
+	defender_cell = positions["defender_cell"]
+	var defender_los_cell: Vector2i = positions["defender_los_cell"]
+	chain.attacker_cell = attacker_cell
+	chain.defender_cell = defender_cell
+	chain.defender_los_cell = defender_los_cell
+	chain.attacker_peeked = positions["attacker_peeked"]
+	chain.defender_peeked = positions["defender_peeked"]
+
 	if not attacker.is_active():
 		chain.reject_reason = "attacker_inactive"
 		return chain
@@ -238,8 +278,9 @@ static func _prepare(
 		return chain
 	# 近战无视掩体与视线遮挡（Rimworld 口径，已确认）；远程才要求 LoS 可选中。
 	if not chain.is_melee:
+		# 可选中性按「判定位置」判：监视者探出身来就会被看见（R-47）
 		if not CombatTargeting.can_be_targeted(
-				attacker_cell, defender_cell, cell_kind_of, defender_is_exposed):
+				attacker_cell, defender_los_cell, cell_kind_of, defender_is_exposed):
 			chain.reject_reason = "no_line_of_sight"
 			return chain
 
