@@ -25,6 +25,13 @@ var on_damage: Callable
 
 var result: AttackResolver.VolleyResult = null
 
+## 是否把「这一枪怎么判的」打到控制台（诊断开关，默认开）。
+## 用户 2026-11-21 要求：命中/闪避/护甲要能逐层看清，否则无法判断是没执行还是没打中。
+static var verbose: bool = true
+
+## 结算用的判定链（从 result.chain 取，便于日志解释「为什么没掉血」）
+var _last_chain: AttackResolver.VolleyChain = null
+
 
 func _init(
 	p_attacker: UnitState,
@@ -74,6 +81,7 @@ func step() -> InterruptContext:
 			return null
 
 		attacker.spend_ap(cost)
+		_log_report()
 		_emit_events()
 		complete()
 		return InterruptContext.make(
@@ -86,6 +94,19 @@ func step() -> InterruptContext:
 
 	complete()
 	return null
+
+
+## 把「这一枪到底怎么判的」打到控制台（用户 2026-11-21 要求：命中/闪避/护甲要能逐层看清）。
+## 只是日志，不影响任何规则；关掉它用 `AttackAction.verbose = false`。
+func _log_report() -> void:
+	if not verbose or result == null:
+		return
+	_last_chain = result.chain
+	var chain: AttackResolver.VolleyChain = _last_chain
+	if chain == null:
+		return
+	for line: String in VolleyReport.format_volley(chain, result, attacker, defender):
+		print(line)
 
 
 func _emit_events() -> void:
@@ -114,6 +135,8 @@ func _emit_events() -> void:
 
 
 func _reject(reason: String) -> void:
+	if verbose:
+		print(VolleyReport.format_rejection(reason, attacker, defender, weapon))
 	if events != null:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.ACTION_PERFORMED, attacker.unit_id, defender.unit_id, 0.0, "rejected:" + reason

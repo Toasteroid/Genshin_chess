@@ -14,6 +14,9 @@ extends RefCounted
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _seed: int = 0
+## 最近一次**真正投出**的 [0,1) 随机值；-1 表示上次判定是「必中/必空」没投骰。
+## 只用于把「为什么没命中」打进日志（诊断用，不参与规则）。
+var last_roll: float = -1.0
 
 
 func _init(seed_value: int = 0) -> void:
@@ -33,17 +36,21 @@ func get_seed() -> int:
 
 ## [0.0, 1.0) 的浮点随机数。每次调用推进一次序列。
 func roll_float() -> float:
-	return _rng.randf()
+	last_roll = _rng.randf()
+	return last_roll
 
 
 ## 按概率判定。chance <= 0 恒假，chance >= 1 恒真，但两种情况都不推进序列，
 ## 避免「必中」这类判定凭空消耗随机数、导致后续序列意外错位。
 func roll_chance(chance: float) -> bool:
 	if chance <= 0.0:
+		last_roll = -1.0
 		return false
 	if chance >= 1.0:
+		last_roll = -1.0
 		return true
-	return _rng.randf() < chance
+	last_roll = _rng.randf()
+	return last_roll < chance
 
 
 ## [min_value, max_value] 闭区间整数。会推进序列。
