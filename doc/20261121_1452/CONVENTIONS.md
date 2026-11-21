@@ -12,8 +12,9 @@ Genshin_chess/
 ├── AGENTS.md                  ← 硬性规则（人写的，别改）
 ├── doc/                       ← 设计文档
 │   ├── 战棋战斗机制.md         ← 原始设计（只读参考）
-│   ├── 欢迎页与首页.md
-│   └── 20261121_1125/         ← 本阶段总结（本目录）
+│   ├── 玩家操控UI.md           ← 战斗界面需求（第四轮上游）
+│   ├── 战斗部分专题/           ← TASKS_BATTLE.md（战斗界面拆解）
+│   └── 20261121_1452/         ← 最新阶段快照（本文档所在目录）
 ├── backgrounds/ textures/     ← 外部资源源目录，Agent 不得写入
 ├── cosplay_appreal/           ← 外部美术皮肤，Agent 不得写入
 ├── fonts/ musics/
@@ -25,14 +26,15 @@ Genshin_chess/
     │   │   └── rng/           ← 可存档随机流
     │   ├── core/              ← 状态所有者 + 回合 + 行动栈 + 编排
     │   ├── ui/                ← 表现层（禁止被 core/systems 引用）
-    │   └── (其他：inventory / itemization / tooltip / equipment / vendor)
+    │   └── (背包/词条/商店示例工程已移出 → 见仓库根 _vendor/inventory_pack/)
     ├── data/
     │   ├── combat/balance.json
     │   ├── hediffs/  weapons/  units/
     │   └── ui/
     ├── scenes/
-    │   └── ui/                ← 目前只有 UI 场景，尚无战斗场景
-    └── tests/                 ← headless 断言套件
+    │   ├── ui/                ← 欢迎页 / 首页 / 存档页 / 设置页
+    │   └── battle/            ← battle_3v3.tscn（战斗演示）/ tilemap_lab.tscn（手绘实验）
+    └── tests/                 ← headless 断言套件（18 个套件）
 ```
 
 ### 放文件的判断顺序
@@ -226,7 +228,9 @@ func get_final_int(attr: String) -> int:
 
 ## 4. Godot 节点组织约定
 
-> **战斗场景尚未实现**，以下是本轮已确定、后续必须遵守的约定。
+> 战斗场景**已落地最小可用版**（`scenes/battle/battle_3v3.tscn`，AI 对 AI 自动演示），
+> 玩家操作的 UI 在其上扩展，拆解见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md)。
+> 以下是本阶段已确定、后续必须遵守的约定。
 
 ### 4.1 谁拥有状态
 
@@ -319,6 +323,21 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 
 ---
 
+### 5.5 两种测试风格（按被测模块是否引用 Autoload 选择）
+
+| 风格 | 适用 | 运行方式 |
+|---|---|---|
+| **脚本测试**（`extends SceneTree`） | 不引用 Autoload 标识符的模块（绝大多数战斗/公式测试） | `godot --headless --path game -s res://tests/test_x.gd` |
+| **场景测试**（`extends Node` + 同名 `.tscn`） | **引用 Autoload 标识符**的模块 | `godot --headless --path game --quit-after 900 res://tests/x.tscn` |
+
+> 目前项目**没有**场景测试（唯一一个随示例包移出了）。保留这条约定是为了下次遇到时不再踩坑。
+
+> **必须记住的约束**：`-s` 脚本模式下 **Autoload 的全局标识符在解析期不可见**。
+> 任何 `InventorySystem.xxx()` 这种代码，在 `-s` 测试里会直接
+> `Compile Error: Identifier not found: InventorySystem`，连带把依赖它的被测脚本全部拖垮。
+> 例：`tests/test_inventory_quantity_flow.gd` 必须是**场景测试**（配 `tests/inventory_quantity_flow.tscn`）。
+> 场景测试脚本在 `_ready()` 末尾用 `get_tree().quit(1 if _failures > 0 else 0)` 收尾。
+
 ## 6. 数据文件约定
 
 - JSON 顶层可以有 `_comment` 字段说明用途
@@ -347,7 +366,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 - [ ] 新状态已经指定唯一所有者
 - [ ] AP/资源扣除之前有 `can_*` 校验
 - [ ] 新增模块配了 headless 测试，且**期望值有意义**
-- [ ] 全部 11 个测试套件通过
+- [ ] 全部 **19** 个测试套件通过（867 项断言）
 - [ ] `--quit-after 60` 启动无脚本错误
 - [ ] 若移动/重命名了脚本，跑过 `--import` 重建类缓存
 - [ ] 文件超过 300 行时考虑拆分（`AGENTS.md §8.6`）

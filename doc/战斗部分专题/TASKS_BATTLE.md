@@ -1,0 +1,426 @@
+# TASKS_BATTLE.md — 战斗界面拆解与实施方案
+
+> 版本：**v1**（2026-11-21 第四轮开工文档）
+> 上游需求：[doc/玩家操控UI.md](../玩家操控UI.md)
+> 布局唯一准绳：[CONVENTIONS.md §4.2](../20261121_1452/CONVENTIONS.md)（用户 2026-11-21 明确裁决）
+> 规则来源：[DECISIONS.md](../20261121_1452/DECISIONS.md) / [RULE.md](../20261121_1452/RULE.md) —— 本文档**只引用编号，不复述规则**
+
+---
+
+## 0. 怎么读本文档
+
+1. **每个任务都能单独验收、单独提交**。上一个没验收，不开始下一个。
+2. 标了 `core 改动：无` 的任务，**不得**碰 `scripts/core/` 与 `scripts/systems/`。
+   确实需要动的，必须先在本文档登记，并说明新增的依赖边（AGENTS §8.9）。
+3. 「置灰」的用户口径（2026-11-21 已定）：**按钮先全部摆齐，不可用的置灰**，
+   但点击时**必须打一条日志说明缺哪个 Action / 哪个任务**，禁止静默失败。
+4. 本文档的任务编号 `UI-xx` 与 [TASKS.md](../20261121_1452/TASKS.md) 的 `T-xxx` 并列使用：
+   T-002 在本文档被拆成 `UI-01 ~ UI-14`。
+
+---
+
+## 1. 布局：唯一准绳的落地
+
+用户裁决（2026-11-21）：**「上角色栏 / 下技能栏 / 右信息栏」本质上都是 BattleHUD 这一层**，
+以 CONVENTIONS §4.2 为唯一准绳，新需求向它映射。
+
+本文档生效后，**战斗场景的唯一形状**如下（新增节点一律在此登记）：
+
+```
+BattleSceneInnertest (Node2D)      # scenes/battle/battle_scene_innertest.tscn
+├── Camera2D                         # position (256,160) / zoom 2
+├── Terrain          (TileMapLayer)  # 美术底图（手绘地形），只做显示
+├── BoardView        (Node2D)        # 交互层：悬停/选中/移动范围/掩体标记；只读 GridState
+├── UnitViewLayer    (Node2D)        # 每个单位一个 UnitView（现有 UnitLayer 改名对齐 §4.2）
+├── FxLayer          (Node2D)        # 子弹 / 命中 / 伤害飘字
+├── BubbleLayer      (Node2D)        # 台词气泡（T-003 用；本轮只建空节点占位）
+└── BattleHUD (CanvasLayer)
+    ├── TopBar       (Panel)  # 上：宽 100% / 高 120  ← 玩家操控UI.md §1.1「上方当前操控角色栏」
+    ├── TurnOrderBar (Panel)  # 左：宽 210 / 纵向满高 ← §4.2 行动轴（用户指定：左侧纵向，宽度取右侧一半）
+    ├── SkillBar     (Panel)  # 下：宽 100% / 高 110  ← §1.2「下方技能面板栏」
+    └── InfoPanel    (Panel)  # 右：宽 420 / 纵向满高 ← §1.3「右方信息辅助栏」
+```
+
+三条边界说明：
+
+| 说明 | 依据 |
+|---|---|
+| `Terrain`（像素）与 `BoardView`（逻辑高亮）是**两个节点**；任何地形判定都读 `GridState`，不读瓦片层 | R-43 |
+| `UnitLayer` → `UnitViewLayer` 只是改名，不改父子关系、不改 `battle_3v3_scene.gd` 的绑定语义 | CONVENTIONS §4.2 |
+| **行动轴在左侧、纵向排列**，宽度 210 = `InfoPanel`(420) 的一半；不横跨顶部 | 用户 2026-11-21 指定 |
+| 四条 HUD 边栏都避让 `TopBar`(120) 与 `SkillBar`(110)，纵向边栏的可用高度 = 视口高 − 230 | A-26 |
+| `BubbleLayer` 本轮只建节点、不写一行逻辑（T-003 才动） | A-06 / T-003 |
+
+---
+
+## 2. 现状盘点（开工前的真实账）
+
+| 能力 | 现状 | 结论 |
+|---|---|---|
+| 逻辑层能自动打完一场 3v3 | ✅ 实测 `[Battle3v3] 结束: defeat, 回合 6` | 可直接当回归基线 |
+| 棋盘状态唯一所有者 | ✅ `GridState`（`TileMapBoardBuilder` 一次性读入） | UI 只读 |
+| 寻路 | ✅ `BattlePathfinder.find_path / is_reachable / steps_between` | **没有**「N 步内可达格集合」API，见 UI-04 |
+| 命中/伤害预判 | ✅ `AttackResolver.preview_volley()` → `VolleyPreview` | 已含逐项因子，缺「来源标注」，见 UI-11 |
+| 移动/开火/监视/换弹/等待/结束回合 | ✅ Action 齐备 | 只缺「谁来点」 |
+| 玩家输入 | ❌ 无 | `BattleFlow` 里**硬编码**了 `AiDriver` |
+| 技能栏 / 角色栏 / 信息栏 | ❌ 无 | 本专题主体 |
+| 蹲伏 / 协助撤退 / 副武器开火 | ❌ 只有规则与数据，**没有 Action** | 见 M6 |
+| 地形/掩体/小人/子弹贴图 | 素材已就位，未接入 | 见 M5 |
+| 「结束回合」图标 | ❌ **没有素材** | 见 §8 未决 2 |
+
+---
+
+## 3. 素材实测（2026-11-21 用 Pillow 逐张量过，不是猜的）
+
+| 目录 | 张数 | 实测尺寸分布 | 与 32 网格的关系 |
+|---|---|---|---|
+| `ui/button` 通用技能 | 9 | **move 85×67 / squatdown 81×81 / reload 48×48 / 其余 6 张 64×64** | 尺寸不统一，**不能直接重缩放**（见下方提醒 ①） |
+| `ui/button` 头像框 | 3 | shield 244×244 / strike 172×172 / support 192×192 | 三套尺寸不同，需归一化到同一槽位 |
+| `ui/button` 血量条 | 4 | HPBar 256×24 / Boss 160×44 / Elite 320×48 / Inscribe 510×48 | 9-slice 或按比例裁切 |
+| `ui/button` 元素技能图标 | 14 | 全部 128×128 | 显示缩到 36×36 |
+| `ui/button` 状态指示器 | 4 | pawnisdead/down/fleeing/stun 全部 128×128 | 显示约 16~24px |
+| `ui/wall` | 14 | **7 张 320×320 图集** + sandbags 640×640 + 1 张 128×128 + 5 张 64×64 menuicon | 图集行列数**待确认**，见 §8 未决 1 |
+| `ui/furniture` | 46 | 256×256(13) / 256×128(14) / 128×256(11) / 64×64(3) / 128×64(2) / 64×128(1) / 256×512(1) / 512×256(1) | **全是 64 的倍数**，0.5× 即得 32 网格尺寸 |
+| `ui/plant` | 55 | 主流 64×64；树 128×128；dandelion 32×32 | 0.5× / 已达标 |
+| `equipment` | 30 | ranged 23 + melee 7，全部 64×64 | 0.5× |
+| `projectile` | 18 | 全部 64×64 | 0.5× |
+| `ui/pawns` | 297 | bodies 15 / hairs 72 / heads 42 → 全 128×128；apparel 141×128 + 18×64；game_char_* 各 3 张 **256×256** | 分层叠加，见 UI-17 |
+| `assets/tiles` | 36 | 在用 4 张 32×32；新增 12×512×512、17×1024×1024、2×64×64、1×1×1 | **必须压到 32×32**（R-42） |
+
+### 三条必须提前说清的素材提醒
+
+**① 按钮尺寸不统一 → 禁止直接「重放缩至 36×36」。**
+`move.png` 是 85×67（非正方形），直接缩成 36×36 会被压扁。
+本文档统一采用：**按 alpha 裁掉透明边 → 等比缩放到 ≤36×36 → 居中贴到 36×36 画布**。
+
+**② 家具尺寸与 UI 文档的描述不一致。**
+[玩家操控UI.md](../玩家操控UI.md) 写「有些图实际上是 32×96or64，或者 96or64×32px」，
+但**实测没有任何 96 或 32 尺寸**，全部是 64 / 128 / 256 / 512。
+判断：UI 文档写的是「目标网格尺寸」，素材是 2 倍图。→ 按 0.5× 缩放即可对齐（256×256 → 128×128 = 4×4 格）。
+**这一条请你在动 M5 前确认一次**，以免按错误倍率处理 46 张家具。
+
+**③ 小人素材不受 R-42 约束。**
+R-42「材质像素 = 格子像素」的**理由是地形无缝**，只对地形成立。
+小人是「128×128 分层叠加后整体缩放显示」，强行压成 32×32 会把五官压没。
+故：**小人保持原尺寸，用显示 scale ≈ 0.25 处理**（见 UI-17）。
+
+### 3.1 第一阶段「直接放缩」处理记录（2026-11-21 已完成）
+
+**产物约定**：原图**一个字节都没动**，处理结果全部写到 `game/assets/scaled/<原相对路径>`。
+
+为什么另开输出目录：`ui/button` 与 `ui/pawns` 的素材**在仓库外没有第二份**（只有 `textures/` 里有
+wall 图集与地表图的原始副本），原地覆盖 = 不可逆。分开放之后，哪张是原图、哪张是处理品一目了然，
+体积代价也只有 **0.47 MB / 189 个 png**。
+
+| 源目录 | 规则 | 输出数 | 结果尺寸 |
+|---|---|---|---|
+| `equipment/weaponranged` | 0.5× | 23 | 全 32×32 |
+| `equipment/weaponmelee` | 0.5× | 7 | 全 32×32 |
+| `projectile` | 0.5× | 18 | 全 32×32 |
+| `ui/plant`（含子目录） | 0.5×，**边长下限 32** | 55 | 41×32×32（草花）/ 14×64×64（树） |
+| `ui/furniture` | **先裁透明边 → 再按尺寸表拉伸** | 46 | 见 §3.2（32×32 / 32×64 / 64×32 / 64×64） |
+| `ui/pawns/game_char_*` | 0.5×（256→128） | 9 | 全 128×128，与 preset 小人齐平 |
+| `tiles` | 直接缩到 **32×32**（R-42） | 31 | 全 32×32 |
+| **合计** | | **189** | 0.47 MB |
+
+**跳过 5 个**（符合预期，不是漏做）：`tiles/` 里 4 张**已经是 32×32** 的在用地表（pavedtile / gravel /
+roughhewnrock / roughstone —— 你手绘地图正在用它们，不碰）+ `tiles/underwall.png`（源 1×1，疑似占位图）。
+
+> **踩的坑**：第一版规则只看「0.5×」，把 `ui/plant/dandelion`（源 32×32）缩成了 **16×16** ——
+> 比一个格子还小。已改为「0.5× 但边长不低于 32」，并重跑该目录（修正 3 个文件）。
+> **任何新的缩放规则都要先问一句：缩完还占得满一格吗？**
+
+**验证方式**：① 处理脚本输出清单；② **用 Pillow 重新打开 189 个输出文件逐一量尺寸**，
+与清单声明比对 **0 处不符**；③ 跑 `--import` 让 Godot 全部导入，`exit=0`。
+
+
+### 3.2 家具的第二轮：裁边 + 按尺寸表定尺寸（2026-11-21 已完成）
+
+第一轮对家具只做了 0.5×，但源图 256×256 里真正的内容只占中间一小块，
+结果每张家具四周都留着**成片的透明边框** —— 铺到棋盘上会「比格子小一圈」。
+用户给出的规则是：**先裁掉四周透明边，再拉伸/放缩到指定尺寸**。
+
+**目标尺寸表（用户给定，按「去掉 `_back/_front/_side` 后的基名」匹配）**：
+
+| 基名 | 目标 |
+|---|---|
+| `armchair` / `chesstable` / `diningchair` / `stool` / `tableshort` | 32×32 |
+| `doublebed` | 64×64 |
+| `bed` / `flatscreentelevision` / `shelf` | 32×64 或 64×32 |
+| `tablebutcher` / `tablelong` / `tablemachining` / `tablesculpting` / `tablesmithingelectric` / `tablesmithingfueled` / `tablestonecutter` / `tablestoveelectric` / `tablestovefueled` / `tabletailorelectric` / `tabletailorhand` | **96×32 或 32×96**（3 格，用户 2026-11-21 追加要求） |
+
+**「或」怎么定**：按**裁剪后**的宽高比决定 —— 宽 ≥ 高 → 64×32，否则 32×64。
+这条规则是确定性的，不靠人眼逐张挑；判定结果已随脚本输出记录，若某张朝向不对，改表即可。
+
+**处理流程**：`alpha 通道取 bbox（阈值 8，忽略极淡噪点）→ crop → LANCZOS 拉到目标尺寸`。
+
+**实测结果**：46 个文件（20 个基名 × 朝向变体）全部处理，0 个遗留。裁边幅度很大，例如：
+`armchair_back` 256×256 → 实际内容只有 **104×75**；`bed_front` 内容 **88×139**（竖长）→ 32×64；
+`bed_side` 内容 **131×98**（横长）→ 64×32 —— **朝向判定与语义一致**。
+
+**第二轮追加（用户 2026-11-21）**：11 个长桌族从「2 格」改成「**3 格**」（`96×32` / `32×96`），
+理由是 2 格看着太扁。`tableshort` 保持 `32×32`（它的语义就是「短桌」）。
+
+**最终尺寸分布（46 个实测）**：
+
+| 组 | 尺寸 | 数量 |
+|---|---|---|
+| 单格家具（armchair / chesstable / diningchair / stool / tableshort） | 32×32 | 10 |
+| 大件（doublebed） | 64×64 | 3 |
+| 长桌族（11 个基名） | 96×32 或 32×96 | 24 |
+| 床 / 电视 / 货架（bed、flatscreentelevision、shelf） | 32×64 或 64×32 | 9 |
+
+**验证方式**：独立回读 46 个输出文件 —— ① 尺寸与目标表逐条比对 **0 处不符**；
+② 用 alpha bbox（阈值 0）检查内容是否贴满四边，**0 个残留透明边**（证明裁边真的生效，不是只改了尺寸）。
+
+**尚未处理（按「先能直接放缩、后多图合一」顺序留到下一批）**：
+
+| 批次 | 目录 | 为什么留下 |
+|---|---|---|
+| 下一批（多图合一） | `ui/wall` 14 张 | **7 张 320×320 + 1 张 640×640 图集，行列数必须你确认**（§8 未决 1） |
+| 下一批（需裁边，非纯缩放） | `ui/button` 34 张 | 尺寸不统一（85×67 / 81×81 / 48×48 / 64×64），要先按 alpha 裁透明边再居中贴 36×36 |
+| 待定 | `ui/pawns` 其余 288 张 | 保持原尺寸是结论（§3 提醒 ③），不需要处理 |
+
+---
+
+## 4. 任务清单
+
+> 优先级：P0 = 阻塞后续，P1 = 本轮主线，P2 = 可延后，P3 = 锦上添花。
+
+### M1 · 看得见、点得动（先把「玩家接管」这条路打通）
+
+#### UI-01 表现层输入插口 `ActionSource` · P0 · core 改动：无
+
+- **目标**：把 `BattleFlow` 里**硬编码**的 `AiDriver` 换成一个可替换的插口，
+  之后每做一个技能都只需接一个新 `ActionSource` 分支，不用再改循环。
+- **交付物（新增，全部在 `scripts/ui/battle/`）**：
+  - `action_source.gd`：`RefCounted`，接口 `submit_next(session, scenario, pathfinder) -> bool`（true = 已提交一个行动）
+  - `ai_action_source.gd`：把现有 `AiDriver.submit_one` 的逻辑搬进来
+  - `player_action_source.gd`：等玩家确认；**await 允许出现在这一层**（A-05）
+- **改动**：`battle_flow.gd`（`setup(..., source)` 取代 `ai`）、`battle_3v3_scene.gd`（装配 `AiActionSource`）
+- **验收**：
+  1. 新增 `tests/test_ui_battle_action_source.gd`：断言「玩家未提交时不推进」「提交后推进一次」「`BATTLE_OVER` 后不再请求」
+  2. **回归**：headless 跑 `battle_3v3.tscn` 仍打印 `[Battle3v3] 结束: defeat, 回合 6`
+- **不做**：不改 `core/ai/` 的任何一行（`AiDriver` 原样保留，只被 `AiActionSource` 包一层）
+
+#### UI-02 屏幕坐标 ↔ 棋盘格 · P0 · core 改动：无
+
+- **交付物**：`board_interaction.gd`（纯函数：`cell_at(world_pos)` / `cell_center(cell)`）
+- **注意**：`battle_3v3_scene.cell_center()` 已有同名实现 —— **搬移，不复制**（AGENTS §8.8）
+- **验收**：`tests/test_ui_battle_board_interaction.gd` 断言 (0,0) 中心 = (16,16) px、右边界格、越界返回 `OUT_OF_BOUNDS`、相机 `zoom=2` 时的屏幕→世界换算
+
+#### UI-03 选中 / 取消选中 · P1 · core 改动：无
+
+- **交付物**：`selection_state.gd`（纯值对象：`selected_unit_id` / `mode` / `hover_cell`）
+- **规则（本文档定义，可改）**：
+  点我方单位 → `UNIT`；点敌人 → `ATTACK_TARGET`（仅当已有 `UNIT` 选中）；
+  点可达空地 → `MOVE_TARGET`；点其他 → 清空回 `NONE`
+- **验收**：headless 断言四种转移 + 「倒地/死亡单位不可选中」（注意 `is_active()` 与 `can_be_targeted()` 语义不同，两个都要断）
+
+#### UI-04 移动范围 + 移动提交 · P1 · core 改动：无
+
+- **可达格算法**：遍历棋盘每格问 `pathfinder.steps_between(from, cell)`，**不新增 core API**
+  （16×10 = 160 格，单次选择 < 1ms；地图变大再优化，届时单列任务）
+- **分档着色**：`ApEconomy.move_cost(distance_tiles, speed)` → `Cost`（自带 `end_turn`），
+  再用 `ApEconomy.can_purchase(ap, cost)` 分三色（1 AP / 全部 AP / 不可达）
+- **提交**：`MoveAction.new(unit_id, path, on_enter, is_alive, motive, ap_cost, spend_ap)` → `session.submit(...)`
+  （注意第 1 个参数是 `unit_id`，不是 `UnitState` —— 按 A-20 用 `Callable(unit, "spend_ap")` 注入扣费）
+- **红线**：AP 只能走 `can_purchase()` → `spend_ap()`（**先验后扣**，R-27 / R-38 / §3.4），UI 不得自己扣
+- **验收**：断言可达集合 = 手算切比雪夫过滤集；`> 2×SPEED` 的格不可选；实际移动后 AP 与 `ApEconomy` 的档位一致
+
+### M2 · 能开火
+
+#### UI-05 目标选择 + 命中/伤害预判 · P1 · core 改动：无
+
+- **交付物**：`attack_preview.gd`（把 `preview_volley` 的结果整理成可显示的分项）
+- **关键推导只写一处**：`defender_is_exposed` = 目标 `is_on_overwatch()`（R-13）；
+  `cell_kind_of` = `Callable(grid, "cell_kind_at")`
+- **验收**：断言「目标在监视 → exposed=true 且掩体加成符合 R-12」；「无 LoS → `legal=false` 且 `reject_reason=no_line_of_sight`」；「AP=0 → `no_ap`」
+
+#### UI-06 开火提交 · P1 · core 改动：无
+
+- **交付物**：`attack_commit.gd`（构造 `AttackAction`：rng 用 `session.rng`，cost 走 `ApEconomy`）
+- **验收**：在 3v3 场景里我方开火 → 敌人 HP 下降、`DAMAGE_DEALT` 被播放、AP 归零后自动过回合（R-27）
+- **注意**：`combo_available`（R-10）本轮**不接**（T-106 未做），日志里说明
+
+#### UI-07 技能栏外壳 + 置灰接口 · P1 · core 改动：无
+
+- **交付物**：`skill_catalog.gd`（**唯一**的技能声明处）+ `skill_slot.gd` + `skill_bar.gd`
+- **`SkillCatalog` 声明 10 项**（9 通用 + 结束回合），每项：id / 图标路径 / enabled / 缺哪个 Action（供日志与 tooltip 用）
+- **置灰行为**：`disabled` + 点击 `push_warning("技能 %s 未实现，见 TASKS_BATTLE %s")`
+- **按钮外形**：按 §3 提醒 ① 处理（裁透明边 → 等比 → 居中 36×36）
+- **验收**：`tests/test_ui_battle_skill_catalog.gd` 断言「10 项齐全」「每项 disabled 都指向一个具体任务编号」「`enabled` 数量 = 当时已接线的技能数」（UI-04 完成后 = 1，UI-08 完成后 = **7**，见 §5 表）；截图确认 36×36 排布不重叠
+
+#### UI-08 已有 6 个技能接线 · P1 · core 改动：无
+
+逐项接线，每接一项把 `SkillCatalog` 对应项 `enabled = true`：
+
+| 技能 | 接什么 | 验收断言 |
+|---|---|---|
+| 监视 | `OverwatchModule.OverwatchAction`（内部类） | 全 AP 付清 + 结束回合（R-32） |
+| 主武器开火 | `AttackAction` | 见 UI-06 |
+| 近战砍击 | `AttackAction`（`weapon.kind == melee`，R-11 无视掩体/LoS） | 相邻 8 格可打、掩体不生效 |
+| 换弹 | `ReloadAction` | 1 AP、**不结束回合**（R-39）；满匣/近战拒绝且不白花 AP |
+| 等待 | `session.wait_current()` | 0 AP、推到本大回合轴末（R-28） |
+| 结束回合 | `session.end_turn()` | 单位回合结束、行动轴前进 |
+
+### M3 · 信息可读
+
+#### UI-09 上方角色栏 `TopBar` · P1 · core 改动：无
+
+- **交付物**：`avatar_slot.gd`（三张不同尺寸头像框归一化到同一槽位）+ `bar_widget.gd`（HP 绿 / WILL 黄 + 黑边白字 `当前/最大`）
+- **难点**：三套 avatar_frame 尺寸 244/172/192 各不相同 → 槽位尺寸固定，内部按各自比例缩放并留 inset；
+  「量表与头像框结合处做遮挡」用 `clip_children`（或 `CanvasGroup`）+ 一层遮挡图形
+- **验收**：断言 `bar_widget.set_values(hp, max, will, will_max)` 的填充比例正确；截图确认量表不溢出框外
+
+#### UI-10 右方信息面板 `InfoPanel`（基础版）· P1 · core 改动：无
+
+- **内容**：当前角色状态（HP/WILL/AP/武器/护甲/Hediff）/ 选中敌人状态 / 两段推导（我打他、他打我）
+- **只读**：全部走 `UnitState` 的 getter 与 `VolleyPreview`
+- **验收**：断言面板文本包含 HP/WILL/AP/武器 id；选中敌人时两段推导同时出现；Hediff 列表显示剩余回合（R-23）
+
+#### UI-11 公式每一项的来源标注 · **P2（用户已定延后）** · core 改动：**有（需登记）**
+
+- 用户 2026-11-21 裁决：「等到做到此处再扩展，登记进 TASKS.md」→ 已登记为 **T-112**
+- 需要给 `VolleyPreview` 增加「来源元数据」（哪一格掩体、DEF 原值、武器穿透值），
+  属于 `core/` 改动 → 开工前在此登记并说明依赖边
+- 本轮只做 UI-10 的「数值分项显示」，不做「点击查看来源」
+
+### M4 · 反馈与节奏
+
+#### UI-12 伤害飘字 + 命中反馈 · P2 · core 改动：无
+`FxLayer` 消费 `BattleEvent.DAMAGE_DEALT / UNIT_DOWNED / ARMOR_PIERCED` 播飘字与命中标记。
+**逻辑层不 await**（A-05）；表现层可 await。验收：断言「0 伤害不发飘字」（R-05：0 伤害不算受伤事件）。
+
+#### UI-13 行动轴条 `TurnOrderBar` · P2 · core 改动：无
+只读 `TurnManager` 的行动轴。**只读**——行动轴所有权在 `TurnManager`（A-17）。
+验收：断言渲出的顺序 = `TurnOrder` 给出的顺序（MOTIVE 降序 → 我方优先 → ID 升序，R-30）。
+
+#### UI-14 回合/阶段横幅 · P3 · core 改动：无
+消费 `ROUND_START` / `TURN_START` 播横幅。
+
+### M5 · 素材接入（可独立推进，不阻塞操作）
+
+| # | 任务 | 优先级 | 关键事实 / 验收 |
+|---|---|---|---|
+| UI-15 | 地形 32×32 化 | P2 | 新增 31 张地表图（512/1024）→ 32×32（R-42）；建「贴图名 → CellKind」映射表供 `TileMapBoardBuilder` 扩展 |
+| UI-16 | 掩体 / 家具 / 植物切分 | P2 | **阻塞于图集行列数确认**（§8 未决 1）；家具按 0.5× 得 32 网格尺寸 |
+| UI-17 | 小人分层拼装 | P3 | body/hair/head/apparel 128×128 叠加，显示 scale ≈0.25；**R-42 不适用**（§3 提醒 ③） |
+| UI-18 | 子弹贴图 | P2 | projectile 18 张 64×64 → 显示 0.5× |
+| UI-19 | 状态指示器图标 | P3 | 128×128 → 显示 16~24px；**保留现状自绘符号作为兜底**（现已验收） |
+
+> M5 全部是**表现层替换**，不得改变任何逻辑判定。地形映射表变更后必须回归 `test_battle_board_builder`。
+
+### M6 · 缺失的技能（都要动 core，开工前先登记依赖边）
+
+| # | 任务 | 规则依据 | 现状 |
+|---|---|---|---|
+| UI-20 | 蹲伏 `CrouchAction` | R-26 | Hediff 数据已有（`crouch_shield.json` / `crouch_other.json`），**缺 Action** |
+| UI-21 | 协助撤退 `AssistRetreatAction` | R-17 | 只有规则文字；注意「永久离场但算存活」与 R-18 的区别 |
+| UI-22 | 副武器开火 | R-27 | 数据通道已有（`BattleScenario.side_weapon_of()`），缺「1 AP、不结束回合」的开火路径 |
+| UI-23 | 角色独有元素技能 | — | 图标 14 张已就位；**阻塞于 T-107**（技能修改三级属性的数据通道），且需要给 `data/units/*.json` 加 `element` 字段（见 §8 未决 3） |
+
+### UI-00 · 资源引用守护 ✅ **已完成（2026-11-21）** · P1
+
+**交付物**：`game/tests/test_resource_refs.gd`（**171** 项断言：169 条既有引用 + 新场景的 2 条）
+
+两条检查：
+1. 每个 `[ext_resource ... path="res://..."]` 指向的物理文件必须存在；
+2. 若该条目**声明了** uid，必须与磁盘真相一致（`.png.import` 的 `uid=` / `.gd.uid` sidecar / `.tres|.tscn` 头部 uid）。
+   未声明 uid 的条目按「纯路径」处理，恒为合法（A-25 推荐写法）。
+
+**实测结果**：扫描 41 个 `.tscn/.tres`、90 条 `ext_resource`，**发现并修掉 3 处既存失配**：
+
+| 文件 | 引用 | 修法 |
+|---|---|---|
+| `scenes/quantity_selector.tscn` | `example/images/P_Red03.png` | 去掉过期 uid → path-only |
+| `example/items/health_potion.tres` | 同上 | 同上 |
+| `example/items/gold_coin.tres` | `example/images/I_GoldCoin.png` | 同上 |
+
+> **踩的坑（重要）**：Godot 的 `RegEx` 默认**不是** multiline，而 `.import` 里的 `uid=` 不在首行。
+> 第一版正则少了 `(?m)`，导致「扫到 41 个文件、却一条 uid 都没真正校验」—— **测试假通过**。
+> 已写进测试注释里防止复发（CONVENTIONS §5.4「禁止假通过」）。
+
+**关于 `battle_tileset.tres` 的 uid**：该文件由编辑器保存，uid 与磁盘 `.import` 自洽，
+**无需**手工改成 path-only —— 手工去掉后，编辑器下次保存又会写回来，属于无效改动。
+真正的长期保障是上面这个测试 + A-25 的「手写只写路径」纪律。
+
+---
+
+## 5. 技能栏接线表（10 项，本文档生效后的唯一口径）
+
+| # | 图标 | 技能 | 逻辑层 | 初始状态 | 任务 |
+|---|---|---|---|---|---|
+| 1 | `move.png` (85×67) | 移动 | `MoveAction` ✅ | **可用**（UI-04 后） | UI-04 |
+| 2 | `overwatch.png` (64×64) | 监视 | `OverwatchModule.OverwatchAction` ✅ | **可用** | UI-08 |
+| 3 | `main_weapon_fire.png` (64×64) | 主武器射击 | `AttackAction` ✅ | **可用** | UI-06 |
+| 4 | `sub_weapon_fire.png` (64×64) | 副武器射击 | ❌ 无 | 置灰 | UI-22 |
+| 5 | `melee_fire.png` (64×64) | 近战砍击 | `AttackAction`(melee) ✅ | **可用**（未装备近战则隐藏） | UI-08 |
+| 6 | `squatdown.png` (81×81) | 蹲伏 | ❌ 无 Action | 置灰 | UI-20 |
+| 7 | `wait.png` (64×64) | 等待 | `wait_current()` ✅ | **可用** | UI-08 |
+| 8 | `emergent_medical.png` (64×64) | 救援倒地友军 | ❌ 无 Action | 置灰 | UI-21 |
+| 9 | `reload.png` (48×48) | 换弹 | `ReloadAction` ✅ | **可用** | UI-08 |
+| 10 | **无素材** | 结束回合 / 放弃剩余 AP | `end_turn()` ✅ | **可用** | UI-08（图标见 §8 未决 2） |
+
+**终态断言**：**7 可用 / 3 置灰** —— 置灰 = 第 4（副武器）、第 6（蹲伏）、第 8（救援）；
+第 10 项「结束回合」可用但**没有图标素材**（§8 未决 2），UI-07 先用文字按钮占位。
+
+---
+
+## 6. 素材处理子方案（M5 通用流程）
+
+固定五步，**每步都要能在编辑器里眼看确认**：
+
+1. **量规格**：先用 Pillow 量原图尺寸与 alpha 包围盒，写进本文档 §3（已在做）
+2. **确认切分**：图集（wall）先确认行列数；非图集（家具/植物）整体处理
+3. **缩放对齐**：目标 32 网格 → 家具 0.5×、植物 0.5×、花草已达标；**小人例外**（§3 提醒 ③）
+4. **命名映射**：`<原图名> → <用途>`，地形映射表集中在一个常量文件里（禁止散落在场景）
+5. **导入设置**：贴图 Filter = **Nearest**（CONVENTIONS §9.2）；**导入设置由你在编辑器里确认**，
+   Agent 不擅自写导入代码（AGENTS §6）
+
+---
+
+## 7. 本文档范围外（别顺手做）
+
+- 叙事台词气泡的**逻辑**（T-003；本专题只建 `BubbleLayer` 空节点）
+- 存档 / 读档 / 选关 / 装备与背包 UI 接入
+- 元素技能系统本身（等 T-107）
+- 连击挂起流程（T-106）、治疗（T-108）、护具加成（T-109）
+- 音频
+- 动画打磨（不加粒子、不调曲线，先保证「能操作、看得懂」）
+
+---
+
+## 8. 风险与未决（**需要你拍板**）
+
+| # | 未决项 | 为什么必须你定 | 阻塞 |
+|---|---|---|---|
+| 1 | `ui/wall` 图集的**行列数** | 320×320 可能是 4×4×80 或 5×5×64；640×640 可能是 4×4×160 或 8×8×80 —— **尺寸无法唯一确定** | UI-16 |
+| 2 | 「结束回合 / 放弃剩余 AP」**没有图标素材** | R-28 明确要求它出现在技能栏，但 9 个通用图标里没有它 | UI-07 / UI-08 |
+| 3 | 角色是否需要 `element` 字段 | UI 文档要求「同元素共享一套独有技能图标」，但 `data/units/*.json` 没有元素字段 | UI-23 |
+| 4 | 小人：继续自绘圆点，还是换分层精灵？ | 分层精灵工作量最大且**不改善操作体验**；建议排到最后 | UI-17 |
+| 5 | ~~是否新建正式 `battle_scene.tscn`~~ | **已决（2026-11-21）**：新建 `scenes/battle/battle_scene_innertest.tscn` 作为正式测试场景；`battle_3v3.tscn` 保留为「AI 对 AI 回归演示」。见 **A-28** | ✅ 已解决 |
+
+> 建议：第 5 项优先定。若沿用 `battle_3v3.tscn`，M1~M4 直接改它；
+> 若新建正式场景，先把场景树按 §1 建好，再把演示场景留作 AI 回归用例。
+
+---
+
+## 9. 与其它文档的关系
+
+| 文档 | 关系 |
+|---|---|
+| [TASKS.md](../20261121_1452/TASKS.md) | `T-002` 在本文件被拆为 `UI-01~UI-14`；新增 `T-112`（公式来源标注） |
+| [DECISIONS.md](../20261121_1452/DECISIONS.md) | 本轮新增 **A-26**（三栏归 BattleHUD，§4.2 唯一准绳）、**A-27**（技能栏先摆齐后接线） |
+| [CONVENTIONS.md](../20261121_1452/CONVENTIONS.md) | §4.2 场景树、§9.2 像素约定、§9.4 Godot 4.7 API 坑 |
+| [玩家操控UI.md](../玩家操控UI.md) | 上游需求；其中「三栏布局」按 A-26 映射进 BattleHUD |
+| [RULE.md](../20261121_1452/RULE.md) | 所有 R-xx 的详细数值 |
+
+---
+
+## 10. 验收总则（每步都要回答）
+
+1. **能跑**：`--headless --quit-after 60` 无脚本错误。
+2. **能测**：新增表现层逻辑必须有 headless 断言（CONVENTIONS §9.6）。
+3. **不脏**：本次改动涉及哪些依赖边，方向是否仍是 `ui → core → systems → shared`，反向边 = 0。
+4. **不假装**：不得以「代码看起来对」代替实际运行；截图 + 断言二者至少各一。

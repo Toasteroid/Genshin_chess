@@ -335,3 +335,113 @@ AI 只读状态、只出决策，绝不修改 `UnitState` / `GridState`。
 ### A-25 版本管理方式
 Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才提交」**，一个批次一个 commit；
 基线标签 `v0.1.0-combat-core`。生成 `.tres` 时**只写路径不写 uid**（纹理重新导入会换 uid）。
+
+---
+
+## 四、第四轮新增结论（2026-11-21 战斗界面专题开工）
+
+> 本轮起点：用户提供 `doc/玩家操控UI.md`（战斗界面需求），要求先拆解、不要直接写代码。
+> 拆解产出：`doc/战斗部分专题/TASKS_BATTLE.md`。
+
+### A-26 三栏布局归 BattleHUD，CONVENTIONS §4.2 是唯一准绳
+用户原话：「上方角色栏 / 下方技能栏 / 右方信息栏，本质上都是在 BattleHUD 这一层。
+以 CONVENTIONS.md §4.2（上一轮结果）为唯一准绳，目前的需求向里面映射。」
+
+因此：
+- **不新增**并列的顶层场景结构；三栏一律是 `BattleHUD` 的子节点（`TopBar` / `SkillBar` / `InfoPanel`）。
+- 上一轮已定的 `BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `TurnOrderBar` **全部保留**，
+  UI 文档没提到的（如 `TurnOrderBar`）不得因为「文档没写」而删除。
+- `Terrain`（美术像素）与 `BoardView`（逻辑高亮）是两个节点，地形判定仍只读 `GridState`（R-43）。
+- **行动轴（`TurnOrderBar`）在左侧、纵向排列**，宽度取右侧 `InfoPanel` 的一半（420 → 210），
+  不横跨顶部；四条边栏统一避让 `TopBar`(120) 与 `SkillBar`(110)。（用户 2026-11-21 指定）
+
+### A-27 技能栏「先摆齐、后接线」
+用户确认：「先摆齐但置灰（不可用状态），留好接口，随后再补代码。」
+
+因此：
+- 技能图标**先按完整列表摆出来**，未实现的一律 `disabled`；
+- **置灰点击必须打日志说明缺哪个 Action / 指向哪个任务编号**，禁止静默失败；
+- 技能 → 图标 → 可用性 → 缺失原因的映射**只在一个地方声明**（`ui/battle/skill_catalog.gd`），
+  禁止把技能信息硬编码进按钮节点或场景（AGENTS §8.6）。
+
+### A-28 正式测试场景 = `battle_scene_innertest.tscn`
+用户确认：「新建正式的 `battle_scene_innertest.tscn`，作为测试用场景。」
+
+- 战斗界面的正式场景是 `scenes/battle/battle_scene_innertest.tscn`，节点形状按 **A-26** 落地：
+  `Terrain` / `BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `BattleHUD{TopBar, SkillBar,
+  InfoPanel, TurnOrderBar}` + `Camera2D`。
+- `scenes/battle/battle_3v3.tscn` **保留**，但降级为「AI 对 AI 的回归演示」——
+  它的 `[Battle3v3] 结束: defeat, 回合 6` 是既得结果，用于每次改动后的端到端回归。
+- `scenes/battle/tilemap_lab.tscn` 保留为手绘地形的实验/参考场景。
+- M1~M4 的 UI 任务**一律改 `battle_scene_innertest.tscn`**，不再往演示场景里堆功能。
+
+### A-29 ~~示例背包包的两个 Autoload 例外~~（**已撤销**）+ 用信号打断解析环（结论保留）
+
+> **2026-11-21 后续**：该示例包（138 个文件）已整体移出 `game/` 到 `_vendor/inventory_pack/`，
+> **Autoload 例外全部撤销**，项目回到「自身零 Autoload」。
+> 下面的「信号打断解析环」结论**仍然有效**，作为将来做背包系统时的设计参考。
+
+**背景**：`scripts/inventory` / `itemization` / `tooltip` / `vendor` / `equipment` 这套示例包在 Godot 4.7 下
+整体编译失败（先表现为 `QuantitySelector.gd` 加载失败）。根因有两个：
+① `AffixPool` 被按类名静态调用实例方法；② `InventorySystem` ↔ `ItemTooltip` 互相以类名调用，形成解析环。
+
+**用户裁决（2026-11-21）**：
+> 「把相互调用改成信号/中介（InventorySystem 发信号，由场景层转给 ItemTooltip）。
+> 对于明确的上下级或兄弟关系，优先用信号反转依赖或父节点中介；
+> 对于跨系统的全局通信，则升级到 AutoLoad 事件总线。同时留意不要制造出信号循环。」
+
+**落地方式**：
+1. `AffixPool` → **静态 + 懒加载**，保留 `extends Node` 与 `@export`，`affix_pool.tscn` 仍合法。
+2. `InventorySystem` 新增 `signal tooltip_requested(InventoryItem)` / `signal tooltip_dismissed`，
+   `on_item_hover()` 只发信号，**不再引用 `ItemTooltip`**（依赖反转）。
+3. `ItemTooltip` 在 `_ready()` 里按节点路径订阅这两个信号（不是静态调用）。
+4. 两者都**注册为 Autoload** —— 因为包里约 80 处调用点以类名直接调用 `InventorySystem.xxx()`，
+   且这些脚本都没有 `class_name`，原设计就是全局单例。**这是白名单例外，已在 ARCHITECTURE §7 登记。**
+5. 信号只走**一个方向**（`InventorySystem → 订阅者`），没有回连，**无信号环**。
+
+**已知副作用**：headless 退出时资源未释放诊断从 2 涨到 5 / 18 实例；不影响运行，登记在 ARCHITECTURE §7.1。
+
+**踩的坑**：`Engine.get_singleton("Xxx")` **查不到 Autoload**（它只返回引擎内建单例），
+判断 Autoload 是否存在必须用 `get_node_or_null("/root/Xxx")`。
+
+### A-30 依赖方向的五条硬规则（用户 2026-11-21 给定）+ 本轮落地情况
+
+用户原话：
+> 「局部关系优先用父节点中介或信号反转，AutoLoad 留给跨场景、全局广播；
+> AutoLoad 里只放事件总线/服务入口，不要塞游戏状态；
+> 连接信号时检查 is_connected，节点退出时断开；
+> 用类型化信号或明确的事件名，避免总线变成“什么都能调”的上帝对象；
+> 保证事件流单向，或在环路中设终止条件。」
+> 「最好的解决方案是显式注入或信号解耦，让 InventoryModel 根本不需要去场景树里找 QuantitySelector。
+> 咱们现在真的处在项目早期，不能给后期挖坑了。」
+
+> **2026-11-21 后续**：执行这套设计的示例代码已随包移出 `game/`（存档补丁 `_decoupling_work.patch`），
+> 因此「已落地」指的是**设计被验证过**（28 项场景断言曾全绿），而不是项目里还留着这些文件。
+> **五条规则本身继续生效**，将来任何背包/UI/服务接线都按它执行。
+
+**本轮验证过的落地**（对应 TASKS D-916，代码已随包移出）：
+
+1. **`InventoryModel` 不再认识任何 UI**：删掉 `_quantity_selector` 字段与
+   `get_tree().get_first_node_in_group("QuantitySelector")`（同时修掉 AGENTS §8.1 的反向依赖
+   与 §8.4 的隐式查找）。拆堆叠 / 商店购买改为：
+   `signal split_requested(item: Item)` / `signal purchase_requested(item: Item)` →
+   界面层中介 → `model.resolve_quantity(q)` 回填。子类用 `_request_quantity_prompt()` /
+   `_apply_quantity()` 两个钩子定制，不出现 `if 商店 then ...` 这种分支。
+2. **未决请求的状态归模型所有**：原来用「选择器是否 visible」当状态位（状态存在 UI 里），
+   现在模型自己记 `_pending_quantity_item`，因此**没有 UI 也能正确拒绝重复请求**。
+3. **`QuantityPrompt`（界面层中介）**：实例化数量对话框、接线、回填、退出时断开；
+   通过 `bind_registry(InventorySystem)` 借助 `inventory_registered/unregistered` 自动接管
+   全部库存，不再逐个 id 猜、也不遍历场景树。
+4. **`ItemTooltip` 撤出 Autoload**：它是界面部件（持有 `_current_item` 状态），不是服务入口。
+   改由 `ExampleShowcase`（界面层父节点）实例化并订阅 `InventorySystem` 的两个信号，
+   `_exit_tree()` 里断开。`ItemTooltip` 自己**不再找**任何全局单例。
+
+**为什么 `InventorySystem` 仍留在 Autoload**：包内约 80 处调用点以全局标识符直接调用它，
+且这些脚本都没有 `class_name`，原设计即全局服务。它属于「服务入口」范畴，
+但**确实还持有库存/物品/手持物品等状态** → 已作为遗留问题登记在 ARCHITECTURE §7.1，
+将来要改必须单独立项（80 处调用点）。
+
+**本轮踩到的新约束（影响可测试性）**：在 `-s` 脚本模式下，Autoload 的全局标识符
+**在解析期不可见**。任何引用 Autoload 标识符的模块（例如 `InventoryModel`）在 `-s` 测试里
+会直接编译失败。因此这类模块只能用**场景测试**跑（见 CONVENTIONS §5.5）。
+这本身也是「别把状态塞进 Autoload」的一个实证理由。

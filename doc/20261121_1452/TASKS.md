@@ -1,15 +1,17 @@
 # TASKS.md — 任务看板
 
-> 更新时间：**2026-11-21（第二轮收尾）**
+> 更新时间：**2026-11-21（第四轮：战斗界面专题拆解）**
 > 状态定义：
 > - **DONE** — 已完成且通过验证
 > - **DOING** — 正在进行
 > - **TODO** — 已确认要做，未开始
 > - **BLOCKED** — 被某个未决问题卡住（必须写明卡在哪）
 >
-> 当前：**DOING = T-002 收尾（玩家操作）** —— 手绘地图、地图→棋盘、3v3 自动演示均已完成；
-> 下一步做「选中 / 移动范围 / 目标选择 / 技能栏」。历史记录（本轮起点）：
-> [教程_TileMap入门.md](教程_TileMap入门.md)），完成后 Agent 接手正式 BattleScene。
+> 当前：**DOING = T-002 收尾（玩家操作）**。
+> 该任务已拆解为战斗界面专题的 `UI-01 ~ UI-14`，逐条执行、逐条验收，
+> 拆解与验收口径见 **[doc/战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md)**。
+> 上游需求：[玩家操控UI.md](../玩家操控UI.md)；
+> 布局准绳：[CONVENTIONS.md §4.2](CONVENTIONS.md) + **A-26**。
 
 ---
 
@@ -57,11 +59,32 @@
 
 ---
 
+### 阶段 10：第四轮（战斗界面专题开工）
+
+| # | 任务 | 产出 | 断言 | 状态 |
+|---|---|---|---|---|
+| D-908 | **UI-00 资源引用守护**（技术债） | `tests/test_resource_refs.gd`；修掉 3 处既存 uid 失配（`quantity_selector.tscn` / `health_potion.tres` / `gold_coin.tres` 改 path-only） | 171 | ✅ |
+| D-909 | **正式测试场景骨架**（A-28） | `scenes/battle/battle_scene_innertest.tscn` + `ui/battle/battle_scene_innertest.gd`：A-26 场景树落地 + 节点自检 + 棋盘读出校验 | — | ✅ |
+| D-910 | **素材第一批：直接放缩** | 189 个 png → `game/assets/scaled/`（equipment 30 / projectile 18 / plant 55 / furniture 46 / game_char 9 / tiles 31），原图未动 | — | ✅ |
+| D-911 | **素材第二批：家具裁边 + 定尺寸** | 46 个家具在 `scaled/` 中重做：alpha bbox 裁四周透明边 → 按用户尺寸表拉伸（32×32 / 32×64 / 64×32 / 64×64）；朝向由裁剪后宽高比决定 | — | ✅ |
+| D-912 | **行动轴改左侧纵向** | `battle_scene_innertest.tscn` 的 `TurnOrderBar`：宽 210（右侧一半）、纵向满高，避让上下栏 | — | ✅ |
+> **D-913 ~ D-916 说明（2026-11-21 后续）**：这四条修的都是**素材包自带的示例工程**。
+> 该工程已整体移出 `game/` 到 `_vendor/inventory_pack/`（`ARCHITECTURE §7.2`），
+> 代码改动与验证结论**存档在 `_vendor/inventory_pack/_decoupling_work.patch`**，
+> 不再出现在本项目里。保留记录是为了将来重做背包系统时不必重新踩坑。
+
+| D-913 | **修复示例包在 Godot 4.7 的编译失败** | `AffixPool` 改为 static + 懒加载（3 处调用方按类名静态调用，4.7 禁止）；`scenes/quantity_selector.tscn`、`scenes/affix_pool.tscn` 现已 0 错误 | — | ✅ |
+| D-914 | **打断 `InventorySystem` ↔ `ItemTooltip` 解析环**（T-113，A-29） | `InventorySystem` 改为发 `tooltip_requested`/`tooltip_dismissed` 信号、不再引用 `ItemTooltip`；`ItemTooltip` 订阅信号；`PriceSection` 补 vendor/player_inventory 空引用防护；两者按包的原意注册 Autoload（ARCHITECTURE §7.1 登记） | — | ✅ |
+| D-915 | **长桌族改 3 格** | 11 个长桌基名（24 个文件）从 2 格改为 `96×32`/`32×96`；`tableshort` 保持 32×32 | — | ✅ |
+| D-916 | **数量确认彻底解耦**（A-30） | `InventoryModel` 删除 `_quantity_selector` 与 group 查找，改为 `split_requested`/`purchase_requested` 信号 + `resolve_quantity()`；新增界面层中介 `QuantityPrompt`；`VendorInventory` 改用 `_request_quantity_prompt`/`_apply_quantity` 钩子（顺手修 `_quick_buy` 不复位）；`ItemTooltip` 撤出 Autoload 改由 `ExampleShowcase` 接线并 `_exit_tree` 断开；新增场景测试 `tests/inventory_quantity_flow.tscn` | 28 | ✅ |
+
+> 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
+
 ## DOING
 
 | # | 任务 | 卡在哪 | 下一步 |
 |---|---|---|---|
-| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈 |
+| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle_scene_innertest.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
 | T-002a | 手绘地图 → 逻辑棋盘 | ✅ 完成 | `TileMapBoardBuilder`：TileMapLayer 一次性读成 GridState（贴图名映射 + 负坐标平移），`test_battle_board_builder` 18 项 |
 | T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（defeat），单位/血条/倒地/阵亡/HUD 均可见 |
 
@@ -82,6 +105,8 @@
 | T-109 | 护具与武器的实际加成 | 中 | `assign_equipment` 只存 id，没有把护具的 DEF/ARMOR 折进 `AttributeSet` |
 | T-110 | **AI v2** | 中 | v1 已跑通；v2 方向：掩体偏好权重、换弹时机、副武器、连击、按角色配置装配反应模块 |
 | T-111 | AI 的「移动后开火」组合 | 低 | v1 是「能打就打、打不到才移动」，没有「为了更好的射击位置放弃当前这次射击」的评估 |
+| T-112 | **命中/伤害公式的「逐项来源标注」** | 中 | 用户 2026-11-21 确认**延后**：右栏要求「公式每一项都可点击查看来源」，现在 `VolleyPreview` 只有数值（`hit_chance/evasion/range_multiplier/damage_per_hit/armor_snapshot`），缺「哪一格掩体、DEF 原值、武器穿透值」这类来源元数据。扩展 `VolleyPreview` 属于 `core/` 改动，开工前须登记依赖边。对应 TASKS_BATTLE 的 **UI-11** |
+| ~~T-114~~ | **示例演示场景装配缺口** | — | **已作废（2026-11-21）**：示例工程整体移出 `game/` 到 `_vendor/inventory_pack/`（ARCHITECTURE §7.2），演示场景不再维护 |
 
 ---
 

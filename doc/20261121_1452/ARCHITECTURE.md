@@ -222,18 +222,19 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/core/` | 25 个战斗文件 + 2 个既有文件 | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
-| `scripts/ui/` | 既有 8 个 | 欢迎页 / 首页 / 存档页 / 设置页（**未接入战斗**） |
-| `scripts/inventory|itemization|tooltip|equipment|vendor/` | 既有（美术资源包自带） | 与战斗无关，暂未接入 |
-| `tests/` | 17 个文件 | headless 断言套件 |
+| `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
+| ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
+| `tests/` | 19 个文件 | headless 断言套件（867 项断言，全部是 `-s` 脚本测试） |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
-| `data/battles/` | `skirmish_3v3.json` | 战斗场景配置（新增） |
+| `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
 | `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
 | `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
 | `data/units/` | `layla.json` | 单位配置示例 |
-| `scenes/` | 仅 `scenes/ui/*` | **尚无战斗场景**（T-002 进行中） |
+| `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地最小可用版（T-002 进行中） |
 
-**目前没有任何 `.tscn` 引用战斗脚本** —— 战斗核心是纯逻辑，可在 headless 下完整运行。
+**战斗场景（`scenes/battle/battle_3v3.tscn`）已引用 `ui/battle/*` 脚本**，
+但战斗核心本身仍是纯逻辑 —— 全部 19 个套件都能在没有窗口的 headless 下跑完。
 
 ### 6.1 第二轮新增模块（寻路 / 装配 / AI / 倒地）
 
@@ -254,15 +255,58 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 
 ## 7. Autoload
 
-当前 `project.godot` 的 autoload 只有：
+当前 `project.godot` 的 autoload：
 
-| 名称 | 用途 | 是否允许 |
-|---|---|---|
-| `BetterTerrain` | 第三方地形插件 | 插件自带 |
-| `_mcp_game_helper` | godot_ai 插件运行时 | 插件自带 |
+| 名称 | 用途 | 来源 | 是否允许 |
+|---|---|---|---|
+| `BetterTerrain` | 第三方地形插件 | 插件自带 | ✅ |
+| `_mcp_game_helper` | godot_ai 插件运行时 | 插件自带 | ✅ |
 
-**项目自己尚未新增任何 Autoload。** 按 `AGENTS.md` §8.5 白名单，后续最多允许新增
-`EventBus`、`GameState`、配置加载器三类，且必须在此表登记。
+**项目自身没有任何 Autoload。**（`InventorySystem` 曾作为白名单例外注册过一轮，
+随示例包整体移出 `game/` 已于 2026-11-21 撤销；详见 §7.2。）
+
+### 7.1 ~~关于白名单的两条例外~~（已撤销，保留为记录）
+
+`AGENTS.md` §8.5 的白名单是 `EventBus` / `GameState` / 配置加载器。
+本轮为修复示例包在 Godot 4.7 下的编译失败，新增了 **2 个白名单外 Autoload**，理由如下：
+
+1. **不是「图省事」塞进去的**：这个包的 `InventoryModel` / `EquipmentModel` / `VendorInventory` /
+   `ExampleShowcase` / `ExamplePlayer` / 各 `TooltipSection` 共**约 80 处**以类名直接调用
+   `InventorySystem.xxx()`。这些脚本**都没有 `class_name`** —— 说明原设计就是把这套东西做成
+   Autoload 单例。不注册 Autoload，就必须改写这 80 处调用（改动面远超本次任务）。
+2. **与 UI 的边已经用信号断开**（A-30 后进一步收敛）：`InventorySystem` 不再引用 `ItemTooltip`，
+   改为发 `tooltip_requested` / `tooltip_dismissed`；**订阅方是界面层中介**（`ExampleShowcase`），
+   不是 Autoload。剩下的单向依赖只有 `界面 → InventorySystem`（只读查询），**无环、无信号回连**。
+
+**副作用（已知，可接受）**：headless 退出时会多报 `ObjectDB instances were leaked at exit`
+与 `resources still in use`（数值从 2 涨到 5 / 18 实例），这是 Autoload 常驻对象在退出时未释放的
+诊断信息，不影响运行。
+
+### 7.2 示例背包工程已整体移出 `game/`（2026-11-21）
+
+**决定**：素材包附带的 `example/` + `scripts/{inventory,itemization,tooltip,equipment,vendor}`
++ `scenes/` 根下 6 个 `.tscn` 共 **138 个文件 / 0.18 MB**，整体搬到 `_vendor/inventory_pack/`。
+
+**依据（实测，不是估计）**：
+
+| 检查 | 结果 |
+|---|---|
+| 游戏本体场景（`scenes/ui/*`、`scenes/battle/*`）引用 | **0 处** |
+| 战斗核心（`core/`、`systems/`、`ui/battle/`、`shared/`）引用 | **0 处** |
+| 包外唯一触点 | 只有我们自己加的 `project.godot` Autoload 行（已删） |
+
+**处置**：
+- `_vendor/` 已写入 `.gitignore` → **不进版本库、不进 `res://` 扫描范围**；
+- 上一轮对该包的架构改造（信号解耦 + `QuantityPrompt` 中介 + 场景测试）**存档为**
+  `_vendor/inventory_pack/_decoupling_work.patch`（21 KB），将来真要重做背包时可复用思路与代码；
+- 3 处「过期 uid → path-only」的修复随包一起移出，资源守护测试相应地从约 170 项降到 86 项。
+
+**结论**：这个包属于「素材来源里的示例工程」，**不是本项目的代码**，也不该有项目级全局。
+将来真要做背包/装备 UI 时，按 A-30 的原则**重新设计**（服务入口 + 显式注入），
+而不是把这份 demo 改造成生产代码。
+
+后续若要清理，方向是把这类「系统级全局」收敛进一个 `EventBus` + 显式注入，
+但那属于跨模块重构，必须先立项再动（AGENTS §8.8）。
 
 ---
 

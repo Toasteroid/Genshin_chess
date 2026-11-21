@@ -46,13 +46,18 @@
 ### 2.2 硬指标
 
 ```
-测试套件：18 个
-断言总数：781 项，全部通过
+测试套件：19 个（全部为 -s 脚本套件）
+断言总数：867 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：53 个（shared 3 / systems/combat 14 / systems/rng 1 / core 25 / core/ai 6 / ui/battle 4）
-测试脚本：18 个
-数据文件：13 个（combat 1 / ai 1 / battles 1 / weapons 5 / hediffs 4 / units 1）
+战斗相关脚本：54 个（shared 3 / systems/combat 14 / systems/rng 1 / core 25 / core/ai 6 / ui/battle 5）
+测试脚本：19 个
+数据文件：14 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 1）
 ```
+
+> **第四轮增量（2026-11-21，战斗界面专题开工）**：
+> 套件 18 → **19**（新增 `test_resource_refs` **171** 项，UI-00 资源引用守护），
+> 断言 781 → **952**；新增 `scenes/battle/battle_scene_innertest.tscn`（A-28）+ `ui/battle/battle_scene_innertest.gd`；
+> 素材第一批「直接放缩」产出 189 个 png 到 `game/assets/scaled/`（原图未动）。
 
 ### 2.3 能做什么 / 不能做什么
 
@@ -152,13 +157,14 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 17 个套件
+# 跑全部 19 个套件（952 项断言）
 foreach ($t in @('test_combat_formulas','test_combat_rules','test_core_rules',
                  'test_grid_and_targeting','test_attributes_and_rng','test_hediff_and_unit',
                  'test_attack_resolver','test_battle_director','test_reaction_modules',
                  'test_turn_manager','test_battle_session','test_battle_pathfinder',
                  'test_battle_scenario','test_action_costs','test_ai_brain',
-                 'test_battle_ai_3v3','test_downed_timer')) {
+                 'test_battle_ai_3v3','test_downed_timer','test_battle_board_builder',
+                 'test_resource_refs')) {
     & $godot --headless --path $proj -s "res://tests/$t.gd" | Select-String '检查|FAIL'
 }
 
@@ -169,5 +175,7 @@ foreach ($t in @('test_combat_formulas','test_combat_rules','test_core_rules',
 & $godot --headless --path $proj --quit-after 60
 ```
 
-> **主场景启动时会打印 `resources still in use` 与 `ObjectDB instances leaked` 警告 ——
-> 这是欢迎页背景音乐在 headless 下未干净释放的既有现象，与战斗核心无关，不要当成回归。**
+> **主场景启动时会打印 `2 resources still in use` 的警告 —— 这是欢迎页背景音乐在 headless 下
+> 未干净释放的既有现象，与战斗核心无关，不要当成回归。**
+>
+> 项目自身**没有任何 Autoload**（示例背包包已整体移出 `game/`，ARCHITECTURE §7.2）。
