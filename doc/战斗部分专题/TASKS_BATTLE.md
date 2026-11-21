@@ -213,7 +213,7 @@ roughhewnrock / roughstone —— 你手绘地图正在用它们，不碰）+ `t
 
 | 分组 | 数量 | 处理 | 结果 |
 |---|---|---|---|
-| `avatar_frame_{shield,strike,support}` | 3 | **归一化为 256×256**（UI-09，2026-11-21） | 原图仍在 `button/` 未动；归一化副本进 `avatar/normalized/` |
+| `avatar_frame_{shield,strike,support}` | 3 | **就地覆盖为 256×256**（UI-09） | 原图（244/172/192）备份到 `_vendor/originals/ui/button/`（gitignore） |
 | `avatar_pic/*`（6 张大头照） | 6 | **就地覆盖为 256×256**（UI-09） | 原图（258~768）备份到 `_vendor/originals/ui/avatar/avatar_pic/`（gitignore） |
 | `avatar/full_pic_in_scenerio/*`（6 张完整立绘） | 6 | **不处理，仅入库** | 最大 7200×3600 / 约 50.8MB；留给角色详情/选人界面 |
 | `HPBar` / `_Boss` / `_Elite` / `_Inscribe` | 4 | **不压缩** | 256×24 / 160×44 / 320×48 / 510×48 原样保留 |
@@ -881,7 +881,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 
 | 类别 | 归一化后 |
 |---|---|
-| 头像框 | `avatar_frame_shield.png` / `avatar_frame_strike.png` / `avatar_frame_support.png`（各 256×256，在 `avatar/normalized/`） |
+| 头像框 | `avatar_frame_shield.png` / `avatar_frame_strike.png` / `avatar_frame_support.png`（各 256×256，**已覆盖回 `button/`**） |
 | 大头照 | `Layla-shield` / `Linnea-support` / `Nicole-shield` / `Sandrone-strike` / `Vesna-strike` / `Vodyanitsa-support`（各 256×256，**已覆盖回 `avatar/avatar_pic/`**，原图在 `_vendor/originals`） |
 
 **交付物**：
@@ -910,7 +910,12 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 - **完整立绘**（`full_pic_in_scenerio/`，最大 7200×3600）本轮**没有接入** —— 竖长立绘不适合塞进 120px 的顶栏，
   留给「角色详情 / 选人界面」；本轮只用大头照。
 - WILL 的满值目前没有单独接口，双条按 **100** 归一（R-19 的士气基准）；等 WILL 上限进数据后再改成读上限。
-- 头像框与双条的**遮挡目前靠布局叠加**（双条压在头像下层、左端内缩 10px），还不是真正的裁剪遮罩。
+- **头像框与双条**：靠**渲染顺序**实现真正遮挡（双条先加、头像后加 → 后加的兄弟在上层），
+  双条左端会被头像框实际挡住；配合大头照的裁剪窗口，框的透明内圈也不会漏出量条。
+- **大头照的遮罩是真裁剪**：`PortraitClip`（`clip_children = CLIP_CHILDREN_ONLY`）画一个圆角矩形定义形状，
+  大头照作为它的子节点 → 无论照片构图怎么偏、比例多怪，都只会在窗口内显示。
+- **WILL 满值**：本来就有接口 `UnitState.get_will_max()`（来自 `level1.WILL`，经属性聚合，可被 Hediff 改），
+  之前双条写死 100 是错的，已改为读该接口；WILL 文字现在是 `当前/满值`。
 
 ### M3 · 信息可读
 
