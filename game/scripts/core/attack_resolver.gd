@@ -14,6 +14,11 @@ extends RefCounted
 ##
 ## 连击（combo 特效）：任一发命中即授予一次免费射击机会。
 ## 本类不等待玩家输入：只把 combo_available 置位并返回，挂起由上层 BattleDirector 持有。
+##
+## 三个出口：
+##   resolve_volley()  真正开火（消耗随机数 / 弹药 / 修改状态）
+##   preview_volley()  预判（不消耗任何东西，供 AI 决策使用）
+##   两者共用同一条 _prepare() 链路 —— 否则 AI 就得复制一遍命中链，变成两份真相。
 
 
 class ShotResult extends RefCounted:
@@ -44,6 +49,49 @@ class VolleyResult extends RefCounted:
 	var rejected_reason: String = ""
 
 
+## 一次开火的「链路」：全部合法性与命中 / 伤害侧参数。
+## 抽出来的唯一目的：让「实际结算」与「AI 预判」调用同一份公式，改平衡不会有第二处要同步。
+class VolleyChain extends RefCounted:
+	var legal: bool = false
+	var reject_reason: String = ""
+	var definition: WeaponDefinition = null
+	var is_melee: bool = false
+	var distance: int = 0
+	var cover_bonus: float = 0.0
+	var evasion_multiplier: float = 1.0
+	var shot_chance: float = 0.0
+	var range_multiplier: float = 1.0
+	var armor_snapshot: float = 0.0
+	var damage_per_hit: float = 0.0
+	var shots: int = 0
+
+
+## 一次开火的预判结果。不消耗随机数、不消耗弹药、不修改任何状态。
+class VolleyPreview extends RefCounted:
+	var legal: bool = false
+	var reject_reason: String = ""
+	var distance: int = 0
+	var is_melee: bool = false
+	var shots: int = 0
+	var hit_chance: float = 0.0
+	var evasion: float = 0.0
+	var range_multiplier: float = 1.0
+	var damage_per_hit: float = 0.0
+	var armor_snapshot: float = 0.0
+
+	## 期望打掉的护盾量（护盾先承伤）
+	func expected_shield_damage(shield: float) -> float:
+		return minf(maxf(0.0, shield), expected_damage())
+
+	## 期望打到 HP 的量
+	func expected_hp_damage(shield: float) -> float:
+		return maxf(0.0, expected_damage() - maxf(0.0, shield))
+
+	## 期望总伤害（不分护盾 / HP）
+	func expected_damage() -> float:
+		return float(shots) * hit_chance * damage_per_hit
+
+
 ## 结算一次开火。所有入参都是具名的，返回 VolleyResult。
 static func resolve_volley(
 	attacker: UnitState,
@@ -59,96 +107,30 @@ static func resolve_volley(
 ) -> VolleyResult:
 	var result: VolleyResult = VolleyResult.new()
 
-	if weapon == null or weapon.definition == null:
-		result.rejected_reason = "no_weapon"
-		return result
-	var definition: WeaponDefinition = weapon.definition
-
-	if not attacker.is_active():
-		result.rejected_reason = "attacker_inactive"
-		return result
-	if not defender.can_be_targeted():
-		result.rejected_reason = "target_invalid"
-		return result
-	# 近战无视掩体与视线遮挡（Rimworld 口径，已确认）；远程才要求 LoS 可选中。
-	if not definition.is_melee():
-		if not CombatTargeting.can_be_targeted(attacker_cell, defender_cell, cell_kind_of, defender_is_exposed):
-			result.rejected_reason = "no_line_of_sight"
-			return result
-
-	var distance: int = 0
-	if definition.is_melee():
-		distance = BoardMetrics.chebyshev(attacker_cell, defender_cell)
-		if distance > 1:
-			result.rejected_reason = "out_of_range"
-			return result
-	else:
-		distance = BoardMetrics.euclidean_tiles(attacker_cell, defender_cell)
-		if distance > definition.max_range:
-			result.rejected_reason = "out_of_range"
-			return result
-
-	if weapon.available_shots() <= 0:
-		result.rejected_reason = "no_ammo"
-		return result
-
-	# ---- 命中侧的固定上下文
-	# 近战不看掩体（Rimworld 口径）：掩体加成恒为 0。
-	var cover_bonus: float = 0.0
-	if not definition.is_melee():
-		cover_bonus = CombatTargeting.cover_bonus(
-			attacker_cell, defender_cell, cell_kind_of, defender_is_exposed,
-			balance.cover_full, balance.cover_half
-		)
-	var evasion_multiplier: float = CombatEvasion.evasion_multiplier(
-		defender.attributes.get_final(AttributeSet.DEF),
-		cover_bonus,
-		definition.def_pen,
-		balance.defense_softness,
-		balance.evasion_min,
-		balance.evasion_max
+	var chain: VolleyChain = _prepare(
+		attacker, defender, weapon,
+		attacker_cell, defender_cell, defender_is_exposed,
+		cell_kind_of, balance
 	)
-	var shot_chance: float = 0.0
-	var range_multiplier: float = 1.0
-	if definition.is_melee():
-		shot_chance = CombatHitChance.melee_hit_chance(
-			attacker.attributes.get_final(AttributeSet.STRIKE), evasion_multiplier)
-	else:
-		range_multiplier = CombatHitChance.range_multiplier_with_profile(
-			definition.accuracy_profile,
-			attacker.attributes.get_final(AttributeSet.SHOOT),
-			distance,
-			balance.free_range
-		)
-		shot_chance = clampf(range_multiplier * evasion_multiplier, 0.0, 1.0)
+	if not chain.legal:
+		result.rejected_reason = chain.reject_reason
+		return result
 
-	# ---- 护甲快照：整次开火共用同一份
-	var armor_snapshot: float = maxf(0.0, defender.attributes.get_final(AttributeSet.ARMOR))
-	result.armor_snapshot = armor_snapshot
-
-	# ---- 伤害端的增益（含武器特效）
-	var damage_multiplier: float = attacker.attributes.get_final(AttributeSet.DMGMUL)
-	var damage_flat: float = attacker.attributes.get_final(AttributeSet.DMGPLUS)
-	var effect_bonus: Vector2 = _effect_damage_bonus(definition, defender)
-	damage_multiplier += effect_bonus.x
-	damage_flat += effect_bonus.y
-
-	var defense_dim: float = defender.attributes.get_final(
-		AttributeSet.STRIKE_DIM if definition.is_melee() else AttributeSet.SHOOT_DIM
-	)
+	var definition: WeaponDefinition = chain.definition
+	result.armor_snapshot = chain.armor_snapshot
 
 	# ---- 逐发结算
-	var shots_to_fire: int = weapon.available_shots()
+	var shots_to_fire: int = chain.shots
 	var pending_pierce: float = 0.0
 
 	for index: int in shots_to_fire:
 		var shot: ShotResult = ShotResult.new()
 		shot.index = index
-		shot.hit_chance = shot_chance
-		shot.evasion = 1.0 - evasion_multiplier
-		shot.range_multiplier = range_multiplier
+		shot.hit_chance = chain.shot_chance
+		shot.evasion = 1.0 - chain.evasion_multiplier
+		shot.range_multiplier = chain.range_multiplier
 
-		if rng.roll_chance(shot_chance):
+		if rng.roll_chance(chain.shot_chance):
 			shot.hit = true
 			result.any_hit = true
 
@@ -157,14 +139,7 @@ static func resolve_volley(
 				if rng.roll_chance(definition.armor_pierce_rate):
 					pending_pierce += definition.armor_pierce_sum
 
-			shot.damage = CombatDamage.final_damage(
-				definition.attack,
-				damage_multiplier,
-				damage_flat,
-				defense_dim,
-				armor_snapshot,
-				balance.damage_floor
-			)
+			shot.damage = chain.damage_per_hit
 
 			var before_shield: float = defender.get_shield()
 			var outcome: UnitState.DamageOutcome = defender.apply_damage(shot.damage)
@@ -199,6 +174,140 @@ static func resolve_volley(
 	)
 
 	return result
+
+
+## 预判一次开火：与 resolve_volley 完全相同的判定链，但**不消耗随机数、不消耗弹药、不改状态**。
+## 只给 AI 决策用；真正开火必须走 resolve_volley。
+static func preview_volley(
+	attacker: UnitState,
+	defender: UnitState,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	defender_is_exposed: bool,
+	cell_kind_of: Callable,
+	balance: CombatBalance
+) -> VolleyPreview:
+	var chain: VolleyChain = _prepare(
+		attacker, defender, weapon,
+		attacker_cell, defender_cell, defender_is_exposed,
+		cell_kind_of, balance
+	)
+	var preview: VolleyPreview = VolleyPreview.new()
+	preview.legal = chain.legal
+	preview.reject_reason = chain.reject_reason
+	preview.distance = chain.distance
+	preview.is_melee = chain.is_melee
+	preview.shots = chain.shots
+	preview.hit_chance = chain.shot_chance
+	preview.evasion = 1.0 - chain.evasion_multiplier
+	preview.range_multiplier = chain.range_multiplier
+	preview.damage_per_hit = chain.damage_per_hit
+	preview.armor_snapshot = chain.armor_snapshot
+	return preview
+
+
+## 合法性判定 + 命中链 + 伤害端。resolve_volley 与 preview_volley 的唯一真相。
+static func _prepare(
+	attacker: UnitState,
+	defender: UnitState,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	defender_is_exposed: bool,
+	cell_kind_of: Callable,
+	balance: CombatBalance
+) -> VolleyChain:
+	var chain: VolleyChain = VolleyChain.new()
+
+	if weapon == null or weapon.definition == null:
+		chain.reject_reason = "no_weapon"
+		return chain
+	var definition: WeaponDefinition = weapon.definition
+	chain.definition = definition
+	chain.is_melee = definition.is_melee()
+
+	if not attacker.is_active():
+		chain.reject_reason = "attacker_inactive"
+		return chain
+	if not defender.can_be_targeted():
+		chain.reject_reason = "target_invalid"
+		return chain
+	# 近战无视掩体与视线遮挡（Rimworld 口径，已确认）；远程才要求 LoS 可选中。
+	if not chain.is_melee:
+		if not CombatTargeting.can_be_targeted(
+				attacker_cell, defender_cell, cell_kind_of, defender_is_exposed):
+			chain.reject_reason = "no_line_of_sight"
+			return chain
+
+	if chain.is_melee:
+		chain.distance = BoardMetrics.chebyshev(attacker_cell, defender_cell)
+		if chain.distance > 1:
+			chain.reject_reason = "out_of_range"
+			return chain
+	else:
+		chain.distance = BoardMetrics.euclidean_tiles(attacker_cell, defender_cell)
+		if chain.distance > definition.max_range:
+			chain.reject_reason = "out_of_range"
+			return chain
+
+	if weapon.available_shots() <= 0:
+		chain.reject_reason = "no_ammo"
+		return chain
+	chain.shots = weapon.available_shots()
+
+	# ---- 命中侧
+	# 近战不看掩体（Rimworld 口径）：掩体加成恒为 0。
+	chain.cover_bonus = 0.0
+	if not chain.is_melee:
+		chain.cover_bonus = CombatTargeting.cover_bonus(
+			attacker_cell, defender_cell, cell_kind_of, defender_is_exposed,
+			balance.cover_full, balance.cover_half
+		)
+	chain.evasion_multiplier = CombatEvasion.evasion_multiplier(
+		defender.attributes.get_final(AttributeSet.DEF),
+		chain.cover_bonus,
+		definition.def_pen,
+		balance.defense_softness,
+		balance.evasion_min,
+		balance.evasion_max
+	)
+	if chain.is_melee:
+		chain.shot_chance = CombatHitChance.melee_hit_chance(
+			attacker.attributes.get_final(AttributeSet.STRIKE), chain.evasion_multiplier)
+	else:
+		chain.range_multiplier = CombatHitChance.range_multiplier_with_profile(
+			definition.accuracy_profile,
+			attacker.attributes.get_final(AttributeSet.SHOOT),
+			chain.distance,
+			balance.free_range
+		)
+		chain.shot_chance = clampf(chain.range_multiplier * chain.evasion_multiplier, 0.0, 1.0)
+
+	# ---- 护甲快照：整次开火共用同一份
+	chain.armor_snapshot = maxf(0.0, defender.attributes.get_final(AttributeSet.ARMOR))
+
+	# ---- 伤害端（含武器特效）
+	var damage_multiplier: float = attacker.attributes.get_final(AttributeSet.DMGMUL)
+	var damage_flat: float = attacker.attributes.get_final(AttributeSet.DMGPLUS)
+	var effect_bonus: Vector2 = _effect_damage_bonus(definition, defender)
+	damage_multiplier += effect_bonus.x
+	damage_flat += effect_bonus.y
+
+	var defense_dim: float = defender.attributes.get_final(
+		AttributeSet.STRIKE_DIM if chain.is_melee else AttributeSet.SHOOT_DIM
+	)
+	chain.damage_per_hit = CombatDamage.final_damage(
+		definition.attack,
+		damage_multiplier,
+		damage_flat,
+		defense_dim,
+		chain.armor_snapshot,
+		balance.damage_floor
+	)
+
+	chain.legal = true
+	return chain
 
 
 ## 武器特效里对「伤害端」的增益。按全局规则：百分比汇入 DMGMUL，固定值汇入 DMGPLUS。

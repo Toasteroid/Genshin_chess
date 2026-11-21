@@ -1,0 +1,12 @@
+{
+  "_comment": "AI 决策权重（v1 简单规则版）。所有可调值集中在这里，改 AI 行为不需要改代码。",
+  "hp_damage": 1,
+  "shield_damage": 0.35,
+  "lethal": 30,
+  "low_hp": 6,
+  "move_fire_bonus": 40,
+  "cover_scale": 12,
+  "safe_from_enemy": 8,
+  "approach_scale": 1.5,
+  "travel_penalty": 0.5
+}

@@ -1,0 +1,138 @@
+class_name AiDriver
+extends RefCounted
+## 逻辑层：把 AiDecision 翻译成具体的 BattleAction，并交给 BattleSession.submit()。
+##
+## 边界（必须守住）：
+##   · AI 不拥有任何状态，也不直接改 UnitState / GridState —— 只读它们。
+##   · 一次调用只提交 **一个** 行动，不写推进循环；推进循环属于表现层（B 方案，A-05）。
+##   · 移动的落格由 BattleAction 回调触发，仍然走 GridState.place_unit（唯一所有者，A-17）。
+##
+## 换阵营单位、召唤物、剧情化撤退都不在本类职责内。
+
+
+var balance: CombatBalance = null
+var weights: AiWeights = null
+## 上一次 submit_one() 的行动是否真的被 BattleSession 接受（用于避免调用方空转）
+var last_submitted: bool = false
+
+
+func _init(p_balance: CombatBalance, p_weights: AiWeights = null) -> void:
+	balance = p_balance
+	weights = p_weights if p_weights != null else AiWeights.load_from()
+
+
+## 让当前单位走一步 AI。返回它做了什么（END_TURN 时调用方负责 session.end_turn()）。
+func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: BattlePathfinder) -> AiDecision:
+	if session == null or scenario == null:
+		return AiDecision.make(AiDecision.Kind.END_TURN, "no_session")
+	var actor: UnitState = session.current_unit()
+	if actor == null:
+		return AiDecision.make(AiDecision.Kind.END_TURN, "no_actor")
+
+	var grid: GridState = scenario.grid
+	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	var targets: Array = _hostiles_of(actor, scenario)
+	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
+
+	var decision: AiDecision = AiBrain.decide(
+		actor, actor_cell, weapon, pathfinder, targets, grid,
+		cell_kind_of, balance, weights
+	)
+
+	last_submitted = false
+	match decision.kind:
+		AiDecision.Kind.ATTACK:
+			last_submitted = _submit_attack(session, scenario, actor, weapon, targets, decision)
+		AiDecision.Kind.MOVE:
+			last_submitted = _submit_move(session, scenario, pathfinder, actor, decision)
+		AiDecision.Kind.RELOAD:
+			last_submitted = session.submit(
+				ReloadAction.new(actor, weapon, session.event_sink()))
+		AiDecision.Kind.OVERWATCH:
+			last_submitted = _submit_overwatch(session, scenario, actor, weapon)
+	return decision
+
+
+# ---------------------------------------------------------------- 内部
+
+## 敌方/友方以 side 区分；倒地、死亡、撤离的目标不可选中（R-15/R-16）。
+func _hostiles_of(actor: UnitState, scenario: BattleScenario) -> Array:
+	var out: Array = []
+	for unit: UnitState in scenario.units:
+		if unit.side == actor.side:
+			continue
+		if not unit.can_be_targeted():
+			continue
+		out.append(unit)
+	return out
+
+
+func _submit_attack(
+	session: BattleSession,
+	scenario: BattleScenario,
+	actor: UnitState,
+	weapon: WeaponState,
+	targets: Array,
+	decision: AiDecision
+) -> bool:
+	var grid: GridState = scenario.grid
+	var target: UnitState = scenario.unit_by_id(decision.target_unit_id)
+	if target == null:
+		return false
+	var attack: AttackAction = AttackAction.new(
+		actor, target, weapon,
+		grid.get_cell_of(actor.unit_id), grid.get_cell_of(target.unit_id),
+		target.is_on_overwatch(),
+		Callable(grid, "cell_kind_at"),
+		balance, session.rng, session.event_sink()
+	)
+	attack.on_damage = session.broadcast_damage_will
+	return session.submit(attack)
+
+
+func _submit_move(
+	session: BattleSession,
+	scenario: BattleScenario,
+	pathfinder: BattlePathfinder,
+	actor: UnitState,
+	decision: AiDecision
+) -> bool:
+	var grid: GridState = scenario.grid
+	# 逐格落格由回调完成；每次落格后同步寻路器的固体状态，避免踩到过期的拓扑
+	var on_enter: Callable = func(unit_id: int, cell: Vector2i) -> void:
+		var from_cell: Vector2i = grid.get_cell_of(unit_id)
+		grid.place_unit(unit_id, cell)
+		pathfinder.sync_cells([from_cell, cell])
+
+	var is_alive: Callable = func(unit_id: int) -> bool:
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		return unit != null and unit.is_active()
+
+	var speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
+	var cost: ApEconomy.Cost = ApEconomy.move_cost(decision.path.size(), speed)
+
+	var move: MoveAction = MoveAction.new(
+		actor.unit_id, decision.path, on_enter, is_alive,
+		actor.attributes.get_final(AttributeSet.MOTIVE),
+		cost, Callable(actor, "spend_ap")
+	)
+	var accepted: bool = session.submit(move)
+	if accepted:
+		session.event_sink().append(BattleEvent.make(
+			BattleEvent.Kind.MOVED, actor.unit_id, -1, float(decision.path.size()), "ai_move"
+		))
+	return accepted
+
+
+func _submit_overwatch(
+	session: BattleSession,
+	scenario: BattleScenario,
+	actor: UnitState,
+	weapon: WeaponState
+) -> bool:
+	var action: BattleAction = OverwatchModule.OverwatchAction.new(
+		actor, weapon, scenario.grid, balance, session.rng,
+		scenario.lookup(), session.register_reaction, session.event_sink()
+	)
+	return session.submit(action)
