@@ -52,6 +52,17 @@ func target_position() -> Vector2:
 	return _target
 
 
+## 是否正在播走位补间。
+func is_moving() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## 等当前这段走位补间播完（没有在播就立即返回）。
+func await_move() -> void:
+	if is_moving():
+		await _tween.finished
+
+
 ## 直接落位（初始化 / 瞬移），无动画。
 func snap_to(target: Vector2) -> void:
 	if _tween != null and _tween.is_valid():

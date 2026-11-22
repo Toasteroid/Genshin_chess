@@ -64,7 +64,7 @@ var enemy_aim_line_delay: float = 0.5
 ##   false = 全部瞬时（测试用；否则场景级断言会变成时序竞态）
 var pacing_enabled: bool = true
 ## 走位补间时长（秒）。比我方「瞬移感」更慢一点，让人看清移动
-const MOVE_SECONDS: float = 0.22
+var move_seconds: float = 0.22
 ## 表现步骤日志（诊断/测试用）：["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]
 var presentation_log: Array[String] = []
 ## 正在等结算的敌方目标（用于「打空补 MISS」）
@@ -372,12 +372,15 @@ func _advance_until_player_turn() -> void:
 	for _i: int in 800:
 		var state: int = session.advance()
 		await _play_events()
+		# 关键：逻辑每前进一步，都先让视图把走位动画播完再继续
+		# （玩家走位没有 MOVED 事件，只能靠这一步补齐）
+		await _sync_unit_positions()
 		# 敌方那一枪刚结算完：没打中就补 MISS（顺序上在准星/虚线之后）
 		if _pending_enemy_target >= 0:
 			_finish_enemy_shot(_pending_enemy_hit)
 			_log_step("enemy_shot_resolved")
 		if state == BattleSession.State.BATTLE_OVER:
-			_sync_unit_positions()
+			await _sync_unit_positions()
 			_refresh_top_bar(session.current_unit())
 			_set_hud("战斗结束：%s" % session.over_text())
 			return
@@ -397,7 +400,7 @@ func _advance_until_player_turn() -> void:
 					session.end_turn()
 				continue
 			# 没有意图 → 停下来等点击
-			_sync_unit_positions()
+			await _sync_unit_positions()
 			_begin_player_turn(actor)
 			return
 		# 敌方：AI 行动，没提交就结束回合
@@ -531,9 +534,12 @@ func _spawn_unit_views() -> void:
 		_unit_views[unit.unit_id] = view
 
 
-## 把「逻辑位置」同步到视图。
-## 为什么需要它：**MoveAction 自己不产出 MOVED 事件**（AI 那边是 AiDriver 在提交后补发），
-## 所以玩家移动后视图收不到任何信号。表现层必须自己在推进结束时对齐一次。
+## 把「逻辑位置」同步到视图。**会 await 走位补间**，所以调用方必须 await 它。
+##
+## 为什么必须靠它而不是只靠 MOVED 事件：**`MoveAction` 自己不产出 MOVED**
+## （只有 `AiDriver` 在提交后补发一条），玩家走位根本收不到任何信号。
+## 上一版把它写成不等补间，于是逻辑已经到敌方开火、视图还在原地，
+## 造成「先准星+虚线+飘字，最后小人瞬移过去」——就是用户报的那个 bug。
 func _sync_unit_positions() -> void:
 	for unit_id: int in _unit_views.keys():
 		var view: UnitView = _unit_views[unit_id]
@@ -542,8 +548,16 @@ func _sync_unit_positions() -> void:
 		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 		# 比「目标位置」而不是「当前位置」：补间进行中当前位置必然不等于终点，
 		# 按当前位置比较会每次推进都新建一个 tween，叠在一起互相拉扯。
-		if view.target_position() != target:
-			view.move_to(target)
+		if view.target_position() == target:
+			# 已经在往这里移动：必须把这段补间也等完，否则「await 了却没等」
+			if pacing_enabled:
+				await view.await_move()
+			continue
+		if not pacing_enabled:
+			view.snap_to(target)
+			continue
+		_log_step("move_sync")   # 走位动画开始被等待（顺序断言用）
+		await view.move_to(target, move_seconds)
 
 
 ## 把单位视图移到它在棋盘上的格子。**有节奏时会被 await**：
@@ -558,7 +572,7 @@ func _move_view(unit_id: int) -> void:
 		return
 	if view.target_position() == target and view.position.is_equal_approx(target):
 		return
-	await view.move_to(target, MOVE_SECONDS)
+	await view.move_to(target, move_seconds)
 
 
 func _refresh_view(unit_id: int) -> void:

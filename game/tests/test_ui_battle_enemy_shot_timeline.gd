@@ -31,6 +31,7 @@ func _run() -> void:
 	_scene.enemy_aim_line_delay = 0.02
 	get_root().add_child(_scene)
 	await process_frame
+	await _test_sync_is_awaited()
 	await _test_move_before_aim()
 	await _test_sequence()
 	await _test_miss_fallback()
@@ -39,29 +40,96 @@ func _run() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
-## ⑦：小人**先走过去**，然后才出现准星/虚线（用户 2026-11-21 报的核心 bug）。
-## 做法：先启动一次走位补间，紧接着跑「敌方开火表现」，看步骤日志里的先后。
-func _test_move_before_aim() -> void:
-	var target: UnitState = null
-	for unit: UnitState in _scene.scenario.units:
-		if unit.side == UnitState.Side.PLAYER:
-			target = unit
-			break
+## 核心 bug 的直接断言：`_sync_unit_positions()` 必须**真的等待**补间。
+## 之前它是 fire-and-forget，导致「逻辑已推进到敌方开火、视图还在原地」→ 小人最后瞬移。
+func _test_sync_is_awaited() -> void:
+	var target: UnitState = _first_player_unit()
 	if target == null:
 		_check("有可用的我方单位", false)
 		return
-	# 把单位逻辑上挪到相邻空格，再让「视图」补间过去（模拟真实移动事件）
+	var view: UnitView = _scene._unit_views.get(target.unit_id, null)
+	if view == null:
+		_check("单位视图存在", false)
+		return
 	var from_cell: Vector2i = _scene.grid.get_cell_of(target.unit_id)
-	var to_cell: Vector2i = from_cell + Vector2i(0, 1)
+	var to_cell: Vector2i = _find_free_cell_near(from_cell)
+	if to_cell == from_cell:
+		_check("能找到一个相邻空格用于走位测试", false)
+		return
 	_scene.grid.remove_unit(target.unit_id)
-	_scene.grid.place_unit(target.unit_id, to_cell)
+	var placed: bool = _scene.grid.place_unit(target.unit_id, to_cell)
+	_check("测试用的目标格是空的（放得进去）", placed)
+	if not placed:
+		_scene.grid.place_unit(target.unit_id, from_cell)
+		return
+
+	# 不 await：应当仍处于补间途中（证明它是异步的）
+	_scene._sync_unit_positions()
+	_check("未 await 时视图还在补间途中",
+		not view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
+	# await：结束时就该到终点（证明它真的等，包括等「已经在途」的那段补间）
+	await _scene._sync_unit_positions()
+	_check("await 之后视图已在终点格",
+		view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
+
+	# 还原，避免影响后续用例
+	_scene.grid.remove_unit(target.unit_id)
+	_scene.grid.place_unit(target.unit_id, from_cell)
+	view.snap_to(BoardInteraction.cell_center(from_cell))
+
+
+## ⑦：小人**先走过去**，然后才出现准星/虚线（用户 2026-11-21 报的核心 bug）。
+## 做法：先启动一次走位补间，紧接着跑「敌方开火表现」，看步骤日志里的先后。
+func _test_move_before_aim() -> void:
+	var target: UnitState = _first_player_unit()
+	if target == null:
+		_check("有可用的我方单位", false)
+		return
+	var from_cell: Vector2i = _scene.grid.get_cell_of(target.unit_id)
+	var to_cell: Vector2i = _find_free_cell_near(from_cell)
+	if to_cell == from_cell:
+		_check("能找到一个相邻空格用于走位测试", false)
+		return
+	_scene.grid.remove_unit(target.unit_id)
+	var placed: bool = _scene.grid.place_unit(target.unit_id, to_cell)
+	_check("走位测试的目标格是空的", placed)
+	if not placed:
+		_scene.grid.place_unit(target.unit_id, from_cell)
+		return
+
 	_scene.presentation_log.clear()
-	# 关键断言：await 走位完成之后，视图必须已经落在终点格
 	await _scene._move_view(target.unit_id)
 	var view: UnitView = _scene._unit_views.get(target.unit_id, null)
 	_check("走位补间播完后视图已在终点格",
 		view != null and view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
 	_check("走位完成时还没有准星", not _scene.fx.has_enemy_aim())
+
+	_scene.grid.remove_unit(target.unit_id)
+	_scene.grid.place_unit(target.unit_id, from_cell)
+	if view != null:
+		view.snap_to(BoardInteraction.cell_center(from_cell))
+
+
+## 找第一个我方单位（顺序稳定）。
+func _first_player_unit() -> UnitState:
+	for unit: UnitState in _scene.scenario.units:
+		if unit.side == UnitState.Side.PLAYER:
+			return unit
+	return null
+
+
+## 找 from_cell 附近一个空的、可走的地块。
+func _find_free_cell_near(from_cell: Vector2i) -> Vector2i:
+	for offset: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+		var cell: Vector2i = from_cell + offset
+		if not _scene.grid.is_inside(cell):
+			continue
+		if not _scene.grid.is_terrain_walkable(cell):
+			continue
+		if _scene.grid.get_occupant(cell) != -1:
+			continue
+		return cell
+	return from_cell
 
 
 ## ②③：准星必须先于虚线出现，且结束时两者都收干净。
