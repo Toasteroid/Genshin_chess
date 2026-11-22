@@ -17,9 +17,37 @@ func _initialize() -> void:
 	_test_turn(banner)
 	_test_timeline(banner)
 	_test_restart(banner)
+	_test_result(banner)
 	banner.free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 用户 2026-11-22：全部倒地后界面看不到 victory / defeat。胜负横幅必须**常亮不淡出**。
+func _test_result(banner: BattleTurnBanner) -> void:
+	banner.show_result("victory")
+	_check("胜利横幅文案（实际 %s）" % banner.text(), banner.text().contains("VICTORY"))
+	_check("胜利横幅显示中", banner.is_showing())
+	# 时间推很久也不许淡出、不许自己消失
+	for _i: int in 1200:
+		banner.tick(0.016)
+	_check("20 秒后胜利横幅仍常亮（alpha=%s）" % banner.alpha(),
+		banner.is_showing() and banner.alpha() > 0.99)
+
+	banner.show_result("defeat")
+	_check("失败横幅文案（实际 %s）" % banner.text(), banner.text().contains("DEFEAT"))
+	for _i: int in 1200:
+		banner.tick(0.016)
+	_check("20 秒后失败横幅仍常亮（alpha=%s）" % banner.alpha(),
+		banner.is_showing() and banner.alpha() > 0.99)
+
+	banner.hide_result()
+	_check("hide_result 后不再显示", not banner.is_showing() and banner.text().is_empty())
+	# 收起之后，普通回合横幅仍是「淡出」语义（回归：别把 _persist 漏在外面）
+	banner.show_round(2)
+	for _i: int in 200:
+		banner.tick(0.016)
+	_check("收起结果后，回合横幅照旧会淡出", not banner.is_showing())
 
 
 func _test_empty(banner: BattleTurnBanner) -> void:

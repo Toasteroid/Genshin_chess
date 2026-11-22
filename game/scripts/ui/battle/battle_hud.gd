@@ -230,6 +230,12 @@ func refresh_turn_order_bar() -> void:
 		turn_order_bar.configure(session, scenario)
 
 
+## 战斗结束：屏幕上给出**常驻**的胜负横幅（用户 2026-11-22：全倒地后界面看不到结果）。
+func show_result(over_text: String) -> void:
+	if turn_banner != null:
+		turn_banner.show_result(over_text)
+
+
 ## 悔棋按钮的可用性（可用性判定归调用方，这里只负责显示）。
 func refresh_undo_button(available: bool, reason: String) -> void:
 	if undo_button != null:

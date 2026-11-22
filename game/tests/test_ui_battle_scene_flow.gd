@@ -49,7 +49,37 @@ func _run() -> void:
 	if e != null:
 		await _test_peek_arrow_cleanup(e)
 
+	var f = await _spawn()
+	if f != null:
+		_test_battle_over_banner(f)
+
 	_finish()
+
+
+## 用户 2026-11-22 报：我方/敌方全部倒地后，界面看不到 victory / defeat。
+## 这里把节奏关掉、直接让我方全员倒地，然后断言：横幅显示结果、HUD 文案在、点击不再改动。
+func _test_battle_over_banner(scene) -> void:
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.PLAYER:
+			unit.enter_downed(4)
+	_check("全员倒地 -> 逻辑层判定战败", scene.session.turn_manager.is_defeat())
+	scene._advance_until_player_turn()
+	_check("会话进入结束态", scene.session.is_over())
+	_check("横幅常驻显示失败（实际：%s）" % scene.turn_banner.text(),
+		scene.turn_banner.is_showing() and scene.turn_banner.text().contains("DEFEAT"))
+	_check("HUD 也写了结果（实际：%s）" % scene.hud_label.text.split("\n")[0],
+		scene.hud_label.text.contains("战斗结束"))
+	# 反例：结束后再点棋盘，不许把结果文案覆盖掉，也不许把横幅顶掉
+	scene._on_click(Vector2i(3, 3))
+	_check("结束后点击被忽略（横幅仍在）",
+		scene.turn_banner.text().contains("DEFEAT"))
+	_check("结束后点击被忽略（HUD 仍是结果）",
+		scene.hud_label.text.contains("战斗结束"))
+	# 反例：时间推 10 秒，横幅必须仍然可见（常亮不淡出）
+	for _i: int in 600:
+		scene.turn_banner.tick(0.016)
+	_check("10 秒后横幅仍然可见（alpha=%s）" % scene.turn_banner.alpha(),
+		scene.turn_banner.is_showing() and scene.turn_banner.alpha() > 0.99)
 
 
 func _spawn():

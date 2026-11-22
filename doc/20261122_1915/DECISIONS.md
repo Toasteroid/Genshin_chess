@@ -691,6 +691,31 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
 重构后只搬了前两条。已补回 `board.set_peek_arrow(null)`，并在 `test_ui_battle_enemy_shot_timeline`
 加了 2 条回归（前置手动挂箭头 → 断言时间轴结束后已清掉）；同样**注掉修复会红**。
 
+### A-33 战斗结束的表现契约：结果常驻 + 输入冻结（2026-11-22 用户实机报）
+
+**用户报**：我方/敌方全部倒地后，界面看不到 `victory` / `defeat`。
+
+**查证**：逻辑层没问题 —— `TurnManager.is_victory()/is_defeat()` 判定正确，
+`BattleSession._check_battle_over()` 会置 `_over`、`advance()` 返回 `BATTLE_OVER`、
+`_advance_impl` 也确实写了 HUD 文案。问题在**表现层**：
+
+1. 结果只写进顶部那行小字 HUD（`战斗结束：defeat`），没有醒目展示；
+2. **战斗结束后输入没冻结** —— 随便点一下棋盘，`intents.on_click` 就会把 HUD 文案覆盖成
+   「选中 u…」。于是玩家看到的是「全倒地了，界面上什么都没有」。
+
+**契约（今后所有战斗场景都要满足）**：
+
+| 要求 | 实现 |
+|---|---|
+| 结果必须**看得见** | `BattleTurnBanner.show_result(over_text)`：**常亮不淡出**（`_persist`），胜利金色「胜利 · VICTORY」/ 失败红色「失败 · DEFEAT」，居中偏上大字 |
+| 结果必须**不被覆盖** | `BattleIntents.on_input` / `on_click` 开头 `if session.is_over(): return`；`request_end_turn` 本来就有守卫 |
+| HUD 文字兜底 | `_advance_impl` 在 `BATTLE_OVER` 分支既调 `hud.show_result()` 也写 `战斗结束：<text>` |
+| 下一场/重置 | `hide_result()` 收起（测试复位用）；`_show()` 里非 persist 时自动清 `_result_band`，所以普通回合横幅语义不变 |
+
+**验证**：`test_ui_battle_turn_banner`（+7：胜负文案、20 秒后仍 alpha=1、`hide_result` 后普通横幅仍会淡出）与
+`test_ui_battle_scene_flow`（+7：全员倒地 → 横幅 DEFEAT / HUD 有结果 / **点击后不被覆盖** / 10 秒后仍可见）；
+实机截图确认「失败 · DEFEAT」红条常驻。
+
 ### A-32 战斗场景脚本拆分 = TECH-01（技术债，用户 2026-11-22 立项）
 
 `ui/battle/battle_scene_innertest.gd` 实测 **1169 行**（AGENTS §8.6 的 300 行红线 ×约 4），

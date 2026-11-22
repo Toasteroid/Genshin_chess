@@ -18,6 +18,11 @@ const BAND_HEIGHT: float = 54.0
 const BAND_WIDTH_RATIO: float = 0.52
 const FONT_SIZE_ROUND: int = 30
 const FONT_SIZE_TURN: int = 24
+## 胜负横幅比回合横幅更醒目，而且**常驻不淡出**（用户 2026-11-22：全倒地后界面看不到结果）
+const FONT_SIZE_RESULT: int = 44
+const RESULT_BAND_HEIGHT: float = 84.0
+const RESULT_COLOR_VICTORY: Color = Color(0.99, 0.85, 0.35, 1.0)
+const RESULT_COLOR_DEFEAT: Color = Color(0.95, 0.35, 0.30, 1.0)
 const TEXT_COLOR: Color = Color(0.99, 0.94, 0.78, 1.0)
 const BAND_COLOR: Color = Color(0.06, 0.07, 0.10, 0.78)
 const EDGE_COLOR: Color = Color(0.95, 0.80, 0.35, 0.85)
@@ -28,6 +33,11 @@ var _age: float = 0.0
 var _active: bool = false
 ## 是否是大回合横幅（决定字号与是否带第二条细线）
 var _is_round: bool = false
+## 胜负横幅：true 时**永不淡出**，直到 hide_result() / 新横幅覆盖
+var _persist: bool = false
+## 当前是不是「胜负横幅」（决定画多大、用什么颜色）
+var _result_band: bool = false
+var _result_color: Color = RESULT_COLOR_VICTORY
 
 
 ## 大回合开始。
@@ -41,12 +51,33 @@ func show_turn(unit_name: String, side: int) -> void:
 	_show("%s · %s 的回合" % [side_text, unit_name], FONT_SIZE_TURN, false)
 
 
+## 战斗结束：常驻显示结果，不淡出（玩家必须看得见 victory / defeat）。
+func show_result(over_text: String) -> void:
+	var victory: bool = over_text == "victory"
+	_persist = true
+	_result_band = true
+	_result_color = RESULT_COLOR_VICTORY if victory else RESULT_COLOR_DEFEAT
+	_show("胜利 · VICTORY" if victory else "失败 · DEFEAT", FONT_SIZE_RESULT, true)
+
+
+## 收起胜负横幅（下一场战斗 / 测试复位用）。
+func hide_result() -> void:
+	_persist = false
+	_result_band = false
+	_active = false
+	_text = ""
+	modulate.a = 0.0
+	queue_redraw()
+
+
 func _show(text: String, font_size: int, is_round: bool) -> void:
 	_text = text
 	_font_size = font_size
 	_is_round = is_round
 	_age = 0.0
 	_active = true
+	if not _persist:
+		_result_band = false
 	# 立刻把透明度设到「淡入起点」，否则新横幅会先闪一下上一帧的 alpha
 	modulate.a = _alpha_at(0.0)
 	queue_redraw()
@@ -56,6 +87,12 @@ func _show(text: String, font_size: int, is_round: bool) -> void:
 func tick(delta: float) -> bool:
 	if not _active:
 		return true
+	if _persist:
+		# 胜负横幅：走过去就常亮，不算「结束」
+		_age += delta
+		modulate.a = _alpha_at(_age)
+		queue_redraw()
+		return false
 	_age += delta
 	if _age >= FADE_IN + HOLD + FADE_OUT:
 		_active = false
@@ -88,6 +125,8 @@ func alpha() -> float:
 func _alpha_at(age: float) -> float:
 	if age <= FADE_IN:
 		return clampf(age / FADE_IN, 0.0, 1.0)
+	if _persist:
+		return 1.0   # 胜负横幅：淡入后常亮，永不淡出（用户 2026-11-22）
 	if age <= FADE_IN + HOLD:
 		return 1.0
 	var fade_age: float = age - FADE_IN - HOLD
@@ -101,11 +140,15 @@ func _draw() -> void:
 	if font == null:
 		return
 	var band_width: float = maxf(220.0, size.x * BAND_WIDTH_RATIO)
-	var band: Rect2 = Rect2(
-		(size.x - band_width) * 0.5, size.y * 0.16, band_width, BAND_HEIGHT)
+	var band_height: float = RESULT_BAND_HEIGHT if _result_band else BAND_HEIGHT
+	# 胜负横幅放在更靠中间的位置，避免被顶部提示行抢眼
+	var band_y: float = size.y * (0.34 if _result_band else 0.16)
+	var band: Rect2 = Rect2((size.x - band_width) * 0.5, band_y, band_width, band_height)
 	draw_rect(band, BAND_COLOR)
-	# 上下两条细线：大回合用金色实线，单位回合用弱一点的线
+	# 上下两条细线：大回合用金色实线，单位回合用弱一点的线；胜负用结果色
 	var edge: Color = EDGE_COLOR if _is_round else Color(EDGE_COLOR.r, EDGE_COLOR.g, EDGE_COLOR.b, 0.55)
+	if _result_band:
+		edge = _result_color
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 2.0)), edge)
 	draw_rect(Rect2(Vector2(band.position.x, band.position.y + band.size.y - 2.0),
 		Vector2(band.size.x, 2.0)), edge)
@@ -113,4 +156,5 @@ func _draw() -> void:
 	var origin: Vector2 = Vector2(
 		band.position.x + (band.size.x - measure.x) * 0.5,
 		band.position.y + band.size.y * 0.5 + _font_size * 0.36)
-	draw_string(font, origin, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size, TEXT_COLOR)
+	var text_color: Color = _result_color if _result_band else TEXT_COLOR
+	draw_string(font, origin, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size, text_color)

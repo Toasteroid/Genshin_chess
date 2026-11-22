@@ -67,6 +67,8 @@ func _advance_impl() -> void:
 		if state == BattleSession.State.BATTLE_OVER:
 			await host._sync_unit_positions()
 			host._refresh_top_bar(session.current_unit())
+			# 胜负必须**看得见**：横幅常驻 + HUD 文字兜底（用户 2026-11-22 报「全倒地后界面没有结果」）
+			hud.show_result(session.over_text())
 			host._set_hud("战斗结束：%s" % session.over_text())
 			return
 		if state != BattleSession.State.WAITING_INPUT:

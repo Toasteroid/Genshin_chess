@@ -50,6 +50,10 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 func on_input(event: InputEvent, camera: Camera2D) -> void:
 	if session == null:
 		return
+	# 战斗结束后冻结输入：否则点一下就会把「战斗结束：defeat」这句 HUD 文案覆盖掉，
+	# 玩家看到的就是「全倒地了、界面上什么都没有」（用户 2026-11-22 报）。
+	if session.is_over():
+		return
 	if event is InputEventMouseMotion:
 		var hover: Vector2i = BoardInteraction.cell_of(_world_of(event.position, camera))
 		selection.set_hover(hover)
@@ -78,6 +82,8 @@ func _world_of(screen_pos: Vector2, camera: Camera2D) -> Vector2:
 
 
 func on_click(cell: Vector2i) -> void:
+	if session == null or session.is_over():
+		return   # 战斗已结束：不再接受选中/移动/开火（同上，避免覆盖结果文案）
 	var result: ClickRouter.Result = ClickRouter.decide(cell, grid, scenario, selection, host.move_range)
 	match result.pick:
 		ClickRouter.Pick.SELECT_UNIT:

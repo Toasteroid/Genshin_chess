@@ -365,6 +365,8 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 - [ ] 新增 `class_name` 前全项目搜过重名
 - [ ] **新增/替换素材后跑 `test_asset_declarations.gd`**：没过声明表的素材会让它红（覆盖率是按目录扫的）
 - [ ] **改地图语义只改 `data/ui/asset_declarations.json`**，不要在 `TileMapBoardBuilder` 里加贴图名分支
+- [ ] **战斗结束后必须醒目地显示结果并冻结输入**（A-33）：结果走常驻横幅，任何 `_set_hud` 之前先问一句
+      「战斗结束了吗」—— 否则一次点击就把结果文案顶掉
 - [ ] **搬移「收尾清理」这类代码时，整段一起搬**：TECH-01 漏搬了「清探身箭头」一行，实机表现就是「探身后箭头不消失」；
       断言也要覆盖「收尾之后状态干净」，不能只断言主要动作
 - [ ] 加物件到地图放**物件层**（`PropsWall` / `PropsFurniture` / `PropsPlant`，地表层只放地基），并排在 `Terrain` 之后、单位层之前；**单格孤立掩体用 `r3c0.png`，`r0c3` 是十字路口连接件**

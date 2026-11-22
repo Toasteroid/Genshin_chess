@@ -836,6 +836,26 @@ R-51/R-52 收紧后，监视者经常**没有**可用探身格，而短路仍在
 探身的效果本来就体现在「调用方传进来的就是判定位置」这件事上。调用方 `attack_resolver` 传 `defender_los_cell`；
 另外三处（will_broadcaster / ai_move_planner / overwatch_module）原本就传 `false`，去掉实参即可。
 
+### ⑤ 用户第四次报：全倒地后**界面看不到 victory / defeat**（A-33）
+
+查证结论：**逻辑层没问题**。`TurnManager.is_defeat()` / `is_victory()` 判定正确，`advance()` 会返回 `BATTLE_OVER`，
+`_advance_impl` 也确实写了 `战斗结束：defeat`。问题在表现层两处：
+
+1. 结果只写在**顶部那行小字**里，不醒目；
+2. **结束后输入没冻结** —— 随后点一下棋盘，`intents.on_click` 就把 HUD 文案覆盖成「选中 u…」。
+   于是玩家看到的就是「全倒地了，界面上什么都没有」。
+
+修法（写进 **A-33** 作为表现契约）：
+
+| 项 | 做法 |
+|---|---|
+| 醒目 | `BattleTurnBanner.show_result()`：常驻**不淡出**，胜利金色「胜利 · VICTORY」/ 失败红色「失败 · DEFEAT」，大字居中 |
+| 不被覆盖 | `intents.on_input` / `on_click` 开头 `if session.is_over(): return` |
+| 兜底 | `BATTLE_OVER` 分支同时调 `hud.show_result()` 与写 HUD 文字 |
+
+踩到的细节：第一版只把 `tick()` 的 `_active` 保住，忘了 `_alpha_at()` 仍会走到淡出 → 横幅「还在但透明」，
+断言里加 `alpha > 0.99` 才抓到，已修。
+
 ### 全盘不变量扫描（这次不是抽样）
 
 写了个临时脚本，把**每个单位摆到棋盘上每一个可走格**、对**每一个敌人**、**监视开/关两种局面**各算一次预判，
@@ -869,7 +889,7 @@ A/B 实测确认就是 R-52 造成的：旧成绩是被「过宽的斜角探身�
 
 ### 状态
 
-- 43 套件 / **2353 断言**全绿（+11）；
+- 43 套件 / **2367 断言**全绿（+25）；
 - 主场景 exit=0；`battle_scene_innertest` 9 个约定节点命中、棋盘 16×10；
 - `battle_3v3` 基线更新为 **`victory, 回合 25`**（原因见上：探身规则变严 + R-14 修好）。
 
