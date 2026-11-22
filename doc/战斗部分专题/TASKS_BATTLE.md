@@ -1470,6 +1470,18 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 
 #### UI-14 回合/阶段横幅 ✅ **已完成（2026-11-21）** · P3 · core 改动：无
 ## UI-24 悔棋（undo）✅ **已完成（2026-11-21）** · core 改动：**有（新增 Action，已登记依赖边）**
+**测试侧的同类隐患一并处理（2026-11-21）**
+
+线上 bug 是「绕过唯一入口落格 → 寻路缓存过期」。测试里为了摆局面也在直接改棋盘，同一类风险：
+
+| 项 | 内容 |
+|---|---|
+| 新增 | `tests/support/grid_place.gd`：`move_unit(grid, pathfinder, unit_id, cell)`（落格 + `sync_cells([旧格, 新格])`）、`stale_cells(grid, pathfinder)`（缓存一致性检查，返回不一致的格子） |
+| 改造 | `test_ui_battle_scene_flow`、`test_ui_battle_enemy_shot_timeline` 里所有直接 `grid.remove_unit/place_unit` 换成 `GridPlace.move_unit` |
+| 新增断言 | 摆完局面 / 还原站位后各断言一次「寻路缓存与棋盘一致（0 格不一致）」 |
+| 守卫自身的验收 | 新增 `test_battle_test_support.gd`（14 项）：**故意绕过辅助腾空**，断言 `stale_cells` 必须抓到且正好是那一格 —— 证明这个守卫不是永远返回空的安慰性断言；另覆盖「落到已占格/不可通行格返回 false」「pathfinder 为 null 不崩」 |
+| 不涉及寻路的用例 | `test_ai_brain` / `test_battle_pathfinder` 等都是在摆好单位**之后**才建寻路器，天然不会过期，未改 |
+
 **修复（2026-11-21，用户报）**：「走了 1 AP 步数后悔棋，再移动时刚才那一格被排除在可移动范围外」。
 
 | 项 | 内容 |
