@@ -1,0 +1,246 @@
+class_name BattleHud
+extends RefCounted
+## 表现层：把 BattleHUD 的四个边栏建起来、并按当前局面刷新。
+##
+## 为什么单独一个模块（TECH-01）：这些代码**与具体地图/关卡无关**，任何一张新地图都原样复用；
+## 混在场景脚本里会让「关卡特有内容」和「通用 HUD」互相埋没。
+##
+## 约定：**表现层的可变参数（节奏、颜色）与可变状态（move_range / undo_record）都留在宿主节点上**，
+## 本模块每次用时从 `host` 现读，不缓存副本 —— 于是测试改了 `scene.pacing_enabled` 立刻生效。
+##
+## 不做什么：不认识战斗规则、不改任何逻辑状态、不 await。
+
+const AVATAR_SIDE: float = 172.0
+const VITALS_WIDTH: float = 360.0
+
+## 宿主（战斗场景节点）。只用来 get_node_or_null 与 add_child 前的查找。
+var host: Node = null
+var session: BattleSession = null
+var scenario: BattleScenario = null
+var selection: SelectionState = null
+var grid: GridState = null
+var balance: CombatBalance = null
+## 棋盘高亮层（时间轴里画探身箭头要用，由场景注入）
+var board_view: BattleBoardView = null
+var hud_label: Label = null
+var fx_layer: Node2D = null
+
+var top_bar: Control = null
+var hero_portrait: HeroPortrait = null
+var vitals_bars: VitalsBars = null
+var info_panel: BattleInfoPanel = null
+var turn_order_bar: TurnOrderBar = null
+var turn_banner: BattleTurnBanner = null
+var skill_bar: SkillBar = null
+var undo_button: BattleUndoButton = null
+var fx: BattleFx = null
+
+
+func setup(p_host: Node, p_session: BattleSession, p_scenario: BattleScenario,
+		p_selection: SelectionState, p_grid: GridState, p_balance: CombatBalance,
+		p_hud_label: Label, p_fx_layer: Node2D) -> void:
+	host = p_host
+	session = p_session
+	scenario = p_scenario
+	selection = p_selection
+	grid = p_grid
+	balance = p_balance
+	hud_label = p_hud_label
+	fx_layer = p_fx_layer
+
+
+## 建全部 HUD 部件。两个回调由场景提供（技能按钮 / 悔棋按钮的点击）。
+func build_all(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
+	_build_top_bar()
+	_build_info_panel()
+	_build_fx()
+	_build_turn_order_bar()
+	_build_turn_banner()
+	_build_skill_bar(on_skill_pressed, on_undo_pressed)
+
+
+# ---------------------------------------------------------------- 构建
+
+## 上方角色栏：头像框（按定位）+ 大头照 + HP/WILL 双条。
+## 布局参照《玩家操控UI.md》1.1：头像在左，双条紧贴右侧，左端压到头像下面（遮挡处理）。
+func _build_top_bar() -> void:
+	top_bar = host.get_node_or_null(^"BattleHUD/TopBar") as Control
+	if top_bar == null:
+		return
+	var avatar_side: float = AVATAR_SIDE
+	hero_portrait = HeroPortrait.new()
+	hero_portrait.name = "HeroPortrait"
+	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
+	hero_portrait.position = Vector2(12.0, 12.0)
+	hero_portrait.size = Vector2(avatar_side, avatar_side)
+
+	vitals_bars = VitalsBars.new()
+	vitals_bars.name = "VitalsBars"
+	vitals_bars.position = Vector2(12.0 + avatar_side - 14.0, 34.0)
+	vitals_bars.size = Vector2(VITALS_WIDTH, 74.0)
+	# **渲染顺序**：双条先加、头像后加 —— 后加的兄弟在上层，
+	# 于是双条左端真的被头像框挡住（不是画在框上面）。
+	top_bar.add_child(vitals_bars)
+	top_bar.add_child(hero_portrait)
+
+	# 顶部那一行提示文字挪到头像右侧，避免和头像重叠
+	var hint: Control = host.get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
+	if hint != null:
+		hint.offset_left = 12.0 + avatar_side + VITALS_WIDTH + 8.0
+
+
+## 回合/阶段横幅：全屏一层 Control（不吃鼠标），居中偏上画一条带子。
+func _build_turn_banner() -> void:
+	# BattleHUD 是 CanvasLayer（不是 Control），所以按 Node 取
+	var hud: Node = host.get_node_or_null(^"BattleHUD")
+	if hud == null:
+		return
+	turn_banner = BattleTurnBanner.new()
+	turn_banner.name = "TurnBanner"
+	turn_banner.anchor_left = 0.0
+	turn_banner.anchor_top = 0.0
+	turn_banner.anchor_right = 1.0
+	turn_banner.anchor_bottom = 1.0
+	turn_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	turn_banner.modulate.a = 0.0
+	hud.add_child(turn_banner)
+
+
+## 左方行动轴：铺满 TurnOrderBar 面板内部（占位 Hint 隐藏）。
+func _build_turn_order_bar() -> void:
+	var panel: Control = host.get_node_or_null(^"BattleHUD/TurnOrderBar") as Control
+	if panel == null:
+		return
+	var placeholder: Control = host.get_node_or_null(^"BattleHUD/TurnOrderBar/Hint") as Control
+	if placeholder != null:
+		placeholder.visible = false
+	turn_order_bar = TurnOrderBar.new()
+	turn_order_bar.name = "TurnOrderContent"
+	turn_order_bar.anchor_left = 0.0
+	turn_order_bar.anchor_top = 0.0
+	turn_order_bar.anchor_right = 1.0
+	turn_order_bar.anchor_bottom = 1.0
+	turn_order_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(turn_order_bar)
+	turn_order_bar.configure(session, scenario)
+
+
+## 战斗反馈层：挂在 FxLayer 下，消费事件播飘字（不改任何战斗状态）。
+func _build_fx() -> void:
+	if fx_layer == null:
+		return
+	fx = BattleFx.new()
+	fx.name = "BattleFx"
+	fx_layer.add_child(fx)
+
+
+## 右方信息面板：占据 InfoPanel 面板内部（占位 Hint 隐藏）。
+func _build_info_panel() -> void:
+	var panel: Control = host.get_node_or_null(^"BattleHUD/InfoPanel") as Control
+	if panel == null:
+		return
+	var placeholder: Control = host.get_node_or_null(^"BattleHUD/InfoPanel/Hint") as Control
+	if placeholder != null:
+		placeholder.visible = false
+	info_panel = BattleInfoPanel.new()
+	info_panel.name = "InfoContent"
+	info_panel.anchor_left = 0.0
+	info_panel.anchor_top = 0.0
+	info_panel.anchor_right = 1.0
+	info_panel.anchor_bottom = 1.0
+	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.add_child(info_panel)
+
+
+## 技能栏 + 悔棋按钮：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）。
+func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
+	var skill_panel: Control = host.get_node_or_null(^"BattleHUD/SkillBar") as Control
+	if skill_panel == null:
+		return
+	skill_bar = SkillBar.new()
+	skill_bar.name = "SkillButtons"
+	skill_panel.add_child(skill_bar)
+	skill_bar.anchor_left = 0.0
+	skill_bar.anchor_top = 0.0
+	skill_bar.anchor_right = 1.0
+	skill_bar.anchor_bottom = 1.0
+	skill_bar.offset_left = 12.0
+	skill_bar.offset_top = 34.0
+	skill_bar.offset_right = -12.0
+	skill_bar.offset_bottom = -8.0
+	if on_skill_pressed.is_valid():
+		skill_bar.skill_pressed.connect(on_skill_pressed)
+	undo_button = BattleUndoButton.new()
+	undo_button.name = "UndoButton"
+	if on_undo_pressed.is_valid():
+		undo_button.undo_pressed.connect(on_undo_pressed)
+	skill_bar.add_child(undo_button)
+
+
+# ---------------------------------------------------------------- 刷新
+
+## 按当前行动单位刷新角色栏（没有单位时清空）。
+func refresh_top_bar(actor: UnitState) -> void:
+	if hero_portrait == null or vitals_bars == null:
+		return
+	if actor == null or scenario == null:
+		hero_portrait.configure("", "")
+		vitals_bars.configure(null)
+		return
+	hero_portrait.configure(scenario.role_of(actor.unit_id), scenario.avatar_of(actor.unit_id))
+	vitals_bars.configure(actor)
+
+
+## 按「当前单位 + 选中目标 + 预判」刷新信息面板。
+func refresh_info_panel() -> void:
+	if info_panel == null or session == null or scenario == null:
+		return
+	info_panel.configure(scenario)
+	info_panel.set_current(session.current_unit())
+	var target: UnitState = null
+	if selection != null and selection.mode == SelectionState.Mode.ATTACK_TARGET \
+			and selection.target_unit_id >= 0:
+		target = scenario.unit_by_id(selection.target_unit_id)
+	info_panel.set_target(target)
+	if target != null:
+		var actor: UnitState = session.current_unit()
+		if actor != null:
+			info_panel.set_preview(AttackPreview.compute(
+				actor, target, scenario.main_weapon_of(actor.unit_id), grid, balance))
+		else:
+			info_panel.set_preview(null)
+
+
+## 按当前行动单位刷新技能栏的可用性（不认识规则，规则在 SkillCatalog）。
+func refresh_skill_bar(actor: UnitState) -> void:
+	if skill_bar == null:
+		return
+	if actor == null or scenario == null:
+		skill_bar.refresh(null, null, null)
+		return
+	skill_bar.refresh(
+		actor,
+		scenario.main_weapon_of(actor.unit_id),
+		scenario.side_weapon_of(actor.unit_id))
+
+
+## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。
+func refresh_turn_order_bar() -> void:
+	if turn_order_bar != null:
+		turn_order_bar.configure(session, scenario)
+
+
+## 悔棋按钮的可用性（可用性判定归调用方，这里只负责显示）。
+func refresh_undo_button(available: bool, reason: String) -> void:
+	if undo_button != null:
+		undo_button.set_availability(available, reason)
+
+
+## HUD 顶部那行文字：正文 + 「第 N 大回合｜当前选择模式」。
+func set_hud(text: String) -> void:
+	if hud_label == null:
+		return
+	hud_label.text = "%s\n第 %d 大回合｜%s" % [
+		text,
+		session.round_number() if session != null else 0,
+		selection.mode_name() if selection != null else "-"]

@@ -1,0 +1,183 @@
+class_name BattleUnitViews
+extends RefCounted
+## 表现层：每个单位一个 UnitView —— 创建、位置同步、离场（撤退）与 「>>」 标记。
+##
+## 为什么单独一个模块（TECH-01）：任何一张地图都要「把小人的逻辑位置同步到画面」，
+## 这段逻辑与关卡无关；而且它有**唯一一个必须被 await 的位置同步入口**（sync_positions），
+## 独立出来才能一眼看清「哪里等动画、哪里不等」。
+##
+## 约定：节奏参数（pacing_enabled / move_seconds）与 presentation_log 都从 host 现读，
+## 不缓存副本 —— 测试中途把 scene.pacing_enabled 置 false 会立刻生效。
+##
+## 不做什么：不改逻辑状态（位置的唯一所有者是 GridState）；只画。
+
+var host: Node2D = null
+var unit_layer: Node2D = null
+var grid: GridState = null
+var pathfinder: BattlePathfinder = null
+## 视图表**由宿主持有**（测试会直接读 scene._unit_views），这里只借用同一个 Dictionary 实例。
+var views: Dictionary = {}
+## 「>>」标记数组同样由宿主持有。
+var markers: Array[Node2D] = []
+var player_color: Color = Color(0.35, 0.62, 0.95)
+var enemy_color: Color = Color(0.92, 0.42, 0.35)
+
+
+func setup(p_host: Node2D, p_unit_layer: Node2D, p_grid: GridState,
+		p_pathfinder: BattlePathfinder, p_views: Dictionary, p_markers: Array[Node2D],
+		p_player_color: Color, p_enemy_color: Color) -> void:
+	host = p_host
+	unit_layer = p_unit_layer
+	grid = p_grid
+	pathfinder = p_pathfinder
+	views = p_views
+	markers = p_markers
+	player_color = p_player_color
+	enemy_color = p_enemy_color
+
+
+# ---------------------------------------------------------------- 创建 / 同步
+
+func spawn_all(scenario: BattleScenario) -> void:
+	if scenario == null or unit_layer == null:
+		return
+	for unit: UnitState in scenario.units:
+		var view: UnitView = UnitView.new()
+		view.configure(unit, player_color if unit.side == UnitState.Side.PLAYER else enemy_color)
+		view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id)))
+		unit_layer.add_child(view)
+		views[unit.unit_id] = view
+
+
+## 把「逻辑位置」同步到视图。**会 await 走位补间**，所以调用方必须 await 它。
+##
+## 为什么必须靠它而不是只靠 MOVED 事件：**MoveAction 自己不产出 MOVED**
+## （只有 AiDriver 在提交后补发一条），玩家走位根本收不到任何信号。
+## 上一版把它写成不等补间，于是逻辑已经到敌方开火、视图还在原地，
+## 造成「先准星+虚线+飘字，最后小人瞬移过去」——就是用户 2026-11-21 报的那个 bug。
+func sync_positions() -> void:
+	for unit_id: int in views.keys():
+		var view: UnitView = views[unit_id]
+		if view == null or not is_instance_valid(view) or not grid.has_unit(unit_id):
+			continue
+		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+		# 比「目标位置」而不是「当前位置」：补间进行中当前位置必然不等于终点，
+		# 按当前位置比较会每次推进都新建一个 tween，叠在一起互相拉扯。
+		if view.target_position() == target:
+			# 已经在往这里移动：必须把这段补间也等完，否则「await 了却没等」
+			if host.pacing_enabled:
+				await view.await_move()
+			continue
+		if not host.pacing_enabled:
+			view.snap_to(target)
+			continue
+		host.presentation_log.append("move_sync")   # 走位动画开始被等待（顺序断言用）
+		await view.move_to(target, host.move_seconds)
+
+
+## 把单个单位视图移到它在棋盘上的格子。**有节奏时会被 await**：
+## 走位动画播完才继续推进 —— 否则会出现「准星先出现在目标格、小人还在原地、然后瞬移并扣血」。
+func move_view(unit_id: int) -> void:
+	var view: UnitView = views.get(unit_id, null)
+	if view == null:
+		return
+	var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+	if not host.pacing_enabled:
+		view.snap_to(target)
+		return
+	if view.target_position() == target and view.position.is_equal_approx(target):
+		return
+	await view.move_to(target, host.move_seconds)
+
+
+func refresh(unit_id: int) -> void:
+	var view: UnitView = views.get(unit_id, null)
+	if view != null:
+		view.refresh()
+
+
+# ---------------------------------------------------------------- 离场
+
+## 把一个「已经不在棋盘上」的单位彻底移除：棋盘登记 + 寻路缓存 + 视图节点 + 原地 「>>」 标记。
+## 注意寻路缓存也要同步，否则那格会被当成有人占着（悔棋踩过同类坑）。
+func remove_gone(unit_id: int) -> void:
+	if not grid.has_unit(unit_id):
+		return
+	var cell: Vector2i = grid.get_cell_of(unit_id)
+	grid.remove_unit(unit_id)
+	if pathfinder != null:
+		pathfinder.sync_cells([cell])
+	var view: UnitView = views.get(unit_id, null)
+	if view != null and is_instance_valid(view):
+		view.queue_free()
+	views.erase(unit_id)
+	spawn_marker(cell)
+	print("[Innertest] u%d 已离场，从棋盘移除，%s 处留 >> 标记" % [unit_id, str(cell)])
+
+
+## 兜底：任何「已撤退但还留在棋盘上」的单位都补一次移除
+## （撤离不一定有事件，比如直接调用 evacuate() 的路径）。
+func sync_gone(scenario: BattleScenario) -> void:
+	if scenario == null:
+		return
+	for unit: UnitState in scenario.units:
+		if unit.is_retreating() and grid.has_unit(unit.unit_id):
+			remove_gone(unit.unit_id)
+
+
+# ---------------------------------------------------------------- 撤退标记
+
+## 在某个格子放一个撤退标记（重复放会覆盖，不会叠）。
+func spawn_marker(cell: Vector2i) -> void:
+	if unit_layer == null:
+		return
+	remove_marker_at(cell)
+	var marker: RetreatMarker = RetreatMarker.new()
+	marker.name = "RetreatMarker_%d_%d" % [cell.x, cell.y]
+	marker.position = BoardInteraction.cell_center(cell)
+	unit_layer.add_child(marker)
+	markers.append(marker)
+
+
+func has_marker_at(cell: Vector2i) -> bool:
+	var target: Vector2 = BoardInteraction.cell_center(cell)
+	for marker: Node2D in markers:
+		if is_instance_valid(marker) and marker.position.is_equal_approx(target):
+			return true
+	return false
+
+
+func marker_count() -> int:
+	var count: int = 0
+	for marker: Node2D in markers:
+		if is_instance_valid(marker):
+			count += 1
+	return count
+
+
+func remove_marker_at(cell: Vector2i) -> void:
+	var target: Vector2 = BoardInteraction.cell_center(cell)
+	for index: int in range(markers.size() - 1, -1, -1):
+		var marker: Node2D = markers[index]
+		if is_instance_valid(marker) and marker.position.is_equal_approx(target):
+			marker.queue_free()
+			markers.remove_at(index)
+
+
+# ---------------------------------------------------------------- 查询
+
+func view_of(unit_id: int) -> UnitView:
+	return views.get(unit_id, null) as UnitView
+
+
+## 单位世界坐标（飘字用）。单位不在棋盘上时返回屏幕外，避免飘字乱飞。
+func world_pos(unit_id: int) -> Vector2:
+	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
+		return Vector2(-9999.0, -9999.0)
+	return BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+
+
+func cell_of(unit_id: int) -> Vector2i:
+	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
+		return BoardInteraction.OUT_OF_BOUNDS
+	return grid.get_cell_of(unit_id)

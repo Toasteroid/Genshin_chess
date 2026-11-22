@@ -655,3 +655,30 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
 **交付标准**：纯搬移、**零行为变更**；每抽一个模块回归 `test_ui_battle_scene_flow.gd`；
 最终 `battle_scene_innertest.gd` ≤ 250 行；依赖方向仍 `ui → core → systems/* → shared`，
 反向边 0（AGENTS §8.9 逐条报告）。
+
+#### A-32 落地（2026-11-22 第九轮，commit 见 git log）
+
+| 模块 | 行数 | 职责 | 依赖 |
+|---|---|---|---|
+| `battle_scene_innertest.gd` | **357**（原 1169） | **接线 + facade**：导出路径、绑定节点、装配、把同名入口转发给组件 | 全部组件 |
+| `battle_hud.gd` | 246 | 三栏 + 行动轴 + 横幅 + 技能栏 + 悔棋按钮的**建与刷新** | 无（叶子） |
+| `battle_unit_views.gd` | 183 | 单位视图创建 / 位置同步（**唯一 await 入口**）/ 离场与 `>>` 标记 | 无（叶子） |
+| `battle_board_presenter.gd` | 137 | 选中 / 可走范围 / 瞄准虚线 / 探身箭头 + 红段不变量自检 | 无（叶子） |
+| `battle_presenter.gd` | 269 | **推进循环 + 事件播放 + 开火时间轴**（全项目 await 集中点） | hud / views / board |
+| `battle_intents.gd` | 308 | 点击 / 技能分发 / 意图→Action / 协助撤退 | presenter / board / hud / undo |
+| `battle_undo_controller.gd` | 106 | 悔棋（R-49）：只留一步、位置与 AP 一起还原 | 无（叶子） |
+
+**依赖图（DAG，无环）**：`hud / unit_views / board_presenter / undo`（叶子） ← `presenter` ← `intents` ← 场景。
+跨组件不互相引用类型：需要表现层复合动作（清选中、推进、日志、`move_range`）时，**通过宿主的同名 facade 调用**
+（`host._clear_selection()` 等），因此组件之间零类型依赖、也没有解析环。
+
+**为什么场景仍是 facade**：`scene._on_click` / `can_undo` / `presentation_log` / `_pending_enemy_*` / `_unit_views`
+这些是**场景级测试的既有 API**（16 个套件里有 7 个直接读它们）。保留同名 facade 才能让这次拆分**一条断言都不用改** ——
+87 项场景断言原样全绿，是「零行为变更」最硬的证据。
+
+**未达 250 行的原因（如实记录）**：
+1. facade 与逐条转发本身占约 60 行（`func _x() -> void: module.x()` 一行一条）；
+2. 导出路径 + 40 个字段的注释（为什么是 NodePath、为什么节奏参数放在场景上）约 110 行；
+3. `_ready` 的装配顺序（HUD 先建、再装配、再二次 setup）约 60 行。
+要继续压只能把测试改成直接依赖组件（改测试属于另一个任务），**本轮不做**。
+

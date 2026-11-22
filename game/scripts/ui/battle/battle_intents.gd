@@ -1,0 +1,309 @@
+class_name BattleIntents
+extends RefCounted
+## 表现层：把「玩家的意图」翻译成**逻辑层的行动**（点击 / 技能按钮 / 结束回合 / 悔棋）。
+##
+## 为什么单独一个模块（TECH-01）：每张地图都要能走、能打、能悔棋，这段逻辑与关卡无关；
+## 而它也是**唯一把 UI 输入翻译成 BattleAction 的地方**，单独一处才好守「先验后扣、不改状态」。
+##
+## 约定：
+##   - 逻辑状态的修改一律交给 MoveCommit / AttackCommit / SkillCommit / UndoMoveAction；
+##   - 表现层的复合动作（清选中、推进、日志）通过宿主 facade 调用（host._clear_selection 等）；
+##   - 悔棋记录由 battle_undo_controller.gd 持有（它是「玩家意图的上下文」，不是棋盘状态）。
+##
+## 不做什么：不算公式、不直接改 UnitState/GridState、不 await 动画（只 await 宿主推进）。
+
+var host: Node2D = null
+var session: BattleSession = null
+var scenario: BattleScenario = null
+var grid: GridState = null
+var pathfinder: BattlePathfinder = null
+var balance: CombatBalance = null
+var selection: SelectionState = null
+var player_source: PlayerActionSource = null
+var board: BattleBoardPresenter = null
+var hud: BattleHud = null
+var hediff_registry: HediffRegistry = null
+var undo: BattleUndoController = null
+
+
+func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
+		p_grid: GridState, p_pathfinder: BattlePathfinder, p_balance: CombatBalance,
+		p_selection: SelectionState, p_player_source: PlayerActionSource,
+		p_board: BattleBoardPresenter, p_hud: BattleHud,
+		p_hediff_registry: HediffRegistry, p_undo: BattleUndoController) -> void:
+	host = p_host
+	session = p_session
+	scenario = p_scenario
+	grid = p_grid
+	pathfinder = p_pathfinder
+	balance = p_balance
+	selection = p_selection
+	player_source = p_player_source
+	board = p_board
+	hud = p_hud
+	hediff_registry = p_hediff_registry
+	undo = p_undo
+
+
+## 场景输入统一入口：悬停高亮 / 右键或 Esc 结束回合 / 左键点击。
+## 屏幕坐标 → 世界坐标的换算是纯表现层的事，所以 camera 从外面传进来。
+func on_input(event: InputEvent, camera: Camera2D) -> void:
+	if session == null:
+		return
+	if event is InputEventMouseMotion:
+		var hover: Vector2i = BoardInteraction.cell_of(_world_of(event.position, camera))
+		selection.set_hover(hover)
+		if board.board_view != null:
+			board.board_view.set_hover(hover)
+		return
+	# 右键 / Esc = 结束当前单位回合（放弃剩余 AP）。
+	# 技能栏做好前必须有这个入口：否则单位还剩 1 AP 时走完一步就无事可做 == 卡死。
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_RIGHT:
+		request_end_turn()
+		return
+	if event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_ESCAPE:
+		request_end_turn()
+		return
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		on_click(BoardInteraction.cell_of(_world_of(event.position, camera)))
+
+
+func _world_of(screen_pos: Vector2, camera: Camera2D) -> Vector2:
+	if camera == null:
+		return screen_pos
+	return BoardInteraction.screen_to_world(screen_pos, camera.get_canvas_transform())
+
+
+func on_click(cell: Vector2i) -> void:
+	var result: ClickRouter.Result = ClickRouter.decide(cell, grid, scenario, selection, host.move_range)
+	match result.pick:
+		ClickRouter.Pick.SELECT_UNIT:
+			var unit: UnitState = scenario.unit_by_id(result.unit_id)
+			if selection.pick_unit(unit):
+				host._recompute_move_range(unit)
+				hud.set_hud("选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()])
+			host._sync_view()
+		ClickRouter.Pick.TARGET_ENEMY:
+			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
+			if selection.pick_enemy(enemy):
+				host.move_range = null
+				show_attack_preview(enemy)
+			hud.refresh_info_panel()
+			host._sync_view()
+		ClickRouter.Pick.CONFIRM_TARGET:
+			# 再点一次同一个敌人 = 确认开火（临时交互；正式按钮在技能栏 UI-08）
+			var enemy2: UnitState = scenario.unit_by_id(result.unit_id)
+			var actor_now: UnitState = session.current_unit()
+			var weapon_now: WeaponState = null
+			if actor_now != null:
+				weapon_now = scenario.main_weapon_of(actor_now.unit_id)
+			try_attack(enemy2, weapon_now)
+		ClickRouter.Pick.MOVE_TO:
+			try_move(cell)
+		_:
+			host._clear_selection()
+
+
+## 选中敌人时把命中/伤害预判显示到 HUD（正式排版在 UI-10 的信息面板）。
+func show_attack_preview(enemy: UnitState) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or balance == null or enemy == null:
+		return
+	var preview: AttackPreview = AttackPreview.compute(
+		actor, enemy, scenario.main_weapon_of(actor.unit_id), grid, balance)
+	# 探身箭头（R-46）：把「往哪个方向探出身」画在棋盘上
+	board.set_peek_arrow(preview)
+	var lines: PackedStringArray = preview.describe()
+	var head: String = lines[0] if lines.size() > 0 else "-"
+	hud.set_hud("目标 u%d｜%s" % [enemy.unit_id, head])
+	print("[Innertest] 预判 u%d -> u%d：%s" % [actor.unit_id, enemy.unit_id, ", ".join(lines)])
+
+
+## 确认开火：先过一遍预判（不合法就只报原因、不提交），再构造 AttackAction 交给玩家来源。
+## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
+func request_end_turn() -> void:
+	if session == null or session.is_over():
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	player_source.request_end_turn()
+	host._clear_selection()
+	await host._advance_until_player_turn()
+
+
+# ---------------------------------------------------------------- 技能栏分发（UI-08）
+
+func on_skill_pressed(id: StringName) -> void:
+	if session == null or session.is_over():
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	match id:
+		SkillCatalog.END_TURN:
+			request_end_turn()
+		SkillCatalog.WAIT:
+			do_wait()
+		SkillCatalog.RELOAD:
+			do_skill_action(SkillCommit.build_reload(
+				actor, scenario.main_weapon_of(actor.unit_id), session.event_sink()))
+		SkillCatalog.OVERWATCH:
+			do_skill_action(SkillCommit.build_overwatch(
+				actor, scenario.main_weapon_of(actor.unit_id), grid, balance,
+				session.rng, scenario.lookup(), session.register_reaction, session.event_sink()))
+		SkillCatalog.MAIN_FIRE:
+			try_attack_selected(scenario.main_weapon_of(actor.unit_id))
+		SkillCatalog.MELEE_FIRE:
+			try_attack_selected(melee_weapon_of(actor))
+		SkillCatalog.SUB_FIRE:
+			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
+			try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
+		SkillCatalog.CROUCH:
+			do_skill_action(SkillCommit.build_crouch(
+				actor, scenario.main_weapon_of(actor.unit_id), hediff_registry, session.event_sink()))
+		SkillCatalog.RESCUE:
+			do_assist_retreat(actor)
+		SkillCatalog.MOVE:
+			host._begin_player_turn(actor)
+		_:
+			push_warning("[Innertest] 技能 %s 未接线" % id)
+
+
+## 把玩家提交的技能行动交给 session，然后推到我方下一个回合。
+func do_skill_action(action: BattleAction) -> void:
+	if action == null:
+		hud.set_hud("技能不可用")
+		return
+	player_source.push_action(action)
+	host._clear_selection()
+	await host._advance_until_player_turn()
+
+
+## 等待：0 AP，把自己推到本大回合行动轴末端（R-28）。
+func do_wait() -> void:
+	if not session.wait_current():
+		hud.set_hud("现在不能等待")
+		return
+	host._clear_selection()
+	await host._advance_until_player_turn()
+
+
+## 技能栏的「开火」需要先选定目标（左键点敌人）。
+func try_attack_selected(weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:
+	if selection.mode != SelectionState.Mode.ATTACK_TARGET or selection.target_unit_id < 0:
+		hud.set_hud("先用左键点一个敌人选定目标")
+		return
+	var enemy: UnitState = scenario.unit_by_id(selection.target_unit_id)
+	if enemy == null:
+		hud.set_hud("目标已不在了")
+		return
+	try_attack(enemy, weapon, cost)
+
+
+## 协助撤退（UI-21）：找相邻 8 格内**倒地的队友**，把人撤走。
+func do_assist_retreat(actor: UnitState) -> void:
+	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var target: UnitState = null
+	var downed_total: int = 0
+	var nearest_distance: int = 9999
+	var off_board: int = 0
+	for unit: UnitState in scenario.units:
+		if unit.side != actor.side or unit.unit_id == actor.unit_id:
+			continue
+		if not unit.is_downed():
+			continue
+		downed_total += 1
+		if not grid.has_unit(unit.unit_id):
+			off_board += 1
+			continue
+		var distance: int = BoardMetrics.chebyshev(actor_cell, grid.get_cell_of(unit.unit_id))
+		nearest_distance = mini(nearest_distance, distance)
+		print("[Innertest] 倒地队友 u%d 在 %s，与 u%d 相距 %d 格" % [
+			unit.unit_id, str(grid.get_cell_of(unit.unit_id)), actor.unit_id, distance])
+		if target == null and distance <= 1:
+			target = unit
+	if target == null:
+		# 把「为什么不行」说清楚：没有倒地者 / 不在棋盘上 / 只是不相邻
+		var reason: String = "暂无倒地的队友"
+		if downed_total > 0 and off_board == downed_total:
+			reason = "倒地的队友不在棋盘上"
+		elif downed_total > 0 and nearest_distance != 9999:
+			reason = "最近的倒地队友在 %d 格外（需相邻 8 格）" % nearest_distance
+		hud.set_hud("不能协助撤退：%s" % reason)
+		print("[Innertest] 协助撤退被拒：%s（倒地 %d 人，棋盘外 %d 人）" % [
+			reason, downed_total, off_board])
+		return
+	do_skill_action(SkillCommit.build_assist_retreat(actor, target, grid, session.event_sink()))
+
+
+## 该单位手上的近战武器（主/副里找），没有则 null。
+func melee_weapon_of(unit: UnitState) -> WeaponState:
+	for weapon: WeaponState in [
+			scenario.main_weapon_of(unit.unit_id), scenario.side_weapon_of(unit.unit_id)]:
+		if weapon != null and weapon.definition != null and weapon.definition.is_melee():
+			return weapon
+	return null
+
+
+func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER \
+			or selection.selected_unit_id != actor.unit_id:
+		host._clear_selection()
+		return
+	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
+	if not preview.legal:
+		hud.set_hud("不能开火：%s（%s，当前 %d 格）" % [
+			AttackPreview.reason_text(preview.reject_reason), preview.weapon_text(), preview.grid_distance])
+		print("[Innertest] 开火被拒：%s" % preview.reject_reason)
+		host._clear_selection()
+		return
+	# 我方开火前的表现（准星 + 开火线条），必须在提交行动之前播完
+	await host._present_player_shot(enemy, preview)
+	var attack: AttackAction = AttackCommit.build(
+		actor, enemy, weapon, grid, balance,
+		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost)
+	if attack == null:
+		host._clear_selection()
+		return
+	var hp_before: int = enemy.get_hp()
+	player_source.push_action(attack)
+	host._clear_selection()
+	await host._advance_until_player_turn()
+	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
+	var dealt: int = hp_before - enemy.get_hp()
+	hud.refresh_top_bar(session.current_unit())
+	hud.refresh_info_panel()
+	if dealt > 0:
+		hud.set_hud("命中 u%d：造成 %d 伤害，剩 %d/%d HP" % [
+			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
+		print("[Innertest] 开火命中 u%d：%d 伤害，剩 %d/%d" % [
+			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
+	else:
+		if hud.fx != null:
+			hud.fx.spawn_miss(host._world_pos_of(enemy.unit_id))
+		hud.set_hud("打空：%s 未造成伤害（AP 已用光）" % weapon.definition.display_name)
+		print("[Innertest] 打空：u%d 未受伤" % enemy.unit_id)
+
+
+func try_move(cell: Vector2i) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER \
+			or selection.selected_unit_id != actor.unit_id:
+		host._clear_selection()
+		return
+	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell)
+	var action: MoveAction = MoveCommit.build(actor, path, grid, pathfinder)
+	if action == null:
+		host._clear_selection()
+		return
+	# 记录「上一步移动」，供悔棋使用（AP 取移动前的值）
+	undo.record_move(actor.unit_id, from_cell, cell, actor.get_ap())
+	player_source.push_action(action)
+	host._clear_selection()
+	await host._advance_until_player_turn()

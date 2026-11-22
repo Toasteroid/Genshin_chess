@@ -1,0 +1,137 @@
+class_name BattleBoardPresenter
+extends RefCounted
+## 表现层：把「选中 / 可走范围 / 瞄准虚线 / 探身箭头」画到 BoardView 上。
+##
+## 为什么单独一个模块（TECH-01）：这是**每张地图都要复用**的棋盘反馈逻辑，
+## 而且它有一条硬不变量：**画出来的线必须与逻辑判定等价**（R-48：红段 ⇔ LoS 不通）。
+## 独立出来才能把这条不变量守住，不被关卡逻辑埋掉。
+##
+## 约定：move_range 由宿主持有（测试读 scene.move_range），本模块只**接参数**、不缓存。
+## 不做什么：不算公式、不改状态；`AimLine` 的几何也只在几何层算。
+
+var host: Node2D = null
+var board_view: BattleBoardView = null
+var grid: GridState = null
+var selection: SelectionState = null
+var scenario: BattleScenario = null
+var session: BattleSession = null
+var balance: CombatBalance = null
+var pathfinder: BattlePathfinder = null
+
+
+func setup(p_host: Node2D, p_board_view: BattleBoardView, p_grid: GridState,
+		p_selection: SelectionState, p_scenario: BattleScenario, p_session: BattleSession,
+		p_balance: CombatBalance, p_pathfinder: BattlePathfinder) -> void:
+	host = p_host
+	board_view = p_board_view
+	grid = p_grid
+	selection = p_selection
+	scenario = p_scenario
+	session = p_session
+	balance = p_balance
+	pathfinder = p_pathfinder
+
+
+## 按单位当前 AP / SPEED 算这一次能走的格子与 AP 分档。
+func recompute_move_range(unit: UnitState) -> MoveRange:
+	if unit == null or pathfinder == null or grid == null:
+		return null
+	var speed: int = unit.attributes.get_final_int(AttributeSet.SPEED)
+	return MoveRange.compute(
+		pathfinder, grid.get_cell_of(unit.unit_id), speed, unit.get_ap())
+
+
+## 把选中 / 范围 / 瞄准线一次性刷到棋盘上。
+func sync_view(move_range: MoveRange) -> void:
+	if board_view == null:
+		return
+	var show_range: bool = selection.mode == SelectionState.Mode.UNIT and move_range != null
+	# 传入本单位所站格：描边要把它一起包住（只影响绘制集合）
+	board_view.set_move_range(move_range if show_range else null,
+		host._cell_of_unit(selection.selected_unit_id))
+	board_view.set_selected(host._cell_of_unit(selection.selected_unit_id))
+	board_view.set_target(host._cell_of_unit(selection.target_unit_id))
+	# UI-12-B：锁着敌人时拉一条瞄准虚线；阻挡段交给几何层算。
+	# **起点**：探身射击时用「探身格」（枪是从那里打出去的），否则用实际站位。
+	# 用户 2026-11-21 纠正：之前固定用站位，导致线从人身上出发、与探身箭头各画各的。
+	var from_cell: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	var to_cell: Vector2i = host._cell_of_unit(selection.target_unit_id)
+	if selection.mode == SelectionState.Mode.ATTACK_TARGET \
+			and from_cell != BoardInteraction.OUT_OF_BOUNDS \
+			and to_cell != BoardInteraction.OUT_OF_BOUNDS:
+		var origin: Vector2i = aim_line_origin(preview_for_selection(), from_cell)
+		set_aim_line(origin, to_cell)
+	else:
+		set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+## 探身时画箭头，不探身时清掉（避免残留上一条）。
+func set_peek_arrow(preview: AttackPreview) -> void:
+	if board_view == null:
+		return
+	if preview != null and preview.used_peek:
+		board_view.set_peek_arrow(preview.attack_from_cell, preview.judgement_cell)
+	else:
+		board_view.set_peek_arrow(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+## 画/清瞄准虚线（阻挡段由 AimLine 按 cell_kind_at 算红段）。
+func set_aim_line(from_cell: Vector2i, to_cell: Vector2i) -> void:
+	if board_view == null:
+		return
+	if from_cell == BoardInteraction.OUT_OF_BOUNDS or to_cell == BoardInteraction.OUT_OF_BOUNDS:
+		board_view.set_aim_line(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
+		return
+	board_view.set_aim_line(from_cell, to_cell,
+		AimLine.blocked_ranges(from_cell, to_cell, Callable(grid, "cell_kind_at")))
+
+
+## 当前选中局面下的开火预判（锁定敌人时才有）。
+func preview_for_selection() -> AttackPreview:
+	if selection.mode != SelectionState.Mode.ATTACK_TARGET or selection.target_unit_id < 0:
+		return null
+	if session == null or scenario == null:
+		return null
+	var actor: UnitState = session.current_unit()
+	if actor == null:
+		return null
+	var target: UnitState = scenario.unit_by_id(selection.target_unit_id)
+	if target == null:
+		return null
+	return AttackPreview.compute(
+		actor, target, scenario.main_weapon_of(actor.unit_id), grid, balance)
+
+
+## 瞄准线该从哪一格画出去。
+## **探身（R-46）时必须用判定格**：敌方站在掩体后、原位置没有 LoS 时会自动探身到掩体另一侧，
+## 若仍从站位画线，线会显示为受阻（红），但那一枪其实是合法的 —— 用户 2026-11-21 报的那个 bug。
+func aim_line_origin(preview: AttackPreview, attacker_cell: Vector2i) -> Vector2i:
+	if preview != null and preview.used_peek \
+			and preview.judgement_cell != BoardInteraction.OUT_OF_BOUNDS:
+		return preview.judgement_cell
+	return attacker_cell
+
+
+## 瞄准线该画到哪一格。**防守方在探身（R-47 监视暴露）时用它的判定位置**：
+## 那一枪是冲着露出来的那格打的，画到真实站位就会「被掩体挡住」（红）却仍然命中。
+func aim_line_target(preview: AttackPreview, defender_cell: Vector2i) -> Vector2i:
+	if preview != null and preview.target_peeking \
+			and preview.target_judgement_cell != BoardInteraction.OUT_OF_BOUNDS:
+		return preview.target_judgement_cell
+	return defender_cell
+
+
+## 不变量自检：**合法的一枪不该显示成「被挡住」**。
+## 万一以后有人改了 LoS / 探身 / 画线起点，这里会立刻在编辑器里报警。
+func warn_if_legal_shot_shows_blocked(
+		preview: AttackPreview, line_from: Vector2i, line_to: Vector2i) -> void:
+	if preview == null or not preview.legal:
+		return
+	var red: Array[Vector2] = AimLine.blocked_ranges(
+		line_from, line_to, Callable(grid, "cell_kind_at"))
+	if not red.is_empty():
+		push_warning("瞄准线显示受阻（%d 段红）但这一枪合法：from=%s to=%s peek(attacker)=%s peek(target)=%s" % [
+			red.size(), str(line_from), str(line_to),
+			str(preview.used_peek), str(preview.target_peeking)])

@@ -428,7 +428,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 
 ## 9. 本轮新增约定（2026-11-21 14:52 快照）
 
-### 9.1 表现层目录 `scripts/ui/battle/`
+### 9.1 表现层目录 `scripts/ui/battle/`（TECH-01 之后：场景 = facade + 地图级通用组件）
 
 | 文件 | 只做一件事 |
 |---|---|
@@ -436,6 +436,21 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 | `unit_view.gd` | 画一个单位（只读 `UnitState`） |
 | `battle_flow.gd` | 表现层推进循环（**唯一允许 await 的层**） |
 | `battle_3v3_scene.gd` | 场景装配 + 事件播放 |
+| `battle_hud.gd` | HUD 建与刷新（三栏 / 行动轴 / 横幅 / 技能栏 / 悔棋按钮） |
+| `battle_unit_views.gd` | 单位视图 + 位置同步 + 离场与 `>>` 标记 |
+| `battle_board_presenter.gd` | 选中 / 范围 / 瞄准线 / 探身箭头 |
+| `battle_presenter.gd` | 推进循环 + 事件播放 + 开火时间轴（await 集中点） |
+| `battle_intents.gd` | 玩家意图 → `BattleAction`（含输入路由、技能分发、协助撤退） |
+| `battle_undo_controller.gd` | 悔棋 |
+
+**组件协作约定（TECH-01 定下）**：
+1. 组件之间**不互相引用类型**（避免解析环）；需要别的组件的复合动作时，调**宿主的同名 facade**
+   （`host._clear_selection()` / `host._advance_until_player_turn()` / `host.move_range`）。
+2. 组件按 `setup(...)` 注入**逻辑对象**（`BattleSession` / `GridState` / `BattleScenario` …），
+   而**表现层可变参数**（`pacing_enabled` / `*_seconds` / `presentation_log` / `advance_busy` / `_pending_enemy_*`）
+   **留在宿主上、每次现读现写** —— 于是测试中途改这些参数立刻生效，不需要重挂组件。
+3. 场景**保留同名 facade**（`_on_click` / `can_undo` / `presentation_log` …）给场景级测试用；
+   改 facade 的签名等于改测试契约 —— 先改测试，再改 facade。
 
 规则：
 - 这些脚本**可以**依赖 `core/` / `systems/`；反过来绝对不行（§8.1）。

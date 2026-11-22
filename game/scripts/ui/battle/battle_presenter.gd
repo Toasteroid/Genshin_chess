@@ -1,0 +1,269 @@
+class_name BattlePresenter
+extends RefCounted
+## 表现层：推进循环 + 事件播放 + 「准星→瞄准线→飘字」的时间轴。
+##
+## 这是**全项目唯一集中出现 await 的地方**（A-05）：逻辑层同步推进，节奏全在这里。
+##
+## 为什么单独一个模块（TECH-01）：地图与关卡无关，任何战斗场景都要「跑一步、播一批事件、
+## 等动画播完再跑下一步」；它也是唯一需要关心「先准星还是先结算」的地方。
+##
+## 约定：所有**可调节奏**（pacing_enabled / *_seconds / presentation_log / advance_busy /
+## _pending_enemy_* ）都住在宿主节点上，本模块每次现读现写 —— 测试在运行中途改它们立刻生效。
+##
+## 不做什么：不决策（决策在 AiDriver/玩家输入）、不改逻辑状态（只调 session.advance/submit）。
+
+var host: Node2D = null
+var session: BattleSession = null
+var scenario: BattleScenario = null
+var grid: GridState = null
+var balance: CombatBalance = null
+var selection: SelectionState = null
+var player_source: PlayerActionSource = null
+var ai_source: AiActionSource = null
+var board: BattleBoardPresenter = null
+var hud: BattleHud = null
+var views: BattleUnitViews = null
+
+
+func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
+		p_grid: GridState, p_balance: CombatBalance, p_selection: SelectionState,
+		p_player_source: PlayerActionSource, p_ai_source: AiActionSource,
+		p_board: BattleBoardPresenter, p_hud: BattleHud, p_views: BattleUnitViews) -> void:
+	host = p_host
+	session = p_session
+	scenario = p_scenario
+	grid = p_grid
+	balance = p_balance
+	selection = p_selection
+	player_source = p_player_source
+	ai_source = p_ai_source
+	board = p_board
+	hud = p_hud
+	views = p_views
+
+
+# ---------------------------------------------------------------- 推进
+
+## 一直推进到「轮到某个我方单位且等输入」为止；期间 AI 单位自己行动。
+## 外层包一层 advance_busy，让测试能可靠地「等推进结束」。
+func advance_until_player_turn() -> void:
+	host.advance_busy = true
+	await _advance_impl()
+	host.advance_busy = false
+
+
+func _advance_impl() -> void:
+	for _i: int in 800:
+		var state: int = session.advance()
+		await play_events()
+		# 关键：逻辑每前进一步，都先让视图把走位动画播完再继续
+		# （玩家走位没有 MOVED 事件，只能靠这一步补齐）
+		host._sync_gone_units()
+		await host._sync_unit_positions()
+		# 敌方那一枪刚结算完：没打中就补 MISS（顺序上在准星/虚线之后）
+		if host._pending_enemy_target >= 0:
+			finish_enemy_shot(host._pending_enemy_hit)
+			host._log_step("enemy_shot_resolved")
+		if state == BattleSession.State.BATTLE_OVER:
+			await host._sync_unit_positions()
+			host._refresh_top_bar(session.current_unit())
+			host._set_hud("战斗结束：%s" % session.over_text())
+			return
+		if state != BattleSession.State.WAITING_INPUT:
+			continue
+		var actor: UnitState = session.current_unit()
+		if actor == null:
+			session.end_turn()
+			continue
+		if actor.side == UnitState.Side.PLAYER:
+			# 玩家有排队的意图（待提交行动 / 请求结束回合）→ **必须在这里交给 session**，
+			# 否则意图只会躺在 PlayerActionSource 里，单位永远不动（UI-04b 的 bug 就出在这）。
+			if player_source.has_pending_action() or player_source.is_end_requested():
+				var submitted: bool = player_source.submit_next(session, scenario, host.pathfinder)
+				host._clear_selection()
+				if not submitted:
+					session.end_turn()
+				continue
+			# 没有意图 → 停下来等点击
+			await host._sync_unit_positions()
+			begin_player_turn(actor)
+			return
+		# 敌方：AI 行动，没提交就结束回合
+		if not ai_source.submit_next(session, scenario, host.pathfinder):
+			session.end_turn()
+			continue
+		# UI-12-B 第 4 条：**先出准星、等 1 秒、再结算**。
+		# 注意：行动此刻已 submit 但**尚未 advance**，所以这 1 秒是真正的「开火前」。
+		await present_enemy_shot()
+		continue
+	host._set_hud("推进步数超限（疑似死循环）")
+
+
+## 我方回合开始：自动选中当前单位并算出行棋范围（F6 打开就能看到范围）。
+func begin_player_turn(actor: UnitState) -> void:
+	if actor == null:
+		return
+	selection.pick_unit(actor)
+	host._recompute_move_range(actor)
+	host._refresh_skill_bar(actor)
+	host._refresh_top_bar(actor)
+	host._refresh_info_panel()
+	host._refresh_undo_button()
+	host._set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合" % [
+		actor.unit_id, actor.get_ap(),
+		actor.attributes.get_final_int(AttributeSet.SPEED)])
+	host._sync_view()
+	# headless 冒烟验证用：能打印出这行就说明「推进到玩家回合」这条链是通的
+	print("[Innertest] 轮到我方 u%d（AP %d，可达格 %d）" % [
+		actor.unit_id, actor.get_ap(), 0 if host.move_range == null else host.move_range.count()])
+
+
+# ---------------------------------------------------------------- 事件播放
+
+func play_events() -> void:
+	for event: BattleEvent in session.drain_events():
+		match event.kind:
+			BattleEvent.Kind.ROUND_START:
+				host._refresh_turn_order_bar()
+				if hud.turn_banner != null:
+					hud.turn_banner.show_round(int(round(event.amount)))
+			BattleEvent.Kind.TURN_START:
+				host._refresh_turn_order_bar()
+				var started: UnitState = scenario.unit_by_id(event.unit_id)
+				if hud.turn_banner != null and started != null:
+					hud.turn_banner.show_turn(scenario.name_of(event.unit_id), started.side)
+			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
+				host._refresh_turn_order_bar()
+			BattleEvent.Kind.MOVED:
+				# 关键：等走位动画播完，再处理同一批里的后续事件
+				await host._move_view(event.unit_id)
+			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
+			BattleEvent.Kind.FORCED_RETREAT:
+				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
+				host._remove_gone_unit(event.unit_id)
+				host._refresh_view(event.unit_id)
+			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
+			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
+			BattleEvent.Kind.UNIT_DIED, \
+			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
+				host._refresh_view(event.unit_id)
+				if event.other_id >= 0:
+					host._refresh_view(event.other_id)
+				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）
+				var affected: int = event.other_id if event.other_id >= 0 else event.unit_id
+				if hud.fx != null:
+					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(affected))
+				# 敌方那一枪到底打中没有：命中才会有正伤害事件
+				if event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.amount > 0.0 \
+						and host._pending_enemy_target >= 0 \
+						and affected == host._pending_enemy_target:
+					host._pending_enemy_hit = true
+
+
+# ---------------------------------------------------------------- 开火时间轴
+
+## 我方开火**前的表现序列**（与敌方同款，用户 2026-11-21 要求）：
+##   ① 准星套在**敌方**身上（图标用 overwatch.png 红色十字）
+##   ② 从我方站位拉一条虚线到敌方
+##   ③ 停留 player_shot_seconds 秒
+##   ④ 清掉，随后提交行动 → 结算 → 飘字落在敌方身上
+##
+## pacing_enabled=false 或 player_shot_seconds <= 0 时整段跳过且不 await（测试保持同步）。
+func present_player_shot(target: UnitState, preview: AttackPreview = null) -> void:
+	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:
+		return
+	if target == null:
+		return
+	var attacker: UnitState = session.current_unit()
+	if attacker == null:
+		return
+	# ① 准星：指出「我要打谁」
+	if not hud.fx.show_player_aim(host._world_pos_of(target.unit_id)):
+		return
+	host._log_step("player_aim")
+	# ② 开火线条：从我方实际站位拉向目标（阻挡段同样标红）
+	var delay: float = clampf(host.player_shot_line_delay, 0.0, host.player_shot_seconds)
+	if delay > 0.0:
+		await host.get_tree().create_timer(delay).timeout
+	var attacker_cell: Vector2i = host._cell_of_unit(attacker.unit_id)
+	var target_cell: Vector2i = host._cell_of_unit(target.unit_id)
+	var line_from: Vector2i = board.aim_line_origin(preview, attacker_cell)
+	var line_to: Vector2i = board.aim_line_target(preview, target_cell)
+	if line_from != BoardInteraction.OUT_OF_BOUNDS and line_to != BoardInteraction.OUT_OF_BOUNDS:
+		board.set_aim_line(line_from, line_to)
+		if line_from != attacker_cell and hud.board_view != null:
+			hud.board_view.set_peek_arrow(attacker_cell, line_from)
+		host._log_step("player_aim_line")
+		board.warn_if_legal_shot_shows_blocked(preview, line_from, line_to)
+	# ③ 剩余停留
+	var remain: float = host.player_shot_seconds - delay
+	if remain > 0.0:
+		await host.get_tree().create_timer(remain).timeout
+	# ④ 收干净再提交，避免虚线残留
+	if hud.fx != null:
+		hud.fx.clear_enemy_aim()
+	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	host._log_step("player_aim_clear")
+
+
+## 敌方开火**前的表现序列**（用户 2026-11-21 指定的顺序）：
+##   ① 准星套在被瞄准的我方单位上 ② 拉敌方瞄准虚线 ③ 等待 ④ 清掉后由推进循环结算
+##
+## 这些都发生在「行动已 submit、尚未 advance」之间，所以是真正的**开火前**。
+func present_enemy_shot() -> void:
+	if host.enemy_aim_seconds <= 0.0 or hud.fx == null or ai_source == null:
+		return
+	var decision: AiDecision = ai_source.last_decision
+	if decision == null or decision.kind != AiDecision.Kind.ATTACK:
+		return
+	var target_id: int = decision.target_unit_id
+	var attacker: UnitState = session.current_unit()
+	if attacker == null or target_id < 0:
+		return
+	# ① 准星：先让玩家看到「谁要被打了」
+	if not hud.fx.show_enemy_aim(host._world_pos_of(target_id)):
+		return
+	host._log_step("enemy_aim")
+	host._pending_enemy_target = target_id
+	host._pending_enemy_hit = false
+	# ② 敌方瞄准虚线：从敌方实际站位拉到我方单位（阻挡段同样标红）
+	var delay: float = clampf(host.enemy_aim_line_delay, 0.0, host.enemy_aim_seconds)
+	if delay > 0.0:
+		await host.get_tree().create_timer(delay).timeout
+	var attacker_cell: Vector2i = host._cell_of_unit(attacker.unit_id)
+	var target_cell: Vector2i = host._cell_of_unit(target_id)
+	# 探身时线从**判定格**出发（否则会出现「红线却打中」）
+	var enemy_preview: AttackPreview = null
+	var target_unit: UnitState = scenario.unit_by_id(target_id)
+	if target_unit != null:
+		enemy_preview = AttackPreview.compute(
+			attacker, target_unit, scenario.main_weapon_of(attacker.unit_id), grid, balance)
+	var line_from: Vector2i = board.aim_line_origin(enemy_preview, attacker_cell)
+	var line_to: Vector2i = board.aim_line_target(enemy_preview, target_cell)
+	if line_from != BoardInteraction.OUT_OF_BOUNDS and line_to != BoardInteraction.OUT_OF_BOUNDS:
+		board.set_aim_line(line_from, line_to)
+		if line_from != attacker_cell and hud.board_view != null:
+			# 敌方探身：用同一根箭头表示「他往哪一侧探出去打」
+			hud.board_view.set_peek_arrow(attacker_cell, line_from)
+		host._log_step("enemy_aim_line")
+		board.warn_if_legal_shot_shows_blocked(enemy_preview, line_from, line_to)
+	# ③ 剩余时间：让准星与虚线一起停留，够看清
+	var remain: float = host.enemy_aim_seconds - delay
+	if remain > 0.0:
+		await host.get_tree().create_timer(remain).timeout
+	# ④ 收干净再结算（否则虚线会残留到下一段表现里）
+	if hud.fx != null:
+		hud.fx.clear_enemy_aim()
+	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	host._log_step("enemy_aim_clear")
+
+
+## 敌方那一枪结算完后调用：没打中（或 0 伤害）就补一个 MISS，
+## 避免「准星出现了、却什么都没发生」这种更难看的情况。
+func finish_enemy_shot(hit: bool) -> void:
+	if host._pending_enemy_target < 0:
+		return
+	if not hit and hud.fx != null:
+		hud.fx.spawn_miss(host._world_pos_of(host._pending_enemy_target))
+	host._pending_enemy_target = -1
+	host._pending_enemy_hit = false

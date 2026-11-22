@@ -223,7 +223,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/core/` | 28 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
-| `scripts/ui/` | 既有 8 个 + `ui/battle/` **31 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
+| `scripts/ui/` | 既有 8 个 + `ui/battle/` **37 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件** |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
 | `tests/` | 42 个文件 | headless 断言套件（1560 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
@@ -323,7 +323,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
 | BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
 | ~~多格障碍没有占地声明~~（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ✅ 已修（UI-16b / A-31：`asset_declarations.json` + `build_layers`） |
-| **`battle_scene_innertest.gd` 1169 行**（装配/输入/播放/悔棋混在一个脚本） | 改一处牵一片，违反 AGENTS §8.6 | ⏳ **TECH-01**（A-32，已立项） |
+| ~~`battle_scene_innertest.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
 
 ---
 
@@ -375,6 +375,12 @@ ui/battle/tilemap_board_builder  ──►  shared/asset_declarations（只读�
 | `AiActionSource` | `ui/battle/` | 薄适配器，包 `AiDriver`；`END_TURN` 映射成 false | 不含任何决策逻辑（A-22） |
 | `PlayerActionSource` | `ui/battle/` | 玩家意图队列：`push_action` / `request_end_turn` | 无待提交意图时返回 false（避免无 UI 时死锁），不猜 UI 存在 |
 | `Battle3v3Scene` | `ui/battle/` | 场景装配 + 事件播放 + HUD | 不做决策、不算公式 |
+| `BattleHud` | `ui/battle/` | **地图级通用**：三栏 + 行动轴 + 横幅 + 技能栏 + 悔棋按钮的建与刷新 | 不认识规则、不改状态、不 await（TECH-01 抽出） |
+| `BattleUnitViews` | `ui/battle/` | **地图级通用**：单位视图创建 / 位置同步（唯一 await 入口）/ 离场与 `>>` 标记 | 不改逻辑状态；视图表由宿主持有（TECH-01 抽出） |
+| `BattleBoardPresenter` | `ui/battle/` | **地图级通用**：选中 / 范围 / 瞄准虚线 / 探身箭头 + 「红段 ⇔ 不合法」不变量自检 | 不算公式、不改状态（TECH-01 抽出） |
+| `BattlePresenter` | `ui/battle/` | **地图级通用**：推进循环 + 事件播放 + 开火时间轴（**全项目 await 集中点**） | 不决策、不改状态（TECH-01 抽出） |
+| `BattleIntents` | `ui/battle/` | **地图级通用**：点击 / 技能分发 / 意图→`BattleAction` / 协助撤退 / 输入路由 | 不算公式、不直接改状态（TECH-01 抽出） |
+| `BattleUndoController` | `ui/battle/` | **地图级通用**：悔棋（只留一步、位置与 AP 一起还原） | 不直接改 GridState（走 `MoveCommit.build_undo`）（TECH-01 抽出） |
 
 ### 9.3 场景树现状（`scenes/battle/`）
 

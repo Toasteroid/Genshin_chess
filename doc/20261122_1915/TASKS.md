@@ -1,13 +1,13 @@
 # TASKS.md — 任务看板
 
-> 更新时间：**2026-11-22 21:10（第七轮：素材类型/占地声明落地 + 旧地图无缝迁移）**
+> 更新时间：**2026-11-22 23:10（第九轮：TECH-01 战斗场景脚本拆分）**
 > 状态定义：
 > - **DONE** — 已完成且通过验证
 > - **DOING** — 正在进行
 > - **TODO** — 已确认要做，未开始
 > - **BLOCKED** — 被某个未决问题卡住（必须写明卡在哪）
 >
-> 当前：**DOING = TECH-01 战斗场景脚本拆分（A-32）**；UI-01~UI-16b + UI-20/21/22/24 全部 DONE。
+> 当前：**DOING = 素材接入剩余（UI-17 / UI-18 / UI-19）**；UI-01~UI-16b + UI-20/21/22/24 + **TECH-01** 全部 DONE。
 > 剩余 UI：UI-17 小人分层 / UI-18 子弹 / UI-19 状态图标 / UI-23 元素技能（最后做）。
 > 拆解与验收口径见 **[doc/战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md)**。
 >
@@ -137,6 +137,7 @@
 | D-942 | **UI-11 数值来源标注** | 已登记 core 改动（T-112）：`CombatTargeting.best_cover()` 返回掩体格+类型；`VolleyChain/VolleyPreview` 增来源原值（DEF/穿透/软化/SHOOT/必中区/掩体格/减伤）；`AttackPreview.sources_lines()` 逐项写公式；信息面板加默认收缩的「数值来源」分段。依赖边全部指向 systems/shared，无反向边 | +9 +3 | ✅ |
 | D-940 | **UI-10 右方信息面板** | 新增 `BattleInfoPanel`：当前角色/选中目标两块，HP/WILL/AP/闪避/护甲，武器/装备/Hediff 三段默认收缩可点开，选中敌人时排入开火预判；`BattleScenario.name_of()`；文本由 `lines()` 产出便于断言；`test_ui_battle_info_panel.gd`（24 项）+ 场景断言 3 项 | 24 + 3 | ✅ |
 | D-941 | **UI-09 尺寸放大** | 头像 96→172（+80%）、技能按钮 36→50（+40%）；TopBar 120→200、技能栏 110→124、行动轴/信息面板顶边同步 | — | ✅ |
+| D-971 | **TECH-01 战斗场景脚本拆分**（2026-11-22） | `battle_scene_innertest.gd` **1169 → 357 行**；抽出 `battle_hud`(246) / `battle_unit_views`(183) / `battle_board_presenter`(137) / `battle_presenter`(269) / `battle_intents`(308) / `battle_undo_controller`(106)；场景保留同名 facade（测试一条断言没改）；依赖图 DAG 无环 | 0（净） | ✅ |
 | D-970 | **UI-15 + UI-16 + UI-16b 合并交付：素材类型与占地声明**（2026-11-22） | `data/ui/asset_declarations.json`（12 条规则覆盖 264 个素材）+ `shared/asset_declarations.gd` + `TileMapBoardBuilder.build_layers`（多层、占格展开）+ `wall_tileset.tres`（128 源）+ `battle_tileset.tres` 扩到 35 源 + 两个战斗场景各加 `Props` 层（旧掩体位置原样迁移，`GridState` 逐格不变）+ 删 `underwall.png` + 8 张图集原图移出项目 | 129 + 34−18 | ✅ |
 | D-939 | **修：头像白板 + 双条文字看不清** | 三种框形状不同（菱形/方框/圆环），改为按定位选裁剪形状 + **先框后照**（照片裁剪后画在框之上，装饰在裁剪区外不受影响）；双条数值移到条外侧、字号 12、条高 18；用 CPU 合成三张预览图肉眼验证 | 44→59 | ✅ |
 
@@ -156,7 +157,6 @@
 
 | # | 任务 | 优先级 | 说明 |
 |---|---|---|---|
-| **TECH-01** | **战斗场景脚本拆分（通用 / 剧本分层）** | **高** | `battle_scene_innertest.gd` 实测 **1169 行**（AGENTS §8.6 红线 ×约 4），同时承担装配/输入/意图提交/事件播放/视图同步/HUD/悔棋/关卡特有内容。口径见 **A-32**：纯搬移零行为变更、每抽一个模块回归 `test_ui_battle_scene_flow.gd`、目标 ≤250 行 |
 | T-003 | **叙事系统（台词气泡）** | 中 | 订阅 `LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；触发条件进配置。开工前需定「订阅 BattleEvent 还是新增 EventBus」 |
 | T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**真正产生 | 中 | 目前 `BattleEvent.Kind.DAMAGE_DEALT` 会发事件，但同名的 `InterruptContext.Point.*` **插入点**仍只有常量预留 |
 | T-102 | 剧情化敌人撤退 | 低 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘寻路；不计战功、不算击杀 |
@@ -186,8 +186,8 @@
 
 | 编号 | 问题 | 状态 |
 |---|---|---|
-| TECH-01 | `battle_scene_innertest.gd` **1169 行**，装配/输入/播放/悔棋全塞在一个脚本（AGENTS §8.6） | ⏳ 已立项（A-32），排在 UI-16b 之后 |
-| UI-16b | 多格障碍没有占地声明，32×96 被当成 1×1 画与判定 | ⏳ 已立项（A-31，方案 B） |
+| ~~TECH-01~~ | ~~`battle_scene_innertest.gd` 1169 行~~ | ✅ 已修（D-971：拆成 6 个组件，场景 357 行） |
+| ~~UI-16b~~ | ~~多格障碍没有占地声明~~ | ✅ 已修（D-970：声明表 + 双层读取） |
 
 ---
 

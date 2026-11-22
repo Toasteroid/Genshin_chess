@@ -52,10 +52,18 @@
 测试套件：43 个（全部为 -s 脚本套件）
 断言总数：2342 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 31
+战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 37
 测试脚本：43 个（+ tests/support/ 共享辅助）
 数据文件：26 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / fx 1）
 ```
+
+> **第九轮增量（2026-11-22 23:10，TECH-01 场景脚本拆分）**：
+> `battle_scene_innertest.gd` **1169 → 357 行**，拆出 6 个**地图级通用组件**：
+> `battle_hud`(246) / `battle_unit_views`(183) / `battle_board_presenter`(137) / `battle_presenter`(269) /
+> `battle_intents`(308) / `battle_undo_controller`(106)。
+> 依赖图是 DAG（叶子 ← presenter ← intents ← 场景），组件间零类型依赖、**无解析环**；
+> 场景保留同名 facade，**87 项场景断言一条未改**，43 套件 / 2342 断言全绿；
+> `battle_3v3` 仍 `victory, 回合 6`、`battle_scene_innertest` 9 个约定节点全命中。
 
 > **第八轮增量（2026-11-22，树/家具/植物入 TileSet + 切图 + 掩体贴图口径）**：
 > ① **家具 46 → 112 块 32×32**（`<原名>_r{行}c{列}.png`），原物件整体尺寸记在声明表 `sliced_objects`（36 条）；
