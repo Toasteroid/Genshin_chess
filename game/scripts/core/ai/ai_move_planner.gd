@@ -103,7 +103,7 @@ static func score_cell(
 			continue
 		nearest = mini(nearest, BoardMetrics.chebyshev(cell, target_cell))
 		# 「打不到我」= 敌人从自己那格看过来无法选中我（挡视线 / 有全身掩体未探身）
-		if not CombatTargeting.can_be_targeted(target_cell, cell, cell_kind_of, false):
+		if not CombatTargeting.can_be_targeted(target_cell, cell, cell_kind_of):
 			option.score += weights.safe_from_enemy
 		else:
 			var cover: float = CombatTargeting.cover_bonus(

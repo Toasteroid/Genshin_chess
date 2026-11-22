@@ -88,7 +88,7 @@ func can_trigger(context: InterruptContext) -> bool:
 
 	# 监视没有朝向限制（P0-E：四处张望），只要有 LoS 与射程
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
-	if not CombatTargeting.can_be_targeted(shooter_cell, context.to_cell, cell_kind_of, false):
+	if not CombatTargeting.can_be_targeted(shooter_cell, context.to_cell, cell_kind_of):
 		return false
 
 	return true

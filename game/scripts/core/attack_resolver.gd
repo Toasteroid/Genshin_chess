@@ -313,8 +313,8 @@ static func _prepare(
 	# 近战无视掩体与视线遮挡（Rimworld 口径，已确认）；远程才要求 LoS 可选中。
 	if not chain.is_melee:
 		# 可选中性按「判定位置」判：监视者探出身来就会被看见（R-47）
-		if not CombatTargeting.can_be_targeted(
-				attacker_cell, defender_los_cell, cell_kind_of, defender_is_exposed):
+		# R-14 修正：探身只把「看哪一格」挪到掩体外侧，不再给穿墙豁免 —— 这里只判到判定格的 LoS。
+		if not CombatTargeting.can_be_targeted(attacker_cell, defender_los_cell, cell_kind_of):
 			chain.reject_reason = "no_line_of_sight"
 			return chain
 

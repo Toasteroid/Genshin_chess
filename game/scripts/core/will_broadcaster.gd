@@ -43,7 +43,7 @@ static func witnesses_of(
 			continue
 
 		var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
-		if not CombatTargeting.can_be_targeted(other_cell, target_cell, cell_kind_of, false):
+		if not CombatTargeting.can_be_targeted(other_cell, target_cell, cell_kind_of):
 			continue
 		out.append(other)
 

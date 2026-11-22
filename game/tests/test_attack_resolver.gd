@@ -256,7 +256,23 @@ func _test_cover_and_targeting() -> void:
 		Vector2i(1, 5), Vector2i(6, 5),
 		true, kind_of2, _balance, rng3, true
 	)
-	_check("探身 -> 可以打", exposed.rejected_reason.is_empty())
+	_check("探身 -> 可以打（打的是掩体外侧的判定格）", exposed.rejected_reason.is_empty())
+
+	# R-14 修正回归（用户 2026-11-22 实机报「瞄准线有红线却照样开火」）：
+	# **「在监视中」不等于「能被看到」**。以前只要 exposed=true 就直接放行，等于隔墙打监视者。
+	# 这里把目标周围堵死、让它没有可用探身格，再要求 exposed=true：必须仍然拒绝。
+	var grid3: GridState = GridState.new()
+	grid3.set_grid_size(Vector2i(10, 10))
+	for c: Vector2i in [Vector2i(5, 5), Vector2i(6, 4), Vector2i(6, 6)]:
+		grid3.set_cell_kind(c, CellKind.Type.IMPASSABLE_COVER)
+	var kind_of3: Callable = Callable(grid3, "cell_kind_at")
+	var exposed_no_peek: Resolver.VolleyResult = Resolver.resolve_volley(
+		attacker, defender, _weapons.create_state("bow_01"),
+		Vector2i(1, 5), Vector2i(6, 5),
+		true, kind_of3, _balance, Rng.new(3), true
+	)
+	_check("监视者没有可用探身格 -> 仍然不许隔墙打（R-14 修正）",
+		exposed_no_peek.rejected_reason == "no_line_of_sight")
 
 
 # ---------------------------------------------------------------- 护甲快照与碎甲

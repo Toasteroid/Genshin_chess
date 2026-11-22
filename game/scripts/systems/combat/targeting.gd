@@ -56,17 +56,20 @@ static func best_cover_kind(
 
 
 ## 目标能否被该攻击者选中。
+##
+## **R-14 修正（2026-11-22，用户实机报「红线却打中」）**：以前只要 `target_is_exposed`（= 在监视中）
+## 就直接 `return true`，等于「监视者可以被隔墙打」——瞄准线红成一片，子弹照样飞过去。
+## 正确的是：**探身不改变「能不能被看到」这件事，只改变「看哪一格」**。
+## 调用方传进来的 `target_los_cell` 本来就已经是判定位置（探身时是掩体外侧那格，R-47），
+## 所以这里只做一件事：**从攻击方到这一格有没有 LoS**。
 static func can_be_targeted(
 	attacker_cell: Vector2i,
-	target_cell: Vector2i,
-	cell_kind_of: Callable,
-	target_is_exposed: bool
+	target_los_cell: Vector2i,
+	cell_kind_of: Callable
 ) -> bool:
-	if target_is_exposed:
-		return true
 	var blocking: Callable = func(cell: Vector2i) -> bool:
 		return CellKind.blocks_los(int(cell_kind_of.call(cell)))
-	return CombatLineOfSight.has_clear_los(attacker_cell, target_cell, blocking)
+	return CombatLineOfSight.has_clear_los(attacker_cell, target_los_cell, blocking)
 
 
 ## 目标从该攻击者处获得的掩体闪避加成（0.0 / half_bonus / full_bonus）。

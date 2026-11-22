@@ -194,7 +194,7 @@ func _test_targeting() -> void:
 	var open_grid: GridState = GridState.new()
 	open_grid.set_grid_size(Vector2i(10, 10))
 	var open_kind: Callable = Callable(open_grid, "cell_kind_at")
-	_check("无掩体 可选中", Targeting.can_be_targeted(attacker, target, open_kind, false))
+	_check("无掩体 可选中", Targeting.can_be_targeted(attacker, target, open_kind))
 	_check("无掩体 加成为 0",
 		_eq(Targeting.cover_bonus(attacker, target, open_kind, false, FULL, HALF), 0.0))
 
@@ -204,9 +204,13 @@ func _test_targeting() -> void:
 	full_grid.set_cell_kind(Vector2i(5, 5), CellKind.Type.IMPASSABLE_COVER)
 	var full_kind: Callable = Callable(full_grid, "cell_kind_at")
 	_check("全身掩体 未探身 -> 不可选中",
-		not Targeting.can_be_targeted(attacker, target, full_kind, false))
-	_check("全身掩体 探身 -> 可选中",
-		Targeting.can_be_targeted(attacker, target, full_kind, true))
+		not Targeting.can_be_targeted(attacker, target, full_kind))
+	# R-14 修正（2026-11-22 用户实机报「红线却打中」）：探身**不给穿墙豁免**。
+	# 探身的效果是「判定位置挪到掩体外侧」，所以能打的是**判定格**，不是墙后那一格。
+	_check("全身掩体 探身也不许隔墙打（判定格被挡时不可选中）",
+		not Targeting.can_be_targeted(attacker, target, full_kind))
+	_check("探身时打的是判定格：判定格可见 -> 可选中",
+		Targeting.can_be_targeted(attacker, Vector2i(6, 4), full_kind))
 	_check("全身掩体 探身 -> +40%",
 		_eq(Targeting.cover_bonus(attacker, target, full_kind, true, FULL, HALF), 0.40))
 	_check("全身掩体 未探身 -> 加成 0",
@@ -218,7 +222,7 @@ func _test_targeting() -> void:
 	half_grid.set_cell_kind(Vector2i(5, 5), CellKind.Type.PASSABLE_COVER)
 	var half_kind: Callable = Callable(half_grid, "cell_kind_at")
 	_check("半身掩体 -> 可选中（不挡视线）",
-		Targeting.can_be_targeted(attacker, target, half_kind, false))
+		Targeting.can_be_targeted(attacker, target, half_kind))
 	_check("半身掩体 -> +20%",
 		_eq(Targeting.cover_bonus(attacker, target, half_kind, false, FULL, HALF), 0.20))
 	_check("半身掩体 探身仍 +20%（不叠加）",
@@ -230,14 +234,14 @@ func _test_targeting() -> void:
 	flank_grid.set_cell_kind(Vector2i(6, 4), CellKind.Type.IMPASSABLE_COVER)
 	var flank_kind: Callable = Callable(flank_grid, "cell_kind_at")
 	_check("掩体不在射线上 -> 可选中（侧翼可打）",
-		Targeting.can_be_targeted(attacker, target, flank_kind, false))
+		Targeting.can_be_targeted(attacker, target, flank_kind))
 	_check("掩体不在射线上 -> 无加成",
 		_eq(Targeting.cover_bonus(attacker, target, flank_kind, false, FULL, HALF), 0.0))
 
 	# ---- 场景 5：绕侧翼打全身掩体后的目标（P0-8 的破解方式）
 	var flanker: Vector2i = Vector2i(6, 0)
 	_check("侧翼攻击者 可选中全身掩体后的目标",
-		Targeting.can_be_targeted(flanker, target, full_kind, false))
+		Targeting.can_be_targeted(flanker, target, full_kind))
 	_check("侧翼攻击者 无掩体加成",
 		_eq(Targeting.cover_bonus(flanker, target, full_kind, false, FULL, HALF), 0.0))
 
@@ -246,8 +250,8 @@ func _test_targeting() -> void:
 	blocker_grid.set_grid_size(Vector2i(10, 10))
 	blocker_grid.set_cell_kind(Vector2i(5, 5), CellKind.Type.BLOCKER)
 	var blocker_kind: Callable = Callable(blocker_grid, "cell_kind_at")
-	_check("纯障碍 -> 未探身不可选中",
-		not Targeting.can_be_targeted(attacker, target, blocker_kind, false))
+	_check("纯障碍 -> 不可选中",
+		not Targeting.can_be_targeted(attacker, target, blocker_kind))
 	_check("纯障碍 -> 即使探身也没有掩体加成",
 		_eq(Targeting.cover_bonus(attacker, target, blocker_kind, true, FULL, HALF), 0.0))
 

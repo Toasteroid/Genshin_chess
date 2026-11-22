@@ -179,11 +179,14 @@ func _test_target_rejections() -> void:
 		[behind_obstacle], obstacle_grid, _kind_of(obstacle_grid), _balance, _weights)
 	_check("纯障碍挡住且未探身 -> 不可选中", blocked.is_empty())
 
-	# 对照：同一个目标开启监视（探身）后就能打
+	# 对照：同一局面下目标开监视，这一枪仍然合法（探身只改「看哪一格」，不额外开口子，也不额外封口）
+	# ⚠️ 2026-11-22 修正：这里原来传的 actor_cell 是 (1,1)（上一段 obstacle 场景的坐标），
+	#    在 R-52「必须正交贴着掩体」之后 (1,1) 根本够不到 (3,2) 那堵墙 —— 旧断言其实是在
+	#    吃「斜角/远距离也能探身」的红利。坐标改回本段的 (2,2)。
 	blocked_target.set_on_overwatch(true)
-	var peeking: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), _weapon("bow_01"),
+	var peeking: Array = AiTargetScorer.rank(actor, Vector2i(2, 2), _weapon("bow_01"),
 		[blocked_target], walled, _kind_of(walled), _balance, _weights)
-	_check("目标探身（监视中）后可被选中（对照）", peeking.size() == 1)
+	_check("目标开监视后这一枪仍合法（对照）", peeking.size() == 1)
 
 	# 倒地者不可选中（R-16）
 	var downed: UnitState = _unit(13, UnitState.Side.PLAYER)
