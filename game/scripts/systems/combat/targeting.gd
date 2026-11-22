@@ -20,17 +20,19 @@ const _NEIGHBOR_OFFSETS: Array[Vector2i] = [
 ]
 
 
-## 找出目标身边、位于射线上、加成最高的掩体类型。没有则返回 CellKind.Type.OPEN。
-static func best_cover_kind(
+## 找出目标身边、位于射线上、加成最高的掩体。没有则 kind = OPEN、cell = (-1,-1)。
+## 返回 { kind: int, cell: Vector2i } —— UI-11 要标出「是哪一格掩体」，只给类型不够。
+static func best_cover(
 	attacker_cell: Vector2i,
 	target_cell: Vector2i,
 	cell_kind_of: Callable
-) -> int:
+) -> Dictionary:
+	var none: Dictionary = {"kind": CellKind.Type.OPEN, "cell": Vector2i(-1, -1)}
 	var between: Array[Vector2i] = CombatLineOfSight.cells_between(attacker_cell, target_cell)
 	if between.is_empty():
-		return CellKind.Type.OPEN
+		return none
 
-	var best: int = CellKind.Type.OPEN
+	var best: Dictionary = none
 	for offset: Vector2i in _NEIGHBOR_OFFSETS:
 		var neighbor: Vector2i = target_cell + offset
 		if not between.has(neighbor):
@@ -39,9 +41,18 @@ static func best_cover_kind(
 		if not CellKind.is_cover(kind):
 			continue
 		if kind == CellKind.Type.IMPASSABLE_COVER:
-			return kind
-		best = kind
+			return {"kind": kind, "cell": neighbor}
+		best = {"kind": kind, "cell": neighbor}
 	return best
+
+
+## 只要类型时的便捷入口（保持既有调用方不变）。
+static func best_cover_kind(
+	attacker_cell: Vector2i,
+	target_cell: Vector2i,
+	cell_kind_of: Callable
+) -> int:
+	return int(best_cover(attacker_cell, target_cell, cell_kind_of)["kind"])
 
 
 ## 目标能否被该攻击者选中。

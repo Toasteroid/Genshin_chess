@@ -79,6 +79,20 @@ class VolleyChain extends RefCounted:
 	var attacker_peeked: bool = false
 	var defender_peeked: bool = false
 
+	# ---- UI-11 来源标注：每项数值怎么来的都要说清楚（只抄原值，不改公式）
+	## 提供掩体加成的那一格（cover_bonus > 0 时有效）
+	var cover_cell: Vector2i = Vector2i(-1, -1)
+	var cover_kind: int = 0
+	## D% = DEF / (DEF + defense_softness)
+	var defense_value: float = 0.0
+	var def_pen: float = 0.0
+	var defense_softness: float = 0.0
+	## 距离系数：距离 <= free_range 时恒为 1，否则 SHOOT^(超出格数)
+	var shoot_value: float = 0.0
+	var free_range: int = 0
+	## 防御方的减伤属性（近战看 STRIKE_DIM，远程看 SHOOT_DIM）
+	var defense_dim: float = 0.0
+
 
 ## 一次开火的预判结果。不消耗随机数、不消耗弹药、不修改任何状态。
 class VolleyPreview extends RefCounted:
@@ -98,6 +112,17 @@ class VolleyPreview extends RefCounted:
 	var defender_los_cell: Vector2i = Vector2i(-1, -1)
 	var attacker_peeked: bool = false
 	var defender_peeked: bool = false
+	## UI-11：掩体来自哪一格、DEF/穿透/软化/SHOOT/必中区（用于来源标注）
+	var cover_cell: Vector2i = Vector2i(-1, -1)
+	var cover_kind: int = 0
+	var defense_value: float = 0.0
+	var def_pen: float = 0.0
+	var defense_softness: float = 0.0
+	var shoot_value: float = 0.0
+	var free_range: int = 0
+	var defense_dim: float = 0.0
+	## 掩体加成百分点（UI-11 来源标注用）
+	var cover_bonus: float = 0.0
 
 	## 期望打掉的护盾量（护盾先承伤）
 	func expected_shield_damage(shield: float) -> float:
@@ -234,6 +259,15 @@ static func preview_volley(
 	preview.defender_los_cell = chain.defender_los_cell
 	preview.attacker_peeked = chain.attacker_peeked
 	preview.defender_peeked = chain.defender_peeked
+	preview.cover_cell = chain.cover_cell
+	preview.cover_kind = chain.cover_kind
+	preview.defense_value = chain.defense_value
+	preview.def_pen = chain.def_pen
+	preview.defense_softness = chain.defense_softness
+	preview.shoot_value = chain.shoot_value
+	preview.free_range = chain.free_range
+	preview.defense_dim = chain.defense_dim
+	preview.cover_bonus = chain.cover_bonus
 	return preview
 
 
@@ -304,10 +338,21 @@ static func _prepare(
 	# 近战不看掩体（Rimworld 口径）：掩体加成恒为 0。
 	chain.cover_bonus = 0.0
 	if not chain.is_melee:
+		# UI-11：记下「是哪一格掩体」提供的加成
+		var cover: Dictionary = CombatTargeting.best_cover(
+			attacker_cell, defender_cell, cell_kind_of)
+		chain.cover_cell = cover["cell"]
+		chain.cover_kind = int(cover["kind"])
 		chain.cover_bonus = CombatTargeting.cover_bonus(
 			attacker_cell, defender_cell, cell_kind_of, defender_is_exposed,
 			balance.cover_full, balance.cover_half
 		)
+	# UI-11：抄下参与计算的原值（只读，不改公式）
+	chain.defense_value = defender.attributes.get_final(AttributeSet.DEF)
+	chain.def_pen = definition.def_pen
+	chain.defense_softness = balance.defense_softness
+	chain.shoot_value = attacker.attributes.get_final(AttributeSet.SHOOT)
+	chain.free_range = balance.free_range
 	chain.evasion_multiplier = CombatEvasion.evasion_multiplier(
 		defender.attributes.get_final(AttributeSet.DEF),
 		chain.cover_bonus,
@@ -341,6 +386,7 @@ static func _prepare(
 	var defense_dim: float = defender.attributes.get_final(
 		AttributeSet.STRIKE_DIM if chain.is_melee else AttributeSet.SHOOT_DIM
 	)
+	chain.defense_dim = defense_dim
 	chain.damage_per_hit = CombatDamage.final_damage(
 		definition.attack,
 		damage_multiplier,
