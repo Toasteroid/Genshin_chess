@@ -1079,11 +1079,29 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 
 #### UI-12-C 敌方开火的表现时间轴 ✅ **已完成（2026-11-21）** · P2 · core 改动：无
 **追加修复（2026-11-21 第二轮）**：用户报「小人走到敌人攻击范围内时，先出现准星与虚线 → 飘字 → 小人**瞬移**过去并扣血」。
+**追加修复（第三轮 · 真正根因）**：上一轮「await MOVED 事件」对**玩家走位完全无效** ——
+因为 **`MoveAction` 自己根本不产出 `MOVED` 事件**（全项目只有 `AiDriver` 在提交后补发一条）。
+所以玩家的视图更新一直靠 `_sync_unit_positions()`，而它是**不等待的补间**，
+直到「轮回到玩家」才真正执行 → 观感就是「先准星+虚线+飘字，最后小人瞬移」。
+
+| 层 | 修法 |
+|---|---|
+| 场景推进 | `_sync_unit_positions()` 改为**可 await**：`pacing_enabled` 时 `await view.move_to(target, move_seconds)` |
+| 推进时序 | 每步 `advance()` 之后：`await _play_events()` → **`await _sync_unit_positions()`** → 才进入下一步 |
+| 在途补间 | `UnitView` 新增 `is_moving()` / `await_move()`；同步时若「已经朝目标在移动」也要把这段补间等完 |
+| 测试模式 | `pacing_enabled=false` 时同步改用 `snap_to()`，场景测试保持同步可断言 |
+
+**这轮的教训**：`MOVED` 事件只覆盖 AI 走位。表现层不能假定「逻辑移动一定伴随事件」，
+推进循环必须每步都做一次「视图对齐」并等待它。
+
+**新增断言**：`test_ui_battle_enemy_shot_timeline` 13→**17 项**，其中两条是这次 bug 的直接断言 ——
+「未 await 时视图还在补间途中」（证明它是异步的）、「await 之后视图已在终点格」（证明它真的等）。
+
 
 | 现象 | 根因 | 修法 |
 |---|---|---|
 | 准星出现在目标格，小人还在原地 | `UnitView.move_to()` 是补间，但推进循环**不等它**：逻辑已经到下一位，视图还在半路 | `_play_events()` 处理 `MOVED` 时 `await _move_view(...)`；`_move_view` 走完才返回 |
-| 之后小人「瞬移」并扣血 | 同上：补间与结算并行，结算先到，画面后到 | 同上；`pacing_enabled=false` 时改为 `snap_to()`（测试用同步模式） |
+| 之后小人「瞬移」并扣血 | 同上：补间与结算并行，结算先到，画面后到 | **见下方第三轮：真正原因是 `MoveAction` 不发 `MOVED`，同步函数没被 await** |
 | 整个动画太快看不清 | 时长偏短 | `enemy_aim_seconds` 1.0→**1.6**、`enemy_aim_line_delay` 0.35→**0.5**、走位补间 0.12→**0.22** |
 
 现在的顺序（用户确认的目标顺序）：

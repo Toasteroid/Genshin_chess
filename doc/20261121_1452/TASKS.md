@@ -99,6 +99,7 @@
 | D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
 | D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
+| D-949 | **真·修：走位视图不同步**（上一轮修错了地方） | 根因：`MoveAction` **不产出 `MOVED` 事件**（只有 `AiDriver` 发），所以 `await _move_view` 对玩家走位永不触发；视图靠 `_sync_unit_positions()` 的不等待补间更新，直到轮回到玩家才播 → 「准星/飘字先到、小人瞬移」。修：同步函数改为可 await，推进循环每步 `await _play_events()` + **`await _sync_unit_positions()`**；`UnitView` 加 `is_moving/await_move` 连在途补间一起等 | +4 | ✅ |
 | D-948 | **修：走位动画与结算时序错乱** | 推进循环不等 `UnitView.move_to()` 补间 → 准星/飘字先到、小人后到（表现为瞬移）。`_play_events()` 处理 `MOVED` 时 `await _move_view()`；`pacing_enabled=false` 时改 `snap_to()`（测试同步模式）。时长加长：准星 1.6s、虚线延迟 0.5s、走位 0.22s | +2 | ✅ |
 | D-947 | **修：敌方开火表现时间轴错乱** | 缺「敌方瞄准虚线」且敌方打空时不播飘字。改为显式序列：准星 → 0.35s 后拉敌方虚线 → 停留至 1s → 清掉 → 结算 → 飘字（命中播数字/打空播 MISS）→ 回我方；场景增 `presentation_log` 供断言**顺序** | +11 | ✅ |
 | D-946 | **描边包住本单位格** | `BoardView.set_move_range(range, origin_cell)` 把本格并进蓝色绘制集合（仅绘制，`MoveRange` 不变）；场景断言 +2（本格在集合内、远处空格不在） | +2 | ✅ |
