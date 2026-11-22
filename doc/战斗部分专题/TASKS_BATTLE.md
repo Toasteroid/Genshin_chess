@@ -1254,6 +1254,26 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **第八轮：锁定敌人时，瞄准虚线也从探身格出发（2026-11-21 用户纠正）**
 **第九轮：单位配置拆成一人一份（2026-11-21，用户要求）**
 **第十轮：武器伤害按 XCOM 血量重标定（2026-11-21）**
+**第十一轮：行动顺序「看起来写死」的真相（2026-11-21）**
+
+用户报：「Vesna（配置 MOTIVE 150）不是先手，说明顺序大概率写死了」。
+
+**排序代码没问题**：`TurnOrder.sort_entries()` 就是「MOTIVE 降序 → 我方优先 → unit_id 升序」（R-30），
+`TurnManager.begin_round()` 每次大回合都重新按 `AttributeSet.MOTIVE` 重排。
+
+**真相在两份 battle json**：每个单位都写了 `level1_override: { MOTIVE: ... }`（130/120/110/125/115/105），
+把各自 `data/units/*.json` 里的主动性（82/135/130/83/150/93）**全部盖掉**了 —— 所以永远 u1 先手。
+
+| 项 | 内容 |
+|---|---|
+| 修法 | `skirmish_3v3_arena.json`（可玩场景）**删掉全部 level1_override**，MOTIVE 完全由各角色配置决定 |
+| 新顺序 | u12(150) → u2(135) → u3(130) → u13(93) → u11(83) → u1(82)，**敌方狙击先手** |
+| 保留 | `skirmish_3v3.json`（AI 冒烟夹具）仍用 override 固定顺序，便于复现 |
+| 断言 | `test_battle_scenario` 新增：arena 的行动轴必须**逐项等于**按各单位配置 MOTIVE 排序的结果；并断言 u12 先手 |
+| 顺带修的潜伏 bug | 该用例原来写 `session.current_unit().unit_id`，而 `current_unit()` 要 `advance()` 之后才有值 → 抛 null 访问，**导致本函数后面 5 条断言长期被跳过**（一直是假绿）。改成 `turn_manager.current_id()` |
+| 连锁修正 | `test_ui_battle_skill_wiring` 的 `_advance_to_input()` 现在会跳过敌方回合；`test_ui_battle_enemy_shot_timeline` 改为 `auto_advance=false` 手动驱动（场景新增该开关），避免推进循环插队污染步骤日志 |
+
+**副作用**：`battle_3v3` 冒烟从 `defeat / 回合 30` 变成 `victory / 回合 6` —— 敌方狙击先手会先暴露自己，被打死后我方优势明显。
 
 用户把 6 个单位的 HP 改成 **9~16**（XCOM 尺度），DEF 6~14、SHOOT 0.71~0.94。
 原武器伤害还停在 HP 90 的老尺度（弓 12 / 连发 8×3 / 狙击 30 / 剑 18）——**一发就能打死任何人**，必须重算。
