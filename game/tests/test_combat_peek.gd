@@ -78,6 +78,24 @@ func _test_no_peek_cases() -> void:
 	_check("三层厚的墙探身也看不到",
 		CombatPeek.find_cell(basis, toward, Callable(thick_grid, "cell_kind_at")) == NO_CELL)
 
+	# ③.5 【R-51】本人站在掩体上时**不能**探身（用户 2026-11-22 实机报的「敌人站在掩体上探身射我」）
+	var on_cover: GridState = _make_grid(Vector2i(10, 6))
+	on_cover.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	on_cover.set_cell_kind(basis, CellKind.Type.PASSABLE_COVER)   # 本人站在半身掩体（沙袋）上
+	_check("站在半身掩体上不能探身",
+		CombatPeek.find_cell(basis, toward, Callable(on_cover, "cell_kind_at")) == NO_CELL)
+	# 对照：同一张图，本人站回空地就必须能探身（证明上一条不是「永远返回 NO_CELL」）
+	var on_open: GridState = _make_grid(Vector2i(10, 6))
+	on_open.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	_check("对照：同样布局、本人站空地时仍能探身",
+		CombatPeek.find_cell(basis, toward, Callable(on_open, "cell_kind_at")) != NO_CELL)
+	# 防御性：数据出错把单位放到全身掩体/纯障碍上时，也不许探身
+	var on_wall: GridState = _make_grid(Vector2i(10, 6))
+	on_wall.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	on_wall.set_cell_kind(basis, CellKind.Type.IMPASSABLE_COVER)
+	_check("站在全身掩体上（异常数据）也不探身",
+		CombatPeek.find_cell(basis, toward, Callable(on_wall, "cell_kind_at")) == NO_CELL)
+
 	# ④ 攻击者四个正交方向都不可站立 -> 没有可用的判定格
 	var boxed_grid: GridState = _make_grid(Vector2i(10, 6))
 	boxed_grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)

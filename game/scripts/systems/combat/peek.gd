@@ -20,6 +20,8 @@ const _PEEK_OFFSETS: Array[Vector2i] = [
 
 ## 找 `basis_cell` 上的人朝 `toward_cell` 探身时该用的判定格。找不到返回 `NO_CELL`。
 ##
+## 前置条件（R-51，用户 2026-11-22）：**本人不能站在掩体上** —— 规则是「处在掩体后」探身。
+##
 ## 合格条件（用户 2026-11-21 确认，三条硬条件）：
 ##   ① 是**紧挨原位置的四正交邻格**（上 / 下 / 左 / 右）且可通行 —— 物理上斜向探不出去；
 ##   ② 从它到 toward 的 LoS 畅通；
@@ -39,6 +41,13 @@ static func find_cell(
 	cell_kind_of: Callable
 ) -> Vector2i:
 	if cell_kind_of == null or basis_cell == toward_cell:
+		return NO_CELL
+	# 前置（R-51，用户 2026-11-22 裁决）：**本人不能站在掩体上**。
+	# 规则是「处在掩体**后**」才探身；站在半身掩体上的人自己那格并不挡视线，
+	# 再让他「探身」等于凭空绕到隔壁一格 —— 实机看到的就是「敌人站在掩体上还探身射我」。
+	# 全身掩体 / 纯障碍本来就站不上去，这里一并挡住（防御性，避免数据出错时静默放行）。
+	var own_kind: int = int(cell_kind_of.call(basis_cell))
+	if CellKind.is_cover(own_kind) or CellKind.blocks_movement(own_kind):
 		return NO_CELL
 	var blocking: Callable = func(cell: Vector2i) -> bool:
 		return CellKind.blocks_los(int(cell_kind_of.call(cell)))

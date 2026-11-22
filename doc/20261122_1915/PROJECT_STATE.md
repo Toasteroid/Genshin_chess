@@ -50,12 +50,18 @@
 
 ```
 测试套件：43 个（全部为 -s 脚本套件）
-断言总数：2342 项，全部通过
+断言总数：2349 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 37
 测试脚本：43 个（+ tests/support/ 共享辅助）
 数据文件：26 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / fx 1）
 ```
+
+> **第十轮增量（2026-11-22，用户实机报的两个 bug）**：
+> ① **R-51**：站在掩体格上的人不能探身（半身掩体可通行是 R-12 允许的，但「站在掩体上」≠「处在掩体后」）——
+>    `CombatPeek.find_cell` 加一条前置，攻防两侧共用；
+> ② 开火时间轴的收尾补回「清探身箭头」（TECH-01 搬移时漏搬了一行，实机表现为箭头残留）；
+> ③ 断言 2342 → **2349**（peek +3 / 时间轴 +4）；两处修复都验过「注掉修复则断言变红」。
 
 > **第九轮增量（2026-11-22 23:10，TECH-01 场景脚本拆分）**：
 > `battle_scene_innertest.gd` **1169 → 357 行**，拆出 6 个**地图级通用组件**：
@@ -239,7 +245,7 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 43 个套件（2342 项断言）—— 自动发现 tests/*.gd，不用手写列表
+# 跑全部 43 个套件（2349 项断言）—— 自动发现 tests/*.gd，不用手写列表
 $total = 0
 Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
     $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1

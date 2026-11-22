@@ -203,6 +203,8 @@ func present_player_shot(target: UnitState, preview: AttackPreview = null) -> vo
 	if hud.fx != null:
 		hud.fx.clear_enemy_aim()
 	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	# 探身箭头也必须一起清：否则「探身射击完了、箭头还挂在棋盘上」（用户 2026-11-22 报）
+	board.set_peek_arrow(null)
 	host._log_step("player_aim_clear")
 
 
@@ -255,6 +257,8 @@ func present_enemy_shot() -> void:
 	if hud.fx != null:
 		hud.fx.clear_enemy_aim()
 	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	# 同上：敌方开火的动作线（含探身箭头）也要收干净
+	board.set_peek_arrow(null)
 	host._log_step("enemy_aim_clear")
 
 

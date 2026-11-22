@@ -170,6 +170,9 @@ func _test_sequence() -> void:
 	decision.target_unit_id = target.unit_id
 	ai_source.last_decision = decision
 
+	# 先手动挂一个探身箭头：验证时间轴收尾会把它清掉（用户 2026-11-22 报的「箭头不消失」）
+	_scene.board_view.set_peek_arrow(Vector2i(2, 2), Vector2i(2, 1))
+	_check("前置：探身箭头已挂上", _scene.board_view.has_peek_arrow())
 	_scene.presentation_log.clear()
 	await _scene._present_enemy_shot()
 
@@ -180,6 +183,7 @@ func _test_sequence() -> void:
 	_check("准星出现早于虚线出现", log.find("enemy_aim") < log.find("enemy_aim_line"))
 	_check("结束后准星已清除", not _scene.fx.has_enemy_aim())
 	_check("结束后瞄准虚线已清除", not _scene.board_view.has_aim_line())
+	_check("结束后敌方探身箭头已清除（用户 2026-11-22 报的残留）", not _scene.board_view.has_peek_arrow())
 
 
 ## 我方开火同款序列：准星(overwatch) → 开火线条 → 清掉，且都在结算之前。
@@ -193,6 +197,9 @@ func _test_player_shot_sequence() -> void:
 	if target == null:
 		return
 	_advance_session_to_side(UnitState.Side.PLAYER)
+	# 同上：先挂箭头，再看时间轴有没有收干净
+	_scene.board_view.set_peek_arrow(Vector2i(2, 2), Vector2i(2, 1))
+	_check("前置：我方开火前探身箭头已挂上", _scene.board_view.has_peek_arrow())
 	_scene.presentation_log.clear()
 	await _scene._present_player_shot(target)
 	var log: Array = _scene.presentation_log
@@ -204,6 +211,7 @@ func _test_player_shot_sequence() -> void:
 		_scene.fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
 	_check("结束后我方准星已清除", not _scene.fx.has_enemy_aim())
 	_check("结束后开火线条已清除", not _scene.board_view.has_aim_line())
+	_check("结束后我方探身箭头已清除（用户 2026-11-22 报的残留）", not _scene.board_view.has_peek_arrow())
 
 
 ## 「红线却打中」的回归断言：探身时瞄准线必须从**判定格**出发，而不是站位。
