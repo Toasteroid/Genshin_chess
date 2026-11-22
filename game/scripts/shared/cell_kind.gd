@@ -38,3 +38,9 @@ static func is_cover(kind: int) -> bool:
 ## 全部合法取值，供存档校验使用。
 static func is_valid(kind: int) -> bool:
 	return kind >= Type.OPEN and kind <= Type.BLOCKER
+
+
+## 由声明表里的 kind 名字（字符串）转成枚举值。
+## 未知名字返回 -1 —— 调用方**必须**报错，不得静默当成 OPEN（否则声明表写错会变成静默错误）。
+static func from_name(kind_name: String) -> int:
+	return int(Type.get(kind_name, -1))

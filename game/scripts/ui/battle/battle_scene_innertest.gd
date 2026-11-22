@@ -13,6 +13,8 @@ extends Node2D
 ## 不做什么：不算公式、不改逻辑状态、不 await 逻辑层（A-05）。
 
 @export var terrain_path: NodePath = ^"Terrain"
+## 物件层（墙 / 沙袋 / 家具 / 植物）。地表层只提供地基，掩体与障碍一律在这一层（A-31）。
+@export var props_path: NodePath = ^"Props"
 @export var board_view_path: NodePath = ^"BoardView"
 @export var unit_view_layer_path: NodePath = ^"UnitViewLayer"
 @export var fx_layer_path: NodePath = ^"FxLayer"
@@ -23,6 +25,7 @@ extends Node2D
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 
 var terrain: TileMapLayer = null
+var props: TileMapLayer = null
 var board_view: BattleBoardView = null
 var unit_layer: Node2D = null
 var hud_label: Label = null
@@ -94,6 +97,7 @@ var _nodes: Dictionary = {}
 func _ready() -> void:
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
+	props = _bind("Props", props_path, missing) as TileMapLayer
 	board_view = _bind("BoardView", board_view_path, missing) as BattleBoardView
 	unit_layer = _bind("UnitViewLayer", unit_view_layer_path, missing) as Node2D
 	fx_layer = _bind("FxLayer", fx_layer_path, missing) as Node2D
@@ -140,8 +144,8 @@ func _ready() -> void:
 		undo_button.undo_pressed.connect(_on_undo_pressed)
 		skill_bar.add_child(undo_button)
 
-	# ① 棋盘：手绘 TileMapLayer 一次性读成 GridState
-	grid = TileMapBoardBuilder.build(terrain)
+	# ① 棋盘：地表层 + 物件层一次性读成 GridState（类型与占格来自 asset_declarations.json）
+	grid = TileMapBoardBuilder.build_layers([terrain, props])
 	# Hediff 定义表（蹲伏用；数据在 data/hediffs/*.json）
 	hediff_registry = HediffRegistry.new()
 	if not hediff_registry.load_all():

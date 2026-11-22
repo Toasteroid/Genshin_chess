@@ -218,7 +218,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 
 | 目录 | 现状 | 职责 |
 |---|---|---|
-| `scripts/shared/` | 3 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量 |
+| `scripts/shared/` | 4 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串） |
 | `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/core/` | 28 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
@@ -322,7 +322,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 没有叙事系统 | `LINE_TRIGGER` 事件没有消费者 | ⏳ T-003 |
 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
 | BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
-| **多格障碍没有占地声明**（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ⏳ **UI-16b**（A-31，方案 B 切分） |
+| ~~多格障碍没有占地声明~~（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ✅ 已修（UI-16b / A-31：`asset_declarations.json` + `build_layers`） |
 | **`battle_scene_innertest.gd` 1169 行**（装配/输入/播放/悔棋混在一个脚本） | 改一处牵一片，违反 AGENTS §8.6 | ⏳ **TECH-01**（A-32，已立项） |
 
 ---
@@ -335,6 +335,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 
 ```
 ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──►  shared/*
+ui/battle/tilemap_board_builder  ──►  shared/asset_declarations（只读声明表，无反向边）
 （TileMapLayer、Label 等 Node 只出现在这一层）
 ```
 
@@ -344,7 +345,7 @@ ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──�
 
 | 模块 | 位置 | 一句话职责 | 不许做什么 |
 |---|---|---|---|
-| `TileMapBoardBuilder` | `ui/battle/` | TileMapLayer → GridState（按贴图文件名映射，负坐标平移） | 运行时不参与地形判定；不持有棋盘状态 |
+| `TileMapBoardBuilder` | `ui/battle/` | TileMapLayer → GridState：**读声明表**（类型/占格）+ 多层覆盖 + 多格按锚点展开 + 负坐标平移 | 运行时不参与地形判定；不持有棋盘状态；**不硬编码任何贴图名** |
 | `UnitView` | `ui/battle/` | 画一个单位（圆点/血条/监视环/倒地/阵亡） | 不写 `UnitState` |
 | `BattleFlow` | `ui/battle/` | 表现层推进循环，await 只在这里 | 不含战斗规则；不直接改状态；**不认识 AiDriver**（UI-01 起只认 `BattleActionSource`） |
 | `BattleActionSource` | `ui/battle/` | 行动来源插口：`submit_next(...) -> bool`（true = 已压入一个行动） | 不持有状态、不推进循环 |

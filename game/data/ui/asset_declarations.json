@@ -1,0 +1,120 @@
+{
+  "_comment": "素材声明表的唯一真相：每个可用素材 → 分类标签 + CellKind + 占地格数 + 锚点。改这里就能改地图语义（AGENTS §3.1）。五条原则来自用户 2026-11-22。",
+  "version": 1,
+  "cell_px": 32,
+  "anchor": "top_left",
+  "_categories": "ground=地表(地基，不算掩体) / half_cover=半身掩体 / full_cover=全身掩体 / lava_wall=岩浆墙(纯障碍) / decor=纯装饰(不提供任何防护)",
+  "_kinds": "OPEN / PASSABLE_COVER / IMPASSABLE_COVER / BLOCKER，见 scripts/shared/cell_kind.gd",
+  "rules": [
+    {
+      "id": "wall_lava",
+      "match": "res://assets/ui/wall/rockflecked_atlas_m/*.png",
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "footprint": "auto",
+      "_why": "用户 2026-11-22：岩浆墙（红色的那个）是纯障碍。实测红色的是 _m 后缀那张。"
+    },
+    {
+      "id": "wall_sandbags",
+      "match": "res://assets/ui/wall/sandbags_atlas/*.png",
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "footprint": "auto",
+      "_why": "用户：sandbags_atlas 为沙袋，是半身掩体。"
+    },
+    {
+      "id": "wall_rock",
+      "match": "res://assets/ui/wall/rock_atlas/*.png",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": "auto"
+    },
+    {
+      "id": "wall_rockflecked",
+      "match": "res://assets/ui/wall/rockflecked_atlas/*.png",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": "auto",
+      "_why": "不带 _m 的灰色 rockflecked_atlas 是正常墙 = 全身掩体（用户 2026-11-22 更正）。"
+    },
+    {
+      "id": "wall_machinery",
+      "match": "res://assets/ui/wall/compactedmachinery_atlas/*.png",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": "auto"
+    },
+    {
+      "id": "wall_bricks",
+      "match": "res://assets/ui/wall/wall_atlas_bricks/*.png",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": "auto"
+    },
+    {
+      "id": "wall_planks",
+      "match": "res://assets/ui/wall/wall_atlas_planks/*.png",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": "auto"
+    },
+    {
+      "id": "wall_smooth",
+      "match": "res://assets/ui/wall/wall_atlas_smooth/*.png",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": "auto"
+    },
+    {
+      "id": "plant_tree",
+      "match": "res://assets/ui/plant/*.png",
+      "match_px": [
+        64,
+        64
+      ],
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "overflow": "up",
+      "_why": "用户 2026-11-22：树改成 1×1 —— 根部下半部分占一格，上半部分向上溢出 1 格。"
+    },
+    {
+      "id": "plant_decor",
+      "match": "res://assets/ui/plant/*.png",
+      "match_px": [
+        32,
+        32
+      ],
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "_why": "用户：32×32 的花草是纯装饰，不算任何掩体、不提供任何防护 → 逻辑上等于空地（不新增 CellKind）。"
+    },
+    {
+      "id": "furniture",
+      "match": "res://assets/ui/furniture/*.png",
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "footprint": "auto",
+      "_why": "用户：furniture 家具类，全部为半身掩体。占格 = 图尺寸 / 32（32×96=1×3、96×32=3×1、64×64=2×2）。"
+    },
+    {
+      "id": "ground",
+      "match": "res://assets/tiles/*.png",
+      "category": "ground",
+      "kind": "OPEN",
+      "footprint": "auto",
+      "_why": "用户：game/assets/tiles 全都是地表，不算做掩体、障碍。"
+    }
+  ],
+  "exclude": [
+    "res://assets/ui/wall/*_menuicon.png"
+  ],
+  "_exclude_why": "6 张 *_menuicon 是建造菜单图标，不是墙，不参与占地声明。"
+}

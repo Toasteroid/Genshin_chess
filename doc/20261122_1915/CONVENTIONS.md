@@ -363,6 +363,9 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 ## 7. 提交前检查清单
 
 - [ ] 新增 `class_name` 前全项目搜过重名
+- [ ] **新增/替换素材后跑 `test_asset_declarations.gd`**：没过声明表的素材会让它红（覆盖率是按目录扫的）
+- [ ] **改地图语义只改 `data/ui/asset_declarations.json`**，不要在 `TileMapBoardBuilder` 里加贴图名分支
+- [ ] 加物件到地图要放 **`Props` 层**（地表层只放地基），并把 `Props` 排在 `Terrain` 之后、单位层之前
 - [ ] 依赖方向仍满足 `shared ← systems/* ← core`（没有新的反向边）
 - [ ] 新状态已经指定唯一所有者
 - [ ] AP/资源扣除之前有 `can_*` 校验
@@ -453,7 +456,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 > **贴图自带重复图案时**（一张图里排着多块砖）：`region` 要填**单块砖的尺寸**；
 > 填整张图等于把几十块砖压进一格 —— 用户看到的就是「反复循环的图案」。
 
-### 9.3 认地形靠「贴图文件名」，不靠 source 名字 / id 序号
+### 9.3 认地形/物件靠「声明表」，不靠 source 名字 / id 序号
 
 `TileSet` 在 4.7 里没有 `get_source_name()`。`TileMapBoardBuilder` 用
 `atlas.texture.resource_path.get_file().get_basename()` 映射：
@@ -465,16 +468,22 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 | 坑 | 正确做法 |
 |---|---|
 | `TileSet.get_source_id_list()` 不存在 | `get_source_count()` + `get_source_id(i)` |
-| `TileSet.get_source_name()` 不存在 | 按贴图文件名识别（见 9.3） |
+| `TileSet.get_source_name()` 不存在 | 走**声明表**（贴图路径 → 类型/占格，见 9.3） |
 | `@export var x: Node 类型` 不自动解析 NodePath | 改成 `NodePath` 导出 + `get_node_or_null` |
 | typed `Array` 参数不能默认 `null` | 用 `= []` 并在函数内处理空数组 |
 | 手写 `.tres` 写死 `uid://` | **只写路径**：`[ext_resource type="Texture2D" path="res://..."]` |
+| `ext_resource` 写了 uid 但 uid 缓存失配 | **整个 `.tres` 解析失败**，而且 `-s` 脚本里 `load()` **只返回 null、不打印原因** → 必须看 `--import` 的输出才有真相（报错形如 `Can't load cached ext-resource id: uid://...`）。今天为这个排查了三轮，结论就是「生成 .tres 只写路径」 |
 
 ### 9.5 生成 / 修改资源文件的纪律
 
 - 手工写 `.tres` 时**不要**写 `sources/N/name`（4.7 无此属性）。
 - 编辑器打开着某个资源时，**别在磁盘上改同一个文件**：编辑器会用内存副本覆盖（本轮踩过两次）。
   正确顺序：关掉该标签 → 改磁盘 → 重载项目。
+- **改 `.tres` 要「通过编辑器写」**：用 `filesystem_manage(op="write_text")` 而不是直接写磁盘。
+  2026-11-22 实测：直接重写 `battle_tileset.tres` 后，编辑器随后用内存副本把它**盖回 4 个源**，
+  而 headless 测试读磁盘所以照样通过 —— 症状是「测试绿、编辑器里没有」这种最难查的错。
+- 编辑器保存场景时会给引用的资源补 uid：**场景里出现 `uid://` 就必须让磁盘上的 `.tres` 头部也有同一个 uid**，
+  否则 `test_resource_refs` 会判「uid 与磁盘真相不一致」。
 - 每批改动**验证通过才提交**；生成 `.tres` 一律路径引用，避免 UID 失配（一次就报了 156 个错）。
 
 ### 9.6 表现层也要有 headless 测试

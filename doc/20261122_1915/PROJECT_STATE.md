@@ -42,19 +42,31 @@
 | **战斗界面（UI-01 → UI-14）** | ✅ **第四轮** | 选中/移动范围（XCOM 式圆角荧光描边）/ 技能栏 / 开火预判与提交 / 探身箭头 / 伤害飘字 / 上方角色栏 / 右方信息面板（含数值来源）/ 左方行动轴（星铁式）/ 回合横幅 |
 | **战斗界面（UI-20/21/22/24）** | ✅ **第五轮** | 蹲伏 / 协助撤退 / 副武器开火 / 悔棋（含寻路缓存修复） |
 | **表现层时序** | ✅ **第五轮** | 准星→瞄准虚线→飘字的时间轴（敌我双方同款）、走位动画播完才继续推进 |
+| **素材类型与占地声明** | ✅ **第七轮** | `data/ui/asset_declarations.json` 覆盖 264 个素材（地表/半身/全身/岩浆墙/装饰）+ `TileMapBoardBuilder` 双层读取 + 旧地图掩体无缝迁到 `Props` 层 |
 | 叙事系统（台词气泡） | ❌ | 未开始（`LINE_TRIGGER` 事件通道已就绪） |
 | 素材接入（UI-15…UI-19、UI-23） | ❌ | 地形 32×32 / 掩体切分 / 小人分层 / 子弹贴图 / 状态图标 / 元素技能，见 TASKS_BATTLE M5/M6 |
 
 ### 2.2 硬指标
 
 ```
-测试套件：42 个（全部为 -s 脚本套件）
-断言总数：1560 项，全部通过
+测试套件：43 个（全部为 -s 脚本套件）
+断言总数：1994 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 3 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 31
-测试脚本：42 个（+ tests/support/ 共享辅助）
-数据文件：24 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 5）
+战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 31
+测试脚本：43 个（+ tests/support/ 共享辅助）
+数据文件：26 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / fx 1）
 ```
+
+> **第七轮增量（2026-11-22 21:10，UI-15 + UI-16 + UI-16b 合并交付）**：
+> 套件 42 → **43**（新增 `test_asset_declarations` 129 项），断言 1560 → **1994**；
+> ① **所有地表贴图一律 OPEN** —— 以前拿 gravel/roughhewnrock/roughstone 冒充掩体，是素材不足时的测试手段；
+> ② 新增**声明表**（唯一真相）：tiles=地表、furniture=半身、wall 六种=全身 / `rockflecked_atlas_m` 红=岩浆墙(纯障碍) / sandbags=半身、
+>    plant 32×32=装饰(OPEN) / 64×64 树=全身且只占 1×1（向上溢出 1 格）；
+> ③ `TileMapBoardBuilder` 改为**读表 + 多层**（Terrain 地表 → Props 物件，后层覆盖前层，多格按锚点展开）；
+> ④ **旧地图无缝迁移**：原来 8/28 格「可通过掩体」→ 沙袋、10/16 格「不可通过掩体」→ 岩石墙、4 格「纯障碍」→ 岩浆墙；
+>    `battle_scene_innertest` 与 `battle_3v3` 的 `GridState` 与迁移前**逐格相同**，3v3 回归仍 `victory, 回合 6`；
+> ⑤ 删掉 1×1 像素的破损图 `tiles/underwall.png`；8 张图集原图移出项目到 `_vendor/wall_atlas/`；
+> ⑥ 新增 `assets/ui/wall/wall_tileset.tres`（128 源），`battle_tileset.tres` 扩到 35 源（source 0..3 顺序不变）。
 
 > **第六轮增量（2026-11-22 19:55，文档对齐 + 技术债立项，无代码改动）**：
 > ① `battle_3v3` 回归基线由 `defeat` 更正为 **`victory, 回合 6`**（代码与 CHANGELOG 已经是 victory，文档滞后）；
@@ -103,7 +115,7 @@
 
 ## 3. 下一步（按顺序）
 
-### 第 0 步：UI-16b 占地声明 → TECH-01 场景脚本拆分（**第六轮新定，A-31 / A-32**）
+### 第 0 步：UI-16b 占地声明 ✅ **已完成（第七轮）** → 下一步 TECH-01 场景脚本拆分（**A-31 / A-32**）
 
 用户 2026-11-22 澄清两件事，改变了这一步的顺序：
 
@@ -211,7 +223,7 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 42 个套件（1560 项断言）—— 自动发现 tests/*.gd，不用手写列表
+# 跑全部 43 个套件（1994 项断言）—— 自动发现 tests/*.gd，不用手写列表
 $total = 0
 Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
     $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1

@@ -618,6 +618,70 @@ AP 不足整体作废 / 超过 2×SPEED 不可执行 / 换弹四类拒绝）。
 - 代码零改动；套件与断言数不变（42 / 1560，全绿）；
 - 下一步：**UI-16b 占地声明（含 2 格/3 格验证）→ TECH-01 拆分 → M5 剩余**。
 
+---
+
+## 第七轮 — 素材类型与占地声明（UI-15 + UI-16 + UI-16b 合并交付，2026-11-22 21:10）
+
+> 起点：用户给了五条素材原则，并澄清「UI-16 的切分其实早做完了，差的是**地图里没有声明一张图占几个格子**」。
+> 交付：一张声明表 + 会读表的读取层 + 旧地图的无缝迁移。**没有动 `core/` 与 `systems/`。**
+
+### 用户五条原则（原文口径）
+
+1. 现在导入的四个素材本质上都是**地表**（地基，不算掩体/障碍）；
+2. `assets/tiles` 全都是地表；
+3. `assets/ui/furniture` 全是**半身掩体**；
+4. `assets/ui/wall`：`rockflecked_atlas_m`（红）= 岩浆墙 = **纯障碍**，`sandbags_atlas` = **半身掩体**，其余全是**全身掩体**；
+   目录里的大图是中间产物，最终不进项目；
+5. `assets/ui/plant`：32×32 花草 = **纯装饰**；64×64 树 = **全身掩体且只占 1×1**（根部占一格、向上溢出 1 格）。
+
+### 关键判断（先报冲突再动手）
+
+| # | 发现 | 处置 |
+|---|---|---|
+| 1 | 用户说的「红色岩浆墙」实际是 **`rockflecked_atlas_m`**（实测均值 (218,37,0)），`rockflecked_atlas` 是灰的 (147,147,147) | 用户确认后按 `_m` = BLOCKER、灰色 = 全身掩体 |
+| 2 | 「tiles 全是地表」与现有代码（gravel=可通过掩体等）+ 手绘地图（28 格掩体靠地表贴图冒充）直接冲突 | 用户给出最佳方案：**记住掩体位置，用墙/沙袋替换上去** → 迁移后棋盘逐格不变 |
+| 3 | 装饰在 CellKind 里没有对应类型 | 装饰 → **OPEN** + 表里 `category: "decor"` 标签，**不新增枚举**（避免动 shared/ 与存档校验） |
+
+### 交付
+
+| 项 | 内容 |
+|---|---|
+| 声明表 | `data/ui/asset_declarations.json`：**12 条规则覆盖 264 个素材**（tiles 35 / furniture 46 / wall 128 / plant 55），6 个 menuicon 显式排除 |
+| 解析器 | `scripts/shared/asset_declarations.gd`（零出边）：`resolve` / `validate` / `audit`；占格 `auto = 图尺寸/32`，显式占格必须 ≤ 图尺寸 |
+| CellKind | 新增 `from_name()`：未知名字返回 -1，**禁止静默当 OPEN** |
+| 读取层 | `TileMapBoardBuilder.build_layers([terrain, props])`：后层覆盖前层、多格按锚点展开、包围盒随占格撑大；不再硬编码贴图名 |
+| TileSet | `battle_tileset.tres` 4 → **35 源**（source 0..3 顺序不变）；新增 `wall_tileset.tres` **128 源** |
+| 场景 | 两个战斗场景各加 `Props` 层（排在 Terrain 之后、单位之前）；`battle_scene_innertest` 18 格、`battle_3v3` 48 格 |
+| 清理 | 删 `tiles/underwall.png`（实测 1×1 像素的破损图）；8 张图集原图移出项目到 `_vendor/wall_atlas/`（gitignore） |
+| 测试 | 新增 `test_asset_declarations.gd`（129 项，含 4 条反例）；`test_battle_board_builder.gd` 重写（34 项，含层序反例） |
+
+### 迁移结果（用户要的「无缝过渡」）
+
+| 场景 | 迁移前 | 迁移后 |
+|---|---|---|
+| `battle_scene_innertest` | 142 空地 / 8 可通过 / 10 不可通过 / 0 纯障碍 | **完全相同**（8 格→沙袋、10 格→岩石墙） |
+| `battle_3v3` | 112 / 28 / 16 / 4 | **完全相同**（28→沙袋、16→岩石墙、4→岩浆墙） |
+
+3v3 端到端回归仍打印 `[Battle3v3] 结束: victory, 回合 6`，与迁移前一致。
+
+### 踩的坑
+
+1. **`ext_resource` 写 uid 而 uid 缓存失配 → 整个 `.tres` 解析失败**，且 `-s` 里 `load()` 只返回 null、
+   不打印原因；真相藏在 `--import` 的输出里（`Can't load cached ext-resource id: uid://...`）。排查了三轮，
+   最终回到 A-25 的老结论：**生成的 .tres 只写路径**。
+2. **编辑器会把内存副本盖回磁盘**：我直接重写 `battle_tileset.tres` 后，编辑器随后把它盖回 4 个源，
+   而 headless 测试读磁盘照样绿 —— 症状是「测试绿、编辑器里没有」。改用 `filesystem_manage.write_text`
+   通过编辑器写，才真正生效。
+3. **多格物件只放锚点格时 `get_used_rect()` 只有 1×1**：必须先按声明把包围盒撑大再写格子，
+   否则 1×3 的长桌只有第一格生效（测试当场抓到）。
+
+### 状态
+
+- 套件 42 → **43**，断言 1560 → **1994**，全绿；
+- 主场景 `--quit-after 60` exit=0；`battle_3v3` = `victory, 回合 6`；`battle_scene_innertest` 7 个约定节点全部命中、棋盘 16×10；
+- 实地目视：`Props` 层与 `Terrain` 层 `map_to_local` 完全一致（无偏移），墙/沙袋画在地表之上、单位之下；
+- 下一步：**TECH-01 场景脚本拆分** → UI-18 / UI-19 / UI-17 → UI-23。
+
 - 套件 19 → **42**，断言 952 → **1560**，全绿；
 - `battle_scene_innertest` 可完整手动操作；`battle_3v3` 冒烟 `victory / 回合 6`；
 - 剩余：M5 素材接入（UI-15/17/18/19 可做；**UI-16 切分已完成**，只剩 UI-16b 占地声明）、UI-23 元素技能（阻塞 T-107，用户定最后做）、平衡 T-953 待裁决。

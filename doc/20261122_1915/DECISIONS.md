@@ -230,7 +230,7 @@ AP 在**大回合开始时**统一刷新，**不在每个单位回合开始时�
 
 ### A-11 `scripts/shared/` 是零依赖叶子层
 任何被多层共用的纯工具都必须放这里。`shared` 不允许有任何项目内出边。**shared/ 里的模块必须满足“不 preload 任何非 shared 模块”**，并且定期检查 `shared/` 的 import 列表。
-**目前成员**：`config_loader` / `cell_kind` / `board_metrics`。
+**目前成员**：`config_loader` / `cell_kind` / `board_metrics` / `asset_declarations`（后者零出边：只吃 Dictionary/String，kind 只返回字符串）。
 
 ### A-12 依赖方向固定为 `shared ← systems/* ← core`
 `scripts/core/` 与 `scripts/systems/` 下的脚本**禁止**引用 `scripts/ui/`。
@@ -582,6 +582,44 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
    （与 UI-15 的「贴图名 → CellKind」合并为同一份），`TileMapBoardBuilder` 读表生成棋盘；
    禁止把尺寸判断散落在场景或脚本里（AGENTS §3.1 / §8.6）。
 3. 改表后必须回归 `test_battle_board_builder` 与 `test_battle_pathfinder`（占格变了寻路也变）。
+
+#### A-31 落地（2026-11-22 第七轮，UI-15 + UI-16 合并交付）
+
+**用户给定的五条大原则（原文口径）**：
+
+1. tiles 与「现在导入的四个素材」本质上都是**地表**（棋盘地基），不算掩体、不算障碍；
+2. `game/assets/tiles` 全都是地表；
+3. `game/assets/ui/furniture` 家具类，**全是半身掩体**；
+4. `game/assets/ui/wall`：`rockflecked_atlas_m`（红）= **岩浆墙 = 纯障碍**；`sandbags_atlas` = **沙袋 = 半身掩体**；
+   **其余所有墙 = 全身掩体**；该目录里的 320/640 大图是中间产物，最终不进项目；
+5. `game/assets/ui/plant`：32×32 花草 = **纯装饰**（不算掩体、不提供任何防护）；64×64 树 = **全身掩体**，
+   且**只占 1×1**（根部下半部分占一格，上半部分向上溢出 1 格）。
+
+**落地结果**：
+
+| 素材 | 数量 | 分类 | CellKind | 占格 |
+|---|---|---|---|---|
+| `assets/tiles/*.png` | 35 | `ground` | OPEN | 1×1 |
+| `assets/ui/furniture/*.png` | 46 | `half_cover` | PASSABLE_COVER | 按图尺寸（1×1 / 1×2 / 2×1 / 2×2 / 1×3 / 3×1） |
+| `assets/ui/wall/{machinery,rock,rockflecked,bricks,planks,smooth}/*` | 96 | `full_cover` | IMPASSABLE_COVER | 1×1 |
+| `assets/ui/wall/rockflecked_atlas_m/*` | 16 | `lava_wall` | **BLOCKER** | 1×1 |
+| `assets/ui/wall/sandbags_atlas/*` | 16 | `half_cover` | PASSABLE_COVER | 1×1 |
+| `assets/ui/plant/*`（32×32） | 41 | `decor` | **OPEN**（逻辑等于空地，标签留作将来） | 1×1 |
+| `assets/ui/plant/*`（64×64 树） | 14 | `full_cover` | IMPASSABLE_COVER | **1×1 + 向上溢出 1 格** |
+| `*_menuicon.png` | 6 | — | 排除（建造菜单图标，不是墙） | — |
+
+**关键澄清（用户 2026-11-22）**：早期之所以用 gravel / roughhewnrock / roughstone 冒充掩体，
+是**素材不足时的测试手段**。现在素材齐了，**旧地图的掩体位置被原样搬到物件层**：
+原来 28 格/8 格「可通过掩体」→ 沙袋、16 格/10 格「不可通过掩体」→ 岩石墙、4 格「纯障碍」→ 岩浆墙。
+迁移后 `battle_scene_innertest` 与 `battle_3v3` 的 `GridState` 与迁移前**逐格相同**，3v3 回归仍是 `victory, 回合 6`。
+
+**新增的两个 TileSet**（A-25：手写只写路径；编辑器保存后自行补 uid）：
+
+- `assets/tiles/battle_tileset.tres` —— **35 个地表源**（source 0..3 顺序不变，手绘地图按 id 存数据）；
+- `assets/ui/wall/wall_tileset.tres` —— **128 个墙/沙袋/岩浆源**（8 种 × 16 块切图，各 1 格）。
+
+**仍未做**：树/家具/植物尚未进 TileSet（贴图已在表里声明，等 UI-17 与后续摆图时再挂），
+树的「向上溢出」需要在 TileSet 里设 `texture_origin`，与植物入图集时一起做。
 
 ### A-32 战斗场景脚本拆分 = TECH-01（技术债，用户 2026-11-22 立项）
 
