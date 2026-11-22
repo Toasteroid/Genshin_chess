@@ -25,10 +25,13 @@ const BACK_COLOR: Color = Color(0.10, 0.11, 0.13, 0.9)
 const SECTION_WEAPON: String = "weapon"
 const SECTION_EQUIP: String = "equipment"
 const SECTION_HEDIFF: String = "hediffs"
+## UI-11：数值来源（只在有开火预判时出现）
+const SECTION_SOURCES: String = "sources"
 const SECTION_LABELS: Dictionary = {
 	SECTION_WEAPON: "武器",
 	SECTION_EQUIP: "装备",
 	SECTION_HEDIFF: "状态(Hediff)",
+	SECTION_SOURCES: "数值来源",
 }
 
 var _scenario: BattleScenario = null
@@ -39,6 +42,7 @@ var _collapsed: Dictionary = {
 	SECTION_WEAPON: true,
 	SECTION_EQUIP: true,
 	SECTION_HEDIFF: true,
+	SECTION_SOURCES: true,
 }
 ## 每个可点分段的标题区域（用于点击展开/收起），由 _draw() 填充
 var _header_hits: Array = []
@@ -96,6 +100,7 @@ func lines() -> PackedStringArray:
 			out.append("开火预判")
 			for line: String in _preview.describe():
 				out.append("  " + line)
+			_append_section(out, SECTION_SOURCES, _preview.sources_lines())
 	if out.is_empty():
 		out.append("（暂无单位）")
 	return out

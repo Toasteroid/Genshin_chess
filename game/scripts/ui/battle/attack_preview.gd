@@ -47,6 +47,19 @@ var weapon_is_melee: bool = false
 ## 两个**实际站位**之间的欧氏距离（判定位置可能不同，这里只用于显示）
 var grid_distance: int = 0
 
+## UI-11 数值来源（只抄 resolver 的原值，不在这里重算公式）
+var cover_cell: Vector2i = Vector2i(-1, -1)
+var cover_kind: int = 0
+var cover_bonus: float = 0.0
+var defense_value: float = 0.0
+var def_pen: float = 0.0
+var defense_softness: float = 0.0
+var shoot_value: float = 0.0
+var free_range: int = 0
+## 武器基础攻击与防御方减伤（用于伤害来源标注）
+var weapon_attack: float = 0.0
+var defense_dim: float = 0.0
+
 
 ## R-13：**探身 == 该单位正处于监视状态**。这是全项目唯一一处推导，
 ## `AttackPreview` 与 `AttackCommit` 都必须走它，禁止各写一遍。
@@ -99,6 +112,17 @@ static func compute(
 	out.judgement_cell = preview.attacker_cell
 	out.used_peek = preview.attacker_peeked
 	out.target_peeking = preview.defender_peeked
+	out.cover_cell = preview.cover_cell
+	out.cover_kind = preview.cover_kind
+	out.cover_bonus = preview.cover_bonus
+	out.defense_value = preview.defense_value
+	out.def_pen = preview.def_pen
+	out.defense_softness = preview.defense_softness
+	out.shoot_value = preview.shoot_value
+	out.free_range = preview.free_range
+	if weapon != null and weapon.definition != null:
+		out.weapon_attack = weapon.definition.attack
+	out.defense_dim = preview.defense_dim
 
 	# AP：preview 不管这一项，这里补上（与 AttackAction 默认代价保持一致）
 	out.ap_cost = p_ap_cost if p_ap_cost != null else ApEconomy.all_remaining()
@@ -138,6 +162,37 @@ func weapon_text() -> String:
 	var range_text: String = "近战 %d 格" % weapon_max_range if weapon_is_melee \
 		else "%d 格" % weapon_max_range
 	return "%s｜%s" % [weapon_name, range_text]
+
+
+## UI-11：把「这个数字是怎么来的」逐项写出来。**只读**，不参与任何计算。
+## 用户 2026-11-21：「可以在游戏界面里把每一项的来源标注出来」。
+func sources_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var defense_evasion: float = 0.0
+	if defense_value > 0.0 and defense_value + defense_softness > 0.0:
+		defense_evasion = defense_value / (defense_value + defense_softness)
+	var cover_name: String = "无"
+	if cover_kind == CellKind.Type.IMPASSABLE_COVER:
+		cover_name = "不可通过掩体 %s" % str(cover_cell)
+	elif cover_kind == CellKind.Type.PASSABLE_COVER:
+		cover_name = "可通过掩体 %s" % str(cover_cell)
+	out.append("闪避 %.1f%% ＝ DEF %.0f/(%.0f+%.0f)=%.2f%% ＋ 掩体 %.1f%%[%s] － 穿透 %.1f%%" % [
+		evasion * 100.0, defense_value, defense_value, defense_softness,
+		defense_evasion * 100.0, cover_bonus * 100.0, cover_name, def_pen * 100.0])
+	if is_melee:
+		out.append("命中 %.1f%% ＝ STRIKE × (1 － 闪避 %.1f%%)" % [hit_chance * 100.0, evasion * 100.0])
+	else:
+		var over: int = maxi(0, distance - free_range)
+		var range_text: String = "必中区 %d 格内 → 1.000" % free_range if over == 0 \
+			else "超出必中区 %d 格 → SHOOT %.2f 的 %d 次方" % [over, shoot_value, over]
+		out.append("距离系数 %.3f（%s）" % [range_multiplier, range_text])
+		out.append("命中 %.1f%% ＝ 距离系数 %.3f × (1 － 闪避 %.1f%%)" % [
+			hit_chance * 100.0, range_multiplier, evasion * 100.0])
+	out.append("每发伤害 %.2f（武器攻击 %.1f，护甲 %.1f，防御减伤 %.0f%%）" % [
+		damage_per_hit, weapon_attack, armor_snapshot, defense_dim * 100.0])
+	if used_peek:
+		out.append("判定位置 %s（探身，来自站位 %s）" % [str(judgement_cell), str(attack_from_cell)])
+	return out
 
 
 ## 供信息面板显示的分行文本（本步只用来打日志/HUD，UI-10 再做正式排版）。

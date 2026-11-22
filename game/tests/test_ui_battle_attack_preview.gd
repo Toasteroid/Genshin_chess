@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_test_range_and_target_invalid()
 	_test_reason_text()
 	_test_melee_far_says_why()
+	_test_sources()
 	_test_melee_ignores_cover()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -171,6 +172,44 @@ func _test_melee_far_says_why() -> void:
 	var bow_text: String = ", ".join(r_bow.describe())
 	_check("合法说明里有命中率", bow_text.contains("命中"))
 	_check("合法说明里有武器射程（12 格）", bow_text.contains("12 格"))
+
+
+## UI-11：每一项数值都要能说清来源（闪避 = DEF + 掩体 − 穿透；命中 = 距离系数 × (1−闪避)）。
+func _test_sources() -> void:
+	var grid: GridState = _make_grid(Vector2i(20, 20))
+	grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	grid.set_cell_kind(Vector2i(3, 3), CellKind.Type.IMPASSABLE_COVER)
+	# 目标贴着掩体 (3,2)：掩体在射线上且紧邻目标 -> 应计入 +40%
+	var attacker: UnitState = _make_unit(51, UnitState.Side.PLAYER, grid, Vector2i(2, 2))
+	attacker.set_ap(2)
+	var defender: UnitState = _make_unit(52, UnitState.Side.ENEMY, grid, Vector2i(4, 2))
+	defender.set_on_overwatch(true)
+	var weapon: WeaponState = _registry.create_state("bow_01")
+	var r: AttackPreview = AttackPreview.compute(attacker, defender, weapon, grid, _balance)
+	var text: String = ", ".join(r.sources_lines())
+
+	_check("来源第 1 行写闪避公式（%s）" % text.substr(0, 40), text.contains("闪避"))
+	_check("写明 DEF 原值与软化系数", text.contains("DEF") and text.contains("/"))
+	_check("写明武器穿透", text.contains("穿透"))
+	_check("写明是哪一格掩体提供加成（%s）" % str(r.cover_cell),
+		text.contains("掩体") and (r.cover_cell == Vector2i(3, 2) or text.contains("无")))
+	_check("写明距离系数", text.contains("距离系数"))
+	_check("写明命中率 = 距离系数 × (1−闪避)",
+		text.contains("命中") and text.contains("(1 － 闪避"))
+	_check("写明每发伤害的构成（武器攻击/护甲/减伤）",
+		text.contains("每发伤害") and text.contains("护甲") and text.contains("武器攻击"))
+	_check("来源标注里不含英文枚举", not text.contains("out_of_range") and not text.contains("no_"))
+
+	# 远距离时距离系数要写成 SHOOT 的幂
+	var far_grid: GridState = _make_grid(Vector2i(20, 20))
+	var near: UnitState = _make_unit(53, UnitState.Side.PLAYER, far_grid, Vector2i(0, 0))
+	near.set_ap(2)
+	var far: UnitState = _make_unit(54, UnitState.Side.ENEMY, far_grid, Vector2i(10, 0))
+	var r_far: AttackPreview = AttackPreview.compute(near, far, weapon, far_grid, _balance)
+	var far_text: String = ", ".join(r_far.sources_lines())
+	_check("超出必中区时写明 SHOOT 的幂（%s）" % far_text.substr(0, 60),
+		far_text.contains("SHOOT") and far_text.contains("次方"))
+
 
 
 func _test_melee_ignores_cover() -> void:

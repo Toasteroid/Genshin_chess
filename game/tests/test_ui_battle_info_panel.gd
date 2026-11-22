@@ -87,6 +87,17 @@ func _test_target_and_preview(panel: BattleInfoPanel, scenario: BattleScenario,
 		with_preview.contains("射程外") or with_preview.contains("命中"))
 	_check("预判块写明了当前距离", with_preview.contains("当前 %d 格" % preview.grid_distance) or with_preview.contains("距离 %d 格" % preview.distance))
 
+	# UI-11：数值来源分段（默认收缩，点开才列公式）
+	_check("有预判时出现「数值来源」分段", with_preview.contains("数值来源"))
+	_check("默认收缩时不展示公式细节",
+		not with_preview.contains("距离系数") and not with_preview.contains("每发伤害"))
+	panel.toggle_section(BattleInfoPanel.SECTION_SOURCES)
+	var opened_sources: String = "\n".join(panel.lines())
+	_check("展开后列出闪避来源", opened_sources.contains("闪避"))
+	_check("展开后列出距离系数与命中构成",
+		opened_sources.contains("距离系数") and opened_sources.contains("每发伤害"))
+	panel.toggle_section(BattleInfoPanel.SECTION_SOURCES)
+
 	panel.set_target(null)
 	var cleared: String = "\n".join(panel.lines())
 	_check("取消目标后不再显示目标块", not cleared.contains("选中目标"))
