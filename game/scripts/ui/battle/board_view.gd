@@ -47,13 +47,24 @@ var _aim_blocked: Array[Vector2] = []
 
 
 ## 传入可达格（传 null 表示清空）。
-func set_move_range(move_range: MoveRange) -> void:
+## `origin_cell` = 单位自己站的那一格：**只用于绘制**，把它并进蓝色区域，
+## 这样描边是完整的一圈、不会绕着单位抠出一个洞（用户 2026-11-21 要求）。
+## 注意：这**不改变**逻辑上的行棋范围（`MoveRange` 仍然不含原地不动）。
+func set_move_range(move_range: MoveRange, origin_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS) -> void:
 	_one_ap = []
 	_all_ap = []
 	if move_range != null:
 		_one_ap = move_range.cells_of_tier(MoveRange.Tier.ONE_AP)
 		_all_ap = move_range.cells_of_tier(MoveRange.Tier.ALL_AP)
+	if origin_cell != BoardInteraction.OUT_OF_BOUNDS \
+			and not _all_ap.has(origin_cell) and not _one_ap.has(origin_cell):
+		_one_ap.append(origin_cell)
 	queue_redraw()
+
+
+## 绘制集合里是否包含该格（测试用：验证「本格被包进蓝框」）。
+func has_range_cell(cell: Vector2i) -> bool:
+	return _one_ap.has(cell) or _all_ap.has(cell)
 
 
 func set_hover(cell: Vector2i) -> void:

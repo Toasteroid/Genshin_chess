@@ -77,6 +77,12 @@ func _test_click_to_move(scene) -> void:
 	if actor == null:
 		return
 
+	# ---- 描边要包住单位自己那格（用户：蓝框应把自身所在格包住）
+	var self_cell: Vector2i = scene.grid.get_cell_of(scene.session.current_unit().unit_id)
+	_check("行棋范围的绘制集合包含本单位所在格", scene.board_view.has_range_cell(self_cell))
+	_check("远处的空格不在绘制集合里（反例）",
+		not scene.board_view.has_range_cell(Vector2i(15, 9)))
+
 	# ---- UI-12-B 第 3 条：瞄准虚线（用开局就一定是「被掩体挡住」的那一对）
 	var blocked_target: UnitState = scene.scenario.unit_by_id(11)
 	if blocked_target != null:

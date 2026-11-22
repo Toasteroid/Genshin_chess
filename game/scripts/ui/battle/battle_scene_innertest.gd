@@ -496,7 +496,9 @@ func _sync_view() -> void:
 		return
 	var show_range: bool = selection.mode == SelectionState.Mode.UNIT \
 			and move_range != null
-	board_view.set_move_range(move_range if show_range else null)
+	# 传入本单位所站格：描边要把它一起包住（只影响绘制集合）
+	board_view.set_move_range(move_range if show_range else null,
+		_cell_of_unit(selection.selected_unit_id))
 	board_view.set_selected(_cell_of_unit(selection.selected_unit_id))
 	board_view.set_target(_cell_of_unit(selection.target_unit_id))
 	# UI-12-B：锁着敌人时拉一条瞄准虚线（起点=我方实际站位），阻挡段交给几何层算
