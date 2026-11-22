@@ -84,6 +84,13 @@ func _test_click_to_move(scene) -> void:
 	_check("远处的空格不在绘制集合里（反例）",
 		not scene.board_view.has_range_cell(Vector2i(15, 9)))
 
+	# ---- UI-14：进场时横幅应该已经在播当前单位的回合（ROUND_START/TURN_START 都被消费）
+	_check("场景建了回合横幅", scene.turn_banner != null)
+	if scene.turn_banner != null:
+		_check("横幅正在显示（%s）" % scene.turn_banner.text(), scene.turn_banner.is_showing())
+		_check("横幅文本是「回合」类文案（%s）" % scene.turn_banner.text(),
+			scene.turn_banner.text().contains("回合"))
+
 	# ---- 探身射击时，瞄准虚线必须从**探身格**出发（用户 2026-11-21 纠正）
 	_test_aim_line_starts_at_peek_cell(scene)
 

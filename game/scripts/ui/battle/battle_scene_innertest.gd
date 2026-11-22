@@ -53,6 +53,8 @@ var hero_portrait: HeroPortrait = null
 var info_panel: BattleInfoPanel = null
 ## 左方行动轴（UI-13）
 var turn_order_bar: TurnOrderBar = null
+## 回合/阶段横幅（UI-14）
+var turn_banner: BattleTurnBanner = null
 ## 战斗反馈层（UI-12）：伤害/破甲/倒地飘字
 var fx: BattleFx = null
 var fx_layer: Node2D = null
@@ -106,6 +108,9 @@ func _ready() -> void:
 
 	# 左方行动轴（UI-13）
 	_build_turn_order_bar()
+
+	# 回合/阶段横幅（UI-14）
+	_build_turn_banner()
 
 	# 技能栏：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）
 	skill_panel = get_node_or_null(^"BattleHUD/SkillBar") as Control
@@ -643,8 +648,16 @@ func _begin_player_turn(actor: UnitState) -> void:
 func _play_events() -> void:
 	for event: BattleEvent in session.drain_events():
 		match event.kind:
-			BattleEvent.Kind.ROUND_START, BattleEvent.Kind.ROUND_END, \
-			BattleEvent.Kind.TURN_START, BattleEvent.Kind.TURN_END:
+			BattleEvent.Kind.ROUND_START:
+				_refresh_turn_order_bar()
+				if turn_banner != null:
+					turn_banner.show_round(int(round(event.amount)))
+			BattleEvent.Kind.TURN_START:
+				_refresh_turn_order_bar()
+				var started: UnitState = scenario.unit_by_id(event.unit_id)
+				if turn_banner != null and started != null:
+					turn_banner.show_turn(scenario.name_of(event.unit_id), started.side)
+			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
 				_refresh_turn_order_bar()
 			BattleEvent.Kind.MOVED:
 				# 关键：等走位动画播完，再处理同一批里的后续事件
@@ -791,6 +804,23 @@ func _build_top_bar() -> void:
 	var hint: Control = get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
 	if hint != null:
 		hint.offset_left = 12.0 + avatar_side + VITALS_WIDTH + 8.0
+
+
+## 回合/阶段横幅：全屏一层 Control（不吃鼠标），居中偏上画一条带子。
+func _build_turn_banner() -> void:
+	# BattleHUD 是 CanvasLayer（不是 Control），所以按 Node 取
+	var hud: Node = get_node_or_null(^"BattleHUD")
+	if hud == null:
+		return
+	turn_banner = BattleTurnBanner.new()
+	turn_banner.name = "TurnBanner"
+	turn_banner.anchor_left = 0.0
+	turn_banner.anchor_top = 0.0
+	turn_banner.anchor_right = 1.0
+	turn_banner.anchor_bottom = 1.0
+	turn_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	turn_banner.modulate.a = 0.0
+	hud.add_child(turn_banner)
 
 
 ## 左方行动轴：铺满 TurnOrderBar 面板内部（占位 Hint 隐藏）。
