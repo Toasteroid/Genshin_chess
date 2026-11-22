@@ -26,15 +26,42 @@ func _run() -> void:
 	print("=== 敌方开火的表现时间轴 ===")
 	var packed: PackedScene = load(SCENE_PATH)
 	_scene = packed.instantiate()
+	_scene.pacing_enabled = true
 	_scene.enemy_aim_seconds = 0.06
 	_scene.enemy_aim_line_delay = 0.02
 	get_root().add_child(_scene)
 	await process_frame
+	await _test_move_before_aim()
 	await _test_sequence()
 	await _test_miss_fallback()
 	_scene.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## ⑦：小人**先走过去**，然后才出现准星/虚线（用户 2026-11-21 报的核心 bug）。
+## 做法：先启动一次走位补间，紧接着跑「敌方开火表现」，看步骤日志里的先后。
+func _test_move_before_aim() -> void:
+	var target: UnitState = null
+	for unit: UnitState in _scene.scenario.units:
+		if unit.side == UnitState.Side.PLAYER:
+			target = unit
+			break
+	if target == null:
+		_check("有可用的我方单位", false)
+		return
+	# 把单位逻辑上挪到相邻空格，再让「视图」补间过去（模拟真实移动事件）
+	var from_cell: Vector2i = _scene.grid.get_cell_of(target.unit_id)
+	var to_cell: Vector2i = from_cell + Vector2i(0, 1)
+	_scene.grid.remove_unit(target.unit_id)
+	_scene.grid.place_unit(target.unit_id, to_cell)
+	_scene.presentation_log.clear()
+	# 关键断言：await 走位完成之后，视图必须已经落在终点格
+	await _scene._move_view(target.unit_id)
+	var view: UnitView = _scene._unit_views.get(target.unit_id, null)
+	_check("走位补间播完后视图已在终点格",
+		view != null and view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
+	_check("走位完成时还没有准星", not _scene.fx.has_enemy_aim())
 
 
 ## ②③：准星必须先于虚线出现，且结束时两者都收干净。

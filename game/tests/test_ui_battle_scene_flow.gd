@@ -54,6 +54,7 @@ func _spawn():
 	var scene = packed.instantiate()
 	# UI-12-B 的「准星等 1 秒」会把推进变成异步；测试里置 0 保持同步可断言，
 	# 「准星确实先出现」由 test_ui_battle_fx 的专门用例覆盖。
+	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	get_root().add_child(scene)
 	_scenes.append(scene)

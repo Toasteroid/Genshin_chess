@@ -115,6 +115,8 @@ func _on_event(event: BattleEvent) -> void:
 				_refresh(event.other_id)
 
 
+## 3v3 场景只观察（推进由 BattleSession 的驱动者负责），所以这里不 await：
+## 补间本身就是「开着跑」的表现，不需要阻塞别的东西。
 func _move_view(unit_id: int) -> void:
 	var view: UnitView = _unit_views.get(unit_id, null)
 	if view == null or grid == null:

@@ -56,9 +56,15 @@ var fx: BattleFx = null
 var fx_layer: Node2D = null
 ## UI-12-B：敌方开火前准星停留时间（秒）。玩家要求「先出准星，等 1 秒再结算」。
 ## 测试会把它置 0 让推进保持同步（便于断言），游戏里用 1.0。
-var enemy_aim_seconds: float = 1.0
+var enemy_aim_seconds: float = 1.6
 ## 准星出现后，隔多久才拉出敌方瞄准虚线（剩下的时间两者一起停留）
-var enemy_aim_line_delay: float = 0.35
+var enemy_aim_line_delay: float = 0.5
+## 表现节奏总开关：
+##   true  = 有动画（走位补间播完才继续、敌方开火前有准星与虚线）
+##   false = 全部瞬时（测试用；否则场景级断言会变成时序竞态）
+var pacing_enabled: bool = true
+## 走位补间时长（秒）。比我方「瞬移感」更慢一点，让人看清移动
+const MOVE_SECONDS: float = 0.22
 ## 表现步骤日志（诊断/测试用）：["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]
 var presentation_log: Array[String] = []
 ## 正在等结算的敌方目标（用于「打空补 MISS」）
@@ -365,7 +371,7 @@ func _try_move(cell: Vector2i) -> void:
 func _advance_until_player_turn() -> void:
 	for _i: int in 800:
 		var state: int = session.advance()
-		_play_events()
+		await _play_events()
 		# 敌方那一枪刚结算完：没打中就补 MISS（顺序上在准星/虚线之后）
 		if _pending_enemy_target >= 0:
 			_finish_enemy_shot(_pending_enemy_hit)
@@ -495,7 +501,8 @@ func _play_events() -> void:
 	for event: BattleEvent in session.drain_events():
 		match event.kind:
 			BattleEvent.Kind.MOVED:
-				_move_view(event.unit_id)
+				# 关键：等走位动画播完，再处理同一批里的后续事件
+				await _move_view(event.unit_id)
 			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
 			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
 			BattleEvent.Kind.UNIT_DIED, BattleEvent.Kind.UNIT_RETREATED, \
@@ -539,10 +546,19 @@ func _sync_unit_positions() -> void:
 			view.move_to(target)
 
 
+## 把单位视图移到它在棋盘上的格子。**有节奏时会被 await**：
+## 走位动画播完才继续推进 —— 否则会出现「准星先出现在目标格、小人还在原地、然后瞬移并扣血」。
 func _move_view(unit_id: int) -> void:
 	var view: UnitView = _unit_views.get(unit_id, null)
-	if view != null:
-		view.move_to(BoardInteraction.cell_center(grid.get_cell_of(unit_id)))
+	if view == null:
+		return
+	var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+	if not pacing_enabled:
+		view.snap_to(target)
+		return
+	if view.target_position() == target and view.position.is_equal_approx(target):
+		return
+	await view.move_to(target, MOVE_SECONDS)
 
 
 func _refresh_view(unit_id: int) -> void:
