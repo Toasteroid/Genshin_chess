@@ -1,4 +1,5 @@
 extends SceneTree
+const GridPlace = preload("res://tests/support/grid_place.gd")
 ## 场景级回归：真实点击链路（UI-04b 移动 + UI-06 开火）。
 ##
 ## 为什么必须有这一层：纯函数套件全绿也盖不住「接线断了」——
@@ -399,10 +400,11 @@ func _test_aim_line_starts_at_peek_cell(scene) -> void:
 	if foe == null:
 		return
 	var foe_old: Vector2i = scene.grid.get_cell_of(foe.unit_id)
-	scene.grid.remove_unit(actor.unit_id)
-	scene.grid.place_unit(actor.unit_id, actor_cell)
-	scene.grid.remove_unit(foe.unit_id)
-	scene.grid.place_unit(foe.unit_id, foe_cell)
+	# 摆局面：落格 + 同步寻路缓存（否则那两格会在寻路器里留下过期状态）
+	GridPlace.move_unit(scene.grid, scene.pathfinder, actor.unit_id, actor_cell)
+	GridPlace.move_unit(scene.grid, scene.pathfinder, foe.unit_id, foe_cell)
+	_check("摆完局面后寻路缓存与棋盘一致（%d 格不一致）" % GridPlace.stale_cells(scene.grid, scene.pathfinder).size(),
+		GridPlace.stale_cells(scene.grid, scene.pathfinder).is_empty())
 	var preview: AttackPreview = AttackPreview.compute(actor, foe,
 		scene.scenario.main_weapon_of(actor.unit_id), scene.grid, scene.balance)
 	if preview.used_peek:
@@ -415,10 +417,10 @@ func _test_aim_line_starts_at_peek_cell(scene) -> void:
 		scene._clear_selection()
 	_check("这组站位确实触发了探身（否则本用例无效）", found)
 	# 还原站位
-	scene.grid.remove_unit(actor.unit_id)
-	scene.grid.place_unit(actor.unit_id, from_cell)
-	scene.grid.remove_unit(foe.unit_id)
-	scene.grid.place_unit(foe.unit_id, foe_old)
+	GridPlace.move_unit(scene.grid, scene.pathfinder, actor.unit_id, from_cell)
+	GridPlace.move_unit(scene.grid, scene.pathfinder, foe.unit_id, foe_old)
+	_check("还原站位后寻路缓存仍一致",
+		GridPlace.stale_cells(scene.grid, scene.pathfinder).is_empty())
 	# 取消选中会把本体也取消掉；恢复玩家回合，后面的用例还要用
 	scene._begin_player_turn(actor)
 	scene._sync_unit_positions()

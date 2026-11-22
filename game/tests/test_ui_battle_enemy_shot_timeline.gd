@@ -1,4 +1,5 @@
 extends SceneTree
+const GridPlace = preload("res://tests/support/grid_place.gd")
 ## UI-12-C 验收：敌方开火的**表现时间轴**。
 ##
 ## 用户指定的正确顺序（2026-11-21）：
@@ -62,15 +63,16 @@ func _test_sync_is_awaited() -> void:
 	if to_cell == from_cell:
 		_check("能找到一个相邻空格用于走位测试", false)
 		return
-	_scene.grid.remove_unit(target.unit_id)
-	var placed: bool = _scene.grid.place_unit(target.unit_id, to_cell)
+	var placed: bool = GridPlace.move_unit(_scene.grid, _scene.pathfinder, target.unit_id, to_cell)
 	_check("测试用的目标格是空的（放得进去）", placed)
 	if not placed:
-		_scene.grid.place_unit(target.unit_id, from_cell)
+		GridPlace.move_unit(_scene.grid, _scene.pathfinder, target.unit_id, from_cell)
 		return
 
 	# 不 await：应当仍处于补间途中（证明它是异步的）
 	_scene._sync_unit_positions()
+	_check("摆完局面后寻路缓存与棋盘一致（%d 格不一致）" % GridPlace.stale_cells(_scene.grid, _scene.pathfinder).size(),
+		GridPlace.stale_cells(_scene.grid, _scene.pathfinder).is_empty())
 	_check("未 await 时视图还在补间途中",
 		not view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
 	# await：结束时就该到终点（证明它真的等，包括等「已经在途」的那段补间）
@@ -79,8 +81,7 @@ func _test_sync_is_awaited() -> void:
 		view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
 
 	# 还原，避免影响后续用例
-	_scene.grid.remove_unit(target.unit_id)
-	_scene.grid.place_unit(target.unit_id, from_cell)
+	GridPlace.move_unit(_scene.grid, _scene.pathfinder, target.unit_id, from_cell)
 	view.snap_to(BoardInteraction.cell_center(from_cell))
 
 
@@ -96,11 +97,10 @@ func _test_move_before_aim() -> void:
 	if to_cell == from_cell:
 		_check("能找到一个相邻空格用于走位测试", false)
 		return
-	_scene.grid.remove_unit(target.unit_id)
-	var placed: bool = _scene.grid.place_unit(target.unit_id, to_cell)
+	var placed: bool = GridPlace.move_unit(_scene.grid, _scene.pathfinder, target.unit_id, to_cell)
 	_check("走位测试的目标格是空的", placed)
 	if not placed:
-		_scene.grid.place_unit(target.unit_id, from_cell)
+		GridPlace.move_unit(_scene.grid, _scene.pathfinder, target.unit_id, from_cell)
 		return
 
 	_scene.presentation_log.clear()
@@ -110,8 +110,7 @@ func _test_move_before_aim() -> void:
 		view != null and view.position.is_equal_approx(BoardInteraction.cell_center(to_cell)))
 	_check("走位完成时还没有准星", not _scene.fx.has_enemy_aim())
 
-	_scene.grid.remove_unit(target.unit_id)
-	_scene.grid.place_unit(target.unit_id, from_cell)
+	GridPlace.move_unit(_scene.grid, _scene.pathfinder, target.unit_id, from_cell)
 	if view != null:
 		view.snap_to(BoardInteraction.cell_center(from_cell))
 
