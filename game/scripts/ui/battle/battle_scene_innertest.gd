@@ -55,6 +55,9 @@ var info_panel: BattleInfoPanel = null
 var turn_order_bar: TurnOrderBar = null
 ## 回合/阶段横幅（UI-14）
 var turn_banner: BattleTurnBanner = null
+## 悔棋按钮 + 「上一步移动」的记录
+var undo_button: BattleUndoButton = null
+var _undo_record: Dictionary = {}
 ## 战斗反馈层（UI-12）：伤害/破甲/倒地飘字
 var fx: BattleFx = null
 var fx_layer: Node2D = null
@@ -127,6 +130,11 @@ func _ready() -> void:
 		skill_bar.offset_right = -12.0
 		skill_bar.offset_bottom = -8.0
 		skill_bar.skill_pressed.connect(_on_skill_pressed)
+		# 悔棋按钮：排在技能按钮之后（36×36，图标 undo.png）
+		undo_button = BattleUndoButton.new()
+		undo_button.name = "UndoButton"
+		undo_button.undo_pressed.connect(_on_undo_pressed)
+		skill_bar.add_child(undo_button)
 
 	# ① 棋盘：手绘 TileMapLayer 一次性读成 GridState
 	grid = TileMapBoardBuilder.build(terrain)
@@ -376,9 +384,87 @@ func _try_move(cell: Vector2i) -> void:
 	if action == null:
 		_clear_selection()
 		return
+	# 记录「上一步移动」，供悔棋使用（AP 取移动前的值）
+	_undo_record = {
+		"unit_id": actor.unit_id,
+		"from_cell": from_cell,
+		"to_cell": cell,
+		"ap_before": actor.get_ap(),
+	}
 	player_source.push_action(action)
 	_clear_selection()
 	_advance_until_player_turn()
+
+
+## 现在能不能悔棋。规则（用户 2026-11-21）：走完之后**还有 AP**（回合没结束）才可以。
+func can_undo() -> bool:
+	if _undo_record.is_empty() or session == null:
+		return false
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return false
+	if actor.unit_id != int(_undo_record["unit_id"]):
+		return false   # 已经换人了（走完就结束回合的情况）
+	if actor.get_ap() <= 0:
+		return false   # 理论上不会再出现，留作双保险
+	if grid.get_cell_of(actor.unit_id) != Vector2i(_undo_record["to_cell"]):
+		return false   # 又走/动过，记录已失效
+	return true
+
+
+## 悔棋不可用的原因（给按钮提示与日志用）。
+func undo_blocked_reason() -> String:
+	if _undo_record.is_empty():
+		return "还没有移动过"
+	var actor: UnitState = session.current_unit()
+	if actor == null:
+		return "当前没有行动单位"
+	if actor.unit_id != int(_undo_record["unit_id"]):
+		return "那一步之后回合已结束"
+	if actor.get_ap() <= 0:
+		return "AP 已耗尽"
+	if grid.get_cell_of(actor.unit_id) != Vector2i(_undo_record["to_cell"]):
+		return "之后又行动过了"
+	return ""
+
+
+## 执行悔棋：放回原格 + 还原 AP，然后推进（视图会跟着走回去）。
+func _try_undo() -> void:
+	if not can_undo():
+		_set_hud("不能悔棋：%s" % undo_blocked_reason())
+		print("[Innertest] 悔棋被拒：%s" % undo_blocked_reason())
+		_refresh_undo_button()
+		return
+	var unit_id: int = int(_undo_record["unit_id"])
+	var from_cell: Vector2i = _undo_record["from_cell"]
+	var to_cell: Vector2i = _undo_record["to_cell"]
+	var ap_before: int = int(_undo_record["ap_before"])
+	var action: UndoMoveAction = UndoMoveAction.new(
+		unit_id, from_cell, to_cell, ap_before,
+		func(id: int, target_cell: Vector2i, _unused: Vector2i) -> void:
+			grid.remove_unit(id)
+			grid.place_unit(id, target_cell),
+		func(id: int, value: int) -> void:
+			var unit: UnitState = scenario.unit_by_id(id)
+			if unit != null:
+				unit.set_ap(value))
+	_undo_record = {}
+	player_source.push_action(action)
+	_clear_selection()
+	_set_hud("悔棋：u%d 退回 %s（AP 还原为 %d）" % [unit_id, str(from_cell), ap_before])
+	print("[Innertest] 悔棋：u%d 退回 %s，AP=%d" % [unit_id, str(from_cell), ap_before])
+	_advance_until_player_turn()
+
+
+func _on_undo_pressed() -> void:
+	_try_undo()
+
+
+## 按当前局面刷新悔棋按钮的可用性。
+func _refresh_undo_button() -> void:
+	if undo_button == null:
+		return
+	undo_button.set_availability(can_undo(), undo_blocked_reason())
 
 
 # ---------------------------------------------------------------- 推进（表现层驱动）
@@ -637,6 +723,7 @@ func _begin_player_turn(actor: UnitState) -> void:
 	_refresh_skill_bar(actor)
 	_refresh_top_bar(actor)
 	_refresh_info_panel()
+	_refresh_undo_button()
 	_set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合" % [
 		actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
 	_sync_view()
