@@ -1,0 +1,404 @@
+[gd_resource type="TileSet" format=3 uid="uid://cd7cvd2ys2t1o"]
+
+[ext_resource type="Texture2D" uid="uid://caavcsxb6tt01" path="res://assets/ui/plant/agave/agavea.png" id="tex_agave_agavea"]
+[ext_resource type="Texture2D" uid="uid://boc4dkifgfdo8" path="res://assets/ui/plant/ambrosiaimmature/ambrosia.png" id="tex_ambrosiaimmature_ambrosia"]
+[ext_resource type="Texture2D" uid="uid://cfm1vyx3dvihq" path="res://assets/ui/plant/ambrosia/ambrosia.png" id="tex_ambrosia_ambrosia"]
+[ext_resource type="Texture2D" uid="uid://b7qhi0js8uebs" path="res://assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png" id="tex_ambrosia_leafless_ambrosia_leafless"]
+[ext_resource type="Texture2D" uid="uid://c5jthb807nhpo" path="res://assets/ui/plant/astragalus/astragalusa.png" id="tex_astragalus_astragalusa"]
+[ext_resource type="Texture2D" uid="uid://e5gvobvg56rd" path="res://assets/ui/plant/astragalus/astragalusb.png" id="tex_astragalus_astragalusb"]
+[ext_resource type="Texture2D" uid="uid://bw5e5nh288emy" path="res://assets/ui/plant/astragalus/astragalusc.png" id="tex_astragalus_astragalusc"]
+[ext_resource type="Texture2D" uid="uid://cjw581r7e6euc" path="res://assets/ui/plant/burnedtree/burnedtreea.png" id="tex_burnedtree_burnedtreea"]
+[ext_resource type="Texture2D" uid="uid://dbqe5bcc1sfag" path="res://assets/ui/plant/burnedtree/burnedtreeb.png" id="tex_burnedtree_burnedtreeb"]
+[ext_resource type="Texture2D" uid="uid://cb7f0lv26ix5t" path="res://assets/ui/plant/bush/bush.png" id="tex_bush_bush"]
+[ext_resource type="Texture2D" uid="uid://dfb13ykwp0884" path="res://assets/ui/plant/bush_leafless/bush_leafless.png" id="tex_bush_leafless_bush_leafless"]
+[ext_resource type="Texture2D" uid="uid://bphogwab5wh3u" path="res://assets/ui/plant/cornimmature/cornplanta.png" id="tex_cornimmature_cornplanta"]
+[ext_resource type="Texture2D" uid="uid://48mjx5v5ay1e" path="res://assets/ui/plant/cornplant/cornplanta.png" id="tex_cornplant_cornplanta"]
+[ext_resource type="Texture2D" uid="uid://bnwokvar34umb" path="res://assets/ui/plant/cottonimmature/cottonplant.png" id="tex_cottonimmature_cottonplant"]
+[ext_resource type="Texture2D" uid="uid://cjdmmbc10cyyy" path="res://assets/ui/plant/cottonplant/cottonplant.png" id="tex_cottonplant_cottonplant"]
+[ext_resource type="Texture2D" uid="uid://bon880nwx3nww" path="res://assets/ui/plant/dandelion/dandelion.png" id="tex_dandelion_dandelion"]
+[ext_resource type="Texture2D" uid="uid://bpk7sqy6voavl" path="res://assets/ui/plant/dandelion/dandelionb.png" id="tex_dandelion_dandelionb"]
+[ext_resource type="Texture2D" uid="uid://cvh0vcgiqae0n" path="res://assets/ui/plant/dandelion/dandelionc.png" id="tex_dandelion_dandelionc"]
+[ext_resource type="Texture2D" uid="uid://dajf0asx3kpxy" path="res://assets/ui/plant/daylily/daylily.png" id="tex_daylily_daylily"]
+[ext_resource type="Texture2D" uid="uid://j6jtjye1nec4" path="res://assets/ui/plant/devilstrand/devilstrand.png" id="tex_devilstrand_devilstrand"]
+[ext_resource type="Texture2D" uid="uid://dputilmove33m" path="res://assets/ui/plant/grass/grassa.png" id="tex_grass_grassa"]
+[ext_resource type="Texture2D" uid="uid://dg0evvkt1u7mq" path="res://assets/ui/plant/grass_leafless/grassa_leafless.png" id="tex_grass_leafless_grassa_leafless"]
+[ext_resource type="Texture2D" uid="uid://j215s7h7jmlk" path="res://assets/ui/plant/haygrass/haygrassa.png" id="tex_haygrass_haygrassa"]
+[ext_resource type="Texture2D" uid="uid://d3jj3tbt1jwlb" path="res://assets/ui/plant/healroot/healroot.png" id="tex_healroot_healroot"]
+[ext_resource type="Texture2D" uid="uid://g0ufoikb35ol" path="res://assets/ui/plant/hopsplant/hopsplanta.png" id="tex_hopsplant_hopsplanta"]
+[ext_resource type="Texture2D" uid="uid://w7be7baqteh4" path="res://assets/ui/plant/moss_leafless/moss_leaflessa.png" id="tex_moss_leafless_moss_leaflessa"]
+[ext_resource type="Texture2D" uid="uid://cgff4w6dufcot" path="res://assets/ui/plant/moss_leafless/moss_leaflessb.png" id="tex_moss_leafless_moss_leaflessb"]
+[ext_resource type="Texture2D" uid="uid://ciblbmw2s1x5k" path="res://assets/ui/plant/moss/mossa.png" id="tex_moss_mossa"]
+[ext_resource type="Texture2D" uid="uid://bfxnfajoxfbw8" path="res://assets/ui/plant/moss/mossb.png" id="tex_moss_mossb"]
+[ext_resource type="Texture2D" uid="uid://des1xt2bn6l35" path="res://assets/ui/plant/pincushioncactus/pincushioncactus.png" id="tex_pincushioncactus_pincushioncactus"]
+[ext_resource type="Texture2D" uid="uid://c2d3tb3fu01xi" path="res://assets/ui/plant/plant_sowing.png" id="tex_plant_plant_sowing"]
+[ext_resource type="Texture2D" uid="uid://c67hbg6esukiv" path="res://assets/ui/plant/seed_default.png" id="tex_plant_seed_default"]
+[ext_resource type="Texture2D" uid="uid://dx4phsfnpftev" path="res://assets/ui/plant/potatoplant/potatoplant.png" id="tex_potatoplant_potatoplant"]
+[ext_resource type="Texture2D" uid="uid://nn7qusbiiapj" path="res://assets/ui/plant/psychoidplant/psychoidplanta.png" id="tex_psychoidplant_psychoidplanta"]
+[ext_resource type="Texture2D" uid="uid://be7xbgffdi6pf" path="res://assets/ui/plant/raspberryimmature/raspberrybusha.png" id="tex_raspberryimmature_raspberrybusha"]
+[ext_resource type="Texture2D" uid="uid://c1vj4swfqjcdq" path="res://assets/ui/plant/raspberryplant/raspberrybusha.png" id="tex_raspberryplant_raspberrybusha"]
+[ext_resource type="Texture2D" uid="uid://dhex1ivl62qwv" path="res://assets/ui/plant/riceplant/riceplanta.png" id="tex_riceplant_riceplanta"]
+[ext_resource type="Texture2D" uid="uid://gfryjwvg1toy" path="res://assets/ui/plant/rose/rosea.png" id="tex_rose_rosea"]
+[ext_resource type="Texture2D" uid="uid://bjhccx0xj66dj" path="res://assets/ui/plant/saguarocactus_leafless/saguarocactus_leafless.png" id="tex_saguarocactus_leafless_saguarocactus_leafless"]
+[ext_resource type="Texture2D" uid="uid://c4stfbl206qux" path="res://assets/ui/plant/saguarocactus/saguarocactus.png" id="tex_saguarocactus_saguarocactus"]
+[ext_resource type="Texture2D" uid="uid://d1oc2dmfuefxf" path="res://assets/ui/plant/smokeleafplant/smokeleafplanta.png" id="tex_smokeleafplant_smokeleafplanta"]
+[ext_resource type="Texture2D" uid="uid://ca8r6ektrmvtx" path="res://assets/ui/plant/strawberryimmature/strawberryplant.png" id="tex_strawberryimmature_strawberryplant"]
+[ext_resource type="Texture2D" uid="uid://c4rsrukf3wp5m" path="res://assets/ui/plant/strawberryplant/strawberryplant.png" id="tex_strawberryplant_strawberryplant"]
+[ext_resource type="Texture2D" uid="uid://dx2kekq4dqml7" path="res://assets/ui/plant/treebirch_leafless/treebircha_leafless.png" id="tex_treebirch_leafless_treebircha_leafless"]
+[ext_resource type="Texture2D" uid="uid://c6jnh3jesqm5v" path="res://assets/ui/plant/treebirch/treebircha.png" id="tex_treebirch_treebircha"]
+[ext_resource type="Texture2D" uid="uid://btw07s0j4ts5k" path="res://assets/ui/plant/treececropia/treececropiaa.png" id="tex_treececropia_treececropiaa"]
+[ext_resource type="Texture2D" uid="uid://d13oofct6cmku" path="res://assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png" id="tex_treeoak_leafless_treeoak_leaflessa"]
+[ext_resource type="Texture2D" uid="uid://ba0qx827h2e5a" path="res://assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png" id="tex_treeoak_leafless_treeoak_leaflessb"]
+[ext_resource type="Texture2D" uid="uid://ciag13k53smso" path="res://assets/ui/plant/treeoak/treeoaka.png" id="tex_treeoak_treeoaka"]
+[ext_resource type="Texture2D" uid="uid://b3wndvmjkpku3" path="res://assets/ui/plant/treeoak/treeoakb.png" id="tex_treeoak_treeoakb"]
+[ext_resource type="Texture2D" uid="uid://cfws76ov3s73q" path="res://assets/ui/plant/treepine/treepinea.png" id="tex_treepine_treepinea"]
+[ext_resource type="Texture2D" uid="uid://bjvit0f2nrvqb" path="res://assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png" id="tex_treepoplar_leafless_treepoplar_leaflessa"]
+[ext_resource type="Texture2D" uid="uid://c1t3f5xabnvpf" path="res://assets/ui/plant/treepoplar/treepoplara.png" id="tex_treepoplar_treepoplara"]
+[ext_resource type="Texture2D" uid="uid://bwymgtj65xx0n" path="res://assets/ui/plant/treeteak/treeteaka.png" id="tex_treeteak_treeteaka"]
+[ext_resource type="Texture2D" uid="uid://c6li6syder3tn" path="res://assets/ui/plant/treeteak/treeteakb.png" id="tex_treeteak_treeteakb"]
+
+[sub_resource type="TileSetAtlasSource" id="src_plant_plant_sowing"]
+texture = ExtResource("tex_plant_plant_sowing")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_plant_seed_default"]
+texture = ExtResource("tex_plant_seed_default")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_burnedtree_burnedtreeb"]
+texture = ExtResource("tex_burnedtree_burnedtreeb")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_bush_bush"]
+texture = ExtResource("tex_bush_bush")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bush_leafless_bush_leafless"]
+texture = ExtResource("tex_bush_leafless_bush_leafless")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_cornimmature_cornplanta"]
+texture = ExtResource("tex_cornimmature_cornplanta")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_cornplant_cornplanta"]
+texture = ExtResource("tex_cornplant_cornplanta")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_cottonimmature_cottonplant"]
+texture = ExtResource("tex_cottonimmature_cottonplant")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_cottonplant_cottonplant"]
+texture = ExtResource("tex_cottonplant_cottonplant")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_dandelion_dandelion"]
+texture = ExtResource("tex_dandelion_dandelion")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_dandelion_dandelionb"]
+texture = ExtResource("tex_dandelion_dandelionb")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_dandelion_dandelionc"]
+texture = ExtResource("tex_dandelion_dandelionc")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_agave_agavea"]
+texture = ExtResource("tex_agave_agavea")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_daylily_daylily"]
+texture = ExtResource("tex_daylily_daylily")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_devilstrand_devilstrand"]
+texture = ExtResource("tex_devilstrand_devilstrand")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_grass_grassa"]
+texture = ExtResource("tex_grass_grassa")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_grass_leafless_grassa_leafless"]
+texture = ExtResource("tex_grass_leafless_grassa_leafless")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_haygrass_haygrassa"]
+texture = ExtResource("tex_haygrass_haygrassa")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_healroot_healroot"]
+texture = ExtResource("tex_healroot_healroot")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_hopsplant_hopsplanta"]
+texture = ExtResource("tex_hopsplant_hopsplanta")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_moss_mossa"]
+texture = ExtResource("tex_moss_mossa")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_moss_mossb"]
+texture = ExtResource("tex_moss_mossb")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_moss_leafless_moss_leaflessa"]
+texture = ExtResource("tex_moss_leafless_moss_leaflessa")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_ambrosia_ambrosia"]
+texture = ExtResource("tex_ambrosia_ambrosia")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_moss_leafless_moss_leaflessb"]
+texture = ExtResource("tex_moss_leafless_moss_leaflessb")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_pincushioncactus_pincushioncactus"]
+texture = ExtResource("tex_pincushioncactus_pincushioncactus")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_potatoplant_potatoplant"]
+texture = ExtResource("tex_potatoplant_potatoplant")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_psychoidplant_psychoidplanta"]
+texture = ExtResource("tex_psychoidplant_psychoidplanta")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_raspberryimmature_raspberrybusha"]
+texture = ExtResource("tex_raspberryimmature_raspberrybusha")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_raspberryplant_raspberrybusha"]
+texture = ExtResource("tex_raspberryplant_raspberrybusha")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_riceplant_riceplanta"]
+texture = ExtResource("tex_riceplant_riceplanta")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_rose_rosea"]
+texture = ExtResource("tex_rose_rosea")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_saguarocactus_saguarocactus"]
+texture = ExtResource("tex_saguarocactus_saguarocactus")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_saguarocactus_leafless_saguarocactus_leafless"]
+texture = ExtResource("tex_saguarocactus_leafless_saguarocactus_leafless")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_ambrosiaimmature_ambrosia"]
+texture = ExtResource("tex_ambrosiaimmature_ambrosia")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_smokeleafplant_smokeleafplanta"]
+texture = ExtResource("tex_smokeleafplant_smokeleafplanta")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_strawberryimmature_strawberryplant"]
+texture = ExtResource("tex_strawberryimmature_strawberryplant")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_strawberryplant_strawberryplant"]
+texture = ExtResource("tex_strawberryplant_strawberryplant")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_treebirch_treebircha"]
+texture = ExtResource("tex_treebirch_treebircha")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treebirch_leafless_treebircha_leafless"]
+texture = ExtResource("tex_treebirch_leafless_treebircha_leafless")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treececropia_treececropiaa"]
+texture = ExtResource("tex_treececropia_treececropiaa")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treeoak_treeoaka"]
+texture = ExtResource("tex_treeoak_treeoaka")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treeoak_treeoakb"]
+texture = ExtResource("tex_treeoak_treeoakb")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treeoak_leafless_treeoak_leaflessa"]
+texture = ExtResource("tex_treeoak_leafless_treeoak_leaflessa")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treeoak_leafless_treeoak_leaflessb"]
+texture = ExtResource("tex_treeoak_leafless_treeoak_leaflessb")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_ambrosia_leafless_ambrosia_leafless"]
+texture = ExtResource("tex_ambrosia_leafless_ambrosia_leafless")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_treepine_treepinea"]
+texture = ExtResource("tex_treepine_treepinea")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treepoplar_treepoplara"]
+texture = ExtResource("tex_treepoplar_treepoplara")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treepoplar_leafless_treepoplar_leaflessa"]
+texture = ExtResource("tex_treepoplar_leafless_treepoplar_leaflessa")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treeteak_treeteaka"]
+texture = ExtResource("tex_treeteak_treeteaka")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_treeteak_treeteakb"]
+texture = ExtResource("tex_treeteak_treeteakb")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[sub_resource type="TileSetAtlasSource" id="src_astragalus_astragalusa"]
+texture = ExtResource("tex_astragalus_astragalusa")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_astragalus_astragalusb"]
+texture = ExtResource("tex_astragalus_astragalusb")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_astragalus_astragalusc"]
+texture = ExtResource("tex_astragalus_astragalusc")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_burnedtree_burnedtreea"]
+texture = ExtResource("tex_burnedtree_burnedtreea")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 16)
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("src_plant_plant_sowing")
+sources/1 = SubResource("src_plant_seed_default")
+sources/2 = SubResource("src_agave_agavea")
+sources/3 = SubResource("src_ambrosia_ambrosia")
+sources/4 = SubResource("src_ambrosiaimmature_ambrosia")
+sources/5 = SubResource("src_ambrosia_leafless_ambrosia_leafless")
+sources/6 = SubResource("src_astragalus_astragalusa")
+sources/7 = SubResource("src_astragalus_astragalusb")
+sources/8 = SubResource("src_astragalus_astragalusc")
+sources/9 = SubResource("src_burnedtree_burnedtreea")
+sources/10 = SubResource("src_burnedtree_burnedtreeb")
+sources/11 = SubResource("src_bush_bush")
+sources/12 = SubResource("src_bush_leafless_bush_leafless")
+sources/13 = SubResource("src_cornimmature_cornplanta")
+sources/14 = SubResource("src_cornplant_cornplanta")
+sources/15 = SubResource("src_cottonimmature_cottonplant")
+sources/16 = SubResource("src_cottonplant_cottonplant")
+sources/17 = SubResource("src_dandelion_dandelion")
+sources/18 = SubResource("src_dandelion_dandelionb")
+sources/19 = SubResource("src_dandelion_dandelionc")
+sources/20 = SubResource("src_daylily_daylily")
+sources/21 = SubResource("src_devilstrand_devilstrand")
+sources/22 = SubResource("src_grass_grassa")
+sources/23 = SubResource("src_grass_leafless_grassa_leafless")
+sources/24 = SubResource("src_haygrass_haygrassa")
+sources/25 = SubResource("src_healroot_healroot")
+sources/26 = SubResource("src_hopsplant_hopsplanta")
+sources/27 = SubResource("src_moss_mossa")
+sources/28 = SubResource("src_moss_mossb")
+sources/29 = SubResource("src_moss_leafless_moss_leaflessa")
+sources/30 = SubResource("src_moss_leafless_moss_leaflessb")
+sources/31 = SubResource("src_pincushioncactus_pincushioncactus")
+sources/32 = SubResource("src_potatoplant_potatoplant")
+sources/33 = SubResource("src_psychoidplant_psychoidplanta")
+sources/34 = SubResource("src_raspberryimmature_raspberrybusha")
+sources/35 = SubResource("src_raspberryplant_raspberrybusha")
+sources/36 = SubResource("src_riceplant_riceplanta")
+sources/37 = SubResource("src_rose_rosea")
+sources/38 = SubResource("src_saguarocactus_saguarocactus")
+sources/39 = SubResource("src_saguarocactus_leafless_saguarocactus_leafless")
+sources/40 = SubResource("src_smokeleafplant_smokeleafplanta")
+sources/41 = SubResource("src_strawberryimmature_strawberryplant")
+sources/42 = SubResource("src_strawberryplant_strawberryplant")
+sources/43 = SubResource("src_treebirch_treebircha")
+sources/44 = SubResource("src_treebirch_leafless_treebircha_leafless")
+sources/45 = SubResource("src_treececropia_treececropiaa")
+sources/46 = SubResource("src_treeoak_treeoaka")
+sources/47 = SubResource("src_treeoak_treeoakb")
+sources/48 = SubResource("src_treeoak_leafless_treeoak_leaflessa")
+sources/49 = SubResource("src_treeoak_leafless_treeoak_leaflessb")
+sources/50 = SubResource("src_treepine_treepinea")
+sources/51 = SubResource("src_treepoplar_treepoplara")
+sources/52 = SubResource("src_treepoplar_leafless_treepoplar_leaflessa")
+sources/53 = SubResource("src_treeteak_treeteaka")
+sources/54 = SubResource("src_treeteak_treeteakb")

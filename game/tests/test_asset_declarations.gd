@@ -57,9 +57,9 @@ func _test_table_shape(table: Dictionary) -> void:
 
 
 func _test_coverage(table: Dictionary, assets: Array) -> void:
-	_eq("素材总数（tiles+furniture+wall+plant）", assets.size(), 270)
+	_eq("素材总数（tiles+furniture+wall+plant）", assets.size(), 336)
 	var report: Dictionary = AssetDeclarations.audit(table, assets)
-	_eq("已声明", (report["declared"] as Array).size(), 264)
+	_eq("已声明", (report["declared"] as Array).size(), 330)
 	_eq("未声明", (report["unmatched"] as Array).size(), 0)
 	_eq("被排除", (report["excluded"] as Array).size(), 6)
 	_eq("尺寸/占格不自洽", (report["errors"] as Array).size(), 0)
@@ -68,7 +68,7 @@ func _test_coverage(table: Dictionary, assets: Array) -> void:
 	if not (report["errors"] as Array).is_empty():
 		print("  不自洽样例：", (report["errors"] as Array).slice(0, 5))
 	_eq("tiles 已声明", _count_prefix(report["declared"], "res://assets/tiles/"), 35)
-	_eq("furniture 已声明", _count_prefix(report["declared"], "res://assets/ui/furniture/"), 46)
+	_eq("furniture 已声明（切块后 112 块）", _count_prefix(report["declared"], "res://assets/ui/furniture/"), 112)
 	_eq("wall 已声明", _count_prefix(report["declared"], "res://assets/ui/wall/"), 128)
 	_eq("plant 已声明", _count_prefix(report["declared"], "res://assets/ui/plant/"), 55)
 	_eq("menuicon 被排除", _count_prefix(report["excluded"], "res://assets/ui/wall/"), 6)
@@ -80,12 +80,18 @@ func _test_spot_checks(table: Dictionary, sizes: Dictionary) -> void:
 	_expect(table, sizes, "res://assets/tiles/gravel.png", "ground", "OPEN", 1, 1)
 	_expect(table, sizes, "res://assets/tiles/roughhewnrock.png", "ground", "OPEN", 1, 1)
 	_expect(table, sizes, "res://assets/tiles/roughstone.png", "ground", "OPEN", 1, 1)
-	# 家具 = 半身掩体，占格 = 图尺寸/32
+	# 家具 = 半身掩体；已切成 32×32 小块（每块 1×1），原物件的整体尺寸记在 sliced_objects
 	_expect(table, sizes, "res://assets/ui/furniture/tableshort_back.png", "half_cover", "PASSABLE_COVER", 1, 1)
-	_expect(table, sizes, "res://assets/ui/furniture/tablelong_back.png", "half_cover", "PASSABLE_COVER", 1, 3)
-	_expect(table, sizes, "res://assets/ui/furniture/tablelong_side.png", "half_cover", "PASSABLE_COVER", 3, 1)
-	_expect(table, sizes, "res://assets/ui/furniture/doublebed_back.png", "half_cover", "PASSABLE_COVER", 2, 2)
-	_expect(table, sizes, "res://assets/ui/furniture/bed_back.png", "half_cover", "PASSABLE_COVER", 1, 2)
+	_expect(table, sizes, "res://assets/ui/furniture/tablelong_back_r0c0.png", "half_cover", "PASSABLE_COVER", 1, 1)
+	_expect(table, sizes, "res://assets/ui/furniture/tablelong_back_r2c0.png", "half_cover", "PASSABLE_COVER", 1, 1)
+	_expect(table, sizes, "res://assets/ui/furniture/tablelong_side_r0c2.png", "half_cover", "PASSABLE_COVER", 1, 1)
+	_expect(table, sizes, "res://assets/ui/furniture/doublebed_back_r1c1.png", "half_cover", "PASSABLE_COVER", 1, 1)
+	_expect(table, sizes, "res://assets/ui/furniture/bed_back_r1c0.png", "half_cover", "PASSABLE_COVER", 1, 1)
+	# 切块没有丢掉「原物件占几格」这一信息（A-31 的占地声明）
+	var sliced: Dictionary = table.get("sliced_objects", {})
+	_eq("sliced_objects 记录 tablelong_back = 1×3", str(_cells_of(sliced, "tablelong_back")), str([1, 3]))
+	_eq("sliced_objects 记录 doublebed_back = 2×2", str(_cells_of(sliced, "doublebed_back")), str([2, 2]))
+	_eq("sliced_objects 条目数", sliced.size() - 1, 36)
 	# 墙：六种全身掩体 / 岩浆墙纯障碍 / 沙袋半身
 	_expect(table, sizes, "res://assets/ui/wall/rock_atlas/r0c3.png", "full_cover", "IMPASSABLE_COVER", 1, 1)
 	_expect(table, sizes, "res://assets/ui/wall/rockflecked_atlas/r0c3.png", "full_cover", "IMPASSABLE_COVER", 1, 1)
@@ -160,6 +166,15 @@ func _expect(table: Dictionary, sizes: Dictionary, path: String,
 	_eq("%s 占格 w" % label, int(entry.get("cells_w", 0)), w)
 	_eq("%s 占格 h" % label, int(entry.get("cells_h", 0)), h)
 	_eq("%s 自洽" % label, str(entry.get("error", "")), "")
+
+
+## JSON 数字读出来是 float，比对前先转 int（否则 [1.0, 3.0] != [1, 3]）
+func _cells_of(sliced: Dictionary, name: String) -> Array[int]:
+	var raw: Variant = sliced.get(name, [])
+	var out: Array[int] = []
+	for item: Variant in (raw as Array):
+		out.append(int(item))
+	return out
 
 
 func _entry(sizes: Dictionary, table: Dictionary, path: String) -> Dictionary:

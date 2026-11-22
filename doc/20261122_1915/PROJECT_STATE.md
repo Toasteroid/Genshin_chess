@@ -50,12 +50,20 @@
 
 ```
 测试套件：43 个（全部为 -s 脚本套件）
-断言总数：1994 项，全部通过
+断言总数：2342 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 31
 测试脚本：43 个（+ tests/support/ 共享辅助）
 数据文件：26 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / fx 1）
 ```
+
+> **第八轮增量（2026-11-22，树/家具/植物入 TileSet + 切图 + 掩体贴图口径）**：
+> ① **家具 46 → 112 块 32×32**（`<原名>_r{行}c{列}.png`），原物件整体尺寸记在声明表 `sliced_objects`（36 条）；
+> ② **树不切**：64×64 单 tile + `texture_origin=(0,16)`，根部占本格、树冠上溢一格（SubViewport 1:1 实测）；
+> ③ 三个物件 TileSet：`wall_tileset`(128) / `furniture_tileset`(112) / `plant_tileset`(55)；
+>    场景的 `Props` 拆成 **`PropsWall` / `PropsFurniture` / `PropsPlant`** 三层（排在 Terrain 之后、单位之前）；
+> ④ 两个战斗场景的墙与沙袋统一换成 **`r3c0.png`**（单格孤立掩体；`r0c3` 是十字路口连接件）；
+> ⑤ 断言 1994 → **2342**，43 套件全绿；3v3 回归仍 `victory, 回合 6`，棋盘类型逐格不变。
 
 > **第七轮增量（2026-11-22 21:10，UI-15 + UI-16 + UI-16b 合并交付）**：
 > 套件 42 → **43**（新增 `test_asset_declarations` 129 项），断言 1560 → **1994**；
@@ -223,7 +231,7 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 43 个套件（1994 项断言）—— 自动发现 tests/*.gd，不用手写列表
+# 跑全部 43 个套件（2342 项断言）—— 自动发现 tests/*.gd，不用手写列表
 $total = 0
 Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
     $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1

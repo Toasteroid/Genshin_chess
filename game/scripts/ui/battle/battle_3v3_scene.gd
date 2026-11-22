@@ -16,8 +16,10 @@ const ENEMY_COLOR: Color = Color(0.92, 0.42, 0.35)
 # 注意：直接 @export 一个 Node 类型时，本版本中子场景实例化不会自动解析 NodePath，
 # 所以在 _ready 里自己 get_node_or_null 一次 —— 路径仍来自编辑器，不是硬编码。
 @export var terrain_path: NodePath = ^"Terrain"
-## 物件层（墙 / 沙袋）。地表只提供地基，掩体与障碍在这一层（A-31）。
-@export var props_path: NodePath = ^"Props"
+## 物件层（墙 / 沙袋 / 家具 / 植物）。地表只提供地基，掩体与障碍在这些层（A-31）。
+@export var props_wall_path: NodePath = ^"PropsWall"
+@export var props_furniture_path: NodePath = ^"PropsFurniture"
+@export var props_plant_path: NodePath = ^"PropsPlant"
 @export var unit_layer_path: NodePath = ^"UnitLayer"
 @export var hud_path: NodePath = ^"BattleHUD/Info"
 @export_file("*.json") var scenario_path: String = "res://data/battles/skirmish_3v3_arena.json"
@@ -44,9 +46,11 @@ func _ready() -> void:
 		push_error("Battle3v3Scene: terrain_layer / unit_layer 未绑定（检查 terrain_path / unit_layer_path）")
 		return
 
-	# ① 棋盘：从美术手绘的 TileMapLayer 读出唯一事实来源（地表层 + 物件层）
-	var props_layer: TileMapLayer = get_node_or_null(props_path) as TileMapLayer
-	grid = TileMapBoardBuilder.build_layers([terrain_layer, props_layer])
+	# ① 棋盘：从美术手绘的 TileMapLayer 读出唯一事实来源（地表层 + 三层物件）
+	var props_layers: Array = []
+	for path: NodePath in [props_wall_path, props_furniture_path, props_plant_path]:
+		props_layers.append(get_node_or_null(path) as TileMapLayer)
+	grid = TileMapBoardBuilder.build_layers([terrain_layer] + props_layers)
 	var kinds: Dictionary = TileMapBoardBuilder.source_kinds_of(terrain_layer)
 
 	# ② 部队：配置装配后，改用这块棋盘（出生格按配置里的 cell 重新落格）

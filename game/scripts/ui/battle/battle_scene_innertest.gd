@@ -13,8 +13,11 @@ extends Node2D
 ## 不做什么：不算公式、不改逻辑状态、不 await 逻辑层（A-05）。
 
 @export var terrain_path: NodePath = ^"Terrain"
-## 物件层（墙 / 沙袋 / 家具 / 植物）。地表层只提供地基，掩体与障碍一律在这一层（A-31）。
-@export var props_path: NodePath = ^"Props"
+## 物件层（墙 / 沙袋 / 家具 / 植物）。地表层只提供地基，掩体与障碍一律在这些层（A-31）。
+## 三层各用一份 TileSet（墙 128 源 / 家具 112 源 / 植物 55 源），避免单一调色板过长。
+@export var props_wall_path: NodePath = ^"PropsWall"
+@export var props_furniture_path: NodePath = ^"PropsFurniture"
+@export var props_plant_path: NodePath = ^"PropsPlant"
 @export var board_view_path: NodePath = ^"BoardView"
 @export var unit_view_layer_path: NodePath = ^"UnitViewLayer"
 @export var fx_layer_path: NodePath = ^"FxLayer"
@@ -25,7 +28,9 @@ extends Node2D
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 
 var terrain: TileMapLayer = null
-var props: TileMapLayer = null
+var props_wall: TileMapLayer = null
+var props_furniture: TileMapLayer = null
+var props_plant: TileMapLayer = null
 var board_view: BattleBoardView = null
 var unit_layer: Node2D = null
 var hud_label: Label = null
@@ -97,7 +102,9 @@ var _nodes: Dictionary = {}
 func _ready() -> void:
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
-	props = _bind("Props", props_path, missing) as TileMapLayer
+	props_wall = _bind("PropsWall", props_wall_path, missing) as TileMapLayer
+	props_furniture = _bind("PropsFurniture", props_furniture_path, missing) as TileMapLayer
+	props_plant = _bind("PropsPlant", props_plant_path, missing) as TileMapLayer
 	board_view = _bind("BoardView", board_view_path, missing) as BattleBoardView
 	unit_layer = _bind("UnitViewLayer", unit_view_layer_path, missing) as Node2D
 	fx_layer = _bind("FxLayer", fx_layer_path, missing) as Node2D
@@ -144,8 +151,8 @@ func _ready() -> void:
 		undo_button.undo_pressed.connect(_on_undo_pressed)
 		skill_bar.add_child(undo_button)
 
-	# ① 棋盘：地表层 + 物件层一次性读成 GridState（类型与占格来自 asset_declarations.json）
-	grid = TileMapBoardBuilder.build_layers([terrain, props])
+	# ① 棋盘：地表层 + 三层物件一次性读成 GridState（类型与占格来自 asset_declarations.json）
+	grid = TileMapBoardBuilder.build_layers([terrain, props_wall, props_furniture, props_plant])
 	# Hediff 定义表（蹲伏用；数据在 data/hediffs/*.json）
 	hediff_registry = HediffRegistry.new()
 	if not hediff_registry.load_all():

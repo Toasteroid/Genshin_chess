@@ -618,8 +618,25 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
 - `assets/tiles/battle_tileset.tres` —— **35 个地表源**（source 0..3 顺序不变，手绘地图按 id 存数据）；
 - `assets/ui/wall/wall_tileset.tres` —— **128 个墙/沙袋/岩浆源**（8 种 × 16 块切图，各 1 格）。
 
-**仍未做**：树/家具/植物尚未进 TileSet（贴图已在表里声明，等 UI-17 与后续摆图时再挂），
-树的「向上溢出」需要在 TileSet 里设 `texture_origin`，与植物入图集时一起做。
+#### A-31 追加（2026-11-22 第八轮：切图 + 三个物件 TileSet）
+
+**用户 2026-11-22 追加指令**：树/家具/植物也进 TileSet 并切图；测试图里的墙/沙袋换成 **`r3c0.png`**
+（该图是**单格孤立掩体**专用；此前用的 `r0c3` 是**十字路口**型，用于上下左右四邻都有掩体时的交叉点连接）。
+
+| 项 | 落地 |
+|---|---|
+| 家具切图 | 46 张 → **112 块 32×32**（多格的切、原生 1×1 的保留），命名 `<原名>_r{行}c{列}.png`；多格原图移到 `_vendor/furniture_originals/`（不进项目） |
+| 整体尺寸不丢 | 声明表新增 `sliced_objects`（36 条）：记录「原物件占几格」，如 `tablelong_back: [1,3]`、`doublebed_back: [2,2]` |
+| 树 | 64×64 **不切**，作为**一个** tile（占 1×1）+ `texture_origin = (0, 16)`：根部下半格落在本格、树冠上溢一格 |
+| 三个物件 TileSet | `wall_tileset.tres`(128) / `furniture_tileset.tres`(112) / `plant_tileset.tres`(55)；场景里三层物件：`PropsWall` / `PropsFurniture` / `PropsPlant` |
+| 测试图换图 | 两个战斗场景的墙与沙袋全部换成 `r3c0`（孤立掩体），棋盘类型逐格不变 |
+
+**为什么树不切**：树的语义就是「根部 1 格 + 精灵向上溢出」，用单个 tile + `texture_origin` 才是**一次点击摆一棵**；
+切成两块会要求摆两格、且上半块的格子逻辑上是空地 —— 多一次操作、多一个出错点。
+
+**实测得到的引擎行为（必须记住）**：TileSet 里 **region 比格大时，Godot 默认把整块图「居中」画在格子上**；
+`texture_origin` 的生效方式是 **draw = base − origin**（所以想让精灵上移 16px，要写 `+16`，写 `-16` 反而会下移）。
+这两个符号方向都是靠 `SubViewport` 1:1 读像素量出来的（64×64 树：默认底边比格底低 14px；`origin=(0,16)` 后为 −2px≈齐平，水平居中）。
 
 ### A-32 战斗场景脚本拆分 = TECH-01（技术债，用户 2026-11-22 立项）
 

@@ -1,0 +1,789 @@
+[gd_resource type="TileSet" format=3 uid="uid://b37h6byvl4txq"]
+
+[ext_resource type="Texture2D" uid="uid://b0uynmqqed58m" path="res://assets/ui/furniture/armchair_back.png" id="tex_armchair_back"]
+[ext_resource type="Texture2D" uid="uid://cr5hb0df7ycny" path="res://assets/ui/furniture/armchair_front.png" id="tex_armchair_front"]
+[ext_resource type="Texture2D" uid="uid://cp2nd0wjwdem7" path="res://assets/ui/furniture/armchair_side.png" id="tex_armchair_side"]
+[ext_resource type="Texture2D" uid="uid://bw7fky8u4jqu2" path="res://assets/ui/furniture/bed_back_r0c0.png" id="tex_bed_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bbgoqadmkvsq3" path="res://assets/ui/furniture/bed_back_r1c0.png" id="tex_bed_back_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cts33ecp5dqim" path="res://assets/ui/furniture/bed_front_r0c0.png" id="tex_bed_front_r0c0"]
+[ext_resource type="Texture2D" uid="uid://otyvyxohpsue" path="res://assets/ui/furniture/bed_front_r1c0.png" id="tex_bed_front_r1c0"]
+[ext_resource type="Texture2D" uid="uid://c2pfub7wool3e" path="res://assets/ui/furniture/bed_side_r0c0.png" id="tex_bed_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://df46cj1qxibxd" path="res://assets/ui/furniture/bed_side_r0c1.png" id="tex_bed_side_r0c1"]
+[ext_resource type="Texture2D" uid="uid://bmh611p02x3ba" path="res://assets/ui/furniture/chesstable.png" id="tex_chesstable"]
+[ext_resource type="Texture2D" uid="uid://dgg571xwgkvld" path="res://assets/ui/furniture/diningchair_back.png" id="tex_diningchair_back"]
+[ext_resource type="Texture2D" uid="uid://fql53fiataan" path="res://assets/ui/furniture/diningchair_front.png" id="tex_diningchair_front"]
+[ext_resource type="Texture2D" uid="uid://brmm2gym8yr55" path="res://assets/ui/furniture/diningchair_side.png" id="tex_diningchair_side"]
+[ext_resource type="Texture2D" uid="uid://bud8d2aac1mbe" path="res://assets/ui/furniture/doublebed_back_r0c0.png" id="tex_doublebed_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://koknirqrkdit" path="res://assets/ui/furniture/doublebed_back_r0c1.png" id="tex_doublebed_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://tbhp0e1eoj6j" path="res://assets/ui/furniture/doublebed_back_r1c0.png" id="tex_doublebed_back_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cy7gwiqrf0air" path="res://assets/ui/furniture/doublebed_back_r1c1.png" id="tex_doublebed_back_r1c1"]
+[ext_resource type="Texture2D" uid="uid://b31rt1q4f6oby" path="res://assets/ui/furniture/doublebed_front_r0c0.png" id="tex_doublebed_front_r0c0"]
+[ext_resource type="Texture2D" uid="uid://8vub8cv7fxor" path="res://assets/ui/furniture/doublebed_front_r0c1.png" id="tex_doublebed_front_r0c1"]
+[ext_resource type="Texture2D" uid="uid://oqd0t1vfe1ff" path="res://assets/ui/furniture/doublebed_front_r1c0.png" id="tex_doublebed_front_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cw4p3ckn6xdpe" path="res://assets/ui/furniture/doublebed_front_r1c1.png" id="tex_doublebed_front_r1c1"]
+[ext_resource type="Texture2D" uid="uid://dcmbl4pi1rm10" path="res://assets/ui/furniture/doublebed_side_r0c0.png" id="tex_doublebed_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://dbrvah77w5aps" path="res://assets/ui/furniture/doublebed_side_r0c1.png" id="tex_doublebed_side_r0c1"]
+[ext_resource type="Texture2D" uid="uid://c1ywls6sdiwtw" path="res://assets/ui/furniture/doublebed_side_r1c0.png" id="tex_doublebed_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://bhai1w2840fbv" path="res://assets/ui/furniture/doublebed_side_r1c1.png" id="tex_doublebed_side_r1c1"]
+[ext_resource type="Texture2D" uid="uid://81k5mr257ooq" path="res://assets/ui/furniture/flatscreentelevision_back_r0c0.png" id="tex_flatscreentelevision_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://1l2k4scuhkkb" path="res://assets/ui/furniture/flatscreentelevision_back_r0c1.png" id="tex_flatscreentelevision_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://dx6i01mekhrmx" path="res://assets/ui/furniture/flatscreentelevision_front_r0c0.png" id="tex_flatscreentelevision_front_r0c0"]
+[ext_resource type="Texture2D" uid="uid://eevxw8p3u256" path="res://assets/ui/furniture/flatscreentelevision_front_r0c1.png" id="tex_flatscreentelevision_front_r0c1"]
+[ext_resource type="Texture2D" uid="uid://byscm40xhexm7" path="res://assets/ui/furniture/flatscreentelevision_side_r0c0.png" id="tex_flatscreentelevision_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bpnqs8wagrnj4" path="res://assets/ui/furniture/flatscreentelevision_side_r1c0.png" id="tex_flatscreentelevision_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cm2nkbytu3idd" path="res://assets/ui/furniture/shelf_back_r0c0.png" id="tex_shelf_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bv84n8qixq5io" path="res://assets/ui/furniture/shelf_back_r0c1.png" id="tex_shelf_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://by7ghgks1i4dc" path="res://assets/ui/furniture/shelf_front_r0c0.png" id="tex_shelf_front_r0c0"]
+[ext_resource type="Texture2D" uid="uid://cnybog3nceehr" path="res://assets/ui/furniture/shelf_front_r0c1.png" id="tex_shelf_front_r0c1"]
+[ext_resource type="Texture2D" uid="uid://sur6mocevkj6" path="res://assets/ui/furniture/shelf_side_r0c0.png" id="tex_shelf_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://duputaljiqj71" path="res://assets/ui/furniture/shelf_side_r1c0.png" id="tex_shelf_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://836fujwsptxt" path="res://assets/ui/furniture/stool_back.png" id="tex_stool_back"]
+[ext_resource type="Texture2D" uid="uid://cx7v0x7602m3u" path="res://assets/ui/furniture/stool_side.png" id="tex_stool_side"]
+[ext_resource type="Texture2D" uid="uid://j0eyc6snn1m0" path="res://assets/ui/furniture/tablebutcher_back_r0c0.png" id="tex_tablebutcher_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://blcxvfuv40f08" path="res://assets/ui/furniture/tablebutcher_back_r0c1.png" id="tex_tablebutcher_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://boenin1x21stu" path="res://assets/ui/furniture/tablebutcher_back_r0c2.png" id="tex_tablebutcher_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://t3soo3lothjj" path="res://assets/ui/furniture/tablebutcher_front_r0c0.png" id="tex_tablebutcher_front_r0c0"]
+[ext_resource type="Texture2D" uid="uid://b57ekf7c2ffms" path="res://assets/ui/furniture/tablebutcher_front_r0c1.png" id="tex_tablebutcher_front_r0c1"]
+[ext_resource type="Texture2D" uid="uid://d23ghbtbwmehx" path="res://assets/ui/furniture/tablebutcher_front_r0c2.png" id="tex_tablebutcher_front_r0c2"]
+[ext_resource type="Texture2D" uid="uid://byesskxlthcpq" path="res://assets/ui/furniture/tablebutcher_side_r0c0.png" id="tex_tablebutcher_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://baudfxgyfryen" path="res://assets/ui/furniture/tablebutcher_side_r1c0.png" id="tex_tablebutcher_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://k2c10pvx0esk" path="res://assets/ui/furniture/tablebutcher_side_r2c0.png" id="tex_tablebutcher_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://ci5bmb1tjdovi" path="res://assets/ui/furniture/tablelong_back_r0c0.png" id="tex_tablelong_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bx48h8nf7uw84" path="res://assets/ui/furniture/tablelong_back_r1c0.png" id="tex_tablelong_back_r1c0"]
+[ext_resource type="Texture2D" uid="uid://chjlyp6pypapa" path="res://assets/ui/furniture/tablelong_back_r2c0.png" id="tex_tablelong_back_r2c0"]
+[ext_resource type="Texture2D" uid="uid://bt4qv4vdxqxb1" path="res://assets/ui/furniture/tablelong_side_r0c0.png" id="tex_tablelong_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bvfixmsgltkog" path="res://assets/ui/furniture/tablelong_side_r0c1.png" id="tex_tablelong_side_r0c1"]
+[ext_resource type="Texture2D" uid="uid://c2yhrlmdr2vw6" path="res://assets/ui/furniture/tablelong_side_r0c2.png" id="tex_tablelong_side_r0c2"]
+[ext_resource type="Texture2D" uid="uid://6kus3dyu6sqp" path="res://assets/ui/furniture/tablemachining_back_r0c0.png" id="tex_tablemachining_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://d4bkfb74nqtw7" path="res://assets/ui/furniture/tablemachining_back_r0c1.png" id="tex_tablemachining_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://ol7ju14l1eb2" path="res://assets/ui/furniture/tablemachining_back_r0c2.png" id="tex_tablemachining_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://qewdv3kevaqq" path="res://assets/ui/furniture/tablemachining_front_r0c0.png" id="tex_tablemachining_front_r0c0"]
+[ext_resource type="Texture2D" uid="uid://cb7yve70ysake" path="res://assets/ui/furniture/tablemachining_front_r0c1.png" id="tex_tablemachining_front_r0c1"]
+[ext_resource type="Texture2D" uid="uid://yir185v3fnbk" path="res://assets/ui/furniture/tablemachining_front_r0c2.png" id="tex_tablemachining_front_r0c2"]
+[ext_resource type="Texture2D" uid="uid://crlprq8vfbuce" path="res://assets/ui/furniture/tablemachining_side_r0c0.png" id="tex_tablemachining_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://c3tncclpwupc2" path="res://assets/ui/furniture/tablemachining_side_r1c0.png" id="tex_tablemachining_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://ck68kt48flgtp" path="res://assets/ui/furniture/tablemachining_side_r2c0.png" id="tex_tablemachining_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://dopuhyqpg370a" path="res://assets/ui/furniture/tablesculpting_back_r0c0.png" id="tex_tablesculpting_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://c7qcp8n23at62" path="res://assets/ui/furniture/tablesculpting_back_r0c1.png" id="tex_tablesculpting_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://byiguu1duyf7n" path="res://assets/ui/furniture/tablesculpting_back_r0c2.png" id="tex_tablesculpting_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://dcon2q2fx6f2a" path="res://assets/ui/furniture/tablesculpting_side_r0c0.png" id="tex_tablesculpting_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://cd5ballw1fd4" path="res://assets/ui/furniture/tablesculpting_side_r1c0.png" id="tex_tablesculpting_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://btduti1ormbjf" path="res://assets/ui/furniture/tablesculpting_side_r2c0.png" id="tex_tablesculpting_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://b2lpiapni7cr6" path="res://assets/ui/furniture/tableshort_back.png" id="tex_tableshort_back"]
+[ext_resource type="Texture2D" uid="uid://d158nycmmd2o5" path="res://assets/ui/furniture/tablesmithingelectric_back_r0c0.png" id="tex_tablesmithingelectric_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://cbjch3jul3shh" path="res://assets/ui/furniture/tablesmithingelectric_back_r0c1.png" id="tex_tablesmithingelectric_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://cmosun332v4pa" path="res://assets/ui/furniture/tablesmithingelectric_back_r0c2.png" id="tex_tablesmithingelectric_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://wqim8qiq8qek" path="res://assets/ui/furniture/tablesmithingelectric_side_r0c0.png" id="tex_tablesmithingelectric_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bk8d84xtq6vsa" path="res://assets/ui/furniture/tablesmithingelectric_side_r1c0.png" id="tex_tablesmithingelectric_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://baf88q07bpdh7" path="res://assets/ui/furniture/tablesmithingelectric_side_r2c0.png" id="tex_tablesmithingelectric_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://bx1g05xaey2e" path="res://assets/ui/furniture/tablesmithingfueled_back_r0c0.png" id="tex_tablesmithingfueled_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://c17f7t8eqnkcf" path="res://assets/ui/furniture/tablesmithingfueled_back_r0c1.png" id="tex_tablesmithingfueled_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://bapmfs3ukj5u2" path="res://assets/ui/furniture/tablesmithingfueled_back_r0c2.png" id="tex_tablesmithingfueled_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://b6dlepicj2561" path="res://assets/ui/furniture/tablesmithingfueled_side_r0c0.png" id="tex_tablesmithingfueled_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://ulxsxj277ejf" path="res://assets/ui/furniture/tablesmithingfueled_side_r1c0.png" id="tex_tablesmithingfueled_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://nmtn0p8u0g14" path="res://assets/ui/furniture/tablesmithingfueled_side_r2c0.png" id="tex_tablesmithingfueled_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://c1871b2uuohtv" path="res://assets/ui/furniture/tablestonecutter_back_r0c0.png" id="tex_tablestonecutter_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://f5hjgptpodp7" path="res://assets/ui/furniture/tablestonecutter_back_r0c1.png" id="tex_tablestonecutter_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://egawe2qhlr3k" path="res://assets/ui/furniture/tablestonecutter_back_r0c2.png" id="tex_tablestonecutter_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://c5p44mbk8i5ld" path="res://assets/ui/furniture/tablestonecutter_side_r0c0.png" id="tex_tablestonecutter_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://dh3p4v76v22ed" path="res://assets/ui/furniture/tablestonecutter_side_r1c0.png" id="tex_tablestonecutter_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cdk4wau4rcl1c" path="res://assets/ui/furniture/tablestonecutter_side_r2c0.png" id="tex_tablestonecutter_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://dfp1f511wyknw" path="res://assets/ui/furniture/tablestoveelectric_back_r0c0.png" id="tex_tablestoveelectric_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bv2ee2gwrlm3l" path="res://assets/ui/furniture/tablestoveelectric_back_r0c1.png" id="tex_tablestoveelectric_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://yvd04oj8kmuh" path="res://assets/ui/furniture/tablestoveelectric_back_r0c2.png" id="tex_tablestoveelectric_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://bsoa2a2jhf8yk" path="res://assets/ui/furniture/tablestoveelectric_side_r0c0.png" id="tex_tablestoveelectric_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://c0lurxyyua62t" path="res://assets/ui/furniture/tablestoveelectric_side_r1c0.png" id="tex_tablestoveelectric_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cax2eckrs8o2a" path="res://assets/ui/furniture/tablestoveelectric_side_r2c0.png" id="tex_tablestoveelectric_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://ca3urttuq1gkc" path="res://assets/ui/furniture/tablestovefueled_back_r0c0.png" id="tex_tablestovefueled_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://bmf6rgwmuwjo3" path="res://assets/ui/furniture/tablestovefueled_back_r0c1.png" id="tex_tablestovefueled_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://cc8dhpu4kt02v" path="res://assets/ui/furniture/tablestovefueled_back_r0c2.png" id="tex_tablestovefueled_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://87j0gwoinhsl" path="res://assets/ui/furniture/tablestovefueled_side_r0c0.png" id="tex_tablestovefueled_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://cy2j2uchy7vw3" path="res://assets/ui/furniture/tablestovefueled_side_r1c0.png" id="tex_tablestovefueled_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://cqtutmj3kv65r" path="res://assets/ui/furniture/tablestovefueled_side_r2c0.png" id="tex_tablestovefueled_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://ci74dph4txfho" path="res://assets/ui/furniture/tabletailorelectric_back_r0c0.png" id="tex_tabletailorelectric_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://cih7w83l18ks8" path="res://assets/ui/furniture/tabletailorelectric_back_r0c1.png" id="tex_tabletailorelectric_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://buoxovkg5alhb" path="res://assets/ui/furniture/tabletailorelectric_back_r0c2.png" id="tex_tabletailorelectric_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://cgnmys5hs6dns" path="res://assets/ui/furniture/tabletailorelectric_side_r0c0.png" id="tex_tabletailorelectric_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://drobsoqfmpftu" path="res://assets/ui/furniture/tabletailorelectric_side_r1c0.png" id="tex_tabletailorelectric_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://b1qmybqiy5mm4" path="res://assets/ui/furniture/tabletailorelectric_side_r2c0.png" id="tex_tabletailorelectric_side_r2c0"]
+[ext_resource type="Texture2D" uid="uid://dnfe4dgx3v0b6" path="res://assets/ui/furniture/tabletailorhand_back_r0c0.png" id="tex_tabletailorhand_back_r0c0"]
+[ext_resource type="Texture2D" uid="uid://c1msf3w1punn2" path="res://assets/ui/furniture/tabletailorhand_back_r0c1.png" id="tex_tabletailorhand_back_r0c1"]
+[ext_resource type="Texture2D" uid="uid://cx3g5sen3or4u" path="res://assets/ui/furniture/tabletailorhand_back_r0c2.png" id="tex_tabletailorhand_back_r0c2"]
+[ext_resource type="Texture2D" uid="uid://so71rii6y3cu" path="res://assets/ui/furniture/tabletailorhand_side_r0c0.png" id="tex_tabletailorhand_side_r0c0"]
+[ext_resource type="Texture2D" uid="uid://donl3i0q6uvpj" path="res://assets/ui/furniture/tabletailorhand_side_r1c0.png" id="tex_tabletailorhand_side_r1c0"]
+[ext_resource type="Texture2D" uid="uid://ot7xl827c60x" path="res://assets/ui/furniture/tabletailorhand_side_r2c0.png" id="tex_tabletailorhand_side_r2c0"]
+
+[sub_resource type="TileSetAtlasSource" id="src_armchair_back"]
+texture = ExtResource("tex_armchair_back")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_armchair_front"]
+texture = ExtResource("tex_armchair_front")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_diningchair_back"]
+texture = ExtResource("tex_diningchair_back")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorelectric_back_r0c0"]
+texture = ExtResource("tex_tabletailorelectric_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorelectric_back_r0c1"]
+texture = ExtResource("tex_tabletailorelectric_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorelectric_back_r0c2"]
+texture = ExtResource("tex_tabletailorelectric_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorelectric_side_r0c0"]
+texture = ExtResource("tex_tabletailorelectric_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorelectric_side_r1c0"]
+texture = ExtResource("tex_tabletailorelectric_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorelectric_side_r2c0"]
+texture = ExtResource("tex_tabletailorelectric_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorhand_back_r0c0"]
+texture = ExtResource("tex_tabletailorhand_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorhand_back_r0c1"]
+texture = ExtResource("tex_tabletailorhand_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorhand_back_r0c2"]
+texture = ExtResource("tex_tabletailorhand_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorhand_side_r0c0"]
+texture = ExtResource("tex_tabletailorhand_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_diningchair_front"]
+texture = ExtResource("tex_diningchair_front")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorhand_side_r1c0"]
+texture = ExtResource("tex_tabletailorhand_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tabletailorhand_side_r2c0"]
+texture = ExtResource("tex_tabletailorhand_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_diningchair_side"]
+texture = ExtResource("tex_diningchair_side")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_back_r0c0"]
+texture = ExtResource("tex_doublebed_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_back_r0c1"]
+texture = ExtResource("tex_doublebed_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_back_r1c0"]
+texture = ExtResource("tex_doublebed_back_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_back_r1c1"]
+texture = ExtResource("tex_doublebed_back_r1c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_front_r0c0"]
+texture = ExtResource("tex_doublebed_front_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_front_r0c1"]
+texture = ExtResource("tex_doublebed_front_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_front_r1c0"]
+texture = ExtResource("tex_doublebed_front_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_armchair_side"]
+texture = ExtResource("tex_armchair_side")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_front_r1c1"]
+texture = ExtResource("tex_doublebed_front_r1c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_side_r0c0"]
+texture = ExtResource("tex_doublebed_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_side_r0c1"]
+texture = ExtResource("tex_doublebed_side_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_side_r1c0"]
+texture = ExtResource("tex_doublebed_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_doublebed_side_r1c1"]
+texture = ExtResource("tex_doublebed_side_r1c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_flatscreentelevision_back_r0c0"]
+texture = ExtResource("tex_flatscreentelevision_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_flatscreentelevision_back_r0c1"]
+texture = ExtResource("tex_flatscreentelevision_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_flatscreentelevision_front_r0c0"]
+texture = ExtResource("tex_flatscreentelevision_front_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_flatscreentelevision_front_r0c1"]
+texture = ExtResource("tex_flatscreentelevision_front_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_flatscreentelevision_side_r0c0"]
+texture = ExtResource("tex_flatscreentelevision_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bed_back_r0c0"]
+texture = ExtResource("tex_bed_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_flatscreentelevision_side_r1c0"]
+texture = ExtResource("tex_flatscreentelevision_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_shelf_back_r0c0"]
+texture = ExtResource("tex_shelf_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_shelf_back_r0c1"]
+texture = ExtResource("tex_shelf_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_shelf_front_r0c0"]
+texture = ExtResource("tex_shelf_front_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_shelf_front_r0c1"]
+texture = ExtResource("tex_shelf_front_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_shelf_side_r0c0"]
+texture = ExtResource("tex_shelf_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_shelf_side_r1c0"]
+texture = ExtResource("tex_shelf_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_stool_back"]
+texture = ExtResource("tex_stool_back")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_stool_side"]
+texture = ExtResource("tex_stool_side")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_back_r0c0"]
+texture = ExtResource("tex_tablebutcher_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bed_back_r1c0"]
+texture = ExtResource("tex_bed_back_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_back_r0c1"]
+texture = ExtResource("tex_tablebutcher_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_back_r0c2"]
+texture = ExtResource("tex_tablebutcher_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_front_r0c0"]
+texture = ExtResource("tex_tablebutcher_front_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_front_r0c1"]
+texture = ExtResource("tex_tablebutcher_front_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_front_r0c2"]
+texture = ExtResource("tex_tablebutcher_front_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_side_r0c0"]
+texture = ExtResource("tex_tablebutcher_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_side_r1c0"]
+texture = ExtResource("tex_tablebutcher_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablebutcher_side_r2c0"]
+texture = ExtResource("tex_tablebutcher_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablelong_back_r0c0"]
+texture = ExtResource("tex_tablelong_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablelong_back_r1c0"]
+texture = ExtResource("tex_tablelong_back_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bed_front_r0c0"]
+texture = ExtResource("tex_bed_front_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablelong_back_r2c0"]
+texture = ExtResource("tex_tablelong_back_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablelong_side_r0c0"]
+texture = ExtResource("tex_tablelong_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablelong_side_r0c1"]
+texture = ExtResource("tex_tablelong_side_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablelong_side_r0c2"]
+texture = ExtResource("tex_tablelong_side_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_back_r0c0"]
+texture = ExtResource("tex_tablemachining_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_back_r0c1"]
+texture = ExtResource("tex_tablemachining_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_back_r0c2"]
+texture = ExtResource("tex_tablemachining_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_front_r0c0"]
+texture = ExtResource("tex_tablemachining_front_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_front_r0c1"]
+texture = ExtResource("tex_tablemachining_front_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_front_r0c2"]
+texture = ExtResource("tex_tablemachining_front_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bed_front_r1c0"]
+texture = ExtResource("tex_bed_front_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_side_r0c0"]
+texture = ExtResource("tex_tablemachining_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_side_r1c0"]
+texture = ExtResource("tex_tablemachining_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablemachining_side_r2c0"]
+texture = ExtResource("tex_tablemachining_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesculpting_back_r0c0"]
+texture = ExtResource("tex_tablesculpting_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesculpting_back_r0c1"]
+texture = ExtResource("tex_tablesculpting_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesculpting_back_r0c2"]
+texture = ExtResource("tex_tablesculpting_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesculpting_side_r0c0"]
+texture = ExtResource("tex_tablesculpting_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesculpting_side_r1c0"]
+texture = ExtResource("tex_tablesculpting_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesculpting_side_r2c0"]
+texture = ExtResource("tex_tablesculpting_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tableshort_back"]
+texture = ExtResource("tex_tableshort_back")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bed_side_r0c0"]
+texture = ExtResource("tex_bed_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingelectric_back_r0c0"]
+texture = ExtResource("tex_tablesmithingelectric_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingelectric_back_r0c1"]
+texture = ExtResource("tex_tablesmithingelectric_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingelectric_back_r0c2"]
+texture = ExtResource("tex_tablesmithingelectric_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingelectric_side_r0c0"]
+texture = ExtResource("tex_tablesmithingelectric_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingelectric_side_r1c0"]
+texture = ExtResource("tex_tablesmithingelectric_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingelectric_side_r2c0"]
+texture = ExtResource("tex_tablesmithingelectric_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingfueled_back_r0c0"]
+texture = ExtResource("tex_tablesmithingfueled_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingfueled_back_r0c1"]
+texture = ExtResource("tex_tablesmithingfueled_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingfueled_back_r0c2"]
+texture = ExtResource("tex_tablesmithingfueled_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingfueled_side_r0c0"]
+texture = ExtResource("tex_tablesmithingfueled_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_bed_side_r0c1"]
+texture = ExtResource("tex_bed_side_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingfueled_side_r1c0"]
+texture = ExtResource("tex_tablesmithingfueled_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablesmithingfueled_side_r2c0"]
+texture = ExtResource("tex_tablesmithingfueled_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestonecutter_back_r0c0"]
+texture = ExtResource("tex_tablestonecutter_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestonecutter_back_r0c1"]
+texture = ExtResource("tex_tablestonecutter_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestonecutter_back_r0c2"]
+texture = ExtResource("tex_tablestonecutter_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestonecutter_side_r0c0"]
+texture = ExtResource("tex_tablestonecutter_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestonecutter_side_r1c0"]
+texture = ExtResource("tex_tablestonecutter_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestonecutter_side_r2c0"]
+texture = ExtResource("tex_tablestonecutter_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestoveelectric_back_r0c0"]
+texture = ExtResource("tex_tablestoveelectric_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestoveelectric_back_r0c1"]
+texture = ExtResource("tex_tablestoveelectric_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_chesstable"]
+texture = ExtResource("tex_chesstable")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestoveelectric_back_r0c2"]
+texture = ExtResource("tex_tablestoveelectric_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestoveelectric_side_r0c0"]
+texture = ExtResource("tex_tablestoveelectric_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestoveelectric_side_r1c0"]
+texture = ExtResource("tex_tablestoveelectric_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestoveelectric_side_r2c0"]
+texture = ExtResource("tex_tablestoveelectric_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestovefueled_back_r0c0"]
+texture = ExtResource("tex_tablestovefueled_back_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestovefueled_back_r0c1"]
+texture = ExtResource("tex_tablestovefueled_back_r0c1")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestovefueled_back_r0c2"]
+texture = ExtResource("tex_tablestovefueled_back_r0c2")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestovefueled_side_r0c0"]
+texture = ExtResource("tex_tablestovefueled_side_r0c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestovefueled_side_r1c0"]
+texture = ExtResource("tex_tablestovefueled_side_r1c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_tablestovefueled_side_r2c0"]
+texture = ExtResource("tex_tablestovefueled_side_r2c0")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("src_armchair_back")
+sources/1 = SubResource("src_armchair_front")
+sources/2 = SubResource("src_armchair_side")
+sources/3 = SubResource("src_bed_back_r0c0")
+sources/4 = SubResource("src_bed_back_r1c0")
+sources/5 = SubResource("src_bed_front_r0c0")
+sources/6 = SubResource("src_bed_front_r1c0")
+sources/7 = SubResource("src_bed_side_r0c0")
+sources/8 = SubResource("src_bed_side_r0c1")
+sources/9 = SubResource("src_chesstable")
+sources/10 = SubResource("src_diningchair_back")
+sources/11 = SubResource("src_diningchair_front")
+sources/12 = SubResource("src_diningchair_side")
+sources/13 = SubResource("src_doublebed_back_r0c0")
+sources/14 = SubResource("src_doublebed_back_r0c1")
+sources/15 = SubResource("src_doublebed_back_r1c0")
+sources/16 = SubResource("src_doublebed_back_r1c1")
+sources/17 = SubResource("src_doublebed_front_r0c0")
+sources/18 = SubResource("src_doublebed_front_r0c1")
+sources/19 = SubResource("src_doublebed_front_r1c0")
+sources/20 = SubResource("src_doublebed_front_r1c1")
+sources/21 = SubResource("src_doublebed_side_r0c0")
+sources/22 = SubResource("src_doublebed_side_r0c1")
+sources/23 = SubResource("src_doublebed_side_r1c0")
+sources/24 = SubResource("src_doublebed_side_r1c1")
+sources/25 = SubResource("src_flatscreentelevision_back_r0c0")
+sources/26 = SubResource("src_flatscreentelevision_back_r0c1")
+sources/27 = SubResource("src_flatscreentelevision_front_r0c0")
+sources/28 = SubResource("src_flatscreentelevision_front_r0c1")
+sources/29 = SubResource("src_flatscreentelevision_side_r0c0")
+sources/30 = SubResource("src_flatscreentelevision_side_r1c0")
+sources/31 = SubResource("src_shelf_back_r0c0")
+sources/32 = SubResource("src_shelf_back_r0c1")
+sources/33 = SubResource("src_shelf_front_r0c0")
+sources/34 = SubResource("src_shelf_front_r0c1")
+sources/35 = SubResource("src_shelf_side_r0c0")
+sources/36 = SubResource("src_shelf_side_r1c0")
+sources/37 = SubResource("src_stool_back")
+sources/38 = SubResource("src_stool_side")
+sources/39 = SubResource("src_tablebutcher_back_r0c0")
+sources/40 = SubResource("src_tablebutcher_back_r0c1")
+sources/41 = SubResource("src_tablebutcher_back_r0c2")
+sources/42 = SubResource("src_tablebutcher_front_r0c0")
+sources/43 = SubResource("src_tablebutcher_front_r0c1")
+sources/44 = SubResource("src_tablebutcher_front_r0c2")
+sources/45 = SubResource("src_tablebutcher_side_r0c0")
+sources/46 = SubResource("src_tablebutcher_side_r1c0")
+sources/47 = SubResource("src_tablebutcher_side_r2c0")
+sources/48 = SubResource("src_tablelong_back_r0c0")
+sources/49 = SubResource("src_tablelong_back_r1c0")
+sources/50 = SubResource("src_tablelong_back_r2c0")
+sources/51 = SubResource("src_tablelong_side_r0c0")
+sources/52 = SubResource("src_tablelong_side_r0c1")
+sources/53 = SubResource("src_tablelong_side_r0c2")
+sources/54 = SubResource("src_tablemachining_back_r0c0")
+sources/55 = SubResource("src_tablemachining_back_r0c1")
+sources/56 = SubResource("src_tablemachining_back_r0c2")
+sources/57 = SubResource("src_tablemachining_front_r0c0")
+sources/58 = SubResource("src_tablemachining_front_r0c1")
+sources/59 = SubResource("src_tablemachining_front_r0c2")
+sources/60 = SubResource("src_tablemachining_side_r0c0")
+sources/61 = SubResource("src_tablemachining_side_r1c0")
+sources/62 = SubResource("src_tablemachining_side_r2c0")
+sources/63 = SubResource("src_tablesculpting_back_r0c0")
+sources/64 = SubResource("src_tablesculpting_back_r0c1")
+sources/65 = SubResource("src_tablesculpting_back_r0c2")
+sources/66 = SubResource("src_tablesculpting_side_r0c0")
+sources/67 = SubResource("src_tablesculpting_side_r1c0")
+sources/68 = SubResource("src_tablesculpting_side_r2c0")
+sources/69 = SubResource("src_tableshort_back")
+sources/70 = SubResource("src_tablesmithingelectric_back_r0c0")
+sources/71 = SubResource("src_tablesmithingelectric_back_r0c1")
+sources/72 = SubResource("src_tablesmithingelectric_back_r0c2")
+sources/73 = SubResource("src_tablesmithingelectric_side_r0c0")
+sources/74 = SubResource("src_tablesmithingelectric_side_r1c0")
+sources/75 = SubResource("src_tablesmithingelectric_side_r2c0")
+sources/76 = SubResource("src_tablesmithingfueled_back_r0c0")
+sources/77 = SubResource("src_tablesmithingfueled_back_r0c1")
+sources/78 = SubResource("src_tablesmithingfueled_back_r0c2")
+sources/79 = SubResource("src_tablesmithingfueled_side_r0c0")
+sources/80 = SubResource("src_tablesmithingfueled_side_r1c0")
+sources/81 = SubResource("src_tablesmithingfueled_side_r2c0")
+sources/82 = SubResource("src_tablestonecutter_back_r0c0")
+sources/83 = SubResource("src_tablestonecutter_back_r0c1")
+sources/84 = SubResource("src_tablestonecutter_back_r0c2")
+sources/85 = SubResource("src_tablestonecutter_side_r0c0")
+sources/86 = SubResource("src_tablestonecutter_side_r1c0")
+sources/87 = SubResource("src_tablestonecutter_side_r2c0")
+sources/88 = SubResource("src_tablestoveelectric_back_r0c0")
+sources/89 = SubResource("src_tablestoveelectric_back_r0c1")
+sources/90 = SubResource("src_tablestoveelectric_back_r0c2")
+sources/91 = SubResource("src_tablestoveelectric_side_r0c0")
+sources/92 = SubResource("src_tablestoveelectric_side_r1c0")
+sources/93 = SubResource("src_tablestoveelectric_side_r2c0")
+sources/94 = SubResource("src_tablestovefueled_back_r0c0")
+sources/95 = SubResource("src_tablestovefueled_back_r0c1")
+sources/96 = SubResource("src_tablestovefueled_back_r0c2")
+sources/97 = SubResource("src_tablestovefueled_side_r0c0")
+sources/98 = SubResource("src_tablestovefueled_side_r1c0")
+sources/99 = SubResource("src_tablestovefueled_side_r2c0")
+sources/100 = SubResource("src_tabletailorelectric_back_r0c0")
+sources/101 = SubResource("src_tabletailorelectric_back_r0c1")
+sources/102 = SubResource("src_tabletailorelectric_back_r0c2")
+sources/103 = SubResource("src_tabletailorelectric_side_r0c0")
+sources/104 = SubResource("src_tabletailorelectric_side_r1c0")
+sources/105 = SubResource("src_tabletailorelectric_side_r2c0")
+sources/106 = SubResource("src_tabletailorhand_back_r0c0")
+sources/107 = SubResource("src_tabletailorhand_back_r0c1")
+sources/108 = SubResource("src_tabletailorhand_back_r0c2")
+sources/109 = SubResource("src_tabletailorhand_side_r0c0")
+sources/110 = SubResource("src_tabletailorhand_side_r1c0")
+sources/111 = SubResource("src_tabletailorhand_side_r2c0")

@@ -320,8 +320,16 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
 | 场景迁移 | `battle_scene_innertest` 与 `battle_3v3` 各加 `Props` 层（wall_tileset），旧掩体位置原样搬过去；`GridState` 逐格与迁移前相同 |
 | 删除 | `tiles/underwall.png`（实测只有 1×1 像素的破损图） |
 
-> **树的向上溢出**：声明里是 `overflow: "up"` + 占 1×1；TileSet 里的 `texture_origin` **尚未设置**，
-> 等植物/家具进 TileSet（UI-17 与后续摆图）时一起做。
+**第八轮补充（2026-11-22）**：
+
+| 项 | 结果 |
+|---|---|
+| 家具切图 | 46 → **112 块 32×32**（`<原名>_r{行}c{列}.png`）；多格原图移到 `_vendor/furniture_originals/`；整体尺寸记在声明表 `sliced_objects` |
+| 树 | 64×64 **单 tile** + `texture_origin = (0,16)`：根部占本格、树冠上溢一格（SubViewport 实测：默认偏低 14px，设 origin 后 −2px 齐平） |
+| 三个物件 TileSet | `wall_tileset`(128) / `furniture_tileset`(112) / `plant_tileset`(55)；场景新增 `PropsWall` / `PropsFurniture` / `PropsPlant` 三层 |
+| 掩体贴图口径 | 单格孤立掩体用 **`r3c0.png`**；此前的 `r0c3` 是**十字路口**连接件（四邻都有掩体时才用） |
+
+> 摆图手册：墙/沙袋用 `r3c0`；家具与植物按切块逐格摆；树是单块 tile，放在根部那一格即可。
 
 ## 4. 任务清单
 

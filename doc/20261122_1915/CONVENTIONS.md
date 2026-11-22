@@ -365,7 +365,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 - [ ] 新增 `class_name` 前全项目搜过重名
 - [ ] **新增/替换素材后跑 `test_asset_declarations.gd`**：没过声明表的素材会让它红（覆盖率是按目录扫的）
 - [ ] **改地图语义只改 `data/ui/asset_declarations.json`**，不要在 `TileMapBoardBuilder` 里加贴图名分支
-- [ ] 加物件到地图要放 **`Props` 层**（地表层只放地基），并把 `Props` 排在 `Terrain` 之后、单位层之前
+- [ ] 加物件到地图放**物件层**（`PropsWall` / `PropsFurniture` / `PropsPlant`，地表层只放地基），并排在 `Terrain` 之后、单位层之前；**单格孤立掩体用 `r3c0.png`，`r0c3` 是十字路口连接件**
 - [ ] 依赖方向仍满足 `shared ← systems/* ← core`（没有新的反向边）
 - [ ] 新状态已经指定唯一所有者
 - [ ] AP/资源扣除之前有 `can_*` 校验
@@ -449,6 +449,8 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 | 棋盘格 | **32×32 像素** |
 | 地表材质图片 | **32×32 像素**（压到与格子同尺寸，1:1 无缩放） |
 | 多格障碍 | 处理后尺寸必须是 **32 的整数倍**，且**占格数要显式声明**（32×64=1×2、**32×96=1×3**、96×32=3×1、64×64=2×2）；声明只放在数据表里，见 **A-31** / TASKS_BATTLE §3.4 |
+| 切块命名 | 多格素材切成单格：`<原名>_r{行}c{列}.png`（行列从 0 起、行优先），与 wall 切图的 `r{r}c{c}` 同一口径 |
+| 大 region 的 tile | **Godot 默认把比格大的图「居中」画在格上**；`texture_origin` 的生效方式是 **draw = base − origin**（想上移就写正数）。树的 `(0,16)` 就是这么量出来的 |
 | TileSet `tile_size` | 32×32 |
 | AtlasSource `texture_region_size` | 与**你要的那一格**在图上的尺寸一致 |
 | TileMapLayer `Texture Filter` | 需求锐利时设 **Nearest** |

@@ -85,26 +85,44 @@ func _test_props_layer() -> void:
 	props.free()
 
 
-## ③ 多格占格：32×96 长桌 = 1×3，锚点左上
+## ③ 多格占格：锚点左上、向右下展开。
+##    家具已切成 1×1 小块，项目里不再有多格素材 —— 这里用**自造声明表**跑同一段代码路径，
+##    保证将来加回多格物件时（或树/大型家具）这条逻辑依然被覆盖。
 func _test_multicell_footprint() -> void:
-	var props: TileMapLayer = TileMapLayer.new()
-	props.tile_set = _props_tileset()
-	var table: int = _add_atlas(props.tile_set, "res://assets/ui/furniture/tablelong_back.png", Vector2i(32, 96))
-	props.set_cell(Vector2i(0, 0), table, Vector2i.ZERO)
+	var decls: Dictionary = _tall_table_table()
+	# 64×64 的树声明成 1×2（占格 ≤ 图尺寸，自洽）：验证「多格按锚点展开」这段路径
+	var props: TileMapLayer = _place_one("res://assets/ui/plant/treeoak/treeoaka.png", Vector2i(64, 64), Vector2i.ZERO)
 
-	var grid: GridState = TileMapBoardBuilder.build(props)
-	_check("长桌 32×96 -> 包围盒 1×3", grid.get_grid_size() == Vector2i(1, 3))
-	for y: int in 3:
-		_check("长桌第 %d 格是半身掩体" % y,
+	var grid: GridState = TileMapBoardBuilder.build(props, decls)
+	_check("1×2 声明 -> 包围盒 1×2", grid.get_grid_size() == Vector2i(1, 2))
+	for y: int in 2:
+		_check("多格物件第 %d 格是半身掩体" % y,
 			grid.get_cell_kind(Vector2i(0, y)) == CellKind.Type.PASSABLE_COVER)
-	_check("长桌三格都可走（半身掩体）", grid.is_terrain_walkable(Vector2i(0, 2)))
+	_check("多格物件两格都可走（半身掩体）", grid.is_terrain_walkable(Vector2i(0, 1)))
+
+	var decl: Dictionary = TileMapBoardBuilder.declaration_at(props, Vector2i(0, 0), decls)
+	_check("自造声明生效：cells_h = 2", int(decl.get("cells_h", 0)) == 2)
+	# 反例：同样的图用**默认声明表**解析，就只有 1×1（证明多格是声明说了算，不是图说了算）
+	var default_decl: Dictionary = TileMapBoardBuilder.declaration_at(props, Vector2i(0, 0))
+	_check("反例：默认表里同样是 1×1", int(default_decl.get("cells_h", 0)) == 1)
 	props.free()
 
-	# 反例：把同一张图想成 1×1 就与声明不符
-	var decl: Dictionary = TileMapBoardBuilder.declaration_at(
-		_place_one("res://assets/ui/furniture/tablelong_back.png", Vector2i(32, 96), Vector2i.ZERO),
-		Vector2i.ZERO)
-	_check("反例：声明里长桌不是 1×1（是 1×3）", int(decl.get("cells_h", 0)) == 3)
+
+## 自造一张只有一条规则的声明表：把 64×64 的树声明成「占 1×2」（占格 ≤ 图尺寸，自洽）。
+func _tall_table_table() -> Dictionary:
+	return {
+		"version": 1,
+		"cell_px": 32,
+		"anchor": "top_left",
+		"rules": [{
+			"id": "tall_plant",
+			"match": "res://assets/ui/plant/treeoak/treeoaka.png",
+			"category": "half_cover",
+			"kind": "PASSABLE_COVER",
+			"footprint": {"w": 1, "h": 2},
+		}],
+		"exclude": [],
+	}
 
 
 ## ④ 多层覆盖：物件层压过地表层
