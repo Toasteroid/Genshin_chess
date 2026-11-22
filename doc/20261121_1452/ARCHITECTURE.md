@@ -225,7 +225,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 38 个文件 | headless 断言套件（1448 项断言，全部是 `-s` 脚本测试） |
+| `tests/` | 39 个文件 | headless 断言套件（1466 项断言，全部是 `-s` 脚本测试） |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -353,6 +353,7 @@ ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──�
 | `ClickRouter` | `ui/battle/` | 纯判定「点这一格该做什么」（`CLEAR`/`SELECT_UNIT`/`TARGET_ENEMY`/`MOVE_TO`），返回 `Result` | 不改任何状态；不模拟输入即可断言 |
 | `AttackPreview` | `ui/battle/` | 一次开火的预判视图：摊平 `preview_volley()` + 补 AP 是否付得起；**探身推导只在这里写一次**（R-13） | 不复制任何公式（A-21）；不改状态、不消耗随机数/弹药 |
 | `AttackCommit` | `ui/battle/` | 构造可提交的 `AttackAction`（rng 用 `session.rng`、代价走 `ApEconomy`、`on_damage` 挂士气广播） | 不算公式；本轮 `allow_combo=false`（T-106 未做） |
+| `BattleTurnBanner` | `ui/battle/` | 回合/阶段横幅（UI-14）：`ROUND_START`/`TURN_START` 弹条带后淡出；`tick(delta)` 自驱动，不阻塞推进 | 不 await；全屏 MouseIgnore |
 | `TurnOrderBar` | `ui/battle/` | 左方行动轴（UI-13）：横向头部裁切头像 + 阵营边框（蓝/暗红）+ 右侧局内 UID + 当前行动者高亮 | 只读 `TurnManager.action_axis()`；不滚动 |
 | `BattleFx` | `ui/battle/` | 战斗反馈（UI-12）：消费 `BattleEvent` 播伤害/破甲/破盾/倒地/阵亡/未命中飘字 | 不 await（tick 推进）；0 伤害不发（R-05）；只读事件不改状态 |
 | `BattleInfoPanel` | `ui/battle/` | 右方信息面板（UI-10）：当前角色/选中目标两块 + 武器/装备/Hediff 可折叠 + 开火预判；`lines()` 产出文本供断言 | 只读 `UnitState`/`AttackPreview`；折叠状态不持久化 |
