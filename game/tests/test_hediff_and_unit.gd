@@ -100,13 +100,22 @@ func _test_unit_from_config() -> void:
 	var unit: UnitState = UnitState.new()
 	unit.setup(1, UnitState.Side.PLAYER, config)
 
-	_check("HP 上限 = 90", unit.get_max_hp() == 90)
-	_check("初始 HP 充满 = 90", unit.get_hp() == 90)
-	_check("WILL 初始 = 40", is_equal_approx(unit.get_will(), 40.0))
-	_check("MOTIVE = 110", is_equal_approx(unit.attributes.get_final(Attributes.MOTIVE), 110.0))
-	_check("SHOOT = 0.95", is_equal_approx(unit.attributes.get_final(Attributes.SHOOT), 0.95))
-	_check("二级属性 DEF 从配置读入 = 3", is_equal_approx(unit.attributes.get_final(Attributes.DEF), 3.0))
-	_check("二级属性 SHIELD 从配置读入 = 0", is_equal_approx(unit.attributes.get_final(Attributes.SHIELD), 0.0))
+	# 断言值全部**从配置读**：用户会持续调数值，写死就会天天假红
+	var level1: Dictionary = config.get("level1", {})
+	var level2: Dictionary = config.get("level2", {})
+	_check("HP 上限 = 配置里的 %s" % str(level1.get("HP")),
+		unit.get_max_hp() == int(level1.get("HP", -1)))
+	_check("初始 HP 充满 = 上限", unit.get_hp() == unit.get_max_hp())
+	_check("WILL 初始 = %s" % str(level1.get("WILL")),
+		is_equal_approx(unit.get_will(), float(level1.get("WILL", -1.0))))
+	_check("MOTIVE = %s" % str(level1.get("MOTIVE")),
+		is_equal_approx(unit.attributes.get_final(Attributes.MOTIVE), float(level1.get("MOTIVE", -1.0))))
+	_check("SHOOT = %s" % str(level1.get("SHOOT")),
+		is_equal_approx(unit.attributes.get_final(Attributes.SHOOT), float(level1.get("SHOOT", -1.0))))
+	_check("二级属性 DEF 从配置读入 = %s" % str(level2.get("DEF")),
+		is_equal_approx(unit.attributes.get_final(Attributes.DEF), float(level2.get("DEF", -1.0))))
+	_check("二级属性 SHIELD 从配置读入 = %s" % str(level2.get("SHIELD")),
+		is_equal_approx(unit.attributes.get_final(Attributes.SHIELD), float(level2.get("SHIELD", -1.0))))
 	_check("二级属性 DMGMUL 显式写 0", is_equal_approx(unit.attributes.get_final(Attributes.DMGMUL), 0.0))
 	_check("二级属性 DMGPLUS 显式写 0", is_equal_approx(unit.attributes.get_final(Attributes.DMGPLUS), 0.0))
 	_check("三级属性 shield_skill_cap 读入 = 45", is_equal_approx(unit.attributes.get_final("shield_skill_cap"), 45.0))

@@ -84,7 +84,8 @@ func _test_valid_scenario() -> void:
 
 	# level1_override 生效（只影响 MOTIVE，其余仍来自 data/units/layla.json）
 	_check("override 改了 MOTIVE（130）", is_equal_approx(u1.attributes.get_final(AttributeSet.MOTIVE), 130.0))
-	_check("override 没影响 HP（仍来自 layla.json 的 90）", u1.get_max_hp() == 90)
+	var layla_hp: int = int((ConfigLoader.read_json("res://data/units/layla.json").get("level1", {}) as Dictionary).get("HP", -1))
+	_check("override 没影响 HP（仍来自 layla.json 的 %d）" % layla_hp, u1.get_max_hp() == layla_hp)
 
 	# 武器实例
 	var bow: WeaponState = scenario.main_weapon_of(1)

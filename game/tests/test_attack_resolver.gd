@@ -58,7 +58,9 @@ func _dummy_cell_kind(_cell: Vector2i) -> int:
 func _test_weapon_definitions() -> void:
 	var bow: WeaponDefinition = _weapons.get_definition("bow_01")
 	_check("弓 定义存在", bow != null)
-	_check("弓 ATTACK = 12", is_equal_approx(bow.attack, 12.0))
+	var bow_data: Dictionary = ConfigLoader.read_json("res://data/weapons/bow_01.json")
+	_check("弓 ATTACK 与数据文件一致（%s）" % str(bow_data.get("attack", "?")),
+		is_equal_approx(bow.attack, float(bow_data.get("attack", -1.0))))
 	_check("弓 DEF_PEN = 0.05", is_equal_approx(bow.def_pen, 0.05))
 	_check("弓 碎甲率 = 0.04（常见枪械 2%~8%）", is_equal_approx(bow.armor_pierce_rate, 0.04))
 	_check("弓 碎甲量 = 2", is_equal_approx(bow.armor_pierce_sum, 2.0))
@@ -133,12 +135,13 @@ func _test_always_hit_in_close_range() -> void:
 # ---------------------------------------------------------------- 伤害链
 
 func _test_damage_pipeline() -> void:
-	# 弓 ATTACK 12，无增益；敌方 DEF 0（闪避 0），减伤 0，护甲 4
+	# 无增益；敌方 DEF 0（闪避 0）、无护甲、25% 减伤。
+	# 期望伤害按**武器数据**算，不写死（用户会持续调平衡）。
 	var attacker: UnitState = _make_unit(1, UnitState.Side.PLAYER, {"HP": 50, "SHOOT": 0.99, "WILL": 40})
 	var defender: UnitState = _make_unit(
 		2, UnitState.Side.ENEMY,
 		{"HP": 100, "WILL": 0},
-		{"DEF": 0, "ARMOR": 4, "SHOOT_DIM": 0.25}
+		{"DEF": 0, "ARMOR": 0, "SHOOT_DIM": 0.25}
 	)
 	var bow: WeaponState = _weapons.create_state("bow_01")
 	var rng: DeterministicRng = Rng.new(7)
@@ -148,9 +151,11 @@ func _test_damage_pipeline() -> void:
 		Vector2i(0, 0), Vector2i(2, 0),
 		false, Callable(self, "_dummy_cell_kind"), _balance, rng, true
 	)
-	# 12 × (1-0.25) - 4 = 5
-	_check("12 伤害 / 25% 减伤 / 4 甲 -> 5", _eq(result.shots[0].damage, 5.0))
-	_check("HP 100 -> 95", defender.get_hp() == 95)
+	# 期望 = 攻击 × (1 - 25%) - 护甲(0)
+	var expected: float = bow.definition.attack * (1.0 - 0.25)
+	_check("伤害 = %.2f × 75%% - 0 护甲 = %.2f（实际 %.2f）" % [
+		bow.definition.attack, expected, result.shots[0].damage], _eq(result.shots[0].damage, expected))
+	_check("HP 100 -> %d" % int(100 - int(floor(expected))), defender.get_hp() == 100 - int(floor(expected)))
 	_check("整次开火算一次受伤事件", result.defender_damaged)
 
 	# 护甲吃满 -> 0 伤害

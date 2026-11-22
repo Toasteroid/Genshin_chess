@@ -123,7 +123,10 @@ func _test_enemy_never_downed() -> void:
 
 func _test_attack_downing_rolls() -> void:
 	var shooter: UnitState = _unit(1, UnitState.Side.PLAYER)
-	var victim: UnitState = _unit(2, UnitState.Side.PLAYER, 5)
+	# 血量要 **低于一发弓的伤害** 才能一枪打倒：这里不写死数值，
+	# 直接按武器数据取（用户会持续调平衡，写死就会假红）
+	var bow_state: WeaponState = _weapon("bow_01")
+	var victim: UnitState = _unit(2, UnitState.Side.PLAYER, maxi(1, int(bow_state.definition.attack) - 1))
 	var grid: GridState = GridState.new()
 	grid.set_grid_size(Vector2i(10, 8))
 	grid.place_unit(1, Vector2i(1, 1))
