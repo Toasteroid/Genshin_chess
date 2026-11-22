@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_move_before_aim()
 	await _test_sequence()
 	await _test_player_shot_sequence()
+	_test_aim_line_origin_uses_judgement_cell()
 	await _test_miss_fallback()
 	_scene.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -186,6 +187,31 @@ func _test_player_shot_sequence() -> void:
 		_scene.fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
 	_check("结束后我方准星已清除", not _scene.fx.has_enemy_aim())
 	_check("结束后开火线条已清除", not _scene.board_view.has_aim_line())
+
+
+## 「红线却打中」的回归断言：探身时瞄准线必须从**判定格**出发，而不是站位。
+func _test_aim_line_origin_uses_judgement_cell() -> void:
+	var attacker_cell: Vector2i = Vector2i(3, 3)
+	var judgement_cell: Vector2i = Vector2i(3, 2)
+	var no_peek: AttackPreview = AttackPreview.new()
+	no_peek.used_peek = false
+	no_peek.judgement_cell = judgement_cell
+	_check("不探身时线从站位出发",
+		_scene.aim_line_origin(no_peek, attacker_cell) == attacker_cell)
+
+	var peek: AttackPreview = AttackPreview.new()
+	peek.used_peek = true
+	peek.judgement_cell = judgement_cell
+	_check("探身时线从判定格出发（否则会显示成红线）",
+		_scene.aim_line_origin(peek, attacker_cell) == judgement_cell)
+
+	var peek_no_cell: AttackPreview = AttackPreview.new()
+	peek_no_cell.used_peek = true
+	peek_no_cell.judgement_cell = BoardInteraction.OUT_OF_BOUNDS
+	_check("判定格无效时退回站位（不画到天边）",
+		_scene.aim_line_origin(peek_no_cell, attacker_cell) == attacker_cell)
+	_check("preview 为空时也退回站位",
+		_scene.aim_line_origin(null, attacker_cell) == attacker_cell)
 
 
 ## ④：不管打中还是打空，我方小人头上都要有飘字。

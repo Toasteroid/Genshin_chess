@@ -331,7 +331,7 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 		_clear_selection()
 		return
 	# 我方开火前的表现（准星 + 开火线条），必须在提交行动之前播完
-	await _present_player_shot(enemy)
+	await _present_player_shot(enemy, preview)
 	var attack: AttackAction = AttackCommit.build(
 		actor, enemy, weapon, grid, balance,
 		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"))
@@ -424,6 +424,17 @@ func _advance_until_player_turn() -> void:
 	_set_hud("推进步数超限（疑似死循环）")
 
 
+## 瞄准线该从哪一格画出去。
+## **探身（R-46）时必须用判定格**：敌方站在掩体后、原位置没有 LoS 时会自动探身到掩体另一侧，
+## 若仍从站位画线，线会显示为受阻（红），但那一枪其实是合法的 —— 用户 2026-11-21 报的
+## 「红线还能打中」就是这个：逻辑没错，是线画错了起点。
+func aim_line_origin(preview: AttackPreview, attacker_cell: Vector2i) -> Vector2i:
+	if preview != null and preview.used_peek \
+			and preview.judgement_cell != BoardInteraction.OUT_OF_BOUNDS:
+		return preview.judgement_cell
+	return attacker_cell
+
+
 ## 我方开火**前的表现序列**（与敌方同款，用户 2026-11-21 要求）：
 ##   ① 准星套在**敌方**身上（图标用 `ui/button/overwatch.png` 红色十字）
 ##   ② 从我方站位拉一条虚线到敌方
@@ -431,7 +442,7 @@ func _advance_until_player_turn() -> void:
 ##   ④ 清掉，随后提交行动 → 结算 → 飘字落在敌方身上
 ##
 ## `pacing_enabled=false` 或 `player_shot_seconds <= 0` 时整段跳过且不 await（测试保持同步）。
-func _present_player_shot(target: UnitState) -> void:
+func _present_player_shot(target: UnitState, preview: AttackPreview = null) -> void:
 	if not pacing_enabled or player_shot_seconds <= 0.0 or fx == null:
 		return
 	if target == null:
@@ -451,10 +462,13 @@ func _present_player_shot(target: UnitState) -> void:
 		await get_tree().create_timer(delay).timeout
 	var attacker_cell: Vector2i = _cell_of_unit(attacker.unit_id)
 	var target_cell: Vector2i = _cell_of_unit(target.unit_id)
-	if board_view != null and attacker_cell != BoardInteraction.OUT_OF_BOUNDS \
+	var line_from: Vector2i = aim_line_origin(preview, attacker_cell)
+	if board_view != null and line_from != BoardInteraction.OUT_OF_BOUNDS \
 			and target_cell != BoardInteraction.OUT_OF_BOUNDS:
-		board_view.set_aim_line(attacker_cell, target_cell,
-			AimLine.blocked_ranges(attacker_cell, target_cell, Callable(grid, "cell_kind_at")))
+		board_view.set_aim_line(line_from, target_cell,
+			AimLine.blocked_ranges(line_from, target_cell, Callable(grid, "cell_kind_at")))
+		if line_from != attacker_cell:
+			board_view.set_peek_arrow(attacker_cell, line_from)
 		_log_step("player_aim_line")
 
 	# ③ 剩余停留
@@ -468,6 +482,8 @@ func _present_player_shot(target: UnitState) -> void:
 	if board_view != null:
 		board_view.set_aim_line(
 			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
+		board_view.set_peek_arrow(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 	_log_step("player_aim_clear")
 
 
@@ -504,10 +520,20 @@ func _present_enemy_shot() -> void:
 		await get_tree().create_timer(delay).timeout
 	var attacker_cell: Vector2i = _cell_of_unit(attacker.unit_id)
 	var target_cell: Vector2i = _cell_of_unit(target_id)
-	if board_view != null and attacker_cell != BoardInteraction.OUT_OF_BOUNDS \
+	# 探身时线从**判定格**出发（否则会出现「红线却打中」）
+	var enemy_preview: AttackPreview = null
+	var target_unit: UnitState = scenario.unit_by_id(target_id)
+	if target_unit != null:
+		enemy_preview = AttackPreview.compute(
+			attacker, target_unit, scenario.main_weapon_of(attacker.unit_id), grid, balance)
+	var line_from: Vector2i = aim_line_origin(enemy_preview, attacker_cell)
+	if board_view != null and line_from != BoardInteraction.OUT_OF_BOUNDS \
 			and target_cell != BoardInteraction.OUT_OF_BOUNDS:
-		board_view.set_aim_line(attacker_cell, target_cell,
-			AimLine.blocked_ranges(attacker_cell, target_cell, Callable(grid, "cell_kind_at")))
+		board_view.set_aim_line(line_from, target_cell,
+			AimLine.blocked_ranges(line_from, target_cell, Callable(grid, "cell_kind_at")))
+		if line_from != attacker_cell:
+			# 敌方探身：用同一根箭头表示「他往哪一侧探出去打」
+			board_view.set_peek_arrow(attacker_cell, line_from)
 		_log_step("enemy_aim_line")
 
 	# ③ 剩余时间：让准星与虚线一起停留，够看清
@@ -521,6 +547,8 @@ func _present_enemy_shot() -> void:
 	if board_view != null:
 		board_view.set_aim_line(
 			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
+		board_view.set_peek_arrow(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 	_log_step("enemy_aim_clear")
 
 
