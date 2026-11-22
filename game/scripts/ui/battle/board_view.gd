@@ -16,7 +16,8 @@ const ONE_AP_LINE: Color = Color(0.32, 0.72, 1.0, 0.95)
 const ALL_AP_LINE: Color = Color(1.0, 0.78, 0.25, 0.95)
 ## 描边：向区域内缩 3px、凸角圆角半径 6px、线宽 2.5px
 const OUTLINE_INSET: float = 3.0
-const OUTLINE_RADIUS: float = 6.0
+## 圆角半径：只作用于凸角（凹角保持尖角，XCOM 也是这样）
+const OUTLINE_RADIUS: float = 8.0
 const OUTLINE_WIDTH: float = 2.5
 ## 瞄准虚线
 const AIM_OK_COLOR: Color = Color(0.45, 0.80, 1.0, 0.95)

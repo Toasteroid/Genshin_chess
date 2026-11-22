@@ -1,13 +1,19 @@
 class_name RangeOutline
 extends RefCounted
-## 表现层几何：把「同一档位的连通地块」画成一圈**圆角描边**（UI-12-B 第 2 条）。
+## 表现层几何：把「同一档位的连通地块」画成一圈**圆角荧光描边**（UI-12-B）。
 ##
-## 用户要求（2026-11-21）：像 XCOM2 那样，只在连续区域的**外边界**描一圈荧光边框，
-## 而不是逐格填充；**相邻的两个区域各画自己的一圈，不合并轮廓**。
+## 用户要求（2026-11-21）：像 XCOM2 那样只在连续区域的**外边界**描一圈荧光边框，
+## 有圆角、有发光；**相邻的两个区域各画自己的一圈，不合并轮廓**。
 ##
-## 纯几何：输入格子集合，输出边界线段与圆角弧 —— 不读棋盘、不改状态，方便 headless 断言。
-## 已知取舍：**凹角保持直角**（只对凸角做圆角），因为凹角圆角需要判定缺失象限的朝向，
-## 收益低、易出错；实际地图上凹角几乎看不出来。
+## 上一版错在：每段边各自判断内缩、圆角弧圆心按象限猜 —— 线条歪扭、圆角对不上。
+## 现在改成标准做法：
+##   ① 取边界有向边 → 串成闭环；
+##   ② 合并共线点（只留拐角）；
+##   ③ 把整个闭环**统一内缩** inset（拐角用两条偏移直线的交点）；
+##   ④ 每个拐角用**相切圆弧**（半径 r）替换尖角；
+##   ⑤ 描三遍（粗+淡、中+较淡、细+实）做出发光。
+##
+## 纯几何：输入格子集合，输出线段与圆弧 —— 不读棋盘、不改状态，headless 可断言。
 
 const EPS: float = 0.0001
 
@@ -35,146 +41,207 @@ static func components(cells: Array[Vector2i]) -> Array:
 	return out
 
 
-## 一个连通区域的边界线段（单位 = 格；不含圆角处理）。
-## 每条线段是 [起点: Vector2, 终点: Vector2]。
-static func boundary_edges(component: Array[Vector2i]) -> Array:
+## 一个连通区域的边界闭环（格坐标，整数顶点，首尾不重复）。
+## 走向固定：上边向右、右边向下、下边向左、左边向上（屏幕坐标下的顺时针）。
+static func boundary_loops(component: Array[Vector2i]) -> Array:
 	var inside: Dictionary = {}
 	for cell: Vector2i in component:
 		inside[cell] = true
-	var edges: Array = []
+	var outgoing: Dictionary = {}   # "x,y" -> Array[Vector2i]
 	for cell: Vector2i in component:
-		var left: float = cell.x
-		var top: float = cell.y
-		var right: float = cell.x + 1.0
-		var bottom: float = cell.y + 1.0
 		if not inside.has(cell + Vector2i(0, -1)):
-			edges.append([Vector2(left, top), Vector2(right, top)])
-		if not inside.has(cell + Vector2i(0, 1)):
-			edges.append([Vector2(left, bottom), Vector2(right, bottom)])
-		if not inside.has(cell + Vector2i(-1, 0)):
-			edges.append([Vector2(left, top), Vector2(left, bottom)])
+			_add_edge(outgoing, Vector2i(cell.x, cell.y), Vector2i(cell.x + 1, cell.y))
 		if not inside.has(cell + Vector2i(1, 0)):
-			edges.append([Vector2(right, top), Vector2(right, bottom)])
-	return edges
+			_add_edge(outgoing, Vector2i(cell.x + 1, cell.y), Vector2i(cell.x + 1, cell.y + 1))
+		if not inside.has(cell + Vector2i(0, 1)):
+			_add_edge(outgoing, Vector2i(cell.x + 1, cell.y + 1), Vector2i(cell.x, cell.y + 1))
+		if not inside.has(cell + Vector2i(-1, 0)):
+			_add_edge(outgoing, Vector2i(cell.x, cell.y + 1), Vector2i(cell.x, cell.y))
+
+	var loops: Array = []
+	while not outgoing.is_empty():
+		var start_key: String = outgoing.keys()[0]
+		var start: Vector2i = _parse_vertex(start_key)
+		var loop: Array[Vector2i] = [start]
+		var current: Vector2i = start
+		var previous_direction: Vector2i = Vector2i.ZERO
+		var guard: int = 0
+		while guard < 10000:
+			guard += 1
+			var key: String = _vertex_key(current)
+			if not outgoing.has(key) or (outgoing[key] as Array).is_empty():
+				break
+			var candidates: Array = outgoing[key]
+			# 优先「右转」（保持贴着外轮廓走），避免在捏合点走出自交的环
+			var chosen_index: int = 0
+			for index: int in candidates.size():
+				var direction: Vector2i = (candidates[index] as Vector2i) - current
+				if _is_right_turn(previous_direction, direction):
+					chosen_index = index
+					break
+			var next_vertex: Vector2i = candidates[chosen_index]
+			candidates.remove_at(chosen_index)
+			if candidates.is_empty():
+				outgoing.erase(key)
+			previous_direction = next_vertex - current
+			current = next_vertex
+			if current == start:
+				break
+			loop.append(current)
+		if loop.size() >= 4:
+			loops.append(loop)
+	return loops
 
 
-## 凸角顶点（只被一个格子占据的格点）。每个元素 {vertex: Vector2i, inward: Vector2}。
-## inward 指向「区域内侧」（即那个唯一被占据的象限方向）。
-static func convex_corners(component: Array[Vector2i]) -> Array:
-	var inside: Dictionary = {}
-	for cell: Vector2i in component:
-		inside[cell] = true
-	var corners: Array = []
-	var seen_vertices: Dictionary = {}
-	for cell: Vector2i in component:
-		for vertex: Vector2i in [
-				Vector2i(cell.x, cell.y), Vector2i(cell.x + 1, cell.y),
-				Vector2i(cell.x, cell.y + 1), Vector2i(cell.x + 1, cell.y + 1)]:
-			if seen_vertices.has(vertex):
-				continue
-			seen_vertices[vertex] = true
-			var occupied: Array[Vector2i] = []
-			for corner_cell: Vector2i in [
-					Vector2i(vertex.x - 1, vertex.y - 1),
-					Vector2i(vertex.x, vertex.y - 1),
-					Vector2i(vertex.x - 1, vertex.y),
-					Vector2i(vertex.x, vertex.y)]:
-				if inside.has(corner_cell):
-					occupied.append(corner_cell)
-			if occupied.size() != 1:
-				continue   # 0/2/3/4 个象限都不是「凸角」
-			var only: Vector2i = occupied[0]
-			# inward：从顶点指向该象限内部
-			var inward: Vector2 = Vector2(
-				-1.0 if only.x < vertex.x else 1.0,
-				-1.0 if only.y < vertex.y else 1.0)
-			corners.append({"vertex": vertex, "inward": inward})
-	return corners
+## 合并共线顶点，只保留拐角（闭环）。
+static func simplify(loop: Array) -> Array:
+	if loop.size() < 3:
+		return loop.duplicate()
+	var out: Array = []
+	var count: int = loop.size()
+	for index: int in count:
+		var previous: Vector2i = loop[(index - 1 + count) % count]
+		var current: Vector2i = loop[index]
+		var next: Vector2i = loop[(index + 1) % count]
+		var incoming: Vector2i = current - previous
+		var outgoing_dir: Vector2i = next - current
+		if incoming == outgoing_dir:
+			continue   # 直线中间点，丢掉
+		out.append(current)
+	return out
 
-## 把一条边界线段按圆角要求缩短：两端若紧挨凸角，就各自让出 radius。
-static func shorten_edge(edge: Array, radius: float, convex_vertices: Dictionary) -> Array:
-	var from: Vector2 = edge[0]
-	var to: Vector2 = edge[1]
+
+## 整个闭环统一向内缩 `inset` 像素（拐角取两条偏移直线的交点）。
+## 输入是已 simplify 的闭环（格坐标），输出是像素坐标顶点。
+static func inset_loop(loop: Array, cell_size: float, inset: float) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for vertex: Vector2i in loop:
+		points.append(Vector2(vertex.x * cell_size, vertex.y * cell_size))
+	var count: int = points.size()
+	var out: Array[Vector2] = []
+	if count < 3:
+		return out
+	for index: int in count:
+		var previous: Vector2 = points[(index - 1 + count) % count]
+		var current: Vector2 = points[index]
+		var next: Vector2 = points[(index + 1) % count]
+		var inward_in: Vector2 = _inward_normal(previous, current)
+		var inward_out: Vector2 = _inward_normal(current, next)
+		# 只有 90° 拐角时这个写法精确；共线点已被 simplify 去掉
+		out.append(current + (inward_in + inward_out) * inset)
+	return out
+
+
+## 顺时针走向（屏幕坐标 y 向下）时的内侧法线。
+static func _inward_normal(from: Vector2, to: Vector2) -> Vector2:
 	var direction: Vector2 = (to - from).normalized()
-	var start: Vector2 = from
-	var end: Vector2 = to
-	if convex_vertices.has(_vertex_key(from)):
-		start = from + direction * radius
-	if convex_vertices.has(_vertex_key(to)):
-		end = to - direction * radius
-	return [start, end]
+	return Vector2(-direction.y, direction.x)
 
 
-## 画一个连通区域：边界线段（已缩短）+ 凸角圆弧，整体按 inset 向区域内缩。
-## `cell_size` 是格子边长（像素）；几何在「格」坐标系里算，画的时候乘上去。
+## 画一个连通区域：统一内缩的闭环 + 相切圆角 + 三遍描边做发光。
 static func draw_region(
 	canvas: CanvasItem,
 	component: Array[Vector2i],
 	color: Color,
 	cell_size: float,
-	width: float = 2.0,
+	width: float = 2.5,
 	inset: float = 3.0,
-	radius: float = 5.0
+	radius: float = 8.0
 ) -> void:
 	if canvas == null or component.is_empty():
 		return
-	var inside: Dictionary = {}
-	for cell: Vector2i in component:
-		inside[cell] = true
-	var corners: Array = convex_corners(component)
-	var corner_lookup: Dictionary = {}
-	for corner: Dictionary in corners:
-		corner_lookup[_vertex_key(corner["vertex"] as Vector2i)] = corner["inward"]
-
-	# 1) 直线段：按格坐标算出，再换算到像素 + 内缩
-	for edge: Array in boundary_edges(component):
-		var shortened: Array = shorten_edge(edge, radius / maxf(1.0, cell_size), corner_lookup)
-		var a: Vector2 = _to_pixel(shortened[0], inside, cell_size, inset)
-		var b: Vector2 = _to_pixel(shortened[1], inside, cell_size, inset)
-		canvas.draw_line(a, b, color, width)
-
-	# 2) 凸角圆弧：圆心在顶点内侧 (radius+inset) 处，跨 90°
-	for corner: Dictionary in corners:
-		var vertex: Vector2i = corner["vertex"]
-		var inward: Vector2 = corner["inward"]
-		var center: Vector2 = Vector2(vertex.x * cell_size, vertex.y * cell_size) \
-			+ inward * (radius + inset)
-		var start_angle: float = _arc_start_angle(inward)
-		canvas.draw_arc(center, radius, start_angle, start_angle + PI * 0.5, 8, color, width, true)
+	for loop_variant: Variant in boundary_loops(component):
+		var loop: Array = simplify(loop_variant as Array)
+		if loop.size() < 3:
+			continue
+		var points: Array[Vector2] = inset_loop(loop, cell_size, inset)
+		if points.size() < 3:
+			continue
+		# 发光：从粗到细描三遍（粗的淡、细的实）
+		stroke_loop(canvas, points, radius, Color(color.r, color.g, color.b, 0.10), width * 4.5)
+		stroke_loop(canvas, points, radius, Color(color.r, color.g, color.b, 0.22), width * 2.4)
+		stroke_loop(canvas, points, radius, color, width)
 
 
-## 顶点 -> 像素坐标，并按「朝区域内侧」内缩。
-## 只有一侧有格子时（凸角）向内缩；两侧都有格子时（直边）沿法线内缩。
-static func _to_pixel(point: Vector2, inside: Dictionary, cell_size: float, inset: float) -> Vector2:
-	var pixel: Vector2 = Vector2(point.x * cell_size, point.y * cell_size)
-	var gx: int = int(round(point.x))
-	var gy: int = int(round(point.y))
-	var left_occupied: bool = inside.has(Vector2i(gx - 1, gy - 1)) or inside.has(Vector2i(gx - 1, gy))
-	var right_occupied: bool = inside.has(Vector2i(gx, gy - 1)) or inside.has(Vector2i(gx, gy))
-	var up_occupied: bool = inside.has(Vector2i(gx - 1, gy - 1)) or inside.has(Vector2i(gx, gy - 1))
-	var down_occupied: bool = inside.has(Vector2i(gx - 1, gy)) or inside.has(Vector2i(gx, gy))
-	if not left_occupied:
-		pixel.x += inset
-	if not right_occupied:
-		pixel.x -= inset
-	if not up_occupied:
-		pixel.y += inset
-	if not down_occupied:
-		pixel.y -= inset
-	return pixel
+## 把闭环按圆角描出来：**凸角**用相切圆弧替换尖角，**凹角保持尖角**，拐角之间画直线段。
+##
+## 为什么凹角不圆：凹角的圆心在区域外侧，半径与切点关系不再是 cut（要 √2·cut），
+## 之前按凸角公式套就会画出「小疙瘩」。XCOM 的凹角本来也是尖的。
+static func stroke_loop(
+	canvas: CanvasItem,
+	points: Array[Vector2],
+	radius: float,
+	color: Color,
+	width: float
+) -> void:
+	var count: int = points.size()
+	if count < 3:
+		return
+	var tangent_in: Array[Vector2] = []
+	var tangent_out: Array[Vector2] = []
+	var centers: Array[Vector2] = []
+	var cuts: Array[float] = []
+	for index: int in count:
+		var previous: Vector2 = points[(index - 1 + count) % count]
+		var current: Vector2 = points[index]
+		var next: Vector2 = points[(index + 1) % count]
+		var incoming: Vector2 = (current - previous).normalized()
+		var outgoing: Vector2 = (next - current).normalized()
+		# 闭环是顺时针走向（屏幕坐标），凸角的叉积 > 0
+		var cross: float = incoming.x * outgoing.y - incoming.y * outgoing.x
+		var cut: float = minf(radius, minf((current - previous).length(), (next - current).length()) * 0.5)
+		var is_convex: bool = cross > EPS
+		if not is_convex or cut <= EPS:
+			tangent_in.append(current)
+			tangent_out.append(current)
+			centers.append(current)
+			cuts.append(0.0)
+			continue
+		tangent_in.append(current - incoming * cut)
+		tangent_out.append(current + outgoing * cut)
+		centers.append(current + (_inward_normal(previous, current) + _inward_normal(current, next)) * cut)
+		cuts.append(cut)
+
+	# 1) 拐角之间的直线段
+	for index: int in count:
+		var next_index: int = (index + 1) % count
+		canvas.draw_line(tangent_out[index], tangent_in[next_index], color, width, true)
+
+	# 2) 凸角圆弧
+	for index: int in count:
+		if cuts[index] <= EPS:
+			continue
+		var center: Vector2 = centers[index]
+		var start_angle: float = (tangent_in[index] - center).angle()
+		var end_angle: float = (tangent_out[index] - center).angle()
+		var sweep: float = end_angle - start_angle
+		while sweep > PI:
+			sweep -= TAU
+		while sweep < -PI:
+			sweep += TAU
+		if absf(sweep) <= EPS:
+			continue
+		canvas.draw_arc(center, cuts[index], start_angle, start_angle + sweep, 10, color, width, true)
 
 
-## 圆弧起始角：让弧线从「离开这条边」的方向扫到「进入下一条边」的方向。
-static func _arc_start_angle(inward: Vector2) -> float:
-	# inward = (-1,-1) 左上象限 -> 弧从 180° 扫到 270°
-	if inward.x < 0.0 and inward.y < 0.0:
-		return PI
-	if inward.x > 0.0 and inward.y < 0.0:
-		return PI * 1.5
-	if inward.x > 0.0 and inward.y > 0.0:
-		return 0.0
-	return PI * 0.5
+static func _add_edge(outgoing: Dictionary, from_vertex: Vector2i, to_vertex: Vector2i) -> void:
+	var key: String = _vertex_key(from_vertex)
+	if not outgoing.has(key):
+		outgoing[key] = []
+	(outgoing[key] as Array).append(to_vertex)
 
 
 static func _vertex_key(vertex: Vector2i) -> String:
 	return "%d,%d" % [vertex.x, vertex.y]
+
+
+static func _parse_vertex(key: String) -> Vector2i:
+	var parts: PackedStringArray = key.split(",")
+	return Vector2i(int(parts[0]), int(parts[1]))
+
+
+static func _is_right_turn(previous_direction: Vector2i, direction: Vector2i) -> bool:
+	if previous_direction == Vector2i.ZERO:
+		return false
+	var cross: int = previous_direction.x * direction.y - previous_direction.y * direction.x
+	return cross > 0

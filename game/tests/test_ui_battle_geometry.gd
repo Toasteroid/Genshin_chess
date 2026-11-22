@@ -10,7 +10,8 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== UI-12-B 几何（描边 / 虚线）===")
 	_test_components()
-	_test_boundary_edges()
+	_test_boundary_loops()
+	_test_simplify_and_inset()
 	_test_convex_corners()
 	_test_blocked_ranges()
 	_test_is_blocked()
@@ -40,33 +41,74 @@ func _test_components() -> void:
 	_check("空输入返回空", RangeOutline.components([] as Array[Vector2i]).is_empty())
 
 
-## 边界线段：单格区域 4 条；两块相邻时共享边不算边界
-func _test_boundary_edges() -> void:
+## 边界闭环：单格 4 顶点；横排两格 6 顶点；2x2 方块 4 顶点。
+func _test_boundary_loops() -> void:
 	var single: Array[Vector2i] = [Vector2i(3, 3)]
-	_check("单格区域有 4 条边界线段", RangeOutline.boundary_edges(single).size() == 4)
+	var single_loops: Array = RangeOutline.boundary_loops(single)
+	_check("单格区域有 1 个闭环", single_loops.size() == 1)
+	if single_loops.size() == 1:
+		_check("单格闭环有 4 个顶点（实际 %d）" % (single_loops[0] as Array).size(),
+			(single_loops[0] as Array).size() == 4)
+		var loop: Array = single_loops[0]
+		var consecutive: bool = true
+		for index: int in loop.size():
+			var a: Vector2i = loop[index]
+			var b: Vector2i = loop[(index + 1) % loop.size()]
+			if absi(a.x - b.x) + absi(a.y - b.y) != 1:
+				consecutive = false
+		_check("闭环相邻顶点都是相邻格点（边长 1）", consecutive)
 
 	var pair: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
-	_check("横向两格：6 条边界（共享边不算）", RangeOutline.boundary_edges(pair).size() == 6)
+	var pair_loops: Array = RangeOutline.boundary_loops(pair)
+	_check("横排两格 = 1 个闭环", pair_loops.size() == 1)
+	if pair_loops.size() == 1:
+		_check("横排两格闭环有 6 个顶点（实际 %d）" % (pair_loops[0] as Array).size(),
+			(pair_loops[0] as Array).size() == 6)
 
 	var block: Array[Vector2i] = [
 		Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
-	_check("2x2 方块：8 条边界", RangeOutline.boundary_edges(block).size() == 8)
+	_check("2x2 方块 = 1 个闭环", RangeOutline.boundary_loops(block).size() == 1)
 
 
-## 凸角：单格 4 个凸角；横排两格 4 个凸角（两端各两个）
-func _test_convex_corners() -> void:
-	var single: Array[Vector2i] = [Vector2i(0, 0)]
-	_check("单格有 4 个凸角", RangeOutline.convex_corners(single).size() == 4)
+## 共线点会被合并；整体内缩后四条边各自离格边 inset 像素。
+func _test_simplify_and_inset() -> void:
 	var pair: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
-	_check("横向两格还是 4 个凸角", RangeOutline.convex_corners(pair).size() == 4)
+	var loop: Array = RangeOutline.boundary_loops(pair)[0]
+	_check("横排两格合并共线后剩 4 个拐角（实际 %d）" % RangeOutline.simplify(loop).size(),
+		RangeOutline.simplify(loop).size() == 4)
 
-	# inward 必须指向区域内侧：左上角内侧是右下 (+1,+1)
-	var has_valid_inward: bool = false
-	for corner: Dictionary in RangeOutline.convex_corners(single):
-		var inward: Vector2 = corner["inward"]
-		if absf(inward.x) == 1.0 and absf(inward.y) == 1.0:
-			has_valid_inward = true
-	_check("凸角的内侧方向是单位对角向量", has_valid_inward)
+	var single_loop: Array = RangeOutline.boundary_loops([Vector2i(0, 0)] as Array[Vector2i])[0]
+	var inset_points: Array[Vector2] = RangeOutline.inset_loop(single_loop, 32.0, 3.0)
+	_check("内缩后仍是 4 个点", inset_points.size() == 4)
+	var min_x: float = 1e9
+	var max_x: float = -1e9
+	var min_y: float = 1e9
+	var max_y: float = -1e9
+	for point: Vector2 in inset_points:
+		min_x = minf(min_x, point.x)
+		max_x = maxf(max_x, point.x)
+		min_y = minf(min_y, point.y)
+		max_y = maxf(max_y, point.y)
+	_check("内缩后 x 范围 3~29（实际 %.1f~%.1f）" % [min_x, max_x],
+		absf(min_x - 3.0) < 0.01 and absf(max_x - 29.0) < 0.01)
+	_check("内缩后 y 范围 3~29（实际 %.1f~%.1f）" % [min_y, max_y],
+		absf(min_y - 3.0) < 0.01 and absf(max_y - 29.0) < 0.01)
+
+
+## 凸角圆弧圆心：单格闭环左上角 -> 圆心应在 (inset+r, inset+r)
+func _test_convex_corners() -> void:
+	var single_loop: Array = RangeOutline.boundary_loops([Vector2i(0, 0)] as Array[Vector2i])[0]
+	var points: Array[Vector2] = RangeOutline.inset_loop(single_loop, 32.0, 3.0)
+	var found: bool = false
+	for index: int in points.size():
+		var previous: Vector2 = points[(index - 1 + points.size()) % points.size()]
+		var current: Vector2 = points[index]
+		var next: Vector2 = points[(index + 1) % points.size()]
+		var center: Vector2 = current + (RangeOutline._inward_normal(previous, current) \
+			+ RangeOutline._inward_normal(current, next)) * 8.0
+		if absf(center.x - 11.0) < 0.01 and absf(center.y - 11.0) < 0.01:
+			found = true
+	_check("左上角圆弧圆心 = (3+8, 3+8) = (11,11)", found)
 
 
 ## 阻挡区间：中间隔一格墙时，红色段应落在中间那格
