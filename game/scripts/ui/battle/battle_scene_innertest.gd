@@ -43,7 +43,14 @@ var ai_source: AiActionSource = null
 var skill_bar: SkillBar = null
 var skill_panel: Control = null
 ## 上方当前操控角色栏（UI-09）：头像框 + 大头照 + HP/WILL 双条
+## 上方角色栏的头像边长（96 × 1.8 ≈ 172；用户 2026-11-21 要求放大 80%）。
+## 面板高度在 .tscn 里同步放大到 200，否则会顶出面板。
+const AVATAR_SIDE: float = 172.0
+## 双条区宽度
+const VITALS_WIDTH: float = 360.0
 var hero_portrait: HeroPortrait = null
+## 右方信息面板（UI-10）
+var info_panel: BattleInfoPanel = null
 var vitals_bars: VitalsBars = null
 var top_bar: Control = null
 
@@ -67,6 +74,9 @@ func _ready() -> void:
 	# 上方角色栏：在 BattleHUD/TopBar 里建头像 + 双条（.tscn 只提供 Panel 与 Hint）
 	_build_top_bar()
 
+	# 右方信息面板（UI-10）
+	_build_info_panel()
+
 	# 技能栏：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）
 	skill_panel = get_node_or_null(^"BattleHUD/SkillBar") as Control
 	if skill_panel != null:
@@ -78,7 +88,7 @@ func _ready() -> void:
 		skill_bar.anchor_right = 1.0
 		skill_bar.anchor_bottom = 1.0
 		skill_bar.offset_left = 12.0
-		skill_bar.offset_top = 28.0
+		skill_bar.offset_top = 34.0
 		skill_bar.offset_right = -12.0
 		skill_bar.offset_bottom = -8.0
 		skill_bar.skill_pressed.connect(_on_skill_pressed)
@@ -163,6 +173,7 @@ func _on_click(cell: Vector2i) -> void:
 			if selection.pick_enemy(enemy):
 				move_range = null
 				_show_attack_preview(enemy)
+			_refresh_info_panel()
 			_sync_view()
 		ClickRouter.Pick.CONFIRM_TARGET:
 			# 再点一次同一个敌人 = 确认开火（临时交互；正式按钮在技能栏 UI-08）
@@ -302,6 +313,7 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
 	_refresh_top_bar(session.current_unit())
+	_refresh_info_panel()
 	if dealt > 0:
 		_set_hud("命中 u%d：造成 %d 伤害，剩 %d/%d HP" % [
 			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
@@ -372,6 +384,7 @@ func _begin_player_turn(actor: UnitState) -> void:
 	_recompute_move_range(actor)
 	_refresh_skill_bar(actor)
 	_refresh_top_bar(actor)
+	_refresh_info_panel()
 	_set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合" % [
 		actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
 	_sync_view()
@@ -463,7 +476,7 @@ func _build_top_bar() -> void:
 	top_bar = get_node_or_null(^"BattleHUD/TopBar") as Control
 	if top_bar == null:
 		return
-	var avatar_side: float = 96.0
+	var avatar_side: float = AVATAR_SIDE
 	hero_portrait = HeroPortrait.new()
 	hero_portrait.name = "HeroPortrait"
 	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
@@ -472,8 +485,8 @@ func _build_top_bar() -> void:
 
 	vitals_bars = VitalsBars.new()
 	vitals_bars.name = "VitalsBars"
-	vitals_bars.position = Vector2(12.0 + avatar_side - 10.0, 22.0)
-	vitals_bars.size = Vector2(300.0, 60.0)
+	vitals_bars.position = Vector2(12.0 + avatar_side - 14.0, 34.0)
+	vitals_bars.size = Vector2(VITALS_WIDTH, 74.0)
 	# **渲染顺序**：双条先加、头像后加 —— 后加的兄弟在上层，
 	# 于是双条左端真的被头像框挡住（不是画在框上面）。
 	top_bar.add_child(vitals_bars)
@@ -482,7 +495,44 @@ func _build_top_bar() -> void:
 	# 顶部那一行提示文字挪到头像右侧，避免和头像重叠
 	var hint: Control = get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
 	if hint != null:
-		hint.offset_left = 12.0 + avatar_side + 300.0 + 8.0
+		hint.offset_left = 12.0 + avatar_side + VITALS_WIDTH + 8.0
+
+
+## 右方信息面板：占据 InfoPanel 面板内部（占位 Hint 隐藏）。
+func _build_info_panel() -> void:
+	var panel: Control = get_node_or_null(^"BattleHUD/InfoPanel") as Control
+	if panel == null:
+		return
+	var placeholder: Control = get_node_or_null(^"BattleHUD/InfoPanel/Hint") as Control
+	if placeholder != null:
+		placeholder.visible = false
+	info_panel = BattleInfoPanel.new()
+	info_panel.name = "InfoContent"
+	info_panel.anchor_left = 0.0
+	info_panel.anchor_top = 0.0
+	info_panel.anchor_right = 1.0
+	info_panel.anchor_bottom = 1.0
+	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.add_child(info_panel)
+
+
+## 按「当前单位 + 选中目标 + 预判」刷新信息面板。
+func _refresh_info_panel() -> void:
+	if info_panel == null:
+		return
+	info_panel.configure(scenario)
+	info_panel.set_current(session.current_unit() if session != null else null)
+	var target: UnitState = null
+	if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
+		target = scenario.unit_by_id(selection.target_unit_id)
+	info_panel.set_target(target)
+	if target != null:
+		var actor: UnitState = session.current_unit()
+		if actor != null:
+			info_panel.set_preview(AttackPreview.compute(
+				actor, target, scenario.main_weapon_of(actor.unit_id), grid, balance))
+		else:
+			info_panel.set_preview(null)
 
 
 ## 按当前行动单位刷新角色栏（没有单位时清空）。
@@ -527,6 +577,7 @@ func _clear_selection() -> void:
 	selection.clear()
 	move_range = null
 	_set_peek_arrow(null)
+	_refresh_info_panel()
 	_sync_view()
 
 

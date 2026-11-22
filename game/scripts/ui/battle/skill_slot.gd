@@ -8,7 +8,8 @@ extends Button
 
 signal skill_pressed(id: StringName)
 
-const SIZE: int = 36
+## 图标边长（用户 2026-11-21：36 偏小，放大 40% → 50）
+const SIZE: int = 50
 
 var entry_id: StringName = &""
 var entry_label: String = ""

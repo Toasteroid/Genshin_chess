@@ -1,50 +1,39 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=4 uid="uid://bm5upobcrr6qg"]
 
-[ext_resource type="Script" path="res://scripts/ui/battle/battle_scene_innertest.gd" id="1_scene"]
-[ext_resource type="TileSet" path="res://assets/tiles/battle_tileset.tres" id="2_tileset"]
-[ext_resource type="Script" path="res://scripts/ui/battle/board_view.gd" id="3_boardview"]
+[ext_resource type="Script" uid="uid://c6kleg1csftgj" path="res://scripts/ui/battle/battle_scene_innertest.gd" id="1_scene"]
+[ext_resource type="TileSet" uid="uid://c6dw565c6sfeb" path="res://assets/tiles/battle_tileset.tres" id="2_tileset"]
+[ext_resource type="Script" uid="uid://7v6j8tanw3i3" path="res://scripts/ui/battle/board_view.gd" id="3_boardview"]
 
-[node name="BattleSceneInnertest" type="Node2D"]
+[node name="BattleSceneInnertest" type="Node2D" unique_id=1556365074]
 script = ExtResource("1_scene")
-terrain_path = NodePath("Terrain")
-board_view_path = NodePath("BoardView")
-unit_view_layer_path = NodePath("UnitViewLayer")
-fx_layer_path = NodePath("FxLayer")
-bubble_layer_path = NodePath("BubbleLayer")
-hud_path = NodePath("BattleHUD/TopBar/Hint")
-scenario_path = "res://data/battles/skirmish_3v3_arena.json"
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=9382601]
 position = Vector2(256, 160)
 zoom = Vector2(2, 2)
 
-; 美术底图：用户手绘的 16×10 地图（R-43：瓦片层只是 GridState 的投影）
-[node name="Terrain" type="TileMapLayer" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=1659321622]
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAAAAAAAAAAAAAABAAIAAAAAAAAAAAABAAMAAAAAAAAAAAABAAQAAAAAAAAAAAABAAUAAAAAAAAAAAABAAYAAAAAAAAAAAABAAcAAAAAAAAAAAABAAkAAAAAAAAAAAACAAAAAAAAAAAAAAACAAIAAAAAAAAAAAACAAMAAAAAAAAAAAACAAQAAAAAAAAAAAACAAUAAAAAAAAAAAACAAYAAAAAAAAAAAACAAcAAAAAAAAAAAACAAkAAAAAAAAAAAADAAAAAAAAAAAAAAADAAUAAAAAAAAAAAADAAYAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAAEAAAAAAAAAAAAEAAIAAAAAAAAAAAAEAAMAAQAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAQAAAAAAAAAEAAYAAgAAAAAAAAAEAAcAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAQAAgAAAAAAAAAFAAUAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAEAAQAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAYAAAAAAAAAAAAGAAcAAQAAAAAAAAAGAAgAAAAAAAAAAAAHAAIAAAAAAAAAAAAHAAMAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAHAAcAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAIAAgAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAgAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAgAAgAAAAAAAAAJAAEAAQAAAAAAAAAJAAIAAAAAAAAAAAAJAAMAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAAUAAAAAAAAAAAAJAAYAAgAAAAAAAAAJAAcAAQAAAAAAAAAJAAgAAAAAAAAAAAAKAAEAAAAAAAAAAAAKAAIAAAAAAAAAAAAKAAMAAAAAAAAAAAAKAAQAAAAAAAAAAAAKAAUAAAAAAAAAAAAKAAYAAAAAAAAAAAAKAAcAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAAAAAAAAAAAAAALAAEAAAAAAAAAAAALAAIAAAAAAAAAAAALAAMAAQAAAAAAAAALAAQAAAAAAAAAAAALAAUAAQAAAAAAAAALAAYAAAAAAAAAAAALAAcAAAAAAAAAAAALAAgAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAAAAAAAAAAAAAAMAAMAAAAAAAAAAAAMAAQAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAAAAAAAAAAAAAANAAIAAgAAAAAAAAANAAMAAAAAAAAAAAANAAQAAAAAAAAAAAANAAUAAAAAAAAAAAANAAYAAAAAAAAAAAANAAcAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAAAAAAAAAAAAAAOAAIAAAAAAAAAAAAOAAMAAAAAAAAAAAAOAAQAAAAAAAAAAAAOAAUAAAAAAAAAAAAOAAYAAAAAAAAAAAAOAAcAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAAAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAIAAAAAAAAAAAAPAAMAAAAAAAAAAAAPAAQAAAAAAAAAAAAPAAUAAAAAAAAAAAAPAAYAAAAAAAAAAAAPAAcAAAAAAAAAAAAPAAgAAAAAAAAAAAAPAAkAAAAAAAAAAAAHAAEAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAADAAIAAgAAAAAAAAADAAMAAAAAAAAAAAADAAQAAAAAAAAAAAADAAcAAAAAAAAAAAADAAgAAgAAAAAAAAACAAgAAAAAAAAAAAABAAgAAAAAAAAAAAAMAAEAAAAAAAAAAAAMAAIAAAAAAAAAAAAMAAUAAAAAAAAAAAAMAAYAAAAAAAAAAAAMAAcAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAEAAAAAAAAAAAANAAgAAgAAAAAAAAAOAAEAAAAAAAAAAAAOAAgAAAAAAAAAAAA=")
 tile_set = ExtResource("2_tileset")
 
-; 交互层：悬停 / 选中 / 移动范围高亮（只画不读，状态由场景推过来）
-[node name="BoardView" type="Node2D" parent="."]
+[node name="BoardView" type="Node2D" parent="." unique_id=370821530]
 script = ExtResource("3_boardview")
 
-; 每个单位一个 UnitView（只读 UnitState）
-[node name="UnitViewLayer" type="Node2D" parent="."]
+[node name="UnitViewLayer" type="Node2D" parent="." unique_id=324282658]
 
-; 子弹 / 命中 / 伤害飘字（UI-12）
-[node name="FxLayer" type="Node2D" parent="."]
+[node name="FxLayer" type="Node2D" parent="." unique_id=849652733]
 
-; 台词气泡挂点（T-003 才动，本轮为空节点）
-[node name="BubbleLayer" type="Node2D" parent="."]
+[node name="BubbleLayer" type="Node2D" parent="." unique_id=1299024001]
 
-[node name="BattleHUD" type="CanvasLayer" parent="."]
+[node name="BattleHUD" type="CanvasLayer" parent="." unique_id=1954267335]
 
-[node name="TopBar" type="Panel" parent="BattleHUD"]
+[node name="TopBar" type="Panel" parent="BattleHUD" unique_id=1684004610]
+anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 120.0
+offset_bottom = 200.0
 
-[node name="Hint" type="Label" parent="BattleHUD/TopBar"]
-mouse_filter = 2
+[node name="Hint" type="Label" parent="BattleHUD/TopBar" unique_id=1656151224]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
@@ -53,31 +42,33 @@ offset_right = -12.0
 offset_bottom = -10.0
 text = "TopBar｜上方当前操控角色栏（玩家操控UI.md 1.1 ／ UI-09）"
 
-; 行动轴：左侧纵向侧边栏（用户 2026-11-21 指定），宽度取 InfoPanel 的一半
-[node name="TurnOrderBar" type="Panel" parent="BattleHUD"]
+[node name="TurnOrderBar" type="Panel" parent="BattleHUD" unique_id=1189268871]
+anchors_preset = 9
 anchor_bottom = 1.0
+offset_top = 200.0
 offset_right = 210.0
-offset_top = 120.0
-offset_bottom = -110.0
+offset_bottom = -124.0
 
-[node name="Hint" type="Label" parent="BattleHUD/TurnOrderBar"]
-mouse_filter = 2
+[node name="Hint" type="Label" parent="BattleHUD/TurnOrderBar" unique_id=1987683236]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
 offset_top = 6.0
 offset_right = -12.0
 offset_bottom = -6.0
-text = "TurnOrderBar｜行动轴\n左侧纵向 ／ UI-13"
+text = "TurnOrderBar｜行动轴
+左侧纵向 ／ UI-13"
 
-[node name="SkillBar" type="Panel" parent="BattleHUD"]
+[node name="SkillBar" type="Panel" parent="BattleHUD" unique_id=239866580]
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -110.0
+offset_top = -124.0
 
-[node name="Hint" type="Label" parent="BattleHUD/SkillBar"]
-mouse_filter = 2
+[node name="Hint" type="Label" parent="BattleHUD/SkillBar" unique_id=1171537429]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
@@ -86,16 +77,17 @@ offset_right = -12.0
 offset_bottom = -8.0
 text = "SkillBar｜下方技能面板栏（玩家操控UI.md 1.2 ／ UI-07 起：先摆齐后接线）"
 
-[node name="InfoPanel" type="Panel" parent="BattleHUD"]
+[node name="InfoPanel" type="Panel" parent="BattleHUD" unique_id=2092089505]
+anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -420.0
-offset_top = 164.0
-offset_bottom = -110.0
+offset_left = -460.0
+offset_top = 214.0
+offset_bottom = -124.0
 
-[node name="Hint" type="Label" parent="BattleHUD/InfoPanel"]
-mouse_filter = 2
+[node name="Hint" type="Label" parent="BattleHUD/InfoPanel" unique_id=1026934100]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
