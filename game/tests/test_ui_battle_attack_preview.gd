@@ -85,9 +85,13 @@ func _test_los_blocked_and_exposed() -> void:
 
 	# ④ 目标正在监视（探身）-> 可以打，但吃满掩体闪避
 	# 监视者必须**自己贴着掩体**才会探身，所以这里单独放一个站在 (4,2) 的敌人
+	# 攻击方放到 (2,1)：supercover 口径下「擦墙角也算挡」，
+	# 只有从墙的上方绕过去，监视者才算真的暴露（否则它探出去也还是被挡）。
 	var watcher: UnitState = _make_unit(5, UnitState.Side.ENEMY, grid, Vector2i(4, 2))
 	watcher.set_on_overwatch(true)
-	var r_exposed: AttackPreview = AttackPreview.compute(attacker, watcher, weapon, grid, _balance)
+	var watcher_attacker: UnitState = _make_unit(7, UnitState.Side.PLAYER, grid, Vector2i(2, 1))
+	watcher_attacker.set_ap(2)
+	var r_exposed: AttackPreview = AttackPreview.compute(watcher_attacker, watcher, weapon, grid, _balance)
 	_check("目标探身时可开火", r_exposed.legal)
 	_check("标记目标在探身", r_exposed.target_peeking)
 	# 这里**不**断言「+40% 掩体闪避」：攻击方一旦探身，射击线就换了，

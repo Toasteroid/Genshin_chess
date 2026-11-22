@@ -147,15 +147,27 @@ func _test_target_rejections() -> void:
 		[far], grid, _kind_of(grid), _balance, _weights)
 	_check("超出射程的目标不进候选", ranked.is_empty())
 
-	# 视线被掩体挡住：R-46 之后 AI 会**自动探身**，所以这个目标仍然可打
+	# 视线被掩体挡住：R-46 之后 AI 会**自动探身**，所以这个目标仍然可打。
+	# ⚠️ 2026-11-21 口径改为 supercover 后：**擦到墙角也算挡**，
+	# 所以「正对单格掩体」已经绕不出去了，必须用「线真的从掩体旁通过」的局面。
 	var walled: GridState = _grid()
-	walled.set_cell_kind(Vector2i(2, 1), CellKind.Type.IMPASSABLE_COVER)
+	walled.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
 	var blocked_target: UnitState = _unit(12, UnitState.Side.ENEMY)
-	walled.place_unit(1, Vector2i(1, 1))
-	walled.place_unit(12, Vector2i(3, 1))
-	var peekable: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), _weapon("bow_01"),
+	walled.place_unit(1, Vector2i(2, 2))
+	walled.place_unit(12, Vector2i(5, 3))
+	var peekable: Array = AiTargetScorer.rank(actor, Vector2i(2, 2), _weapon("bow_01"),
 		[blocked_target], walled, _kind_of(walled), _balance, _weights)
 	_check("被掩体挡住时 AI 会自动探身，目标仍进候选（R-46）", not peekable.is_empty())
+
+	# 但**正对单格掩体**时，探身线会擦到墙角 -> 新口径下不可达（明确记录这条边界）
+	var head_on: GridState = _grid()
+	var head_on_target: UnitState = _unit(14, UnitState.Side.ENEMY)
+	head_on.set_cell_kind(Vector2i(2, 1), CellKind.Type.IMPASSABLE_COVER)
+	head_on.place_unit(1, Vector2i(1, 1))
+	head_on.place_unit(14, Vector2i(3, 1))
+	var head_on_ranked: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), _weapon("bow_01"),
+		[head_on_target], head_on, _kind_of(head_on), _balance, _weights)
+	_check("正对单格掩体时探身也绕不出去（擦角算挡）", head_on_ranked.is_empty())
 
 	# 但**纯障碍**不是掩体，绕不过去 -> 仍然不可选中
 	var obstacle_grid: GridState = _grid()

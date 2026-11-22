@@ -111,12 +111,27 @@ func _test_resolve_positions() -> void:
 	_check("防守方判定位置不变",
 		peeked["defender_los_cell"] == Vector2i(6, 2) and not peeked["defender_peeked"])
 
-	# 防守方在监视、且自己就贴在掩体后 -> 判定位置挪到掩体外（R-47），实际格子不变
-	var watcher: Dictionary = CombatPeek.resolve_positions(
+	# **口径变更后的边界（2026-11-21，supercover）**：只剩单格掩体时，
+	# 绕出去的那条线一定会「擦到墙角」，按新规则（线碰到就算挡）就绕不出去。
+	var single_block_watcher: Dictionary = CombatPeek.resolve_positions(
 		Vector2i(2, 2), Vector2i(4, 2), true, kind_of)
+	_check("单格掩体后面探不出去（新口径：擦角也算挡）",
+		not single_block_watcher["defender_peeked"])
+
+	# 防守方在监视、且贴在**两格高**的掩体后 -> 判定位置挪到掩体外（R-47），实际格子不变
+	# 用两格高的墙（与用户原图一致）：单格掩体时代码会靠 Bresenham 从墙角挤过去，
+	# 现在不允许，必须真的从墙的尽头绕出去。
+	var wall_grid: GridState = _make_grid(Vector2i(10, 6))
+	wall_grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	wall_grid.set_cell_kind(Vector2i(3, 3), CellKind.Type.IMPASSABLE_COVER)
+	var wall_kind: Callable = Callable(wall_grid, "cell_kind_at")
+	var watcher: Dictionary = CombatPeek.resolve_positions(
+		Vector2i(2, 1), Vector2i(4, 2), true, wall_kind)
 	_check("监视者的判定位置挪到掩体外", watcher["defender_peeked"])
 	_check("监视者的**实际**格子不变（距离/掩体仍按它算）",
 		watcher["defender_cell"] == Vector2i(4, 2))
+	_check("监视者的判定位置是它的四正交邻格（%s）" % str(watcher["defender_los_cell"]),
+		_manhattan(watcher["defender_los_cell"], Vector2i(4, 2)) == 1)
 
 
 func _test_overwatch_exposure() -> void:
@@ -126,8 +141,9 @@ func _test_overwatch_exposure() -> void:
 	grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
 	grid.set_cell_kind(Vector2i(3, 3), CellKind.Type.IMPASSABLE_COVER)
 	var kind_of: Callable = Callable(grid, "cell_kind_at")
+	# 攻击方放到 (2,1)：新口径下「擦到墙角也算挡」，所以必须从墙的上方绕过去才谈得上暴露
 	var positions: Dictionary = CombatPeek.resolve_positions(
-		Vector2i(2, 2), Vector2i(4, 2), true, kind_of)
+		Vector2i(2, 1), Vector2i(4, 2), true, kind_of)
 	# 判定位置确实移出了掩体（「能不能被看到」用哪一格，是结构问题）
 	_check("监视者的判定位置 ≠ 它的实际位置",
 		positions["defender_los_cell"] != positions["defender_cell"])
@@ -151,6 +167,10 @@ func _make_grid(size: Vector2i) -> GridState:
 		for x: int in size.x:
 			grid.set_cell_kind(Vector2i(x, y), CellKind.Type.OPEN)
 	return grid
+
+
+func _manhattan(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
 
 
 func _check(label: String, condition: bool) -> void:

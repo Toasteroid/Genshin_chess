@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_blocked_ranges()
 	_test_is_blocked()
 	_test_red_matches_los()
+	_test_supercover_los()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -151,6 +152,46 @@ func _test_is_blocked() -> void:
 	_check("区间外判定为不阻挡", not AimLine.is_blocked(0.2, spans))
 	_check("端点算阻挡（闭区间）", AimLine.is_blocked(0.4, spans) and AimLine.is_blocked(0.6, spans))
 	_check("空区间永不阻挡", not AimLine.is_blocked(0.5, [] as Array[Vector2]))
+
+
+## 口径（2026-11-21 用户裁决，对齐 XCOM）：**LoS 用 supercover —— 线碰到任何阻挡格就算不通**。
+## 这条测试守住三件事：① 对称（A→B 与 B→A 同结论）② 红段 ⇔ LoS ③ 擦角也算挡。
+func _test_supercover_los() -> void:
+	var grid: GridState = GridState.new()
+	grid.set_grid_size(Vector2i(8, 8))
+	for y: int in 8:
+		for x: int in 8:
+			grid.set_cell_kind(Vector2i(x, y), CellKind.Type.OPEN)
+	# 单个掩体放在对角线的「角」上：擦角必须算挡（旧 Bresenham 会漏）
+	grid.set_cell_kind(Vector2i(4, 4), CellKind.Type.IMPASSABLE_COVER)
+	var kind_of: Callable = Callable(grid, "cell_kind_at")
+	var blocking: Callable = func(cell: Vector2i) -> bool:
+		return CellKind.blocks_los(int(kind_of.call(cell)))
+	var asymmetric: int = 0
+	var red_mismatch: int = 0
+	for y0: int in 8:
+		for x0: int in 8:
+			var a: Vector2i = Vector2i(x0, y0)
+			for y1: int in 8:
+				for x1: int in 8:
+					var b: Vector2i = Vector2i(x1, y1)
+					if a == b:
+						continue
+					if CombatLineOfSight.has_clear_los(a, b, blocking) \
+							!= CombatLineOfSight.has_clear_los(b, a, blocking):
+						asymmetric += 1
+					if CombatLineOfSight.has_clear_los(a, b, blocking) \
+							== (not AimLine.blocked_ranges(a, b, kind_of).is_empty()):
+						red_mismatch += 1
+	_check("LoS 完全对称（不一致 %d 对）" % asymmetric, asymmetric == 0)
+	_check("红段 ⇔ LoS 被挡（不一致 %d 对）" % red_mismatch, red_mismatch == 0)
+	# 具体一例：从 (3,5) 到 (5,3) 斜穿 (4,4) 的角
+	_check("斜线擦过掩体角 -> 视线不通",
+		not CombatLineOfSight.has_clear_los(Vector2i(3, 5), Vector2i(5, 3), blocking))
+	_check("反向同样不通（对称）",
+		not CombatLineOfSight.has_clear_los(Vector2i(5, 3), Vector2i(3, 5), blocking))
+	_check("擦角的那一段会显示红色",
+		not AimLine.blocked_ranges(Vector2i(3, 5), Vector2i(5, 3), kind_of).is_empty())
 
 
 ## 不变量：**红段 ⇔ LoS 真的被挡**。
