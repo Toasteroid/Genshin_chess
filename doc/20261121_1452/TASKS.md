@@ -99,6 +99,7 @@
 | D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
 | D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
+| D-947 | **修：敌方开火表现时间轴错乱** | 缺「敌方瞄准虚线」且敌方打空时不播飘字。改为显式序列：准星 → 0.35s 后拉敌方虚线 → 停留至 1s → 清掉 → 结算 → 飘字（命中播数字/打空播 MISS）→ 回我方；场景增 `presentation_log` 供断言**顺序** | +11 | ✅ |
 | D-946 | **描边包住本单位格** | `BoardView.set_move_range(range, origin_cell)` 把本格并进蓝色绘制集合（仅绘制，`MoveRange` 不变）；场景断言 +2（本格在集合内、远处空格不在） | +2 | ✅ |
 | D-945 | **修：描边歪扭 + 圆角错位** | `RangeOutline` 重写为「边界闭环 → 合并共线 → 整体统一内缩 → 凸角相切圆弧」，并描三遍做发光；**只圆凸角**（凹角按公式套会出小疙瘩）。用 CPU 光栅化预览图核对（`_vendor/preview_outline.png`） | 21→26 | ✅ |
 | D-944 | **UI-12-B 表现层三件套** | `RangeOutline`（连通区域 + 凸角圆角描边，各区域独立）+ `AimLine`（Liang–Barsky 切阻挡段，红/蓝虚线）+ `BattleFx.show_enemy_aim`（准星带暗色阴影）；推进循环改为可等待：敌方开火**先出准星再等 1 秒结算**。core/systems 未动 | +28 +21 +5 | ✅ |
