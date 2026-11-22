@@ -225,7 +225,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 42 个文件 | headless 断言套件（1556 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 42 个文件 | headless 断言套件（1560 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -353,6 +353,7 @@ ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──�
 | `ClickRouter` | `ui/battle/` | 纯判定「点这一格该做什么」（`CLEAR`/`SELECT_UNIT`/`TARGET_ENEMY`/`MOVE_TO`），返回 `Result` | 不改任何状态；不模拟输入即可断言 |
 | `AttackPreview` | `ui/battle/` | 一次开火的预判视图：摊平 `preview_volley()` + 补 AP 是否付得起；**探身推导只在这里写一次**（R-13） | 不复制任何公式（A-21）；不改状态、不消耗随机数/弹药 |
 | `AttackCommit` | `ui/battle/` | 构造可提交的 `AttackAction`（rng 用 `session.rng`、代价走 `ApEconomy`、`on_damage` 挂士气广播） | 不算公式；本轮 `allow_combo=false`（T-106 未做） |
+| `RetreatMarker` | `ui/battle/` | 单位成功撤退后留在原格的 `>>` 标记（纯表现，不参与判定） | 由场景在移除单位时创建 |
 | `BattleUndoButton` | `ui/battle/` | 悔棋按钮（UI-24）：`undo.png` 36×36，置灰仍可点并说明原因（A-27） | 点按钮 → 场景压 `UndoMoveAction` |
 | `CrouchAction` | `core/` | 蹲伏：全 AP + 结束回合；按主武器 `shield` 特效选 Hediff；清燃烧 | 数值在 data/hediffs；状态由 UnitState 持有 |
 | `AssistRetreatAction` | `core/` | 协助撤退：相邻 8 格内同阵营倒地者 → `evacuate()`（永久离场算存活） | 只调 UnitState；与 R-18 区分 |
