@@ -156,6 +156,11 @@ func _test_click_to_fire(scene) -> void:
 	_check("第一次点敌人 -> ATTACK_TARGET（红框）",
 		scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
 	_check("第一次点不造成伤害", target.get_hp() == hp_before)
+	# UI-10：选中敌人后右方信息面板必须出现「选中目标」与「开火预判」
+	var info_text: String = "\n".join(scene.info_panel.lines())
+	_check("信息面板显示选中目标", info_text.contains("选中目标"))
+	_check("信息面板显示开火预判", info_text.contains("开火预判"))
+	_check("信息面板始终显示当前角色", info_text.contains("当前角色"))
 
 	# 关键：第二次点击必须是 **CONFIRM_TARGET**（不是 CLEAR）
 	var cell_occupant: int = scene.grid.get_occupant(cell)
