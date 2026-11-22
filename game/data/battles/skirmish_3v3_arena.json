@@ -1,5 +1,6 @@
 {
   "_comment": "3v3 自动演示。棋盘来自美术手绘的 TileMapLayer（scenes/battle/battle_3v3.tscn 的 Terrain），这里只写部队与出生格。",
+  "_order_comment": "行动顺序由 TurnOrder 按 MOTIVE 从大到小排序（相同则我方优先、再按 unit_id 升序，R-30）。MOTIVE 来自各自的 data/units/*.json —— 这里**不写 level1_override**，否则会把角色配置里的主动性盖掉（2026-11-21 用户报「Vesna 主动性最高却不是先手」就是这个）。",
   "id": "skirmish_3v3_arena",
   "grid_size": [
     16,
@@ -17,10 +18,7 @@
         0,
         2
       ],
-      "main_weapon": "bow_01",
-      "level1_override": {
-        "MOTIVE": 130
-      }
+      "main_weapon": "bow_01"
     },
     {
       "unit_id": 2,
@@ -32,10 +30,7 @@
         0,
         4
       ],
-      "main_weapon": "burst_rifle",
-      "level1_override": {
-        "MOTIVE": 120
-      }
+      "main_weapon": "burst_rifle"
     },
     {
       "unit_id": 3,
@@ -47,10 +42,7 @@
         0,
         6
       ],
-      "main_weapon": "sword_01",
-      "level1_override": {
-        "MOTIVE": 110
-      }
+      "main_weapon": "sword_01"
     },
     {
       "unit_id": 11,
@@ -62,10 +54,7 @@
         15,
         2
       ],
-      "main_weapon": "bow_01",
-      "level1_override": {
-        "MOTIVE": 125
-      }
+      "main_weapon": "bow_01"
     },
     {
       "unit_id": 12,
@@ -77,10 +66,7 @@
         15,
         4
       ],
-      "main_weapon": "sniper_01",
-      "level1_override": {
-        "MOTIVE": 115
-      }
+      "main_weapon": "sniper_01"
     },
     {
       "unit_id": 13,
@@ -92,10 +78,7 @@
         15,
         6
       ],
-      "main_weapon": "burst_rifle",
-      "level1_override": {
-        "MOTIVE": 105
-      }
+      "main_weapon": "burst_rifle"
     }
   ]
 }
