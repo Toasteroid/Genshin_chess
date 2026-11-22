@@ -323,19 +323,21 @@ func _test_skill_bar(scene) -> void:
 	_check("结束回合可用", available.has(SkillCatalog.END_TURN))
 	_check("满弹匣时换弹置灰", not available.has(SkillCatalog.RELOAD))
 	_check("没近战武器时近战按钮隐藏", not scene.skill_bar.slot_of(SkillCatalog.MELEE_FIRE).visible)
-	_check("未实现的蹲伏可见但置灰",
-		scene.skill_bar.slot_of(SkillCatalog.CROUCH).visible \
-			and not scene.skill_bar.slot_of(SkillCatalog.CROUCH).is_available())
-	_check("未实现的副武器可见但置灰",
-		not scene.skill_bar.slot_of(SkillCatalog.SUB_FIRE).is_available())
+	# UI-20 上线后蹲伏是可用的；UI-22 没有副武器时应隐藏
+	_check("蹲伏可用（已实现且有 AP）",
+		available.has(SkillCatalog.CROUCH))
+	_check("没有副武器时副武器按钮隐藏",
+		not scene.skill_bar.slot_of(SkillCatalog.SUB_FIRE).visible)
 
-	# 走**真实路径**：点一个置灰的按钮 → 按钮自己打日志、不派发（A-27「置灰点击必须说明缺什么」）
+	# 走**真实路径**：点一个「可见但置灰」的按钮 → 按钮自己打日志、不派发（A-27）
+	# 用换弹（满弹匣）当例子，它是已实现但当前局面不可用的典型
 	var ap_before: int = scene.session.current_unit().get_ap()
-	var crouch_slot: SkillSlot = scene.skill_bar.slot_of(SkillCatalog.CROUCH)
-	crouch_slot._on_pressed()
-	_check("点未实现技能不会改变 AP", scene.session.current_unit().get_ap() == ap_before)
-	_check("置灰按钮的 tooltip 说明了缺什么",
-		crouch_slot.tooltip_text.contains("UI-20"))
+	var reload_slot: SkillSlot = scene.skill_bar.slot_of(SkillCatalog.RELOAD)
+	_check("满弹匣时换弹可见但置灰", reload_slot.visible and not reload_slot.is_available())
+	reload_slot._on_pressed()
+	_check("点置灰技能不会改变 AP", scene.session.current_unit().get_ap() == ap_before)
+	_check("置灰按钮的 tooltip 说明了缺什么（%s）" % reload_slot.tooltip_text,
+		not reload_slot.tooltip_text.is_empty())
 
 	# 点「结束回合」真的推进
 	var before_unit: UnitState = scene.session.current_unit()
@@ -344,6 +346,24 @@ func _test_skill_bar(scene) -> void:
 	_check("点结束回合后不再停在原单位",
 		after_unit == null or after_unit.unit_id != before_unit.unit_id \
 			or scene.session.round_number() > 1)
+
+	# ---- UI-20/21/22：三个技能都接进场景了
+	_check("场景加载了 Hediff 定义表（蹲伏要用）", scene.hediff_registry != null)
+	var skill_actor: UnitState = scene.session.current_unit()
+	if skill_actor != null and skill_actor.side == UnitState.Side.PLAYER and skill_actor.get_ap() > 0:
+		# 蹲伏：全 AP + 结束回合，DEF 立即变高
+		var def_before: float = skill_actor.attributes.get_final(AttributeSet.DEF)
+		scene._on_skill_pressed(SkillCatalog.CROUCH)
+		_check("点蹲伏后单位进入蹲伏", skill_actor.is_crouched())
+		_check("蹲伏后 DEF 变高（%.0f -> %.0f）" % [def_before, skill_actor.attributes.get_final(AttributeSet.DEF)],
+			skill_actor.attributes.get_final(AttributeSet.DEF) > def_before)
+		_check("蹲伏后 AP 清零", skill_actor.get_ap() == 0)
+	# 协助撤退：附近没有倒地者时只提示、不崩
+	var next_actor: UnitState = scene.session.current_unit()
+	if next_actor != null and next_actor.side == UnitState.Side.PLAYER:
+		scene._on_skill_pressed(SkillCatalog.RESCUE)
+		_check("没有倒地队友时协助撤退只提示不崩（HUD 含「倒地」）",
+			scene.hud_label.text.contains("倒地"))
 
 
 ## 用户 2026-11-21 报「开火后探身箭头不消失」：取消选中时箭头必须一起清。

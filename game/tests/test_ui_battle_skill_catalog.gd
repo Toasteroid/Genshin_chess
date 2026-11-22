@@ -3,12 +3,13 @@ extends SceneTree
 ##
 ## 纯静态套件，不需要节点树。守的契约：
 ##   1. 10 项齐全、id 唯一、图标文件都存在
-##   2. 已实现 7 项 / 未实现 3 项，且未实现的每一项都指向一个具体任务号（A-27）
+##   2. 已实现 10 项（UI-20/21/22 上线后无置灰项），未实现的项必须指向任务号（A-27）
 ##   3. 「看不见」与「置灰」两种情况要分得清（没武器 → 隐藏；满弹匣 → 置灰）
 
 var _checks: int = 0
 var _failures: int = 0
 var _registry: WeaponRegistry = null
+var _hediff_registry: HediffRegistry = null
 var _config: Dictionary = {}
 
 
@@ -16,6 +17,8 @@ func _initialize() -> void:
 	print("=== 技能栏目录（UI-07）===")
 	_registry = WeaponRegistry.new()
 	_registry.load_all()
+	_hediff_registry = HediffRegistry.new()
+	_hediff_registry.load_all()
 	_config = ConfigLoader.read_json("res://data/units/layla.json")
 	_test_entries()
 	_test_weapon_rules()
@@ -44,7 +47,7 @@ func _test_entries() -> void:
 	_check("id 唯一", seen.size() == entries.size())
 	_check("每个图标文件都存在", missing_icon == 0)
 	_check("未实现的项都指向具体任务号、已实现的项不带任务号", bad_task_ref == 0)
-	_check("已实现 7 项（终端状态 7 可用 / 3 置灰）", SkillCatalog.implemented_count() == 7)
+	_check("已实现 10 项（UI-20/21/22 上线后全部可用）", SkillCatalog.implemented_count() == 10)
 	_check("查不到未知技能时 entry_of 返回 null", SkillCatalog.entry_of(&"nope") == null)
 
 
@@ -85,9 +88,30 @@ func _test_ap_rules() -> void:
 	var move_ok: Dictionary = SkillCatalog.availability(SkillCatalog.MOVE, unit, bow, null)
 	_check("AP=2 时移动可用", move_ok["enabled"])
 
+	# UI-20 上线后：蹲伏是可用的；AP=0 时置灰
 	var crouch: Dictionary = SkillCatalog.availability(SkillCatalog.CROUCH, unit, bow, null)
-	_check("未实现的蹲伏：可见但置灰", crouch["visible"] and not crouch["enabled"])
-	_check("未实现的技能给出任务号", String(crouch["reason"]).contains("UI-20"))
+	_check("蹲伏已实现：AP 够时可见且可用", crouch["visible"] and crouch["enabled"])
+	unit.set_ap(0)
+	var crouch_no_ap: Dictionary = SkillCatalog.availability(SkillCatalog.CROUCH, unit, bow, null)
+	_check("AP=0 时蹲伏置灰并说明 AP 不足",
+		not crouch_no_ap["enabled"] and String(crouch_no_ap["reason"]).contains("AP"))
+	unit.set_ap(2)
+
+	# 已蹲伏时不能再蹲（不白花 AP）
+	var crouch_def: HediffDefinition = _hediff_registry.get_definition("crouch_other")
+	if crouch_def != null:
+		unit.apply_hediff(crouch_def)
+		var already: Dictionary = SkillCatalog.availability(SkillCatalog.CROUCH, unit, bow, null)
+		_check("已蹲伏时蹲伏置灰", not already["enabled"])
+		_check("原因写明「已经在蹲伏」（%s）" % str(already["reason"]),
+			String(already["reason"]).contains("蹲伏"))
+
+	# 副武器：没有副武器就隐藏；有远程副武器 + 有弹药才可用（UI-22）
+	var sub_none: Dictionary = SkillCatalog.availability(SkillCatalog.SUB_FIRE, unit, bow, null)
+	_check("没有副武器时副武器按钮隐藏", not sub_none["visible"])
+	var side: WeaponState = _registry.create_state("burst_rifle")
+	var sub_ok: Dictionary = SkillCatalog.availability(SkillCatalog.SUB_FIRE, unit, bow, side)
+	_check("有远程副武器时可用", sub_ok["visible"] and sub_ok["enabled"])
 
 	var dead: UnitState = _make_unit(3)
 	dead.enter_downed(3)

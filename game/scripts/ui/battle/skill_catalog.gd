@@ -42,11 +42,11 @@ static func entries() -> Array[Entry]:
 		_make(MOVE, "移动", "move.png", true),
 		_make(OVERWATCH, "监视", "overwatch.png", true),
 		_make(MAIN_FIRE, "主武器射击", "main_weapon_fire.png", true),
-		_make(SUB_FIRE, "副武器射击", "sub_weapon_fire.png", false, "UI-22"),
+		_make(SUB_FIRE, "副武器射击", "sub_weapon_fire.png", true),
 		_make(MELEE_FIRE, "近战砍击", "melee_fire.png", true),
-		_make(CROUCH, "蹲伏", "squatdown.png", false, "UI-20"),
+		_make(CROUCH, "蹲伏", "squatdown.png", true),
 		_make(WAIT, "等待", "wait.png", true),
-		_make(RESCUE, "救援倒地友军", "emergent_medical.png", false, "UI-21"),
+		_make(RESCUE, "协助撤退", "emergent_medical.png", true),
 		_make(RELOAD, "换弹", "reload.png", true),
 		_make(END_TURN, "结束回合", "endturn.png", true),
 	]
@@ -70,7 +70,7 @@ static func entry_of(id: StringName) -> Entry:
 	return null
 
 
-## 已实现的技能数（终端状态应为 7：移动/监视/主武器/近战/等待/换弹/结束回合）
+## 已实现的技能数（终端状态应为 10：移动/监视/主武器/副武器/近战/蹲伏/等待/协助撤退/换弹/结束回合）
 static func implemented_count() -> int:
 	var n: int = 0
 	for entry: Entry in entries():
@@ -133,6 +133,24 @@ static func availability(
 			if not main_weapon.needs_reload():
 				return _state(true, false, "弹匣是满的")
 			return _state(true, true, "")
+		SUB_FIRE:
+			# 副武器射击：1 AP、不结束回合（R-27）。没有副武器/近战副武器都不显示
+			if side_weapon == null or side_weapon.definition == null \
+					or side_weapon.definition.is_melee():
+				return _state(false, false, "没有可用的副武器")
+			if ap < 1:
+				return _state(true, false, "AP 不足")
+			if side_weapon.available_shots() <= 0:
+				return _state(true, false, "副武器没有弹药")
+			return _state(true, true, "")
+		CROUCH:
+			# 蹲伏：全部剩余 AP + 结束回合（R-26）；已经蹲着就不给点
+			if unit.is_crouched():
+				return _state(true, false, "已经在蹲伏")
+			return _state(true, ap >= 1, "" if ap >= 1 else "AP 不足")
+		RESCUE:
+			# 协助撤退：目标合法性（相邻 + 倒地）需要棋盘信息，由场景判定并给 HUD 提示
+			return _state(true, ap >= 1, "" if ap >= 1 else "AP 不足")
 		END_TURN:
 			return _state(true, true, "")
 	return _state(false, false, "未实现")

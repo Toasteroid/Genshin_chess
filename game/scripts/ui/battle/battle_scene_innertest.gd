@@ -55,6 +55,8 @@ var info_panel: BattleInfoPanel = null
 var turn_order_bar: TurnOrderBar = null
 ## 回合/阶段横幅（UI-14）
 var turn_banner: BattleTurnBanner = null
+## Hediff 定义表（蹲伏要用）
+var hediff_registry: HediffRegistry = null
 ## 悔棋按钮 + 「上一步移动」的记录
 var undo_button: BattleUndoButton = null
 var _undo_record: Dictionary = {}
@@ -138,6 +140,10 @@ func _ready() -> void:
 
 	# ① 棋盘：手绘 TileMapLayer 一次性读成 GridState
 	grid = TileMapBoardBuilder.build(terrain)
+	# Hediff 定义表（蹲伏用；数据在 data/hediffs/*.json）
+	hediff_registry = HediffRegistry.new()
+	if not hediff_registry.load_all():
+		push_error("BattleSceneInnertest: Hediff 定义加载失败")
 	if grid == null:
 		push_error("BattleSceneInnertest: 从 Terrain 读不出棋盘")
 		return
@@ -285,6 +291,14 @@ func _on_skill_pressed(id: StringName) -> void:
 			_try_attack_selected(scenario.main_weapon_of(actor.unit_id))
 		SkillCatalog.MELEE_FIRE:
 			_try_attack_selected(_melee_weapon_of(actor))
+		SkillCatalog.SUB_FIRE:
+			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
+			_try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
+		SkillCatalog.CROUCH:
+			_do_skill_action(SkillCommit.build_crouch(
+				actor, scenario.main_weapon_of(actor.unit_id), hediff_registry, session.event_sink()))
+		SkillCatalog.RESCUE:
+			_do_assist_retreat(actor)
 		SkillCatalog.MOVE:
 			_begin_player_turn(actor)
 		_:
@@ -311,7 +325,7 @@ func _do_wait() -> void:
 
 
 ## 技能栏的「开火」需要先选定目标（左键点敌人）。
-func _try_attack_selected(weapon: WeaponState) -> void:
+func _try_attack_selected(weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:
 	if selection.mode != SelectionState.Mode.ATTACK_TARGET or selection.target_unit_id < 0:
 		_set_hud("先用左键点一个敌人选定目标")
 		return
@@ -319,7 +333,28 @@ func _try_attack_selected(weapon: WeaponState) -> void:
 	if enemy == null:
 		_set_hud("目标已不在了")
 		return
-	_try_attack(enemy, weapon)
+	_try_attack(enemy, weapon, cost)
+
+
+## 协助撤退（UI-21）：找相邻 8 格内**倒地的队友**，把人撤走。
+func _do_assist_retreat(actor: UnitState) -> void:
+	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var target: UnitState = null
+	for unit: UnitState in scenario.units:
+		if unit.side != actor.side or unit.unit_id == actor.unit_id:
+			continue
+		if not unit.is_downed():
+			continue
+		if not grid.has_unit(unit.unit_id):
+			continue
+		if BoardMetrics.is_adjacent8(actor_cell, grid.get_cell_of(unit.unit_id)):
+			target = unit
+			break
+	if target == null:
+		_set_hud("不能协助撤退：相邻 8 格内没有倒地的队友")
+		print("[Innertest] 协助撤退被拒：附近没有倒地队友")
+		return
+	_do_skill_action(SkillCommit.build_assist_retreat(actor, target, grid, session.event_sink()))
 
 
 ## 该单位手上的近战武器（主/副里找），没有则 null。
@@ -331,7 +366,7 @@ func _melee_weapon_of(unit: UnitState) -> WeaponState:
 	return null
 
 
-func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
+func _try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:
@@ -348,7 +383,7 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 	await _present_player_shot(enemy, preview)
 	var attack: AttackAction = AttackCommit.build(
 		actor, enemy, weapon, grid, balance,
-		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"))
+		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost)
 	if attack == null:
 		_clear_selection()
 		return
