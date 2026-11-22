@@ -1038,9 +1038,42 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 
 ### M4 · 反馈与节奏
 
-#### UI-12 伤害飘字 + 命中反馈 · P2 · core 改动：无
-`FxLayer` 消费 `BattleEvent.DAMAGE_DEALT / UNIT_DOWNED / ARMOR_PIERCED` 播飘字与命中标记。
-**逻辑层不 await**（A-05）；表现层可 await。验收：断言「0 伤害不发飘字」（R-05：0 伤害不算受伤事件）。
+#### UI-12 伤害飘字 + 命中反馈 ✅ **已完成（2026-11-21）** · P2 · core 改动：无
+
+**交付物**：`ui/battle/damage_popup.gd`（单条飘字）+ `ui/battle/battle_fx.gd`（`BattleFx` 控制器）+ `test_ui_battle_fx.gd`（23 项）
+
+| 事件 | 反馈 |
+|---|---|
+| `DAMAGE_DEALT` | `-12` 红色飘字；**amount ≤ 0 不发**（R-05：0 伤害不算受伤事件） |
+| `ARMOR_PIERCED` | `破甲 -3` 橙色 |
+| `SHIELD_BROKEN` | `破盾` 蓝色 |
+| `UNIT_DOWNED` / `UNIT_DIED` | `倒地` 灰 / `阵亡` 暗红 |
+| 明确打空（本次开火零命中） | `MISS` 浅灰（由场景在 `_try_attack` 里判定后主动播） |
+
+**实现要点**：
+
+| 要点 | 说明 |
+|---|---|
+| 不 await（A-05） | 飘字用 `tick(delta)` 推进，场景每帧调一次；没有异步链路 |
+| 可测 | `tick(delta)` 是公开方法，测试可手动推进时间，不必等真实帧 |
+| 飘字落在**受影响单位** | `DAMAGE_DEALT` 的 `unit_id` 是攻击者、`other_id` 才是目标 —— 这里踩过一次，已注释写死 |
+| 数量上限 | 同时最多 24 条，超出直接丢弃，避免刷屏 |
+| 描边 | 文字带一圈深色描边，任何底色上都读得清 |
+
+**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+
+| # | 操作 | 预期结果 |
+|---|---|---|
+| 1 | 走到射程内点敌人两下开火 | 敌人身上冒出红色 `-12` 并向上飘、逐渐淡出 |
+| 2 | 连发步枪开火 | 飘字是**总伤害**（一次开火一条），不是每发一条 |
+| 3 | 打空的情况 | 敌人身上冒出浅灰 `MISS` |
+| 4 | 把敌人打到 HP 归零 | 追加 `阵亡` 飘字，单位变叉号 |
+| 5 | **反例**：攻击「0 伤害」的情况（如有护盾吸收） | **不应**出现 `-0` 这种飘字 |
+
+**已知边界**：
+- 飘字是纯文字，没有伤害数字弹跳/缩放动画；
+- 命中特效（火花、弹道）未做 —— `projectile` 贴图属于 UI-18；
+- 飘字会随着镜头移动（挂在 FxLayer 世界坐标下），不是屏幕空间 UI。
 
 #### UI-13 行动轴条 `TurnOrderBar` · P2 · core 改动：无
 只读 `TurnManager` 的行动轴。**只读**——行动轴所有权在 `TurnManager`（A-17）。
