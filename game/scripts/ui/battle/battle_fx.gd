@@ -21,7 +21,9 @@ const MAX_POPUPS: int = 24
 const ENEMY_AIM_PATH: String = "res://assets/ui/button/enemy_aim.png"
 ## 我方瞄准图标（用户指定）：ui/button/overwatch.png（红色十字准星，36×36）
 const PLAYER_AIM_PATH: String = "res://assets/ui/button/overwatch.png"
-const ENEMY_AIM_SIZE: float = 48.0
+## 棋盘上的准星显示边长：48 × 0.65 ≈ 31（用户 2026-11-21 要求「长宽都 ×0.65」）。
+## 注意：这是**棋盘上的表现尺寸**；`overwatch.png` 当技能按钮用时走 SkillSlot 自己的尺寸，不受影响。
+const ENEMY_AIM_SIZE: float = 31.0
 const ENEMY_AIM_SHADOW_OFFSET: Vector2 = Vector2(1.5, 1.5)
 const ENEMY_AIM_SHADOW_COLOR: Color = Color(0.05, 0.05, 0.08, 0.85)
 

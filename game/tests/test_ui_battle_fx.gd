@@ -109,6 +109,7 @@ func _test_enemy_aim() -> void:
 		and _fx.last_aim_path() == BattleFx.ENEMY_AIM_PATH)
 	_check("我方准星用 overwatch.png", _fx.show_player_aim(Vector2.ZERO)
 		and _fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
+	_check("棋盘上的准星边长 = 31（48 × 0.65）", is_equal_approx(BattleFx.ENEMY_AIM_SIZE, 31.0))
 	_check("我方准星路径确实指向 overwatch 素材",
 		BattleFx.PLAYER_AIM_PATH.contains("overwatch"))
 	var player_markers: int = 0
