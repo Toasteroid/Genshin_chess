@@ -52,6 +52,9 @@ func _spawn():
 		_check("场景可加载", false)
 		return null
 	var scene = packed.instantiate()
+	# UI-12-B 的「准星等 1 秒」会把推进变成异步；测试里置 0 保持同步可断言，
+	# 「准星确实先出现」由 test_ui_battle_fx 的专门用例覆盖。
+	scene.enemy_aim_seconds = 0.0
 	get_root().add_child(scene)
 	_scenes.append(scene)
 	await process_frame
@@ -73,6 +76,20 @@ func _test_click_to_move(scene) -> void:
 	_check("当前是我方单位", actor != null and actor.side == UnitState.Side.PLAYER)
 	if actor == null:
 		return
+
+	# ---- UI-12-B 第 3 条：瞄准虚线（用开局就一定是「被掩体挡住」的那一对）
+	var blocked_target: UnitState = scene.scenario.unit_by_id(11)
+	if blocked_target != null:
+		scene._on_click(scene.grid.get_cell_of(blocked_target.unit_id))
+		_check("锁敌后拉出瞄准虚线", scene.board_view.has_aim_line())
+		_check("该目标被掩体挡住 -> 虚线上有红色段（%d 段）" % scene.board_view.aim_blocked_count(),
+			scene.board_view.aim_blocked_count() > 0)
+		scene._clear_selection()
+		_check("取消选中后虚线消失", not scene.board_view.has_aim_line())
+		# 恢复该单位的回合（清选中会把范围一起清掉，后面的移动用例还要用）
+		var restore: UnitState = scene.session.current_unit()
+		if restore != null and restore.side == UnitState.Side.PLAYER:
+			scene._begin_player_turn(restore)
 
 	# ---- UI-09 上方角色栏：头像 + 双条必须真的挂到当前单位上
 	_check("角色栏建出来了（头像 + 双条）",
@@ -161,6 +178,11 @@ func _test_click_to_fire(scene) -> void:
 	_check("信息面板显示选中目标", info_text.contains("选中目标"))
 	_check("信息面板显示开火预判", info_text.contains("开火预判"))
 	_check("信息面板始终显示当前角色", info_text.contains("当前角色"))
+	# UI-12-B 第 3 条：锁敌后有瞄准虚线，且阻挡段算得出来
+	_check("锁定敌人后出现瞄准虚线", scene.board_view.has_aim_line())
+	# 该目标可能是靠探身才合法的（LoS 被挡），也可能视线本来通 —— 这里只断言「有几段就是几段」，
+	# 「被掩体挡住时一定有红色段」由 _test_click_to_move 里那组专门用例保证。
+	_check("阻挡段数量是可读的非负值", scene.board_view.aim_blocked_count() >= 0)
 
 	# 关键：第二次点击必须是 **CONFIRM_TARGET**（不是 CLEAR）
 	var cell_occupant: int = scene.grid.get_occupant(cell)

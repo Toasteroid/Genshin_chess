@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_test_miss()
 	_test_lifetime()
 	_test_cap()
+	_test_enemy_aim()
 	_fx.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -86,6 +87,22 @@ func _test_cap() -> void:
 	_check("同时存在的飘字数量有上限（%d）" % BattleFx.MAX_POPUPS,
 		_fx.popup_count() <= BattleFx.MAX_POPUPS)
 	_fx.tick(3.0)
+
+
+## UI-12-B 第 4 条：敌方开火准星（素材是浅白 44×44，带暗色阴影）
+func _test_enemy_aim() -> void:
+	_check("初始没有准星", not _fx.has_enemy_aim())
+	var shown: bool = _fx.show_enemy_aim(Vector2(64, 64))
+	_check("能显示准星（素材存在）", shown)
+	_check("显示后 has_enemy_aim 为真", _fx.has_enemy_aim())
+	_fx.show_enemy_aim(Vector2(32, 32))
+	var markers: int = 0
+	for child: Node in _fx.get_children():
+		if child is BattleFx.EnemyAim:
+			markers += 1
+	_check("同一时刻只保留一个准星（实际 %d）" % markers, markers <= 1)
+	_fx.clear_enemy_aim()
+	_check("清除后 has_enemy_aim 为假", not _fx.has_enemy_aim())
 
 
 func _check(label: String, condition: bool) -> void:
