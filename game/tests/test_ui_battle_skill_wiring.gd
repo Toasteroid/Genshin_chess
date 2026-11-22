@@ -120,14 +120,23 @@ func _make_context() -> Dictionary:
 	return {"scenario": scenario, "session": session}
 
 
+## 推进到「**我方**单位等输入」为止。
+## 注意：行动轴现在完全由 MOTIVE 决定，开局第一个可能是敌方（例如狙击 MOTIVE 150），
+## 所以碰到敌方 WAITING_INPUT 要主动结束它的回合继续推进，否则会误判成「轮到我方」。
 func _advance_to_input(session: BattleSession) -> bool:
-	for _i: int in 200:
+	for _i: int in 400:
 		var state: int = session.advance()
 		session.drain_events()
-		if state == BattleSession.State.WAITING_INPUT:
-			return true
 		if state == BattleSession.State.BATTLE_OVER:
 			return false
+		if state != BattleSession.State.WAITING_INPUT:
+			continue
+		var unit: UnitState = session.current_unit()
+		if unit == null:
+			return false
+		if unit.side == UnitState.Side.PLAYER:
+			return true
+		session.end_turn()   # 敌方回合：交给 AI 的场合这里直接跳过
 	return false
 
 

@@ -153,8 +153,9 @@ func _ready() -> void:
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
 	print("[Innertest] 棋盘 %d×%d" % [grid.get_grid_size().x, grid.get_grid_size().y])
 
-	# ⑤ 推进到我方第一个可操作回合
-	_advance_until_player_turn()
+	# ⑤ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
+	if auto_advance:
+		_advance_until_player_turn()
 
 
 # ---------------------------------------------------------------- 输入
@@ -377,8 +378,22 @@ func _try_move(cell: Vector2i) -> void:
 
 # ---------------------------------------------------------------- 推进（表现层驱动）
 
+## 推进循环是否正在跑（测试需要等它停下来，避免手动调表现层的用例被插队）。
+var advance_busy: bool = false
+## 进场是否自动开跑推进循环。测试要「手动驱动表现层」时置 false，
+## 否则场景自己的推进会插进来，污染展示顺序（踩过一次）。
+var auto_advance: bool = true
+
+
 ## 一直推进到「轮到某个我方单位且等输入」为止；期间 AI 单位自己行动。
+## 外层包一层 `advance_busy`，让测试能可靠地「等推进结束」。
 func _advance_until_player_turn() -> void:
+	advance_busy = true
+	await _advance_until_player_turn_impl()
+	advance_busy = false
+
+
+func _advance_until_player_turn_impl() -> void:
 	for _i: int in 800:
 		var state: int = session.advance()
 		await _play_events()

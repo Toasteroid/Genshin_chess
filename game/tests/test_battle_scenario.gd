@@ -107,7 +107,39 @@ func _test_session_start() -> void:
 	var session: BattleSession = scenario.make_session()
 	_check("会话开局未结束", session != null and not session.is_over())
 	_check("大回合从 1 开始", session.round_number() == 1)
-	_check("行动轴第一位是 MOTIVE 最高的我方单位（130）", session.current_unit().unit_id == 1)
+	# 注意：`session.current_unit()` 要等 `advance()` 之后才有值；开局看行动轴要用 TurnManager。
+	# （这里原来写成 current_unit().unit_id，触发了 null 访问，导致本函数后面的断言全被跳过）
+	_check("行动轴第一位是 MOTIVE 最高的我方单位（130）",
+		session.turn_manager.current_id() == 1)
+
+	# 2026-11-21 用户报「Vesna 主动性最高却不是先手」：arena 里其实被 level1_override 盖掉了。
+	# 这条用例锁死「行动轴完全由各单位配置里的 MOTIVE 决定」。
+	var arena: BattleScenario = BattleScenario.from_json(
+		"res://data/battles/skirmish_3v3_arena.json", _balance, _registry)
+	if arena != null and not arena.has_errors():
+		var arena_session: BattleSession = BattleSession.new()
+		arena_session.setup(arena.grid, arena.units, _balance, DeterministicRng.new(9))
+		arena_session.begin()
+		var expected: Array = []
+		for unit: UnitState in arena.units:
+			expected.append({
+				"id": unit.unit_id,
+				"motive": unit.attributes.get_final(AttributeSet.MOTIVE),
+				"player": unit.side == UnitState.Side.PLAYER,
+			})
+		expected.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if not is_equal_approx(float(a["motive"]), float(b["motive"])):
+				return float(a["motive"]) > float(b["motive"])
+			if bool(a["player"]) != bool(b["player"]):
+				return bool(a["player"])
+			return int(a["id"]) < int(b["id"]))
+		var expected_ids: Array[int] = []
+		for entry: Dictionary in expected:
+			expected_ids.append(int(entry["id"]))
+		var axis: Array[int] = arena_session.turn_manager.action_axis()
+		_check("arena 的行动轴 = 按各单位配置的 MOTIVE 排序（%s vs %s）" % [str(axis), str(expected_ids)],
+			axis == expected_ids)
+		_check("MOTIVE 最高者先手（u12 = 150）", axis.size() > 0 and axis[0] == 12)
 	var state: int = session.advance()
 	_check("推进后阻塞在单位回合处", state == BattleSession.State.WAITING_INPUT)
 	_check("随机流已注入会话", session.rng != null)

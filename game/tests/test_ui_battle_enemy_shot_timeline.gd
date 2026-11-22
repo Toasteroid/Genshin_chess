@@ -26,11 +26,15 @@ func _run() -> void:
 	print("=== 敌方开火的表现时间轴 ===")
 	var packed: PackedScene = load(SCENE_PATH)
 	_scene = packed.instantiate()
-	_scene.pacing_enabled = true
+	# 本套用例手动驱动表现层：关掉自动推进，避免场景自己的推进插队
+	_scene.auto_advance = false
 	_scene.enemy_aim_seconds = 0.06
 	_scene.enemy_aim_line_delay = 0.02
 	get_root().add_child(_scene)
 	await process_frame
+	_check("场景没有自动推进（本用例手动驱动）", not _scene.advance_busy)
+	# 手动把会话推进一步，让 session.current_unit() 有值（场景的推进会插队，所以自己推）
+	_advance_session_to_side(UnitState.Side.ENEMY)
 	await _test_sync_is_awaited()
 	await _test_move_before_aim()
 	await _test_sequence()
@@ -112,6 +116,19 @@ func _test_move_before_aim() -> void:
 		view.snap_to(BoardInteraction.cell_center(from_cell))
 
 
+## 直接推进会话（不经过场景的推进循环），直到当前行动方是指定阵营。
+func _advance_session_to_side(side: int) -> void:
+	var session: BattleSession = _scene.session
+	for _i: int in 400:
+		var unit: UnitState = session.current_unit()
+		if unit != null and unit.side == side:
+			return
+		var state: int = session.advance()
+		session.drain_events()
+		if state == BattleSession.State.BATTLE_OVER:
+			return
+
+
 ## 找第一个我方单位（顺序稳定）。
 func _first_player_unit() -> UnitState:
 	for unit: UnitState in _scene.scenario.units:
@@ -176,6 +193,7 @@ func _test_player_shot_sequence() -> void:
 	_check("场景里有敌方单位可作我方目标", target != null)
 	if target == null:
 		return
+	_advance_session_to_side(UnitState.Side.PLAYER)
 	_scene.presentation_log.clear()
 	await _scene._present_player_shot(target)
 	var log: Array = _scene.presentation_log
