@@ -1580,12 +1580,61 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 
 ### M6 · 缺失的技能（都要动 core，开工前先登记依赖边）
 
+> **开工资格登记（2026-11-21，用户批准 UI-20/21/22 一起做）**
+>
+> | 新增/改动 | 依赖方向 | 反向边 |
+> |---|---|---|
+> | `core/crouch_action.gd`（新） | `core` → `systems/combat`（`HediffDefinition`）、`shared` | 无 |
+> | `core/assist_retreat_action.gd`（新） | `core` → `shared`（`BoardMetrics`）；只调 `UnitState.evacuate()` | 无 |
+> | `ui/battle/skill_catalog.gd` | `ui` → `core`（只读 `UnitState`） | 无 |
+> | `ui/battle/battle_scene_innertest.gd` | `ui` → `core` | 无 |
+> | 副武器开火 | **不动 core**：`AttackAction` 已支持 `p_cost`，只是传 `ApEconomy.minor_action_cost()` | 无 |
+>
+> 状态所有者不变：蹲伏 Hediff 仍由 `UnitState` 持有，撤退仍走 `UnitState.evacuate()`。
+
+
 | # | 任务 | 规则依据 | 现状 |
 |---|---|---|---|
-| UI-20 | 蹲伏 `CrouchAction` | R-26 | Hediff 数据已有（`crouch_shield.json` / `crouch_other.json`），**缺 Action** |
-| UI-21 | 协助撤退 `AssistRetreatAction` | R-17 | 只有规则文字；注意「永久离场但算存活」与 R-18 的区别 |
-| UI-22 | 副武器开火 | R-27 | 数据通道已有（`BattleScenario.side_weapon_of()`），缺「1 AP、不结束回合」的开火路径 |
+| UI-20 | 蹲伏 `CrouchAction` ✅ **已完成（2026-11-21）** | R-26 | 见下方「M6 交付」 |
+| UI-21 | 协助撤退 `AssistRetreatAction` ✅ **已完成（2026-11-21）** | R-17 | 见下方「M6 交付」 |
+| UI-22 | 副武器开火 ✅ **已完成（2026-11-21）** | R-27 | 见下方「M6 交付」 |
 | UI-23 | 角色独有元素技能 | — | 图标 14 张已就位；**阻塞于 T-107**（技能修改三级属性的数据通道），且需要给 `data/units/*.json` 加 `element` 字段（见 §8 未决 3） |
+
+### M6 交付（UI-20 / 21 / 22，2026-11-21 一次做完并合并验收）
+
+| 技能 | 交付物 | 关键点 |
+|---|---|---|
+| 蹲伏 | `core/crouch_action.gd` + `SkillCommit.build_crouch()` | 全 AP + 结束回合；用哪份 Hediff 由 `CrouchAction.hediff_id_for(weapon)` 决定（主武器带 `shield` 特效 → `crouch_shield`，否则 `crouch_other`，**数值仍写在 data/hediffs**）；顺手清燃烧（`clear_hediffs_by_crouch`）；已蹲着拒绝且不白花 AP |
+| 协助撤退 | `core/assist_retreat_action.gd` + `SkillCommit.build_assist_retreat()` | 目标必须**相邻 8 格内 + 同阵营 + 倒地**；走 `UnitState.evacuate()`（永久离场、算存活、不倒地不算死亡）；发 `UNIT_EVACUATED` |
+| 副武器开火 | 无新 Action | `AttackAction` 早已支持 `p_cost`，只是传 `ApEconomy.minor_action_cost()`（1 AP、不结束回合）。场景 `SUB_FIRE` 走 `_try_attack_selected(side_weapon, cost)` |
+
+**技能栏状态**：`SkillCatalog` 里三项从 `implemented=false` 改为 true，并补上可用性规则：
+副武器（有远程副武器 + 有弹药）、蹲伏（AP≥1 且未蹲伏）、协助撤退（AP≥1，目标合法性由场景判并给 HUD 提示）。
+`implemented_count()` 由 7 变为 **10**。
+
+**验收（合并套件 `test_battle_skills.gd`，33 项）**：
+- 蹲伏：Hediff 选择（弓/无武器 → `crouch_other`）、AP 清零、`ACTION_END` 插入点、DEF 3→13、重复蹲伏被拒且不扣 AP、AP=0 被拒；
+- 协助撤退：成功后 `is_retreating` 且不倒地不死亡、协助者 AP 清零、发 `UNIT_EVACUATED`；**不相邻 / 目标未倒地 / 敌对目标 / AP=0 四种拒绝**各一条；
+- 副武器：`minor_action_cost()` = 1 AP 且不结束回合、`ap_after(2)=1`、AP=1 仍可买、AP=0 不可买、能算出合法预判。
+
+**场景级（`test_ui_battle_scene_flow`，79 项）**：Hediff 表已加载；点蹲伏后真的进入蹲伏、DEF 变高、AP 清零；附近没有倒地队友时点协助撤退只提示不崩；
+没有副武器时副武器按钮**隐藏**；满弹匣的换弹按钮「可见但置灰」且 tooltip 说明原因（A-27 的样本换成了换弹）。
+
+**手动检测卡**：
+
+| # | 操作 | 预期 |
+|---|---|---|
+| 1 | 点蹲伏 | 按钮变灰（已在蹲伏）、AP 归零、回合结束、信息面板 DEF +10 |
+| 2 | 再点蹲伏 | 提示「已经在蹲伏」，不扣 AP |
+| 3 | 给单位配一把副武器后点副武器射击 | 需要先选目标；开火后 **AP 只少 1、回合不结束**（还能再走一步） |
+| 4 | 没有倒地队友时点协助撤退 | HUD 提示「相邻 8 格内没有倒地的队友」，不扣 AP |
+| 5 | 把队友打到倒地、站到旁边点协助撤退 | 队友**永久离场**（消失）、协助者 AP 归零、回合结束 |
+| 6 | **反例**：对站着（未倒地）的队友点协助撤退 | 提示目标没倒地，不扣 AP |
+
+**已知边界**：
+- 蹲伏的「期间不能攻击/监视/移动」靠「AP=0 自动结束回合」实现（XCOM 口径一致）；
+- 协助撤退只找**第一个**相邻倒地队友（多目标时不做选择 UI）；
+- 副武器需要有副武器数据才能验（当前 6 人 `side_weapon` 全为 null，按钮是**隐藏**状态）。
 
 ### UI-00 · 资源引用守护 ✅ **已完成（2026-11-21）** · P1
 

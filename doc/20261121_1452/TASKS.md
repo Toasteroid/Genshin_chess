@@ -101,6 +101,7 @@
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
 | D-954 | **真凶：红段算法误报**（上一轮 D-952 修的是另一半） | 红段旧实现用「线段与所有格子矩形求交」，会把只擦到角的格子算成阻挡；真实地形 25440 对里误报 **2398 对（9.4%）** → 「LoS 通却显示红线却打中」。改为只统计 `CombatLineOfSight.cells_between()` 经过的格子；加不变量测试 + 场景自检告警 | 26→29 | ✅ |
 | D-952 | **修：「红线却打中」** | 不是逻辑 bug：R-46 探身会换判定位置。问题在表现层从**站位**画线 → 显示受阻。新增 `aim_line_origin()`：探身时从 `judgement_cell` 出发，并画探身箭头；敌我双方的「开火线条」都改用它 | +4 | ✅ |
+| D-967 | **UI-20/21/22 三技能一起上线** | 蹲伏 `CrouchAction`（全 AP+结束回合、按 `shield` 特效选 Hediff、清燃烧）、协助撤退 `AssistRetreatAction`（相邻+倒地+同阵营→`evacuate()`）、副武器开火（复用 `AttackAction` 的 `p_cost`，1 AP 不结束回合）；`SkillCatalog` 三项转正，implemented 7→**10** | +33 +5 | ✅ |
 | D-966 | **测试侧一并修：格缓存一致性** | 新增 `tests/support/grid_place.gd`（落格+同步 / 一致性检查）；两个场景测试改用 `GridPlace.move_unit` 并加「0 格不一致」断言；新增 `test_battle_test_support.gd`（14 项）验证守卫**能抓到**过期缓存 | +14 | ✅ |
 | D-965 | **修：悔棋后那格不可再走** | 悔棋直接改 `GridState` 未同步 `BattlePathfinder` 的 AStar 固体缓存 → 刚离开那格仍算被占。新增 `MoveCommit.build_undo()` 统一「落格 + sync_cells」；断言 +3（落点不再 solid、回到可移动范围、还能重新走过去） | +3 | ✅ |
 | D-963 | **悔棋（UI-24）** | 新增 `core/undo_move_action.gd`（放回原格+还原 AP，一步完成、不开放插队）与 `ui/battle/undo_button.gd`（36×36，A-27 不用 disabled）；场景记录上一步移动、`can_undo()` 只在「同一个人 + 还有 AP + 仍站在落点」时成立 | 22 | ✅ |
