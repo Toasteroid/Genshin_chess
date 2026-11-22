@@ -1,13 +1,14 @@
 # TASKS.md — 任务看板
 
-> 更新时间：**2026-11-22（第五轮：战斗界面收口 + 规则修订）**
+> 更新时间：**2026-11-22 19:55（第六轮：文档对齐 + 技术债立项）**
 > 状态定义：
 > - **DONE** — 已完成且通过验证
 > - **DOING** — 正在进行
 > - **TODO** — 已确认要做，未开始
 > - **BLOCKED** — 被某个未决问题卡住（必须写明卡在哪）
 >
-> 当前：**DOING = 素材接入（UI-15 / UI-18 / UI-19）**；UI-01~UI-14 + UI-20/21/22/24 全部 DONE。
+> 当前：**DOING = UI-16b 多格障碍占地声明（A-31，方案 B）**；UI-01~UI-14 + UI-20/21/22/24 全部 DONE。
+> 技术债：**TECH-01 战斗场景脚本拆分**（A-32）已立项，排在 UI-16b 之后。
 > 拆解与验收口径见 **[doc/战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md)**。
 >
 > **战斗界面完成度速查（详见 TASKS_BATTLE 顶部）**：
@@ -15,8 +16,8 @@
 > UI-07 技能栏接线 · UI-08 技能行动 · UI-09 上方角色栏 · UI-10 右方信息面板 · UI-11 数值来源 ·
 > UI-12 飘字反馈（+B/C 描边/虚线/准星）· UI-13 行动轴 · UI-14 回合横幅 · UI-20 蹲伏 · UI-21 协助撤退 ·
 > UI-22 副武器开火 · UI-24 悔棋。
-> ❌ UI-15 地形 32×32 · UI-16 掩体切分（阻塞）· UI-17 小人分层 · UI-18 子弹贴图 · UI-19 状态图标 ·
-> UI-23 元素技能（阻塞 T-107，用户定「最后做」）。
+> ❌ UI-15 地形 32×32 · UI-16 **切分已完成**（剩余 **UI-16b 占地声明**）· UI-17 小人分层 ·
+> UI-18 子弹贴图 · UI-19 状态图标 · UI-23 元素技能（阻塞 T-107，用户定「最后做」）。
 > 上游需求：[玩家操控UI.md](../玩家操控UI.md)；
 > 布局准绳：[CONVENTIONS.md §4.2](CONVENTIONS.md) + **A-26**。
 
@@ -146,7 +147,7 @@
 |---|---|---|---|
 | **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle_scene_innertest.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
 | T-002a | 手绘地图 → 逻辑棋盘 | ✅ 完成 | `TileMapBoardBuilder`：TileMapLayer 一次性读成 GridState（贴图名映射 + 负坐标平移），`test_battle_board_builder` 18 项 |
-| T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（defeat），单位/血条/倒地/阵亡/HUD 均可见 |
+| T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（**victory**，2026-11-22 复测；第二轮历史记录为 defeat），单位/血条/倒地/阵亡/HUD 均可见 |
 
 ---
 
@@ -154,6 +155,7 @@
 
 | # | 任务 | 优先级 | 说明 |
 |---|---|---|---|
+| **TECH-01** | **战斗场景脚本拆分（通用 / 剧本分层）** | **高** | `battle_scene_innertest.gd` 实测 **1169 行**（AGENTS §8.6 红线 ×约 4），同时承担装配/输入/意图提交/事件播放/视图同步/HUD/悔棋/关卡特有内容。口径见 **A-32**：纯搬移零行为变更、每抽一个模块回归 `test_ui_battle_scene_flow.gd`、目标 ≤250 行 |
 | T-003 | **叙事系统（台词气泡）** | 中 | 订阅 `LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；触发条件进配置。开工前需定「订阅 BattleEvent 还是新增 EventBus」 |
 | T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**真正产生 | 中 | 目前 `BattleEvent.Kind.DAMAGE_DEALT` 会发事件，但同名的 `InterruptContext.Point.*` **插入点**仍只有常量预留 |
 | T-102 | 剧情化敌人撤退 | 低 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘寻路；不计战功、不算击杀 |
@@ -178,6 +180,13 @@
 | G-2 | 换弹没有 Action（只有 `reload_cost` 与 `WeaponState.reload()`） | ✅ 已修（D-903） |
 | G-3 | `TurnManager.maybe_auto_end_turn()` 是死代码 | ✅ 已删（D-903） |
 | G-4 | 倒地倒计时从未 roll（`enter_downed` 只有测试在调用，倒地者永远停在倒计时 0） | ✅ 已修（D-906） |
+
+**已立项、未修**（2026-11-22 第六轮）：
+
+| 编号 | 问题 | 状态 |
+|---|---|---|
+| TECH-01 | `battle_scene_innertest.gd` **1169 行**，装配/输入/播放/悔棋全塞在一个脚本（AGENTS §8.6） | ⏳ 已立项（A-32），排在 UI-16b 之后 |
+| UI-16b | 多格障碍没有占地声明，32×96 被当成 1×1 画与判定 | ⏳ 已立项（A-31，方案 B） |
 
 ---
 

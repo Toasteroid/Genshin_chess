@@ -219,11 +219,11 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 目录 | 现状 | 职责 |
 |---|---|---|
 | `scripts/shared/` | 3 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量 |
-| `scripts/systems/combat/` | 14 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性 |
+| `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
-| `scripts/core/` | 25 个战斗文件 + 2 个既有文件 | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配 |
+| `scripts/core/` | 28 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
-| `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
+| `scripts/ui/` | 既有 8 个 + `ui/battle/` **31 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
 | `tests/` | 42 个文件 | headless 断言套件（1560 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
@@ -231,7 +231,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
 | `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
 | `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
-| `data/units/` | `layla.json` | 单位配置示例 |
+| `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config |
 | `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地最小可用版（T-002 进行中） |
 
 **战斗场景（`scenes/battle/battle_3v3.tscn`）已引用 `ui/battle/*` 脚本**，
@@ -322,6 +322,8 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 没有叙事系统 | `LINE_TRIGGER` 事件没有消费者 | ⏳ T-003 |
 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
 | BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
+| **多格障碍没有占地声明**（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ⏳ **UI-16b**（A-31，方案 B 切分） |
+| **`battle_scene_innertest.gd` 1169 行**（装配/输入/播放/悔棋混在一个脚本） | 改一处牵一片，违反 AGENTS §8.6 | ⏳ **TECH-01**（A-32，已立项） |
 
 ---
 

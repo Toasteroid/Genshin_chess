@@ -14,7 +14,7 @@ Genshin_chess/
 │   ├── 战棋战斗机制.md         ← 原始设计（只读参考）
 │   ├── 玩家操控UI.md           ← 战斗界面需求（第四轮上游）
 │   ├── 战斗部分专题/           ← TASKS_BATTLE.md（战斗界面拆解）
-│   └── 20261121_1452/         ← 最新阶段快照（本文档所在目录）
+│   └── 20261122_1915/         ← 最新阶段快照（本文档所在目录）
 ├── backgrounds/ textures/     ← 外部资源源目录，Agent 不得写入
 ├── cosplay_appreal/           ← 外部美术皮肤，Agent 不得写入
 ├── fonts/ musics/
@@ -34,7 +34,7 @@ Genshin_chess/
     ├── scenes/
     │   ├── ui/                ← 欢迎页 / 首页 / 存档页 / 设置页
     │   └── battle/            ← battle_3v3.tscn（战斗演示）/ tilemap_lab.tscn（手绘实验）
-    └── tests/                 ← headless 断言套件（18 个套件）
+    └── tests/                 ← headless 断言套件（42 个套件 / 1560 项断言）
 ```
 
 ### 放文件的判断顺序
@@ -445,6 +445,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 |---|---|
 | 棋盘格 | **32×32 像素** |
 | 地表材质图片 | **32×32 像素**（压到与格子同尺寸，1:1 无缩放） |
+| 多格障碍 | 处理后尺寸必须是 **32 的整数倍**，且**占格数要显式声明**（32×64=1×2、**32×96=1×3**、96×32=3×1、64×64=2×2）；声明只放在数据表里，见 **A-31** / TASKS_BATTLE §3.4 |
 | TileSet `tile_size` | 32×32 |
 | AtlasSource `texture_region_size` | 与**你要的那一格**在图上的尺寸一致 |
 | TileMapLayer `Texture Filter` | 需求锐利时设 **Nearest** |
