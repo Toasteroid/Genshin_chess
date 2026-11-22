@@ -439,15 +439,14 @@ func _try_undo() -> void:
 	var from_cell: Vector2i = _undo_record["from_cell"]
 	var to_cell: Vector2i = _undo_record["to_cell"]
 	var ap_before: int = int(_undo_record["ap_before"])
-	var action: UndoMoveAction = UndoMoveAction.new(
-		unit_id, from_cell, to_cell, ap_before,
-		func(id: int, target_cell: Vector2i, _unused: Vector2i) -> void:
-			grid.remove_unit(id)
-			grid.place_unit(id, target_cell),
-		func(id: int, value: int) -> void:
-			var unit: UnitState = scenario.unit_by_id(id)
-			if unit != null:
-				unit.set_ap(value))
+	var unit: UnitState = scenario.unit_by_id(unit_id)
+	# 走 MoveCommit：落格与寻路拓扑同步只有那一个入口（否则悔棋后那格不可再走）
+	var action: UndoMoveAction = MoveCommit.build_undo(
+		unit, from_cell, to_cell, ap_before, grid, pathfinder)
+	if action == null:
+		_set_hud("悔棋失败：单位不在了")
+		_refresh_undo_button()
+		return
 	_undo_record = {}
 	player_source.push_action(action)
 	_clear_selection()

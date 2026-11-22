@@ -86,6 +86,17 @@ func _run() -> void:
 		actor.get_ap() == ap_before)
 	_check("同一步不能连悔两次（记录已清）", not scene.can_undo())
 
+	# 回归：悔棋后「刚走过的那一格」必须重新回到可移动范围（用户 2026-11-21 报的 bug）。
+	# 根因：悔棋直接改 grid 而没同步 BattlePathfinder 的 AStar 固体缓存，
+	# 那格仍被当成有人占着 -> 被排除在范围外。
+	_check("悔棋后寻路器认为落点已空（不再 solid）",
+		not scene.pathfinder.is_cell_solid(dest))
+	_check("悔棋后「刚走过的那格」重新出现在可移动范围里",
+		scene.board_view.has_range_cell(dest))
+	var path_back: Array[Vector2i] = scene.pathfinder.find_path(from_cell, dest)
+	_check("悔棋后还能重新走到那一格（路径非空，%d 步）" % path_back.size(),
+		not path_back.is_empty())
+
 	# 反例：冲刺走完全部 AP -> 自动结束回合 -> 不能悔棋
 	var all_ap_cells: Array[Vector2i] = scene.move_range.cells_of_tier(MoveRange.Tier.ALL_AP)
 	var dash_dest: Vector2i = _farthest(all_ap_cells, from_cell)
