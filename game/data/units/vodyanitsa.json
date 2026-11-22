@@ -10,16 +10,16 @@
   "avatar": "Vodyanitsa-support",
 
   "level1": {
-    "HP": 90,
-    "SPEED": 5,
-    "SHOOT": 0.95,
-    "STRIKE": 0.55,
+    "HP": 14,
+    "SPEED": 4,
+    "SHOOT": 0.76,
+    "STRIKE": 0.70,
     "WILL": 40,
-    "MOTIVE": 110
+    "MOTIVE": 93
   },
 
   "level2": {
-    "DEF": 3,
+    "DEF": 6,
     "SHOOT_DIM": 0.0,
     "STRIKE_DIM": 0.0,
     "ARMOR": 0,

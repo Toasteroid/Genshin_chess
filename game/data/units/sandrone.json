@@ -10,16 +10,16 @@
   "avatar": "Sandrone-strike",
 
   "level1": {
-    "HP": 90,
+    "HP": 13,
     "SPEED": 5,
-    "SHOOT": 0.95,
-    "STRIKE": 0.55,
+    "SHOOT": 0.94,
+    "STRIKE": 0.98,
     "WILL": 40,
-    "MOTIVE": 110
+    "MOTIVE": 130
   },
 
   "level2": {
-    "DEF": 3,
+    "DEF": 11,
     "SHOOT_DIM": 0.0,
     "STRIKE_DIM": 0.0,
     "ARMOR": 0,

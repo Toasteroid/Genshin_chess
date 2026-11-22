@@ -10,16 +10,16 @@
   "avatar": "Linnea-support",
 
   "level1": {
-    "HP": 90,
+    "HP": 12,
     "SPEED": 5,
-    "SHOOT": 0.95,
-    "STRIKE": 0.55,
-    "WILL": 40,
-    "MOTIVE": 110
+    "SHOOT": 0.87,
+    "STRIKE": 0.91,
+    "WILL": 38,
+    "MOTIVE": 135
   },
 
   "level2": {
-    "DEF": 3,
+    "DEF": 6,
     "SHOOT_DIM": 0.0,
     "STRIKE_DIM": 0.0,
     "ARMOR": 0,

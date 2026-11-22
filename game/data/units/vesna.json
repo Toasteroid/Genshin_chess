@@ -10,16 +10,16 @@
   "avatar": "Vesna-strike",
 
   "level1": {
-    "HP": 90,
-    "SPEED": 5,
-    "SHOOT": 0.95,
-    "STRIKE": 0.55,
-    "WILL": 40,
-    "MOTIVE": 110
+    "HP": 9,
+    "SPEED": 7,
+    "SHOOT": 0.89,
+    "STRIKE": 0.89,
+    "WILL": 34,
+    "MOTIVE": 150
   },
 
   "level2": {
-    "DEF": 3,
+    "DEF": 11,
     "SHOOT_DIM": 0.0,
     "STRIKE_DIM": 0.0,
     "ARMOR": 0,

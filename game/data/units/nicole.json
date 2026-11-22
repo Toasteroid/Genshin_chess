@@ -10,16 +10,16 @@
   "avatar": "Nicole-shield",
 
   "level1": {
-    "HP": 90,
-    "SPEED": 5,
-    "SHOOT": 0.95,
-    "STRIKE": 0.55,
-    "WILL": 40,
-    "MOTIVE": 110
+    "HP": 15,
+    "SPEED": 4,
+    "SHOOT": 0.71,
+    "STRIKE": 0.78,
+    "WILL": 45,
+    "MOTIVE": 83
   },
 
   "level2": {
-    "DEF": 3,
+    "DEF": 14,
     "SHOOT_DIM": 0.0,
     "STRIKE_DIM": 0.0,
     "ARMOR": 0,
