@@ -46,7 +46,7 @@ text = "TopBar｜上方当前操控角色栏（玩家操控UI.md 1.1 ／ UI-09�
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_top = 200.0
-offset_right = 210.0
+offset_right = 205.0
 offset_bottom = -124.0
 
 [node name="Hint" type="Label" parent="BattleHUD/TurnOrderBar" unique_id=1987683236]

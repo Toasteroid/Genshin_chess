@@ -51,6 +51,8 @@ const VITALS_WIDTH: float = 360.0
 var hero_portrait: HeroPortrait = null
 ## 右方信息面板（UI-10）
 var info_panel: BattleInfoPanel = null
+## 左方行动轴（UI-13）
+var turn_order_bar: TurnOrderBar = null
 ## 战斗反馈层（UI-12）：伤害/破甲/倒地飘字
 var fx: BattleFx = null
 var fx_layer: Node2D = null
@@ -101,6 +103,9 @@ func _ready() -> void:
 
 	# 战斗反馈层（UI-12）：挂在 FxLayer 下
 	_build_fx()
+
+	# 左方行动轴（UI-13）
+	_build_turn_order_bar()
 
 	# 技能栏：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）
 	skill_panel = get_node_or_null(^"BattleHUD/SkillBar") as Control
@@ -555,6 +560,9 @@ func _begin_player_turn(actor: UnitState) -> void:
 func _play_events() -> void:
 	for event: BattleEvent in session.drain_events():
 		match event.kind:
+			BattleEvent.Kind.ROUND_START, BattleEvent.Kind.ROUND_END, \
+			BattleEvent.Kind.TURN_START, BattleEvent.Kind.TURN_END:
+				_refresh_turn_order_bar()
 			BattleEvent.Kind.MOVED:
 				# 关键：等走位动画播完，再处理同一批里的后续事件
 				await _move_view(event.unit_id)
@@ -697,6 +705,31 @@ func _build_top_bar() -> void:
 	var hint: Control = get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
 	if hint != null:
 		hint.offset_left = 12.0 + avatar_side + VITALS_WIDTH + 8.0
+
+
+## 左方行动轴：铺满 TurnOrderBar 面板内部（占位 Hint 隐藏）。
+func _build_turn_order_bar() -> void:
+	var panel: Control = get_node_or_null(^"BattleHUD/TurnOrderBar") as Control
+	if panel == null:
+		return
+	var placeholder: Control = get_node_or_null(^"BattleHUD/TurnOrderBar/Hint") as Control
+	if placeholder != null:
+		placeholder.visible = false
+	turn_order_bar = TurnOrderBar.new()
+	turn_order_bar.name = "TurnOrderContent"
+	turn_order_bar.anchor_left = 0.0
+	turn_order_bar.anchor_top = 0.0
+	turn_order_bar.anchor_right = 1.0
+	turn_order_bar.anchor_bottom = 1.0
+	turn_order_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(turn_order_bar)
+	turn_order_bar.configure(session, scenario)
+
+
+## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。
+func _refresh_turn_order_bar() -> void:
+	if turn_order_bar != null:
+		turn_order_bar.configure(session, scenario)
 
 
 ## 战斗反馈层：挂在 FxLayer 下，消费事件播飘字（不改任何战斗状态）。
