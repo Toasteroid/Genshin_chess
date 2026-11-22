@@ -17,7 +17,15 @@ const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
 ## 最多同时存在的飘字数量（多余的直接丢弃，避免刷屏卡顿）
 const MAX_POPUPS: int = 24
 
+## 敌方开火准星（UI-12-B 第 4 条）：素材是浅白 44×44，必须带暗色阴影才在浅色地形上可见
+const ENEMY_AIM_PATH: String = "res://assets/ui/button/enemy_aim.png"
+const ENEMY_AIM_SIZE: float = 48.0
+const ENEMY_AIM_SHADOW_OFFSET: Vector2 = Vector2(1.5, 1.5)
+const ENEMY_AIM_SHADOW_COLOR: Color = Color(0.05, 0.05, 0.08, 0.85)
+
 var _popups: Array[DamagePopup] = []
+var _aim: Node2D = null
+var _aim_texture: Texture2D = null
 
 
 ## 处理一个战斗事件。返回 true 表示这次事件产生了可见反馈。
@@ -46,6 +54,39 @@ func handle_event(kind: int, amount: float, world_pos: Vector2) -> bool:
 			return true
 		_:
 			return false
+
+
+## 在我方单位身上显示「被瞄准」准星（敌方开火前调用）。同一时刻只保留一个。
+## 返回是否真的显示了（素材缺失时返回 false，方便测试与降级）。
+func show_enemy_aim(world_pos: Vector2) -> bool:
+	clear_enemy_aim()
+	if _aim_texture == null:
+		if not ResourceLoader.exists(ENEMY_AIM_PATH):
+			return false
+		_aim_texture = load(ENEMY_AIM_PATH) as Texture2D
+	if _aim_texture == null:
+		return false
+	var marker: EnemyAim = EnemyAim.new()
+	marker.texture = _aim_texture
+	marker.size = ENEMY_AIM_SIZE
+	marker.shadow_offset = ENEMY_AIM_SHADOW_OFFSET
+	marker.shadow_color = ENEMY_AIM_SHADOW_COLOR
+	marker.position = world_pos
+	add_child(marker)
+	_aim = marker
+	return true
+
+
+func clear_enemy_aim() -> void:
+	if _aim != null and is_instance_valid(_aim):
+		# 先摘下来再 queue_free：否则本帧里它仍算子节点，「同一时刻只有一个准星」就不成立
+		remove_child(_aim)
+		_aim.queue_free()
+	_aim = null
+
+
+func has_enemy_aim() -> bool:
+	return _aim != null and is_instance_valid(_aim)
 
 
 ## 明确打空（本次开火没有任何命中）。
@@ -104,3 +145,23 @@ func _spawn(text: String, color: Color, world_pos: Vector2) -> void:
 	popup.position = world_pos + Vector2(0.0, -14.0)
 	add_child(popup)
 	_popups.append(popup)
+
+## 敌方准星：素材本身是浅白细线，先画一层暗色（放大一点点做阴影）再画原图，
+## 保证在浅灰掩体/沙地这类浅色地形上也看得清。
+class EnemyAim extends Node2D:
+	var texture: Texture2D = null
+	var size: float = 48.0
+	var shadow_offset: Vector2 = Vector2(1.5, 1.5)
+	var shadow_color: Color = Color(0.05, 0.05, 0.08, 0.85)
+	const SHADOW_SCALE: float = 1.08
+
+	func _draw() -> void:
+		if texture == null:
+			return
+		var half: float = size * 0.5
+		var shadow_size: float = size * SHADOW_SCALE
+		var shadow_half: float = shadow_size * 0.5
+		draw_texture_rect(texture,
+			Rect2(Vector2(-shadow_half, -shadow_half) + shadow_offset, Vector2(shadow_size, shadow_size)),
+			false, shadow_color)
+		draw_texture_rect(texture, Rect2(Vector2(-half, -half), Vector2(size, size)), false)

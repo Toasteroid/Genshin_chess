@@ -54,6 +54,9 @@ var info_panel: BattleInfoPanel = null
 ## 战斗反馈层（UI-12）：伤害/破甲/倒地飘字
 var fx: BattleFx = null
 var fx_layer: Node2D = null
+## UI-12-B：敌方开火前准星停留时间（秒）。玩家要求「先出准星，等 1 秒再结算」。
+## 测试会把它置 0 让推进保持同步（便于断言），游戏里用 1.0。
+var enemy_aim_seconds: float = 1.0
 var vitals_bars: VitalsBars = null
 var top_bar: Control = null
 
@@ -383,7 +386,29 @@ func _advance_until_player_turn() -> void:
 		# 敌方：AI 行动，没提交就结束回合
 		if not ai_source.submit_next(session, scenario, pathfinder):
 			session.end_turn()
+			continue
+		# UI-12-B 第 4 条：**先出准星、等 1 秒、再结算**。
+		# 注意：行动此刻已 submit 但**尚未 advance**，所以这 1 秒是真正的「开火前」。
+		await _present_enemy_shot()
+		continue
 	_set_hud("推进步数超限（疑似死循环）")
+
+
+## 敌方开火前：在被瞄准的我方单位身上显示准星，停留 `enemy_aim_seconds` 秒。
+## 只有「AI 刚提交的是 ATTACK」才播；其它行动（移动/监视/换弹）直接返回。
+## `enemy_aim_seconds <= 0` 时整段跳过且**不 await** —— 测试靠这个保持同步推进。
+func _present_enemy_shot() -> void:
+	if enemy_aim_seconds <= 0.0 or fx == null or ai_source == null:
+		return
+	var decision: AiDecision = ai_source.last_decision
+	if decision == null or decision.kind != AiDecision.Kind.ATTACK:
+		return
+	var target_id: int = decision.target_unit_id
+	if not fx.show_enemy_aim(_world_pos_of(target_id)):
+		return
+	await get_tree().create_timer(enemy_aim_seconds).timeout
+	if fx != null:
+		fx.clear_enemy_aim()
 
 
 ## 我方回合开始：自动选中当前单位并算出行棋范围（F6 打开就能看到范围）。
@@ -474,6 +499,17 @@ func _sync_view() -> void:
 	board_view.set_move_range(move_range if show_range else null)
 	board_view.set_selected(_cell_of_unit(selection.selected_unit_id))
 	board_view.set_target(_cell_of_unit(selection.target_unit_id))
+	# UI-12-B：锁着敌人时拉一条瞄准虚线（起点=我方实际站位），阻挡段交给几何层算
+	var from_cell: Vector2i = _cell_of_unit(selection.selected_unit_id)
+	var to_cell: Vector2i = _cell_of_unit(selection.target_unit_id)
+	if selection.mode == SelectionState.Mode.ATTACK_TARGET \
+			and from_cell != BoardInteraction.OUT_OF_BOUNDS \
+			and to_cell != BoardInteraction.OUT_OF_BOUNDS:
+		board_view.set_aim_line(from_cell, to_cell,
+			AimLine.blocked_ranges(from_cell, to_cell, Callable(grid, "cell_kind_at")))
+	else:
+		board_view.set_aim_line(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
 
 
 func _cell_of_unit(unit_id: int) -> Vector2i:
