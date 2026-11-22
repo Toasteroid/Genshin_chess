@@ -1252,6 +1252,24 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **第六轮：真凶不是探身，是「红段算法」误报（2026-11-21）**
 **第七轮：按用户裁决把 LoS 改成 supercover（R-48）**
 **第八轮：锁定敌人时，瞄准虚线也从探身格出发（2026-11-21 用户纠正）**
+**第九轮：单位配置拆成一人一份（2026-11-21，用户要求）**
+
+原来 6 个单位全部 `config: layla` —— 属性完全一样，只有 MOTIVE 和武器不同。现在每个角色一份：
+
+| unit_id | 配置文件 | 英文名 | 定位 | 主武器 |
+|---|---|---|---|---|
+| 1 | `data/units/layla.json` | Layla | shield | bow_01 |
+| 2 | `data/units/linnea.json` | Linnea | support | burst_rifle |
+| 3 | `data/units/sandrone.json` | Sandrone | strike | sword_01 |
+| 11 | `data/units/nicole.json` | Nicole | shield | bow_01 |
+| 12 | `data/units/vesna.json` | Vesna | strike | sniper_01 |
+| 13 | `data/units/vodyanitsa.json` | Vodyanitsa | support | burst_rifle |
+
+**当前状态**：6 份文件里的**数值仍是 layla 的占位值**，`name` 填的是英文名。
+每份文件顶部有 `_todo`：**中文名与具体数值由用户填写**。填完不用改代码 —— 装配直接读同名 `<config>.json`。
+
+**顺带修的测试脆弱点**：`test_ui_battle_info_panel` 原来断言标题里含「莱依拉」，用户一改中文名就会假红；
+改为断言「标题包含 `scenario.name_of(id)`」，与配置解耦。
 
 用户截图指出：探身射击时，虚线仍然从**人的站位**画出来，跟探身箭头各画各的。
 

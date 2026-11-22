@@ -101,6 +101,7 @@
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
 | D-954 | **真凶：红段算法误报**（上一轮 D-952 修的是另一半） | 红段旧实现用「线段与所有格子矩形求交」，会把只擦到角的格子算成阻挡；真实地形 25440 对里误报 **2398 对（9.4%）** → 「LoS 通却显示红线却打中」。改为只统计 `CombatLineOfSight.cells_between()` 经过的格子；加不变量测试 + 场景自检告警 | 26→29 | ✅ |
 | D-952 | **修：「红线却打中」** | 不是逻辑 bug：R-46 探身会换判定位置。问题在表现层从**站位**画线 → 显示受阻。新增 `aim_line_origin()`：探身时从 `judgement_cell` 出发，并画探身箭头；敌我双方的「开火线条」都改用它 | +4 | ✅ |
+| D-958 | **单位配置拆成一人一份** | 原 6 个单位共用 `config: layla`。新增 `data/units/{linnea,sandrone,nicole,vesna,vodyanitsa}.json`（数值为占位、`name` 填英文名、顶部 `_todo` 等用户填中文名与数值），两份 battle json 的 `config` 指向各自文件；顺带把 info_panel 断言改成与配置名解耦 | 0（净） | ✅ |
 | D-957 | **探身时瞄准虚线从探身格出发** | 用户截图：探身射击时虚线仍从站位画。新增 `_preview_for_selection()` 现算预判，`_sync_view` 用 `aim_line_origin()` 决定起点；`BoardView` 加 `aim_line_start/end()` 便于断言。场景测试 +2（真实地图摆出必须探身的站位） | +2 | ✅ |
 | D-956 | **R-48：LoS 改 supercover（对齐 XCOM）** | 用户裁决「线只要有一处红，瞄准就不成立」。`CombatLineOfSight.cells_between()` 由 Bresenham 改为 supercover（线段与格子闭区间矩形相交）；不对称 **1632→0**，红段 ⇔ LoS 结构性成立；代价是单格掩体墙角绕不过去。三处依赖旧口径的测试按新局面改写 + 新增 5 项不变量断言 | +5 | ✅ |
 | ~~T-955~~ | ~~待裁决：LoS 不对称~~ | **已裁决并实现**：选 B（supercover），见 D-956 / R-48 | — | ✅ |

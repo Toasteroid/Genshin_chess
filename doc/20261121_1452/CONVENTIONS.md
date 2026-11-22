@@ -58,6 +58,7 @@ Genshin_chess/
 | 类 | `snake_case.gd`，与 `class_name` 的 snake 形式一致 | `class_name CombatLineOfSight` → `combat_line_of_sight.gd` |
 | 测试 | `test_<主题>.gd` | `test_battle_session.gd` |
 | 数据 | `snake_case.json` | `balance.json`、`bow_01.json` |
+| 单位配置 | **一个角色一份** `data/units/<英文名>.json`；不要让多个单位共用同一份 config（否则改一个人会改到全队） | `layla.json`、`linnea.json` |
 | 索引 | `_index.json` | `data/hediffs/_index.json` |
 
 ### 2.2 类名（`class_name`）
