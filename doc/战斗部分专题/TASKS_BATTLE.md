@@ -1078,6 +1078,53 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 
 
 #### UI-12-C 敌方开火的表现时间轴 ✅ **已完成（2026-11-21）** · P2 · core 改动：无
+**第四轮追加（用户 2026-11-21）**：我方开火也做**同款**反馈，准星图标改用 `overwatch.png`。
+
+| 项 | 内容 |
+|---|---|
+| 我方准星素材 | `assets/ui/button/overwatch.png`（红色十字，36×36），显示 48px + 暗色阴影 |
+| 敌方准星素材 | 仍是 `assets/ui/button/enemy_aim.png`（浅白细线） |
+| 我方序列 | 准星落在**敌方**身上 → 0.5s 后从我方站位拉开火线条 → 停留至 1.6s → 清掉 → 提交行动 → 结算 → 飘字落在敌方 |
+| 触发位置 | `_try_attack()` 在**合法性通过之后、`AttackCommit.build()` 之前** `await _present_player_shot(enemy)` |
+| 图标区分 | `BattleFx.last_aim_path()` 可断言「我方用 overwatch、敌方用 enemy_aim」 |
+
+**断言**：`test_ui_battle_fx` 28→**33 项**；`test_ui_battle_enemy_shot_timeline` 17→**24 项**。
+
+**手动检测卡（我方开火）**：
+
+| # | 操作 | 预期 |
+|---|---|---|
+| 1 | 射程内点敌人 | 出现蓝色虚线（选中状态） |
+| 2 | 再点一次确认开火 | 敌方身上出现**红色十字准星** |
+| 3 | +0.5s | 从我方拉出开火线条；经过掩体那段红 |
+| 4 | +1.6s | 准星与线条消失，敌方头上冒 `-12`（打空则 `MISS`） |
+
+**边界**：我方开火固定等 1.6s；觉得慢就调 `player_shot_seconds`（与敌方分开调）。
+
+**第四轮追加（用户 2026-11-21）**：我方开火也做**同款**反馈，准星图标改用 `overwatch.png`。
+
+| 项 | 内容 |
+|---|---|
+| 我方准星素材 | `assets/ui/button/overwatch.png`（红色十字，36×36），显示 48px + 暗色阴影 |
+| 敌方准星素材 | 仍是 `assets/ui/button/enemy_aim.png`（浅白细线） |
+| 我方序列 | 准星（落在**敌方**身上）→ `player_shot_line_delay`（0.5s）后从我方站位拉开火线条 → 停留至 `player_shot_seconds`（1.6s）→ 清掉 → 提交行动 → 结算 → 飘字落在敌方 |
+| 触发位置 | `_try_attack()` 在**合法性通过之后、`AttackCommit.build()` 之前** `await _present_player_shot(enemy)` |
+| 图标区分 | `BattleFx.last_aim_path()` 可断言「我方用 overwatch、敌方用 enemy_aim」 |
+
+**断言**：`test_ui_battle_fx` 28→**33 项**（我方/敌方图标各自正确、切换时旧准星已清）；
+`test_ui_battle_enemy_shot_timeline` 17→**24 项**（我方三步顺序 + 图标 + 清理）。
+
+**手动检测卡（我方开火）**：
+
+| # | 操作 | 预期 |
+|---|---|---|
+| 1 | 射程内点敌人选中 | 蓝色虚线（这是「选中」状态） |
+| 2 | 再点一次确认开火 | 敌方身上出现**红色十字准星** |
+| 3 | +0.5s | 从我方拉出一条开火线条到敌方；经过掩体那段红 |
+| 4 | +1.6s | 准星与线条一起消失，敌方头上冒 `-12`（打空则 `MISS`） |
+
+**边界**：我方开火固定等 1.6s；如果觉得慢，把 `player_shot_seconds` 调小即可（与敌方分开调）。
+
 **追加修复（2026-11-21 第二轮）**：用户报「小人走到敌人攻击范围内时，先出现准星与虚线 → 飘字 → 小人**瞬移**过去并扣血」。
 **追加修复（第三轮 · 真正根因）**：上一轮「await MOVED 事件」对**玩家走位完全无效** ——
 因为 **`MoveAction` 自己根本不产出 `MOVED` 事件**（全项目只有 `AiDriver` 在提交后补发一条）。
