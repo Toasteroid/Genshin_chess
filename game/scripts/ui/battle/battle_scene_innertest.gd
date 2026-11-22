@@ -51,6 +51,9 @@ const VITALS_WIDTH: float = 360.0
 var hero_portrait: HeroPortrait = null
 ## 右方信息面板（UI-10）
 var info_panel: BattleInfoPanel = null
+## 战斗反馈层（UI-12）：伤害/破甲/倒地飘字
+var fx: BattleFx = null
+var fx_layer: Node2D = null
 var vitals_bars: VitalsBars = null
 var top_bar: Control = null
 
@@ -63,7 +66,7 @@ func _ready() -> void:
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
 	board_view = _bind("BoardView", board_view_path, missing) as BattleBoardView
 	unit_layer = _bind("UnitViewLayer", unit_view_layer_path, missing) as Node2D
-	_bind("FxLayer", fx_layer_path, missing)
+	fx_layer = _bind("FxLayer", fx_layer_path, missing) as Node2D
 	_bind("BubbleLayer", bubble_layer_path, missing)
 	hud_label = _bind("HUD", hud_path, missing) as Label
 	camera = get_node_or_null(^"Camera2D") as Camera2D
@@ -76,6 +79,9 @@ func _ready() -> void:
 
 	# 右方信息面板（UI-10）
 	_build_info_panel()
+
+	# 战斗反馈层（UI-12）：挂在 FxLayer 下
+	_build_fx()
 
 	# 技能栏：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）
 	skill_panel = get_node_or_null(^"BattleHUD/SkillBar") as Control
@@ -320,6 +326,8 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 		print("[Innertest] 开火命中 u%d：%d 伤害，剩 %d/%d" % [
 			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
 	else:
+		if fx != null:
+			fx.spawn_miss(_world_pos_of(enemy.unit_id))
 		_set_hud("打空：%s 未造成伤害（AP 已用光）" % weapon.definition.display_name)
 		print("[Innertest] 打空：u%d 未受伤" % enemy.unit_id)
 
@@ -405,6 +413,10 @@ func _play_events() -> void:
 				_refresh_view(event.unit_id)
 				if event.other_id >= 0:
 					_refresh_view(event.other_id)
+				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）
+				if fx != null:
+					var affected: int = event.other_id if event.other_id >= 0 else event.unit_id
+					fx.handle_event(event.kind, event.amount, _world_pos_of(affected))
 
 
 # ---------------------------------------------------------------- 视图
@@ -496,6 +508,22 @@ func _build_top_bar() -> void:
 	var hint: Control = get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
 	if hint != null:
 		hint.offset_left = 12.0 + avatar_side + VITALS_WIDTH + 8.0
+
+
+## 战斗反馈层：挂在 FxLayer 下，消费事件播飘字（不改任何战斗状态）。
+func _build_fx() -> void:
+	if fx_layer == null:
+		return
+	fx = BattleFx.new()
+	fx.name = "BattleFx"
+	fx_layer.add_child(fx)
+
+
+## 单位世界坐标（飘字用）。单位不在棋盘上时返回屏幕外，避免飘字乱飞。
+func _world_pos_of(unit_id: int) -> Vector2:
+	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
+		return Vector2(-9999.0, -9999.0)
+	return BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 
 
 ## 右方信息面板：占据 InfoPanel 面板内部（占位 Hint 隐藏）。

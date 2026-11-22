@@ -176,6 +176,13 @@ func _test_click_to_fire(scene) -> void:
 		_check("目标血条文字跟着真实血量变（%s）" % target_view.hp_text(),
 			target_view.hp_text() == "%d/%d" % [target.get_hp(), target.get_max_hp()])
 	_check("开火后探身箭头被清掉（不残留）", not scene.board_view.has_peek_arrow())
+	# UI-12：命中/打空都要有可见反馈（飘字）
+	_check("战斗反馈层已挂上", scene.fx != null)
+	var popup_text: String = scene.fx.last_popup_text() if scene.fx != null else ""
+	if hit:
+		_check("命中时出现伤害飘字（%s）" % popup_text, popup_text.begins_with("-"))
+	else:
+		_check("打空时出现 MISS 飘字（%s）" % popup_text, popup_text == "MISS")
 	var hud_text: String = scene.get_node("BattleHUD/TopBar/Hint").text
 	_check("HUD 说明了开火结果（%s）" % hud_text.substr(0, 40),
 		hud_text.contains("命中") or hud_text.contains("打空"))
