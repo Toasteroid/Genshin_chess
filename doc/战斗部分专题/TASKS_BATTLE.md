@@ -1004,12 +1004,37 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 - **只读**：全部走 `UnitState` 的 getter 与 `VolleyPreview`
 - **验收**：断言面板文本包含 HP/WILL/AP/武器 id；选中敌人时两段推导同时出现；Hediff 列表显示剩余回合（R-23）
 
-#### UI-11 公式每一项的来源标注 · **P2（用户已定延后）** · core 改动：**有（需登记）**
+#### UI-11 公式每一项的来源标注 ✅ **已完成（2026-11-21）** · P2 · core 改动：**有（已登记 T-112）**
 
-- 用户 2026-11-21 裁决：「等到做到此处再扩展，登记进 TASKS.md」→ 已登记为 **T-112**
-- 需要给 `VolleyPreview` 增加「来源元数据」（哪一格掩体、DEF 原值、武器穿透值），
-  属于 `core/` 改动 → 开工前在此登记并说明依赖边
-- 本轮只做 UI-10 的「数值分项显示」，不做「点击查看来源」
+**依赖边（开工前登记，A-08 要求）**：
+
+| 改动 | 依赖方向 | 是否有反向边 |
+|---|---|---|
+| `systems/combat/targeting.gd` 新增 `best_cover()`（返回**掩体格 + 类型**，`best_cover_kind` 改为委托它） | `systems/combat` → `shared/cell_kind` | 无 |
+| `core/attack_resolver.gd` 的 `VolleyChain` / `VolleyPreview` 增加**来源原值**字段 | `core` → `systems/combat` | 无 |
+| `ui/battle/attack_preview.gd` 新增 `sources_lines()`；`ui/battle/info_panel.gd` 新增「数值来源」分段 | `ui` → `core`/`systems` | 无 |
+
+**新增的来源字段**（只抄原值，**不重算任何公式**）：
+`cover_cell` / `cover_kind` / `cover_bonus` / `defense_value` / `def_pen` / `defense_softness` / `shoot_value` / `free_range` / `defense_dim`。
+
+**界面表现**：信息面板在「开火预判」下多一个默认收缩的「数值来源」分段，展开后是逐项公式：
+
+```
+闪避 47.0% ＝ DEF 3/(3+40)=6.98% ＋ 掩体 40.0%[不可通过掩体 (3, 2)] － 穿透 5.0%
+距离系数 1.000（必中区 4 格内 → 1.000）
+命中 53.0% ＝ 距离系数 1.000 × (1 － 闪避 47.0%)
+每发伤害 12.00（武器攻击 12.0，护甲 0.0，防御减伤 0%）
+```
+
+超距时第 2 行变成：`距离系数 0.735（超出必中区 6 格 → SHOOT 0.95 的 6 次方）`。
+近战则第 2/3 行合并成：`命中 55.0% ＝ STRIKE × (1 － 闪避 47.0%)`。
+
+**验收断言**：
+- `test_ui_battle_attack_preview.gd` 57→**66 项**：来源 4 行齐全、写明 DEF/软化/穿透、写明是哪一格掩体、写明命中构成、超距写成 SHOOT 的幂、**不含英文枚举**；
+- `test_ui_battle_info_panel.gd` 24→**27 项**：有预判才出现「数值来源」、默认收缩不泄露公式、展开后列出细节。
+
+**已知边界**：来源是**快照**（预判那一刻的原值），目标之后吃 Buff 不会回头改；
+仍不做「点击某个数值看它的来源」（那是更重的交互，未排期）。
 
 ### M4 · 反馈与节奏
 

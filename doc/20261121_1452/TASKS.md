@@ -99,6 +99,7 @@
 | D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
 | D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
+| D-942 | **UI-11 数值来源标注** | 已登记 core 改动（T-112）：`CombatTargeting.best_cover()` 返回掩体格+类型；`VolleyChain/VolleyPreview` 增来源原值（DEF/穿透/软化/SHOOT/必中区/掩体格/减伤）；`AttackPreview.sources_lines()` 逐项写公式；信息面板加默认收缩的「数值来源」分段。依赖边全部指向 systems/shared，无反向边 | +9 +3 | ✅ |
 | D-940 | **UI-10 右方信息面板** | 新增 `BattleInfoPanel`：当前角色/选中目标两块，HP/WILL/AP/闪避/护甲，武器/装备/Hediff 三段默认收缩可点开，选中敌人时排入开火预判；`BattleScenario.name_of()`；文本由 `lines()` 产出便于断言；`test_ui_battle_info_panel.gd`（24 项）+ 场景断言 3 项 | 24 + 3 | ✅ |
 | D-941 | **UI-09 尺寸放大** | 头像 96→172（+80%）、技能按钮 36→50（+40%）；TopBar 120→200、技能栏 110→124、行动轴/信息面板顶边同步 | — | ✅ |
 | D-939 | **修：头像白板 + 双条文字看不清** | 三种框形状不同（菱形/方框/圆环），改为按定位选裁剪形状 + **先框后照**（照片裁剪后画在框之上，装饰在裁剪区外不受影响）；双条数值移到条外侧、字号 12、条高 18；用 CPU 合成三张预览图肉眼验证 | 44→59 | ✅ |
@@ -130,7 +131,7 @@
 | T-109 | 护具与武器的实际加成 | 中 | `assign_equipment` 只存 id，没有把护具的 DEF/ARMOR 折进 `AttributeSet` |
 | T-110 | **AI v2** | 中 | v1 已跑通；v2 方向：掩体偏好权重、换弹时机、副武器、连击、按角色配置装配反应模块 |
 | T-111 | AI 的「移动后开火」组合 | 低 | v1 是「能打就打、打不到才移动」，没有「为了更好的射击位置放弃当前这次射击」的评估 |
-| T-112 | **命中/伤害公式的「逐项来源标注」** | 中 | 用户 2026-11-21 确认**延后**：右栏要求「公式每一项都可点击查看来源」，现在 `VolleyPreview` 只有数值（`hit_chance/evasion/range_multiplier/damage_per_hit/armor_snapshot`），缺「哪一格掩体、DEF 原值、武器穿透值」这类来源元数据。扩展 `VolleyPreview` 属于 `core/` 改动，开工前须登记依赖边。对应 TASKS_BATTLE 的 **UI-11** |
+| T-112 | **命中/伤害公式的「逐项来源标注」** | ✅ 已完成（2026-11-21，UI-11） | `CombatTargeting.best_cover()` 给出掩体格；`VolleyChain/VolleyPreview` 增来源原值；`AttackPreview.sources_lines()` 写公式；信息面板「数值来源」分段（默认收缩）。「点击数值看来源」仍未做 |
 | ~~T-114~~ | **示例演示场景装配缺口** | — | **已作废（2026-11-21）**：示例工程整体移出 `game/` 到 `_vendor/inventory_pack/`（ARCHITECTURE §7.2），演示场景不再维护 |
 
 ---
