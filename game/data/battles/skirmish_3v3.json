@@ -88,7 +88,7 @@
     {
       "unit_id": 2,
       "side": "PLAYER",
-      "config": "layla",
+      "config": "linnea",
       "cell": [
         1,
         4
@@ -101,7 +101,7 @@
     {
       "unit_id": 3,
       "side": "PLAYER",
-      "config": "layla",
+      "config": "sandrone",
       "cell": [
         2,
         5
@@ -114,7 +114,7 @@
     {
       "unit_id": 11,
       "side": "ENEMY",
-      "config": "layla",
+      "config": "nicole",
       "cell": [
         13,
         3
@@ -127,7 +127,7 @@
     {
       "unit_id": 12,
       "side": "ENEMY",
-      "config": "layla",
+      "config": "vesna",
       "cell": [
         14,
         4
@@ -140,7 +140,7 @@
     {
       "unit_id": 13,
       "side": "ENEMY",
-      "config": "layla",
+      "config": "vodyanitsa",
       "cell": [
         13,
         5

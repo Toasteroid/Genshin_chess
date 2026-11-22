@@ -43,7 +43,9 @@ func _test_empty(panel: BattleInfoPanel) -> void:
 func _test_current(panel: BattleInfoPanel, scenario: BattleScenario, ally: UnitState) -> void:
 	panel.set_current(ally)
 	var text: String = "\n".join(panel.lines())
-	_check("标题是单位名（%s）" % panel.title_text(), panel.title_text().contains("莱依拉"))
+	# 不写死中文名：用户随时会填/改角色名，断言只要求「标题里出现配置里的名字」
+	_check("标题是单位名（%s）" % panel.title_text(),
+		panel.title_text().contains(scenario.name_of(ally.unit_id)))
 	_check("标题带单位 id（%s）" % panel.title_text(), panel.title_text().contains("u1"))
 	_check("显示当前角色分段", text.contains("当前角色"))
 	_check("HP 写成 当前/上限", text.contains("HP %d/%d" % [ally.get_hp(), ally.get_max_hp()]))

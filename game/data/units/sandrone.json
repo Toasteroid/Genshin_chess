@@ -1,0 +1,42 @@
+{
+  "_comment": "单位配置：Sandrone。属性全部显式写出，不依赖隐式默认值。",
+  "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+  "id": "sandrone",
+  "name": "Sandrone",
+  "side_hint": "player",
+
+  "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
+  "role": "strike",
+  "avatar": "Sandrone-strike",
+
+  "level1": {
+    "HP": 90,
+    "SPEED": 5,
+    "SHOOT": 0.95,
+    "STRIKE": 0.55,
+    "WILL": 40,
+    "MOTIVE": 110
+  },
+
+  "level2": {
+    "DEF": 3,
+    "SHOOT_DIM": 0.0,
+    "STRIKE_DIM": 0.0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0.0,
+    "DMGPLUS": 0
+  },
+
+  "level3": {
+    "shield_skill_cap": 45,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+
+  "equipment": {
+    "main": "sword_01",
+    "side": null,
+    "armor": "armor_light_01"
+  }
+}

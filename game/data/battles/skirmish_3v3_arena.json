@@ -27,7 +27,7 @@
       "avatar": "Linnea-support",
       "role": "support",
       "side": "PLAYER",
-      "config": "layla",
+      "config": "linnea",
       "cell": [
         0,
         4
@@ -42,7 +42,7 @@
       "avatar": "Sandrone-strike",
       "role": "strike",
       "side": "PLAYER",
-      "config": "layla",
+      "config": "sandrone",
       "cell": [
         0,
         6
@@ -57,7 +57,7 @@
       "avatar": "Nicole-shield",
       "role": "shield",
       "side": "ENEMY",
-      "config": "layla",
+      "config": "nicole",
       "cell": [
         15,
         2
@@ -72,7 +72,7 @@
       "avatar": "Vesna-strike",
       "role": "strike",
       "side": "ENEMY",
-      "config": "layla",
+      "config": "vesna",
       "cell": [
         15,
         4
@@ -87,7 +87,7 @@
       "avatar": "Vodyanitsa-support",
       "role": "support",
       "side": "ENEMY",
-      "config": "layla",
+      "config": "vodyanitsa",
       "cell": [
         15,
         6
