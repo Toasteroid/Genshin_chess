@@ -42,8 +42,10 @@ var _by_id: Dictionary = {}
 var _spawn_cells: Dictionary = {}
 ## int -> String：角色定位（shield / strike / support），决定用哪种头像框
 var _roles: Dictionary = {}
-## int -> String：头像资源名（对应 assets/ui/avatar/normalized/<name>.png）
+## int -> String：头像资源名（对应 assets/ui/avatar/avatar_pic/<name>.png）
 var _avatars: Dictionary = {}
+## int -> String：显示用单位名（来自单位配置的 name），供信息面板显示
+var _names: Dictionary = {}
 
 
 # ---------------------------------------------------------------- 装配入口
@@ -95,6 +97,12 @@ func units_of_side(side: int) -> Array[UnitState]:
 ## 角色定位：shield（盾卫）/ strike（输出）/ support（辅助）。缺省为空串。
 func role_of(unit_id: int) -> String:
 	return str(_roles.get(unit_id, ""))
+
+
+## 单位显示名（来自单位配置 name）。缺省返回 `u<id>`。
+func name_of(unit_id: int) -> String:
+	var stored: String = str(_names.get(unit_id, ""))
+	return stored if not stored.is_empty() else "u%d" % unit_id
 
 
 ## 头像资源名（不含路径与扩展名）。缺省为空串。
@@ -261,6 +269,9 @@ func _apply_units(entries: Array) -> void:
 		var role_value: String = str(entry.get("role", config.get("role", "")))
 		if not role_value.is_empty():
 			_roles[unit_id] = role_value
+		var display_name: String = str(entry.get("name", config.get("name", "")))
+		if not display_name.is_empty():
+			_names[unit_id] = display_name
 		var avatar_value: String = str(entry.get("avatar", config.get("avatar", "")))
 		if not avatar_value.is_empty():
 			_avatars[unit_id] = avatar_value

@@ -1,0 +1,223 @@
+class_name BattleInfoPanel
+extends Control
+## 表现层：右方信息辅助栏（UI-10）。
+##
+## 依据《玩家操控UI.md》1.3：显示「当前操控角色」与「当前选中敌人」两块，
+## 每块含 HP/WILL、武器、装备、Hediff；武器/装备/Hediff **默认收缩**，点标题展开。
+## 选中敌人时额外显示**开火预判**（命中率 / 发数 / 每发伤害 / 探身方向）。
+##
+## 只读：UnitState 与 AttackPreview 都由场景推过来，本类不改任何战斗状态（A-17）。
+## 文本用 `lines()` 统一产出，`_draw()` 逐行画 —— 这样布局与内容都能被 headless 断言。
+
+const PADDING: float = 12.0
+const LINE_HEIGHT: float = 18.0
+const TITLE_SIZE: int = 15
+const TEXT_SIZE: int = 13
+const HEADER_SIZE: int = 14
+const TITLE_COLOR: Color = Color(0.95, 0.93, 0.82, 1.0)
+const TEXT_COLOR: Color = Color(0.86, 0.89, 0.94, 1.0)
+const DIM_COLOR: Color = Color(0.62, 0.66, 0.72, 1.0)
+const HP_COLOR: Color = Color(0.35, 0.80, 0.40)
+const WILL_COLOR: Color = Color(0.95, 0.80, 0.30)
+const BACK_COLOR: Color = Color(0.10, 0.11, 0.13, 0.9)
+
+## 可折叠的分段（默认全部收缩）
+const SECTION_WEAPON: String = "weapon"
+const SECTION_EQUIP: String = "equipment"
+const SECTION_HEDIFF: String = "hediffs"
+const SECTION_LABELS: Dictionary = {
+	SECTION_WEAPON: "武器",
+	SECTION_EQUIP: "装备",
+	SECTION_HEDIFF: "状态(Hediff)",
+}
+
+var _scenario: BattleScenario = null
+var _current: UnitState = null
+var _target: UnitState = null
+var _preview: AttackPreview = null
+var _collapsed: Dictionary = {
+	SECTION_WEAPON: true,
+	SECTION_EQUIP: true,
+	SECTION_HEDIFF: true,
+}
+## 每个可点分段的标题区域（用于点击展开/收起），由 _draw() 填充
+var _header_hits: Array = []
+
+
+func configure(scenario: BattleScenario) -> void:
+	_scenario = scenario
+	queue_redraw()
+
+
+## 当前操控角色（永远显示）。
+func set_current(unit: UnitState) -> void:
+	_current = unit
+	queue_redraw()
+
+
+## 当前选中敌人（没有就传 null）。
+func set_target(unit: UnitState) -> void:
+	_target = unit
+	if unit == null:
+		_preview = null
+	queue_redraw()
+
+
+## 开火预判（选中敌人时由场景传入）。
+func set_preview(preview: AttackPreview) -> void:
+	_preview = preview
+	queue_redraw()
+
+
+func is_collapsed(section: String) -> bool:
+	return bool(_collapsed.get(section, true))
+
+
+## 展开/收起某个分段（点击标题或测试直接调用）。
+func toggle_section(section: String) -> void:
+	if not _collapsed.has(section):
+		return
+	_collapsed[section] = not bool(_collapsed[section])
+	queue_redraw()
+
+
+## 面板要显示的全部文本行（供绘制与断言）。
+func lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if _current != null:
+		out.append("当前角色")
+		_append_unit_block(out, _current)
+	if _target != null:
+		out.append("")
+		out.append("选中目标")
+		_append_unit_block(out, _target)
+		if _preview != null:
+			out.append("")
+			out.append("开火预判")
+			for line: String in _preview.describe():
+				out.append("  " + line)
+	if out.is_empty():
+		out.append("（暂无单位）")
+	return out
+
+
+func title_text() -> String:
+	if _current == null:
+		return ""
+	return _display_name(_current)
+
+
+func _append_unit_block(out: PackedStringArray, unit: UnitState) -> void:
+	out.append("  " + _display_name(unit))
+	out.append("  HP %d/%d   WILL %d/%d   AP %d" % [
+		unit.get_hp(), unit.get_max_hp(),
+		int(round(unit.get_will())), int(round(unit.get_will_max())), unit.get_ap()])
+	out.append("  闪避 %.0f%%   护甲 %.0f" % [
+		unit.attributes.get_final(AttributeSet.DEF) / 40.0 * 100.0,
+		unit.attributes.get_final(AttributeSet.ARMOR)])
+	_append_section(out, SECTION_WEAPON, _weapon_lines(unit))
+	_append_section(out, SECTION_EQUIP, _equipment_lines(unit))
+	_append_section(out, SECTION_HEDIFF, _hediff_lines(unit))
+
+
+func _append_section(out: PackedStringArray, section: String, body: PackedStringArray) -> void:
+	var mark: String = "▸" if is_collapsed(section) else "▾"
+	out.append("  %s %s（%d）" % [mark, str(SECTION_LABELS[section]), body.size()])
+	if not is_collapsed(section):
+		for line: String in body:
+			out.append("    " + line)
+
+
+func _weapon_lines(unit: UnitState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for slot: int in [0, 1]:
+		var weapon_id: String = unit.main_weapon_id() if slot == 0 else unit.side_weapon_id()
+		var label: String = "主武器" if slot == 0 else "副武器"
+		if weapon_id.is_empty():
+			out.append("%s：无" % label)
+			continue
+		var weapon: WeaponState = _weapon_of(unit, slot)
+		if weapon == null or weapon.definition == null:
+			out.append("%s：%s" % [label, weapon_id])
+			continue
+		var ammo_text: String = "∞" if weapon.has_infinite_ammo() else "%d/%d" % [weapon.ammo, weapon.definition.ammo_cap]
+		var range_text: String = "近战 1 格" if weapon.definition.is_melee() else "%d 格" % weapon.definition.max_range
+		out.append("%s：%s（%s，弹药 %s）" % [label, weapon.definition.display_name, range_text, ammo_text])
+	return out
+
+
+func _equipment_lines(unit: UnitState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var armor: String = unit.armor_id()
+	out.append("护甲：%s" % (armor if not armor.is_empty() else "无"))
+	return out
+
+
+func _hediff_lines(unit: UnitState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for hediff: HediffInstance in unit.get_hediffs():
+		var name_text: String = hediff.definition.display_name if hediff.definition != null else "?"
+		out.append(name_text)
+	if out.is_empty():
+		out.append("无")
+	return out
+
+
+func _weapon_of(unit: UnitState, slot: int) -> WeaponState:
+	if _scenario == null:
+		return null
+	return _scenario.main_weapon_of(unit.unit_id) if slot == 0 else _scenario.side_weapon_of(unit.unit_id)
+
+
+func _display_name(unit: UnitState) -> String:
+	var base: String = _scenario.name_of(unit.unit_id) if _scenario != null else "u%d" % unit.unit_id
+	return "%s（u%d）" % [base, unit.unit_id]
+
+
+## 点击标题行 = 展开/收起对应分段。
+func _gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton) or not event.pressed:
+		return
+	for hit: Dictionary in _header_hits:
+		var rect: Rect2 = hit["rect"]
+		if rect.has_point(event.position):
+			toggle_section(str(hit["section"]))
+			accept_event()
+			return
+
+
+func _draw() -> void:
+	var font: Font = ThemeDB.fallback_font
+	if font == null:
+		return
+	_header_hits.clear()
+	var y: float = PADDING
+	var panel_width: float = self.size.x
+	for line: String in lines():
+		var is_title: bool = line == "当前角色" or line == "选中目标" or line == "开火预判"
+		var font_size: int = TITLE_SIZE if is_title else TEXT_SIZE
+		var color: Color = TITLE_COLOR if is_title else TEXT_COLOR
+		if line.begins_with("  ▸") or line.begins_with("  ▾"):
+			color = DIM_COLOR
+			var section: String = _section_of(line)
+			if not section.is_empty():
+				_header_hits.append({
+					"rect": Rect2(PADDING, y - LINE_HEIGHT + 2.0, panel_width - PADDING * 2.0, LINE_HEIGHT),
+					"section": section,
+				})
+		draw_string(font, Vector2(PADDING, y), line,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+		y += LINE_HEIGHT
+
+
+## 可点分段的标题区域（测试可据此断言「标题能被点到」）。
+func header_hit_count() -> int:
+	return _header_hits.size()
+
+
+## 从「  ▸ 武器（2）」这类行里取回分段 id。
+func _section_of(line: String) -> String:
+	for section: String in SECTION_LABELS:
+		if line.contains(str(SECTION_LABELS[section])):
+			return section
+	return ""
