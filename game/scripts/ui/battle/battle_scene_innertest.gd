@@ -427,7 +427,16 @@ func _advance_until_player_turn() -> void:
 ## 瞄准线该从哪一格画出去。
 ## **探身（R-46）时必须用判定格**：敌方站在掩体后、原位置没有 LoS 时会自动探身到掩体另一侧，
 ## 若仍从站位画线，线会显示为受阻（红），但那一枪其实是合法的 —— 用户 2026-11-21 报的
-## 「红线还能打中」就是这个：逻辑没错，是线画错了起点。
+## 瞄准线该画到哪一格。**防守方在探身（R-47 监视暴露）时用它的判定位置**：
+## 那一枪是冲着露出来的那格打的，画到真实站位就会「被掩体挡住」（红）却仍然命中。
+func aim_line_target(preview: AttackPreview, defender_cell: Vector2i) -> Vector2i:
+	if preview != null and preview.target_peeking \
+			and preview.target_judgement_cell != BoardInteraction.OUT_OF_BOUNDS:
+		return preview.target_judgement_cell
+	return defender_cell
+
+
+## 瞄准线该从哪一格画出去。
 func aim_line_origin(preview: AttackPreview, attacker_cell: Vector2i) -> Vector2i:
 	if preview != null and preview.used_peek \
 			and preview.judgement_cell != BoardInteraction.OUT_OF_BOUNDS:
@@ -463,13 +472,15 @@ func _present_player_shot(target: UnitState, preview: AttackPreview = null) -> v
 	var attacker_cell: Vector2i = _cell_of_unit(attacker.unit_id)
 	var target_cell: Vector2i = _cell_of_unit(target.unit_id)
 	var line_from: Vector2i = aim_line_origin(preview, attacker_cell)
+	var line_to: Vector2i = aim_line_target(preview, target_cell)
 	if board_view != null and line_from != BoardInteraction.OUT_OF_BOUNDS \
-			and target_cell != BoardInteraction.OUT_OF_BOUNDS:
-		board_view.set_aim_line(line_from, target_cell,
-			AimLine.blocked_ranges(line_from, target_cell, Callable(grid, "cell_kind_at")))
+			and line_to != BoardInteraction.OUT_OF_BOUNDS:
+		board_view.set_aim_line(line_from, line_to,
+			AimLine.blocked_ranges(line_from, line_to, Callable(grid, "cell_kind_at")))
 		if line_from != attacker_cell:
 			board_view.set_peek_arrow(attacker_cell, line_from)
 		_log_step("player_aim_line")
+		_warn_if_legal_shot_shows_blocked(preview, line_from, line_to)
 
 	# ③ 剩余停留
 	var remain: float = player_shot_seconds - delay
@@ -527,14 +538,16 @@ func _present_enemy_shot() -> void:
 		enemy_preview = AttackPreview.compute(
 			attacker, target_unit, scenario.main_weapon_of(attacker.unit_id), grid, balance)
 	var line_from: Vector2i = aim_line_origin(enemy_preview, attacker_cell)
+	var line_to: Vector2i = aim_line_target(enemy_preview, target_cell)
 	if board_view != null and line_from != BoardInteraction.OUT_OF_BOUNDS \
-			and target_cell != BoardInteraction.OUT_OF_BOUNDS:
-		board_view.set_aim_line(line_from, target_cell,
-			AimLine.blocked_ranges(line_from, target_cell, Callable(grid, "cell_kind_at")))
+			and line_to != BoardInteraction.OUT_OF_BOUNDS:
+		board_view.set_aim_line(line_from, line_to,
+			AimLine.blocked_ranges(line_from, line_to, Callable(grid, "cell_kind_at")))
 		if line_from != attacker_cell:
 			# 敌方探身：用同一根箭头表示「他往哪一侧探出去打」
 			board_view.set_peek_arrow(attacker_cell, line_from)
 		_log_step("enemy_aim_line")
+		_warn_if_legal_shot_shows_blocked(enemy_preview, line_from, line_to)
 
 	# ③ 剩余时间：让准星与虚线一起停留，够看清
 	var remain: float = enemy_aim_seconds - delay
@@ -561,6 +574,20 @@ func _finish_enemy_shot(hit: bool) -> void:
 		fx.spawn_miss(_world_pos_of(_pending_enemy_target))
 	_pending_enemy_target = -1
 	_pending_enemy_hit = false
+
+
+## 不变量自检：**合法的一枪不该显示成「被挡住」**。
+## 万一以后有人改了 LoS / 探身 / 画线起点，这里会立刻在编辑器里报警。
+func _warn_if_legal_shot_shows_blocked(
+	preview: AttackPreview, line_from: Vector2i, line_to: Vector2i) -> void:
+	if preview == null or not preview.legal:
+		return
+	var red: Array[Vector2] = AimLine.blocked_ranges(
+		line_from, line_to, Callable(grid, "cell_kind_at"))
+	if not red.is_empty():
+		push_warning("瞄准线显示受阻（%d 段红）但这一枪合法：from=%s to=%s peek(attacker)=%s peek(target)=%s" % [
+			red.size(), str(line_from), str(line_to),
+			str(preview.used_peek), str(preview.target_peeking)])
 
 
 ## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。

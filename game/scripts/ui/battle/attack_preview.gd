@@ -39,6 +39,9 @@ var judgement_cell: Vector2i = Vector2i(-1, -1)
 var used_peek: bool = false
 ## 目标是否正在探身（监视中）：它的判定位置会露出掩体
 var target_peeking: bool = false
+## 目标的**判定位置**（R-47）。监视中它 ≠ 实际站位：攻击是冲着这一格来的，
+## 所以瞄准线应画到这里，否则会出现「线被掩体挡住（红）却照样命中」。
+var target_judgement_cell: Vector2i = Vector2i(-1, -1)
 
 ## 本次用的武器信息（用户 2026-11-21 要求）：不写清楚就没法解释「为什么贴脸还 out_of_range」
 var weapon_name: String = ""
@@ -112,6 +115,7 @@ static func compute(
 	out.judgement_cell = preview.attacker_cell
 	out.used_peek = preview.attacker_peeked
 	out.target_peeking = preview.defender_peeked
+	out.target_judgement_cell = preview.defender_los_cell
 	out.cover_cell = preview.cover_cell
 	out.cover_kind = preview.cover_kind
 	out.cover_bonus = preview.cover_bonus

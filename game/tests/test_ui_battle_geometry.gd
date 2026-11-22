@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_test_convex_corners()
 	_test_blocked_ranges()
 	_test_is_blocked()
+	_test_red_matches_los()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -150,6 +151,45 @@ func _test_is_blocked() -> void:
 	_check("区间外判定为不阻挡", not AimLine.is_blocked(0.2, spans))
 	_check("端点算阻挡（闭区间）", AimLine.is_blocked(0.4, spans) and AimLine.is_blocked(0.6, spans))
 	_check("空区间永不阻挡", not AimLine.is_blocked(0.5, [] as Array[Vector2]))
+
+
+## 不变量：**红段 ⇔ LoS 真的被挡**。
+## 曾经的 bug：红段用「线段与所有格子矩形求交」，把只被擦到角的格子也算进去，
+## 真实地图 25440 对里误报 2398 对（9.4%），表现就是「线是红的，敌人照样打中」。
+func _test_red_matches_los() -> void:
+	var grid: GridState = GridState.new()
+	grid.set_grid_size(Vector2i(10, 10))
+	for y: int in 10:
+		for x: int in 10:
+			grid.set_cell_kind(Vector2i(x, y), CellKind.Type.OPEN)
+	grid.set_cell_kind(Vector2i(4, 4), CellKind.Type.IMPASSABLE_COVER)
+	grid.set_cell_kind(Vector2i(7, 2), CellKind.Type.PASSABLE_COVER)
+	var kind_of: Callable = Callable(grid, "cell_kind_at")
+	var blocking: Callable = func(cell: Vector2i) -> bool:
+		return CellKind.blocks_los(int(kind_of.call(cell)))
+	var mismatches: int = 0
+	var first_bad: String = ""
+	for y0: int in 10:
+		for x0: int in 10:
+			var a: Vector2i = Vector2i(x0, y0)
+			for y1: int in 10:
+				for x1: int in 10:
+					var b: Vector2i = Vector2i(x1, y1)
+					if a == b:
+						continue
+					var clear: bool = CombatLineOfSight.has_clear_los(a, b, blocking)
+					var red: bool = not AimLine.blocked_ranges(a, b, kind_of).is_empty()
+					if clear == red:
+						mismatches += 1
+						if first_bad.is_empty():
+							first_bad = "%s -> %s（LoS 通=%s，红段=%s）" % [str(a), str(b), str(clear), str(red)]
+	_check("红段与 LoS 判定完全一致（不一致 %d 例，首例 %s）" % [mismatches, first_bad],
+		mismatches == 0)
+	# 正例：真的被挡时必须有红段
+	var blocked: Array[Vector2] = AimLine.blocked_ranges(Vector2i(2, 4), Vector2i(6, 4), kind_of)
+	_check("穿过掩体的线有红段", blocked.size() == 1)
+	_check("掩体在射线上时 LoS 不通",
+		not CombatLineOfSight.has_clear_los(Vector2i(2, 4), Vector2i(6, 4), blocking))
 
 
 func _check(label: String, condition: bool) -> void:

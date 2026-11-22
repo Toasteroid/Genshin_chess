@@ -10,8 +10,11 @@ extends RefCounted
 const EPS: float = 0.0001
 
 
-## A→B 线段上，被「阻挡 LoS 的格子」覆盖的参数区间列表（每个元素 Vector2(t0, t1)，0..1）。
-## 用 Liang–Barsky 把线段裁到每个阻挡格矩形里，再合并重叠区间。
+## A→B 线段上，被「阻挡 LoS 的格子」覆盖的参数区间列表（Vector2(t0, t1)，0..1）。
+##
+## ⚠️ **必须用 `CombatLineOfSight.cells_between()` 给出的格子集合**，不能用「线段与所有格子矩形求交」：
+## 后者会把只是被线段**擦到角**的格子也算成阻挡。实测真实地图 25440 对里 2398 对（9.4%）误报，
+## 表现就是用户报的「瞄准线是红的，敌人却照样打中」——那一枪 LoS 其实是通的。
 static func blocked_ranges(
 	from_cell: Vector2i,
 	to_cell: Vector2i,
@@ -20,23 +23,17 @@ static func blocked_ranges(
 	var out: Array[Vector2] = []
 	if cell_kind_of == null or from_cell == to_cell:
 		return out
-	# 线段在「格」坐标系里：从 A 的格心 (x+0.5, y+0.5) 到 B 的格心
 	var p0: Vector2 = Vector2(from_cell.x + 0.5, from_cell.y + 0.5)
 	var p1: Vector2 = Vector2(to_cell.x + 0.5, to_cell.y + 0.5)
-	var min_x: int = mini(from_cell.x, to_cell.x) - 1
-	var max_x: int = maxi(from_cell.x, to_cell.x) + 1
-	var min_y: int = mini(from_cell.y, to_cell.y) - 1
-	var max_y: int = maxi(from_cell.y, to_cell.y) + 1
-	for y: int in range(min_y, max_y + 1):
-		for x: int in range(min_x, max_x + 1):
-			var cell: Vector2i = Vector2i(x, y)
-			if cell == from_cell or cell == to_cell:
-				continue
-			if not CellKind.blocks_los(int(cell_kind_of.call(cell))):
-				continue
-			var span: Vector2 = _clip_segment_to_cell(p0, p1, cell)
-			if span.y - span.x > EPS:
-				out.append(span)
+	for cell: Vector2i in CombatLineOfSight.cells_between(from_cell, to_cell):
+		if not CellKind.blocks_los(int(cell_kind_of.call(cell))):
+			continue
+		var span: Vector2 = _clip_segment_to_cell(p0, p1, cell)
+		if span.y - span.x <= EPS:
+			# 线段只掠过该格的一点：退化为「该格中心在线段上的投影」附近一小段
+			var t: float = _project_t(p0, p1, Vector2(cell.x + 0.5, cell.y + 0.5))
+			span = Vector2(clampf(t - 0.004, 0.0, 1.0), clampf(t + 0.004, 0.0, 1.0))
+		out.append(span)
 	if out.is_empty():
 		return out
 	# 合并重叠区间（按起点排序后扫一遍）
@@ -50,6 +47,15 @@ static func blocked_ranges(
 		else:
 			merged.append(current)
 	return merged
+
+
+## 把一点投影到线段上的参数 t（0..1）。
+static func _project_t(p0: Vector2, p1: Vector2, point: Vector2) -> float:
+	var d: Vector2 = p1 - p0
+	var length_squared: float = d.dot(d)
+	if length_squared <= EPS:
+		return 0.0
+	return clampf((point - p0).dot(d) / length_squared, 0.0, 1.0)
 
 
 ## 线段与一格矩形的相交参数区间（Liang–Barsky）。无交返回 (0,0)。
