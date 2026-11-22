@@ -1,0 +1,213 @@
+# PROJECT_STATE.md — 当前进度与下一步
+
+> 快照时间：**2026-11-22 19:15（第五轮）** · 上一轮快照：`doc/20261121_1452`（第四轮）
+> 工程根：`D:\Genshin_chess`
+> Godot 版本：**4.7.2 stable mono**（`D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`）
+> 版本管理：**Gitee 私有仓库** `toasteroid/Genshin_Chess`；基线标签 `v0.1.0-combat-core`（542 断言状态），最新提交见 `git log -1`（每轮结束都会推送）
+
+---
+
+## 1. 项目一句话
+
+**《The Silent Spring / 寂静的春天》** —— 2D 平面网格战棋，单机 PC。
+视觉与交互参考 Rimworld 的棋盘信息呈现 + X-COM 的操作节奏；
+叙事与战斗并重；自定义伤害/命中公式 + 简化 Hediff 系统。
+
+---
+
+## 2. 现在做到哪
+
+### 2.1 已完成
+
+| 模块 | 状态 | 说明 |
+|---|---|---|
+| 欢迎页 | ✅ | 24 秒滚动背景、四行开场白、雪花消散、黑边字幕、SKIP |
+| 首页 | ✅ | 标题、6 个菜单项、雪花、冰晶质感的 SubBar |
+| 存档页 / 设置页 | ✅ | 50 槽位、两档分辨率（2560×1440 / 1920×1080） |
+| 战斗公式层 | ✅ | 命中 / 闪避 / 伤害 / 护盾 / 士气 / 碎甲，全部纯函数 + 配置驱动 |
+| 棋盘与视线层 | ✅ | 格子类型、占用、Bresenham LoS、可选中性、掩体加成 |
+| 属性与状态层 | ✅ | 三层属性 + 三种修饰聚合、单位状态、Hediff、可存档 RNG |
+| 武器与开火结算 | ✅ | 武器定义/实例/注册表、一次开火的完整编排 |
+| 行动栈与插入点 | ✅ | 回合外插入行动、反应模块化、嵌套保护 |
+| 回合流转 | ✅ | 大回合 / 行动轴 / AP / 等待 / 倒地占位 / 胜负 |
+| 战斗编排层 | ✅ | `BattleSession` 端到端跑通「两人互射 + 监视插队」 |
+| **寻路（AStarGrid2D）** | ✅ **第二轮** | `BattlePathfinder`：读 `GridState`、改障碍必 `update()`、倒地者不阻挡（R-16） |
+| **战斗装配（配置 → 会话）** | ✅ **第二轮** | `BattleScenario` + `data/battles/skirmish_3v3.json`（3 对 3） |
+| **行动经济补全** | ✅ **第二轮** | 移动 AP 三档计价真正接线（R-27）、新增通用技能 `ReloadAction` |
+| **倒地倒计时** | ✅ **第二轮** | `DownedTimer`：随机 4~8 回合后死亡，边界值来自 `balance.json` |
+| **敌人 AI（v1）** | ✅ **第二轮** | 能打就打 → 空弹匣换弹 → 移动到更好落点 → 开监视；只产出 `BattleAction` |
+| **手绘 TileMap 地形** | ✅ **第三轮** | 用户亲手画的 16×10 地图（160 格：空地 112 / 可通过掩体 28 / 不可通过掩体 16 / 纯障碍 4）；材质压到 32×32 实现无缝 |
+| **手绘地图 → 逻辑棋盘** | ✅ **第三轮** | `TileMapBoardBuilder`：TileMapLayer 一次性读成 `GridState`（按贴图文件名映射地形） |
+| **战斗场景可视化（自动演示）** | ✅ **第三轮** | `scenes/battle/battle_3v3.tscn`：单位/血条/倒地/阵亡/HUD；AI 对 AI 实测 6 回合打完 |
+| **战斗界面（UI-01 → UI-14）** | ✅ **第四轮** | 选中/移动范围（XCOM 式圆角荧光描边）/ 技能栏 / 开火预判与提交 / 探身箭头 / 伤害飘字 / 上方角色栏 / 右方信息面板（含数值来源）/ 左方行动轴（星铁式）/ 回合横幅 |
+| **战斗界面（UI-20/21/22/24）** | ✅ **第五轮** | 蹲伏 / 协助撤退 / 副武器开火 / 悔棋（含寻路缓存修复） |
+| **表现层时序** | ✅ **第五轮** | 准星→瞄准虚线→飘字的时间轴（敌我双方同款）、走位动画播完才继续推进 |
+| 叙事系统（台词气泡） | ❌ | 未开始（`LINE_TRIGGER` 事件通道已就绪） |
+| 素材接入（UI-15…UI-19、UI-23） | ❌ | 地形 32×32 / 掩体切分 / 小人分层 / 子弹贴图 / 状态图标 / 元素技能，见 TASKS_BATTLE M5/M6 |
+
+### 2.2 硬指标
+
+```
+测试套件：42 个（全部为 -s 脚本套件）
+断言总数：1560 项，全部通过
+主场景启动：--quit-after 60，exit=0，0 个脚本错误
+战斗相关脚本：shared 3 / systems/combat 14 / systems/rng 1 / core 36 / core/ai 6 / ui/battle 31
+测试脚本：42 个（+ tests/support/ 共享辅助）
+数据文件：24 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 5）
+```
+
+> **第五轮增量（2026-11-22，战斗界面收口 + 规则修订）**：
+> 套件 19 → **42**，断言 952 → **1560**；
+> 新增 `ui/battle/` 11 个表现层模块（`board_view` 圆角描边、`aim_line`、`range_outline`、`info_panel`、`hero_portrait`、`vitals_bars`、`skill_slot`/`skill_bar`、`attack_preview`、`fx`/`damage_popup`、`turn_order_bar`、`turn_banner`、`undo_button`、`retreat_marker`）；
+> 新增 core/表现层行动：`UndoMoveAction` / `CrouchAction` / `AssistRetreatAction`；
+> **规则修订**：R-48 LoS 改 supercover（对称、红段 ⇔ 判定）、R-49 悔棋条件、R-50 撤退离场与 `>>` 标记；
+> 数值：单位配置拆成一人一份（HP 9~16 的 XCOM 尺度），武器伤害重标定（弓 4 / 连发 2×3 / 狙击 8 / 剑 7）；
+> 行动顺序改为**完全由各角色 MOTIVE 决定**（删掉 arena 里的 `level1_override`）。
+
+> **第四轮增量（2026-11-21，战斗界面专题开工）**：
+> 套件 18 → **19**（新增 `test_resource_refs` **171** 项，UI-00 资源引用守护），
+> 断言 781 → **952**；新增 `scenes/battle/battle_scene_innertest.tscn`（A-28）+ `ui/battle/battle_scene_innertest.gd`；
+> 素材第一批「直接放缩」产出 189 个 png 到 `game/assets/scaled/`（原图未动）。
+
+### 2.3 能做什么 / 不能做什么
+
+**现在能**（有画面，玩家可操作）：
+- F6 打开 `scenes/battle/battle_scene_innertest.tscn`：**完整玩家操作** —— 左键走 / 点敌人锁定 → 再点确认开火 / 右键或 Esc 结束回合；
+- 棋盘：蓝黄两档行棋范围（连通区域圆角荧光描边，含本单位所在格）、探身箭头、瞄准虚线（与阻挡格重合段变红）；
+- 上方角色栏（头像框按定位 + 大头照 + HP/WILL 双条）、左方行动轴（横向头部裁切头像 + 阵营边框 + 局内 UID + 当前行动者高亮）、右方信息面板（当前角色/选中目标 + 武器/装备/Hediff 折叠 + 开火预判 + 数值来源）；
+- 技能栏 10 个按钮（移动/监视/主武器/副武器/近战/蹲伏/等待/协助撤退/换弹/结束回合）+ 悔棋按钮；
+- 反馈：敌方开火前准星 → 瞄准虚线 → 飘字；我方开火同款；回合与单位横幅；撤退单位离场留 `>>`。
+
+**现在能**（headless）：
+- 从一份 JSON 场景配置装配出一场战斗（棋盘 + 双方部队 + 武器实例 + 确定性随机流）；
+- **双方全由 AI 驱动，自动打完一场 3v3** 并产出战报（攻击 / 移动 / 换弹 / 监视 / 伤害 / 阵亡）；
+- 按 MOTIVE 排出行动轴（每个大回合重排），提交开火 / 移动 / 换弹 / 监视 / 等待 / 蹲伏 / 协助撤退 / 副武器射击 / 悔棋 / 结束回合；
+- 移动按 SPEED 分档扣 AP；监视在敌方回合内插队开火；士气广播；倒地随机 4~8 回合后死亡；
+- 寻路（AStarGrid2D）+ 无路径判定 + 倒地者不阻挡；全状态 JSON 往返（棋盘 / 单位 / RNG）。
+
+**现在不能**：
+- 台词气泡无消费者（`LINE_TRIGGER` 事件没人听）→ T-003；
+- 连击的「选目标再压一次」挂起流程未做（T-106）；治疗 / 护具加成 / 战斗中存档组装未接（T-105/T-108/T-109）；
+- 素材仍是占位：地形未做 32×32 切分、小人还是圆点、没有子弹贴图与状态图标（UI-15…UI-19）；
+- 角色独有元素技能缺数据通道（T-107 → UI-23）。
+
+---
+
+## 3. 下一步（按顺序）
+
+### 第 1 步：素材接入（**下一步**，TASKS_BATTLE M5）
+
+- **UI-15 地形 32×32 化**：31 张地表图 → 32×32，并建「贴图名 → CellKind」映射表（改完必须回归 `test_battle_board_builder`）；
+- **UI-18 子弹贴图**：18 张 64×64 → 显示 0.5×；
+- **UI-19 状态指示器图标**：128×128 → 16~24px（保留现有自绘符号作兜底）；
+- **UI-16 掩体/家具/植物切分**：**阻塞**于图集行列数确认；
+- **UI-17 小人分层拼装**：body/hair/head/apparel 128×128 叠加，显示 scale ≈0.25（量大）。
+
+### 第 2 步：UI-23 角色独有元素技能（**用户已定：最后做**）
+
+阻塞于 **T-107**（技能修改三级属性的数据通道），且需要给 `data/units/*.json` 加 `element` 字段；
+用户 2026-11-21 说明：**这一项涉及小人精灵动画，放在最后**。
+
+### 第 3 步：平衡校准（T-953 待裁决）
+
+实测：DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0）；`free_range=4` 让 4 格内没有挂概率。
+可调杠杆：我方 ARMOR/DEF、敌方武器数值、`free_range`。等待用户裁决。
+
+### 第 4 步：叙事系统（T-003）
+
+- 订阅 `BattleEvent.LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；
+- 台词触发条件写在配置里（AGENTS §4）；气泡停顿由表现层 `await`，逻辑层不等；
+- 需要决定：订阅 `BattleEvent` 队列，还是新增 `EventBus` Autoload（须在 ARCHITECTURE §7 登记）。
+
+### 第 5 步：AI v2
+
+- 找掩体的偏好权重、换弹时机、连击（T-106）、副武器、`HEDIFF_TICK`/`DAMAGE_DEALT` 插入点；
+- 反应模块改为「角色配置 JSON + 武器装备」决定（A-04，T-103）。
+
+### 第 1 步（已完成部分）：T-002 战斗场景 + 棋盘可视化
+
+拆成两个小步：
+
+1. **用户手动做的 TileMap 教学场景**（第一次接触 Godot，需要亲手走一遍）
+   - 教程：[doc/教程_TileMap入门.md](教程_TileMap入门.md)
+   - 产物：`game/assets/tiles/battle_tileset.tres` + `game/scenes/battle/tilemap_lab.tscn`
+   - 目的：把 `textures/terrain/surfaces/*.png` 变成 Godot 认识的地块，供后续棋盘渲染复用
+2. **正式 BattleScene**（Agent 实现）
+   - 场景树（CONVENTIONS §4.2 约定）：`BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `BattleHUD`
+   - 表现层驱动循环（逻辑层不含 await）：
+     ```gdscript
+     while session.advance() != BattleSession.State.BATTLE_OVER:
+         for event in session.drain_events():
+             await _play(event)          # ← await 只在表现层
+         等玩家/AI 输入 → session.submit(action)
+     ```
+   - 交互：选中、移动范围高亮、目标选择、技能栏（含「结束回合 / 等待 / 换弹」）
+   - **棋盘状态事实来源必须是 `GridState`**，TileMapLayer 只是它的投影
+
+### 第 2 步：T-003 叙事系统
+
+- 订阅 `BattleEvent.LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`
+- 台词触发条件写在配置里（AGENTS §4）
+- 气泡停顿由表现层 `await`，逻辑层不等
+- 届时需要决定：订阅 `BattleEvent` 队列，还是新增 `EventBus` Autoload（须在 ARCHITECTURE §7 登记）
+
+### 第 3 步：AI v2（在 v1 跑通的基础上递进）
+
+- 找掩体的偏好权重、换弹时机（还有子弹时该不该换）
+- 连击（T-106）、副武器、`HEDIFF_TICK`/`DAMAGE_DEALT` 插入点
+- 反应模块改为「角色配置 JSON + 武器装备」决定（A-04，T-103）
+
+---
+
+## 4. 已知约束（不要踩）
+
+| 约束 | 出处 |
+|---|---|
+| 禁止在战斗流程里为某类反应写特例分支 | A-02 |
+| 禁止按角色 ID 在代码里硬编码技能 | A-04 |
+| 逻辑层禁止出现 `await` | A-05 |
+| 公式只在 `systems/combat/`，编排在 `core/` | A-13 |
+| 依赖方向只能是 `shared ← systems/* ← core` | A-12 |
+| 每份可变状态只有一个所有者 | A-17 |
+| 整次开火是一个原子步，多发之间不插队 | R-09 |
+| AP 在**大回合**开始时刷新，不是每个单位回合 | R-29 |
+| `on_overwatch` 不能在 `end_turn` 清除 | `turn_manager.gd` 注释 |
+| RNG 的 seed/state 必须存字符串 | R-34 |
+| 移动 AP 必须走 `ApEconomy.move_cost()` + 状态所有者的 `spend_ap()`（先验后扣） | R-27 / §3.4 |
+| 倒地倒计时只能经 `DownedTimer` roll（不要在别处写 `4~8`） | R-15 |
+| 棋盘寻路必须用 `AStarGrid2D`，改障碍后必须 `update()` | AGENTS §3.3 |
+| `textures/`、`cosplay_appreal/` 是外部资源源目录，Agent 不得写入 | AGENTS §2 |
+
+---
+
+## 5. 运行与验证
+
+```powershell
+$godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
+$proj  = 'D:\Genshin_chess\game'
+
+# 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
+& $godot --headless --path $proj --import
+
+# 跑全部 42 个套件（1560 项断言）—— 自动发现 tests/*.gd，不用手写列表
+$total = 0
+Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
+    $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1
+    $line = ($out | Select-String '^检查' | Select-Object -Last 1)
+    if ($line -match '检查 (\d+) 项') { $total += [int]$Matches[1] }
+    "$($_.Name) :: $line"
+    $out | Select-String '\[FAIL\]|Parse Error'
+}
+"TOTAL=$total"
+
+# 看一场双方全 AI 的 3v3 战报
+& $godot --headless --path $proj -s res://tests/test_battle_ai_3v3.gd
+
+# 验证主场景不被破坏（F5 等价）
+& $godot --headless --path $proj --quit-after 60
+```
+
+> **主场景启动时会打印 `2 resources still in use` 的警告 —— 这是欢迎页背景音乐在 headless 下
+> 未干净释放的既有现象，与战斗核心无关，不要当成回归。**
+>
+> 项目自身**没有任何 Autoload**（示例背包包已整体移出 `game/`，ARCHITECTURE §7.2）。

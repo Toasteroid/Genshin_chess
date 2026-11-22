@@ -1,0 +1,573 @@
+# CHANGELOG.md — 本次对话的阶段性变更
+
+> 记录范围：本次阶段性开发对话（从「浏览项目」到「战斗核心逻辑层跑通 + 阶段总结」）。
+> 每条只记**发生了什么、变了什么**；规则细节看 `RULE.md`，决策看 `DECISIONS.md`。
+>
+> 基调：**前 3 轮几乎全是澄清设计，之后每轮都是「澄清一批 → 落地一批 → 跑测试」。**
+
+---
+
+## 第 1 轮 — 摸清项目，提出 5 个疑点
+
+**没有代码改动。**
+
+- 通读根目录、`game/` 结构、`doc/战棋战斗机制.md`、`doc/欢迎页与首页.md`
+- 确认现状：欢迎页/首页/存档页/设置页已完成；`addons/` 下有
+  `grid_tactics_lite`、`better-terrain` 与十余个 `ai_*` 包；背包/装备/词条是美术资源包自带，
+  与战斗无关；**`scripts/` 下没有任何战斗代码**
+- 归纳战斗机制（属性分层、命中链、武器、掩体、WILL、Hediff、AP）
+- **提出 5 个必须先定的疑点**：
+  1. WILL 撤退概率公式与「上限越高越安全」的意图矛盾
+  2. `DEF_PEN` 减的是闪避百分点还是 DEF 数值
+  3. 闪避被穿透吃满时是否有下限
+  4. 近战公式末尾「此处射击距离大于 4」疑似复制残留
+  5. 同阵营 MOTIVE 平局用「随机」与 `AGENTS.md §3.4`「禁止随机平局」冲突
+
+---
+
+## 第 2 轮 — 用户补充文档，疑点大部分闭环
+
+**没有代码改动。**
+
+用户改了 `doc/战棋战斗机制.md`：
+
+| 原问题 | 补充后 |
+|---|---|
+| WILL 公式 | 改为 `100% − (0.3 + WILL上限×0.01)`，最低 10% → **单调递减，自洽** |
+| DEF_PEN | 明确标注「作用于闪避百分比」 |
+| 闪避下限 | 新增「截止到 0，不增加我方命中」 |
+| 近战公式残留 | 已删 |
+| MOTIVE 平局 | 改为「局内 ID 从小到大」→ **红线冲突解除** |
+| AP | 新增【额外补充】：AP=2、主武器开火/蹲伏耗全部、副武器 1 AP、移动分档 |
+
+我方核对后**又提出 A/B/C 三组新问题**（数值边界、状态判定时机、系统缺口共 15 条）。
+
+---
+
+## 第 3 轮 — A/B/C 组全答完，提出 D/E/F/G 组
+
+**没有代码改动。**
+
+用户回答 A1–A4、B1–B6、C1–C7。关键结论：
+- 伤害允许为 0；碎甲在**命中后**生效（第一枪永远吃满护甲）
+- 狙击枪近距离**降低**命中，且「每把枪不一样」→ 需武器自带曲线
+- 护甲不能削成负；`1×(1−DIM)−ARMOR` 的 `1×` 是规范写法
+- 多段连击只 −1 WILL；护盾吸收不算受伤；AoE 按「每个目击者看到的个数」扣
+- 倒地/撤退不触发死亡惩罚；蹲伏本质是 Hediff
+- 距离：身边 8 格用切比雪夫，其他用欧氏
+- 战斗中可存档；ID 全局自增；AP 恒为 2
+
+我方据此提出 **D 组（被回答引出的全新系统：监视、换弹、蹲伏生命周期、灭火）**、
+**E 组（时序与边界）**、**F 组（狙击枪表达方式）**、**G 组（系统缺口）**。
+
+---
+
+## 第 4 轮 — 公式层落地（39 项断言）
+
+**首次写代码。**
+
+| 新增 | 说明 |
+|---|---|
+| `scripts/systems/combat/evasion.gd` | `DEF/(DEF+40)`、掩体加算、穿透减百分点、clamp |
+| `scripts/systems/combat/hit_chance.gd` | 欧氏 floor 距离、`SHOOT^(d−4)`、武器自定义曲线、近战 STRIKE |
+| `scripts/systems/combat/damage.gd` | 输出端 → 减伤 → 护甲 → 0 下限、碎甲、护盾/HP 分摊 |
+| `data/combat/balance.json` | 全部可调数值集中化 |
+| `tests/test_combat_formulas.gd` | **39 项**，期望值全部取自文档原文 |
+
+`8 伤害 / 25% 减伤 / 4 甲 → 2`、`SHOOT 0.98 距离 28 → 0.98²⁴ ≈ 0.6158` 等原文数字全部对上。
+
+---
+
+## 第 5 轮 — 规则层（30 项断言）
+
+| 新增 | 说明 |
+|---|---|
+| `combat/will_events.gd` | 撤退概率 + 三段损失 |
+| `combat/shield.gd` | `max(旧, min(旧+给予, 上限))`，逐条实现用户给的 8 个用例 |
+| `core/turn_order.gd` | MOTIVE 降序 → 我方优先 → ID 升序 |
+| `tests/test_combat_rules.gd` | **30 项** |
+
+---
+
+## 第 6 轮 — 距离与 AP（52 项断言）
+
+| 新增 | 说明 |
+|---|---|
+| `shared/board_metrics.gd`（当时在 `core/`） | 切比雪夫 vs 欧氏 floor 双轨制 |
+| `core/ap_economy.gd` | `Cost` 类 + 四档移动计价 |
+| `tests/test_core_rules.gd` | **52 项** |
+
+关键断言：斜向 3 格「切比雪夫 3 ≠ 欧氏 4」；移动作价四档边界；换弹 1 AP 且不结束回合。
+
+---
+
+## 第 7 轮 — 棋盘与视线（71 项断言）
+
+| 新增 | 说明 |
+|---|---|
+| `shared/cell_kind.gd` | 四种格子类型的三维行为表 |
+| `core/grid_state.gd` | 棋盘状态唯一所有者，全字段可序列化 |
+| `systems/combat/combat_line_of_sight.gd` | Bresenham，`Callable` 注入阻挡判定 |
+| `systems/combat/targeting.gd` | 可选中性 + 掩体加成 |
+| `tests/test_grid_and_targeting.gd` | **71 项** |
+
+### 本轮踩的三个坑（都写进了注释与文档）
+
+1. **类名冲突**：`class_name LineOfSight` 与 `addons/ai_perception/line_of_sight.gd` 撞名，
+   **整个项目解析失败** → 改名 `CombatLineOfSight`，文件改名 `combat_line_of_sight.gd`
+2. **我自己弄坏文件**：用 PowerShell 对含中文的 UTF-8 文件做 `-replace | Set-Content` 往返，
+   中文变乱码、换行被吞 → 整文件重写。
+   **此后定为规矩：含中文的文件不走 shell 文本处理**
+3. **假通过测试**：深拷贝用例写了越界格 `(9,9)`（棋盘 12×8），`set_cell_kind` 被拒绝但测试仍判「通过」
+   → 改用界内格，并补「副本确实被修改」的前置断言
+
+---
+
+## 第 8 轮 — 属性三层 + 可存档 RNG（48 项断言）
+
+| 新增 | 说明 |
+|---|---|
+| `core/attribute_set.gd` | 三层属性 + `flat/percent/multiply` 三种修饰 |
+| `systems/rng/deterministic_rng.gd` | 单一确定性流，种子+游标可存档 |
+| `tests/test_attributes_and_rng.gd` | **48 项** |
+
+### 修的 3 个真缺陷
+
+1. **RNG 存档丢精度**：`state` 是 uint64，JSON 数字是 double → 读档后序列全变。
+   改为 **seed/state 都存字符串**
+2. **`set_seed` 抹平种子**：多写了 `state = 0`，导致**所有种子产生同一条序列**
+3. **浮点取整错一位**：`100×1.15+7 = 121.9999…` floor 成 121 → 取整前 snap 到 1e-6
+
+另有 1 处是**测试自己写错**（`_check` 少了 `not`）。
+
+---
+
+## 第 9 轮 — Hediff 与单位状态（96 项断言）
+
+| 新增 | 说明 |
+|---|---|
+| `combat/hediff_definition.gd` / `hediff_instance.gd` / `hediff_registry.gd` | Hediff 三件套 |
+| `core/unit_state.gd` | 单位可变状态唯一所有者（456 行） |
+| `data/hediffs/{burning, crouch_shield, crouch_other}.json` | 三个定义 |
+| `data/units/layla.json` | 单位配置示例（三层属性全部显式写出） |
+| `tests/test_hediff_and_unit.gd` | **96 项** |
+
+### 修的 3 个真缺陷
+
+1. **`HediffInstance` 持续时间没初始化**：写成 `if remaining_turns < 0`（字段初值就是 0），
+   燃烧第 1 回合就消失
+2. **HP=0 仍算可行动**：`_handle_zero_hp` 只设返回值、没立刻置倒地，存在一帧窗口
+3. **`UnitState.setup()` 只读 level1**：配置里的 `level2`/`level3` **全是死数据**
+   （测试因默认值恰好为 0 而没抓到）→ 改为接收完整配置，补了 8 条断言
+
+---
+
+## 第 10 轮 — 消除循环依赖 + 武器与开火（71 项断言）
+
+### 架构治理
+
+用户要求「循环依赖出问题到后面根本看不过来」。执行：
+- 新建 `scripts/shared/`（零依赖叶子层）
+- 把 `config_loader`、`cell_kind`、`board_metrics` 移进去
+- 结果：`combat → core` 的反向边归零，依赖图变成 `shared ← combat ← core`
+
+### 功能
+
+| 新增 | 说明 |
+|---|---|
+| `combat/weapon_definition.gd` / `weapon_state.gd` / `weapon_registry.gd` | 武器三件套 |
+| `combat/combat_balance.gd` | 平衡参数的强类型视图 |
+| `core/attack_resolver.gd` | 一次开火的完整编排（含 BURST、护甲快照、碎甲延迟、连击标记） |
+| `data/weapons/*.json` | 弓 / 狙击枪 / 三连发步枪 / 单手剑 |
+| `tests/test_attack_resolver.gd` | **71 项** |
+
+近战改为**无视掩体与 LoS**（Rimworld 口径）；碎甲率下调到现实的 2%~8%。
+
+---
+
+## 第 11 轮 — 行动栈与插入点（19 项断言）
+
+用户指出「这个战棋和 XCOM 最大的不同，是有大量自身回合之外的行动，可以发生在任何时刻」，
+要求**重新设计**。
+
+| 新增 | 说明 |
+|---|---|
+| `core/battle_action.gd` | 可被插队行动的基类（原子步 + 插入点） |
+| `core/interrupt_context.gd` | 9 种插入点 |
+| `core/interrupt_source.gd` | 中断源最小接口 |
+| `core/battle_director.gd` | 行动栈调度器 |
+| `core/move_action.gd` | 逐格移动，天然支持「走进 LoS 就挨枪」 |
+| `tests/test_battle_director.gd` | **19 项** |
+
+### 修的缺陷
+
+**弹栈时机错了**：把弹栈放在开放插入点之前，导致「行动 → 插入」退化为 **1:1 替换**，
+**嵌套深度永远不增长，深度上限形同虚设**（实测撞到 10 万步预算才暴露）。
+
+---
+
+## 第 12 轮 — 反应模块化 + 监视（30 项断言）
+
+用户强调「每个回合外行动都做成单独的模块插进去，保持高内聚低耦合」，
+且「AP 政策也要模块化」。
+
+| 新增 | 说明 |
+|---|---|
+| `core/reaction_module.gd` | 模块基类，三档 `ApPolicy`（NONE / ALL_REMAINING / REQUIRE_FULL） |
+| `core/overwatch_module.gd` | 监视模块（真的调用 `AttackResolver`）+ 开启监视的 `OverwatchAction` |
+| `tests/test_reaction_modules.gd` | **30 项** |
+
+### 修的缺陷
+
+**`ApPolicy.NONE` 没检查单位是否可行动**：倒地单位仍能发起借机攻击。
+改为「倒地/死亡/已撤离一律不能开任何反应」。
+
+---
+
+## 第 13 轮 — 回合流转（44 项断言）
+
+用户确认：「当前场上所有实体全部 AP 归零后，下一个回合开始」＋「等待」技能存在。
+
+| 新增 | 说明 |
+|---|---|
+| `core/turn_manager.gd` | 大回合 / 行动轴 / AP 刷新 / 等待 / 中途入场 / 胜负 |
+| `tests/test_turn_manager.gd` | **44 项** |
+
+### 一个需要用户确认的判断
+
+`doc` 说「每个单位自身的回合开始前 AP 为 2」，但「等待」让单位一回合能被轮到两次 ——
+若每个单位回合都刷 AP，等待会变成**无限行动引擎**。
+因此改为 **AP 在大回合开始时统一刷新**，用户已认可。
+
+### 修的 7 处测试错误
+
+全部是我自己的测试写法问题（`wait()` 之后又调 `end_turn()`、倒地循环次数不够等）。
+
+---
+
+## 第 14 轮 — 澄清驱动器模型（无代码）
+
+用户要求用图表说明「回合如何接进行动栈」。
+我方给出 A 方案（逻辑跑赢表现）与 B 方案（表现层驱动逻辑）的对比，
+说明 **B 是 A 的超集**，并指出 A 会让画面与逻辑不同步、存档点模糊。
+
+---
+
+## 第 15 轮 — B 方案落地：端到端跑通（42 项断言）
+
+用户选择 B 方案。
+
+| 新增 | 说明 |
+|---|---|
+| `core/battle_event.gd` | 逻辑层 → 表现层的唯一出口 |
+| `core/turn_start_action.gd` | 回合开始：`TURN_START` 插入点 + Hediff/倒地/撤退 |
+| `core/unit_turn_action.gd` | 回合主体：**唯一的阻塞点** |
+| `core/turn_end_action.gd` | 回合结束：`TURN_END` 插入点 + 出轴 |
+| `core/attack_action.gd` | 开火行动 |
+| `core/will_broadcaster.gd` | 士气目击广播（LoS + 15 格） |
+| `core/battle_session.gd` | 编排层（不含规则） |
+| `tests/test_battle_session.gd` | **42 项** |
+
+### 重构
+
+把 Hediff 结算、倒地倒计时、WILL 撤退判定**从 `TurnManager` 搬进 `TurnStartAction`** ——
+这样它们自动获得 `TURN_START` 插入点，反应模块才能挂上去。
+`TurnManager` 退化为「只回答当前是谁」的纯查询（`resolve_current()`）。
+
+### 端到端实测
+
+```
+两人互射：命中 3/3、伤害 15、AP 自动归零、事件流含 DAMAGE / TURN_END
+监视插队：A 开启监视 → 敌人移动 → 走进 LoS 那一步 A 在敌方回合内开火（弹药 6→5）
+士气：A 受伤 → 有视线的 B −1 意志；视线被挡 / 超 15 格 → 不算目击者
+胜利：击杀最后一名敌人 → BATTLE_OVER(victory)
+```
+
+### 修的 5 个问题
+
+1. **`end_turn()` 顺手清掉了 `on_overwatch`** → 监视永远不触发（整块功能失效）
+2. **`DOWNED` / `DIED` 事件被误缩进到 `if armor_pierced > 0` 分支** → 只有触发碎甲才报死亡
+3. **`wait()` 的标志位与 `end_turn()` 抢着弹行动轴** → 改为延迟语义（`wait()` 只预约）
+4. 我一次「无实质改动」的编辑把注释与 `func step_once()` 挤到同一行 → 整个函数被注释掉
+5. `is_victory()` 在没有敌人时立即为真 → 只有我方单位的测试局开局就结束
+
+---
+
+## 第 16 轮 — 阶段总结
+
+用户明确两条之前挂起的判断：
+
+- **监视的 AP 付清时机 = 开启监视时**（`OverwatchAction`），触发开火不再扣 —— 已确认
+- **整次开火（含多发 burst）= 一个原子步** —— 用户原话：
+  「现实中也不可能出现别人打了两发、你插队打一发、别人再把第三发打出去」。
+  因此「BURST 逐发插队」这一项**正式关闭、不再需要**
+
+要求**暂停 AI 与场景开发**，产出本目录下 8 份阶段性总结文档。
+
+---
+
+## 最终状态汇总
+
+| 项 | 数值 |
+|---|---|
+| 测试套件 | **11 个** |
+| 断言 | **542 项，全部通过** |
+| 主场景启动 | `--quit-after 60` → exit=0，0 个脚本错误 |
+| 新建战斗脚本 | 37 个 |
+| 新建测试 | 11 个（2967 行） |
+| 新建数据文件 | 11 个 |
+| 移动文件 | 1 个（`config_loader` → `shared/`） |
+| 重命名文件 | 1 个（`line_of_sight` → `combat_line_of_sight`，避类名冲突） |
+| 修掉的真实缺陷 | 15 个 |
+| 修掉的测试自身错误 | 9 处 |
+
+---
+---
+
+# 第二轮 — 方案 A：寻路 → 装配 → AI → 规则补全
+
+> 用户指令：先把项目提交到 Gitee 建私有仓库保留可回滚版本，然后按「方案 A」执行
+> （先补 AStarGrid2D 寻路，再做最小战斗装配，最后做简单 AI）。
+> 每个批次都是「改完 → 跑测试 → 提交」，共 5 个提交。
+
+## 第 17 轮 — Gitee 建仓 + 版本基线
+
+**没有代码改动。**
+
+- 用 Gitee API 建**私有**仓库 `toasteroid/Genshin_Chess`（`private=true, auto_init=false`）
+- 根目录新增 `.gitignore`：排除 `gitee_token.txt`（含明文账号密码）与 `.godot/`
+- `git init -b master`，首次提交 6203 个文件 / 224.7 MB（`.git` 压缩后 189.7 MB）
+- 打基线标签 `v0.1.0-combat-core`（542 断言全绿的状态）
+- 推送时把 token 拼进一次性 URL，推送后把 `origin` 换回不含凭据的干净地址
+
+> 踩的坑：`git add -A` 在本机要 **185 秒**（6203 个文件 + 杀毒扫描），
+> 第一次执行时撞上工具 120 秒上限被杀，留下 0 字节的 `.git/index.lock` 导致后续操作报
+> 「Another git process seems to be running」。确认无 git 进程后删掉锁文件才恢复。
+
+## 第 18 轮 — 接入 AStarGrid2D（`BattlePathfinder`）
+
+**提交 `0ebdacb`。**
+
+用户选的方案 A 明确了顺序：AI 必须能走路，而 `MoveAction` 要求调用方先算好路径，
+AGENTS §3.3 又强制必须用 `AStarGrid2D`。此前全项目 `AStar` 命中 0 处。
+
+| 新增 | 说明 |
+|---|---|
+| `core/battle_pathfinder.gd` | 只读 `GridState`；`rebuild/sync_cell/sync_cells` 结尾强制 `update()`；`find_path()` 返回不含起点的格子序列 |
+| `tests/test_battle_pathfinder.gd` | **45 项**，含「有障碍绕行」「被围死无路径」两个 AGENTS §7 硬要求场景 |
+
+### 两个坑
+
+1. **类名撞车（差点重演旧事故）**：`addons/ai_search/grid_pathfinder.gd` 已占用
+   `class_name GridPathfinder`。直接沿用会像当年的 `LineOfSight` 一样让整个项目解析失败。
+   改名 `BattlePathfinder`，并且是**先全项目搜重名再写文件**。
+2. **`update()` 顺序反了**：`rebuild()` 里原本「先写固体、最后 update()」，
+   而 `update()` 会重建 points 数组、把刚写的固体全部清掉 ——
+   现象是 `rebuild` 之后一个固体都没有、只有 `sync_cell` 生效。
+   测试跑了 11 项失败才定位。正确顺序：**先 `update()` 初始化，再 `set_point_solid`**。
+
+## 第 19 轮 — JSON 战斗装配（`BattleScenario`）
+
+**提交 `8d994d0`。**
+
+| 新增 | 说明 |
+|---|---|
+| `core/battle_scenario.gd` | `data/battles/*.json` → 棋盘（格子类型 + 落格）+ 单位 + **武器实例**（每单位独立）+ 随机流；`make_session/make_pathfinder/occupant_blocks/lookup` |
+| `data/battles/skirmish_3v3.json` | 16×10，我方 3 人 vs 敌方 3 人，含掩体/纯障碍 |
+| `tests/test_battle_scenario.gd` | **55 项**（含越界 / 未知阵营 / 未知武器 / 重复 id / 缺 config / 读不到的 JSON 六类装配错误） |
+
+### 修的坑
+
+- **JSON 的 `null` 直接 `str()` 会变成 `"<null>"`**，制造一个不存在的武器 id
+  （`layla.json` 的 `"side": null` 正好踩中）→ 统一走 `_as_id()`
+- 测试自身两处错误：把**敌方**单位当成可以「倒地」（R-15 敌人不会倒地）；
+  拿 `bool` 类型的 `roll_chance` 结果当浮点比较随机流（改用 `roll_float`）
+
+## 第 20 轮 — 行动经济补全（移动 AP / 换弹 / 删死代码）
+
+**提交 `44f056a`。** 用户已确认三项修复。
+
+写 AI 时必须回答「还能走几格、走完还剩几点 AP」，核对后发现：
+
+| 编号 | 缺口 | 证据 | 修法 |
+|---|---|---|---|
+| G-1 | **移动 AP 从来没扣过** | `ApEconomy.move_cost()` 有公式、52 项断言覆盖，但**全项目 0 个调用点**；`MoveAction` 完全不碰 AP | `MoveAction._init` 增加可选 `p_ap_cost` + `p_spend_ap`（默认不收费，既有调用方行为不变），第一步先付清，付不出就 `abort` |
+| G-2 | **换弹没有 Action** | 只有 `ApEconomy.reload_cost()` 与 `WeaponState.reload()` | 新增 `core/reload_action.gd`（1 AP、不结束回合，满匣/近战/无 AP 都拒绝且不白花 AP） |
+| G-3 | `TurnManager.maybe_auto_end_turn()` 是死代码 | 0 调用点（真实逻辑在 `UnitTurnAction`） | 删除，把对应断言搬到新测试 |
+
+`tests/test_action_costs.gd`：**41 项**（三档移动计价 / 不收费移动向后兼容 /
+AP 不足整体作废 / 超过 2×SPEED 不可执行 / 换弹四类拒绝）。
+
+> GDScript 的坑：typed `Array` 参数不能默认 `null`
+> （`Cannot assign a value of type "null" as "Array"`），`ReloadAction` 第一次提交即解析失败。
+
+## 第 21 轮 — 简单 AI v1 + 端到端 3v3
+
+**提交 `b64e6f2`。** 用户确认「先聚焦跑起来，复杂 AI 后面递进」。
+
+| 新增 | 说明 |
+|---|---|
+| `core/ai/ai_weights.gd` + `data/ai/weights.json` | 权重全进配置 |
+| `core/ai/ai_decision.gd` | 决策值对象（纯值，便于断言「AI 想干什么」） |
+| `core/ai/ai_target_scorer.gd` | 目标打分，**调用 `AttackResolver.preview_volley()`**，不复制公式 |
+| `core/ai/ai_move_planner.gd` | 落点评分：能开火 / 掩体 / 打不到我 / 接近敌人 / 路程成本 |
+| `core/ai/ai_brain.gd` | 优先级：能打就打 → 空弹匣换弹 → 移动 → 开监视 → 结束回合 |
+| `core/ai/ai_driver.gd` | 决策 → `BattleAction` → `session.submit()`；一次一个行动，不写循环 |
+| `core/attack_resolver.gd`（改） | 抽出 `_prepare()`（合法性与命中/伤害链的唯一真相）+ 新增纯函数 `preview_volley()` |
+| `tests/test_ai_brain.gd` | **40 项** |
+| `tests/test_battle_ai_3v3.gd` | **13 项**：双方全 AI 的 headless 3v3，含终止性断言并打印战报 |
+
+**3v3 实测战报**：6 大回合、攻击 26 次、20 次伤害事件、426 HP 伤害、1 阵亡 3 倒地，
+结果 defeat；双方都开过火，AI 移动 5 次、换弹 1 次。
+
+## 第 22 轮 — 倒地倒计时真正 roll（G-4）
+
+**提交 `98699b7`。** 3v3 实跑刷出警告后暴露的规则级漏洞，用户选方案 A。
+
+- **G-4**：R-15「我方倒地后随机 4~8 回合死亡」在生产代码里**从未 roll 过** ——
+  `enter_downed()` 只有测试在调用，实战倒地者 `_downed_turns_left` 恒为 0，
+  `TurnStartAction` 每次推进都 `push_warning` 并跳过递减。
+  （战报里 `[倒地 0]` 就是这个原因。）
+- 修法：新增 `core/downed_timer.gd`（唯一 roll 入口，边界值来自 `balance.json` 的
+  `downed.turns_min/turns_max`）；`AttackResolver` 在 `became_downed` 时**当场** roll；
+  `TurnStartAction` 补上「被 Hediff 打倒」的 roll，并修正「倒地那回合不递减」。
+- `tests/test_downed_timer.gd`：**28 项**。
+- 修复后战报从 `[倒地 0]×3` 变成 `[倒地 1]/[倒地 5]/[倒地 4]`，警告消失。
+
+## 第二轮状态汇总
+
+| 项 | 数值 |
+|---|---|
+| 测试套件 | 11 → **17** |
+| 断言总数 | 542 → **763**，全部通过 |
+| 新增脚本 | 寻路 1 / 装配 1 / 倒地 1 / 换弹 1 / AI 6 / 解析器重构 1 |
+| 新增测试 | 6 个套件（45 + 55 + 41 + 40 + 13 + 28 项） |
+| 新增数据 | `data/ai/weights.json`、`data/battles/skirmish_3v3.json`、`balance.json` 的 `downed` 段 |
+| 修掉的真实缺陷 | 4 个（G-1 移动 AP / G-2 换弹 / G-3 死代码 / G-4 倒地倒计时） |
+| 主场景启动 | `--quit-after 60` → exit=0，无脚本错误 |
+| 版本管理 | Gitee 私有仓库 + 5 个提交 + 基线标签 |
+
+---
+---
+
+# 第三轮 — TileMap 手绘地形 + 战斗场景可视化（本次会话）
+
+> 起点：用户要求「先提交到 Gitee 保留可回滚版本」，然后按方案 A 做 AI；做完 AI 后进入 T-002 战斗场景，
+> 并明确要求「手绘 TileMap 这件事必须我自己做，你要指导我」。
+> 结果：手绘 16×10 地图 + 材质压到 32×32 + 3v3 AI 自动演示跑通。
+
+## 第 23 轮 — 用户手绘 TileMap（Agent 只做指导）
+
+用户第一次接触 Godot，Agent 全程用「截图 + 中文界面定位 + 一步一验证」的方式带：
+
+| 用户动作 | 结果 |
+|---|---|
+| 从 `textures/terrain/surfaces/` 复制 4 张地表图到 `game/assets/tiles/` | ✅ |
+| 建 `battle_tileset.tres`（4 个 Atlas Source） | ✅ |
+| 建 `scenes/battle/tilemap_lab.tscn`（TileMapLayer + Camera2D） | ✅ |
+| 画出 16×10 地图：空地 112 / 可通过掩体 28 / 不可通过掩体 16 / 纯障碍 4 | ✅ |
+
+### 这一段踩的坑（用户侧）
+
+1. **把 `Texture Region Size` 当成「格子大小」** → 每张图被切成 32×32 = 1024 块碎片（.tres 47 KB、4096 块瓦片）。
+   正确：`tile_size`（格子多大）与 `texture_region_size`（图怎么切）是两件事。
+2. **油漆桶工具**误触 → 一点就灌满一大片（工具条第 5 个图标是填充，第 2 个才是画笔）。
+3. **「一格里面塞了几十格」** → `pavedtile` 这张图本身就是 16×16 块砖的图案，整张塞进一格就会这样（见 R-42）。
+4. **最终解法（用户提出，正确）**：把材质图片本身压到 **32×32**，与格子同尺寸，铺上去才四边无缝。
+
+### 这一段踩的坑（Agent 侧，值得记下来）
+
+| 失误 | 教训 |
+|---|---|
+| 手写 `.tres` 写死了 `uid://`，用户删掉纹理重新复制后 uid 全变 → 引用失配、报 156 个错 | 生成 `.tres` **只写路径不写 uid** |
+| 编辑器开着该资源时在磁盘上改文件 → 被编辑器内存副本覆盖两次 | 改磁盘前先关标签；改完重载项目 |
+| 反复用截图猜「瓦片太大/太小」，绕了很多圈 | 直接问引擎：`map_to_local` 量相邻格间距 = 32、`get_used_cells()` 数量即可定论 |
+| 以为 `TileSet` 有 `get_source_id_list/get_source_name` | 4.7 没有；改用 count+id 与**贴图文件名**识别 |
+
+## 第 24 轮 — 手绘地图接进逻辑棋盘（T-002a）
+
+提交 `17be29a` 的一部分。
+
+- 新增 `ui/battle/tilemap_board_builder.gd`：TileMapLayer **一次性**读成 `GridState`
+  - 认地形按**贴图文件名**（pavedtile/gravel/roughhewnrock/roughstone → 四种 CellKind）
+  - 负坐标地图整体平移到 (0,0)；未画格子视为 OPEN
+  - 之后棋盘状态的唯一所有者仍是 `GridState`（R-43）
+- 新增 `tests/test_battle_board_builder.gd`（18 项）
+- 映射抽查：`(2,2)=IMPASSABLE 且不可走`、`(7,8)=BLOCKER 且不可走`、`(0,0)=OPEN 可走`
+
+## 第 25 轮 — 3v3 可视化自动演示（T-002b）
+
+提交 `17be29a`。
+
+| 新增 | 说明 |
+|---|---|
+| `ui/battle/unit_view.gd` | 圆点 + 血条 + 监视环 + 倒地灰化 + 阵亡叉号（只读 UnitState） |
+| `ui/battle/battle_flow.gd` | 表现层推进循环，**await 只在这一层**；发 `event_played/finished/failed` |
+| `ui/battle/battle_3v3_scene.gd` | 地图→棋盘→部队→会话→AI→视图 的装配与事件播放 |
+| `data/battles/skirmish_3v3_arena.json` | 3v3 部队（复用 layla 模板 + 不同武器，出生格贴合手绘地图） |
+| `scenes/battle/battle_3v3.tscn` | Terrain(用户地图) / UnitLayer / BattleHUD / Camera2D |
+
+**实机结果**：6 大回合打完，defeat；画面可见 6 个单位、血条、倒地灰圈、阵亡叉号、HUD 显示回合与当前单位。
+
+**修掉的三个 API/装配坑**：
+- `TileSet.get_source_id_list()` / `get_source_name()` 在 4.7 **不存在**
+- `@export var x: Node 类型` 不会被场景里的 NodePath 自动解析 → 改 `@export NodePath` + `get_node_or_null`
+- `BattleScenario` 新增 `adopt_grid()`：用美术地图读出来的棋盘替换自带棋盘并重新落格
+
+## 第三轮状态汇总
+
+| 项 | 数值 |
+|---|---|
+| 测试套件 | 18 个（本轮 +7 套件） |
+| 断言总数 | **781 项，全部通过** |
+| 新增脚本 | 逻辑 4（pathfinder/scenario/downed_timer/reload） + AI 6 + 表现层 4 |
+| 新增场景 | `tilemap_lab.tscn`（用户手绘） / `battle_3v3.tscn` |
+| 新增数据 | `data/ai/weights.json`、`data/battles/skirmish_3v3_arena.json`、`balance.json` 的 `downed` 段 |
+| 版本管理 | Gitee 私有仓库，本轮累计 **6 个提交**（`0ebdacb` … `17be29a`） |
+| 仍未做 | 玩家操作（选中/移动范围/目标选择/技能栏）、伤害飘字、行动轴条、叙事气泡 |
+## 第 26~34 轮 — 战斗界面收口（UI-09 → UI-14、UI-20/21/22、UI-24）与规则修订
+
+这一轮从「能开火」推进到「像一款战棋游戏」：界面、反馈、时序、规则口径一起收。
+
+### 交付
+
+| 轮次 | 内容 |
+|---|---|
+| UI-09 | 上方角色栏：按定位的三种头像框（菱形/方框/圆环）+ 大头照 + HP/WILL 双条（数值移到条外） |
+| UI-10 | 右方信息面板：当前角色/选中目标 + 武器/装备/Hediff 折叠 + 开火预判 |
+| UI-11 | 数值来源：逐项写出 闪避 = DEF/(DEF+40) + 掩体 − 穿透、距离系数、命中、伤害构成 |
+| UI-12 | 伤害飘字（0 伤害不发，R-05）；+B：XCOM 式圆角荧光描边、瞄准虚线（红线 ⇔ LoS）、敌方准星；+C：准星 → 虚线 → 飘字的完整时间轴 |
+| UI-13 | 左方行动轴（对齐《崩坏：星穹铁道》）：横向头部裁切头像、我方蓝框/敌方暗红框、右侧局内 UID、当前行动者金色突出 |
+| UI-14 | 回合/阶段横幅：淡入 → 停留 → 淡出，不阻塞推进 |
+| UI-20 | 蹲伏：全 AP + 结束回合，按主武器 `shield` 特效选 Hediff，顺手清燃烧 |
+| UI-21 | 协助撤退：相邻倒地队友 → `evacuate()`（永久离场算存活） |
+| UI-22 | 副武器开火：复用 `AttackAction` 的 `p_cost`，1 AP、不结束回合 |
+| UI-24 | 悔棋：走完还有 AP 才可撤销（含寻路缓存同步修复） |
+
+### 规则修订
+
+- **R-48**：LoS 由 Bresenham 改为 **supercover** —— 「线只要有一处红，瞄准就不成立」。修掉真实地形 25440 对里 1632 对（6.4%）的「A 看得见 B、B 看不见 A」，同时让瞄准线红段与判定完全等价。
+- **R-49**：悔棋条件（走完还有 AP 才能撤）。
+- **R-50**：撤退单位立刻离场并在原格留 `>>` 标记。
+- 行动顺序改为**完全由各角色配置的 MOTIVE 决定**（删掉 arena 里 6 处 `level1_override`）—— 之前「Vesna 主动性最高却不是先手」就是它造成的。
+
+### 数值
+
+- 单位配置**拆成一人一份**（`data/units/{layla,linnea,sandrone,nicole,vesna,vodyanitsa}.json`）；
+- 用户把 HP 改成 **9~16**（XCOM 尺度）、DEF 6~14；
+- 武器伤害重标定：弓 12→**4**、连发 8→**2**（×3）、狙击 30→**8**（`def_pen` 0.35→0.15）、剑 18→**7**。
+
+### 踩过的坑（都写进了 CONVENTIONS）
+
+1. 头像框白块：三种框形状不同，不能用一个圆角矩形套；
+2. 「红线却打中」有两层原因：红段用矩形求交误报 + LoS 本身不对称；
+3. 走位动画不等补间 → 小人瞬移（`MoveAction` 不发 `MOVED` 事件，必须每步 `_sync_unit_positions()`）；
+4. 悔棋与测试摆位绕过 `MoveCommit` → 寻路 AStar 缓存过期，那格被当成有人占着；
+5. 测试断言写死数据文件里的数值 → 用户一调平衡就假红，改为从 json 读；
+6. `unit_view` 的监视圈画在 `hp_text()` 的 `return` 之后（死代码，一直没画出来）。
+
+### 状态
+
+- 套件 19 → **42**，断言 952 → **1560**，全绿；
+- `battle_scene_innertest` 可完整手动操作；`battle_3v3` 冒烟 `victory / 回合 6`；
+- 剩余：M5 素材接入（UI-15/17/18/19 可做，UI-16 阻塞）、UI-23 元素技能（阻塞 T-107，用户定最后做）、平衡 T-953 待裁决。

@@ -1,0 +1,188 @@
+# TASKS.md — 任务看板
+
+> 更新时间：**2026-11-22（第五轮：战斗界面收口 + 规则修订）**
+> 状态定义：
+> - **DONE** — 已完成且通过验证
+> - **DOING** — 正在进行
+> - **TODO** — 已确认要做，未开始
+> - **BLOCKED** — 被某个未决问题卡住（必须写明卡在哪）
+>
+> 当前：**DOING = 素材接入（UI-15 / UI-18 / UI-19）**；UI-01~UI-14 + UI-20/21/22/24 全部 DONE。
+> 拆解与验收口径见 **[doc/战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md)**。
+>
+> **战斗界面完成度速查（详见 TASKS_BATTLE 顶部）**：
+> ✅ UI-01 选中/移动范围 · UI-02 点击移动 · UI-03 回合流转 · UI-04 技能栏 · UI-05 开火预判 · UI-06 开火提交 ·
+> UI-07 技能栏接线 · UI-08 技能行动 · UI-09 上方角色栏 · UI-10 右方信息面板 · UI-11 数值来源 ·
+> UI-12 飘字反馈（+B/C 描边/虚线/准星）· UI-13 行动轴 · UI-14 回合横幅 · UI-20 蹲伏 · UI-21 协助撤退 ·
+> UI-22 副武器开火 · UI-24 悔棋。
+> ❌ UI-15 地形 32×32 · UI-16 掩体切分（阻塞）· UI-17 小人分层 · UI-18 子弹贴图 · UI-19 状态图标 ·
+> UI-23 元素技能（阻塞 T-107，用户定「最后做」）。
+> 上游需求：[玩家操控UI.md](../玩家操控UI.md)；
+> 布局准绳：[CONVENTIONS.md §4.2](CONVENTIONS.md) + **A-26**。
+
+---
+
+## DONE
+
+### 阶段 0：设计澄清（无代码）
+
+| # | 任务 | 产出 |
+|---|---|---|
+| D-001 | 通读项目结构与 `doc/战棋战斗机制.md` | 理解报告 |
+| D-002 | 逐条澄清命中/闪避/伤害/掩体/Hediff 的模糊点 | 20+ 条结论，落入 `DECISIONS.md` |
+| D-003 | 澄清属性分层（一级/二级/三级） | R-01 |
+| D-004 | 澄清属性聚合顺序（固定项最后） | R-02 |
+| D-005 | 澄清距离双轨制（移动切比雪夫 / 视线射程欧氏） | R-03 |
+| D-006 | 澄清 AP 经济与移动计价 | R-27 |
+| D-007 | 澄清回合模型（大回合 / 行动轴 / 等待 / AP 刷新时机） | R-28、R-29 |
+| D-008 | 澄清回合外行动必须模块化 | A-02 |
+| D-009 | 确认架构重设计（行动栈 + 插入点，舍弃阶段状态机） | A-01 |
+| D-010 | 确认驱动器模型（B 方案：表现层驱动逻辑） | A-05 |
+
+### 阶段 1~8：第一轮（战斗核心逻辑层）
+
+| # | 任务 | 产出 | 断言 |
+|---|---|---|---|
+| D-101~D-109 | 公式层（闪避/命中/伤害/平衡/士气/护盾/行动轴/距离/AP） | `systems/combat/*`、`core/turn_order.gd`、`shared/board_metrics.gd` | 178 |
+| D-201~D-204 | 棋盘与视线（格子类型/GridState/Bresenham/可选中性） | `shared/cell_kind.gd`、`core/grid_state.gd`、`combat_line_of_sight`、`targeting` | 109 |
+| D-301~D-305 | 属性三层 / RNG / Hediff / UnitState | `core/attribute_set.gd`、`unit_state.gd`、`combat/hediff_*` | 144 |
+| D-401~D-404 | 武器与一次开火 | `combat/weapon_*`、`core/attack_resolver.gd` | 102 |
+| D-501~D-505 | 行动栈 / 插入点 / 反应模块 / 监视 | `core/battle_*.gd`、`move_action`、`reaction_module`、`overwatch_module` | 19 |
+| D-601~D-607 | 回合流转 / 事件 / 三阶段动作 / 士气广播 / 编排层 | `core/turn_*`、`battle_event.gd`、`battle_session.gd` | 86 |
+| D-701 | 消除 `core ↔ combat` 双向依赖 | 新建 `scripts/shared/`，移动 3 个文件 | — |
+| D-801 | 阶段总结文档 | `doc/20261121_1125/` 下 8 份 | — |
+
+### 阶段 9：第二轮（方案 A：寻路 → 装配 → AI → 规则补全）
+
+| # | 任务 | 产出 | 断言 | 提交 |
+|---|---|---|---|---|
+| D-901 | **接入 `AStarGrid2D` 寻路**（T-004） | `core/battle_pathfinder.gd`（避让 `class_name GridPathfinder` 撞名）+ `tests/test_battle_pathfinder.gd` | 45 | `0ebdacb` |
+| D-902 | **JSON 战斗装配层**（T-104 最小版） | `core/battle_scenario.gd`、`data/battles/skirmish_3v3.json`、`tests/test_battle_scenario.gd` | 55 | `8d994d0` |
+| D-903 | **移动 AP 计费 + 通用技能换弹**（G-1/G-2/G-3） | `move_action.gd` 加可选 `ap_cost`、新增 `core/reload_action.gd`、删 `TurnManager.maybe_auto_end_turn`、`tests/test_action_costs.gd` | 41 | `44f056a` |
+| D-904 | **AI 与实战共用命中链** | `attack_resolver.gd` 抽出 `_prepare()` + 新增纯函数 `preview_volley()` | 既有 143 项不变 | `b64e6f2` |
+| D-905 | **敌人 AI v1**（T-001） | `core/ai/` 7 个文件（weights/decision/scorer/move_planner/brain/driver + `data/ai/weights.json`）、`tests/test_ai_brain.gd`、`tests/test_battle_ai_3v3.gd` | 53 | `b64e6f2` |
+| D-906 | **倒地倒计时真正 roll**（G-4，用户选方案 A） | `core/downed_timer.gd`、`balance.json` 的 `downed` 段、`tests/test_downed_timer.gd` | 28 | `98699b7` |
+| D-907 | 建立版本管理 | Gitee 私有仓库 + 基线标签 `v0.1.0-combat-core` | — | `3101c20` |
+
+---
+
+### 阶段 10：第四轮（战斗界面专题开工）
+
+| # | 任务 | 产出 | 断言 | 状态 |
+|---|---|---|---|---|
+| D-908 | **UI-00 资源引用守护**（技术债） | `tests/test_resource_refs.gd`；修掉 3 处既存 uid 失配（`quantity_selector.tscn` / `health_potion.tres` / `gold_coin.tres` 改 path-only） | 171 | ✅ |
+| D-909 | **正式测试场景骨架**（A-28） | `scenes/battle/battle_scene_innertest.tscn` + `ui/battle/battle_scene_innertest.gd`：A-26 场景树落地 + 节点自检 + 棋盘读出校验 | — | ✅ |
+| D-910 | **素材第一批：直接放缩** | 189 个 png → `game/assets/scaled/`（equipment 30 / projectile 18 / plant 55 / furniture 46 / game_char 9 / tiles 31），原图未动 | — | ✅ |
+| D-911 | **素材第二批：家具裁边 + 定尺寸** | 46 个家具在 `scaled/` 中重做：alpha bbox 裁四周透明边 → 按用户尺寸表拉伸（32×32 / 32×64 / 64×32 / 64×64）；朝向由裁剪后宽高比决定 | — | ✅ |
+| D-912 | **行动轴改左侧纵向** | `battle_scene_innertest.tscn` 的 `TurnOrderBar`：宽 210（右侧一半）、纵向满高，避让上下栏 | — | ✅ |
+> **D-913 ~ D-916 说明（2026-11-21 后续）**：这四条修的都是**素材包自带的示例工程**。
+> 该工程已整体移出 `game/` 到 `_vendor/inventory_pack/`（`ARCHITECTURE §7.2`），
+> 代码改动与验证结论**存档在 `_vendor/inventory_pack/_decoupling_work.patch`**，
+> 不再出现在本项目里。保留记录是为了将来重做背包系统时不必重新踩坑。
+
+| D-913 | **修复示例包在 Godot 4.7 的编译失败** | `AffixPool` 改为 static + 懒加载（3 处调用方按类名静态调用，4.7 禁止）；`scenes/quantity_selector.tscn`、`scenes/affix_pool.tscn` 现已 0 错误 | — | ✅ |
+| D-914 | **打断 `InventorySystem` ↔ `ItemTooltip` 解析环**（T-113，A-29） | `InventorySystem` 改为发 `tooltip_requested`/`tooltip_dismissed` 信号、不再引用 `ItemTooltip`；`ItemTooltip` 订阅信号；`PriceSection` 补 vendor/player_inventory 空引用防护；两者按包的原意注册 Autoload（ARCHITECTURE §7.1 登记） | — | ✅ |
+| D-915 | **长桌族改 3 格** | 11 个长桌基名（24 个文件）从 2 格改为 `96×32`/`32×96`；`tableshort` 保持 32×32 | — | ✅ |
+| D-916 | **数量确认彻底解耦**（A-30） | `InventoryModel` 删除 `_quantity_selector` 与 group 查找，改为 `split_requested`/`purchase_requested` 信号 + `resolve_quantity()`；新增界面层中介 `QuantityPrompt`；`VendorInventory` 改用 `_request_quantity_prompt`/`_apply_quantity` 钩子（顺手修 `_quick_buy` 不复位）；`ItemTooltip` 撤出 Autoload 改由 `ExampleShowcase` 接线并 `_exit_tree` 断开；新增场景测试 `tests/inventory_quantity_flow.tscn` | 28 | ✅ |
+| D-917 | **UI-01 行动来源插口** | `ui/battle/action_source.gd`（`submit_next → bool` 契约）、`ai_action_source.gd`（薄适配 `AiDriver`）、`player_action_source.gd`（`push_action`/`request_end_turn`，无意图时让出回合避免死锁）；`battle_flow.gd` 的 `ai` 字段改为 `source`，`battle_3v3_scene.gd` 改用 `AiActionSource` | 17 | ✅ |
+| D-918 | **UI-02 棋盘格换算** | `ui/battle/board_interaction.gd`：`cell_center` / `cell_of` / `cell_at`（越界哨兵）/ `cell_rect` / `screen_to_world` / `world_to_screen`；`battle_3v3_scene` 的 `CELL_SIZE` 与 `cell_center()` **已删除**改为调用它（搬移不复制）；新增 `tests/test_ui_battle_board_interaction.gd` | 21 | ✅ |
+| D-919 | **UI-03 选中状态** | `ui/battle/selection_state.gd`：`Mode{NONE,UNIT,ATTACK_TARGET,MOVE_TARGET}` + `pick_unit/pick_enemy/pick_reachable_cell/clear` + `can_select`（is_active）/ `can_attack`（can_be_targeted）；`clear()` 不动 `hover_cell`；新增 `tests/test_ui_battle_selection_state.gd` | 32 | ✅ |
+| D-920 | **UI-04 移动范围 + 提交** | `ui/battle/move_range.gd`（可达格 + `Tier{UNREACHABLE,ONE_AP,ALL_AP}`，遍历每格问 `steps_between`）、`ui/battle/move_commit.gd`（构造 `MoveAction`，注入 `spend_ap`，落格同步寻路拓扑）；新增 `tests/test_ui_battle_move_range.gd`。**修正计划里的断言**：有墙时步数 > 切比雪夫，改为下界断言 | 25 | ✅ |
+| D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene_innertest.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
+| D-922 | **UI-05 开火预判** | `ui/battle/attack_preview.gd`：摊平 `preview_volley()` + 补 `affordable`（`preview_volley` 不管 AP）；探身推导只此一处（`is_on_overwatch`）；已接进场景（选中敌人时 HUD 显示预判并打印分项）；新增 `tests/test_ui_battle_attack_preview.gd` | 23 | ✅ |
+| D-923 | **修：点格子无法移动（两处接线 bug）** | ① 我方回合的排队意图从未交给 session —— 推进循环补 `submit_next()`；② `MoveAction` 不产 `MOVED` 事件，玩家移动后视图不跟随 —— 补 `_sync_unit_positions()`。新增场景级回归 `tests/test_ui_battle_scene_flow.gd`（先复现 4 项红，再修到全绿） | 10 | ✅ |
+| D-924 | **UI-06 开火提交** | `ui/battle/attack_commit.gd`：构造 `AttackAction`（rng 用 `session.rng`、`on_damage` 挂士气广播、`allow_combo=false`）；场景接线「点敌人一次选定、再点一次开火」；新增 `tests/test_ui_battle_attack_commit.gd`，并把 `test_ui_battle_scene_flow.gd` 扩到 15 项（含开火/拒绝两分支） | 26 + 5 | ✅ |
+| D-925 | **修：剩 1 AP 时卡死 + 颜色语义** | ① 场景补「结束回合」临时入口（右键 / Esc → `request_end_turn()`），解决单位剩 1 AP 无路可走；② `MoveRange` 分档改为「会不会把 AP 用光」（`ends_turn or cost.ap >= 当前AP`），AP=1 时全部黄色、对齐 XCOM 口径；测试 +3（move_range）+5（scene_flow） | 8 | ✅ |
+| D-926 | **UI-07 技能栏外壳** | `ui/battle/skill_catalog.gd`（10 项唯一声明 + `availability()`）、`skill_slot.gd`（**刻意不用 Button.disabled**，保证置灰点击能打日志）、`skill_bar.gd`；`tests/test_ui_battle_skill_catalog.gd`（18 项） | 18 | ✅ |
+| D-927 | **UI-08 技能接线** | `ui/battle/skill_commit.gd`（监视/换弹构造器）+ 场景 `_on_skill_pressed()` 分发 7 个技能；`tests/test_ui_battle_skill_wiring.gd`（16 项）+ 场景级扩到 34 项 | 16 + 13 | ✅ |
+| D-928 | **修：AP=1 时范围反而变大（R-44）+ AI 死循环** | `ApEconomy.Cost` 新增 `requires_full_ap`，冲刺档要求满 AP（2）；`MoveRange` 未改（规则在逻辑层）；连带修 `AiMovePlanner` 按**真实路径步数**过滤付不起的落点；登记 R-44 / R-45 | 6 + 3 | ✅ |
+| D-929 | **探身射击判定位置（R-46/R-47）** | 新增 `systems/combat/peek.gd`（四项候选规则 + 攻防两方判定位置），接进 `AttackResolver._prepare()` 作为唯一真相；监视者判定位置恒为探身格（只影响可选中性，掩体闪避仍按真实格）；棋盘画探身箭头；修正 R-13 措辞 | 20 + 6 | ✅ |
+| D-930 | **重画 innertest 地图（为测探身）** | 拆掉两道竖墙 + 4 个纯障碍、取消长条可通过掩体；改为 **10 个孤立的单格全身掩体** + 8 个可通过掩体（坐标见 TASKS_BATTLE §4.4.1）；实测 u1@(2,2)→u12 探身至 (3,3) 合法 | — | ✅ |
+| D-931 | **修：被开枪后「瞬移回去」** | `UnitView.move_to()` 未 kill 旧 tween + `_sync_unit_positions()` 按当前位置比较 → 每次推进新建 tween 叠加，旧补间把单位拉回旧位置。改为保存 `_tween/_target`、`kill()` 旧补间、按 `target_position()` 判幂等，并加 `snap_to()`；新增 `test_ui_battle_unit_view.gd`（7 项） | 7 + 1 | ✅ |
+| D-932 | **修：探身只准四格 + 「更近」降为优先级** | 判定格改为**四正交邻格**（斜向不允许）；「更靠近敌人」从过滤条件降为**优先级**（正对掩体时横探必然更远）；距离比较改用整数平方距离（`euclidean_tiles()` 的 floor 会把 √17≈4.12 和 4.00 抹平）；登记 R-46 二次修正 | 0（改写既有断言） | ✅ |
+| D-933 | **HUD 说清「为什么打不到」** | `AttackPreview` 增加武器字段（名称/射程/是否近战/实际距离）+ `reason_text()` 中文原因 + `weapon_text()`；拒绝时显示 `不可开火：射程外（单手剑｜近战 1 格，当前 4 格）`。原因是用户实机看到英文 `out of range` 以为是 bug（其实是短剑打 4 格） | +27 | ✅ |
+| D-934 | **修：再点一次敌人无反应** | `ClickRouter` 新增 `CONFIRM_TARGET`（原来第二次点击模式已是 ATTACK_TARGET，落到 CLEAR）；场景改为显式分发；并**重做开火测试**：先挪进射程再点两下，断言真的结算（实测命中 u12 90→78） | 6 + 3 | ✅ |
+| D-935 | **修：伤害看不见 + 箭头残留 + 无结果反馈** | 逻辑层一直有掉血（弓 90→78 / 步枪 78→62 / 剑 90→72 实测）；缺的是可见性：① `UnitView` 加血量数字 `hp_text()`；② 新增 `_clear_selection()` 统一清选中+范围+探身箭头；③ HUD 显示「命中 X 伤害 / 打空」；断言补到玩家可见层（血条文字、箭头、HUD 文案） | +10 | ✅ |
+| D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
+| D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
+| D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
+| D-954 | **真凶：红段算法误报**（上一轮 D-952 修的是另一半） | 红段旧实现用「线段与所有格子矩形求交」，会把只擦到角的格子算成阻挡；真实地形 25440 对里误报 **2398 对（9.4%）** → 「LoS 通却显示红线却打中」。改为只统计 `CombatLineOfSight.cells_between()` 经过的格子；加不变量测试 + 场景自检告警 | 26→29 | ✅ |
+| D-952 | **修：「红线却打中」** | 不是逻辑 bug：R-46 探身会换判定位置。问题在表现层从**站位**画线 → 显示受阻。新增 `aim_line_origin()`：探身时从 `judgement_cell` 出发，并画探身箭头；敌我双方的「开火线条」都改用它 | +4 | ✅ |
+| D-969 | **撤退单位从棋盘消失并留 `>>` 标记** | 新增 `RetreatMarker`；`_remove_gone_unit()` 一次做「棋盘登记 + 寻路缓存 + 视图 + 标记」；撤离/强制撤退事件触发，另加 `_sync_gone_units()` 兜底；innertest 与 battle_3v3 两个场景都接上 | +4 | ✅ |
+| D-968 | **修：协助撤退提示误导** | 无法复现「相邻却失败」，但旧提示把「没有倒地者/不在棋盘上/不相邻」混成一句，是误导根源。拆成三种明确原因 + 控制台打印每个倒地队友的坐标与距离；断言 +4（2 格外提示、相邻成功）。顺带修 `unit_view` 监视圈死代码与 `GridPlace` 先摘后放导致单位消失的问题 | +4 | ✅ |
+| D-967 | **UI-20/21/22 三技能一起上线** | 蹲伏 `CrouchAction`（全 AP+结束回合、按 `shield` 特效选 Hediff、清燃烧）、协助撤退 `AssistRetreatAction`（相邻+倒地+同阵营→`evacuate()`）、副武器开火（复用 `AttackAction` 的 `p_cost`，1 AP 不结束回合）；`SkillCatalog` 三项转正，implemented 7→**10** | +33 +5 | ✅ |
+| D-966 | **测试侧一并修：格缓存一致性** | 新增 `tests/support/grid_place.gd`（落格+同步 / 一致性检查）；两个场景测试改用 `GridPlace.move_unit` 并加「0 格不一致」断言；新增 `test_battle_test_support.gd`（14 项）验证守卫**能抓到**过期缓存 | +14 | ✅ |
+| D-965 | **修：悔棋后那格不可再走** | 悔棋直接改 `GridState` 未同步 `BattlePathfinder` 的 AStar 固体缓存 → 刚离开那格仍算被占。新增 `MoveCommit.build_undo()` 统一「落格 + sync_cells」；断言 +3（落点不再 solid、回到可移动范围、还能重新走过去） | +3 | ✅ |
+| D-963 | **悔棋（UI-24）** | 新增 `core/undo_move_action.gd`（放回原格+还原 AP，一步完成、不开放插队）与 `ui/battle/undo_button.gd`（36×36，A-27 不用 disabled）；场景记录上一步移动、`can_undo()` 只在「同一个人 + 还有 AP + 仍站在落点」时成立 | 22 | ✅ |
+| D-964 | **准星素材与尺寸** | `enemy_aim.png` 44→**36** 并改成**红色**；`undo.png` 48→**36**；棋盘准星显示 48→**31**（×0.65），按钮展示不受影响。原图备份在 `_vendor/originals/` | +1 | ✅ |
+| D-962 | **UI-14 回合/阶段横幅** | `BattleTurnBanner`：`ROUND_START`→「第 N 大回合」、`TURN_START`→「我方 · X 的回合」，淡入 0.18/停留 1.05/淡出 0.45，`tick(delta)` 自驱动、不 await；挂在 CanvasLayer 下不挡点击 | 15 + 2 | ✅ |
+| D-961 | **修：行动顺序看似写死** | 排序代码正确（MOTIVE 降序→我方优先→ID 升序）。真凶是 arena 里 6 个 `level1_override.MOTIVE` 把角色配置的主动性全盖掉了。删除后顺序 = u12(150)→u2(135)→u3(130)→u13(93)→u11(83)→u1(82)。顺带修 `test_battle_scenario` 里 `current_unit()` 空指针导致 5 条断言长期被跳过的假绿 | +6 | ✅ |
+| D-959 | **武器伤害按 XCOM 血量重标定** | 用户把 HP 改为 9~16。弓 12→**4**、连发 8→**2**（×3）、狙击 30→**8**（`def_pen` 0.35→0.15）、剑 18→**7**。实测 TTK 1.7~4.7 轮，敌方狙击约 2.2 轮打死 16 血 | — | ✅ |
+| D-960 | **把写死数值的断言改成读数据** | `test_hediff_and_unit`/`test_attack_resolver`/`test_battle_scenario`/`test_downed_timer` 里写死的 HP/ATTACK/伤害期望改为从 json 读或现算，避免用户调平衡时假红 | 0（净） | ✅ |
+| D-958 | **单位配置拆成一人一份** | 原 6 个单位共用 `config: layla`。新增 `data/units/{linnea,sandrone,nicole,vesna,vodyanitsa}.json`（数值为占位、`name` 填英文名、顶部 `_todo` 等用户填中文名与数值），两份 battle json 的 `config` 指向各自文件；顺带把 info_panel 断言改成与配置名解耦 | 0（净） | ✅ |
+| D-957 | **探身时瞄准虚线从探身格出发** | 用户截图：探身射击时虚线仍从站位画。新增 `_preview_for_selection()` 现算预判，`_sync_view` 用 `aim_line_origin()` 决定起点；`BoardView` 加 `aim_line_start/end()` 便于断言。场景测试 +2（真实地图摆出必须探身的站位） | +2 | ✅ |
+| D-956 | **R-48：LoS 改 supercover（对齐 XCOM）** | 用户裁决「线只要有一处红，瞄准就不成立」。`CombatLineOfSight.cells_between()` 由 Bresenham 改为 supercover（线段与格子闭区间矩形相交）；不对称 **1632→0**，红段 ⇔ LoS 结构性成立；代价是单格掩体墙角绕不过去。三处依赖旧口径的测试按新局面改写 + 新增 5 项不变量断言 | +5 | ✅ |
+| ~~T-955~~ | ~~待裁决：LoS 不对称~~ | **已裁决并实现**：选 B（supercover），见 D-956 / R-48 | — | ✅ |
+| T-953 | **平衡待办：命中/伤害偏高** | 数据实测：DEF 3 → 闪避仅 7%；`free_range=4` → 4 格内无挂概率；狙击穿透 35% 吃掉 40% 掩体。建议从「我方 ARMOR/DEF」「敌方武器数值」「free_range」三处调，待用户裁决 | — | ⏳ |
+| D-951 | **UI-13 行动轴**（参考星铁） | `TurnOrderBar`：左侧竖排、横向长方形**头部裁切**头像、我方蓝框/敌方暗红框、右侧**局内 UID**（星铁是行动值）、当前行动者放大右移金色发光；数据只读 `TurnManager.action_axis()`，`entries()` 顺序逐项相等 | 21 | ✅ |
+| D-950 | **我方开火同款反馈** | 我方准星改用 `ui/button/overwatch.png`（红色十字）；`_present_player_shot()`：准星落在敌方 → 0.5s 后拉开火线条 → 停留至 1.6s → 清掉 → 提交行动 → 飘字；`BattleFx.show_player_aim()` / `last_aim_path()` 区分敌我图标 | +5 +7 | ✅ |
+| D-949 | **真·修：走位视图不同步**（上一轮修错了地方） | 根因：`MoveAction` **不产出 `MOVED` 事件**（只有 `AiDriver` 发），所以 `await _move_view` 对玩家走位永不触发；视图靠 `_sync_unit_positions()` 的不等待补间更新，直到轮回到玩家才播 → 「准星/飘字先到、小人瞬移」。修：同步函数改为可 await，推进循环每步 `await _play_events()` + **`await _sync_unit_positions()`**；`UnitView` 加 `is_moving/await_move` 连在途补间一起等 | +4 | ✅ |
+| D-948 | **修：走位动画与结算时序错乱** | 推进循环不等 `UnitView.move_to()` 补间 → 准星/飘字先到、小人后到（表现为瞬移）。`_play_events()` 处理 `MOVED` 时 `await _move_view()`；`pacing_enabled=false` 时改 `snap_to()`（测试同步模式）。时长加长：准星 1.6s、虚线延迟 0.5s、走位 0.22s | +2 | ✅ |
+| D-947 | **修：敌方开火表现时间轴错乱** | 缺「敌方瞄准虚线」且敌方打空时不播飘字。改为显式序列：准星 → 0.35s 后拉敌方虚线 → 停留至 1s → 清掉 → 结算 → 飘字（命中播数字/打空播 MISS）→ 回我方；场景增 `presentation_log` 供断言**顺序** | +11 | ✅ |
+| D-946 | **描边包住本单位格** | `BoardView.set_move_range(range, origin_cell)` 把本格并进蓝色绘制集合（仅绘制，`MoveRange` 不变）；场景断言 +2（本格在集合内、远处空格不在） | +2 | ✅ |
+| D-945 | **修：描边歪扭 + 圆角错位** | `RangeOutline` 重写为「边界闭环 → 合并共线 → 整体统一内缩 → 凸角相切圆弧」，并描三遍做发光；**只圆凸角**（凹角按公式套会出小疙瘩）。用 CPU 光栅化预览图核对（`_vendor/preview_outline.png`） | 21→26 | ✅ |
+| D-944 | **UI-12-B 表现层三件套** | `RangeOutline`（连通区域 + 凸角圆角描边，各区域独立）+ `AimLine`（Liang–Barsky 切阻挡段，红/蓝虚线）+ `BattleFx.show_enemy_aim`（准星带暗色阴影）；推进循环改为可等待：敌方开火**先出准星再等 1 秒结算**。core/systems 未动 | +28 +21 +5 | ✅ |
+| D-943 | **UI-12 伤害飘字 + 命中反馈** | 新增 `DamagePopup`（tick 推进、上浮淡出、描边）+ `BattleFx`（消费 DAMAGE_DEALT/ARMOR_PIERCED/SHIELD_BROKEN/UNIT_DOWNED/UNIT_DIED，0 伤害不发；打空播 MISS；上限 24 条）；场景 `_play_events` 路由事件、`_try_attack` 播 MISS；`test_ui_battle_fx.gd`（23 项）+ 场景断言 2 项 | 23 + 2 | ✅ |
+| D-942 | **UI-11 数值来源标注** | 已登记 core 改动（T-112）：`CombatTargeting.best_cover()` 返回掩体格+类型；`VolleyChain/VolleyPreview` 增来源原值（DEF/穿透/软化/SHOOT/必中区/掩体格/减伤）；`AttackPreview.sources_lines()` 逐项写公式；信息面板加默认收缩的「数值来源」分段。依赖边全部指向 systems/shared，无反向边 | +9 +3 | ✅ |
+| D-940 | **UI-10 右方信息面板** | 新增 `BattleInfoPanel`：当前角色/选中目标两块，HP/WILL/AP/闪避/护甲，武器/装备/Hediff 三段默认收缩可点开，选中敌人时排入开火预判；`BattleScenario.name_of()`；文本由 `lines()` 产出便于断言；`test_ui_battle_info_panel.gd`（24 项）+ 场景断言 3 项 | 24 + 3 | ✅ |
+| D-941 | **UI-09 尺寸放大** | 头像 96→172（+80%）、技能按钮 36→50（+40%）；TopBar 120→200、技能栏 110→124、行动轴/信息面板顶边同步 | — | ✅ |
+| D-939 | **修：头像白板 + 双条文字看不清** | 三种框形状不同（菱形/方框/圆环），改为按定位选裁剪形状 + **先框后照**（照片裁剪后画在框之上，装饰在裁剪区外不受影响）；双条数值移到条外侧、字号 12、条高 18；用 CPU 合成三张预览图肉眼验证 | 44→59 | ✅ |
+
+> 详细口径与验证方式见 [战斗部分专题/TASKS_BATTLE.md](../战斗部分专题/TASKS_BATTLE.md) §3.1。
+
+## DOING
+
+| # | 任务 | 卡在哪 | 下一步 |
+|---|---|---|---|
+| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle_scene_innertest.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
+| T-002a | 手绘地图 → 逻辑棋盘 | ✅ 完成 | `TileMapBoardBuilder`：TileMapLayer 一次性读成 GridState（贴图名映射 + 负坐标平移），`test_battle_board_builder` 18 项 |
+| T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（defeat），单位/血条/倒地/阵亡/HUD 均可见 |
+
+---
+
+## TODO
+
+| # | 任务 | 优先级 | 说明 |
+|---|---|---|---|
+| T-003 | **叙事系统（台词气泡）** | 中 | 订阅 `LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；触发条件进配置。开工前需定「订阅 BattleEvent 还是新增 EventBus」 |
+| T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**真正产生 | 中 | 目前 `BattleEvent.Kind.DAMAGE_DEALT` 会发事件，但同名的 `InterruptContext.Point.*` **插入点**仍只有常量预留 |
+| T-102 | 剧情化敌人撤退 | 低 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘寻路；不计战功、不算击杀 |
+| T-103 | 反应模块的注册方式 | 中 | 目前是代码注册；应按 A-04 改为「角色配置 JSON + 武器装备」共同决定 |
+| T-105 | 战斗中存档 | 中 | 各状态所有者都有 `to_dict`/`load_from_dict`，但**没有组装成存档文件**的模块 |
+| T-106 | 连击的挂起流程 | 低 | `AttackResolver` 已产出 `combo_available`，但没有「请玩家选目标 → 再压一次 AttackAction」的上层实现 |
+| T-107 | 三级属性被技能修改的入口 | 低 | `AttributeSet.set_resource` 已有，但还没有「技能施加修饰」的数据通道 |
+| T-108 | 治疗 / 奶血 | 低 | R-15 已确认「残血可以奶，倒地只能撤」，但没有任何治疗实现 |
+| T-109 | 护具与武器的实际加成 | 中 | `assign_equipment` 只存 id，没有把护具的 DEF/ARMOR 折进 `AttributeSet` |
+| T-110 | **AI v2** | 中 | v1 已跑通；v2 方向：掩体偏好权重、换弹时机、副武器、连击、按角色配置装配反应模块 |
+| T-111 | AI 的「移动后开火」组合 | 低 | v1 是「能打就打、打不到才移动」，没有「为了更好的射击位置放弃当前这次射击」的评估 |
+| T-112 | **命中/伤害公式的「逐项来源标注」** | ✅ 已完成（2026-11-21，UI-11） | `CombatTargeting.best_cover()` 给出掩体格；`VolleyChain/VolleyPreview` 增来源原值；`AttackPreview.sources_lines()` 写公式；信息面板「数值来源」分段（默认收缩）。「点击数值看来源」仍未做 |
+| ~~T-114~~ | **示例演示场景装配缺口** | — | **已作废（2026-11-21）**：示例工程整体移出 `game/` 到 `_vendor/inventory_pack/`（ARCHITECTURE §7.2），演示场景不再维护 |
+
+---
+
+## 技术债登记（本轮发现并已修的）
+
+| 编号 | 问题 | 状态 |
+|---|---|---|
+| G-1 | 移动 AP 从未扣过（`ApEconomy.move_cost` 0 调用点，单位可无限免费移动） | ✅ 已修（D-903） |
+| G-2 | 换弹没有 Action（只有 `reload_cost` 与 `WeaponState.reload()`） | ✅ 已修（D-903） |
+| G-3 | `TurnManager.maybe_auto_end_turn()` 是死代码 | ✅ 已删（D-903） |
+| G-4 | 倒地倒计时从未 roll（`enter_downed` 只有测试在调用，倒地者永远停在倒计时 0） | ✅ 已修（D-906） |
+
+---
+
+## BLOCKED
+
+| # | 任务 | 卡在什么 |
+|---|---|---|
+| B-001 | *（无）* | 当前没有阻塞项 |
