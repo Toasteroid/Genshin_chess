@@ -1251,6 +1251,18 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **第五轮 bug（用户 2026-11-21 报）：「敌人瞄准线显示红色，却仍然能打中」**
 **第六轮：真凶不是探身，是「红段算法」误报（2026-11-21）**
 **第七轮：按用户裁决把 LoS 改成 supercover（R-48）**
+**第八轮：锁定敌人时，瞄准虚线也从探身格出发（2026-11-21 用户纠正）**
+
+用户截图指出：探身射击时，虚线仍然从**人的站位**画出来，跟探身箭头各画各的。
+
+| 项 | 修法 |
+|---|---|
+| 线的起点 | 新增 `_preview_for_selection()`：锁定敌人时现算一份预判，起点用 `aim_line_origin(preview, 站位)` —— 探身时取**探身格** |
+| 为什么不缓存 | 缓存会在移动/换目标后变旧；`AttackPreview.compute` 是纯计算，每次 `_sync_view` 现算最省心 |
+| 断言 | `test_ui_battle_scene_flow` 64→**66 项**：在真实地图上摆出「必须探身」的站位，断言 `board_view.aim_line_start() == preview.judgement_cell` 且 ≠ 站位 |
+| 附带 | `BattleBoardView` 新增 `aim_line_start()` / `aim_line_end()`，让「线从哪出发」变成可断言的事实 |
+
+现在探身的视觉是**两根一致的线**：站位 → 探身格（青色箭头，表示人往哪侧探出去）+ 探身格 → 目标（蓝/红虚线，枪的弹道）。
 
 用户 2026-11-21 裁决：「这一点有必要向 XCOM 对齐……改用『线只要任何一个地方红了，那么瞄准就不成立』的口径」。
 
