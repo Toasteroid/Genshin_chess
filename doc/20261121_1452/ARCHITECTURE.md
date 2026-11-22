@@ -225,7 +225,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` 4 个 | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9） |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 33 个文件 | headless 断言套件（1266 项断言，全部是 `-s` 脚本测试） |
+| `tests/` | 34 个文件 | headless 断言套件（1296 项断言，全部是 `-s` 脚本测试） |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -353,6 +353,7 @@ ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──�
 | `ClickRouter` | `ui/battle/` | 纯判定「点这一格该做什么」（`CLEAR`/`SELECT_UNIT`/`TARGET_ENEMY`/`MOVE_TO`），返回 `Result` | 不改任何状态；不模拟输入即可断言 |
 | `AttackPreview` | `ui/battle/` | 一次开火的预判视图：摊平 `preview_volley()` + 补 AP 是否付得起；**探身推导只在这里写一次**（R-13） | 不复制任何公式（A-21）；不改状态、不消耗随机数/弹药 |
 | `AttackCommit` | `ui/battle/` | 构造可提交的 `AttackAction`（rng 用 `session.rng`、代价走 `ApEconomy`、`on_damage` 挂士气广播） | 不算公式；本轮 `allow_combo=false`（T-106 未做） |
+| `BattleInfoPanel` | `ui/battle/` | 右方信息面板（UI-10）：当前角色/选中目标两块 + 武器/装备/Hediff 可折叠 + 开火预判；`lines()` 产出文本供断言 | 只读 `UnitState`/`AttackPreview`；折叠状态不持久化 |
 | `HeroPortrait` | `ui/battle/` | 当前操控角色头像（UI-09）：按「定位 + 头像名」选 256×256 素材，内部按 256 逻辑坐标绘制后整体缩放 | 只认路径不认角色；素材缺失时安静降级 |
 | `VitalsBars` | `ui/battle/` | HP/WILL 双条（UI-09）：只读 `UnitState`，导出比例与文字供断言 | 不改状态；WILL 上限待数据化（现按 100 归一） |
 | `SkillCatalog` | `ui/battle/` | 技能栏的**唯一**声明处（10 项：id/图标/是否已实现/缺哪个任务）+ 纯判定 `availability()` | 不做行动、不改状态；未实现项必须带任务号 |
