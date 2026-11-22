@@ -3,7 +3,7 @@
   "id": "burst_rifle",
   "name": "连发步枪",
   "kind": "ranged",
-  "attack": 8,
+  "attack": 2,
   "def_pen": 0.10,
   "armor_pierce_rate": 0.03,
   "armor_pierce_sum": 1,

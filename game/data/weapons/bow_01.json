@@ -3,7 +3,7 @@
   "id": "bow_01",
   "name": "西风猎弓",
   "kind": "ranged",
-  "attack": 12,
+  "attack": 4,
   "def_pen": 0.05,
   "armor_pierce_rate": 0.04,
   "armor_pierce_sum": 2,
