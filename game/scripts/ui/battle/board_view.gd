@@ -11,8 +11,19 @@ extends Node2D
 ## **不读逻辑状态**：全部由场景通过 set_* 推过来，它就是个纯画布。
 ## 也不做拾取（拾取在 BoardInteraction + ClickRouter）。
 
-const ONE_AP_FILL: Color = Color(0.35, 0.62, 0.95, 0.22)
-const ALL_AP_FILL: Color = Color(0.95, 0.70, 0.30, 0.22)
+## UI-12-B：地块不再是半透明填充，改成「连通区域外边界的一圈荧光描边」（对齐 XCOM2）。
+const ONE_AP_LINE: Color = Color(0.32, 0.72, 1.0, 0.95)
+const ALL_AP_LINE: Color = Color(1.0, 0.78, 0.25, 0.95)
+## 描边：向区域内缩 3px、凸角圆角半径 6px、线宽 2.5px
+const OUTLINE_INSET: float = 3.0
+const OUTLINE_RADIUS: float = 6.0
+const OUTLINE_WIDTH: float = 2.5
+## 瞄准虚线
+const AIM_OK_COLOR: Color = Color(0.45, 0.80, 1.0, 0.95)
+const AIM_BLOCKED_COLOR: Color = Color(1.0, 0.30, 0.28, 0.95)
+const AIM_DASH: float = 7.0
+const AIM_GAP: float = 5.0
+const AIM_WIDTH: float = 2.0
 const HOVER_LINE: Color = Color(1, 1, 1, 0.55)
 const SELECTED_LINE: Color = Color(1.0, 0.90, 0.30, 0.95)
 const TARGET_LINE: Color = Color(0.95, 0.35, 0.30, 0.95)
@@ -28,6 +39,10 @@ var _selected: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _target: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _peek_from: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _peek_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+## 瞄准虚线：从我方实际站位到目标，blocked_ranges 是「与阻挡格重合」的参数区间
+var _aim_from: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+var _aim_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+var _aim_blocked: Array[Vector2] = []
 
 
 ## 传入可达格（传 null 表示清空）。
@@ -70,6 +85,26 @@ func set_peek_arrow(from_cell: Vector2i, to_cell: Vector2i) -> void:
 	queue_redraw()
 
 
+## 瞄准虚线：from = 我方实际站位，to = 目标格；blocked 是阻挡段（0..1 参数区间）。
+func set_aim_line(from_cell: Vector2i, to_cell: Vector2i, blocked: Array[Vector2]) -> void:
+	if _aim_from == from_cell and _aim_to == to_cell and _aim_blocked == blocked:
+		return
+	_aim_from = from_cell
+	_aim_to = to_cell
+	_aim_blocked = blocked.duplicate()
+	queue_redraw()
+
+
+func has_aim_line() -> bool:
+	return _aim_from != BoardInteraction.OUT_OF_BOUNDS \
+		and _aim_to != BoardInteraction.OUT_OF_BOUNDS
+
+
+## 阻挡段数量（测试用：能验证「红色那几段」真的算出来了）。
+func aim_blocked_count() -> int:
+	return _aim_blocked.size()
+
+
 ## 当前是否画着探身箭头（测试与调试用）。
 func has_peek_arrow() -> bool:
 	return _peek_from != BoardInteraction.OUT_OF_BOUNDS \
@@ -84,14 +119,28 @@ func clear_all() -> void:
 	_target = BoardInteraction.OUT_OF_BOUNDS
 	_peek_from = BoardInteraction.OUT_OF_BOUNDS
 	_peek_to = BoardInteraction.OUT_OF_BOUNDS
+	_aim_from = BoardInteraction.OUT_OF_BOUNDS
+	_aim_to = BoardInteraction.OUT_OF_BOUNDS
+	_aim_blocked = []
 	queue_redraw()
 
 
 func _draw() -> void:
-	for cell: Vector2i in _one_ap:
-		draw_rect(BoardInteraction.cell_rect(cell), ONE_AP_FILL)
-	for cell: Vector2i in _all_ap:
-		draw_rect(BoardInteraction.cell_rect(cell), ALL_AP_FILL)
+	# UI-12-B：按**连通区域**各画一圈圆角荧光描边（不填充、不合并轮廓）
+	var cell_size: float = float(BoardInteraction.CELL_SIZE)
+	for group: Array in RangeOutline.components(_one_ap):
+		RangeOutline.draw_region(self, group, ONE_AP_LINE, cell_size,
+			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
+	for group: Array in RangeOutline.components(_all_ap):
+		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
+			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
+	# 瞄准虚线：蓝段正常、与阻挡格重合的段变红
+	if has_aim_line():
+		AimLine.draw(self,
+			BoardInteraction.cell_center(_aim_from),
+			BoardInteraction.cell_center(_aim_to),
+			_aim_blocked, AIM_OK_COLOR, AIM_BLOCKED_COLOR,
+			AIM_DASH, AIM_GAP, AIM_WIDTH)
 	if _hover != BoardInteraction.OUT_OF_BOUNDS:
 		draw_rect(BoardInteraction.cell_rect(_hover), HOVER_LINE, false, LINE_WIDTH)
 	if _selected != BoardInteraction.OUT_OF_BOUNDS:
