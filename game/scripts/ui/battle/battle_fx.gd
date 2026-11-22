@@ -19,13 +19,15 @@ const MAX_POPUPS: int = 24
 
 ## 敌方开火准星（UI-12-B 第 4 条）：素材是浅白 44×44，必须带暗色阴影才在浅色地形上可见
 const ENEMY_AIM_PATH: String = "res://assets/ui/button/enemy_aim.png"
+## 我方瞄准图标（用户指定）：ui/button/overwatch.png（红色十字准星，36×36）
+const PLAYER_AIM_PATH: String = "res://assets/ui/button/overwatch.png"
 const ENEMY_AIM_SIZE: float = 48.0
 const ENEMY_AIM_SHADOW_OFFSET: Vector2 = Vector2(1.5, 1.5)
 const ENEMY_AIM_SHADOW_COLOR: Color = Color(0.05, 0.05, 0.08, 0.85)
 
 var _popups: Array[DamagePopup] = []
 var _aim: Node2D = null
-var _aim_texture: Texture2D = null
+var _aim_path: String = ""
 
 
 ## 处理一个战斗事件。返回 true 表示这次事件产生了可见反馈。
@@ -59,15 +61,29 @@ func handle_event(kind: int, amount: float, world_pos: Vector2) -> bool:
 ## 在我方单位身上显示「被瞄准」准星（敌方开火前调用）。同一时刻只保留一个。
 ## 返回是否真的显示了（素材缺失时返回 false，方便测试与降级）。
 func show_enemy_aim(world_pos: Vector2) -> bool:
+	return _show_aim(world_pos, ENEMY_AIM_PATH)
+
+
+## 我方开火时在**敌方**身上显示的准星（与敌方同款，图标用 overwatch）。
+func show_player_aim(world_pos: Vector2) -> bool:
+	return _show_aim(world_pos, PLAYER_AIM_PATH)
+
+
+## 最近一次显示的准星图标路径（测试用：验证「我方用 overwatch、敌方用 enemy_aim」）。
+func last_aim_path() -> String:
+	return _aim_path
+
+
+func _show_aim(world_pos: Vector2, path: String) -> bool:
 	clear_enemy_aim()
-	if _aim_texture == null:
-		if not ResourceLoader.exists(ENEMY_AIM_PATH):
-			return false
-		_aim_texture = load(ENEMY_AIM_PATH) as Texture2D
-	if _aim_texture == null:
+	if not ResourceLoader.exists(path):
 		return false
+	var texture: Texture2D = load(path) as Texture2D
+	if texture == null:
+		return false
+	_aim_path = path
 	var marker: EnemyAim = EnemyAim.new()
-	marker.texture = _aim_texture
+	marker.texture = texture
 	marker.size = ENEMY_AIM_SIZE
 	marker.shadow_offset = ENEMY_AIM_SHADOW_OFFSET
 	marker.shadow_color = ENEMY_AIM_SHADOW_COLOR

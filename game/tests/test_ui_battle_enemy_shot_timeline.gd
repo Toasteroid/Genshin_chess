@@ -34,6 +34,7 @@ func _run() -> void:
 	await _test_sync_is_awaited()
 	await _test_move_before_aim()
 	await _test_sequence()
+	await _test_player_shot_sequence()
 	await _test_miss_fallback()
 	_scene.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -162,6 +163,29 @@ func _test_sequence() -> void:
 	_check("准星出现早于虚线出现", log.find("enemy_aim") < log.find("enemy_aim_line"))
 	_check("结束后准星已清除", not _scene.fx.has_enemy_aim())
 	_check("结束后瞄准虚线已清除", not _scene.board_view.has_aim_line())
+
+
+## 我方开火同款序列：准星(overwatch) → 开火线条 → 清掉，且都在结算之前。
+func _test_player_shot_sequence() -> void:
+	var target: UnitState = null
+	for unit: UnitState in _scene.scenario.units:
+		if unit.side == UnitState.Side.ENEMY:
+			target = unit
+			break
+	_check("场景里有敌方单位可作我方目标", target != null)
+	if target == null:
+		return
+	_scene.presentation_log.clear()
+	await _scene._present_player_shot(target)
+	var log: Array = _scene.presentation_log
+	_check("我方步骤 1 是准星（实际 %s）" % str(log), log.size() >= 1 and log[0] == "player_aim")
+	_check("我方步骤 2 是开火线条（实际 %s）" % str(log), log.size() >= 2 and log[1] == "player_aim_line")
+	_check("我方最后把准星与线条收掉（实际 %s）" % str(log),
+		log.size() >= 3 and log[2] == "player_aim_clear")
+	_check("我方准星用的是 overwatch 图标",
+		_scene.fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
+	_check("结束后我方准星已清除", not _scene.fx.has_enemy_aim())
+	_check("结束后开火线条已清除", not _scene.board_view.has_aim_line())
 
 
 ## ④：不管打中还是打空，我方小人头上都要有飘字。

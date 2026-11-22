@@ -104,6 +104,22 @@ func _test_enemy_aim() -> void:
 	_fx.clear_enemy_aim()
 	_check("清除后 has_enemy_aim 为假", not _fx.has_enemy_aim())
 
+	# 我方准星用 overwatch 图标（用户指定），敌方用 enemy_aim —— 两者不能混淆
+	_check("敌方准星用 enemy_aim.png", _fx.show_enemy_aim(Vector2.ZERO)
+		and _fx.last_aim_path() == BattleFx.ENEMY_AIM_PATH)
+	_check("我方准星用 overwatch.png", _fx.show_player_aim(Vector2.ZERO)
+		and _fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
+	_check("我方准星路径确实指向 overwatch 素材",
+		BattleFx.PLAYER_AIM_PATH.contains("overwatch"))
+	var player_markers: int = 0
+	for child: Node in _fx.get_children():
+		if child is BattleFx.EnemyAim:
+			player_markers += 1
+	_check("换成我方准星时旧的敌方准星已被清掉（实际 %d 个）" % player_markers,
+		player_markers == 1)
+	_fx.clear_enemy_aim()
+	_check("再清一次也不残留", not _fx.has_enemy_aim())
+
 
 func _check(label: String, condition: bool) -> void:
 	_checks += 1

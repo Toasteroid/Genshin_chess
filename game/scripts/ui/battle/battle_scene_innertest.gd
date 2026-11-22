@@ -59,6 +59,9 @@ var fx_layer: Node2D = null
 var enemy_aim_seconds: float = 1.6
 ## 准星出现后，隔多久才拉出敌方瞄准虚线（剩下的时间两者一起停留）
 var enemy_aim_line_delay: float = 0.5
+## 我方开火前的表现时长与虚线延迟（与敌方同款）
+var player_shot_seconds: float = 1.6
+var player_shot_line_delay: float = 0.5
 ## 表现节奏总开关：
 ##   true  = 有动画（走位补间播完才继续、敌方开火前有准星与虚线）
 ##   false = 全部瞬时（测试用；否则场景级断言会变成时序竞态）
@@ -322,6 +325,8 @@ func _try_attack(enemy: UnitState, weapon: WeaponState) -> void:
 		print("[Innertest] 开火被拒：%s" % preview.reject_reason)
 		_clear_selection()
 		return
+	# 我方开火前的表现（准星 + 开火线条），必须在提交行动之前播完
+	await _present_player_shot(enemy)
 	var attack: AttackAction = AttackCommit.build(
 		actor, enemy, weapon, grid, balance,
 		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"))
@@ -412,6 +417,53 @@ func _advance_until_player_turn() -> void:
 		await _present_enemy_shot()
 		continue
 	_set_hud("推进步数超限（疑似死循环）")
+
+
+## 我方开火**前的表现序列**（与敌方同款，用户 2026-11-21 要求）：
+##   ① 准星套在**敌方**身上（图标用 `ui/button/overwatch.png` 红色十字）
+##   ② 从我方站位拉一条虚线到敌方
+##   ③ 停留 `player_shot_seconds` 秒
+##   ④ 清掉，随后提交行动 → 结算 → 飘字落在敌方身上
+##
+## `pacing_enabled=false` 或 `player_shot_seconds <= 0` 时整段跳过且不 await（测试保持同步）。
+func _present_player_shot(target: UnitState) -> void:
+	if not pacing_enabled or player_shot_seconds <= 0.0 or fx == null:
+		return
+	if target == null:
+		return
+	var attacker: UnitState = session.current_unit()
+	if attacker == null:
+		return
+
+	# ① 准星：指出「我要打谁」
+	if not fx.show_player_aim(_world_pos_of(target.unit_id)):
+		return
+	_log_step("player_aim")
+
+	# ② 开火线条：从我方实际站位拉向目标（阻挡段同样标红）
+	var delay: float = clampf(player_shot_line_delay, 0.0, player_shot_seconds)
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	var attacker_cell: Vector2i = _cell_of_unit(attacker.unit_id)
+	var target_cell: Vector2i = _cell_of_unit(target.unit_id)
+	if board_view != null and attacker_cell != BoardInteraction.OUT_OF_BOUNDS \
+			and target_cell != BoardInteraction.OUT_OF_BOUNDS:
+		board_view.set_aim_line(attacker_cell, target_cell,
+			AimLine.blocked_ranges(attacker_cell, target_cell, Callable(grid, "cell_kind_at")))
+		_log_step("player_aim_line")
+
+	# ③ 剩余停留
+	var remain: float = player_shot_seconds - delay
+	if remain > 0.0:
+		await get_tree().create_timer(remain).timeout
+
+	# ④ 收干净再提交，避免虚线残留
+	if fx != null:
+		fx.clear_enemy_aim()
+	if board_view != null:
+		board_view.set_aim_line(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
+	_log_step("player_aim_clear")
 
 
 ## 敌方开火**前的表现序列**（用户 2026-11-21 指定的顺序）：
