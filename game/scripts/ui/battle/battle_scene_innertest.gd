@@ -57,6 +57,13 @@ var fx_layer: Node2D = null
 ## UI-12-B：敌方开火前准星停留时间（秒）。玩家要求「先出准星，等 1 秒再结算」。
 ## 测试会把它置 0 让推进保持同步（便于断言），游戏里用 1.0。
 var enemy_aim_seconds: float = 1.0
+## 准星出现后，隔多久才拉出敌方瞄准虚线（剩下的时间两者一起停留）
+var enemy_aim_line_delay: float = 0.35
+## 表现步骤日志（诊断/测试用）：["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]
+var presentation_log: Array[String] = []
+## 正在等结算的敌方目标（用于「打空补 MISS」）
+var _pending_enemy_target: int = -1
+var _pending_enemy_hit: bool = false
 var vitals_bars: VitalsBars = null
 var top_bar: Control = null
 
@@ -359,6 +366,10 @@ func _advance_until_player_turn() -> void:
 	for _i: int in 800:
 		var state: int = session.advance()
 		_play_events()
+		# 敌方那一枪刚结算完：没打中就补 MISS（顺序上在准星/虚线之后）
+		if _pending_enemy_target >= 0:
+			_finish_enemy_shot(_pending_enemy_hit)
+			_log_step("enemy_shot_resolved")
 		if state == BattleSession.State.BATTLE_OVER:
 			_sync_unit_positions()
 			_refresh_top_bar(session.current_unit())
@@ -394,8 +405,13 @@ func _advance_until_player_turn() -> void:
 	_set_hud("推进步数超限（疑似死循环）")
 
 
-## 敌方开火前：在被瞄准的我方单位身上显示准星，停留 `enemy_aim_seconds` 秒。
-## 只有「AI 刚提交的是 ATTACK」才播；其它行动（移动/监视/换弹）直接返回。
+## 敌方开火**前的表现序列**（用户 2026-11-21 指定的顺序）：
+##   ① 准星套在被瞄准的我方单位上
+##   ② 从敌方站位拉一条瞄准虚线到该单位
+##   ③ 等待（总计 `enemy_aim_seconds` 秒）
+##   ④ 清掉准星与虚线，随后由推进循环 `advance()` 结算 -> 飘字（第 4 步）
+##
+## 这些都发生在「行动已 submit、尚未 advance」之间，所以是真正的**开火前**。
 ## `enemy_aim_seconds <= 0` 时整段跳过且**不 await** —— 测试靠这个保持同步推进。
 func _present_enemy_shot() -> void:
 	if enemy_aim_seconds <= 0.0 or fx == null or ai_source == null:
@@ -404,11 +420,60 @@ func _present_enemy_shot() -> void:
 	if decision == null or decision.kind != AiDecision.Kind.ATTACK:
 		return
 	var target_id: int = decision.target_unit_id
-	if not fx.show_enemy_aim(_world_pos_of(target_id)):
+	var attacker: UnitState = session.current_unit()
+	if attacker == null or target_id < 0:
 		return
-	await get_tree().create_timer(enemy_aim_seconds).timeout
+
+	# ① 准星：先让玩家看到「谁要被打了」
+	var target_pos: Vector2 = _world_pos_of(target_id)
+	if not fx.show_enemy_aim(target_pos):
+		return
+	_log_step("enemy_aim")
+	_pending_enemy_target = target_id
+	_pending_enemy_hit = false
+
+	# ② 敌方瞄准虚线：从敌方实际站位拉到我方单位（阻挡段同样标红）
+	var delay: float = clampf(enemy_aim_line_delay, 0.0, enemy_aim_seconds)
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	var attacker_cell: Vector2i = _cell_of_unit(attacker.unit_id)
+	var target_cell: Vector2i = _cell_of_unit(target_id)
+	if board_view != null and attacker_cell != BoardInteraction.OUT_OF_BOUNDS \
+			and target_cell != BoardInteraction.OUT_OF_BOUNDS:
+		board_view.set_aim_line(attacker_cell, target_cell,
+			AimLine.blocked_ranges(attacker_cell, target_cell, Callable(grid, "cell_kind_at")))
+		_log_step("enemy_aim_line")
+
+	# ③ 剩余时间：让准星与虚线一起停留，够看清
+	var remain: float = enemy_aim_seconds - delay
+	if remain > 0.0:
+		await get_tree().create_timer(remain).timeout
+
+	# ④ 收干净再结算（否则虚线会残留到下一段表现里）
 	if fx != null:
 		fx.clear_enemy_aim()
+	if board_view != null:
+		board_view.set_aim_line(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
+	_log_step("enemy_aim_clear")
+
+
+## 敌方那一枪结算完后调用：没打中（或 0 伤害）就补一个 MISS，
+## 避免「准星出现了、却什么都没发生」这种更难看的情况。
+func _finish_enemy_shot(hit: bool) -> void:
+	if _pending_enemy_target < 0:
+		return
+	if not hit and fx != null:
+		fx.spawn_miss(_world_pos_of(_pending_enemy_target))
+	_pending_enemy_target = -1
+	_pending_enemy_hit = false
+
+
+## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。
+func _log_step(step: String) -> void:
+	presentation_log.append(step)
+	if presentation_log.size() > 32:
+		presentation_log.remove_at(0)
 
 
 ## 我方回合开始：自动选中当前单位并算出行棋范围（F6 打开就能看到范围）。
@@ -439,9 +504,13 @@ func _play_events() -> void:
 				if event.other_id >= 0:
 					_refresh_view(event.other_id)
 				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）
+				var affected: int = event.other_id if event.other_id >= 0 else event.unit_id
 				if fx != null:
-					var affected: int = event.other_id if event.other_id >= 0 else event.unit_id
 					fx.handle_event(event.kind, event.amount, _world_pos_of(affected))
+				# 敌方那一枪到底打中没有：命中才会有正伤害事件
+				if event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.amount > 0.0 \
+						and _pending_enemy_target >= 0 && affected == _pending_enemy_target:
+					_pending_enemy_hit = true
 
 
 # ---------------------------------------------------------------- 视图
