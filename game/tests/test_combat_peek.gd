@@ -5,6 +5,8 @@ extends SceneTree
 ##   人不动，判定位置挪到掩体另一侧；射完回缩，不会因此暴露给本来看不到自己的敌人。
 ##   候选必须同时满足 ①可通行 ②从判定格有 LoS ③比原位置更靠近目标 ④紧邻挡视线的掩体。
 ## R-47：处于监视状态时判定位置**恒为**探身格 —— 所以监视者会暴露在敌方视线里。
+## R-51（2026-11-22）：本人站在掩体上不能探身。
+## R-52（2026-11-22）：本人必须与那堵挡视线的掩体**正交相邻**；斜对角站着不算「在掩体后」。
 
 const NO_CELL: Vector2i = CombatPeek.NO_CELL
 
@@ -95,6 +97,19 @@ func _test_no_peek_cases() -> void:
 	on_wall.set_cell_kind(basis, CellKind.Type.IMPASSABLE_COVER)
 	_check("站在全身掩体上（异常数据）也不探身",
 		CombatPeek.find_cell(basis, toward, Callable(on_wall, "cell_kind_at")) == NO_CELL)
+
+	# ③.6 【R-52】必须与掩体**正交相邻**（紧贴着墙）才能探身。
+	#   下面的反例是从「12×8 单掩体棋盘全枚举」扫描出来的真实反例（旧实现确实会放行）：
+	#     掩体 (5,4)；本人 (4,2) 与掩体曼哈顿距离 3（根本不相邻），旧实现挑 (4,3) 当判定格 ——
+	#     因为 (4,3) 与掩体斜邻、又恰好与本人正交相邻。
+	var far_grid: GridState = _make_grid(Vector2i(12, 8))
+	far_grid.set_cell_kind(Vector2i(5, 4), CellKind.Type.IMPASSABLE_COVER)
+	var far_kind: Callable = Callable(far_grid, "cell_kind_at")
+	_check("与掩体不相邻时不能探身（旧实现会挑 (4,3)）",
+		CombatPeek.find_cell(Vector2i(4, 2), Vector2i(5, 7), far_kind) == NO_CELL)
+	# 对照（同一张图、同一堵掩体）：正交贴上去就必须能探身 —— 证明上一条不是「永远 NO_CELL」
+	_check("对照：正交贴着同一堵掩体时仍能探身",
+		CombatPeek.find_cell(Vector2i(5, 3), Vector2i(5, 7), far_kind) != CombatPeek.NO_CELL)
 
 	# ④ 攻击者四个正交方向都不可站立 -> 没有可用的判定格
 	var boxed_grid: GridState = _make_grid(Vector2i(10, 6))

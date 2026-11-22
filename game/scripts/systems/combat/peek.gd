@@ -20,7 +20,9 @@ const _PEEK_OFFSETS: Array[Vector2i] = [
 
 ## 找 `basis_cell` 上的人朝 `toward_cell` 探身时该用的判定格。找不到返回 `NO_CELL`。
 ##
-## 前置条件（R-51，用户 2026-11-22）：**本人不能站在掩体上** —— 规则是「处在掩体后」探身。
+## 前置条件（用户 2026-11-22，两条）：
+##   R-51：**本人不能站在掩体上** —— 规则是「处在掩体后」探身。
+##   R-52：**本人必须与那堵挡视线的掩体正交相邻**（紧贴着墙）—— 斜对角站着不算「在掩体后」。
 ##
 ## 合格条件（用户 2026-11-21 确认，三条硬条件）：
 ##   ① 是**紧挨原位置的四正交邻格**（上 / 下 / 左 / 右）且可通行 —— 物理上斜向探不出去；
@@ -54,12 +56,18 @@ static func find_cell(
 
 	# ④ 的锚点：射线上挡视线的**掩体**格（不含两端；纯障碍不算掩体，不能绕着它探身）
 	var blockers: Array[Vector2i] = []
+	# R-52 前置：本人必须**与掩体正交相邻**（紧贴着墙）。斜对角站着不算「在掩体后」。
+	var hugging_cover: bool = false
 	for cell: Vector2i in CombatLineOfSight.cells_between(basis_cell, toward_cell):
 		var kind: int = int(cell_kind_of.call(cell))
 		if CellKind.blocks_los(kind) and CellKind.is_cover(kind):
 			blockers.append(cell)
+			if _is_orthogonally_adjacent(basis_cell, cell):
+				hugging_cover = true
 	if blockers.is_empty():
 		return NO_CELL
+	if not hugging_cover:
+		return NO_CELL   # R-52：必须正交贴着掩体，斜对角/离着都算「不在掩体后」
 
 	var best: Vector2i = NO_CELL
 	var best_distance: int = _distance_squared(basis_cell, toward_cell)
@@ -130,6 +138,11 @@ static func _distance_squared(a: Vector2i, b: Vector2i) -> int:
 	var dx: int = a.x - b.x
 	var dy: int = a.y - b.y
 	return dx * dx + dy * dy
+
+
+## 四正交相邻（曼哈顿距离 == 1）。探身的「紧贴掩体」用它，**不用 8 邻域**。
+static func _is_orthogonally_adjacent(a: Vector2i, b: Vector2i) -> bool:
+	return absi(a.x - b.x) + absi(a.y - b.y) == 1
 
 
 static func _adjacent_to_any(cell: Vector2i, targets: Array[Vector2i]) -> bool:
