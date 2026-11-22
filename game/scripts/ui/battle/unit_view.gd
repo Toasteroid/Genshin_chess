@@ -89,6 +89,10 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, RADIUS, body)
 	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, body.lightened(0.45), 2.0)
 
+	# 监视中：头顶一圈提示（原来误写在 hp_text() 的 return 之后，成了死代码 —— 一直没画出来）
+	if unit.is_on_overwatch():
+		draw_arc(Vector2.ZERO, RADIUS + 4.0, 0.0, TAU, 24, Color(0.4, 0.75, 1.0, 0.9), 2.0)
+
 	if unit.is_downed() or unit.is_retreating():
 		return
 
@@ -119,7 +123,3 @@ func hp_text() -> String:
 	if unit == null:
 		return ""
 	return "%d/%d" % [unit.get_hp(), unit.get_max_hp()]
-
-	# 监视中：头顶一圈提示
-	if unit.is_on_overwatch():
-		draw_arc(Vector2.ZERO, RADIUS + 4.0, 0.0, TAU, 24, Color(0.4, 0.75, 1.0, 0.9), 2.0)

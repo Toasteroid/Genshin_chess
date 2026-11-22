@@ -40,6 +40,11 @@ func _run() -> void:
 	if d != null:
 		await _test_skill_bar(d)
 
+	# 用**全新场景**测协助撤退的提示文案：上面的技能测试会把回合走掉
+	var d2 = await _spawn()
+	if d2 != null:
+		await _test_assist_retreat_messages(d2)
+
 	var e = await _spawn()
 	if e != null:
 		await _test_peek_arrow_cleanup(e)
@@ -367,6 +372,55 @@ func _test_skill_bar(scene) -> void:
 
 
 ## 用户 2026-11-21 报「开火后探身箭头不消失」：取消选中时箭头必须一起清。
+## 协助撤退的拒绝原因必须**说清楚是哪一种**（用户 2026-11-21 报「相邻却说没有」）。
+func _test_assist_retreat_messages(scene) -> void:
+	var actor: UnitState = scene.session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	# 找一个队友，弄倒地
+	var ally: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == actor.side and unit.unit_id != actor.unit_id and not unit.is_dead():
+			ally = unit
+			break
+	if ally == null:
+		return
+	var actor_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	ally.enter_downed(5)
+
+	# ① 距离 2 格 -> 提示「2 格外」
+	var far_cell: Vector2i = _free_cell_at(scene, actor_cell, 2)
+	if far_cell != Vector2i(-1, -1):
+		GridPlace.move_unit(scene.grid, scene.pathfinder, ally.unit_id, far_cell)
+		scene._on_skill_pressed(SkillCatalog.RESCUE)
+		_check("2 格外的倒地队友 -> 提示「2 格外」（%s）" % scene.hud_label.text,
+			scene.hud_label.text.contains("2 格"))
+		_check("被拒时队友没被撤走", not ally.is_retreating())
+
+	# ② 挪到相邻 -> 成功
+	var near_cell: Vector2i = _free_cell_at(scene, actor_cell, 1)
+	if near_cell != Vector2i(-1, -1):
+		GridPlace.move_unit(scene.grid, scene.pathfinder, ally.unit_id, near_cell)
+		scene._on_skill_pressed(SkillCatalog.RESCUE)
+		_check("相邻的倒地队友 -> 撤走了", ally.is_retreating())
+		_check("协助者 AP 清零", actor.get_ap() == 0)
+
+
+## 找一个距 from_cell 恰好 distance 格、可走且没有人的格子。找不到返回 (-1,-1)。
+func _free_cell_at(scene, from_cell: Vector2i, distance: int) -> Vector2i:
+	for y: int in scene.grid.get_grid_size().y:
+		for x: int in scene.grid.get_grid_size().x:
+			var cell: Vector2i = Vector2i(x, y)
+			if BoardMetrics.chebyshev(from_cell, cell) != distance:
+				continue
+			if not scene.grid.is_terrain_walkable(cell):
+				continue
+			if scene.grid.get_occupant(cell) != -1:
+				continue
+			return cell
+	return Vector2i(-1, -1)
+
+
 func _test_peek_arrow_cleanup(scene) -> void:
 	scene.board_view.set_peek_arrow(Vector2i(2, 2), Vector2i(2, 1))
 	_check("箭头画上了", scene.board_view.has_peek_arrow())

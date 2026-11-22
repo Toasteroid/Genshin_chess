@@ -20,6 +20,12 @@ static func move_unit(
 ) -> bool:
 	if grid == null:
 		return false
+	# 先确认目标格可用，再动手 —— 否则「先摘掉再放失败」会让单位凭空消失（测试里踩过）
+	if not grid.is_inside(cell) or not grid.is_terrain_walkable(cell):
+		return false
+	var occupant: int = grid.get_occupant(cell)
+	if occupant != -1 and occupant != unit_id:
+		return false
 	var previous: Vector2i = grid.get_cell_of(unit_id) if grid.has_unit(unit_id) else Vector2i(-1, -1)
 	if grid.has_unit(unit_id):
 		grid.remove_unit(unit_id)

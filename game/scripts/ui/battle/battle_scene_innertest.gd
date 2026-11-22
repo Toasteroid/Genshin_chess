@@ -340,19 +340,34 @@ func _try_attack_selected(weapon: WeaponState, cost: ApEconomy.Cost = null) -> v
 func _do_assist_retreat(actor: UnitState) -> void:
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var target: UnitState = null
+	var downed_total: int = 0
+	var nearest_distance: int = 9999
+	var off_board: int = 0
 	for unit: UnitState in scenario.units:
 		if unit.side != actor.side or unit.unit_id == actor.unit_id:
 			continue
 		if not unit.is_downed():
 			continue
+		downed_total += 1
 		if not grid.has_unit(unit.unit_id):
+			off_board += 1
 			continue
-		if BoardMetrics.is_adjacent8(actor_cell, grid.get_cell_of(unit.unit_id)):
+		var distance: int = BoardMetrics.chebyshev(actor_cell, grid.get_cell_of(unit.unit_id))
+		nearest_distance = mini(nearest_distance, distance)
+		print("[Innertest] 倒地队友 u%d 在 %s，与 u%d 相距 %d 格" % [
+			unit.unit_id, str(grid.get_cell_of(unit.unit_id)), actor.unit_id, distance])
+		if target == null and distance <= 1:
 			target = unit
-			break
 	if target == null:
-		_set_hud("不能协助撤退：相邻 8 格内没有倒地的队友")
-		print("[Innertest] 协助撤退被拒：附近没有倒地队友")
+		# 把「为什么不行」说清楚：没有倒地者 / 不在棋盘上 / 只是不相邻
+		var reason: String = "暂无倒地的队友"
+		if downed_total > 0 and off_board == downed_total:
+			reason = "倒地的队友不在棋盘上"
+		elif downed_total > 0 and nearest_distance != 9999:
+			reason = "最近的倒地队友在 %d 格外（需相邻 8 格）" % nearest_distance
+		_set_hud("不能协助撤退：%s" % reason)
+		print("[Innertest] 协助撤退被拒：%s（倒地 %d 人，棋盘外 %d 人）" % [
+			reason, downed_total, off_board])
 		return
 	_do_skill_action(SkillCommit.build_assist_retreat(actor, target, grid, session.event_sink()))
 
