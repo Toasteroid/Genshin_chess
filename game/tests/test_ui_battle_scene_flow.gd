@@ -84,6 +84,9 @@ func _test_click_to_move(scene) -> void:
 	_check("远处的空格不在绘制集合里（反例）",
 		not scene.board_view.has_range_cell(Vector2i(15, 9)))
 
+	# ---- 探身射击时，瞄准虚线必须从**探身格**出发（用户 2026-11-21 纠正）
+	_test_aim_line_starts_at_peek_cell(scene)
+
 	# ---- UI-12-B 第 3 条：瞄准虚线（用开局就一定是「被掩体挡住」的那一对）
 	var blocked_target: UnitState = scene.scenario.unit_by_id(11)
 	if blocked_target != null:
@@ -355,6 +358,63 @@ func _finish() -> void:
 			scene.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 在真实地图上找一对「必须探身才能开火」的站位，验证棋盘上的线从探身格出发。
+func _test_aim_line_starts_at_peek_cell(scene) -> void:
+	var actor: UnitState = scene.session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	var found: bool = false
+	var rock: Vector2i = Vector2i(-1, -1)
+	for y: int in scene.grid.get_grid_size().y:
+		for x: int in scene.grid.get_grid_size().x:
+			if scene.grid.get_cell_kind(Vector2i(x, y)) == CellKind.Type.IMPASSABLE_COVER:
+				rock = Vector2i(x, y)
+				break
+		if rock != Vector2i(-1, -1):
+			break
+	_check("地图上找得到不可通过掩体", rock != Vector2i(-1, -1))
+	if rock == Vector2i(-1, -1):
+		return
+	var from_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	# 站位：本体在掩体左侧、敌人在掩体右下方。
+	# 这样「绕到掩体下方」那条线才真的避开掩体（supercover 下正对掩体会擦角，探不出去）。
+	var actor_cell: Vector2i = rock + Vector2i(-1, 0)
+	var foe_cell: Vector2i = rock + Vector2i(2, 1)
+	if scene.grid.get_occupant(actor_cell) != -1 or scene.grid.get_occupant(foe_cell) != -1:
+		return   # 站位被占就不测（不硬改别人）
+	var foe: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.ENEMY:
+			foe = unit
+			break
+	if foe == null:
+		return
+	var foe_old: Vector2i = scene.grid.get_cell_of(foe.unit_id)
+	scene.grid.remove_unit(actor.unit_id)
+	scene.grid.place_unit(actor.unit_id, actor_cell)
+	scene.grid.remove_unit(foe.unit_id)
+	scene.grid.place_unit(foe.unit_id, foe_cell)
+	var preview: AttackPreview = AttackPreview.compute(actor, foe,
+		scene.scenario.main_weapon_of(actor.unit_id), scene.grid, scene.balance)
+	if preview.used_peek:
+		found = true
+		scene._on_click(foe_cell)
+		_check("探身射击时瞄准线从探身格出发（%s，站位 %s）" % [
+			str(scene.board_view.aim_line_start()), str(actor_cell)],
+			scene.board_view.aim_line_start() == preview.judgement_cell)
+		_check("探身格 ≠ 站位", preview.judgement_cell != actor_cell)
+		scene._clear_selection()
+	_check("这组站位确实触发了探身（否则本用例无效）", found)
+	# 还原站位
+	scene.grid.remove_unit(actor.unit_id)
+	scene.grid.place_unit(actor.unit_id, from_cell)
+	scene.grid.remove_unit(foe.unit_id)
+	scene.grid.place_unit(foe.unit_id, foe_old)
+	# 取消选中会把本体也取消掉；恢复玩家回合，后面的用例还要用
+	scene._begin_player_turn(actor)
+	scene._sync_unit_positions()
 
 
 func _check(label: String, condition: bool) -> void:

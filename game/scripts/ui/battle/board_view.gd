@@ -117,6 +117,16 @@ func aim_blocked_count() -> int:
 	return _aim_blocked.size()
 
 
+## 瞄准线的起点格（测试用：验证探身时从探身格出发）。
+func aim_line_start() -> Vector2i:
+	return _aim_from
+
+
+## 瞄准线的终点格。
+func aim_line_end() -> Vector2i:
+	return _aim_to
+
+
 ## 当前是否画着探身箭头（测试与调试用）。
 func has_peek_arrow() -> bool:
 	return _peek_from != BoardInteraction.OUT_OF_BOUNDS \

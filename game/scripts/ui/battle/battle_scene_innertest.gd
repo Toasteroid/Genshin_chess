@@ -427,6 +427,19 @@ func _advance_until_player_turn() -> void:
 ## 瞄准线该从哪一格画出去。
 ## **探身（R-46）时必须用判定格**：敌方站在掩体后、原位置没有 LoS 时会自动探身到掩体另一侧，
 ## 若仍从站位画线，线会显示为受阻（红），但那一枪其实是合法的 —— 用户 2026-11-21 报的
+## 当前选中局面下的开火预判（锁定敌人时才有）。`_sync_view()` 用它决定线的起点。
+func _preview_for_selection() -> AttackPreview:
+	if selection.mode != SelectionState.Mode.ATTACK_TARGET or selection.target_unit_id < 0:
+		return null
+	var actor: UnitState = session.current_unit()
+	if actor == null:
+		return null
+	var target: UnitState = scenario.unit_by_id(selection.target_unit_id)
+	if target == null:
+		return null
+	return AttackPreview.compute(actor, target, scenario.main_weapon_of(actor.unit_id), grid, balance)
+
+
 ## 瞄准线该画到哪一格。**防守方在探身（R-47 监视暴露）时用它的判定位置**：
 ## 那一枪是冲着露出来的那格打的，画到真实站位就会「被掩体挡住」（红）却仍然命中。
 func aim_line_target(preview: AttackPreview, defender_cell: Vector2i) -> Vector2i:
@@ -715,14 +728,17 @@ func _sync_view() -> void:
 		_cell_of_unit(selection.selected_unit_id))
 	board_view.set_selected(_cell_of_unit(selection.selected_unit_id))
 	board_view.set_target(_cell_of_unit(selection.target_unit_id))
-	# UI-12-B：锁着敌人时拉一条瞄准虚线（起点=我方实际站位），阻挡段交给几何层算
+	# UI-12-B：锁着敌人时拉一条瞄准虚线；阻挡段交给几何层算。
+	# **起点**：探身射击时用「探身格」（枪是从那里打出去的），否则用实际站位。
+	# 用户 2026-11-21 纠正：之前固定用站位，导致线从人身上出发、与探身箭头各画各的。
 	var from_cell: Vector2i = _cell_of_unit(selection.selected_unit_id)
 	var to_cell: Vector2i = _cell_of_unit(selection.target_unit_id)
 	if selection.mode == SelectionState.Mode.ATTACK_TARGET \
 			and from_cell != BoardInteraction.OUT_OF_BOUNDS \
 			and to_cell != BoardInteraction.OUT_OF_BOUNDS:
-		board_view.set_aim_line(from_cell, to_cell,
-			AimLine.blocked_ranges(from_cell, to_cell, Callable(grid, "cell_kind_at")))
+		var origin: Vector2i = aim_line_origin(_preview_for_selection(), from_cell)
+		board_view.set_aim_line(origin, to_cell,
+			AimLine.blocked_ranges(origin, to_cell, Callable(grid, "cell_kind_at")))
 	else:
 		board_view.set_aim_line(
 			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS, [] as Array[Vector2])
