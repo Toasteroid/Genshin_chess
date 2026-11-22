@@ -401,9 +401,17 @@ func _test_assist_retreat_messages(scene) -> void:
 	var near_cell: Vector2i = _free_cell_at(scene, actor_cell, 1)
 	if near_cell != Vector2i(-1, -1):
 		GridPlace.move_unit(scene.grid, scene.pathfinder, ally.unit_id, near_cell)
+		var retreat_cell: Vector2i = near_cell
 		scene._on_skill_pressed(SkillCatalog.RESCUE)
 		_check("相邻的倒地队友 -> 撤走了", ally.is_retreating())
 		_check("协助者 AP 清零", actor.get_ap() == 0)
+		# 用户 2026-11-21：撤退的小人要从棋盘上直接消失，并在原地留 `>>`
+		_check("撤走的人不再登记在棋盘上", not scene.grid.has_unit(ally.unit_id))
+		_check("撤走的人的视图已移除", scene._unit_views.get(ally.unit_id, null) == null)
+		_check("原地留下撤退标记（%d 个）" % scene.retreat_marker_count(),
+			scene.has_retreat_marker_at(retreat_cell))
+		_check("寻路缓存仍与棋盘一致（撤离格已腾空）",
+			GridPlace.stale_cells(scene.grid, scene.pathfinder).is_empty())
 
 
 ## 找一个距 from_cell 恰好 distance 格、可走且没有人的格子。找不到返回 (-1,-1)。

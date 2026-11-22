@@ -106,13 +106,35 @@ func _on_event(event: BattleEvent) -> void:
 			_update_hud("轮到 u%d" % event.unit_id)
 		BattleEvent.Kind.MOVED:
 			_move_view(event.unit_id)
+		BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
+		BattleEvent.Kind.FORCED_RETREAT:
+			# 已撤退/被撤走的单位从棋盘上直接消失（与 innertest 场景一致）
+			_remove_gone_unit(event.unit_id)
 		BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
 		BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
-		BattleEvent.Kind.UNIT_DIED, BattleEvent.Kind.UNIT_RETREATED, \
+		BattleEvent.Kind.UNIT_DIED, \
 		BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
 			_refresh(event.unit_id)
 			if event.other_id >= 0:
 				_refresh(event.other_id)
+
+
+## 离场单位：棋盘登记 + 寻路缓存 + 视图节点一起清掉。
+func _remove_gone_unit(unit_id: int) -> void:
+	if grid == null or not grid.has_unit(unit_id):
+		return
+	var cell: Vector2i = grid.get_cell_of(unit_id)
+	grid.remove_unit(unit_id)
+	if pathfinder != null:
+		pathfinder.sync_cells([cell])
+	var view: UnitView = _unit_views.get(unit_id, null)
+	if view != null and is_instance_valid(view):
+		view.queue_free()
+	_unit_views.erase(unit_id)
+	# 原地留 `>>`：表示这里有人成功撤走
+	var marker: RetreatMarker = RetreatMarker.new()
+	marker.position = BoardInteraction.cell_center(cell)
+	add_child(marker)
 
 
 ## 3v3 场景只观察（推进由 BattleSession 的驱动者负责），所以这里不 await：

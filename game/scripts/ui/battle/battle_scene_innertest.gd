@@ -55,6 +55,8 @@ var info_panel: BattleInfoPanel = null
 var turn_order_bar: TurnOrderBar = null
 ## 回合/阶段横幅（UI-14）
 var turn_banner: BattleTurnBanner = null
+## 撤退标记（`>>`），按格子存；测试要断言「原地留了标记」
+var _retreat_markers: Array[Node2D] = []
 ## Hediff 定义表（蹲伏要用）
 var hediff_registry: HediffRegistry = null
 ## 悔棋按钮 + 「上一步移动」的记录
@@ -539,6 +541,7 @@ func _advance_until_player_turn_impl() -> void:
 		await _play_events()
 		# 关键：逻辑每前进一步，都先让视图把走位动画播完再继续
 		# （玩家走位没有 MOVED 事件，只能靠这一步补齐）
+		_sync_gone_units()
 		await _sync_unit_positions()
 		# 敌方那一枪刚结算完：没打中就补 MISS（顺序上在准星/虚线之后）
 		if _pending_enemy_target >= 0:
@@ -798,9 +801,14 @@ func _play_events() -> void:
 			BattleEvent.Kind.MOVED:
 				# 关键：等走位动画播完，再处理同一批里的后续事件
 				await _move_view(event.unit_id)
+			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
+			BattleEvent.Kind.FORCED_RETREAT:
+				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
+				_remove_gone_unit(event.unit_id)
+				_refresh_view(event.unit_id)
 			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
 			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
-			BattleEvent.Kind.UNIT_DIED, BattleEvent.Kind.UNIT_RETREATED, \
+			BattleEvent.Kind.UNIT_DIED, \
 			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
 				_refresh_view(event.unit_id)
 				if event.other_id >= 0:
@@ -824,6 +832,70 @@ func _spawn_unit_views() -> void:
 		view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id)))
 		unit_layer.add_child(view)
 		_unit_views[unit.unit_id] = view
+
+
+## 把一个「已经不在棋盘上」的单位彻底移除：棋盘登记 + 寻路缓存 + 视图节点。
+## 注意寻路缓存也要同步，否则那格会被当成有人占着（悔棋踩过同类坑）。
+func _remove_gone_unit(unit_id: int) -> void:
+	if not grid.has_unit(unit_id):
+		return
+	var cell: Vector2i = grid.get_cell_of(unit_id)
+	grid.remove_unit(unit_id)
+	if pathfinder != null:
+		pathfinder.sync_cells([cell])
+	var view: UnitView = _unit_views.get(unit_id, null)
+	if view != null and is_instance_valid(view):
+		view.queue_free()
+	_unit_views.erase(unit_id)
+	# 原地留一个 `>>` 标记，表示「这里有人成功撤走」
+	_spawn_retreat_marker(cell)
+	print("[Innertest] u%d 已离场，从棋盘移除，%s 处留 >> 标记" % [unit_id, str(cell)])
+
+
+## 在某个格子放一个撤退标记（重复放会覆盖，不会叠）。
+func _spawn_retreat_marker(cell: Vector2i) -> void:
+	if unit_layer == null:
+		return
+	_remove_retreat_marker_at(cell)
+	var marker: RetreatMarker = RetreatMarker.new()
+	marker.name = "RetreatMarker_%d_%d" % [cell.x, cell.y]
+	marker.position = BoardInteraction.cell_center(cell)
+	unit_layer.add_child(marker)
+	_retreat_markers.append(marker)
+
+
+## 该格是否有撤退标记（测试用）。
+func has_retreat_marker_at(cell: Vector2i) -> bool:
+	var target: Vector2 = BoardInteraction.cell_center(cell)
+	for marker: Node2D in _retreat_markers:
+		if is_instance_valid(marker) and marker.position.is_equal_approx(target):
+			return true
+	return false
+
+
+func retreat_marker_count() -> int:
+	var count: int = 0
+	for marker: Node2D in _retreat_markers:
+		if is_instance_valid(marker):
+			count += 1
+	return count
+
+
+func _remove_retreat_marker_at(cell: Vector2i) -> void:
+	var target: Vector2 = BoardInteraction.cell_center(cell)
+	for index: int in range(_retreat_markers.size() - 1, -1, -1):
+		var marker: Node2D = _retreat_markers[index]
+		if is_instance_valid(marker) and marker.position.is_equal_approx(target):
+			marker.queue_free()
+			_retreat_markers.remove_at(index)
+
+
+## 兜底：任何「已撤退但还留在棋盘上」的单位都补一次移除
+## （撤离不一定有事件，比如直接调用 `evacuate()` 的路径）。
+func _sync_gone_units() -> void:
+	for unit: UnitState in scenario.units:
+		if unit.is_retreating() and grid.has_unit(unit.unit_id):
+			_remove_gone_unit(unit.unit_id)
 
 
 ## 把「逻辑位置」同步到视图。**会 await 走位补间**，所以调用方必须 await 它。
