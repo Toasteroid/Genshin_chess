@@ -1,9 +1,51 @@
 # TASKS_BATTLE.md — 战斗界面拆解与实施方案
 
-> 版本：**v1**（2026-11-21 第四轮开工文档）
+> 版本：**v2**（2026-11-22 第五轮收口）
 > 上游需求：[doc/玩家操控UI.md](../玩家操控UI.md)
-> 布局唯一准绳：[CONVENTIONS.md §4.2](../20261121_1452/CONVENTIONS.md)（用户 2026-11-21 明确裁决）
-> 规则来源：[DECISIONS.md](../20261121_1452/DECISIONS.md) / [RULE.md](../20261121_1452/RULE.md) —— 本文档**只引用编号，不复述规则**
+> 布局唯一准绳：[CONVENTIONS.md §4.2](../20261122_1915/CONVENTIONS.md)（用户 2026-11-21 明确裁决）
+> 规则来源：[DECISIONS.md](../20261122_1915/DECISIONS.md) / [RULE.md](../20261122_1915/RULE.md) —— 本文档**只引用编号，不复述规则**
+
+---
+
+## 0.0 完成度总览（2026-11-22 19:15 快照）
+
+**✅ 已完成（19 项）**
+
+| # | 任务 | 一句话验收 | 主要交付 |
+|---|---|---|---|
+| UI-01 | 选中与移动范围 | 选中我方 → 蓝/黄两档范围；点空格移动 | `board_view` / `move_range` / `board_interaction` |
+| UI-02 | 移动提交 | 点击落点真的走过去，AP 按 SPEED 分档扣 | `move_commit` / `MoveAction` |
+| UI-03 | 回合流转 | 结束回合/等待后按行动轴推进 | `battle_session` 驱动 + 场景 pump |
+| UI-04 | 技能栏摆齐 | 10 个按钮 + 置灰点击必打日志（A-27） | `skill_bar` / `skill_slot` / `skill_catalog` |
+| UI-05 | 开火预判 | 命中率/发数/伤害/拒绝原因（中文） | `attack_preview` |
+| UI-06 | 开火提交 | 再点一次确认 → 结算 → 反馈 | `click_router` CONFIRM_TARGET / `attack_commit` |
+| UI-07 | 技能栏接线 | 每个按钮都有真实 Action 或明确的未实现日志 | `skill_commit` |
+| UI-08 | 技能行动 | 监视/换弹/等待/结束回合全部走行动栈 | `OverwatchModule` / `ReloadAction` |
+| UI-09 | 上方角色栏 | 头像框（按定位）+ 大头照 + HP/WILL 双条 | `hero_portrait` / `vitals_bars` |
+| UI-10 | 右方信息面板 | 当前角色/选中目标 + 武器/装备/Hediff 折叠 + 预判 | `info_panel` |
+| UI-11 | 数值来源 | 逐项写出闪避/距离系数/命中/伤害的来历 | `attack_preview.sources_lines()` |
+| UI-12 | 反馈与节奏 | 伤害飘字；+B 圆角描边/瞄准虚线/敌方准星；+C 时间轴 | `battle_fx` / `damage_popup` / `range_outline` / `aim_line` |
+| UI-13 | 左方行动轴 | 顺序逐项等于 `TurnManager.action_axis()` | `turn_order_bar` |
+| UI-14 | 回合/阶段横幅 | `ROUND_START`/`TURN_START` 弹条带淡出 | `turn_banner` |
+| UI-20 | 蹲伏 | 全 AP + 结束回合；按定位选 Hediff；清燃烧 | `crouch_action` |
+| UI-21 | 协助撤退 | 相邻倒地队友 → 永久离场但算存活 | `assist_retreat_action` |
+| UI-22 | 副武器开火 | 1 AP、不结束回合 | 复用 `AttackAction(p_cost)` |
+| UI-24 | 悔棋 | 走完还有 AP 才能撤销（含寻路缓存修复） | `undo_move_action` / `undo_button` |
+| — | 撤退离场标记 | 撤退单位离场、原格留 `>>` | `retreat_marker` |
+
+**❌ 未完成（6 项）**
+
+| # | 任务 | 状态 | 卡点 / 说明 |
+|---|---|---|---|
+| UI-15 | 地形 32×32 化 | TODO | 31 张地表图切到 32×32 + 建「贴图名 → CellKind」映射表；改完必须回归 `test_battle_board_builder` |
+| UI-16 | 掩体/家具/植物切分 | **BLOCKED** | 图集行列数未确认（§8 未决 1）；家具按 0.5× 得 32 网格尺寸 |
+| UI-17 | 小人分层拼装 | TODO | body/hair/head/apparel 128×128 叠加，显示 scale ≈0.25；量大 |
+| UI-18 | 子弹贴图 | TODO | projectile 18 张 64×64 → 显示 0.5× |
+| UI-19 | 状态指示器图标 | TODO | 128×128 → 16~24px；保留现有自绘符号作兜底 |
+| UI-23 | 角色独有元素技能 | **BLOCKED**（用户定「最后做」） | 阻塞于 T-107（技能改三级属性的数据通道），需给 `data/units/*.json` 加 `element`；涉及小人精灵动画 |
+
+> 其他遗留：T-106 连击挂起流程、T-105 治疗、T-108 护具加成、T-109 战斗中存档组装；
+> 平衡校准 T-953（命中/伤害偏高）等待用户裁决。
 
 ---
 
