@@ -1249,6 +1249,30 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 
 #### UI-13 行动轴条 `TurnOrderBar` ✅ **已完成（2026-11-21）** · P2 · core 改动：无
 **第五轮 bug（用户 2026-11-21 报）：「敌人瞄准线显示红色，却仍然能打中」**
+**第六轮：真凶不是探身，是「红段算法」误报（2026-11-21）**
+
+用户截图显示「敌人没有 LoS 却打中」。用**真实地形**重建棋盘后统计（25440 对格子）：
+
+| 算法 | 判定依据 | 结果 |
+|---|---|---|
+| 开火合法性 / LoS | `CombatLineOfSight.cells_between()`（格子连线） | 通 |
+| 瞄准线红段（旧） | 线段与**所有格子矩形**求交 | **报红** |
+
+**25440 对里有 2398 对（9.4%）会「LoS 通却显示红段」** —— 因为线段只是**擦到格子的一角**，
+几何求交会把它算成阻挡，而 LoS 的格子连线根本不经过它。这与逻辑无关，纯粹是红段画错了。
+
+| 修法 | 细节 |
+|---|---|
+| 红段只统计 LoS 真的经过的格子 | `blocked_ranges()` 改为遍历 `CombatLineOfSight.cells_between()`，逐格算参数区间 |
+| 退化情况 | 线段只掠过该格一点时，用「格心在线段上的投影」附近一小段，保证仍然可见 |
+| 不变量 | 修复后同一统计：**0 例误报**；并写进 `test_ui_battle_geometry` 作为回归（`红段 ⇔ LoS 被挡`） |
+| 额外自检 | 场景里 `_warn_if_legal_shot_shows_blocked()`：若「合法的一枪仍显示受阻」在编辑器里 `push_warning` |
+
+**上一轮修的探身起点仍然有效且必要**（探身时线要从判定格出发），只是**不是这次截图的原因**。
+
+**为什么之前的探针没抓到**：`BattleScenario` 自带的 grid 是**全 OPEN（160 格）**，
+地形只在场景的 `TileMapLayer` 里，经 `TileMapBoardBuilder.build()` 才进 `GridState`。
+诊断必须**实例化场景、等两帧**再读 `scene.grid`，否则测的是空地。
 
 | 判定 | 结论 |
 |---|---|
@@ -1257,7 +1281,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 | 修法 | 新增 `aim_line_origin(preview, attacker_cell)`：探身时返回 `preview.judgement_cell`；敌我双方的开火线条都改用它；同时画一根**探身箭头**（站位 → 判定格）说明他往哪侧探出去打 |
 | 断言 | `test_ui_battle_enemy_shot_timeline` 24→**28 项**：不探身用站位、探身用判定格、判定格无效退回站位、preview 为空退回站位 |
 
-**顺带的数值排查（记录，未改任何数值）**：命中/伤害偏高的原因是**数据**，不是公式 ——
+**顺带的数值排查（记录，未改任何数值；见下方第六轮修正）**：命中/伤害偏高的原因是**数据**，不是公式 ——
 DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0）；
 `free_range=4` 让 4 格内没有挂概率；狙击枪穿透 35% 几乎吃光 40% 掩体收益。详见 TASKS.md 的平衡待办。
 

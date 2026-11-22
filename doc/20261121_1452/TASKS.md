@@ -99,6 +99,7 @@
 | D-936 | **开火诊断日志** | 新增 `systems/combat/volley_report.gd`：每次开火打印「判定位置/距离/命中率/每发掷骰值/闪避来源/护甲吸收/HP 前后」；`DeterministicRng.last_roll` + `ShotResult.roll` + `VolleyResult.chain` 支撑；`AttackAction.verbose` 开关；`test_combat_volley_report.gd`（14 项）把日志本身也断言了 | 14 | ✅ |
 | D-937 | **UI-09 上方角色栏** | 素材归一化（3 框 + 6 大头照 → 256×256，输出 `avatar/normalized/`，原图不动）；新增 `HeroPortrait` / `VitalsBars`；`layla.json` 与竞技场配置加 `role`/`avatar`，`BattleScenario.role_of/avatar_of` 读取；`test_ui_battle_hero_portrait.gd`（38 项）+ 场景断言 5 项 | 38 + 5 | ✅ |
 | D-938 | **角色素材入库与归一化落地** | 6 张完整立绘（50.8MB）与 6 张大头照入库；大头照用烘焙版**覆盖回 `avatar_pic/`**（256×256），原图备份进 `_vendor/originals`（不入库）；`normalized/` 只保留 3 种头像框，避免两份真相；`HeroPortrait` 改为两目录读取 | 44（原 38 +6） | ✅ |
+| D-954 | **真凶：红段算法误报**（上一轮 D-952 修的是另一半） | 红段旧实现用「线段与所有格子矩形求交」，会把只擦到角的格子算成阻挡；真实地形 25440 对里误报 **2398 对（9.4%）** → 「LoS 通却显示红线却打中」。改为只统计 `CombatLineOfSight.cells_between()` 经过的格子；加不变量测试 + 场景自检告警 | 26→29 | ✅ |
 | D-952 | **修：「红线却打中」** | 不是逻辑 bug：R-46 探身会换判定位置。问题在表现层从**站位**画线 → 显示受阻。新增 `aim_line_origin()`：探身时从 `judgement_cell` 出发，并画探身箭头；敌我双方的「开火线条」都改用它 | +4 | ✅ |
 | T-953 | **平衡待办：命中/伤害偏高** | 数据实测：DEF 3 → 闪避仅 7%；`free_range=4` → 4 格内无挂概率；狙击穿透 35% 吃掉 40% 掩体。建议从「我方 ARMOR/DEF」「敌方武器数值」「free_range」三处调，待用户裁决 | — | ⏳ |
 | D-951 | **UI-13 行动轴**（参考星铁） | `TurnOrderBar`：左侧竖排、横向长方形**头部裁切**头像、我方蓝框/敌方暗红框、右侧**局内 UID**（星铁是行动值）、当前行动者放大右移金色发光；数据只读 `TurnManager.action_axis()`，`entries()` 顺序逐项相等 | 21 | ✅ |
