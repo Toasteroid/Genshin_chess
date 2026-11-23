@@ -49,12 +49,16 @@
   <h2>角色</h2>
   <select id="presetSel" style="width:100%">
     <option value="layla">Layla（已完成）</option>
+    <option value="nicole">Nicole</option>
+    <option value="vesna">Vesna</option>
+    <option value="linnea">Linnea</option>
+    <option value="sandrone">Sandrone</option>
     <option value="vodyanitsa">Vodyanitsa（AI 图）</option>
   </select>
 
   <h2>图层（自上而下＝画面顺序）</h2>
   <div id="layers"></div>
-  <div class="muted" style="margin-top:4px">▲▼ 层级 · 👁 显隐 · 数字框可手输（sx/sy = 拉伸比例）</div>
+  <div class="muted" style="margin-top:4px"><b>S</b> 只看这一层 · ▲▼ 层级 · 👁 显隐 · 数字框可手输（sx/sy = 拉伸比例）</div>
 
   <h2>显示</h2>
   <div class="row" style="cursor:default">
@@ -82,7 +86,7 @@
 
 <div id="main">
   <canvas id="cv" width="720" height="700"></canvas>
-  <div id="hint">拖把手拉伸 · 拖框内平移 · 点图层名切换 · 滚轮缩放 · 方向键微调（Shift ×5）</div>
+  <div id="hint">选中层只能从右侧列表点 · 拖框内平移 · 拖框外的小方块拉伸 · 滚轮缩放 · 方向键微调 · Ctrl+Z 撤销</div>
 </div>
 
 <script>
@@ -105,8 +109,60 @@ const PRESETS = {
     dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
     hidden: [],
   },
+  nicole: {
+    label: "Nicole",
+    src: {
+      body: A + "preset/bodies/naked_female_front.png",
+      head: A + "preset/heads/female/female_average_normal_front.png",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/nicole.png",   // 单张，无方向后缀
+      hair: A + "ALL_CHARACTERS/Hair/nicole_south.png",
+      headgear: "",
+    },
+    order: ["body", "head", "hair", "apparel", "headgear"],
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  vesna: {
+    label: "Vesna",
+    src: {
+      body: A + "preset/bodies/naked_female_front.png",
+      head: A + "preset/heads/female/female_average_normal_front.png",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/vesna.png",
+      hair: A + "ALL_CHARACTERS/Hair/vesna_south.png",
+      headgear: "",
+    },
+    order: ["body", "head", "hair", "apparel", "headgear"],
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  linnea: {
+    label: "Linnea",
+    src: {
+      body: A + "preset/bodies/naked_female_front.png",
+      head: A + "preset/heads/female/female_average_normal_front.png",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/linnea.png",
+      hair: A + "ALL_CHARACTERS/Hair/linnea_south.png",
+      headgear: "",
+    },
+    order: ["body", "head", "hair", "apparel", "headgear"],
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  sandrone: {
+    label: "Sandrone",
+    src: {
+      body: A + "preset/bodies/naked_female_front.png",
+      head: A + "preset/heads/female/female_average_normal_front.png",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/sandrone.png",
+      hair: A + "ALL_CHARACTERS/Hair/sandrone_south.png",
+      headgear: "",
+    },
+    order: ["body", "head", "hair", "apparel", "headgear"],
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
   vodyanitsa: {
-    label: "Vodyanitsa",
+    label: "Vodyanitsa（AI）",
     src: {
       body: A + "preset/bodies/naked_female_front.png",
       head: A + "preset/heads/female/female_average_normal_front.png",
@@ -233,6 +289,7 @@ function buildRows() {
     row.innerHTML =
       '<span class="eye' + (st.visible ? "" : " off") + '" data-act="eye">👁</span>' +
       '<span class="name">' + LAYER_LABEL[key] + '</span>' +
+      '<button data-act="solo" title="只看这一层">S</button>' +
       '<button data-act="up">▲</button><button data-act="down">▼</button>' +
       '<span class="lab">x</span><input data-act="dx" type="number" step="0.5" value="' + st.dx.toFixed(1) + '">' +
       '<span class="lab">y</span><input data-act="dy" type="number" step="0.5" value="' + st.dy.toFixed(1) + '">' +
@@ -246,6 +303,12 @@ function buildRows() {
       st.visible = !st.visible;
       e.target.classList.toggle("off", !st.visible);
       fitToGameRule(); draw();
+    });
+    row.querySelector('[data-act=solo]').addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const onlyThis = !(st.visible && order.every((k) => k === key || !state[k].visible));
+      for (const k of LAYER_KEYS) state[k].visible = onlyThis ? (k === key) : true;
+      fitToGameRule(); buildRows(); draw();
     });
     row.querySelector('[data-act=up]').addEventListener("click", () => moveLayer(key, +1));
     row.querySelector('[data-act=down]').addEventListener("click", () => moveLayer(key, -1));
@@ -475,10 +538,10 @@ cv.addEventListener("mousedown", (e) => {
     };
   } else if (insideBox(p.x, p.y)) {
     mode = "move";
+  // 选中只由右侧列表决定：画布点击**不会**改选中，
+  // 否则永远只能点中「最上面那层」（衣物），想调下面的头发/身体根本点不到。
   } else {
-    const key = hitLayer(p.x, p.y);
-    if (key) { selected = key; mode = "move"; }
-    else { mode = null; }
+    mode = null;
   }
   draw();
 });

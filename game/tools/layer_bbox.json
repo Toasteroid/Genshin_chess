@@ -166,5 +166,133 @@
   "h": 175,
   "imgW": 256,
   "imgH": 256
+ },
+ "nicole.png": {
+  "x": 82,
+  "y": 14,
+  "w": 353,
+  "h": 483,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "nicole_south.png": {
+  "x": 98,
+  "y": 126,
+  "w": 312,
+  "h": 369,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "nicole_east.png": {
+  "x": 25,
+  "y": 144,
+  "w": 340,
+  "h": 350,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "nicole_north.png": {
+  "x": 104,
+  "y": 144,
+  "w": 304,
+  "h": 347,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna.png": {
+  "x": 20,
+  "y": 54,
+  "w": 465,
+  "h": 404,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna_south.png": {
+  "x": 129,
+  "y": 91,
+  "w": 255,
+  "h": 341,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna_east.png": {
+  "x": 34,
+  "y": 118,
+  "w": 323,
+  "h": 386,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna_north.png": {
+  "x": 154,
+  "y": 147,
+  "w": 204,
+  "h": 338,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea.png": {
+  "x": 67,
+  "y": 71,
+  "w": 378,
+  "h": 369,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea_south.png": {
+  "x": 90,
+  "y": 111,
+  "w": 332,
+  "h": 322,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea_east.png": {
+  "x": 104,
+  "y": 115,
+  "w": 252,
+  "h": 318,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea_north.png": {
+  "x": 75,
+  "y": 110,
+  "w": 360,
+  "h": 293,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone.png": {
+  "x": 60,
+  "y": 28,
+  "w": 393,
+  "h": 457,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone_south.png": {
+  "x": 137,
+  "y": 140,
+  "w": 237,
+  "h": 363,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone_east.png": {
+  "x": 130,
+  "y": 144,
+  "w": 231,
+  "h": 351,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone_north.png": {
+  "x": 131,
+  "y": 129,
+  "w": 249,
+  "h": 242,
+  "imgW": 512,
+  "imgH": 512
  }
 }
