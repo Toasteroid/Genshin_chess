@@ -682,11 +682,36 @@ function setDir(d) {
 }
 
 // ================================================================ 几何
+// 游戏端 `canvas_rect()` 是把**通用身体的内容底边**对齐到「格中心 +6px」（FEET_OFFSET_Y），
+// 不是把画布方块中心对齐到某个固定点。这里必须用同一套锚点，否则整体会差一截：
+// 差的量正好是 (0.5 - bodyBottomFrac) * 方块边长。
+function bodyBottomFrac() {
+  const st = state.body;
+  if (!st || !st.bbox || !st.visible) {
+    // 没画身体时退回「内容并集底边」，与游戏里 body 缺失的退化行为一致
+    const b = contentBoundsFrac();
+    return b ? b.y + b.h : 0.85;
+  }
+  const bb = st.bbox;
+  const bottom = (bb.y + bb.h) / bb.imgH;
+  return (bottom - 0.5) * st.sy + 0.5 + st.dy;
+}
+
+const FEET_OFFSET_Y = 6;   // 与游戏 PawnSprite.FEET_OFFSET_Y 一致
+
+function cellCenterY() { return cv.height * 0.46; }
+
+function groundY() {
+  // 身体底边应当落在「格中心 +6px」——这是游戏里的锚点
+  return cellCenterY() + FEET_OFFSET_Y * zoom;
+}
+
 function layerSquare(key) {
   const st = state[key];
   const side = canvasSide * zoom;
   const cx = cv.width / 2 + st.dx * side;
-  const cy = cv.height * 0.46 + st.dy * side;
+  // 方块中心 = 地面线 - 身体底边占比*边长；再加本层 dy
+  const cy = groundY() + (0.5 - bodyBottomFrac()) * side + st.dy * side;
   const w = side * st.sx, h = side * st.sy;
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
@@ -812,22 +837,34 @@ function draw() {
 
   if (document.getElementById("showGrid").checked) {
     const cellPx = CELL * zoom;
-    const feetY = cv.height * 0.46 + (CELL * 0.5 + 6) * zoom;
     const cx = cv.width / 2;
-    ctx.strokeStyle = "rgba(120,190,255,.5)";
-    ctx.strokeRect(cx - cellPx / 2, feetY - cellPx / 2, cellPx, cellPx);
+    const cellCy = cellCenterY();
+    // 本格
+    ctx.strokeStyle = "rgba(120,190,255,.55)";
+    ctx.strokeRect(cx - cellPx / 2, cellCy - cellPx / 2, cellPx, cellPx);
+    // 上一格（虚线）
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "rgba(120,190,255,.25)";
-    ctx.strokeRect(cx - cellPx / 2, feetY - cellPx / 2 - cellPx, cellPx, cellPx);
+    ctx.strokeStyle = "rgba(120,190,255,.22)";
+    ctx.strokeRect(cx - cellPx / 2, cellCy - cellPx / 2 - cellPx, cellPx, cellPx);
     ctx.setLineDash([]);
-    ctx.strokeStyle = "rgba(255,255,255,.22)";
+    // 格中心十字（世界原点）
+    ctx.strokeStyle = "rgba(255,255,255,.16)";
     ctx.beginPath();
-    ctx.moveTo(cx - cellPx, feetY + cellPx / 2);
-    ctx.lineTo(cx + cellPx, feetY + cellPx / 2);
+    ctx.moveTo(cx - 8, cellCy); ctx.lineTo(cx + 8, cellCy);
+    ctx.moveTo(cx, cellCy - 8); ctx.lineTo(cx, cellCy + 8);
     ctx.stroke();
-    ctx.fillStyle = "rgba(160,200,255,.75)";
+    // 脚底线：身体底边应该落在这条线上
+    const feetY = groundY();
+    ctx.strokeStyle = "rgba(255,210,120,.85)";
+    ctx.beginPath();
+    ctx.moveTo(cx - cellPx, feetY);
+    ctx.lineTo(cx + cellPx, feetY);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(160,200,255,.8)";
     ctx.font = "11px Consolas";
-    ctx.fillText("本格", cx - cellPx / 2, feetY - cellPx / 2 - 5);
+    ctx.fillText("本格", cx - cellPx / 2, cellCy - cellPx / 2 - 5);
+    ctx.fillStyle = "rgba(255,210,120,.9)";
+    ctx.fillText("脚底线", cx + cellPx / 2 + 6, feetY + 4);
   }
 
   for (const key of order) {
