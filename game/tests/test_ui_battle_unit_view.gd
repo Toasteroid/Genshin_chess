@@ -68,10 +68,17 @@ func _run() -> void:
 
 
 ## UI-19：状态指示器图标（阵亡 / 倒地 / 撤离 / 眩晕）。
-## 要点：素材真的在、尺寸是 0.5×、眩晕由 Hediff 推导而不是另立布尔。
+## 用户 2026-11-23 按 RimWorld 口径提的三条（本用例逐条守）：
+##   ① 阵亡的叉**打在身上**（不画到旁边）；
+##   ② 其余状态在**本格右上角**且**会晃动**；
+##   ③ **不垫黑底**、**不越出本格**。
 func _test_status_icons() -> void:
-	_check("图标显示尺寸 = 18（源 36，0.5×）",
-		is_equal_approx(UnitView.STATUS_ICON_SIZE, 18.0))
+	_check("右上角图标尺寸 = 13（源 36 的 0.36×，保证不越格）",
+		is_equal_approx(UnitView.STATUS_ICON_SIZE, 13.0))
+	_check("晃动幅度 > 0（否则就是钉死不动）", UnitView.STATUS_BOB_AMPLITUDE > 0.0)
+	_check("晃动速度 > 0", UnitView.STATUS_BOB_SPEED > 0.0)
+	_check("不画黑底（旧的 STATUS_ICON_BACKDROP 已移除）",
+		not ("STATUS_ICON_BACKDROP" in UnitView.new()))
 	_check("四个图标素材都存在",
 		ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD)
 		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED)
@@ -111,6 +118,50 @@ func _test_status_icons() -> void:
 	_check("阵亡 -> 显示 pawnisdead",
 		view.status_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
 	_check("阵亡仍能刷新（不崩）", view.hp_text().contains("/"))
+
+	# ---- ① 阵亡叉打在身上：它**不该**出现在「右上角浮动图标」列表里
+	view.configure(dead_unit, Color.WHITE)
+	_check("阵亡叉不在右上角浮动列表里（它画在身上）",
+		not view.floating_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
+
+	# ---- ②③ 右上角图标：落在本格内 + 会动
+	view.configure(unit, Color.WHITE)   # unit 仍是倒地状态
+	var floaters: PackedStringArray = view.floating_icon_paths()
+	_check("倒地 -> 右上角浮动图标含 pawnisdown",
+		floaters.has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED))
+	var cell_half: float = UnitView.CELL_SIZE * 0.5
+	var all_inside: bool = true
+	for i: int in floaters.size():
+		var rect: Rect2 = view.status_icon_rect(i)
+		if rect.position.x < -cell_half or rect.end.x > cell_half or rect.position.y < -cell_half or rect.end.y > cell_half:
+			all_inside = false
+	_check("所有右上角图标都在本格内（一格 %d）" % int(UnitView.CELL_SIZE), all_inside)
+	_check("单个图标贴在本格右上角",
+		view.status_icon_rect(0).get_center().x > 0.0 and view.status_icon_rect(0).get_center().y < 0.0)
+
+	# 晃动：相位推进后位置改变（手动 tick，不依赖真实帧）
+	var before: float = view.icon_bob_offset()
+	view._process(0.1)
+	view._process(0.1)
+	_check("相位推进后图标会晃动（%+.2f -> %+.2f）" % [before, view.icon_bob_offset()],
+		not is_equal_approx(before, view.icon_bob_offset()))
+	# 任何相位都不许越格（幅度过大就会糊到隔壁格）
+	var still_inside: bool = true
+	for i: int in 40:
+		view._process(0.05)
+		for idx: int in floaters.size():
+			var r: Rect2 = view.status_icon_rect(idx)
+			if r.position.y < -cell_half or r.end.y > cell_half:
+				still_inside = false
+	_check("晃到任何相位都不越出本格", still_inside)
+
+	# 健康单位不推进相位（_process 里没有图标就直接返回，省掉每帧重绘）
+	var healthy: UnitState = UnitState.new()
+	healthy.setup(95, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/layla.json"))
+	view.configure(healthy, Color.WHITE)
+	var phase: float = view.icon_bob_offset()
+	view._process(0.5)
+	_check("健康单位不推进晃动相位", is_equal_approx(phase, view.icon_bob_offset()))
 
 	# 兜底：素材路径不存在时返回 null，但语义路径照旧给出来（_draw 会画自绘符号）
 	_check("不存在的图标 -> 纹理为 null（走自绘兜底）",

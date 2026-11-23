@@ -10,23 +10,34 @@ const BAR_WIDTH: float = 26.0
 const BAR_HEIGHT: float = 4.0
 const BAR_OFFSET: float = 16.0
 
-## ---- UI-19 状态指示器 ----
-## 源素材 36×36（`assets/ui/button/*.png`），棋盘上显示 18（0.5×）：
-## 画到 36 会盖住半个格子，也比单位本身（半径 11）还大。
+## ---- UI-19 状态指示器（用户 2026-11-23 按 RimWorld 口径提的改法）----
+## 三条硬口径：
+##   ① **阵亡的叉直接打在小人身上**（居中，不是旁边一个徽章）；
+##   ② **其余状态（倒地/撤离/眩晕）在小人右上角，并且上下晃动**；
+##   ③ **不垫黑底**（之前那层暗色圆底已去掉），且**全部落在本格内**（一格 32）。
 const STATUS_ICON_DIR: String = "res://assets/ui/button/"
-const STATUS_ICON_SIZE: float = 18.0
-const STATUS_ICON_GAP: float = 2.0
-## 图标排在单位**右侧**、竖直居中：不和头顶血条/血量数字抢位置
-const STATUS_ICON_OFFSET_X: float = RADIUS + 5.0
+const CELL_SIZE: float = 32.0
+## 右上角图标：13 ≈ 素材 36 的 0.36×。整行**右对齐**贴在本格右上角，
+## 配合 1.2 的晃幅，最外沿也不会出格（一格 32）。
+const STATUS_ICON_SIZE: float = 13.0
+const STATUS_ICON_GAP: float = 1.0
+## 图标行最右侧的边界（离格中心 14.5 < 半格 16）
+const STATUS_ICON_RIGHT: float = 14.5
+## 图标行中心的高度（格子上部，中心为原点）
+const STATUS_ICON_CENTER_Y: float = -8.0
+## 同时最多画 2 个（撤离会被移出棋盘 R-50，现实里只会剩「倒地 + 眩晕」）
+const MAX_FLOATING_ICONS: int = 2
+## 晃动：幅度与速度（RimWorld 的状态图标是上下轻浮，不是原地不动）
+const STATUS_BOB_AMPLITUDE: float = 1.2
+const STATUS_BOB_SPEED: float = 5.0
+## 阵亡叉画在身上的尺寸（相对半径）
+const DEAD_CROSS_SCALE: float = 1.9
 ## 眩晕是 Hediff 推导出来的（本项目 Hediff id 约定），不是独立布尔状态
 const STUN_HEDIFF_ID: String = "stun"
 const ICON_DEAD: String = "pawnisdead.png"
 const ICON_DOWNED: String = "pawnisdown.png"
 const ICON_FLEEING: String = "pawnisfleeing.png"
 const ICON_STUN: String = "stun.png"
-## 图标底片：素材是红/黄/灰的**细字形**（红叉、黄叹号、灰 STUN 字样），
-## 直接压在浅灰掩体/沙地上会糊掉 —— 和准星一样垫一层暗底（`ENEMY_AIM_SHADOW_*` 同款思路）。
-const STATUS_ICON_BACKDROP: Color = Color(0.06, 0.07, 0.10, 0.72)
 
 var unit: UnitState = null
 var side_color: Color = Color.WHITE
@@ -40,6 +51,8 @@ var _tween: Tween = null
 var _target: Vector2 = Vector2.ZERO
 ## 状态图标纹理缓存（同一张图只 load 一次；缺失记 null，_draw 里走自绘兜底）
 var _icon_cache: Dictionary = {}
+## 右上角图标的**晃动相位**（每帧推进；没有图标时不重绘）
+var _icon_phase: float = 0.0
 
 
 func configure(p_unit: UnitState, p_color: Color) -> void:
@@ -70,6 +83,44 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 ## 位移终点（仍在补间时 = 终点，而不是当前位置）。
 func target_position() -> Vector2:
 	return _target
+
+
+## 每帧推进晃动相位。**只在真的挂着右上角图标时才重绘** —— 绝大多数单位一直是静的。
+func _process(delta: float) -> void:
+	if floating_icon_paths().is_empty():
+		return
+	_icon_phase += delta
+	queue_redraw()
+
+
+## 当前晃动偏移（像素，测试断言「真的在动」用）。
+func icon_bob_offset() -> float:
+	return sin(_icon_phase * STATUS_BOB_SPEED) * STATUS_BOB_AMPLITUDE
+
+
+## 需要画在**本格右上角**的图标（阵亡的叉是打在身上的，不在其中）。
+func floating_icon_paths() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for path: String in status_icon_paths():
+		if not path.ends_with(ICON_DEAD):
+			out.append(path)
+		if out.size() >= MAX_FLOATING_ICONS:
+			break
+	return out
+
+
+## 第 index 个右上角图标在本格坐标系里的矩形（含晃动）。
+## 单独抽出来是为了让「图标不许越出本格」变成**可断言**的事。
+func status_icon_rect(index: int) -> Rect2:
+	var count: int = maxi(1, floating_icon_paths().size())
+	var step: float = STATUS_ICON_SIZE + STATUS_ICON_GAP
+	var half: float = STATUS_ICON_SIZE * 0.5
+	# 右对齐：最后一个图标贴右边，前面的往左排
+	var last_center_x: float = STATUS_ICON_RIGHT - half
+	var center: Vector2 = Vector2(
+		last_center_x - float(count - 1 - index) * step,
+		STATUS_ICON_CENTER_Y + icon_bob_offset())
+	return Rect2(center - Vector2(half, half), Vector2(STATUS_ICON_SIZE, STATUS_ICON_SIZE))
 
 
 ## ---- UI-19：当前该显示哪些状态指示器 ----
@@ -130,13 +181,13 @@ func _draw() -> void:
 	if unit == null:
 		return
 	if unit.is_dead():
-		# 阵亡：**优先用素材图标**；只有素材缺失时才退回自绘叉号
-		# （两者都画会出现「单位身上一个叉、旁边又一个叉」）
-		if icon_texture(STATUS_ICON_DIR + ICON_DEAD) == null:
-			var d: float = RADIUS * 0.8
-			draw_line(Vector2(-d, -d), Vector2(d, d), Color(0.5, 0.2, 0.2, 0.9), 2.0)
-			draw_line(Vector2(-d, d), Vector2(d, -d), Color(0.5, 0.2, 0.2, 0.9), 2.0)
-		_draw_status_icons()
+		# 阵亡：先画一个**暗掉的躯体**，再把叉**直接打在身上**（RimWorld 口径，用户 2026-11-23 要求）。
+		# 早先是「旁边一个黑底徽章」，看起来像给别的单位挂了个牌子。
+		var corpse: Color = Color(side_color.r, side_color.g, side_color.b, 0.35)
+		draw_circle(Vector2.ZERO, RADIUS, corpse)
+		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, Color(0.45, 0.30, 0.30, 0.7), 2.0)
+		_draw_body_cross()
+		_draw_floating_icons()
 		return
 
 	var body: Color = side_color
@@ -152,7 +203,7 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, RADIUS + 4.0, 0.0, TAU, 24, Color(0.4, 0.75, 1.0, 0.9), 2.0)
 
 	if unit.is_downed() or unit.is_retreating():
-		_draw_status_icons()
+		_draw_floating_icons()
 		return
 
 	# 血条
@@ -176,57 +227,56 @@ func _draw() -> void:
 		draw_string(font, Vector2(-text_size.x * 0.5, BAR_OFFSET + 14.0), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.92, 0.93, 0.96, 0.95))
 
-	_draw_status_icons()
+	_draw_floating_icons()
 
 
-## UI-19：在单位右侧画一行状态图标（阵亡/倒地/撤离/眩晕）。
-## 素材缺失时画自绘兜底符号 —— 图标是**增量装饰**，不许因为素材没导入就变成空白。
-func _draw_status_icons() -> void:
-	var paths: PackedStringArray = status_icon_paths()
+## 阵亡叉：**直接打在身上**（居中，尺寸随半径），不带底片。
+## 素材在就用素材，素材缺失才自绘 —— 两条路径都画在同一个位置。
+func _draw_body_cross() -> void:
+	var size: float = RADIUS * DEAD_CROSS_SCALE
+	var texture: Texture2D = icon_texture(STATUS_ICON_DIR + ICON_DEAD)
+	if texture != null:
+		draw_texture_rect(texture, Rect2(Vector2(-size, -size) * 0.5, Vector2(size, size)), false)
+		return
+	var d: float = size * 0.35
+	draw_line(Vector2(-d, -d), Vector2(d, d), Color(0.85, 0.30, 0.26, 0.95), 2.5)
+	draw_line(Vector2(-d, d), Vector2(d, -d), Color(0.85, 0.30, 0.26, 0.95), 2.5)
+
+
+## UI-19：其余状态图标画在**本格右上角**，并上下轻浮（RimWorld 口径）。
+## 不垫黑底（用户 2026-11-23 明确要求）；位置统一由 `status_icon_rect()` 给，
+## 这样「不许越出本格」是可断言的事，不用靠肉眼看。
+func _draw_floating_icons() -> void:
+	var paths: PackedStringArray = floating_icon_paths()
 	if paths.is_empty():
 		return
-	var index: int = 0
-	for path: String in paths:
-		var x: float = STATUS_ICON_OFFSET_X + float(index) * (STATUS_ICON_SIZE + STATUS_ICON_GAP)
-		var rect: Rect2 = Rect2(
-			Vector2(x, -STATUS_ICON_SIZE * 0.5),
-			Vector2(STATUS_ICON_SIZE, STATUS_ICON_SIZE))
+	for index: int in paths.size():
+		var path: String = paths[index]
+		var rect: Rect2 = status_icon_rect(index)
 		var texture: Texture2D = icon_texture(path)
 		if texture != null:
-			draw_circle(Vector2(x + STATUS_ICON_SIZE * 0.5, 0.0),
-				STATUS_ICON_SIZE * 0.62, STATUS_ICON_BACKDROP)
 			draw_texture_rect(texture, rect, false)
 		else:
-			_draw_status_fallback(path, rect)
-		index += 1
+			_draw_floating_fallback(path, rect)
 
 
-## 素材缺失时的兜底符号（与 _draw 里原有的自绘语义保持一致）。
-func _draw_status_fallback(path: String, rect: Rect2) -> void:
-	var color: Color = Color(0.72, 0.68, 0.66, 0.9)   # 倒地灰
-	if path.ends_with(ICON_DEAD):
-		color = Color(0.75, 0.25, 0.25, 0.9)
-	elif path.ends_with(ICON_FLEEING):
-		color = Color(0.55, 0.55, 0.62, 0.9)
+## 素材缺失时的兜底符号（同一个位置，**不画底框**）。
+func _draw_floating_fallback(path: String, rect: Rect2) -> void:
+	var color: Color = Color(0.95, 0.85, 0.42, 0.95)   # 倒地：黄叹号
+	var mark: String = "!"
+	if path.ends_with(ICON_FLEEING):
+		color = Color(0.80, 0.28, 0.24, 0.95)
 	elif path.ends_with(ICON_STUN):
-		color = Color(0.95, 0.80, 0.35, 0.9)
-	draw_rect(rect, Color(0.06, 0.07, 0.10, 0.78))
-	draw_rect(rect, color, false, 1.5)
+		color = Color(0.80, 0.80, 0.86, 0.95)
+		mark = "*"
 	var font: Font = ThemeDB.fallback_font
 	if font == null:
 		return
-	var mark: String = "×"
-	if path.ends_with(ICON_DOWNED):
-		mark = "↓"
-	elif path.ends_with(ICON_FLEEING):
-		mark = "»"
-	elif path.ends_with(ICON_STUN):
-		mark = "!"
-	var size: Vector2 = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+	var text_size: Vector2 = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
 	draw_string(font,
-		Vector2(rect.position.x + (rect.size.x - size.x) * 0.5,
-			rect.position.y + rect.size.y * 0.5 + 4.0),
-		mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+		Vector2(rect.position.x + (rect.size.x - text_size.x) * 0.5,
+			rect.position.y + rect.size.y * 0.5 + 5.0),
+		mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, color)
 
 
 ## 血条旁显示的文字（同时供测试断言 —— 让「画面有没有更新」变成可验证的）。
