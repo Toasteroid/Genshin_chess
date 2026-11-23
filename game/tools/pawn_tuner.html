@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>棋盘小人分层调参器（UI-17）</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.5 "Microsoft YaHei", system-ui, sans-serif;
+         background: #14161a; color: #e6e8ee; display: flex; height: 100vh; }
+  #side { width: 330px; padding: 12px; overflow-y: auto; border-right: 1px solid #2a2e36; }
+  #main { flex: 1; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 10px; position: relative; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  h2 { font-size: 12px; margin: 14px 0 6px; color: #8b93a5; font-weight: 600; letter-spacing: .04em; }
+  .row { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px;
+         border: 1px solid transparent; }
+  .row.sel { background: #1d2740; border-color: #3b6ea5; }
+  .row .name { width: 64px; font-weight: 600; }
+  .row input[type=number] { width: 58px; background: #0e1014; color: #e6e8ee;
+         border: 1px solid #333a46; border-radius: 4px; padding: 2px 4px; }
+  .row input[type=range] { width: 74px; }
+  .row button { background: #232936; color: #cfd6e4; border: 1px solid #39414f;
+         border-radius: 4px; padding: 1px 6px; cursor: pointer; }
+  .row button:hover { background: #2d3547; }
+  .row .eye { cursor: pointer; user-select: none; width: 20px; text-align: center; }
+  .row .eye.off { opacity: .28; }
+  canvas { background: #4a4a4a; border: 1px solid #2a2e36; border-radius: 4px;
+           cursor: grab; image-rendering: pixelated; }
+  canvas.dragging { cursor: grabbing; }
+  #hint { color: #8b93a5; font-size: 12px; text-align: center; max-width: 620px; }
+  #readout { font-family: Consolas, monospace; font-size: 12px; color: #9fd39f; }
+  textarea { width: 100%; height: 150px; background: #0e1014; color: #b9d8b9;
+             border: 1px solid #333a46; border-radius: 4px; font: 11px Consolas, monospace;
+             padding: 6px; resize: vertical; }
+  .btn { background: #2d5c9e; border: 1px solid #3b6ea5; color: #fff; border-radius: 5px;
+         padding: 5px 10px; cursor: pointer; }
+  .btn:hover { background: #376db8; }
+  .muted { color: #8b93a5; font-size: 11px; }
+  .tag { display: inline-block; padding: 0 5px; border-radius: 3px; background: #26303f;
+         color: #9fb4d0; font-size: 11px; }
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>棋盘小人分层调参器</h1>
+  <div class="muted">拖动图层 / 改偏移与顺序，然后把下面的 JSON 发给我。<br>
+  数值单位 = <b>画布百分比</b>（与画布 128/256 无关，换角色也不会变）。</div>
+
+  <h2>图层（自上而下＝画面顺序）</h2>
+  <div id="layers"></div>
+  <div class="muted" style="margin-top:6px">
+    ▲▼ 调整层级 · 👁 隐藏 · 拖动 canvas 移动选中层 · 方向键微调（Shift ×5）
+  </div>
+
+  <h2>显示</h2>
+  <div class="row"><span class="name">缩放</span>
+    <input id="zoom" type="range" min="2" max="12" step="0.5" value="5">
+    <span id="zoomv" class="muted">5×</span></div>
+  <div class="row"><span class="name">参考线</span>
+    <label><input id="showGrid" type="checkbox" checked> 格子/脚底线</label></div>
+  <div class="row"><span class="name">自动</span>
+    <button id="fitBtn" title="按游戏规则把整体宽度收到 1 格">按宽度 1 格自动缩放</button></div>
+
+  <h2>当前结果</h2>
+  <div id="readout"></div>
+
+  <h2>导出</h2>
+  <button class="btn" id="exportBtn">生成 JSON（复制给我）</button>
+  <textarea id="out" spellcheck="false" readonly></textarea>
+</div>
+
+<div id="main">
+  <canvas id="cv" width="620" height="620"></canvas>
+  <div id="hint">左键拖动 = 移动当前选中的图层；点右侧图层名切换选中</div>
+</div>
+
+<script>
+// ---------------------------------------------------------------- 数据
+const LAYER_DEFS = [
+  { key: "headgear", label: "头冠 headgear", src: "../assets/ui/pawns/game_char_headgear/laylaheadgear_south.png" },
+  { key: "apparel",  label: "衣物 apparel",  src: "../assets/ui/pawns/game_char_body/layla_Female_south.png" },
+  { key: "hair",     label: "头发 hair",     src: "../assets/ui/pawns/game_char_hair/layla_south.png" },
+  { key: "head",     label: "头部 head",     src: "../assets/ui/pawns/preset/heads/female/female_average_normal_front.png" },
+  { key: "body",     label: "身体 body",     src: "../assets/ui/pawns/preset/bodies/naked_female_front.png" },
+];
+
+// 默认层序（底 → 顶）。与 Godot 侧 LAYER_ORDER 保持一致，方便对照。
+let order = ["body", "head", "hair", "apparel", "headgear"];
+
+// 每层参数：dx/dy 以「画布边长的比例」表示（0.01 = 1%），scale 为额外倍率
+const state = {};
+for (const d of LAYER_DEFS) state[d.key] = { dx: 0, dy: 0, scale: 1, visible: true, img: null, bbox: null };
+
+// 画布边长（世界像素）——按游戏规则：整体宽 ≤1 格 或 高 ≤1.6 格，取更紧者
+const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
+let canvasSide = 60;   // 由 fitToGameRule() 计算
+let selected = "head";
+let zoom = 5;
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const layersBox = document.getElementById("layers");
+
+// ---------------------------------------------------------------- 载入图片
+function loadOne(key, src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const off = document.createElement("canvas");
+      off.width = img.naturalWidth; off.height = img.naturalHeight;
+      const c = off.getContext("2d");
+      c.drawImage(img, 0, 0);
+      let bbox = null;
+      try {
+        const data = c.getImageData(0, 0, off.width, off.height).data;
+        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+        for (let y = 0; y < off.height; y++) {
+          for (let x = 0; x < off.width; x++) {
+            if (data[(y * off.width + x) * 4 + 3] > 8) {
+              if (x < x0) x0 = x; if (x > x1) x1 = x;
+              if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+          }
+        }
+        if (x1 >= 0) bbox = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, imgW: off.width, imgH: off.height };
+      } catch (e) { /* 跨域读不到像素时退化为整张画布 */ }
+      if (!bbox) bbox = { x: 0, y: 0, w: off.width, h: off.height, imgW: off.width, imgH: off.height };
+      state[key].img = img;
+      state[key].bbox = bbox;
+      resolve();
+    };
+    img.onerror = () => { console.warn("载入失败（可用拖放补）", src); resolve(); };
+    img.src = src;
+  });
+}
+
+// ---------------------------------------------------------------- 几何（与 Godot 侧同构）
+// 每层占据「同一块正方形画布」：图片整张铺进去，层间天然对齐。
+function layerSquarePx() { return canvasSide; }
+
+// 画布缩放后的「内容」外接框（百分比坐标系里）
+function contentBounds() {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
+  for (const key of order) {
+    const st = state[key];
+    if (!st.visible || !st.img || !st.bbox) continue;
+    const b = st.bbox;
+    // 百分比坐标：图片内容框（0~1）乘以层缩放后，再加偏移
+    const fx = (b.x / b.imgW) * st.scale + st.dx;
+    const fy = (b.y / b.imgH) * st.scale + st.dy;
+    const fw = (b.w / b.imgW) * st.scale;
+    const fh = (b.h / b.imgH) * st.scale;
+    x0 = Math.min(x0, fx); y0 = Math.min(y0, fy);
+    x1 = Math.max(x1, fx + fw); y1 = Math.max(y1, fy + fh);
+    any = true;
+  }
+  if (!any) return null;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+// 按游戏规则定整体尺度：宽 ≤ 1 格 或 高 ≤ 1.6 格，取更紧的一条
+function fitToGameRule() {
+  const b = contentBounds();
+  if (!b) return;
+  const byW = (MAX_W * CELL) / b.w;
+  const byH = (MAX_H * CELL) / b.h;
+  canvasSide = Math.min(byW, byH);
+  // 让内容底边落在「格中心 + 6px」：这里用画布矩形的位置表达
+  const bottomFrac = b.y + b.h;             // 内容底边在画布里的百分比
+  originY = (CELL * 0.5) / 2 + 6 - bottomFrac * canvasSide; // 仅用于显示，导出不用
+  originX = 0 - (b.x + b.w / 2) * canvasSide; // 水平居中
+}
+
+let originX = 0, originY = 0;
+
+// ---------------------------------------------------------------- UI
+function buildLayerRows() {
+  layersBox.innerHTML = "";
+  // 显示顺序：顶层在前
+  const topFirst = [...order].reverse();
+  topFirst.forEach((key) => {
+    const def = LAYER_DEFS.find((d) => d.key === key);
+    const st = state[key];
+    const row = document.createElement("div");
+    row.className = "row" + (key === selected ? " sel" : "");
+    row.dataset.key = key;
+    row.innerHTML =
+      '<span class="eye' + (st.visible ? "" : " off") + '" data-act="eye">👁</span>' +
+      '<span class="name">' + def.label.split(" ")[0] + '</span>' +
+      '<button data-act="up" title="上移一层">▲</button>' +
+      '<button data-act="down" title="下移一层">▼</button>' +
+      'x<input type="number" data-act="dx" step="0.5" value="' + st.dx.toFixed(1) + '">' +
+      'y<input type="number" data-act="dy" step="0.5" value="' + st.dy.toFixed(1) + '">' +
+      '<input type="range" data-act="scale" min="0.5" max="2" step="0.01" value="' + st.scale + '">';
+    row.addEventListener("mousedown", (e) => {
+      if (e.target.dataset.act) return;
+      selected = key; buildLayerRows(); draw();
+    });
+    row.querySelector('[data-act=eye]').addEventListener("click", (e) => {
+      st.visible = !st.visible; e.target.classList.toggle("off", !st.visible); draw();
+    });
+    row.querySelector('[data-act=up]').addEventListener("click", () => moveLayer(key, +1));
+    row.querySelector('[data-act=down]').addEventListener("click", () => moveLayer(key, -1));
+    row.querySelector('[data-act=dx]').addEventListener("input", (e) => {
+      st.dx = parseFloat(e.target.value) || 0; draw();
+    });
+    row.querySelector('[data-act=dy]').addEventListener("input", (e) => {
+      st.dy = parseFloat(e.target.value) || 0; draw();
+    });
+    row.querySelector('[data-act=scale]').addEventListener("input", (e) => {
+      st.scale = parseFloat(e.target.value) || 1; draw();
+    });
+    layersBox.appendChild(row);
+  });
+}
+
+function moveLayer(key, dir) {
+  const i = order.indexOf(key);
+  const j = i + dir;
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  buildLayerRows(); draw();
+}
+
+// ---------------------------------------------------------------- 绘制
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  const z = zoom;
+  const side = canvasSide * z;
+  const cx = cv.width / 2;                 // 与游戏一致：**按画布居中**（不是按内容居中）
+  const feetScreenY = cv.height * 0.80;    // 屏幕上「脚底」的位置
+
+  // 与游戏一致：把「通用身体的底边」放在 格中心 + 6px 处。
+  // 画布方块边长 = side；身体底边在画布里的百分比 -> 画布顶部的屏幕 y。
+  let bodyBottomFrac = 1.0;
+  const bs = state.body;
+  if (bs && bs.bbox) bodyBottomFrac = (bs.bbox.y + bs.bbox.h) / bs.bbox.imgH;
+  const canvasTopY = feetScreenY - bodyBottomFrac * side;
+  const cy = canvasTopY + side / 2;
+
+  // 背景
+  ctx.fillStyle = "#4a4a4a";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  // 格子参考线：一格 32 世界像素；脚底线 = 格中心 + 6px
+  if (document.getElementById("showGrid").checked) {
+    const cellPx = CELL * z;
+    const cellCenterY = feetScreenY - 6 * z;
+    const cellTop = cellCenterY - cellPx / 2;
+    ctx.strokeStyle = "rgba(120,190,255,.55)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - cellPx / 2, cellTop, cellPx, cellPx);
+    ctx.strokeStyle = "rgba(255,255,255,.22)";
+    ctx.beginPath();
+    ctx.moveTo(cx - cellPx, feetScreenY); ctx.lineTo(cx + cellPx, feetScreenY);
+    ctx.stroke();
+    // 上一格（头顶溢出区）也用虚线提示一下
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(120,190,255,.28)";
+    ctx.strokeRect(cx - cellPx / 2, cellTop - cellPx, cellPx, cellPx);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(160,200,255,.75)";
+    ctx.font = "11px Consolas";
+    ctx.fillText("本格", cx - cellPx / 2, cellTop - 4);
+    ctx.fillText("脚底线", cx + cellPx / 2 + 6, feetScreenY + 4);
+  }
+
+  // 图层
+  for (const key of order) {
+    const st = state[key];
+    if (!st.visible || !st.img) continue;
+    const s = side * st.scale;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.translate(st.dx * side, st.dy * side);
+    ctx.drawImage(st.img, -s / 2, -s / 2, s, s);
+    ctx.restore();
+  }
+
+  updateReadout();
+}
+
+function updateReadout() {
+  const b = contentBounds();
+  if (!b) { document.getElementById("readout").textContent = "（没有可见图层）"; return; }
+  const wCells = (b.w * canvasSide) / CELL;
+  const hCells = (b.h * canvasSide) / CELL;
+  document.getElementById("readout").innerHTML =
+    '<span class="tag">整体</span> ' + wCells.toFixed(2) + ' 格宽 × ' + hCells.toFixed(2) + ' 格高<br>' +
+    '<span class="tag">画布</span> ' + canvasSide.toFixed(1) + ' 世界像素（显示 ' + zoom + '×）<br>' +
+    '<span class="tag">当前层</span> ' + selected;
+}
+
+// ---------------------------------------------------------------- 交互：拖动 / 键盘
+let dragging = false, lastX = 0, lastY = 0;
+cv.addEventListener("mousedown", (e) => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY; cv.classList.add("dragging");
+});
+window.addEventListener("mouseup", () => { dragging = false; cv.classList.remove("dragging"); });
+window.addEventListener("mousemove", (e) => {
+  if (!dragging) return;
+  const st = state[selected];
+  const side = canvasSide * zoom;
+  st.dx += (e.clientX - lastX) / side;
+  st.dy += (e.clientY - lastY) / side;
+  lastX = e.clientX; lastY = e.clientY;
+  buildLayerRows(); draw();
+});
+window.addEventListener("keydown", (e) => {
+  const step = e.shiftKey ? 5 : 1;               // 以「显示像素」为步长，便于精修
+  const st = state[selected];
+  const side = canvasSide * zoom;
+  let used = true;
+  switch (e.key) {
+    case "ArrowLeft": st.dx -= step / side; break;
+    case "ArrowRight": st.dx += step / side; break;
+    case "ArrowUp": st.dy -= step / side; break;
+    case "ArrowDown": st.dy += step / side; break;
+    case "1": case "2": case "3": case "4": case "5": {
+      const idx = parseInt(e.key, 10) - 1;
+      if (order[idx]) { selected = order[idx]; buildLayerRows(); draw(); }
+      break;
+    }
+    default: used = false;
+  }
+  if (used) { e.preventDefault(); buildLayerRows(); draw(); }
+});
+
+// ---------------------------------------------------------------- 导出
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const b = contentBounds();
+  const payload = {
+    _note: "UI-17 小人分层参数：dx/dy 为画布边长百分比（0.01 = 1%），scale 为额外倍率；order 自底向上",
+    canvas_px_used: +canvasSide.toFixed(2),
+    width_cells: b ? +((b.w * canvasSide) / CELL).toFixed(3) : 0,
+    height_cells: b ? +((b.h * canvasSide) / CELL).toFixed(3) : 0,
+    order: order.slice(),
+    layers: {},
+  };
+  for (const key of order) {
+    const st = state[key];
+    payload.layers[key] = {
+      dx: +st.dx.toFixed(4),
+      dy: +st.dy.toFixed(4),
+      scale: +st.scale.toFixed(3),
+      visible: st.visible,
+    };
+  }
+  document.getElementById("out").value = JSON.stringify(payload, null, 2);
+  document.getElementById("out").select();
+});
+
+document.getElementById("zoom").addEventListener("input", (e) => {
+  zoom = parseFloat(e.target.value);
+  document.getElementById("zoomv").textContent = zoom + "×";
+  draw();
+});
+document.getElementById("showGrid").addEventListener("change", draw);
+document.getElementById("fitBtn").addEventListener("click", () => { fitToGameRule(); draw(); });
+
+// 支持把 PNG 直接拖进页面（换角色时很方便）
+async function handleDrop(e) {
+  e.preventDefault();
+  const files = [...(e.dataTransfer?.files || [])];
+  for (const f of files) {
+    const name = f.name.toLowerCase();
+    let key = null;
+    if (name.includes("headgear")) key = "headgear";
+    else if (name.includes("hair")) key = "hair";
+    else if (name.includes("naked_")) key = "body";
+    else if (name.includes("average_normal") || name.startsWith("female_") || name.startsWith("male_")) key = "head";
+    else key = "apparel";
+    const url = URL.createObjectURL(f);
+    await loadOne(key, url);
+  }
+  fitToGameRule(); buildLayerRows(); draw();
+}
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", handleDrop);
+
+// ---------------------------------------------------------------- 启动
+(async function boot() {
+  for (const d of LAYER_DEFS) await loadOne(d.key, d.src);
+  fitToGameRule();
+  buildLayerRows();
+  draw();
+})();
+</script>
+</body>
+</html>
