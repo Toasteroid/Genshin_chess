@@ -54,9 +54,13 @@
   </div>
 
   <h2>显示</h2>
-  <div class="row"><span class="name">缩放</span>
-    <input id="zoom" type="range" min="2" max="12" step="0.5" value="5">
-    <span id="zoomv" class="muted">5×</span></div>
+  <div class="row"><span class="name">显示缩放</span>
+    <button data-zoom="-0.5">−</button>
+    <input id="zoomNum" type="number" min="0.5" max="60" step="0.5" value="5"
+           style="width:64px;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:2px 4px">
+    <span class="muted">×</span>
+    <button data-zoom="0.5">+</button>
+    <span class="muted">（可直接输入；画布上滚轮也行）</span></div>
   <div class="row"><span class="name">参考线</span>
     <label><input id="showGrid" type="checkbox" checked> 格子/脚底线</label></div>
   <div class="row"><span class="name">自动</span>
@@ -72,7 +76,7 @@
 
 <div id="main">
   <canvas id="cv" width="620" height="620"></canvas>
-  <div id="hint">左键拖动 = 移动当前选中的图层；点右侧图层名切换选中</div>
+  <div id="hint">左键拖动 = 移动当前选中的图层 · 滚轮 = 缩放 · 点右侧图层名切换选中</div>
 </div>
 
 <script>
@@ -192,7 +196,7 @@ function buildLayerRows() {
       '<button data-act="down" title="下移一层">▼</button>' +
       'x<input type="number" data-act="dx" step="0.5" value="' + st.dx.toFixed(1) + '">' +
       'y<input type="number" data-act="dy" step="0.5" value="' + st.dy.toFixed(1) + '">' +
-      '<input type="range" data-act="scale" min="0.5" max="2" step="0.01" value="' + st.scale + '">';
+      's<input type="number" data-act="scale" step="0.01" value="' + st.scale.toFixed(3) + '">';
     row.addEventListener("mousedown", (e) => {
       if (e.target.dataset.act) return;
       selected = key; buildLayerRows(); draw();
@@ -353,11 +357,23 @@ document.getElementById("exportBtn").addEventListener("click", () => {
   document.getElementById("out").select();
 });
 
-document.getElementById("zoom").addEventListener("input", (e) => {
-  zoom = parseFloat(e.target.value);
-  document.getElementById("zoomv").textContent = zoom + "×";
+function setZoom(v) {
+  zoom = Math.max(0.5, Math.min(60, parseFloat(v) || 5));
+  const box = document.getElementById("zoomNum");
+  if (box) box.value = zoom;
   draw();
+}
+const zoomBox = document.getElementById("zoomNum");
+zoomBox.addEventListener("input", (e) => setZoom(e.target.value));
+zoomBox.addEventListener("change", (e) => setZoom(e.target.value));
+document.querySelectorAll("[data-zoom]").forEach((btn) => {
+  btn.addEventListener("click", () => setZoom(zoom + parseFloat(btn.dataset.zoom)));
 });
+// 画布上滚轮缩放（以鼠标位置为锚点太复杂，这里就整体缩放）
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+}, { passive: false });
 document.getElementById("showGrid").addEventListener("change", draw);
 document.getElementById("fitBtn").addEventListener("click", () => { fitToGameRule(); draw(); });
 
