@@ -39,7 +39,8 @@
     "body": "res://assets/ui/pawns/preset/bodies/naked_female",
     "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
     "apparel": "res://assets/ui/pawns/game_char_body/nicole_Female",
-    "hair": "res://assets/ui/pawns/game_char_hair/nicole"
+    "hair": "res://assets/ui/pawns/game_char_hair/nicole",
+    "headgear": "res://assets/ui/pawns/game_char_headgear/nicoleheadgear"
   },
 
   "equipment": {

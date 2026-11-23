@@ -400,17 +400,17 @@
   "imgH": 256
  },
  "nicole_Female_east.png": {
-  "x": 78,
+  "x": 77,
   "y": 101,
-  "w": 100,
+  "w": 102,
   "h": 137,
   "imgW": 256,
   "imgH": 256
  },
  "nicole_Female_north.png": {
-  "x": 78,
+  "x": 65,
   "y": 101,
-  "w": 100,
+  "w": 126,
   "h": 137,
   "imgW": 256,
   "imgH": 256
@@ -418,23 +418,23 @@
  "vesna_Female_south.png": {
   "x": 49,
   "y": 101,
-  "w": 158,
+  "w": 157,
   "h": 137,
   "imgW": 256,
   "imgH": 256
  },
  "vesna_Female_east.png": {
-  "x": 49,
+  "x": 57,
   "y": 101,
-  "w": 158,
+  "w": 141,
   "h": 137,
   "imgW": 256,
   "imgH": 256
  },
  "vesna_Female_north.png": {
-  "x": 49,
+  "x": 59,
   "y": 101,
-  "w": 158,
+  "w": 137,
   "h": 137,
   "imgW": 256,
   "imgH": 256
@@ -448,17 +448,17 @@
   "imgH": 256
  },
  "linnea_Female_east.png": {
-  "x": 58,
+  "x": 76,
   "y": 101,
-  "w": 140,
+  "w": 104,
   "h": 137,
   "imgW": 256,
   "imgH": 256
  },
  "linnea_Female_north.png": {
-  "x": 58,
+  "x": 60,
   "y": 101,
-  "w": 140,
+  "w": 136,
   "h": 137,
   "imgW": 256,
   "imgH": 256
@@ -472,18 +472,66 @@
   "imgH": 256
  },
  "sandrone_Female_east.png": {
-  "x": 69,
+  "x": 67,
   "y": 101,
-  "w": 118,
+  "w": 122,
   "h": 137,
   "imgW": 256,
   "imgH": 256
  },
  "sandrone_Female_north.png": {
-  "x": 69,
+  "x": 67,
   "y": 101,
-  "w": 118,
+  "w": 121,
   "h": 137,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "nicoleheadgear_south.png": {
+  "x": 60,
+  "y": 91,
+  "w": 135,
+  "h": 76,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "nicoleheadgear_east.png": {
+  "x": 60,
+  "y": 104,
+  "w": 135,
+  "h": 63,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "nicoleheadgear_north.png": {
+  "x": 60,
+  "y": 69,
+  "w": 135,
+  "h": 98,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "sandroneheadgear_south.png": {
+  "x": 83,
+  "y": 57,
+  "w": 90,
+  "h": 110,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "sandroneheadgear_east.png": {
+  "x": 108,
+  "y": 57,
+  "w": 40,
+  "h": 110,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "sandroneheadgear_north.png": {
+  "x": 92,
+  "y": 57,
+  "w": 72,
+  "h": 110,
   "imgW": 256,
   "imgH": 256
  }
