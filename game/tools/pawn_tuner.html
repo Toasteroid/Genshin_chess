@@ -206,6 +206,7 @@ function buildLayerRows() {
     });
     row.querySelector('[data-act=up]').addEventListener("click", () => moveLayer(key, +1));
     row.querySelector('[data-act=down]').addEventListener("click", () => moveLayer(key, -1));
+    // 输入框：边打字边预览，但**绝不回写正在编辑的框**（否则光标乱跳）
     row.querySelector('[data-act=dx]').addEventListener("input", (e) => {
       st.dx = parseFloat(e.target.value) || 0; draw();
     });
@@ -213,9 +214,37 @@ function buildLayerRows() {
       st.dy = parseFloat(e.target.value) || 0; draw();
     });
     row.querySelector('[data-act=scale]').addEventListener("input", (e) => {
-      st.scale = parseFloat(e.target.value) || 1; draw();
+      const v = parseFloat(e.target.value);
+      st.scale = (isNaN(v) || v <= 0) ? 1 : v;
+      draw();
+    });
+    // 失焦时把数值规范化（这一步才回写）
+    row.querySelectorAll("input").forEach((inp) => {
+      inp.addEventListener("blur", () => syncInputs(true));
+      inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") inp.blur(); });
     });
     layersBox.appendChild(row);
+  });
+}
+
+// 只把 state 里的数值同步回输入框 —— **不重建 DOM**。
+// 这是「打一个数字就乱跳」的根因修复：以前每次 draw() 都重建整个图层列表，
+// 正在编辑的输入框被替换掉，光标和输入内容自然乱。
+function syncInputs(forceNormalize = false) {
+  const rows = layersBox.querySelectorAll(".row");
+  rows.forEach((row) => {
+    const st = state[row.dataset.key];
+    if (!st) return;
+    row.classList.toggle("sel", row.dataset.key === selected);
+    const eye = row.querySelector("[data-act=eye]");
+    if (eye) eye.classList.toggle("off", !st.visible);
+    const dx = row.querySelector("[data-act=dx]");
+    const dy = row.querySelector("[data-act=dy]");
+    const sc = row.querySelector("[data-act=scale]");
+    const focused = document.activeElement;
+    if (dx && (forceNormalize || dx !== focused)) dx.value = st.dx.toFixed(1);
+    if (dy && (forceNormalize || dy !== focused)) dy.value = st.dy.toFixed(1);
+    if (sc && (forceNormalize || sc !== focused)) sc.value = st.scale.toFixed(3);
   });
 }
 
@@ -285,6 +314,7 @@ function draw() {
   }
 
   updateReadout();
+  syncInputs();
 }
 
 function updateReadout() {
@@ -311,9 +341,13 @@ window.addEventListener("mousemove", (e) => {
   st.dx += (e.clientX - lastX) / side;
   st.dy += (e.clientY - lastY) / side;
   lastX = e.clientX; lastY = e.clientY;
-  buildLayerRows(); draw();
+  draw();
 });
 window.addEventListener("keydown", (e) => {
+  // 焦点在输入框里时，键盘归输入框所有 —— 否则「往缩放框里打一个 3」会顺手切成第 3 层并重建列表，
+  // 正在编辑的框被替换掉，看起来就是「数字乱跳」。
+  const tag = (e.target && e.target.tagName) ? e.target.tagName : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   const step = e.shiftKey ? 5 : 1;               // 以「显示像素」为步长，便于精修
   const st = state[selected];
   const side = canvasSide * zoom;
@@ -330,7 +364,7 @@ window.addEventListener("keydown", (e) => {
     }
     default: used = false;
   }
-  if (used) { e.preventDefault(); buildLayerRows(); draw(); }
+  if (used) { e.preventDefault(); draw(); }
 });
 
 // ---------------------------------------------------------------- 导出
@@ -357,15 +391,20 @@ document.getElementById("exportBtn").addEventListener("click", () => {
   document.getElementById("out").select();
 });
 
-function setZoom(v) {
-  zoom = Math.max(0.5, Math.min(60, parseFloat(v) || 5));
+// 打字时只应用、**不回写**（回写会让 "12" 在输入 "1" 时被夹成 1 再拼成 "12" 以外的值 -> 乱跳）；
+// 失焦/回车时才把数值夹到合法区间并规范化。
+function setZoom(v, normalize = false) {
+  const parsed = parseFloat(v);
+  if (!isNaN(parsed)) zoom = Math.max(0.5, Math.min(60, parsed));
   const box = document.getElementById("zoomNum");
-  if (box) box.value = zoom;
+  if (box && (normalize || box !== document.activeElement)) box.value = zoom;
   draw();
 }
 const zoomBox = document.getElementById("zoomNum");
 zoomBox.addEventListener("input", (e) => setZoom(e.target.value));
-zoomBox.addEventListener("change", (e) => setZoom(e.target.value));
+zoomBox.addEventListener("change", (e) => setZoom(e.target.value, true));
+zoomBox.addEventListener("blur", () => setZoom(zoomBox.value, true));
+zoomBox.addEventListener("keydown", (e) => { if (e.key === "Enter") zoomBox.blur(); });
 document.querySelectorAll("[data-zoom]").forEach((btn) => {
   btn.addEventListener("click", () => setZoom(zoom + parseFloat(btn.dataset.zoom)));
 });
