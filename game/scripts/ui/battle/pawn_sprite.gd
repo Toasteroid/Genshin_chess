@@ -42,15 +42,17 @@ const FEET_OFFSET_Y: float = 6.0
 const COMMON_SUFFIX: Dictionary = {"south": "front", "north": "back", "east": "side"}
 const CHAR_SUFFIX: Dictionary = {"south": "south", "north": "north", "east": "east"}
 const DEFAULT_FACING: String = "south"
-## ===== 图层间相对偏移：**全 0**（2026-11-23 实测结论，用户要求记下来）=====
-## 这套素材的 5 层**本来就在同一块画布空间里对齐**：
-##   通用层 128×128、角色层 256×256，但两者表示**同一个美术方块**
-##   （256 画布 = 2 倍分辨率，不是 2 倍大）。所以：
-##     · 每层都把**整张画布**铺进同一个正方形 → 层间天然对齐，不需要任何手工偏移；
-##     · 真正要调的只有两个全局量：整体宽度上限 1 格 / 整体高度上限 1.6 格（取更紧的一条），
-##       以及脚底 = 格中心 +6px；
-##     · 若将来某个角色素材确实需要错位，往本表加一项即可（单位＝占画布高度的比例，正数向下）。
-const LAYER_DY_RATIO: Dictionary = {}
+## ===== 图层间相对偏移（用户 2026-11-23 用调参器 `tools/pawn_tuner.html` 摆定）=====
+## 结论：**头部系整体上移 25% 画布高度**，身体/衣物不动。
+## 为什么必须上移：通用头部是**身体**的一部分，直接平铺会让脸落在胸口位置、
+## 被 `apparel` 的兜帽整个盖住（表现为「小人没有脸」）。
+## 这套偏移对绝大多数角色通用（同一套素材、同一套画布），换角色时沿用即可。
+## 单位＝占画布边长的比例，正数向下；画布 128/256 都适用。
+const LAYER_DY_RATIO: Dictionary = {
+	"head": -0.25,
+	"hair": -0.25,
+	"headgear": -0.25,
+}
 
 static var _texture_cache: Dictionary = {}
 static var _bbox_cache: Dictionary = {}

@@ -107,6 +107,15 @@ const ctx = cv.getContext("2d");
 const layersBox = document.getElementById("layers");
 
 // ---------------------------------------------------------------- 载入图片
+// 预生成的精确包围盒（tools/layer_bbox.json）。
+// 浏览器在 file:// 下**读不到图片像素**（canvas 被污染，getImageData 抛异常），
+// 那样退回「整张画布」会把自动缩放算歪 —— 所以优先用这份表。
+let BBOX_TABLE = {};
+fetch("layer_bbox.json").then((r) => r.ok ? r.json() : {}).then((j) => {
+  BBOX_TABLE = j || {};
+  console.log("包围盒表已载入：", Object.keys(BBOX_TABLE).length, "项");
+}).catch(() => console.warn("未载入 layer_bbox.json（退化为像素扫描/整张画布）"));
+
 function loadOne(key, src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -115,8 +124,9 @@ function loadOne(key, src) {
       off.width = img.naturalWidth; off.height = img.naturalHeight;
       const c = off.getContext("2d");
       c.drawImage(img, 0, 0);
-      let bbox = null;
+      let bbox = BBOX_TABLE[src.split("/").pop()] || null;
       try {
+        if (bbox) throw new Error("skip");   // 表里已有，跳过像素扫描
         const data = c.getImageData(0, 0, off.width, off.height).data;
         let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
         for (let y = 0; y < off.height; y++) {
@@ -128,7 +138,7 @@ function loadOne(key, src) {
           }
         }
         if (x1 >= 0) bbox = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, imgW: off.width, imgH: off.height };
-      } catch (e) { /* 跨域读不到像素时退化为整张画布 */ }
+      } catch (e) { /* 表里没有 或 读不到像素：下面再退化 */ }
       if (!bbox) bbox = { x: 0, y: 0, w: off.width, h: off.height, imgW: off.width, imgH: off.height };
       state[key].img = img;
       state[key].bbox = bbox;
@@ -438,6 +448,10 @@ window.addEventListener("drop", handleDrop);
 
 // ---------------------------------------------------------------- 启动
 (async function boot() {
+  // 等包围盒表（最多 800ms），否则第一次自动缩放会算歪
+  for (let i = 0; i < 40 && Object.keys(BBOX_TABLE).length === 0; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
   for (const d of LAYER_DEFS) await loadOne(d.key, d.src);
   fitToGameRule();
   buildLayerRows();

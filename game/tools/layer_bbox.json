@@ -1,0 +1,122 @@
+{
+ "naked_female_front.png": {
+  "x": 39,
+  "y": 38,
+  "w": 48,
+  "h": 75,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "naked_female_side.png": {
+  "x": 36,
+  "y": 39,
+  "w": 46,
+  "h": 74,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "naked_female_back.png": {
+  "x": 39,
+  "y": 38,
+  "w": 48,
+  "h": 75,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "female_average_normal_front.png": {
+  "x": 40,
+  "y": 39,
+  "w": 46,
+  "h": 50,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "female_average_normal_side.png": {
+  "x": 39,
+  "y": 39,
+  "w": 48,
+  "h": 50,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "female_average_normal_back.png": {
+  "x": 40,
+  "y": 39,
+  "w": 46,
+  "h": 50,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "layla_Female_south.png": {
+  "x": 71,
+  "y": 101,
+  "w": 109,
+  "h": 137,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_Female_east.png": {
+  "x": 39,
+  "y": 86,
+  "w": 123,
+  "h": 157,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_Female_north.png": {
+  "x": 78,
+  "y": 93,
+  "w": 98,
+  "h": 153,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_south.png": {
+  "x": 69,
+  "y": 70,
+  "w": 118,
+  "h": 139,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_east.png": {
+  "x": 23,
+  "y": 71,
+  "w": 159,
+  "h": 183,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_north.png": {
+  "x": 54,
+  "y": 71,
+  "w": 148,
+  "h": 185,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "laylaheadgear_south.png": {
+  "x": 56,
+  "y": 57,
+  "w": 135,
+  "h": 110,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "laylaheadgear_east.png": {
+  "x": 26,
+  "y": 58,
+  "w": 159,
+  "h": 149,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "laylaheadgear_north.png": {
+  "x": 57,
+  "y": 34,
+  "w": 142,
+  "h": 175,
+  "imgW": 256,
+  "imgH": 256
+ }
+}

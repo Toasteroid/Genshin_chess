@@ -71,6 +71,16 @@ func _test_geometry() -> void:
 	_check("身体比整体小（头发/兜帽叠在上面）", rect.size.y > body.size.y)
 	_check("身体宽约 0.7 格（%.2f 格）" % (body.size.x / PawnSprite.CELL),
 		body.size.x / PawnSprite.CELL > 0.55 and body.size.x / PawnSprite.CELL < 0.9)
+
+	# 头部系必须整体上移：通用头部是「身体」的一部分，平铺会让脸落在胸口、被兜帽盖住
+	# （用户 2026-11-23 用调参器摆定：head/hair/headgear 各 -25% 画布）。
+	_check("头部系有整体上移（head dy = %.2f）" % float(PawnSprite.LAYER_DY_RATIO.get("head", 0.0)),
+		float(PawnSprite.LAYER_DY_RATIO.get("head", 0.0)) <= -0.1)
+	var head_rect: Rect2 = sprite._layer_rect("head")
+	_check("头部中心明显高于身体中心（脸在兜帽开口处，不在胸口）",
+		head_rect.get_center().y < body.get_center().y - 5.0)
+	_check("头部底边不高于身体顶边太多（头是坐在肩上的，不是飘着）",
+		head_rect.end.y > body.position.y - 1.0)
 	_check("宽度随素材、不硬压（%.1f px ≈ %.2f 格）" % [rect.size.x, rect.size.x / PawnSprite.CELL],
 		rect.size.x > PawnSprite.CELL * 0.8 and rect.size.x < PawnSprite.CELL * 1.5)
 	_check("脚底落在本格内（y=%.1f < 半格 16）" % rect.end.y,
@@ -84,7 +94,12 @@ func _test_geometry() -> void:
 	var canvas: Rect2 = sprite.canvas_rect()
 	_check("画布矩形是正方形（三层共用一张 256×256 画布）",
 		is_equal_approx(canvas.size.x, canvas.size.y))
-	_check("画布矩形覆盖内容矩形（内容不会画到画布外）", canvas.encloses(rect))
+	# 头部系上移 25% 后，头冠会略微超出画布方块的上沿 —— 这是预期的（往上长，不往下掉）。
+	# 真正要守的是：**脚不会跑出画布**（底部必须在画布方块之内）。
+	_check("内容底边不超出画布方块（脚不会掉出去）",
+		rect.end.y <= canvas.end.y + 0.5)
+	_check("内容左右不超出画布方块",
+		rect.position.x >= canvas.position.x - 0.5 and rect.end.x <= canvas.end.x + 0.5)
 
 
 ## 3. 朝向：三向素材 + 西向翻转
