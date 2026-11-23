@@ -63,6 +63,10 @@ var _show_body: bool = true
 ## 通用头部的额外缩放：AI 生成的角色图层里头的比例可能和 preset 头部不一样，
 ## 单位 JSON 里可用 `head_scale` 微调（默认 1.0）。
 var _head_scale: float = 1.0
+## 逐层微调（来自调参器导出）：{ layer: {dx, dy, sx, sy} }。
+## dx/dy 是占画布边长的偏移比例，sx/sy 是相对画布方块的拉伸比例；
+## 有这一项时**完全覆盖**该层的默认缩放与 LAYER_DY_RATIO 偏移。
+var _layer_fit: Dictionary = {}
 var _facing: String = DEFAULT_FACING
 var _mirrored: bool = false
 
@@ -73,6 +77,8 @@ func setup(p_layers: Dictionary) -> void:
 	_layers = p_layers.duplicate()
 	_show_body = bool(_layers.get("show_body", true))
 	_head_scale = float(_layers.get("head_scale", 1.0))
+	var raw_fit: Variant = _layers.get("layer_fit", {})
+	_layer_fit = raw_fit if raw_fit is Dictionary else {}
 
 
 ## 有没有可画的小人：**通用身体 + 通用头部**必需，角色层可以缺。
@@ -187,15 +193,34 @@ func _layer_frac(layer: String) -> Rect2:
 		return Rect2()
 	var canvas_w: float = float(texture.get_width())
 	var canvas_h: float = float(texture.get_height())
-	var scale: float = _layer_scale(layer)
+	var fit: Vector4 = _layer_fit_of(layer)
 	var center: Vector2 = Vector2(0.5, 0.5)
-	# 以画布中心为轴心缩放，再叠加本层的相对偏移
-	var pos: Vector2 = (used.position / Vector2(canvas_w, canvas_h) - center) * scale + center
-	pos.y += float(LAYER_DY_RATIO.get(layer, 0.0))
-	return Rect2(pos, used.size / Vector2(canvas_w, canvas_h) * scale)
+	# 以画布中心为轴心缩放（X/Y 可不同），再叠加本层偏移
+	var sc: Vector2 = Vector2(fit.z, fit.w)
+	var pos: Vector2 = (used.position / Vector2(canvas_w, canvas_h) - center) * sc + center
+	pos += Vector2(fit.x, fit.y)
+	return Rect2(pos, used.size / Vector2(canvas_w, canvas_h) * sc)
 
 
-## 本层的放大倍数（头部系 1.5×）。
+## 某层的最终几何：Vector4(dx, dy, sx, sy)。
+## 优先用 layer_fit 里的逐层微调；没有就退回「HEAD_SCALE × head_scale」+ LAYER_DY_RATIO。
+func _layer_fit_of(layer: String) -> Vector4:
+	var base: float = _layer_scale(layer)
+	var dx: float = 0.0
+	var dy: float = float(LAYER_DY_RATIO.get(layer, 0.0))
+	var sx: float = base
+	var sy: float = base
+	var raw: Variant = _layer_fit.get(layer, null)
+	if raw is Dictionary:
+		var d: Dictionary = raw
+		dx = float(d.get("dx", dx))
+		dy = float(d.get("dy", dy))
+		sx = float(d.get("sx", sx))
+		sy = float(d.get("sy", sy))
+	return Vector4(dx, dy, sx, sy)
+
+
+## 本层的默认放大倍数（头部系 1.5×）；被 layer_fit 覆盖时不生效。
 func _layer_scale(layer: String) -> float:
 	if layer == "head":
 		return HEAD_SCALE * _head_scale
@@ -254,10 +279,9 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 		# 每层的**缩放**与**偏移**都要在这里生效：
 		# 早先只给了 dy、没给 scale —— 于是单位 JSON 里的 head_scale、
 		# 以及调参器里的每层 scale 全都画不出来（改了看起来没变化）。
-		var layer_scale: float = _layer_scale(layer)
-		var dy: float = float(LAYER_DY_RATIO.get(layer, 0.0)) * canvas.size.y
-		var size: Vector2 = canvas.size * layer_scale
-		var center: Vector2 = canvas.get_center() + Vector2(0.0, dy)
+		var fit: Vector4 = _layer_fit_of(layer)
+		var size: Vector2 = Vector2(canvas.size.x * fit.z, canvas.size.y * fit.w)
+		var center: Vector2 = canvas.get_center() + Vector2(fit.x * canvas.size.x, fit.y * canvas.size.y)
 		var rect: Rect2 = Rect2(center - size * 0.5, size)
 		canvas_item.draw_texture_rect(texture, rect, false, tint)
 	if _mirrored:

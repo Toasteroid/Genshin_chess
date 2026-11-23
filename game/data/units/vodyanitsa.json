@@ -11,12 +11,16 @@
 
   "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的图层（256×256 PNG，内容高按 Layla 归一：衣物 137、头发 139）。没有头冠。",
   "pawn": {
-    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "body": "res://assets/ui/pawns/preset/bodies/naked_thin",
     "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
     "apparel": "res://assets/ui/pawns/game_char_body/vodyanitsa_Female",
     "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
-    "show_body": false,
-    "head_scale": 0.6
+    "head_scale": 0.6,
+    "_layer_fit_comment": "用户在调参器里摆定的逐层微调（2026-11-23 导出）。dx/dy = 占画布比例，sx/sy = 拉伸比例。",
+    "layer_fit": {
+      "hair": { "dx": -0.0137, "dy": -0.1781, "sx": 1.2948, "sy": 1.175 },
+      "apparel": { "dx": 0.0097, "dy": -0.1025, "sx": 1.4664, "sy": 1.4709 }
+    }
   },
 
   "level1": {

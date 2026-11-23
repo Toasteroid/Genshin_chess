@@ -170,7 +170,7 @@ const PRESETS = {
   vodyanitsa: {
     label: "Vodyanitsa（AI）",
     src: {
-      body: A + "preset/bodies/naked_female_front.png",
+      body: A + "preset/bodies/naked_thin_front.png",
       head: A + "preset/heads/female/female_average_normal_front.png",
       apparel: A + "game_char_body/vodyanitsa_Female_south.png",
       hair: A + "game_char_hair/vodyanitsa_south.png",
@@ -179,8 +179,12 @@ const PRESETS = {
     order: ["body", "head", "hair", "apparel", "headgear"],
     dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
     hidden: ["headgear"],
-    show_body: false,
     head_scale: 0.6,
+    // 用户摆定的逐层微调（与 game/data/units/vodyanitsa.json 的 layer_fit 一致）
+    fit: {
+      hair: { dx: -0.0137, dy: -0.1781, sx: 1.2948, sy: 1.175 },
+      apparel: { dx: 0.0097, dy: -0.1025, sx: 1.4664, sy: 1.4709 },
+    },
   },
 };
 
@@ -200,7 +204,307 @@ const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
 const layersBox = document.getElementById("layers");
 
-fetch("layer_bbox.json").then((r) => (r.ok ? r.json() : {})).then((j) => { BBOX_TABLE = j || {}; }).catch(() => {});
+// 包围盒表**内联**在这里：浏览器在 file:// 下 fetch 本地 JSON 会被拦，
+// 之前就因此退回「整张画布」，导出的 bake 目标尺寸全是 256×256（错的）。
+const BBOX_INLINE = {
+ "naked_female_front.png": {
+  "x": 39,
+  "y": 38,
+  "w": 48,
+  "h": 75,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "naked_female_side.png": {
+  "x": 36,
+  "y": 39,
+  "w": 46,
+  "h": 74,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "naked_female_back.png": {
+  "x": 39,
+  "y": 38,
+  "w": 48,
+  "h": 75,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "female_average_normal_front.png": {
+  "x": 40,
+  "y": 39,
+  "w": 46,
+  "h": 50,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "female_average_normal_side.png": {
+  "x": 39,
+  "y": 39,
+  "w": 48,
+  "h": 50,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "female_average_normal_back.png": {
+  "x": 40,
+  "y": 39,
+  "w": 46,
+  "h": 50,
+  "imgW": 128,
+  "imgH": 128
+ },
+ "layla_Female_south.png": {
+  "x": 71,
+  "y": 101,
+  "w": 109,
+  "h": 137,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_Female_east.png": {
+  "x": 39,
+  "y": 86,
+  "w": 123,
+  "h": 157,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_Female_north.png": {
+  "x": 78,
+  "y": 93,
+  "w": 98,
+  "h": 153,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "vodyanitsa_Female_south.png": {
+  "x": 79,
+  "y": 101,
+  "w": 97,
+  "h": 137,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "vodyanitsa_Female_east.png": {
+  "x": 87,
+  "y": 101,
+  "w": 81,
+  "h": 137,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "vodyanitsa_Female_north.png": {
+  "x": 75,
+  "y": 101,
+  "w": 105,
+  "h": 137,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_south.png": {
+  "x": 69,
+  "y": 70,
+  "w": 118,
+  "h": 139,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_east.png": {
+  "x": 23,
+  "y": 71,
+  "w": 159,
+  "h": 183,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "layla_north.png": {
+  "x": 54,
+  "y": 71,
+  "w": 148,
+  "h": 185,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "vodyanitsa_south.png": {
+  "x": 83,
+  "y": 70,
+  "w": 89,
+  "h": 139,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "vodyanitsa_east.png": {
+  "x": 88,
+  "y": 70,
+  "w": 80,
+  "h": 139,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "vodyanitsa_north.png": {
+  "x": 86,
+  "y": 70,
+  "w": 83,
+  "h": 139,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "laylaheadgear_south.png": {
+  "x": 56,
+  "y": 57,
+  "w": 135,
+  "h": 110,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "laylaheadgear_east.png": {
+  "x": 26,
+  "y": 58,
+  "w": 159,
+  "h": 149,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "laylaheadgear_north.png": {
+  "x": 57,
+  "y": 34,
+  "w": 142,
+  "h": 175,
+  "imgW": 256,
+  "imgH": 256
+ },
+ "nicole.png": {
+  "x": 82,
+  "y": 14,
+  "w": 353,
+  "h": 483,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "nicole_south.png": {
+  "x": 98,
+  "y": 126,
+  "w": 312,
+  "h": 369,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "nicole_east.png": {
+  "x": 25,
+  "y": 144,
+  "w": 340,
+  "h": 350,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "nicole_north.png": {
+  "x": 104,
+  "y": 144,
+  "w": 304,
+  "h": 347,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna.png": {
+  "x": 20,
+  "y": 54,
+  "w": 465,
+  "h": 404,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna_south.png": {
+  "x": 129,
+  "y": 91,
+  "w": 255,
+  "h": 341,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna_east.png": {
+  "x": 34,
+  "y": 118,
+  "w": 323,
+  "h": 386,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "vesna_north.png": {
+  "x": 154,
+  "y": 147,
+  "w": 204,
+  "h": 338,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea.png": {
+  "x": 67,
+  "y": 71,
+  "w": 378,
+  "h": 369,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea_south.png": {
+  "x": 90,
+  "y": 111,
+  "w": 332,
+  "h": 322,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea_east.png": {
+  "x": 104,
+  "y": 115,
+  "w": 252,
+  "h": 318,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "linnea_north.png": {
+  "x": 75,
+  "y": 110,
+  "w": 360,
+  "h": 293,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone.png": {
+  "x": 60,
+  "y": 28,
+  "w": 393,
+  "h": 457,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone_south.png": {
+  "x": 137,
+  "y": 140,
+  "w": 237,
+  "h": 363,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone_east.png": {
+  "x": 130,
+  "y": 144,
+  "w": 231,
+  "h": 351,
+  "imgW": 512,
+  "imgH": 512
+ },
+ "sandrone_north.png": {
+  "x": 131,
+  "y": 129,
+  "w": 249,
+  "h": 242,
+  "imgW": 512,
+  "imgH": 512
+ }
+};
+BBOX_TABLE = BBOX_INLINE;
 
 function loadOne(key, src) {
   return new Promise((resolve) => {
@@ -229,7 +533,14 @@ async function applyPreset(name) {
     let hidden = (p.hidden || []).includes(k);
     if (k === "body" && p.show_body === false) hidden = true;
     const hs = k === "head" ? (p.head_scale || 1) : 1;
-    state[k] = { dx: 0, dy: (p.dy && p.dy[k]) || 0, sx: hs, sy: hs, visible: !hidden, img: null, bbox: null };
+    const fit = (p.fit && p.fit[k]) || {};
+    state[k] = {
+      dx: fit.dx !== undefined ? fit.dx : 0,
+      dy: fit.dy !== undefined ? fit.dy : ((p.dy && p.dy[k]) || 0),
+      sx: fit.sx !== undefined ? fit.sx : hs,
+      sy: fit.sy !== undefined ? fit.sy : hs,
+      visible: !hidden, img: null, bbox: null,
+    };
     await loadOne(k, p.src[k] || "");
   }
   selected = order[order.length - 1];
