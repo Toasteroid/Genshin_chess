@@ -69,6 +69,8 @@ var _head_scale: float = 1.0
 ## dx/dy 是占画布边长的偏移比例，sx/sy 是相对画布方块的拉伸比例；
 ## 有这一项时**完全覆盖**该层的默认缩放与 LAYER_DY_RATIO 偏移。
 var _layer_fit: Dictionary = {}
+## 每个角色的层序（默认 LAYER_ORDER）；有些角色的头发要压在衣物上面，可用 JSON 覆盖。
+var _layer_order: Array = LAYER_ORDER
 ## 归一化后的按朝向表：{ "south"/"east"/"north"/"*" : { layer: {..} } }
 var _layer_fit_by_dir: Dictionary = {}
 var _facing: String = DEFAULT_FACING
@@ -84,6 +86,14 @@ func setup(p_layers: Dictionary) -> void:
 	var raw_fit: Variant = _layers.get("layer_fit", {})
 	_layer_fit = raw_fit if raw_fit is Dictionary else {}
 	_layer_fit_by_dir = _normalize_layer_fit(_layer_fit)
+	var raw_order: Variant = _layers.get("layer_order", [])
+	if raw_order is Array and (raw_order as Array).size() > 0:
+		var valid: Array = []
+		for entry: Variant in (raw_order as Array):
+			var name: String = str(entry)
+			if name in LAYER_ORDER and not (name in valid):
+				valid.append(name)
+		_layer_order = valid if valid.size() > 0 else LAYER_ORDER
 
 
 ## 有没有可画的小人：**通用身体 + 通用头部**必需，角色层可以缺。
@@ -103,7 +113,7 @@ func draws_body() -> bool:
 ## 实际参与绘制的图层（跳过被关掉的裸体层）。
 func active_layers() -> Array:
 	var out: Array = []
-	for layer: String in LAYER_ORDER:
+	for layer: String in _layer_order:
 		if layer == "body" and not _show_body:
 			continue
 		out.append(layer)
