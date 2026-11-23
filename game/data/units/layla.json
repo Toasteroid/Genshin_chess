@@ -9,9 +9,11 @@
   "role": "shield",
   "avatar": "Layla-shield",
 
-  "_pawn_comment": "UI-17 棋盘小人图层：三段路径各自拼 _{direction} = south/north/east；西向由东向水平翻转。缺任一段就不画该层。",
+  "_pawn_comment": "UI-17 棋盘小人 5 层（底→顶）：通用身体 + 通用头部 + 角色衣物/头发/头冠。通用层后缀 front/side/back，角色层后缀 south/east/north；西向由东向翻转。头冠可缺。",
   "pawn": {
-    "body": "res://assets/ui/pawns/game_char_body/layla_Female",
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+    "apparel": "res://assets/ui/pawns/game_char_body/layla_Female",
     "hair": "res://assets/ui/pawns/game_char_hair/layla",
     "headgear": "res://assets/ui/pawns/game_char_headgear/laylaheadgear"
   },

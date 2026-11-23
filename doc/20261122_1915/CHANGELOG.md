@@ -1049,6 +1049,33 @@ Layla 的图层在 `assets/ui/pawns/`：`game_char_body/layla_Female_{south,nort
 - 单位配置 `data/units/layla.json` 加 `pawn` 段（三段路径）；`UnitState.pawn_layers()` 只存不解释；
 - 没有 `pawn` 段 / 素材缺失 → **退回原来的自绘圆点**（其余 5 个角色目前就是这样）。
 
+### 用户当场纠正：少了「通用身体 + 通用头部」两层
+
+> 用户：「您做的 Layla 小人少了 preset 预设层，因此她没有脸和身体！一个小人由以下几个部分组成：
+> preset/bodies 的体型（Layla 属于 naked_female）、preset/heads/female 的头部（female_average_normal）、
+> game_char_body 的角色衣物、game_char_hair 的头发、game_char_headgear 的头冠（部分角色没有，合并进头发）。」
+
+确实做错了：我第一次只接了「角色自定义」的三层（把 `game_char_body` 当成身体，其实是**衣物**），
+于是小人没有脸也没有身体。现在改成 **5 层**：
+
+```
+body     preset/bodies/naked_female_{front,side,back}        128x128  通用身体
+head     preset/heads/female/female_average_normal_{front..} 128x128  通用头部
+apparel  game_char_body/layla_Female_{south,east,north}      256x256  角色衣物
+hair     game_char_hair/layla_{south,east,north}             256x256  角色头发
+headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头冠（可缺）
+```
+
+两个新发现：
+
+1. **两套素材命名完全不同**：通用层用 `front/side/back`，角色层用 `south/east/north`；
+   `PawnSprite.layer_path()` 按「是不是通用层」选后缀表（south→front / north→back / east→side）。
+2. **两套素材画布尺寸也不同**（128 vs 256），但表示**同一块美术空间** ——
+   所以每层铺进**同一个矩形**即可自动对齐（256 画布是 2 倍分辨率，不是 2 倍大）。
+   缩放与落点改由**通用身体**决定（只有它知道「人有多高、脚在哪」）：身体内容高 = 1.6 格、身体底边 = 格中心 +6px。
+3. 按用户要求把 **hair 上移 5%、headgear 上移 7%**（占画布高度的比例，与画布尺寸无关），把脸露出来。
+
+验证补强：新套件扩到 **31 项**，其中「只给身体+头部」必须画出裸体小人、「只给角色层（缺通用层）」必须退回圆点。
 ### 两个「看起来一样」的坑
 
 1. **染色不能写 `canvas.modulate`**：那个属性在 `_draw` 结束后才参与渲染，画完再改回白 = 完全没染。

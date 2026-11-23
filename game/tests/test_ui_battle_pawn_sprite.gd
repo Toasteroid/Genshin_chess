@@ -37,8 +37,13 @@ func _make_sprite() -> PawnSprite:
 ## 1. 素材齐全：三段路径 × 三个方向都在
 func _test_layla_layers() -> void:
 	var layers: Dictionary = _layla_layers()
-	_check("Layla 配了 pawn 图层（body/hair/headgear 三段）",
-		layers.has("body") and layers.has("hair") and layers.has("headgear"))
+	_check("Layla 配了 5 层（通用身体/头部 + 角色衣物/头发/头冠）",
+		PawnSprite.LAYER_ORDER.size() == 5
+		and layers.has("body") and layers.has("head") and layers.has("apparel")
+		and layers.has("hair") and layers.has("headgear"))
+	_check("通用身体用的是 preset/bodies 里的裸体（不是角色衣物）",
+		str(layers["body"]).contains("preset/bodies/naked_female")
+		and str(layers["head"]).contains("preset/heads/female"))
 	var sprite: PawnSprite = _make_sprite()
 	_check("能识别出有小人素材", sprite.has_sprite())
 	var missing: PackedStringArray = PackedStringArray()
@@ -54,17 +59,22 @@ func _test_layla_layers() -> void:
 ## 2. 几何：高 1.6 格、脚底在本格内、三层同框
 func _test_geometry() -> void:
 	var sprite: PawnSprite = _make_sprite()
-	var rect: Rect2 = sprite.content_rect()
+	var body: Rect2 = sprite.body_rect()
 	var expected_height: float = PawnSprite.HEIGHT_CELLS * PawnSprite.CELL
-	_check("小人高 = 1.6 格（%.1f px，实际 %.1f）" % [expected_height, rect.size.y],
-		absf(rect.size.y - expected_height) < 0.5)
+	_check("通用身体高 = 1.6 格（%.1f px，实际 %.1f）" % [expected_height, body.size.y],
+		absf(body.size.y - expected_height) < 0.5)
+	var rect: Rect2 = sprite.content_rect()
+	_check("内容并集比身体更高（头发/头冠叠在上面）", rect.size.y > body.size.y)
 	_check("宽度随素材、不硬压（%.1f px ≈ %.2f 格）" % [rect.size.x, rect.size.x / PawnSprite.CELL],
 		rect.size.x > PawnSprite.CELL * 0.8 and rect.size.x < PawnSprite.CELL * 1.5)
 	_check("脚底落在本格内（y=%.1f < 半格 16）" % rect.end.y,
 		rect.end.y <= PawnSprite.CELL * 0.5)
 	_check("头顶溢出到上一格（y=%.1f < -16）" % rect.position.y,
 		rect.position.y < -PawnSprite.CELL * 0.5)
-	_check("左右以格中心对称", absf(rect.position.x + rect.size.x * 0.5) < 0.1)
+	# 居中口径：**按画布居中**（与 RimWorld 一致），不是按身体内容居中 ——
+	# 素材里的身体本身在画布上偏了 1px（128 画布），换算到棋盘约 0.7px，属正常。
+	_check("身体左右基本居中（偏差 %.2f px）" % absf(body.position.x + body.size.x * 0.5),
+		absf(body.position.x + body.size.x * 0.5) < 1.0)
 	var canvas: Rect2 = sprite.canvas_rect()
 	_check("画布矩形是正方形（三层共用一张 256×256 画布）",
 		is_equal_approx(canvas.size.x, canvas.size.y))
@@ -76,11 +86,18 @@ func _test_facing() -> void:
 	var sprite: PawnSprite = _make_sprite()
 	_check("默认朝南", sprite.facing() == "south")
 	sprite.set_facing("north")
-	_check("朝北时用 north 素材（%s）" % sprite.layer_path("body"),
-		sprite.layer_path("body").ends_with("_north.png"))
+	_check("朝北：通用层用 back（%s）" % sprite.layer_path("body").get_file(),
+		sprite.layer_path("body").ends_with("_back.png"))
+	_check("朝北：角色层用 north（%s）" % sprite.layer_path("apparel").get_file(),
+		sprite.layer_path("apparel").ends_with("_north.png"))
+	sprite.set_facing("east")
+	_check("朝东：通用层用 side（%s）" % sprite.layer_path("head").get_file(),
+		sprite.layer_path("head").ends_with("_side.png"))
+	_check("朝东：角色层用 east（%s）" % sprite.layer_path("hair").get_file(),
+		sprite.layer_path("hair").ends_with("_east.png"))
 	sprite.set_facing("west")
-	_check("西向没有素材 -> 用东向**翻转**",
-		sprite.is_mirrored() and sprite.layer_path("body").ends_with("_east.png"))
+	_check("西向没有素材 -> 用 side 翻转",
+		sprite.is_mirrored() and sprite.layer_path("body").ends_with("_side.png"))
 	sprite.set_facing("east")
 	_check("东向不翻转", not sprite.is_mirrored())
 	# 按位移自动转身
