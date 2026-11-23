@@ -163,6 +163,44 @@ func _test_unit_view_integration() -> void:
 	view.configure(other, Color.WHITE)
 	_check("没配小人素材的单位 -> 退回自绘圆点", view.pawn_sprite() == null)
 
+	# ---- layer_fit 按朝向生效：三个方向的图不一样，参数必须分开（用户 2026-11-23 要求）
+	var plain_layers: Dictionary = {
+		"body": "res://assets/ui/pawns/preset/bodies/naked_female",
+		"head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+		"hair": "res://assets/ui/pawns/game_char_hair/layla",
+	}
+	var fit_layers: Dictionary = plain_layers.duplicate()
+	fit_layers["layer_fit"] = { "east": { "hair": { "sx": 2.0, "sy": 1.0 } } }
+	var plain: PawnSprite = PawnSprite.new()
+	plain.setup(plain_layers)
+	var fitted: PawnSprite = PawnSprite.new()
+	fitted.setup(fit_layers)
+	# 同一个朝向、同一张图：只差 layer_fit，比较才有意义
+	# 注意：canvas_rect() 是按「内容并集」反推的，拉伸一层会让整体尺度变化，
+	# 所以要比**占画布的比例**（_layer_frac），不能比世界坐标里的像素。
+	plain.set_facing("east")
+	fitted.set_facing("east")
+	var plain_east: Rect2 = plain._layer_frac("hair")
+	var fitted_east: Rect2 = fitted._layer_frac("hair")
+	_check("layer_fit 作用于指定朝向（东向宽度 = 2×）",
+		absf(fitted_east.size.x - plain_east.size.x * 2.0) < 0.001)
+	_check("layer_fit 只改指定的轴（东向高度不变）",
+		absf(fitted_east.size.y - plain_east.size.y) < 0.001)
+	# 未配置的朝向不受影响
+	plain.set_facing("south")
+	fitted.set_facing("south")
+	_check("未配置的朝向沿用默认缩放",
+		absf(fitted._layer_frac("hair").size.x - plain._layer_frac("hair").size.x) < 0.001)
+	# 旧写法（不分方向）仍然有效
+	var flat_layers: Dictionary = plain_layers.duplicate()
+	flat_layers["layer_fit"] = { "hair": { "sx": 1.5, "sy": 1.5 } }
+	var flat_sprite: PawnSprite = PawnSprite.new()
+	flat_sprite.setup(flat_layers)
+	flat_sprite.set_facing("north")
+	plain.set_facing("north")
+	_check("旧写法（不分方向）三个方向通用",
+		absf(flat_sprite._layer_frac("hair").size.x - plain._layer_frac("hair").size.x * 1.5) < 0.001)
+
 	# ---- 转向：移动时必须转身（用户 2026-11-23 报「只会机械平移」）
 	view.configure(layla, Color.WHITE)
 	var sprite: PawnSprite = view.pawn_sprite()

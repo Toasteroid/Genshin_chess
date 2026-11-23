@@ -63,10 +63,14 @@ var _show_body: bool = true
 ## 通用头部的额外缩放：AI 生成的角色图层里头的比例可能和 preset 头部不一样，
 ## 单位 JSON 里可用 `head_scale` 微调（默认 1.0）。
 var _head_scale: float = 1.0
-## 逐层微调（来自调参器导出）：{ layer: {dx, dy, sx, sy} }。
+## 逐层微调（来自调参器导出）。**按朝向分开**，因为每个方向的图不一样：
+##   { south: {hair: {dx, dy, sx, sy}, ...}, east: {...}, north: {...} }
+## 也兼容旧写法 { hair: {...} }（视为三个方向通用）。
 ## dx/dy 是占画布边长的偏移比例，sx/sy 是相对画布方块的拉伸比例；
 ## 有这一项时**完全覆盖**该层的默认缩放与 LAYER_DY_RATIO 偏移。
 var _layer_fit: Dictionary = {}
+## 归一化后的按朝向表：{ "south"/"east"/"north"/"*" : { layer: {..} } }
+var _layer_fit_by_dir: Dictionary = {}
 var _facing: String = DEFAULT_FACING
 var _mirrored: bool = false
 
@@ -79,6 +83,7 @@ func setup(p_layers: Dictionary) -> void:
 	_head_scale = float(_layers.get("head_scale", 1.0))
 	var raw_fit: Variant = _layers.get("layer_fit", {})
 	_layer_fit = raw_fit if raw_fit is Dictionary else {}
+	_layer_fit_by_dir = _normalize_layer_fit(_layer_fit)
 
 
 ## 有没有可画的小人：**通用身体 + 通用头部**必需，角色层可以缺。
@@ -202,6 +207,40 @@ func _layer_frac(layer: String) -> Rect2:
 	return Rect2(pos, used.size / Vector2(canvas_w, canvas_h) * sc)
 
 
+## 把 `layer_fit` 归一化成按朝向的表。
+## 含 south/east/north 任一键 -> 视为按方向；否则视为三个方向通用（放在 "*" 下）。
+func _normalize_layer_fit(raw: Dictionary) -> Dictionary:
+	var by_dir: Dictionary = {}
+	if raw.is_empty():
+		return by_dir
+	var dir_keys: Array = ["south", "east", "north"]
+	var has_dirs: bool = false
+	for key: String in dir_keys:
+		if raw.has(key):
+			has_dirs = true
+			break
+	if not has_dirs:
+		by_dir["*"] = raw
+		return by_dir
+	for key: String in dir_keys:
+		var entry: Variant = raw.get(key, null)
+		if entry is Dictionary:
+			by_dir[key] = entry
+	return by_dir
+
+
+## 取某层在当前朝向下的微调字典（西向复用东向），没有则返回空。
+func _fit_entry(layer: String) -> Dictionary:
+	var key: String = _facing
+	var table: Variant = _layer_fit_by_dir.get(key, null)
+	if not (table is Dictionary):
+		table = _layer_fit_by_dir.get("*", null)
+	if not (table is Dictionary):
+		return {}
+	var entry: Variant = (table as Dictionary).get(layer, null)
+	return entry if entry is Dictionary else {}
+
+
 ## 某层的最终几何：Vector4(dx, dy, sx, sy)。
 ## 优先用 layer_fit 里的逐层微调；没有就退回「HEAD_SCALE × head_scale」+ LAYER_DY_RATIO。
 func _layer_fit_of(layer: String) -> Vector4:
@@ -210,9 +249,8 @@ func _layer_fit_of(layer: String) -> Vector4:
 	var dy: float = float(LAYER_DY_RATIO.get(layer, 0.0))
 	var sx: float = base
 	var sy: float = base
-	var raw: Variant = _layer_fit.get(layer, null)
-	if raw is Dictionary:
-		var d: Dictionary = raw
+	var d: Dictionary = _fit_entry(layer)
+	if not d.is_empty():
 		dx = float(d.get("dx", dx))
 		dy = float(d.get("dy", dy))
 		sx = float(d.get("sx", sx))

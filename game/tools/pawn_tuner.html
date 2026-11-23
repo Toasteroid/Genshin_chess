@@ -2,33 +2,33 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>棋盘小人分层调参器 v2（可拉伸图层）</title>
+<title>棋盘小人分层调参器 v3（分朝向）</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 13px/1.5 "Microsoft YaHei", system-ui, sans-serif;
          background: #14161a; color: #e6e8ee; display: flex; height: 100vh; overflow: hidden; }
-  #side { width: 340px; padding: 10px; overflow-y: auto; border-right: 1px solid #2a2e36; }
-  #main { flex: 1; display: flex; flex-direction: column; align-items: center;
-          justify-content: center; gap: 8px; }
+  #side { width: 352px; padding: 10px; overflow-y: auto; border-right: 1px solid #2a2e36; }
+  #main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
   h1 { font-size: 15px; margin: 0 0 6px; }
   h2 { font-size: 12px; margin: 12px 0 5px; color: #8b93a5; font-weight: 600; letter-spacing: .04em; }
   .row { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border-radius: 6px;
          border: 1px solid transparent; cursor: pointer; }
   .row.sel { background: #1d2740; border-color: #3b6ea5; }
   .row .name { flex: 1; font-weight: 600; font-size: 12px; }
-  .row input { width: 52px; background: #0e1014; color: #e6e8ee; border: 1px solid #333a46;
+  .row input { width: 50px; background: #0e1014; color: #e6e8ee; border: 1px solid #333a46;
                border-radius: 4px; padding: 1px 3px; font: 11px Consolas, monospace; }
   .row button { background: #232936; color: #cfd6e4; border: 1px solid #39414f;
                 border-radius: 4px; padding: 0 5px; cursor: pointer; font-size: 11px; }
   .row button:hover { background: #2d3547; }
   .row .eye { width: 18px; text-align: center; user-select: none; }
   .row .eye.off { opacity: .25; }
+  .dirbtn.on { background: #2d5c9e; border-color: #6fa8ff; }
   .lab { font-size: 10px; color: #7c8496; }
   canvas { background: #4a4a4a; border: 1px solid #2a2e36; border-radius: 4px; }
   #hint { color: #8b93a5; font-size: 11px; text-align: center; }
   #readout { font: 11px Consolas, monospace; color: #9fd39f; min-height: 46px; }
-  textarea { width: 100%; height: 140px; background: #0e1014; color: #b9d8b9;
+  textarea { width: 100%; height: 150px; background: #0e1014; color: #b9d8b9;
              border: 1px solid #333a46; border-radius: 4px; font: 10px Consolas, monospace;
              padding: 5px; resize: vertical; }
   .btn { background: #2d5c9e; border: 1px solid #3b6ea5; color: #fff; border-radius: 5px;
@@ -41,31 +41,31 @@
 </head>
 <body>
 <div id="side">
-  <h1>小人分层调参器 v2</h1>
-  <div class="muted">选中一层后，画布上会出现<b>选中框 + 8 个把手</b>：<br>
-  拖把手 = 拉伸/压缩（X/Y 可不同比例），拖框内 = 平移。<br>
-  导出会给出 <code>sx/sy/dx/dy</code>，我按它反向烘图。</div>
+  <h1>小人分层调参器 v3</h1>
+  <div class="muted">每个方向<b>分别保存</b>一套参数（正面/侧面/背面），因为三张图不一样。<br>
+  选中层只能从下面列表点；拖框内平移、拖框外方块拉伸。</div>
 
   <h2>角色</h2>
-  <select id="presetSel" style="width:100%">
-    <option value="layla">Layla（已完成）</option>
-    <option value="nicole">Nicole</option>
-    <option value="vesna">Vesna</option>
-    <option value="linnea">Linnea</option>
-    <option value="sandrone">Sandrone</option>
-    <option value="vodyanitsa">Vodyanitsa（AI 图）</option>
-  </select>
+  <select id="presetSel" style="width:100%"></select>
+
+  <h2>方向（每个方向独立保存）</h2>
+  <div class="row" style="cursor:default;gap:6px">
+    <button class="btn mini dirbtn" data-dir="south">正面</button>
+    <button class="btn mini dirbtn" data-dir="east">侧面</button>
+    <button class="btn mini dirbtn" data-dir="north">背面</button>
+    <span class="muted" id="dirHint"></span>
+  </div>
 
   <h2>图层（自上而下＝画面顺序）</h2>
   <div id="layers"></div>
-  <div class="muted" style="margin-top:4px"><b>S</b> 只看这一层 · ▲▼ 层级 · 👁 显隐 · 数字框可手输（sx/sy = 拉伸比例）</div>
+  <div class="muted" style="margin-top:4px"><b>S</b> 只看这一层 · ▲▼ 层级 · 👁 显隐 · 数字框可手输</div>
 
   <h2>显示</h2>
   <div class="row" style="cursor:default">
     <span class="lab">缩放</span>
     <button class="btn mini" data-zoom="-0.5">−</button>
     <input id="zoomNum" type="number" min="0.5" max="60" step="0.5" value="6"
-           style="width:58px;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:1px 4px">
+           style="width:56px;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:1px 4px">
     <span class="muted">×</span>
     <button class="btn mini" data-zoom="0.5">+</button>
     <label style="margin-left:6px"><input id="showGrid" type="checkbox" checked> 格子线</label>
@@ -73,11 +73,11 @@
   <div class="row" style="cursor:default">
     <span class="lab">整体尺度</span>
     <input id="sideNum" type="number" min="1" max="400" step="0.5" value="60"
-           style="width:58px;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:1px 4px">
-    <span class="muted">px（画布方块边长；只由这里决定，不会自己变）</span>
+           style="width:56px;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:1px 4px">
+    <span class="muted">px（不随图层自动变）</span>
   </div>
   <div class="row" style="cursor:default">
-    <button class="btn mini" id="fitBtn">按内容自动适配一次</button>
+    <button class="btn mini" id="fitBtn">按内容适配一次</button>
     <button class="btn mini" id="resetLayerBtn">复位当前层</button>
     <button class="btn mini" id="resetAllBtn">全部复位</button>
   </div>
@@ -92,120 +92,11 @@
 
 <div id="main">
   <canvas id="cv" width="720" height="700"></canvas>
-  <div id="hint">选中层只能从右侧列表点 · 拖框内平移 · 拖框外的小方块拉伸 · 滚轮缩放 · 方向键微调 · Ctrl+Z 撤销</div>
+  <div id="hint">选中层从右侧列表点 · 拖框内平移 · 拖框外方块拉伸 · 滚轮缩放 · 方向键微调 · Ctrl+Z 撤销</div>
 </div>
 
 <script>
-// ================================================================ 数据
-const A = "../assets/ui/pawns/";
-const LAYER_KEYS = ["body", "head", "hair", "apparel", "headgear"];
-const LAYER_LABEL = { body: "身体", head: "头部", hair: "头发", apparel: "衣物", headgear: "头冠" };
-
-const PRESETS = {
-  layla: {
-    label: "Layla",
-    src: {
-      body: A + "preset/bodies/naked_female_front.png",
-      head: A + "preset/heads/female/female_average_normal_front.png",
-      apparel: A + "game_char_body/layla_Female_south.png",
-      hair: A + "game_char_hair/layla_south.png",
-      headgear: A + "game_char_headgear/laylaheadgear_south.png",
-    },
-    order: ["body", "head", "hair", "apparel", "headgear"],
-    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
-    hidden: [],
-  },
-  nicole: {
-    label: "Nicole",
-    src: {
-      body: A + "preset/bodies/naked_female_front.png",
-      head: A + "preset/heads/female/female_average_normal_front.png",
-      apparel: A + "ALL_CHARACTERS/Things/Apparel/nicole.png",   // 单张，无方向后缀
-      hair: A + "ALL_CHARACTERS/Hair/nicole_south.png",
-      headgear: "",
-    },
-    order: ["body", "head", "hair", "apparel", "headgear"],
-    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
-    hidden: ["headgear"],
-  },
-  vesna: {
-    label: "Vesna",
-    src: {
-      body: A + "preset/bodies/naked_female_front.png",
-      head: A + "preset/heads/female/female_average_normal_front.png",
-      apparel: A + "ALL_CHARACTERS/Things/Apparel/vesna.png",
-      hair: A + "ALL_CHARACTERS/Hair/vesna_south.png",
-      headgear: "",
-    },
-    order: ["body", "head", "hair", "apparel", "headgear"],
-    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
-    hidden: ["headgear"],
-  },
-  linnea: {
-    label: "Linnea",
-    src: {
-      body: A + "preset/bodies/naked_female_front.png",
-      head: A + "preset/heads/female/female_average_normal_front.png",
-      apparel: A + "ALL_CHARACTERS/Things/Apparel/linnea.png",
-      hair: A + "ALL_CHARACTERS/Hair/linnea_south.png",
-      headgear: "",
-    },
-    order: ["body", "head", "hair", "apparel", "headgear"],
-    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
-    hidden: ["headgear"],
-  },
-  sandrone: {
-    label: "Sandrone",
-    src: {
-      body: A + "preset/bodies/naked_female_front.png",
-      head: A + "preset/heads/female/female_average_normal_front.png",
-      apparel: A + "ALL_CHARACTERS/Things/Apparel/sandrone.png",
-      hair: A + "ALL_CHARACTERS/Hair/sandrone_south.png",
-      headgear: "",
-    },
-    order: ["body", "head", "hair", "apparel", "headgear"],
-    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
-    hidden: ["headgear"],
-  },
-  vodyanitsa: {
-    label: "Vodyanitsa（AI）",
-    src: {
-      body: A + "preset/bodies/naked_thin_front.png",
-      head: A + "preset/heads/female/female_average_normal_front.png",
-      apparel: A + "game_char_body/vodyanitsa_Female_south.png",
-      hair: A + "game_char_hair/vodyanitsa_south.png",
-      headgear: "",
-    },
-    order: ["body", "head", "hair", "apparel", "headgear"],
-    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
-    hidden: ["headgear"],
-    head_scale: 0.6,
-    // 用户摆定的逐层微调（与 game/data/units/vodyanitsa.json 的 layer_fit 一致）
-    fit: {
-      hair: { dx: -0.0137, dy: -0.1781, sx: 1.2948, sy: 1.175 },
-      apparel: { dx: 0.0097, dy: -0.1025, sx: 1.4664, sy: 1.4709 },
-    },
-  },
-};
-
-const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
-
-let order = PRESETS.layla.order.slice();
-let currentPreset = "layla";
-let selected = "hair";
-let zoom = 6;
-let canvasSide = 60;
-let BBOX_TABLE = {};
-
-const state = {};
-for (const k of LAYER_KEYS) state[k] = { dx: 0, dy: 0, sx: 1, sy: 1, visible: true, img: null, bbox: null };
-
-const cv = document.getElementById("cv");
-const ctx = cv.getContext("2d");
-const layersBox = document.getElementById("layers");
-
-// 包围盒表**内联**在这里：浏览器在 file:// 下 fetch 本地 JSON 会被拦，
-// 之前就因此退回「整张画布」，导出的 bake 目标尺寸全是 256×256（错的）。
+// ================================================================ 包围盒表（内联：file:// 下 fetch 会被拦）
 const BBOX_INLINE = {
  "naked_female_front.png": {
   "x": 39,
@@ -504,18 +395,140 @@ const BBOX_INLINE = {
   "imgH": 512
  }
 };
-BBOX_TABLE = BBOX_INLINE;
+let BBOX_TABLE = BBOX_INLINE;
 
-function loadOne(key, src) {
+// ================================================================ 数据
+const A = "../assets/ui/pawns/";
+const LAYER_KEYS = ["body", "head", "hair", "apparel", "headgear"];
+const LAYER_LABEL = { body: "身体", head: "头部", hair: "头发", apparel: "衣物", headgear: "头冠" };
+const DIRS = ["south", "east", "north"];
+const DIR_LABEL = { south: "正面", east: "侧面", north: "背面" };
+const COMMON_SUFFIX = { south: "_front", east: "_side", north: "_back" };
+const CHAR_SUFFIX = { south: "_south", east: "_east", north: "_north" };
+
+const PRESETS = {
+  layla: {
+    label: "Layla（已完成）",
+    bases: {
+      body: A + "preset/bodies/naked_female",
+      head: A + "preset/heads/female/female_average_normal",
+      apparel: A + "game_char_body/layla_Female",
+      hair: A + "game_char_hair/layla",
+      headgear: A + "game_char_headgear/laylaheadgear",
+    },
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: [],
+  },
+  nicole: {
+    label: "Nicole",
+    bases: {
+      body: A + "preset/bodies/naked_female",
+      head: A + "preset/heads/female/female_average_normal",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/nicole",
+      hair: A + "ALL_CHARACTERS/Hair/nicole",
+      headgear: "",
+    },
+    apparelSingle: true,
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  vesna: {
+    label: "Vesna",
+    bases: {
+      body: A + "preset/bodies/naked_female",
+      head: A + "preset/heads/female/female_average_normal",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/vesna",
+      hair: A + "ALL_CHARACTERS/Hair/vesna",
+      headgear: "",
+    },
+    apparelSingle: true,
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  linnea: {
+    label: "Linnea",
+    bases: {
+      body: A + "preset/bodies/naked_female",
+      head: A + "preset/heads/female/female_average_normal",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/linnea",
+      hair: A + "ALL_CHARACTERS/Hair/linnea",
+      headgear: "",
+    },
+    apparelSingle: true,
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  sandrone: {
+    label: "Sandrone",
+    bases: {
+      body: A + "preset/bodies/naked_female",
+      head: A + "preset/heads/female/female_average_normal",
+      apparel: A + "ALL_CHARACTERS/Things/Apparel/sandrone",
+      hair: A + "ALL_CHARACTERS/Hair/sandrone",
+      headgear: "",
+    },
+    apparelSingle: true,
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+  vodyanitsa: {
+    label: "Vodyanitsa（AI）",
+    bases: {
+      body: A + "preset/bodies/naked_thin",
+      head: A + "preset/heads/female/female_average_normal",
+      apparel: A + "game_char_body/vodyanitsa_Female",
+      hair: A + "game_char_hair/vodyanitsa",
+      headgear: "",
+    },
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+    head_scale: 0.6,
+    fit: {
+      south: {
+        hair: { dx: -0.0137, dy: -0.1781, sx: 1.2948, sy: 1.175 },
+        apparel: { dx: 0.0097, dy: -0.1025, sx: 1.4664, sy: 1.4709 },
+      },
+    },
+  },
+};
+
+const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
+const MIN_SCALE = 0.1, MAX_SCALE = 6, HANDLE_R = 6, MIN_DRAG = 3;
+
+let currentPreset = "vodyanitsa";
+let dir = "south";
+let order = ["body", "head", "hair", "apparel", "headgear"];
+let selected = "hair";
+let zoom = 6;
+let canvasSide = 60;
+const STATES = { south: {}, east: {}, north: {} };
+let state = STATES.south;
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const layersBox = document.getElementById("layers");
+
+function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ================================================================ 资源路径
+function resolveSrc(preset, key, d) {
+  const base = (preset.bases && preset.bases[key]) || "";
+  if (!base) return "";
+  if (key === "apparel" && preset.apparelSingle) return base + ".png";
+  const suffix = (key === "body" || key === "head") ? COMMON_SUFFIX[d] : CHAR_SUFFIX[d];
+  return base + suffix + ".png";
+}
+
+function loadOne(target, key, src) {
   return new Promise((resolve) => {
-    if (!src) { state[key].img = null; state[key].bbox = null; resolve(); return; }
+    if (!src) { target[key].img = null; target[key].bbox = null; resolve(); return; }
     const img = new Image();
     img.onload = () => {
-      state[key].img = img;
       const name = src.split("/").pop();
       let bb = BBOX_TABLE[name];
       if (!bb) bb = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight, imgW: img.naturalWidth, imgH: img.naturalHeight };
-      state[key].bbox = bb;
+      target[key].img = img;
+      target[key].bbox = bb;
       resolve();
     };
     img.onerror = () => { console.warn("载入失败", src); resolve(); };
@@ -523,30 +536,51 @@ function loadOne(key, src) {
   });
 }
 
+function makeLayerState(p, d, key) {
+  const fit = (p.fit && p.fit[d] && p.fit[d][key]) || {};
+  const hs = key === "head" ? (p.head_scale || 1) : 1;
+  const hidden = (p.hidden || []).includes(key);
+  return {
+    dx: fit.dx !== undefined ? fit.dx : 0,
+    dy: fit.dy !== undefined ? fit.dy : ((p.dy && p.dy[key]) || 0),
+    sx: fit.sx !== undefined ? fit.sx : hs,
+    sy: fit.sy !== undefined ? fit.sy : hs,
+    visible: !hidden,
+    img: null,
+    bbox: null,
+  };
+}
+
 async function applyPreset(name) {
   const p = PRESETS[name];
   if (!p) return;
   currentPreset = name;
-  order = p.order.slice();
   document.getElementById("presetSel").value = name;
-  for (const k of LAYER_KEYS) {
-    let hidden = (p.hidden || []).includes(k);
-    if (k === "body" && p.show_body === false) hidden = true;
-    const hs = k === "head" ? (p.head_scale || 1) : 1;
-    const fit = (p.fit && p.fit[k]) || {};
-    state[k] = {
-      dx: fit.dx !== undefined ? fit.dx : 0,
-      dy: fit.dy !== undefined ? fit.dy : ((p.dy && p.dy[k]) || 0),
-      sx: fit.sx !== undefined ? fit.sx : hs,
-      sy: fit.sy !== undefined ? fit.sy : hs,
-      visible: !hidden, img: null, bbox: null,
-    };
-    await loadOne(k, p.src[k] || "");
+  for (const d of DIRS) {
+    for (const k of LAYER_KEYS) {
+      STATES[d][k] = makeLayerState(p, d, k);
+    }
   }
-  selected = order[order.length - 1];
-  fitToGameRule();                       // 只在「切角色 / 点按钮」时算一次
-  const sb = document.getElementById("sideNum");
-  if (sb) sb.value = canvasSide.toFixed(1);
+  for (const d of DIRS) {
+    for (const k of LAYER_KEYS) {
+      await loadOne(STATES[d], k, resolveSrc(p, k, d));
+    }
+  }
+  state = STATES[dir];
+  fitToGameRule();
+  syncSideBox();
+  buildRows();
+  draw();
+}
+
+function setDir(d) {
+  if (!STATES[d]) return;
+  dir = d;
+  state = STATES[d];
+  for (const b of document.querySelectorAll(".dirbtn")) b.classList.toggle("on", b.dataset.dir === d);
+  document.getElementById("dirHint").textContent = "当前 " + DIR_LABEL[d] + "（只影响这个方向）";
+  fitToGameRule();
+  syncSideBox();
   buildRows();
   draw();
 }
@@ -577,14 +611,13 @@ function contentBoundsFrac() {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
   for (const key of order) {
     const st = state[key];
-    if (!st.visible || !st.img || !st.bbox) continue;
+    if (!st || !st.visible || !st.img || !st.bbox) continue;
     const b = st.bbox;
     const lx = (b.x / b.imgW - 0.5) * st.sx + 0.5 + st.dx;
     const ly = (b.y / b.imgH - 0.5) * st.sy + 0.5 + st.dy;
-    const lw = (b.w / b.imgW) * st.sx;
-    const lh = (b.h / b.imgH) * st.sy;
     x0 = Math.min(x0, lx); y0 = Math.min(y0, ly);
-    x1 = Math.max(x1, lx + lw); y1 = Math.max(y1, ly + lh);
+    x1 = Math.max(x1, lx + (b.w / b.imgW) * st.sx);
+    y1 = Math.max(y1, ly + (b.h / b.imgH) * st.sy);
     any = true;
   }
   if (!any) return null;
@@ -597,7 +630,12 @@ function fitToGameRule() {
   canvasSide = Math.min((MAX_W * CELL) / b.w, (MAX_H * CELL) / b.h);
 }
 
-// ================================================================ 列表
+function syncSideBox() {
+  const el = document.getElementById("sideNum");
+  if (el) el.value = canvasSide.toFixed(1);
+}
+
+// ================================================================ 图层列表
 function buildRows() {
   layersBox.innerHTML = "";
   for (const key of [...order].reverse()) {
@@ -649,6 +687,7 @@ function buildRows() {
 function syncRows() {
   layersBox.querySelectorAll(".row").forEach((row) => {
     const st = state[row.dataset.key];
+    if (!st) return;
     row.classList.toggle("sel", row.dataset.key === selected);
     const focused = document.activeElement;
     [["dx", st.dx, 1], ["dy", st.dy, 1], ["sx", st.sx, 3], ["sy", st.sy, 3]].forEach(([act, val, dig]) => {
@@ -660,8 +699,8 @@ function syncRows() {
   });
 }
 
-function moveLayer(key, dir) {
-  const i = order.indexOf(key), j = i + dir;
+function moveLayer(key, delta) {
+  const i = order.indexOf(key), j = i + delta;
   if (j < 0 || j >= order.length) return;
   [order[i], order[j]] = [order[j], order[i]];
   buildRows(); draw();
@@ -697,7 +736,7 @@ function draw() {
 
   for (const key of order) {
     const st = state[key];
-    if (!st.visible || !st.img) continue;
+    if (!st || !st.visible || !st.img) continue;
     const sq = layerSquare(key);
     ctx.drawImage(st.img, sq.x, sq.y, sq.w, sq.h);
   }
@@ -713,21 +752,19 @@ function draw() {
       ctx.lineWidth = 1.5;
       ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.setLineDash([]);
-      // 把手画在**框外 8px**：层很小时（比如头部只有十几像素宽）8 个把手也不会盖住框内，
-      // 「点框内 = 移动」这条规则才成立（用户 2026-11-23 报「没点把手也被拉」）。
       const OFF = 8;
       const H = [
         ["nw", r.x - OFF, r.y - OFF], ["n", r.x + r.w / 2, r.y - OFF], ["ne", r.x + r.w + OFF, r.y - OFF],
         ["w", r.x - OFF, r.y + r.h / 2], ["e", r.x + r.w + OFF, r.y + r.h / 2],
         ["sw", r.x - OFF, r.y + r.h + OFF], ["s", r.x + r.w / 2, r.y + r.h + OFF], ["se", r.x + r.w + OFF, r.y + r.h + OFF],
       ];
-      for (const [name, hx, hy] of H) {
+      for (const [nm, hx, hy] of H) {
         ctx.fillStyle = "#ffd166";
         ctx.strokeStyle = "#3a2c00";
         ctx.beginPath();
         ctx.rect(hx - 3.5, hy - 3.5, 7, 7);
         ctx.fill(); ctx.stroke();
-        handleRects.push({ name, x: hx, y: hy });
+        handleRects.push({ name: nm, x: hx, y: hy });
       }
       ctx.fillStyle = "#ffd166";
       ctx.font = "11px Consolas";
@@ -744,58 +781,41 @@ function updateReadout() {
   const b = contentBoundsFrac();
   const st = state[selected];
   const el = document.getElementById("readout");
-  if (!b) { el.textContent = "（没有可见图层）"; return; }
+  if (!b || !st) { el.textContent = "（没有可见图层）"; return; }
   el.innerHTML =
-    "整体 " + ((b.w * canvasSide) / CELL).toFixed(2) + " × " + ((b.h * canvasSide) / CELL).toFixed(2) + " 格<br>" +
+    DIR_LABEL[dir] + " 整体 " + ((b.w * canvasSide) / CELL).toFixed(2) + " × " +
+    ((b.h * canvasSide) / CELL).toFixed(2) + " 格<br>" +
     "画布 " + canvasSide.toFixed(1) + "px　显示 " + zoom + "×<br>" +
     "选中 " + LAYER_LABEL[selected] + "　sx " + st.sx.toFixed(3) + "　sy " + st.sy.toFixed(3);
 }
 
 // ================================================================ 交互
-// 教训（用户 2026-11-23 报「没点把手也被拉、脑袋被弹飞」）：
-//  ① 以前把手命中框是 14×14 的正方形，层很小时 8 个把手几乎盖满整个内容框 -> 随便点一下就进了「拉伸」；
-//  ② 拉伸没有拖动阈值，单击（dxPix≈0）就把 sx/sy 压到下限，再叠加「按锚点重算 center」-> 整层瞬间飞出画面；
-//  ③ 越过锚点会把尺寸取绝对值，等于原地翻转。
-// 现在：命中用**圆半径 <= 6px**、必须真的拖动 >3px 才改尺寸、越过锚点只夹到下限不翻转、并支持 Ctrl+Z 撤销。
-const HANDLE_R = 6;          // 把手命中半径（px）
-const MIN_DRAG = 3;          // 拖动阈值（px）：小于它就当「点击」
-const MIN_SCALE = 0.1, MAX_SCALE = 6;
-
-let mode = null;             // "move" | "scale" | null
-let activeHandle = "";
-let dragStart = null;
-let anchorPoint = null;
-let dragMoved = false;
+let mode = null, activeHandle = "", dragStart = null, anchorPoint = null, dragMoved = false, hoverHandle = "";
 let undoStack = [];
-let hoverHandle = "";
-
-function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function snapshot() {
-  const snap = {};
-  for (const k of LAYER_KEYS) {
-    const st = state[k];
-    snap[k] = { dx: st.dx, dy: st.dy, sx: st.sx, sy: st.sy, visible: st.visible };
+  const snap = { dir: dir, order: order.slice(), states: {} };
+  for (const d of DIRS) {
+    snap.states[d] = {};
+    for (const k of LAYER_KEYS) {
+      const st = STATES[d][k];
+      if (st) snap.states[d][k] = { dx: st.dx, dy: st.dy, sx: st.sx, sy: st.sy, visible: st.visible };
+    }
   }
-  snap.__order = order.slice();
   return snap;
-}
-
-function pushUndo() {
-  undoStack.push(snapshot());
-  if (undoStack.length > 50) undoStack.shift();
 }
 
 function applyUndo() {
   const snap = undoStack.pop();
   if (!snap) return;
-  for (const k of LAYER_KEYS) {
-    if (!snap[k]) continue;
-    Object.assign(state[k], snap[k]);
+  for (const d of DIRS) {
+    for (const k of LAYER_KEYS) {
+      const src = snap.states[d] && snap.states[d][k];
+      if (src) Object.assign(STATES[d][k], src);
+    }
   }
-  if (snap.__order) order = snap.__order.slice();
-  buildRows();
-  draw();   // 不动全局尺度
+  order = snap.order.slice();
+  buildRows(); draw();
 }
 
 function distToHandle(mx, my) {
@@ -813,16 +833,6 @@ function insideBox(mx, my) {
   return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
 }
 
-function hitLayer(mx, my) {
-  for (let i = order.length - 1; i >= 0; i--) {
-    const key = order[i], st = state[key];
-    if (!st.visible || !st.img) continue;
-    const r = layerContentRect(key);
-    if (r && mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return key;
-  }
-  return null;
-}
-
 function canvasPos(e) {
   const rect = cv.getBoundingClientRect();
   return {
@@ -834,7 +844,8 @@ function canvasPos(e) {
 cv.addEventListener("mousedown", (e) => {
   const p = canvasPos(e);
   const h = distToHandle(p.x, p.y);
-  pushUndo();                    // 每次开始操作先存快照，出事了 Ctrl+Z 回退
+  undoStack.push(snapshot());
+  if (undoStack.length > 50) undoStack.shift();
   dragMoved = false;
   dragStart = p;
   if (h) {
@@ -849,15 +860,9 @@ cv.addEventListener("mousedown", (e) => {
     if (h.includes("e")) ax = bx;
     if (h.includes("n")) ay = by + bh;
     if (h.includes("s")) ay = by;
-    anchorPoint = {
-      fx: ax, fy: ay,
-      x: r.x + ((ax - bx) / bw) * r.w,
-      y: r.y + ((ay - by) / bh) * r.h,
-    };
+    anchorPoint = { fx: ax, fy: ay, x: r.x + ((ax - bx) / bw) * r.w, y: r.y + ((ay - by) / bh) * r.h };
   } else if (insideBox(p.x, p.y)) {
     mode = "move";
-  // 选中只由右侧列表决定：画布点击**不会**改选中，
-  // 否则永远只能点中「最上面那层」（衣物），想调下面的头发/身体根本点不到。
   } else {
     mode = null;
   }
@@ -865,7 +870,6 @@ cv.addEventListener("mousedown", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
-  // 悬停提示（不改任何数值）
   if (!mode) {
     const p0 = canvasPos(e);
     const h0 = distToHandle(p0.x, p0.y);
@@ -877,7 +881,7 @@ window.addEventListener("mousemove", (e) => {
   }
   const p = canvasPos(e);
   if (!dragMoved) {
-    if (Math.hypot(p.x - dragStart.x, p.y - dragStart.y) < MIN_DRAG) return;   // 阈值内不算拖动
+    if (Math.hypot(p.x - dragStart.x, p.y - dragStart.y) < MIN_DRAG) return;
     dragMoved = true;
   }
   const st = state[selected];
@@ -892,7 +896,6 @@ window.addEventListener("mousemove", (e) => {
     return;
   }
 
-  // ---- 拉伸：以 anchor 为固定点，越过锚点只夹到下限，不翻转
   const bw = b.w / b.imgW, bh = b.h / b.imgH;
   const dirX = activeHandle.includes("e") ? 1 : activeHandle.includes("w") ? -1 : 0;
   const dirY = activeHandle.includes("s") ? 1 : activeHandle.includes("n") ? -1 : 0;
@@ -907,20 +910,19 @@ window.addEventListener("mousemove", (e) => {
   const centerY = anchorPoint.y - (anchorPoint.fy - 0.5) * sqH;
   const ndx = (centerX - cv.width / 2) / side;
   const ndy = (centerY - cv.height * 0.46) / side;
-  if (isFinite(ndx) && isFinite(ndy)) { st.dx = ndx; st.dy = ndy; }
-  draw();   // 同上：拉伸过程中不重算 canvasSide
+  if (isFinite(ndx) && isFinite(ndy)) {
+    st.dx = clampNum(ndx, -3, 3);
+    st.dy = clampNum(ndy, -3, 3);
+  }
+  draw();
 });
 
-window.addEventListener("mouseup", () => {
-  const wasDragging = mode !== null && dragMoved;
-  mode = null; activeHandle = ""; dragMoved = false;
-  if (wasDragging) draw();   // 松手也不重算全局尺度（尺度由「整体尺度」框决定）
-});
+window.addEventListener("mouseup", () => { mode = null; activeHandle = ""; dragMoved = false; });
 
 cv.addEventListener("wheel", (e) => {
   e.preventDefault();
-  zoom = Math.max(0.5, Math.min(40, zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
-  document.getElementById("zoomNum").value = zoom.toFixed(2).replace(/\.?0+$/, "");
+  zoom = clampNum(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), 0.5, 40);
+  document.getElementById("zoomNum").value = zoom.toFixed(2);
   draw();
 }, { passive: false });
 
@@ -941,33 +943,47 @@ window.addEventListener("keydown", (e) => {
   draw();
 });
 
-// ================================================================ 按钮
-document.getElementById("presetSel").addEventListener("change", (e) => applyPreset(e.target.value));
+// ================================================================ 控件
+const presetSel = document.getElementById("presetSel");
+for (const [k, p] of Object.entries(PRESETS)) {
+  const opt = document.createElement("option");
+  opt.value = k; opt.textContent = p.label;
+  presetSel.appendChild(opt);
+}
+presetSel.addEventListener("change", (e) => applyPreset(e.target.value));
+
+for (const b of document.querySelectorAll(".dirbtn")) {
+  b.addEventListener("click", () => setDir(b.dataset.dir));
+}
+
 document.getElementById("showGrid").addEventListener("change", draw);
-// 整体尺度：手输（不再随内容自动重算，否则放大一层 = 所有层一起缩小）
+
 const sideBox = document.getElementById("sideNum");
 sideBox.addEventListener("input", () => {
   const v = parseFloat(sideBox.value);
   if (!isNaN(v) && v > 1) { canvasSide = v; draw(); }
 });
 sideBox.addEventListener("blur", () => { sideBox.value = canvasSide.toFixed(1); });
-document.getElementById("fitBtn").addEventListener("click", () => {
-  fitToGameRule();
-  document.getElementById("sideNum").value = canvasSide.toFixed(1);
-  draw();
-});
+
+document.getElementById("fitBtn").addEventListener("click", () => { fitToGameRule(); syncSideBox(); draw(); });
+
 document.getElementById("resetLayerBtn").addEventListener("click", () => {
   const p = PRESETS[currentPreset];
   const k = selected;
+  const fit = (p.fit && p.fit[dir] && p.fit[dir][k]) || {};
   const hs = k === "head" ? (p.head_scale || 1) : 1;
-  state[k].dx = 0; state[k].dy = (p.dy && p.dy[k]) || 0; state[k].sx = hs; state[k].sy = hs;
-  draw();   // 复位单层不改全局尺度
+  state[k].dx = fit.dx !== undefined ? fit.dx : 0;
+  state[k].dy = fit.dy !== undefined ? fit.dy : ((p.dy && p.dy[k]) || 0);
+  state[k].sx = fit.sx !== undefined ? fit.sx : hs;
+  state[k].sy = fit.sy !== undefined ? fit.sy : hs;
+  draw();
 });
+
 document.getElementById("resetAllBtn").addEventListener("click", () => applyPreset(currentPreset));
 
 document.querySelectorAll("[data-zoom]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    zoom = Math.max(0.5, Math.min(40, zoom + parseFloat(btn.dataset.zoom)));
+    zoom = clampNum(zoom + parseFloat(btn.dataset.zoom), 0.5, 40);
     document.getElementById("zoomNum").value = zoom;
     draw();
   });
@@ -975,64 +991,54 @@ document.querySelectorAll("[data-zoom]").forEach((btn) => {
 const zoomBox = document.getElementById("zoomNum");
 zoomBox.addEventListener("input", () => {
   const v = parseFloat(zoomBox.value);
-  if (!isNaN(v)) { zoom = Math.max(0.5, Math.min(40, v)); draw(); }
+  if (!isNaN(v)) { zoom = clampNum(v, 0.5, 40); draw(); }
 });
 zoomBox.addEventListener("blur", () => { zoomBox.value = zoom; });
 
-// ================================================================ 导出
+// ================================================================ 导出（三个方向全带）
 document.getElementById("exportBtn").addEventListener("click", () => {
-  const b = contentBoundsFrac();
-  const payload = {
-    _note: "dx/dy = 画布百分比偏移；sx/sy = 相对画布方块的拉伸比例；order 自底向上。按 bake 里的目标尺寸反向烘图即可。",
+  const out = {
+    _note: "三个方向分别保存。dx/dy = 占画布比例偏移；sx/sy = 相对画布方块的拉伸比例；order 自底向上。",
     preset: currentPreset,
     canvas_px_used: +canvasSide.toFixed(2),
-    width_cells: b ? +((b.w * canvasSide) / CELL).toFixed(3) : 0,
-    height_cells: b ? +((b.h * canvasSide) / CELL).toFixed(3) : 0,
     order: order.slice(),
-    layers: {},
-    bake: {},
+    directions: {},
   };
-  for (const k of order) {
-    const st = state[k];
-    payload.layers[k] = {
-      dx: +st.dx.toFixed(4), dy: +st.dy.toFixed(4),
-      sx: +st.sx.toFixed(4), sy: +st.sy.toFixed(4),
-      visible: st.visible,
-    };
-    if (st.bbox) {
-      payload.bake[k] = {
-        src_content: st.bbox.w + "x" + st.bbox.h,
-        target_content: Math.round(st.bbox.w * st.sx) + "x" + Math.round(st.bbox.h * st.sy),
-        scale_xy: [+st.sx.toFixed(4), +st.sy.toFixed(4)],
+  for (const d of DIRS) {
+    const layers = {};
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
+    for (const k of order) {
+      const st = STATES[d][k];
+      if (!st) continue;
+      layers[k] = {
+        dx: +st.dx.toFixed(4), dy: +st.dy.toFixed(4),
+        sx: +st.sx.toFixed(4), sy: +st.sy.toFixed(4),
+        visible: st.visible,
       };
+      if (!st.visible || !st.bbox) continue;
+      const b = st.bbox;
+      const lx = (b.x / b.imgW - 0.5) * st.sx + 0.5 + st.dx;
+      const ly = (b.y / b.imgH - 0.5) * st.sy + 0.5 + st.dy;
+      x0 = Math.min(x0, lx); y0 = Math.min(y0, ly);
+      x1 = Math.max(x1, lx + (b.w / b.imgW) * st.sx);
+      y1 = Math.max(y1, ly + (b.h / b.imgH) * st.sy);
+      any = true;
     }
+    out.directions[d] = {
+      width_cells: any ? +(((x1 - x0) * canvasSide) / CELL).toFixed(3) : 0,
+      height_cells: any ? +(((y1 - y0) * canvasSide) / CELL).toFixed(3) : 0,
+      layers: layers,
+    };
   }
-  document.getElementById("out").value = JSON.stringify(payload, null, 2);
-  document.getElementById("out").select();
+  const ta = document.getElementById("out");
+  ta.value = JSON.stringify(out, null, 2);
+  ta.select();
 });
 
-async function handleDrop(e) {
-  e.preventDefault();
-  for (const f of [...(e.dataTransfer?.files || [])]) {
-    const n = f.name.toLowerCase();
-    let key = "apparel";
-    if (n.includes("headgear")) key = "headgear";
-    else if (n.includes("hair")) key = "hair";
-    else if (n.includes("naked_")) key = "body";
-    else if (n.includes("average_normal") || n.startsWith("female_") || n.startsWith("male_")) key = "head";
-    await loadOne(key, URL.createObjectURL(f));
-    state[key].visible = true;
-  }
-  buildRows(); draw();
-}
-window.addEventListener("dragover", (e) => e.preventDefault());
-window.addEventListener("drop", handleDrop);
-
+// ================================================================ 启动
 (async function boot() {
-  for (let i = 0; i < 40 && Object.keys(BBOX_TABLE).length === 0; i++) {
-    await new Promise((r) => setTimeout(r, 20));
-  }
-  await applyPreset("layla");
+  await applyPreset("vodyanitsa");
+  setDir("south");
 })();
 </script>
 </body>
