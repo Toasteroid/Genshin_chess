@@ -1,0 +1,137 @@
+extends SceneTree
+## UI-17 验收：棋盘上的分层小人（竖直切片，目前只有 Layla 有素材）。
+##
+## 守的是这几件事：
+##   1. 尺寸口径：**高 1.6 格**（RimWorld 口径），宽随素材、不硬压变形；
+##   2. 脚底站在本格内，头顶**溢出到上一格**（这是要的效果，不是 bug）；
+##   3. 三层（body / hair / headgear）用**同一个画布矩形**，所以严丝合缝；
+##   4. 3 向素材 + 西向翻转；
+##   5. **素材缺失就退回自绘圆点**，不许崩、不许空白。
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== UI-17 分层小人（PawnSprite）===")
+	_test_layla_layers()
+	_test_geometry()
+	_test_facing()
+	_test_fallback()
+	_test_unit_view_integration()
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _layla_layers() -> Dictionary:
+	var config: Dictionary = ConfigLoader.read_json("res://data/units/layla.json")
+	return config.get("pawn", {}) as Dictionary
+
+
+func _make_sprite() -> PawnSprite:
+	var sprite: PawnSprite = PawnSprite.new()
+	sprite.setup(_layla_layers())
+	return sprite
+
+
+## 1. 素材齐全：三段路径 × 三个方向都在
+func _test_layla_layers() -> void:
+	var layers: Dictionary = _layla_layers()
+	_check("Layla 配了 pawn 图层（body/hair/headgear 三段）",
+		layers.has("body") and layers.has("hair") and layers.has("headgear"))
+	var sprite: PawnSprite = _make_sprite()
+	_check("能识别出有小人素材", sprite.has_sprite())
+	var missing: PackedStringArray = PackedStringArray()
+	for direction: String in ["south", "north", "east"]:
+		sprite.set_facing(direction)
+		for layer: String in PawnSprite.LAYER_ORDER:
+			var path: String = sprite.layer_path(layer)
+			if path.is_empty() or not ResourceLoader.exists(path):
+				missing.append("%s/%s" % [direction, layer])
+	_check("三个方向 × 三层素材都存在（缺：%s）" % str(missing), missing.is_empty())
+
+
+## 2. 几何：高 1.6 格、脚底在本格内、三层同框
+func _test_geometry() -> void:
+	var sprite: PawnSprite = _make_sprite()
+	var rect: Rect2 = sprite.content_rect()
+	var expected_height: float = PawnSprite.HEIGHT_CELLS * PawnSprite.CELL
+	_check("小人高 = 1.6 格（%.1f px，实际 %.1f）" % [expected_height, rect.size.y],
+		absf(rect.size.y - expected_height) < 0.5)
+	_check("宽度随素材、不硬压（%.1f px ≈ %.2f 格）" % [rect.size.x, rect.size.x / PawnSprite.CELL],
+		rect.size.x > PawnSprite.CELL * 0.8 and rect.size.x < PawnSprite.CELL * 1.5)
+	_check("脚底落在本格内（y=%.1f < 半格 16）" % rect.end.y,
+		rect.end.y <= PawnSprite.CELL * 0.5)
+	_check("头顶溢出到上一格（y=%.1f < -16）" % rect.position.y,
+		rect.position.y < -PawnSprite.CELL * 0.5)
+	_check("左右以格中心对称", absf(rect.position.x + rect.size.x * 0.5) < 0.1)
+	var canvas: Rect2 = sprite.canvas_rect()
+	_check("画布矩形是正方形（三层共用一张 256×256 画布）",
+		is_equal_approx(canvas.size.x, canvas.size.y))
+	_check("画布矩形覆盖内容矩形（内容不会画到画布外）", canvas.encloses(rect))
+
+
+## 3. 朝向：三向素材 + 西向翻转
+func _test_facing() -> void:
+	var sprite: PawnSprite = _make_sprite()
+	_check("默认朝南", sprite.facing() == "south")
+	sprite.set_facing("north")
+	_check("朝北时用 north 素材（%s）" % sprite.layer_path("body"),
+		sprite.layer_path("body").ends_with("_north.png"))
+	sprite.set_facing("west")
+	_check("西向没有素材 -> 用东向**翻转**",
+		sprite.is_mirrored() and sprite.layer_path("body").ends_with("_east.png"))
+	sprite.set_facing("east")
+	_check("东向不翻转", not sprite.is_mirrored())
+	# 按位移自动转身
+	sprite.advance_facing(Vector2(10, 0))
+	_check("向右走 -> 朝东", sprite.facing() == "east")
+	sprite.advance_facing(Vector2(-10, 0))
+	_check("向左走 -> 朝西（翻转）", sprite.facing() == "east" and sprite.is_mirrored())
+	sprite.advance_facing(Vector2(0, 10))
+	_check("向下走 -> 朝南", sprite.facing() == "south" and not sprite.is_mirrored())
+	sprite.advance_facing(Vector2(0, -10))
+	_check("向上走 -> 朝北", sprite.facing() == "north")
+	sprite.advance_facing(Vector2.ZERO)
+	_check("原地不动不改朝向", sprite.facing() == "north")
+
+
+## 4. 兜底：没有素材 / 配置为空 -> 不画小人
+func _test_fallback() -> void:
+	var empty_sprite: PawnSprite = PawnSprite.new()
+	empty_sprite.setup({})
+	_check("空配置 -> has_sprite 为假", not empty_sprite.has_sprite())
+	_check("空配置 -> 内容矩形为空", empty_sprite.content_rect().size.y <= 0.0)
+	var broken: PawnSprite = PawnSprite.new()
+	broken.setup({"body": "res://assets/ui/pawns/game_char_body/__nobody__"})
+	_check("素材路径不存在 -> has_sprite 为假（退回圆点）", not broken.has_sprite())
+
+
+## 5. 接进 UnitView：Layla 有小人、别人还是圆点、血条挂到头顶
+func _test_unit_view_integration() -> void:
+	var layla: UnitState = UnitState.new()
+	layla.setup(1, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/layla.json"))
+	var view: UnitView = UnitView.new()
+	get_root().add_child(view)
+	view.configure(layla, Color.WHITE)
+	_check("Layla 的视图拿到了分层小人", view.pawn_sprite() != null)
+	var bar_y: float = view._bar_offset_y()
+	_check("血条挂在**头顶上方**（bar_y=%.1f < 头顶 %.1f）" % [bar_y, view.pawn_sprite().content_rect().position.y],
+		bar_y < view.pawn_sprite().content_rect().position.y)
+
+	# 反例：没配 pawn 的单位必须退回圆点（不能空着）
+	var other: UnitState = UnitState.new()
+	other.setup(2, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/linnea.json"))
+	view.configure(other, Color.WHITE)
+	_check("没配小人素材的单位 -> 退回自绘圆点", view.pawn_sprite() == null)
+	_check("退回圆点时血条仍在默认高度（%.1f）" % view._bar_offset_y(),
+		is_equal_approx(view._bar_offset_y(), -UnitView.BAR_OFFSET))
+	view.queue_free()
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		return
+	_failures += 1
+	print("  [FAIL] %s" % label)

@@ -47,6 +47,8 @@ var _on_overwatch: bool = false
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
 var _armor_id: String = ""
+## UI-17：棋盘小人的图层路径（来自单位配置的 `pawn` 段；空 = 没有分层素材）
+var _pawn_layers: Dictionary = {}
 ## 本场战斗已被碎甲削掉的总护甲。护甲是「永久降低」，因此单独记一份累计值，
 ## 避免反复在修饰源上做减法回滚。
 var _armor_pierced: float = 0.0
@@ -84,6 +86,9 @@ func is_dead() -> bool:
 
 func is_downed() -> bool:
 	return _is_downed
+
+
+
 
 
 func is_retreating() -> bool:
@@ -166,6 +171,8 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 		str(equipment.get("armor", ""))
 	)
 
+	_pawn_layers = (config.get("pawn", {}) as Dictionary).duplicate()
+
 	_hp = get_max_hp()
 	_will = get_will_max()
 
@@ -173,6 +180,12 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 func _apply_attribute_section(section: Dictionary) -> void:
 	for attr: String in section.keys():
 		attributes.set_base(attr, section[attr])
+
+
+## UI-17：棋盘小人的图层配置（没有配置 = 空字典，表现层退回自绘圆点）。
+## 只搬数据，不认角色名、不拼路径 —— 路径拼装与方向选择都是表现层的事。
+func pawn_layers() -> Dictionary:
+	return _pawn_layers
 
 
 func assign_equipment(main_weapon: String, side_weapon: String, armor: String) -> void:

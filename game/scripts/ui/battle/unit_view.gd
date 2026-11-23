@@ -53,12 +53,20 @@ var _target: Vector2 = Vector2.ZERO
 var _icon_cache: Dictionary = {}
 ## 右上角图标的**晃动相位**（每帧推进；没有图标时不重绘）
 var _icon_phase: float = 0.0
+## UI-17：分层小人（单位配置里没有 `pawn` 段时为空，退回自绘圆点）
+var _pawn: PawnSprite = null
 
 
 func configure(p_unit: UnitState, p_color: Color) -> void:
 	unit = p_unit
 	side_color = p_color
 	_target = position
+	_pawn = null
+	if unit != null and not unit.pawn_layers().is_empty():
+		var sprite: PawnSprite = PawnSprite.new()
+		sprite.setup(unit.pawn_layers())
+		if sprite.has_sprite():
+			_pawn = sprite
 	queue_redraw()
 
 
@@ -75,6 +83,8 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_target = target
+	if _pawn != null:
+		_pawn.advance_facing(target - position)
 	_tween = create_tween()
 	_tween.tween_property(self, "position", target, duration)
 	await _tween.finished
@@ -183,20 +193,31 @@ func _draw() -> void:
 	if unit.is_dead():
 		# 阵亡：先画一个**暗掉的躯体**，再把叉**直接打在身上**（RimWorld 口径，用户 2026-11-23 要求）。
 		# 早先是「旁边一个黑底徽章」，看起来像给别的单位挂了个牌子。
-		var corpse: Color = Color(side_color.r, side_color.g, side_color.b, 0.35)
-		draw_circle(Vector2.ZERO, RADIUS, corpse)
-		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, Color(0.45, 0.30, 0.30, 0.7), 2.0)
+		if _has_pawn():
+			_pawn.draw_into(self, Color(1.0, 1.0, 1.0, 0.45))   # 尸体：整体压暗
+		else:
+			var corpse: Color = Color(side_color.r, side_color.g, side_color.b, 0.35)
+			draw_circle(Vector2.ZERO, RADIUS, corpse)
+			draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, Color(0.45, 0.30, 0.30, 0.7), 2.0)
 		_draw_body_cross()
 		_draw_floating_icons()
 		return
 
-	var body: Color = side_color
-	if unit.is_downed():
-		body = Color(0.45, 0.35, 0.35, 0.9)      # 倒地：灰暗
-	elif unit.is_retreating():
-		body = Color(0.4, 0.4, 0.45, 0.6)
-	draw_circle(Vector2.ZERO, RADIUS, body)
-	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, body.lightened(0.45), 2.0)
+	if _has_pawn():
+		var tint: Color = Color(1, 1, 1, 1)
+		if unit.is_downed():
+			tint = Color(0.72, 0.64, 0.64, 0.85)   # 倒地：压暗发灰，但仍看得清是谁
+		elif unit.is_retreating():
+			tint = Color(1, 1, 1, 0.45)
+		_pawn.draw_into(self, tint)
+	else:
+		var body: Color = side_color
+		if unit.is_downed():
+			body = Color(0.45, 0.35, 0.35, 0.9)      # 倒地：灰暗
+		elif unit.is_retreating():
+			body = Color(0.4, 0.4, 0.45, 0.6)
+		draw_circle(Vector2.ZERO, RADIUS, body)
+		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, body.lightened(0.45), 2.0)
 
 	# 监视中：头顶一圈提示（原来误写在 hp_text() 的 return 之后，成了死代码 —— 一直没画出来）
 	if unit.is_on_overwatch():
@@ -209,7 +230,8 @@ func _draw() -> void:
 	# 血条
 	var max_hp: int = unit.get_max_hp()
 	var ratio: float = 1.0 if max_hp <= 0 else clampf(float(unit.get_hp()) / float(max_hp), 0.0, 1.0)
-	var origin: Vector2 = Vector2(-BAR_WIDTH * 0.5, -BAR_OFFSET)
+	var bar_y: float = _bar_offset_y()
+	var origin: Vector2 = Vector2(-BAR_WIDTH * 0.5, bar_y)
 	draw_rect(Rect2(origin, Vector2(BAR_WIDTH, BAR_HEIGHT)), Color(0.1, 0.1, 0.12, 0.85))
 	var hp_color: Color = Color(0.35, 0.8, 0.4)
 	if ratio <= 0.3:
@@ -224,23 +246,54 @@ func _draw() -> void:
 	if font != null:
 		var text: String = hp_text()
 		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
-		draw_string(font, Vector2(-text_size.x * 0.5, BAR_OFFSET + 14.0), text,
+		# 圆点：数字在血条下方；分层小人：数字在血条**上方**（下方是头顶，会压住脑袋）
+		var text_y: float = bar_y - 4.0 if _has_pawn() else bar_y + BAR_HEIGHT + 10.0
+		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.92, 0.93, 0.96, 0.95))
 
 	_draw_floating_icons()
 
 
+## 有没有可用的分层小人（没有就全部走自绘圆点那条路）。
+func _has_pawn() -> bool:
+	return _pawn != null and _pawn.has_sprite()
+
+
+## 分层小人（UI-17）。没有小人时返回 null，由调用方退回圆点。
+func pawn_sprite() -> PawnSprite:
+	return _pawn if _has_pawn() else null
+
+
+## 血条的高度：小人比圆点高得多，血条要挂到**头顶上方**，不能糊在胸口。
+func _bar_offset_y() -> float:
+	if _has_pawn():
+		return _pawn.content_rect().position.y - 6.0
+	return -BAR_OFFSET
+
+
 ## 阵亡叉：**直接打在身上**（居中，尺寸随半径），不带底片。
 ## 素材在就用素材，素材缺失才自绘 —— 两条路径都画在同一个位置。
 func _draw_body_cross() -> void:
+	# 叉要打在**身体中段**：有分层小人时身体在格中心上方（脚在 +6），画在原点会落到脚底；
+	# 而且素材本身偏深色，纯红叉压上去看不清 —— 先描一层深色再盖红。
+	var center: Vector2 = Vector2.ZERO
 	var size: float = RADIUS * DEAD_CROSS_SCALE
+	if _has_pawn():
+		var body_rect: Rect2 = _pawn.content_rect()
+		center = body_rect.get_center()
+		size = body_rect.size.y * 0.5
 	var texture: Texture2D = icon_texture(STATUS_ICON_DIR + ICON_DEAD)
 	if texture != null:
-		draw_texture_rect(texture, Rect2(Vector2(-size, -size) * 0.5, Vector2(size, size)), false)
+		var rect: Rect2 = Rect2(center - Vector2(size, size) * 0.5, Vector2(size, size))
+		draw_texture_rect(texture, rect.grow(1.0), false, Color(0.05, 0.05, 0.07, 0.85))
+		draw_texture_rect(texture, rect, false)
 		return
 	var d: float = size * 0.35
-	draw_line(Vector2(-d, -d), Vector2(d, d), Color(0.85, 0.30, 0.26, 0.95), 2.5)
-	draw_line(Vector2(-d, d), Vector2(d, -d), Color(0.85, 0.30, 0.26, 0.95), 2.5)
+	var c: Vector2 = center
+	draw_line(c + Vector2(-d, -d), c + Vector2(d, d), Color(0.05, 0.05, 0.07, 0.9), 4.0)
+	draw_line(c + Vector2(-d, d), c + Vector2(d, -d), Color(0.05, 0.05, 0.07, 0.9), 4.0)
+	draw_line(c + Vector2(-d, -d), c + Vector2(d, d), Color(0.92, 0.32, 0.28, 0.98), 2.5)
+	draw_line(c + Vector2(-d, d), c + Vector2(d, -d), Color(0.92, 0.32, 0.28, 0.98), 2.5)
 
 
 ## UI-19：其余状态图标画在**本格右上角**，并上下轻浮（RimWorld 口径）。

@@ -9,6 +9,13 @@
   "role": "shield",
   "avatar": "Layla-shield",
 
+  "_pawn_comment": "UI-17 棋盘小人图层：三段路径各自拼 _{direction} = south/north/east；西向由东向水平翻转。缺任一段就不画该层。",
+  "pawn": {
+    "body": "res://assets/ui/pawns/game_char_body/layla_Female",
+    "hair": "res://assets/ui/pawns/game_char_hair/layla",
+    "headgear": "res://assets/ui/pawns/game_char_headgear/laylaheadgear"
+  },
+
   "level1": {
     "HP": 16,
     "SPEED": 4,
