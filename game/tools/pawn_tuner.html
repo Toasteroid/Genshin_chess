@@ -254,8 +254,7 @@ function buildRows() {
       inp.addEventListener("input", () => {
         const v = parseFloat(inp.value);
         if (isNaN(v)) return;
-        st[field] = v;
-        if (field === "sx" || field === "sy") fitToGameRule();
+        st[field] = (field === "dx" || field === "dy") ? clampNum(v, -3, 3) : clampNum(v, MIN_SCALE, MAX_SCALE);
         draw();
       });
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); });
@@ -332,10 +331,13 @@ function draw() {
       ctx.lineWidth = 1.5;
       ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.setLineDash([]);
+      // 把手画在**框外 8px**：层很小时（比如头部只有十几像素宽）8 个把手也不会盖住框内，
+      // 「点框内 = 移动」这条规则才成立（用户 2026-11-23 报「没点把手也被拉」）。
+      const OFF = 8;
       const H = [
-        ["nw", r.x, r.y], ["n", r.x + r.w / 2, r.y], ["ne", r.x + r.w, r.y],
-        ["w", r.x, r.y + r.h / 2], ["e", r.x + r.w, r.y + r.h / 2],
-        ["sw", r.x, r.y + r.h], ["s", r.x + r.w / 2, r.y + r.h], ["se", r.x + r.w, r.y + r.h],
+        ["nw", r.x - OFF, r.y - OFF], ["n", r.x + r.w / 2, r.y - OFF], ["ne", r.x + r.w + OFF, r.y - OFF],
+        ["w", r.x - OFF, r.y + r.h / 2], ["e", r.x + r.w + OFF, r.y + r.h / 2],
+        ["sw", r.x - OFF, r.y + r.h + OFF], ["s", r.x + r.w / 2, r.y + r.h + OFF], ["se", r.x + r.w + OFF, r.y + r.h + OFF],
       ];
       for (const [name, hx, hy] of H) {
         ctx.fillStyle = "#ffd166";
@@ -368,11 +370,66 @@ function updateReadout() {
 }
 
 // ================================================================ 交互
-let mode = null, activeHandle = "", dragStart = null, anchorPoint = null;
+// 教训（用户 2026-11-23 报「没点把手也被拉、脑袋被弹飞」）：
+//  ① 以前把手命中框是 14×14 的正方形，层很小时 8 个把手几乎盖满整个内容框 -> 随便点一下就进了「拉伸」；
+//  ② 拉伸没有拖动阈值，单击（dxPix≈0）就把 sx/sy 压到下限，再叠加「按锚点重算 center」-> 整层瞬间飞出画面；
+//  ③ 越过锚点会把尺寸取绝对值，等于原地翻转。
+// 现在：命中用**圆半径 <= 6px**、必须真的拖动 >3px 才改尺寸、越过锚点只夹到下限不翻转、并支持 Ctrl+Z 撤销。
+const HANDLE_R = 6;          // 把手命中半径（px）
+const MIN_DRAG = 3;          // 拖动阈值（px）：小于它就当「点击」
+const MIN_SCALE = 0.1, MAX_SCALE = 6;
 
-function hitHandle(mx, my) {
-  for (const h of handleRects) if (Math.abs(mx - h.x) <= 7 && Math.abs(my - h.y) <= 7) return h.name;
-  return null;
+let mode = null;             // "move" | "scale" | null
+let activeHandle = "";
+let dragStart = null;
+let anchorPoint = null;
+let dragMoved = false;
+let undoStack = [];
+let hoverHandle = "";
+
+function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function snapshot() {
+  const snap = {};
+  for (const k of LAYER_KEYS) {
+    const st = state[k];
+    snap[k] = { dx: st.dx, dy: st.dy, sx: st.sx, sy: st.sy, visible: st.visible };
+  }
+  snap.__order = order.slice();
+  return snap;
+}
+
+function pushUndo() {
+  undoStack.push(snapshot());
+  if (undoStack.length > 50) undoStack.shift();
+}
+
+function applyUndo() {
+  const snap = undoStack.pop();
+  if (!snap) return;
+  for (const k of LAYER_KEYS) {
+    if (!snap[k]) continue;
+    Object.assign(state[k], snap[k]);
+  }
+  if (snap.__order) order = snap.__order.slice();
+  fitToGameRule();
+  buildRows();
+  draw();
+}
+
+function distToHandle(mx, my) {
+  let best = null, bestD = 1e9;
+  for (const h of handleRects) {
+    const d = Math.hypot(mx - h.x, my - h.y);
+    if (d <= HANDLE_R && d < bestD) { best = h.name; bestD = d; }
+  }
+  return best;
+}
+
+function insideBox(mx, my) {
+  const r = layerContentRect(selected);
+  if (!r) return false;
+  return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
 }
 
 function hitLayer(mx, my) {
@@ -395,7 +452,10 @@ function canvasPos(e) {
 
 cv.addEventListener("mousedown", (e) => {
   const p = canvasPos(e);
-  const h = hitHandle(p.x, p.y);
+  const h = distToHandle(p.x, p.y);
+  pushUndo();                    // 每次开始操作先存快照，出事了 Ctrl+Z 回退
+  dragMoved = false;
+  dragStart = p;
   if (h) {
     mode = "scale";
     activeHandle = h;
@@ -413,65 +473,92 @@ cv.addEventListener("mousedown", (e) => {
       x: r.x + ((ax - bx) / bw) * r.w,
       y: r.y + ((ay - by) / bh) * r.h,
     };
-    dragStart = p;
+  } else if (insideBox(p.x, p.y)) {
+    mode = "move";
   } else {
     const key = hitLayer(p.x, p.y);
-    if (key) { selected = key; mode = "move"; dragStart = p; }
-    else mode = null;
+    if (key) { selected = key; mode = "move"; }
+    else { mode = null; }
   }
   draw();
 });
 
 window.addEventListener("mousemove", (e) => {
-  if (!mode) return;
+  // 悬停提示（不改任何数值）
+  if (!mode) {
+    const p0 = canvasPos(e);
+    const h0 = distToHandle(p0.x, p0.y);
+    if (h0 !== hoverHandle) {
+      hoverHandle = h0;
+      cv.style.cursor = h0 ? "nwse-resize" : (insideBox(p0.x, p0.y) ? "move" : "default");
+    }
+    return;
+  }
   const p = canvasPos(e);
+  if (!dragMoved) {
+    if (Math.hypot(p.x - dragStart.x, p.y - dragStart.y) < MIN_DRAG) return;   // 阈值内不算拖动
+    dragMoved = true;
+  }
   const st = state[selected];
   const b = st.bbox;
   const side = canvasSide * zoom;
+
   if (mode === "move") {
-    st.dx += (p.x - dragStart.x) / side;
-    st.dy += (p.y - dragStart.y) / side;
+    st.dx = clampNum(st.dx + (p.x - dragStart.x) / side, -3, 3);
+    st.dy = clampNum(st.dy + (p.y - dragStart.y) / side, -3, 3);
     dragStart = p;
-    fitToGameRule(); draw();
+    // 拖动中**不重算整体尺度**：canvasSide 一变化，所有层会跟着缩放/跳动
+    draw();
     return;
   }
+
+  // ---- 拉伸：以 anchor 为固定点，越过锚点只夹到下限，不翻转
   const bw = b.w / b.imgW, bh = b.h / b.imgH;
-  const dxPix = p.x - anchorPoint.x, dyPix = p.y - anchorPoint.y;
-  let newW = bw * side * st.sx, newH = bh * side * st.sy;
-  if (activeHandle.includes("w") || activeHandle.includes("e")) newW = Math.abs(dxPix);
-  if (activeHandle.includes("n") || activeHandle.includes("s")) newH = Math.abs(dyPix);
-  newW = Math.max(6, newW); newH = Math.max(6, newH);
-  st.sx = Math.max(0.05, Math.min(8, newW / (bw * side)));
-  st.sy = Math.max(0.05, Math.min(8, newH / (bh * side)));
+  const dirX = activeHandle.includes("e") ? 1 : activeHandle.includes("w") ? -1 : 0;
+  const dirY = activeHandle.includes("s") ? 1 : activeHandle.includes("n") ? -1 : 0;
+  let newW = bw * side * st.sx;
+  let newH = bh * side * st.sy;
+  if (dirX !== 0) newW = Math.max(MIN_SCALE * bw * side, dirX > 0 ? (p.x - anchorPoint.x) : (anchorPoint.x - p.x));
+  if (dirY !== 0) newH = Math.max(MIN_SCALE * bh * side, dirY > 0 ? (p.y - anchorPoint.y) : (anchorPoint.y - p.y));
+  st.sx = Math.min(MAX_SCALE, newW / (bw * side));
+  st.sy = Math.min(MAX_SCALE, newH / (bh * side));
   const sqW = side * st.sx, sqH = side * st.sy;
   const centerX = anchorPoint.x - (anchorPoint.fx - 0.5) * sqW;
   const centerY = anchorPoint.y - (anchorPoint.fy - 0.5) * sqH;
-  st.dx = (centerX - cv.width / 2) / side;
-  st.dy = (centerY - cv.height * 0.46) / side;
-  fitToGameRule(); draw();
+  const ndx = (centerX - cv.width / 2) / side;
+  const ndy = (centerY - cv.height * 0.46) / side;
+  if (isFinite(ndx) && isFinite(ndy)) { st.dx = ndx; st.dy = ndy; }
+  draw();   // 同上：拉伸过程中不重算 canvasSide
 });
 
-window.addEventListener("mouseup", () => { mode = null; activeHandle = ""; });
+window.addEventListener("mouseup", () => {
+  const wasDragging = mode !== null && dragMoved;
+  mode = null; activeHandle = ""; dragMoved = false;
+  if (wasDragging) { fitToGameRule(); draw(); }   // 松手后统一重算一次尺度
+});
 
 cv.addEventListener("wheel", (e) => {
   e.preventDefault();
   zoom = Math.max(0.5, Math.min(40, zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
-  document.getElementById("zoomNum").value = zoom.toFixed(2);
+  document.getElementById("zoomNum").value = zoom.toFixed(2).replace(/\.?0+$/, "");
   draw();
 }, { passive: false });
 
 window.addEventListener("keydown", (e) => {
   const tag = (e.target && e.target.tagName) || "";
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); applyUndo(); return; }
   const st = state[selected];
   const step = (e.shiftKey ? 5 : 1) / (canvasSide * zoom);
-  if (e.key === "ArrowLeft") st.dx -= step;
-  else if (e.key === "ArrowRight") st.dx += step;
-  else if (e.key === "ArrowUp") st.dy -= step;
-  else if (e.key === "ArrowDown") st.dy += step;
-  else return;
+  let used = true;
+  if (e.key === "ArrowLeft") st.dx = clampNum(st.dx - step, -3, 3);
+  else if (e.key === "ArrowRight") st.dx = clampNum(st.dx + step, -3, 3);
+  else if (e.key === "ArrowUp") st.dy = clampNum(st.dy - step, -3, 3);
+  else if (e.key === "ArrowDown") st.dy = clampNum(st.dy + step, -3, 3);
+  else used = false;
+  if (!used) return;
   e.preventDefault();
-  fitToGameRule(); draw();
+  draw();
 });
 
 // ================================================================ 按钮
