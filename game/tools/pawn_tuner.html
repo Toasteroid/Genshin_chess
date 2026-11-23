@@ -71,7 +71,13 @@
     <label style="margin-left:6px"><input id="showGrid" type="checkbox" checked> 格子线</label>
   </div>
   <div class="row" style="cursor:default">
-    <button class="btn mini" id="fitBtn">复位并按宽度1格</button>
+    <span class="lab">整体尺度</span>
+    <input id="sideNum" type="number" min="1" max="400" step="0.5" value="60"
+           style="width:58px;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:1px 4px">
+    <span class="muted">px（画布方块边长；只由这里决定，不会自己变）</span>
+  </div>
+  <div class="row" style="cursor:default">
+    <button class="btn mini" id="fitBtn">按内容自动适配一次</button>
     <button class="btn mini" id="resetLayerBtn">复位当前层</button>
     <button class="btn mini" id="resetAllBtn">全部复位</button>
   </div>
@@ -227,7 +233,9 @@ async function applyPreset(name) {
     await loadOne(k, p.src[k] || "");
   }
   selected = order[order.length - 1];
-  fitToGameRule();
+  fitToGameRule();                       // 只在「切角色 / 点按钮」时算一次
+  const sb = document.getElementById("sideNum");
+  if (sb) sb.value = canvasSide.toFixed(1);
   buildRows();
   draw();
 }
@@ -302,13 +310,13 @@ function buildRows() {
     row.querySelector('[data-act=eye]').addEventListener("click", (e) => {
       st.visible = !st.visible;
       e.target.classList.toggle("off", !st.visible);
-      fitToGameRule(); draw();
+      draw();
     });
     row.querySelector('[data-act=solo]').addEventListener("click", (ev) => {
       ev.stopPropagation();
       const onlyThis = !(st.visible && order.every((k) => k === key || !state[k].visible));
       for (const k of LAYER_KEYS) state[k].visible = onlyThis ? (k === key) : true;
-      fitToGameRule(); buildRows(); draw();
+      buildRows(); draw();
     });
     row.querySelector('[data-act=up]').addEventListener("click", () => moveLayer(key, +1));
     row.querySelector('[data-act=down]').addEventListener("click", () => moveLayer(key, -1));
@@ -475,9 +483,8 @@ function applyUndo() {
     Object.assign(state[k], snap[k]);
   }
   if (snap.__order) order = snap.__order.slice();
-  fitToGameRule();
   buildRows();
-  draw();
+  draw();   // 不动全局尺度
 }
 
 function distToHandle(mx, my) {
@@ -570,7 +577,6 @@ window.addEventListener("mousemove", (e) => {
     st.dx = clampNum(st.dx + (p.x - dragStart.x) / side, -3, 3);
     st.dy = clampNum(st.dy + (p.y - dragStart.y) / side, -3, 3);
     dragStart = p;
-    // 拖动中**不重算整体尺度**：canvasSide 一变化，所有层会跟着缩放/跳动
     draw();
     return;
   }
@@ -597,7 +603,7 @@ window.addEventListener("mousemove", (e) => {
 window.addEventListener("mouseup", () => {
   const wasDragging = mode !== null && dragMoved;
   mode = null; activeHandle = ""; dragMoved = false;
-  if (wasDragging) { fitToGameRule(); draw(); }   // 松手后统一重算一次尺度
+  if (wasDragging) draw();   // 松手也不重算全局尺度（尺度由「整体尺度」框决定）
 });
 
 cv.addEventListener("wheel", (e) => {
@@ -627,13 +633,24 @@ window.addEventListener("keydown", (e) => {
 // ================================================================ 按钮
 document.getElementById("presetSel").addEventListener("change", (e) => applyPreset(e.target.value));
 document.getElementById("showGrid").addEventListener("change", draw);
-document.getElementById("fitBtn").addEventListener("click", () => applyPreset(currentPreset));
+// 整体尺度：手输（不再随内容自动重算，否则放大一层 = 所有层一起缩小）
+const sideBox = document.getElementById("sideNum");
+sideBox.addEventListener("input", () => {
+  const v = parseFloat(sideBox.value);
+  if (!isNaN(v) && v > 1) { canvasSide = v; draw(); }
+});
+sideBox.addEventListener("blur", () => { sideBox.value = canvasSide.toFixed(1); });
+document.getElementById("fitBtn").addEventListener("click", () => {
+  fitToGameRule();
+  document.getElementById("sideNum").value = canvasSide.toFixed(1);
+  draw();
+});
 document.getElementById("resetLayerBtn").addEventListener("click", () => {
   const p = PRESETS[currentPreset];
   const k = selected;
   const hs = k === "head" ? (p.head_scale || 1) : 1;
   state[k].dx = 0; state[k].dy = (p.dy && p.dy[k]) || 0; state[k].sx = hs; state[k].sy = hs;
-  fitToGameRule(); draw();
+  draw();   // 复位单层不改全局尺度
 });
 document.getElementById("resetAllBtn").addEventListener("click", () => applyPreset(currentPreset));
 
@@ -695,7 +712,7 @@ async function handleDrop(e) {
     await loadOne(key, URL.createObjectURL(f));
     state[key].visible = true;
   }
-  fitToGameRule(); buildRows(); draw();
+  buildRows(); draw();
 }
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", handleDrop);
