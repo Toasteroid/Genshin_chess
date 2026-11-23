@@ -158,10 +158,37 @@ func _test_unit_view_integration() -> void:
 		bar_y < view.pawn_sprite().content_rect().position.y)
 
 	# 反例：没配 pawn 的单位必须退回圆点（不能空着）
+	# 用「没有 pawn 段」的合成配置 —— 不能再借某个角色来测兜底：
+	# 六个角色现在都配了小人，借谁都测不出「素材缺失」这条路（2026-11-23 这里因此失败过）。
+	var no_pawn_config: Dictionary = {
+		"level1": { "HP": 10, "SPEED": 4, "SHOOT": 0.7, "STRIKE": 0.7, "WILL": 40, "MOTIVE": 80 },
+	}
 	var other: UnitState = UnitState.new()
-	other.setup(2, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/linnea.json"))
+	other.setup(2, UnitState.Side.PLAYER, no_pawn_config)
 	view.configure(other, Color.WHITE)
 	_check("没配小人素材的单位 -> 退回自绘圆点", view.pawn_sprite() == null)
+
+	# 宽度口径（用户 2026-11-23 定）：正面/背面 ≤1.00 格；侧视不限宽（头发/披风决定）
+	var wide_layers: Dictionary = {
+		"body": "res://assets/ui/pawns/preset/bodies/naked_female",
+		"head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+		"hair": "res://assets/ui/pawns/game_char_hair/vesna",
+	}
+	var wide: PawnSprite = PawnSprite.new()
+	wide.setup(wide_layers)
+	wide.set_facing("south")
+	var south_rect: Rect2 = wide.content_rect()
+	_check("正面宽度 ≤1 格（%.2f）" % (south_rect.size.x / PawnSprite.CELL),
+		south_rect.size.x <= PawnSprite.MAX_WIDTH_CELLS * PawnSprite.CELL + 0.01)
+	wide.set_facing("north")
+	_check("背面宽度 ≤1 格（%.2f）" % (wide.content_rect().size.x / PawnSprite.CELL),
+		wide.content_rect().size.x <= PawnSprite.MAX_WIDTH_CELLS * PawnSprite.CELL + 0.01)
+	wide.set_facing("east")
+	var east_rect: Rect2 = wide.content_rect()
+	_check("侧面允许超过 1 格宽（上限 %.1f 格，实测 %.2f）" % [PawnSprite.SIDE_MAX_WIDTH_CELLS, east_rect.size.x / PawnSprite.CELL],
+		east_rect.size.x <= PawnSprite.SIDE_MAX_WIDTH_CELLS * PawnSprite.CELL + 0.01)
+	_check("侧面高度仍受 ≤1.6 格约束",
+		east_rect.size.y <= PawnSprite.HEIGHT_CELLS * PawnSprite.CELL + 0.01)
 
 	# ---- layer_fit 按朝向生效：三个方向的图不一样，参数必须分开（用户 2026-11-23 要求）
 	var plain_layers: Dictionary = {

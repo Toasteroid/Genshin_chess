@@ -34,6 +34,14 @@
     "is_cryo_awake": false
   },
 
+  "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+    "apparel": "res://assets/ui/pawns/game_char_body/nicole_Female",
+    "hair": "res://assets/ui/pawns/game_char_hair/nicole"
+  },
+
   "equipment": {
     "main": "bow_01",
     "side": null,

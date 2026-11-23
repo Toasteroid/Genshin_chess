@@ -32,7 +32,10 @@ const CELL: float = 32.0
 const HEIGHT_CELLS: float = 1.6
 ## **宽度上限 1 格**（用户：「宽度已经超过1格了」）。
 ## 本套素材的整体宽高比约 0.75，两条约束里**宽度先到顶**，所以实际高度会是 ~1.35 格。
+## 正/背视图的宽度上限（格）。用户 2026-11-23 定：**正面与背面必须 ≤1.00 格**。
 const MAX_WIDTH_CELLS: float = 1.0
+## 侧视图的宽度上限：侧视的宽度主要由头发/披风决定，不参与约束（只受高度限制）。
+const SIDE_MAX_WIDTH_CELLS: float = 3.0
 ## 头部系不做额外放大：这套素材是**平面拼装**设计的（各层本来就按同一块画布对齐），
 ## 放大头部会把兜帽撑到 1.4 格宽 —— 那正是用户看到的「太宽」.
 const HEAD_SCALE: float = 1.0
@@ -177,7 +180,8 @@ func canvas_rect() -> Rect2:
 		return Rect2()
 	# 两条约束取更紧的一条：宽度不超过 1 格、高度不超过 1.6 格
 	var by_height: float = (HEIGHT_CELLS * CELL) / content.size.y
-	var by_width: float = (MAX_WIDTH_CELLS * CELL) / content.size.x
+	var max_w_cells: float = SIDE_MAX_WIDTH_CELLS if _facing == "east" else MAX_WIDTH_CELLS
+	var by_width: float = (max_w_cells * CELL) / content.size.x
 	var world: float = minf(by_height, by_width)
 	return Rect2(
 		Vector2(-world * 0.5, FEET_OFFSET_Y - body_bottom_frac * world),
