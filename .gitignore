@@ -17,6 +17,13 @@ export/
 # 素材包里附带的背包/词条/商店示例工程，已整体移出 game/，仅作日后参考。
 _vendor/
 
+# ===== 可选插件：Spine 运行时（不进版本库）=====
+# 1) 它是**第三方商业运行时**（Spine Runtimes 授权），公开仓库里不宜分发；
+# 2) 光 bin/ 就 53MB 的跨平台二进制，会把 clone 拖重。
+# 需要用时自行装入 game/addons/spine_godot_extension/（UI-17 小人分层才需要）。
+game/addons/spine_godot_extension/
+spine-godot-extension-*.zip
+
 # ===== 系统/编辑器杂物 =====
 Thumbs.db
 desktop.ini

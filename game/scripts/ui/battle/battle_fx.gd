@@ -169,6 +169,7 @@ class Projectile extends Node2D:
 	var duration: float = 0.12
 	var size: float = 18.0
 	var age: float = 0.0
+	var _heading_deg: float = 0.0
 
 	func setup(p_texture: Texture2D, p_from: Vector2, p_to: Vector2,
 			p_duration: float, p_size: float) -> void:
@@ -178,7 +179,21 @@ class Projectile extends Node2D:
 		duration = maxf(0.001, p_duration)
 		size = p_size
 		age = 0.0
-		rotation = (to - from).angle()
+		# 素材（arrow_small / bullet_small / bullet_big …）都是**朝上**画的，
+		# 而 `Vector2.angle()` 是「朝右」为 0 —— 必须先 +90° 才能让弹头指向飞行方向。
+		# 只写 angle() 的后果（用户 2026-11-22 报）：子弹整个竖着平移飞过去。
+		rotation = _heading_to_rotation(to - from)
+		_heading_deg = rad_to_deg(rotation)
+
+	## 方向 -> 旋转：素材朝上，故 +PI/2。零向量时保持 0（不抖动）。
+	static func _heading_to_rotation(direction: Vector2) -> float:
+		if direction.length_squared() < 0.000001:
+			return 0.0
+		return direction.angle() + PI * 0.5
+
+	## 当前朝向（度，测试用；朝右应为 90）
+	func heading_degrees() -> float:
+		return _heading_deg
 
 	## 推进一帧。返回 true 表示已经飞到终点（调用方负责释放）。
 	func tick(delta: float) -> bool:

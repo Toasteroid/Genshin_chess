@@ -155,7 +155,9 @@ func _test_projectile() -> void:
 	_fx.tick(BattleFx.PROJECTILE_MAX_DURATION * 0.5)
 	_check("飞到一半时 x 在 0~200 之间（%.1f）" % flying.position.x,
 		flying.position.x > 0.0 and flying.position.x < 200.0)
-	_check("朝向与飞行方向一致（rotation≈0）", absf(flying.rotation) < 0.01)
+	# 素材朝上画：右飞时旋转必须是 +90°（旧实现写成 angle()=0，结果子弹竖着平移 —— 用户报的 bug）
+	_check("右飞时弹头朝右（heading=%.1f°，应为 90）" % flying.heading_degrees(),
+		_same_angle(flying.heading_degrees(), 90.0))
 
 	# ---- 飞完自动清理
 	_fx.tick(1.0)
@@ -178,6 +180,42 @@ func _test_projectile() -> void:
 		far != null and is_equal_approx(far.duration, BattleFx.PROJECTILE_MAX_DURATION))
 	_fx.clear_projectiles()
 	_check("clear_projectiles 清干净", _fx.projectile_count() == 0)
+
+	# ---- 朝向：四个方向逐一钉住（素材朝上 => 右=+90 / 下=180 / 左=-90（270）/ 上=0）
+	var cases: Array = [
+		[Vector2(100, 0), 90.0, "右"],
+		[Vector2(0, 100), 180.0, "下"],
+		[Vector2(-100, 0), -90.0, "左"],
+		[Vector2(0, -100), 0.0, "上"],
+	]
+	for case: Array in cases:
+		_fx.clear_projectiles()
+		_fx.spawn_projectile(Vector2.ZERO, case[0], arrow)
+		var bullet: BattleFx.Projectile = null
+		for child: Node in _fx.get_children():
+			if child is BattleFx.Projectile:
+				bullet = child
+		_check("朝%s飞时弹头指向飞行方向（heading=%.1f°）" % [case[2],
+			bullet.heading_degrees() if bullet != null else -999.0],
+			bullet != null and _same_angle(bullet.heading_degrees(), float(case[1])))
+	# 斜向：右下 45° -> heading = 135°
+	_fx.clear_projectiles()
+	_fx.spawn_projectile(Vector2.ZERO, Vector2(100, 100), arrow)
+	var diagonal: BattleFx.Projectile = null
+	for child: Node in _fx.get_children():
+		if child is BattleFx.Projectile:
+			diagonal = child
+	_check("右下斜飞时 heading=135°（实际 %.1f°）" % (diagonal.heading_degrees() if diagonal != null else -999.0),
+		diagonal != null and _same_angle(diagonal.heading_degrees(), 135.0))
+	# 零长度不抖（原地发射不应该出现 NaN/无意义朝向）
+	_check("零长度方向不产生 NaN 朝向", not is_nan(
+		BattleFx.Projectile._heading_to_rotation(Vector2.ZERO)))
+	_fx.clear_projectiles()
+
+
+## 角度相等（按 360 取模比较：270° 与 -90° 是同一个朝向）。
+func _same_angle(a_deg: float, b_deg: float) -> bool:
+	return absf(angle_difference(deg_to_rad(a_deg), deg_to_rad(b_deg))) < 0.01
 
 
 func _check(label: String, condition: bool) -> void:
