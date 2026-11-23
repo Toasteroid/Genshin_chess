@@ -314,7 +314,13 @@ func _test_click_to_fire(scene) -> void:
 	var cell_occupant: int = scene.grid.get_occupant(cell)
 	_check("第二次点击会被识别为确认开火而不是清空选中", cell_occupant == target.unit_id)
 	scene._on_click(cell)
-	_check("开火后攻击者 AP 归零（真的提交了行动）", actor.get_ap() == 0)
+	# 原先这里断言「攻击者 AP 归零」。T-111 之后 AI 打得快，**一枪结完就跨了大回合**，
+	# AP 在新大回合被重置回去（实测 u1: 1 -> 2）—— 这不是 bug，是断言挑错了代理量。
+	# 换成两条真正代表「这一枪提交并结算了」的断言。
+	_check("开火后真的结算了这一枪（目标掉血或失能）",
+		target.get_hp() < hp_before or not target.is_active())
+	_check("开火后 HUD 报告了这次命中/闪避（%s）" % scene.hud_label.text.split("\n")[0],
+		scene.hud_label.text.contains("u%d" % target.unit_id))
 	var hit: bool = target.get_hp() < hp_before or not target.is_active()
 	# ---- 以下三条断言的是「玩家**看到**什么」，不是逻辑值。
 	# 用户 2026-11-21 报「敌人不掉血」：逻辑其实掉了，但血条只有几像素变化、

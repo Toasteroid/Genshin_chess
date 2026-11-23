@@ -8,5 +8,6 @@
   "cover_scale": 12,
   "safe_from_enemy": 8,
   "approach_scale": 1.5,
-  "travel_penalty": 0.5
+  "travel_penalty": 0.5,
+  "reposition_margin": 0.15
 }

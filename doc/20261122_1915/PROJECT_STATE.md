@@ -50,7 +50,7 @@
 
 ```
 测试套件：43 个（全部为 -s 脚本套件）
-断言总数：2417 项，全部通过
+断言总数：2430 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 37
 测试脚本：43 个（+ tests/support/ 共享辅助）
@@ -77,8 +77,11 @@
 >    （只测了「右飞 rotation≈0」）。已改成 `angle()+PI/2`，并把 右/下/左/上/斜向 五个方向钉死；
 > ⑩.2 Spine 插件决定**不进版本库**（第三方商业运行时 + 53MB 二进制），已写进 `.gitignore`；残留的半个 DLL 已删，导入不再报错；
 > ⑩.3 断言 2367 → **2417**；
-> ⑪ `battle_3v3` 基线：`victory/回合6` →（R-52）`defeat/回合28` →（R-14 修正）**`victory/回合25`**。
->    回合数变大是探身变严的直接后果，暴露 AI v1 不会「为合法射击位而移动」（T-111）。
+> ⑫ **T-111 AI 走位换射击位**：`AiMovePlanner.best_firing_spot()` + `AiBrain._decide_reposition()`，
+>    门槛 `reposition_margin`=15%，要求 ≥2 AP 且走完仍能开火；3v3 **25 → 12 回合**；
+>    验收：`reposition_to_fire` 4 次、连续移动最长 2 次、空转 0 次；
+> ⑬ `battle_3v3` 基线：`victory/回合6` →（R-52）`defeat/回合28` →（R-14 修正）`victory/回合25`
+>    →（T-111）**`victory/回合12`**。回合数砍半正是 T-111 想要的效果。
 
 > **第九轮增量（2026-11-22 23:10，TECH-01 场景脚本拆分）**：
 > `battle_scene_innertest.gd` **1169 → 357 行**，拆出 6 个**地图级通用组件**：
@@ -262,7 +265,7 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 43 个套件（2417 项断言）—— 自动发现 tests/*.gd，不用手写列表
+# 跑全部 43 个套件（2430 项断言）—— 自动发现 tests/*.gd，不用手写列表
 $total = 0
 Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
     $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1

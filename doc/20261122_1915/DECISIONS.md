@@ -371,8 +371,9 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
   `Terrain` / `BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `BattleHUD{TopBar, SkillBar,
   InfoPanel, TurnOrderBar}` + `Camera2D`。
 - `scenes/battle/battle_3v3.tscn` **保留**，但降级为「AI 对 AI 的回归演示」——
-  当前既得结果：`[Battle3v3] 结束: victory, 回合 25`（2026-11-22 R-14 修正之后）。
-  > 历史：R-52 之前 `victory, 回合 6`；R-52 之后 `defeat, 回合 28`；R-14 修正之后回到 `victory, 回合 25`。
+  当前既得结果：`[Battle3v3] 结束: victory, 回合 12`（2026-11-22 **T-111 走位换射击位**之后；两次复跑同值）。
+  > 历史：R-52 之前 `victory, 回合 6`；R-52 之后 `defeat, 回合 28`；R-14 修正之后 `victory, 回合 25`；
+  > **T-111（AI 会为了射击位而移动）之后 `victory, 回合 12`** —— 回合数砍掉一半，正是这条路要走的方向。
   > 回合数从 6 涨到 25 是**探身规则变严**的直接后果（旧成绩被过宽的斜角探身抬高了），
   > 而 `defeat/28` 那一档是「R-14 实现错误（隔墙打监视者）」造成的畸形局面。
   > AI v2 补上「为了合法射击位置而移动」（T-111）后回合数应进一步下降。
@@ -690,6 +691,39 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
 原 `_present_player_shot` / `_present_enemy_shot` 的第 ④ 步是「清准星 + 清瞄准线 + **清探身箭头**」两行三条，
 重构后只搬了前两条。已补回 `board.set_peek_arrow(null)`，并在 `test_ui_battle_enemy_shot_timeline`
 加了 2 条回归（前置手动挂箭头 → 断言时间轴结束后已清掉）；同样**注掉修复会红**。
+
+### A-35 T-111：AI「走位换射击位」的判定口径（2026-11-22 用户立项）
+
+**问题**：v1 的 AI 只要有一点视线就开火，于是经常「站在掩体后吃 +40%、或距离太远吃命中衰减」也照打，
+却不肯花 1 AP 挪到侧翼/贴脸 —— 3v3 明明有优势也要拖到 25 回合。
+
+**做法（三个量、一条比较）**：
+
+| 量 | 来源 | 说明 |
+|---|---|---|
+| 「原地开火」分 | `AiTargetScorer.best()` 的 `candidate.score` | 期望伤害/护盾 + 击杀奖励 + 残血偏好 |
+| 「走位后开火」分 | `AiMovePlanner.best_firing_spot()` | **从目标格开火**的同一套分，扣 `travel_penalty × 步数` |
+| 门槛 | `weights.reposition_margin`（JSON，默认 0.15） | 走位分必须 **> 原地分 × (1+margin)** |
+
+**四条硬约束（缺一条就会出问题）**：
+
+1. **至少要 2 AP**（`MIN_AP_TO_REPOSITION`）：1 AP 走完就没 AP 开火，等于白走；
+2. **走完仍要剩 ≥1 AP**（`best_firing_spot` 里按 `ap - cost.ap >= 1` 过滤）；
+3. **必须扣路程成本**：否则 AI 会为了 3 格外的微小提升一路小跑；
+4. **只用「从该格开火」的期望分比较**，不用位置分 —— 两个分不同量纲，比较会得出荒唐结论。
+
+**为什么不设「走位记忆」也不会来回晃**：每走一步都消耗 AP，而走位要求 ≥2 AP；
+走到新位置后，该位置本身就是候选集里的最优解（搜索排除了原地），再走只会更差且还要扣路程，
+所以**结构上**最多每回合走一两次。实测「同一单位连续移动最长 = 2 次」。
+
+**验收（2026-11-22，`battle_3v3.tscn` + 无窗口 AI 对 AI 统计）**：
+
+| 指标 | 结果 |
+|---|---|
+| 回合数 | **25 → 12**（两次复跑同值，确定性） |
+| 决策分布 | `best_target` 17 / `better_position` 17 / `empty_magazine` 1 / **`reposition_to_fire` 4** |
+| 同一单位连续移动 | 最长 2 次（无来回晃） |
+| 空转决策 | `nothing_to_do` = 0（不会站着不动浪费回合） |
 
 ### A-34 新素材接入的两条呈现契约（UI-18 / UI-19，2026-11-22）
 

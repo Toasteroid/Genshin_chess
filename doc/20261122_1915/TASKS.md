@@ -167,7 +167,7 @@
 | T-108 | 治疗 / 奶血 | 低 | R-15 已确认「残血可以奶，倒地只能撤」，但没有任何治疗实现 |
 | T-109 | 护具与武器的实际加成 | 中 | `assign_equipment` 只存 id，没有把护具的 DEF/ARMOR 折进 `AttributeSet` |
 | T-110 | **AI v2** | 中 | v1 已跑通；v2 方向：掩体偏好权重、换弹时机、副武器、连击、按角色配置装配反应模块 |
-| T-111 | AI 的「移动后开火」组合 | 低 | v1 是「能打就打、打不到才移动」，没有「为了更好的射击位置放弃当前这次射击」的评估 |
+| T-111 | AI 的「移动后开火」组合 | ✅ **已完成（2026-11-22）** | `AiMovePlanner.best_firing_spot()` 给出「从该格开火」的期望分，`AiBrain._decide_reposition()` 拿它和「原地开火」比：高出 `reposition_margin`（默认 15%）才走位，且要求 ≥2 AP（走完还打得动）。3v3 的 AI 对 AI：**回合 25 → 12** |
 | T-112 | **命中/伤害公式的「逐项来源标注」** | ✅ 已完成（2026-11-21，UI-11） | `CombatTargeting.best_cover()` 给出掩体格；`VolleyChain/VolleyPreview` 增来源原值；`AttackPreview.sources_lines()` 写公式；信息面板「数值来源」分段（默认收缩）。「点击数值看来源」仍未做 |
 | ~~T-114~~ | **示例演示场景装配缺口** | — | **已作废（2026-11-21）**：示例工程整体移出 `game/` 到 `_vendor/inventory_pack/`（ARCHITECTURE §7.2），演示场景不再维护 |
 

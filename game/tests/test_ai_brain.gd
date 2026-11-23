@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_test_target_scorer()
 	_test_target_rejections()
 	_test_move_planner()
+	_test_reposition()
 	_test_brain_priority()
 	_test_decision_labels()
 
@@ -230,6 +231,82 @@ func _test_move_planner() -> void:
 		actor, Vector2i(1, 1), adjacent_finder, sword, [enemy], adjacent_grid,
 		_kind_of(adjacent_grid), _balance, _weights, 5)
 	_check("原地已能开火时不再移动（返回 null）", stay == null)
+
+
+# ---------------------------------------------------------------- 4.5 走位换射击位（T-111）
+
+## T-111 的核心命题：**「能打」不等于「现在打最划算」**。
+## 夹具（实测挑出来的）：狙击枪 + 目标身边有半身掩体（+20% 闪避），
+## 原地命中 48%、绕到侧翼后 92% —— 走 1 AP 明显划算。
+func _test_reposition() -> void:
+	var grid: GridState = _grid(Vector2i(14, 9))
+	grid.set_cell_kind(Vector2i(8, 4), CellKind.Type.PASSABLE_COVER)
+	# 用配置里的真实单位（与探针一致），否则 SHOOT/DEF 不同会让数值对不上
+	var actor: UnitState = UnitState.new()
+	actor.setup(1, UnitState.Side.ENEMY, ConfigLoader.read_json("res://data/units/layla.json"))
+	var enemy: UnitState = UnitState.new()
+	enemy.setup(11, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/layla.json"))
+	grid.place_unit(1, Vector2i(3, 4))
+	grid.place_unit(11, Vector2i(9, 4))
+	var finder: BattlePathfinder = _pathfinder(grid)
+	var sniper: WeaponState = _weapon("sniper_01")
+	var targets: Array = [enemy]
+	var kind_of: Callable = _kind_of(grid)
+
+	# ---- 前提：原地确实打得着（否则测的就不是 T-111，而是 v1 的「打不到才移动」）
+	var now: AiTargetScorer.Candidate = AiTargetScorer.best(
+		actor, Vector2i(3, 4), sniper, targets, grid, kind_of, _balance, _weights)
+	_check("前提：原地就能开火（否则用例无效）", now != null)
+	actor.set_ap(2)
+	var spot: AiMovePlanner.FiringSpot = AiMovePlanner.best_firing_spot(
+		actor, Vector2i(3, 4), finder, sniper, targets, grid, kind_of, _balance, _weights, 5, 2)
+	_check("存在明显更好的射击位", spot != null)
+	if now == null or spot == null:
+		return
+	_check("该射击位命中率显著更高（原地 %.0f%% -> 走位 %.0f%%）" % [
+		now.preview.hit_chance * 100.0, spot.preview.hit_chance * 100.0],
+		spot.preview.hit_chance > now.preview.hit_chance + 0.2)
+	_check("扣掉路程后仍超过门槛（net %.2f > %.2f）" % [
+		spot.score, now.score * (1.0 + _weights.reposition_margin)],
+		spot.score > now.score * (1.0 + _weights.reposition_margin))
+
+	# ---- ① 决策必须是「先走位」，并且落点/路径就是那个射击位
+	var decision: AiDecision = AiBrain.decide(
+		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, _weights)
+	_check("决策 = MOVE（先走位再打）", decision.kind == AiDecision.Kind.MOVE)
+	_check("决策原因标明是走位换射击位（%s）" % decision.reason,
+		decision.reason == "reposition_to_fire")
+	_check("落点就是最佳射击位", decision.dest_cell == spot.dest)
+	_check("带上了路径", not decision.path.is_empty())
+	_check("记下了打算打谁", decision.target_unit_id == 11)
+
+	# ---- ② 反例：只剩 1 AP —— 走得过去也没 AP 开火，必须原地打
+	actor.set_ap(1)
+	var low_ap: AiDecision = AiBrain.decide(
+		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, _weights)
+	_check("只剩 1 AP 时不许走位（走完就没 AP 开火了）",
+		low_ap.kind == AiDecision.Kind.ATTACK)
+
+	# ---- ③ 反例：门槛调到极高 -> 也不走位（证明走位由门槛控制，不是无条件）
+	actor.set_ap(2)
+	var greedy: AiWeights = AiWeights.load_from()
+	greedy.reposition_margin = 99.0
+	var gated: AiDecision = AiBrain.decide(
+		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, greedy)
+	_check("门槛极高时改回原地开火", gated.kind == AiDecision.Kind.ATTACK)
+
+	# ---- ④ 反例：目标就在眼前且没有掩体 -> 没有更划算的位置，别晃
+	var open_grid: GridState = _grid()
+	open_grid.place_unit(1, Vector2i(5, 4))
+	open_grid.place_unit(11, Vector2i(6, 4))
+	var open_finder: BattlePathfinder = _pathfinder(open_grid)
+	actor.set_ap(2)
+	# 注意武器要用弓：狙击枪**本来就该**拉开距离，用它做反例会误判成「走位正确」
+	var open_decision: AiDecision = AiBrain.decide(
+		actor, Vector2i(5, 4), _weapon("bow_01"), open_finder, targets, open_grid,
+		_kind_of(open_grid), _balance, _weights)
+	_check("贴脸且无掩体时直接开火（不为了走位而走位）",
+		open_decision.kind == AiDecision.Kind.ATTACK)
 
 
 # ---------------------------------------------------------------- 5. 优先级

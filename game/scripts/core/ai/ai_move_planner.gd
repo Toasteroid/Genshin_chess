@@ -71,6 +71,78 @@ static func best_option(
 	return best
 
 
+## T-111：一个「先移动、再从那里开火」的组合方案。
+## 与 `Option` 的区别：`Option.score` 是**位置分**（能不能打 + 掩体 + 距离 + 路程），
+## 而本类的 `score` 是**从该格开火的实际期望分**（与 `AiTargetScorer` 同一条结算链，
+## 已经扣掉路程成本），所以可以直接和「原地开火」的分数比大小。
+class FiringSpot extends RefCounted:
+	var dest: Vector2i = Vector2i(-1, -1)
+	var path: Array[Vector2i] = []
+	var target: UnitState = null
+	var preview: AttackResolver.VolleyPreview = null
+	## 扣过 travel_penalty 的净分（决策用这个）
+	var score: float = 0.0
+	## 未扣路程的原始期望分（调试/报告用）
+	var raw_score: float = 0.0
+	## 这次移动要花的 AP（用于确认「走完还打得动」）
+	var ap_cost: int = 0
+
+
+## T-111：在 max_steps（切比雪夫）内找「移动后开火期望最高」的落点（不含原地）。
+## 找不到（没有可及落点、或所有落点都开不了火）时返回 null。
+static func best_firing_spot(
+	actor: UnitState,
+	actor_cell: Vector2i,
+	pathfinder: BattlePathfinder,
+	weapon: WeaponState,
+	targets: Array,
+	grid: GridState,
+	cell_kind_of: Callable,
+	balance: CombatBalance,
+	weights: AiWeights,
+	max_steps: int,
+	ap: int
+) -> FiringSpot:
+	if max_steps <= 0 or pathfinder == null or not pathfinder.is_ready():
+		return null
+	if weapon == null or ap <= 0:
+		return null
+	var best: FiringSpot = null
+	for dy: int in range(-max_steps, max_steps + 1):
+		for dx: int in range(-max_steps, max_steps + 1):
+			if dx == 0 and dy == 0:
+				continue
+			var cell: Vector2i = actor_cell + Vector2i(dx, dy)
+			if pathfinder.is_cell_solid(cell):
+				continue
+			var path: Array[Vector2i] = pathfinder.find_path(actor_cell, cell)
+			if path.is_empty():
+				continue
+			var patrol_speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
+			var cost: ApEconomy.Cost = ApEconomy.move_cost(path.size(), patrol_speed)
+			if not ApEconomy.can_purchase(ap, cost):
+				continue
+			# 走完还得有 AP 开火（主武器开火至少要 1 AP），否则这趟白走
+			if ap - cost.ap < 1:
+				continue
+			var candidate: AiTargetScorer.Candidate = AiTargetScorer.best(
+				actor, cell, weapon, targets, grid, cell_kind_of, balance, weights)
+			if candidate == null:
+				continue
+			var net: float = candidate.score - weights.travel_penalty * float(path.size())
+			if best == null or net > best.score:
+				var spot: FiringSpot = FiringSpot.new()
+				spot.dest = cell
+				spot.path = path
+				spot.target = candidate.target
+				spot.preview = candidate.preview
+				spot.raw_score = candidate.score
+				spot.score = net
+				spot.ap_cost = cost.ap
+				best = spot
+	return best
+
+
 ## 给单个格子打分（path 为空表示「原地」）。
 static func score_cell(
 	actor: UnitState,

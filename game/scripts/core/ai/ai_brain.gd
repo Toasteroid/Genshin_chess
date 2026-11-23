@@ -3,15 +3,23 @@ extends RefCounted
 ## 逻辑层：AI 的行为优先级（v1 简单规则版，用户已确认「先跑起来，后面再递进」）。
 ##
 ## 决策顺序（先简单后复杂，任何一条命中就返回）：
-##   1. 能开火          -> 打期望收益最高的目标（AiTargetScorer）
-##   2. 弹匣打空        -> 换弹（1 AP，不结束回合）
-##   3. 打不到          -> 移动到评分更高的落点（AiMovePlanner；不如原地就不动）
-##   4. 无事可做        -> 有弹药就开监视，否则结束回合
+##   1. 能开火，但**换个位置打明显更划算** -> 先走位（T-111）
+##   2. 能开火          -> 打期望收益最高的目标（AiTargetScorer）
+##   3. 弹匣打空        -> 换弹（1 AP，不结束回合）
+##   4. 打不到          -> 移动到评分更高的落点（AiMovePlanner；不如原地就不动）
+##   5. 无事可做        -> 有弹药就开监视，否则结束回合
+
+## T-111 的关键：**「能打」不等于「现在打最划算」**。
+## v1 只要有一点 LoS 就打，于是常常：站在掩体后被 +40% 挡、或者距离太远吃命中衰减，
+## 却不肯花 1 AP 挪到侧翼/贴脸再打 —— 3v3 明明有优势也要拖到 25 回合。
+## 现在把「原地开火的期望分」和「走位后开火的期望分」摆在一起比，够大才走。
 ##
 ## 本类不修改任何状态、不创建 BattleAction：它只产出 AiDecision（纯值对象）。
 ## 把决策变成行动、把行动交给 session.submit() 是 AiDriver 的事。
 
 const MIN_AP_TO_ACT: int = 1
+## T-111：走位至少要 2 AP —— 1 AP 走完就没 AP 开火了，等于白走一趟。
+const MIN_AP_TO_REPOSITION: int = 2
 
 
 static func decide(
@@ -30,8 +38,14 @@ static func decide(
 	if actor.get_ap() < MIN_AP_TO_ACT:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "no_ap")
 
-	var decision: AiDecision = _decide_attack(actor, actor_cell, weapon, targets, grid,
-		cell_kind_of, balance, weights)
+	# ---- T-111：原地开火 vs 走位后开火
+	var shoot_now: AiTargetScorer.Candidate = AiTargetScorer.best(
+		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights)
+	var decision: AiDecision = _decide_reposition(actor, actor_cell, pathfinder, weapon,
+		targets, grid, cell_kind_of, balance, weights, shoot_now)
+	if decision != null:
+		return decision
+	decision = _decide_attack(shoot_now)
 	if decision != null:
 		return decision
 
@@ -53,26 +67,50 @@ static func decide(
 
 # ---------------------------------------------------------------- 1. 开火
 
-static func _decide_attack(
+static func _decide_attack(shoot_now: AiTargetScorer.Candidate) -> AiDecision:
+	if shoot_now == null:
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.ATTACK, "best_target")
+	decision.target_unit_id = shoot_now.target.unit_id
+	decision.score = shoot_now.score
+	return decision
+
+
+# ---------------------------------------------------------------- 1.5 走位换射击位（T-111）
+
+## 只有当「走位后开火」明显强于「原地开火」时才走（门槛 = `reposition_margin`）。
+## 这样才不会被零点几分的差别牵着来回走位（那比不打还糟）。
+static func _decide_reposition(
 	actor: UnitState,
 	actor_cell: Vector2i,
+	pathfinder: BattlePathfinder,
 	weapon: WeaponState,
 	targets: Array,
 	grid: GridState,
 	cell_kind_of: Callable,
 	balance: CombatBalance,
-	weights: AiWeights
+	weights: AiWeights,
+	shoot_now: AiTargetScorer.Candidate
 ) -> AiDecision:
-	if weapon == null:
+	if weapon == null or shoot_now == null:
 		return null
-	var candidate: AiTargetScorer.Candidate = AiTargetScorer.best(
-		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights
-	)
-	if candidate == null:
+	if actor.get_ap() < MIN_AP_TO_REPOSITION:
 		return null
-	var decision: AiDecision = AiDecision.make(AiDecision.Kind.ATTACK, "best_target")
-	decision.target_unit_id = candidate.target.unit_id
-	decision.score = candidate.score
+	var spot: AiMovePlanner.FiringSpot = AiMovePlanner.best_firing_spot(
+		actor, actor_cell, pathfinder, weapon, targets, grid,
+		cell_kind_of, balance, weights,
+		actor.attributes.get_final_int(AttributeSet.SPEED), actor.get_ap())
+	if spot == null:
+		return null
+	# 门槛：至少要比原地开火好 reposition_margin 比例（原地 > 0 时）
+	var threshold: float = shoot_now.score * (1.0 + weights.reposition_margin)
+	if spot.score <= threshold:
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, "reposition_to_fire")
+	decision.dest_cell = spot.dest
+	decision.path = spot.path
+	decision.score = spot.score
+	decision.target_unit_id = spot.target.unit_id if spot.target != null else -1
 	return decision
 
 
