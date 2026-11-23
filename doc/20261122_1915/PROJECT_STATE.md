@@ -50,7 +50,7 @@
 
 ```
 测试套件：43 个（全部为 -s 脚本套件）
-断言总数：2471 项，全部通过
+断言总数：2473 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 37
 测试脚本：43 个（+ tests/support/ 共享辅助）
@@ -87,7 +87,10 @@
 >    修正：第一次漏了**通用身体 + 通用头部**（把 `game_char_body` 当身体，其实是衣物）导致没脸没身体 ——
 >    通用层是 128 画布用 front/side/back、角色层是 256 画布用 south/east/north，**每层铺进同一矩形**即对齐；
 >    hair 上移 5%、headgear 上移 7% 露脸；
->    新套件 `test_ui_battle_pawn_sprite` 26 → **31 项**；套件 43 → **44**，断言 2440 → **2471**；
+>    第二次纠正：**层间偏移量 = 0**（参考图就是平铺合成）；之前太宽/看不见脸的真因是三处画法错误：
+>    按身体定尺度（放大 33%）、照搬 RimWorld 的头部 1.5×（兜帽撑到 1.4 格）、**把整张画布压进内容包围盒**（图层错位）；
+>    现在取「宽 ≤1 格 / 高 ≤1.6 格」更紧者（实际 1.00×1.47 格），顺序 body→head→hair→apparel→headgear；
+>    新套件 `test_ui_battle_pawn_sprite` 26 → **33 项**；套件 43 → **44**，断言 2440 → **2473**；
 > ⑮ `battle_3v3` 基线：`victory/回合6` →（R-52）`defeat/回合28` →（R-14 修正）`victory/回合25`
 >    →（T-111）**`victory/回合12`**。回合数砍半正是 T-111 想要的效果。
 
@@ -273,7 +276,7 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 44 个套件（2471 项断言）—— 自动发现 tests/*.gd，不用手写列表
+# 跑全部 44 个套件（2473 项断言）—— 自动发现 tests/*.gd，不用手写列表
 $total = 0
 Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
     $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1

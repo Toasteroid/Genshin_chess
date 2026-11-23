@@ -60,11 +60,17 @@ func _test_layla_layers() -> void:
 func _test_geometry() -> void:
 	var sprite: PawnSprite = _make_sprite()
 	var body: Rect2 = sprite.body_rect()
-	var expected_height: float = PawnSprite.HEIGHT_CELLS * PawnSprite.CELL
-	_check("通用身体高 = 1.6 格（%.1f px，实际 %.1f）" % [expected_height, body.size.y],
-		absf(body.size.y - expected_height) < 0.5)
 	var rect: Rect2 = sprite.content_rect()
-	_check("内容并集比身体更高（头发/头冠叠在上面）", rect.size.y > body.size.y)
+	# 尺度口径（用户 2026-11-23 纠正两次）：
+	#   ① 按**整体**定尺度，不是按身体（按身体会把整只放大 33%，宽度超过一格）；
+	#   ② 宽度**硬上限 1 格**；本套素材整体宽高比 ~0.75，所以宽度先到顶，高度约 1.47 格。
+	_check("整体宽 = 1 格上限（%.2f 格）" % (rect.size.x / PawnSprite.CELL),
+		rect.size.x <= PawnSprite.MAX_WIDTH_CELLS * PawnSprite.CELL + 0.01)
+	_check("整体高不超过 1.6 格（%.2f 格）" % (rect.size.y / PawnSprite.CELL),
+		rect.size.y <= PawnSprite.HEIGHT_CELLS * PawnSprite.CELL + 0.01)
+	_check("身体比整体小（头发/兜帽叠在上面）", rect.size.y > body.size.y)
+	_check("身体宽约 0.7 格（%.2f 格）" % (body.size.x / PawnSprite.CELL),
+		body.size.x / PawnSprite.CELL > 0.55 and body.size.x / PawnSprite.CELL < 0.9)
 	_check("宽度随素材、不硬压（%.1f px ≈ %.2f 格）" % [rect.size.x, rect.size.x / PawnSprite.CELL],
 		rect.size.x > PawnSprite.CELL * 0.8 and rect.size.x < PawnSprite.CELL * 1.5)
 	_check("脚底落在本格内（y=%.1f < 半格 16）" % rect.end.y,
