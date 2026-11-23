@@ -84,7 +84,14 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 		_tween.kill()
 	_target = target
 	if _pawn != null:
+		var before: String = _pawn.facing()
+		var mirrored_before: bool = _pawn.is_mirrored()
 		_pawn.advance_facing(target - position)
+		# **必须重绘**：转向改的是「画哪张图」，不是 transform。
+		# 少了这一行，补间虽然每帧在移动 position，但 _draw 不会重跑 ——
+		# 表现就是「小人机械平移、永远朝着一个方向」（用户 2026-11-23 报）。
+		if _pawn.facing() != before or _pawn.is_mirrored() != mirrored_before:
+			queue_redraw()
 	_tween = create_tween()
 	_tween.tween_property(self, "position", target, duration)
 	await _tween.finished

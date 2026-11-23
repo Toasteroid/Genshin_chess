@@ -162,6 +162,26 @@ func _test_unit_view_integration() -> void:
 	other.setup(2, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/linnea.json"))
 	view.configure(other, Color.WHITE)
 	_check("没配小人素材的单位 -> 退回自绘圆点", view.pawn_sprite() == null)
+
+	# ---- 转向：移动时必须转身（用户 2026-11-23 报「只会机械平移」）
+	view.configure(layla, Color.WHITE)
+	var sprite: PawnSprite = view.pawn_sprite()
+	_check("Layla 视图有小人可转身", sprite != null)
+	if sprite != null:
+		view.move_to(view.position + Vector2(40.0, 0.0), 0.01)
+		_check("向右走 -> 朝东（不镜像）", sprite.facing() == "east" and not sprite.is_mirrored())
+		view.move_to(view.position + Vector2(-40.0, 0.0), 0.01)
+		_check("向左走 -> 朝西（= 东向镜像）", sprite.facing() == "east" and sprite.is_mirrored())
+		view.move_to(view.position + Vector2(0.0, -40.0), 0.01)
+		_check("向上走 -> 朝北（显示背部）", sprite.facing() == "north")
+		view.move_to(view.position + Vector2(0.0, 40.0), 0.01)
+		_check("向下走 -> 朝南（正面）", sprite.facing() == "south")
+		view.move_to(view.position + Vector2(-40.0, -10.0), 0.01)
+		_check("斜向以横轴为主 -> 朝西", sprite.is_mirrored())
+		view.move_to(view.position + Vector2(5.0, -40.0), 0.01)
+		_check("斜向以纵轴为主 -> 朝北", sprite.facing() == "north" and not sprite.is_mirrored())
+	# 复位成「没有小人素材」的单位，后面那条血条断言还等着它
+		view.configure(other, Color.WHITE)
 	_check("退回圆点时血条仍在默认高度（%.1f）" % view._bar_offset_y(),
 		is_equal_approx(view._bar_offset_y(), -UnitView.BAR_OFFSET))
 	view.queue_free()
