@@ -1,0 +1,419 @@
+# ARCHITECTURE.md — 模块边界与依赖方向
+
+> 本文档描述 `Genshin_chess` 战斗核心在 **2026-11-21** 这次阶段性开发后的架构。
+> 与 `AGENTS.md` §3 / §8 的红线一一对应，任何违反都需要先改本文档再改代码。
+
+---
+
+## 1. 分层总览
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  表现层（尚未实现）                                                   │
+│  UI / 气泡 / 动画 / 场景                                             │
+│  · 从 BattleSession.drain_events() 取事件                             │
+│  · 自己 await 动画与台词气泡，逻辑层不等                              │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │ 只读事件 + 调 advance()/submit()
+┌───────────────────────────────▼─────────────────────────────────────┐
+│  逻辑层 · 编排（core）                                                │
+│  BattleSession ── 只按顺序压栈，不含任何战斗规则                       │
+└───┬─────────────┬─────────────┬─────────────┬───────────────────────┘
+    │             │             │             │
+    ▼             ▼             ▼             ▼
+┌────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐
+│TurnMgr │  │Director  │  │GridState │  │UnitState × N │
+│回合/AP │  │行动栈    │  │棋盘状态  │  │单位状态      │
+└────────┘  └────┬─────┘  └──────────┘  └──────────────┘
+                 │ poll(插入点)
+                 ▼
+        ┌──────────────────┐
+        │ ReactionModule×N │  监视 / 借机攻击 / 矛墙反击 / 结阵…
+        └────────┬─────────┘
+                 │ 调用纯公式
+                 ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│  逻辑层 · 子系统（systems/combat、systems/rng）                        │
+│  命中 / 闪避 / 伤害 / 护盾 / 士气 / Hediff / 武器 / 视线 / 可选中性     │
+│  全部是**纯函数**或**无状态数据容器**                                  │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│  数据层叶子（shared）                                                 │
+│  config_loader / cell_kind / board_metrics —— 零出边                  │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. 依赖方向（硬性）
+
+合法方向只有一个：
+
+```
+shared  ←  systems/*  ←  core
+```
+
+| 模块 | 允许依赖 | 禁止依赖 |
+|---|---|---|
+| `scripts/shared/` | **无**（零出边） | 任何项目内脚本 |
+| `scripts/systems/rng/` | 无 | 任何项目内脚本 |
+| `scripts/systems/combat/` | `shared/` | `core/`、`ui/`、`systems/narrative/` |
+| `scripts/core/` | `shared/`、`systems/combat/`、`systems/rng/` | `scripts/ui/` |
+
+### 为什么 `shared/` 必须存在
+
+开发中途曾经出现过 **`core ↔ combat` 双向依赖**：`combat/targeting` 需要 `core/cell_kind`，
+而 `core/unit_state` 需要 `combat/hediff_instance`。虽然文件级没有成环，
+但模块级已经双向，后续加功能会越缠越紧。
+
+处理方式：把「谁都要用、自己不依赖任何人」的三个模块抽到 `scripts/shared/`：
+
+| 文件 | 原位置 | 现位置 |
+|---|---|---|
+| `config_loader.gd` | `core/` | `shared/` |
+| `cell_kind.gd` | 曾短暂放在 `combat/` | `shared/` |
+| `board_metrics.gd` | `core/` | `shared/` |
+
+移完后 `combat → core` 的边归零，依赖图变成有向无环的 `shared ← combat ← core`。
+
+> 因为三者在 Godot 里都用 `class_name` 全局注册，移动文件对引用**零改动**，
+> 只改了 6 处 `preload` 路径（5 个测试 + 1 个加载器）。
+
+### 当前依赖清单
+
+```
+core/attack_resolver      → systems/combat/{evasion, hit_chance, damage, targeting, peek}
+core/unit_state           → systems/combat/{damage, shield, hediff_instance}
+core/will_broadcaster     → systems/combat/targeting
+core/overwatch_module     → systems/combat/{weapon_state, combat_balance, targeting}
+core/battle_session       → core/*（同模块）
+core/turn_start_action    → systems/combat/will_events
+core/attack_action        → core/attack_resolver
+systems/combat/*          → shared/*
+systems/combat/hediff_registry  → shared/config_loader
+systems/combat/weapon_registry  → shared/config_loader
+systems/combat/combat_balance   → shared/config_loader
+systems/combat/targeting        → shared/cell_kind
+systems/combat/peek             → shared/{cell_kind, board_metrics} + systems/combat/line_of_sight
+core/grid_state           → shared/cell_kind
+core/attack_action        → shared/board_metrics
+
+core/battle_pathfinder    → core/grid_state（同模块）+ 引擎 AStarGrid2D
+core/battle_scenario      → core/{grid_state, unit_state, battle_session, battle_pathfinder}
+                          → systems/combat/{weapon_registry, combat_balance}
+                          → shared/config_loader
+core/downed_timer         → core/unit_state + systems/combat/combat_balance + systems/rng
+core/reload_action        → core/{ap_economy, battle_event} + systems/combat/weapon_state
+core/attack_resolver      → core/downed_timer（新增，同模块）
+core/turn_start_action    → core/downed_timer（新增，同模块）
+core/ai/ai_weights        → shared/config_loader
+core/ai/ai_target_scorer  → core/{unit_state, attack_resolver, ap_economy}
+                          → systems/combat/{combat_targeting, combat_balance}
+core/ai/ai_move_planner   → core/{unit_state, battle_pathfinder, ai_target_scorer}
+                          → systems/combat/combat_targeting + shared/board_metrics
+core/ai/ai_brain          → core/ai/{ai_target_scorer, ai_move_planner, ai_decision}
+core/ai/ai_driver         → core/{battle_session, attack_action, move_action, reload_action, overwatch_module}
+                          → core/battle_scenario + core/ai/*
+```
+
+**反向边：无。环：无。**
+
+---
+
+## 3. 状态所有权（AGENTS.md §8.3）
+
+每份可变状态只有一个所有者。
+
+| 状态 | 所有者 | 修改入口 |
+|---|---|---|
+| 格子类型、格子占用 | `GridState` | `set_cell_kind` / `place_unit` / `remove_unit` |
+| 单位 HP / AP / WILL / 护盾 / Hediff / 倒地 / 撤离 | `UnitState` | `apply_damage` / `set_ap` / `change_will` / `apply_hediff` / `enter_downed` … |
+| 属性基础值与修饰源 | `AttributeSet` | `set_base` / `set_modifier` / `remove_modifier` |
+| 大回合号、行动轴、AP 刷新时机 | `TurnManager` | `begin_round` / `end_turn` / `wait` / `add_unit_late` |
+| 行动栈、插入点调度 | `BattleDirector` | `push` / `register_source` |
+| 战斗事件队列、回合阶段指针 | `BattleSession` | `advance` / `submit` / `drain_events` |
+| 随机流 | `DeterministicRng` | `set_seed` / `roll_*` |
+
+**`BattleSession` 明确不拥有**：棋盘、单位、回合状态 —— 它只持有「事件队列 + 阶段指针 `_phase`」。
+这是它能保持「不含规则」的前提。
+
+---
+
+## 4. 回合外行动（反应）的模块化
+
+这是本作与 XCOM 最大的结构差异：**有大量自身回合之外的行动，且可以发生在任何时刻**。
+因此战斗流程**不是**「我方阶段 → 敌方阶段」的状态机，而是**行动栈 + 插入点**。
+
+### 三个概念
+
+| 概念 | 职责 |
+|---|---|
+| `BattleAction` | 一个**可被插队**的行动。必须拆成**原子步**，`step()` 每次只做一步，返回本步之后的插入点 |
+| `InterruptContext` | 原子步结束后开放的**机会窗**，带类型（`MOVE_TILE` / `SHOT_RESOLVED` / `TURN_START` …） |
+| `InterruptSource` / `ReactionModule` | **中断源**。监视、借机攻击、矛墙反击、结阵反击、连携行动……全部是它 |
+
+### 插入点一览
+
+| 插入点 | 何时开放 |
+|---|---|
+| `TURN_START` | 单位回合开始（在任何持续效果结算之前） |
+| `TURN_END` | 单位回合结束（出行动轴之前） |
+| `MOVE_BEGIN` | 移动第一步之前 |
+| `MOVE_TILE` | 每走完 1 格 |
+| `MOVE_END` | 移动完成 |
+| `SHOT_RESOLVED` | 一次开火结算完毕 |
+| `HEDIFF_TICK` | 单个 Hediff 结算完毕（预留） |
+| `DAMAGE_DEALT` | 一次伤害结算完毕（预留） |
+| `ACTION_END` | 任何行动结束 |
+
+### 插队排序
+
+```
+中断源 priority 降序  →  MOTIVE 降序  →  局内 ID 升序
+```
+
+这就是文档里「监视按 MOTIVE 降序、同值按 ID 升序」的通用形式。
+
+### 三道保险
+
+1. 同一中断源在同一插入点只触发一次（由来源自己维护状态）
+2. 最大嵌套深度 `DEFAULT_MAX_NESTING = 8`
+3. 步数预算 `DEFAULT_MAX_STEPS = 100000`
+
+### 为什么要「先开插入点、再弹栈」
+
+早期实现把弹栈放在开放插入点之前，导致「已完成行动 → 插入新行动」退化为 **1:1 替换**，
+**嵌套深度永远不增长，深度上限形同虚设**（实测直接撞到 10 万步预算）。
+正确顺序是：`step()` → 开放插入点 → **按身份**移除已完成的行动（不能弹栈顶，因为新行动已经压在它上面）。
+
+---
+
+## 5. 驱动器模型（B 方案）
+
+**逻辑层不自己往前跑，而是被表现层一步一步拨动。**
+
+```gdscript
+while session.advance() != BattleSession.State.BATTLE_OVER:
+    for event in session.drain_events():
+        await 播这个事件            # ← await 只出现在表现层
+    等待玩家输入 → session.submit(action)
+```
+
+| | 逻辑层 | 表现层 |
+|---|---|---|
+| 是否含 `await` | **绝不** | 是 |
+| 是否知道 UI 存在 | **不知道** | 知道逻辑层 |
+| 谁决定何时停顿 | 不决定 | 决定 |
+| `advance()` 之间 | — | 天然存档点 |
+
+`BattleDirector.run_until_blocked()` 返回 `IDLE / WAITING_INPUT / RUNNING`。
+阻塞判定**只看栈顶**：下层 `UnitTurnAction` 在等玩家时，玩家压上来的行动仍然先跑。
+
+**叙事台词不占行动栈**：逻辑层只发 `BattleEvent.LINE_TRIGGER`，要不要停顿、停多久、能否点掉，全由表现层决定。
+
+---
+
+## 6. 场景 / 脚本职责（现状）
+
+| 目录 | 现状 | 职责 |
+|---|---|---|
+| `scripts/shared/` | 4 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串） |
+| `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
+| `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
+| `scripts/core/` | 28 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
+| `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
+| `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
+| ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
+| `tests/` | 42 个文件 | headless 断言套件（1560 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
+| `data/ai/` | `weights.json` | AI 权重（新增） |
+| `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
+| `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
+| `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
+| `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config |
+| `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地最小可用版（T-002 进行中） |
+
+**战斗场景（`scenes/battle/battle_3v3.tscn`）已引用 `ui/battle/*` 脚本**，
+但战斗核心本身仍是纯逻辑 —— 全部 42 个套件都能在没有窗口的 headless 下跑完。
+
+### 6.1 第二轮新增模块（寻路 / 装配 / AI / 倒地）
+
+| 模块 | 位置 | 职责 | 不许做什么 |
+|---|---|---|---|
+| `BattlePathfinder` | `core/` | 包 `AStarGrid2D`，把 `GridState` 投影成寻路拓扑；`rebuild/sync_cell/sync_cells` 结尾强制 `update()` | 不修改棋盘（`place_unit` 仍由 `GridState` 独占）；不猜「谁阻挡」，由注入的 `Callable` 决定 |
+| `BattleScenario` | `core/` | 读 `data/battles/*.json` → 棋盘 + 单位 + 武器实例 + 随机流；提供 `make_session()/make_pathfinder()/occupant_blocks()/lookup()` | 不含战斗规则；装配错误只记 `errors` 不崩 |
+| `DownedTimer` | `core/` | 倒地倒计时的**唯一** roll 入口（4~8 来自 `balance.json`） | 不在别处再写一遍 `4~8`；敌方不倒地（R-15） |
+| `ReloadAction` | `core/` | 通用技能「换弹」：1 AP、不结束回合 | 不是某个角色的技能（A-04） |
+| `AiWeights` | `core/ai/` | `data/ai/weights.json` 的强类型视图 | 不认识单位 / 棋盘 |
+| `AiTargetScorer` | `core/ai/` | 目标打分，**调用 `AttackResolver.preview_volley()`** | 不复制任何公式（A-13） |
+| `AiMovePlanner` | `core/ai/` | 落点评分（`BattlePathfinder` + `CombatTargeting`）；**按真实 `path.size()` 过滤付不起的落点**（R-44 之后必需） | 不移动单位、不扣 AP，只给方案；切比雪夫半径只是候选范围、**不是代价** |
+| `AiBrain` | `core/ai/` | 优先级编排：打 → 换弹 → 移动 → 监视 → 结束回合 | 只产出 `AiDecision`，不改状态、不造 Action |
+| `AiDriver` | `core/ai/` | 决策 → `BattleAction` → `session.submit()` | 一次只提交一个行动；**不写推进循环**（循环属于表现层，A-05） |
+| `AttackResolver.preview_volley` | `core/` | 与实战共用 `_prepare()` 链路的纯预判 | 不消耗随机数 / 弹药，不改状态 |
+
+---
+
+## 7. Autoload
+
+当前 `project.godot` 的 autoload：
+
+| 名称 | 用途 | 来源 | 是否允许 |
+|---|---|---|---|
+| `BetterTerrain` | 第三方地形插件 | 插件自带 | ✅ |
+| `_mcp_game_helper` | godot_ai 插件运行时 | 插件自带 | ✅ |
+
+**项目自身没有任何 Autoload。**（`InventorySystem` 曾作为白名单例外注册过一轮，
+随示例包整体移出 `game/` 已于 2026-11-21 撤销；详见 §7.2。）
+
+### 7.1 ~~关于白名单的两条例外~~（已撤销，保留为记录）
+
+`AGENTS.md` §8.5 的白名单是 `EventBus` / `GameState` / 配置加载器。
+本轮为修复示例包在 Godot 4.7 下的编译失败，新增了 **2 个白名单外 Autoload**，理由如下：
+
+1. **不是「图省事」塞进去的**：这个包的 `InventoryModel` / `EquipmentModel` / `VendorInventory` /
+   `ExampleShowcase` / `ExamplePlayer` / 各 `TooltipSection` 共**约 80 处**以类名直接调用
+   `InventorySystem.xxx()`。这些脚本**都没有 `class_name`** —— 说明原设计就是把这套东西做成
+   Autoload 单例。不注册 Autoload，就必须改写这 80 处调用（改动面远超本次任务）。
+2. **与 UI 的边已经用信号断开**（A-30 后进一步收敛）：`InventorySystem` 不再引用 `ItemTooltip`，
+   改为发 `tooltip_requested` / `tooltip_dismissed`；**订阅方是界面层中介**（`ExampleShowcase`），
+   不是 Autoload。剩下的单向依赖只有 `界面 → InventorySystem`（只读查询），**无环、无信号回连**。
+
+**副作用（已知，可接受）**：headless 退出时会多报 `ObjectDB instances were leaked at exit`
+与 `resources still in use`（数值从 2 涨到 5 / 18 实例），这是 Autoload 常驻对象在退出时未释放的
+诊断信息，不影响运行。
+
+### 7.2 示例背包工程已整体移出 `game/`（2026-11-21）
+
+**决定**：素材包附带的 `example/` + `scripts/{inventory,itemization,tooltip,equipment,vendor}`
++ `scenes/` 根下 6 个 `.tscn` 共 **138 个文件 / 0.18 MB**，整体搬到 `_vendor/inventory_pack/`。
+
+**依据（实测，不是估计）**：
+
+| 检查 | 结果 |
+|---|---|
+| 游戏本体场景（`scenes/ui/*`、`scenes/battle/*`）引用 | **0 处** |
+| 战斗核心（`core/`、`systems/`、`ui/battle/`、`shared/`）引用 | **0 处** |
+| 包外唯一触点 | 只有我们自己加的 `project.godot` Autoload 行（已删） |
+
+**处置**：
+- `_vendor/` 已写入 `.gitignore` → **不进版本库、不进 `res://` 扫描范围**；
+- 上一轮对该包的架构改造（信号解耦 + `QuantityPrompt` 中介 + 场景测试）**存档为**
+  `_vendor/inventory_pack/_decoupling_work.patch`（21 KB），将来真要重做背包时可复用思路与代码；
+- 3 处「过期 uid → path-only」的修复随包一起移出，资源守护测试相应地从约 170 项降到 86 项。
+
+**结论**：这个包属于「素材来源里的示例工程」，**不是本项目的代码**，也不该有项目级全局。
+将来真要做背包/装备 UI 时，按 A-30 的原则**重新设计**（服务入口 + 显式注入），
+而不是把这份 demo 改造成生产代码。
+
+后续若要清理，方向是把这类「系统级全局」收敛进一个 `EventBus` + 显式注入，
+但那属于跨模块重构，必须先立项再动（AGENTS §8.8）。
+
+---
+
+## 8. 已知缺口
+
+| 缺口 | 影响 | 状态 |
+|---|---|---|
+| ~~没有敌人 AI~~ | 无法自动打完一场战斗 | ✅ 第二轮已补 v1（`core/ai/`） |
+| ~~移动不扣 AP~~ | 单位可无限免费移动 | ✅ 第二轮已补（`MoveAction` 可选 `ap_cost`） |
+| ~~倒地倒计时不 roll~~ | 倒地者永远不会因倒计时死亡 | ✅ 第二轮已补（`DownedTimer`） |
+| 没有战斗场景 / 棋盘可视化 | 玩家看不到任何东西 | ⏳ T-002（DOING，先做 TileMap 教学场景） |
+| 没有叙事系统 | `LINE_TRIGGER` 事件没有消费者 | ⏳ T-003 |
+| `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
+| BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
+| ~~多格障碍没有占地声明~~（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ✅ 已修（UI-16b / A-31：`asset_declarations.json` + `build_layers`） |
+| ~~`battle_scene_innertest.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
+
+---
+
+## 9. 表现层（第三层）落地
+
+本轮第一次把「表现层」真正接上，目录 `scripts/ui/battle/`。
+
+### 9.1 依赖方向（合法，ui 在最上层）
+
+```
+ui/battle/*  ──►  core/*  ──►  systems/combat、systems/rng  ──►  shared/*
+ui/battle/tilemap_board_builder  ──►  shared/asset_declarations（只读声明表，无反向边）
+（TileMapLayer、Label 等 Node 只出现在这一层）
+```
+
+**核对结果**：`core/`、`systems/` 对 `scripts/ui/` 的引用 **0 处**；反向边 0，环 0。
+
+### 9.2 新增模块
+
+| 模块 | 位置 | 一句话职责 | 不许做什么 |
+|---|---|---|---|
+| `TileMapBoardBuilder` | `ui/battle/` | TileMapLayer → GridState：**读声明表**（类型/占格）+ 多层覆盖 + 多格按锚点展开 + 负坐标平移 | 运行时不参与地形判定；不持有棋盘状态；**不硬编码任何贴图名** |
+| `UnitView` | `ui/battle/` | 画一个单位（分层小人 / 圆点 + 血条 + 监视环 + 倒地 / 阵亡 + 状态图标） | 不写 `UnitState` |
+| `PawnSprite` | `ui/battle/` | **纯绘制器**：5 层拼装（body/head/hair/apparel/headgear）、3 向 + 西向翻转、按朝向的逐层几何 | 不持有任何游戏状态；只吃「层路径字典」；不认识 `UnitState` 之外的东西 |
+| `BattleFlow` | `ui/battle/` | 表现层推进循环，await 只在这里 | 不含战斗规则；不直接改状态；**不认识 AiDriver**（UI-01 起只认 `BattleActionSource`） |
+| `BattleActionSource` | `ui/battle/` | 行动来源插口：`submit_next(...) -> bool`（true = 已压入一个行动） | 不持有状态、不推进循环 |
+| `BoardInteraction` | `ui/battle/` | 世界坐标 ↔ 棋盘格的**唯一**换算处（`cell_center` / `cell_of` / `cell_at` / `cell_rect` / `screen_to_world`） | 不读 GridState、不判断可达性；屏幕换算只收 `Transform2D` 不收 Camera2D |
+| `SelectionState` | `ui/battle/` | 选中状态纯值对象 + 两条静态判定（`can_select` 用 `is_active()`、`can_attack` 用 `can_be_targeted()`） | 不读棋盘、不算可达性；`clear()` 不动 `hover_cell` |
+| `MoveRange` | `ui/battle/` | 一次移动的可达格 + AP 分档（`ONE_AP` / `ALL_AP`），遍历每格问 `pathfinder.steps_between` | 不新增 core API、不扣 AP；分档只认 `ApEconomy.move_cost` |
+| `MoveCommit` | `ui/battle/` | 构造可提交的 `MoveAction`（注入 `spend_ap`、落格回调同步寻路拓扑） | 不判断可达性、不自己扣 AP |
+| `ClickRouter` | `ui/battle/` | 纯判定「点这一格该做什么」（`CLEAR`/`SELECT_UNIT`/`TARGET_ENEMY`/`MOVE_TO`），返回 `Result` | 不改任何状态；不模拟输入即可断言 |
+| `AttackPreview` | `ui/battle/` | 一次开火的预判视图：摊平 `preview_volley()` + 补 AP 是否付得起；**探身推导只在这里写一次**（R-13） | 不复制任何公式（A-21）；不改状态、不消耗随机数/弹药 |
+| `AttackCommit` | `ui/battle/` | 构造可提交的 `AttackAction`（rng 用 `session.rng`、代价走 `ApEconomy`、`on_damage` 挂士气广播） | 不算公式；本轮 `allow_combo=false`（T-106 未做） |
+| `RetreatMarker` | `ui/battle/` | 单位成功撤退后留在原格的 `>>` 标记（纯表现，不参与判定） | 由场景在移除单位时创建 |
+| `BattleUndoButton` | `ui/battle/` | 悔棋按钮（UI-24）：`undo.png` 36×36，置灰仍可点并说明原因（A-27） | 点按钮 → 场景压 `UndoMoveAction` |
+| `CrouchAction` | `core/` | 蹲伏：全 AP + 结束回合；按主武器 `shield` 特效选 Hediff；清燃烧 | 数值在 data/hediffs；状态由 UnitState 持有 |
+| `AssistRetreatAction` | `core/` | 协助撤退：相邻 8 格内同阵营倒地者 → `evacuate()`（永久离场算存活） | 只调 UnitState；与 R-18 区分 |
+| `UndoMoveAction` | `core/` | 撤销上一步移动：放回原格 + 还原 AP；一步完成、不开放插队点 | 不依赖 ui；状态仍由 GridState/UnitState 持有 |
+| `BattleTurnBanner` | `ui/battle/` | 回合/阶段横幅（UI-14）：`ROUND_START`/`TURN_START` 弹条带后淡出；`tick(delta)` 自驱动，不阻塞推进 | 不 await；全屏 MouseIgnore |
+| `TurnOrderBar` | `ui/battle/` | 左方行动轴（UI-13）：横向头部裁切头像 + 阵营边框（蓝/暗红）+ 右侧局内 UID + 当前行动者高亮 | 只读 `TurnManager.action_axis()`；不滚动 |
+| `BattleFx` | `ui/battle/` | 战斗反馈（UI-12）：消费 `BattleEvent` 播伤害/破甲/破盾/倒地/阵亡/未命中飘字 | 不 await（tick 推进）；0 伤害不发（R-05）；只读事件不改状态 |
+| `BattleInfoPanel` | `ui/battle/` | 右方信息面板（UI-10）：当前角色/选中目标两块 + 武器/装备/Hediff 可折叠 + 开火预判；`lines()` 产出文本供断言 | 只读 `UnitState`/`AttackPreview`；折叠状态不持久化 |
+| `HeroPortrait` | `ui/battle/` | 当前操控角色头像（UI-09）：按「定位 + 头像名」选 256×256 素材，内部按 256 逻辑坐标绘制后整体缩放 | 只认路径不认角色；素材缺失时安静降级 |
+| `VitalsBars` | `ui/battle/` | HP/WILL 双条（UI-09）：只读 `UnitState`，导出比例与文字供断言 | 不改状态；WILL 上限读 `UnitState.get_will_max()`（每角色不同） |
+| `SkillCatalog` | `ui/battle/` | 技能栏的**唯一**声明处（10 项：id/图标/是否已实现/缺哪个任务）+ 纯判定 `availability()` | 不做行动、不改状态；未实现项必须带任务号 |
+| `SkillSlot` | `ui/battle/` | 一个技能按钮：36×36 图标 + 视觉置灰 | **不用 `Button.disabled`**（那样点击不触发，无法满足「置灰点击要打日志」A-27） |
+| `SkillBar` | `ui/battle/` | 按 `SkillCatalog` 摆 10 个按钮、按当前单位刷新可用性、转发 `skill_pressed` | 不认识任何战斗规则 |
+| `SkillCommit` | `ui/battle/` | 监视 / 换弹的行动构造器（`OverwatchAction`、`ReloadAction`） | 不判断可用性（那是 SkillCatalog）、不算公式 |
+| `BattleBoardView` | `ui/battle/` | 高亮画布（可达格两色 + 悬停/选中/目标描边） | 只画不读：状态全部由场景 `set_*` 推入 |
+| `AiActionSource` | `ui/battle/` | 薄适配器，包 `AiDriver`；`END_TURN` 映射成 false | 不含任何决策逻辑（A-22） |
+| `PlayerActionSource` | `ui/battle/` | 玩家意图队列：`push_action` / `request_end_turn` | 无待提交意图时返回 false（避免无 UI 时死锁），不猜 UI 存在 |
+| `Battle3v3Scene` | `ui/battle/` | 场景装配 + 事件播放 + HUD | 不做决策、不算公式 |
+| `BattleHud` | `ui/battle/` | **地图级通用**：三栏 + 行动轴 + 横幅 + 技能栏 + 悔棋按钮的建与刷新 | 不认识规则、不改状态、不 await（TECH-01 抽出） |
+| `BattleUnitViews` | `ui/battle/` | **地图级通用**：单位视图创建 / 位置同步（唯一 await 入口）/ 离场与 `>>` 标记 | 不改逻辑状态；视图表由宿主持有（TECH-01 抽出） |
+| `BattleBoardPresenter` | `ui/battle/` | **地图级通用**：选中 / 范围 / 瞄准虚线 / 探身箭头 + 「红段 ⇔ 不合法」不变量自检 | 不算公式、不改状态（TECH-01 抽出） |
+| `BattlePresenter` | `ui/battle/` | **地图级通用**：推进循环 + 事件播放 + 开火时间轴（**全项目 await 集中点**） | 不决策、不改状态（TECH-01 抽出） |
+| `BattleIntents` | `ui/battle/` | **地图级通用**：点击 / 技能分发 / 意图→`BattleAction` / 协助撤退 / 输入路由 | 不算公式、不直接改状态（TECH-01 抽出） |
+| `BattleUndoController` | `ui/battle/` | **地图级通用**：悔棋（只留一步、位置与 AP 一起还原） | 不直接改 GridState（走 `MoveCommit.build_undo`）（TECH-01 抽出） |
+
+### 9.3 场景树现状（`scenes/battle/`）
+
+```
+battle_3v3 (Node2D, battle_3v3_scene.gd)
+├── Terrain      (TileMapLayer，用户手绘 16×10 地图)
+├── UnitLayer    (Node2D，运行时挂 UnitView)
+├── BattleHUD    (CanvasLayer → Info: Label)
+├── Camera2D     (position 256,160 / zoom 2)
+└── BattleFlow   (运行时 add_child，逻辑层驱动者)
+```
+
+```
+tilemap_lab (Node2D)   ← 用户手绘 + 试画的实验场景，保留作用法参考
+├── Ground  (TileMapLayer)
+└── Camera2D
+```
+
+### 9.4 数据流（单向）
+
+```
+JSON 部队配置 ──BattleScenario──► UnitState / WeaponState
+手绘 TileMapLayer ──TileMapBoardBuilder──► GridState（棋盘唯一所有者）
+                                    │
+                        TurnManager / BattleSession / AiDriver
+                                    │ BattleEvent 队列
+                                    ▼
+                        BattleFlow（表现层 await）──► UnitView / HUD
+```
+
+### 9.5 状态所有权（未变）
+
+本轮**没有**新增可变状态的所有者：棋盘仍是 `GridState`，单位仍是 `UnitState`，
+回合仍是 `TurnManager`，行动栈仍是 `BattleDirector`，事件队列仍是 `BattleSession`。
+新增的 `UnitView` / `BattleFlow` **只读**这些状态。
