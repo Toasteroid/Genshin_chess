@@ -47,6 +47,13 @@
   <div class="muted">拖动图层 / 改偏移与顺序，然后把下面的 JSON 发给我。<br>
   数值单位 = <b>画布百分比</b>（与画布 128/256 无关，换角色也不会变）。</div>
 
+  <h2>角色</h2>
+  <div class="row"><select id="presetSel" style="flex:1;background:#0e1014;color:#e6e8ee;border:1px solid #333a46;border-radius:4px;padding:3px 4px">
+      <option value="layla">Layla（已完成）</option>
+      <option value="vodyanitsa">Vodyanitsa（新烘图）</option>
+    </select></div>
+  <div class="muted" style="margin-top:4px">切换后会自动套用 Layla 那套层间偏移（头部系 −25%）</div>
+
   <h2>图层（自上而下＝画面顺序）</h2>
   <div id="layers"></div>
   <div class="muted" style="margin-top:6px">
@@ -81,20 +88,54 @@
 
 <script>
 // ---------------------------------------------------------------- 数据
-const LAYER_DEFS = [
-  { key: "headgear", label: "头冠 headgear", src: "../assets/ui/pawns/game_char_headgear/laylaheadgear_south.png" },
-  { key: "apparel",  label: "衣物 apparel",  src: "../assets/ui/pawns/game_char_body/layla_Female_south.png" },
-  { key: "hair",     label: "头发 hair",     src: "../assets/ui/pawns/game_char_hair/layla_south.png" },
-  { key: "head",     label: "头部 head",     src: "../assets/ui/pawns/preset/heads/female/female_average_normal_front.png" },
-  { key: "body",     label: "身体 body",     src: "../assets/ui/pawns/preset/bodies/naked_female_front.png" },
-];
+const A = "../assets/ui/pawns/";
+// 通用层（preset）用 _front/_side/_back；角色层用 _south/_east/_north。这里只做南向预览。
+const LAYER_META = {
+  body:     { label: "身体 body" },
+  head:     { label: "头部 head" },
+  hair:     { label: "头发 hair" },
+  apparel:  { label: "衣物 apparel" },
+  headgear: { label: "头冠 headgear" },
+};
+const LAYER_KEYS = ["body", "head", "hair", "apparel", "headgear"];
 
-// 默认层序（底 → 顶）。与 Godot 侧 LAYER_ORDER 保持一致，方便对照。
-let order = ["body", "head", "hair", "apparel", "headgear"];
+// 角色预设：每层一条路径（空串 = 这个角色没有该层）
+const PRESETS = {
+  layla: {
+    label: "Layla（已完成）",
+    src: {
+      body: A + "preset/bodies/naked_female_front.png",
+      head: A + "preset/heads/female/female_average_normal_front.png",
+      apparel: A + "game_char_body/layla_Female_south.png",
+      hair: A + "game_char_hair/layla_south.png",
+      headgear: A + "game_char_headgear/laylaheadgear_south.png",
+    },
+    // 用户用本页面摆定并已固化进游戏的参数
+    order: ["body", "head", "hair", "apparel", "headgear"],
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: [],
+  },
+  vodyanitsa: {
+    label: "Vodyanitsa（刚烘好的图）",
+    src: {
+      body: A + "preset/bodies/naked_female_front.png",
+      head: A + "preset/heads/female/female_average_normal_front.png",
+      apparel: A + "game_char_body/vodyanitsa_Female_south.png",
+      hair: A + "game_char_hair/vodyanitsa_south.png",
+      headgear: "",
+    },
+    order: ["body", "head", "hair", "apparel", "headgear"],
+    dy: { head: -0.25, hair: -0.25, headgear: -0.25 },
+    hidden: ["headgear"],
+  },
+};
+
+let order = PRESETS.layla.order.slice();
+let currentPreset = "layla";
 
 // 每层参数：dx/dy 以「画布边长的比例」表示（0.01 = 1%），scale 为额外倍率
 const state = {};
-for (const d of LAYER_DEFS) state[d.key] = { dx: 0, dy: 0, scale: 1, visible: true, img: null, bbox: null };
+for (const key of LAYER_KEYS) state[key] = { dx: 0, dy: 0, scale: 1, visible: true, img: null, bbox: null };
 
 // 画布边长（世界像素）——按游戏规则：整体宽 ≤1 格 或 高 ≤1.6 格，取更紧者
 const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
@@ -194,7 +235,7 @@ function buildLayerRows() {
   // 显示顺序：顶层在前
   const topFirst = [...order].reverse();
   topFirst.forEach((key) => {
-    const def = LAYER_DEFS.find((d) => d.key === key);
+    const def = LAYER_META[key];
     const st = state[key];
     const row = document.createElement("div");
     row.className = "row" + (key === selected ? " sel" : "");
@@ -256,6 +297,33 @@ function syncInputs(forceNormalize = false) {
     if (dy && (forceNormalize || dy !== focused)) dy.value = st.dy.toFixed(1);
     if (sc && (forceNormalize || sc !== focused)) sc.value = st.scale.toFixed(3);
   });
+}
+
+// 切角色：重设每层的图、偏移、显隐、层序（偏移沿用 Layla 摆定的那套）
+async function applyPreset(name) {
+  const preset = PRESETS[name];
+  if (!preset) return;
+  currentPreset = name;
+  order = preset.order.slice();
+  for (const key of LAYER_KEYS) {
+    const hidden = (preset.hidden || []).includes(key);
+    state[key] = {
+      dx: 0,
+      dy: (preset.dy && preset.dy[key]) || 0,
+      scale: 1,
+      visible: !hidden,
+      img: null,
+      bbox: null,
+    };
+    const src = (preset.src && preset.src[key]) || "";
+    if (src) await loadOne(key, src);
+  }
+  selected = "head";
+  fitToGameRule();
+  buildLayerRows();
+  draw();
+  const sel = document.getElementById("presetSel");
+  if (sel) sel.value = name;
 }
 
 function moveLayer(key, dir) {
@@ -424,6 +492,7 @@ cv.addEventListener("wheel", (e) => {
   setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
 }, { passive: false });
 document.getElementById("showGrid").addEventListener("change", draw);
+document.getElementById("presetSel").addEventListener("change", (e) => applyPreset(e.target.value));
 document.getElementById("fitBtn").addEventListener("click", () => { fitToGameRule(); draw(); });
 
 // 支持把 PNG 直接拖进页面（换角色时很方便）
@@ -452,10 +521,7 @@ window.addEventListener("drop", handleDrop);
   for (let i = 0; i < 40 && Object.keys(BBOX_TABLE).length === 0; i++) {
     await new Promise((r) => setTimeout(r, 20));
   }
-  for (const d of LAYER_DEFS) await loadOne(d.key, d.src);
-  fitToGameRule();
-  buildLayerRows();
-  draw();
+  await applyPreset("layla");
 })();
 </script>
 </body>
