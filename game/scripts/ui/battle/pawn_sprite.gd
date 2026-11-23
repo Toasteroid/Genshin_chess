@@ -58,6 +58,11 @@ static var _texture_cache: Dictionary = {}
 static var _bbox_cache: Dictionary = {}
 
 var _layers: Dictionary = {}
+## 是否画「通用裸体」层（角色衣物已自带动/袖时关掉，免得白色身体从裙子里透出来）
+var _show_body: bool = true
+## 通用头部的额外缩放：AI 生成的角色图层里头的比例可能和 preset 头部不一样，
+## 单位 JSON 里可用 `head_scale` 微调（默认 1.0）。
+var _head_scale: float = 1.0
 var _facing: String = DEFAULT_FACING
 var _mirrored: bool = false
 
@@ -66,11 +71,32 @@ var _mirrored: bool = false
 ## 每段都是**不带方向后缀**的路径（各层自己的后缀规则由本类决定）。
 func setup(p_layers: Dictionary) -> void:
 	_layers = p_layers.duplicate()
+	_show_body = bool(_layers.get("show_body", true))
+	_head_scale = float(_layers.get("head_scale", 1.0))
 
 
 ## 有没有可画的小人：**通用身体 + 通用头部**必需，角色层可以缺。
 func has_sprite() -> bool:
-	return load_texture(layer_path("body")) != null and load_texture(layer_path("head")) != null
+	if load_texture(layer_path("head")) == null:
+		return false
+	if _show_body:
+		return load_texture(layer_path("body")) != null
+	return true
+
+
+## 是否绘制通用裸体层（默认 true；角色衣物自带四肢时可在单位 JSON 里写 "show_body": false）
+func draws_body() -> bool:
+	return _show_body
+
+
+## 实际参与绘制的图层（跳过被关掉的裸体层）。
+func active_layers() -> Array:
+	var out: Array = []
+	for layer: String in LAYER_ORDER:
+		if layer == "body" and not _show_body:
+			continue
+		out.append(layer)
+	return out
 
 
 func facing() -> String:
@@ -123,7 +149,7 @@ func canvas_rect() -> Rect2:
 	if bbox.size.y <= 0.0:
 		return Rect2()
 	var canvas_h: float = float(body.get_height())
-	var body_bottom_frac: float = bbox.end.y / canvas_h
+	var body_bottom_frac: float = bbox.end.y / canvas_h   # 兜底：没有可见内容时用它
 	# 尺度按**整体内容高**定（1.6 格），不是按身体高 —— 否则整只小人放大、宽度超过一格
 	var content: Rect2 = _content_frac_bounds()
 	if content.size.x <= 0.0 or content.size.y <= 0.0:
@@ -142,7 +168,7 @@ func canvas_rect() -> Rect2:
 func _content_frac_bounds() -> Rect2:
 	var union: Rect2 = Rect2()
 	var first: bool = true
-	for layer: String in LAYER_ORDER:
+	for layer: String in active_layers():
 		var frac: Rect2 = _layer_frac(layer)
 		if frac.size.x <= 0.0:
 			continue
@@ -171,7 +197,9 @@ func _layer_frac(layer: String) -> Rect2:
 
 ## 本层的放大倍数（头部系 1.5×）。
 func _layer_scale(layer: String) -> float:
-	return HEAD_SCALE if layer in ["head", "hair", "headgear"] else 1.0
+	if layer == "head":
+		return HEAD_SCALE * _head_scale
+	return HEAD_SCALE if layer in ["hair", "headgear"] else 1.0
 
 
 ## **通用身体**的矩形（本地坐标）。
@@ -197,7 +225,7 @@ func _layer_rect(layer: String) -> Rect2:
 func content_rect() -> Rect2:
 	var union: Rect2 = Rect2()
 	var first: bool = true
-	for layer: String in LAYER_ORDER:
+	for layer: String in active_layers():
 		var rect: Rect2 = _layer_rect(layer)
 		if rect.size.x <= 0.0:
 			continue
@@ -219,12 +247,18 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
 		canvas = Rect2(Vector2(-canvas.position.x - canvas.size.x, canvas.position.y), canvas.size)
-	for layer: String in LAYER_ORDER:
+	for layer: String in active_layers():
 		var texture: Texture2D = load_texture(layer_path(layer))
 		if texture == null:
 			continue
+		# 每层的**缩放**与**偏移**都要在这里生效：
+		# 早先只给了 dy、没给 scale —— 于是单位 JSON 里的 head_scale、
+		# 以及调参器里的每层 scale 全都画不出来（改了看起来没变化）。
+		var layer_scale: float = _layer_scale(layer)
 		var dy: float = float(LAYER_DY_RATIO.get(layer, 0.0)) * canvas.size.y
-		var rect: Rect2 = Rect2(canvas.position + Vector2(0.0, dy), canvas.size)
+		var size: Vector2 = canvas.size * layer_scale
+		var center: Vector2 = canvas.get_center() + Vector2(0.0, dy)
+		var rect: Rect2 = Rect2(center - size * 0.5, size)
 		canvas_item.draw_texture_rect(texture, rect, false, tint)
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

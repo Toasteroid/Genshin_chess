@@ -9,6 +9,16 @@
   "role": "support",
   "avatar": "Vodyanitsa-support",
 
+  "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的图层（256×256 PNG，内容高按 Layla 归一：衣物 137、头发 139）。没有头冠。",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+    "apparel": "res://assets/ui/pawns/game_char_body/vodyanitsa_Female",
+    "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
+    "show_body": false,
+    "head_scale": 0.6
+  },
+
   "level1": {
     "HP": 14,
     "SPEED": 4,
