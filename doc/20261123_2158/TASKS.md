@@ -1,6 +1,6 @@
 # TASKS.md — 任务看板
 
-> 更新时间：**2026-11-22 23:10（第九轮：TECH-01 战斗场景脚本拆分）**
+> 更新时间：**2026-11-23 21:58（UI-17 / UI-18 / UI-19 全部 DONE，只剩 UI-23）**
 > 状态定义：
 > - **DONE** — 已完成且通过验证
 > - **DOING** — 正在进行
@@ -64,7 +64,7 @@
 | D-904 | **AI 与实战共用命中链** | `attack_resolver.gd` 抽出 `_prepare()` + 新增纯函数 `preview_volley()` | 既有 143 项不变 | `b64e6f2` |
 | D-905 | **敌人 AI v1**（T-001） | `core/ai/` 7 个文件（weights/decision/scorer/move_planner/brain/driver + `data/ai/weights.json`）、`tests/test_ai_brain.gd`、`tests/test_battle_ai_3v3.gd` | 53 | `b64e6f2` |
 | D-906 | **倒地倒计时真正 roll**（G-4，用户选方案 A） | `core/downed_timer.gd`、`balance.json` 的 `downed` 段、`tests/test_downed_timer.gd` | 28 | `98699b7` |
-| D-907 | 建立版本管理 | Gitee 私有仓库 + 基线标签 `v0.1.0-combat-core` | — | `3101c20` |
+| D-907 | 建立版本管理 | Gitee 仓库（后于 2026-11-23 改为**公开**）+ 基线标签 `v0.1.0-combat-core` | — | `3101c20` |
 
 ---
 

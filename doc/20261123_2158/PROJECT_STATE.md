@@ -1,9 +1,9 @@
 # PROJECT_STATE.md — 当前进度与下一步
 
-> 快照时间：**2026-11-22 19:15（第五轮）** · 上一轮快照：`doc/20261121_1452`（第四轮）
+> 快照时间：**2026-11-23 21:58（第七轮：UI-17 分层小人 + 六角色组装收口）** · 上一轮快照：`doc/20261122_1915`
 > 工程根：`D:\Genshin_chess`
 > Godot 版本：**4.7.2 stable mono**（`D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`）
-> 版本管理：**Gitee 私有仓库** `toasteroid/Genshin_Chess`；基线标签 `v0.1.0-combat-core`（542 断言状态），最新提交见 `git log -1`（每轮结束都会推送）
+> 版本管理：**Gitee 公开仓库** <https://gitee.com/toasteroid/Genshin_Chess>；基线标签 `v0.1.0-combat-core`（542 断言状态），最新提交见 `git log -1`（每轮结束都会推送）
 
 ---
 
