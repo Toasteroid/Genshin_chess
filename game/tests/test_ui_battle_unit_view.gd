@@ -61,9 +61,61 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	_check("中途改目标后停在最新目标", _view.position.distance_to(Vector2(16, 16)) < 0.5)
 
+	_test_status_icons()
 	_view.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## UI-19：状态指示器图标（阵亡 / 倒地 / 撤离 / 眩晕）。
+## 要点：素材真的在、尺寸是 0.5×、眩晕由 Hediff 推导而不是另立布尔。
+func _test_status_icons() -> void:
+	_check("图标显示尺寸 = 18（源 36，0.5×）",
+		is_equal_approx(UnitView.STATUS_ICON_SIZE, 18.0))
+	_check("四个图标素材都存在",
+		ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD)
+		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED)
+		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_FLEEING)
+		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_STUN))
+
+	var view: UnitView = UnitView.new()
+	get_root().add_child(view)
+	var unit: UnitState = UnitState.new()
+	unit.setup(98, UnitState.Side.PLAYER, ConfigLoader.read_json("res://data/units/layla.json"))
+	view.configure(unit, Color.WHITE)
+	_check("健康单位没有状态图标", view.status_icon_paths().is_empty())
+
+	# 倒地
+	unit.enter_downed(4)
+	var downed_icons: PackedStringArray = view.status_icon_paths()
+	_check("倒地 -> 显示 pawnisdown", downed_icons.has(
+		UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED))
+	_check("倒地图标纹理真的加载出来",
+		view.icon_texture(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED) != null)
+
+	# 眩晕：由 Hediff 推导（本项目 Hediff id 约定），不是独立的布尔状态
+	var stun_unit: UnitState = UnitState.new()
+	stun_unit.setup(97, UnitState.Side.ENEMY, ConfigLoader.read_json("res://data/units/layla.json"))
+	view.configure(stun_unit, Color.WHITE)
+	_check("没有眩晕 Hediff 时不是眩晕", not view.is_stunned())
+	stun_unit.apply_hediff(HediffDefinition.from_dict({"id": UnitView.STUN_HEDIFF_ID, "duration_turns": 2}))
+	_check("挂上 stun Hediff -> is_stunned", view.is_stunned())
+	_check("眩晕 -> 显示 stun 图标",
+		view.status_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_STUN))
+
+	# 阵亡
+	var dead_unit: UnitState = UnitState.new()
+	dead_unit.setup(96, UnitState.Side.ENEMY, ConfigLoader.read_json("res://data/units/layla.json"))
+	dead_unit.apply_damage(9999.0)
+	view.configure(dead_unit, Color.WHITE)
+	_check("阵亡 -> 显示 pawnisdead",
+		view.status_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
+	_check("阵亡仍能刷新（不崩）", view.hp_text().contains("/"))
+
+	# 兜底：素材路径不存在时返回 null，但语义路径照旧给出来（_draw 会画自绘符号）
+	_check("不存在的图标 -> 纹理为 null（走自绘兜底）",
+		view.icon_texture(UnitView.STATUS_ICON_DIR + "__nope__.png") == null)
+	view.queue_free()
 
 
 func _check(label: String, condition: bool) -> void:

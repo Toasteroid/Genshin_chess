@@ -11,5 +11,6 @@
   "ammo_cap": 30,
   "burst": 3,
   "accuracy_profile": [],
+  "projectile": "res://assets/projectile/bullet_small.png",
   "effects": []
 }

@@ -53,7 +53,80 @@ func _run() -> void:
 	if f != null:
 		_test_battle_over_banner(f)
 
+	# UI-18 / UI-19 的**接线**：纯函数套件全绿也盖不住「没接上」
+	var g = await _spawn()
+	if g != null:
+		_test_projectile_and_status_wiring(g)
+
 	_finish()
+
+
+## UI-18（子弹贴图）+ UI-19（状态图标）的接线回归。
+## 断言的是「武器定义里的素材 -> 预判 -> 表现层真的用上了」这条链，而不是函数单独能跑。
+func _test_projectile_and_status_wiring(scene) -> void:
+	var actor: UnitState = null
+	var enemy: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.PLAYER and actor == null:
+			actor = unit
+		if unit.side == UnitState.Side.ENEMY and enemy == null:
+			enemy = unit
+	_check("场景里找得到敌我各单位", actor != null and enemy != null)
+	if actor == null or enemy == null:
+		return
+
+	# ---- UI-18：远程武器必须带出弹道素材，并且表现层真的把子弹打出来
+	var weapon: WeaponState = scene.scenario.main_weapon_of(actor.unit_id)
+	var preview: AttackPreview = AttackPreview.compute(
+		actor, enemy, weapon, scene.grid, scene.balance)
+	_check("预判摊出了弹道素材（%s）" % preview.projectile_path,
+		not preview.projectile_path.is_empty())
+	var before: int = scene.fx.projectile_count()
+	scene.presenter._fire_projectile(preview,
+		scene.grid.get_cell_of(actor.unit_id), scene.grid.get_cell_of(enemy.unit_id))
+	_check("开火时真的发射了子弹", scene.fx.projectile_count() == before + 1)
+	_check("用的就是武器定义里的素材（%s）" % scene.fx.last_projectile_path(),
+		scene.fx.last_projectile_path() == preview.projectile_path)
+	scene.fx.clear_projectiles()
+
+	# 反例：近战武器**不该**有弹道（否则贴脸会飞出一颗子弹）
+	var melee_actor: UnitState = null
+	var melee_weapon: WeaponState = null
+	for unit: UnitState in scene.scenario.units:
+		var w: WeaponState = scene.scenario.main_weapon_of(unit.unit_id)
+		if w != null and w.definition != null and w.definition.is_melee():
+			melee_actor = unit
+			melee_weapon = w
+			break
+	_check("场景里有一把近战武器（反例前提）", melee_actor != null)
+	if melee_actor != null:
+		var melee_preview: AttackPreview = AttackPreview.compute(
+			melee_actor, enemy, melee_weapon, scene.grid, scene.balance)
+		var melee_before: int = scene.fx.projectile_count()
+		scene.presenter._fire_projectile(melee_preview,
+			scene.grid.get_cell_of(melee_actor.unit_id), scene.grid.get_cell_of(enemy.unit_id))
+		_check("近战不出弹道", scene.fx.projectile_count() == melee_before)
+
+	# ---- UI-19：状态图标必须接到**真单位**上
+	# 注意 R-15：敌方 HP 归零是直接死亡，只有我方会倒地 —— 两条分支分别验。
+	var enemy_view: UnitView = scene.unit_views.view_of(enemy.unit_id)
+	_check("敌方单位有棋盘视图", enemy_view != null)
+	if enemy_view != null:
+		_check("健康时没有状态图标", enemy_view.status_icon_paths().is_empty())
+		enemy.apply_damage(9999.0)
+		enemy_view.refresh()
+		_check("敌方阵亡后视图带 pawnisdead 图标（%s）" % str(enemy_view.status_icon_paths()),
+			enemy_view.status_icon_paths().has(
+				UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
+
+	var player_view: UnitView = scene.unit_views.view_of(actor.unit_id)
+	_check("我方单位有棋盘视图", player_view != null)
+	if player_view != null:
+		actor.enter_downed(4)
+		player_view.refresh()
+		_check("我方倒地后视图带 pawnisdown 图标（%s）" % str(player_view.status_icon_paths()),
+			player_view.status_icon_paths().has(
+				UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED))
 
 
 ## 用户 2026-11-22 报：我方/敌方全部倒地后，界面看不到 victory / defeat。

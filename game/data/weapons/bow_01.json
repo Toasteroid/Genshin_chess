@@ -11,6 +11,7 @@
   "ammo_cap": 6,
   "burst": 1,
   "accuracy_profile": [],
+  "projectile": "res://assets/projectile/arrow_small.png",
   "effects": [
     { "kind": "combo" }
   ]

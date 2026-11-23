@@ -16,5 +16,6 @@
     { "max_distance": 3, "multiplier": 0.85 },
     { "max_distance": 4, "multiplier": 1.00 }
   ],
+  "projectile": "res://assets/projectile/bullet_big.png",
   "effects": []
 }

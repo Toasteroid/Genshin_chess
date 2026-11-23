@@ -30,6 +30,9 @@ var ammo_cap: int = 0
 var burst: int = 1
 var accuracy_profile: Array = []
 var effects: Array = []
+## UI-18：这一枪飞出去的子弹长什么样（res://assets/projectile/*.png）。
+## 空字符串 = 不画弹道（近战/无需弹道的武器）。表现层只读这个字段，不自己猜。
+var projectile: String = ""
 
 
 static func from_dict(data: Dictionary) -> WeaponDefinition:
@@ -46,6 +49,7 @@ static func from_dict(data: Dictionary) -> WeaponDefinition:
 	weapon.burst = maxi(1, int(data.get("burst", 1)))
 	weapon.accuracy_profile = (data.get("accuracy_profile", []) as Array).duplicate()
 	weapon.effects = (data.get("effects", []) as Array).duplicate()
+	weapon.projectile = str(data.get("projectile", ""))
 	return weapon
 
 

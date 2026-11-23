@@ -10,6 +10,24 @@ const BAR_WIDTH: float = 26.0
 const BAR_HEIGHT: float = 4.0
 const BAR_OFFSET: float = 16.0
 
+## ---- UI-19 状态指示器 ----
+## 源素材 36×36（`assets/ui/button/*.png`），棋盘上显示 18（0.5×）：
+## 画到 36 会盖住半个格子，也比单位本身（半径 11）还大。
+const STATUS_ICON_DIR: String = "res://assets/ui/button/"
+const STATUS_ICON_SIZE: float = 18.0
+const STATUS_ICON_GAP: float = 2.0
+## 图标排在单位**右侧**、竖直居中：不和头顶血条/血量数字抢位置
+const STATUS_ICON_OFFSET_X: float = RADIUS + 5.0
+## 眩晕是 Hediff 推导出来的（本项目 Hediff id 约定），不是独立布尔状态
+const STUN_HEDIFF_ID: String = "stun"
+const ICON_DEAD: String = "pawnisdead.png"
+const ICON_DOWNED: String = "pawnisdown.png"
+const ICON_FLEEING: String = "pawnisfleeing.png"
+const ICON_STUN: String = "stun.png"
+## 图标底片：素材是红/黄/灰的**细字形**（红叉、黄叹号、灰 STUN 字样），
+## 直接压在浅灰掩体/沙地上会糊掉 —— 和准星一样垫一层暗底（`ENEMY_AIM_SHADOW_*` 同款思路）。
+const STATUS_ICON_BACKDROP: Color = Color(0.06, 0.07, 0.10, 0.72)
+
 var unit: UnitState = null
 var side_color: Color = Color.WHITE
 
@@ -20,6 +38,8 @@ var _tween: Tween = null
 ## 位移的**目标**位置（不是当前位置）。仍在补间时它已经等于终点，
 ## 外部据此判断「要不要再发一次移动」，避免每帧新建 tween。
 var _target: Vector2 = Vector2.ZERO
+## 状态图标纹理缓存（同一张图只 load 一次；缺失记 null，_draw 里走自绘兜底）
+var _icon_cache: Dictionary = {}
 
 
 func configure(p_unit: UnitState, p_color: Color) -> void:
@@ -52,6 +72,41 @@ func target_position() -> Vector2:
 	return _target
 
 
+## ---- UI-19：当前该显示哪些状态指示器 ----
+## 返回**素材路径**（不是纹理）：让「该显示什么」变成可断言的纯数据，
+## `_draw` 再去取纹理，取不到就画自绘兜底符号。
+## 顺序固定「阵亡 → 倒地 → 撤离 → 眩晕」，保证同时出现多个时画面稳定。
+func status_icon_paths() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if unit == null:
+		return out
+	if unit.is_dead():
+		out.append(STATUS_ICON_DIR + ICON_DEAD)
+	if unit.is_downed():
+		out.append(STATUS_ICON_DIR + ICON_DOWNED)
+	if unit.is_retreating():
+		out.append(STATUS_ICON_DIR + ICON_FLEEING)
+	if is_stunned():
+		out.append(STATUS_ICON_DIR + ICON_STUN)
+	return out
+
+
+## 是否处于眩晕（由 Hediff 推导，禁止另立布尔状态）。
+func is_stunned() -> bool:
+	return unit != null and unit.has_hediff(STUN_HEDIFF_ID)
+
+
+## 取图标纹理（带缓存）。素材不存在时返回 null，调用方画兜底符号。
+func icon_texture(path: String) -> Texture2D:
+	if _icon_cache.has(path):
+		return _icon_cache[path] as Texture2D
+	var texture: Texture2D = null
+	if ResourceLoader.exists(path):
+		texture = load(path) as Texture2D
+	_icon_cache[path] = texture
+	return texture
+
+
 ## 是否正在播走位补间。
 func is_moving() -> bool:
 	return _tween != null and _tween.is_valid() and _tween.is_running()
@@ -75,10 +130,13 @@ func _draw() -> void:
 	if unit == null:
 		return
 	if unit.is_dead():
-		# 阵亡：只留一个暗色叉号
-		var d: float = RADIUS * 0.8
-		draw_line(Vector2(-d, -d), Vector2(d, d), Color(0.5, 0.2, 0.2, 0.9), 2.0)
-		draw_line(Vector2(-d, d), Vector2(d, -d), Color(0.5, 0.2, 0.2, 0.9), 2.0)
+		# 阵亡：**优先用素材图标**；只有素材缺失时才退回自绘叉号
+		# （两者都画会出现「单位身上一个叉、旁边又一个叉」）
+		if icon_texture(STATUS_ICON_DIR + ICON_DEAD) == null:
+			var d: float = RADIUS * 0.8
+			draw_line(Vector2(-d, -d), Vector2(d, d), Color(0.5, 0.2, 0.2, 0.9), 2.0)
+			draw_line(Vector2(-d, d), Vector2(d, -d), Color(0.5, 0.2, 0.2, 0.9), 2.0)
+		_draw_status_icons()
 		return
 
 	var body: Color = side_color
@@ -94,6 +152,7 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, RADIUS + 4.0, 0.0, TAU, 24, Color(0.4, 0.75, 1.0, 0.9), 2.0)
 
 	if unit.is_downed() or unit.is_retreating():
+		_draw_status_icons()
 		return
 
 	# 血条
@@ -116,6 +175,58 @@ func _draw() -> void:
 		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
 		draw_string(font, Vector2(-text_size.x * 0.5, BAR_OFFSET + 14.0), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.92, 0.93, 0.96, 0.95))
+
+	_draw_status_icons()
+
+
+## UI-19：在单位右侧画一行状态图标（阵亡/倒地/撤离/眩晕）。
+## 素材缺失时画自绘兜底符号 —— 图标是**增量装饰**，不许因为素材没导入就变成空白。
+func _draw_status_icons() -> void:
+	var paths: PackedStringArray = status_icon_paths()
+	if paths.is_empty():
+		return
+	var index: int = 0
+	for path: String in paths:
+		var x: float = STATUS_ICON_OFFSET_X + float(index) * (STATUS_ICON_SIZE + STATUS_ICON_GAP)
+		var rect: Rect2 = Rect2(
+			Vector2(x, -STATUS_ICON_SIZE * 0.5),
+			Vector2(STATUS_ICON_SIZE, STATUS_ICON_SIZE))
+		var texture: Texture2D = icon_texture(path)
+		if texture != null:
+			draw_circle(Vector2(x + STATUS_ICON_SIZE * 0.5, 0.0),
+				STATUS_ICON_SIZE * 0.62, STATUS_ICON_BACKDROP)
+			draw_texture_rect(texture, rect, false)
+		else:
+			_draw_status_fallback(path, rect)
+		index += 1
+
+
+## 素材缺失时的兜底符号（与 _draw 里原有的自绘语义保持一致）。
+func _draw_status_fallback(path: String, rect: Rect2) -> void:
+	var color: Color = Color(0.72, 0.68, 0.66, 0.9)   # 倒地灰
+	if path.ends_with(ICON_DEAD):
+		color = Color(0.75, 0.25, 0.25, 0.9)
+	elif path.ends_with(ICON_FLEEING):
+		color = Color(0.55, 0.55, 0.62, 0.9)
+	elif path.ends_with(ICON_STUN):
+		color = Color(0.95, 0.80, 0.35, 0.9)
+	draw_rect(rect, Color(0.06, 0.07, 0.10, 0.78))
+	draw_rect(rect, color, false, 1.5)
+	var font: Font = ThemeDB.fallback_font
+	if font == null:
+		return
+	var mark: String = "×"
+	if path.ends_with(ICON_DOWNED):
+		mark = "↓"
+	elif path.ends_with(ICON_FLEEING):
+		mark = "»"
+	elif path.ends_with(ICON_STUN):
+		mark = "!"
+	var size: Vector2 = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+	draw_string(font,
+		Vector2(rect.position.x + (rect.size.x - size.x) * 0.5,
+			rect.position.y + rect.size.y * 0.5 + 4.0),
+		mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 
 
 ## 血条旁显示的文字（同时供测试断言 —— 让「画面有没有更新」变成可验证的）。

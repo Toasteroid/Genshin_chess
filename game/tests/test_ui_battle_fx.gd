@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_test_lifetime()
 	_test_cap()
 	_test_enemy_aim()
+	_test_projectile()
 	_fx.queue_free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -120,6 +121,63 @@ func _test_enemy_aim() -> void:
 		player_markers == 1)
 	_fx.clear_enemy_aim()
 	_check("再清一次也不残留", not _fx.has_enemy_aim())
+
+
+## UI-18：子弹贴图。要点是「三层降级」与「飞完自动清理」，以及尺寸/时长常量。
+func _test_projectile() -> void:
+	_fx.clear_projectiles()
+	_check("初始没有在飞的子弹", _fx.projectile_count() == 0)
+	# ---- 降级 1：近战/无弹道（路径为空）
+	_check("路径为空不发射（近战）",
+		not _fx.spawn_projectile(Vector2.ZERO, Vector2(100, 0), ""))
+	# ---- 降级 2：素材不存在
+	_check("素材不存在不发射",
+		not _fx.spawn_projectile(Vector2.ZERO, Vector2(100, 0),
+			"res://assets/projectile/__does_not_exist__.png"))
+	_check("降级时不留残余子弹", _fx.projectile_count() == 0)
+
+	# ---- 正常发射
+	var arrow: String = "res://assets/projectile/arrow_small.png"
+	_check("弹道素材存在（%s）" % arrow, ResourceLoader.exists(arrow))
+	_check("发射成功", _fx.spawn_projectile(Vector2(0, 0), Vector2(200, 0), arrow))
+	_check("在飞子弹数 = 1", _fx.projectile_count() == 1)
+	_check("记住最近一次素材", _fx.last_projectile_path() == arrow)
+	var flying: BattleFx.Projectile = null
+	for child: Node in _fx.get_children():
+		if child is BattleFx.Projectile:
+			flying = child
+	_check("子弹节点挂在 Fx 层", flying != null)
+	if flying == null:
+		return
+	_check("起点就是发射点", flying.position.distance_to(Vector2(0, 0)) < 0.5)
+
+	# ---- 飞到一半：位置在两端之间（tick 驱动，不 await）
+	_fx.tick(BattleFx.PROJECTILE_MAX_DURATION * 0.5)
+	_check("飞到一半时 x 在 0~200 之间（%.1f）" % flying.position.x,
+		flying.position.x > 0.0 and flying.position.x < 200.0)
+	_check("朝向与飞行方向一致（rotation≈0）", absf(flying.rotation) < 0.01)
+
+	# ---- 飞完自动清理
+	_fx.tick(1.0)
+	_check("飞完后自动清理", _fx.projectile_count() == 0)
+
+	# ---- 常量（源素材 32×32、格子 32；显示 18 才不会盖住整格）
+	_check("子弹显示尺寸 = 22（源 32，约 0.69×，不盖满格子）",
+		is_equal_approx(BattleFx.PROJECTILE_SIZE, 22.0))
+	_check("飞行时长夹在 [0.06, 0.20]",
+		is_equal_approx(BattleFx.PROJECTILE_MIN_DURATION, 0.06)
+		and is_equal_approx(BattleFx.PROJECTILE_MAX_DURATION, 0.20))
+
+	# ---- 远距离也不许飞太久（时长上限生效）
+	_fx.spawn_projectile(Vector2.ZERO, Vector2(2000, 0), arrow)
+	var far: BattleFx.Projectile = null
+	for child: Node in _fx.get_children():
+		if child is BattleFx.Projectile:
+			far = child
+	_check("远射时长被夹到上限",
+		far != null and is_equal_approx(far.duration, BattleFx.PROJECTILE_MAX_DURATION))
+	_fx.clear_projectiles()
+	_check("clear_projectiles 清干净", _fx.projectile_count() == 0)
 
 
 func _check(label: String, condition: bool) -> void:

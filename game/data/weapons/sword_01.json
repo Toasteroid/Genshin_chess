@@ -11,5 +11,6 @@
   "ammo_cap": 0,
   "burst": 1,
   "accuracy_profile": [],
+  "projectile": "",
   "effects": []
 }

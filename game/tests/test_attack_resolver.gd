@@ -80,6 +80,20 @@ func _test_weapon_definitions() -> void:
 	_check("剑 无限弹药", sword.has_infinite_ammo())
 	_check("剑 max_range = 1", sword.max_range == 1)
 
+	# ---- UI-18：弹道素材由**武器定义**给（表现层不自己猜），并且文件必须真的存在
+	_check("弓 带弹道素材（%s）" % bow.projectile,
+		bow.projectile.ends_with("arrow_small.png"))
+	_check("步枪 带弹道素材（%s）" % rifle.projectile,
+		rifle.projectile.ends_with("bullet_small.png"))
+	_check("狙击枪 带弹道素材（%s）" % sniper.projectile,
+		sniper.projectile.ends_with("bullet_big.png"))
+	_check("近战不配弹道素材（空字符串）", sword.projectile.is_empty())
+	var all_projectiles_exist: bool = true
+	for weapon: WeaponDefinition in [bow, rifle, sniper]:
+		if not ResourceLoader.exists(weapon.projectile):
+			all_projectiles_exist = false
+	_check("三把远程武器的弹道素材都真实存在", all_projectiles_exist)
+
 
 # ---------------------------------------------------------------- 弹药
 

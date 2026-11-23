@@ -47,6 +47,8 @@ var target_judgement_cell: Vector2i = Vector2i(-1, -1)
 var weapon_name: String = ""
 var weapon_max_range: int = 0
 var weapon_is_melee: bool = false
+## UI-18：本枪的子弹贴图（来自武器定义；空 = 近战或无弹道）
+var projectile_path: String = ""
 ## 两个**实际站位**之间的欧氏距离（判定位置可能不同，这里只用于显示）
 var grid_distance: int = 0
 
@@ -112,6 +114,7 @@ static func compute(
 		out.weapon_name = weapon.definition.display_name
 		out.weapon_max_range = weapon.definition.max_range
 		out.weapon_is_melee = weapon.definition.is_melee()
+		out.projectile_path = weapon.definition.projectile
 	out.judgement_cell = preview.attacker_cell
 	out.used_peek = preview.attacker_peeked
 	out.target_peeking = preview.defender_peeked

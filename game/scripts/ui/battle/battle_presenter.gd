@@ -197,10 +197,12 @@ func present_player_shot(target: UnitState, preview: AttackPreview = null) -> vo
 			hud.board_view.set_peek_arrow(attacker_cell, line_from)
 		host._log_step("player_aim_line")
 		board.warn_if_legal_shot_shows_blocked(preview, line_from, line_to)
-	# ③ 剩余停留
+	# ③ 剩余停留（子弹在停留结束时才飞，见 ③.5）
 	var remain: float = host.player_shot_seconds - delay
 	if remain > 0.0:
 		await host.get_tree().create_timer(remain).timeout
+	# ③.5 停留结束，子弹飞出（UI-18）：从判定格飞向判定格，与瞄准线完全同源
+	_fire_projectile(preview, line_from, line_to)
 	# ④ 收干净再提交，避免虚线残留
 	if hud.fx != null:
 		hud.fx.clear_enemy_aim()
@@ -251,10 +253,12 @@ func present_enemy_shot() -> void:
 			hud.board_view.set_peek_arrow(attacker_cell, line_from)
 		host._log_step("enemy_aim_line")
 		board.warn_if_legal_shot_shows_blocked(enemy_preview, line_from, line_to)
-	# ③ 剩余时间：让准星与虚线一起停留，够看清
+	# ③ 剩余时间：让准星与虚线一起停留，够看清（子弹见 ③.5）
 	var remain: float = host.enemy_aim_seconds - delay
 	if remain > 0.0:
 		await host.get_tree().create_timer(remain).timeout
+	# ③.5 子弹飞出（UI-18）：敌我同款
+	_fire_projectile(enemy_preview, line_from, line_to)
 	# ④ 收干净再结算（否则虚线会残留到下一段表现里）
 	if hud.fx != null:
 		hud.fx.clear_enemy_aim()
@@ -262,6 +266,20 @@ func present_enemy_shot() -> void:
 	# 同上：敌方开火的动作线（含探身箭头）也要收干净
 	board.set_peek_arrow(null)
 	host._log_step("enemy_aim_clear")
+
+
+## UI-18：把武器定义里的弹道素材打出去。
+## 素材为空（近战/无需弹道）或缺失时静默跳过 —— 表现层必须能优雅降级。
+func _fire_projectile(preview: AttackPreview, from_cell: Vector2i, to_cell: Vector2i) -> void:
+	if hud.fx == null or preview == null:
+		return
+	if preview.is_melee or preview.projectile_path.is_empty():
+		return
+	if from_cell == BoardInteraction.OUT_OF_BOUNDS or to_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return
+	hud.fx.spawn_projectile(
+		BoardInteraction.cell_center(from_cell), BoardInteraction.cell_center(to_cell),
+		preview.projectile_path)
 
 
 ## 敌方那一枪结算完后调用：没打中（或 0 伤害）就补一个 MISS，
