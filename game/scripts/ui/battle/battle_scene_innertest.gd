@@ -75,6 +75,8 @@ var enemy_aim_line_delay: float = 0.5
 var player_shot_seconds: float = 1.6
 ## T-106：逐发飘字之间的间隔（三连发依次跳出来）。pacing_enabled=false 时不等待。
 var shot_popup_seconds: float = 0.12
+## 监视触发时的「准星 + 虚线」停留时间（用户 2026-11-24：监视开火必须看得见）
+var overwatch_popup_seconds: float = 0.25
 var player_shot_line_delay: float = 0.5
 ## 表现节奏总开关：
 ##   true  = 有动画（走位补间播完才继续、敌方开火前有准星与虚线）

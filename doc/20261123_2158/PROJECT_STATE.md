@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：52 个（全部为 -s 脚本套件）
-断言总数：2784 项，全部通过
+测试套件：53 个（全部为 -s 脚本套件）
+断言总数：2804 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
-测试脚本：52 个（+ tests/support/ 共享辅助）
+测试脚本：53 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：30 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / reactions 2 / **equipments 3**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,14 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **监视「莫名其妙自动取消」查明并修复（2026-11-24 用户实机报）**：实测真相是**监视确实开了枪**
+> （3 发齐射，全打空 `dmg=0`），但当时监视射击**没有任何「谁在打谁」的表现、也没有开火日志**，
+> 于是玩家看到的就是「圈没了、什么都没发生」。修法见 **A-39 / ARCHITECTURE §13**：
+> 触发先发 `OVERWATCH_TRIGGERED`（这个 Kind 以前**没人发**）→ 表现层画准星 + 虚线 + HUD 文案（时长可配）→
+> 逐发飘字；监视齐射与普通开火共用同一份 `VolleyReport` 日志；**结算被拒时不再吃掉监视**（改为告警 + 事件保留）。
+> 新套件 `test_overwatch_scene`（20 项端到端）钉住：开监视生效 / **别的单位回合不清我的监视** /
+> 门禁放行 -> 真结算 -> 耗弹 -> 清空 -> 事件齐全。
 >
 > **治疗目标选择 + AI 用绷带（2026-11-24，用户口径）**：绷带不再默认自疗 ——
 > 玩家点按钮后进入 `SelectionState.Mode.HEAL_TARGET`，**点谁治谁**（友方或自己；点敌人明确提示「不能治疗敌人」）；

@@ -147,6 +147,23 @@ func play_events() -> void:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
 				host._remove_gone_unit(event.unit_id)
 				host._refresh_view(event.unit_id)
+			BattleEvent.Kind.OVERWATCH_TRIGGERED:
+				# 监视开火**必须看得见**：用户 2026-11-24 报「监视莫名其妙取消、而且没开火」——
+				# 真相是它开了枪但全打空，而且当时没有任何「谁在打谁」的表现，于是看起来像没发生。
+				var shooter: UnitState = scenario.unit_by_id(event.unit_id)
+				var target: UnitState = scenario.unit_by_id(event.other_id)
+				if shooter != null and target != null and hud.fx != null:
+					var target_pos: Vector2 = host._world_pos_of(target.unit_id)
+					if shooter.side == UnitState.Side.PLAYER:
+						hud.fx.show_player_aim(target_pos)
+					else:
+						hud.fx.show_enemy_aim(target_pos)
+					board.set_aim_line(
+						grid.get_cell_of(shooter.unit_id), grid.get_cell_of(target.unit_id))
+				host._log_step("overwatch_triggered")
+				host._set_hud("监视触发：u%d 对 u%d 开火" % [event.unit_id, event.other_id])
+				if host.pacing_enabled and host.overwatch_popup_seconds > 0.0:
+					await host.get_tree().create_timer(host.overwatch_popup_seconds).timeout
 			BattleEvent.Kind.SHOT_RESOLVED:
 				# T-106：一发一条飘字，**依次**跳（三连发 -> -4 / MISS / -6），不是合计一个数
 				host._refresh_view(event.unit_id)

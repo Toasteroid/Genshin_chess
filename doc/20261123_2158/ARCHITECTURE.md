@@ -235,7 +235,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 52 个文件 | headless 断言套件（2784 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 53 个文件 | headless 断言套件（2804 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -582,3 +582,20 @@ AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及�
 验收：`tests/test_equipment.gd`（42 项）—— 装备表、护具折算与来源登记、授予与次数、
 技能栏可用性（满血拒绝 / 用完变灰「技能已耗尽：不可用」）、HealAction（+2 夹上限 / 1 AP 不结束回合 /
 拒绝不产生副作用 / 倒地目标不能奶）、次数与装备的存档往返。
+
+---
+
+## 13. 回合外行为的可观测性（A-39）
+
+回合外行动（监视是这个机制的唯一实现，以后还会有借机攻击、矛墙反击、结阵…）**不能静默生效**：
+
+| 层 | 必须做的事 |
+|---|---|
+| 逻辑层 | 触发时发 `OVERWATCH_TRIGGERED`（先）→ 结算 → 逐发 `SHOT_RESOLVED`；用同一个 `VolleyReport` 打日志；**结算被拒时不吃掉资源**，而是 `push_warning` + 发 `rejected:*` 事件 |
+| 表现层 | 准星（按施放者阵营选图标）+ 瞄准虚线 + 逐发飘字 + HUD 文字；停留时长可配 |
+| 测试 | 端到端断言「按钮 -> 生效 -> 别的单位回合不清 -> 触发 -> 真的耗弹/结算 -> 清空 -> 事件齐全」 |
+
+为什么写死这条：**监视是回合外机制的第一个实现**。它「看起来没生效」时，如果开发者也查不出来，
+后面每一种反应技能都会重复同一个坑（用户原话：「这个如果做不好，以后的技能根本没法做」）。
+
+验收：`tests/test_overwatch_scene.gd`（20 项）。

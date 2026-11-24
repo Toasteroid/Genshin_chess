@@ -141,6 +141,11 @@ class OverwatchAttackAction extends BattleAction:
 			# 以前硬编码 true，等于给每个移动者凭空造一个探身格（R-47 只适用于监视者本人）：
 			# 目标躲在自己掩体后也会被判成「探出身来」，从而被隔墙打中。
 			# 监视者自己的探身由 CombatPeek.resolve_positions 的攻击方一侧负责（R-46）。
+			# 触发先广播出去：表现层要据此画「谁在打谁」的准星/虚线（否则监视看起来像「什么都没发生」）
+			if module.events != null:
+				module.events.append(BattleEvent.make(
+					BattleEvent.Kind.OVERWATCH_TRIGGERED,
+					module.shooter.unit_id, mover.unit_id, 0.0, "overwatch"))
 			result = AttackResolver.resolve_volley(
 				module.shooter,
 				mover,
@@ -153,9 +158,27 @@ class OverwatchAttackAction extends BattleAction:
 				module.rng,
 				false   # 监视射击不触发连击（已确认）
 			)
+			# 与普通开火同款的可读日志：用户 2026-11-24 报「监视莫名其妙没了」，
+			# 没有这行日志就没法判断是「没触发」还是「触发了但打空」。
+			if AttackAction.verbose and result.chain != null:
+				for line: String in VolleyReport.format_volley(
+						result.chain, result, module.shooter, mover):
+					print(line)
+			if not result.rejected_reason.is_empty():
+				# 门禁放行、结算却拒绝 = 门禁与结算不一致（A-37）。这时候**不能**把监视吃掉：
+				# 那会让「监视没了却没开火」变成一个查不出来的黑箱。
+				push_warning("[监视] u%d -> u%d 结算被拒：%s（监视保留）" % [
+					module.shooter.unit_id, mover.unit_id, result.rejected_reason])
+				if module.events != null:
+					module.events.append(BattleEvent.make(
+						BattleEvent.Kind.ACTION_PERFORMED, module.shooter.unit_id, mover.unit_id,
+						0.0, "rejected:overwatch:" + result.rejected_reason))
+				module.results.append(result)
+				complete()
+				return null
 			# T-106：逐发事件（监视路径也要逐发跳字）
 			VolleyEvents.emit(result, module.shooter, mover, module.events)
-			# 监视是一次性资源：触发后立刻结束
+			# 监视是一次性资源：**真的打出这一枪之后**才结束（R-32）
 			module.shooter.set_on_overwatch(false)
 			module.consume_ap()
 			module.results.append(result)
