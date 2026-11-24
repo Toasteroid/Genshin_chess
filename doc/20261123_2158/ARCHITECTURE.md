@@ -233,9 +233,9 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
 | `scripts/core/` | 34 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
-| `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
+| `scripts/ui/` | 既有 8 个 + `ui/battle/` **39 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 54 个文件 | headless 断言套件（2840 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 57 个文件 | headless 断言套件（2904 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -392,7 +392,8 @@ ui/battle/tilemap_board_builder  ──►  shared/asset_declarations（只读�
 | `BattleHud` | `ui/battle/` | **地图级通用**：三栏 + 行动轴 + 横幅 + 技能栏 + 悔棋按钮的建与刷新 | 不认识规则、不改状态、不 await（TECH-01 抽出） |
 | `BattleUnitViews` | `ui/battle/` | **地图级通用**：单位视图创建 / 位置同步（唯一 await 入口）/ 离场与 `>>` 标记 | 不改逻辑状态；视图表由宿主持有（TECH-01 抽出） |
 | `BattleBoardPresenter` | `ui/battle/` | **地图级通用**：选中 / 范围 / 瞄准虚线 / 探身箭头 + 「红段 ⇔ 不合法」不变量自检 | 不算公式、不改状态（TECH-01 抽出） |
-| `BattlePresenter` | `ui/battle/` | **地图级通用**：推进循环 + 事件播放 + 开火时间轴（**全项目 await 集中点**） | 不决策、不改状态（TECH-01 抽出） |
+| `BattleDriver` | `ui/battle/` | **唯一推进者（S1 / A-43）**：`kick()` 单飞，已在跑只登记补跑；`is_running()` 是对外只读真值 | 不含规则、不改状态；`advance_busy` 只是它的只读镜像 |
+| `BattlePresenter` | `ui/battle/` | **地图级通用**：推进一轮（`advance_once`）+ 事件播放 + 开火时间轴（**全项目 await 集中点**） | 不决策、不改状态；不自己做并行保护（那是 driver 的职责） |
 | `BattleIntents` | `ui/battle/` | **地图级通用**：点击 / 技能分发 / 意图→`BattleAction` / 协助撤退 / 输入路由 | 不算公式、不直接改状态（TECH-01 抽出） |
 | `BattleUndoController` | `ui/battle/` | **地图级通用**：悔棋（只留一步、位置与 AP 一起还原） | 不直接改 GridState（走 `MoveCommit.build_undo`）（TECH-01 抽出） |
 
@@ -628,3 +629,29 @@ AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及�
 | **结束回合是一次性意图**：过渡期间的点击忽略，且丢弃已排队的行动 | 双击不能连吃两个回合；结束回合不能把这一发留给下一个单位 |
 
 验收：`tests/test_end_turn_flow.gd`（16 项）。
+
+---
+
+## 15. 推进层结构（A-43，S1 落地）
+
+```
+玩家点击 / 技能 / 结束回合 / 场景进场 / AI 行动
+        │  （只改状态：PlayerActionSource / AiDriver）
+        ▼
+   BattleDriver.kick()             ← 唯一入口（单飞；已在跑就登记补跑）
+        │
+        ▼
+   BattlePresenter.advance_once()  ← 只负责「跑一轮：跑到等输入为止」
+        │  session.advance() / play_events() / begin_player_turn()
+        ▼
+   等待输入（scene.input_unit_id = 谁在等）
+```
+
+| 规则 | 说明 |
+|---|---|
+| 单一入口 | 任何代码不得直接 `await` 推进；只能 `kick()` / `kick_and_wait()` |
+| 只读镜像 | `scene.advance_busy` 只读；写用 `driver.force_busy_for_test()` |
+| 请求归属 | 玩家意图绑定到「界面正在等输入的单位」，不绑 `session.current_unit()` |
+| 冻结期 | S0/S1 期间禁止新功能；行为不变（同 seed 同结果） |
+
+S0 护栏：`test_ui_structure`（31 项，UI 结构不变量）、`test_pacing_timing`（20 项，真实节奏）、`test_battle_driver`（10 项）。

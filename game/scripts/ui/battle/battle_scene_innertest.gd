@@ -169,6 +169,10 @@ func _ready() -> void:
 	board = BattleBoardPresenter.new()
 	board.setup(self, board_view, grid, selection, scenario, session, balance, pathfinder)
 	presenter = BattlePresenter.new()
+	driver = BattleDriver.new()
+	driver.setup(
+		func() -> void: await presenter.advance_once(),
+		func() -> void: await get_tree().process_frame)
 	presenter.setup(self, session, scenario, grid, balance, selection,
 		player_source, ai_source, board, hud, unit_views)
 	# ⑥ 玩家意图翻译器（点击 / 技能 / 结束回合 / 悔棋）
@@ -219,7 +223,16 @@ func _refresh_undo_button() -> void: hud.refresh_undo_button(can_undo(), undo_bl
 # ---------------------------------------------------------------- 推进（表现层驱动）
 
 ## 推进循环是否正在跑（测试需要等它停下来，避免手动调表现层的用例被插队）。
-var advance_busy: bool = false
+## **界面当前正在等输入的那个单位**（-1 = 没有在等）。
+## 玩家点「结束回合」时绑定到它，而不是 session.current_unit()：
+## 过渡动画期间逻辑可能已经切到下一个单位了，但画面上玩家看到的还是这个单位。
+var input_unit_id: int = -1
+## 推进的唯一入口（A-43）：谁想推进都只调 scene._advance_until_player_turn()，它转给 driver.kick()
+var driver: BattleDriver = null
+## 只读镜像：推进是否正在跑（UI / 测试读取；**不再可写**，写请用 driver.force_busy_for_test）
+var advance_busy: bool:
+	get:
+		return driver != null and driver.is_running()
 ## 进场是否自动开跑推进循环。测试要「手动驱动表现层」时置 false，
 ## 否则场景自己的推进会插进来，污染展示顺序（踩过一次）。
 var auto_advance: bool = true
@@ -227,7 +240,7 @@ var auto_advance: bool = true
 
 ## 一直推进到「轮到某个我方单位且等输入」为止。
 ## 实现在 battle_presenter.gd（TECH-01）：**全项目唯一集中 await 的地方**（A-05）。
-func _advance_until_player_turn() -> void: await presenter.advance_until_player_turn()
+func _advance_until_player_turn() -> void: await driver.kick_and_wait()
 
 
 ## 事件播放 / 开火时间轴 / 我方回合开始：全部在 battle_presenter.gd。

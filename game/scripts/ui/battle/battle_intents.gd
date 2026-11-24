@@ -135,6 +135,9 @@ func show_attack_preview(enemy: UnitState) -> void:
 	print("[Innertest] 预判 u%d -> u%d：%s" % [actor.unit_id, enemy.unit_id, ", ".join(lines)])
 
 
+## 上一次结束的是哪个单位（防抖只对「同一个单位」生效）
+
+
 ## 确认开火：先过一遍预判（不合法就只报原因、不提交），再构造 AttackAction 交给玩家来源。
 ## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
 func request_end_turn() -> void:
@@ -143,10 +146,11 @@ func request_end_turn() -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER:
 		return
-	# 把请求**绑定到点击时的那个单位**：
-	#   · 过渡动画还没播完时点击也照样生效（不会「点了没反应」，用户 2026-11-24 第二次报）；
-	#   · 但它只会结束**这个单位**的回合，绝不会跑去结束下一个队友的回合（双击 bug）。
-	player_source.request_end_turn(actor.unit_id)
+	# 绑定到**界面上正在等输入的那个单位**（不是逻辑当前单位）：
+	#   · 过渡动画还没播完时点击也照样生效（不会「点了没反应」）；
+	#   · 但它只会结束**这个单位**的回合，绝不会跑去结束下一个队友的回合。
+	var owner_id: int = host.input_unit_id if host.input_unit_id >= 0 else actor.unit_id
+	player_source.request_end_turn(owner_id)
 	host._clear_selection()
 	await host._advance_until_player_turn()
 

@@ -90,13 +90,13 @@ func _test_press_during_advance() -> void:
 	# 现在的语义：请求**绑定到点击时的那个单位**，照样生效，但绝不会结束下一个单位的回合。
 	var scene = await _spawn()
 	var acting: int = scene.session.current_unit().unit_id
-	scene.advance_busy = true   # 模拟「过渡动画还没播完」
+	scene.driver.force_busy_for_test(true)   # 模拟「过渡动画还没播完」
 	scene.intents.on_skill_pressed(END_TURN)
 	_check("过渡中点击仍然登记请求（不再「点了没反应」）", scene.player_source.is_end_requested())
 	_check("请求绑定到点击时的那个单位（u%d）" % acting,
 		scene.player_source.end_requested_for(acting))
 	_check("请求不对别的单位生效", not scene.player_source.end_requested_for(acting + 1))
-	scene.advance_busy = false
+	scene.driver.force_busy_for_test(false)
 	await scene._advance_until_player_turn()
 	await _settle()
 	_check("过渡中点的结束回合最终生效（u%d -> u%d）" % [acting, scene.session.current_unit().unit_id],
@@ -123,7 +123,7 @@ func _test_advance_is_single_flight() -> void:
 	var before_id: int = scene.session.current_unit().unit_id
 	var before_round: int = scene.session.round_number() if scene.session.has_method("round_number") else -1
 	# 模拟「推进正在跑」（真实游戏里就是动画/结算还没结束）。
-	scene.advance_busy = true
+	scene.driver.force_busy_for_test(true)
 	# 用 call_deferred 起一个「第二个推进请求」（不能直接调用 async 函数而不 await）
 		# 它会**等**这一轮跑完，而不是另起一轮
 	scene.call_deferred("_advance_until_player_turn")
@@ -133,7 +133,7 @@ func _test_advance_is_single_flight() -> void:
 		scene.session.current_unit().unit_id == before_id)
 	_check("第二次调用不会把 advance_busy 提前清掉", scene.advance_busy)
 	# 让「正在跑的那一轮」结束：等待者这时才继续，并且必须自己收敛（幂等）
-	scene.advance_busy = false
+	scene.driver.force_busy_for_test(false)
 	for i: int in 30:
 		await process_frame
 	_check("等完上一轮后，第二次调用收敛并落下 advance_busy", not scene.advance_busy)

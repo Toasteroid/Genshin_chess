@@ -44,22 +44,15 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 
 # ---------------------------------------------------------------- 推进
 
-## 一直推进到「轮到某个我方单位且等输入」为止；期间 AI 单位自己行动。
-## 外层包一层 advance_busy，让测试能可靠地「等推进结束」。
-## 同一时刻**只允许一个推进循环**（单飞）。
-## 第二个进来的（例如表现为「玩家在动画期间又点了一次结束回合」）只登记「事后多跑一轮」，
-## 绝不并行两个循环 —— 并行会让两个循环互相抢 `session.advance()`，
-## 表现为「点了没反应、再点一次才动」，更糟的是**双击会连下一个队友的回合一起吃掉**
-## （用户 2026-11-24 报「结束回合有时不结算、卡住、要右键一次」；`test_end_turn_flow` 钉住）。
-func advance_until_player_turn() -> void:
-	# 已有推进在跑：**等它跑完**，绝不并行第二个循环（并行会互相抢 session.advance，
-	# 表现为「点了没反应、再点一次才好」，双击还会吃掉下一个队友的回合）。
-	# 等完后再自己跑一轮：如果在等输入状态，这一轮会立即返回，因此本函数是幂等的。
-	while host.advance_busy:
-		await host.get_tree().process_frame
-	host.advance_busy = true
+## 推进**一轮**：一直跑到「轮到某个我方单位且等输入」为止，期间 AI 单位自己行动。
+##
+## ⚠️ 本函数**不是**入口：唯一入口是 `BattleDriver.kick()`（A-43）。
+## 并行保护、防重入、latch 全部由 driver 负责 —— 本函数只负责「跑一轮」这一件事。
+func advance_once() -> void:
+	# 注意：**不要**在这里清 input_unit_id。过渡期间玩家点的「结束回合」要绑定的仍是
+	# 画面上那个单位（它可能已经结束回合了 -> 会被当过期请求丢弃，不会吃掉下一个单位）。
+	# 清空/改写只发生在 begin_player_turn（新回合开始）。
 	await _advance_impl()
-	host.advance_busy = false
 
 
 func _advance_impl() -> void:
@@ -124,6 +117,7 @@ func _advance_impl() -> void:
 func begin_player_turn(actor: UnitState) -> void:
 	if actor == null:
 		return
+	host.input_unit_id = actor.unit_id   # 界面从此「在等这个单位输入」
 	selection.pick_unit(actor)
 	host._recompute_move_range(actor)
 	host._refresh_skill_bar(actor)

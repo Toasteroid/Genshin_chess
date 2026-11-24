@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：54 个（全部为 -s 脚本套件）
-断言总数：2840 项，全部通过
+测试套件：57 个（全部为 -s 脚本套件）
+断言总数：2904 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
-测试脚本：54 个（+ tests/support/ 共享辅助）
+测试脚本：57 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：30 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / reactions 2 / **equipments 3**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,16 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **地基加固 S0 + S1 完成（2026-11-24，A-43）**：
+> **S0 护栏**：`test_ui_structure`（31 项：HUD 部件 / 技能槽 / 悔棋挂件 / 重建不残留）、
+> `test_pacing_timing`（20 项：**pacing=true** 下进场 / 双击 / 三连点 / 敌方往返 / 开火表现都不卡）、
+> `test_battle_driver`（10 项：重入只补跑、force_busy 不真跑）。
+> **S1 单一 driver**：`BattleDriver.kick()` 成为唯一推进入口；`advance_busy` 变只读镜像；
+> 结束回合请求绑定「界面正在等输入的单位」（`scene.input_unit_id`），过期请求丢弃。
+> 顺带撤掉上一版「过渡期忽略点击」的错误修法与「防抖」补丁 —— 双击语义定为「两次点击 = 两个回合」，
+> 只保证不卡死、不残留、不连环跳过。
+> **下一步 S2**（拆分 TurnFlow / ShotPresentation / HudState + 删除 forked 3v3 场景）待批。
 >
 > **「悔棋按钮没了」查明并修复（2026-11-24 用户实机报，A-42）**：`SkillBar.build()` 原来把
 > `get_children()` **全量** `queue_free()`，而悔棋按钮是 BattleHud 挂在这一排末尾的外部控件 ——
