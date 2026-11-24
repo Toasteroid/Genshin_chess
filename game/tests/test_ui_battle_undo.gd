@@ -39,6 +39,40 @@ func _test_action() -> void:
 	_check("没注入回调也能安全完成", bare.is_finished())
 
 
+## ①.5 技能栏重建不能把悔棋按钮一起删掉（用户 2026-11-24 报「悔棋按钮没了」）
+func _test_button_survives_rebuild(scene) -> void:
+	_check("场景建出悔棋按钮", scene.undo_button != null)
+	if scene.undo_button == null:
+		return
+	_check("悔棋按钮挂在技能栏里", scene.undo_button.is_inside_tree())
+	# 切到另一个角色时授予技能集合会变 -> SkillBar 重建（真实路径）
+	var fake: SkillCatalog.Entry = SkillCatalog.Entry.new()
+	fake.id = &"__rebuild_probe__"
+	fake.label = "重建探针"
+	fake.implemented = true
+	fake.granted = true
+	fake.kind = &"heal"
+	var granted: Array[SkillCatalog.Entry] = [fake]
+	scene.skill_bar.build(granted)
+	await process_frame
+	await process_frame
+	_check("重建之后悔棋按钮仍然存在（不是被 queue_free 带走）",
+		is_instance_valid(scene.undo_button) and not scene.undo_button.is_queued_for_deletion())
+	_check("重建之后悔棋按钮仍在技能栏里", scene.undo_button.is_inside_tree())
+	_check("重建之后悔棋按钮可见", scene.undo_button.visible)
+	var slots: int = 0
+	for child: Node in scene.skill_bar.get_children():
+		if child is SkillSlot and not child.is_queued_for_deletion():
+			slots += 1
+	_check("技能槽 = 通用 10 + 授予 1（实际 %d）" % slots, slots == 11)
+	_check("悔棋按钮仍在末尾（顺序没被挤乱）",
+		scene.skill_bar.get_children().back() == scene.undo_button)
+	# 可用性刷新也要还能作用到它
+	scene.hud.refresh_undo_button(false, "探针")
+	_check("重建后悔棋按钮的置灰/说明仍可刷新",
+		not scene.undo_button.is_available() and scene.undo_button.unavailable_reason() == "探针")
+
+
 ## ② 场景判定
 func _run() -> void:
 	var packed: PackedScene = load(SCENE_PATH)
@@ -51,6 +85,9 @@ func _run() -> void:
 	_check("按钮尺寸是 36×36（%s）" % str(scene.undo_button.custom_minimum_size),
 		scene.undo_button.custom_minimum_size == Vector2(36, 36))
 	_check("开局没有移动过 -> 不能悔棋", not scene.can_undo())
+
+	# 悔棋按钮的存在性先验（技能栏重建会把它带走的老 bug）
+	await _test_button_survives_rebuild(scene)
 
 	# 推到玩家回合（手动推进，避免场景的推进循环插队）
 	_advance_scene_to_player(scene)

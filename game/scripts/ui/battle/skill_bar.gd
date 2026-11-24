@@ -25,8 +25,12 @@ func _ready() -> void:
 ## 按目录建按钮（重复调用是幂等的）。
 ## `granted` = 该单位**由装备授予**的技能（T-108），接在通用技能后面。
 func build(granted: Array[SkillCatalog.Entry] = []) -> void:
+	# **只清自己建的技能槽**：悔棋按钮是 BattleHud 挂在这一排末尾的外部控件，
+	# 它不属于技能目录。这里曾经 `get_children()` 全清，导致切换单位重建一次技能栏，
+	# 悔棋按钮就消失了（用户 2026-11-24 报「我悔棋按钮没了」）。
 	for child: Node in get_children():
-		child.queue_free()
+		if child is SkillSlot:
+			child.queue_free()
 	_slots.clear()
 	_granted_ids.clear()
 	var entries: Array[SkillCatalog.Entry] = SkillCatalog.entries()
@@ -40,6 +44,10 @@ func build(granted: Array[SkillCatalog.Entry] = []) -> void:
 		slot.skill_pressed.connect(_on_slot_pressed)
 		add_child(slot)
 		_slots[entry.id] = slot
+	# 外部挂件（悔棋按钮）保持在最右端：新槽位插在它前面
+	for child: Node in get_children():
+		if not (child is SkillSlot) and not child.is_queued_for_deletion():
+			move_child(child, -1)
 
 
 ## 按「当前行动单位 + 它的武器 + 它被授予的技能」刷新整排按钮。

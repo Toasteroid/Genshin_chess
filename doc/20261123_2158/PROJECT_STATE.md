@@ -51,7 +51,7 @@
 
 ```
 测试套件：54 个（全部为 -s 脚本套件）
-断言总数：2832 项，全部通过
+断言总数：2840 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
 测试脚本：54 个（+ tests/support/ 共享辅助）
@@ -65,6 +65,12 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **「悔棋按钮没了」查明并修复（2026-11-24 用户实机报，A-42）**：`SkillBar.build()` 原来把
+> `get_children()` **全量** `queue_free()`，而悔棋按钮是 BattleHud 挂在这一排末尾的外部控件 ——
+> 切换单位（授予技能集合变化）触发重建，按钮就被一起删了。修法：只删 `SkillSlot`，
+> 并把外部挂件 `move_child(..., -1)` 移回末尾。悔棋套件新增 8 项防回归；
+> 老写法下该套件会**直接挂死**（作用在已释放节点上），属于会炸的 bug。
 >
 > **「结束回合有时不结算 / 卡住 / 要右键一次」查明并修复（2026-11-24 用户实机报，A-41）**：
 > 两条真 bug —— ① `request_end_turn()` 自己再 await 一次推进，导致**两个推进循环并行**抢 `advance()`

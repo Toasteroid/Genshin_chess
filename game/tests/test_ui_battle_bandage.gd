@@ -74,8 +74,8 @@ func _test_bar_wiring(scene) -> void:
 		return
 	_check("按钮可见", slot.visible)
 	_check("按钮名字是「使用绷带」（%s）" % slot.entry_label, slot.entry_label == "使用绷带")
-	_check("技能栏共 11 个按钮（10 通用 + 1 授予，实际 %d）" % _live_children(scene.skill_bar),
-		_live_children(scene.skill_bar) == 11)
+	_check("技能栏共 11 个按钮（10 通用 + 1 授予，实际 %d）" % _live_slots(scene.skill_bar),
+		_live_slots(scene.skill_bar) == 11)
 	
 	_check("满血时不可用", not slot.is_available())
 	_check("满血时的原因来自配置（%s）" % slot.unavailable_reason(),
@@ -163,11 +163,12 @@ func _test_cast_for_real(scene) -> void:
 		slot.unavailable_reason() == "技能已耗尽：不可用")
 
 
-## build() 用 queue_free（延迟释放），当帧的子节点数会把旧的那排也算进去。
-func _live_children(node: Node) -> int:
+## 只数**技能槽**：技能栏里还挂着悔棋按钮（BattleHud 建的外部控件），它不是技能。
+## build() 用 queue_free（延迟释放），当帧还会残留旧槽位，所以要排除已标记删除的。
+func _live_slots(node: Node) -> int:
 	var n: int = 0
 	for child: Node in node.get_children():
-		if not child.is_queued_for_deletion():
+		if child is SkillSlot and not child.is_queued_for_deletion():
 			n += 1
 	return n
 
