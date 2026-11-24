@@ -51,10 +51,10 @@
 
 ```
 测试套件：59 个（全部为 -s 脚本套件）
-断言总数：2968 项，全部通过
+断言总数：2975 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
-测试脚本：59 个（+ tests/support/ 共享辅助）
+测试脚本：60 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：30 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / reactions 2 / **equipments 3**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,17 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **连击上信息面板 + 全员绷带（2026-11-24，A-48）**：
+> 连击来自**武器效果**（`bow_01` 的 combo 效果）：命中且还有弹药 -> 授予一次 0 AP 追击 ->
+> R-10 让回合保持开启（这是「AP 耗尽不结束回合」的唯一来源）。
+> 信息面板「当前角色」块新增一行 `<角色名>（u<id>）：可额外追击敌人 N 次`，用掉连击或切人后消失。
+> 六个单位配置全部 `equipment.gear = bandage`（断言查装配结果，不查文本）。
+> 真机复核：Vesna 面板显示「可额外追击敌人 1 次」，消费后消失。
+>
+> **绷带不加血 + AP 耗尽不结束回合根因修复（2026-11-24，A-47）**：
+> `play_events` 补 `HEALED` 分支（视图 + 飘字 + 顶栏/面板 + 日志）；`BattleFx.handled_kinds` 让「事件被处理」可断言；
+> 连击欠账时 HUD 明确写「AP 已耗尽…点结束回合放弃」。
 >
 > **绷带「点击后不加血」第三次查明并根治（2026-11-24，A-45）**：
 > 根因是**可用性有两个所有者**：`SkillSlot` 把 `_available` 缓存在按钮上，点击时不可用就 `push_warning` 后 return；

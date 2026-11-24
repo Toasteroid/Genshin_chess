@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_test_gear_grant()
 	_test_skill_catalog()
 	_test_heal_action()
+	_test_every_unit_has_bandage()
 	_test_serialization()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -85,9 +86,10 @@ func _test_gear_grant() -> void:
 	_check("一场一次（剩余 %d）" % layla.skill_uses_left(&"bandage_aid"),
 		layla.skill_uses_left(&"bandage_aid") == 1)
 	_check("没被授予的技能返回 -1（不限）", layla.skill_uses_left(&"nope") == -1)
-	_check("没有装备绷带的角色不会有这个技能（linnea 没配绷带）",
-		_unit_by_config(scenario, "linnea") != null \
-		and not (_unit_by_config(scenario, "linnea") as UnitState).skill_grants().has(&"bandage_aid"))
+	# 反例改成「没被授予的单位」：现在**所有角色都配了绷带**（用户 2026-11-24 要求），
+	# 所以负例只能用没有授予记录的裸单位来验证。
+	var bare: UnitState = _unit(99, UnitState.Side.PLAYER, 40)
+	_check("没有授予记录的单位没有这个技能", not bare.skill_grants().has(&"bandage_aid"))
 
 
 # ---------------------------------------------------------------- ④ 技能栏
@@ -232,6 +234,25 @@ func _has_event_text(events: Array, text: String) -> bool:
 		if event.text == text:
 			return true
 	return false
+
+
+## 用户 2026-11-24 要求：**给每个人都加上绷带**。
+## 查的是装配结果（不是配置文本）：所有参战单位都必须真的拿到 bandage_aid。
+func _test_every_unit_has_bandage() -> void:
+	var weapons: WeaponRegistry = WeaponRegistry.new()
+	weapons.load_all()
+	var scenario: BattleScenario = BattleScenario.from_json(
+		"res://data/battles/skirmish_3v3_arena.json", _balance, weapons)
+	_check("场景装配无错：%s" % str(scenario.errors), scenario.errors.is_empty())
+	var missing: Array = []
+	var no_gear: Array = []
+	for unit: UnitState in scenario.units:
+		if not unit.skill_grants().has(&"bandage_aid"):
+			missing.append("u%d" % unit.unit_id)
+		if not unit.has_gear("bandage"):
+			no_gear.append("u%d" % unit.unit_id)
+	_check("每个参战单位都带绷带（缺 %s）" % str(missing), missing.is_empty())
+	_check("每个参战单位的装备栏都登记了 bandage（缺 %s）" % str(no_gear), no_gear.is_empty())
 
 
 func _check(label: String, condition: bool) -> void:

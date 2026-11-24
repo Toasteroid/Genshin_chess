@@ -1073,3 +1073,21 @@ B 的探身/开火会触发 A 的监视打击吗？
 
 **教训**：两次事故的共性是「状态或事件没有落到玩家眼前」。所以本批把「事件被处理」变成可断言（`handled_kinds`），
 而不是靠肉眼确认。
+
+### A-48 连击来自武器效果，必须在信息面板写明；全员配绷带
+
+**连击从哪来（用户问）**：`data/weapons/bow_01.json` 的武器效果 `{ "kind": "combo" }`。
+判定在 `AttackResolver.resolve_volley`：
+`combo_available = allow_combo && any_hit && definition.has_effect("combo") && weapon.available_shots() > 0`。
+命中即 `attacker.grant_combo_shot()`：得到一次 **0 AP 的主武器追击**；因为还欠这一枪，
+`UnitTurnAction` **保持回合开启**（R-10）—— 这就是「AP 耗尽但回合没结束」的唯一来源。
+
+| 项 | 结论 |
+|---|---|
+| 面板展示 | 信息面板「当前角色」块里增加一行：`<角色名>（u<id>）：可额外追击敌人 N 次`（N = 欠账数）|
+| 消失时机 | 用掉连击（`consume_combo_shot` -> 0）或切到别的单位（面板 `set_current` 换了人） |
+| 谁改的面板 | `info_panel.lines()`（只读 `UnitState.pending_combo_shots()`）；不写状态 |
+| 全员绷带 | 用户要求「给每个人都加上绷带」：六个单位配置的 `equipment.gear = "bandage"`；
+  断言查**装配结果**（`skill_grants()` 与 `has_gear()`），不查文本 |
+| 守卫 | `test_ui_battle_info_panel`（32 项，含连击行/用掉消失/切人消失）、`test_equipment`（45 项，含全员绷带）|
+| 真机复核 | 面板显示 `Vesna（u12）：可额外追击敌人 1 次`；`consume_combo_shot()` 后该行消失 |

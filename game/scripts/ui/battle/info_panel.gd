@@ -91,6 +91,11 @@ func lines() -> PackedStringArray:
 	if _current != null:
 		out.append("当前角色")
 		_append_unit_block(out, _current)
+		# 连击来自**武器效果**（bow_01 的 combo）：命中且还有弹药时授予一次 0 AP 追击（R-10）。
+		# 这是「AP 耗尽但回合没结束」的唯一原因，必须在面板上写明；切人/打完后自动消失。
+		var combos: int = _current.pending_combo_shots()
+		if combos > 0:
+			out.append("  %s：可额外追击敌人 %d 次" % [_display_name(_current), combos])
 	if _target != null:
 		out.append("")
 		out.append("选中目标")

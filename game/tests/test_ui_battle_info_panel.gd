@@ -29,9 +29,37 @@ func _initialize() -> void:
 	_test_current(panel, scenario, ally)
 	_test_sections(panel)
 	_test_target_and_preview(panel, scenario, balance, ally, foe)
+	_test_combo_line(panel, scenario)
 	panel.free()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+
+
+## 连击提示（用户 2026-11-24 指定）：来自**武器效果 combo**（bow_01）。
+## 有欠账时面板必须写「XX：可额外追击敌人 N 次」；打完后 / 切人后消失。
+func _test_combo_line(panel: BattleInfoPanel, scenario: BattleScenario) -> void:
+	var ally: UnitState = scenario.unit_by_id(1)
+	var other: UnitState = scenario.unit_by_id(2)
+	# 有欠账
+	ally.grant_combo_shot()
+	panel.set_current(ally)
+	var text: String = "\n".join(panel.lines())
+	_check("有连击欠账时，面板写明「可额外追击敌人 1 次」（实际含？%s）" % str(text.contains("可额外追击敌人 1 次")),
+		text.contains("可额外追击敌人 1 次"))
+	_check("连击行带上角色名（%s）" % panel.title_text(), text.contains(panel.title_text() + "：可额外追击"))
+	# 用掉后消失
+	ally.consume_combo_shot()
+	panel.set_current(ally)
+	_check("连击用掉后，面板不再显示追击提示",
+		not "\n".join(panel.lines()).contains("可额外追击"))
+	# 切人后消失（欠账在别人身上时不显示）
+	ally.grant_combo_shot()
+	panel.set_current(other)
+	_check("切到没有欠账的单位，面板不显示追击提示",
+		not "\n".join(panel.lines()).contains("可额外追击"))
+	ally.clear_combo_shots()
 
 
 func _test_empty(panel: BattleInfoPanel) -> void:

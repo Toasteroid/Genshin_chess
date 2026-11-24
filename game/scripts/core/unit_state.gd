@@ -195,6 +195,11 @@ var _skill_uses: Dictionary = {}
 var _gear_id: String = ""
 
 
+## 这个单位装备的是不是这件特殊装备（只读查询；装配期由 assign_equipment 写入）。
+func has_gear(id: String) -> bool:
+	return _gear_id == id
+
+
 ## R-10：连击特效欠下的**免费主武器射击**次数（0 = 没有）。
 ## 归属「单位状态」而不是回合/会话：这笔账是「这个单位欠自己一枪」。
 var _pending_combo_shots: int = 0
