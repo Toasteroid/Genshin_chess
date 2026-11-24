@@ -51,7 +51,7 @@
 
 ```
 测试套件：59 个（全部为 -s 脚本套件）
-断言总数：2958 项，全部通过
+断言总数：2968 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
 测试脚本：59 个（+ tests/support/ 共享辅助）

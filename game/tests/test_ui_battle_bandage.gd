@@ -25,6 +25,7 @@ func _run() -> void:
 	await _test_bar_wiring(scene)
 	await _test_cast_for_real(scene)
 	await _test_rejection_feedback(scene)
+	await _test_heal_is_visible(scene)
 	_finish()
 
 
@@ -242,6 +243,74 @@ func _test_rejection_feedback(scene) -> void:
 	scene.intents.on_skill_pressed(&"bandage_aid")
 	_check("用完后再点，HUD 说明「技能已耗尽」（实际：%s）" % scene.hud_label.text.substr(0, 40),
 		scene.hud_label.text.contains("技能已耗尽"))
+
+
+# ---------------------------------------------------------------- ⑥ 治疗必须「看得见」
+## 用户 2026-11-24 第四次报「绷带 AP 消耗了但没有加血」。真相：逻辑加了血，
+## 但 play_events **没有 HEALED 分支** -> 单位视图不刷新、没有 +N 飘字，玩家看到的就是没加血。
+func _test_heal_is_visible(scene) -> void:
+	var healer: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.PLAYER and unit.skill_grants().has(&"bandage_aid"):
+			healer = unit
+			break
+	_check("找到带绷带的我方单位", healer != null)
+	if healer == null:
+		return
+	var ally: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == healer.side and unit.unit_id != healer.unit_id and unit.is_active():
+			ally = unit
+			break
+	_check("找到队友", ally != null)
+	if ally == null:
+		return
+	# 让治疗者真的在行动
+	for i: int in 12:
+		var cur: UnitState = scene.session.current_unit()
+		if cur != null and cur.unit_id == healer.unit_id:
+			break
+		scene.intents.on_skill_pressed(&"end_turn")
+		for j: int in 200:
+			await process_frame
+			if not scene.advance_busy:
+				break
+	if scene.session.current_unit() == null or scene.session.current_unit().unit_id != healer.unit_id:
+		_check("轮到了带绷带的单位", false)
+		return
+	# 前面的用例已经把绷带用掉了：这里重新授予一次（与装配期同一个 API），否则会因「已耗尽」被拒
+	healer.grant_skill(&"bandage_aid", {"kind": "heal", "amount": 2, "uses_per_battle": 1,
+		"ap_cost": 1, "ends_turn": false, "label": "使用绷带",
+		"icon": "res://assets/ui/button/bandage_aid.png",
+		"deny_when_full": "血量已满，不需要包扎"})
+	healer.begin_turn(2)   # 给它 AP（治疗要 1 AP）
+	ally.apply_damage(3.0)
+	scene.unit_views.refresh(ally.unit_id)
+	var view: UnitView = scene.unit_views.view_of(ally.unit_id)
+	_check("单位视图存在", view != null)
+	if view == null:
+		return
+	var text_before: String = view.hp_text()
+	scene.hud.fx.clear_popups()
+	await scene.intents.cast_heal(healer, &"bandage_aid", ally)
+	for i: int in 200:
+		await process_frame
+		if not scene.advance_busy:
+			break
+	var expected: String = "%d/%d" % [ally.get_hp(), ally.get_max_hp()]
+	_check("治疗后单位视图的血量数字必须刷新（%s -> %s，期望 %s）" % [text_before, view.hp_text(), expected],
+		view.hp_text() == expected)
+	_check("治疗事件被表现层处理（没被静默丢弃）",
+		scene.hud.fx.handled_kinds.has(BattleEvent.Kind.HEALED))
+	var found_plus: bool = false
+	for i: int in 30:
+		for text: String in scene.hud.fx.popup_texts():
+			if text.begins_with("+"):
+				found_plus = true
+		if found_plus:
+			break
+		await process_frame
+	_check("治疗后必须有 +N 飘字（实际 %s）" % str(scene.hud.fx.popup_texts()), found_plus)
 
 
 ## build() 用 queue_free（延迟释放），当帧还会残留旧槽位，所以要排除已标记删除的。

@@ -130,7 +130,9 @@ func begin_player_turn(actor: UnitState) -> void:
 	host._refresh_undo_button()
 	var combo_hint: String = ""
 	if actor.has_combo_shot():
-		combo_hint = "｜可连击：点敌人再打一发（0 AP，不结束回合）"
+		# 这是「回合看起来没结束」的唯一原因：AP 已耗尽，但还欠一次 0 AP 连击（R-10）。
+		# 必须把两个选项都说出来，否则玩家以为是卡死（用户 2026-11-24 第三次报）。
+		combo_hint = "｜AP 已耗尽，但还有一次连击机会：点敌人再打一发（0 AP）；或点「结束回合」放弃"
 	host._set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合%s" % [
 		actor.unit_id, actor.get_ap(),
 		actor.attributes.get_final_int(AttributeSet.SPEED), combo_hint])
@@ -178,6 +180,22 @@ func play_events() -> void:
 					host._pending_enemy_shot_feedback = true
 				if host.pacing_enabled and host.shot_popup_seconds > 0.0:
 					await host.get_tree().create_timer(host.shot_popup_seconds).timeout
+			BattleEvent.Kind.HEALED:
+				# 治疗必须「看得见」：刷新被治疗者的视图 + 跳 +N。
+				# 以前这个事件发出来**没有任何分支处理**（用户 2026-11-24 第四次报「AP 消耗了但没加血」：
+				# 逻辑其实加了，但视图不重绘、也没有飘字，玩家看到的就是没加血）。
+				host._refresh_view(event.other_id)
+				if hud.fx != null:
+					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(event.other_id), event.text)
+				# 被治疗的是当前行动者时，左上角血条与右侧面板也要立刻更新
+				var current: UnitState = session.current_unit()
+				if current != null and current.unit_id == event.other_id:
+					host._refresh_top_bar(current)
+					host._refresh_info_panel()
+				print("[治疗] u%d 回复 %d HP -> %d/%d" % [
+					event.other_id, int(round(event.amount)),
+					(scenario.unit_by_id(event.other_id).get_hp() if scenario.unit_by_id(event.other_id) != null else -1),
+					(scenario.unit_by_id(event.other_id).get_max_hp() if scenario.unit_by_id(event.other_id) != null else -1)])
 			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.HEDIFF_DAMAGE, BattleEvent.Kind.SHIELD_BROKEN, \
 			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
 			BattleEvent.Kind.UNIT_DIED, \

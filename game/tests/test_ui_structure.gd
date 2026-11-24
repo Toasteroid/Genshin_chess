@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_undo_widget(scene)
 	await _test_rebuild(scene)
 	_test_hud_content(scene)
+	_test_combo_hold_is_announced(scene)
 	_finish()
 
 
@@ -141,6 +142,27 @@ func _test_hud_content(scene) -> void:
 		not scene.info_panel.title_text().is_empty())
 	_check("飘字数量不超过上限（%d/24）" % (scene.hud.fx as BattleFx).popup_count(),
 		(scene.hud.fx as BattleFx).popup_count() <= 24)
+
+
+# ---------------------------------------------------------------- AP 耗尽但欠连击：必须说清（用户第三次报）
+## 这是「AP 耗尽后不结束回合」的唯一正解：R-10 连击欠账会让回合保持开启，
+## 但玩家必须能看到「为什么还没结束 / 我还能做什么」。
+func _test_combo_hold_is_announced(scene) -> void:
+	var actor: UnitState = scene.session.current_unit()
+	_check("有当前行动者", actor != null)
+	if actor == null:
+		return
+	actor.set_ap(0)
+	actor.grant_combo_shot()
+	scene.presenter.begin_player_turn(actor)
+	var text: String = scene.hud_label.text
+	_check("AP 耗尽 + 欠连击时，HUD 说明「AP 已耗尽」（实际：%s）" % text.substr(0, 46),
+		text.contains("AP 已耗尽"))
+	_check("AP 耗尽 + 欠连击时，HUD 说明「还有一次连击机会」",
+		text.contains("连击"))
+	_check("AP 耗尽 + 欠连击时，HUD 说明可以点「结束回合」放弃",
+		text.contains("结束回合"))
+	actor.clear_combo_shots()
 
 
 func _slot_count(bar: Node) -> int:

@@ -45,11 +45,16 @@ var _projectiles: Array = []
 var _aim: Node2D = null
 var _aim_path: String = ""
 var _last_projectile_path: String = ""
+## 最近处理过的事件种类（测试断言「事件没被丢弃」用；环形）
+var handled_kinds: Array[int] = []
 
 
 ## 处理一个战斗事件。返回 true 表示这次事件产生了可见反馈。
 ## `world_pos` 由调用方提供（一般是受影响单位的世界坐标）。
 func handle_event(kind: int, amount: float, world_pos: Vector2, text: String = "") -> bool:
+	handled_kinds.append(kind)
+	if handled_kinds.size() > 64:
+		handled_kinds.pop_front()
 	match kind:
 		BattleEvent.Kind.SHOT_RESOLVED:
 			# 每发一条（T-106）：命中跳数字、打空跳 MISS、整发被盾吃干净则不跳（R-05）
@@ -255,6 +260,14 @@ func tick(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	tick(delta)
+
+
+## 测试/切场用：清空现有飘字（不加日志，因为这不是失败）。
+func clear_popups() -> void:
+	for popup in _popups:
+		if is_instance_valid(popup):
+			popup.queue_free()
+	_popups.clear()
 
 
 func popup_count() -> int:
