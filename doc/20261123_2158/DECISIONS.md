@@ -937,3 +937,18 @@ B 的探身/开火会触发 A 的监视打击吗？
 | 资源契约 | **结算被拒时不吃掉监视**。门禁放行、结算却拒绝 = 门禁与结算不一致（A-37），属于 bug：此时保留监视并 `push_warning` + 发 `rejected:overwatch:<reason>` 事件，绝不允许「圈没了却没开火」这种黑箱 |
 | 调试口径 | **「看起来没发生」≠「没发生」**：判断一次自动行为是否真的执行，要看**弹药变化 / 事件 / 结果数组**，不要看画面 |
 | 防回归 | 新套件 `tests/test_overwatch_scene.gd`（20 项，端到端）：按钮开监视生效、**别的单位回合不清我的监视**、门禁放行后真的结算一次齐射、耗弹、触发后清空、发出 `OVERWATCH_TRIGGERED` 与逐发 `SHOT_RESOLVED` |
+
+### A-40 监视开火的表现序列（用户 2026-11-24 指定，**缺一不可**）
+
+| # | 用户要求 | 实现位置 | 断言 |
+|---|---|---|---|
+| ① | 我方开监视，**脚底出蓝圈** | `UnitView._draw_overwatch_ring()`：压扁椭圆环画在**身体之前**（脚底 `content_rect.end.y`），不再是身体外面套一圈 | `test_overwatch_scene` 的 `overwatch_hold` 前状态 + 视觉 |
+| ② | 敌人行动到**监视者能打（有 LoS）**的位置，**停下** | `MoveAction` 每格开放 `MOVE_TILE` 插入点（逻辑层既有机制）；表现层先 `await _sync_unit_positions()` 让视图停在触发格 | `overwatch_hold` 步骤 |
+| ③ | 敌人身上出现**我方**瞄准圈（与我方开火同款） | `BattleFx.show_player_aim()`（`overwatch.png`，与 `present_player_shot` 同一个常量） | `last_aim_path()` 以 `overwatch.png` 结尾 |
+| ④ | 显示我方**瞄准线** + **子弹飞出动画** | `_present_overwatch_shot()`：`AttackPreview` 求判定格 → `board.set_aim_line()`（含探身箭头）→ `_fire_projectile()`（同一套弹道素材） | `overwatch_aim_line` / `overwatch_shot` 步骤 + 弹道路径非空 |
+| ⑤ | 同时我方**头顶（HP 条上方）**出现「OVERWATCH」 | `UnitView.show_overwatch_callout()`：血条上方居中、带描边；时长 = `overwatch_aim_seconds + 0.4` | `has_overwatch_callout()` |
+| ⑥ | 敌人扣血或 MISS | 逐发 `SHOT_RESOLVED` → `BattleFx` 飘字（T-106 已有） | `test_ui_battle_fx` / 逐发断言 |
+| ⑦ | 敌人**继续行动** | 监视行动结束后被中断的 `MoveAction` 自动续跑 | `test_overwatch_peek` 「开完枪后移动继续走完」 |
+
+**纪律**：表现步骤**不受 `pacing_enabled` 影响**（只有停留时长受影响），否则 headless 就完全测不到「表现做了没有」——
+这正是 A-39 那个「静默生效」事故的复发通道。步骤名同时写进 `presentation_log`，供测试按**顺序**断言。

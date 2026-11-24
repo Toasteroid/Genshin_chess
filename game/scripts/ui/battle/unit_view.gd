@@ -56,6 +56,20 @@ var _icon_phase: float = 0.0
 ## UI-17：分层小人（单位配置里没有 `pawn` 段时为空，退回自绘圆点）
 var _pawn: PawnSprite = null
 
+## ---- 监视（回合外技能）的表现（用户 2026-11-24 指定，缺一不可）----
+## ① 待机时**脚底一圈蓝圈**（不是身体外面套环）；
+## ② 真正开火的那一刻，**我方头顶血条上方**出现「OVERWATCH」。
+const OVERWATCH_RING_COLOR: Color = Color(0.36, 0.72, 1.0, 0.95)
+## 椭圆压扁比例：脚底是斜着看的圈，正圆会像「站进一个盆里」
+const OVERWATCH_RING_FLATTEN: float = 0.42
+const OVERWATCH_RING_RADIUS: float = 13.0
+const OVERWATCH_CALLOUT_TEXT: String = "OVERWATCH"
+const OVERWATCH_CALLOUT_COLOR: Color = Color(0.45, 0.82, 1.0, 1.0)
+const OVERWATCH_CALLOUT_OUTLINE: Color = Color(0.04, 0.05, 0.08, 0.95)
+const OVERWATCH_CALLOUT_SECONDS: float = 1.2
+## 剩余显示时间（>0 才画）。只有监视真的开火时才被点亮。
+var _callout_left: float = 0.0
+
 
 func configure(p_unit: UnitState, p_color: Color) -> void:
 	unit = p_unit
@@ -104,10 +118,27 @@ func target_position() -> Vector2:
 
 ## 每帧推进晃动相位。**只在真的挂着右上角图标时才重绘** —— 绝大多数单位一直是静的。
 func _process(delta: float) -> void:
+	if _callout_left > 0.0:
+		_callout_left = maxf(0.0, _callout_left - delta)
+		queue_redraw()
 	if floating_icon_paths().is_empty():
 		return
 	_icon_phase += delta
 	queue_redraw()
+
+
+## 点亮「OVERWATCH」提示（监视真的开火时由表现层调用）。
+func show_overwatch_callout(seconds: float = OVERWATCH_CALLOUT_SECONDS) -> void:
+	_callout_left = maxf(seconds, 0.0)
+	queue_redraw()
+
+
+func has_overwatch_callout() -> bool:
+	return _callout_left > 0.0
+
+
+func overwatch_callout_remaining() -> float:
+	return _callout_left
 
 
 ## 当前晃动偏移（像素，测试断言「真的在动」用）。
@@ -210,6 +241,10 @@ func _draw() -> void:
 		_draw_floating_icons()
 		return
 
+	# 监视蓝圈必须**先画**：让小人站在圈上，而不是在身体外面套一个环
+	if unit.is_on_overwatch():
+		_draw_overwatch_ring()
+
 	if _has_pawn():
 		var tint: Color = Color(1, 1, 1, 1)
 		if unit.is_downed():
@@ -225,10 +260,6 @@ func _draw() -> void:
 			body = Color(0.4, 0.4, 0.45, 0.6)
 		draw_circle(Vector2.ZERO, RADIUS, body)
 		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, body.lightened(0.45), 2.0)
-
-	# 监视中：头顶一圈提示（原来误写在 hp_text() 的 return 之后，成了死代码 —— 一直没画出来）
-	if unit.is_on_overwatch():
-		draw_arc(Vector2.ZERO, RADIUS + 4.0, 0.0, TAU, 24, Color(0.4, 0.75, 1.0, 0.9), 2.0)
 
 	if unit.is_downed() or unit.is_retreating():
 		_draw_floating_icons()
@@ -258,7 +289,33 @@ func _draw() -> void:
 		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.92, 0.93, 0.96, 0.95))
 
+	# 监视开火的那一刻：血条上方写 OVERWATCH（用户指定，和准星/瞄准线同时出现）
+	if _callout_left > 0.0:
+		_draw_overwatch_callout(bar_y, font)
+
 	_draw_floating_icons()
+
+
+## 脚底蓝圈：压扁的椭圆环，画在身体之前（= 站在圈里）。
+func _draw_overwatch_ring() -> void:
+	var foot_y: float = 6.0
+	if _has_pawn():
+		foot_y = _pawn.content_rect().end.y - 1.0
+	draw_set_transform(Vector2(0.0, foot_y), 0.0, Vector2(1.0, OVERWATCH_RING_FLATTEN))
+	draw_arc(Vector2.ZERO, OVERWATCH_RING_RADIUS, 0.0, TAU, 32, OVERWATCH_RING_COLOR, 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 「OVERWATCH」写在**血条上方**（比数字更高一层），带描边保证在任何地形上都看得清。
+func _draw_overwatch_callout(bar_y: float, font: Font) -> void:
+	if font == null:
+		return
+	var text: String = OVERWATCH_CALLOUT_TEXT
+	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
+	var pos: Vector2 = Vector2(-size.x * 0.5, bar_y - 7.0)
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3,
+		OVERWATCH_CALLOUT_OUTLINE)
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, OVERWATCH_CALLOUT_COLOR)
 
 
 ## 有没有可用的分层小人（没有就全部走自绘圆点那条路）。

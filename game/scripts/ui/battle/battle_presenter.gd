@@ -148,22 +148,7 @@ func play_events() -> void:
 				host._remove_gone_unit(event.unit_id)
 				host._refresh_view(event.unit_id)
 			BattleEvent.Kind.OVERWATCH_TRIGGERED:
-				# 监视开火**必须看得见**：用户 2026-11-24 报「监视莫名其妙取消、而且没开火」——
-				# 真相是它开了枪但全打空，而且当时没有任何「谁在打谁」的表现，于是看起来像没发生。
-				var shooter: UnitState = scenario.unit_by_id(event.unit_id)
-				var target: UnitState = scenario.unit_by_id(event.other_id)
-				if shooter != null and target != null and hud.fx != null:
-					var target_pos: Vector2 = host._world_pos_of(target.unit_id)
-					if shooter.side == UnitState.Side.PLAYER:
-						hud.fx.show_player_aim(target_pos)
-					else:
-						hud.fx.show_enemy_aim(target_pos)
-					board.set_aim_line(
-						grid.get_cell_of(shooter.unit_id), grid.get_cell_of(target.unit_id))
-				host._log_step("overwatch_triggered")
-				host._set_hud("监视触发：u%d 对 u%d 开火" % [event.unit_id, event.other_id])
-				if host.pacing_enabled and host.overwatch_popup_seconds > 0.0:
-					await host.get_tree().create_timer(host.overwatch_popup_seconds).timeout
+				await _present_overwatch_shot(event)
 			BattleEvent.Kind.SHOT_RESOLVED:
 				# T-106：一发一条飘字，**依次**跳（三连发 -> -4 / MISS / -6），不是合计一个数
 				host._refresh_view(event.unit_id)
@@ -202,6 +187,65 @@ func play_events() -> void:
 ##   ③ 停留 player_shot_seconds 秒
 ##   ④ 清掉，随后提交行动 → 结算 → 飘字落在敌方身上
 ##
+## 监视开火的表现序列（用户 2026-11-24 指定，**缺一不可**）：
+##   ① 移动者**停到**能被射击的那一格（先对齐视图，再动表现）
+##   ② 敌方身上套**我方**准星（与我方开火同款 overwatch.png）
+##   ③ 我方瞄准线（从来袭判定格出发，含探身箭头）+ 子弹飞出动画
+##   ④ 我方头顶血条上方出现「OVERWATCH」
+##   ⑤ 扣血 / MISS —— 由紧随其后的 SHOT_RESOLVED 事件逐发飘字
+##   ⑥ 敌方继续行动 —— 移动被中断后由 session 自动续跑
+##
+## 与 present_player_shot 的区别：这里**不看 pacing**（步骤本身必须发生，只有停留时长受 pacing 影响），
+## 否则 headless 下就完全测不到「表现有没有做」，而这个功能已经因为「静默生效」被用户报过一次（A-39）。
+func _present_overwatch_shot(event: BattleEvent) -> void:
+	var shooter: UnitState = scenario.unit_by_id(event.unit_id)
+	var mover: UnitState = scenario.unit_by_id(event.other_id)
+	if shooter == null or mover == null:
+		return
+	# ① 先让移动者的视图走到触发格（否则准星会套在他出发的那一格上）
+	await host._sync_unit_positions()
+	host._log_step("overwatch_hold")
+	# ④ 我方头顶 OVERWATCH（与我方单位视图绑定，含血条上方位置）
+	var shooter_view: UnitView = host.unit_views.view_of(shooter.unit_id)
+	if shooter_view != null:
+		shooter_view.show_overwatch_callout(host.overwatch_aim_seconds + 0.4)
+	host._log_step("overwatch_callout")
+	# ② 敌方身上出现**我方**准星（同一张 overwatch.png）
+	if hud.fx != null:
+		hud.fx.show_player_aim(host._world_pos_of(mover.unit_id))
+	host._log_step("overwatch_aim")
+	host._set_hud("监视开火：u%d 打 u%d" % [shooter.unit_id, mover.unit_id])
+	# ③ 瞄准线：与真正结算**同源**的判定格（探身时线从判定格出发）
+	var preview: AttackPreview = AttackPreview.compute(
+		shooter, mover, scenario.main_weapon_of(shooter.unit_id), grid, balance)
+	var shooter_cell: Vector2i = host._cell_of_unit(shooter.unit_id)
+	var mover_cell: Vector2i = host._cell_of_unit(mover.unit_id)
+	var line_from: Vector2i = board.aim_line_origin(preview, shooter_cell)
+	var line_to: Vector2i = board.aim_line_target(preview, mover_cell)
+	if line_from != BoardInteraction.OUT_OF_BOUNDS and line_to != BoardInteraction.OUT_OF_BOUNDS:
+		board.set_aim_line(line_from, line_to)
+		if line_from != shooter_cell and hud.board_view != null:
+			hud.board_view.set_peek_arrow(shooter_cell, line_from)
+		host._log_step("overwatch_aim_line")
+	# 停留：pacing 打开时才真的等（headless 直接走完，但仍会留下上面那些步骤）
+	if host.pacing_enabled:
+		var delay: float = clampf(host.overwatch_line_delay, 0.0, host.overwatch_aim_seconds)
+		if delay > 0.0:
+			await host.get_tree().create_timer(delay).timeout
+		var remain: float = host.overwatch_aim_seconds - delay
+		if remain > 0.0:
+			await host.get_tree().create_timer(remain).timeout
+	# ③.5 子弹飞出（与普通开火同一个弹道素材）
+	_fire_projectile(preview, line_from, line_to)
+	host._log_step("overwatch_shot")
+	# 收干净：准星/虚线/探身箭头都要清，否则会挂到下一段表现里
+	if hud.fx != null:
+		hud.fx.clear_enemy_aim()
+	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	board.set_peek_arrow(null)
+	host._log_step("overwatch_clear")
+
+
 ## pacing_enabled=false 或 player_shot_seconds <= 0 时整段跳过且不 await（测试保持同步）。
 func present_player_shot(target: UnitState, preview: AttackPreview = null) -> void:
 	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:

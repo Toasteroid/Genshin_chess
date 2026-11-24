@@ -29,6 +29,7 @@ func _run() -> void:
 		await _test_activate(scene)
 		_test_other_turn_does_not_clear(scene)
 		_test_fire_through_registry(scene)
+	await _test_presentation_order(scene)
 	_finish()
 
 
@@ -177,6 +178,46 @@ func _test_fire_through_registry(scene) -> void:
 			has_shot_event = true
 	_check("发出 OVERWATCH_TRIGGERED 事件（表现层据此画准星/虚线）", has_triggered_event)
 	_check("发出逐发 SHOT_RESOLVED 事件", has_shot_event)
+
+
+## ④ 表现序列（用户 2026-11-24 指定 6 步，缺一不可）：
+##   ① 移动者停在能打的那格 ② 我方准星套在敌人身上 ③ 我方瞄准线 + 子弹飞出
+##   ④ 我方头顶「OVERWATCH」 ⑤ 扣血/MISS（SHOT_RESOLVED）⑥ 敌人继续行动
+## 这里只验**表现**这一段（① 停下由 overwatch_hold 记录；⑥ 由移动被中断后续跑保证，
+## 已在逻辑套件里验证「触发后行动继续」）。
+func _test_presentation_order(scene) -> void:
+	var shooter: UnitState = scene.scenario.unit_by_id(1)
+	var mover: UnitState = scene.scenario.unit_by_id(12)
+	_check("取到我方监视者与敌方移动者", shooter != null and mover != null)
+	if shooter == null or mover == null:
+		return
+	shooter.set_on_overwatch(true)
+	scene.presentation_log.clear()
+	# 直接把触发事件塞进事件队列，让表现层按真实路径播
+	scene.session.event_sink().append(BattleEvent.make(
+		BattleEvent.Kind.OVERWATCH_TRIGGERED, shooter.unit_id, mover.unit_id, 0.0, "overwatch"))
+	await scene.presenter.play_events()
+	var log: Array = scene.presentation_log
+	print("  表现步骤：" + str(log))
+	var order: Array[String] = [
+		"overwatch_hold", "overwatch_callout", "overwatch_aim",
+		"overwatch_aim_line", "overwatch_shot", "overwatch_clear"]
+	var cursor: int = 0
+	for step: String in order:
+		var found: int = log.find(step)
+		_check("表现步骤 %s 出现且顺序正确" % step, found >= cursor)
+		if found >= cursor:
+			cursor = found + 1
+	_check("我方头顶出现了 OVERWATCH 提示",
+		scene.unit_views.view_of(shooter.unit_id) != null \
+		and (scene.unit_views.view_of(shooter.unit_id) as UnitView).has_overwatch_callout())
+	_check("我方准星用的是 overwatch.png（与我方开火同款）",
+		scene.hud.fx.last_aim_path().ends_with("overwatch.png"))
+	_check("子弹已经飞出去过（弹道素材非空）",
+		not scene.hud.fx.last_projectile_path().is_empty())
+	_check("表现收干净：准星已清", not scene.hud.fx.has_enemy_aim())
+	_check("表现收干净：瞄准线已清", not scene.board_view.has_aim_line())
+	shooter.set_on_overwatch(false)
 
 
 func _check(label: String, condition: bool) -> void:
