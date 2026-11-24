@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _test_single_press()
-	await _test_press_ignored_during_advance()
+	await _test_press_during_advance()
 	await _test_advance_is_single_flight()
 	await _test_many_presses()
 	_test_pending_action_is_dropped()
@@ -83,26 +83,38 @@ func _test_single_press() -> void:
 	scene.queue_free()
 
 
-# ---------------------------------------------------------------- ② 过渡中的点击被忽略
-func _test_press_ignored_during_advance() -> void:
+# ---------------------------------------------------------------- ② 过渡中的点击：登记但不越界
+func _test_press_during_advance() -> void:
+	# 用户 2026-11-24 第二次报「Layla 结束回合后卡住」。上一版修法为了防双击，把过渡期间的点击**直接忽略**，
+	# 于是动画没播完时点一下就「没反应」—— 这是更糟的回归。
+	# 现在的语义：请求**绑定到点击时的那个单位**，照样生效，但绝不会结束下一个单位的回合。
 	var scene = await _spawn()
-	var before_id: int = scene.session.current_unit().unit_id
-	# 真实游戏里「动画还没播完」= advance_busy 为 true。这时再点结束回合属于**同一个过渡**：
-	# 必须连标志都不设，否则它会吃掉下一个队友的回合（双击 bug）。
-	scene.advance_busy = true
+	var acting: int = scene.session.current_unit().unit_id
+	scene.advance_busy = true   # 模拟「过渡动画还没播完」
 	scene.intents.on_skill_pressed(END_TURN)
-	_check("过渡中点击不设结束请求标志", not scene.player_source.is_end_requested())
-	_check("过渡中点击不动当前回合", scene.session.current_unit().unit_id == before_id)
-	# 也别让「右键」这条入口绕过规则
-	scene._request_end_turn()
-	_check("过渡中右键同样不设标志", not scene.player_source.is_end_requested())
+	_check("过渡中点击仍然登记请求（不再「点了没反应」）", scene.player_source.is_end_requested())
+	_check("请求绑定到点击时的那个单位（u%d）" % acting,
+		scene.player_source.end_requested_for(acting))
+	_check("请求不对别的单位生效", not scene.player_source.end_requested_for(acting + 1))
 	scene.advance_busy = false
-	# 过渡结束（busy 落下）后，点击恢复正常
-	scene.intents.on_skill_pressed(END_TURN)
+	await scene._advance_until_player_turn()
 	await _settle()
-	_check("过渡结束后点击恢复正常（u%d -> u%d）" % [before_id, scene.session.current_unit().unit_id],
-		scene.session.current_unit().unit_id != before_id)
+	_check("过渡中点的结束回合最终生效（u%d -> u%d）" % [acting, scene.session.current_unit().unit_id],
+		scene.session.current_unit().unit_id != acting)
 	scene.queue_free()
+
+	# 反例：请求绑定的单位已经结束回合（过渡已处理）-> 该请求必须被丢弃，不能吃掉新单位
+	var scene2 = await _spawn()
+	var old_unit: int = scene2.session.current_unit().unit_id
+	scene2.player_source.request_end_turn(old_unit)   # 旧单位的请求还挂着
+	scene2.session.end_turn()                          # 过渡已经结束了它的回合
+	await scene2._advance_until_player_turn()
+	await _settle()
+	var now_unit: UnitState = scene2.session.current_unit()
+	_check("过期请求不会结束新单位（u%d -> u%s）" % [old_unit, str(now_unit.unit_id)],
+		now_unit.unit_id != old_unit)
+	_check("过期请求已被丢弃", not scene2.player_source.is_end_requested())
+	scene2.queue_free()
 
 
 # ---------------------------------------------------------------- ③ 推进单飞

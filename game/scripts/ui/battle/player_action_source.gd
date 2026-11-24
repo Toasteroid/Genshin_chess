@@ -15,6 +15,10 @@ extends BattleActionSource
 var _pending: BattleAction = null
 ## 玩家是否点了「结束回合 / 放弃剩余 AP」
 var _end_requested: bool = false
+## 这个结束请求是**替哪个单位**点的（-1 = 不限定）。
+## 为什么要记：过渡动画期间点的请求不能作废（否则「点了没反应」），
+## 但也**绝不能**跑去结束下一个单位的回合（否则双击吃掉队友回合）。
+var _end_request_unit_id: int = -1
 
 
 ## 界面层提交一个玩家意图。
@@ -24,9 +28,10 @@ func push_action(action: BattleAction) -> void:
 	_pending = action
 
 
-## 界面层请求结束当前单位回合。
-func request_end_turn() -> void:
+## 界面层请求结束回合。`unit_id` = 点的时候轮到谁（推荐传）。
+func request_end_turn(unit_id: int = -1) -> void:
 	_end_requested = true
+	_end_request_unit_id = unit_id
 
 
 func has_pending_action() -> bool:
@@ -37,6 +42,17 @@ func is_end_requested() -> bool:
 	return _end_requested
 
 
+## 这个结束请求是否属于 `unit_id`（未绑定的老请求视为通用）。
+func end_requested_for(unit_id: int) -> bool:
+	return _end_requested and (_end_request_unit_id < 0 or _end_request_unit_id == unit_id)
+
+
+## 丢弃一个已经过期的结束请求（点的时候是别的单位）。
+func clear_end_request() -> void:
+	_end_requested = false
+	_end_request_unit_id = -1
+
+
 func submit_next(
 	session: BattleSession,
 	_scenario: BattleScenario,
@@ -44,6 +60,7 @@ func submit_next(
 ) -> bool:
 	if _end_requested:
 		_end_requested = false
+		_end_request_unit_id = -1
 		# 结束回合 = 放弃已排队的意图。**必须一起清掉**：
 		# 否则这一发会躺到下一个单位身上被执行（2026-11-24 实测到的脏状态）。
 		_pending = null

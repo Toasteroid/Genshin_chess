@@ -88,9 +88,12 @@ func _advance_impl() -> void:
 			session.end_turn()
 			continue
 		if actor.side == UnitState.Side.PLAYER:
+			# 过期请求（点的时候是上一个单位）先丢掉：它只能结束那个单位，不能结束别人。
+			if player_source.is_end_requested() and not player_source.end_requested_for(actor.unit_id):
+				player_source.clear_end_request()
 			# 玩家有排队的意图（待提交行动 / 请求结束回合）→ **必须在这里交给 session**，
 			# 否则意图只会躺在 PlayerActionSource 里，单位永远不动（UI-04b 的 bug 就出在这）。
-			if player_source.has_pending_action() or player_source.is_end_requested():
+			if player_source.has_pending_action() or player_source.end_requested_for(actor.unit_id):
 				var submitted: bool = player_source.submit_next(session, scenario, host.pathfinder)
 				host._clear_selection()
 				if not submitted:
@@ -100,7 +103,9 @@ func _advance_impl() -> void:
 			await host._sync_unit_positions()
 			# 这一小段等待（走位动画）里玩家可能刚点了「结束回合 / 走一格」：那就别停在这里。
 			# 少了这次复查，结束请求会躺在标志位上没人消费 —— 就是「点了没结算」。
-			if player_source.has_pending_action() or player_source.is_end_requested():
+			if player_source.is_end_requested() and not player_source.end_requested_for(actor.unit_id):
+				player_source.clear_end_request()   # 过期请求：只能结束点它的那个单位
+			if player_source.has_pending_action() or player_source.end_requested_for(actor.unit_id):
 				continue
 			begin_player_turn(actor)
 			return
