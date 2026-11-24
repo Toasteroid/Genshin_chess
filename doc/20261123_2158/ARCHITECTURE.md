@@ -42,7 +42,7 @@
                                 ▼
 ┌─────────────────────────────────────────────────────────────────────┐
 │  数据层叶子（shared）                                                 │
-│  config_loader / cell_kind / board_metrics —— 零出边                  │
+│  config_loader / cell_kind / board_metrics / asset_declarations / condition_facts —— 零出边 │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -117,9 +117,15 @@ core/ai/ai_move_planner   → core/{unit_state, battle_pathfinder, ai_target_sco
 core/ai/ai_brain          → core/ai/{ai_target_scorer, ai_move_planner, ai_decision}
 core/ai/ai_driver         → core/{battle_session, attack_action, move_action, reload_action, overwatch_module}
                           → core/battle_scenario + core/ai/*
+
+systems/conditions/{condition_rule, condition_eval} → shared/condition_facts
+ui/battle/*               → systems/conditions（消费端，T-103 / T-108 接入）
 ```
 
 **反向边：无。环：无。**
+
+> `systems/conditions` **不认识** `UnitState`：事实快照由 core 组装后递进来，
+> 所以「条件写进配置」没有换来一条 `systems → core` 的反向边（见 §10）。
 
 ---
 
@@ -220,14 +226,15 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 
 | 目录 | 现状 | 职责 |
 |---|---|---|
-| `scripts/shared/` | 4 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串） |
+| `scripts/shared/` | 5 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串）、**条件事实快照**（`condition_facts`，见 §10） |
 | `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
+| `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
 | `scripts/core/` | 28 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 44 个文件 | headless 断言套件（2492 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 45 个文件 | headless 断言套件（2538 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -238,7 +245,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `assets/ui/pawns/` | 运行时 666 个文件（333 png + 333 `.import`，约 2.1 MB）：`preset/` + `game_char_{body,hair,headgear}/` | 六个角色的分层小人素材。**`ALL_CHARACTERS/`（3250 个 raw 素材）与 `Assets.zip` 不入库** —— 它们是烘图用的原始素材源（与 `textures/` 同类），运行时不需要；烘焙口径见 CONVENTIONS §8.5.1 |
 
 **战斗场景（`scenes/battle/battle_3v3.tscn`）已引用 `ui/battle/*` 脚本**，
-但战斗核心本身仍是纯逻辑 —— 全部 44 个套件都能在没有窗口的 headless 下跑完。
+但战斗核心本身仍是纯逻辑 —— 全部 45 个套件都能在没有窗口的 headless 下跑完。
 
 ### 6.1 第二轮新增模块（寻路 / 装配 / AI / 倒地）
 
@@ -420,3 +427,73 @@ JSON 部队配置 ──BattleScenario──► UnitState / WeaponState
 本轮**没有**新增可变状态的所有者：棋盘仍是 `GridState`，单位仍是 `UnitState`，
 回合仍是 `TurnManager`，行动栈仍是 `BattleDirector`，事件队列仍是 `BattleSession`。
 新增的 `UnitView` / `BattleFlow` **只读**这些状态。
+
+---
+
+## 10. 条件语言（角色技能 / 触发条件 / 台词共用的判定层）
+
+> 2026-11-23 用户定案（方案 C 的分层组合）。要解决的问题：角色技能的触发条件五花八门
+> （「血量低于 X%」「士气低于 X」「该角色技能开启时」「受击时」…），若每条都写成 core 里的
+> `if`，20 个角色就会散出 60~100 个分支。改成「**条件写配置、代码只有一份求值器**」。
+
+### 10.1 三层与依赖边（无反向边）
+
+```
+data/（角色 / 装备 / 台词的条件都写在这里）
+   ↓ 读取
+systems/conditions/{condition_rule, condition_eval}   纯函数：规则校验 + 求值
+   ↑ 事实快照
+shared/condition_facts.gd                             固定词表的值对象（零出边）
+   ↑ 由 core 组装
+core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridState/InterruptContext → 快照
+                                      现状：只有测试在手工组快照，core 还没有消费点
+```
+
+- `systems/conditions` **不认识** `UnitState`（事实由 core 递进来），所以「条件写进配置」没有换来
+  一条 `systems → core` 的反向边；
+- `ui` 可以自己组快照（`ui → core` 合法），因此「技能按钮能不能点」这类判定**不需要 core 参与**。
+
+### 10.2 闭集 5 原语（不允许长成脚本语言）
+
+| 原语 | 写法 |
+|---|---|
+| 比较 | `{"fact":"hp_ratio","op":"<=","value":0.30}` |
+| 存在 | `{"hediff":"burning"}` |
+| 与 | `{"all":[…]}` |
+| 或 | `{"any":[…]}` |
+| 非 | `{"not":{…}}` |
+
+没有循环、没有变量、不能调用函数。**新增一种条件 = 改 JSON（0 行代码）**；
+只有新增一种「事实」才需要动代码（词表一行 + `value_of` 一行），增长是线性的、可枚举的。
+
+### 10.3 事实词表（唯一真相 = `ConditionFacts.VOCABULARY`）
+
+| 组 | fact |
+|---|---|
+| 生命 | `hp` `hp_max` `hp_ratio` `hp_missing` |
+| 士气/资源 | `will` `will_max` `will_ratio` `ap` `ap_max` `ap_ratio` `shield` `armor` `def` |
+| 状态 | `is_active` `is_downed` `is_dead` `is_crouched` `on_overwatch` `is_retreating` `is_self` `is_ally` |
+| 事件上下文 | `event_kind`（取值 = `BattleEvent.kind_name()`）`damage` `is_kill` `skill_id` `hediff_id` |
+
+比例类是**派生值**（`hp/hp_max`，clamp 到 [0,1]，分母为 0 → 0），不另存字段（避免两份真相）。
+
+### 10.4 三条刻意的判定口径
+
+1. **配置写错 ≠ 命中**：规则非法 → `push_error` 且返回 `false`（不静默通过，A-27 的同一条口径）；
+2. **事实缺失 ≠ 命中**：没有事件上下文时事件类 fact 视为缺失 → 引用它的规则返回 `false`。
+   这条保证「受击时触发」的技能**不会**在「按钮能不能点」的判定里误触发；
+3. **类型不匹配 ≠ 命中**：布尔拿去做大小比较 → `false`（校验期也会报错）。
+
+### 10.5 三个消费点与接线成本
+
+| 消费点 | 判定位置 | core 改动 |
+|---|---|---|
+| 主动技能按钮可用性 | `ui/battle/skill_catalog` 组快照 → `ConditionEval.matches` | **零** |
+| 事件驱动技能（受击/技能开启/回合开始） | `ReactionModule.poll()` 的闸门链加一条 `conditions_met()` | **一处**（T-103） |
+| 叙事台词（T-003） | `battle_presenter` 组快照 → 同一个求值器 | **零** |
+
+### 10.6 验收
+
+`tests/test_conditions.gd`（46 项）：词表自洽（每一项都取得到值）、6 个比较 op、派生比例与边界、
+布尔/字符串、`all/any/not` 嵌套、**10 种非法配置**、事件上下文缺失/存在两种情况、
+一条真实技能条件（HP ≤ 30% 且未蹲伏）以及「哪一条没满足」的文案。

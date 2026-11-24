@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：44 个（全部为 -s 脚本套件）
-断言总数：2492 项，全部通过
+测试套件：45 个（全部为 -s 脚本套件）
+断言总数：2538 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 38
-测试脚本：44 个（+ tests/support/ 共享辅助）
+战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 38
+测试脚本：45 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：25 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,11 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **条件语言底座已就位（2026-11-23，P4-b / ARCHITECTURE §10）**：`shared/condition_facts.gd` +
+> `systems/conditions/{condition_rule, condition_eval}` + `tests/test_conditions.gd`（46 项）。
+> 角色技能的条件从此**写配置不改代码**；事件驱动技能与「按钮能不能点」共用同一个求值器。
+> 三个消费点（技能可用性 / 反应模块闸门 / 台词触发）尚未接入，分别落在 T-103、T-108、T-003。
 >
 > **轮次编号说明**：下文「第 N 轮」沿用当时的实时叫法，与 `doc/<时间戳>/` 目录名**并不一一对应**；
 > 引用时**以任务编号为准**（`D-xxx` / `UI-xx` / `TECH-01` / `R-xx` / `A-xx`）。
