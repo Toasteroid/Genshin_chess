@@ -24,6 +24,7 @@ func _run() -> void:
 		return
 	await _test_bar_wiring(scene)
 	await _test_cast_for_real(scene)
+	await _test_rejection_feedback(scene)
 	_finish()
 
 
@@ -164,6 +165,85 @@ func _test_cast_for_real(scene) -> void:
 
 
 ## 只数**技能槽**：技能栏里还挂着悔棋按钮（BattleHud 建的外部控件），它不是技能。
+# ---------------------------------------------------------------- ⑤ 被拒绝时必须让玩家看见
+## 用户 2026-11-24 第三次报「绷带点击后不加血」。根因是一整类：
+##   · 按钮把 `_available` 缓存在自己身上，点下去若不可用**只在控制台** push_warning；
+##   · BattleIntents 完全信任这个缓存，点击被静默拦下 —— 玩家界面上一行字都没有。
+## 这里钉三件事：① 被拒绝要变成 HUD 文案；② 判定用**实时状态**（缓存不该拦人）；③ 用完了也要说清。
+func _test_rejection_feedback(scene) -> void:
+	# 找一个有绷带的单位（Layla u1）
+	var healer: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.skill_grants().has(&"bandage_aid"):
+			healer = unit
+			break
+	_check("找到带绷带的单位", healer != null)
+	if healer == null:
+		return
+	var ally: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == healer.side and unit.unit_id != healer.unit_id and unit.is_active():
+			ally = unit
+			break
+	_check("找到队友", ally != null)
+	if ally == null:
+		return
+	# 让 Layla 真的在行动：把回合推到它
+	for i: int in 10:
+		if scene.session.current_unit() != null and scene.session.current_unit().unit_id == healer.unit_id:
+			break
+		scene.intents.on_skill_pressed(&"end_turn")
+		for j: int in 200:
+			await process_frame
+			if not scene.advance_busy:
+				break
+	if scene.session.current_unit() == null or scene.session.current_unit().unit_id != healer.unit_id:
+		_check("轮到了带绷带的单位", false)
+		return
+
+	# ① 全员满血时按绷带 -> 必须给出 HUD 解释（旧代码：HUD 不变）
+	healer.apply_damage(-999.0) if false else null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == healer.side and unit.unit_id != healer.unit_id:
+			pass
+	scene.hud.refresh_skill_bar(healer)
+	scene.hud.set_hud("（清空）")
+	# 把队友治满（若本来满血则无需处理），确保没人需要包扎
+	ally.heal(999)
+	healer.heal(999)
+	scene.hud.refresh_skill_bar(healer)
+	scene.hud.set_hud("（清空）")
+	scene.intents.on_skill_pressed(&"bandage_aid")
+	_check("没人需要包扎时，点击要给出 HUD 解释（实际：%s）" % scene.hud_label.text.substr(0, 40),
+		scene.hud_label.text != "（清空）" and not scene.hud_label.text.is_empty())
+
+	# ② 缓存过期不能拦人：技能栏在「全员满血」时刷新（灰），之后队友受伤且**不刷新技能栏**
+	scene.selection.clear()   # 清掉 ① 留下的 HEAL_TARGET，否则这条断言会被上一个状态蒙混过关
+	ally.apply_damage(3.0)
+	var slot: SkillSlot = scene.skill_bar.slot_of(&"bandage_aid")
+	_check("按钮此刻仍是「缓存为不可用」的状态（模拟真实过期）",
+		slot != null and not slot.is_available())
+	var hp_before: int = ally.get_hp()
+	slot._on_pressed()   # 真实按钮路径
+	_check("缓存过期时，点击仍然进入选目标模式（不被静默拦下，实际 mode=%s）" % scene.selection.mode_name(),
+		scene.selection.mode == SelectionState.Mode.HEAL_TARGET)
+	scene.intents.on_click(scene.grid.get_cell_of(ally.unit_id))
+	for i: int in 200:
+		await process_frame
+		if not scene.advance_busy:
+			break
+	_check("缓存过期后点击依然治得了（%d -> %d）" % [hp_before, ally.get_hp()],
+		ally.get_hp() == hp_before + 2)
+
+	# ③ 用完之后再点 -> HUD 要说清「已耗尽」
+	ally.apply_damage(3.0)
+	scene.hud.refresh_skill_bar(healer)
+	scene.hud.set_hud("（清空）")
+	scene.intents.on_skill_pressed(&"bandage_aid")
+	_check("用完后再点，HUD 说明「技能已耗尽」（实际：%s）" % scene.hud_label.text.substr(0, 40),
+		scene.hud_label.text.contains("技能已耗尽"))
+
+
 ## build() 用 queue_free（延迟释放），当帧还会残留旧槽位，所以要排除已标记删除的。
 func _live_slots(node: Node) -> int:
 	var n: int = 0

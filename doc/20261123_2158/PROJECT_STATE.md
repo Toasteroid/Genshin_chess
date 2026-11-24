@@ -51,7 +51,7 @@
 
 ```
 测试套件：58 个（全部为 -s 脚本套件）
-断言总数：2909 项，全部通过
+断言总数：2951 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
 测试脚本：58 个（+ tests/support/ 共享辅助）
@@ -65,6 +65,13 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **绷带「点击后不加血」第三次查明并根治（2026-11-24，A-45）**：
+> 根因是**可用性有两个所有者**：`SkillSlot` 把 `_available` 缓存在按钮上，点击时不可用就 `push_warning` 后 return；
+> `BattleIntents` 完全信任它 —— 缓存一过期（技能栏只在换人时刷新），点击被**静默吞掉**（实测 `9 -> 9`）。
+> 修法：按钮只发信号；`BattleIntents` 用 `availability_of(...)` **实时**判定，拒绝时写 HUD 文案。
+> 守卫：`test_ui_battle_bandage` 扩到 34 项（3 条新断言在旧代码上红）。
+> 另记一条工作流坑：编辑器会把「已删但仍开在标签页」的场景写回磁盘（`battle_3v3.tscn` 复活过一次）。
 >
 > **S2 完成（2026-11-24，A-44）**：
 > · `ShotPresentation` 独立（我方/敌方/监视三条时间轴 + 弹道），presenter 391 → ~220 行；

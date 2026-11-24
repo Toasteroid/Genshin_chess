@@ -2,9 +2,12 @@ class_name SkillSlot
 extends Button
 ## 表现层：技能栏里的一个按钮（UI-07）。
 ##
-## 关键约定：**不用 Button.disabled**。
-## 因为禁用按钮不会发出 `pressed`，而用户要求「置灰点击必须打日志说明缺什么」（A-27）。
-## 所以这里用「视觉置灰 + 内部 available 标志」：照样能点，点下去若不可用就 push_warning。
+## 关键约定（2026-11-24 修订，A-45）：
+## ① **不用 `Button.disabled`** —— 禁用按钮不发出 `pressed`，玩家点了连解释都拿不到；
+## ② **按钮不再自己判定「能不能用」**：`_available` 只用于视觉置灰。
+##    以前这里缓存可用性并在点击时拦截，缓存一过期就把点击**静默吞掉**
+##    （用户报「绷带点击后不加血」，实测 HP 9 -> 9，界面上一个字都没有）。
+##    现在唯一判定者是 `BattleIntents.on_skill_pressed`：用**实时状态**算，并给 HUD 解释。
 
 signal skill_pressed(id: StringName)
 
@@ -55,8 +58,7 @@ func unavailable_reason() -> String:
 	return _unavailable_reason
 
 
+## 点击**一定**发出去：能不能用由 intents 用实时状态判定（单一判定者，A-45）。
+## `_available` 只影响视觉（modulate）与提示文字。
 func _on_pressed() -> void:
-	if not _available:
-		push_warning("[技能栏] 技能 %s 当前不可用：%s" % [entry_id, _unavailable_reason])
-		return
 	skill_pressed.emit(entry_id)

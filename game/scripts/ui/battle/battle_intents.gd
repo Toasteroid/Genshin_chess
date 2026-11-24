@@ -162,6 +162,11 @@ func on_skill_pressed(id: StringName) -> void:
 		return
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER:
+		hud.set_hud("现在不是你方回合")
+		return
+	# **唯一判定点**（A-45）：用实时状态现算，不信按钮上的缓存。
+	# 拒绝时必须让玩家看见原因 —— 否则就是「点了没反应」。
+	if not _skill_is_usable_now(id, actor):
 		return
 	match id:
 		SkillCatalog.END_TURN:
@@ -199,6 +204,28 @@ func on_skill_pressed(id: StringName) -> void:
 				push_warning("[Innertest] 授予技能 %s 的种类 %s 还没有接线" % [id, kind])
 			else:
 				push_warning("[Innertest] 技能 %s 未接线" % id)
+
+
+## 现算「这个技能此刻能不能点」，并在不能时给出玩家可见的解释（A-45）。
+## 返回 true 表示可以继续分发。
+func _skill_is_usable_now(id: StringName, actor: UnitState) -> bool:
+	if hud == null or hud.skill_bar == null:
+		return true
+	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id)
+	if entry == null:
+		# 技能栏里没有这个条目：当前单位的技能集里没有它（例如换了人/没装备）
+		hud.set_hud("当前单位没有这个技能：%s" % str(id))
+		print("[技能] 未接线/不在技能栏：%s" % str(id))
+		return false
+	var state: Dictionary = SkillCatalog.availability_of(
+		entry, actor, scenario.main_weapon_of(actor.unit_id),
+		scenario.side_weapon_of(actor.unit_id), scenario.units)
+	if bool(state.get("enabled", false)):
+		return true
+	var reason: String = str(state.get("reason", ""))
+	hud.set_hud("%s：%s" % [entry.label, reason if not reason.is_empty() else "当前不可用"])
+	print("[技能] %s 被拒绝：%s" % [entry.label, reason])
+	return false
 
 
 ## 这个技能 id 是「装备授予」的哪一类（没有 / 未知返回空）。

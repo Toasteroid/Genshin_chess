@@ -1,40 +1,40 @@
 [gd_resource type="TileSet" format=3 uid="uid://c6dw565c6sfeb"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/aridshrubland.png" id="tex_aridshrubland"]
-[ext_resource type="Texture2D" path="res://assets/tiles/borealforest.png" id="tex_borealforest"]
-[ext_resource type="Texture2D" path="res://assets/tiles/brokenasphalt.png" id="tex_brokenasphalt"]
-[ext_resource type="Texture2D" path="res://assets/tiles/burnedcarpet.png" id="tex_burnedcarpet"]
-[ext_resource type="Texture2D" path="res://assets/tiles/burnedwoodfloor.png" id="tex_burnedwoodfloor"]
-[ext_resource type="Texture2D" path="res://assets/tiles/carpet.png" id="tex_carpet"]
-[ext_resource type="Texture2D" path="res://assets/tiles/concrete.png" id="tex_concrete"]
-[ext_resource type="Texture2D" path="res://assets/tiles/desert.png" id="tex_desert"]
-[ext_resource type="Texture2D" path="res://assets/tiles/extremedesert.png" id="tex_extremedesert"]
-[ext_resource type="Texture2D" path="res://assets/tiles/flagstone.png" id="tex_flagstone"]
-[ext_resource type="Texture2D" path="res://assets/tiles/genericfloortile.png" id="tex_genericfloortile"]
-[ext_resource type="Texture2D" path="res://assets/tiles/gravel.png" id="tex_gravel"]
-[ext_resource type="Texture2D" path="res://assets/tiles/ice.png" id="tex_ice"]
-[ext_resource type="Texture2D" path="res://assets/tiles/icesheet.png" id="tex_icesheet"]
-[ext_resource type="Texture2D" path="res://assets/tiles/icesheetocean.png" id="tex_icesheetocean"]
-[ext_resource type="Texture2D" path="res://assets/tiles/marsh.png" id="tex_marsh"]
-[ext_resource type="Texture2D" path="res://assets/tiles/marshyterrain.png" id="tex_marshyterrain"]
-[ext_resource type="Texture2D" path="res://assets/tiles/mossy.png" id="tex_mossy"]
-[ext_resource type="Texture2D" path="res://assets/tiles/mud.png" id="tex_mud"]
-[ext_resource type="Texture2D" path="res://assets/tiles/ocean.png" id="tex_ocean"]
-[ext_resource type="Texture2D" path="res://assets/tiles/packeddirt.png" id="tex_packeddirt"]
-[ext_resource type="Texture2D" path="res://assets/tiles/pavedtile.png" id="tex_pavedtile"]
-[ext_resource type="Texture2D" path="res://assets/tiles/roughhewnrock.png" id="tex_roughhewnrock"]
-[ext_resource type="Texture2D" path="res://assets/tiles/roughstone.png" id="tex_roughstone"]
-[ext_resource type="Texture2D" path="res://assets/tiles/sand.png" id="tex_sand"]
-[ext_resource type="Texture2D" path="res://assets/tiles/smoothstone.png" id="tex_smoothstone"]
-[ext_resource type="Texture2D" path="res://assets/tiles/soil.png" id="tex_soil"]
-[ext_resource type="Texture2D" path="res://assets/tiles/soilrich.png" id="tex_soilrich"]
-[ext_resource type="Texture2D" path="res://assets/tiles/temperateforest.png" id="tex_temperateforest"]
-[ext_resource type="Texture2D" path="res://assets/tiles/tilestone.png" id="tex_tilestone"]
-[ext_resource type="Texture2D" path="res://assets/tiles/tropicalrainforest.png" id="tex_tropicalrainforest"]
-[ext_resource type="Texture2D" path="res://assets/tiles/tundra.png" id="tex_tundra"]
-[ext_resource type="Texture2D" path="res://assets/tiles/waterdeepramp.png" id="tex_waterdeepramp"]
-[ext_resource type="Texture2D" path="res://assets/tiles/watershallowramp.png" id="tex_watershallowramp"]
-[ext_resource type="Texture2D" path="res://assets/tiles/woodfloor.png" id="tex_woodfloor"]
+[ext_resource type="Texture2D" uid="uid://c5epdimbl6g30" path="res://assets/tiles/aridshrubland.png" id="tex_aridshrubland"]
+[ext_resource type="Texture2D" uid="uid://dyddphkdow6e5" path="res://assets/tiles/borealforest.png" id="tex_borealforest"]
+[ext_resource type="Texture2D" uid="uid://dxghbr4dwbofq" path="res://assets/tiles/brokenasphalt.png" id="tex_brokenasphalt"]
+[ext_resource type="Texture2D" uid="uid://bhwe3euje8bpl" path="res://assets/tiles/burnedcarpet.png" id="tex_burnedcarpet"]
+[ext_resource type="Texture2D" uid="uid://c38mdn8q2io7" path="res://assets/tiles/burnedwoodfloor.png" id="tex_burnedwoodfloor"]
+[ext_resource type="Texture2D" uid="uid://1yqxce0bvi2s" path="res://assets/tiles/carpet.png" id="tex_carpet"]
+[ext_resource type="Texture2D" uid="uid://c6t2r7wbsc25l" path="res://assets/tiles/concrete.png" id="tex_concrete"]
+[ext_resource type="Texture2D" uid="uid://dgunotqfdudbe" path="res://assets/tiles/desert.png" id="tex_desert"]
+[ext_resource type="Texture2D" uid="uid://ck8mpo4efmw1" path="res://assets/tiles/extremedesert.png" id="tex_extremedesert"]
+[ext_resource type="Texture2D" uid="uid://cc2diorx0ruh2" path="res://assets/tiles/flagstone.png" id="tex_flagstone"]
+[ext_resource type="Texture2D" uid="uid://cttucelsqopjk" path="res://assets/tiles/genericfloortile.png" id="tex_genericfloortile"]
+[ext_resource type="Texture2D" uid="uid://b5eeqr12rnr6g" path="res://assets/tiles/gravel.png" id="tex_gravel"]
+[ext_resource type="Texture2D" uid="uid://bb5qkjbgr5kfu" path="res://assets/tiles/ice.png" id="tex_ice"]
+[ext_resource type="Texture2D" uid="uid://c6siqjmu7kj73" path="res://assets/tiles/icesheet.png" id="tex_icesheet"]
+[ext_resource type="Texture2D" uid="uid://bn6cqealun3my" path="res://assets/tiles/icesheetocean.png" id="tex_icesheetocean"]
+[ext_resource type="Texture2D" uid="uid://bn21art2o2xsh" path="res://assets/tiles/marsh.png" id="tex_marsh"]
+[ext_resource type="Texture2D" uid="uid://dbb4uvwg7rau6" path="res://assets/tiles/marshyterrain.png" id="tex_marshyterrain"]
+[ext_resource type="Texture2D" uid="uid://djcmnupfpx4hx" path="res://assets/tiles/mossy.png" id="tex_mossy"]
+[ext_resource type="Texture2D" uid="uid://cric8h0etl4x" path="res://assets/tiles/mud.png" id="tex_mud"]
+[ext_resource type="Texture2D" uid="uid://b0hmgskoclr5i" path="res://assets/tiles/ocean.png" id="tex_ocean"]
+[ext_resource type="Texture2D" uid="uid://cj5ggyurgyxui" path="res://assets/tiles/packeddirt.png" id="tex_packeddirt"]
+[ext_resource type="Texture2D" uid="uid://b53k2abq86sgu" path="res://assets/tiles/pavedtile.png" id="tex_pavedtile"]
+[ext_resource type="Texture2D" uid="uid://kt5gp01yfs2r" path="res://assets/tiles/roughhewnrock.png" id="tex_roughhewnrock"]
+[ext_resource type="Texture2D" uid="uid://y8x5yj76c000" path="res://assets/tiles/roughstone.png" id="tex_roughstone"]
+[ext_resource type="Texture2D" uid="uid://b5x65sdkigwxe" path="res://assets/tiles/sand.png" id="tex_sand"]
+[ext_resource type="Texture2D" uid="uid://wchabju1jtjc" path="res://assets/tiles/smoothstone.png" id="tex_smoothstone"]
+[ext_resource type="Texture2D" uid="uid://bhl3360aa0ye7" path="res://assets/tiles/soil.png" id="tex_soil"]
+[ext_resource type="Texture2D" uid="uid://cd20gy34bwi3v" path="res://assets/tiles/soilrich.png" id="tex_soilrich"]
+[ext_resource type="Texture2D" uid="uid://dd80qdaehu3es" path="res://assets/tiles/temperateforest.png" id="tex_temperateforest"]
+[ext_resource type="Texture2D" uid="uid://c5d45en18ywk5" path="res://assets/tiles/tilestone.png" id="tex_tilestone"]
+[ext_resource type="Texture2D" uid="uid://b8noq516wemyf" path="res://assets/tiles/tropicalrainforest.png" id="tex_tropicalrainforest"]
+[ext_resource type="Texture2D" uid="uid://bcavwy6prcrna" path="res://assets/tiles/tundra.png" id="tex_tundra"]
+[ext_resource type="Texture2D" uid="uid://cal840xalklj5" path="res://assets/tiles/waterdeepramp.png" id="tex_waterdeepramp"]
+[ext_resource type="Texture2D" uid="uid://b6adyqc01h7dp" path="res://assets/tiles/watershallowramp.png" id="tex_watershallowramp"]
+[ext_resource type="Texture2D" uid="uid://dldxf0fvil7ry" path="res://assets/tiles/woodfloor.png" id="tex_woodfloor"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_open"]
 texture = ExtResource("tex_pavedtile")
@@ -43,46 +43,6 @@ texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_passable"]
 texture = ExtResource("tex_gravel")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_impassable"]
-texture = ExtResource("tex_roughhewnrock")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_blocker"]
-texture = ExtResource("tex_roughstone")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_aridshrubland"]
-texture = ExtResource("tex_aridshrubland")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_borealforest"]
-texture = ExtResource("tex_borealforest")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_brokenasphalt"]
-texture = ExtResource("tex_brokenasphalt")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_burnedcarpet"]
-texture = ExtResource("tex_burnedcarpet")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_burnedwoodfloor"]
-texture = ExtResource("tex_burnedwoodfloor")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_carpet"]
-texture = ExtResource("tex_carpet")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
@@ -136,6 +96,11 @@ texture = ExtResource("tex_marshyterrain")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_impassable"]
+texture = ExtResource("tex_roughhewnrock")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mossy"]
 texture = ExtResource("tex_mossy")
 texture_region_size = Vector2i(32, 32)
@@ -186,6 +151,11 @@ texture = ExtResource("tex_tilestone")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_blocker"]
+texture = ExtResource("tex_roughstone")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tropicalrainforest"]
 texture = ExtResource("tex_tropicalrainforest")
 texture_region_size = Vector2i(32, 32)
@@ -208,6 +178,36 @@ texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_woodfloor"]
 texture = ExtResource("tex_woodfloor")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_aridshrubland"]
+texture = ExtResource("tex_aridshrubland")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_borealforest"]
+texture = ExtResource("tex_borealforest")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_brokenasphalt"]
+texture = ExtResource("tex_brokenasphalt")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_burnedcarpet"]
+texture = ExtResource("tex_burnedcarpet")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_burnedwoodfloor"]
+texture = ExtResource("tex_burnedwoodfloor")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_carpet"]
+texture = ExtResource("tex_carpet")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
