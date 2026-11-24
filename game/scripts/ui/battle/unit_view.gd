@@ -2,7 +2,7 @@ class_name UnitView
 extends Node2D
 ## 表现层：一个单位在棋盘上的样子（圆点 + 血条 + 状态描边）。
 ##
-## 只读 UnitState（A-17）：位置/血量都由外部（Battle3v3Scene）在收到事件后调用 refresh 更新。
+## 只读 UnitState（A-17）：位置/血量都由外部（战斗场景）在收到事件后调用 refresh 更新。
 ## 这个类不参与任何战斗规则，也不写逻辑状态。
 
 const RADIUS: float = 11.0

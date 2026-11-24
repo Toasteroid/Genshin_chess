@@ -142,6 +142,7 @@
 | D-972 | **UI-17 分层小人：六个角色全部组装完成 + 离线调参页**（2026-11-23） | `scripts/ui/battle/pawn_sprite.gd`（5 层拼装、3 向 + 西向翻转、按位移转身、`show_body`/`head_scale`/`layer_order`/**按朝向的 `layer_fit`**）+ `tools/pawn_tuner.html`（分方向调参、8 把手拉伸、导出三段 JSON）+ 六人 `pawn` 配置 + 素材烘焙（官方素材 512→256 等比、AI 素材逐层归一化） | 52 项断言 / 44 套件 2492 断言 | ✅ |
 | D-973 | **UI-18 子弹贴图 + 朝向**（2026-11-23） | `battle_fx.gd` 的 `Projectile`：按方向旋转（素材朝上 → `angle + 90°`）、飞行时长按距离夹在 0.06~0.20s、`projectile` 字段来自武器 JSON | `test_ui_battle_fx` 增项 | ✅ |
 | D-974 | **UI-19 状态图标（RimWorld 口径）**（2026-11-23） | 阵亡的叉**打在身上**、其余状态在**本格右上角 + 上下晃动**、不垫黑底、不越出本格（`status_icon_rect()` 唯一摆位入口） | 所有晃动相位下断言不越格 | ✅ |
+| D-992 | **S2-1 关卡模型边界**（2026-11-24 用户要求） | `doc/.../SCENE_MODEL.md`（公用/私有对照表 + 新关卡唯一做法）；删除 forked `battle_3v3.tscn`/`battle_3v3_scene.gd`；新增 `test_battle_scene_model`（11 项：单一战斗场景 / 关卡 JSON 可装配 / 不含规则数值） | 11 项 | ✅ |
 | D-991 | **S1 单一 driver（A-43）**（2026-11-24 用户要求） | 新增 `BattleDriver`（`kick()` 唯一入口，重入只补跑）；`advance_busy` 改只读镜像；结束回合绑定 `scene.input_unit_id`；撤掉「过渡期忽略点击」与「防抖」两处补丁 | 10 + 20 项 | ✅ |
 | D-990 | **S0 护栏测试**（2026-11-24 用户要求） | `test_ui_structure`（31）、`test_pacing_timing`（20）、`test_battle_driver`（10）+ AGENTS §9 回归纪律 + `REGRESSIONS.md` 账本 | 61 项 | ✅ |
 | D-989 | **悔棋按钮消失（A-42）**（2026-11-24 用户实机报） | `SkillBar.build()` 改为只 `queue_free` 自己的 `SkillSlot`，并把外部挂件 `move_child(..., -1)` 保持在末尾；`test_ui_battle_undo` 新增 8 项（重建后按钮仍在/可见/在末尾/技能槽 10+1/置灰仍可刷新） | 8 项（套件共 33） | ✅ |

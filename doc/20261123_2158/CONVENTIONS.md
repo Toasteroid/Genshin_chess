@@ -37,7 +37,7 @@ Genshin_chess/
     ├── scenes/
     │   ├── ui/                ← 欢迎页 / 首页 / 存档页 / 设置页
     │   └── battle/            ← battle_3v3.tscn（战斗演示）/ tilemap_lab.tscn（手绘实验）
-    └── tests/                 ← headless 断言套件（57 个套件 / 2904 项断言）
+    └── tests/                 ← headless 断言套件（58 个套件 / 2905 项断言）
 ```
 
 ### 放文件的判断顺序
@@ -381,7 +381,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 - [ ] 新状态已经指定唯一所有者
 - [ ] AP/资源扣除之前有 `can_*` 校验
 - [ ] 新增模块配了 headless 测试，且**期望值有意义**
-- [ ] 全部 **57** 个测试套件通过（2904 项断言）
+- [ ] 全部 **58** 个测试套件通过（2905 项断言）
 - [ ] 拒绝/失败提示必须**说明是哪一种原因**（不能把多种情况混成一句话），否则玩家与开发者都会被误导
 - [ ] 测试里摆局面要落格时，用 `tests/support/grid_place.gd`（会同步寻路缓存），不要直接 `grid.place_unit`
 - [ ] 改棋盘占用**只能**走 `MoveCommit`（落格 + `pathfinder.sync_cells`）；直接 `grid.place_unit/remove_unit` 会留下过期的寻路缓存

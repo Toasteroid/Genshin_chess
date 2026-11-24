@@ -11,7 +11,7 @@ extends SceneTree
 ##   7. BattleFlow.setup 接受插口（不再有 ai 字段）
 ##
 ## 本套件**不调用** flow.run()（那是表现层循环，需要节点树与帧），
-## 端到端回归由 battle_3v3.tscn 的既有基线（defeat / 回合 6）覆盖。
+## 端到端回归由唯一的战斗场景（battle_scene_innertest.tscn）+ AI 3v3 套件覆盖。
 
 const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
 

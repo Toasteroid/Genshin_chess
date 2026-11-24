@@ -1,5 +1,5 @@
 {
-  "_comment": "3v3 自动演示。棋盘来自美术手绘的 TileMapLayer（scenes/battle/battle_3v3.tscn 的 Terrain），这里只写部队与出生格。",
+  "_comment": "3v3 自动演示。棋盘来自美术手绘的 TileMapLayer（唯一战斗场景 battle_scene_innertest.tscn 的 Terrain），这里只写部队与出生格。",
   "_order_comment": "行动顺序由 TurnOrder 按 MOTIVE 从大到小排序（相同则我方优先、再按 unit_id 升序，R-30）。MOTIVE 来自各自的 data/units/*.json —— 这里**不写 level1_override**，否则会把角色配置里的主动性盖掉（2026-11-21 用户报「Vesna 主动性最高却不是先手」就是这个）。",
   "id": "skirmish_3v3_arena",
   "grid_size": [
