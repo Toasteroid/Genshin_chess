@@ -37,7 +37,7 @@ Genshin_chess/
     ├── scenes/
     │   ├── ui/                ← 欢迎页 / 首页 / 存档页 / 设置页
     │   └── battle/            ← battle_3v3.tscn（战斗演示）/ tilemap_lab.tscn（手绘实验）
-    └── tests/                 ← headless 断言套件（42 个套件 / 1560 项断言）
+    └── tests/                 ← headless 断言套件（44 个套件 / 2492 项断言）
 ```
 
 ### 放文件的判断顺序
@@ -381,7 +381,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 - [ ] 新状态已经指定唯一所有者
 - [ ] AP/资源扣除之前有 `can_*` 校验
 - [ ] 新增模块配了 headless 测试，且**期望值有意义**
-- [ ] 全部 **42** 个测试套件通过（1560 项断言）
+- [ ] 全部 **44** 个测试套件通过（2492 项断言）
 - [ ] 拒绝/失败提示必须**说明是哪一种原因**（不能把多种情况混成一句话），否则玩家与开发者都会被误导
 - [ ] 测试里摆局面要落格时，用 `tests/support/grid_place.gd`（会同步寻路缓存），不要直接 `grid.place_unit`
 - [ ] 改棋盘占用**只能**走 `MoveCommit`（落格 + `pathfinder.sync_cells`）；直接 `grid.place_unit/remove_unit` 会留下过期的寻路缓存
@@ -530,10 +530,21 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 
 ### 9.3 认地形/物件靠「声明表」，不靠 source 名字 / id 序号
 
-`TileSet` 在 4.7 里没有 `get_source_name()`。`TileMapBoardBuilder` 用
-`atlas.texture.resource_path.get_file().get_basename()` 映射：
-`pavedtile→OPEN / gravel→PASSABLE_COVER / roughhewnrock→IMPASSABLE_COVER / roughstone→BLOCKER`。
-重排 source 顺序也不会错；认不出时按 id 序号（0..3）兜底。
+`TileSet` 在 4.7 里没有 `get_source_name()`；同时 `TileMapBoardBuilder` **不允许**按贴图名写死分支
+（AGENTS §8.6）。唯一真相是 `data/ui/asset_declarations.json`（A-31 落地）：
+
+```
+assets/ui/tiles/*.png                → ground                 / OPEN              1×1
+assets/ui/furniture/*.png            → half_cover             / PASSABLE_COVER    按图尺寸（1×1 … 3×1）
+assets/ui/wall/{machinery,rock,…}/*  → full_cover             / IMPASSABLE_COVER  1×1
+assets/ui/wall/rockflecked_atlas_m/* → lava_wall              / BLOCKER           1×1
+assets/ui/wall/sandbags_atlas/*      → half_cover             / PASSABLE_COVER    1×1
+assets/ui/plant/*.png（32×32）        → decor                  / OPEN              1×1
+assets/ui/plant/*.png（64×64 树）     → full_cover             / IMPASSABLE_COVER  1×1 + 向上溢出 1 格
+```
+
+改地图语义**只改这张表**；`shared/asset_declarations.gd` 只吃 Dictionary/String（零出边）。
+认不出时按 id 序号（0..3）兜底，重排 source 顺序也不会错。
 
 ### 9.4 Godot 4.7 的 API 坑（写代码前先看这里）
 

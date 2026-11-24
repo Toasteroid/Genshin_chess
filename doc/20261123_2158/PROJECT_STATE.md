@@ -56,8 +56,18 @@
 战斗相关脚本：shared 4 / systems/combat 16 / systems/rng 1 / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 38
 测试脚本：44 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
-数据文件：26 个（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / fx 1）
+数据文件：25 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
+
+> **素材入库口径（2026-11-23 用户裁决「可以入库」）**：运行时必需的分层小人素材已提交
+> —— `assets/ui/pawns/preset/` + `game_char_{body,hair,headgear}/`，共 **666 个文件（333 png + 333 `.import`）/ 约 2.1 MB**。
+> **不入库**：`ALL_CHARACTERS/`（3250 个 raw 素材）与 `Assets.zip` —— 它们是烘图用的原始素材源，
+> 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
+> 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
+> `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **轮次编号说明**：下文「第 N 轮」沿用当时的实时叫法，与 `doc/<时间戳>/` 目录名**并不一一对应**；
+> 引用时**以任务编号为准**（`D-xxx` / `UI-xx` / `TECH-01` / `R-xx` / `A-xx`）。
 
 > **第十轮增量（2026-11-22，用户实机报的两个 bug）**：
 > ① **R-51**：站在掩体格上的人不能探身（半身掩体可通行是 R-12 允许的，但「站在掩体上」≠「处在掩体后」）——
@@ -175,90 +185,32 @@
 **现在不能**：
 - 台词气泡无消费者（`LINE_TRIGGER` 事件没人听）→ T-003；
 - 连击的「选目标再压一次」挂起流程未做（T-106）；治疗 / 护具加成 / 战斗中存档组装未接（T-105/T-108/T-109）；
-- 素材仍是占位：地形未做 32×32 切分、小人还是圆点、没有子弹贴图与状态图标（UI-15…UI-19）；
+- 小人还缺 **服装层（`preset/apparel`）、武器层、Spine 骨骼动画**（无素材，A-36 只做到 body/head/hair/角色衣物/headgear 五层）；
 - 角色独有元素技能缺数据通道（T-107 → UI-23）。
 
 ---
 
-## 3. 下一步（按顺序）
+## 3. 下一步（按顺序 · 2026-11-23 用户裁决后重写）
 
-### 第 0 步：UI-16b 占地声明 ✅ **已完成（第七轮）** → 下一步 TECH-01 场景脚本拆分（**A-31 / A-32**）
+> 本节做口径校正时重写：原文停在「第 0 步 = UI-16b → 下一步 TECH-01、第 1 步 = M5 素材接入」，
+> 而这两批**早已交付**。判断依据是任务编号与断言，不是叙述。
 
-用户 2026-11-22 澄清两件事，改变了这一步的顺序：
+### 已经不是「下一步」的东西
 
-1. **UI-16 的切分其实已经做完了**（图集 4×4 已切 128 块、家具裁边定尺寸、植物 0.5× 达标），
-   文档里「BLOCKED 于图集行列数」是过期信息。真正的缺口是**地图里没有声明「一张图占几个格子」**
-   —— 32×96 的长桌被当成 1×1 画与判定。新任务 **UI-16b**，实现走**方案 B（切分成 32×32 落在相邻格）**。
-   口径与验收见 `DECISIONS.md` **A-31** / `TASKS_BATTLE.md` §3.4。
-2. **`battle_scene_innertest.gd` 1169 行必须拆**，任务编号 **TECH-01**（A-32）。
-   拆分维度 = 「每张地图都要复用的通用逻辑」vs「单关剧本内容」；纯搬移、零行为变更，
-   每抽一个模块回归 `test_ui_battle_scene_flow.gd`，目标 ≤250 行。
+UI-15 / UI-16 / **UI-16b** / **UI-17** / **UI-18** / **UI-19**（M5 全部）、UI-01~UI-14、UI-20/21/22/24、
+**TECH-01**（A-32，场景 1169 → 357 行 + 6 个地图级组件）、**T-111**（AI 走位换射击位，3v3 25 → 12 回合）。
 
-顺序：**UI-16b（含 2 格/3 格验证）→ TECH-01 → M5 剩余（UI-15 / UI-18 / UI-19 / UI-17）**。
+### 剩下的东西 + 用户 2026-11-23 定下的顺序
 
-### 第 1 步：素材接入（TASKS_BATTLE M5）
+| 顺序 | 项 | 状态 | 说明 |
+|---|---|---|---|
+| **1** | **T-003 叙事系统（台词气泡）** | 待裁决 | `LINE_TRIGGER` 只发不收、`BubbleLayer` 是空壳。**开工前必须先定通道**：订阅 `BattleEvent` 队列，还是新增 `EventBus` Autoload（后者须在 ARCHITECTURE §7 登记） |
+| **2** | **逻辑债四件套**：T-105 存档组装 / T-109 护具加成 / T-106 连击挂起 / T-108 治疗 | 待做 | 只动 `core/`，依赖方向不变；四个各自独立、可单独验收 |
+| **3** | **T-103 + T-101**：反应模块改「角色配置 + 装备」装配；`HEDIFF_TICK` / `DAMAGE_DEALT` 插入点真正产生 | 待做 | T-103 是 A-04 的欠账（现在靠代码注册） |
+| **4** | **T-953 平衡校准** | **用户定「最后做」** | DEF 3 只给 7% 闪避、全场 ARMOR=0（减伤链空转）、`free_range=4` 让 4 格内必中；只改 `data/`，不动公式 |
+| **5** | **UI-23 元素技能** | **用户定「最后做」** | 阻塞于 T-107（技能改三级属性的数据通道）；涉及小人精灵动画 |
 
-- **UI-15 地形 32×32 化**：31 张地表图 → 32×32，并建「贴图名 → CellKind」映射表（改完必须回归 `test_battle_board_builder`）；
-- **UI-18 子弹贴图**：18 张 64×64 → 显示 0.5×；
-- **UI-19 状态指示器图标**：128×128 → 16~24px（保留现有自绘符号作兜底）；
-- ~~**UI-16 掩体/家具/植物切分**~~：**切分已完成**（图集 4×4 已切 128 块、家具裁边定尺寸、植物 0.5× 达标）；剩余 **UI-16b 占地声明**，见上方第 0 步；
-- ~~**UI-17 小人分层拼装**~~：**已完成（2026-11-23）** —— 六个角色全部接上 5 层小人（`PawnSprite`），
-  含 3 向朝向、按位移转身、头冠层、按朝向的逐层微调（`layer_fit`）、以及离线调参页 `tools/pawn_tuner.html`。
-  剩余未做：服装 `preset/apparel` 层、武器层、Spine 动画（无素材）。
-
-### 第 2 步：UI-23 角色独有元素技能（**用户已定：最后做**）
-
-阻塞于 **T-107**（技能修改三级属性的数据通道），且需要给 `data/units/*.json` 加 `element` 字段；
-用户 2026-11-21 说明：**这一项涉及小人精灵动画，放在最后**。
-
-### 第 3 步：平衡校准（T-953 待裁决）
-
-实测：DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0）；`free_range=4` 让 4 格内没有挂概率。
-可调杠杆：我方 ARMOR/DEF、敌方武器数值、`free_range`。等待用户裁决。
-
-### 第 4 步：叙事系统（T-003）
-
-- 订阅 `BattleEvent.LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；
-- 台词触发条件写在配置里（AGENTS §4）；气泡停顿由表现层 `await`，逻辑层不等；
-- 需要决定：订阅 `BattleEvent` 队列，还是新增 `EventBus` Autoload（须在 ARCHITECTURE §7 登记）。
-
-### 第 5 步：AI v2
-
-- 找掩体的偏好权重、换弹时机、连击（T-106）、副武器、`HEDIFF_TICK`/`DAMAGE_DEALT` 插入点；
-- 反应模块改为「角色配置 JSON + 武器装备」决定（A-04，T-103）。
-
-### 第 1 步（已完成部分）：T-002 战斗场景 + 棋盘可视化
-
-拆成两个小步：
-
-1. **用户手动做的 TileMap 教学场景**（第一次接触 Godot，需要亲手走一遍）
-   - 教程：[doc/教程_TileMap入门.md](教程_TileMap入门.md)
-   - 产物：`game/assets/tiles/battle_tileset.tres` + `game/scenes/battle/tilemap_lab.tscn`
-   - 目的：把 `textures/terrain/surfaces/*.png` 变成 Godot 认识的地块，供后续棋盘渲染复用
-2. **正式 BattleScene**（Agent 实现）
-   - 场景树（CONVENTIONS §4.2 约定）：`BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `BattleHUD`
-   - 表现层驱动循环（逻辑层不含 await）：
-     ```gdscript
-     while session.advance() != BattleSession.State.BATTLE_OVER:
-         for event in session.drain_events():
-             await _play(event)          # ← await 只在表现层
-         等玩家/AI 输入 → session.submit(action)
-     ```
-   - 交互：选中、移动范围高亮、目标选择、技能栏（含「结束回合 / 等待 / 换弹」）
-   - **棋盘状态事实来源必须是 `GridState`**，TileMapLayer 只是它的投影
-
-### 第 2 步：T-003 叙事系统
-
-- 订阅 `BattleEvent.LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`
-- 台词触发条件写在配置里（AGENTS §4）
-- 气泡停顿由表现层 `await`，逻辑层不等
-- 届时需要决定：订阅 `BattleEvent` 队列，还是新增 `EventBus` Autoload（须在 ARCHITECTURE §7 登记）
-
-### 第 3 步：AI v2（在 v1 跑通的基础上递进）
-
-- 找掩体的偏好权重、换弹时机（还有子弹时该不该换）
-- 连击（T-106）、副武器、`HEDIFF_TICK`/`DAMAGE_DEALT` 插入点
-- 反应模块改为「角色配置 JSON + 武器装备」决定（A-04，T-103）
+> 1~3 都落在 `core/`，**按 1 → 2 → 3 串行**（并行会抢同一批文件）。每一批的做法与验收在动手前先写进 `TASKS.md`。
 
 ---
 
