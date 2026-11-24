@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：48 个（全部为 -s 脚本套件）
-断言总数：2666 项，全部通过
+测试套件：49 个（全部为 -s 脚本套件）
+断言总数：2682 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 33（+ 2 个既有）/ core/ai 6 / ui/battle 38
-测试脚本：48 个（+ tests/support/ 共享辅助）
+测试脚本：49 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：27 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / **reactions 2**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,12 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **监视 + 探身门禁修复（2026-11-24，用户实机报）**：`OverwatchModule.can_trigger()` 以前只按监视者真实格子判视线，
+> 而结算会探身 —— 于是「探身后才看得见的格子」永远不开枪。现在门禁直接调 `CombatPeek.resolve_positions()`，
+> 与结算共用同一份判定位置（**A-37**）；同时修掉 `OverwatchAttackAction` 把 `defender_is_exposed` 硬编码 true
+> 的坑（那等于给移动者凭空造探身格 ⇒ 目标躲掩体后也会被隔墙打中）。新套件 `test_overwatch_peek`（16 项）。
+> 连带 `battle_3v3` 基线：回合 10 → **9**。
 >
 > **T-106 连击全部落地（2026-11-23）**：`UnitState` 记「欠一次免费射击」（`grant/has/consume/clear_combo_shot`），
 > `ComboShotAction` = 0 AP + 不结束回合 + **不能循环**（内层 `allow_combo=false`），结算链路完全复用 `AttackAction`；

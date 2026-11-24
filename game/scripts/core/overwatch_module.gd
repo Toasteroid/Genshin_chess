@@ -90,14 +90,24 @@ func can_trigger(context: InterruptContext) -> bool:
 	var shooter_cell: Vector2i = grid.get_cell_of(shooter.unit_id)
 	if shooter_cell.x < 0:
 		return false
+	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 
-	var distance: int = BoardMetrics.euclidean_tiles(shooter_cell, context.to_cell)
+	# R-46 / R-47：**监视者会探身**。门禁必须与结算用同一份「判定位置」（A-21 单一真相），
+	# 否则「隔着掩体、只有探到掩体外侧才看得见的那一格」永远打不出去 ——
+	# 用户 2026-11-24 实机报：Linnea 监视着 Nicole 走进探身后可见的格子，却没开枪。
+	var positions: Dictionary = CombatPeek.resolve_positions(
+		shooter_cell, context.to_cell, mover.is_on_overwatch(), cell_kind_of)
+	var shot_from: Vector2i = positions["attacker_cell"]
+	var shot_at: Vector2i = positions["defender_cell"]
+	var los_cell: Vector2i = positions["defender_los_cell"]
+
+	# 距离也按判定位置算（R-46：LoS / 距离 / 掩体加成全部按判定位置）
+	var distance: int = BoardMetrics.euclidean_tiles(shot_from, shot_at)
 	if distance > weapon.definition.max_range:
 		return false
 
 	# 监视没有朝向限制（P0-E：四处张望），只要有 LoS 与射程
-	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
-	if not CombatTargeting.can_be_targeted(shooter_cell, context.to_cell, cell_kind_of):
+	if not CombatTargeting.can_be_targeted(shot_from, los_cell, cell_kind_of):
 		return false
 
 	return true
@@ -127,14 +137,17 @@ class OverwatchAttackAction extends BattleAction:
 		if result == null:
 			var shooter_cell: Vector2i = module.grid.get_cell_of(module.shooter.unit_id)
 			var cell_kind_of: Callable = Callable(module.grid, "cell_kind_at")
-			# 监视者在敌方回合处于「探身」状态，因此 target_is_exposed = true
+			# 第 6 个参数说的是**被射击的人**（mover）是否处于监视探身状态。
+			# 以前硬编码 true，等于给每个移动者凭空造一个探身格（R-47 只适用于监视者本人）：
+			# 目标躲在自己掩体后也会被判成「探出身来」，从而被隔墙打中。
+			# 监视者自己的探身由 CombatPeek.resolve_positions 的攻击方一侧负责（R-46）。
 			result = AttackResolver.resolve_volley(
 				module.shooter,
 				mover,
 				module.weapon,
 				shooter_cell,
 				target_cell,
-				true,
+				mover.is_on_overwatch(),
 				cell_kind_of,
 				module.balance,
 				module.rng,
