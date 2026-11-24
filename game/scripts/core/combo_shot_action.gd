@@ -66,6 +66,9 @@ func step() -> InterruptContext:
 
 
 func _reject(reason: String) -> void:
+	# AGENTS §11：连击打不出去必须留痕，否则就是「点了没反应」
+	push_warning("[连击] u%s 连击射击被拒：%s" % [
+		str(unit.unit_id) if unit != null else "-", reason])
 	if events != null:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.ACTION_PERFORMED,

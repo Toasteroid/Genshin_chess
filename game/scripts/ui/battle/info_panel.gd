@@ -126,6 +126,9 @@ func _append_unit_block(out: PackedStringArray, unit: UnitState) -> void:
 		unit.attributes.get_final(AttributeSet.DEF) / 40.0 * 100.0,
 		unit.attributes.get_final(AttributeSet.ARMOR)])
 	_append_section(out, SECTION_WEAPON, _weapon_lines(unit))
+	var main_weapon: WeaponState = _scenario.main_weapon_of(unit.unit_id) if _scenario != null else null
+	if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
+		out.append("  武器特效：连击（命中后可额外追击 1 次，0 AP）")
 	_append_section(out, SECTION_EQUIP, _equipment_lines(unit))
 	_append_section(out, SECTION_HEDIFF, _hediff_lines(unit))
 

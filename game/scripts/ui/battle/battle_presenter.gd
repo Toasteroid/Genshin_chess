@@ -72,6 +72,10 @@ func _advance_impl() -> void:
 			finish_enemy_shot(host._pending_enemy_hit)
 			host._log_step("enemy_shot_resolved")
 		if state == BattleSession.State.BATTLE_OVER:
+			# 战斗结束：欠账全部作废（否则残留的「可额外追击」会留在面板上，像卡住）
+			for unit: UnitState in scenario.units:
+				unit.clear_combo_shots()
+			host._refresh_info_panel()
 			await host._sync_unit_positions()
 			host._refresh_top_bar(session.current_unit())
 			# 胜负必须**看得见**：横幅常驻 + HUD 文字兜底（用户 2026-11-22 报「全倒地后界面没有结果」）

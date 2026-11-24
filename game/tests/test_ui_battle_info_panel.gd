@@ -53,7 +53,7 @@ func _test_combo_line(panel: BattleInfoPanel, scenario: BattleScenario) -> void:
 	ally.consume_combo_shot()
 	panel.set_current(ally)
 	_check("连击用掉后，面板不再显示追击提示",
-		not "\n".join(panel.lines()).contains("可额外追击"))
+		not "\n".join(panel.lines()).contains("：可额外追击敌人"))
 	# 切人后消失（欠账在别人身上时不显示）
 	ally.grant_combo_shot()
 	panel.set_current(other)

@@ -88,6 +88,8 @@ func step() -> InterruptContext:
 		# R-10：命中且武器带连击特效、且还剩弹药 -> 欠一次免费射击（状态归 UnitState）
 		if result.combo_available:
 			attacker.grant_combo_shot()
+			print("[连击] u%d 命中 -> 获得 1 次 0 AP 追击（武器 %s）" % [
+				attacker.unit_id, weapon.definition.display_name if weapon != null and weapon.definition != null else "-"])
 		# 本步**不 complete**：下一步还要开 DAMAGE_DEALT 插入点（T-101）
 		return InterruptContext.make(
 			InterruptContext.Point.SHOT_RESOLVED,
