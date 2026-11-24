@@ -33,6 +33,8 @@ var effects: Array = []
 ## UI-18：这一枪飞出去的子弹长什么样（res://assets/projectile/*.png）。
 ## 空字符串 = 不画弹道（近战/无需弹道的武器）。表现层只读这个字段，不自己猜。
 var projectile: String = ""
+## T-103：这把武器额外授予的回合外行动 id（与角色配置取并集，A-04「配置 + 装备」）。
+var reactions: Array = []
 
 
 static func from_dict(data: Dictionary) -> WeaponDefinition:
@@ -50,6 +52,7 @@ static func from_dict(data: Dictionary) -> WeaponDefinition:
 	weapon.accuracy_profile = (data.get("accuracy_profile", []) as Array).duplicate()
 	weapon.effects = (data.get("effects", []) as Array).duplicate()
 	weapon.projectile = str(data.get("projectile", ""))
+	weapon.reactions = (data.get("reactions", []) as Array).duplicate()
 	return weapon
 
 

@@ -24,6 +24,8 @@ var events: Array
 var on_damage: Callable
 
 var result: AttackResolver.VolleyResult = null
+## DAMAGE_DEALT 只开一次：否则外部重复 step() 会重复通知中断源。
+var _damage_point_opened: bool = false
 
 ## 是否把「这一枪怎么判的」打到控制台（诊断开关，默认开）。
 ## 用户 2026-11-21 要求：命中/闪避/护甲要能逐层看清，否则无法判断是没执行还是没打中。
@@ -83,7 +85,7 @@ func step() -> InterruptContext:
 		attacker.spend_ap(cost)
 		_log_report()
 		_emit_events()
-		complete()
+		# 本步**不 complete**：下一步还要开 DAMAGE_DEALT 插入点（T-101）
 		return InterruptContext.make(
 			InterruptContext.Point.SHOT_RESOLVED,
 			attacker.unit_id,
@@ -91,6 +93,20 @@ func step() -> InterruptContext:
 			defender_cell,
 			defender.unit_id
 		)
+
+	# 第二步：伤害已经落定，开放 DAMAGE_DEALT 插入点（供「受击后」类反应挂载）
+	if not _damage_point_opened:
+		_damage_point_opened = true
+		complete()
+		if result.any_hit:
+			return InterruptContext.make(
+				InterruptContext.Point.DAMAGE_DEALT,
+				attacker.unit_id,
+				attacker_cell,
+				defender_cell,
+				defender.unit_id
+			)
+		return null
 
 	complete()
 	return null

@@ -10,9 +10,10 @@ extends BattleAction
 ## 搬进来的理由：它们发生在「回合开始时」，只有在行动栈上才能获得 TURN_START 插入点，
 ## 反应模块（监视 / 借机攻击 / 各种回合外技能）才能挂到这个时机上。
 ##
-## 原子步拆两步：
-##   step 1 —— 开 TURN_START 插入点（不改状态，让反应技能先响应）
-##   step 2 —— 结算上面三条规则，然后完成
+## 原子步（A-15 粒度：Hediff 按个）：
+##   step 1        —— 开 TURN_START 插入点（不改状态，让反应技能先响应）
+##   step 2..N+1   —— 每隔一个 Hediff 结算一次，每次结算完开 HEDIFF_TICK 插入点
+##   step N+2      —— 倒地倒计时 / WILL 撤退判定，然后完成
 
 
 var unit: UnitState
@@ -23,6 +24,14 @@ var events: Array
 
 var result: TurnManager.TurnResult = null
 var _opened: bool = false
+var _hediffs_done: bool = false
+var _overwatch_cleared: bool = false
+## 下一个要结算的 Hediff 下标。被移除时**不前进**（后一个会顶到同一位置），
+## 否则会跳过或重复结算同一个 Hediff。
+var _hediff_cursor: int = 0
+## 「本回合开始前是否已经倒地」——必须在结算 Hediff **之前**取，
+## 否则被 Hediff 打倒的那一回合会被误判成「早就倒地」，从而跳过补 roll（R-40 的坑）。
+var _was_downed_before: bool = false
 
 
 func _init(
@@ -43,36 +52,61 @@ func step() -> InterruptContext:
 	# 第一步：只开插入点，不改任何状态
 	if not _opened:
 		_opened = true
+		result = TurnManager.TurnResult.new()
+		result.unit_id = unit.unit_id
+		_was_downed_before = unit.is_downed()
 		_emit(BattleEvent.Kind.TURN_START, unit.unit_id)
 		return InterruptContext.make(InterruptContext.Point.TURN_START, unit.unit_id)
 
-	# 第二步：结算回合开始的持续效果
-	_settle_turn_start()
+	# 第二步起：Hediff 一个一个结算，每个结算完都开一次 HEDIFF_TICK
+	if not _hediffs_done:
+		if unit.is_dead() or unit.is_retreating():
+			result.skipped = true
+			_hediffs_done = true
+			return null
+		# ① 自己的回合开始，先清掉上一轮的监视状态（监视只持续一个敌方回合）
+		if not _overwatch_cleared:
+			_overwatch_cleared = true
+			if not unit.is_downed():
+				unit.set_on_overwatch(false)
+		return _step_one_hediff()
+
+	_finish_turn_start()
 	complete()
 	return null
 
 
-func _settle_turn_start() -> void:
-	result = TurnManager.TurnResult.new()
-	result.unit_id = unit.unit_id
-
-	if unit.is_dead() or unit.is_retreating():
-		result.skipped = true
-		return
-
-	# ① 自己的回合开始，先清掉上一轮的监视状态（监视只持续一个敌方回合）
-	if not unit.is_downed():
-		unit.set_on_overwatch(false)
-
-	# ② Hediff 结算
-	var was_downed_before: bool = unit.is_downed()
-	result.hediff_damage = unit.advance_hediff_turns_by_one()
-	if result.hediff_damage > 0:
-		_emit(BattleEvent.Kind.DAMAGE_DEALT, unit.unit_id, -1, float(result.hediff_damage), "hediff")
+## 结算一个 Hediff，返回 HEDIFF_TICK 插入点；没有可结算的 Hediff 时返回 null（进入下一阶段）。
+## 这里每次只动**一个** Hediff，是因为插入点的粒度就是「每个 Hediff」（A-15）。
+func _step_one_hediff() -> InterruptContext:
+	var count_before: int = unit.hediff_count()
+	if _hediff_cursor >= count_before:
+		_hediffs_done = true
+		return null
+	var hediff_id: StringName = unit.hediff_id_at(_hediff_cursor)
+	var damage: int = unit.settle_hediff_at(_hediff_cursor)
+	result.hediff_damage += damage
+	if unit.hediff_count() == count_before:
+		_hediff_cursor += 1
+	if damage > 0:
+		_emit(BattleEvent.Kind.DAMAGE_DEALT, unit.unit_id, -1, float(damage), "hediff")
 	if unit.is_dead():
 		result.died = true
 		_on_died()
+		_hediffs_done = true
+		return null
+	return InterruptContext.make(
+		InterruptContext.Point.HEDIFF_TICK,
+		unit.unit_id, Vector2i(-1, -1), Vector2i(-1, -1), unit.unit_id, String(hediff_id)
+	)
+
+
+## Hediff 全部结算完之后的三条规则：倒地倒计时 / WILL 撤退判定。
+func _finish_turn_start() -> void:
+	if unit.is_dead() or unit.is_retreating():
+		result.skipped = true
 		return
+	var was_downed_before: bool = _was_downed_before
 
 	# ② 倒地倒计时（倒地者不行动，也不做撤退判定）
 	if unit.is_downed():

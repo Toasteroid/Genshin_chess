@@ -46,6 +46,8 @@ var _roles: Dictionary = {}
 var _avatars: Dictionary = {}
 ## int -> String：显示用单位名（来自单位配置的 name），供信息面板显示
 var _names: Dictionary = {}
+## T-103：反应注册表（make_session 时建立，与 session.rng 共用同一条随机流）
+var _reactions: ReactionRegistry = null
 
 
 # ---------------------------------------------------------------- 装配入口
@@ -140,7 +142,17 @@ func make_session() -> BattleSession:
 	var session: BattleSession = BattleSession.new()
 	session.setup(grid, units, _balance, DeterministicRng.new(_seed))
 	session.begin()
+	# T-103：反应模块的来源 = 角色配置 + 武器定义（A-04），条件闸门用同一个随机流（R-34）
+	_reactions = ReactionRegistry.new().setup(grid, _balance, session.rng, lookup())
+	if not _reactions.load_all():
+		for reaction_error: String in _reactions.errors:
+			errors.append("反应注册：" + reaction_error)
 	return session
+
+
+## 反应注册表。make_session() 之后可用；未建时返回 null，调用方必须显式处理（不许静默降级）。
+func reaction_registry() -> ReactionRegistry:
+	return _reactions
 
 
 func make_pathfinder() -> BattlePathfinder:

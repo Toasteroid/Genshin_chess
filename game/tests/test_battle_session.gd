@@ -57,6 +57,7 @@ func _unit(p_id: int, p_side: int, p_motive: float, p_hp: int, p_shoot: float = 
 			"SHOOT": p_shoot, "STRIKE": 0.5, "SPEED": 5,
 		},
 		"level2": {"DEF": 0, "ARMOR": 0, "SHOOT_DIM": 0.0, "STRIKE_DIM": 0.0},
+		"reactions": ["overwatch"],
 	})
 	return unit
 
@@ -216,9 +217,11 @@ func _test_overwatch_interrupt() -> void:
 
 	# A 开启监视（消耗全部 AP、结束回合）
 	var bow: WeaponState = _weapons.create_state("bow_01")
+	var reactions: ReactionRegistry = ReactionRegistry.new().setup(grid, _balance, session.rng, lookup)
+	_check("反应表加载", reactions.load_all())
 	var overwatch_action = OverwatchModule.OverwatchAction.new(
 		a, bow, grid, _balance, session.rng, lookup,
-		session.register_reaction, session.event_sink()
+		session.register_reaction, session.event_sink(), reactions
 	)
 	_check("提交监视成功", session.submit(overwatch_action))
 	session.advance()

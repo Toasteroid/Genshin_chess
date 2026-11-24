@@ -170,9 +170,9 @@ ui/battle/*               → systems/conditions（消费端，T-103 / T-108 接
 | `MOVE_BEGIN` | 移动第一步之前 |
 | `MOVE_TILE` | 每走完 1 格 |
 | `MOVE_END` | 移动完成 |
-| `SHOT_RESOLVED` | 一次开火结算完毕 |
-| `HEDIFF_TICK` | 单个 Hediff 结算完毕（预留） |
-| `DAMAGE_DEALT` | 一次伤害结算完毕（预留） |
+| `SHOT_RESOLVED` | 一次开火结算完毕（整次开火一个点，R-09） |
+| `HEDIFF_TICK` | **单个 Hediff 结算完毕**（T-101 起真正产生；`payload` = Hediff id，A-15 的粒度） |
+| `DAMAGE_DEALT` | **一次伤害结算完毕**（T-101 起真正产生；只在真的命中、伤害链走过时开放） |
 | `ACTION_END` | 任何行动结束 |
 
 ### 插队排序
@@ -230,17 +230,18 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
-| `scripts/core/` | 28 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
+| `scripts/core/` | 31 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 45 个文件 | headless 断言套件（2553 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 47 个文件 | headless 断言套件（2613 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
 | `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
 | `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
-| `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config |
+| `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config；每个文件声明 `reactions` |
+| `data/reactions/` | `_index.json` + 每条反应一份 | **反应（回合外行动）定义**（T-103）：插入点 / AP 政策 / 条件；谁能用由角色配置与武器定义共同决定 |
 | `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地：`battle_scene_innertest`（玩家可操作，A-28）+ `battle_3v3`（AI 回归演示）+ `tilemap_lab`（手绘实验） |
 | `assets/ui/pawns/` | 运行时 666 个文件（333 png + 333 `.import`，约 2.1 MB）：`preset/` + `game_char_{body,hair,headgear}/` | 六个角色的分层小人素材。**`ALL_CHARACTERS/`（3250 个 raw 素材）与 `Assets.zip` 不入库** —— 它们是烘图用的原始素材源（与 `textures/` 同类），运行时不需要；烘焙口径见 CONVENTIONS §8.5.1 |
 
@@ -330,7 +331,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | ~~倒地倒计时不 roll~~ | 倒地者永远不会因倒计时死亡 | ✅ 第二轮已补（`DownedTimer`） |
 | 没有战斗场景 / 棋盘可视化 | 玩家看不到任何东西 | ⏳ T-002（DOING，先做 TileMap 教学场景） |
 | 没有叙事系统 | `LINE_TRIGGER` 事件没有消费者 | ⏳ T-003 |
-| `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
+| ~~`HEDIFF_TICK` / `DAMAGE_DEALT` 插入点未真正产生~~ | 反应模块挂不上这两个时机 | ✅ 已修（T-101：Hediff 逐个结算各开一次点、一次开火伤害落定后开一次点；断言见 `test_interrupt_points`） |
 | BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
 | ~~多格障碍没有占地声明~~（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ✅ 已修（UI-16b / A-31：`asset_declarations.json` + `build_layers`） |
 | ~~`battle_scene_innertest.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
@@ -506,6 +507,7 @@ core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridS
 | `is_kill` | 本次事件是否导致死亡 |
 | `skill_id` | 本次行动/技能 id（"某角色技能开启时"用它） |
 | `hediff_id` | 本次结算的 Hediff id |
+| `interrupt_point` | 本次判定的插入点名（`InterruptContext.point_name()`，如 `MOVE_TILE`）。**与 `event_kind` 分开**：一个是插入点、一个是战斗事件 |
 
 比例类是**派生值**（`hp/hp_max`，clamp 到 [0,1]，分母为 0 → 0），不另存字段（避免两份真相）。
 `is_self` / `is_ally` 是**相对 `self`** 填好的标记，跨单位条件不用自己算阵营。
@@ -524,7 +526,7 @@ core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridS
 | 消费点 | 判定位置 | core 改动 |
 |---|---|---|
 | 主动技能按钮可用性 | `ui/battle/skill_catalog` 组上下文（`ConditionContext.single()`）→ `ConditionEval.matches` | **零** |
-| 事件驱动技能（受击/技能开启/回合开始） | `ReactionModule.poll()` 的闸门链加一条 `conditions_met()` | **一处**（T-103） |
+| 事件驱动技能（受击/技能开启/回合开始） | `ReactionModule.poll()` 的闸门链里那条 `conditions_met()`（**已落地，T-103**） | **一处**（已完成） |
 | 叙事台词（T-003） | `battle_presenter` 组上下文 → 同一个求值器 | **零** |
 
 ### 10.6 验收
@@ -534,3 +536,24 @@ core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridS
 事件 fact 带 target、hediff 带 target）、事件上下文缺失/存在、**跨单位三种槽位**
 （默认 self / source 开监视 / target 残血 / 槽位缺失不命中）、一条真实技能条件
 （HP ≤ 30% 且未蹲伏）以及「哪一条没满足」的文案。
+
+---
+
+## 11. 反应（回合外行动）的配置化 —— T-103 落地
+
+以前「谁能有监视」写在代码里（`OverwatchAction` 里直接 `new` 一个模块）。现在：
+
+| 问题 | 现在的答案 |
+|---|---|
+| 谁能有某种反应？ | `data/units/*.json` 的 `reactions` 列表 **∪** `data/weapons/*.json` 的 `reactions`（A-04「角色配置 + 装备」） |
+| 关心哪个插入点、AP 政策？ | `data/reactions/<id>.json` 的 `points` / `ap_policy`（A-03 政策必须可配） |
+| 什么局面下才生效？ | 同一份文件的 `condition`，走 §10 的条件语言（条件闸门在 `ReactionModule.poll()`，**一处**） |
+| 新增一种反应类型？ | 在 `ReactionRegistry._kind_builders` 登记一次构造器 + 写数据；不碰战斗流程（A-02） |
+| 配置写错？ | 只记进 `errors` / `push_error`，不崩、也不静默放行 |
+
+依赖边：`core/reaction_registry` → `core/overwatch_module` + `systems/combat`（武器）+ `systems/conditions`（条件校验）+ `shared`。
+状态所有者不变：模块仍是「数据 + 判据」，棋盘/单位/回合的所有者没动。
+
+验收：`tests/test_reaction_registry.gd`（32 项）——定义表、授予并集（角色/武器各测一次）、
+未授予时 `can_use` 为 false 且不产出模块、条件闸门（健康不触发 / 掉血触发 / 无条件恒开）、
+AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及从 `skirmish_3v3.json` 装配后的端到端授予。

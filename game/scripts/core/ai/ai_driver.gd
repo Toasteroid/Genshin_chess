@@ -133,6 +133,7 @@ func _submit_overwatch(
 ) -> bool:
 	var action: BattleAction = OverwatchModule.OverwatchAction.new(
 		actor, weapon, scenario.grid, balance, session.rng,
-		scenario.lookup(), session.register_reaction, session.event_sink()
+		scenario.lookup(), session.register_reaction, session.event_sink(),
+		scenario.reaction_registry()
 	)
 	return session.submit(action)

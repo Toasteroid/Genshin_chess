@@ -1,0 +1,15 @@
+{
+  "_comment": "监视（R-32）：敌人走进「射程 + LoS」的那一格就开火。
+由角色配置的 reactions 列表 + 武器定义的 reactions 列表共同授予（A-04「角色配置 + 装备」）。
+condition 用条件语言（ARCHITECTURE §10）表达「什么局面下这个反应才算数」；这里先给一条最小可验证的条件。",
+  "id": "overwatch",
+  "module": "overwatch",
+  "label": "监视",
+  "points": ["MOVE_TILE"],
+  "ap_policy": "NONE",
+  "condition": {
+    "all": [
+      { "fact": "is_active", "op": "==", "value": true }
+    ]
+  }
+}

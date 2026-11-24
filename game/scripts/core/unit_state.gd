@@ -164,6 +164,10 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 	_apply_attribute_section(config.get("level2", {}) as Dictionary)
 	_apply_attribute_section(config.get("level3", {}) as Dictionary)
 
+	_reaction_ids.clear()
+	for raw: Variant in (config.get("reactions", []) as Array):
+		_reaction_ids.append(str(raw))
+
 	var equipment: Dictionary = config.get("equipment", {}) as Dictionary
 	assign_equipment(
 		str(equipment.get("main", "")),
@@ -182,10 +186,20 @@ func _apply_attribute_section(section: Dictionary) -> void:
 		attributes.set_base(attr, section[attr])
 
 
+## 角色配置声明的回合外行动 id（见 reaction_ids()）。
+var _reaction_ids: Array[String] = []
+
+
 ## UI-17：棋盘小人的图层配置（没有配置 = 空字典，表现层退回自绘圆点）。
 ## 只搬数据，不认角色名、不拼路径 —— 路径拼装与方向选择都是表现层的事。
 func pawn_layers() -> Dictionary:
 	return _pawn_layers
+
+
+## 角色配置声明的回合外行动 id（data/reactions/*.json 的 id）。
+## T-103 / A-04：谁能有哪种反应由配置决定，代码不按角色名写死。
+func reaction_ids() -> Array[String]:
+	return _reaction_ids
 
 
 func assign_equipment(main_weapon: String, side_weapon: String, armor: String) -> void:
@@ -413,17 +427,50 @@ func get_hediff(hediff_id: String) -> HediffInstance:
 	return null
 
 
-## 回合开始推进所有 Hediff：先结算扣血，再递减，归零则移除。
+## 回合开始推进所有 Hediff（批量接口）：先结算扣血，再递减，归零则移除。
 ## 返回本回合因 Hediff 造成的总扣血。
+##
+## 关心中间时机的调用方（TurnStartAction）必须用 settle_first_hediff() 一个一个结算 ——
+## HEDIFF_TICK 插入点的粒度是「每个 Hediff」（A-15），一批算完再开点就晚了。
 func advance_hediff_turns_by_one() -> int:
 	var total_damage: int = 0
-	for hediff: HediffInstance in _hediffs.duplicate():
-		var damage: int = hediff.tick_damage()
-		if damage > 0 and is_active():
-			total_damage += apply_direct_hp_loss(damage).hp_damage
-		if hediff.advance_turn():
-			_remove_hediff(hediff)
+	var cursor: int = 0
+	while cursor < hediff_count():
+		var before: int = hediff_count()
+		total_damage += settle_hediff_at(cursor)
+		# 只有「没被移除」才往下走；被移除的会把后一个顶到这个下标上
+		if hediff_count() == before:
+			cursor += 1
 	return total_damage
+
+
+func hediff_count() -> int:
+	return _hediffs.size()
+
+
+## 第 index 个 Hediff 的 id（越界返回空串）。按施加顺序，索引稳定到下一次移除为止。
+func hediff_id_at(index: int) -> StringName:
+	if index < 0 or index >= _hediffs.size():
+		return &""
+	return StringName(_hediffs[index].definition.id)
+
+
+## 结算**一个** Hediff：持续效果扣血 -> duration-1 -> 归零则移除。返回这一个造成的扣血。
+##
+## 为什么要有「按下标结算」：HEDIFF_TICK 插入点的粒度是「每个 Hediff」（A-15），
+## 调用方需要在两个 Hediff 之间拿到控制权；一次循环算完就开不了点。
+## 调用方负责维护游标（被移除时下标不前进）。
+func settle_hediff_at(index: int) -> int:
+	if index < 0 or index >= _hediffs.size():
+		return 0
+	var hediff: HediffInstance = _hediffs[index]
+	var damage: int = hediff.tick_damage()
+	var dealt: int = 0
+	if damage > 0 and is_active():
+		dealt = apply_direct_hp_loss(damage).hp_damage
+	if hediff.advance_turn():
+		_remove_hediff(hediff)
+	return dealt
 
 
 func _remove_hediff(hediff: HediffInstance) -> void:

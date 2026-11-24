@@ -31,6 +31,30 @@ enum ApPolicy {
 ## 满 AP 的数值（C5：恒为常量 2）。REQUIRE_FULL 用得上。
 var full_ap: int = 2
 
+# ---------------------------------------------------------------- 配置化（T-103）
+## 这条反应来自哪份配置（data/reactions/<id>.json）。空 = 代码里直接 new 的。
+var definition_id: StringName = &""
+var definition_label: String = ""
+## 条件语言（ARCHITECTURE §10）。null = 无条件，等价于永远成立。
+var condition: Variant = null
+## 配置覆盖：非空则覆盖子类的默认插入点 / AP 政策（A-03：政策必须可配）。
+var reaction_points_override: Array[int] = []
+var ap_policy_override: int = -1
+
+
+## 生效的插入点：配置优先，否则用子类的默认。
+func effective_points() -> Array:
+	if not reaction_points_override.is_empty():
+		return reaction_points_override
+	return reaction_points()
+
+
+## 生效的 AP 政策：配置优先，否则用子类的默认。
+func effective_ap_policy() -> int:
+	if ap_policy_override >= 0:
+		return ap_policy_override
+	return ap_policy()
+
 
 # ---------------------------------------------------------------- 子类必须回答的问题
 
@@ -61,15 +85,36 @@ func build_actions(_context: InterruptContext) -> Array:
 
 # ---------------------------------------------------------------- 基类统一实现
 
-## BattleDirector 的入口。先过插入点过滤，再过 AP 政策，最后问子类要不要触发。
+## BattleDirector 的入口。先过插入点过滤，再过 AP 政策，再过**条件闸门**，最后问子类要不要触发。
+##
+## 条件闸门（T-103）是「角色技能五花八门的触发条件」的唯一落点：
+## 新增一个条件（血量低于 X / 士气低于 Y / 某技能开启时…）= 改 data/reactions/*.json，
+## 不在这里加分支（AGENTS §8.6）。
 func poll(context: InterruptContext) -> Array:
-	if not reaction_points().has(context.point):
+	if not effective_points().has(context.point):
 		return []
 	if not ap_policy_allows():
+		return []
+	if not conditions_met(context):
 		return []
 	if not can_trigger(context):
 		return []
 	return build_actions(context)
+
+
+## 条件是否成立。没有配条件 = 成立。
+## 事实快照由 core 组装（ConditionFactsBuilder），求值是 systems/conditions 的纯函数（A-12）。
+func conditions_met(context: InterruptContext) -> bool:
+	if condition == null:
+		return true
+	var facts: ConditionContext = ConditionFactsBuilder.for_interrupt(
+		owner_unit(), context, Callable(self, "lookup_unit_for_conditions"))
+	return ConditionEval.matches(condition, facts)
+
+
+## 条件求值需要的「按 id 找单位」。子类有查找器就覆写它（监视模块有 unit_lookup）。
+func lookup_unit_for_conditions(_unit_id: int) -> UnitState:
+	return null
 
 
 ## AP 政策是否允许本模块开启。
@@ -78,7 +123,7 @@ func ap_policy_allows() -> bool:
 	# 倒地 / 死亡 / 已撤离的单位不能发起任何反应，哪怕政策是「不消耗 AP」。
 	if unit != null and not unit.is_active():
 		return false
-	match ap_policy():
+	match effective_ap_policy():
 		ApPolicy.NONE:
 			return true
 		ApPolicy.ALL_REMAINING:
@@ -91,7 +136,7 @@ func ap_policy_allows() -> bool:
 
 ## 按政策扣 AP。NONE 不动；其余归零。
 func consume_ap() -> void:
-	if ap_policy() == ApPolicy.NONE:
+	if effective_ap_policy() == ApPolicy.NONE:
 		return
 	var unit: UnitState = owner_unit()
 	if unit != null:

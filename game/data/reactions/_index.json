@@ -1,0 +1,4 @@
+{
+  "_comment": "反应（回合外行动）定义的索引。每加一个反应：在这里登记 id + 在同类目文件里写定义。见 ARCHITECTURE §4 / DECISIONS A-02/A-03/A-04。",
+  "ids": ["overwatch"]
+}

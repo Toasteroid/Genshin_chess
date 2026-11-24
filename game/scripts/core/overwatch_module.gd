@@ -64,6 +64,11 @@ func owner_unit() -> UnitState:
 	return shooter
 
 
+## 条件求值要按 id 找单位（source / target 槽位），复用本模块已有的查找器。
+func lookup_unit_for_conditions(unit_id: int) -> UnitState:
+	return _lookup(unit_id)
+
+
 func can_trigger(context: InterruptContext) -> bool:
 	if shooter == null or not shooter.is_active() or not shooter.is_on_overwatch():
 		return false
@@ -180,6 +185,8 @@ class OverwatchAction extends BattleAction:
 	var unit_lookup: Callable
 	var register: Callable
 	var events: Array
+	## T-103：反应模块的来源改成配置。未注入时拒绝（A-20：注入缺失不许静默降级）。
+	var registry: ReactionRegistry
 
 	func _init(
 		p_unit: UnitState,
@@ -189,7 +196,8 @@ class OverwatchAction extends BattleAction:
 		p_rng: DeterministicRng,
 		p_unit_lookup: Callable,
 		p_register: Callable,
-		p_events: Array
+		p_events: Array,
+		p_registry: ReactionRegistry
 	) -> void:
 		unit = p_unit
 		weapon = p_weapon
@@ -199,6 +207,7 @@ class OverwatchAction extends BattleAction:
 		unit_lookup = p_unit_lookup
 		register = p_register
 		events = p_events
+		registry = p_registry
 
 	func step() -> InterruptContext:
 		if is_finished():
@@ -213,9 +222,24 @@ class OverwatchAction extends BattleAction:
 			complete()
 			return null
 
+		# 谁能开监视由配置决定（A-04）：角色配置的 reactions + 武器定义的 reactions
+		if registry == null:
+			push_error("OverwatchAction: 未注入 ReactionRegistry（A-20）")
+			_emit("rejected:no_reaction_registry")
+			complete()
+			return null
+		if not registry.can_use(unit, weapon, &"overwatch"):
+			_emit("rejected:reaction_not_granted")
+			complete()
+			return null
+		var module: ReactionModule = registry.build(&"overwatch", unit, weapon)
+		if module == null:
+			_emit("rejected:no_reaction_module")
+			complete()
+			return null
+
 		unit.spend_ap(ApEconomy.all_remaining())
 		unit.set_on_overwatch(true)
-		var module: OverwatchModule = OverwatchModule.new(unit, weapon, grid, balance, rng, unit_lookup)
 		if register.is_valid():
 			register.call(module)
 		if events != null:

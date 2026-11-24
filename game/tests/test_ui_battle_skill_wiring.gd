@@ -66,7 +66,8 @@ func _test_overwatch() -> void:
 
 	var action: BattleAction = SkillCommit.build_overwatch(
 		unit, weapon, scenario.grid, _balance, session.rng,
-		scenario.lookup(), session.register_reaction, session.event_sink())
+		scenario.lookup(), session.register_reaction, session.event_sink(),
+		scenario.reaction_registry())
 	_check("监视行动构造成功", action != null)
 	_check("提交被接受", session.submit(action))
 	_advance_once(session)

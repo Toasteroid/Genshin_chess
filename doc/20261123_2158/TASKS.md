@@ -142,6 +142,8 @@
 | D-972 | **UI-17 分层小人：六个角色全部组装完成 + 离线调参页**（2026-11-23） | `scripts/ui/battle/pawn_sprite.gd`（5 层拼装、3 向 + 西向翻转、按位移转身、`show_body`/`head_scale`/`layer_order`/**按朝向的 `layer_fit`**）+ `tools/pawn_tuner.html`（分方向调参、8 把手拉伸、导出三段 JSON）+ 六人 `pawn` 配置 + 素材烘焙（官方素材 512→256 等比、AI 素材逐层归一化） | 52 项断言 / 44 套件 2492 断言 | ✅ |
 | D-973 | **UI-18 子弹贴图 + 朝向**（2026-11-23） | `battle_fx.gd` 的 `Projectile`：按方向旋转（素材朝上 → `angle + 90°`）、飞行时长按距离夹在 0.06~0.20s、`projectile` 字段来自武器 JSON | `test_ui_battle_fx` 增项 | ✅ |
 | D-974 | **UI-19 状态图标（RimWorld 口径）**（2026-11-23） | 阵亡的叉**打在身上**、其余状态在**本格右上角 + 上下晃动**、不垫黑底、不越出本格（`status_icon_rect()` 唯一摆位入口） | 所有晃动相位下断言不越格 | ✅ |
+| D-976 | **T-101 插入点真正产生**（2026-11-23） | `UnitState.settle_hediff_at(i)` + `hediff_id_at(i)`（Hediff 逐个结算，批量接口保留）；`TurnStartAction` 改为「TURN_START → 每个 Hediff 一步（开 `HEDIFF_TICK`，`payload` = Hediff id）→ 收尾」；`AttackAction` 多一步在伤害落定后开 `DAMAGE_DEALT`（只命中时开、只开一次）；顺带修「倒地前状态必须在结算 Hediff **之前**取」的 R-40 口径 | 27 项 | ✅ |
+| D-977 | **T-103 反应模块配置化**（2026-11-23） | `data/reactions/{_index,overwatch}.json` + `core/reaction_definition.gd` + `core/reaction_registry.gd`（种类表 + 授予并集 + 错误只记不崩）+ `core/condition_facts_builder.gd`（core 组事实、systems/conditions 求值）+ `ReactionModule` 条件闸门与配置覆盖（插入点 / AP 政策）+ `UnitState.reaction_ids()` / `WeaponDefinition.reactions` / `BattleScenario.reaction_registry()`；`OverwatchAction` 不再自己 `new` 模块，未注入注册表就拒绝（A-20） | 32 项 | ✅ |
 | D-975 | **条件语言底座**（P4-b，2026-11-23，ARCHITECTURE §10） | `shared/condition_facts.gd`（单位事实 21 项）+ `shared/condition_context.gd`（**self / source / target 三槽位 + 事件上下文**）+ `systems/conditions/{condition_rule,condition_eval}`（闭集 5 原语 + 可选 `target` 列）+ `tests/test_conditions.gd`。四条判定口径：**配置写错≠命中、槽位缺失≠命中、事实缺失≠命中、类型不匹配≠命中**。角色技能条件从此**写配置 = 0 行 core 代码**，跨单位条件（「某角色技能开启时」/「敌人残血」）无需改 core | 61 项 | ✅ |
 | D-970 | **UI-15 + UI-16 + UI-16b 合并交付：素材类型与占地声明**（2026-11-22） | `data/ui/asset_declarations.json`（12 条规则覆盖 264 个素材）+ `shared/asset_declarations.gd` + `TileMapBoardBuilder.build_layers`（多层、占格展开）+ `wall_tileset.tres`（128 源）+ `battle_tileset.tres` 扩到 35 源 + 两个战斗场景各加 `Props` 层（旧掩体位置原样迁移，`GridState` 逐格不变）+ 删 `underwall.png` + 8 张图集原图移出项目 | 129 + 34−18 | ✅ |
 | D-939 | **修：头像白板 + 双条文字看不清** | 三种框形状不同（菱形/方框/圆环），改为按定位选裁剪形状 + **先框后照**（照片裁剪后画在框之上，装饰在裁剪区外不受影响）；双条数值移到条外侧、字号 12、条高 18；用 CPU 合成三张预览图肉眼验证 | 44→59 | ✅ |
@@ -163,9 +165,9 @@
 | # | 任务 | 优先级 | 说明 |
 |---|---|---|---|
 | T-003 | **叙事系统（台词气泡）** | 中 | 订阅 `LINE_TRIGGER` / `UNIT_DOWNED` / `UNIT_DIED`；触发条件进配置。开工前需定「订阅 BattleEvent 还是新增 EventBus」 |
-| T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**真正产生 | 中 | 目前 `BattleEvent.Kind.DAMAGE_DEALT` 会发事件，但同名的 `InterruptContext.Point.*` **插入点**仍只有常量预留 |
+| T-101 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**真正产生 | — | ✅ **已完成（D-976，2026-11-23）**：Hediff 逐个结算各开一次 `HEDIFF_TICK`（`payload` = Hediff id）；一次开火伤害落定后开一次 `DAMAGE_DEALT`。行动栈真的会拿这两个点 poll 中断源（`test_interrupt_points` 27 项） |
 | T-102 | 剧情化敌人撤退 | 低 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘寻路；不计战功、不算击杀 |
-| T-103 | 反应模块的注册方式 | 中 | 目前是代码注册；应按 A-04 改为「角色配置 JSON + 武器装备」共同决定 |
+| T-103 | 反应模块的注册方式 | — | ✅ **已完成（D-977，2026-11-23）**：`data/reactions/*.json` 定义插入点 / AP 政策 / 条件；谁能用 = 角色 `reactions` ∪ 武器 `reactions`（A-04）。条件闸门接在 `ReactionModule.poll()` 一处（ARCHITECTURE §10/§11） |
 | T-105 | 战斗中存档 | 中 | 各状态所有者都有 `to_dict`/`load_from_dict`，但**没有组装成存档文件**的模块 |
 | T-106 | 连击的挂起流程 | 低 | `AttackResolver` 已产出 `combo_available`，但没有「请玩家选目标 → 再压一次 AttackAction」的上层实现 |
 | T-107 | 三级属性被技能修改的入口 | 低 | `AttributeSet.set_resource` 已有，但还没有「技能施加修饰」的数据通道 |

@@ -8,6 +8,8 @@ extends RefCounted
 
 
 ## 监视：全 AP 付清 + 结束回合（R-32）；模块化反应（A-02）。
+## registry 是反应来源（A-04：角色配置 + 武器定义）。传 null 属于装配错误 ——
+## 构造出来的行动会在 step 里拒绝并报错（A-20 禁止静默降级），不会悄悄变成「没有监视」。
 static func build_overwatch(
 	unit: UnitState,
 	weapon: WeaponState,
@@ -16,12 +18,13 @@ static func build_overwatch(
 	rng: DeterministicRng,
 	unit_lookup: Callable,
 	register_reaction: Callable,
-	events: Array
+	events: Array,
+	registry: ReactionRegistry
 ) -> BattleAction:
 	if unit == null or weapon == null or grid == null or balance == null or rng == null:
 		return null
 	return OverwatchModule.OverwatchAction.new(
-		unit, weapon, grid, balance, rng, unit_lookup, register_reaction, events)
+		unit, weapon, grid, balance, rng, unit_lookup, register_reaction, events, registry)
 
 
 ## 换弹：1 AP、不结束回合（R-39）。满匣 / 无限弹药 / AP 不足由 ReloadAction 自己拒绝且不白花 AP。

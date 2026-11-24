@@ -58,10 +58,15 @@ func _weapon(p_id: String) -> WeaponState:
 	return registry.create_state(p_id)
 
 
+## T-101 之后，一个单位回合的开始被拆成多步：
+##   step 1 = TURN_START 插入点；之后每个 Hediff 一步（HEDIFF_TICK）；最后一步收尾。
+## 所以这里驱动到完成为止（带上限，避免写出死循环的测试）。
 func _run_turn_start(unit: UnitState, rng: DeterministicRng, events: Array) -> TurnStartAction:
 	var action: TurnStartAction = TurnStartAction.new(unit, _balance, rng, null, events)
-	action.step()   # 开 TURN_START 插入点
-	action.step()   # 结算
+	var guard: int = 0
+	while not action.is_finished() and guard < 32:
+		action.step()
+		guard += 1
 	return action
 
 

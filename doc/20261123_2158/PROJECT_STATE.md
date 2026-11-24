@@ -50,13 +50,13 @@
 ### 2.2 硬指标
 
 ```
-测试套件：45 个（全部为 -s 脚本套件）
-断言总数：2553 项，全部通过
+测试套件：47 个（全部为 -s 脚本套件）
+断言总数：2613 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 28（+ 2 个既有）/ core/ai 6 / ui/battle 38
-测试脚本：45 个（+ tests/support/ 共享辅助）
+战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 31（+ 2 个既有）/ core/ai 6 / ui/battle 38
+测试脚本：47 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
-数据文件：25 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6）+ 1 份 .tres（data/fx/snowflake.tres）
+数据文件：27 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / **reactions 2**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
 
 > **素材入库口径（2026-11-23 用户裁决「可以入库」）**：运行时必需的分层小人素材已提交

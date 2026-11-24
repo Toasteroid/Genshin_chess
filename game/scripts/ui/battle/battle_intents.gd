@@ -160,7 +160,8 @@ func on_skill_pressed(id: StringName) -> void:
 		SkillCatalog.OVERWATCH:
 			do_skill_action(SkillCommit.build_overwatch(
 				actor, scenario.main_weapon_of(actor.unit_id), grid, balance,
-				session.rng, scenario.lookup(), session.register_reaction, session.event_sink()))
+				session.rng, scenario.lookup(), session.register_reaction, session.event_sink(),
+				scenario.reaction_registry()))
 		SkillCatalog.MAIN_FIRE:
 			try_attack_selected(scenario.main_weapon_of(actor.unit_id))
 		SkillCatalog.MELEE_FIRE:

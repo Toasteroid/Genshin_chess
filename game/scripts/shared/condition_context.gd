@@ -25,7 +25,7 @@ const DEFAULT_TARGET: StringName = TARGET_SELF
 
 ## 事件上下文类 fact：只有事件里才有值，且**不接受** target。
 const EVENT_VOCABULARY: Array[StringName] = [
-	&"event_kind", &"damage", &"is_kill", &"skill_id", &"hediff_id",
+	&"event_kind", &"damage", &"is_kill", &"skill_id", &"hediff_id", &"interrupt_point",
 ]
 
 var self_facts: ConditionFacts = null
@@ -39,6 +39,9 @@ var damage: float = 0.0
 var is_kill: bool = false
 var skill_id: StringName = &""
 var hediff_id: StringName = &""
+## 触发这次判定的插入点名（InterruptContext.point_name()，例如 "MOVE_TILE"）。
+## 与 event_kind 分开：event_kind 是战斗事件的名字，interrupt_point 是插入点的名字。
+var interrupt_point: StringName = &""
 
 
 ## 只有「自己」的上下文（技能按钮可用性这类判定用）。
@@ -91,6 +94,8 @@ func event_value_of(fact: StringName) -> Variant:
 			return skill_id
 		&"hediff_id":
 			return hediff_id
+		&"interrupt_point":
+			return interrupt_point
 	return null
 
 
