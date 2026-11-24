@@ -70,7 +70,7 @@
 本文档生效后，**战斗场景的唯一形状**如下（新增节点一律在此登记）：
 
 ```
-BattleSceneInnertest (Node2D)      # scenes/battle/battle_scene_innertest.tscn
+BattleScene (Node2D)      # scenes/battle/battle.tscn
 ├── Camera2D                         # position (256,160) / zoom 2
 ├── Terrain          (TileMapLayer)  # 美术底图（手绘地形），只做显示
 ├── BoardView        (Node2D)        # 交互层：悬停/选中/移动范围/掩体标记；只读 GridState
@@ -322,7 +322,7 @@ HPBar 是长条（最宽 510×48），压成方块就**彻底不能当进度条*
 | 解析器 | `scripts/shared/asset_declarations.gd`（零出边）：`resolve` / `validate` / `audit`；kind 只返回字符串，映射由 `CellKind.from_name` 做 |
 | 读取层 | `TileMapBoardBuilder.build_layers([terrain, props])`：多层、后层覆盖前层、按锚点展开多格、包围盒随占格撑大；**不再硬编码任何贴图名** |
 | 守门测试 | `tests/test_asset_declarations.gd`（129 项）：覆盖率、尺寸自洽、四类 kind、4 条反例 |
-| 场景迁移 | `battle_scene_innertest` 与 `battle_3v3` 各加 `Props` 层（wall_tileset），旧掩体位置原样搬过去；`GridState` 逐格与迁移前相同 |
+| 场景迁移 | `battle` 与 `battle_3v3` 各加 `Props` 层（wall_tileset），旧掩体位置原样搬过去；`GridState` 逐格与迁移前相同 |
 | 删除 | `tiles/underwall.png`（实测只有 1×1 像素的破损图） |
 
 **第八轮补充（2026-11-22）**：
@@ -474,7 +474,7 @@ AP 仍按**实际步数**计，与 R-27 的「移动按格数」一致。
 |---|---|
 | `ui/battle/click_router.gd` | **纯判定**：点这一格该做什么（`CLEAR` / `SELECT_UNIT` / `TARGET_ENEMY` / `MOVE_TO`）。不改状态，返回 `Result` 值对象 |
 | `ui/battle/board_view.gd` | 高亮画布：可达格两色填充 + 悬停/选中/目标描边。**只画不读**，状态由场景推 |
-| `ui/battle/battle_scene_innertest.gd` | 重写为真正的战斗场景：装配 session/场景/寻路、生成 `UnitView`、接鼠标、驱动推进到玩家回合 |
+| `ui/battle/battle_scene.gd` | 重写为真正的战斗场景：装配 session/场景/寻路、生成 `UnitView`、接鼠标、驱动推进到玩家回合 |
 | `tests/test_ui_battle_click_router.gd` | **14 项断言**（点击语义路由，不模拟输入事件） |
 
 **输入链路（单向，逐段可测）**：
@@ -496,7 +496,7 @@ AP 仍按**实际步数**计，与 R-27 的「移动按格数」一致。
 - 没有动画/飘字，移动是 `UnitView.move_to` 的 0.12s 补间；
 - 只有一个我方单位能操作（当前行动单位），点别的我方单位只会切换选中、不会移交行动权。
 
-**手动检测卡**（`F6` 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（`F6` 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -515,7 +515,7 @@ AP 仍按**实际步数**计，与 R-27 的「移动按格数」一致。
 
 **验证**：
 1. `test_ui_battle_click_router.gd` 14 项全过（四条转移 + 越界 / 死者 / 没选中时的敌人 / 不可达空格）；
-2. headless 跑 `battle_scene_innertest.tscn`：`[Innertest] 轮到我方 u1（AP 2，可达格 69）`，
+2. headless 跑 `battle.tscn`：`[Innertest] 轮到我方 u1（AP 2，可达格 69）`，
    **证明「装配 → 推进到玩家回合 → 算出行棋范围」这条链是通的**（F6 打开即可点击）。
 
 ### 4.1 手动验收发现的两个真 bug（2026-11-21，已修 + 已加回归）
@@ -876,7 +876,7 @@ AP 不变 ✓、选中被清空 ✓、目标没掉血 ✓ —— 一个 bug 被�
 **实现要点**：文本统一由 `lines()` 产出，`_draw()` 只负责逐行画 ——
 这样**内容与布局都能在 headless 下断言**（不用截图）；点击命中也只需在 `_draw()` 里记录标题矩形。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -932,7 +932,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 | 倒地目标 | `target_invalid` |
 | 近战相邻 / 近战隔一格 | 合法 / `out_of_range`；近战不吃掩体（R-11） |
 
-**手动检测卡**（`F6` 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（`F6` 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -964,7 +964,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 - `allow_combo = false` —— **本轮不接连击**（R-10 的「选目标再压一次」流程 T-106 未做）；
 - `on_damage` 挂 `session.broadcast_damage_will` —— 否则受伤不会掉队友意志（R-19/R-20）。
 
-**手动检测卡**（`F6` 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（`F6` 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -1010,7 +1010,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 所以 `SkillSlot` 用「视觉置灰（`modulate.a = 0.35`）+ 内部 `available` 标志」：照样能点，
 点下去若不可用就 `push_warning("[技能栏] 技能 X 当前不可用：未实现，见 TASKS_BATTLE UI-20")`。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -1069,13 +1069,13 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 |---|---|
 | `ui/battle/hero_portrait.gd` | 按「定位 + 头像名」画头像：内部一律按 256 逻辑坐标画，再缩放到控件大小；大头照内缩 14% 让框压住边缘 |
 | `ui/battle/vitals_bars.gd` | HP（绿）+ WILL（黄）双条；只读 `UnitState`，导出比例/文字供断言 |
-| `battle_scene_innertest.gd` | 在 `BattleHUD/TopBar` 里建头像 + 双条；回合开始 / 开火后 / 战斗结束时刷新；双条左端压到头像下面（遮挡处理） |
+| `battle_scene.gd` | 在 `BattleHUD/TopBar` 里建头像 + 双条；回合开始 / 开火后 / 战斗结束时刷新；双条左端压到头像下面（遮挡处理） |
 
 **数据来源（不硬编码在 UI）**：`data/units/layla.json` 增加 `role` 与 `avatar`；
 战斗配置可按单位覆盖（`skirmish_3v3_arena.json` 里 6 个单位各配了一个头像，便于肉眼分辨）。
 读取入口：`BattleScenario.role_of(unit_id)` / `avatar_of(unit_id)`。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -1167,7 +1167,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 | 数量上限 | 同时最多 24 条，超出直接丢弃，避免刷屏 |
 | 描边 | 文字带一圈深色描边，任何底色上都读得清 |
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -1281,7 +1281,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **上一版的问题**：只有 ②④，**③ 从来不存在**；而且敌方打空时 ④ 完全不播（MISS 只在我方 `_try_attack` 里补），
 于是观感是「准星闪一下 → 什么都没发生」。
 
-**现在的实现**（`battle_scene_innertest.gd`）：
+**现在的实现**（`battle_scene.gd`）：
 
 | 步骤 | 实现 |
 |---|---|
@@ -1295,7 +1295,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **可观测性**：场景维护 `presentation_log`（`["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]`），
 新测试 `test_ui_battle_enemy_shot_timeline.gd`（11 项）直接断言**顺序**，而不是只断言「出现过」。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`，结束回合让敌人行动）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`，结束回合让敌人行动）：
 
 | # | 观察点 | 预期 |
 |---|---|---|
@@ -1336,7 +1336,7 @@ range_multiplier / damage_per_hit / armor_snapshot / expected_damage / ap_cost /
 **几何怎么验证的**：headless 不能截图，所以另写一次性脚本把同一套公式**光栅化成 PNG** 肉眼看
 （`_vendor/preview_outline.png`）：L 形区域的凸角圆、凹角尖、外圈有光晕，与预期一致。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期结果 |
 |---|---|---|
@@ -1522,7 +1522,7 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 **视觉验证**：headless 不能截图，用一次性脚本按同一套常量合成 `_vendor/preview_turn_order.png`
 （6 条目：头部裁切、蓝/红边框、当前者金色突出），与参考图观感一致。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期 |
 |---|---|---|
@@ -1559,7 +1559,7 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 **视觉验证**：headless 不能截图，用一次性脚本按同一套常量合成 `_vendor/preview_turn_order.png`
 （6 个条目：头部裁切、蓝/红边框、当前者金色突出）—— 与参考图的观感一致。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 操作 | 预期 |
 |---|---|---|
@@ -1661,7 +1661,7 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 - 单测 15 项：文案格式（我方/敌方）、淡入起点 alpha≈0、停留不透明、淡出后 `tick` 返回 true 且文本清空、新横幅重置计时；
 - 场景 2 项：进场横幅正在显示、且文案含「回合」。
 
-**手动检测卡**（F6 运行 `res://scenes/battle/battle_scene_innertest.tscn`）：
+**手动检测卡**（F6 运行 `res://scenes/battle/battle.tscn`）：
 
 | # | 观察点 | 预期 |
 |---|---|---|
@@ -1695,7 +1695,7 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 > | `core/crouch_action.gd`（新） | `core` → `systems/combat`（`HediffDefinition`）、`shared` | 无 |
 > | `core/assist_retreat_action.gd`（新） | `core` → `shared`（`BoardMetrics`）；只调 `UnitState.evacuate()` | 无 |
 > | `ui/battle/skill_catalog.gd` | `ui` → `core`（只读 `UnitState`） | 无 |
-> | `ui/battle/battle_scene_innertest.gd` | `ui` → `core` | 无 |
+> | `ui/battle/battle_scene.gd` | `ui` → `core` | 无 |
 > | 副武器开火 | **不动 core**：`AttackAction` 已支持 `p_cost`，只是传 `ApEconomy.minor_action_cost()` | 无 |
 >
 > 状态所有者不变：蹲伏 Hediff 仍由 `UnitState` 持有，撤退仍走 `UnitState.evacuate()`。
@@ -1717,7 +1717,7 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 | 移除点 | `_remove_gone_unit()`：`grid.remove_unit` + `pathfinder.sync_cells([原格])` + 释放视图 + 放标记。**三处一起做**，否则又会出现「那格被当成有人占着」的缓存问题 |
 | 触发 | ① `UNIT_EVACUATED` / `UNIT_RETREATED` / `FORCED_RETREAT` 事件；② 推进循环每步的兜底 `_sync_gone_units()`（直接调 `evacuate()` 的路径没有事件） |
 | 标记 | `ui/battle/retreat_marker.gd`（`RetreatMarker`）画 `>>`（青绿色 + 深色描边），挂在单位层，不参与任何判定；重复放同格会覆盖 |
-| 两个场景 | `battle_scene_innertest` 与 `battle_3v3_scene` 都做了同样处理 |
+| 两个场景 | `battle` 与 `battle_3v3_scene` 都做了同样处理 |
 | 断言 | 场景测试 83→**87 项**：撤走后**不再登记在棋盘上**、**视图已移除**、**原地有标记**、寻路缓存与棋盘仍一致 |
 
 **手动检测卡**：
@@ -1859,7 +1859,7 @@ DEF 3 只给 7% 闪避且**不减伤**（减伤只有 ARMOR，而全场 ARMOR=0�
 | 2 | ~~「结束回合」没有图标素材~~ | **已解决（2026-11-21）**：素材里已有 `endturn.png`（52×64，已处理为 36×36） | ✅ 已解决 |
 | 3 | 角色是否需要 `element` 字段 | UI 文档要求「同元素共享一套独有技能图标」，但 `data/units/*.json` 没有元素字段 | UI-23 |
 | 4 | ~~小人：继续自绘圆点，还是换分层精灵？~~ | **已决并做完（2026-11-23）**：换分层精灵，六个角色全部接上（`PawnSprite` 5 层 + 3 向 + 转身 + 按朝向微调），配色/朝向/状态图标随之落地 | ✅ 已解决 |
-| 5 | ~~是否新建正式 `battle_scene.tscn`~~ | **已决（2026-11-21）**：新建 `scenes/battle/battle_scene_innertest.tscn` 作为正式测试场景；`battle_3v3.tscn` 保留为「AI 对 AI 回归演示」。见 **A-28** | ✅ 已解决 |
+| 5 | ~~是否新建正式 `battle_scene.tscn`~~ | **已决（2026-11-21）**：新建 `scenes/battle/battle.tscn` 作为正式测试场景；`battle_3v3.tscn` 保留为「AI 对 AI 回归演示」。见 **A-28** | ✅ 已解决 |
 | 6 | ~~多格障碍怎么占格~~ | **已决（2026-11-22）**：占格由「处理后尺寸」声明（32×96 = 1×3 等），实现走**方案 B 切分**。见 **A-31 / §3.4** | ✅ 已解决（剩 UI-16b 实现） |
 | 7 | `filth`（18 张）与 `gas`（1 张）要不要纳入计划 | 这两类是仓库里**凭空多出来的素材**（§3 素材表里没有），未归一化、未切分、也没有任务承接；用户 2026-11-22 定「现在什么都不做」（不提交、不处理） | 未排期 |
 

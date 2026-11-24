@@ -27,7 +27,7 @@
 | 判定一致性 | 1 | #4 |
 | 功能设计缺失 | 1 | #5 |
 
-**共同结构**：全部落在 `scripts/ui/battle/` 的**流程与表现层**（`battle_presenter.gd` / `battle_intents.gd` / `battle_scene_innertest.gd` / `skill_bar.gd`）。
+**共同结构**：全部落在 `scripts/ui/battle/` 的**流程与表现层**（`battle_presenter.gd` / `battle_intents.gd` / `battle_scene.gd` / `skill_bar.gd`）。
 `core/`、`systems/` 层没有出现"修 A 崩 B"的连环回归（那一层的 bug 都是被断言一次抓死的逻辑错误）。
 
 **为什么会在这里爆发**（量化）：
@@ -36,9 +36,9 @@
 |---|---|---|
 | 项目提交总数 / 近 3 天 | 168 / 155 | 项目只有 3 天；"最近才频繁"= 最近 1 天塞进了 30 个 commit 的高密度功能 |
 | 最近 30 commit 改动最多的**代码**文件 | `battle_presenter.gd` 6×、`battle_intents.gd` 6× | 热点就是流程/表现层 |
-| `battle_scene_innertest.gd` | 367 行 / **43 个函数** | 门面暴露一切，测试与功能都挂在它上面 -> 重构成本高 -> 只好打补丁 |
+| `battle_scene.gd` | 367 行 / **43 个函数** | 门面暴露一切，测试与功能都挂在它上面 -> 重构成本高 -> 只好打补丁 |
 | 测试对内部实现的耦合 | `advance_busy` 10 处、`presentation_log` 8 处、`skill_bar.` 26 处 | 测试锁住了内部细节，逼着"补丁式修改" |
-| 两套战斗场景 | `battle_scene_innertest.gd`(367 行) + `battle_3v3_scene.gd`(170 行，自带 `_on_event`) | 表现逻辑分叉/重复，改一处漏一处 |
+| 两套战斗场景 | `battle_scene.gd`(367 行) + `battle_3v3_scene.gd`(170 行，自带 `_on_event`) | 表现逻辑分叉/重复，改一处漏一处 |
 
 **结论**：不是"整个项目是屎山"，而是**流程与表现层这一层没有所有者、没有结构契约**，
 而最近一天所有新功能都往这一层上堆 -> 回归集中爆发。

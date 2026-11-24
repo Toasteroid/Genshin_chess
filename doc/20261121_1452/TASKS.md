@@ -64,10 +64,10 @@
 | # | 任务 | 产出 | 断言 | 状态 |
 |---|---|---|---|---|
 | D-908 | **UI-00 资源引用守护**（技术债） | `tests/test_resource_refs.gd`；修掉 3 处既存 uid 失配（`quantity_selector.tscn` / `health_potion.tres` / `gold_coin.tres` 改 path-only） | 171 | ✅ |
-| D-909 | **正式测试场景骨架**（A-28） | `scenes/battle/battle_scene_innertest.tscn` + `ui/battle/battle_scene_innertest.gd`：A-26 场景树落地 + 节点自检 + 棋盘读出校验 | — | ✅ |
+| D-909 | **正式测试场景骨架**（A-28） | `scenes/battle/battle.tscn` + `ui/battle/battle_scene.gd`：A-26 场景树落地 + 节点自检 + 棋盘读出校验 | — | ✅ |
 | D-910 | **素材第一批：直接放缩** | 189 个 png → `game/assets/scaled/`（equipment 30 / projectile 18 / plant 55 / furniture 46 / game_char 9 / tiles 31），原图未动 | — | ✅ |
 | D-911 | **素材第二批：家具裁边 + 定尺寸** | 46 个家具在 `scaled/` 中重做：alpha bbox 裁四周透明边 → 按用户尺寸表拉伸（32×32 / 32×64 / 64×32 / 64×64）；朝向由裁剪后宽高比决定 | — | ✅ |
-| D-912 | **行动轴改左侧纵向** | `battle_scene_innertest.tscn` 的 `TurnOrderBar`：宽 210（右侧一半）、纵向满高，避让上下栏 | — | ✅ |
+| D-912 | **行动轴改左侧纵向** | `battle.tscn` 的 `TurnOrderBar`：宽 210（右侧一半）、纵向满高，避让上下栏 | — | ✅ |
 > **D-913 ~ D-916 说明（2026-11-21 后续）**：这四条修的都是**素材包自带的示例工程**。
 > 该工程已整体移出 `game/` 到 `_vendor/inventory_pack/`（`ARCHITECTURE §7.2`），
 > 代码改动与验证结论**存档在 `_vendor/inventory_pack/_decoupling_work.patch`**，
@@ -81,7 +81,7 @@
 | D-918 | **UI-02 棋盘格换算** | `ui/battle/board_interaction.gd`：`cell_center` / `cell_of` / `cell_at`（越界哨兵）/ `cell_rect` / `screen_to_world` / `world_to_screen`；`battle_3v3_scene` 的 `CELL_SIZE` 与 `cell_center()` **已删除**改为调用它（搬移不复制）；新增 `tests/test_ui_battle_board_interaction.gd` | 21 | ✅ |
 | D-919 | **UI-03 选中状态** | `ui/battle/selection_state.gd`：`Mode{NONE,UNIT,ATTACK_TARGET,MOVE_TARGET}` + `pick_unit/pick_enemy/pick_reachable_cell/clear` + `can_select`（is_active）/ `can_attack`（can_be_targeted）；`clear()` 不动 `hover_cell`；新增 `tests/test_ui_battle_selection_state.gd` | 32 | ✅ |
 | D-920 | **UI-04 移动范围 + 提交** | `ui/battle/move_range.gd`（可达格 + `Tier{UNREACHABLE,ONE_AP,ALL_AP}`，遍历每格问 `steps_between`）、`ui/battle/move_commit.gd`（构造 `MoveAction`，注入 `spend_ap`，落格同步寻路拓扑）；新增 `tests/test_ui_battle_move_range.gd`。**修正计划里的断言**：有墙时步数 > 切比雪夫，改为下界断言 | 25 | ✅ |
-| D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene_innertest.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
+| D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
 | D-922 | **UI-05 开火预判** | `ui/battle/attack_preview.gd`：摊平 `preview_volley()` + 补 `affordable`（`preview_volley` 不管 AP）；探身推导只此一处（`is_on_overwatch`）；已接进场景（选中敌人时 HUD 显示预判并打印分项）；新增 `tests/test_ui_battle_attack_preview.gd` | 23 | ✅ |
 | D-923 | **修：点格子无法移动（两处接线 bug）** | ① 我方回合的排队意图从未交给 session —— 推进循环补 `submit_next()`；② `MoveAction` 不产 `MOVED` 事件，玩家移动后视图不跟随 —— 补 `_sync_unit_positions()`。新增场景级回归 `tests/test_ui_battle_scene_flow.gd`（先复现 4 项红，再修到全绿） | 10 | ✅ |
 | D-924 | **UI-06 开火提交** | `ui/battle/attack_commit.gd`：构造 `AttackAction`（rng 用 `session.rng`、`on_damage` 挂士气广播、`allow_combo=false`）；场景接线「点敌人一次选定、再点一次开火」；新增 `tests/test_ui_battle_attack_commit.gd`，并把 `test_ui_battle_scene_flow.gd` 扩到 15 项（含开火/拒绝两分支） | 26 + 5 | ✅ |
@@ -138,7 +138,7 @@
 
 | # | 任务 | 卡在哪 | 下一步 |
 |---|---|---|---|
-| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle_scene_innertest.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
+| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
 | T-002a | 手绘地图 → 逻辑棋盘 | ✅ 完成 | `TileMapBoardBuilder`：TileMapLayer 一次性读成 GridState（贴图名映射 + 负坐标平移），`test_battle_board_builder` 18 项 |
 | T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（defeat），单位/血条/倒地/阵亡/HUD 均可见 |
 

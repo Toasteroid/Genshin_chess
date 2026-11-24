@@ -27,6 +27,7 @@ func _run() -> void:
 	print("=== 关卡模型边界 ===")
 	_test_single_battle_scene()
 	_test_every_level_loads()
+	await _test_level_id_entry()
 	_finish()
 
 
@@ -40,11 +41,12 @@ func _finish() -> void:
 func _test_single_battle_scene() -> void:
 	var scenes: Array[String] = []
 	for name: String in DirAccess.get_files_at(BATTTLE_DIR):
-		if name.begins_with("battle_") and name.ends_with(".tscn"):
+		# 生产战斗场景 = scenes/battle/battle.tscn；tilemap_lab 是开发工具，不算战斗场景
+		if name == "battle.tscn":
 			scenes.append(name)
-	_check("scenes/battle/ 下只有一个战斗场景（实际 %s）" % str(scenes), scenes.size() == 1)
-	_check("那个场景是通用战斗场景（%s）" % (scenes[0] if scenes.size() > 0 else "-"),
-		scenes.size() > 0 and scenes[0] == "battle_scene_innertest.tscn")
+	_check("scenes/battle/battle.tscn 存在且是唯一生产战斗场景（实际 %s）" % str(scenes), scenes.size() == 1)
+	_check("除了生产场景，没有第二个 battle_*.tscn（防关卡 fork）",
+		_looks_like_fork() == false)
 
 
 # ---------------------------------------------------------------- ② / ③ 关卡数据契约
@@ -70,6 +72,37 @@ func _test_every_level_loads() -> void:
 			if data.has(key):
 				rule_keys.append(key)
 		_check("[%s] 不含规则/AI 数值（发现 %s）" % [name, str(rule_keys)], rule_keys.is_empty())
+
+
+## 有没有人又按关卡 fork 了一份 battle_xxx.tscn（battle.tscn 之外）
+func _looks_like_fork() -> bool:
+	for name: String in DirAccess.get_files_at(BATTTLE_DIR):
+		if name.begins_with("battle_") and name.ends_with(".tscn"):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- ④ 只给 level_id 就能开战
+func _test_level_id_entry() -> void:
+	var packed: PackedScene = load(BATTTLE_DIR + "battle.tscn")
+	_check("生产战斗场景可加载", packed != null)
+	if packed == null:
+		return
+	var scene = packed.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	scene.level_id = "skirmish_3v3"   # 生产入口：剧情/选关只给一个 id
+	get_root().add_child(scene)
+	await process_frame
+	await process_frame
+	await scene._advance_until_player_turn()
+	_check("按 level_id 装配出了关卡（id=%s）" % scene.scenario.id,
+		scene.scenario != null and scene.scenario.id == "skirmish_3v3")
+	_check("按 level_id 装配后没有错误（%s）" % str(scene.scenario.errors),
+		scene.scenario.errors.is_empty())
+	_check("装配后停在我方回合",
+		scene.session.current_unit() != null and scene.session.current_unit().side == UnitState.Side.PLAYER)
+	scene.queue_free()
 
 
 func _check(label: String, condition: bool) -> void:

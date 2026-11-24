@@ -9,7 +9,7 @@ const GridPlace = preload("res://tests/support/grid_place.gd")
 ## 手法：两个**独立**场景实例（互不影响）——
 ##   A 用来测「点格子移动」，B 用来测「点敌人两次开火」。
 
-const SCENE_PATH: String = "res://scenes/battle/battle_scene_innertest.tscn"
+const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
 
 var _checks: int = 0
 var _failures: int = 0
@@ -82,7 +82,7 @@ func _test_projectile_and_status_wiring(scene) -> void:
 	_check("预判摊出了弹道素材（%s）" % preview.projectile_path,
 		not preview.projectile_path.is_empty())
 	var before: int = scene.fx.projectile_count()
-	scene.presenter._fire_projectile(preview,
+	scene.presenter.fire_projectile(preview,
 		scene.grid.get_cell_of(actor.unit_id), scene.grid.get_cell_of(enemy.unit_id))
 	_check("开火时真的发射了子弹", scene.fx.projectile_count() == before + 1)
 	_check("用的就是武器定义里的素材（%s）" % scene.fx.last_projectile_path(),
@@ -103,7 +103,7 @@ func _test_projectile_and_status_wiring(scene) -> void:
 		var melee_preview: AttackPreview = AttackPreview.compute(
 			melee_actor, enemy, melee_weapon, scene.grid, scene.balance)
 		var melee_before: int = scene.fx.projectile_count()
-		scene.presenter._fire_projectile(melee_preview,
+		scene.presenter.fire_projectile(melee_preview,
 			scene.grid.get_cell_of(melee_actor.unit_id), scene.grid.get_cell_of(enemy.unit_id))
 		_check("近战不出弹道", scene.fx.projectile_count() == melee_before)
 

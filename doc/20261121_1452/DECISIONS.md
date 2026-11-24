@@ -364,16 +364,16 @@ Gitee 私有仓库 `toasteroid/Genshin_Chess`；**每批改动「验证通过才
 - 技能 → 图标 → 可用性 → 缺失原因的映射**只在一个地方声明**（`ui/battle/skill_catalog.gd`），
   禁止把技能信息硬编码进按钮节点或场景（AGENTS §8.6）。
 
-### A-28 正式测试场景 = `battle_scene_innertest.tscn`
-用户确认：「新建正式的 `battle_scene_innertest.tscn`，作为测试用场景。」
+### A-28 正式测试场景 = `battle.tscn`
+用户确认：「新建正式的 `battle.tscn`，作为测试用场景。」
 
-- 战斗界面的正式场景是 `scenes/battle/battle_scene_innertest.tscn`，节点形状按 **A-26** 落地：
+- 战斗界面的正式场景是 `scenes/battle/battle.tscn`，节点形状按 **A-26** 落地：
   `Terrain` / `BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `BattleHUD{TopBar, SkillBar,
   InfoPanel, TurnOrderBar}` + `Camera2D`。
 - `scenes/battle/battle_3v3.tscn` **保留**，但降级为「AI 对 AI 的回归演示」——
   它的 `[Battle3v3] 结束: defeat, 回合 6` 是既得结果，用于每次改动后的端到端回归。
 - `scenes/battle/tilemap_lab.tscn` 保留为手绘地形的实验/参考场景。
-- M1~M4 的 UI 任务**一律改 `battle_scene_innertest.tscn`**，不再往演示场景里堆功能。
+- M1~M4 的 UI 任务**一律改 `battle.tscn`**，不再往演示场景里堆功能。
 
 ### A-29 ~~示例背包包的两个 Autoload 例外~~（**已撤销**）+ 用信号打断解析环（结论保留）
 

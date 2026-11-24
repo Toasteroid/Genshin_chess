@@ -101,12 +101,12 @@
 >    →（T-111）**`victory/回合12`**。回合数砍半正是 T-111 想要的效果。
 
 > **第九轮增量（2026-11-22 23:10，TECH-01 场景脚本拆分）**：
-> `battle_scene_innertest.gd` **1169 → 357 行**，拆出 6 个**地图级通用组件**：
+> `battle_scene.gd` **1169 → 357 行**，拆出 6 个**地图级通用组件**：
 > `battle_hud`(246) / `battle_unit_views`(183) / `battle_board_presenter`(137) / `battle_presenter`(269) /
 > `battle_intents`(308) / `battle_undo_controller`(106)。
 > 依赖图是 DAG（叶子 ← presenter ← intents ← 场景），组件间零类型依赖、**无解析环**；
 > 场景保留同名 facade，**87 项场景断言一条未改**，43 套件 / 2342 断言全绿；
-> `battle_3v3` 仍 `victory, 回合 6`、`battle_scene_innertest` 9 个约定节点全命中。
+> `battle_3v3` 仍 `victory, 回合 6`、`battle` 9 个约定节点全命中。
 
 > **第八轮增量（2026-11-22，树/家具/植物入 TileSet + 切图 + 掩体贴图口径）**：
 > ① **家具 46 → 112 块 32×32**（`<原名>_r{行}c{列}.png`），原物件整体尺寸记在声明表 `sliced_objects`（36 条）；
@@ -123,14 +123,14 @@
 >    plant 32×32=装饰(OPEN) / 64×64 树=全身且只占 1×1（向上溢出 1 格）；
 > ③ `TileMapBoardBuilder` 改为**读表 + 多层**（Terrain 地表 → Props 物件，后层覆盖前层，多格按锚点展开）；
 > ④ **旧地图无缝迁移**：原来 8/28 格「可通过掩体」→ 沙袋、10/16 格「不可通过掩体」→ 岩石墙、4 格「纯障碍」→ 岩浆墙；
->    `battle_scene_innertest` 与 `battle_3v3` 的 `GridState` 与迁移前**逐格相同**，3v3 回归仍 `victory, 回合 6`；
+>    `battle` 与 `battle_3v3` 的 `GridState` 与迁移前**逐格相同**，3v3 回归仍 `victory, 回合 6`；
 > ⑤ 删掉 1×1 像素的破损图 `tiles/underwall.png`；8 张图集原图移出项目到 `_vendor/wall_atlas/`；
 > ⑥ 新增 `assets/ui/wall/wall_tileset.tres`（128 源），`battle_tileset.tres` 扩到 35 源（source 0..3 顺序不变）。
 
 > **第六轮增量（2026-11-22 19:55，文档对齐 + 技术债立项，无代码改动）**：
 > ① `battle_3v3` 回归基线由 `defeat` 更正为 **`victory, 回合 6`**（代码与 CHANGELOG 已经是 victory，文档滞后）；
 > ② **UI-16 澄清为「切分已完成」**，真缺口是**多格障碍占地声明** → 新任务 **UI-16b**（A-31，方案 B 切分）；
-> ③ **TECH-01 立项**：`battle_scene_innertest.gd` 1169 行按「通用 / 剧本」拆分（A-32）；
+> ③ **TECH-01 立项**：`battle_scene.gd` 1169 行按「通用 / 剧本」拆分（A-32）；
 > ④ 修正文件计数漂移（`systems/combat` 14→16、`ui/battle` 4→31、`core` 25→28+2）；
 > ⑤ 652 个未跟踪素材按用户裁决**不提交**（raw 未归一化；当前没有换机器需求）；
 > ⑥ 实测复核：42 套件 / **1560 项断言全绿**、主场景 `--quit-after 60` exit=0。
@@ -145,13 +145,13 @@
 
 > **第四轮增量（2026-11-21，战斗界面专题开工）**：
 > 套件 18 → **19**（新增 `test_resource_refs` **171** 项，UI-00 资源引用守护），
-> 断言 781 → **952**；新增 `scenes/battle/battle_scene_innertest.tscn`（A-28）+ `ui/battle/battle_scene_innertest.gd`；
+> 断言 781 → **952**；新增 `scenes/battle/battle.tscn`（A-28）+ `ui/battle/battle_scene.gd`；
 > 素材第一批「直接放缩」产出 189 个 png 到 `game/assets/scaled/`（原图未动）。
 
 ### 2.3 能做什么 / 不能做什么
 
 **现在能**（有画面，玩家可操作）：
-- F6 打开 `scenes/battle/battle_scene_innertest.tscn`：**完整玩家操作** —— 左键走 / 点敌人锁定 → 再点确认开火 / 右键或 Esc 结束回合；
+- F6 打开 `scenes/battle/battle.tscn`：**完整玩家操作** —— 左键走 / 点敌人锁定 → 再点确认开火 / 右键或 Esc 结束回合；
 - 棋盘：蓝黄两档行棋范围（连通区域圆角荧光描边，含本单位所在格）、探身箭头、瞄准虚线（与阻挡格重合段变红）；
 - 上方角色栏（头像框按定位 + 大头照 + HP/WILL 双条）、左方行动轴（横向头部裁切头像 + 阵营边框 + 局内 UID + 当前行动者高亮）、右方信息面板（当前角色/选中目标 + 武器/装备/Hediff 折叠 + 开火预判 + 数值来源）；
 - 技能栏 10 个按钮（移动/监视/主武器/副武器/近战/蹲伏/等待/协助撤退/换弹/结束回合）+ 悔棋按钮；
@@ -182,7 +182,7 @@
    文档里「BLOCKED 于图集行列数」是过期信息。真正的缺口是**地图里没有声明「一张图占几个格子」**
    —— 32×96 的长桌被当成 1×1 画与判定。新任务 **UI-16b**，实现走**方案 B（切分成 32×32 落在相邻格）**。
    口径与验收见 `DECISIONS.md` **A-31** / `TASKS_BATTLE.md` §3.4。
-2. **`battle_scene_innertest.gd` 1169 行必须拆**，任务编号 **TECH-01**（A-32）。
+2. **`battle_scene.gd` 1169 行必须拆**，任务编号 **TECH-01**（A-32）。
    拆分维度 = 「每张地图都要复用的通用逻辑」vs「单关剧本内容」；纯搬移、零行为变更，
    每抽一个模块回归 `test_ui_battle_scene_flow.gd`，目标 ≤250 行。
 

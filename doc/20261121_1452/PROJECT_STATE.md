@@ -56,7 +56,7 @@
 
 > **第四轮增量（2026-11-21，战斗界面专题开工）**：
 > 套件 18 → **19**（新增 `test_resource_refs` **171** 项，UI-00 资源引用守护），
-> 断言 781 → **952**；新增 `scenes/battle/battle_scene_innertest.tscn`（A-28）+ `ui/battle/battle_scene_innertest.gd`；
+> 断言 781 → **952**；新增 `scenes/battle/battle.tscn`（A-28）+ `ui/battle/battle_scene.gd`；
 > 素材第一批「直接放缩」产出 189 个 png 到 `game/assets/scaled/`（原图未动）。
 
 ### 2.3 能做什么 / 不能做什么

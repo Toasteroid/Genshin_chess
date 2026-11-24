@@ -366,10 +366,10 @@ Gitee 仓库 `toasteroid/Genshin_Chess`（2026-11-23 起**公开**）；**每批
 - 技能 → 图标 → 可用性 → 缺失原因的映射**只在一个地方声明**（`ui/battle/skill_catalog.gd`），
   禁止把技能信息硬编码进按钮节点或场景（AGENTS §8.6）。
 
-### A-28 正式测试场景 = `battle_scene_innertest.tscn`
-用户确认：「新建正式的 `battle_scene_innertest.tscn`，作为测试用场景。」
+### A-28 正式测试场景 = `battle.tscn`
+用户确认：「新建正式的 `battle.tscn`，作为测试用场景。」
 
-- 战斗界面的正式场景是 `scenes/battle/battle_scene_innertest.tscn`，节点形状按 **A-26** 落地：
+- 战斗界面的正式场景是 `scenes/battle/battle.tscn`，节点形状按 **A-26** 落地：
   `Terrain` / `BoardView` / `UnitViewLayer` / `FxLayer` / `BubbleLayer` / `BattleHUD{TopBar, SkillBar,
   InfoPanel, TurnOrderBar}` + `Camera2D`。
 - `scenes/battle/battle_3v3.tscn` **保留**，但降级为「AI 对 AI 的回归演示」——
@@ -383,7 +383,7 @@ Gitee 仓库 `toasteroid/Genshin_Chess`（2026-11-23 起**公开**）；**每批
   > 此后武器伤害重标定（D-959）与 MOTIVE 排序修正（D-961）已把结果变成 `victory`。
   > 实测命令与输出见 `PROJECT_STATE.md` §5。
 - `scenes/battle/tilemap_lab.tscn` 保留为手绘地形的实验/参考场景。
-- M1~M4 的 UI 任务**一律改 `battle_scene_innertest.tscn`**，不再往演示场景里堆功能。
+- M1~M4 的 UI 任务**一律改 `battle.tscn`**，不再往演示场景里堆功能。
 
 ### A-29 ~~示例背包包的两个 Autoload 例外~~（**已撤销**）+ 用信号打断解析环（结论保留）
 
@@ -618,7 +618,7 @@ Gitee 仓库 `toasteroid/Genshin_Chess`（2026-11-23 起**公开**）；**每批
 **关键澄清（用户 2026-11-22）**：早期之所以用 gravel / roughhewnrock / roughstone 冒充掩体，
 是**素材不足时的测试手段**。现在素材齐了，**旧地图的掩体位置被原样搬到物件层**：
 原来 28 格/8 格「可通过掩体」→ 沙袋、16 格/10 格「不可通过掩体」→ 岩石墙、4 格「纯障碍」→ 岩浆墙。
-迁移后 `battle_scene_innertest` 与 `battle_3v3` 的 `GridState` 与迁移前**逐格相同**，3v3 回归仍是 `victory, 回合 6`。
+迁移后 `battle` 与 `battle_3v3` 的 `GridState` 与迁移前**逐格相同**，3v3 回归仍是 `victory, 回合 6`。
 
 **新增的两个 TileSet**（A-25：手写只写路径；编辑器保存后自行补 uid）：
 
@@ -834,7 +834,7 @@ Gitee 仓库 `toasteroid/Genshin_Chess`（2026-11-23 起**公开**）；**每批
 
 ### A-32 战斗场景脚本拆分 = TECH-01（技术债，用户 2026-11-22 立项）
 
-`ui/battle/battle_scene_innertest.gd` 实测 **1169 行**（AGENTS §8.6 的 300 行红线 ×约 4），
+`ui/battle/battle_scene.gd` 实测 **1169 行**（AGENTS §8.6 的 300 行红线 ×约 4），
 同时承担：场景装配 / 输入分发 / 意图→Action / 事件播放与时间轴 / 视图同步 / HUD 装配 /
 悔棋 / 关卡特有内容。**任务编号 TECH-01**（用户指定），性质是**技术债消除，不新增玩法**。
 
@@ -847,14 +847,14 @@ Gitee 仓库 `toasteroid/Genshin_Chess`（2026-11-23 起**公开**）；**每批
   结局与演出、关卡级节奏/配色覆盖。将来做正式剧本时，**只替换这一层**。
 
 **交付标准**：纯搬移、**零行为变更**；每抽一个模块回归 `test_ui_battle_scene_flow.gd`；
-最终 `battle_scene_innertest.gd` ≤ 250 行；依赖方向仍 `ui → core → systems/* → shared`，
+最终 `battle_scene.gd` ≤ 250 行；依赖方向仍 `ui → core → systems/* → shared`，
 反向边 0（AGENTS §8.9 逐条报告）。
 
 #### A-32 落地（2026-11-22 第九轮，commit 见 git log）
 
 | 模块 | 行数 | 职责 | 依赖 |
 |---|---|---|---|
-| `battle_scene_innertest.gd` | **357**（原 1169） | **接线 + facade**：导出路径、绑定节点、装配、把同名入口转发给组件 | 全部组件 |
+| `battle_scene.gd` | **357**（原 1169） | **接线 + facade**：导出路径、绑定节点、装配、把同名入口转发给组件 | 全部组件 |
 | `battle_hud.gd` | 246 | 三栏 + 行动轴 + 横幅 + 技能栏 + 悔棋按钮的**建与刷新** | 无（叶子） |
 | `battle_unit_views.gd` | 183 | 单位视图创建 / 位置同步（**唯一 await 入口**）/ 离场与 `>>` 标记 | 无（叶子） |
 | `battle_board_presenter.gd` | 137 | 选中 / 可走范围 / 瞄准虚线 / 探身箭头 + 红段不变量自检 | 无（叶子） |
@@ -1002,3 +1002,14 @@ B 的探身/开火会触发 A 的监视打击吗？
 | 过期请求 | 推进到某个我方单位时，若请求不属于它 -> 丢弃（绝不结束别人的回合） |
 | 双击语义 | **不做防抖**：两次点击 = 推进两个回合。保证的是「不卡死 / 不残留 / 不会连环跳过」。刻意取舍，避免为小概率手滑再加补丁 |
 | 防回归 | `test_battle_driver`（10，结构）、`test_pacing_timing`（20，真实节奏）、`test_end_turn_flow`（18） |
+
+### A-44 S2 完成：开火时间轴独立、生产战斗场景唯一、关卡由 id 启动
+
+| 项 | 结论 |
+|---|---|
+| 开火时间轴独立 | 新增 `ShotPresentation`（我方/敌方/监视三条时间轴 + 弹道 + 补 MISS）。`BattlePresenter` 只剩「推进一轮 + 事件播放 + 转发」，从 391 行降到 ~220 行 |
+| 推进三件套 | `BattleDriver`（唯一入口）→ `BattlePresenter.advance_once()`（跑一轮）→ `ShotPresentation`（表现时序），各自单一职责、各自有断言 |
+| 生产场景唯一 | `scenes/battle/battle.tscn` + `scripts/ui/battle/battle_scene.gd` 就是**唯一**战斗场景；测试直接驱动它（不再有"测试专用场景"分叉） |
+| 关卡由 id 启动 | 场景新增 `level_id`：给 id 即读 `data/battles/<id>.json`（`scenario_path` 保留给调试）。剧情/选关入口从此只需一个 id |
+| 防 fork | `test_battle_scene_model`：只允许 `battle.tscn` 一个生产战斗场景；出现 `battle_*.tscn` 立刻红 |
+| 妖精村（150×250） | 网格尺寸来自地图 TileMapLayer（代码不写死）；关卡 JSON 的 `grid_size` 必须与地图一致。**性能未验证**：37,500 格下的建盘/寻路/可达范围需要一次专门压测（列入下一批） |

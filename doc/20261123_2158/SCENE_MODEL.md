@@ -11,7 +11,7 @@
 ```
 data/battles/<level>.json     关卡数据（私有）
 scenes/maps/<map>.tscn        地图资源（私有资产：地形 + 各类物件 TileMapLayer）
-scenes/battle/battle.tscn     唯一的战斗场景（公用模板）
+scenes/battle/battle.tscn     唯一的战斗场景（公用模板；`level_id` 选关卡）
 scripts/ui/battle/*           公用：流程 / 表现 / 输入 / HUD
 scripts/core, scripts/systems 公用：规则 / 公式 / 条件 / 反应
 levels/<level>_hook.gd        可选：关卡特有机制（小接口，不复制场景）
@@ -42,7 +42,7 @@ levels/<level>_hook.gd        可选：关卡特有机制（小接口，不复�
 4. **禁止**新建第二个战斗 `.tscn`，**禁止**复制 `battle_scene`。
 
 结构断言（`tests/test_battle_scene_model.gd`）会把第 4 条钉死：
-- `scenes/battle/` 下只有一个战斗场景；
+- `scenes/battle/` 下只有 `battle.tscn` 一个生产战斗场景；
 - 每个 `data/battles/*.json` 都能被公用装配器读通（`errors` 为空）；
 - 关卡 JSON **不得**出现规则数值键（那属于 `data/combat` / `data/ai`）。
 

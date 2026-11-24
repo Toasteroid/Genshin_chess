@@ -233,9 +233,9 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
 | `scripts/core/` | 34 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
-| `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
+| `scripts/ui/` | 既有 8 个 + `ui/battle/` **39 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 58 个文件 | headless 断言套件（2905 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 58 个文件 | headless 断言套件（2909 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -244,7 +244,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config；每个文件声明 `reactions` |
 | `data/equipments/` | `_index.json` + 每件装备一份 | **装备**（T-109）：`slot=armor` 折属性、`slot=gear` 授予技能；见 §12 |
 | `data/reactions/` | `_index.json` + 每条反应一份 | **反应（回合外行动）定义**（T-103）：插入点 / AP 政策 / 条件；谁能用由角色配置与武器定义共同决定 |
-| `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地：`battle_scene_innertest`（玩家可操作，A-28）+ `battle_3v3`（AI 回归演示）+ `tilemap_lab`（手绘实验） |
+| `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地：`battle`（玩家可操作，A-28）+ `battle_3v3`（AI 回归演示）+ `tilemap_lab`（手绘实验） |
 | `assets/ui/pawns/` | 运行时 666 个文件（333 png + 333 `.import`，约 2.1 MB）：`preset/` + `game_char_{body,hair,headgear}/` | 六个角色的分层小人素材。**`ALL_CHARACTERS/`（3250 个 raw 素材）与 `Assets.zip` 不入库** —— 它们是烘图用的原始素材源（与 `textures/` 同类），运行时不需要；烘焙口径见 CONVENTIONS §8.5.1 |
 
 **战斗场景（`scenes/battle/battle_3v3.tscn`）已引用 `ui/battle/*` 脚本**，
@@ -336,7 +336,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | ~~`HEDIFF_TICK` / `DAMAGE_DEALT` 插入点未真正产生~~ | 反应模块挂不上这两个时机 | ✅ 已修（T-101：Hediff 逐个结算各开一次点、一次开火伤害落定后开一次点；断言见 `test_interrupt_points`） |
 | BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
 | ~~多格障碍没有占地声明~~（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ✅ 已修（UI-16b / A-31：`asset_declarations.json` + `build_layers`） |
-| ~~`battle_scene_innertest.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
+| ~~`battle_scene.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
 
 ---
 
@@ -608,7 +608,7 @@ AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及�
 | ⑦ | 敌人**继续行动** | 被中断的 `MoveAction` 自动续跑 |
 
 表现步骤**不看 `pacing_enabled`**（只有时长看），并把步骤名写进 `presentation_log` 供按序断言。
-时长旋钮：`battle_scene_innertest.overwatch_aim_seconds`（默认 1.0）/ `overwatch_line_delay`（0.35）。
+时长旋钮：`battle.overwatch_aim_seconds`（默认 1.0）/ `overwatch_line_delay`（0.35）。
 
 为什么写死这条：**监视是回合外机制的第一个实现**。它「看起来没生效」时，如果开发者也查不出来，
 后面每一种反应技能都会重复同一个坑（用户原话：「这个如果做不好，以后的技能根本没法做」）。
@@ -654,3 +654,32 @@ AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及�
 | 冻结期 | S0/S1 期间禁止新功能；行为不变（同 seed 同结果） |
 
 S0 护栏：`test_ui_structure`（31 项，UI 结构不变量）、`test_pacing_timing`（20 项，真实节奏）、`test_battle_driver`（10 项）。
+
+---
+
+## 16. 表现层的最终结构（S2 完成，A-44）
+
+```
+输入/意图（BattleIntents）      ──► 只改状态（选中 / 排队行动 / 结束回合请求）
+                                        │
+                              BattleDriver.kick()          ← 唯一推进入口（A-43）
+                                        ▼
+                     BattlePresenter.advance_once()       ← 跑一轮：跑到等输入为止
+                        │  事件播放（play_events）
+                        ▼
+                     ShotPresentation                      ← 开火时间轴（我方/敌方/监视）
+                        │  准星 → 瞄准线（判定格 + 探身箭头）→ 子弹 → 飘字
+                        ▼
+                     BattleHud / BattleFx / BattleUnitViews ← 只被调用，不参与决策
+```
+
+| 文件 | 职责 | 断言 |
+|---|---|---|
+| `battle_scene.gd`（`scenes/battle/battle.tscn`） | 唯一战斗场景：读关卡（`level_id`）→ 装配 → 交给三件套 | `test_battle_scene_model`（15）|
+| `battle_driver.gd` | 唯一推进者（单飞） | `test_battle_driver`（10）|
+| `battle_presenter.gd` | 跑一轮 + 事件播放 + 转发 | `test_pacing_timing`（21）|
+| `shot_presentation.gd` | 开火时间轴（唯一 await 密集处） | `test_overwatch_scene`（32）、`test_pacing_timing` |
+| `battle_hud.gd` + 组件 | HUD 结构与刷新的所有者 | `test_ui_structure`（31）|
+
+关卡入口：`battle.tscn` 的 `level_id`（生产）或 `scenario_path`（调试）。
+150×250 的妖精村：网格尺寸由地图决定，关卡 JSON 的 `grid_size` 必须一致；性能压测待做。

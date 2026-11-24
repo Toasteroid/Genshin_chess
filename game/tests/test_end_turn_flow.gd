@@ -14,7 +14,7 @@ extends SceneTree
 ##   · 结束回合**丢弃**已排队的意图；
 ##   · 停到「等玩家输入」之前，再复查一次排队意图（动画窗口里点的技能不会丢）。
 
-const SCENE_PATH: String = "res://scenes/battle/battle_scene_innertest.tscn"
+const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
 const END_TURN: StringName = &"end_turn"
 
 var _checks: int = 0

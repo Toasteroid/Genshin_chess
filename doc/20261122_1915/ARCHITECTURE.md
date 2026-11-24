@@ -323,7 +323,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `HEDIFF_TICK` / `DAMAGE_DEALT` **插入点**未真正产生 | 反应模块挂不上这两个时机（事件已在发，插入点只在枚举里） | ⏳ T-101 |
 | BURST 逐发插队 | **已确认为不需要**，整次开火就是一个原子步 | ✅ 关闭 |
 | ~~多格障碍没有占地声明~~（32×96 当 1×1 画） | 家具视觉与判定不一致，寻路只绕 1 格 | ✅ 已修（UI-16b / A-31：`asset_declarations.json` + `build_layers`） |
-| ~~`battle_scene_innertest.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
+| ~~`battle_scene.gd` 1169 行~~ | 改一处牵一片，违反 AGENTS §8.6 | ✅ 已修（TECH-01 / A-32：拆成 6 个组件，场景 357 行 facade） |
 
 ---
 

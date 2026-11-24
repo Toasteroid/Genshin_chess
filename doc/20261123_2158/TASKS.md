@@ -73,10 +73,10 @@
 | # | 任务 | 产出 | 断言 | 状态 |
 |---|---|---|---|---|
 | D-908 | **UI-00 资源引用守护**（技术债） | `tests/test_resource_refs.gd`；修掉 3 处既存 uid 失配（`quantity_selector.tscn` / `health_potion.tres` / `gold_coin.tres` 改 path-only） | 171 | ✅ |
-| D-909 | **正式测试场景骨架**（A-28） | `scenes/battle/battle_scene_innertest.tscn` + `ui/battle/battle_scene_innertest.gd`：A-26 场景树落地 + 节点自检 + 棋盘读出校验 | — | ✅ |
+| D-909 | **正式测试场景骨架**（A-28） | `scenes/battle/battle.tscn` + `ui/battle/battle_scene.gd`：A-26 场景树落地 + 节点自检 + 棋盘读出校验 | — | ✅ |
 | D-910 | **素材第一批：直接放缩** | 189 个 png → `game/assets/scaled/`（equipment 30 / projectile 18 / plant 55 / furniture 46 / game_char 9 / tiles 31），原图未动 | — | ✅ |
 | D-911 | **素材第二批：家具裁边 + 定尺寸** | 46 个家具在 `scaled/` 中重做：alpha bbox 裁四周透明边 → 按用户尺寸表拉伸（32×32 / 32×64 / 64×32 / 64×64）；朝向由裁剪后宽高比决定 | — | ✅ |
-| D-912 | **行动轴改左侧纵向** | `battle_scene_innertest.tscn` 的 `TurnOrderBar`：宽 210（右侧一半）、纵向满高，避让上下栏 | — | ✅ |
+| D-912 | **行动轴改左侧纵向** | `battle.tscn` 的 `TurnOrderBar`：宽 210（右侧一半）、纵向满高，避让上下栏 | — | ✅ |
 > **D-913 ~ D-916 说明（2026-11-21 后续）**：这四条修的都是**素材包自带的示例工程**。
 > 该工程已整体移出 `game/` 到 `_vendor/inventory_pack/`（`ARCHITECTURE §7.2`），
 > 代码改动与验证结论**存档在 `_vendor/inventory_pack/_decoupling_work.patch`**，
@@ -90,7 +90,7 @@
 | D-918 | **UI-02 棋盘格换算** | `ui/battle/board_interaction.gd`：`cell_center` / `cell_of` / `cell_at`（越界哨兵）/ `cell_rect` / `screen_to_world` / `world_to_screen`；`battle_3v3_scene` 的 `CELL_SIZE` 与 `cell_center()` **已删除**改为调用它（搬移不复制）；新增 `tests/test_ui_battle_board_interaction.gd` | 21 | ✅ |
 | D-919 | **UI-03 选中状态** | `ui/battle/selection_state.gd`：`Mode{NONE,UNIT,ATTACK_TARGET,MOVE_TARGET}` + `pick_unit/pick_enemy/pick_reachable_cell/clear` + `can_select`（is_active）/ `can_attack`（can_be_targeted）；`clear()` 不动 `hover_cell`；新增 `tests/test_ui_battle_selection_state.gd` | 32 | ✅ |
 | D-920 | **UI-04 移动范围 + 提交** | `ui/battle/move_range.gd`（可达格 + `Tier{UNREACHABLE,ONE_AP,ALL_AP}`，遍历每格问 `steps_between`）、`ui/battle/move_commit.gd`（构造 `MoveAction`，注入 `spend_ap`，落格同步寻路拓扑）；新增 `tests/test_ui_battle_move_range.gd`。**修正计划里的断言**：有墙时步数 > 切比雪夫，改为下界断言 | 25 | ✅ |
-| D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene_innertest.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
+| D-921 | **UI-04b 鼠标接线** | `ui/battle/click_router.gd`（纯判定：CLEAR/SELECT_UNIT/TARGET_ENEMY/MOVE_TO）、`ui/battle/board_view.gd`（高亮画布，只画不读）；`battle_scene.gd` 重写为真战斗场景（装配 session + 单位视图 + 鼠标 + 推进到玩家回合）；新增 `tests/test_ui_battle_click_router.gd`。实测 `[Innertest] 轮到我方 u1（AP 2，可达格 69）` | 14 | ✅ |
 | D-922 | **UI-05 开火预判** | `ui/battle/attack_preview.gd`：摊平 `preview_volley()` + 补 `affordable`（`preview_volley` 不管 AP）；探身推导只此一处（`is_on_overwatch`）；已接进场景（选中敌人时 HUD 显示预判并打印分项）；新增 `tests/test_ui_battle_attack_preview.gd` | 23 | ✅ |
 | D-923 | **修：点格子无法移动（两处接线 bug）** | ① 我方回合的排队意图从未交给 session —— 推进循环补 `submit_next()`；② `MoveAction` 不产 `MOVED` 事件，玩家移动后视图不跟随 —— 补 `_sync_unit_positions()`。新增场景级回归 `tests/test_ui_battle_scene_flow.gd`（先复现 4 项红，再修到全绿） | 10 | ✅ |
 | D-924 | **UI-06 开火提交** | `ui/battle/attack_commit.gd`：构造 `AttackAction`（rng 用 `session.rng`、`on_damage` 挂士气广播、`allow_combo=false`）；场景接线「点敌人一次选定、再点一次开火」；新增 `tests/test_ui_battle_attack_commit.gd`，并把 `test_ui_battle_scene_flow.gd` 扩到 15 项（含开火/拒绝两分支） | 26 + 5 | ✅ |
@@ -138,10 +138,12 @@
 | D-942 | **UI-11 数值来源标注** | 已登记 core 改动（T-112）：`CombatTargeting.best_cover()` 返回掩体格+类型；`VolleyChain/VolleyPreview` 增来源原值（DEF/穿透/软化/SHOOT/必中区/掩体格/减伤）；`AttackPreview.sources_lines()` 逐项写公式；信息面板加默认收缩的「数值来源」分段。依赖边全部指向 systems/shared，无反向边 | +9 +3 | ✅ |
 | D-940 | **UI-10 右方信息面板** | 新增 `BattleInfoPanel`：当前角色/选中目标两块，HP/WILL/AP/闪避/护甲，武器/装备/Hediff 三段默认收缩可点开，选中敌人时排入开火预判；`BattleScenario.name_of()`；文本由 `lines()` 产出便于断言；`test_ui_battle_info_panel.gd`（24 项）+ 场景断言 3 项 | 24 + 3 | ✅ |
 | D-941 | **UI-09 尺寸放大** | 头像 96→172（+80%）、技能按钮 36→50（+40%）；TopBar 120→200、技能栏 110→124、行动轴/信息面板顶边同步 | — | ✅ |
-| D-971 | **TECH-01 战斗场景脚本拆分**（2026-11-22） | `battle_scene_innertest.gd` **1169 → 357 行**；抽出 `battle_hud`(246) / `battle_unit_views`(183) / `battle_board_presenter`(137) / `battle_presenter`(269) / `battle_intents`(308) / `battle_undo_controller`(106)；场景保留同名 facade（测试一条断言没改）；依赖图 DAG 无环 | 0（净） | ✅ |
+| D-971 | **TECH-01 战斗场景脚本拆分**（2026-11-22） | `battle_scene.gd` **1169 → 357 行**；抽出 `battle_hud`(246) / `battle_unit_views`(183) / `battle_board_presenter`(137) / `battle_presenter`(269) / `battle_intents`(308) / `battle_undo_controller`(106)；场景保留同名 facade（测试一条断言没改）；依赖图 DAG 无环 | 0（净） | ✅ |
 | D-972 | **UI-17 分层小人：六个角色全部组装完成 + 离线调参页**（2026-11-23） | `scripts/ui/battle/pawn_sprite.gd`（5 层拼装、3 向 + 西向翻转、按位移转身、`show_body`/`head_scale`/`layer_order`/**按朝向的 `layer_fit`**）+ `tools/pawn_tuner.html`（分方向调参、8 把手拉伸、导出三段 JSON）+ 六人 `pawn` 配置 + 素材烘焙（官方素材 512→256 等比、AI 素材逐层归一化） | 52 项断言 / 44 套件 2492 断言 | ✅ |
 | D-973 | **UI-18 子弹贴图 + 朝向**（2026-11-23） | `battle_fx.gd` 的 `Projectile`：按方向旋转（素材朝上 → `angle + 90°`）、飞行时长按距离夹在 0.06~0.20s、`projectile` 字段来自武器 JSON | `test_ui_battle_fx` 增项 | ✅ |
 | D-974 | **UI-19 状态图标（RimWorld 口径）**（2026-11-23） | 阵亡的叉**打在身上**、其余状态在**本格右上角 + 上下晃动**、不垫黑底、不越出本格（`status_icon_rect()` 唯一摆位入口） | 所有晃动相位下断言不越格 | ✅ |
+| D-994 | **S2-3 生产场景唯一 + 关卡由 id 启动**（2026-11-24 用户要求） | 场景/脚本改名 `battle.tscn`/`battle_scene.gd`（同步 36 处代码 + 文档引用）；新增 `level_id` 入口（读 `data/battles/<id>.json`）；`test_battle_scene_model` 扩到 15 项（唯一生产场景 / 防 fork / 只给 id 就能开战） | 15 项 | ✅ |
+| D-993 | **S2-2 开火时间轴独立**（2026-11-24 用户要求） | 新增 `shot_presentation.gd`（我方/敌方/监视三条时间轴 + 弹道 + 补 MISS）；presenter 只保留推进一轮/事件播放/转发（391 → ~220 行）；`test_ui_battle_scene_flow` 的弹道调用改为公开 `fire_projectile` | 既有 32+21+106 项 | ✅ |
 | D-992 | **S2-1 关卡模型边界**（2026-11-24 用户要求） | `doc/.../SCENE_MODEL.md`（公用/私有对照表 + 新关卡唯一做法）；删除 forked `battle_3v3.tscn`/`battle_3v3_scene.gd`；新增 `test_battle_scene_model`（11 项：单一战斗场景 / 关卡 JSON 可装配 / 不含规则数值） | 11 项 | ✅ |
 | D-991 | **S1 单一 driver（A-43）**（2026-11-24 用户要求） | 新增 `BattleDriver`（`kick()` 唯一入口，重入只补跑）；`advance_busy` 改只读镜像；结束回合绑定 `scene.input_unit_id`；撤掉「过渡期忽略点击」与「防抖」两处补丁 | 10 + 20 项 | ✅ |
 | D-990 | **S0 护栏测试**（2026-11-24 用户要求） | `test_ui_structure`（31）、`test_pacing_timing`（20）、`test_battle_driver`（10）+ AGENTS §9 回归纪律 + `REGRESSIONS.md` 账本 | 61 项 | ✅ |
@@ -169,7 +171,7 @@
 
 | # | 任务 | 卡在哪 | 下一步 |
 |---|---|---|---|
-| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle_scene_innertest.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
+| **T-002** | **战斗场景 + 棋盘可视化** | 已完成：① 用户手绘 16×10 地图（160 格，4 种地形）② 材质压到 32×32 实现无缝 ③ `battle_3v3.tscn` 跑通「手绘地图 → GridState → AI 对 AI」自动演示 | 剩余：**玩家操作**（选中/移动范围/目标选择/技能栏含结束回合·等待·换弹）、回合轴与伤害飘字等反馈。**目标场景已定为 `battle.tscn`（A-28）**，拆解见 TASKS_BATTLE `UI-01~UI-14` |
 | T-002a | 手绘地图 → 逻辑棋盘 | ✅ 完成 | `TileMapBoardBuilder`：TileMapLayer 一次性读成 GridState（贴图名映射 + 负坐标平移），`test_battle_board_builder` 18 项 |
 | T-002b | 3v3 自动演示（AI vs AI） | ✅ 完成 | `scenes/battle/battle_3v3.tscn` + `data/battles/skirmish_3v3_arena.json`；实测 6 回合打完（**victory**，2026-11-22 复测；第二轮历史记录为 defeat），单位/血条/倒地/阵亡/HUD 均可见 |
 
@@ -208,7 +210,7 @@
 
 | 编号 | 问题 | 状态 |
 |---|---|---|
-| ~~TECH-01~~ | ~~`battle_scene_innertest.gd` 1169 行~~ | ✅ 已修（D-971：拆成 6 个组件，场景 357 行） |
+| ~~TECH-01~~ | ~~`battle_scene.gd` 1169 行~~ | ✅ 已修（D-971：拆成 6 个组件，场景 357 行） |
 | ~~UI-16b~~ | ~~多格障碍没有占地声明~~ | ✅ 已修（D-970：声明表 + 双层读取） |
 
 ---
