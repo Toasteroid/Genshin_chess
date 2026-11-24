@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_test_mid_move_pause_and_resume()
 	_test_no_invented_peek_for_mover()
 	_test_mover_on_overwatch_is_exposed()
+	_test_peek_attack_does_not_trigger_overwatch()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -135,6 +136,66 @@ func _test_mover_on_overwatch_is_exposed() -> void:
 	mover.set_on_overwatch(true)
 	_check("目标在监视（探身暴露）-> 打得到（R-47）", module.can_trigger(context))
 	
+
+## 边界条件（用户 2026-11-24 提问）：
+## A 在掩体后探身监视（因此暴露），B 也在掩体后、探身正好能打到暴露的 A。
+## 问：B 的探身/开火会触发 A 的监视打击吗？
+##
+## 实测答案：**不会**。监视只挂在 MOVE_TILE 插入点上（R-32），
+## 探身是「判定位置」的变化、开火是 SHOT_RESOLVED / DAMAGE_DEALT —— 都不是移动。
+## 这正是「监视暴露」有意义的原因：探身监视的人可以被先手打掉，而它的监视救不了自己。
+func _test_peek_attack_does_not_trigger_overwatch() -> void:
+	# A=(2,1) 贴墙 (3,1) 监视；B=(6,0) 在掩体外侧。A 的探身格是 (2,0)，从那里看得见 B。
+	var world: Dictionary = _world(Vector2i(2, 1), Vector2i(3, 1))
+	var grid: GridState = world["grid"] as GridState
+	var shooter_a: UnitState = world["shooter"] as UnitState
+	var mover_b: UnitState = world["mover"] as UnitState
+	grid.place_unit(mover_b.unit_id, Vector2i(6, 0))
+
+	# ① 暴露是**真实**的：B 能打到暴露的 A（判定位置 = A 的探身格）
+	var preview: AttackResolver.VolleyPreview = AttackResolver.preview_volley(
+		mover_b, shooter_a, _weapons.create_state("bow_01"),
+		Vector2i(6, 0), Vector2i(2, 1), true, Callable(grid, "cell_kind_at"), _balance)
+	_check("B 能打到暴露的 A（监视暴露有代价）", preview.legal)
+	_check("A 的判定位置确实是探身格（实际 %s）" % str(preview.defender_los_cell),
+		preview.defender_peeked and preview.defender_los_cell == Vector2i(2, 0))
+
+	# ② B **开火**不会触发 A 的监视（插入点里没有 MOVE_TILE）
+	var recorder: PointRecorder = PointRecorder.new()
+	var director: BattleDirector = BattleDirector.new()
+	director.register_source(recorder)
+	director.register_source(world["module"] as InterruptSource)
+	var events: Array = []
+	var attack: AttackAction = AttackAction.new(
+		mover_b, shooter_a, _weapons.create_state("bow_01"),
+		Vector2i(6, 0), Vector2i(2, 1), true,
+		Callable(grid, "cell_kind_at"), _balance, Rng.new(5), events)
+	director.push(attack)
+	director.run()
+	var module: OverwatchModule = world["module"] as OverwatchModule
+	_check("B 开火没有开出 MOVE_TILE 插入点", not recorder.points.has(InterruptContext.Point.MOVE_TILE))
+	_check("A 的监视**没有**开火（实际 %d 次）" % module.results.size(), module.results.is_empty())
+	_check("A 仍然处于监视状态（没被打断）", shooter_a.is_on_overwatch())
+
+	# ③ 对照：同样是这个位置，B 用**移动**走过去就会挨打
+	var world2: Dictionary = _world(Vector2i(2, 1), Vector2i(3, 1))
+	var grid2: GridState = world2["grid"] as GridState
+	var module2: OverwatchModule = world2["module"] as OverwatchModule
+	var mover2: UnitState = world2["mover"] as UnitState
+	grid2.place_unit(mover2.unit_id, Vector2i(6, 2))
+	var finished: bool = _drive_move(world2, [Vector2i(6, 1)])
+	_check("同一位置改成「走过去」-> 监视立刻开火（实际 %d 次）" % module2.results.size(),
+		finished and module2.results.size() == 1)
+
+
+## 记录插入点用（不插队）。
+class PointRecorder extends InterruptSource:
+	var points: Array = []
+
+	func poll(context: InterruptContext) -> Array:
+		points.append(context.point)
+		return []
+
 
 # ---------------------------------------------------------------- 辅助
 ## 造一个 12×3 的棋盘：一片空地 + 一堵墙。返回监视者 / 移动者 / 模块。
