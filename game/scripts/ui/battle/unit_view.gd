@@ -312,7 +312,9 @@ func _draw_overwatch_callout(bar_y: float, font: Font) -> void:
 		return
 	var text: String = OVERWATCH_CALLOUT_TEXT
 	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
-	var pos: Vector2 = Vector2(-size.x * 0.5, bar_y - 7.0)
+	# 必须放在**血量数字之上**：分层小人的血量数字也画在血条上方（bar_y - 4），
+	# 用 bar_y - 7 会和「12/12」叠在一起（2026-11-24 截图实测）。
+	var pos: Vector2 = Vector2(-size.x * 0.5, bar_y - 21.0)
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3,
 		OVERWATCH_CALLOUT_OUTLINE)
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, OVERWATCH_CALLOUT_COLOR)
