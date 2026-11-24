@@ -226,7 +226,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 
 | 目录 | 现状 | 职责 |
 |---|---|---|
-| `scripts/shared/` | 5 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串）、**条件事实快照**（`condition_facts`，见 §10） |
+| `scripts/shared/` | 6 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串）、**条件事实快照 + 上下文**（`condition_facts` / `condition_context`，见 §10） |
 | `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
@@ -234,7 +234,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 45 个文件 | headless 断言套件（2538 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 45 个文件 | headless 断言套件（2553 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -432,9 +432,9 @@ JSON 部队配置 ──BattleScenario──► UnitState / WeaponState
 
 ## 10. 条件语言（角色技能 / 触发条件 / 台词共用的判定层）
 
-> 2026-11-23 用户定案（方案 C 的分层组合）。要解决的问题：角色技能的触发条件五花八门
-> （「血量低于 X%」「士气低于 X」「该角色技能开启时」「受击时」…），若每条都写成 core 里的
-> `if`，20 个角色就会散出 60~100 个分支。改成「**条件写配置、代码只有一份求值器**」。
+> 2026-11-23 用户定案（方案 C 的分层组合 + 用户补强「跨单位事实」）。要解决的问题：角色技能的
+> 触发条件五花八门（「血量低于 X%」「士气低于 X」「某角色技能开启时」「受击时」…），若每条都写成
+> core 里的 `if`，20 个角色就会散出 60~100 个分支。改成「**条件写配置、代码只有一份求值器**」。
 
 ### 10.1 三层与依赖边（无反向边）
 
@@ -442,8 +442,9 @@ JSON 部队配置 ──BattleScenario──► UnitState / WeaponState
 data/（角色 / 装备 / 台词的条件都写在这里）
    ↓ 读取
 systems/conditions/{condition_rule, condition_eval}   纯函数：规则校验 + 求值
-   ↑ 事实快照
-shared/condition_facts.gd                             固定词表的值对象（零出边）
+   ↑ 上下文（三个角色槽位 + 事件上下文）
+shared/condition_context.gd                            self / source / target + 事件
+shared/condition_facts.gd                             单个单位的事实快照（零出边）
    ↑ 由 core 组装
 core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridState/InterruptContext → 快照
                                       现状：只有测试在手工组快照，core 还没有消费点
@@ -451,49 +452,85 @@ core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridS
 
 - `systems/conditions` **不认识** `UnitState`（事实由 core 递进来），所以「条件写进配置」没有换来
   一条 `systems → core` 的反向边；
-- `ui` 可以自己组快照（`ui → core` 合法），因此「技能按钮能不能点」这类判定**不需要 core 参与**。
+- `ui` 可以自己组上下文（`ui → core` 合法），因此「技能按钮能不能点」这类判定**不需要 core 参与**。
 
-### 10.2 闭集 5 原语（不允许长成脚本语言）
+### 10.2 闭集 5 原语 + 一个可选的 target 列
 
 | 原语 | 写法 |
 |---|---|
 | 比较 | `{"fact":"hp_ratio","op":"<=","value":0.30}` |
+| 跨单位比较 | `{"fact":"hp_ratio","target":"target","op":"<=","value":0.30}` |
 | 存在 | `{"hediff":"burning"}` |
-| 与 | `{"all":[…]}` |
-| 或 | `{"any":[…]}` |
-| 非 | `{"not":{…}}` |
+| 与 / 或 / 非 | `{"all":[…]}` / `{"any":[…]}` / `{"not":{…}}` |
 
 没有循环、没有变量、不能调用函数。**新增一种条件 = 改 JSON（0 行代码）**；
 只有新增一种「事实」才需要动代码（词表一行 + `value_of` 一行），增长是线性的、可枚举的。
 
-### 10.3 事实词表（唯一真相 = `ConditionFacts.VOCABULARY`）
+**target 是词表的一列，不是新原语**（2026-11-23 用户补强）：条件经常同时在说两个单位，
+所以事实快照按槽位分开，规则用可选字段指名看谁，缺省 `self`：
+
+| 槽位 | 含义 | 典型写法 |
+|---|---|---|
+| `self`（默认） | 这条规则/技能/台词的**主人** | `{"fact":"hp_ratio","op":"<","value":0.3}` |
+| `source` | 事件的**施动者**（谁开的技能、谁打的人） | `{"fact":"on_overwatch","target":"source","op":"==","value":true}` |
+| `target` | 事件的**对象**（被打的人、技能的目标） | `{"fact":"hp_ratio","target":"target","op":"<=","value":0.3}` |
+
+「某角色技能开启时」的完整写法（事件类 fact 不带 target，单位类带 target）：
+
+```json
+{"all": [
+  {"fact": "event_kind", "op": "==", "value": "ACTION"},
+  {"fact": "skill_id",   "op": "==", "value": "overwatch"},
+  {"fact": "on_overwatch", "target": "source", "op": "==", "value": true}
+]}
+```
+
+槽位可以缺失（`null`）：引用缺失槽位的规则判 `false`，不会误触发。
+
+### 10.3 事实词表（唯一真相 = 两个常量）
+
+**单位事实**（`ConditionFacts.VOCABULARY`，21 项，**可带 target**）：
 
 | 组 | fact |
 |---|---|
 | 生命 | `hp` `hp_max` `hp_ratio` `hp_missing` |
 | 士气/资源 | `will` `will_max` `will_ratio` `ap` `ap_max` `ap_ratio` `shield` `armor` `def` |
 | 状态 | `is_active` `is_downed` `is_dead` `is_crouched` `on_overwatch` `is_retreating` `is_self` `is_ally` |
-| 事件上下文 | `event_kind`（取值 = `BattleEvent.kind_name()`）`damage` `is_kill` `skill_id` `hediff_id` |
+
+**事件事实**（`ConditionContext.EVENT_VOCABULARY`，5 项，**不接受 target**）：
+
+| fact | 说明 |
+|---|---|
+| `event_kind` | 取值 = `BattleEvent.kind_name()`（DAMAGE / DOWNED / DIED / ACTION / LINE …） |
+| `damage` | 本次事件的伤害量 |
+| `is_kill` | 本次事件是否导致死亡 |
+| `skill_id` | 本次行动/技能 id（"某角色技能开启时"用它） |
+| `hediff_id` | 本次结算的 Hediff id |
 
 比例类是**派生值**（`hp/hp_max`，clamp 到 [0,1]，分母为 0 → 0），不另存字段（避免两份真相）。
+`is_self` / `is_ally` 是**相对 `self`** 填好的标记，跨单位条件不用自己算阵营。
 
-### 10.4 三条刻意的判定口径
+### 10.4 四条刻意的判定口径
 
 1. **配置写错 ≠ 命中**：规则非法 → `push_error` 且返回 `false`（不静默通过，A-27 的同一条口径）；
-2. **事实缺失 ≠ 命中**：没有事件上下文时事件类 fact 视为缺失 → 引用它的规则返回 `false`。
-   这条保证「受击时触发」的技能**不会**在「按钮能不能点」的判定里误触发；
-3. **类型不匹配 ≠ 命中**：布尔拿去做大小比较 → `false`（校验期也会报错）。
+2. **槽位缺失 ≠ 命中**：规则指向的 target 槽位为 `null` → `false`
+   （「敌人的血量低于 30%」在只有自己的上下文里不会误触发）；
+3. **事实缺失 ≠ 命中**：没有事件上下文时事件类 fact 视为缺失 → `false`
+   （「受击时触发」的技能不会在「按钮能不能点」的判定里误触发）；
+4. **类型不匹配 ≠ 命中**：布尔拿去做大小比较 → `false`（校验期也会报错）。
 
 ### 10.5 三个消费点与接线成本
 
 | 消费点 | 判定位置 | core 改动 |
 |---|---|---|
-| 主动技能按钮可用性 | `ui/battle/skill_catalog` 组快照 → `ConditionEval.matches` | **零** |
+| 主动技能按钮可用性 | `ui/battle/skill_catalog` 组上下文（`ConditionContext.single()`）→ `ConditionEval.matches` | **零** |
 | 事件驱动技能（受击/技能开启/回合开始） | `ReactionModule.poll()` 的闸门链加一条 `conditions_met()` | **一处**（T-103） |
-| 叙事台词（T-003） | `battle_presenter` 组快照 → 同一个求值器 | **零** |
+| 叙事台词（T-003） | `battle_presenter` 组上下文 → 同一个求值器 | **零** |
 
 ### 10.6 验收
 
-`tests/test_conditions.gd`（46 项）：词表自洽（每一项都取得到值）、6 个比较 op、派生比例与边界、
-布尔/字符串、`all/any/not` 嵌套、**10 种非法配置**、事件上下文缺失/存在两种情况、
-一条真实技能条件（HP ≤ 30% 且未蹲伏）以及「哪一条没满足」的文案。
+`tests/test_conditions.gd`（61 项）：两张词表各自自洽（每一项都取得到值）、6 个比较 op、
+派生比例与边界、布尔/字符串、`all/any/not` 嵌套、**13 种非法配置**（含未知 target、
+事件 fact 带 target、hediff 带 target）、事件上下文缺失/存在、**跨单位三种槽位**
+（默认 self / source 开监视 / target 残血 / 槽位缺失不命中）、一条真实技能条件
+（HP ≤ 30% 且未蹲伏）以及「哪一条没满足」的文案。
