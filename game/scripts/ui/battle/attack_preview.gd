@@ -210,6 +210,9 @@ func describe() -> PackedStringArray:
 		lines.append("不可开火：%s（%s，当前 %d 格）" % [
 			reason_text(reject_reason), weapon_text(), grid_distance])
 		return lines
+	# 连击射击是 0 AP 且不结束回合：必须写在预判首行，否则玩家不知道这一枪为什么能打
+	if ap_cost != null and ap_cost.ap == 0 and not ap_cost.consumes_all:
+		lines.append("连击射击：0 AP，不结束回合")
 	var peek_note: String = ""
 	if used_peek:
 		peek_note = "（探身至 (%d,%d)）" % [judgement_cell.x, judgement_cell.y]

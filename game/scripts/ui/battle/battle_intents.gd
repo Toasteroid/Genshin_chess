@@ -125,8 +125,9 @@ func show_attack_preview(enemy: UnitState) -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or balance == null or enemy == null:
 		return
+	var preview_cost: ApEconomy.Cost = ApEconomy.free_action() if actor.has_combo_shot() else ApEconomy.all_remaining()
 	var preview: AttackPreview = AttackPreview.compute(
-		actor, enemy, scenario.main_weapon_of(actor.unit_id), grid, balance)
+		actor, enemy, scenario.main_weapon_of(actor.unit_id), grid, balance, preview_cost)
 	# 探身箭头（R-46）：把「往哪个方向探出身」画在棋盘上
 	board.set_peek_arrow(preview)
 	var lines: PackedStringArray = preview.describe()
@@ -394,7 +395,13 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 			str(actor.unit_id) if actor != null else "-", selection.selected_unit_id])
 		host._clear_selection()
 		return
-	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
+	# **连击那一枪是 0 AP**：预览必须按 free_action 算，否则 AP 0 时会被判「AP 不足」，
+	# 连击就永远发不出去（用户 2026-11-24 报：AP 0 有连击，点主武器开火提示 AP 不足）。
+	var is_combo: bool = cost == null and actor.has_combo_shot()
+	var effective_cost: ApEconomy.Cost = cost
+	if effective_cost == null:
+		effective_cost = ApEconomy.free_action() if is_combo else ApEconomy.all_remaining()
+	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance, effective_cost)
 	if not preview.legal:
 		hud.set_hud("不能开火：%s（%s，当前 %d 格）" % [
 			AttackPreview.reason_text(preview.reject_reason), preview.weapon_text(), preview.grid_distance])
@@ -403,8 +410,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		return
 	# 我方开火前的表现（准星 + 开火线条），必须在提交行动之前播完
 	await host._present_player_shot(enemy, preview)
-	# R-10：如果这个单位欠一次连击（0 AP 的额外射击），这一枪就走连击行动
-	var is_combo: bool = cost == null and actor.has_combo_shot()
+	# R-10：is_combo 已在上面算好（预览用同一份代价，避免「预览说不可、实际可」或反过来）
 	var attack: BattleAction = null
 	if is_combo:
 		attack = AttackCommit.build_combo(

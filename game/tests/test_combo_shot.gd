@@ -38,6 +38,8 @@ func _initialize() -> void:
 	_test_combo_shot()
 	_test_no_pending_rejected()
 	_test_skill_bar_hint()
+	_test_combo_fire_at_zero_ap()
+	await _test_scene_combo_fire()
 	_test_turn_stays_open()
 	_test_ai_prioritises_combo()
 	_test_serialization()
@@ -77,7 +79,7 @@ func _test_combo_shot() -> void:
 	var weapon: WeaponState = world["weapon"] as WeaponState
 	var grid: GridState = world["grid"] as GridState
 	var hp_before: int = defender.get_hp()
-	var ammo_before: int = weapon.available_shots()
+	var ammo_before: int = weapon.ammo   # 注意：available_shots() 是「一次齐射能打几发」，不是剩余弹药
 	_check("前置：欠一次连击", attacker.has_combo_shot())
 	
 	var combo_events: Array = []
@@ -247,6 +249,109 @@ func _has_reject(events: Array, reason: String) -> bool:
 		if event.text == "rejected:" + reason:
 			return true
 	return false
+
+
+
+
+## 用户 2026-11-24 报的真 bug：AP 0 + 有连击时，点主武器开火提示「AP 不足」。
+## 根因：预览按 ApEconomy.all_remaining()（consumes_all：要求 AP>=1）算代价，
+## 而连击那一枪是 0 AP（free_action）。两者不一致 -> 连击永远发不出去。
+func _test_combo_fire_at_zero_ap() -> void:
+	var world: Dictionary = _world(6)
+	var attacker: UnitState = world["attacker"] as UnitState
+	var defender: UnitState = world["defender"] as UnitState
+	var weapon: WeaponState = world["weapon"] as WeaponState
+	var grid: GridState = world["grid"] as GridState
+	attacker.set_ap(0)
+	attacker.grant_combo_shot()
+	var normal: AttackPreview = AttackPreview.compute(attacker, defender, weapon, grid, _balance)
+	_check("AP 0 按普通开火代价 -> 判 AP 不足（%s）" % normal.reject_reason,
+		not normal.legal and normal.reject_reason == "no_ap")
+	var with_combo: AttackPreview = AttackPreview.compute(
+		attacker, defender, weapon, grid, _balance, ApEconomy.free_action())
+	_check("AP 0 + 连击代价 -> 预览必须合法（legal=%s reason=%s）" % [
+		str(with_combo.legal), with_combo.reject_reason], with_combo.legal)
+	_check("预览文本标出这是连击射击", "\n".join(with_combo.describe()).contains("连击"))
+
+
+
+
+## 集成级（真场景）：AP 0 + 欠连击时点主武器开火，**必须真的打出去**。
+## 这是用户 2026-11-24 报的那条路径：修前 intents 用 all_remaining() 算代价 -> 判 AP 不足 -> 连击发不出去。
+func _test_scene_combo_fire() -> void:
+	var packed: PackedScene = load("res://scenes/battle/battle.tscn")
+	var scene = packed.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	get_root().add_child(scene)
+	await process_frame
+	await process_frame
+	await scene._advance_until_player_turn()
+	var actor: UnitState = scene.session.current_unit()
+	_check("场景停在我方回合", actor != null)
+	if actor == null:
+		scene.queue_free()
+		return
+	# 造出「AP 0 + 欠一枪」的状态（与主武器打完一枪后的真实状态一致）
+	actor.set_ap(0)
+	actor.grant_combo_shot()
+	scene.selection.pick_unit(actor)
+	var weapon: WeaponState = scene.scenario.main_weapon_of(actor.unit_id)
+	# 这里要测的是 **AP 门禁**，几何必须合法：把行动者挪到离敌人 2 格、且无遮挡的位置。
+	var enemy: UnitState = null
+	var actor_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	var best_dist: int = 9999
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == actor.side or not unit.is_active():
+			continue
+		var d: int = BoardMetrics.chebyshev(actor_cell, scene.grid.get_cell_of(unit.unit_id))
+		if d < best_dist:
+			best_dist = d
+			enemy = unit
+	_check("找到一个敌人作为目标", enemy != null)
+	if enemy == null:
+		scene.queue_free()
+		return
+	# 找一个「站上去之后这一枪几何合法」的空格（覆盖格/掩体会挡视线，所以逐格试）
+	var original_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	var moved_to: Vector2i = Vector2i(-1, -1)
+	var size: Vector2i = scene.grid.get_grid_size()
+	for y: int in size.y:
+		if moved_to.x >= 0:
+			break
+		for x: int in size.x:
+			var c: Vector2i = Vector2i(x, y)
+			if scene.grid.get_occupant(c) >= 0:
+				continue
+			if scene.grid.cell_kind_at(c) != CellKind.Type.OPEN:
+				continue
+			if not scene.grid.place_unit(actor.unit_id, c):
+				continue
+			var probe: AttackPreview = AttackPreview.compute(
+				actor, enemy, weapon, scene.grid, scene.balance, ApEconomy.free_action())
+			if probe.legal:
+				moved_to = c
+				break
+		scene.grid.place_unit(actor.unit_id, original_cell)
+	_check("找到一个能让这一枪几何合法的站位（%s）" % str(moved_to), moved_to.x >= 0)
+	if moved_to.x < 0:
+		scene.queue_free()
+		return
+	scene.grid.place_unit(actor.unit_id, moved_to)
+	var ap_free_preview: AttackPreview = AttackPreview.compute(
+		actor, enemy, weapon, scene.grid, scene.balance, ApEconomy.free_action())
+	_check("前提：0 AP 代价下这一枪合法（legal=%s reason=%s）" % [
+		str(ap_free_preview.legal), ap_free_preview.reject_reason], ap_free_preview.legal)
+	var hp_before: int = enemy.get_hp()
+	scene.intents.try_attack(enemy, weapon)
+	for i: int in 200:
+		await process_frame
+		if not scene.advance_busy:
+			break
+	_check("AP 0 + 欠连击：这一枪真的打出去了（目标 HP %d -> %d）" % [hp_before, enemy.get_hp()],
+		enemy.get_hp() < hp_before or not enemy.is_active())
+	_check("连击欠账被用掉", not actor.has_combo_shot())
+	scene.queue_free()
 
 
 func _check(label: String, condition: bool) -> void:

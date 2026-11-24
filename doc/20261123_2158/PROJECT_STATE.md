@@ -51,7 +51,7 @@
 
 ```
 测试套件：59 个（全部为 -s 脚本套件）
-断言总数：2975 项，全部通过
+断言总数：2984 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
 测试脚本：60 个（+ tests/support/ 共享辅助）
@@ -65,6 +65,11 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **连击 0 AP 发不出去（2026-11-24，A-49）**：AP 0 且面板写着「可额外追击」时，点主武器却提示 AP 不足 ——
+> 预览按 `all_remaining()`（要求 AP>=1）算，没把连击的 `free_action()` 传进去。
+> 修法：`try_attack` 用**同一份代价**同时喂预览与构造；`show_attack_preview` 同步；预览首行标「连击射击：0 AP」。
+> 守卫：`test_combo_shot` 45 项（含场景级「AP 0 + 欠连击真的打出去」，旧代码红）。
 >
 > **连击上信息面板 + 全员绷带（2026-11-24，A-48）**：
 > 连击来自**武器效果**（`bow_01` 的 combo 效果）：命中且还有弹药 -> 授予一次 0 AP 追击 ->

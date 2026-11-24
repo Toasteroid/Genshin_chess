@@ -1091,3 +1091,20 @@ B 的探身/开火会触发 A 的监视打击吗？
   断言查**装配结果**（`skill_grants()` 与 `has_gear()`），不查文本 |
 | 守卫 | `test_ui_battle_info_panel`（32 项，含连击行/用掉消失/切人消失）、`test_equipment`（45 项，含全员绷带）|
 | 真机复核 | 面板显示 `Vesna（u12）：可额外追击敌人 1 次`；`consume_combo_shot()` 后该行消失 |
+
+### A-49 连击那一枪是 0 AP：预览也必须按 0 AP 算（用户 2026-11-24 报「连击点不出来，提示 AP 不足」）
+
+**症状**：AP 0、面板明确写着「可额外追击敌人 1 次」；点下方主武器开火 -> `不可开火：AP 不足`。
+连击因此**永远发不出去**。
+
+**根因**：`AttackPreview.compute()` 的默认代价是 `ApEconomy.all_remaining()`（`consumes_all = true`），
+而 `ApEconomy.can_purchase()` 对 `consumes_all` 要求 **AP >= 1**。`try_attack()` 检查预览时**没有把连击的 0 AP 代价传进去**，
+于是 AP 0 时被自己的门禁挡死；`AttackCommit.build_combo()` 里那条 0 AP 路径永远走不到。
+
+| 项 | 结论 |
+|---|---|
+| 修法 | `try_attack()` 先算 `is_combo = cost == null && actor.has_combo_shot()`；代价取 `free_action()`（连击）或 `all_remaining()`（普通），**同一份代价**同时喂给预览与构造 |
+| 选中敌人时的预判 | `show_attack_preview()` 同样按连击代价算，面板不再显示「AP 不足」 |
+| 可读性 | 预览首行写明「连击射击：0 AP，不结束回合」 |
+| 守卫 | `test_combo_shot` 45 项：新增「AP 0 + 连击代价 -> 预览合法」「预览文本标出连击」「**场景级：AP 0 + 欠连击，点主武器真的打出去**（目标 HP 9->5）」；旧代码上这两条是红的 |
+| 教训 | 「预览」和「执行」必须用**同一份代价对象**；任何默认值都不能在连击语境下生效 |
