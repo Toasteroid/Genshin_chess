@@ -111,9 +111,12 @@ func begin_player_turn(actor: UnitState) -> void:
 	host._refresh_top_bar(actor)
 	host._refresh_info_panel()
 	host._refresh_undo_button()
-	host._set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合" % [
+	var combo_hint: String = ""
+	if actor.has_combo_shot():
+		combo_hint = "｜可连击：点敌人再打一发（0 AP，不结束回合）"
+	host._set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合%s" % [
 		actor.unit_id, actor.get_ap(),
-		actor.attributes.get_final_int(AttributeSet.SPEED)])
+		actor.attributes.get_final_int(AttributeSet.SPEED), combo_hint])
 	host._sync_view()
 	# headless 冒烟验证用：能打印出这行就说明「推进到玩家回合」这条链是通的
 	print("[Innertest] 轮到我方 u%d（AP %d，可达格 %d）" % [

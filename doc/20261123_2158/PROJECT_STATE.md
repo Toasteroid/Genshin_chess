@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：47 个（全部为 -s 脚本套件）
-断言总数：2626 项，全部通过
+测试套件：48 个（全部为 -s 脚本套件）
+断言总数：2666 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 32（+ 2 个既有）/ core/ai 6 / ui/battle 38
-测试脚本：47 个（+ tests/support/ 共享辅助）
+战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 33（+ 2 个既有）/ core/ai 6 / ui/battle 38
+测试脚本：48 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：27 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / **reactions 2**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,12 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **T-106 连击全部落地（2026-11-23）**：`UnitState` 记「欠一次免费射击」（`grant/has/consume/clear_combo_shot`），
+> `ComboShotAction` = 0 AP + 不结束回合 + **不能循环**（内层 `allow_combo=false`），结算链路完全复用 `AttackAction`；
+> `UnitTurnAction` 在「AP=0 但还有欠账」时**不结束回合**；R-10「弹药耗尽时不触发」补进 `AttackResolver`；
+> 玩家点敌人即触发连击（技能栏主武器按钮在 AP=0 但有欠账时保持可点并注明「可连击（0 AP）」）。
+> `battle_3v3` 基线随之变为 **victory / 回合 10**（旧 12）；headless `skirmish_3v3` 为 victory / 8（决策里出现 7 次连击）。
 >
 > **逐发飘字已落地（2026-11-23，T-106 表现层部分）**：新增 `SHOT_RESOLVED`（一发一条，`VolleyEvents` 统一发射）+ `HEDIFF_DAMAGE`；
 > `BattleFx` 按发跳数字、打空跳 MISS、逐发之间间隔可配（`shot_popup_seconds`）；`DAMAGE_DEALT` 仍是「整次开火一次受伤事件」（R-08），

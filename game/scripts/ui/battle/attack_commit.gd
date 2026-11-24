@@ -8,7 +8,8 @@ extends RefCounted
 ##   3. AP 代价走 `ApEconomy`（`AttackAction` 默认 `all_remaining()`，R-27），不写死数字；
 ##   4. 探身推导复用 `AttackPreview.defender_exposed()`（R-13 唯一处），不重复实现。
 ##
-## 本轮**不接连击**：`allow_combo = false`（T-106 的「选目标再压一次」流程还没做，R-10）。
+## 连击（R-10）走 `build_combo`：0 AP、不结束回合、**不能循环**（内层 allow_combo = false）。
+## 普通开火仍然 `allow_combo = false` —— 只有「欠账」存在时才会构造连击行动，避免同一枪双重计欠。
 ## 士气广播必须挂上：`on_damage` 传 `session.broadcast_damage_will`，否则受伤不会掉队友意志（R-19/R-20）。
 
 
@@ -34,8 +35,35 @@ static func build(
 		Callable(grid, "cell_kind_at"),
 		balance, rng, events,
 		p_cost,           # null → AttackAction 自己取 ApEconomy.all_remaining()
-		false             # allow_combo：连击流程未实现（T-106）
+		true              # allow_combo：命中且武器带连击特效、且还有弹药 -> 欠一次免费射击（R-10）
 	)
 	if on_damage.is_valid():
 		attack.on_damage = on_damage
 	return attack
+
+
+## 连击（R-10）：0 AP、不结束回合、不能循环。合法性（欠账 / 弹药）由
+## ComboShotAction 与 AttackResolver 各自校验，本类只做装配。
+static func build_combo(
+	attacker: UnitState,
+	defender: UnitState,
+	weapon: WeaponState,
+	grid: GridState,
+	balance: CombatBalance,
+	rng: DeterministicRng,
+	events: Array,
+	on_damage: Callable = Callable()
+) -> ComboShotAction:
+	if attacker == null or defender == null or weapon == null \
+			or grid == null or balance == null or rng == null:
+		return null
+	var combo: ComboShotAction = ComboShotAction.build(
+		attacker, defender, weapon,
+		grid.get_cell_of(attacker.unit_id), grid.get_cell_of(defender.unit_id),
+		AttackPreview.defender_exposed(defender),
+		Callable(grid, "cell_kind_at"),
+		balance, rng, events
+	)
+	if combo != null and on_damage.is_valid():
+		combo.set_on_damage(on_damage)
+	return combo

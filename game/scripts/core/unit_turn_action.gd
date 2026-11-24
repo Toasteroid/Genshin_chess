@@ -26,23 +26,27 @@ func needs_external_input() -> bool:
 	# 已经无法行动时不该继续阻塞，否则会卡住「自动结束回合」的判定
 	if not unit.is_active():
 		return false
-	if unit.get_ap() <= 0:
+	# R-10：连击欠下的那一枪**不结束回合**（AP 已经为 0，但还能再打一发）
+	if unit.get_ap() <= 0 and not unit.has_combo_shot():
 		return false
 	return true
 
 
 func step() -> InterruptContext:
 	if _end_requested:
+		# 玩家放弃剩余 AP（含放弃连击欠账）
+		unit.clear_combo_shots()
 		complete()
 		return null
 
-	# 单位失去行动能力（倒下 / 撤退 / 死亡）
+	# 单位失去行动能力（倒下 / 撤退 / 死亡）：欠账一并作废
 	if not unit.is_active():
+		unit.clear_combo_shots()
 		complete()
 		return null
 
-	# AP 耗尽 -> 自动结束回合（已确认规则）
-	if unit.get_ap() <= 0:
+	# AP 耗尽 -> 自动结束回合（已确认规则）；但 R-10 的连击欠账没清之前不结束
+	if unit.get_ap() <= 0 and not unit.has_combo_shot():
 		complete()
 		return null
 

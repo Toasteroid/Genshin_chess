@@ -154,7 +154,19 @@ func _test_attack_and_turn_advance() -> void:
 	_check("敌人受到了伤害（HP < 40）", e1.get_hp() < 40)
 	_check("A 的 AP 已耗尽", a.get_ap() == 0)
 	_check("弹药已消耗", weapon.ammo == 5)
-	_check("A 的回合已结束，轮到敌方", session.current_unit().unit_id == 3)
+	# R-10：弓带连击特效、且弹匣还有子弹 -> 打中后欠一次免费射击，**回合不结束**
+	_check("A 欠一次连击", a.has_combo_shot())
+	_check("有欠账时回合不结束（仍在等 A 行动）", session.current_unit().unit_id == 1)
+
+	# 把欠下的那一枪打掉（0 AP、不结束回合），之后才轮到敌方
+	var combo: ComboShotAction = ComboShotAction.build(
+		a, e1, weapon, Vector2i(1, 5), Vector2i(5, 5), false,
+		Callable(grid, "cell_kind_at"), _balance, session.rng, session.event_sink())
+	combo.set_on_damage(session.broadcast_damage_will)
+	_check("提交连击射击成功", session.submit(combo))
+	session.advance()
+	_check("连击用掉后欠账清零（不循环）", not a.has_combo_shot())
+	_check("连击之后 A 的回合才结束，轮到敌方", session.current_unit().unit_id == 3)
 
 	var kinds: Array = _event_kinds(session.peek_events())
 	_check("事件流含 DAMAGE：%s" % str(kinds), kinds.has("DAMAGE"))

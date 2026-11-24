@@ -85,6 +85,9 @@ func step() -> InterruptContext:
 		attacker.spend_ap(cost)
 		_log_report()
 		_emit_events()
+		# R-10：命中且武器带连击特效、且还剩弹药 -> 欠一次免费射击（状态归 UnitState）
+		if result.combo_available:
+			attacker.grant_combo_shot()
 		# 本步**不 complete**：下一步还要开 DAMAGE_DEALT 插入点（T-101）
 		return InterruptContext.make(
 			InterruptContext.Point.SHOT_RESOLVED,

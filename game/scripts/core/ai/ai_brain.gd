@@ -3,6 +3,7 @@ extends RefCounted
 ## 逻辑层：AI 的行为优先级（v1 简单规则版，用户已确认「先跑起来，后面再递进」）。
 ##
 ## 决策顺序（先简单后复杂，任何一条命中就返回）：
+##   0. 欠一次连击（R-10，0 AP）-> 立刻打（此时 AP 已经是 0，必须先于 AP 检查）
 ##   1. 能开火，但**换个位置打明显更划算** -> 先走位（T-111）
 ##   2. 能开火          -> 打期望收益最高的目标（AiTargetScorer）
 ##   3. 弹匣打空        -> 换弹（1 AP，不结束回合）
@@ -35,6 +36,12 @@ static func decide(
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
+	# R-10：连击欠账是 0 AP 的，必须在 AP 检查之前处理（打完主武器后 AP 就是 0）
+	var combo_decision: AiDecision = _decide_combo(actor, actor_cell, weapon, targets,
+		grid, cell_kind_of, balance, weights)
+	if combo_decision != null:
+		return combo_decision
+
 	if actor.get_ap() < MIN_AP_TO_ACT:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "no_ap")
 
@@ -65,7 +72,30 @@ static func decide(
 	return AiDecision.make(AiDecision.Kind.END_TURN, "nothing_to_do")
 
 
-# ---------------------------------------------------------------- 1. 开火
+# ---------------------------------------------------------------- 0. 连击（R-10）
+
+## 欠一次免费射击时先把它打掉；打不到就返回 null，让后面的分支正常收尾
+## （回合不会被卡住：END_TURN 会让 UnitTurnAction 清掉欠账）。
+static func _decide_combo(
+	actor: UnitState,
+	actor_cell: Vector2i,
+	weapon: WeaponState,
+	targets: Array,
+	grid: GridState,
+	cell_kind_of: Callable,
+	balance: CombatBalance,
+	weights: AiWeights
+) -> AiDecision:
+	if not actor.has_combo_shot() or weapon == null:
+		return null
+	var best: AiTargetScorer.Candidate = AiTargetScorer.best(
+		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights)
+	if best == null:
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.COMBO, "combo_shot")
+	decision.target_unit_id = best.target.unit_id
+	decision.score = best.score
+	return decision
 
 static func _decide_attack(shoot_now: AiTargetScorer.Candidate) -> AiDecision:
 	if shoot_now == null:

@@ -137,6 +137,7 @@ ui/battle/*               → systems/conditions（消费端，T-103 / T-108 接
 |---|---|---|
 | 格子类型、格子占用 | `GridState` | `set_cell_kind` / `place_unit` / `remove_unit` |
 | 单位 HP / AP / WILL / 护盾 / Hediff / 倒地 / 撤离 | `UnitState` | `apply_damage` / `set_ap` / `change_will` / `apply_hediff` / `enter_downed` … |
+| **连击欠账**（R-10：欠自己一次免费射击） | `UnitState` | `grant_combo_shot` / `consume_combo_shot` / `clear_combo_shots` |
 | 属性基础值与修饰源 | `AttributeSet` | `set_base` / `set_modifier` / `remove_modifier` |
 | 大回合号、行动轴、AP 刷新时机 | `TurnManager` | `begin_round` / `end_turn` / `wait` / `add_unit_late` |
 | 行动栈、插入点调度 | `BattleDirector` | `push` / `register_source` |
@@ -230,11 +231,11 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
-| `scripts/core/` | 32 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
+| `scripts/core/` | 33 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 47 个文件 | headless 断言套件（2626 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 48 个文件 | headless 断言套件（2666 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |

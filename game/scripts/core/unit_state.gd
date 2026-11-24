@@ -189,6 +189,10 @@ func _apply_attribute_section(section: Dictionary) -> void:
 ## 角色配置声明的回合外行动 id（见 reaction_ids()）。
 var _reaction_ids: Array[String] = []
 
+## R-10：连击特效欠下的**免费主武器射击**次数（0 = 没有）。
+## 归属「单位状态」而不是回合/会话：这笔账是「这个单位欠自己一枪」。
+var _pending_combo_shots: int = 0
+
 
 ## UI-17：棋盘小人的图层配置（没有配置 = 空字典，表现层退回自绘圆点）。
 ## 只搬数据，不认角色名、不拼路径 —— 路径拼装与方向选择都是表现层的事。
@@ -209,6 +213,32 @@ func assign_equipment(main_weapon: String, side_weapon: String, armor: String) -
 
 
 # ---------------------------------------------------------------- HP
+
+## R-10：记录一次「欠自己一枪」（连击特效奖励）。不循环触发由调用方用 allow_combo=false 保证。
+func grant_combo_shot() -> void:
+	_pending_combo_shots += 1
+
+
+func has_combo_shot() -> bool:
+	return _pending_combo_shots > 0
+
+
+func pending_combo_shots() -> int:
+	return _pending_combo_shots
+
+
+## 用掉一次欠账。没有欠账返回 false（调用方据此拒绝行动，且不产生副作用）。
+func consume_combo_shot() -> bool:
+	if _pending_combo_shots <= 0:
+		return false
+	_pending_combo_shots -= 1
+	return true
+
+
+## 放弃/回合结束：欠账作废（R-10 的「立刻」= 不能攒到以后的回合）。
+func clear_combo_shots() -> void:
+	_pending_combo_shots = 0
+
 
 ## HP 上限变化后调用：把当前 HP 压回上限（P0-2 = a）。
 func reconcile_hp_to_max() -> void:
@@ -509,6 +539,7 @@ func to_dict() -> Dictionary:
 		"side_weapon": _side_weapon_id,
 		"armor": _armor_id,
 		"armor_pierced": _armor_pierced,
+		"pending_combo_shots": _pending_combo_shots,
 	}
 
 
@@ -549,6 +580,7 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_side_weapon_id = str(data.get("side_weapon", ""))
 	_armor_id = str(data.get("armor", ""))
 	_armor_pierced = float(data.get("armor_pierced", 0.0))
+	_pending_combo_shots = maxi(0, int(data.get("pending_combo_shots", 0)))
 	if _armor_pierced > 0.0:
 		attributes.set_modifier("armor_pierce", {AttributeSet.ARMOR: -_armor_pierced}, {}, {})
 	return true

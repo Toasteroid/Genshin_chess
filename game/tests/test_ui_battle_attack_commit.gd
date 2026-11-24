@@ -80,7 +80,7 @@ func _test_controlled_hit() -> void:
 		return
 	_check("代价是「耗尽全部 AP 并结束回合」（R-27）",
 		attack.cost.consumes_all and attack.cost.ends_turn)
-	_check("本轮不接连击（allow_combo=false，T-106 未做）", attack.allow_combo == false)
+	_check("普通开火允许结算连击（allow_combo=true，R-10）", attack.allow_combo == true)
 
 	var hp_before: int = target.get_hp()
 	attack.step()   # 一次开火 = 一个原子步（R-09）

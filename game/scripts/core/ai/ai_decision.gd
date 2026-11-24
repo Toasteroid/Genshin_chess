@@ -6,7 +6,7 @@ extends RefCounted
 ##   决策与执行分开，测试可以直接断言「AI 想干什么」，不必真的把行动压进战堆。
 ##   AiDriver 只负责把本对象翻译成 BattleAction。
 
-enum Kind { END_TURN, ATTACK, MOVE, OVERWATCH, RELOAD }
+enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD }
 
 var kind: int = Kind.END_TURN
 ## ATTACK 时的目标
@@ -31,6 +31,7 @@ static func kind_name(p_kind: int) -> String:
 	match p_kind:
 		Kind.END_TURN: return "END_TURN"
 		Kind.ATTACK: return "ATTACK"
+		Kind.COMBO: return "COMBO"
 		Kind.MOVE: return "MOVE"
 		Kind.OVERWATCH: return "OVERWATCH"
 		Kind.RELOAD: return "RELOAD"

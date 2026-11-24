@@ -271,9 +271,17 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		return
 	# 我方开火前的表现（准星 + 开火线条），必须在提交行动之前播完
 	await host._present_player_shot(enemy, preview)
-	var attack: AttackAction = AttackCommit.build(
-		actor, enemy, weapon, grid, balance,
-		session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost)
+	# R-10：如果这个单位欠一次连击（0 AP 的额外射击），这一枪就走连击行动
+	var is_combo: bool = cost == null and actor.has_combo_shot()
+	var attack: BattleAction = null
+	if is_combo:
+		attack = AttackCommit.build_combo(
+			actor, enemy, weapon, grid, balance,
+			session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"))
+	else:
+		attack = AttackCommit.build(
+			actor, enemy, weapon, grid, balance,
+			session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost)
 	if attack == null:
 		host._clear_selection()
 		return
@@ -293,7 +301,8 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	else:
 		if hud.fx != null:
 			hud.fx.spawn_miss(host._world_pos_of(enemy.unit_id))
-		hud.set_hud("打空：%s 未造成伤害（AP 已用光）" % weapon.definition.display_name)
+		hud.set_hud("打空：%s 未造成伤害（%s）" % [weapon.definition.display_name,
+			"连击机会已用掉" if is_combo else "AP 已用光"])
 		print("[Innertest] 打空：u%d 未受伤" % enemy.unit_id)
 
 

@@ -111,6 +111,9 @@ static func availability(
 		MAIN_FIRE:
 			if main_weapon == null or main_weapon.definition == null:
 				return _state(false, false, "没有主武器")
+			# R-10：欠一次连击时，主武器射击是 0 AP 的，AP=0 也能点（点敌人触发连击）
+			if unit.has_combo_shot():
+				return _state(true, true, "可连击（0 AP）")
 			if ap < 1:
 				return _state(true, false, "AP 不足")
 			if main_weapon.available_shots() <= 0:

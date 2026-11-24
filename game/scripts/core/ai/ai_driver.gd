@@ -44,6 +44,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	match decision.kind:
 		AiDecision.Kind.ATTACK:
 			last_submitted = _submit_attack(session, scenario, actor, weapon, targets, decision)
+		AiDecision.Kind.COMBO:
+			last_submitted = _submit_combo(session, scenario, actor, weapon, targets, decision)
 		AiDecision.Kind.MOVE:
 			last_submitted = _submit_move(session, scenario, pathfinder, actor, decision)
 		AiDecision.Kind.RELOAD:
@@ -89,6 +91,34 @@ func _submit_attack(
 	)
 	attack.on_damage = session.broadcast_damage_will
 	return session.submit(attack)
+
+
+## R-10：把欠下的那一枪打出去（0 AP、不结束回合）。
+func _submit_combo(
+	session: BattleSession,
+	scenario: BattleScenario,
+	actor: UnitState,
+	weapon: WeaponState,
+	targets: Array,
+	decision: AiDecision
+) -> bool:
+	var target: UnitState = null
+	for unit: UnitState in targets:
+		if unit.unit_id == decision.target_unit_id:
+			target = unit
+			break
+	if target == null:
+		return false
+	var grid: GridState = scenario.grid
+	var combo: ComboShotAction = ComboShotAction.build(
+		actor, target, weapon,
+		grid.get_cell_of(actor.unit_id), grid.get_cell_of(target.unit_id),
+		false, Callable(grid, "cell_kind_at"), balance, session.rng, session.event_sink()
+	)
+	if combo == null:
+		return false
+	combo.set_on_damage(Callable(session, "broadcast_damage_will"))
+	return session.submit(combo)
 
 
 func _submit_move(

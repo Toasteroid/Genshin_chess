@@ -221,6 +221,8 @@ static func resolve_volley(
 		allow_combo
 		and result.any_hit
 		and definition.has_effect("combo")
+		# R-10：**弹药耗尽时不触发**（打完这一枪弹匣空了就没有额外那一枪）
+		and weapon.available_shots() > 0
 	)
 
 	return result
