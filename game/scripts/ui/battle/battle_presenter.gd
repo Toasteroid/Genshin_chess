@@ -46,7 +46,17 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 
 ## 一直推进到「轮到某个我方单位且等输入」为止；期间 AI 单位自己行动。
 ## 外层包一层 advance_busy，让测试能可靠地「等推进结束」。
+## 同一时刻**只允许一个推进循环**（单飞）。
+## 第二个进来的（例如表现为「玩家在动画期间又点了一次结束回合」）只登记「事后多跑一轮」，
+## 绝不并行两个循环 —— 并行会让两个循环互相抢 `session.advance()`，
+## 表现为「点了没反应、再点一次才动」，更糟的是**双击会连下一个队友的回合一起吃掉**
+## （用户 2026-11-24 报「结束回合有时不结算、卡住、要右键一次」；`test_end_turn_flow` 钉住）。
 func advance_until_player_turn() -> void:
+	# 已有推进在跑：**等它跑完**，绝不并行第二个循环（并行会互相抢 session.advance，
+	# 表现为「点了没反应、再点一次才好」，双击还会吃掉下一个队友的回合）。
+	# 等完后再自己跑一轮：如果在等输入状态，这一轮会立即返回，因此本函数是幂等的。
+	while host.advance_busy:
+		await host.get_tree().process_frame
 	host.advance_busy = true
 	await _advance_impl()
 	host.advance_busy = false
@@ -88,6 +98,10 @@ func _advance_impl() -> void:
 				continue
 			# 没有意图 → 停下来等点击
 			await host._sync_unit_positions()
+			# 这一小段等待（走位动画）里玩家可能刚点了「结束回合 / 走一格」：那就别停在这里。
+			# 少了这次复查，结束请求会躺在标志位上没人消费 —— 就是「点了没结算」。
+			if player_source.has_pending_action() or player_source.is_end_requested():
+				continue
 			begin_player_turn(actor)
 			return
 		# 敌方：AI 行动，没提交就结束回合

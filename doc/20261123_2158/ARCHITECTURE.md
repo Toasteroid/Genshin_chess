@@ -235,7 +235,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 53 个文件 | headless 断言套件（2816 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 54 个文件 | headless 断言套件（2832 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -614,3 +614,17 @@ AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及�
 后面每一种反应技能都会重复同一个坑（用户原话：「这个如果做不好，以后的技能根本没法做」）。
 
 验收：`tests/test_overwatch_scene.gd`（20 项）。
+
+---
+
+## 14. 推进循环的唯一性（A-41）
+
+`BattlePresenter.advance_until_player_turn()` 是**全项目唯一**驱动战斗前进的入口，规则只有三条：
+
+| 规则 | 为什么 |
+|---|---|
+| **单飞**：`advance_busy` 期间再进来的调用等它跑完，再自己跑一轮（幂等） | 两个循环并行会互相抢 `session.advance()`，症状是「点了没反应、再点一次才好」，双击还会吃掉下一个队友的回合 |
+| **停到等输入之前复查一次**排队意图 | 走位动画那几帧里玩家点的技能/结束回合不能丢 |
+| **结束回合是一次性意图**：过渡期间的点击忽略，且丢弃已排队的行动 | 双击不能连吃两个回合；结束回合不能把这一发留给下一个单位 |
+
+验收：`tests/test_end_turn_flow.gd`（16 项）。

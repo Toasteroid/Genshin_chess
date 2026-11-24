@@ -44,6 +44,9 @@ func submit_next(
 ) -> bool:
 	if _end_requested:
 		_end_requested = false
+		# 结束回合 = 放弃已排队的意图。**必须一起清掉**：
+		# 否则这一发会躺到下一个单位身上被执行（2026-11-24 实测到的脏状态）。
+		_pending = null
 		return false            # 由 BattleFlow 调 end_turn
 	if _pending == null:
 		return false            # 没有玩家意图：本轮让出（避免无 UI 时死锁）

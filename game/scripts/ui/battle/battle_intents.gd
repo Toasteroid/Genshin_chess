@@ -143,6 +143,12 @@ func request_end_turn() -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER:
 		return
+	# 推进已经在跑 = 上一个单位正处在收尾过渡里（走位/结算/换人）。
+	# 这时再点一次属于**同一个过渡**：连标志都不设，直接忽略。
+	# 否则双击会把下一个队友的回合也结束掉 —— 用户 2026-11-24 报的
+	# 「结束回合有时不结算、卡住、要右键一次」就是这条（见 test_end_turn_flow）。
+	if host.advance_busy:
+		return
 	player_source.request_end_turn()
 	host._clear_selection()
 	await host._advance_until_player_turn()

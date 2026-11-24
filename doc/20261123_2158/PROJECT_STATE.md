@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：53 个（全部为 -s 脚本套件）
-断言总数：2816 项，全部通过
+测试套件：54 个（全部为 -s 脚本套件）
+断言总数：2832 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
-测试脚本：53 个（+ tests/support/ 共享辅助）
+测试脚本：54 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：30 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / reactions 2 / **equipments 3**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,12 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **「结束回合有时不结算 / 卡住 / 要右键一次」查明并修复（2026-11-24 用户实机报，A-41）**：
+> 两条真 bug —— ① `request_end_turn()` 自己再 await 一次推进，导致**两个推进循环并行**抢 `advance()`
+> （双击会连下一个队友的回合一起吃掉）；② `PlayerActionSource` 结束回合时没清**已排队的行动**
+> （那一发留给下一个单位）。修法：推进**单飞**、过渡期间的 END_TURN 点击忽略、
+> 结束回合丢弃排队意图、停到等输入前**复查一次**排队意图。新套件 `test_end_turn_flow`（16 项）。
 >
 > **监视开火的表现序列按用户规格落地（2026-11-24，A-40）**：脚底蓝圈 -> 走到有 LoS 的格子停下 ->
 > 敌人身上套**我方**准星（`overwatch.png`，与我方开火同款）-> 我方瞄准线（判定格，含探身箭头）+ 子弹飞出 ->
