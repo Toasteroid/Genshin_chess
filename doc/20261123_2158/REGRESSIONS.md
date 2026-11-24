@@ -69,5 +69,19 @@
 删掉/改名 `.tscn` 后，如果该场景还开在编辑器标签页里，Godot 会在某个时刻把它**从内存写回磁盘**，
 于是 `git status` 里冒出 `?? ...battle_3v3.tscn`。2026-11-24 实测发生过一次（导致两个套件红）。
 
-处理：删除场景后，**用 MCP `scene_open` 切到保留的场景**，再 `git status` 复查一次；
-`test_battle_scene_model` / `test_resource_refs` 会抓住遗留文件与悬空引用。
+**根因**：编辑器会把「仍开在标签页里的场景」从内存写回磁盘；`--import` / 文件系统扫描会触发它。
+**处理（实测有效）**：
+1. 删除 `.tscn`；
+2. **删掉 `.godot/editor/` 里对应的 `*-editstate-*.cfg` / `*-folding-*.cfg` 缓存**（这是它复活的依据）；
+3. 用 MCP `filesystem_manage(op="scan")` 让编辑器重新扫描（它会丢弃已删文件的记录）；
+4. 再 `git status` / `ls scenes/battle` 复查；
+5. 删除场景后**不要立刻 `--import`**，直接跑套件即可。
+`test_battle_scene_model`（防 fork）与 `test_resource_refs`（悬空引用）会抓住复发。
+
+## 七、2026-11-24 新增硬规矩：严禁静默失败
+
+用户原话：「严禁任何静默失败……静默失败就是挖坑！」
+已写入 `AGENTS.md §11`，并落成机制：
+- `Reject.warn(scope, reason, detail)`：`push_warning` + `print` + 环形缓冲（测试可断言）；
+- 玩家点得到的入口拒绝时**必须同时**写 HUD 文案；
+- `test_reject_log`（7 项）钉住四类真实拒绝路径。

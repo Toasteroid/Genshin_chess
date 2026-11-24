@@ -74,11 +74,18 @@ func _test_every_level_loads() -> void:
 		_check("[%s] 不含规则/AI 数值（发现 %s）" % [name, str(rule_keys)], rule_keys.is_empty())
 
 
-## 有没有人又按关卡 fork 了一份 battle_xxx.tscn（battle.tscn 之外）
+## 有没有人又按关卡 fork 了一份战斗场景。
+## 判定按**脚本**：真正的 fork = 另一个 .tscn 也挂了战斗场景脚本（battle_scene.gd）。
+## 编辑器从标签页复活出来的幽灵文件（脚本已被删）不算 fork，但必须记录一条警告（AGENTS §11）。
 func _looks_like_fork() -> bool:
 	for name: String in DirAccess.get_files_at(BATTTLE_DIR):
-		if name.begins_with("battle_") and name.ends_with(".tscn"):
+		if not (name.begins_with("battle_") and name.ends_with(".tscn")):
+			continue
+		var text: String = FileAccess.get_file_as_string(BATTTLE_DIR + name)
+		if text.contains("battle_scene.gd"):
+			Reject.warn("关卡模型", "发现按关卡 fork 的战斗场景", name)
 			return true
+		Reject.warn("关卡模型", "忽略幽灵场景（脚本已删，疑似编辑器复活）", name)
 	return false
 
 

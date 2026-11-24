@@ -142,9 +142,16 @@ func show_attack_preview(enemy: UnitState) -> void:
 ## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
 func request_end_turn() -> void:
 	if session == null or session.is_over():
+		Reject.warn("结束回合", "战斗已结束或会话不存在")
+		hud.set_hud("不能结束回合：战斗已结束")
 		return
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER:
+		Reject.warn("结束回合", "当前不是可操作的我方单位",
+			"current=u%s side=%s" % [
+				str(actor.unit_id) if actor != null else "-",
+				str(actor.side) if actor != null else "-"])
+		hud.set_hud("不能结束回合：现在不是你方回合（u%s）" % (str(actor.unit_id) if actor != null else "-"))
 		return
 	# 绑定到**界面上正在等输入的那个单位**（不是逻辑当前单位）：
 	#   · 过渡动画还没播完时点击也照样生效（不会「点了没反应」）；
@@ -159,6 +166,7 @@ func request_end_turn() -> void:
 
 func on_skill_pressed(id: StringName) -> void:
 	if session == null or session.is_over():
+		Reject.warn("技能:%s" % str(id), "战斗已结束或会话不存在", "is_over=%s" % str(session != null and session.is_over()))
 		return
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER:
@@ -224,7 +232,7 @@ func _skill_is_usable_now(id: StringName, actor: UnitState) -> bool:
 		return true
 	var reason: String = str(state.get("reason", ""))
 	hud.set_hud("%s：%s" % [entry.label, reason if not reason.is_empty() else "当前不可用"])
-	print("[技能] %s 被拒绝：%s" % [entry.label, reason])
+	Reject.warn("技能:%s" % str(id), reason if not reason.is_empty() else "当前不可用")
 	return false
 
 
@@ -243,6 +251,7 @@ func granted_kind_of(id: StringName) -> StringName:
 ## 数值 / 次数 / AP 全部来自装备数据（A-04）。
 func begin_heal_target(actor: UnitState, id: StringName) -> void:
 	if actor == null:
+		Reject.warn("治疗:%s" % str(id), "没有治疗者")
 		return
 	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
 	var label: String = entry.label if entry != null else str(id)
@@ -268,9 +277,12 @@ func begin_heal_target(actor: UnitState, id: StringName) -> void:
 ## 对指定目标施放治疗（点谁治谁；目标由点击或 AI 决定）。
 func cast_heal(actor: UnitState, id: StringName, target: UnitState) -> void:
 	if actor == null or target == null:
+		Reject.warn("治疗:%s" % str(id), "治疗者或目标为空",
+			"actor=%s target=%s" % [str(actor), str(target)])
 		return
 	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
 	var grant: Dictionary = actor.skill_grants().get(id, {})
+	var label: String = entry.label if entry != null else str(grant.get("label", str(id)))
 	var amount: int = int((grant as Dictionary).get("amount", 0))
 	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(
 		int((grant as Dictionary).get("ap_cost", 1)),
@@ -279,8 +291,8 @@ func cast_heal(actor: UnitState, id: StringName, target: UnitState) -> void:
 		actor, target, amount, id, cost, session.event_sink())
 	var reason: String = action.reject_reason()
 	if not reason.is_empty():
-		hud.set_hud("用不了 %s：%s" % [entry.label if entry != null else id, _heal_reason_text(reason)])
-		print("[Innertest] 治疗被拒：%s" % reason)
+		hud.set_hud("用不了 %s：%s" % [label, _heal_reason_text(reason)])
+		Reject.warn("治疗:%s" % str(id), _heal_reason_text(reason), "raw=%s target=u%s" % [reason, str(target.unit_id)])
 		return
 	do_skill_action(action)
 
@@ -378,6 +390,8 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:
+		Reject.warn("攻击", "发起条件不满足", "actor=%s selected=%d" % [
+			str(actor.unit_id) if actor != null else "-", selection.selected_unit_id])
 		host._clear_selection()
 		return
 	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
@@ -401,6 +415,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 			actor, enemy, weapon, grid, balance,
 			session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost)
 	if attack == null:
+		Reject.warn("攻击", "行动构造失败（AttackCommit 返回 null）")
 		host._clear_selection()
 		return
 	var hp_before: int = enemy.get_hp()
@@ -428,12 +443,15 @@ func try_move(cell: Vector2i) -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:
+		Reject.warn("移动", "发起条件不满足", "actor=%s selected=%d" % [
+			str(actor.unit_id) if actor != null else "-", selection.selected_unit_id])
 		host._clear_selection()
 		return
 	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell)
 	var action: MoveAction = MoveCommit.build(actor, path, grid, pathfinder)
 	if action == null:
+		Reject.warn("移动", "行动构造失败（MoveCommit 返回 null）")
 		host._clear_selection()
 		return
 	# 记录「上一步移动」，供悔棋使用（AP 取移动前的值）
