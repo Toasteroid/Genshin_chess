@@ -117,7 +117,8 @@ func _on_event(event: BattleEvent) -> void:
 		BattleEvent.Kind.FORCED_RETREAT:
 			# 已撤退/被撤走的单位从棋盘上直接消失（与 innertest 场景一致）
 			_remove_gone_unit(event.unit_id)
-		BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
+		BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHOT_RESOLVED, \
+		BattleEvent.Kind.HEDIFF_DAMAGE, BattleEvent.Kind.SHIELD_BROKEN, \
 		BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
 		BattleEvent.Kind.UNIT_DIED, \
 		BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:

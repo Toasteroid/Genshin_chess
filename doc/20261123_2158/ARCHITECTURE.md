@@ -230,11 +230,11 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
-| `scripts/core/` | 31 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
+| `scripts/core/` | 32 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 47 个文件 | headless 断言套件（2613 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 47 个文件 | headless 断言套件（2626 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -375,7 +375,7 @@ ui/battle/tilemap_board_builder  ──►  shared/asset_declarations（只读�
 | `UndoMoveAction` | `core/` | 撤销上一步移动：放回原格 + 还原 AP；一步完成、不开放插队点 | 不依赖 ui；状态仍由 GridState/UnitState 持有 |
 | `BattleTurnBanner` | `ui/battle/` | 回合/阶段横幅（UI-14）：`ROUND_START`/`TURN_START` 弹条带后淡出；`tick(delta)` 自驱动，不阻塞推进 | 不 await；全屏 MouseIgnore |
 | `TurnOrderBar` | `ui/battle/` | 左方行动轴（UI-13）：横向头部裁切头像 + 阵营边框（蓝/暗红）+ 右侧局内 UID + 当前行动者高亮 | 只读 `TurnManager.action_axis()`；不滚动 |
-| `BattleFx` | `ui/battle/` | 战斗反馈（UI-12）：消费 `BattleEvent` 播伤害/破甲/破盾/倒地/阵亡/未命中飘字 | 不 await（tick 推进）；0 伤害不发（R-05）；只读事件不改状态 |
+| `BattleFx` | `ui/battle/` | 战斗反馈（UI-12）：消费 `BattleEvent` 播飘字。**伤害数字按发**（`SHOT_RESOLVED` 一发一条，T-106），打空跳 MISS，持续伤害走 `HEDIFF_DAMAGE`；`DAMAGE_DEALT` 只作逻辑事件、**不再出数字**（避免「三发 + 一个总数」） | 不 await（tick 推进）；0 伤害不发数字（R-05）；只读事件不改状态；不猜武器 |
 | `BattleInfoPanel` | `ui/battle/` | 右方信息面板（UI-10）：当前角色/选中目标两块 + 武器/装备/Hediff 可折叠 + 开火预判；`lines()` 产出文本供断言 | 只读 `UnitState`/`AttackPreview`；折叠状态不持久化 |
 | `HeroPortrait` | `ui/battle/` | 当前操控角色头像（UI-09）：按「定位 + 头像名」选 256×256 素材，内部按 256 逻辑坐标绘制后整体缩放 | 只认路径不认角色；素材缺失时安静降级 |
 | `VitalsBars` | `ui/battle/` | HP/WILL 双条（UI-09）：只读 `UnitState`，导出比例与文字供断言 | 不改状态；WILL 上限读 `UnitState.get_will_max()`（每角色不同） |

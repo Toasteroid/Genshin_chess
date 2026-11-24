@@ -51,9 +51,9 @@
 
 ```
 测试套件：47 个（全部为 -s 脚本套件）
-断言总数：2613 项，全部通过
+断言总数：2626 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 31（+ 2 个既有）/ core/ai 6 / ui/battle 38
+战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 32（+ 2 个既有）/ core/ai 6 / ui/battle 38
 测试脚本：47 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：27 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / **reactions 2**）+ 1 份 .tres（data/fx/snowflake.tres）
@@ -65,6 +65,11 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **逐发飘字已落地（2026-11-23，T-106 表现层部分）**：新增 `SHOT_RESOLVED`（一发一条，`VolleyEvents` 统一发射）+ `HEDIFF_DAMAGE`；
+> `BattleFx` 按发跳数字、打空跳 MISS、逐发之间间隔可配（`shot_popup_seconds`）；`DAMAGE_DEALT` 仍是「整次开火一次受伤事件」（R-08），
+> 但**不再出数字**，避免「三连发 + 一个总数」。监视开火也走同一条逐发链路（以前它一条事件都不发）。
+> 仍未做：连击的「选目标再压一次」挂起流程（R-10 的那一半）。
 >
 > **条件语言底座已就位（2026-11-23，P4-b / ARCHITECTURE §10）**：`shared/condition_facts.gd`（单位事实 21 项）+
 > `shared/condition_context.gd`（**self / source / target 三槽位 + 事件上下文**）+

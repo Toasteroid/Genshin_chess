@@ -21,6 +21,8 @@ var grid: GridState = null
 var balance: CombatBalance = null
 var rng: DeterministicRng = null
 var unit_lookup: Callable = Callable()
+## 事件流（T-106）：监视开火也要逐发跳字
+var events: Array = []
 
 ## 模块种类 -> 构造器 Callable(def, unit, weapon) -> ReactionModule。
 ## 新增一种反应类型 = 在这里登记一次，不碰战斗流程（A-02）。
@@ -31,12 +33,14 @@ func setup(
 	p_grid: GridState,
 	p_balance: CombatBalance,
 	p_rng: DeterministicRng,
-	p_unit_lookup: Callable
+	p_unit_lookup: Callable,
+	p_events: Array = []
 ) -> ReactionRegistry:
 	grid = p_grid
 	balance = p_balance
 	rng = p_rng
 	unit_lookup = p_unit_lookup
+	events = p_events
 	_kind_builders = {
 		&"overwatch": Callable(self, "_build_overwatch"),
 	}
@@ -134,7 +138,7 @@ func build(id: StringName, unit: UnitState, weapon: WeaponState) -> ReactionModu
 
 ## 监视：模块只关心「敌人走进 LoS + 射程」。AP 在开启时已付清（R-32）。
 func _build_overwatch(found: ReactionDefinition, unit: UnitState, weapon: WeaponState) -> ReactionModule:
-	var module: OverwatchModule = OverwatchModule.new(unit, weapon, grid, balance, rng, unit_lookup)
+	var module: OverwatchModule = OverwatchModule.new(unit, weapon, grid, balance, rng, unit_lookup, events)
 	module.priority = 10
 	module.reaction_points_override = found.points
 	module.ap_policy_override = found.ap_policy

@@ -167,7 +167,7 @@ func _test_hediff_downing_rolls() -> void:
 	_check("倒地倒计时在回合开始补 roll：%d" % unit.get_downed_turns_left(),
 		unit.get_downed_turns_left() >= 4 and unit.get_downed_turns_left() <= 8)
 	_check("被打倒的这一个回合不算递减", action.result != null and not action.result.downed_ticked)
-	_check("发了 Hediff 伤害事件", _has_event(events, BattleEvent.Kind.DAMAGE_DEALT))
+	_check("发了 Hediff 伤害事件", _has_event(events, BattleEvent.Kind.HEDIFF_DAMAGE))
 
 	# 下一个自己的回合才真正递减 1
 	var before: int = unit.get_downed_turns_left()

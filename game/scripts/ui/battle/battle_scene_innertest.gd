@@ -73,6 +73,8 @@ var enemy_aim_seconds: float = 1.6
 var enemy_aim_line_delay: float = 0.5
 ## 我方开火前的表现时长与虚线延迟（与敌方同款）
 var player_shot_seconds: float = 1.6
+## T-106：逐发飘字之间的间隔（三连发依次跳出来）。pacing_enabled=false 时不等待。
+var shot_popup_seconds: float = 0.12
 var player_shot_line_delay: float = 0.5
 ## 表现节奏总开关：
 ##   true  = 有动画（走位补间播完才继续、敌方开火前有准星与虚线）
@@ -85,6 +87,9 @@ var presentation_log: Array[String] = []
 ## 正在等结算的敌方目标（用于「打空补 MISS」）
 var _pending_enemy_target: int = -1
 var _pending_enemy_hit: bool = false
+## T-106：这次敌方开火是否已经产生过「逐发」反馈。已经有的话就不要再补一个 MISS
+## （否则三连发全打空会变成 3 个逐发 MISS + 1 个兜底 MISS）。
+var _pending_enemy_shot_feedback: bool = false
 var vitals_bars: VitalsBars = null
 var top_bar: Control = null
 

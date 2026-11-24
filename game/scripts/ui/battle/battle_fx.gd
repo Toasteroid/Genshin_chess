@@ -2,7 +2,10 @@ class_name BattleFx
 extends Node2D
 ## 表现层：战斗反馈（UI-12）—— 只消费 `BattleEvent`，不读战斗状态、不改任何东西。
 ##
-## 依据 R-05：**0 伤害不算受伤事件**，所以 `DAMAGE_DEALT` 的 amount <= 0 时**不发飘字**。
+## 依据 R-05：**0 伤害不算受伤事件**，所以 amount <= 0 时**不发数字**。
+## 伤害数字的来源是 `SHOT_RESOLVED`（**每发一条**，T-106）：三连发就跳三次，
+## 其中打空的那一发跳 MISS。**整次开火的总伤害不再出数字** —— 否则「三发 + 一个 -4」会重复。
+## `DAMAGE_DEALT` 仍由逻辑层发出（R-08 的「一次受伤事件」、统计与士气用），但本类不画它。
 ## 依据 A-05：逻辑层不 await；本类也不 await —— 飘字用 `tick(delta)` 推进，
 ## 场景每帧调一次即可，没有异步链路。
 
@@ -44,10 +47,19 @@ var _last_projectile_path: String = ""
 
 ## 处理一个战斗事件。返回 true 表示这次事件产生了可见反馈。
 ## `world_pos` 由调用方提供（一般是受影响单位的世界坐标）。
-func handle_event(kind: int, amount: float, world_pos: Vector2) -> bool:
+func handle_event(kind: int, amount: float, world_pos: Vector2, text: String = "") -> bool:
 	match kind:
-		BattleEvent.Kind.DAMAGE_DEALT:
-			# R-05：0 伤害不算受伤事件 -> 不发飘字
+		BattleEvent.Kind.SHOT_RESOLVED:
+			# 每发一条（T-106）：命中跳数字、打空跳 MISS、整发被盾吃干净则不跳（R-05）
+			if amount > 0.0:
+				_spawn("-%d" % int(round(amount)), DAMAGE_COLOR, world_pos)
+				return true
+			if text == "miss":
+				_spawn("MISS", MISS_COLOR, world_pos)
+				return true
+			return false
+		BattleEvent.Kind.HEDIFF_DAMAGE:
+			# 持续伤害（燃烧等）：与武器伤害分开，避免和逐发数字抢同一个位置
 			if amount <= 0.0:
 				return false
 			_spawn("-%d" % int(round(amount)), DAMAGE_COLOR, world_pos)

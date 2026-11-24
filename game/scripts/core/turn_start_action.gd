@@ -89,7 +89,7 @@ func _step_one_hediff() -> InterruptContext:
 	if unit.hediff_count() == count_before:
 		_hediff_cursor += 1
 	if damage > 0:
-		_emit(BattleEvent.Kind.DAMAGE_DEALT, unit.unit_id, -1, float(damage), "hediff")
+		_emit(BattleEvent.Kind.HEDIFF_DAMAGE, unit.unit_id, -1, float(damage), "hediff")
 	if unit.is_dead():
 		result.died = true
 		_on_died()

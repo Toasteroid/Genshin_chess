@@ -1,7 +1,9 @@
 extends SceneTree
 ## UI-12 验收：战斗反馈（飘字）。
 ##
-## 关键约束 R-05：**0 伤害不算受伤事件**，所以 `DAMAGE_DEALT` amount<=0 时不发飘字。
+## 关键约束 R-05：**0 伤害不算受伤事件**，所以 amount<=0 时不发数字。
+## T-106 之后伤害数字的来源是 SHOT_RESOLVED（**每发一条**），DAMAGE_DEALT 不再出数字，
+## 避免「三发逐发跳 + 一个总伤害」重复。
 ## A-05：逻辑层不 await；本类也不 await（用 tick 推进），测试可以手动推进时间。
 
 var _checks: int = 0
@@ -28,7 +30,7 @@ func _initialize() -> void:
 
 func _test_damage() -> void:
 	_check("初始没有飘字", _fx.popup_count() == 0)
-	var shown: bool = _fx.handle_event(BattleEvent.Kind.DAMAGE_DEALT, 12.0, Vector2(100, 100))
+	var shown: bool = _fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 12.0, Vector2(100, 100), "hit")
 	_check("受伤事件产生反馈", shown)
 	_check("飘字数量 = 1", _fx.popup_count() == 1)
 	_check("飘字内容是伤害数值（%s）" % _fx.last_popup_text(),
@@ -39,11 +41,17 @@ func _test_damage() -> void:
 
 func _test_zero_damage_no_popup() -> void:
 	# R-05：0 伤害不算受伤事件 -> 不许发飘字（假绿最容易出在这里）
-	var shown_zero: bool = _fx.handle_event(BattleEvent.Kind.DAMAGE_DEALT, 0.0, Vector2.ZERO)
-	_check("0 伤害不产生反馈", not shown_zero)
+	var shown_zero: bool = _fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 0.0, Vector2.ZERO, "hit")
+	_check("0 伤害不产生反馈（整发被盾吃干净）", not shown_zero)
 	_check("0 伤害后飘字数量仍为 0", _fx.popup_count() == 0)
-	var shown_negative: bool = _fx.handle_event(BattleEvent.Kind.DAMAGE_DEALT, -5.0, Vector2.ZERO)
+	var shown_negative: bool = _fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, -5.0, Vector2.ZERO, "hit")
 	_check("负伤害也不产生反馈", not shown_negative)
+	var total_popup: bool = _fx.handle_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO)
+	_check("整次开火的总伤害不再出数字（避免与逐发重复）", not total_popup)
+	_check("总伤害事件后仍然没有飘字", _fx.popup_count() == 0)
+	var hediff_ok: bool = _fx.handle_event(BattleEvent.Kind.HEDIFF_DAMAGE, 2.0, Vector2.ZERO, "hediff")
+	_check("持续伤害（燃烧）仍然出数字", hediff_ok)
+	_fx.tick(2.0)
 	var shown_armor_zero: bool = _fx.handle_event(BattleEvent.Kind.ARMOR_PIERCED, 0.0, Vector2.ZERO)
 	_check("0 破甲不产生反馈", not shown_armor_zero)
 
@@ -66,9 +74,25 @@ func _test_miss() -> void:
 	_check("打空文字是 MISS", _fx.last_popup_text() == "MISS")
 	_fx.tick(2.0)
 
+	# T-106：逐发事件里的「打空」也要跳 MISS（三连发中间那一发没中时同样看得见）
+	var miss_by_event: bool = _fx.handle_event(
+		BattleEvent.Kind.SHOT_RESOLVED, 0.0, Vector2(60, 60), "miss")
+	_check("逐发事件里的 miss 也跳 MISS", miss_by_event and _fx.last_popup_text() == "MISS")
+	_fx.tick(2.0)
+
+	# 三连发：三条逐发事件 -> 三个飘字，内容各自独立（-4 / MISS / -6）
+	_fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 4.0, Vector2(10, 10), "hit")
+	_fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 0.0, Vector2(10, 10), "miss")
+	_fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 6.0, Vector2(10, 10), "hit")
+	var texts: PackedStringArray = _fx.popup_texts()
+	_check("三连发产生三条飘字（实际 %d）" % texts.size(), texts.size() == 3)
+	_check("三条内容依次是 -4 / MISS / -6（实际 %s）" % str(texts),
+		Array(texts) == ["-4", "MISS", "-6"])
+	_fx.tick(2.0)
+
 
 func _test_lifetime() -> void:
-	_fx.handle_event(BattleEvent.Kind.DAMAGE_DEALT, 7.0, Vector2.ZERO)
+	_fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 7.0, Vector2.ZERO, "hit")
 	# 只校验**最新那条**：旧节点已经 queue_free，但本帧还留在树上，不能拿来断言
 	var popup: DamagePopup = _fx.newest_popup()
 	_check("飘字节点已挂到 Fx 层", popup != null)
@@ -84,7 +108,7 @@ func _test_lifetime() -> void:
 
 func _test_cap() -> void:
 	for i: int in (BattleFx.MAX_POPUPS + 10):
-		_fx.handle_event(BattleEvent.Kind.DAMAGE_DEALT, 1.0, Vector2.ZERO)
+		_fx.handle_event(BattleEvent.Kind.SHOT_RESOLVED, 1.0, Vector2.ZERO, "hit")
 	_check("同时存在的飘字数量有上限（%d）" % BattleFx.MAX_POPUPS,
 		_fx.popup_count() <= BattleFx.MAX_POPUPS)
 	_fx.tick(3.0)

@@ -144,7 +144,19 @@ func play_events() -> void:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
 				host._remove_gone_unit(event.unit_id)
 				host._refresh_view(event.unit_id)
-			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.SHIELD_BROKEN, \
+			BattleEvent.Kind.SHOT_RESOLVED:
+				# T-106：一发一条飘字，**依次**跳（三连发 -> -4 / MISS / -6），不是合计一个数
+				host._refresh_view(event.unit_id)
+				if event.other_id >= 0:
+					host._refresh_view(event.other_id)
+				var shot_target: int = event.other_id if event.other_id >= 0 else event.unit_id
+				if hud.fx != null:
+					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(shot_target), event.text)
+				if host._pending_enemy_target >= 0 and shot_target == host._pending_enemy_target:
+					host._pending_enemy_shot_feedback = true
+				if host.pacing_enabled and host.shot_popup_seconds > 0.0:
+					await host.get_tree().create_timer(host.shot_popup_seconds).timeout
+			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.HEDIFF_DAMAGE, BattleEvent.Kind.SHIELD_BROKEN, \
 			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
 			BattleEvent.Kind.UNIT_DIED, \
 			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
@@ -154,7 +166,7 @@ func play_events() -> void:
 				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）
 				var affected: int = event.other_id if event.other_id >= 0 else event.unit_id
 				if hud.fx != null:
-					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(affected))
+					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(affected), event.text)
 				# 敌方那一枪到底打中没有：命中才会有正伤害事件
 				if event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.amount > 0.0 \
 						and host._pending_enemy_target >= 0 \
@@ -232,6 +244,7 @@ func present_enemy_shot() -> void:
 	host._log_step("enemy_aim")
 	host._pending_enemy_target = target_id
 	host._pending_enemy_hit = false
+	host._pending_enemy_shot_feedback = false
 	# ② 敌方瞄准虚线：从敌方实际站位拉到我方单位（阻挡段同样标红）
 	var delay: float = clampf(host.enemy_aim_line_delay, 0.0, host.enemy_aim_seconds)
 	if delay > 0.0:
@@ -287,7 +300,9 @@ func _fire_projectile(preview: AttackPreview, from_cell: Vector2i, to_cell: Vect
 func finish_enemy_shot(hit: bool) -> void:
 	if host._pending_enemy_target < 0:
 		return
-	if not hit and hud.fx != null:
+	# T-106：已经有逐发反馈（每发都会出一条 SHOT_RESOLVED）时不再补兜底 MISS，避免重复
+	if not hit and not host._pending_enemy_shot_feedback and hud.fx != null:
 		hud.fx.spawn_miss(host._world_pos_of(host._pending_enemy_target))
 	host._pending_enemy_target = -1
 	host._pending_enemy_hit = false
+	host._pending_enemy_shot_feedback = false

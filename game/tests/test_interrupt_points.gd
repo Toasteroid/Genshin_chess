@@ -44,6 +44,7 @@ func _initialize() -> void:
 	_test_damage_dealt_point()
 	_test_miss_no_damage_point()
 	_test_rejected_attack_no_point()
+	_test_burst_shot_events()
 	_test_director_polls_new_points()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -164,6 +165,61 @@ func _test_rejected_attack_no_point() -> void:
 
 
 # ---------------------------------------------------------------- ⑦ 行动栈真的会 poll
+## T-106：一次开火要按**发**发事件（三连发 = 3 条 SHOT_RESOLVED），
+## 否则表现层只能跳一个总伤害（用户 2026-11-23 实机报「三连发只有一个 -4」）。
+func _test_burst_shot_events() -> void:
+	var world: Dictionary = _world(1.0, 0.0, "burst_rifle")
+	var action: AttackAction = world["action"] as AttackAction
+	var events: Array = world["events"]
+	var defender: UnitState = world["defender"] as UnitState
+	var guard: int = 0
+	while not action.is_finished() and guard < 16:
+		action.step()
+		guard += 1
+	var shots: Array = []
+	var total_damage: int = 0
+	var has_total_event: bool = false
+	for event: BattleEvent in events:
+		if event.kind == BattleEvent.Kind.SHOT_RESOLVED:
+			shots.append(event)
+		elif event.kind == BattleEvent.Kind.DAMAGE_DEALT:
+			has_total_event = true
+			total_damage = int(event.amount)
+	_check("三连发产生 3 条逐发事件（实际 %d）" % shots.size(), shots.size() == 3)
+	var per_shot_sum: int = 0
+	var marks_ok: bool = true
+	var target_ok: bool = true
+	for event: BattleEvent in shots:
+		per_shot_sum += int(event.amount)
+		if event.text != "hit" and event.text != "miss":
+			marks_ok = false
+		if event.other_id != defender.unit_id:
+			target_ok = false
+	_check("每条逐发事件都带 hit/miss 标记", marks_ok)
+	_check("每条逐发事件的对象都是挨打的人（飘字才能落在正确的小人身上）", target_ok)
+	_check("逐发伤害之和 == 整次伤害事件的总量（%d vs %d）" % [per_shot_sum, total_damage],
+		per_shot_sum == total_damage)
+	_check("整次开火仍然只有一条 DAMAGE_DEALT（R-08）", has_total_event)
+
+	# 全部打空：逐发事件仍然要发（打空也要看得见），但不出总伤害事件
+	var miss_world: Dictionary = _world(1.0, 100000.0, "burst_rifle")
+	var miss_action: AttackAction = miss_world["action"] as AttackAction
+	var miss_events: Array = miss_world["events"]
+	var miss_guard: int = 0
+	while not miss_action.is_finished() and miss_guard < 16:
+		miss_action.step()
+		miss_guard += 1
+	var miss_count: int = 0
+	var miss_total: bool = false
+	for event: BattleEvent in miss_events:
+		if event.kind == BattleEvent.Kind.SHOT_RESOLVED and event.text == "miss":
+			miss_count += 1
+		if event.kind == BattleEvent.Kind.DAMAGE_DEALT:
+			miss_total = true
+	_check("全打空时逐发事件仍是 3 条 miss（实际 %d）" % miss_count, miss_count == 3)
+	_check("全打空时不出整次伤害事件", not miss_total)
+
+
 func _test_director_polls_new_points() -> void:
 	var registry: HediffRegistry = HediffRegistry.new()
 	registry.load_all()
@@ -205,7 +261,7 @@ func _unit(p_id: int, p_side: int, p_hp: int) -> UnitState:
 
 
 ## 造一个「攻击方必中 / 防守方按参数闪避」的最小世界。
-func _world(attacker_shoot: float, defender_def: float) -> Dictionary:
+func _world(attacker_shoot: float, defender_def: float, weapon_id: String = "bow_01") -> Dictionary:
 	var grid: GridState = GridState.new()
 	grid.set_grid_size(Vector2i(12, 8))
 	for y: int in 8:
@@ -224,7 +280,7 @@ func _world(attacker_shoot: float, defender_def: float) -> Dictionary:
 
 	var registry: WeaponRegistry = WeaponRegistry.new()
 	registry.load_all()
-	var weapon: WeaponState = registry.create_state("bow_01")
+	var weapon: WeaponState = registry.create_state(weapon_id)
 
 	var events: Array = []
 	var action: AttackAction = AttackAction.new(

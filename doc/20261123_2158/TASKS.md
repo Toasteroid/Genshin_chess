@@ -142,6 +142,7 @@
 | D-972 | **UI-17 分层小人：六个角色全部组装完成 + 离线调参页**（2026-11-23） | `scripts/ui/battle/pawn_sprite.gd`（5 层拼装、3 向 + 西向翻转、按位移转身、`show_body`/`head_scale`/`layer_order`/**按朝向的 `layer_fit`**）+ `tools/pawn_tuner.html`（分方向调参、8 把手拉伸、导出三段 JSON）+ 六人 `pawn` 配置 + 素材烘焙（官方素材 512→256 等比、AI 素材逐层归一化） | 52 项断言 / 44 套件 2492 断言 | ✅ |
 | D-973 | **UI-18 子弹贴图 + 朝向**（2026-11-23） | `battle_fx.gd` 的 `Projectile`：按方向旋转（素材朝上 → `angle + 90°`）、飞行时长按距离夹在 0.06~0.20s、`projectile` 字段来自武器 JSON | `test_ui_battle_fx` 增项 | ✅ |
 | D-974 | **UI-19 状态图标（RimWorld 口径）**（2026-11-23） | 阵亡的叉**打在身上**、其余状态在**本格右上角 + 上下晃动**、不垫黑底、不越出本格（`status_icon_rect()` 唯一摆位入口） | 所有晃动相位下断言不越格 | ✅ |
+| D-978 | **T-106 逐发飘字**（2026-11-23，用户实机报「三连发只有一个 -4」） | `BattleEvent.Kind.SHOT_RESOLVED`（一发一条）+ `core/volley_events.gd`（两条开火路径共用**唯一**发射器：玩家/AI 的 `AttackAction` 与监视的 `OverwatchAttackAction`）+ `HEDIFF_DAMAGE`（持续伤害与武器伤害分开）；`BattleFx` 按发跳数字/打空跳 MISS、`DAMAGE_DEALT` 不再出数字；presenter 逐发 `await`（间隔 `shot_popup_seconds`，`pacing_enabled=false` 时同步）；敌方开火兜底 MISS 加「已有逐发反馈就不补」的判定。顺带补上「监视开火一条事件都不发」的老缺口 | 34 + 63 | ✅ |
 | D-976 | **T-101 插入点真正产生**（2026-11-23） | `UnitState.settle_hediff_at(i)` + `hediff_id_at(i)`（Hediff 逐个结算，批量接口保留）；`TurnStartAction` 改为「TURN_START → 每个 Hediff 一步（开 `HEDIFF_TICK`，`payload` = Hediff id）→ 收尾」；`AttackAction` 多一步在伤害落定后开 `DAMAGE_DEALT`（只命中时开、只开一次）；顺带修「倒地前状态必须在结算 Hediff **之前**取」的 R-40 口径 | 27 项 | ✅ |
 | D-977 | **T-103 反应模块配置化**（2026-11-23） | `data/reactions/{_index,overwatch}.json` + `core/reaction_definition.gd` + `core/reaction_registry.gd`（种类表 + 授予并集 + 错误只记不崩）+ `core/condition_facts_builder.gd`（core 组事实、systems/conditions 求值）+ `ReactionModule` 条件闸门与配置覆盖（插入点 / AP 政策）+ `UnitState.reaction_ids()` / `WeaponDefinition.reactions` / `BattleScenario.reaction_registry()`；`OverwatchAction` 不再自己 `new` 模块，未注入注册表就拒绝（A-20） | 32 项 | ✅ |
 | D-975 | **条件语言底座**（P4-b，2026-11-23，ARCHITECTURE §10） | `shared/condition_facts.gd`（单位事实 21 项）+ `shared/condition_context.gd`（**self / source / target 三槽位 + 事件上下文**）+ `systems/conditions/{condition_rule,condition_eval}`（闭集 5 原语 + 可选 `target` 列）+ `tests/test_conditions.gd`。四条判定口径：**配置写错≠命中、槽位缺失≠命中、事实缺失≠命中、类型不匹配≠命中**。角色技能条件从此**写配置 = 0 行 core 代码**，跨单位条件（「某角色技能开启时」/「敌人残血」）无需改 core | 61 项 | ✅ |
@@ -169,7 +170,7 @@
 | T-102 | 剧情化敌人撤退 | 低 | `TurnManager` 需要 `begin_retreat` 的剧情入口 + 朝地图边缘寻路；不计战功、不算击杀 |
 | T-103 | 反应模块的注册方式 | — | ✅ **已完成（D-977，2026-11-23）**：`data/reactions/*.json` 定义插入点 / AP 政策 / 条件；谁能用 = 角色 `reactions` ∪ 武器 `reactions`（A-04）。条件闸门接在 `ReactionModule.poll()` 一处（ARCHITECTURE §10/§11） |
 | T-105 | 战斗中存档 | 中 | 各状态所有者都有 `to_dict`/`load_from_dict`，但**没有组装成存档文件**的模块 |
-| T-106 | 连击的挂起流程 | 低 | `AttackResolver` 已产出 `combo_available`，但没有「请玩家选目标 → 再压一次 AttackAction」的上层实现 |
+| T-106 | 连击的挂起流程 | 低 | **逐发跳字已完成（D-978）**；剩余：`AttackResolver` 已产出 `combo_available`，但没有「请玩家选目标 → 再压一次 AttackAction」的上层实现。另需补 R-10「弹药耗尽时不触发」（当前只看 `allow_combo`/命中/特效） |
 | T-107 | 三级属性被技能修改的入口 | 低 | `AttributeSet.set_resource` 已有，但还没有「技能施加修饰」的数据通道 |
 | T-108 | 治疗 / 奶血 | 低 | R-15 已确认「残血可以奶，倒地只能撤」，但没有任何治疗实现 |
 | T-109 | 护具与武器的实际加成 | 中 | `assign_equipment` 只存 id，没有把护具的 DEF/ARMOR 折进 `AttributeSet` |

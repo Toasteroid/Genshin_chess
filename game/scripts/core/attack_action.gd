@@ -136,6 +136,8 @@ func _emit_events() -> void:
 			BattleEvent.Kind.DAMAGE_DEALT, attacker.unit_id, defender.unit_id,
 			float(result.total_hp_damage), "attack"
 		))
+	# T-106：每发子弹一条事件，表现层据此逐发跳字（-4 / MISS / -6 依次出现）
+	VolleyEvents.emit(result, attacker, defender, events)
 	if result.armor_pierced > 0.0:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.ARMOR_PIERCED, defender.unit_id, attacker.unit_id, result.armor_pierced

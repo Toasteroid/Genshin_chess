@@ -332,11 +332,12 @@ func _test_click_to_fire(scene) -> void:
 	_check("开火后探身箭头被清掉（不残留）", not scene.board_view.has_peek_arrow())
 	# UI-12：命中/打空都要有可见反馈（飘字）
 	_check("战斗反馈层已挂上", scene.fx != null)
-	var popup_text: String = scene.fx.last_popup_text() if scene.fx != null else ""
+	# T-106 之后伤害是**逐发**跳的，所以不能只看「最新一条」，要看这一批里有没有
+	var popup_texts: PackedStringArray = scene.fx.popup_texts() if scene.fx != null else PackedStringArray()
 	if hit:
-		_check("命中时出现伤害飘字（%s）" % popup_text, popup_text.begins_with("-"))
+		_check("命中时出现伤害飘字（%s）" % str(popup_texts), _any_prefix(popup_texts, "-"))
 	else:
-		_check("打空时出现 MISS 飘字（%s）" % popup_text, popup_text == "MISS")
+		_check("打空时出现 MISS 飘字（%s）" % str(popup_texts), popup_texts.has("MISS"))
 	var hud_text: String = scene.get_node("BattleHUD/TopBar/Hint").text
 	_check("HUD 说明了开火结果（%s）" % hud_text.substr(0, 40),
 		hud_text.contains("命中") or hud_text.contains("打空"))
@@ -615,6 +616,14 @@ func _test_aim_line_starts_at_peek_cell(scene) -> void:
 	# 取消选中会把本体也取消掉；恢复玩家回合，后面的用例还要用
 	scene._begin_player_turn(actor)
 	scene._sync_unit_positions()
+
+
+## 这一批飘字里有没有以某前缀开头的那条（逐发飘字之后要按批看，不能只看最新一条）。
+func _any_prefix(texts: PackedStringArray, prefix: String) -> bool:
+	for text: String in texts:
+		if text.begins_with(prefix):
+			return true
+	return false
 
 
 func _check(label: String, condition: bool) -> void:

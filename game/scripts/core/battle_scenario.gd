@@ -143,7 +143,7 @@ func make_session() -> BattleSession:
 	session.setup(grid, units, _balance, DeterministicRng.new(_seed))
 	session.begin()
 	# T-103：反应模块的来源 = 角色配置 + 武器定义（A-04），条件闸门用同一个随机流（R-34）
-	_reactions = ReactionRegistry.new().setup(grid, _balance, session.rng, lookup())
+	_reactions = ReactionRegistry.new().setup(grid, _balance, session.rng, lookup(), session.event_sink())
 	if not _reactions.load_all():
 		for reaction_error: String in _reactions.errors:
 			errors.append("反应注册：" + reaction_error)

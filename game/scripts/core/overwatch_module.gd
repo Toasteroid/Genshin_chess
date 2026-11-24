@@ -21,6 +21,8 @@ var grid: GridState
 var balance: CombatBalance
 var rng: DeterministicRng
 var unit_lookup: Callable
+## 事件流（T-106）：监视打出的多发也要逐发跳字，所以模块需要能写事件。
+var events: Array = []
 
 ## 模块关心某个单位被算作敌方的判定（默认按 UnitState.side 不同）。
 var is_hostile: Callable = Callable()
@@ -35,7 +37,8 @@ func _init(
 	p_grid: GridState,
 	p_balance: CombatBalance,
 	p_rng: DeterministicRng,
-	p_unit_lookup: Callable
+	p_unit_lookup: Callable,
+	p_events: Array = []
 ) -> void:
 	shooter = p_shooter
 	weapon = p_weapon
@@ -43,6 +46,7 @@ func _init(
 	balance = p_balance
 	rng = p_rng
 	unit_lookup = p_unit_lookup
+	events = p_events
 	priority = 10
 
 
@@ -136,6 +140,8 @@ class OverwatchAttackAction extends BattleAction:
 				module.rng,
 				false   # 监视射击不触发连击（已确认）
 			)
+			# T-106：逐发事件（监视路径也要逐发跳字）
+			VolleyEvents.emit(result, module.shooter, mover, module.events)
 			# 监视是一次性资源：触发后立刻结束
 			module.shooter.set_on_overwatch(false)
 			module.consume_ap()
