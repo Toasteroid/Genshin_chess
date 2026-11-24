@@ -46,7 +46,8 @@
   "equipment": {
     "main": "bow_01",
     "side": null,
-    "armor": "armor_light_01"
+    "armor": "armor_light_01",
+    "gear": "bandage"
   },
 
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",

@@ -189,6 +189,12 @@ func _apply_attribute_section(section: Dictionary) -> void:
 ## 角色配置声明的回合外行动 id（见 reaction_ids()）。
 var _reaction_ids: Array[String] = []
 
+## 装备授予的技能（T-108）：skill_id -> 授予定义 + 剩余次数。
+## 归属单位状态（「这个角色这场还能不能用绷带」是它自己的资源）。
+var _skill_uses: Dictionary = {}
+var _gear_id: String = ""
+
+
 ## R-10：连击特效欠下的**免费主武器射击**次数（0 = 没有）。
 ## 归属「单位状态」而不是回合/会话：这笔账是「这个单位欠自己一枪」。
 var _pending_combo_shots: int = 0
@@ -206,13 +212,53 @@ func reaction_ids() -> Array[String]:
 	return _reaction_ids
 
 
-func assign_equipment(main_weapon: String, side_weapon: String, armor: String) -> void:
+func assign_equipment(main_weapon: String, side_weapon: String, armor: String, gear: String = "") -> void:
 	_main_weapon_id = main_weapon
 	_side_weapon_id = side_weapon
 	_armor_id = armor
+	_gear_id = gear
 
 
 # ---------------------------------------------------------------- HP
+
+## T-109：护具把 flat / percent / multiply 折进属性（A-09：以「来源」为单位整份登记/整份移除）。
+## 谁给什么由装配层（BattleScenario + EquipmentRegistry）决定；本类只管登记与重算。
+func apply_equipment_modifier(source_id: String, flat: Dictionary, percent: Dictionary,
+		multiply: Dictionary) -> void:
+	attributes.set_modifier(source_id, flat, percent, multiply)
+	reconcile_hp_to_max()
+
+
+## T-108：记录装备授予的技能与剩余次数（grant 来自 data/equipments/*.json 的 grants 段）。
+func grant_skill(skill_id: StringName, grant: Dictionary) -> void:
+	var copy: Dictionary = grant.duplicate(true)
+	copy["uses_max"] = int(grant.get("uses_per_battle", 1))
+	copy["uses_left"] = int(grant.get("uses_per_battle", 1))
+	_skill_uses[skill_id] = copy
+
+
+func skill_grants() -> Dictionary:
+	return _skill_uses
+
+
+## 剩余次数；-1 表示这个技能没被授予 / 无限次。
+func skill_uses_left(skill_id: StringName) -> int:
+	if not _skill_uses.has(skill_id):
+		return -1
+	return int((_skill_uses[skill_id] as Dictionary).get("uses_left", 0))
+
+
+## 用掉一次。没有剩余返回 false（调用方据此拒绝，且不产生副作用）。
+func consume_skill_use(skill_id: StringName) -> bool:
+	if not _skill_uses.has(skill_id):
+		return false
+	var grant: Dictionary = _skill_uses[skill_id]
+	var left: int = int(grant.get("uses_left", 0))
+	if left <= 0:
+		return false
+	grant["uses_left"] = left - 1
+	return true
+
 
 ## R-10：记录一次「欠自己一枪」（连击特效奖励）。不循环触发由调用方用 allow_combo=false 保证。
 func grant_combo_shot() -> void:
@@ -540,6 +586,8 @@ func to_dict() -> Dictionary:
 		"armor": _armor_id,
 		"armor_pierced": _armor_pierced,
 		"pending_combo_shots": _pending_combo_shots,
+		"gear": _gear_id,
+		"skill_uses": _skill_uses.duplicate(true),
 	}
 
 
@@ -581,6 +629,8 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_armor_id = str(data.get("armor", ""))
 	_armor_pierced = float(data.get("armor_pierced", 0.0))
 	_pending_combo_shots = maxi(0, int(data.get("pending_combo_shots", 0)))
+	_gear_id = str(data.get("gear", ""))
+	_skill_uses = (data.get("skill_uses", {}) as Dictionary).duplicate(true)
 	if _armor_pierced > 0.0:
 		attributes.set_modifier("armor_pierce", {AttributeSet.ARMOR: -_armor_pierced}, {}, {})
 	return true

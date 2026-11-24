@@ -1,0 +1,17 @@
+{
+  "_comment": "绷带：特殊装备（slot=gear）。装备后获得「使用绷带」技能：一场战斗限一次。\n治疗量 / 次数 / AP 全部在这里配，代码只按 kind 分发（A-04 / A-27）。",
+  "id": "bandage",
+  "slot": "gear",
+  "label": "绷带",
+  "grants": {
+    "skill": "bandage_aid",
+    "kind": "heal",
+    "label": "使用绷带",
+    "icon": "res://assets/ui/button/bandage_aid.png",
+    "amount": 2,
+    "uses_per_battle": 1,
+    "ap_cost": 1,
+    "ends_turn": false,
+    "deny_when_full": "血量已满，不需要包扎"
+  }
+}

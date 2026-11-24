@@ -20,6 +20,7 @@ enum Kind {
 	DAMAGE_DEALT,
 	SHOT_RESOLVED,
 	HEDIFF_DAMAGE,
+	HEALED,
 	UNIT_DOWNED,
 	UNIT_DIED,
 	UNIT_EVACUATED,
@@ -72,6 +73,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.DAMAGE_DEALT: return "DAMAGE"
 		Kind.SHOT_RESOLVED: return "SHOT"
 		Kind.HEDIFF_DAMAGE: return "HEDIFF_DMG"
+		Kind.HEALED: return "HEAL"
 		Kind.UNIT_DOWNED: return "DOWNED"
 		Kind.UNIT_DIED: return "DIED"
 		Kind.UNIT_EVACUATED: return "EVACUATED"

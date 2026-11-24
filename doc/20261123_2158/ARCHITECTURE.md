@@ -228,20 +228,21 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 目录 | 现状 | 职责 |
 |---|---|---|
 | `scripts/shared/` | 6 个文件 | 零依赖叶子：配置读取、格子类型、双距离度量、**素材声明解析**（`asset_declarations`，kind 只返回字符串）、**条件事实快照 + 上下文**（`condition_facts` / `condition_context`，见 §10） |
-| `scripts/systems/combat/` | 16 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
+| `scripts/systems/combat/` | 18 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
-| `scripts/core/` | 33 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
+| `scripts/core/` | 34 个战斗文件 + 2 个既有文件（`display_settings` / `timeline_runner`） | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 49 个文件 | headless 断言套件（2688 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 50 个文件 | headless 断言套件（2730 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
 | `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
 | `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
 | `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config；每个文件声明 `reactions` |
+| `data/equipments/` | `_index.json` + 每件装备一份 | **装备**（T-109）：`slot=armor` 折属性、`slot=gear` 授予技能；见 §12 |
 | `data/reactions/` | `_index.json` + 每条反应一份 | **反应（回合外行动）定义**（T-103）：插入点 / AP 政策 / 条件；谁能用由角色配置与武器定义共同决定 |
 | `scenes/` | `scenes/ui/*` + `scenes/battle/*` | 战斗场景已落地：`battle_scene_innertest`（玩家可操作，A-28）+ `battle_3v3`（AI 回归演示）+ `tilemap_lab`（手绘实验） |
 | `assets/ui/pawns/` | 运行时 666 个文件（333 png + 333 `.import`，约 2.1 MB）：`preset/` + `game_char_{body,hair,headgear}/` | 六个角色的分层小人素材。**`ALL_CHARACTERS/`（3250 个 raw 素材）与 `Assets.zip` 不入库** —— 它们是烘图用的原始素材源（与 `textures/` 同类），运行时不需要；烘焙口径见 CONVENTIONS §8.5.1 |
@@ -558,3 +559,26 @@ core/condition_facts_builder.gd        （**待 T-103 接入**）UnitState/GridS
 验收：`tests/test_reaction_registry.gd`（32 项）——定义表、授予并集（角色/武器各测一次）、
 未授予时 `can_use` 为 false 且不产出模块、条件闸门（健康不触发 / 掉血触发 / 无条件恒开）、
 AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及从 `skirmish_3v3.json` 装配后的端到端授予。
+
+---
+
+## 12. 装备与「授予技能」（T-109 / T-108）
+
+| 问题 | 现在的答案 |
+|---|---|
+| 装备怎么定义？ | `data/equipments/<id>.json`：`slot` = `armor`（护具）或 `gear`（特殊装备） |
+| 护具怎么生效？ | 装配期 `BattleScenario._apply_equipment()` 调 `UnitState.apply_equipment_modifier(source_id, flat, percent, multiply)` —— 以**来源**整份登记（A-09），属性所有者仍是 `AttributeSet` |
+| 特殊装备怎么生效？ | 同一处调 `UnitState.grant_skill(skill_id, grants)`：场次次数记在单位上（「这场还能不能用绷带」是它自己的资源） |
+| 技能栏怎么知道多了一个技能？ | `SkillCatalog.granted_entries(unit, registry)` 从**单位身上**的 grants 现读；`SkillBar.refresh()` 发现授予集合变了就重建 |
+| 「用了一次就变灰」怎么保证？ | **次数只有 UnitState 一个真相**：`availability_of()` 每次现读 `skill_uses_left()`，不用建按钮时的快照 |
+| 点下去干什么？ | 按 `Entry.kind` 分发（当前只有 `heal`），**不按技能名写死**（A-04） |
+| 治疗打谁？ | **v1 = 自己**（急救）。治疗队友需要新的选目标模式，显式留作后续任务（A-38） |
+| 数值在哪调？ | 全部在 `data/equipments/*.json`（治疗量 / 次数 / AP / 护具加减）；代码只读不写死 |
+
+依赖边：`core/battle_scenario → systems/combat/{equipment_registry, equipment_definition} → shared`；
+`ui/battle/skill_catalog → core/unit_state`（只读次数）。反向边 0，环 0。
+状态所有者：护具修正归 `AttributeSet`，技能次数归 `UnitState`，装备 id 归 `UnitState`。
+
+验收：`tests/test_equipment.gd`（42 项）—— 装备表、护具折算与来源登记、授予与次数、
+技能栏可用性（满血拒绝 / 用完变灰「技能已耗尽：不可用」）、HealAction（+2 夹上限 / 1 AP 不结束回合 /
+拒绝不产生副作用 / 倒地目标不能奶）、次数与装备的存档往返。

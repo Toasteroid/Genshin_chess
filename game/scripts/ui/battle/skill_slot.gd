@@ -14,19 +14,22 @@ const SIZE: int = 50
 var entry_id: StringName = &""
 var entry_label: String = ""
 var missing_task: String = ""
+## 建按钮时的完整条目（刷新可用性要按条目判，不能只按 id）。
+var entry: SkillCatalog.Entry = null
 var _available: bool = false
 var _unavailable_reason: String = ""
 
 
-func configure(entry: SkillCatalog.Entry) -> void:
-	entry_id = entry.id
-	entry_label = entry.label
-	missing_task = entry.missing_task
+func configure(p_entry: SkillCatalog.Entry) -> void:
+	entry = p_entry
+	entry_id = p_entry.id
+	entry_label = p_entry.label
+	missing_task = p_entry.missing_task
 	custom_minimum_size = Vector2(SIZE, SIZE)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tooltip_text = entry.label
-	if ResourceLoader.exists(entry.icon_path):
-		icon = load(entry.icon_path)
+	tooltip_text = p_entry.label
+	if ResourceLoader.exists(p_entry.icon_path):
+		icon = load(p_entry.icon_path)
 		expand_icon = true
 	if not pressed.is_connected(_on_pressed):
 		pressed.connect(_on_pressed)

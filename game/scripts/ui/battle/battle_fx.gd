@@ -16,6 +16,8 @@ const SHIELD_COLOR: Color = Color(0.45, 0.75, 1.0, 1.0)
 const DOWNED_COLOR: Color = Color(0.72, 0.68, 0.66, 1.0)
 const DIED_COLOR: Color = Color(0.75, 0.25, 0.25, 1.0)
 const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
+## 治疗：绿色「+N」（T-108）
+const HEAL_COLOR: Color = Color(0.45, 0.9, 0.5, 1.0)
 
 ## 最多同时存在的飘字数量（多余的直接丢弃，避免刷屏卡顿）
 const MAX_POPUPS: int = 24
@@ -58,6 +60,12 @@ func handle_event(kind: int, amount: float, world_pos: Vector2, text: String = "
 				_spawn("MISS", MISS_COLOR, world_pos)
 				return true
 			return false
+		BattleEvent.Kind.HEALED:
+			# 治疗是「(+)」，与伤害的「(-)」在颜色和符号上都分开，免得看错
+			if amount <= 0.0:
+				return false
+			_spawn("+%d" % int(round(amount)), HEAL_COLOR, world_pos)
+			return true
 		BattleEvent.Kind.HEDIFF_DAMAGE:
 			# 持续伤害（燃烧等）：与武器伤害分开，避免和逐发数字抢同一个位置
 			if amount <= 0.0:

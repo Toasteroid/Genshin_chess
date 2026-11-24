@@ -48,6 +48,8 @@ var _avatars: Dictionary = {}
 var _names: Dictionary = {}
 ## T-103：反应注册表（make_session 时建立，与 session.rng 共用同一条随机流）
 var _reactions: ReactionRegistry = null
+## T-109：装备注册表（装配时建立；护具折算与特殊装备授权都在装配期做）
+var _equipment: EquipmentRegistry = null
 
 
 # ---------------------------------------------------------------- 装配入口
@@ -155,6 +157,31 @@ func reaction_registry() -> ReactionRegistry:
 	return _reactions
 
 
+## 把装备折算进单位：护具 -> 属性修正（A-09 一份来源）；特殊装备 -> 授予技能。
+## 装配期做，运行期不再碰（换装是另一个动作，将来走同样的入口）。
+func _apply_equipment(unit: UnitState, armor_id: String, gear_id: String) -> void:
+	if unit == null or _equipment == null:
+		return
+	if not armor_id.is_empty():
+		var armor: Dictionary = _equipment.armor_modifiers(armor_id)
+		if armor.is_empty():
+			errors.append("护具 %s 未定义（单位 %d）" % [armor_id, unit.unit_id])
+		else:
+			unit.apply_equipment_modifier(
+				str(armor["source_id"]), armor["flat"], armor["percent"], armor["multiply"])
+	if not gear_id.is_empty():
+		var grant: Dictionary = _equipment.grants(gear_id)
+		if grant.is_empty():
+			errors.append("特殊装备 %s 未定义或没有 grants（单位 %d）" % [gear_id, unit.unit_id])
+		else:
+			unit.grant_skill(StringName(str(grant.get("skill", ""))), grant)
+
+
+## 装备注册表（供 UI 查技能图标/文案；装配后可用）。
+func equipment_registry() -> EquipmentRegistry:
+	return _equipment
+
+
 func make_pathfinder() -> BattlePathfinder:
 	var finder: BattlePathfinder = BattlePathfinder.new()
 	finder.setup(grid, occupant_blocks())
@@ -191,6 +218,12 @@ func _build(data: Dictionary) -> void:
 	if _registry == null:
 		errors.append("WeaponRegistry 未提供")
 		return
+
+	# T-109：装备表（护具折算 / 特殊装备授权）。缺表不致命，但要记进 errors。
+	_equipment = EquipmentRegistry.new()
+	if not _equipment.load_all():
+		for equipment_error: String in _equipment.errors:
+			errors.append("装备注册：" + equipment_error)
 
 	grid = GridState.new()
 	grid.set_grid_size(_read_grid_size(data))
@@ -265,7 +298,9 @@ func _apply_units(entries: Array) -> void:
 		var main_id: String = _as_id(entry.get("main_weapon", equipment.get("main", "")))
 		var side_id: String = _as_id(entry.get("side_weapon", equipment.get("side", "")))
 		var armor_id: String = _as_id(entry.get("armor", equipment.get("armor", "")))
-		unit.assign_equipment(main_id, side_id, armor_id)
+		var gear_id: String = _as_id(entry.get("gear", equipment.get("gear", "")))
+		unit.assign_equipment(main_id, side_id, armor_id, gear_id)
+		_apply_equipment(unit, armor_id, gear_id)
 
 		if not main_id.is_empty():
 			var main_state: WeaponState = _make_weapon(main_id, unit_id)

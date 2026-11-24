@@ -218,10 +218,16 @@ func refresh_skill_bar(actor: UnitState) -> void:
 	if actor == null or scenario == null:
 		skill_bar.refresh(null, null, null)
 		return
+	# T-108：装备授予的技能从**单位身上**现读（次数是活的），数据来源是装备注册表
+	var granted: Array[SkillCatalog.Entry] = []
+	var registry: EquipmentRegistry = scenario.equipment_registry()
+	if registry != null:
+		granted = SkillCatalog.granted_entries(actor, registry)
 	skill_bar.refresh(
 		actor,
 		scenario.main_weapon_of(actor.unit_id),
-		scenario.side_weapon_of(actor.unit_id))
+		scenario.side_weapon_of(actor.unit_id),
+		granted)
 
 
 ## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。

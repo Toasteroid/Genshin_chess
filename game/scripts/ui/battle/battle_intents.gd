@@ -177,7 +177,59 @@ func on_skill_pressed(id: StringName) -> void:
 		SkillCatalog.MOVE:
 			host._begin_player_turn(actor)
 		_:
-			push_warning("[Innertest] 技能 %s 未接线" % id)
+			# 装备授予的技能（T-108）：按 **kind** 分发，不按技能 id 写死（A-04）
+			var kind: StringName = granted_kind_of(id)
+			if kind == &"heal":
+				cast_heal(actor, id)
+			elif kind != &"":
+				push_warning("[Innertest] 授予技能 %s 的种类 %s 还没有接线" % [id, kind])
+			else:
+				push_warning("[Innertest] 技能 %s 未接线" % id)
+
+
+## 这个技能 id 是「装备授予」的哪一类（没有 / 未知返回空）。
+## 从技能栏的条目读：条目由 `SkillCatalog.granted_entries()` 从装备数据生成。
+func granted_kind_of(id: StringName) -> StringName:
+	if hud == null or hud.skill_bar == null:
+		return &""
+	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id)
+	if entry == null or not entry.granted:
+		return &""
+	return entry.kind
+
+
+## 治疗类授予技能（绷带）：目标暂定**自己**（急救），数值/次数/AP 全部来自装备数据。
+## 目标选择（治疗队友）需要新的选目标模式，属于后续任务，这里显式标注为已知边界。
+func cast_heal(actor: UnitState, id: StringName) -> void:
+	if actor == null:
+		return
+	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
+	var grant: Dictionary = actor.skill_grants().get(id, {})
+	var amount: int = int((grant as Dictionary).get("amount", 0))
+	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(
+		int((grant as Dictionary).get("ap_cost", 1)),
+		bool((grant as Dictionary).get("ends_turn", false)))
+	var action: HealAction = HealAction.new(
+		actor, actor, amount, id, cost, session.event_sink())
+	var reason: String = action.reject_reason()
+	if not reason.is_empty():
+		hud.set_hud("用不了 %s：%s" % [entry.label if entry != null else id, _heal_reason_text(reason)])
+		print("[Innertest] 治疗被拒：%s" % reason)
+		return
+	do_skill_action(action)
+
+
+func _heal_reason_text(reason: String) -> String:
+	match reason:
+		"no_uses_left":
+			return "技能已耗尽：不可用"
+		"target_full_hp":
+			return "血量已满，不需要包扎"
+		"no_ap":
+			return "AP 不足"
+		"healer_inactive", "target_inactive":
+			return "单位无法行动"
+	return reason
 
 
 ## 把玩家提交的技能行动交给 session，然后推到我方下一个回合。

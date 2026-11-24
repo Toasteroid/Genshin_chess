@@ -34,6 +34,16 @@ class Entry extends RefCounted:
 	var implemented: bool = false
 	## 未实现时指向 TASKS_BATTLE 的任务号（例："UI-20"），点击日志要打出来
 	var missing_task: String = ""
+	## 由装备授予的技能（T-108）才有：种类决定「点下去干什么」，不按技能名写死（A-04）
+	var kind: StringName = &""
+	var granted: bool = false
+	## 一场战斗的使用次数（0 = 不限）。按钮置灰文案由「技能已耗尽：不可用」统一负责
+	var uses_max: int = 0
+	var uses_left: int = 0
+	var ap_cost: int = 1
+	var ends_turn: bool = false
+	## 治疗类技能在满血时的专用拒绝文案（来自配置，不写死在代码里）
+	var deny_when_full: String = ""
 
 
 ## 技能表（顺序就是技能栏从左到右的顺序，见 玩家操控UI.md §1.2）。
@@ -77,6 +87,67 @@ static func implemented_count() -> int:
 		if entry.implemented:
 			n += 1
 	return n
+
+
+## 装备授予的技能（T-108）：从**单位身上**的 grants 现读，次数是活的。
+## 这样「用了一次就变灰」不需要额外同步 —— 次数只有 UnitState 一个真相。
+static func granted_entries(unit: UnitState, registry: EquipmentRegistry) -> Array[Entry]:
+	var out: Array[Entry] = []
+	if unit == null or registry == null:
+		return out
+	var grants: Dictionary = unit.skill_grants()
+	for raw_id: Variant in grants.keys():
+		var grant: Dictionary = grants[raw_id] as Dictionary
+		var entry: Entry = Entry.new()
+		entry.id = StringName(str(raw_id))
+		entry.label = str(grant.get("label", entry.id))
+		entry.icon_path = str(grant.get("icon", ""))
+		entry.implemented = true
+		entry.granted = true
+		entry.kind = StringName(str(grant.get("kind", "")))
+		entry.uses_max = int(grant.get("uses_max", grant.get("uses_per_battle", 0)))
+		entry.uses_left = int(grant.get("uses_left", entry.uses_max))
+		entry.ap_cost = int(grant.get("ap_cost", 1))
+		entry.ends_turn = bool(grant.get("ends_turn", false))
+		entry.deny_when_full = str(grant.get("deny_when_full", ""))
+		out.append(entry)
+	return out
+
+
+## 按「条目」判可用性（装备授予的技能不在静态表里，只能按条目判）。
+## 与 availability(id, ...) 的分工：这里是通用规则（次数 / 满血 / AP），那里是各技能的专属规则。
+static func availability_of(
+	entry: Entry,
+	unit: UnitState,
+	main_weapon: WeaponState,
+	side_weapon: WeaponState
+) -> Dictionary:
+	if entry == null:
+		return _state(false, false, "未知技能")
+	if not entry.implemented:
+		return _state(true, false, "未实现，见 TASKS_BATTLE %s" % entry.missing_task)
+	if unit == null or not unit.is_active():
+		return _state(true, false, "单位无法行动")
+	# A-27 / 用户口径：场次限用的技能用完后按钮灰掉，并且**说清原因**。
+	# 次数只有 UnitState 一个真相 —— 这里**现读**，不能用建按钮时的快照
+	# （否则「用了一次」要等下一次重建技能栏才变灰）。
+	if entry.uses_max > 0:
+		var uses_left_now: int = unit.skill_uses_left(entry.id)
+		if uses_left_now == 0:
+			return _state(true, false, "技能已耗尽：不可用")
+	match entry.kind:
+		&"heal":
+			if unit.get_hp() >= unit.get_max_hp():
+				var deny: String = entry.deny_when_full
+				if deny.is_empty():
+					deny = "血量已满"
+				return _state(true, false, deny)
+			if unit.get_ap() < entry.ap_cost:
+				return _state(true, false, "AP 不足")
+			return _state(true, true, "")
+	if entry.granted:
+		return _state(true, true, "")
+	return availability(entry.id, unit, main_weapon, side_weapon)
 
 
 ## 当前局面下这个技能该不该显示 / 能不能点。

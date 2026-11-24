@@ -11,6 +11,8 @@ signal skill_pressed(id: StringName)
 const SEPARATION: int = 6
 
 var _slots: Dictionary = {}   # StringName -> SkillSlot
+## 当前这一排里「由装备授予」的技能 id（顺序稳定，用来判断要不要重建）
+var _granted_ids: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -21,11 +23,17 @@ func _ready() -> void:
 
 
 ## 按目录建按钮（重复调用是幂等的）。
-func build() -> void:
+## `granted` = 该单位**由装备授予**的技能（T-108），接在通用技能后面。
+func build(granted: Array[SkillCatalog.Entry] = []) -> void:
 	for child: Node in get_children():
 		child.queue_free()
 	_slots.clear()
-	for entry: SkillCatalog.Entry in SkillCatalog.entries():
+	_granted_ids.clear()
+	var entries: Array[SkillCatalog.Entry] = SkillCatalog.entries()
+	for entry: SkillCatalog.Entry in granted:
+		entries.append(entry)
+		_granted_ids.append(entry.id)
+	for entry: SkillCatalog.Entry in entries:
 		var slot: SkillSlot = SkillSlot.new()
 		slot.name = "Skill_%s" % entry.id
 		slot.configure(entry)
@@ -34,16 +42,36 @@ func build() -> void:
 		_slots[entry.id] = slot
 
 
-## 按「当前行动单位 + 它的武器」刷新整排按钮。
-func refresh(unit: UnitState, main_weapon: WeaponState, side_weapon: WeaponState) -> void:
+## 按「当前行动单位 + 它的武器 + 它被授予的技能」刷新整排按钮。
+## 授予集合变了就重建（不同角色装备不同）；次数变化不用重建，可用性每次现算。
+func refresh(
+	unit: UnitState,
+	main_weapon: WeaponState,
+	side_weapon: WeaponState,
+	granted: Array[SkillCatalog.Entry] = []
+) -> void:
+	var wanted: Array[StringName] = []
+	for entry: SkillCatalog.Entry in granted:
+		wanted.append(entry.id)
+	if wanted != _granted_ids:
+		build(granted)
 	for id: StringName in _slots:
 		var slot: SkillSlot = _slots[id]
-		var state: Dictionary = SkillCatalog.availability(id, unit, main_weapon, side_weapon)
+		var state: Dictionary = SkillCatalog.availability_of(
+			slot.entry, unit, main_weapon, side_weapon)
 		slot.set_availability(state["visible"], state["enabled"], state["reason"])
 
 
 func slot_of(id: StringName) -> SkillSlot:
 	return _slots.get(id, null)
+
+
+## 这一排里某个技能 id 对应的条目（通用或授予都可能；没有则 null）。
+func entry_of(id: StringName) -> SkillCatalog.Entry:
+	var slot: SkillSlot = _slots.get(id, null)
+	if slot == null:
+		return null
+	return slot.entry
 
 
 ## 当前可见且可用的技能 id（调试/断言用）。

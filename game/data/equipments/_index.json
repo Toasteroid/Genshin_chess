@@ -1,0 +1,4 @@
+{
+  "_comment": "装备索引（T-109）。每加一件装备：在这里登记 id + 在同类目文件里写定义。见 ARCHITECTURE §12。",
+  "ids": ["armor_light_01", "bandage"]
+}

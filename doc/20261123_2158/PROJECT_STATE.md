@@ -50,13 +50,13 @@
 ### 2.2 硬指标
 
 ```
-测试套件：49 个（全部为 -s 脚本套件）
-断言总数：2688 项，全部通过
+测试套件：50 个（全部为 -s 脚本套件）
+断言总数：2730 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 5 / systems/combat 16 / systems/rng 1 / **systems/conditions 2** / core 33（+ 2 个既有）/ core/ai 6 / ui/battle 38
-测试脚本：49 个（+ tests/support/ 共享辅助）
+战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6 / ui/battle 38
+测试脚本：50 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
-数据文件：27 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / **reactions 2**）+ 1 份 .tres（data/fx/snowflake.tres）
+数据文件：30 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / reactions 2 / **equipments 3**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
 
 > **素材入库口径（2026-11-23 用户裁决「可以入库」）**：运行时必需的分层小人素材已提交
@@ -65,6 +65,11 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **T-109 装备 + T-108 绷带（2026-11-24）**：`data/equipments/*.json`（`slot=armor` 折属性 / `slot=gear` 授予技能）；
+> 护具以「来源」整份登记进 `AttributeSet`（A-09）；绷带授予「使用绷带」（+2HP、一场一次、1 AP 不结束回合）；
+> 技能栏改为「通用 10 项 + 装备授予」，用完按钮灰且文案「技能已耗尽：不可用」（次数从 `UnitState` 现读）；
+> `HealAction` 走先验后扣、拒绝不产生副作用；治疗目标 **v1 = 自己**（A-38）。新套件 `test_equipment`（42 项）。
 >
 > **监视 + 探身门禁修复（2026-11-24，用户实机报）**：`OverwatchModule.can_trigger()` 以前只按监视者真实格子判视线，
 > 而结算会探身 —— 于是「探身后才看得见的格子」永远不开枪。现在门禁直接调 `CombatPeek.resolve_positions()`，
