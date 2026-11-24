@@ -40,6 +40,7 @@ func _initialize() -> void:
 	var decisions: Dictionary = {
 		AiDecision.Kind.ATTACK: 0,
 		AiDecision.Kind.COMBO: 0,
+		AiDecision.Kind.HEAL: 0,
 		AiDecision.Kind.MOVE: 0,
 		AiDecision.Kind.RELOAD: 0,
 		AiDecision.Kind.OVERWATCH: 0,
@@ -103,8 +104,9 @@ func _initialize() -> void:
 	print("结果        : %s" % (session.over_text() if session.is_over() else "未结束"))
 	print("大回合数    : %d" % session.round_number())
 	print("推进步数    : %d" % steps)
-	print("决策统计    : 攻击 %d / 连击 %d / 移动 %d / 换弹 %d / 监视 %d / 结束回合 %d" % [
+	print("决策统计    : 攻击 %d / 连击 %d / 治疗 %d / 移动 %d / 换弹 %d / 监视 %d / 结束回合 %d" % [
 		decisions[AiDecision.Kind.ATTACK], decisions[AiDecision.Kind.COMBO],
+		decisions[AiDecision.Kind.HEAL],
 		decisions[AiDecision.Kind.MOVE],
 		decisions[AiDecision.Kind.RELOAD], decisions[AiDecision.Kind.OVERWATCH],
 		decisions[AiDecision.Kind.END_TURN],

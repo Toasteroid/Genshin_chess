@@ -3,7 +3,7 @@
   "id": "armor_light_01",
   "slot": "armor",
   "label": "轻甲",
-  "flat": { "DEF": 2, "ARMOR": 0 },
-  "percent": {},
+  "flat": {},
+  "percent": { "DEF": 0.10 },
   "multiply": {}
 }

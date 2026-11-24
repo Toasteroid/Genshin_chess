@@ -27,6 +27,12 @@ var safe_from_enemy: float = 8.0
 var approach_scale: float = 1.5
 ## 每走 1 格的成本（省 AP、少走弯路）
 var travel_penalty: float = 0.5
+## T-108 AI 治疗：自己血量低于这个比例就给自己包扎（0.5 = 50%）
+var heal_self_below: float = 0.5
+## 队友血量低于这个比例才值得用掉自己的绷带
+var heal_ally_below: float = 0.5
+## 只救这个距离（切比雪夫格数）内的队友
+var heal_ally_radius: int = 8
 ## T-111：**为了更好射击位置而移动**要高出「原地开火」多少比例才值得走（0.15 = 15%）
 ## 太小会让 AI 为了零点几分的差别反复走位，太大则永远不动（退化成 v1）。
 var reposition_margin: float = 0.15
@@ -44,6 +50,10 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.approach_scale = float(data.get("approach_scale", weights.approach_scale))
 	weights.travel_penalty = float(data.get("travel_penalty", weights.travel_penalty))
 	weights.reposition_margin = float(data.get("reposition_margin", weights.reposition_margin))
+	var heal: Dictionary = data.get("heal", {}) as Dictionary
+	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
+	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
+	weights.heal_ally_radius = int(heal.get("ally_radius", weights.heal_ally_radius))
 	return weights
 
 
@@ -68,4 +78,9 @@ func to_dict() -> Dictionary:
 		"approach_scale": approach_scale,
 		"travel_penalty": travel_penalty,
 		"reposition_margin": reposition_margin,
+		"heal": {
+			"self_hp_ratio_below": heal_self_below,
+			"ally_hp_ratio_below": heal_ally_below,
+			"ally_radius": heal_ally_radius,
+		},
 	}

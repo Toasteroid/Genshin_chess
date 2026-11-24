@@ -107,6 +107,13 @@ func on_click(cell: Vector2i) -> void:
 			if actor_now != null:
 				weapon_now = scenario.main_weapon_of(actor_now.unit_id)
 			try_attack(enemy2, weapon_now)
+		ClickRouter.Pick.HEAL_TARGET:
+			var heal_target: UnitState = scenario.unit_by_id(result.unit_id)
+			cast_heal(session.current_unit(), selection.pending_skill_id, heal_target)
+		ClickRouter.Pick.HEAL_INVALID:
+			# 用户口径：不能治疗敌人 —— 不静默失败，明确告诉玩家该点谁
+			hud.set_hud("不能治疗敌人：请点一个友方单位或自己（点空地取消）")
+			print("[Innertest] 治疗选择被拒：u%d 不是友方" % result.unit_id)
 		ClickRouter.Pick.MOVE_TO:
 			try_move(cell)
 		_:
@@ -180,7 +187,7 @@ func on_skill_pressed(id: StringName) -> void:
 			# 装备授予的技能（T-108）：按 **kind** 分发，不按技能 id 写死（A-04）
 			var kind: StringName = granted_kind_of(id)
 			if kind == &"heal":
-				cast_heal(actor, id)
+				begin_heal_target(actor, id)
 			elif kind != &"":
 				push_warning("[Innertest] 授予技能 %s 的种类 %s 还没有接线" % [id, kind])
 			else:
@@ -198,10 +205,35 @@ func granted_kind_of(id: StringName) -> StringName:
 	return entry.kind
 
 
-## 治疗类授予技能（绷带）：目标暂定**自己**（急救），数值/次数/AP 全部来自装备数据。
-## 目标选择（治疗队友）需要新的选目标模式，属于后续任务，这里显式标注为已知边界。
-func cast_heal(actor: UnitState, id: StringName) -> void:
+## 治疗类授予技能（绷带）：**先选目标**（友方或自己，不能是敌人），再结算。
+## 数值 / 次数 / AP 全部来自装备数据（A-04）。
+func begin_heal_target(actor: UnitState, id: StringName) -> void:
 	if actor == null:
+		return
+	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
+	var label: String = entry.label if entry != null else str(id)
+	# 先做一次「这个技能现在能不能用」的粗判，避免让玩家进到空模式
+	var grant: Dictionary = actor.skill_grants().get(id, {})
+	var amount: int = int((grant as Dictionary).get("amount", 0))
+	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(
+		int((grant as Dictionary).get("ap_cost", 1)),
+		bool((grant as Dictionary).get("ends_turn", false)))
+	if actor.skill_uses_left(id) == 0:
+		hud.set_hud("%s：技能已耗尽：不可用" % label)
+		return
+	if not ApEconomy.can_purchase(actor.get_ap(), cost):
+		hud.set_hud("%s：AP 不足（需要 %d）" % [label, cost.ap])
+		return
+	selection.begin_heal_target(actor.unit_id, id)
+	host.move_range = null
+	hud.set_hud("%s：点一个友方单位或自己完成治疗（点敌人无效，点空地取消）" % label)
+	host._sync_view()
+	print("[Innertest] 进入治疗选择：%s（u%d）" % [str(id), actor.unit_id])
+
+
+## 对指定目标施放治疗（点谁治谁；目标由点击或 AI 决定）。
+func cast_heal(actor: UnitState, id: StringName, target: UnitState) -> void:
+	if actor == null or target == null:
 		return
 	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
 	var grant: Dictionary = actor.skill_grants().get(id, {})
@@ -210,7 +242,7 @@ func cast_heal(actor: UnitState, id: StringName) -> void:
 		int((grant as Dictionary).get("ap_cost", 1)),
 		bool((grant as Dictionary).get("ends_turn", false)))
 	var action: HealAction = HealAction.new(
-		actor, actor, amount, id, cost, session.event_sink())
+		actor, target, amount, id, cost, session.event_sink())
 	var reason: String = action.reject_reason()
 	if not reason.is_empty():
 		hud.set_hud("用不了 %s：%s" % [entry.label if entry != null else id, _heal_reason_text(reason)])

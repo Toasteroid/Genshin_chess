@@ -96,35 +96,68 @@ func _test_cast_for_real(scene) -> void:
 		return
 	# 按 MOTIVE，第一个行动者是敌方 u12 —— 先推进到我方的回合计（这是场景自己的职责）
 	await scene._advance_until_player_turn()
-	var actor: UnitState = scene.session.current_unit()
-	_check("推进到我方回合", actor != null and actor.side == UnitState.Side.PLAYER)
-	if actor == null or actor.side != UnitState.Side.PLAYER:
+	var healer: UnitState = scene.session.current_unit()
+	_check("推进到我方回合", healer != null and healer.side == UnitState.Side.PLAYER)
+	if healer == null or healer.side != UnitState.Side.PLAYER:
 		return
-	actor.grant_skill(SKILL, {"amount": 2, "uses_per_battle": 1, "ap_cost": 1,
+	healer.grant_skill(SKILL, {"amount": 2, "uses_per_battle": 1, "ap_cost": 1,
 		"ends_turn": false, "label": "使用绷带", "kind": "heal",
 		"deny_when_full": "血量已满，不需要包扎"})
-	scene.hud.refresh_skill_bar(actor)
+	scene.hud.refresh_skill_bar(healer)
 	var slot: SkillSlot = scene.skill_bar.slot_of(SKILL)
 	_check("授予后按钮在栏里", slot != null)
 	if slot == null:
 		return
-	if actor.get_hp() >= actor.get_max_hp():
-		actor.apply_damage(3.0)
-		scene.hud.refresh_skill_bar(actor)
-	_check("掉血后按钮可用", slot.is_available())
-	
-	# 没受伤时点下去应当被拒绝（并且不花 AP）
-	var hp_before: int = actor.get_hp()
-	var ap_before: int = actor.get_ap()
-	var uses_before: int = actor.skill_uses_left(SKILL)
-	await scene.intents.cast_heal(actor, SKILL)
-	_check("回复 2 点血（%d -> %d）" % [hp_before, actor.get_hp()], actor.get_hp() == hp_before + 2)
-	_check("只花 1 AP（%d -> %d）" % [ap_before, actor.get_ap()], actor.get_ap() == ap_before - 1)
-	_check("消耗一次（%d -> %d）" % [uses_before, actor.skill_uses_left(SKILL)],
-		actor.skill_uses_left(SKILL) == 0)
-	_check("不结束回合（仍是 u%d）" % actor.unit_id,
-		scene.session.current_unit() != null and scene.session.current_unit().unit_id == actor.unit_id)
-	scene.hud.refresh_skill_bar(actor)
+
+	# 给一个**队友**掉血（这次要验的是治疗队友，不是自疗）
+	var ally: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == healer.side and unit.unit_id != healer.unit_id and unit.is_active():
+			ally = unit
+			break
+	_check("找到一个队友", ally != null)
+	if ally == null:
+		return
+	ally.apply_damage(3.0)
+	scene.hud.refresh_skill_bar(healer)
+	_check("有人受伤后按钮可用", slot.is_available())
+
+	# ① 点技能 -> 进入「选治疗目标」模式
+	scene.intents.on_skill_pressed(SKILL)
+	_check("点绷带后进入选目标模式（%s）" % scene.selection.mode_name(),
+		scene.selection.mode == SelectionState.Mode.HEAL_TARGET)
+	_check("记住了待施放的技能", scene.selection.pending_skill_id == SKILL)
+	_check("技能还没花掉（次数 %d）" % healer.skill_uses_left(SKILL),
+		healer.skill_uses_left(SKILL) == 1)
+
+	# ② 点敌人：不允许，且不改血量
+	var enemy: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side != healer.side and unit.is_active():
+			enemy = unit
+			break
+	if enemy != null:
+		var enemy_hp: int = enemy.get_hp()
+		scene.intents.on_click(scene.grid.get_cell_of(enemy.unit_id))
+		_check("点敌人不会治疗它（HP 不变）", enemy.get_hp() == enemy_hp)
+		_check("提示写清了不能治疗敌人（%s）" % scene.hud_label.text,
+			scene.hud_label.text.contains("不能治疗敌人"))
+
+	# ③ 点队友：真的治疗（走 cast_heal 这条与点击分支相同的路径）
+	var ally_hp: int = ally.get_hp()
+	var ap_before: int = healer.get_ap()
+	await scene.intents.cast_heal(healer, SKILL, ally)
+	_check("队友回了 2 点血（%d -> %d）" % [ally_hp, ally.get_hp()],
+		ally.get_hp() == mini(ally_hp + 2, ally.get_max_hp()))
+	_check("治疗者只花 1 AP（%d -> %d）" % [ap_before, healer.get_ap()],
+		healer.get_ap() == ap_before - 1)
+	_check("消耗一次（剩 %d）" % healer.skill_uses_left(SKILL),
+		healer.skill_uses_left(SKILL) == 0)
+	_check("治完清掉选中状态（%s）" % scene.selection.mode_name(),
+		scene.selection.mode != SelectionState.Mode.HEAL_TARGET)
+
+	# ④ 用完再刷新：灰掉 + 精确文案
+	scene.hud.refresh_skill_bar(healer)
 	_check("用完后置灰", not slot.is_available())
 	_check("用完后的文案是「技能已耗尽：不可用」（%s）" % slot.unavailable_reason(),
 		slot.unavailable_reason() == "技能已耗尽：不可用")

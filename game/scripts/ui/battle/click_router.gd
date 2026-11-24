@@ -17,7 +17,8 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID }
+## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
 ## 判定结果（值对象，便于断言）。
@@ -40,6 +41,21 @@ static func decide(
 		return result
 
 	var occupant_id: int = grid.get_occupant(cell)
+
+	# 治疗选择模式优先级最高：此时点谁就是在挑治疗目标，不是重新选中/开火
+	if selection != null and selection.mode == SelectionState.Mode.HEAL_TARGET:
+		if occupant_id < 0:
+			return result   # 点空地 = 取消（CLEAR）
+		var healer: UnitState = scenario.unit_by_id(selection.selected_unit_id) if scenario != null else null
+		var healer_side: int = healer.side if healer != null else UnitState.Side.PLAYER
+		var heal_target: UnitState = scenario.unit_by_id(occupant_id) if scenario != null else null
+		result.unit_id = occupant_id
+		if SelectionState.can_heal(heal_target, healer_side):
+			result.pick = Pick.HEAL_TARGET
+		else:
+			result.pick = Pick.HEAL_INVALID
+		return result
+
 	if occupant_id >= 0:
 		var unit: UnitState = scenario.unit_by_id(occupant_id) if scenario != null else null
 		if SelectionState.can_select(unit):
@@ -80,4 +96,8 @@ static func pick_name(pick: int) -> String:
 			return "MOVE_TO"
 		Pick.CONFIRM_TARGET:
 			return "CONFIRM_TARGET"
+		Pick.HEAL_TARGET:
+			return "HEAL_TARGET"
+		Pick.HEAL_INVALID:
+			return "HEAL_INVALID"
 	return "UNKNOWN(%d)" % pick

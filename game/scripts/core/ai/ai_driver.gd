@@ -35,9 +35,10 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var targets: Array = _hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 
+	var allies: Array = _allies_of(actor, scenario)
 	var decision: AiDecision = AiBrain.decide(
 		actor, actor_cell, weapon, pathfinder, targets, grid,
-		cell_kind_of, balance, weights
+		cell_kind_of, balance, weights, allies
 	)
 
 	last_submitted = false
@@ -46,6 +47,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = _submit_attack(session, scenario, actor, weapon, targets, decision)
 		AiDecision.Kind.COMBO:
 			last_submitted = _submit_combo(session, scenario, actor, weapon, targets, decision)
+		AiDecision.Kind.HEAL:
+			last_submitted = _submit_heal(session, scenario, actor, decision)
 		AiDecision.Kind.MOVE:
 			last_submitted = _submit_move(session, scenario, pathfinder, actor, decision)
 		AiDecision.Kind.RELOAD:
@@ -94,6 +97,39 @@ func _submit_attack(
 
 
 ## R-10：把欠下的那一枪打出去（0 AP、不结束回合）。
+## 同阵营单位（治疗对象从这里挑）。
+func _allies_of(actor: UnitState, scenario: BattleScenario) -> Array:
+	var out: Array = []
+	for unit: UnitState in scenario.units:
+		if unit.side != actor.side:
+			continue
+		out.append(unit)
+	return out
+
+
+## T-108：用绷带（自己或队友）。数值 / 次数 / AP 全部来自装备数据。
+func _submit_heal(
+	session: BattleSession,
+	scenario: BattleScenario,
+	actor: UnitState,
+	decision: AiDecision
+) -> bool:
+	var target: UnitState = scenario.unit_by_id(decision.target_unit_id)
+	if target == null:
+		return false
+	var skill: Dictionary = AiBrain.heal_skill_of(actor)
+	if skill.is_empty():
+		return false
+	var grant: Dictionary = skill["grant"]
+	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(
+		int(grant.get("ap_cost", 1)), bool(grant.get("ends_turn", false)))
+	var action: HealAction = HealAction.new(
+		actor, target, int(grant.get("amount", 0)), skill["id"], cost, session.event_sink())
+	if not action.reject_reason().is_empty():
+		return false
+	return session.submit(action)
+
+
 func _submit_combo(
 	session: BattleSession,
 	scenario: BattleScenario,

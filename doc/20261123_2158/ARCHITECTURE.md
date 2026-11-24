@@ -235,7 +235,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **38 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 51 个文件 | headless 断言套件（2751 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 52 个文件 | headless 断言套件（2784 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -572,7 +572,7 @@ AP 政策与插入点可被配置覆盖、未知 id 只记错误不崩、以及�
 | 技能栏怎么知道多了一个技能？ | `SkillCatalog.granted_entries(unit, registry)` 从**单位身上**的 grants 现读；`SkillBar.refresh()` 发现授予集合变了就重建 |
 | 「用了一次就变灰」怎么保证？ | **次数只有 UnitState 一个真相**：`availability_of()` 每次现读 `skill_uses_left()`，不用建按钮时的快照 |
 | 点下去干什么？ | 按 `Entry.kind` 分发（当前只有 `heal`），**不按技能名写死**（A-04） |
-| 治疗打谁？ | **v1 = 自己**（急救）。治疗队友需要新的选目标模式，显式留作后续任务（A-38） |
+| 治疗打谁？ | **玩家**：点绷带进入 `HEAL_TARGET` 模式，**点谁治谁**（友方或自己；点敌人无效并给出提示）。**AI**：见 `data/ai/weights.json` 的 `heal` 段（自己 <50% 自救；否则救 8 格内「救不了自己」的残血队友） |
 | 数值在哪调？ | 全部在 `data/equipments/*.json`（治疗量 / 次数 / AP / 护具加减）；代码只读不写死 |
 
 依赖边：`core/battle_scenario → systems/combat/{equipment_registry, equipment_definition} → shared`；

@@ -50,11 +50,11 @@
 ### 2.2 硬指标
 
 ```
-测试套件：51 个（全部为 -s 脚本套件）
-断言总数：2751 项，全部通过
+测试套件：52 个（全部为 -s 脚本套件）
+断言总数：2784 项，全部通过
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
-战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6 / ui/battle 38
-测试脚本：51 个（+ tests/support/ 共享辅助）
+战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
+测试脚本：52 个（+ tests/support/ 共享辅助）
 离线工具：1 个（tools/pawn_tuner.html 小人分层调参页，非运行时、不进游戏包）
 数据文件：30 份 JSON（combat 1 / ai 1 / battles 2 / weapons 5 / hediffs 4 / units 6 / ui 6 / reactions 2 / **equipments 3**）+ 1 份 .tres（data/fx/snowflake.tres）
 ```
@@ -65,6 +65,14 @@
 > 与 `textures/` / `cosplay_appreal/` 同类，运行时不需要（见 CONVENTIONS §8.5.1 烘焙口径）。
 > 同样不入库的还有：`assets/filth`（18 张）、`assets/gas`（1 张）—— 用户 2026-11-22 已定「现在什么都不做」；
 > `assets/scaled/`（只剩 layla 的 18 个中间产物，已无引用）。
+>
+> **治疗目标选择 + AI 用绷带（2026-11-24，用户口径）**：绷带不再默认自疗 ——
+> 玩家点按钮后进入 `SelectionState.Mode.HEAL_TARGET`，**点谁治谁**（友方或自己；点敌人明确提示「不能治疗敌人」）；
+> AI 按 `data/ai/weights.json` 的 `heal` 段行动（自己 <50% 自救；否则救 8 格内「绷带已用掉」的残血队友），
+> 技能按 `kind=heal` 查找（不写死名字）。新套件 `test_heal_targeting`（27 项）+ 场景测试扩到 27 项。
+> 连带：两名敌人（vesna / vodyanitsa）配了绷带，让 AI 治疗路径在 3v3 里真的可触发；
+> 护具改成「DEF +10%」（按百分比平摊，避免低 DEF 单位相对收益过大）。
+> ⚠️ **3v3 演示基线因此变为 `defeat / 回合 3`**（原 victory/9）—— 见下方「关于 3v3 基线的提醒」。
 >
 > **T-109 装备 + T-108 绷带（2026-11-24）**：`data/equipments/*.json`（`slot=armor` 折属性 / `slot=gear` 授予技能）；
 > 护具以「来源」整份登记进 `AttributeSet`（A-09）；绷带授予「使用绷带」（+2HP、一场一次、1 AP 不结束回合）；
@@ -87,6 +95,11 @@
 > `BattleFx` 按发跳数字、打空跳 MISS、逐发之间间隔可配（`shot_popup_seconds`）；`DAMAGE_DEALT` 仍是「整次开火一次受伤事件」（R-08），
 > 但**不再出数字**，避免「三连发 + 一个总数」。监视开火也走同一条逐发链路（以前它一条事件都不发）。
 > 仍未做：连击的「选目标再压一次」挂起流程（R-10 的那一半）。
+>
+> **关于 3v3 演示基线的提醒（2026-11-24 实测）**：`skirmish_3v3` 的胜负对**任何**数值微调都极其敏感 ——
+> 护具从「无加成」改成「DEF +10%」就把结果从 `victory/回合 8` 翻成 `defeat/回合 3`
+> （确定性 RNG 级联：命中率一动，后续所有掷骰序列全变）。所以这个演示**只能当「能跑完、不崩」的回归**，
+> 不能当平衡指标；平衡结论必须等 T-953 用统计口径（多 seed / 期望 TTK）来判。
 >
 > **条件语言底座已就位（2026-11-23，P4-b / ARCHITECTURE §10）**：`shared/condition_facts.gd`（单位事实 21 项）+
 > `shared/condition_context.gd`（**self / source / target 三槽位 + 事件上下文**）+

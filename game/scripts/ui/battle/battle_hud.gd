@@ -227,7 +227,8 @@ func refresh_skill_bar(actor: UnitState) -> void:
 		actor,
 		scenario.main_weapon_of(actor.unit_id),
 		scenario.side_weapon_of(actor.unit_id),
-		granted)
+		granted,
+		scenario.units)
 
 
 ## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。

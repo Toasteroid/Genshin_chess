@@ -14,7 +14,7 @@ extends RefCounted
 ##   点其他/取消 → NONE
 
 
-enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET }
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET }
 
 var mode: int = Mode.NONE
 ## 当前被操作的我方单位；NONE 时为 -1
@@ -23,6 +23,8 @@ var selected_unit_id: int = -1
 var target_unit_id: int = -1
 ## 鼠标悬停格（仅记录，不做判定）
 var hover_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+## HEAL_TARGET 时正在施放的**装备授予技能** id（点目标后用它去构造 HealAction）
+var pending_skill_id: StringName = &""
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -38,6 +40,11 @@ static func can_select(unit: UnitState) -> bool:
 ## 注意 `is_active()` 与 `can_be_targeted()` **目前恰好同值，但语义不同**：
 ## 前者问「能不能行动」，后者问「能不能挨打」。将来出现「蹲伏 / 掩体导致
 ## 不可选中」这类规则时两者会分叉 —— 所以这里坚持用 can_be_targeted()，不要合并。
+## 能否被「选为治疗目标」：**同阵营** 且 能行动（含自己）。敌人永远不行。
+static func can_heal(unit: UnitState, healer_side: int) -> bool:
+	return unit != null and unit.side == healer_side and unit.is_active()
+
+
 static func can_attack(unit: UnitState) -> bool:
 	return unit != null and unit.side != UnitState.Side.PLAYER and unit.can_be_targeted()
 
@@ -77,12 +84,22 @@ func pick_reachable_cell(cell: Vector2i) -> bool:
 	return true
 
 
+## 进入「选择治疗目标」：治疗者锁定、等玩家点一个友方（含自己）。
+## 可行性（次数 / AP / 有没有人需要治疗）由调用方先判，本类只记状态。
+func begin_heal_target(healer_unit_id: int, skill_id: StringName) -> void:
+	selected_unit_id = healer_unit_id
+	target_unit_id = -1
+	pending_skill_id = skill_id
+	mode = Mode.HEAL_TARGET
+
+
 ## 点空处 / 不可达格 / 按 Esc 取消：回到 NONE。
 ## 刻意**不动** `hover_cell` —— 它记的是鼠标位置，与「选中了谁」无关（高亮还要用）。
 func clear() -> void:
 	mode = Mode.NONE
 	selected_unit_id = -1
 	target_unit_id = -1
+	pending_skill_id = &""
 
 
 ## 悬停格只做记录（高亮用），不参与判定。
@@ -107,4 +124,6 @@ func mode_name() -> String:
 			return "ATTACK_TARGET"
 		Mode.MOVE_TARGET:
 			return "MOVE_TARGET"
+		Mode.HEAL_TARGET:
+			return "HEAL_TARGET"
 	return "UNKNOWN(%d)" % mode

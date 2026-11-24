@@ -9,5 +9,13 @@
   "safe_from_enemy": 8,
   "approach_scale": 1.5,
   "travel_penalty": 0.5,
-  "reposition_margin": 0.15
+  "reposition_margin": 0.15,
+
+  "_heal_comment": "T-108 AI 治疗口径：自己低于 self_hp_ratio_below 就地给自己包扎；
+自己健康时才救「自己救不了（没绷带或已用完）」且低于 ally_hp_ratio_below 的 ally_radius 格内队友。",
+  "heal": {
+    "self_hp_ratio_below": 0.5,
+    "ally_hp_ratio_below": 0.5,
+    "ally_radius": 8
+  }
 }

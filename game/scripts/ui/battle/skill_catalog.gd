@@ -120,7 +120,8 @@ static func availability_of(
 	entry: Entry,
 	unit: UnitState,
 	main_weapon: WeaponState,
-	side_weapon: WeaponState
+	side_weapon: WeaponState,
+	allies: Array = []
 ) -> Dictionary:
 	if entry == null:
 		return _state(false, false, "未知技能")
@@ -137,7 +138,8 @@ static func availability_of(
 			return _state(true, false, "技能已耗尽：不可用")
 	match entry.kind:
 		&"heal":
-			if unit.get_hp() >= unit.get_max_hp():
+			# 只要**有人**需要包扎就能点：自己受伤，或者同阵营有存活且未满血的队友
+			if not _any_healable_target(unit, allies):
 				var deny: String = entry.deny_when_full
 				if deny.is_empty():
 					deny = "血量已满"
@@ -228,6 +230,23 @@ static func availability(
 		END_TURN:
 			return _state(true, true, "")
 	return _state(false, false, "未实现")
+
+
+## 是否存在**可治疗**的目标：自己未满血，或同阵营存活单位未满血。
+static func _any_healable_target(unit: UnitState, allies: Array) -> bool:
+	if unit == null:
+		return false
+	if unit.get_hp() < unit.get_max_hp():
+		return true
+	for raw: Variant in allies:
+		var ally: UnitState = raw as UnitState
+		if ally == null or ally.unit_id == unit.unit_id:
+			continue
+		if ally.side != unit.side or not ally.is_active():
+			continue
+		if ally.get_hp() < ally.get_max_hp():
+			return true
+	return false
 
 
 ## 主/副武器里的那把手持近战（没有则 null）。

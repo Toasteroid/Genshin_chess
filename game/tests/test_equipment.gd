@@ -40,7 +40,8 @@ func _test_registry() -> void:
 	_check("装备表加载无错：%s" % str(registry.errors), registry.load_all())
 	var armor: EquipmentDefinition = registry.definition("armor_light_01")
 	_check("护具定义存在且 slot=armor", armor != null and armor.is_armor())
-	_check("护具数值来自数据（DEF +2）", armor != null and int(armor.flat.get("DEF", 0)) == 2)
+	_check("护具数值来自数据（DEF +10%）",
+		armor != null and is_equal_approx(float(armor.percent.get("DEF", 0.0)), 0.10))
 	var gear: EquipmentDefinition = registry.definition("bandage")
 	_check("特殊装备定义存在且 slot=gear", gear != null and gear.is_gear())
 	_check("绷带授予 bandage_aid",
@@ -66,8 +67,8 @@ func _test_armor_fold() -> void:
 		return
 	var base_def: float = layla.attributes.get_base("DEF")
 	var final_def: float = layla.attributes.get_final("DEF")
-	_check("护具的 DEF +2 折进最终值（%s -> %s）" % [str(base_def), str(final_def)],
-		is_equal_approx(final_def, base_def + 2.0))
+	_check("护具的 DEF +10% 折进最终值（%s -> %s）" % [str(base_def), str(final_def)],
+		is_equal_approx(final_def, base_def * 1.10))
 	_check("修正以「来源」为单位登记（equip:armor_light_01）",
 		layla.attributes.has_modifier("equip:armor_light_01"))
 
@@ -84,9 +85,9 @@ func _test_gear_grant() -> void:
 	_check("一场一次（剩余 %d）" % layla.skill_uses_left(&"bandage_aid"),
 		layla.skill_uses_left(&"bandage_aid") == 1)
 	_check("没被授予的技能返回 -1（不限）", layla.skill_uses_left(&"nope") == -1)
-	_check("没有装备绷带的角色不会有这个技能",
-		_unit_by_config(scenario, "vesna") != null \
-		and not (_unit_by_config(scenario, "vesna") as UnitState).skill_grants().has(&"bandage_aid"))
+	_check("没有装备绷带的角色不会有这个技能（linnea 没配绷带）",
+		_unit_by_config(scenario, "linnea") != null \
+		and not (_unit_by_config(scenario, "linnea") as UnitState).skill_grants().has(&"bandage_aid"))
 
 
 # ---------------------------------------------------------------- ④ 技能栏
