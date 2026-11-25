@@ -459,10 +459,16 @@ func _draw_weapon(canvas_item: CanvasItem, tint: Color) -> void:
 	canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0) if _mirrored else Vector2.ONE)
 
 
+## 上一次 draw_into 实际画出的层（按绘制顺序）。
+## 测试/调试用：「某层被漏画」和「层序错了」都能直接断言，不必靠肉眼看截图。
+var last_drawn_layers: Array = []
+
+
 ## 在某个 CanvasItem 的 `_draw()` 里把各层画出来（底 → 顶）。
 ## `tint` 通过每个 draw 调用的 modulate 生效 —— **不能**用 `canvas.modulate`：
 ## 那个属性在 _draw 结束后才参与渲染，画完再改回去等于完全没染色。
 func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
+	last_drawn_layers = []
 	var canvas: Rect2 = canvas_rect()
 	if canvas.size.x <= 0.0:
 		return
@@ -475,6 +481,7 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 	# 背面向镜头时武器在身体后面（用户 2026-11-24）：先画武器，再画身体
 	if weapon_below():
 		_draw_weapon(canvas_item, tint)
+		last_drawn_layers.append(WEAPON_LAYER)
 	for layer: String in active_layers():
 		if layer == WEAPON_LAYER:
 			continue   # 武器由 _draw_weapon 单独画（顺序见 weapon_below）
@@ -489,6 +496,11 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 		var center: Vector2 = canvas.get_center() + Vector2(fit.x * canvas.size.x, fit.y * canvas.size.y)
 		var rect: Rect2 = Rect2(center - size * 0.5, size)
 		canvas_item.draw_texture_rect(texture, rect, false, tint)
+		last_drawn_layers.append(layer)
+	# 正面/侧面：武器压在小人之上（背面已在循环前画过）
+	if not weapon_below():
+		_draw_weapon(canvas_item, tint)
+		last_drawn_layers.append(WEAPON_LAYER)
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

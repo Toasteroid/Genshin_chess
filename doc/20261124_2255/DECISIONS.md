@@ -1233,3 +1233,24 @@ B 的探身/开火会触发 A 的监视打击吗？
 
 **守卫**：`test_ui_battle_pawn_sprite` 74 项（新增 10 项：三方向分层 / 枪口不是中心 / 侧面枪口在右 / 镜像翻左 / rot 带动枪口）；
 `test_pawn_tuner` 28 项（新增 4 项：烘入 weapon_below + 三方向页面状态）。
+
+### A-56 武器参数统一（其余非 AI 角色套用 Layla 那套）+ 「漏画」守卫
+
+**用户要求**：Layla 调好的武器参数（south rot 48.5 / east rot -1.2 / north rot 56.8，sx≈0.56–0.59）
+套用到**所有非 AI 生成衣物的角色**；背面同样压到最下层。
+
+已写入 `data/units/{layla,linnea,sandrone,nicole,vesna}.json`：`weapon_fit` 三方向 + `weapon_below_dirs: ["north"]`
+（vodyanitsa 保留自己那套）。
+
+**顺带修掉的真 bug**：`PawnSprite.draw_into()` 里「正面/侧面最后画武器」的那行调用在当天重构中被删丢，
+只有背面（压底分支）会画武器 —— 所以**所有角色在游戏里都看不到武器**（我此前把头发当成枪，误判为已生效）。
+
+**守卫（这次是真渲染路径）**：`test_ui_battle_pawn_sprite` 新增 `CanvasProbe`（Node2D 子类）在 headless 里
+真的跑一次 `_draw`，断言：
+
+- 朝南：绘制顺序 = body/head/hair/apparel/headgear/**weapon**（武器最后画，且真的画了）；
+- 朝北：绘制顺序 = **weapon**/body/...（武器最先画 = 压在最下层）。
+
+`PawnSprite.last_drawn_layers` 记录实际绘制顺序，供断言；这类「某层根本没画」的 bug 从此不可能静默通过。
+
+**真机复核**：Layla 朝南时弓清晰地横在胸前；朝北时完全被身体遮住。

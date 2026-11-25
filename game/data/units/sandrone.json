@@ -4,11 +4,9 @@
   "id": "sandrone",
   "name": "Sandrone",
   "side_hint": "player",
-
   "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
   "role": "strike",
   "avatar": "Sandrone-strike",
-
   "level1": {
     "HP": 13,
     "SPEED": 5,
@@ -17,39 +15,64 @@
     "WILL": 40,
     "MOTIVE": 130
   },
-
   "level2": {
     "DEF": 11,
-    "SHOOT_DIM": 0.0,
-    "STRIKE_DIM": 0.0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
     "ARMOR": 0,
     "SHIELD": 0,
-    "DMGMUL": 0.0,
+    "DMGMUL": 0,
     "DMGPLUS": 0
   },
-
   "level3": {
     "shield_skill_cap": 45,
     "shield_charges": 0,
     "is_cryo_awake": false
   },
-
   "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
   "pawn": {
     "body": "res://assets/ui/pawns/preset/bodies/naked_female",
     "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
     "apparel": "res://assets/ui/pawns/game_char_body/sandrone_Female",
     "hair": "res://assets/ui/pawns/game_char_hair/sandrone",
-    "headgear": "res://assets/ui/pawns/game_char_headgear/sandroneheadgear"
+    "headgear": "res://assets/ui/pawns/game_char_headgear/sandroneheadgear",
+    "weapon_fit": {
+      "south": {
+        "dx": 0.1342,
+        "dy": 0.1004,
+        "sx": 0.5883,
+        "sy": 0.5883,
+        "rot": 48.5
+      },
+      "east": {
+        "dx": 0.179,
+        "dy": 0.0221,
+        "sx": 0.5631,
+        "sy": 0.5631,
+        "rot": -1.2
+      },
+      "north": {
+        "dx": -0.0402,
+        "dy": 0.0109,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 56.8
+      }
+    },
+    "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+    "weapon_below_dirs": [
+      "north"
+    ],
+    "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
   },
-
   "equipment": {
     "main": "sword_01",
     "side": null,
     "armor": "armor_light_01",
     "gear": "bandage"
   },
-
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
-  "reactions": ["overwatch"]
+  "reactions": [
+    "overwatch"
+  ]
 }

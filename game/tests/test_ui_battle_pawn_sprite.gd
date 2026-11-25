@@ -17,12 +17,27 @@ func _initialize() -> void:
 	_test_layla_layers()
 	_test_weapon_layer()
 	_test_weapon_muzzle_and_order()
+	await _test_weapon_actually_drawn()
 	_test_geometry()
 	_test_facing()
 	_test_fallback()
 	_test_unit_view_integration()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+
+
+## 真跑一遍 draw_into 的探针（CanvasItem 只能在 _draw 里画）。
+## 用途：抓「某一层根本没画」这类 bug —— 2026-11-24 就发生过武器层的绘制调用被删丢。
+class CanvasProbe:
+	extends Node2D
+	var sprite: PawnSprite = null
+	var drawn: Array = []
+	func _draw() -> void:
+		if sprite != null:
+			sprite.draw_into(self)
+			drawn = sprite.last_drawn_layers.duplicate()
 
 
 func _layla_layers() -> Dictionary:
@@ -283,7 +298,8 @@ func _test_weapon_layer() -> void:
 			same = false
 	_check("武器贴图不分朝向（三方向同一个文件）", same)
 	_check("武器贴图路径 = 基础路径 + .png", first.ends_with("assaultrifle.png"))
-	# ② 最上层
+	# ② 最上层（单位数据里 north 是「武器压底」，这里固定朝南再看）
+	sprite.set_facing("south")
 	var active: Array = sprite.active_layers()
 	_check("武器画在最后（最上层）", active.size() > 0 and active[active.size() - 1] == PawnSprite.WEAPON_LAYER)
 	# ③ 锚定头部：改 head 的 dy，武器跟着动同样的量
@@ -340,8 +356,15 @@ func _test_weapon_layer() -> void:
 	with_w.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
 	_check("加武器不改变小人本体外接框",
 		no_w.content_rect().size.is_equal_approx(with_w.content_rect().size))
-	# ⑥ 旋转参数
-	_check("武器默认斜放 -18°", is_equal_approx(with_w.weapon_rotation(), -18.0))
+	# ⑥ 旋转参数（没配 weapon_fit 时才用默认 -18°；配了就以配置为准）
+	var bare_w: PawnSprite = PawnSprite.new()
+	bare_w.setup({
+		"body": layers["body"], "head": layers["head"],
+		"weapon": "res://assets/equipment/weaponranged/assaultrifle",
+	})
+	_check("没配 weapon_fit 时默认斜放 -18°", is_equal_approx(bare_w.weapon_rotation(), -18.0))
+	_check("配了 weapon_fit 时以配置为准（vodyanitsa south 56.5）",
+		not is_equal_approx(with_w.weapon_rotation(), -18.0))
 	with_w.setup({
 		"body": layers["body"], "head": layers["head"],
 		"apparel": layers["apparel"], "hair": layers["hair"],
@@ -402,6 +425,41 @@ func _test_weapon_muzzle_and_order() -> void:
 		"weapon": "res://assets/equipment/weaponranged/assaultrifle",
 		"weapon_fit": {"south": {"rot": 90.0}}})
 	_check("rot 改变会带动枪口旋转", not a.muzzle_point().is_equal_approx(b.muzzle_point()))
+
+
+
+
+## 用户 2026-11-24：武器在游戏里**根本没被画出来**（draw_into 漏了调用）。
+## 这里真的跑一次 _draw，断言实际绘制顺序里包含武器、且顺序正确。
+func _test_weapon_actually_drawn() -> void:
+	var layers: Dictionary = _layla_layers().duplicate(true)
+	var sprite: PawnSprite = PawnSprite.new()
+	sprite.setup(layers)
+	sprite.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	var probe: CanvasProbe = CanvasProbe.new()
+	probe.sprite = sprite
+	get_root().add_child(probe)
+	# 朝南：武器最后画
+	sprite.set_facing("south")
+	probe.drawn = []
+	probe.queue_redraw()
+	await process_frame
+	await process_frame
+	_check("朝南：draw_into 真的画了武器（实际 %s）" % str(probe.drawn),
+		probe.drawn.has(PawnSprite.WEAPON_LAYER))
+	_check("朝南：武器是最后画的",
+		probe.drawn.size() > 0 and probe.drawn[probe.drawn.size() - 1] == PawnSprite.WEAPON_LAYER)
+	_check("朝南：本体 5 层都在绘制顺序里",
+		probe.drawn.size() == 6)
+	# 朝北（数据里 weapon_below_dirs = north）：武器最先画
+	sprite.set_facing("north")
+	probe.drawn = []
+	probe.queue_redraw()
+	await process_frame
+	await process_frame
+	_check("朝北：武器最先画（在最下层，实际 %s）" % str(probe.drawn),
+		probe.drawn.size() > 0 and probe.drawn[0] == PawnSprite.WEAPON_LAYER)
+	probe.queue_free()
 
 
 func _check(label: String, condition: bool) -> void:
