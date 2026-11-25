@@ -57,7 +57,16 @@ function singleItemFromIndex(entry, layer) {
 const tabs = [];
 for (const tab of TABS) {
   const entries = index.assets.filter((a) => a.layer_hint === tab.id);
-  const items = entries.map((entry) => singleItemFromIndex(entry, tab.layer));
+  const items = entries.map((entry) => {
+    const item = singleItemFromIndex(entry, tab.layer);
+    if (tab.id === 'tree') {
+      // Q-1（用户 2026-11-24）：树**逻辑只占 1 格**，树根对齐格心；64×64 只是视觉溢出
+      item.visual = [item.w, item.h];
+      item.w = 1;
+      item.h = 1;
+    }
+    return item;
+  });
   tabs.push({ ...tab, items });
 }
 

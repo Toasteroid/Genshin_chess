@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pagePath = path.join(here, 'map_editor.html');
 const shotPath = path.join(here, '_editor_placed.png');
+const genShotPath = path.join(here, '_editor_generated.png');
+const fixturePath = path.join(here, '..', 'tests', 'fixtures', 'editor_map.json');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 9333 + Math.floor(Math.random() * 200);
 
@@ -158,6 +160,94 @@ await sleep(500);
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 fs.writeFileSync(shotPath, Buffer.from(shot.result.data, 'base64'));
 check('截图已生成', fs.existsSync(shotPath));
+
+
+// ---------------- 区域画笔 + 一键生成 ----------------
+const paintResult = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTool("region");',
+  '  ed.setBiome("forest");',
+  '  ed.setBrush(10);',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  function clickCell(x, y) {',
+  '    var sx = r.left + (x * 32 + 16) - 0, sy = r.top + (y * 32 + 16) - 0;',
+  '    c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: sx, clientY: sy }));',
+  '    window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: sx, clientY: sy }));',
+  '  }',
+  '  for (var i = 0; i < 6; i++) clickCell(6 + i * 3, 8 + i * 2);',
+  '  var painted = 0;',
+  '  for (var k = 0; k < ed.paint.length; k++) if (ed.paint[k] >= 0) painted++;',
+  '  return { painted: painted, tool: true };',
+  '})()',
+].join('\n'));
+check('区域画笔真的涂上了格子（' + paintResult.painted + ' 格）', paintResult.painted > 100);
+
+const genResult = await evaluate('(function () { var r = window.__editor.generateMapFromPainting(); var g = window.__editor.getGenerated(); return { ok: r.ok, regions: r.stats, water: r.water, size: g ? [g.width, g.height] : null }; })()');
+check('一键生成成功', genResult.ok === true && genResult.regions >= 1);
+check('生成结果尺寸与地图一致', genResult.size && genResult.size[0] === 60 && genResult.size[1] === 40);
+
+const statsText = await evaluate('document.getElementById("genStats").textContent');
+check('生成后右侧统计有内容', String(statsText).indexOf('区域') >= 0);
+
+const exportedMap = await evaluate('window.__editor.exportMapJson()');
+check('能导出完整地图 JSON', typeof exportedMap === 'string' && exportedMap.length > 1000);
+const mapJson = JSON.parse(exportedMap);
+check('导出含 size 与 palette', Array.isArray(mapJson.size) && mapJson.size[0] === 60);
+check('导出含 terrain 层 RLE（行数 = 高度）', Array.isArray(mapJson.layers.terrain) && mapJson.layers.terrain.length === 40);
+check('导出含 grass/trees/debris 层', ['grass', 'trees', 'debris'].every((k) => Array.isArray(mapJson.layers[k])));
+check('地形 palette 名字是地图素材名（不是 res 路径）', mapJson.palette.terrain.every((n) => !String(n).startsWith('res://')));
+
+
+// 画湖再生成
+const lakeResult = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTool("lake");',
+  '  ed.setBrush(6);',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  var sx = r.left + (20 * 32 + 16), sy = r.top + (20 * 32 + 16);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: sx, clientY: sy }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: sx, clientY: sy }));',
+  '  var out = ed.generateMapFromPainting();',
+  '  return { ok: out.ok, water: out.water };',
+  '})()',
+].join('\n'));
+check('画湖后生成出水域（' + lakeResult.water + ' 格）', lakeResult.ok === true && lakeResult.water > 0);
+const mapWithLake = await evaluate('window.__editor.exportMapJson()');
+const lakeJson = JSON.parse(mapWithLake);
+const hasWaterTile = (lakeJson.palette.terrain || []).some((n) => String(n).indexOf('water') >= 0 || n === 'ocean');
+check('含湖导出里真的有水贴图（palette: ' + (lakeJson.palette.terrain || []).join(',') + '）', hasWaterTile);
+fs.mkdirSync(path.dirname(fixturePath), { recursive: true });
+fs.writeFileSync(fixturePath, mapWithLake, 'utf8');
+check('已把「含湖」的地图写成 Godot 测试夹具', fs.existsSync(fixturePath));
+await sleep(400);
+const genShot = await send('Page.captureScreenshot', { format: 'png' });
+fs.writeFileSync(genShotPath, Buffer.from(genShot.result.data, 'base64'));
+check('生成后截图已保存', fs.existsSync(genShotPath));
+
+// 清空区域后再生成必须被拒绝（不静默）
+const emptyResult = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTool("erase");',
+  '  ed.setBrush(12);',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  for (var y = 0; y < 40; y += 6) for (var x = 0; x < 60; x += 6) {',
+  '    var sx = r.left + (x * 32 + 16), sy = r.top + (y * 32 + 16);',
+  '    c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: sx, clientY: sy }));',
+  '    window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: sx, clientY: sy }));',
+  '  }',
+  '  var before = window.__editor.getGenerated();',
+  '  var out = ed.generateMapFromPainting();',
+  '  return { ok: out.ok, err: document.getElementById("err").textContent, keptOld: !!before };',
+  '})()',
+].join('\n'));
+check('没有区域时生成被拒绝', emptyResult.ok === false);
+check('拒绝时给出了提示（' + emptyResult.err + '）', String(emptyResult.err).indexOf('先画') >= 0 || String(emptyResult.err).length > 0);
 
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');

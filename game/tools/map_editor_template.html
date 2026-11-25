@@ -32,6 +32,20 @@
   .card .name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .size { font-size: 10.5px; color: var(--muted); }
   #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #row2 { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    background: #171c24; border-bottom: 1px solid var(--line); font-size: 12px; }
+  #row2 .grp { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid var(--line); }
+  #row2 button.on { border-color: var(--accent); background: #1d3350; }
+  #biomes button { padding: 4px 8px; font-size: 11.5px; }
+  #right { width: 236px; min-width: 236px; background: var(--panel); border-left: 1px solid var(--line);
+    padding: 10px 12px; overflow-y: auto; font-size: 12px; }
+  #right h3 { font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+  #right h3:first-child { margin-top: 0; }
+  #right label { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  #right input { width: 92px; padding: 4px 6px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+  #right button { width: 100%; margin-top: 6px; }
+  #genStats { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; white-space: pre-wrap; }
   #bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
     background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; }
   #bar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
@@ -73,7 +87,36 @@
       <button id="btnExport" class="primary">导出 JSON</button>
       <span id="hint">拖动左侧家具到画布，点已放置家具可拖动，右键删除</span>
     </div>
-    <div id="canvasWrap"><canvas id="canvas"></canvas></div>
+    <div id="row2">
+      <div class="grp">
+        <span style="color:#8fa0b8">工具</span>
+        <button id="toolProp" class="on">家具</button>
+        <button id="toolRegion">区域</button>
+        <button id="toolLake">湖</button>
+        <button id="toolErase">橡皮</button>
+      </div>
+      <div class="grp" id="biomes" style="display:none"></div>
+      <div class="grp">
+        <span style="color:#8fa0b8">笔刷</span>
+        <input id="brush" type="number" value="2" min="1" max="12" style="width:56px">
+      </div>
+    </div>
+    <div style="flex:1; display:flex; min-height:0;">
+      <div id="canvasWrap" style="flex:1;"><canvas id="canvas"></canvas></div>
+      <div id="right">
+        <h3>生成参数</h3>
+        <label>种子 <input id="pSeed" type="number" value="20261201"></label>
+        <label>色差阈值 <input id="pColor" type="number" value="60" min="0" max="255"></label>
+        <label>区域抖幅 <input id="pJitter" type="number" value="4" step="0.5" min="0" max="12"></label>
+        <label>湖抖幅 <input id="pLake" type="number" value="2.5" step="0.2" min="0" max="8"></label>
+        <label>浅水宽 <input id="pShallow" type="number" value="2" min="1" max="3"></label>
+        <label>深水宽 <input id="pDeep" type="number" value="2" min="1" max="3"></label>
+        <label>簇最小 <input id="pClusterMin" type="number" value="3" min="1" max="12"></label>
+        <label>簇最大 <input id="pClusterMax" type="number" value="7" min="1" max="20"></label>
+        <button id="btnGenerate" class="primary">用区域生成地图</button>
+        <div id="genStats">先画区域，再点生成</div>
+      </div>
+    </div>
     <div id="status">
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
@@ -85,6 +128,10 @@
 <script>
 /* ===== 素材分类清单（由 sync_editor_assets.mjs 生成，勿手改）===== */
 const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
+/* ===== 地块平均色（由 sync_map_assets.gd 生成）===== */
+const TILE_COLORS = /*BUNDLE_COLORS*/;
+/* ===== 生成算法（由 mapgen.mjs 打包，勿手改）===== */
+/*BUNDLE_MAPGEN*/
 /* ===== 文档模型（由 editor_core.mjs 打包，勿手改）===== */
 /*BUNDLE_CORE*/
 </script>
@@ -114,7 +161,39 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
   let ghostCell = null;
   let panning = null;
 
+  // ---------------- 区域画笔 / 湖 / 生成 ----------------
+  let tool = 'prop';                 // prop | region | lake | erase
+  let biome = 'grassland';
+  let brush = 2;
+  let paint = new Int32Array(doc.width * doc.height).fill(-1);
+  let lakeCells = new Set();
+  let generated = null;
+  let painting = false;
+  const genCanvas = document.createElement('canvas');
+  const BIOME_LABELS = {
+    snow: '雪原', desert: '沙漠', grassland: '草原', jungle: '丛林',
+    forest: '森林', city: '城市', indoor: '室内', water: '水域', ruins: '废墟',
+  };
+  const BIOME_COLORS = {
+    snow: '#dfe9f2', desert: '#d8b878', grassland: '#8fbf6a', jungle: '#5f8f52',
+    forest: '#3f6b3a', city: '#9aa3ad', indoor: '#c9c3b5', water: '#3d7ea6', ruins: '#8a7a63',
+  };
+  const BIOME_IDS = Object.keys(BIOME_LABELS);
+
   const IMG = new Map();
+  // 视觉尺寸：树这种「逻辑 1 格、视觉 2×2」的素材按格心对齐、画满 2×2
+  function drawItemVisual(targetCtx, item, cellX, cellY, size) {
+    const vw = item.visual ? item.visual[0] : item.w;
+    const vh = item.visual ? item.visual[1] : item.h;
+    const offX = (vw - item.w) / 2;
+    const offY = (vh - item.h) / 2;
+    for (const piece of item.pieces) {
+      const [sx, sy] = cellToScreen(cellX + piece.col - offX, cellY + piece.row - offY);
+      const img = imageOf(piece.file);
+      if (img.complete && img.naturalWidth > 0) targetCtx.drawImage(img, sx, sy, size * vw, size * vh);
+    }
+  }
+
   function imageOf(file) {
     if (IMG.has(file)) return IMG.get(file);
     const img = new Image();
@@ -176,13 +255,34 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
     }
     ctx.stroke();
 
+    // 生成出来的地图底图（1 像素 1 格，等比放大）
+    if (generated && genCanvas.width > 0) {
+      const [gx, gy] = cellToScreen(0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = 1;
+      ctx.drawImage(genCanvas, gx, gy, doc.width * size, doc.height * size);
+    }
+
+    // 手画的区域（半透明色块）与湖
+    if (tool === 'region' || tool === 'lake' || tool === 'erase' || painting) {
+      for (let i = 0; i < paint.length; i++) {
+        if (paint[i] < 0) continue;
+        const x = i % doc.width, y = Math.floor(i / doc.width);
+        const [sx, sy] = cellToScreen(x, y);
+        ctx.fillStyle = (BIOME_COLORS[BIOME_IDS[paint[i]]] || '#888') + '55';
+        ctx.fillRect(sx, sy, Math.ceil(size), Math.ceil(size));
+      }
+      ctx.fillStyle = 'rgba(61,126,166,0.45)';
+      for (const i of lakeCells) {
+        const x = i % doc.width, y = Math.floor(i / doc.width);
+        const [sx, sy] = cellToScreen(x, y);
+        ctx.fillRect(sx, sy, Math.ceil(size), Math.ceil(size));
+      }
+    }
+
     // 已放置家具
     for (const prop of doc.props) {
-      for (const piece of prop.item.pieces) {
-        const [sx, sy] = cellToScreen(prop.x + piece.col, prop.y + piece.row);
-        const img = imageOf(piece.file);
-        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
-      }
+      drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
       if (prop === selected) {
         const [sx, sy] = cellToScreen(prop.x, prop.y);
         ctx.strokeStyle = '#4aa3ff';
@@ -197,11 +297,7 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {
       ctx.globalAlpha = 0.65;
-      for (const piece of ghost.pieces) {
-        const [sx, sy] = cellToScreen(gx + piece.col, gy + piece.row);
-        const img = imageOf(piece.file);
-        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
-      }
+      drawItemVisual(ctx, ghost, gx, gy, size);
       ctx.globalAlpha = 1;
       const verdict = doc.canPlace(ghost, gx, gy, moving ? moving.prop.id : -1);
       const [sx, sy] = cellToScreen(gx, gy);
@@ -218,6 +314,106 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
 
     // 状态栏每次都跟着画（否则通过脚本改文档时状态会过期）
     refreshStatus();
+  }
+
+  // ---------------- 画笔 ----------------
+  function paintCellsAt(cell) {
+    const half = Math.floor((brush - 1) / 2);
+    for (let dy = -half; dy <= brush - 1 - half; dy++) {
+      for (let dx = -half; dx <= brush - 1 - half; dx++) {
+        const x = cell.x + dx, y = cell.y + dy;
+        if (x < 0 || y < 0 || x >= doc.width || y >= doc.height) continue;
+        const i = y * doc.width + x;
+        if (tool === 'region') { paint[i] = BIOME_IDS.indexOf(biome); lakeCells.delete(i); }
+        else if (tool === 'lake') { lakeCells.add(i); paint[i] = -1; }
+        else if (tool === 'erase') { paint[i] = -1; lakeCells.delete(i); }
+      }
+    }
+    draw();
+  }
+
+  function hasPainting() {
+    for (let i = 0; i < paint.length; i++) if (paint[i] >= 0) return true;
+    return lakeCells.size > 0;
+  }
+
+  function resetPainting(width, height) {
+    const next = new Int32Array(width * height).fill(-1);
+    for (let y = 0; y < Math.min(height, Math.floor(paint.length / doc.width)); y++) {
+      for (let x = 0; x < Math.min(width, doc.width); x++) {
+        next[y * width + x] = paint[y * doc.width + x];
+      }
+    }
+    paint = next;
+    const kept = new Set();
+    for (const i of lakeCells) {
+      const x = i % doc.width, y = Math.floor(i / doc.width);
+      if (x < width && y < height) kept.add(y * width + x);
+    }
+    lakeCells = kept;
+    generated = null;
+  }
+
+  function renderGenerated(map) {
+    genCanvas.width = map.width;
+    genCanvas.height = map.height;
+    const g = genCanvas.getContext('2d');
+    g.clearRect(0, 0, map.width, map.height);
+    const colorOf = (name) => {
+      const rgb = TILE_COLORS[name];
+      return rgb ? 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')' : '#666';
+    };
+    for (let i = 0; i < map.terrainNames.length; i++) {
+      const name = map.terrainNames[i];
+      if (!name) continue;
+      g.fillStyle = colorOf(name);
+      g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    }
+    g.fillStyle = 'rgba(70,160,95,0.55)';
+    for (const i of map.grass.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    g.fillStyle = 'rgba(160,150,140,0.8)';
+    for (const i of map.debris.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    g.fillStyle = 'rgba(18,70,30,0.95)';
+    for (const i of map.trees.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+  }
+
+  function generateMapFromPainting() {
+    if (!hasPainting()) { say('先画一片区域，再生成地图'); return { ok: false, reason: '没有区域' }; }
+    const grouped = new Map();
+    for (let i = 0; i < paint.length; i++) {
+      if (paint[i] < 0) continue;
+      const id = BIOME_IDS[paint[i]];
+      if (!grouped.has(id)) grouped.set(id, []);
+      grouped.get(id).push(i);
+    }
+    const painted = [...grouped.entries()].map(([id, cells]) => ({ biome: id, cells }));
+    const seed = +document.getElementById('pSeed').value;
+    const options = {
+      colorThreshold: +document.getElementById('pColor').value,
+      paintJitter: +document.getElementById('pJitter').value,
+      lakeJitter: +document.getElementById('pLake').value,
+      waterWidth: [+document.getElementById('pShallow').value, +document.getElementById('pDeep').value],
+      clusterSize: [+document.getElementById('pClusterMin').value, +document.getElementById('pClusterMax').value],
+    };
+    const labelOut = MapGen.paintToLabel(doc.width, doc.height, painted, seed, options);
+    const map = MapGen.generateMap({
+      width: doc.width, height: doc.height, seed,
+      label: labelOut.label, regionBiomes: labelOut.regionBiomes,
+      lakes: lakeCells.size ? [{ cells: [...lakeCells] }] : [],
+      colors: TILE_COLORS, options,
+    });
+    generated = map;
+    renderGenerated(map);
+    const stat = map.layerStats.map((s) => s.biome + ' ' + (s.ratio * 100).toFixed(0) + '%').join('，');
+    let water = 0;
+    for (const v of map.water.ring.cells) if (v >= 0) water++;
+    document.getElementById('genStats').textContent =
+      '区域 ' + map.layerStats.length + ' 块（色差 ' + stat + '）\n'
+      + '草 ' + map.grass.cells.size + '，树 ' + map.trees.cells.size + '，碎石 ' + map.debris.cells.size + '\n'
+      + '水域 ' + water + ' 格（浅 ' + map.water.shallowWidth + ' / 深 ' + map.water.deepWidth + '）';
+    say('已生成：' + map.width + '×' + map.height);
+    draw();
+    return { ok: true, stats: map.layerStats.length, water };
   }
 
   function refreshStatus() {
@@ -269,6 +465,7 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
       const kindText = KIND_LABEL[item.kind] || '';
       meta.innerHTML = '<div class="name">' + title + '</div>'
         + '<div class="size">' + item.w + '×' + item.h + ' 格'
+        + (item.visual ? '（视觉 ' + item.visual[0] + '×' + item.visual[1] + '）' : '')
         + (kindText ? '  ' + kindText : '')
         + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
       card.appendChild(preview);
@@ -292,6 +489,7 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
     mouseCell = screenToCell(px, py);
+    if (painting) { paintCellsAt(mouseCell); refreshStatus(); return; }
     if (dragging) ghostCell = mouseCell;
     if (moving) {
       moving.prop.x = mouseCell.x - moving.offX;
@@ -307,6 +505,12 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
     const py = event.clientY - rect.top;
     const cell = screenToCell(px, py);
     if (event.button === 1) { panning = { x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
+    if (tool !== 'prop') {
+      if (event.button === 2) return;      // 右键在画笔模式下不删东西
+      painting = true;
+      paintCellsAt(cell);
+      return;
+    }
     const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
     if (!prop) { selected = null; draw(); return; }
     if (event.button === 2) {
@@ -323,6 +527,7 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
 
   window.addEventListener('mouseup', (event) => {
     if (panning) { panning = null; return; }
+    if (painting) { painting = false; return; }
     if (dragging) {
       const rect = canvas.getBoundingClientRect();
       const inside = event.clientX >= rect.left && event.clientX <= rect.right
@@ -394,11 +599,55 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
     const w = Math.max(20, Math.min(275, Number(document.getElementById('inW').value)));
     const h = Math.max(20, Math.min(275, Number(document.getElementById('inH').value)));
     const result = doc.resize(w, h);
+    resetPainting(w, h);
     say(result.dropped ? '尺寸已改，移除 ' + result.dropped + ' 件越界家具' : '尺寸已改为 ' + w + '×' + h);
     refreshStatus();
     draw();
   });
+  // ---------------- 工具按钮 ----------------
+  const toolButtons = { prop: 'toolProp', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  function setTool(next) {
+    tool = next;
+    for (const [key, id] of Object.entries(toolButtons)) {
+      document.getElementById(id).classList.toggle('on', key === next);
+    }
+    document.getElementById('biomes').style.display = next === 'region' ? 'flex' : 'none';
+    say('');
+    draw();
+  }
+  for (const [key, id] of Object.entries(toolButtons)) {
+    document.getElementById(id).addEventListener('click', () => setTool(key));
+  }
+  const biomeBar = document.getElementById('biomes');
+  for (const id of BIOME_IDS) {
+    const button = document.createElement('button');
+    button.textContent = BIOME_LABELS[id];
+    button.dataset.biome = id;
+    if (id === biome) button.classList.add('on');
+    button.addEventListener('click', () => {
+      biome = id;
+      for (const el of biomeBar.querySelectorAll('button')) el.classList.toggle('on', el.dataset.biome === id);
+    });
+    biomeBar.appendChild(button);
+  }
+  document.getElementById('brush').addEventListener('input', (event) => {
+    brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
+  });
+  document.getElementById('btnGenerate').addEventListener('click', () => generateMapFromPainting());
+
   document.getElementById('btnExport').addEventListener('click', () => {
+    if (generated) {
+      const exported = MapGen.exportMap(generated, { id: 'editor_' + (+document.getElementById('pSeed').value) });
+      exported.props = doc.exportJson().props;
+      const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'map_' + exported.id + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      say('已导出地图 JSON（' + exported.palette.terrain.length + ' 种地形，' + exported.props.length + ' 件家具）');
+      return;
+    }
     const text = JSON.stringify(doc.exportJson(), null, 2);
     const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
@@ -426,7 +675,16 @@ const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
   draw();
   // 供自动化测试/截图使用
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
-    setTab,
+    setTab, setTool, paintCellsAt, generateMapFromPainting,
+    paint, getGenerated: () => generated,
+    exportMapJson: () => {
+      if (!generated) return null;
+      const out = MapGen.exportMap(generated, { id: 'test' });
+      out.props = doc.exportJson().props;
+      return JSON.stringify(out);
+    },
+    setBiome: (id) => { biome = id; },
+    setBrush: (n) => { brush = n; },
     itemsOf,
     state: () => ({
       props: doc.props.length, zoom,

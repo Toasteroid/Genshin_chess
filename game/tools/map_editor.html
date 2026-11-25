@@ -32,6 +32,20 @@
   .card .name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .size { font-size: 10.5px; color: var(--muted); }
   #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #row2 { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    background: #171c24; border-bottom: 1px solid var(--line); font-size: 12px; }
+  #row2 .grp { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid var(--line); }
+  #row2 button.on { border-color: var(--accent); background: #1d3350; }
+  #biomes button { padding: 4px 8px; font-size: 11.5px; }
+  #right { width: 236px; min-width: 236px; background: var(--panel); border-left: 1px solid var(--line);
+    padding: 10px 12px; overflow-y: auto; font-size: 12px; }
+  #right h3 { font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+  #right h3:first-child { margin-top: 0; }
+  #right label { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  #right input { width: 92px; padding: 4px 6px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+  #right button { width: 100%; margin-top: 6px; }
+  #genStats { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; white-space: pre-wrap; }
   #bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
     background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; }
   #bar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
@@ -73,7 +87,36 @@
       <button id="btnExport" class="primary">导出 JSON</button>
       <span id="hint">拖动左侧家具到画布，点已放置家具可拖动，右键删除</span>
     </div>
-    <div id="canvasWrap"><canvas id="canvas"></canvas></div>
+    <div id="row2">
+      <div class="grp">
+        <span style="color:#8fa0b8">工具</span>
+        <button id="toolProp" class="on">家具</button>
+        <button id="toolRegion">区域</button>
+        <button id="toolLake">湖</button>
+        <button id="toolErase">橡皮</button>
+      </div>
+      <div class="grp" id="biomes" style="display:none"></div>
+      <div class="grp">
+        <span style="color:#8fa0b8">笔刷</span>
+        <input id="brush" type="number" value="2" min="1" max="12" style="width:56px">
+      </div>
+    </div>
+    <div style="flex:1; display:flex; min-height:0;">
+      <div id="canvasWrap" style="flex:1;"><canvas id="canvas"></canvas></div>
+      <div id="right">
+        <h3>生成参数</h3>
+        <label>种子 <input id="pSeed" type="number" value="20261201"></label>
+        <label>色差阈值 <input id="pColor" type="number" value="60" min="0" max="255"></label>
+        <label>区域抖幅 <input id="pJitter" type="number" value="4" step="0.5" min="0" max="12"></label>
+        <label>湖抖幅 <input id="pLake" type="number" value="2.5" step="0.2" min="0" max="8"></label>
+        <label>浅水宽 <input id="pShallow" type="number" value="2" min="1" max="3"></label>
+        <label>深水宽 <input id="pDeep" type="number" value="2" min="1" max="3"></label>
+        <label>簇最小 <input id="pClusterMin" type="number" value="3" min="1" max="12"></label>
+        <label>簇最大 <input id="pClusterMax" type="number" value="7" min="1" max="20"></label>
+        <button id="btnGenerate" class="primary">用区域生成地图</button>
+        <div id="genStats">先画区域，再点生成</div>
+      </div>
+    </div>
     <div id="status">
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
@@ -1340,14 +1383,18 @@ const EDITOR_ASSETS = {
           "dir": "burnedtree",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/burnedtree/burnedtreea.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1356,14 +1403,18 @@ const EDITOR_ASSETS = {
           "dir": "burnedtree",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/burnedtree/burnedtreeb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1372,14 +1423,18 @@ const EDITOR_ASSETS = {
           "dir": "treebirch",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treebirch/treebircha.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1388,14 +1443,18 @@ const EDITOR_ASSETS = {
           "dir": "treebirch_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1404,14 +1463,18 @@ const EDITOR_ASSETS = {
           "dir": "treececropia",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treececropia/treececropiaa.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1420,14 +1483,18 @@ const EDITOR_ASSETS = {
           "dir": "treeoak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak/treeoaka.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1436,14 +1503,18 @@ const EDITOR_ASSETS = {
           "dir": "treeoak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak/treeoakb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1452,14 +1523,18 @@ const EDITOR_ASSETS = {
           "dir": "treeoak_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1468,14 +1543,18 @@ const EDITOR_ASSETS = {
           "dir": "treeoak_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1484,14 +1563,18 @@ const EDITOR_ASSETS = {
           "dir": "treepine",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treepine/treepinea.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1500,14 +1583,18 @@ const EDITOR_ASSETS = {
           "dir": "treepoplar",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treepoplar/treepoplara.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1516,14 +1603,18 @@ const EDITOR_ASSETS = {
           "dir": "treepoplar_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1532,14 +1623,18 @@ const EDITOR_ASSETS = {
           "dir": "treeteak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeteak/treeteaka.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1548,14 +1643,18 @@ const EDITOR_ASSETS = {
           "dir": "treeteak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeteak/treeteakb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         }
       ]
@@ -4890,6 +4989,921 @@ const EDITOR_ASSETS = {
     }
   ]
 };
+/* ===== 地块平均色（由 sync_map_assets.gd 生成）===== */
+const TILE_COLORS = {"aridshrubland":[137,102,71],"borealforest":[100,82,46],"brokenasphalt":[79,76,73],"burnedcarpet":[42,43,42],"burnedwoodfloor":[60,51,43],"carpet":[223,223,223],"concrete":[103,103,103],"desert":[154,122,86],"extremedesert":[158,129,95],"flagstone":[152,151,151],"genericfloortile":[212,212,212],"gravel":[92,74,58],"ice":[155,164,172],"icesheet":[160,159,160],"icesheetocean":[147,147,148],"marsh":[55,62,48],"marshyterrain":[66,67,43],"mossy":[83,67,59],"mud":[75,58,46],"ocean":[60,71,92],"packeddirt":[107,88,73],"pavedtile":[98,98,98],"roughhewnrock":[178,178,178],"roughstone":[176,176,176],"sand":[126,111,92],"smoothstone":[188,188,188],"soil":[94,77,62],"soilrich":[73,59,48],"temperateforest":[118,108,57],"tilestone":[167,168,167],"tropicalrainforest":[101,102,51],"tundra":[131,106,89],"waterdeepramp":[70,78,88],"watershallowramp":[87,96,99],"woodfloor":[85,64,44]};
+/* ===== 生成算法（由 mapgen.mjs 打包，勿手改）===== */
+var MapGen = (function () {
+
+
+function createRng(seed) {
+  let s = seed >>> 0;
+  return function rng() {
+    s |= 0; s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function randInt(rng, min, max) { return min + Math.floor(rng() * (max - min + 1)); }
+function pick(rng, arr) { return arr[randInt(rng, 0, arr.length - 1)]; }
+
+const BIOME_TILES = {
+  snow: ["ice", "icesheet", "icesheetocean", "roughhewnrock", "roughstone", "soil"],
+  desert: ["aridshrubland", "desert", "extremedesert", "tundra", "soil", "brokenasphalt", "sand"],
+  grassland: ["temperateforest", "tropicalrainforest", "borealforest", "soil"],
+  jungle: ["marsh", "marshyterrain", "mossy", "mud", "gravel", "soilrich"],
+  forest: ["marsh", "marshyterrain", "mossy", "mud", "soil", "temperateforest", "tropicalrainforest", "borealforest", "soilrich"],
+  city: ["flagstone", "genericfloortile", "carpet", "concrete", "packeddirt", "pavedtile", "smoothstone", "tilestone"],
+  indoor: ["genericfloortile", "carpet", "tilestone", "woodfloor"],
+  water: ["watershallowramp", "waterdeepramp", "ocean"],
+  ruins: ["woodfloor", "brokenasphalt", "burnedcarpet", "burnedwoodfloor", "gravel"],
+};
+
+const DEFAULT_DENSITY = {
+  grass: { forest: 0.35, jungle: 0.22, grassland: 0.20, snow: 0.04 },
+  trees: { forest: 0.18, jungle: 0.10, grassland: 0.10, snow: 0.01 },
+  debris: { forest: 0.02, jungle: 0.06, grassland: 0.05, snow: 0.03, desert: 0.15, ruins: 0.18 },
+};
+const DEFAULTS = {
+  patchCount: [4, 7],
+  colorThreshold: 60,      // Q-4：平均 RGB 欧氏距离 ≤ 60 算「不明显」
+  colorRatio: 0.5,         // 规格：至少 50% 的邻接满足
+  waterWidth: [1, 3],      // 浅/深各 1~3 格
+  clusterSize: [3, 7],
+  boundaryJitter: 2.5,     // 区域边界抖动幅度（格）
+  retries: 8,
+  densities: DEFAULT_DENSITY,
+};
+
+function makeGrid(width, height, fill = -1) {
+  const cells = new Int32Array(width * height).fill(fill);
+  return { width, height, cells };
+}
+const idx = (g, x, y) => y * g.width + x;
+const inBounds = (g, x, y) => x >= 0 && y >= 0 && x < g.width && y < g.height;
+
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+
+class Heap {
+  constructor() { this.a = []; }
+  push(item, prio) {
+    this.a.push({ item, prio });
+    let i = this.a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.a[p].prio <= this.a[i].prio) break;
+      [this.a[p], this.a[i]] = [this.a[i], this.a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a;
+    const top = a[0];
+    const last = a.pop();
+    if (a.length > 0) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = i * 2 + 1, r = l + 1;
+        let m = i;
+        if (l < a.length && a[l].prio < a[m].prio) m = l;
+        if (r < a.length && a[r].prio < a[m].prio) m = r;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i], a[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+  get size() { return this.a.length; }
+}
+
+function pointInPolygon(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * 区域层：region 定义 [{ id, biome, polygon, kind? }]，返回每格所属 region 下标。
+ * 1) 多边形光栅化；
+ * 2) 未覆盖的格子按「最近区域」补齐（多源 BFS）；
+ * 3) 边界抖动：从各区域的**内部种子**（离多边形边界 ≥ 2 格）出发做 Dijkstra，
+ *    每步带随机代价 → 边界变成不规则折线，但不会出现空洞/重叠（每个格子只被赋一次）。
+ */
+function buildRegions(width, height, regionDefs, seed, opts = {}) {
+  const jitter = opts.boundaryJitter ?? DEFAULTS.boundaryJitter;
+  const rng = createRng(seed);
+  const label = makeGrid(width, height, -1);
+  for (let r = 0; r < regionDefs.length; r++) {
+    const poly = regionDefs[r].polygon;
+    if (!poly || poly.length < 3) continue;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (label.cells[idx(label, x, y)] === -1 && pointInPolygon(x + 0.5, y + 0.5, poly)) {
+          label.cells[idx(label, x, y)] = r;
+        }
+      }
+    }
+  }
+  if (label.cells.every((v) => v === -1)) {
+    for (let r = 0; r < regionDefs.length; r++) {
+      const x0 = Math.floor((r * width) / regionDefs.length);
+      const x1 = Math.floor(((r + 1) * width) / regionDefs.length);
+      for (let y = 0; y < height; y++) for (let x = x0; x < x1; x++) label.cells[idx(label, x, y)] = r;
+    }
+  }
+  const interiorByRegion = new Map();
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const r = label.cells[idx(label, x, y)];
+      if (r < 0) continue;
+      let interior = true;
+      for (let dy = -2; dy <= 2 && interior; dy++) {
+        for (let dx = -2; dx <= 2 && interior; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (!inBounds(label, nx, ny) || label.cells[idx(label, nx, ny)] !== r) interior = false;
+        }
+      }
+      if (interior) {
+        if (!interiorByRegion.has(r)) interiorByRegion.set(r, []);
+        interiorByRegion.get(r).push([x, y]);
+      }
+    }
+  }
+  const seedCells = [];
+  for (const [r, cells] of interiorByRegion) {
+    if (cells.length === 0) continue;
+    const count = Math.max(2, Math.min(cells.length, Math.round(Math.sqrt(cells.length) / 2)));
+    for (let s = 0; s < count; s++) {
+      const [x, y] = cells[randInt(rng, 0, cells.length - 1)];
+      seedCells.push([x, y, r]);
+    }
+  }
+  if (seedCells.length === 0) {
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const r = label.cells[idx(label, x, y)];
+      if (r >= 0) seedCells.push([x, y, r]);
+    }
+  }
+  const out = makeGrid(width, height, -1);
+  const dist = new Float64Array(width * height).fill(Infinity);
+  const heap = new Heap();
+  for (const [x, y, r] of seedCells) {
+    const i = idx(out, x, y);
+    if (dist[i] === 0) continue;
+    dist[i] = 0;
+    out.cells[i] = r;
+    heap.push([x, y, r], 0);
+  }
+  while (heap.size > 0) {
+    const { item } = heap.pop();
+    const [x, y, r] = item;
+    const base = dist[idx(out, x, y)];
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBounds(out, nx, ny)) continue;
+      const ni = idx(out, nx, ny);
+      const cost = 1 + rng() * jitter;
+      const nd = base + cost;
+      if (nd < dist[ni] - 1e-9) {
+        dist[ni] = nd;
+        out.cells[ni] = r;
+        heap.push([nx, ny, r], nd);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * 编辑器用手画笔刷涂出各预置区域（每格一个 biome），这里把它变成带**不规则边界**的 label。
+ *
+ * 为什么不能直接用画笔的格子边界：画笔边界是锯齿状的直角折线，看起来像马赛克。
+ * 做法：
+ *   1) 未涂的格子按最近区域补齐（多源 BFS），保证没有空洞；
+ *   2) 算每格到「异区」的距离 d；
+ *   3) 在 d ≤ 振幅 的窄带里，用低频噪声场位移边界：d + amp*field < 0 → 翻到邻区。
+ * 结果：边界变成有机曲线，仍然每格恰属一个区域。
+ *
+ * @param painted [{ biome, cells: number[] }]（cells 是 y*width+x 的下标）
+ */
+function paintToLabel(width, height, painted, seed, opts = {}) {
+  const amp = opts.paintJitter ?? 4.0;
+  const rng = createRng(seed + 1);
+  const n = width * height;
+  const biomes = [];
+  const label = makeGrid(width, height, -1);
+  for (const entry of painted || []) {
+    const index = biomes.indexOf(entry.biome);
+    const id = index >= 0 ? index : (biomes.push(entry.biome), biomes.length - 1);
+    for (const cellIndex of entry.cells || []) {
+      if (cellIndex >= 0 && cellIndex < n) label.cells[cellIndex] = id;
+    }
+  }
+  if (biomes.length === 0) return { label, regionBiomes: biomes };
+  const queue = [];
+  for (let i = 0; i < n; i++) if (label.cells[i] >= 0) queue.push(i);
+  let head = 0;
+  while (head < queue.length) {
+    const cur = queue[head++];
+    const x = cur % width, y = Math.floor(cur / width);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const ni = ny * width + nx;
+      if (label.cells[ni] >= 0) continue;
+      label.cells[ni] = label.cells[cur];
+      queue.push(ni);
+    }
+  }
+  if (amp <= 0) return { label, regionBiomes: biomes };
+  const dist = new Int32Array(n).fill(-1);
+  const boundary = [];
+  for (let i = 0; i < n; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    let isBoundary = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      if (label.cells[ny * width + nx] !== label.cells[i]) { isBoundary = true; break; }
+    }
+    if (isBoundary) { dist[i] = 1; boundary.push(i); }
+  }
+  let head2 = 0;
+  while (head2 < boundary.length) {
+    const cur = boundary[head2++];
+    const x = cur % width, y = Math.floor(cur / width);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const ni = ny * width + nx;
+      if (dist[ni] >= 0) continue;
+      dist[ni] = dist[cur] + 1;
+      boundary.push(ni);
+    }
+  }
+  const waves = [];
+  for (let k = 0; k < 4; k++) {
+    const base = (Math.PI * 2) / 44;
+    waves.push({
+      ax: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      by: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      phase: rng() * Math.PI * 2,
+    });
+  }
+  const fieldAt = (x, y) => {
+    let s = 0;
+    for (const wv of waves) s += Math.sin(x * wv.ax + y * wv.by + wv.phase);
+    return Math.max(-1, Math.min(1, s / 2.0));
+  };
+  const next = Int32Array.from(label.cells);
+  for (let i = 0; i < n; i++) {
+    const d = dist[i];
+    if (d < 0 || d > amp + 1) continue;
+    const x = i % width, y = Math.floor(i / width);
+    if (d + amp * fieldAt(x + 0.5, y + 0.5) > 0) continue;
+    const tally = new Map();
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const other = label.cells[ny * width + nx];
+        if (other === label.cells[i]) continue;
+        tally.set(other, (tally.get(other) || 0) + 1);
+      }
+    }
+    let best = -1, bestCount = 0;
+    for (const [value, count] of tally) {
+      if (count > bestCount) { best = value; bestCount = count; }
+    }
+    if (best >= 0) next[i] = best;
+  }
+  return { label: { width, height, cells: next }, regionBiomes: biomes };
+}
+
+function carvePatches(width, height, label, regionIndex, area, seed, opts = {}) {
+  const [minP, maxP] = opts.patchCount ?? DEFAULTS.patchCount;
+  const rng = createRng(seed);
+  const patch = makeGrid(width, height, -1);
+  const cells = [];
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (label.cells[idx(label, x, y)] === regionIndex) cells.push([x, y]);
+  }
+  if (cells.length === 0) return patch;
+  let k = randInt(rng, minP, maxP);
+  if (area && cells.length < 40) k = 1;
+  else if (area && cells.length < 160) k = Math.min(k, 2);
+  else if (area && cells.length < 400) k = Math.min(k, 3);
+  k = Math.max(1, Math.min(k, cells.length));
+  const heap = new Heap();
+  const dist = new Float64Array(width * height).fill(Infinity);
+  for (let p = 0; p < k; p++) {
+    const [x, y] = cells[randInt(rng, 0, cells.length - 1)];
+    const i = idx(patch, x, y);
+    if (dist[i] === 0) { p--; continue; }
+    dist[i] = 0;
+    patch.cells[i] = p;
+    heap.push([x, y, p], 0);
+  }
+  while (heap.size > 0) {
+    const { item } = heap.pop();
+    const [x, y, p] = item;
+    const base = dist[idx(patch, x, y)];
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBounds(patch, nx, ny)) continue;
+      if (label.cells[idx(label, nx, ny)] !== regionIndex) continue;
+      const ni = idx(patch, nx, ny);
+      const cost = 1 + rng() * 1.5;
+      const nd = base + cost;
+      if (nd < dist[ni] - 1e-9) {
+        dist[ni] = nd;
+        patch.cells[ni] = p;
+        heap.push([nx, ny, p], nd);
+      }
+    }
+  }
+  return patch;
+}
+
+function colorDistance(a, b) {
+  const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+function patchStats(width, height, label, regionIndex, patch) {
+  const patchOf = new Map();      // cellIndex -> patchId
+  const patches = new Map();      // patchId -> { cells: [], tiles: Set }
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = idx(patch, x, y);
+    const r = label.cells[i];
+    if (r !== regionIndex) continue;
+    const p = patch.cells[i];
+    if (p < 0) continue;
+    patchOf.set(i, p);
+    if (!patches.has(p)) patches.set(p, { cells: [], neighbors: new Set() });
+    patches.get(p).cells.push(i);
+  }
+  for (const [i, p] of patchOf) {
+    const x = i % width, y = Math.floor(i / width);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBounds(patch, nx, ny)) continue;
+      const ni = idx(patch, nx, ny);
+      const q = patchOf.get(ni);
+      if (q !== undefined && q !== p) patches.get(p).neighbors.add(q);
+    }
+  }
+  return { patchOf, patches };
+}
+
+/**
+ * 给一个区域的每个 patch 指定一种地块，尽量满足「≥50% 邻接色差 ≤ 阈值」。
+ * 贪心：按 patch 规模从大到小，选让“与已分配邻居的总色差”最小的地块。
+ */
+function assignRegionTiles(width, height, label, regionIndex, patch, biome, colors, seed, opts = {}) {
+  const threshold = opts.colorThreshold ?? DEFAULTS.colorThreshold;
+  const needRatio = opts.colorRatio ?? DEFAULTS.colorRatio;
+  const rng = createRng(seed);
+  const tiles = BIOME_TILES[biome] || ["soil"];
+  const { cells: cellOf, patches } = patchStats(width, height, label, regionIndex, patch);
+  const order = [...patches.keys()].sort((a, b) => patches.get(b).cells.length - patches.get(a).cells.length);
+  const assigned = new Map();
+  const penalties = [26, 16, 8, 0];
+  let best = null;
+  for (const penalty of penalties) {
+    assigned.clear();
+    const used = new Map();
+    for (const p of order) {
+      const info = patches.get(p);
+      let bestTile = tiles[0], bestScore = Infinity;
+      for (const t of tiles) {
+        let score = 0;
+        for (const q of info.neighbors) {
+          if (!assigned.has(q)) continue;
+          const other = assigned.get(q);
+          score += colorDistance(colors[t] || [128, 128, 128], colors[other] || [128, 128, 128]);
+        }
+        score += (used.get(t) ?? 0) * penalty;
+        score += rng() * 1e-3; // 打散平局
+        if (score < bestScore) { bestScore = score; bestTile = t; }
+      }
+      assigned.set(p, bestTile);
+      used.set(bestTile, (used.get(bestTile) ?? 0) + 1);
+    }
+    const stats = measureAdjacency(width, height, label, regionIndex, patch, assigned, colors, threshold);
+    if (best === null || stats.ratio > best.ratio) best = { ...stats, assigned: new Map(assigned) };
+    if (stats.ratio >= needRatio) break;
+  }
+  const finalAssigned = best.assigned;
+  const pairCount = best.pairCount, goodPairCount = best.goodPairCount, ratio = best.ratio;
+  return { assigned: finalAssigned, tileOfPatch: finalAssigned, pairCount, goodPairCount, ratio };
+}
+
+function measureAdjacency(width, height, label, regionIndex, patch, assigned, colors, threshold) {
+  let pairs = 0, good = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = idx(patch, x, y);
+    if (label.cells[i] !== regionIndex) continue;
+    const p = patch.cells[i];
+    if (p < 0) continue;
+    const tileP = assigned.get(p);
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBounds(patch, nx, ny)) continue;
+      const ni = idx(patch, nx, ny);
+      if (label.cells[ni] !== regionIndex) continue;
+      const q = patch.cells[ni];
+      if (q < 0 || q === p) continue;
+      const tileQ = assigned.get(q);
+      if (!tileP || !tileQ) continue;
+      pairs++;
+      if (colorDistance(colors[tileP] || [128, 128, 128], colors[tileQ] || [128, 128, 128]) <= threshold) good++;
+    }
+  }
+  return { pairCount: pairs, goodPairCount: good, ratio: pairs === 0 ? 1 : good / pairs };
+}
+
+/**
+ * 只处理 water 区域/湖泊：从陆地边界向内按距离分层。
+ * 顺序：陆地 → 浅水(w1) → 深水(w2) → 海洋；放不下就停在当前层（Q-6b）。
+ */
+function carveWater(width, height, waterMask, seed, opts = {}) {
+  const [minW, maxW] = opts.waterWidth ?? DEFAULTS.waterWidth;
+  const rng = createRng(seed);
+  const w1 = randInt(rng, minW, maxW);
+  const w2 = randInt(rng, minW, maxW);
+  const out = makeGrid(width, height, -1); // 0 浅 1 深 2 海洋
+  const dist = new Int32Array(width * height).fill(0);
+  const queue = [];
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (waterMask.cells[idx(waterMask, x, y)] < 0) { dist[idx(waterMask, x, y)] = 0; queue.push([x, y]); }
+  }
+  let head = 0;
+  while (head < queue.length) {
+    const [x, y] = queue[head++];
+    const d = dist[idx(waterMask, x, y)];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBounds(waterMask, nx, ny)) continue;
+      const ni = idx(waterMask, nx, ny);
+      if (waterMask.cells[ni] < 0) continue;
+      if (dist[ni] !== 0) continue;
+      dist[ni] = d + 1;
+      queue.push([nx, ny]);
+    }
+  }
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = idx(waterMask, x, y);
+    if (waterMask.cells[i] < 0) continue;
+    const d = dist[i];
+    if (d <= w1) out.cells[i] = 0;
+    else if (d <= w1 + w2) out.cells[i] = 1;
+    else out.cells[i] = 2;
+  }
+  return { ring: out, dist, shallowWidth: w1, deepWidth: w2 };
+}
+
+function distToPolygonEdge(px, py, poly) {
+  let best = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const ax = poly[j][0], ay = poly[j][1];
+    const bx = poly[i][0], by = poly[i][1];
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    const cx = ax + t * dx, cy = ay + t * dy;
+    best = Math.min(best, Math.hypot(px - cx, py - cy));
+  }
+  return best;
+}
+
+/**
+ * 湖泊列表 → 水 mask。**边界必须抖动**（用户 2026-11-24：现实里的湖不可能是多边形）。
+ * 做法：
+ *   1) 多边形光栅化（意向形状）；
+ *   2) 在边界两侧 jitter 格内按「离岸越近越容易翻转」的种子随机决定归属；
+ *   3) 填内部空洞（湖里不能有孤岛坑）；
+ *   4) 只保留最大连通水体（去掉抖出来的孤立水洼）。
+ * opts.lakeJitter === 0 时退回精确多边形（只给"环带规则"这类单元测试用）。
+ */
+function lakesToMask(width, height, lakeDefs, seed = 1, opts = {}) {
+  const jitter = opts.lakeJitter ?? 1.6;
+  const mask = makeGrid(width, height, -1);
+  let lakeIndex = 0;
+  for (const lake of lakeDefs || []) {
+    const poly = lake.polygon;
+    if (!poly || poly.length < 3) continue;
+    const rng = createRng(seed + 7000 + lakeIndex * 131);
+    lakeIndex++;
+    const inside = new Uint8Array(width * height);
+    const outsideDist = new Float32Array(width * height).fill(Infinity);
+    const insideDist = new Float32Array(width * height).fill(Infinity);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const cx = x + 0.5, cy = y + 0.5;
+      const isIn = pointInPolygon(cx, cy, poly);
+      const d = distToPolygonEdge(cx, cy, poly);
+      const i = y * width + x;
+      if (isIn) { inside[i] = 1; insideDist[i] = d; } else { outsideDist[i] = d; }
+    }
+    const body = new Uint8Array(width * height);
+    let area0 = 0;
+    for (let i = 0; i < inside.length; i++) area0 += inside[i];
+    const radius = Math.sqrt(area0 / Math.PI);
+    const amp = jitter <= 0 ? 0 : jitter + Math.min(3.5, radius / 8);
+    const baseFreq = (Math.PI * 2) / Math.max(14, radius * 2.4);
+    const waves = [];
+    for (let k = 0; k < 4; k++) {
+      const f1 = baseFreq * (0.55 + rng() * 0.9);
+      const f2 = baseFreq * (0.55 + rng() * 0.9);
+      waves.push({
+        ax: f1 * (rng() < 0.5 ? -1 : 1),
+        by: f2 * (rng() < 0.5 ? -1 : 1),
+        phase: rng() * Math.PI * 2,
+      });
+    }
+    const fieldAt = (x, y) => {
+      let s = 0;
+      for (const wv of waves) s += Math.sin(x * wv.ax + y * wv.by + wv.phase);
+      return Math.max(-1, Math.min(1, s / 2.0));
+    };
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!inside[i] && outsideDist[i] > jitter + 4) continue;   // 远处不受影响
+      if (inside[i] && insideDist[i] > amp + 2) { body[i] = 1; continue; }  // 湖心一定保留
+      const sd = (inside[i] ? insideDist[i] : -outsideDist[i]) + amp * fieldAt(x + 0.5, y + 0.5);
+      body[i] = sd > 0 ? 1 : 0;
+    }
+    if (jitter > 0) {
+      _fillHoles(body, width, height);
+      _keepLargestComponent(body, width, height);
+    }
+    let count = 0;
+    for (let i = 0; i < body.length; i++) count += body[i];
+    if (count === 0) {
+      for (let i = 0; i < body.length; i++) body[i] = inside[i];
+    }
+    for (let i = 0; i < body.length; i++) if (body[i]) mask.cells[i] = 1;
+  }
+  return mask;
+}
+
+/**
+ * 手画笔刷的湖 → 水 mask。思路与 lakesToMask 相同（噪声场位移边界、填洞、只留最大连通体），
+ * 只是输入是「格子集合」而不是多边形。
+ */
+function paintedLakeMask(width, height, cellSets, seed = 1, opts = {}) {
+  const jitter = opts.lakeJitter ?? 1.6;
+  const body = new Uint8Array(width * height);
+  for (const cells of cellSets || []) for (const i of cells || []) {
+    if (i >= 0 && i < body.length) body[i] = 1;
+  }
+  if (jitter > 0) {
+    _displaceMask(body, width, height, seed + 9000, jitter);
+    _fillHoles(body, width, height);
+    _keepLargestComponent(body, width, height);
+  }
+  const mask = makeGrid(width, height, -1);
+  for (let i = 0; i < body.length; i++) if (body[i]) mask.cells[i] = 1;
+  return mask;
+}
+
+function _displaceMask(body, width, height, seed, amp) {
+  const rng = createRng(seed);
+  const n = width * height;
+  const insideDist = new Int32Array(n).fill(-1);
+  const outsideDist = new Int32Array(n).fill(-1);
+  const insideQueue = [];
+  const outsideQueue = [];
+  for (let i = 0; i < n; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    let edge = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) { edge = true; break; }
+      if (body[ny * width + nx] !== body[i]) { edge = true; break; }
+    }
+    if (edge) {
+      if (body[i]) { insideDist[i] = 1; insideQueue.push(i); }
+      else { outsideDist[i] = 1; outsideQueue.push(i); }
+    }
+  }
+  const spread = (dist, queue, want) => {
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const ni = ny * width + nx;
+        if (dist[ni] >= 0) continue;
+        if (body[ni] !== want) continue;
+        dist[ni] = dist[cur] + 1;
+        queue.push(ni);
+      }
+    }
+  };
+  spread(insideDist, insideQueue, 1);
+  spread(outsideDist, outsideQueue, 0);
+  const waves = [];
+  for (let k = 0; k < 4; k++) {
+    const base = (Math.PI * 2) / 44;
+    waves.push({
+      ax: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      by: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      phase: rng() * Math.PI * 2,
+    });
+  }
+  const fieldAt = (x, y) => {
+    let s = 0;
+    for (const wv of waves) s += Math.sin(x * wv.ax + y * wv.by + wv.phase);
+    return Math.max(-1, Math.min(1, s / 2.0));
+  };
+  const next = Uint8Array.from(body);
+  for (let i = 0; i < n; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    const dIn = insideDist[i] > 0 ? insideDist[i] : Infinity;
+    const dOut = outsideDist[i] > 0 ? outsideDist[i] : Infinity;
+    if (Math.min(dIn, dOut) > amp + 1) continue;
+    const sd = body[i] ? dIn : -dOut;
+    next[i] = (sd + amp * fieldAt(x + 0.5, y + 0.5)) > 0 ? 1 : 0;
+  }
+  for (let i = 0; i < n; i++) body[i] = next[i];
+}
+
+function _fillHoles(body, width, height) {
+  const reach = new Uint8Array(body.length);
+  const queue = [];
+  for (let x = 0; x < width; x++) { queue.push([x, 0], [x, height - 1]); }
+  for (let y = 0; y < height; y++) { queue.push([0, y], [width - 1, y]); }
+  while (queue.length) {
+    const [x, y] = queue.pop();
+    if (x < 0 || y < 0 || x >= width || y >= height) continue;
+    const i = y * width + x;
+    if (reach[i] || body[i]) continue;
+    reach[i] = 1;
+    queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  for (let i = 0; i < body.length; i++) if (!body[i] && !reach[i]) body[i] = 1;
+}
+
+function _keepLargestComponent(body, width, height) {
+  const seen = new Uint8Array(body.length);
+  let best = -1, bestSize = 0;
+  const comps = [];
+  for (let start = 0; start < body.length; start++) {
+    if (!body[start] || seen[start]) continue;
+    const queue = [start];
+    seen[start] = 1;
+    const cells = [];
+    while (queue.length) {
+      const cur = queue.pop();
+      cells.push(cur);
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const ni = ny * width + nx;
+        if (body[ni] && !seen[ni]) { seen[ni] = 1; queue.push(ni); }
+      }
+    }
+    comps.push(cells);
+    if (cells.length > bestSize) { bestSize = cells.length; best = comps.length - 1; }
+  }
+  if (best < 0) return;
+  for (let c = 0; c < comps.length; c++) {
+    if (c === best) continue;
+    for (const i of comps[c]) body[i] = 0;
+  }
+}
+
+/**
+ * 簇状散布：只在 allowedBiomes 的地块上、密度 = density[biome]、簇大小 ∈ clusterSize。
+ * 返回 Set<cellIndex>。
+ */
+function scatterCluster(width, height, label, regionBiomes, allowedBiomes, density, seed, opts = {}) {
+  const [minC, maxC] = opts.clusterSize ?? DEFAULTS.clusterSize;
+  const rng = createRng(seed);
+  const out = new Set();
+  const clusterSizes = [];   // 每个**创建出来的**簇的格数（测试用它断言 3~7）
+  const allowed = new Set(allowedBiomes);
+  const candidates = new Map(); // biome -> cells
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = idx(label, x, y);
+    const r = label.cells[i];
+    if (r < 0) continue;
+    const biome = regionBiomes[r];
+    if (!allowed.has(biome)) continue;
+    if (!candidates.has(biome)) candidates.set(biome, []);
+    candidates.get(biome).push(i);
+  }
+  for (const [biome, cells] of candidates) {
+    const d = density[biome] ?? 0;
+    if (d <= 0) continue;
+    const targetClusters = Math.max(1, Math.round((cells.length * d) / 5));
+    const shuffled = cells.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = randInt(rng, 0, i);
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    let made = 0;
+    for (const start of shuffled) {
+      if (made >= targetClusters) break;
+      if (out.has(start)) continue;
+      const size = randInt(rng, minC, maxC);
+      const cluster = [];
+      const queue = [start];
+      out.add(start);
+      cluster.push(start);
+      while (queue.length > 0 && cluster.length < size) {
+        const cur = queue.shift();
+        const cx = cur % width, cy = Math.floor(cur / width);
+        const dirs = DIRS.slice();
+        for (let i = dirs.length - 1; i > 0; i--) {
+          const j = randInt(rng, 0, i);
+          [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+        }
+        for (const [dx, dy] of dirs) {
+          const nx = cx + dx, ny = cy + dy;
+          if (!inBounds(label, nx, ny)) continue;
+          const ni = idx(label, nx, ny);
+          if (out.has(ni)) continue;
+          const biomeAt = regionBiomes[label.cells[ni]];
+          if (!allowed.has(biomeAt)) continue;
+          out.add(ni);
+          cluster.push(ni);
+          queue.push(ni);
+          if (cluster.length >= size) break;
+        }
+      }
+      if (cluster.length < minC) {
+        for (const ci of cluster) out.delete(ci);
+      } else {
+        made++;
+        clusterSizes.push(cluster.length);
+      }
+    }
+  }
+  return { cells: out, clusterSizes };
+}
+
+/** 二维层（每格一个 palette 下标，-1 空）→ RLE。每行 [count, value] 对。 */
+function rleEncode(width, height, cells) {
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    const row = [];
+    let last = null, count = 0;
+    for (let x = 0; x < width; x++) {
+      const v = cells[y * width + x];
+      if (last === null) { last = v; count = 1; continue; }
+      if (v === last) { count++; continue; }
+      row.push([count, last]);
+      last = v; count = 1;
+    }
+    if (last !== null) row.push([count, last]);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function rleDecode(width, height, rows) {
+  const cells = new Int32Array(width * height);
+  let i = 0;
+  for (let y = 0; y < height; y++) {
+    for (const [count, value] of rows[y]) {
+      for (let k = 0; k < count; k++) cells[i++] = value;
+    }
+  }
+  return cells;
+}
+
+function generateMap(spec) {
+  const width = spec.width;
+  const height = spec.height;
+  const seed = spec.seed ?? 1;
+  const opts = { ...DEFAULTS, ...(spec.options || {}) };
+  const colorTable = spec.colors || {};
+  const label = spec.label || buildRegions(width, height, spec.regions || [], seed + 1, opts);
+  const regionBiomes = (spec.regionBiomes || (spec.regions || []).map((r) => r.biome || "grassland"));
+  const terrain = makeGrid(width, height, -1);
+  const terrainNames = new Array(width * height).fill(null);
+  const layerStats = [];
+  for (let r = 0; r < regionBiomes.length; r++) {
+    const biome = regionBiomes[r];
+    if (biome === "water") continue; // 水系单独处理
+    let area = 0;
+    for (let i = 0; i < label.cells.length; i++) if (label.cells[i] === r) area++;
+    if (area === 0) continue;
+    const patch = carvePatches(width, height, label, r, area, seed + 100 + r, opts);
+    const result = assignRegionTiles(width, height, label, r, patch, biome, colorTable, seed + 200 + r, opts);
+    for (let i = 0; i < label.cells.length; i++) {
+      if (label.cells[i] !== r) continue;
+      const p = patch.cells[i];
+      if (p < 0) continue;
+      terrain.cells[i] = p;
+      terrainNames[i] = result.assigned.get(p) ?? null;
+    }
+    layerStats.push({ region: r, biome, area, ratio: result.ratio, pairs: result.pairCount, good: result.goodPairCount });
+  }
+  const waterRegions = (spec.regions || []).map((r, i) => [r, i]).filter(([r]) => r.biome === "water");
+  let waterMask = makeGrid(width, height, -1);
+  for (const [r, i] of waterRegions) {
+    for (let c = 0; c < label.cells.length; c++) if (label.cells[c] === i) waterMask.cells[c] = 1;
+  }
+  const allLakes = spec.lakes || [];
+  const polyLakes = allLakes.filter((lake) => Array.isArray(lake.polygon));
+  const cellLakes = allLakes.filter((lake) => Array.isArray(lake.cells));
+  let lakeMask = lakesToMask(width, height, polyLakes, seed, opts);
+  if (cellLakes.length) {
+    const painted = paintedLakeMask(width, height, cellLakes.map((lake) => lake.cells), seed, opts);
+    for (let c = 0; c < lakeMask.cells.length; c++) if (painted.cells[c] >= 0) lakeMask.cells[c] = 1;
+  }
+  for (let c = 0; c < waterMask.cells.length; c++) if (lakeMask.cells[c] >= 0) waterMask.cells[c] = 1;
+  const water = carveWater(width, height, waterMask, seed + 300, opts);
+  const waterNames = ["watershallowramp", "waterdeepramp", "ocean"];
+  for (let i = 0; i < water.ring.cells.length; i++) {
+    if (water.ring.cells[i] >= 0) terrainNames[i] = waterNames[water.ring.cells[i]];
+  }
+  const grass = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.grass, seed + 400, opts);
+  const trees = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.trees, seed + 500, opts);
+  const debris = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow", "desert", "ruins"], opts.densities.debris, seed + 600, opts);
+  for (const layer of [grass, trees, debris]) {
+    for (const i of [...layer.cells]) if (waterMask.cells[i] >= 0) layer.cells.delete(i);
+  }
+  return { width, height, seed, label, regionBiomes, terrain, terrainNames, water, grass, trees, debris, layerStats,
+    options: { colorThreshold: opts.colorThreshold, colorRatio: opts.colorRatio, waterWidth: opts.waterWidth, clusterSize: opts.clusterSize } };
+}
+
+/**
+ * 把 generateMap 的结果导出成可被 Godot 导入的地图 JSON（任务清单 §6 的 v1 草案）。
+ * 每层独立 palette；每格存 palette 下标（-1 = 空）。RLE 后体积可控。
+ */
+function exportMap(map, meta = {}) {
+  const { width, height } = map;
+  const palettes = {
+    terrain: [],
+    grass: ["res://assets/ui/plant/grass/grassa.png"],
+    trees: ["res://assets/ui/plant/treeoak/treeoaka.png"],
+    debris: [
+      "res://assets/ui/debris/debrisstone_a.png",
+      "res://assets/ui/debris/debrisstone_b.png",
+      "res://assets/ui/debris/debrisstone_c.png",
+    ],
+  };
+  const terrainIndex = new Map();
+  const terrainCells = new Int32Array(width * height).fill(-1);
+  for (let i = 0; i < terrainCells.length; i++) {
+    const name = map.terrainNames[i];
+    if (!name) continue;
+    if (!terrainIndex.has(name)) {
+      terrainIndex.set(name, palettes.terrain.length);
+      palettes.terrain.push(name);
+    }
+    terrainCells[i] = terrainIndex.get(name);
+  }
+  const rng = createRng((map.seed ?? 1) + 900);
+  const flagGrid = (set) => {
+    const g = new Int32Array(width * height).fill(-1);
+    for (const i of set) g[i] = 0;
+    return g;
+  };
+  const debrisGrid = new Int32Array(width * height).fill(-1);
+  for (const i of map.debris.cells) debrisGrid[i] = randInt(rng, 0, 2);
+  const layers = {
+    terrain: rleEncode(width, height, terrainCells),
+    grass: rleEncode(width, height, flagGrid(map.grass.cells)),
+    trees: rleEncode(width, height, flagGrid(map.trees.cells)),
+    debris: rleEncode(width, height, debrisGrid),
+  };
+  return {
+    id: meta.id ?? "generated",
+    version: 1,
+    size: [width, height],
+    seed: map.seed,
+    palette: palettes,
+    layers,
+    regions: (map.regionBiomes || []).map((biome, i) => ({ index: i, biome })),
+    options: map.options,
+  };
+}
+
+function setToGrid(width, height, set) {
+  const g = makeGrid(width, height, -1);
+  for (const i of set) g.cells[i] = 1;
+  return g;
+}
+{ idx, inBounds, DIRS };
+
+return {paintToLabel: paintToLabel, paintedLakeMask: paintedLakeMask, generateMap: generateMap,exportMap: exportMap, BIOME_TILES: BIOME_TILES, DEFAULTS: DEFAULTS, createRng: createRng,makeGrid: makeGrid, rleEncode: rleEncode, rleDecode: rleDecode, idx: idx };
+})();
 /* ===== 文档模型（由 editor_core.mjs 打包，勿手改）===== */
 var EditorCore = (function () {
 
@@ -5066,7 +6080,39 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   let ghostCell = null;
   let panning = null;
 
+  // ---------------- 区域画笔 / 湖 / 生成 ----------------
+  let tool = 'prop';                 // prop | region | lake | erase
+  let biome = 'grassland';
+  let brush = 2;
+  let paint = new Int32Array(doc.width * doc.height).fill(-1);
+  let lakeCells = new Set();
+  let generated = null;
+  let painting = false;
+  const genCanvas = document.createElement('canvas');
+  const BIOME_LABELS = {
+    snow: '雪原', desert: '沙漠', grassland: '草原', jungle: '丛林',
+    forest: '森林', city: '城市', indoor: '室内', water: '水域', ruins: '废墟',
+  };
+  const BIOME_COLORS = {
+    snow: '#dfe9f2', desert: '#d8b878', grassland: '#8fbf6a', jungle: '#5f8f52',
+    forest: '#3f6b3a', city: '#9aa3ad', indoor: '#c9c3b5', water: '#3d7ea6', ruins: '#8a7a63',
+  };
+  const BIOME_IDS = Object.keys(BIOME_LABELS);
+
   const IMG = new Map();
+  // 视觉尺寸：树这种「逻辑 1 格、视觉 2×2」的素材按格心对齐、画满 2×2
+  function drawItemVisual(targetCtx, item, cellX, cellY, size) {
+    const vw = item.visual ? item.visual[0] : item.w;
+    const vh = item.visual ? item.visual[1] : item.h;
+    const offX = (vw - item.w) / 2;
+    const offY = (vh - item.h) / 2;
+    for (const piece of item.pieces) {
+      const [sx, sy] = cellToScreen(cellX + piece.col - offX, cellY + piece.row - offY);
+      const img = imageOf(piece.file);
+      if (img.complete && img.naturalWidth > 0) targetCtx.drawImage(img, sx, sy, size * vw, size * vh);
+    }
+  }
+
   function imageOf(file) {
     if (IMG.has(file)) return IMG.get(file);
     const img = new Image();
@@ -5128,13 +6174,34 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     }
     ctx.stroke();
 
+    // 生成出来的地图底图（1 像素 1 格，等比放大）
+    if (generated && genCanvas.width > 0) {
+      const [gx, gy] = cellToScreen(0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = 1;
+      ctx.drawImage(genCanvas, gx, gy, doc.width * size, doc.height * size);
+    }
+
+    // 手画的区域（半透明色块）与湖
+    if (tool === 'region' || tool === 'lake' || tool === 'erase' || painting) {
+      for (let i = 0; i < paint.length; i++) {
+        if (paint[i] < 0) continue;
+        const x = i % doc.width, y = Math.floor(i / doc.width);
+        const [sx, sy] = cellToScreen(x, y);
+        ctx.fillStyle = (BIOME_COLORS[BIOME_IDS[paint[i]]] || '#888') + '55';
+        ctx.fillRect(sx, sy, Math.ceil(size), Math.ceil(size));
+      }
+      ctx.fillStyle = 'rgba(61,126,166,0.45)';
+      for (const i of lakeCells) {
+        const x = i % doc.width, y = Math.floor(i / doc.width);
+        const [sx, sy] = cellToScreen(x, y);
+        ctx.fillRect(sx, sy, Math.ceil(size), Math.ceil(size));
+      }
+    }
+
     // 已放置家具
     for (const prop of doc.props) {
-      for (const piece of prop.item.pieces) {
-        const [sx, sy] = cellToScreen(prop.x + piece.col, prop.y + piece.row);
-        const img = imageOf(piece.file);
-        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
-      }
+      drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
       if (prop === selected) {
         const [sx, sy] = cellToScreen(prop.x, prop.y);
         ctx.strokeStyle = '#4aa3ff';
@@ -5149,11 +6216,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {
       ctx.globalAlpha = 0.65;
-      for (const piece of ghost.pieces) {
-        const [sx, sy] = cellToScreen(gx + piece.col, gy + piece.row);
-        const img = imageOf(piece.file);
-        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
-      }
+      drawItemVisual(ctx, ghost, gx, gy, size);
       ctx.globalAlpha = 1;
       const verdict = doc.canPlace(ghost, gx, gy, moving ? moving.prop.id : -1);
       const [sx, sy] = cellToScreen(gx, gy);
@@ -5170,6 +6233,106 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
 
     // 状态栏每次都跟着画（否则通过脚本改文档时状态会过期）
     refreshStatus();
+  }
+
+  // ---------------- 画笔 ----------------
+  function paintCellsAt(cell) {
+    const half = Math.floor((brush - 1) / 2);
+    for (let dy = -half; dy <= brush - 1 - half; dy++) {
+      for (let dx = -half; dx <= brush - 1 - half; dx++) {
+        const x = cell.x + dx, y = cell.y + dy;
+        if (x < 0 || y < 0 || x >= doc.width || y >= doc.height) continue;
+        const i = y * doc.width + x;
+        if (tool === 'region') { paint[i] = BIOME_IDS.indexOf(biome); lakeCells.delete(i); }
+        else if (tool === 'lake') { lakeCells.add(i); paint[i] = -1; }
+        else if (tool === 'erase') { paint[i] = -1; lakeCells.delete(i); }
+      }
+    }
+    draw();
+  }
+
+  function hasPainting() {
+    for (let i = 0; i < paint.length; i++) if (paint[i] >= 0) return true;
+    return lakeCells.size > 0;
+  }
+
+  function resetPainting(width, height) {
+    const next = new Int32Array(width * height).fill(-1);
+    for (let y = 0; y < Math.min(height, Math.floor(paint.length / doc.width)); y++) {
+      for (let x = 0; x < Math.min(width, doc.width); x++) {
+        next[y * width + x] = paint[y * doc.width + x];
+      }
+    }
+    paint = next;
+    const kept = new Set();
+    for (const i of lakeCells) {
+      const x = i % doc.width, y = Math.floor(i / doc.width);
+      if (x < width && y < height) kept.add(y * width + x);
+    }
+    lakeCells = kept;
+    generated = null;
+  }
+
+  function renderGenerated(map) {
+    genCanvas.width = map.width;
+    genCanvas.height = map.height;
+    const g = genCanvas.getContext('2d');
+    g.clearRect(0, 0, map.width, map.height);
+    const colorOf = (name) => {
+      const rgb = TILE_COLORS[name];
+      return rgb ? 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')' : '#666';
+    };
+    for (let i = 0; i < map.terrainNames.length; i++) {
+      const name = map.terrainNames[i];
+      if (!name) continue;
+      g.fillStyle = colorOf(name);
+      g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    }
+    g.fillStyle = 'rgba(70,160,95,0.55)';
+    for (const i of map.grass.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    g.fillStyle = 'rgba(160,150,140,0.8)';
+    for (const i of map.debris.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    g.fillStyle = 'rgba(18,70,30,0.95)';
+    for (const i of map.trees.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+  }
+
+  function generateMapFromPainting() {
+    if (!hasPainting()) { say('先画一片区域，再生成地图'); return { ok: false, reason: '没有区域' }; }
+    const grouped = new Map();
+    for (let i = 0; i < paint.length; i++) {
+      if (paint[i] < 0) continue;
+      const id = BIOME_IDS[paint[i]];
+      if (!grouped.has(id)) grouped.set(id, []);
+      grouped.get(id).push(i);
+    }
+    const painted = [...grouped.entries()].map(([id, cells]) => ({ biome: id, cells }));
+    const seed = +document.getElementById('pSeed').value;
+    const options = {
+      colorThreshold: +document.getElementById('pColor').value,
+      paintJitter: +document.getElementById('pJitter').value,
+      lakeJitter: +document.getElementById('pLake').value,
+      waterWidth: [+document.getElementById('pShallow').value, +document.getElementById('pDeep').value],
+      clusterSize: [+document.getElementById('pClusterMin').value, +document.getElementById('pClusterMax').value],
+    };
+    const labelOut = MapGen.paintToLabel(doc.width, doc.height, painted, seed, options);
+    const map = MapGen.generateMap({
+      width: doc.width, height: doc.height, seed,
+      label: labelOut.label, regionBiomes: labelOut.regionBiomes,
+      lakes: lakeCells.size ? [{ cells: [...lakeCells] }] : [],
+      colors: TILE_COLORS, options,
+    });
+    generated = map;
+    renderGenerated(map);
+    const stat = map.layerStats.map((s) => s.biome + ' ' + (s.ratio * 100).toFixed(0) + '%').join('，');
+    let water = 0;
+    for (const v of map.water.ring.cells) if (v >= 0) water++;
+    document.getElementById('genStats').textContent =
+      '区域 ' + map.layerStats.length + ' 块（色差 ' + stat + '）\n'
+      + '草 ' + map.grass.cells.size + '，树 ' + map.trees.cells.size + '，碎石 ' + map.debris.cells.size + '\n'
+      + '水域 ' + water + ' 格（浅 ' + map.water.shallowWidth + ' / 深 ' + map.water.deepWidth + '）';
+    say('已生成：' + map.width + '×' + map.height);
+    draw();
+    return { ok: true, stats: map.layerStats.length, water };
   }
 
   function refreshStatus() {
@@ -5221,6 +6384,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
       const kindText = KIND_LABEL[item.kind] || '';
       meta.innerHTML = '<div class="name">' + title + '</div>'
         + '<div class="size">' + item.w + '×' + item.h + ' 格'
+        + (item.visual ? '（视觉 ' + item.visual[0] + '×' + item.visual[1] + '）' : '')
         + (kindText ? '  ' + kindText : '')
         + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
       card.appendChild(preview);
@@ -5244,6 +6408,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
     mouseCell = screenToCell(px, py);
+    if (painting) { paintCellsAt(mouseCell); refreshStatus(); return; }
     if (dragging) ghostCell = mouseCell;
     if (moving) {
       moving.prop.x = mouseCell.x - moving.offX;
@@ -5259,6 +6424,12 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     const py = event.clientY - rect.top;
     const cell = screenToCell(px, py);
     if (event.button === 1) { panning = { x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
+    if (tool !== 'prop') {
+      if (event.button === 2) return;      // 右键在画笔模式下不删东西
+      painting = true;
+      paintCellsAt(cell);
+      return;
+    }
     const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
     if (!prop) { selected = null; draw(); return; }
     if (event.button === 2) {
@@ -5275,6 +6446,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
 
   window.addEventListener('mouseup', (event) => {
     if (panning) { panning = null; return; }
+    if (painting) { painting = false; return; }
     if (dragging) {
       const rect = canvas.getBoundingClientRect();
       const inside = event.clientX >= rect.left && event.clientX <= rect.right
@@ -5346,11 +6518,55 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     const w = Math.max(20, Math.min(275, Number(document.getElementById('inW').value)));
     const h = Math.max(20, Math.min(275, Number(document.getElementById('inH').value)));
     const result = doc.resize(w, h);
+    resetPainting(w, h);
     say(result.dropped ? '尺寸已改，移除 ' + result.dropped + ' 件越界家具' : '尺寸已改为 ' + w + '×' + h);
     refreshStatus();
     draw();
   });
+  // ---------------- 工具按钮 ----------------
+  const toolButtons = { prop: 'toolProp', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  function setTool(next) {
+    tool = next;
+    for (const [key, id] of Object.entries(toolButtons)) {
+      document.getElementById(id).classList.toggle('on', key === next);
+    }
+    document.getElementById('biomes').style.display = next === 'region' ? 'flex' : 'none';
+    say('');
+    draw();
+  }
+  for (const [key, id] of Object.entries(toolButtons)) {
+    document.getElementById(id).addEventListener('click', () => setTool(key));
+  }
+  const biomeBar = document.getElementById('biomes');
+  for (const id of BIOME_IDS) {
+    const button = document.createElement('button');
+    button.textContent = BIOME_LABELS[id];
+    button.dataset.biome = id;
+    if (id === biome) button.classList.add('on');
+    button.addEventListener('click', () => {
+      biome = id;
+      for (const el of biomeBar.querySelectorAll('button')) el.classList.toggle('on', el.dataset.biome === id);
+    });
+    biomeBar.appendChild(button);
+  }
+  document.getElementById('brush').addEventListener('input', (event) => {
+    brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
+  });
+  document.getElementById('btnGenerate').addEventListener('click', () => generateMapFromPainting());
+
   document.getElementById('btnExport').addEventListener('click', () => {
+    if (generated) {
+      const exported = MapGen.exportMap(generated, { id: 'editor_' + (+document.getElementById('pSeed').value) });
+      exported.props = doc.exportJson().props;
+      const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'map_' + exported.id + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      say('已导出地图 JSON（' + exported.palette.terrain.length + ' 种地形，' + exported.props.length + ' 件家具）');
+      return;
+    }
     const text = JSON.stringify(doc.exportJson(), null, 2);
     const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
@@ -5378,7 +6594,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   draw();
   // 供自动化测试/截图使用
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
-    setTab,
+    setTab, setTool, paintCellsAt, generateMapFromPainting,
+    paint, getGenerated: () => generated,
+    exportMapJson: () => {
+      if (!generated) return null;
+      const out = MapGen.exportMap(generated, { id: 'test' });
+      out.props = doc.exportJson().props;
+      return JSON.stringify(out);
+    },
+    setBiome: (id) => { biome = id; },
+    setBrush: (n) => { brush = n; },
     itemsOf,
     state: () => ({
       props: doc.props.length, zoom,

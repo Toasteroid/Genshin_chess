@@ -1254,14 +1254,18 @@
           "dir": "burnedtree",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/burnedtree/burnedtreea.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1270,14 +1274,18 @@
           "dir": "burnedtree",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/burnedtree/burnedtreeb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1286,14 +1294,18 @@
           "dir": "treebirch",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treebirch/treebircha.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1302,14 +1314,18 @@
           "dir": "treebirch_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1318,14 +1334,18 @@
           "dir": "treececropia",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treececropia/treececropiaa.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1334,14 +1354,18 @@
           "dir": "treeoak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak/treeoaka.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1350,14 +1374,18 @@
           "dir": "treeoak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak/treeoakb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1366,14 +1394,18 @@
           "dir": "treeoak_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1382,14 +1414,18 @@
           "dir": "treeoak_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1398,14 +1434,18 @@
           "dir": "treepine",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treepine/treepinea.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1414,14 +1454,18 @@
           "dir": "treepoplar",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treepoplar/treepoplara.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1430,14 +1474,18 @@
           "dir": "treepoplar_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1446,14 +1494,18 @@
           "dir": "treeteak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeteak/treeteaka.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         },
         {
@@ -1462,14 +1514,18 @@
           "dir": "treeteak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
               "file": "assets/ui/plant/treeteak/treeteakb.png",
               "col": 0,
               "row": 0
             }
+          ],
+          "visual": [
+            2,
+            2
           ]
         }
       ]

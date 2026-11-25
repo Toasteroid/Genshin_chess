@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_test_sample()
 	_test_demos()
 	_test_bad_data()
+	_test_editor_fixture()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -128,6 +129,48 @@ func _test_demos() -> void:
 	_check("10 张 demo 的 GridState 尺寸都对（异常：%s）" % str(bad_size), bad_size.is_empty())
 	_check("10 张 demo 的树全是全身掩体（异常：%s）" % str(bad_trees), bad_trees.is_empty())
 	_check("水面没有树（异常：%s）" % str(bad_water), bad_water.is_empty())
+
+
+## 跨语言闭环：编辑器（真浏览器）导出的地图 JSON 必须能被 Godot 直接载入。
+func _test_editor_fixture() -> void:
+	const FIXTURE: String = "res://tests/fixtures/editor_map.json"
+	if not FileAccess.file_exists(FIXTURE):
+		_check("编辑器导出的地图夹具存在", false)
+		return
+	var data: MapData = MapData.from_json(FIXTURE)
+	_check("编辑器导出的地图解析干净（%s）" % ", ".join(data.errors), data.is_clean())
+	_check("编辑器地图是 60×40（实际 %d×%d）" % [data.width, data.height], data.width == 60 and data.height == 40)
+	_check("地形层行数 = 高度", data.layers.get("terrain", []).size() == 40)
+	var grid: GridState = MapLoader.load_grid(data)
+	_check("编辑器地图能载入成 GridState", grid != null)
+	if grid == null:
+		return
+	_check("GridState 尺寸一致", grid.get_grid_size() == Vector2i(60, 40))
+	var trees: PackedInt32Array = data.decode_layer("trees")
+	var tree_total: int = 0
+	var tree_ok: int = 0
+	for index: int in trees.size():
+		if trees[index] < 0:
+			continue
+		tree_total += 1
+		if grid.get_cell_kind(Vector2i(index % 60, index / 60)) == CellKind.Type.IMPASSABLE_COVER:
+			tree_ok += 1
+	_check("编辑器地图的树全是全身掩体（%d/%d）" % [tree_ok, tree_total], tree_total > 0 and tree_ok == tree_total)
+	var terrain: PackedInt32Array = data.decode_layer("terrain")
+	var palette: Array = data.palette_of("terrain")
+	var shallow_walkable: int = 0
+	var deep_blocked: int = 0
+	for index: int in terrain.size():
+		if terrain[index] < 0:
+			continue
+		var tile: String = str(palette[terrain[index]])
+		var cell: Vector2i = Vector2i(index % 60, index / 60)
+		if tile == "watershallowramp" and grid.is_terrain_walkable(cell):
+			shallow_walkable += 1
+		if (tile == "waterdeepramp" or tile == "ocean") and not grid.is_terrain_walkable(cell) and not grid.is_los_blocking(cell):
+			deep_blocked += 1
+	_check("编辑器地图里真的有水（浅水 %d 格）" % shallow_walkable, shallow_walkable > 0)
+	_check("深水/海洋不可通行且不挡视线（%d 格）" % deep_blocked, deep_blocked > 0)
 
 
 func _test_bad_data() -> void:

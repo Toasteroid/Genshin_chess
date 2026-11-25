@@ -16,6 +16,9 @@ const outPath = path.join(here, 'map_editor.html');
 
 const template = fs.readFileSync(templatePath, 'utf8');
 const assetsJson = fs.readFileSync(assetsPath, 'utf8').trim();
+const colorsPath = path.join(gameDir, 'data', 'mapgen', 'tile_colors.json');
+const colorsJson = JSON.stringify(JSON.parse(fs.readFileSync(colorsPath, 'utf8')).colors);
+const mapgenPath = path.join(here, 'mapgen.mjs');
 
 // 去掉 export 关键字，包进 IIFE 暴露成全局 EditorCore
 let core = fs.readFileSync(corePath, 'utf8');
@@ -26,11 +29,25 @@ core = core
   .join('\n');
 core = 'var EditorCore = (function () {\n' + core + '\nreturn { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };\n})();';
 
-if (!template.includes('/*BUNDLE_CORE*/') || !template.includes('/*BUNDLE_ASSETS*/')) {
+if (!template.includes('/*BUNDLE_CORE*/') || !template.includes('/*BUNDLE_ASSETS*/') || !template.includes('/*BUNDLE_MAPGEN*/')) {
   console.error('模板缺少 BUNDLE 占位符');
   process.exit(1);
 }
+// 生成算法：去 export 后包 IIFE（file:// 下不能用 ES module）
+let mapgen = fs.readFileSync(mapgenPath, 'utf8');
+mapgen = mapgen
+  .split('\n')
+  .filter((line) => !line.trim().startsWith('//'))
+  .join('\n')
+  .replace(/^export\s+/gm, '');
+mapgen = 'var MapGen = (function () {\n' + mapgen + '\nreturn {'
+  + 'paintToLabel: paintToLabel, paintedLakeMask: paintedLakeMask, generateMap: generateMap,'
+  + 'exportMap: exportMap, BIOME_TILES: BIOME_TILES, DEFAULTS: DEFAULTS, createRng: createRng,'
+  + 'makeGrid: makeGrid, rleEncode: rleEncode, rleDecode: rleDecode, idx: idx };\n})();';
+
 let html = template.replace('/*BUNDLE_ASSETS*/', assetsJson);
+html = html.replace('/*BUNDLE_COLORS*/', colorsJson);
+html = html.replace('/*BUNDLE_MAPGEN*/', mapgen);
 html = html.replace('/*BUNDLE_CORE*/', core);
 fs.writeFileSync(outPath, html, 'utf8');
 

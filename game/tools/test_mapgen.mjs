@@ -4,7 +4,7 @@
 // 用法：node game/tools/test_mapgen.mjs   （失败退出码 1）
 import {
   createRng, generateMap, buildRegions, carvePatches, assignRegionTiles, carveWater,
-  lakesToMask, makeGrid, rleEncode, rleDecode, scatterCluster, BIOME_TILES, DEFAULTS, idx, colorDistance, exportMap,
+  lakesToMask, makeGrid, rleEncode, rleDecode, scatterCluster, BIOME_TILES, DEFAULTS, idx, colorDistance, exportMap, paintToLabel,
 } from './mapgen.mjs';
 
 let checks = 0, failures = 0;
@@ -467,6 +467,56 @@ section('湖边界必须抖动（用户 2026-11-24 追加）');
   // 6) 小湖不会消失（抖动后至少保留一部分）
   const tiny = lakesToMask(W, H, [{ polygon: [[10, 10], [13, 10], [13, 13], [10, 13]] }], 9, { lakeJitter: 1.6 });
   check('小湖抖动后不会消失', [...tiny.cells].some((v) => v >= 0));
+}
+
+
+section('手画区域（笔刷）→ label：无空洞 + 边界不规则 + 可复现 + 能直接生成');
+{
+  const W = 100, H = 80;
+  // 用矩形块模拟「画笔涂出来的两个区域」
+  const left = [];
+  const right = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (x < 50) left.push(y * W + x); else right.push(y * W + x);
+  }
+  const painted = [{ biome: 'forest', cells: left }, { biome: 'grassland', cells: right }];
+  const out = paintToLabel(W, H, painted, 11);
+  check('没有空洞（每格都有区域）', ![...out.label.cells].some((v) => v < 0));
+  check('两个区域都出现', new Set(out.label.cells).size === 2);
+  check('区域 biome 顺序保留', out.regionBiomes[0] === 'forest' && out.regionBiomes[1] === 'grassland');
+
+  // 只涂一半：空白处必须被补齐（不能留洞）
+  const half = [{ biome: 'desert', cells: left }];
+  const filled = paintToLabel(W, H, half, 12);
+  check('未涂区域被补齐', ![...filled.label.cells].some((v) => v < 0));
+
+  // 边界不再是直线（矩形块原本是一条直线）
+  const countBoundary = (label) => {
+    let edges = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = label.cells[idx(label, x, y)];
+      if (x + 1 < W && label.cells[idx(label, x + 1, y)] !== v) edges++;
+      if (y + 1 < H && label.cells[idx(label, x, y + 1)] !== v) edges++;
+    }
+    return edges;
+  };
+  const straight = countBoundary({ width: W, height: H, cells: Int32Array.from([...left.map(() => 0), ...right.map(() => 1)]) });
+  const jittered = countBoundary(out.label);
+  check('画笔边界被抖成不规则线（直线 ' + straight + ' -> ' + jittered + '）', jittered > straight * 1.15);
+
+  // 确定性
+  const again = paintToLabel(W, H, painted, 11);
+  check('同 seed 结果一致', again.label.cells.every((v, i) => v === out.label.cells[i]));
+  const other = paintToLabel(W, H, painted, 99);
+  let diff = 0;
+  for (let i = 0; i < other.label.cells.length; i++) if (other.label.cells[i] !== out.label.cells[i]) diff++;
+  check('不同 seed 边界不同（差 ' + diff + ' 格）', diff > 50);
+
+  // 直接生成整图
+  const map = generateMap({ width: W, height: H, seed: 33, label: out.label, regionBiomes: out.regionBiomes, colors: COLORS });
+  check('手画区域可以直接生成整图', map.layerStats.length === 2);
+  check('生成后色差达标', map.layerStats.every((s) => s.ratio >= DEFAULTS.colorRatio));
+  check('生成后有地形', [...map.terrain.cells].some((v) => v >= 0));
 }
 
 console.log('');

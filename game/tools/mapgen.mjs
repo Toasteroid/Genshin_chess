@@ -201,6 +201,118 @@ export function buildRegions(width, height, regionDefs, seed, opts = {}) {
   return out;
 }
 
+// ---------------------------------------------------------------- 1b. 手画区域（笔刷）→ label
+/**
+ * 编辑器用手画笔刷涂出各预置区域（每格一个 biome），这里把它变成带**不规则边界**的 label。
+ *
+ * 为什么不能直接用画笔的格子边界：画笔边界是锯齿状的直角折线，看起来像马赛克。
+ * 做法：
+ *   1) 未涂的格子按最近区域补齐（多源 BFS），保证没有空洞；
+ *   2) 算每格到「异区」的距离 d；
+ *   3) 在 d ≤ 振幅 的窄带里，用低频噪声场位移边界：d + amp*field < 0 → 翻到邻区。
+ * 结果：边界变成有机曲线，仍然每格恰属一个区域。
+ *
+ * @param painted [{ biome, cells: number[] }]（cells 是 y*width+x 的下标）
+ */
+export function paintToLabel(width, height, painted, seed, opts = {}) {
+  // 画笔区域默认抖幅比多边形区域更大一点（4 格）：画笔边界本来就是直角块，不抖会像马赛克
+  const amp = opts.paintJitter ?? 4.0;
+  const rng = createRng(seed + 1);
+  const n = width * height;
+  const biomes = [];
+  const label = makeGrid(width, height, -1);
+  for (const entry of painted || []) {
+    const index = biomes.indexOf(entry.biome);
+    const id = index >= 0 ? index : (biomes.push(entry.biome), biomes.length - 1);
+    for (const cellIndex of entry.cells || []) {
+      if (cellIndex >= 0 && cellIndex < n) label.cells[cellIndex] = id;
+    }
+  }
+  if (biomes.length === 0) return { label, regionBiomes: biomes };
+  // 1) 补齐空洞（多源 BFS）
+  const queue = [];
+  for (let i = 0; i < n; i++) if (label.cells[i] >= 0) queue.push(i);
+  let head = 0;
+  while (head < queue.length) {
+    const cur = queue[head++];
+    const x = cur % width, y = Math.floor(cur / width);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const ni = ny * width + nx;
+      if (label.cells[ni] >= 0) continue;
+      label.cells[ni] = label.cells[cur];
+      queue.push(ni);
+    }
+  }
+  if (amp <= 0) return { label, regionBiomes: biomes };
+  // 2) 到异区的距离（多源 BFS：从边界格出发）
+  const dist = new Int32Array(n).fill(-1);
+  const boundary = [];
+  for (let i = 0; i < n; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    let isBoundary = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      if (label.cells[ny * width + nx] !== label.cells[i]) { isBoundary = true; break; }
+    }
+    if (isBoundary) { dist[i] = 1; boundary.push(i); }
+  }
+  let head2 = 0;
+  while (head2 < boundary.length) {
+    const cur = boundary[head2++];
+    const x = cur % width, y = Math.floor(cur / width);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const ni = ny * width + nx;
+      if (dist[ni] >= 0) continue;
+      dist[ni] = dist[cur] + 1;
+      boundary.push(ni);
+    }
+  }
+  // 3) 低频噪声场位移边界
+  const waves = [];
+  for (let k = 0; k < 4; k++) {
+    const base = (Math.PI * 2) / 44;
+    waves.push({
+      ax: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      by: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      phase: rng() * Math.PI * 2,
+    });
+  }
+  const fieldAt = (x, y) => {
+    let s = 0;
+    for (const wv of waves) s += Math.sin(x * wv.ax + y * wv.by + wv.phase);
+    return Math.max(-1, Math.min(1, s / 2.0));
+  };
+  const next = Int32Array.from(label.cells);
+  for (let i = 0; i < n; i++) {
+    const d = dist[i];
+    if (d < 0 || d > amp + 1) continue;
+    const x = i % width, y = Math.floor(i / width);
+    if (d + amp * fieldAt(x + 0.5, y + 0.5) > 0) continue;
+    // 翻到邻区：取 3×3 内出现最多的「非本区」标签
+    const tally = new Map();
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const other = label.cells[ny * width + nx];
+        if (other === label.cells[i]) continue;
+        tally.set(other, (tally.get(other) || 0) + 1);
+      }
+    }
+    let best = -1, bestCount = 0;
+    for (const [value, count] of tally) {
+      if (count > bestCount) { best = value; bestCount = count; }
+    }
+    if (best >= 0) next[i] = best;
+  }
+  return { label: { width, height, cells: next }, regionBiomes: biomes };
+}
+
 // ---------------------------------------------------------------- 2. 区域内的 patch（4~7 大块）
 export function carvePatches(width, height, label, regionIndex, area, seed, opts = {}) {
   const [minP, maxP] = opts.patchCount ?? DEFAULTS.patchCount;
@@ -482,6 +594,91 @@ export function lakesToMask(width, height, lakeDefs, seed = 1, opts = {}) {
   return mask;
 }
 
+/**
+ * 手画笔刷的湖 → 水 mask。思路与 lakesToMask 相同（噪声场位移边界、填洞、只留最大连通体），
+ * 只是输入是「格子集合」而不是多边形。
+ */
+export function paintedLakeMask(width, height, cellSets, seed = 1, opts = {}) {
+  const jitter = opts.lakeJitter ?? 1.6;
+  const body = new Uint8Array(width * height);
+  for (const cells of cellSets || []) for (const i of cells || []) {
+    if (i >= 0 && i < body.length) body[i] = 1;
+  }
+  if (jitter > 0) {
+    _displaceMask(body, width, height, seed + 9000, jitter);
+    _fillHoles(body, width, height);
+    _keepLargestComponent(body, width, height);
+  }
+  const mask = makeGrid(width, height, -1);
+  for (let i = 0; i < body.length; i++) if (body[i]) mask.cells[i] = 1;
+  return mask;
+}
+
+// 对「已经画好的掩码」做噪声场位移：靠边界 ±amp 格按低频噪声决定归属
+function _displaceMask(body, width, height, seed, amp) {
+  const rng = createRng(seed);
+  const n = width * height;
+  const insideDist = new Int32Array(n).fill(-1);
+  const outsideDist = new Int32Array(n).fill(-1);
+  const insideQueue = [];
+  const outsideQueue = [];
+  for (let i = 0; i < n; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    let edge = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) { edge = true; break; }
+      if (body[ny * width + nx] !== body[i]) { edge = true; break; }
+    }
+    if (edge) {
+      if (body[i]) { insideDist[i] = 1; insideQueue.push(i); }
+      else { outsideDist[i] = 1; outsideQueue.push(i); }
+    }
+  }
+  const spread = (dist, queue, want) => {
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const ni = ny * width + nx;
+        if (dist[ni] >= 0) continue;
+        if (body[ni] !== want) continue;
+        dist[ni] = dist[cur] + 1;
+        queue.push(ni);
+      }
+    }
+  };
+  spread(insideDist, insideQueue, 1);
+  spread(outsideDist, outsideQueue, 0);
+  const waves = [];
+  for (let k = 0; k < 4; k++) {
+    const base = (Math.PI * 2) / 44;
+    waves.push({
+      ax: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      by: base * (0.6 + rng() * 0.9) * (rng() < 0.5 ? -1 : 1),
+      phase: rng() * Math.PI * 2,
+    });
+  }
+  const fieldAt = (x, y) => {
+    let s = 0;
+    for (const wv of waves) s += Math.sin(x * wv.ax + y * wv.by + wv.phase);
+    return Math.max(-1, Math.min(1, s / 2.0));
+  };
+  const next = Uint8Array.from(body);
+  for (let i = 0; i < n; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    const dIn = insideDist[i] > 0 ? insideDist[i] : Infinity;
+    const dOut = outsideDist[i] > 0 ? outsideDist[i] : Infinity;
+    if (Math.min(dIn, dOut) > amp + 1) continue;
+    const sd = body[i] ? dIn : -dOut;
+    next[i] = (sd + amp * fieldAt(x + 0.5, y + 0.5)) > 0 ? 1 : 0;
+  }
+  for (let i = 0; i < n; i++) body[i] = next[i];
+}
+
 // 填内部空洞：从边界洪水填充非水域，没被填到的就是洞 → 变成水
 function _fillHoles(body, width, height) {
   const reach = new Uint8Array(body.length);
@@ -640,8 +837,9 @@ export function generateMap(spec) {
   const seed = spec.seed ?? 1;
   const opts = { ...DEFAULTS, ...(spec.options || {}) };
   const colorTable = spec.colors || {};
-  const label = buildRegions(width, height, spec.regions || [], seed + 1, opts);
-  const regionBiomes = (spec.regions || []).map((r) => r.biome || "grassland");
+  // 两条入口：① 给 polygons（脚本/测试用）；② 给已算好的 label（编辑器手画区域用）
+  const label = spec.label || buildRegions(width, height, spec.regions || [], seed + 1, opts);
+  const regionBiomes = (spec.regionBiomes || (spec.regions || []).map((r) => r.biome || "grassland"));
   const terrain = makeGrid(width, height, -1);
   const terrainNames = new Array(width * height).fill(null);
   const layerStats = [];
@@ -668,7 +866,15 @@ export function generateMap(spec) {
   for (const [r, i] of waterRegions) {
     for (let c = 0; c < label.cells.length; c++) if (label.cells[c] === i) waterMask.cells[c] = 1;
   }
-  const lakeMask = lakesToMask(width, height, spec.lakes || [], seed, opts);
+  // 湖：多边形（脚本）与手画笔刷（编辑器）两种输入都支持
+  const allLakes = spec.lakes || [];
+  const polyLakes = allLakes.filter((lake) => Array.isArray(lake.polygon));
+  const cellLakes = allLakes.filter((lake) => Array.isArray(lake.cells));
+  let lakeMask = lakesToMask(width, height, polyLakes, seed, opts);
+  if (cellLakes.length) {
+    const painted = paintedLakeMask(width, height, cellLakes.map((lake) => lake.cells), seed, opts);
+    for (let c = 0; c < lakeMask.cells.length; c++) if (painted.cells[c] >= 0) lakeMask.cells[c] = 1;
+  }
   for (let c = 0; c < waterMask.cells.length; c++) if (lakeMask.cells[c] >= 0) waterMask.cells[c] = 1;
   const water = carveWater(width, height, waterMask, seed + 300, opts);
   const waterNames = ["watershallowramp", "waterdeepramp", "ocean"];
