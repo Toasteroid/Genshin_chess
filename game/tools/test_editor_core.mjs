@@ -89,6 +89,7 @@ section('导出');
   const json = doc.exportJson();
   check('导出含尺寸', json.size[0] === 30 && json.size[1] === 20);
   check('导出含道具且带 item id', json.props.length === 1 && json.props[0].item === 'tablelong_side');
+  check('导出带层名（默认 furniture）', json.props[0].layer === 'furniture');
   check('导出坐标为格', json.props[0].x === 2 && json.props[0].y === 3);
   check('导出可 JSON 序列化', JSON.stringify(json).length > 0);
 }

@@ -145,7 +145,7 @@ export class MapDoc {
     return {
       version: 1,
       size: [this.width, this.height],
-      props: this.props.map((p) => ({ item: p.item.id, x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
     };
   }
 }

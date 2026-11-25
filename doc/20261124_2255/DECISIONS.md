@@ -1427,3 +1427,27 @@ B 的探身/开火会触发 A 的监视打击吗？
   撤销、导出结构、多格家具 2×2 还原；截图 `_editor_placed.png`。
 
 **未做（下一步）**：区域笔刷 + 湖区笔刷 + 一键生成（M-43）、手绘墙/草/树/碎石层（M-44）、参数面板（M-48）。
+
+### A-65 素材盘点 + 编辑器页签分类（2026-11-24 用户要求）
+
+**全目录扫描**：`game/assets/**/*.png` 共 **2,432 张**。详细盘点见 `doc/大地图部分专题/素材盘点.md`。
+
+编辑器从「只有家具」升级为 **6 个页签 / 273 件地图素材**：
+
+| 页签 | 件数 | 来源 | 层 |
+|---|---|---|---|
+| 地面 | 35 | `assets/tiles` | terrain |
+| 植被 | 41 | `assets/ui/plant` 里 32×32 | grass |
+| 树 | 14 | `assets/ui/plant` 里 64×64 | trees |
+| 碎石 | 3 | `assets/ui/debris` | debris |
+| 墙 | 134 | `assets/ui/wall` | walls |
+| 家具 | 46 件（112 小块） | `assets/ui/furniture`（已还原成整件） | furniture |
+
+**实现**：`tools/sync_editor_assets.mjs` 合并 `asset_index.json`（含 kind）+ `furniture_catalog.json`，
+产出 `data/mapgen/editor_assets.json`（每页签带 label/hint/layer/items）；`build_map_editor.mjs` 把它烘进单文件 HTML；
+卡片显示 `尺寸 + CellKind 中文徽标 + 子目录`，搜索只在当前页签内过滤。
+
+**不进编辑器的**：角色皮肤（1,958）、武器（30）、子弹（18）、HUD 图标（38）、立绘（12）、描边（7）、毒气/雪覆盖。
+**待加页签**：污渍（18 张，地表叠加）、门（从墙里拆出 6 张）。
+
+**验收**：`test_map_editor_dom.mjs` 19 项（新增页签数量/顺序/各页签件数/切页签后拖放落位）。

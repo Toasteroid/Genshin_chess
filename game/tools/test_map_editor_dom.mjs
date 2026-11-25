@@ -63,8 +63,18 @@ await evaluate('new Promise(function (r) { setTimeout(r, 900); })');
 console.log('=== 编辑器真浏览器验收 ===');
 
 const state0 = await evaluate('window.__editor.state()');
-check('目录载入 46 件家具（实际 ' + String(state0.catalog) + '）', state0.catalog === 46);
-check('初始没有家具', state0.props === 0);
+check('共 6 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 6);
+check('分类顺序为 地面 植被 树 碎石 墙 家具',
+  state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,家具');
+check('素材总数 273（实际 ' + state0.total + '）', state0.total === 273);
+check('地面 35 件', state0.tabs[0].count === 35);
+check('墙 134 件', state0.tabs[4].count === 134);
+check('家具 46 件', state0.tabs[5].count === 46);
+
+const switchTab = await evaluate('(window.__editor.setTab("tree"), document.querySelectorAll("#tabs button.on").length)');
+check('切换页签生效（选中 1 个）', switchTab === 1);
+const afterSwitch = await evaluate('window.__editor.itemsOf("tree").length');
+check('树页签有 14 件', afterSwitch === 14);
 
 const dragExpr = [
   '(function () {',
@@ -82,7 +92,7 @@ const dragExpr = [
 ].join('\n');
 const placed = await evaluate(dragExpr);
 check('拖放后地图上出现 1 件家具（实际 ' + String(placed.count) + '）', placed.count === 1);
-check('放置的是被拖的家具（' + String(placed.item) + '）', placed.item === 'armchair_back');
+check('放置的是被拖的素材（' + String(placed.item) + '）', String(placed.item).indexOf('assets/ui/plant/') >= 0);
 
 const overlapExpr = [
   '(function () {',
@@ -99,7 +109,7 @@ check('被拒后家具数量不变', overlap.count === 1);
 const multiExpr = [
   '(function () {',
   '  var doc = window.__editor.doc;',
-  '  var bed = window.__editor.CATALOG.items.filter(function (i) { return i.id === "doublebed_back"; })[0];',
+  '  var bed = window.__editor.lookup.get("furniture:doublebed_back");',
   '  var res = doc.addProp(bed, 5, 5);',
   '  return { ok: res.ok, w: bed.w, h: bed.h, pieces: bed.pieces.length, complete: bed.complete };',
   '})()',
@@ -111,7 +121,7 @@ check('doublebed_back 还原为 2×2（' + multi.w + '×' + multi.h + '，' + mu
 const oobExpr = [
   '(function () {',
   '  var doc = window.__editor.doc;',
-  '  var bed = window.__editor.CATALOG.items.filter(function (i) { return i.id === "doublebed_back"; })[0];',
+  '  var bed = window.__editor.lookup.get("furniture:doublebed_back");',
   '  var res = doc.addProp(bed, doc.width - 1, 2);',
   '  return { ok: res.ok, reason: res.reason };',
   '})()',
@@ -131,7 +141,7 @@ check('导出道具带 item id 与格坐标', parsed.props.length === 1 && typeo
 const fillExpr = [
   '(function () {',
   '  var doc = window.__editor.doc;',
-  '  var find = function (id) { return window.__editor.CATALOG.items.filter(function (i) { return i.id === id; })[0]; };',
+  '  var find = function (id) { return window.__editor.lookup.get("furniture:" + id); };',
   '  doc.addProp(find("doublebed_front"), 12, 5);',
   '  doc.addProp(find("tablelong_side"), 8, 14);',
   '  doc.addProp(find("shelf_side"), 20, 8);',

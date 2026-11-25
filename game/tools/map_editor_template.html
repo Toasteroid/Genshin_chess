@@ -18,6 +18,10 @@
   #search { margin: 0 12px 8px; padding: 6px 8px; background: var(--panel2); color: var(--text);
     border: 1px solid var(--line); border-radius: 6px; font-size: 12px; outline: none; }
   #search:focus { border-color: var(--accent); }
+  #tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 8px; }
+  #tabs button { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+  #tabs button.on { border-color: var(--accent); background: #1d3350; color: #dbe9ff; }
+  #tabHint { font-size: 11px; color: var(--muted); padding: 0 12px 8px; line-height: 1.4; }
   #list { flex: 1; overflow-y: auto; padding: 0 10px 12px; }
   .card { display: flex; align-items: center; gap: 8px; padding: 6px; margin-bottom: 6px;
     background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; cursor: grab; }
@@ -49,8 +53,9 @@
 <body>
 <div id="app">
   <div id="side">
-    <h2>家具（已还原成整件）</h2>
-    <input id="search" placeholder="搜索名字，例如 bed、table">
+    <div id="tabs"></div>
+    <input id="search" placeholder="在当前分类里搜索">
+    <div id="tabHint"></div>
     <div id="list"></div>
   </div>
   <div id="main">
@@ -78,8 +83,8 @@
   </div>
 </div>
 <script>
-/* ===== 目录（由 sync_furniture_catalog.mjs 生成，勿手改）===== */
-const CATALOG = /*BUNDLE_CATALOG*/;
+/* ===== 素材分类清单（由 sync_editor_assets.mjs 生成，勿手改）===== */
+const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
 /* ===== 文档模型（由 editor_core.mjs 打包，勿手改）===== */
 /*BUNDLE_CORE*/
 </script>
@@ -87,8 +92,12 @@ const CATALOG = /*BUNDLE_CATALOG*/;
 (() => {
   const CELL = EditorCore.CELL;
   const doc = new EditorCore.MapDoc(60, 40);
+  const KIND_LABEL = EDITOR_ASSETS.kind_labels || {};
+  const TABS = EDITOR_ASSETS.tabs;
   const lookup = new Map();
-  for (const item of CATALOG.items) lookup.set(item.id, item);
+  for (const tab of TABS) for (const item of tab.items) lookup.set(item.id, item);
+  let activeTab = TABS[0] ? TABS[0].id : '';
+  const itemsOf = (tabId) => (TABS.find((t) => t.id === tabId) || TABS[0] || { items: [] }).items;
 
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
@@ -109,11 +118,11 @@ const CATALOG = /*BUNDLE_CATALOG*/;
   function imageOf(file) {
     if (IMG.has(file)) return IMG.get(file);
     const img = new Image();
-    img.src = '../assets/ui/furniture/' + file;
+    img.src = '../' + file;
     IMG.set(file, img);
     return img;
   }
-  for (const item of CATALOG.items) for (const piece of item.pieces) imageOf(piece.file);
+  for (const tab of TABS) for (const item of tab.items) for (const piece of item.pieces) imageOf(piece.file);
 
   function say(message) {
     errEl.textContent = message || '';
@@ -220,12 +229,22 @@ const CATALOG = /*BUNDLE_CATALOG*/;
   }
 
   // ---------------------------------------------------------------- 左侧列表
+  function setTab(tabId) {
+    activeTab = tabId;
+    for (const button of document.querySelectorAll('#tabs button')) {
+      button.classList.toggle('on', button.dataset.tab === tabId);
+    }
+    const tab = TABS.find((t) => t.id === tabId);
+    document.getElementById('tabHint').textContent = tab ? tab.hint + '（' + tab.items.length + ' 件）' : '';
+    buildList(document.getElementById('search').value);
+  }
+
   function buildList(filter = '') {
     listEl.innerHTML = '';
     const needle = filter.trim().toLowerCase();
-    for (const item of CATALOG.items) {
-      const title = item.id.replace(/_/g, ' ');
-      if (needle && !title.toLowerCase().includes(needle)) continue;
+    for (const item of itemsOf(activeTab)) {
+      const title = item.label || item.id;
+      if (needle && !(title + ' ' + (item.dir || '')).toLowerCase().includes(needle)) continue;
       const card = document.createElement('div');
       card.className = 'card';
       card.dataset.id = item.id;
@@ -247,8 +266,11 @@ const CATALOG = /*BUNDLE_CATALOG*/;
       }
       const meta = document.createElement('div');
       meta.className = 'meta';
+      const kindText = KIND_LABEL[item.kind] || '';
       meta.innerHTML = '<div class="name">' + title + '</div>'
-        + '<div class="size">' + item.w + '×' + item.h + ' 格</div>';
+        + '<div class="size">' + item.w + '×' + item.h + ' 格'
+        + (kindText ? '  ' + kindText : '')
+        + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
       card.appendChild(preview);
       card.appendChild(meta);
       card.addEventListener('mousedown', (event) => {
@@ -391,13 +413,26 @@ const CATALOG = /*BUNDLE_CATALOG*/;
 
   // ---------------------------------------------------------------- 启动
   resizeCanvas();
-  buildList();
+  for (const tab of TABS) {
+    const button = document.createElement('button');
+    button.dataset.tab = tab.id;
+    button.textContent = tab.label;
+    button.addEventListener('click', () => setTab(tab.id));
+    document.getElementById('tabs').appendChild(button);
+  }
+  setTab(activeTab);
   zoom = Math.max(0.4, Math.min(1.5, canvas.width / (doc.width * CELL)));
   refreshStatus();
   draw();
   // 供自动化测试/截图使用
-  window.__editor = { doc, CATALOG, lookup, setZoom: (z) => { zoom = z; draw(); },
-    state: () => ({ props: doc.props.length, zoom, catalog: CATALOG.items.length }) };
+  window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
+    setTab,
+    itemsOf,
+    state: () => ({
+      props: doc.props.length, zoom,
+      tabs: TABS.map((t) => ({ id: t.id, label: t.label, count: t.items.length })),
+      total: TABS.reduce((sum, t) => sum + t.items.length, 0),
+    }) };
 })();
 </script>
 </body>
