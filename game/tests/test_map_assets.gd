@@ -1,0 +1,95 @@
+extends SceneTree
+## M-14：地图素材契约测试。
+## 守的是「地图生成/编辑器依赖的素材事实」：索引存在、条数对、分类对、尺寸对、语义对。
+## 任何一个素材被挪走/改名/改尺寸，这里立刻红 —— 而不是等到地图铺出来才发现。
+const INDEX_PATH: String = "res://data/mapgen/asset_index.json"
+const COLORS_PATH: String = "res://data/mapgen/tile_colors.json"
+const VALID_HINTS: Array[String] = ["ground", "grass", "tree", "debris", "wall", "furniture"]
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 地图素材契约（M-14）===")
+	if not FileAccess.file_exists(INDEX_PATH):
+		_check("素材索引存在", false)
+		_finish()
+		return
+	var file: FileAccess = FileAccess.open(INDEX_PATH, FileAccess.READ)
+	var index: Dictionary = JSON.parse_string(file.get_as_text())
+	file.close()
+	_check("索引可解析", not index.is_empty())
+	_check("版本 = 1", int(index.get("version", 0)) == 1)
+	var assets: Array = index.get("assets", [])
+	print("  素材总数：%d" % assets.size())
+	_check("素材条数 > 300", assets.size() > 300)
+	var by_hint: Dictionary = {}
+	var bad_paths: Array[String] = []
+	var bad_hints: Array[String] = []
+	var bad_ground: Array[String] = []
+	var bad_grass: Array[String] = []
+	var bad_tree: Array[String] = []
+	var bad_debris: Array[String] = []
+	for entry: Dictionary in assets:
+		var hint: String = str(entry.get("layer_hint", ""))
+		if not VALID_HINTS.has(hint):
+			bad_hints.append(hint)
+		by_hint[hint] = int(by_hint.get(hint, 0)) + 1
+		var path: String = str(entry.get("path", ""))
+		if not ResourceLoader.exists(path):
+			bad_paths.append(path)
+		var size: Array = entry.get("size", [0, 0])
+		var kind: String = str(entry.get("kind", ""))
+		if hint == "ground" and (int(size[0]) != 32 or kind != "OPEN"):
+			bad_ground.append(path.get_file())
+		if hint == "grass" and (int(size[0]) != 32 or kind != "OPEN"):
+			bad_grass.append(path.get_file())
+		if hint == "tree" and (int(size[0]) != 64 or kind != "IMPASSABLE_COVER"):
+			bad_tree.append(path.get_file())
+		if hint == "debris" and int(size[0]) != 32:
+			bad_debris.append(path.get_file())
+	_check("所有 layer_hint 合法（非法：%s）" % str(bad_hints), bad_hints.is_empty())
+	_check("所有素材路径都存在（缺 %d）" % bad_paths.size(), bad_paths.is_empty())
+	_check("地基层：35 张，32×32，OPEN（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 35 and bad_ground.is_empty())
+	_check("草层：32×32，OPEN（异常 %s）" % str(bad_grass), int(by_hint.get("grass", 0)) > 0 and bad_grass.is_empty())
+	_check("树层：64×64，全身掩体（异常 %s）" % str(bad_tree), int(by_hint.get("tree", 0)) > 0 and bad_tree.is_empty())
+	_check("碎石：3 张，32×32（异常 %s）" % str(bad_debris), int(by_hint.get("debris", 0)) == 3 and bad_debris.is_empty())
+	var debris_names: Array[String] = []
+	for entry: Dictionary in assets:
+		if str(entry.get("layer_hint", "")) == "debris":
+			debris_names.append(str(entry["path"]).get_file().get_basename())
+	debris_names.sort()
+	_check("碎石命名 = debrisstone_a/b/c（实际 %s）" % str(debris_names),
+		debris_names == ["debrisstone_a", "debrisstone_b", "debrisstone_c"])
+	# 颜色表
+	if FileAccess.file_exists(COLORS_PATH):
+		var cf: FileAccess = FileAccess.open(COLORS_PATH, FileAccess.READ)
+		var colors: Dictionary = JSON.parse_string(cf.get_as_text())
+		cf.close()
+		var table: Dictionary = colors.get("colors", {})
+		_check("颜色表覆盖全部 35 张地基层（实际 %d）" % table.size(), table.size() == 35)
+		var bad_rgb: int = 0
+		for key: String in table.keys():
+			var rgb: Array = table[key]
+			if rgb.size() != 3 or int(rgb[0]) < 0 or int(rgb[0]) > 255:
+				bad_rgb += 1
+		_check("颜色值合法（异常 %d）" % bad_rgb, bad_rgb == 0)
+	else:
+		_check("颜色表存在", false)
+	_finish()
+
+
+func _finish() -> void:
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  [FAIL] " + label)

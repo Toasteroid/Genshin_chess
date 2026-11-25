@@ -1,0 +1,3406 @@
+{
+  "_comment": "地图素材索引（由 tools/sync_map_assets.gd 生成，勿手改）。编辑器与 Godot 共用。",
+  "assets": [
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/aridshrubland.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/borealforest.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/brokenasphalt.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/burnedcarpet.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/burnedwoodfloor.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/carpet.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/concrete.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/desert.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/extremedesert.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/flagstone.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/genericfloortile.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/gravel.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/ice.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/icesheet.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/icesheetocean.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/marsh.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/marshyterrain.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/mossy.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/mud.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/ocean.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/packeddirt.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/pavedtile.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/roughhewnrock.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/roughstone.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/sand.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/smoothstone.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/soil.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/soilrich.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/temperateforest.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/tilestone.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/tropicalrainforest.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/tundra.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/waterdeepramp.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/watershallowramp.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "ground",
+      "kind": "OPEN",
+      "layer_hint": "ground",
+      "path": "res://assets/tiles/woodfloor.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/agave/agavea.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/ambrosia/ambrosia.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/ambrosiaimmature/ambrosia.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/astragalus/astragalusa.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/astragalus/astragalusb.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/astragalus/astragalusc.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/burnedtree/burnedtreea.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/burnedtree/burnedtreeb.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/bush/bush.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/bush_leafless/bush_leafless.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/cornimmature/cornplanta.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/cornplant/cornplanta.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/cottonimmature/cottonplant.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/cottonplant/cottonplant.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/dandelion/dandelion.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/dandelion/dandelionb.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/dandelion/dandelionc.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/daylily/daylily.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/devilstrand/devilstrand.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/grass/grassa.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/grass_leafless/grassa_leafless.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/haygrass/haygrassa.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/healroot/healroot.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/hopsplant/hopsplanta.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/moss/mossa.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/moss/mossb.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/moss_leafless/moss_leaflessa.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/moss_leafless/moss_leaflessb.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/pincushioncactus/pincushioncactus.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/plant_sowing.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/potatoplant/potatoplant.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/psychoidplant/psychoidplanta.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/raspberryimmature/raspberrybusha.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/raspberryplant/raspberrybusha.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/riceplant/riceplanta.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/rose/rosea.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/saguarocactus/saguarocactus.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/saguarocactus_leafless/saguarocactus_leafless.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/seed_default.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/strawberryimmature/strawberryplant.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "grass",
+      "path": "res://assets/ui/plant/strawberryplant/strawberryplant.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treebirch/treebircha.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treececropia/treececropiaa.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treeoak/treeoaka.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treeoak/treeoakb.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treepine/treepinea.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treepoplar/treepoplara.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treeteak/treeteaka.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "tree",
+      "path": "res://assets/ui/plant/treeteak/treeteakb.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "debris",
+      "kind": "OPEN",
+      "layer_hint": "debris",
+      "path": "res://assets/ui/debris/debrisstone_a.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "debris",
+      "kind": "OPEN",
+      "layer_hint": "debris",
+      "path": "res://assets/ui/debris/debrisstone_b.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "debris",
+      "kind": "OPEN",
+      "layer_hint": "debris",
+      "path": "res://assets/ui/debris/debrisstone_c.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "unknown",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/autodoor_menuicon.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/compactedmachinery_atlas/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "unknown",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/doorsimple_menuicon.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "lava_wall",
+      "kind": "BLOCKER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rockflecked_atlas_m/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/rock_atlas/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_atlas/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "unknown",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/sandbags_menuicon.png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "category": "unknown",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wallbricks_menuicon.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "unknown",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wallplanks_menuicon.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "unknown",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wallsmooth_menuicon.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r0c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r1c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r1c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r2c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r2c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r2c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r3c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r3c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r3c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/wall_atlas_smooth/r3c3.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/armchair_back.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/armchair_front.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/armchair_side.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/bed_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/bed_back_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/bed_front_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/bed_front_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/bed_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/bed_side_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/chesstable.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/diningchair_back.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/diningchair_front.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/diningchair_side.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_back_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_back_r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_front_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_front_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_front_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_front_r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_side_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/doublebed_side_r1c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/flatscreentelevision_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/flatscreentelevision_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/flatscreentelevision_front_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/flatscreentelevision_front_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/flatscreentelevision_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/flatscreentelevision_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/shelf_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/shelf_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/shelf_front_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/shelf_front_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/shelf_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/shelf_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/stool_back.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/stool_side.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_front_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_front_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_front_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablebutcher_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablelong_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablelong_back_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablelong_back_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablelong_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablelong_side_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablelong_side_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_front_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_front_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_front_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablemachining_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesculpting_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesculpting_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesculpting_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesculpting_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesculpting_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesculpting_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tableshort_back.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingelectric_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingelectric_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingelectric_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingelectric_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingelectric_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingelectric_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingfueled_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingfueled_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingfueled_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingfueled_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingfueled_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablesmithingfueled_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestonecutter_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestonecutter_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestonecutter_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestonecutter_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestonecutter_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestonecutter_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestoveelectric_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestoveelectric_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestoveelectric_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestoveelectric_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestoveelectric_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestoveelectric_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestovefueled_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestovefueled_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestovefueled_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestovefueled_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestovefueled_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tablestovefueled_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorelectric_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorelectric_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorelectric_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorelectric_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorelectric_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorelectric_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorhand_back_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorhand_back_r0c1.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorhand_back_r0c2.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorhand_side_r0c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorhand_side_r1c0.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture",
+      "path": "res://assets/ui/furniture/tabletailorhand_side_r2c0.png",
+      "size": [
+        32,
+        32
+      ]
+    }
+  ],
+  "cell_px": 32,
+  "counts": {
+    "debris": 3,
+    "decor": 41,
+    "full_cover": 110,
+    "ground": 35,
+    "half_cover": 128,
+    "lava_wall": 16,
+    "unknown": 6
+  },
+  "version": 1
+}

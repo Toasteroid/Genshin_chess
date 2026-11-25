@@ -1,0 +1,180 @@
+{
+  "_comment": "地基层平均 RGB",
+  "colors": {
+    "aridshrubland": [
+      137,
+      102,
+      71
+    ],
+    "borealforest": [
+      100,
+      82,
+      46
+    ],
+    "brokenasphalt": [
+      79,
+      76,
+      73
+    ],
+    "burnedcarpet": [
+      42,
+      43,
+      42
+    ],
+    "burnedwoodfloor": [
+      60,
+      51,
+      43
+    ],
+    "carpet": [
+      223,
+      223,
+      223
+    ],
+    "concrete": [
+      103,
+      103,
+      103
+    ],
+    "desert": [
+      154,
+      122,
+      86
+    ],
+    "extremedesert": [
+      158,
+      129,
+      95
+    ],
+    "flagstone": [
+      152,
+      151,
+      151
+    ],
+    "genericfloortile": [
+      212,
+      212,
+      212
+    ],
+    "gravel": [
+      92,
+      74,
+      58
+    ],
+    "ice": [
+      155,
+      164,
+      172
+    ],
+    "icesheet": [
+      160,
+      159,
+      160
+    ],
+    "icesheetocean": [
+      147,
+      147,
+      148
+    ],
+    "marsh": [
+      55,
+      62,
+      48
+    ],
+    "marshyterrain": [
+      66,
+      67,
+      43
+    ],
+    "mossy": [
+      83,
+      67,
+      59
+    ],
+    "mud": [
+      75,
+      58,
+      46
+    ],
+    "ocean": [
+      60,
+      71,
+      92
+    ],
+    "packeddirt": [
+      107,
+      88,
+      73
+    ],
+    "pavedtile": [
+      98,
+      98,
+      98
+    ],
+    "roughhewnrock": [
+      178,
+      178,
+      178
+    ],
+    "roughstone": [
+      176,
+      176,
+      176
+    ],
+    "sand": [
+      126,
+      111,
+      92
+    ],
+    "smoothstone": [
+      188,
+      188,
+      188
+    ],
+    "soil": [
+      94,
+      77,
+      62
+    ],
+    "soilrich": [
+      73,
+      59,
+      48
+    ],
+    "temperateforest": [
+      118,
+      108,
+      57
+    ],
+    "tilestone": [
+      167,
+      168,
+      167
+    ],
+    "tropicalrainforest": [
+      101,
+      102,
+      51
+    ],
+    "tundra": [
+      131,
+      106,
+      89
+    ],
+    "waterdeepramp": [
+      70,
+      78,
+      88
+    ],
+    "watershallowramp": [
+      87,
+      96,
+      99
+    ],
+    "woodfloor": [
+      85,
+      64,
+      44
+    ]
+  }
+}
