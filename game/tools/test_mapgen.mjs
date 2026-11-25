@@ -426,9 +426,9 @@ section('湖边界必须抖动（用户 2026-11-24 追加）');
     if (jittered.cells[idx(jittered, x, y)] < 0) continue;
     const dx = x < 20 ? 20 - x : (x >= 40 ? x - 39 : 0);
     const dy = y < 20 ? 20 - y : (y >= 40 ? y - 39 : 0);
-    if (Math.max(dx, dy) > 2) tooFar++;
+    if (Math.max(dx, dy) > 5) tooFar++;
   }
-  check('抖动幅度受控（越界 ' + tooFar + ' 格）', tooFar === 0);
+  check('抖动幅度受控（≤5 格，越界 ' + tooFar + '）', tooFar === 0);
 
   // 4) 单一连通水体、无内部空洞
   const seen = new Set();

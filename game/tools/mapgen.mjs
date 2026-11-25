@@ -436,16 +436,36 @@ export function lakesToMask(width, height, lakeDefs, seed = 1, opts = {}) {
       if (isIn) { inside[i] = 1; insideDist[i] = d; } else { outsideDist[i] = d; }
     }
     const body = new Uint8Array(width * height);
-    for (let i = 0; i < body.length; i++) {
-      if (inside[i]) {
-        // 内部：离岸越远越一定保留；靠岸处随机挖掉，形成凹凸
-        const keep = jitter <= 0 ? true : (insideDist[i] >= jitter || rng() < 0.45 + 0.55 * (insideDist[i] / jitter));
-        body[i] = keep ? 1 : 0;
-      } else if (jitter > 0 && outsideDist[i] <= jitter) {
-        // 外部：靠岸处随机补进来，形成半岛/浅滩
-        const add = rng() < 0.5 * (1 - outsideDist[i] / (jitter + 1));
-        body[i] = add ? 1 : 0;
-      }
+    // 抖幅随湖的大小自适应：大湖只抖 1.6 格会看起来还是方框（实测 76 格湖仍是方形）。
+    let area0 = 0;
+    for (let i = 0; i < inside.length; i++) area0 += inside[i];
+    const radius = Math.sqrt(area0 / Math.PI);
+    const amp = jitter <= 0 ? 0 : jitter + Math.min(3.5, radius / 8);
+    // 低频噪声场（4 个随机正弦叠加）：平滑位移岸线，不会产生空洞，也不会抖到离谱
+    // 波长与湖的尺寸挂钩：小湖要在湖宽内跑 1~2 个周期，大湖才有大尺度的湾
+    const baseFreq = (Math.PI * 2) / Math.max(14, radius * 2.4);
+    const waves = [];
+    for (let k = 0; k < 4; k++) {
+      const f1 = baseFreq * (0.55 + rng() * 0.9);
+      const f2 = baseFreq * (0.55 + rng() * 0.9);
+      waves.push({
+        ax: f1 * (rng() < 0.5 ? -1 : 1),
+        by: f2 * (rng() < 0.5 ? -1 : 1),
+        phase: rng() * Math.PI * 2,
+      });
+    }
+    const fieldAt = (x, y) => {
+      let s = 0;
+      for (const wv of waves) s += Math.sin(x * wv.ax + y * wv.by + wv.phase);
+      return Math.max(-1, Math.min(1, s / 2.0));
+    };
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!inside[i] && outsideDist[i] > jitter + 4) continue;   // 远处不受影响
+      if (inside[i] && insideDist[i] > amp + 2) { body[i] = 1; continue; }  // 湖心一定保留
+      // 有符号距离 + 平滑噪声位移
+      const sd = (inside[i] ? insideDist[i] : -outsideDist[i]) + amp * fieldAt(x + 0.5, y + 0.5);
+      body[i] = sd > 0 ? 1 : 0;
     }
     if (jitter > 0) {
       _fillHoles(body, width, height);
