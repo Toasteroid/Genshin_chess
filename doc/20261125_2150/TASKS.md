@@ -181,7 +181,7 @@
 | D-995 | 装备 / 绷带 / 治疗 / 全员装配 | `equipment_registry`、`heal_action`、六角色 `gear` | `test_equipment` 45、`test_heal_targeting` 27、`test_ui_battle_bandage` 40 |
 | D-996 | 严禁静默失败：`Reject` 统一出口 + 10 个拒绝点接入 | `reject.gd`、`battle_intents.gd` | `test_reject_log` 7 |
 | D-997~D-1000 | 绷带可见性（HEALED 处理者）、AP 0 连击代价、面板欠账行、战斗结束清欠账 | `battle_presenter.gd`、`attack_preview.gd`、`info_panel.gd` | `test_ui_structure` 35、`test_combo_shot` 45、`test_ui_battle_info_panel` 32 |
-| D-1001 | 并行测试脚本（8 路，59 套件 ≈ 8s） | `game/tools/run_all_tests.ps1` | 全量实跑 |
+| D-1001 | 并行测试脚本（8 路；现 66 套件 / 4,570 断言 ≈ 16s） | `game/tools/run_all_tests.ps1` | 全量实跑 |
 | D-1002 | 小人武器贴图层（数据驱动 + 锚定头部 + 背面压底 + 枪口） | `pawn_sprite.gd`、`data/units/*.json`、调参器 v4 | 79 项（含真渲染 CanvasProbe） |
 | D-1003 | **大地图压测与可行性报告** | `doc/20261124_2255/BIGMAP_REPORT.md` | 结论：可行，但必须先改 `MoveRange`（977ms → 1.36ms） |
 

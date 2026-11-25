@@ -800,7 +800,7 @@ $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot
 | `scripts/ui/battle/info_panel.gd`（改） | 右侧面板 | 「可额外追击敌人 N 次」欠账行 + 「武器特效：连击」来源行（A-48） |
 | `scripts/core/unit_state.gd`（改） | 单位状态 | `has_gear()` / `pending_combo_shots()` 只读查询 |
 | `scripts/core/combo_shot_action.gd`（改） | 连击行动 | 拒绝时 `push_warning`（不再静默） |
-| `game/tools/run_all_tests.ps1`（新） | **并行跑全部套件** | 8 路并行，59 套件 ≈ 8s（串行 ~95s）；为 AGENTS §0.1 的唯一入口 |
+| `game/tools/run_all_tests.ps1`（新） | **并行跑全部套件** | 8 路并行，66 套件 / 4,570 断言 ≈ 16s（串行 ~95s）；为 AGENTS §0.1 的唯一入口 |
 
 ---
 

@@ -51,7 +51,7 @@
 
 ```
 测试套件：59 个（全部为 -s 脚本套件）
-断言总数：3006 项，全部通过
+断言总数：4,570 项，全部通过（66 套件）
 主场景启动：--quit-after 60，exit=0，0 个脚本错误
 战斗相关脚本：shared 5 / systems/combat 18 / systems/rng 1 / **systems/conditions 2** / core 34（+ 2 个既有）/ core/ai 6（913 行）/ ui/battle 38
 测试脚本：60 个（+ tests/support/ 共享辅助）
@@ -320,7 +320,7 @@
 | 连击 | ✅ | 来自武器效果 `bow_01`，0 AP、命中触发、可追击一次；面板显示来源与欠账（A-48/A-49/A-50） |
 | 小人武器贴图 | ✅ | 武器定义 `sprite` 驱动；锚定头部下巴、最上层、斜放（A-52）；调参器 v4 |
 | 静默失败 | ✅ 已封 | 所有拒绝走 `Reject.warn`（控制台 + HUD 双通道），`test_reject_log` 7 项守护（A-46） |
-| 回归效率 | ✅ | 全量 59 套件 / 3006 断言，**并行 8 秒**（`game/tools/run_all_tests.ps1`，AGENTS §0.1） |
+| 回归效率 | ✅ | 全量 66 套件 / 4,570 断言，**并行约 16 秒**（`game/tools/run_all_tests.ps1`，AGENTS §0.1） |
 
 **没做的（明确留到下一阶段）**：插队/回合外技能的通用编排（只有监视一个特例）、几十个关卡的数据化、大地图（150×250）压测。
 
@@ -391,7 +391,7 @@ $proj  = 'D:\Genshin_chess\game'
 # 新增 class_name 或移动脚本后必须重建类缓存，否则会出现「Identifier not declared」
 & $godot --headless --path $proj --import
 
-# 跑全部 44 个套件（2492 项断言）—— 自动发现 tests/*.gd，不用手写列表
+# 跑全部 66 个套件（4,570 项断言）—— 自动发现 tests/*.gd，不用手写列表
 $total = 0
 Get-ChildItem "$proj\tests" -Filter 'test_*.gd' | ForEach-Object {
     $out = & $godot --headless --path $proj -s "res://tests/$($_.Name)" 2>&1
