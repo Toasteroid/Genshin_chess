@@ -139,13 +139,16 @@ func _test_editor_fixture() -> void:
 		return
 	var data: MapData = MapData.from_json(FIXTURE)
 	_check("编辑器导出的地图解析干净（%s）" % ", ".join(data.errors), data.is_clean())
-	_check("编辑器地图是 60×40（实际 %d×%d）" % [data.width, data.height], data.width == 60 and data.height == 40)
-	_check("地形层行数 = 高度", data.layers.get("terrain", []).size() == 40)
+	# 尺寸不写死：编辑器可能产出 60×40，也可能 250×175 / 90×115（用户 2026-11-24 提醒）
+	_check("地图尺寸合理（%d×%d，范围 20~275）" % [data.width, data.height],
+		data.width >= 20 and data.width <= 275 and data.height >= 20 and data.height <= 275)
+	_check("地形层行数 = 高度（%d）" % data.layers.get("terrain", []).size(),
+		data.layers.get("terrain", []).size() == data.height)
 	var grid: GridState = MapLoader.load_grid(data)
 	_check("编辑器地图能载入成 GridState", grid != null)
 	if grid == null:
 		return
-	_check("GridState 尺寸一致", grid.get_grid_size() == Vector2i(60, 40))
+	_check("GridState 尺寸与数据一致", grid.get_grid_size() == Vector2i(data.width, data.height))
 	var trees: PackedInt32Array = data.decode_layer("trees")
 	var tree_total: int = 0
 	var tree_ok: int = 0
@@ -153,7 +156,7 @@ func _test_editor_fixture() -> void:
 		if trees[index] < 0:
 			continue
 		tree_total += 1
-		if grid.get_cell_kind(Vector2i(index % 60, index / 60)) == CellKind.Type.IMPASSABLE_COVER:
+		if grid.get_cell_kind(Vector2i(index % data.width, index / data.width)) == CellKind.Type.IMPASSABLE_COVER:
 			tree_ok += 1
 	_check("编辑器地图的树全是全身掩体（%d/%d）" % [tree_ok, tree_total], tree_total > 0 and tree_ok == tree_total)
 	var terrain: PackedInt32Array = data.decode_layer("terrain")
@@ -164,13 +167,33 @@ func _test_editor_fixture() -> void:
 		if terrain[index] < 0:
 			continue
 		var tile: String = str(palette[terrain[index]])
-		var cell: Vector2i = Vector2i(index % 60, index / 60)
+		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
 		if tile == "watershallowramp" and grid.is_terrain_walkable(cell):
 			shallow_walkable += 1
 		if (tile == "waterdeepramp" or tile == "ocean") and not grid.is_terrain_walkable(cell) and not grid.is_los_blocking(cell):
 			deep_blocked += 1
 	_check("编辑器地图里真的有水（浅水 %d 格）" % shallow_walkable, shallow_walkable > 0)
 	_check("深水/海洋不可通行且不挡视线（%d 格）" % deep_blocked, deep_blocked > 0)
+	# 手绘墙：kind 必须来自声明表（不能是 OPEN），且全掩体要真的挡路
+	if data.has_layer("walls"):
+		var walls: PackedInt32Array = data.decode_layer("walls")
+		var wall_palette: Array = data.palette_of("walls")
+		var wall_cells: int = 0
+		var wall_open: int = 0
+		var wall_blocking: int = 0
+		for index: int in walls.size():
+			if walls[index] < 0:
+				continue
+			wall_cells += 1
+			var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+			var kind: int = grid.get_cell_kind(cell)
+			if kind == CellKind.Type.OPEN:
+				wall_open += 1
+			if CellKind.blocks_movement(kind):
+				wall_blocking += 1
+		_check("手绘墙有 %d 格，palette %d 种" % [wall_cells, wall_palette.size()], wall_cells > 0)
+		_check("墙的 kind 来自声明表、不是 OPEN（异常 %d）" % wall_open, wall_open == 0)
+		_check("墙确实挡路（%d 格）" % wall_blocking, wall_blocking > 0)
 
 
 func _test_bad_data() -> void:

@@ -45,15 +45,36 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 		if trees[index] < 0:
 			continue
 		grid.set_cell_kind(Vector2i(index % data.width, index / data.width), CellKind.Type.IMPASSABLE_COVER)
+	# 墙：kind 来自声明表（全掩体/半掩体/障碍），palette 里是 res:// 路径
+	if data.has_layer("walls"):
+		var walls: PackedInt32Array = data.decode_layer("walls")
+		var wall_palette: Array = data.palette_of("walls")
+		var wall_kinds: Array[int] = []
+		wall_kinds.resize(wall_palette.size())
+		for value: int in wall_palette.size():
+			wall_kinds[value] = _kind_of_texture(str(wall_palette[value]), table)
+		for index: int in walls.size():
+			if walls[index] < 0:
+				continue
+			grid.set_cell_kind(Vector2i(index % data.width, index / data.width), wall_kinds[walls[index]])
+	# 污渍：纯装饰，不改变格子语义（OPEN），只由 MapView 画出来
 	return grid
 
 
-## 贴图名 → CellKind：先按 tiles 目录解析声明表；认不出时告警并退回 OPEN。
+## 贴图名 → CellKind：名字会补成 tiles 目录；已经是 res:// 路径则直接用。
 static func _kind_of_tile(tile_name: String, table: Dictionary) -> int:
-	var path: String = TILE_DIR + tile_name + ".png"
+	var path: String = tile_name if tile_name.begins_with("res://") else (TILE_DIR + tile_name + ".png")
+	return _kind_of_texture(path, table)
+
+
+static func _kind_of_texture(path: String, table: Dictionary) -> int:
 	var entry: Dictionary = AssetDeclarations.resolve(table, path, Vector2i(32, 32))
 	var kind_name: String = str(entry.get("kind", ""))
 	if kind_name.is_empty():
-		push_warning("MapLoader: 认不出贴图语义 %s，按 OPEN 处理（请检查 asset_declarations.json）" % tile_name)
+		push_warning("MapLoader: 认不出贴图语义 %s，按 OPEN 处理（请检查 asset_declarations.json）" % path)
 		return CellKind.Type.OPEN
-	return CellKind.from_name(kind_name)
+	var kind: int = CellKind.from_name(kind_name)
+	if kind < 0:
+		push_error("MapLoader: 声明表里 kind 名字非法：%s（%s）" % [kind_name, path])
+		return CellKind.Type.OPEN
+	return kind

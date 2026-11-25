@@ -91,6 +91,7 @@
       <div class="grp">
         <span style="color:#8fa0b8">工具</span>
         <button id="toolProp" class="on">家具</button>
+        <button id="toolPaint">画笔</button>
         <button id="toolRegion">区域</button>
         <button id="toolLake">湖</button>
         <button id="toolErase">橡皮</button>
@@ -1722,22 +1723,6 @@ const EDITOR_ASSETS = {
       "layer": "walls",
       "items": [
         {
-          "id": "res://assets/ui/wall/autodoor_menuicon.png",
-          "label": "autodoor_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/autodoor_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
           "id": "res://assets/ui/wall/compactedmachinery_atlas/r0c0.png",
           "label": "r0c0",
           "dir": "compactedmachinery_atlas",
@@ -1988,22 +1973,6 @@ const EDITOR_ASSETS = {
           "pieces": [
             {
               "file": "assets/ui/wall/compactedmachinery_atlas/r3c3.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/doorsimple_menuicon.png",
-          "label": "doorsimple_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/doorsimple_menuicon.png",
               "col": 0,
               "row": 0
             }
@@ -3034,70 +3003,6 @@ const EDITOR_ASSETS = {
           ]
         },
         {
-          "id": "res://assets/ui/wall/sandbags_menuicon.png",
-          "label": "sandbags_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 4,
-          "h": 4,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/sandbags_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/wallbricks_menuicon.png",
-          "label": "wallbricks_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/wallbricks_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/wallplanks_menuicon.png",
-          "label": "wallplanks_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/wallplanks_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/wallsmooth_menuicon.png",
-          "label": "wallsmooth_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/wallsmooth_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
           "id": "res://assets/ui/wall/wall_atlas_bricks/r0c0.png",
           "label": "r0c0",
           "dir": "wall_atlas_bricks",
@@ -3860,6 +3765,478 @@ const EDITOR_ASSETS = {
           "pieces": [
             {
               "file": "assets/ui/wall/wall_atlas_smooth/r3c3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "label": "门",
+      "hint": "门与门牌图标（装饰，不挡路）",
+      "layer": "walls",
+      "items": [
+        {
+          "id": "res://assets/ui/wall/autodoor_menuicon.png",
+          "label": "autodoor_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/autodoor_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/doorsimple_menuicon.png",
+          "label": "doorsimple_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/doorsimple_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/sandbags_menuicon.png",
+          "label": "sandbags_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 4,
+          "h": 4,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/sandbags_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/wallbricks_menuicon.png",
+          "label": "wallbricks_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/wallbricks_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/wallplanks_menuicon.png",
+          "label": "wallplanks_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/wallplanks_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/wallsmooth_menuicon.png",
+          "label": "wallsmooth_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/wallsmooth_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filth",
+      "label": "污渍",
+      "hint": "血迹、油迹、碎石堆，贴在地表上的叠加层",
+      "layer": "filth",
+      "items": [
+        {
+          "id": "assets/filth/ash/asha.png",
+          "label": "asha",
+          "dir": "filth/ash",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/ash/asha.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/ash/ashb.png",
+          "label": "ashb",
+          "dir": "filth/ash",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/ash/ashb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/ash/ashc.png",
+          "label": "ashc",
+          "dir": "filth/ash",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/ash/ashc.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/corpsebile/bilea.png",
+          "label": "bilea",
+          "dir": "filth/corpsebile",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/corpsebile/bilea.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/corpsebile/bileb.png",
+          "label": "bileb",
+          "dir": "filth/corpsebile",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/corpsebile/bileb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/corpsebile/bilec.png",
+          "label": "bilec",
+          "dir": "filth/corpsebile",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/corpsebile/bilec.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/grainy/grainya.png",
+          "label": "grainya",
+          "dir": "filth/grainy",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/grainy/grainya.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/liquidfuel/liquidfuela.png",
+          "label": "liquidfuela",
+          "dir": "filth/liquidfuel",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/liquidfuel/liquidfuela.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/poolsoft/poolsofta.png",
+          "label": "poolsofta",
+          "dir": "filth/poolsoft",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/poolsoft/poolsofta.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/poolsoft/poolsoftb.png",
+          "label": "poolsoftb",
+          "dir": "filth/poolsoft",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/poolsoft/poolsoftb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/poolsoft/poolsoftc.png",
+          "label": "poolsoftc",
+          "dir": "filth/poolsoft",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/poolsoft/poolsoftc.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubblebuilding/slagbitsa.png",
+          "label": "slagbitsa",
+          "dir": "filth/rubblebuilding",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubblebuilding/slagbitsa.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubblerock/rubblea.png",
+          "label": "rubblea",
+          "dir": "filth/rubblerock",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubblerock/rubblea.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubblesandbags/sandbagsa.png",
+          "label": "sandbagsa",
+          "dir": "filth/rubblesandbags",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubblesandbags/sandbagsa.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubbleslag/slagbitsa.png",
+          "label": "slagbitsa",
+          "dir": "filth/rubbleslag",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubbleslag/slagbitsa.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/spatter/spattera.png",
+          "label": "spattera",
+          "dir": "filth/spatter",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/spatter/spattera.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/spatter/spatterb.png",
+          "label": "spatterb",
+          "dir": "filth/spatter",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/spatter/spatterb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/spatter/spatterc.png",
+          "label": "spatterc",
+          "dir": "filth/spatter",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/spatter/spatterc.png",
               "col": 0,
               "row": 0
             }
@@ -6081,7 +6458,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
-  let tool = 'prop';                 // prop | region | lake | erase
+  let tool = 'prop';                 // prop | paint | region | lake | erase
+  let activeItem = null;             // 「画笔」工具要画的素材
+  const HAND_LAYERS = ['filth', 'grass', 'debris', 'walls', 'trees'];
+  const hand = {};
+  for (const layer of HAND_LAYERS) hand[layer] = new Map();
   let biome = 'grassland';
   let brush = 2;
   let paint = new Int32Array(doc.width * doc.height).fill(-1);
@@ -6199,6 +6580,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
       }
     }
 
+    // 手绘层（污渍 → 草 → 碎石 → 墙 → 树）
+    for (const layer of HAND_LAYERS) {
+      for (const [index, item] of hand[layer]) {
+        const x = index % doc.width, y = Math.floor(index / doc.width);
+        drawItemVisual(ctx, item, x, y, size);
+      }
+    }
+
     // 已放置家具
     for (const prop of doc.props) {
       drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
@@ -6245,7 +6634,17 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
         const i = y * doc.width + x;
         if (tool === 'region') { paint[i] = BIOME_IDS.indexOf(biome); lakeCells.delete(i); }
         else if (tool === 'lake') { lakeCells.add(i); paint[i] = -1; }
-        else if (tool === 'erase') { paint[i] = -1; lakeCells.delete(i); }
+        else if (tool === 'erase') {
+          paint[i] = -1;
+          lakeCells.delete(i);
+          for (const layer of HAND_LAYERS) hand[layer].delete(i);
+        } else if (tool === 'paint') {
+          if (!activeItem) continue;
+          const layer = activeItem.layer;
+          if (!hand[layer]) continue;
+          hand[layer].set(i, activeItem);
+          if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
+        }
       }
     }
     draw();
@@ -6391,6 +6790,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
       card.appendChild(meta);
       card.addEventListener('mousedown', (event) => {
         event.preventDefault();
+        activeItem = item;
+        if (item.layer && item.layer !== 'furniture') setTool('paint');
         dragging = { item };
         ghostCell = null;
         for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
@@ -6524,7 +6925,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     draw();
   });
   // ---------------- 工具按钮 ----------------
-  const toolButtons = { prop: 'toolProp', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  const toolButtons = { prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
   function setTool(next) {
     tool = next;
     for (const [key, id] of Object.entries(toolButtons)) {
@@ -6593,15 +6994,48 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   refreshStatus();
   draw();
   // 供自动化测试/截图使用
+  // 把「生成结果」与「手绘层」合并成最终导出（手绘覆盖生成）
+  function buildExport() {
+    const seed = +document.getElementById('pSeed').value;
+    const out = generated
+      ? MapGen.exportMap(generated, { id: 'editor_' + seed })
+      : { version: 1, id: 'editor_' + seed, size: [doc.width, doc.height], seed, palette: {}, layers: {}, regions: [] };
+    for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+      const cells = hand[layer];
+      if (cells.size === 0) continue;
+      const palette = [];
+      const indexOf = new Map();
+      const grid = new Int32Array(doc.width * doc.height).fill(-1);
+      // 先取生成结果的同层（草/树/碎石可能有）
+      const existing = out.layers[layer];
+      if (existing) {
+        const decoded = MapGen.rleDecode(doc.width, doc.height, existing);
+        const oldPalette = out.palette[layer] || [];
+        for (let i = 0; i < decoded.length; i++) grid[i] = decoded[i];
+        for (const name of oldPalette) { indexOf.set(name, palette.length); palette.push(name); }
+        for (let i = 0; i < grid.length; i++) if (grid[i] >= 0) grid[i] = grid[i];
+      }
+      for (const [cell, item] of cells) {
+        const raw = item.pieces[0].file;
+        const file = raw.startsWith('res://') ? raw : ('res://' + raw);
+        if (!indexOf.has(file)) { indexOf.set(file, palette.length); palette.push(file); }
+        grid[cell] = indexOf.get(file);
+      }
+      out.palette[layer] = palette;
+      out.layers[layer] = MapGen.rleEncode(doc.width, doc.height, grid);
+    }
+    if (!out.layers.terrain) out.layers.terrain = MapGen.rleEncode(doc.width, doc.height, new Int32Array(doc.width * doc.height).fill(-1));
+    out.palette.terrain = out.palette.terrain || [];
+    out.props = doc.exportJson().props;
+    return out;
+  }
+
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
+    hand, setActiveItem: (id) => { activeItem = lookup.get(id); },
+    buildExport,
     setTab, setTool, paintCellsAt, generateMapFromPainting,
     paint, getGenerated: () => generated,
-    exportMapJson: () => {
-      if (!generated) return null;
-      const out = MapGen.exportMap(generated, { id: 'test' });
-      out.props = doc.exportJson().props;
-      return JSON.stringify(out);
-    },
+    exportMapJson: () => JSON.stringify(buildExport()),
     setBiome: (id) => { biome = id; },
     setBrush: (n) => { brush = n; },
     itemsOf,

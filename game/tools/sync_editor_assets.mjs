@@ -29,6 +29,8 @@ const TABS = [
   { id: 'tree', label: '树', hint: '64×64，逻辑只占 1 格，全身掩体', layer: 'trees' },
   { id: 'debris', label: '碎石', hint: '32×32 散落石块，可通行', layer: 'debris' },
   { id: 'wall', label: '墙', hint: '墙与掩体，不可通行或半掩体', layer: 'walls' },
+  { id: 'door', label: '门', hint: '门与门牌图标（装饰，不挡路）', layer: 'walls' },
+  { id: 'filth', label: '污渍', hint: '血迹、油迹、碎石堆，贴在地表上的叠加层', layer: 'filth' },
 ];
 
 function resToRel(resPath) {
@@ -55,7 +57,35 @@ function singleItemFromIndex(entry, layer) {
 }
 
 const tabs = [];
+const doorTabDef = TABS.find((tab) => tab.id === 'door');
 for (const tab of TABS) {
+  if (tab.id === 'door') continue;   // 由「墙」拆分时一起加
+  if (tab.id === 'filth') {
+    // 污渍：assets/filth 下 64×64 的贴花，逻辑 1 格、视觉 2×2
+    const filthDir = path.join(gameDir, 'assets', 'filth');
+    const items = [];
+    if (fs.existsSync(filthDir)) {
+      for (const sub of fs.readdirSync(filthDir, { withFileTypes: true })) {
+        if (!sub.isDirectory()) continue;
+        for (const name of fs.readdirSync(path.join(filthDir, sub.name))) {
+          if (!name.endsWith('.png')) continue;
+          items.push({
+            id: 'assets/filth/' + sub.name + '/' + name,
+            label: name.replace(/\.png$/i, ''),
+            dir: 'filth/' + sub.name,
+            layer: 'filth',
+            kind: 'OPEN',
+            w: 1,
+            h: 1,
+            visual: [2, 2],
+            pieces: [{ file: 'assets/filth/' + sub.name + '/' + name, col: 0, row: 0 }],
+          });
+        }
+      }
+    }
+    tabs.push({ ...tab, items });
+    continue;
+  }
   const entries = index.assets.filter((a) => a.layer_hint === tab.id);
   const items = entries.map((entry) => {
     const item = singleItemFromIndex(entry, tab.layer);
@@ -67,6 +97,12 @@ for (const tab of TABS) {
     }
     return item;
   });
+  if (tab.id === 'wall') {
+    // 墙页签里 kind 为 OPEN 的 6 张是门与门牌图标 → 拆到「门」页签
+    tabs.push({ ...tab, items: items.filter((item) => item.kind !== 'OPEN') });
+    if (doorTabDef) tabs.push({ ...doorTabDef, items: items.filter((item) => item.kind === 'OPEN') });
+    continue;
+  }
   tabs.push({ ...tab, items });
 }
 

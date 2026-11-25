@@ -91,6 +91,7 @@
       <div class="grp">
         <span style="color:#8fa0b8">工具</span>
         <button id="toolProp" class="on">家具</button>
+        <button id="toolPaint">画笔</button>
         <button id="toolRegion">区域</button>
         <button id="toolLake">湖</button>
         <button id="toolErase">橡皮</button>
@@ -162,7 +163,11 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
-  let tool = 'prop';                 // prop | region | lake | erase
+  let tool = 'prop';                 // prop | paint | region | lake | erase
+  let activeItem = null;             // 「画笔」工具要画的素材
+  const HAND_LAYERS = ['filth', 'grass', 'debris', 'walls', 'trees'];
+  const hand = {};
+  for (const layer of HAND_LAYERS) hand[layer] = new Map();
   let biome = 'grassland';
   let brush = 2;
   let paint = new Int32Array(doc.width * doc.height).fill(-1);
@@ -280,6 +285,14 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       }
     }
 
+    // 手绘层（污渍 → 草 → 碎石 → 墙 → 树）
+    for (const layer of HAND_LAYERS) {
+      for (const [index, item] of hand[layer]) {
+        const x = index % doc.width, y = Math.floor(index / doc.width);
+        drawItemVisual(ctx, item, x, y, size);
+      }
+    }
+
     // 已放置家具
     for (const prop of doc.props) {
       drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
@@ -326,7 +339,17 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
         const i = y * doc.width + x;
         if (tool === 'region') { paint[i] = BIOME_IDS.indexOf(biome); lakeCells.delete(i); }
         else if (tool === 'lake') { lakeCells.add(i); paint[i] = -1; }
-        else if (tool === 'erase') { paint[i] = -1; lakeCells.delete(i); }
+        else if (tool === 'erase') {
+          paint[i] = -1;
+          lakeCells.delete(i);
+          for (const layer of HAND_LAYERS) hand[layer].delete(i);
+        } else if (tool === 'paint') {
+          if (!activeItem) continue;
+          const layer = activeItem.layer;
+          if (!hand[layer]) continue;
+          hand[layer].set(i, activeItem);
+          if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
+        }
       }
     }
     draw();
@@ -472,6 +495,8 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       card.appendChild(meta);
       card.addEventListener('mousedown', (event) => {
         event.preventDefault();
+        activeItem = item;
+        if (item.layer && item.layer !== 'furniture') setTool('paint');
         dragging = { item };
         ghostCell = null;
         for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
@@ -605,7 +630,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     draw();
   });
   // ---------------- 工具按钮 ----------------
-  const toolButtons = { prop: 'toolProp', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  const toolButtons = { prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
   function setTool(next) {
     tool = next;
     for (const [key, id] of Object.entries(toolButtons)) {
@@ -674,15 +699,48 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   refreshStatus();
   draw();
   // 供自动化测试/截图使用
+  // 把「生成结果」与「手绘层」合并成最终导出（手绘覆盖生成）
+  function buildExport() {
+    const seed = +document.getElementById('pSeed').value;
+    const out = generated
+      ? MapGen.exportMap(generated, { id: 'editor_' + seed })
+      : { version: 1, id: 'editor_' + seed, size: [doc.width, doc.height], seed, palette: {}, layers: {}, regions: [] };
+    for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+      const cells = hand[layer];
+      if (cells.size === 0) continue;
+      const palette = [];
+      const indexOf = new Map();
+      const grid = new Int32Array(doc.width * doc.height).fill(-1);
+      // 先取生成结果的同层（草/树/碎石可能有）
+      const existing = out.layers[layer];
+      if (existing) {
+        const decoded = MapGen.rleDecode(doc.width, doc.height, existing);
+        const oldPalette = out.palette[layer] || [];
+        for (let i = 0; i < decoded.length; i++) grid[i] = decoded[i];
+        for (const name of oldPalette) { indexOf.set(name, palette.length); palette.push(name); }
+        for (let i = 0; i < grid.length; i++) if (grid[i] >= 0) grid[i] = grid[i];
+      }
+      for (const [cell, item] of cells) {
+        const raw = item.pieces[0].file;
+        const file = raw.startsWith('res://') ? raw : ('res://' + raw);
+        if (!indexOf.has(file)) { indexOf.set(file, palette.length); palette.push(file); }
+        grid[cell] = indexOf.get(file);
+      }
+      out.palette[layer] = palette;
+      out.layers[layer] = MapGen.rleEncode(doc.width, doc.height, grid);
+    }
+    if (!out.layers.terrain) out.layers.terrain = MapGen.rleEncode(doc.width, doc.height, new Int32Array(doc.width * doc.height).fill(-1));
+    out.palette.terrain = out.palette.terrain || [];
+    out.props = doc.exportJson().props;
+    return out;
+  }
+
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
+    hand, setActiveItem: (id) => { activeItem = lookup.get(id); },
+    buildExport,
     setTab, setTool, paintCellsAt, generateMapFromPainting,
     paint, getGenerated: () => generated,
-    exportMapJson: () => {
-      if (!generated) return null;
-      const out = MapGen.exportMap(generated, { id: 'test' });
-      out.props = doc.exportJson().props;
-      return JSON.stringify(out);
-    },
+    exportMapJson: () => JSON.stringify(buildExport()),
     setBiome: (id) => { biome = id; },
     setBrush: (n) => { brush = n; },
     itemsOf,

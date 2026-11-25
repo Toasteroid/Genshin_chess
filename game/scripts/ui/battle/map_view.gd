@@ -18,6 +18,9 @@ var terrain_layer: TileMapLayer = null
 var grass_layer: TileMapLayer = null
 var debris_layer: TileMapLayer = null
 var trees_layer: TileMapLayer = null
+## 手绘层（P4 第二步）：墙与污渍。顺序：墙压在草/碎石之上、树之下；污渍最贴地
+var walls_layer: TileMapLayer = null
+var filth_layer: TileMapLayer = null
 var errors: Array[String] = []
 
 
@@ -29,18 +32,13 @@ func build(map_data: MapData) -> bool:
 		return false
 	data = map_data
 	terrain_layer = _make_layer("Terrain", CELL, Vector2.ZERO)
+	filth_layer = _make_layer("Filth", CELL, Vector2.ZERO)
 	grass_layer = _make_layer("Grass", CELL, Vector2.ZERO)
 	debris_layer = _make_layer("Debris", CELL, Vector2.ZERO)
+	walls_layer = _make_layer("Walls", CELL, Vector2.ZERO)
 	trees_layer = _make_layer("Trees", TREE_CELL, Vector2(-TREE_CELL / 2.0 + CELL / 2.0, -TREE_CELL / 2.0 + CELL / 2.0))
-	if not _stamp(terrain_layer, "terrain"):
-		return false
-	if not _stamp(grass_layer, "grass"):
-		return false
-	if not _stamp(debris_layer, "debris"):
-		return false
-	if not _stamp(trees_layer, "trees"):
-		return false
-	return true
+	# 顺序 = 绘制顺序：地表 → 污渍 → 草 → 碎石 → 墙 → 树
+	return _stamp(terrain_layer, "terrain") and _stamp(filth_layer, "filth") 		and _stamp(grass_layer, "grass") and _stamp(debris_layer, "debris") 		and _stamp(walls_layer, "walls") and _stamp(trees_layer, "trees")
 
 
 func _make_layer(layer_name: String, tile_size: int, offset: Vector2) -> TileMapLayer:

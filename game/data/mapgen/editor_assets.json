@@ -1593,22 +1593,6 @@
       "layer": "walls",
       "items": [
         {
-          "id": "res://assets/ui/wall/autodoor_menuicon.png",
-          "label": "autodoor_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/autodoor_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
           "id": "res://assets/ui/wall/compactedmachinery_atlas/r0c0.png",
           "label": "r0c0",
           "dir": "compactedmachinery_atlas",
@@ -1859,22 +1843,6 @@
           "pieces": [
             {
               "file": "assets/ui/wall/compactedmachinery_atlas/r3c3.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/doorsimple_menuicon.png",
-          "label": "doorsimple_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/doorsimple_menuicon.png",
               "col": 0,
               "row": 0
             }
@@ -2905,70 +2873,6 @@
           ]
         },
         {
-          "id": "res://assets/ui/wall/sandbags_menuicon.png",
-          "label": "sandbags_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 4,
-          "h": 4,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/sandbags_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/wallbricks_menuicon.png",
-          "label": "wallbricks_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/wallbricks_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/wallplanks_menuicon.png",
-          "label": "wallplanks_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/wallplanks_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
-          "id": "res://assets/ui/wall/wallsmooth_menuicon.png",
-          "label": "wallsmooth_menuicon",
-          "dir": "wall",
-          "layer": "walls",
-          "kind": "OPEN",
-          "w": 2,
-          "h": 2,
-          "pieces": [
-            {
-              "file": "assets/ui/wall/wallsmooth_menuicon.png",
-              "col": 0,
-              "row": 0
-            }
-          ]
-        },
-        {
           "id": "res://assets/ui/wall/wall_atlas_bricks/r0c0.png",
           "label": "r0c0",
           "dir": "wall_atlas_bricks",
@@ -3731,6 +3635,478 @@
           "pieces": [
             {
               "file": "assets/ui/wall/wall_atlas_smooth/r3c3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "label": "门",
+      "hint": "门与门牌图标（装饰，不挡路）",
+      "layer": "walls",
+      "items": [
+        {
+          "id": "res://assets/ui/wall/autodoor_menuicon.png",
+          "label": "autodoor_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/autodoor_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/doorsimple_menuicon.png",
+          "label": "doorsimple_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/doorsimple_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/sandbags_menuicon.png",
+          "label": "sandbags_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 4,
+          "h": 4,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/sandbags_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/wallbricks_menuicon.png",
+          "label": "wallbricks_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/wallbricks_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/wallplanks_menuicon.png",
+          "label": "wallplanks_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/wallplanks_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "res://assets/ui/wall/wallsmooth_menuicon.png",
+          "label": "wallsmooth_menuicon",
+          "dir": "wall",
+          "layer": "walls",
+          "kind": "OPEN",
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/ui/wall/wallsmooth_menuicon.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filth",
+      "label": "污渍",
+      "hint": "血迹、油迹、碎石堆，贴在地表上的叠加层",
+      "layer": "filth",
+      "items": [
+        {
+          "id": "assets/filth/ash/asha.png",
+          "label": "asha",
+          "dir": "filth/ash",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/ash/asha.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/ash/ashb.png",
+          "label": "ashb",
+          "dir": "filth/ash",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/ash/ashb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/ash/ashc.png",
+          "label": "ashc",
+          "dir": "filth/ash",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/ash/ashc.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/corpsebile/bilea.png",
+          "label": "bilea",
+          "dir": "filth/corpsebile",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/corpsebile/bilea.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/corpsebile/bileb.png",
+          "label": "bileb",
+          "dir": "filth/corpsebile",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/corpsebile/bileb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/corpsebile/bilec.png",
+          "label": "bilec",
+          "dir": "filth/corpsebile",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/corpsebile/bilec.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/grainy/grainya.png",
+          "label": "grainya",
+          "dir": "filth/grainy",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/grainy/grainya.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/liquidfuel/liquidfuela.png",
+          "label": "liquidfuela",
+          "dir": "filth/liquidfuel",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/liquidfuel/liquidfuela.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/poolsoft/poolsofta.png",
+          "label": "poolsofta",
+          "dir": "filth/poolsoft",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/poolsoft/poolsofta.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/poolsoft/poolsoftb.png",
+          "label": "poolsoftb",
+          "dir": "filth/poolsoft",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/poolsoft/poolsoftb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/poolsoft/poolsoftc.png",
+          "label": "poolsoftc",
+          "dir": "filth/poolsoft",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/poolsoft/poolsoftc.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubblebuilding/slagbitsa.png",
+          "label": "slagbitsa",
+          "dir": "filth/rubblebuilding",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubblebuilding/slagbitsa.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubblerock/rubblea.png",
+          "label": "rubblea",
+          "dir": "filth/rubblerock",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubblerock/rubblea.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubblesandbags/sandbagsa.png",
+          "label": "sandbagsa",
+          "dir": "filth/rubblesandbags",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubblesandbags/sandbagsa.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/rubbleslag/slagbitsa.png",
+          "label": "slagbitsa",
+          "dir": "filth/rubbleslag",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/rubbleslag/slagbitsa.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/spatter/spattera.png",
+          "label": "spattera",
+          "dir": "filth/spatter",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/spatter/spattera.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/spatter/spatterb.png",
+          "label": "spatterb",
+          "dir": "filth/spatter",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/spatter/spatterb.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "id": "assets/filth/spatter/spatterc.png",
+          "label": "spatterc",
+          "dir": "filth/spatter",
+          "layer": "filth",
+          "kind": "OPEN",
+          "w": 1,
+          "h": 1,
+          "visual": [
+            2,
+            2
+          ],
+          "pieces": [
+            {
+              "file": "assets/filth/spatter/spatterc.png",
               "col": 0,
               "row": 0
             }

@@ -65,13 +65,15 @@ await evaluate('new Promise(function (r) { setTimeout(r, 900); })');
 console.log('=== 编辑器真浏览器验收 ===');
 
 const state0 = await evaluate('window.__editor.state()');
-check('共 6 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 6);
-check('分类顺序为 地面 植被 树 碎石 墙 家具',
-  state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,家具');
-check('素材总数 273（实际 ' + state0.total + '）', state0.total === 273);
+check('共 8 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 8);
+check('分类顺序为 地面 植被 树 碎石 墙 门 污渍 家具',
+  state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,门,污渍,家具');
+check('素材总数 291（实际 ' + state0.total + '）', state0.total === 291);
 check('地面 35 件', state0.tabs[0].count === 35);
-check('墙 134 件', state0.tabs[4].count === 134);
-check('家具 46 件', state0.tabs[5].count === 46);
+check('墙 128 件（门已拆出）', state0.tabs[4].count === 128);
+check('门 6 件', state0.tabs[5].count === 6);
+check('污渍 18 件', state0.tabs[6].count === 18);
+check('家具 46 件', state0.tabs[7].count === 46);
 
 const switchTab = await evaluate('(window.__editor.setTab("tree"), document.querySelectorAll("#tabs button.on").length)');
 check('切换页签生效（选中 1 个）', switchTab === 1);
@@ -227,6 +229,39 @@ await sleep(400);
 const genShot = await send('Page.captureScreenshot', { format: 'png' });
 fs.writeFileSync(genShotPath, Buffer.from(genShot.result.data, 'base64'));
 check('生成后截图已保存', fs.existsSync(genShotPath));
+
+// ---------------- 手绘层：墙 + 污渍 ----------------
+const handResult = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var walls = ed.itemsOf("wall");',
+  '  ed.setActiveItem(walls[0].id);',
+  '  ed.setTool("paint");',
+  '  ed.setBrush(3);',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  var sx = r.left + (10 * 32 + 16), sy = r.top + (10 * 32 + 16);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: sx, clientY: sy }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: sx, clientY: sy }));',
+  '  var filth = ed.itemsOf("filth");',
+  '  ed.setActiveItem(filth[0].id);',
+  '  ed.setBrush(2);',
+  '  var fsx = r.left + (30 * 32 + 16), fsy = r.top + (28 * 32 + 16);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: fsx, clientY: fsy }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: fsx, clientY: fsy }));',
+  '  return { walls: ed.hand.walls.size, filth: ed.hand.filth.size, wallId: walls[0].id, filthId: filth[0].id };',
+  '})()',
+].join('\n'));
+check('墙笔刷真的画上了（' + handResult.walls + ' 格）', handResult.walls > 0);
+check('污渍笔刷真的画上了（' + handResult.filth + ' 格）', handResult.filth > 0);
+
+const handExport = JSON.parse(await evaluate('window.__editor.exportMapJson()'));
+check('导出含 walls 层', Array.isArray(handExport.layers.walls) && handExport.layers.walls.length === 40);
+check('导出含 filth 层', Array.isArray(handExport.layers.filth) && handExport.layers.filth.length === 40);
+check('walls 的 palette 是 res 路径', Array.isArray(handExport.palette.walls) && handExport.palette.walls.every((n) => String(n).startsWith('res://')));
+// 夹具在「区域 + 湖 + 手绘墙/污渍」都画完之后再写，Godot 侧才能覆盖所有层
+fs.writeFileSync(fixturePath, JSON.stringify(handExport), 'utf8');
+check('夹具已更新为含墙与污渍的最终结果', fs.existsSync(fixturePath));
 
 // 清空区域后再生成必须被拒绝（不静默）
 const emptyResult = await evaluate([

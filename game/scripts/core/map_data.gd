@@ -9,7 +9,7 @@ extends RefCounted
 ## 数据格式（v1，见 doc/大地图部分专题/大地图开发任务清单.md §6）：
 ##   { id, version, size:[w,h], seed, palette:{layer:[名字...]}, layers:{layer:[[count,value],...] } }
 
-const VALID_LAYERS: Array[String] = ["terrain", "grass", "trees", "debris"]
+const VALID_LAYERS: Array[String] = ["terrain", "grass", "trees", "debris", "walls", "filth"]
 
 var id: String = ""
 var version: int = 1
