@@ -1120,30 +1120,31 @@ function draw() {
   handleRects = [];
   const selSt = state[selected];
   if (selSt && selSt.visible) {
-    let r = layerContentRect(selected);
-    if (r) {
+    // ⚠️ 全部在**屏幕坐标**里算：手柄的绘制位置与命中判定必须用同一套坐标。
+    // （旧版把 r 换成旋转后的局部坐标再当屏幕用 -> 绿圈看着在，点不到；2026-11-24 修复）
+    const base = layerContentRect(selected);
+    if (base) {
+      const isWeapon = selected === "weapon";
+      const rot = isWeapon ? (selSt.rot || 0) : 0;
+      const rad = (rot * Math.PI) / 180;
+      const cs = Math.cos(rad), sn = Math.sin(rad);
+      const cx = base.x + base.w / 2, cy = base.y + base.h / 2;
+      // 局部偏移(px，以中心为原点) -> 屏幕坐标
+      const toScreen = (lx, ly) => ({ x: cx + lx * cs - ly * sn, y: cy + lx * sn + ly * cs });
+      // ① 旋转后的虚线框（在变换里画，不影响坐标计算）
       ctx.save();
-      if (selected === "weapon" && selSt.rot) {
-        ctx.translate(r.x + r.w / 2, r.y + r.h / 2);
-        ctx.rotate((selSt.rot * Math.PI) / 180);
-        r = { x: -r.w / 2, y: -r.h / 2, w: r.w, h: r.h };
-      }
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
       ctx.setLineDash([5, 3]);
       ctx.strokeStyle = "#ffd166";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(-base.w / 2, -base.h / 2, base.w, base.h);
       ctx.setLineDash([]);
+      ctx.restore();
       const OFF = 8;
-      if (selected === "weapon") {
-        // 武器：坐标在「随 rot 旋转的局部系」里算，再映射回屏幕。
-        // 只给两个手柄，避免旋转后 8 个手柄互相打架：
-        //   scale（右下小方块）= 等比缩放；rot（上方圆圈）= 旋转
-        const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-        const rad = ((selSt.rot || 0) * Math.PI) / 180;
-        const cs = Math.cos(rad), sn = Math.sin(rad);
-        const toScreen = (lx, ly) => ({ x: cx + lx * cs - ly * sn, y: cy + lx * sn + ly * cs });
-        const scalePt = toScreen(r.w / 2 + OFF, r.h / 2 + OFF);
-        const rotPt = toScreen(0, -r.h / 2 - OFF * 2.6);
+      if (isWeapon) {
+        const scalePt = toScreen(base.w / 2 + OFF, base.h / 2 + OFF);
+        const rotPt = toScreen(0, -base.h / 2 - OFF * 2.6);
         // 中心 → 旋转手柄的虚线
         ctx.save();
         ctx.setLineDash([3, 3]);
@@ -1153,8 +1154,10 @@ function draw() {
         ctx.lineTo(rotPt.x, rotPt.y);
         ctx.stroke();
         ctx.restore();
+        const hoverScale = hoverHandle === "scale";
+        const hoverRot = hoverHandle === "rot";
         // 缩放手柄（方块）
-        ctx.fillStyle = "#ffd166";
+        ctx.fillStyle = hoverScale ? "#ffe9a3" : "#ffd166";
         ctx.strokeStyle = "#3a2c00";
         ctx.beginPath();
         ctx.rect(scalePt.x - 4, scalePt.y - 4, 8, 8);
@@ -1162,31 +1165,32 @@ function draw() {
         handleRects.push({ name: "scale", x: scalePt.x, y: scalePt.y });
         // 旋转手柄（圆圈）
         ctx.beginPath();
-        ctx.arc(rotPt.x, rotPt.y, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#8fd06f";
+        ctx.arc(rotPt.x, rotPt.y, hoverRot ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = hoverRot ? "#b8ff8a" : "#8fd06f";
         ctx.fill();
         ctx.strokeStyle = "#22330f";
         ctx.stroke();
         handleRects.push({ name: "rot", x: rotPt.x, y: rotPt.y });
       } else {
         const H = [
-          ["nw", r.x - OFF, r.y - OFF], ["n", r.x + r.w / 2, r.y - OFF], ["ne", r.x + r.w + OFF, r.y - OFF],
-          ["w", r.x - OFF, r.y + r.h / 2], ["e", r.x + r.w + OFF, r.y + r.h / 2],
-          ["sw", r.x - OFF, r.y + r.h + OFF], ["s", r.x + r.w / 2, r.y + r.h + OFF], ["se", r.x + r.w + OFF, r.y + r.h + OFF],
+          ["nw", -base.w / 2 - OFF, -base.h / 2 - OFF], ["n", 0, -base.h / 2 - OFF], ["ne", base.w / 2 + OFF, -base.h / 2 - OFF],
+          ["w", -base.w / 2 - OFF, 0], ["e", base.w / 2 + OFF, 0],
+          ["sw", -base.w / 2 - OFF, base.h / 2 + OFF], ["s", 0, base.h / 2 + OFF], ["se", base.w / 2 + OFF, base.h / 2 + OFF],
         ];
-        for (const [nm, hx, hy] of H) {
-          ctx.fillStyle = "#ffd166";
+        for (const [nm, lx, ly] of H) {
+          const pt = toScreen(lx, ly);
+          ctx.fillStyle = hoverHandle === nm ? "#ffe9a3" : "#ffd166";
           ctx.strokeStyle = "#3a2c00";
           ctx.beginPath();
-          ctx.rect(hx - 3.5, hy - 3.5, 7, 7);
+          ctx.rect(pt.x - 3.5, pt.y - 3.5, 7, 7);
           ctx.fill(); ctx.stroke();
-          handleRects.push({ name: nm, x: hx, y: hy });
+          handleRects.push({ name: nm, x: pt.x, y: pt.y });
         }
       }
       ctx.fillStyle = "#ffd166";
       ctx.font = "11px Consolas";
-      ctx.fillText(LAYER_LABEL[selected] + "  " + Math.round(r.w) + "×" + Math.round(r.h) + "px", r.x, r.y - 8);
-      ctx.restore();
+      const labelPt = toScreen(0, -base.h / 2 - 26);
+      ctx.fillText(LAYER_LABEL[selected] + "  " + Math.round(base.w) + "×" + Math.round(base.h) + "px", labelPt.x - 40, labelPt.y);
     }
   }
 
@@ -1240,8 +1244,10 @@ function applyUndo() {
 function distToHandle(mx, my) {
   let best = null, bestD = 1e9;
   for (const h of handleRects) {
+    // 旋转圆圈给大一点的命中半径（它是圆点，视觉上比方块小）
+    const r = h.name === "rot" ? HANDLE_R + 5 : HANDLE_R;
     const d = Math.hypot(mx - h.x, my - h.y);
-    if (d <= HANDLE_R && d < bestD) { best = h.name; bestD = d; }
+    if (d <= r && d < bestD) { best = h.name; bestD = d; }
   }
   return best;
 }
@@ -1322,6 +1328,7 @@ window.addEventListener("mousemove", (e) => {
     if (h0 !== hoverHandle) {
       hoverHandle = h0;
       cv.style.cursor = h0 === "rot" ? "grab" : (h0 ? "nwse-resize" : (insideBox(p0.x, p0.y) ? "move" : "default"));
+      draw();   // 悬停高亮：让用户看得见自己点到了手柄
     }
     return;
   }
@@ -1548,7 +1555,7 @@ document.getElementById("exportBtn").addEventListener("click", () => {
   await applyPreset("vodyanitsa");
   setDir("south");
   // 打开时 URL 带 #weapon 就直接选中武器层（反复调参时方便）
-  if (location.hash.toLowerCase().indexOf("weapon") >= 0) {
+  if (typeof location !== "undefined" && location.hash && location.hash.toLowerCase().indexOf("weapon") >= 0) {
     selected = "weapon";
     buildRows();
     draw();
