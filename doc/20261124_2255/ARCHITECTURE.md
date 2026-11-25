@@ -747,3 +747,21 @@ draw_into(): 逐层画「整张画布」→ 最后画武器：draw_set_transform
 
 约束（A-52）：武器锚点是**头部内容框下巴中点 + 相对偏移**，与衣物/头发/头冠无关；武器不参与 1.6 格尺度；
 单一贴图不分方向。调参器 `game/tools/pawn_tuner.html` v4 是唯一调参入口。
+
+---
+
+## 21. 大地图（规划中，2026-11-24 口径确认）
+
+```
+编辑器（tools/map_editor.html + mapgen.js）   ← 唯一生成实现（C-4）
+      │ 导出 map.json（palette + 6 层 RLE）
+      ▼
+data/maps/<id>.json
+      ▼
+core/map_data.gd → core/map_loader.gd → GridState（纯逻辑）
+      ▼
+ui/battle/map_view.gd（铺 TileMapLayer / 分块裁剪）→ battle_scene（有 map 才走新路径）
+```
+
+关键口径（A-59）：树逻辑 1 格、树根对格心；湖必须画出来、湖心可以是浅/深；色差阈值 60（可调）；
+密度表可调。完整任务表：`doc/大地图部分专题/大地图开发任务清单.md`。
