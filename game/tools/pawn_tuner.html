@@ -69,6 +69,11 @@
     <span class="muted">选文件即可，不需要记参数</span>
   </div>
 
+  <div class="row" style="cursor:default;gap:6px;margin-top:2px">
+    <label style="font-size:11px"><input id="weaponBelow" type="checkbox"> 本方向武器在最下层</label>
+    <span class="muted">背面视角勾上</span>
+  </div>
+
   <h2>方向（每个方向独立保存）</h2>
   <div class="row" style="cursor:default;gap:6px">
     <button class="btn mini dirbtn" data-dir="south">正面</button>
@@ -824,7 +829,36 @@ const FIT_FROM_GAME = {
 const HEAD_SCALE_FROM_GAME = {
   "vodyanitsa": 0.6
 };
-const WEAPON_FIT_FROM_GAME = {};
+const WEAPON_FIT_FROM_GAME = {
+  "vodyanitsa": {
+    "south": {
+      "dx": 0.0939,
+      "dy": 0.2236,
+      "sx": 0.45,
+      "sy": 0.45,
+      "rot": 56.5
+    },
+    "east": {
+      "dx": 0.113,
+      "dy": 0.0314,
+      "sx": 0.45,
+      "sy": 0.45,
+      "rot": 0.2
+    },
+    "north": {
+      "dx": -0.0429,
+      "dy": 0.0995,
+      "sx": 0.45,
+      "sy": 0.45,
+      "rot": 53.6
+    }
+  }
+};
+const WEAPON_BELOW_FROM_GAME = {
+  "vodyanitsa": [
+    "north"
+  ]
+};
 // ===== FIT_FROM_GAME END =====
 
 for (const [key, fit] of Object.entries(FIT_FROM_GAME)) {
@@ -835,6 +869,11 @@ for (const [key, hs] of Object.entries(HEAD_SCALE_FROM_GAME)) {
 }
 for (const [key, wf] of Object.entries(WEAPON_FIT_FROM_GAME)) {
   if (PRESETS[key]) PRESETS[key].weapon_fit = JSON.parse(JSON.stringify(wf));
+}
+for (const [key, dirs] of Object.entries(WEAPON_BELOW_FROM_GAME)) {
+  if (!PRESETS[key]) continue;
+  PRESETS[key].weapon_below = {};
+  for (const d of dirs) PRESETS[key].weapon_below[d] = true;
 }
 
 const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
@@ -908,6 +947,7 @@ function makeLayerState(p, d, key) {
       sx: wfit.sx !== undefined ? wfit.sx : WEAPON_DEFAULT.sx,
       sy: wfit.sy !== undefined ? wfit.sy : WEAPON_DEFAULT.sy,
       rot: wfit.rot !== undefined ? wfit.rot : WEAPON_DEFAULT.rot,
+      below: !!((p.weapon_below || {})[d]),
       visible: !hidden,
       img: null,
       bbox: null,
@@ -947,8 +987,16 @@ async function applyPreset(name) {
   fitToGameRule();
   syncSideBox();
   buildRows();
+  syncWeaponBelowBox();
   draw();
 }
+
+function syncWeaponBelowBox() {
+  const box = document.getElementById("weaponBelow");
+  if (!box) return;
+  box.checked = !!((state.weapon || {}).below);
+}
+
 
 function setDir(d) {
   if (!STATES[d]) return;
@@ -959,6 +1007,7 @@ function setDir(d) {
   fitToGameRule();
   syncSideBox();
   buildRows();
+  syncWeaponBelowBox();
   draw();
 }
 
@@ -1177,7 +1226,13 @@ function draw() {
     ctx.fillText("脚底线", cx + cellPx / 2 + 6, feetY + 4);
   }
 
-  for (const key of order) {
+  // 武器层顺序：勾了「最下层」就先画（被身体压住），否则最后画（盖在身上）
+  const drawOrder = order.slice();
+  if (state.weapon && state.weapon.below) {
+    const wi = drawOrder.indexOf("weapon");
+    if (wi >= 0) { drawOrder.splice(wi, 1); drawOrder.unshift("weapon"); }
+  }
+  for (const key of drawOrder) {
     const st = state[key];
     if (!st || !st.visible || !st.img) continue;
     const sq = layerSquare(key);
@@ -1540,6 +1595,8 @@ function applyUnitJson(cfg) {
   p.fit = pawn.layer_fit || {};
   if (pawn.weapon) p.weapon = toRel(pawn.weapon);
   p.weapon_fit = pawn.weapon_fit || {};
+  p.weapon_below = {};
+  for (const d of (pawn.weapon_below_dirs || [])) p.weapon_below[d] = true;
   applyPreset(currentPreset);
   const dirCount = Object.keys(p.fit).length;
   document.getElementById("readout").innerHTML =
@@ -1561,6 +1618,11 @@ document.getElementById("loadJsonBtn").addEventListener("click", () => {
   const raw = document.getElementById("loadJsonText").value;
   try { applyUnitJson(JSON.parse(raw)); }
   catch (err) { document.getElementById("readout").textContent = "JSON 解析失败：" + err.message; }
+});
+
+document.getElementById("weaponBelow").addEventListener("change", (e) => {
+  if (state.weapon) state.weapon.below = !!e.target.checked;
+  draw();
 });
 
 weaponSel.addEventListener("change", (e) => {
@@ -1641,7 +1703,7 @@ document.getElementById("exportBtn").addEventListener("click", () => {
         sx: +st.sx.toFixed(4), sy: +st.sy.toFixed(4),
         visible: st.visible,
       };
-      if (k === "weapon") entry.rot = +((st.rot || 0).toFixed(1));
+      if (k === "weapon") { entry.rot = +((st.rot || 0).toFixed(1)); entry.below = !!st.below; }
       layers[k] = entry;
       if (!st.visible || !st.bbox) continue;
       const b = st.bbox;

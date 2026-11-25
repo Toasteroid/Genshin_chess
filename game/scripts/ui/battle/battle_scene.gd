@@ -336,6 +336,8 @@ func _refresh_turn_order_bar() -> void: hud.refresh_turn_order_bar()
 
 
 func _world_pos_of(unit_id: int) -> Vector2: return unit_views.world_pos(unit_id)
+## 枪口世界坐标（UI-18：子弹必须从枪口出发，用户 2026-11-24 要求）
+func _muzzle_pos_of(unit_id: int) -> Vector2: return unit_views.muzzle_pos(unit_id)
 
 
 func _refresh_info_panel() -> void: hud.refresh_info_panel()

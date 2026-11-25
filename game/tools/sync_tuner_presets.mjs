@@ -11,7 +11,7 @@ const unitsDir = path.join(here, '..', 'data', 'units');
 const htmlPath = path.join(here, 'pawn_tuner.html');
 const units = fs.readdirSync(unitsDir).filter((f) => f.endsWith('.json')).sort();
 
-const fit = {}, headScale = {}, weaponFit = {};
+const fit = {}, headScale = {}, weaponFit = {}, weaponBelow = {};
 for (const file of units) {
   const id = file.replace(/\.json$/, '');
   const cfg = JSON.parse(fs.readFileSync(path.join(unitsDir, file), 'utf8'));
@@ -19,6 +19,7 @@ for (const file of units) {
   if (pawn.layer_fit && Object.keys(pawn.layer_fit).length > 0) fit[id] = pawn.layer_fit;
   if (pawn.head_scale !== undefined && pawn.head_scale !== 1) headScale[id] = pawn.head_scale;
   if (pawn.weapon_fit && Object.keys(pawn.weapon_fit).length > 0) weaponFit[id] = pawn.weapon_fit;
+  if (Array.isArray(pawn.weapon_below_dirs) && pawn.weapon_below_dirs.length > 0) weaponBelow[id] = pawn.weapon_below_dirs;
 }
 
 const html = fs.readFileSync(htmlPath, 'utf8');
@@ -35,6 +36,7 @@ const payload = [
   'const FIT_FROM_GAME = ' + JSON.stringify(fit, null, 2) + ';',
   'const HEAD_SCALE_FROM_GAME = ' + JSON.stringify(headScale, null, 2) + ';',
   'const WEAPON_FIT_FROM_GAME = ' + JSON.stringify(weaponFit, null, 2) + ';',
+  'const WEAPON_BELOW_FROM_GAME = ' + JSON.stringify(weaponBelow, null, 2) + ';',
   endMark,
 ].join('\n');
 const next = html.slice(0, i) + payload + html.slice(j + endMark.length);

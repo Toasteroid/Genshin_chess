@@ -4,11 +4,9 @@
   "id": "vodyanitsa",
   "name": "Vodyanitsa",
   "side_hint": "player",
-
   "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
   "role": "support",
   "avatar": "Vodyanitsa-support",
-
   "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的图层（256×256 PNG，内容高按 Layla 归一：衣物 137、头发 139）。没有头冠。",
   "pawn": {
     "body": "res://assets/ui/pawns/preset/bodies/naked_thin",
@@ -17,56 +15,117 @@
     "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
     "head_scale": 0.6,
     "_layer_order_comment": "她的头发要压在裙子外面（Layla 是兜帽压头发，顺序相反）。",
-    "layer_order": ["body", "head", "apparel", "hair", "headgear"],
+    "layer_order": [
+      "body",
+      "head",
+      "apparel",
+      "hair",
+      "headgear"
+    ],
     "_layer_fit_comment": "用户在调参器里逐方向摆定（2026-11-23 导出，三个方向各一套）。dx/dy = 占画布比例，sx/sy = 拉伸比例。",
     "layer_fit": {
       "south": {
-        "apparel": { "dx": 0.0065, "dy": -0.0962, "sx": 1.4664, "sy": 1.4709 },
-        "hair": { "dx": -0.0107, "dy": -0.1253, "sx": 1.2381, "sy": 1.1975 }
+        "apparel": {
+          "dx": 0.0065,
+          "dy": -0.0962,
+          "sx": 1.4664,
+          "sy": 1.4709
+        },
+        "hair": {
+          "dx": -0.0107,
+          "dy": -0.1253,
+          "sx": 1.2381,
+          "sy": 1.1975
+        }
       },
       "east": {
-        "apparel": { "dx": -0.0856, "dy": -0.1429, "sx": 1.6197, "sy": 1.1898 },
-        "hair": { "dx": -0.1916, "dy": -0.051, "sx": 1.868, "sy": 1.471 }
+        "apparel": {
+          "dx": -0.0856,
+          "dy": -0.1429,
+          "sx": 1.6197,
+          "sy": 1.1898
+        },
+        "hair": {
+          "dx": -0.1916,
+          "dy": -0.051,
+          "sx": 1.868,
+          "sy": 1.471
+        }
       },
       "north": {
-        "apparel": { "dx": 0.0082, "dy": -0.0525, "sx": 1.3221, "sy": 1.2925 },
-        "hair": { "dx": -0.002, "dy": -0.0256, "sx": 1.8034, "sy": 1.5864 }
+        "apparel": {
+          "dx": 0.0082,
+          "dy": -0.0525,
+          "sx": 1.3221,
+          "sy": 1.2925
+        },
+        "hair": {
+          "dx": -0.002,
+          "dy": -0.0256,
+          "sx": 1.8034,
+          "sy": 1.5864
+        }
       }
-    }
+    },
+    "weapon_fit": {
+      "south": {
+        "dx": 0.0939,
+        "dy": 0.2236,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 56.5
+      },
+      "east": {
+        "dx": 0.113,
+        "dy": 0.0314,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 0.2
+      },
+      "north": {
+        "dx": -0.0429,
+        "dy": 0.0995,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 53.6
+      }
+    },
+    "_weapon_fit_comment": "用户在调参器里逐方向摆定（2026-11-24 导出）。锚定头部内容框下巴中点；rot = 斜放角度。",
+    "weapon_below_dirs": [
+      "north"
+    ],
+    "_weapon_below_comment": "背面向镜头时武器被身体挡住，应画在**最下层**；正面/侧面画在最上层（用户 2026-11-24 要求）。"
   },
-
   "level1": {
     "HP": 14,
     "SPEED": 4,
     "SHOOT": 0.76,
-    "STRIKE": 0.70,
+    "STRIKE": 0.7,
     "WILL": 40,
     "MOTIVE": 93
   },
-
   "level2": {
     "DEF": 6,
-    "SHOOT_DIM": 0.0,
-    "STRIKE_DIM": 0.0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
     "ARMOR": 0,
     "SHIELD": 0,
-    "DMGMUL": 0.0,
+    "DMGMUL": 0,
     "DMGPLUS": 0
   },
-
   "level3": {
     "shield_skill_cap": 45,
     "shield_charges": 0,
     "is_cryo_awake": false
   },
-
   "equipment": {
     "main": "burst_rifle",
     "side": null,
     "armor": "armor_light_01",
     "gear": "bandage"
   },
-
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
-  "reactions": ["overwatch"]
+  "reactions": [
+    "overwatch"
+  ]
 }

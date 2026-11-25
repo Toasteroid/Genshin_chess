@@ -1211,3 +1211,25 @@ B 的探身/开火会触发 A 的监视打击吗？
    旧版本实测 12 项全红（连 `south` 都是旧值）。
 
 **为什么以前没发现**：手抄副本没有对拍；这次把「工具 ↔ 数据」的一致性变成断言，才会一眼红。
+
+### A-55 武器：背面压到最下层 + 子弹从枪口出发（用户 2026-11-24）
+
+**要求**：
+
+1. 背面向镜头时武器要在**最下层**（被身体挡住），正面/侧面在最上层；
+2. 子弹必须从**枪口**发出，不是从小人中心。
+
+**实现**：
+
+| 项 | 做法 |
+|---|---|
+| 分层 | 单位 JSON `pawn.weapon_below_dirs`（vodyanitsa = `["north"]`）；`PawnSprite.weapon_below()` 按当前朝向判断；`active_layers()` 把武器放最前/最后；`draw_into()` 先画/后画 |
+| 枪口 | `PawnSprite.muzzle_point()`：武器内容的**右缘中点**（图标枪口朝右）映射到武器矩形，再按 `rot` 绕框中心旋转；镜像方向翻 x、角度取反 |
+| 发射 | `ShotPresentation.fire_projectile()` 用 `host._muzzle_pos_of(attacker_id)`（→ `UnitView.muzzle_position()` → `to_global(muzzle_point())`）；拿不到时退回格子中心 |
+| 调参器 | 新增「本方向武器在最下层」勾选（每方向独立），导出带 `below`；同步脚本把 `weapon_below_dirs` 烘入 |
+
+**参数来源**：用户在调参器里逐方向摆定后导出的 JSON（2026-11-24），已写入 `data/units/vodyanitsa.json`：
+`south rot 56.5 / east rot 0.2 / north rot 53.6`，`sx=sy=0.45`。
+
+**守卫**：`test_ui_battle_pawn_sprite` 74 项（新增 10 项：三方向分层 / 枪口不是中心 / 侧面枪口在右 / 镜像翻左 / rot 带动枪口）；
+`test_pawn_tuner` 28 项（新增 4 项：烘入 weapon_below + 三方向页面状态）。

@@ -172,6 +172,28 @@ for (const d of ['south', 'east', 'north']) {
   }
 }
 
+
+// ⑦ 武器在最下层（背面）：烘入值/页面状态都必须与 JSON 的 weapon_below_dirs 一致
+console.log('');
+console.log('武器分层（背面在最下层）');
+const belowMatch = html.match(/const WEAPON_BELOW_FROM_GAME = ([\s\S]*?);\r?\n/);
+let belowBaked = {};
+if (belowMatch) { try { belowBaked = JSON.parse(belowMatch[1]); } catch (_e) { belowBaked = {}; } }
+for (const f of fs.readdirSync(unitsDir).filter((x) => x.endsWith('.json')).sort()) {
+  const id = f.replace(/\.json$/, '');
+  const cfg = JSON.parse(fs.readFileSync(path.join(unitsDir, f), 'utf8'));
+  const dirs = (cfg.pawn && cfg.pawn.weapon_below_dirs) || [];
+  if (dirs.length === 0) continue;
+  const bakedDirs = belowBaked[id] || [];
+  check(`烘入 weapon_below = 游戏 JSON：${id} (${dirs.join(',')})`,
+    dirs.every((d) => bakedDirs.includes(d)) && bakedDirs.length === dirs.length);
+  for (const d of ['south', 'east', 'north']) {
+    const want = dirs.includes(d);
+    const got = !!(T.STATES[d].weapon && T.STATES[d].weapon.below);
+    check(`页面 ${d} 的「武器最下层」= ${want}`, got === want);
+  }
+}
+
 console.log('');
 console.log(`检查 ${checks} 项，失败 ${failures} 项`);
 process.exit(failures > 0 ? 1 : 0);

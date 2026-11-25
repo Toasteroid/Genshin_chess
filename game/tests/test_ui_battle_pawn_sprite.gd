@@ -16,6 +16,7 @@ func _initialize() -> void:
 	print("=== UI-17 分层小人（PawnSprite）===")
 	_test_layla_layers()
 	_test_weapon_layer()
+	_test_weapon_muzzle_and_order()
 	_test_geometry()
 	_test_facing()
 	_test_fallback()
@@ -348,6 +349,59 @@ func _test_weapon_layer() -> void:
 		"weapon_fit": {"south": {"rot": 12.0}},
 	})
 	_check("weapon_fit.rot 可覆盖角度", is_equal_approx(with_w.weapon_rotation(), 12.0))
+
+
+
+
+## 用户 2026-11-24 的两条新要求：
+## ① 背面向镜头时武器画在**最下层**（被身体挡住）；正面/侧面在最上层。
+## ② 子弹从**枪口**出发（不是小人中心）。
+func _test_weapon_muzzle_and_order() -> void:
+	var cfg: Dictionary = ConfigLoader.read_json("res://data/units/vodyanitsa.json")
+	var layers: Dictionary = (cfg.get("pawn", {}) as Dictionary).duplicate(true)
+	_check("vodyanitsa 配了三个方向的 weapon_fit", (layers.get("weapon_fit", {}) as Dictionary).size() == 3)
+	_check("vodyanitsa 的 weapon_below_dirs 含 north",
+		(layers.get("weapon_below_dirs", []) as Array).has("north"))
+	var sprite: PawnSprite = PawnSprite.new()
+	sprite.setup(layers)
+	sprite.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	# ① 分层：北向在最下层，南/东在最上层
+	sprite.set_facing("north")
+	var north_layers: Array = sprite.active_layers()
+	_check("背面：武器画在最下层（第 0 层）", north_layers.size() > 0 and north_layers[0] == PawnSprite.WEAPON_LAYER)
+	sprite.set_facing("south")
+	var south_layers: Array = sprite.active_layers()
+	_check("正面：武器画在最上层（最后一层）",
+		south_layers.size() > 0 and south_layers[south_layers.size() - 1] == PawnSprite.WEAPON_LAYER)
+	sprite.set_facing("east")
+	var east_layers: Array = sprite.active_layers()
+	_check("侧面：武器画在最上层",
+		east_layers.size() > 0 and east_layers[east_layers.size() - 1] == PawnSprite.WEAPON_LAYER)
+	# ② 枪口：不等于武器框中心；在枪管那一端；镜像后翻到另一侧
+	sprite.set_facing("south")
+	var rect: Rect2 = sprite.weapon_rect()
+	var muzzle: Vector2 = sprite.muzzle_point()
+	_check("枪口点不是武器中心", muzzle.distance_to(rect.get_center()) > 2.0)
+	_check("枪口点仍在武器框附近（不放飞到天外）",
+		rect.grow(6.0).has_point(muzzle))
+	# 东向 rot≈0.2：枪口应在中心右侧（图标枪口朝右）
+	sprite.set_facing("east")
+	var east_rect: Rect2 = sprite.weapon_rect()
+	var east_muzzle: Vector2 = sprite.muzzle_point()
+	_check("侧面（rot≈0）枪口在中心右侧", east_muzzle.x > east_rect.get_center().x)
+	sprite.set_facing("west")
+	var west_muzzle: Vector2 = sprite.muzzle_point()
+	_check("镜像（西向）枪口翻到左侧", west_muzzle.x < 0.0)
+	# rot 改了，枪口跟着转（同一个框，不同角度 -> 不同点）
+	var a: PawnSprite = PawnSprite.new()
+	a.setup({"body": layers["body"], "head": layers["head"],
+		"weapon": "res://assets/equipment/weaponranged/assaultrifle",
+		"weapon_fit": {"south": {"rot": 0.0}}})
+	var b: PawnSprite = PawnSprite.new()
+	b.setup({"body": layers["body"], "head": layers["head"],
+		"weapon": "res://assets/equipment/weaponranged/assaultrifle",
+		"weapon_fit": {"south": {"rot": 90.0}}})
+	_check("rot 改变会带动枪口旋转", not a.muzzle_point().is_equal_approx(b.muzzle_point()))
 
 
 func _check(label: String, condition: bool) -> void:

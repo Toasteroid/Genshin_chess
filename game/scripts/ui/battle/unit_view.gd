@@ -84,6 +84,13 @@ func configure(p_unit: UnitState, p_color: Color) -> void:
 	queue_redraw()
 
 
+## 枪口的世界坐标（子弹从这里出发）。没有武器/素材时退回单位锚点。
+func muzzle_position() -> Vector2:
+	if _pawn == null or not _pawn.has_weapon():
+		return global_position
+	return to_global(_pawn.muzzle_point())
+
+
 ## 逻辑状态变化后刷新外观（血量、倒地、阵亡）。
 func refresh() -> void:
 	queue_redraw()

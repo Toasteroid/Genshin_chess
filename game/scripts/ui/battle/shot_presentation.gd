@@ -214,8 +214,13 @@ func fire_projectile(preview: AttackPreview, from_cell: Vector2i, to_cell: Vecto
 		return
 	if from_cell == BoardInteraction.OUT_OF_BOUNDS or to_cell == BoardInteraction.OUT_OF_BOUNDS:
 		return
+	# 子弹从**枪口**出发（用户 2026-11-24）：小人手上的武器内容右缘中点，按 rot 旋转。
+	# 拿不到枪口（没武器 / 没视图）时退回格子中心，表现层优雅降级。
+	var from_pos: Vector2 = host._muzzle_pos_of(preview.attacker_id)
+	if from_pos == Vector2.ZERO:
+		from_pos = BoardInteraction.cell_center(from_cell)
 	hud.fx.spawn_projectile(
-		BoardInteraction.cell_center(from_cell), BoardInteraction.cell_center(to_cell),
+		from_pos, BoardInteraction.cell_center(to_cell),
 		preview.projectile_path)
 
 

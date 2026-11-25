@@ -177,6 +177,14 @@ func world_pos(unit_id: int) -> Vector2:
 	return BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 
 
+## 枪口世界坐标（子弹起点）。没有视图时退回单位位置。
+func muzzle_pos(unit_id: int) -> Vector2:
+	var view: UnitView = view_of(unit_id)
+	if view == null:
+		return world_pos(unit_id)
+	return view.muzzle_position()
+
+
 func cell_of(unit_id: int) -> Vector2i:
 	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
 		return BoardInteraction.OUT_OF_BOUNDS

@@ -135,9 +135,19 @@ func active_layers() -> Array:
 		if layer == WEAPON_LAYER and not has_weapon():
 			continue   # 没拿武器就不占一层
 		out.append(layer)
-	# 单位 JSON 里的 layer_order 可能没写 weapon（AI 角色就是手写的 5 层）：有武器就补在最上面
+	# 单位 JSON 里的 layer_order 可能没写 weapon（AI 角色就是手写的 5 层）：有武器就补上
 	if has_weapon() and not out.has(WEAPON_LAYER):
-		out.append(WEAPON_LAYER)
+		if weapon_below():
+			out.push_front(WEAPON_LAYER)
+		else:
+			out.append(WEAPON_LAYER)
+	elif has_weapon():
+		# 已经在列表里：按本朝向的规则把它挪到最前/最后
+		out.erase(WEAPON_LAYER)
+		if weapon_below():
+			out.push_front(WEAPON_LAYER)
+		else:
+			out.append(WEAPON_LAYER)
 	return out
 
 
@@ -322,6 +332,15 @@ func weapon_rotation() -> float:
 	return float(_weapon_entry().get("rot", WEAPON_DEFAULT_FIT["rot"]))
 
 
+## 本朝向武器是否画在**最下层**（背面向镜头时被身体挡住，用户 2026-11-24 要求）。
+## 数据：`pawn.weapon_below_dirs`，例如 ["north"]。
+func weapon_below() -> bool:
+	var raw: Variant = _layers.get("weapon_below_dirs", [])
+	if not (raw is Array):
+		return false
+	return (raw as Array).has(_facing)
+
+
 ## 有没有武器贴图（没有就不画武器）。
 func has_weapon() -> bool:
 	return not str(_layers.get(WEAPON_LAYER, "")).is_empty()
@@ -333,6 +352,29 @@ func set_weapon(sprite_path: String) -> void:
 		_layers.erase(WEAPON_LAYER)
 	else:
 		_layers[WEAPON_LAYER] = sprite_path
+
+
+## 枪口点（本地坐标）：武器内容的**右缘中点**（图标默认枪口朝右），按 rot 旋转、镜像时翻 x。
+## 子弹从这一点出发（用户 2026-11-24 要求）。
+func muzzle_point() -> Vector2:
+	var rect: Rect2 = weapon_rect()
+	if rect.size.x <= 0.0:
+		return Vector2.ZERO
+	var texture: Texture2D = load_texture(layer_path(WEAPON_LAYER))
+	var tip_frac: Vector2 = Vector2(1.0, 0.5)
+	if texture != null:
+		var used: Rect2 = used_rect_of(texture)
+		var img: Vector2 = Vector2(float(texture.get_width()), float(texture.get_height()))
+		if used.size.x > 0.0 and img.x > 0.0 and img.y > 0.0:
+			tip_frac = Vector2(used.end.x / img.x, (used.position.y + used.size.y * 0.5) / img.y)
+	var point: Vector2 = rect.position + tip_frac * rect.size
+	var center: Vector2 = rect.get_center()
+	var angle: float = deg_to_rad(weapon_rotation())
+	if _mirrored:
+		point.x = -point.x
+		center.x = -center.x
+		angle = -angle
+	return center + (point - center).rotated(angle)
 
 
 ## 武器矩形（本地坐标）：锚定「头部内容框的下巴中点」+ 相对偏移。
@@ -389,6 +431,34 @@ func content_rect() -> Rect2:
 	return union
 
 
+
+
+## 画武器（单层，斜放）。背面时由 draw_into 在身体**之前**调用；正面/侧面在之后。
+func _draw_weapon(canvas_item: CanvasItem, tint: Color) -> void:
+	if not has_weapon():
+		return
+	var weapon_texture: Texture2D = load_texture(layer_path(WEAPON_LAYER))
+	if weapon_texture == null:
+		return
+	var wrect: Rect2 = weapon_rect()
+	if wrect.size.x <= 0.0:
+		return
+	var wcenter: Vector2 = wrect.get_center()
+	var angle: float = deg_to_rad(weapon_rotation())
+	var flip: Vector2 = Vector2.ONE
+	if _mirrored:
+		wcenter.x = -wcenter.x
+		angle = -angle
+		flip = Vector2(-1.0, 1.0)
+	canvas_item.draw_set_transform(wcenter, angle, flip)
+	canvas_item.draw_texture_rect(
+		weapon_texture,
+		Rect2(Vector2(-wrect.size.x * 0.5, -wrect.size.y * 0.5), wrect.size),
+		false, tint)
+	# 恢复：镜像时回到镜像变换，否则单位矩阵
+	canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0) if _mirrored else Vector2.ONE)
+
+
 ## 在某个 CanvasItem 的 `_draw()` 里把各层画出来（底 → 顶）。
 ## `tint` 通过每个 draw 调用的 modulate 生效 —— **不能**用 `canvas.modulate`：
 ## 那个属性在 _draw 结束后才参与渲染，画完再改回去等于完全没染色。
@@ -402,9 +472,12 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
 		canvas = Rect2(Vector2(-canvas.position.x - canvas.size.x, canvas.position.y), canvas.size)
+	# 背面向镜头时武器在身体后面（用户 2026-11-24）：先画武器，再画身体
+	if weapon_below():
+		_draw_weapon(canvas_item, tint)
 	for layer: String in active_layers():
 		if layer == WEAPON_LAYER:
-			continue   # 武器单独画（最上层 + 旋转），见下面
+			continue   # 武器由 _draw_weapon 单独画（顺序见 weapon_below）
 		var texture: Texture2D = load_texture(layer_path(layer))
 		if texture == null:
 			continue
@@ -416,25 +489,6 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 		var center: Vector2 = canvas.get_center() + Vector2(fit.x * canvas.size.x, fit.y * canvas.size.y)
 		var rect: Rect2 = Rect2(center - size * 0.5, size)
 		canvas_item.draw_texture_rect(texture, rect, false, tint)
-	# ---- 武器：**最后画**（在小人图层之上），斜放；镜像方向翻 x 并反向旋转
-	if has_weapon():
-		var weapon_texture: Texture2D = load_texture(layer_path(WEAPON_LAYER))
-		if weapon_texture != null:
-			var wrect: Rect2 = weapon_rect()
-			var wcenter: Vector2 = wrect.get_center()
-			var angle: float = deg_to_rad(weapon_rotation())
-			var flip: Vector2 = Vector2.ONE
-			if _mirrored:
-				wcenter.x = -wcenter.x
-				angle = -angle
-				flip = Vector2(-1.0, 1.0)
-			canvas_item.draw_set_transform(wcenter, angle, flip)
-			canvas_item.draw_texture_rect(
-				weapon_texture,
-				Rect2(Vector2(-wrect.size.x * 0.5, -wrect.size.y * 0.5), wrect.size),
-				false, tint)
-			# 恢复镜像（如果正在镜像），否则复位
-			canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0) if _mirrored else Vector2.ONE)
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
