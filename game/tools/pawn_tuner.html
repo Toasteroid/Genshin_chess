@@ -105,7 +105,7 @@
 <div id="main">
   <canvas id="cv" width="720" height="700"></canvas>
   <div id="loadErrors" style="color:#ff6b6b;font:11px Consolas,monospace;max-width:720px;text-align:center"></div>
-  <div id="hint">选中层从右侧列表点 · 拖框内平移 · 拖框外方块拉伸 · 滚轮缩放 · 方向键微调 · Ctrl+Z 撤销</div>
+  <div id="hint">选中层从右侧列表点 · 拖框内平移 · 拖框外方块拉伸 · 滚轮缩放 · 方向键微调 · Ctrl+Z 撤销<br><b>武器层</b>：拖 <span style="color:#ffd166">右下黄方块</span> 等比缩放 · 拖 <span style="color:#8fd06f">上方绿圆圈</span> 旋转</div>
 </div>
 
 <script>
@@ -1134,18 +1134,54 @@ function draw() {
       ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.setLineDash([]);
       const OFF = 8;
-      const H = [
-        ["nw", r.x - OFF, r.y - OFF], ["n", r.x + r.w / 2, r.y - OFF], ["ne", r.x + r.w + OFF, r.y - OFF],
-        ["w", r.x - OFF, r.y + r.h / 2], ["e", r.x + r.w + OFF, r.y + r.h / 2],
-        ["sw", r.x - OFF, r.y + r.h + OFF], ["s", r.x + r.w / 2, r.y + r.h + OFF], ["se", r.x + r.w + OFF, r.y + r.h + OFF],
-      ];
-      for (const [nm, hx, hy] of H) {
+      if (selected === "weapon") {
+        // 武器：坐标在「随 rot 旋转的局部系」里算，再映射回屏幕。
+        // 只给两个手柄，避免旋转后 8 个手柄互相打架：
+        //   scale（右下小方块）= 等比缩放；rot（上方圆圈）= 旋转
+        const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+        const rad = ((selSt.rot || 0) * Math.PI) / 180;
+        const cs = Math.cos(rad), sn = Math.sin(rad);
+        const toScreen = (lx, ly) => ({ x: cx + lx * cs - ly * sn, y: cy + lx * sn + ly * cs });
+        const scalePt = toScreen(r.w / 2 + OFF, r.h / 2 + OFF);
+        const rotPt = toScreen(0, -r.h / 2 - OFF * 2.6);
+        // 中心 → 旋转手柄的虚线
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = "rgba(255,209,102,.6)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(rotPt.x, rotPt.y);
+        ctx.stroke();
+        ctx.restore();
+        // 缩放手柄（方块）
         ctx.fillStyle = "#ffd166";
         ctx.strokeStyle = "#3a2c00";
         ctx.beginPath();
-        ctx.rect(hx - 3.5, hy - 3.5, 7, 7);
+        ctx.rect(scalePt.x - 4, scalePt.y - 4, 8, 8);
         ctx.fill(); ctx.stroke();
-        handleRects.push({ name: nm, x: hx, y: hy });
+        handleRects.push({ name: "scale", x: scalePt.x, y: scalePt.y });
+        // 旋转手柄（圆圈）
+        ctx.beginPath();
+        ctx.arc(rotPt.x, rotPt.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#8fd06f";
+        ctx.fill();
+        ctx.strokeStyle = "#22330f";
+        ctx.stroke();
+        handleRects.push({ name: "rot", x: rotPt.x, y: rotPt.y });
+      } else {
+        const H = [
+          ["nw", r.x - OFF, r.y - OFF], ["n", r.x + r.w / 2, r.y - OFF], ["ne", r.x + r.w + OFF, r.y - OFF],
+          ["w", r.x - OFF, r.y + r.h / 2], ["e", r.x + r.w + OFF, r.y + r.h / 2],
+          ["sw", r.x - OFF, r.y + r.h + OFF], ["s", r.x + r.w / 2, r.y + r.h + OFF], ["se", r.x + r.w + OFF, r.y + r.h + OFF],
+        ];
+        for (const [nm, hx, hy] of H) {
+          ctx.fillStyle = "#ffd166";
+          ctx.strokeStyle = "#3a2c00";
+          ctx.beginPath();
+          ctx.rect(hx - 3.5, hy - 3.5, 7, 7);
+          ctx.fill(); ctx.stroke();
+          handleRects.push({ name: nm, x: hx, y: hy });
+        }
       }
       ctx.fillStyle = "#ffd166";
       ctx.font = "11px Consolas";
@@ -1172,6 +1208,8 @@ function updateReadout() {
 
 // ================================================================ 交互
 let mode = null, activeHandle = "", dragStart = null, anchorPoint = null, dragMoved = false, hoverHandle = "";
+// 武器专用拖拽状态（等比缩放 / 旋转）
+let rotStart = 0, angStart = 0, dragStartDist = 0, scaleStartSx = 1, scaleStartSy = 1;
 let undoStack = [];
 
 function snapshot() {
@@ -1211,6 +1249,16 @@ function distToHandle(mx, my) {
 function insideBox(mx, my) {
   const r = layerContentRect(selected);
   if (!r) return false;
+  const st = state[selected];
+  if (selected === "weapon" && st && st.rot) {
+    // 把鼠标逆旋转回局部系，再按矩形判断
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    const rad = (-st.rot * Math.PI) / 180;
+    const dx = mx - cx, dy = my - cy;
+    const lx = cx + dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ly = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
+    return lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h;
+  }
   return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
 }
 
@@ -1229,7 +1277,24 @@ cv.addEventListener("mousedown", (e) => {
   if (undoStack.length > 50) undoStack.shift();
   dragMoved = false;
   dragStart = p;
-  if (h) {
+  if (h === "rot") {
+    // 旋转手柄：记下起始角度
+    mode = "rotate";
+    activeHandle = "rot";
+    const r = layerContentRect(selected);
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    rotStart = state[selected].rot || 0;
+    angStart = (Math.atan2(p.y - cy, p.x - cx) * 180) / Math.PI;
+  } else if (h === "scale") {
+    // 等比缩放手柄：记下起始距离与起始 scale
+    mode = "scaleUniform";
+    activeHandle = "scale";
+    const r = layerContentRect(selected);
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    dragStartDist = Math.max(1, Math.hypot(p.x - cx, p.y - cy));
+    scaleStartSx = state[selected].sx;
+    scaleStartSy = state[selected].sy;
+  } else if (h) {
     mode = "scale";
     activeHandle = h;
     const st = state[selected];
@@ -1256,7 +1321,7 @@ window.addEventListener("mousemove", (e) => {
     const h0 = distToHandle(p0.x, p0.y);
     if (h0 !== hoverHandle) {
       hoverHandle = h0;
-      cv.style.cursor = h0 ? "nwse-resize" : (insideBox(p0.x, p0.y) ? "move" : "default");
+      cv.style.cursor = h0 === "rot" ? "grab" : (h0 ? "nwse-resize" : (insideBox(p0.x, p0.y) ? "move" : "default"));
     }
     return;
   }
@@ -1269,6 +1334,27 @@ window.addEventListener("mousemove", (e) => {
   const b = st.bbox;
   const side = canvasSide * zoom;
 
+  if (mode === "rotate") {
+    const r = layerContentRect(selected);
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    let ang = (Math.atan2(p.y - cy, p.x - cx) * 180) / Math.PI;
+    let delta = ang - angStart;
+    while (delta > 180) delta -= 360;
+    while (delta < -180) delta += 360;
+    st.rot = clampNum(rotStart + delta, -180, 180);
+    draw();
+    return;
+  }
+  if (mode === "scaleUniform") {
+    const r = layerContentRect(selected);
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    const d = Math.hypot(p.x - cx, p.y - cy);
+    const f = Math.max(0.05, d / dragStartDist);
+    st.sx = clampNum(scaleStartSx * f, MIN_SCALE, MAX_SCALE);
+    st.sy = clampNum(scaleStartSy * f, MIN_SCALE, MAX_SCALE);
+    draw();
+    return;
+  }
   if (mode === "move") {
     st.dx = clampNum(st.dx + (p.x - dragStart.x) / side, -3, 3);
     st.dy = clampNum(st.dy + (p.y - dragStart.y) / side, -3, 3);
@@ -1461,6 +1547,12 @@ document.getElementById("exportBtn").addEventListener("click", () => {
 (async function boot() {
   await applyPreset("vodyanitsa");
   setDir("south");
+  // 打开时 URL 带 #weapon 就直接选中武器层（反复调参时方便）
+  if (location.hash.toLowerCase().indexOf("weapon") >= 0) {
+    selected = "weapon";
+    buildRows();
+    draw();
+  }
 })();
 </script>
 </body>
