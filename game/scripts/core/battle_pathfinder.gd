@@ -176,6 +176,14 @@ func find_path(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 	return result
 
 
+## 这一格是否「不能站」（地形不可走 / 被单位占着）。
+## 供一次 BFS 出移动范围时复用同一套固体规则（A-58：单一真相）。
+func solid(cell: Vector2i) -> bool:
+	if _grid == null:
+		return true
+	return _compute_solid_reason(cell) != _SOLID_NONE
+
+
 func is_reachable(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	if from_cell == to_cell:
 		return _ready and _astar.is_in_boundsv(from_cell)

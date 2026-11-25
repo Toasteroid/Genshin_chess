@@ -235,7 +235,11 @@ func _test_click_to_move(scene) -> void:
 
 	var target: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 	if scene.move_range != null:
-		for cell: Vector2i in scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP):
+		# 顺序不保证（MoveRange 文档如此）：排序后再取第一个，测试才可复现
+		var one_ap: Array[Vector2i] = scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP)
+		one_ap.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return a.x < b.x or (a.x == b.x and a.y < b.y))
+		for cell: Vector2i in one_ap:
 			if scene.grid.get_occupant(cell) < 0:
 				target = cell
 				break
@@ -372,7 +376,10 @@ func _step_toward_enemy(scene, actor: UnitState) -> bool:
 	var from_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
 	var best_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 	var best_distance: int = 1 << 30
-	for cell: Vector2i in scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP):
+	var one_ap_cells: Array[Vector2i] = scene.move_range.cells_of_tier(MoveRange.Tier.ONE_AP)
+	one_ap_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.x < b.x or (a.x == b.x and a.y < b.y))
+	for cell: Vector2i in one_ap_cells:
 		if scene.grid.get_occupant(cell) >= 0:
 			continue
 		var nearest: int = 1 << 30

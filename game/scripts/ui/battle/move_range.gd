@@ -2,12 +2,18 @@ class_name MoveRange
 extends RefCounted
 ## 表现层：一次移动的**可达格**与**AP 分档**（UI-04）。
 ##
-## 算法（刻意不新增 core API）：
-##   遍历棋盘每一格，问 `BattlePathfinder.steps_between(origin, cell)`：
-##     -1（不可达）/ 0（自己）→ 跳过
-##     步数 > 2×SPEED        → 跳过（ApEconomy.move_cost 会返回 impossible）
-##     其余                  → 记下步数与代价，再用 `ApEconomy.can_purchase(ap, cost)` 过一遍
-##   16×10 = 160 格，单次 < 1ms。地图若变大再做「一次 BFS 出全范围」，届时单列任务。
+## 算法（T-222 起，2026-11-24）：**从起点做一次 8 邻域 BFS**。
+##   半径 = SPEED × 2（ApEconomy.move_cost 的冲刺上限；再远一定是 impossible），
+##   每个格子只访问一次，复杂度 O(范围内格数)。
+##
+##   为什么改：旧实现是「遍历全图，每格问一次 steps_between」，即每格一次 A*。
+##   16×10 = 160 格时 0.6ms 无所谓；150×250 = 37,500 格时实测 **977ms/次**，
+##   每次选人都会冻屏一秒（BIGMAP_REPORT.md）。BFS 在同样地图上 1.36ms。
+##
+##   邻接规则必须与 `BattlePathfinder`（AStarGrid2D，ONLY_IF_NO_OBSTACLES）一致：
+##     ① 目标格不能是 solid（地形不可走 / 被单位占着）—— 走 `pathfinder.solid()` 同一套判定；
+##     ② 对角移动要求两条正交边都可走；
+##     ③ 起点视为可站（单位站的那格），与 `find_path()` 临时解除起点的做法一致。
 ##
 ## AP 分档完全由 `ApEconomy.move_cost()` 决定，UI 里**不许**写死 1/2（R-27）。
 ##
@@ -19,7 +25,6 @@ extends RefCounted
 ## 所以 `Tier.ALL_AP` 的名字读作「把 AP 用光」，不要读成「结束回合」。
 ##
 ## 不做：不改棋盘、不移动单位、不扣 AP（扣费只能走 UnitState.spend_ap，A-17）。
-
 
 enum Tier { UNREACHABLE, ONE_AP, ALL_AP }
 
@@ -35,6 +40,7 @@ var _tiers: Dictionary = {}   # Vector2i -> Tier
 
 
 ## 算一次移动范围。pathfinder 未就绪时返回空范围（不抛异常）。
+## `scanned_cells` 语义（T-222 起）：BFS **访问过的格数（含起点）**，只作诊断。
 static func compute(
 	pathfinder: BattlePathfinder,
 	from_cell: Vector2i,
@@ -48,25 +54,55 @@ static func compute(
 	if pathfinder == null or not pathfinder.is_ready():
 		return out
 	var size: Vector2i = pathfinder.grid_size()
-	for y: int in size.y:
-		for x: int in size.x:
-			var cell: Vector2i = Vector2i(x, y)
-			if cell == from_cell:
+	if from_cell.x < 0 or from_cell.y < 0 or from_cell.x >= size.x or from_cell.y >= size.y:
+		return out
+	# 半径封顶：超过 2×SPEED 的代价是 impossible（ApEconomy.move_cost），没必要继续扩散
+	var max_steps: int = maxi(1, p_speed) * 2
+	var visited: Dictionary = {from_cell: 0}
+	out.scanned_cells = 1
+	var frontier: Array[Vector2i] = [from_cell]
+	var head: int = 0
+	const DIRS: Array[Vector2i] = [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
+	]
+	while head < frontier.size():
+		var cell: Vector2i = frontier[head]
+		head += 1
+		var steps: int = int(visited[cell])
+		if steps >= max_steps:
+			continue
+		for dir: Vector2i in DIRS:
+			var next: Vector2i = cell + dir
+			if next.x < 0 or next.y < 0 or next.x >= size.x or next.y >= size.y:
 				continue
+			if visited.has(next):
+				continue
+			if pathfinder.solid(next):
+				continue
+			if dir.x != 0 and dir.y != 0:
+				# 与 AStar 的 ONLY_IF_NO_OBSTACLES 一致：两侧正交格都要能走
+				var side_x: Vector2i = Vector2i(cell.x + dir.x, cell.y)
+				var side_y: Vector2i = Vector2i(cell.x, cell.y + dir.y)
+				if pathfinder.solid(side_x) or pathfinder.solid(side_y):
+					continue
+			visited[next] = steps + 1
 			out.scanned_cells += 1
-			var steps: int = pathfinder.steps_between(from_cell, cell)
-			if steps <= 0:
-				continue
-			var cost: ApEconomy.Cost = ApEconomy.move_cost(steps, p_speed)
-			if not ApEconomy.can_purchase(p_ap, cost):
-				continue
-			out._steps[cell] = steps
-			out._costs[cell] = cost
-			# 用光 AP 的两种情形：动作本身就消耗全部（ends_turn），或者 AP 只够付这一笔。
-			var drains_all_ap: bool = cost.ends_turn or (cost.ap > 0 and cost.ap >= p_ap)
-			out._tiers[cell] = Tier.ALL_AP if drains_all_ap else Tier.ONE_AP
+			frontier.append(next)
+	for cell: Vector2i in visited.keys():
+		if cell == from_cell:
+			continue
+		var steps: int = int(visited[cell])
+		if steps <= 0:
+			continue
+		var cost: ApEconomy.Cost = ApEconomy.move_cost(steps, p_speed)
+		if not ApEconomy.can_purchase(p_ap, cost):
+			continue
+		out._steps[cell] = steps
+		out._costs[cell] = cost
+		var drains_all_ap: bool = cost.ends_turn or (cost.ap > 0 and cost.ap >= p_ap)
+		out._tiers[cell] = Tier.ALL_AP if drains_all_ap else Tier.ONE_AP
 	return out
-
 
 # ---------------------------------------------------------------- 查询
 

@@ -403,6 +403,8 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
       （`BattleFx.handled_kinds` 可查）；没有处理者的事件 = 静默失败
 - [ ] **调参器参数以游戏 JSON 为唯一真相**：改完 `data/units/*.json` 跑 `node game/tools/sync_tuner_presets.mjs` 烘入，
       再跑 `node game/tools/test_pawn_tuner.mjs`（24 项，含 12 项「调参器 == 游戏 JSON」漂移守卫）
+- [ ] **改移动/寻路/推进这类全局机制后，必须跑 `godot --headless --path game -s res://tools/verify_10_games.gd`**
+      （10 局真实动画对局，50 项断言；约 4 分钟）——headless 单测通过不等于玩家点得动
 - [ ] **带几何交互的工具必须有自动化测试**：调参器改完跑 `node game/tools/test_pawn_tuner.mjs`，
       守「手柄登记位置 == 屏幕上画出来的位置」（2026-11-24 手柄错位 449.87px 的教训）
 - [ ] **小人的武器层只由 `WeaponDefinition.sprite` 决定**，锚定头部下巴、画在最上层、不参与 1.6 格缩放（A-52）

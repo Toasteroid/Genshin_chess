@@ -1274,3 +1274,35 @@ B 的探身/开火会触发 A 的监视打击吗？
 并用「16×10 / 50×80 上新旧可达格集合完全一致」做等价性守卫。
 
 **未测**：37,500 格的 TileMapLayer 绘制帧率（需要真实地图）；相机/HUD 缩放；存档体积。
+
+
+### A-58 T-222 落地：`MoveRange` 改一次 BFS（150×250 从 977ms 降到 2.3ms）
+
+**改动**（2 个文件，可单 commit 回滚）：
+
+| 文件 | 改动 |
+|---|---|
+| `scripts/core/battle_pathfinder.gd` | 新增 `solid(cell)`：与 AStar 同一套固体判定（地形不可走 / 被单位占） |
+| `scripts/ui/battle/move_range.gd` | `compute()` 内部改为**一次 8 邻域 BFS**；半径 `SPEED×2` 封顶；对角规则与 AStar `ONLY_IF_NO_OBSTACLES` 一致；起点视为可站 |
+
+**对外 API 完全不变**：`compute / is_reachable / tier_of / steps_of / cost_of / cells / cells_of_tier / count`。
+`scanned_cells` 语义变化：由「全图格数-1」改为「BFS 访问格数（含起点）」，只作诊断，已更新对应断言。
+
+**等价性守卫（关键）**：`test_move_range_bfs.gd`（1,440 项）—— 在 16×10 与 50×80 上，
+5 个 seed × 3 个起点 × 3 个 SPEED × 4 个 AP，新实现与旧实现（在测试里作为 oracle 复刻）
+**可达格集合、步数、AP 分档逐格完全一致**。
+
+**收益（150×250，37,500 格）**：`MoveRange.compute` **977.5 ms → 2.3 ms**（约 400×），BFS 只访问 419 格。
+
+**真实验收（用户要求：完整、带动画、实际点击路径跑 10 局不同走位）**：
+`game/tools/verify_10_games.gd`（长期回归工具）—— 走真实输入回调 `_on_click` / `_on_skill_pressed`，
+**pacing 用真实时长（动画不加速）**，5 种走位策略 × 2 轮：
+
+```
+10 局全部打到分出胜负；每局：推进循环空闲（无并行）、走位动画步骤发生、开火类动画步骤发生
+10 局总耗时 239.5 秒（平均 23.9 s/局，动画时长全部为真实值）
+检查 50 项，失败 0 项
+```
+
+**回滚**：`git checkout pre-t222-moverange -- scripts/ui/battle/move_range.gd scripts/core/battle_pathfinder.gd`
+（回滚点 tag `pre-t222-moverange` / 分支 `rollback/pre-t222`，两者均已推到远端）。

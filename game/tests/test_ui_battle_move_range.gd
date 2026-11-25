@@ -44,7 +44,12 @@ func _test_range_shape(pathfinder: BattlePathfinder, origin: Vector2i, speed: in
 	var r: MoveRange = MoveRange.compute(pathfinder, origin, speed, 2)
 	_check("范围非空", r.count() > 0)
 	_check("起点不在范围内", not r.is_reachable(origin))
-	_check("扫描了全部其它格", r.scanned_cells == pathfinder.grid_size().x * pathfinder.grid_size().y - 1)
+	# T-222 起 scanned_cells = BFS 访问过的格数（含起点），不再是「全图格数-1」：
+	# 新实现只扩散到 2×SPEED 半径，绝不扫全图（150×250 上是 419 vs 37,499）。
+	var total_cells: int = pathfinder.grid_size().x * pathfinder.grid_size().y
+	_check("扫描格数 <= 全图格数（%d <= %d）" % [r.scanned_cells, total_cells], r.scanned_cells <= total_cells)
+	_check("扫描格数 >= 可达格数（%d >= %d）" % [r.scanned_cells, r.count()], r.scanned_cells >= r.count())
+	_check("扫描格数远小于全图（BFS 半径封顶）", r.scanned_cells < total_cells)
 	_check("cells() 数量 == 两档之和",
 		r.cells().size() == r.cells_of_tier(MoveRange.Tier.ONE_AP).size() + r.cells_of_tier(MoveRange.Tier.ALL_AP).size())
 	_check("pathfinder 为空时返回空范围", MoveRange.compute(null, origin, speed, 2).count() == 0)
