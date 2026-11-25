@@ -684,6 +684,10 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   });
 
   window.addEventListener('resize', () => { resizeCanvas(); draw(); });
+  // 布局尺寸变化（右侧参数面板/页签换行）也要重新定画布大小，否则画布下方留黑边
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => { resizeCanvas(); draw(); }).observe(wrap);
+  }
 
   // ---------------------------------------------------------------- 启动
   resizeCanvas();
