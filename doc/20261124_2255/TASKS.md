@@ -182,6 +182,8 @@
 | D-996 | 严禁静默失败：`Reject` 统一出口 + 10 个拒绝点接入 | `reject.gd`、`battle_intents.gd` | `test_reject_log` 7 |
 | D-997~D-1000 | 绷带可见性（HEALED 处理者）、AP 0 连击代价、面板欠账行、战斗结束清欠账 | `battle_presenter.gd`、`attack_preview.gd`、`info_panel.gd` | `test_ui_structure` 35、`test_combo_shot` 45、`test_ui_battle_info_panel` 32 |
 | D-1001 | 并行测试脚本（8 路，59 套件 ≈ 8s） | `game/tools/run_all_tests.ps1` | 全量实跑 |
+| D-1002 | 小人武器贴图层（数据驱动 + 锚定头部 + 背面压底 + 枪口） | `pawn_sprite.gd`、`data/units/*.json`、调参器 v4 | 79 项（含真渲染 CanvasProbe） |
+| D-1003 | **大地图压测与可行性报告** | `doc/20261124_2255/BIGMAP_REPORT.md` | 结论：可行，但必须先改 `MoveRange`（977ms → 1.36ms） |
 
 ## DOING
 
@@ -379,7 +381,8 @@
 
 | # | 任务 | 优先级 | 产出 / 验收 |
 |---|---|---|---|
-| T-221 | 150×250 压测探针（建盘/寻路/范围/单帧/内存） | **最高** | 一份实测报告，给出“能不能做妖精村”的结论 |
+| ~~T-221~~ | ~~150×250 压测探针~~ | — | ✅ **已完成（2026-11-24）**：`BIGMAP_REPORT.md`。结论：建盘 3.08ms / AStar 初始化 35.1ms / 单次寻路 0.049ms 都够用；**但 `MoveRange.compute` 实测 977.5ms** |
+| **T-222** | **`MoveRange` 改一次 BFS**（当前实现 = 每格一次 A*，150×250 上 977ms） | **最高（P0）** | 150×250 上 < 10ms（BFS 原型 1.36ms）；16×10 / 50×80 新旧可达格集合**完全一致**（等价性守卫） |
 | T-222 | 地图分块 + 渲染裁剪 | 高 | 压测达标（60fps） |
 | T-223 | 大地图相机（缩放/拖动/跟随/边界） | 高 | 真机截图 3 张（近/中/远） |
 | T-224 | 寻路优化（region/jump/缓存） | 中 | 单次寻路 < 5ms |

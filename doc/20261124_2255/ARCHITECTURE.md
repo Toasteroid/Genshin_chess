@@ -728,7 +728,9 @@ interrupt_resolver  ──① Trigger 条件求值（纯函数）
 | S5 寻路 | `region` 局部更新 / `jump` / move_range 缓存 | 寻路 < 5ms |
 | S6 存档 | 只存单位 + 地形 diff | < 200KB |
 
-禁止在压测之前做优化（先把数字量出来，见 T-221）。
+禁止在压测之前做优化（先把数字量出来）。**实测报告：`BIGMAP_REPORT.md`** —— 150×250 上：
+建盘 3.08ms / AStar 初始化 35.1ms / 单次寻路 0.049ms 都可接受，但 `MoveRange.compute` **977.5ms/次**（每格一次 A*），
+必须改成一次 BFS（原型 1.36ms）。
 
 ---
 
