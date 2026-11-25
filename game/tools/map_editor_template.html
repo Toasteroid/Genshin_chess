@@ -85,11 +85,12 @@
       <button id="btnClear">清空</button>
       <span class="sep"></span>
       <button id="btnExport" class="primary">导出 JSON</button>
-      <span id="hint">点左侧素材选中，移动到目标格再点一下放置；R 旋转，右键或 Esc 取消</span>
+      <span id="hint">点素材选中后再点放置（R 旋转）；✋ 拖拽 或 右键拖动 平移；滚轮缩放；右键点家具删除</span>
     </div>
     <div id="row2">
       <div class="grp">
         <span style="color:#8fa0b8">工具</span>
+        <button id="toolPan" title="按住鼠标拖动地图">✋ 拖拽</button>
         <button id="toolProp" class="on">家具</button>
         <button id="toolPaint">画笔</button>
         <button id="toolRegion">区域</button>
@@ -298,6 +299,13 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       }
     }
 
+    // 地图范围裁剪：树的 64×64 会溢出格心，不裁的话最底一排会画到地图外
+    const [mx, my] = cellToScreen(0, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mx, my, doc.width * size, doc.height * size);
+    ctx.clip();
+
     // 手画的区域（半透明色块）与湖
     if (tool === 'region' || tool === 'lake' || tool === 'erase' || painting) {
       for (let i = 0; i < paint.length; i++) {
@@ -348,6 +356,8 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       ctx.lineWidth = 2;
       ctx.strokeRect(sx + 1, sy + 1, ghost.w * size - 2, ghost.h * size - 2);
     }
+
+    ctx.restore();
 
     // 鼠标格高亮
     const [hx, hy] = cellToScreen(mouseCell.x, mouseCell.y);
@@ -558,7 +568,13 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
     const cell = screenToCell(px, py);
-    if (event.button === 1) { panning = { x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
+    // 平移：中键、右键（任何工具下）、或「拖拽」工具的左键
+    if (event.button === 1 || event.button === 2 || tool === 'pan') {
+      if (event.button === 2) event.preventDefault();
+      panning = { x: event.clientX, y: event.clientY, button: event.button, moved: false, cell };
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
     if (tool !== 'prop') {
       if (event.button === 2) return;      // 右键在画笔模式下不删东西
       painting = true;
@@ -577,20 +593,25 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     }
     const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
     if (!prop) { selected = null; draw(); return; }
-    if (event.button === 2) {
-      const removed = doc.removeProp(prop);
-      if (!removed.ok) say(removed.reason);
-      if (selected === prop) selected = null;
-      draw();
-      return;
-    }
     selected = prop;
     moving = { prop, offX: cell.x - prop.x, offY: cell.y - prop.y, startX: prop.x, startY: prop.y };
     draw();
   });
 
   window.addEventListener('mouseup', (event) => {
-    if (panning) { panning = null; return; }
+    if (panning) {
+      const wasClick = !panning.moved && panning.button === 2 && tool !== 'pan';
+      const cell = panning.cell;
+      panning = null;
+      canvas.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+      if (wasClick) {
+        // 右键**点**（没拖动）才删除；拖动则是平移
+        const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
+        if (prop) { doc.removeProp(prop); if (selected === prop) selected = null; }
+      }
+      draw();
+      return;
+    }
     if (painting) { painting = false; return; }
     if (moving) {
       const targetX = moving.prop.x;
@@ -607,9 +628,13 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
 
   canvas.addEventListener('mousemove', (event) => {
     if (!panning) return;
-    camX -= (event.clientX - panning.x) / zoom;
-    camY -= (event.clientY - panning.y) / zoom;
-    panning = { x: event.clientX, y: event.clientY };
+    const dx = event.clientX - panning.x;
+    const dy = event.clientY - panning.y;
+    if (Math.abs(dx) + Math.abs(dy) > 1) panning.moved = true;
+    camX -= dx / zoom;
+    camY -= dy / zoom;
+    panning.x = event.clientX;
+    panning.y = event.clientY;
     draw();
   });
 
@@ -665,14 +690,16 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     draw();
   });
   // ---------------- 工具按钮 ----------------
-  const toolButtons = { prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  const toolButtons = { pan: 'toolPan', prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
   function setTool(next) {
     tool = next;
     for (const [key, id] of Object.entries(toolButtons)) {
       document.getElementById(id).classList.toggle('on', key === next);
     }
     document.getElementById('biomes').style.display = next === 'region' ? 'flex' : 'none';
+    canvas.style.cursor = next === 'pan' ? 'grab' : 'crosshair';
     say('');
+
     draw();
   }
   for (const [key, id] of Object.entries(toolButtons)) {
@@ -786,6 +813,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     exportMapJson: () => JSON.stringify(buildExport()),
     setBiome: (id) => { biome = id; },
     setBrush: (n) => { brush = n; },
+    getCam: () => ({ x: camX, y: camY, zoom }),
     itemsOf,
     state: () => ({
       props: doc.props.length, zoom,

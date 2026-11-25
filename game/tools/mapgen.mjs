@@ -787,6 +787,28 @@ function _keepLargestComponent(body, width, height) {
  * 簇状散布：只在 allowedBiomes 的地块上、密度 = density[biome]、簇大小 ∈ clusterSize。
  * 返回 Set<cellIndex>。
  */
+/**
+ * 单格散布：每格独立按密度落一个（**不成簇**）。
+ * 用户 2026-11-25 指出：文档只对「草层」「碎石」写了随机成簇，树层没有 —— 树必须是一棵一棵的。
+ */
+export function scatterSingle(width, height, label, regionBiomes, allowedBiomes, density, seed) {
+  const rng = createRng(seed);
+  const out = new Set();
+  const allowed = new Set(allowedBiomes);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const r = label.cells[idx(label, x, y)];
+      if (r < 0) continue;
+      const biome = regionBiomes[r];
+      if (!allowed.has(biome)) continue;
+      const d = density[biome] ?? 0;
+      if (d <= 0) continue;
+      if (rng() < d) out.add(y * width + x);
+    }
+  }
+  return { cells: out, clusterSizes: [] };
+}
+
 export function scatterCluster(width, height, label, regionBiomes, allowedBiomes, density, seed, opts = {}) {
   const [minC, maxC] = opts.clusterSize ?? DEFAULTS.clusterSize;
   const rng = createRng(seed);
@@ -940,7 +962,8 @@ export function generateMap(spec) {
   }
   // 草/树/碎石
   const grass = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.grass, seed + 400, opts);
-  const trees = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.trees, seed + 500, opts);
+  // 树：单格散布（文档未要求成簇；2026-11-25 用户指出这是回归）
+  const trees = scatterSingle(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.trees, seed + 500);
   const debris = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow", "desert", "ruins"], opts.densities.debris, seed + 600, opts);
   // 草/树/碎石不能长在水里（湖画在哪，哪就没有植被）
   for (const layer of [grass, trees, debris]) {

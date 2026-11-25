@@ -85,11 +85,12 @@
       <button id="btnClear">清空</button>
       <span class="sep"></span>
       <button id="btnExport" class="primary">导出 JSON</button>
-      <span id="hint">点左侧素材选中，移动到目标格再点一下放置；R 旋转，右键或 Esc 取消</span>
+      <span id="hint">点素材选中后再点放置（R 旋转）；✋ 拖拽 或 右键拖动 平移；滚轮缩放；右键点家具删除</span>
     </div>
     <div id="row2">
       <div class="grp">
         <span style="color:#8fa0b8">工具</span>
+        <button id="toolPan" title="按住鼠标拖动地图">✋ 拖拽</button>
         <button id="toolProp" class="on">家具</button>
         <button id="toolPaint">画笔</button>
         <button id="toolRegion">区域</button>
@@ -6122,6 +6123,28 @@ function _keepLargestComponent(body, width, height) {
  * 簇状散布：只在 allowedBiomes 的地块上、密度 = density[biome]、簇大小 ∈ clusterSize。
  * 返回 Set<cellIndex>。
  */
+/**
+ * 单格散布：每格独立按密度落一个（**不成簇**）。
+ * 用户 2026-11-25 指出：文档只对「草层」「碎石」写了随机成簇，树层没有 —— 树必须是一棵一棵的。
+ */
+function scatterSingle(width, height, label, regionBiomes, allowedBiomes, density, seed) {
+  const rng = createRng(seed);
+  const out = new Set();
+  const allowed = new Set(allowedBiomes);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const r = label.cells[idx(label, x, y)];
+      if (r < 0) continue;
+      const biome = regionBiomes[r];
+      if (!allowed.has(biome)) continue;
+      const d = density[biome] ?? 0;
+      if (d <= 0) continue;
+      if (rng() < d) out.add(y * width + x);
+    }
+  }
+  return { cells: out, clusterSizes: [] };
+}
+
 function scatterCluster(width, height, label, regionBiomes, allowedBiomes, density, seed, opts = {}) {
   const [minC, maxC] = opts.clusterSize ?? DEFAULTS.clusterSize;
   const rng = createRng(seed);
@@ -6267,7 +6290,7 @@ function generateMap(spec) {
     if (water.ring.cells[i] >= 0) terrainNames[i] = waterNames[water.ring.cells[i]];
   }
   const grass = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.grass, seed + 400, opts);
-  const trees = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.trees, seed + 500, opts);
+  const trees = scatterSingle(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.trees, seed + 500);
   const debris = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow", "desert", "ruins"], opts.densities.debris, seed + 600, opts);
   for (const layer of [grass, trees, debris]) {
     for (const i of [...layer.cells]) if (waterMask.cells[i] >= 0) layer.cells.delete(i);
@@ -6664,6 +6687,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       }
     }
 
+    // 地图范围裁剪：树的 64×64 会溢出格心，不裁的话最底一排会画到地图外
+    const [mx, my] = cellToScreen(0, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mx, my, doc.width * size, doc.height * size);
+    ctx.clip();
+
     // 手画的区域（半透明色块）与湖
     if (tool === 'region' || tool === 'lake' || tool === 'erase' || painting) {
       for (let i = 0; i < paint.length; i++) {
@@ -6714,6 +6744,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       ctx.lineWidth = 2;
       ctx.strokeRect(sx + 1, sy + 1, ghost.w * size - 2, ghost.h * size - 2);
     }
+
+    ctx.restore();
 
     // 鼠标格高亮
     const [hx, hy] = cellToScreen(mouseCell.x, mouseCell.y);
@@ -6924,7 +6956,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
     const cell = screenToCell(px, py);
-    if (event.button === 1) { panning = { x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
+    // 平移：中键、右键（任何工具下）、或「拖拽」工具的左键
+    if (event.button === 1 || event.button === 2 || tool === 'pan') {
+      if (event.button === 2) event.preventDefault();
+      panning = { x: event.clientX, y: event.clientY, button: event.button, moved: false, cell };
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
     if (tool !== 'prop') {
       if (event.button === 2) return;      // 右键在画笔模式下不删东西
       painting = true;
@@ -6943,20 +6981,25 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     }
     const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
     if (!prop) { selected = null; draw(); return; }
-    if (event.button === 2) {
-      const removed = doc.removeProp(prop);
-      if (!removed.ok) say(removed.reason);
-      if (selected === prop) selected = null;
-      draw();
-      return;
-    }
     selected = prop;
     moving = { prop, offX: cell.x - prop.x, offY: cell.y - prop.y, startX: prop.x, startY: prop.y };
     draw();
   });
 
   window.addEventListener('mouseup', (event) => {
-    if (panning) { panning = null; return; }
+    if (panning) {
+      const wasClick = !panning.moved && panning.button === 2 && tool !== 'pan';
+      const cell = panning.cell;
+      panning = null;
+      canvas.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+      if (wasClick) {
+        // 右键**点**（没拖动）才删除；拖动则是平移
+        const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
+        if (prop) { doc.removeProp(prop); if (selected === prop) selected = null; }
+      }
+      draw();
+      return;
+    }
     if (painting) { painting = false; return; }
     if (moving) {
       const targetX = moving.prop.x;
@@ -6973,9 +7016,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
 
   canvas.addEventListener('mousemove', (event) => {
     if (!panning) return;
-    camX -= (event.clientX - panning.x) / zoom;
-    camY -= (event.clientY - panning.y) / zoom;
-    panning = { x: event.clientX, y: event.clientY };
+    const dx = event.clientX - panning.x;
+    const dy = event.clientY - panning.y;
+    if (Math.abs(dx) + Math.abs(dy) > 1) panning.moved = true;
+    camX -= dx / zoom;
+    camY -= dy / zoom;
+    panning.x = event.clientX;
+    panning.y = event.clientY;
     draw();
   });
 
@@ -7031,14 +7078,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     draw();
   });
   // ---------------- 工具按钮 ----------------
-  const toolButtons = { prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  const toolButtons = { pan: 'toolPan', prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
   function setTool(next) {
     tool = next;
     for (const [key, id] of Object.entries(toolButtons)) {
       document.getElementById(id).classList.toggle('on', key === next);
     }
     document.getElementById('biomes').style.display = next === 'region' ? 'flex' : 'none';
+    canvas.style.cursor = next === 'pan' ? 'grab' : 'crosshair';
     say('');
+
     draw();
   }
   for (const [key, id] of Object.entries(toolButtons)) {
@@ -7152,6 +7201,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     exportMapJson: () => JSON.stringify(buildExport()),
     setBiome: (id) => { biome = id; },
     setBrush: (n) => { brush = n; },
+    getCam: () => ({ x: camX, y: camY, zoom }),
     itemsOf,
     state: () => ({
       props: doc.props.length, zoom,

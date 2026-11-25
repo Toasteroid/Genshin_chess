@@ -4,7 +4,7 @@
 // 用法：node game/tools/test_mapgen.mjs   （失败退出码 1）
 import {
   createRng, generateMap, buildRegions, carvePatches, assignRegionTiles, carveWater,
-  lakesToMask, makeGrid, rleEncode, rleDecode, scatterCluster, BIOME_TILES, DEFAULTS, idx, colorDistance, exportMap, paintToLabel,
+  lakesToMask, makeGrid, rleEncode, rleDecode, scatterCluster, scatterSingle, BIOME_TILES, DEFAULTS, idx, colorDistance, exportMap, paintToLabel,
 } from './mapgen.mjs';
 
 let checks = 0, failures = 0;
@@ -156,8 +156,18 @@ section('散布：簇 3~7 / 只放在允许的预置 / 密度序');
   check('雪原的草明显少于森林',
     countBiome(label, biomes, grass.cells, 'forest') > countBiome(label, biomes, grass.cells, 'snow') * 2);
 
-  const trees = scatterCluster(W, H, label, biomes, ['forest', 'snow'], DEFAULTS.densities.trees, 23);
-  check('每个树簇都是 3~7 格', trees.clusterSizes.every((s) => s >= 3 && s <= 7));
+  // 树：文档没有「成簇」要求 → 单格散布（2026-11-25 用户报的回归）
+  const trees = scatterSingle(W, H, label, biomes, ['forest', 'snow'], DEFAULTS.densities.trees, 23);
+  check('树是单格散布（没有簇统计）', trees.clusterSizes.length === 0);
+  const treeArea = (biome) => {
+    let n = 0;
+    for (let i = 0; i < label.cells.length; i++) if (biomes[label.cells[i]] === biome) n++;
+    return n;
+  };
+  const forestTrees = countBiome(label, biomes, trees.cells, 'forest');
+  const forestArea = treeArea('forest');
+  const ratio = forestTrees / forestArea;
+  check('森林树密度接近设定值 0.18（实际 ' + ratio.toFixed(3) + '）', Math.abs(ratio - 0.18) < 0.04);
   check('树不会种在沙漠', [...trees.cells].every((i) => biomes[label.cells[i]] !== 'desert'));
 
   const debris = scatterCluster(W, H, label, biomes, ['desert'], DEFAULTS.densities.debris, 24);

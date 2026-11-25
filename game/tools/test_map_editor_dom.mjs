@@ -323,6 +323,64 @@ const emptyResult = await evaluate([
 check('没有区域时生成被拒绝', emptyResult.ok === false);
 check('拒绝时给出了提示（' + emptyResult.err + '）', String(emptyResult.err).indexOf('先画') >= 0 || String(emptyResult.err).length > 0);
 
+
+// ---------------- 平移：拖拽工具 / 右键拖动 / 右键点删除 ----------------
+const panTest = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var canvas = document.getElementById("canvas");',
+  '  var r = canvas.getBoundingClientRect();',
+  '  var cx = r.left + 400, cy = r.top + 300;',
+  '  var before = ed.getCam();',
+  '  document.getElementById("toolPan").click();',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: cx, clientY: cy }));',
+  '  canvas.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: cx + 120, clientY: cy + 40 }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: cx + 120, clientY: cy + 40 }));',
+  '  var after = ed.getCam();',
+  '  return { hadPanTool: !!document.getElementById("toolPan"), dx: after.x - before.x, dy: after.y - before.y };',
+  '})()',
+].join('\n'));
+check('工具条有「拖拽」按钮', panTest.hadPanTool === true);
+check('拖拽工具左键拖动会平移地图（dx=' + Math.round(panTest.dx) + '）', panTest.dx < -10);
+
+const rightDragTest = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var canvas = document.getElementById("canvas");',
+  '  var r = canvas.getBoundingClientRect();',
+  '  var cx = r.left + 400, cy = r.top + 300;',
+  '  document.getElementById("toolProp").click();',
+  '  var before = ed.getCam();',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 2, clientX: cx, clientY: cy }));',
+  '  canvas.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: cx - 90, clientY: cy }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 2, clientX: cx - 90, clientY: cy }));',
+  '  var after = ed.getCam();',
+  '  return { dx: after.x - before.x };',
+  '})()',
+].join('\n'));
+check('右键拖动也能平移（dx=' + Math.round(rightDragTest.dx) + '）', rightDragTest.dx > 10);
+
+const rightClickDelete = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var props = ed.doc.props;',
+  '  if (!props.length) return { ok: false, reason: "没有家具" };',
+  '  var target = props[props.length - 1];',
+  '  var canvas = document.getElementById("canvas");',
+  '  var r = canvas.getBoundingClientRect();',
+  '  var zoom = ed.getCam().zoom;',
+  '  var cam = ed.getCam();',
+  '  var px = r.left + (target.x * 32 + 16 - cam.x) * zoom;',
+  '  var py = r.top + (target.y * 32 + 16 - cam.y) * zoom;',
+  '  var before = props.length;',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 2, clientX: px, clientY: py }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 2, clientX: px, clientY: py }));',
+  '  return { ok: true, before: before, after: ed.doc.props.length };',
+  '})()',
+].join('\n'));
+check('右键点（不拖动）删除家具（' + rightClickDelete.before + ' → ' + rightClickDelete.after + '）',
+  rightClickDelete.ok === false || rightClickDelete.after === rightClickDelete.before - 1);
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();

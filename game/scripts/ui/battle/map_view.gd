@@ -21,6 +21,8 @@ var trees_layer: TileMapLayer = null
 ## 手绘层（P4 第二步）：墙与污渍。顺序：墙压在草/碎石之上、树之下；污渍最贴地
 var walls_layer: TileMapLayer = null
 var filth_layer: TileMapLayer = null
+## 水体底色：浅水/深水的贴图本身是半透明过渡图，不垫一层会「透出背景」
+var water_base_layer: TileMapLayer = null
 var errors: Array[String] = []
 
 
@@ -31,6 +33,7 @@ func build(map_data: MapData) -> bool:
 		push_error("MapView: 地图数据不干净：%s" % str(map_data.errors if map_data != null else []))
 		return false
 	data = map_data
+	water_base_layer = _make_layer("WaterBase", CELL, Vector2.ZERO)
 	terrain_layer = _make_layer("Terrain", CELL, Vector2.ZERO)
 	filth_layer = _make_layer("Filth", CELL, Vector2.ZERO)
 	grass_layer = _make_layer("Grass", CELL, Vector2.ZERO)
@@ -38,7 +41,34 @@ func build(map_data: MapData) -> bool:
 	walls_layer = _make_layer("Walls", CELL, Vector2.ZERO)
 	trees_layer = _make_layer("Trees", TREE_CELL, Vector2(-TREE_CELL / 2.0 + CELL / 2.0, -TREE_CELL / 2.0 + CELL / 2.0))
 	# 顺序 = 绘制顺序：水体底色 → 地表 → 污渍 → 草 → 碎石 → 墙 → 树
+	if not _stamp_water_base():
+		return false
 	return _stamp(terrain_layer, "terrain") and _stamp(filth_layer, "filth") 		and _stamp(grass_layer, "grass") and _stamp(debris_layer, "debris") 		and _stamp(walls_layer, "walls") and _stamp(trees_layer, "trees")
+
+
+## 水体格先垫一层海洋底色，避免半透明水贴图透出背景。
+func _stamp_water_base() -> bool:
+	if not data.has_layer("terrain"):
+		return true
+	var cells: PackedInt32Array = data.decode_layer("terrain")
+	var palette: Array = data.palette_of("terrain")
+	var ocean: Texture2D = load("res://assets/tiles/ocean.png") as Texture2D
+	if ocean == null:
+		push_warning("MapView: 找不到 ocean.png，水面会透出背景")
+		return true
+	var source: int = _add_source(water_base_layer.tile_set, ocean)
+	var placed: int = 0
+	for index: int in cells.size():
+		if cells[index] < 0:
+			continue
+		var tile_name: String = str(palette[cells[index]])
+		if tile_name != "ocean" and not tile_name.begins_with("water"):
+			continue
+		water_base_layer.set_cell(Vector2i(index % data.width, index / data.width), source, Vector2i.ZERO)
+		placed += 1
+	if placed > 0:
+		print("[大地图] 水体底色 %d 格" % placed)
+	return true
 
 
 func _make_layer(layer_name: String, tile_size: int, offset: Vector2) -> TileMapLayer:
