@@ -35,6 +35,9 @@ var effects: Array = []
 var projectile: String = ""
 ## T-103：这把武器额外授予的回合外行动 id（与角色配置取并集，A-04「配置 + 装备」）。
 var reactions: Array = []
+## 棋盘小人手上拿的武器贴图（res://assets/equipment/**，32×32 图标，不带 .png）。
+## 表现层只读：位置/角度由 PawnSprite 的 weapon_fit 决定，武器定义只管“拿哪把”。
+var sprite: String = ""
 
 
 static func from_dict(data: Dictionary) -> WeaponDefinition:
@@ -53,6 +56,7 @@ static func from_dict(data: Dictionary) -> WeaponDefinition:
 	weapon.effects = (data.get("effects", []) as Array).duplicate()
 	weapon.projectile = str(data.get("projectile", ""))
 	weapon.reactions = (data.get("reactions", []) as Array).duplicate()
+	weapon.sprite = str(data.get("sprite", ""))
 	return weapon
 
 

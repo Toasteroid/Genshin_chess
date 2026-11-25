@@ -22,7 +22,20 @@ extends RefCounted
 ## 绘制顺序（用户参考图验证过的）：**头发在衣物之下** ——
 ## Layla 那顶大兜帽属于 `apparel`（角色衣物），它要盖住头发；
 ## 头冠（`headgear`）是最上面的小配件。
-const LAYER_ORDER: Array[String] = ["body", "head", "hair", "apparel", "headgear"]
+## 小人本体的 5 层（不含武器）。
+const BODY_LAYERS: Array[String] = ["body", "head", "hair", "apparel", "headgear"]
+
+## 绘制顺序（底 → 顶）：武器永远画在最上面
+## （用户 2026-11-24：正对镜头时武器要在小人图层之上）。
+const LAYER_ORDER: Array[String] = ["body", "head", "hair", "apparel", "headgear", "weapon"]
+
+## 武器图层名：贴图是**单一图**（32×32 图标），不分朝向；锚定在「通用头部内容框的下巴中点」，
+## 因此头发/衣物/头冠怎么调都不会带动武器（AI 小人的衣物偏移和 preset 不同也不影响）。
+const WEAPON_LAYER: String = "weapon"
+
+## 武器默认几何（与调参器 `WEAPON_DEFAULT` 一致）：
+## dx/dy = 相对头部内容框下巴中点的画布比例；sx/sy = 相对画布方块的拉伸；rot = 角度（斜放）
+const WEAPON_DEFAULT_FIT: Dictionary = {"dx": 0.10, "dy": 0.06, "sx": 0.45, "sy": 0.45, "rot": -18.0}
 ## 这一层是不是「通用层」（决定用哪套方向后缀）
 const COMMON_LAYERS: Array[String] = ["body", "head"]
 ## 一格多少像素（棋盘口径）
@@ -119,7 +132,12 @@ func active_layers() -> Array:
 	for layer: String in _layer_order:
 		if layer == "body" and not _show_body:
 			continue
+		if layer == WEAPON_LAYER and not has_weapon():
+			continue   # 没拿武器就不占一层
 		out.append(layer)
+	# 单位 JSON 里的 layer_order 可能没写 weapon（AI 角色就是手写的 5 层）：有武器就补在最上面
+	if has_weapon() and not out.has(WEAPON_LAYER):
+		out.append(WEAPON_LAYER)
 	return out
 
 
@@ -156,6 +174,9 @@ func layer_path(layer: String) -> String:
 	var base: String = str(_layers.get(layer, ""))
 	if base.is_empty():
 		return ""
+	# 武器是单一图（不按朝向切），其余层才有方向后缀
+	if layer == WEAPON_LAYER:
+		return "%s.png" % base
 	var suffix_table: Dictionary = COMMON_SUFFIX if COMMON_LAYERS.has(layer) else CHAR_SUFFIX
 	var suffix: String = str(suffix_table.get(_facing, ""))
 	if suffix.is_empty():
@@ -194,6 +215,8 @@ func _content_frac_bounds() -> Rect2:
 	var union: Rect2 = Rect2()
 	var first: bool = true
 	for layer: String in active_layers():
+		if layer == WEAPON_LAYER:
+			continue   # 武器不参与尺度计算
 		var frac: Rect2 = _layer_frac(layer)
 		if frac.size.x <= 0.0:
 			continue
@@ -272,7 +295,60 @@ func _layer_fit_of(layer: String) -> Vector4:
 	return Vector4(dx, dy, sx, sy)
 
 
-## 本层的默认放大倍数（头部系 1.5×）；被 layer_fit 覆盖时不生效。
+## 武器参数表（按朝向；`*` 表示三个方向通用；没有就是空）。
+func _weapon_entry() -> Dictionary:
+	var raw: Variant = _layers.get("weapon_fit", {})
+	var table: Dictionary = raw if raw is Dictionary else {}
+	if table.has(_facing) and table[_facing] is Dictionary:
+		table = table[_facing] as Dictionary
+	elif table.has("*") and table["*"] is Dictionary:
+		table = table["*"] as Dictionary
+	return table
+
+
+## 武器层几何：Vector4(dx, dy, sx, sy)，角度另取 `weapon_rotation()`。
+## 来源 `pawn.weapon_fit`（按朝向），没有就用 WEAPON_DEFAULT_FIT。
+func _weapon_fit() -> Vector4:
+	var entry: Dictionary = _weapon_entry()
+	return Vector4(
+		float(entry.get("dx", WEAPON_DEFAULT_FIT["dx"])),
+		float(entry.get("dy", WEAPON_DEFAULT_FIT["dy"])),
+		float(entry.get("sx", WEAPON_DEFAULT_FIT["sx"])),
+		float(entry.get("sy", WEAPON_DEFAULT_FIT["sy"])))
+
+
+## 武器旋转角度（度，正 = 顺时针）。默认 -18°（斜放）。
+func weapon_rotation() -> float:
+	return float(_weapon_entry().get("rot", WEAPON_DEFAULT_FIT["rot"]))
+
+
+## 有没有武器贴图（没有就不画武器）。
+func has_weapon() -> bool:
+	return not str(_layers.get(WEAPON_LAYER, "")).is_empty()
+
+
+## 运行期指定武器贴图（装备变化时用；路径不带后缀，加 .png）。
+func set_weapon(sprite_path: String) -> void:
+	if sprite_path.is_empty():
+		_layers.erase(WEAPON_LAYER)
+	else:
+		_layers[WEAPON_LAYER] = sprite_path
+
+
+## 武器矩形（本地坐标）：锚定「头部内容框的下巴中点」+ 相对偏移。
+## **不跟头发/衣物/头冠走** —— 用户要求绑定 preset 的头和身子。
+func weapon_rect() -> Rect2:
+	var canvas: Rect2 = canvas_rect()
+	if canvas.size.x <= 0.0:
+		return Rect2()
+	var head: Rect2 = _layer_rect("head")
+	var anchor: Vector2 = Vector2(0.0, -canvas.size.y * 0.5)
+	if head.size.x > 0.0:
+		anchor = Vector2(head.get_center().x, head.end.y)
+	var fit: Vector4 = _weapon_fit()
+	var center: Vector2 = anchor + Vector2(fit.x * canvas.size.x, fit.y * canvas.size.y)
+	var size: Vector2 = Vector2(canvas.size.x * fit.z, canvas.size.y * fit.w)
+	return Rect2(center - size * 0.5, size)
 func _layer_scale(layer: String) -> float:
 	if layer == "head":
 		return HEAD_SCALE * _head_scale
@@ -303,6 +379,8 @@ func content_rect() -> Rect2:
 	var union: Rect2 = Rect2()
 	var first: bool = true
 	for layer: String in active_layers():
+		if layer == WEAPON_LAYER:
+			continue   # 武器不算「小人本体」的外接框
 		var rect: Rect2 = _layer_rect(layer)
 		if rect.size.x <= 0.0:
 			continue
@@ -325,6 +403,8 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
 		canvas = Rect2(Vector2(-canvas.position.x - canvas.size.x, canvas.position.y), canvas.size)
 	for layer: String in active_layers():
+		if layer == WEAPON_LAYER:
+			continue   # 武器单独画（最上层 + 旋转），见下面
 		var texture: Texture2D = load_texture(layer_path(layer))
 		if texture == null:
 			continue
@@ -336,6 +416,25 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 		var center: Vector2 = canvas.get_center() + Vector2(fit.x * canvas.size.x, fit.y * canvas.size.y)
 		var rect: Rect2 = Rect2(center - size * 0.5, size)
 		canvas_item.draw_texture_rect(texture, rect, false, tint)
+	# ---- 武器：**最后画**（在小人图层之上），斜放；镜像方向翻 x 并反向旋转
+	if has_weapon():
+		var weapon_texture: Texture2D = load_texture(layer_path(WEAPON_LAYER))
+		if weapon_texture != null:
+			var wrect: Rect2 = weapon_rect()
+			var wcenter: Vector2 = wrect.get_center()
+			var angle: float = deg_to_rad(weapon_rotation())
+			var flip: Vector2 = Vector2.ONE
+			if _mirrored:
+				wcenter.x = -wcenter.x
+				angle = -angle
+				flip = Vector2(-1.0, 1.0)
+			canvas_item.draw_set_transform(wcenter, angle, flip)
+			canvas_item.draw_texture_rect(
+				weapon_texture,
+				Rect2(Vector2(-wrect.size.x * 0.5, -wrect.size.y * 0.5), wrect.size),
+				false, tint)
+			# 恢复镜像（如果正在镜像），否则复位
+			canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0) if _mirrored else Vector2.ONE)
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

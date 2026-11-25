@@ -235,7 +235,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 既有 8 个 + `ui/battle/` **39 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 59 个文件 | headless 断言套件（2984 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 59 个文件 | headless 断言套件（2996 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -729,3 +729,19 @@ interrupt_resolver  ──① Trigger 条件求值（纯函数）
 | S6 存档 | 只存单位 + 地形 diff | < 200KB |
 
 禁止在压测之前做优化（先把数字量出来，见 T-221）。
+
+---
+
+## 20. 小人武器层（表现层，2026-11-24）
+
+```
+UnitState.pawn_layers()            ← data/units/<id>.json 的 pawn（body/head/hair/apparel/headgear）
+        + weapon  ← BattleScenario 装配主武器时写入（来自 WeaponDefinition.sprite）
+        ▼
+PawnSprite.setup(layers)  →  active_layers() = 5 层 + weapon（最上层）
+        ▼
+draw_into(): 逐层画「整张画布」→ 最后画武器：draw_set_transform(武器中心, rot, 镜像)
+```
+
+约束（A-52）：武器锚点是**头部内容框下巴中点 + 相对偏移**，与衣物/头发/头冠无关；武器不参与 1.6 格尺度；
+单一贴图不分方向。调参器 `game/tools/pawn_tuner.html` v4 是唯一调参入口。

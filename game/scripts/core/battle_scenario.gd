@@ -306,6 +306,9 @@ func _apply_units(entries: Array) -> void:
 			var main_state: WeaponState = _make_weapon(main_id, unit_id)
 			if main_state != null:
 				_main_weapons[unit_id] = main_state
+				# 表现层：小人手上拿哪把（数据来自武器定义，不写在单位配置里）
+				if main_state.definition != null and not main_state.definition.sprite.is_empty():
+					unit.set_pawn_weapon(main_state.definition.sprite)
 		if not side_id.is_empty():
 			var side_state: WeaponState = _make_weapon(side_id, unit_id)
 			if side_state != null:

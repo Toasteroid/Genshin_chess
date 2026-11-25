@@ -1137,7 +1137,7 @@ B 的探身/开火会触发 A 的监视打击吗？
 
 **纲领（已写进 `AGENTS.md §0`，为最高优先级）**：
 
-1. **并行跑测试**：全量回归的唯一入口是 `game/tools/run_all_tests.ps1`（8 路，59 套件 / 2984 断言 ≈ 8s）；
+1. **并行跑测试**：全量回归的唯一入口是 `game/tools/run_all_tests.ps1`（8 路，59 套件 / 2996 断言 ≈ 8s）；
    禁止串行 for-each 干等（约 95s）；timeout ≤ 实测×2 且 ≤ 90s；排查顺序=单套件 → 相关套件 → 全量并行。
 2. **防回归五条**：先红后绿 / 一个 commit 一个契约 / 容器归属 / 禁止静默失败（控制台 + HUD 双通道）/ 表现层断言。
 
@@ -1150,3 +1150,30 @@ B 的探身/开火会触发 A 的监视打击吗？
 | 大地图 | **先量后改**：压测量化，再分块/相机/寻路/存档分阶段 | TASKS T-221~T-225；ARCHITECTURE §19 |
 
 理由：三者都是“量级会翻十倍”的方向（关卡数、技能数、格子数）；一旦允许复制粘贴，回归成本会指数上升。
+
+
+### A-52 小人武器贴图：单一图 + 锚定「头部下巴」+ 最上层 + 斜放（用户 2026-11-24 要求）
+
+**要求原文**：武器贴图放在小人胸口与下巴之间、左右；正对镜头时在小人图层**之上**、**斜放**；
+参数必须绑定 **preset 的头部与身子**，不能绑头发/头冠/衣物（AI 生成的小人衣物偏移不同）。
+
+**契约**：
+
+| 项 | 决定 |
+|---|---|
+| 贴图来源 | 武器定义的 `sprite` 字段（`data/weapons/*.json`，指向 `res://assets/equipment/**` 的 32×32 图标） |
+| 贴图方向 | **单一图**，不分三方向（`layer_path("weapon")` = 基础路径 + `.png`）；西向随整只小人镜像 |
+| 锚点 | **头部内容框的下巴中点**（`_layer_rect("head")` 的 center.x / end.y）+ `weapon_fit` 的相对偏移 |
+| 绑定 | `weapon_fit` 是**相对头部的比例**，改衣服/头发/头冠不会带动武器（有断言） |
+| 图层 | 永远画在最后（最上层）；`active_layers()` 对有武器却没写 `layer_order` 的角色自动补上 |
+| 旋转 | `weapon_fit.rot`（度，默认 -18° 斜放）；镜像方向角度取反 |
+| 尺度 | 武器**不参与**小人本体的外接框/1.6 格缩放（否则一把枪会把整只小人缩小） |
+| 默认几何 | `dx 0.10, dy 0.06, sx 0.45, sy 0.45, rot -18`（`PawnSprite.WEAPON_DEFAULT_FIT` = 调参器 `WEAPON_DEFAULT`） |
+
+**映射（当前）**：`sword_01→weaponmelee/gladius`、`bow_01→weaponranged/bowshort`、
+`burst_rifle→weaponranged/assaultrifle`、`sniper_01→weaponranged/sniperrifle`。
+
+**调参**：`game/tools/pawn_tuner.html`（v4）新增「武器」层与「武器贴图」下拉；
+导出的 `weapon_fit`（dx/dy/sx/sy/rot，按方向）直接写进 `data/units/<id>.json` 的 `pawn.weapon_fit`。
+
+**守卫**：`test_ui_battle_pawn_sprite`（64 项）新增 12 条：单一图 / 最上层 / 锚定公式 / 相对头部不变量 / 不参与尺度 / 默认角度可覆盖。

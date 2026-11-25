@@ -195,6 +195,15 @@ var _skill_uses: Dictionary = {}
 var _gear_id: String = ""
 
 
+## 装配期写入「手上拿的武器贴图」（表现层只读；逻辑不用它）。
+## 不写在单位 JSON 里，而是跟着**主武器**走：换武器就换贴图。
+func set_pawn_weapon(sprite_path: String) -> void:
+	if sprite_path.is_empty():
+		_pawn_layers.erase("weapon")
+	else:
+		_pawn_layers["weapon"] = sprite_path
+
+
 ## 这个单位装备的是不是这件特殊装备（只读查询；装配期由 assign_equipment 写入）。
 func has_gear(id: String) -> bool:
 	return _gear_id == id

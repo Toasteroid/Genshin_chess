@@ -37,7 +37,7 @@ Genshin_chess/
     ├── scenes/
     │   ├── ui/                ← 欢迎页 / 首页 / 存档页 / 设置页
     │   └── battle/            ← battle_3v3.tscn（战斗演示）/ tilemap_lab.tscn（手绘实验）
-    └── tests/                 ← headless 断言套件（59 个套件 / 2984 项断言）
+    └── tests/                 ← headless 断言套件（59 个套件 / 2996 项断言）
 ```
 
 ### 放文件的判断顺序
@@ -381,7 +381,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
 - [ ] 新状态已经指定唯一所有者
 - [ ] AP/资源扣除之前有 `can_*` 校验
 - [ ] 新增模块配了 headless 测试，且**期望值有意义**
-- [ ] 全部 **59** 个测试套件通过（2984 项断言）
+- [ ] 全部 **59** 个测试套件通过（2996 项断言）
 - [ ] 拒绝/失败提示必须**说明是哪一种原因**（不能把多种情况混成一句话），否则玩家与开发者都会被误导
 - [ ] 测试里摆局面要落格时，用 `tests/support/grid_place.gd`（会同步寻路缓存），不要直接 `grid.place_unit`
 - [ ] 改棋盘占用**只能**走 `MoveCommit`（落格 + `pathfinder.sync_cells`）；直接 `grid.place_unit/remove_unit` 会留下过期的寻路缓存
@@ -401,6 +401,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
       必须在右侧面板写明值与来源，并在用掉/切人后消失
 - [ ] **事件必须有人处理（A-47）**：新增 `BattleEvent.Kind` 时必须同时加 `play_events` 分支与**断言**
       （`BattleFx.handled_kinds` 可查）；没有处理者的事件 = 静默失败
+- [ ] **小人的武器层只由 `WeaponDefinition.sprite` 决定**，锚定头部下巴、画在最上层、不参与 1.6 格缩放（A-52）
 - [ ] **全量回归只用并行脚本**（`game/tools/run_all_tests.ps1`，8 路 ≈ 8s）；禁止串行 for-each 干等（AGENTS §0.1）
 - [ ] **新增关卡只写数据**（`data/battles/<level>.json` + `scenes/maps/<map>.tscn`），不 fork 场景、不改公用代码（A-51 / TASKS T-201）
 - [ ] **新增回合外技能只写 `data/interrupts/*.json`**；若要改代码，先改模板（T-211~T-215）

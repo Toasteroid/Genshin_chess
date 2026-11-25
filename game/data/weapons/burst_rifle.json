@@ -1,6 +1,7 @@
 {
   "_comment": "三连发：一次开火行为射出 3 发子弹，每发独立判定命中并各消耗 1 发弹药（P1-2）。",
   "id": "burst_rifle",
+  "sprite": "res://assets/equipment/weaponranged/assaultrifle",
   "name": "连发步枪",
   "kind": "ranged",
   "attack": 2,

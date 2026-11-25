@@ -15,6 +15,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== UI-17 分层小人（PawnSprite）===")
 	_test_layla_layers()
+	_test_weapon_layer()
 	_test_geometry()
 	_test_facing()
 	_test_fallback()
@@ -38,7 +39,7 @@ func _make_sprite() -> PawnSprite:
 func _test_layla_layers() -> void:
 	var layers: Dictionary = _layla_layers()
 	_check("Layla 配了 5 层（通用身体/头部 + 角色衣物/头发/头冠）",
-		PawnSprite.LAYER_ORDER.size() == 5
+		PawnSprite.BODY_LAYERS.size() == 5
 		and layers.has("body") and layers.has("head") and layers.has("apparel")
 		and layers.has("hair") and layers.has("headgear"))
 	_check("通用身体用的是 preset/bodies 里的裸体（不是角色衣物）",
@@ -50,6 +51,8 @@ func _test_layla_layers() -> void:
 	for direction: String in ["south", "north", "east"]:
 		sprite.set_facing(direction)
 		for layer: String in PawnSprite.LAYER_ORDER:
+			if layer == PawnSprite.WEAPON_LAYER:
+				continue   # 武器是单一图，不分方向（单独断言）
 			var path: String = sprite.layer_path(layer)
 			if path.is_empty() or not ResourceLoader.exists(path):
 				missing.append("%s/%s" % [direction, layer])
@@ -250,6 +253,101 @@ func _test_unit_view_integration() -> void:
 	_check("退回圆点时血条仍在默认高度（%.1f）" % view._bar_offset_y(),
 		is_equal_approx(view._bar_offset_y(), -UnitView.BAR_OFFSET))
 	view.queue_free()
+
+
+
+
+## 武器层（用户 2026-11-24）：单一图、锚定头部下巴、**不跟头发/衣物/头冠走**、最上层、可旋转。
+func _test_weapon_layer() -> void:
+	var layers: Dictionary = _layla_layers().duplicate(true)
+	# 这个套件只验证几何关系，用一套最小的 fit（head 与 apparel 各一项）
+	if not layers.has("layer_fit"):
+		layers["layer_fit"] = {"south": {
+			"head": {"dy": 0.0}, "apparel": {"dx": 0.0, "dy": 0.0}}}
+	var sprite: PawnSprite = PawnSprite.new()
+	sprite.setup(layers)
+	_check("没配武器时 has_weapon() = false", not sprite.has_weapon())
+	_check("没配武器时武器层不在 active_layers", not sprite.active_layers().has(PawnSprite.WEAPON_LAYER))
+	sprite.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	_check("配了武器后 has_weapon() = true", sprite.has_weapon())
+	# ① 单一图：三个朝向都指向同一个文件
+	var first: String = ""
+	var same: bool = true
+	for direction: String in ["south", "east", "north"]:
+		sprite.set_facing(direction)
+		var path: String = sprite.layer_path(PawnSprite.WEAPON_LAYER)
+		if first.is_empty():
+			first = path
+		elif path != first:
+			same = false
+	_check("武器贴图不分朝向（三方向同一个文件）", same)
+	_check("武器贴图路径 = 基础路径 + .png", first.ends_with("assaultrifle.png"))
+	# ② 最上层
+	var active: Array = sprite.active_layers()
+	_check("武器画在最后（最上层）", active.size() > 0 and active[active.size() - 1] == PawnSprite.WEAPON_LAYER)
+	# ③ 锚定头部：改 head 的 dy，武器跟着动同样的量
+	sprite.set_facing("south")
+	var before: Rect2 = sprite.weapon_rect()
+	var canvas: Rect2 = sprite.canvas_rect()
+	var fit: Dictionary = (layers["layer_fit"] as Dictionary)["south"] as Dictionary
+	var head_entry: Dictionary = (fit["head"] as Dictionary).duplicate()
+	var head_dy_before: float = float(head_entry.get("dy", 0.0))
+	head_entry["dy"] = head_dy_before + 0.1
+	fit["head"] = head_entry
+	var moved: PawnSprite = PawnSprite.new()
+	moved.setup(layers)
+	moved.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	var after: Rect2 = moved.weapon_rect()
+	_check("头部下移 0.1 画布 → 武器也下移 0.1 画布（%.1f vs %.1f）" % [
+		before.position.y, after.position.y],
+		absf((after.position.y - before.position.y) - 0.1 * canvas.size.y) < 0.5)
+	# ④ 锚定公式：武器中心 = **头部内容框下巴中点** + weapon_fit × 画布
+	#    （谁要是把锚点改到 apparel/hair 上，这一条立刻红）
+	var sp4: PawnSprite = PawnSprite.new()
+	sp4.setup(layers.duplicate(true))
+	sp4.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	sp4.set_facing("south")
+	var c4: Rect2 = sp4.canvas_rect()
+	var h4: Rect2 = sp4._layer_rect("head")
+	var f4: Vector4 = sp4._weapon_fit()
+	var anchor4: Vector2 = Vector2(h4.get_center().x, h4.end.y)
+	var expected4: Vector2 = anchor4 + Vector2(f4.x * c4.size.x, f4.y * c4.size.y)
+	_check("武器锚定「头部下巴中点 + 相对偏移」（%s vs %s）" % [str(sp4.weapon_rect().get_center()), str(expected4)],
+		sp4.weapon_rect().get_center().is_equal_approx(expected4))
+	# ⑤ 绑定的是头部：改 apparel/hair 的偏移后，武器相对头部下巴的偏移仍然 = fit
+	var layers2: Dictionary = layers.duplicate(true)
+	var f2: Dictionary = (layers2["layer_fit"] as Dictionary)["south"] as Dictionary
+	var ap: Dictionary = (f2.get("apparel", {}) as Dictionary).duplicate()
+	ap["dx"] = float(ap.get("dx", 0.0)) + 0.2
+	ap["dy"] = float(ap.get("dy", 0.0)) + 0.2
+	f2["apparel"] = ap
+	var sp5: PawnSprite = PawnSprite.new()
+	sp5.setup(layers2)
+	sp5.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	sp5.set_facing("south")
+	var c5: Rect2 = sp5.canvas_rect()
+	var h5: Rect2 = sp5._layer_rect("head")
+	var rel5: Vector2 = (sp5.weapon_rect().get_center() - Vector2(h5.get_center().x, h5.end.y)) / c5.size
+	_check("改衣物偏移后，武器相对头部的偏移不变（%s vs 期望 %s）" % [str(rel5), str(Vector2(f4.x, f4.y))],
+		rel5.is_equal_approx(Vector2(f4.x, f4.y)))
+
+	# ⑤ 武器不参与整体尺度
+	var no_w: PawnSprite = PawnSprite.new()
+	no_w.setup(_layla_layers())
+	var with_w: PawnSprite = PawnSprite.new()
+	with_w.setup(_layla_layers())
+	with_w.set_weapon("res://assets/equipment/weaponranged/assaultrifle")
+	_check("加武器不改变小人本体外接框",
+		no_w.content_rect().size.is_equal_approx(with_w.content_rect().size))
+	# ⑥ 旋转参数
+	_check("武器默认斜放 -18°", is_equal_approx(with_w.weapon_rotation(), -18.0))
+	with_w.setup({
+		"body": layers["body"], "head": layers["head"],
+		"apparel": layers["apparel"], "hair": layers["hair"],
+		"weapon": "res://assets/equipment/weaponranged/assaultrifle",
+		"weapon_fit": {"south": {"rot": 12.0}},
+	})
+	_check("weapon_fit.rot 可覆盖角度", is_equal_approx(with_w.weapon_rotation(), 12.0))
 
 
 func _check(label: String, condition: bool) -> void:

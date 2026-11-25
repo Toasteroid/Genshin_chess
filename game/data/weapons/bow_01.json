@@ -1,6 +1,7 @@
 {
   "_comment": "标准远程武器示例。1 次开火射 1 发，带『命中后连击』特效。",
   "id": "bow_01",
+  "sprite": "res://assets/equipment/weaponranged/bowshort",
   "name": "西风猎弓",
   "kind": "ranged",
   "attack": 4,

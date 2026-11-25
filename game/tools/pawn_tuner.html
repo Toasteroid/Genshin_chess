@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>棋盘小人分层调参器 v3（分朝向）</title>
+<title>棋盘小人分层调参器 v4（分朝向 + 武器）</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -41,12 +41,17 @@
 </head>
 <body>
 <div id="side">
-  <h1>小人分层调参器 v3</h1>
+  <h1>小人分层调参器 v4（含武器）</h1>
   <div class="muted">每个方向<b>分别保存</b>一套参数（正面/侧面/背面），因为三张图不一样。<br>
-  选中层只能从下面列表点；拖框内平移、拖框外方块拉伸。</div>
+  选中层只能从下面列表点；拖框内平移、拖框外方块拉伸。<br>
+  <b>武器层</b>锚定在「通用头部内容框」的下巴中点：x/y 是相对头部的偏移，<b>不受头发/衣物/头冠影响</b>（AI 小人的衣物偏移不同也不影响武器）。</div>
 
   <h2>角色</h2>
   <select id="presetSel" style="width:100%"></select>
+
+  <h2>武器贴图</h2>
+  <select id="weaponSel" style="width:100%"></select>
+  <div class="muted">按角色的主武器选（远程/近战都在 `assets/equipment`）。</div>
 
   <h2>方向（每个方向独立保存）</h2>
   <div class="row" style="cursor:default;gap:6px">
@@ -639,8 +644,24 @@ let BBOX_TABLE = BBOX_INLINE;
 
 // ================================================================ 数据
 const A = "../assets/ui/pawns/";
-const LAYER_KEYS = ["body", "head", "hair", "apparel", "headgear"];
-const LAYER_LABEL = { body: "身体", head: "头部", hair: "头发", apparel: "衣物", headgear: "头冠" };
+const LAYER_KEYS = ["body", "head", "hair", "apparel", "headgear", "weapon"];
+const LAYER_LABEL = { body: "身体", head: "头部", hair: "头发", apparel: "衣物", headgear: "头冠", weapon: "武器" };
+// 武器贴图（单一图，不分朝向）：32×32 图标
+const WP = "../assets/equipment/";
+const WEAPON_LIST = [
+  "weaponranged/assaultrifle", "weaponranged/bowshort", "weaponranged/bowgreat",
+  "weaponranged/sniperrifle", "weaponranged/shotgun", "weaponranged/pistol",
+  "weaponmelee/gladius", "weaponmelee/longsword", "weaponmelee/spear",
+  "weaponmelee/mace", "weaponmelee/knife", "weaponmelee/shiv", "weaponmelee/club",
+];
+// 默认武器：按各单位主武器（bow_01→bowshort / burst_rifle→assaultrifle / sniper_01→sniperrifle / sword_01→gladius）
+const WEAPON_BY_PRESET = {
+  layla: "weaponranged/bowshort", nicole: "weaponranged/bowshort",
+  linnea: "weaponranged/assaultrifle", vodyanitsa: "weaponranged/assaultrifle",
+  vesna: "weaponranged/sniperrifle", sandrone: "weaponmelee/gladius",
+};
+// 武器层默认值：dx/dy 相对「头部内容框下巴中点」的比例；rot 角度（斜放）
+const WEAPON_DEFAULT = { dx: 0.10, dy: 0.06, sx: 0.45, sy: 0.45, rot: -18 };
 const DIRS = ["south", "east", "north"];
 const DIR_LABEL = { south: "正面", east: "侧面", north: "背面" };
 const COMMON_SUFFIX = { south: "_front", east: "_side", north: "_back" };
@@ -728,6 +749,11 @@ const PRESETS = {
   },
 };
 
+// 每个 preset 的武器贴图（单一图）
+for (const [key, p] of Object.entries(PRESETS)) {
+  p.weapon = WP + (WEAPON_BY_PRESET[key] || "weaponranged/assaultrifle");
+}
+
 const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
 // 侧视不限宽（只有正/背 ≤1 格）—— 与游戏 PawnSprite 的 SIDE_MAX_WIDTH_CELLS 一致
 const SIDE_MAX_W = 3.0;
@@ -735,7 +761,7 @@ const MIN_SCALE = 0.1, MAX_SCALE = 6, HANDLE_R = 6, MIN_DRAG = 3;
 
 let currentPreset = "vodyanitsa";
 let dir = "south";
-let order = ["body", "head", "hair", "apparel", "headgear"];
+let order = ["body", "head", "hair", "apparel", "headgear", "weapon"];
 let selected = "hair";
 let zoom = 6;
 let canvasSide = 60;
@@ -750,6 +776,7 @@ function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 // ================================================================ 资源路径
 function resolveSrc(preset, key, d) {
+  if (key === "weapon") return preset.weapon || "";
   const base = (preset.bases && preset.bases[key]) || "";
   if (!base) return "";
   if (key === "apparel" && preset.apparelSingle) return base + ".png";
@@ -776,13 +803,27 @@ function loadOne(target, key, src) {
 
 function makeLayerState(p, d, key) {
   const fit = (p.fit && p.fit[d] && p.fit[d][key]) || {};
+  const wfit = (p.weapon_fit && p.weapon_fit[d]) || {};
   const hs = key === "head" ? (p.head_scale || 1) : 1;
   const hidden = (p.hidden || []).includes(key);
+  if (key === "weapon") {
+    return {
+      dx: wfit.dx !== undefined ? wfit.dx : WEAPON_DEFAULT.dx,
+      dy: wfit.dy !== undefined ? wfit.dy : WEAPON_DEFAULT.dy,
+      sx: wfit.sx !== undefined ? wfit.sx : WEAPON_DEFAULT.sx,
+      sy: wfit.sy !== undefined ? wfit.sy : WEAPON_DEFAULT.sy,
+      rot: wfit.rot !== undefined ? wfit.rot : WEAPON_DEFAULT.rot,
+      visible: !hidden,
+      img: null,
+      bbox: null,
+    };
+  }
   return {
     dx: fit.dx !== undefined ? fit.dx : 0,
     dy: fit.dy !== undefined ? fit.dy : ((p.dy && p.dy[key]) || 0),
     sx: fit.sx !== undefined ? fit.sx : hs,
     sy: fit.sy !== undefined ? fit.sy : hs,
+    rot: fit.rot !== undefined ? fit.rot : 0,
     visible: !hidden,
     img: null,
     bbox: null,
@@ -794,6 +835,9 @@ async function applyPreset(name) {
   if (!p) return;
   currentPreset = name;
   document.getElementById("presetSel").value = name;
+  const relWeapon = (p.weapon || "").replace(WP, "");
+  const wsel = document.getElementById("weaponSel");
+  if (wsel && relWeapon) wsel.value = relWeapon;
   for (const d of DIRS) {
     for (const k of LAYER_KEYS) {
       STATES[d][k] = makeLayerState(p, d, k);
@@ -851,6 +895,14 @@ function groundY() {
 function layerSquare(key) {
   const st = state[key];
   const side = canvasSide * zoom;
+  if (key === "weapon") {
+    // 绑定：头部内容框的**下巴中点**（不跟头发/衣物/头冠走）
+    const hr = layerContentRect("head");
+    const baseX = hr ? (hr.x + hr.w / 2) : (cv.width / 2);
+    const baseY = hr ? (hr.y + hr.h) : groundY();
+    const w = side * st.sx, h = side * st.sy;
+    return { x: baseX + st.dx * side - w / 2, y: baseY + st.dy * side - h / 2, w, h };
+  }
   const cx = cv.width / 2 + st.dx * side;
   // 方块中心 = 地面线 - 身体底边占比*边长；再加本层 dy
   const cy = groundY() + (0.5 - bodyBottomFrac()) * side + st.dy * side;
@@ -873,6 +925,7 @@ function layerContentRect(key) {
 function contentBoundsFrac() {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
   for (const key of order) {
+    if (key === "weapon") continue;   // 武器不参与整体尺度（它不该把小人的缩放带偏）
     const st = state[key];
     if (!st || !st.visible || !st.img || !st.bbox) continue;
     const b = st.bbox;
@@ -915,7 +968,8 @@ function buildRows() {
       '<span class="lab">x</span><input data-act="dx" type="number" step="0.5" value="' + st.dx.toFixed(1) + '">' +
       '<span class="lab">y</span><input data-act="dy" type="number" step="0.5" value="' + st.dy.toFixed(1) + '">' +
       '<span class="lab">sx</span><input data-act="sx" type="number" step="0.01" value="' + st.sx.toFixed(3) + '">' +
-      '<span class="lab">sy</span><input data-act="sy" type="number" step="0.01" value="' + st.sy.toFixed(3) + '">';
+      '<span class="lab">sy</span><input data-act="sy" type="number" step="0.01" value="' + st.sy.toFixed(3) + '">' +
+      (key === "weapon" ? '<span class="lab">rot</span><input data-act="rot" type="number" step="1" value="' + (st.rot || 0).toFixed(0) + '">' : '');
     row.addEventListener("mousedown", (e) => {
       if (e.target.dataset.act) return;
       selected = key; syncRows(); draw();
@@ -944,6 +998,15 @@ function buildRows() {
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); });
     };
     bind("dx", "dx"); bind("dy", "dy"); bind("sx", "sx"); bind("sy", "sy");
+    const rotInp = row.querySelector('[data-act=rot]');
+    if (rotInp) {
+      rotInp.addEventListener("input", () => {
+        const v = parseFloat(rotInp.value);
+        if (isNaN(v)) return;
+        st.rot = clampNum(v, -180, 180);
+        draw();
+      });
+    }
     layersBox.appendChild(row);
   }
 }
@@ -954,7 +1017,7 @@ function syncRows() {
     if (!st) return;
     row.classList.toggle("sel", row.dataset.key === selected);
     const focused = document.activeElement;
-    [["dx", st.dx, 1], ["dy", st.dy, 1], ["sx", st.sx, 3], ["sy", st.sy, 3]].forEach(([act, val, dig]) => {
+    [["dx", st.dx, 1], ["dy", st.dy, 1], ["sx", st.sx, 3], ["sy", st.sy, 3], ["rot", st.rot || 0, 0]].forEach(([act, val, dig]) => {
       const inp = row.querySelector('[data-act=' + act + ']');
       if (inp && inp !== focused) inp.value = Number(val).toFixed(dig);
     });
@@ -1014,15 +1077,28 @@ function draw() {
     const st = state[key];
     if (!st || !st.visible || !st.img) continue;
     const sq = layerSquare(key);
-    ctx.drawImage(st.img, sq.x, sq.y, sq.w, sq.h);
+    if (key === "weapon" && st.rot) {
+      ctx.save();
+      ctx.translate(sq.x + sq.w / 2, sq.y + sq.h / 2);
+      ctx.rotate((st.rot * Math.PI) / 180);
+      ctx.drawImage(st.img, -sq.w / 2, -sq.h / 2, sq.w, sq.h);
+      ctx.restore();
+    } else {
+      ctx.drawImage(st.img, sq.x, sq.y, sq.w, sq.h);
+    }
   }
 
   handleRects = [];
   const selSt = state[selected];
   if (selSt && selSt.visible) {
-    const r = layerContentRect(selected);
+    let r = layerContentRect(selected);
     if (r) {
       ctx.save();
+      if (selected === "weapon" && selSt.rot) {
+        ctx.translate(r.x + r.w / 2, r.y + r.h / 2);
+        ctx.rotate((selSt.rot * Math.PI) / 180);
+        r = { x: -r.w / 2, y: -r.h / 2, w: r.w, h: r.h };
+      }
       ctx.setLineDash([5, 3]);
       ctx.strokeStyle = "#ffd166";
       ctx.lineWidth = 1.5;
@@ -1075,7 +1151,7 @@ function snapshot() {
     snap.states[d] = {};
     for (const k of LAYER_KEYS) {
       const st = STATES[d][k];
-      if (st) snap.states[d][k] = { dx: st.dx, dy: st.dy, sx: st.sx, sy: st.sy, visible: st.visible };
+      if (st) snap.states[d][k] = { dx: st.dx, dy: st.dy, sx: st.sx, sy: st.sy, rot: st.rot || 0, visible: st.visible };
     }
   }
   return snap;
@@ -1228,6 +1304,24 @@ for (const [k, p] of Object.entries(PRESETS)) {
 }
 presetSel.addEventListener("change", (e) => applyPreset(e.target.value));
 
+// 武器贴图选择器：只重载武器层，不动其它层的调参结果
+const weaponSel = document.getElementById("weaponSel");
+for (const rel of WEAPON_LIST) {
+  const opt = document.createElement("option");
+  opt.value = rel; opt.textContent = rel;
+  weaponSel.appendChild(opt);
+}
+async function reloadWeaponLayer() {
+  for (const d of DIRS) {
+    await loadOne(STATES[d], "weapon", resolveSrc(PRESETS[currentPreset], "weapon", d));
+  }
+  draw();
+}
+weaponSel.addEventListener("change", (e) => {
+  PRESETS[currentPreset].weapon = WP + e.target.value;
+  reloadWeaponLayer();
+});
+
 for (const b of document.querySelectorAll(".dirbtn")) {
   b.addEventListener("click", () => setDir(b.dataset.dir));
 }
@@ -1248,6 +1342,16 @@ document.getElementById("resetLayerBtn").addEventListener("click", () => {
   const k = selected;
   const fit = (p.fit && p.fit[dir] && p.fit[dir][k]) || {};
   const hs = k === "head" ? (p.head_scale || 1) : 1;
+  if (k === "weapon") {
+    const wf = (p.weapon_fit && p.weapon_fit[dir]) || {};
+    state[k].dx = wf.dx !== undefined ? wf.dx : WEAPON_DEFAULT.dx;
+    state[k].dy = wf.dy !== undefined ? wf.dy : WEAPON_DEFAULT.dy;
+    state[k].sx = wf.sx !== undefined ? wf.sx : WEAPON_DEFAULT.sx;
+    state[k].sy = wf.sy !== undefined ? wf.sy : WEAPON_DEFAULT.sy;
+    state[k].rot = wf.rot !== undefined ? wf.rot : WEAPON_DEFAULT.rot;
+    draw();
+    return;
+  }
   state[k].dx = fit.dx !== undefined ? fit.dx : 0;
   state[k].dy = fit.dy !== undefined ? fit.dy : ((p.dy && p.dy[k]) || 0);
   state[k].sx = fit.sx !== undefined ? fit.sx : hs;
@@ -1286,11 +1390,13 @@ document.getElementById("exportBtn").addEventListener("click", () => {
     for (const k of order) {
       const st = STATES[d][k];
       if (!st) continue;
-      layers[k] = {
+      const entry = {
         dx: +st.dx.toFixed(4), dy: +st.dy.toFixed(4),
         sx: +st.sx.toFixed(4), sy: +st.sy.toFixed(4),
         visible: st.visible,
       };
+      if (k === "weapon") entry.rot = +((st.rot || 0).toFixed(1));
+      layers[k] = entry;
       if (!st.visible || !st.bbox) continue;
       const b = st.bbox;
       const lx = (b.x / b.imgW - 0.5) * st.sx + 0.5 + st.dx;
