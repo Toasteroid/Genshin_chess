@@ -27,7 +27,7 @@ core = core
   .split('\n')
   .filter((line) => !line.trim().startsWith('//'))
   .join('\n');
-core = 'var EditorCore = (function () {\n' + core + '\nreturn { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };\n})();';
+core = 'var EditorCore = (function () {\n' + core + '\nreturn { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem };\n})();';
 
 if (!template.includes('/*BUNDLE_CORE*/') || !template.includes('/*BUNDLE_ASSETS*/') || !template.includes('/*BUNDLE_MAPGEN*/')) {
   console.error('模板缺少 BUNDLE 占位符');

@@ -99,8 +99,11 @@ for (const tab of TABS) {
   });
   if (tab.id === 'wall') {
     // 墙页签里 kind 为 OPEN 的 6 张是门与门牌图标 → 拆到「门」页签
-    tabs.push({ ...tab, items: items.filter((item) => item.kind !== 'OPEN') });
-    if (doorTabDef) tabs.push({ ...doorTabDef, items: items.filter((item) => item.kind === 'OPEN') });
+    // 墙 = 非 OPEN 的 32×32 块；门 = 烘焙出来的 32×32 门图标（原始 64/128 大图不进编辑器）
+    tabs.push({ ...tab, items: items.filter((item) => item.kind !== 'OPEN' && item.w === 1 && item.h === 1) });
+    if (doorTabDef) {
+      tabs.push({ ...doorTabDef, items: items.filter((item) => item.kind === 'OPEN' && item.w === 1 && item.h === 1) });
+    }
     continue;
   }
   tabs.push({ ...tab, items });

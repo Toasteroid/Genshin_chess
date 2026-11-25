@@ -193,7 +193,7 @@
     },
     {
       "category": "ground",
-      "kind": "OPEN",
+      "kind": "DEEP_WATER",
       "layer_hint": "ground",
       "path": "res://assets/tiles/ocean.png",
       "size": [
@@ -323,7 +323,7 @@
     },
     {
       "category": "ground",
-      "kind": "OPEN",
+      "kind": "DEEP_WATER",
       "layer_hint": "ground",
       "path": "res://assets/tiles/waterdeepramp.png",
       "size": [
@@ -1109,6 +1109,66 @@
       "size": [
         64,
         64
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/door_autodoor.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/door_doorsimple.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/door_sandbags.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/door_wallbricks.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/door_wallplanks.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "category": "decor",
+      "kind": "OPEN",
+      "layer_hint": "wall",
+      "path": "res://assets/ui/wall/door_wallsmooth.png",
+      "size": [
+        32,
+        32
       ]
     },
     {
@@ -3395,7 +3455,7 @@
   "cell_px": 32,
   "counts": {
     "debris": 3,
-    "decor": 41,
+    "decor": 47,
     "full_cover": 110,
     "ground": 35,
     "half_cover": 128,

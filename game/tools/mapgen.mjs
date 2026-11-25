@@ -201,6 +201,60 @@ export function buildRegions(width, height, regionDefs, seed, opts = {}) {
   return out;
 }
 
+/**
+ * 去碎点：把面积小于 minArea 的同类连通块并到邻接最多的那一类。
+ * 为什么需要：边界抖动与 Voronoi 分块都会甩出 1~5 格的孤立小岛，
+ * 在预览里就是「马赛克噪点」，与规格「每个大块由一种颜色的地块构成」冲突。
+ */
+export function despeckle(width, height, grid, minArea) {
+  const n = width * height;
+  if (minArea <= 1) return 0;
+  const seen = new Uint8Array(n);
+  const comps = [];
+  for (let start = 0; start < n; start++) {
+    if (seen[start]) continue;
+    const value = grid[start];
+    const queue = [start];
+    seen[start] = 1;
+    const cells = [];
+    while (queue.length) {
+      const cur = queue.pop();
+      cells.push(cur);
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const ni = ny * width + nx;
+        if (seen[ni] || grid[ni] !== value) continue;
+        seen[ni] = 1;
+        queue.push(ni);
+      }
+    }
+    comps.push({ value, cells });
+  }
+  let merged = 0;
+  for (const comp of comps) {
+    if (comp.cells.length >= minArea) continue;
+    const tally = new Map();
+    for (const cur of comp.cells) {
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const other = grid[ny * width + nx];
+        if (other === comp.value) continue;
+        tally.set(other, (tally.get(other) || 0) + 1);
+      }
+    }
+    let best = null, bestCount = 0;
+    for (const [value, count] of tally) if (count > bestCount) { best = value; bestCount = count; }
+    if (best === null) continue;
+    for (const cur of comp.cells) grid[cur] = best;
+    merged++;
+  }
+  return merged;
+}
+
 // ---------------------------------------------------------------- 1b. 手画区域（笔刷）→ label
 /**
  * 编辑器用手画笔刷涂出各预置区域（每格一个 biome），这里把它变成带**不规则边界**的 label。
@@ -310,6 +364,7 @@ export function paintToLabel(width, height, painted, seed, opts = {}) {
     }
     if (best >= 0) next[i] = best;
   }
+  despeckle(width, height, next, opts.despeckle ?? 12);
   return { label: { width, height, cells: next }, regionBiomes: biomes };
 }
 
@@ -850,6 +905,8 @@ export function generateMap(spec) {
     for (let i = 0; i < label.cells.length; i++) if (label.cells[i] === r) area++;
     if (area === 0) continue;
     const patch = carvePatches(width, height, label, r, area, seed + 100 + r, opts);
+    // 分块边界也会有孤立小岛：面积 < min(24, 区域面积/40) 的块并到邻区
+    despeckle(width, height, patch.cells, Math.max(4, Math.min(24, Math.floor(area / 40))));
     const result = assignRegionTiles(width, height, label, r, patch, biome, colorTable, seed + 200 + r, opts);
     for (let i = 0; i < label.cells.length; i++) {
       if (label.cells[i] !== r) continue;

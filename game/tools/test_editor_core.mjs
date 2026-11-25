@@ -1,7 +1,7 @@
 
 // game/tools/test_editor_core.mjs
 // 编辑器文档模型的守卫（不依赖 DOM）。
-import { MapDoc, CELL } from './editor_core.mjs';
+import { MapDoc, CELL, rotateItem } from './editor_core.mjs';
 import { buildCatalog } from './furniture_catalog.mjs';
 
 let checks = 0, failures = 0;
@@ -92,6 +92,23 @@ section('导出');
   check('导出带层名（默认 furniture）', json.props[0].layer === 'furniture');
   check('导出坐标为格', json.props[0].x === 2 && json.props[0].y === 3);
   check('导出可 JSON 序列化', JSON.stringify(json).length > 0);
+}
+
+
+section('旋转（R 键）');
+{
+  const doc = new MapDoc(40, 30);
+  const rotated = rotateItem(table, 1);   // tablelong_side 是 3×1
+  check('3×1 旋转 90° 后变成 1×3', rotated.w === 1 && rotated.h === 3);
+  check('旋转后小块坐标仍在框内', rotated.pieces.every((p) => p.col >= 0 && p.col < rotated.w && p.row >= 0 && p.row < rotated.h));
+  const twice = rotateItem(table, 2);
+  check('旋转 180° 仍是 3×1', twice.w === 3 && twice.h === 1);
+  check('旋转 360° 等于不转', rotateItem(table, 4) === table);
+  const placed = doc.addProp(rotated, 5, 5);
+  check('旋转后的家具可以放置', placed.ok === true);
+  check('放置后占格按旋转后的尺寸（1×3）', placed.prop.item.w === 1 && placed.prop.item.h === 3);
+  const overlap = doc.addProp(rotateItem(bed, 0), 5, 6);   // 床 2×2 与 1×3 重叠
+  check('旋转后的占格参与重叠判定', overlap.ok === false);
 }
 
 console.log('');

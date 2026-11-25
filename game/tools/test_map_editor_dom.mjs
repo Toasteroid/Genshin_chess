@@ -59,8 +59,16 @@ async function evaluate(expression) {
 }
 
 await send('Runtime.enable');
-await sleep(900);
-await evaluate('new Promise(function (r) { setTimeout(r, 900); })');
+// 等编辑器初始化完成（291 张素材要建 Image，急不得）
+let ready = false;
+for (let i = 0; i < 30; i++) {
+  await sleep(300);
+  const type = await evaluate('typeof window.__editor');
+  if (type === 'object') { ready = true; break; }
+}
+check('编辑器初始化完成（window.__editor 可用）', ready);
+if (!ready) { console.log('初始化失败，退出'); ws.close(); browser.kill(); setTimeout(() => process.exit(1), 200); }
+await sleep(600);
 
 console.log('=== 编辑器真浏览器验收 ===');
 
@@ -82,6 +90,7 @@ check('树页签有 14 件', afterSwitch === 14);
 
 const dragExpr = [
   '(function () {',
+  '  window.__editor.setTab("furniture");',
   '  var card = document.querySelector(".card");',
   '  var rect = card.getBoundingClientRect();',
   '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: rect.left + 5, clientY: rect.top + 5 }));',
@@ -89,6 +98,7 @@ const dragExpr = [
   '  var cr = canvas.getBoundingClientRect();',
   '  var px = cr.left + 300, py = cr.top + 260;',
   '  canvas.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: px, clientY: py }));',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px, clientY: py }));',
   '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px, clientY: py }));',
   '  var doc = window.__editor.doc;',
   '  return { count: doc.props.length, item: doc.props[0] ? doc.props[0].item.id : null, x: doc.props[0] ? doc.props[0].x : -1 };',
@@ -96,8 +106,35 @@ const dragExpr = [
 ].join('\n');
 const placed = await evaluate(dragExpr);
 check('拖放后地图上出现 1 件家具（实际 ' + String(placed.count) + '）', placed.count === 1);
-check('放置的是被拖的素材（' + String(placed.item) + '）', String(placed.item).indexOf('assets/ui/plant/') >= 0);
+check('放置的是选中的家具（' + String(placed.item) + '）', String(placed.item).indexOf('furniture:') === 0);
 
+// R 键旋转：选一件 3×1 长桌，按 R 一次后放置，占用应变 1×3
+const rotateExpr = [
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var table = ed.lookup.get("furniture:tablelong_side");',
+  '  ed.setTab("furniture");',
+  '  ed.setActiveItem(table.id);',
+  '  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));',
+  '  var card = cards.filter(function (c) { return c.dataset.id === "furniture:tablelong_side"; })[0];',
+  '  var r = card.getBoundingClientRect();',
+  '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: r.left + 5, clientY: r.top + 5 }));',
+  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r" }));',
+  '  var c = document.getElementById("canvas");',
+  '  var cr = c.getBoundingClientRect();',
+  '  var px = cr.left + 640, py = cr.top + 520;',
+  '  c.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: px, clientY: py }));',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px, clientY: py }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px, clientY: py }));',
+  '  var props = ed.doc.props;',
+  '  var last = props[props.length - 1];',
+  '  return { w: last ? last.item.w : -1, h: last ? last.item.h : -1, total: props.length };',
+  '})()',
+].join('\n');
+const rotated = await evaluate(rotateExpr);
+check('按 R 后放置的 3×1 长桌变成 1×3（实际 ' + rotated.w + '×' + rotated.h + '）', rotated.w === 1 && rotated.h === 3);
+
+const countBeforeOverlap = await evaluate('window.__editor.doc.props.length');
 const overlapExpr = [
   '(function () {',
   '  var doc = window.__editor.doc;',
@@ -108,7 +145,7 @@ const overlapExpr = [
 ].join('\n');
 const overlap = await evaluate(overlapExpr);
 check('重叠放置被拒（' + String(overlap.reason) + '）', overlap.ok === false && String(overlap.reason).indexOf('重叠') >= 0);
-check('被拒后家具数量不变', overlap.count === 1);
+check('被拒后家具数量不变（' + overlap.count + ' / ' + countBeforeOverlap + '）', overlap.count === countBeforeOverlap);
 
 const multiExpr = [
   '(function () {',
@@ -133,13 +170,14 @@ const oobExpr = [
 const oob = await evaluate(oobExpr);
 check('越界放置被拒（' + String(oob.reason) + '）', oob.ok === false && String(oob.reason).indexOf('超出地图范围') >= 0);
 
+const beforeUndo = await evaluate('window.__editor.doc.props.length');
 const undone = await evaluate('(document.getElementById("btnUndo").click(), window.__editor.doc.props.length)');
-check('点撤销后回到 1 件（实际 ' + String(undone) + '）', undone === 1);
+check('点撤销后少一件（' + beforeUndo + ' → ' + undone + '）', undone === beforeUndo - 1);
 
 const exported = await evaluate('JSON.stringify(window.__editor.doc.exportJson())');
 const parsed = JSON.parse(exported);
 check('导出含 size 与 props', Array.isArray(parsed.size) && Array.isArray(parsed.props));
-check('导出道具带 item id 与格坐标', parsed.props.length === 1 && typeof parsed.props[0].item === 'string'
+check('导出道具带 item id 与格坐标', parsed.props.length >= 1 && typeof parsed.props[0].item === 'string'
   && Number.isInteger(parsed.props[0].x));
 
 const fillExpr = [
@@ -155,8 +193,9 @@ const fillExpr = [
   '  return doc.props.length;',
   '})()',
 ].join('\n');
+const beforeFill = await evaluate('window.__editor.doc.props.length');
 const filled = await evaluate(fillExpr);
-check('再放 5 件后共 6 件（实际 ' + String(filled) + '）', filled === 6);
+check('再放 5 件后数量 +5（' + beforeFill + ' → ' + filled + '）', filled === beforeFill + 5);
 await sleep(500);
 
 const shot = await send('Page.captureScreenshot', { format: 'png' });

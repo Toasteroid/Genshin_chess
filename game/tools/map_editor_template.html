@@ -85,7 +85,7 @@
       <button id="btnClear">清空</button>
       <span class="sep"></span>
       <button id="btnExport" class="primary">导出 JSON</button>
-      <span id="hint">拖动左侧家具到画布，点已放置家具可拖动，右键删除</span>
+      <span id="hint">点左侧素材选中，移动到目标格再点一下放置；R 旋转，右键或 Esc 取消</span>
     </div>
     <div id="row2">
       <div class="grp">
@@ -114,6 +114,7 @@
         <label>深水宽 <input id="pDeep" type="number" value="2" min="1" max="3"></label>
         <label>簇最小 <input id="pClusterMin" type="number" value="3" min="1" max="12"></label>
         <label>簇最大 <input id="pClusterMax" type="number" value="7" min="1" max="20"></label>
+        <label style="justify-content:flex-start; gap:8px;"><input id="showOverlay" type="checkbox" checked style="width:auto"> 显示植被与装饰</label>
         <button id="btnGenerate" class="primary">用区域生成地图</button>
         <div id="genStats">先画区域，再点生成</div>
       </div>
@@ -160,6 +161,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   let selected = null;
   let mouseCell = { x: 0, y: 0 };
   let ghostCell = null;
+  let ghostRotation = 0;      // R 键旋转（0/90/180/270）
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
@@ -260,12 +262,40 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     }
     ctx.stroke();
 
-    // 生成出来的地图底图（1 像素 1 格，等比放大）
-    if (generated && genCanvas.width > 0) {
-      const [gx, gy] = cellToScreen(0, 0);
+    // 生成出来的地图：**按屏幕尺度直接画可见区域**（真实贴图，不做小图放大）
+    if (generated) {
       ctx.imageSmoothingEnabled = false;
-      ctx.globalAlpha = 1;
-      ctx.drawImage(genCanvas, gx, gy, doc.width * size, doc.height * size);
+      const x0 = Math.max(0, startX), x1 = Math.min(doc.width, endX);
+      const y0 = Math.max(0, startY), y1 = Math.min(doc.height, endY);
+      const showOverlay = document.getElementById('showOverlay').checked;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = y * doc.width + x;
+          const name = generated.terrainNames[i];
+          const [sx, sy] = cellToScreen(x, y);
+          if (name) {
+            const img = tileImage('assets/tiles/' + name + '.png');
+            if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
+          } else {
+            ctx.fillStyle = '#0d1015';
+            ctx.fillRect(sx, sy, size, size);
+          }
+          if (showOverlay) {
+            if (generated.grass.cells.has(i)) {
+              const gimg = tileImage('assets/ui/plant/grass/grassa.png');
+              if (gimg.complete) ctx.drawImage(gimg, sx, sy, size, size);
+            }
+            if (generated.debris.cells.has(i)) {
+              const dimg = tileImage('assets/ui/debris/debrisstone_a.png');
+              if (dimg.complete) ctx.drawImage(dimg, sx, sy, size, size);
+            }
+            if (generated.trees.cells.has(i)) {
+              const timg = tileImage('assets/ui/plant/treeoak/treeoaka.png');
+              if (timg.complete) ctx.drawImage(timg, sx - size / 2, sy - size / 2, size * 2, size * 2);
+            }
+          }
+        }
+      }
     }
 
     // 手画的区域（半透明色块）与湖
@@ -305,7 +335,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     }
 
     // 拖拽幽灵
-    const ghost = dragging ? dragging.item : (moving ? moving.prop.item : null);
+    const ghost = dragging ? EditorCore.rotateItem(dragging.item, ghostRotation) : (moving ? moving.prop.item : null);
     const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {
@@ -377,27 +407,24 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     generated = null;
   }
 
+  // 生成结果预览：每格 8 像素 + **真实贴图**（1 像素 1 格的色块会被看成马赛克）
+  const PREVIEW_PX = 8;
+  const tileImages = new Map();
+  function tileImage(assetPath) {
+    if (tileImages.has(assetPath)) return tileImages.get(assetPath);
+    const img = new Image();
+    img.src = '../' + assetPath;
+    tileImages.set(assetPath, img);
+    return img;
+  }
+  // 生成结果的贴图按需缓存；真正的绘制在 draw() 里按屏幕尺度做可见区域
   function renderGenerated(map) {
-    genCanvas.width = map.width;
-    genCanvas.height = map.height;
-    const g = genCanvas.getContext('2d');
-    g.clearRect(0, 0, map.width, map.height);
-    const colorOf = (name) => {
-      const rgb = TILE_COLORS[name];
-      return rgb ? 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')' : '#666';
-    };
-    for (let i = 0; i < map.terrainNames.length; i++) {
-      const name = map.terrainNames[i];
-      if (!name) continue;
-      g.fillStyle = colorOf(name);
-      g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    for (const name of new Set(map.terrainNames)) {
+      if (name) tileImage('assets/tiles/' + name + '.png');
     }
-    g.fillStyle = 'rgba(70,160,95,0.55)';
-    for (const i of map.grass.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
-    g.fillStyle = 'rgba(160,150,140,0.8)';
-    for (const i of map.debris.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
-    g.fillStyle = 'rgba(18,70,30,0.95)';
-    for (const i of map.trees.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    tileImage('assets/ui/plant/grass/grassa.png');
+    tileImage('assets/ui/debris/debrisstone_a.png');
+    tileImage('assets/ui/plant/treeoak/treeoaka.png');
   }
 
   function generateMapFromPainting() {
@@ -496,8 +523,10 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       card.addEventListener('mousedown', (event) => {
         event.preventDefault();
         activeItem = item;
-        if (item.layer && item.layer !== 'furniture') setTool('paint');
-        dragging = { item };
+        ghostRotation = 0;
+        if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
+        else { setTool('prop'); dragging = { item }; }
+        say('已选中，移动到目标格再点一下放置（R 旋转）');
         ghostCell = null;
         for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
         card.classList.add('sel');
@@ -536,6 +565,16 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       paintCellsAt(cell);
       return;
     }
+    // 家具：先点选素材，再点画布放置
+    if (dragging) {
+      if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
+      const item = EditorCore.rotateItem(dragging.item, ghostRotation);
+      const placed = doc.addProp(item, cell.x, cell.y);
+      if (placed.ok) { selected = placed.prop; dragging = null; say(''); }
+      else { say(placed.reason + '，换个位置再点'); }
+      draw();
+      return;
+    }
     const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
     if (!prop) { selected = null; draw(); return; }
     if (event.button === 2) {
@@ -553,20 +592,6 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   window.addEventListener('mouseup', (event) => {
     if (panning) { panning = null; return; }
     if (painting) { painting = false; return; }
-    if (dragging) {
-      const rect = canvas.getBoundingClientRect();
-      const inside = event.clientX >= rect.left && event.clientX <= rect.right
-        && event.clientY >= rect.top && event.clientY <= rect.bottom;
-      if (inside && ghostCell) {
-        const placed = doc.addProp(dragging.item, ghostCell.x, ghostCell.y);
-        say(placed.ok ? '' : placed.reason);
-        if (placed.ok) selected = placed.prop;
-      }
-      dragging = null;
-      ghostCell = null;
-      draw();
-      return;
-    }
     if (moving) {
       const targetX = moving.prop.x;
       const targetY = moving.prop.y;
@@ -606,8 +631,18 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
+    } else if (event.key === 'r' || event.key === 'R') {
+      if (dragging) {
+        ghostRotation = (ghostRotation + 1) % 4;
+        say('旋转 ' + (ghostRotation * 90) + '°');
+        draw();
+      } else if (moving) {
+        moving.prop.item = EditorCore.rotateItem(moving.prop.item, 1);
+        say('旋转后的占格 ' + moving.prop.item.w + '×' + moving.prop.item.h);
+        draw();
+      }
     } else if (event.key === 'Escape') {
-      dragging = null; moving = null; selected = null; say(''); draw();
+      dragging = null; moving = null; selected = null; ghostRotation = 0; say(''); draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
       doc.undo((id) => lookup.get(id)); selected = null; draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
@@ -659,6 +694,10 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
   });
   document.getElementById('btnGenerate').addEventListener('click', () => generateMapFromPainting());
+  document.getElementById('showOverlay').addEventListener('change', () => {
+    if (generated) renderGenerated(generated);
+    draw();
+  });
 
   document.getElementById('btnExport').addEventListener('click', () => {
     if (generated) {

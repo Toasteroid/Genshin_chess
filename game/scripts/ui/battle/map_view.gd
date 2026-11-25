@@ -37,7 +37,7 @@ func build(map_data: MapData) -> bool:
 	debris_layer = _make_layer("Debris", CELL, Vector2.ZERO)
 	walls_layer = _make_layer("Walls", CELL, Vector2.ZERO)
 	trees_layer = _make_layer("Trees", TREE_CELL, Vector2(-TREE_CELL / 2.0 + CELL / 2.0, -TREE_CELL / 2.0 + CELL / 2.0))
-	# 顺序 = 绘制顺序：地表 → 污渍 → 草 → 碎石 → 墙 → 树
+	# 顺序 = 绘制顺序：水体底色 → 地表 → 污渍 → 草 → 碎石 → 墙 → 树
 	return _stamp(terrain_layer, "terrain") and _stamp(filth_layer, "filth") 		and _stamp(grass_layer, "grass") and _stamp(debris_layer, "debris") 		and _stamp(walls_layer, "walls") and _stamp(trees_layer, "trees")
 
 

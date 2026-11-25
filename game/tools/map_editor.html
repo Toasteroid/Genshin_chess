@@ -85,7 +85,7 @@
       <button id="btnClear">清空</button>
       <span class="sep"></span>
       <button id="btnExport" class="primary">导出 JSON</button>
-      <span id="hint">拖动左侧家具到画布，点已放置家具可拖动，右键删除</span>
+      <span id="hint">点左侧素材选中，移动到目标格再点一下放置；R 旋转，右键或 Esc 取消</span>
     </div>
     <div id="row2">
       <div class="grp">
@@ -114,6 +114,7 @@
         <label>深水宽 <input id="pDeep" type="number" value="2" min="1" max="3"></label>
         <label>簇最小 <input id="pClusterMin" type="number" value="3" min="1" max="12"></label>
         <label>簇最大 <input id="pClusterMax" type="number" value="7" min="1" max="20"></label>
+        <label style="justify-content:flex-start; gap:8px;"><input id="showOverlay" type="checkbox" checked style="width:auto"> 显示植被与装饰</label>
         <button id="btnGenerate" class="primary">用区域生成地图</button>
         <div id="genStats">先画区域，再点生成</div>
       </div>
@@ -455,7 +456,7 @@ const EDITOR_ASSETS = {
           "label": "ocean",
           "dir": "tiles",
           "layer": "terrain",
-          "kind": "OPEN",
+          "kind": "DEEP_WATER",
           "w": 1,
           "h": 1,
           "pieces": [
@@ -663,7 +664,7 @@ const EDITOR_ASSETS = {
           "label": "waterdeepramp",
           "dir": "tiles",
           "layer": "terrain",
-          "kind": "OPEN",
+          "kind": "DEEP_WATER",
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3779,96 +3780,96 @@ const EDITOR_ASSETS = {
       "layer": "walls",
       "items": [
         {
-          "id": "res://assets/ui/wall/autodoor_menuicon.png",
-          "label": "autodoor_menuicon",
+          "id": "res://assets/ui/wall/door_autodoor.png",
+          "label": "door_autodoor",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/autodoor_menuicon.png",
+              "file": "assets/ui/wall/door_autodoor.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/doorsimple_menuicon.png",
-          "label": "doorsimple_menuicon",
+          "id": "res://assets/ui/wall/door_doorsimple.png",
+          "label": "door_doorsimple",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/doorsimple_menuicon.png",
+              "file": "assets/ui/wall/door_doorsimple.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/sandbags_menuicon.png",
-          "label": "sandbags_menuicon",
+          "id": "res://assets/ui/wall/door_sandbags.png",
+          "label": "door_sandbags",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 4,
-          "h": 4,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/sandbags_menuicon.png",
+              "file": "assets/ui/wall/door_sandbags.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/wallbricks_menuicon.png",
-          "label": "wallbricks_menuicon",
+          "id": "res://assets/ui/wall/door_wallbricks.png",
+          "label": "door_wallbricks",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/wallbricks_menuicon.png",
+              "file": "assets/ui/wall/door_wallbricks.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/wallplanks_menuicon.png",
-          "label": "wallplanks_menuicon",
+          "id": "res://assets/ui/wall/door_wallplanks.png",
+          "label": "door_wallplanks",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/wallplanks_menuicon.png",
+              "file": "assets/ui/wall/door_wallplanks.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/wallsmooth_menuicon.png",
-          "label": "wallsmooth_menuicon",
+          "id": "res://assets/ui/wall/door_wallsmooth.png",
+          "label": "door_wallsmooth",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/wallsmooth_menuicon.png",
+              "file": "assets/ui/wall/door_wallsmooth.png",
               "col": 0,
               "row": 0
             }
@@ -5559,6 +5560,60 @@ function buildRegions(width, height, regionDefs, seed, opts = {}) {
 }
 
 /**
+ * 去碎点：把面积小于 minArea 的同类连通块并到邻接最多的那一类。
+ * 为什么需要：边界抖动与 Voronoi 分块都会甩出 1~5 格的孤立小岛，
+ * 在预览里就是「马赛克噪点」，与规格「每个大块由一种颜色的地块构成」冲突。
+ */
+function despeckle(width, height, grid, minArea) {
+  const n = width * height;
+  if (minArea <= 1) return 0;
+  const seen = new Uint8Array(n);
+  const comps = [];
+  for (let start = 0; start < n; start++) {
+    if (seen[start]) continue;
+    const value = grid[start];
+    const queue = [start];
+    seen[start] = 1;
+    const cells = [];
+    while (queue.length) {
+      const cur = queue.pop();
+      cells.push(cur);
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const ni = ny * width + nx;
+        if (seen[ni] || grid[ni] !== value) continue;
+        seen[ni] = 1;
+        queue.push(ni);
+      }
+    }
+    comps.push({ value, cells });
+  }
+  let merged = 0;
+  for (const comp of comps) {
+    if (comp.cells.length >= minArea) continue;
+    const tally = new Map();
+    for (const cur of comp.cells) {
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const other = grid[ny * width + nx];
+        if (other === comp.value) continue;
+        tally.set(other, (tally.get(other) || 0) + 1);
+      }
+    }
+    let best = null, bestCount = 0;
+    for (const [value, count] of tally) if (count > bestCount) { best = value; bestCount = count; }
+    if (best === null) continue;
+    for (const cur of comp.cells) grid[cur] = best;
+    merged++;
+  }
+  return merged;
+}
+
+/**
  * 编辑器用手画笔刷涂出各预置区域（每格一个 biome），这里把它变成带**不规则边界**的 label。
  *
  * 为什么不能直接用画笔的格子边界：画笔边界是锯齿状的直角折线，看起来像马赛克。
@@ -5661,6 +5716,7 @@ function paintToLabel(width, height, painted, seed, opts = {}) {
     }
     if (best >= 0) next[i] = best;
   }
+  despeckle(width, height, next, opts.despeckle ?? 12);
   return { label: { width, height, cells: next }, regionBiomes: biomes };
 }
 
@@ -6180,6 +6236,7 @@ function generateMap(spec) {
     for (let i = 0; i < label.cells.length; i++) if (label.cells[i] === r) area++;
     if (area === 0) continue;
     const patch = carvePatches(width, height, label, r, area, seed + 100 + r, opts);
+    despeckle(width, height, patch.cells, Math.max(4, Math.min(24, Math.floor(area / 40))));
     const result = assignRegionTiles(width, height, label, r, patch, biome, colorTable, seed + 200 + r, opts);
     for (let i = 0; i < label.cells.length; i++) {
       if (label.cells[i] !== r) continue;
@@ -6287,6 +6344,21 @@ var EditorCore = (function () {
 
 const CELL = 32;
 const MAX_UNDO = 30;
+
+/** 把一件家具旋转 times×90°（顺时针）。返回**新对象**，不改原目录里的定义。 */
+function rotateItem(item, times = 1) {
+  const steps = ((times % 4) + 4) % 4;
+  if (steps === 0) return item;
+  let w = item.w, h = item.h;
+  let pieces = item.pieces.map((piece) => ({ ...piece }));
+  for (let s = 0; s < steps; s++) {
+    const oldW = w, oldH = h;
+    pieces = pieces.map((piece) => ({ ...piece, col: oldH - 1 - piece.row, row: piece.col }));
+    w = oldH;
+    h = oldW;
+  }
+  return { ...item, w, h, pieces, rotated: steps };
+}
 
 class MapDoc {
   constructor(width = 60, height = 40) {
@@ -6428,7 +6500,7 @@ class MapDoc {
   }
 }
 
-return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
+return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem };
 })();
 </script>
 <script>
@@ -6455,6 +6527,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   let selected = null;
   let mouseCell = { x: 0, y: 0 };
   let ghostCell = null;
+  let ghostRotation = 0;      // R 键旋转（0/90/180/270）
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
@@ -6555,12 +6628,40 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     }
     ctx.stroke();
 
-    // 生成出来的地图底图（1 像素 1 格，等比放大）
-    if (generated && genCanvas.width > 0) {
-      const [gx, gy] = cellToScreen(0, 0);
+    // 生成出来的地图：**按屏幕尺度直接画可见区域**（真实贴图，不做小图放大）
+    if (generated) {
       ctx.imageSmoothingEnabled = false;
-      ctx.globalAlpha = 1;
-      ctx.drawImage(genCanvas, gx, gy, doc.width * size, doc.height * size);
+      const x0 = Math.max(0, startX), x1 = Math.min(doc.width, endX);
+      const y0 = Math.max(0, startY), y1 = Math.min(doc.height, endY);
+      const showOverlay = document.getElementById('showOverlay').checked;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = y * doc.width + x;
+          const name = generated.terrainNames[i];
+          const [sx, sy] = cellToScreen(x, y);
+          if (name) {
+            const img = tileImage('assets/tiles/' + name + '.png');
+            if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
+          } else {
+            ctx.fillStyle = '#0d1015';
+            ctx.fillRect(sx, sy, size, size);
+          }
+          if (showOverlay) {
+            if (generated.grass.cells.has(i)) {
+              const gimg = tileImage('assets/ui/plant/grass/grassa.png');
+              if (gimg.complete) ctx.drawImage(gimg, sx, sy, size, size);
+            }
+            if (generated.debris.cells.has(i)) {
+              const dimg = tileImage('assets/ui/debris/debrisstone_a.png');
+              if (dimg.complete) ctx.drawImage(dimg, sx, sy, size, size);
+            }
+            if (generated.trees.cells.has(i)) {
+              const timg = tileImage('assets/ui/plant/treeoak/treeoaka.png');
+              if (timg.complete) ctx.drawImage(timg, sx - size / 2, sy - size / 2, size * 2, size * 2);
+            }
+          }
+        }
+      }
     }
 
     // 手画的区域（半透明色块）与湖
@@ -6600,7 +6701,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     }
 
     // 拖拽幽灵
-    const ghost = dragging ? dragging.item : (moving ? moving.prop.item : null);
+    const ghost = dragging ? EditorCore.rotateItem(dragging.item, ghostRotation) : (moving ? moving.prop.item : null);
     const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {
@@ -6672,27 +6773,24 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     generated = null;
   }
 
+  // 生成结果预览：每格 8 像素 + **真实贴图**（1 像素 1 格的色块会被看成马赛克）
+  const PREVIEW_PX = 8;
+  const tileImages = new Map();
+  function tileImage(assetPath) {
+    if (tileImages.has(assetPath)) return tileImages.get(assetPath);
+    const img = new Image();
+    img.src = '../' + assetPath;
+    tileImages.set(assetPath, img);
+    return img;
+  }
+  // 生成结果的贴图按需缓存；真正的绘制在 draw() 里按屏幕尺度做可见区域
   function renderGenerated(map) {
-    genCanvas.width = map.width;
-    genCanvas.height = map.height;
-    const g = genCanvas.getContext('2d');
-    g.clearRect(0, 0, map.width, map.height);
-    const colorOf = (name) => {
-      const rgb = TILE_COLORS[name];
-      return rgb ? 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')' : '#666';
-    };
-    for (let i = 0; i < map.terrainNames.length; i++) {
-      const name = map.terrainNames[i];
-      if (!name) continue;
-      g.fillStyle = colorOf(name);
-      g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    for (const name of new Set(map.terrainNames)) {
+      if (name) tileImage('assets/tiles/' + name + '.png');
     }
-    g.fillStyle = 'rgba(70,160,95,0.55)';
-    for (const i of map.grass.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
-    g.fillStyle = 'rgba(160,150,140,0.8)';
-    for (const i of map.debris.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
-    g.fillStyle = 'rgba(18,70,30,0.95)';
-    for (const i of map.trees.cells) g.fillRect(i % map.width, Math.floor(i / map.width), 1, 1);
+    tileImage('assets/ui/plant/grass/grassa.png');
+    tileImage('assets/ui/debris/debrisstone_a.png');
+    tileImage('assets/ui/plant/treeoak/treeoaka.png');
   }
 
   function generateMapFromPainting() {
@@ -6791,8 +6889,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
       card.addEventListener('mousedown', (event) => {
         event.preventDefault();
         activeItem = item;
-        if (item.layer && item.layer !== 'furniture') setTool('paint');
-        dragging = { item };
+        ghostRotation = 0;
+        if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
+        else { setTool('prop'); dragging = { item }; }
+        say('已选中，移动到目标格再点一下放置（R 旋转）');
         ghostCell = null;
         for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
         card.classList.add('sel');
@@ -6831,6 +6931,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
       paintCellsAt(cell);
       return;
     }
+    // 家具：先点选素材，再点画布放置
+    if (dragging) {
+      if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
+      const item = EditorCore.rotateItem(dragging.item, ghostRotation);
+      const placed = doc.addProp(item, cell.x, cell.y);
+      if (placed.ok) { selected = placed.prop; dragging = null; say(''); }
+      else { say(placed.reason + '，换个位置再点'); }
+      draw();
+      return;
+    }
     const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
     if (!prop) { selected = null; draw(); return; }
     if (event.button === 2) {
@@ -6848,20 +6958,6 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   window.addEventListener('mouseup', (event) => {
     if (panning) { panning = null; return; }
     if (painting) { painting = false; return; }
-    if (dragging) {
-      const rect = canvas.getBoundingClientRect();
-      const inside = event.clientX >= rect.left && event.clientX <= rect.right
-        && event.clientY >= rect.top && event.clientY <= rect.bottom;
-      if (inside && ghostCell) {
-        const placed = doc.addProp(dragging.item, ghostCell.x, ghostCell.y);
-        say(placed.ok ? '' : placed.reason);
-        if (placed.ok) selected = placed.prop;
-      }
-      dragging = null;
-      ghostCell = null;
-      draw();
-      return;
-    }
     if (moving) {
       const targetX = moving.prop.x;
       const targetY = moving.prop.y;
@@ -6901,8 +6997,18 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
+    } else if (event.key === 'r' || event.key === 'R') {
+      if (dragging) {
+        ghostRotation = (ghostRotation + 1) % 4;
+        say('旋转 ' + (ghostRotation * 90) + '°');
+        draw();
+      } else if (moving) {
+        moving.prop.item = EditorCore.rotateItem(moving.prop.item, 1);
+        say('旋转后的占格 ' + moving.prop.item.w + '×' + moving.prop.item.h);
+        draw();
+      }
     } else if (event.key === 'Escape') {
-      dragging = null; moving = null; selected = null; say(''); draw();
+      dragging = null; moving = null; selected = null; ghostRotation = 0; say(''); draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
       doc.undo((id) => lookup.get(id)); selected = null; draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
@@ -6954,6 +7060,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO };
     brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
   });
   document.getElementById('btnGenerate').addEventListener('click', () => generateMapFromPainting());
+  document.getElementById('showOverlay').addEventListener('change', () => {
+    if (generated) renderGenerated(generated);
+    draw();
+  });
 
   document.getElementById('btnExport').addEventListener('click', () => {
     if (generated) {

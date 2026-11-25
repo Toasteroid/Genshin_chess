@@ -129,6 +129,14 @@
       "_why": "用户 2026-11-24：海洋不可通行，但不挡视线。"
     },
     {
+      "id": "door_icons",
+      "match": "res://assets/ui/wall/door_*.png",
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": "single",
+      "_why": "门与门牌图标（用户 2026-11-24 要求烘焙成 32×32 单格），装饰用、不挡路。"
+    },
+    {
       "id": "ground",
       "match": "res://assets/tiles/*.png",
       "category": "ground",

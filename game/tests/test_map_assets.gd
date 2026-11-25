@@ -41,7 +41,8 @@ func _initialize() -> void:
 			bad_paths.append(path)
 		var size: Array = entry.get("size", [0, 0])
 		var kind: String = str(entry.get("kind", ""))
-		if hint == "ground" and (int(size[0]) != 32 or kind != "OPEN"):
+		# 水面三张按用户口径是 DEEP_WATER（深水/海洋不可通行），其余地表 OPEN
+		if hint == "ground" and (int(size[0]) != 32 or (kind != "OPEN" and kind != "DEEP_WATER")):
 			bad_ground.append(path.get_file())
 		if hint == "grass" and (int(size[0]) != 32 or kind != "OPEN"):
 			bad_grass.append(path.get_file())
@@ -51,7 +52,7 @@ func _initialize() -> void:
 			bad_debris.append(path.get_file())
 	_check("所有 layer_hint 合法（非法：%s）" % str(bad_hints), bad_hints.is_empty())
 	_check("所有素材路径都存在（缺 %d）" % bad_paths.size(), bad_paths.is_empty())
-	_check("地基层：35 张，32×32，OPEN（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 35 and bad_ground.is_empty())
+	_check("地基层：35 张，32×32，OPEN 或 DEEP_WATER（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 35 and bad_ground.is_empty())
 	_check("草层：32×32，OPEN（异常 %s）" % str(bad_grass), int(by_hint.get("grass", 0)) > 0 and bad_grass.is_empty())
 	_check("树层：64×64，全身掩体（异常 %s）" % str(bad_tree), int(by_hint.get("tree", 0)) > 0 and bad_tree.is_empty())
 	_check("碎石：3 张，32×32（异常 %s）" % str(bad_debris), int(by_hint.get("debris", 0)) == 3 and bad_debris.is_empty())

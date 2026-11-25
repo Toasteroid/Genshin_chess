@@ -325,7 +325,7 @@
           "label": "ocean",
           "dir": "tiles",
           "layer": "terrain",
-          "kind": "OPEN",
+          "kind": "DEEP_WATER",
           "w": 1,
           "h": 1,
           "pieces": [
@@ -533,7 +533,7 @@
           "label": "waterdeepramp",
           "dir": "tiles",
           "layer": "terrain",
-          "kind": "OPEN",
+          "kind": "DEEP_WATER",
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3649,96 +3649,96 @@
       "layer": "walls",
       "items": [
         {
-          "id": "res://assets/ui/wall/autodoor_menuicon.png",
-          "label": "autodoor_menuicon",
+          "id": "res://assets/ui/wall/door_autodoor.png",
+          "label": "door_autodoor",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/autodoor_menuicon.png",
+              "file": "assets/ui/wall/door_autodoor.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/doorsimple_menuicon.png",
-          "label": "doorsimple_menuicon",
+          "id": "res://assets/ui/wall/door_doorsimple.png",
+          "label": "door_doorsimple",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/doorsimple_menuicon.png",
+              "file": "assets/ui/wall/door_doorsimple.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/sandbags_menuicon.png",
-          "label": "sandbags_menuicon",
+          "id": "res://assets/ui/wall/door_sandbags.png",
+          "label": "door_sandbags",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 4,
-          "h": 4,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/sandbags_menuicon.png",
+              "file": "assets/ui/wall/door_sandbags.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/wallbricks_menuicon.png",
-          "label": "wallbricks_menuicon",
+          "id": "res://assets/ui/wall/door_wallbricks.png",
+          "label": "door_wallbricks",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/wallbricks_menuicon.png",
+              "file": "assets/ui/wall/door_wallbricks.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/wallplanks_menuicon.png",
-          "label": "wallplanks_menuicon",
+          "id": "res://assets/ui/wall/door_wallplanks.png",
+          "label": "door_wallplanks",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/wallplanks_menuicon.png",
+              "file": "assets/ui/wall/door_wallplanks.png",
               "col": 0,
               "row": 0
             }
           ]
         },
         {
-          "id": "res://assets/ui/wall/wallsmooth_menuicon.png",
-          "label": "wallsmooth_menuicon",
+          "id": "res://assets/ui/wall/door_wallsmooth.png",
+          "label": "door_wallsmooth",
           "dir": "wall",
           "layer": "walls",
           "kind": "OPEN",
-          "w": 2,
-          "h": 2,
+          "w": 1,
+          "h": 1,
           "pieces": [
             {
-              "file": "assets/ui/wall/wallsmooth_menuicon.png",
+              "file": "assets/ui/wall/door_wallsmooth.png",
               "col": 0,
               "row": 0
             }

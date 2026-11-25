@@ -7,6 +7,22 @@
 export const CELL = 32;
 export const MAX_UNDO = 30;
 
+/** 把一件家具旋转 times×90°（顺时针）。返回**新对象**，不改原目录里的定义。 */
+export function rotateItem(item, times = 1) {
+  const steps = ((times % 4) + 4) % 4;
+  if (steps === 0) return item;
+  let w = item.w, h = item.h;
+  let pieces = item.pieces.map((piece) => ({ ...piece }));
+  for (let s = 0; s < steps; s++) {
+    const oldW = w, oldH = h;
+    // 顺时针 90°：(列,行) → (旧高-1-行, 列)
+    pieces = pieces.map((piece) => ({ ...piece, col: oldH - 1 - piece.row, row: piece.col }));
+    w = oldH;
+    h = oldW;
+  }
+  return { ...item, w, h, pieces, rotated: steps };
+}
+
 export class MapDoc {
   constructor(width = 60, height = 40) {
     this.width = width;
