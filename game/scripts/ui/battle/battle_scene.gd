@@ -112,6 +112,8 @@ var board: BattleBoardPresenter = null
 var presenter: BattlePresenter = null
 var intents: BattleIntents = null
 var undo: BattleUndoController = null
+## 大地图相机（P5）：缩放 0.5~2.0 / 拖动 / 边界限制 / 跟随我方当前单位
+var camera_controller: BattleCameraController = null
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -222,7 +224,15 @@ func _ready() -> void:
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
 	print("[Innertest] 棋盘 %d×%d" % [grid.get_grid_size().x, grid.get_grid_size().y])
 
-	# ⑦ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
+	# ⑦ 相机：装配后立刻建，并跟随我方第一个可操作单位
+	camera_controller = BattleCameraController.new()
+	add_child(camera_controller)
+	if camera_controller.setup(camera, grid, get_viewport_rect().size):
+		get_viewport().size_changed.connect(func() -> void: camera_controller.set_view_size(get_viewport_rect().size))
+	else:
+		push_warning("BattleScene: 相机装配失败 %s" % str(camera_controller.errors))
+
+	# ⑧ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
 	if auto_advance:
 		_advance_until_player_turn()
 
@@ -293,7 +303,11 @@ func _present_enemy_shot() -> void: await presenter.present_enemy_shot()
 func _finish_enemy_shot(hit: bool) -> void: presenter.finish_enemy_shot(hit)
 
 
-func _begin_player_turn(actor: UnitState) -> void: presenter.begin_player_turn(actor)
+func _begin_player_turn(actor: UnitState) -> void:
+	presenter.begin_player_turn(actor)
+	# 跟随：镜头对准当前我方单位（只在需要时才移动，见 focus_on 的钳制）
+	if camera_controller != null and grid != null:
+		camera_controller.focus_on(grid.get_cell_of(actor.unit_id))
 
 
 ## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。

@@ -1,0 +1,152 @@
+class_name BattleCameraController
+extends Node
+## 表现层：大地图相机（任务清单 M-51）。
+##
+## 职责边界：
+##   只管「看哪里/看多大」；不改棋盘、不改单位、不参与规则判定。
+##   输入只在**明确属于相机**的事件上消费（滚轮 / 中键 / 右键），左键留给战斗交互。
+##
+## 边界（用户约定）：
+##   zoom ∈ [0.5, 2.0]；镜头中心必须留在棋盘内；棋盘比视口小时居中。
+##   缩放以**鼠标位置**为锚点（视觉上更自然），拖动用中键/右键。
+
+const MIN_ZOOM: float = 0.5
+const MAX_ZOOM: float = 2.0
+const ZOOM_STEP: float = 1.12
+const CELL_SIZE: int = 32
+
+var camera: Camera2D = null
+var grid: GridState = null
+## 视口尺寸（像素）。setup 时传一次；窗口缩放时调 set_view_size。
+var view_size: Vector2 = Vector2(1280, 720)
+var errors: Array[String] = []
+
+
+func setup(p_camera: Camera2D, p_grid: GridState, p_view_size: Vector2 = Vector2.ZERO) -> bool:
+	if p_camera == null:
+		errors.append("camera 为 null")
+		push_error("BattleCameraController: camera 为 null")
+		return false
+	if p_grid == null:
+		errors.append("grid 为 null")
+		push_error("BattleCameraController: grid 为 null")
+		return false
+	camera = p_camera
+	grid = p_grid
+	if p_view_size != Vector2.ZERO:
+		view_size = p_view_size
+	camera.make_current()
+	set_zoom(camera.zoom.x if camera.zoom.x > 0.0 else 1.0)
+	return errors.is_empty()
+
+
+func set_view_size(size: Vector2) -> void:
+	if size.x > 0.0 and size.y > 0.0:
+		view_size = size
+		_clamp_position()
+
+
+## 棋盘像素尺寸。
+func map_rect() -> Rect2:
+	if grid == null:
+		return Rect2()
+	var size: Vector2i = grid.get_grid_size()
+	return Rect2(Vector2.ZERO, Vector2(size.x * CELL_SIZE, size.y * CELL_SIZE))
+
+
+func set_zoom(value: float) -> void:
+	if camera == null:
+		return
+	var clamped: float = clampf(value, MIN_ZOOM, MAX_ZOOM)
+	camera.zoom = Vector2(clamped, clamped)
+	_clamp_position()
+
+
+## 缩放。anchor_screen 是**屏幕**坐标锚点（传负数表示用视口中心）。
+## 不从 camera.get_viewport() 取鼠标位置：headless/测试环境里那个 viewport 可能是 null。
+func zoom_by(factor: float, anchor_screen: Vector2 = Vector2(-1, -1)) -> void:
+	if camera == null:
+		return
+	var screen: Vector2 = anchor_screen if anchor_screen.x >= 0.0 else view_size * 0.5
+	var before: Vector2 = _screen_to_world(screen)
+	set_zoom(camera.zoom.x * factor)
+	var after: Vector2 = _screen_to_world(screen)
+	camera.global_position += before - after
+	_clamp_position()
+
+
+## 平移（世界坐标增量）。
+func pan_by(delta: Vector2) -> void:
+	if camera == null:
+		return
+	camera.global_position += delta
+	_clamp_position()
+
+
+## 把镜头对准某格（跟随当前单位用）。
+func focus_on(cell: Vector2i) -> void:
+	if camera == null:
+		return
+	camera.global_position = Vector2(cell.x * CELL_SIZE + CELL_SIZE * 0.5, cell.y * CELL_SIZE + CELL_SIZE * 0.5)
+	_clamp_position()
+
+
+## 当前视口能看到的世界矩形（供 HUD/测试判断可见性）。
+func visible_world_rect() -> Rect2:
+	if camera == null:
+		return Rect2()
+	var half: Vector2 = view_size * 0.5 / camera.zoom.x
+	return Rect2(camera.global_position - half, half * 2.0)
+
+
+## 处理属于相机的事件。返回 true 表示已消费。
+## 只认：滚轮（缩放）、中键/右键拖动（平移）。左键一律不碰。
+func handle_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			zoom_by(ZOOM_STEP, mb.position)
+			return true
+		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			zoom_by(1.0 / ZOOM_STEP, mb.position)
+			return true
+		if mb.button_index == MOUSE_BUTTON_MIDDLE or mb.button_index == MOUSE_BUTTON_RIGHT:
+			_dragging = mb.pressed
+			return true
+	if event is InputEventMouseMotion and _dragging:
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		pan_by(-mm.relative / camera.zoom.x)
+		return true
+	return false
+
+
+var _dragging: bool = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if handle_input(event):
+		get_viewport().set_input_as_handled()
+
+
+## 把镜头中心限制在棋盘内（棋盘比视口大时），否则居中。
+func _clamp_position() -> void:
+	if camera == null or grid == null:
+		return
+	var map: Rect2 = map_rect()
+	var half: Vector2 = view_size * 0.5 / camera.zoom.x
+	var pos: Vector2 = camera.global_position
+	if map.size.x <= half.x * 2.0:
+		pos.x = map.get_center().x
+	else:
+		pos.x = clampf(pos.x, map.position.x + half.x, map.end.x - half.x)
+	if map.size.y <= half.y * 2.0:
+		pos.y = map.get_center().y
+	else:
+		pos.y = clampf(pos.y, map.position.y + half.y, map.end.y - half.y)
+	camera.global_position = pos
+
+
+func _screen_to_world(screen: Vector2) -> Vector2:
+	if camera == null:
+		return Vector2.ZERO
+	return camera.get_canvas_transform().affine_inverse() * screen
