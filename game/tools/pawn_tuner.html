@@ -8,15 +8,17 @@
   * { box-sizing: border-box; }
   body { margin: 0; font: 13px/1.5 "Microsoft YaHei", system-ui, sans-serif;
          background: #14161a; color: #e6e8ee; display: flex; height: 100vh; overflow: hidden; }
-  #side { width: 352px; padding: 10px; overflow-y: auto; border-right: 1px solid #2a2e36; }
+  #side { width: 404px; padding: 10px; overflow-y: auto; border-right: 1px solid #2a2e36; }
   #main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
   h1 { font-size: 15px; margin: 0 0 6px; }
   h2 { font-size: 12px; margin: 12px 0 5px; color: #8b93a5; font-weight: 600; letter-spacing: .04em; }
   .row { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border-radius: 6px;
-         border: 1px solid transparent; cursor: pointer; }
+         border: 1px solid transparent; cursor: pointer; flex-wrap: wrap; }
+  /* 武器行多了 rot，窄侧栏里换行显示，别把输入框挤没 */
+  .row .name { min-width: 28px; }
   .row.sel { background: #1d2740; border-color: #3b6ea5; }
   .row .name { flex: 1; font-weight: 600; font-size: 12px; }
-  .row input { width: 50px; background: #0e1014; color: #e6e8ee; border: 1px solid #333a46;
+  .row input { width: 44px; background: #0e1014; color: #e6e8ee; border: 1px solid #333a46;
                border-radius: 4px; padding: 1px 3px; font: 11px Consolas, monospace; }
   .row button { background: #232936; color: #cfd6e4; border: 1px solid #39414f;
                 border-radius: 4px; padding: 0 5px; cursor: pointer; font-size: 11px; }
@@ -52,6 +54,11 @@
   <h2>武器贴图</h2>
   <select id="weaponSel" style="width:100%"></select>
   <div class="muted">按角色的主武器选（远程/近战都在 `assets/equipment`）。</div>
+
+  <div class="row" style="cursor:default;gap:6px">
+    <button class="btn mini" id="copyWeaponBtn" title="把当前方向的武器参数复制到另外两个方向">武器参数：三方向同步</button>
+    <span class="muted">只在武器层生效</span>
+  </div>
 
   <h2>方向（每个方向独立保存）</h2>
   <div class="row" style="cursor:default;gap:6px">
@@ -97,6 +104,7 @@
 
 <div id="main">
   <canvas id="cv" width="720" height="700"></canvas>
+  <div id="loadErrors" style="color:#ff6b6b;font:11px Consolas,monospace;max-width:720px;text-align:center"></div>
   <div id="hint">选中层从右侧列表点 · 拖框内平移 · 拖框外方块拉伸 · 滚轮缩放 · 方向键微调 · Ctrl+Z 撤销</div>
 </div>
 
@@ -776,7 +784,12 @@ function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 // ================================================================ 资源路径
 function resolveSrc(preset, key, d) {
-  if (key === "weapon") return preset.weapon || "";
+    // 武器是单一图：preset.weapon 是不带后缀的基础路径，这里补 .png
+  if (key === "weapon") {
+    const base = preset.weapon || "";
+    if (!base) return "";
+    return base.endsWith(".png") ? base : base + ".png";
+  }
   const base = (preset.bases && preset.bases[key]) || "";
   if (!base) return "";
   if (key === "apparel" && preset.apparelSingle) return base + ".png";
@@ -784,6 +797,8 @@ function resolveSrc(preset, key, d) {
   return base + suffix + ".png";
 }
 
+// 加载失败的素材（页面底部会红字列出，绝不静默）
+const LOAD_ERRORS = [];
 function loadOne(target, key, src) {
   return new Promise((resolve) => {
     if (!src) { target[key].img = null; target[key].bbox = null; resolve(); return; }
@@ -796,7 +811,12 @@ function loadOne(target, key, src) {
       target[key].bbox = bb;
       resolve();
     };
-    img.onerror = () => { console.warn("载入失败", src); resolve(); };
+    img.onerror = () => {
+      LOAD_ERRORS.push(src || "（空路径）");
+      updateLoadErrors();
+      console.warn("载入失败", src);
+      resolve();
+    };
     img.src = src;
   });
 }
@@ -1035,6 +1055,15 @@ function moveLayer(key, delta) {
 
 // ================================================================ 绘制
 let handleRects = [];
+
+function updateLoadErrors() {
+  const el = document.getElementById("loadErrors");
+  if (!el) return;
+  if (LOAD_ERRORS.length === 0) { el.textContent = ""; return; }
+  const uniq = [...new Set(LOAD_ERRORS)];
+  el.textContent = "素材加载失败 " + uniq.length + " 个：" + uniq.join("  |  ");
+}
+
 
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1317,6 +1346,17 @@ async function reloadWeaponLayer() {
   }
   draw();
 }
+// 武器参数三方向同步：把当前方向的 dx/dy/sx/sy/rot 复制到另外两个方向
+document.getElementById("copyWeaponBtn").addEventListener("click", () => {
+  const src = STATES[dir].weapon;
+  for (const d of DIRS) {
+    if (d === dir) continue;
+    const dst = STATES[d].weapon;
+    dst.dx = src.dx; dst.dy = src.dy; dst.sx = src.sx; dst.sy = src.sy; dst.rot = src.rot;
+  }
+  draw();
+});
+
 weaponSel.addEventListener("change", (e) => {
   PRESETS[currentPreset].weapon = WP + e.target.value;
   reloadWeaponLayer();
