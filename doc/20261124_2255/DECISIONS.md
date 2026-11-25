@@ -1402,3 +1402,28 @@ B 的探身/开火会触发 A 的监视打击吗？
 左键不消费）；真机截图 0.5×/1×/2× 见 `p5_zoom_05.png` / `p5_zoom_2.png`。
 
 **未做**：HUD 随缩放重排（M-53）—— 0.5× 时 HUD 字号相对偏大；渲染分块裁剪（M-52）等真实地图帧率数据再定。
+
+### A-64 P4 第一步：多格家具还原（2026-11-24）
+
+**素材事实**：`assets/ui/furniture` 里 112 张小图，文件名带位置：`<家具>_<朝向>_r行c列.png`，
+每张都是 32×32。分组还原得 **46 件家具**，其中 **36 件是多格**（1×2、2×1、2×2、3×1、1×3）。
+
+**实现（唯一实现 + 可测 + 可打包）**：
+
+| 文件 | 作用 |
+|---|---|
+| `tools/furniture_catalog.mjs` | 文件名解析、分组、坐标还原、完整性/重复格校验（纯逻辑） |
+| `tools/sync_furniture_catalog.mjs` | 扫目录 + 直接解析 PNG 头拿尺寸 → `data/mapgen/furniture_catalog.json` |
+| `tools/editor_core.mjs` | 编辑器文档模型（放置/移动/删除/撤销/尺寸/导出），所有拒绝都返回原因 |
+| `tools/map_editor_template.html` | UI（画布、家具面板、工具栏、状态栏） |
+| `tools/build_map_editor.mjs` | 模板 + 核心 + 家具清单 → 单文件 `tools/map_editor.html` |
+
+**为什么打成单文件**：编辑器要能**双击直接打开**（file://）。浏览器对 file:// 下的 ES module 有 CORS 限制，
+所以 `editor_core.mjs` 仍作为唯一实现保留，构建时去 `export` 包进 IIFE；`map_editor.html` 是**生成物**。
+
+**验收**：
+- 纯逻辑：`test_furniture_catalog.mjs` 25 项、`test_editor_core.mjs` 27 项；
+- **真浏览器**：`test_map_editor_dom.mjs`（Edge headless + CDP）13 项 —— 真实拖放落位、重叠拒绝、越界拒绝、
+  撤销、导出结构、多格家具 2×2 还原；截图 `_editor_placed.png`。
+
+**未做（下一步）**：区域笔刷 + 湖区笔刷 + 一键生成（M-43）、手绘墙/草/树/碎石层（M-44）、参数面板（M-48）。

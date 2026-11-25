@@ -30,3 +30,7 @@ desktop.ini
 .DS_Store
 *.log
 .~lock.*
+game/tools/_edge_profile/
+game/tools/_editor_shot.png
+game/tools/_editor_placed.png
+_norm_vodya.py

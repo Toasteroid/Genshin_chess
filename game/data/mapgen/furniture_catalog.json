@@ -1,0 +1,1257 @@
+{
+  "_comment": "家具清单（由 tools/sync_furniture_catalog.mjs 生成，勿手改）。小块按 r行/c列 还原成整件。",
+  "version": 1,
+  "cell_px": 32,
+  "asset_dir": "res://assets/ui/furniture/",
+  "counts": {
+    "files": 112,
+    "items": 46,
+    "multi_cell": 36
+  },
+  "items": [
+    {
+      "id": "armchair_back",
+      "base": "armchair",
+      "orientation": "back",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "armchair_back.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "armchair_front",
+      "base": "armchair",
+      "orientation": "front",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "armchair_front.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "armchair_side",
+      "base": "armchair",
+      "orientation": "side",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "armchair_side.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "bed_back",
+      "base": "bed",
+      "orientation": "back",
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "bed_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "bed_back_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "bed_front",
+      "base": "bed",
+      "orientation": "front",
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "bed_front_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "bed_front_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "bed_side",
+      "base": "bed",
+      "orientation": "side",
+      "w": 2,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "bed_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "bed_side_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "chesstable",
+      "base": "chesstable",
+      "orientation": "",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "chesstable.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "diningchair_back",
+      "base": "diningchair",
+      "orientation": "back",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "diningchair_back.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "diningchair_front",
+      "base": "diningchair",
+      "orientation": "front",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "diningchair_front.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "diningchair_side",
+      "base": "diningchair",
+      "orientation": "side",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "diningchair_side.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "doublebed_back",
+      "base": "doublebed",
+      "orientation": "back",
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "doublebed_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_back_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_back_r1c1.png",
+          "col": 1,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "doublebed_front",
+      "base": "doublebed",
+      "orientation": "front",
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "doublebed_front_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_front_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_front_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_front_r1c1.png",
+          "col": 1,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "doublebed_side",
+      "base": "doublebed",
+      "orientation": "side",
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "doublebed_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_side_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "doublebed_side_r1c1.png",
+          "col": 1,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "flatscreentelevision_back",
+      "base": "flatscreentelevision",
+      "orientation": "back",
+      "w": 2,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "flatscreentelevision_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "flatscreentelevision_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "flatscreentelevision_front",
+      "base": "flatscreentelevision",
+      "orientation": "front",
+      "w": 2,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "flatscreentelevision_front_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "flatscreentelevision_front_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "flatscreentelevision_side",
+      "base": "flatscreentelevision",
+      "orientation": "side",
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "flatscreentelevision_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "flatscreentelevision_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "shelf_back",
+      "base": "shelf",
+      "orientation": "back",
+      "w": 2,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "shelf_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "shelf_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "shelf_front",
+      "base": "shelf",
+      "orientation": "front",
+      "w": 2,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "shelf_front_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "shelf_front_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "shelf_side",
+      "base": "shelf",
+      "orientation": "side",
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "shelf_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "shelf_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "stool_back",
+      "base": "stool",
+      "orientation": "back",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "stool_back.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "stool_side",
+      "base": "stool",
+      "orientation": "side",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "stool_side.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablebutcher_back",
+      "base": "tablebutcher",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablebutcher_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablebutcher_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablebutcher_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablebutcher_front",
+      "base": "tablebutcher",
+      "orientation": "front",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablebutcher_front_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablebutcher_front_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablebutcher_front_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablebutcher_side",
+      "base": "tablebutcher",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablebutcher_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablebutcher_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablebutcher_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablelong_back",
+      "base": "tablelong",
+      "orientation": "back",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablelong_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablelong_back_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablelong_back_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablelong_side",
+      "base": "tablelong",
+      "orientation": "side",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablelong_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablelong_side_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablelong_side_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablemachining_back",
+      "base": "tablemachining",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablemachining_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablemachining_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablemachining_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablemachining_front",
+      "base": "tablemachining",
+      "orientation": "front",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablemachining_front_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablemachining_front_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablemachining_front_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablemachining_side",
+      "base": "tablemachining",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablemachining_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablemachining_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablemachining_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablesculpting_back",
+      "base": "tablesculpting",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablesculpting_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesculpting_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesculpting_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablesculpting_side",
+      "base": "tablesculpting",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablesculpting_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesculpting_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesculpting_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tableshort_back",
+      "base": "tableshort",
+      "orientation": "back",
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tableshort_back.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablesmithingelectric_back",
+      "base": "tablesmithingelectric",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablesmithingelectric_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingelectric_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingelectric_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablesmithingelectric_side",
+      "base": "tablesmithingelectric",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablesmithingelectric_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingelectric_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingelectric_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablesmithingfueled_back",
+      "base": "tablesmithingfueled",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablesmithingfueled_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingfueled_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingfueled_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablesmithingfueled_side",
+      "base": "tablesmithingfueled",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablesmithingfueled_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingfueled_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablesmithingfueled_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablestonecutter_back",
+      "base": "tablestonecutter",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablestonecutter_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestonecutter_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestonecutter_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablestonecutter_side",
+      "base": "tablestonecutter",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablestonecutter_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestonecutter_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestonecutter_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablestoveelectric_back",
+      "base": "tablestoveelectric",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablestoveelectric_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestoveelectric_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestoveelectric_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablestoveelectric_side",
+      "base": "tablestoveelectric",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablestoveelectric_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestoveelectric_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestoveelectric_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablestovefueled_back",
+      "base": "tablestovefueled",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tablestovefueled_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestovefueled_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestovefueled_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tablestovefueled_side",
+      "base": "tablestovefueled",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tablestovefueled_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestovefueled_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tablestovefueled_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tabletailorelectric_back",
+      "base": "tabletailorelectric",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tabletailorelectric_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorelectric_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorelectric_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tabletailorelectric_side",
+      "base": "tabletailorelectric",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tabletailorelectric_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorelectric_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorelectric_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tabletailorhand_back",
+      "base": "tabletailorhand",
+      "orientation": "back",
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "tabletailorhand_back_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorhand_back_r0c1.png",
+          "col": 1,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorhand_back_r0c2.png",
+          "col": 2,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "tabletailorhand_side",
+      "base": "tabletailorhand",
+      "orientation": "side",
+      "w": 1,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "tabletailorhand_side_r0c0.png",
+          "col": 0,
+          "row": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorhand_side_r1c0.png",
+          "col": 0,
+          "row": 1,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "file": "tabletailorhand_side_r2c0.png",
+          "col": 0,
+          "row": 2,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "complete": true
+    }
+  ]
+}

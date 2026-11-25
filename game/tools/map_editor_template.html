@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>地图编辑器（妖精村）</title>
+<style>
+  :root {
+    --bg: #12151b; --panel: #1b2029; --panel2: #232a36; --line: #2e3746;
+    --text: #e8eef7; --muted: #8fa0b8; --accent: #4aa3ff; --warn: #ff6b6b; --ok: #4ad67f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif; overflow: hidden; }
+  #app { display: flex; height: 100%; }
+  #side { width: 268px; min-width: 268px; background: var(--panel); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; }
+  #side h2 { font-size: 13px; font-weight: 600; margin: 12px 12px 6px; color: var(--muted); letter-spacing: .4px; }
+  #search { margin: 0 12px 8px; padding: 6px 8px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px; font-size: 12px; outline: none; }
+  #search:focus { border-color: var(--accent); }
+  #list { flex: 1; overflow-y: auto; padding: 0 10px 12px; }
+  .card { display: flex; align-items: center; gap: 8px; padding: 6px; margin-bottom: 6px;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; cursor: grab; }
+  .card:hover { border-color: var(--accent); }
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .card canvas { background: #0d1015; border-radius: 4px; image-rendering: pixelated; flex: none; }
+  .card .meta { min-width: 0; }
+  .card .name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .size { font-size: 10.5px; color: var(--muted); }
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; }
+  #bar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+  #bar label { color: var(--muted); }
+  #bar input[type=number] { width: 64px; padding: 4px 6px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+  button { padding: 5px 10px; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { border-color: #2f6ea8; background: #1d3350; }
+  #canvasWrap { flex: 1; position: relative; overflow: hidden; }
+  #canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #status { height: 30px; display: flex; align-items: center; gap: 14px; padding: 0 12px;
+    background: var(--panel); border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+  #err { color: var(--warn); }
+  #hint { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h2>家具（已还原成整件）</h2>
+    <input id="search" placeholder="搜索名字，例如 bed、table">
+    <div id="list"></div>
+  </div>
+  <div id="main">
+    <div id="bar">
+      <label>地图</label>
+      <input id="inW" type="number" value="60" min="20" max="275">
+      <span style="color:#8fa0b8">×</span>
+      <input id="inH" type="number" value="40" min="20" max="275">
+      <button id="btnResize">应用尺寸</button>
+      <span class="sep"></span>
+      <button id="btnUndo">撤销</button>
+      <button id="btnRedo">重做</button>
+      <button id="btnClear">清空</button>
+      <span class="sep"></span>
+      <button id="btnExport" class="primary">导出 JSON</button>
+      <span id="hint">拖动左侧家具到画布，点已放置家具可拖动，右键删除</span>
+    </div>
+    <div id="canvasWrap"><canvas id="canvas"></canvas></div>
+    <div id="status">
+      <span id="stCell">格 0,0</span>
+      <span id="stCount">家具 0</span>
+      <span id="stZoom">缩放 100%</span>
+      <span id="err"></span>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== 目录（由 sync_furniture_catalog.mjs 生成，勿手改）===== */
+const CATALOG = /*BUNDLE_CATALOG*/;
+/* ===== 文档模型（由 editor_core.mjs 打包，勿手改）===== */
+/*BUNDLE_CORE*/
+</script>
+<script>
+(() => {
+  const CELL = EditorCore.CELL;
+  const doc = new EditorCore.MapDoc(60, 40);
+  const lookup = new Map();
+  for (const item of CATALOG.items) lookup.set(item.id, item);
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const wrap = document.getElementById('canvasWrap');
+  const listEl = document.getElementById('list');
+  const errEl = document.getElementById('err');
+
+  let zoom = 1;
+  let camX = 0, camY = 0;
+  let dragging = null;      // 从左侧拖出的家具
+  let moving = null;        // 正在搬动的已放置家具 {prop, offX, offY}
+  let selected = null;
+  let mouseCell = { x: 0, y: 0 };
+  let ghostCell = null;
+  let panning = null;
+
+  const IMG = new Map();
+  function imageOf(file) {
+    if (IMG.has(file)) return IMG.get(file);
+    const img = new Image();
+    img.src = '../assets/ui/furniture/' + file;
+    IMG.set(file, img);
+    return img;
+  }
+  for (const item of CATALOG.items) for (const piece of item.pieces) imageOf(piece.file);
+
+  function say(message) {
+    errEl.textContent = message || '';
+  }
+
+  // ---------------------------------------------------------------- 渲染
+  function resizeCanvas() {
+    const rect = wrap.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(rect.width));
+    canvas.height = Math.max(1, Math.floor(rect.height));
+  }
+
+  function cellToScreen(x, y) {
+    return [Math.round((x * CELL - camX) * zoom), Math.round((y * CELL - camY) * zoom)];
+  }
+  function screenToCell(px, py) {
+    return {
+      x: Math.floor((px / zoom + camX) / CELL),
+      y: Math.floor((py / zoom + camY) / CELL),
+    };
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0d1015';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const size = CELL * zoom;
+    const startX = Math.floor(camX / CELL);
+    const startY = Math.floor(camY / CELL);
+    const endX = Math.ceil((camX + canvas.width / zoom) / CELL);
+    const endY = Math.ceil((camY + canvas.height / zoom) / CELL);
+
+    // 地图范围底色
+    const [ox, oy] = cellToScreen(0, 0);
+    ctx.fillStyle = '#171c24';
+    ctx.fillRect(ox, oy, doc.width * size, doc.height * size);
+
+    // 网格
+    ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = Math.max(0, startX); x <= Math.min(doc.width, endX); x++) {
+      const [sx] = cellToScreen(x, 0);
+      ctx.moveTo(sx + .5, oy);
+      ctx.lineTo(sx + .5, oy + doc.height * size);
+    }
+    for (let y = Math.max(0, startY); y <= Math.min(doc.height, endY); y++) {
+      const [, sy] = cellToScreen(0, y);
+      ctx.moveTo(ox, sy + .5);
+      ctx.lineTo(ox + doc.width * size, sy + .5);
+    }
+    ctx.stroke();
+
+    // 已放置家具
+    for (const prop of doc.props) {
+      for (const piece of prop.item.pieces) {
+        const [sx, sy] = cellToScreen(prop.x + piece.col, prop.y + piece.row);
+        const img = imageOf(piece.file);
+        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
+      }
+      if (prop === selected) {
+        const [sx, sy] = cellToScreen(prop.x, prop.y);
+        ctx.strokeStyle = '#4aa3ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx + 1, sy + 1, prop.item.w * size - 2, prop.item.h * size - 2);
+      }
+    }
+
+    // 拖拽幽灵
+    const ghost = dragging ? dragging.item : (moving ? moving.prop.item : null);
+    const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
+    const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
+    if (ghost && gx !== null) {
+      ctx.globalAlpha = 0.65;
+      for (const piece of ghost.pieces) {
+        const [sx, sy] = cellToScreen(gx + piece.col, gy + piece.row);
+        const img = imageOf(piece.file);
+        if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
+      }
+      ctx.globalAlpha = 1;
+      const verdict = doc.canPlace(ghost, gx, gy, moving ? moving.prop.id : -1);
+      const [sx, sy] = cellToScreen(gx, gy);
+      ctx.strokeStyle = verdict.ok ? '#4ad67f' : '#ff6b6b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx + 1, sy + 1, ghost.w * size - 2, ghost.h * size - 2);
+    }
+
+    // 鼠标格高亮
+    const [hx, hy] = cellToScreen(mouseCell.x, mouseCell.y);
+    ctx.strokeStyle = 'rgba(74,163,255,0.5)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(hx + .5, hy + .5, size - 1, size - 1);
+
+    // 状态栏每次都跟着画（否则通过脚本改文档时状态会过期）
+    refreshStatus();
+  }
+
+  function refreshStatus() {
+    document.getElementById('stCell').textContent = '格 ' + mouseCell.x + ',' + mouseCell.y;
+    document.getElementById('stCount').textContent = '家具 ' + doc.props.length;
+    document.getElementById('stZoom').textContent = '缩放 ' + Math.round(zoom * 100) + '%';
+    document.getElementById('inW').value = doc.width;
+    document.getElementById('inH').value = doc.height;
+  }
+
+  // ---------------------------------------------------------------- 左侧列表
+  function buildList(filter = '') {
+    listEl.innerHTML = '';
+    const needle = filter.trim().toLowerCase();
+    for (const item of CATALOG.items) {
+      const title = item.id.replace(/_/g, ' ');
+      if (needle && !title.toLowerCase().includes(needle)) continue;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = item.id;
+      const preview = document.createElement('canvas');
+      const scale = Math.min(2, Math.max(1, Math.floor(56 / Math.max(item.w, item.h) / CELL)));
+      preview.width = item.w * CELL * scale;
+      preview.height = item.h * CELL * scale;
+      const pctx = preview.getContext('2d');
+      pctx.imageSmoothingEnabled = false;
+      for (const piece of item.pieces) {
+        const img = imageOf(piece.file);
+        const px = piece.col * CELL * scale;
+        const py = piece.row * CELL * scale;
+        if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+        else img.addEventListener('load', () => {
+          pctx.imageSmoothingEnabled = false;
+          pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+        }, { once: true });
+      }
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = '<div class="name">' + title + '</div>'
+        + '<div class="size">' + item.w + '×' + item.h + ' 格</div>';
+      card.appendChild(preview);
+      card.appendChild(meta);
+      card.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        dragging = { item };
+        ghostCell = null;
+        for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
+        card.classList.add('sel');
+        say('');
+        draw();
+      });
+      listEl.appendChild(card);
+    }
+  }
+
+  // ---------------------------------------------------------------- 交互
+  canvas.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    mouseCell = screenToCell(px, py);
+    if (dragging) ghostCell = mouseCell;
+    if (moving) {
+      moving.prop.x = mouseCell.x - moving.offX;
+      moving.prop.y = mouseCell.y - moving.offY;
+    }
+    refreshStatus();
+    draw();
+  });
+
+  canvas.addEventListener('mousedown', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const cell = screenToCell(px, py);
+    if (event.button === 1) { panning = { x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
+    const prop = doc.propAtPixel(cell.x * CELL, cell.y * CELL);
+    if (!prop) { selected = null; draw(); return; }
+    if (event.button === 2) {
+      const removed = doc.removeProp(prop);
+      if (!removed.ok) say(removed.reason);
+      if (selected === prop) selected = null;
+      draw();
+      return;
+    }
+    selected = prop;
+    moving = { prop, offX: cell.x - prop.x, offY: cell.y - prop.y, startX: prop.x, startY: prop.y };
+    draw();
+  });
+
+  window.addEventListener('mouseup', (event) => {
+    if (panning) { panning = null; return; }
+    if (dragging) {
+      const rect = canvas.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (inside && ghostCell) {
+        const placed = doc.addProp(dragging.item, ghostCell.x, ghostCell.y);
+        say(placed.ok ? '' : placed.reason);
+        if (placed.ok) selected = placed.prop;
+      }
+      dragging = null;
+      ghostCell = null;
+      draw();
+      return;
+    }
+    if (moving) {
+      const targetX = moving.prop.x;
+      const targetY = moving.prop.y;
+      // 先还原到起点，再走 moveProp（这样撤销快照才是「移动前」）
+      moving.prop.x = moving.startX;
+      moving.prop.y = moving.startY;
+      const result = doc.moveProp(moving.prop, targetX, targetY);
+      say(result.ok ? '' : result.reason + '，已放回原位');
+      moving = null;
+      draw();
+    }
+  });
+
+  canvas.addEventListener('mousemove', (event) => {
+    if (!panning) return;
+    camX -= (event.clientX - panning.x) / zoom;
+    camY -= (event.clientY - panning.y) / zoom;
+    panning = { x: event.clientX, y: event.clientY };
+    draw();
+  });
+
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const before = { x: px / zoom + camX, y: py / zoom + camY };
+    zoom = Math.max(0.2, Math.min(3, zoom * (event.deltaY < 0 ? 1.12 : 1 / 1.12)));
+    camX = before.x - px / zoom;
+    camY = before.y - py / zoom;
+    refreshStatus();
+    draw();
+  }, { passive: false });
+
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (selected) { doc.removeProp(selected); selected = null; draw(); }
+    } else if (event.key === 'Escape') {
+      dragging = null; moving = null; selected = null; say(''); draw();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      doc.undo((id) => lookup.get(id)); selected = null; draw();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+      doc.redo((id) => lookup.get(id)); selected = null; draw();
+    }
+  });
+
+  // ---------------------------------------------------------------- 工具栏
+  document.getElementById('search').addEventListener('input', (event) => buildList(event.target.value));
+  document.getElementById('btnUndo').addEventListener('click', () => { doc.undo((id) => lookup.get(id)); selected = null; draw(); });
+  document.getElementById('btnRedo').addEventListener('click', () => { doc.redo((id) => lookup.get(id)); selected = null; draw(); });
+  document.getElementById('btnClear').addEventListener('click', () => { doc.clear(); selected = null; draw(); });
+  document.getElementById('btnResize').addEventListener('click', () => {
+    const w = Math.max(20, Math.min(275, Number(document.getElementById('inW').value)));
+    const h = Math.max(20, Math.min(275, Number(document.getElementById('inH').value)));
+    const result = doc.resize(w, h);
+    say(result.dropped ? '尺寸已改，移除 ' + result.dropped + ' 件越界家具' : '尺寸已改为 ' + w + '×' + h);
+    refreshStatus();
+    draw();
+  });
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const text = JSON.stringify(doc.exportJson(), null, 2);
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'map_editor_export.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    say('已导出 ' + doc.props.length + ' 件家具');
+  });
+
+  window.addEventListener('resize', () => { resizeCanvas(); draw(); });
+
+  // ---------------------------------------------------------------- 启动
+  resizeCanvas();
+  buildList();
+  zoom = Math.max(0.4, Math.min(1.5, canvas.width / (doc.width * CELL)));
+  refreshStatus();
+  draw();
+  // 供自动化测试/截图使用
+  window.__editor = { doc, CATALOG, lookup, setZoom: (z) => { zoom = z; draw(); },
+    state: () => ({ props: doc.props.length, zoom, catalog: CATALOG.items.length }) };
+})();
+</script>
+</body>
+</html>
