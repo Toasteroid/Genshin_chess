@@ -92,13 +92,14 @@ section('水系：浅→深→海洋 顺序 + 湖只在画出来时出现');
   const W = 40, H = 40;
   // 一个 8×8 的湖（4 邻距离：最远 d=4）
   const lake = [[16, 16], [24, 16], [24, 24], [16, 24]];
-  const mask = lakesToMask(W, H, [{ polygon: lake }]);
+  // 用精确多边形（lakeJitter: 0）单独验证「环带规则」
+  const mask = lakesToMask(W, H, [{ polygon: lake }], 5, { lakeJitter: 0 });
   let outsideWater = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const inLake = x >= 16 && x < 24 && y >= 16 && y < 24;
     if (!inLake && mask.cells[idx(mask, x, y)] >= 0) outsideWater++;
   }
-  check('湖只出现在画出的范围内', outsideWater === 0);
+  check('lakeJitter=0 时湖严格等于多边形', outsideWater === 0);
   check('湖内有水格', [...mask.cells].some((v) => v >= 0));
 
   // 固定水宽 = 1，便于断言层级：
@@ -112,14 +113,14 @@ section('水系：浅→深→海洋 顺序 + 湖只在画出来时出现');
   check('大湖出现海洋层（' + ocean + ' 格）', maxD > 2 && ocean > 0);
 
   // 小湖（3×3，最远 d=1）→ 只应有浅水
-  const smallMask = lakesToMask(W, H, [{ polygon: [[10, 10], [13, 10], [13, 13], [10, 13]] }]);
+  const smallMask = lakesToMask(W, H, [{ polygon: [[10, 10], [13, 10], [13, 13], [10, 13]] }], 5, { lakeJitter: 0 });
   const small = carveWater(W, H, smallMask, 99, { waterWidth: [1, 1] });
   let smallShallow = 0, smallDeep = 0, smallOcean = 0;
   for (const v of small.ring.cells) { if (v === 0) smallShallow++; else if (v === 1) smallDeep++; else if (v === 2) smallOcean++; }
   check('小湖只有浅水（浅 ' + smallShallow + ' / 深 ' + smallDeep + ' / 洋 ' + smallOcean + '）', smallShallow > 0 && smallOcean === 0);
 
   // 没有画湖 → 没有任何水
-  const noLake = lakesToMask(W, H, []);
+  const noLake = lakesToMask(W, H, [], 5, { lakeJitter: 0 });
   const none = carveWater(W, H, noLake, 99);
   check('没画湖时滴水皆无', [...none.ring.cells].every((v) => v < 0));
 
@@ -383,6 +384,89 @@ section('导出：palette / 逐格可还原 / 体积');
   check('导出体积 < 300KB（' + (Buffer.byteLength(text) / 1024).toFixed(1) + 'KB）', Buffer.byteLength(text) < 300 * 1024);
   const again = exportMap(generateMap({ width: W, height: H, seed: 77, regions, colors: COLORS }), { id: 'unit_test' });
   check('导出同 seed 完全一致', JSON.stringify(again) === text);
+}
+
+
+section('湖边界必须抖动（用户 2026-11-24 追加）');
+{
+  const W = 60, H = 60;
+  const square = [[20, 20], [40, 20], [40, 40], [20, 40]];   // 20×20 正方形
+  const polyMask = lakesToMask(W, H, [{ polygon: square }], 3, { lakeJitter: 0 });
+  const jittered = lakesToMask(W, H, [{ polygon: square }], 3, { lakeJitter: 1.6 });
+
+  // 1) 与多边形不同：既有补进来的，也有挖掉的
+  let added = 0, removed = 0;
+  for (let i = 0; i < polyMask.cells.length; i++) {
+    const a = polyMask.cells[i] >= 0, b = jittered.cells[i] >= 0;
+    if (!a && b) added++;
+    if (a && !b) removed++;
+  }
+  check('抖出多边形之外的水（' + added + ' 格）', added > 0);
+  check('挖掉多边形之内的水（' + removed + ' 格）', removed > 0);
+
+  // 2) 边界周长变长（不只是平移/旋转）
+  const edgeCount = (mask) => {
+    let edges = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (mask.cells[idx(mask, x, y)] < 0) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) { edges++; continue; }
+        if (mask.cells[idx(mask, nx, ny)] < 0) edges++;
+      }
+    }
+    return edges;
+  };
+  const polyEdges = edgeCount(polyMask), jitterEdges = edgeCount(jittered);
+  check('湖岸线变长（直线 ' + polyEdges + ' -> 抖动 ' + jitterEdges + '）', jitterEdges > polyEdges * 1.15);
+
+  // 3) 抖动幅度受控：不会跑到多边形外 jitter+1 之外
+  let tooFar = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (jittered.cells[idx(jittered, x, y)] < 0) continue;
+    const dx = x < 20 ? 20 - x : (x >= 40 ? x - 39 : 0);
+    const dy = y < 20 ? 20 - y : (y >= 40 ? y - 39 : 0);
+    if (Math.max(dx, dy) > 2) tooFar++;
+  }
+  check('抖动幅度受控（越界 ' + tooFar + ' 格）', tooFar === 0);
+
+  // 4) 单一连通水体、无内部空洞
+  const seen = new Set();
+  const start = (() => { for (let i = 0; i < jittered.cells.length; i++) if (jittered.cells[i] >= 0) return i; return -1; })();
+  const queue = [start];
+  seen.add(start);
+  while (queue.length) {
+    const cur = queue.pop();
+    const x = cur % W, y = Math.floor(cur / W);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const ni = ny * W + nx;
+      if (jittered.cells[ni] < 0 || seen.has(ni)) continue;
+      seen.add(ni); queue.push(ni);
+    }
+  }
+  const total = [...jittered.cells].filter((v) => v >= 0).length;
+  check('湖是单一连通水体（' + seen.size + '/' + total + '）', seen.size === total);
+  let holes = 0;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    if (jittered.cells[idx(jittered, x, y)] >= 0) continue;
+    const around = [[1,0],[-1,0],[0,1],[0,-1]].every(([dx, dy]) => jittered.cells[idx(jittered, x + dx, y + dy)] >= 0);
+    if (around) holes++;
+  }
+  check('湖内没有单格空洞', holes === 0);
+
+  // 5) 确定性
+  const again = lakesToMask(W, H, [{ polygon: square }], 3, { lakeJitter: 1.6 });
+  check('同 seed 抖动结果一致', [...again.cells].every((v, i) => (v >= 0) === (jittered.cells[i] >= 0)));
+  const other = lakesToMask(W, H, [{ polygon: square }], 4, { lakeJitter: 1.6 });
+  let diff = 0;
+  for (let i = 0; i < other.cells.length; i++) if ((other.cells[i] >= 0) !== (jittered.cells[i] >= 0)) diff++;
+  check('不同 seed 抖动不同（差 ' + diff + ' 格）', diff > 10);
+
+  // 6) 小湖不会消失（抖动后至少保留一部分）
+  const tiny = lakesToMask(W, H, [{ polygon: [[10, 10], [13, 10], [13, 13], [10, 13]] }], 9, { lakeJitter: 1.6 });
+  check('小湖抖动后不会消失', [...tiny.cells].some((v) => v >= 0));
 }
 
 console.log('');

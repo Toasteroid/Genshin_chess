@@ -391,17 +391,123 @@ export function carveWater(width, height, waterMask, seed, opts = {}) {
   return { ring: out, dist, shallowWidth: w1, deepWidth: w2 };
 }
 
-// 湖泊列表 → 水 mask（多边形光栅化）
-export function lakesToMask(width, height, lakeDefs) {
+// 点到线段距离（用于"离湖岸多远"）
+function distToPolygonEdge(px, py, poly) {
+  let best = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const ax = poly[j][0], ay = poly[j][1];
+    const bx = poly[i][0], by = poly[i][1];
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    const cx = ax + t * dx, cy = ay + t * dy;
+    best = Math.min(best, Math.hypot(px - cx, py - cy));
+  }
+  return best;
+}
+
+/**
+ * 湖泊列表 → 水 mask。**边界必须抖动**（用户 2026-11-24：现实里的湖不可能是多边形）。
+ * 做法：
+ *   1) 多边形光栅化（意向形状）；
+ *   2) 在边界两侧 jitter 格内按「离岸越近越容易翻转」的种子随机决定归属；
+ *   3) 填内部空洞（湖里不能有孤岛坑）；
+ *   4) 只保留最大连通水体（去掉抖出来的孤立水洼）。
+ * opts.lakeJitter === 0 时退回精确多边形（只给"环带规则"这类单元测试用）。
+ */
+export function lakesToMask(width, height, lakeDefs, seed = 1, opts = {}) {
+  const jitter = opts.lakeJitter ?? 1.6;
   const mask = makeGrid(width, height, -1);
+  let lakeIndex = 0;
   for (const lake of lakeDefs || []) {
     const poly = lake.polygon;
     if (!poly || poly.length < 3) continue;
+    const rng = createRng(seed + 7000 + lakeIndex * 131);
+    lakeIndex++;
+    const inside = new Uint8Array(width * height);
+    const outsideDist = new Float32Array(width * height).fill(Infinity);
+    const insideDist = new Float32Array(width * height).fill(Infinity);
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      if (pointInPolygon(x + 0.5, y + 0.5, poly)) mask.cells[idx(mask, x, y)] = 1;
+      const cx = x + 0.5, cy = y + 0.5;
+      const isIn = pointInPolygon(cx, cy, poly);
+      const d = distToPolygonEdge(cx, cy, poly);
+      const i = y * width + x;
+      if (isIn) { inside[i] = 1; insideDist[i] = d; } else { outsideDist[i] = d; }
     }
+    const body = new Uint8Array(width * height);
+    for (let i = 0; i < body.length; i++) {
+      if (inside[i]) {
+        // 内部：离岸越远越一定保留；靠岸处随机挖掉，形成凹凸
+        const keep = jitter <= 0 ? true : (insideDist[i] >= jitter || rng() < 0.45 + 0.55 * (insideDist[i] / jitter));
+        body[i] = keep ? 1 : 0;
+      } else if (jitter > 0 && outsideDist[i] <= jitter) {
+        // 外部：靠岸处随机补进来，形成半岛/浅滩
+        const add = rng() < 0.5 * (1 - outsideDist[i] / (jitter + 1));
+        body[i] = add ? 1 : 0;
+      }
+    }
+    if (jitter > 0) {
+      _fillHoles(body, width, height);
+      _keepLargestComponent(body, width, height);
+    }
+    // 抖没了就退回多边形（小湖不至于消失）
+    let count = 0;
+    for (let i = 0; i < body.length; i++) count += body[i];
+    if (count === 0) {
+      for (let i = 0; i < body.length; i++) body[i] = inside[i];
+    }
+    for (let i = 0; i < body.length; i++) if (body[i]) mask.cells[i] = 1;
   }
   return mask;
+}
+
+// 填内部空洞：从边界洪水填充非水域，没被填到的就是洞 → 变成水
+function _fillHoles(body, width, height) {
+  const reach = new Uint8Array(body.length);
+  const queue = [];
+  for (let x = 0; x < width; x++) { queue.push([x, 0], [x, height - 1]); }
+  for (let y = 0; y < height; y++) { queue.push([0, y], [width - 1, y]); }
+  while (queue.length) {
+    const [x, y] = queue.pop();
+    if (x < 0 || y < 0 || x >= width || y >= height) continue;
+    const i = y * width + x;
+    if (reach[i] || body[i]) continue;
+    reach[i] = 1;
+    queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  for (let i = 0; i < body.length; i++) if (!body[i] && !reach[i]) body[i] = 1;
+}
+
+// 只保留最大连通水体
+function _keepLargestComponent(body, width, height) {
+  const seen = new Uint8Array(body.length);
+  let best = -1, bestSize = 0;
+  const comps = [];
+  for (let start = 0; start < body.length; start++) {
+    if (!body[start] || seen[start]) continue;
+    const queue = [start];
+    seen[start] = 1;
+    const cells = [];
+    while (queue.length) {
+      const cur = queue.pop();
+      cells.push(cur);
+      const x = cur % width, y = Math.floor(cur / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const ni = ny * width + nx;
+        if (body[ni] && !seen[ni]) { seen[ni] = 1; queue.push(ni); }
+      }
+    }
+    comps.push(cells);
+    if (cells.length > bestSize) { bestSize = cells.length; best = comps.length - 1; }
+  }
+  if (best < 0) return;
+  for (let c = 0; c < comps.length; c++) {
+    if (c === best) continue;
+    for (const i of comps[c]) body[i] = 0;
+  }
 }
 
 // ---------------------------------------------------------------- 5. 散布（草/树/碎石）
@@ -542,7 +648,7 @@ export function generateMap(spec) {
   for (const [r, i] of waterRegions) {
     for (let c = 0; c < label.cells.length; c++) if (label.cells[c] === i) waterMask.cells[c] = 1;
   }
-  const lakeMask = lakesToMask(width, height, spec.lakes || []);
+  const lakeMask = lakesToMask(width, height, spec.lakes || [], seed, opts);
   for (let c = 0; c < waterMask.cells.length; c++) if (lakeMask.cells[c] >= 0) waterMask.cells[c] = 1;
   const water = carveWater(width, height, waterMask, seed + 300, opts);
   const waterNames = ["watershallowramp", "waterdeepramp", "ocean"];
