@@ -130,6 +130,48 @@ check(`拖缩放手柄 ×1.5：sx ${sx0} -> ${st.sx.toFixed(3)}`, Math.abs(st.sx
 check(`缩放时 sy 同步（${sy0} -> ${st.sy.toFixed(3)}）`, Math.abs(st.sy / sy0 - 1.5) < 0.05);
 check('缩放不改变 rot', Math.abs(st.rot - rotKeep) < 0.01);
 
+
+// ================================================================ ⑥ 调参器 vs 游戏数据（防漂移）
+// 用户 2026-11-24 报「Vodyanitsa 侧面/背面图层被弄乱」——真因是调参器的 PRESETS 是手抄的副本，
+// 只抄了 south，east/north 一直是默认值，看起来就像图层坏了。这里把它钉死：
+//   a) HTML 里烘入的 FIT_FROM_GAME 必须等于 data/units/*.json；
+//   b) 页面启动后，各方向的实际参数必须等于 JSON。
+console.log('');
+console.log('调参器 vs 游戏数据');
+const unitsDir = path.join(here, '..', 'data', 'units');
+const gameFit = {};
+for (const f of fs.readdirSync(unitsDir).filter((x) => x.endsWith('.json')).sort()) {
+  const id = f.replace(/\.json$/, '');
+  const cfg = JSON.parse(fs.readFileSync(path.join(unitsDir, f), 'utf8'));
+  const pawn = cfg.pawn || {};
+  if (pawn.layer_fit && Object.keys(pawn.layer_fit).length > 0) gameFit[id] = pawn.layer_fit;
+}
+const bakedMatch = html.match(/const FIT_FROM_GAME = ([\s\S]*?);\r?\nconst HEAD_SCALE_FROM_GAME/);
+let baked = {};
+if (bakedMatch) { try { baked = JSON.parse(bakedMatch[1]); } catch (_e) { baked = {}; } }
+for (const id of Object.keys(gameFit)) {
+  const g = gameFit[id];
+  const b = baked[id] || {};
+  for (const d of Object.keys(g)) {
+    for (const layer of Object.keys(g[d])) {
+      const gv = g[d][layer], bv = b[d] && b[d][layer];
+      const same = bv && ['dx','dy','sx','sy'].every((k) => Math.abs(Number(bv[k]) - Number(gv[k])) < 1e-6);
+      check(`烘入参数 = 游戏 JSON：${id}/${d}/${layer}`, !!same);
+    }
+  }
+}
+
+// b) 启动后实际状态（页面默认打开 vodyanitsa）
+for (const d of ['south', 'east', 'north']) {
+  const g = gameFit.vodyanitsa && gameFit.vodyanitsa[d];
+  if (!g) continue;
+  for (const layer of Object.keys(g)) {
+    const st2 = T.STATES[d][layer];
+    const ok = st2 && ['dx','dy','sx','sy'].every((k) => Math.abs(Number(st2[k]) - Number(g[layer][k])) < 1e-6);
+    check(`页面启动后 ${d}/${layer} 与游戏 JSON 一致`, !!ok);
+  }
+}
+
 console.log('');
 console.log(`检查 ${checks} 项，失败 ${failures} 项`);
 process.exit(failures > 0 ? 1 : 0);

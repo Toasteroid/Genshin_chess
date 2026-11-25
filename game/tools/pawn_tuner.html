@@ -60,6 +60,15 @@
     <span class="muted">只在武器层生效</span>
   </div>
 
+  <h2>载入游戏配置（保险）</h2>
+  <input id="loadJsonFile" type="file" accept=".json" style="width:100%;font-size:11px">
+  <textarea id="loadJsonText" spellcheck="false" placeholder="或把 data/units/&lt;id&gt;.json 的内容粘到这里"
+            style="height:64px;margin-top:4px"></textarea>
+  <div class="row" style="cursor:default;gap:6px">
+    <button class="btn mini" id="loadJsonBtn">载入到当前角色</button>
+    <span class="muted">选文件即可，不需要记参数</span>
+  </div>
+
   <h2>方向（每个方向独立保存）</h2>
   <div class="row" style="cursor:default;gap:6px">
     <button class="btn mini dirbtn" data-dir="south">正面</button>
@@ -762,6 +771,72 @@ for (const [key, p] of Object.entries(PRESETS)) {
   p.weapon = WP + (WEAPON_BY_PRESET[key] || "weaponranged/assaultrifle");
 }
 
+// ===== FIT_FROM_GAME BEGIN（由 game/tools/sync_tuner_presets.mjs 从 data/units/*.json 生成，勿手改）=====
+// 为什么要有这一块：调参器 v3 起把每层参数**手抄**在 PRESETS 里，只抄了 south，
+// east/north 一直是默认值 —— 于是打开网页看到的和游戏里跑的不是同一套（用户 2026-11-24 报「图层被弄乱」）。
+// 现在以游戏 JSON 为唯一真相：生成脚本写入这里，调参器启动时覆盖 PRESETS。
+const FIT_FROM_GAME = {
+  "vodyanitsa": {
+    "south": {
+      "apparel": {
+        "dx": 0.0065,
+        "dy": -0.0962,
+        "sx": 1.4664,
+        "sy": 1.4709
+      },
+      "hair": {
+        "dx": -0.0107,
+        "dy": -0.1253,
+        "sx": 1.2381,
+        "sy": 1.1975
+      }
+    },
+    "east": {
+      "apparel": {
+        "dx": -0.0856,
+        "dy": -0.1429,
+        "sx": 1.6197,
+        "sy": 1.1898
+      },
+      "hair": {
+        "dx": -0.1916,
+        "dy": -0.051,
+        "sx": 1.868,
+        "sy": 1.471
+      }
+    },
+    "north": {
+      "apparel": {
+        "dx": 0.0082,
+        "dy": -0.0525,
+        "sx": 1.3221,
+        "sy": 1.2925
+      },
+      "hair": {
+        "dx": -0.002,
+        "dy": -0.0256,
+        "sx": 1.8034,
+        "sy": 1.5864
+      }
+    }
+  }
+};
+const HEAD_SCALE_FROM_GAME = {
+  "vodyanitsa": 0.6
+};
+const WEAPON_FIT_FROM_GAME = {};
+// ===== FIT_FROM_GAME END =====
+
+for (const [key, fit] of Object.entries(FIT_FROM_GAME)) {
+  if (PRESETS[key]) PRESETS[key].fit = JSON.parse(JSON.stringify(fit));
+}
+for (const [key, hs] of Object.entries(HEAD_SCALE_FROM_GAME)) {
+  if (PRESETS[key]) PRESETS[key].head_scale = hs;
+}
+for (const [key, wf] of Object.entries(WEAPON_FIT_FROM_GAME)) {
+  if (PRESETS[key]) PRESETS[key].weapon_fit = JSON.parse(JSON.stringify(wf));
+}
+
 const CELL = 32, MAX_W = 1.0, MAX_H = 1.6;
 // 侧视不限宽（只有正/背 ≤1 格）—— 与游戏 PawnSprite 的 SIDE_MAX_WIDTH_CELLS 一致
 const SIDE_MAX_W = 3.0;
@@ -1448,6 +1523,44 @@ document.getElementById("copyWeaponBtn").addEventListener("click", () => {
     dst.dx = src.dx; dst.dy = src.dy; dst.sx = src.sx; dst.sy = src.sy; dst.rot = src.rot;
   }
   draw();
+});
+
+// ---------------------------------------------------------------- 载入游戏配置
+// 目的：调参器打开时看到的必须==游戏里跑的。除了开机时用 FIT_FROM_GAME 覆盖之外，
+// 还可以直接选 data/units/<id>.json 载入（防止「记不住上次参数」）。
+function toRel(p) { return String(p || "").replace(/^res:\/\//, "../"); }
+
+function applyUnitJson(cfg) {
+  const p = PRESETS[currentPreset];
+  const pawn = (cfg && cfg.pawn) || {};
+  for (const k of ["body", "head", "apparel", "hair", "headgear"]) {
+    if (pawn[k] !== undefined) p.bases[k] = toRel(pawn[k]);
+  }
+  if (pawn.head_scale !== undefined) p.head_scale = pawn.head_scale;
+  p.fit = pawn.layer_fit || {};
+  if (pawn.weapon) p.weapon = toRel(pawn.weapon);
+  p.weapon_fit = pawn.weapon_fit || {};
+  applyPreset(currentPreset);
+  const dirCount = Object.keys(p.fit).length;
+  document.getElementById("readout").innerHTML =
+    "已载入 " + currentPreset + " 的配置：" + dirCount + " 个方向有 layer_fit";
+}
+
+document.getElementById("loadJsonFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { applyUnitJson(JSON.parse(String(reader.result))); }
+    catch (err) { document.getElementById("readout").textContent = "JSON 解析失败：" + err.message; }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("loadJsonBtn").addEventListener("click", () => {
+  const raw = document.getElementById("loadJsonText").value;
+  try { applyUnitJson(JSON.parse(raw)); }
+  catch (err) { document.getElementById("readout").textContent = "JSON 解析失败：" + err.message; }
 });
 
 weaponSel.addEventListener("change", (e) => {
