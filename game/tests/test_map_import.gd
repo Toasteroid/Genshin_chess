@@ -1,0 +1,145 @@
+extends SceneTree
+## M-36：地图导入契约测试（纯逻辑，headless）。
+## 守的是「生成的 JSON 能被 Godot 正确读成 GridState」以及「坏数据不会静默通过」。
+const SAMPLE: String = "res://data/mapgen/sample_map.json"
+const DEMO_DIR: String = "res://data/mapgen/demo10"
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 地图导入契约（M-36）===")
+	_test_sample()
+	_test_demos()
+	_test_bad_data()
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _test_sample() -> void:
+	var data: MapData = MapData.from_json(SAMPLE)
+	_check("示例地图解析干净（%s）" % ", ".join(data.errors), data.is_clean())
+	_check("尺寸 220×180（实际 %d×%d）" % [data.width, data.height], data.width == 220 and data.height == 180)
+	_check("地形 palette 非空", data.palette_of("terrain").size() > 0)
+	var terrain: PackedInt32Array = data.decode_layer("terrain")
+	_check("地形层解码长度 = 宽×高（%d）" % terrain.size(), terrain.size() == data.width * data.height)
+	var started: int = Time.get_ticks_usec()
+	var grid: GridState = MapLoader.load_grid(data)
+	var elapsed_ms: float = (Time.get_ticks_usec() - started) / 1000.0
+	_check("能载入成 GridState", grid != null)
+	_check("载入耗时 < 300ms（%.0fms）" % elapsed_ms, elapsed_ms < 300.0)
+	if grid == null:
+		return
+	_check("GridState 尺寸与数据一致", grid.get_grid_size() == Vector2i(data.width, data.height))
+	# 水域按规格（地基层全部 OPEN）——记录当前口径
+	var water_kind: int = grid.get_cell_kind(Vector2i(0, 0))
+	_check("左上角是水域或地形（kind=%d）" % water_kind, water_kind >= 0 and water_kind <= 3)
+	# 树只标 1 格
+	var trees: PackedInt32Array = data.decode_layer("trees")
+	var tree_cells: int = 0
+	var tree_kinds: int = 0
+	for index: int in trees.size():
+		if trees[index] < 0:
+			continue
+		tree_cells += 1
+		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+		if grid.get_cell_kind(cell) == CellKind.Type.IMPASSABLE_COVER:
+			tree_kinds += 1
+	_check("树格数量 = %d，全部为全身掩体（%d）" % [tree_cells, tree_kinds],
+		tree_cells > 0 and tree_kinds == tree_cells)
+
+
+func _test_demos() -> void:
+	var dir: DirAccess = DirAccess.open(DEMO_DIR)
+	if dir == null:
+		_check("demo10 目录存在", false)
+		return
+	dir.list_dir_begin()
+	var names: Array[String] = []
+	var name: String = dir.get_next()
+	while name != "":
+		if name.ends_with(".json") and name != "manifest.json":
+			names.append(name)
+		name = dir.get_next()
+	dir.list_dir_end()
+	names.sort()
+	_check("demo10 有 10 张地图（实际 %d）" % names.size(), names.size() == 10)
+	var dirty: Array[String] = []
+	var bad_size: Array[String] = []
+	var bad_trees: Array[String] = []
+	var bad_water: Array[String] = []
+	for file_name: String in names:
+		var data: MapData = MapData.from_json(DEMO_DIR.path_join(file_name))
+		if not data.is_clean():
+			dirty.append(file_name + ":" + ", ".join(data.errors))
+			continue
+		var grid: GridState = MapLoader.load_grid(data)
+		if grid == null or grid.get_grid_size() != Vector2i(data.width, data.height):
+			bad_size.append(file_name)
+			continue
+		var trees: PackedInt32Array = data.decode_layer("trees")
+		for index: int in trees.size():
+			if trees[index] < 0:
+				continue
+			var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+			if grid.get_cell_kind(cell) != CellKind.Type.IMPASSABLE_COVER:
+				bad_trees.append(file_name)
+				break
+		# 湖/水区域：水面格不应被树占（生成器已保证），这里再验一次
+		var terrain: PackedInt32Array = data.decode_layer("terrain")
+		var palette: Array = data.palette_of("terrain")
+		for index: int in terrain.size():
+			if terrain[index] < 0:
+				continue
+			var tile: String = str(palette[terrain[index]])
+			if tile.begins_with("water") or tile == "ocean":
+				if trees[index] >= 0:
+					bad_water.append(file_name)
+					break
+	_check("10 张 demo 全部解析干净（脏：%s）" % str(dirty), dirty.is_empty())
+	_check("10 张 demo 的 GridState 尺寸都对（异常：%s）" % str(bad_size), bad_size.is_empty())
+	_check("10 张 demo 的树全是全身掩体（异常：%s）" % str(bad_trees), bad_trees.is_empty())
+	_check("水面没有树（异常：%s）" % str(bad_water), bad_water.is_empty())
+
+
+func _test_bad_data() -> void:
+	# ① 空字典
+	var empty: MapData = MapData.from_dict({})
+	_check("空数据被判定为不干净", not empty.is_clean())
+	_check("空数据不会被静默载入", MapLoader.load_grid(empty) == null)
+	# ② RLE 溢出
+	var overflow: MapData = MapData.from_dict({
+		"id": "bad", "version": 1, "size": [10, 10],
+		"palette": {"terrain": ["soil"]},
+		"layers": {"terrain": [[[9999, 0]]]},
+	})
+	_check("RLE 溢出被记录（%s）" % ", ".join(overflow.errors), not overflow.is_clean())
+	_check("RLE 溢出不会被静默载入", MapLoader.load_grid(overflow) == null)
+	# ③ palette 越界
+	var bad_palette: MapData = MapData.from_dict({
+		"id": "bad2", "version": 1, "size": [20, 20],
+		"palette": {"terrain": ["soil"]},
+		"layers": {"terrain": [[[400, 3]]]},
+	})
+	_check("palette 越界被记录", not bad_palette.is_clean())
+	# ④ 版本不对
+	var wrong_version: MapData = MapData.from_dict({
+		"id": "v9", "version": 9, "size": [30, 30],
+		"palette": {"terrain": ["soil"]},
+		"layers": {"terrain": [[[900, 0]]]},
+	})
+	_check("不支持的版本被拒绝", not wrong_version.is_clean())
+	# ⑤ 文件不存在
+	var missing: MapData = MapData.from_json("res://data/mapgen/__nope__.json")
+	_check("缺失文件被记录", not missing.is_clean())
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  [FAIL] " + label)

@@ -695,7 +695,17 @@ export function generateMap(spec) {
  */
 export function exportMap(map, meta = {}) {
   const { width, height } = map;
-  const palettes = { terrain: [], grass: ["grassa"], trees: ["treeoak"], debris: ["debrisstone_a", "debrisstone_b", "debrisstone_c"] };
+  // 非地形层直接存 res:// 路径：渲染端 load() 即可，避免「名字 → 文件」的二次猜测
+  const palettes = {
+    terrain: [],
+    grass: ["res://assets/ui/plant/grass/grassa.png"],
+    trees: ["res://assets/ui/plant/treeoak/treeoaka.png"],
+    debris: [
+      "res://assets/ui/debris/debrisstone_a.png",
+      "res://assets/ui/debris/debrisstone_b.png",
+      "res://assets/ui/debris/debrisstone_c.png",
+    ],
+  };
   const terrainIndex = new Map();
   const terrainCells = new Int32Array(width * height).fill(-1);
   for (let i = 0; i < terrainCells.length; i++) {

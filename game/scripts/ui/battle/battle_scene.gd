@@ -26,6 +26,9 @@ extends Node2D
 ## 关卡 id（`data/battles/<id>.json`）。**生产入口用它**：剧情/选关只需要给一个 id。
 ## 留空则退回 `scenario_path`（测试与调试用）。
 @export var level_id: String = ""
+## 大地图入口（P3）：非空则用地图 JSON 建棋盘，隐藏内置 TileMapLayer；
+## 为空则保持旧路径（16×10 手绘图），旧关卡行为不变（C-2）。
+@export var map_path: String = ""
 @export_file("*.json") var scenario_path: String = "res://data/battles/skirmish_3v3_arena.json"
 @export var player_color: Color = Color(0.35, 0.62, 0.95)
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
@@ -111,6 +114,30 @@ var intents: BattleIntents = null
 var undo: BattleUndoController = null
 
 
+## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
+func _build_bigmap_grid() -> GridState:
+	var map_data: MapData = MapData.from_json(map_path)
+	if not map_data.is_clean():
+		push_error("BattleScene: 地图数据有误 %s：%s" % [map_path, ", ".join(map_data.errors)])
+		return null
+	# 旧的内置手绘层收起（不删除：回滚/对比时还在）
+	for layer: TileMapLayer in [terrain, props_wall, props_furniture, props_plant]:
+		if layer != null:
+			layer.visible = false
+	var map_root: Node2D = get_node_or_null(^"MapRoot") as Node2D
+	if map_root == null:
+		push_error("BattleScene: 缺少 MapRoot 节点（battle.tscn）")
+		return null
+	var view: MapView = MapView.new()
+	view.name = "MapView"
+	map_root.add_child(view)
+	if not view.build(map_data):
+		push_error("BattleScene: 地图渲染失败 %s：%s" % [map_path, ", ".join(view.errors)])
+		return null
+	print("[大地图] %s（%s）" % [map_data.summary(), map_path])
+	return MapLoader.load_grid(map_data)
+
+
 func _ready() -> void:
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
@@ -134,8 +161,12 @@ func _ready() -> void:
 	hud.build_all(_on_skill_pressed, _on_undo_pressed)
 	_adopt_hud()
 
-	# ① 棋盘：地表层 + 三层物件一次性读成 GridState（类型与占格来自 asset_declarations.json）
-	grid = TileMapBoardBuilder.build_layers([terrain, props_wall, props_furniture, props_plant])
+	# ① 棋盘：有 map_path 走大地图；否则读内置 TileMapLayer（旧路径不变）
+	if not map_path.is_empty():
+		grid = _build_bigmap_grid()
+	else:
+		# 地表层 + 三层物件一次性读成 GridState（类型与占格来自 asset_declarations.json）
+		grid = TileMapBoardBuilder.build_layers([terrain, props_wall, props_furniture, props_plant])
 	# Hediff 定义表（蹲伏用；数据在 data/hediffs/*.json）
 	hediff_registry = HediffRegistry.new()
 	if not hediff_registry.load_all():

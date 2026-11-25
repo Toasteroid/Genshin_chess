@@ -1,0 +1,156 @@
+class_name MapData
+extends RefCounted
+## 逻辑层：大地图数据（JSON）的**纯解析结果**（任务清单 M-32）。
+##
+## 职责边界：
+##   只认识「尺寸 / 调色板 / 各层 RLE」，不碰 Node、不碰 TileMapLayer、不碰渲染（§8.1）。
+##   校验失败时**收集错误**（validate()），由调用方决定是报错还是拒绝载入 —— 不静默吞掉。
+##
+## 数据格式（v1，见 doc/大地图部分专题/大地图开发任务清单.md §6）：
+##   { id, version, size:[w,h], seed, palette:{layer:[名字...]}, layers:{layer:[[count,value],...] } }
+
+const VALID_LAYERS: Array[String] = ["terrain", "grass", "trees", "debris"]
+
+var id: String = ""
+var version: int = 1
+var width: int = 0
+var height: int = 0
+var seed: int = 0
+## layer -> Array[String]
+var palette: Dictionary = {}
+## layer -> Array（每行是 [count, value] 对）
+var layers: Dictionary = {}
+var options: Dictionary = {}
+## 解析/校验过程中积累的错误（空 = 干净）
+var errors: Array[String] = []
+
+
+static func from_json(path: String) -> MapData:
+	if not FileAccess.file_exists(path):
+		var bad: MapData = MapData.new()
+		bad.errors.append("文件不存在：%s" % path)
+		return bad
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		var bad2: MapData = MapData.new()
+		bad2.errors.append("打不开：%s" % path)
+		return bad2
+	var text: String = file.get_as_text()
+	file.close()
+	var parsed: Variant = JSON.parse_string(text)
+	if parsed is not Dictionary:
+		var bad3: MapData = MapData.new()
+		bad3.errors.append("不是合法 JSON 对象：%s" % path)
+		return bad3
+	return from_dict(parsed as Dictionary)
+
+
+static func from_dict(data: Dictionary) -> MapData:
+	var out: MapData = MapData.new()
+	out.id = str(data.get("id", ""))
+	out.version = int(data.get("version", 1))
+	var size: Array = data.get("size", [])
+	if size.size() != 2:
+		out.errors.append("size 必须是 [宽, 高]")
+	else:
+		out.width = int(size[0])
+		out.height = int(size[1])
+	out.seed = int(data.get("seed", 0))
+	out.options = data.get("options", {}) if data.get("options", {}) is Dictionary else {}
+	var raw_palette: Variant = data.get("palette", {})
+	if raw_palette is Dictionary:
+		for key: Variant in (raw_palette as Dictionary).keys():
+			var names: Array = (raw_palette as Dictionary)[key]
+			var clean: Array[String] = []
+			for entry: Variant in names:
+				clean.append(str(entry))
+			out.palette[str(key)] = clean
+	var raw_layers: Variant = data.get("layers", {})
+	if raw_layers is Dictionary:
+		for key: Variant in (raw_layers as Dictionary).keys():
+			out.layers[str(key)] = (raw_layers as Dictionary)[key]
+	out._validate()
+	return out
+
+
+## 解码某一层为「每格一个 palette 下标（-1 = 空）」的数组。
+## 长度不对会记错误并返回空数组（调用方必须检查 is_empty()）。
+func decode_layer(layer_name: String) -> PackedInt32Array:
+	var rows: Variant = layers.get(layer_name, [])
+	if not (rows is Array):
+		errors.append("层 %s 不是数组" % layer_name)
+		return PackedInt32Array()
+	var total: int = width * height
+	var out: PackedInt32Array = PackedInt32Array()
+	out.resize(total)
+	out.fill(-1)
+	var index: int = 0
+	for row: Variant in (rows as Array):
+		if not (row is Array):
+			errors.append("层 %s 的某一行不是数组" % layer_name)
+			return PackedInt32Array()
+		for pair: Variant in (row as Array):
+			if not (pair is Array) or (pair as Array).size() != 2:
+				errors.append("层 %s 的 RLE 项不是 [数, 值]" % layer_name)
+				return PackedInt32Array()
+			var count: int = int((pair as Array)[0])
+			var value: int = int((pair as Array)[1])
+			if count < 0 or index + count > total:
+				errors.append("层 %s 的 RLE 溢出（index=%d count=%d 总格=%d）" % [layer_name, index, count, total])
+				return PackedInt32Array()
+			for i: int in count:
+				out[index + i] = value
+			index += count
+	if index != total:
+		errors.append("层 %s 解码后格数 %d != %d" % [layer_name, index, total])
+		return PackedInt32Array()
+	return out
+
+
+func palette_of(layer_name: String) -> Array:
+	var names: Variant = palette.get(layer_name, [])
+	return names if names is Array else []
+
+
+func has_layer(layer_name: String) -> bool:
+	return layers.has(layer_name)
+
+
+func _validate() -> void:
+	if width <= 0 or height <= 0:
+		errors.append("尺寸非法：%d×%d" % [width, height])
+	elif width < 20 or height < 20:
+		errors.append("尺寸过小（<20）：%d×%d" % [width, height])
+	if version != 1:
+		errors.append("不支持的版本：%d" % version)
+	for layer_name: String in layers.keys():
+		if not VALID_LAYERS.has(layer_name):
+			errors.append("未知的层：%s" % layer_name)
+	for layer_name: String in VALID_LAYERS:
+		if not layers.has(layer_name):
+			continue
+		var names: Array = palette_of(layer_name)
+		if names.is_empty():
+			errors.append("层 %s 缺少 palette" % layer_name)
+			continue
+		var decoded: PackedInt32Array = decode_layer(layer_name)
+		if decoded.is_empty():
+			continue   # decode_layer 已经记下原因
+		var out_of_range: int = 0
+		for value: int in decoded:
+			if value < -1 or value >= names.size():
+				out_of_range += 1
+		if out_of_range > 0:
+			errors.append("层 %s 有 %d 格引用了越界的 palette 下标" % [layer_name, out_of_range])
+
+
+func is_clean() -> bool:
+	return errors.is_empty()
+
+
+func summary() -> String:
+	var parts: Array[String] = []
+	for layer_name: String in VALID_LAYERS:
+		if layers.has(layer_name):
+			parts.append("%s:%d种" % [layer_name, palette_of(layer_name).size()])
+	return "%s %d×%d seed=%d [%s]" % [id, width, height, seed, ", ".join(parts)]

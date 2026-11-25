@@ -1,0 +1,59 @@
+extends SceneTree
+## M-34 守卫：MapView 把 MapData 铺成 TileMapLayer 的正确性（headless 可跑）。
+## 关键断言：格数对、层类型对、树层用 64 且偏移 -16（格心对齐）、坏数据不静默。
+const SAMPLE: String = "res://data/mapgen/sample_map.json"
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== MapView 守卫（M-34）===")
+	var data: MapData = MapData.from_json(SAMPLE)
+	_check("示例地图解析干净", data.is_clean())
+	var view: MapView = MapView.new()
+	get_root().add_child(view)
+	var ok: bool = view.build(data)
+	_check("build 成功", ok)
+	_check("build 无错误（%s）" % str(view.errors), view.errors.is_empty())
+	_check("铺出 4 个图层", view.get_child_count() == 4)
+	var terrain_cells: int = view.terrain_layer.get_used_cells().size()
+	_check("地形层格数 = 39600（实际 %d）" % terrain_cells, terrain_cells == 39600)
+	var grass_data: PackedInt32Array = data.decode_layer("grass")
+	var grass_expected: int = 0
+	for value: int in grass_data:
+		if value >= 0:
+			grass_expected += 1
+	_check("草层格数与数据一致（%d / %d）" % [view.grass_layer.get_used_cells().size(), grass_expected],
+		view.grass_layer.get_used_cells().size() == grass_expected)
+	var trees_data: PackedInt32Array = data.decode_layer("trees")
+	var trees_expected: int = 0
+	for value: int in trees_data:
+		if value >= 0:
+			trees_expected += 1
+	_check("树层格数与数据一致（%d / %d）" % [view.trees_layer.get_used_cells().size(), trees_expected],
+		view.trees_layer.get_used_cells().size() == trees_expected)
+	_check("地形层 tile_size = 32", view.terrain_layer.tile_set.tile_size == Vector2i(32, 32))
+	_check("树层 tile_size = 64", view.trees_layer.tile_set.tile_size == Vector2i(64, 64))
+	_check("树层偏移 (-16,-16) 让贴图中心落在格心（实际 %s）" % str(view.trees_layer.position),
+		view.trees_layer.position == Vector2(-16, -16))
+	# 坏数据：不存在的地图名 → 不能静默成功
+	var bad: MapData = MapData.from_dict({"id": "x", "version": 1, "size": [30, 30],
+		"palette": {"terrain": ["no_such_tile"]}, "layers": {"terrain": [[[900, 0]]]}})
+	var bad_view: MapView = MapView.new()
+	get_root().add_child(bad_view)
+	var bad_ok: bool = bad_view.build(bad)
+	_check("坏贴图不会被静默忽略（build=%s errors=%d）" % [str(bad_ok), bad_view.errors.size()],
+		not bad_ok and bad_view.errors.size() > 0)
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  [FAIL] " + label)

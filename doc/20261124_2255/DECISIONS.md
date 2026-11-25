@@ -1361,3 +1361,23 @@ B 的探身/开火会触发 A 的监视打击吗？
 `lakeJitter: 0` 仅供「环带规则」单元测试使用。守卫见 `test_mapgen.mjs` 的「湖边界必须抖动」小节：
 补进来/挖掉都 > 0、岸线长度 > 1.15× 多边形、抖动幅度 ≤ 2 格、单一连通、无单格空洞、同 seed 一致、
 不同 seed 有差异、小湖不消失。
+
+### A-62 P3 落地：地图数据 → GridState → TileMapLayer（2026-11-24）
+
+**新增 3 个脚本（依赖方向 ui → core → shared，无反向边）**：
+
+| 文件 | 层 | 职责 |
+|---|---|---|
+| `scripts/core/map_data.gd` | 逻辑 | 解析地图 JSON（尺寸/调色板/各层 RLE）；坏数据**收集 errors**，不静默 |
+| `scripts/core/map_loader.gd` | 逻辑 | `MapData` → `GridState`；贴图名→CellKind 走 `asset_declarations.json`；树只标锚点格 |
+| `scripts/ui/battle/map_view.gd` | 表现 | 铺 4 个 TileMapLayer（Terrain/Grass/Debris 32；Trees 64 + 偏移 -16 使贴图中心落在格心） |
+
+**场景接入（最小改动）**：`battle_scene.gd` 新增 `@export var map_path`，非空时：
+隐藏内置手绘层（不删除）→ `MapData` → `MapLoader` → `GridState`，并挂 `MapView` 到 `battle.tscn` 新增的 `MapRoot` 节点；
+**为空时旧路径逐字不变**（`test_map_contract` 19 项 + 全量 64 套件兜底）。
+
+**实测**：`sample_map.json`（220×180）在真机里 `grid=(220,180)`、地形 39,600 格、草 7,723、树 3,996、碎石 946；
+`MapLoader` 载入 **23ms**（第一版逐格 resolve 是 266ms，改为按 palette 缓存 kind）。截图见 `p3_bigmap_screenshot.png`。
+
+**一个需要用户拍板的口径**：水域三张贴图目前按规格（地基层全 OPEN）处理为 **OPEN**，
+即单位可以走进深水/海洋。若希望深水/海洋不可通行，只需在 `asset_declarations.json` 里加一条规则，代码不用改。

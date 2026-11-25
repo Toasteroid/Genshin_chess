@@ -29,6 +29,7 @@ tile_set = ExtResource("4_2i55d")
 [node name="PropsPlant" type="TileMapLayer" parent="." unique_id=1204060802]
 tile_set = ExtResource("5_s8kfk")
 
+[node name="MapRoot" type="Node2D" parent="." unique_id=1888123401]
 [node name="BoardView" type="Node2D" parent="." unique_id=370821530]
 script = ExtResource("3_boardview")
 

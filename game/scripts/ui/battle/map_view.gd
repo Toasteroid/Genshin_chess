@@ -1,0 +1,102 @@
+class_name MapView
+extends Node2D
+## 表现层：把 `MapData` 铺成 TileMapLayer（任务清单 M-34）。
+##
+## 职责边界：
+##   只负责「怎么画」；格子类型/占格由 MapLoader → GridState 决定，本类**不参与任何规则判定**。
+##   依赖方向：ui → core（只读）。
+##
+## 分层（自下而上）：Terrain(32) → Grass(32) → Debris(32) → Trees(64，格心对齐)。
+## 树是 64×64，但**逻辑只占 1 格**（Q-1）：这里用 tile_size=64 的图层 + position(-16,-16)，
+##   让贴图中心正好落在该格中心，多出来的像素只是视觉溢出，不影响判定。
+
+const CELL: int = 32
+const TREE_CELL: int = 64
+
+var data: MapData = null
+var terrain_layer: TileMapLayer = null
+var grass_layer: TileMapLayer = null
+var debris_layer: TileMapLayer = null
+var trees_layer: TileMapLayer = null
+var errors: Array[String] = []
+
+
+## 铺一张地图。失败返回 false，原因写进 errors 并 push_error（不静默）。
+func build(map_data: MapData) -> bool:
+	if map_data == null or not map_data.is_clean():
+		errors.append("地图数据不干净")
+		push_error("MapView: 地图数据不干净：%s" % str(map_data.errors if map_data != null else []))
+		return false
+	data = map_data
+	terrain_layer = _make_layer("Terrain", CELL, Vector2.ZERO)
+	grass_layer = _make_layer("Grass", CELL, Vector2.ZERO)
+	debris_layer = _make_layer("Debris", CELL, Vector2.ZERO)
+	trees_layer = _make_layer("Trees", TREE_CELL, Vector2(-TREE_CELL / 2.0 + CELL / 2.0, -TREE_CELL / 2.0 + CELL / 2.0))
+	if not _stamp(terrain_layer, "terrain"):
+		return false
+	if not _stamp(grass_layer, "grass"):
+		return false
+	if not _stamp(debris_layer, "debris"):
+		return false
+	if not _stamp(trees_layer, "trees"):
+		return false
+	return true
+
+
+func _make_layer(layer_name: String, tile_size: int, offset: Vector2) -> TileMapLayer:
+	var layer: TileMapLayer = TileMapLayer.new()
+	layer.name = layer_name
+	layer.position = offset
+	var tile_set: TileSet = TileSet.new()
+	tile_set.tile_size = Vector2i(tile_size, tile_size)
+	layer.tile_set = tile_set
+	add_child(layer)
+	return layer
+
+
+## 把某一层的数据铺进对应的 TileMapLayer。
+func _stamp(layer: TileMapLayer, layer_name: String) -> bool:
+	if not data.has_layer(layer_name):
+		return true   # 这一层没数据 = 空层，不算错误
+	var cells: PackedInt32Array = data.decode_layer(layer_name)
+	if cells.is_empty():
+		errors.append("层 %s 解码失败" % layer_name)
+		push_error("MapView: 层 %s 解码失败：%s" % [layer_name, ", ".join(data.errors)])
+		return false
+	var palette: Array = data.palette_of(layer_name)
+	var sources: Array[int] = []
+	sources.resize(palette.size())
+	for value: int in palette.size():
+		var texture_path: String = _texture_path(layer_name, str(palette[value]))
+		var texture: Texture2D = load(texture_path) as Texture2D
+		if texture == null:
+			errors.append("贴图加载失败：%s" % texture_path)
+			push_error("MapView: 贴图加载失败 %s" % texture_path)
+			sources[value] = -1
+			continue
+		sources[value] = _add_source(layer.tile_set, texture)
+	for index: int in cells.size():
+		var value: int = cells[index]
+		if value < 0 or sources[value] < 0:
+			continue
+		layer.set_cell(Vector2i(index % data.width, index / data.width), sources[value], Vector2i.ZERO)
+	return errors.is_empty()
+
+
+## palette 项可能是「贴图名」（地形层，如 soil）或完整 res:// 路径（草/树/碎石层）。
+func _texture_path(layer_name: String, entry: String) -> String:
+	if entry.begins_with("res://"):
+		return entry
+	if layer_name == "terrain":
+		return "res://assets/tiles/%s.png" % entry
+	push_error("MapView: 层 %s 的 palette 项既不是 res:// 也不是地形名：%s" % [layer_name, entry])
+	return entry
+
+
+## 每张纹理压成一个自己的 source（32 或 64 的整图，单 tile）。
+func _add_source(tile_set: TileSet, texture: Texture2D) -> int:
+	var source: TileSetAtlasSource = TileSetAtlasSource.new()
+	source.texture = texture
+	source.texture_region_size = Vector2i(texture.get_width(), texture.get_height())
+	source.create_tile(Vector2i.ZERO)
+	return tile_set.add_source(source)
