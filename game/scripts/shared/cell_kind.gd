@@ -17,17 +17,19 @@ enum Type {
 	PASSABLE_COVER,    ## 可通过掩体：可通行，不挡视线，+20% 闪避
 	IMPASSABLE_COVER,  ## 不可通过掩体：不可通行，挡视线，探身 +40% 闪避
 	BLOCKER,           ## 纯障碍：不可通行，挡视线，无掩体加成
+	DEEP_WATER,        ## 深水/海洋：不可通行，**不挡视线**，无掩体加成（用户 2026-11-24 确认）
 }
 
 
 ## 是否阻断视线。
 static func blocks_los(kind: int) -> bool:
+	# 深水不挡视线：可以隔着河开枪（用户口径：只有「不可通行」，没说挡视线）
 	return kind == Type.IMPASSABLE_COVER or kind == Type.BLOCKER
 
 
 ## 是否阻断移动。
 static func blocks_movement(kind: int) -> bool:
-	return kind == Type.IMPASSABLE_COVER or kind == Type.BLOCKER
+	return kind == Type.IMPASSABLE_COVER or kind == Type.BLOCKER or kind == Type.DEEP_WATER
 
 
 ## 是否属于「掩体」（可提供闪避加成）。
@@ -37,7 +39,7 @@ static func is_cover(kind: int) -> bool:
 
 ## 全部合法取值，供存档校验使用。
 static func is_valid(kind: int) -> bool:
-	return kind >= Type.OPEN and kind <= Type.BLOCKER
+	return kind >= Type.OPEN and kind <= Type.DEEP_WATER
 
 
 ## 由声明表里的 kind 名字（字符串）转成枚举值。

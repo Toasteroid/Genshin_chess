@@ -11,7 +11,7 @@ extends RefCounted
 ##   - 不读文件、不认 Node、不持有状态 —— 表由调用方传进来。
 
 const DEFAULT_PATH: String = "res://data/ui/asset_declarations.json"
-const KIND_NAMES: Array[String] = ["OPEN", "PASSABLE_COVER", "IMPASSABLE_COVER", "BLOCKER"]
+const KIND_NAMES: Array[String] = ["OPEN", "PASSABLE_COVER", "IMPASSABLE_COVER", "BLOCKER", "DEEP_WATER"]
 
 
 static func load_table(path: String = DEFAULT_PATH) -> Dictionary:

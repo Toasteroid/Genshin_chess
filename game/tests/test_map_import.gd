@@ -35,7 +35,33 @@ func _test_sample() -> void:
 	_check("GridState 尺寸与数据一致", grid.get_grid_size() == Vector2i(data.width, data.height))
 	# 水域按规格（地基层全部 OPEN）——记录当前口径
 	var water_kind: int = grid.get_cell_kind(Vector2i(0, 0))
-	_check("左上角是水域或地形（kind=%d）" % water_kind, water_kind >= 0 and water_kind <= 3)
+	_check("左上角 kind 合法（%d）" % water_kind, CellKind.is_valid(water_kind))
+	# 水域口径（用户 2026-11-24）：只有浅水可通行，深水/海洋不可通行、但不挡视线
+	var terrain_palette: Array = data.palette_of("terrain")
+	var terrain_cells: PackedInt32Array = data.decode_layer("terrain")
+	var shallow_cells: int = 0
+	var deep_blocks_move: int = 0
+	var deep_blocks_los: int = 0
+	var deep_total: int = 0
+	for index: int in terrain_cells.size():
+		if terrain_cells[index] < 0:
+			continue
+		var tile: String = str(terrain_palette[terrain_cells[index]])
+		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+		if tile == "watershallowramp":
+			shallow_cells += 1
+			if not grid.is_terrain_walkable(cell):
+				deep_blocks_move += 1000000   # 浅水必须可走
+		elif tile == "waterdeepramp" or tile == "ocean":
+			deep_total += 1
+			if grid.is_terrain_walkable(cell):
+				deep_blocks_move += 1
+			if grid.is_los_blocking(cell):
+				deep_blocks_los += 1
+	_check("地图里有浅水格（%d）" % shallow_cells, shallow_cells > 0)
+	_check("地图里有深水/海洋格（%d）" % deep_total, deep_total > 0)
+	_check("浅水可通行、深水/海洋不可通行（违例 %d）" % (deep_blocks_move % 1000000), deep_blocks_move % 1000000 == 0)
+	_check("深水/海洋**不挡视线**（挡视线的格数 %d）" % deep_blocks_los, deep_blocks_los == 0)
 	# 树只标 1 格
 	var trees: PackedInt32Array = data.decode_layer("trees")
 	var tree_cells: int = 0

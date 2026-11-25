@@ -105,6 +105,30 @@
       "_why": "用户：furniture 家具类，全部为半身掩体。已按方案 B 切成 32×32 小块（<原名>_r行c列.png），每块 1×1；原物件的整体尺寸记在 sliced_objects 里。"
     },
     {
+      "id": "water_shallow",
+      "match": "res://assets/tiles/watershallowramp.png",
+      "category": "ground",
+      "kind": "OPEN",
+      "footprint": "single",
+      "_why": "用户 2026-11-24：只有浅水可通行（浅水=可走的地面）。"
+    },
+    {
+      "id": "water_deep",
+      "match": "res://assets/tiles/waterdeepramp.png",
+      "category": "ground",
+      "kind": "DEEP_WATER",
+      "footprint": "single",
+      "_why": "用户 2026-11-24：深水不可通行，但不挡视线（隔着河可以开枪）。"
+    },
+    {
+      "id": "water_ocean",
+      "match": "res://assets/tiles/ocean.png",
+      "category": "ground",
+      "kind": "DEEP_WATER",
+      "footprint": "single",
+      "_why": "用户 2026-11-24：海洋不可通行，但不挡视线。"
+    },
+    {
       "id": "ground",
       "match": "res://assets/tiles/*.png",
       "category": "ground",
