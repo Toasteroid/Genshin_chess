@@ -1,0 +1,55 @@
+
+action.png
+size: 471,74
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bq_000
+  rotate: true
+  xy: 2, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
+bq_001
+  rotate: true
+  xy: 69, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
+bq_002
+  rotate: true
+  xy: 136, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
+bq_003
+  rotate: true
+  xy: 203, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
+bq_004
+  rotate: true
+  xy: 270, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
+bq_005
+  rotate: true
+  xy: 337, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
+bq_006
+  rotate: true
+  xy: 404, 2
+  size: 70, 65
+  orig: 70, 65
+  offset: 0, 0
+  index: -1
