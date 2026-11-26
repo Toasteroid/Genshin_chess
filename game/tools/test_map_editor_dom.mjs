@@ -462,6 +462,8 @@ const loaded = await evaluate('window.__editor.loadPreset("fairy_village")');
 check('载入妖精村底图成功', loaded.ok === true);
 const loadedSize = await evaluate('[window.__editor.doc.width, window.__editor.doc.height]');
 check('载入后尺寸 115×90（' + loadedSize.join('×') + '）', loadedSize[0] === 115 && loadedSize[1] === 90);
+const terrainStats = await evaluate('(function(){var g=window.__editor.getGenerated(); if(!g) return {g:false}; var n=0; for (var i=0;i<g.terrainNames.length;i++) if (g.terrainNames[i]) n++; return {g:true, n:n, sample:g.terrainNames.slice(0,6)};})()');
+check('载入后地形非空（' + JSON.stringify(terrainStats) + '）', terrainStats.g === true && terrainStats.n > 10000);
 
 
 // ---------------- 波次添加器 ----------------

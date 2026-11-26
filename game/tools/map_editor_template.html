@@ -476,6 +476,9 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     if (tileImages.has(assetPath)) return tileImages.get(assetPath);
     const img = new Image();
     img.src = '../' + assetPath;
+    // 贴图是异步加载的：加载完必须重绘，否则导入后只画到一次空图 → 看起来是「空地图」
+    img.onload = () => draw();
+    img.onerror = () => console.warn('地图编辑器：贴图加载失败 ' + img.src);
     tileImages.set(assetPath, img);
     return img;
   }
@@ -495,6 +498,14 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     const W = Number(json.size[0]), H = Number(json.size[1]);
     const result = doc.importMap(json, (id) => lookup.get(id));
     if (!result.ok) return result;
+    // 先重置画笔层：resetPainting 会把 generated 置空，晚于赋值就会把刚导入的背景清掉
+    resetPainting(W, H);
+    paint.fill(-1);
+    lakeCells.clear();
+    const widthInput = document.getElementById('inW');
+    const heightInput = document.getElementById('inH');
+    if (widthInput) widthInput.value = W;
+    if (heightInput) heightInput.value = H;
     if (json.layers && json.palette) {
       const terrain = MapGen.rleDecode(W, H, json.layers.terrain || []);
       const palette = json.palette.terrain || [];
@@ -518,9 +529,6 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     } else {
       generated = null;
     }
-    resetPainting(W, H);
-    paint.fill(-1);
-    lakeCells.clear();
     return result;
   }
 
