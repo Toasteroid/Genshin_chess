@@ -384,14 +384,14 @@ check('右键点（不拖动）删除家具（' + rightClickDelete.before + ' �
 
 // ---------------- 出生格与单位关联 ----------------
 const rosterInfo = await evaluate('window.__editor.roster.length');
-check('名册有 6 个单位', rosterInfo === 6);
+check('名册有 11 个单位（7 名角色 + 4 个占位敌人）', rosterInfo === 11);
 
 const spawnTest = await evaluate([
   '(function () {',
   '  var ed = window.__editor;',
   '  var canvas = document.getElementById("canvas");',
   '  var r = canvas.getBoundingClientRect();',
-  '  ed.setSpawnConfig("layla", "PLAYER");',
+  '  ed.setSpawnConfig("layla");',
   '  var px = r.left + (20 * 32 + 16), py = r.top + (20 * 32 + 16);',
   '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px, clientY: py }));',
   '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px, clientY: py }));',
@@ -402,7 +402,7 @@ const spawnTest = await evaluate([
   '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px2, clientY: py2 }));',
   '  var afterDup = ed.getSpawns();',
   '  // 敌方单位放一个',
-  '  ed.setSpawnConfig("vesna", "ENEMY");',
+  '  ed.setSpawnFaction("enemy");\n  ed.setSpawnConfig("vesna");',
   '  var px3 = r.left + (40 * 32 + 16), py3 = r.top + (10 * 32 + 16);',
   '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px3, clientY: py3 }));',
   '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px3, clientY: py3 }));',
@@ -412,11 +412,12 @@ const spawnTest = await evaluate([
 ].join('\n'));
 check('点画布放下了 1 个出生格', spawnTest.first.length >= 1);
 check('同一单位重复放置被拒（数量 ' + spawnTest.afterDup + '）', spawnTest.afterDup === spawnTest.first.length);
-check('敌方出生格也能放', spawnTest.finalSpawns.some((s) => s.side === 'ENEMY' && s.config === 'vesna'));
+check('可以放敌方阵营的出生格（' + JSON.stringify(spawnTest.finalSpawns) + '）', spawnTest.finalSpawns.some((s) => s.faction === 'enemy' && s.config === 'vesna'));
 
 const mapWithSpawns = JSON.parse(await evaluate('window.__editor.exportMapJson()'));
 check('导出地图 JSON 带 spawns', Array.isArray(mapWithSpawns.spawns) && mapWithSpawns.spawns.length >= 2);
 check('spawns 含单位与格坐标', typeof mapWithSpawns.spawns[0].config === 'string' && Array.isArray(mapWithSpawns.spawns[0].cell));
+check('spawns 带阵营 faction', mapWithSpawns.spawns.every((s) => typeof s.faction === 'string' && s.faction.length > 0));
 
 const levelJson = JSON.parse(await evaluate('window.__editor.exportLevelJson()'));
 check('导出关卡 JSON 有 units 与 grid_size', Array.isArray(levelJson.units) && Array.isArray(levelJson.grid_size));
@@ -448,10 +449,19 @@ check('导入后出生格恢复（' + imported.spawns + '）', imported.spawns =
 const rosterMeta = await evaluate('({ source: window.__editor.rosterSource(), count: window.__editor.roster.length, text: document.getElementById("rosterSource").textContent })');
 check('名册来源是 live 或 baked（实际 ' + rosterMeta.source + '）', rosterMeta.source === 'live' || rosterMeta.source === 'baked');
 check('界面明确了名册来源（' + rosterMeta.text + '）', String(rosterMeta.text).indexOf('名册来源') >= 0);
-check('名册 6 个单位', rosterMeta.count === 6);
+check('名册 11 个单位', rosterMeta.count === 11);
 
 const reloaded = await evaluate('window.__editor.reloadRoster()');
 check('点「重新读取名册」不报错（返回 ' + reloaded + '）', reloaded === true || reloaded === false);
+
+
+// ---------------- 载入底图（data/maps 预置） ----------------
+const presets = await evaluate('window.__editor.presets()');
+check('预置里有 fairy_village', presets.includes('fairy_village'));
+const loaded = await evaluate('window.__editor.loadPreset("fairy_village")');
+check('载入妖精村底图成功', loaded.ok === true);
+const loadedSize = await evaluate('[window.__editor.doc.width, window.__editor.doc.height]');
+check('载入后尺寸 115×90（' + loadedSize.join('×') + '）', loadedSize[0] === 115 && loadedSize[1] === 90);
 
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');

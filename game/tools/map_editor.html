@@ -79,6 +79,7 @@
       <span style="color:#8fa0b8">×</span>
       <input id="inH" type="number" value="40" min="20" max="275">
       <button id="btnResize">应用尺寸</button>
+      <select id="presetMap" title="载入 data/maps 下的底图" style="max-width:160px;"><option value="">载入底图</option></select>
       <span class="sep"></span>
       <button id="btnUndo">撤销</button>
       <button id="btnRedo">重做</button>
@@ -97,6 +98,11 @@
         <button id="toolLake">湖</button>
         <button id="toolErase">橡皮</button>
         <button id="toolSpawn">出生格</button>
+        <span style="font-size:11px;color:#8fa0b8;">放置阵营</span>
+        <button id="factionAlly" class="faction on">盟友</button>
+        <button id="factionEnemy" class="faction">敌人</button>
+        <button id="factionNeutral" class="faction">第三方中立</button>
+        <button id="factionHostile" class="faction">第三方敌对</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -5385,60 +5391,924 @@ const UNIT_ROSTER_BAKED = {
   "version": 1,
   "units": [
     {
-      "config": "layla",
+      "_comment": "特殊 NPC：妖精村关卡首次登场自动加入，不需要玩家选择；满足条件后进入可选名单（条件待定）。",
+      "id": "alyosha",
+      "name": "阿廖莎·林德贝克五世",
+      "side_hint": "player",
+      "role": "strike",
+      "avatar": "Alyosha-strike",
+      "element": "cryo",
+      "npc": {
+        "auto_join_levels": [
+          "fairy_village_01"
+        ],
+        "selectable_after": null,
+        "_note": "auto_join_levels：这些关卡里不经过选人界面、由系统直接放入队伍。selectable_after 为解锁条件，待剧情定。"
+      },
+      "level1": {
+        "HP": 4,
+        "SPEED": 6,
+        "SHOOT": 0.88,
+        "STRIKE": 0.35,
+        "WILL": 79,
+        "MOTIVE": 114
+      },
+      "level2": {
+        "DEF": 1,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "skills": [
+        {
+          "id": "alyosha_aim",
+          "name": "精确瞄准·I",
+          "kind": "active",
+          "cd": 6,
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill1.png",
+          "description": "远程命中率最终 +30%，持续自身 3 回合（Hediff SHOOT+0.30）。",
+          "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。"
+        },
+        {
+          "id": "alyosha_terrain",
+          "name": "地形战术",
+          "kind": "active",
+          "cd": 3,
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill2.png",
+          "effect": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2",
+          "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格，每格扣 2 HP；飞出第 6 格淡出。自身在场时敌人失衡移动按距离 200% 扣血。",
+          "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。"
+        },
+        {
+          "id": "alyosha_high_ground",
+          "name": "居高临下",
+          "kind": "active",
+          "cd": 6,
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill3.png",
+          "effect": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3",
+          "description": "立刻起飞（3 次开火后落地）：地面敌人对自身最终命中 -50%、不受掩体保护；可无视 LoS 攻击掩体后单位且不计其掩体闪避。",
+          "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。"
+        }
+      ],
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+        "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+        "hair": "res://assets/ui/pawns/preset/hairs/curly",
+        "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_male",
+        "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+        "tints": {
+          "hair": "#6B4A2F",
+          "apparel": "#7A5B3A",
+          "head": "#F1D9C6",
+          "body": "#F1D9C6"
+        },
+        "_tints_comment": "白模染色（用户 2026-11-25 同意默认值）：头发棕、衣服棕、头/身肉色偏白。",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "沿用 Layla 的武器参数（非 AI 角色统一）。",
+        "weapon_below_dirs": [
+          "north"
+        ]
+      },
+      "name_en": "Alyosha Lindbeck V",
+      "config": "alyosha",
+      "side": "PLAYER",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/alyosha.json"
+    },
+    {
+      "_comment": "单位配置：Layla。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "layla",
       "name": "Layla",
-      "avatar": "Layla-shield",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
       "role": "shield",
+      "avatar": "Layla-shield",
+      "_pawn_comment": "UI-17 棋盘小人 5 层（底→顶）：通用身体 + 通用头部 + 角色衣物/头发/头冠。通用层后缀 front/side/back，角色层后缀 south/east/north；西向由东向翻转。头冠可缺。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/layla_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/layla",
+        "headgear": "res://assets/ui/pawns/game_char_headgear/laylaheadgear",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
+      },
+      "level1": {
+        "HP": 16,
+        "SPEED": 4,
+        "SHOOT": 0.82,
+        "STRIKE": 0.78,
+        "WILL": 45,
+        "MOTIVE": 82
+      },
+      "level2": {
+        "DEF": 12,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "equipment": {
+        "main": "bow_01",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "config": "layla",
       "side": "PLAYER",
       "main_weapon": "bow_01",
       "unit_id": 1,
       "file": "data/units/layla.json"
     },
     {
-      "config": "linnea",
+      "_comment": "单位配置：Linnea。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "linnea",
       "name": "Linnea",
-      "avatar": "Linnea-support",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
       "role": "support",
+      "avatar": "Linnea-support",
+      "level1": {
+        "HP": 12,
+        "SPEED": 5,
+        "SHOOT": 0.87,
+        "STRIKE": 0.91,
+        "WILL": 38,
+        "MOTIVE": 135
+      },
+      "level2": {
+        "DEF": 6,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/linnea_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/linnea",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
+      },
+      "equipment": {
+        "main": "burst_rifle",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "config": "linnea",
       "side": "PLAYER",
       "main_weapon": "burst_rifle",
       "unit_id": 2,
       "file": "data/units/linnea.json"
     },
     {
-      "config": "sandrone",
+      "_comment": "单位配置：Sandrone。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "sandrone",
       "name": "Sandrone",
-      "avatar": "Sandrone-strike",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
       "role": "strike",
+      "avatar": "Sandrone-strike",
+      "level1": {
+        "HP": 13,
+        "SPEED": 5,
+        "SHOOT": 0.94,
+        "STRIKE": 0.98,
+        "WILL": 40,
+        "MOTIVE": 130
+      },
+      "level2": {
+        "DEF": 11,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/sandrone_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/sandrone",
+        "headgear": "res://assets/ui/pawns/game_char_headgear/sandroneheadgear",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
+      },
+      "equipment": {
+        "main": "sword_01",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "config": "sandrone",
       "side": "PLAYER",
       "main_weapon": "sword_01",
       "unit_id": 3,
       "file": "data/units/sandrone.json"
     },
     {
-      "config": "nicole",
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_captain",
+      "name": "第七近卫军队长",
+      "side_hint": "enemy",
+      "role": "elite",
+      "avatar": "",
+      "rank": "Elite",
+      "weapon_hint": "sword_01",
+      "level1": {
+        "HP": 14,
+        "SPEED": 6,
+        "SHOOT": 0.5,
+        "STRIKE": 0.7,
+        "WILL": 70,
+        "MOTIVE": 115
+      },
+      "level2": {
+        "DEF": 3,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_captain",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_captain.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_arsonist",
+      "name": "第七近卫军纵火者",
+      "side_hint": "enemy",
+      "role": "elite",
+      "avatar": "",
+      "rank": "Elite",
+      "weapon_hint": "burst_rifle",
+      "level1": {
+        "HP": 10,
+        "SPEED": 5,
+        "SHOOT": 0.65,
+        "STRIKE": 0.35,
+        "WILL": 60,
+        "MOTIVE": 105
+      },
+      "level2": {
+        "DEF": 2,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_arsonist",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_arsonist.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_line_infantry",
+      "name": "愚人众线列军",
+      "side_hint": "enemy",
+      "role": "strike",
+      "avatar": "",
+      "rank": "Normal",
+      "weapon_hint": "burst_rifle",
+      "level1": {
+        "HP": 6,
+        "SPEED": 5,
+        "SHOOT": 0.55,
+        "STRIKE": 0.3,
+        "WILL": 40,
+        "MOTIVE": 100
+      },
+      "level2": {
+        "DEF": 2,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_line_infantry",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_line_infantry.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_guerrilla",
+      "name": "愚人众游击兵",
+      "side_hint": "enemy",
+      "role": "strike",
+      "avatar": "",
+      "rank": "Normal",
+      "weapon_hint": "sword_01",
+      "level1": {
+        "HP": 7,
+        "SPEED": 6,
+        "SHOOT": 0.4,
+        "STRIKE": 0.6,
+        "WILL": 45,
+        "MOTIVE": 110
+      },
+      "level2": {
+        "DEF": 1,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_guerrilla",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_guerrilla.json"
+    },
+    {
+      "_comment": "单位配置：Nicole。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "nicole",
       "name": "Nicole",
-      "avatar": "Nicole-shield",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
       "role": "shield",
+      "avatar": "Nicole-shield",
+      "level1": {
+        "HP": 15,
+        "SPEED": 4,
+        "SHOOT": 0.71,
+        "STRIKE": 0.78,
+        "WILL": 45,
+        "MOTIVE": 83
+      },
+      "level2": {
+        "DEF": 14,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/nicole_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/nicole",
+        "headgear": "res://assets/ui/pawns/game_char_headgear/nicoleheadgear",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
+      },
+      "equipment": {
+        "main": "bow_01",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "config": "nicole",
       "side": "ENEMY",
       "main_weapon": "bow_01",
       "unit_id": 11,
       "file": "data/units/nicole.json"
     },
     {
-      "config": "vesna",
+      "_comment": "单位配置：Vesna。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "vesna",
       "name": "Vesna",
-      "avatar": "Vesna-strike",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
       "role": "strike",
+      "avatar": "Vesna-strike",
+      "level1": {
+        "HP": 16,
+        "SPEED": 7,
+        "SHOOT": 0.85,
+        "STRIKE": 0.81,
+        "WILL": 99,
+        "MOTIVE": 151
+      },
+      "level2": {
+        "DEF": 8,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/vesna_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/vesna",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
+      },
+      "equipment": {
+        "main": "sniper_01",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。",
+      "element": "anemo",
+      "skills": [
+        {
+          "id": "vesna_takeoff",
+          "name": "起飞",
+          "kind": "passive",
+          "cd": "PASSIVE",
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/Vesna/skill1.png",
+          "effect": "res://assets/ui/char_skill_assets/Vesna/Vesna_skill1",
+          "description": "进入战斗后飞行：地面敌人对自己攻击时最终命中率 -50%，但自身不受掩体保护。",
+          "quote": "她是苍穹的骑士，也是飞行的春天。"
+        },
+        {
+          "id": "vesna_iron_will",
+          "name": "意志如钢",
+          "kind": "passive",
+          "cd": "PASSIVE",
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/Vesna/skill2.png",
+          "description": "免疫控制效果（晕眩/控制）；免疫时头上弹出 NO EFFECT。",
+          "quote": "她已经沉默了太久，没有什么能够说服她了。"
+        },
+        {
+          "id": "vesna_winter_wind",
+          "name": "冬之凯风",
+          "kind": "passive",
+          "cd": "PASSIVE",
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/Vesna/skill3.png",
+          "description": "入场激活；自身行动前若有 1 名冰元素与 1 名风元素友方连续行动（等待不算行动）则再次激活，伤害 +4 后消耗。",
+          "quote": "她具有冬契军的严寒，也具有风仙一族的高贵。她同时属于二者……"
+        }
+      ],
+      "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
+      "name_en": "Vesna",
+      "config": "vesna",
       "side": "ENEMY",
       "main_weapon": "sniper_01",
       "unit_id": 12,
       "file": "data/units/vesna.json"
     },
     {
-      "config": "vodyanitsa",
+      "_comment": "单位配置：Vodyanitsa。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "vodyanitsa",
       "name": "Vodyanitsa",
-      "avatar": "Vodyanitsa-support",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
       "role": "support",
+      "avatar": "Vodyanitsa-support",
+      "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的图层（256×256 PNG，内容高按 Layla 归一：衣物 137、头发 139）。没有头冠。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_thin",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/vodyanitsa_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
+        "head_scale": 0.6,
+        "_layer_order_comment": "她的头发要压在裙子外面（Layla 是兜帽压头发，顺序相反）。",
+        "layer_order": [
+          "body",
+          "head",
+          "apparel",
+          "hair",
+          "headgear"
+        ],
+        "_layer_fit_comment": "用户在调参器里逐方向摆定（2026-11-23 导出，三个方向各一套）。dx/dy = 占画布比例，sx/sy = 拉伸比例。",
+        "layer_fit": {
+          "south": {
+            "apparel": {
+              "dx": 0.0065,
+              "dy": -0.0962,
+              "sx": 1.4664,
+              "sy": 1.4709
+            },
+            "hair": {
+              "dx": -0.0107,
+              "dy": -0.1253,
+              "sx": 1.2381,
+              "sy": 1.1975
+            }
+          },
+          "east": {
+            "apparel": {
+              "dx": -0.0856,
+              "dy": -0.1429,
+              "sx": 1.6197,
+              "sy": 1.1898
+            },
+            "hair": {
+              "dx": -0.1916,
+              "dy": -0.051,
+              "sx": 1.868,
+              "sy": 1.471
+            }
+          },
+          "north": {
+            "apparel": {
+              "dx": 0.0082,
+              "dy": -0.0525,
+              "sx": 1.3221,
+              "sy": 1.2925
+            },
+            "hair": {
+              "dx": -0.002,
+              "dy": -0.0256,
+              "sx": 1.8034,
+              "sy": 1.5864
+            }
+          }
+        },
+        "weapon_fit": {
+          "south": {
+            "dx": 0.0939,
+            "dy": 0.2236,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.5
+          },
+          "east": {
+            "dx": 0.113,
+            "dy": 0.0314,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 0.2
+          },
+          "north": {
+            "dx": -0.0429,
+            "dy": 0.0995,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 53.6
+          }
+        },
+        "_weapon_fit_comment": "用户在调参器里逐方向摆定（2026-11-24 导出）。锚定头部内容框下巴中点；rot = 斜放角度。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器被身体挡住，应画在**最下层**；正面/侧面画在最上层（用户 2026-11-24 要求）。"
+      },
+      "level1": {
+        "HP": 9,
+        "SPEED": 6,
+        "SHOOT": 0.47,
+        "STRIKE": 0.34,
+        "WILL": 78,
+        "MOTIVE": 92
+      },
+      "level2": {
+        "DEF": 1,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "equipment": {
+        "main": "burst_rifle",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。",
+      "element": "hydro",
+      "skills": [
+        {
+          "id": "vodyanitsa_charm",
+          "name": "伴尔共沦",
+          "kind": "active",
+          "cd": 6,
+          "ap": [
+            1,
+            2
+          ],
+          "end_turn": true,
+          "targets": "1~3",
+          "range": "infinite",
+          "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill1.png",
+          "effect": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1",
+          "description": "控制全场 1~3 名敌人使其为自己战斗：115% 基础命中，敌人每 1 点意志 -1%；不可控 BOSS 与 Inscribed。",
+          "quote": "她唱歌。她的歌是海妖冲锋的号角，也是陆上行走的人为之疯狂的旋律。"
+        },
+        {
+          "id": "vodyanitsa_coronation",
+          "name": "加冕",
+          "kind": "passive",
+          "cd": "PASSIVE",
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill2.png",
+          "description": "自身控制敌人时立刻补满其 HP，且其造成伤害 +3；自身每控制 1 名，受伤 +1（每回合开始刷新）。",
+          "quote": "沃雅妮莎的歌声，勾引你心中最隐秘的欲望……"
+        },
+        {
+          "id": "vodyanitsa_sea_foe",
+          "name": "与海为敌",
+          "kind": "active",
+          "cd": 8,
+          "ap": 0,
+          "end_turn": false,
+          "targets": "被控敌人全部",
+          "range": "infinite",
+          "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill3.png",
+          "description": "被控敌人至少存活 1 只时可用：使其全部自杀，并立刻刷新【伴尔共沦】CD；同时解除【加冕】易伤。",
+          "quote": "我不择手段。这是我登上执行官第三席的原因。"
+        }
+      ],
+      "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
+      "name_en": "Vodyanitsa",
+      "config": "vodyanitsa",
       "side": "ENEMY",
       "main_weapon": "burst_rifle",
       "unit_id": 13,
@@ -5446,6 +6316,7 @@ const UNIT_ROSTER_BAKED = {
     }
   ]
 };
+const MAP_PRESETS = [{"id":"fairy_village","path":"res://data/maps/fairy_village.json","json":{"id":"fairy_village","version":1,"size":[115,90],"seed":20261126,"palette":{"terrain":["marsh","soil","borealforest","marshyterrain","mossy","soilrich","tropicalrainforest","mud"],"grass":["res://assets/ui/plant/grass/grassa.png"],"trees":["res://assets/ui/plant/treeoak/treeoaka.png"],"debris":["res://assets/ui/debris/debrisstone_a.png","res://assets/ui/debris/debrisstone_b.png","res://assets/ui/debris/debrisstone_c.png"]},"layers":{"terrain":[[[22,0],[51,1],[42,2]],[[23,0],[49,1],[43,2]],[[24,0],[48,1],[43,2]],[[24,0],[48,1],[43,2]],[[25,0],[48,1],[42,2]],[[25,0],[48,1],[42,2]],[[26,0],[47,1],[42,2]],[[26,0],[48,1],[41,2]],[[26,0],[49,1],[40,2]],[[27,0],[47,1],[41,2]],[[27,0],[47,1],[41,2]],[[29,0],[44,1],[42,2]],[[27,0],[3,3],[43,1],[42,2]],[[26,0],[5,3],[42,1],[42,2]],[[26,0],[6,3],[41,1],[42,2]],[[26,0],[7,3],[40,1],[42,2]],[[24,0],[10,3],[38,1],[43,2]],[[23,0],[12,3],[37,1],[43,2]],[[3,0],[1,4],[18,0],[12,3],[38,1],[43,2]],[[7,4],[14,0],[12,3],[39,1],[43,2]],[[10,4],[1,0],[1,4],[9,0],[12,3],[39,1],[43,2]],[[12,4],[3,3],[5,0],[13,3],[39,1],[43,2]],[[10,4],[7,3],[2,0],[14,3],[39,1],[43,2]],[[10,4],[22,3],[39,1],[44,2]],[[9,4],[23,3],[39,1],[44,2]],[[7,4],[25,3],[39,1],[44,2]],[[6,4],[26,3],[39,1],[44,2]],[[6,4],[26,3],[39,1],[44,2]],[[5,4],[27,3],[39,1],[44,2]],[[4,4],[27,3],[40,1],[44,2]],[[4,4],[27,3],[40,1],[44,2]],[[2,4],[28,3],[41,1],[44,2]],[[2,4],[28,3],[41,1],[44,2]],[[1,4],[29,3],[41,1],[44,2]],[[30,3],[41,1],[44,2]],[[29,3],[42,1],[44,2]],[[29,3],[42,1],[44,2]],[[18,3],[1,5],[1,3],[1,5],[9,3],[41,1],[44,2]],[[13,3],[10,5],[7,3],[41,1],[41,2],[3,6]],[[4,3],[21,5],[1,3],[1,5],[3,3],[41,1],[38,2],[6,6]],[[1,3],[27,5],[3,3],[40,1],[36,2],[8,6]],[[30,5],[1,3],[38,1],[36,2],[10,6]],[[31,5],[36,1],[37,2],[11,6]],[[33,5],[33,1],[36,2],[13,6]],[[33,5],[30,1],[32,2],[1,6],[4,2],[15,6]],[[32,5],[2,7],[28,1],[31,2],[22,6]],[[31,5],[2,7],[28,1],[31,2],[23,6]],[[30,5],[3,7],[25,1],[33,2],[24,6]],[[29,5],[3,7],[26,1],[33,2],[24,6]],[[28,5],[4,7],[24,1],[35,2],[24,6]],[[25,5],[7,7],[24,1],[35,2],[24,6]],[[24,5],[8,7],[23,1],[35,2],[25,6]],[[23,5],[8,7],[23,1],[36,2],[25,6]],[[22,5],[9,7],[22,1],[37,2],[25,6]],[[21,5],[9,7],[21,1],[39,2],[25,6]],[[20,5],[10,7],[20,1],[40,2],[25,6]],[[20,5],[10,7],[20,1],[40,2],[25,6]],[[18,5],[13,7],[18,1],[40,2],[26,6]],[[17,5],[15,7],[11,1],[1,6],[3,1],[2,6],[40,2],[26,6]],[[16,5],[17,7],[1,6],[4,1],[11,6],[40,2],[26,6]],[[15,5],[18,7],[3,6],[1,1],[13,6],[39,2],[26,6]],[[15,5],[18,7],[18,6],[38,2],[26,6]],[[13,5],[21,7],[18,6],[37,2],[26,6]],[[12,5],[22,7],[19,6],[35,2],[27,6]],[[11,5],[24,7],[19,6],[34,2],[27,6]],[[10,5],[25,7],[21,6],[32,2],[27,6]],[[9,5],[27,7],[21,6],[31,2],[27,6]],[[8,5],[28,7],[22,6],[30,2],[27,6]],[[7,5],[28,7],[25,6],[27,2],[28,6]],[[5,5],[30,7],[27,6],[26,2],[27,6]],[[4,5],[31,7],[31,6],[21,2],[28,6]],[[4,5],[29,7],[34,6],[20,2],[28,6]],[[3,5],[31,7],[37,6],[15,2],[29,6]],[[2,5],[30,7],[42,6],[11,2],[30,6]],[[1,5],[31,7],[46,6],[7,2],[30,6]],[[31,7],[48,6],[4,2],[32,6]],[[32,7],[49,6],[1,2],[33,6]],[[32,7],[83,6]],[[32,7],[83,6]],[[31,7],[84,6]],[[31,7],[84,6]],[[29,7],[86,6]],[[29,7],[86,6]],[[28,7],[87,6]],[[27,7],[88,6]],[[28,7],[87,6]],[[29,7],[86,6]],[[29,7],[86,6]],[[28,7],[87,6]],[[28,7],[87,6]]],"grass":[[[2,0],[10,-1],[1,0],[1,-1],[1,0],[3,-1],[4,0],[5,-1],[1,0],[46,-1],[5,0],[5,-1],[3,0],[2,-1],[5,0],[16,-1],[3,0],[1,-1],[1,0]],[[2,0],[11,-1],[1,0],[5,-1],[3,0],[5,-1],[2,0],[37,-1],[2,0],[2,-1],[2,0],[2,-1],[3,0],[1,-1],[2,0],[4,-1],[3,0],[3,-1],[4,0],[14,-1],[7,0]],[[2,0],[3,-1],[2,0],[7,-1],[1,0],[4,-1],[3,0],[5,-1],[3,0],[36,-1],[2,0],[1,-1],[1,0],[2,-1],[2,0],[2,-1],[4,0],[1,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[16,-1],[1,0],[1,-1],[3,0],[2,-1]],[[4,-1],[1,0],[23,-1],[2,0],[1,-1],[3,0],[32,-1],[3,0],[2,-1],[3,0],[2,-1],[6,0],[6,-1],[1,0],[13,-1],[3,0],[8,-1],[2,0]],[[21,-1],[1,0],[3,-1],[1,0],[1,-1],[3,0],[1,-1],[3,0],[37,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[1,-1],[1,0],[3,-1],[3,0],[1,-1],[2,0],[6,-1],[2,0],[2,-1],[2,0],[2,-1],[2,0],[10,-1],[1,0]],[[6,-1],[1,0],[15,-1],[4,0],[4,-1],[4,0],[11,-1],[2,0],[15,-1],[3,0],[6,-1],[1,0],[8,-1],[4,0],[1,-1],[3,0],[6,-1],[2,0],[2,-1],[2,0],[2,-1],[1,0],[1,-1],[1,0],[10,-1]],[[1,-1],[1,0],[3,-1],[3,0],[15,-1],[3,0],[6,-1],[1,0],[12,-1],[2,0],[14,-1],[4,0],[6,-1],[2,0],[4,-1],[1,0],[1,-1],[2,0],[1,-1],[1,0],[1,-1],[1,0],[1,-1],[2,0],[6,-1],[3,0],[1,-1],[3,0],[14,-1]],[[2,0],[2,-1],[4,0],[7,-1],[2,0],[6,-1],[2,0],[8,-1],[3,0],[4,-1],[3,0],[3,-1],[1,0],[3,-1],[3,0],[4,-1],[2,0],[1,-1],[5,0],[8,-1],[1,0],[3,-1],[3,0],[1,-1],[1,0],[3,-1],[1,0],[26,-1],[1,0],[2,-1]],[[2,0],[2,-1],[1,0],[10,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[7,-1],[3,0],[4,-1],[3,0],[7,-1],[3,0],[4,-1],[2,0],[1,-1],[5,0],[12,-1],[2,0],[32,-1],[2,0],[2,-1]],[[2,0],[3,-1],[1,0],[2,-1],[2,0],[4,-1],[2,0],[17,-1],[9,0],[8,-1],[1,0],[6,-1],[3,0],[2,-1],[5,0],[5,-1],[1,0],[1,-1],[1,0],[19,-1],[1,0],[20,-1]],[[1,0],[4,-1],[1,0],[1,-1],[4,0],[6,-1],[3,0],[14,-1],[2,0],[1,-1],[4,0],[16,-1],[3,0],[2,-1],[4,0],[6,-1],[3,0],[2,-1],[1,0],[3,-1],[3,0],[11,-1],[1,0],[9,-1],[1,0],[9,-1]],[[2,0],[2,-1],[1,0],[2,-1],[4,0],[7,-1],[1,0],[14,-1],[2,0],[3,-1],[1,0],[17,-1],[4,0],[1,-1],[3,0],[1,-1],[2,0],[5,-1],[2,0],[1,-1],[4,0],[2,-1],[2,0],[12,-1],[1,0],[7,-1],[2,0],[10,-1]],[[8,-1],[5,0],[24,-1],[2,0],[6,-1],[1,0],[4,-1],[2,0],[1,-1],[1,0],[1,-1],[1,0],[1,-1],[3,0],[2,-1],[1,0],[12,-1],[3,0],[6,-1],[1,0],[30,-1]],[[3,-1],[2,0],[1,-1],[1,0],[4,-1],[2,0],[23,-1],[3,0],[6,-1],[3,0],[2,-1],[1,0],[2,-1],[3,0],[2,-1],[1,0],[2,-1],[1,0],[11,-1],[3,0],[1,-1],[1,0],[5,-1],[2,0],[20,-1],[1,0],[2,-1],[1,0],[6,-1]],[[2,-1],[5,0],[3,-1],[3,0],[34,-1],[1,0],[5,-1],[1,0],[1,-1],[1,0],[2,-1],[3,0],[1,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[3,-1],[2,0],[11,-1],[1,0],[19,-1],[3,0],[1,-1],[1,0],[5,-1]],[[4,-1],[3,0],[4,-1],[2,0],[26,-1],[1,0],[18,-1],[2,0],[3,-1],[1,0],[2,-1],[3,0],[3,-1],[1,0],[1,-1],[1,0],[17,-1],[1,0],[12,-1],[3,0],[7,-1]],[[2,-1],[1,0],[1,-1],[1,0],[33,-1],[2,0],[4,-1],[3,0],[15,-1],[1,0],[3,-1],[1,0],[26,-1],[1,0],[11,-1],[3,0],[7,-1]],[[2,-1],[3,0],[19,-1],[2,0],[5,-1],[1,0],[5,-1],[5,0],[3,-1],[2,0],[13,-1],[1,0],[14,-1],[1,0],[16,-1],[3,0],[20,-1]],[[3,-1],[1,0],[19,-1],[3,0],[5,-1],[2,0],[5,-1],[3,0],[5,-1],[1,0],[11,-1],[2,0],[13,-1],[2,0],[1,-1],[2,0],[37,-1]],[[7,-1],[2,0],[11,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[6,-1],[1,0],[6,-1],[1,0],[13,-1],[1,0],[1,-1],[1,0],[2,-1],[2,0],[9,-1],[2,0],[1,-1],[3,0],[1,-1],[2,0],[4,-1],[3,0],[30,-1]],[[7,-1],[1,0],[12,-1],[3,0],[1,-1],[2,0],[28,-1],[2,0],[14,-1],[1,0],[2,-1],[1,0],[8,-1],[2,0],[3,-1],[2,0],[17,-1],[3,0],[6,-1]],[[7,-1],[2,0],[12,-1],[2,0],[1,-1],[1,0],[5,-1],[2,0],[21,-1],[1,0],[16,-1],[2,0],[3,-1],[2,0],[5,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[11,-1],[3,0],[12,-1]],[[4,-1],[1,0],[5,-1],[1,0],[6,-1],[2,0],[1,-1],[1,0],[9,-1],[3,0],[5,-1],[1,0],[11,-1],[2,0],[12,-1],[1,0],[1,-1],[1,0],[8,-1],[2,0],[17,-1],[1,0],[6,-1],[1,0],[13,-1]],[[3,-1],[1,0],[5,-1],[1,0],[6,-1],[3,0],[9,-1],[1,0],[9,-1],[1,0],[11,-1],[2,0],[12,-1],[2,0],[8,-1],[2,0],[19,-1],[1,0],[4,-1],[3,0],[12,-1]],[[3,-1],[1,0],[4,-1],[2,0],[8,-1],[4,0],[5,-1],[3,0],[7,-1],[3,0],[9,-1],[2,0],[13,-1],[2,0],[17,-1],[1,0],[10,-1],[1,0],[1,-1],[1,0],[6,-1],[3,0],[9,-1]],[[4,-1],[2,0],[3,-1],[1,0],[10,-1],[2,0],[2,-1],[2,0],[2,-1],[1,0],[9,-1],[2,0],[6,-1],[3,0],[1,-1],[6,0],[26,-1],[1,0],[15,-1],[1,0],[1,-1],[1,0],[2,-1],[6,0],[6,-1]],[[4,-1],[1,0],[3,-1],[1,0],[11,-1],[2,0],[3,-1],[1,0],[11,-1],[3,0],[2,-1],[3,0],[1,-1],[2,0],[3,-1],[5,0],[10,-1],[3,0],[5,-1],[2,0],[6,-1],[1,0],[14,-1],[4,0],[2,-1],[6,0],[3,-1],[3,0]],[[6,-1],[1,0],[36,-1],[1,0],[2,-1],[2,0],[3,-1],[1,0],[3,-1],[1,0],[11,-1],[1,0],[7,-1],[2,0],[9,-1],[2,0],[9,-1],[4,0],[5,-1],[1,0],[1,-1],[1,0],[3,-1],[3,0]],[[1,0],[5,-1],[3,0],[24,-1],[2,0],[31,-1],[3,0],[5,-1],[5,0],[7,-1],[2,0],[9,-1],[3,0],[8,-1],[2,0],[2,-1],[3,0]],[[3,0],[3,-1],[2,0],[3,-1],[2,0],[17,-1],[1,0],[2,-1],[3,0],[3,-1],[1,0],[28,-1],[2,0],[7,-1],[2,0],[3,-1],[2,0],[7,-1],[1,0],[12,-1],[1,0],[3,-1],[1,0],[1,-1],[2,0],[1,-1],[2,0]],[[1,0],[9,-1],[4,0],[12,-1],[2,0],[1,-1],[1,0],[3,-1],[3,0],[2,-1],[2,0],[18,-1],[1,0],[1,-1],[1,0],[5,-1],[4,0],[7,-1],[2,0],[4,-1],[1,0],[5,-1],[2,0],[13,-1],[3,0],[4,-1],[4,0]],[[4,-1],[3,0],[2,-1],[5,0],[13,-1],[1,0],[2,-1],[1,0],[2,-1],[3,0],[21,-1],[3,0],[7,-1],[1,0],[7,-1],[2,0],[5,-1],[3,0],[19,-1],[3,0],[5,-1],[3,0]],[[5,-1],[2,0],[2,-1],[4,0],[13,-1],[1,0],[5,-1],[5,0],[19,-1],[1,0],[3,-1],[1,0],[5,-1],[3,0],[6,-1],[1,0],[3,-1],[1,0],[11,-1],[2,0],[19,-1],[3,0]],[[7,-1],[2,0],[1,-1],[1,0],[6,-1],[1,0],[1,-1],[1,0],[13,-1],[1,0],[11,-1],[1,0],[16,-1],[3,0],[1,-1],[1,0],[1,-1],[4,0],[3,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[3,-1],[3,0],[2,-1],[4,0],[20,-1],[1,0],[1,-1]],[[5,-1],[1,0],[1,-1],[1,0],[10,-1],[1,0],[25,-1],[1,0],[17,-1],[4,0],[3,-1],[3,0],[3,-1],[3,0],[1,-1],[1,0],[4,-1],[10,0],[21,-1]],[[5,-1],[3,0],[10,-1],[2,0],[8,-1],[2,0],[8,-1],[3,0],[3,-1],[1,0],[3,-1],[2,0],[1,-1],[1,0],[10,-1],[4,0],[1,-1],[1,0],[1,-1],[4,0],[2,-1],[2,0],[7,-1],[3,0],[1,-1],[8,0],[7,-1],[3,0],[5,-1],[1,0],[1,-1],[1,0],[1,-1]],[[5,-1],[2,0],[22,-1],[1,0],[8,-1],[2,0],[1,-1],[3,0],[5,-1],[2,0],[11,-1],[3,0],[3,-1],[3,0],[20,-1],[4,0],[7,-1],[4,0],[5,-1],[2,0],[1,-1],[1,0]],[[9,-1],[1,0],[22,-1],[2,0],[8,-1],[2,0],[4,-1],[4,0],[10,-1],[3,0],[3,-1],[1,0],[8,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[9,-1],[3,0],[6,-1],[4,0],[4,-1],[5,0]],[[7,-1],[3,0],[18,-1],[2,0],[1,-1],[2,0],[8,-1],[2,0],[7,-1],[3,0],[6,-1],[1,0],[9,-1],[1,0],[8,-1],[1,0],[3,-1],[2,0],[25,-1],[3,0],[1,-1],[2,0]],[[7,-1],[2,0],[2,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[11,-1],[3,0],[1,-1],[3,0],[2,-1],[1,0],[13,-1],[2,0],[5,-1],[5,0],[3,-1],[1,0],[1,-1],[3,0],[7,-1],[1,0],[1,-1],[1,0],[9,-1],[1,0],[2,-1],[3,0],[20,-1]],[[11,-1],[4,0],[3,-1],[2,0],[2,-1],[3,0],[2,-1],[3,0],[6,-1],[1,0],[20,-1],[5,0],[1,-1],[2,0],[1,-1],[3,0],[9,-1],[2,0],[3,-1],[1,0],[5,-1],[2,0],[1,-1],[3,0],[17,-1],[2,0],[1,-1]],[[11,-1],[1,0],[1,-1],[3,0],[2,-1],[3,0],[2,-1],[1,0],[3,-1],[4,0],[4,-1],[3,0],[22,-1],[5,0],[12,-1],[3,0],[4,-1],[1,0],[9,-1],[1,0],[17,-1],[1,0],[2,-1]],[[2,0],[16,-1],[3,0],[2,-1],[1,0],[2,-1],[5,0],[11,-1],[2,0],[1,-1],[1,0],[15,-1],[2,0],[20,-1],[3,0],[20,-1],[3,0],[6,-1]],[[1,0],[10,-1],[1,0],[1,-1],[1,0],[4,-1],[2,0],[6,-1],[4,0],[12,-1],[4,0],[8,-1],[2,0],[18,-1],[3,0],[4,-1],[2,0],[11,-1],[1,0],[11,-1],[2,0],[1,-1],[2,0],[4,-1]],[[1,-1],[1,0],[9,-1],[2,0],[13,-1],[4,0],[1,-1],[3,0],[8,-1],[2,0],[1,-1],[1,0],[8,-1],[2,0],[15,-1],[1,0],[1,-1],[3,0],[5,-1],[1,0],[12,-1],[3,0],[4,-1],[1,0],[7,-1],[1,0],[5,-1]],[[3,0],[8,-1],[3,0],[13,-1],[3,0],[1,-1],[2,0],[9,-1],[2,0],[11,-1],[3,0],[13,-1],[3,0],[2,-1],[1,0],[4,-1],[2,0],[11,-1],[3,0],[5,-1],[1,0],[1,-1],[1,0],[10,-1]],[[1,0],[1,-1],[1,0],[28,-1],[1,0],[9,-1],[2,0],[12,-1],[3,0],[4,-1],[1,0],[8,-1],[2,0],[3,-1],[2,0],[20,-1],[1,0],[2,-1],[1,0],[3,-1],[2,0],[8,-1]],[[9,-1],[2,0],[25,-1],[2,0],[4,-1],[2,0],[2,-1],[1,0],[1,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[12,-1],[1,0],[4,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0],[4,-1],[3,0],[5,-1],[2,0],[4,-1],[2,0],[2,-1]],[[9,-1],[2,0],[17,-1],[3,0],[6,-1],[2,0],[8,-1],[1,0],[7,-1],[1,0],[5,-1],[2,0],[15,-1],[3,0],[10,-1],[1,0],[4,-1],[2,0],[5,-1],[1,0],[1,-1],[3,0],[3,-1],[1,0],[1,-1],[1,0],[1,-1]],[[7,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[17,-1],[2,0],[1,-1],[2,0],[3,-1],[4,0],[5,-1],[2,0],[4,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[21,-1],[1,0],[1,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[7,-1],[4,0],[5,-1],[2,0]],[[3,-1],[1,0],[1,-1],[2,0],[12,-1],[1,0],[8,-1],[2,0],[2,-1],[2,0],[2,-1],[5,0],[11,-1],[2,0],[25,-1],[1,0],[3,-1],[1,0],[7,-1],[2,0],[3,-1],[1,0],[16,-1],[2,0]],[[3,-1],[5,0],[2,-1],[3,0],[5,-1],[2,0],[16,-1],[5,0],[7,-1],[1,0],[28,-1],[2,0],[3,-1],[3,0],[6,-1],[1,0],[21,-1],[2,0]],[[3,-1],[5,0],[2,-1],[3,0],[3,-1],[1,0],[11,-1],[3,0],[16,-1],[1,0],[19,-1],[3,0],[7,-1],[2,0],[4,-1],[2,0],[1,-1],[1,0],[4,-1],[1,0],[2,-1],[1,0],[20,-1]],[[6,-1],[12,0],[5,-1],[3,0],[2,-1],[2,0],[17,-1],[1,0],[20,-1],[2,0],[14,-1],[4,0],[3,-1],[2,0],[1,-1],[3,0],[18,-1]],[[7,-1],[11,0],[4,-1],[4,0],[2,-1],[3,0],[18,-1],[3,0],[32,-1],[1,0],[1,-1],[2,0],[3,-1],[1,0],[2,-1],[2,0],[19,-1]],[[1,0],[1,-1],[1,0],[1,-1],[1,0],[3,-1],[10,0],[5,-1],[4,0],[17,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[25,-1],[3,0],[7,-1],[1,0],[5,-1],[2,0],[18,-1],[3,0]],[[5,0],[2,-1],[3,0],[3,-1],[5,0],[4,-1],[5,0],[4,-1],[3,0],[3,-1],[1,0],[2,-1],[3,0],[1,-1],[2,0],[3,-1],[3,0],[24,-1],[3,0],[13,-1],[1,0],[19,-1],[2,0],[1,-1]],[[1,-1],[3,0],[3,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[8,-1],[1,0],[4,-1],[2,0],[3,-1],[3,0],[2,-1],[1,0],[3,-1],[1,0],[31,-1],[1,0],[33,-1],[2,0],[1,-1],[1,0]],[[16,-1],[2,0],[13,-1],[1,0],[1,-1],[1,0],[2,-1],[3,0],[3,-1],[1,0],[5,-1],[1,0],[10,-1],[4,0],[2,-1],[2,0],[21,-1],[1,0],[12,-1],[3,0],[7,-1],[2,0],[2,-1]],[[14,-1],[4,0],[3,-1],[2,0],[17,-1],[1,0],[1,-1],[1,0],[3,-1],[2,0],[3,-1],[2,0],[7,-1],[2,0],[3,-1],[2,0],[14,-1],[3,0],[4,-1],[2,0],[11,-1],[3,0],[6,-1],[2,0],[3,-1]],[[2,0],[12,-1],[3,0],[4,-1],[3,0],[3,-1],[2,0],[5,-1],[1,0],[1,-1],[1,0],[3,-1],[2,0],[5,-1],[1,0],[4,-1],[1,0],[7,-1],[3,0],[1,-1],[3,0],[15,-1],[2,0],[4,-1],[2,0],[11,-1],[1,0],[6,-1],[3,0],[4,-1]],[[2,0],[3,-1],[4,0],[5,-1],[3,0],[4,-1],[1,0],[1,-1],[1,0],[3,-1],[2,0],[5,-1],[2,0],[6,-1],[1,0],[10,-1],[1,0],[10,-1],[2,0],[17,-1],[1,0],[4,-1],[2,0],[18,-1],[2,0],[5,-1]],[[3,0],[3,-1],[3,0],[2,-1],[1,0],[12,-1],[6,0],[4,-1],[1,0],[26,-1],[1,0],[5,-1],[1,0],[13,-1],[2,0],[6,-1],[2,0],[3,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[8,-1],[2,0],[4,-1]],[[3,0],[2,-1],[4,0],[1,-1],[1,0],[1,-1],[2,0],[10,-1],[3,0],[11,-1],[2,0],[18,-1],[3,0],[5,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[13,-1],[2,0],[3,-1],[2,0],[13,-1]],[[3,0],[1,-1],[1,0],[4,-1],[2,0],[14,-1],[1,0],[12,-1],[2,0],[18,-1],[3,0],[4,-1],[3,0],[1,-1],[1,0],[3,-1],[5,0],[4,-1],[1,0],[15,-1],[1,0],[16,-1]],[[2,0],[1,-1],[2,0],[4,-1],[1,0],[5,-1],[3,0],[22,-1],[1,0],[6,-1],[1,0],[10,-1],[3,0],[1,-1],[1,0],[1,-1],[1,0],[4,-1],[3,0],[1,-1],[3,0],[8,-1],[1,0],[14,-1],[2,0],[11,-1],[1,0],[2,-1]],[[2,-1],[1,0],[9,-1],[1,0],[2,-1],[2,0],[30,-1],[3,0],[8,-1],[2,0],[3,-1],[2,0],[4,-1],[1,0],[15,-1],[1,0],[11,-1],[2,0],[13,-1],[2,0],[1,-1]],[[10,-1],[3,0],[1,-1],[3,0],[31,-1],[2,0],[1,-1],[3,0],[1,-1],[1,0],[2,-1],[1,0],[3,-1],[3,0],[11,-1],[1,0],[1,-1],[1,0],[5,-1],[1,0],[12,-1],[2,0],[9,-1],[1,0],[6,-1]],[[10,-1],[5,0],[32,-1],[1,0],[3,-1],[5,0],[7,-1],[1,0],[13,-1],[4,0],[22,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[1,-1],[2,0],[2,-1]],[[8,-1],[5,0],[1,-1],[1,0],[5,-1],[2,0],[24,-1],[1,0],[4,-1],[5,0],[6,-1],[2,0],[12,-1],[6,0],[20,-1],[2,0],[2,-1],[1,0],[1,-1],[2,0],[2,-1],[2,0],[1,-1]],[[7,-1],[1,0],[1,-1],[1,0],[10,-1],[2,0],[8,-1],[1,0],[23,-1],[1,0],[4,-1],[5,0],[2,-1],[2,0],[10,-1],[2,0],[2,-1],[1,0],[22,-1],[1,0],[9,-1]],[[3,-1],[3,0],[13,-1],[3,0],[4,-1],[3,0],[1,-1],[2,0],[21,-1],[1,0],[4,-1],[2,0],[6,-1],[3,0],[12,-1],[2,0],[29,-1],[2,0],[1,-1]],[[4,-1],[2,0],[7,-1],[2,0],[3,-1],[1,0],[8,-1],[2,0],[3,-1],[1,0],[4,-1],[2,0],[1,-1],[2,0],[17,-1],[2,0],[5,-1],[2,0],[35,-1],[1,0],[8,-1],[2,0],[1,-1]],[[13,-1],[2,0],[2,-1],[1,0],[8,-1],[2,0],[9,-1],[1,0],[2,-1],[2,0],[7,-1],[1,0],[7,-1],[3,0],[3,-1],[1,0],[25,-1],[2,0],[7,-1],[1,0],[5,-1],[1,0],[10,-1]],[[13,-1],[4,0],[1,-1],[1,0],[9,-1],[2,0],[5,-1],[1,0],[2,-1],[2,0],[2,-1],[1,0],[6,-1],[3,0],[6,-1],[1,0],[4,-1],[3,0],[10,-1],[1,0],[11,-1],[3,0],[7,-1],[4,0],[2,-1],[1,0],[10,-1]],[[15,-1],[2,0],[10,-1],[2,0],[2,-1],[1,0],[1,-1],[2,0],[3,-1],[3,0],[4,-1],[2,0],[1,-1],[4,0],[8,-1],[1,0],[1,-1],[1,0],[1,-1],[2,0],[9,-1],[2,0],[6,-1],[1,0],[4,-1],[1,0],[1,-1],[1,0],[6,-1],[1,0],[1,-1],[2,0],[14,-1]],[[15,-1],[2,0],[5,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[2,-1],[6,0],[2,-1],[3,0],[4,-1],[1,0],[3,-1],[2,0],[9,-1],[2,0],[12,-1],[2,0],[7,-1],[1,0],[12,-1],[1,0],[3,-1],[1,0],[14,-1]],[[3,-1],[1,0],[7,-1],[3,0],[8,-1],[3,0],[6,-1],[1,0],[1,-1],[3,0],[8,-1],[3,0],[1,-1],[3,0],[8,-1],[2,0],[1,-1],[3,0],[4,-1],[2,0],[11,-1],[1,0],[12,-1],[1,0],[19,-1]],[[2,-1],[3,0],[7,-1],[1,0],[9,-1],[2,0],[9,-1],[3,0],[22,-1],[2,0],[3,-1],[2,0],[4,-1],[2,0],[22,-1],[3,0],[11,-1],[2,0],[4,-1],[2,0]],[[7,-1],[2,0],[2,-1],[1,0],[16,-1],[2,0],[12,-1],[1,0],[1,-1],[1,0],[6,-1],[1,0],[6,-1],[1,0],[4,-1],[1,0],[5,-1],[2,0],[22,-1],[1,0],[11,-1],[1,0],[1,-1],[1,0],[2,-1],[3,0],[1,-1],[1,0]],[[8,-1],[1,0],[20,-1],[1,0],[13,-1],[2,0],[4,-1],[2,0],[46,-1],[1,0],[7,-1],[8,0],[2,-1]],[[31,-1],[1,0],[11,-1],[2,0],[5,-1],[2,0],[13,-1],[1,0],[1,-1],[1,0],[11,-1],[2,0],[17,-1],[1,0],[4,-1],[1,0],[1,-1],[6,0],[4,-1]],[[17,-1],[1,0],[12,-1],[2,0],[17,-1],[3,0],[14,-1],[2,0],[4,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[16,-1],[3,0],[1,-1],[2,0],[2,-1],[4,0],[1,-1],[1,0],[4,-1]],[[7,-1],[2,0],[7,-1],[1,0],[13,-1],[2,0],[17,-1],[1,0],[15,-1],[1,0],[6,-1],[2,0],[27,-1],[3,0],[11,-1]],[[7,-1],[1,0],[9,-1],[1,0],[8,-1],[3,0],[26,-1],[3,0],[14,-1],[2,0],[28,-1],[2,0],[11,-1]],[[7,-1],[1,0],[19,-1],[2,0],[9,-1],[1,0],[1,-1],[1,0],[5,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[7,-1],[3,0],[30,-1],[3,0],[11,-1]],[[3,-1],[1,0],[2,-1],[2,0],[31,-1],[1,0],[7,-1],[1,0],[7,-1],[2,0],[2,-1],[1,0],[8,-1],[2,0],[21,-1],[1,0],[1,-1],[3,0],[19,-1]],[[1,-1],[3,0],[2,-1],[2,0],[9,-1],[2,0],[12,-1],[2,0],[7,-1],[1,0],[6,-1],[1,0],[10,-1],[1,0],[5,-1],[2,0],[3,-1],[1,0],[20,-1],[2,0],[3,-1],[3,0],[17,-1]],[[1,-1],[2,0],[3,-1],[1,0],[1,-1],[1,0],[1,-1],[3,0],[3,-1],[1,0],[1,-1],[1,0],[3,-1],[2,0],[8,-1],[1,0],[9,-1],[1,0],[9,-1],[3,0],[8,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[1,-1],[1,0],[12,-1],[3,0],[1,-1],[3,0],[23,-1]],[[10,-1],[3,0],[9,-1],[2,0],[7,-1],[1,0],[11,-1],[2,0],[7,-1],[3,0],[15,-1],[3,0],[12,-1],[3,0],[1,-1],[3,0],[23,-1]]],"trees":[[[27,-1],[1,0],[1,-1],[3,0],[1,-1],[1,0],[42,-1],[1,0],[12,-1],[1,0],[2,-1],[1,0],[7,-1],[1,0],[10,-1],[1,0],[1,-1],[1,0],[1,-1]],[[32,-1],[1,0],[19,-1],[1,0],[4,-1],[1,0],[9,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[9,-1],[2,0],[23,-1]],[[13,-1],[1,0],[18,-1],[1,0],[3,-1],[1,0],[12,-1],[1,0],[20,-1],[1,0],[10,-1],[2,0],[1,-1],[1,0],[4,-1],[1,0],[9,-1],[2,0],[14,-1]],[[2,-1],[1,0],[6,-1],[1,0],[10,-1],[1,0],[23,-1],[2,0],[3,-1],[2,0],[20,-1],[1,0],[8,-1],[1,0],[2,-1],[1,0],[8,-1],[1,0],[15,-1],[1,0],[2,-1],[1,0],[3,-1]],[[2,-1],[1,0],[5,-1],[1,0],[13,-1],[1,0],[16,-1],[1,0],[3,-1],[1,0],[17,-1],[1,0],[21,-1],[2,0],[15,-1],[1,0],[7,-1],[1,0],[6,-1]],[[1,-1],[1,0],[14,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[25,-1],[1,0],[17,-1],[1,0],[19,-1],[1,0],[1,-1],[1,0],[15,-1]],[[5,-1],[1,0],[35,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[2,-1],[1,0],[9,-1],[1,0],[8,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[5,-1],[1,0],[4,-1],[1,0],[7,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0]],[[16,-1],[1,0],[13,-1],[1,0],[13,-1],[1,0],[2,-1],[1,0],[8,-1],[1,0],[11,-1],[1,0],[37,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0]],[[3,-1],[1,0],[9,-1],[2,0],[8,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[16,-1],[1,0],[1,-1],[1,0],[19,-1],[1,0],[30,-1],[1,0],[1,-1]],[[3,-1],[1,0],[12,-1],[1,0],[7,-1],[1,0],[5,-1],[4,0],[6,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[10,-1],[1,0],[8,-1],[1,0],[2,-1],[1,0],[14,-1],[1,0],[6,-1],[1,0],[15,-1]],[[3,-1],[1,0],[6,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[3,-1],[1,0],[12,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[5,-1],[1,0],[5,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[3,-1],[2,0],[21,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[4,-1],[1,0],[6,-1]],[[1,0],[11,-1],[2,0],[14,-1],[1,0],[12,-1],[1,0],[12,-1],[2,0],[8,-1],[1,0],[3,-1],[3,0],[2,-1],[1,0],[25,-1],[1,0],[3,-1],[1,0],[11,-1]],[[6,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[30,-1],[1,0],[1,-1],[1,0],[16,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[7,-1],[1,0],[3,-1],[2,0],[4,-1],[1,0],[15,-1]],[[1,0],[4,-1],[2,0],[2,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[11,-1],[1,0],[4,-1],[1,0],[5,-1],[1,0],[24,-1],[1,0],[7,-1],[1,0],[29,-1],[1,0],[9,-1],[2,0]],[[38,-1],[1,0],[25,-1],[1,0],[7,-1],[1,0],[3,-1],[1,0],[23,-1],[1,0],[11,-1],[1,0],[2,-1]],[[3,-1],[1,0],[19,-1],[1,0],[4,-1],[1,0],[11,-1],[1,0],[20,-1],[1,0],[21,-1],[1,0],[5,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[3,-1],[1,0],[1,-1],[2,0],[1,-1],[3,0]],[[5,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[17,-1],[1,0],[29,-1],[1,0],[5,-1],[1,0],[11,-1],[1,0],[4,-1],[1,0],[7,-1],[2,0],[15,-1]],[[19,-1],[1,0],[34,-1],[1,0],[12,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[3,-1],[2,0],[13,-1],[1,0],[6,-1],[1,0],[6,-1],[1,0],[6,-1],[1,0]],[[1,-1],[1,0],[7,-1],[1,0],[18,-1],[1,0],[18,-1],[1,0],[11,-1],[1,0],[26,-1],[2,0],[3,-1],[1,0],[14,-1],[1,0],[8,-1]],[[6,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[13,-1],[2,0],[5,-1],[1,0],[22,-1],[1,0],[1,-1],[1,0],[8,-1],[1,0],[11,-1],[3,0],[4,-1],[1,0],[4,-1],[1,0],[9,-1],[1,0],[5,-1],[1,0],[8,-1]],[[2,-1],[1,0],[14,-1],[1,0],[7,-1],[1,0],[40,-1],[1,0],[42,-1],[1,0],[4,-1],[1,0]],[[11,-1],[1,0],[14,-1],[1,0],[2,-1],[1,0],[7,-1],[1,0],[4,-1],[1,0],[2,-1],[1,0],[1,-1],[1,0],[34,-1],[1,0],[9,-1],[1,0],[5,-1],[1,0],[4,-1],[2,0],[3,-1],[1,0],[1,-1],[1,0],[4,-1]],[[19,-1],[1,0],[13,-1],[1,0],[10,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[6,-1],[1,0],[4,-1],[1,0],[2,-1],[1,0],[18,-1],[1,0],[6,-1],[1,0],[1,-1],[1,0],[16,-1],[2,0],[1,-1],[1,0],[1,-1]],[[10,-1],[1,0],[1,-1],[1,0],[4,-1],[2,0],[33,-1],[1,0],[12,-1],[1,0],[14,-1],[1,0],[4,-1],[1,0],[13,-1],[1,0],[15,-1]],[[5,-1],[1,0],[34,-1],[1,0],[4,-1],[1,0],[7,-1],[1,0],[8,-1],[1,0],[2,-1],[1,0],[32,-1],[2,0],[1,-1],[1,0],[10,-1],[3,0]],[[12,-1],[1,0],[1,-1],[1,0],[4,-1],[2,0],[2,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[9,-1],[1,0],[13,-1],[1,0],[1,-1],[1,0],[46,-1],[1,0],[1,-1],[1,0],[6,-1],[1,0],[3,-1]],[[19,-1],[1,0],[14,-1],[1,0],[4,-1],[1,0],[5,-1],[1,0],[14,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[7,-1],[2,0],[6,-1],[2,0],[4,-1],[1,0],[24,-1],[1,0]],[[19,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[30,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[13,-1],[1,0],[5,-1],[2,0],[1,-1],[2,0],[1,-1],[1,0],[21,-1]],[[18,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[5,-1],[1,0],[1,-1],[1,0],[34,-1],[1,0],[10,-1],[1,0],[1,-1],[1,0],[6,-1],[1,0],[19,-1],[2,0],[3,-1]],[[21,-1],[1,0],[3,-1],[1,0],[4,-1],[2,0],[12,-1],[1,0],[2,-1],[1,0],[11,-1],[2,0],[1,-1],[1,0],[5,-1],[1,0],[4,-1],[1,0],[22,-1],[2,0],[2,-1],[2,0],[13,-1]],[[1,0],[19,-1],[1,0],[33,-1],[2,0],[5,-1],[2,0],[10,-1],[1,0],[17,-1],[1,0],[1,-1],[2,0],[8,-1],[1,0],[8,-1],[2,0],[1,-1]],[[1,-1],[1,0],[5,-1],[1,0],[10,-1],[1,0],[8,-1],[1,0],[2,-1],[1,0],[12,-1],[1,0],[8,-1],[2,0],[9,-1],[1,0],[4,-1],[1,0],[19,-1],[1,0],[16,-1],[1,0],[7,-1],[1,0],[1,-1]],[[5,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[19,-1],[1,0],[4,-1],[1,0],[6,-1],[1,0],[9,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[7,-1],[1,0],[19,-1],[1,0],[10,-1]],[[6,-1],[1,0],[1,-1],[2,0],[3,-1],[2,0],[25,-1],[1,0],[14,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[7,-1],[1,0],[2,-1],[1,0],[5,-1],[1,0],[37,-1]],[[16,-1],[1,0],[34,-1],[1,0],[16,-1],[2,0],[7,-1],[1,0],[33,-1],[1,0],[3,-1]],[[9,-1],[2,0],[4,-1],[1,0],[16,-1],[1,0],[14,-1],[1,0],[23,-1],[2,0],[3,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[10,-1],[1,0],[9,-1],[1,0],[8,-1]],[[9,-1],[1,0],[11,-1],[1,0],[5,-1],[1,0],[18,-1],[2,0],[25,-1],[1,0],[7,-1],[1,0],[5,-1],[1,0],[12,-1],[2,0],[3,-1],[1,0],[9,-1]],[[6,-1],[1,0],[13,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[3,-1],[1,0],[15,-1],[1,0],[19,-1],[1,0],[3,-1],[1,0],[16,-1],[1,0],[15,-1]],[[3,-1],[1,0],[4,-1],[1,0],[4,-1],[1,0],[46,-1],[1,0],[4,-1],[1,0],[15,-1],[2,0],[7,-1],[1,0],[9,-1],[1,0],[14,-1]],[[2,-1],[1,0],[1,-1],[1,0],[13,-1],[1,0],[21,-1],[1,0],[2,-1],[1,0],[15,-1],[1,0],[3,-1],[1,0],[2,-1],[1,0],[45,-1],[1,0],[2,-1]],[[9,-1],[1,0],[21,-1],[1,0],[7,-1],[1,0],[18,-1],[1,0],[17,-1],[1,0],[8,-1],[1,0],[12,-1],[1,0],[1,-1],[2,0],[13,-1]],[[9,-1],[1,0],[2,-1],[1,0],[34,-1],[2,0],[1,-1],[1,0],[4,-1],[1,0],[2,-1],[1,0],[12,-1],[1,0],[8,-1],[1,0],[3,-1],[1,0],[10,-1],[1,0],[19,-1]],[[2,-1],[1,0],[45,-1],[1,0],[17,-1],[1,0],[3,-1],[1,0],[5,-1],[1,0],[9,-1],[1,0],[19,-1],[1,0],[8,-1]],[[1,0],[6,-1],[1,0],[25,-1],[1,0],[5,-1],[1,0],[6,-1],[1,0],[4,-1],[1,0],[4,-1],[2,0],[4,-1],[2,0],[7,-1],[1,0],[34,-1],[1,0],[8,-1]],[[4,-1],[1,0],[1,-1],[1,0],[6,-1],[1,0],[4,-1],[1,0],[29,-1],[1,0],[8,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[4,-1],[2,0],[15,-1],[1,0],[11,-1],[1,0],[2,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[4,-1]],[[65,-1],[1,0],[32,-1],[1,0],[16,-1]],[[27,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[15,-1],[1,0],[11,-1],[1,0],[11,-1],[1,0],[8,-1],[1,0],[9,-1],[1,0],[14,-1]],[[6,-1],[1,0],[16,-1],[1,0],[14,-1],[1,0],[9,-1],[2,0],[12,-1],[1,0],[17,-1],[1,0],[15,-1],[1,0],[18,-1]],[[4,-1],[2,0],[5,-1],[1,0],[7,-1],[1,0],[15,-1],[1,0],[1,-1],[1,0],[50,-1],[1,0],[26,-1]],[[10,-1],[1,0],[15,-1],[1,0],[10,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[18,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[11,-1],[1,0],[1,-1],[1,0],[28,-1]],[[1,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[10,-1],[1,0],[1,-1],[1,0],[7,-1],[1,0],[2,-1],[1,0],[6,-1],[2,0],[4,-1],[1,0],[6,-1],[1,0],[12,-1],[1,0],[23,-1],[2,0],[1,-1],[2,0],[5,-1],[1,0],[8,-1]],[[2,-1],[1,0],[4,-1],[1,0],[5,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[11,-1],[1,0],[35,-1],[1,0],[5,-1],[1,0],[2,-1],[1,0],[10,-1]],[[14,-1],[1,0],[6,-1],[2,0],[9,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[12,-1],[2,0],[3,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[5,-1],[1,0],[2,-1],[1,0],[4,-1],[1,0],[20,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[4,-1]],[[8,-1],[1,0],[14,-1],[1,0],[2,-1],[1,0],[5,-1],[1,0],[16,-1],[1,0],[14,-1],[1,0],[12,-1],[1,0],[5,-1],[1,0],[21,-1],[1,0],[6,-1],[1,0],[2,-1]],[[10,-1],[1,0],[2,-1],[1,0],[6,-1],[1,0],[1,-1],[1,0],[15,-1],[1,0],[1,-1],[2,0],[13,-1],[1,0],[2,-1],[1,0],[2,-1],[2,0],[6,-1],[1,0],[18,-1],[1,0],[9,-1],[1,0],[12,-1],[1,0],[3,-1]],[[5,-1],[1,0],[11,-1],[1,0],[17,-1],[1,0],[6,-1],[1,0],[24,-1],[1,0],[2,-1],[1,0],[5,-1],[1,0],[15,-1],[1,0],[4,-1],[1,0],[8,-1],[1,0],[8,-1]],[[1,0],[5,-1],[1,0],[9,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[3,-1],[2,0],[6,-1],[2,0],[6,-1],[1,0],[5,-1],[2,0],[11,-1],[1,0],[7,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[7,-1],[1,0],[22,-1],[1,0],[4,-1]],[[2,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[5,-1],[2,0],[13,-1],[1,0],[6,-1],[1,0],[32,-1],[1,0],[16,-1],[1,0],[11,-1]],[[10,-1],[1,0],[8,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[7,-1],[1,0],[15,-1],[1,0],[6,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[4,-1],[1,0],[9,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[11,-1],[1,0],[3,-1]],[[12,-1],[1,0],[5,-1],[1,0],[11,-1],[1,0],[2,-1],[1,0],[10,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[15,-1],[1,0],[17,-1],[1,0],[4,-1],[2,0],[3,-1],[2,0],[18,-1],[1,0]],[[18,-1],[2,0],[29,-1],[1,0],[1,-1],[2,0],[4,-1],[1,0],[13,-1],[1,0],[22,-1],[1,0],[2,-1],[1,0],[6,-1],[2,0],[9,-1]],[[1,-1],[1,0],[3,-1],[1,0],[2,-1],[1,0],[15,-1],[1,0],[2,-1],[1,0],[4,-1],[1,0],[8,-1],[1,0],[6,-1],[1,0],[6,-1],[1,0],[5,-1],[1,0],[12,-1],[1,0],[4,-1],[1,0],[18,-1],[1,0],[9,-1],[1,0],[6,-1]],[[5,-1],[1,0],[2,-1],[1,0],[1,-1],[1,0],[9,-1],[1,0],[3,-1],[1,0],[12,-1],[1,0],[22,-1],[1,0],[2,-1],[1,0],[7,-1],[1,0],[25,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[2,-1]],[[12,-1],[1,0],[43,-1],[1,0],[1,-1],[1,0],[8,-1],[1,0],[5,-1],[1,0],[4,-1],[1,0],[30,-1],[1,0],[2,-1],[1,0],[2,-1]],[[1,0],[3,-1],[2,0],[10,-1],[1,0],[2,-1],[1,0],[31,-1],[1,0],[9,-1],[1,0],[18,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[10,-1],[1,0],[6,-1],[1,0],[7,-1],[1,0],[3,-1]],[[10,-1],[1,0],[6,-1],[1,0],[3,-1],[1,0],[6,-1],[1,0],[2,-1],[1,0],[18,-1],[1,0],[15,-1],[1,0],[21,-1],[1,0],[5,-1],[1,0],[20,-1]],[[9,-1],[1,0],[29,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[1,-1],[1,0],[2,-1],[1,0],[10,-1],[1,0],[11,-1],[1,0],[1,-1],[1,0],[34,-1],[1,0],[3,-1]],[[24,-1],[2,0],[1,-1],[1,0],[16,-1],[1,0],[13,-1],[1,0],[3,-1],[1,0],[8,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[7,-1],[1,0],[19,-1],[1,0],[2,-1],[1,0],[5,-1]],[[47,-1],[1,0],[11,-1],[1,0],[12,-1],[1,0],[17,-1],[1,0],[10,-1],[1,0],[5,-1],[1,0],[7,-1]],[[1,0],[5,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[12,-1],[1,0],[8,-1],[1,0],[3,-1],[1,0],[14,-1],[1,0],[3,-1],[1,0],[1,-1],[3,0],[11,-1],[1,0],[25,-1],[1,0],[3,-1],[1,0],[2,-1]],[[17,-1],[1,0],[5,-1],[1,0],[6,-1],[1,0],[30,-1],[1,0],[6,-1],[1,0],[9,-1],[1,0],[13,-1],[2,0],[2,-1],[1,0],[18,-1]],[[1,0],[49,-1],[1,0],[22,-1],[1,0],[5,-1],[1,0],[11,-1],[1,0],[1,-1],[1,0],[10,-1],[1,0],[10,-1]],[[9,-1],[1,0],[7,-1],[1,0],[2,-1],[1,0],[7,-1],[1,0],[1,-1],[3,0],[4,-1],[1,0],[2,-1],[1,0],[1,-1],[1,0],[1,-1],[2,0],[14,-1],[1,0],[13,-1],[1,0],[9,-1],[1,0],[4,-1],[1,0],[5,-1],[1,0],[5,-1],[1,0],[5,-1],[1,0],[1,-1],[1,0],[5,-1]],[[2,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[17,-1],[1,0],[25,-1],[1,0],[4,-1],[1,0],[19,-1],[1,0],[2,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[12,-1],[1,0],[12,-1]],[[18,-1],[1,0],[17,-1],[1,0],[15,-1],[1,0],[7,-1],[1,0],[1,-1],[1,0],[7,-1],[2,0],[27,-1],[1,0],[8,-1],[1,0],[6,-1]],[[5,-1],[1,0],[1,-1],[1,0],[6,-1],[1,0],[20,-1],[1,0],[15,-1],[1,0],[6,-1],[1,0],[19,-1],[1,0],[3,-1],[1,0],[2,-1],[1,0],[29,-1]],[[17,-1],[1,0],[6,-1],[1,0],[4,-1],[2,0],[3,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[12,-1],[1,0],[1,-1],[1,0],[8,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[33,-1],[1,0],[8,-1]],[[4,-1],[1,0],[2,-1],[2,0],[1,-1],[1,0],[2,-1],[1,0],[11,-1],[1,0],[3,-1],[1,0],[3,-1],[1,0],[22,-1],[1,0],[8,-1],[1,0],[33,-1],[1,0],[15,-1]],[[3,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[9,-1],[1,0],[6,-1],[1,0],[6,-1],[1,0],[19,-1],[1,0],[15,-1],[1,0],[17,-1],[2,0],[7,-1],[1,0],[9,-1],[1,0],[8,-1]],[[2,-1],[1,0],[4,-1],[1,0],[13,-1],[1,0],[15,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[10,-1],[1,0],[9,-1],[1,0],[27,-1],[2,0],[2,-1],[1,0],[6,-1],[1,0],[1,-1]],[[30,-1],[1,0],[2,-1],[1,0],[5,-1],[1,0],[14,-1],[1,0],[8,-1],[1,0],[2,-1],[1,0],[8,-1],[1,0],[9,-1],[1,0],[10,-1],[1,0],[18,-1]],[[17,-1],[1,0],[3,-1],[1,0],[2,-1],[2,0],[15,-1],[1,0],[21,-1],[1,0],[20,-1],[1,0],[2,-1],[2,0],[11,-1],[1,0],[6,-1],[1,0],[4,-1],[2,0],[1,-1]],[[11,-1],[1,0],[10,-1],[2,0],[10,-1],[1,0],[9,-1],[1,0],[14,-1],[1,0],[14,-1],[1,0],[4,-1],[1,0],[7,-1],[1,0],[15,-1],[1,0],[8,-1],[1,0],[1,-1],[1,0]],[[1,0],[11,-1],[1,0],[1,-1],[1,0],[14,-1],[1,0],[11,-1],[1,0],[5,-1],[1,0],[16,-1],[1,0],[24,-1],[1,0],[13,-1],[1,0],[6,-1],[1,0],[4,-1]],[[13,-1],[1,0],[6,-1],[1,0],[2,-1],[1,0],[9,-1],[2,0],[10,-1],[1,0],[13,-1],[1,0],[1,-1],[1,0],[13,-1],[1,0],[8,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0],[4,-1],[1,0],[13,-1]],[[8,-1],[1,0],[3,-1],[1,0],[1,-1],[1,0],[5,-1],[1,0],[3,-1],[1,0],[14,-1],[1,0],[2,-1],[1,0],[14,-1],[1,0],[14,-1],[1,0],[27,-1],[1,0],[7,-1],[1,0],[6,-1]],[[12,-1],[1,0],[1,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[5,-1],[1,0],[3,-1],[1,0],[5,-1],[1,0],[7,-1],[1,0],[2,-1],[1,0],[13,-1],[1,0],[4,-1],[1,0],[20,-1],[1,0],[11,-1],[1,0],[13,-1],[1,0],[1,-1]],[[12,-1],[1,0],[3,-1],[1,0],[16,-1],[1,0],[13,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[16,-1],[2,0],[3,-1],[1,0],[14,-1],[1,0],[2,-1],[1,0],[2,-1],[1,0],[18,-1]],[[1,0],[6,-1],[1,0],[26,-1],[1,0],[16,-1],[1,0],[18,-1],[1,0],[3,-1],[1,0],[4,-1],[1,0],[18,-1],[2,0],[2,-1],[1,0],[9,-1],[1,0],[1,-1],[1,0]],[[8,-1],[1,0],[15,-1],[1,0],[1,-1],[1,0],[3,-1],[1,0],[18,-1],[1,0],[23,-1],[1,0],[10,-1],[2,0],[12,-1],[1,0],[16,-1]]],"debris":[[[40,-1],[1,1],[1,2],[1,0],[65,-1],[1,2],[6,-1]],[[34,-1],[1,2],[1,0],[4,-1],[1,1],[1,0],[1,2],[65,-1],[1,2],[1,0],[5,-1]],[[34,-1],[1,1],[1,0],[5,-1],[1,1],[28,-1],[1,0],[44,-1]],[[34,-1],[1,1],[1,2],[1,1],[34,-1],[1,2],[1,1],[42,-1]],[[70,-1],[1,1],[17,-1],[1,1],[26,-1]],[[3,-1],[1,1],[25,-1],[1,0],[58,-1],[1,1],[1,2],[1,1],[24,-1]],[[4,-1],[1,2],[24,-1],[1,2],[1,0],[57,-1],[1,0],[1,-1],[1,2],[24,-1]],[[3,-1],[1,1],[27,-1],[1,1],[83,-1]],[[2,-1],[1,2],[1,1],[1,0],[26,-1],[1,1],[2,0],[81,-1]],[[3,-1],[1,0],[1,2],[27,-1],[1,0],[1,2],[81,-1]],[[3,-1],[1,2],[32,-1],[1,2],[78,-1]],[[36,-1],[1,2],[1,1],[71,-1],[1,1],[1,-1],[1,0],[3,-1]],[[24,-1],[1,2],[12,-1],[1,2],[1,0],[70,-1],[1,1],[1,0],[1,1],[3,-1]],[[22,-1],[1,0],[4,2],[26,-1],[1,0],[55,-1],[2,2],[4,-1]],[[22,-1],[2,2],[1,1],[1,2],[1,0],[27,-1],[1,1],[1,0],[59,-1]],[[4,-1],[2,2],[18,-1],[1,2],[90,-1]],[[4,-1],[1,2],[1,1],[18,-1],[1,2],[1,0],[89,-1]],[[3,-1],[1,2],[1,1],[25,-1],[1,2],[1,0],[83,-1]],[[31,-1],[1,0],[1,1],[17,-1],[1,0],[33,-1],[2,1],[29,-1]],[[30,-1],[1,2],[1,-1],[1,0],[6,-1],[2,0],[1,2],[8,-1],[1,1],[1,2],[5,-1],[1,0],[25,-1],[1,0],[1,1],[12,-1],[1,1],[17,-1]],[[39,-1],[2,0],[1,2],[7,-1],[1,2],[1,-1],[1,2],[6,-1],[1,0],[25,-1],[1,2],[1,1],[11,-1],[2,0],[9,-1],[1,0],[1,-1],[1,2],[4,-1]],[[40,-1],[1,0],[8,-1],[1,0],[4,-1],[1,0],[1,2],[2,-1],[2,2],[37,-1],[1,2],[10,-1],[1,0],[1,2],[1,1],[4,-1]],[[39,-1],[1,1],[1,2],[1,1],[6,-1],[2,1],[4,-1],[1,2],[26,-1],[1,2],[3,-1],[1,1],[1,0],[1,2],[21,-1],[1,0],[5,-1]],[[39,-1],[1,2],[1,1],[1,0],[1,-1],[1,0],[9,-1],[2,1],[1,2],[23,-1],[3,1],[4,-1],[1,0],[28,-1]],[[26,-1],[1,0],[1,2],[11,-1],[3,1],[1,0],[8,-1],[1,2],[1,-1],[1,2],[25,-1],[2,0],[1,1],[3,-1],[1,0],[29,-1]],[[10,-1],[1,0],[16,-1],[1,2],[1,0],[12,-1],[2,2],[8,-1],[1,2],[1,0],[62,-1]],[[9,-1],[2,1],[1,-1],[1,0],[1,-1],[1,0],[11,-1],[3,0],[22,-1],[1,0],[2,1],[61,-1]],[[8,-1],[1,0],[4,-1],[1,0],[101,-1]],[[13,-1],[2,0],[81,-1],[1,1],[18,-1]],[[67,-1],[1,1],[27,-1],[1,2],[2,0],[17,-1]],[[68,-1],[1,2],[1,0],[29,-1],[1,0],[6,-1],[1,2],[8,-1]],[[24,-1],[1,2],[67,-1],[1,0],[5,-1],[3,0],[4,-1],[1,2],[9,-1]],[[24,-1],[1,0],[1,1],[66,-1],[1,1],[1,0],[4,-1],[1,1],[6,-1],[2,1],[8,-1]],[[14,-1],[2,0],[7,-1],[1,1],[1,-1],[3,1],[35,-1],[1,0],[1,1],[29,-1],[1,1],[20,-1]],[[14,-1],[2,1],[2,2],[8,-1],[1,1],[1,0],[34,-1],[1,1],[1,2],[1,1],[37,-1],[2,1],[11,-1]],[[14,-1],[1,2],[1,0],[10,-1],[1,2],[1,0],[1,2],[33,-1],[1,1],[1,-1],[1,1],[37,-1],[1,0],[1,1],[11,-1]],[[21,-1],[1,0],[1,2],[56,-1],[1,0],[1,-1],[1,2],[1,-1],[1,1],[18,-1],[1,0],[1,2],[1,1],[10,-1]],[[21,-1],[1,2],[57,-1],[1,1],[1,0],[2,2],[32,-1]],[[20,-1],[1,1],[1,-1],[1,2],[56,-1],[1,0],[1,1],[34,-1]],[[115,-1]],[[66,-1],[1,1],[48,-1]],[[67,-1],[1,0],[20,-1],[1,1],[1,0],[25,-1]],[[17,-1],[1,1],[11,-1],[2,1],[37,-1],[1,0],[20,-1],[1,1],[25,-1]],[[16,-1],[1,0],[1,1],[10,-1],[1,1],[1,0],[1,2],[57,-1],[1,1],[1,2],[1,1],[24,-1]],[[15,-1],[1,0],[1,-1],[1,2],[11,-1],[1,2],[1,1],[2,-1],[1,0],[81,-1]],[[34,-1],[1,0],[80,-1]],[[9,-1],[1,2],[1,1],[22,-1],[1,0],[1,1],[1,2],[79,-1]],[[9,-1],[1,0],[1,1],[17,-1],[1,0],[2,1],[42,-1],[1,0],[1,-1],[1,1],[39,-1]],[[10,-1],[1,1],[1,0],[3,-1],[2,1],[1,0],[10,-1],[1,1],[1,0],[43,-1],[2,1],[1,2],[30,-1],[1,1],[1,2],[7,-1]],[[16,-1],[1,2],[1,1],[11,-1],[2,0],[42,-1],[1,2],[1,-1],[1,2],[12,-1],[1,0],[18,-1],[1,0],[1,2],[6,-1]],[[24,-1],[1,1],[1,2],[1,0],[42,-1],[2,0],[16,-1],[1,0],[20,-1],[1,0],[6,-1]],[[24,-1],[2,2],[18,-1],[2,0],[24,-1],[1,2],[1,0],[14,-1],[1,2],[2,1],[26,-1]],[[3,-1],[1,0],[21,-1],[1,2],[18,-1],[1,2],[1,-1],[1,0],[68,-1]],[[3,-1],[1,0],[1,1],[30,-1],[2,0],[30,-1],[2,1],[22,-1],[1,2],[1,1],[20,-1],[1,1],[1,-1]],[[2,-1],[1,0],[1,-1],[1,2],[31,-1],[1,0],[8,-1],[1,0],[14,-1],[1,1],[1,0],[5,-1],[1,2],[24,-1],[1,0],[20,-1],[2,2]],[[45,-1],[1,2],[8,-1],[3,2],[4,-1],[1,2],[4,-1],[1,2],[1,1],[1,2],[25,-1],[1,2],[12,-1],[1,2],[5,-1],[1,1],[1,2]],[[33,-1],[1,2],[1,0],[10,-1],[1,0],[8,-1],[1,2],[1,1],[9,-1],[2,2],[1,1],[25,-1],[2,0],[12,-1],[2,1],[2,2],[1,-1],[1,1],[1,2],[1,0]],[[17,-1],[1,0],[14,-1],[1,1],[1,2],[19,-1],[1,0],[1,-1],[1,2],[1,1],[5,-1],[1,0],[2,-1],[1,1],[1,2],[41,-1],[1,0],[2,-1],[2,1],[2,-1]],[[16,-1],[2,2],[16,-1],[1,2],[19,-1],[2,2],[5,-1],[1,2],[3,-1],[1,0],[1,-1],[1,1],[35,-1],[1,2],[6,-1],[1,1],[2,2],[2,-1]],[[17,-1],[1,2],[1,0],[16,-1],[1,0],[1,2],[1,0],[16,-1],[1,0],[6,-1],[1,1],[41,-1],[1,0],[1,1],[10,-1]],[[36,-1],[1,0],[1,2],[8,-1],[1,2],[1,-1],[1,1],[66,-1]],[[35,-1],[1,1],[1,2],[2,0],[7,-1],[1,0],[1,2],[1,1],[66,-1]],[[37,-1],[1,2],[1,1],[8,-1],[1,0],[1,2],[21,-1],[1,1],[1,0],[43,-1]],[[38,-1],[1,1],[31,-1],[2,1],[43,-1]],[[4,-1],[1,0],[1,1],[63,-1],[1,1],[2,2],[43,-1]],[[4,-1],[1,2],[110,-1]],[[115,-1]],[[51,-1],[1,2],[1,0],[43,-1],[1,2],[18,-1]],[[2,-1],[1,2],[15,-1],[1,2],[25,-1],[1,0],[6,-1],[1,2],[44,-1],[1,0],[2,1],[16,-1]],[[2,1],[15,-1],[1,2],[2,0],[9,-1],[1,0],[14,-1],[1,0],[70,-1]],[[1,0],[1,-1],[1,0],[15,-1],[1,2],[1,0],[10,-1],[1,1],[12,-1],[1,0],[1,-1],[1,1],[35,-1],[2,0],[32,-1]],[[1,-1],[1,1],[12,-1],[3,1],[13,-1],[2,1],[49,-1],[1,1],[33,-1]],[[1,-1],[1,0],[1,2],[11,-1],[1,1],[65,-1],[1,0],[34,-1]],[[115,-1]],[[4,-1],[1,1],[21,-1],[1,0],[88,-1]],[[5,-1],[1,2],[21,-1],[1,0],[1,1],[44,-1],[2,0],[1,1],[17,-1],[1,1],[1,2],[20,-1]],[[5,-1],[1,0],[22,-1],[1,0],[44,-1],[3,1],[16,-1],[1,1],[1,2],[21,-1]],[[35,-1],[1,0],[1,2],[36,-1],[1,1],[19,-1],[1,2],[21,-1]],[[35,-1],[1,1],[79,-1]],[[75,-1],[1,2],[39,-1]],[[56,-1],[2,2],[16,-1],[1,1],[40,-1]],[[57,-1],[1,2],[1,0],[15,-1],[1,0],[19,-1],[1,0],[1,-1],[1,0],[18,-1]],[[3,-1],[1,1],[1,2],[51,-1],[2,1],[37,-1],[2,1],[5,-1],[1,0],[1,1],[11,-1]],[[3,-1],[2,2],[1,1],[10,-1],[2,2],[11,-1],[1,2],[66,-1],[1,0],[5,-1],[1,0],[1,1],[11,-1]],[[3,-1],[1,0],[12,-1],[1,2],[12,-1],[2,2],[71,-1],[1,1],[12,-1]],[[90,-1],[2,1],[23,-1]],[[72,-1],[1,1],[17,-1],[1,2],[24,-1]],[[72,-1],[1,0],[1,1],[15,-1],[1,0],[1,-1],[1,1],[23,-1]],[[47,-1],[1,1],[2,2],[2,-1],[2,1],[1,0],[19,-1],[1,1],[40,-1]],[[47,-1],[2,0],[1,1],[2,-1],[1,2],[1,1],[61,-1]]]},"regions":[{"index":0,"biome":"jungle"},{"index":1,"biome":"grassland"}],"options":{"colorThreshold":60,"colorRatio":0.5,"waterWidth":[1,3],"clusterSize":[3,7]}}}];
 /* ===== 地块平均色（由 sync_map_assets.gd 生成）===== */
 const TILE_COLORS = {"aridshrubland":[137,102,71],"borealforest":[100,82,46],"brokenasphalt":[79,76,73],"burnedcarpet":[42,43,42],"burnedwoodfloor":[60,51,43],"carpet":[223,223,223],"concrete":[103,103,103],"desert":[154,122,86],"extremedesert":[158,129,95],"flagstone":[152,151,151],"genericfloortile":[212,212,212],"gravel":[92,74,58],"ice":[155,164,172],"icesheet":[160,159,160],"icesheetocean":[147,147,148],"marsh":[55,62,48],"marshyterrain":[66,67,43],"mossy":[83,67,59],"mud":[75,58,46],"ocean":[60,71,92],"packeddirt":[107,88,73],"pavedtile":[98,98,98],"roughhewnrock":[178,178,178],"roughstone":[176,176,176],"sand":[126,111,92],"smoothstone":[188,188,188],"soil":[94,77,62],"soilrich":[73,59,48],"temperateforest":[118,108,57],"tilestone":[167,168,167],"tropicalrainforest":[101,102,51],"tundra":[131,106,89],"waterdeepramp":[70,78,88],"watershallowramp":[87,96,99],"woodfloor":[85,64,44]};
 /* ===== 生成算法（由 mapgen.mjs 打包，勿手改）===== */
@@ -6498,7 +7369,8 @@ class MapDoc {
     this.height = height;
     /** @type {{id:number, item:object, x:number, y:number}[]} */
     this.props = [];
-    /** @type {{config:string, side:string, x:number, y:number}[]} 出生格（每个单位一个） */
+    /** @type {{config:string, side:string, faction:string, x:number, y:number}[]} 出生格（每个单位一个）
+   * faction: ally（盟友）/ enemy（敌人）/ neutral（第三方全部中立）/ hostile（第三方全部敌对） */
     this.spawns = [];
     this._nextId = 1;
     this._undo = [];
@@ -6510,7 +7382,7 @@ class MapDoc {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
     }));
     if (this._undo.length > MAX_UNDO) this._undo.shift();
     this._redo.length = 0;
@@ -6521,7 +7393,7 @@ class MapDoc {
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
     }));
     this._apply(JSON.parse(this._undo.pop()), lookup);
     return true;
@@ -6544,7 +7416,9 @@ class MapDoc {
       this.props.push({ id: entry.id, item, x: entry.x, y: entry.y });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
-    this.spawns = (state.spawns || []).map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y }));
+    this.spawns = (state.spawns || []).map((s) => ({
+      config: s.config, side: s.side, faction: s.faction || (s.side === 'ENEMY' ? 'enemy' : 'ally'), x: s.x, y: s.y,
+    }));
   }
 
   resize(width, height) {
@@ -6625,7 +7499,7 @@ class MapDoc {
   }
 
   /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
-  addSpawn(config, side, x, y) {
+  addSpawn(config, side, x, y, faction) {
     if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
       this.lastError = '出生格超出地图范围';
@@ -6634,7 +7508,8 @@ class MapDoc {
     if (this.spawnOf(config)) { this.lastError = config + ' 已经有出生格了'; return { ok: false, reason: this.lastError }; }
     if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
     this.snapshot();
-    const spawn = { config, side: side || 'PLAYER', x, y };
+    const resolved = faction || (side === 'ENEMY' ? 'enemy' : 'ally');
+    const spawn = { config, side: side || 'PLAYER', faction: resolved, x, y };
     this.spawns.push(spawn);
     this.lastError = '';
     return { ok: true, reason: '', spawn };
@@ -6652,6 +7527,15 @@ class MapDoc {
     spawn.x = x;
     spawn.y = y;
     this.lastError = '';
+    return { ok: true, reason: '' };
+  }
+
+  /** 改阵营（工具栏选了新类型后点已有出生格就改它） */
+  setSpawnFaction(spawn, faction) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    spawn.faction = faction;
+    spawn.side = faction === 'ally' ? 'PLAYER' : 'ENEMY';
     return { ok: true, reason: '' };
   }
 
@@ -6693,7 +7577,7 @@ class MapDoc {
       version: 1,
       size: [this.width, this.height],
       props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, cell: [s.x, s.y] })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, cell: [s.x, s.y] })),
     };
   }
 
@@ -6736,6 +7620,7 @@ class MapDoc {
     this.spawns = (json.spawns || []).map((s) => ({
       config: s.config,
       side: s.side || 'PLAYER',
+      faction: s.faction || ((s.side || 'PLAYER') === 'ENEMY' ? 'enemy' : 'ally'),
       x: Number((s.cell && s.cell[0]) || 0),
       y: Number((s.cell && s.cell[1]) || 0),
     }));
@@ -6787,7 +7672,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let generated = null;
   let painting = false;
   let spawnConfig = '';        // 当前要放的单位
-  let spawnSide = 'PLAYER';
+  let spawnFaction = 'ally';   // 放置阵营：ally / enemy / neutral / hostile
+  const FACTION_LABELS = { ally: '盟友', enemy: '敌人', neutral: '第三方中立', hostile: '第三方敌对' };
+  const FACTION_COLORS = { ally: 'rgba(80,160,255,0.9)', enemy: 'rgba(235,80,80,0.9)', neutral: 'rgba(160,170,180,0.9)', hostile: 'rgba(200,90,220,0.9)' };
   // 名册：默认用构建时烘进来的快照；能 fetch 到 data/mapgen/unit_roster.json 时自动换成实时版本
   let UNIT_ROSTER = (typeof UNIT_ROSTER_BAKED !== 'undefined' ? UNIT_ROSTER_BAKED : { units: [] });
   let rosterSource = 'baked';
@@ -6978,7 +7865,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       const radius = Math.max(6, size * 0.3);
       ctx.beginPath();
       ctx.arc(sx + size / 2, sy + size / 2, radius, 0, Math.PI * 2);
-      ctx.fillStyle = spawn.side === 'ENEMY' ? 'rgba(235,80,80,0.85)' : 'rgba(80,160,255,0.85)';
+      ctx.fillStyle = FACTION_COLORS[spawn.faction || 'ally'] || FACTION_COLORS.ally;
       ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.font = Math.max(9, Math.round(size * 0.32)) + 'px sans-serif';
@@ -7254,10 +8141,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
         draw();
         return;
       }
-      if (existing) { say(existing.config + ' 已在这格（右键删除）'); draw(); return; }
+      if (existing) {
+        doc.setSpawnFaction(existing, spawnFaction);
+        say('已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction]);
+        draw();
+        return;
+      }
       if (!spawnConfig) { say('先在右侧选一个单位'); draw(); return; }
-      const placed = doc.addSpawn(spawnConfig, spawnSide, cell.x, cell.y);
-      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格' : placed.reason);
+      const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction);
+      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '）' : placed.reason);
       draw();
       return;
     }
@@ -7411,11 +8303,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       button.style.marginBottom = '4px';
       button.style.textAlign = 'left';
       button.dataset.config = unit.config;
-      button.textContent = (unit.side === 'ENEMY' ? '敌 ' : '我 ') + unit.name + '（' + unit.role + '）';
+      button.textContent = unit.name + '（' + unit.role + '）';
       button.style.borderColor = spawnConfig === unit.config ? '#4aa3ff' : '';
       button.addEventListener('click', () => {
         spawnConfig = unit.config;
-        spawnSide = unit.side;
         setTool('spawn');
         renderRoster();
         say('已选 ' + unit.name + '，点画布放出生格');
@@ -7442,6 +8333,36 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
   renderRoster();
   loadRosterLive();
+
+  // ---------------- 放置阵营 ----------------
+  const factionButtons = { ally: 'factionAlly', enemy: 'factionEnemy', neutral: 'factionNeutral', hostile: 'factionHostile' };
+  function applyFaction(faction) {
+    spawnFaction = faction;
+    for (const [key, id] of Object.entries(factionButtons)) {
+      document.getElementById(id).classList.toggle('on', key === faction);
+    }
+    say('放置阵营：' + FACTION_LABELS[faction]);
+  }
+  for (const [key, id] of Object.entries(factionButtons)) {
+    document.getElementById(id).addEventListener('click', () => applyFaction(key));
+  }
+
+  // ---------------- 载入底图（data/maps 烘进来的预置） ----------------
+  const presetSelect = document.getElementById('presetMap');
+  for (const preset of MAP_PRESETS) {
+    const option = document.createElement('option');
+    option.value = preset.id;
+    option.textContent = preset.id;
+    presetSelect.appendChild(option);
+  }
+  presetSelect.addEventListener('change', () => {
+    const preset = MAP_PRESETS.find((item) => item.id === presetSelect.value);
+    presetSelect.value = '';
+    if (!preset) return;
+    const result = importMapJson(preset.json);
+    say(result.ok ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length + '）' : result.reason);
+    draw();
+  });
   document.getElementById('btnReloadRoster').addEventListener('click', async () => {
     const ok = await loadRosterLive();
     say(ok ? '名册已重新读取（' + UNIT_ROSTER.units.length + ' 个单位）' : '读不到名册文件，仍用内置快照');
@@ -7565,8 +8486,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     roster: UNIT_ROSTER.units,
     rosterSource: () => rosterSource,
     reloadRoster: () => loadRosterLive(),
-    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
-    setSpawnConfig: (config, side) => { spawnConfig = config; spawnSide = side || 'PLAYER'; setTool('spawn'); },
+    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+    setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
+    setSpawnFaction: (faction) => applyFaction(faction),
+    getSpawnFaction: () => spawnFaction,
+    presets: () => MAP_PRESETS.map((item) => item.id),
+    loadPreset: (id) => {
+      const preset = MAP_PRESETS.find((item) => item.id === id);
+      return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };
+    },
     importMapJson,
     exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
     buildExport,

@@ -20,7 +20,9 @@ for (const name of fs.readdirSync(unitsDir).sort()) {
   if (!name.endsWith('.json') || name.startsWith('_')) continue;
   const data = JSON.parse(fs.readFileSync(path.join(unitsDir, name), 'utf8'));
   const ref = byConfig.get(data.id) || {};
+  // 单位完整数据（元素/三级属性/技能/小人）直接带上：编辑器不需要再猜，也不会硬编码名单
   units.push({
+    ...data,
     config: data.id,
     name: data.name || data.id,
     avatar: data.avatar || '',

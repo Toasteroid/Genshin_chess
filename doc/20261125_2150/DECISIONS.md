@@ -1875,3 +1875,21 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 真机：收起后 `_art_overlay.visible=false`、size≈0，不再有竖线残留；展开起点同样先隐藏，不会先闪一条线。
 
 **守卫**：`test_party_select_page` 36 项（展开宽 > 900、收起后 overlay 不可见）。全量 **73 套件 / 4,710 断言**绿。
+
+### A-88 编辑器：底图预置 + 单位读文件 + 放置阵营（2026-11-25 用户反馈）
+
+**（1）找不到妖精村地图**：底图文件是 `game/data/maps/fairy_village.json`（115×90）。
+编辑器新增工具栏「载入底图」下拉：`build_map_editor.mjs` 把 `data/maps/*.json` 烘成 `MAP_PRESETS`，
+双击 HTML 也能直接载入（不依赖 file:// 的 fetch）；仍保留「导入地图」按文件选择。
+
+**（2）单位从文件读**：`sync_editor_roster.mjs` 现在把 `data/units/*.json` 的**完整数据**（元素/三级属性/技能/小人/武器）烘进名册，
+名册 11 项 = 7 名角色 + 4 个占位敌人；`watch_map_editor.mjs` 可自动重同步。编辑器面板显示「名册来源：实时/内置」。
+
+**（3）不预设我/敌**：工具栏新增「放置阵营」：盟友 / 敌人 / 第三方全部中立 / 第三方全部敌对；
+- 放置时使用当前阵营（蓝 / 红 / 灰 / 紫标记）；
+- 点已有出生格 = 改成当前阵营；右键删除；
+- 导出 spawns 带 `faction`（ally/enemy/neutral/hostile）与派生的 `side`（ally→PLAYER，其余→ENEMY）。
+
+**已知**：战斗引擎目前只有 PLAYER/ENEMY 两方；neutral/hostile 先写进地图数据，P4 做多方 AI/交互时消费。
+
+**守卫**：`test_editor_core` 63 项（新增阵营放置/修改/导出/导入 9 项）；`test_map_editor_dom` 70 项（名册 11、阵营放置、spawns 带 faction、载入妖精村底图 115×90）。

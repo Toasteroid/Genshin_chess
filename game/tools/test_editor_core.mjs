@@ -168,6 +168,27 @@ section('地图导入（round-trip）');
   check('坏 JSON 被拒', new MapDoc(10, 10).importMap({ foo: 1 }, null).ok === false);
 }
 
+
+section('出生格阵营（盟友/敌人/第三方）');
+{
+  const doc = new MapDoc(20, 20);
+  const ally = doc.addSpawn('layla', 'PLAYER', 2, 2, 'ally');
+  const enemy = doc.addSpawn('vesna', 'ENEMY', 4, 4, 'enemy');
+  const neutral = doc.addSpawn('nicole', 'ENEMY', 6, 6, 'neutral');
+  const hostile = doc.addSpawn('vodyanitsa', 'ENEMY', 8, 8, 'hostile');
+  check('盟友 faction = ally', ally.ok && doc.spawnOf('layla').faction === 'ally');
+  check('敌人 faction = enemy', enemy.ok && doc.spawnOf('vesna').faction === 'enemy');
+  check('第三方中立 faction = neutral', neutral.ok && doc.spawnOf('nicole').faction === 'neutral');
+  check('第三方敌对 faction = hostile', hostile.ok && doc.spawnOf('vodyanitsa').faction === 'hostile');
+  const changed = doc.setSpawnFaction(doc.spawnOf('layla'), 'enemy');
+  check('可以改阵营（盟友→敌人）', changed.ok && doc.spawnOf('layla').faction === 'enemy' && doc.spawnOf('layla').side === 'ENEMY');
+  const exported = doc.exportJson();
+  check('导出 spawns 带 faction', exported.spawns.every((s) => typeof s.faction === 'string'));
+  const restored = new MapDoc(5, 5);
+  restored.importMap(exported, null);
+  check('导入后阵营保留', restored.spawnOf('nicole').faction === 'neutral');
+}
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 process.exit(failures > 0 ? 1 : 0);

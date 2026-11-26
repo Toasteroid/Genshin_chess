@@ -79,6 +79,7 @@
       <span style="color:#8fa0b8">×</span>
       <input id="inH" type="number" value="40" min="20" max="275">
       <button id="btnResize">应用尺寸</button>
+      <select id="presetMap" title="载入 data/maps 下的底图" style="max-width:160px;"><option value="">载入底图</option></select>
       <span class="sep"></span>
       <button id="btnUndo">撤销</button>
       <button id="btnRedo">重做</button>
@@ -97,6 +98,11 @@
         <button id="toolLake">湖</button>
         <button id="toolErase">橡皮</button>
         <button id="toolSpawn">出生格</button>
+        <span style="font-size:11px;color:#8fa0b8;">放置阵营</span>
+        <button id="factionAlly" class="faction on">盟友</button>
+        <button id="factionEnemy" class="faction">敌人</button>
+        <button id="factionNeutral" class="faction">第三方中立</button>
+        <button id="factionHostile" class="faction">第三方敌对</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -144,6 +150,7 @@
 const EDITOR_ASSETS = /*BUNDLE_ASSETS*/;
 /* ===== 单位名册（由 sync_editor_roster.mjs 生成）===== */
 const UNIT_ROSTER_BAKED = /*BUNDLE_ROSTER*/;
+const MAP_PRESETS = /*BUNDLE_MAPS*/;
 /* ===== 地块平均色（由 sync_map_assets.gd 生成）===== */
 const TILE_COLORS = /*BUNDLE_COLORS*/;
 /* ===== 生成算法（由 mapgen.mjs 打包，勿手改）===== */
@@ -191,7 +198,9 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   let generated = null;
   let painting = false;
   let spawnConfig = '';        // 当前要放的单位
-  let spawnSide = 'PLAYER';
+  let spawnFaction = 'ally';   // 放置阵营：ally / enemy / neutral / hostile
+  const FACTION_LABELS = { ally: '盟友', enemy: '敌人', neutral: '第三方中立', hostile: '第三方敌对' };
+  const FACTION_COLORS = { ally: 'rgba(80,160,255,0.9)', enemy: 'rgba(235,80,80,0.9)', neutral: 'rgba(160,170,180,0.9)', hostile: 'rgba(200,90,220,0.9)' };
   // 名册：默认用构建时烘进来的快照；能 fetch 到 data/mapgen/unit_roster.json 时自动换成实时版本
   let UNIT_ROSTER = (typeof UNIT_ROSTER_BAKED !== 'undefined' ? UNIT_ROSTER_BAKED : { units: [] });
   let rosterSource = 'baked';
@@ -382,7 +391,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       const radius = Math.max(6, size * 0.3);
       ctx.beginPath();
       ctx.arc(sx + size / 2, sy + size / 2, radius, 0, Math.PI * 2);
-      ctx.fillStyle = spawn.side === 'ENEMY' ? 'rgba(235,80,80,0.85)' : 'rgba(80,160,255,0.85)';
+      ctx.fillStyle = FACTION_COLORS[spawn.faction || 'ally'] || FACTION_COLORS.ally;
       ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.font = Math.max(9, Math.round(size * 0.32)) + 'px sans-serif';
@@ -658,10 +667,15 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
         draw();
         return;
       }
-      if (existing) { say(existing.config + ' 已在这格（右键删除）'); draw(); return; }
+      if (existing) {
+        doc.setSpawnFaction(existing, spawnFaction);
+        say('已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction]);
+        draw();
+        return;
+      }
       if (!spawnConfig) { say('先在右侧选一个单位'); draw(); return; }
-      const placed = doc.addSpawn(spawnConfig, spawnSide, cell.x, cell.y);
-      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格' : placed.reason);
+      const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction);
+      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '）' : placed.reason);
       draw();
       return;
     }
@@ -815,11 +829,10 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       button.style.marginBottom = '4px';
       button.style.textAlign = 'left';
       button.dataset.config = unit.config;
-      button.textContent = (unit.side === 'ENEMY' ? '敌 ' : '我 ') + unit.name + '（' + unit.role + '）';
+      button.textContent = unit.name + '（' + unit.role + '）';
       button.style.borderColor = spawnConfig === unit.config ? '#4aa3ff' : '';
       button.addEventListener('click', () => {
         spawnConfig = unit.config;
-        spawnSide = unit.side;
         setTool('spawn');
         renderRoster();
         say('已选 ' + unit.name + '，点画布放出生格');
@@ -846,6 +859,36 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   }
   renderRoster();
   loadRosterLive();
+
+  // ---------------- 放置阵营 ----------------
+  const factionButtons = { ally: 'factionAlly', enemy: 'factionEnemy', neutral: 'factionNeutral', hostile: 'factionHostile' };
+  function applyFaction(faction) {
+    spawnFaction = faction;
+    for (const [key, id] of Object.entries(factionButtons)) {
+      document.getElementById(id).classList.toggle('on', key === faction);
+    }
+    say('放置阵营：' + FACTION_LABELS[faction]);
+  }
+  for (const [key, id] of Object.entries(factionButtons)) {
+    document.getElementById(id).addEventListener('click', () => applyFaction(key));
+  }
+
+  // ---------------- 载入底图（data/maps 烘进来的预置） ----------------
+  const presetSelect = document.getElementById('presetMap');
+  for (const preset of MAP_PRESETS) {
+    const option = document.createElement('option');
+    option.value = preset.id;
+    option.textContent = preset.id;
+    presetSelect.appendChild(option);
+  }
+  presetSelect.addEventListener('change', () => {
+    const preset = MAP_PRESETS.find((item) => item.id === presetSelect.value);
+    presetSelect.value = '';
+    if (!preset) return;
+    const result = importMapJson(preset.json);
+    say(result.ok ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length + '）' : result.reason);
+    draw();
+  });
   document.getElementById('btnReloadRoster').addEventListener('click', async () => {
     const ok = await loadRosterLive();
     say(ok ? '名册已重新读取（' + UNIT_ROSTER.units.length + ' 个单位）' : '读不到名册文件，仍用内置快照');
@@ -969,8 +1012,15 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     roster: UNIT_ROSTER.units,
     rosterSource: () => rosterSource,
     reloadRoster: () => loadRosterLive(),
-    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
-    setSpawnConfig: (config, side) => { spawnConfig = config; spawnSide = side || 'PLAYER'; setTool('spawn'); },
+    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+    setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
+    setSpawnFaction: (faction) => applyFaction(faction),
+    getSpawnFaction: () => spawnFaction,
+    presets: () => MAP_PRESETS.map((item) => item.id),
+    loadPreset: (id) => {
+      const preset = MAP_PRESETS.find((item) => item.id === id);
+      return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };
+    },
     importMapJson,
     exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
     buildExport,

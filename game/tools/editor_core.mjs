@@ -29,7 +29,8 @@ export class MapDoc {
     this.height = height;
     /** @type {{id:number, item:object, x:number, y:number}[]} */
     this.props = [];
-    /** @type {{config:string, side:string, x:number, y:number}[]} 出生格（每个单位一个） */
+    /** @type {{config:string, side:string, faction:string, x:number, y:number}[]} 出生格（每个单位一个）
+   * faction: ally（盟友）/ enemy（敌人）/ neutral（第三方全部中立）/ hostile（第三方全部敌对） */
     this.spawns = [];
     this._nextId = 1;
     this._undo = [];
@@ -42,7 +43,7 @@ export class MapDoc {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
     }));
     if (this._undo.length > MAX_UNDO) this._undo.shift();
     this._redo.length = 0;
@@ -53,7 +54,7 @@ export class MapDoc {
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
     }));
     this._apply(JSON.parse(this._undo.pop()), lookup);
     return true;
@@ -76,7 +77,9 @@ export class MapDoc {
       this.props.push({ id: entry.id, item, x: entry.x, y: entry.y });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
-    this.spawns = (state.spawns || []).map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y }));
+    this.spawns = (state.spawns || []).map((s) => ({
+      config: s.config, side: s.side, faction: s.faction || (s.side === 'ENEMY' ? 'enemy' : 'ally'), x: s.x, y: s.y,
+    }));
   }
 
   // ------------------------------------------------------------ 尺寸
@@ -160,7 +163,7 @@ export class MapDoc {
   }
 
   /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
-  addSpawn(config, side, x, y) {
+  addSpawn(config, side, x, y, faction) {
     if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
       this.lastError = '出生格超出地图范围';
@@ -169,7 +172,8 @@ export class MapDoc {
     if (this.spawnOf(config)) { this.lastError = config + ' 已经有出生格了'; return { ok: false, reason: this.lastError }; }
     if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
     this.snapshot();
-    const spawn = { config, side: side || 'PLAYER', x, y };
+    const resolved = faction || (side === 'ENEMY' ? 'enemy' : 'ally');
+    const spawn = { config, side: side || 'PLAYER', faction: resolved, x, y };
     this.spawns.push(spawn);
     this.lastError = '';
     return { ok: true, reason: '', spawn };
@@ -187,6 +191,15 @@ export class MapDoc {
     spawn.x = x;
     spawn.y = y;
     this.lastError = '';
+    return { ok: true, reason: '' };
+  }
+
+  /** 改阵营（工具栏选了新类型后点已有出生格就改它） */
+  setSpawnFaction(spawn, faction) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    spawn.faction = faction;
+    spawn.side = faction === 'ally' ? 'PLAYER' : 'ENEMY';
     return { ok: true, reason: '' };
   }
 
@@ -228,7 +241,7 @@ export class MapDoc {
       version: 1,
       size: [this.width, this.height],
       props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, cell: [s.x, s.y] })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, cell: [s.x, s.y] })),
     };
   }
 
@@ -272,6 +285,7 @@ export class MapDoc {
     this.spawns = (json.spawns || []).map((s) => ({
       config: s.config,
       side: s.side || 'PLAYER',
+      faction: s.faction || ((s.side || 'PLAYER') === 'ENEMY' ? 'enemy' : 'ally'),
       x: Number((s.cell && s.cell[0]) || 0),
       y: Number((s.cell && s.cell[1]) || 0),
     }));

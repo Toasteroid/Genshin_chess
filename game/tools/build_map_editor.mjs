@@ -21,6 +21,17 @@ const colorsJson = JSON.stringify(JSON.parse(fs.readFileSync(colorsPath, 'utf8')
 const mapgenPath = path.join(here, 'mapgen.mjs');
 const rosterPath = path.join(gameDir, 'data', 'mapgen', 'unit_roster.json');
 const rosterJson = fs.readFileSync(rosterPath, 'utf8').trim();
+// 地图预置：把 data/maps/*.json 烘进编辑器，双击打开也能直接载入底图（file:// 下 fetch 不可靠）
+const mapsDir = path.join(gameDir, 'data', 'maps');
+const mapPresets = [];
+if (fs.existsSync(mapsDir)) {
+  for (const name of fs.readdirSync(mapsDir).sort()) {
+    if (!name.endsWith('.json')) continue;
+    const raw = fs.readFileSync(path.join(mapsDir, name), 'utf8');
+    mapPresets.push({ id: name.replace(/\.json$/, ''), path: 'res://data/maps/' + name, json: JSON.parse(raw) });
+  }
+}
+const mapPresetsJson = JSON.stringify(mapPresets);
 
 // 去掉 export 关键字，包进 IIFE 暴露成全局 EditorCore
 let core = fs.readFileSync(corePath, 'utf8');
@@ -49,6 +60,7 @@ mapgen = 'var MapGen = (function () {\n' + mapgen + '\nreturn {'
 
 let html = template.replace('/*BUNDLE_ASSETS*/', assetsJson);
 html = html.replace('/*BUNDLE_ROSTER*/', rosterJson);
+html = html.replace('/*BUNDLE_MAPS*/', mapPresetsJson);
 html = html.replace('/*BUNDLE_COLORS*/', colorsJson);
 html = html.replace('/*BUNDLE_MAPGEN*/', mapgen);
 html = html.replace('/*BUNDLE_CORE*/', core);
