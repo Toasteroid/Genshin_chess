@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://d4aw3n3hjakvj"
+path="res://.godot/imported/action.atlas-b8248d538acb83d54ec5a27c765d7a65.spatlas"
+
+[deps]
+
+source_file="res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3/action.atlas"
+dest_files=["res://.godot/imported/action.atlas-b8248d538acb83d54ec5a27c765d7a65.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

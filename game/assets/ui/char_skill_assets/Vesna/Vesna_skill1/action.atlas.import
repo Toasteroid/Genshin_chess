@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://b2lf41t65q1g1"
+path="res://.godot/imported/action.atlas-fe042e1bd3b5f2cbf58268c88192825a.spatlas"
+
+[deps]
+
+source_file="res://assets/ui/char_skill_assets/Vesna/Vesna_skill1/action.atlas"
+dest_files=["res://.godot/imported/action.atlas-fe042e1bd3b5f2cbf58268c88192825a.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

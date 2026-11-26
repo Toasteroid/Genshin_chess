@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://cnsstfl64f1m2"
+path="res://.godot/imported/fly1.atlas-8ed577b30270fc9f11563fe3c7682878.spatlas"
+
+[deps]
+
+source_file="res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.atlas"
+dest_files=["res://.godot/imported/fly1.atlas-8ed577b30270fc9f11563fe3c7682878.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"
