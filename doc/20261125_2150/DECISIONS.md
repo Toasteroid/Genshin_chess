@@ -1847,3 +1847,19 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 
 **守卫**：`test_party_select_page` 32 项（按钮存在、初始收起、展开宽度>900、立绘加载且 alpha>0.5、再点收起）。
 全量 **73 套件 / 4,706 断言**绿。
+
+### A-86 立绘改为覆盖层（右侧不动）+ NPC 隐藏按钮（2026-11-25 用户修正）
+
+**需求修正**：展开立绘时**不能把选人网格往右顶**，右侧侧栏宽度保持 560；立绘做成**覆盖层**向左长出来，盖住左侧选单。
+
+**实现**：
+- `ArtOverlay` 是页面顶层 PanelContainer，右边界固定 = 侧栏 global 左边界 − 8px；展开时只改 `position.x/size.x`（tween_method），右侧完全不动；
+- 立绘按 **内容裁剪**（`Image.get_used_rect()` → AtlasTexture），去掉原图透明留白，角色在 480 宽的覆盖层里尽量大；
+- **NPC（阿廖莎）没有立绘**：选中时隐藏「切换立绘」按钮；若正处于展开状态，自动收起（`_close_artwork` 不检查按钮可见性，避免被隐藏按钮卡住）。
+
+**真鼠标验证**：
+- 点沃雅妮莎 → 点切换立绘：`_art_expanded=true`、侧栏 560 不变、overlay 480、右边界间隙 8、alpha 1；
+- 点阿廖莎（NPC）：`_art_button.visible=false`、`_art_expanded=false`、overlay 收到 ~0。
+
+**守卫**：`test_party_select_page` 36 项（含「展开时侧栏宽度不变」「右边界贴住 +8px」「NPC 选中隐藏按钮」「展开中切 NPC 自动收起」）。
+全量 **73 套件 / 4,710 断言**绿。截图 `doc/大地图部分专题/party_select_art.png`。

@@ -25,13 +25,16 @@ var _selected: String = ""
 var _previews: Dictionary = {}
 ## 立绘侧栏（用户 2026-11-25：点「切换立绘」→ 侧栏向左展开 → 淡入立绘）
 var _detail_panel: PanelContainer = null
-var _art_holder: Control = null
+## 立绘覆盖层：从侧栏左边界向左展开，盖住左侧选单；右侧不动。
+var _art_overlay: PanelContainer = null
 var _art_texture: TextureRect = null
 var _art_label: Label = null
+var _art_button: Button = null
 var _art_expanded: bool = false
 var _art_tween: Tween = null
-const ART_COLLAPSED_WIDTH: float = 560.0
-const ART_WIDTH: float = 420.0
+const DETAIL_WIDTH: float = 560.0
+const ART_WIDTH: float = 480.0
+const ART_GAP: float = 8.0
 
 
 func _ready() -> void:
@@ -89,34 +92,13 @@ func _build_layout() -> void:
 		for slot_index: int in _grid.columns - remainder:
 			_grid.add_child(WidgetsClass.build_empty_slot())
 	_detail_panel = PanelContainer.new()
-	_detail_panel.custom_minimum_size = Vector2(ART_COLLAPSED_WIDTH, 0)
+	_detail_panel.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
 	_detail_panel.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, Color("2a3a4a"), 18, 20))
 	body.add_child(_detail_panel)
-	var detail_row: HBoxContainer = HBoxContainer.new()
-	detail_row.add_theme_constant_override("separation", 12)
-	_detail_panel.add_child(detail_row)
-	_art_holder = Control.new()
-	_art_holder.custom_minimum_size = Vector2(0, 0)
-	_art_holder.clip_contents = true
-	_art_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail_row.add_child(_art_holder)
-	_art_texture = TextureRect.new()
-	_art_texture.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_art_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_texture.modulate.a = 0.0
-	_art_holder.add_child(_art_texture)
-	_art_label = UiStyleClass.label("暂无立绘", 14, UiStyleClass.TEXT_DIM)
-	_art_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_art_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_art_label.modulate.a = 0.0
-	_art_holder.add_child(_art_label)
 	_detail = VBoxContainer.new()
-	_detail.custom_minimum_size = Vector2(500, 0)
 	_detail.add_theme_constant_override("separation", 10)
-	detail_row.add_child(_detail)
+	_detail_panel.add_child(_detail)
+	_build_art_overlay()
 	column.add_child(_make_footer())
 
 
@@ -180,15 +162,15 @@ func _make_footer() -> Control:
 	_status = UiStyleClass.label("", 13, UiStyleClass.TEXT_DIM)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_status)
-	var art_button: Button = Button.new()
-	art_button.text = "切换立绘"
-	art_button.name = "ArtToggle"
-	art_button.custom_minimum_size = Vector2(120, 44)
-	art_button.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
-	art_button.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), UiStyleClass.ACCENT, 10, 14))
-	art_button.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
-	art_button.pressed.connect(_toggle_artwork)
-	row.add_child(art_button)
+	_art_button = Button.new()
+	_art_button.text = "切换立绘"
+	_art_button.name = "ArtToggle"
+	_art_button.custom_minimum_size = Vector2(120, 44)
+	_art_button.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
+	_art_button.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), UiStyleClass.ACCENT, 10, 14))
+	_art_button.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
+	_art_button.pressed.connect(_toggle_artwork)
+	row.add_child(_art_button)
 	var back: Button = Button.new()
 	back.text = "返回"
 	back.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
@@ -255,36 +237,124 @@ func _show_fatal(message: String) -> void:
 	column.add_child(UiStyleClass.label(message, 16, Color("ff8a8a")))
 
 
-## 切换立绘：侧栏左边界向左平移，随后淡入。
+## 立绘覆盖层：作为页面顶层子节点，右侧贴住侧栏左边界；展开时只向左长，左侧选单被盖住。
+func _build_art_overlay() -> void:
+	_art_overlay = PanelContainer.new()
+	_art_overlay.name = "ArtOverlay"
+	_art_overlay.visible = false
+	_art_overlay.size = Vector2(0.0, 0.0)
+	var style: StyleBoxFlat = UiStyleClass.panel_style(Color(0.05, 0.08, 0.11, 0.97), Color(0.20, 0.30, 0.40, 0.9), 18, 0)
+	_art_overlay.add_theme_stylebox_override("panel", style)
+	add_child(_art_overlay)
+	_art_texture = TextureRect.new()
+	_art_texture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_art_texture.offset_left = 6.0
+	_art_texture.offset_right = -6.0
+	_art_texture.offset_top = 6.0
+	_art_texture.offset_bottom = -6.0
+	_art_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_art_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_art_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art_texture.modulate.a = 0.0
+	_art_overlay.add_child(_art_texture)
+	_art_label = UiStyleClass.label("", 14, UiStyleClass.TEXT_DIM)
+	_art_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_art_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_art_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_art_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art_label.modulate.a = 0.0
+	_art_overlay.add_child(_art_label)
+
+
+## 右侧贴住侧栏左边界：overlay 的右边界固定 = 侧栏 global 左边界 - 间隙。
+func _art_right_edge() -> float:
+	var page_left: float = get_global_rect().position.x
+	return _detail_panel.get_global_rect().position.x - page_left - ART_GAP
+
+
+func _place_overlay(width: float) -> void:
+	var right_edge: float = _art_right_edge()
+	var top: float = _detail_panel.get_global_rect().position.y - get_global_rect().position.y
+	var height: float = _detail_panel.size.y
+	_art_overlay.position = Vector2(right_edge - width, top)
+	_art_overlay.size = Vector2(width, height)
+
+
 func _toggle_artwork() -> void:
-	_art_expanded = not _art_expanded
+	if _art_button != null and not _art_button.visible:
+		return
+	if _art_expanded:
+		_close_artwork()
+	else:
+		_expand_artwork()
+
+
+func _expand_artwork() -> void:
+	_art_expanded = true
+	_art_overlay.visible = true
+	_art_overlay.modulate.a = 1.0
+	_place_overlay(0.0)
+	_kill_art_tween()
+	_art_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_art_tween.tween_method(_place_overlay, 0.0, ART_WIDTH, 0.28)
+	_art_tween.tween_property(_art_texture, "modulate:a", 1.0, 0.26).set_delay(0.16)
+	_art_tween.tween_property(_art_label, "modulate:a", 1.0, 0.26).set_delay(0.16)
+	if _art_button != null:
+		_art_button.text = "收起立绘"
+
+
+## 收起：即使按钮被隐藏（切到 NPC）也必须能收起，所以不检查按钮可见性。
+func _close_artwork() -> void:
+	if not _art_expanded and not _art_overlay.visible:
+		return
+	_art_expanded = false
+	_kill_art_tween()
+	_art_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_art_tween.tween_property(_art_texture, "modulate:a", 0.0, 0.12)
+	_art_tween.tween_property(_art_label, "modulate:a", 0.0, 0.12)
+	_art_tween.tween_method(_place_overlay, _art_overlay.size.x, 0.0, 0.26).set_delay(0.12)
+	if _art_button != null:
+		_art_button.text = "切换立绘"
+
+
+func _kill_art_tween() -> void:
 	if _art_tween != null and _art_tween.is_valid():
 		_art_tween.kill()
-	_art_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	var target_panel: float = ART_COLLAPSED_WIDTH + (ART_WIDTH if _art_expanded else 0.0)
-	_art_tween.tween_property(_detail_panel, "custom_minimum_size", Vector2(target_panel, 0.0), 0.28)
-	_art_tween.tween_property(_art_holder, "custom_minimum_size", Vector2(ART_WIDTH if _art_expanded else 0.0, 0.0), 0.28)
-	if _art_expanded:
-		_art_tween.tween_property(_art_texture, "modulate:a", 1.0, 0.26).set_delay(0.14)
-		_art_tween.tween_property(_art_label, "modulate:a", 1.0, 0.26).set_delay(0.14)
-	else:
-		_art_tween.tween_property(_art_texture, "modulate:a", 0.0, 0.12)
-		_art_tween.tween_property(_art_label, "modulate:a", 0.0, 0.12)
 
-
-## 选中单位的立绘（assets/ui/avatar/full_pic_in_scenerio/<avatar>.png）
+## 选中单位的立绘；NPC 没有立绘 → 隐藏切换按钮，并自动收起。
 func _update_artwork(config: String) -> void:
 	var summary: Dictionary = _builder.unit_summary(config)
 	var avatar: String = str(summary.get("avatar", ""))
 	var path: String = "res://assets/ui/avatar/full_pic_in_scenerio/%s.png" % avatar
-	if not avatar.is_empty() and ResourceLoader.exists(path):
-		_art_texture.texture = load(path)
+	var has_art: bool = not avatar.is_empty() and ResourceLoader.exists(path) and not _builder.auto_units.has(config)
+	if _art_button != null:
+		_art_button.visible = has_art
+	if has_art:
+		_art_texture.texture = _cropped_art(path)
 		_art_label.text = ""
 	else:
 		_art_texture.texture = null
-		_art_label.text = "暂无立绘"
-		push_warning("PartySelect: %s 没有立绘（avatar=%s）" % [config, avatar])
+		_art_label.text = ""
+		if _art_expanded:
+			_close_artwork()
+
+
+## 立绘原图四周有大片透明留白；裁到实际内容，让角色在侧栏里尽量大（用户要求完整显示角色）。
+func _cropped_art(path: String) -> Texture2D:
+	var texture: Texture2D = load(path) as Texture2D
+	if texture == null:
+		return null
+	var image: Image = texture.get_image()
+	if image == null:
+		return texture
+	var used: Rect2i = image.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0 or used.size == image.get_size():
+		return texture
+	var atlas: AtlasTexture = AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = Rect2(used)
+	return atlas
 
 
 func artwork_visible() -> bool:
-	return _art_expanded and _art_texture.modulate.a > 0.5
+	return _art_expanded and _art_overlay.visible and _art_texture.modulate.a > 0.5

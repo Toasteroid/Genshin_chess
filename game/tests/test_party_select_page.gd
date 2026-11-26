@@ -93,18 +93,31 @@ func _initialize() -> void:
 		_check("下拉弹层有圆角面板样式", popup.theme != null and popup.theme.get_stylebox("panel", "PopupMenu") != null)
 		_check("下拉框有 pressed/focus 样式", picker.has_theme_stylebox_override("pressed") and picker.has_theme_stylebox_override("focus"))
 	_check("有出击按钮", _find_button("出击") != null)
-	_check("有切换立绘按钮", _find_button("切换立绘") != null)
-	_check("立绘初始收起", not _page._art_expanded and _page._art_holder.custom_minimum_size.x <= 0.0)
+	# 阿廖莎是 NPC 且没有立绘 → 按钮必须隐藏（用户 2026-11-25 要求）
+	_check("NPC 选中时隐藏切换立绘按钮", _find_button("切换立绘") != null and not _find_button("切换立绘").visible)
+	_check("立绘初始收起", not _page._art_expanded and not _page._art_overlay.visible)
 	_page._select_unit("vodyanitsa")
 	await process_frame
-	_find_button("切换立绘").pressed.emit()
-	await create_timer(0.45).timeout
-	_check("点切换后侧栏展开（宽 %.0f）" % _page._detail_panel.custom_minimum_size.x,
-		_page._art_expanded and _page._detail_panel.custom_minimum_size.x > 900.0)
+	_check("可操作角色显示切换立绘按钮", _find_button("切换立绘").visible)
+	var detail_width_before: float = _page._detail_panel.custom_minimum_size.x
+	_page._art_button.pressed.emit()
+	await create_timer(0.55).timeout
+	_check("展开时侧栏宽度不变（右侧不动，%.0f）" % detail_width_before,
+		_page._art_expanded and is_equal_approx(_page._detail_panel.custom_minimum_size.x, detail_width_before))
+	_check("立绘覆盖层向左展开（宽 %.0f）" % _page._art_overlay.size.x, _page._art_overlay.size.x > 400.0)
+	var overlay_right: float = _page._art_overlay.position.x + _page._art_overlay.size.x
+	var detail_left: float = _page._detail_panel.get_global_rect().position.x - _page.get_global_rect().position.x
+	_check("覆盖层右边界贴住侧栏左边界（间隙 %0.0fpx）" % (detail_left - overlay_right), absf(detail_left - overlay_right - 8.0) < 2.0)
 	_check("立绘淡入且加载到图（%s）" % str(_page._art_texture.texture), _page.artwork_visible() and _page._art_texture.texture != null)
-	_find_button("切换立绘").pressed.emit()
-	await create_timer(0.4).timeout
-	_check("再点一次收起", not _page._art_expanded and _page._detail_panel.custom_minimum_size.x <= 600.0)
+	_page._art_button.pressed.emit()
+	await create_timer(0.5).timeout
+	_check("再点一次收起", not _page._art_expanded and _page._art_overlay.size.x < 4.0)
+	# 展开状态下切到 NPC：必须自动收起，且按钮隐藏
+	_page._art_button.pressed.emit()
+	await create_timer(0.5).timeout
+	_page._select_unit("alyosha")
+	await create_timer(0.45).timeout
+	_check("切到 NPC 自动收起立绘", not _page._art_expanded and _page._art_overlay.size.x < 4.0)
 	_check("有返回按钮", _find_button("返回") != null)
 
 	var store = SaveStoreClass.new()
