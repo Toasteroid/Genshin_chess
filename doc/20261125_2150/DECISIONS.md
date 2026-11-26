@@ -1687,3 +1687,26 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 
 **守卫**：`tests/test_level_contract.gd` 30 项（真关卡加载、三波数量与位阶、必需单位、地图存在、
 占位标记、非法位阶/重复 id/越界/空波次四类反例）。全量 **68 套件 / 4,620 断言**绿。
+
+### A-78 P2 选人界面 + 出击链路（2026-11-25）
+
+**PartyBuilder**（`scripts/core/party_builder.gd`）：把关卡契约（required_units / auto_units / units）翻译成「本关谁必须上、谁被锁定」；
+妖精村第一关：阿廖莎自动加入且锁定、沃雅妮莎必选、薇斯纳不在名单；出生格与默认武器取关卡数据；
+`build_party()` 缺必需单位/不存在的单位/缺武器都会 push_error 并返回可读原因。
+
+**BattleRequest**（`scripts/core/battle_request.gd`）：选人界面 → 战斗场景的一次性静态请求（level_id / map_path / party），
+`take()` 取走即清空；`battle_scene._ready()` 只有在有请求时才覆盖 export 值，**没有请求时行为逐字不变**（旧关卡零回归）。
+
+**选人界面**（`scenes/ui/party_select.tscn` + `party_select_page.gd`）：
+- 深色渐变背景，两张 470×600 圆角卡片，冰/水元素色描边，不使用默认灰色边框；
+- 卡片含元素徽标、六项一级属性 + DEF、主武器下拉、三个技能（图标 + 名字 + CD/AP + 说明）；
+- 阿廖莎卡片带「系统自动加入」标记；底部状态 + 返回 + 出击；
+- 排版禁用「·」「|」做分隔（技能名与人名保留文档原文，例如「精确瞄准·I」「阿廖莎·林德贝克五世」）；
+- AP 双值在数据里改成数组 [1,2]，UI 显示「AP 1 或 2」（原先字符串 1|2 会违反排版规则）。
+
+**主页接线**：`home.json` 的「新的游戏」解锁并指向 `res://scenes/ui/party_select.tscn`；`home_page` 增加 new_game 分支。
+
+**守卫**：`test_party_builder` 19 项 + `test_party_select_page` 14 项（两张卡、无禁用字符、技能展示、出击写档、请求只取一次）；
+全量 **70 套件 / 4,654 断言**绿。截图：`doc/大地图部分专题/party_select.png`。
+
+**已知**：选人界面还未接「世界地图/选关」；阿廖莎头像框资源缺失（avatar 为空），当前用元素徽标代替。

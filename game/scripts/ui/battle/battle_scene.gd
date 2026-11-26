@@ -1,5 +1,7 @@
 class_name BattleScene
 extends Node2D
+
+const BattleRequestClass = preload("res://scripts/core/battle_request.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
@@ -141,6 +143,13 @@ func _build_bigmap_grid() -> GridState:
 
 
 func _ready() -> void:
+	# 选人界面传来的一次性请求：覆盖本场景的关卡与地图（P2）。
+	# 没有请求时行为逐字不变：level_id / map_path 仍是 @export 的值。
+	if BattleRequestClass.has_pending():
+		var request: Dictionary = BattleRequestClass.take()
+		level_id = str(request.get("level_id", ""))
+		map_path = str(request.get("map_path", ""))
+		print("[战斗] 选人请求：关卡 %s 地图 %s 队伍 %d 人" % [level_id, map_path, (request.get("party", []) as Array).size()])
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
 	props_wall = _bind("PropsWall", props_wall_path, missing) as TileMapLayer

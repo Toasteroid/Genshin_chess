@@ -14,7 +14,7 @@
     {
       "id": "new_game",
       "label": "新的游戏",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "settings",
@@ -36,5 +36,6 @@
       "label": "退出",
       "enabled": true
     }
-  ]
+  ],
+  "new_game_scene": "res://scenes/ui/party_select.tscn"
 }

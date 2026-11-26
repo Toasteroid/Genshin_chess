@@ -1,0 +1,69 @@
+extends SceneTree
+## P2 选人界面守卫：两张卡、技能展示、没有禁用字符、出击写入存档并设置战斗请求。
+const PageScene = preload("res://scenes/ui/party_select.tscn")
+const SaveStoreClass = preload("res://scripts/core/save_store.gd")
+const BattleRequestClass = preload("res://scripts/core/battle_request.gd")
+var _checks: int = 0
+var _failures: int = 0
+var _page: Control = null
+
+
+func _initialize() -> void:
+	print("=== 选人界面 ===")
+	_page = PageScene.instantiate()
+	root.add_child(_page)
+	await process_frame
+	await process_frame
+	var cards: Array[Control] = []
+	for node: Node in _page.find_children("*", "PanelContainer", true, false):
+		if node.has_meta("unit_config"):
+			cards.append(node)
+	_check("两张单位卡", cards.size() == 2)
+	_check("卡上有关键角色", cards.any(func(c: Control) -> bool: return str(c.get_meta("unit_config")) == "alyosha")
+		and cards.any(func(c: Control) -> bool: return str(c.get_meta("unit_config")) == "vodyanitsa"))
+
+	var labels: Array[String] = []
+	for node: Node in _page.find_children("*", "Label", true, false):
+		labels.append((node as Label).text)
+	var joined: String = "".join(labels)
+	# 「·」只允许出现在文档原文的人名/技能名里；UI 文案（标题/状态/按钮）不得用它做分隔
+	var stripped: String = joined.replace("阿廖莎·林德贝克五世", "").replace("精确瞄准·I", "")
+	_check("UI 文案没有「·」分隔符", not stripped.contains("·"))
+	_check("界面上没有「|」", not joined.contains("|"))
+	_check("展示了技能名（伴尔共沦）", joined.contains("伴尔共沦"))
+	_check("展示了角色名与元素", joined.contains("阿廖莎") and joined.contains("冰"))
+	_check("有出击按钮", _find_button("出击") != null)
+	_check("有返回按钮", _find_button("返回") != null)
+
+	var store = SaveStoreClass.new()
+	store.clear_all_for_tests()
+	var result: Dictionary = _page._write_save_and_request()
+	_check("出击写入成功（%s）" % str(result.get("reason", "")), bool(result.get("ok", false)))
+	var saved = store.load_slot(1)
+	_check("存档里有 2 人", saved != null and saved.party.size() == 2)
+	_check("存档关卡是妖精村", saved != null and saved.level_id == "fairy_village_01")
+	_check("战斗请求已设置", BattleRequestClass.has_pending())
+	var request: Dictionary = BattleRequestClass.take()
+	_check("请求里带队伍与地图", (request.get("party", []) as Array).size() == 2 and str(request.get("map_path", "")).ends_with("fairy_village.json"))
+	_check("请求只能取一次", not BattleRequestClass.has_pending())
+	store.clear_all_for_tests()
+
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _find_button(text: String) -> Button:
+	for node: Node in _page.find_children("*", "Button", true, false):
+		if (node as Button).text == text:
+			return node
+	return null
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  FAIL " + label)
