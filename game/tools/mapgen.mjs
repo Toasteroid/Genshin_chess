@@ -876,6 +876,37 @@ export function scatterCluster(width, height, label, regionBiomes, allowedBiomes
   return { cells: out, clusterSizes };
 }
 
+// 把没有地形名的格子按 4 邻域逐圈补齐（区域抖动留下的孤立小格）
+function _fillEmptyTerrain(width, height, names) {
+  const n = width * height;
+  let guard = 0;
+  for (;;) {
+    const remaining = [];
+    for (let i = 0; i < n; i++) if (!names[i]) remaining.push(i);
+    if (remaining.length === 0 || guard++ > 50) return;
+    let filled = 0;
+    for (const i of remaining) {
+      const x = i % width, y = Math.floor(i / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const other = names[ny * width + nx];
+        if (other) { names[i] = other; filled++; break; }
+      }
+    }
+    if (filled === 0) {
+      // 周围也没有：用整张图出现最多的地表兜底（不能留空）
+      const tally = new Map();
+      for (const name of names) if (name) tally.set(name, (tally.get(name) || 0) + 1);
+      let best = null, bestCount = 0;
+      for (const [name, count] of tally) if (count > bestCount) { best = name; bestCount = count; }
+      if (!best) return;
+      for (const i of remaining) names[i] = best;
+      return;
+    }
+  }
+}
+
 // ---------------------------------------------------------------- 6. RLE 导出
 /** 二维层（每格一个 palette 下标，-1 空）→ RLE。每行 [count, value] 对。 */
 export function rleEncode(width, height, cells) {
@@ -939,6 +970,9 @@ export function generateMap(spec) {
     }
     layerStats.push({ region: r, biome, area, ratio: result.ratio, pairs: result.pairCount, good: result.goodPairCount });
   }
+  // 区域抖动可能甩出与主块不连通的小格（分块覆盖不到）→ 地形为空。这里按邻格补齐，保证没有空洞。
+  _fillEmptyTerrain(width, height, terrainNames);
+
   // 水系：水域预置区域 + 用户画的湖
   const waterRegions = (spec.regions || []).map((r, i) => [r, i]).filter(([r]) => r.biome === "water");
   let waterMask = makeGrid(width, height, -1);

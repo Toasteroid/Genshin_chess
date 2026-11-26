@@ -1552,3 +1552,25 @@ Godot 的 `test_map_import` 直接载入并断言：60×40、树全是全身掩�
 - 编辑器：8 页签 291 件、点选放置 + R 旋转、✋拖拽/右键平移、区域/湖笔刷、一键生成、导出可被 Godot 载入；
 - 门的 6 张图标烘焙成 32×32（`bake_doors.gd`），声明表加 `door_icons`（OPEN 装饰）；
 - despeckle：把小于阈值的同类连通块并入邻区，满足「4~7 不规则大块」。
+
+### A-71 妖精村底图（2026-11-25 用户指定）
+
+**规格**：长 115 × 宽 90（宽×高）；左 1/4 丛林、右 3/4 草原；作为妖精村底图。
+
+**生成**：`tools/make_fairy_village.mjs`（seed 20261126，无湖 —— 用户没画就不出现），
+产出 `data/maps/fairy_village.json`（36.2KB）。
+
+| 项 | 结果 |
+|---|---|
+| 尺寸 | 115×90 = 10,350 格 |
+| 区域比例 | 丛林 2,779 格（26.9%）/ 草原 7,571 格（73.1%） |
+| 地形贴图 | 8 种：borealforest、tropicalrainforest、soil、soilrich、marsh、marshyterrain、mossy、mud |
+| 植被 | 草 2,139 / 树 1,052（单格）/ 碎石 536 |
+| 水域 | 0（未画湖） |
+| 区域色差 | jungle 100% / grassland 100% |
+| Godot 载入 | `MapData` 无错误、`GridState` = (115,90)、树格 1,052 全为全身掩体、可通行 9,298 / 10,350 |
+
+**生成时修掉的一个 bug**：区域边界抖动会甩出与主块不连通的小格，分块覆盖不到 → 地形空一格（本次 (31,42)）。
+新增 `_fillEmptyTerrain()`：按 4 邻域逐圈补齐、兜底用全图最常见地表，保证地图没有空洞。
+
+预览：`doc/大地图部分专题/fairy_village_base.png`（每格 12px 真实贴图渲染，`tools/render_map_textured.gd`）。
