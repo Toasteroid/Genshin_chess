@@ -168,6 +168,15 @@ func _build_info_panel() -> void:
 	info_panel.anchor_top = 0.0
 	info_panel.anchor_right = 1.0
 	info_panel.anchor_bottom = 1.0
+	var info_style: StyleBoxFlat = StyleBoxFlat.new()
+	info_style.bg_color = Color(0.05, 0.08, 0.11, 0.92)
+	info_style.corner_radius_top_left = 14
+	info_style.corner_radius_top_right = 14
+	info_style.corner_radius_bottom_left = 14
+	info_style.corner_radius_bottom_right = 14
+	info_style.border_color = Color(0.20, 0.30, 0.40, 0.8)
+	info_style.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", info_style)
 	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	if selection != null:
 		info_panel.set_battle_info(["模式：%s" % selection.mode_name()])

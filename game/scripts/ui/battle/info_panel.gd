@@ -59,13 +59,13 @@ var _header_hits: Array = []
 
 func configure(scenario: BattleScenario) -> void:
 	_scenario = scenario
-	queue_redraw()
+	_refresh_ui()
 
 
 ## 当前操控角色（永远显示）。
 func set_current(unit: UnitState) -> void:
 	_current = unit
-	queue_redraw()
+	_refresh_ui()
 
 
 ## 当前选中敌人（没有就传 null）。
@@ -73,13 +73,13 @@ func set_target(unit: UnitState) -> void:
 	_target = unit
 	if unit == null:
 		_preview = null
-	queue_redraw()
+	_refresh_ui()
 
 
 ## 开火预判（选中敌人时由场景传入）。
 func set_preview(preview: AttackPreview) -> void:
 	_preview = preview
-	queue_redraw()
+	_refresh_ui()
 
 
 func is_collapsed(section: String) -> bool:
@@ -91,14 +91,14 @@ func toggle_section(section: String) -> void:
 	if not _collapsed.has(section):
 		return
 	_collapsed[section] = not bool(_collapsed[section])
-	queue_redraw()
+	_refresh_ui()
 
 
 ## 面板要显示的全部文本行（供绘制与断言）。
 ## 顶部栏迁移过来的信息（模式等）；放进信息栏最上面的「战斗信息」。
 func set_battle_info(info: PackedStringArray) -> void:
 	_battle_info = info.duplicate()
-	queue_redraw()
+	_refresh_ui()
 
 
 func lines() -> PackedStringArray:
@@ -218,38 +218,9 @@ func _gui_input(event: InputEvent) -> void:
 			return
 
 
+## 旧的逐行自绘已停用：信息栏改为卡片式（用户 2026-11-25 要求，与选人界面同一套排版）。
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
-	if font == null:
-		return
-	_header_hits.clear()
-	var y: float = PADDING
-	var panel_width: float = self.size.x
-	var skip_preview_lines: bool = false
-	for line: String in lines():
-		# 「开火预判」下面原本是纯文本三行；这里改成**分色公式块**（用户 2026-11-25 要求）
-		if skip_preview_lines:
-			if line.begins_with("  ▸") or line.begins_with("  ▾") or line.begins_with("战斗信息"):
-				skip_preview_lines = false
-			else:
-				continue
-		var is_title: bool = line == "当前角色" or line == "选中目标" or line == "开火预判"
-		var font_size: int = TITLE_SIZE if is_title else TEXT_SIZE
-		var color: Color = TITLE_COLOR if is_title else TEXT_COLOR
-		if line.begins_with("  ▸") or line.begins_with("  ▾"):
-			color = DIM_COLOR
-			var section: String = _section_of(line)
-			if not section.is_empty():
-				_header_hits.append({
-					"rect": Rect2(PADDING, y - LINE_HEIGHT + 2.0, panel_width - PADDING * 2.0, LINE_HEIGHT),
-					"section": section,
-				})
-		draw_string(font, Vector2(PADDING, y), line,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-		y += LINE_HEIGHT
-		if line == "开火预判" and _preview != null and _preview.legal:
-			y = _draw_formula_block(font, y)
-			skip_preview_lines = true
+	pass
 
 
 ## 可点分段的标题区域（测试可据此断言「标题能被点到」）。
@@ -265,43 +236,163 @@ func _section_of(line: String) -> String:
 	return ""
 
 
-## 分色公式块：总公式在上，每一项不同颜色；逐项推导由下面的「每一项怎么算」展开。
-func _draw_formula_block(font: Font, start_y: float) -> float:
-	var y: float = start_y
-	y = _draw_segments(font, Vector2(PADDING, y), [
-		{"t": "命中率", "c": FORMULA_HIT},
-		{"t": " = ", "c": FORMULA_EQ},
-		{"t": "距离系数", "c": FORMULA_RANGE},
-		{"t": " × (1 − ", "c": FORMULA_EQ},
-		{"t": "闪避", "c": FORMULA_EVADE},
-		{"t": ")", "c": FORMULA_EQ},
-	]) + LINE_HEIGHT
-	y = _draw_segments(font, Vector2(PADDING + 12.0, y), [
-		{"t": "%.3f" % _preview.range_multiplier, "c": FORMULA_RANGE},
-		{"t": " × (1 − ", "c": FORMULA_EQ},
-		{"t": "%.0f%%" % (_preview.evasion * 100.0), "c": FORMULA_EVADE},
-		{"t": " ) = ", "c": FORMULA_EQ},
-		{"t": "%.1f%%" % (_preview.hit_chance * 100.0), "c": FORMULA_HIT},
-	]) + LINE_HEIGHT
-	y = _draw_segments(font, Vector2(PADDING, y), [
-		{"t": "伤害", "c": FORMULA_DAMAGE},
-		{"t": " = ", "c": FORMULA_EQ},
-		{"t": "每发 %.1f" % _preview.damage_per_hit, "c": FORMULA_DAMAGE},
-		{"t": " × ", "c": FORMULA_EQ},
-		{"t": "%d 发" % _preview.shots, "c": FORMULA_HIT},
-		{"t": " = ", "c": FORMULA_EQ},
-		{"t": "%.1f" % (_preview.damage_per_hit * _preview.shots), "c": FORMULA_DAMAGE},
-		{"t": "（护甲 %.1f）" % _preview.armor_snapshot, "c": FORMULA_EQ},
-	]) + LINE_HEIGHT
-	return y
+# ---------------------------------------------------------------- 卡片式 UI
+
+const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
+const CARD_BG: Color = Color(0.11, 0.15, 0.20)
+const CARD_BORDER: Color = Color(0.18, 0.24, 0.31)
+
+var _root: VBoxContainer = null
+var _last_formula: String = ""
 
 
-## 按段画一行，返回基线的 y（不换行）。
-func _draw_segments(font: Font, origin: Vector2, segments: Array) -> float:
-	var x: float = origin.x
-	for segment: Dictionary in segments:
-		var text: String = str(segment.get("t", ""))
-		var color: Color = segment.get("c", TEXT_COLOR)
-		draw_string(font, Vector2(x, origin.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, color)
-		x += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-	return origin.y
+## 公式（BBCode）：先总公式，每一项不同颜色；下面再拉出怎么算。
+func formula_text() -> String:
+	return _last_formula
+
+
+func _refresh_ui() -> void:
+	_ensure_root()
+	for child: Node in _root.get_children():
+		_root.remove_child(child)
+		child.queue_free()
+	_build_battle_info_card()
+	_build_unit_card(_current, false)
+	_build_unit_card(_target, true)
+	_build_preview_card()
+
+
+func _ensure_root() -> void:
+	if _root != null:
+		return
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 10)
+	add_child(margin)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(scroll)
+	_root = VBoxContainer.new()
+	_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_root.add_theme_constant_override("separation", 8)
+	scroll.add_child(_root)
+
+
+func _card(border: Color) -> PanelContainer:
+	var card: PanelContainer = PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, border, 14, 12))
+	return card
+
+
+func _chip_row(texts: Array[String], colors: Array[Color]) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for index: int in texts.size():
+		row.add_child(UiStyleClass.pill(texts[index], Color(0.07, 0.10, 0.14), colors[index]))
+	return row
+
+
+func _build_battle_info_card() -> void:
+	if _battle_info.is_empty():
+		return
+	var card: PanelContainer = _card(CARD_BORDER)
+	var body: VBoxContainer = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 4)
+	card.add_child(body)
+	body.add_child(UiStyleClass.label("战斗信息", 13, Color(0.78, 0.85, 0.93), true))
+	for line: String in _battle_info:
+		body.add_child(UiStyleClass.label(line, 12, UiStyleClass.TEXT_DIM))
+	_root.add_child(card)
+
+
+func _build_unit_card(unit: UnitState, is_target: bool) -> void:
+	if unit == null:
+		return
+	var accent: Color = Color("ff9d6f") if is_target else Color("73b8ff")
+	var card: PanelContainer = _card(accent)
+	var body: VBoxContainer = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 6)
+	card.add_child(body)
+	body.add_child(UiStyleClass.label("选中目标" if is_target else "当前角色", 12, accent, true))
+	body.add_child(UiStyleClass.label(_display_name(unit), 18, UiStyleClass.TEXT_MAIN, true))
+	body.add_child(_chip_row(
+		["HP %d/%d" % [unit.get_hp(), unit.get_max_hp()],
+		 "WILL %d" % int(round(unit.get_will())),
+		 "AP %d" % unit.get_ap(),
+		 "闪避 %.0f%%" % (unit.attributes.get_final(AttributeSet.DEF) / 40.0 * 100.0),
+		 "护甲 %.0f" % unit.attributes.get_final(AttributeSet.ARMOR)],
+		[Color("6fe0b0"), Color("ffd479"), Color("73b8ff"), Color("ff9d6f"), Color("b9c4d4")]))
+	if not is_target:
+		var combos: int = unit.pending_combo_shots()
+		if combos > 0:
+			body.add_child(UiStyleClass.label("连击：可额外追击 %d 次（0 AP）" % combos, 11, Color("ffd479")))
+	_add_section(body, SECTION_WEAPON, _weapon_lines(unit))
+	_add_section(body, SECTION_EQUIP, _equipment_lines(unit))
+	_add_section(body, SECTION_HEDIFF, _hediff_lines(unit))
+	if _scenario != null:
+		var main_weapon: WeaponState = _scenario.main_weapon_of(unit.unit_id)
+		if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
+			body.add_child(UiStyleClass.label("武器特效：连击（命中后可额外追击 1 次，0 AP）", 11, Color("ffd479")))
+	_root.add_child(card)
+
+
+func _add_section(body: VBoxContainer, section: String, lines_body: PackedStringArray) -> void:
+	if lines_body.is_empty():
+		return
+	var collapsed: bool = is_collapsed(section)
+	var header: Button = Button.new()
+	header.text = "%s %s（%d）" % ["▸" if collapsed else "▾", str(SECTION_LABELS[section]), lines_body.size()]
+	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	header.add_theme_font_size_override("font_size", 12)
+	header.add_theme_color_override("font_color", Color(0.68, 0.76, 0.86))
+	header.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	header.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	header.pressed.connect(func() -> void: toggle_section(section))
+	body.add_child(header)
+	if collapsed:
+		return
+	for line: String in lines_body:
+		body.add_child(UiStyleClass.label(line, 11, UiStyleClass.TEXT_DIM))
+
+
+func _build_preview_card() -> void:
+	if _preview == null:
+		return
+	var card: PanelContainer = _card(Color("ffd479"))
+	var body: VBoxContainer = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 6)
+	card.add_child(body)
+	body.add_child(UiStyleClass.label("开火预判", 12, Color("ffd479"), true))
+	if not _preview.legal:
+		_last_formula = ""
+		for line: String in _preview.describe():
+			body.add_child(UiStyleClass.label(line, 12, Color("ff8a8a")))
+		_root.add_child(card)
+		return
+	_last_formula = _formula_bbcode()
+	var formula: RichTextLabel = RichTextLabel.new()
+	formula.bbcode_enabled = true
+	formula.fit_content = true
+	formula.scroll_active = false
+	formula.text = _last_formula
+	formula.add_theme_font_size_override("normal_font_size", 12)
+	body.add_child(formula)
+	for line: String in _preview.describe():
+		body.add_child(UiStyleClass.label(line, 11, UiStyleClass.TEXT_DIM))
+	_add_section(body, SECTION_SOURCES, _preview.sources_lines())
+	_root.add_child(card)
+
+
+func _formula_bbcode() -> String:
+	var hit: String = "[color=#73b8ff]命中率[/color]"
+	var dist: String = "[color=#6fe0b0]距离系数[/color]"
+	var evade: String = "[color=#ff9d6f]闪避[/color]"
+	var damage: String = "[color=#ffd479]伤害[/color]"
+	var eq: String = "[color=#8c96a8]=[/color]"
+	var rows: PackedStringArray = []
+	rows.append("%s %s %s × (1 − %s)" % [hit, eq, dist, evade])
+	rows.append("    %s × (1 − %.0f%%) = [color=#73b8ff]%.1f%%[/color]" % ["%.3f" % _preview.range_multiplier, _preview.evasion * 100.0, _preview.hit_chance * 100.0])
+	rows.append("%s %s 每发 %.1f × %d 发 %s [color=#ffd479]%.1f[/color]（护甲 %.1f）" % [damage, eq, _preview.damage_per_hit, _preview.shots, eq, _preview.damage_per_hit * _preview.shots, _preview.armor_snapshot])
+	return "\n".join(rows)

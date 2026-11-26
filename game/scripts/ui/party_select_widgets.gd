@@ -5,6 +5,7 @@ extends RefCounted
 
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const PawnPreviewClass = preload("res://scripts/ui/pawn_preview.gd")
+const DashedFrameScript = preload("res://scripts/ui/dashed_frame.gd")
 
 const CARD_BG: Color = Color("141d27")
 const TILE_SIZE: Vector2 = Vector2(208, 248)
@@ -58,10 +59,12 @@ static func build_tile(summary: Dictionary, config: String, on_select: Callable)
 static func build_empty_slot() -> Control:
 	var slot: PanelContainer = PanelContainer.new()
 	slot.custom_minimum_size = TILE_SIZE
-	var style: StyleBoxFlat = UiStyleClass.panel_style(Color(0.06, 0.09, 0.12, 0.45), Color(0.16, 0.22, 0.30, 0.9), 16, 12)
-	style.set_border_width_all(1)
-	slot.add_theme_stylebox_override("panel", style)
+	slot.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	slot.set_meta("empty_slot", true)
+	var frame = DashedFrameScript.new()
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(frame)
 	var center: CenterContainer = CenterContainer.new()
 	slot.add_child(center)
 	center.add_child(UiStyleClass.label("空位", 12, Color(0.35, 0.43, 0.52)))

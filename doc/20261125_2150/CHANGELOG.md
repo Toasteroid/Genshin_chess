@@ -1296,4 +1296,4 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 相机 | 0.5–2.0 缩放、右键/拖拽平移、边界钳制、跟随我方单位 |
 | 编辑器 | 8 页签 291 件、家具还原 46 件、区域/湖笔刷、一键生成、手绘层、导出 JSON |
 | 修正 | 树成簇回归 → 单格；门图标 32×32 烘焙；水面透明 → 垫底色；马赛克 → despeckle + 真实贴图预览 |
-| 测试 | Godot 72 套件 / 4,686 断言；工具测试 mapgen 92 / editor_core 56 / furniture 25 / DOM 66 / 单位技能 56 / 文档 23 |
+| 测试 | Godot 73 套件 / 4,699 断言；工具测试 mapgen 92 / editor_core 56 / furniture 25 / DOM 66 / 单位技能 56 / 文档 23 |

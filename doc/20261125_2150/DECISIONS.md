@@ -1784,3 +1784,24 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 **未完成（如实记录）**：信息栏整体仍是自绘文本列表，没有做成选人界面那种卡片式排版；
 空槽位用的是「空位」卡而不是虚线边框（StyleBoxFlat 无虚线，需要自绘或贴图）。
 这两项作为下一步。
+
+### A-83 信息栏卡片化 + 虚线空槽 + 主线流程图扩展接口（2026-11-25）
+
+**信息栏卡片化**：`BattleInfoPanel` 从逐行自绘改为 Control 卡片（与选人界面同一套 UiStyle）：
+- 战斗信息卡 / 当前角色卡 / 选中目标卡 / 开火预判卡；
+- 属性用彩色 chip（HP 绿 / WILL 黄 / AP 蓝 / 闪避橙 / 护甲灰）；
+- 开火合法时公式用 RichTextLabel + 高亮分色：命中率（蓝）= 距离系数（绿）× (1 − 闪避（橙）)，伤害（黄）= 每发 × 发数；
+- 武器/装备/状态/每一项怎么算 都是可折叠按钮；`lines()` API 保留（旧断言不变）。
+
+**虚线空槽**：新增 `DashedFrame`（自绘点线圆角框），空槽改为虚线框 + 「空位」。
+
+**主线流程图扩展接口**（高内聚低耦合）：
+- `data/campaign/campaign.json`：`lines`（角色视角主线：沃雅妮莎线 / 薇斯纳线 / 奥黛塔线，各带颜色）+
+  `nodes`（关卡节点：id / line / title / subtitle / level_path / pos / next / requires）；
+- `scripts/core/campaign_graph.gd`：只做解析与校验（主线存在、节点唯一、关卡文件存在、后继存在、解锁条件），不碰 UI；
+- 选关界面按 `pos` 摆放节点、按主线颜色描边，第一关就是沃雅妮莎线的第一个节点。
+
+**顺带修的真 bug**：`BattleFx.popup_texts()` 直接读已 queue_free 的飘字节点 → previously freed 崩溃；
+改为先 `_prune_popups()` 过滤无效实例（这是当前测试偶发红的原因）。
+
+**守卫**：`test_campaign_graph` 11 项；信息栏 32 项；HUD 15 项；选关 5 项。全量 **73 套件 / 4,699 断言**绿。

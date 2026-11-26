@@ -275,6 +275,7 @@ func popup_count() -> int:
 
 
 func last_popup_text() -> String:
+	_prune_popups()
 	if _popups.is_empty():
 		return ""
 	return _popups[_popups.size() - 1].text
@@ -290,10 +291,20 @@ func newest_popup() -> DamagePopup:
 
 
 func popup_texts() -> PackedStringArray:
+	_prune_popups()
 	var out: PackedStringArray = []
 	for popup: DamagePopup in _popups:
 		out.append(popup.text)
 	return out
+
+
+## 清掉已经 queue_free 的飘字引用（否则读 .text 会炸：previously freed；2026-11-25 实测）。
+func _prune_popups() -> void:
+	var alive: Array[DamagePopup] = []
+	for popup: DamagePopup in _popups:
+		if is_instance_valid(popup):
+			alive.append(popup)
+	_popups = alive
 
 
 func _spawn(text: String, color: Color, world_pos: Vector2) -> void:

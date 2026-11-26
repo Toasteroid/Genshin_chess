@@ -1,0 +1,35 @@
+{
+  "_comment": "主线流程图（扩展接口）。lines = 角色视角主线；nodes = 关卡节点（pos 为流程图网格坐标，next 为后继节点）。",
+  "lines": [
+    {
+      "id": "vodyanitsa",
+      "name": "沃雅妮莎线",
+      "color": "#4aa8ff"
+    },
+    {
+      "id": "vesna",
+      "name": "薇斯纳线",
+      "color": "#6fe0b0"
+    },
+    {
+      "id": "odette",
+      "name": "奥黛塔线",
+      "color": "#c78bff"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fairy_village_01",
+      "line": "vodyanitsa",
+      "title": "妖精村 第一关",
+      "subtitle": "新手关   妖精村的黄昏   三波愚人众",
+      "level_path": "res://data/battles/fairy_village_01.json",
+      "pos": [
+        0,
+        0
+      ],
+      "next": [],
+      "requires": []
+    }
+  ]
+}
