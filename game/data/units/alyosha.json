@@ -1,0 +1,122 @@
+{
+  "_comment": "特殊 NPC：妖精村关卡首次登场自动加入，不需要玩家选择；满足条件后进入可选名单（条件待定）。",
+  "id": "alyosha",
+  "name": "阿廖莎·林德贝克五世",
+  "side_hint": "player",
+  "role": "strike",
+  "avatar": "Alyosha-strike",
+  "element": "cryo",
+  "npc": {
+    "auto_join_levels": [
+      "fairy_village_01"
+    ],
+    "selectable_after": null,
+    "_note": "auto_join_levels：这些关卡里不经过选人界面、由系统直接放入队伍。selectable_after 为解锁条件，待剧情定。"
+  },
+  "level1": {
+    "HP": 4,
+    "SPEED": 6,
+    "SHOOT": 0.88,
+    "STRIKE": 0.35,
+    "WILL": 79,
+    "MOTIVE": 114
+  },
+  "level2": {
+    "DEF": 1,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 45,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [
+    {
+      "id": "alyosha_aim",
+      "name": "精确瞄准·I",
+      "kind": "active",
+      "cd": 6,
+      "ap": 0,
+      "end_turn": false,
+      "targets": "self",
+      "range": "self",
+      "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill1.png",
+      "description": "远程命中率最终 +30%，持续自身 3 回合（Hediff SHOOT+0.30）。",
+      "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。"
+    },
+    {
+      "id": "alyosha_terrain",
+      "name": "地形战术",
+      "kind": "active",
+      "cd": 3,
+      "ap": 0,
+      "end_turn": false,
+      "targets": "self",
+      "range": "self",
+      "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill2.png",
+      "effect": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2",
+      "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格，每格扣 2 HP；飞出第 6 格淡出。自身在场时敌人失衡移动按距离 200% 扣血。",
+      "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。"
+    },
+    {
+      "id": "alyosha_high_ground",
+      "name": "居高临下",
+      "kind": "active",
+      "cd": 6,
+      "ap": 0,
+      "end_turn": false,
+      "targets": "self",
+      "range": "self",
+      "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill3.png",
+      "effect": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3",
+      "description": "立刻起飞（3 次开火后落地）：地面敌人对自身最终命中 -50%、不受掩体保护；可无视 LoS 攻击掩体后单位且不计其掩体闪避。",
+      "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。"
+    }
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/curly",
+    "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "tints": {
+      "hair": "#6B4A2F",
+      "apparel": "#7A5B3A",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    },
+    "_tints_comment": "白模染色（用户 2026-11-25 同意默认值）：头发棕、衣服棕、头/身肉色偏白。",
+    "weapon_fit": {
+      "south": {
+        "dx": 0.1342,
+        "dy": 0.1004,
+        "sx": 0.5883,
+        "sy": 0.5883,
+        "rot": 48.5
+      },
+      "east": {
+        "dx": 0.179,
+        "dy": 0.0221,
+        "sx": 0.5631,
+        "sy": 0.5631,
+        "rot": -1.2
+      },
+      "north": {
+        "dx": -0.0402,
+        "dy": 0.0109,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 56.8
+      }
+    },
+    "_weapon_fit_comment": "沿用 Layla 的武器参数（非 AI 角色统一）。",
+    "weapon_below_dirs": [
+      "north"
+    ]
+  }
+}

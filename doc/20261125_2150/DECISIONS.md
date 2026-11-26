@@ -1628,3 +1628,22 @@ Godot 的 `test_map_import` 直接载入并断言：60×40、树全是全身掩�
 （AP 不足被正确拒绝）→ 该用例改为只挑**远程武器**的单位，并每轮重置 target（属性调整暴露的测试脆弱点，非产品 bug）。
 
 **关卡说明入库**：`doc/关卡说明/妖精村关卡.md`（新手关，三波敌人）已纳入文档完整性守卫（22 项）。
+
+### A-75 P1-1 单位/技能数据契约（2026-11-25）
+
+**技能元数据**（`data/units/*.json` 的 `skills` 数组，每人 3 条）：
+字段 = id / name / kind（active|passive）/ cd（数字或 PASSIVE）/ ap / end_turn / targets / range / icon / effect / description / quote。
+
+| 角色 | 元素 | 技能 | AP / 结束回合 |
+|---|---|---|---|
+| 薇斯纳 | anemo（风） | 起飞 / 意志如钢 / 冬之凯风 | 全部 PASSIVE |
+| 沃雅妮莎 | hydro（水） | 伴尔共沦 / 加冕 / 与海为敌 | 1 或 2、结束回合 / PASSIVE / 0、不结束 |
+| 阿廖莎 | cryo（冰） | 精确瞄准·I / 地形战术 / 居高临下 | 全部 0、不结束回合 |
+
+**特殊 NPC**：新增 `data/units/alyosha.json`，`npc.auto_join_levels = [fairy_village_01]`（首次登场系统自动加入，不经选人界面）；
+`selectable_after` 留空待剧情定；小人五层用 preset 白模素材 + `pawn.tints`（发 #6B4A2F、衣 #7A5B3A、肤色 #F1D9C6），穿戴 advancedhelmet/skirtbasic。
+
+**守卫**：`game/tools/test_unit_skills.mjs`（56 项）：元素合法、三级属性齐全、3 条技能字段齐全、
+图标与特效目录真实存在、阿廖莎 NPC 自动加入与染色配置存在。先红（6 失败）后绿（56/56）。
+
+**已知未做**：技能效果、染色渲染（PawnSprite 的 per-layer tint）、选人界面展示 —— 分别在 P2/P3/P4。
