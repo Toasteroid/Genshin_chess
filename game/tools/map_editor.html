@@ -96,6 +96,7 @@
         <button id="toolRegion">区域</button>
         <button id="toolLake">湖</button>
         <button id="toolErase">橡皮</button>
+        <button id="toolSpawn">出生格</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -106,6 +107,14 @@
     <div style="flex:1; display:flex; min-height:0;">
       <div id="canvasWrap" style="flex:1;"><canvas id="canvas"></canvas></div>
       <div id="right">
+        <h3>单位与出生格</h3>
+        <div id="roster" style="margin-bottom:8px;"></div>
+        <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:6px;">
+          选一个单位，再点画布放出生格；右键出身格可删。
+        </div>
+        <h3>导入 / 导出</h3>
+        <input id="importFile" type="file" accept=".json" style="width:100%;font-size:11px;">
+        <button id="btnExportLevel">导出关卡 JSON（含单位）</button>
         <h3>生成参数</h3>
         <label>种子 <input id="pSeed" type="number" value="20261201"></label>
         <label>色差阈值 <input id="pColor" type="number" value="60" min="0" max="255"></label>
@@ -5368,6 +5377,73 @@ const EDITOR_ASSETS = {
     }
   ]
 };
+/* ===== 单位名册（由 sync_editor_roster.mjs 生成）===== */
+const UNIT_ROSTER_BAKED = {
+  "_comment": "编辑器单位名册（由 tools/sync_editor_roster.mjs 生成）。side/武器取自参考关卡，可在编辑器里改。",
+  "version": 1,
+  "units": [
+    {
+      "config": "layla",
+      "name": "Layla",
+      "avatar": "Layla-shield",
+      "role": "shield",
+      "side": "PLAYER",
+      "main_weapon": "bow_01",
+      "unit_id": 1,
+      "file": "data/units/layla.json"
+    },
+    {
+      "config": "linnea",
+      "name": "Linnea",
+      "avatar": "Linnea-support",
+      "role": "support",
+      "side": "PLAYER",
+      "main_weapon": "burst_rifle",
+      "unit_id": 2,
+      "file": "data/units/linnea.json"
+    },
+    {
+      "config": "sandrone",
+      "name": "Sandrone",
+      "avatar": "Sandrone-strike",
+      "role": "strike",
+      "side": "PLAYER",
+      "main_weapon": "sword_01",
+      "unit_id": 3,
+      "file": "data/units/sandrone.json"
+    },
+    {
+      "config": "nicole",
+      "name": "Nicole",
+      "avatar": "Nicole-shield",
+      "role": "shield",
+      "side": "ENEMY",
+      "main_weapon": "bow_01",
+      "unit_id": 11,
+      "file": "data/units/nicole.json"
+    },
+    {
+      "config": "vesna",
+      "name": "Vesna",
+      "avatar": "Vesna-strike",
+      "role": "strike",
+      "side": "ENEMY",
+      "main_weapon": "sniper_01",
+      "unit_id": 12,
+      "file": "data/units/vesna.json"
+    },
+    {
+      "config": "vodyanitsa",
+      "name": "Vodyanitsa",
+      "avatar": "Vodyanitsa-support",
+      "role": "support",
+      "side": "ENEMY",
+      "main_weapon": "burst_rifle",
+      "unit_id": 13,
+      "file": "data/units/vodyanitsa.json"
+    }
+  ]
+};
 /* ===== 地块平均色（由 sync_map_assets.gd 生成）===== */
 const TILE_COLORS = {"aridshrubland":[137,102,71],"borealforest":[100,82,46],"brokenasphalt":[79,76,73],"burnedcarpet":[42,43,42],"burnedwoodfloor":[60,51,43],"carpet":[223,223,223],"concrete":[103,103,103],"desert":[154,122,86],"extremedesert":[158,129,95],"flagstone":[152,151,151],"genericfloortile":[212,212,212],"gravel":[92,74,58],"ice":[155,164,172],"icesheet":[160,159,160],"icesheetocean":[147,147,148],"marsh":[55,62,48],"marshyterrain":[66,67,43],"mossy":[83,67,59],"mud":[75,58,46],"ocean":[60,71,92],"packeddirt":[107,88,73],"pavedtile":[98,98,98],"roughhewnrock":[178,178,178],"roughstone":[176,176,176],"sand":[126,111,92],"smoothstone":[188,188,188],"soil":[94,77,62],"soilrich":[73,59,48],"temperateforest":[118,108,57],"tilestone":[167,168,167],"tropicalrainforest":[101,102,51],"tundra":[131,106,89],"waterdeepramp":[70,78,88],"watershallowramp":[87,96,99],"woodfloor":[85,64,44]};
 /* ===== 生成算法（由 mapgen.mjs 打包，勿手改）===== */
@@ -6211,6 +6287,35 @@ function scatterCluster(width, height, label, regionBiomes, allowedBiomes, densi
   return { cells: out, clusterSizes };
 }
 
+function _fillEmptyTerrain(width, height, names) {
+  const n = width * height;
+  let guard = 0;
+  for (;;) {
+    const remaining = [];
+    for (let i = 0; i < n; i++) if (!names[i]) remaining.push(i);
+    if (remaining.length === 0 || guard++ > 50) return;
+    let filled = 0;
+    for (const i of remaining) {
+      const x = i % width, y = Math.floor(i / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const other = names[ny * width + nx];
+        if (other) { names[i] = other; filled++; break; }
+      }
+    }
+    if (filled === 0) {
+      const tally = new Map();
+      for (const name of names) if (name) tally.set(name, (tally.get(name) || 0) + 1);
+      let best = null, bestCount = 0;
+      for (const [name, count] of tally) if (count > bestCount) { best = name; bestCount = count; }
+      if (!best) return;
+      for (const i of remaining) names[i] = best;
+      return;
+    }
+  }
+}
+
 /** 二维层（每格一个 palette 下标，-1 空）→ RLE。每行 [count, value] 对。 */
 function rleEncode(width, height, cells) {
   const rows = [];
@@ -6270,6 +6375,8 @@ function generateMap(spec) {
     }
     layerStats.push({ region: r, biome, area, ratio: result.ratio, pairs: result.pairCount, good: result.goodPairCount });
   }
+  _fillEmptyTerrain(width, height, terrainNames);
+
   const waterRegions = (spec.regions || []).map((r, i) => [r, i]).filter(([r]) => r.biome === "water");
   let waterMask = makeGrid(width, height, -1);
   for (const [r, i] of waterRegions) {
@@ -6389,6 +6496,8 @@ class MapDoc {
     this.height = height;
     /** @type {{id:number, item:object, x:number, y:number}[]} */
     this.props = [];
+    /** @type {{config:string, side:string, x:number, y:number}[]} 出生格（每个单位一个） */
+    this.spawns = [];
     this._nextId = 1;
     this._undo = [];
     this._redo = [];
@@ -6396,14 +6505,22 @@ class MapDoc {
   }
 
   snapshot() {
-    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })) }));
+    this._undo.push(JSON.stringify({
+      width: this.width, height: this.height,
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+    }));
     if (this._undo.length > MAX_UNDO) this._undo.shift();
     this._redo.length = 0;
   }
 
   undo(lookup) {
     if (this._undo.length === 0) { this.lastError = '没有可撤销的操作'; return false; }
-    this._redo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })) }));
+    this._redo.push(JSON.stringify({
+      width: this.width, height: this.height,
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+    }));
     this._apply(JSON.parse(this._undo.pop()), lookup);
     return true;
   }
@@ -6425,6 +6542,7 @@ class MapDoc {
       this.props.push({ id: entry.id, item, x: entry.x, y: entry.y });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
+    this.spawns = (state.spawns || []).map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y }));
   }
 
   resize(width, height) {
@@ -6496,6 +6614,60 @@ class MapDoc {
     return { ok: true, reason: '' };
   }
 
+  spawnAt(x, y) {
+    return this.spawns.find((s) => s.x === x && s.y === y) || null;
+  }
+
+  spawnOf(config) {
+    return this.spawns.find((s) => s.config === config) || null;
+  }
+
+  /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
+  addSpawn(config, side, x, y) {
+    if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
+      this.lastError = '出生格超出地图范围';
+      return { ok: false, reason: this.lastError };
+    }
+    if (this.spawnOf(config)) { this.lastError = config + ' 已经有出生格了'; return { ok: false, reason: this.lastError }; }
+    if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    const spawn = { config, side: side || 'PLAYER', x, y };
+    this.spawns.push(spawn);
+    this.lastError = '';
+    return { ok: true, reason: '', spawn };
+  }
+
+  moveSpawn(spawn, x, y) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
+      this.lastError = '出生格超出地图范围';
+      return { ok: false, reason: this.lastError };
+    }
+    const other = this.spawnAt(x, y);
+    if (other && other !== spawn) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    spawn.x = x;
+    spawn.y = y;
+    this.lastError = '';
+    return { ok: true, reason: '' };
+  }
+
+  setSpawnSide(spawn, side) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    spawn.side = side;
+    return { ok: true, reason: '' };
+  }
+
+  removeSpawn(spawn) {
+    const index = this.spawns.indexOf(spawn);
+    if (index < 0) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    this.spawns.splice(index, 1);
+    return { ok: true, reason: '' };
+  }
+
   /** 命中测试：像素坐标 → 家具。 */
   propAtPixel(px, py) {
     const cx = Math.floor(px / CELL);
@@ -6519,7 +6691,54 @@ class MapDoc {
       version: 1,
       size: [this.width, this.height],
       props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, cell: [s.x, s.y] })),
     };
+  }
+
+  /** 导出 Godot 关卡 JSON（BattleScenario 的格式）。roster 提供 avatar/role/weapon。 */
+  exportLevel(id, roster) {
+    const byConfig = new Map((roster || []).map((u) => [u.config, u]));
+    const units = this.spawns.map((s, index) => {
+      const meta = byConfig.get(s.config) || {};
+      return {
+        unit_id: index + 1,
+        avatar: meta.avatar || s.config,
+        role: meta.role || '',
+        side: s.side,
+        config: s.config,
+        cell: [s.x, s.y],
+        main_weapon: meta.main_weapon || '',
+      };
+    });
+    return { id: id || 'generated_level', grid_size: [this.width, this.height], seed: 20261126, units };
+  }
+
+  /** 导入地图 JSON：恢复尺寸、道具、出生格（地图图层由调用方保留为背景）。 */
+  importMap(json, findItem) {
+    if (!json || !Array.isArray(json.size) || json.size.length !== 2) {
+      this.lastError = '不是地图 JSON（缺 size）';
+      return { ok: false, reason: this.lastError };
+    }
+    this.snapshot();
+    this.width = Number(json.size[0]);
+    this.height = Number(json.size[1]);
+    this.props = [];
+    for (const entry of json.props || []) {
+      const raw = String(entry.item || '');
+      const item = findItem
+        ? (findItem(raw) || findItem('furniture:' + raw) || findItem(raw.replace(/^furniture:/, '')))
+        : null;
+      if (!item) continue;
+      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y) });
+    }
+    this.spawns = (json.spawns || []).map((s) => ({
+      config: s.config,
+      side: s.side || 'PLAYER',
+      x: Number((s.cell && s.cell[0]) || 0),
+      y: Number((s.cell && s.cell[1]) || 0),
+    }));
+    this.lastError = '';
+    return { ok: true, reason: '', props: this.props.length, spawns: this.spawns.length };
   }
 }
 
@@ -6565,6 +6784,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let lakeCells = new Set();
   let generated = null;
   let painting = false;
+  let spawnConfig = '';        // 当前要放的单位
+  let spawnSide = 'PLAYER';
+  const UNIT_ROSTER = (typeof UNIT_ROSTER_BAKED !== 'undefined' ? UNIT_ROSTER_BAKED : { units: [] });
+  const UNIT_ROSTER_BACKUP = () => UNIT_ROSTER.units;
   const genCanvas = document.createElement('canvas');
   const BIOME_LABELS = {
     snow: '雪原', desert: '沙漠', grassland: '草原', jungle: '丛林',
@@ -6745,6 +6968,21 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       ctx.strokeRect(sx + 1, sy + 1, ghost.w * size - 2, ghost.h * size - 2);
     }
 
+    // 出生格标记（蓝=我方、红=敌方）
+    for (const spawn of doc.spawns) {
+      const [sx, sy] = cellToScreen(spawn.x, spawn.y);
+      const radius = Math.max(6, size * 0.3);
+      ctx.beginPath();
+      ctx.arc(sx + size / 2, sy + size / 2, radius, 0, Math.PI * 2);
+      ctx.fillStyle = spawn.side === 'ENEMY' ? 'rgba(235,80,80,0.85)' : 'rgba(80,160,255,0.85)';
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = Math.max(9, Math.round(size * 0.32)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(spawn.config.slice(0, 3), sx + size / 2, sy + size / 2);
+    }
+
     ctx.restore();
 
     // 鼠标格高亮
@@ -6823,6 +7061,41 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     tileImage('assets/ui/plant/grass/grassa.png');
     tileImage('assets/ui/debris/debrisstone_a.png');
     tileImage('assets/ui/plant/treeoak/treeoaka.png');
+  }
+
+  // 导入成品地图：恢复尺寸/背景/家具/出生格
+  function importMapJson(json) {
+    if (!json || !Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size）' };
+    const W = Number(json.size[0]), H = Number(json.size[1]);
+    const result = doc.importMap(json, (id) => lookup.get(id));
+    if (!result.ok) return result;
+    if (json.layers && json.palette) {
+      const terrain = MapGen.rleDecode(W, H, json.layers.terrain || []);
+      const palette = json.palette.terrain || [];
+      const names = new Array(W * H).fill(null);
+      for (let i = 0; i < terrain.length; i++) {
+        if (terrain[i] >= 0) names[i] = palette[terrain[i]] || null;
+      }
+      const layerSet = (key) => {
+        const cells = MapGen.rleDecode(W, H, json.layers[key] || []);
+        const set = new Set();
+        for (let i = 0; i < cells.length; i++) if (cells[i] >= 0) set.add(i);
+        return set;
+      };
+      generated = {
+        width: W, height: H, terrainNames: names,
+        grass: { cells: layerSet('grass') },
+        trees: { cells: layerSet('trees') },
+        debris: { cells: layerSet('debris') },
+      };
+      renderGenerated(generated);
+    } else {
+      generated = null;
+    }
+    resetPainting(W, H);
+    paint.fill(-1);
+    lakeCells.clear();
+    return result;
   }
 
   function generateMapFromPainting() {
@@ -6963,12 +7236,28 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       canvas.style.cursor = 'grabbing';
       return;
     }
-    if (tool !== 'prop') {
+    // 画笔类工具（区域/湖/画笔/橡皮）走 paintCellsAt；出生格单独处理
+    if (tool === 'paint' || tool === 'region' || tool === 'lake' || tool === 'erase') {
       if (event.button === 2) return;      // 右键在画笔模式下不删东西
       painting = true;
       paintCellsAt(cell);
       return;
     }
+    if (tool === 'spawn') {
+      const existing = doc.spawnAt(cell.x, cell.y);
+      if (event.button === 2) {
+        if (existing) { doc.removeSpawn(existing); say('已删除 ' + existing.config + ' 的出生格'); }
+        draw();
+        return;
+      }
+      if (existing) { say(existing.config + ' 已在这格（右键删除）'); draw(); return; }
+      if (!spawnConfig) { say('先在右侧选一个单位'); draw(); return; }
+      const placed = doc.addSpawn(spawnConfig, spawnSide, cell.x, cell.y);
+      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格' : placed.reason);
+      draw();
+      return;
+    }
+
     // 家具：先点选素材，再点画布放置
     if (dragging) {
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
@@ -7078,7 +7367,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     draw();
   });
   // ---------------- 工具按钮 ----------------
-  const toolButtons = { pan: 'toolPan', prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase' };
+  const toolButtons = { pan: 'toolPan', prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase', spawn: 'toolSpawn' };
   function setTool(next) {
     tool = next;
     for (const [key, id] of Object.entries(toolButtons)) {
@@ -7108,6 +7397,57 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   document.getElementById('brush').addEventListener('input', (event) => {
     brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
   });
+  // ---------------- 单位名册 ----------------
+  function renderRoster() {
+    const box = document.getElementById('roster');
+    box.innerHTML = '';
+    for (const unit of UNIT_ROSTER.units) {
+      const button = document.createElement('button');
+      button.style.width = '100%';
+      button.style.marginBottom = '4px';
+      button.style.textAlign = 'left';
+      button.dataset.config = unit.config;
+      button.textContent = (unit.side === 'ENEMY' ? '敌 ' : '我 ') + unit.name + '（' + unit.role + '）';
+      button.style.borderColor = spawnConfig === unit.config ? '#4aa3ff' : '';
+      button.addEventListener('click', () => {
+        spawnConfig = unit.config;
+        spawnSide = unit.side;
+        setTool('spawn');
+        renderRoster();
+        say('已选 ' + unit.name + '，点画布放出生格');
+      });
+      box.appendChild(button);
+    }
+  }
+  renderRoster();
+
+  // ---------------- 导入地图 ----------------
+  document.getElementById('importFile').addEventListener('change', async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const json = JSON.parse(await file.text());
+      const result = importMapJson(json);
+      say(result.ok ? '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
+        : result.reason);
+      draw();
+    } catch (error) {
+      say('导入失败：' + error.message);
+    }
+  });
+
+  // ---------------- 导出关卡 ----------------
+  document.getElementById('btnExportLevel').addEventListener('click', () => {
+    const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
+    const blob = new Blob([JSON.stringify(level, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = level.id + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    say('已导出关卡 JSON（' + level.units.length + ' 个单位）');
+  });
+
   document.getElementById('btnGenerate').addEventListener('click', () => generateMapFromPainting());
   document.getElementById('showOverlay').addEventListener('change', () => {
     if (generated) renderGenerated(generated);
@@ -7190,11 +7530,17 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (!out.layers.terrain) out.layers.terrain = MapGen.rleEncode(doc.width, doc.height, new Int32Array(doc.width * doc.height).fill(-1));
     out.palette.terrain = out.palette.terrain || [];
     out.props = doc.exportJson().props;
+    out.spawns = doc.exportJson().spawns;
     return out;
   }
 
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
     hand, setActiveItem: (id) => { activeItem = lookup.get(id); },
+    roster: UNIT_ROSTER.units,
+    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+    setSpawnConfig: (config, side) => { spawnConfig = config; spawnSide = side || 'PLAYER'; setTool('spawn'); },
+    importMapJson,
+    exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
     buildExport,
     setTab, setTool, paintCellsAt, generateMapFromPainting,
     paint, getGenerated: () => generated,

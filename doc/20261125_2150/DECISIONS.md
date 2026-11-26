@@ -1574,3 +1574,22 @@ Godot 的 `test_map_import` 直接载入并断言：60×40、树全是全身掩�
 新增 `_fillEmptyTerrain()`：按 4 邻域逐圈补齐、兜底用全图最常见地表，保证地图没有空洞。
 
 预览：`doc/大地图部分专题/fairy_village_base.png`（每格 12px 真实贴图渲染，`tools/render_map_textured.gd`）。
+
+### A-72 编辑器：出生格与单位关联 + 地图导入/导出（2026-11-25）
+
+**出生格**
+- 工具条新增「出生格」；右侧「单位与出生格」列出 6 个单位（名册由 `tools/sync_editor_roster.mjs` 从 `data/units/*.json` +
+  参考关卡生成，含 config / 名字 / role / 阵营 / 主武器）；
+- 选单位 → 点画布放置（蓝=我方、红=敌方），标记显示单位名前 3 个字母；右键删除；
+- 约束（都在 `editor_core` 里，带守卫）：同一单位只能一个出生格、同一格不能两个、不能越界；
+- 导出地图 JSON 带 `spawns: [{config, side, cell:[x,y]}]`；
+- 新增「导出关卡 JSON（含单位）」：直接产出 `BattleScenario` 格式（`unit_id` 递增、config/side/cell/main_weapon）。
+
+**导入/导出**
+- 「导入地图」支持读回编辑器导出的地图 JSON：恢复尺寸、背景地形、家具、出生格；
+- 家具 id 兼容两种写法（`furniture:xxx` 与 `xxx`）。
+
+**验证**
+- `test_editor_core` 56 项（新增出生格 10 项 + 关卡导出 5 项 + 导入 round-trip 7 项）；
+- `test_map_editor_dom` 62 项（真浏览器：点画布放出生格、重复被拒、敌方出生格、导出 spawns、导出关卡、导入恢复）；
+- 跨语言：DOM 测试把导出的关卡写到 `game/tests/fixtures/editor_level.json`，Godot `BattleScenario.from_json` 装配成功（2 个单位、无错误）。

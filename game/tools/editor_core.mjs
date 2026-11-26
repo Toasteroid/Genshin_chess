@@ -29,6 +29,8 @@ export class MapDoc {
     this.height = height;
     /** @type {{id:number, item:object, x:number, y:number}[]} */
     this.props = [];
+    /** @type {{config:string, side:string, x:number, y:number}[]} 出生格（每个单位一个） */
+    this.spawns = [];
     this._nextId = 1;
     this._undo = [];
     this._redo = [];
@@ -37,14 +39,22 @@ export class MapDoc {
 
   // ------------------------------------------------------------ 撤销
   snapshot() {
-    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })) }));
+    this._undo.push(JSON.stringify({
+      width: this.width, height: this.height,
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+    }));
     if (this._undo.length > MAX_UNDO) this._undo.shift();
     this._redo.length = 0;
   }
 
   undo(lookup) {
     if (this._undo.length === 0) { this.lastError = '没有可撤销的操作'; return false; }
-    this._redo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })) }));
+    this._redo.push(JSON.stringify({
+      width: this.width, height: this.height,
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
+    }));
     this._apply(JSON.parse(this._undo.pop()), lookup);
     return true;
   }
@@ -66,6 +76,7 @@ export class MapDoc {
       this.props.push({ id: entry.id, item, x: entry.x, y: entry.y });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
+    this.spawns = (state.spawns || []).map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y }));
   }
 
   // ------------------------------------------------------------ 尺寸
@@ -139,6 +150,61 @@ export class MapDoc {
     return { ok: true, reason: '' };
   }
 
+  // ------------------------------------------------------------ 出生格
+  spawnAt(x, y) {
+    return this.spawns.find((s) => s.x === x && s.y === y) || null;
+  }
+
+  spawnOf(config) {
+    return this.spawns.find((s) => s.config === config) || null;
+  }
+
+  /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
+  addSpawn(config, side, x, y) {
+    if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
+      this.lastError = '出生格超出地图范围';
+      return { ok: false, reason: this.lastError };
+    }
+    if (this.spawnOf(config)) { this.lastError = config + ' 已经有出生格了'; return { ok: false, reason: this.lastError }; }
+    if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    const spawn = { config, side: side || 'PLAYER', x, y };
+    this.spawns.push(spawn);
+    this.lastError = '';
+    return { ok: true, reason: '', spawn };
+  }
+
+  moveSpawn(spawn, x, y) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
+      this.lastError = '出生格超出地图范围';
+      return { ok: false, reason: this.lastError };
+    }
+    const other = this.spawnAt(x, y);
+    if (other && other !== spawn) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    spawn.x = x;
+    spawn.y = y;
+    this.lastError = '';
+    return { ok: true, reason: '' };
+  }
+
+  setSpawnSide(spawn, side) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    spawn.side = side;
+    return { ok: true, reason: '' };
+  }
+
+  removeSpawn(spawn) {
+    const index = this.spawns.indexOf(spawn);
+    if (index < 0) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    this.spawns.splice(index, 1);
+    return { ok: true, reason: '' };
+  }
+
   /** 命中测试：像素坐标 → 家具。 */
   propAtPixel(px, py) {
     const cx = Math.floor(px / CELL);
@@ -162,6 +228,54 @@ export class MapDoc {
       version: 1,
       size: [this.width, this.height],
       props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, cell: [s.x, s.y] })),
     };
+  }
+
+  /** 导出 Godot 关卡 JSON（BattleScenario 的格式）。roster 提供 avatar/role/weapon。 */
+  exportLevel(id, roster) {
+    const byConfig = new Map((roster || []).map((u) => [u.config, u]));
+    const units = this.spawns.map((s, index) => {
+      const meta = byConfig.get(s.config) || {};
+      return {
+        unit_id: index + 1,
+        avatar: meta.avatar || s.config,
+        role: meta.role || '',
+        side: s.side,
+        config: s.config,
+        cell: [s.x, s.y],
+        main_weapon: meta.main_weapon || '',
+      };
+    });
+    return { id: id || 'generated_level', grid_size: [this.width, this.height], seed: 20261126, units };
+  }
+
+  /** 导入地图 JSON：恢复尺寸、道具、出生格（地图图层由调用方保留为背景）。 */
+  importMap(json, findItem) {
+    if (!json || !Array.isArray(json.size) || json.size.length !== 2) {
+      this.lastError = '不是地图 JSON（缺 size）';
+      return { ok: false, reason: this.lastError };
+    }
+    this.snapshot();
+    this.width = Number(json.size[0]);
+    this.height = Number(json.size[1]);
+    this.props = [];
+    for (const entry of json.props || []) {
+      // 兼容两种 id：素材清单里是 "furniture:xxx"，纯家具目录里是 "xxx"
+      const raw = String(entry.item || '');
+      const item = findItem
+        ? (findItem(raw) || findItem('furniture:' + raw) || findItem(raw.replace(/^furniture:/, '')))
+        : null;
+      if (!item) continue;
+      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y) });
+    }
+    this.spawns = (json.spawns || []).map((s) => ({
+      config: s.config,
+      side: s.side || 'PLAYER',
+      x: Number((s.cell && s.cell[0]) || 0),
+      y: Number((s.cell && s.cell[1]) || 0),
+    }));
+    this.lastError = '';
+    return { ok: true, reason: '', props: this.props.length, spawns: this.spawns.length };
   }
 }

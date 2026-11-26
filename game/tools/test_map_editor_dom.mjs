@@ -381,6 +381,68 @@ const rightClickDelete = await evaluate([
 check('右键点（不拖动）删除家具（' + rightClickDelete.before + ' → ' + rightClickDelete.after + '）',
   rightClickDelete.ok === false || rightClickDelete.after === rightClickDelete.before - 1);
 
+
+// ---------------- 出生格与单位关联 ----------------
+const rosterInfo = await evaluate('window.__editor.roster.length');
+check('名册有 6 个单位', rosterInfo === 6);
+
+const spawnTest = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var canvas = document.getElementById("canvas");',
+  '  var r = canvas.getBoundingClientRect();',
+  '  ed.setSpawnConfig("layla", "PLAYER");',
+  '  var px = r.left + (20 * 32 + 16), py = r.top + (20 * 32 + 16);',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px, clientY: py }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px, clientY: py }));',
+  '  var first = ed.getSpawns();',
+  '  // 同一单位再放一次 → 应该被拒',
+  '  var px2 = r.left + (24 * 32 + 16), py2 = r.top + (24 * 32 + 16);',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px2, clientY: py2 }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px2, clientY: py2 }));',
+  '  var afterDup = ed.getSpawns();',
+  '  // 敌方单位放一个',
+  '  ed.setSpawnConfig("vesna", "ENEMY");',
+  '  var px3 = r.left + (40 * 32 + 16), py3 = r.top + (10 * 32 + 16);',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px3, clientY: py3 }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px3, clientY: py3 }));',
+  '  var finalSpawns = ed.getSpawns();',
+  '  return { first: first, afterDup: afterDup.length, finalSpawns: finalSpawns, err: document.getElementById("err").textContent };',
+  '})()',
+].join('\n'));
+check('点画布放下了 1 个出生格', spawnTest.first.length >= 1);
+check('同一单位重复放置被拒（数量 ' + spawnTest.afterDup + '）', spawnTest.afterDup === spawnTest.first.length);
+check('敌方出生格也能放', spawnTest.finalSpawns.some((s) => s.side === 'ENEMY' && s.config === 'vesna'));
+
+const mapWithSpawns = JSON.parse(await evaluate('window.__editor.exportMapJson()'));
+check('导出地图 JSON 带 spawns', Array.isArray(mapWithSpawns.spawns) && mapWithSpawns.spawns.length >= 2);
+check('spawns 含单位与格坐标', typeof mapWithSpawns.spawns[0].config === 'string' && Array.isArray(mapWithSpawns.spawns[0].cell));
+
+const levelJson = JSON.parse(await evaluate('window.__editor.exportLevelJson()'));
+check('导出关卡 JSON 有 units 与 grid_size', Array.isArray(levelJson.units) && Array.isArray(levelJson.grid_size));
+check('关卡单位带 config/side/cell', levelJson.units.every((u) => u.config && u.side && Array.isArray(u.cell)));
+check('关卡单位数量 = 出生格数量', levelJson.units.length === mapWithSpawns.spawns.length);
+const levelPath = path.join(here, '..', 'tests', 'fixtures', 'editor_level.json');
+fs.writeFileSync(levelPath, JSON.stringify(levelJson), 'utf8');
+check('已把导出的关卡 JSON 写成 Godot 夹具', fs.existsSync(levelPath));
+await sleep(300);
+const spawnShot = await send('Page.captureScreenshot', { format: 'png' });
+fs.writeFileSync(path.join(here, '_editor_spawns.png'), Buffer.from(spawnShot.result.data, 'base64'));
+check('出生格截图已保存', fs.existsSync(path.join(here, '_editor_spawns.png')));
+
+// ---------------- 导入地图 ----------------
+const imported = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var json = ' + JSON.stringify(JSON.stringify(mapWithSpawns)) + ';',
+  '  var result = ed.importMapJson(JSON.parse(json));',
+  '  return { ok: result.ok, size: [ed.doc.width, ed.doc.height], props: ed.doc.props.length, spawns: ed.doc.spawns.length };',
+  '})()',
+].join('\n'));
+check('导入地图成功', imported.ok === true);
+check('导入后尺寸一致（' + imported.size.join('×') + '）', imported.size[0] === mapWithSpawns.size[0] && imported.size[1] === mapWithSpawns.size[1]);
+check('导入后出生格恢复（' + imported.spawns + '）', imported.spawns === mapWithSpawns.spawns.length);
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();

@@ -111,6 +111,63 @@ section('旋转（R 键）');
   check('旋转后的占格参与重叠判定', overlap.ok === false);
 }
 
+
+section('出生格与单位关联');
+{
+  const doc = new MapDoc(40, 30);
+  const a = doc.addSpawn('layla', 'PLAYER', 3, 3);
+  check('放出生格成功', a.ok === true && doc.spawns.length === 1);
+  check('同一单位不能重复', doc.addSpawn('layla', 'PLAYER', 5, 5).ok === false);
+  check('同一格不能两个出生格', doc.addSpawn('linnea', 'PLAYER', 3, 3).ok === false);
+  check('越界被拒', doc.addSpawn('linnea', 'PLAYER', 40, 3).ok === false);
+  const b = doc.addSpawn('nicole', 'ENEMY', 35, 20);
+  check('敌方出生格可以放', b.ok === true && doc.spawns.length === 2);
+  check('moveSpawn 到空格成功', doc.moveSpawn(b.spawn, 34, 21).ok === true && b.spawn.x === 34);
+  check('moveSpawn 到占用格被拒', doc.moveSpawn(b.spawn, 3, 3).ok === false);
+  check('removeSpawn 成功', doc.removeSpawn(b.spawn).ok === true && doc.spawns.length === 1);
+  const exported = doc.exportJson();
+  check('导出带 spawns（格坐标数组）', Array.isArray(exported.spawns) && exported.spawns[0].cell[0] === 3);
+}
+
+section('导出关卡 JSON');
+{
+  const doc = new MapDoc(115, 90);
+  doc.addSpawn('layla', 'PLAYER', 10, 20);
+  doc.addSpawn('vesna', 'ENEMY', 90, 40);
+  const roster = [
+    { config: 'layla', avatar: 'Layla-shield', role: 'shield', main_weapon: 'bow_01' },
+    { config: 'vesna', avatar: 'Vesna-strike', role: 'strike', main_weapon: 'sniper_01' },
+  ];
+  const level = doc.exportLevel('fairy_village_01', roster);
+  check('关卡 id/grid_size 正确', level.id === 'fairy_village_01' && level.grid_size[0] === 115 && level.grid_size[1] === 90);
+  check('units 数量 = 出生格数量', level.units.length === 2);
+  check('unit_id 从 1 递增', level.units[0].unit_id === 1 && level.units[1].unit_id === 2);
+  check('单位带 config/side/cell/武器', level.units[0].config === 'layla' && level.units[0].side === 'PLAYER'
+    && level.units[0].cell[0] === 10 && level.units[0].main_weapon === 'bow_01');
+  check('敌方单位保留', level.units[1].side === 'ENEMY' && level.units[1].cell[1] === 40);
+}
+
+section('地图导入（round-trip）');
+{
+  const doc = new MapDoc(40, 30);
+  doc.addProp(bed, 5, 5);
+  doc.addSpawn('linnea', 'PLAYER', 8, 9);
+  doc.addSpawn('vodyanitsa', 'ENEMY', 30, 20);
+  const mapJson = doc.exportJson();
+  mapJson.size = [40, 30];
+
+  const restored = new MapDoc(10, 10);
+  const result = restored.importMap(mapJson, (id) => items.find((i) => 'furniture:' + i.id === id));
+  check('导入成功', result.ok === true);
+  check('尺寸恢复', restored.width === 40 && restored.height === 30);
+  check('道具恢复', restored.props.length === 1 && restored.props[0].item.id === 'doublebed_back');
+  check('出生格恢复', restored.spawns.length === 2 && restored.spawns[0].config === 'linnea');
+  check('出生格坐标恢复', restored.spawns[1].x === 30 && restored.spawns[1].y === 20);
+  const reExported = restored.exportJson();
+  check('导入后再次导出仍一致', reExported.spawns.length === 2 && reExported.props.length === 1);
+  check('坏 JSON 被拒', new MapDoc(10, 10).importMap({ foo: 1 }, null).ok === false);
+}
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 process.exit(failures > 0 ? 1 : 0);
