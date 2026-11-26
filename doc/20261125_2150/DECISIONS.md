@@ -1664,3 +1664,26 @@ battle（战斗中快照，空=不在战斗）/ updated_at / errors；`add_party
 
 **守卫**：`tests/test_save_data.gd` 20 项（round-trip、重复成员、版本/坏档拒绝且有原因、槽位隔离、原子写入、删除）；
 全量 **67 套件 / 4,590 断言**绿。
+
+### A-77 P1-3/P1-4 关卡 v2 契约（2026-11-25）
+
+`scripts/core/level_contract.gd` 只负责「关卡数据长什么样、是否合法」，不执行波次（执行在 P4）：
+
+| 字段 | 说明 |
+|---|---|
+| map | 地图 JSON 的 res:// 路径（必须存在） |
+| player_units_source | party（我方来自存档队伍）/ fixed |
+| required_units | 进图必须有的单位（妖精村 = alyosha + vodyanitsa） |
+| auto_units | 不经选人自动加入的 NPC（妖精村 = alyosha） |
+| units | 初始单位（unit_id / config / side / cell / main_weapon / rank） |
+| waves | [{id, trigger:{type: start|wave_cleared|turn}, scripted, units:[{config, side, cell, rank}]}] |
+| rank | Normal / Elite / Inscribed / BOSS（沃雅妮莎技能文本依赖） |
+
+**妖精村关卡1**（`data/battles/fairy_village_01.json`）：115×90、seed 20261126、三波 6+7+3 = 16 名敌人；
+WAVE3 标 `scripted: vodyanitsa_finale`（玩家不操作，P4 做过场）。
+
+**占位敌人**（用户 2026-11-25 明确：敌人的技能与属性以后再写）：enemy_line_infantry / enemy_guerrilla /
+enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于先跑通关卡。
+
+**守卫**：`tests/test_level_contract.gd` 30 项（真关卡加载、三波数量与位阶、必需单位、地图存在、
+占位标记、非法位阶/重复 id/越界/空波次四类反例）。全量 **68 套件 / 4,620 断言**绿。
