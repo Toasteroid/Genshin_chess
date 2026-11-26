@@ -26,13 +26,26 @@ static func build_tile(summary: Dictionary, config: String, on_select: Callable)
 	tile.custom_minimum_size = TILE_SIZE
 	tile.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, Color("2a3a4a"), 16, 12))
 	tile.set_meta("unit_config", config)
-	tile.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-			on_select.call(config))
+	# 用一层全尺寸透明 Button 接点击：卡片里 VBox/Stage/Label 会吃掉鼠标事件，
+	# 直接连 PanelContainer.gui_input 在真实鼠标下收不到（用户报了三次的「点小人没反应」）。
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hit: Button = Button.new()
+	hit.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hit.flat = true
+	hit.focus_mode = Control.FOCUS_NONE
+	hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	hit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	hit.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	hit.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	hit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	hit.pressed.connect(func() -> void: on_select.call(config))
+	tile.add_child(hit)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 4)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(body)
 	var stage: Control = Control.new()
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.custom_minimum_size = Vector2(TILE_SIZE.x - 24, PREVIEW_HEIGHT + 20)
 	body.add_child(stage)
 	var preview = PawnPreviewClass.new()

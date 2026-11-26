@@ -193,7 +193,10 @@ func layer_path(layer: String) -> String:
 	# 武器是单一图（不按朝向切），其余层才有方向后缀
 	if layer == WEAPON_LAYER:
 		return "%s.png" % base
-	var suffix_table: Dictionary = COMMON_SUFFIX if COMMON_LAYERS.has(layer) else CHAR_SUFFIX
+	# 后缀规则看**素材路径**：preset 素材用 front/side/back，角色专用素材用 south/east/north。
+	# 只按层类别判断会让「preset 的 hair/apparel/headgear」去找 _south.png（不存在）→ 整层被跳过（阿廖莎没衣服）。
+	var use_common: bool = COMMON_LAYERS.has(layer) or base.contains("/preset/")
+	var suffix_table: Dictionary = COMMON_SUFFIX if use_common else CHAR_SUFFIX
 	var suffix: String = str(suffix_table.get(_facing, ""))
 	if suffix.is_empty():
 		return ""

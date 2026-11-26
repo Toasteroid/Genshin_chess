@@ -1805,3 +1805,28 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 改为先 `_prune_popups()` 过滤无效实例（这是当前测试偶发红的原因）。
 
 **守卫**：`test_campaign_graph` 11 项；信息栏 32 项；HUD 15 项；选关 5 项。全量 **73 套件 / 4,699 断言**绿。
+
+### A-84 选人界面两个「修了三次还在」的 bug：真实鼠标复现与根因（2026-11-25）
+
+**这次是在**运行中的游戏里用真鼠标点**的（MCP：窗口置前 + input_mouse），不是读代码猜。**
+
+**（1）阿廖莎没衣服**
+运行中读到：`last_drawn_layers = [body, head, weapon]` —— hair/apparel/headgear 整层被跳过；
+`layer_path("apparel")` 解析出 `shirtbasic_male_south.png`，但 preset 素材实际叫 `shirtbasic_male_front.png`。
+根因：`layer_path()` 按**层类别**选后缀（body/head 用 front/side/back，其余用 south/east/north），
+而阿廖莎的 hair/apparel/headgear 是 **preset 素材**，被当成角色专用素材去找 `_south.png` → 文件不存在 → 跳过。
+修法：后缀规则改看**素材路径**（含 `/preset/` 就用 front/side/back）。
+复验：`last_drawn_layers` 变为 `[body, head, hair, apparel, headgear, weapon]`，截图里衣服/头发/头盔都在。
+
+**（2）点小人没反应**
+运行中注入真实鼠标事件：点 vodyanitsa 卡片后 `_selected` 仍是 alyosha。
+`gui_get_hovered_control()` 指向卡片内的子控件（VBox/Stage/Label），**PanelContainer 的 gui_input 根本收不到**。
+修法：每张卡加一层全尺寸透明 Button 作为点击层（其余子控件 `MOUSE_FILTER_IGNORE`），旋转按钮保持可点。
+复验（真鼠标）：
+- 点 vodyanitsa 卡片中心 → hovered = `.../@PanelContainer@36/@Button@28`，`_selected` 变为 vodyanitsa；
+- 点阿廖莎卡片的中文名区域 → `_selected` 变回 alyosha（说明点击层覆盖整张卡，不只在空白处）。
+
+**我的流程错误**：前两次只写了「直接调 `_select_unit`」的测试，绕过了命中测试，所以 bug 一直活着。
+现在测试至少断言「每张卡有独立点击层」，真实鼠标命中由上述运行期证据负责。
+
+**守卫**：`test_party_select_page` 27 项；全量 **73 套件 / 4,701 断言**绿。

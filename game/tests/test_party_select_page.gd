@@ -41,6 +41,17 @@ func _initialize() -> void:
 	_check("切换选中后详情显示沃雅妮莎的技能（伴尔共沦）", after_join.contains("伴尔共沦"))
 	_check("展示了角色名与元素", joined.contains("阿廖莎") and joined.contains("冰"))
 	_check("英文名在中文名之前（Alyosha Lindbeck V）", joined.contains("Alyosha Lindbeck V"))
+	# 卡片点击层：每张卡必须有一个全尺寸的透明 Button（真实鼠标点击走它）
+	if cards.size() == 2:
+		var tile: Control = cards[1]
+		var hit: Button = null
+		for child: Node in tile.get_children():
+			if child is Button:
+				hit = child
+		_check("卡片有独立点击层（全尺寸）", hit != null and hit.size.x > 0 and hit.size.y > 0)
+		if hit != null:
+			hit.pressed.emit()
+			_check("点击层能切换选中（%s）" % _page._selected, _page._selected == "vodyanitsa")
 	var previews: Array = []
 	for node: Node in _page.find_children("*", "Node2D", true, false):
 		if node.has_method("rotate_next"):
