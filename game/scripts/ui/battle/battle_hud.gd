@@ -36,6 +36,8 @@ var undo_button: BattleUndoButton = null
 var fx: BattleFx = null
 ## 右侧信息栏的显示开关（大地图正式副本 5.2：默认隐藏，右侧贴边 INFO 三角按钮切换）
 var info_toggle: Button = null
+## 行动轴上方的英文回合标记（大地图正式副本：第几大回合用 ROUND X 放在这里）
+var round_label: Label = null
 var info_panel_host: Control = null
 
 
@@ -127,7 +129,18 @@ func _build_turn_order_bar() -> void:
 	turn_order_bar.anchor_top = 0.0
 	turn_order_bar.anchor_right = 1.0
 	turn_order_bar.anchor_bottom = 1.0
+	# ROUND X：行动轴上方，英文标记（用户 2026-11-25 要求）
+	round_label = Label.new()
+	round_label.name = "RoundLabel"
+	round_label.text = "ROUND %d" % (session.round_number() if session != null else 0)
+	round_label.add_theme_font_size_override("font_size", 13)
+	round_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.95))
+	round_label.position = Vector2(12.0, 6.0)
+	round_label.size = Vector2(180.0, 20.0)
+	round_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(round_label)
 	turn_order_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	turn_order_bar.offset_top = 26.0
 	panel.add_child(turn_order_bar)
 	turn_order_bar.configure(session, scenario)
 
@@ -156,6 +169,8 @@ func _build_info_panel() -> void:
 	info_panel.anchor_right = 1.0
 	info_panel.anchor_bottom = 1.0
 	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	if selection != null:
+		info_panel.set_battle_info(["模式：%s" % selection.mode_name()])
 	panel.add_child(info_panel)
 	info_panel_host = panel
 	# 大地图正式副本 5.2：默认隐藏，右侧贴边一个 INFO 三角按钮切换
@@ -283,13 +298,15 @@ func refresh_undo_button(available: bool, reason: String) -> void:
 
 
 ## HUD 顶部那行文字：正文 + 「第 N 大回合｜当前选择模式」。
+## 顶部只留一行提示；回合数移到行动轴上方（ROUND X），模式等信息进右侧信息栏。
 func set_hud(text: String) -> void:
+	if round_label != null:
+		round_label.text = "ROUND %d" % (session.round_number() if session != null else 0)
+	if info_panel != null and selection != null:
+		info_panel.set_battle_info(["模式：%s" % selection.mode_name()])
 	if hud_label == null:
 		return
-	hud_label.text = "%s\n第 %d 大回合｜%s" % [
-		text,
-		session.round_number() if session != null else 0,
-		selection.mode_name() if selection != null else "-"]
+	hud_label.text = text
 
 
 # ---------------------------------------------------------------- 大地图正式副本 UI 要求
@@ -308,13 +325,13 @@ func _build_info_toggle() -> void:
 		return
 	info_toggle = Button.new()
 	info_toggle.name = "InfoToggle"
-	info_toggle.text = "◀"
+	info_toggle.text = "INFO ◀"
 	info_toggle.tooltip_text = "信息面板"
 	info_toggle.anchor_left = 1.0
 	info_toggle.anchor_right = 1.0
 	info_toggle.anchor_top = 0.5
 	info_toggle.anchor_bottom = 0.5
-	info_toggle.offset_left = -44.0
+	info_toggle.offset_left = -76.0
 	info_toggle.offset_right = -8.0
 	info_toggle.offset_top = -36.0
 	info_toggle.offset_bottom = 36.0
@@ -332,6 +349,7 @@ func _build_info_toggle() -> void:
 	hover.bg_color = Color(0.10, 0.18, 0.28, 0.95)
 	info_toggle.add_theme_stylebox_override("hover", hover)
 	info_toggle.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0))
+	info_toggle.add_theme_font_size_override("font_size", 11)
 	info_toggle.pressed.connect(_on_info_toggle_pressed)
 	hud.add_child(info_toggle)
 
@@ -340,4 +358,4 @@ func _on_info_toggle_pressed() -> void:
 	if info_panel_host == null:
 		return
 	info_panel_host.visible = not info_panel_host.visible
-	info_toggle.text = "▶" if info_panel_host.visible else "◀"
+	info_toggle.text = "INFO ▶" if info_panel_host.visible else "INFO ◀"

@@ -117,8 +117,8 @@ func _test_target_and_preview(panel: BattleInfoPanel, scenario: BattleScenario,
 		with_preview.contains("射程外") or with_preview.contains("命中"))
 	_check("预判块写明了当前距离", with_preview.contains("当前 %d 格" % preview.grid_distance) or with_preview.contains("距离 %d 格" % preview.distance))
 
-	# UI-11：数值来源分段（默认收缩，点开才列公式）
-	_check("有预判时出现「数值来源」分段", with_preview.contains("数值来源"))
+	# UI-11：逐项推导分段（默认收缩，点开才列每一项怎么算；2026-11-25 由「数值来源」改名）
+	_check("有预判时出现「每一项怎么算」分段", with_preview.contains("每一项怎么算"))
 	_check("默认收缩时不展示公式细节",
 		not with_preview.contains("距离系数") and not with_preview.contains("每发伤害"))
 	panel.toggle_section(BattleInfoPanel.SECTION_SOURCES)

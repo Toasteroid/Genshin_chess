@@ -20,6 +20,12 @@ const DIM_COLOR: Color = Color(0.62, 0.66, 0.72, 1.0)
 const HP_COLOR: Color = Color(0.35, 0.80, 0.40)
 const WILL_COLOR: Color = Color(0.95, 0.80, 0.30)
 const BACK_COLOR: Color = Color(0.10, 0.11, 0.13, 0.9)
+## 公式分色（用户 2026-11-25：公式先列总式，每一项用不同颜色，底下拉出怎么算）
+const FORMULA_HIT: Color = Color(0.45, 0.72, 1.0)
+const FORMULA_RANGE: Color = Color(0.43, 0.88, 0.70)
+const FORMULA_EVADE: Color = Color(1.0, 0.62, 0.44)
+const FORMULA_DAMAGE: Color = Color(1.0, 0.83, 0.47)
+const FORMULA_EQ: Color = Color(0.55, 0.60, 0.68)
 
 ## 可折叠的分段（默认全部收缩）
 const SECTION_WEAPON: String = "weapon"
@@ -31,13 +37,16 @@ const SECTION_LABELS: Dictionary = {
 	SECTION_WEAPON: "武器",
 	SECTION_EQUIP: "装备",
 	SECTION_HEDIFF: "状态(Hediff)",
-	SECTION_SOURCES: "数值来源",
+	SECTION_SOURCES: "每一项怎么算",
 }
 
 var _scenario: BattleScenario = null
 var _current: UnitState = null
 var _target: UnitState = null
 var _preview: AttackPreview = null
+## 从顶级 HUD 迁移来的战斗信息（模式等）
+var _battle_info: PackedStringArray = []
+
 var _collapsed: Dictionary = {
 	SECTION_WEAPON: true,
 	SECTION_EQUIP: true,
@@ -86,8 +95,18 @@ func toggle_section(section: String) -> void:
 
 
 ## 面板要显示的全部文本行（供绘制与断言）。
+## 顶部栏迁移过来的信息（模式等）；放进信息栏最上面的「战斗信息」。
+func set_battle_info(info: PackedStringArray) -> void:
+	_battle_info = info.duplicate()
+	queue_redraw()
+
+
 func lines() -> PackedStringArray:
 	var out: PackedStringArray = []
+	if not _battle_info.is_empty():
+		out.append("战斗信息")
+		for line: String in _battle_info:
+			out.append("  " + line)
 	if _current != null:
 		out.append("当前角色")
 		_append_unit_block(out, _current)
@@ -206,7 +225,14 @@ func _draw() -> void:
 	_header_hits.clear()
 	var y: float = PADDING
 	var panel_width: float = self.size.x
+	var skip_preview_lines: bool = false
 	for line: String in lines():
+		# 「开火预判」下面原本是纯文本三行；这里改成**分色公式块**（用户 2026-11-25 要求）
+		if skip_preview_lines:
+			if line.begins_with("  ▸") or line.begins_with("  ▾") or line.begins_with("战斗信息"):
+				skip_preview_lines = false
+			else:
+				continue
 		var is_title: bool = line == "当前角色" or line == "选中目标" or line == "开火预判"
 		var font_size: int = TITLE_SIZE if is_title else TEXT_SIZE
 		var color: Color = TITLE_COLOR if is_title else TEXT_COLOR
@@ -221,6 +247,9 @@ func _draw() -> void:
 		draw_string(font, Vector2(PADDING, y), line,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 		y += LINE_HEIGHT
+		if line == "开火预判" and _preview != null and _preview.legal:
+			y = _draw_formula_block(font, y)
+			skip_preview_lines = true
 
 
 ## 可点分段的标题区域（测试可据此断言「标题能被点到」）。
@@ -234,3 +263,45 @@ func _section_of(line: String) -> String:
 		if line.contains(str(SECTION_LABELS[section])):
 			return section
 	return ""
+
+
+## 分色公式块：总公式在上，每一项不同颜色；逐项推导由下面的「每一项怎么算」展开。
+func _draw_formula_block(font: Font, start_y: float) -> float:
+	var y: float = start_y
+	y = _draw_segments(font, Vector2(PADDING, y), [
+		{"t": "命中率", "c": FORMULA_HIT},
+		{"t": " = ", "c": FORMULA_EQ},
+		{"t": "距离系数", "c": FORMULA_RANGE},
+		{"t": " × (1 − ", "c": FORMULA_EQ},
+		{"t": "闪避", "c": FORMULA_EVADE},
+		{"t": ")", "c": FORMULA_EQ},
+	]) + LINE_HEIGHT
+	y = _draw_segments(font, Vector2(PADDING + 12.0, y), [
+		{"t": "%.3f" % _preview.range_multiplier, "c": FORMULA_RANGE},
+		{"t": " × (1 − ", "c": FORMULA_EQ},
+		{"t": "%.0f%%" % (_preview.evasion * 100.0), "c": FORMULA_EVADE},
+		{"t": " ) = ", "c": FORMULA_EQ},
+		{"t": "%.1f%%" % (_preview.hit_chance * 100.0), "c": FORMULA_HIT},
+	]) + LINE_HEIGHT
+	y = _draw_segments(font, Vector2(PADDING, y), [
+		{"t": "伤害", "c": FORMULA_DAMAGE},
+		{"t": " = ", "c": FORMULA_EQ},
+		{"t": "每发 %.1f" % _preview.damage_per_hit, "c": FORMULA_DAMAGE},
+		{"t": " × ", "c": FORMULA_EQ},
+		{"t": "%d 发" % _preview.shots, "c": FORMULA_HIT},
+		{"t": " = ", "c": FORMULA_EQ},
+		{"t": "%.1f" % (_preview.damage_per_hit * _preview.shots), "c": FORMULA_DAMAGE},
+		{"t": "（护甲 %.1f）" % _preview.armor_snapshot, "c": FORMULA_EQ},
+	]) + LINE_HEIGHT
+	return y
+
+
+## 按段画一行，返回基线的 y（不换行）。
+func _draw_segments(font: Font, origin: Vector2, segments: Array) -> float:
+	var x: float = origin.x
+	for segment: Dictionary in segments:
+		var text: String = str(segment.get("t", ""))
+		var color: Color = segment.get("c", TEXT_COLOR)
+		draw_string(font, Vector2(x, origin.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, color)
+		x += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+	return origin.y
