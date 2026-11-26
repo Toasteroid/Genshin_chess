@@ -89,6 +89,10 @@ var _layer_fit: Dictionary = {}
 var _layer_order: Array = LAYER_ORDER
 ## 归一化后的按朝向表：{ "south"/"east"/"north"/"*" : { layer: {..} } }
 var _layer_fit_by_dir: Dictionary = {}
+## 每层染色（白模素材用）：{"hair": "#6B4A2F", "apparel": "#7A5B3A", ...}
+## 值来自单位 JSON 的 pawn.tints；按层乘到贴图上（白模 → 目标颜色）。
+var _tints: Dictionary = {}
+var _tint_cache: Dictionary = {}
 var _facing: String = DEFAULT_FACING
 var _mirrored: bool = false
 
@@ -97,6 +101,8 @@ var _mirrored: bool = false
 ## 每段都是**不带方向后缀**的路径（各层自己的后缀规则由本类决定）。
 func setup(p_layers: Dictionary) -> void:
 	_layers = p_layers.duplicate()
+	_tints = _layers.get("tints", {}) if _layers.get("tints", {}) is Dictionary else {}
+	_tint_cache.clear()
 	_show_body = bool(_layers.get("show_body", true))
 	_head_scale = float(_layers.get("head_scale", 1.0))
 	var raw_fit: Variant = _layers.get("layer_fit", {})
@@ -495,7 +501,7 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 		var size: Vector2 = Vector2(canvas.size.x * fit.z, canvas.size.y * fit.w)
 		var center: Vector2 = canvas.get_center() + Vector2(fit.x * canvas.size.x, fit.y * canvas.size.y)
 		var rect: Rect2 = Rect2(center - size * 0.5, size)
-		canvas_item.draw_texture_rect(texture, rect, false, tint)
+		canvas_item.draw_texture_rect(texture, rect, false, tint * tint_of(layer))
 		last_drawn_layers.append(layer)
 	# 正面/侧面：武器压在小人之上（背面已在循环前画过）
 	if not weapon_below():
@@ -526,3 +532,17 @@ static func used_rect_of(texture: Texture2D) -> Rect2:
 	if image == null:
 		return Rect2()
 	return image.get_used_rect()
+
+
+## 某层的染色（默认白色 = 不染色）。白模素材靠它变成目标颜色。
+func tint_of(layer: String) -> Color:
+	if _tint_cache.has(layer):
+		return _tint_cache[layer]
+	var raw: Variant = _tints.get(layer, Color.WHITE)
+	var color: Color = Color.WHITE
+	if raw is Color:
+		color = raw
+	elif str(raw).begins_with("#"):
+		color = Color(str(raw))
+	_tint_cache[layer] = color
+	return color

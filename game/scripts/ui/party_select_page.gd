@@ -7,6 +7,7 @@ const SaveStoreClass = preload("res://scripts/core/save_store.gd")
 const BattleRequestClass = preload("res://scripts/core/battle_request.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
+const LevelPickClass = preload("res://scripts/core/level_pick.gd")
 
 const LEVEL_PATH: String = "res://data/battles/fairy_village_01.json"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
@@ -26,7 +27,8 @@ var _previews: Dictionary = {}
 
 func _ready() -> void:
 	_build_background()
-	if not _builder.prepare_from_file(LEVEL_PATH):
+	var level_path: String = LevelPickClass.level_path if LevelPickClass.has_pick() else LEVEL_PATH
+	if not _builder.prepare_from_file(level_path):
 		_show_fatal("关卡数据有问题：" + "; ".join(_builder.errors))
 		return
 	_build_layout()
@@ -72,6 +74,11 @@ func _build_layout() -> void:
 	scroller.add_child(_grid)
 	for config: String in _builder.required_units:
 		_add_tile(config)
+	# 补空槽到整行（4 的倍数）：2 人 → 2 个空槽；5 人 → 第二行 3 个空槽
+	var remainder: int = _builder.required_units.size() % _grid.columns
+	if remainder != 0:
+		for slot_index: int in _grid.columns - remainder:
+			_grid.add_child(WidgetsClass.build_empty_slot())
 	var detail_panel: PanelContainer = PanelContainer.new()
 	detail_panel.custom_minimum_size = Vector2(540, 0)
 	detail_panel.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, Color("2a3a4a"), 18, 20))
@@ -88,7 +95,7 @@ func _make_header() -> Control:
 	var text_column: VBoxContainer = VBoxContainer.new()
 	text_column.add_theme_constant_override("separation", 4)
 	text_column.add_child(UiStyleClass.label("妖精村 出击准备", 34, UiStyleClass.TEXT_MAIN, true))
-	text_column.add_child(UiStyleClass.label("第 1 关 新手关   击退三波愚人众", 14, UiStyleClass.TEXT_DIM))
+	text_column.add_child(UiStyleClass.label("%s   %d×%d" % [_builder.level.title, _builder.level.grid_size.x, _builder.level.grid_size.y], 14, UiStyleClass.TEXT_DIM))
 	row.add_child(text_column)
 	var fill: Control = Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL

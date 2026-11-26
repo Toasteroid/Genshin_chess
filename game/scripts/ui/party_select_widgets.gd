@@ -54,6 +54,20 @@ static func build_tile(summary: Dictionary, config: String, on_select: Callable)
 	return {"tile": tile, "preview": preview, "rotate": rotate}
 
 
+## 空槽位（本关人数不足 4 的倍数时补到整行；用户 2026-11-25 要求）
+static func build_empty_slot() -> Control:
+	var slot: PanelContainer = PanelContainer.new()
+	slot.custom_minimum_size = TILE_SIZE
+	var style: StyleBoxFlat = UiStyleClass.panel_style(Color(0.06, 0.09, 0.12, 0.45), Color(0.16, 0.22, 0.30, 0.9), 16, 12)
+	style.set_border_width_all(1)
+	slot.add_theme_stylebox_override("panel", style)
+	slot.set_meta("empty_slot", true)
+	var center: CenterContainer = CenterContainer.new()
+	slot.add_child(center)
+	center.add_child(UiStyleClass.label("空位", 12, Color(0.35, 0.43, 0.52)))
+	return slot
+
+
 ## 详情面板内容（会先清空 container 自己的子节点）
 static func fill_detail(container: VBoxContainer, summary: Dictionary, builder, config: String, on_weapon_changed: Callable) -> void:
 	# 立即摘下并释放：queue_free 是延迟的，快速切换页签时旧面板还挂在树上会堆积、卡顿

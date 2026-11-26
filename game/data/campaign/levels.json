@@ -1,0 +1,11 @@
+{
+  "_comment": "关卡目录（主页 → 选关 → 选人 → 战斗）。unlocked 由存档进度决定，P2 先全开第一关。",
+  "levels": [
+    {
+      "id": "fairy_village_01",
+      "title": "妖精村 第一关",
+      "subtitle": "新手关   妖精村的黄昏   三波愚人众",
+      "level_path": "res://data/battles/fairy_village_01.json"
+    }
+  ]
+}

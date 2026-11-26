@@ -1751,3 +1751,18 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 守卫：`test_hud_layout` 11 项（透明、默认隐藏、开关、黑底半透明度）。
 
 **计数**：全量 71 套件 / 4,675 断言绿（15.9s）。截图：`party_select.png`、`battle_hud_transparent.png`。
+
+### A-81 白模染色 + 空槽位 + 主页选关（2026-11-25 用户 5 条答复）
+
+**（4）白模染色**：`PawnSprite` 支持 per-layer tint（`pawn.tints` 从单位 JSON 读入，draw_into 每层 `tint * tint_of(layer)`）。
+阿廖莎的 preset 白模现在会染成棕发、棕衣、肉色；守卫断言 `tint_of()` 与无 tints 时为白色。
+
+**（3）小人网格补空槽**：可出战人数不足 4 的倍数时，补「空位」卡到整行（2 人 → 2 个空槽，5 人 → 3 个空槽）。
+
+**（5）从主页选关进入**：新增 `data/campaign/levels.json` + `level_pick.gd`（选关静态）+ 选关界面 `level_select.tscn`；
+主页「新的游戏」→ 选关 → 选人 → 战斗。选人界面的关卡路径改读 LevelPick（没选过才用默认妖精村）。
+
+**守卫**：`test_level_select_page` 5 项；`test_party_select_page` 增至 26 项（含空槽、旋转一圈、节点不堆积、下拉主题）；
+`test_ui_battle_pawn_sprite` 79 项。
+
+**待做（用户第 1、2 条）**：INFO 面板重排（总公式 + 分色 + 展开计算过程）、ROUND X 移到行动轴上方、顶部其余文字迁到侧栏。

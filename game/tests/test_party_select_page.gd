@@ -46,6 +46,11 @@ func _initialize() -> void:
 		if node.has_method("rotate_next"):
 			previews.append(node)
 	_check("左侧小人预览已创建（2 个）", previews.size() == 2)
+	var empty_slots: int = 0
+	for node: Node in _page.find_children("*", "PanelContainer", true, false):
+		if node.has_meta("empty_slot"):
+			empty_slots += 1
+	_check("本行补满 4 格：2 人 → 2 个空槽（%d）" % empty_slots, empty_slots == 2)
 	var first_facing: String = previews[0].facing() if not previews.is_empty() else ""
 	var cycle: Array[String] = []
 	for step: int in 4:
