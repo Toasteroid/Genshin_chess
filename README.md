@@ -90,7 +90,7 @@ ui  →  core  →  systems/*  →  shared
 | `tools/`（不进游戏包） | 37 | 17,964 | 调参器 / 地图编辑器 / 生成算法 / 烘焙与预览脚本 |
 
 其他资产：**73 个测试套件 / 4,710 项断言**（并行 8 路约 16 秒）、**47 份 JSON 配置**、**7 个场景**、**2,438 张贴图**；
-另有地图编辑器与生成算法的 Node 测试：mapgen 92、editor_core 35、furniture_catalog 25、真浏览器 DOM 62。
+另有地图编辑器与生成算法的 Node 测试：mapgen 92、editor_core 63、furniture_catalog 25、真浏览器 DOM 70、单位技能 56、文档完整性 23。
 第三方插件（`game/addons/` 下的 better-terrain、StyleboxFancy 等）另有 426 个脚本，不计入上表。
 
 ### 2.4 本地运行与测试
