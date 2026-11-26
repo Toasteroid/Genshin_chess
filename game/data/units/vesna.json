@@ -8,15 +8,15 @@
   "role": "strike",
   "avatar": "Vesna-strike",
   "level1": {
-    "HP": 9,
+    "HP": 16,
     "SPEED": 7,
-    "SHOOT": 0.89,
-    "STRIKE": 0.89,
-    "WILL": 34,
-    "MOTIVE": 150
+    "SHOOT": 0.85,
+    "STRIKE": 0.81,
+    "WILL": 99,
+    "MOTIVE": 151
   },
   "level2": {
-    "DEF": 11,
+    "DEF": 8,
     "SHOOT_DIM": 0,
     "STRIKE_DIM": 0,
     "ARMOR": 0,
@@ -73,5 +73,6 @@
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
   "reactions": [
     "overwatch"
-  ]
+  ],
+  "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。"
 }

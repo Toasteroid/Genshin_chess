@@ -97,15 +97,15 @@
     "_weapon_below_comment": "背面向镜头时武器被身体挡住，应画在**最下层**；正面/侧面画在最上层（用户 2026-11-24 要求）。"
   },
   "level1": {
-    "HP": 14,
-    "SPEED": 4,
-    "SHOOT": 0.76,
-    "STRIKE": 0.7,
-    "WILL": 40,
-    "MOTIVE": 93
+    "HP": 9,
+    "SPEED": 6,
+    "SHOOT": 0.47,
+    "STRIKE": 0.34,
+    "WILL": 78,
+    "MOTIVE": 92
   },
   "level2": {
-    "DEF": 6,
+    "DEF": 1,
     "SHOOT_DIM": 0,
     "STRIKE_DIM": 0,
     "ARMOR": 0,
@@ -127,5 +127,6 @@
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
   "reactions": [
     "overwatch"
-  ]
+  ],
+  "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。"
 }

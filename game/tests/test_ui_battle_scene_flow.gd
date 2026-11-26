@@ -278,13 +278,28 @@ func _test_click_to_move(scene) -> void:
 func _test_click_to_fire(scene) -> void:
 	var target: UnitState = null
 	var actor: UnitState = null
-	for attempt: int in 8:
+	for attempt: int in 12:
 		if scene.session.is_over():
 			break
 		actor = scene.session.current_unit()
 		if actor == null or actor.side != UnitState.Side.PLAYER:
 			break
+		target = null   # 每轮重算：避免循环退出后残留上一轮的 target（属性调整后踩过这个坑）
+		# 这条用例要验证「点两下真的开枪并结算」：必须选远程武器。
+		# 近战需要「移动 + 攻击」两步，AP 不足时会被正确拒绝（那是另一条反例用例），
+		# 属性平衡调整后先手可能变成近战单位，会误落到拒绝分支。
+		var weapon_of_actor: WeaponState = scene.scenario.main_weapon_of(actor.unit_id)
+		if weapon_of_actor == null or weapon_of_actor.definition.kind != WeaponDefinition.Kind.RANGED:
+			scene._request_end_turn()
+			await process_frame
+			continue
 		target = _legal_target_of(scene, actor)
+		if target != null and actor.get_ap() <= 0:
+			# 有目标但没 AP（属性平衡调整后走位可能把 AP 花光）：换下一个我方单位，
+			# 否则会落到「开火被拒」分支，测不到真正的结算
+			scene._request_end_turn()
+			await process_frame
+			continue
 		if target != null:
 			break
 		# 还没进入射程：用 1 AP 走到离最近敌人更近的格子；实在走不动就结束回合换人
@@ -298,7 +313,6 @@ func _test_click_to_fire(scene) -> void:
 
 	var cell: Vector2i = scene.grid.get_cell_of(target.unit_id)
 	var hp_before: int = target.get_hp()
-
 	scene._on_click(cell)
 	_check("第一次点敌人 -> ATTACK_TARGET（红框）",
 		scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)

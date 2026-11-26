@@ -26,6 +26,7 @@ const REQUIRED = [
   'doc/大地图部分专题/妖精村.md',
   'doc/人物技能/薇斯纳.md',
   'doc/人物技能/沃雅妮莎.md',
+  'doc/关卡说明/妖精村关卡.md',
 ];
 for (const rel of REQUIRED) {
   check('存在：' + rel, fs.existsSync(path.join(repo, rel)));
