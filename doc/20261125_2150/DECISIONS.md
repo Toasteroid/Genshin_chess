@@ -1930,3 +1930,24 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 
 **验证**：真浏览器 CDP 载入妖精村 → 地形非空 10,350 格、尺寸输入 115×90、截图 `editor_fairy_loaded.png` 可见丛林/草原/植被；
 DOM 测试新增断言「载入后地形非空（n>10000）」，78 项全绿；全量 **74 套件 / 4,733 断言**绿。
+
+### A-91 编辑器：侧栏加宽 + 单位六栏位（2026-11-25 用户要求）
+
+**侧栏**：`#right` 236px → **348px**。
+
+**单位与出生格**按六个固定栏位分组（`renderRoster()` 每次重建都按组渲染）：
+| 栏位 | 判定 | 当前数量 |
+|---|---|---|
+| 我方 NPC | 单位 JSON 有 `npc` 块 | 1（阿廖莎） |
+| 我方角色 | `side_hint=player` 且非 NPC | 6（Layla/Linnea/Nicole/Sandrone/Vesna/Vodyanitsa） |
+| 敌方 Normal | `side_hint=enemy` 且 `rank=Normal` | 2 |
+| 敌方 Elite | 同上 rank=Elite | 2（队长/纵火者） |
+| 敌方 Inscribed | 同上 | 0（显示「暂无」） |
+| 敌方 BOSS | 同上 | 0（显示「暂无」） |
+空栏位显示「暂无」，标题右侧显示数量。
+
+**顺带修正**：`sync_editor_roster.mjs` 之前把参考关卡的阵营（nicole/vesna/vodyanitsa 在竞技场里是 ENEMY）写进名册，
+导致分组错乱；现在阵营只看单位文件自己的 `side_hint`，武器仍取参考关卡。
+
+**守卫**：`test_map_editor_dom` 86 项（六个栏位都在、NPC 栏含阿廖莎、我方角色 6 人、Elite 2 人、Inscribed/BOSS 为空、侧栏 ≥340px）。
+截图 `editor_fairy_loaded.png`；全量 74 套件 / 4,733 断言绿。

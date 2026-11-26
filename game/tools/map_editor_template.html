@@ -37,7 +37,7 @@
   #row2 .grp { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid var(--line); }
   #row2 button.on { border-color: var(--accent); background: #1d3350; }
   #biomes button { padding: 4px 8px; font-size: 11.5px; }
-  #right { width: 236px; min-width: 236px; background: var(--panel); border-left: 1px solid var(--line);
+  #right { width: 348px; min-width: 348px; background: var(--panel); border-left: 1px solid var(--line);
     padding: 10px 12px; overflow-y: auto; font-size: 12px; }
   #right h3 { font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
   #right h3:first-child { margin-top: 0; }
@@ -45,6 +45,12 @@
   #right input { width: 92px; padding: 4px 6px; background: var(--panel2); color: var(--text);
     border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
   #right button { width: 100%; margin-top: 6px; }
+  .unit-group { margin-bottom: 12px; }
+  .unit-group h4 { margin: 4px 0 6px; font-size: 11px; letter-spacing: .4px; color: #9fb2c8;
+    display: flex; justify-content: space-between; font-weight: 600; }
+  .unit-group h4 .count { color: #5f7086; font-weight: 400; }
+  .unit-group .empty { font-size: 11px; color: #4a5a6e; padding: 0 0 4px; }
+  .unit-group button { margin-bottom: 4px; }
   #genStats { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; white-space: pre-wrap; }
   #bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
     background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; }
@@ -838,24 +844,52 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
   });
   // ---------------- 单位名册 ----------------
+  // 六个固定栏位（用户 2026-11-25 要求）：我方 NPC / 我方角色 / 敌方 Normal / Elite / Inscribed / BOSS
+  const UNIT_GROUPS = [
+    { id: 'ally_npc', label: '我方 NPC', match: (u) => !!u.npc },
+    { id: 'ally', label: '我方角色', match: (u) => !u.npc && u.side !== 'ENEMY' },
+    { id: 'enemy_normal', label: '敌方 Normal', match: (u) => u.side === 'ENEMY' && rankOf(u) === 'Normal' },
+    { id: 'enemy_elite', label: '敌方 Elite', match: (u) => u.side === 'ENEMY' && rankOf(u) === 'Elite' },
+    { id: 'enemy_inscribed', label: '敌方 Inscribed', match: (u) => u.side === 'ENEMY' && rankOf(u) === 'Inscribed' },
+    { id: 'enemy_boss', label: '敌方 BOSS', match: (u) => u.side === 'ENEMY' && rankOf(u) === 'BOSS' },
+  ];
+
+  function rankOf(unit) {
+    return String(unit.rank || 'Normal');
+  }
+
   function renderRoster() {
     const box = document.getElementById('roster');
     box.innerHTML = '';
-    for (const unit of UNIT_ROSTER.units) {
-      const button = document.createElement('button');
-      button.style.width = '100%';
-      button.style.marginBottom = '4px';
-      button.style.textAlign = 'left';
-      button.dataset.config = unit.config;
-      button.textContent = unit.name + '（' + unit.role + '）';
-      button.style.borderColor = spawnConfig === unit.config ? '#4aa3ff' : '';
-      button.addEventListener('click', () => {
-        spawnConfig = unit.config;
-        setTool('spawn');
-        renderRoster();
-        say('已选 ' + unit.name + '，点画布放出生格');
-      });
-      box.appendChild(button);
+    for (const group of UNIT_GROUPS) {
+      const members = UNIT_ROSTER.units.filter((unit) => group.match(unit));
+      const section = document.createElement('div');
+      section.className = 'unit-group';
+      section.dataset.group = group.id;
+      const heading = document.createElement('h4');
+      heading.innerHTML = '<span>' + group.label + '</span><span class="count">' + members.length + '</span>';
+      section.appendChild(heading);
+      if (members.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '暂无';
+        section.appendChild(empty);
+      }
+      for (const unit of members) {
+        const button = document.createElement('button');
+        button.style.textAlign = 'left';
+        button.dataset.config = unit.config;
+        button.textContent = unit.name + '（' + unit.role + '）';
+        button.style.borderColor = spawnConfig === unit.config ? '#4aa3ff' : '';
+        button.addEventListener('click', () => {
+          spawnConfig = unit.config;
+          setTool('spawn');
+          renderRoster();
+          say('已选 ' + unit.name + '，点画布放出生格（当前阵营：' + FACTION_LABELS[spawnFaction] + '）');
+        });
+        section.appendChild(button);
+      }
+      box.appendChild(section);
     }
   }
   async function loadRosterLive() {
@@ -1067,6 +1101,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     getWaveCount: () => doc.waveCount,
     addWave: () => { const wave = doc.addWave(); currentWave = wave; refreshWaveSelect(); return wave; },
     getSpawnFaction: () => spawnFaction,
+    getSpawnConfig: () => spawnConfig,
     presets: () => MAP_PRESETS.map((item) => item.id),
     loadPreset: (id) => {
       const preset = MAP_PRESETS.find((item) => item.id === id);

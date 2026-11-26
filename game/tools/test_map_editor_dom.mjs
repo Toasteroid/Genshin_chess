@@ -495,7 +495,41 @@ check('导出关卡带 waves', Array.isArray(levelWithWave.waves) && levelWithWa
 check('第 1 波触发 start', levelWithWave.waves[0].trigger.type === 'start');
 check('第 1 波包含刚从编辑器放的敌人', levelWithWave.waves[0].units.some((u) => u.config === 'enemy_guerrilla'));
 
-console.log('');
+
+// ---------------- 单位与出生格：六栏位 + 侧栏加宽 ----------------
+const rosterGroups = await evaluate([
+  '(function () {',
+  '  var groups = {};',
+  '  for (var node of document.querySelectorAll("#roster .unit-group")) {',
+  '    groups[node.dataset.group] = Array.from(node.querySelectorAll("button")).map(function (b) { return b.dataset.config; });',
+  '  }',
+  '  var right = document.getElementById("right");',
+  '  return { groups: groups, width: right.getBoundingClientRect().width };',
+  '})()',
+].join('\n'));
+check('右侧栏加宽到 340 以上（实际 ' + Math.round(rosterGroups.width) + 'px）', rosterGroups.width >= 340);
+check('六个栏位都在（' + Object.keys(rosterGroups.groups).join(',') + '）',
+  Object.keys(rosterGroups.groups).length === 6);
+check('我方 NPC 栏含阿廖莎', (rosterGroups.groups['ally_npc'] || []).includes('alyosha'));
+check('我方角色栏 6 人（含薇斯纳/沃雅妮莎）', (rosterGroups.groups['ally'] || []).length === 6
+  && rosterGroups.groups['ally'].includes('vesna') && rosterGroups.groups['ally'].includes('vodyanitsa'));
+check('敌方 Normal 栏 2 人', (rosterGroups.groups['enemy_normal'] || []).length === 2);
+check('敌方 Elite 栏 2 人（队长/纵火者）', (rosterGroups.groups['enemy_elite'] || []).length === 2
+  && rosterGroups.groups['enemy_elite'].includes('enemy_captain') && rosterGroups.groups['enemy_elite'].includes('enemy_arsonist'));
+check('敌方 Inscribed 栏为空', (rosterGroups.groups['enemy_inscribed'] || []).length === 0);
+check('敌方 BOSS 栏为空', (rosterGroups.groups['enemy_boss'] || []).length === 0);
+
+const groupClick = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var buttons = document.querySelectorAll("#roster .unit-group[data-group=\\"enemy_elite\\"] button");',
+  '  if (!buttons.length) return { ok: false };',
+  '  buttons[0].click();',
+  '  return { ok: true, config: ed.getSpawnConfig() };',
+  '})()',
+].join('\n'));
+
+
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();
 browser.kill();

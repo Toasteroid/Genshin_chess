@@ -296,6 +296,89 @@
       "file": "data/units/linnea.json"
     },
     {
+      "_comment": "单位配置：Nicole。属性全部显式写出，不依赖隐式默认值。",
+      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
+      "id": "nicole",
+      "name": "Nicole",
+      "side_hint": "player",
+      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
+      "role": "shield",
+      "avatar": "Nicole-shield",
+      "level1": {
+        "HP": 15,
+        "SPEED": 4,
+        "SHOOT": 0.71,
+        "STRIKE": 0.78,
+        "WILL": 45,
+        "MOTIVE": 83
+      },
+      "level2": {
+        "DEF": 14,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 45,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
+      "pawn": {
+        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+        "apparel": "res://assets/ui/pawns/game_char_body/nicole_Female",
+        "hair": "res://assets/ui/pawns/game_char_hair/nicole",
+        "headgear": "res://assets/ui/pawns/game_char_headgear/nicoleheadgear",
+        "weapon_fit": {
+          "south": {
+            "dx": 0.1342,
+            "dy": 0.1004,
+            "sx": 0.5883,
+            "sy": 0.5883,
+            "rot": 48.5
+          },
+          "east": {
+            "dx": 0.179,
+            "dy": 0.0221,
+            "sx": 0.5631,
+            "sy": 0.5631,
+            "rot": -1.2
+          },
+          "north": {
+            "dx": -0.0402,
+            "dy": 0.0109,
+            "sx": 0.45,
+            "sy": 0.45,
+            "rot": 56.8
+          }
+        },
+        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
+        "weapon_below_dirs": [
+          "north"
+        ],
+        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
+      },
+      "equipment": {
+        "main": "bow_01",
+        "side": null,
+        "armor": "armor_light_01",
+        "gear": "bandage"
+      },
+      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
+      "reactions": [
+        "overwatch"
+      ],
+      "config": "nicole",
+      "side": "PLAYER",
+      "main_weapon": "bow_01",
+      "unit_id": 11,
+      "file": "data/units/nicole.json"
+    },
+    {
       "_comment": "单位配置：Sandrone。属性全部显式写出，不依赖隐式默认值。",
       "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
       "id": "sandrone",
@@ -377,241 +460,6 @@
       "main_weapon": "sword_01",
       "unit_id": 3,
       "file": "data/units/sandrone.json"
-    },
-    {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_captain",
-      "name": "第七近卫军队长",
-      "side_hint": "enemy",
-      "role": "elite",
-      "avatar": "",
-      "rank": "Elite",
-      "weapon_hint": "sword_01",
-      "level1": {
-        "HP": 14,
-        "SPEED": 6,
-        "SHOOT": 0.5,
-        "STRIKE": 0.7,
-        "WILL": 70,
-        "MOTIVE": 115
-      },
-      "level2": {
-        "DEF": 3,
-        "SHOOT_DIM": 0,
-        "STRIKE_DIM": 0,
-        "ARMOR": 0,
-        "SHIELD": 0,
-        "DMGMUL": 0,
-        "DMGPLUS": 0
-      },
-      "level3": {
-        "shield_skill_cap": 0,
-        "shield_charges": 0,
-        "is_cryo_awake": false
-      },
-      "config": "enemy_captain",
-      "side": "ENEMY",
-      "main_weapon": "",
-      "unit_id": 0,
-      "file": "data/units/enemy_captain.json"
-    },
-    {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_arsonist",
-      "name": "第七近卫军纵火者",
-      "side_hint": "enemy",
-      "role": "elite",
-      "avatar": "",
-      "rank": "Elite",
-      "weapon_hint": "burst_rifle",
-      "level1": {
-        "HP": 10,
-        "SPEED": 5,
-        "SHOOT": 0.65,
-        "STRIKE": 0.35,
-        "WILL": 60,
-        "MOTIVE": 105
-      },
-      "level2": {
-        "DEF": 2,
-        "SHOOT_DIM": 0,
-        "STRIKE_DIM": 0,
-        "ARMOR": 0,
-        "SHIELD": 0,
-        "DMGMUL": 0,
-        "DMGPLUS": 0
-      },
-      "level3": {
-        "shield_skill_cap": 0,
-        "shield_charges": 0,
-        "is_cryo_awake": false
-      },
-      "config": "enemy_arsonist",
-      "side": "ENEMY",
-      "main_weapon": "",
-      "unit_id": 0,
-      "file": "data/units/enemy_arsonist.json"
-    },
-    {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_line_infantry",
-      "name": "愚人众线列军",
-      "side_hint": "enemy",
-      "role": "strike",
-      "avatar": "",
-      "rank": "Normal",
-      "weapon_hint": "burst_rifle",
-      "level1": {
-        "HP": 6,
-        "SPEED": 5,
-        "SHOOT": 0.55,
-        "STRIKE": 0.3,
-        "WILL": 40,
-        "MOTIVE": 100
-      },
-      "level2": {
-        "DEF": 2,
-        "SHOOT_DIM": 0,
-        "STRIKE_DIM": 0,
-        "ARMOR": 0,
-        "SHIELD": 0,
-        "DMGMUL": 0,
-        "DMGPLUS": 0
-      },
-      "level3": {
-        "shield_skill_cap": 0,
-        "shield_charges": 0,
-        "is_cryo_awake": false
-      },
-      "config": "enemy_line_infantry",
-      "side": "ENEMY",
-      "main_weapon": "",
-      "unit_id": 0,
-      "file": "data/units/enemy_line_infantry.json"
-    },
-    {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_guerrilla",
-      "name": "愚人众游击兵",
-      "side_hint": "enemy",
-      "role": "strike",
-      "avatar": "",
-      "rank": "Normal",
-      "weapon_hint": "sword_01",
-      "level1": {
-        "HP": 7,
-        "SPEED": 6,
-        "SHOOT": 0.4,
-        "STRIKE": 0.6,
-        "WILL": 45,
-        "MOTIVE": 110
-      },
-      "level2": {
-        "DEF": 1,
-        "SHOOT_DIM": 0,
-        "STRIKE_DIM": 0,
-        "ARMOR": 0,
-        "SHIELD": 0,
-        "DMGMUL": 0,
-        "DMGPLUS": 0
-      },
-      "level3": {
-        "shield_skill_cap": 0,
-        "shield_charges": 0,
-        "is_cryo_awake": false
-      },
-      "config": "enemy_guerrilla",
-      "side": "ENEMY",
-      "main_weapon": "",
-      "unit_id": 0,
-      "file": "data/units/enemy_guerrilla.json"
-    },
-    {
-      "_comment": "单位配置：Nicole。属性全部显式写出，不依赖隐式默认值。",
-      "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
-      "id": "nicole",
-      "name": "Nicole",
-      "side_hint": "player",
-      "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
-      "role": "shield",
-      "avatar": "Nicole-shield",
-      "level1": {
-        "HP": 15,
-        "SPEED": 4,
-        "SHOOT": 0.71,
-        "STRIKE": 0.78,
-        "WILL": 45,
-        "MOTIVE": 83
-      },
-      "level2": {
-        "DEF": 14,
-        "SHOOT_DIM": 0,
-        "STRIKE_DIM": 0,
-        "ARMOR": 0,
-        "SHIELD": 0,
-        "DMGMUL": 0,
-        "DMGPLUS": 0
-      },
-      "level3": {
-        "shield_skill_cap": 45,
-        "shield_charges": 0,
-        "is_cryo_awake": false
-      },
-      "_pawn_comment": "UI-17 五层小人：通用身体+头部（所有小人公用），衣物/头发用本角色图层（已按 Layla 规格归一化到 256 画布）。",
-      "pawn": {
-        "body": "res://assets/ui/pawns/preset/bodies/naked_female",
-        "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
-        "apparel": "res://assets/ui/pawns/game_char_body/nicole_Female",
-        "hair": "res://assets/ui/pawns/game_char_hair/nicole",
-        "headgear": "res://assets/ui/pawns/game_char_headgear/nicoleheadgear",
-        "weapon_fit": {
-          "south": {
-            "dx": 0.1342,
-            "dy": 0.1004,
-            "sx": 0.5883,
-            "sy": 0.5883,
-            "rot": 48.5
-          },
-          "east": {
-            "dx": 0.179,
-            "dy": 0.0221,
-            "sx": 0.5631,
-            "sy": 0.5631,
-            "rot": -1.2
-          },
-          "north": {
-            "dx": -0.0402,
-            "dy": 0.0109,
-            "sx": 0.45,
-            "sy": 0.45,
-            "rot": 56.8
-          }
-        },
-        "_weapon_fit_comment": "非 AI 角色统一套用 Layla 的武器参数（用户 2026-11-24 导出后要求「都按照这个调」）。",
-        "weapon_below_dirs": [
-          "north"
-        ],
-        "_weapon_below_comment": "背面向镜头时武器画在最下层（被身体挡住），正面/侧面在最上层。"
-      },
-      "equipment": {
-        "main": "bow_01",
-        "side": null,
-        "armor": "armor_light_01",
-        "gear": "bandage"
-      },
-      "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
-      "reactions": [
-        "overwatch"
-      ],
-      "config": "nicole",
-      "side": "ENEMY",
-      "main_weapon": "bow_01",
-      "unit_id": 11,
-      "file": "data/units/nicole.json"
     },
     {
       "_comment": "单位配置：Vesna。属性全部显式写出，不依赖隐式默认值。",
@@ -736,7 +584,7 @@
       "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
       "name_en": "Vesna",
       "config": "vesna",
-      "side": "ENEMY",
+      "side": "PLAYER",
       "main_weapon": "sniper_01",
       "unit_id": 12,
       "file": "data/units/vesna.json"
@@ -921,10 +769,162 @@
       "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
       "name_en": "Vodyanitsa",
       "config": "vodyanitsa",
-      "side": "ENEMY",
+      "side": "PLAYER",
       "main_weapon": "burst_rifle",
       "unit_id": 13,
       "file": "data/units/vodyanitsa.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_captain",
+      "name": "第七近卫军队长",
+      "side_hint": "enemy",
+      "role": "elite",
+      "avatar": "",
+      "rank": "Elite",
+      "weapon_hint": "sword_01",
+      "level1": {
+        "HP": 14,
+        "SPEED": 6,
+        "SHOOT": 0.5,
+        "STRIKE": 0.7,
+        "WILL": 70,
+        "MOTIVE": 115
+      },
+      "level2": {
+        "DEF": 3,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_captain",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_captain.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_arsonist",
+      "name": "第七近卫军纵火者",
+      "side_hint": "enemy",
+      "role": "elite",
+      "avatar": "",
+      "rank": "Elite",
+      "weapon_hint": "burst_rifle",
+      "level1": {
+        "HP": 10,
+        "SPEED": 5,
+        "SHOOT": 0.65,
+        "STRIKE": 0.35,
+        "WILL": 60,
+        "MOTIVE": 105
+      },
+      "level2": {
+        "DEF": 2,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_arsonist",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_arsonist.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_line_infantry",
+      "name": "愚人众线列军",
+      "side_hint": "enemy",
+      "role": "strike",
+      "avatar": "",
+      "rank": "Normal",
+      "weapon_hint": "burst_rifle",
+      "level1": {
+        "HP": 6,
+        "SPEED": 5,
+        "SHOOT": 0.55,
+        "STRIKE": 0.3,
+        "WILL": 40,
+        "MOTIVE": 100
+      },
+      "level2": {
+        "DEF": 2,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_line_infantry",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_line_infantry.json"
+    },
+    {
+      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+      "_placeholder": true,
+      "id": "enemy_guerrilla",
+      "name": "愚人众游击兵",
+      "side_hint": "enemy",
+      "role": "strike",
+      "avatar": "",
+      "rank": "Normal",
+      "weapon_hint": "sword_01",
+      "level1": {
+        "HP": 7,
+        "SPEED": 6,
+        "SHOOT": 0.4,
+        "STRIKE": 0.6,
+        "WILL": 45,
+        "MOTIVE": 110
+      },
+      "level2": {
+        "DEF": 1,
+        "SHOOT_DIM": 0,
+        "STRIKE_DIM": 0,
+        "ARMOR": 0,
+        "SHIELD": 0,
+        "DMGMUL": 0,
+        "DMGPLUS": 0
+      },
+      "level3": {
+        "shield_skill_cap": 0,
+        "shield_charges": 0,
+        "is_cryo_awake": false
+      },
+      "config": "enemy_guerrilla",
+      "side": "ENEMY",
+      "main_weapon": "",
+      "unit_id": 0,
+      "file": "data/units/enemy_guerrilla.json"
     }
   ]
 }
