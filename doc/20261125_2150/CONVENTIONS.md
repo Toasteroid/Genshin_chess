@@ -634,3 +634,5 @@ var grid := TileMapBoardBuilder.build(layer)
 3. **跨语言夹具**：编辑器导出的地图 JSON 落到 `game/tests/fixtures/editor_map.json`，由 Godot `test_map_import` 直接载入断言，
    保证两边格式不漂移。
 4. **单格 vs 多格**：树逻辑 1 格（视觉 2×2）；家具按行列还原；门统一 32×32；草/碎石成簇 3~7 格。
+5. **文档只增不删**：删除任何 `doc/` 下的文件都必须由用户明确要求、单独提交、提交信息写明原因；
+   平时用 `node game/tools/test_doc_integrity.mjs` 检查（关键文档 + README 引用 + 阶段快照完整性）。
