@@ -103,6 +103,9 @@
         <button id="factionEnemy" class="faction">敌人</button>
         <button id="factionNeutral" class="faction">第三方中立</button>
         <button id="factionHostile" class="faction">第三方敌对</button>
+        <span style="font-size:11px;color:#8fa0b8;">波次</span>
+        <select id="waveSelect" title="出生格放入哪一波"><option value="0">第 0 波（开局）</option></select>
+        <button id="btnAddWave">＋ 新增波次</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -7369,7 +7372,9 @@ class MapDoc {
     this.height = height;
     /** @type {{id:number, item:object, x:number, y:number}[]} */
     this.props = [];
-    /** @type {{config:string, side:string, faction:string, x:number, y:number}[]} 出生格（每个单位一个）
+    /** 波次数量（含第 0 波=开局）。第 N 波 = 入场波次。 */
+  this.waveCount = 1;
+  /** @type {{config:string, side:string, faction:string, wave:number, x:number, y:number}[]} 出生格（每个单位一个）
    * faction: ally（盟友）/ enemy（敌人）/ neutral（第三方全部中立）/ hostile（第三方全部敌对） */
     this.spawns = [];
     this._nextId = 1;
@@ -7382,7 +7387,8 @@ class MapDoc {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
+      waveCount: this.waveCount,
     }));
     if (this._undo.length > MAX_UNDO) this._undo.shift();
     this._redo.length = 0;
@@ -7393,7 +7399,8 @@ class MapDoc {
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
+      waveCount: this.waveCount,
     }));
     this._apply(JSON.parse(this._undo.pop()), lookup);
     return true;
@@ -7417,8 +7424,10 @@ class MapDoc {
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
     this.spawns = (state.spawns || []).map((s) => ({
-      config: s.config, side: s.side, faction: s.faction || (s.side === 'ENEMY' ? 'enemy' : 'ally'), x: s.x, y: s.y,
+      config: s.config, side: s.side, faction: s.faction || (s.side === 'ENEMY' ? 'enemy' : 'ally'),
+      wave: Number.isInteger(s.wave) ? s.wave : 0, x: s.x, y: s.y,
     }));
+    this.waveCount = Number(state.waveCount) || 1;
   }
 
   resize(width, height) {
@@ -7499,7 +7508,7 @@ class MapDoc {
   }
 
   /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
-  addSpawn(config, side, x, y, faction) {
+  addSpawn(config, side, x, y, faction, wave) {
     if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
       this.lastError = '出生格超出地图范围';
@@ -7509,7 +7518,7 @@ class MapDoc {
     if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
     this.snapshot();
     const resolved = faction || (side === 'ENEMY' ? 'enemy' : 'ally');
-    const spawn = { config, side: side || 'PLAYER', faction: resolved, x, y };
+    const spawn = { config, side: side || 'PLAYER', faction: resolved, wave: Number.isInteger(wave) ? wave : 0, x, y };
     this.spawns.push(spawn);
     this.lastError = '';
     return { ok: true, reason: '', spawn };
@@ -7527,6 +7536,25 @@ class MapDoc {
     spawn.x = x;
     spawn.y = y;
     this.lastError = '';
+    return { ok: true, reason: '' };
+  }
+
+  /** 新增一个波次（返回新波次编号） */
+  addWave() {
+    this.snapshot();
+    this.waveCount += 1;
+    return this.waveCount - 1;
+  }
+
+  /** 把某个出生格改到指定波次 */
+  setSpawnWave(spawn, wave) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    if (!Number.isInteger(wave) || wave < 0 || wave >= this.waveCount) {
+      this.lastError = '波次不存在：' + wave;
+      return { ok: false, reason: this.lastError };
+    }
+    this.snapshot();
+    spawn.wave = wave;
     return { ok: true, reason: '' };
   }
 
@@ -7577,26 +7605,39 @@ class MapDoc {
       version: 1,
       size: [this.width, this.height],
       props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, cell: [s.x, s.y] })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, cell: [s.x, s.y] })),
+      wave_count: this.waveCount,
     };
   }
 
   /** 导出 Godot 关卡 JSON（BattleScenario 的格式）。roster 提供 avatar/role/weapon。 */
   exportLevel(id, roster) {
     const byConfig = new Map((roster || []).map((u) => [u.config, u]));
-    const units = this.spawns.map((s, index) => {
+    const asUnit = (s, index) => {
       const meta = byConfig.get(s.config) || {};
       return {
-        unit_id: index + 1,
+        unit_id: index,
         avatar: meta.avatar || s.config,
         role: meta.role || '',
         side: s.side,
+        faction: s.faction,
         config: s.config,
         cell: [s.x, s.y],
         main_weapon: meta.main_weapon || '',
       };
-    });
-    return { id: id || 'generated_level', grid_size: [this.width, this.height], seed: 20261126, units };
+    };
+    const initial = this.spawns.filter((s) => (s.wave || 0) === 0).map((s, index) => asUnit(s, index + 1));
+    const waves = [];
+    for (let wave = 1; wave < this.waveCount; wave += 1) {
+      const units = this.spawns.filter((s) => (s.wave || 0) === wave).map((s, index) => asUnit(s, index + 1));
+      if (units.length === 0) continue;
+      waves.push({
+        id: wave,
+        trigger: wave === 1 ? { type: 'start' } : { type: 'wave_cleared', wave: wave - 1 },
+        units,
+      });
+    }
+    return { id: id || 'generated_level', grid_size: [this.width, this.height], seed: 20261126, units: initial, waves };
   }
 
   /** 导入地图 JSON：恢复尺寸、道具、出生格（地图图层由调用方保留为背景）。 */
@@ -7621,9 +7662,11 @@ class MapDoc {
       config: s.config,
       side: s.side || 'PLAYER',
       faction: s.faction || ((s.side || 'PLAYER') === 'ENEMY' ? 'enemy' : 'ally'),
+      wave: Number.isInteger(s.wave) ? s.wave : 0,
       x: Number((s.cell && s.cell[0]) || 0),
       y: Number((s.cell && s.cell[1]) || 0),
     }));
+    this.waveCount = Math.max(1, Number(json.wave_count) || 1);
     this.lastError = '';
     return { ok: true, reason: '', props: this.props.length, spawns: this.spawns.length };
   }
@@ -7673,6 +7716,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let painting = false;
   let spawnConfig = '';        // 当前要放的单位
   let spawnFaction = 'ally';   // 放置阵营：ally / enemy / neutral / hostile
+  let currentWave = 0;         // 出生格放入哪一波（0 = 开局）
   const FACTION_LABELS = { ally: '盟友', enemy: '敌人', neutral: '第三方中立', hostile: '第三方敌对' };
   const FACTION_COLORS = { ally: 'rgba(80,160,255,0.9)', enemy: 'rgba(235,80,80,0.9)', neutral: 'rgba(160,170,180,0.9)', hostile: 'rgba(200,90,220,0.9)' };
   // 名册：默认用构建时烘进来的快照；能 fetch 到 data/mapgen/unit_roster.json 时自动换成实时版本
@@ -7872,6 +7916,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(spawn.config.slice(0, 3), sx + size / 2, sy + size / 2);
+      if ((spawn.wave || 0) > 0) {
+        ctx.fillStyle = '#ffd479';
+        ctx.font = Math.max(8, Math.round(size * 0.26)) + 'px sans-serif';
+        ctx.fillText('W' + spawn.wave, sx + size / 2, sy + size * 0.16);
+      }
     }
 
     ctx.restore();
@@ -8143,13 +8192,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       }
       if (existing) {
         doc.setSpawnFaction(existing, spawnFaction);
-        say('已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction]);
+        const moved = doc.setSpawnWave(existing, currentWave);
+        say(moved.ok ? '已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction] + '，第 ' + currentWave + ' 波' : moved.reason);
         draw();
         return;
       }
       if (!spawnConfig) { say('先在右侧选一个单位'); draw(); return; }
-      const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction);
-      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '）' : placed.reason);
+      const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction, currentWave);
+      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '，第 ' + currentWave + ' 波）' : placed.reason);
       draw();
       return;
     }
@@ -8347,6 +8397,32 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     document.getElementById(id).addEventListener('click', () => applyFaction(key));
   }
 
+  // ---------------- 波次 ----------------
+  const waveSelect = document.getElementById('waveSelect');
+  function refreshWaveSelect() {
+    waveSelect.innerHTML = '';
+    for (let wave = 0; wave < doc.waveCount; wave += 1) {
+      const option = document.createElement('option');
+      option.value = String(wave);
+      option.textContent = wave === 0 ? '第 0 波（开局）' : '第 ' + wave + ' 波';
+      waveSelect.appendChild(option);
+    }
+    if (currentWave >= doc.waveCount) currentWave = doc.waveCount - 1;
+    waveSelect.value = String(currentWave);
+  }
+  waveSelect.addEventListener('change', () => {
+    currentWave = parseInt(waveSelect.value, 10) || 0;
+    say('出生格将放入第 ' + currentWave + ' 波');
+  });
+  document.getElementById('btnAddWave').addEventListener('click', () => {
+    const wave = doc.addWave();
+    currentWave = wave;
+    refreshWaveSelect();
+    say('已新增第 ' + wave + ' 波（放到这一波的出生格会在该波触发时入场）');
+    draw();
+  });
+  refreshWaveSelect();
+
   // ---------------- 载入底图（data/maps 烘进来的预置） ----------------
   const presetSelect = document.getElementById('presetMap');
   for (const preset of MAP_PRESETS) {
@@ -8360,6 +8436,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     presetSelect.value = '';
     if (!preset) return;
     const result = importMapJson(preset.json);
+    refreshWaveSelect();
     say(result.ok ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length + '）' : result.reason);
     draw();
   });
@@ -8375,6 +8452,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     try {
       const json = JSON.parse(await file.text());
       const result = importMapJson(json);
+      refreshWaveSelect();
       say(result.ok ? '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
         : result.reason);
       draw();
@@ -8486,9 +8564,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     roster: UNIT_ROSTER.units,
     rosterSource: () => rosterSource,
     reloadRoster: () => loadRosterLive(),
-    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
     setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
     setSpawnFaction: (faction) => applyFaction(faction),
+    resetCamera: () => { camX = 0; camY = 0; zoom = 1; draw(); },
+    setWave: (wave) => { currentWave = wave; refreshWaveSelect(); },
+    getWave: () => currentWave,
+    getWaveCount: () => doc.waveCount,
+    addWave: () => { const wave = doc.addWave(); currentWave = wave; refreshWaveSelect(); return wave; },
     getSpawnFaction: () => spawnFaction,
     presets: () => MAP_PRESETS.map((item) => item.id),
     loadPreset: (id) => {

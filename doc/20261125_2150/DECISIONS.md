@@ -1893,3 +1893,24 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 **已知**：战斗引擎目前只有 PLAYER/ENEMY 两方；neutral/hostile 先写进地图数据，P4 做多方 AI/交互时消费。
 
 **守卫**：`test_editor_core` 63 项（新增阵营放置/修改/导出/导入 9 项）；`test_map_editor_dom` 70 项（名册 11、阵营放置、spawns 带 faction、载入妖精村底图 115×90）。
+
+### A-89 波次底层 + 编辑器波次添加器（2026-11-25 用户要求）
+
+**Godot 波次底层** `scripts/core/wave_director.gd`（纯状态机，不碰场景/UI/渲染）：
+- `setup_from_contract(level_contract)` / `setup_from_waves(...)`；
+- `start()` → 立刻可刷的波次；`notify_wave_cleared(id)` 上报清空；`drain_ready(turn)` 取触发已满足的波次；`mark_spawned(id)` 刷完登记；
+- 触发类型：`start` / `wave_cleared`（引用前一波，必须定义在前，防环）/ `turn`（`at` 回合数）；
+- 信号 `wave_spawn_requested(id, units)` / `all_waves_cleared()`；`is_finished()` / `remaining_wave_count()` / `next_wave_id()`；
+- 校验失败逐条 push_error（重复 id、非法触发、环形前置）。
+接口约定：战斗侧适配器负责**真正生成单位**再回 `mark_spawned`，避免「刷失败但状态已推进」。
+
+**编辑器波次添加器**：
+- 工具栏新增「波次」下拉（第 0 波开局 / 第 1..N 波）与「＋ 新增波次」；
+- 出生格记录 `wave`：放置时用当前波次；点已有出生格 = 改阵营 + 改波次；标记显示 `W1` 等；
+- 地图 JSON 带 `wave_count` 与每个 spawn 的 `wave`；「导出关卡 JSON」按波次分组：
+  `units` = 第 0 波，`waves` = 第 1..N 波（第 1 波 `start`，后续 `wave_cleared` 引用前一波）。
+
+**守卫**：`test_wave_director` 23 项；`test_editor_core` 75 项；`test_map_editor_dom` 77 项（波次下拉 2 项、放第 1 波、导出 waves）。
+全量 **74 套件 / 4,733 断言**绿。
+
+**说明**：战斗场景尚未接波次（P4 适配器：刷单位/接视图/清空回传）；编辑器现在可以先把波次数据画好。

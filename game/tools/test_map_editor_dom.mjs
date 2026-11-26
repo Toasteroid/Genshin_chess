@@ -463,6 +463,36 @@ check('载入妖精村底图成功', loaded.ok === true);
 const loadedSize = await evaluate('[window.__editor.doc.width, window.__editor.doc.height]');
 check('载入后尺寸 115×90（' + loadedSize.join('×') + '）', loadedSize[0] === 115 && loadedSize[1] === 90);
 
+
+// ---------------- 波次添加器 ----------------
+const waveBefore = await evaluate('window.__editor.getWaveCount()');
+check('默认 1 波', waveBefore === 1);
+const newWave = await evaluate('window.__editor.addWave()');
+check('新增波次返回 1', newWave === 1);
+const waveSelectOptions = await evaluate('document.getElementById("waveSelect").options.length');
+check('波次下拉有 2 项', waveSelectOptions === 2);
+await evaluate('window.__editor.resetCamera()');
+const wavePlaced = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setSpawnFaction("enemy");',
+  '  ed.setWave(1);',
+  '  ed.setSpawnConfig("enemy_guerrilla");',
+  '  var canvas = document.getElementById("canvas");',
+  '  var r = canvas.getBoundingClientRect();',
+  '  var px = r.left + (8 * 32 + 16), py = r.top + (8 * 32 + 16);',
+  '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px, clientY: py }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px, clientY: py }));',
+  '  var placed = ed.getSpawns().find(function (s) { return s.config === "enemy_guerrilla"; });',
+  '  return { wave: placed ? placed.wave : -1, count: ed.getWaveCount(), spawns: ed.getSpawns(), cfg: ed.doc.width };',
+  '})()',
+].join('\n'));
+check('放在第 1 波的出生格带 wave=1（' + JSON.stringify(wavePlaced) + '）', wavePlaced.wave === 1);
+const levelWithWave = JSON.parse(await evaluate('window.__editor.exportLevelJson()'));
+check('导出关卡带 waves', Array.isArray(levelWithWave.waves) && levelWithWave.waves.length === 1);
+check('第 1 波触发 start', levelWithWave.waves[0].trigger.type === 'start');
+check('第 1 波包含刚从编辑器放的敌人', levelWithWave.waves[0].units.some((u) => u.config === 'enemy_guerrilla'));
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();

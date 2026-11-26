@@ -29,7 +29,9 @@ export class MapDoc {
     this.height = height;
     /** @type {{id:number, item:object, x:number, y:number}[]} */
     this.props = [];
-    /** @type {{config:string, side:string, faction:string, x:number, y:number}[]} 出生格（每个单位一个）
+    /** 波次数量（含第 0 波=开局）。第 N 波 = 入场波次。 */
+  this.waveCount = 1;
+  /** @type {{config:string, side:string, faction:string, wave:number, x:number, y:number}[]} 出生格（每个单位一个）
    * faction: ally（盟友）/ enemy（敌人）/ neutral（第三方全部中立）/ hostile（第三方全部敌对） */
     this.spawns = [];
     this._nextId = 1;
@@ -43,7 +45,8 @@ export class MapDoc {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
+      waveCount: this.waveCount,
     }));
     if (this._undo.length > MAX_UNDO) this._undo.shift();
     this._redo.length = 0;
@@ -54,7 +57,8 @@ export class MapDoc {
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
       props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
+      waveCount: this.waveCount,
     }));
     this._apply(JSON.parse(this._undo.pop()), lookup);
     return true;
@@ -78,8 +82,10 @@ export class MapDoc {
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
     this.spawns = (state.spawns || []).map((s) => ({
-      config: s.config, side: s.side, faction: s.faction || (s.side === 'ENEMY' ? 'enemy' : 'ally'), x: s.x, y: s.y,
+      config: s.config, side: s.side, faction: s.faction || (s.side === 'ENEMY' ? 'enemy' : 'ally'),
+      wave: Number.isInteger(s.wave) ? s.wave : 0, x: s.x, y: s.y,
     }));
+    this.waveCount = Number(state.waveCount) || 1;
   }
 
   // ------------------------------------------------------------ 尺寸
@@ -163,7 +169,7 @@ export class MapDoc {
   }
 
   /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
-  addSpawn(config, side, x, y, faction) {
+  addSpawn(config, side, x, y, faction, wave) {
     if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
       this.lastError = '出生格超出地图范围';
@@ -173,7 +179,7 @@ export class MapDoc {
     if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
     this.snapshot();
     const resolved = faction || (side === 'ENEMY' ? 'enemy' : 'ally');
-    const spawn = { config, side: side || 'PLAYER', faction: resolved, x, y };
+    const spawn = { config, side: side || 'PLAYER', faction: resolved, wave: Number.isInteger(wave) ? wave : 0, x, y };
     this.spawns.push(spawn);
     this.lastError = '';
     return { ok: true, reason: '', spawn };
@@ -191,6 +197,25 @@ export class MapDoc {
     spawn.x = x;
     spawn.y = y;
     this.lastError = '';
+    return { ok: true, reason: '' };
+  }
+
+  /** 新增一个波次（返回新波次编号） */
+  addWave() {
+    this.snapshot();
+    this.waveCount += 1;
+    return this.waveCount - 1;
+  }
+
+  /** 把某个出生格改到指定波次 */
+  setSpawnWave(spawn, wave) {
+    if (!spawn || !this.spawns.includes(spawn)) { this.lastError = '没有选中出生格'; return { ok: false, reason: this.lastError }; }
+    if (!Number.isInteger(wave) || wave < 0 || wave >= this.waveCount) {
+      this.lastError = '波次不存在：' + wave;
+      return { ok: false, reason: this.lastError };
+    }
+    this.snapshot();
+    spawn.wave = wave;
     return { ok: true, reason: '' };
   }
 
@@ -241,26 +266,39 @@ export class MapDoc {
       version: 1,
       size: [this.width, this.height],
       props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
-      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, cell: [s.x, s.y] })),
+      spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, cell: [s.x, s.y] })),
+      wave_count: this.waveCount,
     };
   }
 
   /** 导出 Godot 关卡 JSON（BattleScenario 的格式）。roster 提供 avatar/role/weapon。 */
   exportLevel(id, roster) {
     const byConfig = new Map((roster || []).map((u) => [u.config, u]));
-    const units = this.spawns.map((s, index) => {
+    const asUnit = (s, index) => {
       const meta = byConfig.get(s.config) || {};
       return {
-        unit_id: index + 1,
+        unit_id: index,
         avatar: meta.avatar || s.config,
         role: meta.role || '',
         side: s.side,
+        faction: s.faction,
         config: s.config,
         cell: [s.x, s.y],
         main_weapon: meta.main_weapon || '',
       };
-    });
-    return { id: id || 'generated_level', grid_size: [this.width, this.height], seed: 20261126, units };
+    };
+    const initial = this.spawns.filter((s) => (s.wave || 0) === 0).map((s, index) => asUnit(s, index + 1));
+    const waves = [];
+    for (let wave = 1; wave < this.waveCount; wave += 1) {
+      const units = this.spawns.filter((s) => (s.wave || 0) === wave).map((s, index) => asUnit(s, index + 1));
+      if (units.length === 0) continue;
+      waves.push({
+        id: wave,
+        trigger: wave === 1 ? { type: 'start' } : { type: 'wave_cleared', wave: wave - 1 },
+        units,
+      });
+    }
+    return { id: id || 'generated_level', grid_size: [this.width, this.height], seed: 20261126, units: initial, waves };
   }
 
   /** 导入地图 JSON：恢复尺寸、道具、出生格（地图图层由调用方保留为背景）。 */
@@ -286,9 +324,11 @@ export class MapDoc {
       config: s.config,
       side: s.side || 'PLAYER',
       faction: s.faction || ((s.side || 'PLAYER') === 'ENEMY' ? 'enemy' : 'ally'),
+      wave: Number.isInteger(s.wave) ? s.wave : 0,
       x: Number((s.cell && s.cell[0]) || 0),
       y: Number((s.cell && s.cell[1]) || 0),
     }));
+    this.waveCount = Math.max(1, Number(json.wave_count) || 1);
     this.lastError = '';
     return { ok: true, reason: '', props: this.props.length, spawns: this.spawns.length };
   }

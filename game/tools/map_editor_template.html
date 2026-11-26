@@ -103,6 +103,9 @@
         <button id="factionEnemy" class="faction">敌人</button>
         <button id="factionNeutral" class="faction">第三方中立</button>
         <button id="factionHostile" class="faction">第三方敌对</button>
+        <span style="font-size:11px;color:#8fa0b8;">波次</span>
+        <select id="waveSelect" title="出生格放入哪一波"><option value="0">第 0 波（开局）</option></select>
+        <button id="btnAddWave">＋ 新增波次</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -199,6 +202,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   let painting = false;
   let spawnConfig = '';        // 当前要放的单位
   let spawnFaction = 'ally';   // 放置阵营：ally / enemy / neutral / hostile
+  let currentWave = 0;         // 出生格放入哪一波（0 = 开局）
   const FACTION_LABELS = { ally: '盟友', enemy: '敌人', neutral: '第三方中立', hostile: '第三方敌对' };
   const FACTION_COLORS = { ally: 'rgba(80,160,255,0.9)', enemy: 'rgba(235,80,80,0.9)', neutral: 'rgba(160,170,180,0.9)', hostile: 'rgba(200,90,220,0.9)' };
   // 名册：默认用构建时烘进来的快照；能 fetch 到 data/mapgen/unit_roster.json 时自动换成实时版本
@@ -398,6 +402,11 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(spawn.config.slice(0, 3), sx + size / 2, sy + size / 2);
+      if ((spawn.wave || 0) > 0) {
+        ctx.fillStyle = '#ffd479';
+        ctx.font = Math.max(8, Math.round(size * 0.26)) + 'px sans-serif';
+        ctx.fillText('W' + spawn.wave, sx + size / 2, sy + size * 0.16);
+      }
     }
 
     ctx.restore();
@@ -669,13 +678,14 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       }
       if (existing) {
         doc.setSpawnFaction(existing, spawnFaction);
-        say('已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction]);
+        const moved = doc.setSpawnWave(existing, currentWave);
+        say(moved.ok ? '已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction] + '，第 ' + currentWave + ' 波' : moved.reason);
         draw();
         return;
       }
       if (!spawnConfig) { say('先在右侧选一个单位'); draw(); return; }
-      const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction);
-      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '）' : placed.reason);
+      const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction, currentWave);
+      say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '，第 ' + currentWave + ' 波）' : placed.reason);
       draw();
       return;
     }
@@ -873,6 +883,32 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     document.getElementById(id).addEventListener('click', () => applyFaction(key));
   }
 
+  // ---------------- 波次 ----------------
+  const waveSelect = document.getElementById('waveSelect');
+  function refreshWaveSelect() {
+    waveSelect.innerHTML = '';
+    for (let wave = 0; wave < doc.waveCount; wave += 1) {
+      const option = document.createElement('option');
+      option.value = String(wave);
+      option.textContent = wave === 0 ? '第 0 波（开局）' : '第 ' + wave + ' 波';
+      waveSelect.appendChild(option);
+    }
+    if (currentWave >= doc.waveCount) currentWave = doc.waveCount - 1;
+    waveSelect.value = String(currentWave);
+  }
+  waveSelect.addEventListener('change', () => {
+    currentWave = parseInt(waveSelect.value, 10) || 0;
+    say('出生格将放入第 ' + currentWave + ' 波');
+  });
+  document.getElementById('btnAddWave').addEventListener('click', () => {
+    const wave = doc.addWave();
+    currentWave = wave;
+    refreshWaveSelect();
+    say('已新增第 ' + wave + ' 波（放到这一波的出生格会在该波触发时入场）');
+    draw();
+  });
+  refreshWaveSelect();
+
   // ---------------- 载入底图（data/maps 烘进来的预置） ----------------
   const presetSelect = document.getElementById('presetMap');
   for (const preset of MAP_PRESETS) {
@@ -886,6 +922,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     presetSelect.value = '';
     if (!preset) return;
     const result = importMapJson(preset.json);
+    refreshWaveSelect();
     say(result.ok ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length + '）' : result.reason);
     draw();
   });
@@ -901,6 +938,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     try {
       const json = JSON.parse(await file.text());
       const result = importMapJson(json);
+      refreshWaveSelect();
       say(result.ok ? '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
         : result.reason);
       draw();
@@ -1012,9 +1050,14 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     roster: UNIT_ROSTER.units,
     rosterSource: () => rosterSource,
     reloadRoster: () => loadRosterLive(),
-    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, x: s.x, y: s.y })),
+    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
     setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
     setSpawnFaction: (faction) => applyFaction(faction),
+    resetCamera: () => { camX = 0; camY = 0; zoom = 1; draw(); },
+    setWave: (wave) => { currentWave = wave; refreshWaveSelect(); },
+    getWave: () => currentWave,
+    getWaveCount: () => doc.waveCount,
+    addWave: () => { const wave = doc.addWave(); currentWave = wave; refreshWaveSelect(); return wave; },
     getSpawnFaction: () => spawnFaction,
     presets: () => MAP_PRESETS.map((item) => item.id),
     loadPreset: (id) => {
