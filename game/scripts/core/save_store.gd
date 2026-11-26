@@ -1,0 +1,136 @@
+class_name SaveStore
+extends RefCounted
+## P1 存档槽位读写（唯一所有者：本类）。
+## 一处一个槽位文件：user://saves/slot_<n>.json；写入先写 .tmp 再改名，避免半截文件。
+
+const DIR: String = "user://saves"
+## 用 preload 而不是全局 class_name：headless 跑测试时全局类缓存可能还没收录新脚本
+const SaveDataClass = preload("res://scripts/core/save_data.gd")
+
+var _last_error: String = ""
+
+
+func path_of(slot: int) -> String:
+	return "%s/slot_%d.json" % [DIR, slot]
+
+
+func path_of_tmp(slot: int) -> String:
+	return "%s/slot_%d.tmp" % [DIR, slot]
+
+
+func last_error() -> String:
+	return _last_error
+
+
+## 写入一个槽位；失败返回 {ok: false, reason}，并且 push_error（不静默）。
+func save(data) -> Dictionary:
+	if data == null:
+		return _fail("存档对象为空")
+	if data.level_id.is_empty():
+		return _fail("关卡 id 为空，拒绝写入")
+	data.updated_at = Time.get_datetime_string_from_system()
+	var absolute_dir: String = ProjectSettings.globalize_path(DIR)
+	var mk: Error = DirAccess.make_dir_recursive_absolute(absolute_dir)
+	if mk != OK and mk != ERR_ALREADY_EXISTS:
+		return _fail("建目录失败：%s" % error_string(mk))
+	var tmp_path: String = path_of_tmp(data.slot)
+	var tmp_abs: String = ProjectSettings.globalize_path(tmp_path)
+	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
+	if file == null:
+		return _fail("打开临时文件失败：%s" % error_string(FileAccess.get_open_error()))
+	file.store_string(JSON.stringify(data.to_dict(), "\t"))
+	file.close()
+	var final_abs: String = ProjectSettings.globalize_path(path_of(data.slot))
+	if FileAccess.file_exists(path_of(data.slot)):
+		var removed: Error = DirAccess.remove_absolute(final_abs)
+		if removed != OK:
+			return _fail("覆盖旧档失败：%s" % error_string(removed))
+	var renamed: Error = DirAccess.rename_absolute(tmp_abs, final_abs)
+	if renamed != OK:
+		return _fail("写入槽位失败：%s" % error_string(renamed))
+	_last_error = ""
+	return {"ok": true, "reason": "", "path": path_of(data.slot)}
+
+
+## 读一个槽位；空槽位返回 null 且不报错（属于查询），坏档/版本不符返回 null 且 push_error。
+func load_slot(slot: int):
+	var path: String = path_of(slot)
+	if not FileAccess.file_exists(path):
+		_last_error = "槽位 %d 为空" % slot
+		return null
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		_last_error = "读取槽位 %d 失败：%s" % [slot, error_string(FileAccess.get_open_error())]
+		push_error("SaveStore: " + _last_error)
+		return null
+	var text: String = file.get_as_text()
+	file.close()
+	var parsed: Variant = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		_last_error = "槽位 %d 不是合法 JSON" % slot
+		push_error("SaveStore: " + _last_error)
+		return null
+	var data = SaveDataClass.new()
+	data.load_from_dict(parsed)
+	data.slot = slot
+	if not data.is_valid():
+		_last_error = "槽位 %d 校验失败：%s" % [slot, "；".join(data.errors)]
+		push_error("SaveStore: " + _last_error)
+		return null
+	_last_error = ""
+	return data
+
+
+## 列出所有非空槽位的摘要（坏档跳过并 push_warning）。
+func list_slots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var dir: DirAccess = DirAccess.open(DIR)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if not dir.current_is_dir() and name.begins_with("slot_") and name.ends_with(".json"):
+			var slot: int = name.trim_prefix("slot_").trim_suffix(".json").to_int()
+			var data = load_slot(slot)
+			if data != null:
+				out.append({"slot": slot, "level_id": data.level_id, "updated_at": data.updated_at, "party_size": data.party.size()})
+			else:
+				push_warning("SaveStore: 跳过坏档 %s（%s）" % [name, _last_error])
+		name = dir.get_next()
+	dir.list_dir_end()
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["slot"]) < int(b["slot"]))
+	return out
+
+
+func delete_slot(slot: int) -> bool:
+	if not FileAccess.file_exists(path_of(slot)):
+		_last_error = "槽位 %d 不存在" % slot
+		return false
+	var err: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(path_of(slot)))
+	if err != OK:
+		_last_error = "删除槽位 %d 失败：%s" % [slot, error_string(err)]
+		push_error("SaveStore: " + _last_error)
+		return false
+	_last_error = ""
+	return true
+
+
+## 只给测试用：清空存档目录。
+func clear_all_for_tests() -> void:
+	var dir: DirAccess = DirAccess.open(DIR)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if not dir.current_is_dir():
+			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s" % [DIR, name]))
+		name = dir.get_next()
+	dir.list_dir_end()
+
+
+func _fail(reason: String) -> Dictionary:
+	_last_error = reason
+	push_error("SaveStore: " + reason)
+	return {"ok": false, "reason": reason}

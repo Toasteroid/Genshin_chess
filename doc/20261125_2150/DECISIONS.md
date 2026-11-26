@@ -1647,3 +1647,20 @@ Godot 的 `test_map_import` 直接载入并断言：60×40、树全是全身掩�
 图标与特效目录真实存在、阿廖莎 NPC 自动加入与染色配置存在。先红（6 失败）后绿（56/56）。
 
 **已知未做**：技能效果、染色渲染（PawnSprite 的 per-layer tint）、选人界面展示 —— 分别在 P2/P3/P4。
+
+### A-76 P1-2 存档契约（2026-11-25）
+
+**SaveData**（`scripts/core/save_data.gd`，存档唯一所有者）：version / slot / level_id / map_path / seed /
+party（[{config, main_weapon, cell: Vector2i}]，同一 config 只能一个）/ progress（cleared、unlocked）/
+battle（战斗中快照，空=不在战斗）/ updated_at / errors；`add_party_member()` 拒绝空 config、空武器、重复成员并 push_warning。
+
+**SaveStore**（`scripts/core/save_store.gd`）：`user://saves/slot_<n>.json`；写入先写 `.tmp` 再改名（不留半截档，测试断言无残留）；
+`load_slot()` 空槽返回 null 不报错（查询），**坏 JSON / 版本不符返回 null 且 push_error 并记录原因**；
+`list_slots()` 跳过坏档并 push_warning；`delete_slot()`。
+
+**踩坑记录**：
+1. GDScript `static func` 里引用自己的 `class_name` 在 headless（全局类缓存未收录新脚本）会编译失败 → 改成实例方法 `load_from_dict()`，与项目其它类一致；
+2. JSON 数字解析成 float，`[10.0, 20.0] == [10, 20]` 为 **false** → party.cell 内部统一 `Vector2i`，只在序列化时转 `[x, y]`。
+
+**守卫**：`tests/test_save_data.gd` 20 项（round-trip、重复成员、版本/坏档拒绝且有原因、槽位隔离、原子写入、删除）；
+全量 **67 套件 / 4,590 断言**绿。
