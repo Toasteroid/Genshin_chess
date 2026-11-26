@@ -110,8 +110,10 @@
         <h3>单位与出生格</h3>
         <div id="roster" style="margin-bottom:8px;"></div>
         <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:6px;">
-          选一个单位，再点画布放出生格；右键出身格可删。
+          选一个单位，再点画布放出生格；右键出生格可删。
         </div>
+        <div id="rosterSource" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">名册来源：内置快照</div>
+        <button id="btnReloadRoster">重新读取名册</button>
         <h3>导入 / 导出</h3>
         <input id="importFile" type="file" accept=".json" style="width:100%;font-size:11px;">
         <button id="btnExportLevel">导出关卡 JSON（含单位）</button>
@@ -190,7 +192,9 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   let painting = false;
   let spawnConfig = '';        // 当前要放的单位
   let spawnSide = 'PLAYER';
-  const UNIT_ROSTER = (typeof UNIT_ROSTER_BAKED !== 'undefined' ? UNIT_ROSTER_BAKED : { units: [] });
+  // 名册：默认用构建时烘进来的快照；能 fetch 到 data/mapgen/unit_roster.json 时自动换成实时版本
+  let UNIT_ROSTER = (typeof UNIT_ROSTER_BAKED !== 'undefined' ? UNIT_ROSTER_BAKED : { units: [] });
+  let rosterSource = 'baked';
   const UNIT_ROSTER_BACKUP = () => UNIT_ROSTER.units;
   const genCanvas = document.createElement('canvas');
   const BIOME_LABELS = {
@@ -823,7 +827,29 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
       box.appendChild(button);
     }
   }
+  async function loadRosterLive() {
+    try {
+      const response = await fetch('../data/mapgen/unit_roster.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const json = await response.json();
+      if (!json || !Array.isArray(json.units) || json.units.length === 0) throw new Error('名册为空');
+      UNIT_ROSTER = json;
+      rosterSource = 'live';
+      renderRoster();
+      document.getElementById('rosterSource').textContent = '名册来源：实时（' + UNIT_ROSTER.units.length + ' 个单位）';
+      return true;
+    } catch (error) {
+      rosterSource = 'baked';
+      document.getElementById('rosterSource').textContent = '名册来源：内置快照（file:// 下读不到 json；加角色后跑 node tools/watch_map_editor.mjs）';
+      return false;
+    }
+  }
   renderRoster();
+  loadRosterLive();
+  document.getElementById('btnReloadRoster').addEventListener('click', async () => {
+    const ok = await loadRosterLive();
+    say(ok ? '名册已重新读取（' + UNIT_ROSTER.units.length + ' 个单位）' : '读不到名册文件，仍用内置快照');
+  });
 
   // ---------------- 导入地图 ----------------
   document.getElementById('importFile').addEventListener('change', async (event) => {
@@ -941,6 +967,8 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
     hand, setActiveItem: (id) => { activeItem = lookup.get(id); },
     roster: UNIT_ROSTER.units,
+    rosterSource: () => rosterSource,
+    reloadRoster: () => loadRosterLive(),
     getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, x: s.x, y: s.y })),
     setSpawnConfig: (config, side) => { spawnConfig = config; spawnSide = side || 'PLAYER'; setTool('spawn'); },
     importMapJson,

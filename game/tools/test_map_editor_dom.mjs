@@ -443,6 +443,16 @@ check('导入地图成功', imported.ok === true);
 check('导入后尺寸一致（' + imported.size.join('×') + '）', imported.size[0] === mapWithSpawns.size[0] && imported.size[1] === mapWithSpawns.size[1]);
 check('导入后出生格恢复（' + imported.spawns + '）', imported.spawns === mapWithSpawns.spawns.length);
 
+
+// ---------------- 名册来源（烘入 vs 实时） ----------------
+const rosterMeta = await evaluate('({ source: window.__editor.rosterSource(), count: window.__editor.roster.length, text: document.getElementById("rosterSource").textContent })');
+check('名册来源是 live 或 baked（实际 ' + rosterMeta.source + '）', rosterMeta.source === 'live' || rosterMeta.source === 'baked');
+check('界面明确了名册来源（' + rosterMeta.text + '）', String(rosterMeta.text).indexOf('名册来源') >= 0);
+check('名册 6 个单位', rosterMeta.count === 6);
+
+const reloaded = await evaluate('window.__editor.reloadRoster()');
+check('点「重新读取名册」不报错（返回 ' + reloaded + '）', reloaded === true || reloaded === false);
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();

@@ -1593,3 +1593,19 @@ Godot 的 `test_map_import` 直接载入并断言：60×40、树全是全身掩�
 - `test_editor_core` 56 项（新增出生格 10 项 + 关卡导出 5 项 + 导入 round-trip 7 项）；
 - `test_map_editor_dom` 62 项（真浏览器：点画布放出生格、重复被拒、敌方出生格、导出 spawns、导出关卡、导入恢复）；
 - 跨语言：DOM 测试把导出的关卡写到 `game/tests/fixtures/editor_level.json`，Godot `BattleScenario.from_json` 装配成功（2 个单位、无错误）。
+
+### A-73 单位名册：自动读取还是写死？（用户 2026-11-25 追问）
+
+**结论：默认是「构建时烘入的快照」，不是打开即读。** 已补成三层：
+
+| 层 | 行为 |
+|---|---|
+| 构建时 | `sync_editor_roster.mjs` 读 `data/units/*.json` + 参考关卡的阵营/武器 → `data/mapgen/unit_roster.json` → 烘进 `map_editor.html` |
+| 打开时 | 先尝试 `fetch('../data/mapgen/unit_roster.json')`；能读到就用**实时**名册（面板显示「名册来源：实时」），读不到（双击 file:// 的 CORS 限制）就用**内置快照**并写明 |
+| 开发时 | `node tools/watch_map_editor.mjs`：监听 `data/units/*.json`、模板、核心、算法，改动后**自动重新同步 + 重新打包** |
+
+**为什么不能纯自动**：编辑器要能双击直接打开（`file://`），浏览器对本地文件读取有 CORS 限制；
+不启动本地服务器就读不到旁边的 JSON。所以做成「能 fetch 就实时，否则快照 + 明示来源 + 一键重新读取」。
+
+**实测**：临时加 `data/units/watchtest.json` → 6 秒内名册变成 7 且 `map_editor.html` 里出现该单位；删除后自动回到 6。
+`test_map_editor_dom` 66 项里有名册来源与重新读取的断言。
