@@ -1830,3 +1830,20 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 现在测试至少断言「每张卡有独立点击层」，真实鼠标命中由上述运行期证据负责。
 
 **守卫**：`test_party_select_page` 27 项；全量 **73 套件 / 4,701 断言**绿。
+
+### A-85 选人界面立绘侧栏（2026-11-25 用户要求）
+
+**交互**：返回/出击左侧新增「切换立绘」按钮；点一下右侧侧栏从 560 向左展开到 980（0.28s Cubic 缓动），
+延后 0.14s 淡入立绘（0.26s）；再点一次淡出并收回到 560。
+
+**素材**：`game/assets/ui/avatar/full_pic_in_scenerio/<avatar>.png`（avatar 字段来自单位 JSON）。
+已接：Layla / Linnea / Nicole / Sandrone / Vesna / Vodyanitsa。
+**没有阿廖莎的立绘**（目录里没有 Alyosha-strike.png）→ 显示「暂无立绘」并在控制台 push_warning。
+
+**真机验证（真鼠标）**：window_move_to_foreground 后 input_mouse，
+- hover 沃雅妮莎卡片 → hit Button 路径，点击后 _selected=vodyanitsa；
+- hover「切换立绘」→ ArtToggle，点击后 _art_expanded=true、侧栏宽 980、texture 已加载、alpha=1；
+- 截图 `doc/大地图部分专题/party_select_art.png`。
+
+**守卫**：`test_party_select_page` 32 项（按钮存在、初始收起、展开宽度>900、立绘加载且 alpha>0.5、再点收起）。
+全量 **73 套件 / 4,706 断言**绿。

@@ -93,6 +93,18 @@ func _initialize() -> void:
 		_check("下拉弹层有圆角面板样式", popup.theme != null and popup.theme.get_stylebox("panel", "PopupMenu") != null)
 		_check("下拉框有 pressed/focus 样式", picker.has_theme_stylebox_override("pressed") and picker.has_theme_stylebox_override("focus"))
 	_check("有出击按钮", _find_button("出击") != null)
+	_check("有切换立绘按钮", _find_button("切换立绘") != null)
+	_check("立绘初始收起", not _page._art_expanded and _page._art_holder.custom_minimum_size.x <= 0.0)
+	_page._select_unit("vodyanitsa")
+	await process_frame
+	_find_button("切换立绘").pressed.emit()
+	await create_timer(0.45).timeout
+	_check("点切换后侧栏展开（宽 %.0f）" % _page._detail_panel.custom_minimum_size.x,
+		_page._art_expanded and _page._detail_panel.custom_minimum_size.x > 900.0)
+	_check("立绘淡入且加载到图（%s）" % str(_page._art_texture.texture), _page.artwork_visible() and _page._art_texture.texture != null)
+	_find_button("切换立绘").pressed.emit()
+	await create_timer(0.4).timeout
+	_check("再点一次收起", not _page._art_expanded and _page._detail_panel.custom_minimum_size.x <= 600.0)
 	_check("有返回按钮", _find_button("返回") != null)
 
 	var store = SaveStoreClass.new()
