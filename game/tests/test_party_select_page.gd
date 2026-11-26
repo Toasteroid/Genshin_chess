@@ -30,8 +30,26 @@ func _initialize() -> void:
 	var stripped: String = joined.replace("阿廖莎·林德贝克五世", "").replace("精确瞄准·I", "")
 	_check("UI 文案没有「·」分隔符", not stripped.contains("·"))
 	_check("界面上没有「|」", not joined.contains("|"))
-	_check("展示了技能名（伴尔共沦）", joined.contains("伴尔共沦"))
+	_check("默认详情是第一个单位（精确瞄准）", joined.contains("精确瞄准"))
+	_page._select_unit("vodyanitsa")
+	await process_frame
+	await process_frame
+	var after_texts: Array[String] = []
+	for node: Node in _page.find_children("*", "Label", true, false):
+		after_texts.append((node as Label).text)
+	var after_join: String = "".join(after_texts)
+	_check("切换选中后详情显示沃雅妮莎的技能（伴尔共沦）", after_join.contains("伴尔共沦"))
 	_check("展示了角色名与元素", joined.contains("阿廖莎") and joined.contains("冰"))
+	_check("英文名在中文名之前（Alyosha Lindbeck V）", joined.contains("Alyosha Lindbeck V"))
+	var previews: Array = []
+	for node: Node in _page.find_children("*", "Node2D", true, false):
+		if node.has_method("rotate_next"):
+			previews.append(node)
+	_check("左侧小人预览已创建（2 个）", previews.size() == 2)
+	var first_facing: String = previews[0].facing() if not previews.is_empty() else ""
+	var rotated: String = previews[0].rotate_next() if not previews.is_empty() else ""
+	_check("旋转顺序 前 → 右（%s → %s）" % [first_facing, rotated], first_facing == "south" and rotated == "east")
+	_check("右侧详情显示技能与武器", joined.contains("技能") and joined.contains("主武器"))
 	_check("有出击按钮", _find_button("出击") != null)
 	_check("有返回按钮", _find_button("返回") != null)
 

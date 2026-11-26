@@ -1,0 +1,175 @@
+class_name PartySelectWidgets
+extends RefCounted
+## 选人界面的两个构件：左侧小人卡（可旋转）、右侧详情面板。
+## 数据全部来自 PartyBuilder 的 unit_summary()，这里只负责画。
+
+const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
+const PawnPreviewClass = preload("res://scripts/ui/pawn_preview.gd")
+
+const CARD_BG: Color = Color("141d27")
+const TILE_SIZE: Vector2 = Vector2(208, 248)
+const PREVIEW_HEIGHT: float = 132.0
+
+
+static func fit_preview(preview, stage: Control) -> void:
+	var rect: Rect2 = preview.pawn.canvas_rect() if preview.pawn != null else Rect2()
+	var scale_factor: float = PREVIEW_HEIGHT / maxf(rect.size.y, 1.0)
+	preview.scale = Vector2(scale_factor, scale_factor)
+	preview.position = Vector2(stage.custom_minimum_size.x * 0.5, stage.custom_minimum_size.y - 8)
+
+
+## 小人卡：小人 + 英文名 + 中文名 + 右上角旋转按钮。返回 {tile, preview, rotate}。
+static func build_tile(summary: Dictionary, config: String, on_select: Callable) -> Dictionary:
+	var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
+	var tile: PanelContainer = PanelContainer.new()
+	tile.custom_minimum_size = TILE_SIZE
+	tile.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, Color("2a3a4a"), 16, 12))
+	tile.set_meta("unit_config", config)
+	tile.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			on_select.call(config))
+	var body: VBoxContainer = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 4)
+	tile.add_child(body)
+	var stage: Control = Control.new()
+	stage.custom_minimum_size = Vector2(TILE_SIZE.x - 24, PREVIEW_HEIGHT + 20)
+	body.add_child(stage)
+	var preview = PawnPreviewClass.new()
+	preview.setup(summary.get("pawn", {}))
+	stage.add_child(preview)
+	fit_preview(preview, stage)
+	var rotate: Button = Button.new()
+	rotate.text = "↻"
+	rotate.tooltip_text = "旋转 前 右 后 左"
+	rotate.custom_minimum_size = Vector2(30, 30)
+	rotate.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("0f1a24"), accent, 999, 4))
+	rotate.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("152435"), accent, 999, 4))
+	rotate.add_theme_color_override("font_color", UiStyleClass.TEXT_MAIN)
+	rotate.position = Vector2(stage.custom_minimum_size.x - 34, 0)
+	stage.add_child(rotate)
+	body.add_child(UiStyleClass.label(str(summary.get("name_en", config)), 11, UiStyleClass.TEXT_DIM))
+	body.add_child(UiStyleClass.label(str(summary.get("name", config)), 15, UiStyleClass.TEXT_MAIN, true))
+	var cell: Vector2i = summary.get("cell", Vector2i.ZERO)
+	body.add_child(UiStyleClass.label("%s   出生 %d, %d" % [str(summary.get("role", "")), cell.x, cell.y], 10, UiStyleClass.TEXT_DIM))
+	return {"tile": tile, "preview": preview, "rotate": rotate}
+
+
+## 详情面板内容（会先清空 container 自己的子节点）
+static func fill_detail(container: VBoxContainer, summary: Dictionary, builder, config: String, on_weapon_changed: Callable) -> void:
+	for child: Node in container.get_children():
+		child.queue_free()
+	var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
+	var header: HBoxContainer = HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	header.add_child(UiStyleClass.pill(UiStyleClass.element_name(str(summary.get("element", ""))), UiStyleClass.with_alpha(accent, 0.18), accent))
+	header.add_child(UiStyleClass.label(str(summary.get("name", config)), 24, UiStyleClass.TEXT_MAIN, true))
+	container.add_child(header)
+	container.add_child(UiStyleClass.label(str(summary.get("name_en", "")), 12, UiStyleClass.TEXT_DIM))
+	container.add_child(_make_stats(summary))
+	container.add_child(_make_weapon_row(builder, config, on_weapon_changed))
+	container.add_child(UiStyleClass.label("技能", 12, UiStyleClass.TEXT_DIM))
+	for skill: Dictionary in summary.get("skills", []):
+		container.add_child(_make_skill_row(skill, accent))
+	var cell: Vector2i = summary.get("cell", Vector2i.ZERO)
+	container.add_child(UiStyleClass.label("出生位置 %d, %d" % [cell.x, cell.y], 12, UiStyleClass.TEXT_DIM))
+	if builder.auto_units.has(config):
+		container.add_child(UiStyleClass.pill("系统自动加入", UiStyleClass.with_alpha(accent, 0.14), accent))
+
+
+static func _make_stats(summary: Dictionary) -> Control:
+	var level1: Dictionary = summary.get("level1", {})
+	var level2: Dictionary = summary.get("level2", {})
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 6)
+	for entry: Array in [["HP", level1.get("HP", 0)], ["SPEED", level1.get("SPEED", 0)], ["SHOOT", level1.get("SHOOT", 0)],
+		["STRIKE", level1.get("STRIKE", 0)], ["WILL", level1.get("WILL", 0)], ["MOTIVE", level1.get("MOTIVE", 0)],
+		["DEF", level2.get("DEF", 0)]]:
+		var cell: VBoxContainer = VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		cell.add_child(UiStyleClass.label(str(entry[0]), 10, UiStyleClass.TEXT_DIM))
+		cell.add_child(UiStyleClass.label(str(entry[1]), 17, UiStyleClass.TEXT_MAIN))
+		grid.add_child(cell)
+	return grid
+
+
+static func _make_weapon_row(builder, config: String, on_weapon_changed: Callable) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(UiStyleClass.label("主武器", 12, UiStyleClass.TEXT_DIM))
+	var picker: OptionButton = OptionButton.new()
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picker.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("0f1a24"), Color("3a4a5c"), 8, 10))
+	picker.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("122231"), UiStyleClass.ACCENT, 8, 10))
+	picker.add_theme_color_override("font_color", UiStyleClass.TEXT_MAIN)
+	var selected_weapon: String = builder.default_weapon_of(config)
+	var index: int = 0
+	for weapon: String in weapon_ids():
+		picker.add_item(weapon_display(weapon))
+		picker.set_item_metadata(index, weapon)
+		if weapon == selected_weapon:
+			picker.select(index)
+		index += 1
+	picker.item_selected.connect(func(selected_index: int) -> void:
+		on_weapon_changed.call(config, str(picker.get_item_metadata(selected_index))))
+	row.add_child(picker)
+	return row
+
+
+static func _make_skill_row(skill: Dictionary, accent: Color) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var icon: TextureRect = TextureRect.new()
+	icon.custom_minimum_size = Vector2(40, 40)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var icon_path: String = str(skill.get("icon", ""))
+	if icon_path.begins_with("res://") and ResourceLoader.exists(icon_path):
+		icon.texture = load(icon_path)
+	row.add_child(icon)
+	var text_column: VBoxContainer = VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_theme_constant_override("separation", 2)
+	var title_row: HBoxContainer = HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 8)
+	title_row.add_child(UiStyleClass.label(str(skill.get("name", "")), 14, UiStyleClass.TEXT_MAIN, true))
+	title_row.add_child(UiStyleClass.pill("CD " + str(skill.get("cd", "PASSIVE")), UiStyleClass.with_alpha(accent, 0.12), accent))
+	title_row.add_child(UiStyleClass.pill(ap_text(skill.get("ap", 0)), Color("1b2735"), UiStyleClass.TEXT_DIM))
+	text_column.add_child(title_row)
+	var description: Label = UiStyleClass.label(str(skill.get("description", "")), 11, UiStyleClass.TEXT_DIM)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.custom_minimum_size = Vector2(380, 0)
+	text_column.add_child(description)
+	row.add_child(text_column)
+	return row
+
+
+static func ap_text(ap: Variant) -> String:
+	if ap is Array:
+		var parts: PackedStringArray = []
+		for value: Variant in ap:
+			parts.append(str(value))
+		return "AP " + " 或 ".join(parts)
+	return "AP " + str(ap)
+
+
+static func weapon_ids() -> Array[String]:
+	var ids: Array[String] = []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapons/_index.json"))
+	if parsed is Dictionary:
+		for file: Variant in parsed.get("files", []):
+			ids.append(str(file).trim_suffix(".json"))
+	ids.sort()
+	return ids
+
+
+static func weapon_display(id: String) -> String:
+	var path: String = "res://data/weapons/%s.json" % id
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:
+			var name: String = str(parsed.get("display_name", parsed.get("name", "")))
+			if not name.is_empty():
+				return name
+	return id

@@ -1710,3 +1710,18 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 全量 **70 套件 / 4,654 断言**绿。截图：`doc/大地图部分专题/party_select.png`。
 
 **已知**：选人界面还未接「世界地图/选关」；阿廖莎头像框资源缺失（avatar 为空），当前用元素徽标代替。
+
+### A-79 选人界面改版：左侧小人网格 + 右侧详情 + 右上角旋转（2026-11-25 用户指定）
+
+按用户要求重排：
+- 左侧 4 列小人网格（每格 208×248），格内是**战斗同款 PawnSprite** 分层小人；
+- 名字排版：**英文名在上、中文名在下**（英文名新增到 data/units 的 name_en）；
+- 选中哪个小人，右侧详情面板就显示谁（元素徽标 / 六项属性 + DEF / 主武器 / 三个技能 / 出生位置 / 自动加入标记）；
+- 每个小人右上角有旋转按钮，按 **前 → 右 → 后 → 左** 循环（复用 PawnSprite.set_facing，含西向镜像）；
+- 代码拆分：`party_select_widgets.gd`（构件）+ `pawn_preview.gd`（复用 PawnSprite 绘制）+ `ui_style.gd`（样式），页面脚本 206 行。
+
+**已知未做**：PawnSprite 暂不支持白模染色，阿廖莎现在显示为白色 preset 模型；
+染色数据（pawn.tints）已在单位 JSON 里（A-75 约定），渲染要等 PawnSprite 支持 per-layer tint。
+
+**守卫**：`test_party_select_page` 19 项（含旋转 前→右、英文名、切换选中后右侧换成沃雅妮莎的技能）；
+全量 **70 套件 / 4,659 断言**绿。截图 `doc/大地图部分专题/party_select.png`。
