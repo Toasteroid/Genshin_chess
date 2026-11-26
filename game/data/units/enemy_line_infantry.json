@@ -1,0 +1,33 @@
+{
+  "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+  "_placeholder": true,
+  "id": "enemy_line_infantry",
+  "name": "愚人众线列军",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "",
+  "rank": "Normal",
+  "weapon_hint": "burst_rifle",
+  "level1": {
+    "HP": 6,
+    "SPEED": 5,
+    "SHOOT": 0.55,
+    "STRIKE": 0.3,
+    "WILL": 40,
+    "MOTIVE": 100
+  },
+  "level2": {
+    "DEF": 2,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  }
+}

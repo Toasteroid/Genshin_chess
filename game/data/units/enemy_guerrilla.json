@@ -1,0 +1,33 @@
+{
+  "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
+  "_placeholder": true,
+  "id": "enemy_guerrilla",
+  "name": "愚人众游击兵",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "",
+  "rank": "Normal",
+  "weapon_hint": "sword_01",
+  "level1": {
+    "HP": 7,
+    "SPEED": 6,
+    "SHOOT": 0.4,
+    "STRIKE": 0.6,
+    "WILL": 45,
+    "MOTIVE": 110
+  },
+  "level2": {
+    "DEF": 1,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  }
+}

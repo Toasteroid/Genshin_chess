@@ -1,0 +1,220 @@
+{
+  "_comment": "妖精村关卡1（新手关）。敌方为占位单位；三波结构与演出引用见 doc/关卡说明/妖精村关卡.md。",
+  "id": "fairy_village_01",
+  "title": "妖精村关卡1（新手关）",
+  "grid_size": [
+    115,
+    90
+  ],
+  "seed": 20261126,
+  "map": "res://data/maps/fairy_village.json",
+  "player_units_source": "party",
+  "required_units": [
+    "alyosha",
+    "vodyanitsa"
+  ],
+  "auto_units": [
+    "alyosha"
+  ],
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "alyosha",
+      "avatar": "Alyosha-strike",
+      "role": "strike",
+      "side": "PLAYER",
+      "cell": [
+        22,
+        44
+      ],
+      "main_weapon": "sniper_01",
+      "rank": "Normal"
+    },
+    {
+      "unit_id": 2,
+      "config": "vodyanitsa",
+      "avatar": "Vodyanitsa-support",
+      "role": "support",
+      "side": "PLAYER",
+      "cell": [
+        24,
+        46
+      ],
+      "main_weapon": "burst_rifle",
+      "rank": "Normal"
+    }
+  ],
+  "waves": [
+    {
+      "id": 1,
+      "trigger": {
+        "type": "start"
+      },
+      "units": [
+        {
+          "config": "enemy_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            100,
+            20
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            103,
+            22
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            106,
+            20
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_guerrilla",
+          "side": "ENEMY",
+          "cell": [
+            98,
+            25
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_guerrilla",
+          "side": "ENEMY",
+          "cell": [
+            101,
+            27
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_guerrilla",
+          "side": "ENEMY",
+          "cell": [
+            104,
+            25
+          ],
+          "rank": "Normal"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "trigger": {
+        "type": "wave_cleared",
+        "wave": 1
+      },
+      "units": [
+        {
+          "config": "enemy_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            99,
+            19
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            102,
+            21
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            105,
+            19
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_guerrilla",
+          "side": "ENEMY",
+          "cell": [
+            97,
+            24
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_guerrilla",
+          "side": "ENEMY",
+          "cell": [
+            100,
+            26
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_guerrilla",
+          "side": "ENEMY",
+          "cell": [
+            103,
+            24
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "enemy_captain",
+          "side": "ENEMY",
+          "cell": [
+            101,
+            22
+          ],
+          "rank": "Elite"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "trigger": {
+        "type": "wave_cleared",
+        "wave": 2
+      },
+      "scripted": "vodyanitsa_finale",
+      "units": [
+        {
+          "config": "enemy_arsonist",
+          "side": "ENEMY",
+          "cell": [
+            100,
+            18
+          ],
+          "rank": "Elite"
+        },
+        {
+          "config": "enemy_arsonist",
+          "side": "ENEMY",
+          "cell": [
+            104,
+            20
+          ],
+          "rank": "Elite"
+        },
+        {
+          "config": "enemy_arsonist",
+          "side": "ENEMY",
+          "cell": [
+            108,
+            18
+          ],
+          "rank": "Elite"
+        }
+      ]
+    }
+  ]
+}
