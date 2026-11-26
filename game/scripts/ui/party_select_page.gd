@@ -111,6 +111,8 @@ func _add_tile(config: String) -> void:
 func _select_unit(config: String) -> void:
 	if config.is_empty():
 		return
+	if config == _selected and _detail.get_child_count() > 0:
+		return   # 重复点同一个单位不重建（避免快速点击时堆积节点）
 	_selected = config
 	_refresh_borders()
 	WidgetsClass.fill_detail(_detail, _builder.unit_summary(config), _builder, config, _on_weapon_changed)

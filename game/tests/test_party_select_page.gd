@@ -47,9 +47,35 @@ func _initialize() -> void:
 			previews.append(node)
 	_check("左侧小人预览已创建（2 个）", previews.size() == 2)
 	var first_facing: String = previews[0].facing() if not previews.is_empty() else ""
-	var rotated: String = previews[0].rotate_next() if not previews.is_empty() else ""
-	_check("旋转顺序 前 → 右（%s → %s）" % [first_facing, rotated], first_facing == "south" and rotated == "east")
+	var cycle: Array[String] = []
+	for step: int in 4:
+		cycle.append(previews[0].rotate_next())
+	_check("旋转顺序 前 右 后 左 一圈回到起点（%s → %s）" % [first_facing, " ".join(cycle)],
+		first_facing == "south" and cycle.size() == 4
+		and cycle[0] == "east" and cycle[1] == "north" and cycle[2] == "west" and cycle[3] == "south")
 	_check("右侧详情显示技能与武器", joined.contains("技能") and joined.contains("主武器"))
+
+	# 快速切换页签：详情面板子节点数必须稳定（旧实现 queue_free 延迟会堆积）
+	var before_children: int = _page._detail.get_child_count()
+	for round_index: int in 6:
+		_page._select_unit("vodyanitsa" if round_index % 2 == 0 else "alyosha")
+	await process_frame
+	await process_frame
+	var after_children: int = _page._detail.get_child_count()
+	_check("反复切换页签后详情节点不堆积（%d → %d）" % [before_children, after_children],
+		after_children <= before_children + 1)
+
+	# 主武器下拉：弹层必须是深蓝圆角主题，而不是默认灰黑
+	var pickers: Array = []
+	for node: Node in _page.find_children("*", "OptionButton", true, false):
+		pickers.append(node)
+	_check("存在主武器下拉", pickers.size() >= 1)
+	if not pickers.is_empty():
+		var picker: OptionButton = pickers[0]
+		var popup: PopupMenu = picker.get_popup()
+		_check("下拉弹层挂了主题", popup.theme != null)
+		_check("下拉弹层有圆角面板样式", popup.theme != null and popup.theme.get_stylebox("panel", "PopupMenu") != null)
+		_check("下拉框有 pressed/focus 样式", picker.has_theme_stylebox_override("pressed") and picker.has_theme_stylebox_override("focus"))
 	_check("有出击按钮", _find_button("出击") != null)
 	_check("有返回按钮", _find_button("返回") != null)
 

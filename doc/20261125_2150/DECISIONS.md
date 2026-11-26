@@ -1725,3 +1725,29 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 
 **守卫**：`test_party_select_page` 19 项（含旋转 前→右、英文名、切换选中后右侧换成沃雅妮莎的技能）；
 全量 **70 套件 / 4,659 断言**绿。截图 `doc/大地图部分专题/party_select.png`。
+
+### A-80 用户报的 4 个 UI 问题：根因与修复（2026-11-25）
+
+**（1）小人旋转卡在「后 ↔ 左」**
+根因：`PawnSprite.set_facing("west")` 内部写成 `_facing = "east"` + `_mirrored = true`，
+所以 `facing()` 永远读不到 "west"；预览层用它取下一档，就会 east → north → west(读成 east) → north …… 死循环。
+修复：`PawnPreview` 自己记逻辑朝向（south/east/north/west），只把 `set_facing()` 交给 PawnSprite。
+守卫：`test_party_select_page` 断言「前 右 后 左 一圈回到起点」。
+
+**（2）点小人切换页签随机卡死**
+根因：详情面板用 `queue_free()` 清空（延迟释放），快速切换时旧面板仍挂在树上，每点一次多一整套节点（含 OptionButton、技能图标），布局反复重排 → 卡顿/假死。
+修复：先 `remove_child()` 再 `queue_free()`（立刻离开布局），并且点同一个单位不重建。
+守卫：反复切换 6 次后断言详情面板子节点数不增长。
+
+**（3）主武器下拉退化成黑底灰框**
+根因：只有 OptionButton 本体的 normal/hover 覆盖，**弹出层 PopupMenu 没主题**，用的是默认灰黑主题。
+修复：给 PopupMenu 挂 Theme（深蓝圆角 panel、hover、字体色、v_separation），并补 OptionButton 的 pressed/focus/disabled。
+守卫：断言 popup.theme 非空、有 panel 样式、picker 有 pressed/focus 覆盖。
+
+**（4）战斗界面按文档 5.1—5.3 改**
+- 5.1 上方任务栏 + 左侧行动轴：`StyleBoxEmpty`，不再有灰色底；
+- 5.2 右侧信息栏默认隐藏，右侧贴边新增 INFO 三角按钮（◀ 打开 / ▶ 关闭）；
+- 5.3 技能栏面板透明，技能长条区域加半透明黑底（rgba 0.04,0.06,0.09,0.55，圆角 12）。
+守卫：`test_hud_layout` 11 项（透明、默认隐藏、开关、黑底半透明度）。
+
+**计数**：全量 71 套件 / 4,675 断言绿（15.9s）。截图：`party_select.png`、`battle_hud_transparent.png`。

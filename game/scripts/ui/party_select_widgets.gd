@@ -56,7 +56,9 @@ static func build_tile(summary: Dictionary, config: String, on_select: Callable)
 
 ## 详情面板内容（会先清空 container 自己的子节点）
 static func fill_detail(container: VBoxContainer, summary: Dictionary, builder, config: String, on_weapon_changed: Callable) -> void:
+	# 立即摘下并释放：queue_free 是延迟的，快速切换页签时旧面板还挂在树上会堆积、卡顿
 	for child: Node in container.get_children():
+		container.remove_child(child)
 		child.queue_free()
 	var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
 	var header: HBoxContainer = HBoxContainer.new()
@@ -103,6 +105,18 @@ static func _make_weapon_row(builder, config: String, on_weapon_changed: Callabl
 	picker.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("0f1a24"), Color("3a4a5c"), 8, 10))
 	picker.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("122231"), UiStyleClass.ACCENT, 8, 10))
 	picker.add_theme_color_override("font_color", UiStyleClass.TEXT_MAIN)
+	picker.add_theme_stylebox_override("pressed", UiStyleClass.panel_style(Color("122231"), UiStyleClass.ACCENT, 8, 10))
+	picker.add_theme_stylebox_override("focus", UiStyleClass.panel_style(Color.TRANSPARENT, UiStyleClass.ACCENT, 8, 0))
+	picker.add_theme_stylebox_override("disabled", UiStyleClass.panel_style(Color("0f1a24"), Color("2a3a4a"), 8, 10))
+	var popup: PopupMenu = picker.get_popup()
+	var popup_theme: Theme = Theme.new()
+	popup_theme.set_stylebox("panel", "PopupMenu", UiStyleClass.panel_style(Color("101c28"), UiStyleClass.ACCENT, 10, 8))
+	popup_theme.set_color("font_color", "PopupMenu", UiStyleClass.TEXT_MAIN)
+	popup_theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	popup_theme.set_color("font_accelerator_color", "PopupMenu", UiStyleClass.TEXT_DIM)
+	popup_theme.set_stylebox("hover", "PopupMenu", UiStyleClass.panel_style(Color("1b3350"), Color.TRANSPARENT, 8, 8))
+	popup_theme.set_constant("v_separation", "PopupMenu", 6)
+	popup.theme = popup_theme
 	var selected_weapon: String = builder.default_weapon_of(config)
 	var index: int = 0
 	for weapon: String in weapon_ids():

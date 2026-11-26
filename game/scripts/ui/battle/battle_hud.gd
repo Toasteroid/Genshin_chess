@@ -34,6 +34,9 @@ var turn_banner: BattleTurnBanner = null
 var skill_bar: SkillBar = null
 var undo_button: BattleUndoButton = null
 var fx: BattleFx = null
+## 右侧信息栏的显示开关（大地图正式副本 5.2：默认隐藏，右侧贴边 INFO 三角按钮切换）
+var info_toggle: Button = null
+var info_panel_host: Control = null
 
 
 func setup(p_host: Node, p_session: BattleSession, p_scenario: BattleScenario,
@@ -67,6 +70,8 @@ func _build_top_bar() -> void:
 	top_bar = host.get_node_or_null(^"BattleHUD/TopBar") as Control
 	if top_bar == null:
 		return
+	# 大地图正式副本 5.1：上方任务栏透明，只在头像/双条所在处显示内容
+	_clear_panel_background(top_bar)
 	var avatar_side: float = AVATAR_SIDE
 	hero_portrait = HeroPortrait.new()
 	hero_portrait.name = "HeroPortrait"
@@ -114,6 +119,8 @@ func _build_turn_order_bar() -> void:
 	var placeholder: Control = host.get_node_or_null(^"BattleHUD/TurnOrderBar/Hint") as Control
 	if placeholder != null:
 		placeholder.visible = false
+	# 大地图正式副本 5.1：左侧行动轴透明，最大化地图视野
+	_clear_panel_background(panel)
 	turn_order_bar = TurnOrderBar.new()
 	turn_order_bar.name = "TurnOrderContent"
 	turn_order_bar.anchor_left = 0.0
@@ -150,6 +157,11 @@ func _build_info_panel() -> void:
 	info_panel.anchor_bottom = 1.0
 	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_child(info_panel)
+	info_panel_host = panel
+	# 大地图正式副本 5.2：默认隐藏，右侧贴边一个 INFO 三角按钮切换
+	panel.visible = false
+	_clear_panel_background(panel)
+	_build_info_toggle()
 
 
 ## 技能栏 + 悔棋按钮：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）。
@@ -157,6 +169,27 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	var skill_panel: Control = host.get_node_or_null(^"BattleHUD/SkillBar") as Control
 	if skill_panel == null:
 		return
+	# 大地图正式副本 5.3：技能栏整体透明，只有长条技能区域要半透明黑底
+	_clear_panel_background(skill_panel)
+	var strip: Panel = Panel.new()
+	strip.name = "SkillStripBackground"
+	var strip_style: StyleBoxFlat = StyleBoxFlat.new()
+	strip_style.bg_color = Color(0.04, 0.06, 0.09, 0.55)
+	strip_style.corner_radius_top_left = 12
+	strip_style.corner_radius_top_right = 12
+	strip_style.corner_radius_bottom_left = 12
+	strip_style.corner_radius_bottom_right = 12
+	strip.add_theme_stylebox_override("panel", strip_style)
+	strip.anchor_left = 0.0
+	strip.anchor_top = 0.0
+	strip.anchor_right = 1.0
+	strip.anchor_bottom = 1.0
+	strip.offset_left = 8.0
+	strip.offset_top = 28.0
+	strip.offset_right = -8.0
+	strip.offset_bottom = -4.0
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skill_panel.add_child(strip)
 	skill_bar = SkillBar.new()
 	skill_bar.name = "SkillButtons"
 	skill_panel.add_child(skill_bar)
@@ -257,3 +290,54 @@ func set_hud(text: String) -> void:
 		text,
 		session.round_number() if session != null else 0,
 		selection.mode_name() if selection != null else "-"]
+
+
+# ---------------------------------------------------------------- 大地图正式副本 UI 要求
+
+## 5.1：面板不带底色（只用 StyleBoxEmpty），让地图透出来。
+func _clear_panel_background(panel: Control) -> void:
+	if panel == null:
+		return
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+
+
+## 5.2：右侧贴边 INFO 三角按钮，点击显示/隐藏信息面板。
+func _build_info_toggle() -> void:
+	var hud: Node = host.get_node_or_null(^"BattleHUD")
+	if hud == null:
+		return
+	info_toggle = Button.new()
+	info_toggle.name = "InfoToggle"
+	info_toggle.text = "◀"
+	info_toggle.tooltip_text = "信息面板"
+	info_toggle.anchor_left = 1.0
+	info_toggle.anchor_right = 1.0
+	info_toggle.anchor_top = 0.5
+	info_toggle.anchor_bottom = 0.5
+	info_toggle.offset_left = -44.0
+	info_toggle.offset_right = -8.0
+	info_toggle.offset_top = -36.0
+	info_toggle.offset_bottom = 36.0
+	var normal: StyleBoxFlat = StyleBoxFlat.new()
+	normal.bg_color = Color(0.06, 0.09, 0.13, 0.85)
+	normal.corner_radius_top_left = 10
+	normal.corner_radius_top_right = 10
+	normal.corner_radius_bottom_left = 10
+	normal.corner_radius_bottom_right = 10
+	normal.border_color = Color(0.20, 0.42, 0.68, 0.9)
+	for side: String in ["left", "right", "top", "bottom"]:
+		normal["border_width_" + side] = 1
+	info_toggle.add_theme_stylebox_override("normal", normal)
+	var hover: StyleBoxFlat = normal.duplicate()
+	hover.bg_color = Color(0.10, 0.18, 0.28, 0.95)
+	info_toggle.add_theme_stylebox_override("hover", hover)
+	info_toggle.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0))
+	info_toggle.pressed.connect(_on_info_toggle_pressed)
+	hud.add_child(info_toggle)
+
+
+func _on_info_toggle_pressed() -> void:
+	if info_panel_host == null:
+		return
+	info_panel_host.visible = not info_panel_host.visible
+	info_toggle.text = "▶" if info_panel_host.visible else "◀"
