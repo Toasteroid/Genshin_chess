@@ -24,6 +24,8 @@ const REQUIRED = [
   'doc/大地图部分专题/大地图开发任务清单.md',
   'doc/大地图部分专题/素材盘点.md',
   'doc/大地图部分专题/妖精村.md',
+  'doc/人物技能/薇斯纳.md',
+  'doc/人物技能/沃雅妮莎.md',
 ];
 for (const rel of REQUIRED) {
   check('存在：' + rel, fs.existsSync(path.join(repo, rel)));
