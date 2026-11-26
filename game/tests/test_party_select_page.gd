@@ -104,14 +104,14 @@ func _initialize() -> void:
 	await create_timer(0.55).timeout
 	_check("展开时侧栏宽度不变（右侧不动，%.0f）" % detail_width_before,
 		_page._art_expanded and is_equal_approx(_page._detail_panel.custom_minimum_size.x, detail_width_before))
-	_check("立绘覆盖层向左展开（宽 %.0f）" % _page._art_overlay.size.x, _page._art_overlay.size.x > 400.0)
+	_check("立绘覆盖层向左展开（宽 %.0f，应为 960）" % _page._art_overlay.size.x, _page._art_overlay.size.x > 900.0)
 	var overlay_right: float = _page._art_overlay.position.x + _page._art_overlay.size.x
 	var detail_left: float = _page._detail_panel.get_global_rect().position.x - _page.get_global_rect().position.x
 	_check("覆盖层右边界贴住侧栏左边界（间隙 %0.0fpx）" % (detail_left - overlay_right), absf(detail_left - overlay_right - 8.0) < 2.0)
 	_check("立绘淡入且加载到图（%s）" % str(_page._art_texture.texture), _page.artwork_visible() and _page._art_texture.texture != null)
 	_page._art_button.pressed.emit()
 	await create_timer(0.5).timeout
-	_check("再点一次收起", not _page._art_expanded and _page._art_overlay.size.x < 4.0)
+	_check("再点一次收起且不留竖线", not _page._art_expanded and _page._art_overlay.size.x < 4.0 and not _page._art_overlay.visible)
 	# 展开状态下切到 NPC：必须自动收起，且按钮隐藏
 	_page._art_button.pressed.emit()
 	await create_timer(0.5).timeout

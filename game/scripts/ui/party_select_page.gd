@@ -33,7 +33,7 @@ var _art_button: Button = null
 var _art_expanded: bool = false
 var _art_tween: Tween = null
 const DETAIL_WIDTH: float = 560.0
-const ART_WIDTH: float = 480.0
+const ART_WIDTH: float = 960.0
 const ART_GAP: float = 8.0
 
 
@@ -273,11 +273,17 @@ func _art_right_edge() -> float:
 
 
 func _place_overlay(width: float) -> void:
+	var clamped: float = maxf(width, 0.0)
+	# 宽度接近 0 时直接隐藏：否则 1px 边框会留下一条竖线（收起时闪一下的元凶）
+	_art_overlay.visible = clamped > 2.0
+	if not _art_overlay.visible:
+		_art_overlay.size = Vector2(0.0, 0.0)
+		return
 	var right_edge: float = _art_right_edge()
 	var top: float = _detail_panel.get_global_rect().position.y - get_global_rect().position.y
 	var height: float = _detail_panel.size.y
-	_art_overlay.position = Vector2(right_edge - width, top)
-	_art_overlay.size = Vector2(width, height)
+	_art_overlay.position = Vector2(right_edge - clamped, top)
+	_art_overlay.size = Vector2(clamped, height)
 
 
 func _toggle_artwork() -> void:
@@ -291,7 +297,6 @@ func _toggle_artwork() -> void:
 
 func _expand_artwork() -> void:
 	_art_expanded = true
-	_art_overlay.visible = true
 	_art_overlay.modulate.a = 1.0
 	_place_overlay(0.0)
 	_kill_art_tween()
@@ -313,6 +318,7 @@ func _close_artwork() -> void:
 	_art_tween.tween_property(_art_texture, "modulate:a", 0.0, 0.12)
 	_art_tween.tween_property(_art_label, "modulate:a", 0.0, 0.12)
 	_art_tween.tween_method(_place_overlay, _art_overlay.size.x, 0.0, 0.26).set_delay(0.12)
+	_art_tween.chain().tween_callback(func() -> void: _place_overlay(0.0))
 	if _art_button != null:
 		_art_button.text = "切换立绘"
 

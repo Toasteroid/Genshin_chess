@@ -1863,3 +1863,15 @@ enemy_captain / enemy_arsonist，全部 `_placeholder: true`，数值只用于�
 
 **守卫**：`test_party_select_page` 36 项（含「展开时侧栏宽度不变」「右边界贴住 +8px」「NPC 选中隐藏按钮」「展开中切 NPC 自动收起」）。
 全量 **73 套件 / 4,710 断言**绿。截图 `doc/大地图部分专题/party_select_art.png`。
+
+### A-87 立绘覆盖层加宽 + 收起竖线闪烁修复（2026-11-25 用户反馈）
+
+**（1）展开幅度加倍**：`ART_WIDTH` 480 → **960**；侧栏仍固定 560，覆盖层只向左长，右边界贴侧栏 −8px。
+真机：展开后 overlay 960、侧栏 560；截图里立绘明显变大（按内容裁剪后铺满高度）。
+
+**（2）收起时竖线闪烁**
+根因：覆盖层带 1px 边框；宽度动画到 0 时边框仍然渲染成一条**竖线**，而且收起结束后 `_art_overlay.visible` 没有复位 → 那条线留在屏幕上。
+修法：`_place_overlay(width)` 里 `visible = width > 2`，宽度过小直接隐藏并置 size 0；收起 tween 结束时再 `_place_overlay(0)` 兜底。
+真机：收起后 `_art_overlay.visible=false`、size≈0，不再有竖线残留；展开起点同样先隐藏，不会先闪一条线。
+
+**守卫**：`test_party_select_page` 36 项（展开宽 > 900、收起后 overlay 不可见）。全量 **73 套件 / 4,710 断言**绿。
