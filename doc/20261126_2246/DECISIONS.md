@@ -2466,3 +2466,17 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 - 旧地图（P0-1 之前）家具没有 kind/pieces：按半掩体兼容并 push_warning，不静默。
 
 验证：`test_map_props_doors` 27 项（含未声明地形拒绝、出生点被家具拒绝、门/寻路/图标）；`test_map_import` 36 项；全量 79 套件 / 4,838 断言；E2E PASS。
+
+---
+
+### A-123 P0-3 第一批：波次生成适配器
+
+- 新增 `WaveSpawner`（ui/battle 适配器）：`WaveDirector` 信号 → 8 邻逐圈找空格 → `BattleScenario.spawn_unit` → `mark_spawned`；
+- 失败前置规划：整波先找齐落点，任何一个找不到都不生成，避免半波/重试重复；失败不 mark，push_error；
+- `BattleScenario.spawn_unit` 复用初始单位装配逻辑（UnitState/武器/元数据），不另写一套；
+- `BattleScene` 读取同一关卡 JSON 的 `waves`，start 波次在 `make_session` 前生成；绑定 session 后运行中单位走 `turn_manager.add_unit_late`，并通知单位视图生成；
+- 每帧在非推进状态下 tick：波次清空 → notify → drain；turn 触发用当前大回合。
+
+**验证**：`test_wave_spawner` 12 项（start、8 邻扩圈、清空后下一波、turn 未到/到点、无空格失败且不 mark）；全量 80 套件 / 4,850 断言。
+
+**未完成**：真实 BattleScene + 妖精村波次的端到端刷怪、波次 HUD、胜负条件；留到 P0-3 后续/P0-5。

@@ -334,6 +334,29 @@ func _apply_units(entries: Array) -> void:
 		_by_id[unit_id] = unit
 
 
+## 运行时波次生成入口（P0-3）：给 entry 指定 unit_id/cell，复用初始单位装配逻辑。
+## 返回 null 表示装配/落格失败（错误进 errors，调用方必须报出来）。
+func spawn_unit(entry: Dictionary, cell: Vector2i) -> UnitState:
+	if entry == null:
+		errors.append("spawn_unit: entry 为空")
+		return null
+	var next_id: int = 1
+	for unit: UnitState in units:
+		next_id = maxi(next_id, unit.unit_id + 1)
+	var payload: Dictionary = entry.duplicate(true)
+	payload["unit_id"] = int(entry.get("unit_id", next_id))
+	payload["cell"] = [cell.x, cell.y]
+	var before: int = units.size()
+	_apply_units([payload])
+	if units.size() == before:
+		return null
+	var unit: UnitState = units.back()
+	if grid == null or grid.get_cell_of(unit.unit_id) != cell:
+		errors.append("spawn_unit: 单位 %d 落格失败 %s" % [unit.unit_id, str(cell)])
+		return null
+	return unit
+
+
 func _make_weapon(weapon_id: String, unit_id: int) -> WeaponState:
 	if not _registry.has_definition(weapon_id):
 		errors.append("单位 %d 的武器不存在：%s" % [unit_id, weapon_id])

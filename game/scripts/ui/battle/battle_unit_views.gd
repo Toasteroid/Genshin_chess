@@ -42,11 +42,18 @@ func spawn_all(scenario: BattleScenario) -> void:
 	if scenario == null or unit_layer == null:
 		return
 	for unit: UnitState in scenario.units:
-		var view: UnitView = UnitView.new()
-		view.configure(unit, player_color if unit.side == UnitState.Side.PLAYER else enemy_color)
-		view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id)))
-		unit_layer.add_child(view)
-		views[unit.unit_id] = view
+		spawn_unit(unit)
+
+
+## 单个单位视图（波次运行中生成时用；重复调用同一 id 不重复建）。
+func spawn_unit(unit: UnitState) -> void:
+	if unit == null or unit_layer == null or views.has(unit.unit_id) or not grid.has_unit(unit.unit_id):
+		return
+	var view: UnitView = UnitView.new()
+	view.configure(unit, player_color if unit.side == UnitState.Side.PLAYER else enemy_color)
+	view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id)))
+	unit_layer.add_child(view)
+	views[unit.unit_id] = view
 
 
 ## 把「逻辑位置」同步到视图。**会 await 走位补间**，所以调用方必须 await 它。

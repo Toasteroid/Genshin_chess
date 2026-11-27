@@ -2,6 +2,7 @@ class_name BattleScene
 extends Node2D
 
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
+const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
@@ -116,6 +117,9 @@ var intents: BattleIntents = null
 var undo: BattleUndoController = null
 ## 大地图相机（P5）：缩放 0.5~2.0 / 拖动 / 边界限制 / 跟随我方当前单位
 var camera_controller: BattleCameraController = null
+## P0-3 波次：数据源是同一份关卡 JSON 的 waves；适配器只负责找空格/装配/登记
+var wave_director: WaveDirector = null
+var wave_spawner: WaveSpawner = null
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -206,6 +210,9 @@ func _ready() -> void:
 		return
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
+	if wave_spawner != null:
+		wave_spawner.bind_session(session)
+		wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
 
 	# ③ 行动来源：我方由玩家点，敌方由 AI
 	player_source = PlayerActionSource.new()
@@ -402,6 +409,22 @@ func _refresh_info_panel() -> void: hud.refresh_info_panel()
 
 
 func _refresh_top_bar(actor: UnitState) -> void: hud.refresh_top_bar(actor)
+
+
+## 波次单位生成后刷新单位视图与棋盘
+func _on_wave_units_changed() -> void:
+	if unit_views != null and scenario != null:
+		for unit: UnitState in scenario.units:
+			unit_views.spawn_unit(unit)
+	_sync_view()
+	if hud != null and session != null:
+		hud.refresh_skill_bar(session.current_unit())
+
+
+func _process(_delta: float) -> void:
+	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」
+	if wave_spawner != null and driver != null and not driver.is_running() and session != null:
+		wave_spawner.tick(session.round_number())
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:

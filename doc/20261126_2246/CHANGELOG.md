@@ -1648,3 +1648,15 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 出生点 | 家具 footprint 占用即 adopt_grid 失败 |
 | 声明 | 补 debris / filth |
 | 验证 | 79 / 4,838；E2E PASS |
+
+---
+
+## 第 51 轮（2026-11-27）P0-3 波次适配器
+
+| 项 | 结果 |
+|---|---|
+| 适配器 | WaveSpawner，先规划后生成 |
+| 出生格 | 8 邻逐圈找空格 |
+| 触发 | start / wave_cleared / turn |
+| 失败 | 不 mark + push_error |
+| 验证 | 80 套件 / 4,850 |

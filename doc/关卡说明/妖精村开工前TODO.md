@@ -109,7 +109,13 @@
 
 ---
 
-## P0-3 波次与刷怪接入战斗流程
+## P0-3 波次与刷怪接入战斗流程（进行中）
+
+- [x] WaveDirector → WaveSpawner → BattleScenario.spawn_unit
+- [x] 8 邻逐圈找空格；失败不 mark_spawned
+- [x] start / wave_cleared / turn 三种触发（适配器测试）
+- [ ] 真实 BattleScene + 妖精村波次端到端
+- [ ] 运行时波次单位 UI 刷新/胜负条件
 
 ### 目标
 
