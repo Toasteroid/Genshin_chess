@@ -2060,3 +2060,18 @@ DOM 测试新增断言「载入后地形非空（n>10000）」，78 项全绿；
 - 选中家具的提示不再被立刻清空。
 
 **守卫**：DOM 99 项（旋转按钮 90°、版本串、幽灵/R/搜索焦点）。
+
+---
+
+### A-98 R 旋转回归：监听层 + 输入法兜底
+
+**根因**：R 只挂在 `window` 的冒泡监听上；真实键盘事件在输入法/焦点/嵌入预览下可能到不了 window，或被输入控件吃掉。
+之前的测试用 `window.dispatchEvent(new KeyboardEvent(...))` 直接打在 window 上，**掩盖了这个问题**。
+
+**修法**：
+- 旋转逻辑抽成 `rotateHeldItem()`（按钮与快捷键共用）；
+- `document` 上做**捕获阶段** keydown：`event.key === 'r' || 'R' || event.code === 'KeyR'`，输入法（key=Process）也能旋；
+- 输入框内不抢键（搜索框打字不受影响）；
+- 「↻ 旋转 90°」按钮作为纯鼠标兜底。
+
+**验证**：真浏览器 CDP `Input.dispatchKeyEvent`（真实键盘事件）rotation 0→1；DOM 测试补「输入法 key=Process, code=KeyR」；DOM 100 项全绿。

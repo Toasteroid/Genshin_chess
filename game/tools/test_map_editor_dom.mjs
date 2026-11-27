@@ -119,7 +119,7 @@ const rotateExpr = [
   '  var card = cards.filter(function (c) { return c.dataset.id === "furniture:tablelong_side"; })[0];',
   '  var r = card.getBoundingClientRect();',
   '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: r.left + 5, clientY: r.top + 5 }));',
-  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r" }));',
+  '  document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r" }));',
   '  var c = document.getElementById("canvas");',
   '  var cr = c.getBoundingClientRect();',
   '  var px = cr.left + 640, py = cr.top + 520;',
@@ -554,7 +554,7 @@ const dragState = await evaluate([
   '  var search = document.getElementById("search");',
   '  search.focus();',
   '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));',
-  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r" }));',
+  '  document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r" }));',
   '  var after = ed.getDragState();',
   '  return { immediate: immediate, before: before, after: after, active: document.activeElement ? document.activeElement.id : "" };',
   '})()',
@@ -566,14 +566,25 @@ check('点击（含 mouseup）后幽灵仍在（' + JSON.stringify(dragState.bef
 check('搜索框有焦点时点家具 + R 也能旋转幽灵（' + (dragState.after.rotation * 90) + '°）',
   dragState.after.rotation === 1 && dragState.active !== "search");
 
-const rotateButton = await evaluate([
+const imeRotate = await evaluate([
   '(function () {',
-  '  document.getElementById("btnRotateGhost").click();',
-  '  return { rotation: window.__editor.getDragState().rotation, build: document.getElementById("stBuild").textContent };',
+  '  var before = window.__editor.getDragState().rotation;',
+  '  document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Process", code: "KeyR" }));',
+  '  return { before: before, after: window.__editor.getDragState().rotation };',
   '})()',
 ].join('\n'));
-check('旋转按钮可用（' + rotateButton.rotation * 90 + '°，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === 2 && rotateButton.build.indexOf('v2026') === 0);
+check('中文输入法下（key=Process, code=KeyR）也能旋转（' + imeRotate.before + '→' + imeRotate.after + '）',
+  imeRotate.after === (imeRotate.before + 1) % 4);
+
+const rotateButton = await evaluate([
+  '(function () {',
+  '  var before = window.__editor.getDragState().rotation;',
+  '  document.getElementById("btnRotateGhost").click();',
+  '  return { before: before, rotation: window.__editor.getDragState().rotation, build: document.getElementById("stBuild").textContent };',
+  '})()',
+].join('\n'));
+check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build.indexOf('v2026') === 0);
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');

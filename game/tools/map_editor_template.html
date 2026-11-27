@@ -989,33 +989,40 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
 
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
-  document.getElementById('btnRotateGhost').addEventListener('click', () => {
+  function rotateHeldItem() {
     if (dragging) {
       ghostRotation = (ghostRotation + 1) % 4;
       say('旋转 ' + (ghostRotation * 90) + '°');
       draw();
-    } else if (moving) {
+      return true;
+    }
+    if (moving) {
       moving.prop.item = EditorCore.rotateItem(moving.prop.item, 1);
       say('旋转后的占格 ' + moving.prop.item.w + '×' + moving.prop.item.h);
       draw();
-    } else {
-      say('先在左侧选一件家具，或拿起已放置的家具');
+      return true;
     }
-  });
+    say('先在左侧选一件家具，或拿起已放置的家具');
+    return false;
+  }
+
+  // R：用 event.code 兜底（中文输入法/键盘布局下 event.key 可能不是 'r'）
+  function onRotateShortcut(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const isR = event.key === 'r' || event.key === 'R' || event.code === 'KeyR';
+    if (!isR) return;
+    const target = event.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (!dragging && !moving) return;
+    event.preventDefault();
+    rotateHeldItem();
+  }
+  document.addEventListener('keydown', onRotateShortcut, true);
+  document.getElementById('btnRotateGhost').addEventListener('click', rotateHeldItem);
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
-    } else if (event.key === 'r' || event.key === 'R') {
-      if (dragging) {
-        ghostRotation = (ghostRotation + 1) % 4;
-        say('旋转 ' + (ghostRotation * 90) + '°');
-        draw();
-      } else if (moving) {
-        moving.prop.item = EditorCore.rotateItem(moving.prop.item, 1);
-        say('旋转后的占格 ' + moving.prop.item.w + '×' + moving.prop.item.h);
-        draw();
-      }
     } else if (event.key === 'Escape') {
       dragging = null; moving = null; selected = null; ghostRotation = 0; say(''); draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {

@@ -1366,3 +1366,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 旋转按钮 | ↻ 旋转 90°（防 R 焦点问题） |
 | 版本标记 | 状态栏 v2026-11-27b |
 | 守卫 | DOM 99 项 |
+
+---
+
+## 第 25 轮（2026-11-27）R 旋转修复
+
+| 项 | 结果 |
+|---|---|
+| 根因 | R 只监听 window 冒泡，真实键盘/输入法/焦点场景收不到 |
+| 修法 | document 捕获 + event.code=KeyR 兜底 + 旋转按钮 |
+| 验证 | 真实 CDP 键盘 0→1；DOM 100 项 |
