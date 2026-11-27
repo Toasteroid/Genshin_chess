@@ -37,7 +37,7 @@
   #row2 .grp { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid var(--line); }
   #row2 button.on { border-color: var(--accent); background: #1d3350; }
   #biomes button { padding: 4px 8px; font-size: 11.5px; }
-  #right { width: 348px; min-width: 348px; background: var(--panel); border-left: 1px solid var(--line);
+  #right { width: 348px; min-width: 348px; display: flex; flex-direction: column; overflow: hidden; background: var(--panel); border-left: 1px solid var(--line);
     padding: 10px 12px; overflow-y: auto; font-size: 12px; }
   #right h3 { font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
   #right h3:first-child { margin-top: 0; }
@@ -51,6 +51,18 @@
   .unit-group h4 .count { color: #5f7086; font-weight: 400; }
   .unit-group .empty { font-size: 11px; color: #4a5a6e; padding: 0 0 4px; }
   .unit-group button { margin-bottom: 4px; }
+  #rosterTabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  #rosterTabs button { flex: 1 1 30%; width: auto; margin: 0; font-size: 11px; padding: 4px 6px; }
+  #rosterTabs button.on { border-color: #4aa3ff; color: #fff; background: rgba(74,163,255,0.12); }
+  #roster { max-height: 210px; overflow-y: auto; margin-bottom: 6px; padding-right: 2px; }
+  #rightScroll { flex: 1 1 auto; overflow-y: auto; min-height: 0; padding-right: 2px; }
+  #cellObjects { max-height: 190px; overflow-y: auto; flex-shrink: 0; }
+  #cellPick, #right > h3:last-of-type { flex-shrink: 0; }
+  .obj-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .obj-row .obj-name { flex: 1; font-size: 12px; color: #dbe6f3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .obj-row .obj-kind { flex: 0 0 auto; font-size: 10px; color: #6f8aa6; }
+  #right .obj-row button { width: auto; margin: 0; padding: 2px 8px; font-size: 11px; flex: 0 0 auto; }
+  .obj-empty { font-size: 11px; color: #5f7086; padding: 4px 0; }
   #genStats { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; white-space: pre-wrap; }
   #bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
     background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; }
@@ -98,6 +110,7 @@
       <div class="grp">
         <span style="color:#8fa0b8">工具</span>
         <button id="toolPan" title="按住鼠标拖动地图">✋ 拖拽</button>
+        <button id="toolSelect" title="查看这一格上的所有对象，可单独删除">选中</button>
         <button id="toolProp" class="on">家具</button>
         <button id="toolPaint">画笔</button>
         <button id="toolRegion">区域</button>
@@ -122,8 +135,10 @@
     <div style="flex:1; display:flex; min-height:0;">
       <div id="canvasWrap" style="flex:1;"><canvas id="canvas"></canvas></div>
       <div id="right">
+        <div id="rightScroll">
         <h3>单位与出生格</h3>
-        <div id="roster" style="margin-bottom:8px;"></div>
+        <div id="rosterTabs"></div>
+        <div id="roster"></div>
         <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:6px;">
           选一个单位，再点画布放出生格；右键出生格可删。
         </div>
@@ -144,6 +159,10 @@
         <label style="justify-content:flex-start; gap:8px;"><input id="showOverlay" type="checkbox" checked style="width:auto"> 显示植被与装饰</label>
         <button id="btnGenerate" class="primary">用区域生成地图</button>
         <div id="genStats">先画区域，再点生成</div>
+        </div>
+        <h3>选中格子</h3>
+        <div id="cellPick" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">切到「选中」工具后点画布</div>
+        <div id="cellObjects"></div>
       </div>
     </div>
     <div id="status">
@@ -7720,6 +7739,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let lakeCells = new Set();
   let generated = null;
   let painting = false;
+  let selectedCell = null;     // 「选中」工具当前查看的格子
+  let cellObjects = [];        // 当前格子可删除对象（地基 / 家具 / 植被层）
+  let activeRosterGroup = 'ally_npc';  // 右侧单位页签
   let spawnConfig = '';        // 当前要放的单位
   let spawnFaction = 'ally';   // 放置阵营：ally / enemy / neutral / hostile
   let currentWave = 0;         // 出生格放入哪一波（0 = 开局）
@@ -7894,6 +7916,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       }
     }
 
+    // 选中格高亮（「选中」工具）
+    if (selectedCell) {
+      const [sx, sy] = cellToScreen(selectedCell.x, selectedCell.y);
+      ctx.strokeStyle = '#ffd479';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx + 1, sy + 1, size - 2, size - 2);
+    }
+
     // 拖拽幽灵
     const ghost = dragging ? EditorCore.rotateItem(dragging.item, ghostRotation) : (moving ? moving.prop.item : null);
     const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
@@ -7918,15 +7948,39 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       ctx.fillStyle = FACTION_COLORS[spawn.faction || 'ally'] || FACTION_COLORS.ally;
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = Math.max(9, Math.round(size * 0.32)) + 'px sans-serif';
+      ctx.font = Math.max(9, Math.round(size * 0.3)) + 'px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(spawn.config.slice(0, 3), sx + size / 2, sy + size / 2);
+      ctx.fillText(spawn.config.slice(0, 2), sx + size / 2, sy + size / 2);
       if ((spawn.wave || 0) > 0) {
         ctx.fillStyle = '#ffd479';
-        ctx.font = Math.max(8, Math.round(size * 0.26)) + 'px sans-serif';
+        ctx.font = Math.max(8, Math.round(size * 0.24)) + 'px sans-serif';
         ctx.fillText('W' + spawn.wave, sx + size / 2, sy + size * 0.16);
       }
+      // 中文名：球下方深色小胶囊，低缩放下也能读
+      const unitName = unitNameOf(spawn.config);
+      ctx.font = Math.max(10, Math.round(size * 0.26)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const nameWidth = ctx.measureText(unitName).width;
+      const nameX = sx + size / 2 - nameWidth / 2 - 3;
+      const nameY = sy + size * 0.6;
+      const nameH = Math.max(12, Math.round(size * 0.34));
+      ctx.fillStyle = 'rgba(8,12,18,0.78)';
+      ctx.beginPath();
+      const nameRadius = 3;
+      ctx.moveTo(nameX + nameRadius, nameY);
+      ctx.lineTo(nameX + nameWidth + 6 - radius, nameY);
+      ctx.quadraticCurveTo(nameX + nameWidth + 6, nameY, nameX + nameWidth + 6, nameY + nameRadius);
+      ctx.lineTo(nameX + nameWidth + 6, nameY + nameH - nameRadius);
+      ctx.quadraticCurveTo(nameX + nameWidth + 6, nameY + nameH, nameX + nameWidth + 6 - radius, nameY + nameH);
+      ctx.lineTo(nameX + nameRadius, nameY + nameH);
+      ctx.quadraticCurveTo(nameX, nameY + nameH, nameX, nameY + nameH - nameRadius);
+      ctx.lineTo(nameX, nameY + nameRadius);
+      ctx.quadraticCurveTo(nameX, nameY, nameX + nameRadius, nameY);
+      ctx.fill();
+      ctx.fillStyle = '#eaf2ff';
+      ctx.fillText(unitName, sx + size / 2, nameY + 1);
     }
 
     ctx.restore();
@@ -8197,6 +8251,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       paintCellsAt(cell);
       return;
     }
+    if (tool === 'select') {
+      selectedCell = { x: cell.x, y: cell.y };
+      refreshCellObjects();
+      say('选中格 ' + cell.x + ',' + cell.y + '（' + cellObjects.length + ' 个对象）');
+      draw();
+      return;
+    }
     if (tool === 'spawn') {
       const existing = doc.spawnAt(cell.x, cell.y);
       if (event.button === 2) {
@@ -8327,14 +8388,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     draw();
   });
   // ---------------- 工具按钮 ----------------
-  const toolButtons = { pan: 'toolPan', prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase', spawn: 'toolSpawn' };
+  const toolButtons = { pan: 'toolPan', select: 'toolSelect', prop: 'toolProp', paint: 'toolPaint', region: 'toolRegion', lake: 'toolLake', erase: 'toolErase', spawn: 'toolSpawn' };
   function setTool(next) {
     tool = next;
     for (const [key, id] of Object.entries(toolButtons)) {
       document.getElementById(id).classList.toggle('on', key === next);
     }
     document.getElementById('biomes').style.display = next === 'region' ? 'flex' : 'none';
-    canvas.style.cursor = next === 'pan' ? 'grab' : 'crosshair';
+    canvas.style.cursor = next === 'pan' ? 'grab' : (next === 'select' ? 'pointer' : 'crosshair');
     say('');
 
     draw();
@@ -8372,24 +8433,53 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     return String(unit.rank || 'Normal');
   }
 
+  // 六个固定栏位做成页签：单位多时只渲染当前页签，列表在模块内部滚动
+  const ROSTER_TAB_LABELS = {
+    ally_npc: 'NPC', ally: '我方', enemy_normal: 'Normal', enemy_elite: 'Elite',
+    enemy_inscribed: 'Inscribed', enemy_boss: 'BOSS',
+  };
+
+  function unitNameOf(config) {
+    const unit = UNIT_ROSTER.units.find((item) => item.config === config);
+    return unit ? unit.name : config;
+  }
+
   function renderRoster() {
+    const tabs = document.getElementById('rosterTabs');
     const box = document.getElementById('roster');
+    tabs.innerHTML = '';
     box.innerHTML = '';
-    for (const group of UNIT_GROUPS) {
-      const members = UNIT_ROSTER.units.filter((unit) => group.match(unit));
-      const section = document.createElement('div');
-      section.className = 'unit-group';
-      section.dataset.group = group.id;
-      const heading = document.createElement('h4');
-      heading.innerHTML = '<span>' + group.label + '</span><span class="count">' + members.length + '</span>';
-      section.appendChild(heading);
-      if (members.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'empty';
-        empty.textContent = '暂无';
-        section.appendChild(empty);
-      }
-      for (const unit of members) {
+    const groups = UNIT_GROUPS.map((group) => ({
+      group,
+      members: UNIT_ROSTER.units.filter((unit) => group.match(unit)),
+    }));
+    if (!groups.some((entry) => entry.group.id === activeRosterGroup)) {
+      activeRosterGroup = groups[0] ? groups[0].group.id : '';
+    }
+    for (const entry of groups) {
+      const button = document.createElement('button');
+      button.dataset.group = entry.group.id;
+      button.title = entry.group.label;
+      button.textContent = ROSTER_TAB_LABELS[entry.group.id] + ' ' + entry.members.length;
+      if (entry.group.id === activeRosterGroup) button.classList.add('on');
+      button.addEventListener('click', () => {
+        activeRosterGroup = entry.group.id;
+        renderRoster();
+      });
+      tabs.appendChild(button);
+    }
+    const active = groups.find((entry) => entry.group.id === activeRosterGroup);
+    const section = document.createElement('div');
+    section.className = 'unit-group';
+    section.dataset.group = activeRosterGroup;
+    if (!active || active.members.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = active ? '暂无' : '名册为空';
+      section.appendChild(empty);
+    }
+    if (active) {
+      for (const unit of active.members) {
         const button = document.createElement('button');
         button.style.textAlign = 'left';
         button.dataset.config = unit.config;
@@ -8403,9 +8493,102 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
         });
         section.appendChild(button);
       }
-      box.appendChild(section);
     }
+    box.appendChild(section);
   }
+  // ---------------- 选中格子：列出这一格上的所有对象，可单独删除 ----------------
+  const OVERLAY_LABELS = { grass: '草', trees: '树', debris: '碎石', walls: '墙', filth: '污渍' };
+
+  function cellEntriesFor(cell) {
+    const entries = [];
+    const index = cell.y * doc.width + cell.x;
+    if (generated && generated.terrainNames && generated.terrainNames[index]) {
+      entries.push({
+        kind: '地基',
+        name: generated.terrainNames[index],
+        detail: '',
+        remove: () => { generated.terrainNames[index] = null; },
+      });
+    }
+    for (const prop of doc.props) {
+      if (cell.x >= prop.x && cell.x < prop.x + prop.item.w &&
+          cell.y >= prop.y && cell.y < prop.y + prop.item.h) {
+        entries.push({
+          kind: '家具',
+          name: prop.item.label || prop.item.id,
+          detail: prop.item.w + '×' + prop.item.h,
+          remove: () => doc.removeProp(prop),
+        });
+      }
+    }
+    for (const key of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+      if (generated && generated[key] && generated[key].cells && generated[key].cells.has(index)) {
+        entries.push({
+          kind: OVERLAY_LABELS[key],
+          name: OVERLAY_LABELS[key],
+          detail: '生成',
+          remove: () => { generated[key].cells.delete(index); },
+        });
+      }
+      if (hand[key] && hand[key].has(index)) {
+        entries.push({
+          kind: OVERLAY_LABELS[key],
+          name: OVERLAY_LABELS[key],
+          detail: '手绘',
+          remove: () => { hand[key].delete(index); },
+        });
+      }
+    }
+    return entries;
+  }
+
+  function renderCellObjects() {
+    const pick = document.getElementById('cellPick');
+    const box = document.getElementById('cellObjects');
+    if (!selectedCell) {
+      pick.textContent = '切到「选中」工具后点画布';
+      box.innerHTML = '';
+      return;
+    }
+    pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象）';
+    box.innerHTML = '';
+    if (cellObjects.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'obj-empty';
+      empty.textContent = '这一格没有可列出的对象';
+      box.appendChild(empty);
+      return;
+    }
+    cellObjects.forEach((entry, index) => {
+      const row = document.createElement('div');
+      row.className = 'obj-row';
+      row.dataset.kind = entry.kind;
+      const name = document.createElement('span');
+      name.className = 'obj-name';
+      name.textContent = entry.name + (entry.detail ? '（' + entry.detail + '）' : '');
+      const kind = document.createElement('span');
+      kind.className = 'obj-kind';
+      kind.textContent = entry.kind;
+      const remove = document.createElement('button');
+      remove.textContent = '删除';
+      remove.addEventListener('click', () => {
+        entry.remove();
+        refreshCellObjects();
+        draw();
+        say('已删除：' + entry.kind + ' ' + entry.name);
+      });
+      row.appendChild(name);
+      row.appendChild(kind);
+      row.appendChild(remove);
+      box.appendChild(row);
+    });
+  }
+
+  function refreshCellObjects() {
+    cellObjects = selectedCell ? cellEntriesFor(selectedCell) : [];
+    renderCellObjects();
+  }
+
   async function loadRosterLive() {
     try {
       const response = await fetch('../data/mapgen/unit_roster.json', { cache: 'no-store' });
@@ -8616,6 +8799,19 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     addWave: () => { const wave = doc.addWave(); currentWave = wave; refreshWaveSelect(); return wave; },
     getSpawnFaction: () => spawnFaction,
     getSpawnConfig: () => spawnConfig,
+    getUnitName: (config) => unitNameOf(config),
+    setToolByName: (name) => setTool(name),
+    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; refreshCellObjects(); draw(); },
+    getSelectedCell: () => selectedCell,
+    getCellObjects: () => cellObjects.map((entry) => ({ kind: entry.kind, name: entry.name, detail: entry.detail })),
+    deleteCellObject: (index) => {
+      const entry = cellObjects[index];
+      if (!entry) return false;
+      entry.remove();
+      refreshCellObjects();
+      draw();
+      return true;
+    },
     presets: () => MAP_PRESETS.map((item) => item.id),
     loadPreset: (id) => {
       const preset = MAP_PRESETS.find((item) => item.id === id);

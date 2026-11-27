@@ -496,38 +496,76 @@ check('第 1 波触发 start', levelWithWave.waves[0].trigger.type === 'start');
 check('第 1 波包含刚从编辑器放的敌人', levelWithWave.waves[0].units.some((u) => u.config === 'enemy_guerrilla'));
 
 
-// ---------------- 单位与出生格：六栏位 + 侧栏加宽 ----------------
-const rosterGroups = await evaluate([
+// ---------------- 单位与出生格：页签 + 滚动 + 中文名 ----------------
+const rosterTabsInfo = await evaluate([
   '(function () {',
-  '  var groups = {};',
-  '  for (var node of document.querySelectorAll("#roster .unit-group")) {',
-  '    groups[node.dataset.group] = Array.from(node.querySelectorAll("button")).map(function (b) { return b.dataset.config; });',
-  '  }',
+  '  var tabs = Array.from(document.querySelectorAll("#rosterTabs button"));',
+  '  var list = Array.from(document.querySelectorAll("#roster .unit-group button")).map(function (b) { return b.dataset.config; });',
+  '  var roster = document.getElementById("roster");',
+  '  var style = getComputedStyle(roster);',
   '  var right = document.getElementById("right");',
-  '  return { groups: groups, width: right.getBoundingClientRect().width };',
+  '  return { tabs: tabs.map(function (b) { return b.dataset.group; }), list: list,',
+  '    overflow: style.overflowY, maxHeight: style.maxHeight, width: right.getBoundingClientRect().width,',
+  '    name: window.__editor.getUnitName("alyosha") };',
   '})()',
 ].join('\n'));
-check('右侧栏加宽到 340 以上（实际 ' + Math.round(rosterGroups.width) + 'px）', rosterGroups.width >= 340);
-check('六个栏位都在（' + Object.keys(rosterGroups.groups).join(',') + '）',
-  Object.keys(rosterGroups.groups).length === 6);
-check('我方 NPC 栏含阿廖莎', (rosterGroups.groups['ally_npc'] || []).includes('alyosha'));
-check('我方角色栏 6 人（含薇斯纳/沃雅妮莎）', (rosterGroups.groups['ally'] || []).length === 6
-  && rosterGroups.groups['ally'].includes('vesna') && rosterGroups.groups['ally'].includes('vodyanitsa'));
-check('敌方 Normal 栏 2 人', (rosterGroups.groups['enemy_normal'] || []).length === 2);
-check('敌方 Elite 栏 2 人（队长/纵火者）', (rosterGroups.groups['enemy_elite'] || []).length === 2
-  && rosterGroups.groups['enemy_elite'].includes('enemy_captain') && rosterGroups.groups['enemy_elite'].includes('enemy_arsonist'));
-check('敌方 Inscribed 栏为空', (rosterGroups.groups['enemy_inscribed'] || []).length === 0);
-check('敌方 BOSS 栏为空', (rosterGroups.groups['enemy_boss'] || []).length === 0);
+check('单位模块有 6 个页签', rosterTabsInfo.tabs.length === 6);
+check('页签顺序（NPC/我方/Normal/Elite/Inscribed/BOSS）',
+  rosterTabsInfo.tabs.join(',') === 'ally_npc,ally,enemy_normal,enemy_elite,enemy_inscribed,enemy_boss');
+check('默认页签显示阿廖莎', rosterTabsInfo.list.includes('alyosha'));
+check('右侧栏宽度 ≥340（' + Math.round(rosterTabsInfo.width) + 'px）', rosterTabsInfo.width >= 340);
+check('名册内部有滚动条（overflow-y=' + rosterTabsInfo.overflow + '，max-height=' + rosterTabsInfo.maxHeight + '）',
+  rosterTabsInfo.overflow === 'auto' && rosterTabsInfo.maxHeight !== 'none');
+check('中文名查询正常（' + rosterTabsInfo.name + '）', rosterTabsInfo.name.indexOf('阿廖莎') >= 0);
 
-const groupClick = await evaluate([
+const tabSwitch = await evaluate([
+  '(function () {',
+  '  var tabs = Array.from(document.querySelectorAll("#rosterTabs button"));',
+  '  function click(group) { var b = tabs.find(function (x) { return x.dataset.group === group; }); if (b) b.click(); }',
+  '  function list() { return Array.from(document.querySelectorAll("#roster .unit-group button")).map(function (b) { return b.dataset.config; }); }',
+  '  click("ally");',
+  '  var ally = list();',
+  '  click("enemy_elite");',
+  '  var elite = list();',
+  '  click("enemy_inscribed");',
+  '  var inscribed = list();',
+  '  click("ally_npc");',
+  '  return { ally: ally, elite: elite, inscribed: inscribed };',
+  '})()',
+].join('\n'));
+check('我方页签 6 人（含薇斯纳/沃雅妮莎）', tabSwitch.ally.length === 6
+  && tabSwitch.ally.includes('vesna') && tabSwitch.ally.includes('vodyanitsa'));
+check('敌方 Elite 页签 2 人', tabSwitch.elite.length === 2
+  && tabSwitch.elite.includes('enemy_captain') && tabSwitch.elite.includes('enemy_arsonist'));
+check('敌方 Inscribed 页签为空', tabSwitch.inscribed.length === 0);
+
+// ---------------- 选中格子：列出地基/家具并单独删除 ----------------
+const cellInspect = await evaluate([
   '(function () {',
   '  var ed = window.__editor;',
-  '  var buttons = document.querySelectorAll("#roster .unit-group[data-group=\\"enemy_elite\\"] button");',
-  '  if (!buttons.length) return { ok: false };',
-  '  buttons[0].click();',
-  '  return { ok: true, config: ed.getSpawnConfig() };',
+  '  ed.setToolByName("select");',
+  '  ed.selectCell(10, 10);',
+  '  var before = ed.getCellObjects();',
+  '  var terrainIndex = before.findIndex(function (o) { return o.kind === "地基"; });',
+  '  var deletedTerrain = terrainIndex >= 0 ? ed.deleteCellObject(terrainIndex) : false;',
+  '  var after = ed.getCellObjects();',
+  '  var item = ed.TABS.find(function (t) { return t.id === "furniture"; }).items[0];',
+  '  ed.doc.addProp(item, 30, 30);',
+  '  ed.selectCell(30, 30);',
+  '  var withProp = ed.getCellObjects();',
+  '  var propIndex = withProp.findIndex(function (o) { return o.kind === "家具"; });',
+  '  var deletedProp = propIndex >= 0 ? ed.deleteCellObject(propIndex) : false;',
+  '  return { before: before.map(function (o) { return o.kind + ":" + o.name; }),',
+  '    deletedTerrain: deletedTerrain, afterTerrainCount: after.filter(function (o) { return o.kind === "地基"; }).length,',
+  '    withProp: withProp.map(function (o) { return o.kind + ":" + o.name; }), deletedProp: deletedProp };',
   '})()',
 ].join('\n'));
+check('选中格子能列出地基（' + JSON.stringify(cellInspect.before) + '）',
+  cellInspect.before.some(function (x) { return x.indexOf('地基:') === 0; }));
+check('删除地基后该格不再有地基', cellInspect.deletedTerrain && cellInspect.afterTerrainCount === 0);
+check('放家具后选中格子能列出家具（' + JSON.stringify(cellInspect.withProp) + '）',
+  cellInspect.withProp.some(function (x) { return x.indexOf('家具:') === 0; }));
+check('删除家具后列表恢复', cellInspect.deletedProp === true);
 
 
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
