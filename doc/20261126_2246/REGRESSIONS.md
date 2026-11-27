@@ -154,3 +154,12 @@
 | 阿廖莎没衣服 | preset 素材被按角色后缀找 _south.png | PawnSprite 按路径选后缀 + 染色断言 |
 | 立绘收起闪竖线 | 1px 边框在宽度趋 0 时渲染，且 visible 未复位 | 宽度 ≤2 隐藏 + 收起兜底 |
 | 单位分组错乱 | 名册阵营沿用了参考关卡的 ENEMY | 名册阵营只看 side_hint |
+
+---
+
+## 2026-11-26 深夜新增
+
+| 现象 | 根因 | 守卫 |
+|---|---|---|
+| 搬迁 attribute_set/volley_report 后 14 个套件红（组合技、监视、开火、场景流） | 全局类缓存仍指向旧路径，headless 先加载旧缓存 | 移动 class_name 脚本后先让编辑器 scan；架构守卫 + 流程对拍 |
+| systems/combat/volley_report.gd 引用 core 的 AttackResolver/UnitState | 报告格式化放错层 | 架构守卫（systems 不得引用 core）；volley_report 移回 core |

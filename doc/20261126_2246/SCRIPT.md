@@ -847,3 +847,20 @@ $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot
 | tools/sync_editor_roster.mjs | 工具 | data/units → 编辑器名册（含完整单位数据） |
 | tools/test_unit_skills.mjs | 工具 | 单位/技能契约守卫 |
 | tools/test_doc_integrity.mjs | 工具 | 文档完整性守卫 |
+
+---
+
+## 2026-11-26 深夜新增/搬迁
+
+| 文件 | 层 | 说明 |
+|---|---|---|
+| systems/assembly/scenario_reader.gd | systems | 战斗配置纯解释（grid_size/seed/cells/level1_override/as_id） |
+| systems/assembly/unit_config_reader.gd | systems | 单位配置纯解释（level1/2/3、装备、反应、小人段） |
+| systems/save/save_data.gd、save_store.gd | systems | 存档契约（原 core） |
+| systems/campaign/level_contract.gd、party_builder.gd、campaign_graph.gd、wave_director.gd | systems | 关卡/编队/流程图/波次（原 core） |
+| systems/map/map_data.gd | systems | 地图数据（原 core） |
+| systems/session/battle_request.gd、level_pick.gd | systems | 选关/战斗交接（原 core） |
+| systems/combat/attribute_set.gd | systems | 属性聚合（原 core） |
+| core/volley_report.gd | core | 开火日志格式化（原 systems/combat，依赖 core 类型） |
+| tools/flow_snapshot.gd | 工具 | 10 局 3v3 流程记录/对拍 |
+| tools/test_architecture.mjs | 工具 | 架构守卫 |

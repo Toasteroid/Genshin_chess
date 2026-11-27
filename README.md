@@ -17,7 +17,7 @@
   - **行动栈 + 插入点**：监视、借机攻击等「回合外行动」是独立模块，可以插到任何时刻，这是本作和 X-COM 最大的不同；
   - 简化 **Hediff**（状态效果）系统、士气（WILL）广播、倒地/撤离/永久死亡。
 
-规则细节全部文档化：`doc/战棋战斗机制.md`（原始设计）+ `doc/20261126_2246/`（当前阶段快照：规则 R-01~R-63、架构 A-01~A-92、约定、任务看板；大地图实测与编辑器见 `BIGMAP_REPORT.md`、`SCENE_MODEL.md`）。
+规则细节全部文档化：`doc/战棋战斗机制.md`（原始设计）+ `doc/20261126_2246/`（当前阶段快照：规则 R-01~R-65、架构 A-01~A-93、约定、任务看板；大地图实测与编辑器见 `BIGMAP_REPORT.md`、`SCENE_MODEL.md`）。
 
 大地图与地图编辑器另有专题文档：`doc/大地图部分专题/`（生成机制原始说明、`大地图开发任务清单.md`、`素材盘点.md`、`妖精村.md`（第一个带剧情与对话的大地图开工路线）、截图）。
 
@@ -76,21 +76,28 @@ ui  →  core  →  systems/*  →  shared
 
 | 模块 | 文件 | 行数 | 职责 |
 |---|---:|---:|---|
-| `scripts/shared/` | 6 | 423 | 零依赖叶子（含条件事实 / 上下文 / 素材声明） |
-| `scripts/systems/combat/` | 18 | 1,124 | 纯公式 + 武器/Hediff 数据 + 视线/探身 |
-| `scripts/systems/rng/` | 1 | 66 | 确定性随机流 |
-| `scripts/systems/conditions/` | 2 | 282 | 条件语言（校验 + 求值） |
-| `scripts/core/`（不含 ai） | 46 | 5,868 | 状态所有者 / 回合 / 行动栈 / 编排 / 寻路 / 存档 / 关卡 / 波次 |
-| `scripts/core/ai/` | 6 | 825 | 敌人 AI v1 + 走位换射击位 |
-| `scripts/ui/battle/` | 42 | 6,394 | 战斗界面（HUD/MapView/相机/信息栏） |
-| `scripts/ui/`（页面层） | 14 | 1,596 | 欢迎 / 首页 / 存档 / 设置 / 选关 / 选人 / 构件 |
-| **业务代码合计** | **135** | **16,578** | |
-| `tests/` | 75 | 14,086 | headless 断言套件 |
-| **合计** | **210** | **30,664** | |
-| `tools/`（不进游戏包） | 46 | 23,393 | 调参器 / 地图编辑器 / 生成算法 / 烘焙与预览脚本 |
+| `scripts/shared/` | 6 | 483 | 零依赖叶子（含条件事实 / 上下文 / 素材声明） |
+| `scripts/systems/combat/` | 18 | 1,455 | 纯公式 + 武器/Hediff 数据 + 视线/探身 + 属性聚合 |
+| `scripts/systems/rng/` | 1 | 82 | 确定性随机流 |
+| `scripts/systems/conditions/` | 2 | 301 | 条件语言（校验 + 求值） |
+| `scripts/systems/save/` | 2 | 279 | 存档契约（槽位 / 坏档拒绝） |
+| `scripts/systems/campaign/` | 4 | 623 | 关卡 / 编队 / 流程图 / 波次 |
+| `scripts/systems/map/` | 1 | 156 | 地图数据解析 |
+| `scripts/systems/session/` | 2 | 42 | 选关 / 战斗交接 |
+| `scripts/systems/assembly/` | 2 | 85 | 配置纯解释（场景 / 单位） |
+| `scripts/core/`（不含 ai） | 37 | 5,217 | 状态所有者 / 回合 / 行动栈 / 编排 / 寻路 |
+| `scripts/core/ai/` | 6 | 913 | 敌人 AI v1 + 走位换射击位 |
+| `scripts/ui/battle/` | 42 | 7,275 | 战斗界面（HUD/MapView/相机/信息栏） |
+| `scripts/ui/`（页面层） | 14 | 1,639 | 欢迎 / 首页 / 存档 / 设置 / 选关 / 选人 / 构件 |
+| **业务代码合计** | **137** | **18,550** | |
+| `tests/` | 76 | 14,990 | headless 断言套件 |
+| **合计** | **213** | **33,540** | |
+| `tools/`（不进游戏包） | 50 | 22,372 | 调参器 / 地图编辑器 / 生成算法 / 烘焙与预览脚本 |
 
-其他资产：**74 个测试套件 / 4,733 项断言**（并行 8 路约 16 秒）、**56 份 JSON 配置**、**9 个场景**、**2,471 张贴图**；
-另有地图编辑器与生成算法的 Node 测试：mapgen 92、editor_core 75、furniture_catalog 25、真浏览器 DOM 86、单位技能 56、文档完整性 24。
+其他资产：**75 个测试套件 / 4,750 项断言**（并行 8 路约 16 秒）、**56 份 JSON 配置**、**9 个场景**、**2,471 张贴图**；
+另有 Node 工具测试：mapgen 92、editor_core 75、furniture_catalog 25、真浏览器 DOM 86、单位技能 56、文档完整性 24、架构守卫 4、10 局 3v3 流程对拍 61。
+
+> 行数按 LF 全行（含空行）统计；2026-11-26 之前的 Get-Content 口径偏小，旧数字只作历史。
 第三方插件（`game/addons/` 下的 better-terrain、StyleboxFancy 等）另有 426 个脚本，不计入上表。
 
 ### 2.4 本地运行与测试
@@ -166,9 +173,10 @@ godot --headless --path game --quit-after 60
 
 **工程与文档**
 
-- 74 个 headless 测试套件 / 4,733 项断言，覆盖公式、棋盘、行动栈、AI、界面接线、时序、存档、关卡、编队、波次与流程图契约；
-- 规则与架构全部文档化：R-01~R-63（战斗规则与编辑器约定）、A-01~A-92（架构与模块边界）、约定与任务看板；
+- 75 个 headless 测试套件 / 4,750 项断言，覆盖公式、棋盘、行动栈、AI、界面接线、时序、存档、关卡、编队、波次与流程图契约；
+- 规则与架构全部文档化：R-01~R-65（战斗规则、编辑器约定、架构守卫）、A-01~A-93（架构与模块边界）、约定与任务看板；
 - 场景脚本做过一次技术债清理：1169 行的战斗场景拆成「6 个地图级通用组件 + 357 行的场景编排」，行为零变化（断言数不变）。
+- **core 精简**：契约/数据/装配解释下沉 systems（9 个模块 + 2 个读取器），架构守卫锁定依赖方向与粒度（systems 不引用 core、shared 零出边、core >400/>5000 告警、新文件必须有测试）；10 局 3v3 流程对拍证明行为不变（A-93）。
 
 **离线工具**
 
@@ -260,9 +268,14 @@ node game/tools/test_furniture_catalog.mjs
 # 真浏览器（Edge headless + CDP，86 项）
 node game/tools/test_map_editor_dom.mjs
 
-# 单位/技能契约、文档完整性
+# 单位/技能契约、文档完整性、架构守卫
 node game/tools/test_unit_skills.mjs
 node game/tools/test_doc_integrity.mjs
+node game/tools/test_architecture.mjs
+
+# 10 局 3v3 流程对拍（重构/搬迁前后）
+node game/tools/run_all_tests.ps1   # 先确保全量绿
+# godot --headless --path game -s res://tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 
 # 重新打包编辑器（改了模板/核心后必须）
 node game/tools/build_map_editor.mjs
@@ -322,7 +335,18 @@ Godot 全量      74 套件 / 4,733 断言绿（约 16s），主场景 smoke exi
 
 阶段快照：`doc/20261126_2246/`（11 份，含 A-92 收口数字与第 19 轮变更记录）。
 
-### 10.6 明天（2026-11-27）
+### 10.6 深夜追加：core 精简与架构守卫
+
+- **P1 搬迁**：9 个契约/数据模块下沉 `systems/save|campaign|map|session`（1,057 行离开 core）；
+- **P2 拆解释**：`systems/assembly/scenario_reader` / `unit_config_reader`；`attribute_set` 迁 `systems/combat`；
+  `volley_report` 移回 core（它依赖 `AttackResolver`/`UnitState`，留在 systems 会形成反向边）；
+- **P3 守卫** `node game/tools/test_architecture.mjs`：
+  systems 不得引用 core、core 不得引用 ui、shared 零出边、core 单文件 >400 行或总行数 >5000 告警、
+  新逻辑文件必须被 tests 引用；当前 4 项检查通过，3 条告警（attack_resolver 431 / unit_state 650 / 总 6,132）；
+- **对拍**：10 局 3v3（固定 seed）流程 SHA256、终态、AI 决策序列与重构前**完全一致**（61 项）；
+- **回滚点**：tag `pre-core-slim` + 分支 `rollback/pre-core-slim`。
+
+### 10.7 明天（2026-11-27）
 
 1. 手绘妖精村：载入底图 → 墙/门/家具 → 六栏位选敌人 → 分波次放出生格；
 2. 接 P4 波次适配器（真正生成单位、接视图、清空回传）与 WAVE3 过场；

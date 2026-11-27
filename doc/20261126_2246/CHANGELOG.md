@@ -1310,3 +1310,15 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 波次 | WaveDirector（start / wave_cleared / turn、幂等、防环）+ 编辑器波次添加器 |
 | 编辑器 | 载入底图预置、单位读 data/units、六栏位分类、盟友/敌人/第三方、导入修复 |
 | 测试 | Godot 74 套件 / 4,733 断言；mapgen 92 / editor_core 75 / furniture 25 / DOM 86 / 单位技能 56 / 文档 24 |
+
+---
+
+## 第 20 轮（2026-11-26 深夜）core 精简 + 架构守卫
+
+| 项 | 结果 |
+|---|---|
+| P1 | 9 个契约/数据模块下沉 systems（1,057 行离开 core） |
+| P2 | scenario_reader / unit_config_reader；attribute_set 迁 systems；volley_report 移回 core |
+| P3 | test_architecture：依赖方向 + shared 零出边 + 粒度告警 + 新文件必须有测试 |
+| 对拍 | 10 局 3v3 流程 61 项与基线完全一致 |
+| 测试 | 75 套件 / 4,750 断言；工具新增 flow_snapshot（10 局）与架构守卫 |

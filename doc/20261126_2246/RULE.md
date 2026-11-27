@@ -751,3 +751,5 @@ score = 能开火? move_fire_bonus
 | R-61 | 波次必须先真正生成单位再 mark_spawned，禁止先推进状态后刷怪 |
 | R-62 | 编辑器单位按六栏位分类（我方 NPC / 我方角色 / 敌方 Normal/Elite/Inscribed/BOSS），阵营由用户用工具栏决定，不预设 |
 | R-63 | 第三方（neutral/hostile）先写进地图数据，战斗引擎尚未消费；不得假装已生效 |
+| R-64 | 架构守卫：systems 不得引用 core、core 不得引用 ui、shared 零出边；core 单文件 >400 行或总行数 >5000 必须告警 |
+| R-65 | core/systems/shared 的新增或修改文件必须被 tests/*.gd 引用；移动带 class_name 的脚本后必须先让编辑器重新扫描再跑 headless 测试 |

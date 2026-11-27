@@ -1968,3 +1968,27 @@ DOM 测试新增断言「载入后地形非空（n>10000）」，78 项全绿；
 本日完成的契约：存档（A-76）、关卡 v2（A-77）、波次底层（A-89）、编辑器波次/阵营（A-88/A-89）、
 选人与立绘（A-78/A-84~A-87）、流程图扩展（A-83）、编辑器六栏位（A-91）。
 未接：波次适配器（真正生成单位）、WAVE3 过场、台词语气层。
+
+---
+
+### A-93 core 精简（P1 搬迁 + P2 拆解释 + P3 守卫）
+
+**P1 契约/数据下沉 systems**（9 文件 / 1,057 行）：`systems/save`（save_data / save_store）、`systems/campaign`（level_contract / party_builder / campaign_graph / wave_director）、`systems/map`（map_data）、`systems/session`（battle_request / level_pick）。
+
+**P2 拆「状态 + 解释」**：
+- `systems/assembly/scenario_reader.gd`：grid_size / seed / cells / level1_override / as_id；
+- `systems/assembly/unit_config_reader.gd`：level1/2/3、装备、反应、小人段；
+- `attribute_set` 迁 `systems/combat`；`volley_report` 从 systems 移回 core（它依赖 AttackResolver/UnitState，否则形成反向依赖）。
+
+**结果（按 LF 全行计数）**：core 46 文件 / 5,868 行 → **43 文件 / 6,132 行（含 core/ai 913）**；不含 ai 37 / 5,217。
+「行数变多」是因为旧文档用 Get-Content 统计偏小，见 CONVENTIONS 计数口径；文件数减少、解释层离开 core 是本次收益。
+
+**P3 守卫** `tools/test_architecture.mjs`：
+- systems 不得引用 core（路径或类名，扫描前剥离注释）；core 不得引用 ui；shared 零出边；
+- core 单文件 > 400 行 / 总行数 > 5000 → **告警**（当前 3 条：attack_resolver 431 / unit_state 650 / 总 6,132）；
+- 以 `architecture_baseline.txt`（581de47）为界，core/systems/shared 新文件或改动必须被 tests/*.gd 引用。
+守卫当前：检查 4 项，失败 0，告警 3。
+
+**行为等价**：10 局 3v3（seed 20261126 + i*97）流程 SHA256 / 终态 / AI 决策序列与重构前基线**完全一致**（61 项）；全量 75 套件 / 4,750 断言绿。
+
+**教训**：移动带 class_name 的脚本后，headless 测试前必须先让编辑器文件系统重新扫描，否则全局类缓存指向旧路径（本次曾导致 14 套件红）。

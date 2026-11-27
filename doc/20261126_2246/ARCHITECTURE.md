@@ -231,11 +231,11 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `scripts/systems/combat/` | 18 个文件 | 纯战斗公式 + 武器/Hediff 定义与状态 + 视线/可选中性/探身/开火诊断 |
 | `scripts/systems/rng/` | 1 个文件 | 可存档的确定性随机流 |
 | `scripts/systems/conditions/` | 2 个文件 | **条件语言**：规则语法校验 + 纯函数求值（A-04 的落地；见 §10） |
-| `scripts/core/` | 40 个战斗/契约文件 + 2 个既有文件（`display_settings` / `timeline_runner`），共 46 个 | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
+| `scripts/core/` | 35 个战斗/状态文件 + 2 个既有文件（`display_settings` / `timeline_runner`），共 37 个；`core/ai/` 单独 6 个 | 状态所有者、回合、行动栈、反应模块、编排、寻路、装配、蹲伏/协助撤退/悔棋 |
 | `scripts/core/ai/` | 6 个文件 | AI：权重 / 决策值对象 / 目标打分 / 落点评分 / 优先级 / 驱动器 |
 | `scripts/ui/` | 页面层 14 个 + `ui/battle/` **42 个** | 既有：欢迎页 / 首页 / 存档页 / 设置页；`ui/battle/`：战斗表现层（第三轮接入，见 §9）；其中 6 个是 TECH-01 拆出的**地图级通用组件**；`pawn_sprite.gd` 是 UI-17 的分层小人绘制器 |
 | ~~`scripts/inventory|itemization|tooltip|equipment|vendor/`~~ | **已移出工程** | 美术资源包自带的背包示例工程，2026-11-21 整体搬到 `_vendor/inventory_pack/`（不进 git、不进 `res://`），见 §7.2 |
-| `tests/` | 75 个文件 | headless 断言套件（74 套件 / 4,733 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
+| `tests/` | 76 个文件 | headless 断言套件（75 套件 / 4,750 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
 | `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
@@ -800,4 +800,11 @@ ui/battle/map_view.gd（7 图层）→ battle.tscn（MapRoot）
 - 编辑器（tools）：map_editor 单文件（底图预置、单位名册、六栏位、阵营、波次、导入导出）；
 - 依赖方向保持 ui → core → 数据；core 不引用 ui（WaveDirector 用信号解耦，适配器将来放 ui/battle）。
 
-新增计数：业务代码 135 文件 / 16,578 行；测试 75 / 14,086；工具 46 / 23,393。
+新增计数（LF 全行）：业务代码 137 文件 / 18,550 行；测试 76 / 14,990；工具 50 / 22,372。
+
+## 25. 2026-11-26 深夜 core 精简
+
+- 契约/数据下沉：`systems/save`、`systems/campaign`、`systems/map`、`systems/session`；
+- 装配解释下沉：`systems/assembly`（scenario_reader / unit_config_reader）；`attribute_set` 迁 `systems/combat`；
+- `volley_report` 移回 core（依赖 AttackResolver/UnitState，避免 systems→core 反向边）；
+- 守卫 `tools/test_architecture.mjs`：依赖方向 + shared 零出边 + core 粒度告警（>400 / >5000）+ 新文件必须有测试。
