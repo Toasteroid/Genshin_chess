@@ -24,6 +24,8 @@ var _unit_cells: Dictionary = {}
 var _doors: Dictionary = {}
 ## Vector2i -> int：关门时恢复的 CellKind
 var _door_closed_kinds: Dictionary = {}
+## Vector2i -> true：家具 footprint。占格用于「出生点不能刷在家具里」，不等于不可通行。
+var _prop_cells: Dictionary = {}
 
 ## 门开合状态变化（唯一所有者是 GridState；MapView / HUD 只订阅）
 signal door_state_changed(cell: Vector2i, is_open: bool)
@@ -87,6 +89,15 @@ func set_door_open(cell: Vector2i, is_open: bool) -> bool:
 	set_cell_kind(cell, CellKind.Type.OPEN if is_open else int(_door_closed_kinds[cell]))
 	door_state_changed.emit(cell, is_open)
 	return true
+
+
+func mark_prop(cell: Vector2i) -> void:
+	if is_inside(cell):
+		_prop_cells[cell] = true
+
+
+func is_prop(cell: Vector2i) -> bool:
+	return _prop_cells.has(cell)
 
 
 func door_cells() -> Array[Vector2i]:
@@ -195,6 +206,10 @@ func to_dict() -> Dictionary:
 		doors.append({"cell": [cell.x, cell.y], "open": bool(_doors[cell]),
 			"closed_kind": int(_door_closed_kinds[cell])})
 
+	var prop_cells: Array = []
+	for cell: Vector2i in _prop_cells.keys():
+		prop_cells.append([cell.x, cell.y])
+
 	var units: Array = []
 	for unit_id: int in _unit_cells.keys():
 		var cell: Vector2i = _unit_cells[unit_id] as Vector2i
@@ -203,6 +218,7 @@ func to_dict() -> Dictionary:
 	return {
 		"grid_size": [_grid_size.x, _grid_size.y],
 		"cells": cells,
+		"props": prop_cells,
 		"doors": doors,
 		"units": units,
 	}
@@ -215,6 +231,7 @@ func load_from_dict(data: Dictionary) -> bool:
 	var size: Array = data["grid_size"] as Array
 	_grid_size = Vector2i(int(size[0]), int(size[1]))
 	_cell_kinds.clear()
+	_prop_cells.clear()
 	_doors.clear()
 	_door_closed_kinds.clear()
 	_occupants.clear()
@@ -223,6 +240,11 @@ func load_from_dict(data: Dictionary) -> bool:
 	for entry: Dictionary in (data.get("cells", []) as Array):
 		var coords: Array = entry["cell"] as Array
 		_cell_kinds[Vector2i(int(coords[0]), int(coords[1]))] = int(entry["kind"])
+
+	for entry: Variant in (data.get("props", []) as Array):
+		var coords: Array = entry as Array
+		if coords.size() == 2:
+			_prop_cells[Vector2i(int(coords[0]), int(coords[1]))] = true
 
 	for entry: Dictionary in (data.get("doors", []) as Array):
 		var coords: Array = entry["cell"] as Array

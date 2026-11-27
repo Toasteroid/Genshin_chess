@@ -2455,3 +2455,14 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 - 新增 `test_map_props_doors.gd`：24 项（2×1 家具占格、门开关、寻路同步、8 邻、半透明、半掩体对角反例、图标 36）；
 - 场景测试：门边按钮出现 → 点击 → GridState 开门且 AP 不变；
 - Godot 全量 79 套件 / 4,835 断言；DOM 135；编辑器→Godot E2E PASS。
+
+---
+
+### A-122 P0-2 尾巴：逐素材语义校验 + 出生点占用检查
+
+- `MapLoader` 新增加载前语义校验：terrain/grass/trees/debris/walls/filth 的每个 palette 文件都必须能解析出声明；任何缺失/非法直接 `return null` + push_error，不再静默 OPEN。
+- 补了 `debris` 与 `filth` 的声明规则（之前没有，恰好被校验抓出来）。
+- 家具 footprint 逐格登记 `GridState._prop_cells`；`BattleScenario.adopt_grid` 发现出生点在家具 footprint 上时返回错误并说明坐标；`BattleScene` 遇到 `adopt_grid` 失败直接停止。
+- 旧地图（P0-1 之前）家具没有 kind/pieces：按半掩体兼容并 push_warning，不静默。
+
+验证：`test_map_props_doors` 27 项（含未声明地形拒绝、出生点被家具拒绝、门/寻路/图标）；`test_map_import` 36 项；全量 79 套件 / 4,838 断言；E2E PASS。

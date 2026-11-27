@@ -204,6 +204,10 @@ func adopt_grid(p_grid: GridState) -> bool:
 			errors.append("adopt_grid: 单位 %d 没有出生格" % unit.unit_id)
 			ok = false
 			continue
+		if grid.is_prop(cell):
+			errors.append("adopt_grid: 单位 %d 的出生点 %s 被家具占用" % [unit.unit_id, str(cell)])
+			ok = false
+			continue
 		if not grid.place_unit(unit.unit_id, cell):
 			errors.append("adopt_grid: 单位 %d 无法落在 %s" % [unit.unit_id, str(cell)])
 			ok = false

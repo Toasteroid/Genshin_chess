@@ -129,6 +129,22 @@
       "_why": "用户 2026-11-24：海洋不可通行，但不挡视线。"
     },
     {
+      "id": "filth",
+      "match": "res://assets/filth/*/*.png",
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": "single",
+      "_why": "污渍：纯装饰，不挡路、不提供掩体。"
+    },
+    {
+      "id": "debris",
+      "match": "res://assets/ui/debris/*.png",
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": "single",
+      "_why": "散乱碎石：单格装饰，不挡路、不提供掩体。"
+    },
+    {
       "id": "door_icons",
       "match": "res://assets/ui/wall/door_*.png",
       "category": "full_cover",

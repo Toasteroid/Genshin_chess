@@ -1637,3 +1637,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 技能 | 8 邻出现，0 AP 不结束回合 |
 | 表现 | 半透明门覆盖，寻路同步 |
 | 验证 | 79 套件 / 4,835；DOM 135；E2E PASS |
+
+---
+
+## 第 50 轮（2026-11-27）P0-2 尾巴
+
+| 项 | 结果 |
+|---|---|
+| 语义校验 | 逐 palette/家具 kind，缺失即拒绝加载 |
+| 出生点 | 家具 footprint 占用即 adopt_grid 失败 |
+| 声明 | 补 debris / filth |
+| 验证 | 79 / 4,838；E2E PASS |

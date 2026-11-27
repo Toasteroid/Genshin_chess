@@ -203,6 +203,7 @@ func _ready() -> void:
 	if not scenario.adopt_grid(grid):
 		push_error("BattleScene: 出生格不合法 %s" % str(scenario.errors))
 		return
+		return
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
 

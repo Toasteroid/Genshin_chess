@@ -19,6 +19,7 @@ func _initialize() -> void:
 	var grid: GridState = MapLoader.load_grid(data)
 	_check("MapLoader 出 GridState", grid != null)
 	if grid != null:
+		_check("家具 footprint 被登记为占用", grid.is_prop(Vector2i(2, 2)) and grid.is_prop(Vector2i(3, 2)))
 		_check("家具 2×1 两格都是半掩体",
 			grid.get_cell_kind(Vector2i(2, 2)) == CellKind.Type.PASSABLE_COVER
 			and grid.get_cell_kind(Vector2i(3, 2)) == CellKind.Type.PASSABLE_COVER)
@@ -62,6 +63,26 @@ func _initialize() -> void:
 		close_action.step()
 		_check("DoorAction 再按关门", not grid.is_door_open(Vector2i(5, 5)))
 		_check("关门后寻路恢复不可走", pathfinder.is_cell_solid(Vector2i(5, 5)))
+
+	# 未声明素材必须拒绝加载，不能静默 OPEN
+	var bad_data: MapData = MapData.from_dict({
+		"id": "bad_asset", "version": 1, "schema_version": 2, "size": [20, 20],
+		"palette": {"terrain": ["no_such_tile"]},
+		"layers": {"terrain": [[[400, 0]]]},
+	})
+	_check("未声明地形让 MapLoader 失败", MapLoader.load_grid(bad_data) == null)
+
+	# 出生点被家具占用时必须报错（adopt_grid）
+	var balance: CombatBalance = CombatBalance.load_from()
+	var registry: WeaponRegistry = WeaponRegistry.new()
+	registry.load_all()
+	var scenario: BattleScenario = BattleScenario.from_dict({
+		"id": "spawn_blocked", "grid_size": [20, 20], "seed": 1,
+		"units": [{"unit_id": 1, "config": "alyosha", "side": "PLAYER",
+			"cell": [2, 2], "main_weapon": "sniper_01"}],
+	}, balance, registry)
+	var adopted: bool = scenario.adopt_grid(grid)
+	_check("出生点在家具上被拒绝", not adopted and str(scenario.errors).contains("被家具占用"))
 
 	# 半掩体只认 4 邻；对角贴不算
 	var cover_grid: GridState = GridState.new()

@@ -22,6 +22,11 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 		push_error("MapLoader: 地图数据有 %d 个问题：%s" % [data.errors.size(), ", ".join(data.errors)])
 		return null
 	var table: Dictionary = decl_table if not decl_table.is_empty() else AssetDeclarations.load_table()
+	var semantic_errors: Array[String] = _validate_semantics(data, table)
+	if not semantic_errors.is_empty():
+		for message: String in semantic_errors:
+			push_error("MapLoader: " + message)
+		return null
 	var terrain: PackedInt32Array = data.decode_layer("terrain")
 	if terrain.is_empty():
 		push_error("MapLoader: terrain 层解码失败：%s" % ", ".join(data.errors))
@@ -71,10 +76,19 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 				grid.set_cell_kind(cell, wall_kinds[value])
 
 	# 家具：footprint + kind（P0-1 导出，P0-2 进入 GridState）
+	var prop_errors: int = 0
 	for entry: Dictionary in data.props:
-		var kind: int = CellKind.from_name(str(entry.get("kind", "")))
+		var kind_name: String = str(entry.get("kind", ""))
+		if kind_name.is_empty():
+			kind_name = _infer_prop_kind(entry, table)
+		if kind_name.is_empty():
+			# 旧地图（P0-1 之前）没有 kind/pieces：保留兼容，但必须留下日志
+			push_warning("MapLoader: 旧地图家具缺少 kind/pieces，按半掩体兼容：%s" % str(entry.get("item", "")))
+			kind_name = "PASSABLE_COVER"
+		var kind: int = CellKind.from_name(kind_name)
 		if kind < 0:
-			push_error("MapLoader: 家具 kind 非法：%s（%s）" % [str(entry.get("item", "")), str(entry.get("kind", ""))])
+			push_error("MapLoader: 家具 kind 非法：%s（%s）" % [str(entry.get("item", "")), kind_name])
+			prop_errors += 1
 			continue
 		if kind == CellKind.Type.OPEN:
 			continue
@@ -84,6 +98,7 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 		for dy: int in h:
 			for dx: int in w:
 				var prop_cell: Vector2i = origin + Vector2i(dx, dy)
+				grid.mark_prop(prop_cell)
 				if not grid.is_inside(prop_cell):
 					push_error("MapLoader: 家具越界：%s @ %s" % [str(entry.get("item", "")), str(prop_cell)])
 					continue
@@ -91,8 +106,54 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 				if existing != CellKind.Type.OPEN and existing != kind:
 					push_warning("MapLoader: 家具覆盖已有格子语义 %s：现有 %d，家具 %d" % [str(prop_cell), existing, kind])
 				grid.set_cell_kind(prop_cell, _stricter_kind(existing, kind))
+	if prop_errors > 0:
+		return null
 	# 污渍：纯装饰，不改变格子语义（OPEN），只由 MapView 画出来
 	return grid
+
+
+## 旧地图没有 props.kind：用第一片贴图去声明表反推（新地图会直接带 kind）。
+static func _infer_prop_kind(entry: Dictionary, table: Dictionary) -> String:
+	var pieces: Variant = entry.get("pieces", [])
+	if not (pieces is Array) or (pieces as Array).is_empty():
+		return ""
+	var first: Dictionary = (pieces as Array)[0] as Dictionary
+	var file: String = str(first.get("file", ""))
+	if file.is_empty():
+		return ""
+	var path: String = file if file.begins_with("res://") else ("res://" + file)
+	var texture: Texture2D = load(path) as Texture2D
+	if texture == null:
+		return ""
+	var decl: Dictionary = AssetDeclarations.resolve(table, path, Vector2i(texture.get_width(), texture.get_height()))
+	return str(decl.get("kind", ""))
+
+
+## 逐素材语义校验：任何一层有认不出/非法声明的贴图，都不允许加载（不静默 OPEN）。
+static func _validate_semantics(data: MapData, table: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	if table.is_empty():
+		errors.append("声明表为空")
+		return errors
+	for layer: String in ["terrain", "grass", "trees", "debris", "walls", "filth"]:
+		if not data.has_layer(layer):
+			continue
+		for entry: String in data.palette_of(layer):
+			var path: String = entry if entry.begins_with("res://") else ("res://assets/tiles/%s.png" % entry)
+			var texture: Texture2D = load(path) as Texture2D
+			if texture == null:
+				errors.append("层 %s 贴图不存在：%s" % [layer, path])
+				continue
+			var decl: Dictionary = AssetDeclarations.resolve(table, path, Vector2i(texture.get_width(), texture.get_height()))
+			if decl.is_empty() or not str(decl.get("error", "")).is_empty():
+				errors.append("层 %s 素材未声明/声明非法：%s（%s）" % [layer, path, str(decl.get("error", "未命中"))])
+	for prop: Dictionary in data.props:
+		var kind_name: String = str(prop.get("kind", ""))
+		if not kind_name.is_empty() and CellKind.from_name(kind_name) < 0:
+			errors.append("家具 kind 非法：%s（%s）" % [str(prop.get("item", "")), kind_name])
+		if int(prop.get("w", 1)) <= 0 or int(prop.get("h", 1)) <= 0:
+			errors.append("家具 footprint 非法：%s" % str(prop.get("item", "")))
+	return errors
 
 
 ## 两个格子语义重叠时保留更严格的一个（阻挡 > 半掩体 > 空地）。
