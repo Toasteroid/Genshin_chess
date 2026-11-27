@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27e');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27f');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -800,14 +800,16 @@ const tintPanel = await evaluate([
   '  var buttons = Array.from(document.querySelectorAll("#tintSwatches button"));',
   '  var lum = function (hex) { var n = parseInt(hex.slice(1), 16); return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };',
   '  var columns = [];',
-  '  for (var c = 0; c < 5; c++) columns.push(lum(buttons[c].dataset.color) > lum(buttons[c + 15].dataset.color));',
+  '  for (var c = 0; c < 10; c++) columns.push(lum(buttons[c].dataset.color) > lum(buttons[c + 40].dataset.color));',
   '  return { shown: shown, hidden: hidden, presets: buttons.length, columns: columns,',
-  '    grid: getComputedStyle(document.getElementById("tintSwatches")).gridTemplateColumns.split(" ").length };',
+  '    grid: getComputedStyle(document.getElementById("tintSwatches")).gridTemplateColumns.split(" ").length,',
+  '    standard: buttons.slice(50).map(function (b) { return b.dataset.color; }) };',
   '})()',
 ].join('\n'));
-check('墙/门/家具页签显示染色模块，20 色五列（' + JSON.stringify(tintPanel) + '）',
-  tintPanel.shown === true && tintPanel.hidden === true && tintPanel.presets === 20
-  && tintPanel.grid === 5 && tintPanel.columns.every(Boolean));
+check('墙/门/家具页签显示 Excel 10×6 调色板（' + JSON.stringify(tintPanel) + '）',
+  tintPanel.shown === true && tintPanel.hidden === true && tintPanel.presets === 60
+  && tintPanel.grid === 10 && tintPanel.columns.every(Boolean)
+  && tintPanel.standard.includes('#c00000') && tintPanel.standard.includes('#7030a0'));
 
 const tintWall = await evaluate([
   '(function () {',

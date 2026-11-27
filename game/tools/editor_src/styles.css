@@ -83,6 +83,6 @@
 .series-items { padding: 4px 0 0 10px; }
 .region-clear { width: 100%; margin-top: 8px; border-color: #ff6b6b; color: #ffd7d7; }
 
-#tintSwatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0; }
-#tintSwatches button { width: 100%; aspect-ratio: 1; border-radius: 4px; padding: 0; border: 1px solid #2e3746; }
+#tintSwatches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; margin: 4px 0; }
+#tintSwatches button { width: 100%; aspect-ratio: 1; border-radius: 3px; padding: 0; border: 1px solid #2e3746; }
 #tintSwatches button.on { outline: 2px solid #4aa3ff; }
