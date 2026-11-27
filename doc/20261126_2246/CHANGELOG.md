@@ -1603,3 +1603,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | BattleScenario | 同一文件读单位 |
 | LevelContract | 无 map 时自身即地图 |
 | 守卫 | test_merged_level 12 项；全量 77 / 4,784 |
+
+---
+
+## 第 47 轮（2026-11-27）真端到端测试
+
+| 段 | 结果 |
+|---|---|
+| 浏览器 | 真按钮导出 Blob |
+| Godot | MapData/MapLoader/MapView/BattleScenario/LevelContract |
+| 守卫 | E2E 17 项；全量 78 / 4,801 |

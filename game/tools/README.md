@@ -24,6 +24,7 @@ node game/tools/tests/test_mapgen.mjs
 node game/tools/tests/test_editor_core.mjs
 node game/tools/tests/test_editor_render.mjs
 node game/tools/tests/test_map_editor_dom.mjs
+node game/tools/tests/test_editor_godot_e2e.mjs   # 真导出 → Godot 全链路
 node game/tools/sync/sync_editor_assets.mjs
 godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 ```

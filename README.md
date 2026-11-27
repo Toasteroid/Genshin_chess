@@ -97,7 +97,7 @@ ui  →  core  →  systems/*  →  shared
 | **合计** | **213** | **33,540** | |
 | `tools/`（不进游戏包） | 56 | 18,331 | 调参器 / 地图编辑器 / 生成算法 / 烘焙与预览脚本 |
 
-其他资产：**75 个测试套件 / 4,750 项断言**（并行 8 路约 16 秒）、**56 份 JSON 配置**、**9 个场景**、**2,471 张贴图**；
+其他资产：**78 个测试套件 / 4,801 项断言**（并行 8 路约 16 秒）、**56 份 JSON 配置**、**9 个场景**、**2,471 张贴图**；
 另有 Node 工具测试：mapgen 102、editor_core 75、editor_render 10、furniture_catalog 25、真浏览器 DOM 132、单位技能 56、文档完整性 24、架构守卫 4、10 局 3v3 流程对拍 61。
 
 > 行数按 LF 全行（含空行）统计；2026-11-26 之前的 Get-Content 口径偏小，旧数字只作历史。
@@ -178,7 +178,7 @@ godot --headless --path game --quit-after 60
 
 **工程与文档**
 
-- 75 个 headless 测试套件 / 4,750 项断言，覆盖公式、棋盘、行动栈、AI、界面接线、时序、存档、关卡、编队、波次与流程图契约；
+- 78 个 headless 测试套件 / 4,801 项断言，覆盖公式、棋盘、行动栈、AI、界面接线、时序、存档、关卡、编队、波次与流程图契约；
 - 规则与架构全部文档化：R-01~R-65（战斗规则、编辑器约定、架构守卫）、A-01~A-93（架构与模块边界）、约定与任务看板；
 - 场景脚本做过一次技术债清理：1169 行的战斗场景拆成「6 个地图级通用组件 + 357 行的场景编排」，行为零变化（断言数不变）。
 - **core 精简**：契约/数据/装配解释下沉 systems（9 个模块 + 2 个读取器），架构守卫锁定依赖方向与粒度（systems 不引用 core、shared 零出边、core >400/>5000 告警、新文件必须有测试）；10 局 3v3 流程对拍证明行为不变（A-93）。
@@ -270,8 +270,9 @@ node game/tools/tests/test_mapgen.mjs
 node game/tools/tests/test_editor_core.mjs
 node game/tools/tests/test_furniture_catalog.mjs
 
-# 真浏览器（Edge headless + CDP，86 项）
+# 真浏览器（Edge headless + CDP，132 项）
 node game/tools/tests/test_map_editor_dom.mjs
+node game/tools/tests/test_editor_godot_e2e.mjs   # 浏览器真实导出 → Godot 全链路
 
 # 单位/技能契约、文档完整性、架构守卫
 node game/tools/tests/test_unit_skills.mjs

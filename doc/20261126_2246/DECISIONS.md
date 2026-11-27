@@ -2398,3 +2398,19 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 
 守卫：`test_merged_level.gd` 读取编辑器真实导出的 `tests/fixtures/merged_level.json`，12 项：MapData 尺寸/地形、BattleScenario 尺寸/单位、LevelContract 自身地图/单位。
 全量 77 套件 / 4,784 断言。
+
+---
+
+### A-119 真正的编辑器→Godot 端到端（纠正“猜测试”）
+
+之前 `test_merged_level` 用的是**手工生成后提交**的 fixture，只证明解析，不证明「编辑器真实导出按钮 → Godot 全链路」。
+
+现在 `game/tools/tests/test_editor_godot_e2e.mjs`：
+1. 真 Edge + CDP 打开编辑器，刷地面/墙/家具/染色/出生点；
+2. **点击真实「导出单文件 JSON」按钮**，拦截 Blob 取出文本；
+3. 写成 `game/tests/fixtures/e2e_export.json`；
+4. 调 Godot 跑 `test_e2e_export.gd`：MapData → MapLoader → MapView(墙/染色/家具覆盖) → BattleScenario(开打) → LevelContract(自身地图)。
+
+这条测试第一次跑就抓到两个“我以为对”的问题：E2E 里没把 activeItem 切成墙（墙没画出来）、BattleSession 没有 `is_ended()` 而是 `is_over()`。
+
+结果：E2E 17 项 + Godot 全量 78 套件 / 4,801 断言全绿。

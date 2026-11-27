@@ -1,0 +1,59 @@
+extends SceneTree
+## 端到端：编辑器真实导出的单文件 JSON → Godot MapData / MapLoader / MapView / BattleScenario / LevelContract。
+## fixture 由 game/tools/tests/test_editor_godot_e2e.mjs 在每次运行时重新生成，不是手写/陈旧快照。
+const FIXTURE: String = "res://tests/fixtures/e2e_export.json"
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 编辑器导出 → Godot 全链路 ===")
+	var data: MapData = MapData.from_json(FIXTURE)
+	_check("MapData 干净（%s）" % str(data.errors), data.is_clean())
+	_check("尺寸 60×40", data.width == 60 and data.height == 40)
+	_check("有地形/墙层", data.has_layer("terrain") and data.has_layer("walls"))
+
+	var grid: GridState = MapLoader.load_grid(data)
+	_check("MapLoader 出 GridState", grid != null)
+	if grid != null:
+		_check("GridState 尺寸 60×40", grid.get_grid_size() == Vector2i(60, 40))
+
+	var view: MapView = MapView.new()
+	get_root().add_child(view)
+	_check("MapView build 成功（%s）" % str(view.errors), view.build(data))
+	_check("MapView 画出墙格（20,20）", view.walls_layer.get_used_cells().has(Vector2i(20, 20)))
+	var tints: Node = view.get_node_or_null("WallTints")
+	var props: Node = view.get_node_or_null("Props")
+	_check("墙染色层 1 块", tints != null and tints.get_child_count() == 1)
+	_check("家具层有原图+染色覆盖（%d）" % (props.get_child_count() if props != null else -1),
+		props != null and props.get_child_count() == 2)
+
+	var balance: CombatBalance = CombatBalance.load_from()
+	var registry: WeaponRegistry = WeaponRegistry.new()
+	_check("武器表加载", registry.load_all())
+	var scenario: BattleScenario = BattleScenario.from_json(FIXTURE, balance, registry)
+	_check("BattleScenario 无装配错误（%s）" % str(scenario.errors), not scenario.has_errors())
+	_check("BattleScenario 尺寸 60×40", scenario.grid.get_grid_size() == Vector2i(60, 40))
+	_check("BattleScenario 1 个单位", scenario.units.size() == 1)
+	if not scenario.has_errors():
+		var session: BattleSession = scenario.make_session()
+		_check("BattleScenario 能开打（未结束）", session != null and not session.is_over())
+
+	var contract: LevelContract = LevelContract.new()
+	_check("LevelContract 读同一文件", contract.load_from_file(FIXTURE))
+	_check("LevelContract 自身当地图", contract.map_res == FIXTURE)
+	_check("LevelContract 尺寸/单位", contract.grid_size == Vector2i(60, 40) and contract.units.size() == 1)
+
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  [FAIL] " + label)
