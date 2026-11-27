@@ -31,9 +31,9 @@ export const BIOME_TILES = {
 
 // Q-5 默认密度（编辑器可覆盖）
 export const DEFAULT_DENSITY = {
-  grass: { forest: 0.35, jungle: 0.22, grassland: 0.20, snow: 0.04, ruins: 0.01 },
-  trees: { forest: 0.18, jungle: 0.10, grassland: 0.10, snow: 0.01 },
-  debris: { forest: 0.02, jungle: 0.06, grassland: 0.05, snow: 0.03, desert: 0.15, ruins: 0.18 },
+  grass: { forest: 0.1167, jungle: 0.0733, grassland: 0.0667, snow: 0.0133, ruins: 0.0033 },
+  trees: { forest: 0.06, jungle: 0.0333, grassland: 0.0333, snow: 0.0033 },
+  debris: { forest: 0.0067, jungle: 0.02, grassland: 0.0167, snow: 0.01, desert: 0.05, ruins: 0.06 },
 };
 
 // ---------------------------------------------------------------- 4.5 物种表（文档 §2/§3/§4）
@@ -62,6 +62,22 @@ const DEBRIS_SPECIES = {
   default: ['res://assets/ui/debris/debrisstone_a.png', 'res://assets/ui/debris/debrisstone_b.png',
     'res://assets/ui/debris/debrisstone_c.png'],
 };
+
+// 一簇草统一一个物种（同物种变体随机）
+function assignSpeciesByCluster(clusters, cells, biomeAt, pools, seed) {
+  const rng = createRng(seed);
+  const species = new Map();
+  for (const cluster of clusters) {
+    const alive = cluster.filter((i) => cells.has(i));
+    if (alive.length === 0) continue;
+    const pool = pools[biomeAt(alive[0])] || pools.default || [];
+    if (pool.length === 0) continue;
+    let file = pool[Math.floor(rng() * pool.length)];
+    if (!file.startsWith('res://')) file = file.startsWith('assets/') ? ('res://' + file) : (PLANT + file);
+    for (const i of alive) species.set(i, file);
+  }
+  return species;
+}
 
 // 给每个落点分配一个具体贴图（同物种变体随机）
 function assignSpecies(cells, biomeAt, pools, seed) {
@@ -849,7 +865,7 @@ export function scatterSingle(width, height, label, regionBiomes, allowedBiomes,
       if (rng() < d) out.add(y * width + x);
     }
   }
-  return { cells: out, clusterSizes: [] };
+  return { cells: out, clusterSizes: [], clusters: [] };
 }
 
 export function scatterCluster(width, height, label, regionBiomes, allowedBiomes, density, seed, opts = {}) {
@@ -857,6 +873,7 @@ export function scatterCluster(width, height, label, regionBiomes, allowedBiomes
   const rng = createRng(seed);
   const out = new Set();
   const clusterSizes = [];   // 每个**创建出来的**簇的格数（测试用它断言 3~7）
+  const clusters = [];       // 每个簇的格下标（给「一簇草统一物种」用）
   const allowed = new Set(allowedBiomes);
   const candidates = new Map(); // biome -> cells
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -913,10 +930,11 @@ export function scatterCluster(width, height, label, regionBiomes, allowedBiomes
       } else {
         made++;
         clusterSizes.push(cluster.length);
+        clusters.push(cluster.slice());
       }
     }
   }
-  return { cells: out, clusterSizes };
+  return { cells: out, clusterSizes, clusters };
 }
 
 // 把没有地形名的格子按 4 邻域逐圈补齐（区域抖动留下的孤立小格）
@@ -1046,8 +1064,14 @@ export function generateMap(spec) {
   for (const layer of [grass, trees, debris]) {
     for (const i of [...layer.cells]) if (waterMask.cells[i] >= 0) layer.cells.delete(i);
   }
+  // 同一格只生成 1 个物件：树 > 碎石 > 草（优先级固定，保证确定性）
+  for (const i of trees.cells) {
+    debris.cells.delete(i);
+    grass.cells.delete(i);
+  }
+  for (const i of debris.cells) grass.cells.delete(i);
   const biomeAt = (i) => regionBiomes[label.cells[i]];
-  grass.species = assignSpecies(grass.cells, biomeAt, GRASS_SPECIES, seed + 700);
+  grass.species = assignSpeciesByCluster(grass.clusters, grass.cells, biomeAt, GRASS_SPECIES, seed + 700);
   trees.species = assignSpecies(trees.cells, biomeAt, TREE_SPECIES, seed + 710);
   debris.species = assignSpecies(debris.cells, () => 'default', DEBRIS_SPECIES, seed + 720);
   // 注意：grass/trees/debris 现在是 { cells, clusterSizes }

@@ -167,7 +167,7 @@ section('散布：簇 3~7 / 只放在允许的预置 / 密度序');
   const forestTrees = countBiome(label, biomes, trees.cells, 'forest');
   const forestArea = treeArea('forest');
   const ratio = forestTrees / forestArea;
-  check('森林树密度接近设定值 0.18（实际 ' + ratio.toFixed(3) + '）', Math.abs(ratio - 0.18) < 0.04);
+  check('森林树密度接近设定值 0.06（实际 ' + ratio.toFixed(3) + '）', Math.abs(ratio - 0.06) < 0.02);
   check('树不会种在沙漠', [...trees.cells].every((i) => biomes[label.cells[i]] !== 'desert'));
 
   const debris = scatterCluster(W, H, label, biomes, ['desert'], DEFAULTS.densities.debris, 24);
@@ -560,6 +560,17 @@ section('植被物种（文档 §2/§3/§4）');
   check('草有多个物种（' + new Set(map.grass.species.values()).size + ' 种）', new Set(map.grass.species.values()).size > 1);
   check('树有多个物种（' + new Set(map.trees.species.values()).size + ' 种）', new Set(map.trees.species.values()).size > 1);
   check('碎石只用 3 种形态', new Set(map.debris.species.values()).size <= 3);
+
+  let overlap = 0;
+  for (const i of map.trees.cells) if (map.grass.cells.has(i) || map.debris.cells.has(i)) overlap++;
+  for (const i of map.debris.cells) if (map.grass.cells.has(i)) overlap++;
+  check('同一格只有 1 个物件（重叠 ' + overlap + ' 格）', overlap === 0);
+  let clusterMismatch = 0;
+  for (const cluster of map.grass.clusters) {
+    const files = new Set(cluster.filter((i) => map.grass.cells.has(i)).map((i) => map.grass.species.get(i)));
+    if (files.size > 1) clusterMismatch++;
+  }
+  check('同一簇草统一一个物种（不统一 ' + clusterMismatch + ' 簇）', clusterMismatch === 0);
 
   const exported = exportMap(map, { id: 'species' });
   check('导出草 palette 多种（' + exported.palette.grass.length + '）', exported.palette.grass.length > 1);

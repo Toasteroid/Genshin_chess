@@ -2227,3 +2227,18 @@ DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
 | 碎石 | 全部 biome 3 种形态；密度 沙漠/废墟最高，森林最低 | |
 
 **守卫**：test_mapgen 100 项（新增 8 项：白名单、多个物种、palette 多物种、逐格还原）；DOM 110 项；editor_render 11 项。截图 `editor_generated_species.png`。
+
+---
+
+### A-107 生成密度 1/3、同一簇同物种、同格互斥
+
+**密度**：`DEFAULT_DENSITY` 全部 ×1/3：
+- 草 forest 0.1167 / jungle 0.0733 / grassland 0.0667 / snow 0.0133 / ruins 0.0033；
+- 树 forest 0.06 / jungle 0.0333 / grassland 0.0333 / snow 0.0033；
+- 碎石 forest 0.0067 / jungle 0.02 / grassland 0.0167 / snow 0.01 / desert 0.05 / ruins 0.06。
+
+**一簇草统一物种**：`scatterCluster` 返回 `clusters`（每簇的格下标），草按簇抽一次物种、整簇共用；树的单格散布仍逐格抽。
+
+**同格互斥**：树 > 碎石 > 草，固定优先级去重后，任意一格最多一个物件；物种在去重之后分配。
+
+**守卫**：mapgen 102 项（新增：重叠 0 格、每簇草物种统一；树密度 0.06）；DOM 110 项。截图 `editor_generated_species.png`。
