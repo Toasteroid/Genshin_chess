@@ -480,13 +480,13 @@ const wavePlaced = await evaluate([
   '  var ed = window.__editor;',
   '  ed.setSpawnFaction("enemy");',
   '  ed.setWave(1);',
-  '  ed.setSpawnConfig("enemy_guerrilla");',
+  '  ed.setSpawnConfig("fatui_guerrilla");',
   '  var canvas = document.getElementById("canvas");',
   '  var r = canvas.getBoundingClientRect();',
   '  var px = r.left + (8 * 32 + 16), py = r.top + (8 * 32 + 16);',
   '  canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: px, clientY: py }));',
   '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: px, clientY: py }));',
-  '  var placed = ed.getSpawns().find(function (s) { return s.config === "enemy_guerrilla"; });',
+  '  var placed = ed.getSpawns().find(function (s) { return s.config === "fatui_guerrilla"; });',
   '  return { wave: placed ? placed.wave : -1, count: ed.getWaveCount(), spawns: ed.getSpawns(), cfg: ed.doc.width };',
   '})()',
 ].join('\n'));
@@ -494,7 +494,7 @@ check('放在第 1 波的出生格带 wave=1（' + JSON.stringify(wavePlaced) + 
 const levelWithWave = JSON.parse(await evaluate('window.__editor.exportLevelJson()'));
 check('导出关卡带 waves', Array.isArray(levelWithWave.waves) && levelWithWave.waves.length === 1);
 check('第 1 波触发 start', levelWithWave.waves[0].trigger.type === 'start');
-check('第 1 波包含刚从编辑器放的敌人', levelWithWave.waves[0].units.some((u) => u.config === 'enemy_guerrilla'));
+check('第 1 波包含刚从编辑器放的敌人', levelWithWave.waves[0].units.some((u) => u.config === 'fatui_guerrilla'));
 
 
 // ---------------- 单位与出生格：页签 + 滚动 + 中文名 ----------------
@@ -537,7 +537,7 @@ const tabSwitch = await evaluate([
 check('我方页签 6 人（含薇斯纳/沃雅妮莎）', tabSwitch.ally.length === 6
   && tabSwitch.ally.includes('vesna') && tabSwitch.ally.includes('vodyanitsa'));
 check('敌方 Elite 页签 2 人', tabSwitch.elite.length === 2
-  && tabSwitch.elite.includes('enemy_captain') && tabSwitch.elite.includes('enemy_arsonist'));
+  && tabSwitch.elite.includes('fatui_7thguard_captain') && tabSwitch.elite.includes('fatui_7thguard_arsonist'));
 check('敌方 Inscribed 页签为空', tabSwitch.inscribed.length === 0);
 
 // ---------------- 多格家具分片绘制（不是每片拉伸到整件尺寸） ----------------
@@ -616,7 +616,7 @@ const levelRoundtrip = await evaluate([
   '  ed.doc.addWave();',
   '  ed.doc.addSpawn("layla", "PLAYER", 5, 5, "ally", 0);',
   '  ed.doc.addSpawn("vesna", "PLAYER", 7, 5, "ally", 0);',
-  '  ed.doc.addSpawn("enemy_guerrilla", "ENEMY", 9, 5, "enemy", 1);',
+  '  ed.doc.addSpawn("fatui_guerrilla", "ENEMY", 9, 5, "enemy", 1);',
   '  var level = ed.doc.exportLevel("probe_level", ed.roster);',
   '  var result = ed.importMapJson(level);',
   '  return { ok: result.ok, kind: result.kind, units: result.units, waves: result.waves,',
@@ -709,7 +709,7 @@ const levelResize = await evaluate([
   '  var wallTab = ed.TABS.find(function (t) { return t.id === "wall"; });',
   '  ed.setTab("wall"); ed.setToolByName("paint"); ed.setActiveItem(wallTab.items[0].id); ed.paintCells(5, 5);',
   '  var result = ed.importMapJson({ grid_size: [115, 90], units: [{',
-  '    config: "enemy_guerrilla", side: "ENEMY", faction: "enemy", cell: [100, 80]',
+  '    config: "fatui_guerrilla", side: "ENEMY", faction: "enemy", cell: [100, 80]',
   '  }], waves: [] });',
   '  return { ok: result.ok, resized: result.resized, kind: result.kind,',
   '    size: [ed.doc.width, ed.doc.height], spawns: ed.doc.spawns.map(function (s) { return [s.x, s.y]; }),',

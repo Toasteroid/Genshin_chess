@@ -1,0 +1,17 @@
+{
+  "_comment": "愚人众普通士兵和精英士兵专用武器，性能不强，但胜在量产。女皇陛下对此非常满意。",
+  "id": "fatui_rifle",
+  "sprite": "res://assets/equipment/weaponranged/survivalrifle",
+  "name": "愚人众制式步枪",
+  "kind": "ranged",
+  "attack": 2,
+  "def_pen": 0.05,
+  "armor_pierce_rate": 0.03,
+  "armor_pierce_sum": 1,
+  "max_range": 6,
+  "ammo_cap": 4,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/bullet_small.png",
+  "effects": []
+}

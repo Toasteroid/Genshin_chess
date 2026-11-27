@@ -249,7 +249,11 @@ func _test_reposition() -> void:
 	grid.place_unit(1, Vector2i(3, 4))
 	grid.place_unit(11, Vector2i(9, 4))
 	var finder: BattlePathfinder = _pathfinder(grid)
-	var sniper: WeaponState = _weapon("sniper_01")
+	var sniper: WeaponState = WeaponState.new(WeaponDefinition.from_dict({
+		"id": "test_reposition_rifle", "kind": "ranged", "attack": 10,
+		"def_pen": 0.05, "armor_pierce_rate": 0.0, "armor_pierce_sum": 0,
+		"max_range": 12, "ammo_cap": 6, "burst": 1, "accuracy_profile": [], "effects": [],
+	}))
 	var targets: Array = [enemy]
 	var kind_of: Callable = _kind_of(grid)
 

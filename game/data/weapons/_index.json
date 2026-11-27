@@ -4,6 +4,8 @@
     "bow_01.json",
     "sniper_01.json",
     "burst_rifle.json",
-    "sword_01.json"
+    "sword_01.json",
+    "fatui_rifle.json",
+    "fatui_pistol.json"
   ]
 }

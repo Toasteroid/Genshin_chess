@@ -175,7 +175,7 @@ func _test_melee_far_says_why() -> void:
 	_check("同一目标换弓就合法", r_bow.legal)
 	var bow_text: String = ", ".join(r_bow.describe())
 	_check("合法说明里有命中率", bow_text.contains("命中"))
-	_check("合法说明里有武器射程（12 格）", bow_text.contains("12 格"))
+	_check("合法说明里有武器射程（%d 格）" % bow.definition.max_range, bow_text.contains("%d 格" % bow.definition.max_range))
 
 
 ## UI-11：每一项数值都要能说清来源（闪避 = DEF + 掩体 − 穿透；命中 = 距离系数 × (1−闪避)）。

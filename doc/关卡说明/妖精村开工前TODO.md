@@ -114,7 +114,7 @@
 - [x] WaveDirector → WaveSpawner → BattleScenario.spawn_unit
 - [x] 8 邻逐圈找空格；失败不 mark_spawned
 - [x] start / wave_cleared / turn 三种触发（适配器测试）
-- [ ] 真实 BattleScene + 妖精村波次端到端
+- [x] 真实妖精村 115×90 三波生成（6→7→3）
 - [ ] 运行时波次单位 UI 刷新/胜负条件
 
 ### 目标

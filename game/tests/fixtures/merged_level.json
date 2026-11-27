@@ -1003,7 +1003,7 @@
   "props": [],
   "spawns": [
     {
-      "config": "enemy_guerrilla",
+      "config": "fatui_guerrilla",
       "side": "ENEMY",
       "faction": "enemy",
       "wave": 0,
@@ -1025,11 +1025,11 @@
   "units": [
     {
       "unit_id": 1,
-      "avatar": "enemy_guerrilla",
+      "avatar": "fatui_guerrilla",
       "role": "strike",
       "side": "ENEMY",
       "faction": "enemy",
-      "config": "enemy_guerrilla",
+      "config": "fatui_guerrilla",
       "cell": [
         10,
         10

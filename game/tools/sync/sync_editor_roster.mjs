@@ -29,7 +29,7 @@ for (const name of fs.readdirSync(unitsDir).sort()) {
     role: data.role || '',
     // 阵营只看单位文件自己的 side_hint（编辑器里按「我方/敌方」分组），不再沿用参考关卡的阵营
     side: String(data.side_hint || 'player').toUpperCase() === 'ENEMY' ? 'ENEMY' : 'PLAYER',
-    main_weapon: ref.main_weapon || '',
+    main_weapon: ref.main_weapon || ((data.equipment && data.equipment.main) || ''),
     unit_id: ref.unit_id || 0,
     file: 'data/units/' + name,
   });

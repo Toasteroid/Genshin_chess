@@ -1,0 +1,13 @@
+{
+  "id": "fatui_defense",
+  "name": "防御强化",
+  "max_stacks": 1,
+  "duration_turns": 3,
+  "flat_per_stack": {
+    "DEF": 2
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "第七近卫军队长防御强化：DEF +2，持续 3 回合。"
+}

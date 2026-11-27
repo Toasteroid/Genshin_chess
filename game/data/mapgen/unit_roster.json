@@ -775,25 +775,24 @@
       "file": "data/units/vodyanitsa.json"
     },
     {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_captain",
+      "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+      "id": "fatui_7thguard_captain",
       "name": "第七近卫军队长",
       "side_hint": "enemy",
-      "role": "elite",
+      "role": "shield",
       "avatar": "",
       "rank": "Elite",
-      "weapon_hint": "sword_01",
+      "weapon_hint": "fatui_rifle",
       "level1": {
-        "HP": 14,
-        "SPEED": 6,
-        "SHOOT": 0.5,
-        "STRIKE": 0.7,
-        "WILL": 70,
-        "MOTIVE": 115
+        "HP": 9,
+        "SPEED": 4,
+        "SHOOT": 0.65,
+        "STRIKE": 0.65,
+        "WILL": 0,
+        "MOTIVE": 85
       },
       "level2": {
-        "DEF": 3,
+        "DEF": 7,
         "SHOOT_DIM": 0,
         "STRIKE_DIM": 0,
         "ARMOR": 0,
@@ -806,32 +805,54 @@
         "shield_charges": 0,
         "is_cryo_awake": false
       },
-      "config": "enemy_captain",
+      "equipment": {
+        "main": "fatui_rifle",
+        "side": "fatui_pistol",
+        "armor": null,
+        "gear": null
+      },
+      "skills": [
+        {
+          "id": "fatui_7thguard_defense",
+          "name": "防御强化·I",
+          "kind": "active",
+          "cd": 5,
+          "ap": 1,
+          "ap_max": 2,
+          "end_turn": true,
+          "targets": "self_and_nearest",
+          "range": "unlimited",
+          "icon": "",
+          "hediff": "fatui_defense",
+          "description": "使自身和直线距离最近的 1 名单位防御力提高 2，持续 3 回合。",
+          "quote": ""
+        }
+      ],
+      "config": "fatui_7thguard_captain",
       "side": "ENEMY",
-      "main_weapon": "",
+      "main_weapon": "fatui_rifle",
       "unit_id": 0,
-      "file": "data/units/enemy_captain.json"
+      "file": "data/units/fatui_7thguard_captain.json"
     },
     {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_arsonist",
+      "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+      "id": "fatui_7thguard_arsonist",
       "name": "第七近卫军纵火者",
       "side_hint": "enemy",
-      "role": "elite",
+      "role": "strike",
       "avatar": "",
       "rank": "Elite",
-      "weapon_hint": "burst_rifle",
+      "weapon_hint": "fatui_rifle",
       "level1": {
-        "HP": 10,
-        "SPEED": 5,
-        "SHOOT": 0.65,
-        "STRIKE": 0.35,
-        "WILL": 60,
-        "MOTIVE": 105
+        "HP": 8,
+        "SPEED": 4,
+        "SHOOT": 0.75,
+        "STRIKE": 0.75,
+        "WILL": 0,
+        "MOTIVE": 124
       },
       "level2": {
-        "DEF": 2,
+        "DEF": 5,
         "SHOOT_DIM": 0,
         "STRIKE_DIM": 0,
         "ARMOR": 0,
@@ -844,29 +865,51 @@
         "shield_charges": 0,
         "is_cryo_awake": false
       },
-      "config": "enemy_arsonist",
+      "equipment": {
+        "main": "fatui_rifle",
+        "side": "fatui_pistol",
+        "armor": null,
+        "gear": null
+      },
+      "skills": [
+        {
+          "id": "fatui_7thguard_ignite",
+          "name": "纵火狂",
+          "kind": "active",
+          "cd": 4,
+          "ap": 1,
+          "ap_max": 2,
+          "end_turn": true,
+          "targets": "line_forward",
+          "range": 3,
+          "icon": "",
+          "effect": "burning",
+          "description": "点燃自身正前方 3 格内的所有人（不分敌我）。命中率为远程射击成功率；命中者获得「燃烧」：每回合 2 点真实伤害，持续 2 回合，蹲伏可立刻扑灭。",
+          "quote": ""
+        }
+      ],
+      "config": "fatui_7thguard_arsonist",
       "side": "ENEMY",
-      "main_weapon": "",
+      "main_weapon": "fatui_rifle",
       "unit_id": 0,
-      "file": "data/units/enemy_arsonist.json"
+      "file": "data/units/fatui_7thguard_arsonist.json"
     },
     {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_line_infantry",
+      "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+      "id": "fatui_line_infantry",
       "name": "愚人众线列军",
       "side_hint": "enemy",
       "role": "strike",
       "avatar": "",
       "rank": "Normal",
-      "weapon_hint": "burst_rifle",
+      "weapon_hint": "fatui_rifle",
       "level1": {
-        "HP": 6,
-        "SPEED": 5,
-        "SHOOT": 0.55,
-        "STRIKE": 0.3,
-        "WILL": 40,
-        "MOTIVE": 100
+        "HP": 4,
+        "SPEED": 4,
+        "SHOOT": 0.5,
+        "STRIKE": 0.5,
+        "WILL": 0,
+        "MOTIVE": 80
       },
       "level2": {
         "DEF": 2,
@@ -882,32 +925,38 @@
         "shield_charges": 0,
         "is_cryo_awake": false
       },
-      "config": "enemy_line_infantry",
+      "equipment": {
+        "main": "fatui_rifle",
+        "side": "fatui_pistol",
+        "armor": null,
+        "gear": null
+      },
+      "skills": [],
+      "config": "fatui_line_infantry",
       "side": "ENEMY",
-      "main_weapon": "",
+      "main_weapon": "fatui_rifle",
       "unit_id": 0,
-      "file": "data/units/enemy_line_infantry.json"
+      "file": "data/units/fatui_line_infantry.json"
     },
     {
-      "_comment": "占位敌人（用户 2026-11-25：敌人的技能与属性以后再写）。数值仅为让关卡先跑通，全部标 _placeholder。",
-      "_placeholder": true,
-      "id": "enemy_guerrilla",
+      "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+      "id": "fatui_guerrilla",
       "name": "愚人众游击兵",
       "side_hint": "enemy",
-      "role": "strike",
+      "role": "support",
       "avatar": "",
       "rank": "Normal",
-      "weapon_hint": "sword_01",
+      "weapon_hint": "fatui_rifle",
       "level1": {
-        "HP": 7,
-        "SPEED": 6,
-        "SHOOT": 0.4,
-        "STRIKE": 0.6,
-        "WILL": 45,
-        "MOTIVE": 110
+        "HP": 4,
+        "SPEED": 7,
+        "SHOOT": 0.55,
+        "STRIKE": 0.55,
+        "WILL": 0,
+        "MOTIVE": 135
       },
       "level2": {
-        "DEF": 1,
+        "DEF": 0,
         "SHOOT_DIM": 0,
         "STRIKE_DIM": 0,
         "ARMOR": 0,
@@ -920,11 +969,33 @@
         "shield_charges": 0,
         "is_cryo_awake": false
       },
-      "config": "enemy_guerrilla",
+      "equipment": {
+        "main": "fatui_rifle",
+        "side": "fatui_pistol",
+        "armor": null,
+        "gear": null
+      },
+      "skills": [
+        {
+          "id": "fatui_guerrilla_aim",
+          "name": "精确瞄准·I",
+          "kind": "active",
+          "cd": 5,
+          "ap": 0,
+          "end_turn": false,
+          "targets": "self",
+          "range": "self",
+          "icon": "",
+          "hediff": "fatui_aim",
+          "description": "使自身从当前回合起，远程命中率提高 20%，持续 2 回合。",
+          "quote": ""
+        }
+      ],
+      "config": "fatui_guerrilla",
       "side": "ENEMY",
-      "main_weapon": "",
+      "main_weapon": "fatui_rifle",
       "unit_id": 0,
-      "file": "data/units/enemy_guerrilla.json"
+      "file": "data/units/fatui_guerrilla.json"
     }
   ]
 }

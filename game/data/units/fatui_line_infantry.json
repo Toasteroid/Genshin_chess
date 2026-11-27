@@ -1,0 +1,39 @@
+{
+  "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+  "id": "fatui_line_infantry",
+  "name": "愚人众线列军",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "",
+  "rank": "Normal",
+  "weapon_hint": "fatui_rifle",
+  "level1": {
+    "HP": 4,
+    "SPEED": 4,
+    "SHOOT": 0.5,
+    "STRIKE": 0.5,
+    "WILL": 0,
+    "MOTIVE": 80
+  },
+  "level2": {
+    "DEF": 2,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": []
+}

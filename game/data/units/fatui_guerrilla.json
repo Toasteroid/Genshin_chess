@@ -1,0 +1,54 @@
+{
+  "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+  "id": "fatui_guerrilla",
+  "name": "愚人众游击兵",
+  "side_hint": "enemy",
+  "role": "support",
+  "avatar": "",
+  "rank": "Normal",
+  "weapon_hint": "fatui_rifle",
+  "level1": {
+    "HP": 4,
+    "SPEED": 7,
+    "SHOOT": 0.55,
+    "STRIKE": 0.55,
+    "WILL": 0,
+    "MOTIVE": 135
+  },
+  "level2": {
+    "DEF": 0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    {
+      "id": "fatui_guerrilla_aim",
+      "name": "精确瞄准·I",
+      "kind": "active",
+      "cd": 5,
+      "ap": 0,
+      "end_turn": false,
+      "targets": "self",
+      "range": "self",
+      "icon": "",
+      "hediff": "fatui_aim",
+      "description": "使自身从当前回合起，远程命中率提高 20%，持续 2 回合。",
+      "quote": ""
+    }
+  ]
+}

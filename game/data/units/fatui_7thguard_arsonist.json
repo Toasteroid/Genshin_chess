@@ -1,0 +1,55 @@
+{
+  "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+  "id": "fatui_7thguard_arsonist",
+  "name": "第七近卫军纵火者",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "level1": {
+    "HP": 8,
+    "SPEED": 4,
+    "SHOOT": 0.75,
+    "STRIKE": 0.75,
+    "WILL": 0,
+    "MOTIVE": 124
+  },
+  "level2": {
+    "DEF": 5,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    {
+      "id": "fatui_7thguard_ignite",
+      "name": "纵火狂",
+      "kind": "active",
+      "cd": 4,
+      "ap": 1,
+      "ap_max": 2,
+      "end_turn": true,
+      "targets": "line_forward",
+      "range": 3,
+      "icon": "",
+      "effect": "burning",
+      "description": "点燃自身正前方 3 格内的所有人（不分敌我）。命中率为远程射击成功率；命中者获得「燃烧」：每回合 2 点真实伤害，持续 2 回合，蹲伏可立刻扑灭。",
+      "quote": ""
+    }
+  ]
+}

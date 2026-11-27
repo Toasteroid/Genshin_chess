@@ -3,6 +3,8 @@
   "files": [
     "burning.json",
     "crouch_shield.json",
-    "crouch_other.json"
+    "crouch_other.json",
+    "fatui_aim.json",
+    "fatui_defense.json"
   ]
 }

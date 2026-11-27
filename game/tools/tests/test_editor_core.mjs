@@ -196,16 +196,16 @@ section('波次（开局/后续波）');
   check('默认 1 波（第 0 波）', doc.waveCount === 1);
   const second = doc.addWave();
   check('新增波次返回 1', second === 1 && doc.waveCount === 2);
-  doc.addSpawn('enemy_guerrilla', 'ENEMY', 3, 3, 'enemy', 0);
-  doc.addSpawn('enemy_line_infantry', 'ENEMY', 5, 5, 'enemy', 1);
-  const enemyWaveOne = doc.spawnOf('enemy_line_infantry');
+  doc.addSpawn('fatui_guerrilla', 'ENEMY', 3, 3, 'enemy', 0);
+  doc.addSpawn('fatui_line_infantry', 'ENEMY', 5, 5, 'enemy', 1);
+  const enemyWaveOne = doc.spawnOf('fatui_line_infantry');
   check('出生格记录了波次', enemyWaveOne.wave === 1);
-  const moved = doc.setSpawnWave(doc.spawnOf('enemy_guerrilla'), 1);
-  check('可以改出生格波次', moved.ok && doc.spawnOf('enemy_guerrilla').wave === 1);
-  check('非法波次被拒', doc.setSpawnWave(doc.spawnOf('enemy_guerrilla'), 99).ok === false);
-  doc.setSpawnWave(doc.spawnOf('enemy_guerrilla'), 0);
+  const moved = doc.setSpawnWave(doc.spawnOf('fatui_guerrilla'), 1);
+  check('可以改出生格波次', moved.ok && doc.spawnOf('fatui_guerrilla').wave === 1);
+  check('非法波次被拒', doc.setSpawnWave(doc.spawnOf('fatui_guerrilla'), 99).ok === false);
+  doc.setSpawnWave(doc.spawnOf('fatui_guerrilla'), 0);
 
-  const level = doc.exportLevel('wave_test', [{ config: 'enemy_guerrilla', avatar: 'x', role: 'strike', main_weapon: 'sword_01' }]);
+  const level = doc.exportLevel('wave_test', [{ config: 'fatui_guerrilla', avatar: 'x', role: 'strike', main_weapon: 'sword_01' }]);
   check('关卡 units = 第 0 波（1 个）', level.units.length === 1);
   check('关卡 waves = 第 1 波（1 个）', level.waves.length === 1);
   check('第 1 波触发方式是 start', level.waves[0].trigger.type === 'start');
@@ -216,7 +216,7 @@ section('波次（开局/后续波）');
   check('地图 spawns 带 wave', map.spawns.every((s) => Number.isInteger(s.wave)));
   const restored = new MapDoc(5, 5);
   restored.importMap(map, null);
-  check('导入恢复波次数量与出生格波次', restored.waveCount === 2 && restored.spawnOf('enemy_line_infantry').wave === 1);
+  check('导入恢复波次数量与出生格波次', restored.waveCount === 2 && restored.spawnOf('fatui_line_infantry').wave === 1);
 }
 
 console.log('');

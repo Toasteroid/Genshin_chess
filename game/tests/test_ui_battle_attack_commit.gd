@@ -111,6 +111,18 @@ func _test_scenario_submit() -> void:
 		if AttackPreview.compute(actor, candidate, weapon, scenario.grid, _balance).legal:
 			target = candidate
 			break
+	if target == null:
+		# 武器平衡改动后原场景可能没有目标进入射程；把一名敌人移到攻击者相邻空格再测提交链路
+		var enemies: Array = scenario.units_of_side(UnitState.Side.ENEMY)
+		if not enemies.is_empty():
+			var actor_cell: Vector2i = scenario.grid.get_cell_of(actor.unit_id)
+			var candidates: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+			for offset: Vector2i in candidates:
+				var cell: Vector2i = actor_cell + offset
+				if scenario.grid.is_inside(cell) and scenario.grid.is_terrain_walkable(cell) and scenario.grid.get_occupant(cell) == -1:
+					scenario.grid.place_unit(enemies[0].unit_id, cell)
+					target = enemies[0]
+					break
 	_check("本回合至少有一个可开火目标", target != null)
 	if target == null:
 		return

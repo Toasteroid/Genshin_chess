@@ -156,8 +156,8 @@ func _test_reload() -> void:
 	var unit: UnitState = _unit(7)
 	var bow: WeaponState = _registry.create_state("bow_01")
 	var cap: int = bow.definition.ammo_cap
-	bow.spend(4)
-	_check("换弹前弹匣不满（%d/%d）" % [bow.ammo, cap], bow.ammo == cap - 4 and bow.needs_reload())
+	var spent: int = bow.spend(mini(4, cap - 1))
+	_check("换弹前弹匣不满（%d/%d）" % [bow.ammo, cap], bow.ammo == cap - spent and bow.needs_reload())
 
 	var events: Array = []
 	var reload: ReloadAction = ReloadAction.new(unit, bow, events)

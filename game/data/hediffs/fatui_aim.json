@@ -1,0 +1,13 @@
+{
+  "id": "fatui_aim",
+  "name": "精确瞄准",
+  "max_stacks": 1,
+  "duration_turns": 2,
+  "percent_per_stack": {
+    "SHOOT": 0.2
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "愚人众游击兵精确瞄准：SHOOT +20%，持续 2 回合。"
+}

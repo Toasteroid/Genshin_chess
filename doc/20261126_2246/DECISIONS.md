@@ -2480,3 +2480,23 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 **验证**：`test_wave_spawner` 12 项（start、8 邻扩圈、清空后下一波、turn 未到/到点、无空格失败且不 mark）；全量 80 套件 / 4,850 断言。
 
 **未完成**：真实 BattleScene + 妖精村波次的端到端刷怪、波次 HUD、胜负条件；留到 P0-3 后续/P0-5。
+
+---
+
+### A-124 愚人众标准数据 + 妖精村三波真实生成
+
+**标准单位**（data/units）：
+- fatui_line_infantry / fatui_guerrilla / fatui_7thguard_captain / fatui_7thguard_arsonist；
+- 采用 doc/怪物技能 的 HP/SPEED/SHOOT/STRIKE/MOTIVE/DEF，敌人 WILL=0；
+- equipment 统一 fatui_rifle + fatui_pistol，武器索引补入这两把；
+- 技能写入 skills[]（精确瞄准、纵火狂、防御强化），配套 Hediff：fatui_aim / fatui_defense；燃烧复用已有 burning。
+
+**P0-3 内容级验证**：`test_fairy_village_waves` 18 项，真实 115×90 地图 + 三波数据：
+- WAVE1 生成 6（3 线列 + 3 游击）；
+- WAVE2 清空后生成 7（含队长）；
+- WAVE3 生成 3 纵火者；
+- 精英/纵火者带 fatui_rifle；三波清空；无生成错误。
+
+**测试**：`test_fatui_units` 30 项（配置/装备/Hediff/装配）；全量 82 套件 / 4,863；DOM 135；E2E PASS。
+
+**注意**：技能 JSON 目前是数据契约，战斗运行期仍未实现主动技能/冷却/Hediff 施加；这是 P0-4 的范围。

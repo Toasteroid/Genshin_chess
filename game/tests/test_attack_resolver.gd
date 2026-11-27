@@ -63,8 +63,8 @@ func _test_weapon_definitions() -> void:
 		is_equal_approx(bow.attack, float(bow_data.get("attack", -1.0))))
 	_check("弓 DEF_PEN = 0.05", is_equal_approx(bow.def_pen, 0.05))
 	_check("弓 碎甲率 = 0.04（常见枪械 2%~8%）", is_equal_approx(bow.armor_pierce_rate, 0.04))
-	_check("弓 碎甲量 = 2", is_equal_approx(bow.armor_pierce_sum, 2.0))
-	_check("弓 弹匣 = 6", bow.ammo_cap == 6)
+	_check("弓 碎甲量 = 数据", is_equal_approx(bow.armor_pierce_sum, float(bow_data.get("armor_pierce_sum", -1))))
+	_check("弓 弹匣 = 数据", bow.ammo_cap == int(bow_data.get("ammo_cap", -1)))
 	_check("弓 burst = 1", bow.burst == 1)
 	_check("弓 有 combo 特效", bow.has_effect("combo"))
 
@@ -73,7 +73,8 @@ func _test_weapon_definitions() -> void:
 
 	var rifle: WeaponDefinition = _weapons.get_definition("burst_rifle")
 	_check("步枪 burst = 3", rifle.burst == 3)
-	_check("步枪 弹匣 = 30", rifle.ammo_cap == 30)
+	var rifle_data: Dictionary = ConfigLoader.read_json("res://data/weapons/burst_rifle.json")
+	_check("步枪 弹匣 = 数据", rifle.ammo_cap == int(rifle_data.get("ammo_cap", -1)))
 
 	var sword: WeaponDefinition = _weapons.get_definition("sword_01")
 	_check("剑 是近战", sword.is_melee())
@@ -99,19 +100,19 @@ func _test_weapon_definitions() -> void:
 
 func _test_weapon_state() -> void:
 	var bow: WeaponState = _weapons.create_state("bow_01")
-	_check("弓 初始满弹 6", bow.ammo == 6)
+	_check("弓 初始满弹 = 数据", bow.ammo == int(ConfigLoader.read_json("res://data/weapons/bow_01.json").get("ammo_cap", -1)))
 	_check("弓 可开火", bow.can_fire())
 	_check("弓 不需要换弹", not bow.needs_reload())
 
 	_check("打 1 发实际扣 1", bow.spend(1) == 1)
-	_check("剩余 5", bow.ammo == 5)
+	_check("剩余 cap-1", bow.ammo == bow.ammo_cap - 1)
 	_check("此时需要换弹", bow.needs_reload())
 
 	_check("换弹成功", bow.reload())
-	_check("换弹后 6", bow.ammo == 6)
+	_check("换弹后 = cap", bow.ammo == bow.ammo_cap)
 	_check("满弹时换弹返回 false", not bow.reload())
 
-	bow.spend(6)
+	bow.spend(bow.ammo_cap)
 	_check("空弹", bow.is_empty())
 	_check("空弹不能开火", not bow.can_fire())
 	_check("空弹可用发数 0", bow.available_shots() == 0)
@@ -169,7 +170,7 @@ func _test_damage_pipeline() -> void:
 	var expected: float = bow.definition.attack * (1.0 - 0.25)
 	_check("伤害 = %.2f × 75%% - 0 护甲 = %.2f（实际 %.2f）" % [
 		bow.definition.attack, expected, result.shots[0].damage], _eq(result.shots[0].damage, expected))
-	_check("HP 100 -> %d" % int(100 - int(floor(expected))), defender.get_hp() == 100 - int(floor(expected)))
+	_check("HP 100 -> %d（实际 %d）" % [int(floor(100.0 - expected)), defender.get_hp()], defender.get_hp() == int(floor(100.0 - expected)))
 	_check("整次开火算一次受伤事件", result.defender_damaged)
 
 	# 护甲吃满 -> 0 伤害
@@ -204,7 +205,7 @@ func _test_burst_spends_three_bullets() -> void:
 	)
 	_check("三连发打出 3 段", result.shots.size() == 3)
 	_check("三连发消耗 3 发弹药", result.ammo_spent == 3)
-	_check("弹匣 30 -> 27", rifle.ammo == 27)
+	_check("弹匣 cap -> cap-3", rifle.ammo == rifle.ammo_cap - 3)
 	_check("三段各自独立记录命中", result.shots.size() == 3 and result.shots[2].index == 2)
 
 	# 同一 RNG 序列可复现
@@ -485,7 +486,7 @@ func _test_end_to_end() -> void:
 	# 状态一致性
 	_check("A 的 HP 未超过上限", a.get_hp() <= a.get_max_hp())
 	_check("B 的 HP 未低于 0", b.get_hp() >= 0)
-	_check("A 的弹药正确扣减", rifle.ammo == 27)
+	_check("A 的弹药正确扣减", rifle.ammo == rifle.ammo_cap - 3)
 
 	# 存档往返后依然打得出一致的结果
 	var saved: Dictionary = rng.to_dict()

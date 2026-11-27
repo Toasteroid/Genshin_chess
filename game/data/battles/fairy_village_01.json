@@ -52,7 +52,7 @@
       },
       "units": [
         {
-          "config": "enemy_line_infantry",
+          "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
             100,
@@ -61,7 +61,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_line_infantry",
+          "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
             103,
@@ -70,7 +70,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_line_infantry",
+          "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
             106,
@@ -79,7 +79,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_guerrilla",
+          "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
             98,
@@ -88,7 +88,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_guerrilla",
+          "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
             101,
@@ -97,7 +97,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_guerrilla",
+          "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
             104,
@@ -115,7 +115,7 @@
       },
       "units": [
         {
-          "config": "enemy_line_infantry",
+          "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
             99,
@@ -124,7 +124,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_line_infantry",
+          "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
             102,
@@ -133,7 +133,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_line_infantry",
+          "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
             105,
@@ -142,7 +142,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_guerrilla",
+          "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
             97,
@@ -151,7 +151,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_guerrilla",
+          "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
             100,
@@ -160,7 +160,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_guerrilla",
+          "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
             103,
@@ -169,7 +169,7 @@
           "rank": "Normal"
         },
         {
-          "config": "enemy_captain",
+          "config": "fatui_7thguard_captain",
           "side": "ENEMY",
           "cell": [
             101,
@@ -188,7 +188,7 @@
       "scripted": "vodyanitsa_finale",
       "units": [
         {
-          "config": "enemy_arsonist",
+          "config": "fatui_7thguard_arsonist",
           "side": "ENEMY",
           "cell": [
             100,
@@ -197,7 +197,7 @@
           "rank": "Elite"
         },
         {
-          "config": "enemy_arsonist",
+          "config": "fatui_7thguard_arsonist",
           "side": "ENEMY",
           "cell": [
             104,
@@ -206,7 +206,7 @@
           "rank": "Elite"
         },
         {
-          "config": "enemy_arsonist",
+          "config": "fatui_7thguard_arsonist",
           "side": "ENEMY",
           "cell": [
             108,

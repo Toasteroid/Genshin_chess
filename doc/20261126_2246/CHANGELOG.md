@@ -1660,3 +1660,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 触发 | start / wave_cleared / turn |
 | 失败 | 不 mark + push_error |
 | 验证 | 80 套件 / 4,850 |
+
+---
+
+## 第 52 轮（2026-11-27）愚人众标准数据 + 妖精村三波
+
+| 项 | 结果 |
+|---|---|
+| 单位 | 四愚人众标准配置 + fatui 武器 |
+| 技能 | aim/ignite/defense 数据 + Hediff |
+| 波次 | 真实 115×90 三波 6→7→3 |
+| 验证 | 82 / 4,860；DOM 135；E2E PASS |

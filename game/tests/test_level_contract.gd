@@ -32,16 +32,18 @@ func _initialize() -> void:
 	_check("敌人总数 16", level.enemy_count() == 16)
 	_check("敌人配置都在 data/units 里存在", level.missing_unit_configs().is_empty())
 
-	# 占位敌人：必须标明，防止以后被当成正式数值
-	for id: String in ["enemy_line_infantry", "enemy_guerrilla", "enemy_captain", "enemy_arsonist"]:
+	# 标准敌人：四个愚人众配置必须存在、不再使用 _placeholder、带装备
+	for id: String in ["fatui_line_infantry", "fatui_guerrilla", "fatui_7thguard_captain", "fatui_7thguard_arsonist"]:
 		var unit = level.unit_config_of(id)
-		_check("占位敌人 %s 存在且标记 _placeholder" % id, unit != null and bool(unit.get("_placeholder", false)))
+		_check("标准敌人 %s 存在且不再是占位" % id,
+			unit != null and not bool(unit.get("_placeholder", false))
+			and not str((unit.get("equipment", {}) as Dictionary).get("main", "")).is_empty())
 
 	# 反例：坏 rank / 重复 unit_id / 越界 / 空波次
 	var bad_rank = LevelContractClass.new()
 	bad_rank.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village.json",
 		"player_units_source": "party", "required_units": [], "units": [], "waves": [{"id": 1, "trigger": {"type": "start"},
-		"units": [{"config": "enemy_guerrilla", "side": "ENEMY", "cell": [1, 1], "rank": "Mythic"}]}]})
+		"units": [{"config": "fatui_guerrilla", "side": "ENEMY", "cell": [1, 1], "rank": "Mythic"}]}]})
 	_check("非法位阶被拒且原因可读", not bad_rank.errors.is_empty() and "".join(bad_rank.errors).contains("位阶"))
 
 	var duplicate = LevelContractClass.new()

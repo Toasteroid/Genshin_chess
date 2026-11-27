@@ -23,7 +23,7 @@ func _initialize() -> void:
 	var director: WaveDirector = WaveDirector.new()
 	_check("波次配置", director.setup_from_waves([
 		{"id": 1, "trigger": {"type": "start"}, "units": [
-			{"config": "enemy_guerrilla", "side": "ENEMY", "cell": [10, 10], "rank": "Normal"},
+			{"config": "fatui_guerrilla", "side": "ENEMY", "cell": [10, 10], "rank": "Normal"},
 		]},
 	]))
 	var spawner: WaveSpawner = WaveSpawner.new()
@@ -41,7 +41,7 @@ func _initialize() -> void:
 	first.apply_damage(9999.0)
 	director.waves.append({"id": 2, "trigger": {"type": "wave_cleared", "wave": 1},
 		"trigger_type": "wave_cleared", "units": [
-			{"config": "enemy_guerrilla", "side": "ENEMY", "cell": [15, 15], "rank": "Normal"},
+			{"config": "fatui_guerrilla", "side": "ENEMY", "cell": [15, 15], "rank": "Normal"},
 		]})
 	# 直接追加的 wave 没有经过 setup 校验，但 director._trigger_met 依赖 waves 数据
 	spawner.tick(1)
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	# turn 触发：不到回合不刷，到回合才刷
 	director.waves.append({"id": 3, "trigger": {"type": "turn", "at": 3},
 		"trigger_type": "turn", "units": [
-			{"config": "enemy_guerrilla", "side": "ENEMY", "cell": [16, 16], "rank": "Normal"},
+			{"config": "fatui_guerrilla", "side": "ENEMY", "cell": [16, 16], "rank": "Normal"},
 		]})
 	spawner.tick(2)
 	_check("turn 触发未到回合不刷", not director.spawned.has(3))
@@ -68,7 +68,7 @@ func _initialize() -> void:
 	scenario2.adopt_grid(blocked)
 	var director2: WaveDirector = WaveDirector.new()
 	director2.setup_from_waves([{"id": 1, "trigger": {"type": "start"}, "units": [
-		{"config": "enemy_guerrilla", "side": "ENEMY", "cell": [2, 2], "rank": "Normal"},
+		{"config": "fatui_guerrilla", "side": "ENEMY", "cell": [2, 2], "rank": "Normal"},
 	]}])
 	var spawner2: WaveSpawner = WaveSpawner.new()
 	spawner2.setup(director2, scenario2, blocked)

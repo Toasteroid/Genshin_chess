@@ -216,7 +216,7 @@ func _test_overwatch_real_fire() -> void:
 	if module.results.size() > 0:
 		var volley: AttackResolver.VolleyResult = module.results[0]
 		_check("监视开火被正确接受（不是拒绝）", volley.rejected_reason.is_empty())
-		_check("监视开火消耗了弹药", volley.ammo_spent == 1 and weapon.ammo == 5)
+		_check("监视开火消耗了弹药", volley.ammo_spent == 1 and weapon.ammo == weapon.ammo_cap - 1)
 		print("    [监视] 命中=%s 伤害=%d 敌人剩余 HP=%d" % [
 			str(volley.any_hit), volley.total_hp_damage, mover.get_hp()])
 		_check("敌人受到了伤害", mover.get_hp() < 100)

@@ -1,0 +1,55 @@
+{
+  "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
+  "id": "fatui_7thguard_captain",
+  "name": "第七近卫军队长",
+  "side_hint": "enemy",
+  "role": "shield",
+  "avatar": "",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "level1": {
+    "HP": 9,
+    "SPEED": 4,
+    "SHOOT": 0.65,
+    "STRIKE": 0.65,
+    "WILL": 0,
+    "MOTIVE": 85
+  },
+  "level2": {
+    "DEF": 7,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    {
+      "id": "fatui_7thguard_defense",
+      "name": "防御强化·I",
+      "kind": "active",
+      "cd": 5,
+      "ap": 1,
+      "ap_max": 2,
+      "end_turn": true,
+      "targets": "self_and_nearest",
+      "range": "unlimited",
+      "icon": "",
+      "hediff": "fatui_defense",
+      "description": "使自身和直线距离最近的 1 名单位防御力提高 2，持续 3 回合。",
+      "quote": ""
+    }
+  ]
+}
