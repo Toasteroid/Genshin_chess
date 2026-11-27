@@ -76,6 +76,20 @@
         <label style="justify-content:flex-start; gap:8px;"><input id="showOverlay" type="checkbox" checked style="width:auto"> 显示植被与装饰</label>
         <button id="btnGenerate" class="primary">用区域生成地图</button>
         <div id="genStats">先画区域，再点生成</div>
+        <h3 id="tintTitle" style="display:none">染色</h3>
+        <div id="tintPanel" style="display:none">
+          <div id="tintSwatches"></div>
+          <label style="justify-content:flex-start; gap:6px;">颜色 <input id="tintColor" type="color" value="#ff6600" style="width:44px;padding:2px;"></label>
+          <div style="display:flex;gap:4px;margin:4px 0;">
+            <label style="flex:1;">R <input id="tintR" type="number" min="0" max="255" value="255"></label>
+            <label style="flex:1;">G <input id="tintG" type="number" min="0" max="255" value="102"></label>
+            <label style="flex:1;">B <input id="tintB" type="number" min="0" max="255" value="0"></label>
+          </div>
+          <label style="justify-content:flex-start;gap:6px;"><input id="tintEnabled" type="checkbox" style="width:auto"> 启用染色（半透明叠加）</label>
+          <button id="btnApplyTint">应用到选中</button>
+          <button id="btnClearTint">取消选中染色</button>
+          <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-top:4px;">不勾选启用时，新放/新画的物件不染色，已有染色保留。</div>
+        </div>
         </div>
         <h3>选中格子</h3>
         <div id="cellPick" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">切到「选中」工具后点画布</div>

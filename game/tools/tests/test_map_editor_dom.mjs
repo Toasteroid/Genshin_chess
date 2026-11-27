@@ -694,6 +694,113 @@ const sandbagVariants = await evaluate([
 check('第二组材质也按同样约定自动连接（' + JSON.stringify(sandbagVariants) + '）',
   sandbagVariants.a === 'r3c2.png' && sandbagVariants.b === 'r0c0.png' && sandbagVariants.c === 'r3c1.png');
 
+// ---------------- 染色：墙/门/家具 + 导出/导入 ----------------
+const tintPanel = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("wall");',
+  '  var shown = document.getElementById("tintPanel").style.display !== "none";',
+  '  ed.setTab("grass");',
+  '  var hidden = document.getElementById("tintPanel").style.display === "none";',
+  '  ed.setTab("wall");',
+  '  return { shown: shown, hidden: hidden, presets: document.querySelectorAll("#tintSwatches button").length };',
+  '})()',
+].join('\n'));
+check('墙/门/家具页签显示染色模块（' + JSON.stringify(tintPanel) + '）',
+  tintPanel.shown === true && tintPanel.hidden === true && tintPanel.presets >= 20);
+
+const tintWall = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  ed.setToolByName("paint");',
+  '  ed.setBrush(1);',
+  '  ed.setTint(true, "#ff0000");',
+  '  ed.setActiveItem(tab.items[0].id);',
+  '  ed.paintCells(50, 20);',
+  '  var before = ed.getWallTint(50, 20);',
+  '  var json = JSON.parse(ed.exportMapJson());',
+  '  var result = ed.importMapJson(json);',
+  '  return { before: before, after: ed.getWallTint(50, 20), ok: result.ok, tint: json.tints && json.tints.walls };',
+  '})()',
+].join('\n'));
+check('墙染色并随导出/导入保留（' + JSON.stringify(tintWall) + '）',
+  tintWall.before === '#ff0000' && tintWall.after === '#ff0000' && tintWall.ok === true);
+
+const tintFurniture = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("furniture");',
+  '  ed.setTint(true, "#00ff00");',
+  '  var card = document.querySelector("#list .card");',
+  '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  c.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: r.left + 200, clientY: r.top + 200 }));',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: r.left + 200, clientY: r.top + 200 }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: r.left + 200, clientY: r.top + 200 }));',
+  '  var index = ed.doc.props.length - 1;',
+  '  var before = ed.getPropTint(index);',
+  '  var json = JSON.parse(ed.exportMapJson());',
+  '  ed.importMapJson(json);',
+  '  return { before: before, after: ed.getPropTint(index) };',
+  '})()',
+].join('\n'));
+check('家具染色并随导出/导入保留（' + JSON.stringify(tintFurniture) + '）',
+  tintFurniture.before === '#00ff00' && tintFurniture.after === '#00ff00');
+
+// ---------------- 区域选择 + 一键扒光 + 墙系列分组 ----------------
+const regionClear = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  ed.doc.props.length = 0;',
+  '  var wall = tab.items[0];',
+  '  ed.setToolByName("paint");',
+  '  ed.setBrush(1);',
+  '  ed.setActiveItem(wall.id);',
+  '  ed.paintCells(10, 10);',
+  '  ed.paintCells(11, 10);',
+  '  var furniture = ed.TABS.find(function (t) { return t.id === "furniture"; }).items[0];',
+  '  ed.doc.addProp(furniture, 10, 10);',
+  '  var beforeTerrain = ed.getTerrainName(10, 10);',
+  '  ed.selectRegion(10, 10, 11, 10);',
+  '  var entries = ed.getRegionEntries();',
+  '  var removed = ed.clearRegion(10, 10, 11, 10);',
+  '  return { entries: entries, removed: removed, walls: [ed.getHandItem("walls", 10, 10), ed.getHandItem("walls", 11, 10)],',
+  '    props: ed.doc.props.length, terrain: [beforeTerrain, ed.getTerrainName(10, 10)] };',
+  '})()',
+].join('\n'));
+check('区域面板列出资产（' + JSON.stringify(regionClear.entries) + '）',
+  regionClear.entries.some(function (e) { return e.kind === '墙'; })
+  && regionClear.entries.some(function (e) { return e.kind === '家具'; }));
+check('一键扒光清掉墙与家具、保留地皮（' + JSON.stringify(regionClear.terrain) + '）',
+  regionClear.walls[0] === null && regionClear.walls[1] === null && regionClear.props === 0
+  && regionClear.terrain[0] === regionClear.terrain[1]);
+
+const wallSeries = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("wall");',
+  '  var list = document.getElementById("list");',
+  '  var series = list.querySelectorAll(".series").length;',
+  '  var visibleCards = function () { return Array.from(list.querySelectorAll(".card")).filter(function (c) { return c.offsetParent !== null; }).length; };',
+  '  var cardsCollapsed = visibleCards();',
+  '  list.querySelector(".series-caret").click();',
+  '  var cardsExpanded = visibleCards();',
+  '  var head = list.querySelector(".series-head");',
+  '  head.click();',
+  '  var ghost = ed.getDragState().ghost;',
+  '  ed.setToolByName("select");',
+  '  return { series: series, collapsed: cardsCollapsed, expanded: cardsExpanded,',
+  '    active: ed.getActiveItem(), tool: ed.getDragState().tool };',
+  '})()',
+].join('\n'));
+check('墙按系列分 8 组且默认收起（' + JSON.stringify(wallSeries) + '）',
+  wallSeries.series === 8 && wallSeries.collapsed === 0 && wallSeries.expanded === 16);
+check('点系列头直接拿墙画笔并出幽灵（' + JSON.stringify(wallSeries.ghost) + '）',
+  wallSeries.active && wallSeries.active.layer === 'walls' && wallSeries.ghost !== null);
+
 // ---------------- 树根锚点 + 物种在导出/导入后保留 ----------------
 const treeAnchor = await evaluate([
   '(function () {',

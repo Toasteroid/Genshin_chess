@@ -41,6 +41,30 @@ func _initialize() -> void:
 	_check("树层 tile_size = 64", view.trees_layer.tile_set.tile_size == Vector2i(64, 64))
 	_check("树层偏移 (-16,-16) 让贴图中心落在格心（实际 %s）" % str(view.trees_layer.position),
 		view.trees_layer.position == Vector2(-16, -16))
+	# 道具 + 染色：props/tints 必须被解析并画出来
+	var tinted: MapData = MapData.from_dict({
+		"id": "tint_test", "version": 1, "size": [20, 20],
+		"palette": {"terrain": ["soil"]},
+		"layers": {"terrain": [[[400, 0]]]},
+		"props": [{"item": "furniture:bed_side", "layer": "furniture", "x": 2, "y": 2, "tint": "#ff0000",
+			"pieces": [{"file": "assets/ui/furniture/bed_side_r0c0.png", "col": 0, "row": 0}]}],
+		"tints": {"walls": {"12": "#00ff00"}},
+	})
+	_check("MapData 解析 props", tinted.props.size() == 1 and tinted.is_clean())
+	_check("MapData 解析 tints.walls", tinted.tints.has("walls"))
+	var tinted_view: MapView = MapView.new()
+	get_root().add_child(tinted_view)
+	_check("带道具/染色的地图 build 成功", tinted_view.build(tinted))
+	_check("多出 WallTints 与 Props 两层（共 %d）" % tinted_view.get_child_count(), tinted_view.get_child_count() == 9)
+	var wall_tints: Node = tinted_view.get_node_or_null("WallTints")
+	var props_node: Node = tinted_view.get_node_or_null("Props")
+	_check("墙染色层 1 个色块", wall_tints != null and wall_tints.get_child_count() == 1)
+	_check("家具原图 + 染色覆盖各 1 个（%d）" % (props_node.get_child_count() if props_node != null else -1),
+		props_node != null and props_node.get_child_count() == 2)
+	if props_node != null and props_node.get_child_count() == 2:
+		var overlay: Sprite2D = props_node.get_child(1) as Sprite2D
+		_check("家具染色层是半透明红（a=%.2f）" % overlay.modulate.a, absf(overlay.modulate.a - 0.45) < 0.01)
+
 	# 坏数据：不存在的地图名 → 不能静默成功
 	var bad: MapData = MapData.from_dict({"id": "x", "version": 1, "size": [30, 30],
 		"palette": {"terrain": ["no_such_tile"]}, "layers": {"terrain": [[[900, 0]]]}})

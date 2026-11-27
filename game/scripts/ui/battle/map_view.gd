@@ -43,7 +43,16 @@ func build(map_data: MapData) -> bool:
 	# 顺序 = 绘制顺序：水体底色 → 地表 → 污渍 → 草 → 碎石 → 墙 → 树
 	if not _stamp_water_base():
 		return false
-	return _stamp(terrain_layer, "terrain") and _stamp(filth_layer, "filth") 		and _stamp(grass_layer, "grass") and _stamp(debris_layer, "debris") 		and _stamp(walls_layer, "walls") and _stamp(trees_layer, "trees")
+	if not (_stamp(terrain_layer, "terrain") and _stamp(filth_layer, "filth")
+			and _stamp(grass_layer, "grass") and _stamp(debris_layer, "debris")
+			and _stamp(walls_layer, "walls")):
+		return false
+	# 染色/道具插在墙与树之间：墙染色 → 家具/门 → 树
+	if not _stamp_wall_tints():
+		return false
+	if not _stamp_props():
+		return false
+	return _stamp(trees_layer, "trees")
 
 
 ## 水体格先垫一层海洋底色，避免半透明水贴图透出背景。
@@ -128,3 +137,81 @@ func _add_source(tile_set: TileSet, texture: Texture2D) -> int:
 	source.texture_region_size = Vector2i(texture.get_width(), texture.get_height())
 	source.create_tile(Vector2i.ZERO)
 	return tile_set.add_source(source)
+
+
+# ---------------------------------------------------------------- 染色 / 道具
+
+## 手绘墙的染色：每格盖一层半透明颜色（不改变原贴图）
+func _stamp_wall_tints() -> bool:
+	var raw: Variant = data.tints.get("walls", {})
+	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
+		return true
+	var root: Node2D = Node2D.new()
+	root.name = "WallTints"
+	add_child(root)
+	for key: Variant in (raw as Dictionary).keys():
+		var index: int = int(key)
+		var x: int = index % data.width
+		var y: int = index / data.width
+		var tint_text: String = str((raw as Dictionary)[key])
+		if not Color.html_is_valid(tint_text):
+			errors.append("墙染色颜色非法：%s" % tint_text)
+			push_error("MapView: 墙染色颜色非法 %s" % tint_text)
+			continue
+		var rect: ColorRect = ColorRect.new()
+		rect.position = Vector2(x * CELL, y * CELL)
+		rect.size = Vector2(CELL, CELL)
+		var color: Color = Color.html(tint_text)
+		color.a = 0.45
+		rect.color = color
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(rect)
+	return errors.is_empty()
+
+
+## 家具/门：按 pieces 逐片画 Sprite2D；有 tint 时再叠一层半透明同贴图
+func _stamp_props() -> bool:
+	if data.props.is_empty():
+		return true
+	var root: Node2D = Node2D.new()
+	root.name = "Props"
+	add_child(root)
+	for entry: Dictionary in data.props:
+		var x: int = int(entry.get("x", 0))
+		var y: int = int(entry.get("y", 0))
+		var tint_text: String = str(entry.get("tint", ""))
+		var pieces: Variant = entry.get("pieces", [])
+		if not (pieces is Array):
+			continue
+		for piece: Variant in (pieces as Array):
+			if not (piece is Dictionary):
+				continue
+			var file: String = str((piece as Dictionary).get("file", ""))
+			if file.is_empty():
+				continue
+			var texture: Texture2D = load(_res_path(file)) as Texture2D
+			if texture == null:
+				errors.append("道具贴图加载失败：%s" % file)
+				push_error("MapView: 道具贴图加载失败 %s" % file)
+				continue
+			var col: int = int((piece as Dictionary).get("col", 0))
+			var row: int = int((piece as Dictionary).get("row", 0))
+			var sprite: Sprite2D = Sprite2D.new()
+			sprite.texture = texture
+			sprite.centered = true
+			sprite.position = Vector2((x + col + 0.5) * CELL, (y + row + 0.5) * CELL)
+			root.add_child(sprite)
+			if not tint_text.is_empty() and Color.html_is_valid(tint_text):
+				var overlay: Sprite2D = Sprite2D.new()
+				overlay.texture = texture
+				overlay.centered = true
+				overlay.position = sprite.position
+				var color: Color = Color.html(tint_text)
+				color.a = 0.45
+				overlay.modulate = color
+				root.add_child(overlay)
+	return errors.is_empty()
+
+
+func _res_path(file: String) -> String:
+	return file if file.begins_with("res://") else "res://" + file

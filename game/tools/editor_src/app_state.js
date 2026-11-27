@@ -29,6 +29,10 @@
   const HAND_LAYERS = ['filth', 'grass', 'debris', 'walls', 'trees'];
   const hand = {};
   for (const layer of HAND_LAYERS) hand[layer] = new Map();
+  // 染色：墙/门按格存颜色；家具存在 prop.tint 上
+  const handTint = { walls: new Map() };
+  let tintEnabled = false;
+  let tintColor = '#ff6600';
   let biome = 'grassland';
   let brush = 1;   // 1 = 单格；大于 1 是 N×N 笔刷
   let wallAuto = true;             // 同材质墙按四邻自动选变体
@@ -37,6 +41,9 @@
   let generated = null;
   let painting = false;
   let selectedCell = null;     // 「选中」工具当前查看的格子
+  let selectAnchor = null;     // 区域选择起点
+  let selectRect = null;       // {x0,y0,x1,y1} 区域选择（含端点）
+  const expandedWallSeries = new Set();  // 左侧墙系列展开状态（默认收起）
   let cellObjects = [];        // 当前格子可删除对象（地基 / 家具 / 植被层）
   let activeRosterGroup = 'ally_npc';  // 右侧单位页签
   let spawnConfig = '';        // 当前要放的单位
@@ -88,6 +95,19 @@
         targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
       }
     }
+  }
+
+  // 半透明染色层：按分片矩形铺色，不改变原贴图
+  function drawTintOverlay(targetCtx, color, item, cellX, cellY, size) {
+    if (!color) return;
+    const alpha = 0.45;
+    targetCtx.save();
+    targetCtx.globalAlpha = alpha;
+    targetCtx.fillStyle = color;
+    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
+      targetCtx.fillRect(rect.sx, rect.sy, rect.w, rect.h);
+    }
+    targetCtx.restore();
   }
 
   function imageOf(file) {
@@ -239,12 +259,16 @@
       for (const [index, item] of hand[layer]) {
         const x = index % doc.width, y = Math.floor(index / doc.width);
         drawItemVisual(ctx, item, x, y, size);
+        if (layer === 'walls' && handTint.walls.has(index)) {
+          drawTintOverlay(ctx, handTint.walls.get(index), item, x, y, size);
+        }
       }
     }
 
     // 已放置家具
     for (const prop of doc.props) {
       drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
+      if (prop.tint) drawTintOverlay(ctx, prop.tint, prop.item, prop.x, prop.y, size);
       if (prop === selected) {
         const [sx, sy] = cellToScreen(prop.x, prop.y);
         ctx.strokeStyle = '#4aa3ff';
@@ -253,12 +277,32 @@
       }
     }
 
-    // 选中格高亮（「选中」工具）
-    if (selectedCell) {
+    // 选中格 / 选中区域高亮
+    if (selectRect) {
+      const x0 = Math.min(selectRect.x0, selectRect.x1), x1 = Math.max(selectRect.x0, selectRect.x1);
+      const y0 = Math.min(selectRect.y0, selectRect.y1), y1 = Math.max(selectRect.y0, selectRect.y1);
+      const [rx, ry] = cellToScreen(x0, y0);
+      ctx.fillStyle = 'rgba(255,212,121,0.12)';
+      ctx.fillRect(rx, ry, (x1 - x0 + 1) * size, (y1 - y0 + 1) * size);
+      ctx.strokeStyle = '#ffd479';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rx + 1, ry + 1, (x1 - x0 + 1) * size - 2, (y1 - y0 + 1) * size - 2);
+    } else if (selectedCell) {
       const [sx, sy] = cellToScreen(selectedCell.x, selectedCell.y);
       ctx.strokeStyle = '#ffd479';
       ctx.lineWidth = 2;
       ctx.strokeRect(sx + 1, sy + 1, size - 2, size - 2);
+    }
+
+    // 画笔幽灵：选中墙/门/涂刷素材时，先在鼠标格显示半透明预览
+    if (tool === 'paint' && activeItem && !dragging && !moving) {
+      const [px, py] = cellToScreen(mouseCell.x, mouseCell.y);
+      ctx.globalAlpha = 0.5;
+      drawItemVisual(ctx, activeItem, mouseCell.x, mouseCell.y, size);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(255,212,121,0.8)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
     }
 
     // 拖拽幽灵

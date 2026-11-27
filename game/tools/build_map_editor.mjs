@@ -68,7 +68,7 @@ render = render
   .replace(/^export\s+/gm, '');
 render = 'var EditorRender = (function () {\n' + render + '\nreturn { pieceRects: pieceRects };\n})();';
 
-const appParts = ['app_state.js', 'app_tools.js', 'app_toolbar.js', 'app_roster.js', 'app_io.js', 'app_main.js']
+const appParts = ['app_state.js', 'app_tools.js', 'app_toolbar.js', 'app_roster.js', 'app_tint.js', 'app_io.js', 'app_main.js']
   .map((name) => fs.readFileSync(path.join(srcDir, name), 'utf8'))
   .join('\n');
 const styles = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');

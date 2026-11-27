@@ -80,6 +80,19 @@
     background: var(--panel); border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
   #err { color: var(--warn); }
   #hint { color: var(--muted); }
+.series { margin-bottom: 6px; }
+.series-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--panel2); }
+.series-head:hover { border-color: var(--accent); }
+.series-caret { width: 14px; text-align: center; color: var(--accent); }
+.series-name { flex: 1; font-size: 12px; color: var(--text); }
+.series-count { font-size: 11px; color: var(--muted); }
+.series-items { padding: 4px 0 0 10px; }
+.region-clear { width: 100%; margin-top: 8px; border-color: #ff6b6b; color: #ffd7d7; }
+
+#tintSwatches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 4px 0; }
+#tintSwatches button { width: 100%; aspect-ratio: 1; border-radius: 4px; padding: 0; border: 1px solid #2e3746; }
+#tintSwatches button.on { outline: 2px solid #4aa3ff; }
+
 </style>
 </head>
 <body>
@@ -161,6 +174,20 @@
         <label style="justify-content:flex-start; gap:8px;"><input id="showOverlay" type="checkbox" checked style="width:auto"> 显示植被与装饰</label>
         <button id="btnGenerate" class="primary">用区域生成地图</button>
         <div id="genStats">先画区域，再点生成</div>
+        <h3 id="tintTitle" style="display:none">染色</h3>
+        <div id="tintPanel" style="display:none">
+          <div id="tintSwatches"></div>
+          <label style="justify-content:flex-start; gap:6px;">颜色 <input id="tintColor" type="color" value="#ff6600" style="width:44px;padding:2px;"></label>
+          <div style="display:flex;gap:4px;margin:4px 0;">
+            <label style="flex:1;">R <input id="tintR" type="number" min="0" max="255" value="255"></label>
+            <label style="flex:1;">G <input id="tintG" type="number" min="0" max="255" value="102"></label>
+            <label style="flex:1;">B <input id="tintB" type="number" min="0" max="255" value="0"></label>
+          </div>
+          <label style="justify-content:flex-start;gap:6px;"><input id="tintEnabled" type="checkbox" style="width:auto"> 启用染色（半透明叠加）</label>
+          <button id="btnApplyTint">应用到选中</button>
+          <button id="btnClearTint">取消选中染色</button>
+          <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-top:4px;">不勾选启用时，新放/新画的物件不染色，已有染色保留。</div>
+        </div>
         </div>
         <h3>选中格子</h3>
         <div id="cellPick" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">切到「选中」工具后点画布</div>
@@ -7506,7 +7533,7 @@ class MapDoc {
   snapshot() {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
-      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
       waveCount: this.waveCount,
     }));
@@ -7518,7 +7545,7 @@ class MapDoc {
     if (this._undo.length === 0) { this.lastError = '没有可撤销的操作'; return false; }
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
-      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
       waveCount: this.waveCount,
     }));
@@ -7528,7 +7555,7 @@ class MapDoc {
 
   redo(lookup) {
     if (this._redo.length === 0) { this.lastError = '没有可重做的操作'; return false; }
-    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })) }));
+    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })) }));
     this._apply(JSON.parse(this._redo.pop()), lookup);
     return true;
   }
@@ -7540,7 +7567,7 @@ class MapDoc {
     for (const entry of state.props) {
       const item = lookup(entry.itemId);
       if (!item) continue;
-      this.props.push({ id: entry.id, item, x: entry.x, y: entry.y });
+      this.props.push({ id: entry.id, item, x: entry.x, y: entry.y, tint: entry.tint || null });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
     this.spawns = (state.spawns || []).map((s) => ({
@@ -7724,7 +7751,7 @@ class MapDoc {
     return {
       version: 1,
       size: [this.width, this.height],
-      props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y, tint: p.tint || null })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, cell: [s.x, s.y] })),
       wave_count: this.waveCount,
     };
@@ -7776,7 +7803,7 @@ class MapDoc {
         ? (findItem(raw) || findItem('furniture:' + raw) || findItem(raw.replace(/^furniture:/, '')))
         : null;
       if (!item) continue;
-      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y) });
+      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y), tint: entry.tint || null });
     }
     this.spawns = (json.spawns || []).map((s) => ({
       config: s.config,
@@ -7828,6 +7855,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   const HAND_LAYERS = ['filth', 'grass', 'debris', 'walls', 'trees'];
   const hand = {};
   for (const layer of HAND_LAYERS) hand[layer] = new Map();
+  // 染色：墙/门按格存颜色；家具存在 prop.tint 上
+  const handTint = { walls: new Map() };
+  let tintEnabled = false;
+  let tintColor = '#ff6600';
   let biome = 'grassland';
   let brush = 1;   // 1 = 单格；大于 1 是 N×N 笔刷
   let wallAuto = true;             // 同材质墙按四邻自动选变体
@@ -7836,6 +7867,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let generated = null;
   let painting = false;
   let selectedCell = null;     // 「选中」工具当前查看的格子
+  let selectAnchor = null;     // 区域选择起点
+  let selectRect = null;       // {x0,y0,x1,y1} 区域选择（含端点）
+  const expandedWallSeries = new Set();  // 左侧墙系列展开状态（默认收起）
   let cellObjects = [];        // 当前格子可删除对象（地基 / 家具 / 植被层）
   let activeRosterGroup = 'ally_npc';  // 右侧单位页签
   let spawnConfig = '';        // 当前要放的单位
@@ -7887,6 +7921,19 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
         targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
       }
     }
+  }
+
+  // 半透明染色层：按分片矩形铺色，不改变原贴图
+  function drawTintOverlay(targetCtx, color, item, cellX, cellY, size) {
+    if (!color) return;
+    const alpha = 0.45;
+    targetCtx.save();
+    targetCtx.globalAlpha = alpha;
+    targetCtx.fillStyle = color;
+    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
+      targetCtx.fillRect(rect.sx, rect.sy, rect.w, rect.h);
+    }
+    targetCtx.restore();
   }
 
   function imageOf(file) {
@@ -8038,12 +8085,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       for (const [index, item] of hand[layer]) {
         const x = index % doc.width, y = Math.floor(index / doc.width);
         drawItemVisual(ctx, item, x, y, size);
+        if (layer === 'walls' && handTint.walls.has(index)) {
+          drawTintOverlay(ctx, handTint.walls.get(index), item, x, y, size);
+        }
       }
     }
 
     // 已放置家具
     for (const prop of doc.props) {
       drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
+      if (prop.tint) drawTintOverlay(ctx, prop.tint, prop.item, prop.x, prop.y, size);
       if (prop === selected) {
         const [sx, sy] = cellToScreen(prop.x, prop.y);
         ctx.strokeStyle = '#4aa3ff';
@@ -8052,12 +8103,32 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       }
     }
 
-    // 选中格高亮（「选中」工具）
-    if (selectedCell) {
+    // 选中格 / 选中区域高亮
+    if (selectRect) {
+      const x0 = Math.min(selectRect.x0, selectRect.x1), x1 = Math.max(selectRect.x0, selectRect.x1);
+      const y0 = Math.min(selectRect.y0, selectRect.y1), y1 = Math.max(selectRect.y0, selectRect.y1);
+      const [rx, ry] = cellToScreen(x0, y0);
+      ctx.fillStyle = 'rgba(255,212,121,0.12)';
+      ctx.fillRect(rx, ry, (x1 - x0 + 1) * size, (y1 - y0 + 1) * size);
+      ctx.strokeStyle = '#ffd479';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rx + 1, ry + 1, (x1 - x0 + 1) * size - 2, (y1 - y0 + 1) * size - 2);
+    } else if (selectedCell) {
       const [sx, sy] = cellToScreen(selectedCell.x, selectedCell.y);
       ctx.strokeStyle = '#ffd479';
       ctx.lineWidth = 2;
       ctx.strokeRect(sx + 1, sy + 1, size - 2, size - 2);
+    }
+
+    // 画笔幽灵：选中墙/门/涂刷素材时，先在鼠标格显示半透明预览
+    if (tool === 'paint' && activeItem && !dragging && !moving) {
+      const [px, py] = cellToScreen(mouseCell.x, mouseCell.y);
+      ctx.globalAlpha = 0.5;
+      drawItemVisual(ctx, activeItem, mouseCell.x, mouseCell.y, size);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(255,212,121,0.8)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
     }
 
     // 拖拽幽灵
@@ -8286,12 +8357,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
           paint[i] = -1;
           lakeCells.delete(i);
           for (const layer of HAND_LAYERS) hand[layer].delete(i);
+          handTint.walls.delete(i);
           touched.push([x, y]);
         } else if (tool === 'paint') {
           if (!activeItem) continue;
           const layer = activeItem.layer;
           if (!hand[layer]) continue;
           hand[layer].set(i, activeItem);
+          if (layer === 'walls') { if (tintEnabled) handTint.walls.set(i, tintColor); else handTint.walls.delete(i); }
           if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
           if (layer === 'walls') touched.push([x, y]);
         }
@@ -8471,6 +8544,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       }
       if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
     }
+    handTint.walls.clear();
+    const wallTints = (json.tints && json.tints.walls) || {};
+    for (const [key, color] of Object.entries(wallTints)) handTint.walls.set(Number(key), color);
     // 叠加层已经还原成 hand（带物种），清掉 generated 里的单种叠加，避免重影/物种被覆盖
     if (generated) {
       generated.grass.cells.clear();
@@ -8537,64 +8613,123 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     }
     const tab = TABS.find((t) => t.id === tabId);
     document.getElementById('tabHint').textContent = tab ? tab.hint + '（' + tab.items.length + ' 件）' : '';
+    if (typeof updateTintPanel === 'function') updateTintPanel(tabId);
     buildList(document.getElementById('search').value);
+  }
+
+  function makeCard(item) {
+    const title = item.label || item.id;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = item.id;
+    const preview = document.createElement('canvas');
+    const scale = Math.min(2, Math.max(1, Math.floor(56 / Math.max(item.w, item.h) / CELL)));
+    preview.width = item.w * CELL * scale;
+    preview.height = item.h * CELL * scale;
+    const pctx = preview.getContext('2d');
+    pctx.imageSmoothingEnabled = false;
+    for (const piece of item.pieces) {
+      const img = imageOf(piece.file);
+      const px = piece.col * CELL * scale;
+      const py = piece.row * CELL * scale;
+      if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+      else img.addEventListener('load', () => {
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+      }, { once: true });
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const kindText = KIND_LABEL[item.kind] || '';
+    meta.innerHTML = '<div class="name">' + title + '</div>'
+      + '<div class="size">' + item.w + '×' + item.h + ' 格'
+      + (item.visual ? '（视觉 ' + item.visual[0] + '×' + item.visual[1] + '）' : '')
+      + (kindText ? '  ' + kindText : '')
+      + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
+    card.appendChild(preview);
+    card.appendChild(meta);
+    card.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      activeItem = item;
+      ghostRotation = 0;
+      if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
+      else { setTool('prop'); dragging = { item }; }
+      ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
+      for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
+      card.classList.add('sel');
+      say('已选 ' + title + '：幽灵跟随鼠标，R 或「旋转 90°」旋转');
+      draw();
+    });
+    return card;
   }
 
   function buildList(filter = '') {
     listEl.innerHTML = '';
     const needle = filter.trim().toLowerCase();
-    for (const item of itemsOf(activeTab)) {
-      const title = item.label || item.id;
-      if (needle && !(title + ' ' + (item.dir || '')).toLowerCase().includes(needle)) continue;
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.dataset.id = item.id;
-      const preview = document.createElement('canvas');
-      const scale = Math.min(2, Math.max(1, Math.floor(56 / Math.max(item.w, item.h) / CELL)));
-      preview.width = item.w * CELL * scale;
-      preview.height = item.h * CELL * scale;
-      const pctx = preview.getContext('2d');
-      pctx.imageSmoothingEnabled = false;
-      for (const piece of item.pieces) {
-        const img = imageOf(piece.file);
-        const px = piece.col * CELL * scale;
-        const py = piece.row * CELL * scale;
-        if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
-        else img.addEventListener('load', () => {
-          pctx.imageSmoothingEnabled = false;
-          pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
-        }, { once: true });
+    const items = itemsOf(activeTab);
+    if (needle) {
+      for (const item of items) {
+        const title = item.label || item.id;
+        if (!(title + ' ' + (item.dir || '')).toLowerCase().includes(needle)) continue;
+        listEl.appendChild(makeCard(item));
       }
-      const meta = document.createElement('div');
-      meta.className = 'meta';
-      const kindText = KIND_LABEL[item.kind] || '';
-      meta.innerHTML = '<div class="name">' + title + '</div>'
-        + '<div class="size">' + item.w + '×' + item.h + ' 格'
-        + (item.visual ? '（视觉 ' + item.visual[0] + '×' + item.visual[1] + '）' : '')
-        + (kindText ? '  ' + kindText : '')
-        + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
-      card.appendChild(preview);
-      card.appendChild(meta);
-      card.addEventListener('mousedown', (event) => {
-        event.preventDefault();
-        // 搜索框等输入控件可能仍持有焦点：先失焦，R / Delete 才能到画布快捷键
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-        activeItem = item;
-        ghostRotation = 0;
-        if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
-        else { setTool('prop'); dragging = { item }; }
-        say('已选中，移动到目标格再点一下放置（R 旋转）');
-        // 选中即显示幽灵：不用先把鼠标移进画布
-        ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
-        for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
-        card.classList.add('sel');
-        say('已选 ' + (item.label || item.id) + '：幽灵跟随鼠标，R 或「旋转 90°」旋转');
-        draw();
-      });
-      listEl.appendChild(card);
+      return;
     }
+    // 墙：同系列（同 dir）合并成一个分类，默认收起；点分类直接拿第一块墙，三角展开全量
+    if (activeTab === 'wall') {
+      const groups = new Map();
+      for (const item of items) {
+        if (!groups.has(item.dir)) groups.set(item.dir, []);
+        groups.get(item.dir).push(item);
+      }
+      for (const [dir, group] of groups) {
+        const series = document.createElement('div');
+        series.className = 'series';
+        const head = document.createElement('div');
+        head.className = 'series-head';
+        const caret = document.createElement('span');
+        caret.className = 'series-caret';
+        caret.textContent = expandedWallSeries.has(dir) ? '▾' : '▸';
+        const name = document.createElement('span');
+        name.className = 'series-name';
+        name.textContent = dir;
+        const count = document.createElement('span');
+        count.className = 'series-count';
+        count.textContent = group.length + ' 块';
+        head.appendChild(caret);
+        head.appendChild(name);
+        head.appendChild(count);
+        const body = document.createElement('div');
+        body.className = 'series-items';
+        body.style.display = expandedWallSeries.has(dir) ? 'block' : 'none';
+        for (const item of group) body.appendChild(makeCard(item));
+        caret.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (expandedWallSeries.has(dir)) expandedWallSeries.delete(dir);
+          else expandedWallSeries.add(dir);
+          buildList('');
+        });
+        head.addEventListener('click', () => {
+          activeItem = group[0];
+          ghostRotation = 0;
+          setTool('paint');
+          dragging = null;
+          // 鼠标还在左侧面板上：把幽灵放到画布中心，保证点分类立刻看得见
+          const center = screenToCell(canvas.width / 2, canvas.height / 2);
+          mouseCell = center;
+          ghostCell = center;
+          say('已选墙系列 ' + dir + '：幽灵墙跟随鼠标，点三角展开 16 个变体');
+          draw();
+        });
+        series.appendChild(head);
+        series.appendChild(body);
+        listEl.appendChild(series);
+      }
+      return;
+    }
+    for (const item of items) listEl.appendChild(makeCard(item));
   }
-
   // ---------------------------------------------------------------- 交互
   canvas.addEventListener('mousemove', (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -8602,6 +8737,12 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     const py = event.clientY - rect.top;
     mouseCell = screenToCell(px, py);
     if (painting) { paintCellsAt(mouseCell); refreshStatus(); return; }
+    if (tool === 'select' && selectAnchor) {
+      selectRect = { x0: selectAnchor.x, y0: selectAnchor.y, x1: mouseCell.x, y1: mouseCell.y };
+      refreshStatus();
+      draw();
+      return;
+    }
     if (dragging) ghostCell = mouseCell;
     if (moving) {
       moving.prop.x = mouseCell.x - moving.offX;
@@ -8632,8 +8773,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     }
     if (tool === 'select') {
       selectedCell = { x: cell.x, y: cell.y };
+      selectAnchor = { x: cell.x, y: cell.y };
+      selectRect = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
       refreshCellObjects();
-      say('选中格 ' + cell.x + ',' + cell.y + '（' + cellObjects.length + ' 个对象）');
       draw();
       return;
     }
@@ -8663,7 +8805,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
       const item = EditorCore.rotateItem(dragging.item, ghostRotation);
       const placed = doc.addProp(item, cell.x, cell.y);
-      if (placed.ok) { selected = placed.prop; dragging = null; say(''); }
+      if (placed.ok) { selected = placed.prop; if (tintEnabled && item.layer === 'furniture') placed.prop.tint = tintColor; dragging = null; say(''); }
       else { say(placed.reason + '，换个位置再点'); }
       draw();
       return;
@@ -8676,6 +8818,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   });
 
   window.addEventListener('mouseup', (event) => {
+    if (tool === 'select' && selectAnchor) {
+      selectAnchor = null;
+      selectedCell = { x: selectRect.x1, y: selectRect.y1 };
+      refreshCellObjects();
+      const w = Math.abs(selectRect.x1 - selectRect.x0) + 1;
+      const h = Math.abs(selectRect.y1 - selectRect.y0) + 1;
+      say('选中区域 ' + w + '×' + h + '（' + cellObjects.length + ' 类资产）');
+      draw();
+      return;
+    }
     if (panning) {
       const wasClick = !panning.moved && panning.button === 2 && tool !== 'pan';
       const cell = panning.cell;
@@ -8907,6 +9059,72 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   // ---------------- 选中格子：列出这一格上的所有对象，可单独删除 ----------------
   const OVERLAY_LABELS = { grass: '草', trees: '树', debris: '碎石', walls: '墙', filth: '污渍' };
 
+  function regionBounds(rect) {
+    return {
+      x0: Math.min(rect.x0, rect.x1), x1: Math.max(rect.x0, rect.x1),
+      y0: Math.min(rect.y0, rect.y1), y1: Math.max(rect.y0, rect.y1),
+    };
+  }
+
+  function regionArea(rect) {
+    const b = regionBounds(rect);
+    return (b.x1 - b.x0 + 1) * (b.y1 - b.y0 + 1);
+  }
+
+  function isRegionSelection() {
+    return !!selectRect && regionArea(selectRect) > 1;
+  }
+
+  // 区域内「除地皮以外」的资产：墙/门、家具、草/树/碎石/污渍（生成层与手绘层都算）
+  function regionEntriesFor(rect) {
+    const b = regionBounds(rect);
+    const grouped = new Map();
+    const add = (kind, name) => {
+      const key = kind + '|' + name;
+      if (!grouped.has(key)) grouped.set(key, { kind, name, count: 0 });
+      grouped.get(key).count += 1;
+    };
+    for (let y = b.y0; y <= b.y1; y++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        const i = y * doc.width + x;
+        for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+          if (generated && generated[layer] && generated[layer].cells && generated[layer].cells.has(i)) {
+            add(OVERLAY_LABELS[layer], OVERLAY_LABELS[layer] + '（生成）');
+          }
+          const item = hand[layer] && hand[layer].get(i);
+          if (item) add(OVERLAY_LABELS[layer], item.label || item.id);
+        }
+      }
+    }
+    for (const prop of doc.props) {
+      const overlaps = prop.x + prop.item.w > b.x0 && prop.x <= b.x1
+        && prop.y + prop.item.h > b.y0 && prop.y <= b.y1;
+      if (!overlaps) continue;
+      add('家具', prop.item.label || prop.item.id);
+    }
+    return [...grouped.values()].sort((a, c) => (a.kind + a.name).localeCompare(c.kind + c.name));
+  }
+
+  function clearRegion(rect) {
+    const b = regionBounds(rect);
+    for (let y = b.y0; y <= b.y1; y++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        const i = y * doc.width + x;
+        for (const layer of HAND_LAYERS) hand[layer].delete(i);
+        if (generated) {
+          for (const layer of ['grass', 'trees', 'debris']) {
+            if (generated[layer] && generated[layer].cells) generated[layer].cells.delete(i);
+          }
+        }
+        if (handTint.walls) handTint.walls.delete(i);
+      }
+    }
+    const doomed = doc.props.filter((prop) =>
+      prop.x + prop.item.w > b.x0 && prop.x <= b.x1 && prop.y + prop.item.h > b.y0 && prop.y <= b.y1);
+    for (const prop of doomed) doc.removeProp(prop);
+    return doomed.length;
+  }
+
   function cellEntriesFor(cell) {
     const entries = [];
     const index = cell.y * doc.width + cell.x;
@@ -8958,6 +9176,44 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       box.innerHTML = '';
       return;
     }
+    if (isRegionSelection()) {
+      const b = regionBounds(selectRect);
+      const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
+      pick.textContent = '区域 ' + w + '×' + h + '（' + cellObjects.length + ' 类资产）';
+      box.innerHTML = '';
+      if (cellObjects.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'obj-empty';
+        empty.textContent = '这个区域没有可扒的资产';
+        box.appendChild(empty);
+        return;
+      }
+      for (const entry of cellObjects) {
+        const row = document.createElement('div');
+        row.className = 'obj-row';
+        row.dataset.kind = entry.kind;
+        const name = document.createElement('span');
+        name.className = 'obj-name';
+        name.textContent = entry.name;
+        const kind = document.createElement('span');
+        kind.className = 'obj-kind';
+        kind.textContent = entry.kind + ' ×' + entry.count;
+        row.appendChild(name);
+        row.appendChild(kind);
+        box.appendChild(row);
+      }
+      const clear = document.createElement('button');
+      clear.className = 'region-clear';
+      clear.textContent = '一键扒光（' + cellObjects.reduce((n, e) => n + e.count, 0) + ' 个对象）';
+      clear.addEventListener('click', () => {
+        const removedProps = clearRegion(selectRect);
+        refreshCellObjects();
+        draw();
+        say('已扒光区域：' + cellObjects.length + ' 类，家具 ' + removedProps + ' 件');
+      });
+      box.appendChild(clear);
+      return;
+    }
     pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象）';
     box.innerHTML = '';
     if (cellObjects.length === 0) {
@@ -8993,7 +9249,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
 
   function refreshCellObjects() {
-    cellObjects = selectedCell ? cellEntriesFor(selectedCell) : [];
+    cellObjects = selectRect && isRegionSelection()
+      ? regionEntriesFor(selectRect)
+      : (selectedCell ? cellEntriesFor(selectedCell) : []);
     renderCellObjects();
   }
 
@@ -9021,6 +9279,109 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
   renderRoster();
   loadRosterLive();
+
+  // ---------------- 染色（墙/门/家具） ----------------
+  const TINT_PRESETS = [
+    '#ffffff', '#d9d9d9', '#8c8c8c', '#404040', '#000000',
+    '#ff4d4f', '#ff7a45', '#ffa940', '#ffd666', '#bae637',
+    '#73d13d', '#36cfc9', '#40a9ff', '#597ef7', '#9254de',
+    '#f759ab', '#d4380d', '#ad6800', '#08979c', '#237804',
+  ];
+  const TINT_TABS = ['wall', 'door', 'furniture'];
+
+  function rgbHex(r, g, b) {
+    const clamp = (v) => Math.max(0, Math.min(255, Number(v) || 0));
+    return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  function hexRgb(hex) {
+    const text = String(hex || '').replace('#', '');
+    const value = parseInt(text.length === 3 ? text.split('').map((c) => c + c).join('') : text, 16);
+    if (!Number.isFinite(value)) return { r: 255, g: 102, b: 0 };
+    return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
+  }
+  function syncTintInputs() {
+    const rgb = hexRgb(tintColor);
+    document.getElementById('tintColor').value = tintColor;
+    document.getElementById('tintR').value = rgb.r;
+    document.getElementById('tintG').value = rgb.g;
+    document.getElementById('tintB').value = rgb.b;
+    for (const button of document.querySelectorAll('#tintSwatches button')) {
+      button.classList.toggle('on', button.dataset.color.toLowerCase() === tintColor.toLowerCase());
+    }
+  }
+
+  function updateTintPanel(tabId) {
+    const visible = TINT_TABS.includes(tabId);
+    document.getElementById('tintTitle').style.display = visible ? 'block' : 'none';
+    document.getElementById('tintPanel').style.display = visible ? 'block' : 'none';
+  }
+
+  function applyTintToProp(prop, color) {
+    if (!prop) return false;
+    prop.tint = color || null;
+    return true;
+  }
+  function applyTintToWallCell(x, y, color) {
+    const index = y * doc.width + x;
+    if (!hand.walls.has(index)) return false;
+    if (color) handTint.walls.set(index, color); else handTint.walls.delete(index);
+    return true;
+  }
+
+  function applyTintToSelection(color) {
+    let count = 0;
+    if (isRegionSelection && isRegionSelection()) {
+      const b = regionBounds(selectRect);
+      for (let y = b.y0; y <= b.y1; y++) {
+        for (let x = b.x0; x <= b.x1; x++) {
+          if (applyTintToWallCell(x, y, color)) count++;
+        }
+      }
+      for (const prop of doc.props) {
+        const overlaps = prop.x + prop.item.w > b.x0 && prop.x <= b.x1 && prop.y + prop.item.h > b.y0 && prop.y <= b.y1;
+        if (overlaps && applyTintToProp(prop, color)) count++;
+      }
+    } else if (selected) {
+      if (applyTintToProp(selected, color)) count++;
+    } else if (selectedCell) {
+      if (applyTintToWallCell(selectedCell.x, selectedCell.y, color)) count++;
+    }
+    draw();
+    refreshCellObjects();
+    return count;
+  }
+
+  document.getElementById('tintColor').addEventListener('input', (event) => {
+    tintColor = event.target.value;
+    syncTintInputs();
+  });
+  for (const id of ['tintR', 'tintG', 'tintB']) {
+    document.getElementById(id).addEventListener('input', () => {
+      tintColor = rgbHex(document.getElementById('tintR').value, document.getElementById('tintG').value, document.getElementById('tintB').value);
+      syncTintInputs();
+    });
+  }
+  document.getElementById('tintEnabled').addEventListener('change', (event) => {
+    tintEnabled = event.target.checked;
+    say(tintEnabled ? '染色：开（新放置的墙/家具使用当前颜色）' : '染色：关（已有染色保留）');
+  });
+  document.getElementById('btnApplyTint').addEventListener('click', () => {
+    const n = applyTintToSelection(tintColor);
+    say(n > 0 ? '已染色 ' + n + ' 个对象' : '没有可染色的选中对象');
+  });
+  document.getElementById('btnClearTint').addEventListener('click', () => {
+    const n = applyTintToSelection(null);
+    say(n > 0 ? '已取消染色 ' + n + ' 个对象' : '没有可取消染色的选中对象');
+  });
+  for (const color of TINT_PRESETS) {
+    const button = document.createElement('button');
+    button.dataset.color = color;
+    button.style.background = color;
+    button.title = color;
+    button.addEventListener('click', () => { tintColor = color; syncTintInputs(); });
+    document.getElementById('tintSwatches').appendChild(button);
+  }
+  syncTintInputs();
 
   // ---------------- 放置阵营 ----------------
   const factionButtons = { ally: 'factionAlly', enemy: 'factionEnemy', neutral: 'factionNeutral', hostile: 'factionHostile' };
@@ -9185,8 +9546,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     }
     if (!out.layers.terrain) out.layers.terrain = MapGen.rleEncode(doc.width, doc.height, new Int32Array(doc.width * doc.height).fill(-1));
     out.palette.terrain = out.palette.terrain || [];
-    out.props = doc.exportJson().props;
+    out.props = doc.props.map((prop) => ({
+      item: prop.item.id,
+      layer: prop.item.layer || 'furniture',
+      x: prop.x,
+      y: prop.y,
+      tint: prop.tint || null,
+      pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
+    }));
     out.spawns = doc.exportJson().spawns;
+    out.tints = { walls: Object.fromEntries(handTint.walls) };
     return out;
   }
 
@@ -9207,7 +9576,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     getSpawnConfig: () => spawnConfig,
     getUnitName: (config) => unitNameOf(config),
     setToolByName: (name) => setTool(name),
-    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; refreshCellObjects(); draw(); },
+    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; selectRect = { x0: x, y0: y, x1: x, y1: y }; refreshCellObjects(); draw(); },
     getSelectedCell: () => selectedCell,
     getCellObjects: () => cellObjects.map((entry) => ({ kind: entry.kind, name: entry.name, detail: entry.detail })),
     deleteCellObject: (index) => {
@@ -9243,6 +9612,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       if (!item) return null;
       return itemPieceRects(item, cellX, cellY, 32).map((rect) => ({ sx: rect.sx, sy: rect.sy, w: rect.w, h: rect.h }));
     },
+    selectRegion: (x0, y0, x1, y1) => { setTool('select'); selectRect = { x0, y0, x1, y1 }; selectedCell = { x: x1, y: y1 }; refreshCellObjects(); draw(); },
+    clearRegion: (x0, y0, x1, y1) => { const n = clearRegion({ x0, y0, x1, y1 }); refreshCellObjects(); draw(); return n; },
+    getRegionEntries: () => cellObjects.map((e) => ({ kind: e.kind, name: e.name, count: e.count })),
+    setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; },
+    getWallTint: (x, y) => handTint.walls.get(y * doc.width + x) || null,
+    getPropTint: (index) => (doc.props[index] ? (doc.props[index].tint || null) : null),
+    getTintEnabled: () => tintEnabled,
+    getTerrainName: (x, y) => (generated && generated.terrainNames ? generated.terrainNames[y * doc.width + x] : null),
+    getActiveItem: () => activeItem ? { id: activeItem.id, layer: activeItem.layer } : null,
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },

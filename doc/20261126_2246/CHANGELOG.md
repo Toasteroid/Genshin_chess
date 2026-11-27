@@ -1472,3 +1472,15 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 草 | 一簇统一一个物种 |
 | 互斥 | 同格树 > 碎石 > 草，最多 1 个物件 |
 | 守卫 | mapgen 102 项；DOM 110 项 |
+
+---
+
+## 第 35 轮（2026-11-27）扒光 / 染色 / 墙系列
+
+| 项 | 结果 |
+|---|---|
+| 区域扒光 | 选中拖矩形，聚合除地皮外资产，一键清空 |
+| 染色 | 墙/门/家具 20 色 + RGB，半透明 overlay，导出带 tint |
+| Godot | MapData props/tints；MapView WallTints/Props + 半透明覆盖 |
+| 墙系列 | 8 组默认收起，点分类出幽灵，三角展开 |
+| 守卫 | DOM 117；Godot 4,757 |

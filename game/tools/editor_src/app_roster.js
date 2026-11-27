@@ -79,6 +79,72 @@
   // ---------------- 选中格子：列出这一格上的所有对象，可单独删除 ----------------
   const OVERLAY_LABELS = { grass: '草', trees: '树', debris: '碎石', walls: '墙', filth: '污渍' };
 
+  function regionBounds(rect) {
+    return {
+      x0: Math.min(rect.x0, rect.x1), x1: Math.max(rect.x0, rect.x1),
+      y0: Math.min(rect.y0, rect.y1), y1: Math.max(rect.y0, rect.y1),
+    };
+  }
+
+  function regionArea(rect) {
+    const b = regionBounds(rect);
+    return (b.x1 - b.x0 + 1) * (b.y1 - b.y0 + 1);
+  }
+
+  function isRegionSelection() {
+    return !!selectRect && regionArea(selectRect) > 1;
+  }
+
+  // 区域内「除地皮以外」的资产：墙/门、家具、草/树/碎石/污渍（生成层与手绘层都算）
+  function regionEntriesFor(rect) {
+    const b = regionBounds(rect);
+    const grouped = new Map();
+    const add = (kind, name) => {
+      const key = kind + '|' + name;
+      if (!grouped.has(key)) grouped.set(key, { kind, name, count: 0 });
+      grouped.get(key).count += 1;
+    };
+    for (let y = b.y0; y <= b.y1; y++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        const i = y * doc.width + x;
+        for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+          if (generated && generated[layer] && generated[layer].cells && generated[layer].cells.has(i)) {
+            add(OVERLAY_LABELS[layer], OVERLAY_LABELS[layer] + '（生成）');
+          }
+          const item = hand[layer] && hand[layer].get(i);
+          if (item) add(OVERLAY_LABELS[layer], item.label || item.id);
+        }
+      }
+    }
+    for (const prop of doc.props) {
+      const overlaps = prop.x + prop.item.w > b.x0 && prop.x <= b.x1
+        && prop.y + prop.item.h > b.y0 && prop.y <= b.y1;
+      if (!overlaps) continue;
+      add('家具', prop.item.label || prop.item.id);
+    }
+    return [...grouped.values()].sort((a, c) => (a.kind + a.name).localeCompare(c.kind + c.name));
+  }
+
+  function clearRegion(rect) {
+    const b = regionBounds(rect);
+    for (let y = b.y0; y <= b.y1; y++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        const i = y * doc.width + x;
+        for (const layer of HAND_LAYERS) hand[layer].delete(i);
+        if (generated) {
+          for (const layer of ['grass', 'trees', 'debris']) {
+            if (generated[layer] && generated[layer].cells) generated[layer].cells.delete(i);
+          }
+        }
+        if (handTint.walls) handTint.walls.delete(i);
+      }
+    }
+    const doomed = doc.props.filter((prop) =>
+      prop.x + prop.item.w > b.x0 && prop.x <= b.x1 && prop.y + prop.item.h > b.y0 && prop.y <= b.y1);
+    for (const prop of doomed) doc.removeProp(prop);
+    return doomed.length;
+  }
+
   function cellEntriesFor(cell) {
     const entries = [];
     const index = cell.y * doc.width + cell.x;
@@ -130,6 +196,44 @@
       box.innerHTML = '';
       return;
     }
+    if (isRegionSelection()) {
+      const b = regionBounds(selectRect);
+      const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
+      pick.textContent = '区域 ' + w + '×' + h + '（' + cellObjects.length + ' 类资产）';
+      box.innerHTML = '';
+      if (cellObjects.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'obj-empty';
+        empty.textContent = '这个区域没有可扒的资产';
+        box.appendChild(empty);
+        return;
+      }
+      for (const entry of cellObjects) {
+        const row = document.createElement('div');
+        row.className = 'obj-row';
+        row.dataset.kind = entry.kind;
+        const name = document.createElement('span');
+        name.className = 'obj-name';
+        name.textContent = entry.name;
+        const kind = document.createElement('span');
+        kind.className = 'obj-kind';
+        kind.textContent = entry.kind + ' ×' + entry.count;
+        row.appendChild(name);
+        row.appendChild(kind);
+        box.appendChild(row);
+      }
+      const clear = document.createElement('button');
+      clear.className = 'region-clear';
+      clear.textContent = '一键扒光（' + cellObjects.reduce((n, e) => n + e.count, 0) + ' 个对象）';
+      clear.addEventListener('click', () => {
+        const removedProps = clearRegion(selectRect);
+        refreshCellObjects();
+        draw();
+        say('已扒光区域：' + cellObjects.length + ' 类，家具 ' + removedProps + ' 件');
+      });
+      box.appendChild(clear);
+      return;
+    }
     pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象）';
     box.innerHTML = '';
     if (cellObjects.length === 0) {
@@ -165,7 +269,9 @@
   }
 
   function refreshCellObjects() {
-    cellObjects = selectedCell ? cellEntriesFor(selectedCell) : [];
+    cellObjects = selectRect && isRegionSelection()
+      ? regionEntriesFor(selectRect)
+      : (selectedCell ? cellEntriesFor(selectedCell) : []);
     renderCellObjects();
   }
 

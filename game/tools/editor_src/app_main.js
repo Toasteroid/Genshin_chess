@@ -44,8 +44,16 @@
     }
     if (!out.layers.terrain) out.layers.terrain = MapGen.rleEncode(doc.width, doc.height, new Int32Array(doc.width * doc.height).fill(-1));
     out.palette.terrain = out.palette.terrain || [];
-    out.props = doc.exportJson().props;
+    out.props = doc.props.map((prop) => ({
+      item: prop.item.id,
+      layer: prop.item.layer || 'furniture',
+      x: prop.x,
+      y: prop.y,
+      tint: prop.tint || null,
+      pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
+    }));
     out.spawns = doc.exportJson().spawns;
+    out.tints = { walls: Object.fromEntries(handTint.walls) };
     return out;
   }
 
@@ -66,7 +74,7 @@
     getSpawnConfig: () => spawnConfig,
     getUnitName: (config) => unitNameOf(config),
     setToolByName: (name) => setTool(name),
-    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; refreshCellObjects(); draw(); },
+    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; selectRect = { x0: x, y0: y, x1: x, y1: y }; refreshCellObjects(); draw(); },
     getSelectedCell: () => selectedCell,
     getCellObjects: () => cellObjects.map((entry) => ({ kind: entry.kind, name: entry.name, detail: entry.detail })),
     deleteCellObject: (index) => {
@@ -102,6 +110,15 @@
       if (!item) return null;
       return itemPieceRects(item, cellX, cellY, 32).map((rect) => ({ sx: rect.sx, sy: rect.sy, w: rect.w, h: rect.h }));
     },
+    selectRegion: (x0, y0, x1, y1) => { setTool('select'); selectRect = { x0, y0, x1, y1 }; selectedCell = { x: x1, y: y1 }; refreshCellObjects(); draw(); },
+    clearRegion: (x0, y0, x1, y1) => { const n = clearRegion({ x0, y0, x1, y1 }); refreshCellObjects(); draw(); return n; },
+    getRegionEntries: () => cellObjects.map((e) => ({ kind: e.kind, name: e.name, count: e.count })),
+    setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; },
+    getWallTint: (x, y) => handTint.walls.get(y * doc.width + x) || null,
+    getPropTint: (index) => (doc.props[index] ? (doc.props[index].tint || null) : null),
+    getTintEnabled: () => tintEnabled,
+    getTerrainName: (x, y) => (generated && generated.terrainNames ? generated.terrainNames[y * doc.width + x] : null),
+    getActiveItem: () => activeItem ? { id: activeItem.id, layer: activeItem.layer } : null,
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },

@@ -141,12 +141,14 @@
           paint[i] = -1;
           lakeCells.delete(i);
           for (const layer of HAND_LAYERS) hand[layer].delete(i);
+          handTint.walls.delete(i);
           touched.push([x, y]);
         } else if (tool === 'paint') {
           if (!activeItem) continue;
           const layer = activeItem.layer;
           if (!hand[layer]) continue;
           hand[layer].set(i, activeItem);
+          if (layer === 'walls') { if (tintEnabled) handTint.walls.set(i, tintColor); else handTint.walls.delete(i); }
           if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
           if (layer === 'walls') touched.push([x, y]);
         }
@@ -326,6 +328,9 @@
       }
       if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
     }
+    handTint.walls.clear();
+    const wallTints = (json.tints && json.tints.walls) || {};
+    for (const [key, color] of Object.entries(wallTints)) handTint.walls.set(Number(key), color);
     // 叠加层已经还原成 hand（带物种），清掉 generated 里的单种叠加，避免重影/物种被覆盖
     if (generated) {
       generated.grass.cells.clear();
@@ -392,64 +397,123 @@
     }
     const tab = TABS.find((t) => t.id === tabId);
     document.getElementById('tabHint').textContent = tab ? tab.hint + '（' + tab.items.length + ' 件）' : '';
+    if (typeof updateTintPanel === 'function') updateTintPanel(tabId);
     buildList(document.getElementById('search').value);
+  }
+
+  function makeCard(item) {
+    const title = item.label || item.id;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = item.id;
+    const preview = document.createElement('canvas');
+    const scale = Math.min(2, Math.max(1, Math.floor(56 / Math.max(item.w, item.h) / CELL)));
+    preview.width = item.w * CELL * scale;
+    preview.height = item.h * CELL * scale;
+    const pctx = preview.getContext('2d');
+    pctx.imageSmoothingEnabled = false;
+    for (const piece of item.pieces) {
+      const img = imageOf(piece.file);
+      const px = piece.col * CELL * scale;
+      const py = piece.row * CELL * scale;
+      if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+      else img.addEventListener('load', () => {
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+      }, { once: true });
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const kindText = KIND_LABEL[item.kind] || '';
+    meta.innerHTML = '<div class="name">' + title + '</div>'
+      + '<div class="size">' + item.w + '×' + item.h + ' 格'
+      + (item.visual ? '（视觉 ' + item.visual[0] + '×' + item.visual[1] + '）' : '')
+      + (kindText ? '  ' + kindText : '')
+      + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
+    card.appendChild(preview);
+    card.appendChild(meta);
+    card.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      activeItem = item;
+      ghostRotation = 0;
+      if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
+      else { setTool('prop'); dragging = { item }; }
+      ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
+      for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
+      card.classList.add('sel');
+      say('已选 ' + title + '：幽灵跟随鼠标，R 或「旋转 90°」旋转');
+      draw();
+    });
+    return card;
   }
 
   function buildList(filter = '') {
     listEl.innerHTML = '';
     const needle = filter.trim().toLowerCase();
-    for (const item of itemsOf(activeTab)) {
-      const title = item.label || item.id;
-      if (needle && !(title + ' ' + (item.dir || '')).toLowerCase().includes(needle)) continue;
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.dataset.id = item.id;
-      const preview = document.createElement('canvas');
-      const scale = Math.min(2, Math.max(1, Math.floor(56 / Math.max(item.w, item.h) / CELL)));
-      preview.width = item.w * CELL * scale;
-      preview.height = item.h * CELL * scale;
-      const pctx = preview.getContext('2d');
-      pctx.imageSmoothingEnabled = false;
-      for (const piece of item.pieces) {
-        const img = imageOf(piece.file);
-        const px = piece.col * CELL * scale;
-        const py = piece.row * CELL * scale;
-        if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
-        else img.addEventListener('load', () => {
-          pctx.imageSmoothingEnabled = false;
-          pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
-        }, { once: true });
+    const items = itemsOf(activeTab);
+    if (needle) {
+      for (const item of items) {
+        const title = item.label || item.id;
+        if (!(title + ' ' + (item.dir || '')).toLowerCase().includes(needle)) continue;
+        listEl.appendChild(makeCard(item));
       }
-      const meta = document.createElement('div');
-      meta.className = 'meta';
-      const kindText = KIND_LABEL[item.kind] || '';
-      meta.innerHTML = '<div class="name">' + title + '</div>'
-        + '<div class="size">' + item.w + '×' + item.h + ' 格'
-        + (item.visual ? '（视觉 ' + item.visual[0] + '×' + item.visual[1] + '）' : '')
-        + (kindText ? '  ' + kindText : '')
-        + (item.dir && item.dir !== 'tiles' ? '  ' + item.dir : '') + '</div>';
-      card.appendChild(preview);
-      card.appendChild(meta);
-      card.addEventListener('mousedown', (event) => {
-        event.preventDefault();
-        // 搜索框等输入控件可能仍持有焦点：先失焦，R / Delete 才能到画布快捷键
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-        activeItem = item;
-        ghostRotation = 0;
-        if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
-        else { setTool('prop'); dragging = { item }; }
-        say('已选中，移动到目标格再点一下放置（R 旋转）');
-        // 选中即显示幽灵：不用先把鼠标移进画布
-        ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
-        for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
-        card.classList.add('sel');
-        say('已选 ' + (item.label || item.id) + '：幽灵跟随鼠标，R 或「旋转 90°」旋转');
-        draw();
-      });
-      listEl.appendChild(card);
+      return;
     }
+    // 墙：同系列（同 dir）合并成一个分类，默认收起；点分类直接拿第一块墙，三角展开全量
+    if (activeTab === 'wall') {
+      const groups = new Map();
+      for (const item of items) {
+        if (!groups.has(item.dir)) groups.set(item.dir, []);
+        groups.get(item.dir).push(item);
+      }
+      for (const [dir, group] of groups) {
+        const series = document.createElement('div');
+        series.className = 'series';
+        const head = document.createElement('div');
+        head.className = 'series-head';
+        const caret = document.createElement('span');
+        caret.className = 'series-caret';
+        caret.textContent = expandedWallSeries.has(dir) ? '▾' : '▸';
+        const name = document.createElement('span');
+        name.className = 'series-name';
+        name.textContent = dir;
+        const count = document.createElement('span');
+        count.className = 'series-count';
+        count.textContent = group.length + ' 块';
+        head.appendChild(caret);
+        head.appendChild(name);
+        head.appendChild(count);
+        const body = document.createElement('div');
+        body.className = 'series-items';
+        body.style.display = expandedWallSeries.has(dir) ? 'block' : 'none';
+        for (const item of group) body.appendChild(makeCard(item));
+        caret.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (expandedWallSeries.has(dir)) expandedWallSeries.delete(dir);
+          else expandedWallSeries.add(dir);
+          buildList('');
+        });
+        head.addEventListener('click', () => {
+          activeItem = group[0];
+          ghostRotation = 0;
+          setTool('paint');
+          dragging = null;
+          // 鼠标还在左侧面板上：把幽灵放到画布中心，保证点分类立刻看得见
+          const center = screenToCell(canvas.width / 2, canvas.height / 2);
+          mouseCell = center;
+          ghostCell = center;
+          say('已选墙系列 ' + dir + '：幽灵墙跟随鼠标，点三角展开 16 个变体');
+          draw();
+        });
+        series.appendChild(head);
+        series.appendChild(body);
+        listEl.appendChild(series);
+      }
+      return;
+    }
+    for (const item of items) listEl.appendChild(makeCard(item));
   }
-
   // ---------------------------------------------------------------- 交互
   canvas.addEventListener('mousemove', (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -457,6 +521,12 @@
     const py = event.clientY - rect.top;
     mouseCell = screenToCell(px, py);
     if (painting) { paintCellsAt(mouseCell); refreshStatus(); return; }
+    if (tool === 'select' && selectAnchor) {
+      selectRect = { x0: selectAnchor.x, y0: selectAnchor.y, x1: mouseCell.x, y1: mouseCell.y };
+      refreshStatus();
+      draw();
+      return;
+    }
     if (dragging) ghostCell = mouseCell;
     if (moving) {
       moving.prop.x = mouseCell.x - moving.offX;
@@ -487,8 +557,9 @@
     }
     if (tool === 'select') {
       selectedCell = { x: cell.x, y: cell.y };
+      selectAnchor = { x: cell.x, y: cell.y };
+      selectRect = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
       refreshCellObjects();
-      say('选中格 ' + cell.x + ',' + cell.y + '（' + cellObjects.length + ' 个对象）');
       draw();
       return;
     }
@@ -518,7 +589,7 @@
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
       const item = EditorCore.rotateItem(dragging.item, ghostRotation);
       const placed = doc.addProp(item, cell.x, cell.y);
-      if (placed.ok) { selected = placed.prop; dragging = null; say(''); }
+      if (placed.ok) { selected = placed.prop; if (tintEnabled && item.layer === 'furniture') placed.prop.tint = tintColor; dragging = null; say(''); }
       else { say(placed.reason + '，换个位置再点'); }
       draw();
       return;
@@ -531,6 +602,16 @@
   });
 
   window.addEventListener('mouseup', (event) => {
+    if (tool === 'select' && selectAnchor) {
+      selectAnchor = null;
+      selectedCell = { x: selectRect.x1, y: selectRect.y1 };
+      refreshCellObjects();
+      const w = Math.abs(selectRect.x1 - selectRect.x0) + 1;
+      const h = Math.abs(selectRect.y1 - selectRect.y0) + 1;
+      say('选中区域 ' + w + '×' + h + '（' + cellObjects.length + ' 类资产）');
+      draw();
+      return;
+    }
     if (panning) {
       const wasClick = !panning.moved && panning.button === 2 && tool !== 'pan';
       const cell = panning.cell;

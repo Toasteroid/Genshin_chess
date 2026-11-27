@@ -44,7 +44,7 @@ export class MapDoc {
   snapshot() {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
-      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
       waveCount: this.waveCount,
     }));
@@ -56,7 +56,7 @@ export class MapDoc {
     if (this._undo.length === 0) { this.lastError = '没有可撤销的操作'; return false; }
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
-      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
       waveCount: this.waveCount,
     }));
@@ -66,7 +66,7 @@ export class MapDoc {
 
   redo(lookup) {
     if (this._redo.length === 0) { this.lastError = '没有可重做的操作'; return false; }
-    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y })) }));
+    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })) }));
     this._apply(JSON.parse(this._redo.pop()), lookup);
     return true;
   }
@@ -78,7 +78,7 @@ export class MapDoc {
     for (const entry of state.props) {
       const item = lookup(entry.itemId);
       if (!item) continue;
-      this.props.push({ id: entry.id, item, x: entry.x, y: entry.y });
+      this.props.push({ id: entry.id, item, x: entry.x, y: entry.y, tint: entry.tint || null });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
     this.spawns = (state.spawns || []).map((s) => ({
@@ -265,7 +265,7 @@ export class MapDoc {
     return {
       version: 1,
       size: [this.width, this.height],
-      props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y })),
+      props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y, tint: p.tint || null })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, cell: [s.x, s.y] })),
       wave_count: this.waveCount,
     };
@@ -318,7 +318,7 @@ export class MapDoc {
         ? (findItem(raw) || findItem('furniture:' + raw) || findItem(raw.replace(/^furniture:/, '')))
         : null;
       if (!item) continue;
-      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y) });
+      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y), tint: entry.tint || null });
     }
     this.spawns = (json.spawns || []).map((s) => ({
       config: s.config,

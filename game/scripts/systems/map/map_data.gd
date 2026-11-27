@@ -21,6 +21,10 @@ var palette: Dictionary = {}
 ## layer -> Array（每行是 [count, value] 对）
 var layers: Dictionary = {}
 var options: Dictionary = {}
+## 家具/门等道具（编辑器导出）：{item, layer, x, y, tint?, pieces:[{file,col,row}]}
+var props: Array = []
+## 手绘层的染色：{ walls: { "格下标": "#rrggbb" } }
+var tints: Dictionary = {}
 ## 解析/校验过程中积累的错误（空 = 干净）
 var errors: Array[String] = []
 
@@ -69,6 +73,16 @@ static func from_dict(data: Dictionary) -> MapData:
 	if raw_layers is Dictionary:
 		for key: Variant in (raw_layers as Dictionary).keys():
 			out.layers[str(key)] = (raw_layers as Dictionary)[key]
+	var raw_props: Variant = data.get("props", [])
+	if raw_props is Array:
+		for entry: Variant in (raw_props as Array):
+			if entry is Dictionary:
+				out.props.append(entry)
+			else:
+				out.errors.append("props 条目不是对象")
+	var raw_tints: Variant = data.get("tints", {})
+	if raw_tints is Dictionary:
+		out.tints = (raw_tints as Dictionary).duplicate(true)
 	out._validate()
 	return out
 
