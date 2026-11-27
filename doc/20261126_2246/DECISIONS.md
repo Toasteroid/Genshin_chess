@@ -2384,3 +2384,17 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 有 `size` 时按地图导入，若同时有 `units/waves` 再覆盖单位；只有 `grid_size` 时按关卡导入。
 
 守卫：DOM 132 项（单文件同时含 size/grid_size/units，导入后尺寸与地图还原；旧关卡/内嵌地图仍可用）。
+
+---
+
+### A-118 Godot 读取接口同步单文件
+
+同一份合并 JSON（顶层同时有 `size/palette/layers/props` 与 `grid_size/units/waves`）现在被三个入口直接读取：
+- `MapData.from_json`：读地图字段，忽略 units/waves；
+- `BattleScenario.from_json`：读 grid_size/seed/units，忽略地图字段；
+- `LevelContract`：没有 `map` 字段时，把**文件自身**当作地图（`map_res = source_path`），再读 units/waves。
+
+单位 `main_weapon` 为空时不再算契约错误，改为 push_warning 并回落到单位配置装备（单文件导出里敌人常没有 roster 武器）。
+
+守卫：`test_merged_level.gd` 读取编辑器真实导出的 `tests/fixtures/merged_level.json`，12 项：MapData 尺寸/地形、BattleScenario 尺寸/单位、LevelContract 自身地图/单位。
+全量 77 套件 / 4,784 断言。

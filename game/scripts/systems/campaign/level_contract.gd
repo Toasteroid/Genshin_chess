@@ -40,10 +40,10 @@ func load_from_file(path: String) -> bool:
 		errors.append("关卡 JSON 解析失败：%s" % path)
 		push_error("LevelContract: " + errors[0])
 		return false
-	return load_from_dict(parsed)
+	return load_from_dict(parsed, path)
 
 
-func load_from_dict(data: Dictionary) -> bool:
+func load_from_dict(data: Dictionary, source_path: String = "") -> bool:
 	errors.clear()
 	units.clear()
 	waves.clear()
@@ -52,6 +52,9 @@ func load_from_dict(data: Dictionary) -> bool:
 	id = str(data.get("id", ""))
 	title = str(data.get("title", ""))
 	map_res = str(data.get("map", ""))
+	# 合并导出的单文件没有 map 字段：文件自身就是地图，Campaign 可直接引用
+	if map_res.is_empty() and not source_path.is_empty() and (data.has("size") or data.has("layers")):
+		map_res = source_path
 	seed = int(data.get("seed", 0))
 	player_units_source = str(data.get("player_units_source", "fixed"))
 	var size_raw: Variant = data.get("grid_size", [])
@@ -185,7 +188,8 @@ func _validate() -> void:
 		if side != "PLAYER" and side != "ENEMY":
 			errors.append("单位 %d 的 side 非法：%s" % [unit_id, side])
 		if str(unit.get("main_weapon", "")).is_empty():
-			errors.append("单位 %d 缺少 main_weapon" % unit_id)
+			# 单文件导出里敌人可能没有 roster 武器：BattleScenario 会回落到单位配置的装备
+			push_warning("LevelContract(%s): 单位 %d 未写 main_weapon，将回落到单位配置" % [id, unit_id])
 		if not _cell_inside(unit.get("cell", Vector2i(-1, -1))):
 			errors.append("单位 %d 的格子越界：%s" % [unit_id, unit.get("cell", Vector2i(-1, -1))])
 		if not VALID_RANKS.has(str(unit.get("rank", "Normal"))):

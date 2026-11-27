@@ -1592,3 +1592,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 导出 | 一个按钮，一个文件含地图+单位 |
 | 导入 | 新单文件/旧地图/旧关卡都兼容 |
 | 守卫 | DOM 132 |
+
+---
+
+## 第 46 轮（2026-11-27）Godot 读取单文件
+
+| 入口 | 结果 |
+|---|---|
+| MapData | 同一文件读地图 |
+| BattleScenario | 同一文件读单位 |
+| LevelContract | 无 map 时自身即地图 |
+| 守卫 | test_merged_level 12 项；全量 77 / 4,784 |
