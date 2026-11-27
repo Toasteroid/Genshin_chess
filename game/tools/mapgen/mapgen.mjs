@@ -31,10 +31,53 @@ export const BIOME_TILES = {
 
 // Q-5 默认密度（编辑器可覆盖）
 export const DEFAULT_DENSITY = {
-  grass: { forest: 0.35, jungle: 0.22, grassland: 0.20, snow: 0.04 },
+  grass: { forest: 0.35, jungle: 0.22, grassland: 0.20, snow: 0.04, ruins: 0.01 },
   trees: { forest: 0.18, jungle: 0.10, grassland: 0.10, snow: 0.01 },
   debris: { forest: 0.02, jungle: 0.06, grassland: 0.05, snow: 0.03, desert: 0.15, ruins: 0.18 },
 };
+
+// ---------------------------------------------------------------- 4.5 物种表（文档 §2/§3/§4）
+// 同物种多种变体按文件逐个列出；每个格子按所在 biome 的池子均匀抽一个。
+const PLANT = 'res://assets/ui/plant/';
+const GRASS_SPECIES = {
+  snow: ['agave/agavea.png', 'ambrosia/ambrosia.png', 'bush/bush.png', 'grass/grassa.png',
+    'grass_leafless/grassa_leafless.png', 'moss/mossa.png', 'moss/mossb.png', 'pincushioncactus/pincushioncactus.png'],
+  grassland: ['agave/agavea.png', 'ambrosia/ambrosia.png', 'bush/bush.png', 'grass/grassa.png', 'rose/rosea.png'],
+  jungle: ['agave/agavea.png', 'ambrosia/ambrosia.png', 'bush/bush.png', 'grass/grassa.png', 'rose/rosea.png'],
+  forest: ['agave/agavea.png', 'ambrosia/ambrosia.png', 'bush/bush.png', 'grass/grassa.png', 'rose/rosea.png'],
+  ruins: ['ambrosia_leafless/ambrosia_leafless.png', 'bush_leafless/bush_leafless.png',
+    'grass_leafless/grassa_leafless.png', 'moss_leafless/moss_leaflessa.png', 'moss_leafless/moss_leaflessb.png'],
+};
+const TREE_SPECIES = {
+  snow: ['treebirch/treebircha.png', 'treeoak/treeoaka.png', 'treeoak/treeoakb.png',
+    'treepine/treepinea.png', 'treepoplar_leafless/treepoplar_leaflessa.png'],
+  grassland: ['treebirch/treebircha.png', 'treeoak/treeoaka.png', 'treeoak/treeoakb.png',
+    'treepoplar/treepoplara.png', 'treeteak/treeteaka.png', 'treeteak/treeteakb.png'],
+  jungle: ['treebirch/treebircha.png', 'treeoak/treeoaka.png', 'treeoak/treeoakb.png',
+    'treepoplar/treepoplara.png', 'treeteak/treeteaka.png', 'treeteak/treeteakb.png'],
+  forest: ['treebirch/treebircha.png', 'treeoak/treeoaka.png', 'treeoak/treeoakb.png',
+    'treepoplar/treepoplara.png', 'treeteak/treeteaka.png', 'treeteak/treeteakb.png'],
+};
+const DEBRIS_SPECIES = {
+  default: ['res://assets/ui/debris/debrisstone_a.png', 'res://assets/ui/debris/debrisstone_b.png',
+    'res://assets/ui/debris/debrisstone_c.png'],
+};
+
+// 给每个落点分配一个具体贴图（同物种变体随机）
+function assignSpecies(cells, biomeAt, pools, seed) {
+  const rng = createRng(seed);
+  const species = new Map();
+  for (const i of cells) {
+    const pool = pools[biomeAt(i)] || pools.default || [];
+    if (pool.length === 0) continue;
+    let file = pool[Math.floor(rng() * pool.length)];
+    if (!file.startsWith('res://') && !file.startsWith('assets/')) file = PLANT + file;
+    else if (!file.startsWith('res://')) file = 'res://' + file;
+    species.set(i, file);
+  }
+  return species;
+}
+
 export const DEFAULTS = {
   patchCount: [4, 7],
   colorThreshold: 60,      // Q-4：平均 RGB 欧氏距离 ≤ 60 算「不明显」
@@ -995,7 +1038,7 @@ export function generateMap(spec) {
     if (water.ring.cells[i] >= 0) terrainNames[i] = waterNames[water.ring.cells[i]];
   }
   // 草/树/碎石
-  const grass = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.grass, seed + 400, opts);
+  const grass = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow", "ruins"], opts.densities.grass, seed + 400, opts);
   // 树：单格散布（文档未要求成簇；2026-11-25 用户指出这是回归）
   const trees = scatterSingle(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow"], opts.densities.trees, seed + 500);
   const debris = scatterCluster(width, height, label, regionBiomes, ["jungle", "forest", "grassland", "snow", "desert", "ruins"], opts.densities.debris, seed + 600, opts);
@@ -1003,6 +1046,10 @@ export function generateMap(spec) {
   for (const layer of [grass, trees, debris]) {
     for (const i of [...layer.cells]) if (waterMask.cells[i] >= 0) layer.cells.delete(i);
   }
+  const biomeAt = (i) => regionBiomes[label.cells[i]];
+  grass.species = assignSpecies(grass.cells, biomeAt, GRASS_SPECIES, seed + 700);
+  trees.species = assignSpecies(trees.cells, biomeAt, TREE_SPECIES, seed + 710);
+  debris.species = assignSpecies(debris.cells, () => 'default', DEBRIS_SPECIES, seed + 720);
   // 注意：grass/trees/debris 现在是 { cells, clusterSizes }
   return { width, height, seed, label, regionBiomes, terrain, terrainNames, water, grass, trees, debris, layerStats,
     options: { colorThreshold: opts.colorThreshold, colorRatio: opts.colorRatio, waterWidth: opts.waterWidth, clusterSize: opts.clusterSize } };
@@ -1016,16 +1063,7 @@ export function generateMap(spec) {
 export function exportMap(map, meta = {}) {
   const { width, height } = map;
   // 非地形层直接存 res:// 路径：渲染端 load() 即可，避免「名字 → 文件」的二次猜测
-  const palettes = {
-    terrain: [],
-    grass: ["res://assets/ui/plant/grass/grassa.png"],
-    trees: ["res://assets/ui/plant/treeoak/treeoaka.png"],
-    debris: [
-      "res://assets/ui/debris/debrisstone_a.png",
-      "res://assets/ui/debris/debrisstone_b.png",
-      "res://assets/ui/debris/debrisstone_c.png",
-    ],
-  };
+  const palettes = { terrain: [], grass: [], trees: [], debris: [] };
   const terrainIndex = new Map();
   const terrainCells = new Int32Array(width * height).fill(-1);
   for (let i = 0; i < terrainCells.length; i++) {
@@ -1037,19 +1075,35 @@ export function exportMap(map, meta = {}) {
     }
     terrainCells[i] = terrainIndex.get(name);
   }
-  const rng = createRng((map.seed ?? 1) + 900);
-  const flagGrid = (set) => {
-    const g = new Int32Array(width * height).fill(-1);
-    for (const i of set) g[i] = 0;
-    return g;
+  // 草/树/碎石：palette 保存**具体物种文件**，逐格保留物种（不再退化成单种）
+  const speciesLayer = (scatter, fallback) => {
+    const palette = [];
+    const indexOf = new Map();
+    const grid = new Int32Array(width * height).fill(-1);
+    const species = scatter.species;
+    for (const i of scatter.cells) {
+      let file = species && species.get ? species.get(i) : null;
+      if (!file) file = fallback;
+      if (!file.startsWith('res://')) file = 'res://' + file;
+      if (!indexOf.has(file)) {
+        indexOf.set(file, palette.length);
+        palette.push(file);
+      }
+      grid[i] = indexOf.get(file);
+    }
+    return { palette, grid };
   };
-  const debrisGrid = new Int32Array(width * height).fill(-1);
-  for (const i of map.debris.cells) debrisGrid[i] = randInt(rng, 0, 2);
+  const grass = speciesLayer(map.grass, 'res://assets/ui/plant/grass/grassa.png');
+  const trees = speciesLayer(map.trees, 'res://assets/ui/plant/treeoak/treeoaka.png');
+  const debris = speciesLayer(map.debris, 'res://assets/ui/debris/debrisstone_a.png');
+  palettes.grass = grass.palette;
+  palettes.trees = trees.palette;
+  palettes.debris = debris.palette;
   const layers = {
     terrain: rleEncode(width, height, terrainCells),
-    grass: rleEncode(width, height, flagGrid(map.grass.cells)),
-    trees: rleEncode(width, height, flagGrid(map.trees.cells)),
-    debris: rleEncode(width, height, debrisGrid),
+    grass: rleEncode(width, height, grass.grid),
+    trees: rleEncode(width, height, trees.grid),
+    debris: rleEncode(width, height, debris.grid),
   };
   return {
     id: meta.id ?? "generated",

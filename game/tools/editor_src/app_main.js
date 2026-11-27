@@ -84,6 +84,7 @@
     },
     importMapJson,
     exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
+    biomes: () => BIOME_IDS.slice(),
     buildExport,
     setTab, setTool, paintCellsAt, generateMapFromPainting,
     paint, getGenerated: () => generated,

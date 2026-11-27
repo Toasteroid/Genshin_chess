@@ -203,6 +203,38 @@
   }
 
   // 导入成品地图：恢复尺寸/背景/家具/出生格
+  // 文件路径 -> 素材（含 res:// 与裸路径两种键），供导入/生成共用
+  function itemByFileMap() {
+    const map = new Map();
+    for (const tab of TABS) {
+      for (const item of tab.items) {
+        for (const piece of item.pieces || []) {
+          const raw = piece.file || '';
+          const resPath = raw.startsWith('res://') ? raw : ('res://' + raw);
+          map.set(raw, item);
+          map.set(resPath, item);
+        }
+      }
+    }
+    return map;
+  }
+
+  // 生成结果里的物种 Map 落到 hand 层（否则生成后仍按单种贴图显示）
+  function adoptGeneratedSpecies(map, stats) {
+    const itemByFile = itemByFileMap();
+    for (const layer of ['grass', 'trees', 'debris']) {
+      hand[layer].clear();
+      const scatter = map[layer];
+      if (!scatter) continue;
+      if (stats) stats[layer] = scatter.species ? scatter.species.size : scatter.cells.size;
+      for (const [i, file] of (scatter.species || new Map())) {
+        const item = itemByFile.get(file) || itemByFile.get('res://' + file);
+        if (item) hand[layer].set(i, item);
+      }
+      if (scatter.cells) scatter.cells.clear();
+    }
+  }
+
   // 导入关卡 JSON（导出关卡按钮的产物：grid_size + units/waves）
   function importLevelJson(json) {
     const W = Number(json.grid_size[0]), H = Number(json.grid_size[1]);
@@ -277,17 +309,7 @@
       generated = null;
     }
     // 手绘墙 / 污渍不在 generated 里：导出时被合并进 layers，导入必须还原回 hand
-    const itemByFile = new Map();
-    for (const tab of TABS) {
-      for (const item of tab.items) {
-        for (const piece of item.pieces || []) {
-          const raw = piece.file || '';
-          const resPath = raw.startsWith('res://') ? raw : ('res://' + raw);
-          itemByFile.set(raw, item);
-          itemByFile.set(resPath, item);
-        }
-      }
-    }
+    const itemByFile = itemByFileMap();
     for (const layer of HAND_LAYERS) hand[layer].clear();
     for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
       const encoded = json.layers && json.layers[layer];
@@ -340,12 +362,14 @@
     });
     generated = map;
     renderGenerated(map);
+    const speciesCounts = {};
+    adoptGeneratedSpecies(map, speciesCounts);
     const stat = map.layerStats.map((s) => s.biome + ' ' + (s.ratio * 100).toFixed(0) + '%').join('，');
     let water = 0;
     for (const v of map.water.ring.cells) if (v >= 0) water++;
     document.getElementById('genStats').textContent =
       '区域 ' + map.layerStats.length + ' 块（色差 ' + stat + '）\n'
-      + '草 ' + map.grass.cells.size + '，树 ' + map.trees.cells.size + '，碎石 ' + map.debris.cells.size + '\n'
+      + '草 ' + (speciesCounts.grass || 0) + '，树 ' + (speciesCounts.trees || 0) + '，碎石 ' + (speciesCounts.debris || 0) + '\n'
       + '水域 ' + water + ' 格（浅 ' + map.water.shallowWidth + ' / 深 ' + map.water.deepWidth + '）';
     say('已生成：' + map.width + '×' + map.height);
     draw();

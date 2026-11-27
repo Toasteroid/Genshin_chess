@@ -529,6 +529,51 @@ section('手画区域（笔刷）→ label：无空洞 + 边界不规则 + 可�
   check('生成后有地形', [...map.terrain.cells].some((v) => v >= 0));
 }
 
+section('植被物种（文档 §2/§3/§4）');
+{
+  const W = 160, H = 120;
+  const regions = [
+    { biome: 'forest', polygon: [[0, 0], [80, 0], [80, H], [0, H]] },
+    { biome: 'grassland', polygon: [[80, 0], [W, 0], [W, H], [80, H]] },
+  ];
+  const map = generateMap({ width: W, height: H, seed: 4242, regions, colors: COLORS });
+  const GRASS = {
+    forest: ['agavea', 'ambrosia', 'bush', 'grassa', 'rosea'],
+    grassland: ['agavea', 'ambrosia', 'bush', 'grassa', 'rosea'],
+  };
+  const TREES = {
+    forest: ['treebircha', 'treeoaka', 'treeoakb', 'treepoplara', 'treeteaka', 'treeteakb'],
+    grassland: ['treebircha', 'treeoaka', 'treeoakb', 'treepoplara', 'treeteaka', 'treeteakb'],
+  };
+  const fileBase = (file) => file.split('/').pop().replace(/\.png$/, '');
+  let badGrass = 0, badTree = 0;
+  for (const [i, file] of map.grass.species) {
+    const biome = map.regionBiomes[map.label.cells[i]];
+    if (!(GRASS[biome] || []).includes(fileBase(file))) badGrass++;
+  }
+  for (const [i, file] of map.trees.species) {
+    const biome = map.regionBiomes[map.label.cells[i]];
+    if (!(TREES[biome] || []).includes(fileBase(file))) badTree++;
+  }
+  check('草物种都在该 biome 的白名单内（怪 ' + badGrass + ' 格）', badGrass === 0);
+  check('树物种都在该 biome 的白名单内（怪 ' + badTree + ' 格）', badTree === 0);
+  check('草有多个物种（' + new Set(map.grass.species.values()).size + ' 种）', new Set(map.grass.species.values()).size > 1);
+  check('树有多个物种（' + new Set(map.trees.species.values()).size + ' 种）', new Set(map.trees.species.values()).size > 1);
+  check('碎石只用 3 种形态', new Set(map.debris.species.values()).size <= 3);
+
+  const exported = exportMap(map, { id: 'species' });
+  check('导出草 palette 多种（' + exported.palette.grass.length + '）', exported.palette.grass.length > 1);
+  check('导出树 palette 多种（' + exported.palette.trees.length + '）', exported.palette.trees.length > 1);
+  const decoded = rleDecode(W, H, exported.layers.trees);
+  let treeMismatch = 0;
+  for (let i = 0; i < decoded.length; i++) {
+    const file = decoded[i] >= 0 ? exported.palette.trees[decoded[i]] : null;
+    const expect = map.trees.species.get(i) || null;
+    if (file !== expect) treeMismatch++;
+  }
+  check('导出的树物种逐格等于生成结果（错 ' + treeMismatch + ' 格）', treeMismatch === 0);
+}
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 process.exit(failures > 0 ? 1 : 0);

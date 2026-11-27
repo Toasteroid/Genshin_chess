@@ -2204,3 +2204,26 @@ DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
 
 **守卫**：DOM 110 项（树根 sy、两种树、两种碎石、两面墙的导出→导入）；editor_render 11 项。
 截图 `editor_tree_root.png`。
+
+---
+
+### A-106 一键生成按文档产出多物种草木
+
+**实现**（mapgen）：
+- 新增 `GRASS_SPECIES` / `TREE_SPECIES` / `DEBRIS_SPECIES`，按 `地图非建筑部分生成机制.md` §2/§3/§4 分 biome；
+- `scatterCluster/single` 后按每格所在 biome 从池中均匀抽具体文件（同物种变体逐个列出）；
+- 草允许出现在废墟（密度 0.01，只出 leafless 枯草）；树按文档只在丛林/森林/草原/雪原；
+- `generateMap` 返回的 grass/trees/debris 带 `species: Map<cell, file>`；
+- `exportMap` 的 palette 写**具体物种文件**，逐格保留物种，不再退化成单种。
+
+**编辑器**：生成后把 species Map 落到 `hand` 层（树根锚点、物种贴图都走现有绘制），清掉 generated 的单种叠加；导出/导入沿用 A-104/A-105 的 hand 还原。
+
+**规则核对**：
+| biome | 草 | 树 |
+|---|---|---|
+| 雪原 | agave/ambrosia/bush/grass/grassa_leafless/moss-（a,b）/pincushioncactus | treebircha/treeoak-/treepinea/treepoplar_leaflessa |
+| 草原/丛林/森林 | agave/ambrosia/bush/grass/rosea | treebircha/treeoak(a,b)/treepoplara/treeteak(a,b) |
+| 废墟 | ambrosia_leafless/bush_leafless/grassa_leafless/moss_leafless- | 不生成 |
+| 碎石 | 全部 biome 3 种形态；密度 沙漠/废墟最高，森林最低 | |
+
+**守卫**：test_mapgen 100 项（新增 8 项：白名单、多个物种、palette 多物种、逐格还原）；DOM 110 项；editor_render 11 项。截图 `editor_generated_species.png`。

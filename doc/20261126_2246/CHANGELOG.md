@@ -1450,3 +1450,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 物种 | 导入按 palette 还原 trees/debris/grass/walls 到 hand |
 | 审计 | 树/碎石/草/墙/家具/出生格 round-trip 均有守卫 |
 | 验证 | DOM 110 项；editor_render 11 项 |
+
+---
+
+## 第 33 轮（2026-11-27）一键生成多物种
+
+| 项 | 结果 |
+|---|---|
+| 草/树/碎石 | 按 biome 物种表抽取，带 species Map |
+| 导出 | palette 写具体物种文件，逐格保留 |
+| 编辑器 | 生成后落到 hand 层显示物种 |
+| 守卫 | mapgen 100 项（+8）；DOM 110 项 |
