@@ -21,6 +21,10 @@
   let mouseCell = { x: 0, y: 0 };
   let ghostCell = null;
   let ghostRotation = 0;      // R 键旋转（0/90/180/270）
+  let ghostTint = null;       // 幽灵染色（粘贴带过来的颜色；null = 不染）
+  let ghostTintOverride = false; // true = 使用 ghostTint（哪怕是 null），false = 跟随当前染色设置
+  let selectedEntryIndex = -1;   // 选中格子里当前轮换到的素材
+  let clipboardAsset = null;     // Ctrl+C 复制的素材：{item, layer, tint, rotation}
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
@@ -340,6 +344,8 @@
       ctx.globalAlpha = 0.5;
       drawItemVisual(ctx, activeItem, mouseCell.x, mouseCell.y, size);
       ctx.globalAlpha = 1;
+      const paintTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
+      if (paintTint) drawTintOverlay(ctx, paintTint, activeItem, mouseCell.x, mouseCell.y, size);
       ctx.strokeStyle = 'rgba(255,212,121,0.8)';
       ctx.lineWidth = 1;
       ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
@@ -352,6 +358,8 @@
     if (ghost && gx !== null) {
       ctx.globalAlpha = 0.65;
       drawItemVisual(ctx, ghost, gx, gy, size);
+      const ghostTintColor = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
+      if (ghostTintColor) drawTintOverlay(ctx, ghostTintColor, ghost, gx, gy, size);
       // 贴图没加载/被浏览器拦掉时也要让用户看到幽灵：画半透明占位块 + 名字
       const ghostImage = ghost.pieces && ghost.pieces[0] ? imageOf(ghost.pieces[0].file) : null;
       if (!ghostImage || !ghostImage.complete || ghostImage.naturalWidth === 0) {

@@ -146,6 +146,49 @@
     paintDrag.cells = cells;
   }
 
+  function copySelectedAsset() {
+    const entry = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
+    if (!entry || !entry.asset || !entry.asset.item) {
+      say('先用「选中」点格子，再点一次轮换到要复制的素材');
+      return false;
+    }
+    clipboardAsset = {
+      item: entry.asset.item,
+      layer: entry.asset.layer,
+      tint: entry.asset.tint || null,
+      rotation: entry.asset.rotation || 0,
+    };
+    say('已复制 ' + (entry.asset.item.label || entry.asset.item.id) + (
+      entry.asset.tint ? '（染色 ' + entry.asset.tint + '）' : '') + '；Ctrl+V 粘贴幽灵');
+    return true;
+  }
+
+  function pasteClipboardAsset() {
+    if (!clipboardAsset || !clipboardAsset.item) {
+      say('剪贴板里还没有素材（选中格子后 Ctrl+C）');
+      return false;
+    }
+    const asset = clipboardAsset;
+    activeItem = asset.item;
+    ghostRotation = asset.rotation || 0;
+    ghostTint = asset.tint || null;
+    ghostTintOverride = true;
+    if (asset.layer === 'furniture') {
+      setTool('prop');
+      dragging = { item: asset.item };
+      moving = null;
+    } else {
+      setTool('paint');
+      dragging = null;
+    }
+    ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0)
+      ? { x: mouseCell.x, y: mouseCell.y }
+      : screenToCell(canvas.width / 2, canvas.height / 2);
+    say('粘贴幽灵：左键连续放置，Esc 取消');
+    draw();
+    return true;
+  }
+
   function ensureGeneratedForTerrain() {
     if (generated) return;
     generated = {
@@ -160,17 +203,18 @@
     if (!activeItem) return;
     const layer = activeItem.layer;
     const i = y * doc.width + x;
+    const paintTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
     if (layer === 'terrain') {
       ensureGeneratedForTerrain();
       generated.terrainNames[i] = activeItem.label || activeItem.id;
-      if (tintEnabled) handTint.terrain.set(i, tintColor); else handTint.terrain.delete(i);
+      if (paintTint) handTint.terrain.set(i, paintTint); else handTint.terrain.delete(i);
       paint[i] = -1;
       lakeCells.delete(i);
       return;
     }
     if (!hand[layer]) return;
     hand[layer].set(i, activeItem);
-    if (layer === 'walls') { if (tintEnabled) handTint.walls.set(i, tintColor); else handTint.walls.delete(i); }
+    if (layer === 'walls') { if (paintTint) handTint.walls.set(i, paintTint); else handTint.walls.delete(i); }
     if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
   }
 
@@ -483,6 +527,8 @@
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       activeItem = item;
       ghostRotation = 0;
+      ghostTint = null;
+      ghostTintOverride = false;
       if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
       else { setTool('prop'); dragging = { item }; }
       ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
@@ -543,6 +589,8 @@
         head.addEventListener('click', () => {
           activeItem = group[0];
           ghostRotation = 0;
+          ghostTint = null;
+          ghostTintOverride = false;
           setTool('paint');
           dragging = null;
           // 鼠标还在左侧面板上：把幽灵放到画布中心，保证点分类立刻看得见
@@ -616,10 +664,20 @@
       return;
     }
     if (tool === 'select') {
+      const wasSameCell = selectedCell && selectedCell.x === cell.x && selectedCell.y === cell.y
+        && !isRegionSelection();
+      const previousIndex = selectedEntryIndex;
       selectedCell = { x: cell.x, y: cell.y };
       selectAnchor = { x: cell.x, y: cell.y };
       selectRect = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
       refreshCellObjects();
+      if (cellObjects.length > 0) {
+        // 同一格再点：轮换到下一个素材；换格：从第一个开始
+        selectedEntryIndex = wasSameCell ? (previousIndex + 1) % cellObjects.length : 0;
+      } else {
+        selectedEntryIndex = -1;
+      }
+      renderCellObjects();
       draw();
       return;
     }
@@ -649,8 +707,15 @@
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
       const item = EditorCore.rotateItem(dragging.item, ghostRotation);
       const placed = doc.addProp(item, cell.x, cell.y);
-      if (placed.ok) { selected = placed.prop; if (tintEnabled && item.layer === 'furniture') placed.prop.tint = tintColor; dragging = null; say(''); }
-      else { say(placed.reason + '，换个位置再点'); }
+      if (placed.ok) {
+        selected = placed.prop;
+        const propTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
+        if (propTint) placed.prop.tint = propTint;
+        // 幽灵保留：可以继续点放一模一样的素材（含旋转/染色），Esc 取消
+        say('已放置，幽灵保留，可继续点放（Esc 取消）');
+      } else {
+        say(placed.reason + '，换个位置再点');
+      }
       draw();
       return;
     }
@@ -774,7 +839,15 @@
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
     } else if (event.key === 'Escape') {
-      dragging = null; moving = null; selected = null; ghostRotation = 0; say(''); draw();
+      dragging = null; moving = null; selected = null; ghostRotation = 0; ghostTint = null; ghostTintOverride = false; say(''); draw();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
+      if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
+      event.preventDefault();
+      copySelectedAsset();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v') {
+      if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
+      event.preventDefault();
+      pasteClipboardAsset();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
       doc.undo((id) => lookup.get(id)); selected = null; draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {

@@ -2316,3 +2316,15 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 - 第 6 行：Excel 标准色 10 个（C00000、FF0000、FF9900、FFFF00、92D050、00B050、00B0F0、0070C0、002060、7030A0）。
 
 守卫：DOM 断言 60 个按钮、10 列、每列顶部亮度 > 底部（第 5 行）、标准行含深红/紫。截图 `editor_tint_excel_palette.png`。
+
+---
+
+### A-113 选中轮换 / Ctrl+C·Ctrl+V / 幽灵连续放置
+
+**选中轮换**：选中工具点同一格再点一次，`selectedEntryIndex` 在「地基/家具/草/树/碎石/墙/污渍」条目间循环；列表行高亮，标题显示「第 n/N 个」。
+
+**复制粘贴**：`Ctrl+C` 复制当前条目（`item` + `tint` + `rotation`）；`Ctrl+V` 在鼠标处生成幽灵，家具进 prop 幽灵、其他进 paint 幽灵；粘贴时用 `ghostTintOverride` 保证「无染色」也按复制值执行，不会被当前染色设置污染。
+
+**幽灵常驻**：家具放置后不再 `dragging=null`，保留旋转/染色，可连续点放；paint 幽灵本来常驻。Esc 取消；选择左侧新素材会清掉粘贴的染色覆盖。
+
+守卫：DOM 128 项（同格轮换、复制墙染色连续粘贴、家具两次放置染色/旋转一致、复制保留旋转）。

@@ -74,7 +74,24 @@
     getSpawnConfig: () => spawnConfig,
     getUnitName: (config) => unitNameOf(config),
     setToolByName: (name) => setTool(name),
-    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; selectRect = { x0: x, y0: y, x1: x, y1: y }; refreshCellObjects(); draw(); },
+    selectCell: (x, y) => {
+      setTool('select');
+      const same = selectedCell && selectedCell.x === x && selectedCell.y === y && !isRegionSelection();
+      const prev = selectedEntryIndex;
+      selectedCell = { x, y };
+      selectRect = { x0: x, y0: y, x1: x, y1: y };
+      refreshCellObjects();
+      if (cellObjects.length > 0) selectedEntryIndex = same ? (prev + 1) % cellObjects.length : 0;
+      renderCellObjects();
+      draw();
+    },
+    getClipboard: () => clipboardAsset ? { id: clipboardAsset.item.id, tint: clipboardAsset.tint, rotation: clipboardAsset.rotation, layer: clipboardAsset.layer } : null,
+    setGhostRotation: (n) => { ghostRotation = ((Number(n) || 0) % 4 + 4) % 4; draw(); },
+    getCellScreen: (x, y) => cellToScreen(x, y),
+    getSelectedEntry: () => (selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex])
+      ? { kind: cellObjects[selectedEntryIndex].kind, name: cellObjects[selectedEntryIndex].name, index: selectedEntryIndex,
+          total: cellObjects.length, asset: cellObjects[selectedEntryIndex].asset || null }
+      : null,
     getSelectedCell: () => selectedCell,
     getCellObjects: () => cellObjects.map((entry) => ({ kind: entry.kind, name: entry.name, detail: entry.detail })),
     deleteCellObject: (index) => {
@@ -115,7 +132,7 @@
     getRegionEntries: () => cellObjects.map((e) => ({ kind: e.kind, name: e.name, count: e.count })),
     getPaintDrag: () => paintDrag ? { axis: paintDrag.axis, count: paintDrag.cells.length, first: paintDrag.cells[0], last: paintDrag.cells[paintDrag.cells.length - 1] } : null,
     getTintedAlpha: (file, color, x, y) => { const surface = tintedImage(file, color); if (!surface) return null; return surface.getContext('2d').getImageData(x, y, 1, 1).data[3]; },
-    setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; },
+    setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; ghostTint = null; ghostTintOverride = false; },
     getWallTint: (x, y) => handTint.walls.get(y * doc.width + x) || null,
     getPropTint: (index) => (doc.props[index] ? (doc.props[index].tint || null) : null),
     getTintEnabled: () => tintEnabled,

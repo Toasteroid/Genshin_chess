@@ -145,15 +145,30 @@
     return doomed.length;
   }
 
+  function baseItemById(id) {
+    for (const tab of TABS) for (const item of tab.items) if (item.id === id) return item;
+    return null;
+  }
+
+  function firstItemOfLayer(layer) {
+    for (const tab of TABS) for (const item of tab.items) if (item.layer === layer) return item;
+    return null;
+  }
+
   function cellEntriesFor(cell) {
     const entries = [];
     const index = cell.y * doc.width + cell.x;
     if (generated && generated.terrainNames && generated.terrainNames[index]) {
+      const tileName = generated.terrainNames[index];
+      const groundItem = TABS.find((tab) => tab.id === 'ground')
+        ? TABS.find((tab) => tab.id === 'ground').items.find((item) => item.label === tileName)
+        : null;
       entries.push({
         kind: '地基',
-        name: generated.terrainNames[index],
+        name: tileName,
         detail: '',
-        remove: () => { generated.terrainNames[index] = null; },
+        asset: groundItem ? { item: groundItem, layer: 'terrain', tint: handTint.terrain.get(index) || null, rotation: 0 } : null,
+        remove: () => { generated.terrainNames[index] = null; handTint.terrain.delete(index); },
       });
     }
     for (const prop of doc.props) {
@@ -163,6 +178,12 @@
           kind: '家具',
           name: prop.item.label || prop.item.id,
           detail: prop.item.w + '×' + prop.item.h,
+          asset: {
+            item: baseItemById(prop.item.id) || prop.item,
+            layer: 'furniture',
+            tint: prop.tint || null,
+            rotation: prop.item.rotated || 0,
+          },
           remove: () => doc.removeProp(prop),
         });
       }
@@ -173,15 +194,19 @@
           kind: OVERLAY_LABELS[key],
           name: OVERLAY_LABELS[key],
           detail: '生成',
+          asset: { item: firstItemOfLayer(key), layer: key, tint: null, rotation: 0 },
           remove: () => { generated[key].cells.delete(index); },
         });
       }
       if (hand[key] && hand[key].has(index)) {
+        const item = hand[key].get(index);
+        const itemTint = key === 'walls' ? (handTint.walls.get(index) || null) : null;
         entries.push({
           kind: OVERLAY_LABELS[key],
-          name: OVERLAY_LABELS[key],
+          name: item.label || item.id || OVERLAY_LABELS[key],
           detail: '手绘',
-          remove: () => { hand[key].delete(index); },
+          asset: { item: baseItemById(item.id) || item, layer: key, tint: itemTint, rotation: item.rotated || 0 },
+          remove: () => { hand[key].delete(index); if (key === 'walls') handTint.walls.delete(index); },
         });
       }
     }
@@ -234,7 +259,8 @@
       box.appendChild(clear);
       return;
     }
-    pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象）';
+    pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象'
+      + (selectedEntryIndex >= 0 ? '，第 ' + (selectedEntryIndex + 1) + ' 个' : '') + '）';
     box.innerHTML = '';
     if (cellObjects.length === 0) {
       const empty = document.createElement('div');
@@ -245,8 +271,14 @@
     }
     cellObjects.forEach((entry, index) => {
       const row = document.createElement('div');
-      row.className = 'obj-row';
+      row.className = 'obj-row' + (index === selectedEntryIndex ? ' on' : '');
       row.dataset.kind = entry.kind;
+      row.addEventListener('click', () => {
+        selectedEntryIndex = index;
+        renderCellObjects();
+        draw();
+        say('选中 ' + entry.kind + ' ' + entry.name + '，Ctrl+C 复制');
+      });
       const name = document.createElement('span');
       name.className = 'obj-name';
       name.textContent = entry.name + (entry.detail ? '（' + entry.detail + '）' : '');
@@ -272,6 +304,11 @@
     cellObjects = selectRect && isRegionSelection()
       ? regionEntriesFor(selectRect)
       : (selectedCell ? cellEntriesFor(selectedCell) : []);
+    if (isRegionSelection() || cellObjects.length === 0) {
+      selectedEntryIndex = -1;
+    } else if (selectedEntryIndex < 0 || selectedEntryIndex >= cellObjects.length) {
+      selectedEntryIndex = 0;
+    }
     renderCellObjects();
   }
 

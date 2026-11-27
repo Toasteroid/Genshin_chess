@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27f');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27g');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -693,6 +693,84 @@ const sandbagVariants = await evaluate([
 ].join('\n'));
 check('第二组材质也按同样约定自动连接（' + JSON.stringify(sandbagVariants) + '）',
   sandbagVariants.a === 'r3c2.png' && sandbagVariants.b === 'r0c0.png' && sandbagVariants.c === 'r3c1.png');
+
+// ---------------- 选中轮换 / Ctrl+C / Ctrl+V / 幽灵保留 ----------------
+const copyPaste = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var wallTab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  var furn = ed.TABS.find(function (t) { return t.id === "furniture"; }).items[0];',
+  '  ed.setTab("wall");',
+  '  ed.setTint(true, "#ff2200");',
+  '  ed.setToolByName("paint");',
+  '  ed.setActiveItem(wallTab.items[0].id);',
+  '  ed.paintCells(30, 30);',
+  '  var placed = ed.doc.addProp(furn, 30, 30);',
+  '  placed.prop.tint = "#00ff66";',
+  '  ed.selectCell(30, 30);',
+  '  var first = ed.getSelectedEntry();',
+  '  ed.selectCell(30, 30);',
+  '  var second = ed.getSelectedEntry();',
+  '  var wallEntry = null;',
+  '  for (var i = 0; i < 4; i++) {',
+  '    var entry = ed.getSelectedEntry();',
+  '    if (entry && entry.kind === "墙") { wallEntry = entry; break; }',
+  '    ed.selectCell(30, 30);',
+  '  }',
+  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ctrlKey: true, key: "c" }));',
+  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ctrlKey: true, key: "v" }));',
+  '  var pasted = ed.getDragState();',
+  '  ed.paintCells(35, 30);',
+  '  ed.paintCells(36, 30);',
+  '  return { first: first, second: second, wallEntry: wallEntry, pasted: pasted,',
+  '    tints: [ed.getWallTint(35, 30), ed.getWallTint(36, 30)],',
+  '    clip: ed.getClipboard() };',
+  '})()',
+].join('\n'));
+check('同一格再次点击会轮换素材（' + JSON.stringify([copyPaste.first.kind, copyPaste.second.kind, copyPaste.wallEntry && copyPaste.wallEntry.kind]) + '）',
+  copyPaste.first.index === 0 && copyPaste.second.index === 1
+  && copyPaste.first.kind !== copyPaste.second.kind && copyPaste.wallEntry && copyPaste.wallEntry.kind === '墙');
+check('Ctrl+C/Ctrl+V 粘贴墙染色并保留幽灵连续放置（' + JSON.stringify(copyPaste) + '）',
+  copyPaste.clip && copyPaste.clip.tint === '#ff2200'
+  && copyPaste.pasted.tool === 'paint' && copyPaste.tints[0] === '#ff2200' && copyPaste.tints[1] === '#ff2200');
+
+const propRepeat = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("furniture");',
+  '  ed.setTint(true, "#3366ff");',
+  '  var card = document.querySelector("#list .card");',
+  '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));',
+  '  ed.setGhostRotation(1);',
+  '  var c = document.getElementById("canvas");',
+  '  var rect = c.getBoundingClientRect();',
+  '  var a = ed.getCellScreen(41, 30), b = ed.getCellScreen(44, 30);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: rect.left + a[0], clientY: rect.top + a[1] }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: rect.left + a[0], clientY: rect.top + a[1] }));',
+  '  var afterOne = ed.doc.props.length;',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: rect.left + b[0], clientY: rect.top + b[1] }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: rect.left + b[0], clientY: rect.top + b[1] }));',
+  '  var props = ed.doc.props.slice(-2);',
+  '  return { afterOne: afterOne, afterTwo: ed.doc.props.length, dragging: ed.getDragState().dragging,',
+  '    props: props.map(function (p) { return { x: p.x, y: p.y, tint: p.tint || null, rotation: p.item.rotated || 0 }; }) };',
+  '})()',
+].join('\n'));
+check('家具放置两次且染色/旋转一致（' + JSON.stringify(propRepeat.props) + '）',
+  propRepeat.afterTwo === propRepeat.afterOne + 1 && propRepeat.dragging === true
+  && propRepeat.props.every(function (p) { return p.tint === '#3366ff' && p.rotation === 1; }));
+
+const copyRotation = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var p = ed.doc.props[ed.doc.props.length - 1];',
+  '  for (var i = 0; i < 6; i++) { ed.selectCell(p.x, p.y); var entry = ed.getSelectedEntry(); if (entry && entry.kind === "家具") break; }',
+  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ctrlKey: true, key: "c" }));',
+  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ctrlKey: true, key: "v" }));',
+  '  return { clip: ed.getClipboard(), ghost: ed.getDragState().rotation };',
+  '})()',
+].join('\n'));
+check('复制/粘贴保留旋转角度（' + JSON.stringify(copyRotation) + '）',
+  copyRotation.clip && copyRotation.clip.rotation === 1 && copyRotation.ghost === 1);
 
 // ---------------- 地面绘制/染色 + 拖动整排/整列 ----------------
 const groundTint = await evaluate([

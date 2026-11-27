@@ -93,6 +93,8 @@
 #tintSwatches button { width: 100%; aspect-ratio: 1; border-radius: 3px; padding: 0; border: 1px solid #2e3746; }
 #tintSwatches button.on { outline: 2px solid #4aa3ff; }
 
+.obj-row.on { outline: 2px solid #4aa3ff; outline-offset: -2px; background: rgba(74,163,255,0.12); }
+
 </style>
 </head>
 <body>
@@ -198,7 +200,7 @@
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
       <span id="stZoom">缩放 100%</span>
-      <span id="stBuild">v2026-11-27f</span>
+      <span id="stBuild">v2026-11-27g</span>
       <span id="err"></span>
     </div>
   </div>
@@ -7848,6 +7850,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let mouseCell = { x: 0, y: 0 };
   let ghostCell = null;
   let ghostRotation = 0;      // R 键旋转（0/90/180/270）
+  let ghostTint = null;       // 幽灵染色（粘贴带过来的颜色；null = 不染）
+  let ghostTintOverride = false; // true = 使用 ghostTint（哪怕是 null），false = 跟随当前染色设置
+  let selectedEntryIndex = -1;   // 选中格子里当前轮换到的素材
+  let clipboardAsset = null;     // Ctrl+C 复制的素材：{item, layer, tint, rotation}
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
@@ -8167,6 +8173,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       ctx.globalAlpha = 0.5;
       drawItemVisual(ctx, activeItem, mouseCell.x, mouseCell.y, size);
       ctx.globalAlpha = 1;
+      const paintTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
+      if (paintTint) drawTintOverlay(ctx, paintTint, activeItem, mouseCell.x, mouseCell.y, size);
       ctx.strokeStyle = 'rgba(255,212,121,0.8)';
       ctx.lineWidth = 1;
       ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
@@ -8179,6 +8187,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (ghost && gx !== null) {
       ctx.globalAlpha = 0.65;
       drawItemVisual(ctx, ghost, gx, gy, size);
+      const ghostTintColor = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
+      if (ghostTintColor) drawTintOverlay(ctx, ghostTintColor, ghost, gx, gy, size);
       // 贴图没加载/被浏览器拦掉时也要让用户看到幽灵：画半透明占位块 + 名字
       const ghostImage = ghost.pieces && ghost.pieces[0] ? imageOf(ghost.pieces[0].file) : null;
       if (!ghostImage || !ghostImage.complete || ghostImage.naturalWidth === 0) {
@@ -8442,6 +8452,49 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     paintDrag.cells = cells;
   }
 
+  function copySelectedAsset() {
+    const entry = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
+    if (!entry || !entry.asset || !entry.asset.item) {
+      say('先用「选中」点格子，再点一次轮换到要复制的素材');
+      return false;
+    }
+    clipboardAsset = {
+      item: entry.asset.item,
+      layer: entry.asset.layer,
+      tint: entry.asset.tint || null,
+      rotation: entry.asset.rotation || 0,
+    };
+    say('已复制 ' + (entry.asset.item.label || entry.asset.item.id) + (
+      entry.asset.tint ? '（染色 ' + entry.asset.tint + '）' : '') + '；Ctrl+V 粘贴幽灵');
+    return true;
+  }
+
+  function pasteClipboardAsset() {
+    if (!clipboardAsset || !clipboardAsset.item) {
+      say('剪贴板里还没有素材（选中格子后 Ctrl+C）');
+      return false;
+    }
+    const asset = clipboardAsset;
+    activeItem = asset.item;
+    ghostRotation = asset.rotation || 0;
+    ghostTint = asset.tint || null;
+    ghostTintOverride = true;
+    if (asset.layer === 'furniture') {
+      setTool('prop');
+      dragging = { item: asset.item };
+      moving = null;
+    } else {
+      setTool('paint');
+      dragging = null;
+    }
+    ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0)
+      ? { x: mouseCell.x, y: mouseCell.y }
+      : screenToCell(canvas.width / 2, canvas.height / 2);
+    say('粘贴幽灵：左键连续放置，Esc 取消');
+    draw();
+    return true;
+  }
+
   function ensureGeneratedForTerrain() {
     if (generated) return;
     generated = {
@@ -8456,17 +8509,18 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (!activeItem) return;
     const layer = activeItem.layer;
     const i = y * doc.width + x;
+    const paintTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
     if (layer === 'terrain') {
       ensureGeneratedForTerrain();
       generated.terrainNames[i] = activeItem.label || activeItem.id;
-      if (tintEnabled) handTint.terrain.set(i, tintColor); else handTint.terrain.delete(i);
+      if (paintTint) handTint.terrain.set(i, paintTint); else handTint.terrain.delete(i);
       paint[i] = -1;
       lakeCells.delete(i);
       return;
     }
     if (!hand[layer]) return;
     hand[layer].set(i, activeItem);
-    if (layer === 'walls') { if (tintEnabled) handTint.walls.set(i, tintColor); else handTint.walls.delete(i); }
+    if (layer === 'walls') { if (paintTint) handTint.walls.set(i, paintTint); else handTint.walls.delete(i); }
     if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
   }
 
@@ -8779,6 +8833,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       activeItem = item;
       ghostRotation = 0;
+      ghostTint = null;
+      ghostTintOverride = false;
       if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
       else { setTool('prop'); dragging = { item }; }
       ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
@@ -8839,6 +8895,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
         head.addEventListener('click', () => {
           activeItem = group[0];
           ghostRotation = 0;
+          ghostTint = null;
+          ghostTintOverride = false;
           setTool('paint');
           dragging = null;
           // 鼠标还在左侧面板上：把幽灵放到画布中心，保证点分类立刻看得见
@@ -8912,10 +8970,20 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       return;
     }
     if (tool === 'select') {
+      const wasSameCell = selectedCell && selectedCell.x === cell.x && selectedCell.y === cell.y
+        && !isRegionSelection();
+      const previousIndex = selectedEntryIndex;
       selectedCell = { x: cell.x, y: cell.y };
       selectAnchor = { x: cell.x, y: cell.y };
       selectRect = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
       refreshCellObjects();
+      if (cellObjects.length > 0) {
+        // 同一格再点：轮换到下一个素材；换格：从第一个开始
+        selectedEntryIndex = wasSameCell ? (previousIndex + 1) % cellObjects.length : 0;
+      } else {
+        selectedEntryIndex = -1;
+      }
+      renderCellObjects();
       draw();
       return;
     }
@@ -8945,8 +9013,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
       const item = EditorCore.rotateItem(dragging.item, ghostRotation);
       const placed = doc.addProp(item, cell.x, cell.y);
-      if (placed.ok) { selected = placed.prop; if (tintEnabled && item.layer === 'furniture') placed.prop.tint = tintColor; dragging = null; say(''); }
-      else { say(placed.reason + '，换个位置再点'); }
+      if (placed.ok) {
+        selected = placed.prop;
+        const propTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
+        if (propTint) placed.prop.tint = propTint;
+        // 幽灵保留：可以继续点放一模一样的素材（含旋转/染色），Esc 取消
+        say('已放置，幽灵保留，可继续点放（Esc 取消）');
+      } else {
+        say(placed.reason + '，换个位置再点');
+      }
       draw();
       return;
     }
@@ -9070,7 +9145,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
     } else if (event.key === 'Escape') {
-      dragging = null; moving = null; selected = null; ghostRotation = 0; say(''); draw();
+      dragging = null; moving = null; selected = null; ghostRotation = 0; ghostTint = null; ghostTintOverride = false; say(''); draw();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
+      if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
+      event.preventDefault();
+      copySelectedAsset();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v') {
+      if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
+      event.preventDefault();
+      pasteClipboardAsset();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
       doc.undo((id) => lookup.get(id)); selected = null; draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
@@ -9278,15 +9361,30 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     return doomed.length;
   }
 
+  function baseItemById(id) {
+    for (const tab of TABS) for (const item of tab.items) if (item.id === id) return item;
+    return null;
+  }
+
+  function firstItemOfLayer(layer) {
+    for (const tab of TABS) for (const item of tab.items) if (item.layer === layer) return item;
+    return null;
+  }
+
   function cellEntriesFor(cell) {
     const entries = [];
     const index = cell.y * doc.width + cell.x;
     if (generated && generated.terrainNames && generated.terrainNames[index]) {
+      const tileName = generated.terrainNames[index];
+      const groundItem = TABS.find((tab) => tab.id === 'ground')
+        ? TABS.find((tab) => tab.id === 'ground').items.find((item) => item.label === tileName)
+        : null;
       entries.push({
         kind: '地基',
-        name: generated.terrainNames[index],
+        name: tileName,
         detail: '',
-        remove: () => { generated.terrainNames[index] = null; },
+        asset: groundItem ? { item: groundItem, layer: 'terrain', tint: handTint.terrain.get(index) || null, rotation: 0 } : null,
+        remove: () => { generated.terrainNames[index] = null; handTint.terrain.delete(index); },
       });
     }
     for (const prop of doc.props) {
@@ -9296,6 +9394,12 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
           kind: '家具',
           name: prop.item.label || prop.item.id,
           detail: prop.item.w + '×' + prop.item.h,
+          asset: {
+            item: baseItemById(prop.item.id) || prop.item,
+            layer: 'furniture',
+            tint: prop.tint || null,
+            rotation: prop.item.rotated || 0,
+          },
           remove: () => doc.removeProp(prop),
         });
       }
@@ -9306,15 +9410,19 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
           kind: OVERLAY_LABELS[key],
           name: OVERLAY_LABELS[key],
           detail: '生成',
+          asset: { item: firstItemOfLayer(key), layer: key, tint: null, rotation: 0 },
           remove: () => { generated[key].cells.delete(index); },
         });
       }
       if (hand[key] && hand[key].has(index)) {
+        const item = hand[key].get(index);
+        const itemTint = key === 'walls' ? (handTint.walls.get(index) || null) : null;
         entries.push({
           kind: OVERLAY_LABELS[key],
-          name: OVERLAY_LABELS[key],
+          name: item.label || item.id || OVERLAY_LABELS[key],
           detail: '手绘',
-          remove: () => { hand[key].delete(index); },
+          asset: { item: baseItemById(item.id) || item, layer: key, tint: itemTint, rotation: item.rotated || 0 },
+          remove: () => { hand[key].delete(index); if (key === 'walls') handTint.walls.delete(index); },
         });
       }
     }
@@ -9367,7 +9475,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       box.appendChild(clear);
       return;
     }
-    pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象）';
+    pick.textContent = '格 ' + selectedCell.x + ',' + selectedCell.y + '（' + cellObjects.length + ' 个对象'
+      + (selectedEntryIndex >= 0 ? '，第 ' + (selectedEntryIndex + 1) + ' 个' : '') + '）';
     box.innerHTML = '';
     if (cellObjects.length === 0) {
       const empty = document.createElement('div');
@@ -9378,8 +9487,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     }
     cellObjects.forEach((entry, index) => {
       const row = document.createElement('div');
-      row.className = 'obj-row';
+      row.className = 'obj-row' + (index === selectedEntryIndex ? ' on' : '');
       row.dataset.kind = entry.kind;
+      row.addEventListener('click', () => {
+        selectedEntryIndex = index;
+        renderCellObjects();
+        draw();
+        say('选中 ' + entry.kind + ' ' + entry.name + '，Ctrl+C 复制');
+      });
       const name = document.createElement('span');
       name.className = 'obj-name';
       name.textContent = entry.name + (entry.detail ? '（' + entry.detail + '）' : '');
@@ -9405,6 +9520,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     cellObjects = selectRect && isRegionSelection()
       ? regionEntriesFor(selectRect)
       : (selectedCell ? cellEntriesFor(selectedCell) : []);
+    if (isRegionSelection() || cellObjects.length === 0) {
+      selectedEntryIndex = -1;
+    } else if (selectedEntryIndex < 0 || selectedEntryIndex >= cellObjects.length) {
+      selectedEntryIndex = 0;
+    }
     renderCellObjects();
   }
 
@@ -9770,7 +9890,24 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     getSpawnConfig: () => spawnConfig,
     getUnitName: (config) => unitNameOf(config),
     setToolByName: (name) => setTool(name),
-    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; selectRect = { x0: x, y0: y, x1: x, y1: y }; refreshCellObjects(); draw(); },
+    selectCell: (x, y) => {
+      setTool('select');
+      const same = selectedCell && selectedCell.x === x && selectedCell.y === y && !isRegionSelection();
+      const prev = selectedEntryIndex;
+      selectedCell = { x, y };
+      selectRect = { x0: x, y0: y, x1: x, y1: y };
+      refreshCellObjects();
+      if (cellObjects.length > 0) selectedEntryIndex = same ? (prev + 1) % cellObjects.length : 0;
+      renderCellObjects();
+      draw();
+    },
+    getClipboard: () => clipboardAsset ? { id: clipboardAsset.item.id, tint: clipboardAsset.tint, rotation: clipboardAsset.rotation, layer: clipboardAsset.layer } : null,
+    setGhostRotation: (n) => { ghostRotation = ((Number(n) || 0) % 4 + 4) % 4; draw(); },
+    getCellScreen: (x, y) => cellToScreen(x, y),
+    getSelectedEntry: () => (selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex])
+      ? { kind: cellObjects[selectedEntryIndex].kind, name: cellObjects[selectedEntryIndex].name, index: selectedEntryIndex,
+          total: cellObjects.length, asset: cellObjects[selectedEntryIndex].asset || null }
+      : null,
     getSelectedCell: () => selectedCell,
     getCellObjects: () => cellObjects.map((entry) => ({ kind: entry.kind, name: entry.name, detail: entry.detail })),
     deleteCellObject: (index) => {
@@ -9811,7 +9948,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     getRegionEntries: () => cellObjects.map((e) => ({ kind: e.kind, name: e.name, count: e.count })),
     getPaintDrag: () => paintDrag ? { axis: paintDrag.axis, count: paintDrag.cells.length, first: paintDrag.cells[0], last: paintDrag.cells[paintDrag.cells.length - 1] } : null,
     getTintedAlpha: (file, color, x, y) => { const surface = tintedImage(file, color); if (!surface) return null; return surface.getContext('2d').getImageData(x, y, 1, 1).data[3]; },
-    setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; },
+    setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; ghostTint = null; ghostTintOverride = false; },
     getWallTint: (x, y) => handTint.walls.get(y * doc.width + x) || null,
     getPropTint: (index) => (doc.props[index] ? (doc.props[index].tint || null) : null),
     getTintEnabled: () => tintEnabled,
