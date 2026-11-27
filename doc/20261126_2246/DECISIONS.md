@@ -2275,3 +2275,25 @@ DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
 - 松手才落笔；单击仍是单格（沿用笔刷）。
 
 **守卫**：DOM 123 项（地面绘制/染色往返、地面横向拖 5 格、墙纵向拖 5 格、染色透明角）；Godot 75 套件 / 4,758 断言（MapView 地形染色）。截图 `editor_drag_line.png`。
+
+---
+
+### A-110 染色写回 Godot 的真实链路与端到端守卫
+
+地图 JSON 的染色是**稀疏格索引表**（索引 = `y * width + x`）：
+```json
+"tints": {
+  "terrain": { "610": "#2277ff" },
+  "walls":   { "671": "#ff3300" }
+},
+"props": [{ "item": "furniture:armchair_back", "x": 12, "y": 12, "tint": "#00cc66",
+             "pieces": [{ "file": "assets/ui/furniture/armchair_back.png", "col": 0, "row": 0 }] }]
+```
+
+Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer 的逐格数据（TileMapLayer 没有逐格 modulate），而是在墙与树之间插入：
+- `TerrainTints` / `WallTints`：每个染色格一个 alpha 0.45 的 ColorRect；
+- `Props`：按 pieces 建 Sprite2D，有 tint 时再叠一层 alpha 0.45 的同贴图 Sprite。
+
+**端到端守卫**：`game/tests/test_map_view_editor_export.gd` 读取**编辑器真实导出**的 `tests/fixtures/editor_tinted_map.json`（不是手拼 Dictionary），断言 14 项：数据干净、尺寸/索引/颜色、7 层+3 覆盖层、地形/墙染色格有真实图块、TerrainTints/WallTints 各 1、Props 原图+覆盖 2 个、alpha=0.45。
+
+这条守卫抓到一个真 bug：空白地图只刷地面时，导出层 palette 为空，Godot `MapData` 拒绝加载（`层 grass 缺少 palette`）。已修 `mapgen.speciesLayer`：palette 至少含 1 个兜底素材。

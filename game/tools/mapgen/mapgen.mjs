@@ -1101,8 +1101,9 @@ export function exportMap(map, meta = {}) {
   }
   // 草/树/碎石：palette 保存**具体物种文件**，逐格保留物种（不再退化成单种）
   const speciesLayer = (scatter, fallback) => {
-    const palette = [];
-    const indexOf = new Map();
+    const normalized = fallback.startsWith('res://') ? fallback : ('res://' + fallback);
+    const palette = [normalized];
+    const indexOf = new Map([[normalized, 0]]);
     const grid = new Int32Array(width * height).fill(-1);
     const species = scatter.species;
     for (const i of scatter.cells) {

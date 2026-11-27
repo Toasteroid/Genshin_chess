@@ -1495,3 +1495,15 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 地面 | 可绘制、可染色，导出 tints.terrain，Godot TerrainTints |
 | 拖动 | 水平/垂直锁定，蓝色箭头+格数预览，松手落笔 |
 | 守卫 | DOM 123；Godot 4,758 |
+
+---
+
+## 第 37 轮（2026-11-27）染色写回 Godot 端到端
+
+| 项 | 结果 |
+|---|---|
+| 写回格式 | `tints.terrain/walls` 稀疏索引 + `props[].tint` |
+| Godot 表现 | TerrainTints/WallTints 色块 + Props Sprite2D 覆盖 |
+| 端到端 | 真实导出 fixture → MapData → MapView，14 项 |
+| 修复 | 空层 palette 至少 1 个兜底 |
+| 套件 | 76 / 4,772 |
