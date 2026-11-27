@@ -1,6 +1,6 @@
 extends SceneTree
 ## P1-4 关卡 v2 契约守卫：地图引用 / 编队来源 / 必需单位 / 敌人波次（含位阶）/ 校验错误必须可读。
-const LevelContractClass = preload("res://scripts/core/level_contract.gd")
+const LevelContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
 var _checks: int = 0
 var _failures: int = 0
 

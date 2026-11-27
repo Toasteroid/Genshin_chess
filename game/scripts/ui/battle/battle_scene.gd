@@ -1,7 +1,7 @@
 class_name BattleScene
 extends Node2D
 
-const BattleRequestClass = preload("res://scripts/core/battle_request.gd")
+const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。

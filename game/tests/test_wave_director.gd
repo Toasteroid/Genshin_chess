@@ -1,7 +1,7 @@
 extends SceneTree
 ## 波次状态机守卫：开局只放第一波、清空后放下一波、重复上报幂等、非法触发被拒。
-const WaveClass = preload("res://scripts/core/wave_director.gd")
-const ContractClass = preload("res://scripts/core/level_contract.gd")
+const WaveClass = preload("res://scripts/systems/campaign/wave_director.gd")
+const ContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
 var _checks: int = 0
 var _failures: int = 0
 

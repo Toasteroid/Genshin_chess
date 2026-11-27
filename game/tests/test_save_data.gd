@@ -1,7 +1,7 @@
 extends SceneTree
 ## P1 存档契约守卫：存读一致、版本/坏档被拒且有原因、槽位隔离、原子写入。
-const SaveDataClass = preload("res://scripts/core/save_data.gd")
-const SaveStoreClass = preload("res://scripts/core/save_store.gd")
+const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
 
 var _checks: int = 0
 var _failures: int = 0

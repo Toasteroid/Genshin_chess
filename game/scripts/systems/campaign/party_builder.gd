@@ -3,7 +3,7 @@ extends RefCounted
 ## P2 编队契约：从关卡契约算出「本关必须出场的人 + 可替换的人」，再组装成存档里的 party。
 ## 只做数据；UI 在 scripts/ui/party_select_page.gd。
 
-const LevelContractClass = preload("res://scripts/core/level_contract.gd")
+const LevelContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
 
 var errors: Array[String] = []
 ## 不标注 LevelContract 类型：headless 里新脚本的全局类缓存可能还没收录（见 A-76 踩坑）

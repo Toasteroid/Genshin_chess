@@ -1,8 +1,8 @@
 extends SceneTree
 ## P2 选人界面守卫：两张卡、技能展示、没有禁用字符、出击写入存档并设置战斗请求。
 const PageScene = preload("res://scenes/ui/party_select.tscn")
-const SaveStoreClass = preload("res://scripts/core/save_store.gd")
-const BattleRequestClass = preload("res://scripts/core/battle_request.gd")
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 var _checks: int = 0
 var _failures: int = 0
 var _page: Control = null

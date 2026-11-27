@@ -1,6 +1,6 @@
 extends SceneTree
 ## P2 编队契约守卫：阿廖莎自动锁定、沃雅妮莎必选、薇斯纳不在本关名单、缺人/缺武器被拒且留原因。
-const PartyBuilderClass = preload("res://scripts/core/party_builder.gd")
+const PartyBuilderClass = preload("res://scripts/systems/campaign/party_builder.gd")
 var _checks: int = 0
 var _failures: int = 0
 

@@ -2,8 +2,8 @@ extends Control
 ## 主页 → 选关（流程图扩展版）：读 campaign.json 的节点，按节点的 pos 摆放；线色来自角色视角主线。
 ## 当前只有 1 个节点（妖精村第一关），但数据/接口已经是流程图结构。
 
-const LevelPickClass = preload("res://scripts/core/level_pick.gd")
-const CampaignGraphClass = preload("res://scripts/core/campaign_graph.gd")
+const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
+const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"

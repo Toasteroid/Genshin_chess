@@ -5,7 +5,7 @@ extends RefCounted
 
 const DIR: String = "user://saves"
 ## 用 preload 而不是全局 class_name：headless 跑测试时全局类缓存可能还没收录新脚本
-const SaveDataClass = preload("res://scripts/core/save_data.gd")
+const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 
 var _last_error: String = ""
 

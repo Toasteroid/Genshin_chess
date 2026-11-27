@@ -1,13 +1,13 @@
 extends Control
 ## P2 选人界面（妖精村）：左侧 4 列小人（英文名在上、中文名在下，右上角可旋转），右侧显示选中单位详情。
 
-const PartyBuilderClass = preload("res://scripts/core/party_builder.gd")
-const SaveDataClass = preload("res://scripts/core/save_data.gd")
-const SaveStoreClass = preload("res://scripts/core/save_store.gd")
-const BattleRequestClass = preload("res://scripts/core/battle_request.gd")
+const PartyBuilderClass = preload("res://scripts/systems/campaign/party_builder.gd")
+const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
-const LevelPickClass = preload("res://scripts/core/level_pick.gd")
+const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 
 const LEVEL_PATH: String = "res://data/battles/fairy_village_01.json"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"

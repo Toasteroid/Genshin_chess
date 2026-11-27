@@ -1,6 +1,6 @@
 extends SceneTree
 ## 流程图扩展接口守卫：主线/节点/后果/解锁条件/错误数据。
-const GraphClass = preload("res://scripts/core/campaign_graph.gd")
+const GraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 var _checks: int = 0
 var _failures: int = 0
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 选关界面守卫：读到关卡目录、点卡片记住选择并进入选人（不真的切场景由 enter_level 返回值判定）。
 const Scene = preload("res://scenes/ui/level_select.tscn")
-const LevelPickClass = preload("res://scripts/core/level_pick.gd")
+const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 var _checks: int = 0
 var _failures: int = 0
 
