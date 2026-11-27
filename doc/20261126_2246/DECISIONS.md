@@ -2414,3 +2414,21 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 这条测试第一次跑就抓到两个“我以为对”的问题：E2E 里没把 activeItem 切成墙（墙没画出来）、BattleSession 没有 `is_ended()` 而是 `is_over()`。
 
 结果：E2E 17 项 + Godot 全量 78 套件 / 4,801 断言全绿。
+
+---
+
+### A-120 P0-1 第一批：导出契约、schema、门声明
+
+**已完成**：
+- 单文件导出加 `schema_version: 2`；`MapData` 接受 1/2，>2 报错；
+- `props[]` 增加 `w/h/rotated/kind`（家具逻辑字段，不再只有贴图 pieces）；
+- 导出前校验：地形名必须在地面素材表；草/树/碎石/墙/污渍 palette 文件必须能在素材目录找到；家具必须有 kind；任何缺项**抛错并拒绝导出**，UI 显示失败原因；
+- 门声明从 `OPEN` 改为 `IMPASSABLE_COVER`，并加 `door: true`（关门=全身掩体）；开门技能/半透明留到 P0-2。
+
+**验证**：
+- DOM 135 项：props 字段、schema=2、未登记素材导出失败；
+- 素材声明 137 项通过；
+- 编辑器真实导出 → Godot E2E PASS；
+- Godot 全量 78 套件 / 4,803 断言。
+
+**P0-1 未完成**：波次/脚本 schema 与时间轴（与 P0-4 一起落）、Godot 侧素材语义完整性校验（P0-2）。

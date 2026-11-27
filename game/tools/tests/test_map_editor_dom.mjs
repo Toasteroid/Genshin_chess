@@ -627,6 +627,27 @@ check('导出关卡 JSON 再导入成功（' + JSON.stringify(levelRoundtrip) + 
   levelRoundtrip.ok === true && levelRoundtrip.kind === 'level' && levelRoundtrip.units === 3);
 check('关卡导入恢复出生格与波次', levelRoundtrip.spawns === 3 && levelRoundtrip.waveCount === 2);
 
+// P0-1：导出契约/校验/道具逻辑字段
+const exportContract = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var f = ed.TABS.find(function (t) { return t.id === "furniture"; }).items[0];',
+  '  var placed = ed.doc.addProp(f, 50, 5);',
+  '  var bundle = JSON.parse(ed.exportBundleJson());',
+  '  var prop = bundle.props[bundle.props.length - 1];',
+  '  var badError = "";',
+  '  try { ed.validateExportForTest({ palette: { terrain: [], grass: ["res://nope.png"], trees: [], debris: [], walls: [], filth: [] }, props: [] }); }',
+  '  catch (error) { badError = error.message; }',
+  '  return { schema: bundle.schema_version, prop: prop, badError: badError };',
+  '})()',
+].join('\n'));
+check('导出的家具带 w/h/rotated/kind 逻辑字段（' + JSON.stringify(exportContract.prop) + '）',
+  exportContract.prop && exportContract.prop.w >= 1 && exportContract.prop.h >= 1
+  && typeof exportContract.prop.rotated === 'number' && !!exportContract.prop.kind);
+check('单文件带 schema_version=2', exportContract.schema === 2);
+check('未登记素材会让导出校验失败（' + exportContract.badError.slice(0, 40) + '）',
+  exportContract.badError.includes('grass') && exportContract.badError.includes('nope.png'));
+
 // 单文件 JSON：地图 + 单位/波次在同一层
 const mergedExport = await evaluate([
   '(function () {',

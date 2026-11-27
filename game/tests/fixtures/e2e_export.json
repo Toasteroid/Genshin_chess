@@ -1259,6 +1259,10 @@
       "layer": "furniture",
       "x": 30,
       "y": 30,
+      "w": 1,
+      "h": 1,
+      "rotated": 0,
+      "kind": "PASSABLE_COVER",
       "tint": "#00cc66",
       "pieces": [
         {
@@ -1289,6 +1293,7 @@
       "610": "#2277ff"
     }
   },
+  "schema_version": 2,
   "grid_size": [
     60,
     40

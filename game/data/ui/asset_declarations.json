@@ -131,8 +131,9 @@
     {
       "id": "door_icons",
       "match": "res://assets/ui/wall/door_*.png",
-      "category": "decor",
-      "kind": "OPEN",
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "door": true,
       "footprint": "single",
       "_why": "门与门牌图标（用户 2026-11-24 要求烘焙成 32×32 单格），装饰用、不挡路。"
     },

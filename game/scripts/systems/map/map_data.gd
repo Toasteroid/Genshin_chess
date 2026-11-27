@@ -13,6 +13,8 @@ const VALID_LAYERS: Array[String] = ["terrain", "grass", "trees", "debris", "wal
 
 var id: String = ""
 var version: int = 1
+## 编辑器单文件契约版本（1=旧地图，2=带家具逻辑字段的单文件；>2 拒绝）
+var schema_version: int = 1
 var width: int = 0
 var height: int = 0
 var seed: int = 0
@@ -60,6 +62,7 @@ static func from_dict(data: Dictionary) -> MapData:
 		out.width = int(size[0])
 		out.height = int(size[1])
 	out.seed = int(data.get("seed", 0))
+	out.schema_version = int(data.get("schema_version", 1))
 	out.options = data.get("options", {}) if data.get("options", {}) is Dictionary else {}
 	var raw_palette: Variant = data.get("palette", {})
 	if raw_palette is Dictionary:
@@ -137,6 +140,8 @@ func _validate() -> void:
 		errors.append("尺寸过小（<20）：%d×%d" % [width, height])
 	if version != 1:
 		errors.append("不支持的版本：%d" % version)
+	if schema_version < 1 or schema_version > 2:
+		errors.append("不支持的单文件 schema_version：%d" % schema_version)
 	for layer_name: String in layers.keys():
 		if not VALID_LAYERS.has(layer_name):
 			errors.append("未知的层：%s" % layer_name)

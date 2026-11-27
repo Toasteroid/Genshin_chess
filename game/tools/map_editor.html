@@ -9987,12 +9987,44 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       layer: prop.item.layer || 'furniture',
       x: prop.x,
       y: prop.y,
+      w: prop.item.w,
+      h: prop.item.h,
+      rotated: prop.item.rotated || 0,
+      kind: prop.item.kind || 'OPEN',
       tint: prop.tint || null,
       pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
     }));
     out.spawns = doc.exportJson().spawns;
     out.tints = { walls: Object.fromEntries(handTint.walls), terrain: Object.fromEntries(handTint.terrain) };
+    out.schema_version = 2;
+    validateExport(out);
     return out;
+  }
+
+  // P0-1：导出前校验。任何未在素材目录登记的贴图都必须让导出失败，不允许静默 fallback。
+  function validateExport(out) {
+    const missing = [];
+    const byFile = itemByFileMap();
+    const groundNames = new Set((TABS.find((tab) => tab.id === 'ground') || { items: [] }).items.map((item) => item.label));
+    for (const name of out.palette.terrain || []) {
+      if (!groundNames.has(name) && !String(name).startsWith('res://')) missing.push('terrain: ' + name);
+    }
+    for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+      for (const file of out.palette[layer] || []) {
+        const raw = String(file).replace(/^res:\/\//, '');
+        if (!byFile.has(raw) && !byFile.has('res://' + raw)) missing.push(layer + ': ' + file);
+      }
+    }
+    for (const prop of out.props || []) {
+      const item = lookup.get(prop.item);
+      if (!item) missing.push('prop item: ' + prop.item);
+      else if (!item.kind) missing.push('prop kind: ' + prop.item);
+    }
+    if (missing.length > 0) {
+      throw new Error('导出校验失败（未登记素材）：\n' + missing.slice(0, 20).join('\n')
+        + (missing.length > 20 ? '\n…共 ' + missing.length + ' 项' : ''));
+    }
+    return true;
   }
 
   window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
@@ -10046,6 +10078,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };
     },
     importMapJson,
+    validateExportForTest: (out) => validateExport(out),
     exportBundleJson: () => JSON.stringify(buildExportBundle()),
     exportLevelBundleJson: () => JSON.stringify(buildLevelBundle()),
     exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),

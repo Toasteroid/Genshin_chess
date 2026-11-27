@@ -1613,3 +1613,15 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 浏览器 | 真按钮导出 Blob |
 | Godot | MapData/MapLoader/MapView/BattleScenario/LevelContract |
 | 守卫 | E2E 17 项；全量 78 / 4,801 |
+
+---
+
+## 第 48 轮（2026-11-27）P0-1 导出契约
+
+| 项 | 结果 |
+|---|---|
+| props | w/h/rotated/kind |
+| schema | schema_version=2 |
+| 校验 | 未登记素材拒绝导出 |
+| 门 | 声明为全身掩体 + door |
+| 验证 | DOM 135；Godot 78/4,803；E2E PASS |

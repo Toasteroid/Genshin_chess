@@ -67,6 +67,14 @@ func _initialize() -> void:
 		var overlay: Sprite2D = props_node.get_child(1) as Sprite2D
 		_check("家具染色层是半透明红（a=%.2f）" % overlay.modulate.a, absf(overlay.modulate.a - 0.45) < 0.01)
 
+	# 单文件契约版本：2 可读，>2 拒绝
+	var schema_ok: MapData = MapData.from_dict({"id": "s2", "version": 1, "schema_version": 2,
+		"size": [20, 20], "palette": {"terrain": ["soil"]}, "layers": {"terrain": [[[400, 0]]]}})
+	_check("schema_version=2 可读", schema_ok.is_clean())
+	var schema_bad: MapData = MapData.from_dict({"id": "s99", "version": 1, "schema_version": 99,
+		"size": [20, 20], "palette": {"terrain": ["soil"]}, "layers": {"terrain": [[[400, 0]]]}})
+	_check("schema_version=99 被拒", not schema_bad.is_clean())
+
 	# 坏数据：不存在的地图名 → 不能静默成功
 	var bad: MapData = MapData.from_dict({"id": "x", "version": 1, "size": [30, 30],
 		"palette": {"terrain": ["no_such_tile"]}, "layers": {"terrain": [[[900, 0]]]}})
