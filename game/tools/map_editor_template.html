@@ -125,6 +125,7 @@
         <span style="font-size:11px;color:#8fa0b8;">波次</span>
         <select id="waveSelect" title="出生格放入哪一波"><option value="0">第 0 波（开局）</option></select>
         <button id="btnAddWave">＋ 新增波次</button>
+        <button id="btnRotateGhost" title="旋转手里的家具（等同按 R）">↻ 旋转 90°</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -170,6 +171,7 @@
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
       <span id="stZoom">缩放 100%</span>
+      <span id="stBuild">v2026-11-27b</span>
       <span id="err"></span>
     </div>
   </div>
@@ -419,6 +421,18 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     if (ghost && gx !== null) {
       ctx.globalAlpha = 0.65;
       drawItemVisual(ctx, ghost, gx, gy, size);
+      // 贴图没加载/被浏览器拦掉时也要让用户看到幽灵：画半透明占位块 + 名字
+      const ghostImage = ghost.pieces && ghost.pieces[0] ? imageOf(ghost.pieces[0].file) : null;
+      if (!ghostImage || !ghostImage.complete || ghostImage.naturalWidth === 0) {
+        const [bx, by] = cellToScreen(gx, gy);
+        ctx.fillStyle = 'rgba(74,163,255,0.35)';
+        ctx.fillRect(bx + 1, by + 1, ghost.w * size - 2, ghost.h * size - 2);
+        ctx.fillStyle = '#eaf2ff';
+        ctx.font = Math.max(10, Math.round(size * 0.28)) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((ghost.label || ghost.id || '').slice(0, 8), bx + ghost.w * size / 2, by + ghost.h * size / 2);
+      }
       ctx.globalAlpha = 1;
       const verdict = doc.canPlace(ghost, gx, gy, moving ? moving.prop.id : -1);
       const [sx, sy] = cellToScreen(gx, gy);
@@ -833,7 +847,7 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
         ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
         for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
         card.classList.add('sel');
-        say('');
+        say('已选 ' + (item.label || item.id) + '：幽灵跟随鼠标，R 或「旋转 90°」旋转');
         draw();
       });
       listEl.appendChild(card);
@@ -974,6 +988,20 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   }, { passive: false });
 
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  document.getElementById('btnRotateGhost').addEventListener('click', () => {
+    if (dragging) {
+      ghostRotation = (ghostRotation + 1) % 4;
+      say('旋转 ' + (ghostRotation * 90) + '°');
+      draw();
+    } else if (moving) {
+      moving.prop.item = EditorCore.rotateItem(moving.prop.item, 1);
+      say('旋转后的占格 ' + moving.prop.item.w + '×' + moving.prop.item.h);
+      draw();
+    } else {
+      say('先在左侧选一件家具，或拿起已放置的家具');
+    }
+  });
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -1222,6 +1250,11 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
   }
 
   async function loadRosterLive() {
+    if (location.protocol === 'file:') {
+      rosterSource = 'baked';
+      document.getElementById('rosterSource').textContent = '名册来源：内置快照（file:// 下不 fetch；改单位后跑 node tools/watch_map_editor.mjs）';
+      return false;
+    }
     try {
       const response = await fetch('../data/mapgen/unit_roster.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);

@@ -566,6 +566,15 @@ check('点击（含 mouseup）后幽灵仍在（' + JSON.stringify(dragState.bef
 check('搜索框有焦点时点家具 + R 也能旋转幽灵（' + (dragState.after.rotation * 90) + '°）',
   dragState.after.rotation === 1 && dragState.active !== "search");
 
+const rotateButton = await evaluate([
+  '(function () {',
+  '  document.getElementById("btnRotateGhost").click();',
+  '  return { rotation: window.__editor.getDragState().rotation, build: document.getElementById("stBuild").textContent };',
+  '})()',
+].join('\n'));
+check('旋转按钮可用（' + rotateButton.rotation * 90 + '°，版本 ' + rotateButton.build + '）',
+  rotateButton.rotation === 2 && rotateButton.build.indexOf('v2026') === 0);
+
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
 
