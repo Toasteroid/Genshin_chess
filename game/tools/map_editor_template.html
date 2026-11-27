@@ -511,11 +511,28 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     return mask;
   }
 
+  // rXcY 命名与 mask 的固定约定：mask = (3 - row) * 4 + col
+  // （smooth/planks/bricks 的 alpha 边缘实测完全一致；有阴影的图集靠约定避免误判）
+  function wallMaskFromLabel(label) {
+    const match = /^r([0-3])c([0-3])$/.exec(String(label));
+    if (!match) return -1;
+    return (3 - Number(match[1])) * 4 + Number(match[2]);
+  }
+
   function wallGroup(dir) {
     if (WALL_GROUPS.has(dir)) return WALL_GROUPS.get(dir);
     const items = wallItemsOf(dir);
     const cache = { ready: false, items, maskToItem: new Map() };
     WALL_GROUPS.set(dir, cache);
+    // 优先用文件名约定；只有命名不齐（<16 个 mask）才退回 alpha 边缘分析
+    for (const item of items) {
+      const mask = wallMaskFromLabel(item.label);
+      if (mask >= 0) cache.maskToItem.set(mask, item);
+    }
+    if (cache.maskToItem.size === 16) {
+      cache.ready = true;
+      return cache;
+    }
     let pending = items.length;
     const finish = () => {
       pending -= 1;

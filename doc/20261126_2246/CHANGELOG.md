@@ -1340,7 +1340,7 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 
 | 项 | 结果 |
 |---|---|
-| 墙自动连接 | 同材质 16 变体按 alpha 边缘自动建 mask，涂/擦都重算 |
+| 墙自动连接 | 同材质 16 变体按 rXcY 约定建 mask（alpha 兜底），涂/擦都重算 |
 | 黑底 | 3 组 48 张墙图背景透明化；新增 strip_black_background.py |
 | 笔刷 | 默认 1（单格），>1 为 N×N |
-| 守卫 | DOM 94 项；全量 75 套件 / 4,750 断言 |
+| 守卫 | DOM 95 项；全量 75 套件 / 4,750 断言 |

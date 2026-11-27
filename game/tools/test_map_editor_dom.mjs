@@ -582,6 +582,30 @@ const afterErase = await evaluate([
 check('擦掉一格后邻居重新连接（' + JSON.stringify(afterErase) + '）',
   afterErase.a === null && afterErase.b === 'r2c0.png');
 
+// 第二组材质（sandbags）验证命名约定，不依赖图片边缘
+await evaluate(`(function () {
+  var ed = window.__editor;
+  var tab = ed.TABS.find(function (t) { return t.id === 'wall'; });
+  var base = tab.items.find(function (i) { return i.dir === 'sandbags_atlas'; });
+  ed.setToolByName('paint');
+  ed.setBrush(1);
+  ed.setActiveItem(base.id);
+  ed.paintCells(12, 5);
+  ed.paintCells(13, 5);
+  ed.paintCells(13, 6);
+  return true;
+})()`);
+await sleep(400);
+const sandbagVariants = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  function id(x, y) { var it = ed.getWallItem(x, y); return it ? it.id.split("/").pop() : null; }',
+  '  return { a: id(12, 5), b: id(13, 5), c: id(13, 6) };',
+  '})()',
+].join('\n'));
+check('第二组材质也按同样约定自动连接（' + JSON.stringify(sandbagVariants) + '）',
+  sandbagVariants.a === 'r3c2.png' && sandbagVariants.b === 'r0c0.png' && sandbagVariants.c === 'r3c1.png');
+
 // ---------------- 选中格子：列出地基/家具并单独删除 ----------------
 const cellInspect = await evaluate([
   '(function () {',
