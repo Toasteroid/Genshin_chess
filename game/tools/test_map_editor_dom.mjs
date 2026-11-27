@@ -584,7 +584,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build.indexOf('v2026') === 0);
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27c');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
