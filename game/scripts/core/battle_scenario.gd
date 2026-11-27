@@ -21,6 +21,7 @@ extends RefCounted
 
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const ScenarioReaderClass = preload("res://scripts/systems/assembly/scenario_reader.gd")
 
 const UNITS_DIR: String = "res://data/units/"
 const DEFAULT_SEED: int = 1
@@ -226,39 +227,29 @@ func _build(data: Dictionary) -> void:
 			errors.append("装备注册：" + equipment_error)
 
 	grid = GridState.new()
-	grid.set_grid_size(_read_grid_size(data))
+	var size_read: Dictionary = ScenarioReaderClass.read_grid_size(data)
+	if not str(size_read["error"]).is_empty():
+		errors.append(str(size_read["error"]))
+	grid.set_grid_size(size_read["size"])
 
-	_seed = int(data.get("seed", DEFAULT_SEED))
-	if _seed <= 0:
-		errors.append("seed 必须为正整数：%d" % _seed)
-		_seed = DEFAULT_SEED
+	var seed_read: Dictionary = ScenarioReaderClass.read_seed(data)
+	if not str(seed_read["error"]).is_empty():
+		errors.append(str(seed_read["error"]))
+	_seed = int(seed_read["seed"])
 
 	_apply_cells(data.get("cells", []))
 	_apply_units(data.get("units", []))
 
 
-func _read_grid_size(data: Dictionary) -> Vector2i:
-	var raw: Array = data.get("grid_size", []) as Array
-	if raw.size() != 2:
-		errors.append("grid_size 必须是 [宽, 高]，实际 %s" % str(raw))
-		return DEFAULT_GRID
-	var size: Vector2i = Vector2i(int(raw[0]), int(raw[1]))
-	if size.x <= 0 or size.y <= 0:
-		errors.append("grid_size 非法：%s" % str(size))
-		return DEFAULT_GRID
-	return size
-
-
 func _apply_cells(entries: Array) -> void:
-	for entry: Dictionary in entries:
-		var coords: Array = entry.get("cell", []) as Array
-		if coords.size() != 2:
-			errors.append("cells 条目缺少合法的 cell：[x, y]")
-			continue
-		var cell: Vector2i = Vector2i(int(coords[0]), int(coords[1]))
-		var kind: int = _cell_kind_from_name(str(entry.get("kind", "OPEN")))
+	var parsed: Dictionary = ScenarioReaderClass.read_cells(entries)
+	for message: String in parsed["errors"]:
+		errors.append(message)
+	for entry: Dictionary in parsed["cells"]:
+		var cell: Vector2i = entry["cell"]
+		var kind: int = _cell_kind_from_name(str(entry["kind_name"]))
 		if kind < 0:
-			errors.append("未知的格子类型：%s" % str(entry.get("kind", "")))
+			errors.append("未知的格子类型：%s" % str(entry["kind_name"]))
 			continue
 		if not grid.is_inside(cell):
 			errors.append("cells 越界：%s" % str(cell))
@@ -288,17 +279,17 @@ func _apply_units(entries: Array) -> void:
 		if config.is_empty():
 			errors.append("单位配置读取失败：%s" % (UNITS_DIR + config_name + ".json"))
 			continue
-		_apply_level1_override(config, entry.get("level1_override", {}))
+		ScenarioReaderClass.apply_level1_override(config, entry.get("level1_override", {}))
 
 		var unit: UnitState = UnitState.new()
 		unit.setup(unit_id, side, config)
 
 		# JSON 里的 null 不能直接 str() —— 会变成字符串 "<null>"，制造一个不存在的武器 id。
 		var equipment: Dictionary = config.get("equipment", {}) as Dictionary
-		var main_id: String = _as_id(entry.get("main_weapon", equipment.get("main", "")))
-		var side_id: String = _as_id(entry.get("side_weapon", equipment.get("side", "")))
-		var armor_id: String = _as_id(entry.get("armor", equipment.get("armor", "")))
-		var gear_id: String = _as_id(entry.get("gear", equipment.get("gear", "")))
+		var main_id: String = ScenarioReaderClass.as_id(entry.get("main_weapon", equipment.get("main", "")))
+		var side_id: String = ScenarioReaderClass.as_id(entry.get("side_weapon", equipment.get("side", "")))
+		var armor_id: String = ScenarioReaderClass.as_id(entry.get("armor", equipment.get("armor", "")))
+		var gear_id: String = ScenarioReaderClass.as_id(entry.get("gear", equipment.get("gear", "")))
 		unit.assign_equipment(main_id, side_id, armor_id, gear_id)
 		_apply_equipment(unit, armor_id, gear_id)
 
@@ -344,22 +335,6 @@ func _make_weapon(weapon_id: String, unit_id: int) -> WeaponState:
 		errors.append("单位 %d 的武器不存在：%s" % [unit_id, weapon_id])
 		return null
 	return _registry.create_state(weapon_id)
-
-
-func _apply_level1_override(config: Dictionary, override: Variant) -> void:
-	if not (override is Dictionary):
-		return
-	var level1: Dictionary = config.get("level1", {}) as Dictionary
-	for key: Variant in (override as Dictionary).keys():
-		level1[str(key)] = (override as Dictionary)[key]
-	config["level1"] = level1
-
-
-## 把可选的 id 字段转成干净字符串：null / 缺失 -> ""。
-func _as_id(value: Variant) -> String:
-	if value == null:
-		return ""
-	return str(value).strip_edges()
 
 
 func _cell_kind_from_name(name: String) -> int:

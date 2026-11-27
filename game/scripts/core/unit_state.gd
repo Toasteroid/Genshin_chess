@@ -17,6 +17,9 @@ extends RefCounted
 enum Side { PLAYER, ENEMY }
 
 
+const UnitConfigReaderClass = preload("res://scripts/systems/assembly/unit_config_reader.gd")
+
+
 ## 一次受伤结算的结果。用具名字段而不是裸 Dictionary（AGENTS.md §8.2）。
 class DamageOutcome extends RefCounted:
 	var shield_damage: float = 0.0
@@ -160,22 +163,19 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 	unit_id = p_unit_id
 	side = p_side
 
-	_apply_attribute_section(config.get("level1", {}) as Dictionary)
-	_apply_attribute_section(config.get("level2", {}) as Dictionary)
-	_apply_attribute_section(config.get("level3", {}) as Dictionary)
+	var setup: Dictionary = UnitConfigReaderClass.read_setup(config)
+	_apply_attribute_section(setup["level1"])
+	_apply_attribute_section(setup["level2"])
+	_apply_attribute_section(setup["level3"])
 
 	_reaction_ids.clear()
-	for raw: Variant in (config.get("reactions", []) as Array):
-		_reaction_ids.append(str(raw))
+	for reaction_id: String in setup["reactions"]:
+		_reaction_ids.append(reaction_id)
 
-	var equipment: Dictionary = config.get("equipment", {}) as Dictionary
-	assign_equipment(
-		str(equipment.get("main", "")),
-		str(equipment.get("side", "")),
-		str(equipment.get("armor", ""))
-	)
+	var equipment: Dictionary = setup["equipment"]
+	assign_equipment(str(equipment["main"]), str(equipment["side"]), str(equipment["armor"]))
 
-	_pawn_layers = (config.get("pawn", {}) as Dictionary).duplicate()
+	_pawn_layers = setup["pawn"]
 
 	_hp = get_max_hp()
 	_will = get_will_max()

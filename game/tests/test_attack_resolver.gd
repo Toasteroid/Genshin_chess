@@ -2,7 +2,7 @@ extends SceneTree
 ## 武器定义 / 弹药 / 端到端开火结算 headless 自测。
 ## 运行：godot --headless --path game -s res://tests/test_attack_resolver.gd
 
-const Attributes = preload("res://scripts/core/attribute_set.gd")
+const Attributes = preload("res://scripts/systems/combat/attribute_set.gd")
 const UnitState = preload("res://scripts/core/unit_state.gd")
 const GridState = preload("res://scripts/core/grid_state.gd")
 const Resolver = preload("res://scripts/core/attack_resolver.gd")

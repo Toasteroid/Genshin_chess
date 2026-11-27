@@ -2,7 +2,7 @@ extends SceneTree
 ## 属性聚合 + 确定性 RNG headless 自测。
 ## 运行：godot --headless --path game -s res://tests/test_attributes_and_rng.gd
 
-const Attributes = preload("res://scripts/core/attribute_set.gd")
+const Attributes = preload("res://scripts/systems/combat/attribute_set.gd")
 const Rng = preload("res://scripts/systems/rng/deterministic_rng.gd")
 
 const EPS: float = 0.0001

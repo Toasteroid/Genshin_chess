@@ -4,7 +4,7 @@ extends SceneTree
 
 const TurnManager = preload("res://scripts/core/turn_manager.gd")
 const UnitState = preload("res://scripts/core/unit_state.gd")
-const Attributes = preload("res://scripts/core/attribute_set.gd")
+const Attributes = preload("res://scripts/systems/combat/attribute_set.gd")
 const CombatBalance = preload("res://scripts/systems/combat/combat_balance.gd")
 const HediffRegistry = preload("res://scripts/systems/combat/hediff_registry.gd")
 const Rng = preload("res://scripts/systems/rng/deterministic_rng.gd")

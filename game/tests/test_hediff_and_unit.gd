@@ -2,7 +2,7 @@ extends SceneTree
 ## 属性聚合(乘除/三级) + Hediff + 单位状态 headless 自测。
 ## 运行：godot --headless --path game -s res://tests/test_hediff_and_unit.gd
 
-const Attributes = preload("res://scripts/core/attribute_set.gd")
+const Attributes = preload("res://scripts/systems/combat/attribute_set.gd")
 const UnitState = preload("res://scripts/core/unit_state.gd")
 const HediffRegistry = preload("res://scripts/systems/combat/hediff_registry.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
