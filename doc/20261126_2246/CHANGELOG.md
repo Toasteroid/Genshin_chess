@@ -1419,3 +1419,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 根因 | 单格循环里树被后续地形覆盖 |
 | 修法 | 地形 → 草 → 碎石 → 树 多趟绘制，树裁在地图内 |
 | 验证 | DOM 102 项；截图 editor_tree_layer.png |
+
+---
+
+## 第 30 轮（2026-11-27）导入关卡 JSON
+
+| 项 | 结果 |
+|---|---|
+| 根因 | 关卡 JSON 无 size，被地图导入拒绝 |
+| 修法 | 识别 grid_size+units，恢复单位/波次；错误文案区分两种格式 |
+| 守卫 | DOM 104 项（含关卡导出→导入） |

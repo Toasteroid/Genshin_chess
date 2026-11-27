@@ -67,7 +67,10 @@
       const json = JSON.parse(await file.text());
       const result = importMapJson(json);
       refreshWaveSelect();
-      say(result.ok ? '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
+      say(result.ok
+        ? (result.kind === 'level'
+          ? '已导入关卡：' + result.units + ' 个单位 / ' + result.waves + ' 波（地图保持当前）'
+          : '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length)
         : result.reason);
       draw();
     } catch (error) {

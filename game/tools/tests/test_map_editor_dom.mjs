@@ -607,6 +607,26 @@ check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotat
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
 
+// ---------------- 导出关卡 JSON 再导入（不是地图 JSON 也要能用） ----------------
+const levelRoundtrip = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.doc.spawns = [];',
+  '  ed.doc.waveCount = 1;',
+  '  ed.doc.addWave();',
+  '  ed.doc.addSpawn("layla", "PLAYER", 5, 5, "ally", 0);',
+  '  ed.doc.addSpawn("vesna", "PLAYER", 7, 5, "ally", 0);',
+  '  ed.doc.addSpawn("enemy_guerrilla", "ENEMY", 9, 5, "enemy", 1);',
+  '  var level = ed.doc.exportLevel("probe_level", ed.roster);',
+  '  var result = ed.importMapJson(level);',
+  '  return { ok: result.ok, kind: result.kind, units: result.units, waves: result.waves,',
+  '    spawns: ed.doc.spawns.length, waveCount: ed.doc.waveCount };',
+  '})()',
+].join('\n'));
+check('导出关卡 JSON 再导入成功（' + JSON.stringify(levelRoundtrip) + '）',
+  levelRoundtrip.ok === true && levelRoundtrip.kind === 'level' && levelRoundtrip.units === 3);
+check('关卡导入恢复出生格与波次', levelRoundtrip.spawns === 3 && levelRoundtrip.waveCount === 2);
+
 // ---------------- 墙自动连接（同材质 16 变体按四邻选形） ----------------
 await evaluate(`(function () {
   var ed = window.__editor;

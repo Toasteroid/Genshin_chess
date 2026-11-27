@@ -8276,8 +8276,45 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
 
   // 导入成品地图：恢复尺寸/背景/家具/出生格
+  // 导入关卡 JSON（导出关卡按钮的产物：grid_size + units/waves）
+  function importLevelJson(json) {
+    const W = Number(json.grid_size[0]), H = Number(json.grid_size[1]);
+    if (W !== doc.width || H !== doc.height) {
+      return { ok: false, reason: '关卡尺寸 ' + W + '×' + H + ' 与当前地图 ' + doc.width + '×' + doc.height + ' 不一致' };
+    }
+    doc.snapshot();
+    doc.spawns = [];
+    const waveOf = new Map();
+    let maxWave = 0;
+    for (const wave of json.waves || []) {
+      const id = Number(wave.id) || 0;
+      maxWave = Math.max(maxWave, id);
+      for (const unit of wave.units || []) waveOf.set(unit, id);
+    }
+    doc.waveCount = Math.max(1, maxWave + 1);
+    let added = 0;
+    const pushUnit = (unit, wave) => {
+      const cell = unit.cell || [];
+      if (cell.length !== 2 || !unit.config) return;
+      doc.spawns.push({
+        config: String(unit.config),
+        side: unit.side || (String(unit.faction || '') === 'ally' ? 'PLAYER' : 'ENEMY'),
+        faction: unit.faction || (String(unit.side || 'PLAYER') === 'PLAYER' ? 'ally' : 'enemy'),
+        wave: Number.isInteger(wave) ? wave : 0,
+        x: Number(cell[0]),
+        y: Number(cell[1]),
+      });
+      added += 1;
+    };
+    for (const unit of json.units || []) pushUnit(unit, 0);
+    for (const [unit, wave] of waveOf.entries()) pushUnit(unit, wave);
+    currentWave = 0;
+    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, reason: '' };
+  }
+
   function importMapJson(json) {
-    if (!json || !Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size）' };
+    if (json && Array.isArray(json.grid_size) && Array.isArray(json.units)) return importLevelJson(json);
+    if (!json || !Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
     const W = Number(json.size[0]), H = Number(json.size[1]);
     const result = doc.importMap(json, (id) => lookup.get(id));
     if (!result.ok) return result;
@@ -8924,7 +8961,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       const json = JSON.parse(await file.text());
       const result = importMapJson(json);
       refreshWaveSelect();
-      say(result.ok ? '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
+      say(result.ok
+        ? (result.kind === 'level'
+          ? '已导入关卡：' + result.units + ' 个单位 / ' + result.waves + ' 波（地图保持当前）'
+          : '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length)
         : result.reason);
       draw();
     } catch (error) {

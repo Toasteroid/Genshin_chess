@@ -2148,3 +2148,21 @@ DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
 4. 最后画树，并把树的溢出裁在地图矩形内。
 
 **验证**：真浏览器载入妖精村、240% 缩放截图 `editor_tree_layer.png`；DOM 102 项全绿。
+
+---
+
+### A-103 导入同时支持地图 JSON 与关卡 JSON
+
+**现象**：导出后再导入提示「不是地图 JSON（缺 size）」。
+
+**根因**：`importMapJson` 只认地图 JSON（`size + layers/palette`）；「导出关卡 JSON（含单位）」的产物是 `grid_size + units/waves`，没有 `size`，于是被拒。
+
+**修法**：
+- 检测 `grid_size + units` → 走 `importLevelJson`：清空出生格、按 `waves` 分配波次、恢复单位与阵营/波次，地图层保持当前；
+- 尺寸不一致时明确报错（关卡 W×H vs 当前地图）；
+- 未知 JSON 的错误信息改为「不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）」；
+- 导入提示区分「已导入地图」与「已导入关卡 N 单位 / M 波」。
+
+**说明**：浏览器那条 `Unsafe attempt to load URL ... file:` 是 Chromium 在 file:// 下选择文件时的安全提示，不是导入失败原因；文件内容已正常读到。
+
+**守卫**：DOM 104 项（新增：导出关卡 → 导入，3 个单位 / 1 波恢复）。
