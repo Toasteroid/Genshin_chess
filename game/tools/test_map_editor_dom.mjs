@@ -539,6 +539,36 @@ check('敌方 Elite 页签 2 人', tabSwitch.elite.length === 2
   && tabSwitch.elite.includes('enemy_captain') && tabSwitch.elite.includes('enemy_arsonist'));
 check('敌方 Inscribed 页签为空', tabSwitch.inscribed.length === 0);
 
+// ---------------- 家具幽灵预览 + R 旋转 ----------------
+const dragState = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var canvas = document.getElementById("canvas");',
+  '  var r = canvas.getBoundingClientRect();',
+  '  var card = document.querySelector("#list .card");',
+  '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));',
+  '  var immediate = ed.getDragState();',
+  '  canvas.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: r.left + (10 * 32 + 16), clientY: r.top + (10 * 32 + 16) }));',
+  '  var before = ed.getDragState();',
+  '  var search = document.getElementById("search");',
+  '  search.focus();',
+  '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));',
+  '  window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r" }));',
+  '  var after = ed.getDragState();',
+  '  return { immediate: immediate, before: before, after: after, active: document.activeElement ? document.activeElement.id : "" };',
+  '})()',
+].join('\n'));
+check('选中即出现幽灵（' + JSON.stringify(dragState.immediate) + '）',
+  dragState.immediate.dragging === true && dragState.immediate.ghost !== null);
+check('点击（含 mouseup）后幽灵仍在（' + JSON.stringify(dragState.before.ghost) + '）',
+  dragState.before.dragging === true && dragState.before.ghost !== null);
+check('搜索框有焦点时点家具 + R 也能旋转幽灵（' + (dragState.after.rotation * 90) + '°）',
+  dragState.after.rotation === 1 && dragState.active !== "search");
+
+// 清理拖拽状态，避免影响后续用例
+await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
+
 // ---------------- 墙自动连接（同材质 16 变体按四邻选形） ----------------
 await evaluate(`(function () {
   var ed = window.__editor;

@@ -8336,12 +8336,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       card.appendChild(meta);
       card.addEventListener('mousedown', (event) => {
         event.preventDefault();
+        // 搜索框等输入控件可能仍持有焦点：先失焦，R / Delete 才能到画布快捷键
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         activeItem = item;
         ghostRotation = 0;
         if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
         else { setTool('prop'); dragging = { item }; }
         say('已选中，移动到目标格再点一下放置（R 旋转）');
-        ghostCell = null;
+        // 选中即显示幽灵：不用先把鼠标移进画布
+        ghostCell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? { x: mouseCell.x, y: mouseCell.y } : null;
         for (const el of listEl.querySelectorAll('.card.sel')) el.classList.remove('sel');
         card.classList.add('sel');
         say('');
@@ -8970,6 +8973,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     setBrush: (n) => { brush = n; },
     setWallAuto: (on) => { wallAuto = !!on; },
     paintCells: (x, y) => paintCellsAt({ x, y }),
+    getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },
     getCam: () => ({ x: camX, y: camY, zoom }),

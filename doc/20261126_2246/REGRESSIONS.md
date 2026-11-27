@@ -163,3 +163,11 @@
 |---|---|---|
 | 搬迁 attribute_set/volley_report 后 14 个套件红（组合技、监视、开火、场景流） | 全局类缓存仍指向旧路径，headless 先加载旧缓存 | 移动 class_name 脚本后先让编辑器 scan；架构守卫 + 流程对拍 |
 | systems/combat/volley_report.gd 引用 core 的 AttackResolver/UnitState | 报告格式化放错层 | 架构守卫（systems 不得引用 core）；volley_report 移回 core |
+
+---
+
+## 2026-11-27 晚
+
+| 现象 | 复核 | 处理 |
+|---|---|---|
+| 选中家具后幽灵预览不见 / R 不能旋转 | 当前构建与 213ba6e 代码一致，真浏览器验证可用；疑为缓存旧文件或搜索框焦点 | 选中即显示幽灵；点选时 blur 输入框；新增 3 条 DOM 断言 |
