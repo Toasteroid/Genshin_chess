@@ -389,13 +389,6 @@
 
   // 导入关卡 JSON（导出关卡按钮的产物：grid_size + units/waves）
   function importLevelJson(json) {
-    const W = Number(json.grid_size[0]), H = Number(json.grid_size[1]);
-    let resized = false;
-    if (W !== doc.width || H !== doc.height) {
-      // 关卡 JSON 本身不含地图：不拦导入，先把画布调整到关卡尺寸，再放单位/波次
-      resizeEditorTo(W, H);
-      resized = true;
-    }
     doc.snapshot();
     doc.spawns = [];
     const waveOf = new Map();
@@ -423,12 +416,28 @@
     for (const unit of json.units || []) pushUnit(unit, 0);
     for (const [unit, wave] of waveOf.entries()) pushUnit(unit, wave);
     currentWave = 0;
-    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, resized: resized, reason: '' };
+    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, reason: '' };
   }
 
   function importMapJson(json) {
-    if (json && Array.isArray(json.grid_size) && Array.isArray(json.units)) return importLevelJson(json);
-    if (!json || !Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
+    if (!json) return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
+    // 统一入口：先按导入文件的尺寸扩/缩当前画布，再交给具体导入逻辑。
+    // 地图 JSON 用 size，关卡 JSON 用 grid_size；不再区分路径各做一套。
+    const targetSize = Array.isArray(json.size) ? json.size : (Array.isArray(json.grid_size) ? json.grid_size : null);
+    let didResize = false;
+    if (targetSize && targetSize.length === 2) {
+      const targetW = Number(targetSize[0]), targetH = Number(targetSize[1]);
+      if (targetW > 0 && targetH > 0 && (targetW !== doc.width || targetH !== doc.height)) {
+        resizeEditorTo(targetW, targetH);
+        didResize = true;
+      }
+    }
+    if (Array.isArray(json.grid_size) && Array.isArray(json.units)) {
+      const levelResult = importLevelJson(json);
+      levelResult.resized = didResize;
+      return levelResult;
+    }
+    if (!Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
     const W = Number(json.size[0]), H = Number(json.size[1]);
     const result = doc.importMap(json, (id) => lookup.get(id));
     if (!result.ok) return result;
@@ -493,6 +502,7 @@
       generated.trees.cells.clear();
       generated.debris.cells.clear();
     }
+    result.resized = didResize;
     return result;
   }
 

@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27h');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27i');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -626,6 +626,21 @@ const levelRoundtrip = await evaluate([
 check('导出关卡 JSON 再导入成功（' + JSON.stringify(levelRoundtrip) + '）',
   levelRoundtrip.ok === true && levelRoundtrip.kind === 'level' && levelRoundtrip.units === 3);
 check('关卡导入恢复出生格与波次', levelRoundtrip.spawns === 3 && levelRoundtrip.waveCount === 2);
+
+// 导入地图（size 与当前画布不同）必须扩充/调整画布
+const mapResize = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.doc.resize(40, 30);',
+  '  var result = ed.importMapJson({ size: [115, 90], props: [], spawns: [] });',
+  '  return { ok: result.ok, size: [ed.doc.width, ed.doc.height],',
+  '    inputs: [document.getElementById("inW").value, document.getElementById("inH").value] };',
+  '})()',
+].join('\n'));
+check('导入 115×90 地图自动扩充画布（' + JSON.stringify(mapResize) + '）',
+  mapResize.ok === true && mapResize.size[0] === 115 && mapResize.size[1] === 90
+  && mapResize.inputs[0] === '115' && mapResize.inputs[1] === '90');
+await evaluate('window.__editor.loadPreset("fairy_village")');
 
 // 关卡尺寸与当前画布不一致：不拦，自动调整画布
 const levelResize = await evaluate([
