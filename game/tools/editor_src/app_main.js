@@ -122,6 +122,7 @@
     getTerrainName: (x, y) => (generated && generated.terrainNames ? generated.terrainNames[y * doc.width + x] : null),
     getActiveItem: () => activeItem ? { id: activeItem.id, layer: activeItem.layer } : null,
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
+    getWallMask: (x, y) => wallMaskAt(x, y, (hand.walls.get(y * doc.width + x) || {}).dir),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },
     getCam: () => ({ x: camX, y: camY, zoom }),

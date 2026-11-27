@@ -693,7 +693,7 @@
         paintCellsAt(anchor);
       } else {
         for (const cell of cells) applyPaintAt(cell.x, cell.y);
-        if (activeItem && activeItem.layer === 'walls') autotileAround(cells);
+        if (activeItem && activeItem.layer === 'walls') autotileAround(cells.map((cell) => [cell.x, cell.y]));
         draw();
       }
       return;

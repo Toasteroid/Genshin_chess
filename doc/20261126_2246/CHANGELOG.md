@@ -1507,3 +1507,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 端到端 | 真实导出 fixture → MapData → MapView，14 项 |
 | 修复 | 空层 palette 至少 1 个兜底 |
 | 套件 | 76 / 4,772 |
+
+---
+
+## 第 38 轮（2026-11-27）修复拖动造墙自动连接
+
+| 项 | 结果 |
+|---|---|
+| 根因 | autotileAround 收到对象而非 [x,y] |
+| 修复 | 拖动落笔转元组 |
+| 守卫 | 实际变体 id 集合 >1；DOM 124 |

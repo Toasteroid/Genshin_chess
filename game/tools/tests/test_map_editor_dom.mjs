@@ -733,13 +733,17 @@ const dragLine = await evaluate([
   '  var preview = ed.getPaintDrag();',
   '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: b.x, clientY: b.y }));',
   '  var row = [];',
-  '  for (var x = 10; x <= 15; x++) row.push(ed.getWallItem(x, 10) !== null);',
-  '  return { preview: preview, row: row, wrongRow: ed.getWallItem(12, 11) !== null };',
+  '  var masks = [];',
+  '  var ids = [];',
+  '  for (var x = 10; x <= 15; x++) { var it = ed.getWallItem(x, 10); row.push(it !== null); masks.push(ed.getWallMask(x, 10)); ids.push(it ? it.id : null); }',
+  '  return { preview: preview, row: row, wrongRow: ed.getWallItem(12, 11) !== null, masks: masks, ids: ids };',
   '})()',
 ].join('\n'));
 check('拖动按横向量出整排（' + JSON.stringify(dragLine.preview) + '）',
   dragLine.preview && dragLine.preview.axis === 'h' && dragLine.preview.count === 6);
 check('松手后放置 6 格墙且不串行', dragLine.row.every(Boolean) && dragLine.wrongRow === false);
+check('拖动造的整排墙仍自动连接（实际变体按四邻重算）',
+  dragLine.ids && dragLine.ids.length === 6 && new Set(dragLine.ids).size > 1);
 
 const tintMask = await evaluate('(function(){var a=window.__editor.getTintedAlpha("res://assets/ui/wall/wall_atlas_smooth/r3c0.png", "#ff0000", 0, 0); var b=window.__editor.getTintedAlpha("res://assets/ui/wall/wall_atlas_smooth/r3c0.png", "#ff0000", 16, 16); return {corner:a, center:b};})()');
 check('染色只影响素材不透明部分（角 a=' + tintMask.corner + '，中心 a=' + tintMask.center + '）',
