@@ -539,6 +539,49 @@ check('敌方 Elite 页签 2 人', tabSwitch.elite.length === 2
   && tabSwitch.elite.includes('enemy_captain') && tabSwitch.elite.includes('enemy_arsonist'));
 check('敌方 Inscribed 页签为空', tabSwitch.inscribed.length === 0);
 
+// ---------------- 墙自动连接（同材质 16 变体按四邻选形） ----------------
+await evaluate(`(function () {
+  var ed = window.__editor;
+  var tab = ed.TABS.find(function (t) { return t.id === 'wall'; });
+  var base = tab.items.find(function (i) { return i.dir === 'wall_atlas_smooth'; });
+  ed.setToolByName('paint');
+  ed.setBrush(1);
+  ed.setActiveItem(base.id);
+  ed.paintCells(5, 5);
+  ed.paintCells(6, 5);
+  ed.paintCells(6, 6);
+  return true;
+})()`);
+await sleep(1600);
+const wallVariants = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  function id(x, y) { var it = ed.getWallItem(x, y); return it ? it.id.split("/").pop() : null; }',
+  '  return { a: id(5, 5), b: id(6, 5), c: id(6, 6) };',
+  '})()',
+].join('\n'));
+check('墙自动连接：三点各自选了不同变体（' + JSON.stringify(wallVariants) + '）',
+  wallVariants.a !== wallVariants.b && wallVariants.b !== wallVariants.c);
+check('墙自动连接：拐角/端点符合四邻 mask（期望 r3c2 / r0c0 / r3c1）',
+  wallVariants.a === 'r3c2.png' && wallVariants.b === 'r0c0.png' && wallVariants.c === 'r3c1.png');
+
+await evaluate(`(function () {
+  var ed = window.__editor;
+  ed.setToolByName('erase');
+  ed.paintCells(5, 5);
+  return true;
+})()`);
+await sleep(300);
+const afterErase = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  function id(x, y) { var it = ed.getWallItem(x, y); return it ? it.id.split("/").pop() : null; }',
+  '  return { a: id(5, 5), b: id(6, 5) };',
+  '})()',
+].join('\n'));
+check('擦掉一格后邻居重新连接（' + JSON.stringify(afterErase) + '）',
+  afterErase.a === null && afterErase.b === 'r2c0.png');
+
 // ---------------- 选中格子：列出地基/家具并单独删除 ----------------
 const cellInspect = await evaluate([
   '(function () {',

@@ -129,7 +129,8 @@
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
         <span style="color:#8fa0b8">笔刷</span>
-        <input id="brush" type="number" value="2" min="1" max="12" style="width:56px">
+        <input id="brush" type="number" value="1" min="1" max="12" title="1 = 单格；大于 1 是 N×N 笔刷" style="width:56px">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8fa0b8;"><input id="wallAuto" type="checkbox" checked style="width:auto"> 墙自动连接</label>
       </div>
     </div>
     <div style="flex:1; display:flex; min-height:0;">
@@ -7734,7 +7735,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   const hand = {};
   for (const layer of HAND_LAYERS) hand[layer] = new Map();
   let biome = 'grassland';
-  let brush = 2;
+  let brush = 1;   // 1 = 单格；大于 1 是 N×N 笔刷
+  let wallAuto = true;             // 同材质墙按四邻自动选变体
   let paint = new Int32Array(doc.width * doc.height).fill(-1);
   let lakeCells = new Set();
   let generated = null;
@@ -7970,10 +7972,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       ctx.beginPath();
       const nameRadius = 3;
       ctx.moveTo(nameX + nameRadius, nameY);
-      ctx.lineTo(nameX + nameWidth + 6 - radius, nameY);
+      ctx.lineTo(nameX + nameWidth + 6 - nameRadius, nameY);
       ctx.quadraticCurveTo(nameX + nameWidth + 6, nameY, nameX + nameWidth + 6, nameY + nameRadius);
       ctx.lineTo(nameX + nameWidth + 6, nameY + nameH - nameRadius);
-      ctx.quadraticCurveTo(nameX + nameWidth + 6, nameY + nameH, nameX + nameWidth + 6 - radius, nameY + nameH);
+      ctx.quadraticCurveTo(nameX + nameWidth + 6, nameY + nameH, nameX + nameWidth + 6 - nameRadius, nameY + nameH);
       ctx.lineTo(nameX + nameRadius, nameY + nameH);
       ctx.quadraticCurveTo(nameX, nameY + nameH, nameX, nameY + nameH - nameRadius);
       ctx.lineTo(nameX, nameY + nameRadius);
@@ -7995,9 +7997,121 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     refreshStatus();
   }
 
+  // ---------------- 墙自动连接（同材质组 rXcY 16 变体） ----------------
+  // 变体图按 alpha 边缘自动建 mask -> item 映射，不依赖文件名约定。
+  const WALL_GROUPS = new Map();   // dir -> {ready, items, maskToItem}
+  const WALL_MASKS = { N: 1, E: 2, S: 4, W: 8 };
+
+  function wallItemsOf(dir) {
+    const tab = TABS.find((item) => item.id === 'wall');
+    return tab ? tab.items.filter((item) => item.dir === dir) : [];
+  }
+
+  function edgeMaskOf(data, width, height) {
+    const margin = Math.max(2, Math.floor(width / 8));
+    const middle = (points) => {
+      let hit = 0;
+      for (const [x, y] of points) if (data[(y * width + x) * 4 + 3] > 128) hit += 1;
+      return hit / Math.max(1, points.length) > 0.3;
+    };
+    const nx = [], ex = [], sx = [], wx = [];
+    for (let i = margin; i < width - margin; i++) { nx.push([i, margin]); sx.push([i, height - 1 - margin]); }
+    for (let i = margin; i < height - margin; i++) { ex.push([width - 1 - margin, i]); wx.push([margin, i]); }
+    let mask = 0;
+    if (middle(nx)) mask |= WALL_MASKS.N;
+    if (middle(ex)) mask |= WALL_MASKS.E;
+    if (middle(sx)) mask |= WALL_MASKS.S;
+    if (middle(wx)) mask |= WALL_MASKS.W;
+    return mask;
+  }
+
+  function wallGroup(dir) {
+    if (WALL_GROUPS.has(dir)) return WALL_GROUPS.get(dir);
+    const items = wallItemsOf(dir);
+    const cache = { ready: false, items, maskToItem: new Map() };
+    WALL_GROUPS.set(dir, cache);
+    let pending = items.length;
+    const finish = () => {
+      pending -= 1;
+      if (pending <= 0) { cache.ready = true; autotileAll(dir); draw(); }
+    };
+    for (const item of items) {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const surface = document.createElement('canvas');
+          surface.width = img.width; surface.height = img.height;
+          const g = surface.getContext('2d');
+          g.drawImage(img, 0, 0);
+          const data = g.getImageData(0, 0, img.width, img.height).data;
+          cache.maskToItem.set(edgeMaskOf(data, img.width, img.height), item);
+        } catch (error) {
+          console.warn('墙变体分析失败：' + item.id, error);
+        }
+        finish();
+      };
+      img.onerror = finish;
+      const file = item.pieces[0].file;
+      img.src = '../' + (file.startsWith('res://') ? file.slice(6) : file);
+    }
+    if (items.length === 0) cache.ready = true;
+    return cache;
+  }
+
+  function wallMaskAt(x, y, dir) {
+    let mask = 0;
+    const at = (nx, ny, bit) => {
+      if (nx < 0 || ny < 0 || nx >= doc.width || ny >= doc.height) return;
+      const item = hand.walls.get(ny * doc.width + nx);
+      if (item && item.dir === dir) mask |= bit;
+    };
+    at(x, y - 1, WALL_MASKS.N);
+    at(x + 1, y, WALL_MASKS.E);
+    at(x, y + 1, WALL_MASKS.S);
+    at(x - 1, y, WALL_MASKS.W);
+    return mask;
+  }
+
+  function autotileWallAt(x, y) {
+    const index = y * doc.width + x;
+    const item = hand.walls.get(index);
+    if (!item) return false;
+    const cache = wallGroup(item.dir);
+    if (!cache.ready) return false;
+    const variant = cache.maskToItem.get(wallMaskAt(x, y, item.dir));
+    if (!variant || variant === item) return false;
+    hand.walls.set(index, variant);
+    return true;
+  }
+
+  function autotileAround(cells) {
+    if (!wallAuto) return;
+    const affected = new Set();
+    for (const [x, y] of cells) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= doc.width || ny >= doc.height) continue;
+          affected.add(ny * doc.width + nx);
+        }
+      }
+    }
+    for (const index of affected) autotileWallAt(index % doc.width, Math.floor(index / doc.width));
+  }
+
+  function autotileAll(dir) {
+    for (let y = 0; y < doc.height; y++) {
+      for (let x = 0; x < doc.width; x++) {
+        const item = hand.walls.get(y * doc.width + x);
+        if (item && item.dir === dir) autotileWallAt(x, y);
+      }
+    }
+  }
+
   // ---------------- 画笔 ----------------
   function paintCellsAt(cell) {
     const half = Math.floor((brush - 1) / 2);
+    const touched = [];
     for (let dy = -half; dy <= brush - 1 - half; dy++) {
       for (let dx = -half; dx <= brush - 1 - half; dx++) {
         const x = cell.x + dx, y = cell.y + dy;
@@ -8009,15 +8123,19 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
           paint[i] = -1;
           lakeCells.delete(i);
           for (const layer of HAND_LAYERS) hand[layer].delete(i);
+          touched.push([x, y]);
         } else if (tool === 'paint') {
           if (!activeItem) continue;
           const layer = activeItem.layer;
           if (!hand[layer]) continue;
           hand[layer].set(i, activeItem);
           if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
+          if (layer === 'walls') touched.push([x, y]);
         }
       }
     }
+    // 墙：同材质四邻自动选变体；擦除后也要重算邻居
+    if (touched.length > 0) autotileAround(touched);
     draw();
   }
 
@@ -8417,6 +8535,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
   document.getElementById('brush').addEventListener('input', (event) => {
     brush = Math.max(1, Math.min(12, Number(event.target.value) || 1));
+  });
+  document.getElementById('wallAuto').addEventListener('change', (event) => {
+    wallAuto = event.target.checked;
+    if (wallAuto) {
+      for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y);
+    }
+    say(wallAuto ? '墙自动连接：开' : '墙自动连接：关');
+    draw();
   });
   // ---------------- 单位名册 ----------------
   // 六个固定栏位（用户 2026-11-25 要求）：我方 NPC / 我方角色 / 敌方 Normal / Elite / Inscribed / BOSS
@@ -8825,6 +8951,10 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     exportMapJson: () => JSON.stringify(buildExport()),
     setBiome: (id) => { biome = id; },
     setBrush: (n) => { brush = n; },
+    setWallAuto: (on) => { wallAuto = !!on; },
+    paintCells: (x, y) => paintCellsAt({ x, y }),
+    getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
+    autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },
     getCam: () => ({ x: camX, y: camY, zoom }),
     itemsOf,
     state: () => ({
