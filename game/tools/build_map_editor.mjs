@@ -58,11 +58,21 @@ mapgen = 'var MapGen = (function () {\n' + mapgen + '\nreturn {'
   + 'exportMap: exportMap, BIOME_TILES: BIOME_TILES, DEFAULTS: DEFAULTS, createRng: createRng,'
   + 'makeGrid: makeGrid, rleEncode: rleEncode, rleDecode: rleDecode, idx: idx };\n})();';
 
+// 纯几何模块：去 export 后包 IIFE（file:// 下不能用 ES module）
+let render = fs.readFileSync(path.join(here, 'editor_render.mjs'), 'utf8');
+render = render
+  .split('\n')
+  .filter((line) => !line.trim().startsWith('//'))
+  .join('\n')
+  .replace(/^export\s+/gm, '');
+render = 'var EditorRender = (function () {\n' + render + '\nreturn { pieceRects: pieceRects };\n})();';
+
 let html = template.replace('/*BUNDLE_ASSETS*/', assetsJson);
 html = html.replace('/*BUNDLE_ROSTER*/', rosterJson);
 html = html.replace('/*BUNDLE_MAPS*/', mapPresetsJson);
 html = html.replace('/*BUNDLE_COLORS*/', colorsJson);
 html = html.replace('/*BUNDLE_MAPGEN*/', mapgen);
+html = html.replace('/*BUNDLE_RENDER*/', render);
 html = html.replace('/*BUNDLE_CORE*/', core);
 fs.writeFileSync(outPath, html, 'utf8');
 

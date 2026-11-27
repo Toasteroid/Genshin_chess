@@ -184,6 +184,8 @@ const UNIT_ROSTER_BAKED = /*BUNDLE_ROSTER*/;
 const MAP_PRESETS = /*BUNDLE_MAPS*/;
 /* ===== 地块平均色（由 sync_map_assets.gd 生成）===== */
 const TILE_COLORS = /*BUNDLE_COLORS*/;
+/* ===== 纯几何（由 editor_render.mjs 打包，勿手改）===== */
+/*BUNDLE_RENDER*/
 /* ===== 生成算法（由 mapgen.mjs 打包，勿手改）===== */
 /*BUNDLE_MAPGEN*/
 /* ===== 文档模型（由 editor_core.mjs 打包，勿手改）===== */
@@ -254,15 +256,23 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
 
   const IMG = new Map();
   // 视觉尺寸：树这种「逻辑 1 格、视觉 2×2」的素材按格心对齐、画满 2×2
+  // 每个 piece 是「一格」的贴图（32×32），按自身像素尺寸换算成格子数再画；
+  // 多格家具绝不能把每一片都拉伸到整件家具的 visual 尺寸（2×1 的床会被画成两块重叠的大白条）。
+  function itemPieceRects(item, cellX, cellY, size) {
+    return EditorRender.pieceRects(
+      item, cellX, cellY, size, CELL,
+      (file) => {
+        const img = imageOf(file);
+        return { w: img.naturalWidth, h: img.naturalHeight };
+      },
+      cellToScreen
+    );
+  }
+
   function drawItemVisual(targetCtx, item, cellX, cellY, size) {
-    const vw = item.visual ? item.visual[0] : item.w;
-    const vh = item.visual ? item.visual[1] : item.h;
-    const offX = (vw - item.w) / 2;
-    const offY = (vh - item.h) / 2;
-    for (const piece of item.pieces) {
-      const [sx, sy] = cellToScreen(cellX + piece.col - offX, cellY + piece.row - offY);
-      const img = imageOf(piece.file);
-      if (img.complete && img.naturalWidth > 0) targetCtx.drawImage(img, sx, sy, size * vw, size * vh);
+    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
+      const img = imageOf(rect.file);
+      if (img.complete && img.naturalWidth > 0) targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
     }
   }
 
@@ -1499,6 +1509,11 @@ const TILE_COLORS = /*BUNDLE_COLORS*/;
     setBrush: (n) => { brush = n; },
     setWallAuto: (on) => { wallAuto = !!on; },
     paintCells: (x, y) => paintCellsAt({ x, y }),
+    getPieceRects: (itemId, cellX, cellY) => {
+      const item = lookup.get(itemId);
+      if (!item) return null;
+      return itemPieceRects(item, cellX, cellY, 32).map((rect) => ({ w: rect.w, h: rect.h }));
+    },
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },

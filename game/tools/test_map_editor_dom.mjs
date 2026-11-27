@@ -539,6 +539,23 @@ check('敌方 Elite 页签 2 人', tabSwitch.elite.length === 2
   && tabSwitch.elite.includes('enemy_captain') && tabSwitch.elite.includes('enemy_arsonist'));
 check('敌方 Inscribed 页签为空', tabSwitch.inscribed.length === 0);
 
+// ---------------- 多格家具分片绘制（不是每片拉伸到整件尺寸） ----------------
+const pieceRects = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var bed = ed.TABS.find(function (t) { return t.id === "furniture"; }).items.find(function (i) { return i.w === 2 && i.h === 1; });',
+  '  var bedRects = ed.getPieceRects(bed.id, 10, 10);',
+  '  var treeTab = ed.TABS.find(function (t) { return t.id === "tree"; });',
+  '  var tree = treeTab.items[0];',
+  '  var treeRects = ed.getPieceRects(tree.id, 10, 10);',
+  '  return { bed: bedRects, tree: treeRects };',
+  '})()',
+].join('\n'));
+check('2×1 床的每一片仍按 1 格绘制（' + JSON.stringify(pieceRects.bed) + '）',
+  pieceRects.bed.length === 2 && pieceRects.bed.every(function (r) { return r.w === 32 && r.h === 32; }));
+check('2×2 视觉的树按 2 格绘制（' + JSON.stringify(pieceRects.tree) + '）',
+  pieceRects.tree.length === 1 && pieceRects.tree[0].w === 64 && pieceRects.tree[0].h === 64);
+
 // ---------------- 家具幽灵预览 + R 旋转 ----------------
 const dragState = await evaluate([
   '(function () {',

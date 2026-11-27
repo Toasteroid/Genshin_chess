@@ -1376,3 +1376,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 根因 | R 只监听 window 冒泡，真实键盘/输入法/焦点场景收不到 |
 | 修法 | document 捕获 + event.code=KeyR 兜底 + 旋转按钮 |
 | 验证 | 真实 CDP 键盘 0→1；DOM 100 项 |
+
+---
+
+## 第 26 轮（2026-11-27）多格家具分片拉伸修复
+
+| 项 | 结果 |
+|---|---|
+| 根因 | drawItemVisual 把每片按整件 visual 尺寸拉伸 |
+| 修复 | 每片按自身像素尺寸/32 绘制 |
+| 解耦 | 新增 editor_render.mjs 纯几何 + Node 8 项测试 |
+| 守卫 | DOM 102 项（分片矩形 32×32 / 64×64） |

@@ -2075,3 +2075,22 @@ DOM 测试新增断言「载入后地形非空（n>10000）」，78 项全绿；
 - 「↻ 旋转 90°」按钮作为纯鼠标兜底。
 
 **验证**：真浏览器 CDP `Input.dispatchKeyEvent`（真实键盘事件）rotation 0→1；DOM 测试补「输入法 key=Process, code=KeyR」；DOM 100 项全绿。
+
+---
+
+### A-99 多格家具分片拉伸：修复 + 几何层解耦
+
+**根因**：`drawItemVisual` 把**每一片**（每片就是 32×32 的一格贴图）都按整件家具的 `visual` 尺寸绘制；
+2×1 的床于是画出两块重叠的大白条。该写法自 925f5c7 就在，之前没摆过多格家具所以没暴露。
+
+**修复**：每片按**贴图自身像素尺寸 / 32** 换算格数（1 格片画 1 格，64×64 的树画 2 格），位置仍按 piece.col/row + visual 居中偏移。
+
+**解耦（打破“修新坏旧”循环）**：
+- 新增纯几何模块 `tools/editor_render.mjs`：`pieceRects(item, cellX, cellY, size, cellPx, sizeOf, toScreen)`，不碰 DOM、不读图片；
+- 模板只负责把 `naturalWidth` 与 `cellToScreen` 传进去；build 把它打成 `EditorRender`；
+- 新增 Node 测试 `test_editor_render.mjs` 8 项：2×1 两片各 1 格、旋转后纵向相邻、2×2 树 64×64 且格心对齐——**不依赖浏览器**，毫秒级；
+- DOM 再加「分片矩形」守卫（bed 2 片 32×32、树 64×64）。
+
+**验证**：DOM 102 项、editor_render 8 项、全量 75 套件 / 4,750 断言绿；截图 `editor_furniture_multicell.png`。
+
+**后续**：编辑器渲染/几何继续按同样方式拆（roster / inspector / tools 各自纯逻辑 + Node 测试），新交互先写纯函数测试再接 DOM。
