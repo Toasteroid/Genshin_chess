@@ -92,10 +92,14 @@
     setBrush: (n) => { brush = n; },
     setWallAuto: (on) => { wallAuto = !!on; },
     paintCells: (x, y) => paintCellsAt({ x, y }),
+    getHandItem: (layer, x, y) => {
+      const item = hand[layer] && hand[layer].get(y * doc.width + x);
+      return item ? { id: item.id, label: item.label, dir: item.dir, layer: item.layer } : null;
+    },
     getPieceRects: (itemId, cellX, cellY) => {
       const item = lookup.get(itemId);
       if (!item) return null;
-      return itemPieceRects(item, cellX, cellY, 32).map((rect) => ({ w: rect.w, h: rect.h }));
+      return itemPieceRects(item, cellX, cellY, 32).map((rect) => ({ sx: rect.sx, sy: rect.sy, w: rect.w, h: rect.h }));
     },
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },

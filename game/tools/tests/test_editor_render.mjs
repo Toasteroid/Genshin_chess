@@ -24,12 +24,13 @@ check('每片 1 格（32×32），不是整件 64×32', bedRects.every((r) => r.
 check('两片横向相邻', bedRects[0].sx === 320 && bedRects[1].sx === 352);
 
 const tree = {
-  w: 1, h: 1, visual: [2, 2],
+  w: 1, h: 1, visual: [2, 2], layer: 'trees',
   pieces: [{ file: 'tree.png', col: 0, row: 0 }],
 };
 const treeRects = pieceRects(tree, 10, 10, 32, cellPx, sizeOf, toScreen);
 check('2×2 视觉的树画 64×64', treeRects.length === 1 && treeRects[0].w === 64 && treeRects[0].h === 64);
 check('树以格心对齐（左移半格）', treeRects[0].sx === 10 * 32 - 16);
+check('树根对齐格心（上移 1.5 格）', treeRects[0].sy === 10 * 32 - 48);
 
 const rotated = rotateItem(bed, 1);
 const rotatedRects = pieceRects(rotated, 10, 10, 32, cellPx, sizeOf, toScreen);

@@ -5,7 +5,8 @@ export function pieceRects(item, cellX, cellY, size, cellPx, sizeOf, toScreen) {
   const vw = item.visual ? item.visual[0] : item.w;
   const vh = item.visual ? item.visual[1] : item.h;
   const offX = (vw - item.w) / 2;
-  const offY = (vh - item.h) / 2;
+  // 树：树根（贴图底部中心）对齐格心；其余物件：贴图中心对齐格心
+  const offY = item.layer === 'trees' ? (vh - 0.5) : (vh - item.h) / 2;
   const rects = [];
   for (const piece of item.pieces) {
     const measured = sizeOf ? sizeOf(piece.file) : null;

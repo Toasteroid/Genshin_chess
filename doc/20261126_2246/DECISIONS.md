@@ -2182,3 +2182,25 @@ DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
 - 导入前清空全部 hand 层，避免残留。
 
 **守卫**：DOM 107 项（新增：画两面墙 → 导出 → 导入 → 两面墙仍在、邻格未被误填）。
+
+---
+
+### A-105 树根锚点 + 物种丢失（导出/导入审计）
+
+**树根锚点**：`drawItemVisual` 用「贴图中心对齐格心」，而规则是「树根（贴图底部中心）对齐格心」。
+改为 `editor_render.pieceRects` 对 `layer=trees` 用 `offY = vh - 0.5`（2×2 树即上移 1.5 格）；生成层里的树也同步上移。
+
+**物种丢失**：导入只还原 `generated` 的「有没有」标记，完全忽略 palette 里的**具体素材**；于是所有树变橡树、碎石变一种。
+现在导入按 palette 文件路径找回素材，把 **grass/trees/debris/walls/filth 全部还原到 hand 层**（带物种/变体），再清掉 generated 的单种叠加避免重影。
+
+**审计**：
+| 内容 | 导出 | 导入 |
+|---|---|---|
+| 树（多种） | 手绘层合并进 palette | 按文件还原到 hand.trees |
+| 碎石（3 变体） | 同上 | 还原到 hand.debris |
+| 草（1 种） | 同上 | 还原到 hand.grass |
+| 墙（8×16 变体） | 同上 | 还原到 hand.walls |
+| 家具/出生格 | props/spawns | 已还原 |
+
+**守卫**：DOM 110 项（树根 sy、两种树、两种碎石、两面墙的导出→导入）；editor_render 11 项。
+截图 `editor_tree_root.png`。

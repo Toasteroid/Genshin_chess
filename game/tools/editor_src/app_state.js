@@ -202,7 +202,7 @@
             for (let x = x0; x < x1; x++) {
               if (!generated.trees.cells.has(y * doc.width + x)) continue;
               const [sx, sy] = cellToScreen(x, y);
-              ctx.drawImage(timg, sx - size / 2, sy - size / 2, size * 2, size * 2);
+              ctx.drawImage(timg, sx - size / 2, sy - size * 1.5, size * 2, size * 2);
             }
           }
         }

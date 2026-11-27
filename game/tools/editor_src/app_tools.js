@@ -289,7 +289,7 @@
       }
     }
     for (const layer of HAND_LAYERS) hand[layer].clear();
-    for (const layer of ['walls', 'filth']) {
+    for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
       const encoded = json.layers && json.layers[layer];
       if (!encoded) continue;
       const palette = (json.palette && json.palette[layer]) || [];
@@ -303,6 +303,12 @@
         else missing += 1;
       }
       if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
+    }
+    // 叠加层已经还原成 hand（带物种），清掉 generated 里的单种叠加，避免重影/物种被覆盖
+    if (generated) {
+      generated.grass.cells.clear();
+      generated.trees.cells.clear();
+      generated.debris.cells.clear();
     }
     return result;
   }

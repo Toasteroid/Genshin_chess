@@ -694,6 +694,65 @@ const sandbagVariants = await evaluate([
 check('第二组材质也按同样约定自动连接（' + JSON.stringify(sandbagVariants) + '）',
   sandbagVariants.a === 'r3c2.png' && sandbagVariants.b === 'r0c0.png' && sandbagVariants.c === 'r3c1.png');
 
+// ---------------- 树根锚点 + 物种在导出/导入后保留 ----------------
+const treeAnchor = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "tree"; });',
+  '  var tree = tab.items[0];',
+  '  var rect = ed.getPieceRects(tree.id, 10, 10)[0];',
+  '  return { w: rect.w, h: rect.h, sy: rect.sy };',
+  '})()',
+].join('\n'));
+check('树贴图 2 格，树根在格心（sy=' + treeAnchor.sy + '）',
+  treeAnchor.w === 64 && treeAnchor.h === 64 && treeAnchor.sy === 10 * 32 - 48);
+
+const speciesRoundtrip = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var treeTab = ed.TABS.find(function (t) { return t.id === "tree"; });',
+  '  var a = treeTab.items.find(function (i) { return i.dir === "treeoak"; }) || treeTab.items[0];',
+  '  var b = treeTab.items.find(function (i) { return i.dir !== a.dir; });',
+  '  ed.setToolByName("paint");',
+  '  ed.setBrush(1);',
+  '  ed.setActiveItem(a.id);',
+  '  ed.paintCells(30, 30);',
+  '  ed.setActiveItem(b.id);',
+  '  ed.paintCells(31, 30);',
+  '  var before = [ed.getHandItem("trees", 30, 30), ed.getHandItem("trees", 31, 30)];',
+  '  var json = JSON.parse(ed.exportMapJson());',
+  '  var result = ed.importMapJson(json);',
+  '  var after = [ed.getHandItem("trees", 30, 30), ed.getHandItem("trees", 31, 30)];',
+  '  return { ok: result.ok, before: before, after: after };',
+  '})()',
+].join('\n'));
+check('导出/导入后两种树都保留（' + JSON.stringify(speciesRoundtrip.after) + '）',
+  speciesRoundtrip.ok === true && speciesRoundtrip.after[0] !== null && speciesRoundtrip.after[1] !== null
+  && speciesRoundtrip.after[0].id !== speciesRoundtrip.after[1].id);
+
+// 碎石变体也要保留（不能全变成一种）
+const debrisRoundtrip = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "debris"; });',
+  '  if (tab.items.length < 2) return { skip: true };',
+  '  var a = tab.items[0], b = tab.items[1];',
+  '  ed.setToolByName("paint");',
+  '  ed.setBrush(1);',
+  '  ed.setActiveItem(a.id);',
+  '  ed.paintCells(40, 30);',
+  '  ed.setActiveItem(b.id);',
+  '  ed.paintCells(41, 30);',
+  '  var json = JSON.parse(ed.exportMapJson());',
+  '  var result = ed.importMapJson(json);',
+  '  var after = [ed.getHandItem("debris", 40, 30), ed.getHandItem("debris", 41, 30)];',
+  '  return { ok: result.ok, after: after };',
+  '})()',
+].join('\n'));
+check('碎石变体导出/导入后保留（' + JSON.stringify(debrisRoundtrip.after) + '）',
+  debrisRoundtrip.skip === true || (debrisRoundtrip.ok === true && debrisRoundtrip.after[0] !== null
+    && debrisRoundtrip.after[1] !== null && debrisRoundtrip.after[0].id !== debrisRoundtrip.after[1].id));
+
 // ---------------- 手绘墙 导出→导入 不丢 ----------------
 const wallRoundtrip = await evaluate([
   '(function () {',

@@ -1439,3 +1439,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 根因 | 导出没合并手绘层；导入不还原 walls/filth |
 | 修法 | 导出统一 buildExport；导入按 palette 还原 hand 层 |
 | 守卫 | DOM 107 项（墙导出→导入） |
+
+---
+
+## 第 32 轮（2026-11-27）树根锚点 + 物种保留
+
+| 项 | 结果 |
+|---|---|
+| 树根 | 贴图底部中心对格心（上移 1.5 格） |
+| 物种 | 导入按 palette 还原 trees/debris/grass/walls 到 hand |
+| 审计 | 树/碎石/草/墙/家具/出生格 round-trip 均有守卫 |
+| 验证 | DOM 110 项；editor_render 11 项 |
