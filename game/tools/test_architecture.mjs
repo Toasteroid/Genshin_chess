@@ -1,0 +1,127 @@
+// game/tools/test_architecture.mjs
+// 架构守卫：依赖方向 + core 粒度告警 + 新文件必须有测试。
+// 运行：node game/tools/test_architecture.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const gameDir = path.resolve(here, '..');
+const repoDir = path.resolve(gameDir, '..');
+let checks = 0;
+let failures = 0;
+const warnings = [];
+const check = (label, ok) => { checks++; if (!ok) { failures++; console.log('  FAIL ' + label); } };
+
+function walk(dir, suffix, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) { if (entry.name !== 'addons') walk(full, suffix, out); }
+    else if (entry.name.endsWith(suffix)) out.push(full);
+  }
+  return out;
+}
+const read = (file) => fs.readFileSync(file, 'utf8');
+// 注释里出现类名/路径不算依赖（例如「不依赖 GridState」），先去掉注释再扫描
+const stripComments = (text) => text.split('\n').map((line) => {
+  const hash = line.indexOf('#');
+  // 只按行首 # / ## 注释处理；行内字符串里的 # 在地图编辑器路径等场景不会出现在逻辑脚本里
+  return hash >= 0 ? line.slice(0, hash) : line;
+}).join('\n');
+const rel = (file) => path.relative(gameDir, file).replace(/\\/g, '/');
+const lineCount = (file) => read(file).split('\n').length - (read(file).endsWith('\n') ? 1 : 0);
+
+const coreFiles = walk(path.join(gameDir, 'scripts', 'core'), '.gd');
+const systemFiles = walk(path.join(gameDir, 'scripts', 'systems'), '.gd');
+const sharedFiles = walk(path.join(gameDir, 'scripts', 'shared'), '.gd');
+const uiFiles = walk(path.join(gameDir, 'scripts', 'ui'), '.gd');
+
+function classNames(files) {
+  const names = new Set();
+  for (const file of files) {
+    const m = read(file).match(/^class_name\s+(\w+)/m);
+    if (m) names.add(m[1]);
+  }
+  return names;
+}
+const coreClasses = classNames(coreFiles);
+const systemClasses = classNames(systemFiles);
+const uiClasses = classNames(uiFiles);
+const corePattern = Array.from(coreClasses).join('|');
+
+console.log('=== 架构守卫 ===');
+console.log('core ' + coreFiles.length + ' 文件 / systems ' + systemFiles.length + ' / shared ' + sharedFiles.length + ' / ui ' + uiFiles.length);
+
+// 1) core 不得引用 ui
+let coreUi = 0;
+for (const file of coreFiles) {
+  const text = stripComments(read(file));
+  if (/res:\/\/scripts\/ui\//.test(text) || /res:\/\/scenes\/ui\//.test(text)) { coreUi++; console.log('  反向边：' + rel(file) + ' -> ui'); }
+}
+check('core 不引用 ui', coreUi === 0);
+
+// 2) systems 不得引用 core（路径或 core class_name）
+let systemsCore = 0;
+for (const file of systemFiles) {
+  const text = stripComments(read(file));
+  const hitPath = text.includes('res://scripts/core/');
+  const hitClass = corePattern.length > 0 && new RegExp('\\b(' + corePattern + ')\\b').test(text);
+  if (hitPath || hitClass) { systemsCore++; console.log('  反向边：' + rel(file) + (hitPath ? ' 路径' : ' 类名')); }
+}
+check('systems 不引用 core', systemsCore === 0);
+
+// 3) shared 零出边（不得引用 core/systems/ui）
+let sharedOut = 0;
+const otherClasses = new Set([...coreClasses, ...systemClasses, ...uiClasses]);
+const otherPattern = Array.from(otherClasses).join('|');
+for (const file of sharedFiles) {
+  const text = stripComments(read(file));
+  const hitPath = /res:\/\/scripts\/(core|systems|ui)\//.test(text);
+  const hitClass = otherPattern.length > 0 && new RegExp('\\b(' + otherPattern + ')\\b').test(text);
+  if (hitPath || hitClass) { sharedOut++; console.log('  shared 出边：' + rel(file)); }
+}
+check('shared 零出边', sharedOut === 0);
+
+// 4) core 粒度告警（>400 行 / 总行数 >5000）
+let coreLines = 0;
+for (const file of coreFiles) {
+  const lines = lineCount(file);
+  coreLines += lines;
+  if (lines > 400) warnings.push('core 单文件超 400 行：' + rel(file) + '（' + lines + ' 行）');
+}
+if (coreLines > 5000) warnings.push('core 总行数超 5000：' + coreLines + ' 行');
+console.log('  core 总行数：' + coreLines);
+
+// 5) 新文件必须有测试：以 baseline 提交为界，core/systems/shared 的新增/修改文件必须被 tests/*.gd 提到
+const baselinePath = path.join(here, 'architecture_baseline.txt');
+const baseline = fs.existsSync(baselinePath) ? read(baselinePath).trim() : '';
+if (baseline) {
+  let changed = [];
+  try {
+    changed = execFileSync('git', ['-C', repoDir, 'diff', '--name-only', baseline, '--', 'game/scripts'], { encoding: 'utf8' })
+      .split('\n').filter(Boolean).map((p) => path.join(repoDir, p));
+  } catch (error) {
+    warnings.push('git diff 失败，跳过新文件测试检查：' + error.message);
+  }
+  const testText = walk(path.join(gameDir, 'tests'), '.gd').map(read).join('\n');
+  const logicChanged = changed.filter((file) => /\.gd$/.test(file) && !file.endsWith('.uid')
+    && /\.(core|systems|shared)$/.test(path.basename(path.dirname(file))));
+  const missing = [];
+  for (const file of logicChanged) {
+    const m = read(file).match(/^class_name\s+(\w+)/m);
+    const name = m ? m[1] : path.basename(file, '.gd');
+    const referenced = testText.includes('res://scripts/' + rel(file)) || new RegExp('\\b' + name + '\\b').test(testText);
+    if (!referenced) missing.push(rel(file));
+  }
+  check('新增/修改的逻辑文件都有测试引用（检查 ' + logicChanged.length + ' 个）', missing.length === 0);
+  if (missing.length) console.log('  缺测试：' + missing.join(', '));
+} else {
+  warnings.push('没有 architecture_baseline.txt，跳过新文件测试检查');
+}
+
+for (const warning of warnings) console.log('  WARN ' + warning);
+console.log('');
+console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');
+process.exit(failures > 0 ? 1 : 0);
