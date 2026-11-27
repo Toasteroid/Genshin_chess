@@ -2371,3 +2371,16 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 另修 `rleDecode` 对缺行/空行的健壮性（空层不再抛 `rows[y] is not iterable`）。
 
 守卫：DOM 131 项（关卡包内嵌地图、导入后尺寸/地形还原）。
+
+---
+
+### A-117 地图与关卡导出合并为单文件
+
+只保留顶部一个导出按钮「导出单文件 JSON（地图+单位）」。文件顶层同时包含：
+- 地图字段：`size/seed/palette/layers/regions/options/props/spawns/tints`；
+- 关卡字段：`grid_size/level_id/units/waves/wave_count`。
+
+导入兼容三种文件：新单文件、旧地图 JSON（只有 size）、旧关卡 JSON（只有 grid_size/units，或带嵌套 map）。
+有 `size` 时按地图导入，若同时有 `units/waves` 再覆盖单位；只有 `grid_size` 时按关卡导入。
+
+守卫：DOM 132 项（单文件同时含 size/grid_size/units，导入后尺寸与地图还原；旧关卡/内嵌地图仍可用）。

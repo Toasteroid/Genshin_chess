@@ -18,7 +18,7 @@
       <button id="btnRedo">重做</button>
       <button id="btnClear">清空</button>
       <span class="sep"></span>
-      <button id="btnExport" class="primary">导出地图 JSON（含地图/家具/出生格）</button>
+      <button id="btnExport" class="primary">导出单文件 JSON（地图+单位）</button>
       <span id="hint">点素材选中后再点放置（R 旋转）；✋ 拖拽 或 右键拖动 平移；滚轮缩放；右键点家具删除</span>
     </div>
     <div id="row2">
@@ -62,9 +62,9 @@
         <div id="rosterSource" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">名册来源：内置快照</div>
         <button id="btnReloadRoster">重新读取名册</button>
         <h3>导入 / 导出</h3>
-        <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:4px;">导出地图：整张图。导出关卡：地图 + 单位/波次，单文件可还原。</div>
+        <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:4px;">顶部「导出单文件 JSON」包含地图与单位/波次；旧地图/旧关卡文件仍可导入。</div>
         <input id="importFile" type="file" accept=".json" style="width:100%;font-size:11px;">
-        <button id="btnExportLevel">导出关卡 JSON（含地图+单位）</button>
+        
         <h3>生成参数</h3>
         <label>种子 <input id="pSeed" type="number" value="20261201"></label>
         <label>色差阈值 <input id="pColor" type="number" value="60" min="0" max="255"></label>
@@ -101,7 +101,7 @@
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
       <span id="stZoom">缩放 100%</span>
-      <span id="stBuild">v2026-11-27j</span>
+      <span id="stBuild">v2026-11-27k</span>
       <span id="err"></span>
     </div>
   </div>

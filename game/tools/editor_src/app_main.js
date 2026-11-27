@@ -108,6 +108,7 @@
       return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };
     },
     importMapJson,
+    exportBundleJson: () => JSON.stringify(buildExportBundle()),
     exportLevelBundleJson: () => JSON.stringify(buildLevelBundle()),
     exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
     biomes: () => BIOME_IDS.slice(),

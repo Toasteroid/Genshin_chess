@@ -118,7 +118,7 @@
       <button id="btnRedo">重做</button>
       <button id="btnClear">清空</button>
       <span class="sep"></span>
-      <button id="btnExport" class="primary">导出地图 JSON（含地图/家具/出生格）</button>
+      <button id="btnExport" class="primary">导出单文件 JSON（地图+单位）</button>
       <span id="hint">点素材选中后再点放置（R 旋转）；✋ 拖拽 或 右键拖动 平移；滚轮缩放；右键点家具删除</span>
     </div>
     <div id="row2">
@@ -162,9 +162,9 @@
         <div id="rosterSource" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">名册来源：内置快照</div>
         <button id="btnReloadRoster">重新读取名册</button>
         <h3>导入 / 导出</h3>
-        <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:4px;">导出地图：整张图。导出关卡：地图 + 单位/波次，单文件可还原。</div>
+        <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:4px;">顶部「导出单文件 JSON」包含地图与单位/波次；旧地图/旧关卡文件仍可导入。</div>
         <input id="importFile" type="file" accept=".json" style="width:100%;font-size:11px;">
-        <button id="btnExportLevel">导出关卡 JSON（含地图+单位）</button>
+        
         <h3>生成参数</h3>
         <label>种子 <input id="pSeed" type="number" value="20261201"></label>
         <label>色差阈值 <input id="pColor" type="number" value="60" min="0" max="255"></label>
@@ -201,7 +201,7 @@
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
       <span id="stZoom">缩放 100%</span>
-      <span id="stBuild">v2026-11-27j</span>
+      <span id="stBuild">v2026-11-27k</span>
       <span id="err"></span>
     </div>
   </div>
@@ -8696,19 +8696,29 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     return result;
   }
 
-  // 导出关卡包：关卡单位/波次 + 内嵌完整地图，单文件可还原整张图
+  // 单文件导出：地图所有内容 + 关卡单位/波次都放在顶层
+  function buildExportBundle() {
+    const map = buildExport();
+    const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
+    return {
+      ...map,
+      grid_size: [doc.width, doc.height],
+      level_id: level.id,
+      seed: level.seed,
+      units: level.units,
+      waves: level.waves,
+      wave_count: level.wave_count,
+    };
+  }
+
+  // 兼容旧「关卡+内嵌 map」格式
   function buildLevelBundle() {
     const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
     level.map = buildExport();
     return level;
   }
 
-  // 导入关卡 JSON（grid_size + units/waves；若带 map 则先还原地图）
-  function importLevelJson(json) {
-    if (json.map && typeof json.map === 'object') {
-      const mapResult = importMapJson(json.map);
-      if (!mapResult.ok) return { ok: false, reason: '关卡内嵌地图导入失败：' + mapResult.reason };
-    }
+  function applyLevelUnits(json) {
     doc.snapshot();
     doc.spawns = [];
     const waveOf = new Map();
@@ -8736,7 +8746,17 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     for (const unit of json.units || []) pushUnit(unit, 0);
     for (const [unit, wave] of waveOf.entries()) pushUnit(unit, wave);
     currentWave = 0;
-    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, reason: '' };
+    return { units: added, waves: doc.waveCount - 1 };
+  }
+
+  // 导入关卡 JSON（grid_size + units/waves；若带 map 则先还原地图）
+  function importLevelJson(json) {
+    if (json.map && typeof json.map === 'object') {
+      const mapResult = importMapJson(json.map);
+      if (!mapResult.ok) return { ok: false, reason: '关卡内嵌地图导入失败：' + mapResult.reason };
+    }
+    const applied = applyLevelUnits(json);
+    return { ok: true, kind: 'level', units: applied.units, waves: applied.waves, reason: '' };
   }
 
   function importMapJson(json) {
@@ -8752,12 +8772,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
         didResize = true;
       }
     }
-    if (Array.isArray(json.grid_size) && Array.isArray(json.units)) {
-      const levelResult = importLevelJson(json);
-      levelResult.resized = didResize;
-      return levelResult;
+    // 单文件/地图：有 size 就按地图导入；如果同时带 units/waves，再覆盖单位
+    if (!Array.isArray(json.size)) {
+      if (Array.isArray(json.grid_size) && Array.isArray(json.units)) {
+        const levelResult = importLevelJson(json);
+        levelResult.resized = didResize;
+        return levelResult;
+      }
+      return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
     }
-    if (!Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
     const W = Number(json.size[0]), H = Number(json.size[1]);
     const result = doc.importMap(json, (id) => lookup.get(id));
     if (!result.ok) return result;
@@ -8824,6 +8847,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       generated.grass.cells.clear();
       generated.trees.cells.clear();
       generated.debris.cells.clear();
+    }
+    if (Array.isArray(json.units) || Array.isArray(json.waves)) {
+      const applied = applyLevelUnits(json);
+      result.units = applied.units;
+      result.waves = applied.waves;
     }
     result.resized = didResize;
     return result;
@@ -9871,7 +9899,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   });
 
   // ---------------- 导出关卡 ----------------
-  document.getElementById('btnExportLevel').addEventListener('click', () => {
+  const btnExportLevel = document.getElementById('btnExportLevel');
+  if (btnExportLevel) btnExportLevel.addEventListener('click', () => {
     const level = buildLevelBundle();
     const blob = new Blob([JSON.stringify(level, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -9890,15 +9919,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
 
   document.getElementById('btnExport').addEventListener('click', () => {
     // 始终走 buildExport：它会把生成底图 + 手绘墙/污渍/草/树/碎石 + 家具/出生格合并成一份地图 JSON
-    const exported = buildExport();
+    const exported = buildExportBundle();
     const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'map_' + (exported.id || 'editor') + '.json';
+    a.download = (exported.id || 'editor') + '.json';
     a.click();
     URL.revokeObjectURL(a.href);
-    say('已导出地图 JSON（' + (exported.palette.terrain || []).length + ' 种地形，'
-      + (exported.props || []).length + ' 件家具，手绘墙/污渍已合并）');
+    say('已导出单文件 JSON（地图 ' + exported.size[0] + '×' + exported.size[1]
+      + '，家具 ' + (exported.props || []).length + '，单位 ' + (exported.units || []).length + '）');
   });
 
   window.addEventListener('resize', () => { resizeCanvas(); draw(); });
@@ -10017,6 +10046,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };
     },
     importMapJson,
+    exportBundleJson: () => JSON.stringify(buildExportBundle()),
     exportLevelBundleJson: () => JSON.stringify(buildLevelBundle()),
     exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
     biomes: () => BIOME_IDS.slice(),

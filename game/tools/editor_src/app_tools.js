@@ -387,19 +387,29 @@
     return result;
   }
 
-  // 导出关卡包：关卡单位/波次 + 内嵌完整地图，单文件可还原整张图
+  // 单文件导出：地图所有内容 + 关卡单位/波次都放在顶层
+  function buildExportBundle() {
+    const map = buildExport();
+    const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
+    return {
+      ...map,
+      grid_size: [doc.width, doc.height],
+      level_id: level.id,
+      seed: level.seed,
+      units: level.units,
+      waves: level.waves,
+      wave_count: level.wave_count,
+    };
+  }
+
+  // 兼容旧「关卡+内嵌 map」格式
   function buildLevelBundle() {
     const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
     level.map = buildExport();
     return level;
   }
 
-  // 导入关卡 JSON（grid_size + units/waves；若带 map 则先还原地图）
-  function importLevelJson(json) {
-    if (json.map && typeof json.map === 'object') {
-      const mapResult = importMapJson(json.map);
-      if (!mapResult.ok) return { ok: false, reason: '关卡内嵌地图导入失败：' + mapResult.reason };
-    }
+  function applyLevelUnits(json) {
     doc.snapshot();
     doc.spawns = [];
     const waveOf = new Map();
@@ -427,7 +437,17 @@
     for (const unit of json.units || []) pushUnit(unit, 0);
     for (const [unit, wave] of waveOf.entries()) pushUnit(unit, wave);
     currentWave = 0;
-    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, reason: '' };
+    return { units: added, waves: doc.waveCount - 1 };
+  }
+
+  // 导入关卡 JSON（grid_size + units/waves；若带 map 则先还原地图）
+  function importLevelJson(json) {
+    if (json.map && typeof json.map === 'object') {
+      const mapResult = importMapJson(json.map);
+      if (!mapResult.ok) return { ok: false, reason: '关卡内嵌地图导入失败：' + mapResult.reason };
+    }
+    const applied = applyLevelUnits(json);
+    return { ok: true, kind: 'level', units: applied.units, waves: applied.waves, reason: '' };
   }
 
   function importMapJson(json) {
@@ -443,12 +463,15 @@
         didResize = true;
       }
     }
-    if (Array.isArray(json.grid_size) && Array.isArray(json.units)) {
-      const levelResult = importLevelJson(json);
-      levelResult.resized = didResize;
-      return levelResult;
+    // 单文件/地图：有 size 就按地图导入；如果同时带 units/waves，再覆盖单位
+    if (!Array.isArray(json.size)) {
+      if (Array.isArray(json.grid_size) && Array.isArray(json.units)) {
+        const levelResult = importLevelJson(json);
+        levelResult.resized = didResize;
+        return levelResult;
+      }
+      return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
     }
-    if (!Array.isArray(json.size)) return { ok: false, reason: '不是地图 JSON（缺 size），也不是关卡 JSON（缺 grid_size/units）' };
     const W = Number(json.size[0]), H = Number(json.size[1]);
     const result = doc.importMap(json, (id) => lookup.get(id));
     if (!result.ok) return result;
@@ -515,6 +538,11 @@
       generated.grass.cells.clear();
       generated.trees.cells.clear();
       generated.debris.cells.clear();
+    }
+    if (Array.isArray(json.units) || Array.isArray(json.waves)) {
+      const applied = applyLevelUnits(json);
+      result.units = applied.units;
+      result.waves = applied.waves;
     }
     result.resized = didResize;
     return result;

@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27j');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27k');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -626,6 +626,24 @@ const levelRoundtrip = await evaluate([
 check('导出关卡 JSON 再导入成功（' + JSON.stringify(levelRoundtrip) + '）',
   levelRoundtrip.ok === true && levelRoundtrip.kind === 'level' && levelRoundtrip.units === 3);
 check('关卡导入恢复出生格与波次', levelRoundtrip.spawns === 3 && levelRoundtrip.waveCount === 2);
+
+// 单文件 JSON：地图 + 单位/波次在同一层
+const mergedExport = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var bundle = JSON.parse(ed.exportBundleJson());',
+  '  ed.doc.resize(40, 30);',
+  '  var result = ed.importMapJson(bundle);',
+  '  return { size: bundle.size, grid: bundle.grid_size, units: bundle.units.length,',
+  '    waves: bundle.waves.length, result: result, finalSize: [ed.doc.width, ed.doc.height],',
+  '    terrain: ed.getTerrainName(5, 5) };',
+  '})()',
+].join('\n'));
+check('单文件 JSON 同时含地图与单位（' + JSON.stringify(mergedExport) + '）',
+  mergedExport.size[0] === mergedExport.grid[0] && mergedExport.size[1] === mergedExport.grid[1]
+  && Array.isArray(mergedExport.units) === false && mergedExport.units >= 0
+  && mergedExport.result.ok === true && mergedExport.finalSize[0] === mergedExport.size[0]
+  && mergedExport.finalSize[1] === mergedExport.size[1]);
 
 // 关卡 JSON 内嵌地图：单文件能还原整张图
 const levelBundle = await evaluate([
