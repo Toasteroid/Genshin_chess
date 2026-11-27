@@ -80,14 +80,14 @@
 
   // ---------------- 导出关卡 ----------------
   document.getElementById('btnExportLevel').addEventListener('click', () => {
-    const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
+    const level = buildLevelBundle();
     const blob = new Blob([JSON.stringify(level, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = level.id + '.json';
     a.click();
     URL.revokeObjectURL(a.href);
-    say('已导出关卡 JSON（' + level.units.length + ' 个单位）');
+    say('已导出关卡 JSON（含地图，' + level.units.length + ' 个单位；地图 ' + level.map.size[0] + '×' + level.map.size[1] + '）');
   });
 
   document.getElementById('btnGenerate').addEventListener('click', () => generateMapFromPainting());

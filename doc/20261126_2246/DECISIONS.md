@@ -2354,3 +2354,20 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 结果带 `resized`，提示「画布已调整」。
 
 守卫：DOM 130 项（40×30 画布导入 115×90 地图/关卡，尺寸与输入框都变 115×90；关卡单位落在 100,80）。
+
+---
+
+### A-116 区分「地图 JSON」与「关卡 JSON」，关卡包内嵌地图
+
+之前两个按钮语义不清：
+- 顶部「导出 JSON」= 完整地图（地形/手绘/家具/出生格/染色），文件大；
+- 右侧「导出关卡 JSON」= BattleScenario（grid_size + units + waves），**不含地图**，1KB 属正常。
+
+现在：
+- 顶部改名为「导出地图 JSON（含地图/家具/出生格）」；
+- 右侧改为「导出关卡 JSON（含地图+单位）」，`buildLevelBundle()` 把 `buildExport()` 的结果塞进 `level.map`；
+- 导入关卡时若带 `map`，先导入地图再放单位/波次，单文件可还原整张图。
+
+另修 `rleDecode` 对缺行/空行的健壮性（空层不再抛 `rows[y] is not iterable`）。
+
+守卫：DOM 131 项（关卡包内嵌地图、导入后尺寸/地形还原）。

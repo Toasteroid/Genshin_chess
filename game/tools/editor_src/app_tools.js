@@ -387,8 +387,19 @@
     return result;
   }
 
-  // 导入关卡 JSON（导出关卡按钮的产物：grid_size + units/waves）
+  // 导出关卡包：关卡单位/波次 + 内嵌完整地图，单文件可还原整张图
+  function buildLevelBundle() {
+    const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
+    level.map = buildExport();
+    return level;
+  }
+
+  // 导入关卡 JSON（grid_size + units/waves；若带 map 则先还原地图）
   function importLevelJson(json) {
+    if (json.map && typeof json.map === 'object') {
+      const mapResult = importMapJson(json.map);
+      if (!mapResult.ok) return { ok: false, reason: '关卡内嵌地图导入失败：' + mapResult.reason };
+    }
     doc.snapshot();
     doc.spawns = [];
     const waveOf = new Map();
@@ -450,14 +461,17 @@
     if (widthInput) widthInput.value = W;
     if (heightInput) heightInput.value = H;
     if (json.layers && json.palette) {
-      const terrain = MapGen.rleDecode(W, H, json.layers.terrain || []);
+      const terrainRows = Array.isArray(json.layers.terrain) ? json.layers.terrain : [];
+      const terrain = terrainRows.length ? MapGen.rleDecode(W, H, terrainRows) : new Int32Array(W * H).fill(-1);
       const palette = json.palette.terrain || [];
       const names = new Array(W * H).fill(null);
       for (let i = 0; i < terrain.length; i++) {
         if (terrain[i] >= 0) names[i] = palette[terrain[i]] || null;
       }
       const layerSet = (key) => {
-        const cells = MapGen.rleDecode(W, H, json.layers[key] || []);
+        const rows = json.layers[key];
+        if (!Array.isArray(rows) || rows.length === 0) return new Set();
+        const cells = MapGen.rleDecode(W, H, rows);
         const set = new Set();
         for (let i = 0; i < cells.length; i++) if (cells[i] >= 0) set.add(i);
         return set;

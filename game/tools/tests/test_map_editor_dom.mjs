@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27i');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27j');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -626,6 +626,26 @@ const levelRoundtrip = await evaluate([
 check('导出关卡 JSON 再导入成功（' + JSON.stringify(levelRoundtrip) + '）',
   levelRoundtrip.ok === true && levelRoundtrip.kind === 'level' && levelRoundtrip.units === 3);
 check('关卡导入恢复出生格与波次', levelRoundtrip.spawns === 3 && levelRoundtrip.waveCount === 2);
+
+// 关卡 JSON 内嵌地图：单文件能还原整张图
+const levelBundle = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.doc.resize(60, 40);',
+  '  var g = ed.TABS.find(function (t) { return t.id === "ground"; });',
+  '  var soil = g.items.find(function (i) { return i.label === "soil"; }) || g.items[0];',
+  '  ed.setTab("ground"); ed.setToolByName("paint"); ed.setActiveItem(soil.id); ed.paintCells(10, 10);',
+  '  var bundle = JSON.parse(ed.exportLevelBundleJson());',
+  '  ed.doc.resize(40, 30);',
+  '  var result = ed.importMapJson(bundle);',
+  '  return { mapSize: bundle.map && bundle.map.size, result: result,',
+  '    size: [ed.doc.width, ed.doc.height], terrain: ed.getTerrainName(10, 10) };',
+  '})()',
+].join('\n'));
+check('关卡 JSON 内嵌地图并单文件还原（' + JSON.stringify(levelBundle) + '）',
+  levelBundle.mapSize && levelBundle.result.ok === true
+  && levelBundle.size[0] === levelBundle.mapSize[0] && levelBundle.size[1] === levelBundle.mapSize[1]
+  && levelBundle.terrain !== null);
 
 // 导入地图（size 与当前画布不同）必须扩充/调整画布
 const mapResize = await evaluate([

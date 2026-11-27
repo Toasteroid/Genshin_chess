@@ -992,7 +992,9 @@ export function rleDecode(width, height, rows) {
   const cells = new Int32Array(width * height);
   let i = 0;
   for (let y = 0; y < height; y++) {
-    for (const [count, value] of rows[y]) {
+    const row = rows[y];
+    if (!Array.isArray(row)) continue;
+    for (const [count, value] of row) {
       for (let k = 0; k < count; k++) cells[i++] = value;
     }
   }
