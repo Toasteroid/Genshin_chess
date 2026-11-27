@@ -48,16 +48,18 @@ func _initialize() -> void:
 		"layers": {"terrain": [[[400, 0]]]},
 		"props": [{"item": "furniture:bed_side", "layer": "furniture", "x": 2, "y": 2, "tint": "#ff0000",
 			"pieces": [{"file": "assets/ui/furniture/bed_side_r0c0.png", "col": 0, "row": 0}]}],
-		"tints": {"walls": {"12": "#00ff00"}},
+		"tints": {"walls": {"12": "#00ff00"}, "terrain": {"13": "#0000ff"}},
 	})
 	_check("MapData 解析 props", tinted.props.size() == 1 and tinted.is_clean())
 	_check("MapData 解析 tints.walls", tinted.tints.has("walls"))
 	var tinted_view: MapView = MapView.new()
 	get_root().add_child(tinted_view)
 	_check("带道具/染色的地图 build 成功", tinted_view.build(tinted))
-	_check("多出 WallTints 与 Props 两层（共 %d）" % tinted_view.get_child_count(), tinted_view.get_child_count() == 9)
+	_check("多出 TerrainTints / WallTints / Props 三层（共 %d）" % tinted_view.get_child_count(), tinted_view.get_child_count() == 10)
+	var terrain_tints: Node = tinted_view.get_node_or_null("TerrainTints")
 	var wall_tints: Node = tinted_view.get_node_or_null("WallTints")
 	var props_node: Node = tinted_view.get_node_or_null("Props")
+	_check("地形染色层 1 个色块", terrain_tints != null and terrain_tints.get_child_count() == 1)
 	_check("墙染色层 1 个色块", wall_tints != null and wall_tints.get_child_count() == 1)
 	_check("家具原图 + 染色覆盖各 1 个（%d）" % (props_node.get_child_count() if props_node != null else -1),
 		props_node != null and props_node.get_child_count() == 2)

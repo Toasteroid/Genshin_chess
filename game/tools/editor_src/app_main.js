@@ -53,7 +53,7 @@
       pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
     }));
     out.spawns = doc.exportJson().spawns;
-    out.tints = { walls: Object.fromEntries(handTint.walls) };
+    out.tints = { walls: Object.fromEntries(handTint.walls), terrain: Object.fromEntries(handTint.terrain) };
     return out;
   }
 
@@ -113,6 +113,8 @@
     selectRegion: (x0, y0, x1, y1) => { setTool('select'); selectRect = { x0, y0, x1, y1 }; selectedCell = { x: x1, y: y1 }; refreshCellObjects(); draw(); },
     clearRegion: (x0, y0, x1, y1) => { const n = clearRegion({ x0, y0, x1, y1 }); refreshCellObjects(); draw(); return n; },
     getRegionEntries: () => cellObjects.map((e) => ({ kind: e.kind, name: e.name, count: e.count })),
+    getPaintDrag: () => paintDrag ? { axis: paintDrag.axis, count: paintDrag.cells.length, first: paintDrag.cells[0], last: paintDrag.cells[paintDrag.cells.length - 1] } : null,
+    getTintedAlpha: (file, color, x, y) => { const surface = tintedImage(file, color); if (!surface) return null; return surface.getContext('2d').getImageData(x, y, 1, 1).data[3]; },
     setTint: (enabled, color) => { tintEnabled = !!enabled; if (color) tintColor = color; },
     getWallTint: (x, y) => handTint.walls.get(y * doc.width + x) || null,
     getPropTint: (index) => (doc.props[index] ? (doc.props[index].tint || null) : null),

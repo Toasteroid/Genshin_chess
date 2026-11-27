@@ -30,7 +30,7 @@
   const hand = {};
   for (const layer of HAND_LAYERS) hand[layer] = new Map();
   // 染色：墙/门按格存颜色；家具存在 prop.tint 上
-  const handTint = { walls: new Map() };
+  const handTint = { walls: new Map(), terrain: new Map() };
   let tintEnabled = false;
   let tintColor = '#ff6600';
   let biome = 'grassland';
@@ -41,6 +41,7 @@
   let generated = null;
   let painting = false;
   let selectedCell = null;     // 「选中」工具当前查看的格子
+  let paintDrag = null;        // 画笔拖拽：{anchor, axis, cells}
   let selectAnchor = null;     // 区域选择起点
   let selectRect = null;       // {x0,y0,x1,y1} 区域选择（含端点）
   const expandedWallSeries = new Set();  // 左侧墙系列展开状态（默认收起）
@@ -97,16 +98,54 @@
     }
   }
 
+  // 染色贴图：source-atop 只给素材不透明像素上色（墙/家具/地面通用）
+  const TINT_CACHE = new Map();
+  function tintedImage(file, color) {
+    const rawFile = String(file).replace(/^res:\/\//, '');
+    const key = rawFile + '|' + color;
+    if (TINT_CACHE.has(key)) return TINT_CACHE.get(key);
+    const img = imageOf(rawFile);
+    if (!img.complete || img.naturalWidth === 0) return null;
+    const surface = document.createElement('canvas');
+    surface.width = img.naturalWidth;
+    surface.height = img.naturalHeight;
+    const g = surface.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = color;
+    g.fillRect(0, 0, surface.width, surface.height);
+    TINT_CACHE.set(key, surface);
+    return surface;
+  }
+
   // 半透明染色层：按分片矩形铺色，不改变原贴图
   function drawTintOverlay(targetCtx, color, item, cellX, cellY, size) {
     if (!color) return;
-    const alpha = 0.45;
-    targetCtx.save();
-    targetCtx.globalAlpha = alpha;
-    targetCtx.fillStyle = color;
     for (const rect of itemPieceRects(item, cellX, cellY, size)) {
-      targetCtx.fillRect(rect.sx, rect.sy, rect.w, rect.h);
+      const tinted = tintedImage(rect.file, color);
+      if (!tinted) continue;
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.55;
+      if (rect.angle) {
+        targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
+        targetCtx.rotate(rect.angle * Math.PI / 180);
+        targetCtx.drawImage(tinted, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
+      } else {
+        targetCtx.drawImage(tinted, rect.sx, rect.sy, rect.w, rect.h);
+      }
+      targetCtx.restore();
     }
+  }
+
+  function drawTerrainTint(targetCtx, color, x, y, size) {
+    const name = generated && generated.terrainNames ? generated.terrainNames[y * doc.width + x] : null;
+    if (!name || !color) return;
+    const tinted = tintedImage('assets/tiles/' + name + '.png', color);
+    if (!tinted) return;
+    const [sx, sy] = cellToScreen(x, y);
+    targetCtx.save();
+    targetCtx.globalAlpha = 0.55;
+    targetCtx.drawImage(tinted, sx, sy, size, size);
     targetCtx.restore();
   }
 
@@ -187,6 +226,7 @@
           if (name) {
             const img = tileImage('assets/tiles/' + name + '.png');
             if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, sx, sy, size, size);
+            if (handTint.terrain.has(i)) drawTerrainTint(ctx, handTint.terrain.get(i), x, y, size);
           } else {
             ctx.fillStyle = '#0d1015';
             ctx.fillRect(sx, sy, size, size);
@@ -295,7 +335,7 @@
     }
 
     // 画笔幽灵：选中墙/门/涂刷素材时，先在鼠标格显示半透明预览
-    if (tool === 'paint' && activeItem && !dragging && !moving) {
+    if (tool === 'paint' && activeItem && !dragging && !moving && !paintDrag) {
       const [px, py] = cellToScreen(mouseCell.x, mouseCell.y);
       ctx.globalAlpha = 0.5;
       drawItemVisual(ctx, activeItem, mouseCell.x, mouseCell.y, size);
@@ -377,6 +417,45 @@
     }
 
     ctx.restore();
+
+    // 画笔拖拽预览：整排/整列 + 蓝色格数箭头
+    if (paintDrag && paintDrag.cells && paintDrag.cells.length > 0) {
+      for (const cell of paintDrag.cells) {
+        if (activeItem && activeItem.layer === 'terrain') {
+          const tile = tileImage('assets/tiles/' + activeItem.label + '.png');
+          const [px, py] = cellToScreen(cell.x, cell.y);
+          if (tile.complete) {
+            ctx.globalAlpha = 0.5;
+            ctx.drawImage(tile, px, py, size, size);
+            ctx.globalAlpha = 1;
+          }
+        } else if (activeItem) {
+          ctx.globalAlpha = 0.5;
+          drawItemVisual(ctx, activeItem, cell.x, cell.y, size);
+          ctx.globalAlpha = 1;
+        }
+        const [px2, py2] = cellToScreen(cell.x, cell.y);
+        ctx.strokeStyle = 'rgba(74,163,255,0.9)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px2 + 0.5, py2 + 0.5, size - 1, size - 1);
+      }
+      const anchor = paintDrag.anchor;
+      const last = paintDrag.cells[paintDrag.cells.length - 1];
+      const count = paintDrag.cells.length;
+      const axisH = paintDrag.axis !== 'v';
+      const forward = axisH ? last.x >= anchor.x : last.y >= anchor.y;
+      const arrow = axisH ? (forward ? '→' : '←') : (forward ? '↓' : '↑');
+      const [tx, ty] = cellToScreen(last.x, last.y);
+      const label = arrow + ' ' + count + ' 格';
+      ctx.font = 'bold ' + Math.max(12, Math.round(size * 0.34)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(8,18,30,0.8)';
+      ctx.fillRect(tx + size / 2 - tw / 2 - 4, ty - size * 0.7, tw + 8, Math.max(16, size * 0.5));
+      ctx.fillStyle = '#4aa3ff';
+      ctx.fillText(label, tx + size / 2, ty - size * 0.7 + Math.max(8, size * 0.25));
+    }
 
     // 鼠标格高亮
     const [hx, hy] = cellToScreen(mouseCell.x, mouseCell.y);

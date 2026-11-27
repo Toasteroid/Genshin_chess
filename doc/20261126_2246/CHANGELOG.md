@@ -1484,3 +1484,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | Godot | MapData props/tints；MapView WallTints/Props + 半透明覆盖 |
 | 墙系列 | 8 组默认收起，点分类出幽灵，三角展开 |
 | 守卫 | DOM 117；Godot 4,757 |
+
+---
+
+## 第 36 轮（2026-11-27）地面染色 / 拖动整排 / 素材形状染色
+
+| 项 | 结果 |
+|---|---|
+| 染色 | source-atop 只染素材不透明像素；墙/家具/地面通用 |
+| 地面 | 可绘制、可染色，导出 tints.terrain，Godot TerrainTints |
+| 拖动 | 水平/垂直锁定，蓝色箭头+格数预览，松手落笔 |
+| 守卫 | DOM 123；Godot 4,758 |

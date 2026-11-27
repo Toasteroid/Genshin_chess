@@ -127,6 +127,53 @@
   }
 
   // ---------------- 画笔 ----------------
+  function updatePaintDrag(cell) {
+    const anchor = paintDrag.anchor;
+    const cx = Math.max(0, Math.min(doc.width - 1, cell.x));
+    const cy = Math.max(0, Math.min(doc.height - 1, cell.y));
+    if (!paintDrag.axis) {
+      const dx = cx - anchor.x, dy = cy - anchor.y;
+      if (Math.abs(dx) + Math.abs(dy) > 0) paintDrag.axis = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
+    }
+    const cells = [];
+    if (paintDrag.axis === 'h') {
+      for (let x = Math.min(anchor.x, cx); x <= Math.max(anchor.x, cx); x++) cells.push({ x, y: anchor.y });
+    } else if (paintDrag.axis === 'v') {
+      for (let y = Math.min(anchor.y, cy); y <= Math.max(anchor.y, cy); y++) cells.push({ x: anchor.x, y });
+    } else {
+      cells.push({ x: anchor.x, y: anchor.y });
+    }
+    paintDrag.cells = cells;
+  }
+
+  function ensureGeneratedForTerrain() {
+    if (generated) return;
+    generated = {
+      width: doc.width, height: doc.height, seed: +document.getElementById('pSeed').value || 1,
+      terrainNames: new Array(doc.width * doc.height).fill(null),
+      grass: { cells: new Set() }, trees: { cells: new Set() }, debris: { cells: new Set() },
+      regionBiomes: [], options: {},
+    };
+  }
+
+  function applyPaintAt(x, y) {
+    if (!activeItem) return;
+    const layer = activeItem.layer;
+    const i = y * doc.width + x;
+    if (layer === 'terrain') {
+      ensureGeneratedForTerrain();
+      generated.terrainNames[i] = activeItem.label || activeItem.id;
+      if (tintEnabled) handTint.terrain.set(i, tintColor); else handTint.terrain.delete(i);
+      paint[i] = -1;
+      lakeCells.delete(i);
+      return;
+    }
+    if (!hand[layer]) return;
+    hand[layer].set(i, activeItem);
+    if (layer === 'walls') { if (tintEnabled) handTint.walls.set(i, tintColor); else handTint.walls.delete(i); }
+    if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
+  }
+
   function paintCellsAt(cell) {
     const half = Math.floor((brush - 1) / 2);
     const touched = [];
@@ -142,15 +189,11 @@
           lakeCells.delete(i);
           for (const layer of HAND_LAYERS) hand[layer].delete(i);
           handTint.walls.delete(i);
+          handTint.terrain.delete(i);
           touched.push([x, y]);
         } else if (tool === 'paint') {
-          if (!activeItem) continue;
-          const layer = activeItem.layer;
-          if (!hand[layer]) continue;
-          hand[layer].set(i, activeItem);
-          if (layer === 'walls') { if (tintEnabled) handTint.walls.set(i, tintColor); else handTint.walls.delete(i); }
-          if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
-          if (layer === 'walls') touched.push([x, y]);
+          applyPaintAt(x, y);
+          if (activeItem && activeItem.layer === 'walls') touched.push([x, y]);
         }
       }
     }
@@ -329,8 +372,11 @@
       if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
     }
     handTint.walls.clear();
+    handTint.terrain.clear();
     const wallTints = (json.tints && json.tints.walls) || {};
     for (const [key, color] of Object.entries(wallTints)) handTint.walls.set(Number(key), color);
+    const terrainTints = (json.tints && json.tints.terrain) || {};
+    for (const [key, color] of Object.entries(terrainTints)) handTint.terrain.set(Number(key), color);
     // 叠加层已经还原成 hand（带物种），清掉 generated 里的单种叠加，避免重影/物种被覆盖
     if (generated) {
       generated.grass.cells.clear();
@@ -520,6 +566,12 @@
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
     mouseCell = screenToCell(px, py);
+    if (paintDrag) {
+      updatePaintDrag(mouseCell);
+      refreshStatus();
+      draw();
+      return;
+    }
     if (painting) { paintCellsAt(mouseCell); refreshStatus(); return; }
     if (tool === 'select' && selectAnchor) {
       selectRect = { x0: selectAnchor.x, y0: selectAnchor.y, x1: mouseCell.x, y1: mouseCell.y };
@@ -548,9 +600,17 @@
       canvas.style.cursor = 'grabbing';
       return;
     }
-    // 画笔类工具（区域/湖/画笔/橡皮）走 paintCellsAt；出生格单独处理
-    if (tool === 'paint' || tool === 'region' || tool === 'lake' || tool === 'erase') {
-      if (event.button === 2) return;      // 右键在画笔模式下不删东西
+    // 画笔：按下先记起点，拖动时按主方向出「整排/整列」预览，松开才落笔
+    if (tool === 'paint') {
+      if (event.button === 2) return;
+      paintDrag = { anchor: { x: cell.x, y: cell.y }, axis: null, cells: [{ x: cell.x, y: cell.y }] };
+      mouseCell = cell;
+      draw();
+      return;
+    }
+    // 区域/湖/橡皮：连续涂抹
+    if (tool === 'region' || tool === 'lake' || tool === 'erase') {
+      if (event.button === 2) return;
       painting = true;
       paintCellsAt(cell);
       return;
@@ -623,6 +683,19 @@
         if (prop) { doc.removeProp(prop); if (selected === prop) selected = null; }
       }
       draw();
+      return;
+    }
+    if (paintDrag) {
+      const cells = paintDrag.cells;
+      const anchor = paintDrag.anchor;
+      paintDrag = null;
+      if (cells.length <= 1) {
+        paintCellsAt(anchor);
+      } else {
+        for (const cell of cells) applyPaintAt(cell.x, cell.y);
+        if (activeItem && activeItem.layer === 'walls') autotileAround(cells);
+        draw();
+      }
       return;
     }
     if (painting) { painting = false; return; }

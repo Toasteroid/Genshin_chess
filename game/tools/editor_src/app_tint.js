@@ -5,7 +5,7 @@
     '#73d13d', '#36cfc9', '#40a9ff', '#597ef7', '#9254de',
     '#f759ab', '#d4380d', '#ad6800', '#08979c', '#237804',
   ];
-  const TINT_TABS = ['wall', 'door', 'furniture'];
+  const TINT_TABS = ['ground', 'wall', 'door', 'furniture'];
 
   function rgbHex(r, g, b) {
     const clamp = (v) => Math.max(0, Math.min(255, Number(v) || 0));
@@ -45,24 +45,38 @@
     if (color) handTint.walls.set(index, color); else handTint.walls.delete(index);
     return true;
   }
+  function applyTintToTerrainCell(x, y, color) {
+    const index = y * doc.width + x;
+    if (!generated || !generated.terrainNames || !generated.terrainNames[index]) return false;
+    if (color) handTint.terrain.set(index, color); else handTint.terrain.delete(index);
+    return true;
+  }
 
   function applyTintToSelection(color) {
     let count = 0;
-    if (isRegionSelection && isRegionSelection()) {
-      const b = regionBounds(selectRect);
-      for (let y = b.y0; y <= b.y1; y++) {
-        for (let x = b.x0; x <= b.x1; x++) {
-          if (applyTintToWallCell(x, y, color)) count++;
+    const region = isRegionSelection && isRegionSelection();
+    const b = region ? regionBounds(selectRect) : null;
+    if (activeTab === 'ground') {
+      if (region) {
+        for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (applyTintToTerrainCell(x, y, color)) count++;
+      } else if (selectedCell && applyTintToTerrainCell(selectedCell.x, selectedCell.y, color)) {
+        count++;
+      }
+    } else if (activeTab === 'furniture') {
+      if (region) {
+        for (const prop of doc.props) {
+          const overlaps = prop.x + prop.item.w > b.x0 && prop.x <= b.x1 && prop.y + prop.item.h > b.y0 && prop.y <= b.y1;
+          if (overlaps && applyTintToProp(prop, color)) count++;
         }
+      } else if (selected && applyTintToProp(selected, color)) {
+        count++;
       }
-      for (const prop of doc.props) {
-        const overlaps = prop.x + prop.item.w > b.x0 && prop.x <= b.x1 && prop.y + prop.item.h > b.y0 && prop.y <= b.y1;
-        if (overlaps && applyTintToProp(prop, color)) count++;
+    } else {
+      if (region) {
+        for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (applyTintToWallCell(x, y, color)) count++;
+      } else if (selectedCell && applyTintToWallCell(selectedCell.x, selectedCell.y, color)) {
+        count++;
       }
-    } else if (selected) {
-      if (applyTintToProp(selected, color)) count++;
-    } else if (selectedCell) {
-      if (applyTintToWallCell(selectedCell.x, selectedCell.y, color)) count++;
     }
     draw();
     refreshCellObjects();

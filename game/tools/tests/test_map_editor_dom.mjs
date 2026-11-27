@@ -694,6 +694,96 @@ const sandbagVariants = await evaluate([
 check('第二组材质也按同样约定自动连接（' + JSON.stringify(sandbagVariants) + '）',
   sandbagVariants.a === 'r3c2.png' && sandbagVariants.b === 'r0c0.png' && sandbagVariants.c === 'r3c1.png');
 
+// ---------------- 地面绘制/染色 + 拖动整排/整列 ----------------
+const groundTint = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "ground"; });',
+  '  var soil = tab.items.find(function (i) { return i.label === "soil"; }) || tab.items[0];',
+  '  ed.setTab("ground");',
+  '  ed.setTint(true, "#00aaff");',
+  '  ed.setToolByName("paint");',
+  '  ed.setBrush(1);',
+  '  ed.setActiveItem(soil.id);',
+  '  ed.paintCells(20, 20);',
+  '  var before = { terrain: ed.getTerrainName(20, 20), tint: ed.getWallTint(20, 20) };',
+  '  var json = JSON.parse(ed.exportMapJson());',
+  '  var result = ed.importMapJson(json);',
+  '  var after = { terrain: ed.getTerrainName(20, 20), tint: ed.getTintEnabled() };',
+  '  return { before: before, after: after, ok: result.ok, tints: json.tints && json.tints.terrain };',
+  '})()',
+].join('\n'));
+check('地面可绘制并染色（' + JSON.stringify(groundTint) + '）',
+  groundTint.before.terrain === 'soil' && groundTint.tints && Object.keys(groundTint.tints).length > 0 && groundTint.ok === true);
+
+const dragLine = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("wall");',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  ed.setTint(false);',
+  '  ed.setToolByName("paint");',
+  '  ed.setActiveItem(tab.items[0].id);',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  function at(cx, cy) { return { x: r.left + cx * 32 * 0 + (cx * 32 + 16), y: r.top + (cy * 32 + 16) }; }',
+  '  var a = at(10, 10), b = at(15, 11);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: a.x, clientY: a.y }));',
+  '  c.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: b.x, clientY: b.y }));',
+  '  var preview = ed.getPaintDrag();',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: b.x, clientY: b.y }));',
+  '  var row = [];',
+  '  for (var x = 10; x <= 15; x++) row.push(ed.getWallItem(x, 10) !== null);',
+  '  return { preview: preview, row: row, wrongRow: ed.getWallItem(12, 11) !== null };',
+  '})()',
+].join('\n'));
+check('拖动按横向量出整排（' + JSON.stringify(dragLine.preview) + '）',
+  dragLine.preview && dragLine.preview.axis === 'h' && dragLine.preview.count === 6);
+check('松手后放置 6 格墙且不串行', dragLine.row.every(Boolean) && dragLine.wrongRow === false);
+
+const tintMask = await evaluate('(function(){var a=window.__editor.getTintedAlpha("res://assets/ui/wall/wall_atlas_smooth/r3c0.png", "#ff0000", 0, 0); var b=window.__editor.getTintedAlpha("res://assets/ui/wall/wall_atlas_smooth/r3c0.png", "#ff0000", 16, 16); return {corner:a, center:b};})()');
+check('染色只影响素材不透明部分（角 a=' + tintMask.corner + '，中心 a=' + tintMask.center + '）',
+  tintMask.corner === 0 && tintMask.center > 0);
+
+const dragMore = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var c = document.getElementById("canvas");',
+  '  var r = c.getBoundingClientRect();',
+  '  function at(cx, cy) { return { x: r.left + cx * 32 + 16, y: r.top + cy * 32 + 16 }; }',
+  '  var ground = ed.TABS.find(function (t) { return t.id === "ground"; });',
+  '  var soil = ground.items.find(function (i) { return i.label === "soil"; }) || ground.items[0];',
+  '  ed.setTab("ground");',
+  '  ed.setToolByName("paint");',
+  '  ed.setActiveItem(soil.id);',
+  '  var a = at(20, 25), b = at(24, 26);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: a.x, clientY: a.y }));',
+  '  c.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: b.x, clientY: b.y }));',
+  '  var groundPreview = ed.getPaintDrag();',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: b.x, clientY: b.y }));',
+  '  var groundRow = [];',
+  '  for (var x = 20; x <= 24; x++) groundRow.push(ed.getTerrainName(x, 25));',
+  '  var wallTab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  ed.setTab("wall");',
+  '  ed.setToolByName("paint");',
+  '  ed.setActiveItem(wallTab.items[0].id);',
+  '  var c1 = at(30, 30), c2 = at(31, 34);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: c1.x, clientY: c1.y }));',
+  '  c.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: c2.x, clientY: c2.y }));',
+  '  var wallPreview = ed.getPaintDrag();',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: c2.x, clientY: c2.y }));',
+  '  var wallCol = [];',
+  '  for (var y = 30; y <= 34; y++) wallCol.push(ed.getWallItem(30, y) !== null);',
+  '  return { groundPreview: groundPreview, groundRow: groundRow, wallPreview: wallPreview, wallCol: wallCol };',
+  '})()',
+].join('\n'));
+check('地面拖动也按横向量整排（' + JSON.stringify(dragMore.groundPreview) + '）',
+  dragMore.groundPreview && dragMore.groundPreview.axis === 'h' && dragMore.groundPreview.count === 5
+  && dragMore.groundRow.every(function (v) { return v !== null; }));
+check('竖向拖动只放整列（' + JSON.stringify(dragMore.wallPreview) + '）',
+  dragMore.wallPreview && dragMore.wallPreview.axis === 'v' && dragMore.wallPreview.count === 5
+  && dragMore.wallCol.every(Boolean));
+
 // ---------------- 染色：墙/门/家具 + 导出/导入 ----------------
 const tintPanel = await evaluate([
   '(function () {',

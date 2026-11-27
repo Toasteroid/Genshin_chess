@@ -43,12 +43,12 @@ func build(map_data: MapData) -> bool:
 	# 顺序 = 绘制顺序：水体底色 → 地表 → 污渍 → 草 → 碎石 → 墙 → 树
 	if not _stamp_water_base():
 		return false
-	if not (_stamp(terrain_layer, "terrain") and _stamp(filth_layer, "filth")
-			and _stamp(grass_layer, "grass") and _stamp(debris_layer, "debris")
-			and _stamp(walls_layer, "walls")):
+	if not (_stamp(terrain_layer, "terrain") and _stamp_tints("terrain", "TerrainTints")
+			and _stamp(filth_layer, "filth") and _stamp(grass_layer, "grass")
+			and _stamp(debris_layer, "debris") and _stamp(walls_layer, "walls")):
 		return false
 	# 染色/道具插在墙与树之间：墙染色 → 家具/门 → 树
-	if not _stamp_wall_tints():
+	if not _stamp_tints("walls", "WallTints"):
 		return false
 	if not _stamp_props():
 		return false
@@ -141,13 +141,13 @@ func _add_source(tile_set: TileSet, texture: Texture2D) -> int:
 
 # ---------------------------------------------------------------- 染色 / 道具
 
-## 手绘墙的染色：每格盖一层半透明颜色（不改变原贴图）
-func _stamp_wall_tints() -> bool:
-	var raw: Variant = data.tints.get("walls", {})
+## 层染色：每格盖一层半透明颜色（不改变原贴图）
+func _stamp_tints(layer_key: String, node_name: String) -> bool:
+	var raw: Variant = data.tints.get(layer_key, {})
 	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
 		return true
 	var root: Node2D = Node2D.new()
-	root.name = "WallTints"
+	root.name = node_name
 	add_child(root)
 	for key: Variant in (raw as Dictionary).keys():
 		var index: int = int(key)
@@ -155,8 +155,8 @@ func _stamp_wall_tints() -> bool:
 		var y: int = index / data.width
 		var tint_text: String = str((raw as Dictionary)[key])
 		if not Color.html_is_valid(tint_text):
-			errors.append("墙染色颜色非法：%s" % tint_text)
-			push_error("MapView: 墙染色颜色非法 %s" % tint_text)
+			errors.append("染色颜色非法：%s" % tint_text)
+			push_error("MapView: %s 染色颜色非法 %s" % [layer_key, tint_text])
 			continue
 		var rect: ColorRect = ColorRect.new()
 		rect.position = Vector2(x * CELL, y * CELL)
