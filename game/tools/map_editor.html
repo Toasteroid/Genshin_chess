@@ -200,7 +200,7 @@
       <span id="stCell">格 0,0</span>
       <span id="stCount">家具 0</span>
       <span id="stZoom">缩放 100%</span>
-      <span id="stBuild">v2026-11-27g</span>
+      <span id="stBuild">v2026-11-27h</span>
       <span id="err"></span>
     </div>
   </div>
@@ -8630,11 +8630,77 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     }
   }
 
+  // 调整画布尺寸：保留当前地图内容（家具越界由 doc.resize 丢弃），并重建以新宽度为 stride 的层
+  function resizeEditorTo(W, H) {
+    const oldW = doc.width, oldH = doc.height;
+    if (W === oldW && H === oldH) return { ok: true, dropped: 0 };
+    const handOld = {};
+    for (const layer of HAND_LAYERS) {
+      handOld[layer] = [...hand[layer]].map(([index, item]) => [index % oldW, Math.floor(index / oldW), item]);
+    }
+    const tintOld = {
+      walls: [...handTint.walls].map(([index, color]) => [index % oldW, Math.floor(index / oldW), color]),
+      terrain: [...handTint.terrain].map(([index, color]) => [index % oldW, Math.floor(index / oldW), color]),
+    };
+    const paintOld = Array.from(paint);
+    const lakeOld = [...lakeCells].map((index) => [index % oldW, Math.floor(index / oldW)]);
+    const generatedOld = generated ? {
+      seed: generated.seed, regionBiomes: generated.regionBiomes, options: generated.options,
+      terrainNames: Array.from(generated.terrainNames || []),
+      grass: new Set(generated.grass && generated.grass.cells ? generated.grass.cells : []),
+      trees: new Set(generated.trees && generated.trees.cells ? generated.trees.cells : []),
+      debris: new Set(generated.debris && generated.debris.cells ? generated.debris.cells : []),
+    } : null;
+    const result = doc.resize(W, H);
+    for (const layer of HAND_LAYERS) {
+      hand[layer].clear();
+      for (const [x, y, item] of handOld[layer]) if (x < W && y < H) hand[layer].set(y * W + x, item);
+    }
+    handTint.walls.clear();
+    handTint.terrain.clear();
+    for (const [x, y, color] of tintOld.walls) if (x < W && y < H) handTint.walls.set(y * W + x, color);
+    for (const [x, y, color] of tintOld.terrain) if (x < W && y < H) handTint.terrain.set(y * W + x, color);
+    paint = new Int32Array(W * H).fill(-1);
+    for (let y = 0; y < Math.min(H, oldH); y++) {
+      for (let x = 0; x < Math.min(W, oldW); x++) paint[y * W + x] = paintOld[y * oldW + x];
+    }
+    lakeCells.clear();
+    for (const [x, y] of lakeOld) if (x < W && y < H) lakeCells.add(y * W + x);
+    if (generatedOld) {
+      generated = {
+        width: W, height: H, seed: generatedOld.seed, regionBiomes: generatedOld.regionBiomes,
+        options: generatedOld.options, terrainNames: new Array(W * H).fill(null),
+        grass: { cells: new Set() }, trees: { cells: new Set() }, debris: { cells: new Set() },
+      };
+      for (let y = 0; y < Math.min(H, oldH); y++) {
+        for (let x = 0; x < Math.min(W, oldW); x++) {
+          const oldIndex = y * oldW + x, newIndex = y * W + x;
+          generated.terrainNames[newIndex] = generatedOld.terrainNames[oldIndex] || null;
+          if (generatedOld.grass.has(oldIndex)) generated.grass.cells.add(newIndex);
+          if (generatedOld.trees.has(oldIndex)) generated.trees.cells.add(newIndex);
+          if (generatedOld.debris.has(oldIndex)) generated.debris.cells.add(newIndex);
+        }
+      }
+    }
+    document.getElementById('inW').value = W;
+    document.getElementById('inH').value = H;
+    selected = null;
+    selectedCell = null;
+    selectRect = null;
+    resizeCanvas();
+    refreshStatus();
+    draw();
+    return result;
+  }
+
   // 导入关卡 JSON（导出关卡按钮的产物：grid_size + units/waves）
   function importLevelJson(json) {
     const W = Number(json.grid_size[0]), H = Number(json.grid_size[1]);
+    let resized = false;
     if (W !== doc.width || H !== doc.height) {
-      return { ok: false, reason: '关卡尺寸 ' + W + '×' + H + ' 与当前地图 ' + doc.width + '×' + doc.height + ' 不一致' };
+      // 关卡 JSON 本身不含地图：不拦导入，先把画布调整到关卡尺寸，再放单位/波次
+      resizeEditorTo(W, H);
+      resized = true;
     }
     doc.snapshot();
     doc.spawns = [];
@@ -8663,7 +8729,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     for (const unit of json.units || []) pushUnit(unit, 0);
     for (const [unit, wave] of waveOf.entries()) pushUnit(unit, wave);
     currentWave = 0;
-    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, reason: '' };
+    return { ok: true, kind: 'level', units: added, waves: doc.waveCount - 1, resized: resized, reason: '' };
   }
 
   function importMapJson(json) {
@@ -9768,7 +9834,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       refreshWaveSelect();
       say(result.ok
         ? (result.kind === 'level'
-          ? '已导入关卡：' + result.units + ' 个单位 / ' + result.waves + ' 波（地图保持当前）'
+          ? '已导入关卡：' + result.units + ' 个单位 / ' + result.waves + ' 波' + (result.resized ? '（画布已调整为 ' + doc.width + '×' + doc.height + '）' : '（地图保持当前）')
           : '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length)
         : result.reason);
       draw();

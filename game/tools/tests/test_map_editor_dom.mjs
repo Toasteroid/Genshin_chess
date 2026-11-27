@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27g');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27h');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -626,6 +626,27 @@ const levelRoundtrip = await evaluate([
 check('导出关卡 JSON 再导入成功（' + JSON.stringify(levelRoundtrip) + '）',
   levelRoundtrip.ok === true && levelRoundtrip.kind === 'level' && levelRoundtrip.units === 3);
 check('关卡导入恢复出生格与波次', levelRoundtrip.spawns === 3 && levelRoundtrip.waveCount === 2);
+
+// 关卡尺寸与当前画布不一致：不拦，自动调整画布
+const levelResize = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.doc.resize(40, 30);',
+  '  var wallTab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  ed.setTab("wall"); ed.setToolByName("paint"); ed.setActiveItem(wallTab.items[0].id); ed.paintCells(5, 5);',
+  '  var result = ed.importMapJson({ grid_size: [115, 90], units: [{',
+  '    config: "enemy_guerrilla", side: "ENEMY", faction: "enemy", cell: [100, 80]',
+  '  }], waves: [] });',
+  '  return { ok: result.ok, resized: result.resized, kind: result.kind,',
+  '    size: [ed.doc.width, ed.doc.height], spawns: ed.doc.spawns.map(function (s) { return [s.x, s.y]; }),',
+  '    wallKept: ed.getWallItem(5, 5) !== null };',
+  '})()',
+].join('\n'));
+check('关卡尺寸不一致不拦导入，自动调整画布（' + JSON.stringify(levelResize) + '）',
+  levelResize.ok === true && levelResize.resized === true && levelResize.kind === 'level'
+  && levelResize.size[0] === 115 && levelResize.size[1] === 90
+  && levelResize.spawns.length === 1 && levelResize.spawns[0][0] === 100 && levelResize.spawns[0][1] === 80
+  && levelResize.wallKept === true);
 
 // ---------------- 墙自动连接（同材质 16 变体按四邻选形） ----------------
 await evaluate(`(function () {
