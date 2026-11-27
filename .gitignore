@@ -47,3 +47,5 @@ game/tools/dom.log
 game/tools/_shot_*.mjs
 game/tools/_probe*.mjs
 game/tools/_console_test.mjs
+game/tools/**/_editor_*.png
+game/tools/**/_edge*/

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const gameDir = path.join(here, '..');
+const gameDir = path.join(here, '..', '..');
 let checks = 0, failures = 0;
 const check = (label, ok) => { checks++; if (!ok) { failures++; console.log('  [FAIL] ' + label); } };
 

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const gameDir = path.join(here, '..');
+const gameDir = path.join(here, '..', '..');
 const unitsDir = path.join(gameDir, 'data', 'units');
 const arenaPath = path.join(gameDir, 'data', 'battles', 'skirmish_3v3_arena.json');
 const outPath = path.join(gameDir, 'data', 'mapgen', 'unit_roster.json');

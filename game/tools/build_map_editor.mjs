@@ -19,7 +19,7 @@ const template = fs.readFileSync(templatePath, 'utf8');
 const assetsJson = fs.readFileSync(assetsPath, 'utf8').trim();
 const colorsPath = path.join(gameDir, 'data', 'mapgen', 'tile_colors.json');
 const colorsJson = JSON.stringify(JSON.parse(fs.readFileSync(colorsPath, 'utf8')).colors);
-const mapgenPath = path.join(here, 'mapgen.mjs');
+const mapgenPath = path.join(here, 'mapgen', 'mapgen.mjs');
 const rosterPath = path.join(gameDir, 'data', 'mapgen', 'unit_roster.json');
 const rosterJson = fs.readFileSync(rosterPath, 'utf8').trim();
 // 地图预置：把 data/maps/*.json 烘进编辑器，双击打开也能直接载入底图（file:// 下 fetch 不可靠）

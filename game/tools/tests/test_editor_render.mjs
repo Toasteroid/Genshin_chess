@@ -1,7 +1,7 @@
 // game/tools/test_editor_render.mjs
 // 纯几何守卫：多格家具的每一片都必须按自己的像素尺寸画，不能被拉伸到整件尺寸。
-import { pieceRects } from './editor_src/editor_render.mjs';
-import { rotateItem } from './editor_src/editor_core.mjs';
+import { pieceRects } from '../editor_src/editor_render.mjs';
+import { rotateItem } from '../editor_src/editor_core.mjs';
 
 let checks = 0;
 let failures = 0;

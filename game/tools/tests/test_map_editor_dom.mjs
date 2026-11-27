@@ -4,20 +4,21 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const pagePath = path.join(here, 'map_editor.html');
+const pagePath = path.join(here, '..', 'map_editor.html');
 const shotPath = path.join(here, '_editor_placed.png');
 const genShotPath = path.join(here, '_editor_generated.png');
-const fixturePath = path.join(here, '..', 'tests', 'fixtures', 'editor_map.json');
+const fixturePath = path.join(here, 'fixtures', 'editor_map.json');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 9333 + Math.floor(Math.random() * 200);
 
 const browser = spawn(EDGE, [
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1600,980',
   '--allow-file-access-from-files', '--remote-debugging-port=' + port,
-  '--user-data-dir=' + path.join(here, '_edge_profile'),
+  '--user-data-dir=' + path.join(os.tmpdir(), 'genshin_editor_edge_' + port),
   'file:///' + pagePath.replace(/\\/g, '/'),
 ], { stdio: 'ignore' });
 

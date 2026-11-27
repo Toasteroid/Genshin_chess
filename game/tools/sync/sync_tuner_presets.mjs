@@ -7,8 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const unitsDir = path.join(here, '..', 'data', 'units');
-const htmlPath = path.join(here, 'pawn_tuner.html');
+const unitsDir = path.join(here, '..', '..', 'data', 'units');
+const htmlPath = path.join(here, '..', 'pawn_tuner.html');
 const units = fs.readdirSync(unitsDir).filter((f) => f.endsWith('.json')).sort();
 
 const fit = {}, headScale = {}, weaponFit = {}, weaponBelow = {};

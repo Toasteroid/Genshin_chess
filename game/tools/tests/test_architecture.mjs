@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const gameDir = path.resolve(here, '..');
+const gameDir = path.resolve(here, '..', '..');
 const repoDir = path.resolve(gameDir, '..');
 let checks = 0;
 let failures = 0;

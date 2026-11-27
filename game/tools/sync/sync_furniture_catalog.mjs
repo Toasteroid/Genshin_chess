@@ -5,10 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCatalog, validateCatalog } from './furniture_catalog.mjs';
+import { buildCatalog, validateCatalog } from '../mapgen/furniture_catalog.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const gameDir = path.join(here, '..');
+const gameDir = path.join(here, '..', '..');
 const dir = path.join(gameDir, 'assets', 'ui', 'furniture');
 const outPath = path.join(gameDir, 'data', 'mapgen', 'furniture_catalog.json');
 

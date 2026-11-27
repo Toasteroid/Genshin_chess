@@ -14,9 +14,9 @@ const watchPaths = [
   path.join(gameDir, 'data', 'mapgen', 'unit_roster.json'),
   path.join(gameDir, 'data', 'mapgen', 'editor_assets.json'),
   path.join(here, 'map_editor_template.html'),
-  path.join(here, 'editor_core.mjs'),
-  path.join(here, 'mapgen.mjs'),
-  path.join(here, 'furniture_catalog.mjs'),
+  path.join(here, 'editor_src', 'editor_core.mjs'),
+  path.join(here, 'mapgen', 'mapgen.mjs'),
+  path.join(here, 'mapgen', 'furniture_catalog.mjs'),
 ];
 
 function rebuild() {

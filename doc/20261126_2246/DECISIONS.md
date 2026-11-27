@@ -2113,3 +2113,22 @@ build 按固定顺序拼接成单文件 `map_editor.html`；双击仍可用。
 `.gitignore` 增加对应规则。源/测试/生成物分层：`editor_src/` 源、`tools/*.mjs` 工具与测试、`map_editor.html` 生成物。
 
 **守卫**：editor_render 10 项（含 90°/180° 角度）；DOM 102 项；全量 75 套件 / 4,750 断言绿。截图 `editor_bed_rotated.png`。
+
+---
+
+### A-101 tools 目录整理（根目录只留入口与生成物）
+
+| 目录 | 内容 |
+|---|---|
+| `editor_src/` | 编辑器源码（template/styles/shell/app_*/core/render） |
+| `mapgen/` | mapgen、家具清单、make_fairy_village、CLI/demo |
+| `sync/` | 素材/名册/家具/调参器/地块色同步 |
+| `tests/` | 全部 Node 测试 + architecture_baseline |
+| `godot_tools/` | bake_doors/preview/render/split/flow_snapshot/verify_10_games |
+| `asset_tools/` | strip_black_background.py、layer_bbox.json |
+
+根目录：`build_map_editor.mjs`、`watch_map_editor.mjs`、`run_all_tests.ps1`、`map_editor.html`、`pawn_tuner.html`、`README.md`。
+tools 共 56 文件 / 18,331 行；Node 测试命令统一改为 `node game/tools/tests/test_*.mjs`。
+DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
+
+**验证**：全部 Node 测试绿（mapgen 92 / editor_core 75 / editor_render 10 / furniture 25 / DOM 102 / architecture 4 / docs 24 / unit_skills 56 / pawn_tuner 52）；全量 75 套件 / 4,750 断言绿。

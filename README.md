@@ -49,14 +49,16 @@ Genshin_chess/
 │   ├── scenes/                   ← 欢迎页 / 首页 / 存档页 / 设置页 / 战斗场景 / 地形实验场
 │   ├── assets/                   ← 贴图（地表 / 墙 / 家具 / 植物 / 小人 / 武器 / 子弹 / UI）、字体、音频、TileSet
 │   ├── tests/                    ← headless 断言套件（67 个文件 / 66 个套件，可无窗口跑）
-│   └── tools/                    ← 离线工具与生成算法（不进游戏包）：
-│       │   pawn_tuner.html       ← 小人分层调参页
-│       │   map_editor.html       ← 地图编辑器（生成物，由 build_map_editor.mjs 打包）
-│       ├── mapgen.mjs            ← 地图生成算法（唯一实现）
-│       ├── editor_src/           ← 编辑器源（styles/shell/7 个 app 模块/core/render）
-│       ├── furniture_catalog.mjs / sync_*.mjs
-│       ├── test_*.mjs            ← 工具测试（mapgen / editor_core / furniture / 真浏览器 DOM）
-│       └── *.gd                  ← Godot 侧工具（碎石切分 / 门烘焙 / 地图预览 / 10 局带动画对局）
+│   └── tools/                    ← 离线工具（不进游戏包；入口在根，其余按类分目录）
+│       ├── editor_src/           ← 编辑器源（template/styles/shell/7 个 app 模块/core/render）
+│       ├── mapgen/               ← 地图生成算法 / 家具清单 / 妖精村生成脚本
+│       ├── sync/                 ← 数据同步（素材/名册/家具/调参器/地块色）
+│       ├── tests/                ← 全部 Node 测试（mapgen/editor/DOM/架构/文档/技能/调参器）
+│       ├── godot_tools/          ← .gd 工具（门烘焙/地图预览/碎石切分/10 局对拍与验证）
+│       ├── asset_tools/          ← 资源处理（黑底透明化）与历史几何数据
+│       ├── build_map_editor.mjs / watch_map_editor.mjs
+│       ├── map_editor.html / pawn_tuner.html（生成物）
+│       └── run_all_tests.ps1     ← Godot 全量并行入口
 ├── doc/                          ← 设计文档与阶段快照
 ├── cosplay_appreal/ textures/    ← 外部美术素材源目录（只读，不由代码写入）
 ├── backgrounds/ fonts/ musics/   ← 外部素材源目录
@@ -93,7 +95,7 @@ ui  →  core  →  systems/*  →  shared
 | **业务代码合计** | **137** | **18,550** | |
 | `tests/` | 76 | 14,990 | headless 断言套件 |
 | **合计** | **213** | **33,540** | |
-| `tools/`（不进游戏包） | 50 | 22,372 | 调参器 / 地图编辑器 / 生成算法 / 烘焙与预览脚本 |
+| `tools/`（不进游戏包） | 56 | 18,331 | 调参器 / 地图编辑器 / 生成算法 / 烘焙与预览脚本 |
 
 其他资产：**75 个测试套件 / 4,750 项断言**（并行 8 路约 16 秒）、**56 份 JSON 配置**、**9 个场景**、**2,471 张贴图**；
 另有 Node 工具测试：mapgen 92、editor_core 75、editor_render 10、furniture_catalog 25、真浏览器 DOM 102、单位技能 56、文档完整性 24、架构守卫 4、10 局 3v3 流程对拍 61。
@@ -114,7 +116,7 @@ godot --headless --path game -s res://tests/test_attack_resolver.gd
 pwsh game/tools/run_all_tests.ps1
 
 # 工具测试（地图生成 / 编辑器 / 家具还原 / 真浏览器 DOM）
-node game/tools/test_mapgen.mjs
+node game/tools/tests/test_mapgen.mjs
 
 # 无窗口冒烟：启动主场景跑 60 帧后退出（退出码 0 即无脚本错误）
 godot --headless --path game --quit-after 60
@@ -264,21 +266,21 @@ battle.tscn 的 MapRoot（`battle_scene.map_path` 非空才走这条路；为空
 pwsh game/tools/run_all_tests.ps1
 
 # 生成算法 / 编辑器逻辑 / 家具还原
-node game/tools/test_mapgen.mjs
-node game/tools/test_editor_core.mjs
-node game/tools/test_furniture_catalog.mjs
+node game/tools/tests/test_mapgen.mjs
+node game/tools/tests/test_editor_core.mjs
+node game/tools/tests/test_furniture_catalog.mjs
 
 # 真浏览器（Edge headless + CDP，86 项）
-node game/tools/test_map_editor_dom.mjs
+node game/tools/tests/test_map_editor_dom.mjs
 
 # 单位/技能契约、文档完整性、架构守卫
-node game/tools/test_unit_skills.mjs
-node game/tools/test_doc_integrity.mjs
-node game/tools/test_architecture.mjs
+node game/tools/tests/test_unit_skills.mjs
+node game/tools/tests/test_doc_integrity.mjs
+node game/tools/tests/test_architecture.mjs
 
 # 10 局 3v3 流程对拍（重构/搬迁前后）
 node game/tools/run_all_tests.ps1   # 先确保全量绿
-# godot --headless --path game -s res://tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
+# godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 
 # 重新打包编辑器（改了模板/核心后必须）
 node game/tools/build_map_editor.mjs
@@ -343,7 +345,7 @@ Godot 全量      74 套件 / 4,733 断言绿（约 16s），主场景 smoke exi
 - **P1 搬迁**：9 个契约/数据模块下沉 `systems/save|campaign|map|session`（1,057 行离开 core）；
 - **P2 拆解释**：`systems/assembly/scenario_reader` / `unit_config_reader`；`attribute_set` 迁 `systems/combat`；
   `volley_report` 移回 core（它依赖 `AttackResolver`/`UnitState`，留在 systems 会形成反向边）；
-- **P3 守卫** `node game/tools/test_architecture.mjs`：
+- **P3 守卫** `node game/tools/tests/test_architecture.mjs`：
   systems 不得引用 core、core 不得引用 ui、shared 零出边、core 单文件 >400 行或总行数 >5000 告警、
   新逻辑文件必须被 tests 引用；当前 4 项检查通过，3 条告警（attack_resolver 431 / unit_state 650 / 总 6,132）；
 - **对拍**：10 局 3v3（固定 seed）流程 SHA256、终态、AI 决策序列与重构前**完全一致**（61 项）；

@@ -5,7 +5,7 @@
 import {
   createRng, generateMap, buildRegions, carvePatches, assignRegionTiles, carveWater,
   lakesToMask, makeGrid, rleEncode, rleDecode, scatterCluster, scatterSingle, BIOME_TILES, DEFAULTS, idx, colorDistance, exportMap, paintToLabel,
-} from './mapgen.mjs';
+} from '../mapgen/mapgen.mjs';
 
 let checks = 0, failures = 0;
 const check = (label, ok) => { checks++; if (ok) { /* 静默通过，避免刷屏 */ } else { failures++; console.log('  [FAIL] ' + label); } };

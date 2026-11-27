@@ -1398,3 +1398,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 拆分 | editor_src：template/styles/shell/7 个 app 模块/core/render |
 | 清理 | 删 142 个浏览器 profile 文件 + 测试截图/import/log；补 .gitignore |
 | 守卫 | editor_render 10 项；DOM 102 项 |
+
+---
+
+## 第 28 轮（2026-11-27）tools 目录整理
+
+| 项 | 结果 |
+|---|---|
+| 目录 | editor_src/mapgen/sync/tests/godot_tools/asset_tools |
+| 根目录 | 仅 build/watch/run/map_editor/pawn_tuner/README |
+| 测试 | 命令改 tests/*；DOM profile 移系统临时目录 |
+| 验证 | 全部 Node 测试 + 75 套件 / 4,750 断言绿 |

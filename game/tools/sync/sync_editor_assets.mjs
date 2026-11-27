@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const gameDir = path.join(here, '..');
+const gameDir = path.join(here, '..', '..');
 const indexPath = path.join(gameDir, 'data', 'mapgen', 'asset_index.json');
 const furniturePath = path.join(gameDir, 'data', 'mapgen', 'furniture_catalog.json');
 const outPath = path.join(gameDir, 'data', 'mapgen', 'editor_assets.json');

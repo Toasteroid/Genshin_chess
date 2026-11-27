@@ -401,11 +401,11 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
       必须在右侧面板写明值与来源，并在用掉/切人后消失
 - [ ] **事件必须有人处理（A-47）**：新增 `BattleEvent.Kind` 时必须同时加 `play_events` 分支与**断言**
       （`BattleFx.handled_kinds` 可查）；没有处理者的事件 = 静默失败
-- [ ] **调参器参数以游戏 JSON 为唯一真相**：改完 `data/units/*.json` 跑 `node game/tools/sync_tuner_presets.mjs` 烘入，
-      再跑 `node game/tools/test_pawn_tuner.mjs`（24 项，含 12 项「调参器 == 游戏 JSON」漂移守卫）
-- [ ] **改移动/寻路/推进这类全局机制后，必须跑 `godot --headless --path game -s res://tools/verify_10_games.gd`**
+- [ ] **调参器参数以游戏 JSON 为唯一真相**：改完 `data/units/*.json` 跑 `node game/tools/sync/sync_tuner_presets.mjs` 烘入，
+      再跑 `node game/tools/tests/test_pawn_tuner.mjs`（24 项，含 12 项「调参器 == 游戏 JSON」漂移守卫）
+- [ ] **改移动/寻路/推进这类全局机制后，必须跑 `godot --headless --path game -s res://tools/godot_tools/verify_10_games.gd`**
       （10 局真实动画对局，50 项断言；约 4 分钟）——headless 单测通过不等于玩家点得动
-- [ ] **带几何交互的工具必须有自动化测试**：调参器改完跑 `node game/tools/test_pawn_tuner.mjs`，
+- [ ] **带几何交互的工具必须有自动化测试**：调参器改完跑 `node game/tools/tests/test_pawn_tuner.mjs`，
       守「手柄登记位置 == 屏幕上画出来的位置」（2026-11-24 手柄错位 449.87px 的教训）
 - [ ] **小人的武器层只由 `WeaponDefinition.sprite` 决定**，锚定头部下巴、画在最上层、不参与 1.6 格缩放（A-52）
 - [ ] **全量回归只用并行脚本**（`game/tools/run_all_tests.ps1`，8 路 ≈ 16s）；禁止串行 for-each 干等（AGENTS §0.1）
@@ -635,7 +635,7 @@ var grid := TileMapBoardBuilder.build(layer)
    保证两边格式不漂移。
 4. **单格 vs 多格**：树逻辑 1 格（视觉 2×2）；家具按行列还原；门统一 32×32；草/碎石成簇 3~7 格。
 5. **文档只增不删**：删除任何 `doc/` 下的文件都必须由用户明确要求、单独提交、提交信息写明原因；
-   平时用 `node game/tools/test_doc_integrity.mjs` 检查（关键文档 + README 引用 + 阶段快照完整性）。
+   平时用 `node game/tools/tests/test_doc_integrity.mjs` 检查（关键文档 + README 引用 + 阶段快照完整性）。
 
 ---
 

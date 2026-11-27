@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const htmlPath = path.join(here, 'pawn_tuner.html');
+const htmlPath = path.join(here, '..', 'pawn_tuner.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const m = html.match(/<script>([\s\S]*)<\/script>/);
 if (!m) { console.error('找不到 <script>'); process.exit(1); }
@@ -138,7 +138,7 @@ check('缩放不改变 rot', Math.abs(st.rot - rotKeep) < 0.01);
 //   b) 页面启动后，各方向的实际参数必须等于 JSON。
 console.log('');
 console.log('调参器 vs 游戏数据');
-const unitsDir = path.join(here, '..', 'data', 'units');
+const unitsDir = path.join(here, '..', '..', 'data', 'units');
 const gameFit = {};
 for (const f of fs.readdirSync(unitsDir).filter((x) => x.endsWith('.json')).sort()) {
   const id = f.replace(/\.json$/, '');

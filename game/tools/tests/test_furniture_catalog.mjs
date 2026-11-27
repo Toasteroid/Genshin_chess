@@ -1,7 +1,7 @@
 
 // game/tools/test_furniture_catalog.mjs
 // 多格家具还原的守卫：分组、行列偏移、完整性、方向分离、重叠判定。
-import { parsePieceName, buildCatalog, validateCatalog, cellsOf, overlaps, pixelRect, CELL } from './furniture_catalog.mjs';
+import { parsePieceName, buildCatalog, validateCatalog, cellsOf, overlaps, pixelRect, CELL } from '../mapgen/furniture_catalog.mjs';
 
 let checks = 0, failures = 0;
 const check = (label, ok) => { checks++; if (!ok) { failures++; console.log('  [FAIL] ' + label); } };

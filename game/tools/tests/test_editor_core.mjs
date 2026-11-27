@@ -1,8 +1,8 @@
 
 // game/tools/test_editor_core.mjs
 // 编辑器文档模型的守卫（不依赖 DOM）。
-import { MapDoc, CELL, rotateItem } from './editor_src/editor_core.mjs';
-import { buildCatalog } from './furniture_catalog.mjs';
+import { MapDoc, CELL, rotateItem } from '../editor_src/editor_core.mjs';
+import { buildCatalog } from '../mapgen/furniture_catalog.mjs';
 
 let checks = 0, failures = 0;
 const check = (label, ok) => { checks++; if (!ok) { failures++; console.log('  [FAIL] ' + label); } };
