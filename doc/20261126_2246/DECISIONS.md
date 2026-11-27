@@ -2297,3 +2297,12 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 **端到端守卫**：`game/tests/test_map_view_editor_export.gd` 读取**编辑器真实导出**的 `tests/fixtures/editor_tinted_map.json`（不是手拼 Dictionary），断言 14 项：数据干净、尺寸/索引/颜色、7 层+3 覆盖层、地形/墙染色格有真实图块、TerrainTints/WallTints 各 1、Props 原图+覆盖 2 个、alpha=0.45。
 
 这条守卫抓到一个真 bug：空白地图只刷地面时，导出层 palette 为空，Godot `MapData` 拒绝加载（`层 grass 缺少 palette`）。已修 `mapgen.speciesLayer`：palette 至少含 1 个兜底素材。
+
+---
+
+### A-111 染色预设改为 Excel 标准色系（5 色系 × 4 档，上浅下深）
+
+基色取 Excel 标准色：蓝 `#0070C0`、绿 `#00B050`、橙 `#FF9900`、红 `#FF0000`、紫 `#7030A0`。
+每档与白/黑混合生成：浅 72%、浅 42%、浅 16%、深 34%，按「行优先」写 20 色；CSS 固定 5 列后，每列自上而下由浅到深。
+
+守卫：DOM 断言 20 个预设、5 列、每列顶部亮度 > 底部亮度。截图 `editor_tint_excel_palette.png`。

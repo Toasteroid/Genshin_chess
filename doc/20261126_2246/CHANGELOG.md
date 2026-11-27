@@ -1517,3 +1517,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 根因 | autotileAround 收到对象而非 [x,y] |
 | 修复 | 拖动落笔转元组 |
 | 守卫 | 实际变体 id 集合 >1；DOM 124 |
+
+---
+
+## 第 39 轮（2026-11-27）Excel 色系染色预设
+
+| 项 | 结果 |
+|---|---|
+| 预设 | Excel 标准色 5 系 × 4 档 = 20 |
+| 排列 | 5 列，自上而下由浅到深 |
+| 守卫 | 20 色 / 5 列 / 每列亮度递减；DOM 124 |

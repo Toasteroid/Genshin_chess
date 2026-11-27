@@ -1,10 +1,26 @@
   // ---------------- 染色（墙/门/家具） ----------------
-  const TINT_PRESETS = [
-    '#ffffff', '#d9d9d9', '#8c8c8c', '#404040', '#000000',
-    '#ff4d4f', '#ff7a45', '#ffa940', '#ffd666', '#bae637',
-    '#73d13d', '#36cfc9', '#40a9ff', '#597ef7', '#9254de',
-    '#f759ab', '#d4380d', '#ad6800', '#08979c', '#237804',
+  // Excel 标准色系：蓝/绿/橙/红/紫五个色系，每列由浅到深（4 档）
+  // 基色取 Excel 标准色：0070C0、00B050、FF9900、FF0000、7030A0
+  const TINT_FAMILIES = ['#0070c0', '#00b050', '#ff9900', '#ff0000', '#7030a0'];
+  const TINT_LEVELS = [
+    { target: '#ffffff', amount: 0.72 },
+    { target: '#ffffff', amount: 0.42 },
+    { target: '#ffffff', amount: 0.16 },
+    { target: '#000000', amount: 0.34 },
   ];
+  function mixHex(hex, target, amount) {
+    const a = hexRgb(hex), b = hexRgb(target);
+    return rgbHex(
+      Math.round(a.r + (b.r - a.r) * amount),
+      Math.round(a.g + (b.g - a.g) * amount),
+      Math.round(a.b + (b.b - a.b) * amount),
+    );
+  }
+  // 行优先：第一行是五个色系的最浅档，最后一行是最深档，CSS 5 列后每列自上而下变深
+  const TINT_PRESETS = [];
+  for (const level of TINT_LEVELS) {
+    for (const family of TINT_FAMILIES) TINT_PRESETS.push(mixHex(family, level.target, level.amount));
+  }
   const TINT_TABS = ['ground', 'wall', 'door', 'furniture'];
 
   function rgbHex(r, g, b) {

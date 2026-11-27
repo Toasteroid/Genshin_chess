@@ -602,7 +602,7 @@ const rotateButton = await evaluate([
   '})()',
 ].join('\n'));
 check('旋转按钮可用（' + rotateButton.before + '→' + rotateButton.rotation + '，版本 ' + rotateButton.build + '）',
-  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27c');
+  rotateButton.rotation === (rotateButton.before + 1) % 4 && rotateButton.build === 'v2026-11-27e');
 
 // 清理拖拽状态，避免影响后续用例
 await evaluate('window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }))');
@@ -797,11 +797,17 @@ const tintPanel = await evaluate([
   '  ed.setTab("grass");',
   '  var hidden = document.getElementById("tintPanel").style.display === "none";',
   '  ed.setTab("wall");',
-  '  return { shown: shown, hidden: hidden, presets: document.querySelectorAll("#tintSwatches button").length };',
+  '  var buttons = Array.from(document.querySelectorAll("#tintSwatches button"));',
+  '  var lum = function (hex) { var n = parseInt(hex.slice(1), 16); return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };',
+  '  var columns = [];',
+  '  for (var c = 0; c < 5; c++) columns.push(lum(buttons[c].dataset.color) > lum(buttons[c + 15].dataset.color));',
+  '  return { shown: shown, hidden: hidden, presets: buttons.length, columns: columns,',
+  '    grid: getComputedStyle(document.getElementById("tintSwatches")).gridTemplateColumns.split(" ").length };',
   '})()',
 ].join('\n'));
-check('墙/门/家具页签显示染色模块（' + JSON.stringify(tintPanel) + '）',
-  tintPanel.shown === true && tintPanel.hidden === true && tintPanel.presets >= 20);
+check('墙/门/家具页签显示染色模块，20 色五列（' + JSON.stringify(tintPanel) + '）',
+  tintPanel.shown === true && tintPanel.hidden === true && tintPanel.presets === 20
+  && tintPanel.grid === 5 && tintPanel.columns.every(Boolean));
 
 const tintWall = await evaluate([
   '(function () {',
