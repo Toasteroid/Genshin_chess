@@ -1,0 +1,92 @@
+<div id="app">
+  <div id="side">
+    <div id="tabs"></div>
+    <input id="search" placeholder="在当前分类里搜索">
+    <div id="tabHint"></div>
+    <div id="list"></div>
+  </div>
+  <div id="main">
+    <div id="bar">
+      <label>地图</label>
+      <input id="inW" type="number" value="60" min="20" max="275">
+      <span style="color:#8fa0b8">×</span>
+      <input id="inH" type="number" value="40" min="20" max="275">
+      <button id="btnResize">应用尺寸</button>
+      <select id="presetMap" title="载入 data/maps 下的底图" style="max-width:160px;"><option value="">载入底图</option></select>
+      <span class="sep"></span>
+      <button id="btnUndo">撤销</button>
+      <button id="btnRedo">重做</button>
+      <button id="btnClear">清空</button>
+      <span class="sep"></span>
+      <button id="btnExport" class="primary">导出 JSON</button>
+      <span id="hint">点素材选中后再点放置（R 旋转）；✋ 拖拽 或 右键拖动 平移；滚轮缩放；右键点家具删除</span>
+    </div>
+    <div id="row2">
+      <div class="grp">
+        <span style="color:#8fa0b8">工具</span>
+        <button id="toolPan" title="按住鼠标拖动地图">✋ 拖拽</button>
+        <button id="toolSelect" title="查看这一格上的所有对象，可单独删除">选中</button>
+        <button id="toolProp" class="on">家具</button>
+        <button id="toolPaint">画笔</button>
+        <button id="toolRegion">区域</button>
+        <button id="toolLake">湖</button>
+        <button id="toolErase">橡皮</button>
+        <button id="toolSpawn">出生格</button>
+        <span style="font-size:11px;color:#8fa0b8;">放置阵营</span>
+        <button id="factionAlly" class="faction on">盟友</button>
+        <button id="factionEnemy" class="faction">敌人</button>
+        <button id="factionNeutral" class="faction">第三方中立</button>
+        <button id="factionHostile" class="faction">第三方敌对</button>
+        <span style="font-size:11px;color:#8fa0b8;">波次</span>
+        <select id="waveSelect" title="出生格放入哪一波"><option value="0">第 0 波（开局）</option></select>
+        <button id="btnAddWave">＋ 新增波次</button>
+        <button id="btnRotateGhost" title="旋转手里的家具（等同按 R）">↻ 旋转 90°</button>
+      </div>
+      <div class="grp" id="biomes" style="display:none"></div>
+      <div class="grp">
+        <span style="color:#8fa0b8">笔刷</span>
+        <input id="brush" type="number" value="1" min="1" max="12" title="1 = 单格；大于 1 是 N×N 笔刷" style="width:56px">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8fa0b8;"><input id="wallAuto" type="checkbox" checked style="width:auto"> 墙自动连接</label>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; min-height:0;">
+      <div id="canvasWrap" style="flex:1;"><canvas id="canvas"></canvas></div>
+      <div id="right">
+        <div id="rightScroll">
+        <h3>单位与出生格</h3>
+        <div id="rosterTabs"></div>
+        <div id="roster"></div>
+        <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:6px;">
+          选一个单位，再点画布放出生格；右键出生格可删。
+        </div>
+        <div id="rosterSource" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">名册来源：内置快照</div>
+        <button id="btnReloadRoster">重新读取名册</button>
+        <h3>导入 / 导出</h3>
+        <input id="importFile" type="file" accept=".json" style="width:100%;font-size:11px;">
+        <button id="btnExportLevel">导出关卡 JSON（含单位）</button>
+        <h3>生成参数</h3>
+        <label>种子 <input id="pSeed" type="number" value="20261201"></label>
+        <label>色差阈值 <input id="pColor" type="number" value="60" min="0" max="255"></label>
+        <label>区域抖幅 <input id="pJitter" type="number" value="4" step="0.5" min="0" max="12"></label>
+        <label>湖抖幅 <input id="pLake" type="number" value="2.5" step="0.2" min="0" max="8"></label>
+        <label>浅水宽 <input id="pShallow" type="number" value="2" min="1" max="3"></label>
+        <label>深水宽 <input id="pDeep" type="number" value="2" min="1" max="3"></label>
+        <label>簇最小 <input id="pClusterMin" type="number" value="3" min="1" max="12"></label>
+        <label>簇最大 <input id="pClusterMax" type="number" value="7" min="1" max="20"></label>
+        <label style="justify-content:flex-start; gap:8px;"><input id="showOverlay" type="checkbox" checked style="width:auto"> 显示植被与装饰</label>
+        <button id="btnGenerate" class="primary">用区域生成地图</button>
+        <div id="genStats">先画区域，再点生成</div>
+        </div>
+        <h3>选中格子</h3>
+        <div id="cellPick" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">切到「选中」工具后点画布</div>
+        <div id="cellObjects"></div>
+      </div>
+    </div>
+    <div id="status">
+      <span id="stCell">格 0,0</span>
+      <span id="stCount">家具 0</span>
+      <span id="stZoom">缩放 100%</span>
+      <span id="stBuild">v2026-11-27c</span>
+      <span id="err"></span>
+    </div>
+  </div>

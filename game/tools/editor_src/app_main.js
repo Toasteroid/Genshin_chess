@@ -1,0 +1,109 @@
+  // ---------------------------------------------------------------- 启动
+  resizeCanvas();
+  for (const tab of TABS) {
+    const button = document.createElement('button');
+    button.dataset.tab = tab.id;
+    button.textContent = tab.label;
+    button.addEventListener('click', () => setTab(tab.id));
+    document.getElementById('tabs').appendChild(button);
+  }
+  setTab(activeTab);
+  zoom = Math.max(0.4, Math.min(1.5, canvas.width / (doc.width * CELL)));
+  refreshStatus();
+  draw();
+  // 供自动化测试/截图使用
+  // 把「生成结果」与「手绘层」合并成最终导出（手绘覆盖生成）
+  function buildExport() {
+    const seed = +document.getElementById('pSeed').value;
+    const out = generated
+      ? MapGen.exportMap(generated, { id: 'editor_' + seed })
+      : { version: 1, id: 'editor_' + seed, size: [doc.width, doc.height], seed, palette: {}, layers: {}, regions: [] };
+    for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
+      const cells = hand[layer];
+      if (cells.size === 0) continue;
+      const palette = [];
+      const indexOf = new Map();
+      const grid = new Int32Array(doc.width * doc.height).fill(-1);
+      // 先取生成结果的同层（草/树/碎石可能有）
+      const existing = out.layers[layer];
+      if (existing) {
+        const decoded = MapGen.rleDecode(doc.width, doc.height, existing);
+        const oldPalette = out.palette[layer] || [];
+        for (let i = 0; i < decoded.length; i++) grid[i] = decoded[i];
+        for (const name of oldPalette) { indexOf.set(name, palette.length); palette.push(name); }
+        for (let i = 0; i < grid.length; i++) if (grid[i] >= 0) grid[i] = grid[i];
+      }
+      for (const [cell, item] of cells) {
+        const raw = item.pieces[0].file;
+        const file = raw.startsWith('res://') ? raw : ('res://' + raw);
+        if (!indexOf.has(file)) { indexOf.set(file, palette.length); palette.push(file); }
+        grid[cell] = indexOf.get(file);
+      }
+      out.palette[layer] = palette;
+      out.layers[layer] = MapGen.rleEncode(doc.width, doc.height, grid);
+    }
+    if (!out.layers.terrain) out.layers.terrain = MapGen.rleEncode(doc.width, doc.height, new Int32Array(doc.width * doc.height).fill(-1));
+    out.palette.terrain = out.palette.terrain || [];
+    out.props = doc.exportJson().props;
+    out.spawns = doc.exportJson().spawns;
+    return out;
+  }
+
+  window.__editor = { doc, TABS, lookup, setZoom: (z) => { zoom = z; draw(); },
+    hand, setActiveItem: (id) => { activeItem = lookup.get(id); },
+    roster: UNIT_ROSTER.units,
+    rosterSource: () => rosterSource,
+    reloadRoster: () => loadRosterLive(),
+    getSpawns: () => doc.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
+    setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
+    setSpawnFaction: (faction) => applyFaction(faction),
+    resetCamera: () => { camX = 0; camY = 0; zoom = 1; draw(); },
+    setWave: (wave) => { currentWave = wave; refreshWaveSelect(); },
+    getWave: () => currentWave,
+    getWaveCount: () => doc.waveCount,
+    addWave: () => { const wave = doc.addWave(); currentWave = wave; refreshWaveSelect(); return wave; },
+    getSpawnFaction: () => spawnFaction,
+    getSpawnConfig: () => spawnConfig,
+    getUnitName: (config) => unitNameOf(config),
+    setToolByName: (name) => setTool(name),
+    selectCell: (x, y) => { setTool('select'); selectedCell = { x, y }; refreshCellObjects(); draw(); },
+    getSelectedCell: () => selectedCell,
+    getCellObjects: () => cellObjects.map((entry) => ({ kind: entry.kind, name: entry.name, detail: entry.detail })),
+    deleteCellObject: (index) => {
+      const entry = cellObjects[index];
+      if (!entry) return false;
+      entry.remove();
+      refreshCellObjects();
+      draw();
+      return true;
+    },
+    presets: () => MAP_PRESETS.map((item) => item.id),
+    loadPreset: (id) => {
+      const preset = MAP_PRESETS.find((item) => item.id === id);
+      return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };
+    },
+    importMapJson,
+    exportLevelJson: () => JSON.stringify(doc.exportLevel('test_level', UNIT_ROSTER_BACKUP())),
+    buildExport,
+    setTab, setTool, paintCellsAt, generateMapFromPainting,
+    paint, getGenerated: () => generated,
+    exportMapJson: () => JSON.stringify(buildExport()),
+    setBiome: (id) => { biome = id; },
+    setBrush: (n) => { brush = n; },
+    setWallAuto: (on) => { wallAuto = !!on; },
+    paintCells: (x, y) => paintCellsAt({ x, y }),
+    getPieceRects: (itemId, cellX, cellY) => {
+      const item = lookup.get(itemId);
+      if (!item) return null;
+      return itemPieceRects(item, cellX, cellY, 32).map((rect) => ({ w: rect.w, h: rect.h }));
+    },
+    getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
+    getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
+    autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },
+    getCam: () => ({ x: camX, y: camY, zoom }),
+    itemsOf,
+    state: () => ({
+      props: doc.props.length, zoom,
+      tabs: TABS.map((t) => ({ id: t.id, label: t.label, count: t.items.length })),
+      total: TABS.reduce((sum, t) => sum + t.items.length, 0),
+    }) };

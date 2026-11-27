@@ -1,7 +1,7 @@
 // game/tools/test_editor_render.mjs
 // 纯几何守卫：多格家具的每一片都必须按自己的像素尺寸画，不能被拉伸到整件尺寸。
-import { pieceRects } from './editor_render.mjs';
-import { rotateItem } from './editor_core.mjs';
+import { pieceRects } from './editor_src/editor_render.mjs';
+import { rotateItem } from './editor_src/editor_core.mjs';
 
 let checks = 0;
 let failures = 0;
@@ -36,6 +36,9 @@ const rotatedRects = pieceRects(rotated, 10, 10, 32, cellPx, sizeOf, toScreen);
 check('旋转后 1×2，仍有 2 片', rotated.w === 1 && rotated.h === 2 && rotatedRects.length === 2);
 check('旋转后每片仍 1 格', rotatedRects.every((r) => r.w === 32 && r.h === 32));
 check('旋转后两片纵向相邻', rotatedRects[0].sy === 320 && rotatedRects[1].sy === 352);
+check('旋转后每片贴图也转 90°（床头跟着转）', rotatedRects.every((r) => r.angle === 90));
+const twice = pieceRects(rotateItem(bed, 2), 10, 10, 32, cellPx, sizeOf, toScreen);
+check('旋转 180° 时贴图角度为 180', twice.every((r) => r.angle === 180));
 
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');

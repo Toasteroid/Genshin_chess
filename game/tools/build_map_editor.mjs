@@ -8,9 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const srcDir = path.join(here, 'editor_src');
 const gameDir = path.join(here, '..');
-const templatePath = path.join(here, 'map_editor_template.html');
-const corePath = path.join(here, 'editor_core.mjs');
+const templatePath = path.join(srcDir, 'editor_template.html');
+const corePath = path.join(srcDir, 'editor_core.mjs');
 const assetsPath = path.join(gameDir, 'data', 'mapgen', 'editor_assets.json');
 const outPath = path.join(here, 'map_editor.html');
 
@@ -59,7 +60,7 @@ mapgen = 'var MapGen = (function () {\n' + mapgen + '\nreturn {'
   + 'makeGrid: makeGrid, rleEncode: rleEncode, rleDecode: rleDecode, idx: idx };\n})();';
 
 // 纯几何模块：去 export 后包 IIFE（file:// 下不能用 ES module）
-let render = fs.readFileSync(path.join(here, 'editor_render.mjs'), 'utf8');
+let render = fs.readFileSync(path.join(srcDir, 'editor_render.mjs'), 'utf8');
 render = render
   .split('\n')
   .filter((line) => !line.trim().startsWith('//'))
@@ -67,7 +68,16 @@ render = render
   .replace(/^export\s+/gm, '');
 render = 'var EditorRender = (function () {\n' + render + '\nreturn { pieceRects: pieceRects };\n})();';
 
-let html = template.replace('/*BUNDLE_ASSETS*/', assetsJson);
+const appParts = ['app_state.js', 'app_tools.js', 'app_toolbar.js', 'app_roster.js', 'app_io.js', 'app_main.js']
+  .map((name) => fs.readFileSync(path.join(srcDir, name), 'utf8'))
+  .join('\n');
+const styles = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');
+const shell = fs.readFileSync(path.join(srcDir, 'shell.html'), 'utf8');
+
+let html = template.replace('/*BUNDLE_STYLES*/', styles);
+html = html.replace('<!--BUNDLE_SHELL-->', shell);
+html = html.replace('/*BUNDLE_APP*/', appParts);
+html = html.replace('/*BUNDLE_ASSETS*/', assetsJson);
 html = html.replace('/*BUNDLE_ROSTER*/', rosterJson);
 html = html.replace('/*BUNDLE_MAPS*/', mapPresetsJson);
 html = html.replace('/*BUNDLE_COLORS*/', colorsJson);

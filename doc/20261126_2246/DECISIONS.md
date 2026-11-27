@@ -2094,3 +2094,22 @@ DOM 测试新增断言「载入后地形非空（n>10000）」，78 项全绿；
 **验证**：DOM 102 项、editor_render 8 项、全量 75 套件 / 4,750 断言绿；截图 `editor_furniture_multicell.png`。
 
 **后续**：编辑器渲染/几何继续按同样方式拆（roster / inspector / tools 各自纯逻辑 + Node 测试），新交互先写纯函数测试再接 DOM。
+
+---
+
+### A-100 家具整体旋转 + 编辑器源拆分 + 工具目录清理
+
+**整体旋转**：pieces 的位置早已按整体旋转（col/row 变换），但**贴图本身**没转，导致床头留在原朝向。
+`editor_render.pieceRects` 现在带 `angle = rotated*90`，模板绕每片中心 `ctx.rotate` 后绘制；180°/270° 同理。
+
+**编辑器源拆分**（`game/tools/editor_src/`）：
+- `editor_template.html`（骨架，只留 bundle 占位）
+- `styles.css`、`shell.html`
+- `app_state.js`（状态/常量/渲染 draw）、`app_tools.js`（自动连接/画笔/画布交互）、`app_toolbar.js`（工具栏/工具按钮）、`app_roster.js`（单位页签/选中格子）、`app_io.js`（阵营/波次/底图/导入导出）、`app_main.js`（启动/调试接口）
+- `editor_core.mjs`、`editor_render.mjs`（纯逻辑/纯几何）
+build 按固定顺序拼接成单文件 `map_editor.html`；双击仍可用。
+
+**工具目录清理**：删除 `_edge_*` 浏览器 profile 142 个跟踪文件、`_editor_*.png` 测试截图与 `.import`、`dom.log`、临时探针；
+`.gitignore` 增加对应规则。源/测试/生成物分层：`editor_src/` 源、`tools/*.mjs` 工具与测试、`map_editor.html` 生成物。
+
+**守卫**：editor_render 10 项（含 90°/180° 角度）；DOM 102 项；全量 75 套件 / 4,750 断言绿。截图 `editor_bed_rotated.png`。

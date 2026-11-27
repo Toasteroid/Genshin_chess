@@ -1387,3 +1387,14 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 修复 | 每片按自身像素尺寸/32 绘制 |
 | 解耦 | 新增 editor_render.mjs 纯几何 + Node 8 项测试 |
 | 守卫 | DOM 102 项（分片矩形 32×32 / 64×64） |
+
+---
+
+## 第 27 轮（2026-11-27）整体旋转 / 源拆分 / 清理
+
+| 项 | 结果 |
+|---|---|
+| 旋转 | 每片贴图随整件旋转 0/90/180/270 |
+| 拆分 | editor_src：template/styles/shell/7 个 app 模块/core/render |
+| 清理 | 删 142 个浏览器 profile 文件 + 测试截图/import/log；补 .gitignore |
+| 守卫 | editor_render 10 项；DOM 102 项 |
