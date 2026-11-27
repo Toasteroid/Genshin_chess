@@ -1409,3 +1409,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 根目录 | 仅 build/watch/run/map_editor/pawn_tuner/README |
 | 测试 | 命令改 tests/*；DOM profile 移系统临时目录 |
 | 验证 | 全部 Node 测试 + 75 套件 / 4,750 断言绿 |
+
+---
+
+## 第 29 轮（2026-11-27）树/地板图层修复
+
+| 项 | 结果 |
+|---|---|
+| 根因 | 单格循环里树被后续地形覆盖 |
+| 修法 | 地形 → 草 → 碎石 → 树 多趟绘制，树裁在地图内 |
+| 验证 | DOM 102 项；截图 editor_tree_layer.png |

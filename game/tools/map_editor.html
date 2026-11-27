@@ -7884,6 +7884,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       const x0 = Math.max(0, startX), x1 = Math.min(doc.width, endX);
       const y0 = Math.max(0, startY), y1 = Math.min(doc.height, endY);
       const showOverlay = document.getElementById('showOverlay').checked;
+      // 分层绘制：先铺满所有地形，再画草/碎石，最后画树。
+      // 单格循环里画树会被相邻格的后续地形覆盖（2×2 的树就被地板切掉一个角）。
       for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
           const i = y * doc.width + x;
@@ -7896,21 +7898,42 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
             ctx.fillStyle = '#0d1015';
             ctx.fillRect(sx, sy, size, size);
           }
-          if (showOverlay) {
-            if (generated.grass.cells.has(i)) {
-              const gimg = tileImage('assets/ui/plant/grass/grassa.png');
-              if (gimg.complete) ctx.drawImage(gimg, sx, sy, size, size);
-            }
-            if (generated.debris.cells.has(i)) {
-              const dimg = tileImage('assets/ui/debris/debrisstone_a.png');
-              if (dimg.complete) ctx.drawImage(dimg, sx, sy, size, size);
-            }
-            if (generated.trees.cells.has(i)) {
-              const timg = tileImage('assets/ui/plant/treeoak/treeoaka.png');
-              if (timg.complete) ctx.drawImage(timg, sx - size / 2, sy - size / 2, size * 2, size * 2);
+        }
+      }
+      if (showOverlay) {
+        const gimg = tileImage('assets/ui/plant/grass/grassa.png');
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            if (!generated.grass.cells.has(y * doc.width + x)) continue;
+            const [sx, sy] = cellToScreen(x, y);
+            if (gimg.complete) ctx.drawImage(gimg, sx, sy, size, size);
+          }
+        }
+        const dimg = tileImage('assets/ui/debris/debrisstone_a.png');
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            if (!generated.debris.cells.has(y * doc.width + x)) continue;
+            const [sx, sy] = cellToScreen(x, y);
+            if (dimg.complete) ctx.drawImage(dimg, sx, sy, size, size);
+          }
+        }
+        // 树最后画，并裁在地图矩形内（64×64 会溢出一格）
+        const timg = tileImage('assets/ui/plant/treeoak/treeoaka.png');
+        const [mapX, mapY] = cellToScreen(0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(mapX, mapY, doc.width * size, doc.height * size);
+        ctx.clip();
+        if (timg.complete) {
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              if (!generated.trees.cells.has(y * doc.width + x)) continue;
+              const [sx, sy] = cellToScreen(x, y);
+              ctx.drawImage(timg, sx - size / 2, sy - size / 2, size * 2, size * 2);
             }
           }
         }
+        ctx.restore();
       }
     }
 
