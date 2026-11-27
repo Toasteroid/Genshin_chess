@@ -8349,6 +8349,34 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     } else {
       generated = null;
     }
+    // 手绘墙 / 污渍不在 generated 里：导出时被合并进 layers，导入必须还原回 hand
+    const itemByFile = new Map();
+    for (const tab of TABS) {
+      for (const item of tab.items) {
+        for (const piece of item.pieces || []) {
+          const raw = piece.file || '';
+          const resPath = raw.startsWith('res://') ? raw : ('res://' + raw);
+          itemByFile.set(raw, item);
+          itemByFile.set(resPath, item);
+        }
+      }
+    }
+    for (const layer of HAND_LAYERS) hand[layer].clear();
+    for (const layer of ['walls', 'filth']) {
+      const encoded = json.layers && json.layers[layer];
+      if (!encoded) continue;
+      const palette = (json.palette && json.palette[layer]) || [];
+      const cells = MapGen.rleDecode(W, H, encoded);
+      let missing = 0;
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] < 0) continue;
+        const file = palette[cells[i]];
+        const item = itemByFile.get(file) || itemByFile.get('res://' + file);
+        if (item) hand[layer].set(i, item);
+        else missing += 1;
+      }
+      if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
+    }
     return result;
   }
 
@@ -8991,26 +9019,16 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   });
 
   document.getElementById('btnExport').addEventListener('click', () => {
-    if (generated) {
-      const exported = MapGen.exportMap(generated, { id: 'editor_' + (+document.getElementById('pSeed').value) });
-      exported.props = doc.exportJson().props;
-      const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'map_' + exported.id + '.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-      say('已导出地图 JSON（' + exported.palette.terrain.length + ' 种地形，' + exported.props.length + ' 件家具）');
-      return;
-    }
-    const text = JSON.stringify(doc.exportJson(), null, 2);
-    const blob = new Blob([text], { type: 'application/json' });
+    // 始终走 buildExport：它会把生成底图 + 手绘墙/污渍/草/树/碎石 + 家具/出生格合并成一份地图 JSON
+    const exported = buildExport();
+    const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'map_editor_export.json';
+    a.download = 'map_' + (exported.id || 'editor') + '.json';
     a.click();
     URL.revokeObjectURL(a.href);
-    say('已导出 ' + doc.props.length + ' 件家具');
+    say('已导出地图 JSON（' + (exported.palette.terrain || []).length + ' 种地形，'
+      + (exported.props || []).length + ' 件家具，手绘墙/污渍已合并）');
   });
 
   window.addEventListener('resize', () => { resizeCanvas(); draw(); });

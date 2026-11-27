@@ -276,6 +276,34 @@
     } else {
       generated = null;
     }
+    // 手绘墙 / 污渍不在 generated 里：导出时被合并进 layers，导入必须还原回 hand
+    const itemByFile = new Map();
+    for (const tab of TABS) {
+      for (const item of tab.items) {
+        for (const piece of item.pieces || []) {
+          const raw = piece.file || '';
+          const resPath = raw.startsWith('res://') ? raw : ('res://' + raw);
+          itemByFile.set(raw, item);
+          itemByFile.set(resPath, item);
+        }
+      }
+    }
+    for (const layer of HAND_LAYERS) hand[layer].clear();
+    for (const layer of ['walls', 'filth']) {
+      const encoded = json.layers && json.layers[layer];
+      if (!encoded) continue;
+      const palette = (json.palette && json.palette[layer]) || [];
+      const cells = MapGen.rleDecode(W, H, encoded);
+      let missing = 0;
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] < 0) continue;
+        const file = palette[cells[i]];
+        const item = itemByFile.get(file) || itemByFile.get('res://' + file);
+        if (item) hand[layer].set(i, item);
+        else missing += 1;
+      }
+      if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
+    }
     return result;
   }
 

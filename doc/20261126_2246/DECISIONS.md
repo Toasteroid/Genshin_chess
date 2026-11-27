@@ -2166,3 +2166,19 @@ DOM 测试的 Edge profile 改放系统临时目录，不再堆在仓库。
 **说明**：浏览器那条 `Unsafe attempt to load URL ... file:` 是 Chromium 在 file:// 下选择文件时的安全提示，不是导入失败原因；文件内容已正常读到。
 
 **守卫**：DOM 104 项（新增：导出关卡 → 导入，3 个单位 / 1 波恢复）。
+
+---
+
+### A-104 导出→导入手绘墙丢失
+
+**现象**：画了几面墙，点顶部「导出 JSON」再导入，墙全没了。
+
+**根因 1**：导出按钮在有生成底图时走 `MapGen.exportMap(generated)`，**没有把 `buildExport()` 合并后的手绘层写进去**；
+**根因 2**：导入只看 `generated`（terrain/grass/trees/debris），即使 layers 里有 walls/filth 也**不还原到 `hand`**。
+
+**修法**：
+- 导出统一走 `buildExport()`（生成底图 + 手绘墙/污渍/草/树/碎石 + 家具 + 出生格）；
+- 导入时按 `layers.walls` / `layers.filth` 的 palette 文件路径找回素材并写回 `hand`，找不到的格子 `console.warn` 计数；
+- 导入前清空全部 hand 层，避免残留。
+
+**守卫**：DOM 107 项（新增：画两面墙 → 导出 → 导入 → 两面墙仍在、邻格未被误填）。

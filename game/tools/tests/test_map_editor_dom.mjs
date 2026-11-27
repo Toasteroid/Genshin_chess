@@ -694,6 +694,30 @@ const sandbagVariants = await evaluate([
 check('第二组材质也按同样约定自动连接（' + JSON.stringify(sandbagVariants) + '）',
   sandbagVariants.a === 'r3c2.png' && sandbagVariants.b === 'r0c0.png' && sandbagVariants.c === 'r3c1.png');
 
+// ---------------- 手绘墙 导出→导入 不丢 ----------------
+const wallRoundtrip = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  var base = tab.items.find(function (i) { return i.dir === "wall_atlas_bricks"; });',
+  '  ed.setToolByName("paint");',
+  '  ed.setBrush(1);',
+  '  ed.setActiveItem(base.id);',
+  '  ed.paintCells(20, 20);',
+  '  ed.paintCells(21, 20);',
+  '  var before = [ed.getWallItem(20, 20), ed.getWallItem(21, 20)];',
+  '  var json = JSON.parse(ed.exportMapJson());',
+  '  var result = ed.importMapJson(json);',
+  '  var after = [ed.getWallItem(20, 20), ed.getWallItem(21, 20)];',
+  '  return { ok: result.ok, before: before, after: after, empty: ed.getWallItem(22, 20) };',
+  '})()',
+].join('\n'));
+check('导出地图 JSON 带手绘墙（' + JSON.stringify(wallRoundtrip.before) + '）',
+  wallRoundtrip.before[0] !== null && wallRoundtrip.before[1] !== null);
+check('导入后手绘墙仍在（' + JSON.stringify(wallRoundtrip.after) + '）',
+  wallRoundtrip.ok === true && wallRoundtrip.after[0] !== null && wallRoundtrip.after[1] !== null);
+check('导入后邻格没被误填', wallRoundtrip.empty === null);
+
 // ---------------- 选中格子：列出地基/家具并单独删除 ----------------
 const cellInspect = await evaluate([
   '(function () {',

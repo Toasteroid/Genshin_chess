@@ -1429,3 +1429,13 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 根因 | 关卡 JSON 无 size，被地图导入拒绝 |
 | 修法 | 识别 grid_size+units，恢复单位/波次；错误文案区分两种格式 |
 | 守卫 | DOM 104 项（含关卡导出→导入） |
+
+---
+
+## 第 31 轮（2026-11-27）手绘墙导出/导入
+
+| 项 | 结果 |
+|---|---|
+| 根因 | 导出没合并手绘层；导入不还原 walls/filth |
+| 修法 | 导出统一 buildExport；导入按 palette 还原 hand 层 |
+| 守卫 | DOM 107 项（墙导出→导入） |

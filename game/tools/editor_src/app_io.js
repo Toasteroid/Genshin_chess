@@ -97,26 +97,16 @@
   });
 
   document.getElementById('btnExport').addEventListener('click', () => {
-    if (generated) {
-      const exported = MapGen.exportMap(generated, { id: 'editor_' + (+document.getElementById('pSeed').value) });
-      exported.props = doc.exportJson().props;
-      const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'map_' + exported.id + '.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-      say('已导出地图 JSON（' + exported.palette.terrain.length + ' 种地形，' + exported.props.length + ' 件家具）');
-      return;
-    }
-    const text = JSON.stringify(doc.exportJson(), null, 2);
-    const blob = new Blob([text], { type: 'application/json' });
+    // 始终走 buildExport：它会把生成底图 + 手绘墙/污渍/草/树/碎石 + 家具/出生格合并成一份地图 JSON
+    const exported = buildExport();
+    const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'map_editor_export.json';
+    a.download = 'map_' + (exported.id || 'editor') + '.json';
     a.click();
     URL.revokeObjectURL(a.href);
-    say('已导出 ' + doc.props.length + ' 件家具');
+    say('已导出地图 JSON（' + (exported.palette.terrain || []).length + ' 种地形，'
+      + (exported.props || []).length + ' 件家具，手绘墙/污渍已合并）');
   });
 
   window.addEventListener('resize', () => { resizeCanvas(); draw(); });
