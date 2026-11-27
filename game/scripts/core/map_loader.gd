@@ -45,20 +45,61 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 		if trees[index] < 0:
 			continue
 		grid.set_cell_kind(Vector2i(index % data.width, index / data.width), CellKind.Type.IMPASSABLE_COVER)
-	# 墙：kind 来自声明表（全掩体/半掩体/障碍），palette 里是 res:// 路径
+	# 墙/门：kind 来自声明表；门额外登记到 GridState 的门状态表
 	if data.has_layer("walls"):
 		var walls: PackedInt32Array = data.decode_layer("walls")
 		var wall_palette: Array = data.palette_of("walls")
 		var wall_kinds: Array[int] = []
+		var door_flags: Array[bool] = []
 		wall_kinds.resize(wall_palette.size())
+		door_flags.resize(wall_palette.size())
 		for value: int in wall_palette.size():
-			wall_kinds[value] = _kind_of_texture(str(wall_palette[value]), table)
+			var entry: Dictionary = AssetDeclarations.resolve(table, str(wall_palette[value]), Vector2i(32, 32))
+			wall_kinds[value] = CellKind.from_name(str(entry.get("kind", "")))
+			if wall_kinds[value] < 0:
+				push_error("MapLoader: 墙 kind 非法：%s（%s）" % [str(wall_palette[value]), str(entry.get("kind", ""))])
+				wall_kinds[value] = CellKind.Type.OPEN
+			door_flags[value] = bool(entry.get("door", false))
 		for index: int in walls.size():
 			if walls[index] < 0:
 				continue
-			grid.set_cell_kind(Vector2i(index % data.width, index / data.width), wall_kinds[walls[index]])
+			var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+			var value: int = walls[index]
+			if door_flags[value]:
+				grid.set_door(cell, wall_kinds[value])
+			else:
+				grid.set_cell_kind(cell, wall_kinds[value])
+
+	# 家具：footprint + kind（P0-1 导出，P0-2 进入 GridState）
+	for entry: Dictionary in data.props:
+		var kind: int = CellKind.from_name(str(entry.get("kind", "")))
+		if kind < 0:
+			push_error("MapLoader: 家具 kind 非法：%s（%s）" % [str(entry.get("item", "")), str(entry.get("kind", ""))])
+			continue
+		if kind == CellKind.Type.OPEN:
+			continue
+		var origin: Vector2i = Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
+		var w: int = int(entry.get("w", 1))
+		var h: int = int(entry.get("h", 1))
+		for dy: int in h:
+			for dx: int in w:
+				var prop_cell: Vector2i = origin + Vector2i(dx, dy)
+				if not grid.is_inside(prop_cell):
+					push_error("MapLoader: 家具越界：%s @ %s" % [str(entry.get("item", "")), str(prop_cell)])
+					continue
+				var existing: int = grid.get_cell_kind(prop_cell)
+				if existing != CellKind.Type.OPEN and existing != kind:
+					push_warning("MapLoader: 家具覆盖已有格子语义 %s：现有 %d，家具 %d" % [str(prop_cell), existing, kind])
+				grid.set_cell_kind(prop_cell, _stricter_kind(existing, kind))
 	# 污渍：纯装饰，不改变格子语义（OPEN），只由 MapView 画出来
 	return grid
+
+
+## 两个格子语义重叠时保留更严格的一个（阻挡 > 半掩体 > 空地）。
+static func _stricter_kind(a: int, b: int) -> int:
+	var rank: Array[int] = [CellKind.Type.OPEN, CellKind.Type.PASSABLE_COVER,
+		CellKind.Type.IMPASSABLE_COVER, CellKind.Type.BLOCKER, CellKind.Type.DEEP_WATER]
+	return a if rank.find(a) >= rank.find(b) else b
 
 
 ## 贴图名 → CellKind：名字会补成 tiles 目录；已经是 res:// 路径则直接用。

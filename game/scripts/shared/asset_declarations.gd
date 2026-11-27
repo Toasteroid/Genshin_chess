@@ -118,6 +118,7 @@ static func _entry_of(rule: Dictionary, index: int, tex_px: Vector2i, cell: int)
 		"rule_index": index,
 		"category": str(rule.get("category", "")),
 		"kind": str(rule.get("kind", "")),
+		"door": bool(rule.get("door", false)),
 		"cells_w": cells.x,
 		"cells_h": cells.y,
 		"sprite_px": [tex_px.x, tex_px.y],

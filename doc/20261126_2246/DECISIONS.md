@@ -2432,3 +2432,26 @@ Godot 侧：`MapData` 解析 `tints` / `props`；`MapView` 不改 TileMapLayer �
 - Godot 全量 78 套件 / 4,803 断言。
 
 **P0-1 未完成**：波次/脚本 schema 与时间轴（与 P0-4 一起落）、Godot 侧素材语义完整性校验（P0-2）。
+
+---
+
+### A-121 P0-2：家具占格、门状态、开门技能
+
+**家具/门进 GridState**：
+- `MapLoader` 读 `props` 的 `w/h/rotated/kind`，多格 footprint 逐格写 CellKind；重叠取更严格者并 warning；
+- 门由声明表 `door:true` 识别，登记到 `GridState` 的门状态表；关门=IMPASSABLE_COVER，开门=OPEN；
+- `GridState` 是门状态的唯一所有者，新增 `door_state_changed` 信号；序列化/复制含门状态。
+
+**开门/关门技能**：
+- `DoorAction`：8 邻域找门、0 AP、不结束回合、切换 GridState 门状态，并同步 BattlePathfinder 缓存；
+- `SkillCatalog.DOOR` 只在门边可见；`SkillBar`/`BattleHUD`/`BattleIntents` 传入门上下文；
+- 图标 `assets/ui/button/open_door.png` 重新烘培为 36×36。
+
+**表现**：`MapView` 在墙与树之间建 DoorOverlay；开门时隐藏原 TileMap 门格，画 alpha 0.45 门精灵；关门恢复。
+
+**半掩体**：`CombatTargeting.best_cover` 对角贴不再给半掩体，只认正上/下/左/右。
+
+**验证**：
+- 新增 `test_map_props_doors.gd`：24 项（2×1 家具占格、门开关、寻路同步、8 邻、半透明、半掩体对角反例、图标 36）；
+- 场景测试：门边按钮出现 → 点击 → GridState 开门且 AP 不变；
+- Godot 全量 79 套件 / 4,835 断言；DOM 135；编辑器→Godot E2E PASS。

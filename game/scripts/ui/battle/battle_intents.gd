@@ -180,6 +180,8 @@ func on_skill_pressed(id: StringName) -> void:
 	match id:
 		SkillCatalog.END_TURN:
 			request_end_turn()
+		SkillCatalog.DOOR:
+			do_door(actor)
 		SkillCatalog.WAIT:
 			do_wait()
 		SkillCatalog.RELOAD:
@@ -226,9 +228,11 @@ func _skill_is_usable_now(id: StringName, actor: UnitState) -> bool:
 		hud.set_hud("当前单位没有这个技能：%s" % str(id))
 		print("[技能] 未接线/不在技能栏：%s" % str(id))
 		return false
+	var door_cell: Vector2i = DoorAction.adjacent_door(grid, actor.unit_id)
 	var state: Dictionary = SkillCatalog.availability_of(
 		entry, actor, scenario.main_weapon_of(actor.unit_id),
-		scenario.side_weapon_of(actor.unit_id), scenario.units)
+		scenario.side_weapon_of(actor.unit_id), scenario.units,
+		door_cell.x >= 0, door_cell.x >= 0 and grid.is_door_open(door_cell))
 	if bool(state.get("enabled", false)):
 		return true
 	var reason: String = str(state.get("reason", ""))
@@ -319,6 +323,24 @@ func do_skill_action(action: BattleAction) -> void:
 	player_source.push_action(action)
 	host._clear_selection()
 	await host._advance_until_player_turn()
+
+
+## 开门/关门：0 AP、不结束回合；只对周围 8 格的门。
+func do_door(actor: UnitState) -> void:
+	var cell: Vector2i = DoorAction.adjacent_door(grid, actor.unit_id)
+	if cell.x < 0:
+		hud.set_hud("周围 8 格没有门")
+		Reject.warn("开门", "周围 8 格没有门", "u%s @ %s" % [str(actor.unit_id), str(grid.get_cell_of(actor.unit_id))])
+		return
+	var action: DoorAction = DoorAction.new(grid, actor.unit_id, cell, Callable(pathfinder, "sync_cell"))
+	var reason: String = action.reject_reason()
+	if not reason.is_empty():
+		hud.set_hud("不能用开门/关门：" + reason)
+		Reject.warn("开门", reason, "cell=%s" % str(cell))
+		return
+	var was_open: bool = grid.is_door_open(cell)
+	hud.set_hud("门已" + ("关闭" if was_open else "打开"))
+	do_skill_action(action)
 
 
 ## 等待：0 AP，把自己推到本大回合行动轴末端（R-28）。

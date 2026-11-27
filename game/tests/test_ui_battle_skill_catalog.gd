@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func _test_entries() -> void:
 	var entries: Array = SkillCatalog.entries()
-	_check("技能表共 10 项", entries.size() == 10)
+	_check("技能表共 11 项（含开门/关门）", entries.size() == 11)
 	var seen: Dictionary = {}
 	var missing_icon: int = 0
 	var bad_task_ref: int = 0
@@ -47,8 +47,13 @@ func _test_entries() -> void:
 	_check("id 唯一", seen.size() == entries.size())
 	_check("每个图标文件都存在", missing_icon == 0)
 	_check("未实现的项都指向具体任务号、已实现的项不带任务号", bad_task_ref == 0)
-	_check("已实现 10 项（UI-20/21/22 上线后全部可用）", SkillCatalog.implemented_count() == 10)
+	_check("已实现 11 项（含开门/关门）", SkillCatalog.implemented_count() == 11)
 	_check("查不到未知技能时 entry_of 返回 null", SkillCatalog.entry_of(&"nope") == null)
+	var door_unit: UnitState = _make_unit(1)
+	var door_hidden: Dictionary = SkillCatalog.availability(SkillCatalog.DOOR, door_unit, null, null, false)
+	var door_shown: Dictionary = SkillCatalog.availability(SkillCatalog.DOOR, door_unit, null, null, true)
+	_check("不在门边时开门按钮隐藏", not door_hidden["visible"])
+	_check("门边时开门按钮可见且可用", door_shown["visible"] and door_shown["enabled"])
 
 
 func _test_weapon_rules() -> void:

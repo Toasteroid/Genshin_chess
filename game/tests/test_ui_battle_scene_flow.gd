@@ -58,7 +58,41 @@ func _run() -> void:
 	if g != null:
 		_test_projectile_and_status_wiring(g)
 
+	var h = await _spawn()
+	if h != null:
+		await _test_door_skill(h)
+
 	_finish()
+
+
+## 开门/关门：真实场景里点技能 → GridState 门状态切换。
+func _test_door_skill(scene) -> void:
+	var actor: UnitState = scene.session.current_unit()
+	if actor == null:
+		_check("开门测试有当前单位", false)
+		return
+	var origin: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	var door_cell: Vector2i = Vector2i(-1, -1)
+	for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var candidate: Vector2i = origin + offset
+		if scene.grid.is_inside(candidate) and scene.grid.get_occupant(candidate) == -1:
+			door_cell = candidate
+			break
+	if door_cell.x < 0:
+		_check("开门测试找到相邻空格", false)
+		return
+	scene.grid.set_door(door_cell, CellKind.Type.IMPASSABLE_COVER)
+	var ap_before: int = actor.get_ap()
+	scene._refresh_skill_bar(actor)
+	var slot: SkillSlot = scene.skill_bar.slot_of(SkillCatalog.DOOR)
+	_check("门边出现开门按钮", slot != null and slot.visible and slot.is_available())
+	scene._on_skill_pressed(SkillCatalog.DOOR)
+	for i: int in 120:
+		await process_frame
+		if scene.grid.is_door_open(door_cell):
+			break
+	_check("点开门后 GridState 门是打开的", scene.grid.is_door_open(door_cell))
+	_check("开门不扣 AP（%d -> %d）" % [ap_before, actor.get_ap()], actor.get_ap() == ap_before)
 
 
 ## UI-18（子弹贴图）+ UI-19（状态图标）的接线回归。
@@ -449,7 +483,7 @@ func _test_skill_bar(scene) -> void:
 		all_ids.append(entry.id)
 		if scene.skill_bar.slot_of(entry.id) == null:
 			_check("技能栏缺按钮：%s" % entry.id, false)
-	_check("10 个技能按钮都建出来了", all_ids.size() == 10)
+	_check("11 个技能按钮都建出来了（含开门/关门）", all_ids.size() == 11)
 
 	var available: Array[StringName] = scene.skill_bar.available_ids()
 	_check("移动可用", available.has(SkillCatalog.MOVE))
@@ -464,6 +498,16 @@ func _test_skill_bar(scene) -> void:
 		available.has(SkillCatalog.CROUCH))
 	_check("没有副武器时副武器按钮隐藏",
 		not scene.skill_bar.slot_of(SkillCatalog.SUB_FIRE).visible)
+	# 开门/关门：不在门边时不出现；给门边上下文时出现
+	var actor: UnitState = scene.session.current_unit()
+	var no_grants: Array[SkillCatalog.Entry] = []
+	_check("不在门边时开门按钮隐藏", not scene.skill_bar.slot_of(SkillCatalog.DOOR).visible)
+	scene.skill_bar.refresh(actor, scene.scenario.main_weapon_of(actor.unit_id),
+		scene.scenario.side_weapon_of(actor.unit_id), no_grants, scene.scenario.units, true, false)
+	_check("门边时开门按钮出现且可用",
+		scene.skill_bar.slot_of(SkillCatalog.DOOR).visible and scene.skill_bar.slot_of(SkillCatalog.DOOR).is_available())
+	scene.skill_bar.refresh(actor, scene.scenario.main_weapon_of(actor.unit_id),
+		scene.scenario.side_weapon_of(actor.unit_id), no_grants, scene.scenario.units, false, false)
 
 	# 走**真实路径**：点一个「可见但置灰」的按钮 → 按钮自己打日志、不派发（A-27）
 	# 用换弹（满弹匣）当例子，它是已实现但当前局面不可用的典型

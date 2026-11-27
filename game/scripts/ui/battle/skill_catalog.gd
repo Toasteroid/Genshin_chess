@@ -22,6 +22,7 @@ const WAIT: StringName = &"wait"
 const RESCUE: StringName = &"emergent_medical"
 const RELOAD: StringName = &"reload"
 const END_TURN: StringName = &"end_turn"
+const DOOR: StringName = &"door"
 
 const ICON_DIR: String = "res://assets/ui/button/"
 
@@ -48,8 +49,9 @@ class Entry extends RefCounted:
 
 ## 技能表（顺序就是技能栏从左到右的顺序，见 玩家操控UI.md §1.2）。
 static func entries() -> Array[Entry]:
-	return [
+	var out: Array[Entry] = [
 		_make(MOVE, "移动", "move.png", true),
+		_make(DOOR, "开门/关门", "open_door.png", true),
 		_make(OVERWATCH, "监视", "overwatch.png", true),
 		_make(MAIN_FIRE, "主武器射击", "main_weapon_fire.png", true),
 		_make(SUB_FIRE, "副武器射击", "sub_weapon_fire.png", true),
@@ -60,6 +62,9 @@ static func entries() -> Array[Entry]:
 		_make(RELOAD, "换弹", "reload.png", true),
 		_make(END_TURN, "结束回合", "endturn.png", true),
 	]
+	out[1].ap_cost = 0
+	out[1].ends_turn = false
+	return out
 
 
 static func _make(id: StringName, label: String, icon_file: String, implemented: bool,
@@ -121,7 +126,9 @@ static func availability_of(
 	unit: UnitState,
 	main_weapon: WeaponState,
 	side_weapon: WeaponState,
-	allies: Array = []
+	allies: Array = [],
+	door_adjacent: bool = false,
+	_door_open: bool = false
 ) -> Dictionary:
 	if entry == null:
 		return _state(false, false, "未知技能")
@@ -149,7 +156,7 @@ static func availability_of(
 			return _state(true, true, "")
 	if entry.granted:
 		return _state(true, true, "")
-	return availability(entry.id, unit, main_weapon, side_weapon)
+	return availability(entry.id, unit, main_weapon, side_weapon, door_adjacent)
 
 
 ## 当前局面下这个技能该不该显示 / 能不能点。
@@ -159,7 +166,8 @@ static func availability(
 	id: StringName,
 	unit: UnitState,
 	main_weapon: WeaponState,
-	side_weapon: WeaponState
+	side_weapon: WeaponState,
+	door_adjacent: bool = false
 ) -> Dictionary:
 	var entry: Entry = entry_of(id)
 	if entry == null:
@@ -170,6 +178,10 @@ static func availability(
 		return _state(true, false, "单位无法行动")
 	var ap: int = unit.get_ap()
 	match id:
+		DOOR:
+			if not door_adjacent:
+				return _state(false, false, "附近没有门（周围 8 格）")
+			return _state(true, true, "")
 		MOVE:
 			return _state(true, ap > 0, "" if ap > 0 else "AP 不足")
 		OVERWATCH:

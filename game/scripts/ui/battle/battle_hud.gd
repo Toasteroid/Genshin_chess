@@ -269,7 +269,7 @@ func refresh_info_panel() -> void:
 
 
 ## 按当前行动单位刷新技能栏的可用性（不认识规则，规则在 SkillCatalog）。
-func refresh_skill_bar(actor: UnitState) -> void:
+func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open: bool = false) -> void:
 	if skill_bar == null:
 		return
 	if actor == null or scenario == null:
@@ -285,7 +285,9 @@ func refresh_skill_bar(actor: UnitState) -> void:
 		scenario.main_weapon_of(actor.unit_id),
 		scenario.side_weapon_of(actor.unit_id),
 		granted,
-		scenario.units)
+		scenario.units,
+		door_adjacent,
+		door_open)
 
 
 ## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。

@@ -76,8 +76,8 @@ func _test_bar_wiring(scene) -> void:
 		return
 	_check("按钮可见", slot.visible)
 	_check("按钮名字是「使用绷带」（%s）" % slot.entry_label, slot.entry_label == "使用绷带")
-	_check("技能栏共 11 个按钮（10 通用 + 1 授予，实际 %d）" % _live_slots(scene.skill_bar),
-		_live_slots(scene.skill_bar) == 11)
+	_check("技能栏共 12 个按钮（11 通用 + 1 授予，实际 %d）" % _live_slots(scene.skill_bar),
+		_live_slots(scene.skill_bar) == 12)
 	
 	_check("满血时不可用", not slot.is_available())
 	_check("满血时的原因来自配置（%s）" % slot.unavailable_reason(),

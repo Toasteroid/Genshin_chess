@@ -1,0 +1,103 @@
+extends SceneTree
+## P0-2 守卫：家具 footprint 进 GridState、门状态由 GridState 唯一持有、MapView 跟随开合。
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 家具占格 / 门状态 ===")
+	var wall_rows: Array = _rle_rows(20, 20, {Vector2i(5, 5): 0})
+	var data: MapData = MapData.from_dict({
+		"id": "doors", "version": 1, "schema_version": 2, "size": [20, 20],
+		"palette": {"terrain": ["soil"], "walls": ["res://assets/ui/wall/door_autodoor.png"]},
+		"layers": {"terrain": [[[400, 0]]], "walls": wall_rows},
+		"props": [{"item": "furniture:test", "x": 2, "y": 2, "w": 2, "h": 1,
+			"kind": "PASSABLE_COVER", "pieces": []}],
+	})
+	_check("MapData 干净（%s）" % str(data.errors), data.is_clean())
+	var grid: GridState = MapLoader.load_grid(data)
+	_check("MapLoader 出 GridState", grid != null)
+	if grid != null:
+		_check("家具 2×1 两格都是半掩体",
+			grid.get_cell_kind(Vector2i(2, 2)) == CellKind.Type.PASSABLE_COVER
+			and grid.get_cell_kind(Vector2i(3, 2)) == CellKind.Type.PASSABLE_COVER)
+		_check("门已登记", grid.is_door(Vector2i(5, 5)))
+		_check("关门=全身掩体且不可走",
+			grid.get_cell_kind(Vector2i(5, 5)) == CellKind.Type.IMPASSABLE_COVER
+			and not grid.is_terrain_walkable(Vector2i(5, 5)))
+
+	var view: MapView = MapView.new()
+	get_root().add_child(view)
+	_check("MapView build（%s）" % str(view.errors), view.build(data))
+	if grid != null:
+		view.bind_door_grid(grid)
+		_check("开门后门格可通行", grid.set_door_open(Vector2i(5, 5), true)
+			and grid.get_cell_kind(Vector2i(5, 5)) == CellKind.Type.OPEN)
+		var overlay: Node = view.get_node_or_null("DoorOverlay")
+		_check("开门后出现半透明门覆盖（%d）" % (overlay.get_child_count() if overlay != null else -1),
+			overlay != null and overlay.get_child_count() == 1)
+		if overlay != null and overlay.get_child_count() == 1:
+			var door_sprite: Sprite2D = overlay.get_child(0) as Sprite2D
+			_check("开门覆盖半透明（a=%.2f）" % door_sprite.modulate.a, absf(door_sprite.modulate.a - 0.45) < 0.01)
+		_check("开门后 TileMap 门格已隐藏", not view.walls_layer.get_used_cells().has(Vector2i(5, 5)))
+		_check("关门恢复不可通行", grid.set_door_open(Vector2i(5, 5), false)
+			and grid.get_cell_kind(Vector2i(5, 5)) == CellKind.Type.IMPASSABLE_COVER)
+		_check("关门后 TileMap 门格恢复", view.walls_layer.get_used_cells().has(Vector2i(5, 5)))
+		_check("关门后覆盖层清空", overlay == null or overlay.get_child_count() == 0)
+
+		# 开门技能：8 邻域找门；0 AP、不结束回合；切换门状态
+		grid.place_unit(1, Vector2i(5, 6))
+		var door_cell: Vector2i = DoorAction.adjacent_door(grid, 1)
+		_check("8 邻域找到门", door_cell == Vector2i(5, 5))
+		var pathfinder: BattlePathfinder = BattlePathfinder.new()
+		pathfinder.setup(grid)
+		_check("关门时寻路认为门格不可走", pathfinder.is_cell_solid(Vector2i(5, 5)))
+		var action: DoorAction = DoorAction.new(grid, 1, door_cell, Callable(pathfinder, "sync_cell"))
+		_check("开门技能无拒绝原因", action.reject_reason() == "")
+		action.step()
+		_check("DoorAction 打开门", grid.is_door_open(Vector2i(5, 5)))
+		_check("开门后寻路认为门格可走", not pathfinder.is_cell_solid(Vector2i(5, 5)))
+		var close_action: DoorAction = DoorAction.new(grid, 1, door_cell, Callable(pathfinder, "sync_cell"))
+		close_action.step()
+		_check("DoorAction 再按关门", not grid.is_door_open(Vector2i(5, 5)))
+		_check("关门后寻路恢复不可走", pathfinder.is_cell_solid(Vector2i(5, 5)))
+
+	# 半掩体只认 4 邻；对角贴不算
+	var cover_grid: GridState = GridState.new()
+	cover_grid.set_grid_size(Vector2i(10, 10))
+	cover_grid.set_cell_kind(Vector2i(4, 5), CellKind.Type.PASSABLE_COVER)
+	var orthogonal: int = CombatTargeting.best_cover_kind(Vector2i(1, 5), Vector2i(5, 5), Callable(cover_grid, "cell_kind_at"))
+	cover_grid.set_cell_kind(Vector2i(4, 5), CellKind.Type.OPEN)
+	cover_grid.set_cell_kind(Vector2i(4, 4), CellKind.Type.PASSABLE_COVER)
+	var diagonal: int = CombatTargeting.best_cover_kind(Vector2i(1, 1), Vector2i(5, 5), Callable(cover_grid, "cell_kind_at"))
+	_check("半掩体：正侧相邻给掩体", orthogonal == CellKind.Type.PASSABLE_COVER)
+	_check("半掩体：对角贴不给掩体", diagonal != CellKind.Type.PASSABLE_COVER)
+
+	var door_entry: SkillCatalog.Entry = SkillCatalog.entry_of(SkillCatalog.DOOR)
+	_check("开门技能 0 AP 不结束回合", door_entry != null and door_entry.ap_cost == 0 and not door_entry.ends_turn)
+	var icon: Texture2D = load("res://assets/ui/button/open_door.png") as Texture2D
+	_check("开门图标 36×36", icon != null and icon.get_width() == 36 and icon.get_height() == 36)
+
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _rle_rows(w: int, h: int, values: Dictionary) -> Array:
+	var rows: Array = []
+	for y: int in h:
+		var row: Array = []
+		for x: int in w:
+			row.append([1, int(values.get(Vector2i(x, y), -1))])
+		rows.append(row)
+	return rows
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  [FAIL] " + label)

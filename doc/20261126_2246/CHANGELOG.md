@@ -1625,3 +1625,15 @@ headgear game_char_headgear/laylaheadgear_{south,east,north} 256x256  角色头�
 | 校验 | 未登记素材拒绝导出 |
 | 门 | 声明为全身掩体 + door |
 | 验证 | DOM 135；Godot 78/4,803；E2E PASS |
+
+---
+
+## 第 49 轮（2026-11-27）P0-2 家具/门/开门技能
+
+| 项 | 结果 |
+|---|---|
+| 家具 | footprint/kind 进 GridState |
+| 门 | 关门全身掩体，开门 OPEN |
+| 技能 | 8 邻出现，0 AP 不结束回合 |
+| 表现 | 半透明门覆盖，寻路同步 |
+| 验证 | 79 套件 / 4,835；DOM 135；E2E PASS |

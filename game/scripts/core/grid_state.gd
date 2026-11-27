@@ -20,6 +20,13 @@ var _cell_kinds: Dictionary = {}
 var _occupants: Dictionary = {}
 ## int（局内全局 ID）-> Vector2i
 var _unit_cells: Dictionary = {}
+## Vector2i -> bool：门是否打开。门格同时登记在 _cell_kinds 里（OPEN / 关闭时的 kind）
+var _doors: Dictionary = {}
+## Vector2i -> int：关门时恢复的 CellKind
+var _door_closed_kinds: Dictionary = {}
+
+## 门开合状态变化（唯一所有者是 GridState；MapView / HUD 只订阅）
+signal door_state_changed(cell: Vector2i, is_open: bool)
 
 
 # ---------------------------------------------------------------- 尺寸
@@ -46,6 +53,50 @@ func get_cell_kind(cell: Vector2i) -> int:
 		return CellKind.Type.OPEN
 	return int(_cell_kinds[cell])
 
+
+# ---------------------------------------------------------------- 门
+
+## 登记一扇关闭的门：初始 kind 由声明表决定（全身掩体）。
+func set_door(cell: Vector2i, closed_kind: int) -> bool:
+	if not is_inside(cell):
+		push_error("GridState: 门越界 %s" % str(cell))
+		return false
+	if not CellKind.is_valid(closed_kind) or closed_kind == CellKind.Type.OPEN:
+		push_error("GridState: 门的关闭 kind 非法 %d" % closed_kind)
+		return false
+	_doors[cell] = false
+	_door_closed_kinds[cell] = closed_kind
+	set_cell_kind(cell, closed_kind)
+	return true
+
+
+func is_door(cell: Vector2i) -> bool:
+	return _doors.has(cell)
+
+
+func is_door_open(cell: Vector2i) -> bool:
+	return bool(_doors.get(cell, false))
+
+
+## 切换门状态。只允许已登记的门；返回是否成功。
+func set_door_open(cell: Vector2i, is_open: bool) -> bool:
+	if not _doors.has(cell):
+		push_error("GridState: 这不是门格 %s" % str(cell))
+		return false
+	_doors[cell] = is_open
+	set_cell_kind(cell, CellKind.Type.OPEN if is_open else int(_door_closed_kinds[cell]))
+	door_state_changed.emit(cell, is_open)
+	return true
+
+
+func door_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for cell: Vector2i in _doors.keys():
+		out.append(cell)
+	return out
+
+
+# ---------------------------------------------------------------- 格子类型
 
 func set_cell_kind(cell: Vector2i, kind: int) -> void:
 	if not is_inside(cell):
@@ -139,6 +190,11 @@ func to_dict() -> Dictionary:
 	for cell: Vector2i in _cell_kinds.keys():
 		cells.append({"cell": [cell.x, cell.y], "kind": int(_cell_kinds[cell])})
 
+	var doors: Array = []
+	for cell: Vector2i in _doors.keys():
+		doors.append({"cell": [cell.x, cell.y], "open": bool(_doors[cell]),
+			"closed_kind": int(_door_closed_kinds[cell])})
+
 	var units: Array = []
 	for unit_id: int in _unit_cells.keys():
 		var cell: Vector2i = _unit_cells[unit_id] as Vector2i
@@ -147,6 +203,7 @@ func to_dict() -> Dictionary:
 	return {
 		"grid_size": [_grid_size.x, _grid_size.y],
 		"cells": cells,
+		"doors": doors,
 		"units": units,
 	}
 
@@ -158,12 +215,20 @@ func load_from_dict(data: Dictionary) -> bool:
 	var size: Array = data["grid_size"] as Array
 	_grid_size = Vector2i(int(size[0]), int(size[1]))
 	_cell_kinds.clear()
+	_doors.clear()
+	_door_closed_kinds.clear()
 	_occupants.clear()
 	_unit_cells.clear()
 
 	for entry: Dictionary in (data.get("cells", []) as Array):
 		var coords: Array = entry["cell"] as Array
 		_cell_kinds[Vector2i(int(coords[0]), int(coords[1]))] = int(entry["kind"])
+
+	for entry: Dictionary in (data.get("doors", []) as Array):
+		var coords: Array = entry["cell"] as Array
+		var door_cell: Vector2i = Vector2i(int(coords[0]), int(coords[1]))
+		_doors[door_cell] = bool(entry.get("open", false))
+		_door_closed_kinds[door_cell] = int(entry.get("closed_kind", CellKind.Type.IMPASSABLE_COVER))
 
 	for entry: Dictionary in (data.get("units", []) as Array):
 		var coords: Array = entry["cell"] as Array

@@ -24,6 +24,11 @@ var filth_layer: TileMapLayer = null
 ## 水体底色：浅水/深水的贴图本身是半透明过渡图，不垫一层会「透出背景」
 var water_base_layer: TileMapLayer = null
 var errors: Array[String] = []
+## 门视觉：GridState 是唯一状态源，MapView 只订阅并改表现
+var _door_grid: GridState = null
+var _door_overlay: Node2D = null
+var _door_defs: Dictionary = {}
+var _door_sprites: Dictionary = {}
 
 
 ## 铺一张地图。失败返回 false，原因写进 errors 并 push_error（不静默）。
@@ -50,6 +55,7 @@ func build(map_data: MapData) -> bool:
 	# 染色/道具插在墙与树之间：墙染色 → 家具/门 → 树
 	if not _stamp_tints("walls", "WallTints"):
 		return false
+	_setup_door_visuals()
 	if not _stamp_props():
 		return false
 	return _stamp(trees_layer, "trees")
@@ -215,3 +221,80 @@ func _stamp_props() -> bool:
 
 func _res_path(file: String) -> String:
 	return file if file.begins_with("res://") else "res://" + file
+
+
+# ---------------------------------------------------------------- 门
+
+## 从地图数据收集门格：声明表 door=true 的墙贴图。
+func _setup_door_visuals() -> void:
+	if data == null or not data.has_layer("walls"):
+		return
+	var table: Dictionary = AssetDeclarations.load_table()
+	var walls: PackedInt32Array = data.decode_layer("walls")
+	var palette: Array = data.palette_of("walls")
+	var sources: Dictionary = {}
+	for value: int in palette.size():
+		var path: String = str(palette[value])
+		var entry: Dictionary = AssetDeclarations.resolve(table, path, Vector2i(CELL, CELL))
+		if not bool(entry.get("door", false)):
+			continue
+		var texture: Texture2D = load(path) as Texture2D
+		if texture == null:
+			push_error("MapView: 门贴图加载失败 %s" % path)
+			continue
+		# TileMapLayer 的 source id 与 palette 顺序一致（_stamp 里逐个 _add_source）
+		sources[value] = {"texture": texture, "source": value}
+	for index: int in walls.size():
+		var value: int = walls[index]
+		if not sources.has(value):
+			continue
+		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+		_door_defs[cell] = sources[value]
+	if _door_defs.is_empty():
+		return
+	_door_overlay = Node2D.new()
+	_door_overlay.name = "DoorOverlay"
+	add_child(_door_overlay)
+	if trees_layer != null:
+		move_child(_door_overlay, trees_layer.get_index())
+
+
+## BattleScene 在 GridState 建好后调用；之后门开合只由 GridState 信号驱动。
+func bind_door_grid(grid: GridState) -> void:
+	_door_grid = grid
+	if grid == null:
+		return
+	if not grid.door_state_changed.is_connected(_on_door_state_changed):
+		grid.door_state_changed.connect(_on_door_state_changed)
+	for cell: Vector2i in grid.door_cells():
+		_apply_door_visual(cell, grid.is_door_open(cell))
+
+
+func _on_door_state_changed(cell: Vector2i, is_open: bool) -> void:
+	_apply_door_visual(cell, is_open)
+
+
+func _apply_door_visual(cell: Vector2i, is_open: bool) -> void:
+	if not _door_defs.has(cell):
+		return
+	var def: Dictionary = _door_defs[cell]
+	if is_open:
+		var old: Sprite2D = _door_sprites.get(cell, null) as Sprite2D
+		if old != null:
+			return
+		walls_layer.erase_cell(cell)
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.name = "OpenDoor_%d_%d" % [cell.x, cell.y]
+		sprite.texture = def["texture"] as Texture2D
+		sprite.centered = true
+		sprite.position = Vector2((cell.x + 0.5) * CELL, (cell.y + 0.5) * CELL)
+		sprite.modulate = Color(1, 1, 1, 0.45)
+		_door_overlay.add_child(sprite)
+		_door_sprites[cell] = sprite
+	else:
+		var sprite: Sprite2D = _door_sprites.get(cell, null) as Sprite2D
+		if sprite != null:
+			_door_overlay.remove_child(sprite)
+			sprite.queue_free()
+			_door_sprites.erase(cell)
+		walls_layer.set_cell(cell, int(def["source"]), Vector2i.ZERO)

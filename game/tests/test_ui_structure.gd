@@ -71,13 +71,13 @@ func _test_hud_parts(scene) -> void:
 
 func _test_skill_slots(scene) -> void:
 	var bar: SkillBar = scene.skill_bar
-	# 现在所有角色都装备绷带（用户 2026-11-24 要求），所以槽位 = 通用 10 + 该单位被授予的技能数
+	# 现在所有角色都装备绷带（用户 2026-11-24 要求），所以槽位 = 通用 11 + 该单位被授予的技能数
 	var registry: EquipmentRegistry = scene.scenario.equipment_registry()
 	var actor: UnitState = scene.session.current_unit()
-	var expected: int = 10
+	var expected: int = 11
 	if registry != null and actor != null:
 		expected += SkillCatalog.granted_entries(actor, registry).size()
-	_check("技能栏槽位 = 通用 10 + 授予 %d（实际 %d）" % [expected - 10, _slot_count(bar)],
+	_check("技能栏槽位 = 通用 11 + 授予 %d（实际 %d）" % [expected - 11, _slot_count(bar)],
 		_slot_count(bar) == expected)
 	var ids: Dictionary = {}
 	var all_have_entry: bool = true
@@ -121,8 +121,8 @@ func _test_rebuild(scene) -> void:
 	scene.skill_bar.build(granted)
 	await process_frame
 	await process_frame
-	_check("重建后槽位 = 10 + 探针 1（实际 %d）" % _slot_count(scene.skill_bar),
-		_slot_count(scene.skill_bar) == 11)
+	_check("重建后槽位 = 11 + 探针 1（实际 %d）" % _slot_count(scene.skill_bar),
+		_slot_count(scene.skill_bar) == 12)
 	_check("重建后无待删除残留", _queued_count(scene.skill_bar) == 0)
 	_check("重建后悔棋按钮仍在树里",
 		is_instance_valid(scene.undo_button) and scene.undo_button.is_inside_tree())
@@ -132,8 +132,8 @@ func _test_rebuild(scene) -> void:
 	scene.skill_bar.build()
 	await process_frame
 	await process_frame
-	_check("再重建回通用 10 个（实际 %d）" % _slot_count(scene.skill_bar),
-		_slot_count(scene.skill_bar) == 10)
+	_check("再重建回通用 11 个（实际 %d）" % _slot_count(scene.skill_bar),
+		_slot_count(scene.skill_bar) == 11)
 
 
 func _test_hud_content(scene) -> void:

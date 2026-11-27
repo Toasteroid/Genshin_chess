@@ -64,7 +64,7 @@ func _test_button_survives_rebuild(scene) -> void:
 	for child: Node in scene.skill_bar.get_children():
 		if child is SkillSlot and not child.is_queued_for_deletion():
 			slots += 1
-	_check("技能槽 = 通用 10 + 授予 1（实际 %d）" % slots, slots == 11)
+	_check("技能槽 = 通用 11 + 授予 1（实际 %d）" % slots, slots == 12)
 	_check("悔棋按钮仍在末尾（顺序没被挤乱）",
 		scene.skill_bar.get_children().back() == scene.undo_button)
 	# 可用性刷新也要还能作用到它

@@ -42,6 +42,9 @@ static func best_cover(
 			continue
 		if kind == CellKind.Type.IMPASSABLE_COVER:
 			return {"kind": kind, "cell": neighbor}
+		# 半掩体只对正上/正下/正左/正右相邻生效；对角贴不算（用户 2026-11-27）
+		if offset.x != 0 and offset.y != 0:
+			continue
 		best = {"kind": kind, "cell": neighbor}
 	return best
 

@@ -139,7 +139,10 @@ func _build_bigmap_grid() -> GridState:
 		push_error("BattleScene: 地图渲染失败 %s：%s" % [map_path, ", ".join(view.errors)])
 		return null
 	print("[大地图] %s（%s）" % [map_data.summary(), map_path])
-	return MapLoader.load_grid(map_data)
+	var grid: GridState = MapLoader.load_grid(map_data)
+	if grid != null:
+		view.bind_door_grid(grid)
+	return grid
 
 
 func _ready() -> void:
@@ -400,7 +403,10 @@ func _refresh_info_panel() -> void: hud.refresh_info_panel()
 func _refresh_top_bar(actor: UnitState) -> void: hud.refresh_top_bar(actor)
 
 
-func _refresh_skill_bar(actor: UnitState) -> void: hud.refresh_skill_bar(actor)
+func _refresh_skill_bar(actor: UnitState) -> void:
+	var door_cell: Vector2i = DoorAction.adjacent_door(grid, actor.unit_id) if (actor != null and grid != null) else Vector2i(-1, -1)
+	var has_door: bool = door_cell.x >= 0
+	hud.refresh_skill_bar(actor, has_door, has_door and grid.is_door_open(door_cell))
 
 
 func _set_peek_arrow(preview: AttackPreview) -> void: board.set_peek_arrow(preview)

@@ -18,6 +18,8 @@ func _initialize() -> void:
 	_check("MapLoader 出 GridState", grid != null)
 	if grid != null:
 		_check("GridState 尺寸 60×40", grid.get_grid_size() == Vector2i(60, 40))
+		_check("编辑器导出的家具进入 GridState（30,30 半掩体）",
+			grid.get_cell_kind(Vector2i(30, 30)) == CellKind.Type.PASSABLE_COVER)
 
 	var view: MapView = MapView.new()
 	get_root().add_child(view)

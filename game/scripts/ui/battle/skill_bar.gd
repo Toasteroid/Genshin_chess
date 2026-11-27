@@ -57,7 +57,9 @@ func refresh(
 	main_weapon: WeaponState,
 	side_weapon: WeaponState,
 	granted: Array[SkillCatalog.Entry] = [],
-	allies: Array = []
+	allies: Array = [],
+	door_adjacent: bool = false,
+	door_open: bool = false
 ) -> void:
 	var wanted: Array[StringName] = []
 	for entry: SkillCatalog.Entry in granted:
@@ -67,7 +69,7 @@ func refresh(
 	for id: StringName in _slots:
 		var slot: SkillSlot = _slots[id]
 		var state: Dictionary = SkillCatalog.availability_of(
-			slot.entry, unit, main_weapon, side_weapon, allies)
+			slot.entry, unit, main_weapon, side_weapon, allies, door_adjacent, door_open)
 		slot.set_availability(state["visible"], state["enabled"], state["reason"])
 
 
