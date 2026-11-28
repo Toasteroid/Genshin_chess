@@ -24,7 +24,7 @@
 | 大地图逻辑 | ✅ | 家具 footprint/kind 进 GridState；门状态唯一所有者；开门/关门技能（8 邻、0 AP、不结束回合）；半掩体只认 4 邻 |
 | 波次 | ✅ | WaveDirector → WaveSpawner → 实际生成；start / wave_cleared / turn；8 邻逐圈找空格；真实妖精村 6→7→3 |
 | 内容 | ✅ | 四个愚人众标准配置、fatui 武器、精确瞄准/纵火狂/防御强化数据与 Hediff |
-| 测试 | ✅ | 82 套件 / 4,863 断言；DOM 135；跨端 E2E PASS |
+| 测试 | ✅ | 82 套件 / 4,872 断言；DOM 139；跨端 E2E PASS |
 | P0-4 | ⏳ | 时间轴/脚本运行时/怪物主动技能；需求见 `doc/关卡说明/妖精村开工前TODO.md` |
 
 ## 2. 现在做到哪
