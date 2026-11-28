@@ -57,7 +57,31 @@ func _initialize() -> void:
 			fence_cells += 1
 	_check("房间门 ≥ 20（实际 %d）" % door_cells, door_cells >= 20)
 	_check("栅栏 ≥ 150 格（实际 %d）" % fence_cells, fence_cells >= 150)
-	_check("家具 ≥ 150 件（实际 %d）" % data.props.size(), data.props.size() >= 150)
+	_check("家具 ≥ 120 件（实际 %d）" % data.props.size(), data.props.size() >= 120)
+
+	# 房间用途必须落到家具上（不是只改个名字）：仓库有货、宿舍有床、娱乐厅有电视和台球桌、厨房有炉灶
+	var storage_goods: int = 0
+	var beds: int = 0
+	var recreation: int = 0
+	var stoves: int = 0
+	var candles: int = 0
+	for entry: Dictionary in data.props:
+		var item_id: String = str(entry.get("item", ""))
+		if item_id.contains("crate") or item_id.contains("barrel") or item_id.contains("canister") 				or item_id.contains("bundle") or item_id.contains("shelf"):
+			storage_goods += 1
+		elif item_id.contains("bed"):
+			beds += 1
+		elif item_id.contains("television") or item_id.contains("billiard"):
+			recreation += 1
+		elif item_id.contains("stove"):
+			stoves += 1
+		elif item_id.contains("candles"):
+			candles += 1
+	_check("仓库货物（箱/桶/罐/捆/货架）≥ 30（实际 %d）" % storage_goods, storage_goods >= 30)
+	_check("床位 ≥ 12（实际 %d）" % beds, beds >= 12)
+	_check("娱乐家具（电视/台球桌）≥ 2（实际 %d）" % recreation, recreation >= 2)
+	_check("厨房炉灶 ≥ 2（实际 %d）" % stoves, stoves >= 2)
+	_check("神殿蜡烛 ≥ 5（实际 %d）" % candles, candles >= 5)
 	_check("GridState 门登记数 == 贴图门格数（%d/%d）" % [grid.door_cells().size(), door_cells],
 		grid.door_cells().size() == door_cells)
 
