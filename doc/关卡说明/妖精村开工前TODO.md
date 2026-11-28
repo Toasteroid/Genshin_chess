@@ -15,7 +15,10 @@
 - [x] 半掩体只认 4 邻；
 - [x] WaveDirector → WaveSpawner → BattleScenario；start/wave_cleared/turn；8 邻找格；真实三波 6→7→3；
 - [x] 31 件新家具、11 把新武器/4 子弹、11 组栅栏；
-- [x] 当前验证：Godot 86 套件 / 5,049 断言；DOM 144；E2E PASS。
+- [x] 当前验证：Godot 87 套件 / 5,071 断言；DOM 144；E2E PASS。
+- [x] **村庄结构生成器**（2026-11-28）：左 1/3 进攻区零结构、右 2/3 村庄 = 街道骨架 + 沿街排屋 + 地标（门房/神殿/酒馆/货栈）+ 围栏/农田/池塘；34 栋 / 46 间、285 件家具、结构错误 0；
+- [x] 出生点随新地图改写：玩家 (44,44)(46,44)；三波敌人锚点全部在 x<38 进攻区；
+- [x] 地图守卫 `tests/test_village_map.gd`（22 项，含 MapView 真渲染 + 进攻区零结构；已做红证）。
 
 ### 仍未完成（按优先级）
 
@@ -26,7 +29,7 @@
 - [ ] **P0-4d 怪物主动技能执行器**：精确瞄准/纵火狂/防御强化；AP/CD/目标/ Hediff/AI；
 - [ ] **P0-4e 编辑器时间轴**：至少表单编辑 trigger/speaker/text/target；
 - [ ] **P0-5 最终 E2E**：最终 115×90 单文件全链路、计数对拍、性能、截图、游戏入口；
-- [ ] **最终手绘地图确认**：以用户编辑器导出的最终单文件为唯一来源；
+- [ ] **地图微调 → 最终单文件**：现已有生成底图（`data/maps/fairy_village.json`，编辑器可导入），等你摆家具/装饰后在编辑器导出最终单文件；
 - [ ] 选人/编队/存档/叙事消费接入（关卡外流程）。
 
 ## 1. P0-3 尾巴
@@ -107,6 +110,13 @@
 - 家具 31 件整图，四向变体、可染色标记；
 - 武器 11 把 + 4 子弹，32×32；reap/growth 基础结算已接；
 - 源图保留；烘焙图在 `assets/*/baked`、`assets/misc_baked`。
+
+## 4.5 地图生成（2026-11-28 起）
+
+生成：`node game/tools/mapgen/make_fairy_village.mjs`（55ms，seed 默认 20261128）
+预览：`godot --headless --path game -s res://tools/godot_tools/render_village_preview.gd -- res://data/maps/fairy_village.json 10 doc/妖精村预览.png`
+守卫：`godot --headless --path game -s res://tests/test_village_map.gd`（22 项）
+口径与调参见 `doc/大地图部分专题/妖精村地图生成方案.md`。
 
 ## 5. 不要做的事
 

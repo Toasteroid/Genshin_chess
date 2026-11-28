@@ -1,0 +1,147 @@
+extends SceneTree
+## 妖精村地图守卫（生成产物 → Godot 唯一真相）。
+## 守住四件事：① 地图数据干净、能被 MapLoader 接受；② 左 1/3 进攻区不放任何结构；
+## ③ 村庄有实质内容（房间/门/家具/围栏）；④ 关卡的出生点全部可站人。
+## 任何一条红了，说明生成器或关卡数据把地图搞坏了。
+
+const MAP: String = "res://data/maps/fairy_village.json"
+const BATTLE: String = "res://data/battles/fairy_village_01.json"
+const ATTACK_ZONE_X: int = 38
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 妖精村地图守卫 ===")
+	var data: MapData = MapData.from_json(MAP)
+	_check("MapData 解析干净（%s）" % str(data.errors), data.is_clean())
+	_check("尺寸 115×90", data.width == 115 and data.height == 90)
+	_check("单文件 schema_version=2", data.schema_version == 2)
+	_check("有 walls 层", data.has_layer("walls"))
+
+	var grid: GridState = MapLoader.load_grid(data)
+	_check("MapLoader 出 GridState", grid != null)
+	if grid == null:
+		_finish()
+		return
+	_check("GridState 尺寸一致", grid.get_grid_size() == Vector2i(115, 90))
+
+	# ---- ① 左 1/3 进攻区：不放任何东西 ----
+	var walls_layer: PackedInt32Array = data.decode_layer("walls")
+	var walls_palette: Array = data.palette_of("walls")
+	var attack_structures: int = 0
+	for index: int in walls_layer.size():
+		if walls_layer[index] < 0:
+			continue
+		if (index % data.width) < ATTACK_ZONE_X:
+			attack_structures += 1
+	_check("进攻区（x<%d）没有墙/门/栅栏（实际 %d）" % [ATTACK_ZONE_X, attack_structures], attack_structures == 0)
+
+	var attack_props: int = 0
+	for entry: Dictionary in data.props:
+		if int(entry.get("x", 0)) < ATTACK_ZONE_X:
+			attack_props += 1
+	_check("进攻区没有家具（实际 %d）" % attack_props, attack_props == 0)
+
+	# ---- ② 村庄有实质内容 ----
+	var door_cells: int = 0
+	var fence_cells: int = 0
+	for index: int in walls_layer.size():
+		if walls_layer[index] < 0:
+			continue
+		var file: String = str(walls_palette[walls_layer[index]])
+		if file.contains("/door_"):
+			door_cells += 1
+		elif file.contains("/fence/"):
+			fence_cells += 1
+	_check("房间门 ≥ 20（实际 %d）" % door_cells, door_cells >= 20)
+	_check("栅栏 ≥ 150 格（实际 %d）" % fence_cells, fence_cells >= 150)
+	_check("家具 ≥ 150 件（实际 %d）" % data.props.size(), data.props.size() >= 150)
+	_check("GridState 门登记数 == 贴图门格数（%d/%d）" % [grid.door_cells().size(), door_cells],
+		grid.door_cells().size() == door_cells)
+
+	# ---- ③ 家具数据完整 ----
+	var bad_kind: int = 0
+	var out_of_bounds: int = 0
+	var multi_cell_prop: Dictionary = {}
+	for entry: Dictionary in data.props:
+		if CellKind.from_name(str(entry.get("kind", ""))) < 0:
+			bad_kind += 1
+		var w: int = int(entry.get("w", 1))
+		var h: int = int(entry.get("h", 1))
+		var ox: int = int(entry.get("x", 0))
+		var oy: int = int(entry.get("y", 0))
+		if ox < 0 or oy < 0 or ox + w > data.width or oy + h > data.height:
+			out_of_bounds += 1
+		if multi_cell_prop.is_empty() and (w > 1 or h > 1):
+			multi_cell_prop = entry
+	_check("家具 kind 全部合法（非法 %d）" % bad_kind, bad_kind == 0)
+	_check("家具全部在界内（越界 %d）" % out_of_bounds, out_of_bounds == 0)
+	if not multi_cell_prop.is_empty():
+		var ox: int = int(multi_cell_prop.get("x", 0))
+		var oy: int = int(multi_cell_prop.get("y", 0))
+		var ok: bool = true
+		for dy: int in int(multi_cell_prop.get("h", 1)):
+			for dx: int in int(multi_cell_prop.get("w", 1)):
+				if not grid.is_prop(Vector2i(ox + dx, oy + dy)):
+					ok = false
+		_check("多格家具 %s 的 footprint 每格都登记为道具" % str(multi_cell_prop.get("item", "")), ok)
+
+	# ---- ④ 关卡出生点全部可站人 ----
+	var level: Dictionary = ConfigLoader.read_json(BATTLE)
+	var spawn_cells: Array[Vector2i] = []
+	for unit: Dictionary in level.get("units", []):
+		spawn_cells.append(_cell_of(unit))
+	for wave: Dictionary in level.get("waves", []):
+		for unit: Dictionary in wave.get("units", []):
+			spawn_cells.append(_cell_of(unit))
+	var blocked: int = 0
+	var outside: int = 0
+	for cell: Vector2i in spawn_cells:
+		if not grid.is_inside(cell):
+			outside += 1
+		elif not grid.is_terrain_walkable(cell) or grid.is_door(cell):
+			blocked += 1
+	_check("出生点格数 %d（玩家 2 + 三波 16）" % spawn_cells.size(), spawn_cells.size() == 18)
+	_check("出生点都在界内（越界 %d）" % outside, outside == 0)
+	_check("出生点都可站人（不可站 %d）" % blocked, blocked == 0)
+
+	# ---- ⑤ 真渲染器（MapView）能吃下这张图 ----
+	var view: MapView = MapView.new()
+	get_root().add_child(view)
+	var built: bool = view.build(data)
+	_check("MapView.build 成功", built)
+	_check("MapView 无错误（%s）" % str(view.errors), view.errors.is_empty())
+	var structure_cells: int = 0
+	for index: int in walls_layer.size():
+		if walls_layer[index] >= 0:
+			structure_cells += 1
+	_check("墙层格数 = 墙+门+栅栏（%d / %d）" % [view.walls_layer.get_used_cells().size(), structure_cells],
+		view.walls_layer.get_used_cells().size() == structure_cells)
+	_check("地表层铺满 115×90（实际 %d）" % view.terrain_layer.get_used_cells().size(),
+		view.terrain_layer.get_used_cells().size() == 115 * 90)
+
+	_finish()
+
+
+func _cell_of(unit: Dictionary) -> Vector2i:
+	var cell: Array = unit.get("cell", [])
+	if cell.size() != 2:
+		return Vector2i(-1, -1)
+	return Vector2i(int(cell[0]), int(cell[1]))
+
+
+func _check(name: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  [OK] " + name)
+	else:
+		_failures += 1
+		print("  [FAIL] " + name)
+
+
+func _finish() -> void:
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)

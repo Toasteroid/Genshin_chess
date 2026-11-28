@@ -16,12 +16,19 @@ func _initialize() -> void:
 	_check("沃雅妮莎也是必需（本关 2 选 2）", builder.is_locked("vodyanitsa"))
 	_check("薇斯纳不在本关名单", not builder.is_locked("vesna"))
 	_check("默认已选中两人", builder.selected.size() == 2 and builder.is_selected("alyosha") and builder.is_selected("vodyanitsa"))
-	_check("阿廖莎出生格取自关卡数据", builder.cell_of("alyosha") == Vector2i(22, 44))
+	# 期望值从关卡 JSON 现读：出生格是数据，不是常量（改地图/出生点不该改测试）
+	var level: Dictionary = ConfigLoader.read_json("res://data/battles/fairy_village_01.json")
+	var alyosha_cell: Vector2i = Vector2i(-1, -1)
+	for unit: Dictionary in level.get("units", []):
+		if str(unit.get("config", "")) == "alyosha":
+			var cell: Array = unit.get("cell", [])
+			alyosha_cell = Vector2i(int(cell[0]), int(cell[1]))
+	_check("阿廖莎出生格取自关卡数据（%s）" % str(alyosha_cell), builder.cell_of("alyosha") == alyosha_cell)
 	_check("默认武器取自关卡数据", builder.default_weapon_of("alyosha") == "sniper_01")
 
 	var party: Array = builder.build_party()
 	_check("组装出 2 人队伍", party.size() == 2)
-	_check("队伍带 config/武器/格", party[0]["config"] == "alyosha" and party[0]["main_weapon"] == "sniper_01" and party[0]["cell"] == Vector2i(22, 44))
+	_check("队伍带 config/武器/格", party[0]["config"] == "alyosha" and party[0]["main_weapon"] == "sniper_01" and party[0]["cell"] == alyosha_cell)
 	_check("可以出击", builder.can_launch())
 
 	var custom: Array = builder.build_party({"vodyanitsa": "bow_01"})
