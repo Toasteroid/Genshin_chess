@@ -1,3 +1,20 @@
+# DECISIONS.md — 当前有效决策摘要
+
+> 更新时间：2026-11-28。下方历史 A-01~A-124 保留；施工以本摘要 + 代码/测试为准。
+
+## 当前有效
+
+- **单文件**是关卡唯一交付：地图字段 + `grid_size/units/waves` + props/tints/door_rotations；
+- `schema_version=2`；未登记素材导出/加载失败，禁止静默 OPEN；
+- 家具 footprint/kind 进 `GridState`；门状态唯一所有者是 `GridState`；栅栏/墙复用四邻自动变体；
+- 半掩体只认 4 邻；门 0 AP、8 邻、不结束回合；出生点被家具/墙占用加载报错；
+- 波次：start/wave_cleared/turn；8 邻逐圈找格；失败不 mark；生成单位走 `BattleScenario.spawn_unit` + `add_unit_late`；
+- 栅栏 4×4 方向表（用户确认）：E+S=mask6=r2c2；同组统一裁切，不逐格独立居中；
+- 武器 `reap` 50% 伤害回血、`growth` 击杀 +1/上限5；
+- P0-5 前不把妖精村标成可玩。
+
+---
+
 # DECISIONS.md — 已定结论清单
 
 > **快照：2026-11-23 21:58 · 本文档位于 `doc/20261123_2158/`** · 上一轮快照 `doc/20261122_1915/`

@@ -1,3 +1,23 @@
+# ARCHITECTURE.md — 当前模块边界
+
+> 更新时间：2026-11-28；本快照路径 `doc/20261127_2340/`。
+> 下方为历史详细架构；当前新增模块/资产以本节为准。
+
+## 当前依赖方向
+
+```
+ui → core → systems/* → shared
+```
+
+- `core/systems` 不引用 `scripts/ui/`；
+- 跨系统信号/EventBus，不新增 Autoload；
+- 状态所有者：`GridState`（格/占位/门）、`UnitState`（HP/AP/Hediff）、`BattleSession`（回合/事件）；
+- `WaveDirector`（systems/campaign）纯状态机；`WaveSpawner`（ui/battle 适配器）负责找格/装配/登记；
+- 地图数据：`MapData`（systems/map）只解析；`MapLoader`（core）语义/占格；`MapView`（ui）只画；
+- 编辑器 JS/烘焙脚本在 `game/tools`，不进游戏包。
+
+---
+
 # ARCHITECTURE.md — 模块边界与依赖方向
 
 > **快照：2026-11-24 22:55 · 本文档位于 `doc/20261124_2255/`** · 上一轮快照 `doc/20261123_2158/`
