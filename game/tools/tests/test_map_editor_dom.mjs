@@ -778,6 +778,18 @@ const fenceAuto = await evaluate([
 check('栅栏四邻自动连接（' + JSON.stringify(fenceAuto) + '）',
   fenceAuto.a && fenceAuto.a !== fenceAuto.b && fenceAuto.b !== fenceAuto.c);
 
+const fenceCorner = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor; ed.setTab("fence"); var item = ed.TABS.find(function(t){return t.id==="fence";}).items[0];',
+  '  ed.setToolByName("erase"); for (var y=40;y<=42;y++) for (var x=50;x<=52;x++) ed.paintCells(x,y);',
+  '  ed.setToolByName("paint"); ed.setActiveItem(item.id);',
+  '  ed.paintCells(50,40); ed.paintCells(51,40); ed.paintCells(50,41);',
+  '  var it=ed.getWallItem(50,40);',
+  '  return { mask: ed.getWallMask(50,40), id: it?it.id.split("/").pop():null, right:ed.getWallMask(51,40), down:ed.getWallMask(50,41) };',
+  '})()',
+].join('\n'));
+check('栅栏 E+S 角连接（' + JSON.stringify(fenceCorner) + '）', fenceCorner.mask === 6);
+
 const fenceCanvasShot = await send('Page.captureScreenshot', { format: 'png' });
 if (fenceCanvasShot.result && fenceCanvasShot.result.data) {
   fs.writeFileSync('D:\\Genshin_chess\\_fence_canvas.png', Buffer.from(fenceCanvasShot.result.data, 'base64'));
