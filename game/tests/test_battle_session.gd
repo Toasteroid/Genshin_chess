@@ -153,7 +153,7 @@ func _test_attack_and_turn_advance() -> void:
 
 	_check("敌人受到了伤害（HP < 40）", e1.get_hp() < 40)
 	_check("A 的 AP 已耗尽", a.get_ap() == 0)
-	_check("弹药已消耗", weapon.ammo == weapon.ammo_cap - 1)
+	_check("弹药已消耗", weapon.ammo == weapon.definition.ammo_cap - 1)
 	# R-10：弓带连击特效、且弹匣还有子弹 -> 打中后欠一次免费射击，**回合不结束**
 	_check("A 欠一次连击", a.has_combo_shot())
 	_check("有欠账时回合不结束（仍在等 A 行动）", session.current_unit().unit_id == 1)
@@ -241,7 +241,7 @@ func _test_overwatch_interrupt() -> void:
 	_check("A 已进入监视状态", a.is_on_overwatch())
 	_check("A 的 AP 已耗尽", a.get_ap() == 0)
 	_check("轮到敌方 E1", session.current_unit().unit_id == 3)
-	_check("A 的监视并非在拦路之前的空档", bow.ammo == bow.ammo_cap)
+	_check("A 的监视并非在拦路之前的空档", bow.ammo == bow.definition.ammo_cap)
 
 	# E1 朝 A 移动，进入射程 -> 触发监视
 	var path: Array[Vector2i] = [Vector2i(10, 5), Vector2i(8, 5), Vector2i(6, 5)]
@@ -255,7 +255,7 @@ func _test_overwatch_interrupt() -> void:
 	session.advance()
 
 	_check("监视在敌方回合内触发了开火（监视状态已清除）", not a.is_on_overwatch())
-	_check("监视开火消耗了弹药：剩余 %d" % bow.ammo, bow.ammo == bow.ammo_cap - 1)
+	_check("监视开火消耗了弹药：剩余 %d" % bow.ammo, bow.ammo == bow.definition.ammo_cap - 1)
 	_check("弹药与 AP 是两套资源，A 的 AP 仍未回涨", a.get_ap() == 0)
 	print("    [监视] 敌人剩余 HP = %d，位置 = %s" % [e1.get_hp(), str(grid.get_cell_of(3))])
 

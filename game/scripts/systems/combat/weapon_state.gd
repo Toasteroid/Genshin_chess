@@ -8,6 +8,8 @@ extends RefCounted
 
 var definition: WeaponDefinition
 var ammo: int = 0
+## growth 特效累计的攻击加成（只影响这把武器实例）
+var growth_bonus: float = 0.0
 
 
 func _init(p_definition: WeaponDefinition = null) -> void:
@@ -46,6 +48,14 @@ func needs_reload() -> bool:
 
 
 ## 扣弹，返回实际扣除数。
+func grown_attack() -> float:
+	return float(definition.attack if definition != null else 0.0) + growth_bonus
+
+
+func grow_attack(amount: float, max_bonus: float) -> void:
+	growth_bonus = minf(max_bonus, growth_bonus + maxf(0.0, amount))
+
+
 func spend(count: int) -> int:
 	if has_infinite_ammo() or count <= 0:
 		return 0

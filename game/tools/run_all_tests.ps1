@@ -30,11 +30,15 @@ foreach ($t in $tests) {
     $suites += 1
     $outFile = Join-Path $env:TEMP ('suite_' + $t + '.log')
     $out = if (Test-Path $outFile) { [System.IO.File]::ReadAllText($outFile) } else { '' }
-    $line = ($out -split "`n" | Where-Object { $_ -match '^检查' } | Select-Object -Last 1)
-    if ($line -match '检查 (\d+) 项') { $total += [int]$Matches[1] }
+    # 不依赖中文源码编码：取最后一行「数字 ... 数字」汇总，再解析两项
+    $line = ($out -split "`n" | Where-Object { $_ -match '\d+\s+\D+\s+\d+' } | Select-Object -Last 1)
+    $summary = [regex]::Match([string]$line, '(\d+)\s+\D+\s+(\d+)')
+    if ($summary.Success) { $total += [int]$summary.Groups[1].Value }
     $bad = ($out -split "`n" | Where-Object { $_ -match '\[FAIL\]|Parse Error|SCRIPT ERROR' })
     if ($bad) { $fails += ($t + ': ' + ($bad -join ' | ')) }
-    if (-not ($line -match '失败 0 项')) { $fails += ($t + ': NOT GREEN -> ' + $line) }
+    if (-not ($summary.Success -and [int]$summary.Groups[2].Value -eq 0)) {
+        $fails += ($t + ': NOT GREEN -> ' + $line)
+    }
 }
 "SUITES=$suites TOTAL=$total FAILSUITES=$($fails.Count) WALL=$([math]::Round($sw.Elapsed.TotalSeconds,1))s"
 $fails

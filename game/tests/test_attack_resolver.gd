@@ -105,14 +105,14 @@ func _test_weapon_state() -> void:
 	_check("弓 不需要换弹", not bow.needs_reload())
 
 	_check("打 1 发实际扣 1", bow.spend(1) == 1)
-	_check("剩余 cap-1", bow.ammo == bow.ammo_cap - 1)
+	_check("剩余 cap-1", bow.ammo == bow.definition.ammo_cap - 1)
 	_check("此时需要换弹", bow.needs_reload())
 
 	_check("换弹成功", bow.reload())
-	_check("换弹后 = cap", bow.ammo == bow.ammo_cap)
+	_check("换弹后 = cap", bow.ammo == bow.definition.ammo_cap)
 	_check("满弹时换弹返回 false", not bow.reload())
 
-	bow.spend(bow.ammo_cap)
+	bow.spend(bow.definition.ammo_cap)
 	_check("空弹", bow.is_empty())
 	_check("空弹不能开火", not bow.can_fire())
 	_check("空弹可用发数 0", bow.available_shots() == 0)
@@ -205,7 +205,7 @@ func _test_burst_spends_three_bullets() -> void:
 	)
 	_check("三连发打出 3 段", result.shots.size() == 3)
 	_check("三连发消耗 3 发弹药", result.ammo_spent == 3)
-	_check("弹匣 cap -> cap-3", rifle.ammo == rifle.ammo_cap - 3)
+	_check("弹匣 cap -> cap-3", rifle.ammo == rifle.definition.ammo_cap - 3)
 	_check("三段各自独立记录命中", result.shots.size() == 3 and result.shots[2].index == 2)
 
 	# 同一 RNG 序列可复现
@@ -486,7 +486,7 @@ func _test_end_to_end() -> void:
 	# 状态一致性
 	_check("A 的 HP 未超过上限", a.get_hp() <= a.get_max_hp())
 	_check("B 的 HP 未低于 0", b.get_hp() >= 0)
-	_check("A 的弹药正确扣减", rifle.ammo == rifle.ammo_cap - 3)
+	_check("A 的弹药正确扣减", rifle.ammo == rifle.definition.ammo_cap - 3)
 
 	# 存档往返后依然打得出一致的结果
 	var saved: Dictionary = rng.to_dict()

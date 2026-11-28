@@ -166,6 +166,7 @@ func _initialize() -> void:
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	OS.delay_msec(80)
 	quit(1 if _failures > 0 else 0)
 
 

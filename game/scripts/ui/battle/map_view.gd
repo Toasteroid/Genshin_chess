@@ -205,7 +205,11 @@ func _stamp_props() -> bool:
 			var sprite: Sprite2D = Sprite2D.new()
 			sprite.texture = texture
 			sprite.centered = true
-			sprite.position = Vector2((x + col + 0.5) * CELL, (y + row + 0.5) * CELL)
+			# 整图家具（160×160 等）按 footprint 中心落位；32 切片仍按格落位
+			var whole: bool = texture.get_width() > CELL or texture.get_height() > CELL
+			var center_x: float = (x + float(entry.get("w", 1)) / 2.0) * CELL if whole else (x + col + 0.5) * CELL
+			var center_y: float = (y + float(entry.get("h", 1)) / 2.0) * CELL if whole else (y + row + 0.5) * CELL
+			sprite.position = Vector2(center_x, center_y)
 			root.add_child(sprite)
 			if not tint_text.is_empty() and Color.html_is_valid(tint_text):
 				var overlay: Sprite2D = Sprite2D.new()

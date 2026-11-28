@@ -51,6 +51,8 @@ class VolleyResult extends RefCounted:
 	var defender_downed: bool = false
 	var defender_died: bool = false
 	var combo_available: bool = false
+	## reap 特效本次实际治疗量
+	var reap_heal: int = 0
 	var rejected_reason: String = ""
 	## 本次结算用的判定链（诊断 / 日志用，便于解释「为什么没掉血」）
 	var chain: VolleyChain = null
@@ -215,6 +217,14 @@ static func resolve_volley(
 
 	# ---- 受伤事件（整次开火至多一次）
 	result.defender_damaged = result.total_hp_damage > 0
+	if definition.has_effect("reap") and result.total_hp_damage > 0:
+		var ratio: float = definition.effect_value("reap", "heal_ratio", 0.0)
+		result.reap_heal = attacker.heal(int(floor(result.total_hp_damage * ratio)))
+	if definition.has_effect("growth") and result.defender_died:
+		weapon.grow_attack(
+			definition.effect_value("growth", "amount", 0.0),
+			definition.effect_value("growth", "max", 0.0)
+		)
 
 	# ---- 连击：任一发命中即授予一次免费射击（不循环，由 allow_combo 控制）
 	result.combo_available = (
@@ -390,7 +400,7 @@ static func _prepare(
 	)
 	chain.defense_dim = defense_dim
 	chain.damage_per_hit = CombatDamage.final_damage(
-		definition.attack,
+		weapon.grown_attack(),
 		damage_multiplier,
 		damage_flat,
 		defense_dim,
