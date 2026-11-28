@@ -32,5 +32,7 @@ for path in sorted(glob.glob(os.path.join(SRC, '*.png'))):
                 cell.thumbnail((32, 32), Image.Resampling.LANCZOS)
                 canvas = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
                 canvas.alpha_composite(cell, ((32 - cell.width) // 2, (32 - cell.height) // 2))
+            # 去掉 1px 外轮廓再铺满：相邻格的黑边不会叠成一条缝
+            canvas = canvas.crop((1, 1, 31, 31)).resize((32, 32), Image.Resampling.LANCZOS)
             canvas.save(os.path.join(outdir, 'r%dc%d.png' % (row, col)))
     print(series, 'cut', cw, ch)
