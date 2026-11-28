@@ -185,6 +185,16 @@ func _ready() -> void:
 	hud.build_all(_on_skill_pressed, _on_undo_pressed)
 	_adopt_hud()
 
+	# 关卡入口：level_id 先解析出关卡文件，再补上它引用的地图
+	# （生产走 BattleRequest 带 map_path；只有 level_id 时也能进，避免误用内置小 TileMapLayer）
+	if not level_id.is_empty():
+		scenario_path = "res://data/battles/%s.json" % level_id
+		if map_path.is_empty():
+			var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
+			var level_map: String = str(level_data.get("map", ""))
+			if not level_map.is_empty():
+				map_path = level_map
+
 	# ① 棋盘：有 map_path 走大地图；否则读内置 TileMapLayer（旧路径不变）
 	if not map_path.is_empty():
 		grid = _build_bigmap_grid()
@@ -203,9 +213,7 @@ func _ready() -> void:
 	balance = CombatBalance.load_from()
 	var registry: WeaponRegistry = WeaponRegistry.new()
 	registry.load_all()
-	# 关卡入口：给了 level_id 就按约定路径解析（唯一战斗场景 × 关卡数据 = 一个关卡）
-	if not level_id.is_empty():
-		scenario_path = "res://data/battles/%s.json" % level_id
+	# 关卡路径在 _ready 前段已按 level_id 解析好（含关卡引用的地图）
 	scenario = BattleScenario.from_json(scenario_path, balance, registry)
 	if scenario == null or scenario.has_errors():
 		push_error("BattleScene: 部队装配失败 %s" % str(scenario.errors if scenario != null else "null"))
@@ -216,9 +224,23 @@ func _ready() -> void:
 		return
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
-	if wave_spawner != null:
-		wave_spawner.bind_session(session)
-		wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
+	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
+	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
+	var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
+	var level_waves: Array = level_data.get("waves", []) if level_data.get("waves", []) is Array else []
+	if not level_waves.is_empty():
+		wave_director = WaveDirector.new()
+		if wave_director.setup_from_waves(level_waves):
+			wave_spawner = WaveSpawner.new()
+			if wave_spawner.setup(wave_director, scenario, grid, session):
+				wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
+				wave_spawner.start()
+				# 还有波没入场 → 不能因为「场上没敌人」判胜
+				session.set_pending_spawns(wave_director.remaining_wave_count())
+			else:
+				push_error("BattleScene: 波次适配器装配失败 %s" % str(wave_spawner.errors))
+		else:
+			push_error("BattleScene: 波次配置非法 %s" % str(wave_director.errors))
 
 	# ③ 行动来源：我方由玩家点，敌方由 AI
 	player_source = PlayerActionSource.new()
@@ -430,6 +452,8 @@ func _notify_flow_started() -> void:
 
 ## 波次单位生成后刷新单位视图与棋盘
 func _on_wave_units_changed() -> void:
+	if session != null and wave_director != null:
+		session.set_pending_spawns(wave_director.remaining_wave_count())
 	if unit_views != null and scenario != null:
 		for unit: UnitState in scenario.units:
 			unit_views.spawn_unit(unit)
@@ -442,6 +466,7 @@ func _process(_delta: float) -> void:
 	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」
 	if wave_spawner != null and driver != null and not driver.is_running() and session != null:
 		wave_spawner.tick(session.round_number())
+		session.set_pending_spawns(wave_director.remaining_wave_count())
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:

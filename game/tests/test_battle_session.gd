@@ -292,6 +292,20 @@ func _test_victory() -> void:
 	_check("事件流含 DIED", kinds.has("DIED"))
 	_check("事件流含 BATTLE_OVER", kinds.has("BATTLE_OVER"))
 
+	# 波次待刷时不许判胜（妖精村第 1 波要等进入战斗流程，开局场上可能没有敌人）
+	var gated: Session = Session.new()
+	var p1: UnitState = _unit(1, UnitState.Side.PLAYER, 120.0, 60)
+	gated.setup(grid.duplicate_state(), [p1], _balance, Rng.new(777))
+	gated.set_pending_spawns(3)
+	gated.begin()
+	gated.advance()
+	_check("有 3 波待刷时：没有敌人也不判胜（state=%d）" % gated.state(), not gated.is_over())
+	gated.set_pending_spawns(0)
+	gated.advance()
+	_check("待刷清零且无敌人 → 判胜", gated.is_over() and gated.over_text() == "victory")
+	gated.set_pending_spawns(-5)
+	_check("待刷数被夹到 0（负数不生效）", gated.get_pending_spawns() == 0)
+
 
 # ---------------------------------------------------------------- 士气广播
 

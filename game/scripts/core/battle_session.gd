@@ -39,6 +39,8 @@ var _current_unit: UnitState = null
 var _unit_turn: UnitTurnAction = null
 var _over: bool = false
 var _over_text: String = ""
+## 尚未刷出的敌人数（波次系统上报）。>0 时不算胜利，见 _check_battle_over()
+var pending_spawns: int = 0
 var _modules: Array = []
 
 
@@ -272,9 +274,21 @@ func _start_new_round() -> void:
 	_phase = Phase.NEED_TURN_START
 
 
+## 还没入场的敌人数（波次待刷）。>0 时**不许判胜**：否则「开局没敌人」会立刻 victory。
+## 所有者是 BattleSession（胜负判定的唯一出口），由表现层按 WaveDirector.remaining_wave_count() 更新。
+func set_pending_spawns(count: int) -> void:
+	pending_spawns = maxi(0, count)
+
+
+func get_pending_spawns() -> int:
+	return pending_spawns
+
+
 func _check_battle_over() -> bool:
 	if _over:
 		return true
+	if pending_spawns > 0:
+		return false
 	if turn_manager.is_victory():
 		_over = true
 		_over_text = "victory"

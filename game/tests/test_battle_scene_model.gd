@@ -28,6 +28,7 @@ func _run() -> void:
 	_test_single_battle_scene()
 	_test_every_level_loads()
 	await _test_level_id_entry()
+	await _test_fairy_village_flow_start()
 	_finish()
 
 
@@ -110,6 +111,48 @@ func _test_level_id_entry() -> void:
 	_check("装配后停在我方回合",
 		scene.session.current_unit() != null and scene.session.current_unit().side == UnitState.Side.PLAYER)
 	scene.queue_free()
+
+
+# ---------------------------------------------------------------- ⑤ 妖精村：第 1 波在「进入战斗流程」后才刷
+## 用户 2026-11-28：敌人从地图左上角出发、第 1 波不是开局就刷，而是进入战斗流程（第一个我方回合）才入场。
+func _test_fairy_village_flow_start() -> void:
+	var packed: PackedScene = load(BATTTLE_DIR + "battle.tscn")
+	if packed == null:
+		_check("妖精村关卡场景可加载", false)
+		return
+	var scene = packed.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	scene.level_id = "fairy_village_01"
+	scene.auto_advance = false   # 手动驱动，才能看清「开局 → 进入战斗流程」两个阶段
+	get_root().add_child(scene)
+	await process_frame
+	await process_frame
+	_check("妖精村按 level_id 装配成功（%s）" % str(scene.scenario.errors if scene.scenario != null else "null"),
+		scene.scenario != null and not scene.scenario.has_errors())
+	var before: int = scene.session.units.size() if scene.session != null else -1
+	_check("开局只有我方 2 人、第 1 波还没刷（实际 %d）" % before, before == 2)
+	_check("战斗流程标记未开始", scene._flow_started == false)
+
+	await scene._advance_until_player_turn()
+	var after: int = scene.session.units.size() if scene.session != null else -1
+	_check("进入战斗流程后第 1 波入场（2 → %d，应为 8）" % after, after == 8)
+	_check("battle_flow_started 已触发", scene._flow_started == true)
+	var enemies: int = 0
+	for unit: UnitState in scene.session.units:
+		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
+			enemies += 1
+	_check("场上敌人 6 个（实际 %d）" % enemies, enemies == 6)
+	var corner_ok: bool = true
+	for unit: UnitState in scene.session.units:
+		if unit.side != UnitState.Side.ENEMY:
+			continue
+		var cell: Vector2i = scene.grid.get_cell_of(unit.unit_id)
+		if cell.x > 22 or cell.y > 16:
+			corner_ok = false
+	_check("敌人都在左上角集结地附近出生", corner_ok)
+	scene.queue_free()
+	await process_frame
 
 
 func _check(label: String, condition: bool) -> void:

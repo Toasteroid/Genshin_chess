@@ -218,8 +218,35 @@ func _initialize() -> void:
 			largest = maxi(largest, size)
 		_check("%s 最大连通块 ≥ 20 格（实际 %d）" % [key, largest], largest >= 20)
 
-	# ---- ④ 关卡出生点全部可站人 ----
+	# ---- ③.7 敌人集结地 → 玩家出生点必须走得通（敌人搬到左上角后最容易踩的坑） ----
 	var level: Dictionary = ConfigLoader.read_json(BATTLE)
+	var pathfinder: BattlePathfinder = BattlePathfinder.new()
+	pathfinder.setup(grid)
+	var player_cells: Array[Vector2i] = []
+	var enemy_cells: Array[Vector2i] = []
+	for unit: Dictionary in level.get("units", []):
+		if str(unit.get("side", "PLAYER")) == "PLAYER":
+			player_cells.append(_cell_of(unit))
+	for wave: Dictionary in level.get("waves", []):
+		for unit: Dictionary in wave.get("units", []):
+			enemy_cells.append(_cell_of(unit))
+	var unreachable: int = 0
+	if not player_cells.is_empty():
+		var anchor: Vector2i = player_cells[0]
+		for enemy_cell: Vector2i in enemy_cells:
+			if enemy_cell.x < 0 or anchor.x < 0:
+				continue
+			if not pathfinder.is_reachable(enemy_cell, anchor):
+				unreachable += 1
+	_check("敌人锚点都能走到玩家出生点（不可达 %d / %d）" % [unreachable, enemy_cells.size()], unreachable == 0)
+	var corner_enemies: int = 0
+	for enemy_cell: Vector2i in enemy_cells:
+		if enemy_cell.x <= 20 and enemy_cell.y <= 14:
+			corner_enemies += 1
+	_check("敌人锚点都在左上角集结地（x≤20 且 y≤14，实际 %d / %d）" % [corner_enemies, enemy_cells.size()],
+		corner_enemies == enemy_cells.size())
+
+	# ---- ④ 关卡出生点全部可站人 ----
 	var spawn_cells: Array[Vector2i] = []
 	for unit: Dictionary in level.get("units", []):
 		spawn_cells.append(_cell_of(unit))

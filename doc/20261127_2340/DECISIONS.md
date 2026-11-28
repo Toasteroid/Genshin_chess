@@ -10,6 +10,7 @@
 - 半掩体只认 4 邻；门 0 AP、8 邻、不结束回合；出生点被家具/墙占用加载报错；
 - 波次：**flow_start**/start/wave_cleared/turn；8 邻逐圈找格；失败不 mark；生成单位走 `BattleScenario.spawn_unit` + `add_unit_late`；
 - 妖精村第 1 波用 `flow_start`（进入战斗流程才入场），预留信号 `BattleScene.battle_flow_started`；敌人锚点在**地图左上角**集结空地；
+- 胜负判定入口唯一：`BattleSession._check_battle_over()`；**待刷波次 `pending_spawns > 0` 时不判胜**（由场景按 `WaveDirector.remaining_wave_count()` 上报）；
 - 栅栏 4×4 方向表（用户确认）：E+S=mask6=r2c2；同组统一裁切，不逐格独立居中；
 - 武器 `reap` 50% 伤害回血、`growth` 击杀 +1/上限5；
 - P0-5 前不把妖精村标成可玩。

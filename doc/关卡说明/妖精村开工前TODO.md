@@ -20,6 +20,9 @@
 - [x] 出生点随新地图改写：玩家 (48,45)(51,45)（西门内侧木板路）；三波敌人锚点全部在**地图左上角**集结空地（x 3..20 / y 3..14，生成器会清掉这块的树）；
 - [x] **第 1 波触发改为 `flow_start`**（进入战斗流程才刷，不是开局刷）：`WaveDirector.mark_flow_started()` + `WaveSpawner.notify_flow_started()`，
       由 `BattlePresenter.begin_player_turn` 在第一个我方回合调 `BattleScene._notify_flow_started()`；同时预留信号 `battle_flow_started` 给后续剧本挂；
+- [x] **真实 BattleScene 接上波次系统**（此前只在数据级测试里装配过，场景里根本没创建 `WaveSpawner`）：关卡 `waves` → `WaveDirector` → `WaveSpawner`；
+- [x] **胜负判定不能被"场上暂时没敌人"骗掉**：`BattleSession.pending_spawns`（待刷波次）>0 时不判胜 —— 否则开局 0 敌人立刻 victory；
+- [x] 真实场景验收（`test_battle_scene_model` 30 项）：`level_id=fairy_village_01` 装配 115×90 大地图 → 开局 2 人且**第 1 波未刷** → 推进到第一个我方回合后 **8 人 / 场上敌人 6 个、都在左上角**；
 - [x] 地图守卫 `tests/test_village_map.gd`（22 项，含 MapView 真渲染 + 进攻区零结构；已做红证）。
 - [x] **编辑器出生点/敌人波次**（2026-11-28）：
   - 右侧「波次与出生点」面板：逐波显示我方/敌方人数 + 单位组成（线列军×3 …）、触发方式（开局 / 开场 / W1 清空后）；
