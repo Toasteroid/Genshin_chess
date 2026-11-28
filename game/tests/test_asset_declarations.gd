@@ -48,7 +48,7 @@ func _test_table_shape(table: Dictionary) -> void:
 	_eq("cell_px", int(table.get("cell_px", 0)), 32)
 	_eq("anchor", str(table.get("anchor", "")), "top_left")
 	var rules: Array = table.get("rules", [])
-	_eq("规则条数", rules.size(), 18)   # 12 + 水域三条 + 门 + 碎石 + 污渍（2026-11-27）
+	_eq("规则条数", rules.size(), 19)   # 12 + 水域三条 + 门 + 碎石 + 污渍（2026-11-27）
 	var ids: Array[String] = []
 	for rule: Variant in rules:
 		ids.append(str((rule as Dictionary).get("id", "")))

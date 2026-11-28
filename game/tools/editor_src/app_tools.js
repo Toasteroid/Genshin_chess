@@ -4,8 +4,10 @@
   const WALL_MASKS = { N: 1, E: 2, S: 4, W: 8 };
 
   function wallItemsOf(dir) {
-    const tab = TABS.find((item) => item.id === 'wall');
-    return tab ? tab.items.filter((item) => item.dir === dir) : [];
+    return TABS
+      .filter((tab) => tab.id === 'wall' || tab.id === 'fence')
+      .flatMap((tab) => tab.items)
+      .filter((item) => item.dir === dir);
   }
 
   function edgeMaskOf(data, width, height) {

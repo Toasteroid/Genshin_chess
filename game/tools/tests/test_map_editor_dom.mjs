@@ -60,7 +60,7 @@ async function evaluate(expression) {
 }
 
 await send('Runtime.enable');
-// 等编辑器初始化完成（322 张素材要建 Image，急不得）
+// 等编辑器初始化完成（498 张素材要建 Image，急不得）
 let ready = false;
 for (let i = 0; i < 30; i++) {
   await sleep(300);
@@ -74,15 +74,16 @@ await sleep(600);
 console.log('=== 编辑器真浏览器验收 ===');
 
 const state0 = await evaluate('window.__editor.state()');
-check('共 8 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 8);
-check('分类顺序为 地面 植被 树 碎石 墙 门 污渍 家具',
-  state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,门,污渍,家具');
-check('素材总数 322（实际 ' + state0.total + '）', state0.total === 322);
+check('共 9 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 9);
+check('分类顺序为 地面 植被 树 碎石 墙 门 栅栏 污渍 家具',
+  state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,门,栅栏,污渍,家具');
+check('素材总数 498（实际 ' + state0.total + '）', state0.total === 498);
 check('地面 35 件', state0.tabs[0].count === 35);
 check('墙 128 件（门已拆出）', state0.tabs[4].count === 128);
+check('栅栏 176 件', state0.tabs[6].count === 176);
 check('门 6 件', state0.tabs[5].count === 6);
-check('污渍 18 件', state0.tabs[6].count === 18);
-check('家具 77 件', state0.tabs[7].count === 77);
+check('污渍 18 件', state0.tabs[7].count === 18);
+check('家具 77 件', state0.tabs[8].count === 77);
 
 const switchTab = await evaluate('(window.__editor.setTab("tree"), document.querySelectorAll("#tabs button.on").length)');
 check('切换页签生效（选中 1 个）', switchTab === 1);

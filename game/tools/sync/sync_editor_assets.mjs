@@ -29,6 +29,7 @@ const TABS = [
   { id: 'tree', label: '树', hint: '64×64，逻辑只占 1 格，全身掩体', layer: 'trees' },
   { id: 'debris', label: '碎石', hint: '32×32 散落石块，可通行', layer: 'debris' },
   { id: 'wall', label: '墙', hint: '墙与掩体，不可通行或半掩体', layer: 'walls' },
+  { id: 'fence', label: '栅栏', hint: '4×4 组合图拆切；半身掩体、可通行', layer: 'walls' },
   { id: 'door', label: '门', hint: '门与门牌图标（装饰，不挡路）', layer: 'walls' },
   { id: 'filth', label: '污渍', hint: '血迹、油迹、碎石堆，贴在地表上的叠加层', layer: 'filth' },
 ];
@@ -97,6 +98,29 @@ for (const tab of TABS) {
     }
     return item;
   });
+  if (tab.id === 'fence') {
+    const fenceDir = path.join(gameDir, 'assets', 'ui', 'fence');
+    const items = [];
+    if (fs.existsSync(fenceDir)) {
+      for (const series of fs.readdirSync(fenceDir, { withFileTypes: true })) {
+        if (!series.isDirectory()) continue;
+        for (const name of fs.readdirSync(path.join(fenceDir, series.name))) {
+          if (!name.endsWith('.png')) continue;
+          items.push({
+            id: 'fence:' + series.name + '/' + name.replace(/\.png$/i, ''),
+            label: name.replace(/\.png$/i, ''),
+            dir: series.name,
+            layer: 'walls',
+            kind: 'PASSABLE_COVER',
+            w: 1, h: 1,
+            pieces: [{ file: 'assets/ui/fence/' + series.name + '/' + name, col: 0, row: 0 }],
+          });
+        }
+      }
+    }
+    tabs.push({ ...tab, items });
+    continue;
+  }
   if (tab.id === 'wall') {
     // 墙页签里 kind 为 OPEN 的 6 张是门与门牌图标 → 拆到「门」页签
     // 墙 = 非 OPEN 的 32×32 块；门 = 烘焙出来的 32×32 门图标（原始 64/128 大图不进编辑器）

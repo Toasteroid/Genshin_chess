@@ -145,6 +145,14 @@
       "_why": "散乱碎石：单格装饰，不挡路、不提供掩体。"
     },
     {
+      "id": "fence",
+      "match": "res://assets/ui/fence/*/*.png",
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "footprint": "single",
+      "_why": "栅栏：4×4组合图拆成32×32单格；半身掩体、可通行。"
+    },
+    {
       "id": "door_icons",
       "match": "res://assets/ui/wall/door_*.png",
       "category": "full_cover",
