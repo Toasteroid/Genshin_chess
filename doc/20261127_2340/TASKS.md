@@ -10,7 +10,8 @@
 | P0-1 单文件导出契约/校验 | schema_version=2；props w/h/rotated/kind；未登记素材导出失败 |
 | P0-2 家具 footprint / 门 / 半掩体 | GridState 唯一持有门；开门技能；半掩体只认 4 邻；出生点占用报错 |
 | 家具/门/墙语义校验 | MapLoader 逐 palette/家具 kind；缺声明拒绝加载 |
-| P0-3 波次核心 | WaveDirector → WaveSpawner → BattleScenario；start/cleared/turn；8 邻找格；真实 115×90 三波 6→7→3 |
+| P0-3 波次核心 | WaveDirector → WaveSpawner → BattleScenario；start/flow_start/cleared/turn；8 邻找格；真实 115×90 三波 6→7→3 |
+| P0-3 波次收口 | 波次 HUD（第 N/M 波 · 本波/全场剩敌）、三波自动衔接、全清判胜（待刷波不判胜）、失败双通道；真场景 6→7→3→victory 验收 |
 | 新家具 | 31 件整图烘焙、四向变体、多格占格、可染色标记；Godot 整图中心落位 |
 | 新武器/子弹 | 11 武器 + 4 子弹 32×32；索引；reap/growth 基础结算 |
 | 栅栏 | 11 组 × 16 变体；半身掩体；自动/幽灵连接；系列折叠；方向表显式查表 |
@@ -20,7 +21,7 @@
 
 | 任务 | 剩余 |
 |---|---|
-| P0-3 波次收口 | 波次 HUD、胜负条件、真实 BattleScene 三波交互验收 |
+| P0-4 时间轴/脚本 | 见下方 TODO（等剧本字段确认） |
 
 ## TODO
 

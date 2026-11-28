@@ -234,7 +234,9 @@ func _ready() -> void:
 			wave_spawner = WaveSpawner.new()
 			if wave_spawner.setup(wave_director, scenario, grid, session):
 				wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
+				wave_spawner.on_failed = Callable(self, "_on_wave_failed")
 				wave_spawner.start()
+				_refresh_wave_hud()
 				# 还有波没入场 → 不能因为「场上没敌人」判胜
 				session.set_pending_spawns(wave_director.remaining_wave_count())
 			else:
@@ -448,12 +450,34 @@ func _notify_flow_started() -> void:
 	battle_flow_started.emit()
 	if wave_spawner != null and session != null:
 		wave_spawner.notify_flow_started(session.round_number())
+		_refresh_wave_hud()
 
 
 ## 波次单位生成后刷新单位视图与棋盘
+## 波次生成失败：控制台（Reject）+ HUD 双通道，波次不推进（A-39 / §11）
+func _on_wave_failed(message: String) -> void:
+	Reject.warn("波次", message)
+	_set_hud("[波次] " + message)
+
+
+## 波次 HUD：第 N / M 波 · 本波剩几个 · 全场剩几个（数据全部来自 director/spawner 的只读接口）
+func _refresh_wave_hud() -> void:
+	if hud == null or wave_director == null or session == null:
+		return
+	var current: int = wave_director.current_wave_id()
+	var total: int = wave_director.waves.size()
+	var in_wave: int = wave_spawner.alive_in_wave(current) if wave_spawner != null else 0
+	var total_alive: int = 0
+	for unit: UnitState in session.units:
+		if unit.side == UnitState.Side.ENEMY and not unit.is_dead() and not unit.is_retreating():
+			total_alive += 1
+	hud.set_wave_info(current, total, in_wave, total_alive)
+
+
 func _on_wave_units_changed() -> void:
 	if session != null and wave_director != null:
 		session.set_pending_spawns(wave_director.remaining_wave_count())
+	_refresh_wave_hud()
 	if unit_views != null and scenario != null:
 		for unit: UnitState in scenario.units:
 			unit_views.spawn_unit(unit)
@@ -467,6 +491,7 @@ func _process(_delta: float) -> void:
 	if wave_spawner != null and driver != null and not driver.is_running() and session != null:
 		wave_spawner.tick(session.round_number())
 		session.set_pending_spawns(wave_director.remaining_wave_count())
+		_refresh_wave_hud()
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:

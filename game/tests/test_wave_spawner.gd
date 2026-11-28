@@ -73,8 +73,20 @@ func _initialize() -> void:
 	var spawner2: WaveSpawner = WaveSpawner.new()
 	spawner2.setup(director2, scenario2, blocked)
 	spawner2.start()
+	var failure_messages: Array = []
+	spawner2.on_failed = func(message: String) -> void: failure_messages.append(message)
+	# 重新跑一遍（失败时不会 mark，可重试），这次挂上回调
+	spawner2.start()
 	_check("无空格时失败并记录", spawner2.errors.size() > 0)
 	_check("失败不 mark_spawned", not director2.spawned.has(1))
+	_check("失败回调交给场景做 HUD 双通道（%d 次：%s）" % [failure_messages.size(), str(failure_messages)],
+		failure_messages.size() >= 1 and str(failure_messages[0]).contains("波次 1 生成失败"))
+
+	# 本波存活数（波次 HUD 用）
+	var alive_first: int = spawner.alive_in_wave(1)
+	_check("本波存活数只统计活着的（第 1 波已阵亡 → %d）" % alive_first, alive_first == 0)
+	var alive_second: int = spawner.alive_in_wave(2)
+	_check("第 2 波存活 1（%d）" % alive_second, alive_second == 1)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

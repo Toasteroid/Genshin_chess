@@ -9,6 +9,8 @@ var grid: GridState = null
 var session: BattleSession = null
 var errors: Array[String] = []
 var on_units_changed: Callable = Callable()
+## 生成失败回调 (message: String) -> void：场景用它做「控制台 + HUD」双通道，绝不静默
+var on_failed: Callable = Callable()
 ## wave_id -> Array[int]（本波已生成单位 id）
 var _wave_units: Dictionary = {}
 
@@ -57,6 +59,19 @@ func tick(current_turn: int = 1) -> void:
 		if not alive:
 			director.notify_wave_cleared(wave_id)
 	director.drain_ready(current_turn)
+
+
+## 某波还活着几个（波次 HUD 用；不参与任何判定）。
+func alive_in_wave(wave_id: int) -> int:
+	var ids: Array = _wave_units.get(wave_id, [])
+	if ids.is_empty() or scenario == null:
+		return 0
+	var alive: int = 0
+	for unit_id: int in ids:
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		if unit != null and not unit.is_dead() and not unit.is_retreating():
+			alive += 1
+	return alive
 
 
 ## 8 邻域一圈一圈向外找空格；找不到返回 (-1,-1)。
@@ -120,3 +135,5 @@ func _fail(wave_id: int, reason: String) -> void:
 	var message: String = "波次 %d 生成失败：%s" % [wave_id, reason]
 	errors.append(message)
 	push_error("WaveSpawner: " + message)
+	if on_failed.is_valid():
+		on_failed.call(message)

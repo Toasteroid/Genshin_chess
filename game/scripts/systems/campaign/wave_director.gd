@@ -113,6 +113,16 @@ func is_finished() -> bool:
 	return true
 
 
+## 当前波次 = 已刷出的最大波次 id（还没刷过返回 0）。只读，供波次 HUD 用。
+func current_wave_id() -> int:
+	var current: int = 0
+	for wave: Dictionary in waves:
+		var wave_id: int = int(wave.get("id", 0))
+		if spawned.has(wave_id):
+			current = maxi(current, wave_id)
+	return current
+
+
 func remaining_wave_count() -> int:
 	var count: int = 0
 	for wave: Dictionary in waves:

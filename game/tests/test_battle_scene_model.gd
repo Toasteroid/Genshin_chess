@@ -151,8 +151,61 @@ func _test_fairy_village_flow_start() -> void:
 		if cell.x > 22 or cell.y > 16:
 			corner_ok = false
 	_check("敌人都在左上角集结地附近出生", corner_ok)
+
+	# ---- 波次 HUD ----
+	var bar: BattleWaveBar = scene.hud.wave_bar if scene.hud != null else null
+	_check("场景里有波次 HUD", bar != null)
+	if bar != null:
+		_check("HUD 显示第 1 / 3 波（实际「%s」）" % bar.text(), bar.text() == "第 1 / 3 波")
+		_check("HUD 显示本波 6 人 / 全场 6 人（实际「%s」）" % bar.sub_text(),
+			"本波 6 人" in bar.sub_text() and "全场 6 人" in bar.sub_text())
+
+	# ---- 三波闭环：全灭 → 下一波 → 全灭 → 第三波 → 全灭 → 胜利 ----
+	var wave_expect: Array = [
+		[2, 7, "第 2 / 3 波"],
+		[3, 3, "第 3 / 3 波"],
+	]
+	for step: Array in wave_expect:
+		_kill_enemies(scene)
+		for _i: int in 4:
+			await process_frame
+		var wave_id: int = int(step[0])
+		var expect_count: int = int(step[1])
+		var label: String = str(step[2])
+		var spawned_ids: Array = scene.wave_director.spawned
+		_check("第 %d 波自动入场（spawned=%s）" % [wave_id, str(spawned_ids)], spawned_ids.has(wave_id))
+		if bar != null:
+			_check("HUD 切到「%s」（实际「%s」）" % [label, bar.text()], bar.text() == label)
+			_check("第 %d 波本波 %d 人（实际「%s」）" % [wave_id, expect_count, bar.sub_text()],
+				("本波 %d 人" % expect_count) in bar.sub_text())
+
+	_kill_enemies(scene)
+	for _i: int in 4:
+		await process_frame
+	await scene._advance_until_player_turn()
+	_check("三波全清后判胜（%s，pending=%d）" % [scene.session.over_text(), scene.session.get_pending_spawns()],
+		scene.session.is_over() and scene.session.over_text() == "victory")
+	_check("胜利时没有待刷波次（%d）" % scene.session.get_pending_spawns(),
+		scene.session.get_pending_spawns() == 0)
+	var banner_visible: bool = scene.hud.turn_banner != null and scene.hud.turn_banner.visible
+	_check("胜利横幅可见（玩家看得见结果）", banner_visible)
+
+	# ---- 刷怪失败：控制台（Reject）+ HUD 双通道，不许静默 ----
+	Reject.clear()
+	scene._on_wave_failed("测试：波次 9 生成失败")
+	_check("刷怪失败写进 Reject 日志（%s）" % str(Reject.recent()), Reject.contains("波次"))
+	_check("刷怪失败同时写 HUD（%s）" % str(scene.hud_label.text if scene.hud_label != null else ""),
+		scene.hud_label != null and "[波次]" in str(scene.hud_label.text))
+
 	scene.queue_free()
 	await process_frame
+
+
+## 把当前场上所有敌方单位打死（不经过战斗事件，测试用最小操作）
+func _kill_enemies(scene) -> void:
+	for unit: UnitState in scene.session.units:
+		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
+			unit.apply_damage(99999.0)
 
 
 func _check(label: String, condition: bool) -> void:

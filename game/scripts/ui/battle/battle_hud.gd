@@ -32,6 +32,7 @@ var info_panel: BattleInfoPanel = null
 var turn_order_bar: TurnOrderBar = null
 var turn_banner: BattleTurnBanner = null
 var skill_bar: SkillBar = null
+var wave_bar: BattleWaveBar = null
 var undo_button: BattleUndoButton = null
 var fx: BattleFx = null
 ## 右侧信息栏的显示开关（大地图正式副本 5.2：默认隐藏，右侧贴边 INFO 三角按钮切换）
@@ -57,6 +58,7 @@ func setup(p_host: Node, p_session: BattleSession, p_scenario: BattleScenario,
 ## 建全部 HUD 部件。两个回调由场景提供（技能按钮 / 悔棋按钮的点击）。
 func build_all(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
 	_build_top_bar()
+	_build_wave_bar()
 	_build_info_panel()
 	_build_fx()
 	_build_turn_order_bar()
@@ -97,6 +99,31 @@ func _build_top_bar() -> void:
 
 
 ## 回合/阶段横幅：全屏一层 Control（不吃鼠标），居中偏上画一条带子。
+## 波次条：右上角、TopBar 之下（不挡技能栏/信息栏/行动轴）。
+func _build_wave_bar() -> void:
+	# BattleHUD 是 CanvasLayer（不是 Control）：Control 子节点在它下面仍按视口锚点定位
+	var hud_root: Node = host.get_node_or_null(^"BattleHUD")
+	if hud_root == null:
+		return
+	wave_bar = BattleWaveBar.new()
+	wave_bar.name = "WaveBar"
+	wave_bar.anchor_left = 1.0
+	wave_bar.anchor_right = 1.0
+	wave_bar.offset_left = -268.0
+	wave_bar.offset_top = 126.0
+	wave_bar.offset_right = -16.0
+	wave_bar.offset_bottom = 186.0
+	wave_bar.visible = false
+	hud_root.add_child(wave_bar)
+
+
+## 波次信息（由场景推入）：第 N / M 波、本波剩余、全场剩余。返回是否变化。
+func set_wave_info(current: int, total: int, in_wave: int, total_alive: int) -> bool:
+	if wave_bar == null:
+		return false
+	return wave_bar.set_info(current, total, in_wave, total_alive)
+
+
 func _build_turn_banner() -> void:
 	# BattleHUD 是 CanvasLayer（不是 Control），所以按 Node 取
 	var hud: Node = host.get_node_or_null(^"BattleHUD")
