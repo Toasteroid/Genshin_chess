@@ -21,7 +21,7 @@
     background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; cursor: grab; }
   .card:hover { border-color: var(--accent); }
   .card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .card canvas { background: #0d1015; border-radius: 4px; image-rendering: pixelated; flex: none; }
+  .card canvas { background: transparent; border-radius: 4px; image-rendering: pixelated; flex: none; }
   .card .meta { min-width: 0; }
   .card .name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .size { font-size: 10.5px; color: var(--muted); }

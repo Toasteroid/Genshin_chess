@@ -714,10 +714,15 @@
       const img = imageOf(piece.file);
       const px = piece.col * CELL * scale;
       const py = piece.row * CELL * scale;
-      if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+      // 整图家具（160×160 等）不能挤进一个 32 格；按图片原始大小绘制
+      const iw = (img.complete && img.naturalWidth) ? img.naturalWidth : CELL;
+      const ih = (img.complete && img.naturalHeight) ? img.naturalHeight : CELL;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      if (img.complete) pctx.drawImage(img, px, py, dw, dh);
       else img.addEventListener('load', () => {
         pctx.imageSmoothingEnabled = false;
-        pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+        pctx.drawImage(img, px, py, img.naturalWidth * scale, img.naturalHeight * scale);
       }, { once: true });
     }
     const meta = document.createElement('div');

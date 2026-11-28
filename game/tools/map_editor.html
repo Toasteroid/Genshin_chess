@@ -27,7 +27,7 @@
     background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; cursor: grab; }
   .card:hover { border-color: var(--accent); }
   .card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .card canvas { background: #0d1015; border-radius: 4px; image-rendering: pixelated; flex: none; }
+  .card canvas { background: transparent; border-radius: 4px; image-rendering: pixelated; flex: none; }
   .card .meta { min-width: 0; }
   .card .name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .size { font-size: 10.5px; color: var(--muted); }
@@ -13719,10 +13719,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       const img = imageOf(piece.file);
       const px = piece.col * CELL * scale;
       const py = piece.row * CELL * scale;
-      if (img.complete) pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+      // 整图家具（160×160 等）不能挤进一个 32 格；按图片原始大小绘制
+      const iw = (img.complete && img.naturalWidth) ? img.naturalWidth : CELL;
+      const ih = (img.complete && img.naturalHeight) ? img.naturalHeight : CELL;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      if (img.complete) pctx.drawImage(img, px, py, dw, dh);
       else img.addEventListener('load', () => {
         pctx.imageSmoothingEnabled = false;
-        pctx.drawImage(img, px, py, CELL * scale, CELL * scale);
+        pctx.drawImage(img, px, py, img.naturalWidth * scale, img.naturalHeight * scale);
       }, { once: true });
     }
     const meta = document.createElement('div');
