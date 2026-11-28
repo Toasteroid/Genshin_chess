@@ -111,6 +111,7 @@ for (const tab of TABS) {
             label: name.replace(/\.png$/i, ''),
             dir: series.name,
             layer: 'walls',
+            fence: true,
             kind: 'PASSABLE_COVER',
             w: 1, h: 1,
             pieces: [{ file: 'assets/ui/fence/' + series.name + '/' + name, col: 0, row: 0 }],

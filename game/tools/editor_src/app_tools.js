@@ -172,7 +172,8 @@
   }
 
   function autotileAround(cells) {
-    if (!wallAuto) return;
+    // 栅栏必须始终连接；墙保留用户开关
+    if (!wallAuto && !(activeItem && activeItem.fence)) return;
     const affected = new Set();
     for (const [x, y] of cells) {
       for (let dy = -1; dy <= 1; dy++) {
@@ -761,7 +762,7 @@
       return;
     }
     // 墙：同系列（同 dir）合并成一个分类，默认收起；点分类直接拿第一块墙，三角展开全量
-    if (activeTab === 'wall') {
+    if (activeTab === 'wall' || activeTab === 'fence') {
       const groups = new Map();
       for (const item of items) {
         if (!groups.has(item.dir)) groups.set(item.dir, []);
@@ -806,7 +807,7 @@
           const center = screenToCell(canvas.width / 2, canvas.height / 2);
           mouseCell = center;
           ghostCell = center;
-          say('已选墙系列 ' + dir + '：幽灵墙跟随鼠标，点三角展开 16 个变体');
+          say((activeTab === 'fence' ? '已选栅栏系列 ' : '已选墙系列 ') + dir + '：幽灵跟随鼠标，点三角展开 16 个变体');
           draw();
         });
         series.appendChild(head);

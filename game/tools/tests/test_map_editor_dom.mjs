@@ -749,6 +749,39 @@ check('墙自动连接：三点各自选了不同变体（' + JSON.stringify(wal
 check('墙自动连接：拐角/端点符合四邻 mask（期望 r3c2 / r0c0 / r3c1）',
   wallVariants.a === 'r3c2.png' && wallVariants.b === 'r0c0.png' && wallVariants.c === 'r3c1.png');
 
+
+// 栅栏：页面按系列折叠
+const fenceFold = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor; ed.setTab("fence");',
+  '  var bodies = Array.prototype.map.call(document.querySelectorAll("#list .series-items"), function (b) { return getComputedStyle(b).display; });',
+'  return { series: document.querySelectorAll("#list .series").length, visible: bodies.filter(function (d) { return d !== "none"; }).length };',
+  '})()',
+].join('\n'));
+check('栅栏按 11 个系列折叠（' + JSON.stringify(fenceFold) + '）',
+  fenceFold.series === 11 && fenceFold.visible === 0);
+
+// 栅栏：复用墙的四邻自动连接
+const fenceAuto = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("fence");',
+  '  var items = ed.TABS.find(function (t) { return t.id === "fence"; }).items;',
+  '  var dir = items[0].dir;',
+  '  for (var x = 50; x <= 52; x++) { ed.setToolByName("erase"); ed.paintCells(x, 40); }',
+  '  ed.setToolByName("paint"); ed.setActiveItem(items[0].id);',
+  '  ed.paintCells(50, 40); ed.paintCells(51, 40); ed.paintCells(52, 40);',
+  '  function id(x) { var it = ed.getWallItem(x, 40); return it ? it.id.split("/").pop() : null; }',
+  '  return { dir: dir, a: id(50), b: id(51), c: id(52) };',
+  '})()',
+].join('\n'));
+check('栅栏四邻自动连接（' + JSON.stringify(fenceAuto) + '）',
+  fenceAuto.a && fenceAuto.a !== fenceAuto.b && fenceAuto.b !== fenceAuto.c);
+
+const fenceCanvasShot = await send('Page.captureScreenshot', { format: 'png' });
+if (fenceCanvasShot.result && fenceCanvasShot.result.data) {
+  fs.writeFileSync('D:\\Genshin_chess\\_fence_canvas.png', Buffer.from(fenceCanvasShot.result.data, 'base64'));
+}
 // 回归：先点墙，再点颜色，拉出来的墙必须带染色（不能因为「启用染色」没勾而变白）
 const wallTintOrder = await evaluate([
   '(function () {',
