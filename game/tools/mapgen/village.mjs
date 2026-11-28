@@ -374,7 +374,7 @@ export function buildVillage(spec) {
       }
       case 'storage': {
         // 整整齐齐的货堆：同排同种、紧贴排列，再按行列对齐
-        const cols = Math.max(1, Math.min(rw - 1, dense ? 4 : 3));
+        const cols = Math.max(1, Math.min(rw - 1, dense ? 6 : 3));
         const rows = Math.max(1, Math.min(rh - 1, dense ? 3 : 2));
         for (let ry = 0; ry < rows; ry += 1) {
           const crateId = ry % 2 === 0 ? 'furniture:crate_a' : 'furniture:crate_b';
