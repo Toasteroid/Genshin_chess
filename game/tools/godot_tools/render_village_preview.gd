@@ -47,6 +47,21 @@ func _initialize() -> void:
 				_blit_rotated(img, file, cx, cy)
 			else:
 				_blit(img, file, cx, cy, _px, _px)
+	# 染色（与 MapView 同口径：45% 透明度覆盖）—— 地形染色先画，墙面染色后画
+	for layer_key: String in ["terrain", "walls"]:
+		var layer_tints: Dictionary = data.tints.get(layer_key, {})
+		for key: Variant in layer_tints.keys():
+			var cell_index: int = int(str(key))
+			var hex: String = str(layer_tints[key])
+			if not Color.html_is_valid(hex):
+				continue
+			var tint: Color = Color.html(hex)
+			tint.a = 0.45
+			var chip: Image = Image.create(_px, _px, false, Image.FORMAT_RGBA8)
+			chip.fill(tint)
+			img.blend_rect(chip, Rect2i(Vector2i.ZERO, chip.get_size()),
+				Vector2i((cell_index % data.width) * _px, (cell_index / data.width) * _px))
+
 	for entry: Dictionary in data.props:
 		var ax: int = int(entry.get("x", 0))
 		var ay: int = int(entry.get("y", 0))

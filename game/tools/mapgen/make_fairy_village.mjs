@@ -110,7 +110,10 @@ const exported = {
     item: p.item, layer: p.layer, x: p.x, y: p.y, w: p.w, h: p.h,
     rotated: p.rotated, kind: p.kind, tint: p.tint, pieces: p.pieces,
   })),
-  tints: { walls: {}, terrain: {} },
+  tints: {
+    walls: Object.fromEntries([...village.tints.entries()].map(([i, c]) => [String(i), c])),
+    terrain: Object.fromEntries([...village.terrainTints.entries()].map(([i, c]) => [String(i), c])),
+  },
   door_rotations: Object.fromEntries([...village.doorRotations.entries()]),
 };
 
