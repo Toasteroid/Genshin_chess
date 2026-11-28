@@ -2,6 +2,13 @@
   // 变体图按 alpha 边缘自动建 mask -> item 映射，不依赖文件名约定。
   const WALL_GROUPS = new Map();   // dir -> {ready, items, maskToItem}
   const WALL_MASKS = { N: 1, E: 2, S: 4, W: 8 };
+  // 用户确认的栅栏 4×4 方向表（不是由行列公式猜）
+  const FENCE_MASK_LABELS = [
+    'r3c0', 'r3c1', 'r3c2', 'r3c3',
+    'r2c0', 'r2c1', 'r2c2', 'r2c3',
+    'r1c0', 'r1c1', 'r1c2', 'r1c3',
+    'r0c0', 'r0c1', 'r0c2', 'r0c3',
+  ];
 
   function wallItemsOf(dir) {
     return TABS
@@ -41,10 +48,19 @@
     const items = wallItemsOf(dir);
     const cache = { ready: false, items, maskToItem: new Map() };
     WALL_GROUPS.set(dir, cache);
-    // 优先用文件名约定；只有命名不齐（<16 个 mask）才退回 alpha 边缘分析
-    for (const item of items) {
-      const mask = wallMaskFromLabel(item.label);
-      if (mask >= 0) cache.maskToItem.set(mask, item);
+    const isFence = items.some((item) => item.fence);
+    if (isFence) {
+      // 栅栏：直接按用户确认的方向表绑定；不依赖行列公式
+      for (let mask = 0; mask < 16; mask++) {
+        const item = items.find((entry) => entry.label === FENCE_MASK_LABELS[mask]);
+        if (item) cache.maskToItem.set(mask, item);
+      }
+    } else {
+      // 墙：优先用文件名约定；只有命名不齐才退回 alpha 边缘分析
+      for (const item of items) {
+        const mask = wallMaskFromLabel(item.label);
+        if (mask >= 0) cache.maskToItem.set(mask, item);
+      }
     }
     if (cache.maskToItem.size === 16) {
       cache.ready = true;

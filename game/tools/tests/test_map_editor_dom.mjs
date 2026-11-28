@@ -788,7 +788,7 @@ const fenceCorner = await evaluate([
   '  return { mask: ed.getWallMask(50,40), id: it?it.id.split("/").pop():null, right:ed.getWallMask(51,40), down:ed.getWallMask(50,41) };',
   '})()',
 ].join('\n'));
-check('栅栏 E+S 角连接（' + JSON.stringify(fenceCorner) + '）', fenceCorner.mask === 6);
+check('栅栏 E+S 角连接（' + JSON.stringify(fenceCorner) + '）', fenceCorner.mask === 6 && fenceCorner.id === 'r2c2');
 
 const fenceCanvasShot = await send('Page.captureScreenshot', { format: 'png' });
 if (fenceCanvasShot.result && fenceCanvasShot.result.data) {
