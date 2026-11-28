@@ -36,8 +36,14 @@ func _build_options() -> void:
 
 func _on_resolution_pressed(resolution_id: String) -> void:
 	DisplaySettings.save_choice(resolution_id)
-	DisplaySettings.apply(get_window(), resolution_id)
-	_hint_label.text = "已切换到 %s" % resolution_id
+	var applied: bool = DisplaySettings.apply(get_window(), resolution_id)
+	if applied:
+		var note: String = DisplaySettings.last_error   # 夹到屏幕可用区时这里会写明原因
+		_hint_label.text = "已切换到 %s%s" % [resolution_id, "" if note.is_empty() else "（%s）" % note]
+	else:
+		# 不静默：控制台（DisplaySettings 里已 push_warning）+ 界面两处都要写
+		_hint_label.text = "切换失败：%s" % DisplaySettings.last_error
+		Reject.warn("设置:分辨率", DisplaySettings.last_error)
 	_build_options()
 
 
