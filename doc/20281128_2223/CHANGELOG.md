@@ -1,0 +1,61 @@
+# CHANGELOG — 当前阶段变更
+
+> 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
+> 规则/架构决策明细见 DECISIONS.md。
+
+## 2026-11-28（夜：村庄生成器 / 编辑器波次 / P0-3 / 4:3）
+
+**地图生成器**
+- 新增 `game/tools/mapgen/village.mjs`：有机聚落（环道 + 放射道 + 短巷 + 沿弯道成簇），左 1/3 进攻区零结构；
+- 中心改农场（作物贴图）+ 农场周边树加密；路旁装饰；村内花草为主；
+- 房间＝最小生成单元：外框 + 门 + 室内地板 + 按用途家具；**7 类用途按比例分配**（民居/仓库/宿舍/厨房/食堂/娱乐厅/神殿 + 门房）；
+- 家具精度：椅子只放桌子北/南/西且坐人方向对桌、仓库货堆按行列紧贴、床配床头柜 + 台面装饰、大房间加密度；
+- 地面贴图改**块状值噪声**（修 45° 斜条纹 marsh/mossy）；村内 woodfloor 路面 / 村外 soil / 室内 tilestone 染色；
+- 左上角预留敌军集结空地（清树）；
+- 新增 `tools/godot_tools/render_village_preview.gd`（支持裁剪特写）与 `tests/test_village_map.gd`（39 项）。
+
+**编辑器**
+- 新增「波次与出生点」面板（`editor_src/app_waves.js`）：逐波人数/单位组成、点行切波 + 画布白环、只看当前波、
+  清空/删除波次（序号前移）、一键载入 `data/battles/*.json` 出生点；
+- `MapDoc.waveStats/clearWave/removeWave`；敌人允许同类多个，我方角色唯一；
+- 核心 97 项 / DOM 167 项。
+
+**战斗 / 波次**
+- 真实 `BattleScene` 接上 `WaveDirector → WaveSpawner`（此前场景里从未创建，只在数据级测试装配过）；
+- 新增触发 `flow_start`（进入战斗流程＝第一个我方回合）：`mark_flow_started()` / `notify_flow_started()`，
+  预留信号 `BattleScene.battle_flow_started`；妖精村第 1 波改用它；
+- `BattleSession.pending_spawns`：待刷波次 > 0 时不判胜（修「开局 0 敌人立刻 victory」）；
+- 新增 `BattleWaveBar`（第 N/M 波 · 本波剩敌 · 全场剩敌）+ `BattleHud.set_wave_info`；
+- 刷怪失败双通道：`WaveSpawner.on_failed` → `Reject` + HUD；
+- 真场景验收：`test_battle_scene_model` 44 项（开局 2 人 → flow_start 后 8 人 → 6→7→3 → victory）。
+
+**分辨率 / 背景**
+- 分辨率档位补 4:3 与 5:4；`DisplaySettings` 失败不静默 + 超屏夹到可用区；
+- 背景改**覆盖式铺满**（`cover = max(视口宽/图宽, 视口高/图高)`），并修 TextureRect `expand_mode` 夹尺寸的坑；
+- 主菜单背景换用户新图：裁掉原图上下烤死的黑条 → `assets/ui/index_bg.png`（原图保留 `backgrounds/index.png`）；
+- 新增 `tests/test_ui_aspect.gd`（61 项）。
+
+**验证**：88 套件 / 5,188 断言；DOM 167；编辑器 E2E PASS。
+
+## 2026-11-28
+
+- 栅栏：11 组 4×4 → 176 个 32×32；显式方向表（E+S=mask6=r2c2）；同组统一裁切/去外轮廓；半身掩体、可通行；编辑器折叠。
+- 家具：31 件新整图烘焙/四向变体；卡片预览按原图、透明背景；Godot 整图中心落位。
+- 武器：11 把新武器 + 4 子弹烘焙 32×32；索引；reap/growth 基础结算。
+- 修复门横/竖旋转与开门表现；门旋转随单文件导出。
+- 编辑器栅栏/墙幽灵自动连接；多格家具/门/栅栏 UI 收口。
+
+## 2026-11-27
+
+- P0-1：单文件 schema_version=2、props 逻辑字段、导出校验。
+- P0-2：家具 footprint / 门状态 / 开门技能 / 半掩体 4 邻 / 出生点拒绝。
+- P0-3：WaveSpawner、start/wave_cleared/turn、真实妖精村三波。
+- 四愚人众标准数据、fatui 武器、怪物技能数据/Hediff。
+
+## 当前验证
+
+```
+Godot 88 套件 / 5,188 断言，失败 0（~19s）
+编辑器：核心 97 / DOM 167 / 渲染 11 / E2E PASS
+地图守卫 39；宽高比守卫 61
+```
