@@ -140,4 +140,7 @@ if (r.errors.length) {
 } else {
   console.log('结构错误 0 条');
 }
+// 抽样坐标（人工核对家具用）
+const sample = r.buildings.map((b) => b.rooms.join('+') + '@' + b.x + ',' + b.y + ' ' + b.w + 'x' + b.h);
+console.log('建筑清单：\n  ' + sample.join('\n  '));
 console.log('导出：' + OUT + '（' + kb + 'KB）');

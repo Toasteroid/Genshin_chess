@@ -5,6 +5,7 @@ extends SceneTree
 const CELL: int = 32
 
 var _px: int = 10
+var _crop: Rect2i = Rect2i(0, 0, 0, 0)
 
 
 func _initialize() -> void:
@@ -12,6 +13,10 @@ func _initialize() -> void:
 	var map_path: String = args[0] if args.size() > 0 else "res://data/maps/fairy_village.json"
 	_px = int(args[1]) if args.size() > 1 else 10
 	var out_path: String = args[2] if args.size() > 2 else "user://village_preview.png"
+	# 可选裁剪：args[3..6] = x0 y0 x1 y1（格坐标，含端点）
+	_crop = Rect2i(0, 0, 0, 0)
+	if args.size() >= 7:
+		_crop = Rect2i(int(args[3]), int(args[4]), int(args[5]) - int(args[3]) + 1, int(args[6]) - int(args[4]) + 1)
 	var data: MapData = MapData.from_json(map_path)
 	if not data.is_clean():
 		push_error("地图数据有误：" + str(data.errors))
@@ -80,6 +85,8 @@ func _initialize() -> void:
 				_blit(img, file, ax, ay, pw * _px, ph * _px)
 			else:
 				_blit(img, file, ax + int((piece as Dictionary).get("col", 0)), ay + int((piece as Dictionary).get("row", 0)), _px, _px)
+	if _crop.size.x > 0 and _crop.size.y > 0:
+		img = img.get_region(Rect2i(_crop.position * _px, _crop.size * _px))
 	var abs_path: String = ProjectSettings.globalize_path(out_path) if out_path.begins_with("user://") else out_path
 	img.save_png(abs_path)
 	print("预览已保存：%s（%d×%d，每格 %dpx）" % [abs_path, data.width, data.height, _px])

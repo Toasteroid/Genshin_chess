@@ -24,8 +24,8 @@
       "role": "strike",
       "side": "PLAYER",
       "cell": [
-        44,
-        44
+        48,
+        45
       ],
       "main_weapon": "sniper_01",
       "rank": "Normal"
@@ -37,8 +37,8 @@
       "role": "support",
       "side": "PLAYER",
       "cell": [
-        46,
-        44
+        51,
+        45
       ],
       "main_weapon": "burst_rifle",
       "rank": "Normal"

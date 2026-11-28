@@ -26,7 +26,7 @@ const MATERIALS = {
   planks: {
     wall: (label) => 'res://assets/ui/wall/wall_atlas_planks/' + label + '.png',
     door: 'res://assets/ui/wall/door_wallplanks.png',
-    floor: 'woodfloor',
+    floor: 'tilestone',        // 室内浅色地面：和「村内 woodfloor 路面」明确区分
   },
   bricks: {
     wall: (label) => 'res://assets/ui/wall/wall_atlas_bricks/' + label + '.png',
@@ -107,7 +107,7 @@ export function buildVillage(spec) {
     if (!inb(x, y)) return;
     terrain[I(x, y)] = name;
   }
-  function stamp(x, y, tile, width, code) {
+  function stamp(x, y, tiles, width, code) {
     const r = Math.floor(width / 2);
     for (let dy = -r; dy <= r; dy += 1) {
       for (let dx = -r; dx <= r; dx += 1) {
@@ -117,7 +117,7 @@ export function buildVillage(spec) {
         if (struct[i] === WALL || struct[i] === DOOR || struct[i] === FENCE || struct[i] === WATER) continue;
         if (reserve.has(i)) continue;
         struct[i] = code;
-        terrain[i] = tile;
+        terrain[i] = inEnvelope(cx, cy) ? tiles.inside : tiles.outside;
       }
     }
   }
@@ -140,9 +140,9 @@ export function buildVillage(spec) {
   }
 
   // ---------------- 1. 石板路网 ----------------
-  function carvePath(points, width, tile) {
-    for (const [px, py] of points) stamp(px, py, tile, width, ROAD);
-    paths.push({ points, width, tile });
+  function carvePath(points, width, tiles) {
+    for (const [px, py] of points) stamp(px, py, tiles, width, ROAD);
+    paths.push({ points, width, tiles });
   }
   // 进场主路（西缘 → 中心，缓弯）
   const gate = [];
@@ -151,14 +151,14 @@ export function buildVillage(spec) {
     const y = 44 + Math.sin(t * Math.PI * 1.15) * 3.2 + Math.sin(t * Math.PI * 3.1) * 0.9;
     gate.push([x, Math.round(y)]);
   }
-  carvePath(gate, 2, 'flagstone');
+  carvePath(gate, 2, { inside: 'woodfloor', outside: 'soil' });
   // 出生点（西门内侧主路）先占住
   for (const [sx, sy] of [[CX - 30, 45], [CX - 27, 45], [CX - 24, 45]]) {
     for (let dy = 0; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
       if (!inb(sx + dx, sy + dy)) continue;
       reserve.add(I(sx + dx, sy + dy));
       struct[I(sx + dx, sy + dy)] = ROAD;
-      terrain[I(sx + dx, sy + dy)] = 'flagstone';
+      terrain[I(sx + dx, sy + dy)] = 'woodfloor';
     }
   }
   // 中央农场（占位；种作物在后面统一撒）
@@ -179,17 +179,17 @@ export function buildVillage(spec) {
   }
   // 主路穿过农场时要断开（从农场两侧绕过）：把路重新画一遍在农场之后 → 允许穿过一圈边缘
   // 环道 + 放射道（都在农场之外）
-  function ringPath(radiusBase, width, tile, phase) {
+  function ringPath(radiusBase, width, tiles, phase) {
     const pts = [];
     for (let deg = 0; deg < 360; deg += 3) {
       const ang = (deg * Math.PI) / 180;
       const r = radiusBase + Math.sin(ang * 3 + phase) * 2.0 + Math.sin(ang * 7 + phase * 2) * 0.8;
       pts.push([Math.round(CX + Math.cos(ang) * r * 1.05), Math.round(CY + Math.sin(ang) * r * 0.98)]);
     }
-    carvePath(pts, width, tile);
+    carvePath(pts, width, tiles);
   }
   const angleBase = rng() * Math.PI * 2;
-  ringPath(16, 2, 'flagstone', angleBase);
+  ringPath(16, 2, { inside: 'woodfloor', outside: 'soil' }, angleBase);
   const radialCount = 4;
   for (let k = 0; k < radialCount; k += 1) {
     const a = angleBase + (k / radialCount) * Math.PI * 2 + (rng() - 0.5) * 0.3;
@@ -199,7 +199,7 @@ export function buildVillage(spec) {
       pts.push([Math.round(CX + Math.cos(a) * t + Math.cos(a + Math.PI / 2) * bend),
                 Math.round(CY + Math.sin(a) * t * 0.97)]);
     }
-    carvePath(pts, 2, 'flagstone');
+    carvePath(pts, 2, { inside: 'woodfloor', outside: 'soil' });
   }
   for (let k = 0; k < 5; k += 1) {
     const a = angleBase + (k / 5) * Math.PI * 2 + 0.55 + (rng() - 0.5) * 0.4;
@@ -209,7 +209,7 @@ export function buildVillage(spec) {
       pts.push([Math.round(CX + Math.cos(a) * t + Math.cos(a + Math.PI / 2) * bend),
                 Math.round(CY + Math.sin(a) * t * 0.97 + Math.sin(a + Math.PI / 2) * bend * 0.5)]);
     }
-    carvePath(pts, 2, 'flagstone');
+    carvePath(pts, 2, { inside: 'woodfloor', outside: 'soil' });
   }
 
   // ---------------- 2. 池塘（东北） ----------------
@@ -232,20 +232,30 @@ export function buildVillage(spec) {
   blob(103, 19, 8, 7, WATER, 'waterdeepramp', 'watershallowramp');
 
   // ---------------- 3. 家具 / 房间用途 ----------------
-  function addProp(id, x, y, note, quiet) {
+  const propIdAt = new Map();   // idx -> 家具 id（桌面摆装饰要用）
+
+  function addProp(id, x, y, note, opts) {
+    const options = opts || {};
     const item = assets.byId.get(id);
     if (!item) { errors.push('家具未登记：' + id); return null; }
     const w = item.w || 1, h = item.h || 1;
+    const onTop = !!options.onTop;
     for (let dy = 0; dy < h; dy += 1) {
       for (let dx = 0; dx < w; dx += 1) {
         const cx = x + dx, cy = y + dy;
-        if (!inb(cx, cy)) { if (!quiet) errors.push('家具越界：' + id); return null; }
+        if (!inb(cx, cy)) { if (!options.quiet) errors.push('家具越界：' + id); return null; }
         const i = I(cx, cy);
         if (struct[i] === WALL || struct[i] === DOOR || struct[i] === FENCE || struct[i] === WATER) {
-          if (!quiet) errors.push('家具压在结构上：' + id + ' @(' + cx + ',' + cy + ')');
+          if (!options.quiet) errors.push('家具压在结构上：' + id + ' @(' + cx + ',' + cy + ')');
           return null;
         }
-        if (propGrid[i]) { if (!quiet) errors.push('家具重叠：' + id + ' @(' + cx + ',' + cy + ')'); return null; }
+        if (onTop) {
+          // 台面装饰只能摆在桌子类家具上（否则就是悬空）
+          if (!/table/i.test(String(propIdAt.get(i) || ''))) return null;
+        } else if (propGrid[i]) {
+          if (!options.quiet) errors.push('家具重叠：' + id + ' @(' + cx + ',' + cy + ')');
+          return null;
+        }
       }
     }
     const variant = Array.isArray(item.variants) && item.variants.length > 0 ? item.variants[0] : null;
@@ -256,7 +266,13 @@ export function buildVillage(spec) {
       h: variant && variant.h ? variant.h : h,
       rotated: 0, kind: item.kind || 'PASSABLE_COVER', tint: null, pieces,
     };
-    for (let dy = 0; dy < h; dy += 1) for (let dx = 0; dx < w; dx += 1) propGrid[I(x + dx, y + dy)] = 1;
+    for (let dy = 0; dy < h; dy += 1) {
+      for (let dx = 0; dx < w; dx += 1) {
+        const i = I(x + dx, y + dy);
+        propGrid[i] = 1;
+        if (!onTop) propIdAt.set(i, item.id);
+      }
+    }
     props.push(record);
     if (note) record.note = note;
     return record;
@@ -283,80 +299,140 @@ export function buildVillage(spec) {
     };
     const pick = (list) => list[Math.floor(rng() * list.length)];
 
+    const dense = rw * rh >= 20;
+    const decor = () => pick(['furniture:african_violet', 'furniture:atwood_candles', 'furniture:water_plant']);
+    const onTable = (id, cx, cy) => addProp(id, cx, cy, 'onTable', { onTop: true, quiet: true }) != null;
+    const chairSuffix = (cx, cy, tx, ty) => (ty < cy ? 'back' : ty > cy ? 'front' : 'side');
+    /** 椅子朝向桌子：back=朝北 / front=朝南 / side=朝东西（坐人的方向对桌）。 */
+    const chairTowards = (cx, cy, tx, ty, kind) => {
+      const fam = kind || 'diningchair';
+      return put('furniture:' + fam + '_' + chairSuffix(cx, cy, tx, ty), cx, cy);
+    };
+    /** 桌子周围找一个空位放椅子，椅子朝向桌子（桌背靠床时也能找到位置）。 */
+    const chairNearTable = (tx, ty) => {
+      for (const [cx, cy] of [[tx, ty - 1], [tx, ty + 1], [tx - 1, ty], [tx + 1, ty]]) {
+        if (chairTowards(cx, cy, tx, ty)) return true;
+      }
+      return false;
+    };
+    /** 长桌 + 沿桌配椅（椅子朝向桌）。 */
+    const longTable = (tx, ty, horizontal, bothSides) => {
+      const id = horizontal ? 'furniture:tablelong_side' : 'furniture:tablelong_back';
+      if (!put(id, tx, ty)) return false;
+      const cells = horizontal
+        ? [[tx, ty], [Math.min(tx + 1, x1), ty], [Math.min(tx + 2, x1), ty]]
+        : [[tx, ty], [tx, Math.min(ty + 1, y1)], [tx, Math.min(ty + 2, y1)]];
+      for (const [cx, cy] of cells) {
+        if (horizontal) {
+          chairTowards(cx, ty - 1, cx, ty);
+          if (bothSides) chairTowards(cx, ty + 1, cx, ty);
+        } else {
+          chairTowards(tx - 1, cy, tx, cy);
+          if (bothSides) chairTowards(tx + 1, cy, tx, cy);
+        }
+      }
+      return true;
+    };
+    /** 床 + 床头柜（小茶几）+ 台面装饰（花/蜡烛）。 */
+    const bedWithNightstand = (bx, by, wide) => {
+      const bedId = wide ? 'furniture:doublebed_back' : 'furniture:bed_back';
+      if (!put(bedId, bx, by)) return false;
+      const bw = wide ? 2 : 1;
+      const bh = 2;
+      // 床头柜候选：床右侧 → 左侧 → 床脚（和床同列）→ 右下角
+      const spots = [[bx + bw, by], [bx - 1, by], [bx, by + bh], [bx + bw - 1, by + bh]];
+      for (const [nx, ny] of spots) {
+        if (put('furniture:tableshort_back', nx, ny)) { onTable(decor(), nx, ny); break; }
+      }
+      return true;
+    };
+
     switch (role) {
       case 'cottage':
       case 'house': {
-        put(role === 'house' ? 'furniture:doublebed_back' : 'furniture:bed_back', x0, y0);
+        bedWithNightstand(x0, y0, role === 'house');
         put('furniture:shelf_side', x1 - 1, y0);
-        put('furniture:tableshort_back', x0, y1);
-        put('furniture:diningchair_front', Math.min(x0 + 1, x1), y1);
-        put(pick(['furniture:atwood_candles', 'furniture:african_violet', 'furniture:water_plant']), x1, y0);
+        if (put('furniture:tableshort_back', x0, y1)) chairNearTable(x0, y1);
+        if (dense) {
+          const tx = Math.min(x1 - 1, x0 + 2);
+          if (put('furniture:tableshort_back', tx, y1)) chairNearTable(tx, y1);
+          put('furniture:armchair_side', x1, Math.min(y0 + 1, y1));
+          onTable(decor(), Math.min(x0 + 1, x1), y1);
+        }
+        onTable(decor(), x1 - 1, y0);
         break;
       }
       case 'dorm': {
-        // 宿舍：沿上/下墙排床，能塞几张塞几张
         let beds = 0;
-        for (let x = x0; x + 0 <= x1 && beds < 6; x += 2) {
-          if (put('furniture:bed_front', x, y0)) beds += 1;
-          if (rh >= 5 && put('furniture:bed_front', x, y1 - 1)) beds += 1;
+        for (let x = x0; x <= x1 && beds < 6; x += 2) {
+          if (bedWithNightstand(x, y0, false)) beds += 1;
+          if (rh >= 6 && bedWithNightstand(x, y1 - 1, false)) beds += 1;
         }
         put('furniture:shelf_side', x1, y0);
-        put('furniture:atwood_candles', x0, (y0 + y1) >> 1);
+        if (dense) put('furniture:shelf_back', x1, Math.min(y0 + 2, y1));
         break;
       }
       case 'storage': {
-        // 仓库：箱子/罐子/桶/货架铺满
-        const goods = ['furniture:crate_a', 'furniture:barrel_a', 'furniture:crate_b',
-          'furniture:canister_a', 'furniture:bundle_a', 'furniture:crate_c'];
-        let i = 0;
-        for (let y = y0; y <= y1; y += 2) {
-          for (let x = x0; x <= x1; x += 2) {
-            put(goods[i % goods.length], x, y);
-            i += 1;
-          }
+        // 整整齐齐的货堆：同排同种、紧贴排列，再按行列对齐
+        const cols = Math.max(1, Math.min(rw - 1, dense ? 4 : 3));
+        const rows = Math.max(1, Math.min(rh - 1, dense ? 3 : 2));
+        for (let ry = 0; ry < rows; ry += 1) {
+          const crateId = ry % 2 === 0 ? 'furniture:crate_a' : 'furniture:crate_b';
+          for (let cx = 0; cx < cols; cx += 1) put(crateId, x0 + cx, y0 + ry);
         }
+        let bx2 = x0;
+        while (bx2 <= x1 && put('furniture:barrel_a', bx2, y0 + rows)) bx2 += 1;
         put('furniture:shelf_back', x0, y1);
+        if (dense) {
+          put('furniture:shelf_back', Math.min(x0 + 2, x1), y1);
+          put('furniture:canister_a', x1, y0 + rows);
+        }
         break;
       }
       case 'kitchen': {
         put('furniture:tablestovefueled_side', x0, y0);
-        put('furniture:tablelong_back', Math.max(x0, x1 - 1), y0);
-        put('furniture:barrel_b', x0, Math.max(y0, y1 - 1));
-        put('furniture:crate_a', Math.min(x0 + 1, x1), y1);
-        put('furniture:canister_a', x1, y1);
+        put('furniture:tablelong_back', Math.min(x0 + 2, x1), y0);
+        let kx = x0;
+        while (kx <= x1 && put('furniture:barrel_a', kx, y1)) kx += 1;
+        put('furniture:canister_a', x1, y0);
+        if (dense) put('furniture:crate_a', x1, Math.min(y0 + 2, y1));
         break;
       }
       case 'canteen': {
-        put('furniture:tablelong_side', x0, y0);
-        put('furniture:diningchair_back', Math.min(x0 + 1, x1), y1);
-        put('furniture:diningchair_side', Math.min(x0 + 3, x1), Math.min(y0 + 1, y1));
-        if (rh >= 5) put('furniture:tablelong_side', x0, Math.min(y0 + 2, y1));
-        put('furniture:atwood_candles', x1, y0);
+        longTable(x0, y0, true, rh >= 5);
+        onTable('furniture:atwood_candles', Math.min(x0 + 1, x1), y0);
+        if (dense) {
+          longTable(x0, Math.min(y0 + 3, y1), true, true);
+          onTable('furniture:atwood_candles', Math.min(x0 + 1, x1), Math.min(y0 + 3, y1));
+        }
         break;
       }
       case 'recreation': {
-        // 娱乐厅：电视 + 台球桌 + 扶手椅
         put('furniture:flatscreentelevision_back', x0, y0);
-        put('furniture:billiardstable', Math.min(x0 + 2, x1), Math.max(y0, y1 - 2));
-        put('furniture:armchair_back', x1, y0);
-        put('furniture:armchair_side', x1, Math.min(y0 + 1, y1));
-        put('furniture:atwood_candles', x0, y1);
+        chairTowards(x0, Math.min(y0 + 2, y1), x0, y0, 'armchair');
+        chairTowards(Math.min(x0 + 1, x1), Math.min(y0 + 2, y1), Math.min(x0 + 1, x1), y0, 'armchair');
+        put('furniture:billiardstable', Math.min(x0 + 1, x1), Math.max(y0 + 3, y1 - 2));
+        if (dense) {
+          chairTowards(x1, Math.min(y1, y0 + 4), Math.min(x0 + 1, x1), y0, 'armchair');
+          onTable(decor(), x0, y0);
+        }
         break;
       }
       case 'shrine': {
-        put('furniture:tablelong_back', (x0 + x1) >> 1, y0);
-        put('furniture:atwood_candles', x0, y0);
-        put('furniture:atwood_candles', x1, y0);
+        const altarX = (x0 + x1) >> 1;
+        put('furniture:tablelong_back', altarX, y0);
+        onTable('furniture:atwood_candles', altarX, y0);
+        chairTowards(altarX - 1, Math.min(y0 + 3, y1), altarX, y0, 'diningchair');
+        chairTowards(altarX + 1, Math.min(y0 + 3, y1), altarX, y0, 'diningchair');
         put('furniture:house_plant', x0, y1);
         put('furniture:house_plant', x1, y1);
-        put('furniture:african_violet', (x0 + x1) >> 1, y1);
+        if (dense) put('furniture:african_violet', altarX, y1);
         break;
       }
       case 'guard': {
         put('furniture:crate_a', x0, y0);
         put('furniture:barrel_a', x1, y0);
-        put('furniture:tableshort_back', x0, y1);
-        put('furniture:diningchair_front', Math.min(x0 + 1, x1), y1);
+        if (put('furniture:tableshort_back', x0, y1)) chairNearTable(x0, y1);
         break;
       }
       default: break;
@@ -485,7 +561,8 @@ export function buildVillage(spec) {
         if (rng() < 0.08) continue;
         const nx = Math.cos(a + Math.PI / 2) * side, ny = Math.sin(a + Math.PI / 2) * side;
         const rooms = 1 + (rng() < 0.35 ? 1 : 0);
-        const w = 5 + rooms * 2 + Math.floor(rng() * 2);
+        const spanRoom = 5 + Math.floor(rng() * 2);      // 每间 5~6 格 → 内宽 3~4
+        const w = rooms * spanRoom;
         const h = 5 + Math.floor(rng() * 3);
         let placed = false;
         for (const gap of [2, 3, 4]) {
@@ -567,7 +644,7 @@ export function buildVillage(spec) {
     for (let x = VX0; x < VX1 - 4; x += 1) {
       if (infill >= 18) break;
       if (!inEnvelope(x, y) || !inEnvelope(x + 4, y + 4)) continue;
-      const w = 5 + Math.floor(rng() * 3);
+      const w = 6 + Math.floor(rng() * 2);            // 补空院房：内宽 4~5
       const h = 5 + Math.floor(rng() * 2);
       if (!rectFree(x, y, x + w - 1, y + h - 1)) continue;
       const side = nearestRoadSide(x, y, w, h);
@@ -622,6 +699,7 @@ export function buildVillage(spec) {
       if (!inb(nx, ny)) continue;
       const ni = I(nx, ny);
       if (struct[ni] !== FREE || propGrid[ni] || reserve.has(ni)) continue;
+      if (!inEnvelope(nx, ny)) continue;      // 进攻区/村外不放任何家具
       // 别堵门：门旁边不放
       let nearDoor = false;
       for (let oy = -1; oy <= 1 && !nearDoor; oy += 1) {
@@ -685,10 +763,7 @@ export function buildVillage(spec) {
   // 用途分配 + 摆家具（顺序：所有房间建完 → 按比例分配 → 各房按用途铺家具）
   finalizeRooms();
 
-  // 路面压暗
-  for (let i = 0; i < struct.length; i += 1) {
-    if (struct[i] === ROAD) terrainTints.set(i, ROAD_TINT);
-  }
+  // 路面用 woodfloor（村内）/ soil（村外）自带材质，不再额外染色
 
   // ---------------- 7. 四邻变体 ----------------
   function maskAt(x, y, fam) {
