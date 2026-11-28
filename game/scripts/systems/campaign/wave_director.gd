@@ -7,11 +7,13 @@ extends RefCounted
 ##   director.notify_wave_cleared(id)  → 上报某波已清空
 ##   director.drain_ready()            → 取走「触发条件已满足、尚未刷出」的波次
 ##   director.mark_spawned(id)         → 刷完后登记
-## 触发类型：start（开局）/ wave_cleared（前一波清空）/ turn（第 N 回合开始）。
+## 触发类型：flow_start（进入战斗流程后，见 mark_flow_started）/ start（开局立即）
+##           / wave_cleared（前一波清空）/ turn（第 N 回合开始）。
 
 signal wave_spawn_requested(wave_id: int, units: Array)
 signal all_waves_cleared()
 
+const TRIGGER_FLOW_START: String = "flow_start"
 const TRIGGER_START: String = "start"
 const TRIGGER_WAVE_CLEARED: String = "wave_cleared"
 const TRIGGER_TURN: String = "turn"
@@ -21,6 +23,8 @@ var errors: Array[String] = []
 var spawned: Array[int] = []
 var cleared: Array[int] = []
 var _started: bool = false
+## 战斗流程是否已开始（进入第一个我方回合时由战斗场景置真；flow_start 波次等它）
+var _flow_started: bool = false
 
 
 func setup_from_contract(contract) -> bool:
@@ -36,6 +40,7 @@ func setup_from_waves(raw_waves: Array) -> bool:
 	spawned.clear()
 	cleared.clear()
 	_started = false
+	_flow_started = false
 	for entry: Variant in raw_waves:
 		if not (entry is Dictionary):
 			continue
@@ -53,10 +58,20 @@ func setup_from_waves(raw_waves: Array) -> bool:
 	return errors.is_empty()
 
 
-## 开局：把 trigger=start 的波次放进发牌队列。
+## 开局：把 trigger=start 的波次放进发牌队列（flow_start 波次不会在这里出）。
 func start() -> Array[Dictionary]:
 	_started = true
 	return drain_ready()
+
+
+## 进入战斗流程（战斗场景在第一个我方回合开始时调用一次）。幂等：重复调用不会重复放波。
+func mark_flow_started() -> void:
+	_flow_started = true
+
+
+## 战斗流程是否已开始（只读，供 UI/测试查询）。
+func is_flow_started() -> bool:
+	return _flow_started
 
 
 ## 取走所有「触发条件已满足、还没刷出」的波次；调用方负责真正生成单位并回 mark_spawned。
@@ -116,6 +131,8 @@ func next_wave_id() -> int:
 
 func _trigger_met(wave: Dictionary, current_turn: int) -> bool:
 	match str(wave.get("trigger_type", "")):
+		TRIGGER_FLOW_START:
+			return _flow_started
 		TRIGGER_START:
 			return true
 		TRIGGER_WAVE_CLEARED:
@@ -138,7 +155,7 @@ func _validate() -> void:
 			errors.append("重复的波次 id：%d" % wave_id)
 		ids[wave_id] = true
 		var trigger_type: String = str(wave.get("trigger_type", ""))
-		if not [TRIGGER_START, TRIGGER_WAVE_CLEARED, TRIGGER_TURN].has(trigger_type):
+		if not [TRIGGER_FLOW_START, TRIGGER_START, TRIGGER_WAVE_CLEARED, TRIGGER_TURN].has(trigger_type):
 			errors.append("波次 %d 的触发类型非法：%s" % [wave_id, trigger_type])
 		elif trigger_type == TRIGGER_WAVE_CLEARED and not ids.has(int((wave.get("trigger", {}) as Dictionary).get("wave", -1))):
 			errors.append("波次 %d 引用了不存在的前置波次" % wave_id)

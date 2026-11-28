@@ -36,6 +36,14 @@ func start() -> void:
 	director.start()
 
 
+## 进入战斗流程（由 BattleScene 在第一个我方回合开始时调用）：放 trigger=flow_start 的波次。
+func notify_flow_started(current_turn: int = 1) -> void:
+	if director == null:
+		return
+	director.mark_flow_started()
+	director.drain_ready(current_turn)
+
+
 func tick(current_turn: int = 1) -> void:
 	if director == null:
 		return

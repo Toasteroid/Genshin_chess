@@ -828,6 +828,15 @@ export function buildVillage(spec) {
   // 用途分配 + 摆家具（顺序：所有房间建完 → 按比例分配 → 各房按用途铺家具）
   finalizeRooms();
 
+  // 敌军集结空地（地图左上角）：清掉树，保证关卡里的敌人出生锚点始终站得下人
+  // 约定：data/battles/*.json 里 wave 1/2/3 的敌人 cell 落在这块空地里（守卫会检查可站人）
+  for (let y = 3; y <= 14; y += 1) {
+    for (let x = 3; x <= 20; x += 1) {
+      if (!inb(x, y)) continue;
+      trees.delete(I(x, y));
+    }
+  }
+
   // 路面用 woodfloor（村内）/ soil（村外）自带材质，不再额外染色
 
   // ---------------- 7. 四邻变体 ----------------

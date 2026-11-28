@@ -1283,6 +1283,36 @@
         40,
         30
       ]
+    },
+    {
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "faction": "enemy",
+      "wave": 1,
+      "cell": [
+        44,
+        34
+      ]
+    },
+    {
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "faction": "enemy",
+      "wave": 1,
+      "cell": [
+        46,
+        34
+      ]
+    },
+    {
+      "config": "fatui_guerrilla",
+      "side": "ENEMY",
+      "faction": "enemy",
+      "wave": 1,
+      "cell": [
+        48,
+        34
+      ]
     }
   ],
   "tints": {
@@ -1315,5 +1345,53 @@
       "main_weapon": ""
     }
   ],
-  "waves": []
+  "waves": [
+    {
+      "id": 1,
+      "trigger": {
+        "type": "start"
+      },
+      "units": [
+        {
+          "unit_id": 1,
+          "avatar": "fatui_line_infantry",
+          "role": "strike",
+          "side": "ENEMY",
+          "faction": "enemy",
+          "config": "fatui_line_infantry",
+          "cell": [
+            44,
+            34
+          ],
+          "main_weapon": "fatui_rifle"
+        },
+        {
+          "unit_id": 2,
+          "avatar": "fatui_line_infantry",
+          "role": "strike",
+          "side": "ENEMY",
+          "faction": "enemy",
+          "config": "fatui_line_infantry",
+          "cell": [
+            46,
+            34
+          ],
+          "main_weapon": "fatui_rifle"
+        },
+        {
+          "unit_id": 3,
+          "avatar": "fatui_guerrilla",
+          "role": "support",
+          "side": "ENEMY",
+          "faction": "enemy",
+          "config": "fatui_guerrilla",
+          "cell": [
+            48,
+            34
+          ],
+          "main_weapon": "fatui_rifle"
+        }
+      ]
+    }
+  ]
 }

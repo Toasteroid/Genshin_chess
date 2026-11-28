@@ -18,8 +18,12 @@ func _initialize() -> void:
 	var events: Array = []
 	director.wave_spawn_requested.connect(func(wave_id: int, units: Array) -> void: events.append([wave_id, units.size()]))
 	var started: Array = director.start()
-	_check("开局只放第一波", started.size() == 1 and int(started[0]["id"]) == 1)
-	_check("第一波带 6 个单位", (started[0]["units"] as Array).size() == 6)
+	_check("开局不刷第一波（flow_start：等战斗流程开始）", started.is_empty())
+	_check("开局信号也没发", events.is_empty())
+	director.mark_flow_started()
+	var flow_started: Array = director.drain_ready()
+	_check("进入战斗流程后放第一波", flow_started.size() == 1 and int(flow_started[0]["id"]) == 1)
+	_check("第一波带 6 个单位", (flow_started[0]["units"] as Array).size() == 6)
 	_check("信号也发了第一波", events.size() == 1 and int(events[0][0]) == 1)
 	director.mark_spawned(1)
 	_check("登记刷出后再次 drain 不会重复放第一波", director.drain_ready().is_empty())
@@ -52,6 +56,17 @@ func _initialize() -> void:
 	_check("第 1 回合不放 turn 波", turn_director.drain_ready(1).is_empty())
 	turn_director.notify_wave_cleared(1)
 	_check("第 3 回合放 turn 波", turn_director.drain_ready(3).size() == 1)
+
+	# flow_start 触发（合成数据，不依赖关卡文件）
+	var flow = WaveClass.new()
+	flow.setup_from_waves([{"id": 1, "trigger": {"type": "flow_start"}, "units": [{}]}])
+	_check("flow_start 波次建立成功", flow.errors.is_empty())
+	flow.start()
+	_check("未进入战斗流程时不放 flow_start 波", flow.drain_ready().is_empty())
+	flow.mark_flow_started()
+	_check("进入战斗流程后放 flow_start 波", flow.drain_ready().size() == 1)
+	flow.mark_spawned(1)
+	_check("flow_start 只放一次（mark_spawned 后 drain 不重复）", flow.drain_ready().is_empty())
 
 	# 反例
 	var broken = WaveClass.new()

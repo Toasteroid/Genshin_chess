@@ -28,7 +28,11 @@ func _initialize() -> void:
 	_check("WAVE3 = 3 名 Elite（原文档 Inscribed，用户已改）", level.wave_by_id(3).units.size() == 3
 		and level.wave_by_id(3).units.all(func(u: Dictionary) -> bool: return u["rank"] == "Elite"))
 	_check("WAVE3 标记为脚本演出（玩家不操作）", level.wave_by_id(3).scripted == "vodyanitsa_finale")
-	_check("波次触发方式可读", level.wave_by_id(1).trigger_type == "start" and level.wave_by_id(2).trigger_type == "wave_cleared")
+	# 第 1 波是 flow_start（进入战斗流程后入场，用户 2026-11-28），第 2 波清空前一波后才入场
+	_check("波次触发方式可读（%s / %s）" % [level.wave_by_id(1).trigger_type, level.wave_by_id(2).trigger_type],
+		level.wave_by_id(1).trigger_type == "flow_start" and level.wave_by_id(2).trigger_type == "wave_cleared")
+	_check("触发方式都在白名单里", LevelContract.VALID_TRIGGERS.has(level.wave_by_id(1).trigger_type)
+		and LevelContract.VALID_TRIGGERS.has(level.wave_by_id(3).trigger_type))
 	_check("敌人总数 16", level.enemy_count() == 16)
 	_check("敌人配置都在 data/units 里存在", level.missing_unit_configs().is_empty())
 

@@ -5,7 +5,7 @@ extends RefCounted
 
 const VALID_SOURCES: Array[String] = ["party", "fixed"]
 const VALID_RANKS: Array[String] = ["Normal", "Elite", "Inscribed", "BOSS"]
-const VALID_TRIGGERS: Array[String] = ["start", "wave_cleared", "turn"]
+const VALID_TRIGGERS: Array[String] = ["flow_start", "start", "wave_cleared", "turn"]
 
 var id: String = ""
 var title: String = ""

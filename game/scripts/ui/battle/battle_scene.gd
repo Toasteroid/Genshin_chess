@@ -15,6 +15,10 @@ const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ##
 ## 不做什么：不算公式、不改逻辑状态、不 await 逻辑层（A-05）。
 
+## 预留信号：**进入战斗流程**（第一个我方回合开始）。第 1 波（trigger=flow_start）靠它触发，
+## 之后的剧情演出/WAVE3 剧本也可以挂在这里，不必知道波次实现细节。
+signal battle_flow_started
+
 @export var terrain_path: NodePath = ^"Terrain"
 ## 物件层（墙 / 沙袋 / 家具 / 植物）。地表层只提供地基，掩体与障碍一律在这些层（A-31）。
 ## 三层各用一份 TileSet（墙 128 源 / 家具 112 源 / 植物 55 源），避免单一调色板过长。
@@ -120,6 +124,8 @@ var camera_controller: BattleCameraController = null
 ## P0-3 波次：数据源是同一份关卡 JSON 的 waves；适配器只负责找空格/装配/登记
 var wave_director: WaveDirector = null
 var wave_spawner: WaveSpawner = null
+## 战斗流程是否已开始（保证 battle_flow_started 只发一次）
+var _flow_started: bool = false
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -409,6 +415,17 @@ func _refresh_info_panel() -> void: hud.refresh_info_panel()
 
 
 func _refresh_top_bar(actor: UnitState) -> void: hud.refresh_top_bar(actor)
+
+
+## 进入战斗流程：由 BattlePresenter.begin_player_turn 调用（第一个我方回合）。
+## 幂等 —— 每个我方回合都会进来，但只会触发一次；battle_flow_started 是留给后续剧本的挂点。
+func _notify_flow_started() -> void:
+	if _flow_started:
+		return
+	_flow_started = true
+	battle_flow_started.emit()
+	if wave_spawner != null and session != null:
+		wave_spawner.notify_flow_started(session.round_number())
 
 
 ## 波次单位生成后刷新单位视图与棋盘

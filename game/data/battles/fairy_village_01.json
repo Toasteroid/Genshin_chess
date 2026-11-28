@@ -48,15 +48,24 @@
     {
       "id": 1,
       "trigger": {
-        "type": "start"
+        "type": "flow_start"
       },
       "units": [
         {
           "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
-            10,
-            43
+            6,
+            5
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "fatui_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            9,
+            7
           ],
           "rank": "Normal"
         },
@@ -65,16 +74,7 @@
           "side": "ENEMY",
           "cell": [
             12,
-            45
-          ],
-          "rank": "Normal"
-        },
-        {
-          "config": "fatui_line_infantry",
-          "side": "ENEMY",
-          "cell": [
-            14,
-            43
+            5
           ],
           "rank": "Normal"
         },
@@ -82,8 +82,8 @@
           "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
-            16,
-            45
+            15,
+            7
           ],
           "rank": "Normal"
         },
@@ -92,7 +92,7 @@
           "side": "ENEMY",
           "cell": [
             18,
-            43
+            5
           ],
           "rank": "Normal"
         },
@@ -100,8 +100,8 @@
           "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
-            20,
-            45
+            10,
+            10
           ],
           "rank": "Normal"
         }
@@ -118,8 +118,17 @@
           "config": "fatui_line_infantry",
           "side": "ENEMY",
           "cell": [
-            8,
-            42
+            4,
+            9
+          ],
+          "rank": "Normal"
+        },
+        {
+          "config": "fatui_line_infantry",
+          "side": "ENEMY",
+          "cell": [
+            7,
+            11
           ],
           "rank": "Normal"
         },
@@ -128,16 +137,7 @@
           "side": "ENEMY",
           "cell": [
             10,
-            46
-          ],
-          "rank": "Normal"
-        },
-        {
-          "config": "fatui_line_infantry",
-          "side": "ENEMY",
-          "cell": [
-            12,
-            42
+            13
           ],
           "rank": "Normal"
         },
@@ -145,8 +145,8 @@
           "config": "fatui_guerrilla",
           "side": "ENEMY",
           "cell": [
-            14,
-            46
+            13,
+            11
           ],
           "rank": "Normal"
         },
@@ -155,7 +155,7 @@
           "side": "ENEMY",
           "cell": [
             16,
-            42
+            9
           ],
           "rank": "Normal"
         },
@@ -164,7 +164,7 @@
           "side": "ENEMY",
           "cell": [
             18,
-            46
+            11
           ],
           "rank": "Normal"
         },
@@ -172,8 +172,8 @@
           "config": "fatui_7thguard_captain",
           "side": "ENEMY",
           "cell": [
-            20,
-            44
+            12,
+            8
           ],
           "rank": "Elite"
         }
@@ -191,8 +191,8 @@
           "config": "fatui_7thguard_arsonist",
           "side": "ENEMY",
           "cell": [
-            12,
-            44
+            8,
+            9
           ],
           "rank": "Elite"
         },
@@ -200,8 +200,8 @@
           "config": "fatui_7thguard_arsonist",
           "side": "ENEMY",
           "cell": [
-            16,
-            44
+            14,
+            7
           ],
           "rank": "Elite"
         },
@@ -209,8 +209,8 @@
           "config": "fatui_7thguard_arsonist",
           "side": "ENEMY",
           "cell": [
-            20,
-            44
+            17,
+            11
           ],
           "rank": "Elite"
         }

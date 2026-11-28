@@ -35,7 +35,9 @@ func _initialize() -> void:
 	_spawner = spawner
 	_check("WaveSpawner 装配", spawner.setup(director, scenario, grid))
 	spawner.start()
-	_check("WAVE1 生成 6 个", scenario.units.size() == initial + 6)
+	_check("开局不刷 WAVE1（等战斗流程开始）", scenario.units.size() == initial)
+	spawner.notify_flow_started(1)
+	_check("进入战斗流程后 WAVE1 生成 6 个", scenario.units.size() == initial + 6)
 	_check("WAVE1 单位配置正确",
 		_count_name("愚人众线列军") == 3 and _count_name("愚人众游击兵") == 3)
 

@@ -126,6 +126,8 @@ func begin_player_turn(actor: UnitState) -> void:
 	if actor == null:
 		return
 	host.input_unit_id = actor.unit_id   # 界面从此「在等这个单位输入」
+	# 进入战斗流程（第一个我方回合）：第 1 波 trigger=flow_start 在这里入场
+	host._notify_flow_started()
 	selection.pick_unit(actor)
 	host._recompute_move_range(actor)
 	host._refresh_skill_bar(actor)
