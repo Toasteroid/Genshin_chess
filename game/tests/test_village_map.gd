@@ -112,6 +112,47 @@ func _initialize() -> void:
 					ok = false
 		_check("多格家具 %s 的 footprint 每格都登记为道具" % str(multi_cell_prop.get("item", "")), ok)
 
+	# ---- ③.5 家具朝向：椅子必须紧挨桌子且坐人方向对桌；电视屏幕不能对着墙 ----
+	var table_cells: Dictionary = {}
+	for entry: Dictionary in data.props:
+		if str(entry.get("item", "")).contains("table"):
+			for dy: int in int(entry.get("h", 1)):
+				for dx: int in int(entry.get("w", 1)):
+					table_cells[Vector2i(int(entry.get("x", 0)) + dx, int(entry.get("y", 0)) + dy)] = true
+	var chairs_total: int = 0
+	var chairs_isolated: int = 0
+	var chairs_bad: int = 0
+	for entry: Dictionary in data.props:
+		var item: String = str(entry.get("item", ""))
+		if not item.contains("diningchair"):
+			continue
+		chairs_total += 1
+		var cell: Vector2i = Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
+		var parts: PackedStringArray = item.split("_")
+		var variant: String = parts[parts.size() - 1]
+		var expected: Array[String] = []
+		if table_cells.has(cell + Vector2i(0, -1)):
+			expected.append("back")      # 桌子在北 → 椅子朝北
+		if table_cells.has(cell + Vector2i(0, 1)):
+			expected.append("front")     # 桌子在南 → 椅子朝南
+		if table_cells.has(cell + Vector2i(1, 0)):
+			expected.append("side")      # 桌子在东 → 椅子朝东
+		if table_cells.has(cell + Vector2i(-1, 0)):
+			expected.append("none")      # 桌子在西 → 素材没有朝西贴图，不该出现
+		if expected.is_empty():
+			chairs_isolated += 1
+		elif not expected.has(variant):
+			chairs_bad += 1
+	_check("餐椅 ≥ 12 把（实际 %d）" % chairs_total, chairs_total >= 12)
+	_check("每把餐椅都紧挨桌子（孤立 %d）" % chairs_isolated, chairs_isolated == 0)
+	_check("椅子坐人的方向都对着桌子（不对 %d）" % chairs_bad, chairs_bad == 0)
+
+	var tv_back: int = 0
+	for entry: Dictionary in data.props:
+		if str(entry.get("item", "")).contains("television_back"):
+			tv_back += 1
+	_check("没有屏幕朝墙的电视（实际 %d）" % tv_back, tv_back == 0)
+
 	# ---- ④ 关卡出生点全部可站人 ----
 	var level: Dictionary = ConfigLoader.read_json(BATTLE)
 	var spawn_cells: Array[Vector2i] = []

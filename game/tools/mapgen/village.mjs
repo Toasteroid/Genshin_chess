@@ -373,7 +373,7 @@ export function buildVillage(spec) {
         tableWithChair('furniture:tableshort_back');
         if (dense) {
           tableWithChair('furniture:tableshort_back');
-          put('furniture:armchair_side', x1, Math.min(y0 + 1, y1));
+          put(pick(['furniture:african_violet', 'furniture:atwood_candles']), x1, Math.min(y0 + 1, y1));
         }
         onTable(decor(), x1 - 1, y0);
         break;
@@ -424,7 +424,8 @@ export function buildVillage(spec) {
         break;
       }
       case 'recreation': {
-        put('furniture:flatscreentelevision_back', x0, y0);
+        // 电视贴北墙：屏幕朝南（朝扶手椅）→ 用 _front（_back 是背面机壳，会对着墙）
+        put('furniture:flatscreentelevision_front', x0, y0);
         chairTowards(x0, Math.min(y0 + 2, y1), x0, y0, 'armchair');
         chairTowards(Math.min(x0 + 1, x1), Math.min(y0 + 2, y1), Math.min(x0 + 1, x1), y0, 'armchair');
         put('furniture:billiardstable', Math.min(x0 + 1, x1), Math.max(y0 + 3, y1 - 2));
@@ -439,8 +440,9 @@ export function buildVillage(spec) {
         if (put('furniture:tablelong_side', altarX, y0)) {
           onTable('furniture:atwood_candles', altarX, y0);
           onTable('furniture:atwood_candles', Math.min(altarX + 2, x1), y0);
-          chairTowards(altarX, Math.min(y0 + 2, y1), altarX, y0, 'diningchair');       // 南侧 → 朝北
-          chairTowards(Math.min(altarX + 2, x1), Math.min(y0 + 2, y1), Math.min(altarX + 2, x1), y0, 'diningchair');
+          // 椅子必须紧挨供桌（隔一格会看起来是「孤立的椅子」）
+          chairTowards(altarX, Math.min(y0 + 1, y1), altarX, y0, 'diningchair');       // 南侧 → 朝北
+          chairTowards(Math.min(altarX + 2, x1), Math.min(y0 + 1, y1), Math.min(altarX + 2, x1), y0, 'diningchair');
         }
         put('furniture:house_plant', x0, y1);
         put('furniture:house_plant', x1, y1);
