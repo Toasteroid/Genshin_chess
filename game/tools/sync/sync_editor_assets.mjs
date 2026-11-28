@@ -110,20 +110,25 @@ for (const tab of TABS) {
 }
 
 // 家具：直接用还原后的整件（多格拼好）
+const furniturePiece = (piece) => ({
+  file: String(piece.file || '').startsWith('assets/') ? piece.file : ('assets/ui/furniture/' + piece.file),
+  col: piece.col,
+  row: piece.row,
+});
 const furnitureItems = furniture.items.map((item) => ({
   id: 'furniture:' + item.id,
-  label: item.id.replace(/_/g, ' '),
+  label: item.label || item.id.replace(/_/g, ' '),
   dir: 'furniture',
   layer: 'furniture',
-  kind: 'PASSABLE_COVER',
+  kind: item.kind || 'PASSABLE_COVER',
+  tintable: !!item.tintable,
   w: item.w,
   h: item.h,
   complete: item.complete,
-  pieces: item.pieces.map((piece) => ({
-    file: 'assets/ui/furniture/' + piece.file,
-    col: piece.col,
-    row: piece.row,
-  })),
+  pieces: item.pieces.map(furniturePiece),
+  variants: Array.isArray(item.variants) ? item.variants.map((v) => ({
+    w: v.w, h: v.h, pieces: v.pieces.map(furniturePiece),
+  })) : undefined,
 }));
 tabs.push({ id: 'furniture', label: '家具', hint: '已按行列还原成整件，多格一次落位', layer: 'furniture', items: furnitureItems });
 

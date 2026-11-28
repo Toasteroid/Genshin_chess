@@ -1,0 +1,18 @@
+{
+  "_comment": "近战武器：铭记长枪，拥有比普通近战武器多1格的攻击距离",
+  "id": "fatui_inscribed_lance",
+  "sprite": "res://assets/equipment/baked/weaponmelee/fatui_inscribed_lance",
+  "name": "铭记长枪",
+  "kind": "melee",
+  "attack": 7,
+  "def_pen": 0.2,
+  "armor_pierce_rate": 0.15,
+  "armor_pierce_sum": 1,
+  "max_range": 2,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "",
+  "effects": [],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}

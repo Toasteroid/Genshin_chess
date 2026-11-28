@@ -1,0 +1,18 @@
+{
+  "_comment": "近战武器：铭记匕首",
+  "id": "fatui_inscribed_katana",
+  "sprite": "res://assets/equipment/baked/weaponmelee/fatui_inscribed_katana",
+  "name": "铭记匕首",
+  "kind": "melee",
+  "attack": 8,
+  "def_pen": 0.25,
+  "armor_pierce_rate": 0.15,
+  "armor_pierce_sum": 1,
+  "max_range": 1,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "",
+  "effects": [],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}

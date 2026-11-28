@@ -318,7 +318,15 @@ export class MapDoc {
         ? (findItem(raw) || findItem('furniture:' + raw) || findItem(raw.replace(/^furniture:/, '')))
         : null;
       if (!item) continue;
-      this.props.push({ id: this._nextId++, item, x: Number(entry.x), y: Number(entry.y), tint: entry.tint || null });
+      const rotation = Number(entry.rotated) || 0;
+      let placedItem = item;
+      if (Array.isArray(item.variants) && item.variants.length > 0) {
+        const v = item.variants[((rotation % item.variants.length) + item.variants.length) % item.variants.length];
+        placedItem = { ...item, w: v.w, h: v.h, pieces: v.pieces.map((p) => ({ ...p })), rotated: 0, variantRotation: rotation };
+      } else if (rotation) {
+        placedItem = rotateItem(item, rotation);
+      }
+      this.props.push({ id: this._nextId++, item: placedItem, x: Number(entry.x), y: Number(entry.y), tint: entry.tint || null });
     }
     this.spawns = (json.spawns || []).map((s) => ({
       config: s.config,

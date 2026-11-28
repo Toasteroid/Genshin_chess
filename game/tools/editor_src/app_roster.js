@@ -182,7 +182,7 @@
             item: baseItemById(prop.item.id) || prop.item,
             layer: 'furniture',
             tint: prop.tint || null,
-            rotation: prop.item.rotated || 0,
+            rotation: prop.item.variantRotation || prop.item.rotated || 0,
           },
           remove: () => doc.removeProp(prop),
         });

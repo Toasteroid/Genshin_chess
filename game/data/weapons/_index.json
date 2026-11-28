@@ -6,6 +6,17 @@
     "burst_rifle.json",
     "sword_01.json",
     "fatui_rifle.json",
-    "fatui_pistol.json"
+    "fatui_pistol.json",
+    "Chosen_Arashi.json",
+    "Chosen_Darkclaw.json",
+    "Chosen_Darklance.json",
+    "Chosen_DisruptorRifle.json",
+    "Chosen_Katana.json",
+    "fatui_inscribed_katana.json",
+    "fatui_inscribed_lance.json",
+    "fatui_inscribed_lasergun.json",
+    "fatui_inscribed_reaper.json",
+    "fatui_inscribed_sword.json",
+    "fatui_inscribed_sword2.json"
   ]
 }

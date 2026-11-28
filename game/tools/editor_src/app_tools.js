@@ -76,6 +76,20 @@
     return cache;
   }
 
+  // 家具变体：R0..R3 不只是几何旋转，可切换不同朝向/颜色/型号图。
+  function furnitureVariant(item, rotation) {
+    if (!item || !Array.isArray(item.variants) || item.variants.length === 0) return item;
+    const v = item.variants[((rotation % 4) + 4) % 4];
+    if (!v) return item;
+    return { ...item, w: v.w, h: v.h, pieces: v.pieces.map((p) => ({ ...p })), rotated: 0, variantRotation: ((rotation % 4) + 4) % 4 };
+  }
+
+  function furnitureForRotation(item, rotation) {
+    return (item && Array.isArray(item.variants) && item.variants.length > 0)
+      ? furnitureVariant(item, rotation)
+      : EditorCore.rotateItem(item, rotation);
+  }
+
   function isDoorItem(item) {
     return !!item && item.layer === 'walls' && item.kind === 'OPEN';
   }
@@ -358,11 +372,19 @@
     const map = new Map();
     for (const tab of TABS) {
       for (const item of tab.items) {
-        for (const piece of item.pieces || []) {
-          const raw = piece.file || '';
-          const resPath = raw.startsWith('res://') ? raw : ('res://' + raw);
-          map.set(raw, item);
-          map.set(resPath, item);
+        const addItem = (target, pieces) => {
+          for (const piece of pieces || []) {
+            const raw = piece.file || '';
+            const resPath = raw.startsWith('res://') ? raw : ('res://' + raw);
+            map.set(raw, target);
+            map.set(resPath, target);
+          }
+        };
+        addItem(item, item.pieces);
+        if (Array.isArray(item.variants)) {
+          for (const v of item.variants) {
+            addItem({ ...item, w: v.w, h: v.h, pieces: v.pieces, rotated: 0 }, v.pieces);
+          }
         }
       }
     }
@@ -890,7 +912,7 @@
     // 家具：先点选素材，再点画布放置
     if (dragging) {
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
-      const item = EditorCore.rotateItem(dragging.item, ghostRotation);
+      const item = furnitureForRotation(dragging.item, ghostRotation);
       const placed = doc.addProp(item, cell.x, cell.y);
       if (placed.ok) {
         selected = placed.prop;
@@ -1005,7 +1027,7 @@
       return true;
     }
     if (moving) {
-      moving.prop.item = EditorCore.rotateItem(moving.prop.item, 1);
+      moving.prop.item = furnitureForRotation(moving.prop.item, 1);
       say('旋转后的占格 ' + moving.prop.item.w + '×' + moving.prop.item.h);
       draw();
       return true;

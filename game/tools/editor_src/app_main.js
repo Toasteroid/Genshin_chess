@@ -51,7 +51,7 @@
       y: prop.y,
       w: prop.item.w,
       h: prop.item.h,
-      rotated: prop.item.rotated || 0,
+      rotated: prop.item.variantRotation || prop.item.rotated || 0,
       kind: prop.item.kind || 'OPEN',
       tint: prop.tint || null,
       pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
@@ -181,6 +181,7 @@
       return it ? { id: it.id, dir: it.dir, rotation: handDoorRotation.get(y * doc.width + x) || 0 } : null;
     },
     getWallRotation: (x, y) => handDoorRotation.get(y * doc.width + x) || 0,
+    getFurnitureForRotation: (id, rotation) => furnitureForRotation(lookup.get(id), rotation),
     getWallPreviewItem: (x, y) => {
       if (!activeItem || activeItem.layer !== 'walls') return null;
       const cells = wallGhostCellsForDrag();

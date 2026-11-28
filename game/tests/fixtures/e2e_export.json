@@ -1293,6 +1293,7 @@
       "610": "#2277ff"
     }
   },
+  "door_rotations": {},
   "schema_version": 2,
   "grid_size": [
     60,

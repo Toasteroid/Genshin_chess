@@ -1,0 +1,18 @@
+{
+  "_comment": "霰弹枪，四连发同一目标",
+  "id": "Chosen_Arashi",
+  "sprite": "res://assets/equipment/baked/weaponranged/chosen_arashi",
+  "name": "岚",
+  "kind": "ranged",
+  "attack": 2,
+  "def_pen": 0.05,
+  "armor_pierce_rate": 0.03,
+  "armor_pierce_sum": 1,
+  "max_range": 8,
+  "ammo_cap": 12,
+  "burst": 4,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/baked/bullet_chosen_shotgun.png",
+  "effects": [],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}

@@ -360,7 +360,7 @@
     }
 
     // 拖拽幽灵
-    const ghost = dragging ? EditorCore.rotateItem(dragging.item, ghostRotation) : (moving ? moving.prop.item : null);
+    const ghost = dragging ? furnitureForRotation(dragging.item, ghostRotation) : (moving ? moving.prop.item : null);
     const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {

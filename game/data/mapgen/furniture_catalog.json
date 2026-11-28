@@ -4,9 +4,9 @@
   "cell_px": 32,
   "asset_dir": "res://assets/ui/furniture/",
   "counts": {
-    "files": 112,
-    "items": 46,
-    "multi_cell": 36
+    "files": 228,
+    "items": 77,
+    "multi_cell": 57
   },
   "items": [
     {
@@ -1252,6 +1252,1561 @@
         }
       ],
       "complete": true
+    },
+    {
+      "id": "billiardstable",
+      "label": "台球桌",
+      "base": "billiardstable",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 2,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/billiardstable_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/billiardstable_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 3,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/billiardstable_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/billiardstable_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 3,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/billiardstable_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cryo_generator_i",
+      "label": "低温发生器 I",
+      "base": "cryo_generator_i",
+      "orientation": "r0",
+      "kind": "IMPASSABLE_COVER",
+      "tintable": false,
+      "w": 5,
+      "h": 5,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/cryo_generator_i_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_i_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_i_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_i_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_i_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cryo_generator_ii",
+      "label": "低温发生器 II",
+      "base": "cryo_generator_ii",
+      "orientation": "r0",
+      "kind": "IMPASSABLE_COVER",
+      "tintable": false,
+      "w": 5,
+      "h": 5,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/cryo_generator_ii_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_ii_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_ii_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_ii_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_ii_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cryo_generator_iii",
+      "label": "低温发生器 III",
+      "base": "cryo_generator_iii",
+      "orientation": "r0",
+      "kind": "IMPASSABLE_COVER",
+      "tintable": false,
+      "w": 5,
+      "h": 5,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/cryo_generator_iii_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_iii_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_iii_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_iii_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "h": 5,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_iii_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_gravship_crate",
+      "label": "引力货箱",
+      "base": "sbz_gravship_crate",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_gravship_crate_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_gravship_crate_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_large_gravship_crate",
+      "label": "大型引力货箱",
+      "base": "sbz_large_gravship_crate",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 3,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_large_gravship_crate_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 3,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_large_gravship_crate_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_long_gravship_crate",
+      "label": "长引力货箱",
+      "base": "sbz_long_gravship_crate",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 3,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_long_gravship_crate_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 3,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_long_gravship_crate_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_crate_3x2",
+      "label": "引力货箱 3×2",
+      "base": "sbz_crate_3x2",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 3,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_crate_3x2_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 3,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_3x2_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_crate_4x2",
+      "label": "引力货箱 4×2",
+      "base": "sbz_crate_4x2",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 4,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_crate_4x2_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 4,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_4x2_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_crate_4x3",
+      "label": "引力货箱 4×3",
+      "base": "sbz_crate_4x3",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 4,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_crate_4x3_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 4,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_4x3_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sbz_crate_5x3",
+      "label": "引力货箱 5×3",
+      "base": "sbz_crate_5x3",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 5,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/sbz_crate_5x3_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 5,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_5x3_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refrigerated_box_trucks",
+      "label": "冷藏货车",
+      "base": "refrigerated_box_trucks",
+      "orientation": "r0",
+      "kind": "IMPASSABLE_COVER",
+      "tintable": false,
+      "w": 2,
+      "h": 3,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/refrigerated_box_trucks_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/refrigerated_box_trucks_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 3,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/refrigerated_box_trucks_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 3,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/refrigerated_box_trucks_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 3,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/refrigerated_box_trucks_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barrel_a",
+      "label": "木桶 A",
+      "base": "barrel_a",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/barrel_a_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_a_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_a_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_a_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barrel_b",
+      "label": "木桶 B",
+      "base": "barrel_b",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/barrel_b_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_b_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_b_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_b_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_b_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundle_a",
+      "label": "补给捆 A",
+      "base": "bundle_a",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/bundle_a_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_a_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_a_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_a_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundle_b",
+      "label": "补给捆 B",
+      "base": "bundle_b",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/bundle_b_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_b_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_b_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_b_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_b_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundle_c",
+      "label": "补给捆 C",
+      "base": "bundle_c",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/bundle_c_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_c_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canister_a",
+      "label": "罐 A",
+      "base": "canister_a",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/canister_a_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/canister_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/canister_a_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/canister_a_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/canister_a_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_a",
+      "label": "箱子 A",
+      "base": "crate_a",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_a_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_a_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_a_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_a_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_b",
+      "label": "箱子 B",
+      "base": "crate_b",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_b_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_b_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_b_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_b_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_b_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_c",
+      "label": "箱子 C",
+      "base": "crate_c",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_c_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_c_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_c_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_c_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_c_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_d",
+      "label": "箱子 D",
+      "base": "crate_d",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 1,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_d_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_d_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_d_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_d_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_d_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_e",
+      "label": "箱子 E",
+      "base": "crate_e",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_e_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_e_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_f",
+      "label": "箱子 F",
+      "base": "crate_f",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_f_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_f_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate_g",
+      "label": "箱子 G",
+      "base": "crate_g",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": true,
+      "w": 2,
+      "h": 2,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/crate_g_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 2,
+          "h": 2,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_g_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "african_violet",
+      "label": "非洲紫罗兰",
+      "base": "african_violet",
+      "orientation": "r0",
+      "kind": "OPEN",
+      "tintable": false,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/african_violet_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/african_violet_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/african_violet_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/african_violet_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/african_violet_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aquarium",
+      "label": "水族箱",
+      "base": "aquarium",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/aquarium_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/aquarium_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aquarium_basic",
+      "label": "基础水族箱",
+      "base": "aquarium_basic",
+      "orientation": "r0",
+      "kind": "PASSABLE_COVER",
+      "tintable": false,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/aquarium_basic_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/aquarium_basic_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atwood_candles",
+      "label": "阿特伍德蜡烛",
+      "base": "atwood_candles",
+      "orientation": "r0",
+      "kind": "OPEN",
+      "tintable": false,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/atwood_candles_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/atwood_candles_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/atwood_candles_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/atwood_candles_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/atwood_candles_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "house_plant",
+      "label": "室内盆栽",
+      "base": "house_plant",
+      "orientation": "r0",
+      "kind": "IMPASSABLE_COVER",
+      "tintable": false,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/house_plant_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/house_plant_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/house_plant_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/house_plant_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/house_plant_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water_plant",
+      "label": "水生植物",
+      "base": "water_plant",
+      "orientation": "r0",
+      "kind": "OPEN",
+      "tintable": false,
+      "w": 1,
+      "h": 1,
+      "pieces": [
+        {
+          "file": "assets/misc_baked/water_plant_r0.png",
+          "col": 0,
+          "row": 0
+        }
+      ],
+      "complete": true,
+      "variants": [
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/water_plant_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/water_plant_r1.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/water_plant_r2.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/water_plant_r3.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,25 @@
+{
+  "_comment": "近战武器：铭记血剑，击败敌人后强化自身",
+  "id": "fatui_inscribed_sword2",
+  "sprite": "res://assets/equipment/baked/weaponmelee/fatui_inscribed_sword2",
+  "name": "铭记血剑",
+  "kind": "melee",
+  "attack": 4,
+  "def_pen": 0.1,
+  "armor_pierce_rate": 0.15,
+  "armor_pierce_sum": 1,
+  "max_range": 2,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "",
+  "effects": [
+    {
+      "kind": "growth",
+      "amount": 1,
+      "max": 5,
+      "note": "每击杀1名敌人，attack +1，至多 +5"
+    }
+  ],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}

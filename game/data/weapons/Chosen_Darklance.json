@@ -1,0 +1,35 @@
+{
+  "_comment": "黑矛，远程一击致命，近战会降低命中率",
+  "id": "Chosen_Darklance",
+  "sprite": "res://assets/equipment/baked/weaponranged/chosen_darklance",
+  "name": "黑矛",
+  "kind": "ranged",
+  "attack": 9,
+  "def_pen": 0.1,
+  "armor_pierce_rate": 0.08,
+  "armor_pierce_sum": 1,
+  "max_range": 15,
+  "ammo_cap": 5,
+  "burst": 1,
+  "accuracy_profile": [
+    {
+      "max_distance": 1,
+      "multiplier": 0.4
+    },
+    {
+      "max_distance": 2,
+      "multiplier": 0.55
+    },
+    {
+      "max_distance": 3,
+      "multiplier": 0.7
+    },
+    {
+      "max_distance": 4,
+      "multiplier": 1
+    }
+  ],
+  "projectile": "res://assets/projectile/baked/bullet_chosen_big.png",
+  "effects": [],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}

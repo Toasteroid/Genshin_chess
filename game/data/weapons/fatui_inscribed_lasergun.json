@@ -1,0 +1,35 @@
+{
+  "_comment": "铭记光能炮，拥有极高的总伤害和较高的碎甲率，两连发",
+  "id": "fatui_inscribed_lasergun",
+  "sprite": "res://assets/equipment/baked/weaponranged/fatui_inscribed_lasergun",
+  "name": "铭记光能炮",
+  "kind": "ranged",
+  "attack": 4,
+  "def_pen": 0.05,
+  "armor_pierce_rate": 0.4,
+  "armor_pierce_sum": 1,
+  "max_range": 15,
+  "ammo_cap": 6,
+  "burst": 2,
+  "accuracy_profile": [
+    {
+      "max_distance": 1,
+      "multiplier": 0.4
+    },
+    {
+      "max_distance": 2,
+      "multiplier": 0.55
+    },
+    {
+      "max_distance": 3,
+      "multiplier": 0.7
+    },
+    {
+      "max_distance": 4,
+      "multiplier": 1
+    }
+  ],
+  "projectile": "res://assets/projectile/baked/inscribed_bullet.png",
+  "effects": [],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}

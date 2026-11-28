@@ -1,0 +1,18 @@
+{
+  "_comment": "黑爪，虽然没有强力的面板，但这是最好用的副武器",
+  "id": "Chosen_Darkclaw",
+  "sprite": "res://assets/equipment/baked/weaponranged/chosen_darkclaw",
+  "name": "黑爪",
+  "kind": "ranged",
+  "attack": 3,
+  "def_pen": 0.08,
+  "armor_pierce_rate": 0.02,
+  "armor_pierce_sum": 1,
+  "max_range": 7,
+  "ammo_cap": 5,
+  "burst": 4,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/baked/bullet_chosen_small.png",
+  "effects": [],
+  "_baked": "32x32；源图保留在 assets/equipment/weaponmelee|weaponranged"
+}
