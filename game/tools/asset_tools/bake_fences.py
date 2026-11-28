@@ -25,5 +25,7 @@ for path in sorted(glob.glob(os.path.join(SRC, '*.png'))):
             inset = 10
             cell = cell.crop((inset, inset, cw - inset, ch - inset))
             cell = cell.resize((32, 32), Image.Resampling.LANCZOS)
+            # 统一裁掉每格 2px 的外轮廓：相邻两格不会各自保留一条黑边
+            cell = cell.crop((2, 2, 30, 30)).resize((32, 32), Image.Resampling.LANCZOS)
             cell.save(os.path.join(outdir, 'r%dc%d.png' % (row, col)))
     print(series, 'cut', cw, ch)
