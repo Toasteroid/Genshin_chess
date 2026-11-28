@@ -99,8 +99,21 @@
     setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
     setSpawnFaction: (faction) => applyFaction(faction),
     resetCamera: () => { camX = 0; camY = 0; zoom = 1; draw(); },
-    setWave: (wave) => { currentWave = wave; refreshWaveSelect(); },
+    setWave: (wave) => { setCurrentWave(wave); refreshWaveSelect(); },
     getWave: () => currentWave,
+    getWaveStats: () => doc.waveStats(),
+    refreshWavePanel: () => { refreshWavePanel(); return true; },
+    setOnlyWave: (on) => {
+      onlyCurrentWave = !!on;
+      const box = document.getElementById('onlyWave');
+      if (box) box.checked = onlyCurrentWave;
+      refreshWavePanel();
+      draw();
+      return onlyCurrentWave;
+    },
+    getOnlyWave: () => onlyCurrentWave,
+    clearWave: (wave) => { const res = doc.clearWave(wave); refreshWavePanel(); draw(); return res; },
+    removeWave: (wave) => { const res = doc.removeWave(wave); refreshWavePanel(); draw(); return res; },
     getWaveCount: () => doc.waveCount,
     addWave: () => { const wave = doc.addWave(); currentWave = wave; refreshWaveSelect(); return wave; },
     getSpawnFaction: () => spawnFaction,

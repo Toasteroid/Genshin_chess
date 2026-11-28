@@ -13,19 +13,12 @@
 
   // ---------------- 波次 ----------------
   const waveSelect = document.getElementById('waveSelect');
+  // 单一真相：选项由 app_waves.js 的 syncWaveOptions 统一重建（面板/下拉框/当前波一起动）
   function refreshWaveSelect() {
-    waveSelect.innerHTML = '';
-    for (let wave = 0; wave < doc.waveCount; wave += 1) {
-      const option = document.createElement('option');
-      option.value = String(wave);
-      option.textContent = wave === 0 ? '第 0 波（开局）' : '第 ' + wave + ' 波';
-      waveSelect.appendChild(option);
-    }
-    if (currentWave >= doc.waveCount) currentWave = doc.waveCount - 1;
-    waveSelect.value = String(currentWave);
+    refreshWavePanel();
   }
   waveSelect.addEventListener('change', () => {
-    currentWave = parseInt(waveSelect.value, 10) || 0;
+    setCurrentWave(parseInt(waveSelect.value, 10) || 0);
     say('出生格将放入第 ' + currentWave + ' 波');
   });
   document.getElementById('btnAddWave').addEventListener('click', () => {

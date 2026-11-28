@@ -168,14 +168,18 @@ export class MapDoc {
     return this.spawns.find((s) => s.config === config) || null;
   }
 
-  /** 放置出生格：同一单位只能有一个；同一格不能有两个。 */
+  /** 放置出生格：同一格不能有两个；**我方角色唯一**（敌人/第三方允许同类多个，波次需要 3 个线列军这种）。 */
   addSpawn(config, side, x, y, faction, wave) {
     if (!config) { this.lastError = '没有选单位'; return { ok: false, reason: this.lastError }; }
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) {
       this.lastError = '出生格超出地图范围';
       return { ok: false, reason: this.lastError };
     }
-    if (this.spawnOf(config)) { this.lastError = config + ' 已经有出生格了'; return { ok: false, reason: this.lastError }; }
+    const resolvedFaction = faction || (side === 'ENEMY' ? 'enemy' : 'ally');
+    if (resolvedFaction === 'ally' && this.spawnOf(config)) {
+      this.lastError = config + ' 已经有出生格了（我方角色只能放一个）';
+      return { ok: false, reason: this.lastError };
+    }
     if (this.spawnAt(x, y)) { this.lastError = '这一格已经有出生格'; return { ok: false, reason: this.lastError }; }
     this.snapshot();
     const resolved = faction || (side === 'ENEMY' ? 'enemy' : 'ally');
@@ -198,6 +202,63 @@ export class MapDoc {
     spawn.y = y;
     this.lastError = '';
     return { ok: true, reason: '' };
+  }
+
+  /** 每一波的统计：我方/敌方/第三方人数 + 单位组成（按出现次数降序）。
+   * 纯逻辑、不碰 DOM —— 编辑器面板与 Node 测试共用同一份。 */
+  waveStats() {
+    const out = [];
+    for (let wave = 0; wave < this.waveCount; wave += 1) {
+      const list = this.spawns.filter((s) => (s.wave || 0) === wave);
+      const byConfig = new Map();
+      let ally = 0, enemy = 0, other = 0;
+      for (const spawn of list) {
+        const faction = spawn.faction || ((spawn.side || 'PLAYER') === 'ENEMY' ? 'enemy' : 'ally');
+        if (faction === 'ally') ally += 1;
+        else if (faction === 'enemy') enemy += 1;
+        else other += 1;
+        byConfig.set(spawn.config, (byConfig.get(spawn.config) || 0) + 1);
+      }
+      const units = Array.from(byConfig.entries())
+        .map(([config, count]) => ({ config, count }))
+        .sort((a, b) => (b.count - a.count) || a.config.localeCompare(b.config));
+      out.push({
+        wave,
+        total: list.length,
+        ally,
+        enemy,
+        other,
+        units,
+        trigger: wave === 0 ? 'start' : (wave === 1 ? 'start' : 'wave_cleared'),
+      });
+    }
+    return out;
+  }
+
+  /** 清空某一波的出生格（保留波次本身）。 */
+  clearWave(wave) {
+    if (!Number.isInteger(wave) || wave < 0 || wave >= this.waveCount) {
+      this.lastError = '波次不存在：' + wave;
+      return { ok: false, reason: this.lastError, removed: 0 };
+    }
+    const before = this.spawns.length;
+    this.snapshot();
+    this.spawns = this.spawns.filter((s) => (s.wave || 0) !== wave);
+    return { ok: true, reason: '', removed: before - this.spawns.length };
+  }
+
+  /** 删除某一波：该波出生格一起删掉，并把后面的波次序号前移（不留空洞）。 */
+  removeWave(wave) {
+    if (!Number.isInteger(wave) || wave <= 0 || wave >= this.waveCount) {
+      this.lastError = wave === 0 ? '开局波（第 0 波）不能删除' : ('波次不存在：' + wave);
+      return { ok: false, reason: this.lastError, removed: 0 };
+    }
+    this.snapshot();
+    const before = this.spawns.length;
+    this.spawns = this.spawns.filter((s) => (s.wave || 0) !== wave);
+    for (const spawn of this.spawns) if ((spawn.wave || 0) > wave) spawn.wave -= 1;
+    this.waveCount -= 1;
+    return { ok: true, reason: '', removed: before - this.spawns.length };
   }
 
   /** 新增一个波次（返回新波次编号） */

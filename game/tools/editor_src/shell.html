@@ -61,6 +61,16 @@
         </div>
         <div id="rosterSource" style="font-size:11px;color:#8fa0b8;margin-bottom:4px;">名册来源：内置快照</div>
         <button id="btnReloadRoster">重新读取名册</button>
+        <h3>波次与出生点</h3>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#8fa0b8;margin-bottom:4px;">
+          <input id="onlyWave" type="checkbox" style="width:auto"> 只看当前波
+        </label>
+        <div id="waveSummary" style="font-size:11px;color:#8fa0b8;margin-bottom:6px;">出生点 0 个 / 1 波</div>
+        <select id="presetLevel" title="从 data/battles 一键载入出生点与波次" style="width:100%;margin-bottom:6px;">
+          <option value="">载入关卡出生点/波次</option>
+        </select>
+        <div id="wavePanel"></div>
+
         <h3>导入 / 导出</h3>
         <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-bottom:4px;">顶部「导出单文件 JSON」包含地图与单位/波次；旧地图/旧关卡文件仍可导入。</div>
         <input id="importFile" type="file" accept=".json" style="width:100%;font-size:11px;">

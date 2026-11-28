@@ -20,7 +20,14 @@ await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 let id = 0; const pending = new Map();
 ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
 const send = (method, params) => new Promise((res) => { const n = ++id; pending.set(n, res); ws.send(JSON.stringify({ id: n, method, params: params || {} })); });
-const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.result.value;
+const evaluate = async (expression) => {
+  const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (res.result && res.result.exceptionDetails) {
+    console.error('E2E: 页面脚本异常 ' + JSON.stringify(res.result.exceptionDetails).slice(0, 600));
+    process.exit(1);
+  }
+  return res.result.result.value;
+};
 for (let i = 0; i < 100; i++) { if (await evaluate('typeof window.__editor !== "undefined"')) break; await sleep(200); }
 
 const prepared = await evaluate(`(function(){
@@ -37,7 +44,19 @@ const prepared = await evaluate(`(function(){
   var placed = ed.doc.addProp(f, 30, 30); placed.prop.tint = '#00cc66';
   var spawned = ed.doc.addSpawn('alyosha', 'PLAYER', 40, 30, 'ally', 0);
   if (!spawned || spawned.ok === false) throw new Error('spawn failed: ' + JSON.stringify(spawned));
-  return { size: [ed.doc.width, ed.doc.height], props: ed.doc.props.length, spawns: ed.doc.spawns.length };
+  // 敌人波次：新增第 1 波，放 3 个敌人（验证编辑器导出的 waves 能被 Godot 读到）
+  ed.doc.addWave();
+  var enemies = [
+    ['fatui_line_infantry', 44, 34],
+    ['fatui_line_infantry', 46, 34],
+    ['fatui_guerrilla', 48, 34]
+  ];
+  for (var i = 0; i < enemies.length; i++) {
+    var res = ed.doc.addSpawn(enemies[i][0], 'ENEMY', enemies[i][1], enemies[i][2], 'enemy', 1);
+    if (!res || res.ok === false) throw new Error('enemy spawn failed: ' + JSON.stringify(res));
+  }
+  return { size: [ed.doc.width, ed.doc.height], props: ed.doc.props.length,
+    spawns: ed.doc.spawns.length, waves: ed.doc.waveCount };
 })()`);
 console.log('prepared', JSON.stringify(prepared));
 
@@ -54,8 +73,12 @@ const exportResult = await evaluate(`(async function(){
 fs.mkdirSync(path.dirname(fixturePath), { recursive: true });
 fs.writeFileSync(fixturePath, exportResult, 'utf8');
 const parsed = JSON.parse(exportResult);
-console.log('exported', JSON.stringify({ size: parsed.size, grid: parsed.grid_size, units: (parsed.units || []).length, props: (parsed.props || []).length }));
+const exportedWaves = parsed.waves || [];
+const waveUnits = exportedWaves.reduce((n, w) => n + (w.units || []).length, 0);
+console.log('exported', JSON.stringify({ size: parsed.size, grid: parsed.grid_size, units: (parsed.units || []).length,
+  waves: exportedWaves.length, waveUnits: waveUnits, props: (parsed.props || []).length }));
 if (!parsed.size || !parsed.grid_size || !parsed.units || parsed.units.length !== 1) { console.error('E2E: 导出文件字段不完整'); process.exit(1); }
+if (exportedWaves.length !== 1 || waveUnits !== 3) { console.error('E2E: 敌人波次没进导出文件'); process.exit(1); }
 
 const run = spawnSync(GODOT, ['--headless','--path', path.join(here, '..', '..'), '-s', 'res://tests/test_e2e_export.gd'], { encoding: 'utf8', timeout: 60000 });
 console.log(run.stdout || '');

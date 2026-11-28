@@ -916,6 +916,7 @@
       const existing = doc.spawnAt(cell.x, cell.y);
       if (event.button === 2) {
         if (existing) { doc.removeSpawn(existing); say('已删除 ' + existing.config + ' 的出生格'); }
+        refreshWavePanel();
         draw();
         return;
       }
@@ -923,12 +924,14 @@
         doc.setSpawnFaction(existing, spawnFaction);
         const moved = doc.setSpawnWave(existing, currentWave);
         say(moved.ok ? '已把 ' + existing.config + ' 改成' + FACTION_LABELS[spawnFaction] + '，第 ' + currentWave + ' 波' : moved.reason);
+        refreshWavePanel();
         draw();
         return;
       }
       if (!spawnConfig) { say('先在右侧选一个单位'); draw(); return; }
       const placed = doc.addSpawn(spawnConfig, spawnFaction === 'ally' ? 'PLAYER' : 'ENEMY', cell.x, cell.y, spawnFaction, currentWave);
       say(placed.ok ? '已放 ' + spawnConfig + ' 出生格（' + FACTION_LABELS[spawnFaction] + '，第 ' + currentWave + ' 波）' : placed.reason);
+      refreshWavePanel();
       draw();
       return;
     }

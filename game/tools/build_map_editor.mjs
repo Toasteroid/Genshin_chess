@@ -33,6 +33,17 @@ if (fs.existsSync(mapsDir)) {
   }
 }
 const mapPresetsJson = JSON.stringify(mapPresets);
+// 关卡预置：把 data/battles/*.json 烘进来，编辑器里一键载入「出生点 + 敌人波次」
+const battlesDir = path.join(gameDir, 'data', 'battles');
+const levelPresets = [];
+if (fs.existsSync(battlesDir)) {
+  for (const name of fs.readdirSync(battlesDir).sort()) {
+    if (!name.endsWith('.json')) continue;
+    const raw = fs.readFileSync(path.join(battlesDir, name), 'utf8');
+    levelPresets.push({ id: name.replace(/\.json$/, ''), path: 'res://data/battles/' + name, json: JSON.parse(raw) });
+  }
+}
+const levelPresetsJson = JSON.stringify(levelPresets);
 
 // 去掉 export 关键字，包进 IIFE 暴露成全局 EditorCore
 let core = fs.readFileSync(corePath, 'utf8');
@@ -68,7 +79,7 @@ render = render
   .replace(/^export\s+/gm, '');
 render = 'var EditorRender = (function () {\n' + render + '\nreturn { pieceRects: pieceRects };\n})();';
 
-const appParts = ['app_state.js', 'app_tools.js', 'app_toolbar.js', 'app_roster.js', 'app_tint.js', 'app_io.js', 'app_main.js']
+const appParts = ['app_state.js', 'app_tools.js', 'app_toolbar.js', 'app_roster.js', 'app_waves.js', 'app_tint.js', 'app_io.js', 'app_main.js']
   .map((name) => fs.readFileSync(path.join(srcDir, name), 'utf8'))
   .join('\n');
 const styles = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');
@@ -80,6 +91,7 @@ html = html.replace('/*BUNDLE_APP*/', appParts);
 html = html.replace('/*BUNDLE_ASSETS*/', assetsJson);
 html = html.replace('/*BUNDLE_ROSTER*/', rosterJson);
 html = html.replace('/*BUNDLE_MAPS*/', mapPresetsJson);
+html = html.replace('/*BUNDLE_LEVELS*/', levelPresetsJson);
 html = html.replace('/*BUNDLE_COLORS*/', colorsJson);
 html = html.replace('/*BUNDLE_MAPGEN*/', mapgen);
 html = html.replace('/*BUNDLE_RENDER*/', render);

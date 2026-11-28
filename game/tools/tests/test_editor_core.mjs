@@ -219,6 +219,63 @@ section('波次（开局/后续波）');
   check('导入恢复波次数量与出生格波次', restored.waveCount === 2 && restored.spawnOf('fatui_line_infantry').wave === 1);
 }
 
+section('出生格唯一性（我方唯一 / 敌人可多个）');
+{
+  const doc = new MapDoc(20, 20);
+  const a1 = doc.addSpawn('alyosha', 'PLAYER', 1, 1, 'ally', 0);
+  const a2 = doc.addSpawn('alyosha', 'PLAYER', 2, 2, 'ally', 0);
+  check('我方角色不能放第二个', a1.ok === true && a2.ok === false && a2.reason.indexOf('只能放一个') >= 0);
+
+  doc.addWave();
+  const e1 = doc.addSpawn('fatui_line_infantry', 'ENEMY', 5, 5, 'enemy', 0);
+  const e2 = doc.addSpawn('fatui_line_infantry', 'ENEMY', 6, 5, 'enemy', 0);
+  const e3 = doc.addSpawn('fatui_line_infantry', 'ENEMY', 7, 5, 'enemy', 1);
+  check('敌人可以放多个同类（3 个线列军）', e1.ok === true && e2.ok === true && e3.ok === true);
+  check('同类敌人各占一格', doc.spawns.filter((s) => s.config === 'fatui_line_infantry').length === 3);
+  const sameCell = doc.addSpawn('fatui_guerrilla', 'ENEMY', 5, 5, 'enemy', 0);
+  check('同一格不能放两个出生格', sameCell.ok === false && sameCell.reason.indexOf('已经有出生格') >= 0);
+}
+
+section('波次面板数据（waveStats / clearWave / removeWave）');
+{
+  const doc = new MapDoc(20, 20);
+  doc.addSpawn('alyosha', 'PLAYER', 1, 1, 'ally', 0);
+  doc.addWave();
+  doc.addWave();
+  doc.addWave();
+  doc.addSpawn('fatui_line_infantry', 'ENEMY', 3, 3, 'enemy', 1);
+  doc.addSpawn('fatui_guerrilla', 'ENEMY', 4, 4, 'enemy', 1);
+  doc.addSpawn('fatui_7thguard_captain', 'ENEMY', 5, 5, 'enemy', 2);
+
+  const stats = doc.waveStats();
+  check('波次统计条数 = waveCount（4）', stats.length === 4 && doc.waveCount === 4);
+  check('第 0 波我方 1 / 敌方 0', stats[0].ally === 1 && stats[0].enemy === 0 && stats[0].total === 1);
+  check('第 1 波敌方 2、单位按数量排序', stats[1].enemy === 2 && stats[1].units.length === 2
+    && stats[1].units.every((u) => u.count === 1));
+  check('第 2 波敌方 1（队长）', stats[2].enemy === 1 && stats[2].units[0].config === 'fatui_7thguard_captain');
+  check('第 1 波触发方式 start', stats[1].trigger === 'start');
+  check('第 2 波触发方式 wave_cleared', stats[2].trigger === 'wave_cleared');
+  check('空波统计 0 人', stats[3].total === 0 && stats[3].units.length === 0);
+
+  const cleared = doc.clearWave(1);
+  check('清空第 1 波删掉 2 个出生格', cleared.ok && cleared.removed === 2);
+  check('清空后波次本身还在', doc.waveCount === 4 && doc.waveStats()[1].total === 0);
+  check('非法波次清空被拒且留原因', doc.clearWave(99).ok === false && doc.lastError.indexOf('波次不存在') >= 0);
+
+  doc.addSpawn('fatui_guerrilla', 'ENEMY', 6, 6, 'enemy', 3);
+  const removed = doc.removeWave(2);
+  check('删除第 2 波删掉 1 个出生格', removed.ok && removed.removed === 1);
+  check('删除后波次数量 -1（4 → 3）', doc.waveCount === 3);
+  check('后面的波次序号前移（原 W3 → W2）', doc.spawnOf('fatui_guerrilla').wave === 2);
+  check('第 0 波不能删除', doc.removeWave(0).ok === false && doc.lastError.indexOf('不能删除') >= 0);
+  check('删除后 waveStats 与 waveCount 对齐', doc.waveStats().length === doc.waveCount);
+
+  const level = doc.exportLevel('wave_panel_test');
+  check('导出关卡：空波被跳过', level.waves.every((w) => w.units.length > 0));
+  check('导出关卡：波次 id 连续从 2 开始', level.waves.length === 1 && level.waves[0].id === 2);
+  check('导出关卡：第 2 波触发方式 wave_cleared', level.waves[0].trigger.type === 'wave_cleared');
+}
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 process.exit(failures > 0 ? 1 : 0);

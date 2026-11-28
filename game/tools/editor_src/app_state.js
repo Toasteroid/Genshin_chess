@@ -57,6 +57,7 @@
   let spawnConfig = '';        // 当前要放的单位
   let spawnFaction = 'ally';   // 放置阵营：ally / enemy / neutral / hostile
   let currentWave = 0;         // 出生格放入哪一波（0 = 开局）
+  let onlyCurrentWave = false; // 画布上是否只显示当前波的出生格
   const FACTION_LABELS = { ally: '盟友', enemy: '敌人', neutral: '第三方中立', hostile: '第三方敌对' };
   const FACTION_COLORS = { ally: 'rgba(80,160,255,0.9)', enemy: 'rgba(235,80,80,0.9)', neutral: 'rgba(160,170,180,0.9)', hostile: 'rgba(200,90,220,0.9)' };
   // 名册：默认用构建时烘进来的快照；能 fetch 到 data/mapgen/unit_roster.json 时自动换成实时版本
@@ -388,8 +389,11 @@
       ctx.strokeRect(sx + 1, sy + 1, ghost.w * size - 2, ghost.h * size - 2);
     }
 
-    // 出生格标记（蓝=我方、红=敌方）
+    // 出生格标记（蓝=我方、红=敌方）；当前波画白环，非当前波可按开关变暗
     for (const spawn of doc.spawns) {
+      const spawnWave = spawn.wave || 0;
+      const isCurrentWave = spawnWave === currentWave;
+      ctx.globalAlpha = onlyCurrentWave && !isCurrentWave ? 0.18 : 1;
       const [sx, sy] = cellToScreen(spawn.x, spawn.y);
       const radius = Math.max(6, size * 0.3);
       ctx.beginPath();
@@ -430,6 +434,15 @@
       ctx.fill();
       ctx.fillStyle = '#eaf2ff';
       ctx.fillText(unitName, sx + size / 2, nameY + 1);
+      // 当前波：白色高亮环（面板/下拉框切换时一眼看出这批属于哪一波）
+      if (isCurrentWave) {
+        ctx.beginPath();
+        ctx.arc(sx + size / 2, sy + size / 2, radius + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.5, size * 0.06);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
 
     ctx.restore();

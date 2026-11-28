@@ -1334,6 +1334,163 @@ check('放家具后选中格子能列出家具（' + JSON.stringify(cellInspect.
 check('删除家具后列表恢复', cellInspect.deletedProp === true);
 
 
+// ---------------- 出生点 / 波次面板 ----------------
+const wavePanelInfo = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var doc = ed.doc;',
+  '  doc.spawns = [];',
+  '  doc.waveCount = 1;',
+  '  doc.addSpawn("alyosha", "PLAYER", 12, 12, "ally", 0);',
+  '  doc.addWave();',
+  '  doc.addWave();',
+  '  doc.addSpawn("fatui_line_infantry", "ENEMY", 20, 20, "enemy", 1);',
+  '  doc.addSpawn("fatui_guerrilla", "ENEMY", 21, 20, "enemy", 1);',
+  '  doc.addSpawn("fatui_7thguard_captain", "ENEMY", 22, 20, "enemy", 2);',
+  '  ed.refreshWavePanel();',
+  '  var rows = Array.prototype.slice.call(document.querySelectorAll("#wavePanel .wave-row"));',
+  '  return {',
+  '    rows: rows.length,',
+  '    waveCount: doc.waveCount,',
+  '    first: rows[0] ? rows[0].textContent : "",',
+  '    second: rows[1] ? rows[1].textContent : "",',
+  '    third: rows[2] ? rows[2].textContent : "",',
+  '    summary: (document.getElementById("waveSummary") || {}).textContent || "",',
+  '    stats: ed.getWaveStats().map(function (s) { return s.wave + ":" + s.ally + "/" + s.enemy; })',
+  '  };',
+  '})()',
+].join('\n'));
+check('波次面板按波次渲染（' + wavePanelInfo.rows + ' 行 / waveCount ' + wavePanelInfo.waveCount + '）',
+  wavePanelInfo.rows === wavePanelInfo.waveCount && wavePanelInfo.rows === 3);
+check('第 0 波行显示「开局」与我方 1（' + wavePanelInfo.first + '）',
+  wavePanelInfo.first.indexOf('第 0 波（开局）') >= 0 && wavePanelInfo.first.indexOf('我方 1') >= 0);
+check('第 1 波行显示敌方 2 与单位名（' + wavePanelInfo.second + '）',
+  wavePanelInfo.second.indexOf('敌方 2') >= 0 && wavePanelInfo.second.indexOf('线列军') >= 0
+  && wavePanelInfo.second.indexOf('游击兵') >= 0);
+check('第 2 波行显示触发方式「W1 清空后」与队长',
+  wavePanelInfo.third.indexOf('W1 清空后') >= 0 && wavePanelInfo.third.indexOf('队长') >= 0);
+check('摘要显示出生点与波数（' + wavePanelInfo.summary + '）',
+  wavePanelInfo.summary.indexOf('出生点 4 个') >= 0 && wavePanelInfo.summary.indexOf('3 波') >= 0);
+check('waveStats 逐波统计正确（' + wavePanelInfo.stats.join(' ') + '）',
+  wavePanelInfo.stats.join(',') === '0:1/0,1:0/2,2:0/1');
+
+const waveSwitch = await evaluate([
+  '(function () {',
+  '  var rows = Array.prototype.slice.call(document.querySelectorAll("#wavePanel .wave-row"));',
+  '  rows[2].click();',
+  '  return {',
+  '    current: window.__editor.getWave(),',
+  '    select: document.getElementById("waveSelect").value,',
+  '    onRow: document.querySelectorAll("#wavePanel .wave-row.on").length',
+  '  };',
+  '})()',
+].join('\n'));
+check('点第 2 波行 → 当前波切到 2（下拉框 ' + waveSwitch.select + '）',
+  waveSwitch.current === 2 && waveSwitch.select === '2');
+check('面板同一时刻只有一行高亮', waveSwitch.onRow === 1);
+
+const waveExport = await evaluate([
+  '(function () {',
+  '  var level = window.__editor.doc.exportLevel("panel_test", []);',
+  '  return { units: level.units.length, waves: level.waves.length,',
+  '    trigger: level.waves[0] ? level.waves[0].trigger.type : "", ids: level.waves.map(function (w) { return w.id; }) };',
+  '})()',
+].join('\n'));
+check('导出关卡：开局 1 个单位 / 2 波（id ' + JSON.stringify(waveExport.ids) + '）',
+  waveExport.units === 1 && waveExport.waves === 2 && waveExport.trigger === 'start');
+
+const waveAdd = await evaluate([
+  '(function () {',
+  '  document.getElementById("btnAddWave").click();',
+  '  return { count: window.__editor.doc.waveCount, rows: document.querySelectorAll("#wavePanel .wave-row").length };',
+  '})()',
+].join('\n'));
+check('点「＋ 新增波次」后波次与面板行同时 +1（' + waveAdd.count + '）',
+  waveAdd.count === 4 && waveAdd.rows === 4);
+
+const onlyWave = await evaluate([
+  '(function () {',
+  '  var box = document.getElementById("onlyWave");',
+  '  box.checked = true;',
+  '  box.dispatchEvent(new Event("change", { bubbles: true }));',
+  '  var on = window.__editor.getOnlyWave();',
+  '  var summary = document.getElementById("waveSummary").textContent;',
+  '  box.checked = false;',
+  '  box.dispatchEvent(new Event("change", { bubbles: true }));',
+  '  return { on: on, off: window.__editor.getOnlyWave(), summary: summary };',
+  '})()',
+].join('\n'));
+check('「只看当前波」开关生效', onlyWave.on === true && onlyWave.off === false);
+check('开启时摘要提示「只显示当前波」（' + onlyWave.summary + '）', onlyWave.summary.indexOf('只显示当前波') >= 0);
+
+const waveClear = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setWave(1);',
+  '  var rows = Array.prototype.slice.call(document.querySelectorAll("#wavePanel .wave-row"));',
+  '  rows[1].querySelector(".wave-actions button").click();',
+  '  var after = Array.prototype.slice.call(document.querySelectorAll("#wavePanel .wave-row"));',
+  '  return { text: after[1].textContent, removed: ed.getWaveStats()[1].total,',
+  '    disabled: after[1].querySelector(".wave-actions button").disabled };',
+  '})()',
+].join('\n'));
+check('「清空该波」清掉第 1 波的出生格（' + waveClear.text + '）',
+  waveClear.removed === 0 && waveClear.text.indexOf('共 0') >= 0);
+check('清空后按钮置灰', waveClear.disabled === true);
+
+const waveRemove = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var before = ed.doc.waveCount;',
+  '  var res = ed.removeWave(2);',
+  '  var rows = document.querySelectorAll("#wavePanel .wave-row").length;',
+  '  var captain = ed.doc.spawns.filter(function (s) { return s.config === "fatui_7thguard_captain"; })[0];',
+  '  var zero = ed.removeWave(0);',
+  '  return { ok: res.ok, before: before, after: ed.doc.waveCount, rows: rows,',
+  '    captain: captain ? captain.wave : -1, zeroOk: zero.ok, zeroReason: zero.reason };',
+  '})()',
+].join('\n'));
+check('删除第 2 波：波次与面板行同时 -1（' + waveRemove.before + ' → ' + waveRemove.after + '）',
+  waveRemove.ok === true && waveRemove.after === waveRemove.before - 1 && waveRemove.rows === waveRemove.after);
+check('删除后后面的波次序号前移（队长 wave=' + waveRemove.captain + '）', waveRemove.captain === -1);
+check('第 0 波不能删除（' + waveRemove.zeroReason + '）', waveRemove.zeroOk === false);
+
+
+// ---------------- 一键载入关卡出生点/波次（妖精村） ----------------
+const levelPreset = await evaluate([
+  '(function () {',
+  '  var sel = document.getElementById("presetLevel");',
+  '  var options = Array.prototype.slice.call(sel.options).map(function (o) { return o.value; }).filter(Boolean);',
+  '  sel.value = "fairy_village_01";',
+  '  sel.dispatchEvent(new Event("change", { bubbles: true }));',
+  '  var stats = window.__editor.getWaveStats();',
+  '  var level = window.__editor.doc.exportLevel("fairy_village_01", []);',
+  '  return {',
+  '    options: options,',
+  '    spawns: window.__editor.doc.spawns.length,',
+  '    waves: window.__editor.doc.waveCount,',
+  '    rows: document.querySelectorAll("#wavePanel .wave-row").length,',
+  '    ally0: stats[0] ? stats[0].ally : -1,',
+  '    w1: stats[1] ? stats[1].enemy : -1,',
+  '    w2: stats[2] ? stats[2].enemy : -1,',
+  '    w3: stats[3] ? stats[3].enemy : -1,',
+  '    exportUnits: level.units.length,',
+  '    exportWaves: level.waves.length',
+  '  };',
+  '})()',
+].join('\n'));
+check('关卡预置列表含 fairy_village_01（' + levelPreset.options.join(',') + '）',
+  levelPreset.options.indexOf('fairy_village_01') >= 0);
+check('一键载入妖精村：出生点 18 个 / 4 波（含开局）',
+  levelPreset.spawns === 18 && levelPreset.waves === 4);
+check('波次面板同步显示 4 行', levelPreset.rows === 4);
+check('三波敌人数量 6/7/3（' + levelPreset.w1 + '/' + levelPreset.w2 + '/' + levelPreset.w3 + '）',
+  levelPreset.w1 === 6 && levelPreset.w2 === 7 && levelPreset.w3 === 3);
+check('开局波我方 2 人（' + levelPreset.ally0 + '）', levelPreset.ally0 === 2);
+check('载入后导出关卡：2 个初始单位 / 3 波',
+  levelPreset.exportUnits === 2 && levelPreset.exportWaves === 3);
+
+
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();
 browser.kill();
