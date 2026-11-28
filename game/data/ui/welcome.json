@@ -1,7 +1,7 @@
 {
   "debug_timeline": false,
   "background": {
-    "texture": "res://assets/ui/index_bg.png",
+    "texture": "res://assets/ui/welcome_bg.jpg",
     "scroll_seconds": 24
   },
   "music": "res://assets/audio/welcome.ogg",

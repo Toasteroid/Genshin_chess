@@ -88,27 +88,32 @@ func _test_stretch_math() -> void:
 # ---------------------------------------------------------------- ② 背景铺满
 func _test_background_cover() -> void:
 	var script = load("res://scripts/ui/scrolling_background.gd")
-	# 从配置读背景图，避免测试里写死文件名（换图不用改测试）
+	# 两页背景都验，路径从各自配置读（换图不用改测试）
 	var welcome_config: Dictionary = ConfigLoader.read_json("res://data/ui/welcome.json")
-	var bg_path: String = str((welcome_config.get("background", {}) as Dictionary).get("texture", ""))
-	var tex: Texture2D = load(bg_path) as Texture2D
-	_check("首页背景图可加载（%s）" % bg_path, tex != null)
-	if tex == null:
+	var home_config: Dictionary = ConfigLoader.read_json("res://data/ui/home.json")
+	var welcome_path: String = str((welcome_config.get("background", {}) as Dictionary).get("texture", ""))
+	var home_path: String = str(home_config.get("background", ""))
+	var welcome_tex: Texture2D = load(welcome_path) as Texture2D
+	var home_tex: Texture2D = load(home_path) as Texture2D
+	_check("开场背景可加载（%s）" % welcome_path, welcome_tex != null)
+	_check("首页背景可加载（%s）" % home_path, home_tex != null)
+	if welcome_tex == null or home_tex == null:
 		return
 	for window_size: Vector2i in WINDOWS:
 		var size: Vector2i = design_viewport(window_size)
-		var viewport: SubViewport = SubViewport.new()
-		viewport.size = size
-		root.add_child(viewport)
-		var bg: TextureRect = script.new()
-		bg.texture = tex
-		viewport.add_child(bg)
-		await process_frame
-		bg.play("", 24.0)
-		await process_frame
-		_check("%d×%d 背景铺满（size=%s）" % [size.x, size.y, str(bg.size)],
-			bg.covers_viewport() and bg.size.x >= float(size.x) - 1.0 and bg.size.y >= float(size.y) - 1.0)
-		viewport.queue_free()
+		for pair: Array in [["开场", welcome_tex], ["首页", home_tex]]:
+			var viewport: SubViewport = SubViewport.new()
+			viewport.size = size
+			root.add_child(viewport)
+			var bg: TextureRect = script.new()
+			bg.texture = pair[1] as Texture2D
+			viewport.add_child(bg)
+			await process_frame
+			bg.play("", 24.0)
+			await process_frame
+			_check("%s背景在 %d×%d 铺满（size=%s）" % [pair[0], size.x, size.y, str(bg.size)],
+				bg.covers_viewport() and bg.size.x >= float(size.x) - 1.0 and bg.size.y >= float(size.y) - 1.0)
+			viewport.queue_free()
 
 
 # ---------------------------------------------------------------- ③ 页面不越界
