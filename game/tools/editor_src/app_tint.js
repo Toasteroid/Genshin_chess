@@ -44,6 +44,15 @@
     if (!Number.isFinite(value)) return { r: 255, g: 102, b: 0 };
     return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
   }
+  // 点颜色/改颜色 = 明确想染色：自动勾选「启用染色」，避免「选了墙再选颜色仍然是白墙」
+  function chooseTint(color) {
+    tintColor = color;
+    tintEnabled = true;
+    const enabled = document.getElementById('tintEnabled');
+    if (enabled) enabled.checked = true;
+    syncTintInputs();
+  }
+
   function syncTintInputs() {
     const rgb = hexRgb(tintColor);
     document.getElementById('tintColor').value = tintColor;
@@ -111,13 +120,11 @@
   }
 
   document.getElementById('tintColor').addEventListener('input', (event) => {
-    tintColor = event.target.value;
-    syncTintInputs();
+    chooseTint(event.target.value);
   });
   for (const id of ['tintR', 'tintG', 'tintB']) {
     document.getElementById(id).addEventListener('input', () => {
-      tintColor = rgbHex(document.getElementById('tintR').value, document.getElementById('tintG').value, document.getElementById('tintB').value);
-      syncTintInputs();
+      chooseTint(rgbHex(document.getElementById('tintR').value, document.getElementById('tintG').value, document.getElementById('tintB').value));
     });
   }
   document.getElementById('tintEnabled').addEventListener('change', (event) => {
@@ -137,7 +144,7 @@
     button.dataset.color = color;
     button.style.background = color;
     button.title = color;
-    button.addEventListener('click', () => { tintColor = color; syncTintInputs(); });
+    button.addEventListener('click', () => { chooseTint(color); });
     document.getElementById('tintSwatches').appendChild(button);
   }
   syncTintInputs();

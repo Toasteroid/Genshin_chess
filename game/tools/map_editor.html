@@ -189,7 +189,7 @@
           <label style="justify-content:flex-start;gap:6px;"><input id="tintEnabled" type="checkbox" style="width:auto"> 启用染色（半透明叠加）</label>
           <button id="btnApplyTint">应用到选中</button>
           <button id="btnClearTint">取消选中染色</button>
-          <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-top:4px;">不勾选启用时，新放/新画的物件不染色，已有染色保留。</div>
+          <div style="font-size:11px;color:#8fa0b8;line-height:1.4;margin-top:4px;">点颜色会自动启用染色；手动取消勾选后，新放/新画的物件不染色，已有染色保留。</div>
         </div>
         </div>
         <h3>选中格子</h3>
@@ -9791,6 +9791,15 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (!Number.isFinite(value)) return { r: 255, g: 102, b: 0 };
     return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
   }
+  // 点颜色/改颜色 = 明确想染色：自动勾选「启用染色」，避免「选了墙再选颜色仍然是白墙」
+  function chooseTint(color) {
+    tintColor = color;
+    tintEnabled = true;
+    const enabled = document.getElementById('tintEnabled');
+    if (enabled) enabled.checked = true;
+    syncTintInputs();
+  }
+
   function syncTintInputs() {
     const rgb = hexRgb(tintColor);
     document.getElementById('tintColor').value = tintColor;
@@ -9858,13 +9867,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
 
   document.getElementById('tintColor').addEventListener('input', (event) => {
-    tintColor = event.target.value;
-    syncTintInputs();
+    chooseTint(event.target.value);
   });
   for (const id of ['tintR', 'tintG', 'tintB']) {
     document.getElementById(id).addEventListener('input', () => {
-      tintColor = rgbHex(document.getElementById('tintR').value, document.getElementById('tintG').value, document.getElementById('tintB').value);
-      syncTintInputs();
+      chooseTint(rgbHex(document.getElementById('tintR').value, document.getElementById('tintG').value, document.getElementById('tintB').value));
     });
   }
   document.getElementById('tintEnabled').addEventListener('change', (event) => {
@@ -9884,7 +9891,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     button.dataset.color = color;
     button.style.background = color;
     button.title = color;
-    button.addEventListener('click', () => { tintColor = color; syncTintInputs(); });
+    button.addEventListener('click', () => { chooseTint(color); });
     document.getElementById('tintSwatches').appendChild(button);
   }
   syncTintInputs();

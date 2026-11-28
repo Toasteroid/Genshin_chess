@@ -748,6 +748,22 @@ check('墙自动连接：三点各自选了不同变体（' + JSON.stringify(wal
 check('墙自动连接：拐角/端点符合四邻 mask（期望 r3c2 / r0c0 / r3c1）',
   wallVariants.a === 'r3c2.png' && wallVariants.b === 'r0c0.png' && wallVariants.c === 'r3c1.png');
 
+// 回归：先点墙，再点颜色，拉出来的墙必须带染色（不能因为「启用染色」没勾而变白）
+const wallTintOrder = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setTab("wall");',
+  '  var head = document.querySelector("#list .series-head");',
+  '  head.click();',
+  '  var swatch = Array.prototype.find.call(document.querySelectorAll("#tintSwatches button"), function (b) { return b.dataset.color === "#c00000"; });',
+  '  swatch.click();',
+  '  ed.paintCells(50, 20);',
+  '  return { tint: ed.getWallTint(50, 20), enabled: ed.getTintEnabled(), item: ed.getHandItem("walls", 50, 20) };',
+  '})()',
+].join('\n'));
+check('先选墙再点颜色：墙格自动带染色（' + JSON.stringify(wallTintOrder) + '）',
+  wallTintOrder.item && wallTintOrder.tint === '#c00000' && wallTintOrder.enabled === true);
+
 await evaluate(`(function () {
   var ed = window.__editor;
   ed.setToolByName('erase');
