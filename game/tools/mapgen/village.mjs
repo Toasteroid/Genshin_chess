@@ -11,6 +11,32 @@
 
 const WALL_MASKS = { N: 1, E: 2, S: 4, W: 8 };
 
+// ---------------- 地形斑块噪声（块状，不是斜条纹） ----------------
+// 背景：以前用「线性下标 % N」判贴图，展开就是 (x + 3y) % 4 === 0 这种 45° 斜线（用户 2026-11-28 报障）。
+// 现在改用二维值噪声：粗格点随机值 + 平滑插值 + 两个倍频，得到成块/成团的斑块。
+function hash2(ix, iy, seed) {
+  let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function valueNoise(x, y, scale, seed) {
+  const fx = x / scale, fy = y / scale;
+  const ix = Math.floor(fx), iy = Math.floor(fy);
+  const tx = fx - ix, ty = fy - iy;
+  const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+  const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
+  const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
+  const top = a + (b - a) * sx;
+  const bottom = c + (d - c) * sx;
+  return top + (bottom - top) * sy;
+}
+
+/** 0..1 的块状噪声：低频大斑块 + 高频细节。 */
+export function tileNoise(x, y, seed) {
+  return valueNoise(x, y, 9, seed) * 0.68 + valueNoise(x, y, 4, seed + 977) * 0.32;
+}
+
 export function mulberry32(a) {
   return function () {
     a |= 0; a = (a + 0x6D2B79F5) | 0;
@@ -137,7 +163,7 @@ export function buildVillage(spec) {
   for (let y = 0; y < H; y += 1) {
     for (let x = 0; x < W; x += 1) {
       if (!inEnvelope(x, y)) continue;
-      terrain[I(x, y)] = ((x * 7 + y * 13) % 5 === 0) ? 'mossy' : 'soil';
+      terrain[I(x, y)] = tileNoise(x, y, 23) > 0.58 ? 'mossy' : 'soil';
     }
   }
 
@@ -174,7 +200,7 @@ export function buildVillage(spec) {
         const i = I(x, y);
         if (struct[i] !== FREE || reserve.has(i)) continue;
         struct[i] = PLOT;
-        terrain[i] = ((x * 3 + y * 5) % 4 === 0) ? 'soil' : 'soilrich';
+        terrain[i] = tileNoise(x, y, 31) > 0.72 ? 'soil' : 'soilrich';
         farmCells.push(i);
       }
     }

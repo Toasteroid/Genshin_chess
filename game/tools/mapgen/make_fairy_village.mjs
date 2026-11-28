@@ -9,7 +9,7 @@
 // 可以直接被编辑器「导入」后手工微调。
 
 import { generateMap, rleEncode } from './mapgen.mjs';
-import { buildVillage } from './village.mjs';
+import { buildVillage, tileNoise } from './village.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,15 +50,16 @@ const base = generateMap({
 
 // 地形归一：mapgen 的颜色相似度会给草原铺出「森林地表」贴图；村庄要草地/土，
 // 所以按类别折到 {mossy, soil, soilrich, gravel, mud} 这一族（保留 patch 形状，不重画）。
-const groundMap = (name, x, i) => {
-  if (/forest|rainforest|jungle/.test(name)) return i % 4 === 0 ? 'marsh' : 'mud';
+// 荒野地面：森林 → 成块 marsh（噪声斑块，不是斜线）；石质 → gravel；其余保留 soil/mud
+const groundMap = (name, x, y) => {
+  if (/forest|rainforest|jungle/.test(name)) return tileNoise(x, y, 11) > 0.55 ? 'marsh' : 'mud';
   if (/rock|stone|asphalt|concrete|tile/.test(name)) return 'gravel';
   if (/desert|sand|ice|snow|tundra/.test(name)) return 'mud';
   return name;
 };
 for (let i = 0; i < base.terrainNames.length; i++) {
   if (!base.terrainNames[i]) continue;
-  base.terrainNames[i] = groundMap(base.terrainNames[i], i % WIDTH, i);
+  base.terrainNames[i] = groundMap(base.terrainNames[i], i % WIDTH, Math.floor(i / WIDTH));
 }
 
 // ---------------------------------------------------------------- 2. 村庄结构

@@ -153,6 +153,71 @@ func _initialize() -> void:
 			tv_back += 1
 	_check("没有屏幕朝墙的电视（实际 %d）" % tv_back, tv_back == 0)
 
+	# ---- ③.6 地面贴图必须成块（不能是 45° 斜条纹） ----
+	# 背景：曾经用「线性下标 % 4」判贴图，展开是 (x+3y)%4==0 的斜线；这里用「4 邻孤立率 + 最大连通块」把它钉死。
+	var terrain_layer: PackedInt32Array = data.decode_layer("terrain")
+	var terrain_palette: Array = data.palette_of("terrain")
+	var tile_counts: Dictionary = {}
+	var tile_isolated: Dictionary = {}
+	for index: int in terrain_layer.size():
+		var value: int = terrain_layer[index]
+		if value < 0:
+			continue
+		var tile_name: String = str(terrain_palette[value])
+		tile_counts[tile_name] = int(tile_counts.get(tile_name, 0)) + 1
+		var x: int = index % data.width
+		var y: int = index / data.width
+		var neighbors: int = 0
+		for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx: int = x + offset.x
+			var ny: int = y + offset.y
+			if nx < 0 or ny < 0 or nx >= data.width or ny >= data.height:
+				continue
+			if terrain_layer[ny * data.width + nx] == value:
+				neighbors += 1
+		if neighbors == 0:
+			tile_isolated[tile_name] = int(tile_isolated.get(tile_name, 0)) + 1
+	for key: String in ["marsh", "mud", "mossy", "soil"]:
+		var total: int = int(tile_counts.get(key, 0))
+		if total < 50:
+			continue
+		var isolated_count: int = int(tile_isolated.get(key, 0))
+		var ratio: float = 100.0 * float(isolated_count) / float(total)
+		_check("%s 成块分布（孤立格 %d/%d = %.1f%%）" % [key, isolated_count, total, ratio], ratio <= 25.0)
+
+	# 最大连通块：斜条纹会让最大块只有 1 格
+	for key: String in ["marsh", "mossy"]:
+		var target: int = -1
+		for i: int in terrain_palette.size():
+			if str(terrain_palette[i]) == key:
+				target = i
+		if target < 0:
+			continue
+		var seen: Dictionary = {}
+		var largest: int = 0
+		for index: int in terrain_layer.size():
+			if terrain_layer[index] != target or seen.has(index):
+				continue
+			var stack: Array[int] = [index]
+			var size: int = 0
+			seen[index] = true
+			while not stack.is_empty():
+				var current: int = stack.pop_back()
+				size += 1
+				var cx: int = current % data.width
+				var cy: int = current / data.width
+				for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nx2: int = cx + offset.x
+					var ny2: int = cy + offset.y
+					if nx2 < 0 or ny2 < 0 or nx2 >= data.width or ny2 >= data.height:
+						continue
+					var next_index: int = ny2 * data.width + nx2
+					if terrain_layer[next_index] == target and not seen.has(next_index):
+						seen[next_index] = true
+						stack.append(next_index)
+			largest = maxi(largest, size)
+		_check("%s 最大连通块 ≥ 20 格（实际 %d）" % [key, largest], largest >= 20)
+
 	# ---- ④ 关卡出生点全部可站人 ----
 	var level: Dictionary = ConfigLoader.read_json(BATTLE)
 	var spawn_cells: Array[Vector2i] = []
