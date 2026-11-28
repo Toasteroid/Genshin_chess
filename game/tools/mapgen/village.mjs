@@ -25,17 +25,17 @@ const FREE = 0, WALL = 1, DOOR = 2, FENCE = 3, ROAD = 4, FLOOR = 5, WATER = 6, P
 const MATERIALS = {
   planks: {
     wall: (label) => 'res://assets/ui/wall/wall_atlas_planks/' + label + '.png',
-    door: 'res://assets/ui/wall/door_wallplanks.png',
+    door: 'res://assets/ui/wall/door_doorsimple.png',   // 统一门型，靠染色区分
     floor: 'tilestone',        // 室内浅色地面：和「村内 woodfloor 路面」明确区分
   },
   bricks: {
     wall: (label) => 'res://assets/ui/wall/wall_atlas_bricks/' + label + '.png',
-    door: 'res://assets/ui/wall/door_wallbricks.png',
+    door: 'res://assets/ui/wall/door_doorsimple.png',
     floor: 'tilestone',
   },
   smooth: {
     wall: (label) => 'res://assets/ui/wall/wall_atlas_smooth/' + label + '.png',
-    door: 'res://assets/ui/wall/door_wallsmooth.png',
+    door: 'res://assets/ui/wall/door_doorsimple.png',
     floor: 'flagstone',
   },
 };
@@ -47,6 +47,8 @@ const TINTS = {
   door: { planks: '#8a5a2e', bricks: '#7d6250', smooth: '#5d6874' },
   fence_picket: '#c49a5f',
   fence_solid: '#8a6238',
+  // 室内地面：tilestone 本身偏冷白，染成温馨木色（用户 2026-11-28）
+  floor: { planks: '#b5793f', bricks: '#a97b52', smooth: '#9a8f7a' },
 };
 const ROAD_TINT = '#4a443d';   // 石板路压暗（flagstone 152 → ~117）
 
@@ -310,8 +312,25 @@ export function buildVillage(spec) {
     };
     /** 桌子周围找一个空位放椅子，椅子朝向桌子（桌背靠床时也能找到位置）。 */
     const chairNearTable = (tx, ty) => {
-      for (const [cx, cy] of [[tx, ty - 1], [tx, ty + 1], [tx - 1, ty], [tx + 1, ty]]) {
+      // 只考虑桌子北/南/西三侧：贴图没有「朝西」的椅子，东侧椅子一定背对桌子
+      for (const [cx, cy] of [[tx, ty - 1], [tx, ty + 1], [tx - 1, ty]]) {
         if (chairTowards(cx, cy, tx, ty)) return true;
+      }
+      return false;
+    };
+    /** 桌子 + 椅子成对放置：找到「桌子格 + 北/南/西任一侧空椅位」才落子，避免出现光板桌。 */
+    const tableWithChair = (tableId, chairFam) => {
+      for (let ty = y1; ty >= y0; ty -= 1) {
+        for (let tx = x0; tx <= x1; tx += 1) {
+          if (!fits(tx, ty, 1, 1)) continue;
+          for (const [cx, cy] of [[tx, ty + 1], [tx, ty - 1], [tx - 1, ty]]) {
+            if (cx < x0 || cy < y0 || cx > x1 || cy > y1) continue;
+            if (!fits(cx, cy, 1, 1)) continue;
+            if (!put(tableId, tx, ty)) continue;
+            put('furniture:' + (chairFam || 'diningchair') + '_' + chairSuffix(cx, cy, tx, ty), cx, cy);
+            return true;
+          }
+        }
       }
       return false;
     };
@@ -327,8 +346,7 @@ export function buildVillage(spec) {
           chairTowards(cx, ty - 1, cx, ty);
           if (bothSides) chairTowards(cx, ty + 1, cx, ty);
         } else {
-          chairTowards(tx - 1, cy, tx, cy);
-          if (bothSides) chairTowards(tx + 1, cy, tx, cy);
+          chairTowards(tx - 1, cy, tx, cy);   // 竖桌只在西侧配椅（唯一能正对桌子的朝向）
         }
       }
       return true;
@@ -352,12 +370,10 @@ export function buildVillage(spec) {
       case 'house': {
         bedWithNightstand(x0, y0, role === 'house');
         put('furniture:shelf_side', x1 - 1, y0);
-        if (put('furniture:tableshort_back', x0, y1)) chairNearTable(x0, y1);
+        tableWithChair('furniture:tableshort_back');
         if (dense) {
-          const tx = Math.min(x1 - 1, x0 + 2);
-          if (put('furniture:tableshort_back', tx, y1)) chairNearTable(tx, y1);
+          tableWithChair('furniture:tableshort_back');
           put('furniture:armchair_side', x1, Math.min(y0 + 1, y1));
-          onTable(decor(), Math.min(x0 + 1, x1), y1);
         }
         onTable(decor(), x1 - 1, y0);
         break;
@@ -419,11 +435,13 @@ export function buildVillage(spec) {
         break;
       }
       case 'shrine': {
-        const altarX = (x0 + x1) >> 1;
-        put('furniture:tablelong_back', altarX, y0);
-        onTable('furniture:atwood_candles', altarX, y0);
-        chairTowards(altarX - 1, Math.min(y0 + 3, y1), altarX, y0, 'diningchair');
-        chairTowards(altarX + 1, Math.min(y0 + 3, y1), altarX, y0, 'diningchair');
+        const altarX = Math.max(x0, Math.min(x1 - 2, (x0 + x1) >> 1));
+        if (put('furniture:tablelong_side', altarX, y0)) {
+          onTable('furniture:atwood_candles', altarX, y0);
+          onTable('furniture:atwood_candles', Math.min(altarX + 2, x1), y0);
+          chairTowards(altarX, Math.min(y0 + 2, y1), altarX, y0, 'diningchair');       // 南侧 → 朝北
+          chairTowards(Math.min(altarX + 2, x1), Math.min(y0 + 2, y1), Math.min(altarX + 2, x1), y0, 'diningchair');
+        }
         put('furniture:house_plant', x0, y1);
         put('furniture:house_plant', x1, y1);
         if (dense) put('furniture:african_violet', altarX, y1);
@@ -432,10 +450,24 @@ export function buildVillage(spec) {
       case 'guard': {
         put('furniture:crate_a', x0, y0);
         put('furniture:barrel_a', x1, y0);
-        if (put('furniture:tableshort_back', x0, y1)) chairNearTable(x0, y1);
+        tableWithChair('furniture:tableshort_back');
         break;
       }
       default: break;
+    }
+
+    // 通用室内装饰（用户 2026-11-28：非洲紫罗兰/水族箱/蜡烛/室内盆栽都很好用，多放一些）
+    const decoCount = dense ? 3 : 2;
+    for (let i = 0; i < decoCount; i += 1) {
+      const id = pick(['furniture:african_violet', 'furniture:atwood_candles', 'furniture:water_plant']);
+      put(id, x0 + Math.floor(rng() * rw), y0 + Math.floor(rng() * rh));
+    }
+    if (dense) {
+      for (const id of ['furniture:house_plant', 'furniture:aquarium', 'furniture:aquarium_basic']) {
+        for (const [cx, cy] of [[x1, y1], [x0, y1], [x1, y0], [x0, y0]]) {
+          if (put(id, cx, cy)) break;
+        }
+      }
     }
   }
 
@@ -457,7 +489,12 @@ export function buildVillage(spec) {
         const cx = x + dx, cy = y + dy;
         const i = I(cx, cy);
         const onEdge = dx === 0 || dy === 0 || dx === w - 1 || dy === h - 1;
-        if (!onEdge) { struct[i] = FLOOR; terrain[i] = mat.floor; continue; }
+        if (!onEdge) {
+          struct[i] = FLOOR;
+          terrain[i] = mat.floor;
+          terrainTints.set(i, TINTS.floor[material]);   // 室内地面染色（与 MapView 45% 覆盖同口径）
+          continue;
+        }
         const isDoor = doors.some(([ddx, ddy]) => ddx === cx && ddy === cy);
         if (isDoor) {
           struct[i] = DOOR; family[i] = 'door';
