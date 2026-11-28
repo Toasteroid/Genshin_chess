@@ -250,6 +250,7 @@ func _setup_door_visuals() -> void:
 			continue
 		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
 		_door_defs[cell] = sources[value]
+		_door_defs[cell]["rotation"] = int(data.door_rotations.get(str(index), 0))
 	if _door_defs.is_empty():
 		return
 	_door_overlay = Node2D.new()
@@ -278,6 +279,21 @@ func _apply_door_visual(cell: Vector2i, is_open: bool) -> void:
 	if not _door_defs.has(cell):
 		return
 	var def: Dictionary = _door_defs[cell]
+	if int(def.get("rotation", 0)) == 1:
+		# 纵向门：TileMap 不负责旋转，统一用 Sprite2D（关门不透明、开门半透明）
+		walls_layer.erase_cell(cell)
+		var rotated: Sprite2D = _door_sprites.get(cell, null) as Sprite2D
+		if rotated == null:
+			rotated = Sprite2D.new()
+			rotated.name = "Door_%d_%d" % [cell.x, cell.y]
+			rotated.texture = def["texture"] as Texture2D
+			rotated.centered = true
+			rotated.position = Vector2((cell.x + 0.5) * CELL, (cell.y + 0.5) * CELL)
+			rotated.rotation = PI / 2.0
+			_door_overlay.add_child(rotated)
+			_door_sprites[cell] = rotated
+		rotated.modulate = Color(1, 1, 1, 0.45 if is_open else 1.0)
+		return
 	if is_open:
 		var old: Sprite2D = _door_sprites.get(cell, null) as Sprite2D
 		if old != null:

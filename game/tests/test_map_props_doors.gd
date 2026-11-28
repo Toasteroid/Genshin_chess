@@ -64,6 +64,41 @@ func _initialize() -> void:
 		_check("DoorAction 再按关门", not grid.is_door_open(Vector2i(5, 5)))
 		_check("关门后寻路恢复不可走", pathfinder.is_cell_solid(Vector2i(5, 5)))
 
+	# 纵向门：旋转 1，关门不透明 Sprite、开门半透明，TileMap 不参与
+	var vertical_rows: Array = _rle_rows(20, 20, {Vector2i(6, 6): 0})
+	var vertical_data: MapData = MapData.from_dict({
+		"id": "vertical_door", "version": 1, "schema_version": 2, "size": [20, 20],
+		"palette": {"terrain": ["soil"], "walls": ["res://assets/ui/wall/door_autodoor.png"]},
+		"layers": {"terrain": [[[400, 0]]], "walls": vertical_rows},
+		"door_rotations": {"126": 1},
+	})
+	_check("纵向门地图数据干净（%s）" % str(vertical_data.errors), vertical_data.is_clean())
+	var vertical_grid: GridState = MapLoader.load_grid(vertical_data)
+	var vertical_view: MapView = MapView.new()
+	get_root().add_child(vertical_view)
+	_check("纵向门 MapView build", vertical_view.build(vertical_data))
+	vertical_view.bind_door_grid(vertical_grid)
+	var v_overlay: Node = vertical_view.get_node_or_null("DoorOverlay")
+	var v_sprite: Sprite2D = v_overlay.get_child(0) as Sprite2D if v_overlay != null and v_overlay.get_child_count() > 0 else null
+	_check("纵向门关门也有 Sprite", v_sprite != null)
+	if v_sprite != null:
+		_check("纵向门旋转 90°", absf(v_sprite.rotation - PI / 2.0) < 0.01)
+		_check("纵向门关门不透明", absf(v_sprite.modulate.a - 1.0) < 0.01)
+	_check("纵向门 TileMap 门格隐藏", not vertical_view.walls_layer.get_used_cells().has(Vector2i(6, 6)))
+	vertical_grid.set_door_open(Vector2i(6, 6), true)
+	_check("纵向门开门半透明", v_sprite != null and absf(v_sprite.modulate.a - 0.45) < 0.01)
+	vertical_grid.set_door_open(Vector2i(6, 6), false)
+	_check("纵向门关门恢复不透明", v_sprite != null and absf(v_sprite.modulate.a - 1.0) < 0.01)
+
+	# 非法门旋转必须被 MapData 拒绝
+	var bad_rotation: MapData = MapData.from_dict({
+		"id": "bad_door_rotation", "version": 1, "schema_version": 2, "size": [20, 20],
+		"palette": {"terrain": ["soil"], "walls": ["res://assets/ui/wall/door_autodoor.png"]},
+		"layers": {"terrain": [[[400, 0]]], "walls": vertical_rows},
+		"door_rotations": {"126": 2},
+	})
+	_check("非法门旋转被拒绝", not bad_rotation.is_clean())
+
 	# 未声明素材必须拒绝加载，不能静默 OPEN
 	var bad_data: MapData = MapData.from_dict({
 		"id": "bad_asset", "version": 1, "schema_version": 2, "size": [20, 20],

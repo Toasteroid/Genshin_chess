@@ -76,12 +76,46 @@
     return cache;
   }
 
+  function isDoorItem(item) {
+    return !!item && item.layer === 'walls' && item.kind === 'OPEN';
+  }
+
+  // 门只看四邻有没有墙/门（不看材质系列），决定横/竖。
+  function doorNeighborFlags(x, y, ghostCells) {
+    const has = (nx, ny) => {
+      if (nx < 0 || ny < 0 || nx >= doc.width || ny >= doc.height) return false;
+      if (ghostCells && ghostCells.has(ny * doc.width + nx)) return true;
+      return !!hand.walls.get(ny * doc.width + nx);
+    };
+    return { n: has(x, y - 1), e: has(x + 1, y), s: has(x, y + 1), w: has(x - 1, y) };
+  }
+
+  function autoDoorRotation(x, y, ghostCells) {
+    const f = doorNeighborFlags(x, y, ghostCells);
+    const horizontal = f.e || f.w;
+    const vertical = f.n || f.s;
+    if (vertical && !horizontal) return 1;
+    // 横向、无邻居、四向交叉都默认横向；四向交叉时 R 锁定可切纵向
+    return 0;
+  }
+
+  function doorRotationAt(x, y, ghostCells) {
+    if (doorRotationLocked) return ghostRotation % 2;
+    return autoDoorRotation(x, y, ghostCells);
+  }
+
+  function ghostDoorItemAt(x, y, ghostCells) {
+    if (!isDoorItem(activeItem)) return activeItem;
+    const rotation = doorRotationAt(x, y, ghostCells);
+    return EditorCore.rotateItem(activeItem, rotation);
+  }
+
   function wallMaskAt(x, y, dir, ghostCells) {
     let mask = 0;
     const at = (nx, ny, bit) => {
       if (nx < 0 || ny < 0 || nx >= doc.width || ny >= doc.height) return;
       const item = hand.walls.get(ny * doc.width + nx);
-      if ((item && item.dir === dir) || (ghostCells && ghostCells.has(ny * doc.width + nx))) mask |= bit;
+      if ((item && (item.dir === dir || isDoorItem(item))) || (ghostCells && ghostCells.has(ny * doc.width + nx))) mask |= bit;
     };
     at(x, y - 1, WALL_MASKS.N);
     at(x + 1, y, WALL_MASKS.E);
@@ -93,7 +127,7 @@
   function autotileWallAt(x, y) {
     const index = y * doc.width + x;
     const item = hand.walls.get(index);
-    if (!item) return false;
+    if (!item || isDoorItem(item)) return false;
     const cache = wallGroup(item.dir);
     if (!cache.ready) return false;
     const variant = cache.maskToItem.get(wallMaskAt(x, y, item.dir));
@@ -218,7 +252,7 @@
     };
   }
 
-  function applyPaintAt(x, y) {
+  function applyPaintAt(x, y, ghostCells) {
     if (!activeItem) return;
     const layer = activeItem.layer;
     const i = y * doc.width + x;
@@ -232,7 +266,14 @@
       return;
     }
     if (!hand[layer]) return;
-    hand[layer].set(i, activeItem);
+    const door = isDoorItem(activeItem);
+    const rotation = door ? doorRotationAt(x, y, ghostCells) : 0;
+    hand[layer].set(i, door ? EditorCore.rotateItem(activeItem, rotation) : activeItem);
+    if (door) {
+      if (rotation) handDoorRotation.set(i, rotation); else handDoorRotation.delete(i);
+    } else {
+      handDoorRotation.delete(i);
+    }
     if (layer === 'walls') { if (paintTint) handTint.walls.set(i, paintTint); else handTint.walls.delete(i); }
     if (layer !== 'filth') { paint[i] = -1; lakeCells.delete(i); }
   }
@@ -253,6 +294,7 @@
           for (const layer of HAND_LAYERS) hand[layer].delete(i);
           handTint.walls.delete(i);
           handTint.terrain.delete(i);
+          handDoorRotation.delete(i);
           touched.push([x, y]);
         } else if (tool === 'paint') {
           applyPaintAt(x, y);
@@ -351,6 +393,7 @@
     for (const layer of HAND_LAYERS) {
       handOld[layer] = [...hand[layer]].map(([index, item]) => [index % oldW, Math.floor(index / oldW), item]);
     }
+    const doorOld = [...handDoorRotation].map(([index, rotation]) => [index % oldW, Math.floor(index / oldW), rotation]);
     const tintOld = {
       walls: [...handTint.walls].map(([index, color]) => [index % oldW, Math.floor(index / oldW), color]),
       terrain: [...handTint.terrain].map(([index, color]) => [index % oldW, Math.floor(index / oldW), color]),
@@ -369,6 +412,8 @@
       hand[layer].clear();
       for (const [x, y, item] of handOld[layer]) if (x < W && y < H) hand[layer].set(y * W + x, item);
     }
+    handDoorRotation.clear();
+    for (const [x, y, rotation] of doorOld) if (x < W && y < H) handDoorRotation.set(y * W + x, rotation);
     handTint.walls.clear();
     handTint.terrain.clear();
     for (const [x, y, color] of tintOld.walls) if (x < W && y < H) handTint.walls.set(y * W + x, color);
@@ -531,6 +576,7 @@
     // 手绘墙 / 污渍不在 generated 里：导出时被合并进 layers，导入必须还原回 hand
     const itemByFile = itemByFileMap();
     for (const layer of HAND_LAYERS) hand[layer].clear();
+    handDoorRotation.clear();
     for (const layer of ['grass', 'trees', 'debris', 'walls', 'filth']) {
       const encoded = json.layers && json.layers[layer];
       if (!encoded) continue;
@@ -664,6 +710,7 @@
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       activeItem = item;
       ghostRotation = 0;
+      doorRotationLocked = false;
       ghostTint = null;
       ghostTintOverride = false;
       if (item.layer && item.layer !== 'furniture') { setTool('paint'); dragging = null; }
@@ -726,6 +773,7 @@
         head.addEventListener('click', () => {
           activeItem = group[0];
           ghostRotation = 0;
+          doorRotationLocked = false;
           ghostTint = null;
           ghostTintOverride = false;
           setTool('paint');
@@ -894,7 +942,8 @@
       if (cells.length <= 1) {
         paintCellsAt(anchor);
       } else {
-        for (const cell of cells) applyPaintAt(cell.x, cell.y);
+        const ghostCells = new Set(cells.map((cell) => cell.y * doc.width + cell.x));
+        for (const cell of cells) applyPaintAt(cell.x, cell.y, ghostCells);
         if (activeItem && activeItem.layer === 'walls') autotileAround(cells.map((cell) => [cell.x, cell.y]));
         draw();
       }
@@ -942,6 +991,13 @@
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   function rotateHeldItem() {
+    if (tool === 'paint' && isDoorItem(activeItem)) {
+      doorRotationLocked = true;
+      ghostRotation = (ghostRotation + 1) % 2;
+      say('门旋转：' + (ghostRotation === 0 ? '横向' : '纵向') + '（R 再切）');
+      draw();
+      return true;
+    }
     if (dragging) {
       ghostRotation = (ghostRotation + 1) % 4;
       say('旋转 ' + (ghostRotation * 90) + '°');
@@ -965,7 +1021,7 @@
     if (!isR) return;
     const target = event.target;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-    if (!dragging && !moving) return;
+    if (!dragging && !moving && !(tool === 'paint' && isDoorItem(activeItem))) return;
     event.preventDefault();
     rotateHeldItem();
   }

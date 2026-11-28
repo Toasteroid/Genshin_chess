@@ -35,6 +35,9 @@
   for (const layer of HAND_LAYERS) hand[layer] = new Map();
   // 染色：墙/门按格存颜色；家具存在 prop.tint 上
   const handTint = { walls: new Map(), terrain: new Map() };
+  // 门只有横/竖两种形态；0=横向，1=纵向。墙保持 0。
+  const handDoorRotation = new Map();
+  let doorRotationLocked = false;
   let tintEnabled = false;
   let tintColor = '#ff6600';
   let biome = 'grassland';
@@ -340,9 +343,11 @@
 
     // 画笔幽灵：选中墙/门/涂刷素材时，先在鼠标格显示半透明预览
     if (tool === 'paint' && activeItem && !dragging && !moving && !paintDrag) {
-      const previewItem = activeItem.layer === 'walls'
-        ? ghostWallItemAt(mouseCell.x, mouseCell.y, activeItem.dir, null)
-        : activeItem;
+      const previewItem = isDoorItem(activeItem)
+        ? ghostDoorItemAt(mouseCell.x, mouseCell.y, null)
+        : (activeItem.layer === 'walls'
+          ? ghostWallItemAt(mouseCell.x, mouseCell.y, activeItem.dir, null)
+          : activeItem);
       const [px, py] = cellToScreen(mouseCell.x, mouseCell.y);
       ctx.globalAlpha = 0.5;
       drawItemVisual(ctx, previewItem, mouseCell.x, mouseCell.y, size);
@@ -443,9 +448,11 @@
             ctx.globalAlpha = 1;
           }
         } else if (activeItem) {
-          const previewItem = activeItem.layer === 'walls'
-            ? ghostWallItemAt(cell.x, cell.y, activeItem.dir, dragGhostCells)
-            : activeItem;
+          const previewItem = isDoorItem(activeItem)
+            ? ghostDoorItemAt(cell.x, cell.y, dragGhostCells)
+            : (activeItem.layer === 'walls'
+              ? ghostWallItemAt(cell.x, cell.y, activeItem.dir, dragGhostCells)
+              : activeItem);
           ctx.globalAlpha = 0.5;
           drawItemVisual(ctx, previewItem, cell.x, cell.y, size);
           ctx.globalAlpha = 1;

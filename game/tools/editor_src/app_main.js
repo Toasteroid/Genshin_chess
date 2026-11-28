@@ -58,6 +58,7 @@
     }));
     out.spawns = doc.exportJson().spawns;
     out.tints = { walls: Object.fromEntries(handTint.walls), terrain: Object.fromEntries(handTint.terrain) };
+    out.door_rotations = Object.fromEntries([...handDoorRotation].filter(([, rotation]) => rotation % 2 === 1));
     out.schema_version = 2;
     validateExport(out);
     return out;
@@ -175,10 +176,21 @@
     getActiveItem: () => activeItem ? { id: activeItem.id, layer: activeItem.layer } : null,
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallMask: (x, y) => wallMaskAt(x, y, (hand.walls.get(y * doc.width + x) || {}).dir),
-    getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
+    getWallItem: (x, y) => {
+      const it = hand.walls.get(y * doc.width + x);
+      return it ? { id: it.id, dir: it.dir, rotation: handDoorRotation.get(y * doc.width + x) || 0 } : null;
+    },
+    getWallRotation: (x, y) => handDoorRotation.get(y * doc.width + x) || 0,
     getWallPreviewItem: (x, y) => {
       if (!activeItem || activeItem.layer !== 'walls') return null;
-      return ghostWallItemAt(x, y, activeItem.dir, wallGhostCellsForDrag()).id;
+      const cells = wallGhostCellsForDrag();
+      return isDoorItem(activeItem)
+        ? ghostDoorItemAt(x, y, cells).id
+        : ghostWallItemAt(x, y, activeItem.dir, cells).id;
+    },
+    getPreviewRotation: (x, y) => {
+      if (!isDoorItem(activeItem)) return 0;
+      return doorRotationAt(x, y, wallGhostCellsForDrag());
     },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },
     getCam: () => ({ x: camX, y: camY, zoom }),

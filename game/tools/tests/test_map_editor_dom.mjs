@@ -791,6 +791,47 @@ check('拖墙幽灵：按下未松时就按相邻真实墙/幽灵墙选形（' +
   && dragGhost.p20 === 'r3c2.png' && dragGhost.p21 === 'r1c2.png'
   && dragGhost.actual20 === 'r3c2.png' && dragGhost.actual21 === 'r1c2.png');
 
+// 回归：门只有横/竖两种形态，按四邻墙体自动选；R 可锁定旋转
+const doorRotation = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var wallTab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  var wall = wallTab.items.find(function (i) { return i.dir === "wall_atlas_smooth"; });',
+  '  var doorTab = ed.TABS.find(function (t) { return t.id === "door"; });',
+  '  var door = doorTab.items[0];',
+  '  function clear(x, y) { ed.setToolByName("erase"); ed.paintCells(x, y); }',
+  '  function wallAt(x, y) { ed.setToolByName("paint"); ed.setActiveItem(wall.id); ed.paintCells(x, y); }',
+  '  function placeDoor(x, y) {',
+  '    ed.setTab("door"); ed.setToolByName("paint");',
+  '    var card = document.querySelector("#list .card");',
+  '    card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));',
+  '    ed.paintCells(x, y);',
+  '    return { rotation: ed.getWallRotation(x, y), preview: ed.getWallPreviewItem(x, y) };',
+  '  }',
+  '  clear(12, 15); clear(13, 15); clear(14, 15);',
+  '  wallAt(12, 15); wallAt(14, 15);',
+  '  var horizontal = placeDoor(13, 15);',
+  '  clear(13, 10); clear(13, 11); clear(13, 12);',
+  '  wallAt(13, 10); wallAt(13, 12);',
+  '  var vertical = placeDoor(13, 11);',
+  '  clear(20, 20);',
+  '  var card2 = document.querySelector("#list .card");',
+  '  card2.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));',
+  '  document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "r", code: "KeyR" }));',
+  '  var preview = ed.getPreviewRotation(20, 20);',
+  '  ed.paintCells(20, 20);',
+  '  var manual = ed.getWallRotation(20, 20);',
+  '  var exported = JSON.parse(ed.exportMapJson()).door_rotations || {};',
+  '  return { horizontal: horizontal.rotation, vertical: vertical.rotation, preview: preview, manual: manual, exported: exported };',
+  '})()',
+].join('\n'));
+check('门自动适配：横墙=横门、竖墙=竖门；R 可切竖门',
+  doorRotation.horizontal === 0 && doorRotation.vertical === 1
+  && doorRotation.preview === 1 && doorRotation.manual === 1);
+check('门旋转写入单文件 door_rotations（' + JSON.stringify(doorRotation.exported) + '）',
+  doorRotation.exported && Object.keys(doorRotation.exported).length === 2
+  && Object.values(doorRotation.exported).every(function (v) { return v === 1; }));
+
 await evaluate(`(function () {
   var ed = window.__editor;
   ed.setToolByName('erase');

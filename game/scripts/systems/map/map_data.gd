@@ -27,6 +27,8 @@ var options: Dictionary = {}
 var props: Array = []
 ## 手绘层的染色：{ walls: { "格下标": "#rrggbb" } }
 var tints: Dictionary = {}
+## 门旋转：{ "格下标": 1 }（0/缺省=横向，1=纵向）
+var door_rotations: Dictionary = {}
 ## 解析/校验过程中积累的错误（空 = 干净）
 var errors: Array[String] = []
 
@@ -86,6 +88,10 @@ static func from_dict(data: Dictionary) -> MapData:
 	var raw_tints: Variant = data.get("tints", {})
 	if raw_tints is Dictionary:
 		out.tints = (raw_tints as Dictionary).duplicate(true)
+	var raw_door_rotations: Variant = data.get("door_rotations", {})
+	if raw_door_rotations is Dictionary:
+		for key: Variant in (raw_door_rotations as Dictionary).keys():
+			out.door_rotations[str(key)] = int((raw_door_rotations as Dictionary)[key])
 	out._validate()
 	return out
 
@@ -145,6 +151,14 @@ func _validate() -> void:
 	for layer_name: String in layers.keys():
 		if not VALID_LAYERS.has(layer_name):
 			errors.append("未知的层：%s" % layer_name)
+	var total_cells: int = width * height
+	for key: Variant in door_rotations.keys():
+		var index: int = int(str(key))
+		var rotation: int = int(door_rotations[key])
+		if index < 0 or index >= total_cells:
+			errors.append("door_rotations 下标越界：%s" % str(key))
+		elif rotation < 0 or rotation > 1:
+			errors.append("door_rotations 旋转只能是 0/1：%s=%d" % [str(key), rotation])
 	for layer_name: String in VALID_LAYERS:
 		if not layers.has(layer_name):
 			continue
