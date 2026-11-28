@@ -76,12 +76,12 @@
     return cache;
   }
 
-  function wallMaskAt(x, y, dir) {
+  function wallMaskAt(x, y, dir, ghostCells) {
     let mask = 0;
     const at = (nx, ny, bit) => {
       if (nx < 0 || ny < 0 || nx >= doc.width || ny >= doc.height) return;
       const item = hand.walls.get(ny * doc.width + nx);
-      if (item && item.dir === dir) mask |= bit;
+      if ((item && item.dir === dir) || (ghostCells && ghostCells.has(ny * doc.width + nx))) mask |= bit;
     };
     at(x, y - 1, WALL_MASKS.N);
     at(x + 1, y, WALL_MASKS.E);
@@ -100,6 +100,25 @@
     if (!variant || variant === item) return false;
     hand.walls.set(index, variant);
     return true;
+  }
+
+  // 拖拽期间：当前画笔墙格也要参与四邻判断（真实墙 + 幽灵墙一起看）
+  function wallGhostCellsForDrag() {
+    if (!paintDrag || !activeItem || activeItem.layer !== 'walls' || !paintDrag.cells) return null;
+    const set = new Set();
+    for (const cell of paintDrag.cells) set.add(cell.y * doc.width + cell.x);
+    return set;
+  }
+
+  // 幽灵墙在格 (x,y) 应显示的变体：真实墙 + 当前拖拽墙格共同决定 mask。
+  function ghostWallItemAt(x, y, dir, ghostCells) {
+    if (!activeItem || activeItem.layer !== 'walls') return activeItem;
+    const cache = wallGroup(dir);
+    if (cache.ready) {
+      const variant = cache.maskToItem.get(wallMaskAt(x, y, dir, ghostCells));
+      if (variant) return variant;
+    }
+    return activeItem;
   }
 
   function autotileAround(cells) {

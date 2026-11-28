@@ -176,6 +176,10 @@
     getDragState: () => ({ dragging: !!dragging, moving: !!moving, rotation: ghostRotation, ghost: ghostCell ? { x: ghostCell.x, y: ghostCell.y } : null, tool }),
     getWallMask: (x, y) => wallMaskAt(x, y, (hand.walls.get(y * doc.width + x) || {}).dir),
     getWallItem: (x, y) => { const it = hand.walls.get(y * doc.width + x); return it ? { id: it.id, dir: it.dir } : null; },
+    getWallPreviewItem: (x, y) => {
+      if (!activeItem || activeItem.layer !== 'walls') return null;
+      return ghostWallItemAt(x, y, activeItem.dir, wallGhostCellsForDrag()).id;
+    },
     autotileAllWalls: () => { for (let y = 0; y < doc.height; y++) for (let x = 0; x < doc.width; x++) autotileWallAt(x, y); draw(); },
     getCam: () => ({ x: camX, y: camY, zoom }),
     itemsOf,

@@ -340,12 +340,15 @@
 
     // 画笔幽灵：选中墙/门/涂刷素材时，先在鼠标格显示半透明预览
     if (tool === 'paint' && activeItem && !dragging && !moving && !paintDrag) {
+      const previewItem = activeItem.layer === 'walls'
+        ? ghostWallItemAt(mouseCell.x, mouseCell.y, activeItem.dir, null)
+        : activeItem;
       const [px, py] = cellToScreen(mouseCell.x, mouseCell.y);
       ctx.globalAlpha = 0.5;
-      drawItemVisual(ctx, activeItem, mouseCell.x, mouseCell.y, size);
+      drawItemVisual(ctx, previewItem, mouseCell.x, mouseCell.y, size);
       ctx.globalAlpha = 1;
       const paintTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
-      if (paintTint) drawTintOverlay(ctx, paintTint, activeItem, mouseCell.x, mouseCell.y, size);
+      if (paintTint) drawTintOverlay(ctx, paintTint, previewItem, mouseCell.x, mouseCell.y, size);
       ctx.strokeStyle = 'rgba(255,212,121,0.8)';
       ctx.lineWidth = 1;
       ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
@@ -428,6 +431,8 @@
 
     // 画笔拖拽预览：整排/整列 + 蓝色格数箭头
     if (paintDrag && paintDrag.cells && paintDrag.cells.length > 0) {
+      const dragGhostCells = wallGhostCellsForDrag();
+      const dragTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
       for (const cell of paintDrag.cells) {
         if (activeItem && activeItem.layer === 'terrain') {
           const tile = tileImage('assets/tiles/' + activeItem.label + '.png');
@@ -438,9 +443,13 @@
             ctx.globalAlpha = 1;
           }
         } else if (activeItem) {
+          const previewItem = activeItem.layer === 'walls'
+            ? ghostWallItemAt(cell.x, cell.y, activeItem.dir, dragGhostCells)
+            : activeItem;
           ctx.globalAlpha = 0.5;
-          drawItemVisual(ctx, activeItem, cell.x, cell.y, size);
+          drawItemVisual(ctx, previewItem, cell.x, cell.y, size);
           ctx.globalAlpha = 1;
+          if (dragTint) drawTintOverlay(ctx, dragTint, previewItem, cell.x, cell.y, size);
         }
         const [px2, py2] = cellToScreen(cell.x, cell.y);
         ctx.strokeStyle = 'rgba(74,163,255,0.9)';

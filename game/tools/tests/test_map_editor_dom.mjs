@@ -764,6 +764,33 @@ const wallTintOrder = await evaluate([
 check('先选墙再点颜色：墙格自动带染色（' + JSON.stringify(wallTintOrder) + '）',
   wallTintOrder.item && wallTintOrder.tint === '#c00000' && wallTintOrder.enabled === true);
 
+// 回归：按住鼠标拖墙期间，幽灵墙按「真实墙 + 当前拖拽幽灵墙」共同算四邻变体
+const dragGhost = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  ed.setToolByName("erase");',
+  '  ed.paintCells(20, 15); ed.paintCells(21, 15); ed.paintCells(22, 15);',
+  '  var tab = ed.TABS.find(function (t) { return t.id === "wall"; });',
+  '  var base = tab.items.find(function (i) { return i.dir === "wall_atlas_smooth"; });',
+  '  ed.setToolByName("paint"); ed.setBrush(1); ed.setActiveItem(base.id);',
+  '  ed.paintCells(22, 15);',
+  '  var c = document.getElementById("canvas"); var rect = c.getBoundingClientRect();',
+  '  var a = ed.getCellScreen(20, 15), b = ed.getCellScreen(21, 15);',
+  '  c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: rect.left + a[0] + 1, clientY: rect.top + a[1] + 1 }));',
+  '  c.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: rect.left + b[0] + 1, clientY: rect.top + b[1] + 1 }));',
+  '  function name(id) { return id ? id.split("/").pop() : null; }',
+  '  var before = { p20: name(ed.getWallPreviewItem(20, 15)), p21: name(ed.getWallPreviewItem(21, 15)), drag: ed.getPaintDrag() };',
+  '  window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: rect.left + b[0] + 1, clientY: rect.top + b[1] + 1 }));',
+  '  before.actual20 = ed.getWallItem(20, 15) ? ed.getWallItem(20, 15).id.split("/").pop() : null;',
+  '  before.actual21 = ed.getWallItem(21, 15) ? ed.getWallItem(21, 15).id.split("/").pop() : null;',
+  '  return before;',
+  '})()',
+].join('\n'));
+check('拖墙幽灵：按下未松时就按相邻真实墙/幽灵墙选形（' + JSON.stringify(dragGhost) + '）',
+  dragGhost.drag && dragGhost.drag.count === 2
+  && dragGhost.p20 === 'r3c2.png' && dragGhost.p21 === 'r1c2.png'
+  && dragGhost.actual20 === 'r3c2.png' && dragGhost.actual21 === 'r1c2.png');
+
 await evaluate(`(function () {
   var ed = window.__editor;
   ed.setToolByName('erase');
