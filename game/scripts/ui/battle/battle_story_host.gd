@@ -159,6 +159,7 @@ func _build_handlers() -> void:
 		"move_unit": _act_move_unit,
 		"remove_unit": _act_remove_unit,
 		"camera": _act_camera,
+		"enemies_leave": _act_enemies_leave,
 		"scene_change": _act_scene_change,
 		"bgm": _act_bgm,
 	}
@@ -246,9 +247,19 @@ func _act_camera(action: Dictionary) -> void:
 	if mode != "focus":
 		_fail_action("camera", "暂不支持的镜头模式：%s" % mode)
 		return
-	var result: Dictionary = port.focus_cell(_cell_of(action.get("cell", [])))
+	var cells: Array = action.get("cells", []) if action.get("cells", []) is Array else []
+	var result: Dictionary = port.focus_cells(cells) if not cells.is_empty() else port.focus_cell(_cell_of(action.get("cell", [])))
 	if not bool(result["ok"]):
 		_fail_action("camera", str(result["reason"]))
+
+
+func _act_enemies_leave(_action: Dictionary) -> void:
+	if port == null:
+		_fail_action("enemies_leave", "没有执行端口")
+		return
+	var result: Dictionary = port.remove_enemies()
+	if not bool(result["ok"]):
+		_fail_action("enemies_leave", str(result["reason"]))
 
 
 func _act_scene_change(action: Dictionary) -> void:

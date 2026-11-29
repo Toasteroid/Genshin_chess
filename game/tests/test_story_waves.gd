@@ -17,8 +17,8 @@ func _run() -> void:
 	# 数据层：章节顺序 + 步骤引用
 	var raw: Dictionary = ConfigLoader.read_json("res://data/maps/%s.json" % LEVEL)
 	var ids: Array = (raw["script"]["chapters"] as Array).map(func(c: Dictionary) -> String: return str(c.get("id", "")))
-	_check("章节顺序 tutorial_1/2/3 + wave_1/2（%s）" % str(ids),
-		ids == ["tutorial_1", "tutorial_2", "tutorial_3", "wave_1", "wave_2"])
+	_check("章节顺序 tutorial_1/2/3 + wave_1/2/3（%s）" % str(ids),
+		ids == ["tutorial_1", "tutorial_2", "tutorial_3", "wave_1", "wave_2", "wave_3"])
 	var wave1: Dictionary = (raw["script"]["chapters"] as Array)[3]
 	var wave2: Dictionary = (raw["script"]["chapters"] as Array)[4]
 	_check("第一波 spawn 维萨戈", _has_spawn(wave1, "visage"))

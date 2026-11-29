@@ -85,11 +85,37 @@ func remove_unit(unit_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
-## 镜头：目前只支持「聚焦某格」（演出镜头系统后续再做）
+## 镜头：聚焦某格
 func focus_cell(cell: Vector2i) -> Dictionary:
 	if camera == null:
 		return {"ok": false, "reason": "没有相机控制器"}
 	camera.focus_on(cell)
+	return {"ok": true, "reason": ""}
+
+
+## 镜头：锁定一组格（取包围盒中心）——第三波精英演出用
+func focus_cells(cells: Array) -> Dictionary:
+	if cells.is_empty():
+		return {"ok": false, "reason": "camera 没有给 cells"}
+	var total: Vector2i = Vector2i.ZERO
+	for raw: Variant in cells:
+		if raw is Array and (raw as Array).size() == 2:
+			total += Vector2i(int((raw as Array)[0]), int((raw as Array)[1]))
+	return focus_cell(Vector2i(total.x / cells.size(), total.y / cells.size()))
+
+
+## 演出：让场上所有敌人撤场（不是战死，不计击杀）
+func remove_enemies() -> Dictionary:
+	if scenario == null:
+		return {"ok": false, "reason": "scenario 为空"}
+	var removed: int = 0
+	for unit: UnitState in scenario.units.duplicate():
+		if unit.side == UnitState.Side.ENEMY and not unit.is_gone():
+			var result: Dictionary = remove_unit(unit.unit_id)
+			if bool(result["ok"]):
+				removed += 1
+	if removed == 0:
+		return {"ok": false, "reason": "场上没有可撤场的敌人"}
 	return {"ok": true, "reason": ""}
 
 

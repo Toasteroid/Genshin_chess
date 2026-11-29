@@ -630,6 +630,13 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 修 `set_anchors_preset` 导致 size 归零的布局事故（已入 REGRESSIONS）；
 - 守卫：`test_story_waves` 13；全量 **100 套件 / 5,326 断言**。
 
+### 11.21 第三波演出 + 尾声（2026-11-29）
+
+- `wave_3`：相机锁定三精英 → 演出台词 → `enemies_leave` 敌人撤场 → 走到薇斯纳家门口 → `scene_change` 进 `house.tscn`；
+- 新动作：`enemies_leave`、`camera.cells`；新场景 `scenes/battle/house.tscn` + `DialogueWorld`（纯对话世界）+ 尾声剧本数据；
+- 测试钩子：`story_scene_change_enabled` / `last_story_scene_change` / `return_on_finish`；
+- 守卫：`test_story_ending` 12 项；全量 **101 套件 / 5,339 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

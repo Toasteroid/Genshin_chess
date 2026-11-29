@@ -149,6 +149,10 @@ var _flow_started: bool = false
 ## 剧本关的流程闸门：有剧本时先关，剧本 action battle_start 才放行
 var _story_flow_gate: bool = false
 var _story_flow_allowed: bool = false
+## 测试可关掉真正的换场景（否则 headless 测试会把场景切走）
+var story_scene_change_enabled: bool = true
+## 最近一次剧本请求切到的场景（测试断言用）
+var last_story_scene_change: String = ""
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -407,6 +411,10 @@ func _on_reloaded(unit_id: int) -> void:
 
 
 func _on_story_scene_change(path: String) -> void:
+	last_story_scene_change = path
+	if not story_scene_change_enabled:
+		_set_hud("[剧本] 切场景：%s（测试已拦截）" % path)
+		return
 	if path.is_empty() or not ResourceLoader.exists(path):
 		push_error("BattleScene: 剧本要切的场景不存在：%s" % path)
 		Reject.warn("剧本", "场景不存在：%s" % path, "")

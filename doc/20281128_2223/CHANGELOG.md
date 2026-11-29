@@ -3,6 +3,16 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（第三波演出 + 尾声场景）
+
+- 新章节 `wave_3`：相机锁定三个精英（`camera.cells` 取包围盒中心）→ 演出台词（火焰/撤退/失去知觉/耳光）→
+  `enemies_leave`（敌人**撤场**，不计击杀、不触发波次刷新链）→ 目标「到薇斯纳家」→ `cell_reached(53,43)` → `scene_change`；
+- 新动作：`enemies_leave`（端口 `remove_enemies`，逐个 `remove_unit` 撤场）、`camera.cells`（多格取中心）；
+- 新场景 `scenes/battle/house.tscn` + `scripts/ui/house_scene.gd`：`Fairy_Village_2` 背景 + StoryView + **纯对话世界**
+  （`DialogueWorld`：只有对话忙闲，其它触发一律不成立），播完 `data/story/fairy_village_epilogue.json`（17 句尾声）后回选关；
+- 测试钩子：`BattleScene.story_scene_change_enabled` / `last_story_scene_change`、`HouseScene.return_on_finish`；
+- 守卫：新增 `test_story_ending` 12 项（数据顺序/相机锁定/敌人撤场/门口切场景/尾声播完）；全量 **101 套件 / 5,339 断言 / 0 失败 / 17.5s**。
+
 ## 2026-11-29（对话头像位置再校正：用户第二批截图口径）
 
 - 头像框直径 = 对话框高 × 1.6；圆心 = 对话框左缘 + 18 + 半径、对话框顶下 0.09×高（与用户手绘圈对齐）；

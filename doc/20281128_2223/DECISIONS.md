@@ -141,6 +141,15 @@
 - `Control` 只设 anchors 不设 offsets 会把 size 归零——UI 容器一律用 `set_anchors_and_offsets_preset`。
 - 换弹教学：弹夹已满时按 R 也算「换过弹」（HUD 提示「弹夹是满的，无需换弹」），否则教学步骤会卡死。
 
+### 2026-11-29 第三波演出与尾声
+
+- 第三波**只演出不打**：精英刷出后相机锁定（`camera.cells` 取中心），台词推完用 `enemies_leave` 让敌人**撤场**
+  （`UnitState.leave_battle`，不计击杀、不触发死亡事件），避免玩家真打三精英。
+- 通关路径按裁决：第三波演出 → 走到薇斯纳家门口（`cell_reached`）→ `scene_change` 进 `house.tscn` 看尾声 → 回选关。
+- 尾声是**独立场景**，复用 `StoryRunner` + `StoryView` + `DialogueWorld`（只有对话忙闲的 ScriptWorld 实现），
+  剧本数据在 `data/story/fairy_village_epilogue.json`（不塞进战斗关卡）。
+- 门格暂定 (53,43)（村庄广场旁的门，door_rotations 解出），若美术/关卡指明薇斯纳家具体门，只改这一处坐标。
+
 ---
 
 # DECISIONS.md — 已定结论清单
