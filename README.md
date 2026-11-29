@@ -596,6 +596,14 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 剧本动作端口 `StoryActionPort`：spawn / move / remove（撤场，不计击杀）/ camera / scene_change 已实现；bgm 显式拒绝；
 - 守卫：`test_story_actions` 20 项；全量 **95 套件 / 5,254 断言 / 0 失败 / 17.4s**。
 
+### 11.17 副武器（standard_pistol）2026-11-29
+
+- 阿廖莎 `equipment.side = standard_pistol`（数据在单位配置，关卡不重复写）；武器数据必须登记 `data/weapons/_index.json`；
+- 副武器射击消耗 **1 AP、不结束回合**（主武器仍是全部 AP + 结束回合）；
+- **Shift+点击** 敌人/靶子 = 副武器开火；没有副武器时 Reject + HUD；
+- 槽位进 `SelectionState.weapon_slot`，开火后通过注入回调告诉剧本（`weapon_fired`）；
+- 守卫：`test_secondary_weapon` 16 项；全量 **96 套件 / 5,270 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

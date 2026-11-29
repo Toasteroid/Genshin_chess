@@ -3,6 +3,15 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（副武器：standard_pistol，1 AP 不结束回合）
+
+- 数据：`data/units/alyosha.json` 增加 `equipment.main/side`（sniper_01 / standard_pistol）；`standard_pistol.json` 补登记进 `data/weapons/_index.json`；
+- 规则：副武器射击 = `ApEconomy.fixed_cost(1, false)`（1 AP、不结束回合）；主武器不变；
+- 交互：Shift+点击敌人/靶子 = 副武器开火；选中带副武器的单位时 HUD 提示；无副武器 → Reject + HUD；
+- `SelectionState.weapon_slot`（单一所有者）+ `TargetShotAction.slot`；开火槽位通过 `intents.on_shot_fired` 注入式回调报给剧本；
+- 守卫：`test_secondary_weapon` 16 项（数据/1AP/不结束回合/主武器对照/Shift 真场景/剧本 weapon_fired）；
+- 全量 **96 套件 / 5,270 断言 / 0 失败 / 16.8s**。
+
 ## 2026-11-29（清五条技术债：意图拆分 / 路由去特性化 / 动作表 / 靶子表现 / 剧本动作端口）
 
 - `TargetShotIntent`：靶场射击的计划+执行+文案从 `battle_intents` 拆出（意图层只 dispatch）；

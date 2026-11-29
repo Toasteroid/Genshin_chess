@@ -119,5 +119,11 @@
       "north"
     ]
   },
-  "name_en": "Alyosha Lindbeck V"
+  "name_en": "Alyosha Lindbeck V",
+  "equipment": {
+    "main": "sniper_01",
+    "side": "standard_pistol",
+    "armor": null,
+    "gear": null
+  }
 }

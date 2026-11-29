@@ -306,6 +306,8 @@ func _ready() -> void:
 	intents = BattleIntents.new()
 	intents.setup(self, session, scenario, grid, pathfinder, balance, selection,
 		player_source, board, hud, hediff_registry, undo)
+	# 开火槽位上报（剧本 weapon_fired 用）：单向下报，意图层不认识剧本
+	intents.on_shot_fired = Callable(self, "_on_shot_fired")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
 	print("[Innertest] 棋盘 %d×%d" % [grid.get_grid_size().x, grid.get_grid_size().y])
@@ -351,6 +353,11 @@ func _start_story(level_data: Dictionary) -> void:
 
 
 ## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
+func _on_shot_fired(unit_id: int, slot: String) -> void:
+	if story_host != null and story_host.adapter != null:
+		story_host.adapter.note_weapon_fired(unit_id, slot)
+
+
 func _on_story_scene_change(path: String) -> void:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		push_error("BattleScene: 剧本要切的场景不存在：%s" % path)

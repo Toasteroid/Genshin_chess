@@ -72,7 +72,8 @@ func on_input(event: InputEvent, camera: Camera2D) -> void:
 		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
-		on_click(BoardInteraction.cell_of(_world_of(event.position, camera)))
+		var mouse: InputEventMouseButton = event as InputEventMouseButton
+		on_click(BoardInteraction.cell_of(_world_of(mouse.position, camera)), mouse.shift_pressed)
 
 
 func _world_of(screen_pos: Vector2, camera: Camera2D) -> Vector2:
@@ -88,7 +89,8 @@ func _interactable_at(cell: Vector2i) -> String:
 	return ""
 
 
-func on_click(cell: Vector2i) -> void:
+## secondary=true（Shift+点击）= 用副武器开火（1 AP，不结束回合）
+func on_click(cell: Vector2i, secondary: bool = false) -> void:
 	if session == null or session.is_over():
 		return   # 战斗已结束：不再接受选中/移动/开火（同上，避免覆盖结果文案）
 	var result: ClickRouter.Result = ClickRouter.decide(
@@ -98,7 +100,10 @@ func on_click(cell: Vector2i) -> void:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
 			if selection.pick_unit(unit):
 				host._recompute_move_range(unit)
-				hud.set_hud("选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()])
+				var hint: String = "选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()]
+				if scenario.side_weapon_of(unit.unit_id) != null:
+					hint += "｜Shift+点击 = 副武器（1 AP，不结束回合）"
+				hud.set_hud(hint)
 			host._sync_view()
 		ClickRouter.Pick.TARGET_ENEMY:
 			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
@@ -112,9 +117,16 @@ func on_click(cell: Vector2i) -> void:
 			var enemy2: UnitState = scenario.unit_by_id(result.unit_id)
 			var actor_now: UnitState = session.current_unit()
 			var weapon_now: WeaponState = null
+			var cost_now: ApEconomy.Cost = null
 			if actor_now != null:
-				weapon_now = scenario.main_weapon_of(actor_now.unit_id)
-			try_attack(enemy2, weapon_now)
+				weapon_now = scenario.side_weapon_of(actor_now.unit_id) if secondary else scenario.main_weapon_of(actor_now.unit_id)
+				cost_now = ApEconomy.fixed_cost(1, false) if secondary else null
+			if secondary and weapon_now == null:
+				Reject.warn("开火", "这把枪没有副武器", "u%d" % (actor_now.unit_id if actor_now != null else -1))
+				hud.set_hud("这把枪没有副武器")
+				host._clear_selection()
+				return
+			try_attack(enemy2, weapon_now, cost_now)
 		ClickRouter.Pick.HEAL_TARGET:
 			var heal_target: UnitState = scenario.unit_by_id(result.unit_id)
 			cast_heal(session.current_unit(), selection.pending_skill_id, heal_target)
@@ -124,7 +136,7 @@ func on_click(cell: Vector2i) -> void:
 			print("[Innertest] 治疗选择被拒：u%d 不是友方" % result.unit_id)
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
-				try_target_shot(cell)
+				try_target_shot(cell, secondary)
 			else:
 				Reject.warn("交互", "未知的可交互对象：%s" % result.interactable, str(cell))
 				host._clear_selection()
@@ -148,6 +160,10 @@ func show_attack_preview(enemy: UnitState) -> void:
 	var head: String = lines[0] if lines.size() > 0 else "-"
 	hud.set_hud("目标 u%d｜%s" % [enemy.unit_id, head])
 	print("[Innertest] 预判 u%d -> u%d：%s" % [actor.unit_id, enemy.unit_id, ", ".join(lines)])
+
+
+## 开火上报（剧本 weapon_fired 用）：由场景注入，意图层不依赖剧本
+var on_shot_fired: Callable = Callable()
 
 
 ## 上一次结束的是哪个单位（防抖只对「同一个单位」生效）
@@ -425,7 +441,7 @@ func melee_weapon_of(unit: UnitState) -> WeaponState:
 
 ## 射击靶子（可破坏道具）：靶场教学用。AP 规则与主武器一致（消耗全部剩余 AP、结束回合）；
 ## 不写伤害公式，交给 TargetShotAction + TargetState（AGENTS §3.2 / §8.3）。
-func try_target_shot(cell: Vector2i) -> void:
+func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
 	var intent: TargetShotIntent = TargetShotIntent.new()
 	await intent.execute({
@@ -433,6 +449,8 @@ func try_target_shot(cell: Vector2i) -> void:
 		"player_source": player_source, "events": session.event_sink(),
 		"clear_selection": Callable(host, "_clear_selection"),
 		"advance": Callable(host, "_advance_until_player_turn"),
+		"on_shot_fired": on_shot_fired,
+		"secondary": secondary,
 	}, cell)
 
 
@@ -476,6 +494,9 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	var hp_before: int = enemy.get_hp()
 	player_source.push_action(attack)
 	host._clear_selection()
+	if on_shot_fired.is_valid():
+		var used_slot: String = "secondary" if weapon == scenario.side_weapon_of(actor.unit_id) else "main"
+		on_shot_fired.call(actor.unit_id, used_slot)
 	await host._advance_until_player_turn()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()

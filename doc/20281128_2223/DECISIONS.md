@@ -99,6 +99,17 @@
 - **单文件关卡判定**：`level_id` 指向的文件只有在**真的带 `layers`/`size`** 时才当作地图；
   旧关卡（skirmish_3v3 / bigmap_demo）继续走内置 TileMapLayer，不会被当成 0×0 地图。
 
+### 2026-11-29 副武器（standard_pistol）
+
+- 副武器数据走单位配置的 `equipment.side`（阿廖莎 = `standard_pistol`），**关卡不用重复写**；
+  战斗侧唯一读取入口是 `BattleScenario.side_weapon_of(unit_id)`。
+- 规则：**副武器射击消耗 1 AP、不结束回合**（`ApEconomy.fixed_cost(1, false)`，与 ApEconomy 注释一致）；
+  主武器仍是「消耗全部剩余 AP + 结束回合」。
+- 交互：**Shift+点击**敌人 = 副武器开火；Shift+点靶子 = 副武器打靶；没有副武器时 Reject + HUD 拒绝。
+- `TargetShotAction` 增加 `slot`（main/secondary），只用于事件与剧本 `weapon_fired` 统计，不影响伤害。
+- 新增武器素材/数据必须同时登记进 `data/weapons/_index.json`——**只放 `standard_pistol.json` 文件不会进注册表**
+  （本轮实际踩到：报「单位 1 的武器不存在：standard_pistol」）。
+
 ---
 
 # DECISIONS.md — 已定结论清单

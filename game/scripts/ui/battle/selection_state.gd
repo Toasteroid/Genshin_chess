@@ -25,6 +25,8 @@ var target_unit_id: int = -1
 var hover_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 ## HEAL_TARGET 时正在施放的**装备授予技能** id（点目标后用它去构造 HealAction）
 var pending_skill_id: StringName = &""
+## 下一次开火用哪把武器："main" / "secondary"（Shift+点击）。只是选择状态，不读武器数据。
+var weapon_slot: String = "main"
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -100,6 +102,16 @@ func clear() -> void:
 	selected_unit_id = -1
 	target_unit_id = -1
 	pending_skill_id = &""
+	weapon_slot = "main"
+
+
+## 切换开火武器槽（"main" / "secondary"）。合法性（有没有副武器）由意图层判断。
+func set_weapon_slot(slot: String) -> void:
+	weapon_slot = "secondary" if slot == "secondary" else "main"
+
+
+func is_secondary() -> bool:
+	return weapon_slot == "secondary"
 
 
 ## 悬停格只做记录（高亮用），不参与判定。

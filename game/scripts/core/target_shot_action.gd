@@ -13,6 +13,8 @@ var cell: Vector2i
 var targets: TargetState
 var events: Array = []
 var cost: ApEconomy.Cost
+## "main" / "secondary"：只用于事件/剧本统计（weapon_fired），不影响伤害
+var slot: String = "main"
 var fired: bool = false
 var destroyed_now: bool = false
 var rejected_reason: String = ""
@@ -23,13 +25,15 @@ func _init(
 	p_cell: Vector2i,
 	p_targets: TargetState,
 	p_events: Array = [],
-	p_cost: ApEconomy.Cost = null
+	p_cost: ApEconomy.Cost = null,
+	p_slot: String = "main"
 ) -> void:
 	attacker = p_attacker
 	cell = p_cell
 	targets = p_targets
 	events = p_events
 	cost = p_cost if p_cost != null else ApEconomy.all_remaining()
+	slot = p_slot if p_slot == "secondary" else "main"
 
 
 func step() -> InterruptContext:

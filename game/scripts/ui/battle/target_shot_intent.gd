@@ -14,7 +14,8 @@ static func plan(
 	scenario: BattleScenario,
 	selection: SelectionState,
 	cell: Vector2i,
-	events: Array
+	events: Array,
+	secondary: bool = false
 ) -> Dictionary:
 	if session == null or scenario == null or scenario.targets == null:
 		return {"ok": false, "action": null, "hud": "", "reason": "没有靶场配置", "detail": ""}
@@ -24,13 +25,21 @@ static func plan(
 		return {"ok": false, "action": null, "hud": "没有选中我方单位", "reason": "没有选中我方单位", "detail": "cell=%s" % str(cell)}
 	if not scenario.targets.has(cell):
 		return {"ok": false, "action": null, "hud": "这一格没有靶子", "reason": "这一格没有靶子", "detail": str(cell)}
+	var slot: String = "main"
 	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
+	if secondary:
+		if scenario.side_weapon_of(actor.unit_id) == null:
+			return {"ok": false, "action": null, "hud": "这把枪没有副武器", "reason": "没有副武器", "detail": "u%d" % actor.unit_id}
+		slot = "secondary"
+		cost = ApEconomy.fixed_cost(1, false)
 	if not ApEconomy.can_purchase(actor.get_ap(), cost):
 		return {"ok": false, "action": null,
-			"hud": "AP 不足：射击靶子要消耗剩余全部 AP（当前 %d）" % actor.get_ap(),
+			"hud": "AP 不足：%s（当前 %d）" % ["副武器射击要 1 AP" if secondary else "主武器射击要耗费全部 AP", actor.get_ap()],
 			"reason": "AP 不足", "detail": "ap=%d" % actor.get_ap()}
-	var shot: TargetShotAction = TargetShotAction.new(actor, cell, scenario.targets, events, cost)
-	return {"ok": true, "action": shot, "hud": "瞄准靶心……", "reason": "", "detail": ""}
+	var shot: TargetShotAction = TargetShotAction.new(actor, cell, scenario.targets, events, cost, slot)
+	return {"ok": true, "action": shot,
+		"hud": "副武器瞄准靶心（1 AP，不结束回合）……" if secondary else "瞄准靶心……",
+		"reason": "", "detail": ""}
 
 
 ## 执行：成功则提交动作、等推进、写反馈；失败则 Reject + HUD（保持双通道）。
@@ -42,7 +51,8 @@ func execute(ctx: Dictionary, cell: Vector2i) -> void:
 	var hud: BattleHud = ctx.get("hud") as BattleHud
 	var clear_selection: Callable = ctx.get("clear_selection", Callable())
 	var advance: Callable = ctx.get("advance", Callable())
-	var plan_result: Dictionary = plan(session, scenario, selection, cell, ctx.get("events", []) as Array)
+	var secondary: bool = bool(ctx.get("secondary", false))
+	var plan_result: Dictionary = plan(session, scenario, selection, cell, ctx.get("events", []) as Array, secondary)
 	if not bool(plan_result["ok"]):
 		Reject.warn(SCOPE, str(plan_result["reason"]), str(plan_result["detail"]))
 		if on_reject_clear(clear_selection):
@@ -56,6 +66,9 @@ func execute(ctx: Dictionary, cell: Vector2i) -> void:
 		Reject.warn(SCOPE, "缺少玩家动作来源", "")
 		return
 	player_source.push_action(shot)
+	var on_shot_fired: Callable = ctx.get("on_shot_fired", Callable())
+	if on_shot_fired.is_valid():
+		on_shot_fired.call(shot.attacker.unit_id, shot.slot)
 	if clear_selection.is_valid():
 		clear_selection.call()
 	if hud != null:
