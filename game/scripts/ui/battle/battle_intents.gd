@@ -569,7 +569,10 @@ func try_move(cell: Vector2i) -> void:
 	undo.record_move(actor.unit_id, from_cell, cell, ap_before)
 	player_source.push_action(action)
 	host._clear_selection()
+	var distance: int = maxi(0, path.size() - 1)
+	var move_cost: ApEconomy.Cost = ApEconomy.move_cost(distance, int(actor.attributes.get_final(AttributeSet.SPEED)))
 	await host._advance_until_player_turn()
-	if on_moved.is_valid():
-		# 移动后可能已经轮到下一个单位；用「移动前 AP - 移动者当前 AP」算实际消耗
-		on_moved.call(actor.unit_id, maxi(0, ap_before - actor.get_ap()))
+	if on_moved.is_valid() and action.status != BattleAction.Status.ABORTED:
+		# 用「移动前的代价」上报，而不是 AP 差值（回合可能在移动后刷新 AP，差分会算成 0）
+		var spent: int = ApEconomy.FULL_AP if move_cost.consumes_all else move_cost.ap
+		on_moved.call(actor.unit_id, spent)

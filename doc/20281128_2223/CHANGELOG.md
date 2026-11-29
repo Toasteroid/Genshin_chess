@@ -3,6 +3,18 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（号角衔接 + 维萨戈/帕拉萨提数据 + 引导 NPC 待机）
+
+- **号角衔接**：新剧本动作 `battle_start`；剧本关开局用闸门挡住「进入战斗流程」，教学期间不刷怪；
+  教学二结尾「号角」→ 放行 → 第一波入场；`battle_start` 幂等；剧本跑完把常规判胜交还会话；
+- **友军数据**：新增 `data/units/visage.json`（HP6/SPEED6/SHOOT0.27/STRIKE0.88/WILL94/MOTIVE102/DEF4，单手剑 + 三个技能文本）
+  与 `prasatige.json`（HP7/SPEED7/SHOOT0.24/STRIKE0.37/WILL69/MOTIVE92/DEF7，单手剑 + 三个技能文本），数值逐项对齐 md；
+  名册同步；友军**不进波次数据**（按 DECISIONS：由剧本 spawn），波次守卫继续只统计敌人；
+- **引导 NPC 待机**：`UnitState.set_scripted_idle` + `TurnManager` 不排待机单位；关卡 `script.idle_units: [2]`；
+  教学中沃雅妮莎不再抢回合（删掉「右键结束她回合」的台词）；
+- 守卫：新增 `test_story_horn` 9、`test_ally_units` 15；`test_story_tutorial_flow` 扩到 13（含待机断言）；
+  波次类测试改为从关卡数据推导人数；全量 **99 套件 / 5,313 断言 / 0 失败 / 18.5s**。
+
 ## 2026-11-29（教学一/教学二剧本数据：靶场基础 + 行进间射击）
 
 - 关卡新增 2 个章节：`tutorial_2`（教学一：靶场基础）、`tutorial_3`（教学二：行进间射击），

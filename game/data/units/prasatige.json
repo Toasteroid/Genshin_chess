@@ -1,0 +1,85 @@
+{
+  "_comment": "友军 NPC：帕拉萨提·诺维亚六世（Prasatige Novia VI，火）。数值来自 doc/人物技能/精英NPC/帕拉萨提·诺维亚六世.md。",
+  "_status": "数值与技能文本已录入；技能机制（一次性护盾/护甲、血脉相连、以牙还牙反击）待实现（P1）。",
+  "id": "prasatige",
+  "name": "帕拉萨提·诺维亚六世",
+  "side_hint": "player",
+  "role": "shield",
+  "avatar": "",
+  "element": "fire",
+  "level1": {
+    "HP": 7,
+    "SPEED": 7,
+    "SHOOT": 0.24,
+    "STRIKE": 0.37,
+    "WILL": 69,
+    "MOTIVE": 92
+  },
+  "level2": {
+    "DEF": 7,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "sword_01",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "main_weapon": "sword_01",
+  "skills": [
+    {
+      "id": "prasatige_wings",
+      "name": "双翼复仇者",
+      "kind": "passive",
+      "cd": 0,
+      "ap": 0,
+      "ap_max": 0,
+      "end_turn": false,
+      "targets": "self",
+      "range": "0",
+      "icon": "",
+      "description": "进入战斗后获得一次性 15 点护盾与「减免 3 点固定伤害」的 3 点护甲；两者不为 0 时护盾特效激活。",
+      "quote": "他曾经是薇斯纳最为器重的冬契军队长。"
+    },
+    {
+      "id": "prasatige_bloodline",
+      "name": "血脉相连",
+      "kind": "passive",
+      "cd": 0,
+      "ap": 0,
+      "ap_max": 0,
+      "end_turn": false,
+      "targets": "ally",
+      "range": "1",
+      "icon": "",
+      "description": "救援倒地队友并协助撤退时不消耗 AP、不结束自身回合。",
+      "quote": "他总是能活下来的那个人。在他身边的人同理。"
+    },
+    {
+      "id": "prasatige_retaliate",
+      "name": "以牙还牙",
+      "kind": "passive",
+      "cd": 0,
+      "ap": 0,
+      "ap_max": 0,
+      "end_turn": false,
+      "targets": "area",
+      "range": "unlimited",
+      "icon": "",
+      "description": "被攻击时施放金血榴弹：对攻击者及其周围 8 格所有单位（不分敌我）造成 1 点必中伤害；自身是否被命中都会反击。",
+      "quote": "但打仗的时候，没人会讨厌他。"
+    }
+  ],
+  "config": "prasatige",
+  "side": "PLAYER"
+}

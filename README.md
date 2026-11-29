@@ -612,6 +612,13 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 守卫：`test_story_runner` 25 / `test_script_data` 15 / `test_story_tutorial_flow` 11（真场景流程）；
 - 全量 **97 套件 / 5,287 断言**。
 
+### 11.19 号角衔接 / 友军数据 / 引导 NPC（2026-11-29）
+
+- 剧本动作 `battle_start`：教学期间闸门挡住战斗流程，教学二号角后放行第一波；幂等；跑完交还常规判胜；
+- 维萨戈 / 帕拉萨提单位数据（逐项对齐 md）+ 名册；**由剧本 spawn 入场，不进波次数据**；
+- 引导 NPC 待机：`script.idle_units` → `UnitState.set_scripted_idle` → 不占回合、不刷 AP（沃雅妮莎不再抢回合）；
+- 守卫：`test_story_horn` 9 / `test_ally_units` 15 / `test_story_tutorial_flow` 13；全量 **99 套件 / 5,313 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

@@ -49,6 +49,8 @@ var _is_retreating: bool = false
 var _is_dead: bool = false
 ## 剧本/演出把单位撤下场（不是战死：不计入击杀，也不触发死亡事件）
 var _left_battle: bool = false
+## 剧本待机（引导 NPC）：在场、可被交互，但不占回合槽位（教学期间沃雅妮莎不抢回合）
+var _scripted_idle: bool = false
 var _on_overwatch: bool = false
 
 var _main_weapon_id: String = ""
@@ -98,6 +100,15 @@ func leave_battle() -> void:
 
 func is_gone() -> bool:
 	return _is_dead or _left_battle
+
+
+## 剧本待机（引导 NPC）：在场但不占回合槽位。数据里由 script.idle_units 声明。
+func set_scripted_idle(idle: bool) -> void:
+	_scripted_idle = idle
+
+
+func is_scripted_idle() -> bool:
+	return _scripted_idle
 
 
 func is_downed() -> bool:

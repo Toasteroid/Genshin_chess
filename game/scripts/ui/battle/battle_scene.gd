@@ -146,6 +146,9 @@ var story_view: StoryView:
 		return story_host.view if story_host != null else null
 ## 战斗流程是否已开始（保证 battle_flow_started 只发一次）
 var _flow_started: bool = false
+## 剧本关的流程闸门：有剧本时先关，剧本 action battle_start 才放行
+var _story_flow_gate: bool = false
+var _story_flow_allowed: bool = false
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -250,6 +253,9 @@ func _ready() -> void:
 		push_error("BattleScene: 出生格不合法 %s" % str(scenario.errors))
 		return
 		return
+	# 剧本待机单位（引导 NPC：在场但不会占用回合）必须在 make_session（会 begin_round 建行动轴）之前标记
+	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
+	_apply_script_idle_units(level_meta.get("script", {}) as Dictionary)
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
 	# 靶子被打掉：表现层单独一个响应者（TargetPresenter），场景只接线
@@ -259,7 +265,7 @@ func _ready() -> void:
 		scenario.targets.destroyed.connect(target_presenter.on_destroyed)
 	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
 	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
-	var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
+	var level_data: Dictionary = level_meta
 	var level_waves: Array = level_data.get("waves", []) if level_data.get("waves", []) is Array else []
 	if not level_waves.is_empty():
 		wave_director = WaveDirector.new()
@@ -341,6 +347,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if story_host != null:
 			story_host.press_interact()
 		return
+## 数据声明的剧本待机单位（引导 NPC）→ UnitState 标记；缺失单位必须报错，不静默
+func _apply_script_idle_units(script_data: Dictionary) -> void:
+	if scenario == null:
+		return
+	for raw_id: Variant in (script_data.get("idle_units", []) as Array):
+		var idle_unit: UnitState = scenario.unit_by_id(int(raw_id))
+		if idle_unit == null:
+			push_error("BattleScene: script.idle_units 指向不存在的单位 %s" % str(raw_id))
+			continue
+		idle_unit.set_scripted_idle(true)
+
+
 func _start_story(level_data: Dictionary) -> void:
 	story_port = StoryActionPort.new()
 	if not story_port.setup(scenario, session, grid):
@@ -348,13 +366,31 @@ func _start_story(level_data: Dictionary) -> void:
 		story_port = null
 		return
 	story_port.scene_change_requested.connect(_on_story_scene_change)
+	_story_flow_gate = true
 	story_host = BattleStoryHost.new()
 	if not story_host.start(level_data, session, scenario, grid, wave_director, self,
-			Callable(self, "_set_hud"), story_port):
+			Callable(self, "_set_hud"), story_port, Callable(self, "_story_battle_start")):
 		story_host = null
+		_story_flow_gate = false
+	else:
+		story_host.finished.connect(_on_story_finished)
 
 
 ## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
+## 剧本要求开始战斗（号角 / 第一波入场）：放行流程闸门并立刻触发一次
+func _story_battle_start() -> void:
+	_story_flow_allowed = true
+	_notify_flow_started()
+	_set_hud("号角响起：敌人来了！")
+
+
+## 剧本全部跑完：临时交回「清空波次 = 胜利」的常规判定
+## （等第三波演出章节做出来后，改成由剧本 level_clear 收尾）
+func _on_story_finished() -> void:
+	if _story_flow_gate:
+		session.set_victory_enabled(true)
+
+
 func _on_shot_fired(unit_id: int, slot: String) -> void:
 	if story_host != null and story_host.adapter != null:
 		story_host.adapter.note_weapon_fired(unit_id, slot)
@@ -531,6 +567,9 @@ func _refresh_top_bar(actor: UnitState) -> void: hud.refresh_top_bar(actor)
 ## 幂等 —— 每个我方回合都会进来，但只会触发一次；battle_flow_started 是留给后续剧本的挂点。
 func _notify_flow_started() -> void:
 	if _flow_started:
+		return
+	# 剧本关：进入战斗流程由剧本 battle_start 决定（教学期间不许刷第一波）
+	if _story_flow_gate and not _story_flow_allowed:
 		return
 	_flow_started = true
 	battle_flow_started.emit()

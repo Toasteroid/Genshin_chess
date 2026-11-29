@@ -86,9 +86,9 @@ func all_units() -> Array[UnitState]:
 	return _units.duplicate()
 
 
-## 能在行动轴上排队的单位：未死亡、未撤离（倒地者仍然占槽位）。
+## 能在行动轴上排队的单位：未死亡、未撤离、不是剧本待机 NPC（倒地者仍然占槽位）。
 func _can_hold_turn_slot(unit: UnitState) -> bool:
-	return not unit.is_dead() and not unit.is_retreating()
+	return not unit.is_dead() and not unit.is_retreating() and not unit.is_scripted_idle()
 
 
 # ---------------------------------------------------------------- 大回合
@@ -114,7 +114,7 @@ func begin_round() -> void:
 
 	# AP 在每个大回合开始时刷新一次（等待不刷 AP，否则等待会变成白赚 AP）
 	for unit: UnitState in _units:
-		if unit.is_active():
+		if unit.is_active() and not unit.is_scripted_idle():
 			unit.set_ap(_balance.ap_max)
 		else:
 			unit.set_ap(0)

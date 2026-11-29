@@ -155,17 +155,19 @@ func _test_fairy_village_flow_start() -> void:
 	_check("敌人都在左上角集结地附近出生", corner_ok)
 
 	# ---- 波次 HUD ----
+	var wave_counts: Dictionary = _wave_unit_counts(scene.scenario_path)
+	var w1: int = int(wave_counts.get(1, 0))
 	var bar: BattleWaveBar = scene.hud.wave_bar if scene.hud != null else null
 	_check("场景里有波次 HUD", bar != null)
 	if bar != null:
 		_check("HUD 显示第 1 / 3 波（实际「%s」）" % bar.text(), bar.text() == "第 1 / 3 波")
-		_check("HUD 显示本波 6 人 / 全场 6 人（实际「%s」）" % bar.sub_text(),
-			"本波 6 人" in bar.sub_text() and "全场 6 人" in bar.sub_text())
+		_check("HUD 显示本波 %d 人 / 全场 %d 人（实际「%s」）" % [w1, w1, bar.sub_text()],
+			("本波 %d 人" % w1) in bar.sub_text() and ("全场 %d 人" % w1) in bar.sub_text())
 
 	# ---- 三波闭环：全灭 → 下一波 → 全灭 → 第三波 → 全灭 → 胜利 ----
 	var wave_expect: Array = [
-		[2, 7, "第 2 / 3 波"],
-		[3, 3, "第 3 / 3 波"],
+		[2, int(wave_counts.get(2, 0)), "第 2 / 3 波"],
+		[3, int(wave_counts.get(3, 0)), "第 3 / 3 波"],
 	]
 	for step: Array in wave_expect:
 		_kill_enemies(scene)
@@ -204,6 +206,15 @@ func _test_fairy_village_flow_start() -> void:
 
 
 ## 把当前场上所有敌方单位打死（不经过战斗事件，测试用最小操作）
+## 每波单位数（含友军）：从关卡数据推导，避免把人数写死在断言里
+func _wave_unit_counts(path: String) -> Dictionary:
+	var raw: Dictionary = ConfigLoader.read_json(path)
+	var out: Dictionary = {}
+	for wave: Dictionary in (raw.get("waves", []) as Array):
+		out[int(wave.get("id", 0))] = (wave.get("units", []) as Array).size()
+	return out
+
+
 func _kill_enemies(scene) -> void:
 	for unit: UnitState in scene.session.units:
 		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():

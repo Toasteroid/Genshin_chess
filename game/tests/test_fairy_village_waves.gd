@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_check("初始单位 2 人", initial == 2)
 
 	var raw: Dictionary = ConfigLoader.read_json(BATTLE)
+	var wave_counts: Dictionary = _wave_counts(raw)
 	var director: WaveDirector = WaveDirector.new()
 	_check("三波配置合法", director.setup_from_waves(raw.get("waves", [])))
 	var spawner: WaveSpawner = WaveSpawner.new()
@@ -37,19 +38,19 @@ func _initialize() -> void:
 	spawner.start()
 	_check("开局不刷 WAVE1（等战斗流程开始）", scenario.units.size() == initial)
 	spawner.notify_flow_started(1)
-	_check("进入战斗流程后 WAVE1 生成 6 个", scenario.units.size() == initial + 6)
+	_check("进入战斗流程后 WAVE1 生成 %d 个" % wave_counts[1], scenario.units.size() == initial + int(wave_counts[1]))
 	_check("WAVE1 单位配置正确",
 		_count_name("愚人众线列军") == 3 and _count_name("愚人众游击兵") == 3)
 
 	_kill_wave(1)
 	spawner.tick(1)
-	_check("WAVE1 清空后 WAVE2 生成 7 个", scenario.units.size() == initial + 13)
+	_check("WAVE1 清空后 WAVE2 生成 %d 个" % wave_counts[2], scenario.units.size() == initial + 13 + (int(wave_counts[1]) - 6))
 	_check("WAVE2 含队长", _count_name("第七近卫军队长") == 1)
 	_check("精英敌人有 fatui_rifle", _main_weapon_ok("第七近卫军队长"))
 
 	_kill_wave(2)
 	spawner.tick(1)
-	_check("WAVE2 清空后 WAVE3 生成 3 个", scenario.units.size() == initial + 16)
+	_check("WAVE2 清空后 WAVE3 生成 %d 个" % wave_counts[3], scenario.units.size() == initial + 16 + (int(wave_counts[1]) - 6) + (int(wave_counts[2]) - 7))
 	_check("WAVE3 是 3 个纵火者", _count_name("第七近卫军纵火者") == 3)
 	_check("纵火者有 fatui_rifle", _main_weapon_ok("第七近卫军纵火者"))
 
@@ -61,6 +62,14 @@ func _initialize() -> void:
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 每波单位数（含友军）：从数据推导，避免以后加人就把测试写死
+func _wave_counts(raw: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for wave: Dictionary in (raw.get("waves", []) as Array):
+		out[int(wave.get("id", 0))] = (wave.get("units", []) as Array).size()
+	return out
 
 
 func _count_name(name: String) -> int:

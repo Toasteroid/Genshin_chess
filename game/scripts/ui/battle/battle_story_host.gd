@@ -17,6 +17,8 @@ var scenario: BattleScenario = null
 var grid: GridState = null
 ## 动作执行端口（spawn/move/remove/camera/scene_change）；为空时这些动作会被拒绝并报错
 var port: StoryActionPort = null
+## 剧本要求「战斗流程开始」（号角 / 第一波入场）：场景注入，剧本逻辑不碰波次系统
+var on_battle_start: Callable = Callable()
 
 var _handlers: Dictionary = {}
 
@@ -26,6 +28,9 @@ var _hud: Callable = Callable()
 
 ## 是否已经装好（没剧本的关卡为 false）
 var active: bool = false
+
+## 剧本全部跑完（场景据此交回常规胜负判定）
+signal finished
 
 
 ## 返回是否成功启动；失败必须已在控制台报错（不静默，AGENTS §11）。
@@ -37,7 +42,8 @@ func start(
 	director: WaveDirector,
 	parent: Node,
 	hud: Callable,
-	p_port: StoryActionPort = null
+	p_port: StoryActionPort = null,
+	p_on_battle_start: Callable = Callable()
 ) -> bool:
 	var raw: Variant = level_data.get("script", {})
 	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
@@ -49,6 +55,7 @@ func start(
 	scenario = p_scenario
 	grid = p_grid
 	port = p_port
+	on_battle_start = p_on_battle_start
 	_hud = hud
 
 	definition = ScriptDefinition.from_dict(raw)
@@ -86,7 +93,10 @@ func start(
 	_build_handlers()
 	runner.action_requested.connect(_on_action)
 	runner.chapter_started.connect(_on_chapter_started)
-	runner.finished.connect(func() -> void: _say("剧本结束"))
+	runner.finished.connect(func() -> void:
+		active = false
+		_say("剧本结束")
+		finished.emit())
 	runner.stopped.connect(func(reason: String) -> void:
 		push_error("StoryRunner: " + reason)
 		_say("[剧本] " + reason))
@@ -144,6 +154,7 @@ func _build_handlers() -> void:
 		"objective_clear": _act_objective_clear,
 		"set_background": _act_background,
 		"chapter_restart": _act_chapter_restart,
+		"battle_start": _act_battle_start,
 		"spawn_unit": _act_spawn_unit,
 		"move_unit": _act_move_unit,
 		"remove_unit": _act_remove_unit,
@@ -187,6 +198,13 @@ func _act_background(action: Dictionary) -> void:
 
 func _act_chapter_restart(_action: Dictionary) -> void:
 	view.hide_all()
+
+
+func _act_battle_start(_action: Dictionary) -> void:
+	if not on_battle_start.is_valid():
+		_fail_action("battle_start", "场景没有提供战斗开始入口")
+		return
+	on_battle_start.call()
 
 
 func _act_spawn_unit(action: Dictionary) -> void:

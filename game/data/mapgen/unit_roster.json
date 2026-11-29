@@ -996,6 +996,36 @@
       "main_weapon": "fatui_rifle",
       "unit_id": 0,
       "file": "data/units/fatui_guerrilla.json"
+    },
+    {
+      "id": "visage",
+      "name": "维萨戈·彼得罗夫三世",
+      "side_hint": "player",
+      "role": "strike",
+      "avatar": "",
+      "element": "thunder",
+      "config": "visage",
+      "side": "PLAYER",
+      "main_weapon": "sword_01",
+      "rank": "Normal",
+      "weapon_hint": "sword_01",
+      "unit_id": 0,
+      "file": "data/units/visage.json"
+    },
+    {
+      "id": "prasatige",
+      "name": "帕拉萨提·诺维亚六世",
+      "side_hint": "player",
+      "role": "shield",
+      "avatar": "",
+      "element": "fire",
+      "config": "prasatige",
+      "side": "PLAYER",
+      "main_weapon": "sword_01",
+      "rank": "Normal",
+      "weapon_hint": "sword_01",
+      "unit_id": 0,
+      "file": "data/units/prasatige.json"
     }
   ]
 }

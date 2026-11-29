@@ -1,0 +1,85 @@
+{
+  "_comment": "友军 NPC：维萨戈·彼得罗夫三世（Visage Petrov III，雷）。数值来自 doc/人物技能/精英NPC/维萨戈·彼得罗夫三世.md。",
+  "_status": "数值与技能文本已录入；技能机制（分裂人两段伤害 / 枭首光环 / 颅具链枷）待实现（P1），未实现前 SkillCatalog 不会显示。",
+  "id": "visage",
+  "name": "维萨戈·彼得罗夫三世",
+  "side_hint": "player",
+  "role": "strike",
+  "avatar": "",
+  "element": "thunder",
+  "level1": {
+    "HP": 6,
+    "SPEED": 6,
+    "SHOOT": 0.27,
+    "STRIKE": 0.88,
+    "WILL": 94,
+    "MOTIVE": 102
+  },
+  "level2": {
+    "DEF": 4,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "sword_01",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "main_weapon": "sword_01",
+  "skills": [
+    {
+      "id": "visage_splitter",
+      "name": "分裂人",
+      "kind": "active",
+      "cd": 4,
+      "ap": 1,
+      "ap_max": 2,
+      "end_turn": true,
+      "targets": "single",
+      "range": "1",
+      "icon": "",
+      "description": "用屠刀把敌人从头顶一分为二：造成 2×6 点伤害，第一段无视 DEF 与闪避（仍可被护盾/护甲减免），第二段为普通伤害。",
+      "quote": "维萨戈在妖精村的时候，是一位专门从事屠夫行业的男风仙。他身体强壮、力大无比。"
+    },
+    {
+      "id": "visage_headhunt",
+      "name": "枭首",
+      "kind": "passive",
+      "cd": 0,
+      "ap": 1,
+      "ap_max": 2,
+      "end_turn": true,
+      "targets": "corpse",
+      "range": "1",
+      "icon": "",
+      "description": "行至敌人尸体所在格：割下头颅拴在武器上（获得可叠层的「持有头颅」），并添加唯一的「枭首光环」：战场上所有敌人造成的伤害固定 -1。",
+      "quote": "正是最热爱妖精村的人，在屠杀发生后，其反抗最激烈、最不择手段。"
+    },
+    {
+      "id": "visage_flail",
+      "name": "颅具链枷",
+      "kind": "active",
+      "cd": 4,
+      "ap": 1,
+      "ap_max": 2,
+      "end_turn": true,
+      "targets": "single",
+      "range": "1",
+      "icon": "",
+      "description": "把头颅甩向周围 8 格内的一名敌人：每段 6 点、无视 DEF 与闪避；消耗全部「持有头颅」，每层使段数 +1，并失去枭首光环。",
+      "quote": "对敌人心理产生终极威慑——即使物理上不那么有效的打击。"
+    }
+  ],
+  "config": "visage",
+  "side": "PLAYER"
+}

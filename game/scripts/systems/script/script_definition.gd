@@ -16,7 +16,7 @@ const TRIGGERS: Array[String] = [
 const ACTIONS: Array[String] = [
 	"say", "narrate", "objective_set", "objective_clear", "wait", "camera", "move_unit",
 	"spawn_unit", "remove_unit", "set_background", "scene_change", "gate", "bgm", "sfx",
-	"chapter_done", "level_clear",
+	"chapter_done", "level_clear", "battle_start",
 	# 内部动作：重试本章 / 本章被跳过时由 runner 发出，场景据此回滚本章副作用（AGENTS §8.3 状态所有权）
 	"chapter_restart",
 ]

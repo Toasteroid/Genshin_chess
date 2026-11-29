@@ -26,6 +26,8 @@ func _run() -> void:
 		scene._advance_until_player_turn()
 	await _frames(4)
 	_check("进入我方回合", scene.session.current_unit() != null and scene.session.current_unit().unit_id == 1)
+	_check("沃雅妮莎是剧本待机（在场但不占回合）",
+		scene.scenario.unit_by_id(2) != null and scene.scenario.unit_by_id(2).is_scripted_idle())
 
 	# 跳过出村章节，直接开始教学一
 	scene.story_runner.skip_chapter()
@@ -41,6 +43,9 @@ func _run() -> void:
 	scene.intents.try_target_shot(Vector2i(42, 80))
 	await _frames(8)
 	_check("主武器开火被剧本记录", scene.story_adapter.weapon_fired(1, "main"))
+	# 主武器结束回合后，行动轴直接回到阿廖莎（不再需要玩家右键结束沃雅妮莎的回合）
+	_check("结束回合后直接轮回到阿廖莎（%s）" % str(scene.session.current_unit().unit_id if scene.session.current_unit() != null else -1),
+		scene.session.current_unit() != null and scene.session.current_unit().unit_id == 1)
 	_check("靶子少了一个（剩 %d）" % scene.scenario.targets.remaining(), scene.scenario.targets.remaining() == 5)
 	await _drain_dialogue(scene, 20)
 
@@ -59,16 +64,26 @@ func _run() -> void:
 	await _ensure_alyosha_turn(scene)
 	await _select_alyosha(scene)
 	var from_cell: Vector2i = scene.grid.get_cell_of(1)
-	# 找一个可走的相邻格（不硬编码，避免地图微调把测试弄红）
+	# 找一个真的能走到的格子（半径 2 内；不硬编码，避免地图微调把测试弄红）
 	var step: Vector2i = Vector2i.ZERO
-	for offset: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
-		var candidate: Vector2i = from_cell + offset
-		if scene.grid.is_walkable_for(candidate, 1, Callable(scene.grid, "get_occupant")):
-			step = candidate
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if dx == 0 and dy == 0:
+				continue
+			var candidate: Vector2i = from_cell + Vector2i(dx, dy)
+			if not scene.grid.is_inside(candidate) or not scene.grid.is_terrain_walkable(candidate):
+				continue
+			if scene.grid.get_occupant(candidate) != -1:
+				continue
+			if scene.pathfinder.find_path(from_cell, candidate).size() > 1:
+				step = candidate
+				break
+		if step != Vector2i.ZERO:
 			break
-	_check("找到可走相邻格（%s）" % str(step), step != Vector2i.ZERO)
-	scene.intents.on_click(step)
-	await _frames(8)
+	_check("找到可达格（%s）" % str(step), step != Vector2i.ZERO)
+	if step != Vector2i.ZERO:
+		scene.intents.try_move(step)
+		await _frames(8)
 	_check("移动被剧本记录（%d AP）" % scene.story_adapter.moved_ap(1), scene.story_adapter.moved_ap(1) == 1)
 	_check("位置真的变了（%s → %s）" % [str(from_cell), str(scene.grid.get_cell_of(1))],
 		scene.grid.get_cell_of(1) != from_cell)
