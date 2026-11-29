@@ -50,8 +50,9 @@ func step() -> InterruptContext:
 		BattleEvent.Kind.ACTION_PERFORMED, attacker.unit_id, -1, float(attacker.get_ap()), "target_shot"
 	))
 	if destroyed_now:
+		# 事件只是日志；「靶子没了」的权威通道是 TargetState.destroyed(cell) 信号（不把坐标压进 float）
 		events.append(BattleEvent.make(
-			BattleEvent.Kind.TARGET_DESTROYED, attacker.unit_id, -1, float(cell.x) * 1000.0 + float(cell.y), "target"
+			BattleEvent.Kind.TARGET_DESTROYED, attacker.unit_id, -1, 0.0, "target@%d,%d" % [cell.x, cell.y]
 		))
 	complete()
 	return InterruptContext.make(InterruptContext.Point.ACTION_END, attacker.unit_id)

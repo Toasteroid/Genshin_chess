@@ -283,6 +283,9 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 模块 | 位置 | 职责 | 不许做什么 |
 |---|---|---|---|
 | `BattlePathfinder` | `core/` | 包 `AStarGrid2D`，把 `GridState` 投影成寻路拓扑；`rebuild/sync_cell/sync_cells` 结尾强制 `update()` | 不修改棋盘（`place_unit` 仍由 `GridState` 独占）；不猜「谁阻挡」，由注入的 `Callable` 决定 |
+| `TargetState` / `TargetShotAction` | `core/` | 靶子（可破坏道具）的状态与射击动作；状态唯一所有者是 `TargetState`，`destroyed(cell)` 是权威信号 |
+| `ScriptDefinition` / `ScriptWorld` / `StoryRunner` | `systems/script/` | 剧本数据校验、只读世界接口、章节推进；**不引用 ui**，动作由场景侧执行 |
+| `BattleStoryHost` / `StoryView` / `StoryWorldAdapter` | `ui/battle/` | 剧本宿主（装配+动作分发+SKIP+F 交互）、表现层（背景/对话框/要求/SKIP）、世界接口的唯一实现 |
 | `BattleScenario` | `core/` | 读单文件关卡（`data/maps/*.json`）→ 棋盘 + 单位 + 武器实例 + 随机流；提供 `make_session()/make_pathfinder()/occupant_blocks()/lookup()` | 不含战斗规则；装配错误只记 `errors` 不崩 |
 | `DownedTimer` | `core/` | 倒地倒计时的**唯一** roll 入口（4~8 来自 `balance.json`） | 不在别处再写一遍 `4~8`；敌方不倒地（R-15） |
 | `ReloadAction` | `core/` | 通用技能「换弹」：1 AP、不结束回合 | 不是某个角色的技能（A-04） |

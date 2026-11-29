@@ -35,7 +35,8 @@ P0-5 通过前，不把妖精村标成"可完整游玩"。
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 模块边界与依赖 |
 | [BIGMAP_REPORT.md](BIGMAP_REPORT.md) | 大地图/村庄生成链路与实测口径 |
 | [SCENE_MODEL.md](SCENE_MODEL.md) | 关卡数据与场景的公用/私有边界 |
-| [REGRESSIONS.md](REGRESSIONS.md) | 回归账本（每起报障一条） |
+| [REGRESSIONS.md](REGRESSIONS.md) | 回归账本（每起报障一条；文末含 2026-11-29 流程事故复盘） |
+| [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md) | 架构猛回头：依赖方向/状态所有者/耦合审计与修复记录 |
 | [RULE.md](RULE.md) / [CONVENTIONS.md](CONVENTIONS.md) / [SCRIPT.md](SCRIPT.md) | 战斗规则详表 / 命名风格 / 脚本档案 |
 | [本轮更新.md](本轮更新.md) | 从上一快照到现在的完整变更说明 |
 

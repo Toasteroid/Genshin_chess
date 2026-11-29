@@ -139,7 +139,7 @@ func _build_skip() -> void:
 	_skip.offset_right = -24.0
 	_skip.offset_top = 18.0
 	_skip.offset_bottom = 56.0
-	_skip.pressed.connect(_on_skip_pressed)
+	_skip.pressed.connect(skip)
 	add_child(_skip)
 
 
@@ -225,14 +225,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var key: int = (event as InputEventKey).keycode
 		if key == KEY_ESCAPE:
-			_on_skip_pressed()
+			skip()
 		elif key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and _busy:
 			advance()
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and _busy:
 		advance()
 
 
-func _on_skip_pressed() -> void:
+## 跳过当前这句/这一段（SKIP 按钮、Esc、测试都走这里）
+func skip() -> void:
 	_hide_chat()
 	_set_busy(false)
 	skip_requested.emit()

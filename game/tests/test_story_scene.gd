@@ -24,7 +24,10 @@ func _run() -> void:
 	get_root().add_child(scene)
 	await _frames(3)
 
+	_check("剧本宿主已装配（场景只持引用）", scene.story_host != null and scene.story_host.active)
 	_check("剧本运行时已创建", scene.story_runner != null)
+	# 守卫：适配器的 AP 查询不能是空实现（这里曾经用了不存在的 UnitState.max_ap）
+	_check("适配器 ap_spent 可调用（%d）" % scene.story_adapter.ap_spent(1), scene.story_adapter.ap_spent(1) >= 0)
 	_check("剧本表现层已创建", scene.story_view != null)
 	_check("开场第一句在播（说话人 %s）" % scene.story_view.current_speaker(),
 		scene.story_view.is_busy() and scene.story_view.current_speaker() == "沃雅妮莎")

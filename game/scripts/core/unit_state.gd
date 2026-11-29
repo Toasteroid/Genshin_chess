@@ -36,6 +36,8 @@ var attributes: AttributeSet = AttributeSet.new()
 
 var _hp: int = 1
 var _ap: int = 0
+## 本回合开始时发的 AP（只读查询用；守卫：spend_ap 不会改它）
+var _ap_max: int = 0
 var _will: float = 0.0
 var _shield: float = 0.0
 var _shield_skill_caps: Array[float] = []
@@ -428,11 +430,19 @@ func begin_retreat() -> void:
 
 func begin_turn(ap_max: int) -> void:
 	_ap = ap_max
+	_ap_max = ap_max
 	_on_overwatch = false
+
+
+## 本回合的 AP 上限（剧本 ap_spent_at_least 等只读查询用）。
+func get_max_ap() -> int:
+	return _ap_max
 
 
 func set_ap(value: int) -> void:
 	_ap = maxi(0, value)
+	# TurnManager 用 set_ap(ap_max) 发回合 AP；这里顺带记下本回合发过的上限（只升不降）
+	_ap_max = maxi(_ap_max, _ap)
 
 
 func spend_ap(cost: ApEconomy.Cost) -> bool:

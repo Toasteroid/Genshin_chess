@@ -106,7 +106,7 @@ func ap_spent(unit_id: int) -> int:
 	var unit: UnitState = _unit(unit_id)
 	if unit == null:
 		return 0
-	return maxi(0, unit.max_ap - unit.get_ap())
+	return maxi(0, unit.get_max_ap() - unit.get_ap())
 
 
 func weapon_fired(unit_id: int, slot: String) -> bool:

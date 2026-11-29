@@ -50,8 +50,14 @@ func _initialize() -> void:
 	var kinds: Array = []
 	for event: BattleEvent in events:
 		kinds.append(BattleEvent.kind_name(event.kind))
+	var destroyed_text: String = ""
+	for event2: BattleEvent in events:
+		if event2.kind == BattleEvent.Kind.TARGET_DESTROYED:
+			destroyed_text = event2.text
 	_check("事件流含 ACTION + TARGET_DESTROYED（%s）" % str(kinds),
 		kinds.has("ACTION") and kinds.has("TARGET_DESTROYED"))
+	_check("销毁事件带明确的格子文本（%s）" % destroyed_text, destroyed_text == "target@6,2")
+	_check("AP 上限可查（%d）" % shooter.get_max_ap(), shooter.get_max_ap() == 2)
 
 	# 打不存在的靶子：拒绝且不静默（有 rejected_reason + 事件）
 	var reject_events: Array = []

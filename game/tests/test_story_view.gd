@@ -53,7 +53,7 @@ func _run() -> void:
 	var skipped: Array = []
 	view.skip_requested.connect(func() -> void: skipped.append(true))
 	view.show_line("阿廖莎", "……")
-	view._on_skip_pressed()
+	view.skip()
 	_check("SKIP 后不忙并发信号", not view.is_busy() and skipped.size() == 1)
 	_check("SKIP 后隐藏对话框", not view.is_busy())
 
