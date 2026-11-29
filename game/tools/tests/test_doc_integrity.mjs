@@ -44,12 +44,11 @@ for (const rel of [...referenced].sort()) {
   check('README 引用存在：' + rel, fs.existsSync(path.join(repo, rel)));
 }
 
-// 阶段快照：每个 doc/YYYYMMDD_HHMM 目录必须有 11 份
-// 旧快照天然少几份（那时还没有 BIGMAP_REPORT 等）；只要求：最新快照 11 份齐全，旧快照至少有核心 8 份
-const EXPECTED_SNAPSHOT = ['ARCHITECTURE.md', 'BIGMAP_REPORT.md', 'CHANGELOG.md', 'CONVENTIONS.md', 'DECISIONS.md',
-  'PROJECT_STATE.md', 'REGRESSIONS.md', 'RULE.md', 'SCENE_MODEL.md', 'SCRIPT.md', 'TASKS.md'];
-const CORE_SNAPSHOT = ['ARCHITECTURE.md', 'CHANGELOG.md', 'CONVENTIONS.md', 'DECISIONS.md', 'PROJECT_STATE.md',
-  'RULE.md', 'SCRIPT.md', 'TASKS.md'];
+// 阶段快照（2026-11-29 精简）：最新快照 6 份；历史快照至少 3 份核心（旧快照是 11 份时代的产物）
+// 详细版（RULE/SCRIPT/TASKS 等）归档在 doc/文档历史/<snapshot>_详细/
+const EXPECTED_SNAPSHOT = ['ARCHITECTURE.md', 'CHANGELOG.md', 'CONVENTIONS.md', 'DECISIONS.md',
+  'README.md', 'REGRESSIONS.md'];
+const CORE_SNAPSHOT = ['ARCHITECTURE.md', 'CHANGELOG.md', 'DECISIONS.md'];
 const docDir = path.join(repo, 'doc');
 const snapshots = fs.readdirSync(docDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && /^[0-9]{8}_[0-9]{4}$/.test(entry.name))
@@ -61,10 +60,10 @@ for (const snap of snapshots) {
   const files = new Set(fs.readdirSync(path.join(docDir, snap)));
   if (snap === latest) {
     const missing = EXPECTED_SNAPSHOT.filter((name) => !files.has(name));
-    check('最新快照 ' + snap + ' 有 11 份（缺：' + (missing.join('、') || '无') + '）', missing.length === 0);
+    check('最新快照 ' + snap + ' 有 6 份（缺：' + (missing.join('、') || '无') + '）', missing.length === 0);
   } else {
     const missing = CORE_SNAPSHOT.filter((name) => !files.has(name));
-    check('历史快照 ' + snap + ' 有核心 8 份（缺：' + (missing.join('、') || '无') + '）', missing.length === 0);
+    check('历史快照 ' + snap + ' 有核心 3 份（缺：' + (missing.join('、') || '无') + '）', missing.length === 0);
   }
 }
 

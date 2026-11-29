@@ -1,0 +1,45 @@
+# CHANGELOG — 当前阶段变更（精简版）
+
+> 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
+
+## 2026-11-24 ~ 11-27（地基）
+
+- 战斗核心跑通：属性三层、命中/闪避/掩体/护盾、AP 经济、Hediff、监视/连击/悔棋/推进会话。
+- 表现层拆分：`battle_hud` / `battle_intents` / `click_router` / `battle_presenter` / 单位视图。
+- 回归纪律建立：先红后绿、禁止静默失败、一个 commit 一个契约、并行全量测试。
+
+## 2026-11-28（妖精村地图 / 编辑器 / 分辨率）
+
+- 115×90 妖精村生成器 + 手工微调；门朝向单一来源；家具精度/裁边；4:3 与自由分辨率。
+- 地图编辑器：出生点/波次、Ctrl+C 分层复制、T 镜像、门朝向自检、导出单文件。
+- P0-3 收口：波次 HUD、胜负、三波闭环。
+
+## 2026-11-29（剧本系统 → 通关，本轮）
+
+1. **单文件关卡**：地图=关卡，`data/battles/` 删除；`level_id` 直接解析 `data/maps/<id>.json`；
+   编辑器删独立关卡预置、导出保留 rank/scripted、波次单位不写 unit_id。
+2. **剧本运行时**：`ScriptDefinition` / `ScriptWorld` / `StoryRunner`（纯逻辑）+ `StoryWorldAdapter` + `StoryView`；
+   `say` 靠 dialogue_busy 阻塞；动作表 + `StoryActionPort`；无效动作 Reject+HUD。
+3. **靶子**：`TargetState`（唯一所有者）+ `TargetShotAction`；`ClickRouter.Pick.INTERACT` + 注入查询；
+   `script.victory="script"` 才关常规判胜（否则教学第一章秒胜）。
+4. **副武器**：阿廖莎 `equipment.side=standard_pistol`（武器索引登记）；1 AP 不结束回合；Shift+点击开火。
+5. **教学章节**：`tutorial_1` 出村 / `tutorial_2` 靶场 / `tutorial_3` 行进间射击；新触发器 `moved`/`reloaded`；
+   `R` 换弹；靶子分练习靶与纵列靶。
+6. **号角衔接**：`battle_start` 放行第一波（剧本关开局闸门、幂等、跑完交还判胜）。
+7. **友军**：维萨戈/帕拉萨提单位数据（对齐 md）+ 名册；由剧本 spawn，不进波次；引导 NPC `idle_units` 不占回合。
+8. **两波章节**：`wave_1`/`wave_2` 台词逐句入库（kill_count / wave_cleared / 换弹）。
+9. **对话 UI**：九宫格对话框、圆形头像烘培（`avatar_circle/`）、头像框嵌左侧（直径=高度×1.6）、删右侧立绘。
+10. **第三波演出 + 尾声**：`camera.cells` 锁三精英 → `enemies_leave` 撤场 → 走到门口 (91,31) → `house.tscn` 尾声 17 句。
+11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
+12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
+
+## 当前验证数字
+
+| 项 | 数字 |
+|---|---|
+| Godot 全量（并行） | **102 套件 / 5,352 断言 / 0 失败 / ~17s** |
+| 编辑器 DOM | 185 项 |
+| 编辑器核心（Node） | 106 项 |
+| 编辑器导出 → Godot E2E | 24 项 PASS |
+| 地图生成器 | 106 项 |
+| 文档完整性 | 20 项（快照 6 份规则） |
