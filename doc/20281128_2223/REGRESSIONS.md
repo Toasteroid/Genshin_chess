@@ -9,6 +9,8 @@
   正解：`script.victory = "script"` 这种数据字段。
 - **改用户地图/资产的自动工具必须做全语义校验 + 先 dry-run**：只查「家具占用」不够，还要查墙层/地面材质
   （A-66：曾把 4 把椅子挪进墙里、2 把合法椅子误挪）。文案类校验要带所有者前缀（A-63）。
+- **`Control.set_anchors_preset(FULL_RECT)` 会把 size 归零**（只设 anchors，offset 仍指向 0 尺寸）：
+  2026-11-29 剧情对话框因此被挤成一条竖线、文字逐字换行。容器控件一律用 `set_anchors_and_offsets_preset`。
 - **新增武器只放 JSON 文件不够**：必须登记进 `data/weapons/_index.json`，否则装配时报「武器不存在」
   （2026-11-29 实际踩到：`standard_pistol.json` 早就存在，但没进索引，副武器一直是 null）。
 - 栅栏 4×4 不能逐格独立裁边/居中：会把连接柱挪位；必须同组统一裁切。

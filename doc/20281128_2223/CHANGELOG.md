@@ -3,6 +3,21 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（第一波/第二波剧本章节 + 剧情立绘烘培 + 对话框 UI）
+
+- **剧本章节**：新增 `wave_1`（第一波）/ `wave_2`（第二波）两章，台词逐句来自剧本：
+  第一波 `spawn_unit` 维萨戈 → 掩体对话 → `kill_count(1)` 屠刀旁白 → `wave_cleared(1)` → 换弹要求 `reloaded`；
+  第二波 `spawn_unit` 帕拉萨提 → 战术对话 → `wave_cleared(2)` → 火焰/撤退对话；
+- **剧情立绘烘培**：新增 `tools/bake_story_art.py`——
+  `full_pic_in_scenerio`（2048~7200px、白底/大留白）→ 边缘泛洪去白底 + 裁内容 + 缩到 ≤1400px → `assets/ui/avatar/scenario/`；
+  `avatar_pic`（256）→ 抗锯齿圆形 alpha → `assets/ui/avatar/avatar_circle/`；
+- **对话框 UI**：`chat_frame` 改 `NinePatchRect`（36px 角不拉伸）、头像框内显示圆形头像、右侧显示剧情立绘、
+  `say` 支持 `portrait` 字段；说话人→立绘映射表（沃雅妮莎/薇斯纳，其余角色等美术）；
+- **修掉一个布局事故**：`Control.set_anchors_preset(PRESET_FULL_RECT)` 会把 size 归零，对话框被挤成一条竖线；
+  改用 `set_anchors_and_offsets_preset`（REGRESSIONS 已记）；
+- 守卫：新增 `test_story_waves` 13 项（数据顺序/友军 spawn/kill_count+wave_cleared/换弹/第二波友军入场）；
+  全量 **100 套件 / 5,326 断言 / 0 失败 / 17s**；真机截图 `doc/_story_ui.png`（九宫格对话 + 圆形头像 + 立绘）。
+
 ## 2026-11-29（号角衔接 + 维萨戈/帕拉萨提数据 + 引导 NPC 待机）
 
 - **号角衔接**：新剧本动作 `battle_start`；剧本关开局用闸门挡住「进入战斗流程」，教学期间不刷怪；

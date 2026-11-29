@@ -177,7 +177,7 @@ func _on_action(action: Dictionary) -> void:
 
 
 func _act_say(action: Dictionary) -> void:
-	view.show_line(str(action.get("speaker", "")), str(action.get("text", "")))
+	view.show_line(str(action.get("speaker", "")), str(action.get("text", "")), str(action.get("portrait", "")))
 
 
 func _act_narrate(action: Dictionary) -> void:

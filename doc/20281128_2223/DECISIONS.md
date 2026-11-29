@@ -128,6 +128,17 @@
   （`UnitState.set_scripted_idle` + `TurnManager._can_hold_turn_slot`）。这是替代「玩家右键结束她的回合」的 UX 修复。
 - 剧本跑完（`BattleStoryHost.finished`）把常规「清空波次 = 胜利」交还给会话，直到演出章节接管。
 
+### 2026-11-29 剧情资源与对话 UI
+
+- **立绘烘培**是构建步骤、不是运行时步骤：`tools/bake_story_art.py` 把原始大图（6000×3000 白底）去白底、裁内容、
+  缩到 ≤1400px 存 `assets/ui/avatar/scenario/`；圆形头像存 `assets/ui/avatar/avatar_circle/`。
+  运行时只加载烘培后的小图（原始图直接进场景会吃掉几百 MB 显存）。
+- `chat_frame` 是 493×293 的异形边框：**必须九宫格**（36px 角），直接拉伸会把角拉变形。
+- 说话人 → 立绘/头像用 `StoryView.SPEAKER_ART` 表；`say.portrait` 可显式覆盖。没有立绘的角色只显示头像框，
+  等美术补图后往两个目录丢文件即可（不改代码）。
+- `Control` 只设 anchors 不设 offsets 会把 size 归零——UI 容器一律用 `set_anchors_and_offsets_preset`。
+- 换弹教学：弹夹已满时按 R 也算「换过弹」（HUD 提示「弹夹是满的，无需换弹」），否则教学步骤会卡死。
+
 ---
 
 # DECISIONS.md — 已定结论清单

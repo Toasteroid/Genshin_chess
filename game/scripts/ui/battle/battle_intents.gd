@@ -463,6 +463,12 @@ func try_reload() -> void:
 	var action: ReloadAction = ReloadAction.new(actor, weapon, session.event_sink())
 	player_source.push_action(action)
 	await host._advance_until_player_turn()
+	if action.rejected_reason == "no_reload_needed":
+		# 弹夹本来就是满的：对玩家来说「换弹」这件事已经完成（教学步骤继续，不卡流程）
+		hud.set_hud("弹夹是满的，无需换弹")
+		if on_reloaded.is_valid():
+			on_reloaded.call(actor.unit_id)
+		return
 	if not action.rejected_reason.is_empty():
 		Reject.warn("换弹", "换弹被拒：%s" % action.rejected_reason, "u%d" % actor.unit_id)
 		hud.set_hud("换弹失败：%s" % action.rejected_reason)

@@ -619,6 +619,16 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 引导 NPC 待机：`script.idle_units` → `UnitState.set_scripted_idle` → 不占回合、不刷 AP（沃雅妮莎不再抢回合）；
 - 守卫：`test_story_horn` 9 / `test_ally_units` 15 / `test_story_tutorial_flow` 13；全量 **99 套件 / 5,313 断言**。
 
+### 11.20 第一波/第二波章节 + 剧情立绘 + 对话 UI（2026-11-29）
+
+![剧情对话](doc/_story_ui.png)
+
+- `wave_1` / `wave_2` 两章：维萨戈/帕拉萨提由剧本 `spawn_unit` 入场，`kill_count`/`wave_cleared` 推进，第一波后要求换弹；
+- `tools/bake_story_art.py`：原始立绘去白底 + 裁内容 + ≤1400px → `assets/ui/avatar/scenario/`；圆形头像 → `avatar_circle/`；
+- 对话框九宫格（角 36px 不拉伸）+ 圆形头像 + 右侧立绘；`say.portrait` 可覆盖说话人映射；
+- 修 `set_anchors_preset` 导致 size 归零的布局事故（已入 REGRESSIONS）；
+- 守卫：`test_story_waves` 13；全量 **100 套件 / 5,326 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

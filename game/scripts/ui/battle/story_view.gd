@@ -13,12 +13,24 @@ const CHAT_TEXTURE: String = "res://assets/ui/button/chat_frame.png"
 const HINTS_TEXTURE: String = "res://assets/ui/button/hints.png"
 const AVATAR_TEXTURE: String = "res://assets/ui/button/avatar_frame_inscene.png"
 const CHAT_HEIGHT_RATIO: float = 0.2
+## 烘培后的剧情资源（tools/bake_story_art.py 生成）
+const SCENARIO_ART_DIR: String = "res://assets/ui/avatar/scenario/"
+const CIRCLE_AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
+## 说话人 → 立绘/头像键（没有的角色只显示头像框，等美术补）
+const SPEAKER_ART: Dictionary = {
+	"沃雅妮莎": "Vodyanitsa-support",
+	"薇斯纳": "Vesna-strike",
+}
 
 var _background: TextureRect = null
-var _chat: TextureRect = null
+## 剧情立绘（右侧大图），只在说话人有立绘时显示
+var _scene_art: TextureRect = null
+var _chat: NinePatchRect = null
 var _speaker: Label = null
 var _text: Label = null
 var _avatar: TextureRect = null
+## 头像框里的圆形头像（没有对应角色的图时留空）
+var _portrait: TextureRect = null
 var _skip: Button = null
 var _objective_panel: TextureRect = null
 var _objective: Label = null
@@ -27,9 +39,11 @@ var _busy: bool = false
 
 func _ready() -> void:
 	name = "StoryView"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# 必须连 offset 一起设：只设 anchors 会把 size 归零，子节点按 0 宽排版（曾把对话框挤成一条竖线）
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_background()
+	_build_scene_art()
 	_build_chat()
 	_build_objective()
 	_build_skip()
@@ -39,7 +53,7 @@ func _ready() -> void:
 func _build_background() -> void:
 	_background = TextureRect.new()
 	_background.name = "Background"
-	_background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,12 +61,29 @@ func _build_background() -> void:
 	add_child(_background)
 
 
+func _build_scene_art() -> void:
+	_scene_art = TextureRect.new()
+	_scene_art.name = "SceneArt"
+	_scene_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_scene_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_scene_art.anchor_left = 0.52
+	_scene_art.anchor_top = 0.06
+	_scene_art.anchor_right = 1.0
+	_scene_art.anchor_bottom = 0.82
+	_scene_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scene_art.visible = false
+	add_child(_scene_art)
+
+
 func _build_chat() -> void:
-	_chat = TextureRect.new()
+	# 九宫格：493×293 的边框直接拉满 1920 会把角撑变形，必须保留角
+	_chat = NinePatchRect.new()
 	_chat.name = "ChatFrame"
 	_chat.texture = load(CHAT_TEXTURE) as Texture2D
-	_chat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_chat.stretch_mode = TextureRect.STRETCH_SCALE
+	_chat.patch_margin_left = 36
+	_chat.patch_margin_right = 36
+	_chat.patch_margin_top = 36
+	_chat.patch_margin_bottom = 36
 	_chat.anchor_left = 0.0
 	_chat.anchor_top = 1.0 - CHAT_HEIGHT_RATIO
 	_chat.anchor_right = 1.0
@@ -85,12 +116,21 @@ func _build_chat() -> void:
 	_text.add_theme_font_size_override("font_size", 20)
 	_chat.add_child(_text)
 
+	_portrait = TextureRect.new()
+	_portrait.name = "Portrait"
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.position = Vector2(28.0, 12.0)
+	_portrait.size = Vector2(126.0, 126.0)
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chat.add_child(_portrait)
+
 	_avatar = TextureRect.new()
-	_avatar.name = "Avatar"
+	_avatar.name = "AvatarFrame"
 	_avatar.texture = load(AVATAR_TEXTURE) as Texture2D
 	_avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_avatar.position = Vector2(16.0, -6.0)
+	_avatar.position = Vector2(16.0, 0.0)
 	_avatar.size = Vector2(150.0, 150.0)
 	_avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chat.add_child(_avatar)
@@ -116,7 +156,7 @@ func _build_objective() -> void:
 
 	_objective = Label.new()
 	_objective.name = "Objective"
-	_objective.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_objective.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_objective.offset_left = 18.0
 	_objective.offset_right = -18.0
 	_objective.offset_top = 16.0
@@ -145,13 +185,33 @@ func _build_skip() -> void:
 
 # ---------------------------------------------------------------- 对外
 
-func show_line(speaker: String, text: String) -> void:
+## portrait_key 可显式指定（say.portrait）；缺省按说话人表查；没有对应图的角色只显示框。
+func show_line(speaker: String, text: String, portrait_key: String = "") -> void:
 	_chat.visible = true
 	_speaker.text = speaker
 	_speaker.visible = not speaker.is_empty()
 	_avatar.visible = not speaker.is_empty()
+	var key: String = portrait_key if not portrait_key.is_empty() else str(SPEAKER_ART.get(speaker, ""))
+	_apply_portrait(key)
 	_text.text = text
 	_set_busy(true)
+
+
+func _apply_portrait(key: String) -> void:
+	if key.is_empty():
+		_portrait.texture = null
+		_portrait.visible = false
+		_scene_art.visible = false
+		_scene_art.texture = null
+		return
+	var circle_path: String = CIRCLE_AVATAR_DIR + key + ".png"
+	var art_path: String = SCENARIO_ART_DIR + key + ".png"
+	var circle: Texture2D = load(circle_path) as Texture2D if ResourceLoader.exists(circle_path) else null
+	_portrait.texture = circle
+	_portrait.visible = circle != null
+	var art: Texture2D = load(art_path) as Texture2D if ResourceLoader.exists(art_path) else null
+	_scene_art.texture = art
+	_scene_art.visible = art != null
 
 
 func advance() -> void:
@@ -218,6 +278,10 @@ func hide_all() -> void:
 	_hide_chat()
 	hide_objective()
 	hide_background()
+	_scene_art.visible = false
+	_scene_art.texture = null
+	_portrait.visible = false
+	_portrait.texture = null
 	_set_busy(false)
 
 
