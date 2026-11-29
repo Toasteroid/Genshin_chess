@@ -308,6 +308,8 @@ func _ready() -> void:
 		player_source, board, hud, hediff_registry, undo)
 	# 开火槽位上报（剧本 weapon_fired 用）：单向下报，意图层不认识剧本
 	intents.on_shot_fired = Callable(self, "_on_shot_fired")
+	intents.on_moved = Callable(self, "_on_moved")
+	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
 	print("[Innertest] 棋盘 %d×%d" % [grid.get_grid_size().x, grid.get_grid_size().y])
@@ -356,6 +358,16 @@ func _start_story(level_data: Dictionary) -> void:
 func _on_shot_fired(unit_id: int, slot: String) -> void:
 	if story_host != null and story_host.adapter != null:
 		story_host.adapter.note_weapon_fired(unit_id, slot)
+
+
+func _on_moved(unit_id: int, ap_cost: int) -> void:
+	if story_host != null and story_host.adapter != null:
+		story_host.adapter.note_move(unit_id, ap_cost)
+
+
+func _on_reloaded(unit_id: int) -> void:
+	if story_host != null and story_host.adapter != null:
+		story_host.adapter.note_reload(unit_id)
 
 
 func _on_story_scene_change(path: String) -> void:

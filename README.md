@@ -604,6 +604,14 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 槽位进 `SelectionState.weapon_slot`，开火后通过注入回调告诉剧本（`weapon_fired`）；
 - 守卫：`test_secondary_weapon` 16 项；全量 **96 套件 / 5,270 断言**。
 
+### 11.18 教学一/教学二剧本数据（2026-11-29）
+
+- `fairy_village_01.json` 的 `script` 现有 3 章：出村与糖果 / 靶场基础 / 行进间射击（台词逐句来自剧本）；
+- 新触发器 `moved`（≤ max_ap）与 `reloaded`；新输入 **R = 换弹**（1 AP、不结束回合，此前 ReloadAction 无入口）；
+- 靶子分两组：村前练习靶（46,48 / 47,48，手枪教学）+ 纵列靶（42,80–42,83，行进间射击）；
+- 守卫：`test_story_runner` 25 / `test_script_data` 15 / `test_story_tutorial_flow` 11（真场景流程）；
+- 全量 **97 套件 / 5,287 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

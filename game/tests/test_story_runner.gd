@@ -49,6 +49,15 @@ class FakeWorld extends "res://scripts/systems/script/script_world.gd":
 	func targets_remaining() -> int:
 		return int(flags.get("targets", 0))
 
+	var moved: Dictionary = {}
+	var reloaded_units: Dictionary = {}
+
+	func moved_ap(unit_id: int) -> int:
+		return int(moved.get(unit_id, 0))
+
+	func reloaded(unit_id: int) -> bool:
+		return bool(reloaded_units.get(unit_id, false))
+
 
 func _initialize() -> void:
 	print("=== 剧本运行时（StoryRunner）===")
@@ -187,6 +196,33 @@ func _test_wait_triggers() -> void:
 	w2.flags["targets"] = 0
 	r2.tick(0.1)
 	_check("所有触发满足后本章完成", not r2.is_running() or r2.current_chapter() == "")
+
+	# moved（≤1 AP）与 reloaded：先不满足，记录后才满足
+	var def3: Definition = Definition.from_dict({"version": 1, "chapters": [
+		{"id": "c1", "steps": [
+			{"wait": {"type": "moved", "unit": 1, "max_ap": 1}},
+			{"wait": {"type": "reloaded", "unit": 1}},
+			{"op": "chapter_done"},
+		]},
+	]})
+	var w3: FakeWorld = FakeWorld.new()
+	var r3: Runner = Runner.new()
+	var chapters3: Array = []
+	r3.chapter_started.connect(func(id: String) -> void: chapters3.append(id))
+	r3.setup(def3, w3)
+	r3.start()
+	r3.tick(0.1)
+	_check("没移动时 moved 不满足", r3.current_step() == 1)
+	w3.moved[1] = 2
+	r3.tick(0.1)
+	_check("移动 2 AP 不满足「≤1 AP」", r3.current_step() == 1)
+	w3.moved[1] = 1
+	r3.tick(0.1)
+	r3.tick(0.1)
+	_check("移动 1 AP 后进入 reloaded 等待（step=%d）" % r3.current_step(), r3.current_step() == 2)
+	w3.reloaded_units[1] = true
+	r3.tick(0.1)
+	_check("换弹后本章完成", not r3.is_running())
 
 
 func _test_retry_and_skip() -> void:

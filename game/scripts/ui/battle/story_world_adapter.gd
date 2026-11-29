@@ -14,6 +14,8 @@ var wave_director: WaveDirector = null
 var _flags: Dictionary = {}
 var _interacts: Dictionary = {}
 var _weapons: Dictionary = {}
+var _moved: Dictionary = {}
+var _reloaded: Dictionary = {}
 var _dialogue_busy: bool = false
 var _seconds: float = 0.0
 
@@ -38,6 +40,8 @@ func reset_chapter() -> void:
 	_flags.clear()
 	_interacts.clear()
 	_weapons.clear()
+	_moved.clear()
+	_reloaded.clear()
 	_seconds = 0.0
 
 
@@ -53,6 +57,14 @@ func note_weapon_fired(unit_id: int, slot: String) -> void:
 
 func set_dialogue_busy(busy: bool) -> void:
 	_dialogue_busy = busy
+
+
+func note_move(unit_id: int, ap_cost: int) -> void:
+	_moved[unit_id] = maxi(0, ap_cost)
+
+
+func note_reload(unit_id: int) -> void:
+	_reloaded[unit_id] = true
 
 
 # ---------------------------------------------------------------- ScriptWorld
@@ -127,6 +139,14 @@ func interact_pressed(unit_id: int, target: String, key: String = "F") -> bool:
 
 func dialogue_busy() -> bool:
 	return _dialogue_busy
+
+
+func moved_ap(unit_id: int) -> int:
+	return int(_moved.get(unit_id, 0))
+
+
+func reloaded(unit_id: int) -> bool:
+	return bool(_reloaded.get(unit_id, false))
 
 
 func chapter_seconds() -> float:

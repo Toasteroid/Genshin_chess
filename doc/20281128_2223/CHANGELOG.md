@@ -3,6 +3,18 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（教学一/教学二剧本数据：靶场基础 + 行进间射击）
+
+- 关卡新增 2 个章节：`tutorial_2`（教学一：靶场基础）、`tutorial_3`（教学二：行进间射击），
+  按剧本原文逐句落数据（含开场、旁白、要求提示）；
+- 新增剧本触发器：`moved`（本章内最近一次移动 AP ≤ max_ap）与 `reloaded`（本章内换过弹）；
+  适配器记 `note_move` / `note_reload`，意图层通过 `on_moved` / `on_reloaded` 注入式上报；
+- 新增 `R` 换弹入口（`ReloadAction`，1 AP、不结束回合），此前 ReloadAction 没有任何 UI 入口；
+- 靶场：4 个纵列靶（42,80–42,83）+ 2 个村前练习靶（46,48 / 47,48）；练习靶给副武器教学，列靶给行进间射击；
+- 守卫：`test_story_runner` 25（moved/reloaded 语义）、`test_script_data` 15（章节数 / targets_remaining 计数合法）、
+  新增 `test_story_tutorial_flow` 11（真场景：主武器打靶 → 副武器打靶 → 1AP 移动 → 进入教学二）；
+- 全量 **97 套件 / 5,287 断言 / 0 失败 / 17.3s**。
+
 ## 2026-11-29（副武器：standard_pistol，1 AP 不结束回合）
 
 - 数据：`data/units/alyosha.json` 增加 `equipment.main/side`（sniper_01 / standard_pistol）；`standard_pistol.json` 补登记进 `data/weapons/_index.json`；

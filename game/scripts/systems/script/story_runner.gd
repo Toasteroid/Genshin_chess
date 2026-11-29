@@ -184,6 +184,11 @@ func _wait_satisfied() -> bool:
 			return world.weapon_fired(int(_waiting.get("unit", 0)), str(_waiting.get("slot", "main")))
 		"ap_spent_at_least":
 			return world.ap_spent(int(_waiting.get("unit", 0))) >= int(_waiting.get("ap", 1))
+		"moved":
+			var moved_cost: int = world.moved_ap(int(_waiting.get("unit", 0)))
+			return moved_cost > 0 and moved_cost <= int(_waiting.get("max_ap", 1))
+		"reloaded":
+			return world.reloaded(int(_waiting.get("unit", 0)))
 		_:
 			stopped.emit("未知等待类型：%s" % kind)
 			_running = false

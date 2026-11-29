@@ -65,7 +65,9 @@ func _run() -> void:
 		scene.story_view.advance()
 		await _frames(2)
 		guard += 1
-	_check("教学一跑完，剧本停止", not scene.story_runner.is_running())
+	# 出村章节跑完后自动进入「教学一：靶场基础」，剧本继续跑（不是结束）
+	_check("出村章节完成 → 进入靶场章节（%s）" % scene.story_runner.current_chapter(),
+		scene.story_runner.is_running() and scene.story_runner.current_chapter() == "tutorial_2")
 
 	scene.queue_free()
 	await _frames(1)

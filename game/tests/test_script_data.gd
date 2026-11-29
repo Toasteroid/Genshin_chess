@@ -59,6 +59,17 @@ func _initialize() -> void:
 			if str(step.get("op", "")) == "objective_set":
 				first_objective = true
 	_check("第一章有 objective_set", first_objective)
+	_check("至少有 3 章（出村 / 靶场基础 / 行进间射击）", definition.chapters.size() >= 3)
+	var target_total: int = (raw.get("targets", []) as Array).size()
+	var bad_counts: int = 0
+	for chapter: Dictionary in definition.chapters:
+		for step: Dictionary in (chapter.get("steps", []) as Array):
+			var wait2: Variant = step.get("wait", null)
+			if wait2 is Dictionary and str((wait2 as Dictionary).get("type", "")) == "targets_remaining":
+				var need: int = int((wait2 as Dictionary).get("count", -1))
+				if need < 0 or need > target_total:
+					bad_counts += 1
+	_check("targets_remaining 的计数合法（错 %d，靶子 %d）" % [bad_counts, target_total], bad_counts == 0)
 
 	# 靶子：每个靶子格必须有对应的靶子道具（视觉），否则打掉时会没有贴图可擦
 	var target_props: Dictionary = {}

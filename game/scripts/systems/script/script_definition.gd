@@ -11,6 +11,7 @@ extends RefCounted
 const TRIGGERS: Array[String] = [
 	"chapter_start", "time", "cell_reached", "interact", "press_key", "wave_cleared",
 	"kill_count", "targets_remaining", "flag", "weapon_fired", "ap_spent_at_least", "level_start",
+	"moved", "reloaded",
 ]
 const ACTIONS: Array[String] = [
 	"say", "narrate", "objective_set", "objective_clear", "wait", "camera", "move_unit",

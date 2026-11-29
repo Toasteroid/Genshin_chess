@@ -70,6 +70,10 @@ func on_input(event: InputEvent, camera: Camera2D) -> void:
 			and event.keycode == KEY_ESCAPE:
 		request_end_turn()
 		return
+	if event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_R:
+		try_reload()
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		var mouse: InputEventMouseButton = event as InputEventMouseButton
@@ -164,6 +168,10 @@ func show_attack_preview(enemy: UnitState) -> void:
 
 ## 开火上报（剧本 weapon_fired 用）：由场景注入，意图层不依赖剧本
 var on_shot_fired: Callable = Callable()
+## 移动上报（剧本 moved 触发用）：(unit_id, ap_cost)
+var on_moved: Callable = Callable()
+## 换弹上报（剧本 reloaded 触发用）：(unit_id)
+var on_reloaded: Callable = Callable()
 
 
 ## 上一次结束的是哪个单位（防抖只对「同一个单位」生效）
@@ -441,6 +449,32 @@ func melee_weapon_of(unit: UnitState) -> WeaponState:
 
 ## 射击靶子（可破坏道具）：靶场教学用。AP 规则与主武器一致（消耗全部剩余 AP、结束回合）；
 ## 不写伤害公式，交给 TargetShotAction + TargetState（AGENTS §3.2 / §8.3）。
+## 换弹（R 键）：消耗 1 AP、不结束回合（ReloadAction 自己的规则）
+func try_reload() -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		Reject.warn("换弹", "当前不是我方回合", "")
+		return
+	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	if weapon == null:
+		Reject.warn("换弹", "没有主武器", "u%d" % actor.unit_id)
+		hud.set_hud("没有主武器，不能换弹")
+		return
+	var action: ReloadAction = ReloadAction.new(actor, weapon, session.event_sink())
+	player_source.push_action(action)
+	await host._advance_until_player_turn()
+	if not action.rejected_reason.is_empty():
+		Reject.warn("换弹", "换弹被拒：%s" % action.rejected_reason, "u%d" % actor.unit_id)
+		hud.set_hud("换弹失败：%s" % action.rejected_reason)
+		return
+	if action.reloaded:
+		if on_reloaded.is_valid():
+			on_reloaded.call(actor.unit_id)
+		hud.set_hud("换弹完成（弹夹 %d）" % weapon.ammo)
+	else:
+		Reject.warn("换弹", "换弹没有生效", "u%d" % actor.unit_id)
+
+
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
 	var intent: TargetShotIntent = TargetShotIntent.new()
@@ -531,7 +565,11 @@ func try_move(cell: Vector2i) -> void:
 		host._clear_selection()
 		return
 	# 记录「上一步移动」，供悔棋使用（AP 取移动前的值）
-	undo.record_move(actor.unit_id, from_cell, cell, actor.get_ap())
+	var ap_before: int = actor.get_ap()
+	undo.record_move(actor.unit_id, from_cell, cell, ap_before)
 	player_source.push_action(action)
 	host._clear_selection()
 	await host._advance_until_player_turn()
+	if on_moved.is_valid():
+		# 移动后可能已经轮到下一个单位；用「移动前 AP - 移动者当前 AP」算实际消耗
+		on_moved.call(actor.unit_id, maxi(0, ap_before - actor.get_ap()))
