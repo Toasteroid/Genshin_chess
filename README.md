@@ -563,6 +563,16 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 生成器只产草稿 `_fairy_village_draft.json`，不再覆盖正式关卡；
 - 验证：Godot 88 套件 / 5,158 断言、DOM 185、编辑器核心 106、E2E PASS。
 
+### 11.13 剧本运行时骨架（2026-11-29）
+
+- 新增 `scripts/systems/script/`：`ScriptDefinition`（script 数据校验）、`ScriptWorld`（**只读世界接口**）、
+  `StoryRunner`（章节推进 / 触发等待 / 发动作）；
+- 分层硬约束：systems 只认 `ScriptWorld` 接口，**不 import ui、不 import BattleSession**；
+  需要改状态的动作由场景接 `runner.action_requested` 执行（走既有公开接口），剧本不持有战斗状态；
+- `say` 是阻塞动作，靠 `world.dialogue_busy()` 等表现层播完；章节重试/SKIP 发 `chapter_restart` 供场景回滚；
+- 关卡里已写入**教学一**（19 步：开场 3 句 + 进图对话 + 走到沃雅妮莎 + 按 F 接糖果）；
+- 守卫：`test_story_runner`（21 项）+ `test_script_data`（10 项）。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

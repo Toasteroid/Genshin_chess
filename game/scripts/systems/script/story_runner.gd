@@ -1,0 +1,197 @@
+class_name StoryRunner
+extends RefCounted
+## 剧本运行时（纯逻辑，无 Node / 无 UI / 无战斗依赖）。
+##
+## 依赖方向：StoryRunner → ScriptDefinition（数据）+ ScriptWorld（只读接口）。
+## 它**不做**的事：不播动画、不弹对话、不生成单位、不改战斗状态；
+## 需要表现或改状态时只发 action_requested，由场景（ui 层）执行。
+##
+## 用法：
+##   runner.setup(ScriptDefinition.from_dict(level["script"]), world)
+##   runner.start()
+##   每帧 runner.tick(delta)
+##   场景接 runner.action_requested 执行动作；say 动作要等对话播完（world.dialogue_busy() == false）
+
+signal chapter_started(chapter_id: String)
+signal chapter_completed(chapter_id: String)
+signal action_requested(action: Dictionary)
+signal finished()
+signal stopped(reason: String)
+
+var definition: ScriptDefinition = null
+var world: ScriptWorld = null
+
+var _chapter: int = -1
+var _step: int = 0
+var _waiting: Dictionary = {}
+var _wait_base: float = 0.0
+var _seconds: float = 0.0
+var _running: bool = false
+
+
+func setup(p_definition: ScriptDefinition, p_world: ScriptWorld) -> bool:
+	if p_definition == null or not p_definition.is_valid():
+		return false
+	if p_world == null:
+		return false
+	definition = p_definition
+	world = p_world
+	return true
+
+
+func start() -> void:
+	if definition == null or world == null:
+		return
+	_running = true
+	_enter_chapter(0)
+
+
+func is_running() -> bool:
+	return _running
+
+
+func current_chapter() -> String:
+	if definition == null or _chapter < 0 or _chapter >= definition.chapters.size():
+		return ""
+	return str((definition.chapters[_chapter] as Dictionary).get("id", ""))
+
+
+func current_step() -> int:
+	return _step
+
+
+func tick(delta: float) -> void:
+	if not _running:
+		return
+	_seconds += delta
+	_advance()
+
+
+## 本章重试：回到本章开头（场景收到 chapter_restart 后回滚本章副作用）。
+func retry_chapter() -> void:
+	if not _running:
+		return
+	var id := current_chapter()
+	action_requested.emit({"op": "chapter_restart", "chapter": id})
+	_enter_chapter(_chapter)
+
+
+## 跳过本章剩余（SKIP 用）：直接算本章完成，进下一章。
+func skip_chapter() -> void:
+	if not _running:
+		return
+	action_requested.emit({"op": "chapter_restart", "chapter": current_chapter(), "skipped": true})
+	_complete_chapter()
+
+
+func _enter_chapter(index: int) -> void:
+	if definition == null or index < 0 or index >= definition.chapters.size():
+		_running = false
+		finished.emit()
+		return
+	_chapter = index
+	_step = 0
+	_waiting = {}
+	_seconds = 0.0
+	var chapter: Dictionary = definition.chapters[_chapter]
+	chapter_started.emit(str(chapter.get("id", "")))
+	action_requested.emit({"op": "objective_clear"})
+	_advance()
+
+
+func _complete_chapter() -> void:
+	if definition == null or _chapter < 0:
+		return
+	chapter_completed.emit(current_chapter())
+	_enter_chapter(_chapter + 1)
+
+
+func _advance() -> void:
+	var guard: int = 0
+	while _running and guard < 512:
+		guard += 1
+		if not _waiting.is_empty():
+			if _wait_satisfied():
+				_waiting = {}
+				continue
+			return
+		if _chapter < 0 or _chapter >= definition.chapters.size():
+			_running = false
+			finished.emit()
+			return
+		var steps: Array = (definition.chapters[_chapter] as Dictionary).get("steps", [])
+		if _step >= steps.size():
+			_complete_chapter()
+			continue
+		var step: Dictionary = steps[_step]
+		_step += 1
+		if step.has("wait"):
+			_waiting = step["wait"] as Dictionary
+			_wait_base = _seconds
+			continue
+		_execute(step)
+	if guard >= 512:
+		_running = false
+		stopped.emit("剧本推进步数超限（疑似死循环）")
+
+
+func _execute(step: Dictionary) -> void:
+	var op: String = str(step.get("op", ""))
+	match op:
+		"chapter_done":
+			_complete_chapter()
+		"level_clear":
+			_running = false
+			finished.emit()
+		"wait":
+			_waiting = {"type": "time", "seconds": float(step.get("seconds", 0.0))}
+			_wait_base = _seconds
+		"say", "narrate":
+			action_requested.emit(step)
+			# 台词要逐句播完才往下走（表现层通过 world.dialogue_busy 报忙闲）
+			_waiting = {"type": "dialogue"}
+			_wait_base = _seconds
+		_:
+			action_requested.emit(step)
+
+
+func _wait_satisfied() -> bool:
+	var kind: String = str(_waiting.get("type", ""))
+	match kind:
+		"dialogue":
+			return world != null and not world.dialogue_busy()
+		"time":
+			return _seconds - _wait_base >= float(_waiting.get("seconds", 0.0))
+		"chapter_start":
+			return true
+		"level_start":
+			return true
+		"cell_reached":
+			return world.unit_at(int(_waiting.get("unit", 0)), _cell_of(_waiting), int(_waiting.get("radius", 0)))
+		"interact":
+			return world.interact_pressed(int(_waiting.get("unit", 0)), str(_waiting.get("target", "")), str(_waiting.get("key", "F")))
+		"press_key":
+			return world.interact_pressed(int(_waiting.get("unit", 0)), "", str(_waiting.get("key", "F")))
+		"wave_cleared":
+			return world.wave_cleared(int(_waiting.get("wave", 0)))
+		"kill_count":
+			return world.kill_count(int(_waiting.get("side", 1))) >= int(_waiting.get("count", 0))
+		"targets_remaining":
+			return world.targets_remaining() == int(_waiting.get("count", 0))
+		"flag":
+			return world.flag(str(_waiting.get("name", "")))
+		"weapon_fired":
+			return world.weapon_fired(int(_waiting.get("unit", 0)), str(_waiting.get("slot", "main")))
+		"ap_spent_at_least":
+			return world.ap_spent(int(_waiting.get("unit", 0))) >= int(_waiting.get("ap", 1))
+		_:
+			stopped.emit("未知等待类型：%s" % kind)
+			_running = false
+			return false
+
+
+func _cell_of(params: Dictionary) -> Vector2i:
+	var cell: Variant = params.get("cell", [0, 0])
+	if cell is Array and (cell as Array).size() == 2:
+		return Vector2i(int((cell as Array)[0]), int((cell as Array)[1]))
+	return Vector2i.ZERO

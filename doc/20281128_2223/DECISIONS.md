@@ -67,6 +67,19 @@
 - 生成器 `make_fairy_village.mjs` 只产**草稿**（`_fairy_village_draft.json`，编辑器预置会跳过 `_` 开头的文件）；
   正式关卡以编辑器导出为准。
 
+### 2026-11-29 剧本运行时的分层（高内聚低耦合）
+
+- 新增 `scripts/systems/script/`，只放**纯数据 + 纯逻辑**：
+  - `ScriptDefinition`：解析/校验 `script`（章节 / 触发 / 动作白名单），不碰 Node；
+  - `ScriptWorld`：**只读世界接口**（单位位置/存活、波次、击杀、靶子、标记、对话忙闲）；
+  - `StoryRunner`：按章节推进、等触发、发 `action_requested`；**不播动画、不生成单位、不改战斗状态**。
+- 依赖方向：`systems/script → (ScriptWorld 接口) ← ui/battle 适配器`；
+  **禁止** systems 引用 `scripts/ui/` 或 `BattleSession`（AGENTS §8.1）；也禁止把剧本分支写进场景/UI。
+- 需要改状态的动作（spawn/move/remove/过场）由场景在 `action_requested` 里执行，走既有公开接口；
+  剧本自身不持有战斗状态（§8.3）。
+- `say` 是**阻塞动作**：靠 `world.dialogue_busy()` 等表现层播完，剧本不 await UI（§8.2）。
+- 章节重试/跳过发 `chapter_restart` 内部动作，场景据此回滚本章产生的单位/标记（幂等）。
+
 ---
 
 # DECISIONS.md — 已定结论清单

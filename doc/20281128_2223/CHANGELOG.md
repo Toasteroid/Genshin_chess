@@ -3,6 +3,14 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（剧本运行时骨架：Definition / World / Runner）
+
+- 新增 `scripts/systems/script/`：`ScriptDefinition`（校验）、`ScriptWorld`（只读世界接口）、`StoryRunner`（章节推进）；
+- 分层：systems 只认接口，**不引用 ui / BattleSession**；表现与状态改动由场景接 `action_requested` 执行；
+- `say` 靠 `world.dialogue_busy()` 等表现层，不 await UI；章节重试/跳过发 `chapter_restart` 供场景回滚；
+- 关卡 `data/maps/fairy_village_01.json` 写入**教学一**剧本（19 步：开场 3 句 + 进图对话 + 走到沃雅妮莎 + 按 F 接糖果）；
+- 新增守卫：`test_story_runner`（21 项，含 say 阻塞/触发/重试/SKIP）、`test_script_data`（10 项，数据引用与素材存在性）。
+
 ## 2026-11-29（单文件关卡：地图 = 关卡，data/battles 删除）
 
 - **结构性合并**（用户裁决）：一份文件既是地图也是关卡 —— `data/maps/<id>.json` 同时带 layers/props 与 units/waves/script；
