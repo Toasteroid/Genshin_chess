@@ -134,8 +134,10 @@
   缩到 ≤1400px 存 `assets/ui/avatar/scenario/`；圆形头像存 `assets/ui/avatar/avatar_circle/`。
   运行时只加载烘培后的小图（原始图直接进场景会吃掉几百 MB 显存）。
 - `chat_frame` 是 493×293 的异形边框：**必须九宫格**（36px 角），直接拉伸会把角拉变形。
-- 说话人 → 立绘/头像用 `StoryView.SPEAKER_ART` 表；`say.portrait` 可显式覆盖。没有立绘的角色只显示头像框，
-  等美术补图后往两个目录丢文件即可（不改代码）。
+- 对话里**只放头像框，不放大立绘**（用户 2026-11-29 明确）。头像框直径 = 对话框高 × 1.42，
+  垂直居中、左缘压出对话框；文字左边距按头像尺寸动态算。
+- 说话人 → 圆形头像用 `StoryView.SPEAKER_ART` 表；`say.portrait` 可显式覆盖。没有头像的角色只显示头像框，
+  等美术补图后往 `assets/ui/avatar/avatar_circle/` 丢文件即可（不改代码）。
 - `Control` 只设 anchors 不设 offsets 会把 size 归零——UI 容器一律用 `set_anchors_and_offsets_preset`。
 - 换弹教学：弹夹已满时按 R 也算「换过弹」（HUD 提示「弹夹是满的，无需换弹」），否则教学步骤会卡死。
 

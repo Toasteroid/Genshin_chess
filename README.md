@@ -624,8 +624,9 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 ![剧情对话](doc/_story_ui.png)
 
 - `wave_1` / `wave_2` 两章：维萨戈/帕拉萨提由剧本 `spawn_unit` 入场，`kill_count`/`wave_cleared` 推进，第一波后要求换弹；
-- `tools/bake_story_art.py`：原始立绘去白底 + 裁内容 + ≤1400px → `assets/ui/avatar/scenario/`；圆形头像 → `avatar_circle/`；
-- 对话框九宫格（角 36px 不拉伸）+ 圆形头像 + 右侧立绘；`say.portrait` 可覆盖说话人映射；
+- `tools/bake_story_art.py`：`avatar_pic` → 抗锯齿圆形头像 `assets/ui/avatar/avatar_circle/`（对话用）；
+- 对话框九宫格（角 36px 不拉伸）+ 头像框直径 = 对话框高 × 1.42、嵌在左侧、文字从左缘右侧起排；
+  **对话不放右侧立绘**（按用户口径）；`say.portrait` 可覆盖说话人映射；
 - 修 `set_anchors_preset` 导致 size 归零的布局事故（已入 REGRESSIONS）；
 - 守卫：`test_story_waves` 13；全量 **100 套件 / 5,326 断言**。
 
