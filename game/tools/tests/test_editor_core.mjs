@@ -208,7 +208,7 @@ section('波次（开局/后续波）');
   const level = doc.exportLevel('wave_test', [{ config: 'fatui_guerrilla', avatar: 'x', role: 'strike', main_weapon: 'sword_01' }]);
   check('关卡 units = 第 0 波（1 个）', level.units.length === 1);
   check('关卡 waves = 第 1 波（1 个）', level.waves.length === 1);
-  check('第 1 波触发方式是 start', level.waves[0].trigger.type === 'start');
+  check('第 1 波触发方式是 flow_start（进入战斗流程才入场）', level.waves[0].trigger.type === 'flow_start');
   check('第 1 波带 1 个单位', level.waves[0].units.length === 1);
 
   const map = doc.exportJson();

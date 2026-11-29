@@ -4,7 +4,7 @@ extends SceneTree
 ## 纯判定套件：不模拟鼠标事件，直接问「点这一格该做什么」。
 ## 覆盖四条转移 + 越界 / 倒地 / 死亡 / 没选中时的敌人 / 不可达空格。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 
 var _checks: int = 0
 var _failures: int = 0

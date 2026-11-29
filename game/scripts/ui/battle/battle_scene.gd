@@ -30,13 +30,14 @@ signal battle_flow_started
 @export var fx_layer_path: NodePath = ^"FxLayer"
 @export var bubble_layer_path: NodePath = ^"BubbleLayer"
 @export var hud_path: NodePath = ^"BattleHUD/TopBar/Hint"
-## 关卡 id（`data/battles/<id>.json`）。**生产入口用它**：剧情/选关只需要给一个 id。
+## 关卡 id。**生产入口用它**：剧情/选关只需要给一个 id。
+## 单文件关卡：`level_id` 直接就是 `data/maps/<id>.json`（地图 + 单位 + 波次 + 剧本同一份文件）。
 ## 留空则退回 `scenario_path`（测试与调试用）。
 @export var level_id: String = ""
 ## 大地图入口（P3）：非空则用地图 JSON 建棋盘，隐藏内置 TileMapLayer；
 ## 为空则保持旧路径（16×10 手绘图），旧关卡行为不变（C-2）。
 @export var map_path: String = ""
-@export_file("*.json") var scenario_path: String = "res://data/battles/skirmish_3v3_arena.json"
+@export_file("*.json") var scenario_path: String = "res://data/maps/skirmish_3v3_arena.json"
 @export var player_color: Color = Color(0.35, 0.62, 0.95)
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 
@@ -185,15 +186,14 @@ func _ready() -> void:
 	hud.build_all(_on_skill_pressed, _on_undo_pressed)
 	_adopt_hud()
 
-	# 关卡入口：level_id 先解析出关卡文件，再补上它引用的地图
-	# （生产走 BattleRequest 带 map_path；只有 level_id 时也能进，避免误用内置小 TileMapLayer）
+	# 关卡入口：单文件关卡 = data/maps/<id>.json（地图 + 单位 + 波次 + 剧本同一份）。
+	# 兼容旧数据：若关卡里还写了 "map" 字段，仍按它走（迁移期用；新数据不再写）。
 	if not level_id.is_empty():
-		scenario_path = "res://data/battles/%s.json" % level_id
+		scenario_path = "res://data/maps/%s.json" % level_id
 		if map_path.is_empty():
 			var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
 			var level_map: String = str(level_data.get("map", ""))
-			if not level_map.is_empty():
-				map_path = level_map
+			map_path = level_map if not level_map.is_empty() else scenario_path
 
 	# ① 棋盘：有 map_path 走大地图；否则读内置 TileMapLayer（旧路径不变）
 	if not map_path.is_empty():

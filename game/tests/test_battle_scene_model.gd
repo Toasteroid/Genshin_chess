@@ -7,7 +7,7 @@ extends SceneTree
 ##   ③ 关卡数据里**不许**出现平衡 / AI 规则数值（那属于 data/combat、data/ai）。
 
 const BATTTLE_DIR: String = "res://scenes/battle/"
-const LEVEL_DIR: String = "res://data/battles/"
+const LEVEL_DIR: String = "res://data/maps/"
 const BALANCE_KEYS: Array = [
 	"hp_damage", "shield_damage", "lethal", "low_hp", "move_fire_bonus",
 	"cover_scale", "safe_from_enemy", "approach_scale", "travel_penalty",

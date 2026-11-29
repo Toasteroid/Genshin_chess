@@ -23,11 +23,11 @@ func _initialize() -> void:
 
 	var broken = GraphClass.new()
 	broken.load_from_dict({"lines": [{"id": "a", "name": "A"}], "nodes": [
-		{"id": "n1", "line": "a", "level_path": "res://data/battles/fairy_village_01.json", "pos": [0, 0], "next": ["missing"]}]})
+		{"id": "n1", "line": "a", "level_path": "res://data/maps/fairy_village_01.json", "pos": [0, 0], "next": ["missing"]}]})
 	_check("后继不存在被拒", not broken.errors.is_empty())
 	var bad_line = GraphClass.new()
 	bad_line.load_from_dict({"lines": [], "nodes": [
-		{"id": "n1", "line": "nope", "level_path": "res://data/battles/fairy_village_01.json", "pos": [0, 0]}]})
+		{"id": "n1", "line": "nope", "level_path": "res://data/maps/fairy_village_01.json", "pos": [0, 0]}]})
 	_check("主线不存在被拒", not bad_line.errors.is_empty())
 
 	print("")

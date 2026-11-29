@@ -14,7 +14,7 @@ extends SceneTree
 ## 注意：本文件里的 while 循环是**表现层的位置**（B 方案，A-05）。
 ## 逻辑层（BattleSession / AiDriver）自身不含这个循环。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 const MAX_STEPS: int = 4000
 const MAX_ROUNDS: int = 40
 

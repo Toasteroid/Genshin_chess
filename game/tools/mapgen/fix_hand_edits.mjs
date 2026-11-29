@@ -5,7 +5,7 @@
 //      镜像位被占用时不动，只在报告里列出（不擅自删除用户摆的东西）
 //
 // 用法：
-//   node game/tools/mapgen/fix_hand_edits.mjs [--map game/data/maps/fairy_village.json] [--dry]
+//   node game/tools/mapgen/fix_hand_edits.mjs [--map game/data/maps/fairy_village_01.json] [--dry]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const argOf = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
-const MAP = argOf('--map', path.join(gameDir, 'data', 'maps', 'fairy_village.json'));
+const MAP = argOf('--map', path.join(gameDir, 'data', 'maps', 'fairy_village_01.json'));
 const DRY = args.includes('--dry');
 
 const raw = JSON.parse(fs.readFileSync(MAP, 'utf8'));

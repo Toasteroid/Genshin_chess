@@ -13,7 +13,7 @@ extends SceneTree
 ## 本套件**不调用** flow.run()（那是表现层循环，需要节点树与帧），
 ## 端到端回归由唯一的战斗场景（battle.tscn）+ AI 3v3 套件覆盖。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 
 var _checks: int = 0
 var _failures: int = 0

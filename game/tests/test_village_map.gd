@@ -4,8 +4,8 @@ extends SceneTree
 ## ③ 村庄有实质内容（房间/门/家具/围栏）；④ 关卡的出生点全部可站人。
 ## 任何一条红了，说明生成器或关卡数据把地图搞坏了。
 
-const MAP: String = "res://data/maps/fairy_village.json"
-const BATTLE: String = "res://data/battles/fairy_village_01.json"
+const MAP: String = "res://data/maps/fairy_village_01.json"
+const BATTLE: String = "res://data/maps/fairy_village_01.json"
 const ATTACK_ZONE_X: int = 38
 
 var _checks: int = 0

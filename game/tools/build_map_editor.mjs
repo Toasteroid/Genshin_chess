@@ -28,22 +28,14 @@ const mapPresets = [];
 if (fs.existsSync(mapsDir)) {
   for (const name of fs.readdirSync(mapsDir).sort()) {
     if (!name.endsWith('.json')) continue;
+    if (name.startsWith('_')) continue;   // _ 开头 = 生成器草稿，不作为关卡预置
     const raw = fs.readFileSync(path.join(mapsDir, name), 'utf8');
     mapPresets.push({ id: name.replace(/\.json$/, ''), path: 'res://data/maps/' + name, json: JSON.parse(raw) });
   }
 }
 const mapPresetsJson = JSON.stringify(mapPresets);
-// 关卡预置：把 data/battles/*.json 烘进来，编辑器里一键载入「出生点 + 敌人波次」
-const battlesDir = path.join(gameDir, 'data', 'battles');
-const levelPresets = [];
-if (fs.existsSync(battlesDir)) {
-  for (const name of fs.readdirSync(battlesDir).sort()) {
-    if (!name.endsWith('.json')) continue;
-    const raw = fs.readFileSync(path.join(battlesDir, name), 'utf8');
-    levelPresets.push({ id: name.replace(/\.json$/, ''), path: 'res://data/battles/' + name, json: JSON.parse(raw) });
-  }
-}
-const levelPresetsJson = JSON.stringify(levelPresets);
+// 关卡预置不再单独烘：单文件关卡就是 data/maps/*.json（地图 + 单位 + 波次），
+// 编辑器载入地图预置时会连 units/waves 一起读进来（importMapJson 已支持）。
 
 // 去掉 export 关键字，包进 IIFE 暴露成全局 EditorCore
 let core = fs.readFileSync(corePath, 'utf8');
@@ -101,7 +93,7 @@ html = html.replace('/*BUNDLE_APP*/', appParts);
 html = html.replace('/*BUNDLE_ASSETS*/', assetsJson);
 html = html.replace('/*BUNDLE_ROSTER*/', rosterJson);
 html = html.replace('/*BUNDLE_MAPS*/', mapPresetsJson);
-html = html.replace('/*BUNDLE_LEVELS*/', levelPresetsJson);
+html = html.replace('/*BUNDLE_LEVELS*/', '[]');
 html = html.replace('/*BUNDLE_COLORS*/', colorsJson);
 html = html.replace('/*BUNDLE_MAPGEN*/', mapgen);
 html = html.replace('/*BUNDLE_RENDER*/', render);

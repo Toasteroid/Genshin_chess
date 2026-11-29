@@ -9,7 +9,7 @@ extends SceneTree
 ##
 ## 最关键的一条：**渲染顺序必须等于 `TurnManager.action_axis()`**（顺序所有权在 TurnManager）。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3_arena.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
 
 var _checks: int = 0
 var _failures: int = 0

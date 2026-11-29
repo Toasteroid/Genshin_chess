@@ -110,26 +110,8 @@
     draw();
   }
 
-  // 一键载入关卡预置（data/battles/*.json）的出生点与波次，省得手点 18 个格子
-  const presetLevelSelect = document.getElementById('presetLevel');
-  if (presetLevelSelect && typeof LEVEL_PRESETS !== 'undefined') {
-    for (const preset of LEVEL_PRESETS) {
-      const option = document.createElement('option');
-      option.value = preset.id;
-      option.textContent = preset.id;
-      presetLevelSelect.appendChild(option);
-    }
-    presetLevelSelect.addEventListener('change', () => {
-      const preset = LEVEL_PRESETS.find((item) => item.id === presetLevelSelect.value);
-      presetLevelSelect.value = '';
-      if (!preset) return;
-      const applied = applyLevelUnits(preset.json);
-      refreshWavePanel();
-      draw();
-      say('已载入关卡 ' + preset.id + '：出生点 ' + applied.units + ' 个 / 波次 ' + applied.waves
-        + '（面板里可切波查看）');
-    });
-  }
+  // 单文件关卡：地图预置（data/maps/*.json）里就带 units/waves，
+  // 载入底图时会一起读进来，不再有独立的「关卡预置」通道。
 
   if (onlyWaveBox) {
     onlyWaveBox.checked = onlyCurrentWave;

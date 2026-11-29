@@ -25,7 +25,8 @@ const argOf = (name, fallback) => {
 const WIDTH = 115;
 const HEIGHT = 90;
 const SEED = Number(argOf('--seed', 20261128));
-const OUT = argOf('--out', path.join(gameDir, 'data', 'maps', 'fairy_village.json'));
+// 生成器只产「草稿底图」：正式关卡 = 编辑器导出（带单位/波次/剧本），别覆盖它
+const OUT = argOf('--out', path.join(gameDir, 'data', 'maps', '_fairy_village_draft.json'));
 const VILLAGE_X0 = 38;
 
 const colors = JSON.parse(fs.readFileSync(path.join(gameDir, 'data', 'mapgen', 'tile_colors.json'), 'utf8')).colors;

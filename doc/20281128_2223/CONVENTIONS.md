@@ -409,7 +409,7 @@ _expect("DEF 40 -> 50%", Evasion.defense_evasion(40.0, 40.0), 0.50)
       守「手柄登记位置 == 屏幕上画出来的位置」（2026-11-24 手柄错位 449.87px 的教训）
 - [ ] **小人的武器层只由 `WeaponDefinition.sprite` 决定**，锚定头部下巴、画在最上层、不参与 1.6 格缩放（A-52）
 - [ ] **全量回归只用并行脚本**（`game/tools/run_all_tests.ps1`，8 路 ≈ 16s）；禁止串行 for-each 干等（AGENTS §0.1）
-- [ ] **新增关卡只写数据**（`data/battles/<level>.json` + `scenes/maps/<map>.tscn`），不 fork 场景、不改公用代码（A-51 / TASKS T-201）
+- [ ] **新增关卡只写数据**（`data/maps/<id>.json`（单文件关卡：地图 + 单位/波次/剧本）），不 fork 场景、不改公用代码（A-51 / TASKS T-201）
 - [ ] **新增回合外技能只写 `data/interrupts/*.json`**；若要改代码，先改模板（T-211~T-215）
 - [ ] **严禁静默失败（A-46 / AGENTS §11）**：拒绝/拦下必须走 `Reject.warn(...)`（控制台）+ HUD 文案；
       禁止空守卫 `if cond: return` 吞掉玩家意图；新增拒绝路径必须配一条「它留下了日志」的断言

@@ -5,7 +5,7 @@ extends SceneTree
 ## 归一化副本在 assets/ui/avatar/normalized/，原图保留。
 ## 这里既验「数据有没有正确指到素材」，也验「素材尺寸是否统一」。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3_arena.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
 
 var _checks: int = 0
 var _failures: int = 0

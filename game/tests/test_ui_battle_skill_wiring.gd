@@ -6,7 +6,7 @@ extends SceneTree
 ##      等待（0 AP 推到轴末，R-28）、结束回合（行动轴前进）。
 ## 开火/近战已在 UI-06 的测试里覆盖（AttackCommit），这里只验「技能栏用的就是同一条链」。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3_arena.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
 
 var _checks: int = 0
 var _failures: int = 0

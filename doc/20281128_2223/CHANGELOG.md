@@ -3,6 +3,17 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（单文件关卡：地图 = 关卡，data/battles 删除）
+
+- **结构性合并**（用户裁决）：一份文件既是地图也是关卡 —— `data/maps/<id>.json` 同时带 layers/props 与 units/waves/script；
+  `data/battles/` 删除，旧场景 `skirmish_3v3`、`skirmish_3v3_arena`、`bigmap_demo` 并入 `data/maps/`；
+- `BattleScene`：`level_id` 直接解析 `data/maps/<id>.json`（`map_path` 默认等于它；旧 `map` 字段仍兼容）；
+- 编辑器：删掉独立「关卡预置」下拉，载入地图预置即带单位/波次；导出保留 `rank` 与波次 `scripted` 演出标记；
+  **波次单位不再写 `unit_id`**（模板由运行时分配，避免与初始单位撞 id）；
+- 生成器改为只产草稿 `_fairy_village_draft.json`（编辑器预置跳过 `_` 开头），避免覆盖正式关卡；
+- 妖精村关卡数据并入地图并补齐 `rank`（W1 全 Normal / W2 6N+1E / W3 3E）与 `scripted: vodyanitsa_finale`；
+- 验证：Godot 88 套件 / 5,158 断言、DOM 185、编辑器核心 106、编辑器导出→Godot E2E PASS。
+
 ## 2026-11-29（剧本开工准备：素材入库 + 协议草案）
 
 - 裁决入档：靶子可破坏道具 / 副武器 standard_pistol / 维萨戈第一波·帕拉萨提第二波上场 / 两波+第 3 波演出+回家对话才通关 / 点击推进不双语 / 立绘先占位 / 章节重试；

@@ -2,8 +2,8 @@ extends SceneTree
 ## P0-3 内容级守卫：妖精村真实地图 + 真实 3 波敌人 + 新愚人众数据。
 ## 不测 UI，只测「地图加载 → 初始单位 → WAVE 1/2/3 生成 → 清空链路」。
 
-const BATTLE: String = "res://data/battles/fairy_village_01.json"
-const MAP: String = "res://data/maps/fairy_village.json"
+const BATTLE: String = "res://data/maps/fairy_village_01.json"
+const MAP: String = "res://data/maps/fairy_village_01.json"
 
 var _checks: int = 0
 var _scenario: BattleScenario = null

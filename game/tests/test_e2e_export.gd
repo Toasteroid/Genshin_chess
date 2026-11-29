@@ -65,8 +65,8 @@ func _initialize() -> void:
 	_check("LevelContract 尺寸/单位", contract.grid_size == Vector2i(60, 40) and contract.units.size() == 1)
 	# 编辑器导出的敌人波次必须被契约层读到（出生点/波次面板 → 导出 → Godot 的闭环）
 	_check("LevelContract 读到 1 波（实际 %d）" % contract.waves.size(), contract.waves.size() == 1)
-	_check("第 1 波是开场触发（%s）" % str(contract.waves[0].get("trigger", {})),
-		contract.waves.size() == 1 and str((contract.waves[0].get("trigger", {}) as Dictionary).get("type", "")) == "start")
+	_check("第 1 波是 flow_start 触发（%s）" % str(contract.waves[0].get("trigger", {})),
+		contract.waves.size() == 1 and str((contract.waves[0].get("trigger", {}) as Dictionary).get("type", "")) == "flow_start")
 	_check("敌人总数 3（实际 %d）" % contract.enemy_count(), contract.enemy_count() == 3)
 	_check("第 1 波 3 个单位", contract.waves.size() == 1 and (contract.waves[0].get("units", []) as Array).size() == 3)
 

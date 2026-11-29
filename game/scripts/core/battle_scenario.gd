@@ -11,7 +11,7 @@ extends RefCounted
 ##   没法从配置装配一场 3v3，AI 的验收（headless 3v3 双方自动打完）就无从谈起。
 ##   T-104「角色配置加载器」目前只做最小可用版：单位配置 + 战斗场景配置两层。
 ##
-## 数据约定（见 data/battles/*.json）：
+## 数据约定（单文件关卡：见 data/maps/*.json 里带 units 的文件）：
 ##   grid_size / seed / cells[] / units[]
 ##   每个 unit：unit_id、side（PLAYER|ENEMY）、config（data/units/<name>.json）、
 ##             cell、main_weapon / side_weapon / armor（可省略，回落到单位配置的 equipment）

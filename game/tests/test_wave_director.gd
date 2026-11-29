@@ -9,7 +9,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== 波次状态机 ===")
 	var contract = ContractClass.new()
-	_check("关卡契约可加载", contract.load_from_file("res://data/battles/fairy_village_01.json"))
+	_check("关卡契约可加载", contract.load_from_file("res://data/maps/fairy_village_01.json"))
 	var director = WaveClass.new()
 	_check("从关卡契约建立波次（无错误：%s）" % "; ".join(director.errors), director.setup_from_contract(contract))
 	_check("读到 3 个波次", director.waves.size() == 3)

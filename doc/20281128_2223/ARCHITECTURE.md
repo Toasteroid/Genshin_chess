@@ -266,7 +266,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | `tests/` | 76 个文件 | headless 断言套件（75 套件 / 4,750 项断言，全部是 `-s` 脚本测试）；`tests/support/` 放共享测试辅助 |
 | `data/combat/` | `balance.json` | 全部可调战斗参数（含 `downed` 倒地时限） |
 | `data/ai/` | `weights.json` | AI 权重（新增） |
-| `data/battles/` | `skirmish_3v3.json` + `skirmish_3v3_arena.json` | 战斗场景配置（装配层 / 手绘地图演示） |
+| `data/maps/` | 单文件关卡（地图 + 单位/波次/剧本）；旧 `skirmish_3v3*`、`bigmap_demo` 也在这里 |
 | `data/hediffs/` | 4 个文件 | Hediff 定义 + 索引 |
 | `data/weapons/` | 5 个文件 | 武器定义 + 索引 |
 | `data/units/` | 6 个文件 | 一人一份（layla / linnea / sandrone / nicole / vesna / vodyanitsa），禁止多人共用一份 config；每个文件声明 `reactions` |
@@ -283,7 +283,7 @@ while session.advance() != BattleSession.State.BATTLE_OVER:
 | 模块 | 位置 | 职责 | 不许做什么 |
 |---|---|---|---|
 | `BattlePathfinder` | `core/` | 包 `AStarGrid2D`，把 `GridState` 投影成寻路拓扑；`rebuild/sync_cell/sync_cells` 结尾强制 `update()` | 不修改棋盘（`place_unit` 仍由 `GridState` 独占）；不猜「谁阻挡」，由注入的 `Callable` 决定 |
-| `BattleScenario` | `core/` | 读 `data/battles/*.json` → 棋盘 + 单位 + 武器实例 + 随机流；提供 `make_session()/make_pathfinder()/occupant_blocks()/lookup()` | 不含战斗规则；装配错误只记 `errors` 不崩 |
+| `BattleScenario` | `core/` | 读单文件关卡（`data/maps/*.json`）→ 棋盘 + 单位 + 武器实例 + 随机流；提供 `make_session()/make_pathfinder()/occupant_blocks()/lookup()` | 不含战斗规则；装配错误只记 `errors` 不崩 |
 | `DownedTimer` | `core/` | 倒地倒计时的**唯一** roll 入口（4~8 来自 `balance.json`） | 不在别处再写一遍 `4~8`；敌方不倒地（R-15） |
 | `ReloadAction` | `core/` | 通用技能「换弹」：1 AP、不结束回合 | 不是某个角色的技能（A-04） |
 | `AiWeights` | `core/ai/` | `data/ai/weights.json` 的强类型视图 | 不认识单位 / 棋盘 |
@@ -719,7 +719,7 @@ S0 护栏：`test_ui_structure`（31 项，UI 结构不变量）、`test_pacing_
 **结论（A-51；细节见 `TASKS.md` 规划一、`SCENE_MODEL.md`）**：
 
 - 战斗场景 `scenes/battle/battle.tscn` **唯一**，通过 `level_id` 决定打哪一关；
-- 每关私有：`data/battles/<level>.json`（单位/出生格/目标/台词/地图 id）、`scenes/maps/<map>.tscn`、可选 `levels/<level>_hook.gd`；
+- 每关私有：`data/maps/<id>.json`（地图 + 单位/波次/剧本，单文件关卡）、可选 `levels/<level>_hook.gd`；
 - 公用：`scripts/ui/battle/*`、`scripts/core/*`、`scripts/systems/*`、`data/balance|weapons|ai`；
 - 守卫：`test_battle_scene_model`（不许 fork 场景）、待建 `test_level_schema` / `test_levels_smoke`。
 

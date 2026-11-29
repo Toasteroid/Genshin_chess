@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var save = SaveDataClass.new()
 	save.slot = 1
 	save.level_id = "fairy_village_01"
-	save.map_path = "res://data/maps/fairy_village.json"
+	save.map_path = "res://data/maps/fairy_village_01.json"
 	save.seed = 20261126
 	_check("加入队伍成员成功", save.add_party_member("alyosha", "sniper_01", Vector2i(10, 20)))
 	_check("加入第二个成员成功", save.add_party_member("vodyanitsa", "burst_rifle", Vector2i(12, 20)))

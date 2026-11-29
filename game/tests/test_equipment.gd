@@ -201,7 +201,7 @@ func _scenario() -> Dictionary:
 	var weapons: WeaponRegistry = WeaponRegistry.new()
 	weapons.load_all()
 	var scenario: BattleScenario = BattleScenario.from_json(
-		"res://data/battles/skirmish_3v3.json", _balance, weapons)
+		"res://data/maps/skirmish_3v3.json", _balance, weapons)
 	return {"scenario": scenario}
 
 
@@ -242,7 +242,7 @@ func _test_every_unit_has_bandage() -> void:
 	var weapons: WeaponRegistry = WeaponRegistry.new()
 	weapons.load_all()
 	var scenario: BattleScenario = BattleScenario.from_json(
-		"res://data/battles/skirmish_3v3_arena.json", _balance, weapons)
+		"res://data/maps/skirmish_3v3_arena.json", _balance, weapons)
 	_check("场景装配无错：%s" % str(scenario.errors), scenario.errors.is_empty())
 	var missing: Array = []
 	var no_gear: Array = []

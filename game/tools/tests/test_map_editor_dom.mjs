@@ -459,8 +459,8 @@ check('点「重新读取名册」不报错（返回 ' + reloaded + '）', reloa
 
 // ---------------- 载入底图（data/maps 预置） ----------------
 const presets = await evaluate('window.__editor.presets()');
-check('预置里有 fairy_village', presets.includes('fairy_village'));
-const loaded = await evaluate('window.__editor.loadPreset("fairy_village")');
+check('预置里有 fairy_village_01', presets.includes('fairy_village_01'));
+const loaded = await evaluate('window.__editor.loadPreset("fairy_village_01")');
 check('载入妖精村底图成功', loaded.ok === true);
 const loadedSize = await evaluate('[window.__editor.doc.width, window.__editor.doc.height]');
 check('载入后尺寸 115×90（' + loadedSize.join('×') + '）', loadedSize[0] === 115 && loadedSize[1] === 90);
@@ -497,7 +497,7 @@ const wavePlaced = await evaluate([
 check('放在第 1 波的出生格带 wave=1（' + JSON.stringify(wavePlaced) + '）', wavePlaced.wave === 1);
 const levelWithWave = JSON.parse(await evaluate('window.__editor.exportLevelJson()'));
 check('导出关卡带 waves', Array.isArray(levelWithWave.waves) && levelWithWave.waves.length === 1);
-check('第 1 波触发 start', levelWithWave.waves[0].trigger.type === 'start');
+check('第 1 波触发 flow_start（进入战斗流程才入场）', levelWithWave.waves[0].trigger.type === 'flow_start');
 check('第 1 波包含刚从编辑器放的敌人', levelWithWave.waves[0].units.some((u) => u.config === 'fatui_guerrilla'));
 
 
@@ -703,7 +703,7 @@ const mapResize = await evaluate([
 check('导入 115×90 地图自动扩充画布（' + JSON.stringify(mapResize) + '）',
   mapResize.ok === true && mapResize.size[0] === 115 && mapResize.size[1] === 90
   && mapResize.inputs[0] === '115' && mapResize.inputs[1] === '90');
-await evaluate('window.__editor.loadPreset("fairy_village")');
+await evaluate('window.__editor.loadPreset("fairy_village_01")');
 
 // 关卡尺寸与当前画布不一致：不拦，自动调整画布
 const levelResize = await evaluate([
@@ -1410,7 +1410,7 @@ const waveExport = await evaluate([
   '})()',
 ].join('\n'));
 check('导出关卡：开局 1 个单位 / 2 波（id ' + JSON.stringify(waveExport.ids) + '）',
-  waveExport.units === 1 && waveExport.waves === 2 && waveExport.trigger === 'start');
+  waveExport.units === 1 && waveExport.waves === 2 && waveExport.trigger === 'flow_start');
 
 const waveAdd = await evaluate([
   '(function () {',
@@ -1469,17 +1469,19 @@ check('删除后后面的波次序号前移（队长 wave=' + waveRemove.captain
 check('第 0 波不能删除（' + waveRemove.zeroReason + '）', waveRemove.zeroOk === false);
 
 
-// ---------------- 一键载入关卡出生点/波次（妖精村） ----------------
-const levelPreset = await evaluate([
+// ---------------- 单文件关卡：地图预置自带出生点/波次（不再有独立关卡预置） ----------------
+const mapPreset = await evaluate([
   '(function () {',
-  '  var sel = document.getElementById("presetLevel");',
+  '  var sel = document.getElementById("presetMap");',
   '  var options = Array.prototype.slice.call(sel.options).map(function (o) { return o.value; }).filter(Boolean);',
   '  sel.value = "fairy_village_01";',
   '  sel.dispatchEvent(new Event("change", { bubbles: true }));',
   '  var stats = window.__editor.getWaveStats();',
-  '  var level = window.__editor.doc.exportLevel("fairy_village_01", []);',
+  '  var level = window.__editor.doc.exportLevel("fairy_village_01", window.__editor.roster);',
+  '  var legacy = document.getElementById("presetLevel");',
   '  return {',
   '    options: options,',
+  '    legacyPreset: !!legacy,',
   '    spawns: window.__editor.doc.spawns.length,',
   '    waves: window.__editor.doc.waveCount,',
   '    rows: document.querySelectorAll("#wavePanel .wave-row").length,',
@@ -1488,20 +1490,26 @@ const levelPreset = await evaluate([
   '    w2: stats[2] ? stats[2].enemy : -1,',
   '    w3: stats[3] ? stats[3].enemy : -1,',
   '    exportUnits: level.units.length,',
-  '    exportWaves: level.waves.length',
+  '    exportWaves: level.waves.length,',
+  '    ranks: level.waves.map(function (w) { return w.units.map(function (u) { return u.rank; }).join("/"); }),',
+  '    scripted: level.waves.filter(function (w) { return w.scripted; }).map(function (w) { return w.scripted; })',
   '  };',
   '})()',
 ].join('\n'));
-check('关卡预置列表含 fairy_village_01（' + levelPreset.options.join(',') + '）',
-  levelPreset.options.indexOf('fairy_village_01') >= 0);
-check('一键载入妖精村：出生点 18 个 / 4 波（含开局）',
-  levelPreset.spawns === 18 && levelPreset.waves === 4);
-check('波次面板同步显示 4 行', levelPreset.rows === 4);
-check('三波敌人数量 6/7/3（' + levelPreset.w1 + '/' + levelPreset.w2 + '/' + levelPreset.w3 + '）',
-  levelPreset.w1 === 6 && levelPreset.w2 === 7 && levelPreset.w3 === 3);
-check('开局波我方 2 人（' + levelPreset.ally0 + '）', levelPreset.ally0 === 2);
-check('载入后导出关卡：2 个初始单位 / 3 波',
-  levelPreset.exportUnits === 2 && levelPreset.exportWaves === 3);
+check('地图预置列表含 fairy_village_01（' + mapPreset.options.join(',') + '）',
+  mapPreset.options.indexOf('fairy_village_01') >= 0);
+check('独立的关卡预置下拉已移除（单文件关卡）', mapPreset.legacyPreset === false);
+check('载入单文件关卡：出生点 18 个 / 4 波（含开局）',
+  mapPreset.spawns === 18 && mapPreset.waves === 4);
+check('波次面板同步显示 4 行', mapPreset.rows === 4);
+check('三波敌人数量 6/7/3（' + mapPreset.w1 + '/' + mapPreset.w2 + '/' + mapPreset.w3 + '）',
+  mapPreset.w1 === 6 && mapPreset.w2 === 7 && mapPreset.w3 === 3);
+check('开局波我方 2 人（' + mapPreset.ally0 + '）', mapPreset.ally0 === 2);
+check('导出关卡：2 个初始单位 / 3 波', mapPreset.exportUnits === 2 && mapPreset.exportWaves === 3);
+check('导出保留波次 rank（' + JSON.stringify(mapPreset.ranks) + '）',
+  mapPreset.ranks[1] === 'Normal/Normal/Normal/Normal/Normal/Normal/Elite' && mapPreset.ranks[2] === 'Elite/Elite/Elite');
+check('导出保留第三波演出标记（' + JSON.stringify(mapPreset.scripted) + '）',
+  mapPreset.scripted.length === 1 && mapPreset.scripted[0] === 'vodyanitsa_finale');
 
 
 // ---------------- Ctrl+C 分层复制 + T 镜像 ----------------
@@ -1582,7 +1590,7 @@ check('复制家具时把镜像一起带走（' + mirror.clipFlipX + '）', mirr
 const doorImport = await evaluate([
   '(function () {',
   '  var ed = window.__editor;',
-  '  var raw = ed.presetJson("fairy_village");',
+  '  var raw = ed.presetJson("fairy_village_01");',
   '  if (!raw) return { error: "没有妖精村预置" };',
   '  var fileVertical = Object.keys(raw.door_rotations || {}).length;',
   '  // ① 正常导入：文件里的竖门必须被恢复（以前这里只 clear，导致全变横门）',
@@ -1633,7 +1641,7 @@ check('横门保持不旋转（' + JSON.stringify(doorDraw.horizontal && doorDra
 const doorSay = await evaluate([
   '(function () {',
   '  var sel = document.getElementById("presetMap");',
-  '  sel.value = "fairy_village";',
+  '  sel.value = "fairy_village_01";',
   '  sel.dispatchEvent(new Event("change", { bubbles: true }));',
   '  return document.getElementById("err").textContent;',
   '})()',
@@ -1645,7 +1653,7 @@ check('载入底图后状态栏显示门朝向自检（' + doorSay + '）',
 const selfCheck = await evaluate([
   '(function () {',
   '  var ed = window.__editor;',
-  '  var raw = ed.presetJson("fairy_village");',
+  '  var raw = ed.presetJson("fairy_village_01");',
   '  var broken = JSON.parse(JSON.stringify(raw));',
   '  broken.door_rotations = {};',
   '  ed.importMapJson(broken);',

@@ -1371,18 +1371,18 @@
         40,
         30
       ],
-      "main_weapon": ""
+      "main_weapon": "",
+      "rank": "Normal"
     }
   ],
   "waves": [
     {
       "id": 1,
       "trigger": {
-        "type": "start"
+        "type": "flow_start"
       },
       "units": [
         {
-          "unit_id": 1,
           "avatar": "fatui_line_infantry",
           "role": "strike",
           "side": "ENEMY",
@@ -1392,10 +1392,10 @@
             44,
             34
           ],
-          "main_weapon": "fatui_rifle"
+          "main_weapon": "fatui_rifle",
+          "rank": "Normal"
         },
         {
-          "unit_id": 2,
           "avatar": "fatui_line_infantry",
           "role": "strike",
           "side": "ENEMY",
@@ -1405,10 +1405,10 @@
             46,
             34
           ],
-          "main_weapon": "fatui_rifle"
+          "main_weapon": "fatui_rifle",
+          "rank": "Normal"
         },
         {
-          "unit_id": 3,
           "avatar": "fatui_guerrilla",
           "role": "support",
           "side": "ENEMY",
@@ -1418,7 +1418,8 @@
             48,
             34
           ],
-          "main_weapon": "fatui_rifle"
+          "main_weapon": "fatui_rifle",
+          "rank": "Normal"
         }
       ]
     }

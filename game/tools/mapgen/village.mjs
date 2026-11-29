@@ -832,7 +832,7 @@ export function buildVillage(spec) {
   finalizeRooms();
 
   // 敌军集结空地（地图左上角）：清掉树，保证关卡里的敌人出生锚点始终站得下人
-  // 约定：data/battles/*.json 里 wave 1/2/3 的敌人 cell 落在这块空地里（守卫会检查可站人）
+  // 约定：单文件关卡（data/maps/*.json）里 wave 1/2/3 的敌人 cell 落在这块空地里（守卫会检查可站人）
   for (let y = 3; y <= 14; y += 1) {
     for (let x = 3; x <= 20; x += 1) {
       if (!inb(x, y)) continue;

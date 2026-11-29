@@ -9,7 +9,7 @@ const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 
-const LEVEL_PATH: String = "res://data/battles/fairy_village_01.json"
+const LEVEL_PATH: String = "res://data/maps/fairy_village_01.json"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const PAGE_BG_TOP: Color = Color("0b1219")

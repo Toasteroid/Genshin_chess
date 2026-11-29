@@ -23,7 +23,7 @@
       "line": "vodyanitsa",
       "title": "妖精村 第一关",
       "subtitle": "新手关   妖精村的黄昏   三波愚人众",
-      "level_path": "res://data/battles/fairy_village_01.json",
+      "level_path": "res://data/maps/fairy_village_01.json",
       "pos": [
         0,
         0

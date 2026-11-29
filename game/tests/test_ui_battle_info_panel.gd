@@ -4,7 +4,7 @@ extends SceneTree
 ## 覆盖：显示名/HP/WILL/AP、武器与弹药、装备、Hediff；三段默认收缩、点击标题可展开；
 ## 选中敌人时额外显示开火预判。
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3_arena.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
 
 var _checks: int = 0
 var _failures: int = 0

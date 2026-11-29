@@ -136,7 +136,7 @@ func _test_real_scenario() -> void:
 	var weapons: WeaponRegistry = WeaponRegistry.new()
 	_check("武器表加载", weapons.load_all())
 	var scenario: BattleScenario = BattleScenario.from_json(
-		"res://data/battles/skirmish_3v3.json", _balance, weapons)
+		"res://data/maps/skirmish_3v3.json", _balance, weapons)
 	_check("场景装配无错：%s" % str(scenario.errors), scenario.errors.is_empty())
 	var session: BattleSession = scenario.make_session()
 	var registry: ReactionRegistry = scenario.reaction_registry()

@@ -55,6 +55,18 @@
 6. **立绘先用头像框占位**，之后逐步替换为立绘。
 7. **失败从当前章节重试**；剧本的每一大段就是一个章节（教学一、教学二、第一波、第二波）。
 
+### 2026-11-29 单文件关卡（地图 = 关卡）
+
+- **一份文件既是地图也是关卡**：`data/maps/<id>.json` 里同时放地图层（terrain/walls/props/tints/door_rotations）
+  与关卡数据（units / waves / script / 队伍要求）。**关卡必须依附于地图**，不再有"关卡引用地图"的第二条通道。
+- `data/battles/` **已删除**；旧场景（`skirmish_3v3`、`skirmish_3v3_arena`、`bigmap_demo`）并入 `data/maps/`。
+- **关卡 id = 地图文件基名**（`fairy_village_01` → `data/maps/fairy_village_01.json`）；
+  `BattleScene` 的 `level_id` 直接解析到这个文件，`map_path` 默认等于它；旧数据的 `map` 字段仍兼容。
+- 编辑器：**删掉独立的「关卡预置」下拉**，载入地图预置时连 units/waves 一起读入（单文件）；
+  导出时保留 `rank`、波次 `scripted` 演出标记；**波次单位不写 `unit_id`**（生成模板，运行时分配，避免与初始单位撞 id）。
+- 生成器 `make_fairy_village.mjs` 只产**草稿**（`_fairy_village_draft.json`，编辑器预置会跳过 `_` 开头的文件）；
+  正式关卡以编辑器导出为准。
+
 ---
 
 # DECISIONS.md — 已定结论清单

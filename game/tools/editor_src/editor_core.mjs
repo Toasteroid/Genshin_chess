@@ -34,6 +34,8 @@ export class MapDoc {
   /** @type {{config:string, side:string, faction:string, wave:number, x:number, y:number}[]} 出生格（每个单位一个）
    * faction: ally（盟友）/ enemy（敌人）/ neutral（第三方全部中立）/ hostile（第三方全部敌对） */
     this.spawns = [];
+    /** 波次 → 演出标记（如 "vodyanitsa_finale"）：导入时保留、导出时写回，编辑器不做逻辑，只保证不丢 */
+    this.waveScripted = {};
     this._nextId = 1;
     this._undo = [];
     this._redo = [];
@@ -285,6 +287,14 @@ export class MapDoc {
     this.spawns = this.spawns.filter((s) => (s.wave || 0) !== wave);
     for (const spawn of this.spawns) if ((spawn.wave || 0) > wave) spawn.wave -= 1;
     this.waveCount -= 1;
+    // 演出标记跟着波次序号一起前移/删除
+    const shifted = {};
+    for (const [key, value] of Object.entries(this.waveScripted)) {
+      const id = Number(key);
+      if (id === wave) continue;
+      shifted[id > wave ? id - 1 : id] = value;
+    }
+    this.waveScripted = shifted;
     return { ok: true, reason: '', removed: before - this.spawns.length };
   }
 
@@ -377,17 +387,27 @@ export class MapDoc {
         faction: s.faction,
         config: s.config,
         cell: [s.x, s.y],
-        main_weapon: meta.main_weapon || '',
+        main_weapon: meta.main_weapon || meta.weapon_hint || '',
+        rank: meta.rank || 'Normal',   // 名册里带 rank（Elite 等），导出必须保留
       };
+    };
+    // 波次单位是**生成模板**，不写 unit_id：运行时会分配新 id，
+    // 如果每波都从 1 开始编号，会和初始单位撞（"unit_id 重复：1"）。
+    const asWaveUnit = (s) => {
+      const unit = asUnit(s, 0);
+      delete unit.unit_id;   // 生成模板不写 id（运行时分配，否则每波都从 1 开始会撞）
+      return unit;
     };
     const initial = this.spawns.filter((s) => (s.wave || 0) === 0).map((s, index) => asUnit(s, index + 1));
     const waves = [];
     for (let wave = 1; wave < this.waveCount; wave += 1) {
-      const units = this.spawns.filter((s) => (s.wave || 0) === wave).map((s, index) => asUnit(s, index + 1));
+      const units = this.spawns.filter((s) => (s.wave || 0) === wave).map(asWaveUnit);
       if (units.length === 0) continue;
       waves.push({
         id: wave,
-        trigger: wave === 1 ? { type: 'start' } : { type: 'wave_cleared', wave: wave - 1 },
+        // 第 1 波用 flow_start：进入战斗流程（第一个我方回合）才入场，不是开局就刷（用户 2026-11-28 裁决）
+        trigger: wave === 1 ? { type: 'flow_start' } : { type: 'wave_cleared', wave: wave - 1 },
+        ...(this.waveScripted[wave] ? { scripted: this.waveScripted[wave] } : {}),
         units,
       });
     }
@@ -433,6 +453,10 @@ export class MapDoc {
       y: Number((s.cell && s.cell[1]) || 0),
     }));
     this.waveCount = Math.max(1, Number(json.wave_count) || 1);
+    this.waveScripted = {};
+    for (const wave of json.waves || []) {
+      if (wave && wave.scripted) this.waveScripted[Number(wave.id) || 0] = String(wave.scripted);
+    }
     this.lastError = '';
     return { ok: true, reason: '', props: this.props.length, spawns: this.spawns.length };
   }

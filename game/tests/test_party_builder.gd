@@ -8,7 +8,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== 编队契约 ===")
 	var builder = PartyBuilderClass.new()
-	_check("准备妖精村关卡成功", builder.prepare_from_file("res://data/battles/fairy_village_01.json"))
+	_check("准备妖精村关卡成功", builder.prepare_from_file("res://data/maps/fairy_village_01.json"))
 	_check("无编队错误（%s）" % "; ".join(builder.errors), builder.errors.is_empty())
 	_check("自动加入 = 阿廖莎", builder.auto_units.size() == 1 and builder.auto_units[0] == "alyosha")
 	_check("必需单位 = 阿廖莎 + 沃雅妮莎", builder.required_units.size() == 2 and builder.required_units[0] == "alyosha" and builder.required_units[1] == "vodyanitsa")
@@ -17,7 +17,7 @@ func _initialize() -> void:
 	_check("薇斯纳不在本关名单", not builder.is_locked("vesna"))
 	_check("默认已选中两人", builder.selected.size() == 2 and builder.is_selected("alyosha") and builder.is_selected("vodyanitsa"))
 	# 期望值从关卡 JSON 现读：出生格是数据，不是常量（改地图/出生点不该改测试）
-	var level: Dictionary = ConfigLoader.read_json("res://data/battles/fairy_village_01.json")
+	var level: Dictionary = ConfigLoader.read_json("res://data/maps/fairy_village_01.json")
 	var alyosha_cell: Vector2i = Vector2i(-1, -1)
 	for unit: Dictionary in level.get("units", []):
 		if str(unit.get("config", "")) == "alyosha":

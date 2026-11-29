@@ -12,7 +12,7 @@ extends SceneTree
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const CellKind = preload("res://scripts/shared/cell_kind.gd")
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 
 var _checks: int = 0
 var _failures: int = 0
@@ -115,7 +115,7 @@ func _test_session_start() -> void:
 	# 2026-11-21 用户报「Vesna 主动性最高却不是先手」：arena 里其实被 level1_override 盖掉了。
 	# 这条用例锁死「行动轴完全由各单位配置里的 MOTIVE 决定」。
 	var arena: BattleScenario = BattleScenario.from_json(
-		"res://data/battles/skirmish_3v3_arena.json", _balance, _registry)
+		"res://data/maps/skirmish_3v3_arena.json", _balance, _registry)
 	if arena != null and not arena.has_errors():
 		var arena_session: BattleSession = BattleSession.new()
 		arena_session.setup(arena.grid, arena.units, _balance, DeterministicRng.new(9))
@@ -207,7 +207,7 @@ func _test_rng_reproducible() -> void:
 
 func _test_assembly_errors() -> void:
 	# 读不到的 JSON
-	var missing: BattleScenario = BattleScenario.from_json("res://data/battles/no_such_file.json", _balance, _registry)
+	var missing: BattleScenario = BattleScenario.from_json("res://data/maps/no_such_file.json", _balance, _registry)
 	_check("读不到配置 -> 记录错误", missing.has_errors() and missing.units.is_empty())
 
 	# 未知阵营 / 未知武器 / 越界 / 重复 id / 缺 config

@@ -9,7 +9,7 @@ extends SceneTree
 ##   5. MoveCommit：空路径 → null；超距 → null；正常路径 → MoveAction，代价与 ApEconomy 一致
 ##   6. 端到端：提交移动后单位真的到了目标格、AP 按档位扣减（先验后扣）
 
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 
 var _checks: int = 0
 var _failures: int = 0

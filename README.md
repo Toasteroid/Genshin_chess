@@ -553,6 +553,16 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 地图自动体检工具 `tools/mapgen/fix_hand_edits.mjs`：补 1 格地表、把 6 把「桌子在西边」的餐椅挪正 → 地图守卫 40/40；
 - 新增 `doc/关卡说明/妖精村/剧本协议.md`（v0.1 草案）：章节 / 触发 / 动作 / 运行时边界 / 待确认 5 项。
 
+### 11.12 单文件关卡：地图 = 关卡（2026-11-29）
+
+- 用户裁决：**关卡必须依附于地图**，所以合并成一份文件 —— `data/maps/<id>.json` 里同时是地图层与
+  `units / waves / script`；`data/battles/` 删除，旧场景文件并入 `data/maps/`；
+- `level_id` = 地图文件基名（`fairy_village_01` → `data/maps/fairy_village_01.json`），`BattleScene` 直接解析；
+- 编辑器删掉独立「关卡预置」下拉（地图预置已带单位/波次）；导出保留波次 `rank` 与 `scripted` 演出标记；
+  波次单位不写 `unit_id`（运行时分配）；
+- 生成器只产草稿 `_fairy_village_draft.json`，不再覆盖正式关卡；
+- 验证：Godot 88 套件 / 5,158 断言、DOM 185、编辑器核心 106、E2E PASS。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

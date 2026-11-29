@@ -8,11 +8,11 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== 关卡 v2 契约 ===")
 	var level = LevelContractClass.new()
-	_check("加载 fairy_village_01.json 成功", level.load_from_file("res://data/battles/fairy_village_01.json"))
+	_check("加载 fairy_village_01.json 成功", level.load_from_file("res://data/maps/fairy_village_01.json"))
 	_check("无校验错误（%s）" % "; ".join(level.errors), level.errors.is_empty())
 	_check("id / 标题", level.id == "fairy_village_01" and not level.title.is_empty())
 	_check("grid_size = 115×90", level.grid_size == Vector2i(115, 90))
-	_check("map 指向妖精村底图且文件存在", level.map_res.ends_with("fairy_village.json") and FileAccess.file_exists(level.map_res))
+	_check("单文件关卡：map_res 就是关卡文件自己且存在", level.map_res.ends_with("fairy_village_01.json") and FileAccess.file_exists(level.map_res))
 	_check("玩家单位来源 = party", level.player_units_source == "party")
 	_check("必需单位 = 阿廖莎 + 沃雅妮莎", level.required_units == ["alyosha", "vodyanitsa"])
 	_check("阿廖莎在自动加入名单里", level.auto_units.has("alyosha"))
@@ -45,26 +45,26 @@ func _initialize() -> void:
 
 	# 反例：坏 rank / 重复 unit_id / 越界 / 空波次
 	var bad_rank = LevelContractClass.new()
-	bad_rank.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village.json",
+	bad_rank.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village_01.json",
 		"player_units_source": "party", "required_units": [], "units": [], "waves": [{"id": 1, "trigger": {"type": "start"},
 		"units": [{"config": "fatui_guerrilla", "side": "ENEMY", "cell": [1, 1], "rank": "Mythic"}]}]})
 	_check("非法位阶被拒且原因可读", not bad_rank.errors.is_empty() and "".join(bad_rank.errors).contains("位阶"))
 
 	var duplicate = LevelContractClass.new()
-	duplicate.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village.json",
+	duplicate.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village_01.json",
 		"player_units_source": "party", "required_units": [],
 		"units": [{"unit_id": 1, "config": "alyosha", "side": "PLAYER", "cell": [1, 1], "main_weapon": "sniper_01"},
 			{"unit_id": 1, "config": "vodyanitsa", "side": "PLAYER", "cell": [2, 1], "main_weapon": "burst_rifle"}], "waves": []})
 	_check("重复 unit_id 被拒", not duplicate.errors.is_empty())
 
 	var outside = LevelContractClass.new()
-	outside.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village.json",
+	outside.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village_01.json",
 		"player_units_source": "party", "required_units": [],
 		"units": [{"unit_id": 1, "config": "alyosha", "side": "PLAYER", "cell": [99, 99], "main_weapon": "sniper_01"}], "waves": []})
 	_check("越界格被拒", not outside.errors.is_empty())
 
 	var no_wave_units = LevelContractClass.new()
-	no_wave_units.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village.json",
+	no_wave_units.load_from_dict({"id": "x", "grid_size": [10, 10], "map": "res://data/maps/fairy_village_01.json",
 		"player_units_source": "party", "required_units": [], "units": [], "waves": [{"id": 1, "trigger": {"type": "start"}, "units": []}]})
 	_check("空波次被拒", not no_wave_units.errors.is_empty())
 

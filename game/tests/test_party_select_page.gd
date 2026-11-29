@@ -129,7 +129,7 @@ func _initialize() -> void:
 	_check("存档关卡是妖精村", saved != null and saved.level_id == "fairy_village_01")
 	_check("战斗请求已设置", BattleRequestClass.has_pending())
 	var request: Dictionary = BattleRequestClass.take()
-	_check("请求里带队伍与地图", (request.get("party", []) as Array).size() == 2 and str(request.get("map_path", "")).ends_with("fairy_village.json"))
+	_check("请求里带队伍与地图", (request.get("party", []) as Array).size() == 2 and str(request.get("map_path", "")).ends_with("fairy_village_01.json"))
 	_check("请求只能取一次", not BattleRequestClass.has_pending())
 	store.clear_all_for_tests()
 

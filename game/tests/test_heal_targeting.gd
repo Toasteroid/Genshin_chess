@@ -54,7 +54,7 @@ func _test_selection_state() -> void:
 func _test_click_router() -> void:
 	# 用**真实**场景配置（unit_by_id 依赖装配时建的索引，手搓 scenario 查不到）
 	var scenario: BattleScenario = BattleScenario.from_json(
-		"res://data/battles/skirmish_3v3.json", _balance, _weapons)
+		"res://data/maps/skirmish_3v3.json", _balance, _weapons)
 	_check("场景装配无错：%s" % str(scenario.errors), scenario.errors.is_empty())
 	var grid: GridState = scenario.grid
 	var healer: UnitState = scenario.unit_by_id(1)

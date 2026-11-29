@@ -95,7 +95,7 @@ func _test_controlled_hit() -> void:
 func _test_scenario_submit() -> void:
 	var registry: WeaponRegistry = WeaponRegistry.new()
 	registry.load_all()
-	var scenario: BattleScenario = BattleScenario.from_json("res://data/battles/skirmish_3v3.json", _balance, registry)
+	var scenario: BattleScenario = BattleScenario.from_json("res://data/maps/skirmish_3v3.json", _balance, registry)
 	_check("3v3 场景装配成功", scenario != null and not scenario.has_errors())
 	if scenario == null or scenario.has_errors():
 		return
