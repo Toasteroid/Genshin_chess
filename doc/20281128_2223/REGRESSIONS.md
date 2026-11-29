@@ -19,6 +19,12 @@
   而复制功能又只认这个下标 → 家具永远复制不到。修法：默认落到「该格最上层对象」，并按当前工具图层取；
   用户显式点过面板行才用那一行。守卫：DOM「选中工具点家具格后 Ctrl+C 复制的是家具」。
 - **编辑器没有镜像**：T/Shift+T 缺失，家具朝向只能靠旋转。已补 `flip_x/flip_y` 全链路（编辑器 → 导出 → Godot 渲染）。
+- **导入地图丢掉门朝向 → 竖门全变横门**（用户 2026-11-28 截图）：`importMapJson` 只 `handDoorRotation.clear()`，
+  从不读 `json.door_rotations`；于是导入妖精村后 8 扇竖门全画成横门，再导出就把横门写回文件。
+  修法：导入时恢复 `door_rotations`（只收奇数），导入/导出都跑一遍 `normalizeDoors()` 自检。
+  守卫：DOM「导入妖精村后竖门数 = 文件里的竖门数」「删掉 door_rotations 再导入 → 自检纠正 8 扇」+ Godot「门朝向全部顺着墙」。
+- **墙角附近门朝向误判**：只看四邻（有 N/S 墙就竖）时，门贴着墙角会被判成横门。
+  修法：改「沿墙段更长的那条轴」判方向（`door_orient.mjs`），生成器/编辑器/自检共用。
 - **整图家具会被 sync 冲掉 / 被误判缺格**：`sync_furniture_catalog.mjs` 只扫 `assets/ui/furniture`，
   31 件 `assets/misc_baked` 整图家具是手工并进去的，重跑就丢；且「完整」判定按一片=一格，256×256 的 target 被判「有空格」。
   修法：sync 合并 `new_furniture_catalog.json`，并按 piece 像素尺寸铺格。

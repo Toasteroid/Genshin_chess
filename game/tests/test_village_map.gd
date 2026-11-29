@@ -56,6 +56,39 @@ func _initialize() -> void:
 		elif file.contains("/fence/"):
 			fence_cells += 1
 	_check("房间门 ≥ 20（实际 %d）" % door_cells, door_cells >= 20)
+	# 门朝向自检（用户 2026-11-28 报「竖墙上有横门」）：门必须顺着它所在的那段墙。
+	# 规则与 tools/mapgen/door_orient.mjs 一致：沿墙段更长的那条轴决定横/竖（墙角附近也稳）。
+	var wall_like := func(x: int, y: int) -> bool:
+		if x < 0 or y < 0 or x >= data.width or y >= data.height:
+			return false
+		return walls_layer[y * data.width + x] >= 0
+	var door_run := func(x: int, y: int, dx: int, dy: int) -> int:
+		var length: int = 0
+		var cx: int = x + dx
+		var cy: int = y + dy
+		while length < 64 and wall_like.call(cx, cy):
+			length += 1
+			cx += dx
+			cy += dy
+		return length
+	var wrong_doors: int = 0
+	var wrong_examples: Array[String] = []
+	for index: int in walls_layer.size():
+		if walls_layer[index] < 0:
+			continue
+		if not str(walls_palette[walls_layer[index]]).contains("/door_"):
+			continue
+		var dx: int = index % data.width
+		var dy: int = int(index / data.width)
+		var vertical_run: int = int(door_run.call(dx, dy, 0, -1)) + int(door_run.call(dx, dy, 0, 1))
+		var horizontal_run: int = int(door_run.call(dx, dy, -1, 0)) + int(door_run.call(dx, dy, 1, 0))
+		var want_vertical: bool = vertical_run > horizontal_run
+		var have_vertical: bool = int(data.door_rotations.get(str(index), 0)) % 2 == 1
+		if want_vertical != have_vertical:
+			wrong_doors += 1
+			if wrong_examples.size() < 5:
+				wrong_examples.append("(%d,%d) 墙段 竖%d/横%d 旋%d" % [dx, dy, vertical_run, horizontal_run, int(data.door_rotations.get(str(index), 0))])
+	_check("门朝向全部顺着墙（错 %d 扇：%s）" % [wrong_doors, str(wrong_examples)], wrong_doors == 0)
 	_check("栅栏 ≥ 150 格（实际 %d）" % fence_cells, fence_cells >= 150)
 	_check("家具 ≥ 120 件（实际 %d）" % data.props.size(), data.props.size() >= 120)
 

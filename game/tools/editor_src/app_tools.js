@@ -122,13 +122,34 @@
     return { n: has(x, y - 1), e: has(x + 1, y), s: has(x, y + 1), w: has(x - 1, y) };
   }
 
+  // 唯一规则在 mapgen/door_orient.mjs：沿墙段更长的那条轴决定横/竖（墙角附近也稳）。
+  function isWallCellForDoor(nx, ny, ghostCells) {
+    if (nx < 0 || ny < 0 || nx >= doc.width || ny >= doc.height) return false;
+    if (ghostCells && ghostCells.has(ny * doc.width + nx)) return true;
+    return !!hand.walls.get(ny * doc.width + nx);
+  }
+
   function autoDoorRotation(x, y, ghostCells) {
-    const f = doorNeighborFlags(x, y, ghostCells);
-    const horizontal = f.e || f.w;
-    const vertical = f.n || f.s;
-    if (vertical && !horizontal) return 1;
-    // 横向、无邻居、四向交叉都默认横向；四向交叉时 R 锁定可切纵向
-    return 0;
+    return DoorOrient.doorOrientation((nx, ny) => isWallCellForDoor(nx, ny, ghostCells), x, y);
+  }
+
+  // 门朝向自检：把所有已放门的朝向按「它所在的那段墙」重算一遍（竖墙 → 竖门）。
+  // 返回纠正数量；这是「旧图/手工图里的横门」自动纠正的入口。
+  function normalizeDoors() {
+    let fixed = 0;
+    for (const [index, item] of hand.walls) {
+      if (!isDoorItem(item)) continue;
+      const x = index % doc.width;
+      const y = Math.floor(index / doc.width);
+      const want = DoorOrient.doorOrientation((nx, ny) => isWallCellForDoor(nx, ny, null), x, y);
+      const have = handDoorRotation.get(index) || 0;
+      if (want !== have) {
+        if (want === DoorOrient.DOOR_VERTICAL) handDoorRotation.set(index, want);
+        else handDoorRotation.delete(index);
+        fixed += 1;
+      }
+    }
+    return fixed;
   }
 
   function doorRotationAt(x, y, ghostCells) {
@@ -536,6 +557,7 @@
 
   // 单文件导出：地图所有内容 + 关卡单位/波次都放在顶层
   function buildExportBundle() {
+    normalizeDoors();
     const map = buildExport();
     const level = doc.exportLevel('fairy_village_01', UNIT_ROSTER.units);
     return {
@@ -675,6 +697,19 @@
       }
       if (missing > 0) console.warn('导入 ' + layer + '：' + missing + ' 格找不到对应素材');
     }
+    // 门的朝向必须从文件里恢复（以前这里只 clear、从不读 json.door_rotations，
+    // 结果导入一张有竖门的图后全变横门，再导出就把横门写回去了）
+    const rawRotations = json.door_rotations || {};
+    for (const [key, value] of Object.entries(rawRotations)) {
+      const index = Number(key);
+      const rotation = Number(value) || 0;
+      if (Number.isInteger(index) && index >= 0 && index < W * H && rotation % 2 === 1) {
+        handDoorRotation.set(index, rotation);
+      }
+    }
+    const doorFixed = normalizeDoors();
+    result.doorFixed = doorFixed;
+    result.doorRestored = handDoorRotation.size;
     handTint.walls.clear();
     handTint.terrain.clear();
     const wallTints = (json.tints && json.tints.walls) || {};

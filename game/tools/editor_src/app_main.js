@@ -146,6 +146,27 @@
       layer: clipboardAsset.layer, flipX: !!clipboardAsset.flipX, flipY: !!clipboardAsset.flipY,
     } : null),
     hoverCell: (x, y) => { mouseCell = { x: x, y: y }; draw(); },
+    normalizeDoors: () => normalizeDoors(),
+    countVerticalDoors: () => {
+      let doors = 0;
+      let vertical = 0;
+      for (let y = 0; y < doc.height; y += 1) {
+        for (let x = 0; x < doc.width; x += 1) {
+          const item = hand.walls.get(y * doc.width + x);
+          if (!item || !isDoorItem(item)) continue;
+          doors += 1;
+          if ((handDoorRotation.get(y * doc.width + x) || 0) % 2 === 1) vertical += 1;
+        }
+      }
+      return { doors, vertical };
+    },
+    getDoorRotationAt: (x, y) => handDoorRotation.get(y * doc.width + x) || 0,
+    setHandWall: (x, y, id) => {
+      const item = lookup.get(id);
+      if (!item) return false;
+      hand.walls.set(y * doc.width + x, item);
+      return true;
+    },
     copyAsset: () => copySelectedAsset(),
     flipHeld: (axis) => flipHeldItem(axis || 'x'),
     getGhostFlip: () => ({ x: ghostFlipX, y: ghostFlipY }),
@@ -170,6 +191,10 @@
       return true;
     },
     presets: () => MAP_PRESETS.map((item) => item.id),
+    presetJson: (id) => {
+      const preset = MAP_PRESETS.find((item) => item.id === id);
+      return preset ? JSON.parse(JSON.stringify(preset.json)) : null;
+    },
     loadPreset: (id) => {
       const preset = MAP_PRESETS.find((item) => item.id === id);
       return preset ? importMapJson(preset.json) : { ok: false, reason: '没有这个预置' };

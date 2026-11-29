@@ -131,6 +131,7 @@ console.log('补空院房 ' + r.infill + ' 栋 · 路旁装饰 ' + r.sideDecor +
 const totalRooms = Object.values(r.roleCount).reduce((a, b) => a + b, 0) || 1;
 console.log('房间用途：' + Object.entries(r.roleCount)
   .map(([k, v]) => k + ' ' + v + '(' + (v / totalRooms * 100).toFixed(0) + '%)').join(' / '));
+console.log('门朝向自检：纠正 ' + (r.doorFixed || 0) + ' 扇（竖墙必须是竖门）');
 console.log('墙 ' + r.counts.walls + ' · 门 ' + r.counts.doors + ' · 栅栏 ' + r.counts.fences +
   ' · 道路 ' + r.counts.roads + ' · 室内地板 ' + r.counts.floors + ' · 水 ' + r.counts.water + ' · 农田 ' + r.counts.plots);
 console.log('家具 ' + r.counts.props + ' 件 · 草 ' + r.counts.grass + ' · 树 ' + r.counts.trees + ' · 碎石 ' + r.counts.debris + ' · 位置试探跳过 ' + r.skipped);

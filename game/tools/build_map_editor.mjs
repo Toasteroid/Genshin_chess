@@ -79,6 +79,16 @@ render = render
   .replace(/^export\s+/gm, '');
 render = 'var EditorRender = (function () {\n' + render + '\nreturn { pieceRects: pieceRects };\n})();';
 
+// 门朝向规则：生成器与编辑器共用的唯一实现（Node 与浏览器都跑同一份）
+let doorOrient = fs.readFileSync(path.join(here, 'mapgen', 'door_orient.mjs'), 'utf8');
+doorOrient = doorOrient
+  .split('\n')
+  .filter((line) => !line.trim().startsWith('//'))
+  .join('\n')
+  .replace(/^export\s+/gm, '');
+doorOrient = 'var DoorOrient = (function () {\n' + doorOrient
+  + '\nreturn { doorOrientation: doorOrientation, DOOR_HORIZONTAL: DOOR_HORIZONTAL, DOOR_VERTICAL: DOOR_VERTICAL };\n})();';
+
 const appParts = ['app_state.js', 'app_tools.js', 'app_toolbar.js', 'app_roster.js', 'app_waves.js', 'app_tint.js', 'app_io.js', 'app_main.js']
   .map((name) => fs.readFileSync(path.join(srcDir, name), 'utf8'))
   .join('\n');
@@ -95,6 +105,7 @@ html = html.replace('/*BUNDLE_LEVELS*/', levelPresetsJson);
 html = html.replace('/*BUNDLE_COLORS*/', colorsJson);
 html = html.replace('/*BUNDLE_MAPGEN*/', mapgen);
 html = html.replace('/*BUNDLE_RENDER*/', render);
+html = html.replace('/*BUNDLE_DOORORIENT*/', doorOrient);
 html = html.replace('/*BUNDLE_CORE*/', core);
 fs.writeFileSync(outPath, html, 'utf8');
 

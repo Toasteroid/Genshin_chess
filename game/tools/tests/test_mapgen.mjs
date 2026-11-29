@@ -6,6 +6,7 @@ import {
   createRng, generateMap, buildRegions, carvePatches, assignRegionTiles, carveWater,
   lakesToMask, makeGrid, rleEncode, rleDecode, scatterCluster, scatterSingle, BIOME_TILES, DEFAULTS, idx, colorDistance, exportMap, paintToLabel,
 } from '../mapgen/mapgen.mjs';
+import { doorOrientation, DOOR_HORIZONTAL, DOOR_VERTICAL } from '../mapgen/door_orient.mjs';
 
 let checks = 0, failures = 0;
 const check = (label, ok) => { checks++; if (ok) { /* 静默通过，避免刷屏 */ } else { failures++; console.log('  [FAIL] ' + label); } };
@@ -583,6 +584,22 @@ section('植被物种（文档 §2/§3/§4）');
     if (file !== expect) treeMismatch++;
   }
   check('导出的树物种逐格等于生成结果（错 ' + treeMismatch + ' 格）', treeMismatch === 0);
+}
+
+// 门朝向：竖墙必须是竖门（用户在编辑器里报过「竖墙上的横门」）
+{
+  const cells = new Set(['5,2', '5,3', '5,4', '5,5', '5,6', '5,7', '5,8', '6,5', '7,5']);
+  const isWall = (x, y) => cells.has(x + ',' + y);
+  check('竖墙中间的门判成竖门', doorOrientation(isWall, 5, 5) === DOOR_VERTICAL);
+  check('横墙中间的门判成横门', doorOrientation(isWall, 6, 5) === DOOR_HORIZONTAL);
+
+  // 墙角：北/南/东都有墙，但南北连续更长 → 仍然是竖门（以前只看四邻会误判成横门）
+  const corner = new Set(['3,1', '3,2', '3,3', '3,4', '4,3', '5,3']);
+  const isCorner = (x, y) => corner.has(x + ',' + y);
+  check('墙角附近的竖墙门不被误判成横门', doorOrientation(isCorner, 3, 3) === DOOR_VERTICAL);
+
+  // 完全没有墙：默认横门（不报错）
+  check('四邻无墙时默认横门', doorOrientation(() => false, 9, 9) === DOOR_HORIZONTAL);
 }
 
 console.log('');

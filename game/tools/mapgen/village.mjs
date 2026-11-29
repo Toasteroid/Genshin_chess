@@ -9,6 +9,8 @@
 //   · 村内不要太多树，要多花草；
 //   · 左 1/3 进攻区零结构。
 
+import { doorOrientation, DOOR_VERTICAL } from './door_orient.mjs';
+
 const WALL_MASKS = { N: 1, E: 2, S: 4, W: 8 };
 
 // ---------------- 地形斑块噪声（块状，不是斜条纹） ----------------
@@ -547,9 +549,10 @@ export function buildVillage(spec) {
     const roomRects = [];
     for (let r = 0; r < n; r += 1) {
       const [dx, dy] = doors[r];
-      const has = (nx, ny) => inb(nx, ny) && (struct[I(nx, ny)] === WALL || struct[I(nx, ny)] === DOOR);
-      const vertical = (has(dx, dy - 1) || has(dx, dy + 1)) && !(has(dx - 1, dy) || has(dx + 1, dy));
-      if (vertical) doorRot.set(I(dx, dy), 1);
+      // 朝向交给唯一规则（door_orient.mjs）：沿墙段更长的那条轴走，墙角附近不会误判
+      const isWallCell = (nx, ny) => inb(nx, ny)
+        && (struct[I(nx, ny)] === WALL || struct[I(nx, ny)] === DOOR);
+      if (doorOrientation(isWallCell, dx, dy) === DOOR_VERTICAL) doorRot.set(I(dx, dy), 1);
       let rx0, rx1, ry0, ry1;
       if (horizontalDoors) {
         rx0 = x + r * span + 1; rx1 = x + r * span + span - 2;
@@ -868,6 +871,23 @@ export function buildVillage(spec) {
     }
   }
 
+  // ---------------- 7.5 门朝向自检（把历史遗留的横门纠正过来） ----------------
+  // 门必须顺着它所在的那段墙：竖墙 → 竖门。生成过程里后加的开凿/填墙可能让门朝向过期，
+  // 所以这里统一按 door_orient.mjs 的规则重算一遍，并把纠正数量写进报告。
+  let doorFixed = 0;
+  for (let i = 0; i < struct.length; i += 1) {
+    if (struct[i] !== DOOR) continue;
+    const x = i % W, y = Math.floor(i / W);
+    const isWallCell = (nx, ny) => inb(nx, ny)
+      && (struct[I(nx, ny)] === WALL || struct[I(nx, ny)] === DOOR);
+    const want = doorOrientation(isWallCell, x, y);
+    const have = doorRot.get(i) || 0;
+    if (want !== have) {
+      if (want === DOOR_VERTICAL) doorRot.set(i, 1); else doorRot.delete(i);
+      doorFixed += 1;
+    }
+  }
+
   // ---------------- 8. 报告 ----------------
   const roleCount = {};
   for (const b of buildings) for (const role of b.rooms) roleCount[role] = (roleCount[role] || 0) + 1;
@@ -881,7 +901,7 @@ export function buildVillage(spec) {
   return {
     terrain, walls, props, doorRotations: doorRot, grass, trees, debris, tints, terrainTints,
     reports: {
-      errors, buildings, roleCount, plots, skipped, roomTotal, infill, sideDecor,
+      errors, buildings, roleCount, plots, skipped, roomTotal, infill, sideDecor, doorFixed,
       bounds: { x0: VX0, x1: VX1, y0: VY0, y1: VY1 },
       center: [CX, CY],
       counts: {

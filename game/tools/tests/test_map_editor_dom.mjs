@@ -868,14 +868,21 @@ const doorRotation = await evaluate([
   '  ed.paintCells(20, 20);',
   '  var manual = ed.getWallRotation(20, 20);',
   '  var exported = JSON.parse(ed.exportMapJson()).door_rotations || {};',
-  '  return { horizontal: horizontal.rotation, vertical: vertical.rotation, preview: preview, manual: manual, exported: exported };',
+  '  var W = ed.doc.width;',
+  '  var keyVertical = 11 * W + 13;   // 竖墙上的那扇门',
+  '  var keyManual = 20 * W + 20;     // R 锁定的那扇门',
+  '  return { horizontal: horizontal.rotation, vertical: vertical.rotation, preview: preview, manual: manual,',
+  '    exported: exported, keyVertical: keyVertical, keyManual: keyManual };',
   '})()',
 ].join('\n'));
 check('门自动适配：横墙=横门、竖墙=竖门；R 可切竖门',
   doorRotation.horizontal === 0 && doorRotation.vertical === 1
   && doorRotation.preview === 1 && doorRotation.manual === 1);
 check('门旋转写入单文件 door_rotations（' + JSON.stringify(doorRotation.exported) + '）',
-  doorRotation.exported && Object.keys(doorRotation.exported).length === 2
+  doorRotation.exported
+  && doorRotation.exported[doorRotation.keyVertical] === 1
+  && doorRotation.exported[doorRotation.keyManual] === 1
+  // 导入的妖精村竖门也会被恢复，所以这里只断言「写进去的都是竖门」，不断言总数
   && Object.values(doorRotation.exported).every(function (v) { return v === 1; }));
 
 await evaluate(`(function () {
@@ -1567,6 +1574,36 @@ check('Shift+T 是上下镜像（' + JSON.stringify(mirror.afterY) + '）',
 check('再按 T 能镜像回来（' + JSON.stringify(mirror.restored) + '）',
   mirror.restored && mirror.restored.flipX === false && mirror.restored.flipY === false);
 check('复制家具时把镜像一起带走（' + mirror.clipFlipX + '）', mirror.clipFlipX === true);
+
+// ---------------- 门朝向：导入恢复 + 自检纠正（竖墙必须竖门） ----------------
+const doorImport = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var raw = ed.presetJson("fairy_village");',
+  '  if (!raw) return { error: "没有妖精村预置" };',
+  '  var fileVertical = Object.keys(raw.door_rotations || {}).length;',
+  '  // ① 正常导入：文件里的竖门必须被恢复（以前这里只 clear，导致全变横门）',
+  '  var loaded = ed.importMapJson(raw);',
+  '  var afterImport = ed.countVerticalDoors();',
+  '  // ② 破坏版导入：把所有 door_rotations 删掉（= 竖墙上的横门），自检必须自动纠正',
+  '  var broken = JSON.parse(JSON.stringify(raw));',
+  '  broken.door_rotations = {};',
+  '  var fixed = ed.importMapJson(broken);',
+  '  var afterFix = ed.countVerticalDoors();',
+  '  var exported = JSON.parse(ed.exportBundleJson());',
+  '  return {',
+  '    fileVertical: fileVertical,',
+  '    importVertical: afterImport.vertical, importDoors: afterImport.doors,',
+  '    fixedCount: fixed.doorFixed, fixedVertical: afterFix.vertical,',
+  '    exportedVertical: Object.keys(exported.door_rotations || {}).length',
+  '  };',
+  '})()',
+].join('\n'));
+check('导入妖精村后竖门数 = 文件里的竖门数（' + doorImport.importVertical + '/' + doorImport.fileVertical + '）',
+  doorImport.fileVertical === 8 && doorImport.importVertical === doorImport.fileVertical);
+check('删掉 door_rotations 再导入：自检纠正与竖门数对得上（纠正 ' + doorImport.fixedCount + ' 扇 → ' + doorImport.fixedVertical + ' 竖门）',
+  doorImport.fixedCount === 8 && doorImport.fixedVertical === 8);
+check('导出又把竖门写回去（' + doorImport.exportedVertical + ' 扇）', doorImport.exportedVertical === 8);
 
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();
