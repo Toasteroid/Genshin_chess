@@ -4,6 +4,7 @@ extends Control
 
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
+const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
@@ -20,9 +21,13 @@ const ROW_STEP: float = 280.0
 
 var _graph = CampaignGraphClass.new()
 var _levels: Array = []
+var _progress: CampaignProgress = null
 
 
 func _ready() -> void:
+	_progress = CampaignProgressClass.new()
+	_progress.setup(null, 1)
+	_progress.load_progress()
 	_build_background()
 	_load_campaign()
 	_build_layout()
@@ -101,12 +106,26 @@ func _make_node_card(node: Dictionary) -> Control:
 	body.add_child(UiStyleClass.pill(str(_graph.line_of(str(node.get("line", ""))).get("name", "")), Color(0.08, 0.12, 0.17), line_color))
 	body.add_child(UiStyleClass.label(str(node.get("title", "未命名关卡")), 24, UiStyleClass.TEXT_MAIN, true))
 	body.add_child(UiStyleClass.label(str(node.get("subtitle", "")), 13, UiStyleClass.TEXT_DIM))
+	# 进度徽标：已通关 / 未解锁（数据来自 CampaignProgress，唯一写入入口）
+	var level_id: String = str(node.get("id", ""))
+	var cleared: bool = _progress != null and _progress.is_cleared(level_id)
+	var unlocked: bool = _graph.is_unlocked(node, _progress.cleared if _progress != null else []) 		or (_progress != null and _progress.is_unlocked(level_id))
+	var badge_row: HBoxContainer = HBoxContainer.new()
+	badge_row.add_theme_constant_override("separation", 8)
+	if cleared:
+		badge_row.add_child(UiStyleClass.pill("已通关", Color(0.08, 0.2, 0.12), Color("6fe0b0")))
+	elif not unlocked:
+		badge_row.add_child(UiStyleClass.pill("未解锁", Color(0.18, 0.12, 0.12), Color("d97a7a")))
+	body.add_child(badge_row)
 	var fill: Control = Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(fill)
 	body.add_child(UiStyleClass.label("后续 %d 个节点" % (node.get("next", []) as Array).size(), 11, UiStyleClass.TEXT_DIM))
 	var enter: Button = Button.new()
-	enter.text = "进入关卡"
+	enter.text = "再次挑战" if cleared else "进入关卡"
+	enter.disabled = not unlocked
+	if enter.disabled:
+		enter.text = "未解锁"
 	enter.custom_minimum_size = Vector2(140, 44)
 	enter.add_theme_stylebox_override("normal", UiStyleClass.panel_style(ACCENT, ACCENT, 10, 14))
 	enter.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("4a90ff"), Color("7fb4ff"), 10, 14))

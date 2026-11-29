@@ -637,6 +637,13 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 测试钩子：`story_scene_change_enabled` / `last_story_scene_change` / `return_on_finish`；
 - 守卫：`test_story_ending` 12 项；全量 **101 套件 / 5,339 断言**。
 
+### 11.22 通关进度 + 门坐标（2026-11-29）
+
+- 薇斯纳家的门 = **(91,31)**（右侧较大蓝色房间的房门），站到门口相邻格即触发；
+- `CampaignProgress`（systems/save）= 唯一进度写入口：`mark_cleared(level_id, unlocks)` 落盘到槽位 `progress`；
+- 尾声播完记通关 + 解锁 `fairy_village_02`；选关页显示「已通关」徽标、按钮变「再次挑战」，未解锁节点禁用；
+- 守卫：`test_campaign_progress` 12 项；全量 **102 套件 / 5,352 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

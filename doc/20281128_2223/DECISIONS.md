@@ -148,7 +148,11 @@
 - 通关路径按裁决：第三波演出 → 走到薇斯纳家门口（`cell_reached`）→ `scene_change` 进 `house.tscn` 看尾声 → 回选关。
 - 尾声是**独立场景**，复用 `StoryRunner` + `StoryView` + `DialogueWorld`（只有对话忙闲的 ScriptWorld 实现），
   剧本数据在 `data/story/fairy_village_epilogue.json`（不塞进战斗关卡）。
-- 门格暂定 (53,43)（村庄广场旁的门，door_rotations 解出），若美术/关卡指明薇斯纳家具体门，只改这一处坐标。
+- 薇斯纳家的门坐标 = **(91,31)**（用户 2026-11-29 指定：右侧较大的蓝色房间房门）；`cell_reached` 用 radius 1，
+  站到门口相邻格即可判定（门格本身是关门地形，不可站立）。
+- **通关进度唯一写入口**：`CampaignProgress`（`systems/save/`）读写 `SaveStore` 槽位的 `progress{cleared,unlocked}`；
+  尾声场景播完调用 `mark_cleared(level_id, unlocks)`（数据来自尾声 JSON 的 `level_id`/`unlocks`）。
+- 选关页只读进度：已通关 → 「已通关」徽标 + 「再次挑战」；未解锁（按 campaign `requires` + progress.unlocked）→ 禁用按钮。
 
 ---
 

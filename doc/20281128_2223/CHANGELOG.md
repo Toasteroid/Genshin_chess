@@ -3,6 +3,15 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（通关进度 + 薇斯纳家的门坐标）
+
+- 门坐标改为用户指定 **(91,31)**（右侧较大的蓝色房间的房门，door_doorsimple）；`cell_reached` 用 radius 1，站门口即可；
+- 新增 `scripts/systems/save/campaign_progress.gd`（唯一进度写入口）：读 `SaveStore` 槽位的 `progress{cleared,unlocked}`，
+  `mark_cleared(level_id, unlocks)` 落盘；尾声数据带 `level_id` / `unlocks`（数据驱动，场景不猜）；
+- 尾声播完 → 记通关 + 解锁 `fairy_village_02` → 回选关；
+- 选关页：已通关节点显示「已通关」徽标、按钮变「再次挑战」；未解锁节点按钮禁用并显示「未解锁」；
+- 守卫：新增 `test_campaign_progress` 12 项（写/读回/选关徽标/尾声写进度）；全量 **102 套件 / 5,352 断言 / 0 失败 / 16.7s**。
+
 ## 2026-11-29（第三波演出 + 尾声场景）
 
 - 新章节 `wave_3`：相机锁定三个精英（`camera.cells` 取包围盒中心）→ 演出台词（火焰/撤退/失去知觉/耳光）→

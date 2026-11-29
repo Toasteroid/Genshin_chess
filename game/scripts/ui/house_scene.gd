@@ -3,6 +3,7 @@ extends Control
 ## 依赖方向：ui → systems/script（Definition/Runner）+ ScriptWorld 接口（DialogueWorld），无反向边。
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const LEVEL_DATA: String = "res://data/story/fairy_village_epilogue.json"
 const BACKGROUND: String = "res://assets/ui/story/Fairy_Village_2.png"
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
@@ -14,6 +15,10 @@ var definition: ScriptDefinition = null
 var finished: bool = false
 ## 测试可关掉真正的换场景
 var return_on_finish: bool = true
+## 通关记录（数据驱动：来自尾声数据里的 level_id / unlocks）
+var level_id: String = ""
+var unlocks: Array = []
+var progress: CampaignProgress = null
 
 
 func _process(delta: float) -> void:
@@ -55,6 +60,11 @@ func _build_view() -> void:
 
 func _start() -> void:
 	var data: Dictionary = ConfigLoader.read_json(LEVEL_DATA)
+	level_id = str(data.get("level_id", ""))
+	unlocks = data.get("unlocks", []) as Array
+	progress = CampaignProgressClass.new()
+	progress.setup(null, 1)
+	progress.load_progress()
 	definition = ScriptDefinition.from_dict(data)
 	if not definition.is_valid():
 		push_error("HouseScene: 尾声剧本非法 %s" % str(definition.errors))
@@ -86,6 +96,13 @@ func _on_action(action: Dictionary) -> void:
 
 func _on_story_finished() -> void:
 	finished = true
+	# 记通关 + 解锁下一关（数据驱动；失败必须报错，不静默）
+	if not level_id.is_empty() and progress != null:
+		var result: Dictionary = progress.mark_cleared(level_id, unlocks)
+		if bool(result.get("ok", false)):
+			print("[HouseScene] 已记录通关：%s（解锁 %s）" % [level_id, str(unlocks)])
+		else:
+			push_error("HouseScene: 通关记录失败：%s" % str(result.get("reason", "")))
 	print("[HouseScene] 尾声播完，回选关")
 	if return_on_finish:
 		get_tree().change_scene_to_file(LEVEL_SELECT)

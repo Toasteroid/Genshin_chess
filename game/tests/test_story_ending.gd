@@ -56,7 +56,14 @@ func _run() -> void:
 	_check("目标变成「到薇斯纳家」（实际「%s」）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("薇斯纳"))
 	# 走到门口（(53,43) 的门）→ 剧本请求切场景（测试拦截）
-	scene.grid.place_unit(1, Vector2i(53, 43))
+	# 门格本身是关门地形，站到门口相邻格即可（radius 1 判定）
+	var door: Vector2i = Vector2i(91, 31)
+	var placed: bool = false
+	for offset: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		if scene.grid.place_unit(1, door + offset):
+			placed = true
+			break
+	_check("能站到薇斯纳家门口旁边", placed)
 	await _frames(10)
 	_check("到门口后剧本请求切到尾声场景（%s）" % scene.last_story_scene_change,
 		scene.last_story_scene_change == "res://scenes/battle/house.tscn")
