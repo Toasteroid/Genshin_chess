@@ -1638,6 +1638,21 @@ const doorSay = await evaluate([
 check('载入底图后状态栏显示门朝向自检（' + doorSay + '）',
   typeof doorSay === 'string' && doorSay.indexOf('门朝向自检') >= 0);
 
+// 「✔ 自检」按钮：手动触发也要能纠正并报告（用户要求自检可见可操作）
+const selfCheck = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var raw = ed.presetJson("fairy_village");',
+  '  var broken = JSON.parse(JSON.stringify(raw));',
+  '  broken.door_rotations = {};',
+  '  ed.importMapJson(broken);',
+  '  document.getElementById("btnSelfCheck").click();',
+  '  return { text: document.getElementById("err").textContent, vertical: ed.countVerticalDoors().vertical };',
+  '})()',
+].join('\n'));
+check('点「✔ 自检」后状态栏报告并纠正竖门（' + selfCheck.text + '）',
+  typeof selfCheck.text === 'string' && selfCheck.text.indexOf('门朝向自检') >= 0 && selfCheck.vertical === 8);
+
 // 把镜头对准一扇竖门并截图，人工复核「画布上确实是竖的」
 if (doorDraw.vertical) {
   await evaluate('(function () { var ed = window.__editor; ed.setZoom(2.2); ed.centerOnCell(' 

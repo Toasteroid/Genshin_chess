@@ -1237,6 +1237,14 @@
   document.getElementById('btnRotateGhost').addEventListener('click', rotateHeldItem);
   const flipButton = document.getElementById('btnFlipGhost');
   if (flipButton) flipButton.addEventListener('click', () => flipHeldItem('x'));
+  const selfCheckButton = document.getElementById('btnSelfCheck');
+  if (selfCheckButton) {
+    selfCheckButton.addEventListener('click', () => {
+      const fixed = normalizeDoors();
+      draw();
+      say((doorSummary(fixed) || '自检：当前没有门') + (fixed ? '，已自动纠正' : ''));
+    });
+  }
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {

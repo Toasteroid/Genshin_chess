@@ -152,6 +152,11 @@
     } : null),
     hoverCell: (x, y) => { mouseCell = { x: x, y: y }; draw(); },
     normalizeDoors: () => normalizeDoors(),
+    selfCheck: () => {
+      const fixed = normalizeDoors();
+      draw();
+      return { fixed, summary: doorSummary(fixed) };
+    },
     getWallDrawItem: (x, y) => {
       const index = y * doc.width + x;
       const item = hand.walls.get(index);
