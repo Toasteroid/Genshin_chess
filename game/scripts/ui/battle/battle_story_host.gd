@@ -15,6 +15,10 @@ var definition: ScriptDefinition = null
 var session: BattleSession = null
 var scenario: BattleScenario = null
 var grid: GridState = null
+## 动作执行端口（spawn/move/remove/camera/scene_change）；为空时这些动作会被拒绝并报错
+var port: StoryActionPort = null
+
+var _handlers: Dictionary = {}
 
 var _layer: CanvasLayer = null
 var _unit_config: Dictionary = {}
@@ -32,7 +36,8 @@ func start(
 	p_grid: GridState,
 	director: WaveDirector,
 	parent: Node,
-	hud: Callable
+	hud: Callable,
+	p_port: StoryActionPort = null
 ) -> bool:
 	var raw: Variant = level_data.get("script", {})
 	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
@@ -43,6 +48,7 @@ func start(
 	session = p_session
 	scenario = p_scenario
 	grid = p_grid
+	port = p_port
 	_hud = hud
 
 	definition = ScriptDefinition.from_dict(raw)
@@ -77,6 +83,7 @@ func start(
 	if not runner.setup(definition, adapter):
 		push_error("BattleStoryHost: 剧本运行时装配失败")
 		return false
+	_build_handlers()
 	runner.action_requested.connect(_on_action)
 	runner.chapter_started.connect(_on_chapter_started)
 	runner.finished.connect(func() -> void: _say("剧本结束"))
@@ -128,26 +135,128 @@ func _on_chapter_started(chapter_id: String) -> void:
 	_say("章节：%s" % chapter_id)
 
 
+## 动作表：op → 处理函数。加新动作 = 加一行注册 + 一个函数，不改分发逻辑（AGENTS §8.6）。
+func _build_handlers() -> void:
+	_handlers = {
+		"say": _act_say,
+		"narrate": _act_narrate,
+		"objective_set": _act_objective_set,
+		"objective_clear": _act_objective_clear,
+		"set_background": _act_background,
+		"chapter_restart": _act_chapter_restart,
+		"spawn_unit": _act_spawn_unit,
+		"move_unit": _act_move_unit,
+		"remove_unit": _act_remove_unit,
+		"camera": _act_camera,
+		"scene_change": _act_scene_change,
+		"bgm": _act_bgm,
+	}
+
+
 func _on_action(action: Dictionary) -> void:
 	var op: String = str(action.get("op", ""))
-	match op:
-		"say":
-			view.show_line(str(action.get("speaker", "")), str(action.get("text", "")))
-		"narrate":
-			view.show_line("", str(action.get("text", "")))
-		"objective_set":
-			view.show_objective(str(action.get("text", "")))
-		"objective_clear":
-			view.hide_objective()
-		"set_background":
-			view.show_background(str(action.get("image", "")))
-		"chapter_restart":
-			view.hide_all()
-		_:
-			# 尚未实现的剧本动作：绝不静默（AGENTS §11）
-			push_warning("BattleStoryHost: 剧本动作未实现 %s" % op)
-			Reject.warn("剧本", "动作未实现：%s" % op)
-			_say("[剧本] 动作未实现：%s" % op)
+	var handler: Variant = _handlers.get(op, null)
+	if handler is Callable:
+		(handler as Callable).call(action)
+		return
+	# 未注册的动作：绝不静默（AGENTS §11）
+	push_warning("BattleStoryHost: 剧本动作未实现 %s" % op)
+	Reject.warn("剧本", "动作未实现：%s" % op)
+	_say("[剧本] 动作未实现：%s" % op)
+
+
+func _act_say(action: Dictionary) -> void:
+	view.show_line(str(action.get("speaker", "")), str(action.get("text", "")))
+
+
+func _act_narrate(action: Dictionary) -> void:
+	view.show_line("", str(action.get("text", "")))
+
+
+func _act_objective_set(action: Dictionary) -> void:
+	view.show_objective(str(action.get("text", "")))
+
+
+func _act_objective_clear(_action: Dictionary) -> void:
+	view.hide_objective()
+
+
+func _act_background(action: Dictionary) -> void:
+	view.show_background(str(action.get("image", "")))
+
+
+func _act_chapter_restart(_action: Dictionary) -> void:
+	view.hide_all()
+
+
+func _act_spawn_unit(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("spawn_unit", "没有执行端口")
+		return
+	var entry: Dictionary = action.get("entry", {}) if action.get("entry", {}) is Dictionary else {}
+	var cell: Vector2i = _cell_of(action.get("cell", []))
+	var result: Dictionary = port.spawn_unit(entry, cell)
+	if not bool(result["ok"]):
+		_fail_action("spawn_unit", str(result["reason"]))
+		return
+	_say("[剧本] 单位入场：u%d" % int(result["unit_id"]))
+
+
+func _act_move_unit(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("move_unit", "没有执行端口")
+		return
+	var result: Dictionary = port.move_unit(int(action.get("unit", -1)), _cell_of(action.get("cell", [])))
+	if not bool(result["ok"]):
+		_fail_action("move_unit", str(result["reason"]))
+
+
+func _act_remove_unit(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("remove_unit", "没有执行端口")
+		return
+	var result: Dictionary = port.remove_unit(int(action.get("unit", -1)))
+	if not bool(result["ok"]):
+		_fail_action("remove_unit", str(result["reason"]))
+
+
+func _act_camera(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("camera", "没有执行端口")
+		return
+	var mode: String = str(action.get("mode", "focus"))
+	if mode != "focus":
+		_fail_action("camera", "暂不支持的镜头模式：%s" % mode)
+		return
+	var result: Dictionary = port.focus_cell(_cell_of(action.get("cell", [])))
+	if not bool(result["ok"]):
+		_fail_action("camera", str(result["reason"]))
+
+
+func _act_scene_change(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("scene_change", "没有执行端口")
+		return
+	var result: Dictionary = port.request_scene(str(action.get("path", "")))
+	if not bool(result["ok"]):
+		_fail_action("scene_change", str(result["reason"]))
+
+
+func _act_bgm(action: Dictionary) -> void:
+	# 项目暂无音频总线：显式拒绝并告诉玩家/开发者，不静默（AGENTS §11）
+	_fail_action("bgm", "项目暂无音频总线，暂不支持 bgm：%s" % str(action.get("path", "")))
+
+
+func _fail_action(op: String, reason: String) -> void:
+	push_error("BattleStoryHost: 剧本动作失败 %s：%s" % [op, reason])
+	Reject.warn("剧本", "%s 失败：%s" % [op, reason], "")
+	_say("[剧本] %s 失败：%s" % [op, reason])
+
+
+func _cell_of(raw: Variant) -> Vector2i:
+	if raw is Array and (raw as Array).size() == 2:
+		return Vector2i(int((raw as Array)[0]), int((raw as Array)[1]))
+	return Vector2i(-1, -1)
 
 
 func _say(text: String) -> void:

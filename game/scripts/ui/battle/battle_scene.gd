@@ -48,6 +48,10 @@ var props_plant: TileMapLayer = null
 var board_view: BattleBoardView = null
 ## 大地图渲染层（MapRoot/MapView）；靶子被打掉时擦它的贴图
 var map_view: MapView = null
+## 靶子被打掉后的表现响应者（擦贴图/清家具标记）
+var target_presenter: TargetPresenter = null
+## 剧本动作执行端口（spawn/move/remove/camera/scene_change）
+var story_port: StoryActionPort = null
 var unit_layer: Node2D = null
 var hud_label: Label = null
 var camera: Camera2D = null
@@ -248,9 +252,11 @@ func _ready() -> void:
 		return
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
-	# 靶子被打掉：擦贴图 + 清占格（表现层只响应逻辑层信号，不反向改状态）
+	# 靶子被打掉：表现层单独一个响应者（TargetPresenter），场景只接线
+	target_presenter = TargetPresenter.new()
+	target_presenter.setup(map_view, grid, Callable(self, "_sync_view"))
 	if scenario.targets != null:
-		scenario.targets.destroyed.connect(_on_target_destroyed)
+		scenario.targets.destroyed.connect(target_presenter.on_destroyed)
 	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
 	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
 	var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
@@ -311,6 +317,9 @@ func _ready() -> void:
 		get_viewport().size_changed.connect(func() -> void: camera_controller.set_view_size(get_viewport_rect().size))
 	else:
 		push_warning("BattleScene: 相机装配失败 %s" % str(camera_controller.errors))
+	# 剧本端口现在可以拿到单位视图与相机了（此前建端口时它们还不存在）
+	if story_port != null:
+		story_port.bind_views(unit_views, camera_controller)
 
 	# ⑧ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
 	if auto_advance:
@@ -329,9 +338,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			story_host.press_interact()
 		return
 func _start_story(level_data: Dictionary) -> void:
+	story_port = StoryActionPort.new()
+	if not story_port.setup(scenario, session, grid):
+		push_error("BattleScene: 剧本执行端口装配失败")
+		story_port = null
+		return
+	story_port.scene_change_requested.connect(_on_story_scene_change)
 	story_host = BattleStoryHost.new()
-	if not story_host.start(level_data, session, scenario, grid, wave_director, self, Callable(self, "_set_hud")):
+	if not story_host.start(level_data, session, scenario, grid, wave_director, self,
+			Callable(self, "_set_hud"), story_port):
 		story_host = null
+
+
+## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
+func _on_story_scene_change(path: String) -> void:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		push_error("BattleScene: 剧本要切的场景不存在：%s" % path)
+		Reject.warn("剧本", "场景不存在：%s" % path, "")
+		_set_hud("[剧本] 场景不存在：%s" % path)
+		return
+	get_tree().change_scene_to_file(path)
 
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
@@ -496,16 +522,7 @@ func _notify_flow_started() -> void:
 
 ## 波次单位生成后刷新单位视图与棋盘
 ## 波次生成失败：控制台（Reject）+ HUD 双通道，波次不推进（A-39 / §11）
-## 靶子被打掉：逻辑层已经改了 TargetState，这里只做表现（擦贴图/清家具标记/提示）
-func _on_target_destroyed(cell: Vector2i) -> void:
-	if map_view != null:
-		var erased: int = map_view.erase_prop_at(cell)
-		if erased == 0:
-			push_warning("BattleScene: 靶子 %s 没有对应贴图" % str(cell))
-	if grid != null:
-		grid.clear_prop(cell)
-	# 玩家可见提示统一由「射击意图」给出（单一出口）；这里只做表现，避免两条消息互相覆盖
-	_sync_view()
+
 
 
 func _on_wave_failed(message: String) -> void:

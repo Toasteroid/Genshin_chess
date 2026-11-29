@@ -589,6 +589,13 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 左下训练场 4 个靶子：(42,80)–(42,83)，道具与 targets 双份数据有守卫；
 - 守卫：`test_target_state` 12 / `test_target_shot` 14 / `test_script_data` 13；全量 **94 套件 / 5,229 断言**。
 
+### 11.16 清五条技术债（2026-11-29）
+
+- 意图层拆分：`TargetShotIntent`（plan/execute/文案）；`ClickRouter` 改通用 `INTERACT` + 注入查询（不再认识靶子）；
+- 宿主动作表：`op → 处理函数` 字典；靶子表现抽 `TargetPresenter`；
+- 剧本动作端口 `StoryActionPort`：spawn / move / remove（撤场，不计击杀）/ camera / scene_change 已实现；bgm 显式拒绝；
+- 守卫：`test_story_actions` 20 项；全量 **95 套件 / 5,254 断言 / 0 失败 / 17.4s**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

@@ -1,0 +1,88 @@
+class_name TargetShotIntent
+extends RefCounted
+## 表现层的**纯计划**：点一个靶子格该不该开火、为什么不能开、开火后说什么。
+## 不做任何状态修改（状态由 TargetShotAction 改），也不碰场景/UI 节点 —— 便于单测。
+## 依赖方向：ui/battle → core（只读查询），无反向边。
+
+const SCOPE: String = "靶场"
+
+
+## 返回 {ok: bool, action: TargetShotAction, hud: String, reason: String, detail: String}
+## ok=false 时 reason/detail 供 Reject.warn 使用；hud 是玩家可见文案（可为空）。
+static func plan(
+	session: BattleSession,
+	scenario: BattleScenario,
+	selection: SelectionState,
+	cell: Vector2i,
+	events: Array
+) -> Dictionary:
+	if session == null or scenario == null or scenario.targets == null:
+		return {"ok": false, "action": null, "hud": "", "reason": "没有靶场配置", "detail": ""}
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER \
+			or (selection != null and selection.selected_unit_id != actor.unit_id):
+		return {"ok": false, "action": null, "hud": "没有选中我方单位", "reason": "没有选中我方单位", "detail": "cell=%s" % str(cell)}
+	if not scenario.targets.has(cell):
+		return {"ok": false, "action": null, "hud": "这一格没有靶子", "reason": "这一格没有靶子", "detail": str(cell)}
+	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
+	if not ApEconomy.can_purchase(actor.get_ap(), cost):
+		return {"ok": false, "action": null,
+			"hud": "AP 不足：射击靶子要消耗剩余全部 AP（当前 %d）" % actor.get_ap(),
+			"reason": "AP 不足", "detail": "ap=%d" % actor.get_ap()}
+	var shot: TargetShotAction = TargetShotAction.new(actor, cell, scenario.targets, events, cost)
+	return {"ok": true, "action": shot, "hud": "瞄准靶心……", "reason": "", "detail": ""}
+
+
+## 执行：成功则提交动作、等推进、写反馈；失败则 Reject + HUD（保持双通道）。
+## ctx 需要：session / scenario / selection / hud / player_source / clear_selection / advance / events
+func execute(ctx: Dictionary, cell: Vector2i) -> void:
+	var session: BattleSession = ctx.get("session") as BattleSession
+	var scenario: BattleScenario = ctx.get("scenario") as BattleScenario
+	var selection: SelectionState = ctx.get("selection") as SelectionState
+	var hud: BattleHud = ctx.get("hud") as BattleHud
+	var clear_selection: Callable = ctx.get("clear_selection", Callable())
+	var advance: Callable = ctx.get("advance", Callable())
+	var plan_result: Dictionary = plan(session, scenario, selection, cell, ctx.get("events", []) as Array)
+	if not bool(plan_result["ok"]):
+		Reject.warn(SCOPE, str(plan_result["reason"]), str(plan_result["detail"]))
+		if on_reject_clear(clear_selection):
+			pass
+		if hud != null and not str(plan_result["hud"]).is_empty():
+			hud.set_hud(str(plan_result["hud"]))
+		return
+	var shot: TargetShotAction = plan_result["action"] as TargetShotAction
+	var player_source: PlayerActionSource = ctx.get("player_source") as PlayerActionSource
+	if player_source == null:
+		Reject.warn(SCOPE, "缺少玩家动作来源", "")
+		return
+	player_source.push_action(shot)
+	if clear_selection.is_valid():
+		clear_selection.call()
+	if hud != null:
+		hud.set_hud(str(plan_result["hud"]))
+	if advance.is_valid():
+		await advance.call()
+	if hud != null:
+		hud.refresh_top_bar(session.current_unit() if session != null else null)
+		var text: String = result_text(shot, scenario.targets if scenario != null else null)
+		if not text.is_empty():
+			hud.set_hud(text)
+	if not shot.rejected_reason.is_empty():
+		Reject.warn(SCOPE, "射击被拒：%s" % shot.rejected_reason, str(cell))
+
+
+func on_reject_clear(clear_selection: Callable) -> bool:
+	if clear_selection.is_valid():
+		clear_selection.call()
+	return true
+
+
+## 开火结果文案（单一出口：玩家可见的靶场反馈只从这里来）
+static func result_text(shot: TargetShotAction, targets: TargetState) -> String:
+	if shot == null or targets == null:
+		return ""
+	if not shot.rejected_reason.is_empty():
+		return "靶场射击被拒：%s" % shot.rejected_reason
+	if shot.destroyed_now:
+		return "打掉一个靶子（还剩 %d 个）" % targets.remaining()
+	return "命中靶子（还剩 %d 个）" % targets.remaining()

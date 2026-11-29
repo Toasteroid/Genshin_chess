@@ -27,10 +27,16 @@ func _initialize() -> void:
 	# ClickRouter：点靶子格 → TARGET_PROP（优先于选中/移动）
 	var selection: SelectionState = SelectionState.new()
 	var move_range: MoveRange = MoveRange.new()
-	var routed: ClickRouter.Result = ClickRouter.decide(Vector2i(6, 2), grid, scenario, selection, move_range)
-	_check("点到靶子格路由成 TARGET_PROP（%s）" % str(routed.pick), routed.pick == ClickRouter.Pick.TARGET_PROP)
-	var routed_empty: ClickRouter.Result = ClickRouter.decide(Vector2i(10, 6), grid, scenario, selection, move_range)
-	_check("点空地仍然是原来的语义", routed_empty.pick != ClickRouter.Pick.TARGET_PROP)
+	var query: Callable = func(c: Vector2i) -> String:
+		return "target" if scenario.targets.has(c) else ""
+	var routed: ClickRouter.Result = ClickRouter.decide(Vector2i(6, 2), grid, scenario, selection, move_range, query)
+	_check("点到靶子格路由成 INTERACT/target（%s/%s）" % [str(routed.pick), routed.interactable],
+		routed.pick == ClickRouter.Pick.INTERACT and routed.interactable == "target")
+	var routed_empty: ClickRouter.Result = ClickRouter.decide(Vector2i(10, 6), grid, scenario, selection, move_range, query)
+	_check("点空地仍然是原来的语义", routed_empty.pick != ClickRouter.Pick.INTERACT)
+	# 没有注入查询时，路由完全不认识靶子（去特性化）
+	var routed_plain: ClickRouter.Result = ClickRouter.decide(Vector2i(6, 2), grid, scenario, selection, move_range)
+	_check("不注入查询时路由不产生 INTERACT", routed_plain.pick != ClickRouter.Pick.INTERACT)
 
 	# 会话里执行：射击 → AP 用完 → 靶子被打掉 → TARGET_DESTROYED 事件
 	var session: BattleSession = scenario.make_session()

@@ -47,6 +47,8 @@ var _is_downed: bool = false
 var _downed_turns_left: int = 0
 var _is_retreating: bool = false
 var _is_dead: bool = false
+## 剧本/演出把单位撤下场（不是战死：不计入击杀，也不触发死亡事件）
+var _left_battle: bool = false
 var _on_overwatch: bool = false
 
 var _main_weapon_id: String = ""
@@ -87,6 +89,15 @@ func get_shield() -> float:
 
 func is_dead() -> bool:
 	return _is_dead
+
+
+## 剧本撤场（演出/过场用）。与战死区分：击杀统计、死亡事件都按 is_dead 算。
+func leave_battle() -> void:
+	_left_battle = true
+
+
+func is_gone() -> bool:
+	return _is_dead or _left_battle
 
 
 func is_downed() -> bool:

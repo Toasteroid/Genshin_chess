@@ -1,0 +1,101 @@
+class_name StoryActionPort
+extends RefCounted
+## 剧本动作的**执行端口**：把「剧本想做的演出级操作」翻成 core/systems 的公开 API。
+##
+## 为什么要有这一层：剧本逻辑（systems/script）不能引用场景/单位视图，否则反向依赖；
+## 场景也不该为每条剧本动作写一个 if。端口是二者之间的唯一桥：
+##   StoryRunner（动作）→ BattleStoryHost（动作表）→ StoryActionPort（执行）→ core/systems 公开 API
+##
+## 本类只调用所有者提供的公开方法（scenario.spawn_unit / grid.place_unit / turn_manager.remove_unit…），
+## 不改任何私有字段；表现刷新通过注入的 unit_views / camera_controller（可为空，测试友好）。
+
+signal scene_change_requested(path: String)
+
+var scenario: BattleScenario = null
+var session: BattleSession = null
+var grid: GridState = null
+var unit_views: BattleUnitViews = null
+var camera: BattleCameraController = null
+
+
+func setup(p_scenario: BattleScenario, p_session: BattleSession, p_grid: GridState) -> bool:
+	if p_scenario == null or p_grid == null:
+		return false
+	scenario = p_scenario
+	session = p_session
+	grid = p_grid
+	return true
+
+
+## 表现层引用在场景后半段才建好，允许后绑定（不绑定也能跑逻辑，只是不刷新视图）。
+func bind_views(p_unit_views: BattleUnitViews, p_camera: BattleCameraController) -> void:
+	unit_views = p_unit_views
+	camera = p_camera
+
+
+## 返回 {ok: bool, reason: String, unit_id: int}
+func spawn_unit(entry: Dictionary, cell: Vector2i) -> Dictionary:
+	if scenario == null or grid == null:
+		return {"ok": false, "reason": "scenario/grid 为空", "unit_id": -1}
+	var target_cell: Vector2i = cell
+	if target_cell.x < 0 or not grid.is_inside(target_cell) or grid.get_occupant(target_cell) >= 0:
+		target_cell = WaveSpawner.find_spawn_cell(grid, cell)
+	if target_cell.x < 0:
+		return {"ok": false, "reason": "找不到可站立格：%s" % str(cell), "unit_id": -1}
+	var unit: UnitState = scenario.spawn_unit(entry, target_cell)
+	if unit == null:
+		return {"ok": false, "reason": "单位装配失败：%s" % ", ".join(scenario.errors), "unit_id": -1}
+	if session != null:
+		session.turn_manager.add_unit_late(unit)
+		if not session.units.has(unit):
+			session.units.append(unit)
+	if unit_views != null:
+		unit_views.spawn_unit(unit)
+	return {"ok": true, "reason": "", "unit_id": unit.unit_id}
+
+
+## 返回 {ok: bool, reason: String}
+func move_unit(unit_id: int, cell: Vector2i) -> Dictionary:
+	if grid == null or scenario == null:
+		return {"ok": false, "reason": "scenario/grid 为空"}
+	if scenario.unit_by_id(unit_id) == null:
+		return {"ok": false, "reason": "单位不存在：u%d" % unit_id}
+	if not grid.is_inside(cell) or grid.get_occupant(cell) >= 0:
+		return {"ok": false, "reason": "目标格不可用：%s" % str(cell)}
+	if not grid.place_unit(unit_id, cell):
+		return {"ok": false, "reason": "移动失败：%s" % str(cell)}
+	if unit_views != null:
+		unit_views.sync_positions()
+	return {"ok": true, "reason": ""}
+
+
+## 撤场（不是战死）：单位状态 + 行动轴 + 视图三处一起处理
+func remove_unit(unit_id: int) -> Dictionary:
+	if scenario == null:
+		return {"ok": false, "reason": "scenario 为空"}
+	var unit: UnitState = scenario.unit_by_id(unit_id)
+	if unit == null:
+		return {"ok": false, "reason": "单位不存在：u%d" % unit_id}
+	unit.leave_battle()
+	if session != null:
+		session.turn_manager.remove_unit(unit_id)
+		session.units.erase(unit)
+	if unit_views != null:
+		unit_views.remove_gone(unit_id)
+	return {"ok": true, "reason": ""}
+
+
+## 镜头：目前只支持「聚焦某格」（演出镜头系统后续再做）
+func focus_cell(cell: Vector2i) -> Dictionary:
+	if camera == null:
+		return {"ok": false, "reason": "没有相机控制器"}
+	camera.focus_on(cell)
+	return {"ok": true, "reason": ""}
+
+
+## 切场景：只发信号，由场景执行（端口不碰 SceneTree）
+func request_scene(path: String) -> Dictionary:
+	if path.is_empty():
+		return {"ok": false, "reason": "scene_change 缺 path"}
+	scene_change_requested.emit(path)
+	return {"ok": true, "reason": ""}

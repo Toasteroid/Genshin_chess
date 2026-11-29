@@ -61,7 +61,7 @@ func unit_at(unit_id: int, cell: Vector2i, radius: int = 0) -> bool:
 	if grid == null:
 		return false
 	var unit: UnitState = _unit(unit_id)
-	if unit == null or unit.is_dead():
+	if unit == null or unit.is_gone():
 		return false
 	var at: Vector2i = grid.get_cell_of(unit_id)
 	if at == Vector2i(-1, -1):
@@ -71,13 +71,13 @@ func unit_at(unit_id: int, cell: Vector2i, radius: int = 0) -> bool:
 
 func unit_alive(unit_id: int) -> bool:
 	var unit: UnitState = _unit(unit_id)
-	return unit != null and not unit.is_dead()
+	return unit != null and not unit.is_gone()
 
 
 func alive_count(side: int) -> int:
 	var n: int = 0
 	for unit: UnitState in _units():
-		if unit.side == side and not unit.is_dead():
+		if unit.side == side and not unit.is_gone():
 			n += 1
 	return n
 

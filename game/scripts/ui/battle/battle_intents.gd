@@ -81,10 +81,18 @@ func _world_of(screen_pos: Vector2, camera: Camera2D) -> Vector2:
 	return BoardInteraction.screen_to_world(screen_pos, camera.get_canvas_transform())
 
 
+## 「这格有什么可交互的东西」——路由的注入点（目前只有靶子；新玩法加这里，ClickRouter 不改）
+func _interactable_at(cell: Vector2i) -> String:
+	if scenario != null and scenario.targets != null and scenario.targets.has(cell):
+		return "target"
+	return ""
+
+
 func on_click(cell: Vector2i) -> void:
 	if session == null or session.is_over():
 		return   # 战斗已结束：不再接受选中/移动/开火（同上，避免覆盖结果文案）
-	var result: ClickRouter.Result = ClickRouter.decide(cell, grid, scenario, selection, host.move_range)
+	var result: ClickRouter.Result = ClickRouter.decide(
+		cell, grid, scenario, selection, host.move_range, _interactable_at)
 	match result.pick:
 		ClickRouter.Pick.SELECT_UNIT:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
@@ -114,8 +122,12 @@ func on_click(cell: Vector2i) -> void:
 			# 用户口径：不能治疗敌人 —— 不静默失败，明确告诉玩家该点谁
 			hud.set_hud("不能治疗敌人：请点一个友方单位或自己（点空地取消）")
 			print("[Innertest] 治疗选择被拒：u%d 不是友方" % result.unit_id)
-		ClickRouter.Pick.TARGET_PROP:
-			try_target_shot(cell)
+		ClickRouter.Pick.INTERACT:
+			if result.interactable == "target":
+				try_target_shot(cell)
+			else:
+				Reject.warn("交互", "未知的可交互对象：%s" % result.interactable, str(cell))
+				host._clear_selection()
 		ClickRouter.Pick.MOVE_TO:
 			try_move(cell)
 		_:
@@ -414,34 +426,14 @@ func melee_weapon_of(unit: UnitState) -> WeaponState:
 ## 射击靶子（可破坏道具）：靶场教学用。AP 规则与主武器一致（消耗全部剩余 AP、结束回合）；
 ## 不写伤害公式，交给 TargetShotAction + TargetState（AGENTS §3.2 / §8.3）。
 func try_target_shot(cell: Vector2i) -> void:
-	var actor: UnitState = session.current_unit()
-	if actor == null or actor.side != UnitState.Side.PLAYER or selection.selected_unit_id != actor.unit_id:
-		Reject.warn("靶场", "没有选中我方单位", "cell=%s" % str(cell))
-		host._clear_selection()
-		return
-	if scenario == null or scenario.targets == null or not scenario.targets.has(cell):
-		Reject.warn("靶场", "这一格没有靶子", str(cell))
-		hud.set_hud("这一格没有靶子")
-		return
-	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
-	if not ApEconomy.can_purchase(actor.get_ap(), cost):
-		hud.set_hud("AP 不足：射击靶子要消耗剩余全部 AP（当前 %d）" % actor.get_ap())
-		Reject.warn("靶场", "AP 不足", "ap=%d" % actor.get_ap())
-		return
-	var shot: TargetShotAction = TargetShotAction.new(
-		actor, cell, scenario.targets, session.event_sink(), cost)
-	player_source.push_action(shot)
-	host._clear_selection()
-	hud.set_hud("瞄准靶心……")
-	await host._advance_until_player_turn()
-	hud.refresh_top_bar(session.current_unit())
-	if not shot.rejected_reason.is_empty():
-		hud.set_hud("靶场射击被拒：%s" % shot.rejected_reason)
-		Reject.warn("靶场", "射击被拒：%s" % shot.rejected_reason)
-	elif shot.destroyed_now:
-		hud.set_hud("打掉一个靶子（还剩 %d 个）" % scenario.targets.remaining())
-	else:
-		hud.set_hud("命中靶子（还剩 %d 个）" % scenario.targets.remaining())
+	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
+	var intent: TargetShotIntent = TargetShotIntent.new()
+	await intent.execute({
+		"session": session, "scenario": scenario, "selection": selection, "hud": hud,
+		"player_source": player_source, "events": session.event_sink(),
+		"clear_selection": Callable(host, "_clear_selection"),
+		"advance": Callable(host, "_advance_until_player_turn"),
+	}, cell)
 
 
 func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:

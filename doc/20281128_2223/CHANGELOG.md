@@ -3,6 +3,15 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（清五条技术债：意图拆分 / 路由去特性化 / 动作表 / 靶子表现 / 剧本动作端口）
+
+- `TargetShotIntent`：靶场射击的计划+执行+文案从 `battle_intents` 拆出（意图层只 dispatch）；
+- `ClickRouter`：`Pick.TARGET_PROP` → 通用 `Pick.INTERACT` + 注入 `interactable_at` 查询，路由不再认识具体玩法；
+- `BattleStoryHost`：动作分发从 match 改成 `op → 处理函数` 字典（加动作 = 加一行）；
+- `TargetPresenter`：靶子被打掉的表现响应独立（场景只接线）；
+- `StoryActionPort`：spawn_unit / move_unit / remove_unit / camera / scene_change 落地（`remove_unit` = 撤场，`UnitState.leave_battle/is_gone`，不计击杀）；bgm 显式不支持（Reject+HUD）；
+- 守卫：新增 `test_story_actions` 20 项；全量 **95 套件 / 5,254 断言 / 0 失败 / 17.4s**。
+
 ## 2026-11-29（靶子：可破坏道具，端到端）
 
 - `core/target_state.gd`：靶子的**唯一状态所有者**（按格 HP / 打掉信号 / remaining），纯数据；

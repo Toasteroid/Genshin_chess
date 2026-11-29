@@ -17,7 +17,7 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, TARGET_PROP }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT }
 ## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
@@ -26,24 +26,31 @@ class Result extends RefCounted:
 	var pick: int = Pick.CLEAR
 	var cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 	var unit_id: int = -1
+	## INTERACT 时由调用方注入的查询给出（"target" 等）；路由本身不认识具体玩法
+	var interactable: String = ""
 
 
+## `interactable_at`：把「这格有什么可交互的东西」交给调用方（BattleIntents）注入，
+## 路由只做通用判定，不认识靶子/机关/门等具体玩法（AGENTS §8.6：不为新玩法改路由内部）。
 static func decide(
 	cell: Vector2i,
 	grid: GridState,
 	scenario: BattleScenario,
 	selection: SelectionState,
-	move_range: MoveRange
+	move_range: MoveRange,
+	interactable_at: Callable = Callable()
 ) -> Result:
 	var result: Result = Result.new()
 	result.cell = cell
 	if grid == null or not grid.is_inside(cell):
 		return result
 
-	# 靶子（可破坏道具）优先：点它就等于「瞄靶心」
-	if scenario != null and scenario.targets != null and scenario.targets.has(cell):
-		result.pick = Pick.TARGET_PROP
-		return result
+	if interactable_at.is_valid():
+		var kind: String = str(interactable_at.call(cell))
+		if not kind.is_empty():
+			result.pick = Pick.INTERACT
+			result.interactable = kind
+			return result
 
 	var occupant_id: int = grid.get_occupant(cell)
 
