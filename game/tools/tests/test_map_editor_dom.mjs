@@ -1605,6 +1605,48 @@ check('删掉 door_rotations 再导入：自检纠正与竖门数对得上（纠
   doorImport.fixedCount === 8 && doorImport.fixedVertical === 8);
 check('导出又把竖门写回去（' + doorImport.exportedVertical + ' 扇）', doorImport.exportedVertical === 8);
 
+// 画布实际画出来的门贴图必须是「旋转过的」——否则朝向表对了，玩家看到的还是横门（用户 2026-11-28 报）
+const doorDraw = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var vertical = null;',
+  '  var horizontal = null;',
+  '  for (var y = 0; y < ed.doc.height && (!vertical || !horizontal); y += 1) {',
+  '    for (var x = 0; x < ed.doc.width; x += 1) {',
+  '      var seen = ed.getWallDrawItem(x, y);',
+  '      if (!seen || seen.id.indexOf("/door_") < 0) continue;',
+  '      if (seen.rotation === 1 && !vertical) vertical = { x: x, y: y, drawn: seen };',
+  '      if (seen.rotation === 0 && !horizontal) horizontal = { x: x, y: y, drawn: seen };',
+  '    }',
+  '  }',
+  '  return { vertical: vertical, horizontal: horizontal };',
+  '})()',
+].join('\n'));
+check('画布把竖门画成旋转后的贴图（' + JSON.stringify(doorDraw.vertical && doorDraw.vertical.drawn) + '）',
+  doorDraw.vertical && doorDraw.vertical.drawn.rotated === 1 && doorDraw.vertical.drawn.rotation === 1);
+check('横门保持不旋转（' + JSON.stringify(doorDraw.horizontal && doorDraw.horizontal.drawn) + '）',
+  doorDraw.horizontal && doorDraw.horizontal.drawn.rotated === 0);
+// 自检必须在界面里可见（用户 2026-11-28：「Ctrl+F5 后自检没有发生」——它其实跑了，但没说话）
+const doorSay = await evaluate([
+  '(function () {',
+  '  var sel = document.getElementById("presetMap");',
+  '  sel.value = "fairy_village";',
+  '  sel.dispatchEvent(new Event("change", { bubbles: true }));',
+  '  return document.getElementById("err").textContent;',
+  '})()',
+].join('\n'));
+check('载入底图后状态栏显示门朝向自检（' + doorSay + '）',
+  typeof doorSay === 'string' && doorSay.indexOf('门朝向自检') >= 0);
+
+// 把镜头对准一扇竖门并截图，人工复核「画布上确实是竖的」
+if (doorDraw.vertical) {
+  await evaluate('(function () { var ed = window.__editor; ed.setZoom(2.2); ed.centerOnCell(' 
+    + doorDraw.vertical.x + ', ' + doorDraw.vertical.y + '); return true; })()');
+  await sleep(120);
+  const doorShot = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(here, '_editor_door.png'), Buffer.from(doorShot.result.data, 'base64'));
+}
+
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();
 browser.kill();

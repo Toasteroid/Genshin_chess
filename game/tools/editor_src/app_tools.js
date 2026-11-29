@@ -133,6 +133,19 @@
     return DoorOrient.doorOrientation((nx, ny) => isWallCellForDoor(nx, ny, ghostCells), x, y);
   }
 
+  // 门朝向自检结果的可读摘要：让玩家看到自检确实跑过（用户 2026-11-28 要求可见）
+  function doorSummary(fixed) {
+    let doors = 0;
+    let vertical = 0;
+    for (const [index, item] of hand.walls) {
+      if (!isDoorItem(item)) continue;
+      doors += 1;
+      if ((handDoorRotation.get(index) || 0) % 2 === 1) vertical += 1;
+    }
+    if (doors === 0) return '';
+    return '门朝向自检：竖门 ' + vertical + ' / 共 ' + doors + ' 扇' + (fixed ? '（纠正 ' + fixed + ' 扇）' : '（无需纠正）');
+  }
+
   // 门朝向自检：把所有已放门的朝向按「它所在的那段墙」重算一遍（竖墙 → 竖门）。
   // 返回纠正数量；这是「旧图/手工图里的横门」自动纠正的入口。
   function normalizeDoors() {
@@ -364,7 +377,9 @@
     if (!hand[layer]) return;
     const door = isDoorItem(activeItem);
     const rotation = door ? doorRotationAt(x, y, ghostCells) : 0;
-    hand[layer].set(i, door ? EditorCore.rotateItem(activeItem, rotation) : activeItem);
+    // 门只存**原始素材**，朝向单独记在 handDoorRotation（绘制/导出都按它来）。
+    // 以前这里存的是旋转后的 item，于是「导入还原了朝向表但贴图没旋转」就画成横门。
+    hand[layer].set(i, activeItem);
     if (door) {
       if (rotation) handDoorRotation.set(i, rotation); else handDoorRotation.delete(i);
     } else {

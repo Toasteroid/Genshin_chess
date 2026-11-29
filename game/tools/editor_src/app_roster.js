@@ -208,7 +208,13 @@
           kind: OVERLAY_LABELS[key],
           name: item.label || item.id || OVERLAY_LABELS[key],
           detail: '手绘',
-          asset: { item: baseItemById(item.id) || item, layer: key, tint: itemTint, rotation: item.rotated || 0 },
+          asset: {
+          item: baseItemById(item.id) || item,
+          layer: key,
+          tint: itemTint,
+          // 墙/门的朝向记在 handDoorRotation（素材本身不带旋转）
+          rotation: key === 'walls' ? (handDoorRotation.get(index) || 0) : (item.rotated || 0),
+        },
           remove: () => { hand[key].delete(index); if (key === 'walls') handTint.walls.delete(index); },
         });
       }

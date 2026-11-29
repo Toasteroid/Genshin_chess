@@ -44,7 +44,11 @@
     if (!preset) return;
     const result = importMapJson(preset.json);
     refreshWaveSelect();
-    say(result.ok ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length + '）' : result.reason);
+    const summary = result.ok ? doorSummary(result.doorFixed || 0) : '';
+    say(result.ok
+      ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length
+        + '，出生格 ' + doc.spawns.length + '）' + (summary ? ' · ' + summary : '')
+      : result.reason);
     draw();
   });
   document.getElementById('btnReloadRoster').addEventListener('click', async () => {
@@ -65,7 +69,7 @@
           ? '已导入关卡：' + result.units + ' 个单位 / ' + result.waves + ' 波' + (result.resized ? '（画布已调整为 ' + doc.width + '×' + doc.height + '）' : '（地图保持当前）')
           : '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
             + (result.resized ? '（画布已调整）' : '')
-            + (result.doorFixed ? '；门朝向自检纠正 ' + result.doorFixed + ' 扇' : ''))
+            + (doorSummary(result.doorFixed || 0) ? ' · ' + doorSummary(result.doorFixed || 0) : ''))
         : result.reason);
       draw();
     } catch (error) {

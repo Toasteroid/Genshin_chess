@@ -12774,6 +12774,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     );
   }
 
+  // 门在画布/预览里应该用的贴图：原始素材 + 记录下来的朝向（0 = 横，1 = 竖）
+  function doorDrawItemFor(item, index) {
+    if (!isDoorItem(item)) return item;
+    const rotation = handDoorRotation.get(index) || 0;
+    if (!rotation) return item;
+    return EditorCore.rotateItem(item, rotation);
+  }
+
   // 镜像：把整件物件的包围盒中心当轴翻转（贴图与分片位置一起翻，2×1 家具才不会错位）
   function withMirror(targetCtx, rects, flipX, flipY, drawBody) {
     if (!flipX && !flipY) { drawBody(); return; }
@@ -13016,9 +13024,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     for (const layer of HAND_LAYERS) {
       for (const [index, item] of hand[layer]) {
         const x = index % doc.width, y = Math.floor(index / doc.width);
-        drawItemVisual(ctx, item, x, y, size);
+        // 门的朝向唯一来源是 handDoorRotation（贴图存的是原始素材，这里按朝向旋转后再画）
+        const drawItem = layer === 'walls' ? doorDrawItemFor(item, index) : item;
+        drawItemVisual(ctx, drawItem, x, y, size, drawItem.flipX, drawItem.flipY);
         if (layer === 'walls' && handTint.walls.has(index)) {
-          drawTintOverlay(ctx, handTint.walls.get(index), item, x, y, size);
+          drawTintOverlay(ctx, handTint.walls.get(index), drawItem, x, y, size, drawItem.flipX, drawItem.flipY);
         }
       }
     }
@@ -13352,6 +13362,19 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     return DoorOrient.doorOrientation((nx, ny) => isWallCellForDoor(nx, ny, ghostCells), x, y);
   }
 
+  // 门朝向自检结果的可读摘要：让玩家看到自检确实跑过（用户 2026-11-28 要求可见）
+  function doorSummary(fixed) {
+    let doors = 0;
+    let vertical = 0;
+    for (const [index, item] of hand.walls) {
+      if (!isDoorItem(item)) continue;
+      doors += 1;
+      if ((handDoorRotation.get(index) || 0) % 2 === 1) vertical += 1;
+    }
+    if (doors === 0) return '';
+    return '门朝向自检：竖门 ' + vertical + ' / 共 ' + doors + ' 扇' + (fixed ? '（纠正 ' + fixed + ' 扇）' : '（无需纠正）');
+  }
+
   // 门朝向自检：把所有已放门的朝向按「它所在的那段墙」重算一遍（竖墙 → 竖门）。
   // 返回纠正数量；这是「旧图/手工图里的横门」自动纠正的入口。
   function normalizeDoors() {
@@ -13583,7 +13606,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (!hand[layer]) return;
     const door = isDoorItem(activeItem);
     const rotation = door ? doorRotationAt(x, y, ghostCells) : 0;
-    hand[layer].set(i, door ? EditorCore.rotateItem(activeItem, rotation) : activeItem);
+    // 门只存**原始素材**，朝向单独记在 handDoorRotation（绘制/导出都按它来）。
+    // 以前这里存的是旋转后的 item，于是「导入还原了朝向表但贴图没旋转」就画成横门。
+    hand[layer].set(i, activeItem);
     if (door) {
       if (rotation) handDoorRotation.set(i, rotation); else handDoorRotation.delete(i);
     } else {
@@ -14726,7 +14751,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
           kind: OVERLAY_LABELS[key],
           name: item.label || item.id || OVERLAY_LABELS[key],
           detail: '手绘',
-          asset: { item: baseItemById(item.id) || item, layer: key, tint: itemTint, rotation: item.rotated || 0 },
+          asset: {
+          item: baseItemById(item.id) || item,
+          layer: key,
+          tint: itemTint,
+          // 墙/门的朝向记在 handDoorRotation（素材本身不带旋转）
+          rotation: key === 'walls' ? (handDoorRotation.get(index) || 0) : (item.rotated || 0),
+        },
           remove: () => { hand[key].delete(index); if (key === 'walls') handTint.walls.delete(index); },
         });
       }
@@ -15212,7 +15243,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (!preset) return;
     const result = importMapJson(preset.json);
     refreshWaveSelect();
-    say(result.ok ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length + '）' : result.reason);
+    const summary = result.ok ? doorSummary(result.doorFixed || 0) : '';
+    say(result.ok
+      ? '已载入底图：' + preset.id + '（' + preset.json.size[0] + '×' + preset.json.size[1] + '，家具 ' + doc.props.length
+        + '，出生格 ' + doc.spawns.length + '）' + (summary ? ' · ' + summary : '')
+      : result.reason);
     draw();
   });
   document.getElementById('btnReloadRoster').addEventListener('click', async () => {
@@ -15233,7 +15268,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
           ? '已导入关卡：' + result.units + ' 个单位 / ' + result.waves + ' 波' + (result.resized ? '（画布已调整为 ' + doc.width + '×' + doc.height + '）' : '（地图保持当前）')
           : '已导入地图：' + doc.width + '×' + doc.height + '，家具 ' + doc.props.length + '，出生格 ' + doc.spawns.length
             + (result.resized ? '（画布已调整）' : '')
-            + (result.doorFixed ? '；门朝向自检纠正 ' + result.doorFixed + ' 扇' : ''))
+            + (doorSummary(result.doorFixed || 0) ? ' · ' + doorSummary(result.doorFixed || 0) : ''))
         : result.reason);
       draw();
     } catch (error) {
@@ -15383,6 +15418,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
     setSpawnFaction: (faction) => applyFaction(faction),
     resetCamera: () => { camX = 0; camY = 0; zoom = 1; draw(); },
+    centerOnCell: (x, y) => {
+      camX = (x + 0.5) * CELL - canvas.width / (2 * zoom);
+      camY = (y + 0.5) * CELL - canvas.height / (2 * zoom);
+      draw();
+    },
     setWave: (wave) => { setCurrentWave(wave); refreshWaveSelect(); },
     getWave: () => currentWave,
     getWaveStats: () => doc.waveStats(),
@@ -15428,6 +15468,14 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     } : null),
     hoverCell: (x, y) => { mouseCell = { x: x, y: y }; draw(); },
     normalizeDoors: () => normalizeDoors(),
+    getWallDrawItem: (x, y) => {
+      const index = y * doc.width + x;
+      const item = hand.walls.get(index);
+      if (!item) return null;
+      const drawn = doorDrawItemFor(item, index);
+      return { id: drawn.id, w: drawn.w, h: drawn.h, rotated: drawn.rotated || 0,
+        rotation: handDoorRotation.get(index) || 0 };
+    },
     countVerticalDoors: () => {
       let doors = 0;
       let vertical = 0;

@@ -93,6 +93,14 @@
     );
   }
 
+  // 门在画布/预览里应该用的贴图：原始素材 + 记录下来的朝向（0 = 横，1 = 竖）
+  function doorDrawItemFor(item, index) {
+    if (!isDoorItem(item)) return item;
+    const rotation = handDoorRotation.get(index) || 0;
+    if (!rotation) return item;
+    return EditorCore.rotateItem(item, rotation);
+  }
+
   // 镜像：把整件物件的包围盒中心当轴翻转（贴图与分片位置一起翻，2×1 家具才不会错位）
   function withMirror(targetCtx, rects, flipX, flipY, drawBody) {
     if (!flipX && !flipY) { drawBody(); return; }
@@ -335,9 +343,11 @@
     for (const layer of HAND_LAYERS) {
       for (const [index, item] of hand[layer]) {
         const x = index % doc.width, y = Math.floor(index / doc.width);
-        drawItemVisual(ctx, item, x, y, size);
+        // 门的朝向唯一来源是 handDoorRotation（贴图存的是原始素材，这里按朝向旋转后再画）
+        const drawItem = layer === 'walls' ? doorDrawItemFor(item, index) : item;
+        drawItemVisual(ctx, drawItem, x, y, size, drawItem.flipX, drawItem.flipY);
         if (layer === 'walls' && handTint.walls.has(index)) {
-          drawTintOverlay(ctx, handTint.walls.get(index), item, x, y, size);
+          drawTintOverlay(ctx, handTint.walls.get(index), drawItem, x, y, size, drawItem.flipX, drawItem.flipY);
         }
       }
     }

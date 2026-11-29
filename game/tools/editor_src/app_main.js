@@ -102,6 +102,11 @@
     setSpawnConfig: (config) => { spawnConfig = config; setTool('spawn'); },
     setSpawnFaction: (faction) => applyFaction(faction),
     resetCamera: () => { camX = 0; camY = 0; zoom = 1; draw(); },
+    centerOnCell: (x, y) => {
+      camX = (x + 0.5) * CELL - canvas.width / (2 * zoom);
+      camY = (y + 0.5) * CELL - canvas.height / (2 * zoom);
+      draw();
+    },
     setWave: (wave) => { setCurrentWave(wave); refreshWaveSelect(); },
     getWave: () => currentWave,
     getWaveStats: () => doc.waveStats(),
@@ -147,6 +152,14 @@
     } : null),
     hoverCell: (x, y) => { mouseCell = { x: x, y: y }; draw(); },
     normalizeDoors: () => normalizeDoors(),
+    getWallDrawItem: (x, y) => {
+      const index = y * doc.width + x;
+      const item = hand.walls.get(index);
+      if (!item) return null;
+      const drawn = doorDrawItemFor(item, index);
+      return { id: drawn.id, w: drawn.w, h: drawn.h, rotated: drawn.rotated || 0,
+        rotation: handDoorRotation.get(index) || 0 };
+    },
     countVerticalDoors: () => {
       let doors = 0;
       let vertical = 0;
