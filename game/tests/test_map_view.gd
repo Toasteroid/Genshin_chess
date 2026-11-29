@@ -67,6 +67,33 @@ func _initialize() -> void:
 		var overlay: Sprite2D = props_node.get_child(1) as Sprite2D
 		_check("家具染色层是半透明红（a=%.2f）" % overlay.modulate.a, absf(overlay.modulate.a - 0.45) < 0.01)
 
+	# 编辑器 T 键镜像：flip_x 要同时翻贴图与分片位置（2×1 家具才不会错位）
+	var flipped: MapData = MapData.from_dict({
+		"id": "flip_test", "version": 1, "size": [20, 20],
+		"palette": {"terrain": ["soil"]},
+		"layers": {"terrain": [[[400, 0]]]},
+		"props": [{"item": "furniture:bench", "layer": "furniture", "x": 2, "y": 2, "w": 2, "h": 1,
+			"flip_x": true,
+			"pieces": [
+				{"file": "assets/ui/furniture/bed_side_r0c0.png", "col": 0, "row": 0},
+				{"file": "assets/ui/furniture/bed_side_r0c0.png", "col": 1, "row": 0}]}],
+	})
+	_check("MapData 解析 flip_x", flipped.is_clean() and bool((flipped.props[0] as Dictionary).get("flip_x", false)))
+	_check("未写 flip_y 时默认 false", not bool((flipped.props[0] as Dictionary).get("flip_y", false)))
+	var flipped_view: MapView = MapView.new()
+	get_root().add_child(flipped_view)
+	_check("镜像地图 build 成功", flipped_view.build(flipped))
+	var flipped_root: Node = flipped_view.get_node_or_null("Props")
+	if flipped_root != null and flipped_root.get_child_count() == 2:
+		var left_piece: Sprite2D = flipped_root.get_child(0) as Sprite2D
+		var right_piece: Sprite2D = flipped_root.get_child(1) as Sprite2D
+		_check("镜像后贴图 flip_h 生效", left_piece.flip_h and right_piece.flip_h)
+		_check("镜像后分片位置一起翻（col0 → 第 2 格 %.0f，col1 → 第 1 格 %.0f）" % [left_piece.position.x, right_piece.position.x],
+			is_equal_approx(left_piece.position.x, (2 + 1 + 0.5) * 32.0)
+			and is_equal_approx(right_piece.position.x, (2 + 0 + 0.5) * 32.0))
+	else:
+		_check("镜像道具铺出 2 片（实际 %d）" % (flipped_root.get_child_count() if flipped_root != null else -1), false)
+
 	# 单文件契约版本：2 可读，>2 拒绝
 	var schema_ok: MapData = MapData.from_dict({"id": "s2", "version": 1, "schema_version": 2,
 		"size": [20, 20], "palette": {"terrain": ["soil"]}, "layers": {"terrain": [[[400, 0]]]}})

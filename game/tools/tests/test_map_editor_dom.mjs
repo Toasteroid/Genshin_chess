@@ -60,7 +60,7 @@ async function evaluate(expression) {
 }
 
 await send('Runtime.enable');
-// 等编辑器初始化完成（498 张素材要建 Image，急不得）
+// 等编辑器初始化完成（499 张素材要建 Image，急不得）
 let ready = false;
 for (let i = 0; i < 30; i++) {
   await sleep(300);
@@ -77,13 +77,13 @@ const state0 = await evaluate('window.__editor.state()');
 check('共 9 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 9);
 check('分类顺序为 地面 植被 树 碎石 墙 门 栅栏 污渍 家具',
   state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,门,栅栏,污渍,家具');
-check('素材总数 498（实际 ' + state0.total + '）', state0.total === 498);
+check('素材总数 499（实际 ' + state0.total + '）', state0.total === 499);
 check('地面 35 件', state0.tabs[0].count === 35);
 check('墙 128 件（门已拆出）', state0.tabs[4].count === 128);
 check('栅栏 176 件', state0.tabs[6].count === 176);
 check('门 6 件', state0.tabs[5].count === 6);
 check('污渍 18 件', state0.tabs[7].count === 18);
-check('家具 77 件', state0.tabs[8].count === 77);
+check('家具 78 件', state0.tabs[8].count === 78);
 
 const switchTab = await evaluate('(window.__editor.setTab("tree"), document.querySelectorAll("#tabs button.on").length)');
 check('切换页签生效（选中 1 个）', switchTab === 1);
@@ -980,7 +980,10 @@ const propRepeat = await evaluate([
   '  var ed = window.__editor;',
   '  ed.setTab("furniture");',
   '  ed.setTint(true, "#3366ff");',
-  '  var card = document.querySelector("#list .card");',
+  '  var card = Array.prototype.filter.call(document.querySelectorAll("#list .card"), function (c) {',
+  '    return c.dataset.id === "furniture:armchair_back";',
+  '  })[0];',
+  '  if (!card) return { error: "找不到 armchair_back 卡片" };',
   '  card.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));',
   '  ed.setGhostRotation(1);',
   '  var c = document.getElementById("canvas");',
@@ -1490,6 +1493,80 @@ check('开局波我方 2 人（' + levelPreset.ally0 + '）', levelPreset.ally0 
 check('载入后导出关卡：2 个初始单位 / 3 波',
   levelPreset.exportUnits === 2 && levelPreset.exportWaves === 3);
 
+
+// ---------------- Ctrl+C 分层复制 + T 镜像 ----------------
+const copyLayer = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var doc = ed.doc;',
+  '  var table = ed.lookup.get("furniture:doublebed_back") || ed.lookup.get("furniture:tablelong_side");',
+  '  var spot = null;',
+  '  for (var y = 0; y < doc.height && !spot; y++) {',
+  '    for (var x = 0; x < doc.width; x++) {',
+  '      if (doc.canPlace(table, x, y).ok) { spot = { x: x, y: y }; break; }',
+  '    }',
+  '  }',
+  '  if (!spot) return { error: "找不到空地放家具" };',
+  '  var placed = doc.addProp(table, spot.x, spot.y);',
+  '  ed.setToolByName("select");',
+  '  ed.selectCell(spot.x, spot.y);',
+  '  var entry = ed.getSelectedEntry();',
+  '  ed.copyAsset();',
+  '  var clipA = ed.getClipboard();',
+  '  ed.setToolByName("prop");',
+  '  ed.hoverCell(spot.x, spot.y);',
+  '  ed.copyAsset();',
+  '  var clipB = ed.getClipboard();',
+  '  return {',
+  '    spot: spot, ok: placed.ok, total: ed.doc.props.length,',
+  '    entryLayer: entry && entry.asset ? entry.asset.layer : "",',
+  '    layerSelect: clipA && clipA.layer, idSelect: clipA && clipA.id,',
+  '    layerProp: clipB && clipB.layer,',
+  '    expectId: table.id',
+  '  };',
+  '})()',
+].join('\n'));
+check('选中工具点家具格：默认行是该格家具而非地皮（' + (copyLayer.entryLayer || copyLayer.error) + '）',
+  copyLayer.entryLayer === 'furniture');
+check('Ctrl+C 复制的是家具（' + copyLayer.layerSelect + ' / ' + copyLayer.idSelect + '）',
+  copyLayer.layerSelect === 'furniture' && copyLayer.idSelect === copyLayer.expectId);
+check('家具工具下 Ctrl+C 复制光标下的家具（' + copyLayer.layerProp + '）',
+  copyLayer.layerProp === 'furniture');
+
+const mirror = await evaluate([
+  '(function () {',
+  '  var ed = window.__editor;',
+  '  var doc = ed.doc;',
+  '  var spot = ' + JSON.stringify(copyLayer.spot || { x: 0, y: 0 }) + ';',
+  '  ed.setToolByName("select");',
+  '  ed.copyAsset();',
+  '  var before = ed.getPropFlip(spot.x, spot.y);',
+  '  ed.flipHeld("x");',
+  '  var afterX = ed.getPropFlip(spot.x, spot.y);',
+  '  ed.copyAsset();',
+  '  var clip = ed.getClipboard();',
+  '  var exported = doc.exportJson().props.filter(function (p) {',
+  '    return p.x === spot.x && p.y === spot.y;',
+  '  })[0] || {};',
+  '  ed.flipHeld("y");',
+  '  var afterY = ed.getPropFlip(spot.x, spot.y);',
+  '  ed.flipHeld("y");',
+  '  ed.flipHeld("x");',
+  '  var restored = ed.getPropFlip(spot.x, spot.y);',
+  '  return {',
+  '    before: before, afterX: afterX, afterY: afterY, restored: restored,',
+  '    clipFlipX: clip && clip.flipX, exportedFlipX: exported.flip_x === true',
+  '  };',
+  '})()',
+].join('\n'));
+check('T 镜像：家具从「无镜像」变成 flipX（' + JSON.stringify(mirror.afterX) + '）',
+  mirror.before && mirror.before.flipX === false && mirror.afterX && mirror.afterX.flipX === true);
+check('镜像后的导出带 flip_x（' + mirror.exportedFlipX + '）', mirror.exportedFlipX === true);
+check('Shift+T 是上下镜像（' + JSON.stringify(mirror.afterY) + '）',
+  mirror.afterY && mirror.afterY.flipY === true);
+check('再按 T 能镜像回来（' + JSON.stringify(mirror.restored) + '）',
+  mirror.restored && mirror.restored.flipX === false && mirror.restored.flipY === false);
+check('复制家具时把镜像一起带走（' + mirror.clipFlipX + '）', mirror.clipFlipX === true);
 
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 ws.close();

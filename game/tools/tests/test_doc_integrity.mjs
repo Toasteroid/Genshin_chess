@@ -26,7 +26,8 @@ const REQUIRED = [
   'doc/大地图部分专题/妖精村.md',
   'doc/人物技能/薇斯纳.md',
   'doc/人物技能/沃雅妮莎.md',
-  'doc/关卡说明/妖精村关卡.md',
+  'doc/关卡说明/妖精村/妖精村关卡.md',
+  'doc/关卡说明/妖精村/妖精村剧本.md',
   'doc/人物技能/精英NPC/阿廖莎·林德贝克五世.md',
 ];
 for (const rel of REQUIRED) {

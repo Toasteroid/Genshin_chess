@@ -54,6 +54,9 @@
       rotated: prop.item.variantRotation || prop.item.rotated || 0,
       kind: prop.item.kind || 'OPEN',
       tint: prop.tint || null,
+      // 镜像只在为 true 时写出，避免给每件家具平白加两个字段
+      ...(prop.flipX ? { flip_x: true } : {}),
+      ...(prop.flipY ? { flip_y: true } : {}),
       pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
     }));
     out.spawns = doc.exportJson().spawns;
@@ -124,14 +127,32 @@
       setTool('select');
       const same = selectedCell && selectedCell.x === x && selectedCell.y === y && !isRegionSelection();
       const prev = selectedEntryIndex;
+      dragging = null;
+      moving = null;
       selectedCell = { x, y };
       selectRect = { x0: x, y0: y, x1: x, y1: y };
       refreshCellObjects();
-      if (cellObjects.length > 0) selectedEntryIndex = same ? (prev + 1) % cellObjects.length : 0;
+      if (cellObjects.length > 0) {
+        selectedEntryIndex = same ? (prev + 1) % cellObjects.length : defaultEntryIndex();
+        selectedEntryExplicit = true;
+      }
+      const pickedEntry = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
+      selected = pickedEntry && pickedEntry.prop ? pickedEntry.prop : null;
       renderCellObjects();
       draw();
     },
-    getClipboard: () => clipboardAsset ? { id: clipboardAsset.item.id, tint: clipboardAsset.tint, rotation: clipboardAsset.rotation, layer: clipboardAsset.layer } : null,
+    getClipboard: () => (clipboardAsset ? {
+      id: clipboardAsset.item.id, tint: clipboardAsset.tint, rotation: clipboardAsset.rotation,
+      layer: clipboardAsset.layer, flipX: !!clipboardAsset.flipX, flipY: !!clipboardAsset.flipY,
+    } : null),
+    hoverCell: (x, y) => { mouseCell = { x: x, y: y }; draw(); },
+    copyAsset: () => copySelectedAsset(),
+    flipHeld: (axis) => flipHeldItem(axis || 'x'),
+    getGhostFlip: () => ({ x: ghostFlipX, y: ghostFlipY }),
+    getPropFlip: (x, y) => {
+      const prop = doc.propAtPixel(x * CELL, y * CELL);
+      return prop ? { flipX: !!prop.flipX, flipY: !!prop.flipY, id: prop.item.id } : null;
+    },
     setGhostRotation: (n) => { ghostRotation = ((Number(n) || 0) % 4 + 4) % 4; draw(); },
     getCellScreen: (x, y) => cellToScreen(x, y),
     getSelectedEntry: () => (selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex])

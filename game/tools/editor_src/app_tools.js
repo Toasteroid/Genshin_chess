@@ -232,20 +232,58 @@
     paintDrag.cells = cells;
   }
 
+  // 「选中」工具下的复制优先级：家具 > 墙/栅栏 > 树 > 碎石 > 草 > 污渍 > 地皮
+  const COPY_PRIORITY = ['furniture', 'walls', 'trees', 'debris', 'grass', 'filth', 'terrain'];
+
+  function layerLabelOf(layer) {
+    const labels = {
+      furniture: '家具', walls: '墙/栅栏', trees: '树', debris: '碎石', grass: '草',
+      filth: '污渍', terrain: '地皮',
+    };
+    return labels[layer] || layer;
+  }
+
+  // Ctrl+C 的真正语义：**复制光标下、当前图层**的物件；没切工具时取该格最上层的物件。
+  // 以前一律拿「选中」面板第 1 行（= 地皮），所以永远只能复制地皮。
   function copySelectedAsset() {
-    const entry = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
-    if (!entry || !entry.asset || !entry.asset.item) {
-      say('先用「选中」点格子，再点一次轮换到要复制的素材');
-      return false;
+    let entry = null;
+    let source = '';
+    if (selectedEntryExplicit && selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex]) {
+      entry = cellObjects[selectedEntryIndex];
+      source = '选中面板';
+    } else {
+      const cell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? mouseCell : selectedCell;
+      if (!cell) { say('把鼠标移到要复制的格子上再 Ctrl+C'); return false; }
+      const entries = cellEntriesFor(cell).filter((e) => e && e.asset && e.asset.item);
+      const layer = tool === 'prop' ? 'furniture' : (tool === 'paint' && activeItem ? activeItem.layer : null);
+      if (layer) {
+        entry = entries.find((e) => e.asset.layer === layer) || null;
+        if (!entry) {
+          const available = [...new Set(entries.map((e) => layerLabelOf(e.asset.layer)))].join('、') || '空';
+          say('这一格没有「' + layerLabelOf(layer) + '」可复制（这格有：' + available + '）；切到对应工具，或用「选中」面板点一行');
+          return false;
+        }
+      } else {
+        for (const candidate of COPY_PRIORITY) {
+          entry = entries.find((e) => e.asset.layer === candidate) || null;
+          if (entry) break;
+        }
+        if (!entry) { say('这一格没有可复制的对象'); return false; }
+        source = '格子最上层';
+      }
     }
+    if (!entry || !entry.asset || !entry.asset.item) { say('这一格没有可复制的对象'); return false; }
     clipboardAsset = {
       item: entry.asset.item,
       layer: entry.asset.layer,
       tint: entry.asset.tint || null,
       rotation: entry.asset.rotation || 0,
+      flipX: !!entry.asset.flipX,
+      flipY: !!entry.asset.flipY,
     };
-    say('已复制 ' + (entry.asset.item.label || entry.asset.item.id) + (
-      entry.asset.tint ? '（染色 ' + entry.asset.tint + '）' : '') + '；Ctrl+V 粘贴幽灵');
+    say('已复制[' + layerLabelOf(entry.asset.layer) + '] ' + (entry.asset.item.label || entry.asset.item.id) + (
+      entry.asset.tint ? '（染色 ' + entry.asset.tint + '）' : '') + (
+      entry.asset.flipX || entry.asset.flipY ? '（镜像）' : '') + ' · 来源：' + source + '；Ctrl+V 粘贴幽灵');
     return true;
   }
 
@@ -257,8 +295,12 @@
     const asset = clipboardAsset;
     activeItem = asset.item;
     ghostRotation = asset.rotation || 0;
+    ghostFlipX = !!asset.flipX;
+    ghostFlipY = !!asset.flipY;
     ghostTint = asset.tint || null;
     ghostTintOverride = true;
+    selectedEntryExplicit = false;
+    selected = null;
     if (asset.layer === 'furniture') {
       setTool('prop');
       dragging = { item: asset.item };
@@ -755,7 +797,11 @@
       event.preventDefault();
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       activeItem = item;
+      selectedEntryExplicit = false;
+      selected = null;
       ghostRotation = 0;
+      ghostFlipX = false;
+      ghostFlipY = false;
       doorRotationLocked = false;
       ghostTint = null;
       ghostTintOverride = false;
@@ -898,16 +944,23 @@
       const wasSameCell = selectedCell && selectedCell.x === cell.x && selectedCell.y === cell.y
         && !isRegionSelection();
       const previousIndex = selectedEntryIndex;
+      dragging = null;
+      moving = null;
       selectedCell = { x: cell.x, y: cell.y };
       selectAnchor = { x: cell.x, y: cell.y };
       selectRect = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
       refreshCellObjects();
       if (cellObjects.length > 0) {
-        // 同一格再点：轮换到下一个素材；换格：从第一个开始
-        selectedEntryIndex = wasSameCell ? (previousIndex + 1) % cellObjects.length : 0;
+        // 同一格再点：轮换到下一个素材；换格：落到「最上层」的对象（家具优先，不是地皮）
+        selectedEntryIndex = wasSameCell ? (previousIndex + 1) % cellObjects.length : defaultEntryIndex();
+        selectedEntryExplicit = true;
       } else {
         selectedEntryIndex = -1;
+        selectedEntryExplicit = false;
       }
+      // 让「选中」与面板保持一致：镜像/删除都作用于当前这一行
+      const picked = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
+      selected = picked && picked.prop ? picked.prop : null;
       renderCellObjects();
       draw();
       return;
@@ -940,7 +993,7 @@
     if (dragging) {
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
       const item = furnitureForRotation(dragging.item, ghostRotation);
-      const placed = doc.addProp(item, cell.x, cell.y);
+      const placed = doc.addProp(item, cell.x, cell.y, { flipX: ghostFlipX, flipY: ghostFlipY });
       if (placed.ok) {
         selected = placed.prop;
         const propTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
@@ -1063,6 +1116,61 @@
     return false;
   }
 
+  // T：镜像。T = 左右翻，Shift+T = 上下翻。作用于「幽灵 / 正在搬的家具 / 选中面板里点中的家具」
+  function flipHeldItem(axis) {
+    const which = axis === 'y' ? '上下' : '左右';
+    // 用户明确点过「选中」面板的行 → 就翻那一件（优先于残留的幽灵/搬动状态）
+    if (selectedEntryExplicit && selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex]
+        && cellObjects[selectedEntryIndex].prop && doc.props.includes(cellObjects[selectedEntryIndex].prop)) {
+      const entry = cellObjects[selectedEntryIndex];
+      doc.flipProp(entry.prop, axis);
+      say('已镜像：' + entry.name + '（' + which + '）');
+      refreshCellObjects();
+      draw();
+      return true;
+    }
+    if (dragging) {
+      if (axis === 'y') ghostFlipY = !ghostFlipY; else ghostFlipX = !ghostFlipX;
+      say('幽灵镜像：' + which + '（' + (ghostFlipX ? '左右翻 ' : '') + (ghostFlipY ? '上下翻' : '') + '）');
+      draw();
+      return true;
+    }
+    if (moving) {
+      doc.flipProp(moving.prop, axis);
+      say('已镜像：' + (moving.prop.item.label || moving.prop.item.id) + '（' + which + '）');
+      draw();
+      return true;
+    }
+    if (selected && doc.props.includes(selected)) {
+      doc.flipProp(selected, axis);
+      say('已镜像：' + (selected.item.label || selected.item.id) + '（' + which + '）');
+      draw();
+      return true;
+    }
+    if (selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex]) {
+      const entry = cellObjects[selectedEntryIndex];
+      if (entry.prop && doc.props.includes(entry.prop)) {
+        doc.flipProp(entry.prop, axis);
+        say('已镜像：' + entry.name + '（' + which + '）');
+        refreshCellObjects();
+        draw();
+        return true;
+      }
+    }
+    say('先拿起家具、点一下已放置的家具，或在「选中」面板点一行，再按 T 镜像');
+    return false;
+  }
+
+  function onFlipShortcut(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const isT = event.key === 't' || event.key === 'T' || event.code === 'KeyT';
+    if (!isT) return;
+    const target = event.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    event.preventDefault();
+    flipHeldItem(event.shiftKey ? 'y' : 'x');
+  }
+
   // R：用 event.code 兜底（中文输入法/键盘布局下 event.key 可能不是 'r'）
   function onRotateShortcut(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -1075,13 +1183,17 @@
     rotateHeldItem();
   }
   document.addEventListener('keydown', onRotateShortcut, true);
+  document.addEventListener('keydown', onFlipShortcut, true);
   document.getElementById('btnRotateGhost').addEventListener('click', rotateHeldItem);
+  const flipButton = document.getElementById('btnFlipGhost');
+  if (flipButton) flipButton.addEventListener('click', () => flipHeldItem('x'));
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
     } else if (event.key === 'Escape') {
-      dragging = null; moving = null; selected = null; ghostRotation = 0; ghostTint = null; ghostTintOverride = false; say(''); draw();
+      dragging = null; moving = null; selected = null; ghostRotation = 0;
+      ghostFlipX = false; ghostFlipY = false; ghostTint = null; ghostTintOverride = false; say(''); draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
       if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
       event.preventDefault();

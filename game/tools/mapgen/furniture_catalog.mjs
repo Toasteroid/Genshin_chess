@@ -76,7 +76,18 @@ export function buildCatalog(files) {
       maxCol = Math.max(maxCol, piece.col + Math.max(1, Math.round(piece.w / CELL)));
       maxRow = Math.max(maxRow, piece.row + Math.max(1, Math.round(piece.h / CELL)));
     }
-    const covered = new Set(group.pieces.map((p) => p.row + ',' + p.col));
+    // 一片可能占多格（整图家具：一张 256×256 就是 8×8），要把覆盖的每一格都记上，
+    // 否则整图家具会被误判成「有空格」。
+    const covered = new Set();
+    for (const piece of group.pieces) {
+      const spanCols = Math.max(1, Math.round(piece.w / CELL));
+      const spanRows = Math.max(1, Math.round(piece.h / CELL));
+      for (let dr = 0; dr < spanRows; dr++) {
+        for (let dc = 0; dc < spanCols; dc++) {
+          covered.add((piece.row + dr) + ',' + (piece.col + dc));
+        }
+      }
+    }
     let complete = true;
     for (let row = 0; row < maxRow; row++) {
       for (let col = 0; col < maxCol; col++) {
@@ -123,7 +134,13 @@ export function validateCatalog(items) {
 export function cellsOf(item, originX, originY) {
   const out = [];
   for (const piece of item.pieces) {
-    out.push([originX + piece.col, originY + piece.row]);
+    const spanCols = Math.max(1, Math.round((piece.w || CELL) / CELL));
+    const spanRows = Math.max(1, Math.round((piece.h || CELL) / CELL));
+    for (let dr = 0; dr < spanRows; dr++) {
+      for (let dc = 0; dc < spanCols; dc++) {
+        out.push([originX + piece.col + dc, originY + piece.row + dr]);
+      }
+    }
   }
   return out;
 }

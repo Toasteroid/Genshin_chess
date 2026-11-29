@@ -276,6 +276,46 @@ section('波次面板数据（waveStats / clearWave / removeWave）');
   check('导出关卡：第 2 波触发方式 wave_cleared', level.waves[0].trigger.type === 'wave_cleared');
 }
 
+section('镜像（T）与单文件往返');
+{
+  const doc = new MapDoc(20, 20);
+  const placed = doc.addProp(bed, 5, 5, { flipX: true });
+  check('addProp 支持 flipX', placed.ok === true && doc.props[0].flipX === true && doc.props[0].flipY === false);
+
+  const flipY = doc.flipProp(doc.props[0], 'y');
+  check('flipProp(y) 翻转上下', flipY.ok === true && doc.props[0].flipY === true && doc.props[0].flipX === true);
+  const flipX = doc.flipProp(doc.props[0], 'x');
+  check('flipProp(x) 再翻回左右', flipX.ok === true && doc.props[0].flipX === false && doc.props[0].flipY === true);
+
+  const json = doc.exportJson();
+  check('exportJson 只在镜像时写字段（flip_y=true，flip_x 不写）',
+    !('flip_x' in json.props[0]) && json.props[0].flip_y === true);
+
+  // 导入回读（findItem 用本测试的目录）
+  const findItem = (id) => items.find((i) => i.id === id || ('furniture:' + i.id) === id) || null;
+  const doc2 = new MapDoc(20, 20);
+  const imported = doc2.importMap(json, findItem);
+  check('importMap 读回镜像', imported.ok === true && doc2.props[0].flipY === true && doc2.props[0].flipX === false);
+
+  // 只写 true（不写 false）保持地图文件干净
+  const clean = new MapDoc(20, 20);
+  clean.addProp(bed, 1, 1);
+  const cleanJson = clean.exportJson();
+  check('未镜像的家具不写 flip 字段（导出更小）',
+    !('flip_x' in cleanJson.props[0]) && !('flip_y' in cleanJson.props[0]));
+
+  // 撤销要能还原镜像
+  const undoDoc = new MapDoc(20, 20);
+  undoDoc.addProp(bed, 2, 2);
+  undoDoc.flipProp(undoDoc.props[0], 'x');
+  check('翻转后 flipX 为 true', undoDoc.props[0].flipX === true);
+  undoDoc.undo(findItem);
+  check('撤销一步后镜像被还原（不静默丢状态）',
+    undoDoc.props.length === 1 && undoDoc.props[0].flipX === false);
+  undoDoc.redo(findItem);
+  check('重做后又回到镜像状态', undoDoc.props[0].flipX === true);
+}
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 process.exit(failures > 0 ? 1 : 0);

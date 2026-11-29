@@ -186,6 +186,9 @@ func _stamp_props() -> bool:
 		var x: int = int(entry.get("x", 0))
 		var y: int = int(entry.get("y", 0))
 		var tint_text: String = str(entry.get("tint", ""))
+		# 编辑器 T 键镜像：flip_x = 左右翻，flip_y = 上下翻（缺省 false）
+		var flip_x: bool = bool(entry.get("flip_x", false))
+		var flip_y: bool = bool(entry.get("flip_y", false))
 		var pieces: Variant = entry.get("pieces", [])
 		if not (pieces is Array):
 			continue
@@ -207,15 +210,25 @@ func _stamp_props() -> bool:
 			sprite.centered = true
 			# 整图家具（160×160 等）按 footprint 中心落位；32 切片仍按格落位
 			var whole: bool = texture.get_width() > CELL or texture.get_height() > CELL
-			var center_x: float = (x + float(entry.get("w", 1)) / 2.0) * CELL if whole else (x + col + 0.5) * CELL
-			var center_y: float = (y + float(entry.get("h", 1)) / 2.0) * CELL if whole else (y + row + 0.5) * CELL
+			# 整图家具以 footprint 中心落位（镜像只翻贴图）；切片家具镜像时要连**分片位置**一起翻，
+			# 否则 2×1 的家具会出现「左半边跑到右边、右半边留在左边」的错位。
+			var width_cells: int = maxi(1, int(entry.get("w", 1)))
+			var height_cells: int = maxi(1, int(entry.get("h", 1)))
+			var eff_col: int = (width_cells - 1 - col) if (flip_x and not whole) else col
+			var eff_row: int = (height_cells - 1 - row) if (flip_y and not whole) else row
+			var center_x: float = (x + float(width_cells) / 2.0) * CELL if whole else (x + eff_col + 0.5) * CELL
+			var center_y: float = (y + float(height_cells) / 2.0) * CELL if whole else (y + eff_row + 0.5) * CELL
 			sprite.position = Vector2(center_x, center_y)
+			sprite.flip_h = flip_x
+			sprite.flip_v = flip_y
 			root.add_child(sprite)
 			if not tint_text.is_empty() and Color.html_is_valid(tint_text):
 				var overlay: Sprite2D = Sprite2D.new()
 				overlay.texture = texture
 				overlay.centered = true
 				overlay.position = sprite.position
+				overlay.flip_h = flip_x
+				overlay.flip_v = flip_y
 				var color: Color = Color.html(tint_text)
 				color.a = 0.45
 				overlay.modulate = color

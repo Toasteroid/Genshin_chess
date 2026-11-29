@@ -21,10 +21,13 @@
   let mouseCell = { x: 0, y: 0 };
   let ghostCell = null;
   let ghostRotation = 0;      // R 键旋转（0/90/180/270）
+  let ghostFlipX = false;     // T 键左右镜像
+  let ghostFlipY = false;     // Shift+T 上下镜像
   let ghostTint = null;       // 幽灵染色（粘贴带过来的颜色；null = 不染）
   let ghostTintOverride = false; // true = 使用 ghostTint（哪怕是 null），false = 跟随当前染色设置
   let selectedEntryIndex = -1;   // 选中格子里当前轮换到的素材
-  let clipboardAsset = null;     // Ctrl+C 复制的素材：{item, layer, tint, rotation}
+  let selectedEntryExplicit = false; // 用户点过「选中」面板的某一行（true 时 Ctrl+C 复制该行）
+  let clipboardAsset = null;     // Ctrl+C 复制的素材：{item, layer, tint, rotation, flipX, flipY}
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
@@ -90,20 +93,43 @@
     );
   }
 
-  function drawItemVisual(targetCtx, item, cellX, cellY, size) {
-    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
-      const img = imageOf(rect.file);
-      if (!img.complete || img.naturalWidth === 0) continue;
-      if (rect.angle) {
-        targetCtx.save();
-        targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
-        targetCtx.rotate(rect.angle * Math.PI / 180);
-        targetCtx.drawImage(img, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
-        targetCtx.restore();
-      } else {
-        targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
-      }
+  // 镜像：把整件物件的包围盒中心当轴翻转（贴图与分片位置一起翻，2×1 家具才不会错位）
+  function withMirror(targetCtx, rects, flipX, flipY, drawBody) {
+    if (!flipX && !flipY) { drawBody(); return; }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const rect of rects) {
+      minX = Math.min(minX, rect.sx);
+      minY = Math.min(minY, rect.sy);
+      maxX = Math.max(maxX, rect.sx + rect.w);
+      maxY = Math.max(maxY, rect.sy + rect.h);
     }
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    targetCtx.translate(-cx, -cy);
+    drawBody();
+    targetCtx.restore();
+  }
+
+  function drawItemVisual(targetCtx, item, cellX, cellY, size, flipX, flipY) {
+    const rects = itemPieceRects(item, cellX, cellY, size);
+    withMirror(targetCtx, rects, !!flipX, !!flipY, () => {
+      for (const rect of rects) {
+        const img = imageOf(rect.file);
+        if (!img.complete || img.naturalWidth === 0) continue;
+        if (rect.angle) {
+          targetCtx.save();
+          targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
+          targetCtx.rotate(rect.angle * Math.PI / 180);
+          targetCtx.drawImage(img, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
+          targetCtx.restore();
+        } else {
+          targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
+        }
+      }
+    });
   }
 
   // 染色贴图：source-atop 只给素材不透明像素上色（墙/家具/地面通用）
@@ -127,22 +153,25 @@
   }
 
   // 半透明染色层：按分片矩形铺色，不改变原贴图
-  function drawTintOverlay(targetCtx, color, item, cellX, cellY, size) {
+  function drawTintOverlay(targetCtx, color, item, cellX, cellY, size, flipX, flipY) {
     if (!color) return;
-    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
-      const tinted = tintedImage(rect.file, color);
-      if (!tinted) continue;
-      targetCtx.save();
-      targetCtx.globalAlpha = 0.55;
-      if (rect.angle) {
-        targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
-        targetCtx.rotate(rect.angle * Math.PI / 180);
-        targetCtx.drawImage(tinted, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
-      } else {
-        targetCtx.drawImage(tinted, rect.sx, rect.sy, rect.w, rect.h);
+    const rects = itemPieceRects(item, cellX, cellY, size);
+    withMirror(targetCtx, rects, !!flipX, !!flipY, () => {
+      for (const rect of rects) {
+        const tinted = tintedImage(rect.file, color);
+        if (!tinted) continue;
+        targetCtx.save();
+        targetCtx.globalAlpha = 0.55;
+        if (rect.angle) {
+          targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
+          targetCtx.rotate(rect.angle * Math.PI / 180);
+          targetCtx.drawImage(tinted, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
+        } else {
+          targetCtx.drawImage(tinted, rect.sx, rect.sy, rect.w, rect.h);
+        }
+        targetCtx.restore();
       }
-      targetCtx.restore();
-    }
+    });
   }
 
   function drawTerrainTint(targetCtx, color, x, y, size) {
@@ -315,8 +344,8 @@
 
     // 已放置家具
     for (const prop of doc.props) {
-      drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
-      if (prop.tint) drawTintOverlay(ctx, prop.tint, prop.item, prop.x, prop.y, size);
+      drawItemVisual(ctx, prop.item, prop.x, prop.y, size, prop.flipX, prop.flipY);
+      if (prop.tint) drawTintOverlay(ctx, prop.tint, prop.item, prop.x, prop.y, size, prop.flipX, prop.flipY);
       if (prop === selected) {
         const [sx, sy] = cellToScreen(prop.x, prop.y);
         ctx.strokeStyle = '#4aa3ff';
@@ -365,10 +394,13 @@
     const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {
+      const ghostFlip = moving
+        ? { x: moving.prop.flipX, y: moving.prop.flipY }
+        : { x: ghostFlipX, y: ghostFlipY };
       ctx.globalAlpha = 0.65;
-      drawItemVisual(ctx, ghost, gx, gy, size);
+      drawItemVisual(ctx, ghost, gx, gy, size, ghostFlip.x, ghostFlip.y);
       const ghostTintColor = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
-      if (ghostTintColor) drawTintOverlay(ctx, ghostTintColor, ghost, gx, gy, size);
+      if (ghostTintColor) drawTintOverlay(ctx, ghostTintColor, ghost, gx, gy, size, ghostFlip.x, ghostFlip.y);
       // 贴图没加载/被浏览器拦掉时也要让用户看到幽灵：画半透明占位块 + 名字
       const ghostImage = ghost.pieces && ghost.pieces[0] ? imageOf(ghost.pieces[0].file) : null;
       if (!ghostImage || !ghostImage.complete || ghostImage.naturalWidth === 0) {

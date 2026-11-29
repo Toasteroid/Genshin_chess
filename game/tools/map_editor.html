@@ -154,6 +154,7 @@
         <select id="waveSelect" title="出生格放入哪一波"><option value="0">第 0 波（开局）</option></select>
         <button id="btnAddWave">＋ 新增波次</button>
         <button id="btnRotateGhost" title="旋转手里的家具（等同按 R）">↻ 旋转 90°</button>
+        <button id="btnFlipGhost" title="左右镜像手里的家具（等同按 T；Shift+T 上下镜像）">⇋ 镜像</button>
       </div>
       <div class="grp" id="biomes" style="display:none"></div>
       <div class="grp">
@@ -7352,6 +7353,132 @@ const EDITOR_ASSETS = {
       "layer": "furniture",
       "items": [
         {
+          "id": "furniture:african_violet",
+          "label": "非洲紫罗兰",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "OPEN",
+          "tintable": false,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/african_violet_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/african_violet_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/african_violet_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/african_violet_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/african_violet_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:aquarium",
+          "label": "水族箱",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/aquarium_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/aquarium_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:aquarium_basic",
+          "label": "基础水族箱",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/aquarium_basic_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/aquarium_basic_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "furniture:armchair_back",
           "label": "armchair back",
           "dir": "furniture",
@@ -7402,6 +7529,198 @@ const EDITOR_ASSETS = {
               "file": "assets/ui/furniture/armchair_side.png",
               "col": 0,
               "row": 0
+            }
+          ]
+        },
+        {
+          "id": "furniture:atwood_candles",
+          "label": "阿特伍德蜡烛",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "OPEN",
+          "tintable": false,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/atwood_candles_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/atwood_candles_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/atwood_candles_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/atwood_candles_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/atwood_candles_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:barrel_a",
+          "label": "木桶 A",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_a_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_a_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_a_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_a_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:barrel_b",
+          "label": "木桶 B",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/barrel_b_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_b_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_b_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_b_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/barrel_b_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
             }
           ]
         },
@@ -7475,6 +7794,293 @@ const EDITOR_ASSETS = {
           ]
         },
         {
+          "id": "furniture:billiardstable",
+          "label": "台球桌",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 2,
+          "h": 3,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/billiardstable_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/billiardstable_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 3,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/billiardstable_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/billiardstable_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 3,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/billiardstable_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:bundle_a",
+          "label": "补给捆 A",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_a_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_a_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_a_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_a_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:bundle_b",
+          "label": "补给捆 B",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_b_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_b_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_b_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_b_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_b_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:bundle_c",
+          "label": "补给捆 C",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/bundle_c_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/bundle_c_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:canister_a",
+          "label": "罐 A",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/canister_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/canister_a_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/canister_a_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/canister_a_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/canister_a_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "furniture:chesstable",
           "label": "chesstable",
           "dir": "furniture",
@@ -7489,6 +8095,547 @@ const EDITOR_ASSETS = {
               "file": "assets/ui/furniture/chesstable.png",
               "col": 0,
               "row": 0
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_a",
+          "label": "箱子 A",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_a_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_a_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_a_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_a_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_a_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_b",
+          "label": "箱子 B",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_b_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_b_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_b_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_b_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_b_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_c",
+          "label": "箱子 C",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_c_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_c_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_c_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_c_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_c_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_d",
+          "label": "箱子 D",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 1,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_d_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_d_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_d_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_d_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_d_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_e",
+          "label": "箱子 E",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_e_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_e_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_f",
+          "label": "箱子 F",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_f_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_f_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:crate_g",
+          "label": "箱子 G",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": true,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/crate_g_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/crate_g_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:cryo_generator_i",
+          "label": "低温发生器 I",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "IMPASSABLE_COVER",
+          "tintable": false,
+          "w": 5,
+          "h": 5,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_i_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_i_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_i_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_i_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_i_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:cryo_generator_ii",
+          "label": "低温发生器 II",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "IMPASSABLE_COVER",
+          "tintable": false,
+          "w": 5,
+          "h": 5,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_ii_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_ii_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_ii_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_ii_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_ii_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:cryo_generator_iii",
+          "label": "低温发生器 III",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "IMPASSABLE_COVER",
+          "tintable": false,
+          "w": 5,
+          "h": 5,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/cryo_generator_iii_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_iii_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_iii_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_iii_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 5,
+              "h": 5,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/cryo_generator_iii_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
             }
           ]
         },
@@ -7711,6 +8858,351 @@ const EDITOR_ASSETS = {
               "file": "assets/ui/furniture/flatscreentelevision_side_r1c0.png",
               "col": 0,
               "row": 1
+            }
+          ]
+        },
+        {
+          "id": "furniture:house_plant",
+          "label": "室内盆栽",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "IMPASSABLE_COVER",
+          "tintable": false,
+          "w": 1,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/house_plant_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/house_plant_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/house_plant_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/house_plant_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 1,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/house_plant_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:refrigerated_box_trucks",
+          "label": "冷藏货车",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "IMPASSABLE_COVER",
+          "tintable": false,
+          "w": 2,
+          "h": 3,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/refrigerated_box_trucks_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/refrigerated_box_trucks_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 3,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/refrigerated_box_trucks_r1.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 3,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/refrigerated_box_trucks_r2.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            },
+            {
+              "w": 2,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/refrigerated_box_trucks_r3.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_crate_3x2",
+          "label": "引力货箱 3×2",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 3,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_3x2_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 3,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_crate_3x2_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_crate_4x2",
+          "label": "引力货箱 4×2",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 4,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_4x2_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 4,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_crate_4x2_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_crate_4x3",
+          "label": "引力货箱 4×3",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 4,
+          "h": 3,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_4x3_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 4,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_crate_4x3_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_crate_5x3",
+          "label": "引力货箱 5×3",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 5,
+          "h": 3,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_crate_5x3_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 5,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_crate_5x3_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_gravship_crate",
+          "label": "引力货箱",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 2,
+          "h": 2,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_gravship_crate_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 2,
+              "h": 2,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_gravship_crate_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_large_gravship_crate",
+          "label": "大型引力货箱",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 3,
+          "h": 3,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_large_gravship_crate_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 3,
+              "h": 3,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_large_gravship_crate_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "furniture:sbz_long_gravship_crate",
+          "label": "长引力货箱",
+          "dir": "furniture",
+          "layer": "furniture",
+          "kind": "PASSABLE_COVER",
+          "tintable": false,
+          "w": 3,
+          "h": 1,
+          "complete": true,
+          "pieces": [
+            {
+              "file": "assets/misc_baked/sbz_long_gravship_crate_r0.png",
+              "col": 0,
+              "row": 0
+            }
+          ],
+          "variants": [
+            {
+              "w": 3,
+              "h": 1,
+              "pieces": [
+                {
+                  "file": "assets/misc_baked/sbz_long_gravship_crate_r0.png",
+                  "col": 0,
+                  "row": 0
+                }
+              ]
             }
           ]
         },
@@ -8510,1493 +10002,20 @@ const EDITOR_ASSETS = {
           ]
         },
         {
-          "id": "furniture:billiardstable",
-          "label": "台球桌",
+          "id": "furniture:target",
+          "label": "target",
           "dir": "furniture",
           "layer": "furniture",
           "kind": "PASSABLE_COVER",
           "tintable": false,
-          "w": 2,
-          "h": 3,
+          "w": 8,
+          "h": 8,
           "complete": true,
           "pieces": [
             {
-              "file": "assets/misc_baked/billiardstable_r0.png",
+              "file": "assets/ui/furniture/target.png",
               "col": 0,
               "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/billiardstable_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 3,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/billiardstable_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/billiardstable_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 3,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/billiardstable_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:cryo_generator_i",
-          "label": "低温发生器 I",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "IMPASSABLE_COVER",
-          "tintable": false,
-          "w": 5,
-          "h": 5,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/cryo_generator_i_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_i_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_i_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_i_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_i_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:cryo_generator_ii",
-          "label": "低温发生器 II",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "IMPASSABLE_COVER",
-          "tintable": false,
-          "w": 5,
-          "h": 5,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/cryo_generator_ii_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_ii_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_ii_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_ii_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_ii_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:cryo_generator_iii",
-          "label": "低温发生器 III",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "IMPASSABLE_COVER",
-          "tintable": false,
-          "w": 5,
-          "h": 5,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/cryo_generator_iii_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_iii_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_iii_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_iii_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 5,
-              "h": 5,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/cryo_generator_iii_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_gravship_crate",
-          "label": "引力货箱",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_gravship_crate_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_gravship_crate_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_large_gravship_crate",
-          "label": "大型引力货箱",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 3,
-          "h": 3,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_large_gravship_crate_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 3,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_large_gravship_crate_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_long_gravship_crate",
-          "label": "长引力货箱",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 3,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_long_gravship_crate_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 3,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_long_gravship_crate_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_crate_3x2",
-          "label": "引力货箱 3×2",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 3,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_crate_3x2_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 3,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_crate_3x2_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_crate_4x2",
-          "label": "引力货箱 4×2",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 4,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_crate_4x2_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 4,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_crate_4x2_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_crate_4x3",
-          "label": "引力货箱 4×3",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 4,
-          "h": 3,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_crate_4x3_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 4,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_crate_4x3_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:sbz_crate_5x3",
-          "label": "引力货箱 5×3",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 5,
-          "h": 3,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/sbz_crate_5x3_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 5,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/sbz_crate_5x3_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:refrigerated_box_trucks",
-          "label": "冷藏货车",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "IMPASSABLE_COVER",
-          "tintable": false,
-          "w": 2,
-          "h": 3,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/refrigerated_box_trucks_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/refrigerated_box_trucks_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 3,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/refrigerated_box_trucks_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 3,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/refrigerated_box_trucks_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 3,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/refrigerated_box_trucks_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:barrel_a",
-          "label": "木桶 A",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/barrel_a_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_a_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_a_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_a_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_a_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:barrel_b",
-          "label": "木桶 B",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/barrel_b_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_b_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_b_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_b_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/barrel_b_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:bundle_a",
-          "label": "补给捆 A",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/bundle_a_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_a_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_a_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_a_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_a_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:bundle_b",
-          "label": "补给捆 B",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/bundle_b_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_b_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_b_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_b_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_b_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:bundle_c",
-          "label": "补给捆 C",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/bundle_c_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/bundle_c_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:canister_a",
-          "label": "罐 A",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/canister_a_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/canister_a_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/canister_a_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/canister_a_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/canister_a_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_a",
-          "label": "箱子 A",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_a_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_a_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_a_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_a_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_a_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_b",
-          "label": "箱子 B",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_b_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_b_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_b_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_b_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_b_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_c",
-          "label": "箱子 C",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_c_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_c_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_c_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_c_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_c_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_d",
-          "label": "箱子 D",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 1,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_d_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_d_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_d_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 2,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_d_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_d_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_e",
-          "label": "箱子 E",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_e_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_e_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_f",
-          "label": "箱子 F",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_f_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_f_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:crate_g",
-          "label": "箱子 G",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": true,
-          "w": 2,
-          "h": 2,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/crate_g_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 2,
-              "h": 2,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/crate_g_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:african_violet",
-          "label": "非洲紫罗兰",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "OPEN",
-          "tintable": false,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/african_violet_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/african_violet_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/african_violet_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/african_violet_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/african_violet_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:aquarium",
-          "label": "水族箱",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/aquarium_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/aquarium_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:aquarium_basic",
-          "label": "基础水族箱",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "PASSABLE_COVER",
-          "tintable": false,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/aquarium_basic_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/aquarium_basic_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:atwood_candles",
-          "label": "阿特伍德蜡烛",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "OPEN",
-          "tintable": false,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/atwood_candles_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/atwood_candles_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/atwood_candles_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/atwood_candles_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/atwood_candles_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "furniture:house_plant",
-          "label": "室内盆栽",
-          "dir": "furniture",
-          "layer": "furniture",
-          "kind": "IMPASSABLE_COVER",
-          "tintable": false,
-          "w": 1,
-          "h": 1,
-          "complete": true,
-          "pieces": [
-            {
-              "file": "assets/misc_baked/house_plant_r0.png",
-              "col": 0,
-              "row": 0
-            }
-          ],
-          "variants": [
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/house_plant_r0.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/house_plant_r1.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/house_plant_r2.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
-            },
-            {
-              "w": 1,
-              "h": 1,
-              "pieces": [
-                {
-                  "file": "assets/misc_baked/house_plant_r3.png",
-                  "col": 0,
-                  "row": 0
-                }
-              ]
             }
           ]
         },
@@ -12235,7 +12254,10 @@ class MapDoc {
   snapshot() {
     this._undo.push(JSON.stringify({
       width: this.width, height: this.height,
-      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })),
+      props: this.props.map((p) => ({
+        id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null,
+        flipX: !!p.flipX, flipY: !!p.flipY,
+      })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
       waveCount: this.waveCount,
     }));
@@ -12247,7 +12269,10 @@ class MapDoc {
     if (this._undo.length === 0) { this.lastError = '没有可撤销的操作'; return false; }
     this._redo.push(JSON.stringify({
       width: this.width, height: this.height,
-      props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })),
+      props: this.props.map((p) => ({
+        id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null,
+        flipX: !!p.flipX, flipY: !!p.flipY,
+      })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, x: s.x, y: s.y })),
       waveCount: this.waveCount,
     }));
@@ -12257,7 +12282,13 @@ class MapDoc {
 
   redo(lookup) {
     if (this._redo.length === 0) { this.lastError = '没有可重做的操作'; return false; }
-    this._undo.push(JSON.stringify({ width: this.width, height: this.height, props: this.props.map((p) => ({ id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null })) }));
+    this._undo.push(JSON.stringify({
+      width: this.width, height: this.height,
+      props: this.props.map((p) => ({
+        id: p.id, itemId: p.item.id, x: p.x, y: p.y, tint: p.tint || null,
+        flipX: !!p.flipX, flipY: !!p.flipY,
+      })),
+    }));
     this._apply(JSON.parse(this._redo.pop()), lookup);
     return true;
   }
@@ -12269,7 +12300,8 @@ class MapDoc {
     for (const entry of state.props) {
       const item = lookup(entry.itemId);
       if (!item) continue;
-      this.props.push({ id: entry.id, item, x: entry.x, y: entry.y, tint: entry.tint || null });
+      this.props.push({ id: entry.id, item, x: entry.x, y: entry.y, tint: entry.tint || null,
+        flipX: !!entry.flipX, flipY: !!entry.flipY });
       this._nextId = Math.max(this._nextId, entry.id + 1);
     }
     this.spawns = (state.spawns || []).map((s) => ({
@@ -12318,12 +12350,26 @@ class MapDoc {
     return { ok: true, reason: '' };
   }
 
-  addProp(item, x, y) {
+  addProp(item, x, y, options) {
     const verdict = this.canPlace(item, x, y);
     if (!verdict.ok) { this.lastError = verdict.reason; return { ok: false, reason: verdict.reason, prop: null }; }
     this.snapshot();
-    const prop = { id: this._nextId++, item, x, y };
+    const opts = options || {};
+    const prop = {
+      id: this._nextId++, item, x, y,
+      flipX: !!opts.flipX, flipY: !!opts.flipY,
+    };
     this.props.push(prop);
+    this.lastError = '';
+    return { ok: true, reason: '', prop };
+  }
+
+  /** 镜像一件已放置的家具：axis = 'x'（左右）| 'y'（上下）。 */
+  flipProp(prop, axis) {
+    if (!prop || !this.props.includes(prop)) { this.lastError = '没有选中家具'; return { ok: false, reason: this.lastError }; }
+    this.snapshot();
+    if ((axis || 'x') === 'y') prop.flipY = !prop.flipY;
+    else prop.flipX = !prop.flipX;
     this.lastError = '';
     return { ok: true, reason: '', prop };
   }
@@ -12514,7 +12560,11 @@ class MapDoc {
     return {
       version: 1,
       size: [this.width, this.height],
-      props: this.props.map((p) => ({ item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y, tint: p.tint || null })),
+      props: this.props.map((p) => ({
+        item: p.item.id, layer: p.item.layer || 'furniture', x: p.x, y: p.y, tint: p.tint || null,
+        ...(p.flipX ? { flip_x: true } : {}),
+        ...(p.flipY ? { flip_y: true } : {}),
+      })),
       spawns: this.spawns.map((s) => ({ config: s.config, side: s.side, faction: s.faction, wave: s.wave, cell: [s.x, s.y] })),
       wave_count: this.waveCount,
     };
@@ -12574,7 +12624,10 @@ class MapDoc {
       } else if (rotation) {
         placedItem = rotateItem(item, rotation);
       }
-      this.props.push({ id: this._nextId++, item: placedItem, x: Number(entry.x), y: Number(entry.y), tint: entry.tint || null });
+      this.props.push({
+        id: this._nextId++, item: placedItem, x: Number(entry.x), y: Number(entry.y), tint: entry.tint || null,
+        flipX: !!entry.flip_x, flipY: !!entry.flip_y,
+      });
     }
     this.spawns = (json.spawns || []).map((s) => ({
       config: s.config,
@@ -12618,10 +12671,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   let mouseCell = { x: 0, y: 0 };
   let ghostCell = null;
   let ghostRotation = 0;      // R 键旋转（0/90/180/270）
+  let ghostFlipX = false;     // T 键左右镜像
+  let ghostFlipY = false;     // Shift+T 上下镜像
   let ghostTint = null;       // 幽灵染色（粘贴带过来的颜色；null = 不染）
   let ghostTintOverride = false; // true = 使用 ghostTint（哪怕是 null），false = 跟随当前染色设置
   let selectedEntryIndex = -1;   // 选中格子里当前轮换到的素材
-  let clipboardAsset = null;     // Ctrl+C 复制的素材：{item, layer, tint, rotation}
+  let selectedEntryExplicit = false; // 用户点过「选中」面板的某一行（true 时 Ctrl+C 复制该行）
+  let clipboardAsset = null;     // Ctrl+C 复制的素材：{item, layer, tint, rotation, flipX, flipY}
   let panning = null;
 
   // ---------------- 区域画笔 / 湖 / 生成 ----------------
@@ -12687,20 +12743,43 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     );
   }
 
-  function drawItemVisual(targetCtx, item, cellX, cellY, size) {
-    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
-      const img = imageOf(rect.file);
-      if (!img.complete || img.naturalWidth === 0) continue;
-      if (rect.angle) {
-        targetCtx.save();
-        targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
-        targetCtx.rotate(rect.angle * Math.PI / 180);
-        targetCtx.drawImage(img, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
-        targetCtx.restore();
-      } else {
-        targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
-      }
+  // 镜像：把整件物件的包围盒中心当轴翻转（贴图与分片位置一起翻，2×1 家具才不会错位）
+  function withMirror(targetCtx, rects, flipX, flipY, drawBody) {
+    if (!flipX && !flipY) { drawBody(); return; }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const rect of rects) {
+      minX = Math.min(minX, rect.sx);
+      minY = Math.min(minY, rect.sy);
+      maxX = Math.max(maxX, rect.sx + rect.w);
+      maxY = Math.max(maxY, rect.sy + rect.h);
     }
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    targetCtx.translate(-cx, -cy);
+    drawBody();
+    targetCtx.restore();
+  }
+
+  function drawItemVisual(targetCtx, item, cellX, cellY, size, flipX, flipY) {
+    const rects = itemPieceRects(item, cellX, cellY, size);
+    withMirror(targetCtx, rects, !!flipX, !!flipY, () => {
+      for (const rect of rects) {
+        const img = imageOf(rect.file);
+        if (!img.complete || img.naturalWidth === 0) continue;
+        if (rect.angle) {
+          targetCtx.save();
+          targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
+          targetCtx.rotate(rect.angle * Math.PI / 180);
+          targetCtx.drawImage(img, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
+          targetCtx.restore();
+        } else {
+          targetCtx.drawImage(img, rect.sx, rect.sy, rect.w, rect.h);
+        }
+      }
+    });
   }
 
   // 染色贴图：source-atop 只给素材不透明像素上色（墙/家具/地面通用）
@@ -12724,22 +12803,25 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
   }
 
   // 半透明染色层：按分片矩形铺色，不改变原贴图
-  function drawTintOverlay(targetCtx, color, item, cellX, cellY, size) {
+  function drawTintOverlay(targetCtx, color, item, cellX, cellY, size, flipX, flipY) {
     if (!color) return;
-    for (const rect of itemPieceRects(item, cellX, cellY, size)) {
-      const tinted = tintedImage(rect.file, color);
-      if (!tinted) continue;
-      targetCtx.save();
-      targetCtx.globalAlpha = 0.55;
-      if (rect.angle) {
-        targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
-        targetCtx.rotate(rect.angle * Math.PI / 180);
-        targetCtx.drawImage(tinted, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
-      } else {
-        targetCtx.drawImage(tinted, rect.sx, rect.sy, rect.w, rect.h);
+    const rects = itemPieceRects(item, cellX, cellY, size);
+    withMirror(targetCtx, rects, !!flipX, !!flipY, () => {
+      for (const rect of rects) {
+        const tinted = tintedImage(rect.file, color);
+        if (!tinted) continue;
+        targetCtx.save();
+        targetCtx.globalAlpha = 0.55;
+        if (rect.angle) {
+          targetCtx.translate(rect.sx + rect.w / 2, rect.sy + rect.h / 2);
+          targetCtx.rotate(rect.angle * Math.PI / 180);
+          targetCtx.drawImage(tinted, -rect.w / 2, -rect.h / 2, rect.w, rect.h);
+        } else {
+          targetCtx.drawImage(tinted, rect.sx, rect.sy, rect.w, rect.h);
+        }
+        targetCtx.restore();
       }
-      targetCtx.restore();
-    }
+    });
   }
 
   function drawTerrainTint(targetCtx, color, x, y, size) {
@@ -12912,8 +12994,8 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
 
     // 已放置家具
     for (const prop of doc.props) {
-      drawItemVisual(ctx, prop.item, prop.x, prop.y, size);
-      if (prop.tint) drawTintOverlay(ctx, prop.tint, prop.item, prop.x, prop.y, size);
+      drawItemVisual(ctx, prop.item, prop.x, prop.y, size, prop.flipX, prop.flipY);
+      if (prop.tint) drawTintOverlay(ctx, prop.tint, prop.item, prop.x, prop.y, size, prop.flipX, prop.flipY);
       if (prop === selected) {
         const [sx, sy] = cellToScreen(prop.x, prop.y);
         ctx.strokeStyle = '#4aa3ff';
@@ -12962,10 +13044,13 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     const gx = dragging && ghostCell ? ghostCell.x : (moving ? moving.prop.x : null);
     const gy = dragging && ghostCell ? ghostCell.y : (moving ? moving.prop.y : null);
     if (ghost && gx !== null) {
+      const ghostFlip = moving
+        ? { x: moving.prop.flipX, y: moving.prop.flipY }
+        : { x: ghostFlipX, y: ghostFlipY };
       ctx.globalAlpha = 0.65;
-      drawItemVisual(ctx, ghost, gx, gy, size);
+      drawItemVisual(ctx, ghost, gx, gy, size, ghostFlip.x, ghostFlip.y);
       const ghostTintColor = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
-      if (ghostTintColor) drawTintOverlay(ctx, ghostTintColor, ghost, gx, gy, size);
+      if (ghostTintColor) drawTintOverlay(ctx, ghostTintColor, ghost, gx, gy, size, ghostFlip.x, ghostFlip.y);
       // 贴图没加载/被浏览器拦掉时也要让用户看到幽灵：画半透明占位块 + 名字
       const ghostImage = ghost.pieces && ghost.pieces[0] ? imageOf(ghost.pieces[0].file) : null;
       if (!ghostImage || !ghostImage.complete || ghostImage.naturalWidth === 0) {
@@ -13335,20 +13420,58 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     paintDrag.cells = cells;
   }
 
+  // 「选中」工具下的复制优先级：家具 > 墙/栅栏 > 树 > 碎石 > 草 > 污渍 > 地皮
+  const COPY_PRIORITY = ['furniture', 'walls', 'trees', 'debris', 'grass', 'filth', 'terrain'];
+
+  function layerLabelOf(layer) {
+    const labels = {
+      furniture: '家具', walls: '墙/栅栏', trees: '树', debris: '碎石', grass: '草',
+      filth: '污渍', terrain: '地皮',
+    };
+    return labels[layer] || layer;
+  }
+
+  // Ctrl+C 的真正语义：**复制光标下、当前图层**的物件；没切工具时取该格最上层的物件。
+  // 以前一律拿「选中」面板第 1 行（= 地皮），所以永远只能复制地皮。
   function copySelectedAsset() {
-    const entry = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
-    if (!entry || !entry.asset || !entry.asset.item) {
-      say('先用「选中」点格子，再点一次轮换到要复制的素材');
-      return false;
+    let entry = null;
+    let source = '';
+    if (selectedEntryExplicit && selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex]) {
+      entry = cellObjects[selectedEntryIndex];
+      source = '选中面板';
+    } else {
+      const cell = (mouseCell.x >= 0 && mouseCell.y >= 0) ? mouseCell : selectedCell;
+      if (!cell) { say('把鼠标移到要复制的格子上再 Ctrl+C'); return false; }
+      const entries = cellEntriesFor(cell).filter((e) => e && e.asset && e.asset.item);
+      const layer = tool === 'prop' ? 'furniture' : (tool === 'paint' && activeItem ? activeItem.layer : null);
+      if (layer) {
+        entry = entries.find((e) => e.asset.layer === layer) || null;
+        if (!entry) {
+          const available = [...new Set(entries.map((e) => layerLabelOf(e.asset.layer)))].join('、') || '空';
+          say('这一格没有「' + layerLabelOf(layer) + '」可复制（这格有：' + available + '）；切到对应工具，或用「选中」面板点一行');
+          return false;
+        }
+      } else {
+        for (const candidate of COPY_PRIORITY) {
+          entry = entries.find((e) => e.asset.layer === candidate) || null;
+          if (entry) break;
+        }
+        if (!entry) { say('这一格没有可复制的对象'); return false; }
+        source = '格子最上层';
+      }
     }
+    if (!entry || !entry.asset || !entry.asset.item) { say('这一格没有可复制的对象'); return false; }
     clipboardAsset = {
       item: entry.asset.item,
       layer: entry.asset.layer,
       tint: entry.asset.tint || null,
       rotation: entry.asset.rotation || 0,
+      flipX: !!entry.asset.flipX,
+      flipY: !!entry.asset.flipY,
     };
-    say('已复制 ' + (entry.asset.item.label || entry.asset.item.id) + (
-      entry.asset.tint ? '（染色 ' + entry.asset.tint + '）' : '') + '；Ctrl+V 粘贴幽灵');
+    say('已复制[' + layerLabelOf(entry.asset.layer) + '] ' + (entry.asset.item.label || entry.asset.item.id) + (
+      entry.asset.tint ? '（染色 ' + entry.asset.tint + '）' : '') + (
+      entry.asset.flipX || entry.asset.flipY ? '（镜像）' : '') + ' · 来源：' + source + '；Ctrl+V 粘贴幽灵');
     return true;
   }
 
@@ -13360,8 +13483,12 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     const asset = clipboardAsset;
     activeItem = asset.item;
     ghostRotation = asset.rotation || 0;
+    ghostFlipX = !!asset.flipX;
+    ghostFlipY = !!asset.flipY;
     ghostTint = asset.tint || null;
     ghostTintOverride = true;
+    selectedEntryExplicit = false;
+    selected = null;
     if (asset.layer === 'furniture') {
       setTool('prop');
       dragging = { item: asset.item };
@@ -13858,7 +13985,11 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       event.preventDefault();
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       activeItem = item;
+      selectedEntryExplicit = false;
+      selected = null;
       ghostRotation = 0;
+      ghostFlipX = false;
+      ghostFlipY = false;
       doorRotationLocked = false;
       ghostTint = null;
       ghostTintOverride = false;
@@ -14001,16 +14132,23 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       const wasSameCell = selectedCell && selectedCell.x === cell.x && selectedCell.y === cell.y
         && !isRegionSelection();
       const previousIndex = selectedEntryIndex;
+      dragging = null;
+      moving = null;
       selectedCell = { x: cell.x, y: cell.y };
       selectAnchor = { x: cell.x, y: cell.y };
       selectRect = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
       refreshCellObjects();
       if (cellObjects.length > 0) {
-        // 同一格再点：轮换到下一个素材；换格：从第一个开始
-        selectedEntryIndex = wasSameCell ? (previousIndex + 1) % cellObjects.length : 0;
+        // 同一格再点：轮换到下一个素材；换格：落到「最上层」的对象（家具优先，不是地皮）
+        selectedEntryIndex = wasSameCell ? (previousIndex + 1) % cellObjects.length : defaultEntryIndex();
+        selectedEntryExplicit = true;
       } else {
         selectedEntryIndex = -1;
+        selectedEntryExplicit = false;
       }
+      // 让「选中」与面板保持一致：镜像/删除都作用于当前这一行
+      const picked = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
+      selected = picked && picked.prop ? picked.prop : null;
       renderCellObjects();
       draw();
       return;
@@ -14043,7 +14181,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (dragging) {
       if (event.button !== 0) { dragging = null; say('已取消'); draw(); return; }
       const item = furnitureForRotation(dragging.item, ghostRotation);
-      const placed = doc.addProp(item, cell.x, cell.y);
+      const placed = doc.addProp(item, cell.x, cell.y, { flipX: ghostFlipX, flipY: ghostFlipY });
       if (placed.ok) {
         selected = placed.prop;
         const propTint = ghostTintOverride ? ghostTint : (tintEnabled ? tintColor : null);
@@ -14166,6 +14304,61 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     return false;
   }
 
+  // T：镜像。T = 左右翻，Shift+T = 上下翻。作用于「幽灵 / 正在搬的家具 / 选中面板里点中的家具」
+  function flipHeldItem(axis) {
+    const which = axis === 'y' ? '上下' : '左右';
+    // 用户明确点过「选中」面板的行 → 就翻那一件（优先于残留的幽灵/搬动状态）
+    if (selectedEntryExplicit && selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex]
+        && cellObjects[selectedEntryIndex].prop && doc.props.includes(cellObjects[selectedEntryIndex].prop)) {
+      const entry = cellObjects[selectedEntryIndex];
+      doc.flipProp(entry.prop, axis);
+      say('已镜像：' + entry.name + '（' + which + '）');
+      refreshCellObjects();
+      draw();
+      return true;
+    }
+    if (dragging) {
+      if (axis === 'y') ghostFlipY = !ghostFlipY; else ghostFlipX = !ghostFlipX;
+      say('幽灵镜像：' + which + '（' + (ghostFlipX ? '左右翻 ' : '') + (ghostFlipY ? '上下翻' : '') + '）');
+      draw();
+      return true;
+    }
+    if (moving) {
+      doc.flipProp(moving.prop, axis);
+      say('已镜像：' + (moving.prop.item.label || moving.prop.item.id) + '（' + which + '）');
+      draw();
+      return true;
+    }
+    if (selected && doc.props.includes(selected)) {
+      doc.flipProp(selected, axis);
+      say('已镜像：' + (selected.item.label || selected.item.id) + '（' + which + '）');
+      draw();
+      return true;
+    }
+    if (selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex]) {
+      const entry = cellObjects[selectedEntryIndex];
+      if (entry.prop && doc.props.includes(entry.prop)) {
+        doc.flipProp(entry.prop, axis);
+        say('已镜像：' + entry.name + '（' + which + '）');
+        refreshCellObjects();
+        draw();
+        return true;
+      }
+    }
+    say('先拿起家具、点一下已放置的家具，或在「选中」面板点一行，再按 T 镜像');
+    return false;
+  }
+
+  function onFlipShortcut(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const isT = event.key === 't' || event.key === 'T' || event.code === 'KeyT';
+    if (!isT) return;
+    const target = event.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    event.preventDefault();
+    flipHeldItem(event.shiftKey ? 'y' : 'x');
+  }
+
   // R：用 event.code 兜底（中文输入法/键盘布局下 event.key 可能不是 'r'）
   function onRotateShortcut(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -14178,13 +14371,17 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     rotateHeldItem();
   }
   document.addEventListener('keydown', onRotateShortcut, true);
+  document.addEventListener('keydown', onFlipShortcut, true);
   document.getElementById('btnRotateGhost').addEventListener('click', rotateHeldItem);
+  const flipButton = document.getElementById('btnFlipGhost');
+  if (flipButton) flipButton.addEventListener('click', () => flipHeldItem('x'));
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (selected) { doc.removeProp(selected); selected = null; draw(); }
     } else if (event.key === 'Escape') {
-      dragging = null; moving = null; selected = null; ghostRotation = 0; ghostTint = null; ghostTintOverride = false; say(''); draw();
+      dragging = null; moving = null; selected = null; ghostRotation = 0;
+      ghostFlipX = false; ghostFlipY = false; ghostTint = null; ghostTintOverride = false; say(''); draw();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
       if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
       event.preventDefault();
@@ -14432,14 +14629,17 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
         entries.push({
           kind: '家具',
           name: prop.item.label || prop.item.id,
-          detail: prop.item.w + '×' + prop.item.h,
+          detail: prop.item.w + '×' + prop.item.h + (prop.flipX ? ' · 镜像↔' : '') + (prop.flipY ? ' · 镜像↕' : ''),
           asset: {
             item: baseItemById(prop.item.id) || prop.item,
             layer: 'furniture',
             tint: prop.tint || null,
             rotation: prop.item.variantRotation || prop.item.rotated || 0,
+            flipX: !!prop.flipX,
+            flipY: !!prop.flipY,
           },
-          remove: () => doc.removeProp(prop),
+          prop,
+          remove: () => { doc.removeProp(prop); },
         });
       }
     }
@@ -14530,6 +14730,7 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       row.dataset.kind = entry.kind;
       row.addEventListener('click', () => {
         selectedEntryIndex = index;
+        selectedEntryExplicit = true;
         renderCellObjects();
         draw();
         say('选中 ' + entry.kind + ' ' + entry.name + '，Ctrl+C 复制');
@@ -14555,6 +14756,18 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     });
   }
 
+  // 「选中」工具下的默认行：优先家具，其次墙/栅栏、树、碎石、草、污渍，最后才是地皮。
+  // 以前固定从 0 开始（= 地皮），所以 Ctrl+C 永远复制地皮。
+  const ENTRY_PRIORITY = ['furniture', 'walls', 'trees', 'debris', 'grass', 'filth', 'terrain'];
+
+  function defaultEntryIndex() {
+    for (const layer of ENTRY_PRIORITY) {
+      const index = cellObjects.findIndex((e) => e && e.asset && e.asset.layer === layer);
+      if (index >= 0) return index;
+    }
+    return cellObjects.length > 0 ? 0 : -1;
+  }
+
   function refreshCellObjects() {
     cellObjects = selectRect && isRegionSelection()
       ? regionEntriesFor(selectRect)
@@ -14562,8 +14775,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
     if (isRegionSelection() || cellObjects.length === 0) {
       selectedEntryIndex = -1;
     } else if (selectedEntryIndex < 0 || selectedEntryIndex >= cellObjects.length) {
-      selectedEntryIndex = 0;
+      selectedEntryIndex = defaultEntryIndex();
     }
+    selectedEntryExplicit = false;
     renderCellObjects();
   }
 
@@ -15053,6 +15267,9 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       rotated: prop.item.variantRotation || prop.item.rotated || 0,
       kind: prop.item.kind || 'OPEN',
       tint: prop.tint || null,
+      // 镜像只在为 true 时写出，避免给每件家具平白加两个字段
+      ...(prop.flipX ? { flip_x: true } : {}),
+      ...(prop.flipY ? { flip_y: true } : {}),
       pieces: (prop.item.pieces || []).map((piece) => ({ file: piece.file, col: piece.col, row: piece.row })),
     }));
     out.spawns = doc.exportJson().spawns;
@@ -15123,14 +15340,32 @@ return { MapDoc: MapDoc, CELL: CELL, MAX_UNDO: MAX_UNDO, rotateItem: rotateItem 
       setTool('select');
       const same = selectedCell && selectedCell.x === x && selectedCell.y === y && !isRegionSelection();
       const prev = selectedEntryIndex;
+      dragging = null;
+      moving = null;
       selectedCell = { x, y };
       selectRect = { x0: x, y0: y, x1: x, y1: y };
       refreshCellObjects();
-      if (cellObjects.length > 0) selectedEntryIndex = same ? (prev + 1) % cellObjects.length : 0;
+      if (cellObjects.length > 0) {
+        selectedEntryIndex = same ? (prev + 1) % cellObjects.length : defaultEntryIndex();
+        selectedEntryExplicit = true;
+      }
+      const pickedEntry = selectedEntryIndex >= 0 ? cellObjects[selectedEntryIndex] : null;
+      selected = pickedEntry && pickedEntry.prop ? pickedEntry.prop : null;
       renderCellObjects();
       draw();
     },
-    getClipboard: () => clipboardAsset ? { id: clipboardAsset.item.id, tint: clipboardAsset.tint, rotation: clipboardAsset.rotation, layer: clipboardAsset.layer } : null,
+    getClipboard: () => (clipboardAsset ? {
+      id: clipboardAsset.item.id, tint: clipboardAsset.tint, rotation: clipboardAsset.rotation,
+      layer: clipboardAsset.layer, flipX: !!clipboardAsset.flipX, flipY: !!clipboardAsset.flipY,
+    } : null),
+    hoverCell: (x, y) => { mouseCell = { x: x, y: y }; draw(); },
+    copyAsset: () => copySelectedAsset(),
+    flipHeld: (axis) => flipHeldItem(axis || 'x'),
+    getGhostFlip: () => ({ x: ghostFlipX, y: ghostFlipY }),
+    getPropFlip: (x, y) => {
+      const prop = doc.propAtPixel(x * CELL, y * CELL);
+      return prop ? { flipX: !!prop.flipX, flipY: !!prop.flipY, id: prop.item.id } : null;
+    },
     setGhostRotation: (n) => { ghostRotation = ((Number(n) || 0) % 4 + 4) % 4; draw(); },
     getCellScreen: (x, y) => cellToScreen(x, y),
     getSelectedEntry: () => (selectedEntryIndex >= 0 && cellObjects[selectedEntryIndex])

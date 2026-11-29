@@ -177,14 +177,17 @@
         entries.push({
           kind: '家具',
           name: prop.item.label || prop.item.id,
-          detail: prop.item.w + '×' + prop.item.h,
+          detail: prop.item.w + '×' + prop.item.h + (prop.flipX ? ' · 镜像↔' : '') + (prop.flipY ? ' · 镜像↕' : ''),
           asset: {
             item: baseItemById(prop.item.id) || prop.item,
             layer: 'furniture',
             tint: prop.tint || null,
             rotation: prop.item.variantRotation || prop.item.rotated || 0,
+            flipX: !!prop.flipX,
+            flipY: !!prop.flipY,
           },
-          remove: () => doc.removeProp(prop),
+          prop,
+          remove: () => { doc.removeProp(prop); },
         });
       }
     }
@@ -275,6 +278,7 @@
       row.dataset.kind = entry.kind;
       row.addEventListener('click', () => {
         selectedEntryIndex = index;
+        selectedEntryExplicit = true;
         renderCellObjects();
         draw();
         say('选中 ' + entry.kind + ' ' + entry.name + '，Ctrl+C 复制');
@@ -300,6 +304,18 @@
     });
   }
 
+  // 「选中」工具下的默认行：优先家具，其次墙/栅栏、树、碎石、草、污渍，最后才是地皮。
+  // 以前固定从 0 开始（= 地皮），所以 Ctrl+C 永远复制地皮。
+  const ENTRY_PRIORITY = ['furniture', 'walls', 'trees', 'debris', 'grass', 'filth', 'terrain'];
+
+  function defaultEntryIndex() {
+    for (const layer of ENTRY_PRIORITY) {
+      const index = cellObjects.findIndex((e) => e && e.asset && e.asset.layer === layer);
+      if (index >= 0) return index;
+    }
+    return cellObjects.length > 0 ? 0 : -1;
+  }
+
   function refreshCellObjects() {
     cellObjects = selectRect && isRegionSelection()
       ? regionEntriesFor(selectRect)
@@ -307,8 +323,9 @@
     if (isRegionSelection() || cellObjects.length === 0) {
       selectedEntryIndex = -1;
     } else if (selectedEntryIndex < 0 || selectedEntryIndex >= cellObjects.length) {
-      selectedEntryIndex = 0;
+      selectedEntryIndex = defaultEntryIndex();
     }
+    selectedEntryExplicit = false;
     renderCellObjects();
   }
 

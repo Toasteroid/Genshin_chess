@@ -16,7 +16,7 @@ func _initialize() -> void:
 	print("=== 新家具目录 / 烘焙 ===")
 	var catalog: Dictionary = ConfigLoader.read_json("res://data/mapgen/furniture_catalog.json")
 	var items: Array = catalog.get("items", [])
-	_check("目录 77 件（实际 %d）" % items.size(), items.size() == 77)
+	_check("目录 78 件（实际 %d）" % items.size(), items.size() == 78)   # +1: target.png（2026-11-28）
 	for id: String in NEW_IDS:
 		var found: Dictionary = {}
 		for item: Dictionary in items:

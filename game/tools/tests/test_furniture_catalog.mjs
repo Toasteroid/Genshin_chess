@@ -96,6 +96,23 @@ section('落点换算');
   check('CELL 常量为 32', CELL === 32);
 }
 
+section('整图家具（一片占多格）');
+{
+  // 用户 2026-11-28 加的 target.png 是一张 256×256 的整图（8×8 格），
+  // 以前完检只按「一片=一格」算，会误判成「有空格」。
+  const whole = buildCatalog([{ file: 'target.png', w: 256, h: 256 }]);
+  check('整图家具尺寸 = 8×8 格', whole.length === 1 && whole[0].w === 8 && whole[0].h === 8);
+  check('整图家具不算缺格（complete）', whole[0].complete === true);
+  check('整图家具校验无问题（' + JSON.stringify(validateCatalog(whole)) + '）',
+    validateCatalog(whole).length === 0);
+  const cells = cellsOf(whole[0], 2, 3);
+  check('整图家具占满 64 格（' + cells.length + '）', cells.length === 64);
+  check('格坐标从原点铺开（含 2,3 与 9,10）',
+    cells.some((c) => c[0] === 2 && c[1] === 3) && cells.some((c) => c[0] === 9 && c[1] === 10));
+  const overlap = overlaps(whole[0], 0, 0, whole[0], 7, 7);
+  check('整图家具与错开 1 格的同类会重叠（重叠判定按整块算）', overlap === true);
+}
+
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
 process.exit(failures > 0 ? 1 : 0);

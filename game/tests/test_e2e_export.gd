@@ -28,8 +28,25 @@ func _initialize() -> void:
 	var tints: Node = view.get_node_or_null("WallTints")
 	var props: Node = view.get_node_or_null("Props")
 	_check("墙染色层 1 块", tints != null and tints.get_child_count() == 1)
-	_check("家具层有原图+染色覆盖（%d）" % (props.get_child_count() if props != null else -1),
-		props != null and props.get_child_count() == 2)
+	# 原图 + 染色覆盖 + 镜像家具（长桌 3×1 是 3 片）→ 至少 5 片；数量随素材变，只保证「都画出来了」
+	_check("家具层有原图+染色覆盖+镜像家具（%d 片）" % (props.get_child_count() if props != null else -1),
+		props != null and props.get_child_count() >= 5)
+
+	# 编辑器 T 键镜像必须一路带到 Godot（数据 + 渲染都要对）
+	var flipped: Array = []
+	for entry: Variant in data.props:
+		if entry is Dictionary and bool((entry as Dictionary).get("flip_x", false)):
+			flipped.append(entry)
+	_check("导出里 1 件镜像家具（实际 %d）" % flipped.size(), flipped.size() == 1)
+	var flipped_sprites: int = 0
+	if props != null and not flipped.is_empty():
+		var target: Dictionary = flipped[0]
+		for child: Node in props.get_children():
+			var sprite: Sprite2D = child as Sprite2D
+			if sprite != null and sprite.flip_h:
+				flipped_sprites += 1
+		_check("镜像家具在 MapView 里 flip_h（%s 处，%d 片）" % [
+			str(target.get("x", -1)) + "," + str(target.get("y", -1)), flipped_sprites], flipped_sprites >= 1)
 
 	var balance: CombatBalance = CombatBalance.load_from()
 	var registry: WeaponRegistry = WeaponRegistry.new()

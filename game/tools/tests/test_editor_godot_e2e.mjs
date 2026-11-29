@@ -40,8 +40,19 @@ const prepared = await evaluate(`(function(){
   ed.setTab('wall');
   var w = ed.TABS.find(function (t) { return t.id === 'wall'; });
   ed.setTint(true, '#ff3300'); ed.setActiveItem(w.items[0].id); ed.paintCells(20, 20);
-  var f = ed.TABS.find(function (t) { return t.id === 'furniture'; }).items[0];
+  // 用固定 id 取家具，别依赖分类里的顺序（加素材会变）
+  var f = ed.lookup.get('furniture:armchair_back') || ed.TABS.find(function (t) { return t.id === 'furniture'; }).items[0];
   var placed = ed.doc.addProp(f, 30, 30); placed.prop.tint = '#00cc66';
+  // 镜像家具（T）：导出必须带 flip_x，Godot 端要按镜像画
+  var flipItem = ed.lookup.get('furniture:tablelong_side') || f;
+  var flipSpot = null;
+  for (var fy = 32; fy < ed.doc.height && !flipSpot; fy++) {
+    for (var fx = 32; fx < ed.doc.width; fx++) {
+      if (ed.doc.canPlace(flipItem, fx, fy).ok) { flipSpot = { x: fx, y: fy }; break; }
+    }
+  }
+  var flippedProp = ed.doc.addProp(flipItem, flipSpot.x, flipSpot.y, { flipX: true });
+  if (!flippedProp || flippedProp.ok === false) throw new Error('flipped prop failed: ' + JSON.stringify(flippedProp));
   var spawned = ed.doc.addSpawn('alyosha', 'PLAYER', 40, 30, 'ally', 0);
   if (!spawned || spawned.ok === false) throw new Error('spawn failed: ' + JSON.stringify(spawned));
   // 敌人波次：新增第 1 波，放 3 个敌人（验证编辑器导出的 waves 能被 Godot 读到）
@@ -79,6 +90,9 @@ console.log('exported', JSON.stringify({ size: parsed.size, grid: parsed.grid_si
   waves: exportedWaves.length, waveUnits: waveUnits, props: (parsed.props || []).length }));
 if (!parsed.size || !parsed.grid_size || !parsed.units || parsed.units.length !== 1) { console.error('E2E: 导出文件字段不完整'); process.exit(1); }
 if (exportedWaves.length !== 1 || waveUnits !== 3) { console.error('E2E: 敌人波次没进导出文件'); process.exit(1); }
+const flippedProps = (parsed.props || []).filter((p) => p.flip_x === true);
+console.log('flipped', JSON.stringify({ count: flippedProps.length, at: flippedProps.map((p) => [p.x, p.y, p.item]) }));
+if (flippedProps.length !== 1) { console.error('E2E: 镜像家具没有进导出文件'); process.exit(1); }
 
 const run = spawnSync(GODOT, ['--headless','--path', path.join(here, '..', '..'), '-s', 'res://tests/test_e2e_export.gd'], { encoding: 'utf8', timeout: 60000 });
 console.log(run.stdout || '');

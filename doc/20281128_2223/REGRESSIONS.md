@@ -15,7 +15,13 @@
   必须 `expand_mode = EXPAND_IGNORE_SIZE`。
 - **素材可能自带黑边**：先逐行扫描裁出内容区（保留原图），不要直接塞进游戏。
 - **波次没接线**：`BattleScene` 里曾只有字段、没有 `WaveSpawner.new()`，数据级测试全绿但真场景不刷怪。
-- **延后刷波要门住胜负**：场上暂时没敌人不等于胜利；`pending_spawns > 0` 时禁止判胜。
+- **Ctrl+C 以前永远复制地皮**：`刷新选中面板`默认把 `selectedEntryIndex` 压到 0（地基），
+  而复制功能又只认这个下标 → 家具永远复制不到。修法：默认落到「该格最上层对象」，并按当前工具图层取；
+  用户显式点过面板行才用那一行。守卫：DOM「选中工具点家具格后 Ctrl+C 复制的是家具」。
+- **编辑器没有镜像**：T/Shift+T 缺失，家具朝向只能靠旋转。已补 `flip_x/flip_y` 全链路（编辑器 → 导出 → Godot 渲染）。
+- **整图家具会被 sync 冲掉 / 被误判缺格**：`sync_furniture_catalog.mjs` 只扫 `assets/ui/furniture`，
+  31 件 `assets/misc_baked` 整图家具是手工并进去的，重跑就丢；且「完整」判定按一片=一格，256×256 的 target 被判「有空格」。
+  修法：sync 合并 `new_furniture_catalog.json`，并按 piece 像素尺寸铺格。
 
 ---
 
