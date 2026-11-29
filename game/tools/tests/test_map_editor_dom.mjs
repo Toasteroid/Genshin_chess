@@ -469,6 +469,9 @@ check('载入后地形非空（' + JSON.stringify(terrainStats) + '）', terrain
 
 
 // ---------------- 波次添加器 ----------------
+// 妖精村预置现在是**完整单文件导出**（自带 units/waves），载入后波次=4；
+// 这一段测的是「空文档新增波次」，所以先清空出生格与波次。
+await evaluate('(function () { var ed = window.__editor; ed.doc.spawns = []; ed.doc.waveCount = 1; ed.refreshWavePanel(); ed.setWave(0); return true; })()');
 const waveBefore = await evaluate('window.__editor.getWaveCount()');
 check('默认 1 波', waveBefore === 1);
 const newWave = await evaluate('window.__editor.addWave()');

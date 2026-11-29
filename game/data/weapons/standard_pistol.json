@@ -1,0 +1,16 @@
+{
+  "_comment": "冬契军使用的制式手枪",
+  "id": "standard_pistol",
+  "sprite": "res://assets/equipment/weaponranged/pistol",
+  "name": "冬契军制式手枪",
+  "kind": "ranged",
+  "attack": 3,
+  "def_pen": 0.10,
+  "armor_pierce_rate": 0.10,
+  "armor_pierce_sum": 1,
+  "ammo_cap": 2,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/bullet_small.png",
+  "effects": []
+}

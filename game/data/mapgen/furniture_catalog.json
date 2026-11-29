@@ -6,7 +6,7 @@
   "counts": {
     "files": 113,
     "items": 78,
-    "multi_cell": 58
+    "multi_cell": 57
   },
   "items": [
     {
@@ -2970,15 +2970,15 @@
       "id": "target",
       "base": "target",
       "orientation": "",
-      "w": 8,
-      "h": 8,
+      "w": 1,
+      "h": 1,
       "pieces": [
         {
           "file": "target.png",
           "col": 0,
           "row": 0,
-          "w": 256,
-          "h": 256
+          "w": 32,
+          "h": 32
         }
       ],
       "complete": true

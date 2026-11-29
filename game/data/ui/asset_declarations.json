@@ -97,6 +97,17 @@
       "_why": "用户：32×32 的花草是纯装饰，不算任何掩体、不提供任何防护 → 逻辑上等于空地（不新增 CellKind）。"
     },
     {
+      "id": "practice_target",
+      "match": "res://assets/ui/furniture/target.png",
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "_why": "用户 2026-11-29：靶子是单格、可通行、可破坏的练习道具（不是家具掩体），用来教玩家射击；贴图仍在 furniture 目录，但语义是 OPEN。"
+    },
+    {
       "id": "furniture",
       "match": "res://assets/ui/furniture/*.png",
       "category": "half_cover",

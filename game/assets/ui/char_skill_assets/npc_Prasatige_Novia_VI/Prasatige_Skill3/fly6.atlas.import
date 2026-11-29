@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://eh26rmjofq6d"
+path="res://.godot/imported/fly6.atlas-c599b726cf679ca5a759529a566c650f.spatlas"
+
+[deps]
+
+source_file="res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.atlas"
+dest_files=["res://.godot/imported/fly6.atlas-c599b726cf679ca5a759529a566c650f.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

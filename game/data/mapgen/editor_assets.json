@@ -9776,8 +9776,8 @@
           "layer": "furniture",
           "kind": "PASSABLE_COVER",
           "tintable": false,
-          "w": 8,
-          "h": 8,
+          "w": 1,
+          "h": 1,
           "complete": true,
           "pieces": [
             {
