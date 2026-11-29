@@ -62,7 +62,15 @@ for (const p of props) {
     for (let dx = 0; dx < (p.w || 1); dx += 1) tableCells.add((p.x + dx) + ',' + (p.y + dy));
   }
 }
-const free = (x, y) => !occupancy.has(x + ',' + y) && !tableCells.has(x + ',' + y);
+// 落点必须：没有别的家具/桌子、**没有墙**、且是室内地板（tilestone / flagstone / woodfloor）。
+// 上一版只查了家具占用，结果把椅子挪进了墙里、挪到了室外（用户地图上实测到）。
+const wallLayer = rleDecode(W, H, raw.layers.walls);
+const terrainLayer = rleDecode(W, H, raw.layers.terrain);
+const groundName = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? '' : String((raw.palette.terrain || [])[terrainLayer[y * W + x]] || '');
+const hasWall = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? true : wallLayer[y * W + x] >= 0;
+const INDOOR_FLOORS = ['tilestone', 'flagstone', 'woodfloor'];
+const free = (x, y) => !occupancy.has(x + ',' + y) && !tableCells.has(x + ',' + y)
+  && !hasWall(x, y) && INDOOR_FLOORS.includes(groundName(x, y));
 for (const p of props) {
   const item = String(p.item);
   if (!item.includes('diningchair')) continue;

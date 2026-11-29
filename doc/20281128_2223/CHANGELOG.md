@@ -3,6 +3,16 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（剧本表现层 + 真实场景切片跑通）
+
+- 新增 `ui/battle/story_world_adapter.gd`（ScriptWorld 的唯一实现）+ `ui/battle/story_view.gd`（剧情背景/对话框/说话人/头像框/要求提示/SKIP）；
+- `BattleScene` 接线：关卡 `script` → Definition → Runner → View；对话期间吃掉棋盘输入；F 键转成「单位×目标」交互上报；
+- 真实场景切片跑通：开场 3 句（带 Fairy_Village_1 背景）→ 切回地图 → 6 句进图对话 → 「走到沃雅妮莎身边」→ 走到 (50,45) → 「按 F：接过糖果」→ 按 F → 收尾 2 句 → 教学一结束；
+- 守卫：`test_story_view`（17 项）、`test_story_scene`（11 项，真场景输入入口按 F）；全量 **92 套件 / 5,217 断言**。
+- 尚未实现的剧本动作（spawn/move/remove/camera/scene_change/bgm/gate）会 push_warning + Reject + HUD，不静默。
+- 修 `fix_hand_edits.mjs` 的挪椅子落点：必须**不是墙格 + 室内地板**（上一版只查家具占用，把 4 把椅子挪进了墙里、挪到室外）；
+  从 HEAD 取回 2 把被误挪的 flagstone 餐椅；地图守卫新增「椅子不在墙格上」（`test_village_map` 41 项）。
+
 ## 2026-11-29（剧本运行时骨架：Definition / World / Runner）
 
 - 新增 `scripts/systems/script/`：`ScriptDefinition`（校验）、`ScriptWorld`（只读世界接口）、`StoryRunner`（章节推进）；

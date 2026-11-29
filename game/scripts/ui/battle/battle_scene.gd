@@ -125,6 +125,14 @@ var camera_controller: BattleCameraController = null
 ## P0-3 波次：数据源是同一份关卡 JSON 的 waves；适配器只负责找空格/装配/登记
 var wave_director: WaveDirector = null
 var wave_spawner: WaveSpawner = null
+## 剧本（P0-4）：纯逻辑 runner + 世界适配器 + 表现层；三者只在场景里接线
+var story_runner: StoryRunner = null
+var story_adapter: StoryWorldAdapter = null
+var story_def: ScriptDefinition = null
+var story_view: StoryView = null
+var _story_layer: CanvasLayer = null
+## 关卡里 unit_id → config（F 交互要对上「vodyanitsa」这种名字）
+var _unit_config: Dictionary = {}
 ## 战斗流程是否已开始（保证 battle_flow_started 只发一次）
 var _flow_started: bool = false
 
@@ -244,6 +252,9 @@ func _ready() -> void:
 		else:
 			push_error("BattleScene: 波次配置非法 %s" % str(wave_director.errors))
 
+	# ②.6 剧本（P0-4）：关卡 script → ScriptDefinition → StoryRunner → StoryView
+	_start_story(level_data)
+
 	# ③ 行动来源：我方由玩家点，敌方由 AI
 	player_source = PlayerActionSource.new()
 	ai_source = AiActionSource.new(AiDriver.new(balance))
@@ -290,7 +301,102 @@ func _ready() -> void:
 # ---------------------------------------------------------------- 输入
 
 ## 输入路由在 battle_intents.gd（它本来就叫「意图层」）。
-func _unhandled_input(event: InputEvent) -> void: intents.on_input(event, camera)
+func _unhandled_input(event: InputEvent) -> void:
+	# 剧本对话进行中：先吃掉输入（推进/跳过由 StoryView 处理），不让玩家点棋盘
+	if story_view != null and story_view.is_busy():
+		return
+	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_F:
+		_story_press_interact()
+		return
+	intents.on_input(event, camera)
+
+
+# ---------------------------------------------------------------- 剧本
+
+func _start_story(level_data: Dictionary) -> void:
+	var raw: Variant = level_data.get("script", {})
+	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
+		return
+	story_def = ScriptDefinition.from_dict(raw)
+	if not story_def.is_valid():
+		push_error("BattleScene: 剧本配置非法 %s" % str(story_def.errors))
+		Reject.warn("剧本", "配置非法：%s" % str(story_def.errors))
+		return
+	_unit_config.clear()
+	for unit: Dictionary in (level_data.get("units", []) as Array):
+		_unit_config[int(unit.get("unit_id", 0))] = str(unit.get("config", ""))
+
+	story_adapter = StoryWorldAdapter.new()
+	if not story_adapter.setup(session, scenario, grid, wave_director):
+		push_error("BattleScene: 剧本世界接口装配失败")
+		return
+	story_view = StoryView.new()
+	_story_layer = CanvasLayer.new()
+	_story_layer.name = "StoryLayer"
+	_story_layer.layer = 20
+	add_child(_story_layer)
+	_story_layer.add_child(story_view)
+	story_view.busy_changed.connect(func(busy: bool) -> void: story_adapter.set_dialogue_busy(busy))
+	story_view.skip_requested.connect(_on_story_skip)
+
+	story_runner = StoryRunner.new()
+	if not story_runner.setup(story_def, story_adapter):
+		push_error("BattleScene: 剧本运行时装配失败")
+		return
+	story_runner.action_requested.connect(_on_story_action)
+	story_runner.chapter_started.connect(func(_id: String) -> void:
+		story_adapter.reset_chapter()
+		_set_hud("章节：%s" % _id))
+	story_runner.finished.connect(func() -> void: _set_hud("剧本结束"))
+	story_runner.stopped.connect(func(reason: String) -> void:
+		push_error("StoryRunner: " + reason)
+		_set_hud("[剧本] " + reason))
+	story_runner.start()
+
+
+func _on_story_action(action: Dictionary) -> void:
+	var op: String = str(action.get("op", ""))
+	match op:
+		"say":
+			story_view.show_line(str(action.get("speaker", "")), str(action.get("text", "")))
+		"narrate":
+			story_view.show_line("", str(action.get("text", "")))
+		"objective_set":
+			story_view.show_objective(str(action.get("text", "")))
+		"objective_clear":
+			story_view.hide_objective()
+		"set_background":
+			story_view.show_background(str(action.get("image", "")))
+		"chapter_restart":
+			story_view.hide_all()
+		_:
+			# 尚未实现的剧本动作：绝不静默（AGENTS §11）
+			push_warning("BattleScene: 剧本动作未实现 %s" % op)
+			Reject.warn("剧本", "动作未实现：%s" % op)
+			_set_hud("[剧本] 动作未实现：%s" % op)
+
+
+func _on_story_skip() -> void:
+	if story_runner == null:
+		return
+	story_runner.skip_chapter()
+
+
+## F 交互：把按键转成剧本能查询的「某单位与某目标的交互请求」
+func _story_press_interact() -> void:
+	if story_adapter == null or session == null or grid == null:
+		return
+	for from_unit: UnitState in session.units:
+		if from_unit.side != UnitState.Side.PLAYER or from_unit.is_dead():
+			continue
+		var from_cell: Vector2i = grid.get_cell_of(from_unit.unit_id)
+		for to_unit: UnitState in session.units:
+			if to_unit.unit_id == from_unit.unit_id or to_unit.is_dead():
+				continue
+			var to_cell: Vector2i = grid.get_cell_of(to_unit.unit_id)
+			if maxi(absi(from_cell.x - to_cell.x), absi(from_cell.y - to_cell.y)) > 2:
+				continue
+			story_adapter.note_interact(from_unit.unit_id, str(_unit_config.get(to_unit.unit_id, "")), "F")
 
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
@@ -486,7 +592,10 @@ func _on_wave_units_changed() -> void:
 		hud.refresh_skill_bar(session.current_unit())
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if story_runner != null and story_adapter != null:
+		story_adapter.tick(delta)
+		story_runner.tick(delta)
 	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」
 	if wave_spawner != null and driver != null and not driver.is_running() and session != null:
 		wave_spawner.tick(session.round_number())

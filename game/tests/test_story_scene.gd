@@ -1,0 +1,85 @@
+extends SceneTree
+## 剧本在真实战斗场景里的垂直切片：开场 → 切回地图 → 走到沃雅妮莎 → 按 F 接糖果。
+
+const LEVEL: String = "fairy_village_01"
+const ALYOSHA: int = 1
+const VODYANITSA: int = 2
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== 剧本 · 真实场景切片（教学一）===")
+	var packed: PackedScene = load("res://scenes/battle/battle.tscn")
+	var scene = packed.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	scene.level_id = LEVEL
+	scene.auto_advance = false   # 手动推进，先看清开场
+	get_root().add_child(scene)
+	await _frames(3)
+
+	_check("剧本运行时已创建", scene.story_runner != null)
+	_check("剧本表现层已创建", scene.story_view != null)
+	_check("开场第一句在播（说话人 %s）" % scene.story_view.current_speaker(),
+		scene.story_view.is_busy() and scene.story_view.current_speaker() == "沃雅妮莎")
+	_check("开场有剧情背景", scene.story_view.has_background())
+
+	# 逐句推进，直到出现「走到沃雅妮莎身边」这个要求
+	var guard: int = 0
+	while guard < 24 and not scene.story_view.has_objective():
+		scene.story_view.advance()
+		await _frames(2)
+		guard += 1
+	_check("开场台词推完后给出目标（%s）" % scene.story_view.objective_text(),
+		scene.story_view.has_objective() and scene.story_view.objective_text() == "走到沃雅妮莎身边")
+	_check("切回地图后剧情背景已收起", not scene.story_view.has_background())
+
+	# 走到沃雅妮莎旁边（她的出生格是 51,45，半径 1 → 50,45 也算）
+	_check("阿廖莎能站到沃雅妮莎旁边", scene.grid.place_unit(ALYOSHA, Vector2i(50, 45)))
+	await _frames(3)
+	_check("到达后目标变成按 F（%s）" % scene.story_view.objective_text(),
+		scene.story_view.objective_text() == "按 F：接过糖果")
+
+	# 真按 F：走场景的输入入口（不是直接调适配器）
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_F
+	key.pressed = true
+	scene._unhandled_input(key)
+	await _frames(3)
+	_check("按 F 后给出下一句（%s）" % scene.story_view.current_text(),
+		scene.story_view.is_busy() and scene.story_view.current_text().begins_with("沃雅妮莎姐姐最好了"))
+	_check("交互完成后目标已清空", not scene.story_view.has_objective())
+
+	# 收尾：推完这一章
+	guard = 0
+	while guard < 8 and scene.story_view.is_busy():
+		scene.story_view.advance()
+		await _frames(2)
+		guard += 1
+	_check("教学一跑完，剧本停止", not scene.story_runner.is_running())
+
+	scene.queue_free()
+	await _frames(1)
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if ok:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  FAIL " + label)

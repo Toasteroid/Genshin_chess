@@ -176,6 +176,18 @@ func _initialize() -> void:
 			chairs_isolated += 1
 		elif not expected.has(variant):
 			chairs_bad += 1
+	# 椅子不能落在墙格上（2026-11-29 自动挪椅子时踩过：把椅子挪进了墙里）
+	var chairs_in_wall: int = 0
+	for entry: Dictionary in data.props:
+		if not str(entry.get("item", "")).contains("chair"):
+			continue
+		var cx: int = int(entry.get("x", 0))
+		var cy: int = int(entry.get("y", 0))
+		if cx < 0 or cy < 0 or cx >= data.width or cy >= data.height:
+			continue
+		if walls_layer[cy * data.width + cx] >= 0:
+			chairs_in_wall += 1
+	_check("椅子都不在墙格上（在墙里 %d 把）" % chairs_in_wall, chairs_in_wall == 0)
 	_check("餐椅 ≥ 12 把（实际 %d）" % chairs_total, chairs_total >= 12)
 	_check("每把餐椅都紧挨桌子（孤立 %d）" % chairs_isolated, chairs_isolated == 0)
 	_check("椅子坐人的方向都对着桌子（不对 %d）" % chairs_bad, chairs_bad == 0)

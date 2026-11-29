@@ -79,6 +79,12 @@
   剧本自身不持有战斗状态（§8.3）。
 - `say` 是**阻塞动作**：靠 `world.dialogue_busy()` 等表现层播完，剧本不 await UI（§8.2）。
 - 章节重试/跳过发 `chapter_restart` 内部动作，场景据此回滚本章产生的单位/标记（幂等）。
+- **表现层只做表现**：`StoryView`（ui/battle）负责剧情背景、对话框（chat_frame 下 1/5）、说话人、头像框、
+  「要求」提示（hints.png）与 SKIP；它只被场景调用、只发 `busy_changed / advance_requested / skip_requested`，
+  不读战斗状态、不判规则。
+- **适配器是唯一实现**：`StoryWorldAdapter`（ui/battle）把 BattleSession/GridState/WaveDirector 翻成 ScriptWorld；
+  场景在事件发生时上报（开火 / 按 F / 对话播完），适配器不反向改战斗状态。
+- 对话进行中**吃掉棋盘输入**（避免台词期间误点移动）；SKIP/ESC = 跳过**当前章节**剩余演出。
 
 ---
 
