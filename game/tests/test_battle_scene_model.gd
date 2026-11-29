@@ -124,6 +124,8 @@ func _test_fairy_village_flow_start() -> void:
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.level_id = "fairy_village_01"
+	# 这个套件测「三波清空 → 判胜」，不是测剧本；妖精村关卡的 victory 归剧本，所以这里显式恢复常规判胜
+	scene.session.set_victory_enabled(true)
 	scene.auto_advance = false   # 手动驱动，才能看清「开局 → 进入战斗流程」两个阶段
 	get_root().add_child(scene)
 	await process_frame

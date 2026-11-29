@@ -28,6 +28,8 @@ var errors: Array[String] = []
 var _door_grid: GridState = null
 var _door_overlay: Node2D = null
 var _door_defs: Dictionary = {}
+## 家具 sprite 按格索引（靶子被打掉时要能整片擦掉；染色 overlay 也记在这里）
+var _prop_sprites: Dictionary = {}
 var _door_sprites: Dictionary = {}
 
 
@@ -175,6 +177,26 @@ func _stamp_tints(layer_key: String, node_name: String) -> bool:
 	return errors.is_empty()
 
 
+func _remember_prop_sprite(cell: Vector2i, sprite: Node2D) -> void:
+	var list: Array = _prop_sprites.get(cell, [])
+	list.append(sprite)
+	_prop_sprites[cell] = list
+
+
+## 擦掉某格上的家具贴图（靶子被打掉 / 道具被移除时由场景调用）。
+## 返回擦掉了几片（0 = 这格本来没有家具贴图，调用方决定要不要报）。
+func erase_prop_at(cell: Vector2i) -> int:
+	var list: Array = _prop_sprites.get(cell, [])
+	if list.is_empty():
+		return 0
+	for node: Variant in list:
+		var sprite: Node = node as Node
+		if sprite != null and is_instance_valid(sprite):
+			sprite.queue_free()
+	_prop_sprites.erase(cell)
+	return list.size()
+
+
 ## 家具/门：按 pieces 逐片画 Sprite2D；有 tint 时再叠一层半透明同贴图
 func _stamp_props() -> bool:
 	if data.props.is_empty():
@@ -222,6 +244,7 @@ func _stamp_props() -> bool:
 			sprite.flip_h = flip_x
 			sprite.flip_v = flip_y
 			root.add_child(sprite)
+			_remember_prop_sprite(Vector2i(x + col, y + row), sprite)
 			if not tint_text.is_empty() and Color.html_is_valid(tint_text):
 				var overlay: Sprite2D = Sprite2D.new()
 				overlay.texture = texture
@@ -233,6 +256,7 @@ func _stamp_props() -> bool:
 				color.a = 0.45
 				overlay.modulate = color
 				root.add_child(overlay)
+				_remember_prop_sprite(Vector2i(x + col, y + row), overlay)
 	return errors.is_empty()
 
 

@@ -89,8 +89,9 @@ func wave_cleared(wave_id: int) -> bool:
 
 
 func targets_remaining() -> int:
-	# 靶子（可破坏道具）尚未实现：返回 0，脚本里用到时自然成立；实现后改这里即可
-	return 0
+	if scenario == null or scenario.targets == null:
+		return 0
+	return scenario.targets.remaining()
 
 
 func kill_count(side: int) -> int:

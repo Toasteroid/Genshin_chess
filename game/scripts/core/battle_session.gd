@@ -274,6 +274,15 @@ func _start_new_round() -> void:
 	_phase = Phase.NEED_TURN_START
 
 
+## 是否允许「敌人全灭 = 胜利」。剧本关（教学/演出关）由剧本决定何时通关，设为 false；
+## 失败判定不受影响（我方全灭仍然判负）。
+var victory_enabled: bool = true
+
+
+func set_victory_enabled(enabled: bool) -> void:
+	victory_enabled = enabled
+
+
 ## 还没入场的敌人数（波次待刷）。>0 时**不许判胜**：否则「开局没敌人」会立刻 victory。
 ## 所有者是 BattleSession（胜负判定的唯一出口），由表现层按 WaveDirector.remaining_wave_count() 更新。
 func set_pending_spawns(count: int) -> void:
@@ -289,7 +298,7 @@ func _check_battle_over() -> bool:
 		return true
 	if pending_spawns > 0:
 		return false
-	if turn_manager.is_victory():
+	if victory_enabled and turn_manager.is_victory():
 		_over = true
 		_over_text = "victory"
 		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 1.0, "victory"))

@@ -60,9 +60,40 @@ func _initialize() -> void:
 				first_objective = true
 	_check("第一章有 objective_set", first_objective)
 
+	# 靶子：每个靶子格必须有对应的靶子道具（视觉），否则打掉时会没有贴图可擦
+	var target_props: Dictionary = {}
+	for entry: Dictionary in (raw.get("props", []) as Array):
+		if String(entry.get("item", "")).contains("target"):
+			target_props[Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))] = true
+	var target_cells: Array = raw.get("targets", []) as Array
+	var missing_props: int = 0
+	for entry: Dictionary in target_cells:
+		var cell_raw: Variant = entry.get("cell", [])
+		if not (cell_raw is Array) or (cell_raw as Array).size() != 2:
+			continue
+		var cell: Vector2i = Vector2i(int((cell_raw as Array)[0]), int((cell_raw as Array)[1]))
+		if not target_props.has(cell):
+			missing_props += 1
+	_check("靶子都有对应的靶子道具（缺 %d）" % missing_props, missing_props == 0)
+	_check("靶子数量 > 0（%d）" % target_cells.size(), target_cells.size() > 0)
+	_check("靶子都在棋盘内", _targets_inside(raw))
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+func _targets_inside(raw: Dictionary) -> bool:
+	var size: Array = raw.get("grid_size", [0, 0])
+	for entry: Dictionary in (raw.get("targets", []) as Array):
+		var cell_raw: Variant = entry.get("cell", [])
+		if not (cell_raw is Array) or (cell_raw as Array).size() != 2:
+			return false
+		var x: int = int((cell_raw as Array)[0])
+		var y: int = int((cell_raw as Array)[1])
+		if x < 0 or y < 0 or x >= int(size[0]) or y >= int(size[1]):
+			return false
+	return true
 
 
 func _unique_ids(definition: Definition) -> bool:

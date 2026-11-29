@@ -580,6 +580,15 @@ Godot 全量      88 套件 / 5,188 断言绿（约 19s，8 路并行），主�
 - 真场景切片：开场 3 句（Fairy_Village_1 背景）→ 切回地图 → 6 句进图对话 → 走到沃雅妮莎 → 按 F 接糖果 → 教学一结束；
 - 守卫：`test_story_view` 17 项、`test_story_scene` 11 项；全量 **92 套件 / 5,217 断言**。
 
+### 11.15 靶子（可破坏道具）端到端（2026-11-29）
+
+- `TargetState`（`core/`）= 靶子状态的唯一所有者；`TargetShotAction`（`core/`）= 独立射击动作（不塞进 AttackAction）；
+- 点击走 `ClickRouter.TARGET_PROP` → `BattleIntents.try_target_shot`；AP 不足/没有靶子都 Reject + HUD，不静默；
+- 打掉后 `GridState.clear_prop` + `MapView.erase_prop_at` 擦贴图；剧本 `targets_remaining` 接真实计数；
+- `script.victory = "script"` 才关「全灭即胜」——否则教学第一章（没有敌人）一进战斗就判胜；
+- 左下训练场 4 个靶子：(42,80)–(42,83)，道具与 targets 双份数据有守卫；
+- 守卫：`test_target_state` 12 / `test_target_shot` 14 / `test_script_data` 13；全量 **94 套件 / 5,229 断言**。
+
 ### 11.8 下一步（等用户拍板）
 
 1. **P0-4a 时间轴/脚本协议**：要确认 4 个字段 ——

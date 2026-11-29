@@ -46,6 +46,8 @@ var props_wall: TileMapLayer = null
 var props_furniture: TileMapLayer = null
 var props_plant: TileMapLayer = null
 var board_view: BattleBoardView = null
+## 大地图渲染层（MapRoot/MapView）；靶子被打掉时擦它的贴图
+var map_view: MapView = null
 var unit_layer: Node2D = null
 var hud_label: Label = null
 var camera: Camera2D = null
@@ -154,6 +156,7 @@ func _build_bigmap_grid() -> GridState:
 	var view: MapView = MapView.new()
 	view.name = "MapView"
 	map_root.add_child(view)
+	map_view = view
 	if not view.build(map_data):
 		push_error("BattleScene: 地图渲染失败 %s：%s" % [map_path, ", ".join(view.errors)])
 		return null
@@ -201,7 +204,15 @@ func _ready() -> void:
 		if map_path.is_empty():
 			var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
 			var level_map: String = str(level_data.get("map", ""))
-			map_path = level_map if not level_map.is_empty() else scenario_path
+			# 只有「文件里真的带地图层」时，才把关卡文件自己当地图（单文件关卡）；
+			# 旧关卡（skirmish_3v3 / bigmap_demo 等）没有 layers，继续走内置 TileMapLayer，不会被当 0×0 地图。
+			var is_single_file_map: bool = level_data.has("layers") and level_data.has("size")
+			if not level_map.is_empty():
+				map_path = level_map
+			elif is_single_file_map:
+				map_path = scenario_path
+			else:
+				map_path = ""
 
 	# ① 棋盘：有 map_path 走大地图；否则读内置 TileMapLayer（旧路径不变）
 	if not map_path.is_empty():
@@ -232,6 +243,9 @@ func _ready() -> void:
 		return
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
+	# 靶子被打掉：擦贴图 + 清占格（表现层只响应逻辑层信号，不反向改状态）
+	if scenario.targets != null:
+		scenario.targets.destroyed.connect(_on_target_destroyed)
 	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
 	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
 	var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
@@ -339,6 +353,9 @@ func _start_story(level_data: Dictionary) -> void:
 	story_view.busy_changed.connect(func(busy: bool) -> void: story_adapter.set_dialogue_busy(busy))
 	story_view.skip_requested.connect(_on_story_skip)
 
+	# 剧本关：只有在 script.victory == "script" 时才关掉「全灭即胜」（第一章没有敌人，不能一进战斗就判胜）
+	if str((raw as Dictionary).get("victory", "")) == "script":
+		session.set_victory_enabled(false)
 	story_runner = StoryRunner.new()
 	if not story_runner.setup(story_def, story_adapter):
 		push_error("BattleScene: 剧本运行时装配失败")
@@ -561,6 +578,18 @@ func _notify_flow_started() -> void:
 
 ## 波次单位生成后刷新单位视图与棋盘
 ## 波次生成失败：控制台（Reject）+ HUD 双通道，波次不推进（A-39 / §11）
+## 靶子被打掉：逻辑层已经改了 TargetState，这里只做表现（擦贴图/清家具标记/提示）
+func _on_target_destroyed(cell: Vector2i) -> void:
+	if map_view != null:
+		var erased: int = map_view.erase_prop_at(cell)
+		if erased == 0:
+			push_warning("BattleScene: 靶子 %s 没有对应贴图" % str(cell))
+	if grid != null:
+		grid.clear_prop(cell)
+	_set_hud("靶子被打掉（还剩 %d 个）" % (scenario.targets.remaining() if scenario != null and scenario.targets != null else 0))
+	_sync_view()
+
+
 func _on_wave_failed(message: String) -> void:
 	Reject.warn("波次", message)
 	_set_hud("[波次] " + message)

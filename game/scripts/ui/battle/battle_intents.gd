@@ -114,6 +114,8 @@ func on_click(cell: Vector2i) -> void:
 			# 用户口径：不能治疗敌人 —— 不静默失败，明确告诉玩家该点谁
 			hud.set_hud("不能治疗敌人：请点一个友方单位或自己（点空地取消）")
 			print("[Innertest] 治疗选择被拒：u%d 不是友方" % result.unit_id)
+		ClickRouter.Pick.TARGET_PROP:
+			try_target_shot(cell)
 		ClickRouter.Pick.MOVE_TO:
 			try_move(cell)
 		_:
@@ -407,6 +409,39 @@ func melee_weapon_of(unit: UnitState) -> WeaponState:
 		if weapon != null and weapon.definition != null and weapon.definition.is_melee():
 			return weapon
 	return null
+
+
+## 射击靶子（可破坏道具）：靶场教学用。AP 规则与主武器一致（消耗全部剩余 AP、结束回合）；
+## 不写伤害公式，交给 TargetShotAction + TargetState（AGENTS §3.2 / §8.3）。
+func try_target_shot(cell: Vector2i) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER or selection.selected_unit_id != actor.unit_id:
+		Reject.warn("靶场", "没有选中我方单位", "cell=%s" % str(cell))
+		host._clear_selection()
+		return
+	if scenario == null or scenario.targets == null or not scenario.targets.has(cell):
+		Reject.warn("靶场", "这一格没有靶子", str(cell))
+		hud.set_hud("这一格没有靶子")
+		return
+	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
+	if not ApEconomy.can_purchase(actor.get_ap(), cost):
+		hud.set_hud("AP 不足：射击靶子要消耗剩余全部 AP（当前 %d）" % actor.get_ap())
+		Reject.warn("靶场", "AP 不足", "ap=%d" % actor.get_ap())
+		return
+	var shot: TargetShotAction = TargetShotAction.new(
+		actor, cell, scenario.targets, session.event_sink(), cost)
+	player_source.push_action(shot)
+	host._clear_selection()
+	hud.set_hud("瞄准靶心……")
+	await host._advance_until_player_turn()
+	hud.refresh_top_bar(session.current_unit())
+	if not shot.rejected_reason.is_empty():
+		hud.set_hud("靶场射击被拒：%s" % shot.rejected_reason)
+		Reject.warn("靶场", "射击被拒：%s" % shot.rejected_reason)
+	elif shot.destroyed_now:
+		hud.set_hud("打掉一个靶子（还剩 %d 个）" % scenario.targets.remaining())
+	else:
+		hud.set_hud("命中靶子（还剩 %d 个）" % scenario.targets.remaining())
 
 
 func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:

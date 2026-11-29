@@ -31,6 +31,7 @@ enum Kind {
 	OVERWATCH_SET,
 	OVERWATCH_TRIGGERED,
 	LINE_TRIGGER,
+	TARGET_DESTROYED,
 	BATTLE_OVER,
 }
 
@@ -84,6 +85,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.OVERWATCH_SET: return "OVERWATCH_SET"
 		Kind.OVERWATCH_TRIGGERED: return "OVERWATCH_TRIGGERED"
 		Kind.LINE_TRIGGER: return "LINE"
+		Kind.TARGET_DESTROYED: return "TARGET_DESTROYED"
 		Kind.BATTLE_OVER: return "BATTLE_OVER"
 		_: return "UNKNOWN"
 

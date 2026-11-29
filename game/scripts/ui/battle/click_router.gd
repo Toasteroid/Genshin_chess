@@ -17,7 +17,7 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, TARGET_PROP }
 ## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
@@ -38,6 +38,11 @@ static func decide(
 	var result: Result = Result.new()
 	result.cell = cell
 	if grid == null or not grid.is_inside(cell):
+		return result
+
+	# 靶子（可破坏道具）优先：点它就等于「瞄靶心」
+	if scenario != null and scenario.targets != null and scenario.targets.has(cell):
+		result.pick = Pick.TARGET_PROP
 		return result
 
 	var occupant_id: int = grid.get_occupant(cell)

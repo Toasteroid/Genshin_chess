@@ -3,6 +3,18 @@
 > 旧快照的历史不再逐条保留；这里记录当前代码状态对应的关键变更。
 > 规则/架构决策明细见 DECISIONS.md。
 
+## 2026-11-29（靶子：可破坏道具，端到端）
+
+- `core/target_state.gd`：靶子的**唯一状态所有者**（按格 HP / 打掉信号 / remaining），纯数据；
+- `core/target_shot_action.gd`：射击靶子 = 独立动作（不走 AttackAction 的 volley/闪避/掩体），只扣 AP + 调 TargetState；
+- `scenario_reader.read_targets` + `BattleScenario.targets`：关卡 `targets` 数据归一化与装配（越界/重复/形状都有校验）；
+- `ClickRouter.Pick.TARGET_PROP` → `BattleIntents.try_target_shot`：点靶子格 = 瞄靶心（AP 不足/没有靶子都走 Reject + HUD，不静默）；
+- `GridState.clear_prop` + `MapView.erase_prop_at`：打掉后擦贴图、清家具标记（表现层只响应逻辑层信号）；
+- 剧本 `targets_remaining` 接上真实计数；妖精村左下训练场放 4 个靶子（(42,80)–(42,83)），道具 + targets 双份数据有守卫；
+- **修掉一个会毁掉教学的坑**：教学第一章没有敌人 → 一进战斗就判胜。现在 `script.victory = "script"` 才关常规判胜；
+  同时修正「旧关卡（无 layers 的 skirmish_3v3 / bigmap_demo）被当成 0×0 地图」；
+- 守卫：`test_target_state` 12、`test_target_shot` 14（含 ClickRouter 路由/拒因/事件流）、`test_script_data` 13（靶子道具一致性）；全量 **94 套件 / 5,229 断言**。
+
 ## 2026-11-29（剧本表现层 + 真实场景切片跑通）
 
 - 新增 `ui/battle/story_world_adapter.gd`（ScriptWorld 的唯一实现）+ `ui/battle/story_view.gd`（剧情背景/对话框/说话人/头像框/要求提示/SKIP）；

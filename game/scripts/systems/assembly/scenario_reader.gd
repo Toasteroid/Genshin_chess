@@ -25,6 +25,35 @@ static func read_seed(data: Dictionary) -> Dictionary:
 	return {"seed": value, "error": ""}
 
 
+## 靶子（可破坏道具）数据归一化：返回 {targets: Array[{cell: Vector2i, hp: int}], errors: Array[String]}
+static func read_targets(entries: Variant) -> Dictionary:
+	var out: Array = []
+	var errors: Array[String] = []
+	if entries == null:
+		return {"targets": out, "errors": errors}
+	if not (entries is Array):
+		errors.append("targets 必须是数组")
+		return {"targets": out, "errors": errors}
+	var seen: Dictionary = {}
+	for index: int in (entries as Array).size():
+		var raw: Variant = (entries as Array)[index]
+		if not (raw is Dictionary):
+			errors.append("targets[%d] 不是对象" % index)
+			continue
+		var entry: Dictionary = raw
+		var cell_raw: Variant = entry.get("cell", null)
+		if not (cell_raw is Array) or (cell_raw as Array).size() != 2:
+			errors.append("targets[%d].cell 必须是 [x, y]" % index)
+			continue
+		var cell: Vector2i = Vector2i(int((cell_raw as Array)[0]), int((cell_raw as Array)[1]))
+		if seen.has(cell):
+			errors.append("靶子格重复：%s" % str(cell))
+			continue
+		seen[cell] = true
+		out.append({"cell": cell, "hp": maxi(1, int(entry.get("hp", 1)))})
+	return {"targets": out, "errors": errors}
+
+
 ## 返回 {cells: Array[Dictionary{cell: Vector2i, kind_name: String}], errors: Array[String]}
 static func read_cells(entries: Array) -> Dictionary:
 	var cells: Array = []

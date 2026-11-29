@@ -42,6 +42,8 @@ var _by_id: Dictionary = {}
 ## int -> Vector2i：配置里写的出生格，adopt_grid() 用它把单位重新落格
 var _spawn_cells: Dictionary = {}
 ## int -> String：角色定位（shield / strike / support），决定用哪种头像框
+## 靶子（可破坏道具）：唯一状态所有者是 TargetState；剧本/表现层只读它
+var targets: TargetState = null
 var _roles: Dictionary = {}
 ## int -> String：头像资源名（对应 assets/ui/avatar/avatar_pic/<name>.png）
 var _avatars: Dictionary = {}
@@ -243,6 +245,24 @@ func _build(data: Dictionary) -> void:
 
 	_apply_cells(data.get("cells", []))
 	_apply_units(data.get("units", []))
+	_apply_targets(data.get("targets", null))
+
+
+func _apply_targets(entries: Variant) -> void:
+	targets = TargetState.new()
+	var parsed: Dictionary = ScenarioReaderClass.read_targets(entries)
+	for message: String in parsed["errors"]:
+		errors.append(message)
+	var list: Array = []
+	for entry: Dictionary in parsed["targets"]:
+		var cell: Vector2i = entry["cell"]
+		if not grid.is_inside(cell):
+			errors.append("靶子越界：%s" % str(cell))
+			continue
+		# TargetState 的数据形状用 [x, y]（纯数据，不依赖 Vector2i 的序列化）
+		list.append({"cell": [cell.x, cell.y], "hp": int(entry["hp"])})
+	for message: String in targets.setup(list):
+		errors.append(message)
 
 
 func _apply_cells(entries: Array) -> void:

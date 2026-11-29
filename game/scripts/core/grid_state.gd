@@ -100,6 +100,11 @@ func is_prop(cell: Vector2i) -> bool:
 	return _prop_cells.has(cell)
 
 
+## 擦掉一格的「有家具」标记（靶子被打掉后调用；通行语义由地形/墙层决定，不在这里改）。
+func clear_prop(cell: Vector2i) -> void:
+	_prop_cells.erase(cell)
+
+
 func door_cells() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for cell: Vector2i in _doors.keys():
