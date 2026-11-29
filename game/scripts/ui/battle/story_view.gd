@@ -54,16 +54,18 @@ func _layout_chat() -> void:
 		return
 	var viewport_h: float = get_viewport_rect().size.y
 	var chat_h: float = maxf(80.0, viewport_h * CHAT_HEIGHT_RATIO - 12.0)
-	var diameter: float = chat_h * 1.42
+	# 用户口径（2026-11-29 截图）：头像框更大、整体再往右上提，圆心上移约到对话框顶边上方
+	var diameter: float = chat_h * 1.6
+	var center: Vector2 = Vector2(diameter * 0.5 + 18.0, chat_h * 0.09)
 	_avatar.size = Vector2(diameter, diameter)
-	_avatar.position = Vector2(-diameter * 0.18, (chat_h - diameter) * 0.5)
+	_avatar.position = center - Vector2(diameter * 0.5, diameter * 0.5)
 	var inner: float = diameter * 0.82
 	_portrait.size = Vector2(inner, inner)
 	_portrait.position = _avatar.position + Vector2((diameter - inner) * 0.5, (diameter - inner) * 0.5)
-	var text_left: float = diameter * 0.82 + 12.0
-	_speaker.position = Vector2(text_left, 12.0)
+	var text_left: float = diameter + 44.0
+	_speaker.position = Vector2(text_left, 10.0)
 	_text.offset_left = text_left
-	_text.offset_top = 48.0
+	_text.offset_top = 46.0
 	_text.offset_right = -28.0
 	_text.offset_bottom = -16.0
 
