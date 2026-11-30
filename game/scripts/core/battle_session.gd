@@ -45,6 +45,8 @@ var _modules: Array = []
 ## 尸体场（战斗状态）：单位死亡原地留尸；撤场不留
 var corpses: CorpseField = CorpseField.new()
 var _corpse_ids: Dictionary = {}
+## 以牙还牙：已经扫描过的攻击事件下标（drain_events 后归零）
+var _retaliate_cursor: int = 0
 
 
 func setup(
@@ -102,6 +104,32 @@ func _sync_control_auras() -> void:
 		unit.sync_crown_aura()
 
 
+## 攻击事件 → 帕拉萨提【以牙还牙】（玩家/AI 攻击都走这里；攻击被闪避也触发）
+func _queue_retaliations() -> void:
+	while _retaliate_cursor < _events.size():
+		var event: BattleEvent = _events[_retaliate_cursor] as BattleEvent
+		_retaliate_cursor += 1
+		if event == null or event.kind != BattleEvent.Kind.ACTION_PERFORMED or event.text != "attack":
+			continue
+		var defender: UnitState = _unit_of(event.other_id)
+		var attacker: UnitState = _unit_of(event.unit_id)
+		if defender == null or attacker == null or defender.is_gone() or attacker.is_gone():
+			continue
+		if not defender.has_passive("retaliate"):
+			continue
+		var attacker_cell: Vector2i = grid.get_cell_of(attacker.unit_id)
+		if attacker_cell.x < 0:
+			continue
+		director.push(RetaliateAction.new(defender, attacker_cell, grid, units, _events))
+
+
+func _unit_of(unit_id: int) -> UnitState:
+	for unit: UnitState in units:
+		if unit.unit_id == unit_id:
+			return unit
+	return null
+
+
 func begin() -> void:
 	turn_manager.begin_round()
 	_events.append(BattleEvent.make(
@@ -121,6 +149,7 @@ func advance() -> int:
 		guard += 1
 		_sync_corpses()
 		_sync_control_auras()
+		_queue_retaliations()
 		if guard > MAX_ADVANCE_LOOPS:
 			push_error("BattleSession.advance: 推进次数超限，可能存在死循环")
 			return State.IDLE
@@ -245,6 +274,7 @@ func round_number() -> int:
 func drain_events() -> Array:
 	var out: Array = _events.duplicate()
 	_events.clear()
+	_retaliate_cursor = 0
 	return out
 
 

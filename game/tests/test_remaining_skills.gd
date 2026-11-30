@@ -144,6 +144,53 @@ func _run() -> void:
 	control.step()
 	_check("意志如钢：心控失败", control.controlled_ids.is_empty() and not immune_target.is_controlled())
 
+	# 飞行移动：穿人不穿墙
+	var mv_scenario: BattleScenario = BattleScenario.from_dict({
+		"id": "fly_move", "grid_size": [10, 8], "seed": 2,
+		"units": [
+			{"unit_id": 1, "config": "vesna", "side": "PLAYER", "cell": [2, 2], "main_weapon": "sword_01"},
+			{"unit_id": 2, "config": "alyosha", "side": "PLAYER", "cell": [3, 2], "main_weapon": "rifle_01"},
+		],
+	}, balance, registry)
+	var flyer: UnitState = mv_scenario.unit_by_id(1)
+	var blocker: UnitState = mv_scenario.unit_by_id(2)
+	var mv_pathfinder: BattlePathfinder = mv_scenario.make_pathfinder()
+	var ground_range: MoveRange = MoveRange.compute(
+		mv_pathfinder, Vector2i(2, 2), 7, 2, false, mv_scenario.grid)
+	var fly_range: MoveRange = MoveRange.compute(
+		mv_pathfinder, Vector2i(2, 2), 7, 2, true, mv_scenario.grid)
+	_check("飞行移动可穿过单位（4,2 可达）", fly_range.is_reachable(Vector2i(4, 2)))
+	_check("飞行不能停在单位格（3,2）", not fly_range.is_reachable(Vector2i(3, 2)))
+	var fly_path: Array[Vector2i] = mv_pathfinder.find_path(Vector2i(2, 2), Vector2i(4, 2), true)
+	var ground_path: Array[Vector2i] = mv_pathfinder.find_path(Vector2i(2, 2), Vector2i(4, 2), false)
+	_check("飞行寻路穿过被占格（3,2）", fly_path.has(Vector2i(3, 2)))
+	_check("地面寻路绕开被占格（3,2）", not ground_path.has(Vector2i(3, 2)))
+
+	# 以牙还牙：会话级触发（玩家/AI 攻击都走这里）
+	var ret_session_scenario: BattleScenario = BattleScenario.from_dict({
+		"id": "ret_session", "grid_size": [10, 8], "seed": 4,
+		"units": [
+			{"unit_id": 1, "config": "prasatige", "side": "PLAYER", "cell": [2, 2], "main_weapon": "sword_01"},
+			{"unit_id": 2, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [5, 2], "main_weapon": "fatui_rifle"},
+		],
+	}, balance, registry)
+	var ret_session: BattleSession = ret_session_scenario.make_session()
+	ret_session.set_victory_enabled(false)
+	ret_session.begin()
+	var ret_defender: UnitState = ret_session_scenario.unit_by_id(1)
+	var ret_attacker: UnitState = ret_session_scenario.unit_by_id(2)
+	var ret_hp_before: int = ret_attacker.get_hp()
+	ret_attacker.set_ap(2)
+	var foe_weapon: WeaponState = ret_session_scenario.main_weapon_of(2)
+	var foe_attack: AttackAction = AttackAction.new(
+		ret_attacker, ret_defender, foe_weapon,
+		ret_session_scenario.grid.get_cell_of(2), ret_session_scenario.grid.get_cell_of(1), false,
+		Callable(ret_session_scenario.grid, "cell_kind_at"), balance, ret_session.rng, ret_session.event_sink())
+	ret_session.director.push(foe_attack)
+	ret_session.advance()
+	_check("会话级以牙还牙被触发（攻击者 HP %d → %d）" % [ret_hp_before, ret_attacker.get_hp()],
+		ret_attacker.get_hp() < ret_hp_before)
+
 	# 冬之凯风：最近两次非等待行动包含冰+风友方
 	var cryo_ally: UnitState = ctrl_scenario.unit_by_id(1)
 	var anemo_ally: UnitState = ctrl_scenario.unit_by_id(2)

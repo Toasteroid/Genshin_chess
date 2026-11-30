@@ -45,7 +45,9 @@ static func compute(
 	pathfinder: BattlePathfinder,
 	from_cell: Vector2i,
 	p_speed: int,
-	p_ap: int
+	p_ap: int,
+	ignore_units: bool = false,
+	grid: GridState = null
 ) -> MoveRange:
 	var out: MoveRange = MoveRange.new()
 	out.origin = from_cell
@@ -78,13 +80,17 @@ static func compute(
 				continue
 			if visited.has(next):
 				continue
-			if pathfinder.solid(next):
+			var blocked: bool = pathfinder.is_terrain_solid(next) if ignore_units else pathfinder.solid(next)
+			if blocked:
 				continue
 			if dir.x != 0 and dir.y != 0:
 				# 与 AStar 的 ONLY_IF_NO_OBSTACLES 一致：两侧正交格都要能走
 				var side_x: Vector2i = Vector2i(cell.x + dir.x, cell.y)
 				var side_y: Vector2i = Vector2i(cell.x, cell.y + dir.y)
-				if pathfinder.solid(side_x) or pathfinder.solid(side_y):
+				if ignore_units:
+					if pathfinder.is_terrain_solid(side_x) or pathfinder.is_terrain_solid(side_y):
+						continue
+				elif pathfinder.solid(side_x) or pathfinder.solid(side_y):
 					continue
 			visited[next] = steps + 1
 			out.scanned_cells += 1
@@ -94,6 +100,8 @@ static func compute(
 			continue
 		var steps: int = int(visited[cell])
 		if steps <= 0:
+			continue
+		if ignore_units and grid != null and grid.get_occupant(cell) >= 0:
 			continue
 		var cost: ApEconomy.Cost = ApEconomy.move_cost(steps, p_speed)
 		if not ApEconomy.can_purchase(p_ap, cost):

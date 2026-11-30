@@ -33,5 +33,13 @@
       "duration": 0.6,
       "scale": 1
     }
+  },
+  "vesna_takeoff": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/Vesna/Vesna_skill1/0",
+      "fps": 10.6,
+      "duration": 0.75,
+      "scale": 1
+    }
   }
 }

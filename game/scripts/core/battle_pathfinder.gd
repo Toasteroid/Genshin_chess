@@ -147,7 +147,8 @@ func is_occupant_solid(cell: Vector2i) -> bool:
 
 ## 找路。返回**不含起点**的格子序列；无路可走返回空数组。
 ## 起点即使被走的人自己占着也允许出发（临时解除该格的占用固体）。
-func find_path(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
+## ignore_occupants=true：飞行单位「穿人不穿墙」——临时解除所有单位占用，只保留地形阻挡。
+func find_path(from_cell: Vector2i, to_cell: Vector2i, ignore_occupants: bool = false) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if not _ready:
 		return result
@@ -155,6 +156,15 @@ func find_path(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 		return result
 	if from_cell == to_cell:
 		return result
+
+	var lifted_all: Array[Vector2i] = []
+	if ignore_occupants:
+		for cell: Vector2i in _solid_reason.keys():
+			if int(_solid_reason[cell]) == _SOLID_OCCUPANT:
+				lifted_all.append(cell)
+				_astar.set_point_solid(cell, false)
+		if not lifted_all.is_empty():
+			_astar.update()
 
 	# 起点是「自己占着」的格子：临时解除，否则 AStarGrid2D 会直接返回空路径。
 	var lifted: bool = is_occupant_solid(from_cell)
@@ -166,6 +176,10 @@ func find_path(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 
 	if lifted:
 		_astar.set_point_solid(from_cell, true)
+		_astar.update()
+	for cell: Vector2i in lifted_all:
+		_astar.set_point_solid(cell, true)
+	if not lifted_all.is_empty():
 		_astar.update()
 
 	if ids.size() <= 1:

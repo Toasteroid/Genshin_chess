@@ -33,6 +33,16 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-30（补缺口：飞行穿人 / AI 反击 / 薇斯纳入场特效）
+
+- **飞行移动**：`BattlePathfinder.find_path(..., ignore_occupants=true)` 临时解除单位阻挡（地形仍挡）；
+  `MoveRange.compute(..., ignore_units=true, grid)` 允许穿人但**不能停在单位格**；棋盘/移动意图按 `unit.is_flying()` 切换；
+- **以牙还牙**：从意图层的玩家攻击钩子移到 `BattleSession` 扫描 `ACTION_PERFORMED "attack"` 事件，
+  **玩家与 AI 攻击统一触发**（被闪避也触发）；移除手动触发避免双倍；
+- **薇斯纳入场特效**：`data/skill_effects.json` 增加 `vesna_takeoff`（Vesna_skill1/0 六帧）；
+  场景在入场时对 `flying_on_spawn` 单位播放一次；
+- 守卫：`test_remaining_skills` 28 项；全量 **107 套件 / 5,473 断言 / 0 失败 / 18.2s**。
+
 ## 2026-11-30（阿廖莎 / 帕拉萨提 / 薇斯纳：技能机制落地）
 
 - **飞行系统**（阿廖莎/薇斯纳）：`UnitState.set_flying/land/is_flying/consume_flying_shot`；

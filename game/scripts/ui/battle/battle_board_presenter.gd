@@ -38,7 +38,8 @@ func recompute_move_range(unit: UnitState) -> MoveRange:
 		return null
 	var speed: int = unit.attributes.get_final_int(AttributeSet.SPEED)
 	return MoveRange.compute(
-		pathfinder, grid.get_cell_of(unit.unit_id), speed, unit.get_ap())
+		pathfinder, grid.get_cell_of(unit.unit_id), speed, unit.get_ap(),
+		unit.is_flying(), grid)
 
 
 ## 把选中 / 范围 / 瞄准线一次性刷到棋盘上。

@@ -732,12 +732,6 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		var used_slot: String = "secondary" if weapon == scenario.side_weapon_of(actor.unit_id) else "main"
 		on_shot_fired.call(actor.unit_id, used_slot)
 	await host._advance_until_player_turn()
-	# 以牙还牙：被攻击（含被闪避）后对攻击者周围 8 格造成 1 点伤害（不分敌我）
-	if enemy.has_passive("retaliate") and not enemy.is_gone() and not actor.is_gone():
-		var retaliation: RetaliateAction = RetaliateAction.new(
-			enemy, grid.get_cell_of(actor.unit_id), grid, session.units, session.event_sink())
-		player_source.push_action(retaliation)
-		await host._advance_until_player_turn()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
 	hud.refresh_top_bar(session.current_unit())
@@ -764,7 +758,7 @@ func try_move(cell: Vector2i) -> void:
 		host._clear_selection()
 		return
 	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
-	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell)
+	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell, actor.is_flying())
 	var action: MoveAction = MoveCommit.build(actor, path, grid, pathfinder)
 	if action == null:
 		Reject.warn("移动", "行动构造失败（MoveCommit 返回 null）")

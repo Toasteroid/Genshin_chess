@@ -272,6 +272,8 @@ func _ready() -> void:
 	effect_layer = SkillEffectLayer.new()
 	effect_layer.name = "SkillEffectLayer"
 	add_child(effect_layer)
+	# 入场特效：薇斯纳【起飞】等（被动入场时播一次）
+	play_spawn_effects.call_deferred()
 	# 尸体：只读 session.corpses，场景每帧同步一次（死亡→留尸，撤场不留）
 	corpse_view = CorpseView.new()
 	corpse_view.name = "CorpseView"
@@ -635,6 +637,15 @@ func _on_wave_units_changed() -> void:
 	_sync_view()
 	if hud != null and session != null:
 		hud.refresh_skill_bar(session.current_unit())
+
+
+## 入场被动特效（薇斯纳【起飞】）
+func play_spawn_effects() -> void:
+	if effect_layer == null or scenario == null or grid == null:
+		return
+	for unit: UnitState in scenario.units:
+		if unit.has_passive("flying_on_spawn"):
+			effect_layer.play("vesna_takeoff", grid.get_cell_of(unit.unit_id))
 
 
 ## 冬之凯风：轮到薇斯纳时，若最近两次非等待行动包含冰+风友方 → +4 伤害（一次性）

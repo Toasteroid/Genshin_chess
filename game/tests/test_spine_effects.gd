@@ -15,10 +15,11 @@ func _run() -> void:
 	get_root().add_child(layer)
 	await process_frame
 
-	_check("映射含 4 个特效", layer.effect_of("vodyanitsa_charm").size() > 0
+	_check("映射含 5 个特效", layer.effect_of("vodyanitsa_charm").size() > 0
 		and layer.effect_of("alyosha_terrain").size() > 0
 		and layer.effect_of("alyosha_high_ground").size() > 0
-		and layer.effect_of("prasatige_retaliate").size() > 0)
+		and layer.effect_of("prasatige_retaliate").size() > 0
+		and layer.effect_of("vesna_takeoff").size() > 0)
 
 	# 帧序列：沃雅妮莎 7 帧
 	_check("帧特效创建（vody）", layer.play("vodyanitsa_charm", Vector2i(3, 3)))
@@ -44,6 +45,15 @@ func _run() -> void:
 	if spine_node != null:
 		var names: PackedStringArray = spine_node.get_animations()
 		_check("动画表含 fly_1（共 %d）" % names.size(), names.has("fly_1"))
+
+	# 薇斯纳入场（帧序列 6 帧）
+	_check("帧特效创建（vesna_takeoff）", layer.play("vesna_takeoff", Vector2i(5, 5)))
+	await process_frame
+	var vesna_anim: AnimatedSprite2D = null
+	for child: Node in layer.get_children():
+		if child is AnimatedSprite2D and (child as AnimatedSprite2D).sprite_frames.get_frame_count("default") == 6:
+			vesna_anim = child
+	_check("薇斯纳帧数 = 6", vesna_anim != null)
 
 	# 未映射技能不崩溃、返回 false
 	_check("没有映射不崩溃（visage_splitter）", not layer.play("visage_splitter", Vector2i(1, 1)))
