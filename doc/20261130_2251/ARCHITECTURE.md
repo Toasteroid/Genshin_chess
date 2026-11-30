@@ -1,0 +1,116 @@
+# ARCHITECTURE — 模块边界与依赖方向（精简版）
+
+> 更新时间：2026-11-30。当前快照目录 `doc/20261130_2251/`；详细历史见 `doc/文档历史/20281129_2227_详细/`。
+
+## 1. 分层
+
+~~~
+表现层  ui/（hud、story_view、board_view、house_scene…）
+   ↓ 只读状态 + 发意图
+逻辑层  core/（GridState、UnitState、BattleSession、TurnManager、Action…）
+        systems/（combat 公式、assembly 装配、campaign、script 运行时、save）
+   ↓
+数据层  data/（maps、units、weapons、hediffs、campaign、story、ui）
+~~~
+
+**硬规则**：`scripts/core/`、`scripts/systems/` **禁止**出现对 `scripts/ui/` 的任何引用
+（类型标注 / preload / get_node 都算）。`shared/` 是数据层叶子，零依赖。
+
+## 2. 单文件关卡（地图 = 关卡）
+
+`data/maps/<id>.json` 同时是地图与关卡：
+
+~~~
+size / palette / layers / props / tints / door_rotations   地图
+grid_size / units / waves / script / targets               关卡
+~~~
+
+- `level_id` = 地图文件基名，`BattleScene` 直接解析 `res://data/maps/<id>.json`；
+- 只有文件真的带 `layers`/`size` 才当单文件地图（旧 `skirmish_3v3` 等继续走内置 TileMapLayer）；
+- 编辑器导入/导出同一格式；导出保留 `rank` 与波次 `scripted`，波次单位不写 `unit_id`。
+
+## 3. 剧本运行时
+
+~~~
+level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
+                 │
+                 ▼
+           StoryRunner（推进章节、等触发、发 action_requested）
+                 │ 只认接口
+                 ▼
+           ScriptWorld（只读接口：位置/存活/波次/击杀/靶子/标记/对话忙闲/moved/reloaded）
+                 ▲
+                 │ 唯一实现
+ StoryWorldAdapter（ui/battle）──► BattleSession / GridState / WaveDirector（只读）
+~~~
+
+动作执行链：`BattleStoryHost`（op→处理函数表）→ `StoryActionPort`（调 core/systems 公开 API）→ 表现（`StoryView`）。
+`say` 靠 `world.dialogue_busy()` 阻塞，不 await UI。
+
+- **已实现动作**：say / narrate / objective_set / objective_clear / set_background / camera(cells) /
+  spawn_unit / move_unit / remove_unit(撤场) / enemies_leave / battle_start / scene_change / chapter_done / chapter_restart。
+  未注册动作 → `push_error + Reject + HUD`，不静默。
+- **已实现触发**：chapter_start / time / cell_reached / interact / press_key / wave_cleared / kill_count /
+  targets_remaining / flag / weapon_fired / ap_spent_at_least / moved / reloaded / level_start。
+- `weapon_fired`/`moved`/`reloaded` 是「本章内」记录，`chapter_started` 清空；`moved` 用**移动代价**上报
+  （AP 差值会被回合刷新算成 0）；弹夹已满时换弹也算换过（避免教学卡死）。
+- 胜负：`script.victory == "script"` 才关常规「全灭即胜」；剧本跑完交还常规判定。
+
+## 4. 战斗关键组件
+
+| 组件 | 位置 | 职责 |
+|---|---|---|
+| `BattleSession` | core | 回合/行动/事件队列/胜负唯一所有者；`advance/submit/drain_events` |
+| `BattleSnapshot` | core | 失败重试的章节快照：单位/站位/靶子/波次；`capture/apply` |
+| `DefenseBuffAction` / `IgniteAction` | core | 敌方防御强化 / 纵火狂动作；AI 决策在 `AiBrain` |
+| `TurnManager` | core | 行动轴排序、AP 刷新、跳过 `scripted_idle` 引导 NPC |
+| `TargetState` | core | 靶子（可破坏道具）唯一状态所有者：`cell→HP`、`destroyed(cell)` |
+| `TargetShotAction` | core | 射击靶子的独立动作（cost 决定 1AP 或全 AP，不塞进 AttackAction） |
+| `AttackAction/AttackCommit` | core | 单位间 volley（命中/闪避/掩体/护盾） |
+| `ApEconomy` | core | AP 代价纯函数：主武器=全 AP+结束回合；副武器/换弹=1AP 不结束 |
+| `CharacterSkill` | systems/skills | 从单位 JSON 读技能定义（effect 为空=未实现）；纯数据 |
+| `SplitterFormula` / `SplitterAction` | systems/combat + core | 维萨戈【分裂人】两段伤害公式与动作 |
+| `HediffSelfAction` | core | 给自己挂 Hediff 的通用动作（阿廖莎【精确瞄准】等） |
+| `CorpseField` | core | 尸体唯一所有者：死亡原地留尸、撤场不留；`CorpseView` 只读画红叉 |
+| `ControlFormula` / `ControlAction` | systems/combat + core | 沃雅妮莎心控（成功率/位阶门槛/补满/加冕） |
+| `SeaSuicideAction` | core | 与海为敌：被控敌人自杀（留尸不计击杀）、刷 CD、清易伤 |
+| `HeadhuntAction` / `FlailAction` | core | 维萨戈【枭首】/【颅具链枷】（尸体→头颅→段数伤害） |
+| `SkillEffectLayer` | ui/battle | 技能特效播放层（帧序列 / Spine38；数据在 `data/skill_effects.json`） |
+| `PassiveSkills` | systems/combat | 入场被动（双翼/起飞/免疫/以牙还牙/血脉/冬之凯风标记） |
+| `TerrainTacticAction` / `HighGroundAction` / `RetaliateAction` | core | 阿廖莎地形/飞行、帕拉萨提反击 |
+| `BattleHud/BattleIntents/ClickRouter` | ui/battle | HUD、意图翻译、点击路由（`Pick.INTERACT` + 注入查询） |
+| `BattleStoryHost/StoryView/StoryActionPort` | ui/battle | 剧本宿主 / 表现 / 动作端口 |
+| `CodexCatalog` / `CodexPage` | systems/campaign + ui | 图鉴数据装配（单位 JSON / NPC 文档）与三页签页面 |
+
+## 5. 状态所有权（§8.3）
+
+| 状态 | 所有者 | 修改入口 |
+|---|---|---|
+| 格子/单位占位/门 | `GridState` | `place_unit / clear_prop / set_door_open…` |
+| 单位 HP/AP/属性/Hediff | `UnitState` | `apply_damage / spend_ap / add_hediff…` |
+| 回合/阶段/胜负 | `BattleSession+TurnManager` | `advance / submit / set_victory_enabled` |
+| 靶子 HP | `TargetState` | `damage(cell, n)` |
+| 摄像机 | `BattleCameraController` | `focus_on / zoom_by` |
+| 剧本推进 | `StoryRunner` | `start / tick / retry_chapter / skip_chapter` |
+| 通关进度 | `CampaignProgress` | `mark_cleared(level_id, unlocks)` |
+
+## 6. 场景/界面
+
+- `scenes/battle/battle.tscn`：唯一战斗场景，入口 `level_id`；
+- `scenes/battle/house.tscn` + `house_scene.gd`：尾声（背景 + StoryView + `DialogueWorld`），播完写进度回选关；
+- 选关 `level_select_page.gd`：读 `CampaignProgress`，已通关徽标 / 未解锁禁用；
+- 对话 UI：`chat_frame` 九宫格（角 36）、头像框直径 = 对话框高×1.6 嵌在左侧、圆形头像 `avatar_circle/`；
+  **不放右侧立绘**；说话人→头像映射在 `StoryView.SPEAKER_ART`，`say.portrait` 可覆盖。
+- 图鉴：`scenes/ui/codex.tscn` + `codex_page.gd`；角色 / NPC / 敌人三页签；
+  数据在 `data/codex/codex.json`，文档 NPC 在 `data/codex/npc_docs.json`。
+
+## 7. 验证命令
+
+~~~
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（113 套件/5571 断言/~21s）
+node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
+node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
+node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性
+~~~
+
+新增依赖必须在提交说明里写方向；反向边一律回退。

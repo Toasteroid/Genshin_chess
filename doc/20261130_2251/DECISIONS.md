@@ -1,0 +1,163 @@
+# DECISIONS — 当前有效决策（精简版）
+
+> 只保留**现在仍然生效**的结论；过期/被否决的条目见 `doc/文档历史/20281129_2227_详细/DECISIONS.md`。
+
+## 一、战斗规则（2026-11-24 定稿）
+
+- 属性三层：基础（level1）/修正（level2）/成长（level3）；最终值走 `AttributeSet.get_final`。
+- 距离用切比雪夫；命中/闪避/掩体公式集中在 `systems/combat/`，UI 与单位脚本不得写公式。
+- AP 常量 2：主武器开火/蹲伏/监视/协助撤退 = 全 AP + 结束回合；换弹/副武器/部分技能 = 1 AP 不结束回合；
+  移动 ≤SPEED 收 1 AP，SPEED<d≤2×SPEED 收全 AP + 结束回合且要求满 AP。
+- 先校验后扣减（`can_purchase` → `spend_ap`）；回合阶段用 enum，不用魔法数字。
+- 胜负判定唯一出口是 `BattleSession`；测试只断言它的状态与事件。
+- 禁止静默失败：拒绝必须 `push_error/push_warning` + 玩家可见 HUD（`Reject.warn` 双通道）。
+
+## 二、单位 / 技能 / 地图数据
+
+- 单位数值与技能文本进 `data/units/*.json`（逐项对齐 `doc/人物技能/`）；武器进 `data/weapons/*.json`，
+  **必须登记 `_index.json`**，否则装配报「武器不存在」。
+- 特殊技能各自成模块（`systems/combat/` + `core/*Action`），不往 `AttackAction` 里加分支。
+- 妖精村 115×90：生成器只产草稿（`_fairy_village_draft.json`），正式关卡是编辑器导出的单文件；
+  家具/门/墙/靶子都进 `props`；门朝向唯一来源 `door_orient.mjs`（奇数=竖门）。
+- 4:3 等分辨率：`canvas_items + expand`，背景按 cover 填充，禁止只按宽度缩放。
+
+## 三、2026-11-28 剧本开工裁决（用户拍板）
+
+1. 靶子 = 单格、可通行、可破坏的道具（不是单位）。
+2. 阿廖莎副武器 = `standard_pistol`。
+3. 维萨戈第一波、帕拉萨提第二波加入（PLAYER 侧，由剧本 `spawn_unit`）。
+4. 通关 = 两波实战 + 完整看第三波演出（三精英、镜头锁定）+ 走到薇斯纳家门口进屋。
+5. 对话点击推进、不做双语。
+6. 立绘/头像先用头像框占位（**对话内不放右侧大立绘**）。
+7. 失败从当前章节重试（已实现：章节快照 + 「重试本章」按钮，见第十四节）。
+8. 第三波 3 个精英只做演出；打空靶子不判负。
+
+## 四、2026-11-29 单文件关卡
+
+- **地图 = 关卡**：`data/maps/<id>.json` 同时放地图层与 `units/waves/script`；`data/battles/` 已删除。
+- `level_id` = 地图文件基名；旧关卡（无 `layers`）继续走内置 TileMapLayer。
+- 编辑器删掉独立关卡预置；导出保留 `rank`、波次 `scripted`；波次单位不写 `unit_id`（运行时分配）。
+- 生成器只产草稿（`_` 前缀，编辑器预置跳过）。
+
+## 五、2026-11-29 剧本运行时分层
+
+- `systems/script/` 只放数据 + 逻辑（`ScriptDefinition` / `ScriptWorld` / `StoryRunner`），**不引用 ui**。
+- 依赖方向：`systems/script → ScriptWorld ← ui/battle 适配器`；动作由场景执行，剧本不持有战斗状态。
+- `say` 阻塞靠 `dialogue_busy()`；未实现动作必须 Reject + HUD。
+- 动作表（`op→处理函数`）+ 执行端口（`StoryActionPort`）是唯一扩展点。
+
+## 六、2026-11-29 靶子与胜负
+
+- 靶子状态唯一所有者 `TargetState`；射击是独立 `TargetShotAction`，教学靶必中、1 点耐久。
+- 点击靶子走 `ClickRouter.Pick.INTERACT` + 注入查询（路由不认识具体玩法）。
+- 只有 `script.victory == "script"` 才关常规「全灭即胜」；否则教学第一章没敌人会秒胜。
+- 剧本跑完（`BattleStoryHost.finished`）交还常规判胜。
+
+## 七、2026-11-29 副武器
+
+- 数据走单位 `equipment.side`（阿廖莎 = `standard_pistol`）；战斗侧唯一读取 `scenario.side_weapon_of`。
+- 规则：1 AP、不结束回合；Shift+点击敌人/靶子开火；没有副武器 → Reject+HUD。
+- `SelectionState.weapon_slot` 是唯一槽位状态；`TargetShotAction.slot` 只用于事件/剧本统计。
+
+## 八、2026-11-29 教学章节与触发器
+
+- 章节：`tutorial_1` 出村 → `tutorial_2` 教学一（靶场）→ `tutorial_3` 教学二（行进间射击）。
+- 新触发器 `moved`（≤max_ap）/ `reloaded`；`R` 换弹（1 AP 不结束回合）。
+- 靶子分两组：村前练习靶（46,48 / 47,48）+ 纵列靶（42,80–42,83）；步骤用 `targets_remaining` 串联。
+- 换弹教学：弹夹满时也算「换过弹」，否则流程卡死。
+
+## 九、2026-11-29 号角 / 友军 / 引导 NPC
+
+- 剧本关开局闸门挡住「进入战斗流程」，教学二号角由 `battle_start` 放行；幂等。
+- 友军由剧本 `spawn_unit` 入场，**不进波次数据**（波次守卫只统计敌人）。
+- 引导 NPC 待机：`script.idle_units` → `UnitState.set_scripted_idle` → 不占回合、不刷 AP（沃雅妮莎）。
+
+## 十、2026-11-29 对话 UI / 尾声 / 进度
+
+- 剧情头像烘培：`avatar_pic` → 抗锯齿圆形头像 `assets/ui/avatar/avatar_circle/`（`tools/bake_story_art.py`）。
+- 对话框九宫格（角 36px）；头像框直径 = 对话框高×1.6、嵌在左侧；**不放右侧立绘**。
+- 第三波只演不打：`camera.cells` 锁三精英 → 台词 → `enemies_leave` 撤场（不计击杀）→ 走到 (91,31) 门口 →
+  `scene_change` 进 `house.tscn` → 尾声（17 句）→ 回选关。
+- 薇斯纳家的门 = **(91,31)**（右侧较大蓝色房间房门），`cell_reached` radius 1。
+- 通关进度唯一写入口 `CampaignProgress`（SaveStore 的 `progress{cleared,unlocked}`）；尾声数据带 `level_id`/`unlocks`。
+- 选关：已通关 → 「已通关」徽标 + 「再次挑战」；未解锁 → 按钮禁用。
+
+## 十一、角色技能（2026-11-29 起）
+
+- 技能数据在单位 JSON 的 `skills`：`effect` 是机制开关（空 = 未实现，技能栏不显示）；
+  `splitter` 用 `segments/per_segment/ignore_evasion_first`，`self_hediff` 用 `hediff`。
+- 技能冷却由 `UnitState` 持有，**大回合开始 -1**（与 AP 刷新同口径）；UI 只读。
+- 伤害/命中公式仍在 `systems/combat/`；技能动作在 `core/`，UI 只负责「选目标 + 提交」。
+- 【分裂人】第二段的闪避判定由调用方预判（`second_hit`），第一段恒定命中（DEF 只提供闪避，不参与伤害）。
+- 【精确瞄准·I】用 Hediff 实现，数值/持续时间在 `data/hediffs/alyosha_aim.json`，动作不写数值。
+- 技能栏：已实现 + 主动的角色技能与通用技能同一排；可用性（CD/AP）由 `SkillCatalog.availability_of` 现算；
+  点技能 → `SelectionState.SKILL_TARGET` → 点敌人施放（射程由技能数据 `range` 决定），空格/右键取消。
+- 分裂人第二段命中用 `STRIKE × (1 - 总闪避)` 现算（武器 DEF_PEN 暂未接入）。
+- 尸体：单位**死亡**原地留尸（`unit_id/face/rank`），**撤场/剧本离场不留**；`BattleSession.corpses` 唯一所有者。
+- 心控：被控敌人 `side = PLAYER`（玩家手动操作）、无限持续到死亡；`force_death` 用于自杀（留尸、不走倒地、不算击杀）。
+- 伴尔共沦：成功率 115%−WILL；最多 3 目标；成功补满 HP + DMGPLUS+3；自身易伤 = 控制数 × ARMOR-1。
+- 与海为敌：被控敌人自杀并**不算击杀/不掉士气**；刷新伴尔共沦 CD；清除加冕易伤。
+- 技能图标来自单位 JSON 的 `icon`（`char_skill_assets/npc_*/skillN.png`）；技能栏优先用它。
+- 枭首：点**相邻敌人尸体** → 销毁尸体 + `visage_head`（可叠层）+ 自身 `visage_aura` 标记；
+  敌人挂 `visage_aura_debuff`（DMGPLUS-1）。光环在自身是标记、在敌人是 debuff，避免削到维萨戈自己。
+- 颅具链枷：段数 = 1 + 持有头颅层数，每段 6 点无视 DEF/闪避（护甲照常），消耗全部头颅并移除双方光环。
+  **「周围 8 格」= 相邻 8 格（正上/下/左/右 + 左上/左下/右上/右下），不是射程 8 格**（用户 2026-11-30 澄清）。
+- 加冕易伤**每回合开始重算**（控制体死亡/撤场即剔除），不是一次性数值。
+- 技能特效：`data/skill_effects.json` 映射「技能 id → spine 三件套（atlas/skeleton/animation）」；
+  表现层 `SkillEffectLayer` 负责播放，缺资源时 push_warning（不静默）；逻辑层不感知特效。
+- **最终方案**：3.8 素材用纯 GDScript 运行时 addons/spine38（读 Spine 3.8 JSON，不需要导入器）；
+  SpineBridge 的 3.8 provider 只有版本探测能力（不能加载），官方 4.3 runtime 也不兼容 3.8。
+- 素材帧在源目录里：0/bq_000.png…、0/00000.png…、images/f18.png、images/fs0004.png；
+  逐帧/slot 特效走 frames（AnimatedSprite2D），骨骼动画走 spine38（Spine38Sprite）。
+- data/skill_effects.json 的两种 schema：{frames:{dir,fps,duration,scale}} / {spine38:{json,images_dir,animation,duration,scale}}。
+
+## 十二、剩余角色技能（2026-11-30）
+
+- 飞行：set_flying(shots)（-1=整场，3=三次开火后落地）；地面打飞行 -50%，飞行无视 LoS/掩体；
+  飞行移动「穿人不穿墙」已接入：`find_path(ignore_occupants)` + `MoveRange.compute(ignore_units, grid)`
+  （可穿越单位格，但落点必须是空格）。
+- 阿廖莎【地形战术】：点正上/下/左/右相邻格选方向；冰块飞 6 格；每个敌人随机退 1~6 格，撞墙/撞人停；
+  伤害 = 实际退格 ×2，击退当下结算。
+- 帕拉萨提【双翼复仇者】入场一次性 15 盾 + ARMOR+3；【血脉相连】救援代价 free_action、不结束回合；
+  【以牙还牙】由 `BattleSession` 扫描攻击事件统一触发（玩家/AI、命中/被闪避都触发；攻击者周围 8 格 1 点、不分敌我）。
+- 薇斯纳【起飞】入场飞行；【意志如钢】心控免疫；【冬之凯风】最近两次非等待行动含冰+风友方 →
+  下一次攻击 DMGPLUS+4（攻击后消耗），每回合最多判定一次。
+- 薇斯纳入场：`vesna_takeoff` 帧序列在场景入场时播放一次（`play_spawn_effects`）。
+
+## 十三、妖精村剧本内容（2026-11-30 补齐）
+
+- 剧本以 `doc/关卡说明/妖精村/妖精村剧本.md` 为准；教学一/二/三缺失台词已补；
+- 教学一「去训练场」用 `cell_reached(45,48) radius 1`（训练场入口），不是纯文字目标；
+- 教学二有**四个专属靶**（`(44,47)(47,47)(50,47)(53,47)`，横向间隔 3 格），
+  因此移动后可以安全地加「副武器 + 主武器」两次实弹演示 waits；教学三仍用四纵列靶（42,80–83）。
+- wave_3 不再重复 wave_2 的撤退台词；
+- 尾声以「——完——」收尾。
+
+## 十四、失败重试（2026-11-30，用户定 B 方案）
+
+- **B：重试当前章节**，不是重开整关；
+- 每章开始时抓快照（单位状态/站位/config、靶子、波次状态）；失败后 `BattleScene` 重载并用快照回填；
+- 剧本 `spawn_unit` 幂等：重试时已在场的友军直接复用，避免重复；
+- 波次/靶子/单位状态回填后，剧本从**本章开头**重播（本章对白会再播一次，这是可接受的章节级回滚）；
+- 战败判定优先于「还有波次未刷」：我方全灭必须立刻判负（本次顺带修复的真实缺陷）；
+- 未纳入快照：门的开合、场景内已消耗的普通道具、武器弹药（章节开始时通常满弹；后续如需要再扩展）。
+
+## 十五、敌方主动技能（2026-11-30）
+
+- 纵火狂「正前方」由 AI 取**朝最近敌人的主轴方向**（横/纵），线内 3 格不分敌我；
+- 命中率复用 `CombatHitChance.ranged_hit_chance`；燃烧数值全在 `burning.json`；
+- 防御强化目标 = 自身 + 最近同阵营单位；精确瞄准只给自身；
+- 技能冷却由动作成功后 `set_skill_cd`，`TurnManager` 每回合统一递减。
+
+## 十六、NPC 立绘与头像（2026-11-30）
+
+- **透明底由用户手动完成**；Agent 不再自动抠图（上一版自动抠图产物已删除）；
+- 头像统一从立绘顶部裁 680×680 再缩到 512×512，保留头发/帽子上边距；
+- 文件名用英文名（Alyosha/Anisya/Jeremia/Maxim/Prasatige/Semion/Visage/Yevgeniya），
+  `StoryView.SPEAKER_ART` 只映射剧情里实际会说话的角色；
+- 透明立绘暂存于 `assets/ui/avatar/full_pic_in_scenerio/npc/`，剧情场景目前只显示圆形头像，
+  全屏立绘只在出战选择使用（用户口径）。
+- 图鉴页（2026-11-30，用户修正）：角色 = 沃雅妮莎、薇斯纳；NPC = 阿廖莎、维萨戈、帕拉萨提 +
+  4 名愚人众 + 5 名只有技能文档的精英 NPC；有单位 JSON 的读配置，没有的读 `data/codex/npc_docs.json`；
+  卡片/详情复用出战构件但关闭 loadout；NPC 卡片用圆形头像，角色页保留小人旋转；
+  愚人众单独放「敌人」页签，不混进 NPC。

@@ -1,0 +1,212 @@
+# CHANGELOG — 当前阶段变更（精简版）
+
+> 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
+
+## 2026-11-24 ~ 11-27（地基）
+
+- 战斗核心跑通：属性三层、命中/闪避/掩体/护盾、AP 经济、Hediff、监视/连击/悔棋/推进会话。
+- 表现层拆分：`battle_hud` / `battle_intents` / `click_router` / `battle_presenter` / 单位视图。
+- 回归纪律建立：先红后绿、禁止静默失败、一个 commit 一个契约、并行全量测试。
+
+## 2026-11-28（妖精村地图 / 编辑器 / 分辨率）
+
+- 115×90 妖精村生成器 + 手工微调；门朝向单一来源；家具精度/裁边；4:3 与自由分辨率。
+- 地图编辑器：出生点/波次、Ctrl+C 分层复制、T 镜像、门朝向自检、导出单文件。
+- P0-3 收口：波次 HUD、胜负、三波闭环。
+
+## 2026-11-29（剧本系统 → 通关，本轮）
+
+1. **单文件关卡**：地图=关卡，`data/battles/` 删除；`level_id` 直接解析 `data/maps/<id>.json`；
+   编辑器删独立关卡预置、导出保留 rank/scripted、波次单位不写 unit_id。
+2. **剧本运行时**：`ScriptDefinition` / `ScriptWorld` / `StoryRunner`（纯逻辑）+ `StoryWorldAdapter` + `StoryView`；
+   `say` 靠 dialogue_busy 阻塞；动作表 + `StoryActionPort`；无效动作 Reject+HUD。
+3. **靶子**：`TargetState`（唯一所有者）+ `TargetShotAction`；`ClickRouter.Pick.INTERACT` + 注入查询；
+   `script.victory="script"` 才关常规判胜（否则教学第一章秒胜）。
+4. **副武器**：阿廖莎 `equipment.side=standard_pistol`（武器索引登记）；1 AP 不结束回合；Shift+点击开火。
+5. **教学章节**：`tutorial_1` 出村 / `tutorial_2` 靶场 / `tutorial_3` 行进间射击；新触发器 `moved`/`reloaded`；
+   `R` 换弹；靶子分练习靶与纵列靶。
+6. **号角衔接**：`battle_start` 放行第一波（剧本关开局闸门、幂等、跑完交还判胜）。
+7. **友军**：维萨戈/帕拉萨提单位数据（对齐 md）+ 名册；由剧本 spawn，不进波次；引导 NPC `idle_units` 不占回合。
+8. **两波章节**：`wave_1`/`wave_2` 台词逐句入库（kill_count / wave_cleared / 换弹）。
+9. **对话 UI**：九宫格对话框、圆形头像烘培（`avatar_circle/`）、头像框嵌左侧（直径=高度×1.6）、删右侧立绘。
+10. **第三波演出 + 尾声**：`camera.cells` 锁三精英 → `enemies_leave` 撤场 → 走到门口 (91,31) → `house.tscn` 尾声 17 句。
+11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
+12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
+
+## 2026-11-30（图鉴：敌人独立页签）
+
+- 图鉴改为 **角色 / NPC / 敌人** 三个页签：角色 2（沃雅妮莎、薇斯纳）、NPC 8、敌人 4；
+- 愚人众不再混在 NPC 页；敌人卡片同样只读属性/技能，无出击按钮；
+- 守卫 `test_codex_page` **24 项**（含「NPC 页不含敌人」「敌人页不含 NPC」）；
+- 全量 **113 套件 / 5,571 断言 / 0 失败 / 21.6s**。
+- 安妮西娅技能图标目录补齐（用户提供），图鉴自动接入 5 名文档 NPC 的 15 个图标。
+
+## 2026-11-30（图鉴修正：NPC 分类 / 技能图标 / 旋转）
+
+- **分类修正**：阿廖莎、维萨戈、帕拉萨提移到 NPC 页；角色页只保留沃雅妮莎、薇斯纳；
+- **NPC 技能图标**：文档 NPC 按 `char_skill_assets/npc_<English>/skill1..3.png` 自动接入
+  （耶利米亚/马克西姆/西蒙/叶甫格尼雅已接）；**安妮西娅的 icon 文件夹当前不存在**，加载时
+  `push_warning` 报缺失，不静默；
+- **旋转修复**：图鉴页原先只建了卡片，没有把 rotate 按钮接到 PawnPreview；现在与出战选择一样接上；
+- NPC 卡片统一用圆形头像（不再因缺少小人素材出现怪占位）；
+- 守卫 `test_codex_page` **19 项**；全量 **113 套件 / 5,566 断言 / 0 失败 / 20.3s**。
+
+## 2026-11-30（主页图鉴页）
+
+- 新增 `scenes/ui/codex.tscn` + `codex_page.gd`：角色 / NPC 两页签，版式复用出战选择（4 列卡片 + 右侧详情）；
+- 去掉出战相关控件：无出击、武器选择、出生位置；详情只保留属性与技能；
+- 数据：`data/codex/codex.json` 列条目；有单位配置读 `data/units/*.json`，
+  只有技能文档的 NPC 读 `data/codex/npc_docs.json`（叶甫格尼雅/安妮西娅/耶利米亚/西蒙/马克西姆）；
+- 卡片无小人素材时回退到圆形头像/名字首字；主页「图鉴」按钮启用并接入；
+- 守卫：`test_codex_page` 15 项；全量 **113 套件 / 5,562 断言 / 0 失败 / 18.6s**。
+
+## 2026-11-30（NPC 立绘 / 头像）
+
+- 用户手动抠好 8 张 NPC 透明立绘，替换原白底图；Agent 之前自动抠图的 `npc_cutout` 与预览已删除，不再保留；
+- 从立绘裁 8 张 512×512 头部头像（`Alyosha/Anisya/Jeremia/Maxim/Prasatige/Semion/Visage/Yevgeniya`）；
+- `StoryView.SPEAKER_ART` 接上 5 位剧情 NPC（阿廖莎/维萨戈/帕拉萨提/马克西姆/安妮西娅）；
+- 守卫 `test_story_avatars` 22 项（文件存在 + 实际显示头像 + 8 张透明立绘）；
+- 全量 **112 套件 / 5,546 断言 / 0 失败 / 18.9s**。
+
+## 2026-11-30（敌方主动技能执行器 P0-4d）
+
+- 新增 `DefenseBuffAction`（防御强化：自身+最近友军 DEF+2）与 `IgniteAction`（纵火狂：正前方 3 格、不分敌我、按远程命中率上「燃烧」）；
+- `AiBrain` 新增 `SKILL_AIM / SKILL_DEFENSE / SKILL_BURN` 决策；`AiDriver` 翻译成动作并提交；
+- 精确瞄准复用 `HediffSelfAction`（0 AP、不结束回合、CD5）；三个技能都写冷却；
+- 纵火狂数据补 `hediff: burning`（原数据只有 effect，动作取不到定义）；
+- 守卫：`test_enemy_skills` 17 项（AI 选技/AP/CD/Hediff/敌我同线）；
+- 全量 **111 套件 / 5,524 断言 / 0 失败 / 20.6s**。
+
+## 2026-11-30（失败重试「当前章节」B 方案）
+
+- **章节快照**：每个章节开始时抓 `BattleSnapshot`（单位状态/站位/配置、靶子 HP、波次已刷/已清）；
+- **战败 UI**：战败后出现「重试本章」按钮；点击把快照交给重载后的场景；
+- **回填**：按 config 重新装配剧本友军（spawn 幂等）、恢复单位/站位/靶子/波次，剧本从本章开头重播；
+- **顺带修真实缺陷**：我方全灭时若还有未刷波次，此前会被 `pending_spawns` 挡住不判负；现在失败判定优先；
+- 守卫：`test_battle_retry`（快照往返 6 项）、`test_failure_retry`（快照抓取/战败按钮/重载回填 9 项）；
+- 全量 **110 套件 / 5,507 断言 / 0 失败 / 19.2s**。
+
+## 2026-11-30（教学二四靶 + 实弹演示）
+
+- 教学二新增**四个专属靶**：`(44,47) (47,47) (50,47) (53,47)`（横向间隔 3 格），各配 `furniture:target` 道具；
+- 移除旧的 `(46,48)/(47,48)` 练习靶，教学三纵列 `(42,80–83)` 四个靶保持不动；
+- 教学二移动后补回**副武器 + 主武器两次实弹演示**（objective + `weapon_fired` waits），台词按剧本顺序；
+- 教学流程测试改为打完全部四个教学靶（剩 4 个纵列靶进入教学三）；
+- 全量 **108 套件 / 5,492 断言 / 0 失败 / 17.9s**。
+
+## 2026-11-30（妖精村剧本内容缺口补齐）
+
+- **教学一**：补回拜师对白 14 句（什么是枪 / 林德贝克四世 / 妖精起源与「几世」 / 绘本 / 立志），
+  并在糖果后加「跟随沃雅妮莎，来到训练场地」目标 + `cell_reached(45,48)`；
+- **教学二**：按剧本顺序补 8 句（手枪小小、再来一次、继续选中、好厉害、狙击枪与手枪是朋友），
+  修正「哇！打掉了」被排到副武器之后的问题；
+- **教学三**：补「然后，打！」「好。打……」，把第一个 `targets_remaining` 从 2 改为 3（与「打掉一个」一致）；
+- **wave_3**：删除与 wave_2 重复的四句（这是…/快跑…/撤退/剩下交给我）；
+- **尾声**：加「——完——」；
+- 守卫：新增 `test_story_content` 15 项；教学流程/真场景测试同步；
+- 全量 **108 套件 / 5,490 断言 / 0 失败 / 19.3s**。
+
+## 2026-11-30（补缺口：飞行穿人 / AI 反击 / 薇斯纳入场特效）
+
+- **飞行移动**：`BattlePathfinder.find_path(..., ignore_occupants=true)` 临时解除单位阻挡（地形仍挡）；
+  `MoveRange.compute(..., ignore_units=true, grid)` 允许穿人但**不能停在单位格**；棋盘/移动意图按 `unit.is_flying()` 切换；
+- **以牙还牙**：从意图层的玩家攻击钩子移到 `BattleSession` 扫描 `ACTION_PERFORMED "attack"` 事件，
+  **玩家与 AI 攻击统一触发**（被闪避也触发）；移除手动触发避免双倍；
+- **薇斯纳入场特效**：`data/skill_effects.json` 增加 `vesna_takeoff`（Vesna_skill1/0 六帧）；
+  场景在入场时对 `flying_on_spawn` 单位播放一次；
+- 守卫：`test_remaining_skills` 28 项；全量 **107 套件 / 5,473 断言 / 0 失败 / 18.2s**。
+
+## 2026-11-30（阿廖莎 / 帕拉萨提 / 薇斯纳：技能机制落地）
+
+- **飞行系统**（阿廖莎/薇斯纳）：`UnitState.set_flying/land/is_flying/consume_flying_shot`；
+  地面打飞行最终命中 -50%、飞行方无视 LoS/掩体（`AttackResolver`）；
+- **阿廖莎**：【地形战术】`TerrainTacticAction`（方向选择 UI、冰块 6 格、随机击退 1~6、撞墙/撞人即停、每格 2 点）；
+  【居高临下】`HighGroundAction`（飞行 3 次开火后落地）；
+- **帕拉萨提**：【双翼复仇者】入场 15 盾 + ARMOR+3（`PassiveSkills`）；【血脉相连】救援不耗 AP/不结束回合；
+  【以牙还牙】`RetaliateAction`（攻击者周围 8 格 1 点、不分敌我，攻击后触发）；
+- **薇斯纳**：【起飞】入场飞行；【意志如钢】心控免疫（`ControlAction` 直接拒绝）；
+  【冬之凯风】`WinterWind` + `TurnManager.note_turn_ended`（等待不计），冰+风友方连续行动 → 下一次攻击 +4（攻击后消耗）；
+- UI：`SelectionState.Mode.SKILL_DIRECTION` + `ClickRouter.Pick.SKILL_DIRECTION`（点相邻格选方向）；
+- 守卫：`test_remaining_skills` 22 项；全量 **107 套件 / 5,466 断言 / 0 失败 / 18.6s**。
+
+## 2026-11-30（Spine 3.8 特效终于跑通：帧序列 + 纯 GDScript 运行时）
+
+- 结论：**SpineBridge 的 3.8 provider 只有 SB_CAP_PROBE_VERSION（只能探测版本），不能加载/渲染**；
+  官方 4.3 runtime 也不认 3.8。改用 **igordemello/godot-spine38-runtime**（纯 GDScript，实测 Godot 4.7.2）；
+- 素材位置确认：拆好的帧就在目录里——0/bq_000.png…、0/00000.png…、images/f18.png、images/fs0004.png；
+- data/skill_effects.json 两种模式：frames（slot/attachment 逐帧特效 → AnimatedSprite2D）、
+  spine38（骨骼动画 → Spine38Sprite）；
+- SkillEffectLayer 重写：帧序列（7 帧沃雅妮莎 / 6 帧阿廖莎落地 / 6 帧薇斯纳）与 Spine38（fly_1 / fly_42）两条路径，
+  资源缺失仍 push_warning；
+- 安装：game/addons/spine38/（12KB，纯 GDScript）；官方 4.3 扩展恢复到 game/bin/；
+- 守卫：test_spine_effects 9 项；全量 **106 套件 / 5,443 断言 / 0 失败 / 18.4s**。
+
+## 2026-11-30（澄清：颅具链枷「周围 8 格」= 相邻 8 格）
+
+- 用户澄清：链枷的「周围 8 格」指**相邻 8 格**（正交 + 斜角），不是射程 8 格；
+- 数据 `range` 改回 1（并在数据里留 `range_note`），UI 选择射程改为 1；守卫补「相邻可选中/隔一格不可选中」；
+- **Spine 导入彻查**：导入器只认 `.atlas` / `.spine-json` / `.skel`；仓库的 `.json`/`.spine` 是 3.8 导出、
+  与 4.x runtime 不匹配 → 永不生成 `.import`。证据与修复步骤见 `REGRESSIONS.md` 第五节。
+- Spine 特效层开始接入：`data/skill_effects.json` 映射 + `ui/battle/skill_effect_layer.gd`，
+  施放技能时在目标格播放；当前骨骼文件还没有 Godot `.import`（`load()` 失败）→ 告警回退，
+  等骨骼按可导入格式导入后自动生效，无需改代码。
+
+## 2026-11-30（维萨戈枭首/颅具链枷 + 技能图标 + 加冕刷新）
+
+- **技能图标**：`CharacterSkill.icon` 读单位 JSON 的 `icon`；技能栏优先用技能自带图标（缺失才回退通用图标）；
+  维萨戈/帕拉萨提的图标路径补进数据（`char_skill_assets/npc_*/skillN.png`）；
+- **枭首**（`HeadhuntAction`）：点相邻敌人尸体格 → 销毁尸体、`visage_head` 可叠层、自身 `visage_aura` 标记；
+  所有敌人挂 `visage_aura_debuff`（DMGPLUS-1）；AP 2/1 结束回合；
+- **颅具链枷**（`FlailAction`）：消耗全部 `visage_head`，段数 = 1 + 层数；每段 6 点无视 DEF/闪避（护甲照常）；
+  随后移除自身光环与敌人 debuff；AP 2/1 结束回合；
+- **补缺口**：加冕易伤改为**每回合按仍在场的控制体重算层数**（`BattleSession._sync_control_auras`），
+  控制体死亡/撤场自动从名单剔除并移除易伤；
+- UI：`SKILL_TARGET` 支持尸体格（枭首）、8 格敌人（链枷）；
+- 守卫：`test_visage_skills` 23 项；全量 **105 套件 / 5,430 断言 / 0 失败 / 20.6s**。
+
+## 2026-11-29 深夜（尸体系统 + 沃雅妮莎心控链）
+
+- **尸体系统**：`core/corpse_field.gd`（cell/face/unit_id）+ `BattleSession.corpses`，
+  死亡瞬间原地留尸（撤场/剧本离场不留）；`ui/battle/corpse_view.gd` 画红叉（场景每帧同步）；
+- **心控状态**：`UnitState.set_controlled_by`（side 变 PLAYER、until death）、`force_death`（自杀留尸，不走倒地）、`rank`；
+- `systems/combat/control_formula.gd`：成功率 = 115% - WILL（上限 100%），Inscribed/BOSS 不可控；
+- `core/control_action.gd`（伴尔共沦）：最多 3 目标，成功→转玩家侧、补满 HP、DMGPLUS+3 仆从 Hediff；
+  施法者获得「控制数 × ARMOR-1」加冕易伤；
+- `core/sea_suicide_action.gd`（与海为敌）：被控敌人自杀（留尸、不计击杀）、清控制名单/加冕易伤、刷新伴尔共沦 CD；
+- UI：多目标 SKILL_TARGET（点敌人加入/取消、再次点技能确认）；技能栏自动出现「伴尔共沦 / 与海为敌」；
+- 守卫：`test_control_corpses` 23 项；全量 **104 套件 / 5,407 断言 / 0 失败 / 19s**。
+
+## 2026-11-29 深夜（技能栏 UI 接线：角色技能可点、可选中目标）
+
+- `SkillCatalog.character_entries(skills)`：把已实现 + 主动的角色技能变成技能栏条目（kind="character"），
+  可用性现算：冷却中 / AP 不足都要置灰并给原因；
+- `BattleHud.refresh_skill_bar` 把角色技能并入「装备授予」集合（同一排按钮，顺序稳定）；
+- `BattleScenario.character_skills_of(unit_id)`：从单位配置解析并缓存技能（纯数据）；
+- `SelectionState.Mode.SKILL_TARGET` + `ClickRouter.Pick.SKILL_TARGET`：点技能 → 进入选目标（距离按技能射程），
+  空格/右键取消；`BattleIntents` 分发：自身类立即施放（精确瞄准），目标类进选择模式（分裂人），
+  分裂人第二段命中用 STRIKE×(1-总闪避) 现算；
+- 守卫：`test_character_skills` 扩到 30+（技能栏条目/可用性/冷却置灰/AP 置灰/近远目标路由）；
+- 全量 **103 套件 / 5,384 断言 / 0 失败 / 18.5s**。
+
+## 2026-11-29 晚（角色技能第一批：框架 + 分裂人 + 精确瞄准）
+
+- 新增 `systems/skills/character_skill.gd`：从单位 JSON 读技能（id/name/kind/cd/ap/range/targets/effect），
+  `effect` 为空 = 只有文案、机制未实现（技能栏不显示）；
+- `UnitState` 技能冷却（`get/set_skill_cd`、`tick_skill_cds`），大回合开始 -1（`TurnManager.begin_round`）；
+- `systems/combat/splitter_formula.gd` + `core/splitter_action.gd`：维萨戈【分裂人】2×6，
+  第一段无视 DEF/闪避（护甲照常）、第二段普通伤害（闪避由调用方预判 `second_hit`）；
+- `core/hediff_self_action.gd` + `data/hediffs/alyosha_aim.json`：阿廖莎【精确瞄准·I】SHOOT+0.30、3 回合、0 AP；
+- 数据：单位技能加 `effect/hediff/segments/per_segment` 字段；
+- 守卫：`test_character_skills`（22 项：解析/两段伤害口径/护盾承伤/第二段闪避/AP/瞄准 buff 3 回合过期/CD）；
+- 全量 **103 套件 / 5,377 断言 / 0 失败 / 16.6s**。
+
+## 当前验证数字
+
+| 项 | 数字 |
+|---|---|
+| Godot 全量（并行） | **113 套件 / 5,571 断言 / 0 失败 / ~21s** |
+| 编辑器 DOM | 185 项（历史基线） |
+| 编辑器核心（Node） | 106 项（历史基线） |
+| 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |
+| 地图生成器 | 106 项（历史基线） |
+| 文档完整性 | **21 项**（快照 6 份规则） |
