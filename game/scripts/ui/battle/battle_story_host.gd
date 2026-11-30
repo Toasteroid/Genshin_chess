@@ -43,7 +43,8 @@ func start(
 	parent: Node,
 	hud: Callable,
 	p_port: StoryActionPort = null,
-	p_on_battle_start: Callable = Callable()
+	p_on_battle_start: Callable = Callable(),
+	start_chapter: String = ""
 ) -> bool:
 	var raw: Variant = level_data.get("script", {})
 	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
@@ -101,7 +102,8 @@ func start(
 		push_error("StoryRunner: " + reason)
 		_say("[剧本] " + reason))
 	active = true
-	runner.start()
+	if start_chapter.is_empty() or not runner.start_at_chapter(start_chapter):
+		runner.start()
 	return true
 
 

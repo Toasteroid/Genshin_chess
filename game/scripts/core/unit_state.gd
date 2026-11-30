@@ -61,6 +61,8 @@ var _crown_definition: HediffDefinition = null
 var rank: String = "Normal"
 ## 元素（cryo/anemo/hydro/pyro/electro/geo…），冬之凯风/元素协同用
 var element: String = ""
+## 来自单位配置 id（重试时判断是否已入场，避免重复 spawn）
+var config_id: String = ""
 ## 被动技能标记（wings/control_immune/retaliate/bloodline/winter_wind…）
 var _passives: Array[String] = []
 ## 飞行状态：shots = 剩余可开火次数（-1 = 整场；<=0 落地）
@@ -357,6 +359,7 @@ func apply_armor_pierce(amount: float) -> float:
 func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 	rank = str(config.get("rank", "Normal"))
 	element = str(config.get("element", ""))
+	config_id = str(config.get("id", ""))
 	unit_id = p_unit_id
 	side = p_side
 
@@ -807,6 +810,16 @@ func to_dict() -> Dictionary:
 		"pending_combo_shots": _pending_combo_shots,
 		"gear": _gear_id,
 		"skill_uses": _skill_uses.duplicate(true),
+		"rank": rank,
+		"element": element,
+		"passives": _passives.duplicate(),
+		"skill_cd": _skill_cd.duplicate(true),
+		"flying": _flying,
+		"flying_shots": _flying_shots,
+		"scripted_idle": _scripted_idle,
+		"left_battle": _left_battle,
+		"controlled_by": _controlled_by,
+		"controlled_ids": _controlled_ids.duplicate(),
 	}
 
 
@@ -850,6 +863,20 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_pending_combo_shots = maxi(0, int(data.get("pending_combo_shots", 0)))
 	_gear_id = str(data.get("gear", ""))
 	_skill_uses = (data.get("skill_uses", {}) as Dictionary).duplicate(true)
+	rank = str(data.get("rank", "Normal"))
+	element = str(data.get("element", ""))
+	_passives.clear()
+	for passive: Variant in (data.get("passives", []) as Array):
+		_passives.append(str(passive))
+	_skill_cd = (data.get("skill_cd", {}) as Dictionary).duplicate(true)
+	_flying = bool(data.get("flying", false))
+	_flying_shots = int(data.get("flying_shots", -1))
+	_scripted_idle = bool(data.get("scripted_idle", false))
+	_left_battle = bool(data.get("left_battle", false))
+	_controlled_by = int(data.get("controlled_by", -1))
+	_controlled_ids.clear()
+	for id: Variant in (data.get("controlled_ids", []) as Array):
+		_controlled_ids.append(int(id))
 	if _armor_pierced > 0.0:
 		attributes.set_modifier("armor_pierce", {AttributeSet.ARMOR: -_armor_pierced}, {}, {})
 	return true

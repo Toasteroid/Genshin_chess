@@ -61,6 +61,16 @@ var story_port: StoryActionPort = null
 var unit_layer: Node2D = null
 var hud_label: Label = null
 var camera: Camera2D = null
+## 失败重试「当前章节」：跨场景传递的快照/章节/关卡（同进程内 change_scene）
+static var retry_snapshot: Dictionary = {}
+static var retry_chapter: String = ""
+static var retry_level: String = ""
+## 本章开始时的快照（供失败重试）
+var _chapter_snapshot: Dictionary = {}
+var _last_chapter: String = ""
+var _retry_layer: CanvasLayer = null
+var _retry_button: Button = null
+var _level_meta: Dictionary = {}
 
 ## 棋盘（只读；唯一所有者是这份 GridState 自己，A-17 / R-43）
 var grid: GridState = null
@@ -190,6 +200,10 @@ func _build_bigmap_grid() -> GridState:
 
 
 func _ready() -> void:
+	# 失败重试：同一进程内重载本场景，先把关卡切回失败那一关
+	var retry_data: Dictionary = BattleScene.retry_snapshot
+	if not retry_data.is_empty() and not BattleScene.retry_level.is_empty():
+		level_id = BattleScene.retry_level
 	# 选人界面传来的一次性请求：覆盖本场景的关卡与地图（P2）。
 	# 没有请求时行为逐字不变：level_id / map_path 仍是 @export 的值。
 	if BattleRequestClass.has_pending():
@@ -218,6 +232,7 @@ func _ready() -> void:
 	hud.setup(self, null, null, selection, null, null, hud_label, fx_layer)
 	hud.build_all(_on_skill_pressed, _on_undo_pressed)
 	_adopt_hud()
+	_build_retry_ui()
 
 	# 关卡入口：单文件关卡 = data/maps/<id>.json（地图 + 单位 + 波次 + 剧本同一份）。
 	# 兼容旧数据：若关卡里还写了 "map" 字段，仍按它走（迁移期用；新数据不再写）。
@@ -265,7 +280,14 @@ func _ready() -> void:
 		return
 	# 剧本待机单位（引导 NPC：在场但不会占用回合）必须在 make_session（会 begin_round 建行动轴）之前标记
 	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
+	_level_meta = level_meta
 	_apply_script_idle_units(level_meta.get("script", {}) as Dictionary)
+	# 失败重试：先回填单位状态/站位/靶子（波次在波次系统装配后回填）
+	if not retry_data.is_empty():
+		var snapshot_errors: Array[String] = BattleSnapshot.apply(
+			retry_data, scenario, grid, null, null, Callable(hediff_registry, "get_definition"))
+		for message: String in snapshot_errors:
+			push_error("BattleScene: 重试快照回填失败：%s" % message)
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
 	# 技能特效层：表现层自己读 data/skill_effects.json（逻辑层不感知）
@@ -284,6 +306,8 @@ func _ready() -> void:
 	target_presenter.setup(map_view, grid, Callable(self, "_sync_view"))
 	if scenario.targets != null:
 		scenario.targets.destroyed.connect(target_presenter.on_destroyed)
+	if not retry_data.is_empty():
+		_restore_target_visuals()
 	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
 	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
 	var level_data: Dictionary = level_meta
@@ -296,6 +320,12 @@ func _ready() -> void:
 				wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
 				wave_spawner.on_failed = Callable(self, "_on_wave_failed")
 				wave_spawner.start()
+				if not retry_data.is_empty():
+					var waves: Dictionary = retry_data.get("waves", {}) as Dictionary
+					if waves.has("director"):
+						wave_director.restore_snapshot(waves["director"] as Dictionary)
+					if waves.has("spawner"):
+						wave_spawner.restore_snapshot(waves["spawner"] as Dictionary)
 				_refresh_wave_hud()
 				# 还有波没入场 → 不能因为「场上没敌人」判胜
 				session.set_pending_spawns(wave_director.remaining_wave_count())
@@ -305,7 +335,8 @@ func _ready() -> void:
 			push_error("BattleScene: 波次配置非法 %s" % str(wave_director.errors))
 
 	# ②.6 剧本（P0-4）：关卡 script → ScriptDefinition → StoryRunner → StoryView
-	_start_story(level_data)
+	var story_start: String = str(retry_data.get("chapter", ""))
+	_start_story(level_data, story_start)
 
 	# ③ 行动来源：我方由玩家点，敌方由 AI
 	player_source = PlayerActionSource.new()
@@ -355,6 +386,10 @@ func _ready() -> void:
 	# ⑧ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
 	if auto_advance:
 		_advance_until_player_turn()
+	if not retry_data.is_empty():
+		BattleScene.retry_snapshot = {}
+		BattleScene.retry_chapter = ""
+		BattleScene.retry_level = ""
 
 
 # ---------------------------------------------------------------- 输入
@@ -380,7 +415,7 @@ func _apply_script_idle_units(script_data: Dictionary) -> void:
 		idle_unit.set_scripted_idle(true)
 
 
-func _start_story(level_data: Dictionary) -> void:
+func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 	story_port = StoryActionPort.new()
 	if not story_port.setup(scenario, session, grid):
 		push_error("BattleScene: 剧本执行端口装配失败")
@@ -390,7 +425,7 @@ func _start_story(level_data: Dictionary) -> void:
 	_story_flow_gate = true
 	story_host = BattleStoryHost.new()
 	if not story_host.start(level_data, session, scenario, grid, wave_director, self,
-			Callable(self, "_set_hud"), story_port, Callable(self, "_story_battle_start")):
+			Callable(self, "_set_hud"), story_port, Callable(self, "_story_battle_start"), start_chapter):
 		story_host = null
 		_story_flow_gate = false
 	else:
@@ -680,6 +715,8 @@ func _process(delta: float) -> void:
 	if corpse_view != null and session != null:
 		corpse_view.sync_from(session.corpses)
 	_maybe_apply_winter_wind()
+	_track_chapter_snapshot()
+	_maybe_show_retry()
 	if story_host != null:
 		story_host.tick(delta)
 	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」
@@ -687,6 +724,81 @@ func _process(delta: float) -> void:
 		wave_spawner.tick(session.round_number())
 		session.set_pending_spawns(wave_director.remaining_wave_count())
 		_refresh_wave_hud()
+
+
+## ---------------------------------------------------------------- 失败重试（章节快照）
+
+func _build_retry_ui() -> void:
+	_retry_layer = CanvasLayer.new()
+	_retry_layer.name = "RetryLayer"
+	_retry_layer.layer = 30
+	add_child(_retry_layer)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(320, 120)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	var title: Label = Label.new()
+	title.text = "战斗失败"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	_retry_button = Button.new()
+	_retry_button.text = "重试本章"
+	_retry_button.custom_minimum_size = Vector2(200, 44)
+	_retry_button.pressed.connect(_request_retry)
+	column.add_child(_retry_button)
+	_retry_layer.add_child(panel)
+	_retry_layer.visible = false
+
+
+func _track_chapter_snapshot() -> void:
+	if story_runner == null or story_host == null or not story_host.active or session == null:
+		return
+	var chapter: String = story_runner.current_chapter()
+	if chapter.is_empty() or chapter == _last_chapter:
+		return
+	_last_chapter = chapter
+	# 延迟一拍：让本章开头的 spawn_unit/旁白先执行完，快照包含友军
+	_capture_chapter_snapshot.call_deferred(chapter)
+
+
+func _capture_chapter_snapshot(chapter: String) -> void:
+	if session == null or session.is_over() or scenario == null or grid == null:
+		return
+	_chapter_snapshot = BattleSnapshot.capture(scenario, grid, wave_director, wave_spawner, chapter)
+
+
+func _maybe_show_retry() -> void:
+	if _retry_layer == null:
+		return
+	var defeat: bool = session != null and session.is_over() and session.over_text() == "defeat"
+	_retry_layer.visible = defeat and not _chapter_snapshot.is_empty()
+
+
+func _request_retry() -> void:
+	if _chapter_snapshot.is_empty():
+		Reject.warn("重试", "本章没有可用快照", "")
+		return
+	BattleScene.retry_snapshot = _chapter_snapshot.duplicate(true)
+	BattleScene.retry_chapter = str(_chapter_snapshot.get("chapter", ""))
+	BattleScene.retry_level = level_id
+	get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+
+
+## 重试回填后：把「快照里已经打掉」的靶子贴图再擦一次（场景是新建的，贴图已恢复）
+func _restore_target_visuals() -> void:
+	if target_presenter == null or scenario == null or scenario.targets == null:
+		return
+	var remaining: Dictionary = {}
+	for cell: Vector2i in scenario.targets.cells():
+		remaining[cell] = true
+	for entry: Dictionary in (_level_meta.get("props", []) as Array):
+		if not str(entry.get("item", "")).contains("target"):
+			continue
+		var cell: Vector2i = Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
+		if not remaining.has(cell):
+			target_presenter.on_destroyed(cell)
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:

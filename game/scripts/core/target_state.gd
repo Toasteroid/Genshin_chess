@@ -74,3 +74,22 @@ func cells() -> Array:
 
 func is_clean() -> bool:
 	return true
+
+
+## 章节快照：cells + 当前 HP（不含 max，restore 时 max 用当前值）
+func to_snapshot() -> Dictionary:
+	var entries: Array = []
+	for cell: Vector2i in _hp.keys():
+		entries.append({"cell": [cell.x, cell.y], "hp": int(_hp[cell])})
+	return {"cells": entries}
+
+
+func restore_snapshot(data: Dictionary) -> void:
+	_hp.clear()
+	_max_hp.clear()
+	for entry: Dictionary in (data.get("cells", []) as Array):
+		var cell_raw: Array = entry.get("cell", []) as Array
+		var cell: Vector2i = Vector2i(int(cell_raw[0]), int(cell_raw[1]))
+		var hp: int = maxi(1, int(entry.get("hp", 1)))
+		_hp[cell] = hp
+		_max_hp[cell] = hp

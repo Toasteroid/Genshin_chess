@@ -360,16 +360,17 @@ func get_pending_spawns() -> int:
 func _check_battle_over() -> bool:
 	if _over:
 		return true
+	# 失败优先：我方全灭必须立刻判负，不能被「还有波次没刷」挡住
+	if turn_manager.is_defeat():
+		_over = true
+		_over_text = "defeat"
+		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "defeat"))
+		return true
 	if pending_spawns > 0:
 		return false
 	if victory_enabled and turn_manager.is_victory():
 		_over = true
 		_over_text = "victory"
 		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 1.0, "victory"))
-		return true
-	if turn_manager.is_defeat():
-		_over = true
-		_over_text = "defeat"
-		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "defeat"))
 		return true
 	return false

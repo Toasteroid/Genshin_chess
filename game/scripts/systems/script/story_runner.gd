@@ -46,6 +46,18 @@ func start() -> void:
 	_enter_chapter(0)
 
 
+## 从指定章节开始（失败重试「当前章节」用）；找不到返回 false。
+func start_at_chapter(chapter_id: String) -> bool:
+	if definition == null or world == null:
+		return false
+	for index: int in definition.chapters.size():
+		if str((definition.chapters[index] as Dictionary).get("id", "")) == chapter_id:
+			_running = true
+			_enter_chapter(index)
+			return true
+	return false
+
+
 func is_running() -> bool:
 	return _running
 

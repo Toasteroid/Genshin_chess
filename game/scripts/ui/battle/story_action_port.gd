@@ -37,6 +37,12 @@ func bind_views(p_unit_views: BattleUnitViews, p_camera: BattleCameraController)
 func spawn_unit(entry: Dictionary, cell: Vector2i) -> Dictionary:
 	if scenario == null or grid == null:
 		return {"ok": false, "reason": "scenario/grid 为空", "unit_id": -1}
+	# 失败重试会从本章开头重播；已入场的友军直接复用（避免重复 spawn）
+	var wanted_config: String = str(entry.get("config", ""))
+	if not wanted_config.is_empty():
+		for existing: UnitState in scenario.units:
+			if existing.config_id == wanted_config and not existing.is_gone():
+				return {"ok": true, "reason": "already_spawned", "unit_id": existing.unit_id}
 	var target_cell: Vector2i = cell
 	if target_cell.x < 0 or not grid.is_inside(target_cell) or grid.get_occupant(target_cell) >= 0:
 		target_cell = WaveSpawner.find_spawn_cell(grid, cell)

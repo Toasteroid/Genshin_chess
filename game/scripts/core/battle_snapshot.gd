@@ -1,0 +1,87 @@
+class_name BattleSnapshot
+extends RefCounted
+## 章节快照（失败重试「当前章节」用）：单位状态/站位、靶子、波次状态。
+## 只做纯数据抓取/回填；场景负责时机（章节开始抓、失败后重载并回填）。
+
+
+static func capture(scenario, grid, director, spawner, chapter_id: String) -> Dictionary:
+	var units: Array = []
+	for unit: UnitState in scenario.units:
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		units.append({
+			"unit_id": unit.unit_id,
+			"config": unit.config_id,
+			"side": unit.side,
+			"state": unit.to_dict(),
+			"cell": [cell.x, cell.y],
+		})
+	var targets: Dictionary = {}
+	if scenario.targets != null:
+		targets = scenario.targets.to_snapshot()
+	return {
+		"chapter": chapter_id,
+		"units": units,
+		"targets": targets,
+		"waves": {
+			"director": director.to_snapshot() if director != null else {},
+			"spawner": spawner.to_snapshot() if spawner != null else {},
+		},
+	}
+
+
+## 回填单位/站位/靶子/波次；返回错误列表（空 = 成功）。
+## 调用时机：场景装配完 scenario + grid、make_session 之前（session 会按回填后的单位重建）。
+static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hediff_lookup: Callable) -> Array[String]:
+	var errors: Array[String] = []
+	if snapshot.is_empty():
+		errors.append("快照为空")
+		return errors
+	var wanted: Dictionary = {}
+	for entry: Dictionary in (snapshot.get("units", []) as Array):
+		var unit_id: int = int(entry.get("unit_id", -1))
+		var state: Dictionary = entry.get("state", {}) as Dictionary
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		if unit == null:
+			# 剧本 spawn 出来的单位（友军）在新场景里还没入场：按 config 重新装配
+			var config_id: String = str(entry.get("config", ""))
+			if config_id.is_empty():
+				errors.append("快照单位 %d 在关卡里不存在且没有 config" % unit_id)
+				continue
+			var cell_raw_spawn: Array = entry.get("cell", []) as Array
+			var spawn_cell: Vector2i = Vector2i(int(cell_raw_spawn[0]), int(cell_raw_spawn[1]))
+			var side_name: String = "PLAYER" if int(entry.get("side", 0)) == UnitState.Side.PLAYER else "ENEMY"
+			unit = scenario.spawn_unit({
+				"config": config_id,
+				"side": side_name,
+				"main_weapon": str(state.get("main_weapon", "")),
+				"side_weapon": str(state.get("side_weapon", "")),
+			}, spawn_cell)
+			if unit == null:
+				errors.append("快照单位 %d 重新装配失败（%s）：%s" % [unit_id, config_id, str(scenario.errors)])
+				continue
+			unit.unit_id = unit_id
+		wanted[unit_id] = true
+		unit.load_from_dict(state, hediff_lookup)
+		var cell_raw: Array = entry.get("cell", []) as Array
+		var cell: Vector2i = Vector2i(int(cell_raw[0]), int(cell_raw[1]))
+		grid.remove_unit(unit_id)
+		if not grid.place_unit(unit_id, cell):
+			errors.append("快照单位 %d 站位非法 %s" % [unit_id, str(cell)])
+	# 快照之后才刷出来的单位（例如下一波）不保留；scenario.units 是强类型数组，只能原地删
+	var index: int = scenario.units.size() - 1
+	while index >= 0:
+		var unit: UnitState = scenario.units[index]
+		if not wanted.has(unit.unit_id):
+			grid.remove_unit(unit.unit_id)
+			scenario.units.remove_at(index)
+		index -= 1
+	if scenario.targets != null:
+		var target_snap: Variant = snapshot.get("targets", {})
+		if target_snap is Dictionary and not (target_snap as Dictionary).is_empty():
+			scenario.targets.restore_snapshot(target_snap as Dictionary)
+	var waves: Dictionary = snapshot.get("waves", {}) as Dictionary
+	if director != null and waves.has("director"):
+		director.restore_snapshot(waves["director"] as Dictionary)
+	if spawner != null and waves.has("spawner"):
+		spawner.restore_snapshot(waves["spawner"] as Dictionary)
+	return errors

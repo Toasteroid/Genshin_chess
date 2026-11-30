@@ -103,6 +103,27 @@ func notify_wave_cleared(wave_id: int) -> void:
 		cleared.append(wave_id)
 
 
+## 章节快照：已刷/已清/是否启动/是否进入战斗流程
+func to_snapshot() -> Dictionary:
+	return {
+		"spawned": spawned.duplicate(),
+		"cleared": cleared.duplicate(),
+		"started": _started,
+		"flow_started": _flow_started,
+	}
+
+
+func restore_snapshot(data: Dictionary) -> void:
+	spawned.clear()
+	cleared.clear()
+	for id: Variant in (data.get("spawned", []) as Array):
+		spawned.append(int(id))
+	for id: Variant in (data.get("cleared", []) as Array):
+		cleared.append(int(id))
+	_started = bool(data.get("started", false))
+	_flow_started = bool(data.get("flow_started", false))
+
+
 func is_finished() -> bool:
 	if waves.is_empty():
 		return true

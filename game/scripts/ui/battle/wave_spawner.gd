@@ -62,6 +62,15 @@ func tick(current_turn: int = 1) -> void:
 
 
 ## 某波还活着几个（波次 HUD 用；不参与任何判定）。
+## 章节快照：每波登记的单位 id（重试时恢复，避免重复刷同一波）
+func to_snapshot() -> Dictionary:
+	return {"wave_units": _wave_units.duplicate(true)}
+
+
+func restore_snapshot(data: Dictionary) -> void:
+	_wave_units = (data.get("wave_units", {}) as Dictionary).duplicate(true)
+
+
 func alive_in_wave(wave_id: int) -> int:
 	var ids: Array = _wave_units.get(wave_id, [])
 	if ids.is_empty() or scenario == null:
