@@ -19,6 +19,11 @@ const CIRCLE_AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
 const SPEAKER_ART: Dictionary = {
 	"沃雅妮莎": "Vodyanitsa-support",
 	"薇斯纳": "Vesna-strike",
+	"阿廖莎": "Alyosha",
+	"维萨戈·彼得罗夫三世": "Visage",
+	"帕拉萨提·诺维亚六世": "Prasatige",
+	"马克西姆·科兹耶夫十世": "Maxim",
+	"安妮西娅·戈布诺夫五世": "Anisya",
 }
 
 var _background: TextureRect = null

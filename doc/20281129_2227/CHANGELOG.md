@@ -33,6 +33,14 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-30（NPC 立绘 / 头像）
+
+- 用户手动抠好 8 张 NPC 透明立绘，替换原白底图；Agent 之前自动抠图的 `npc_cutout` 与预览已删除，不再保留；
+- 从立绘裁 8 张 512×512 头部头像（`Alyosha/Anisya/Jeremia/Maxim/Prasatige/Semion/Visage/Yevgeniya`）；
+- `StoryView.SPEAKER_ART` 接上 5 位剧情 NPC（阿廖莎/维萨戈/帕拉萨提/马克西姆/安妮西娅）；
+- 守卫 `test_story_avatars` 22 项（文件存在 + 实际显示头像 + 8 张透明立绘）；
+- 全量 **112 套件 / 5,546 断言 / 0 失败 / 18.9s**。
+
 ## 2026-11-30（敌方主动技能执行器 P0-4d）
 
 - 新增 `DefenseBuffAction`（防御强化：自身+最近友军 DEF+2）与 `IgniteAction`（纵火狂：正前方 3 格、不分敌我、按远程命中率上「燃烧」）；

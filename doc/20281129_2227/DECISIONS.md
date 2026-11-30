@@ -148,3 +148,12 @@
 - 命中率复用 `CombatHitChance.ranged_hit_chance`；燃烧数值全在 `burning.json`；
 - 防御强化目标 = 自身 + 最近同阵营单位；精确瞄准只给自身；
 - 技能冷却由动作成功后 `set_skill_cd`，`TurnManager` 每回合统一递减。
+
+## 十六、NPC 立绘与头像（2026-11-30）
+
+- **透明底由用户手动完成**；Agent 不再自动抠图（上一版自动抠图产物已删除）；
+- 头像统一从立绘顶部裁 680×680 再缩到 512×512，保留头发/帽子上边距；
+- 文件名用英文名（Alyosha/Anisya/Jeremia/Maxim/Prasatige/Semion/Visage/Yevgeniya），
+  `StoryView.SPEAKER_ART` 只映射剧情里实际会说话的角色；
+- 透明立绘暂存于 `assets/ui/avatar/full_pic_in_scenerio/npc/`，剧情场景目前只显示圆形头像，
+  全屏立绘站位是后续 UI 工作。
