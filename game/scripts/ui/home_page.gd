@@ -75,6 +75,8 @@ func _on_menu_pressed(action_id: String) -> void:
 			_open_scene(String(_config.get("new_game_scene", "")))
 		"settings":
 			_open_scene(String(_config.get("settings_scene", "")))
+		"codex":
+			_open_scene(String(_config.get("codex_scene", "")))
 		"quit":
 			get_tree().quit()
 		_:

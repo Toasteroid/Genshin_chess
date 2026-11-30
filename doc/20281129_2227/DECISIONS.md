@@ -156,4 +156,6 @@
 - 文件名用英文名（Alyosha/Anisya/Jeremia/Maxim/Prasatige/Semion/Visage/Yevgeniya），
   `StoryView.SPEAKER_ART` 只映射剧情里实际会说话的角色；
 - 透明立绘暂存于 `assets/ui/avatar/full_pic_in_scenerio/npc/`，剧情场景目前只显示圆形头像，
-  全屏立绘站位是后续 UI 工作。
+  全屏立绘只在出战选择使用（用户口径）。
+- 图鉴页（2026-11-30）：角色 = 5 名自机；NPC = 4 名愚人众 + 5 名只有技能文档的精英 NPC；
+  有单位 JSON 的读配置，没有的读 `data/codex/npc_docs.json`；卡片/详情复用出战构件但关闭 loadout。

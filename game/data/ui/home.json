@@ -24,7 +24,7 @@
     {
       "id": "codex",
       "label": "图鉴",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "help",
@@ -37,5 +37,6 @@
       "enabled": true
     }
   ],
-  "new_game_scene": "res://scenes/ui/level_select.tscn"
+  "new_game_scene": "res://scenes/ui/level_select.tscn",
+  "codex_scene": "res://scenes/ui/codex.tscn"
 }

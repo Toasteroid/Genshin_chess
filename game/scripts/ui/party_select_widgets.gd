@@ -20,7 +20,7 @@ static func fit_preview(preview, stage: Control) -> void:
 
 
 ## 小人卡：小人 + 英文名 + 中文名 + 右上角旋转按钮。返回 {tile, preview, rotate}。
-static func build_tile(summary: Dictionary, config: String, on_select: Callable) -> Dictionary:
+static func build_tile(summary: Dictionary, config: String, on_select: Callable, show_spawn: bool = true) -> Dictionary:
 	var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
 	var tile: PanelContainer = PanelContainer.new()
 	tile.custom_minimum_size = TILE_SIZE
@@ -48,24 +48,59 @@ static func build_tile(summary: Dictionary, config: String, on_select: Callable)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.custom_minimum_size = Vector2(TILE_SIZE.x - 24, PREVIEW_HEIGHT + 20)
 	body.add_child(stage)
-	var preview = PawnPreviewClass.new()
-	preview.setup(summary.get("pawn", {}))
-	stage.add_child(preview)
-	fit_preview(preview, stage)
-	var rotate: Button = Button.new()
-	rotate.text = "↻"
-	rotate.tooltip_text = "旋转 前 右 后 左"
-	rotate.custom_minimum_size = Vector2(30, 30)
-	rotate.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("0f1a24"), accent, 999, 4))
-	rotate.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("152435"), accent, 999, 4))
-	rotate.add_theme_color_override("font_color", UiStyleClass.TEXT_MAIN)
-	rotate.position = Vector2(stage.custom_minimum_size.x - 34, 0)
-	stage.add_child(rotate)
+	var preview = null
+	var rotate: Button = null
+	var pawn: Dictionary = summary.get("pawn", {}) as Dictionary
+	if not pawn.is_empty():
+		preview = PawnPreviewClass.new()
+		preview.setup(pawn)
+		stage.add_child(preview)
+		fit_preview(preview, stage)
+		rotate = Button.new()
+		rotate.text = "↻"
+		rotate.tooltip_text = "旋转 前 右 后 左"
+		rotate.custom_minimum_size = Vector2(30, 30)
+		rotate.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("0f1a24"), accent, 999, 4))
+		rotate.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("152435"), accent, 999, 4))
+		rotate.add_theme_color_override("font_color", UiStyleClass.TEXT_MAIN)
+		rotate.position = Vector2(stage.custom_minimum_size.x - 34, 0)
+		stage.add_child(rotate)
+	else:
+		_build_avatar_fallback(stage, summary, accent)
 	body.add_child(UiStyleClass.label(str(summary.get("name_en", config)), 11, UiStyleClass.TEXT_DIM))
 	body.add_child(UiStyleClass.label(str(summary.get("name", config)), 15, UiStyleClass.TEXT_MAIN, true))
-	var cell: Vector2i = summary.get("cell", Vector2i.ZERO)
-	body.add_child(UiStyleClass.label("%s   出生 %d, %d" % [str(summary.get("role", "")), cell.x, cell.y], 10, UiStyleClass.TEXT_DIM))
+	var cell_raw: Variant = summary.get("cell", Vector2i.ZERO)
+	var cell: Vector2i = Vector2i.ZERO
+	if cell_raw is Vector2i:
+		cell = cell_raw
+	elif cell_raw is Array and (cell_raw as Array).size() == 2:
+		cell = Vector2i(int((cell_raw as Array)[0]), int((cell_raw as Array)[1]))
+	if show_spawn:
+		body.add_child(UiStyleClass.label("%s   出生 %d, %d" % [str(summary.get("role", "")), cell.x, cell.y], 10, UiStyleClass.TEXT_DIM))
+	else:
+		body.add_child(UiStyleClass.label(str(summary.get("role", "")), 10, UiStyleClass.TEXT_DIM))
 	return {"tile": tile, "preview": preview, "rotate": rotate}
+
+
+## 没有小人素材的图鉴条目（NPC 文档条目/敌方单位）：用圆形头像或名字首字占位。
+static func _build_avatar_fallback(stage: Control, summary: Dictionary, accent: Color) -> void:
+	var avatar_key: String = str(summary.get("avatar", ""))
+	var avatar_path: String = "res://assets/ui/avatar/avatar_circle/%s.png" % avatar_key
+	if not avatar_key.is_empty() and ResourceLoader.exists(avatar_path):
+		var tex: TextureRect = TextureRect.new()
+		tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tex.texture = load(avatar_path) as Texture2D
+		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stage.add_child(tex)
+		return
+	var initial: Label = UiStyleClass.label(str(summary.get("name", "?")).substr(0, 1), 54, accent, true)
+	initial.set_anchors_preset(Control.PRESET_FULL_RECT)
+	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	initial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(initial)
 
 
 ## 空槽位（本关人数不足 4 的倍数时补到整行；用户 2026-11-25 要求）
@@ -85,7 +120,14 @@ static func build_empty_slot() -> Control:
 
 
 ## 详情面板内容（会先清空 container 自己的子节点）
-static func fill_detail(container: VBoxContainer, summary: Dictionary, builder, config: String, on_weapon_changed: Callable) -> void:
+static func fill_detail(
+	container: VBoxContainer,
+	summary: Dictionary,
+	builder,
+	config: String,
+	on_weapon_changed: Callable,
+	show_loadout: bool = true
+) -> void:
 	# 立即摘下并释放：queue_free 是延迟的，快速切换页签时旧面板还挂在树上会堆积、卡顿
 	for child: Node in container.get_children():
 		container.remove_child(child)
@@ -98,14 +140,20 @@ static func fill_detail(container: VBoxContainer, summary: Dictionary, builder, 
 	container.add_child(header)
 	container.add_child(UiStyleClass.label(str(summary.get("name_en", "")), 12, UiStyleClass.TEXT_DIM))
 	container.add_child(_make_stats(summary))
-	container.add_child(_make_weapon_row(builder, config, on_weapon_changed))
+	if show_loadout and builder != null:
+		container.add_child(_make_weapon_row(builder, config, on_weapon_changed))
 	container.add_child(UiStyleClass.label("技能", 12, UiStyleClass.TEXT_DIM))
-	for skill: Dictionary in summary.get("skills", []):
-		container.add_child(_make_skill_row(skill, accent))
-	var cell: Vector2i = summary.get("cell", Vector2i.ZERO)
-	container.add_child(UiStyleClass.label("出生位置 %d, %d" % [cell.x, cell.y], 12, UiStyleClass.TEXT_DIM))
-	if builder.auto_units.has(config):
-		container.add_child(UiStyleClass.pill("系统自动加入", UiStyleClass.with_alpha(accent, 0.14), accent))
+	var skills: Array = summary.get("skills", []) as Array
+	if skills.is_empty():
+		container.add_child(UiStyleClass.label("（暂无技能）", 12, UiStyleClass.TEXT_DIM))
+	else:
+		for skill: Dictionary in skills:
+			container.add_child(_make_skill_row(skill, accent))
+	if show_loadout:
+		var cell: Vector2i = summary.get("cell", Vector2i.ZERO)
+		container.add_child(UiStyleClass.label("出生位置 %d, %d" % [cell.x, cell.y], 12, UiStyleClass.TEXT_DIM))
+		if builder != null and builder.auto_units.has(config):
+			container.add_child(UiStyleClass.pill("系统自动加入", UiStyleClass.with_alpha(accent, 0.14), accent))
 
 
 static func _make_stats(summary: Dictionary) -> Control:
@@ -178,7 +226,9 @@ static func _make_skill_row(skill: Dictionary, accent: Color) -> Control:
 	var title_row: HBoxContainer = HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 8)
 	title_row.add_child(UiStyleClass.label(str(skill.get("name", "")), 14, UiStyleClass.TEXT_MAIN, true))
-	title_row.add_child(UiStyleClass.pill("CD " + str(skill.get("cd", "PASSIVE")), UiStyleClass.with_alpha(accent, 0.12), accent))
+	var cd_value: String = str(skill.get("cd", "PASSIVE"))
+	var cd_text: String = "被动" if cd_value.to_upper() == "PASSIVE" else "CD " + cd_value
+	title_row.add_child(UiStyleClass.pill(cd_text, UiStyleClass.with_alpha(accent, 0.12), accent))
 	title_row.add_child(UiStyleClass.pill(ap_text(skill.get("ap", 0)), Color("1b2735"), UiStyleClass.TEXT_DIM))
 	text_column.add_child(title_row)
 	var description: Label = UiStyleClass.label(str(skill.get("description", "")), 11, UiStyleClass.TEXT_DIM)
@@ -190,6 +240,8 @@ static func _make_skill_row(skill: Dictionary, accent: Color) -> Control:
 
 
 static func ap_text(ap: Variant) -> String:
+	if str(ap).to_upper() == "PASSIVE":
+		return "被动"
 	if ap is Array:
 		var parts: PackedStringArray = []
 		for value: Variant in ap:
