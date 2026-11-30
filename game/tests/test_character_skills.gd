@@ -106,7 +106,48 @@ func _initialize() -> void:
 		alyosha.settle_hediff_at(idx2)
 	_check("三回合后过期", not alyosha.has_hediff("alyosha_aim"))
 
-	# ④ 技能冷却：大回合 -1
+	# ④ 技能栏条目 + 可用性 + 点击路由
+	var entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(visage_skills)
+	_check("分裂人进技能栏（%d 条，只含有实现的主动技能）" % entries.size(),
+		entries.size() == 1 and entries[0].id == &"visage_splitter" and entries[0].ap_cost == 1)
+	var aim_entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(alyosha_skills)
+	_check("精确瞄准进技能栏", aim_entries.size() == 1 and aim_entries[0].id == &"alyosha_aim")
+	var cast_unit: UnitState = scenario.unit_by_id(1)
+	cast_unit.set_ap(2)
+	cast_unit.set_skill_cd(&"visage_splitter", 0)
+	var ready: Dictionary = SkillCatalog.availability_of(entries[0], cast_unit,
+		scenario.main_weapon_of(1), scenario.side_weapon_of(1), scenario.units)
+	_check("分裂人可用（%s）" % str(ready), bool(ready["visible"]) and bool(ready["enabled"]))
+	cast_unit.set_skill_cd(&"visage_splitter", 3)
+	var cooling: Dictionary = SkillCatalog.availability_of(entries[0], cast_unit,
+		scenario.main_weapon_of(1), scenario.side_weapon_of(1), scenario.units)
+	_check("冷却中置灰（%s）" % str(cooling), bool(cooling["visible"]) and not bool(cooling["enabled"]))
+	cast_unit.set_skill_cd(&"visage_splitter", 0)
+	cast_unit.set_ap(0)
+	var no_ap: Dictionary = SkillCatalog.availability_of(entries[0], cast_unit,
+		scenario.main_weapon_of(1), scenario.side_weapon_of(1), scenario.units)
+	_check("AP 不足置灰（%s）" % str(no_ap), bool(no_ap["visible"]) and not bool(no_ap["enabled"]))
+	cast_unit.set_ap(2)
+
+	# 点击路由：SKILL_TARGET 只认射程内的敌人
+	var selection: SelectionState = SelectionState.new()
+	selection.begin_skill_target(1, &"visage_splitter", 1)
+	var router_scenario: BattleScenario = BattleScenario.from_dict({
+		"id": "router", "grid_size": [12, 10], "seed": 9,
+		"units": [
+			{"unit_id": 1, "config": "visage", "side": "PLAYER", "cell": [2, 2], "main_weapon": "sword_01"},
+			{"unit_id": 2, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [3, 3], "main_weapon": "fatui_rifle"},
+			{"unit_id": 3, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [10, 9], "main_weapon": "fatui_rifle"},
+		],
+	}, balance, registry)
+	var near_pick: ClickRouter.Result = ClickRouter.decide(
+		Vector2i(3, 3), router_scenario.grid, router_scenario, selection, MoveRange.new(), Callable())
+	_check("近处敌人可选（%s）" % near_pick.pick, near_pick.pick == ClickRouter.Pick.SKILL_TARGET)
+	var far_pick: ClickRouter.Result = ClickRouter.decide(
+		Vector2i(10, 9), router_scenario.grid, router_scenario, selection, MoveRange.new(), Callable())
+	_check("超出射程的敌人不可选（%s）" % far_pick.pick, far_pick.pick == ClickRouter.Pick.CLEAR)
+
+	# ⑤ 技能冷却：大回合 -1
 	var cd_unit: UnitState = scenario.unit_by_id(1)
 	cd_unit.set_skill_cd(&"visage_splitter", 3)
 	_check("CD 初始 3", cd_unit.get_skill_cd(&"visage_splitter") == 3)

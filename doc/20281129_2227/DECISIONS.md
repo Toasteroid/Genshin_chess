@@ -90,3 +90,6 @@
 - 伤害/命中公式仍在 `systems/combat/`；技能动作在 `core/`，UI 只负责「选目标 + 提交」。
 - 【分裂人】第二段的闪避判定由调用方预判（`second_hit`），第一段恒定命中（DEF 只提供闪避，不参与伤害）。
 - 【精确瞄准·I】用 Hediff 实现，数值/持续时间在 `data/hediffs/alyosha_aim.json`，动作不写数值。
+- 技能栏：已实现 + 主动的角色技能与通用技能同一排；可用性（CD/AP）由 `SkillCatalog.availability_of` 现算；
+  点技能 → `SelectionState.SKILL_TARGET` → 点敌人施放（射程由技能数据 `range` 决定），空格/右键取消。
+- 分裂人第二段命中用 `STRIKE × (1 - 总闪避)` 现算（武器 DEF_PEN 暂未接入）。

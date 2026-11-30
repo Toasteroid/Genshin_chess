@@ -14,7 +14,7 @@ extends RefCounted
 ##   点其他/取消 → NONE
 
 
-enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET }
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET }
 
 var mode: int = Mode.NONE
 ## 当前被操作的我方单位；NONE 时为 -1
@@ -27,6 +27,8 @@ var hover_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var pending_skill_id: StringName = &""
 ## 下一次开火用哪把武器："main" / "secondary"（Shift+点击）。只是选择状态，不读武器数据。
 var weapon_slot: String = "main"
+## SKILL_TARGET：正在为哪个角色技能选目标 + 技能射程（格；<0 = 不限）
+var pending_skill_range: int = -1
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -95,6 +97,15 @@ func begin_heal_target(healer_unit_id: int, skill_id: StringName) -> void:
 	mode = Mode.HEAL_TARGET
 
 
+## 进入「为角色技能选目标」：只记状态；射程/合法性由 ClickRouter + 意图层判断。
+func begin_skill_target(caster_unit_id: int, skill_id: StringName, range_tiles: int = -1) -> void:
+	selected_unit_id = caster_unit_id
+	target_unit_id = -1
+	pending_skill_id = skill_id
+	pending_skill_range = range_tiles
+	mode = Mode.SKILL_TARGET
+
+
 ## 点空处 / 不可达格 / 按 Esc 取消：回到 NONE。
 ## 刻意**不动** `hover_cell` —— 它记的是鼠标位置，与「选中了谁」无关（高亮还要用）。
 func clear() -> void:
@@ -102,6 +113,7 @@ func clear() -> void:
 	selected_unit_id = -1
 	target_unit_id = -1
 	pending_skill_id = &""
+	pending_skill_range = -1
 	weapon_slot = "main"
 
 
@@ -138,4 +150,6 @@ func mode_name() -> String:
 			return "MOVE_TARGET"
 		Mode.HEAL_TARGET:
 			return "HEAL_TARGET"
+		Mode.SKILL_TARGET:
+			return "SKILL_TARGET"
 	return "UNKNOWN(%d)" % mode

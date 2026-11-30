@@ -307,6 +307,8 @@ func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open:
 	var registry: EquipmentRegistry = scenario.equipment_registry()
 	if registry != null:
 		granted = SkillCatalog.granted_entries(actor, registry)
+	# 角色技能（分裂人/精确瞄准…）：只暴露已实现 + 主动的；被动的在数据里
+	granted.append_array(SkillCatalog.character_entries(scenario.character_skills_of(actor.unit_id)))
 	skill_bar.refresh(
 		actor,
 		scenario.main_weapon_of(actor.unit_id),

@@ -17,7 +17,7 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET }
 ## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
@@ -51,6 +51,21 @@ static func decide(
 			result.pick = Pick.INTERACT
 			result.interactable = kind
 			return result
+
+	# 角色技能选目标：只认「敌方 + 在射程内」，其余一律取消（Esc/空地也走 CLEAR）
+	if selection != null and selection.mode == SelectionState.Mode.SKILL_TARGET:
+		var caster_id: int = selection.selected_unit_id
+		var caster_cell: Vector2i = grid.get_cell_of(caster_id)
+		var occupant_skill: int = grid.get_occupant(cell)
+		var target_unit: UnitState = scenario.unit_by_id(occupant_skill) if scenario != null else null
+		if target_unit == null or not SelectionState.can_attack(target_unit):
+			return result
+		var reach: int = selection.pending_skill_range
+		if reach >= 0 and _chebyshev(caster_cell, cell) > reach:
+			return result
+		result.pick = Pick.SKILL_TARGET
+		result.unit_id = target_unit.unit_id
+		return result
 
 	var occupant_id: int = grid.get_occupant(cell)
 
@@ -113,3 +128,9 @@ static func pick_name(pick: int) -> String:
 		Pick.HEAL_INVALID:
 			return "HEAL_INVALID"
 	return "UNKNOWN(%d)" % pick
+
+
+## 切比雪夫距离（技能射程判定用）
+static func _chebyshev(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+

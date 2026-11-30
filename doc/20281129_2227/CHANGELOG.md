@@ -33,6 +33,18 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-29 深夜（技能栏 UI 接线：角色技能可点、可选中目标）
+
+- `SkillCatalog.character_entries(skills)`：把已实现 + 主动的角色技能变成技能栏条目（kind="character"），
+  可用性现算：冷却中 / AP 不足都要置灰并给原因；
+- `BattleHud.refresh_skill_bar` 把角色技能并入「装备授予」集合（同一排按钮，顺序稳定）；
+- `BattleScenario.character_skills_of(unit_id)`：从单位配置解析并缓存技能（纯数据）；
+- `SelectionState.Mode.SKILL_TARGET` + `ClickRouter.Pick.SKILL_TARGET`：点技能 → 进入选目标（距离按技能射程），
+  空格/右键取消；`BattleIntents` 分发：自身类立即施放（精确瞄准），目标类进选择模式（分裂人），
+  分裂人第二段命中用 STRIKE×(1-总闪避) 现算；
+- 守卫：`test_character_skills` 扩到 30+（技能栏条目/可用性/冷却置灰/AP 置灰/近远目标路由）；
+- 全量 **103 套件 / 5,384 断言 / 0 失败 / 18.5s**。
+
 ## 2026-11-29 晚（角色技能第一批：框架 + 分裂人 + 精确瞄准）
 
 - 新增 `systems/skills/character_skill.gd`：从单位 JSON 读技能（id/name/kind/cd/ap/range/targets/effect），

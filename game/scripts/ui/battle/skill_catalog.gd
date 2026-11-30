@@ -37,6 +37,8 @@ class Entry extends RefCounted:
 	var missing_task: String = ""
 	## 由装备授予的技能（T-108）才有：种类决定「点下去干什么」，不按技能名写死（A-04）
 	var kind: StringName = &""
+	## 角色技能条目（kind == "character" 时非空）
+	var character_skill: CharacterSkill = null
 	var granted: bool = false
 	## 一场战斗的使用次数（0 = 不限）。按钮置灰文案由「技能已耗尽：不可用」统一负责
 	var uses_max: int = 0
@@ -64,6 +66,25 @@ static func entries() -> Array[Entry]:
 	]
 	out[1].ap_cost = 0
 	out[1].ends_turn = false
+	return out
+
+
+## 角色技能 → 技能栏条目（只暴露「已实现 + 主动」的技能；被动不占按钮）
+static func character_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
+	var out: Array[Entry] = []
+	for skill: CharacterSkill in skills:
+		if not skill.implemented or skill.is_passive():
+			continue
+		var entry: Entry = Entry.new()
+		entry.id = skill.id
+		entry.label = skill.display_name
+		entry.icon_path = ICON_DIR + "main_weapon_fire.png"   # 技能图标待美术补，先用通用图标
+		entry.implemented = true
+		entry.kind = &"character"
+		entry.ap_cost = skill.ap_cost
+		entry.ends_turn = skill.ends_turn
+		entry.character_skill = skill
+		out.append(entry)
 	return out
 
 
@@ -143,6 +164,18 @@ static func availability_of(
 		var uses_left_now: int = unit.skill_uses_left(entry.id)
 		if uses_left_now == 0:
 			return _state(true, false, "技能已耗尽：不可用")
+	if entry.kind == &"character":
+		var skill: CharacterSkill = entry.character_skill
+		if skill == null or not skill.implemented:
+			return _state(false, false, "技能未实现")
+		if unit == null:
+			return _state(true, false, "没有行动单位")
+		var cd: int = unit.get_skill_cd(skill.id)
+		if cd > 0:
+			return _state(true, false, "冷却中（%d 回合）" % cd)
+		if not ApEconomy.can_purchase(unit.get_ap(), ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn)):
+			return _state(true, false, "AP 不足（需要 %d）" % skill.ap_cost)
+		return _state(true, true, "")
 	match entry.kind:
 		&"heal":
 			# 只要**有人**需要包扎就能点：自己受伤，或者同阵营有存活且未满血的队友

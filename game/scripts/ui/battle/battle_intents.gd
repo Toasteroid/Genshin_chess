@@ -138,6 +138,20 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			# 用户口径：不能治疗敌人 —— 不静默失败，明确告诉玩家该点谁
 			hud.set_hud("不能治疗敌人：请点一个友方单位或自己（点空地取消）")
 			print("[Innertest] 治疗选择被拒：u%d 不是友方" % result.unit_id)
+		ClickRouter.Pick.SKILL_TARGET:
+			var caster: UnitState = session.current_unit()
+			var target: UnitState = scenario.unit_by_id(result.unit_id)
+			var chosen: CharacterSkill = _character_skill_of(caster, selection.pending_skill_id)
+			if caster == null or target == null or chosen == null:
+				Reject.warn("技能", "技能目标失效", str(result.unit_id))
+				host._clear_selection()
+				return
+			if chosen.effect == "splitter":
+				_cast_splitter(caster, target, chosen)
+			else:
+				Reject.warn("技能", "技能机制未实现：%s" % chosen.effect, str(chosen.id))
+				hud.set_hud("技能机制未实现：%s" % chosen.effect)
+				host._clear_selection()
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
 				try_target_shot(cell, secondary)
@@ -215,6 +229,11 @@ func on_skill_pressed(id: StringName) -> void:
 	# 拒绝时必须让玩家看见原因 —— 否则就是「点了没反应」。
 	if not _skill_is_usable_now(id, actor):
 		return
+	# 角色技能优先分发（id 来自单位配置的 skills）
+	var character_skill: CharacterSkill = _character_skill_of(actor, id)
+	if character_skill != null:
+		_cast_character_skill(actor, character_skill)
+		return
 	match id:
 		SkillCatalog.END_TURN:
 			request_end_turn()
@@ -277,6 +296,68 @@ func _skill_is_usable_now(id: StringName, actor: UnitState) -> bool:
 	hud.set_hud("%s：%s" % [entry.label, reason if not reason.is_empty() else "当前不可用"])
 	Reject.warn("技能:%s" % str(id), reason if not reason.is_empty() else "当前不可用")
 	return false
+
+
+## 从当前单位配置里找角色技能（没有返回 null）
+func _character_skill_of(actor: UnitState, id: StringName) -> CharacterSkill:
+	if actor == null or scenario == null:
+		return null
+	for skill: CharacterSkill in scenario.character_skills_of(actor.unit_id):
+		if skill.id == id:
+			return skill
+	return null
+
+
+## 角色技能分发：自身类立即施放；需要选目标的进入 SKILL_TARGET 模式
+func _cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
+	match skill.effect:
+		"self_hediff":
+			if hediff_registry == null:
+				Reject.warn("技能", "没有 Hediff 注册表", str(skill.id))
+				return
+			var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff)
+			if definition == null:
+				Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+				hud.set_hud("技能数据有误：%s" % skill.hediff)
+				return
+			var action: HediffSelfAction = HediffSelfAction.new(actor, definition, session.event_sink())
+			_apply_character_skill(actor, skill, action)
+		"splitter":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1)
+			hud.set_hud("选择分裂人的目标（近战 1 格），右键/Esc 取消")
+			host._sync_view()
+		_:
+			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
+			hud.set_hud("技能机制未实现：%s" % skill.effect)
+
+
+## 分裂人：第二段命中由 STRIKE × (1 - 总闪避) 现算（第一段恒定命中）
+func _cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
+	var evasion: float = CombatEvasion.total_evasion(
+		target.attributes.get_final(AttributeSet.DEF), 0.0, 0.0,
+		balance.defense_softness, balance.evasion_min, balance.evasion_max)
+	var chance: float = CombatHitChance.melee_hit_chance(
+		actor.attributes.get_final(AttributeSet.STRIKE), 1.0 - evasion)
+	var second_hit: bool = session.rng.roll_chance(chance)
+	var action: SplitterAction = SplitterAction.new(
+		actor, target, balance, session.event_sink(), null, second_hit)
+	await _apply_character_skill(actor, skill, action)
+
+
+## 提交角色技能动作 + 推进 + 冷却 + 反馈
+func _apply_character_skill(actor: UnitState, skill: CharacterSkill, action: BattleAction) -> void:
+	if action == null:
+		Reject.warn("技能", "动作构造失败", str(skill.id))
+		return
+	player_source.push_action(action)
+	host._clear_selection()
+	hud.set_hud("施放：%s" % skill.display_name)
+	await host._advance_until_player_turn()
+	if skill.cd > 0:
+		actor.set_skill_cd(skill.id, skill.cd)
+	hud.refresh_top_bar(session.current_unit())
+	if on_shot_fired.is_valid() and action is SplitterAction:
+		on_shot_fired.call(actor.unit_id, "main")
 
 
 ## 这个技能 id 是「装备授予」的哪一类（没有 / 未知返回空）。

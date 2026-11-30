@@ -44,6 +44,9 @@ var _spawn_cells: Dictionary = {}
 ## int -> String：角色定位（shield / strike / support），决定用哪种头像框
 ## 靶子（可破坏道具）：唯一状态所有者是 TargetState；剧本/表现层只读它
 var targets: TargetState = null
+## unit_id -> 单位配置（skills 等原始数据；角色技能读取用）
+var _unit_configs: Dictionary = {}
+var _character_skills: Dictionary = {}
 var _roles: Dictionary = {}
 ## int -> String：头像资源名（对应 assets/ui/avatar/avatar_pic/<name>.png）
 var _avatars: Dictionary = {}
@@ -121,6 +124,21 @@ func avatar_of(unit_id: int) -> String:
 func lookup() -> Callable:
 	return func(unit_id: int) -> UnitState:
 		return unit_by_id(unit_id)
+
+
+## 角色技能（从单位配置解析并缓存；纯数据）
+func character_skills_of(unit_id: int) -> Array[CharacterSkill]:
+	if _character_skills.has(unit_id):
+		return _character_skills[unit_id] as Array[CharacterSkill]
+	var out: Array[CharacterSkill] = []
+	var config: Dictionary = _unit_configs.get(unit_id, {}) as Dictionary
+	if not config.is_empty():
+		var errors: Array[String] = []
+		out = CharacterSkill.read_all(config, errors)
+		for message: String in errors:
+			push_error("BattleScenario: 角色技能解析：%s" % message)
+	_character_skills[unit_id] = out
+	return out
 
 
 func main_weapon_of(unit_id: int) -> WeaponState:
@@ -306,6 +324,7 @@ func _apply_units(entries: Array) -> void:
 		ScenarioReaderClass.apply_level1_override(config, entry.get("level1_override", {}))
 
 		var unit: UnitState = UnitState.new()
+		_unit_configs[unit_id] = config
 		unit.setup(unit_id, side, config)
 
 		# JSON 里的 null 不能直接 str() —— 会变成字符串 "<null>"，制造一个不存在的武器 id。
