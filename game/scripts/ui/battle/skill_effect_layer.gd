@@ -1,10 +1,13 @@
 class_name SkillEffectLayer
 extends Node2D
-## 技能特效层（表现层）：按 data/skill_effects.json 播放 Spine 特效；资源不可用时回退到帧动画/告警。
-##
-## 只读数据、只创建自己的子节点；不参与战斗逻辑。资源缺失不静默：push_warning + 控制台日志。
+## 技能特效层（表现层）：按 data/skill_effects.json 播放。
+## 两种数据：
+##   frames   = 已拆好的 PNG 序列（精灵帧动画，适配 slot/attachment 逐帧特效）
+##   spine38  = Spine 3.8 JSON + images 目录（纯 GDScript 运行时 Spine38Sprite，适配骨骼动画）
+## 资源缺失不静默：push_warning + 控制台日志；不参与任何战斗逻辑。
 
 const MAPPING_PATH: String = "res://data/skill_effects.json"
+const SPINE38_SCRIPT: String = "res://addons/spine38/spine38_sprite.gd"
 
 var _mapping: Dictionary = {}
 var _warned: Dictionary = {}
@@ -26,39 +29,78 @@ func play(skill_id: String, cell: Vector2i) -> bool:
 		_warn_once(skill_id, "没有特效映射（data/skill_effects.json）")
 		return false
 	var center: Vector2 = BoardInteraction.cell_center(cell)
-	var duration: float = float(effect.get("duration", 1.0))
-	var skeleton_path: String = str(effect.get("skeleton", ""))
-	var atlas_path: String = str(effect.get("atlas", ""))
-	if ClassDB.class_exists("SpineSprite") and not skeleton_path.is_empty() \
-			and ResourceLoader.exists(skeleton_path) and ResourceLoader.exists(atlas_path):
-		var sprite: SpineSprite = _spawn_spine(skeleton_path, atlas_path, str(effect.get("animation", "")), center,
-			float(effect.get("scale", 1.0)))
-		if sprite != null:
-			_free_later(sprite, duration)
+	var duration: float = float(effect.get("duration", 0.8))
+	if effect.has("frames"):
+		var frames: Dictionary = effect["frames"] as Dictionary
+		var node: AnimatedSprite2D = _spawn_frames(frames, center)
+		if node != null:
+			_free_later(node, float(frames.get("duration", duration)))
 			return true
-	_warn_once(skill_id, "Spine 骨骼未导入（skeleton=%s），跳过特效" % skeleton_path)
+	if effect.has("spine38"):
+		var conf: Dictionary = effect["spine38"] as Dictionary
+		var sprite = _spawn_spine38(conf, center)
+		if sprite != null:
+			_free_later(sprite, float(conf.get("duration", duration)))
+			return true
+	_warn_once(skill_id, "特效资源不可用（frames/spine38 都失败）")
 	return false
 
 
-func _spawn_spine(skeleton_path: String, atlas_path: String, animation: String, at: Vector2, scale: float) -> SpineSprite:
-	var skeleton_res: Resource = load(skeleton_path)
-	var atlas_res: SpineAtlasResource = load(atlas_path) as SpineAtlasResource
-	if skeleton_res == null or atlas_res == null:
+# ---------------------------------------------------------------- 帧动画
+
+func _spawn_frames(conf: Dictionary, at: Vector2) -> AnimatedSprite2D:
+	var dir: String = str(conf.get("dir", ""))
+	var files: Array[String] = _png_files(dir)
+	if files.is_empty():
+		_warn_once("frames:" + dir, "目录里没有 PNG 帧：%s" % dir)
 		return null
-	var data: SpineSkeletonDataResource = SpineSkeletonDataResource.new()
-	data.set_atlas_res(atlas_res)
-	data.set_skeleton_file_res(skeleton_res)
-	data.update_skeleton_data()
-	if not data.is_skeleton_data_loaded():
-		return null
-	var sprite: SpineSprite = SpineSprite.new()
-	sprite.set_skeleton_data_res(data)
+	var sf: SpriteFrames = SpriteFrames.new()
+	sf.set_animation_speed("default", float(conf.get("fps", 12.0)))
+	sf.set_animation_loop("default", false)
+	for file: String in files:
+		sf.add_frame("default", load(file))
+	var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
+	sprite.sprite_frames = sf
+	sprite.animation = "default"
 	sprite.position = at
-	sprite.scale = Vector2(scale, scale)
+	sprite.scale = Vector2.ONE * float(conf.get("scale", 1.0))
 	add_child(sprite)
-	var state: SpineAnimationState = sprite.get_animation_state()
-	if state != null and not animation.is_empty():
-		state.set_animation(animation, false, 0)
+	sprite.play()
+	return sprite
+
+
+## 目录里的 PNG，按文件名排序（bq_000..bq_006 / 00000..00005）
+func _png_files(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	var da: DirAccess = DirAccess.open(dir)
+	if da == null:
+		return out
+	for name: String in da.get_files():
+		if name.to_lower().ends_with(".png"):
+			out.append(dir.path_join(name))
+	out.sort()
+	return out
+
+
+# ---------------------------------------------------------------- Spine 3.8（纯 GDScript）
+
+func _spawn_spine38(conf: Dictionary, at: Vector2):
+	var script: Script = load(SPINE38_SCRIPT)
+	if script == null or not script.can_instantiate():
+		_warn_once("spine38", "缺少 addons/spine38（纯 GDScript 运行时）")
+		return null
+	var json_path: String = str(conf.get("json", ""))
+	var json: JSON = load(json_path) as JSON
+	if json == null or json.data == null:
+		_warn_once("spine38:" + json_path, "Spine 3.8 JSON 读取失败：%s" % json_path)
+		return null
+	var sprite = script.new()
+	sprite.skeleton_json = json
+	sprite.images_dir = str(conf.get("images_dir", ""))
+	sprite.position = at
+	sprite.scale = Vector2.ONE * float(conf.get("scale", 1.0))
+	add_child(sprite)
+	sprite.play(str(conf.get("animation", "")), false)
 	return sprite
 
 

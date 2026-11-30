@@ -105,5 +105,8 @@
 - 加冕易伤**每回合开始重算**（控制体死亡/撤场即剔除），不是一次性数值。
 - 技能特效：`data/skill_effects.json` 映射「技能 id → spine 三件套（atlas/skeleton/animation）」；
   表现层 `SkillEffectLayer` 负责播放，缺资源时 push_warning（不静默）；逻辑层不感知特效。
-- 当前仓库里的 `.spine`/`.json` 还没有 Godot 的 `.import`（`load()` 返回 null），
-  因此特效层会走告警回退——**等骨骼按 Godot 可导入格式导入/导出后即自动播放**，不需要改代码。
+- **最终方案**：3.8 素材用纯 GDScript 运行时 addons/spine38（读 Spine 3.8 JSON，不需要导入器）；
+  SpineBridge 的 3.8 provider 只有版本探测能力（不能加载），官方 4.3 runtime 也不兼容 3.8。
+- 素材帧在源目录里：0/bq_000.png…、0/00000.png…、images/f18.png、images/fs0004.png；
+  逐帧/slot 特效走 frames（AnimatedSprite2D），骨骼动画走 spine38（Spine38Sprite）。
+- data/skill_effects.json 的两种 schema：{frames:{dir,fps,duration,scale}} / {spine38:{json,images_dir,animation,duration,scale}}。

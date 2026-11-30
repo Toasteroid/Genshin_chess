@@ -1,31 +1,37 @@
 {
-  "_comment": "技能特效映射：spine 三件套；注意 runtime 导出要用 .spine-json 或 .skel（见 doc/20281129_2227/REGRESSIONS.md「Spine 导入」）",
+  "_comment": "技能特效映射：frames = 已拆好的 PNG 序列；spine38 = Spine 3.8 JSON + images 目录（纯 GDScript 运行时）。",
   "vodyanitsa_charm": {
-    "atlas": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/action.atlas",
-    "skeleton": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/276.spine",
-    "animation": "action",
-    "duration": 1.2,
-    "scale": 1
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/0",
+      "fps": 17.5,
+      "duration": 0.6,
+      "scale": 0.7
+    }
   },
   "alyosha_terrain": {
-    "atlas": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.atlas",
-    "skeleton": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.spine",
-    "animation": "fly_1",
-    "duration": 1,
-    "scale": 1
+    "spine38": {
+      "json": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.json",
+      "images_dir": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/images",
+      "animation": "fly_1",
+      "duration": 1.2,
+      "scale": 1
+    }
   },
   "alyosha_high_ground": {
-    "atlas": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3/action.atlas",
-    "skeleton": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3/action.spine",
-    "animation": "action",
-    "duration": 1,
-    "scale": 1
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3/0",
+      "fps": 10.6,
+      "duration": 0.75,
+      "scale": 1
+    }
   },
   "prasatige_retaliate": {
-    "atlas": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.atlas",
-    "skeleton": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.spine",
-    "animation": "fly_6",
-    "duration": 1,
-    "scale": 1
+    "spine38": {
+      "json": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.json",
+      "images_dir": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/images",
+      "animation": "fly_42",
+      "duration": 0.6,
+      "scale": 1
+    }
   }
 }

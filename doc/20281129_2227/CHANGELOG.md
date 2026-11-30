@@ -33,6 +33,18 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-30（Spine 3.8 特效终于跑通：帧序列 + 纯 GDScript 运行时）
+
+- 结论：**SpineBridge 的 3.8 provider 只有 SB_CAP_PROBE_VERSION（只能探测版本），不能加载/渲染**；
+  官方 4.3 runtime 也不认 3.8。改用 **igordemello/godot-spine38-runtime**（纯 GDScript，实测 Godot 4.7.2）；
+- 素材位置确认：拆好的帧就在目录里——0/bq_000.png…、0/00000.png…、images/f18.png、images/fs0004.png；
+- data/skill_effects.json 两种模式：frames（slot/attachment 逐帧特效 → AnimatedSprite2D）、
+  spine38（骨骼动画 → Spine38Sprite）；
+- SkillEffectLayer 重写：帧序列（7 帧沃雅妮莎 / 6 帧阿廖莎落地 / 6 帧薇斯纳）与 Spine38（fly_1 / fly_42）两条路径，
+  资源缺失仍 push_warning；
+- 安装：game/addons/spine38/（12KB，纯 GDScript）；官方 4.3 扩展恢复到 game/bin/；
+- 守卫：test_spine_effects 9 项；全量 **106 套件 / 5,443 断言 / 0 失败 / 18.4s**。
+
 ## 2026-11-30（澄清：颅具链枷「周围 8 格」= 相邻 8 格）
 
 - 用户澄清：链枷的「周围 8 格」指**相邻 8 格**（正交 + 斜角），不是射程 8 格；

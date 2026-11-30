@@ -65,7 +65,10 @@
   2. 在编辑器里重新导入（或 `--import`），确认生成 `.import` 且 `valid=true`，并实际加载一次确认动画数 > 0；
   3. 或者换用支持 Spine 3.8 的 Godot 运行时（官方 3.8 分支 / 第三方 SpineBridge 3.8–4.3）；
   3. `data/skill_effects.json` 的 `skeleton` 指向新文件即可（沃雅妮莎实际文件是 `276.spine`，不是 `action.spine`）。
-- **不要做**：改 JSON 版本号/直接改扩展名冒充（实测仍 `valid=false`；3.8→4.x 数据不兼容）。
+- **不要做**：改 JSON 版本号/直接改扩展名冒充（实测仍 valid=false；3.8→4.x 数据不兼容）。
+- **最终解决**：装纯 GDScript 运行时 addons/spine38（读 3.8 JSON，不依赖导入器）；逐帧特效直接用目录里的
+  0/*.png 帧序列（AnimatedSprite2D）。SpineBridge（论坛包）虽支持多版本，但其 3.8 provider 只声明了
+  SB_CAP_PROBE_VERSION，实测 ensure_loaded() 报 "Unsupported skeleton data"，不能加载 3.8。
 
 ## 六、工作流
 

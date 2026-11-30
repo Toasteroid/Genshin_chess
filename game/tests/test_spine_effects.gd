@@ -1,0 +1,64 @@
+extends SceneTree
+## 技能特效层：帧序列（slot 逐帧特效）+ Spine38（骨骼动画）两条路径。
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== 技能特效层（frames + Spine 3.8） ===")
+	var layer: SkillEffectLayer = SkillEffectLayer.new()
+	get_root().add_child(layer)
+	await process_frame
+
+	_check("映射含 4 个特效", layer.effect_of("vodyanitsa_charm").size() > 0
+		and layer.effect_of("alyosha_terrain").size() > 0
+		and layer.effect_of("alyosha_high_ground").size() > 0
+		and layer.effect_of("prasatige_retaliate").size() > 0)
+
+	# 帧序列：沃雅妮莎 7 帧
+	_check("帧特效创建（vody）", layer.play("vodyanitsa_charm", Vector2i(3, 3)))
+	await process_frame
+	var anim: AnimatedSprite2D = null
+	for child: Node in layer.get_children():
+		if child is AnimatedSprite2D:
+			anim = child
+	_check("帧节点是 AnimatedSprite2D", anim != null)
+	if anim != null:
+		var sf: SpriteFrames = anim.sprite_frames
+		_check("帧数 = 7（实际 %d）" % sf.get_frame_count("default"), sf.get_frame_count("default") == 7)
+		_check("不循环", not sf.get_animation_loop("default"))
+
+	# Spine38：阿廖莎 fly_1
+	_check("Spine38 特效创建（alyosha_terrain）", layer.play("alyosha_terrain", Vector2i(4, 4)))
+	await process_frame
+	var spine_node: Node = null
+	for child: Node in layer.get_children():
+		if child.get_script() != null and str(child.get_script().resource_path).ends_with("spine38_sprite.gd"):
+			spine_node = child
+	_check("Spine38 节点已创建", spine_node != null)
+	if spine_node != null:
+		var names: PackedStringArray = spine_node.get_animations()
+		_check("动画表含 fly_1（共 %d）" % names.size(), names.has("fly_1"))
+
+	# 未映射技能不崩溃、返回 false
+	_check("没有映射不崩溃（visage_splitter）", not layer.play("visage_splitter", Vector2i(1, 1)))
+
+	layer.queue_free()
+	await process_frame
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if ok:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  FAIL " + label)
