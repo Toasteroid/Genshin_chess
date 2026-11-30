@@ -42,7 +42,26 @@
 - Ctrl+C 复制要按当前工具图层取对象（曾永远复制地皮）；镜像全链路 `flip_x/flip_y`。
 - 整图家具按原图尺寸铺格，sync 会合并 `new_furniture_catalog.json`，别只扫家具目录。
 
-## 五、工作流
+## 五、Spine 技能特效导入失败（2026-11-30 彻查）
+
+- **现象**：`.atlas` 能导入（`.atlas.import` 存在，`SpineAtlasResource` 可加载）；但 `.json` / `.spine` 始终没有 `.import`，
+  `load("...action.spine")` 报 `Resource file not found`；`SkillEffectLayer` 只能告警回退。
+- **直接原因：扩展名不被识别**。从 spine-godot DLL 里提取到的导入器只认：
+  `spine.atlas`（扩展名 `atlas`）、`spine.json`（扩展名 **`spine-json`**）、`spine.skel`（扩展名 **`skel` / `spskel`**）。
+  仓库里的文件是 `.json` 和 `.spine` → 没有 importer，所以永远不会生成 `.import`。
+- **改名测试（已实测）**：复制成 `fly1.spine-json` / `fly1.skel` 后导入，仍然 `valid=false` + `Error importing`。
+  原因在数据本身：JSON 里 `"spine": "3.8-from-4.0-from-4.1.24"`，是 **Spine 3.8 导出**；
+  而仓库里 spine-godot 的 spine-cpp 是 4.x（类表含 `SpinePhysicsConstraint` / `SpineSlider` 等 4.2 特性），
+  3.8 骨架版本与 4.x runtime 不匹配，被 SkeletonJson 拒绝。
+  `.spine` 首字节 `c5 9d 09 9c` 也不是 4.x binary skeleton（改名为 `.skel` 同样导入失败）。
+- **结论**：不是接线问题，是**导出格式/版本与导入器不匹配**。代码侧（映射 + 播放层）已就绪。
+- **修复方式**：
+  1. 用与扩展相同版本的 Spine（4.1/4.2）重新导出：JSON 命名为 `*.spine-json`，或二进制 `*.skel`；`*.atlas` 不变；
+  2. 在编辑器里重新导入（或 `--import`），确认生成 `.import` 且 `valid=true`；
+  3. `data/skill_effects.json` 的 `skeleton` 指向新文件即可（沃雅妮莎实际文件是 `276.spine`，不是 `action.spine`）。
+- **不要做**：改 JSON 版本号/直接改扩展名冒充（实测仍 `valid=false`；3.8→4.x 数据不兼容）。
+
+## 六、工作流
 
 - 用户报障先复现再修，入账本（现象/根因/引入 commit/守卫）；修完给断言输出。
 - 改用户资产（地图/素材）前先 dry-run 把 diff 给用户看。

@@ -37,6 +37,8 @@
 
 - 用户澄清：链枷的「周围 8 格」指**相邻 8 格**（正交 + 斜角），不是射程 8 格；
 - 数据 `range` 改回 1（并在数据里留 `range_note`），UI 选择射程改为 1；守卫补「相邻可选中/隔一格不可选中」；
+- **Spine 导入彻查**：导入器只认 `.atlas` / `.spine-json` / `.skel`；仓库的 `.json`/`.spine` 是 3.8 导出、
+  与 4.x runtime 不匹配 → 永不生成 `.import`。证据与修复步骤见 `REGRESSIONS.md` 第五节。
 - Spine 特效层开始接入：`data/skill_effects.json` 映射 + `ui/battle/skill_effect_layer.gd`，
   施放技能时在目标格播放；当前骨骼文件还没有 Godot `.import`（`load()` 失败）→ 告警回退，
   等骨骼按可导入格式导入后自动生效，无需改代码。

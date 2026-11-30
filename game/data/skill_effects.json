@@ -1,8 +1,8 @@
 {
-  "_comment": "技能特效映射：spine 三件套（atlas/skeleton/animation）可选；frames 为 PNG 序列回退目录。",
+  "_comment": "技能特效映射：spine 三件套；注意 runtime 导出要用 .spine-json 或 .skel（见 doc/20281129_2227/REGRESSIONS.md「Spine 导入」）",
   "vodyanitsa_charm": {
     "atlas": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/action.atlas",
-    "skeleton": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/action.spine",
+    "skeleton": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/276.spine",
     "animation": "action",
     "duration": 1.2,
     "scale": 1
