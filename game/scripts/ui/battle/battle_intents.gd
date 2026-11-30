@@ -349,8 +349,8 @@ func _cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 			hud.set_hud("选择相邻的敌人尸体（红叉）枭首，右键/Esc 取消")
 			host._sync_view()
 		"flail":
-			selection.begin_skill_target(actor.unit_id, skill.id, 8, 1, false)
-			hud.set_hud("选择 8 格内的敌人甩出颅具链枷，右键/Esc 取消")
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, false)
+			hud.set_hud("选择周围 8 格（相邻格）内的敌人甩出颅具链枷，右键/Esc 取消")
 			host._sync_view()
 		_:
 			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
@@ -387,14 +387,14 @@ func _cast_headhunt(actor: UnitState, skill: CharacterSkill, cell: Vector2i) -> 
 	var head: HediffDefinition = hediff_registry.get_definition("visage_head") if hediff_registry != null else null
 	var action: HeadhuntAction = HeadhuntAction.new(
 		actor, cell, session.corpses, session.units, aura, debuff, head, session.event_sink())
-	await _apply_character_skill(actor, skill, action)
+	await _apply_character_skill(actor, skill, action, cell)
 
 
 ## 颅具链枷：消耗全部头颅，段数 = 1 + 头颅层数，每段 6 点不可闪避伤害
 func _cast_flail(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
 	var action: FlailAction = FlailAction.new(
 		actor, target, session.units, balance, session.event_sink())
-	await _apply_character_skill(actor, skill, action)
+	await _apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
 
 
 ## 与海为敌：被控敌人自杀（留尸、不算击杀）、刷新伴尔共沦、清加冕易伤
@@ -420,14 +420,19 @@ func _cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) 
 	var second_hit: bool = session.rng.roll_chance(chance)
 	var action: SplitterAction = SplitterAction.new(
 		actor, target, balance, session.event_sink(), null, second_hit)
-	await _apply_character_skill(actor, skill, action)
+	await _apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
 
 
 ## 提交角色技能动作 + 推进 + 冷却 + 反馈
-func _apply_character_skill(actor: UnitState, skill: CharacterSkill, action: BattleAction) -> void:
+func _apply_character_skill(actor: UnitState, skill: CharacterSkill, action: BattleAction,
+		effect_cell: Vector2i = Vector2i(-1, -1)) -> void:
 	if action == null:
 		Reject.warn("技能", "动作构造失败", str(skill.id))
 		return
+	var cell: Vector2i = effect_cell
+	if cell.x < 0:
+		cell = grid.get_cell_of(actor.unit_id)
+	host.play_skill_effect(str(skill.id), cell)
 	player_source.push_action(action)
 	host._clear_selection()
 	hud.set_hud("施放：%s" % skill.display_name)

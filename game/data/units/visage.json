@@ -79,11 +79,12 @@
       "ap_max": 2,
       "end_turn": true,
       "targets": "single",
-      "range": 8,
+      "range": 1,
       "icon": "res://assets/ui/char_skill_assets/npc_Visage_Petrov_III/skill3.png",
       "description": "把头颅甩向周围 8 格内的一名敌人：每段 6 点、无视 DEF 与闪避；消耗全部「持有头颅」，每层使段数 +1，并失去枭首光环。",
       "quote": "对敌人心理产生终极威慑——即使物理上不那么有效的打击。",
-      "effect": "flail"
+      "effect": "flail",
+      "range_note": "周围8格=相邻8格（正交+斜角），不是射程8"
     }
   ],
   "config": "visage",

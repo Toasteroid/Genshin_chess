@@ -52,6 +52,8 @@ var map_view: MapView = null
 var target_presenter: TargetPresenter = null
 ## 尸体表现层（红叉）
 var corpse_view: CorpseView = null
+## 技能特效层（Spine / 帧回退）
+var effect_layer: SkillEffectLayer = null
 ## 剧本动作执行端口（spawn/move/remove/camera/scene_change）
 var story_port: StoryActionPort = null
 var unit_layer: Node2D = null
@@ -264,6 +266,10 @@ func _ready() -> void:
 	_apply_script_idle_units(level_meta.get("script", {}) as Dictionary)
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
+	# 技能特效层：表现层自己读 data/skill_effects.json（逻辑层不感知）
+	effect_layer = SkillEffectLayer.new()
+	effect_layer.name = "SkillEffectLayer"
+	add_child(effect_layer)
 	# 尸体：只读 session.corpses，场景每帧同步一次（死亡→留尸，撤场不留）
 	corpse_view = CorpseView.new()
 	corpse_view.name = "CorpseView"
@@ -627,6 +633,12 @@ func _on_wave_units_changed() -> void:
 	_sync_view()
 	if hud != null and session != null:
 		hud.refresh_skill_bar(session.current_unit())
+
+
+## 技能施放的表现入口（由意图层调用；只做播特效，不改战斗状态）
+func play_skill_effect(skill_id: String, cell: Vector2i) -> void:
+	if effect_layer != null:
+		effect_layer.play(skill_id, cell)
 
 
 func _process(delta: float) -> void:

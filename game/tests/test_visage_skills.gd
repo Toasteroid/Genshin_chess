@@ -78,6 +78,34 @@ func _initialize() -> void:
 	_check("造成伤害（%d → %d）" % [victim_hp_before, victim.get_hp()],
 		victim.get_hp() < victim_hp_before or victim.is_gone())
 
+	# 链枷：周围 8 格 = 相邻 8 格（正交+斜角），隔一格不可选
+	var flail_scenario: BattleScenario = BattleScenario.from_dict({
+		"id": "flail_range", "grid_size": [12, 10], "seed": 13,
+		"units": [
+			{"unit_id": 1, "config": "visage", "side": "PLAYER", "cell": [4, 4], "main_weapon": "sword_01"},
+			{"unit_id": 2, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [5, 5], "main_weapon": "fatui_rifle"},
+			{"unit_id": 3, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [6, 4], "main_weapon": "fatui_rifle"},
+		],
+	}, balance, registry)
+	var flail_selection: SelectionState = SelectionState.new()
+	flail_selection.begin_skill_target(1, &"visage_flail", 1, 1, false)
+	var adjacent: ClickRouter.Result = ClickRouter.decide(
+		Vector2i(5, 5), flail_scenario.grid, flail_scenario, flail_selection, MoveRange.new(), Callable())
+	_check("链枷：斜角相邻可选（%s）" % adjacent.pick, adjacent.pick == ClickRouter.Pick.SKILL_TARGET)
+	var two_away: ClickRouter.Result = ClickRouter.decide(
+		Vector2i(6, 4), flail_scenario.grid, flail_scenario, flail_selection, MoveRange.new(), Callable())
+	_check("链枷：隔一格不可选（%s）" % two_away.pick, two_away.pick == ClickRouter.Pick.CLEAR)
+
+	# 技能特效映射（spine 资源未导入时回退为告警，不崩溃、不静默）
+	var effects: Dictionary = ConfigLoader.read_json("res://data/skill_effects.json")
+	_check("特效映射存在（vodyanitsa_charm）", not (effects.get("vodyanitsa_charm", {}) as Dictionary).is_empty())
+	var layer: SkillEffectLayer = SkillEffectLayer.new()
+	get_root().add_child(layer)
+	await process_frame
+	_check("没有映射的技能不崩溃（返回 false）", not layer.play("visage_splitter", Vector2i(2, 2)))
+	layer.queue_free()
+	await process_frame
+
 	# 加冕易伤：控制体死亡后，回合刷新剔除并移除 Hediff
 	var scenario2: BattleScenario = BattleScenario.from_dict({
 		"id": "crown_refresh", "grid_size": [10, 8], "seed": 5,

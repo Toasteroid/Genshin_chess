@@ -1,0 +1,31 @@
+{
+  "_comment": "技能特效映射：spine 三件套（atlas/skeleton/animation）可选；frames 为 PNG 序列回退目录。",
+  "vodyanitsa_charm": {
+    "atlas": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/action.atlas",
+    "skeleton": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/action.spine",
+    "animation": "action",
+    "duration": 1.2,
+    "scale": 1
+  },
+  "alyosha_terrain": {
+    "atlas": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.atlas",
+    "skeleton": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.spine",
+    "animation": "fly_1",
+    "duration": 1,
+    "scale": 1
+  },
+  "alyosha_high_ground": {
+    "atlas": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3/action.atlas",
+    "skeleton": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3/action.spine",
+    "animation": "action",
+    "duration": 1,
+    "scale": 1
+  },
+  "prasatige_retaliate": {
+    "atlas": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.atlas",
+    "skeleton": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.spine",
+    "animation": "fly_6",
+    "duration": 1,
+    "scale": 1
+  }
+}
