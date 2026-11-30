@@ -55,9 +55,15 @@
   3.8 骨架版本与 4.x runtime 不匹配，被 SkeletonJson 拒绝。
   `.spine` 首字节 `c5 9d 09 9c` 也不是 4.x binary skeleton（改名为 `.skel` 同样导入失败）。
 - **结论**：不是接线问题，是**导出格式/版本与导入器不匹配**。代码侧（映射 + 播放层）已就绪。
+- **补充实测（2026-11-30）**：把 JSON 的 `spine` 版本改成 `4.3.0` 后，导入**能通过**（`.import` 有 dest、无 `valid=false`），
+  但运行时 `SpineSkeletonDataResource.update_skeleton_data()` 报
+  `Error reading animation: fly_1`、`loaded=false`、动画数 0 —— 3.8 的动画时间轴结构与 4.3 不兼容。
+  **结论：改版本号只能骗过导入校验，不能真正升级；必须用 Spine 编辑器升级导出，或换 3.8 运行时。**
+- **资产实际版本**：`.spine` 是 raw-deflate 压缩的 3.8.7 二进制骨架（inflate 后可见 `3.8.7`）；JSON 也声明 3.8。
 - **修复方式**：
-  1. 用与扩展相同版本的 Spine（4.1/4.2）重新导出：JSON 命名为 `*.spine-json`，或二进制 `*.skel`；`*.atlas` 不变；
-  2. 在编辑器里重新导入（或 `--import`），确认生成 `.import` 且 `valid=true`；
+  1. 用 Spine 4.3 编辑器打开/导入 3.8 的 JSON 或二进制骨架，升级后导出 4.3 的 JSON（命名为 `*.spine-json`）或 `.skel`；`*.atlas` 不变；
+  2. 在编辑器里重新导入（或 `--import`），确认生成 `.import` 且 `valid=true`，并实际加载一次确认动画数 > 0；
+  3. 或者换用支持 Spine 3.8 的 Godot 运行时（官方 3.8 分支 / 第三方 SpineBridge 3.8–4.3）；
   3. `data/skill_effects.json` 的 `skeleton` 指向新文件即可（沃雅妮莎实际文件是 `276.spine`，不是 `action.spine`）。
 - **不要做**：改 JSON 版本号/直接改扩展名冒充（实测仍 `valid=false`；3.8→4.x 数据不兼容）。
 
