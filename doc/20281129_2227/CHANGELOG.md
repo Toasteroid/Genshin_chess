@@ -33,6 +33,15 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-30（敌方主动技能执行器 P0-4d）
+
+- 新增 `DefenseBuffAction`（防御强化：自身+最近友军 DEF+2）与 `IgniteAction`（纵火狂：正前方 3 格、不分敌我、按远程命中率上「燃烧」）；
+- `AiBrain` 新增 `SKILL_AIM / SKILL_DEFENSE / SKILL_BURN` 决策；`AiDriver` 翻译成动作并提交；
+- 精确瞄准复用 `HediffSelfAction`（0 AP、不结束回合、CD5）；三个技能都写冷却；
+- 纵火狂数据补 `hediff: burning`（原数据只有 effect，动作取不到定义）；
+- 守卫：`test_enemy_skills` 17 项（AI 选技/AP/CD/Hediff/敌我同线）；
+- 全量 **111 套件 / 5,524 断言 / 0 失败 / 20.6s**。
+
 ## 2026-11-30（失败重试「当前章节」B 方案）
 
 - **章节快照**：每个章节开始时抓 `BattleSnapshot`（单位状态/站位/配置、靶子 HP、波次已刷/已清）；

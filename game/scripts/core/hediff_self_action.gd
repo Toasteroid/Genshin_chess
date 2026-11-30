@@ -9,6 +9,8 @@ var cost: ApEconomy.Cost
 var events: Array = []
 var applied: bool = false
 var rejected_reason: String = ""
+var skill_id: StringName = &""
+var cooldown: int = 0
 
 
 func _init(
@@ -35,6 +37,8 @@ func step() -> InterruptContext:
 		return null
 	unit.spend_ap(cost)
 	unit.apply_hediff(definition)
+	if not skill_id.is_empty():
+		unit.set_skill_cd(skill_id, cooldown)
 	applied = true
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.ACTION_PERFORMED, unit.unit_id, -1, float(definition.duration_turns),

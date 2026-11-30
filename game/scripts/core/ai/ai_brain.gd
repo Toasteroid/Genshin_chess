@@ -34,7 +34,8 @@ static func decide(
 	cell_kind_of: Callable,
 	balance: CombatBalance,
 	weights: AiWeights,
-	allies: Array = []
+	allies: Array = [],
+	skills: Array = []
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
@@ -48,6 +49,12 @@ static func decide(
 		grid, cell_kind_of, balance, weights)
 	if combo_decision != null:
 		return combo_decision
+
+	# 敌方主动技能（精确瞄准 / 防御强化 / 纵火狂）
+	var skill_decision: AiDecision = _decide_enemy_skill(
+		actor, actor_cell, weapon, targets, allies, grid, skills)
+	if skill_decision != null:
+		return skill_decision
 
 	if actor.get_ap() < MIN_AP_TO_ACT:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "no_ap")
@@ -77,6 +84,137 @@ static func decide(
 		return decision
 
 	return AiDecision.make(AiDecision.Kind.END_TURN, "nothing_to_do")
+
+
+# ---------------------------------------------------------------- 0.4 敌方主动技能
+
+static func _decide_enemy_skill(
+	actor: UnitState,
+	actor_cell: Vector2i,
+	weapon: WeaponState,
+	targets: Array,
+	allies: Array,
+	grid: GridState,
+	skills: Array
+) -> AiDecision:
+	if actor == null or not actor.is_active() or skills.is_empty():
+		return null
+	# 精确瞄准（0 AP，自身）
+	for raw: Variant in skills:
+		var skill: CharacterSkill = raw as CharacterSkill
+		if not _skill_ready(actor, skill):
+			continue
+		if skill.targets == "self" and not skill.hediff.is_empty():
+			if actor.has_hediff(skill.hediff) or weapon == null:
+				continue
+			var aim: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_AIM, "enemy_aim")
+			aim.skill_id = skill.id
+			return aim
+	# 防御强化（自身 + 最近友军）
+	for raw: Variant in skills:
+		var skill: CharacterSkill = raw as CharacterSkill
+		if not _skill_ready(actor, skill):
+			continue
+		if skill.targets != "self_and_nearest":
+			continue
+		if not skill.hediff.is_empty() and actor.has_hediff(skill.hediff):
+			continue
+		var nearest: UnitState = _nearest_ally(actor, allies, grid)
+		var defense: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_DEFENSE, "enemy_defense")
+		defense.skill_id = skill.id
+		defense.skill_target_ids = [actor.unit_id]
+		if nearest != null:
+			defense.skill_target_ids.append(nearest.unit_id)
+		return defense
+	# 纵火狂（正前方 3 格，含敌我）
+	for raw: Variant in skills:
+		var skill: CharacterSkill = raw as CharacterSkill
+		if not _skill_ready(actor, skill) or skill.effect != "burning":
+			continue
+		var direction: Vector2i = _line_direction_to_nearest(actor_cell, targets, grid)
+		if direction == Vector2i.ZERO:
+			continue
+		if not _has_unit_in_line(actor, actor_cell, direction, grid, targets, allies):
+			continue
+		var burn: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_BURN, "enemy_burn")
+		burn.skill_id = skill.id
+		burn.direction = direction
+		return burn
+	return null
+
+
+static func _skill_ready(actor: UnitState, skill: CharacterSkill) -> bool:
+	if skill == null or skill.is_passive():
+		return false
+	if actor.get_skill_cd(skill.id) > 0:
+		return false
+	var uses: int = actor.skill_uses_left(skill.id)
+	if uses == 0:
+		return false
+	return actor.get_ap() >= skill.ap_cost
+
+
+static func _nearest_ally(actor: UnitState, allies: Array, grid: GridState) -> UnitState:
+	var best: UnitState = null
+	var best_distance: int = 1 << 30
+	var origin: Vector2i = grid.get_cell_of(actor.unit_id)
+	for raw: Variant in allies:
+		var ally: UnitState = raw as UnitState
+		if ally == null or ally.unit_id == actor.unit_id or not ally.is_active():
+			continue
+		if ally.side != actor.side:
+			continue
+		var cell: Vector2i = grid.get_cell_of(ally.unit_id)
+		if cell.x < 0:
+			continue
+		var distance: int = absi(cell.x - origin.x) + absi(cell.y - origin.y)
+		if distance < best_distance:
+			best = ally
+			best_distance = distance
+	return best
+
+
+static func _line_direction_to_nearest(actor_cell: Vector2i, targets: Array, grid: GridState) -> Vector2i:
+	var best: UnitState = null
+	var best_distance: int = 1 << 30
+	for raw: Variant in targets:
+		var target: UnitState = raw as UnitState
+		if target == null or not target.is_active():
+			continue
+		var cell: Vector2i = grid.get_cell_of(target.unit_id)
+		if cell.x < 0:
+			continue
+		var distance: int = absi(cell.x - actor_cell.x) + absi(cell.y - actor_cell.y)
+		if distance < best_distance:
+			best = target
+			best_distance = distance
+	if best == null:
+		return Vector2i.ZERO
+	var cell: Vector2i = grid.get_cell_of(best.unit_id)
+	var dx: int = cell.x - actor_cell.x
+	var dy: int = cell.y - actor_cell.y
+	if absi(dx) >= absi(dy):
+		return Vector2i(signi(dx), 0)
+	return Vector2i(0, signi(dy))
+
+
+static func _has_unit_in_line(
+	actor: UnitState,
+	origin: Vector2i,
+	direction: Vector2i,
+	grid: GridState,
+	targets: Array,
+	allies: Array
+) -> bool:
+	for distance: int in range(1, 4):
+		var cell: Vector2i = origin + direction * distance
+		for raw: Variant in targets + allies:
+			var unit: UnitState = raw as UnitState
+			if unit == null or not unit.is_active():
+				continue
+			if grid.get_cell_of(unit.unit_id) == cell:
+				return true
+	return false
 
 
 # ---------------------------------------------------------------- 0.5 治疗（T-108）

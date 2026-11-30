@@ -274,6 +274,7 @@ func _ready() -> void:
 	if scenario == null or scenario.has_errors():
 		push_error("BattleScene: 部队装配失败 %s" % str(scenario.errors if scenario != null else "null"))
 		return
+	scenario.hediff_lookup = Callable(hediff_registry, "get_definition")
 	if not scenario.adopt_grid(grid):
 		push_error("BattleScene: 出生格不合法 %s" % str(scenario.errors))
 		return

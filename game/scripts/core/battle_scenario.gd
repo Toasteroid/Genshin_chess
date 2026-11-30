@@ -47,6 +47,8 @@ var targets: TargetState = null
 ## unit_id -> 单位配置（skills 等原始数据；角色技能读取用）
 var _unit_configs: Dictionary = {}
 var _character_skills: Dictionary = {}
+## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
+var hediff_lookup: Callable = Callable()
 var _roles: Dictionary = {}
 ## int -> String：头像资源名（对应 assets/ui/avatar/avatar_pic/<name>.png）
 var _avatars: Dictionary = {}

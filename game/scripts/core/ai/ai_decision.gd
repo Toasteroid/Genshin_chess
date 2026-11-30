@@ -6,7 +6,7 @@ extends RefCounted
 ##   决策与执行分开，测试可以直接断言「AI 想干什么」，不必真的把行动压进战堆。
 ##   AiDriver 只负责把本对象翻译成 BattleAction。
 
-enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL }
+enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN }
 
 var kind: int = Kind.END_TURN
 ## ATTACK 时的目标
@@ -18,6 +18,10 @@ var path: Array[Vector2i] = []
 var score: float = 0.0
 ## 人类可读的原因，进战报用
 var reason: String = ""
+## 敌方技能决策：技能 id、目标单位、正面方向（纵火狂用）
+var skill_id: StringName = &""
+var skill_target_ids: Array[int] = []
+var direction: Vector2i = Vector2i.ZERO
 
 
 static func make(p_kind: int, p_reason: String = "") -> AiDecision:
@@ -36,6 +40,9 @@ static func kind_name(p_kind: int) -> String:
 		Kind.MOVE: return "MOVE"
 		Kind.OVERWATCH: return "OVERWATCH"
 		Kind.RELOAD: return "RELOAD"
+		Kind.SKILL_AIM: return "SKILL_AIM"
+		Kind.SKILL_DEFENSE: return "SKILL_DEFENSE"
+		Kind.SKILL_BURN: return "SKILL_BURN"
 	return "UNKNOWN"
 
 
