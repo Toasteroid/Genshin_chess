@@ -40,20 +40,20 @@ func _run() -> void:
 
 	# ① 主武器打靶（点自己 → 点靶子）
 	await _select_alyosha(scene)
-	scene.intents.try_target_shot(Vector2i(42, 80))
+	scene.intents.try_target_shot(Vector2i(47, 47))
 	await _frames(8)
 	_check("主武器开火被剧本记录", scene.story_adapter.weapon_fired(1, "main"))
 	# 主武器结束回合后，行动轴直接回到阿廖莎（不再需要玩家右键结束沃雅妮莎的回合）
 	_check("结束回合后直接轮回到阿廖莎（%s）" % str(scene.session.current_unit().unit_id if scene.session.current_unit() != null else -1),
 		scene.session.current_unit() != null and scene.session.current_unit().unit_id == 1)
-	_check("靶子少了一个（剩 %d）" % scene.scenario.targets.remaining(), scene.scenario.targets.remaining() == 5)
+	_check("靶子少了一个（剩 %d）" % scene.scenario.targets.remaining(), scene.scenario.targets.remaining() == 7)
 	await _drain_dialogue(scene, 60)
 
 	# ② 副武器打练习靶（Shift+点击）
 	await _ensure_alyosha_turn(scene)
 	await _select_alyosha(scene)
 	var ap_before: int = scene.session.current_unit().get_ap()
-	scene.intents.try_target_shot(Vector2i(46, 48), true)
+	scene.intents.try_target_shot(Vector2i(44, 47), true)
 	await _frames(8)
 	_check("副武器开火被剧本记录", scene.story_adapter.weapon_fired(1, "secondary"))
 	_check("副武器只花 1 AP（%d → %d）" % [ap_before, scene.session.current_unit().get_ap()],
@@ -88,6 +88,26 @@ func _run() -> void:
 	_check("位置真的变了（%s → %s）" % [str(from_cell), str(scene.grid.get_cell_of(1))],
 		scene.grid.get_cell_of(1) != from_cell)
 	await _drain_dialogue(scene, 60)
+
+	# ④ 移动后：副武器演示（消耗 1 AP；先结束回合把 AP 补满）
+	scene.intents.request_end_turn()
+	await _frames(6)
+	await _ensure_alyosha_turn(scene)
+	await _select_alyosha(scene)
+	scene.intents.try_target_shot(Vector2i(50, 47), true)
+	await _frames(8)
+	await _drain_dialogue(scene, 60)
+
+	# ⑤ 移动后：主武器演示（需要 2 AP，再结束一次回合）
+	scene.intents.request_end_turn()
+	await _frames(6)
+	await _ensure_alyosha_turn(scene)
+	await _select_alyosha(scene)
+	scene.intents.try_target_shot(Vector2i(53, 47))
+	await _frames(8)
+	await _drain_dialogue(scene, 60)
+	_check("四个教学靶打完（剩 %d）" % scene.scenario.targets.remaining(),
+		scene.scenario.targets.remaining() == 4)
 	_check("教学一跑完进入教学二（%s）" % scene.story_runner.current_chapter(),
 		scene.story_runner.current_chapter() == "tutorial_3")
 

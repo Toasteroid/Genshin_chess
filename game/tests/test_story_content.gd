@@ -23,6 +23,15 @@ func _initialize() -> void:
 	_check("教学一含「好欸」", _has_text(t1, "say", "好欸！跟着姐姐一起练习"))
 	_check("教学一有去训练场目标", _has_wait(t1, "cell_reached", [45, 48]))
 
+	# 教学二：四个靶子横向间隔 3
+	var t2_targets: Array = []
+	for entry: Dictionary in (level.get("targets", []) as Array):
+		var cell: Array = entry.get("cell", []) as Array
+		if cell.size() == 2 and int(cell[1]) == 47 and int(cell[0]) >= 44 and int(cell[0]) <= 53:
+			t2_targets.append(int(cell[0]))
+	t2_targets.sort()
+	_check("教学二四个靶子（%s）" % str(t2_targets), t2_targets == [44, 47, 50, 53])
+
 	# 教学二：补全的台词 + 先主武器后副武器
 	_check("教学二含手枪台词", _has_text(t2, "say", "手枪，小小的，也能打中吗"))
 	_check("教学二含继续选中靶子", _has_text(t2, "say", "继续选中靶子"))
