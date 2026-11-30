@@ -20,7 +20,13 @@ static func fit_preview(preview, stage: Control) -> void:
 
 
 ## 小人卡：小人 + 英文名 + 中文名 + 右上角旋转按钮。返回 {tile, preview, rotate}。
-static func build_tile(summary: Dictionary, config: String, on_select: Callable, show_spawn: bool = true) -> Dictionary:
+static func build_tile(
+	summary: Dictionary,
+	config: String,
+	on_select: Callable,
+	show_spawn: bool = true,
+	force_avatar: bool = false
+) -> Dictionary:
 	var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
 	var tile: PanelContainer = PanelContainer.new()
 	tile.custom_minimum_size = TILE_SIZE
@@ -51,7 +57,7 @@ static func build_tile(summary: Dictionary, config: String, on_select: Callable,
 	var preview = null
 	var rotate: Button = null
 	var pawn: Dictionary = summary.get("pawn", {}) as Dictionary
-	if not pawn.is_empty():
+	if not force_avatar and not pawn.is_empty():
 		preview = PawnPreviewClass.new()
 		preview.setup(pawn)
 		stage.add_child(preview)

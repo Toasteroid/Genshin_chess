@@ -1,6 +1,12 @@
 {
-  "characters": ["alyosha", "vodyanitsa", "visage", "prasatige", "vesna"],
+  "characters": [
+    "vodyanitsa",
+    "vesna"
+  ],
   "npcs": [
+    "alyosha",
+    "visage",
+    "prasatige",
     "fatui_7thguard_arsonist",
     "fatui_7thguard_captain",
     "fatui_guerrilla",

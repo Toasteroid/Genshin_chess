@@ -6,6 +6,8 @@ extends RefCounted
 const UNITS_DIR: String = "res://data/units/"
 const CODEX_PATH: String = "res://data/codex/codex.json"
 const NPC_DOCS_PATH: String = "res://data/codex/npc_docs.json"
+const AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
+const SKILL_ASSET_DIR: String = "res://assets/ui/char_skill_assets/"
 
 const NAME_EN_FALLBACK: Dictionary = {
 	"visage": "Visage Petrov III",
@@ -17,9 +19,11 @@ const NAME_EN_FALLBACK: Dictionary = {
 	"fatui_line_infantry": "Fatui Line Infantry",
 }
 const AVATAR_FALLBACK: Dictionary = {
+	"alyosha": "Alyosha",
 	"visage": "Visage",
 	"prasatige": "Prasatige",
 	"vodyanitsa": "Vodyanitsa-support",
+	"vesna": "Vesna-strike",
 }
 
 
@@ -53,15 +57,33 @@ static func _summary_of(id: String, doc_entries: Dictionary) -> Dictionary:
 		summary["weapon"] = ""
 		if str(summary.get("name_en", "")).is_empty():
 			summary["name_en"] = str(NAME_EN_FALLBACK.get(id, id))
-		if str(summary.get("avatar", "")).is_empty():
-			summary["avatar"] = str(AVATAR_FALLBACK.get(id, ""))
+		var avatar_key: String = str(summary.get("avatar", ""))
+		if avatar_key.is_empty() or not ResourceLoader.exists(AVATAR_DIR + avatar_key + ".png"):
+			summary["avatar"] = str(AVATAR_FALLBACK.get(id, avatar_key))
 		return summary
 	if doc_entries.has(id):
 		var doc: Dictionary = (doc_entries[id] as Dictionary).duplicate(true)
 		doc["cell"] = Vector2i.ZERO
+		_apply_doc_skill_icons(doc)
 		return doc
 	push_error("CodexCatalog: 图鉴条目不存在：%s" % id)
 	return {}
+
+
+## 文档 NPC 的技能图标：assets/ui/char_skill_assets/npc_<English>/skill1..3.png
+static func _apply_doc_skill_icons(doc: Dictionary) -> void:
+	var english: String = str(doc.get("name_en", ""))
+	if english.is_empty():
+		return
+	var folder: String = "npc_" + english.replace(" ", "_")
+	var dir_path: String = SKILL_ASSET_DIR + folder + "/"
+	var skills: Array = doc.get("skills", []) as Array
+	for index: int in skills.size():
+		var path: String = dir_path + "skill%d.png" % (index + 1)
+		if ResourceLoader.exists(path):
+			(skills[index] as Dictionary)["icon"] = path
+		else:
+			push_warning("CodexCatalog: 技能图标缺失 %s" % path)
 
 
 static func _read_json(path: String) -> Variant:

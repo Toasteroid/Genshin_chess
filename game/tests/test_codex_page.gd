@@ -17,10 +17,10 @@ func _run() -> void:
 	var tabs: Dictionary = page._tabs
 	var characters: Array = tabs.get("characters", []) as Array
 	var npcs: Array = tabs.get("npcs", []) as Array
-	_check("角色条目 5（%d）" % characters.size(), characters.size() == 5)
-	_check("NPC 条目 9（%d）" % npcs.size(), npcs.size() == 9)
+	_check("角色条目 2（%d）" % characters.size(), characters.size() == 2)
+	_check("NPC 条目 12（%d）" % npcs.size(), npcs.size() == 12)
 	_check("初始在角色页", page._current_tab == "characters")
-	_check("角色卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 5)
+	_check("角色卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 2)
 	_check("详情已显示", page._detail.get_child_count() > 0)
 
 	# 角色详情含技能
@@ -33,8 +33,16 @@ func _run() -> void:
 	page._switch_tab("npcs")
 	await _frames(3)
 	_check("切到 NPC 页", page._current_tab == "npcs")
-	_check("NPC 卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 9)
+	_check("NPC 卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 12)
 	_check("NPC 详情已显示", page._detail.get_child_count() > 0)
+	# NPC 技能图标（有素材的文档 NPC）
+	var icon_ok: int = 0
+	for id: String in ["jeremia", "maxim", "semion", "yevgeniya"]:
+		var summary: Dictionary = _find_summary(npcs, id)
+		for skill: Dictionary in (summary.get("skills", []) as Array):
+			if str(skill.get("icon", "")).begins_with("res://") and ResourceLoader.exists(str(skill.get("icon", ""))):
+				icon_ok += 1
+	_check("文档 NPC 技能图标已接入（%d 个）" % icon_ok, icon_ok >= 12)
 	# 选一个文档 NPC（马克西姆）
 	page._select_unit("maxim")
 	await _frames(2)
@@ -42,6 +50,20 @@ func _run() -> void:
 	_check("NPC 页无出击按钮", not _has_button(page, "出击"))
 	_check("角色页无武器选择", not _has_option(page, "主武器"))
 	_check("卡片不显示出战出生位置", not _has_label_text(page._grid, "出生"))
+	# 角色页小人旋转
+	page._switch_tab("characters")
+	await _frames(2)
+	page._select_unit("vodyanitsa")
+	await _frames(2)
+	var preview: PawnPreview = _find_preview(page._grid)
+	var rotate: Button = _find_rotate(page._grid)
+	_check("角色页有小人预览", preview != null)
+	_check("角色页有旋转按钮", rotate != null)
+	if preview != null and rotate != null:
+		var before: String = preview.facing()
+		rotate.pressed.emit()
+		await _frames(1)
+		_check("旋转按钮生效（%s → %s）" % [before, preview.facing()], preview.facing() != before)
 	var home: Dictionary = ConfigLoader.read_json("res://data/ui/home.json")
 	var codex_button_enabled: bool = false
 	for button: Dictionary in (home.get("buttons", []) as Array):
@@ -74,6 +96,33 @@ func _has_button(node: Node, text: String) -> bool:
 		if _has_button(child, text):
 			return true
 	return false
+
+
+func _find_summary(entries: Array, id: String) -> Dictionary:
+	for entry: Dictionary in entries:
+		if str(entry.get("id", "")) == id:
+			return entry
+	return {}
+
+
+func _find_preview(node: Node) -> PawnPreview:
+	for child: Node in node.get_children():
+		if child is PawnPreview:
+			return child as PawnPreview
+		var found: PawnPreview = _find_preview(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_rotate(node: Node) -> Button:
+	for child: Node in node.get_children():
+		if child is Button and (child as Button).text == "↻":
+			return child as Button
+		var found: Button = _find_rotate(child)
+		if found != null:
+			return found
+	return null
 
 
 func _has_label_text(node: Node, needle: String) -> bool:

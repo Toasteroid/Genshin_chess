@@ -141,8 +141,14 @@ func _rebuild_grid() -> void:
 	var entries: Array = _tabs.get(_current_tab, []) as Array
 	for summary: Dictionary in entries:
 		var id: String = str(summary.get("id", ""))
-		var parts: Dictionary = WidgetsClass.build_tile(summary, id, _select_unit, false)
+		var parts: Dictionary = WidgetsClass.build_tile(summary, id, _select_unit, false, _current_tab == "npcs")
 		_grid.add_child(parts["tile"])
+		var rotate: Button = parts.get("rotate", null) as Button
+		var preview = parts.get("preview", null)
+		if rotate != null and preview != null:
+			rotate.pressed.connect(func() -> void:
+				preview.rotate_next()
+				WidgetsClass.fit_preview(preview, preview.get_parent()))
 	var remainder: int = entries.size() % _grid.columns
 	if remainder != 0:
 		for slot_index: int in _grid.columns - remainder:
