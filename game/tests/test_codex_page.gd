@@ -17,8 +17,10 @@ func _run() -> void:
 	var tabs: Dictionary = page._tabs
 	var characters: Array = tabs.get("characters", []) as Array
 	var npcs: Array = tabs.get("npcs", []) as Array
+	var enemies: Array = tabs.get("enemies", []) as Array
 	_check("角色条目 2（%d）" % characters.size(), characters.size() == 2)
-	_check("NPC 条目 12（%d）" % npcs.size(), npcs.size() == 12)
+	_check("NPC 条目 8（%d）" % npcs.size(), npcs.size() == 8)
+	_check("敌人条目 4（%d）" % enemies.size(), enemies.size() == 4)
 	_check("初始在角色页", page._current_tab == "characters")
 	_check("角色卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 2)
 	_check("详情已显示", page._detail.get_child_count() > 0)
@@ -33,7 +35,7 @@ func _run() -> void:
 	page._switch_tab("npcs")
 	await _frames(3)
 	_check("切到 NPC 页", page._current_tab == "npcs")
-	_check("NPC 卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 12)
+	_check("NPC 卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 8)
 	_check("NPC 详情已显示", page._detail.get_child_count() > 0)
 	# NPC 技能图标（有素材的文档 NPC）
 	var icon_ok: int = 0
@@ -47,7 +49,13 @@ func _run() -> void:
 	page._select_unit("maxim")
 	await _frames(2)
 	_check("马克西姆有技能", _has_skill_text(page._detail, "撬棍打击"))
-	_check("NPC 页无出击按钮", not _has_button(page, "出击"))
+	page._switch_tab("enemies")
+	await _frames(3)
+	_check("切到敌人页", page._current_tab == "enemies")
+	_check("敌人卡片已生成（%d）" % page._grid.get_child_count(), page._grid.get_child_count() >= 4)
+	_check("敌人页不含 NPC 马克西姆", _find_summary(page._tabs.get("enemies", []) as Array, "maxim").is_empty())
+	_check("NPC 页不含敌人", _find_summary(page._tabs.get("npcs", []) as Array, "fatui_guerrilla").is_empty())
+	_check("敌人页无出击按钮", not _has_button(page, "出击"))
 	_check("角色页无武器选择", not _has_option(page, "主武器"))
 	_check("卡片不显示出战出生位置", not _has_label_text(page._grid, "出生"))
 	# 角色页小人旋转

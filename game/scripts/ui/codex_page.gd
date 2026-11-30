@@ -25,7 +25,7 @@ var _by_id: Dictionary = {}
 func _ready() -> void:
 	_tabs = CodexCatalogClass.load_tabs()
 	_by_id.clear()
-	for tab: String in ["characters", "npcs"]:
+	for tab: String in ["characters", "npcs", "enemies"]:
 		for summary: Dictionary in (_tabs.get(tab, []) as Array):
 			_by_id[str(summary.get("id", ""))] = summary
 	_build_background()
@@ -94,6 +94,7 @@ func _make_header() -> Control:
 	tabs.add_theme_constant_override("separation", 10)
 	_add_tab_button(tabs, "characters", "角色")
 	_add_tab_button(tabs, "npcs", "NPC")
+	_add_tab_button(tabs, "enemies", "敌人")
 	row.add_child(tabs)
 	return row
 
@@ -141,7 +142,7 @@ func _rebuild_grid() -> void:
 	var entries: Array = _tabs.get(_current_tab, []) as Array
 	for summary: Dictionary in entries:
 		var id: String = str(summary.get("id", ""))
-		var parts: Dictionary = WidgetsClass.build_tile(summary, id, _select_unit, false, _current_tab == "npcs")
+		var parts: Dictionary = WidgetsClass.build_tile(summary, id, _select_unit, false, _current_tab != "characters")
 		_grid.add_child(parts["tile"])
 		var rotate: Button = parts.get("rotate", null) as Button
 		var preview = parts.get("preview", null)
@@ -187,9 +188,10 @@ func _clear_detail() -> void:
 func _refresh_status() -> void:
 	var characters: int = (_tabs.get("characters", []) as Array).size()
 	var npcs: int = (_tabs.get("npcs", []) as Array).size()
-	var total: int = characters + npcs
+	var enemies: int = (_tabs.get("enemies", []) as Array).size()
+	var total: int = characters + npcs + enemies
 	if _status != null:
-		_status.text = "角色 %d 名    NPC %d 名    共 %d 条" % [characters, npcs, total]
+		_status.text = "角色 %d 名    NPC %d 名    敌人 %d 名    共 %d 条" % [characters, npcs, enemies, total]
 
 
 func _make_footer() -> Control:

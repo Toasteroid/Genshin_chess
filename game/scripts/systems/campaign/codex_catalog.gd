@@ -42,7 +42,12 @@ static func load_tabs() -> Dictionary:
 		var summary: Dictionary = _summary_of(str(id), doc_entries)
 		if not summary.is_empty():
 			npcs.append(summary)
-	return {"characters": characters, "npcs": npcs}
+	var enemies: Array = []
+	for id: Variant in (codex.get("enemies", []) as Array):
+		var summary: Dictionary = _summary_of(str(id), doc_entries)
+		if not summary.is_empty():
+			enemies.append(summary)
+	return {"characters": characters, "npcs": npcs, "enemies": enemies}
 
 
 static func _summary_of(id: String, doc_entries: Dictionary) -> Dictionary:

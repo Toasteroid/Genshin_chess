@@ -7,14 +7,16 @@
     "alyosha",
     "visage",
     "prasatige",
-    "fatui_7thguard_arsonist",
-    "fatui_7thguard_captain",
-    "fatui_guerrilla",
-    "fatui_line_infantry",
     "yevgeniya",
     "anisya",
     "jeremia",
     "semion",
     "maxim"
+  ],
+  "enemies": [
+    "fatui_7thguard_arsonist",
+    "fatui_7thguard_captain",
+    "fatui_guerrilla",
+    "fatui_line_infantry"
   ]
 }
