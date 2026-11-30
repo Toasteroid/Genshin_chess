@@ -39,12 +39,12 @@ func _run() -> void:
 	_check("NPC 详情已显示", page._detail.get_child_count() > 0)
 	# NPC 技能图标（有素材的文档 NPC）
 	var icon_ok: int = 0
-	for id: String in ["jeremia", "maxim", "semion", "yevgeniya"]:
+	for id: String in ["jeremia", "maxim", "semion", "yevgeniya", "anisya"]:
 		var summary: Dictionary = _find_summary(npcs, id)
 		for skill: Dictionary in (summary.get("skills", []) as Array):
 			if str(skill.get("icon", "")).begins_with("res://") and ResourceLoader.exists(str(skill.get("icon", ""))):
 				icon_ok += 1
-	_check("文档 NPC 技能图标已接入（%d 个）" % icon_ok, icon_ok >= 12)
+	_check("文档 NPC 技能图标已接入（%d 个）" % icon_ok, icon_ok >= 15)
 	# 选一个文档 NPC（马克西姆）
 	page._select_unit("maxim")
 	await _frames(2)
