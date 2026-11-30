@@ -98,7 +98,8 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 	if session == null or session.is_over():
 		return   # 战斗已结束：不再接受选中/移动/开火（同上，避免覆盖结果文案）
 	var result: ClickRouter.Result = ClickRouter.decide(
-		cell, grid, scenario, selection, host.move_range, _interactable_at)
+		cell, grid, scenario, selection, host.move_range, _interactable_at,
+		session.corpses if session != null else null)
 	match result.pick:
 		ClickRouter.Pick.SELECT_UNIT:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
@@ -148,6 +149,10 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				return
 			if chosen.effect == "splitter":
 				_cast_splitter(caster, target, chosen)
+			elif chosen.effect == "headhunt":
+				_cast_headhunt(caster, chosen, result.cell)
+			elif chosen.effect == "flail":
+				_cast_flail(caster, target, chosen)
 			elif chosen.effect == "control":
 				var count: int = selection.toggle_skill_target(target.unit_id)
 				hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
@@ -339,6 +344,14 @@ func _cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 				host._sync_view()
 		"sea_suicide":
 			_cast_sea_suicide(actor, skill)
+		"headhunt":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, true)
+			hud.set_hud("选择相邻的敌人尸体（红叉）枭首，右键/Esc 取消")
+			host._sync_view()
+		"flail":
+			selection.begin_skill_target(actor.unit_id, skill.id, 8, 1, false)
+			hud.set_hud("选择 8 格内的敌人甩出颅具链枷，右键/Esc 取消")
+			host._sync_view()
 		_:
 			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
 			hud.set_hud("技能机制未实现：%s" % skill.effect)
@@ -359,6 +372,28 @@ func _cast_control(actor: UnitState, skill: CharacterSkill, target_ids: Array) -
 	var servant: HediffDefinition = hediff_registry.get_definition("control_servant") if hediff_registry != null else null
 	var crown: HediffDefinition = hediff_registry.get_definition("control_crown") if hediff_registry != null else null
 	var action: ControlAction = ControlAction.new(actor, targets, balance, session.rng, servant, crown, session.event_sink())
+	await _apply_character_skill(actor, skill, action)
+
+
+## 枭首：点相邻尸体格，销毁尸体换 1 层头颅 + 枭首光环（敌人 DMGPLUS-1）
+func _cast_headhunt(actor: UnitState, skill: CharacterSkill, cell: Vector2i) -> void:
+	if session == null or session.corpses == null or not session.corpses.has(cell):
+		Reject.warn("技能", "该格没有敌人尸体", str(skill.id))
+		hud.set_hud("该格没有敌人尸体")
+		host._clear_selection()
+		return
+	var aura: HediffDefinition = hediff_registry.get_definition("visage_aura") if hediff_registry != null else null
+	var debuff: HediffDefinition = hediff_registry.get_definition("visage_aura_debuff") if hediff_registry != null else null
+	var head: HediffDefinition = hediff_registry.get_definition("visage_head") if hediff_registry != null else null
+	var action: HeadhuntAction = HeadhuntAction.new(
+		actor, cell, session.corpses, session.units, aura, debuff, head, session.event_sink())
+	await _apply_character_skill(actor, skill, action)
+
+
+## 颅具链枷：消耗全部头颅，段数 = 1 + 头颅层数，每段 6 点不可闪避伤害
+func _cast_flail(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
+	var action: FlailAction = FlailAction.new(
+		actor, target, session.units, balance, session.event_sink())
 	await _apply_character_skill(actor, skill, action)
 
 

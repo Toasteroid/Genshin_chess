@@ -5,7 +5,9 @@ extends RefCounted
 ## 只描述「技能是什么」；「怎么结算」在 systems/combat 的公式与 core 的动作里。
 ## effect 为空 = 只有文案、机制未实现（技能栏不显示；数据先保留）。
 
-const KNOWN_EFFECTS: Array[String] = ["splitter", "self_hediff", "control", "control_passive", "sea_suicide"]
+const KNOWN_EFFECTS: Array[String] = [
+	"splitter", "self_hediff", "control", "control_passive", "sea_suicide", "headhunt", "flail",
+]
 
 var id: StringName = &""
 var display_name: String = ""
@@ -20,6 +22,7 @@ var hediff: String = ""
 var max_targets: int = 1
 var segments: int = 1
 var per_segment: int = 0
+var icon: String = ""
 var description: String = ""
 var quote: String = ""
 var implemented: bool = false
@@ -50,6 +53,7 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 	skill.max_targets = maxi(1, int(raw.get("max_targets", 1)))
 	skill.segments = maxi(1, int(raw.get("segments", 1)))
 	skill.per_segment = maxi(0, int(raw.get("per_segment", 0)))
+	skill.icon = str(raw.get("icon", ""))
 	skill.description = str(raw.get("description", ""))
 	skill.quote = str(raw.get("quote", ""))
 	skill.implemented = KNOWN_EFFECTS.has(skill.effect)

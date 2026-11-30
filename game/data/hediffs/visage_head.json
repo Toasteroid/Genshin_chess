@@ -1,0 +1,11 @@
+{
+  "id": "visage_head",
+  "name": "持有头颅",
+  "max_stacks": 9,
+  "duration_turns": 999,
+  "flat_per_stack": {},
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "维萨戈【枭首】的战利品：无效果，可被【颅具链枷】消耗（每层 +1 段）。"
+}

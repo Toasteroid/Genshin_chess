@@ -76,8 +76,9 @@ func step() -> InterruptContext:
 			BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, target.unit_id, chance, "control:ok"
 		))
 
-	# 加冕：自身易伤层数 = 当前控制数
+	# 加冕：自身易伤层数 = 当前控制数（同时记下定义，回合开始重算）
 	if crown_hediff != null:
+		caster.set_crown_definition(crown_hediff)
 		var count: int = caster.controlled_ids().size()
 		if count > 0:
 			caster.apply_hediff_stacks(crown_hediff, count)

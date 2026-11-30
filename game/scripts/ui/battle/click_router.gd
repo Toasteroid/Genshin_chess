@@ -38,7 +38,8 @@ static func decide(
 	scenario: BattleScenario,
 	selection: SelectionState,
 	move_range: MoveRange,
-	interactable_at: Callable = Callable()
+	interactable_at: Callable = Callable(),
+	corpses: CorpseField = null
 ) -> Result:
 	var result: Result = Result.new()
 	result.cell = cell
@@ -59,6 +60,11 @@ static func decide(
 		var occupant_skill: int = grid.get_occupant(cell)
 		var target_unit: UnitState = scenario.unit_by_id(occupant_skill) if scenario != null else null
 		if target_unit == null or not SelectionState.can_attack(target_unit):
+			# 枭首：尸体格（只认敌方尸体，不认空格/我方单位）
+			if corpses != null and corpses.has(cell) and selection.pending_skill_allow_corpse:
+				if reach_from(caster_cell, cell, selection.pending_skill_range):
+					result.pick = Pick.SKILL_TARGET
+					result.unit_id = -1
 			return result
 		var reach: int = selection.pending_skill_range
 		if reach >= 0 and _chebyshev(caster_cell, cell) > reach:
@@ -128,6 +134,10 @@ static func pick_name(pick: int) -> String:
 		Pick.HEAL_INVALID:
 			return "HEAL_INVALID"
 	return "UNKNOWN(%d)" % pick
+
+
+static func reach_from(caster_cell: Vector2i, cell: Vector2i, reach: int) -> bool:
+	return reach < 0 or _chebyshev(caster_cell, cell) <= reach
 
 
 ## 切比雪夫距离（技能射程判定用）

@@ -8,6 +8,9 @@
     "fatui_defense.json",
     "alyosha_aim.json",
     "control_servant.json",
-    "control_crown.json"
+    "control_crown.json",
+    "visage_aura.json",
+    "visage_head.json",
+    "visage_aura_debuff.json"
   ]
 }

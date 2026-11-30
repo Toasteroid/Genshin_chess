@@ -33,6 +33,19 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-30（维萨戈枭首/颅具链枷 + 技能图标 + 加冕刷新）
+
+- **技能图标**：`CharacterSkill.icon` 读单位 JSON 的 `icon`；技能栏优先用技能自带图标（缺失才回退通用图标）；
+  维萨戈/帕拉萨提的图标路径补进数据（`char_skill_assets/npc_*/skillN.png`）；
+- **枭首**（`HeadhuntAction`）：点相邻敌人尸体格 → 销毁尸体、`visage_head` 可叠层、自身 `visage_aura` 标记；
+  所有敌人挂 `visage_aura_debuff`（DMGPLUS-1）；AP 2/1 结束回合；
+- **颅具链枷**（`FlailAction`）：消耗全部 `visage_head`，段数 = 1 + 层数；每段 6 点无视 DEF/闪避（护甲照常）；
+  随后移除自身光环与敌人 debuff；AP 2/1 结束回合；
+- **补缺口**：加冕易伤改为**每回合按仍在场的控制体重算层数**（`BattleSession._sync_control_auras`），
+  控制体死亡/撤场自动从名单剔除并移除易伤；
+- UI：`SKILL_TARGET` 支持尸体格（枭首）、8 格敌人（链枷）；
+- 守卫：`test_visage_skills` 23 项；全量 **105 套件 / 5,430 断言 / 0 失败 / 20.6s**。
+
 ## 2026-11-29 深夜（尸体系统 + 沃雅妮莎心控链）
 
 - **尸体系统**：`core/corpse_field.gd`（cell/face/unit_id）+ `BattleSession.corpses`，

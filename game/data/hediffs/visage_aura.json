@@ -1,0 +1,11 @@
+{
+  "id": "visage_aura",
+  "name": "枭首光环",
+  "max_stacks": 1,
+  "duration_turns": 999,
+  "flat_per_stack": {},
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "维萨戈【枭首】的光环标记（在自身身上，无属性效果）；敌人身上挂 visage_aura_debuff。"
+}

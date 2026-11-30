@@ -27,8 +27,8 @@ func _initialize() -> void:
 	_check("分裂人 2 段 × 6", splitter.segments == 2 and splitter.per_segment == 6 and splitter.ends_turn)
 	var aim: CharacterSkill = alyosha_skills.filter(func(s: CharacterSkill) -> bool: return s.id == &"alyosha_aim")[0]
 	_check("精确瞄准已实现（hediff=%s）" % aim.hediff, aim.implemented and aim.hediff == "alyosha_aim")
-	_check("未实现的技能不标记 implemented",
-		visage_skills.filter(func(s: CharacterSkill) -> bool: return not s.implemented).size() == 2)
+	_check("维萨戈 3 个技能都已实现",
+		visage_skills.all(func(s: CharacterSkill) -> bool: return s.implemented))
 
 	# ② 分裂人伤害：第一段无视 DEF、吃护甲；第二段吃 STRIKE_DIM + 护甲
 	var scenario: BattleScenario = BattleScenario.from_dict({
@@ -108,8 +108,8 @@ func _initialize() -> void:
 
 	# ④ 技能栏条目 + 可用性 + 点击路由
 	var entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(visage_skills)
-	_check("分裂人进技能栏（%d 条，只含有实现的主动技能）" % entries.size(),
-		entries.size() == 1 and entries[0].id == &"visage_splitter" and entries[0].ap_cost == 1)
+	_check("分裂人进技能栏（%d 条）" % entries.size(),
+		entries.size() == 3 and entries[0].id == &"visage_splitter" and entries[0].ap_cost == 1)
 	var aim_entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(alyosha_skills)
 	_check("精确瞄准进技能栏", aim_entries.size() == 1 and aim_entries[0].id == &"alyosha_aim")
 	var cast_unit: UnitState = scenario.unit_by_id(1)

@@ -78,7 +78,7 @@ static func character_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
 		var entry: Entry = Entry.new()
 		entry.id = skill.id
 		entry.label = skill.display_name
-		entry.icon_path = ICON_DIR + "main_weapon_fire.png"   # 技能图标待美术补，先用通用图标
+		entry.icon_path = skill.icon if not skill.icon.is_empty() else ICON_DIR + "main_weapon_fire.png"
 		entry.implemented = true
 		entry.kind = &"character"
 		entry.ap_cost = skill.ap_cost

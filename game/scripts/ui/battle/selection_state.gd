@@ -31,6 +31,8 @@ var weapon_slot: String = "main"
 var pending_skill_range: int = -1
 var pending_skill_max_targets: int = 1
 var pending_targets: Array[int] = []
+## 枭首这类「点尸体格」的技能：SKILL_TARGET 也接受尸体格
+var pending_skill_allow_corpse: bool = false
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -100,13 +102,17 @@ func begin_heal_target(healer_unit_id: int, skill_id: StringName) -> void:
 
 
 ## 进入「为角色技能选目标」：只记状态；射程/合法性由 ClickRouter + 意图层判断。
-func begin_skill_target(caster_unit_id: int, skill_id: StringName, range_tiles: int = -1, max_targets: int = 1) -> void:
+func begin_skill_target(
+	caster_unit_id: int, skill_id: StringName, range_tiles: int = -1,
+	max_targets: int = 1, allow_corpse: bool = false
+) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
 	pending_skill_id = skill_id
 	pending_skill_range = range_tiles
 	pending_skill_max_targets = maxi(1, max_targets)
 	pending_targets.clear()
+	pending_skill_allow_corpse = allow_corpse
 	mode = Mode.SKILL_TARGET
 
 
@@ -129,6 +135,7 @@ func clear() -> void:
 	pending_skill_range = -1
 	pending_skill_max_targets = 1
 	pending_targets.clear()
+	pending_skill_allow_corpse = false
 	weapon_slot = "main"
 
 

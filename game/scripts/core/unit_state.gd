@@ -55,6 +55,8 @@ var _skill_cd: Dictionary = {}
 var _controlled_by: int = -1
 ## 自己控制的单位 id 列表（沃雅妮莎的加冕/与海为敌用）
 var _controlled_ids: Array[int] = []
+## 加冕易伤 Hediff 定义（由 ControlAction 注入，回合开始重算层数用）
+var _crown_definition: HediffDefinition = null
 ## 单位位阶（Normal / Elite / Inscribed / BOSS）；心控只对 Normal/Elite 生效
 var rank: String = "Normal"
 ## 剧本待机（引导 NPC）：在场、可被交互，但不占回合槽位（教学期间沃雅妮莎不抢回合）
@@ -120,6 +122,25 @@ func force_death() -> void:
 	_ap = 0
 
 
+## 指定 Hediff 的层数（没有返回 0）
+func hediff_stacks(hediff_id: String) -> int:
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition.id == hediff_id:
+			return hediff.stacks
+	return 0
+
+
+## 加冕易伤：每回合按「仍在场的控制体」重算层数（0 则移除）
+func sync_crown_aura() -> void:
+	if _crown_definition == null:
+		return
+	var count: int = _controlled_ids.size()
+	if count > 0:
+		apply_hediff_stacks(_crown_definition, mini(count, maxi(1, _crown_definition.max_stacks)))
+	else:
+		remove_hediff(str(_crown_definition.id))
+
+
 ## 心控：目标被 caster 控制。side 直接变成 PLAYER（玩家手动操作），直到死亡。
 func set_controlled_by(caster_unit_id: int) -> void:
 	_controlled_by = caster_unit_id
@@ -150,6 +171,14 @@ func add_controlled_id(unit_id: int) -> void:
 
 func clear_controlled_ids() -> void:
 	_controlled_ids.clear()
+
+
+func set_controlled_ids(ids: Array[int]) -> void:
+	_controlled_ids = ids.duplicate()
+
+
+func set_crown_definition(definition: HediffDefinition) -> void:
+	_crown_definition = definition
 
 
 ## 移除指定 Hediff（技能收尾用；找不到返回 false）

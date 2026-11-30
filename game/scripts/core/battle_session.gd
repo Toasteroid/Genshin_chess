@@ -86,6 +86,22 @@ func _sync_corpses() -> void:
 			corpses.add(cell, unit.unit_id, "south", unit.rank)
 
 
+## 控制名单只保留仍可行动的控制体；加冕易伤每回合按名单重算
+func _sync_control_auras() -> void:
+	for unit: UnitState in units:
+		if unit.controlled_ids().is_empty():
+			continue
+		var alive: Array[int] = []
+		for controlled_id: int in unit.controlled_ids():
+			for other: UnitState in units:
+				if other.unit_id == controlled_id and not other.is_gone():
+					alive.append(controlled_id)
+					break
+		if alive != unit.controlled_ids():
+			unit.set_controlled_ids(alive)
+		unit.sync_crown_aura()
+
+
 func begin() -> void:
 	turn_manager.begin_round()
 	_events.append(BattleEvent.make(
@@ -104,6 +120,7 @@ func advance() -> int:
 	while true:
 		guard += 1
 		_sync_corpses()
+		_sync_control_auras()
 		if guard > MAX_ADVANCE_LOOPS:
 			push_error("BattleSession.advance: 推进次数超限，可能存在死循环")
 			return State.IDLE
