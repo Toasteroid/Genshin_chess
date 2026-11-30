@@ -33,6 +33,18 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-29 深夜（尸体系统 + 沃雅妮莎心控链）
+
+- **尸体系统**：`core/corpse_field.gd`（cell/face/unit_id）+ `BattleSession.corpses`，
+  死亡瞬间原地留尸（撤场/剧本离场不留）；`ui/battle/corpse_view.gd` 画红叉（场景每帧同步）；
+- **心控状态**：`UnitState.set_controlled_by`（side 变 PLAYER、until death）、`force_death`（自杀留尸，不走倒地）、`rank`；
+- `systems/combat/control_formula.gd`：成功率 = 115% - WILL（上限 100%），Inscribed/BOSS 不可控；
+- `core/control_action.gd`（伴尔共沦）：最多 3 目标，成功→转玩家侧、补满 HP、DMGPLUS+3 仆从 Hediff；
+  施法者获得「控制数 × ARMOR-1」加冕易伤；
+- `core/sea_suicide_action.gd`（与海为敌）：被控敌人自杀（留尸、不计击杀）、清控制名单/加冕易伤、刷新伴尔共沦 CD；
+- UI：多目标 SKILL_TARGET（点敌人加入/取消、再次点技能确认）；技能栏自动出现「伴尔共沦 / 与海为敌」；
+- 守卫：`test_control_corpses` 23 项；全量 **104 套件 / 5,407 断言 / 0 失败 / 19s**。
+
 ## 2026-11-29 深夜（技能栏 UI 接线：角色技能可点、可选中目标）
 
 - `SkillCatalog.character_entries(skills)`：把已实现 + 主动的角色技能变成技能栏条目（kind="character"），

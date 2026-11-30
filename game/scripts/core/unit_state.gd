@@ -51,6 +51,12 @@ var _is_dead: bool = false
 var _left_battle: bool = false
 ## 角色技能冷却：skill_id -> 剩余回合（每个大回合开始 -1）
 var _skill_cd: Dictionary = {}
+## 心控：被谁控制（-1 = 未控制）。被控期间 side 变为 PLAYER、由玩家操作。
+var _controlled_by: int = -1
+## 自己控制的单位 id 列表（沃雅妮莎的加冕/与海为敌用）
+var _controlled_ids: Array[int] = []
+## 单位位阶（Normal / Elite / Inscribed / BOSS）；心控只对 Normal/Elite 生效
+var rank: String = "Normal"
 ## 剧本待机（引导 NPC）：在场、可被交互，但不占回合槽位（教学期间沃雅妮莎不抢回合）
 var _scripted_idle: bool = false
 var _on_overwatch: bool = false
@@ -102,6 +108,65 @@ func leave_battle() -> void:
 
 func is_gone() -> bool:
 	return _is_dead or _left_battle
+
+
+## 剧情/技能强杀（不走倒地判定）：与海为敌的自杀、剧本处决用。会留尸体。
+func force_death() -> void:
+	if _is_dead:
+		return
+	_hp = 0
+	_is_downed = false
+	_is_dead = true
+	_ap = 0
+
+
+## 心控：目标被 caster 控制。side 直接变成 PLAYER（玩家手动操作），直到死亡。
+func set_controlled_by(caster_unit_id: int) -> void:
+	_controlled_by = caster_unit_id
+	side = Side.PLAYER
+
+
+func clear_controlled() -> void:
+	_controlled_by = -1
+
+
+func is_controlled() -> bool:
+	return _controlled_by >= 0
+
+
+func controller_id() -> int:
+	return _controlled_by
+
+
+## 自己的控制名单（加冕易伤/与海为敌）
+func controlled_ids() -> Array[int]:
+	return _controlled_ids.duplicate()
+
+
+func add_controlled_id(unit_id: int) -> void:
+	if not _controlled_ids.has(unit_id):
+		_controlled_ids.append(unit_id)
+
+
+func clear_controlled_ids() -> void:
+	_controlled_ids.clear()
+
+
+## 移除指定 Hediff（技能收尾用；找不到返回 false）
+func remove_hediff(hediff_id: String) -> bool:
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition.id == hediff_id:
+			_remove_hediff(hediff)
+			return true
+	return false
+
+
+## 按指定层数挂 Hediff（加冕易伤这类「层数=控制数」的情况；不叠加而是直接设层数）
+func apply_hediff_stacks(definition: HediffDefinition, stacks: int) -> HediffInstance:
+	var instance: HediffInstance = apply_hediff(definition)
+	instance.stacks = clampi(stacks, 1, maxi(1, definition.max_stacks))
+	_sync_hediff_modifier(instance)
+	return instance
 
 
 ## 技能冷却剩余回合（0 = 可用）
@@ -208,6 +273,7 @@ func apply_armor_pierce(amount: float) -> float:
 ## 从单位配置（res://data/units/*.json）初始化。
 ## config 结构固定为 level1 / level2 / level3 / equipment 四段，缺段视为空。
 func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
+	rank = str(config.get("rank", "Normal"))
 	unit_id = p_unit_id
 	side = p_side
 

@@ -42,6 +42,9 @@ var _over_text: String = ""
 ## 尚未刷出的敌人数（波次系统上报）。>0 时不算胜利，见 _check_battle_over()
 var pending_spawns: int = 0
 var _modules: Array = []
+## 尸体场（战斗状态）：单位死亡原地留尸；撤场不留
+var corpses: CorpseField = CorpseField.new()
+var _corpse_ids: Dictionary = {}
 
 
 func setup(
@@ -70,6 +73,19 @@ func setup(
 	_over_text = ""
 
 
+## 死亡 → 尸体同步（撤场/剧本离场不算死亡，不会留尸）
+func _sync_corpses() -> void:
+	if grid == null or corpses == null:
+		return
+	for unit: UnitState in units:
+		if not unit.is_dead() or _corpse_ids.has(unit.unit_id):
+			continue
+		_corpse_ids[unit.unit_id] = true
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		if cell.x >= 0:
+			corpses.add(cell, unit.unit_id, "south", unit.rank)
+
+
 func begin() -> void:
 	turn_manager.begin_round()
 	_events.append(BattleEvent.make(
@@ -87,6 +103,7 @@ func advance() -> int:
 	var guard: int = 0
 	while true:
 		guard += 1
+		_sync_corpses()
 		if guard > MAX_ADVANCE_LOOPS:
 			push_error("BattleSession.advance: 推进次数超限，可能存在死循环")
 			return State.IDLE

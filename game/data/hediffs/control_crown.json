@@ -1,0 +1,13 @@
+{
+  "id": "control_crown",
+  "name": "加冕·易伤",
+  "max_stacks": 3,
+  "duration_turns": 999,
+  "flat_per_stack": {
+    "ARMOR": -1
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "沃雅妮莎：每控制 1 名敌人，自身受到伤害固定 +1（ARMOR -1/层）。与海为敌时移除。"
+}

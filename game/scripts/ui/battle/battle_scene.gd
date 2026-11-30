@@ -50,6 +50,8 @@ var board_view: BattleBoardView = null
 var map_view: MapView = null
 ## 靶子被打掉后的表现响应者（擦贴图/清家具标记）
 var target_presenter: TargetPresenter = null
+## 尸体表现层（红叉）
+var corpse_view: CorpseView = null
 ## 剧本动作执行端口（spawn/move/remove/camera/scene_change）
 var story_port: StoryActionPort = null
 var unit_layer: Node2D = null
@@ -262,6 +264,11 @@ func _ready() -> void:
 	_apply_script_idle_units(level_meta.get("script", {}) as Dictionary)
 	session = scenario.make_session()
 	pathfinder = scenario.make_pathfinder()
+	# 尸体：只读 session.corpses，场景每帧同步一次（死亡→留尸，撤场不留）
+	corpse_view = CorpseView.new()
+	corpse_view.name = "CorpseView"
+	corpse_view.z_index = 1
+	add_child(corpse_view)
 	# 靶子被打掉：表现层单独一个响应者（TargetPresenter），场景只接线
 	target_presenter = TargetPresenter.new()
 	target_presenter.setup(map_view, grid, Callable(self, "_sync_view"))
@@ -623,6 +630,8 @@ func _on_wave_units_changed() -> void:
 
 
 func _process(delta: float) -> void:
+	if corpse_view != null and session != null:
+		corpse_view.sync_from(session.corpses)
 	if story_host != null:
 		story_host.tick(delta)
 	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」

@@ -6,6 +6,8 @@
     "crouch_other.json",
     "fatui_aim.json",
     "fatui_defense.json",
-    "alyosha_aim.json"
+    "alyosha_aim.json",
+    "control_servant.json",
+    "control_crown.json"
   ]
 }

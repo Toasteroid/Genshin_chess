@@ -148,6 +148,10 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				return
 			if chosen.effect == "splitter":
 				_cast_splitter(caster, target, chosen)
+			elif chosen.effect == "control":
+				var count: int = selection.toggle_skill_target(target.unit_id)
+				hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
+				host._sync_view()
 			else:
 				Reject.warn("技能", "技能机制未实现：%s" % chosen.effect, str(chosen.id))
 				hud.set_hud("技能机制未实现：%s" % chosen.effect)
@@ -323,12 +327,52 @@ func _cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 			var action: HediffSelfAction = HediffSelfAction.new(actor, definition, session.event_sink())
 			_apply_character_skill(actor, skill, action)
 		"splitter":
-			selection.begin_skill_target(actor.unit_id, skill.id, 1)
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1)
 			hud.set_hud("选择分裂人的目标（近战 1 格），右键/Esc 取消")
 			host._sync_view()
+		"control":
+			if selection.mode == SelectionState.Mode.SKILL_TARGET 					and selection.pending_skill_id == skill.id and not selection.pending_targets.is_empty():
+				_cast_control(actor, skill, selection.pending_targets.duplicate())
+			else:
+				selection.begin_skill_target(actor.unit_id, skill.id, -1, skill.max_targets)
+				hud.set_hud("选择 1~%d 名敌人（点敌人加入/取消），再次点技能确认；右键/Esc 取消" % skill.max_targets)
+				host._sync_view()
+		"sea_suicide":
+			_cast_sea_suicide(actor, skill)
 		_:
 			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
 			hud.set_hud("技能机制未实现：%s" % skill.effect)
+
+
+## 伴尔共沦：控制已选中的敌人（成功率 115% - WILL；加冕补血/易伤在动作里）
+func _cast_control(actor: UnitState, skill: CharacterSkill, target_ids: Array) -> void:
+	var targets: Array = []
+	for unit_id: int in target_ids:
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		if unit != null and not unit.is_gone():
+			targets.append(unit)
+	if targets.is_empty():
+		Reject.warn("技能", "没有可控制的目标", str(skill.id))
+		hud.set_hud("没有可控制的目标")
+		host._clear_selection()
+		return
+	var servant: HediffDefinition = hediff_registry.get_definition("control_servant") if hediff_registry != null else null
+	var crown: HediffDefinition = hediff_registry.get_definition("control_crown") if hediff_registry != null else null
+	var action: ControlAction = ControlAction.new(actor, targets, balance, session.rng, servant, crown, session.event_sink())
+	await _apply_character_skill(actor, skill, action)
+
+
+## 与海为敌：被控敌人自杀（留尸、不算击杀）、刷新伴尔共沦、清加冕易伤
+func _cast_sea_suicide(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor.controlled_ids().is_empty():
+		Reject.warn("技能", "没有处于控制中的敌人", str(skill.id))
+		hud.set_hud("没有处于控制中的敌人")
+		return
+	var crown_id: String = "control_crown"
+	var action: SeaSuicideAction = SeaSuicideAction.new(
+		actor, &"vodyanitsa_charm", crown_id, session.event_sink())
+	action.units = session.units
+	await _apply_character_skill(actor, skill, action)
 
 
 ## 分裂人：第二段命中由 STRIKE × (1 - 总闪避) 现算（第一段恒定命中）

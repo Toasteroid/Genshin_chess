@@ -93,3 +93,7 @@
 - 技能栏：已实现 + 主动的角色技能与通用技能同一排；可用性（CD/AP）由 `SkillCatalog.availability_of` 现算；
   点技能 → `SelectionState.SKILL_TARGET` → 点敌人施放（射程由技能数据 `range` 决定），空格/右键取消。
 - 分裂人第二段命中用 `STRIKE × (1 - 总闪避)` 现算（武器 DEF_PEN 暂未接入）。
+- 尸体：单位**死亡**原地留尸（`unit_id/face/rank`），**撤场/剧本离场不留**；`BattleSession.corpses` 唯一所有者。
+- 心控：被控敌人 `side = PLAYER`（玩家手动操作）、无限持续到死亡；`force_death` 用于自杀（留尸、不走倒地、不算击杀）。
+- 伴尔共沦：成功率 115%−WILL；最多 3 目标；成功补满 HP + DMGPLUS+3；自身易伤 = 控制数 × ARMOR-1。
+- 与海为敌：被控敌人自杀并**不算击杀/不掉士气**；刷新伴尔共沦 CD；清除加冕易伤。

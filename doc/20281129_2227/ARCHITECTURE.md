@@ -69,6 +69,9 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `CharacterSkill` | systems/skills | 从单位 JSON 读技能定义（effect 为空=未实现）；纯数据 |
 | `SplitterFormula` / `SplitterAction` | systems/combat + core | 维萨戈【分裂人】两段伤害公式与动作 |
 | `HediffSelfAction` | core | 给自己挂 Hediff 的通用动作（阿廖莎【精确瞄准】等） |
+| `CorpseField` | core | 尸体唯一所有者：死亡原地留尸、撤场不留；`CorpseView` 只读画红叉 |
+| `ControlFormula` / `ControlAction` | systems/combat + core | 沃雅妮莎心控（成功率/位阶门槛/补满/加冕） |
+| `SeaSuicideAction` | core | 与海为敌：被控敌人自杀（留尸不计击杀）、刷 CD、清易伤 |
 | `BattleHud/BattleIntents/ClickRouter` | ui/battle | HUD、意图翻译、点击路由（`Pick.INTERACT` + 注入查询） |
 | `BattleStoryHost/StoryView/StoryActionPort` | ui/battle | 剧本宿主 / 表现 / 动作端口 |
 

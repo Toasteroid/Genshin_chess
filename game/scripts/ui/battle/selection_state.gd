@@ -27,8 +27,10 @@ var hover_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var pending_skill_id: StringName = &""
 ## 下一次开火用哪把武器："main" / "secondary"（Shift+点击）。只是选择状态，不读武器数据。
 var weapon_slot: String = "main"
-## SKILL_TARGET：正在为哪个角色技能选目标 + 技能射程（格；<0 = 不限）
+## SKILL_TARGET：正在为哪个角色技能选目标 + 技能射程（格；<0 = 不限）+ 多目标上限/已选
 var pending_skill_range: int = -1
+var pending_skill_max_targets: int = 1
+var pending_targets: Array[int] = []
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -98,12 +100,23 @@ func begin_heal_target(healer_unit_id: int, skill_id: StringName) -> void:
 
 
 ## 进入「为角色技能选目标」：只记状态；射程/合法性由 ClickRouter + 意图层判断。
-func begin_skill_target(caster_unit_id: int, skill_id: StringName, range_tiles: int = -1) -> void:
+func begin_skill_target(caster_unit_id: int, skill_id: StringName, range_tiles: int = -1, max_targets: int = 1) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
 	pending_skill_id = skill_id
 	pending_skill_range = range_tiles
+	pending_skill_max_targets = maxi(1, max_targets)
+	pending_targets.clear()
 	mode = Mode.SKILL_TARGET
+
+
+## 多目标技能：点一个敌人加入/移出选择（上限 max_targets）；返回当前已选数量。
+func toggle_skill_target(unit_id: int) -> int:
+	if pending_targets.has(unit_id):
+		pending_targets.erase(unit_id)
+	elif pending_targets.size() < pending_skill_max_targets:
+		pending_targets.append(unit_id)
+	return pending_targets.size()
 
 
 ## 点空处 / 不可达格 / 按 Esc 取消：回到 NONE。
@@ -114,6 +127,8 @@ func clear() -> void:
 	target_unit_id = -1
 	pending_skill_id = &""
 	pending_skill_range = -1
+	pending_skill_max_targets = 1
+	pending_targets.clear()
 	weapon_slot = "main"
 
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## 只描述「技能是什么」；「怎么结算」在 systems/combat 的公式与 core 的动作里。
 ## effect 为空 = 只有文案、机制未实现（技能栏不显示；数据先保留）。
 
-const KNOWN_EFFECTS: Array[String] = ["splitter", "self_hediff"]
+const KNOWN_EFFECTS: Array[String] = ["splitter", "self_hediff", "control", "control_passive", "sea_suicide"]
 
 var id: StringName = &""
 var display_name: String = ""
@@ -17,6 +17,7 @@ var range_tiles: String = ""
 var targets: String = ""
 var effect: String = ""
 var hediff: String = ""
+var max_targets: int = 1
 var segments: int = 1
 var per_segment: int = 0
 var description: String = ""
@@ -30,12 +31,23 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 	skill.display_name = str(raw.get("name", ""))
 	skill.kind = str(raw.get("kind", "active"))
 	skill.cd = maxi(0, int(raw.get("cd", 0)))
-	skill.ap_cost = clampi(int(raw.get("ap", 1)), 0, 2)
+	var raw_ap: Variant = raw.get("ap", 1)
+	var ap_value: int = 1
+	if raw_ap is Array:
+		# "AP 1 或 2"：取最低可用值判断能否点；实际消耗由动作按剩余 AP 决定
+		var list: Array = raw_ap
+		ap_value = 2
+		for item: Variant in list:
+			ap_value = mini(ap_value, int(item))
+	elif raw_ap is int or raw_ap is float:
+		ap_value = int(raw_ap)
+	skill.ap_cost = clampi(ap_value, 0, 2)
 	skill.ends_turn = bool(raw.get("end_turn", false))
 	skill.range_tiles = str(raw.get("range", ""))
 	skill.targets = str(raw.get("targets", ""))
 	skill.effect = str(raw.get("effect", ""))
 	skill.hediff = str(raw.get("hediff", ""))
+	skill.max_targets = maxi(1, int(raw.get("max_targets", 1)))
 	skill.segments = maxi(1, int(raw.get("segments", 1)))
 	skill.per_segment = maxi(0, int(raw.get("per_segment", 0)))
 	skill.description = str(raw.get("description", ""))
