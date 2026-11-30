@@ -66,6 +66,9 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `TargetShotAction` | core | 射击靶子的独立动作（cost 决定 1AP 或全 AP，不塞进 AttackAction） |
 | `AttackAction/AttackCommit` | core | 单位间 volley（命中/闪避/掩体/护盾） |
 | `ApEconomy` | core | AP 代价纯函数：主武器=全 AP+结束回合；副武器/换弹=1AP 不结束 |
+| `CharacterSkill` | systems/skills | 从单位 JSON 读技能定义（effect 为空=未实现）；纯数据 |
+| `SplitterFormula` / `SplitterAction` | systems/combat + core | 维萨戈【分裂人】两段伤害公式与动作 |
+| `HediffSelfAction` | core | 给自己挂 Hediff 的通用动作（阿廖莎【精确瞄准】等） |
 | `BattleHud/BattleIntents/ClickRouter` | ui/battle | HUD、意图翻译、点击路由（`Pick.INTERACT` + 注入查询） |
 | `BattleStoryHost/StoryView/StoryActionPort` | ui/battle | 剧本宿主 / 表现 / 动作端口 |
 

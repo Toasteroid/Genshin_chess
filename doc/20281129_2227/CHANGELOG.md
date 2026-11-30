@@ -33,6 +33,18 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-29 晚（角色技能第一批：框架 + 分裂人 + 精确瞄准）
+
+- 新增 `systems/skills/character_skill.gd`：从单位 JSON 读技能（id/name/kind/cd/ap/range/targets/effect），
+  `effect` 为空 = 只有文案、机制未实现（技能栏不显示）；
+- `UnitState` 技能冷却（`get/set_skill_cd`、`tick_skill_cds`），大回合开始 -1（`TurnManager.begin_round`）；
+- `systems/combat/splitter_formula.gd` + `core/splitter_action.gd`：维萨戈【分裂人】2×6，
+  第一段无视 DEF/闪避（护甲照常）、第二段普通伤害（闪避由调用方预判 `second_hit`）；
+- `core/hediff_self_action.gd` + `data/hediffs/alyosha_aim.json`：阿廖莎【精确瞄准·I】SHOOT+0.30、3 回合、0 AP；
+- 数据：单位技能加 `effect/hediff/segments/per_segment` 字段；
+- 守卫：`test_character_skills`（22 项：解析/两段伤害口径/护盾承伤/第二段闪避/AP/瞄准 buff 3 回合过期/CD）；
+- 全量 **103 套件 / 5,377 断言 / 0 失败 / 16.6s**。
+
 ## 当前验证数字
 
 | 项 | 数字 |

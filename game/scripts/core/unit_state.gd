@@ -49,6 +49,8 @@ var _is_retreating: bool = false
 var _is_dead: bool = false
 ## 剧本/演出把单位撤下场（不是战死：不计入击杀，也不触发死亡事件）
 var _left_battle: bool = false
+## 角色技能冷却：skill_id -> 剩余回合（每个大回合开始 -1）
+var _skill_cd: Dictionary = {}
 ## 剧本待机（引导 NPC）：在场、可被交互，但不占回合槽位（教学期间沃雅妮莎不抢回合）
 var _scripted_idle: bool = false
 var _on_overwatch: bool = false
@@ -100,6 +102,28 @@ func leave_battle() -> void:
 
 func is_gone() -> bool:
 	return _is_dead or _left_battle
+
+
+## 技能冷却剩余回合（0 = 可用）
+func get_skill_cd(skill_id: StringName) -> int:
+	return int(_skill_cd.get(String(skill_id), 0))
+
+
+func set_skill_cd(skill_id: StringName, turns: int) -> void:
+	if turns <= 0:
+		_skill_cd.erase(String(skill_id))
+	else:
+		_skill_cd[String(skill_id)] = turns
+
+
+## 每个大回合开始调用：所有技能 CD -1
+func tick_skill_cds() -> void:
+	for key: String in _skill_cd.keys():
+		var left: int = int(_skill_cd[key]) - 1
+		if left <= 0:
+			_skill_cd.erase(key)
+		else:
+			_skill_cd[key] = left
 
 
 ## 剧本待机（引导 NPC）：在场但不占回合槽位。数据里由 script.idle_units 声明。

@@ -47,7 +47,9 @@
       "range": "self",
       "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill1.png",
       "description": "远程命中率最终 +30%，持续自身 3 回合（Hediff SHOOT+0.30）。",
-      "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。"
+      "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。",
+      "effect": "self_hediff",
+      "hediff": "alyosha_aim"
     },
     {
       "id": "alyosha_terrain",

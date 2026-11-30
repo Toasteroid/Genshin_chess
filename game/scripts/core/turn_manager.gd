@@ -112,6 +112,10 @@ func begin_round() -> void:
 	for entry: Dictionary in entries:
 		_order.append(int(entry[TurnOrder.FIELD_UNIT_ID]))
 
+	# 技能冷却在每个大回合开始时 -1（每个单位每回合行动一次，与 AP 刷新同口径）
+	for unit: UnitState in _units:
+		unit.tick_skill_cds()
+
 	# AP 在每个大回合开始时刷新一次（等待不刷 AP，否则等待会变成白赚 AP）
 	for unit: UnitState in _units:
 		if unit.is_active() and not unit.is_scripted_idle():

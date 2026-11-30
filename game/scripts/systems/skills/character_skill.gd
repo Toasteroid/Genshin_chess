@@ -1,0 +1,63 @@
+class_name CharacterSkill
+extends RefCounted
+## 角色技能定义（从 data/units/<id>.json 的 skills 数组读入；纯数据 + 校验）。
+##
+## 只描述「技能是什么」；「怎么结算」在 systems/combat 的公式与 core 的动作里。
+## effect 为空 = 只有文案、机制未实现（技能栏不显示；数据先保留）。
+
+const KNOWN_EFFECTS: Array[String] = ["splitter", "self_hediff"]
+
+var id: StringName = &""
+var display_name: String = ""
+var kind: String = "active"      ## active / passive
+var cd: int = 0
+var ap_cost: int = 1
+var ends_turn: bool = false
+var range_tiles: String = ""
+var targets: String = ""
+var effect: String = ""
+var hediff: String = ""
+var segments: int = 1
+var per_segment: int = 0
+var description: String = ""
+var quote: String = ""
+var implemented: bool = false
+
+
+static func from_dict(raw: Dictionary) -> CharacterSkill:
+	var skill: CharacterSkill = CharacterSkill.new()
+	skill.id = StringName(str(raw.get("id", "")))
+	skill.display_name = str(raw.get("name", ""))
+	skill.kind = str(raw.get("kind", "active"))
+	skill.cd = maxi(0, int(raw.get("cd", 0)))
+	skill.ap_cost = clampi(int(raw.get("ap", 1)), 0, 2)
+	skill.ends_turn = bool(raw.get("end_turn", false))
+	skill.range_tiles = str(raw.get("range", ""))
+	skill.targets = str(raw.get("targets", ""))
+	skill.effect = str(raw.get("effect", ""))
+	skill.hediff = str(raw.get("hediff", ""))
+	skill.segments = maxi(1, int(raw.get("segments", 1)))
+	skill.per_segment = maxi(0, int(raw.get("per_segment", 0)))
+	skill.description = str(raw.get("description", ""))
+	skill.quote = str(raw.get("quote", ""))
+	skill.implemented = KNOWN_EFFECTS.has(skill.effect)
+	return skill
+
+
+## 读一份单位配置里的全部技能；非法条目跳过并在 errors 里说明（不静默）。
+static func read_all(unit_config: Dictionary, errors: Array[String] = []) -> Array[CharacterSkill]:
+	var out: Array[CharacterSkill] = []
+	for raw: Variant in (unit_config.get("skills", []) as Array):
+		if not (raw is Dictionary):
+			errors.append("技能条目不是对象")
+			continue
+		var skill: CharacterSkill = from_dict(raw as Dictionary)
+		if skill.id.is_empty() or skill.display_name.is_empty():
+			errors.append("技能缺 id/name：%s" % str(raw))
+			continue
+		out.append(skill)
+	return out
+
+
+func is_passive() -> bool:
+	return kind == "passive"

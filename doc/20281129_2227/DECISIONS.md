@@ -81,3 +81,12 @@
 - 薇斯纳家的门 = **(91,31)**（右侧较大蓝色房间房门），`cell_reached` radius 1。
 - 通关进度唯一写入口 `CampaignProgress`（SaveStore 的 `progress{cleared,unlocked}`）；尾声数据带 `level_id`/`unlocks`。
 - 选关：已通关 → 「已通关」徽标 + 「再次挑战」；未解锁 → 按钮禁用。
+
+## 十一、角色技能（2026-11-29 起）
+
+- 技能数据在单位 JSON 的 `skills`：`effect` 是机制开关（空 = 未实现，技能栏不显示）；
+  `splitter` 用 `segments/per_segment/ignore_evasion_first`，`self_hediff` 用 `hediff`。
+- 技能冷却由 `UnitState` 持有，**大回合开始 -1**（与 AP 刷新同口径）；UI 只读。
+- 伤害/命中公式仍在 `systems/combat/`；技能动作在 `core/`，UI 只负责「选目标 + 提交」。
+- 【分裂人】第二段的闪避判定由调用方预判（`second_hit`），第一段恒定命中（DEF 只提供闪避，不参与伤害）。
+- 【精确瞄准·I】用 Hediff 实现，数值/持续时间在 `data/hediffs/alyosha_aim.json`，动作不写数值。
