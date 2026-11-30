@@ -74,6 +74,8 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `SeaSuicideAction` | core | 与海为敌：被控敌人自杀（留尸不计击杀）、刷 CD、清易伤 |
 | `HeadhuntAction` / `FlailAction` | core | 维萨戈【枭首】/【颅具链枷】（尸体→头颅→段数伤害） |
 | `SkillEffectLayer` | ui/battle | 技能特效播放层（帧序列 / Spine38；数据在 `data/skill_effects.json`） |
+| `PassiveSkills` | systems/combat | 入场被动（双翼/起飞/免疫/以牙还牙/血脉/冬之凯风标记） |
+| `TerrainTacticAction` / `HighGroundAction` / `RetaliateAction` | core | 阿廖莎地形/飞行、帕拉萨提反击 |
 | `BattleHud/BattleIntents/ClickRouter` | ui/battle | HUD、意图翻译、点击路由（`Pick.INTERACT` + 注入查询） |
 | `BattleStoryHost/StoryView/StoryActionPort` | ui/battle | 剧本宿主 / 表现 / 动作端口 |
 

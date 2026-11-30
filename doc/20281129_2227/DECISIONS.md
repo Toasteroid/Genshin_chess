@@ -110,3 +110,14 @@
 - 素材帧在源目录里：0/bq_000.png…、0/00000.png…、images/f18.png、images/fs0004.png；
   逐帧/slot 特效走 frames（AnimatedSprite2D），骨骼动画走 spine38（Spine38Sprite）。
 - data/skill_effects.json 的两种 schema：{frames:{dir,fps,duration,scale}} / {spine38:{json,images_dir,animation,duration,scale}}。
+
+## 十二、剩余角色技能（2026-11-30）
+
+- 飞行：set_flying(shots)（-1=整场，3=三次开火后落地）；地面打飞行 -50%，飞行无视 LoS/掩体；
+  飞行移动的「穿人不穿墙」暂未接入寻路（只影响移动，命中/攻击已生效）。
+- 阿廖莎【地形战术】：点正上/下/左/右相邻格选方向；冰块飞 6 格；每个敌人随机退 1~6 格，撞墙/撞人停；
+  伤害 = 实际退格 ×2，击退当下结算。
+- 帕拉萨提【双翼复仇者】入场一次性 15 盾 + ARMOR+3；【血脉相连】救援代价 free_action、不结束回合；
+  【以牙还牙】在玩家攻击结算后触发（攻击者周围 8 格 1 点、不分敌我）；AI 攻击的触发待接。
+- 薇斯纳【起飞】入场飞行；【意志如钢】心控免疫；【冬之凯风】最近两次非等待行动含冰+风友方 →
+  下一次攻击 DMGPLUS+4（攻击后消耗），每回合最多判定一次。

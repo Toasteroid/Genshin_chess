@@ -36,6 +36,8 @@ var _rng: DeterministicRng
 var _log: Array[String] = []
 ## 已经通过 wait() 预约了「结束时挪到轴末」而不是出轴
 var _pending_wait: bool = false
+## 本回合已结束行动的单位（冬之凯风判定用；等待不记录由调用方保证）
+var _recent_units: Array[UnitState] = []
 
 
 func setup(units: Array[UnitState], balance: CombatBalance, rng: DeterministicRng) -> void:
@@ -94,8 +96,22 @@ func _can_hold_turn_slot(unit: UnitState) -> bool:
 # ---------------------------------------------------------------- 大回合
 
 ## 开始一个新大回合：重建行动轴 + 刷新全场 AP。
+func note_turn_ended(unit: UnitState) -> void:
+	if unit != null:
+		_recent_units.append(unit)
+
+
+func recent_units() -> Array[UnitState]:
+	return _recent_units.duplicate()
+
+
+func is_pending_wait() -> bool:
+	return _pending_wait
+
+
 func begin_round() -> void:
 	_round += 1
+	_recent_units.clear()
 	_order.clear()
 
 	var entries: Array = []

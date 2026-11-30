@@ -49,7 +49,8 @@
       "range": "0",
       "icon": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/skill1.png",
       "description": "进入战斗后获得一次性 15 点护盾与「减免 3 点固定伤害」的 3 点护甲；两者不为 0 时护盾特效激活。",
-      "quote": "他曾经是薇斯纳最为器重的冬契军队长。"
+      "quote": "他曾经是薇斯纳最为器重的冬契军队长。",
+      "effect": "wings"
     },
     {
       "id": "prasatige_bloodline",
@@ -63,7 +64,8 @@
       "range": "1",
       "icon": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/skill2.png",
       "description": "救援倒地队友并协助撤退时不消耗 AP、不结束自身回合。",
-      "quote": "他总是能活下来的那个人。在他身边的人同理。"
+      "quote": "他总是能活下来的那个人。在他身边的人同理。",
+      "effect": "bloodline"
     },
     {
       "id": "prasatige_retaliate",
@@ -77,7 +79,8 @@
       "range": "unlimited",
       "icon": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/skill3.png",
       "description": "被攻击时施放金血榴弹：对攻击者及其周围 8 格所有单位（不分敌我）造成 1 点必中伤害；自身是否被命中都会反击。",
-      "quote": "但打仗的时候，没人会讨厌他。"
+      "quote": "但打仗的时候，没人会讨厌他。",
+      "effect": "retaliate"
     }
   ],
   "config": "prasatige",

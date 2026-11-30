@@ -59,6 +59,13 @@ var _controlled_ids: Array[int] = []
 var _crown_definition: HediffDefinition = null
 ## 单位位阶（Normal / Elite / Inscribed / BOSS）；心控只对 Normal/Elite 生效
 var rank: String = "Normal"
+## 元素（cryo/anemo/hydro/pyro/electro/geo…），冬之凯风/元素协同用
+var element: String = ""
+## 被动技能标记（wings/control_immune/retaliate/bloodline/winter_wind…）
+var _passives: Array[String] = []
+## 飞行状态：shots = 剩余可开火次数（-1 = 整场；<=0 落地）
+var _flying: bool = false
+var _flying_shots: int = -1
 ## 剧本待机（引导 NPC）：在场、可被交互，但不占回合槽位（教学期间沃雅妮莎不抢回合）
 var _scripted_idle: bool = false
 var _on_overwatch: bool = false
@@ -139,6 +146,52 @@ func sync_crown_aura() -> void:
 		apply_hediff_stacks(_crown_definition, mini(count, maxi(1, _crown_definition.max_stacks)))
 	else:
 		remove_hediff(str(_crown_definition.id))
+
+
+## ---------------------------------------------------------------- 被动 / 飞行
+
+func add_passive(passive: String) -> void:
+	if not _passives.has(passive):
+		_passives.append(passive)
+
+
+func has_passive(passive: String) -> bool:
+	return _passives.has(passive)
+
+
+func passives() -> Array[String]:
+	return _passives.duplicate()
+
+
+## 进入飞行：shots = 可开火次数（-1 = 整场）
+func set_flying(shots: int = -1) -> void:
+	_flying = true
+	_flying_shots = shots
+
+
+func is_flying() -> bool:
+	return _flying
+
+
+## 落地（测试/剧情用）
+func land() -> void:
+	_flying = false
+	_flying_shots = -1
+
+
+## 记一次飞行开火；返回是否仍在飞行
+func consume_flying_shot() -> bool:
+	if not _flying:
+		return false
+	if _flying_shots > 0:
+		_flying_shots -= 1
+		if _flying_shots <= 0:
+			_flying = false
+	return _flying
+
+
+func flying_shots_left() -> int:
+	return _flying_shots
 
 
 ## 心控：目标被 caster 控制。side 直接变成 PLAYER（玩家手动操作），直到死亡。
@@ -303,6 +356,7 @@ func apply_armor_pierce(amount: float) -> float:
 ## config 结构固定为 level1 / level2 / level3 / equipment 四段，缺段视为空。
 func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 	rank = str(config.get("rank", "Normal"))
+	element = str(config.get("element", ""))
 	unit_id = p_unit_id
 	side = p_side
 

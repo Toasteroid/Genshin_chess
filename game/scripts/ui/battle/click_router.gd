@@ -17,7 +17,7 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET, SKILL_DIRECTION }
 ## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
@@ -52,6 +52,14 @@ static func decide(
 			result.pick = Pick.INTERACT
 			result.interactable = kind
 			return result
+
+	# 角色技能选方向（地形战术）：只认正上/下/左/右相邻格
+	if selection != null and selection.mode == SelectionState.Mode.SKILL_DIRECTION:
+		var caster_cell_dir: Vector2i = grid.get_cell_of(selection.selected_unit_id)
+		var delta: Vector2i = cell - caster_cell_dir
+		if absi(delta.x) + absi(delta.y) == 1:
+			result.pick = Pick.SKILL_DIRECTION
+		return result
 
 	# 角色技能选目标：只认「敌方 + 在射程内」，其余一律取消（Esc/空地也走 CLEAR）
 	if selection != null and selection.mode == SelectionState.Mode.SKILL_TARGET:

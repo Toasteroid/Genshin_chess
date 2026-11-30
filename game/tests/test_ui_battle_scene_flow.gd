@@ -203,6 +203,9 @@ func _spawn():
 	_scenes.append(scene)
 	await process_frame
 	await process_frame
+	# 基线场景不测飞行：薇斯纳的飞行被动会改命中率，先落地
+	for unit: UnitState in scene.scenario.units:
+		unit.land()
 	return scene
 
 

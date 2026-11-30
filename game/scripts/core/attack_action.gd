@@ -83,6 +83,11 @@ func step() -> InterruptContext:
 			return null
 
 		attacker.spend_ap(cost)
+		# 飞行：三次开火后落地（阿廖莎）
+		if attacker.is_flying():
+			attacker.consume_flying_shot()
+		# 冬之凯风：一次性 +4，攻击后消耗
+		attacker.remove_hediff("vesna_winter_wind")
 		_log_report()
 		_emit_events()
 		# R-10：命中且武器带连击特效、且还剩弹药 -> 欠一次免费射击（状态归 UnitState）

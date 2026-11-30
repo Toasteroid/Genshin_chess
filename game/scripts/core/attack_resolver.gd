@@ -326,7 +326,8 @@ static func _prepare(
 	if not chain.is_melee:
 		# 可选中性按「判定位置」判：监视者探出身来就会被看见（R-47）
 		# R-14 修正：探身只把「看哪一格」挪到掩体外侧，不再给穿墙豁免 —— 这里只判到判定格的 LoS。
-		if not CombatTargeting.can_be_targeted(attacker_cell, defender_los_cell, cell_kind_of):
+		# 飞行：无视 LoS（阿廖莎/薇斯纳）
+		if not attacker.is_flying() and not CombatTargeting.can_be_targeted(attacker_cell, defender_los_cell, cell_kind_of):
 			chain.reject_reason = "no_line_of_sight"
 			return chain
 
@@ -359,6 +360,11 @@ static func _prepare(
 			attacker_cell, defender_cell, cell_kind_of, defender_is_exposed,
 			balance.cover_full, balance.cover_half
 		)
+	# 飞行：攻击方无视掩体；防守方在飞行中不受掩体保护
+	if attacker.is_flying() or defender.is_flying():
+		chain.cover_bonus = 0.0
+		chain.cover_cell = Vector2i(-1, -1)
+		chain.cover_kind = 0
 	# UI-11：抄下参与计算的原值（只读，不改公式）
 	chain.defense_value = defender.attributes.get_final(AttributeSet.DEF)
 	chain.def_pen = definition.def_pen
@@ -384,6 +390,10 @@ static func _prepare(
 			balance.free_range
 		)
 		chain.shot_chance = clampf(chain.range_multiplier * chain.evasion_multiplier, 0.0, 1.0)
+
+	# 地面单位打飞行目标：最终命中率 -50%（近战/远程都算）
+	if defender.is_flying() and not attacker.is_flying():
+		chain.shot_chance = clampf(chain.shot_chance * 0.5, 0.0, 1.0)
 
 	# ---- 护甲快照：整次开火共用同一份
 	chain.armor_snapshot = maxf(0.0, defender.attributes.get_final(AttributeSet.ARMOR))

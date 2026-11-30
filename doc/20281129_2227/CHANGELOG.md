@@ -33,6 +33,19 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-11-30（阿廖莎 / 帕拉萨提 / 薇斯纳：技能机制落地）
+
+- **飞行系统**（阿廖莎/薇斯纳）：`UnitState.set_flying/land/is_flying/consume_flying_shot`；
+  地面打飞行最终命中 -50%、飞行方无视 LoS/掩体（`AttackResolver`）；
+- **阿廖莎**：【地形战术】`TerrainTacticAction`（方向选择 UI、冰块 6 格、随机击退 1~6、撞墙/撞人即停、每格 2 点）；
+  【居高临下】`HighGroundAction`（飞行 3 次开火后落地）；
+- **帕拉萨提**：【双翼复仇者】入场 15 盾 + ARMOR+3（`PassiveSkills`）；【血脉相连】救援不耗 AP/不结束回合；
+  【以牙还牙】`RetaliateAction`（攻击者周围 8 格 1 点、不分敌我，攻击后触发）；
+- **薇斯纳**：【起飞】入场飞行；【意志如钢】心控免疫（`ControlAction` 直接拒绝）；
+  【冬之凯风】`WinterWind` + `TurnManager.note_turn_ended`（等待不计），冰+风友方连续行动 → 下一次攻击 +4（攻击后消耗）；
+- UI：`SelectionState.Mode.SKILL_DIRECTION` + `ClickRouter.Pick.SKILL_DIRECTION`（点相邻格选方向）；
+- 守卫：`test_remaining_skills` 22 项；全量 **107 套件 / 5,466 断言 / 0 失败 / 18.6s**。
+
 ## 2026-11-30（Spine 3.8 特效终于跑通：帧序列 + 纯 GDScript 运行时）
 
 - 结论：**SpineBridge 的 3.8 provider 只有 SB_CAP_PROBE_VERSION（只能探测版本），不能加载/渲染**；

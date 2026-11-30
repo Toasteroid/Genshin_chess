@@ -14,7 +14,7 @@ extends RefCounted
 ##   点其他/取消 → NONE
 
 
-enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET }
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION }
 
 var mode: int = Mode.NONE
 ## 当前被操作的我方单位；NONE 时为 -1
@@ -101,6 +101,14 @@ func begin_heal_target(healer_unit_id: int, skill_id: StringName) -> void:
 	mode = Mode.HEAL_TARGET
 
 
+## 进入「为角色技能选方向」：点正上/下/左/右相邻格决定方向。
+func begin_skill_direction(caster_unit_id: int, skill_id: StringName) -> void:
+	selected_unit_id = caster_unit_id
+	target_unit_id = -1
+	pending_skill_id = skill_id
+	mode = Mode.SKILL_DIRECTION
+
+
 ## 进入「为角色技能选目标」：只记状态；射程/合法性由 ClickRouter + 意图层判断。
 func begin_skill_target(
 	caster_unit_id: int, skill_id: StringName, range_tiles: int = -1,
@@ -174,4 +182,6 @@ func mode_name() -> String:
 			return "HEAL_TARGET"
 		Mode.SKILL_TARGET:
 			return "SKILL_TARGET"
+		Mode.SKILL_DIRECTION:
+			return "SKILL_DIRECTION"
 	return "UNKNOWN(%d)" % mode

@@ -55,6 +55,11 @@ func step() -> InterruptContext:
 		var target: UnitState = raw as UnitState
 		if target == null or target.is_gone() or target.is_controlled():
 			continue
+		if target.has_passive("control_immune"):
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, target.unit_id, 0.0, "control:immune"
+			))
+			continue
 		if not ControlFormula.can_control(target.rank):
 			events.append(BattleEvent.make(
 				BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, target.unit_id, 0.0, "control:immune"

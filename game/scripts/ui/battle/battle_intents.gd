@@ -139,6 +139,14 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			# 用户口径：不能治疗敌人 —— 不静默失败，明确告诉玩家该点谁
 			hud.set_hud("不能治疗敌人：请点一个友方单位或自己（点空地取消）")
 			print("[Innertest] 治疗选择被拒：u%d 不是友方" % result.unit_id)
+		ClickRouter.Pick.SKILL_DIRECTION:
+			var direction_actor: UnitState = session.current_unit()
+			var chosen_dir: CharacterSkill = _character_skill_of(direction_actor, selection.pending_skill_id)
+			if direction_actor == null or chosen_dir == null:
+				host._clear_selection()
+				return
+			var caster_cell: Vector2i = scenario.grid.get_cell_of(direction_actor.unit_id)
+			_cast_terrain(direction_actor, chosen_dir, cell - caster_cell)
 		ClickRouter.Pick.SKILL_TARGET:
 			var caster: UnitState = session.current_unit()
 			var target: UnitState = scenario.unit_by_id(result.unit_id)
@@ -344,6 +352,12 @@ func _cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 				host._sync_view()
 		"sea_suicide":
 			_cast_sea_suicide(actor, skill)
+		"terrain_tactic":
+			selection.begin_skill_direction(actor.unit_id, skill.id)
+			hud.set_hud("选择方向：点正上/正下/正左/正右相邻格（冰墙飞行 6 格），右键/Esc 取消")
+			host._sync_view()
+		"high_ground":
+			_cast_high_ground(actor, skill)
 		"headhunt":
 			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, true)
 			hud.set_hud("选择相邻的敌人尸体（红叉）枭首，右键/Esc 取消")
@@ -372,6 +386,19 @@ func _cast_control(actor: UnitState, skill: CharacterSkill, target_ids: Array) -
 	var servant: HediffDefinition = hediff_registry.get_definition("control_servant") if hediff_registry != null else null
 	var crown: HediffDefinition = hediff_registry.get_definition("control_crown") if hediff_registry != null else null
 	var action: ControlAction = ControlAction.new(actor, targets, balance, session.rng, servant, crown, session.event_sink())
+	await _apply_character_skill(actor, skill, action)
+
+
+## 地形战术：方向确定的瞬间射出冰块
+func _cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) -> void:
+	var action: TerrainTacticAction = TerrainTacticAction.new(
+		actor, direction, scenario.grid, session.units, session.rng, session.event_sink())
+	await _apply_character_skill(actor, skill, action)
+
+
+## 居高临下：立刻进入飞行（三次开火后落地）
+func _cast_high_ground(actor: UnitState, skill: CharacterSkill) -> void:
+	var action: HighGroundAction = HighGroundAction.new(actor, session.event_sink())
 	await _apply_character_skill(actor, skill, action)
 
 
@@ -600,7 +627,9 @@ func do_assist_retreat(actor: UnitState) -> void:
 		print("[Innertest] 协助撤退被拒：%s（倒地 %d 人，棋盘外 %d 人）" % [
 			reason, downed_total, off_board])
 		return
-	do_skill_action(SkillCommit.build_assist_retreat(actor, target, grid, session.event_sink()))
+	# 血脉相连：救人不耗 AP、不结束回合
+	var rescue_cost: ApEconomy.Cost = ApEconomy.free_action() if actor.has_passive("bloodline") else null
+	do_skill_action(SkillCommit.build_assist_retreat(actor, target, grid, session.event_sink(), rescue_cost))
 
 
 ## 该单位手上的近战武器（主/副里找），没有则 null。
@@ -703,6 +732,12 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		var used_slot: String = "secondary" if weapon == scenario.side_weapon_of(actor.unit_id) else "main"
 		on_shot_fired.call(actor.unit_id, used_slot)
 	await host._advance_until_player_turn()
+	# 以牙还牙：被攻击（含被闪避）后对攻击者周围 8 格造成 1 点伤害（不分敌我）
+	if enemy.has_passive("retaliate") and not enemy.is_gone() and not actor.is_gone():
+		var retaliation: RetaliateAction = RetaliateAction.new(
+			enemy, grid.get_cell_of(actor.unit_id), grid, session.units, session.event_sink())
+		player_source.push_action(retaliation)
+		await host._advance_until_player_turn()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
 	hud.refresh_top_bar(session.current_unit())

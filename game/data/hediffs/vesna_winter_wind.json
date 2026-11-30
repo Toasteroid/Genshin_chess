@@ -1,0 +1,13 @@
+{
+  "id": "vesna_winter_wind",
+  "name": "冬之凯风",
+  "max_stacks": 1,
+  "duration_turns": 999,
+  "flat_per_stack": {
+    "DMGPLUS": 4
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "薇斯纳：冰+风友方连续行动后，下一次攻击伤害 +4（攻击后消耗）。"
+}

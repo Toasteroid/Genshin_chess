@@ -26,6 +26,8 @@ func step() -> InterruptContext:
 		return InterruptContext.make(InterruptContext.Point.TURN_END, unit.unit_id)
 
 	if turn_manager != null:
+		if not turn_manager.is_pending_wait():
+			turn_manager.note_turn_ended(unit)
 		turn_manager.end_turn()
 	if events != null:
 		events.append(BattleEvent.make(BattleEvent.Kind.TURN_END, unit.unit_id))

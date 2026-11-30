@@ -326,6 +326,7 @@ func _apply_units(entries: Array) -> void:
 		var unit: UnitState = UnitState.new()
 		_unit_configs[unit_id] = config
 		unit.setup(unit_id, side, config)
+		PassiveSkills.apply(unit, config)
 
 		# JSON 里的 null 不能直接 str() —— 会变成字符串 "<null>"，制造一个不存在的武器 id。
 		var equipment: Dictionary = config.get("equipment", {}) as Dictionary

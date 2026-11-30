@@ -286,6 +286,9 @@ func _test_scene_combo_fire() -> void:
 	get_root().add_child(scene)
 	await process_frame
 	await process_frame
+	# 本用例只测连击开火；薇斯纳的飞行被动会改命中率/AI 决策，开场先落地（飞行另测）
+	for unit: UnitState in scene.scenario.units:
+		unit.land()
 	await scene._advance_until_player_turn()
 	var actor: UnitState = scene.session.current_unit()
 	_check("场景停在我方回合", actor != null)
@@ -343,6 +346,11 @@ func _test_scene_combo_fire() -> void:
 	_check("前提：0 AP 代价下这一枪合法（legal=%s reason=%s）" % [
 		str(ap_free_preview.legal), ap_free_preview.reject_reason], ap_free_preview.legal)
 	var hp_before: int = enemy.get_hp()
+	# 兜底：波次可能在上面之后才把飞行单位放进场，开火前再落地一次
+	for unit: UnitState in scene.session.units:
+		unit.land()
+	# 本用例只验「连击那一枪真的发出去了」：把命中率拉满，避免依赖 RNG 序列
+	actor.attributes.set_modifier("test:combo_hit", {"SHOOT": 10.0}, {}, {})
 	scene.intents.try_attack(enemy, weapon)
 	for i: int in 200:
 		await process_frame

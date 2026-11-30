@@ -56,11 +56,12 @@ static func build_assist_retreat(
 	helper: UnitState,
 	target: UnitState,
 	grid: GridState,
-	events: Array
+	events: Array,
+	p_cost: ApEconomy.Cost = null
 ) -> BattleAction:
 	if helper == null or target == null or grid == null:
 		return null
 	return AssistRetreatAction.new(
 		helper, target,
 		grid.get_cell_of(helper.unit_id), grid.get_cell_of(target.unit_id),
-		events)
+		events, p_cost)

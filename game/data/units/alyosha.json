@@ -61,9 +61,10 @@
       "targets": "self",
       "range": "self",
       "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill2.png",
-      "effect": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2",
+      "effect": "terrain_tactic",
       "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格，每格扣 2 HP；飞出第 6 格淡出。自身在场时敌人失衡移动按距离 200% 扣血。",
-      "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。"
+      "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。",
+      "effect_asset": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2"
     },
     {
       "id": "alyosha_high_ground",
@@ -75,9 +76,10 @@
       "targets": "self",
       "range": "self",
       "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill3.png",
-      "effect": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3",
+      "effect": "high_ground",
       "description": "立刻起飞（3 次开火后落地）：地面敌人对自身最终命中 -50%、不受掩体保护；可无视 LoS 攻击掩体后单位且不计其掩体闪避。",
-      "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。"
+      "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。",
+      "effect_asset": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3"
     }
   ],
   "pawn": {

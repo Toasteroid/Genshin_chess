@@ -54,6 +54,8 @@ var target_presenter: TargetPresenter = null
 var corpse_view: CorpseView = null
 ## 技能特效层（Spine / 帧回退）
 var effect_layer: SkillEffectLayer = null
+## 冬之凯风：每回合最多判定一次
+var _winter_wind_round: int = -1
 ## 剧本动作执行端口（spawn/move/remove/camera/scene_change）
 var story_port: StoryActionPort = null
 var unit_layer: Node2D = null
@@ -635,6 +637,28 @@ func _on_wave_units_changed() -> void:
 		hud.refresh_skill_bar(session.current_unit())
 
 
+## 冬之凯风：轮到薇斯纳时，若最近两次非等待行动包含冰+风友方 → +4 伤害（一次性）
+func _maybe_apply_winter_wind() -> void:
+	if session == null or session.is_over() or hediff_registry == null:
+		return
+	var round_no: int = session.turn_manager.round_number()
+	if _winter_wind_round == round_no:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or not actor.has_passive("winter_wind") or actor.has_hediff("vesna_winter_wind"):
+		return
+	if not WinterWind.should_activate(actor, session.turn_manager.recent_units()):
+		return
+	var definition: HediffDefinition = hediff_registry.get_definition("vesna_winter_wind")
+	if definition == null:
+		push_error("BattleScene: 缺少 Hediff 定义 vesna_winter_wind")
+		return
+	actor.apply_hediff(definition)
+	_winter_wind_round = round_no
+	if hud != null:
+		hud.set_hud("冬之凯风：薇斯纳下一次攻击伤害 +4")
+
+
 ## 技能施放的表现入口（由意图层调用；只做播特效，不改战斗状态）
 func play_skill_effect(skill_id: String, cell: Vector2i) -> void:
 	if effect_layer != null:
@@ -644,6 +668,7 @@ func play_skill_effect(skill_id: String, cell: Vector2i) -> void:
 func _process(delta: float) -> void:
 	if corpse_view != null and session != null:
 		corpse_view.sync_from(session.corpses)
+	_maybe_apply_winter_wind()
 	if story_host != null:
 		story_host.tick(delta)
 	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」
