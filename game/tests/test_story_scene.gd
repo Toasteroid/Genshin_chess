@@ -59,9 +59,19 @@ func _run() -> void:
 		scene.story_view.is_busy() and scene.story_view.current_text().begins_with("沃雅妮莎姐姐最好了"))
 	_check("交互完成后目标已清空", not scene.story_view.has_objective())
 
-	# 收尾：推完这一章
+	# 收尾：推完拜师对白，出现「去训练场」目标
 	guard = 0
-	while guard < 8 and scene.story_view.is_busy():
+	while guard < 60 and scene.story_view.is_busy():
+		scene.story_view.advance()
+		await _frames(2)
+		guard += 1
+	_check("拜师对白后要求去训练场（%s）" % scene.story_view.objective_text(),
+		scene.story_view.objective_text().contains("训练场地"))
+	# 站到训练场入口（45,48）
+	_check("阿廖莎能站到训练场入口", scene.grid.place_unit(ALYOSHA, Vector2i(45, 48)))
+	await _frames(4)
+	guard = 0
+	while guard < 30 and scene.story_runner.current_chapter() == "tutorial_1":
 		scene.story_view.advance()
 		await _frames(2)
 		guard += 1

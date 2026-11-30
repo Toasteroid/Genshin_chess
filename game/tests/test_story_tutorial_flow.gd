@@ -34,7 +34,7 @@ func _run() -> void:
 	await _frames(3)
 	_check("进入靶场章节（%s）" % scene.story_runner.current_chapter(),
 		scene.story_runner.current_chapter() == "tutorial_2")
-	await _drain_dialogue(scene, 20)
+	await _drain_dialogue(scene, 60)
 	_check("教学一给出第一个目标（%s）" % scene.story_view.objective_text(),
 		scene.story_view.has_objective() and scene.story_view.objective_text().contains("靶子"))
 
@@ -47,7 +47,7 @@ func _run() -> void:
 	_check("结束回合后直接轮回到阿廖莎（%s）" % str(scene.session.current_unit().unit_id if scene.session.current_unit() != null else -1),
 		scene.session.current_unit() != null and scene.session.current_unit().unit_id == 1)
 	_check("靶子少了一个（剩 %d）" % scene.scenario.targets.remaining(), scene.scenario.targets.remaining() == 5)
-	await _drain_dialogue(scene, 20)
+	await _drain_dialogue(scene, 60)
 
 	# ② 副武器打练习靶（Shift+点击）
 	await _ensure_alyosha_turn(scene)
@@ -58,7 +58,7 @@ func _run() -> void:
 	_check("副武器开火被剧本记录", scene.story_adapter.weapon_fired(1, "secondary"))
 	_check("副武器只花 1 AP（%d → %d）" % [ap_before, scene.session.current_unit().get_ap()],
 		scene.session.current_unit() != null and scene.session.current_unit().get_ap() == ap_before - 1)
-	await _drain_dialogue(scene, 20)
+	await _drain_dialogue(scene, 60)
 
 	# ③ 1AP 移动
 	await _ensure_alyosha_turn(scene)
@@ -87,7 +87,7 @@ func _run() -> void:
 	_check("移动被剧本记录（%d AP）" % scene.story_adapter.moved_ap(1), scene.story_adapter.moved_ap(1) == 1)
 	_check("位置真的变了（%s → %s）" % [str(from_cell), str(scene.grid.get_cell_of(1))],
 		scene.grid.get_cell_of(1) != from_cell)
-	await _drain_dialogue(scene, 24)
+	await _drain_dialogue(scene, 60)
 	_check("教学一跑完进入教学二（%s）" % scene.story_runner.current_chapter(),
 		scene.story_runner.current_chapter() == "tutorial_3")
 

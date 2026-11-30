@@ -108,6 +108,11 @@
           "advance": "click"
         },
         {
+          "op": "narrate",
+          "text": "——完——",
+          "advance": "click"
+        },
+        {
           "op": "chapter_done"
         }
       ]
