@@ -29,6 +29,13 @@ func _run() -> void:
 	# 守卫：适配器的 AP 查询不能是空实现（这里曾经用了不存在的 UnitState.max_ap）
 	_check("适配器 ap_spent 可调用（%d）" % scene.story_adapter.ap_spent(1), scene.story_adapter.ap_spent(1) >= 0)
 	_check("剧本表现层已创建", scene.story_view != null)
+	# 进入地图先同时框住阿廖莎和沃雅妮莎
+	var a_cell: Vector2i = scene.grid.get_cell_of(1)
+	var v_cell: Vector2i = scene.grid.get_cell_of(2)
+	var expect_x: float = ((mini(a_cell.x, v_cell.x) + maxi(a_cell.x, v_cell.x)) * 0.5 + 0.5) * 32.0
+	var expect_y: float = ((mini(a_cell.y, v_cell.y) + maxi(a_cell.y, v_cell.y)) * 0.5 + 0.5) * 32.0
+	_check("开场镜头同时框住阿廖莎和沃雅妮莎（%.0f,%.0f）" % [scene.camera.global_position.x, scene.camera.global_position.y],
+		is_equal_approx(scene.camera.global_position.x, expect_x) and is_equal_approx(scene.camera.global_position.y, expect_y))
 	_check("开场第一句在播（说话人 %s）" % scene.story_view.current_speaker(),
 		scene.story_view.is_busy() and scene.story_view.current_speaker() == "沃雅妮莎")
 	_check("开场有剧情背景", scene.story_view.has_background())

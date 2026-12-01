@@ -71,6 +71,9 @@ var _last_chapter: String = ""
 var _retry_layer: CanvasLayer = null
 var _retry_button: Button = null
 var _level_meta: Dictionary = {}
+## 进入地图的第一次我方回合：镜头同时框住我方全部单位；之后恢复正常跟随
+var _initial_camera_framed: bool = false
+var _first_player_turn_started: bool = false
 
 ## 棋盘（只读；唯一所有者是这份 GridState 自己，A-17 / R-43）
 var grid: GridState = null
@@ -378,6 +381,8 @@ func _ready() -> void:
 	add_child(camera_controller)
 	if camera_controller.setup(camera, grid, get_viewport_rect().size):
 		get_viewport().size_changed.connect(func() -> void: camera_controller.set_view_size(get_viewport_rect().size))
+		# 进入地图立刻同时框住阿廖莎和沃雅妮莎，而不是先贴到某一个人身上
+		_frame_initial_camera()
 	else:
 		push_warning("BattleScene: 相机装配失败 %s" % str(camera_controller.errors))
 	# 剧本端口现在可以拿到单位视图与相机了（此前建端口时它们还不存在）
@@ -539,11 +544,32 @@ func _present_enemy_shot() -> void: await presenter.present_enemy_shot()
 func _finish_enemy_shot(hit: bool) -> void: presenter.finish_enemy_shot(hit)
 
 
+func _frame_initial_camera() -> void:
+	if camera_controller == null or grid == null:
+		return
+	var player_cells: Array[Vector2i] = []
+	if scenario != null:
+		for unit: UnitState in scenario.units:
+			if unit.side == UnitState.Side.PLAYER and grid.has_unit(unit.unit_id):
+				player_cells.append(grid.get_cell_of(unit.unit_id))
+	if player_cells.size() >= 2:
+		camera_controller.focus_on_cells(player_cells)
+		_initial_camera_framed = true
+
+
 func _begin_player_turn(actor: UnitState) -> void:
 	presenter.begin_player_turn(actor)
-	# 跟随：镜头对准当前我方单位（只在需要时才移动，见 focus_on 的钳制）
 	if camera_controller != null and grid != null:
-		camera_controller.focus_on(grid.get_cell_of(actor.unit_id))
+		if not _first_player_turn_started:
+			# 第一次我方回合保留开场双人取景；之后才跟随当前单位
+			_first_player_turn_started = true
+			if not _initial_camera_framed:
+				_frame_initial_camera()
+				if not _initial_camera_framed:
+					camera_controller.focus_on(grid.get_cell_of(actor.unit_id))
+		else:
+			# 跟随：镜头对准当前我方单位（只在需要时才移动，见 focus_on 的钳制）
+			camera_controller.focus_on(grid.get_cell_of(actor.unit_id))
 
 
 ## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。

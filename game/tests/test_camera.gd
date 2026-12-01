@@ -50,6 +50,10 @@ func _test_big_map() -> void:
 	ctl.focus_on(Vector2i(110, 90))
 	_check("跟随格 (110,90) 后中心正确（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
 		is_equal_approx(cam.global_position.x, 110 * 32 + 16) and is_equal_approx(cam.global_position.y, 90 * 32 + 16))
+	# 开场取景：两个格子的包围盒中心（阿廖莎 45,45 / 沃雅妮莎 51,45）
+	ctl.focus_on_cells([Vector2i(45, 45), Vector2i(51, 45)])
+	_check("开场双人取景中心（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
+		is_equal_approx(cam.global_position.x, 48 * 32 + 16) and is_equal_approx(cam.global_position.y, 45 * 32 + 16))
 	var visible: Rect2 = ctl.visible_world_rect()
 	_check("可见矩形包含镜头中心", visible.has_point(cam.global_position))
 	_check("可见矩形宽度 = 视口/缩放（%.0f）" % visible.size.x, is_equal_approx(visible.size.x, 1280.0))

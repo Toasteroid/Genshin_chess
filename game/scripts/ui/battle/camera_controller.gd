@@ -91,6 +91,23 @@ func focus_on(cell: Vector2i) -> void:
 	_clamp_position()
 
 
+## 把镜头对准一组格子的包围盒中心（开场同时框住阿廖莎和沃雅妮莎）。
+func focus_on_cells(cells: Array[Vector2i]) -> void:
+	if camera == null or cells.is_empty():
+		return
+	var min_cell: Vector2i = cells[0]
+	var max_cell: Vector2i = cells[0]
+	for cell: Vector2i in cells:
+		min_cell.x = mini(min_cell.x, cell.x)
+		min_cell.y = mini(min_cell.y, cell.y)
+		max_cell.x = maxi(max_cell.x, cell.x)
+		max_cell.y = maxi(max_cell.y, cell.y)
+	var center_cell: Vector2 = (Vector2(min_cell) + Vector2(max_cell)) * 0.5
+	camera.global_position = Vector2(
+		(center_cell.x + 0.5) * CELL_SIZE, (center_cell.y + 0.5) * CELL_SIZE)
+	_clamp_position()
+
+
 ## 当前视口能看到的世界矩形（供 HUD/测试判断可见性）。
 func visible_world_rect() -> Rect2:
 	if camera == null:
