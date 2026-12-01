@@ -8,6 +8,8 @@ extends Control
 signal busy_changed(busy: bool)
 signal advance_requested()
 signal skip_requested()
+## 对话期间非左键的鼠标事件（右键拖动/滚轮）：转给相机，不影响对话推进
+signal camera_input(event: InputEvent)
 
 const CHAT_TEXTURE: String = "res://assets/ui/button/chat_frame.png"
 const HINTS_TEXTURE: String = "res://assets/ui/button/hints.png"
@@ -299,6 +301,25 @@ func _on_chat_gui_input(event: InputEvent) -> void:
 		advance()
 
 
+## 对话期间全局接管左键：在 GUI 分发之前吃掉，地图/HUD 都收不到；
+## 只处理左键，右键/中键/滚轮的拖动和缩放完全不碰。
+func _input(event: InputEvent) -> void:
+	if not _busy:
+		return
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
+			camera_input.emit(event)
+			return
+		# 右上 SKIP 仍要能点；其余任何左键都只推进对话
+		if _skip != null and _skip.visible and _skip.get_global_rect().has_point(mb.position):
+			return
+		get_viewport().set_input_as_handled()
+		advance()
+	elif event is InputEventMouseMotion:
+		camera_input.emit(event)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var key: int = (event as InputEventKey).keycode
@@ -306,8 +327,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			skip()
 		elif key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and _busy:
 			advance()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and _busy:
-		advance()
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if _busy and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			advance()
 
 
 ## 跳过当前这句/这一段（SKIP 按钮、Esc、测试都走这里）
@@ -325,4 +348,6 @@ func _set_busy(busy: bool) -> void:
 	if _busy == busy:
 		return
 	_busy = busy
+	# 根节点始终 IGNORE：左键由 _input 全局接管，右键/滚轮留给相机。
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	busy_changed.emit(busy)

@@ -26,6 +26,12 @@ var hediff_registry: HediffRegistry = null
 var undo: BattleUndoController = null
 ## 靶子瞄准：第一次左键只瞄准（不消耗 AP、不销毁靶子），第二次才开火
 var _aimed_target_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+## 已点按开火按钮、正在等玩家点靶子："main"/"secondary"；空 = 未举枪
+var _armed_slot: String = ""
+## 本轮玩家真正左键点过的单位（自动选中不算；靶场教学要求「先点阿廖莎」）
+var _clicked_unit_id: int = -1
+## 单向下报给剧本：已进入主/副武器目标选择（剧本只读，不反向依赖）
+var on_aim_armed: Callable = Callable()
 
 
 func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
@@ -108,6 +114,8 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 		ClickRouter.Pick.SELECT_UNIT:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
 			if selection.pick_unit(unit):
+				_armed_slot = ""
+				_clicked_unit_id = unit.unit_id
 				host._recompute_move_range(unit)
 				var hint: String = "选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()]
 				if scenario.side_weapon_of(unit.unit_id) != null:
@@ -175,7 +183,12 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				host._clear_selection()
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
-				_interact_target(cell, secondary)
+				if not _armed_slot.is_empty():
+					var slot: String = _armed_slot
+					_armed_slot = ""
+					try_target_shot(cell, slot == "secondary")
+				else:
+					_interact_target(cell, secondary)
 			else:
 				Reject.warn("交互", "未知的可交互对象：%s" % result.interactable, str(cell))
 				host._clear_selection()
@@ -214,7 +227,14 @@ var on_reloaded: Callable = Callable()
 
 ## 确认开火：先过一遍预判（不合法就只报原因、不提交），再构造 AttackAction 交给玩家来源。
 ## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
+## 新回合开始：自动选中不算「玩家点过」，必须重新点一次阿廖莎。
+func reset_clicked_actor() -> void:
+	_clicked_unit_id = -1
+	_armed_slot = ""
+
+
 func request_end_turn() -> void:
+	_armed_slot = ""
 	_clear_target_aim()
 	if session == null or session.is_over():
 		Reject.warn("结束回合", "战斗已结束或会话不存在")
@@ -272,12 +292,18 @@ func on_skill_pressed(id: StringName) -> void:
 				session.rng, scenario.lookup(), session.register_reaction, session.event_sink(),
 				scenario.reaction_registry()))
 		SkillCatalog.MAIN_FIRE:
-			try_attack_selected(scenario.main_weapon_of(actor.unit_id))
+			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
+				try_attack_selected(scenario.main_weapon_of(actor.unit_id))
+			else:
+				_arm_for_targets(actor, "main")
 		SkillCatalog.MELEE_FIRE:
 			try_attack_selected(melee_weapon_of(actor))
 		SkillCatalog.SUB_FIRE:
 			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
-			try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
+			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
+				try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
+			else:
+				_arm_for_targets(actor, "secondary")
 		SkillCatalog.CROUCH:
 			do_skill_action(SkillCommit.build_crouch(
 				actor, scenario.main_weapon_of(actor.unit_id), hediff_registry, session.event_sink()))
@@ -700,6 +726,21 @@ func _interact_target(cell: Vector2i, secondary: bool = false) -> void:
 	hud.set_hud("已瞄准靶心，再点一次开火")
 
 
+## 点按主/副武器开火按钮且当前没有选中敌人：进入靶子目标选择。
+## 必须「先点选阿廖莎，再点开火按钮」；否则明确拒绝，不静默。
+func _arm_for_targets(actor: UnitState, slot: String) -> void:
+	if selection.selected_unit_id != actor.unit_id or _clicked_unit_id != actor.unit_id:
+		Reject.warn("靶场", "还未点选当前单位", "selected=%d clicked=%d actor=%d" % [
+			selection.selected_unit_id, _clicked_unit_id, actor.unit_id])
+		hud.set_hud("先点选阿廖莎，再点%s武器开火" % ("副" if slot == "secondary" else "主"))
+		return
+	_armed_slot = slot
+	_clear_target_aim()
+	hud.set_hud("已进入目标选择：点击靶子开火")
+	if on_aim_armed.is_valid():
+		on_aim_armed.call(actor.unit_id, slot)
+
+
 func _clear_target_aim() -> void:
 	if _aimed_target_cell == BoardInteraction.OUT_OF_BOUNDS:
 		return
@@ -731,6 +772,7 @@ func _present_target_shot(cell: Vector2i) -> void:
 
 
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+	_armed_slot = ""
 	_clear_target_aim()
 	await _present_target_shot(cell)
 	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）

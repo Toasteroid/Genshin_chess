@@ -10,13 +10,13 @@ extends RefCounted
 
 const TRIGGERS: Array[String] = [
 	"chapter_start", "time", "cell_reached", "interact", "press_key", "wave_cleared",
-	"kill_count", "targets_remaining", "flag", "weapon_fired", "ap_spent_at_least", "level_start",
+	"kill_count", "targets_remaining", "flag", "weapon_fired", "aim_armed", "ap_spent_at_least", "level_start",
 	"moved", "reloaded",
 ]
 const ACTIONS: Array[String] = [
 	"say", "narrate", "objective_set", "objective_clear", "wait", "camera", "move_unit",
 	"spawn_unit", "remove_unit", "set_background", "scene_change", "gate", "bgm", "sfx",
-	"chapter_done", "level_clear", "battle_start", "enemies_leave",
+	"chapter_done", "level_clear", "battle_start", "enemies_leave", "remove_targets",
 	# 内部动作：重试本章 / 本章被跳过时由 runner 发出，场景据此回滚本章副作用（AGENTS §8.3 状态所有权）
 	"chapter_restart",
 ]

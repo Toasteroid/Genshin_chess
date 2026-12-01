@@ -52,6 +52,11 @@ func weapon_fired(_unit_id: int, _slot: String) -> bool:
 	return false
 
 
+## 玩家是否已「点选该单位 → 点按开火按钮」进入目标选择（靶场教学用）。
+func aim_armed(_unit_id: int, _slot: String) -> bool:
+	return false
+
+
 ## 本章内最近一次移动消耗的 AP（0 = 还没移动；moved 触发用）。
 func moved_ap(_unit_id: int) -> int:
 	return 0

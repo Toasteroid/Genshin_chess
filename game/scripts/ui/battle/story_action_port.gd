@@ -110,6 +110,21 @@ func focus_cells(cells: Array) -> Dictionary:
 	return focus_cell(Vector2i(total.x / cells.size(), total.y / cells.size()))
 
 
+## 移除指定靶子（章节切换时清理教学用靶；已打掉的格子自动跳过）
+func remove_targets(cells: Array) -> Dictionary:
+	if scenario == null or scenario.targets == null:
+		return {"ok": false, "reason": "targets 为空"}
+	var removed: int = 0
+	for raw: Variant in cells:
+		if not (raw is Array) or (raw as Array).size() != 2:
+			continue
+		var cell: Vector2i = Vector2i(int((raw as Array)[0]), int((raw as Array)[1]))
+		if scenario.targets.has(cell):
+			scenario.targets.damage(cell, 999)
+			removed += 1
+	return {"ok": true, "reason": "", "removed": removed}
+
+
 ## 演出：让场上所有敌人撤场（不是战死，不计击杀）
 func remove_enemies() -> Dictionary:
 	if scenario == null:

@@ -162,6 +162,7 @@ func _build_handlers() -> void:
 		"remove_unit": _act_remove_unit,
 		"camera": _act_camera,
 		"enemies_leave": _act_enemies_leave,
+		"remove_targets": _act_remove_targets,
 		"scene_change": _act_scene_change,
 		"bgm": _act_bgm,
 	}
@@ -189,6 +190,13 @@ func _act_narrate(action: Dictionary) -> void:
 
 func _act_objective_set(action: Dictionary) -> void:
 	view.show_objective(str(action.get("text", "")))
+
+
+func _act_remove_targets(action: Dictionary) -> void:
+	if port == null:
+		push_error("BattleStoryHost: remove_targets 缺少执行端口")
+		return
+	port.remove_targets(action.get("cells", []) as Array)
 
 
 func _act_objective_clear(_action: Dictionary) -> void:

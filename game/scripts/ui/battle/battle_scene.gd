@@ -370,6 +370,7 @@ func _ready() -> void:
 		player_source, board, hud, hediff_registry, undo)
 	# 开火槽位上报（剧本 weapon_fired 用）：单向下报，意图层不认识剧本
 	intents.on_shot_fired = Callable(self, "_on_shot_fired")
+	intents.on_aim_armed = Callable(self, "_on_aim_armed")
 	intents.on_moved = Callable(self, "_on_moved")
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
@@ -386,8 +387,6 @@ func _ready() -> void:
 	else:
 		push_warning("BattleScene: 相机装配失败 %s" % str(camera_controller.errors))
 	# 剧本端口现在可以拿到单位视图与相机了（此前建端口时它们还不存在）
-	if story_port != null:
-		story_port.bind_views(unit_views, camera_controller)
 
 	# ⑧ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
 	if auto_advance:
@@ -404,6 +403,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# 剧本对话进行中：先吃掉输入（推进/跳过由 StoryView 处理），不让玩家点棋盘
 	if story_host != null and story_host.blocks_input():
+		# 对话期间左键一律推进对话；右键拖动/滚轮仍交给相机
+		if event is InputEventMouseButton:
+			var mb: InputEventMouseButton = event as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and story_view != null:
+				story_view.advance()
+				get_viewport().set_input_as_handled()
+				return
+		if camera_controller != null and camera_controller.handle_input(event):
+			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_F:
 		if story_host != null:
@@ -439,6 +447,8 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 		_story_flow_gate = false
 	else:
 		story_host.finished.connect(_on_story_finished)
+		if story_host.view != null:
+			story_host.view.camera_input.connect(_on_story_camera_input)
 
 
 ## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
@@ -538,6 +548,18 @@ func _play_events() -> void: await presenter.play_events()
 func _present_player_shot(target: UnitState, preview: AttackPreview = null) -> void: await presenter.present_player_shot(target, preview)
 
 
+## 点选单位后按过主/副武器开火：告诉剧本「已进入目标选择」（只上报，不反向驱动 UI）。
+func _on_aim_armed(unit_id: int, slot: String) -> void:
+	if story_adapter != null:
+		story_adapter.note_aim_armed(unit_id, slot)
+
+
+## 对话期间 StoryView 把右键/滚轮转给相机；只消费相机真正处理了的事件。
+func _on_story_camera_input(event: InputEvent) -> void:
+	if camera_controller != null and camera_controller.handle_input(event):
+		get_viewport().set_input_as_handled()
+
+
 func _present_enemy_shot() -> void: await presenter.present_enemy_shot()
 
 
@@ -558,6 +580,8 @@ func _frame_initial_camera() -> void:
 
 
 func _begin_player_turn(actor: UnitState) -> void:
+	if intents != null:
+		intents.reset_clicked_actor()
 	presenter.begin_player_turn(actor)
 	if camera_controller != null and grid != null:
 		if not _first_player_turn_started:

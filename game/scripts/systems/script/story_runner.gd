@@ -199,6 +199,8 @@ func _wait_satisfied() -> bool:
 			return world.flag(str(_waiting.get("name", "")))
 		"weapon_fired":
 			return world.weapon_fired(int(_waiting.get("unit", 0)), str(_waiting.get("slot", "main")))
+		"aim_armed":
+			return world.aim_armed(int(_waiting.get("unit", 0)), str(_waiting.get("slot", "main")))
 		"ap_spent_at_least":
 			return world.ap_spent(int(_waiting.get("unit", 0))) >= int(_waiting.get("ap", 1))
 		"moved":

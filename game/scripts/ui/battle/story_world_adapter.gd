@@ -14,6 +14,8 @@ var wave_director: WaveDirector = null
 var _flags: Dictionary = {}
 var _interacts: Dictionary = {}
 var _weapons: Dictionary = {}
+## "unit|slot" -> true：点选单位后按过主/副武器开火按钮（进入目标选择）
+var _aims: Dictionary = {}
 var _moved: Dictionary = {}
 var _reloaded: Dictionary = {}
 var _dialogue_busy: bool = false
@@ -40,6 +42,7 @@ func reset_chapter() -> void:
 	_flags.clear()
 	_interacts.clear()
 	_weapons.clear()
+	_aims.clear()
 	_moved.clear()
 	_reloaded.clear()
 	_seconds = 0.0
@@ -53,6 +56,10 @@ func note_interact(unit_id: int, target: String, key: String = "F") -> void:
 
 func note_weapon_fired(unit_id: int, slot: String) -> void:
 	_weapons["%d|%s" % [unit_id, slot]] = true
+
+
+func note_aim_armed(unit_id: int, slot: String) -> void:
+	_aims["%d|%s" % [unit_id, slot]] = true
 
 
 func set_dialogue_busy(busy: bool) -> void:
@@ -123,6 +130,10 @@ func ap_spent(unit_id: int) -> int:
 
 func weapon_fired(unit_id: int, slot: String) -> bool:
 	return bool(_weapons.get("%d|%s" % [unit_id, slot], false))
+
+
+func aim_armed(unit_id: int, slot: String) -> bool:
+	return bool(_aims.get("%d|%s" % [unit_id, slot], false))
 
 
 func flag(name: String) -> bool:

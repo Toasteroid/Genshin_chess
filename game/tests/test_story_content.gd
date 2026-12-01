@@ -34,8 +34,12 @@ func _initialize() -> void:
 
 	# 教学二：补全的台词 + 先主武器后副武器
 	_check("教学二含手枪台词", _has_text(t2, "say", "手枪，小小的，也能打中吗"))
-	_check("教学二含继续选中靶子", _has_text(t2, "say", "继续选中靶子"))
+	_check("教学二含再来一次", _has_text(t2, "say", "再来一次"))
 	_check("教学二含「好厉害小小」", _has_text(t2, "say", "好厉害！这么小小的"))
+	_check("教学二先要求主武器瞄准", _has_wait_type(t2, "aim_armed", "main"))
+	_check("教学二再要求副武器瞄准", _has_wait_type(t2, "aim_armed", "secondary"))
+	_check("教学二恰好两次开火（实际 %d）" % _count_wait(t2, "weapon_fired"),
+		_count_wait(t2, "weapon_fired") == 2)
 	var main_at: int = _wait_index(t2, "weapon_fired", "main")
 	var second_at: int = _wait_index(t2, "weapon_fired", "secondary")
 	_check("教学二先主武器后副武器（%d < %d）" % [main_at, second_at], main_at >= 0 and second_at > main_at)
@@ -66,6 +70,19 @@ func _has_text(steps: Array, op: String, needle: String) -> bool:
 		if str(step.get("op", "")) == op and str(step.get("text", "")).contains(needle):
 			return true
 	return false
+
+
+func _has_wait_type(steps: Array, kind: String, slot: String) -> bool:
+	return _wait_index(steps, kind, slot) >= 0
+
+
+func _count_wait(steps: Array, kind: String) -> int:
+	var n: int = 0
+	for step: Dictionary in steps:
+		var wait: Dictionary = step.get("wait", {}) as Dictionary
+		if str(wait.get("type", "")) == kind:
+			n += 1
+	return n
 
 
 func _wait_index(steps: Array, kind: String, slot: String) -> int:
