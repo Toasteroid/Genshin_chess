@@ -23,7 +23,7 @@ func _run() -> void:
 	var view: StoryView = scene.story_view
 	_check("开场对话进行中", view != null and view.is_busy())
 	_check("对话时技能栏隐藏", scene.hud.skill_panel != null and not scene.hud.skill_panel.visible)
-	_check("右上角头像锚点", scene.hero_portrait != null and scene.hero_portrait.anchor_left == 1.0)
+	_check("左上角头像位置", scene.hero_portrait != null and scene.hero_portrait.position.x == 12.0)
 	_check("当前主控头像已加载", scene.hero_portrait != null and scene.hero_portrait.has_portrait())
 	var hint: Control = scene.get_node_or_null("BattleHUD/SkillBar/Hint") as Control
 	_check("技能栏左上角小字已隐藏", hint != null and not hint.visible)

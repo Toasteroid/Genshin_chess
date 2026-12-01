@@ -160,14 +160,14 @@ func _test_fairy_village_flow_start() -> void:
 	var bar: BattleWaveBar = scene.hud.wave_bar if scene.hud != null else null
 	_check("场景里有波次 HUD", bar != null)
 	if bar != null:
-		_check("HUD 显示第 1 / 3 波（实际「%s」）" % bar.text(), bar.text() == "第 1 / 3 波")
+		_check("HUD 显示第 1 波（实际「%s」）" % bar.text(), bar.text() == "第 1 波，共 3 波")
 		_check("HUD 显示本波 %d 人 / 全场 %d 人（实际「%s」）" % [w1, w1, bar.sub_text()],
 			("本波 %d 人" % w1) in bar.sub_text() and ("全场 %d 人" % w1) in bar.sub_text())
 
 	# ---- 三波闭环：全灭 → 下一波 → 全灭 → 第三波 → 全灭 → 胜利 ----
 	var wave_expect: Array = [
-		[2, int(wave_counts.get(2, 0)), "第 2 / 3 波"],
-		[3, int(wave_counts.get(3, 0)), "第 3 / 3 波"],
+		[2, int(wave_counts.get(2, 0)), "第 2 波，共 3 波"],
+		[3, int(wave_counts.get(3, 0)), "第 3 波，共 3 波"],
 	]
 	for step: Array in wave_expect:
 		_kill_enemies(scene)

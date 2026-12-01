@@ -26,7 +26,7 @@ func _initialize() -> void:
 ## 用户 2026-11-22：全部倒地后界面看不到 victory / defeat。胜负横幅必须**常亮不淡出**。
 func _test_result(banner: BattleTurnBanner) -> void:
 	banner.show_result("victory")
-	_check("胜利横幅文案（实际 %s）" % banner.text(), banner.text().contains("VICTORY"))
+	_check("胜利横幅文案（实际 %s）" % banner.text(), banner.text().contains("胜利"))
 	_check("胜利横幅显示中", banner.is_showing())
 	# 时间推很久也不许淡出、不许自己消失
 	for _i: int in 1200:
@@ -35,7 +35,7 @@ func _test_result(banner: BattleTurnBanner) -> void:
 		banner.is_showing() and banner.alpha() > 0.99)
 
 	banner.show_result("defeat")
-	_check("失败横幅文案（实际 %s）" % banner.text(), banner.text().contains("DEFEAT"))
+	_check("失败横幅文案（实际 %s）" % banner.text(), banner.text().contains("失败"))
 	for _i: int in 1200:
 		banner.tick(0.016)
 	_check("20 秒后失败横幅仍常亮（alpha=%s）" % banner.alpha(),
@@ -65,10 +65,10 @@ func _test_round(banner: BattleTurnBanner) -> void:
 func _test_turn(banner: BattleTurnBanner) -> void:
 	banner.show_turn("Linnea", UnitState.Side.PLAYER)
 	_check("我方回合横幅（实际 %s）" % banner.text(),
-		banner.text() == "我方 · Linnea 的回合")
+		banner.text() == "我方：Linnea 的回合")
 	banner.show_turn("Vesna", UnitState.Side.ENEMY)
 	_check("敌方回合横幅（实际 %s）" % banner.text(),
-		banner.text() == "敌方 · Vesna 的回合")
+		banner.text() == "敌方：Vesna 的回合")
 
 
 func _test_timeline(banner: BattleTurnBanner) -> void:

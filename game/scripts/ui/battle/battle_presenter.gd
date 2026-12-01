@@ -138,8 +138,8 @@ func begin_player_turn(actor: UnitState) -> void:
 	if actor.has_combo_shot():
 		# 这是「回合看起来没结束」的唯一原因：AP 已耗尽，但还欠一次 0 AP 连击（R-10）。
 		# 必须把两个选项都说出来，否则玩家以为是卡死（用户 2026-11-24 第三次报）。
-		combo_hint = "｜AP 已耗尽，但还有一次连击机会：点敌人再打一发（0 AP）；或点「结束回合」放弃"
-	host._set_hud("我方 u%d 的回合（AP %d，速度 %d）｜左键走/点敌人开火，右键或 Esc 结束回合%s" % [
+		combo_hint = "AP 已耗尽，但还有一次连击机会：点敌人再打一发（0 AP）；或点「结束回合」放弃"
+	host._set_hud("我方 u%d 的回合，AP %d，速度 %d%s" % [
 		actor.unit_id, actor.get_ap(),
 		actor.attributes.get_final_int(AttributeSet.SPEED), combo_hint])
 	host._sync_view()

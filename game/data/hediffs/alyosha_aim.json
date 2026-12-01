@@ -1,6 +1,6 @@
 {
   "id": "alyosha_aim",
-  "name": "精确瞄准·I",
+  "name": "精确瞄准 I",
   "max_stacks": 1,
   "duration_turns": 3,
   "flat_per_stack": {
@@ -9,5 +9,5 @@
   "cleared_by_crouch": false,
   "grants_crouch": false,
   "is_debuff": false,
-  "_comment": "阿廖莎·精确瞄准·I：远程命中率最终提升 30%，持续自身三回合。"
+  "_comment": "阿廖莎·精确瞄准 I：远程命中率最终提升 30%，持续自身三回合。"
 }

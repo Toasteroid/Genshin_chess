@@ -168,7 +168,7 @@ func weapon_text() -> String:
 		return "未知武器"
 	var range_text: String = "近战 %d 格" % weapon_max_range if weapon_is_melee \
 		else "%d 格" % weapon_max_range
-	return "%s｜%s" % [weapon_name, range_text]
+	return "%s，%s" % [weapon_name, range_text]
 
 
 ## UI-11：把「这个数字是怎么来的」逐项写出来。**只读**，不参与任何计算。
@@ -216,8 +216,8 @@ func describe() -> PackedStringArray:
 	var peek_note: String = ""
 	if used_peek:
 		peek_note = "（探身至 (%d,%d)）" % [judgement_cell.x, judgement_cell.y]
-	lines.append("距离 %d 格｜命中 %.0f%%｜发数 %d%s｜%s" % [
+	lines.append("距离 %d 格，命中 %.0f%%，发数 %d%s，%s" % [
 		distance, hit_chance * 100.0, shots, peek_note, weapon_text()])
-	lines.append("每发伤害 %.1f｜护甲 %.1f｜总闪避 %.0f%%" % [damage_per_hit, armor_snapshot, evasion * 100.0])
+	lines.append("每发伤害 %.1f，护甲 %.1f，总闪避 %.0f%%" % [damage_per_hit, armor_snapshot, evasion * 100.0])
 	lines.append("期望伤害 %.1f" % expected_damage)
 	return lines

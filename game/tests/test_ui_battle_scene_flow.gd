@@ -173,13 +173,13 @@ func _test_battle_over_banner(scene) -> void:
 	scene._advance_until_player_turn()
 	_check("会话进入结束态", scene.session.is_over())
 	_check("横幅常驻显示失败（实际：%s）" % scene.turn_banner.text(),
-		scene.turn_banner.is_showing() and scene.turn_banner.text().contains("DEFEAT"))
+		scene.turn_banner.is_showing() and scene.turn_banner.text().contains("失败"))
 	_check("HUD 也写了结果（实际：%s）" % scene.hud_label.text.split("\n")[0],
 		scene.hud_label.text.contains("战斗结束"))
 	# 反例：结束后再点棋盘，不许把结果文案覆盖掉，也不许把横幅顶掉
 	scene._on_click(Vector2i(3, 3))
 	_check("结束后点击被忽略（横幅仍在）",
-		scene.turn_banner.text().contains("DEFEAT"))
+		scene.turn_banner.text().contains("失败"))
 	_check("结束后点击被忽略（HUD 仍是结果）",
 		scene.hud_label.text.contains("战斗结束"))
 	# 反例：时间推 10 秒，横幅必须仍然可见（常亮不淡出）

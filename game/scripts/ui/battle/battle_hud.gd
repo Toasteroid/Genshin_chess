@@ -78,17 +78,12 @@ func _build_top_bar() -> void:
 	# 大地图正式副本 5.1：上方任务栏透明，只在头像/双条所在处显示内容
 	_clear_panel_background(top_bar)
 	var avatar_side: float = AVATAR_SIDE
-	# 用户口径：当前主控头像放右上角，放在波次条上方；左上角保留双条
+	# 用户口径：当前主控头像在左上角（之前缺的是头像图，不是位置）
 	hero_portrait = HeroPortrait.new()
 	hero_portrait.name = "HeroPortrait"
-	hero_portrait.custom_minimum_size = Vector2(112.0, 112.0)
-	hero_portrait.anchor_left = 1.0
-	hero_portrait.anchor_right = 1.0
-	hero_portrait.offset_left = -124.0
-	hero_portrait.offset_right = -12.0
-	hero_portrait.offset_top = 12.0
-	hero_portrait.offset_bottom = 124.0
-	hero_portrait.size = Vector2(112.0, 112.0)
+	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
+	hero_portrait.position = Vector2(12.0, 12.0)
+	hero_portrait.size = Vector2(avatar_side, avatar_side)
 
 	vitals_bars = VitalsBars.new()
 	vitals_bars.name = "VitalsBars"
@@ -102,7 +97,8 @@ func _build_top_bar() -> void:
 	# 顶部那一行提示文字挪到头像右侧，避免和头像重叠
 	var hint: Control = host.get_node_or_null(^"BattleHUD/TopBar/Hint") as Control
 	if hint != null:
-		hint.offset_left = 12.0 + avatar_side + VITALS_WIDTH + 8.0
+		# 用户口径：删掉顶部与玩法无关的小白字
+		hint.visible = false
 
 
 ## 回合/阶段横幅：全屏一层 Control（不吃鼠标），居中偏上画一条带子。

@@ -42,13 +42,13 @@ func set_info(p_current: int, p_total: int, p_in_wave: int, p_total_alive: int) 
 func text() -> String:
 	if total_waves <= 0:
 		return ""
-	return "第 %d / %d 波" % [current_wave, total_waves]
+	return "第 %d 波，共 %d 波" % [current_wave, total_waves]
 
 
 func sub_text() -> String:
 	if total_waves <= 0:
 		return ""
-	return "本波 %d 人 · 全场 %d 人" % [in_wave, total_alive]
+	return "本波 %d 人，全场 %d 人" % [in_wave, total_alive]
 
 
 func lines() -> Array[String]:

@@ -48,7 +48,7 @@ func show_round(round_number: int) -> void:
 ## 某个单位的回合开始。`side` 用 UnitState.Side。
 func show_turn(unit_name: String, side: int) -> void:
 	var side_text: String = "我方" if side == UnitState.Side.PLAYER else "敌方"
-	_show("%s · %s 的回合" % [side_text, unit_name], FONT_SIZE_TURN, false)
+	_show("%s：%s 的回合" % [side_text, unit_name], FONT_SIZE_TURN, false)
 
 
 ## 战斗结束：常驻显示结果，不淡出（玩家必须看得见 victory / defeat）。
@@ -57,7 +57,7 @@ func show_result(over_text: String) -> void:
 	_persist = true
 	_result_band = true
 	_result_color = RESULT_COLOR_VICTORY if victory else RESULT_COLOR_DEFEAT
-	_show("胜利 · VICTORY" if victory else "失败 · DEFEAT", FONT_SIZE_RESULT, true)
+	_show("胜利" if victory else "失败", FONT_SIZE_RESULT, true)
 
 
 ## 收起胜负横幅（下一场战斗 / 测试复位用）。

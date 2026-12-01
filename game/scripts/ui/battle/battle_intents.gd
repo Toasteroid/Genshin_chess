@@ -107,7 +107,7 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				host._recompute_move_range(unit)
 				var hint: String = "选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()]
 				if scenario.side_weapon_of(unit.unit_id) != null:
-					hint += "｜Shift+点击 = 副武器（1 AP，不结束回合）"
+					hint += "，Shift+点击 = 副武器（1 AP，不结束回合）"
 				hud.set_hud(hint)
 			host._sync_view()
 		ClickRouter.Pick.TARGET_ENEMY:
@@ -193,7 +193,7 @@ func show_attack_preview(enemy: UnitState) -> void:
 	board.set_peek_arrow(preview)
 	var lines: PackedStringArray = preview.describe()
 	var head: String = lines[0] if lines.size() > 0 else "-"
-	hud.set_hud("目标 u%d｜%s" % [enemy.unit_id, head])
+	hud.set_hud("目标 u%d，%s" % [enemy.unit_id, head])
 	print("[Innertest] 预判 u%d -> u%d：%s" % [actor.unit_id, enemy.unit_id, ", ".join(lines)])
 
 

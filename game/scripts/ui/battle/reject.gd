@@ -20,7 +20,7 @@ static var _log: Array[String] = []
 static func warn(scope: String, reason: String, detail: String = "") -> void:
 	var line: String = "[拒绝] %s：%s" % [scope, reason]
 	if not detail.is_empty():
-		line += " | " + detail
+		line += "：" + detail
 	push_warning(line)
 	print(line)
 	_log.append(line)

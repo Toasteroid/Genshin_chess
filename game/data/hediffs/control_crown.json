@@ -1,6 +1,6 @@
 {
   "id": "control_crown",
-  "name": "加冕·易伤",
+  "name": "加冕易伤",
   "max_stacks": 3,
   "duration_turns": 999,
   "flat_per_stack": {
