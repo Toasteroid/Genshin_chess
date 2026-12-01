@@ -118,6 +118,24 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 	await _tween.finished
 
 
+## 开火前把小人转向目标（只改表现朝向，不改逻辑）。
+## 8 方向交给 advance_facing 归纳成 east/west/south/north；斜向允许取邻近主轴。
+func face_toward_world(world: Vector2) -> void:
+	if _pawn == null:
+		return
+	var before: String = _pawn.facing()
+	var mirrored_before: bool = _pawn.is_mirrored()
+	_pawn.advance_facing(world - position)
+	if _pawn.facing() != before or _pawn.is_mirrored() != mirrored_before:
+		queue_redraw()
+
+
+func facing() -> String:
+	if _pawn == null:
+		return "south"
+	return "west" if _pawn.is_mirrored() else _pawn.facing()
+
+
 ## 位移终点（仍在补间时 = 终点，而不是当前位置）。
 func target_position() -> Vector2:
 	return _target

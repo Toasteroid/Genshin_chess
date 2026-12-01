@@ -334,6 +334,10 @@ func armor_id() -> String:
 	return _armor_id
 
 
+func gear_id() -> String:
+	return _gear_id
+
+
 func get_armor_pierced() -> float:
 	return _armor_pierced
 
@@ -453,6 +457,11 @@ func grant_skill(skill_id: StringName, grant: Dictionary) -> void:
 
 func skill_grants() -> Dictionary:
 	return _skill_uses
+
+
+## 卸下装备时撤销它授予的技能（换小道具用；不碰其它来源的技能）。
+func revoke_skill(skill_id: StringName) -> void:
+	_skill_uses.erase(skill_id)
 
 
 ## 剩余次数；-1 表示这个技能没被授予 / 无限次。

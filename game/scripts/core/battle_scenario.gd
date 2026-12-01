@@ -200,6 +200,43 @@ func _apply_equipment(unit: UnitState, armor_id: String, gear_id: String) -> voi
 			unit.grant_skill(StringName(str(grant.get("skill", ""))), grant)
 
 
+## 选人界面覆盖某 config 的四件套（只作用于该 config 的我方单位）。
+func apply_player_loadout(config_id: String, main_id: String, side_id: String,
+		armor_id: String, gear_id: String) -> int:
+	if config_id.is_empty():
+		return 0
+	var applied: int = 0
+	for unit: UnitState in units:
+		if unit.config_id != config_id or unit.side != UnitState.Side.PLAYER:
+			continue
+		var old_armor: String = unit.armor_id()
+		if not old_armor.is_empty() and old_armor != armor_id:
+			unit.attributes.remove_modifier(old_armor)
+		var old_gear: String = unit.gear_id()
+		if not old_gear.is_empty() and old_gear != gear_id and _equipment != null:
+			var old_grant: Dictionary = _equipment.grants(old_gear)
+			if not old_grant.is_empty():
+				unit.revoke_skill(StringName(str(old_grant.get("skill", ""))))
+		unit.assign_equipment(main_id, side_id, armor_id, gear_id)
+		_apply_equipment(unit, armor_id, gear_id)
+		if not main_id.is_empty():
+			var main_state: WeaponState = _make_weapon(main_id, unit.unit_id)
+			if main_state != null:
+				_main_weapons[unit.unit_id] = main_state
+				if main_state.definition != null and not main_state.definition.sprite.is_empty():
+					unit.set_pawn_weapon(main_state.definition.sprite)
+		else:
+			_main_weapons.erase(unit.unit_id)
+		if not side_id.is_empty():
+			var side_state: WeaponState = _make_weapon(side_id, unit.unit_id)
+			if side_state != null:
+				_side_weapons[unit.unit_id] = side_state
+		else:
+			_side_weapons.erase(unit.unit_id)
+		applied += 1
+	return applied
+
+
 ## 装备注册表（供 UI 查技能图标/文案；装配后可用）。
 func equipment_registry() -> EquipmentRegistry:
 	return _equipment

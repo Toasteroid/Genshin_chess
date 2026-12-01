@@ -172,10 +172,10 @@ func _draw() -> void:
 	var cell_size: float = float(BoardInteraction.CELL_SIZE)
 	for group: Array in RangeOutline.components(_one_ap):
 		RangeOutline.draw_region(self, group, ONE_AP_LINE, cell_size,
-			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
+			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
 	for group: Array in RangeOutline.components(_all_ap):
 		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
-			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
+			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
 		# 与移动范围完全同一套描边参数，只换颜色：不会把相邻格子的靶子盖住
 		for group: Array in RangeOutline.components([_destination]):

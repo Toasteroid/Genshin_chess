@@ -71,6 +71,8 @@ var _last_chapter: String = ""
 var _retry_layer: CanvasLayer = null
 var _retry_button: Button = null
 var _level_meta: Dictionary = {}
+## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
+var _pending_party: Array = []
 ## 进入地图的第一次我方回合：镜头同时框住我方全部单位；之后恢复正常跟随
 var _initial_camera_framed: bool = false
 var _first_player_turn_started: bool = false
@@ -213,7 +215,8 @@ func _ready() -> void:
 		var request: Dictionary = BattleRequestClass.take()
 		level_id = str(request.get("level_id", ""))
 		map_path = str(request.get("map_path", ""))
-		print("[战斗] 选人请求：关卡 %s 地图 %s 队伍 %d 人" % [level_id, map_path, (request.get("party", []) as Array).size()])
+		_pending_party = (request.get("party", []) as Array).duplicate(true)
+		print("[战斗] 选人请求：关卡 %s 地图 %s 队伍 %d 人" % [level_id, map_path, _pending_party.size()])
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
 	props_wall = _bind("PropsWall", props_wall_path, missing) as TileMapLayer
@@ -278,6 +281,16 @@ func _ready() -> void:
 		push_error("BattleScene: 部队装配失败 %s" % str(scenario.errors if scenario != null else "null"))
 		return
 	scenario.hediff_lookup = Callable(hediff_registry, "get_definition")
+	# 选人界面的主/副/护甲/小道具覆盖（关卡默认只提供基础）
+	for member: Dictionary in _pending_party:
+		var applied: int = scenario.apply_player_loadout(
+			str(member.get("config", "")),
+			str(member.get("main_weapon", "")),
+			str(member.get("side_weapon", "")),
+			str(member.get("armor", "")),
+			str(member.get("gear", "")))
+		if applied == 0:
+			push_warning("BattleScene: 选人 loadout 没找到现场单位 %s" % str(member.get("config", "")))
 	if not scenario.adopt_grid(grid):
 		push_error("BattleScene: 出生格不合法 %s" % str(scenario.errors))
 		return
@@ -674,7 +687,7 @@ func _muzzle_pos_of(unit_id: int) -> Vector2: return unit_views.muzzle_pos(unit_
 func _refresh_info_panel() -> void: hud.refresh_info_panel()
 
 
-func _refresh_top_bar(actor: UnitState) -> void: hud.refresh_top_bar(actor)
+func _refresh_top_bar(actor: UnitState, slot: String = "main") -> void: hud.refresh_top_bar(actor, slot)
 
 
 ## 进入战斗流程：由 BattlePresenter.begin_player_turn 调用（第一个我方回合）。

@@ -62,6 +62,8 @@ func present_overwatch(event: BattleEvent) -> void:
 	var mover: UnitState = scenario.unit_by_id(event.other_id)
 	if shooter == null or mover == null:
 		return
+	if host.unit_views != null:
+		host.unit_views.face_toward_cell(shooter.unit_id, host._cell_of_unit(mover.unit_id))
 	# ① 先让移动者的视图走到触发格（否则准星会套在他出发的那一格上）
 	await host._sync_unit_positions()
 	host._log_step("overwatch_hold")
@@ -153,7 +155,7 @@ func present_player_shot(target: UnitState, preview: AttackPreview = null) -> vo
 ##
 ## 这些都发生在「行动已 submit、尚未 advance」之间，所以是真正的**开火前**。
 func present_enemy_shot() -> void:
-	if host.enemy_aim_seconds <= 0.0 or hud.fx == null or ai_source == null:
+	if ai_source == null:
 		return
 	var decision: AiDecision = ai_source.last_decision
 	if decision == null or decision.kind != AiDecision.Kind.ATTACK:
@@ -161,6 +163,11 @@ func present_enemy_shot() -> void:
 	var target_id: int = decision.target_unit_id
 	var attacker: UnitState = session.current_unit()
 	if attacker == null or target_id < 0:
+		return
+	# 敌方开火也先转向目标（与 pacing 无关；这是战斗表现的一部分）
+	if host.unit_views != null:
+		host.unit_views.face_toward_cell(attacker.unit_id, host._cell_of_unit(target_id))
+	if host.enemy_aim_seconds <= 0.0 or hud.fx == null:
 		return
 	# ① 准星：先让玩家看到「谁要被打了」
 	if not hud.fx.show_enemy_aim(host._world_pos_of(target_id)):

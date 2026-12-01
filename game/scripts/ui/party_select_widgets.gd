@@ -132,7 +132,8 @@ static func fill_detail(
 	builder,
 	config: String,
 	on_weapon_changed: Callable,
-	show_loadout: bool = true
+	show_loadout: bool = true,
+	loadout: Dictionary = {}
 ) -> void:
 	# 立即摘下并释放：queue_free 是延迟的，快速切换页签时旧面板还挂在树上会堆积、卡顿
 	for child: Node in container.get_children():
@@ -146,8 +147,9 @@ static func fill_detail(
 	container.add_child(header)
 	container.add_child(UiStyleClass.label(str(summary.get("name_en", "")), 12, UiStyleClass.TEXT_DIM))
 	container.add_child(_make_stats(summary))
+	var picked: Dictionary = loadout if not loadout.is_empty() else (summary.get("loadout", {}) as Dictionary)
 	if show_loadout and builder != null:
-		container.add_child(_make_weapon_row(builder, config, on_weapon_changed))
+		container.add_child(_make_loadout_rows(builder, config, picked, on_weapon_changed))
 	container.add_child(UiStyleClass.label("技能", 12, UiStyleClass.TEXT_DIM))
 	var skills: Array = summary.get("skills", []) as Array
 	if skills.is_empty():
@@ -156,6 +158,7 @@ static func fill_detail(
 		for skill: Dictionary in skills:
 			container.add_child(_make_skill_row(skill, accent))
 	if show_loadout:
+		container.add_child(_make_loadout_tabs(picked))
 		var cell: Vector2i = summary.get("cell", Vector2i.ZERO)
 		container.add_child(UiStyleClass.label("出生位置 %d, %d" % [cell.x, cell.y], 12, UiStyleClass.TEXT_DIM))
 		if builder != null and builder.auto_units.has(config):
@@ -213,6 +216,145 @@ static func _make_weapon_row(builder, config: String, on_weapon_changed: Callabl
 		on_weapon_changed.call(config, str(picker.get_item_metadata(selected_index))))
 	row.add_child(picker)
 	return row
+
+
+## 四个下拉框：主武器 / 副武器 / 护甲 / 小道具（后三者允许“无”）。
+static func _make_loadout_rows(builder, config: String, loadout: Dictionary, on_changed: Callable) -> Control:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	box.add_child(UiStyleClass.label("装备", 12, UiStyleClass.TEXT_DIM))
+	var specs: Array = [
+		["main", "主武器", weapon_ids()],
+		["side", "副武器", [""] + weapon_ids()],
+		["armor", "护甲", [""] + equipment_ids("armor")],
+		["gear", "小道具", [""] + equipment_ids("gear")],
+	]
+	for spec: Array in specs:
+		var slot: String = str(spec[0])
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var label: Label = UiStyleClass.label(str(spec[1]), 12, UiStyleClass.TEXT_DIM)
+		label.custom_minimum_size = Vector2(64, 0)
+		row.add_child(label)
+		var picker: OptionButton = OptionButton.new()
+		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style_picker(picker)
+		var ids: Array = spec[2] as Array
+		var selected_id: String = str(loadout.get(slot, ""))
+		var selected_index: int = 0
+		for index: int in ids.size():
+			var id: String = str(ids[index])
+			picker.add_item("无" if id.is_empty() else display_name_of(slot, id))
+			picker.set_item_metadata(index, id)
+			if id == selected_id:
+				selected_index = index
+		if ids.size() > 0:
+			picker.select(selected_index)
+		picker.item_selected.connect(func(index: int) -> void:
+			on_changed.call(config, slot, str(picker.get_item_metadata(index))))
+		row.add_child(picker)
+		box.add_child(row)
+	return box
+
+
+static func _make_loadout_tabs(loadout: Dictionary) -> Control:
+	var tabs: TabContainer = TabContainer.new()
+	tabs.custom_minimum_size = Vector2(0, 150)
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var specs: Array = [
+		["main", "主武器"],
+		["side", "副武器"],
+		["armor", "护甲"],
+		["gear", "小道具"],
+	]
+	for spec: Array in specs:
+		var slot: String = str(spec[0])
+		var panel: VBoxContainer = VBoxContainer.new()
+		panel.name = str(spec[1])
+		panel.add_theme_constant_override("separation", 4)
+		var id: String = str(loadout.get(slot, ""))
+		var text: String = "无" if id.is_empty() else (
+			weapon_info_text(id) if slot in ["main", "side"] else equipment_info_text(id))
+		var label: Label = UiStyleClass.label(text, 11, UiStyleClass.TEXT_DIM)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		panel.add_child(label)
+		tabs.add_child(panel)
+		tabs.set_tab_title(tabs.get_tab_count() - 1, str(spec[1]))
+	return tabs
+
+
+static func _style_picker(picker: OptionButton) -> void:
+	picker.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("0f1a24"), Color("3a4a5c"), 8, 10))
+	picker.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("122231"), UiStyleClass.ACCENT, 8, 10))
+	picker.add_theme_color_override("font_color", UiStyleClass.TEXT_MAIN)
+	picker.add_theme_stylebox_override("pressed", UiStyleClass.panel_style(Color("122231"), UiStyleClass.ACCENT, 8, 10))
+	picker.add_theme_stylebox_override("focus", UiStyleClass.panel_style(Color.TRANSPARENT, UiStyleClass.ACCENT, 8, 0))
+	picker.add_theme_stylebox_override("disabled", UiStyleClass.panel_style(Color("0f1a24"), Color("2a3a4a"), 8, 10))
+	var popup: PopupMenu = picker.get_popup()
+	var popup_theme: Theme = Theme.new()
+	popup_theme.set_stylebox("panel", "PopupMenu", UiStyleClass.panel_style(Color("101c28"), UiStyleClass.ACCENT, 10, 8))
+	popup_theme.set_color("font_color", "PopupMenu", UiStyleClass.TEXT_MAIN)
+	popup_theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	popup_theme.set_stylebox("hover", "PopupMenu", UiStyleClass.panel_style(Color("1b3350"), Color.TRANSPARENT, 8, 8))
+	popup.theme = popup_theme
+
+
+static func display_name_of(slot: String, id: String) -> String:
+	if slot in ["main", "side"]:
+		return weapon_display(id)
+	var data: Dictionary = _read_json("res://data/equipments/%s.json" % id)
+	return str(data.get("label", id))
+
+
+static func weapon_info_text(id: String) -> String:
+	var data: Dictionary = _read_json("res://data/weapons/%s.json" % id)
+	if data.is_empty():
+		return "（未找到武器 %s）" % id
+	var lines: PackedStringArray = []
+	lines.append("%s（%s）" % [str(data.get("name", id)), str(data.get("kind", ""))])
+	lines.append("伤害 %s    射程 %s    弹匣 %s    连发 %s" % [
+		str(data.get("attack", "-")), str(data.get("max_range", "-")),
+		str(data.get("ammo_cap", "-")), str(data.get("burst", "-"))])
+	if "def_pen" in data:
+		lines.append("穿甲 %.0f%%" % (float(data.get("def_pen", 0.0)) * 100.0))
+	return "\n".join(lines)
+
+
+static func equipment_info_text(id: String) -> String:
+	var data: Dictionary = _read_json("res://data/equipments/%s.json" % id)
+	if data.is_empty():
+		return "（未找到装备 %s）" % id
+	var lines: PackedStringArray = [str(data.get("label", id))]
+	for section: String in ["flat", "percent", "multiply"]:
+		var values: Dictionary = data.get(section, {}) as Dictionary
+		if not values.is_empty():
+			lines.append("%s：%s" % [section, str(values)])
+	var grants: Dictionary = data.get("grants", {}) as Dictionary
+	if not grants.is_empty():
+		lines.append("技能：%s    治疗 %s    次数 %s    消耗 %s AP" % [
+			str(grants.get("label", grants.get("skill", ""))),
+			str(grants.get("amount", "-")), str(grants.get("uses_per_battle", "-")),
+			str(grants.get("ap_cost", "-"))])
+	return "\n".join(lines)
+
+
+static func equipment_ids(slot: String) -> Array[String]:
+	var out: Array[String] = []
+	var index: Dictionary = _read_json("res://data/equipments/_index.json")
+	for raw: Variant in (index.get("ids", []) as Array):
+		var id: String = str(raw)
+		var data: Dictionary = _read_json("res://data/equipments/%s.json" % id)
+		if str(data.get("slot", "")) == slot:
+			out.append(id)
+	out.sort()
+	return out
+
+
+static func _read_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
 
 
 static func _make_skill_row(skill: Dictionary, accent: Color) -> Control:

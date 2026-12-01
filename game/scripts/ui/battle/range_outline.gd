@@ -138,6 +138,24 @@ static func _inward_normal(from: Vector2, to: Vector2) -> Vector2:
 	return Vector2(-direction.y, direction.x)
 
 
+## 只取最大闭环（外轮廓）。移动范围不画内部障碍洞，避免看起来像“孤岛”。
+static func outer_loop(loops: Array) -> Array:
+	var best: Array = []
+	var best_area: float = -1.0
+	for raw: Variant in loops:
+		var loop: Array = raw as Array
+		var area: float = 0.0
+		for index: int in loop.size():
+			var a: Vector2i = loop[index]
+			var b: Vector2i = loop[(index + 1) % loop.size()]
+			area += float(a.x * b.y - b.x * a.y)
+		area = absf(area)
+		if area > best_area:
+			best_area = area
+			best = loop
+	return best
+
+
 ## 画一个连通区域：统一内缩的闭环 + 相切圆角 + 三遍描边做发光。
 static func draw_region(
 	canvas: CanvasItem,
@@ -146,11 +164,15 @@ static func draw_region(
 	cell_size: float,
 	width: float = 2.5,
 	inset: float = 3.0,
-	radius: float = 8.0
+	radius: float = 8.0,
+	include_holes: bool = true
 ) -> void:
 	if canvas == null or component.is_empty():
 		return
-	for loop_variant: Variant in boundary_loops(component):
+	var loops: Array = boundary_loops(component)
+	if not include_holes:
+		loops = [outer_loop(loops)]
+	for loop_variant: Variant in loops:
 		var loop: Array = simplify(loop_variant as Array)
 		if loop.size() < 3:
 			continue

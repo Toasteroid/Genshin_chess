@@ -75,6 +75,23 @@ func default_weapon_of(config: String) -> String:
 	return str(summary.get("weapon_hint", ""))
 
 
+## 单位默认四件套（主武器/副武器/护甲/小道具）。关卡可覆盖主武器。
+func default_loadout_of(config: String) -> Dictionary:
+	var main: String = default_weapon_of(config)
+	var equipment: Dictionary = {}
+	var path: String = "res://data/units/%s.json" % config
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:
+			equipment = (parsed as Dictionary).get("equipment", {}) as Dictionary
+	return {
+		"main": main,
+		"side": str(equipment.get("side", "")),
+		"armor": str(equipment.get("armor", "")),
+		"gear": str(equipment.get("gear", "")),
+	}
+
+
 func unit_summary(config: String, extra: Dictionary = {}) -> Dictionary:
 	var path: String = "res://data/units/%s.json" % config
 	if not FileAccess.file_exists(path):
@@ -85,24 +102,43 @@ func unit_summary(config: String, extra: Dictionary = {}) -> Dictionary:
 		errors.append("单位配置不是 JSON 对象：%s" % config)
 		return {}
 	var unit: Dictionary = parsed
-	unit["weapon"] = str(extra.get("weapon", default_weapon_of(config)))
+	var loadout: Dictionary = default_loadout_of(config)
+	unit["weapon"] = str(extra.get("weapon", loadout["main"]))
+	unit["loadout"] = loadout
 	unit["cell"] = cell_of(config)
 	return unit
 
 
-## 组装 party（存档用）。weapons: {config: weapon_id}；缺武器 → 用关卡默认。
-func build_party(weapons: Dictionary = {}) -> Array[Dictionary]:
+## 组装 party（存档用）。loadouts: {config: {main, side, armor, gear}}；
+## 兼容旧调用 {config: weapon_id}；缺省用单位/关卡默认。
+func build_party(loadouts: Dictionary = {}) -> Array[Dictionary]:
 	errors.clear()
 	var party: Array[Dictionary] = []
 	for config: String in selected:
 		if not FileAccess.file_exists("res://data/units/%s.json" % config):
 			errors.append("队伍里有不存在的单位：%s" % config)
 			continue
-		var weapon: String = str(weapons.get(config, default_weapon_of(config)))
+		var defaults: Dictionary = default_loadout_of(config)
+		var raw: Variant = loadouts.get(config, null)
+		var picked: Dictionary = defaults.duplicate()
+		if raw is String:
+			picked["main"] = str(raw)
+		elif raw is Dictionary:
+			for key: String in ["main", "side", "armor", "gear"]:
+				if (raw as Dictionary).has(key):
+					picked[key] = str((raw as Dictionary).get(key, ""))
+		var weapon: String = str(picked.get("main", ""))
 		if weapon.is_empty():
 			errors.append("%s 没有主武器" % config)
 			continue
-		party.append({"config": config, "main_weapon": weapon, "cell": cell_of(config)})
+		party.append({
+			"config": config,
+			"main_weapon": weapon,
+			"side_weapon": str(picked.get("side", "")),
+			"armor": str(picked.get("armor", "")),
+			"gear": str(picked.get("gear", "")),
+			"cell": cell_of(config),
+		})
 	for required: String in required_units:
 		if not selected.has(required):
 			errors.append("必需单位 %s 没被选中" % required)
@@ -112,8 +148,8 @@ func build_party(weapons: Dictionary = {}) -> Array[Dictionary]:
 
 
 ## 校验：本关是否可以出击
-func can_launch(weapons: Dictionary = {}) -> bool:
-	var party: Array[Dictionary] = build_party(weapons)
+func can_launch(loadouts: Dictionary = {}) -> bool:
+	var party: Array[Dictionary] = build_party(loadouts)
 	if not errors.is_empty():
 		return false
 	return party.size() > 0

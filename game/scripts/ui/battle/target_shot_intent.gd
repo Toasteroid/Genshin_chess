@@ -36,7 +36,11 @@ static func plan(
 		return {"ok": false, "action": null,
 			"hud": "AP 不足：%s（当前 %d）" % ["副武器射击要 1 AP" if secondary else "主武器射击要耗费全部 AP", actor.get_ap()],
 			"reason": "AP 不足", "detail": "ap=%d" % actor.get_ap()}
-	var shot: TargetShotAction = TargetShotAction.new(actor, cell, scenario.targets, events, cost, slot)
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if secondary else scenario.main_weapon_of(actor.unit_id)
+	if weapon != null and not weapon.has_infinite_ammo() and weapon.ammo <= 0:
+		return {"ok": false, "action": null, "hud": "弹匣已空，先换弹",
+			"reason": "没有弹药", "detail": "u%d" % actor.unit_id}
+	var shot: TargetShotAction = TargetShotAction.new(actor, cell, scenario.targets, events, cost, slot, weapon)
 	return {"ok": true, "action": shot,
 		"hud": "副武器瞄准靶心（1 AP，不结束回合）……" if secondary else "瞄准靶心……",
 		"reason": "", "detail": ""}
@@ -76,7 +80,7 @@ func execute(ctx: Dictionary, cell: Vector2i) -> void:
 	if advance.is_valid():
 		await advance.call()
 	if hud != null:
-		hud.refresh_top_bar(session.current_unit() if session != null else null)
+		hud.refresh_top_bar(session.current_unit() if session != null else null, shot.slot)
 		var text: String = result_text(shot, scenario.targets if scenario != null else null)
 		if not text.is_empty():
 			hud.set_hud(text)

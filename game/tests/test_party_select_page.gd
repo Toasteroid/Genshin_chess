@@ -85,7 +85,11 @@ func _initialize() -> void:
 	var pickers: Array = []
 	for node: Node in _page.find_children("*", "OptionButton", true, false):
 		pickers.append(node)
-	_check("存在主武器下拉", pickers.size() >= 1)
+	_check("存在四件套下拉（主/副/护甲/小道具）", pickers.size() >= 4)
+	var tabs: Array = []
+	for node: Node in _page.find_children("*", "TabContainer", true, false):
+		tabs.append(node)
+	_check("右侧底部有四页签属性面板", tabs.size() >= 1 and (tabs[0] as TabContainer).get_tab_count() == 4)
 	if not pickers.is_empty():
 		var picker: OptionButton = pickers[0]
 		var popup: PopupMenu = picker.get_popup()
@@ -120,16 +124,28 @@ func _initialize() -> void:
 	_check("切到 NPC 自动收起立绘", not _page._art_expanded and _page._art_overlay.size.x < 4.0)
 	_check("有返回按钮", _find_button("返回") != null)
 
+	# 改一件小道具：下拉回调必须刷新详情页签，并写进请求/存档
+	_page._on_loadout_changed("alyosha", "gear", "bandage")
+	await process_frame
+	await process_frame
+	var gear_texts: Array[String] = []
+	for node: Node in _page.find_children("*", "Label", true, false):
+		gear_texts.append((node as Label).text)
+	_check("小道具页签显示绷带属性", "".join(gear_texts).contains("绷带"))
 	var store = SaveStoreClass.new()
 	store.clear_all_for_tests()
 	var result: Dictionary = _page._write_save_and_request()
 	_check("出击写入成功（%s）" % str(result.get("reason", "")), bool(result.get("ok", false)))
 	var saved = store.load_slot(1)
 	_check("存档里有 2 人", saved != null and saved.party.size() == 2)
+	_check("存档写入副武器/护甲/小道具槽位", saved != null and saved.party.size() > 0
+		and saved.party[0].has("side_weapon") and saved.party[0].has("armor") and saved.party[0].has("gear"))
 	_check("存档关卡是妖精村", saved != null and saved.level_id == "fairy_village_01")
 	_check("战斗请求已设置", BattleRequestClass.has_pending())
 	var request: Dictionary = BattleRequestClass.take()
 	_check("请求里带队伍与地图", (request.get("party", []) as Array).size() == 2 and str(request.get("map_path", "")).ends_with("fairy_village_01.json"))
+	var first_member: Dictionary = (request.get("party", []) as Array)[0] as Dictionary
+	_check("请求携带小道具绷带", str(first_member.get("gear", "")) == "bandage")
 	_check("请求只能取一次", not BattleRequestClass.has_pending())
 	store.clear_all_for_tests()
 

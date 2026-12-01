@@ -17,7 +17,8 @@ const PAGE_BG_BOTTOM: Color = Color("102028")
 const CARD_BG: Color = Color("141d27")
 
 var _builder = PartyBuilderClass.new()
-var _weapons: Dictionary = {}
+## config -> {main, side, armor, gear}（选人界面的真实配装）
+var _loadouts: Dictionary = {}
 var _status: Label = null
 var _detail: VBoxContainer = null
 var _grid: GridContainer = null
@@ -43,6 +44,8 @@ func _ready() -> void:
 	if not _builder.prepare_from_file(level_path):
 		_show_fatal("关卡数据有问题：" + "; ".join(_builder.errors))
 		return
+	for config: String in _builder.required_units:
+		_loadouts[config] = _builder.default_loadout_of(config)
 	_build_layout()
 	if not _builder.required_units.is_empty():
 		_select_unit(_builder.required_units[0])
@@ -135,12 +138,18 @@ func _select_unit(config: String) -> void:
 		return   # 重复点同一个单位不重建（避免快速点击时堆积节点）
 	_selected = config
 	_refresh_borders()
-	WidgetsClass.fill_detail(_detail, _builder.unit_summary(config), _builder, config, _on_weapon_changed)
+	WidgetsClass.fill_detail(_detail, _builder.unit_summary(config), _builder, config,
+		_on_loadout_changed, true, _loadouts.get(config, {}) as Dictionary)
 	_update_artwork(config)
 
 
-func _on_weapon_changed(config: String, weapon: String) -> void:
-	_weapons[config] = weapon
+func _on_loadout_changed(config: String, slot: String, id: String) -> void:
+	var loadout: Dictionary = _loadouts.get(config, {}) as Dictionary
+	loadout[slot] = id
+	_loadouts[config] = loadout
+	# 立即重建当前详情，页签属性跟着换
+	_selected = ""
+	_select_unit(config)
 	_refresh_status()
 
 
@@ -201,7 +210,7 @@ func _on_launch_pressed() -> void:
 
 ## 写存档 + 设置战斗请求；成功返回 {ok: true}，失败返回 {ok: false, reason}。
 func _write_save_and_request() -> Dictionary:
-	var party: Array[Dictionary] = _builder.build_party(_weapons)
+	var party: Array[Dictionary] = _builder.build_party(_loadouts)
 	if not _builder.errors.is_empty():
 		return {"ok": false, "reason": "不能出击：" + "; ".join(_builder.errors)}
 	var save = SaveDataClass.new()
@@ -210,7 +219,10 @@ func _write_save_and_request() -> Dictionary:
 	save.map_path = _builder.level.map_res
 	save.seed = _builder.level.seed
 	for member: Dictionary in party:
-		if not save.add_party_member(str(member["config"]), str(member["main_weapon"]), member["cell"]):
+		if not save.add_party_member(
+				str(member["config"]), str(member["main_weapon"]), member["cell"],
+				str(member.get("side_weapon", "")), str(member.get("armor", "")),
+				str(member.get("gear", ""))):
 			return {"ok": false, "reason": "存档写入失败：" + save.last_error()}
 	var store = SaveStoreClass.new()
 	var result: Dictionary = store.save(save)
@@ -221,7 +233,7 @@ func _write_save_and_request() -> Dictionary:
 
 
 func _refresh_status() -> void:
-	_set_status("队伍 2 人   武器已就绪", UiStyleClass.TEXT_DIM)
+	_set_status("队伍 2 人   装备已就绪", UiStyleClass.TEXT_DIM)
 
 
 func _set_status(text: String, color: Color) -> void:

@@ -52,8 +52,15 @@ func _run() -> void:
 	scene.intents.on_click(Vector2i(53, 47))
 	await _frames(10)
 	_check("第一枪被剧本记录", scene.story_adapter.weapon_fired(1, "main"))
+	var actor_cell: Vector2i = scene.grid.get_cell_of(1)
+	var expected_face: String = "west" if 53 < actor_cell.x else ("east" if 53 > actor_cell.x else "south")
+	_check("开火时小人朝向目标（%s）" % scene.unit_views.view_of(1).facing(),
+		scene.unit_views.view_of(1).facing() == expected_face or
+		(abs(53 - actor_cell.x) == abs(47 - actor_cell.y) and scene.unit_views.view_of(1).facing() in ["north", "south"]))
 	_check("第一枪靶子少了一个（%d）" % scene.scenario.targets.remaining(),
 		scene.scenario.targets.remaining() == 7)
+	_check("主武器弹药条少一格（%d/%d）" % [scene.hud.vitals_bars.ammo(), scene.hud.vitals_bars.ammo_cap()],
+		scene.hud.vitals_bars.ammo() == 2 and scene.hud.vitals_bars.ammo_cap() == 3)
 	await _drain_dialogue(scene, 60)
 
 	# ② 点阿廖莎 → 副武器开火按钮 → 进入目标选择
@@ -70,6 +77,8 @@ func _run() -> void:
 	_check("第二枪被剧本记录", scene.story_adapter.weapon_fired(1, "secondary"))
 	_check("第二枪靶子少了一个（%d）" % scene.scenario.targets.remaining(),
 		scene.scenario.targets.remaining() == 6)
+	_check("副武器弹药条少一格（%d/%d）" % [scene.hud.vitals_bars.ammo(), scene.hud.vitals_bars.ammo_cap()],
+		scene.hud.vitals_bars.ammo() == 1 and scene.hud.vitals_bars.ammo_cap() == 2)
 	await _drain_dialogue(scene, 60)
 	_check("教学一清理剩余教学靶（剩 %d）" % scene.scenario.targets.remaining(),
 		scene.scenario.targets.remaining() == 4)

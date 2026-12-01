@@ -43,7 +43,14 @@ func load_from_dict(data: Dictionary) -> bool:
 		if cell_raw is Array and (cell_raw as Array).size() == 2:
 			# JSON 里的数字会变成 float：统一转回 int，避免 Vector2i/数组比较踩坑
 			cell = Vector2i(int((cell_raw as Array)[0]), int((cell_raw as Array)[1]))
-		party.append({"config": str(entry.get("config", "")), "main_weapon": str(entry.get("main_weapon", "")), "cell": cell})
+		party.append({
+			"config": str(entry.get("config", "")),
+			"main_weapon": str(entry.get("main_weapon", "")),
+			"side_weapon": str(entry.get("side_weapon", "")),
+			"armor": str(entry.get("armor", "")),
+			"gear": str(entry.get("gear", "")),
+			"cell": cell,
+		})
 	_validate()
 	return is_valid()
 
@@ -69,6 +76,9 @@ func _party_to_json() -> Array[Dictionary]:
 		out.append({
 			"config": str(entry.get("config", "")),
 			"main_weapon": str(entry.get("main_weapon", "")),
+			"side_weapon": str(entry.get("side_weapon", "")),
+			"armor": str(entry.get("armor", "")),
+			"gear": str(entry.get("gear", "")),
 			"cell": [cell.x, cell.y],
 		})
 	return out
@@ -83,7 +93,8 @@ func last_error() -> String:
 
 
 ## 加入一名出战成员；同一配置只能出现一次。
-func add_party_member(config: String, main_weapon: String, cell: Vector2i) -> bool:
+func add_party_member(config: String, main_weapon: String, cell: Vector2i,
+		side_weapon: String = "", armor: String = "", gear: String = "") -> bool:
 	if config.is_empty():
 		return _fail("成员 config 不能为空")
 	if main_weapon.is_empty():
@@ -91,7 +102,10 @@ func add_party_member(config: String, main_weapon: String, cell: Vector2i) -> bo
 	for entry: Dictionary in party:
 		if str(entry.get("config", "")) == config:
 			return _fail("%s 已经在队伍里了" % config)
-	party.append({"config": config, "main_weapon": main_weapon, "cell": cell})
+	party.append({
+		"config": config, "main_weapon": main_weapon,
+		"side_weapon": side_weapon, "armor": armor, "gear": gear, "cell": cell,
+	})
 	_last_error = ""
 	return true
 

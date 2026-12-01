@@ -292,6 +292,7 @@ func on_skill_pressed(id: StringName) -> void:
 				session.rng, scenario.lookup(), session.register_reaction, session.event_sink(),
 				scenario.reaction_registry()))
 		SkillCatalog.MAIN_FIRE:
+			hud.refresh_top_bar(actor, "main")
 			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
 				try_attack_selected(scenario.main_weapon_of(actor.unit_id))
 			else:
@@ -300,6 +301,7 @@ func on_skill_pressed(id: StringName) -> void:
 			try_attack_selected(melee_weapon_of(actor))
 		SkillCatalog.SUB_FIRE:
 			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
+			hud.refresh_top_bar(actor, "secondary")
 			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
 				try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
 			else:
@@ -774,6 +776,10 @@ func _present_target_shot(cell: Vector2i) -> void:
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	_armed_slot = ""
 	_clear_target_aim()
+	if host.unit_views != null and session != null:
+		var shooter: UnitState = session.current_unit()
+		if shooter != null:
+			host.unit_views.face_toward_cell(shooter.unit_id, cell)
 	await _present_target_shot(cell)
 	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
 	var intent: TargetShotIntent = TargetShotIntent.new()
@@ -801,6 +807,9 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	var effective_cost: ApEconomy.Cost = cost
 	if effective_cost == null:
 		effective_cost = ApEconomy.free_action() if is_combo else ApEconomy.all_remaining()
+	# 开火前先转向目标（表现层，通用；斜向按主轴取邻近朝向）
+	if host.unit_views != null:
+		host.unit_views.face_toward_cell(actor.unit_id, grid.get_cell_of(enemy.unit_id))
 	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance, effective_cost)
 	if not preview.legal:
 		hud.set_hud("不能开火：%s（%s，当前 %d 格）" % [
@@ -827,13 +836,13 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	var hp_before: int = enemy.get_hp()
 	player_source.push_action(attack)
 	host._clear_selection()
+	var used_slot: String = "secondary" if weapon == scenario.side_weapon_of(actor.unit_id) else "main"
 	if on_shot_fired.is_valid():
-		var used_slot: String = "secondary" if weapon == scenario.side_weapon_of(actor.unit_id) else "main"
 		on_shot_fired.call(actor.unit_id, used_slot)
 	await host._advance_until_player_turn()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
-	hud.refresh_top_bar(session.current_unit())
+	hud.refresh_top_bar(session.current_unit(), used_slot)
 	hud.refresh_info_panel()
 	if dealt > 0:
 		hud.set_hud("命中 u%d：造成 %d 伤害，剩 %d/%d HP" % [

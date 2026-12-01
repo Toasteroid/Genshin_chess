@@ -18,6 +18,8 @@ var slot: String = "main"
 var fired: bool = false
 var destroyed_now: bool = false
 var rejected_reason: String = ""
+## 实际使用的武器（靶场第二枪/弹药显示用；旧测试可不传）
+var weapon: WeaponState = null
 
 
 func _init(
@@ -26,7 +28,8 @@ func _init(
 	p_targets: TargetState,
 	p_events: Array = [],
 	p_cost: ApEconomy.Cost = null,
-	p_slot: String = "main"
+	p_slot: String = "main",
+	p_weapon: WeaponState = null
 ) -> void:
 	attacker = p_attacker
 	cell = p_cell
@@ -34,6 +37,7 @@ func _init(
 	events = p_events
 	cost = p_cost if p_cost != null else ApEconomy.all_remaining()
 	slot = p_slot if p_slot == "secondary" else "main"
+	weapon = p_weapon
 
 
 func step() -> InterruptContext:
@@ -47,6 +51,11 @@ func step() -> InterruptContext:
 	if not ApEconomy.can_purchase(attacker.get_ap(), cost):
 		_reject("no_ap")
 		return null
+	if weapon != null and not weapon.has_infinite_ammo() and weapon.ammo <= 0:
+		_reject("no_ammo")
+		return null
+	if weapon != null:
+		weapon.spend(1)
 	attacker.spend_ap(cost)
 	fired = true
 	destroyed_now = targets.damage(cell, TARGET_SHOT_DAMAGE)

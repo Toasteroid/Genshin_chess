@@ -25,6 +25,10 @@ var _hp_ratio: float = 1.0
 var _will_ratio: float = 1.0
 var _hp_text: String = ""
 var _will_text: String = ""
+## 当前武器弹匣：WILL 条下方的分离小条；每发一格
+var _ammo: int = 0
+var _ammo_cap: int = 0
+var _ammo_infinite: bool = false
 
 
 ## 绑定一个单位；传 null 表示清空。
@@ -62,12 +66,40 @@ func will_text() -> String:
 	return _will_text
 
 
+## 设置当前武器弹匣（weapon.ammo / definition.ammo_cap）。与 HP/WILL 同一行刷新。
+func configure_ammo(ammo: int, cap: int, infinite: bool = false) -> void:
+	_ammo = maxi(0, ammo)
+	_ammo_cap = maxi(0, cap)
+	_ammo_infinite = infinite
+	queue_redraw()
+
+
+func ammo() -> int:
+	return _ammo
+
+
+func ammo_cap() -> int:
+	return _ammo_cap
+
+
 func _draw() -> void:
 	var bar_width: float = maxf(0.0, size.x - PADDING * 2.0 - TEXT_WIDTH)
 	var y: float = PADDING
 	_draw_row(Rect2(PADDING, y, bar_width, BAR_HEIGHT), _hp_ratio, HP_COLOR, _hp_text)
 	y += BAR_HEIGHT + GAP
 	_draw_row(Rect2(PADDING, y, bar_width, BAR_HEIGHT), _will_ratio, WILL_COLOR, _will_text)
+	# 弹匣：WILL 下方一排分离小条，打一发少一格；空格就是需要换弹
+	if _ammo_cap > 0 and not _ammo_infinite:
+		var pip_y: float = y + BAR_HEIGHT + 5.0
+		var pip_h: float = 6.0
+		var gap: float = 3.0
+		var pip_w: float = maxf(2.0, (bar_width - gap * float(_ammo_cap - 1)) / float(_ammo_cap))
+		for index: int in _ammo_cap:
+			var x: float = PADDING + float(index) * (pip_w + gap)
+			var filled: bool = index < _ammo
+			draw_rect(Rect2(x, pip_y, pip_w, pip_h),
+				Color(0.95, 0.78, 0.28, 0.95) if filled else Color(0.12, 0.14, 0.17, 0.92))
+			draw_rect(Rect2(x, pip_y, pip_w, pip_h), Color(0.42, 0.45, 0.50, 0.8), false, 1.0)
 
 
 ## 一行 = 条 + 右侧数值（数值在条外，任何条宽都看得清）。

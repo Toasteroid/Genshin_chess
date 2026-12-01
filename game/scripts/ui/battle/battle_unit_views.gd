@@ -173,6 +173,14 @@ func remove_marker_at(cell: Vector2i) -> void:
 
 # ---------------------------------------------------------------- 查询
 
+## 开火前转向：统一走 UnitView，敌人/我方/靶场共用。
+func face_toward_cell(unit_id: int, cell: Vector2i) -> void:
+	var view: UnitView = view_of(unit_id)
+	if view == null:
+		return
+	view.face_toward_world(BoardInteraction.cell_center(cell))
+
+
 func view_of(unit_id: int) -> UnitView:
 	return views.get(unit_id, null) as UnitView
 

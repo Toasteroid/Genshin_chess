@@ -278,15 +278,21 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 # ---------------------------------------------------------------- 刷新
 
 ## 按当前行动单位刷新角色栏（没有单位时清空）。
-func refresh_top_bar(actor: UnitState) -> void:
+func refresh_top_bar(actor: UnitState, slot: String = "main") -> void:
 	if hero_portrait == null or vitals_bars == null:
 		return
 	if actor == null or scenario == null:
 		hero_portrait.configure("", "")
 		vitals_bars.configure(null)
+		vitals_bars.configure_ammo(0, 0)
 		return
 	hero_portrait.configure(scenario.role_of(actor.unit_id), scenario.avatar_of(actor.unit_id))
 	vitals_bars.configure(actor)
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	if weapon != null and weapon.definition != null:
+		vitals_bars.configure_ammo(weapon.ammo, weapon.definition.ammo_cap, weapon.has_infinite_ammo())
+	else:
+		vitals_bars.configure_ammo(0, 0)
 
 
 ## 按「当前单位 + 选中目标 + 预判」刷新信息面板。
