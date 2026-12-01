@@ -44,6 +44,10 @@ var _peek_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _aim_from: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _aim_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _aim_blocked: Array[Vector2] = []
+## 剧情目标格（cell_reached 等）：红色发光圆角框线，和移动范围同一套描边
+var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
+const DEST_GLOW: Color = Color(1.0, 0.18, 0.12, 0.35)
 
 
 ## 传入可达格（传 null 表示清空）。
@@ -72,6 +76,22 @@ func set_hover(cell: Vector2i) -> void:
 		return
 	_hover = cell
 	queue_redraw()
+
+
+## 剧情目的地：传 OUT_OF_BOUNDS 清除。只影响绘制，不改任何逻辑状态。
+func set_destination(cell: Vector2i) -> void:
+	if _destination == cell:
+		return
+	_destination = cell
+	queue_redraw()
+
+
+func has_destination() -> bool:
+	return _destination != BoardInteraction.OUT_OF_BOUNDS
+
+
+func destination_cell() -> Vector2i:
+	return _destination
 
 
 func set_selected(cell: Vector2i) -> void:
@@ -144,6 +164,7 @@ func clear_all() -> void:
 	_aim_from = BoardInteraction.OUT_OF_BOUNDS
 	_aim_to = BoardInteraction.OUT_OF_BOUNDS
 	_aim_blocked = []
+	_destination = BoardInteraction.OUT_OF_BOUNDS
 	queue_redraw()
 
 
@@ -156,6 +177,12 @@ func _draw() -> void:
 	for group: Array in RangeOutline.components(_all_ap):
 		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
+	if _destination != BoardInteraction.OUT_OF_BOUNDS:
+		for group: Array in RangeOutline.components([_destination]):
+			RangeOutline.draw_region(self, group, DEST_GLOW, cell_size,
+				7.0, 0.0, 12.0)
+			RangeOutline.draw_region(self, group, DEST_COLOR, cell_size,
+				2.8, 3.0, 8.0)
 	# 瞄准虚线：蓝段正常、与阻挡格重合的段变红
 	if has_aim_line():
 		AimLine.draw(self,

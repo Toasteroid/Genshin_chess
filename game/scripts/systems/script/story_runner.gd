@@ -72,6 +72,11 @@ func current_step() -> int:
 	return _step
 
 
+## 当前正在等待的原始 wait 配置（空 = 没在等）；只读副本，表现层用来画目标格。
+func current_wait() -> Dictionary:
+	return _waiting.duplicate(true)
+
+
 func tick(delta: float) -> void:
 	if not _running:
 		return

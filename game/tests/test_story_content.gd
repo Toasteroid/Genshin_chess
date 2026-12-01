@@ -21,7 +21,7 @@ func _initialize() -> void:
 	_check("教学一含林德贝克四世", _has_text(t1, "say", "孩子，薇斯纳大人"))
 	_check("教学一含妖精起源", _has_text(t1, "narrate", "妖精起源于亥珀玻瑞亚"))
 	_check("教学一含「好欸」", _has_text(t1, "say", "好欸！跟着姐姐一起练习"))
-	_check("教学一有去训练场目标", _has_wait(t1, "cell_reached", [45, 48]))
+	_check("教学一有去训练场目标", _has_wait(t1, "cell_reached", [54, 47]))
 
 	# 教学二：四个靶子横向间隔 3
 	var t2_targets: Array = []

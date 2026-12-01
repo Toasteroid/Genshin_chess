@@ -107,7 +107,7 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 ## 7. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（114 套件/5581 断言/~18s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（114 套件/5582 断言/~19s）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性

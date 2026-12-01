@@ -721,6 +721,7 @@ func _process(delta: float) -> void:
 	_maybe_apply_winter_wind()
 	_track_chapter_snapshot()
 	_maybe_show_retry()
+	_sync_story_destination()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示
@@ -731,6 +732,22 @@ func _process(delta: float) -> void:
 		wave_spawner.tick(session.round_number())
 		session.set_pending_spawns(wave_director.remaining_wave_count())
 		_refresh_wave_hud()
+
+
+## 剧情目标格：cell_reached 且落点是可站空地时，棋盘画红色发光圆角框线。
+func _sync_story_destination() -> void:
+	if board_view == null or grid == null:
+		return
+	var destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	var wait: Dictionary = story_runner.current_wait() if story_runner != null else {}
+	if str(wait.get("type", "")) == "cell_reached":
+		var raw_cell: Variant = wait.get("cell", null)
+		if raw_cell is Array and (raw_cell as Array).size() == 2:
+			destination = Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1]))
+			if not grid.is_inside(destination) or not grid.is_terrain_walkable(destination) 					or grid.get_occupant(destination) != -1:
+				# 目标格被 NPC 占着（例如「走到沃雅妮莎身边」）时不画，避免误导
+				destination = BoardInteraction.OUT_OF_BOUNDS
+	board_view.set_destination(destination)
 
 
 ## ---------------------------------------------------------------- 失败重试（章节快照）
