@@ -43,7 +43,8 @@ func _ready() -> void:
 	name = "StoryView"
 	# 必须连 offset 一起设：只设 anchors 会把 size 归零，子节点按 0 宽排版（曾把对话框挤成一条竖线）
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_PASS
+	# 根节点不吃鼠标：无对话时地图点击要落到 BattleScene；有对话时聊天框自己接
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_background()
 	_build_chat()
 	_build_objective()
@@ -68,9 +69,9 @@ func _layout_chat() -> void:
 	_portrait.size = Vector2(inner, inner)
 	_portrait.position = _avatar.position + Vector2((diameter - inner) * 0.5, (diameter - inner) * 0.5)
 	var text_left: float = diameter + 44.0
-	_speaker.position = Vector2(text_left, 10.0)
+	_speaker.position = Vector2(text_left, 26.0)
 	_text.offset_left = text_left
-	_text.offset_top = 46.0
+	_text.offset_top = 66.0
 	_text.offset_right = -28.0
 	_text.offset_bottom = -16.0
 
@@ -104,6 +105,7 @@ func _build_chat() -> void:
 	_chat.offset_top = 0.0
 	_chat.offset_bottom = -12.0
 	_chat.mouse_filter = Control.MOUSE_FILTER_STOP
+	_chat.gui_input.connect(_on_chat_gui_input)
 	add_child(_chat)
 
 	_speaker = Label.new()
@@ -121,7 +123,7 @@ func _build_chat() -> void:
 	_text.anchor_bottom = 1.0
 	_text.offset_left = 180.0
 	_text.offset_right = -32.0
-	_text.offset_top = 52.0
+	_text.offset_top = 66.0
 	_text.offset_bottom = -20.0
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_font_size_override("font_size", 20)
@@ -286,6 +288,14 @@ func hide_all() -> void:
 	_portrait.visible = false
 	_portrait.texture = null
 	_set_busy(false)
+
+
+## 聊天框本身接点击：根节点已设为 IGNORE，不能只靠 _unhandled_input
+func _on_chat_gui_input(event: InputEvent) -> void:
+	if not _busy:
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		advance()
 
 
 func _unhandled_input(event: InputEvent) -> void:

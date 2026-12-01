@@ -404,6 +404,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if story_host != null:
 			story_host.press_interact()
 		return
+	# 地图点击/悬停：意图层负责世界坐标 → 格子 → ClickRouter
+	if intents != null and camera != null:
+		intents.on_input(event, camera)
 ## 数据声明的剧本待机单位（引导 NPC）→ UnitState 标记；缺失单位必须报错，不静默
 func _apply_script_idle_units(script_data: Dictionary) -> void:
 	if scenario == null:
@@ -720,6 +723,9 @@ func _process(delta: float) -> void:
 	_maybe_show_retry()
 	if story_host != null:
 		story_host.tick(delta)
+	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示
+	if hud != null and story_view != null:
+		hud.set_skill_bar_visible(not story_view.is_busy())
 	# 波次推进：不在播放/推进中时检查「波次清空 / 回合触发」
 	if wave_spawner != null and driver != null and not driver.is_running() and session != null:
 		wave_spawner.tick(session.round_number())

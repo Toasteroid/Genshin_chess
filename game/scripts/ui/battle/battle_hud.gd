@@ -32,6 +32,7 @@ var info_panel: BattleInfoPanel = null
 var turn_order_bar: TurnOrderBar = null
 var turn_banner: BattleTurnBanner = null
 var skill_bar: SkillBar = null
+var skill_panel: Control = null
 var wave_bar: BattleWaveBar = null
 var undo_button: BattleUndoButton = null
 var fx: BattleFx = null
@@ -77,11 +78,17 @@ func _build_top_bar() -> void:
 	# 大地图正式副本 5.1：上方任务栏透明，只在头像/双条所在处显示内容
 	_clear_panel_background(top_bar)
 	var avatar_side: float = AVATAR_SIDE
+	# 用户口径：当前主控头像放右上角，放在波次条上方；左上角保留双条
 	hero_portrait = HeroPortrait.new()
 	hero_portrait.name = "HeroPortrait"
-	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
-	hero_portrait.position = Vector2(12.0, 12.0)
-	hero_portrait.size = Vector2(avatar_side, avatar_side)
+	hero_portrait.custom_minimum_size = Vector2(112.0, 112.0)
+	hero_portrait.anchor_left = 1.0
+	hero_portrait.anchor_right = 1.0
+	hero_portrait.offset_left = -124.0
+	hero_portrait.offset_right = -12.0
+	hero_portrait.offset_top = 12.0
+	hero_portrait.offset_bottom = 124.0
+	hero_portrait.size = Vector2(112.0, 112.0)
 
 	vitals_bars = VitalsBars.new()
 	vitals_bars.name = "VitalsBars"
@@ -100,6 +107,12 @@ func _build_top_bar() -> void:
 
 ## 回合/阶段横幅：全屏一层 Control（不吃鼠标），居中偏上画一条带子。
 ## 波次条：右上角、TopBar 之下（不挡技能栏/信息栏/行动轴）。
+## 对话显示时隐藏技能栏；没有对话再显示。
+func set_skill_bar_visible(visible: bool) -> void:
+	if skill_panel != null:
+		skill_panel.visible = visible
+
+
 func _build_wave_bar() -> void:
 	# BattleHUD 是 CanvasLayer（不是 Control）：Control 子节点在它下面仍按视口锚点定位
 	var hud_root: Node = host.get_node_or_null(^"BattleHUD")
@@ -217,9 +230,13 @@ func _build_info_panel() -> void:
 
 ## 技能栏 + 悔棋按钮：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）。
 func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
-	var skill_panel: Control = host.get_node_or_null(^"BattleHUD/SkillBar") as Control
+	skill_panel = host.get_node_or_null(^"BattleHUD/SkillBar") as Control
 	if skill_panel == null:
 		return
+	# 技能栏左上角说明文字不再显示（用户 2026-11-30）
+	var skill_hint: Control = skill_panel.get_node_or_null(^"Hint") as Control
+	if skill_hint != null:
+		skill_hint.visible = false
 	# 大地图正式副本 5.3：技能栏整体透明，只有长条技能区域要半透明黑底
 	_clear_panel_background(skill_panel)
 	var strip: Panel = Panel.new()
