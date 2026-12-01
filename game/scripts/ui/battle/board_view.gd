@@ -47,7 +47,6 @@ var _aim_blocked: Array[Vector2] = []
 ## 剧情目标格（cell_reached 等）：红色发光圆角框线，和移动范围同一套描边
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
-const DEST_GLOW: Color = Color(1.0, 0.18, 0.12, 0.35)
 
 
 ## 传入可达格（传 null 表示清空）。
@@ -178,11 +177,10 @@ func _draw() -> void:
 		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
+		# 与移动范围完全同一套描边参数，只换颜色：不会把相邻格子的靶子盖住
 		for group: Array in RangeOutline.components([_destination]):
-			RangeOutline.draw_region(self, group, DEST_GLOW, cell_size,
-				7.0, 0.0, 12.0)
 			RangeOutline.draw_region(self, group, DEST_COLOR, cell_size,
-				2.8, 3.0, 8.0)
+				OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
 	# 瞄准虚线：蓝段正常、与阻挡格重合的段变红
 	if has_aim_line():
 		AimLine.draw(self,
