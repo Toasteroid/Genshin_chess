@@ -161,8 +161,9 @@ func _build_objective() -> void:
 	_objective_panel.anchor_bottom = 0.0
 	_objective_panel.offset_left = -360.0
 	_objective_panel.offset_right = -24.0
-	_objective_panel.offset_top = 120.0
-	_objective_panel.offset_bottom = 260.0
+	# 波次条在 y126–186；目标条放到它下方，右边缘对齐 -24
+	_objective_panel.offset_top = 196.0
+	_objective_panel.offset_bottom = 336.0
 	_objective_panel.modulate = Color(1, 1, 1, 0.92)
 	_objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_objective_panel)

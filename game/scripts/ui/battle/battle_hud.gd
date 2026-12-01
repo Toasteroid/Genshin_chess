@@ -118,9 +118,10 @@ func _build_wave_bar() -> void:
 	wave_bar.name = "WaveBar"
 	wave_bar.anchor_left = 1.0
 	wave_bar.anchor_right = 1.0
-	wave_bar.offset_left = -268.0
+	# 右边缘与剧情目标条统一为 -24，目标条放在其下方（y196 起）
+	wave_bar.offset_left = -276.0
 	wave_bar.offset_top = 126.0
-	wave_bar.offset_right = -16.0
+	wave_bar.offset_right = -24.0
 	wave_bar.offset_bottom = 186.0
 	wave_bar.visible = false
 	hud_root.add_child(wave_bar)
