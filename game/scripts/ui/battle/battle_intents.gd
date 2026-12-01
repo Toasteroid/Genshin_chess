@@ -24,6 +24,8 @@ var board: BattleBoardPresenter = null
 var hud: BattleHud = null
 var hediff_registry: HediffRegistry = null
 var undo: BattleUndoController = null
+## 靶子瞄准：第一次左键只瞄准（不消耗 AP、不销毁靶子），第二次才开火
+var _aimed_target_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 
 
 func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
@@ -100,6 +102,8 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 	var result: ClickRouter.Result = ClickRouter.decide(
 		cell, grid, scenario, selection, host.move_range, _interactable_at,
 		session.corpses if session != null else null)
+	if result.pick != ClickRouter.Pick.INTERACT:
+		_clear_target_aim()
 	match result.pick:
 		ClickRouter.Pick.SELECT_UNIT:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
@@ -171,7 +175,7 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				host._clear_selection()
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
-				try_target_shot(cell, secondary)
+				_interact_target(cell, secondary)
 			else:
 				Reject.warn("交互", "未知的可交互对象：%s" % result.interactable, str(cell))
 				host._clear_selection()
@@ -211,6 +215,7 @@ var on_reloaded: Callable = Callable()
 ## 确认开火：先过一遍预判（不合法就只报原因、不提交），再构造 AttackAction 交给玩家来源。
 ## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
 func request_end_turn() -> void:
+	_clear_target_aim()
 	if session == null or session.is_over():
 		Reject.warn("结束回合", "战斗已结束或会话不存在")
 		hud.set_hud("不能结束回合：战斗已结束")
@@ -675,7 +680,59 @@ func try_reload() -> void:
 		Reject.warn("换弹", "换弹没有生效", "u%d" % actor.unit_id)
 
 
+## 第一次左键：只瞄准靶心（显示准星和瞄准线），不扣 AP、不销毁靶子。
+## 第二次点同一个靶子：才真正开火。
+func _interact_target(cell: Vector2i, secondary: bool = false) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER 			or selection.selected_unit_id != actor.unit_id:
+		Reject.warn("靶场", "没有选中我方单位", str(cell))
+		hud.set_hud("先点选阿廖莎，再瞄准靶子")
+		return
+	if _aimed_target_cell == cell:
+		_clear_target_aim()
+		try_target_shot(cell, secondary)
+		return
+	_aimed_target_cell = cell
+	host._sync_view()
+	board.set_aim_line(grid.get_cell_of(actor.unit_id), cell)
+	if hud.fx != null:
+		hud.fx.show_player_aim(BoardInteraction.cell_center(cell))
+	hud.set_hud("已瞄准靶心，再点一次开火")
+
+
+func _clear_target_aim() -> void:
+	if _aimed_target_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return
+	_aimed_target_cell = BoardInteraction.OUT_OF_BOUNDS
+	if board != null:
+		board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	if hud != null and hud.fx != null:
+		hud.fx.clear_enemy_aim()
+
+
+## 靶子开火前的准星 + 瞄准线（与 3v3 单位开火同一套表现，timing 同样受 pacing 控制）。
+func _present_target_shot(cell: Vector2i) -> void:
+	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null:
+		return
+	if not hud.fx.show_player_aim(BoardInteraction.cell_center(cell)):
+		return
+	board.set_aim_line(grid.get_cell_of(actor.unit_id), cell)
+	var delay: float = clampf(host.player_shot_line_delay, 0.0, host.player_shot_seconds)
+	if delay > 0.0:
+		await host.get_tree().create_timer(delay).timeout
+	var remain: float = host.player_shot_seconds - delay
+	if remain > 0.0:
+		await host.get_tree().create_timer(remain).timeout
+	hud.fx.clear_enemy_aim()
+	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+	_clear_target_aim()
+	await _present_target_shot(cell)
 	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
 	var intent: TargetShotIntent = TargetShotIntent.new()
 	await intent.execute({

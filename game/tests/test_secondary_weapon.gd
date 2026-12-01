@@ -74,9 +74,13 @@ func _run() -> void:
 	await _frames(2)
 	var ap_before: int = scene.session.current_unit().get_ap()
 	var targets_before: int = scene.scenario.targets.remaining()
-	# Shift+点靶子
+	# Shift+点靶子：第一下只瞄准，第二下才开火
 	scene.intents.on_click(Vector2i(42, 80), true)
-	await _frames(6)
+	await _frames(3)
+	_check("首次 Shift 点击只瞄准（靶子还在 %d）" % scene.scenario.targets.remaining(),
+		scene.scenario.targets.remaining() == targets_before)
+	scene.intents.on_click(Vector2i(42, 80), true)
+	await _frames(10)
 	_check("Shift+点靶子打掉了靶子（%d → %d）" % [targets_before, scene.scenario.targets.remaining()],
 		scene.scenario.targets.remaining() == targets_before - 1)
 	_check("副武器只花 1 AP（%d → %d）" % [ap_before, scene.session.current_unit().get_ap() if scene.session.current_unit() != null else -1],
