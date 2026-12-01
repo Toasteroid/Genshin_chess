@@ -68,18 +68,18 @@ func _run() -> void:
 	await _frames(4)
 	_check("场景进入我方回合", scene.session.current_unit() != null and scene.session.current_unit().unit_id == 1)
 	# 把阿廖莎放到靶子旁边（省去走路），再点自己选中
-	_check("阿廖莎能站到靶子旁", scene.grid.place_unit(1, Vector2i(41, 80)))
+	_check("阿廖莎能站到靶子旁", scene.grid.place_unit(1, Vector2i(29, 72)))
 	await _frames(2)
-	scene.intents.on_click(Vector2i(41, 80))
+	scene.intents.on_click(Vector2i(29, 72))
 	await _frames(2)
 	var ap_before: int = scene.session.current_unit().get_ap()
 	var targets_before: int = scene.scenario.targets.remaining()
 	# Shift+点靶子：第一下只瞄准，第二下才开火
-	scene.intents.on_click(Vector2i(42, 80), true)
+	scene.intents.on_click(Vector2i(28, 72), true)
 	await _frames(3)
 	_check("首次 Shift 点击只瞄准（靶子还在 %d）" % scene.scenario.targets.remaining(),
 		scene.scenario.targets.remaining() == targets_before)
-	scene.intents.on_click(Vector2i(42, 80), true)
+	scene.intents.on_click(Vector2i(28, 72), true)
 	await _frames(10)
 	_check("Shift+点靶子打掉了靶子（%d → %d）" % [targets_before, scene.scenario.targets.remaining()],
 		scene.scenario.targets.remaining() == targets_before - 1)

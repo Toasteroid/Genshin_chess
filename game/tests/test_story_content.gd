@@ -31,6 +31,20 @@ func _initialize() -> void:
 			t2_targets.append(int(cell[0]))
 	t2_targets.sort()
 	_check("教学二四个靶子（%s）" % str(t2_targets), t2_targets == [44, 47, 50, 53])
+	var t3_targets: Array = []
+	for entry: Dictionary in (level.get("targets", []) as Array):
+		var cell: Array = entry.get("cell", []) as Array
+		if cell.size() == 2 and int(cell[1]) >= 70:
+			t3_targets.append(Vector2i(int(cell[0]), int(cell[1])))
+	_check("教学二四个靶子拉到左下（%s）" % str(t3_targets),
+		t3_targets.size() == 4)
+	if t3_targets.size() == 4:
+		var gaps: Array[int] = []
+		for i: int in range(1, 4):
+			gaps.append(maxi(absi(t3_targets[i].x - t3_targets[i - 1].x),
+				absi(t3_targets[i].y - t3_targets[i - 1].y)))
+		_check("靶子间距 4-5 格（%s）" % str(gaps),
+			gaps.all(func(g: int) -> bool: return g >= 4 and g <= 5))
 
 	# 教学二：补全的台词 + 先主武器后副武器
 	_check("教学二含手枪台词", _has_text(t2, "say", "手枪，小小的，也能打中吗"))

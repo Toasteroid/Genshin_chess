@@ -10,6 +10,8 @@ extends RefCounted
 ## 不改任何私有字段；表现刷新通过注入的 unit_views / camera_controller（可为空，测试友好）。
 
 signal scene_change_requested(path: String)
+## 剧情导航：目标格 + 是否显示（目标在画面外时由 StoryBeacon 画边缘箭头）
+signal beacon_changed(cell: Vector2i, active: bool)
 
 var scenario: BattleScenario = null
 var session: BattleSession = null
@@ -68,11 +70,29 @@ func move_unit(unit_id: int, cell: Vector2i) -> Dictionary:
 		return {"ok": false, "reason": "单位不存在：u%d" % unit_id}
 	if not grid.is_inside(cell) or grid.get_occupant(cell) >= 0:
 		return {"ok": false, "reason": "目标格不可用：%s" % str(cell)}
+	var from_cell: Vector2i = grid.get_cell_of(unit_id)
+	var path: Array[Vector2i] = []
+	if scenario != null:
+		var finder: BattlePathfinder = BattlePathfinder.new()
+		finder.setup(grid, scenario.occupant_blocks())
+		path = finder.find_path(from_cell, cell)
 	if not grid.place_unit(unit_id, cell):
 		return {"ok": false, "reason": "移动失败：%s" % str(cell)}
+	# 剧情走位：逻辑立即到终点，视图沿路径补间走一遍；不阻塞后续台词
 	if unit_views != null:
-		unit_views.sync_positions()
+		if path.is_empty():
+			unit_views.sync_positions()
+		else:
+			_walk_view(unit_id, path)
 	return {"ok": true, "reason": ""}
+
+
+func _walk_view(unit_id: int, path: Array[Vector2i]) -> void:
+	var view: UnitView = unit_views.view_of(unit_id) if unit_views != null else null
+	if view == null:
+		return
+	for cell: Vector2i in path:
+		await view.move_to(BoardInteraction.cell_center(cell), 0.10)
 
 
 ## 撤场（不是战死）：单位状态 + 行动轴 + 视图三处一起处理
@@ -88,6 +108,12 @@ func remove_unit(unit_id: int) -> Dictionary:
 		session.units.erase(unit)
 	if unit_views != null:
 		unit_views.remove_gone(unit_id)
+	return {"ok": true, "reason": ""}
+
+
+## 剧情导航箭头：只发信号，画面由场景的 StoryBeacon 画。
+func show_beacon(cell: Vector2i, on: bool = true) -> Dictionary:
+	beacon_changed.emit(cell, on)
 	return {"ok": true, "reason": ""}
 
 

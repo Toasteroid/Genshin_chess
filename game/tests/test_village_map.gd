@@ -40,6 +40,9 @@ func _initialize() -> void:
 
 	var attack_props: int = 0
 	for entry: Dictionary in data.props:
+		# 靶子是战斗道具，不是房间家具；教学靶允许放在进攻区
+		if str(entry.get("item", "")).contains("target"):
+			continue
 		if int(entry.get("x", 0)) < ATTACK_ZONE_X:
 			attack_props += 1
 	_check("进攻区没有家具（实际 %d）" % attack_props, attack_props == 0)

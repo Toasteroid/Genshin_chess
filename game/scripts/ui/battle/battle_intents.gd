@@ -67,6 +67,7 @@ func on_input(event: InputEvent, camera: Camera2D) -> void:
 		selection.set_hover(hover)
 		if board.board_view != null:
 			board.board_view.set_hover(hover)
+			_update_hover_hit_chance(hover)
 		return
 	# 右键 / Esc = 结束当前单位回合（放弃剩余 AP）。
 	# 技能栏做好前必须有这个入口：否则单位还剩 1 AP 时走完一步就无事可做 == 卡死。
@@ -110,6 +111,7 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 		session.corpses if session != null else null)
 	if result.pick != ClickRouter.Pick.INTERACT:
 		_clear_target_aim()
+		_clear_weapon_range()
 	match result.pick:
 		ClickRouter.Pick.SELECT_UNIT:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
@@ -236,6 +238,7 @@ func reset_clicked_actor() -> void:
 func request_end_turn() -> void:
 	_armed_slot = ""
 	_clear_target_aim()
+	_clear_weapon_range()
 	if session == null or session.is_over():
 		Reject.warn("结束回合", "战斗已结束或会话不存在")
 		hud.set_hud("不能结束回合：战斗已结束")
@@ -730,6 +733,54 @@ func _interact_target(cell: Vector2i, secondary: bool = false) -> void:
 
 ## 点按主/副武器开火按钮且当前没有选中敌人：进入靶子目标选择。
 ## 必须「先点选阿廖莎，再点开火按钮」；否则明确拒绝，不静默。
+## 悬停敌人时：显示当前武器命中率（绿色数字，不必点下去）。
+func _update_hover_hit_chance(cell: Vector2i) -> void:
+	if board == null or board.board_view == null:
+		return
+	if _armed_slot.is_empty() or session == null or scenario == null or grid == null:
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or grid.get_occupant(cell) < 0:
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+		return
+	var enemy: UnitState = scenario.unit_by_id(grid.get_occupant(cell))
+	if enemy == null or enemy.side == UnitState.Side.PLAYER:
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+		return
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if _armed_slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	if weapon == null:
+		board.board_view.set_hit_chance(cell, -1)
+		return
+	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
+	# 非法/超程也给数字：玩家需要知道“这一枪有多难”，而不是数字凭空消失
+	board.board_view.set_hit_chance(cell, int(round(preview.hit_chance * 100.0)))
+
+
+func _show_weapon_range(actor: UnitState, weapon: WeaponState) -> void:
+	if board == null or board.board_view == null or weapon == null or weapon.definition == null:
+		return
+	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var max_range: int = maxi(0, weapon.definition.max_range)
+	var cells: Array[Vector2i] = []
+	for dy: int in range(-max_range, max_range + 1):
+		for dx: int in range(-max_range, max_range + 1):
+			if maxi(absi(dx), absi(dy)) > max_range:
+				continue
+			var cell: Vector2i = from_cell + Vector2i(dx, dy)
+			if cell == from_cell or not grid.is_inside(cell):
+				continue
+			if CombatLineOfSight.has_clear_los(from_cell, cell, Callable(grid, "is_los_blocking")):
+				cells.append(cell)
+	board.board_view.set_weapon_range(cells)
+
+
+func _clear_weapon_range() -> void:
+	if board != null and board.board_view != null:
+		board.board_view.clear_weapon_range()
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+
+
 func _arm_for_targets(actor: UnitState, slot: String) -> void:
 	if selection.selected_unit_id != actor.unit_id or _clicked_unit_id != actor.unit_id:
 		Reject.warn("靶场", "还未点选当前单位", "selected=%d clicked=%d actor=%d" % [
@@ -738,6 +789,8 @@ func _arm_for_targets(actor: UnitState, slot: String) -> void:
 		return
 	_armed_slot = slot
 	_clear_target_aim()
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	_show_weapon_range(actor, weapon)
 	hud.set_hud("已进入目标选择：点击靶子开火")
 	if on_aim_armed.is_valid():
 		on_aim_armed.call(actor.unit_id, slot)
@@ -776,6 +829,7 @@ func _present_target_shot(cell: Vector2i) -> void:
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	_armed_slot = ""
 	_clear_target_aim()
+	_clear_weapon_range()
 	if host.unit_views != null and session != null:
 		var shooter: UnitState = session.current_unit()
 		if shooter != null:

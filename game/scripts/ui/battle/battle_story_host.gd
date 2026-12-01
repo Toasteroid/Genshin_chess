@@ -161,6 +161,7 @@ func _build_handlers() -> void:
 		"move_unit": _act_move_unit,
 		"remove_unit": _act_remove_unit,
 		"camera": _act_camera,
+		"beacon": _act_beacon,
 		"enemies_leave": _act_enemies_leave,
 		"remove_targets": _act_remove_targets,
 		"scene_change": _act_scene_change,
@@ -261,6 +262,14 @@ func _act_camera(action: Dictionary) -> void:
 	var result: Dictionary = port.focus_cells(cells) if not cells.is_empty() else port.focus_cell(_cell_of(action.get("cell", [])))
 	if not bool(result["ok"]):
 		_fail_action("camera", str(result["reason"]))
+
+
+func _act_beacon(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("beacon", "没有执行端口")
+		return
+	var on: bool = bool(action.get("on", true))
+	port.show_beacon(_cell_of(action.get("cell", [])), on)
 
 
 func _act_enemies_leave(_action: Dictionary) -> void:

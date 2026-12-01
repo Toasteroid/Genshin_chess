@@ -46,7 +46,12 @@ var _aim_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _aim_blocked: Array[Vector2] = []
 ## 剧情目标格（cell_reached 等）：红色发光圆角框线，和移动范围同一套描边
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+## 主/副武器目标选择：绿色发光虚线圈出可攻击范围
+var _weapon_range: Array[Vector2i] = []
+var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+var _hit_chance_text: String = ""
 const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
+const WEAPON_RANGE_COLOR: Color = Color(0.30, 1.0, 0.42, 0.98)
 
 
 ## 传入可达格（传 null 表示清空）。
@@ -83,6 +88,34 @@ func set_destination(cell: Vector2i) -> void:
 		return
 	_destination = cell
 	queue_redraw()
+
+
+## 主/副武器目标选择范围（绿色虚线）；空数组 = 隐藏。
+func set_weapon_range(cells: Array[Vector2i]) -> void:
+	_weapon_range = cells.duplicate()
+	queue_redraw()
+
+
+func clear_weapon_range() -> void:
+	if _weapon_range.is_empty():
+		return
+	_weapon_range.clear()
+	queue_redraw()
+
+
+func has_weapon_range() -> bool:
+	return not _weapon_range.is_empty()
+
+
+## 悬停敌人时在目标格上显示绿色命中率（-1 或空串 = 隐藏）。
+func set_hit_chance(cell: Vector2i, percent: int) -> void:
+	_hit_chance_cell = cell
+	_hit_chance_text = "%d%%" % percent if percent >= 0 else ""
+	queue_redraw()
+
+
+func hit_chance_text() -> String:
+	return _hit_chance_text
 
 
 func has_destination() -> bool:
@@ -164,6 +197,9 @@ func clear_all() -> void:
 	_aim_to = BoardInteraction.OUT_OF_BOUNDS
 	_aim_blocked = []
 	_destination = BoardInteraction.OUT_OF_BOUNDS
+	_weapon_range.clear()
+	_hit_chance_cell = BoardInteraction.OUT_OF_BOUNDS
+	_hit_chance_text = ""
 	queue_redraw()
 
 
@@ -176,11 +212,18 @@ func _draw() -> void:
 	for group: Array in RangeOutline.components(_all_ap):
 		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
+	_draw_weapon_range(cell_size)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
 		# 与移动范围完全同一套描边参数，只换颜色：不会把相邻格子的靶子盖住
 		for group: Array in RangeOutline.components([_destination]):
 			RangeOutline.draw_region(self, group, DEST_COLOR, cell_size,
 				OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
+	# 悬停命中率：绿色数字画在目标格上
+	if not _hit_chance_text.is_empty() and _hit_chance_cell != BoardInteraction.OUT_OF_BOUNDS:
+		var font: Font = ThemeDB.fallback_font
+		var center: Vector2 = BoardInteraction.cell_center(_hit_chance_cell)
+		draw_string(font, center + Vector2(-18.0, -24.0), _hit_chance_text,
+			HORIZONTAL_ALIGNMENT_CENTER, 36, 18, Color(0.30, 1.0, 0.42, 1.0))
 	# 瞄准虚线：蓝段正常、与阻挡格重合的段变红
 	if has_aim_line():
 		AimLine.draw(self,
@@ -200,6 +243,25 @@ func _draw() -> void:
 
 
 ## 一根带箭头的粗线：从单位指向判定位置。
+func _draw_weapon_range(cell_size: float) -> void:
+	if _weapon_range.is_empty():
+		return
+	for group: Array in RangeOutline.components(_weapon_range):
+		var loops: Array = RangeOutline.boundary_loops(group)
+		if loops.is_empty():
+			continue
+		var loop: Array = RangeOutline.outer_loop(loops)
+		if loop.size() < 3:
+			continue
+		var points: Array[Vector2] = RangeOutline.inset_loop(loop, cell_size, OUTLINE_INSET)
+		for index: int in points.size():
+			var a: Vector2 = points[index]
+			var b: Vector2 = points[(index + 1) % points.size()]
+			draw_dashed_line(a, b, Color(WEAPON_RANGE_COLOR, 0.10), 10.0, 8.0, true, true)
+			draw_dashed_line(a, b, Color(WEAPON_RANGE_COLOR, 0.25), 5.0, 8.0, true, true)
+			draw_dashed_line(a, b, WEAPON_RANGE_COLOR, 2.5, 8.0, true, true)
+
+
 func _draw_peek_arrow(from: Vector2, to: Vector2) -> void:
 	draw_line(from, to, PEEK_LINE, PEEK_WIDTH)
 	var direction: Vector2 = (to - from).normalized()

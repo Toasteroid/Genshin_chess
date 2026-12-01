@@ -2,6 +2,7 @@ class_name BattleScene
 extends Node2D
 
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
+const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -162,6 +163,7 @@ var story_runner: StoryRunner:
 var story_adapter: StoryWorldAdapter:
 	get:
 		return story_host.adapter if story_host != null else null
+var story_beacon: Control = null
 var story_view: StoryView:
 	get:
 		return story_host.view if story_host != null else null
@@ -452,6 +454,7 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 		story_port = null
 		return
 	story_port.scene_change_requested.connect(_on_story_scene_change)
+	story_port.beacon_changed.connect(_on_story_beacon)
 	_story_flow_gate = true
 	story_host = BattleStoryHost.new()
 	if not story_host.start(level_data, session, scenario, grid, wave_director, self,
@@ -462,9 +465,25 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 		story_host.finished.connect(_on_story_finished)
 		if story_host.view != null:
 			story_host.view.camera_input.connect(_on_story_camera_input)
+			var layer: CanvasLayer = story_host.view.get_parent() as CanvasLayer
+			if layer != null:
+				story_beacon = StoryBeaconClass.new()
+				story_beacon.name = "StoryBeacon"
+				layer.add_child(story_beacon)
+				story_beacon.setup(camera)
 
 
 ## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
+## 剧情导航箭头：目标格在画面外时画边缘绿色箭头。
+func _on_story_beacon(cell: Vector2i, active: bool) -> void:
+	if story_beacon == null:
+		return
+	if active:
+		story_beacon.set_target(BoardInteraction.cell_center(cell))
+	else:
+		story_beacon.clear()
+
+
 ## 剧本要求开始战斗（号角 / 第一波入场）：放行流程闸门并立刻触发一次
 func _story_battle_start() -> void:
 	_story_flow_allowed = true
@@ -475,6 +494,8 @@ func _story_battle_start() -> void:
 ## 剧本全部跑完：临时交回「清空波次 = 胜利」的常规判定
 ## （等第三波演出章节做出来后，改成由剧本 level_clear 收尾）
 func _on_story_finished() -> void:
+	if story_beacon != null:
+		story_beacon.clear()
 	if _story_flow_gate:
 		session.set_victory_enabled(true)
 
