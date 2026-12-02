@@ -91,6 +91,21 @@ func focus_on(cell: Vector2i) -> void:
 	_clamp_position()
 
 
+## 中等速度平滑对准某格：玩家/敌人回合开始时使用，不瞬移。
+func focus_on_smooth(cell: Vector2i, duration: float = 0.35) -> void:
+	if camera == null:
+		return
+	var target: Vector2 = _clamped(Vector2(
+		cell.x * CELL_SIZE + CELL_SIZE * 0.5, cell.y * CELL_SIZE + CELL_SIZE * 0.5))
+	if duration <= 0.0 or camera.global_position.is_equal_approx(target):
+		camera.global_position = target
+		return
+	if _focus_tween != null and _focus_tween.is_valid():
+		_focus_tween.kill()
+	_focus_tween = camera.create_tween()
+	_focus_tween.tween_property(camera, "global_position", target, duration) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 ## 把镜头对准一组格子的包围盒中心（开场同时框住阿廖莎和沃雅妮莎）。
 func focus_on_cells(cells: Array[Vector2i]) -> void:
 	if camera == null or cells.is_empty():
@@ -138,6 +153,7 @@ func handle_input(event: InputEvent) -> bool:
 
 
 var _dragging: bool = false
+var _focus_tween: Tween = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -149,9 +165,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _clamp_position() -> void:
 	if camera == null or grid == null:
 		return
+	camera.global_position = _clamped(camera.global_position)
+
+
+func _clamped(pos: Vector2) -> Vector2:
+	if grid == null:
+		return pos
 	var map: Rect2 = map_rect()
 	var half: Vector2 = view_size * 0.5 / camera.zoom.x
-	var pos: Vector2 = camera.global_position
 	if map.size.x <= half.x * 2.0:
 		pos.x = map.get_center().x
 	else:
@@ -160,7 +181,7 @@ func _clamp_position() -> void:
 		pos.y = map.get_center().y
 	else:
 		pos.y = clampf(pos.y, map.position.y + half.y, map.end.y - half.y)
-	camera.global_position = pos
+	return pos
 
 
 func _screen_to_world(screen: Vector2) -> Vector2:

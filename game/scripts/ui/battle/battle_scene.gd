@@ -75,6 +75,12 @@ var _retry_button: Button = null
 var _level_meta: Dictionary = {}
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
+## 回合开始：玩家/敌人统一平滑对焦到当前行动者。
+func _focus_camera_on_turn(actor: UnitState) -> void:
+	if camera_controller != null and grid != null and actor != null and grid.has_unit(actor.unit_id):
+		camera_controller.focus_on_smooth(grid.get_cell_of(actor.unit_id))
+
+
 ## 进入地图的第一次我方回合：镜头同时框住我方全部单位；之后恢复正常跟随
 var _initial_camera_framed: bool = false
 var _first_player_turn_started: bool = false
@@ -403,6 +409,10 @@ func _ready() -> void:
 		_frame_initial_camera()
 	else:
 		push_warning("BattleScene: 相机装配失败 %s" % str(camera_controller.errors))
+	# 剧本端口创建时 unit_views 还没建（_start_story 在 ③ 之前），这里补绑一次；
+	# 否则波次 spawn 的维萨戈/帕拉萨提只有逻辑单位、没有 UnitView。
+	if story_port != null:
+		story_port.bind_views(unit_views, camera_controller)
 	# 剧本端口现在可以拿到单位视图与相机了（此前建端口时它们还不存在）
 
 	# ⑧ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
@@ -455,6 +465,8 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 		push_error("BattleScene: 剧本执行端口装配失败")
 		story_port = null
 		return
+	# 端口在场景后半段才创建：这里必须补绑视图/相机，否则新 spawn 的 NPC 没有 UnitView。
+	story_port.bind_views(unit_views, camera_controller)
 	story_port.scene_change_requested.connect(_on_story_scene_change)
 	story_port.beacon_changed.connect(_on_story_beacon)
 	story_port.lead_requested.connect(_on_story_lead)
@@ -640,15 +652,11 @@ func _begin_player_turn(actor: UnitState) -> void:
 	presenter.begin_player_turn(actor)
 	if camera_controller != null and grid != null:
 		if not _first_player_turn_started:
-			# 第一次我方回合保留开场双人取景；之后才跟随当前单位
+			# 第一次我方回合：开场双人取景后，平滑移到当前操作单位
 			_first_player_turn_started = true
 			if not _initial_camera_framed:
 				_frame_initial_camera()
-				if not _initial_camera_framed:
-					camera_controller.focus_on(grid.get_cell_of(actor.unit_id))
-		else:
-			# 跟随：镜头对准当前我方单位（只在需要时才移动，见 focus_on 的钳制）
-			camera_controller.focus_on(grid.get_cell_of(actor.unit_id))
+		camera_controller.focus_on_smooth(grid.get_cell_of(actor.unit_id))
 
 
 ## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。

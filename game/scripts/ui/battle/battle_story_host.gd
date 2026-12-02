@@ -226,7 +226,9 @@ func _act_spawn_unit(action: Dictionary) -> void:
 		_fail_action("spawn_unit", "没有执行端口")
 		return
 	var entry: Dictionary = action.get("entry", {}) if action.get("entry", {}) is Dictionary else {}
-	var cell: Vector2i = _cell_of(action.get("cell", []))
+	# 旧剧本把 cell 写在 entry 里；两种写法都支持，否则会落到 (0,0) 左上角。
+	var raw_cell: Variant = action.get("cell", entry.get("cell", []))
+	var cell: Vector2i = _cell_of(raw_cell)
 	var result: Dictionary = port.spawn_unit(entry, cell)
 	if not bool(result["ok"]):
 		_fail_action("spawn_unit", str(result["reason"]))

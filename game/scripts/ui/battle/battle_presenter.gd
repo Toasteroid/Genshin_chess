@@ -162,6 +162,8 @@ func play_events() -> void:
 				var started: UnitState = scenario.unit_by_id(event.unit_id)
 				if hud.turn_banner != null and started != null:
 					hud.turn_banner.show_turn(scenario.name_of(event.unit_id), started.side)
+				if started != null:
+					host._focus_camera_on_turn(started)
 			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
 				host._refresh_turn_order_bar()
 			BattleEvent.Kind.MOVED:
