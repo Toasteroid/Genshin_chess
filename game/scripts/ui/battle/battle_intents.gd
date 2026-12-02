@@ -295,6 +295,7 @@ func on_skill_pressed(id: StringName) -> void:
 				session.rng, scenario.lookup(), session.register_reaction, session.event_sink(),
 				scenario.reaction_registry()))
 		SkillCatalog.MAIN_FIRE:
+			_switch_weapon_visual(actor, "main")
 			hud.refresh_top_bar(actor, "main")
 			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
 				try_attack_selected(scenario.main_weapon_of(actor.unit_id))
@@ -304,6 +305,7 @@ func on_skill_pressed(id: StringName) -> void:
 			try_attack_selected(melee_weapon_of(actor))
 		SkillCatalog.SUB_FIRE:
 			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
+			_switch_weapon_visual(actor, "secondary")
 			hud.refresh_top_bar(actor, "secondary")
 			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
 				try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
@@ -757,6 +759,19 @@ func _update_hover_hit_chance(cell: Vector2i) -> void:
 	board.board_view.set_hit_chance(cell, int(round(preview.hit_chance * 100.0)))
 
 
+## 按当前开火槽位切换小人手里的武器贴图（HUD 弹药条与立绘要同时变）。
+func _switch_weapon_visual(actor: UnitState, slot: String) -> void:
+	if actor == null:
+		return
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	if weapon == null or weapon.definition == null:
+		return
+	if not weapon.definition.sprite.is_empty():
+		actor.set_pawn_weapon(weapon.definition.sprite)
+		if host.unit_views != null:
+			host.unit_views.refresh_weapon(actor.unit_id)
+
+
 func _show_weapon_range(actor: UnitState, weapon: WeaponState) -> void:
 	if board == null or board.board_view == null or weapon == null or weapon.definition == null:
 		return
@@ -770,7 +785,13 @@ func _show_weapon_range(actor: UnitState, weapon: WeaponState) -> void:
 			var cell: Vector2i = from_cell + Vector2i(dx, dy)
 			if cell == from_cell or not grid.is_inside(cell):
 				continue
-			if CombatLineOfSight.has_clear_los(from_cell, cell, Callable(grid, "is_los_blocking")):
+			# 射程不能穿墙：目标格本身不可走（墙/全身掩体）直接排除；
+			# 中间线任一格不可走或挡视线也排除。
+			if not grid.is_terrain_walkable(cell):
+				continue
+			if CombatLineOfSight.has_clear_los(from_cell, cell,
+					func(c: Vector2i) -> bool:
+						return grid.is_los_blocking(c) or not grid.is_terrain_walkable(c)):
 				cells.append(cell)
 	board.board_view.set_weapon_range(cells)
 

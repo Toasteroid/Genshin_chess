@@ -185,6 +185,88 @@ static func draw_region(
 		stroke_loop(canvas, points, radius, color, width)
 
 
+## 绿色武器射程：与移动范围同一套圆角几何，但描边改为虚线。
+static func draw_dashed_region(
+	canvas: CanvasItem,
+	component: Array[Vector2i],
+	color: Color,
+	cell_size: float,
+	width: float = 2.5,
+	inset: float = 3.0,
+	radius: float = 8.0,
+	include_holes: bool = false,
+	dash: float = 8.0
+) -> void:
+	if canvas == null or component.is_empty():
+		return
+	var loops: Array = boundary_loops(component)
+	if not include_holes:
+		loops = [outer_loop(loops)]
+	for loop_variant: Variant in loops:
+		var loop: Array = simplify(loop_variant as Array)
+		if loop.size() < 3:
+			continue
+		var points: Array[Vector2] = inset_loop(loop, cell_size, inset)
+		if points.size() < 3:
+			continue
+		for pass_data: Array in [
+			[Color(color.r, color.g, color.b, 0.10), width * 4.5],
+			[Color(color.r, color.g, color.b, 0.22), width * 2.4],
+			[color, width],
+		]:
+			_dashed_rounded_loop(canvas, points, radius, pass_data[0] as Color, float(pass_data[1]), dash)
+
+
+static func _dashed_rounded_loop(canvas: CanvasItem, points: Array[Vector2], radius: float,
+		color: Color, width: float, dash: float) -> void:
+	var count: int = points.size()
+	if count < 3:
+		return
+	var tangent_in: Array[Vector2] = []
+	var tangent_out: Array[Vector2] = []
+	var centers: Array[Vector2] = []
+	var cuts: Array[float] = []
+	for index: int in count:
+		var previous: Vector2 = points[(index - 1 + count) % count]
+		var current: Vector2 = points[index]
+		var next: Vector2 = points[(index + 1) % count]
+		var incoming: Vector2 = (current - previous).normalized()
+		var outgoing: Vector2 = (next - current).normalized()
+		var cross: float = incoming.x * outgoing.y - incoming.y * outgoing.x
+		var cut: float = minf(radius, minf((current - previous).length(), (next - current).length()) * 0.5)
+		if cross <= EPS or cut <= EPS:
+			tangent_in.append(current)
+			tangent_out.append(current)
+			centers.append(current)
+			cuts.append(0.0)
+			continue
+		tangent_in.append(current - incoming * cut)
+		tangent_out.append(current + outgoing * cut)
+		centers.append(current + (_inward_normal(previous, current) + _inward_normal(current, next)) * cut)
+		cuts.append(cut)
+	for index: int in count:
+		var next_index: int = (index + 1) % count
+		canvas.draw_dashed_line(tangent_out[index], tangent_in[next_index], color, width, dash, true, true)
+	for index: int in count:
+		if cuts[index] <= EPS:
+			continue
+		var center: Vector2 = centers[index]
+		var start_angle: float = (tangent_in[index] - center).angle()
+		var end_angle: float = (tangent_out[index] - center).angle()
+		var sweep: float = end_angle - start_angle
+		while sweep > PI:
+			sweep -= TAU
+		while sweep < -PI:
+			sweep += TAU
+		var steps: int = maxi(3, int(absf(sweep) * cuts[index] / 4.0))
+		var prev: Vector2 = center + Vector2(cos(start_angle), sin(start_angle)) * cuts[index]
+		for s: int in range(1, steps + 1):
+			var angle: float = start_angle + sweep * float(s) / float(steps)
+			var next_point: Vector2 = center + Vector2(cos(angle), sin(angle)) * cuts[index]
+			canvas.draw_dashed_line(prev, next_point, color, width, dash, true, true)
+			prev = next_point
+
+
 ## 把闭环按圆角描出来：**凸角**用相切圆弧替换尖角，**凹角保持尖角**，拐角之间画直线段。
 ##
 ## 为什么凹角不圆：凹角的圆心在区域外侧，半径与切点关系不再是 cut（要 √2·cut），

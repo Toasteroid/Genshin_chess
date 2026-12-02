@@ -88,5 +88,19 @@
     }
   ],
   "config": "visage",
-  "side": "PLAYER"
+  "side": "PLAYER",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_fat",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_normal",
+    "hair": "res://assets/ui/pawns/preset/hairs/burgundy",
+    "apparel": "res://assets/ui/pawns/preset/apparel/jacket/jacket_fat",
+    "headgear": "res://assets/ui/pawns/preset/apparel/bowlerhat/bowlerhat",
+    "tints": {
+      "hair": "#4A4A4A",
+      "apparel": "#5A3E28",
+      "headgear": "#8A6A20",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  }
 }

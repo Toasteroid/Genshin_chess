@@ -103,6 +103,12 @@ func refresh(unit_id: int) -> void:
 		view.refresh()
 
 
+func refresh_weapon(unit_id: int) -> void:
+	var view: UnitView = views.get(unit_id, null)
+	if view != null:
+		view.refresh_weapon()
+
+
 # ---------------------------------------------------------------- 离场
 
 ## 把一个「已经不在棋盘上」的单位彻底移除：棋盘登记 + 寻路缓存 + 视图节点 + 原地 「>>」 标记。

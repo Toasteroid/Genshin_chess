@@ -96,6 +96,17 @@ func refresh() -> void:
 	queue_redraw()
 
 
+## 切换主/副武器后重建分层小人（贴图路径来自 UnitState.pawn_layers）。
+func refresh_weapon() -> void:
+	if unit == null:
+		return
+	var old_face: String = facing()
+	var old_mirrored: bool = _pawn != null and _pawn.is_mirrored()
+	configure(unit, side_color)
+	if _pawn != null:
+		_pawn.set_facing("west" if old_mirrored else old_face)
+
+
 ## 平滑移动到某格的世界坐标（表现层自己 await 自己的补间，逻辑层不等）。
 ## 目标与上一次相同则直接返回 —— 这样调用方可以放心地「每帧对齐一次」。
 func move_to(target: Vector2, duration: float = 0.12) -> void:

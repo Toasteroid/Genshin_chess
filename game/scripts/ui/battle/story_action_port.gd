@@ -12,6 +12,10 @@ extends RefCounted
 signal scene_change_requested(path: String)
 ## 剧情导航：目标格 + 是否显示（目标在画面外时由 StoryBeacon 画边缘箭头）
 signal beacon_changed(cell: Vector2i, active: bool)
+## 通用带领：leader 走向 target；follower 落后超过 max_gap 时停下等待
+signal lead_requested(unit_id: int, target: Vector2i, follower_id: int, max_gap: int)
+## 剧本补满弹药：场景刷新 HUD 弹药条
+signal ammo_refilled(unit_id: int)
 
 var scenario: BattleScenario = null
 var session: BattleSession = null
@@ -108,6 +112,27 @@ func remove_unit(unit_id: int) -> Dictionary:
 		session.units.erase(unit)
 	if unit_views != null:
 		unit_views.remove_gone(unit_id)
+	return {"ok": true, "reason": ""}
+
+
+## 剧本补给：把该单位主/副武器弹匣补满（第二阶段开场用）。
+func refill_ammo(unit_id: int) -> Dictionary:
+	if scenario == null:
+		return {"ok": false, "reason": "scenario 为空"}
+	var main_weapon: WeaponState = scenario.main_weapon_of(unit_id)
+	var side_weapon: WeaponState = scenario.side_weapon_of(unit_id)
+	if main_weapon == null:
+		return {"ok": false, "reason": "单位没有主武器：u%d" % unit_id}
+	main_weapon.reload()
+	if side_weapon != null:
+		side_weapon.reload()
+	ammo_refilled.emit(unit_id)
+	return {"ok": true, "reason": ""}
+
+
+## 通用带领：只发请求，实际沿路径走位由场景的 StoryEscortController 执行。
+func lead_unit(unit_id: int, target: Vector2i, follower_id: int, max_gap: int = 4) -> Dictionary:
+	lead_requested.emit(unit_id, target, follower_id, maxi(1, max_gap))
 	return {"ok": true, "reason": ""}
 
 

@@ -38,6 +38,11 @@ func _run() -> void:
 	scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
 	await _frames(3)
 	_check("目标选择显示绿色射程虚线", scene.board_view.has_weapon_range())
+	var solid_in_range: int = 0
+	for cell: Vector2i in scene.board_view.weapon_range_cells():
+		if not scene.grid.is_terrain_walkable(cell):
+			solid_in_range += 1
+	_check("绿色射程不包含墙/不可通行格（%d）" % solid_in_range, solid_in_range == 0)
 	scene.intents._update_hover_hit_chance(scene.grid.get_cell_of(enemy.unit_id))
 	_check("悬停敌人显示绿色命中率（%s）" % scene.board_view.hit_chance_text(),
 		scene.board_view.hit_chance_text().ends_with("%"))

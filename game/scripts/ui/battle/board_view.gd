@@ -107,6 +107,10 @@ func has_weapon_range() -> bool:
 	return not _weapon_range.is_empty()
 
 
+func weapon_range_cells() -> Array[Vector2i]:
+	return _weapon_range.duplicate()
+
+
 ## 悬停敌人时在目标格上显示绿色命中率（-1 或空串 = 隐藏）。
 func set_hit_chance(cell: Vector2i, percent: int) -> void:
 	_hit_chance_cell = cell
@@ -247,19 +251,8 @@ func _draw_weapon_range(cell_size: float) -> void:
 	if _weapon_range.is_empty():
 		return
 	for group: Array in RangeOutline.components(_weapon_range):
-		var loops: Array = RangeOutline.boundary_loops(group)
-		if loops.is_empty():
-			continue
-		var loop: Array = RangeOutline.outer_loop(loops)
-		if loop.size() < 3:
-			continue
-		var points: Array[Vector2] = RangeOutline.inset_loop(loop, cell_size, OUTLINE_INSET)
-		for index: int in points.size():
-			var a: Vector2 = points[index]
-			var b: Vector2 = points[(index + 1) % points.size()]
-			draw_dashed_line(a, b, Color(WEAPON_RANGE_COLOR, 0.10), 10.0, 8.0, true, true)
-			draw_dashed_line(a, b, Color(WEAPON_RANGE_COLOR, 0.25), 5.0, 8.0, true, true)
-			draw_dashed_line(a, b, WEAPON_RANGE_COLOR, 2.5, 8.0, true, true)
+		RangeOutline.draw_dashed_region(self, group, WEAPON_RANGE_COLOR, cell_size,
+			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false, 8.0)
 
 
 func _draw_peek_arrow(from: Vector2, to: Vector2) -> void:

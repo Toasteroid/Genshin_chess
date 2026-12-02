@@ -159,9 +159,11 @@ func _build_handlers() -> void:
 		"battle_start": _act_battle_start,
 		"spawn_unit": _act_spawn_unit,
 		"move_unit": _act_move_unit,
+		"lead_unit": _act_lead_unit,
 		"remove_unit": _act_remove_unit,
 		"camera": _act_camera,
 		"beacon": _act_beacon,
+		"refill_ammo": _act_refill_ammo,
 		"enemies_leave": _act_enemies_leave,
 		"remove_targets": _act_remove_targets,
 		"scene_change": _act_scene_change,
@@ -241,6 +243,17 @@ func _act_move_unit(action: Dictionary) -> void:
 		_fail_action("move_unit", str(result["reason"]))
 
 
+func _act_lead_unit(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("lead_unit", "没有执行端口")
+		return
+	var result: Dictionary = port.lead_unit(
+		int(action.get("unit", -1)), _cell_of(action.get("target", [])),
+		int(action.get("follower", 1)), int(action.get("max_gap", 4)))
+	if not bool(result["ok"]):
+		_fail_action("lead_unit", str(result["reason"]))
+
+
 func _act_remove_unit(action: Dictionary) -> void:
 	if port == null:
 		_fail_action("remove_unit", "没有执行端口")
@@ -262,6 +275,15 @@ func _act_camera(action: Dictionary) -> void:
 	var result: Dictionary = port.focus_cells(cells) if not cells.is_empty() else port.focus_cell(_cell_of(action.get("cell", [])))
 	if not bool(result["ok"]):
 		_fail_action("camera", str(result["reason"]))
+
+
+func _act_refill_ammo(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("refill_ammo", "没有执行端口")
+		return
+	var result: Dictionary = port.refill_ammo(int(action.get("unit", 1)))
+	if not bool(result["ok"]):
+		_fail_action("refill_ammo", str(result["reason"]))
 
 
 func _act_beacon(action: Dictionary) -> void:

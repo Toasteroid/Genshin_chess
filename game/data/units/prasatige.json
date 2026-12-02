@@ -84,5 +84,19 @@
     }
   ],
   "config": "prasatige",
-  "side": "PLAYER"
+  "side": "PLAYER",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_fat",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_wide",
+    "hair": "res://assets/ui/pawns/preset/hairs/senorita",
+    "apparel": "res://assets/ui/pawns/preset/apparel/powerarmor/powerarmor_fat",
+    "headgear": "res://assets/ui/pawns/preset/apparel/powerarmorhelmet/powerarmorhelmet",
+    "tints": {
+      "hair": "#D4AF37",
+      "apparel": "#D0D0D0",
+      "headgear": "#D0D0D0",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  }
 }

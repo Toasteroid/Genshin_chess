@@ -4,7 +4,7 @@
   "name": "第七近卫军队长",
   "side_hint": "enemy",
   "role": "shield",
-  "avatar": "",
+  "avatar": "fatui_7thguard_captain",
   "rank": "Elite",
   "weapon_hint": "fatui_rifle",
   "level1": {
@@ -51,5 +51,19 @@
       "description": "使自身和直线距离最近的 1 名单位防御力提高 2，持续 3 回合。",
       "quote": ""
     }
-  ]
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/afro",
+    "apparel": "res://assets/ui/pawns/preset/apparel/powerarmor/powerarmor_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/powerarmorhelmet/powerarmorhelmet",
+    "tints": {
+      "hair": "#5A2A7A",
+      "apparel": "#5A2A7A",
+      "headgear": "#5A2A7A",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  }
 }

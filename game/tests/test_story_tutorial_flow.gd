@@ -47,6 +47,7 @@ func _run() -> void:
 	await _frames(4)
 	_check("点阿廖莎后按主武器进入目标选择", scene.story_adapter.aim_armed(1, "main"))
 	_check("主武器目标选择时显示绿色射程虚线", scene.board_view.has_weapon_range())
+	_check("主武器立绘切到狙击枪", str(scene.scenario.unit_by_id(1).pawn_layers().get("weapon", "")).contains("sniper"))
 	await _drain_dialogue(scene, 60)
 	_check("进入第一枪目标（%s）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("射击靶心"))
@@ -71,6 +72,7 @@ func _run() -> void:
 	scene.intents.on_skill_pressed(SkillCatalog.SUB_FIRE)
 	await _frames(4)
 	_check("检测到副武器目标选择", scene.story_adapter.aim_armed(1, "secondary"))
+	_check("副武器立绘切到手枪", str(scene.scenario.unit_by_id(1).pawn_layers().get("weapon", "")).contains("pistol"))
 	await _drain_dialogue(scene, 60)
 	_check("进入第二枪目标（%s）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("单击靶子"))
@@ -87,9 +89,15 @@ func _run() -> void:
 	_check("教学一跑完进入教学二（%s）" % scene.story_runner.current_chapter(),
 		scene.story_runner.current_chapter() == "tutorial_3")
 	await _frames(4)
-	_check("教学二开场沃雅妮莎走到左下靶场（%s）" % str(scene.grid.get_cell_of(2)),
-		scene.grid.get_cell_of(2) == Vector2i(31, 78))
+	_check("教学二开场沃雅妮莎开始带队而不是瞬移（%s）" % str(scene.grid.get_cell_of(2)),
+		scene.grid.get_cell_of(2) != Vector2i(31, 78) and scene.grid.get_cell_of(2) != Vector2i(51, 45))
 	_check("沃雅妮莎在画面外时有绿色导航箭头", scene.story_beacon != null and scene.story_beacon.active)
+	_check("教学二开场补满主武器弹药（%d/%d）" % [scene.scenario.main_weapon_of(1).ammo,
+		scene.scenario.main_weapon_of(1).definition.ammo_cap],
+		scene.scenario.main_weapon_of(1).ammo == scene.scenario.main_weapon_of(1).definition.ammo_cap)
+	_check("教学二开场补满副武器弹药（%d/%d）" % [scene.scenario.side_weapon_of(1).ammo,
+		scene.scenario.side_weapon_of(1).definition.ammo_cap],
+		scene.scenario.side_weapon_of(1).ammo == scene.scenario.side_weapon_of(1).definition.ammo_cap)
 
 	scene.queue_free()
 	await _frames(1)

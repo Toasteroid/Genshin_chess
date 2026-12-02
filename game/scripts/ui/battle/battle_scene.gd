@@ -3,6 +3,7 @@ extends Node2D
 
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
+const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -164,6 +165,7 @@ var story_adapter: StoryWorldAdapter:
 	get:
 		return story_host.adapter if story_host != null else null
 var story_beacon: Control = null
+var story_escort = null
 var story_view: StoryView:
 	get:
 		return story_host.view if story_host != null else null
@@ -455,6 +457,14 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 		return
 	story_port.scene_change_requested.connect(_on_story_scene_change)
 	story_port.beacon_changed.connect(_on_story_beacon)
+	story_port.lead_requested.connect(_on_story_lead)
+	story_port.ammo_refilled.connect(func(unit_id: int) -> void:
+		var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+		if hud != null:
+			hud.refresh_top_bar(unit, "main"))
+	if unit_views != null:
+		story_escort = StoryEscortClass.new()
+		story_escort.setup(get_tree(), grid, scenario, unit_views)
 	_story_flow_gate = true
 	story_host = BattleStoryHost.new()
 	if not story_host.start(level_data, session, scenario, grid, wave_director, self,
@@ -474,6 +484,15 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 
 
 ## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
+## 通用带领：Vody 走一段，等玩家跟上，再走一段（不瞬移）。
+func _on_story_lead(unit_id: int, target: Vector2i, follower_id: int, max_gap: int) -> void:
+	if story_escort == null and unit_views != null:
+		story_escort = StoryEscortClass.new()
+		story_escort.setup(get_tree(), grid, scenario, unit_views)
+	if story_escort != null:
+		story_escort.lead(unit_id, target, follower_id, max_gap)
+
+
 ## 剧情导航箭头：目标格在画面外时画边缘绿色箭头。
 func _on_story_beacon(cell: Vector2i, active: bool) -> void:
 	if story_beacon == null:
@@ -496,6 +515,8 @@ func _story_battle_start() -> void:
 func _on_story_finished() -> void:
 	if story_beacon != null:
 		story_beacon.clear()
+	if story_escort != null:
+		story_escort.stop()
 	if _story_flow_gate:
 		session.set_victory_enabled(true)
 

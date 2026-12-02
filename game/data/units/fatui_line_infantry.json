@@ -4,7 +4,7 @@
   "name": "愚人众线列军",
   "side_hint": "enemy",
   "role": "strike",
-  "avatar": "",
+  "avatar": "fatui_line_infantry",
   "rank": "Normal",
   "weapon_hint": "fatui_rifle",
   "level1": {
@@ -35,5 +35,19 @@
     "armor": null,
     "gear": null
   },
-  "skills": []
+  "skills": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/afro",
+    "apparel": "res://assets/ui/pawns/preset/apparel/vestplate/vestplate_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "tints": {
+      "hair": "#5A2A7A",
+      "apparel": "#5A2A7A",
+      "headgear": "#5A2A7A",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  }
 }
