@@ -1,5 +1,7 @@
 class_name AttackResolver
 extends RefCounted
+
+const CombatTargetClass = preload("res://scripts/core/combat_target.gd")
 ## 逻辑层：一次「开火行为」的完整结算编排。
 ##
 ## 位置说明：本类只做「编排」，不含任何公式（公式全在 scripts/systems/combat/）。
@@ -152,6 +154,41 @@ static func resolve_volley(
 	rng: DeterministicRng,
 	allow_combo: bool
 ) -> VolleyResult:
+	return _resolve_target(
+		attacker, CombatTargetClass.for_unit(defender), weapon,
+		attacker_cell, defender_cell, defender_is_exposed, cell_kind_of, balance, rng, allow_combo)
+
+
+## 统一目标结算：UnitState / TargetState 都由 CombatTarget 适配。
+static func resolve_target(
+	attacker: UnitState,
+	defender,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	defender_is_exposed: bool,
+	cell_kind_of: Callable,
+	balance: CombatBalance,
+	rng: DeterministicRng,
+	allow_combo: bool
+) -> VolleyResult:
+	return _resolve_target(
+		attacker, defender, weapon, attacker_cell, defender_cell,
+		defender_is_exposed, cell_kind_of, balance, rng, allow_combo)
+
+
+static func _resolve_target(
+	attacker: UnitState,
+	defender,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	defender_is_exposed: bool,
+	cell_kind_of: Callable,
+	balance: CombatBalance,
+	rng: DeterministicRng,
+	allow_combo: bool
+) -> VolleyResult:
 	var result: VolleyResult = VolleyResult.new()
 
 	var chain: VolleyChain = _prepare(
@@ -199,9 +236,9 @@ static func resolve_volley(
 			result.total_hp_damage += shot.hp_damage
 			if outcome.became_downed:
 				result.defender_downed = true
-				# 倒地倒计时必须在「受伤瞬间」写进状态：否则倒地者永远停在倒计时 0，
-				# 随机 4~8 回合后死亡的规则（R-15）就形同不存在。
-				DownedTimer.enter_downed_with_roll(defender, rng, balance)
+				# 倒地倒计时只属于单位；可破坏物没有倒地态。
+				if defender.is_unit():
+					DownedTimer.enter_downed_with_roll(defender.unit, rng, balance)
 			if outcome.died:
 				result.defender_died = true
 		result.shots.append(shot)
@@ -213,7 +250,7 @@ static func resolve_volley(
 	# ---- 碎甲：整次开火后才生效（A1 / E1）
 	if pending_pierce > 0.0:
 		result.armor_pierced = defender.apply_armor_pierce(pending_pierce)
-	result.armor_after = maxf(0.0, defender.attributes.get_final(AttributeSet.ARMOR))
+	result.armor_after = defender.get_armor()
 
 	# ---- 受伤事件（整次开火至多一次）
 	result.defender_damaged = result.total_hp_damage > 0
@@ -251,7 +288,7 @@ static func preview_volley(
 	balance: CombatBalance
 ) -> VolleyPreview:
 	var chain: VolleyChain = _prepare(
-		attacker, defender, weapon,
+		attacker, CombatTargetClass.for_unit(defender), weapon,
 		attacker_cell, defender_cell, defender_is_exposed,
 		cell_kind_of, balance
 	)
@@ -286,7 +323,7 @@ static func preview_volley(
 ## 合法性判定 + 命中链 + 伤害端。resolve_volley 与 preview_volley 的唯一真相。
 static func _prepare(
 	attacker: UnitState,
-	defender: UnitState,
+	defender,
 	weapon: WeaponState,
 	attacker_cell: Vector2i,
 	defender_cell: Vector2i,
@@ -346,6 +383,21 @@ static func _prepare(
 		chain.reject_reason = "no_ammo"
 		return chain
 	chain.shots = weapon.available_shots()
+	if defender.profile.has("shots"):
+		chain.shots = mini(chain.shots, maxi(1, int(defender.profile.get("shots", 1))))
+
+	# 训练靶：必中，但仍走同一条射程/LoS/弹药链。
+	if bool(defender.profile.get("guaranteed_hit", false)):
+		chain.cover_bonus = 0.0
+		chain.evasion_multiplier = 1.0
+		chain.range_multiplier = 1.0
+		chain.shot_chance = 1.0
+		chain.defense_value = 0.0
+		chain.defense_dim = 0.0
+		chain.armor_snapshot = 0.0
+		chain.damage_per_hit = float(defender.profile.get("damage", 1.0))
+		chain.legal = true
+		return chain
 
 	# ---- 命中侧
 	# 近战不看掩体（Rimworld 口径）：掩体加成恒为 0。
@@ -366,13 +418,13 @@ static func _prepare(
 		chain.cover_cell = Vector2i(-1, -1)
 		chain.cover_kind = 0
 	# UI-11：抄下参与计算的原值（只读，不改公式）
-	chain.defense_value = defender.attributes.get_final(AttributeSet.DEF)
+	chain.defense_value = defender.attributes_proxy().get_final(AttributeSet.DEF)
 	chain.def_pen = definition.def_pen
 	chain.defense_softness = balance.defense_softness
 	chain.shoot_value = attacker.attributes.get_final(AttributeSet.SHOOT)
 	chain.free_range = balance.free_range
 	chain.evasion_multiplier = CombatEvasion.evasion_multiplier(
-		defender.attributes.get_final(AttributeSet.DEF),
+		defender.attributes_proxy().get_final(AttributeSet.DEF),
 		chain.cover_bonus,
 		definition.def_pen,
 		balance.defense_softness,
@@ -396,7 +448,7 @@ static func _prepare(
 		chain.shot_chance = clampf(chain.shot_chance * 0.5, 0.0, 1.0)
 
 	# ---- 护甲快照：整次开火共用同一份
-	chain.armor_snapshot = maxf(0.0, defender.attributes.get_final(AttributeSet.ARMOR))
+	chain.armor_snapshot = maxf(0.0, defender.get_armor())
 
 	# ---- 伤害端（含武器特效）
 	var damage_multiplier: float = attacker.attributes.get_final(AttributeSet.DMGMUL)
@@ -405,7 +457,7 @@ static func _prepare(
 	damage_multiplier += effect_bonus.x
 	damage_flat += effect_bonus.y
 
-	var defense_dim: float = defender.attributes.get_final(
+	var defense_dim: float = defender.attributes_proxy().get_final(
 		AttributeSet.STRIKE_DIM if chain.is_melee else AttributeSet.SHOOT_DIM
 	)
 	chain.defense_dim = defense_dim
@@ -423,7 +475,7 @@ static func _prepare(
 
 
 ## 武器特效里对「伤害端」的增益。按全局规则：百分比汇入 DMGMUL，固定值汇入 DMGPLUS。
-static func _effect_damage_bonus(definition: WeaponDefinition, defender: UnitState) -> Vector2:
+static func _effect_damage_bonus(definition: WeaponDefinition, defender) -> Vector2:
 	var bonus: Vector2 = Vector2.ZERO
 
 	if definition.has_effect("bonus_vs_shield") and defender.get_shield() > 0.0:

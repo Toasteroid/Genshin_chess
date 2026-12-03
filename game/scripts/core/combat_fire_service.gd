@@ -6,7 +6,9 @@ extends RefCounted
 ## 单位目标：委托 AttackResolver（命中/闪避/探身/掩体/伤害的唯一公式链）。
 ## 可破坏物目标：训练靶必中，但仍共享射程/LoS/AP/弹药规则。
 
-const PROP_SHOT_DAMAGE: int = 1
+const CombatTargetClass = preload("res://scripts/core/combat_target.gd")
+
+static var _balance: CombatBalance = null
 
 
 ## 单位开火：保持 3v3 既有行为，但让 AttackAction 不再直接触碰公式。
@@ -52,6 +54,8 @@ static func validate_prop(
 
 
 ## 真正结算可破坏物开火。返回 {ok, reason, fired, destroyed_now}。
+## 不再自己扣弹药/打 HP：训练靶是 CombatTarget 的 guaranteed_hit 策略，
+## 实际仍走 AttackResolver 的同一条射程/LoS/弹药链。
 static func resolve_prop(
 	attacker: UnitState,
 	cell: Vector2i,
@@ -62,13 +66,20 @@ static func resolve_prop(
 	cell_kind_of: Callable
 ) -> Dictionary:
 	var reason: String = validate_prop(attacker, cell, targets, cost, weapon, attacker_cell, cell_kind_of)
+	if reason.is_empty() and weapon == null:
+		reason = "no_weapon"
 	if not reason.is_empty():
 		return {"ok": false, "reason": reason, "fired": false, "destroyed_now": false}
-	if weapon != null:
-		weapon.spend(1)
+	var target = CombatTargetClass.for_training_target(targets, cell)
+	if _balance == null:
+		_balance = CombatBalance.load_from()
+	var result: AttackResolver.VolleyResult = AttackResolver.resolve_target(
+		attacker, target, weapon, attacker_cell, cell, false,
+		cell_kind_of, _balance, DeterministicRng.new(0), false)
+	if not result.rejected_reason.is_empty():
+		return {"ok": false, "reason": result.rejected_reason, "fired": false, "destroyed_now": false}
 	attacker.spend_ap(cost)
 	# 靶场同样算一次开火：飞行（居高临下）在这里也必须扣次数。
 	if attacker.is_flying():
 		attacker.consume_flying_shot()
-	var destroyed: bool = targets.damage(cell, PROP_SHOT_DAMAGE)
-	return {"ok": true, "reason": "", "fired": true, "destroyed_now": destroyed}
+	return {"ok": true, "reason": "", "fired": true, "destroyed_now": result.defender_died}

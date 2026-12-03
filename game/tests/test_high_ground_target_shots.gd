@@ -25,7 +25,8 @@ func _initialize() -> void:
 	actor.set_ap(2)
 	var main_shot: TargetShotAction = TargetShotAction.new(
 		actor, Vector2i(6, 2), scenario.targets, [], ApEconomy.free_action(), "main",
-		scenario.main_weapon_of(1))
+		scenario.main_weapon_of(1), scenario.grid.get_cell_of(1),
+		Callable(scenario.grid, "cell_kind_at"))
 	main_shot.step()
 	_check("主武器打靶成功", main_shot.fired and main_shot.rejected_reason.is_empty())
 	_check("主武器打靶消耗飞行次数（剩 %d）" % actor.flying_shots_left(),
@@ -33,7 +34,8 @@ func _initialize() -> void:
 	actor.set_ap(2)
 	var side_shot: TargetShotAction = TargetShotAction.new(
 		actor, Vector2i(7, 2), scenario.targets, [], ApEconomy.free_action(), "secondary",
-		scenario.side_weapon_of(1))
+		scenario.side_weapon_of(1), scenario.grid.get_cell_of(1),
+		Callable(scenario.grid, "cell_kind_at"))
 	side_shot.step()
 	_check("副武器打靶成功", side_shot.fired and side_shot.rejected_reason.is_empty())
 	_check("副武器打靶消耗飞行次数（剩 %d）" % actor.flying_shots_left(),

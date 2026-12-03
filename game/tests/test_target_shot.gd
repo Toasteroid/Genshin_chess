@@ -46,7 +46,9 @@ func _initialize() -> void:
 	var actor: UnitState = session.current_unit()
 	_check("轮到我方（u%d）" % (actor.unit_id if actor != null else -1), actor != null and actor.side == UnitState.Side.PLAYER)
 	var events: Array = []
-	var shot: TargetShotAction = TargetShotAction.new(actor, Vector2i(6, 2), scenario.targets, events)
+	var shot: TargetShotAction = TargetShotAction.new(actor, Vector2i(6, 2), scenario.targets, events,
+		ApEconomy.all_remaining(), "main", scenario.main_weapon_of(actor.unit_id),
+		scenario.grid.get_cell_of(actor.unit_id), Callable(scenario.grid, "cell_kind_at"))
 	session.submit(shot)
 	session.advance()
 	_check("射击成功", shot.fired and shot.rejected_reason.is_empty())

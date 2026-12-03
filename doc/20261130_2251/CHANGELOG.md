@@ -35,9 +35,10 @@
 
 ## 2026-12-04（单一开火入口 / 测试场景隔离）
 
-- 新增 `CombatFireService`：所有开火的唯一逻辑入口；单位目标委托 `AttackResolver`，可破坏物目标共享射程/LoS/AP/弹药/伤害；
+- 新增 `CombatTarget` + `CombatFireService`：单位与靶子都转成 `CombatTarget`，**统一进入 AttackResolver 同一条射程/LoS/探身/命中/闪避/伤害链**；
 - `AttackAction`、`TargetShotAction` 都变成薄动作适配器；`TargetShotIntent` 不再拥有 LoS 等战斗规则；
-- 训练靶仍是必中策略，但必须过 LoS；主/副武器一致；
+- 训练靶只是 `guaranteed_hit` profile，仍必须过 LoS；主/副武器一致；
+- **10 局 3v3 对拍通过**：与重构前基线（不同 seed/操作序列）事件序列、决策、终态、SHA256 全一致；
 - 生产 `battle.tscn` 不再默认 `skirmish_3v3_arena.json`；新增 `scenes/tests/battle_3v3.tscn`，测试显式依赖测试场景；
 - AI/场景/UI 不再反向依赖测试场景；
 - 守卫：架构边界 6、生产场景显式启动 3、真实靶场 LoS 12、主/副靶场次数 7；全量 **136 套件 / 5,802 断言 / 0 失败 / 23.2s**。

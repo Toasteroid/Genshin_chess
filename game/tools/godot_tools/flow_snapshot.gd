@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path game -s res://tools/flow_snapshot.gd -- save   res://tests/fixtures/battle_flow_10.json
 ##   godot --headless --path game -s res://tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 ## 每次 run 记录：每步事件序列 + AI 决策序列 + 终态 + SHA256 流程摘要。
-const SCENARIO_PATH: String = "res://data/battles/skirmish_3v3.json"
+const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 const BASE_SEED: int = 20261126
 const GAMES: int = 10
 const MAX_STEPS: int = 4000

@@ -40,7 +40,9 @@ func _run() -> void:
 	var target_cell: Vector2i = Vector2i(int(level["targets"][0]["cell"][0]), int(level["targets"][0]["cell"][1]))
 	var events: Array = []
 	var shot: TargetShotAction = TargetShotAction.new(
-		actor, target_cell, scenario.targets, events, ApEconomy.fixed_cost(1, false), "secondary")
+		actor, target_cell, scenario.targets, events, ApEconomy.fixed_cost(1, false), "secondary",
+		scenario.side_weapon_of(actor.unit_id), scenario.grid.get_cell_of(actor.unit_id),
+		Callable(scenario.grid, "cell_kind_at"))
 	session.submit(shot)
 	session.advance()
 	_check("副武器射击成功", shot.fired and shot.destroyed_now)
@@ -50,7 +52,9 @@ func _run() -> void:
 
 	# 主武器仍是「全部 AP + 结束回合」：用同一把枪打第二个靶子做对照
 	var second_cell: Vector2i = Vector2i(int(level["targets"][1]["cell"][0]), int(level["targets"][1]["cell"][1]))
-	var main_shot: TargetShotAction = TargetShotAction.new(actor, second_cell, scenario.targets, [], ApEconomy.all_remaining(), "main")
+	var main_shot: TargetShotAction = TargetShotAction.new(actor, second_cell, scenario.targets, [],
+		ApEconomy.all_remaining(), "main", scenario.main_weapon_of(actor.unit_id),
+		scenario.grid.get_cell_of(actor.unit_id), Callable(scenario.grid, "cell_kind_at"))
 	main_shot.step()
 	_check("主武器打靶花掉全部 AP（剩 %d）" % actor.get_ap(), actor.get_ap() == 0)
 

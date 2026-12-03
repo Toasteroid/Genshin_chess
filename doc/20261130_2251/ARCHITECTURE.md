@@ -65,7 +65,8 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `DefenseBuffAction` / `IgniteAction` | core | 敌方防御强化 / 纵火狂动作；AI 决策在 `AiBrain` |
 | `TurnManager` | core | 行动轴排序、AP 刷新、跳过 `scripted_idle` 引导 NPC |
 | `TargetState` | core | 靶子（可破坏道具）唯一状态所有者：`cell→HP`、`destroyed(cell)` |
-| `CombatFireService` | core | **唯一开火入口**：单位目标委托 AttackResolver；可破坏物目标共享射程/LoS/AP/弹药/伤害 |
+| `CombatTarget` | core | 目标适配器：UnitState / TargetState 都转成同一种目标，进入 AttackResolver |
+| `CombatFireService` | core | **唯一开火入口**：单位与靶子都进同一套 AttackResolver；靶子用 guaranteed_hit profile |
 | `TargetShotAction` | core | 靶子动作的薄适配器：只发行动栈事件，规则全部转调 CombatFireService |
 | `AttackAction/AttackCommit` | core | 单位间 volley（命中/闪避/掩体/护盾）；公式由 AttackResolver 持有 |
 | `ApEconomy` | core | AP 代价纯函数：主武器=全 AP+结束回合；副武器/换弹=1AP 不结束 |
@@ -89,8 +90,11 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 正式地图（data/maps/*.json）
         ↓ 只提交目标/请求
 CombatFireService（core，唯一开火入口）
-   ├─ UnitTarget  → AttackResolver（射程/LoS/探身/掩体/命中/闪避/伤害）
-   └─ PropTarget  → 训练靶必中策略（共享射程/LoS/AP/弹药/伤害）
+        ↓
+CombatTarget 适配器（UnitState / TargetState）
+        ↓
+AttackResolver（射程/LoS/探身/掩体/命中/闪避/伤害）
+   └─ 训练靶 profile: guaranteed_hit，仍共享射程/LoS/弹药
         ↓
 BattleAction（事件/行动栈）
 ```
