@@ -50,7 +50,7 @@ var _battle_info: PackedStringArray = []
 var _collapsed: Dictionary = {
 	SECTION_WEAPON: true,
 	SECTION_EQUIP: true,
-	SECTION_HEDIFF: true,
+	SECTION_HEDIFF: false,
 	SECTION_SOURCES: true,
 }
 ## 每个可点分段的标题区域（用于点击展开/收起），由 _draw() 填充
@@ -189,7 +189,9 @@ func _hediff_lines(unit: UnitState) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for hediff: HediffInstance in unit.get_hediffs():
 		var name_text: String = hediff.definition.display_name if hediff.definition != null else "?"
-		out.append(name_text)
+		var stacks_text: String = " ×%d" % hediff.stacks if hediff.stacks > 1 else ""
+		var remain: int = maxi(0, hediff.remaining_turns)
+		out.append("%s%s｜剩余 %d 回合" % [name_text, stacks_text, remain])
 	if out.is_empty():
 		out.append("无")
 	return out

@@ -1,7 +1,7 @@
 extends SceneTree
 ## UI-10 验收：右方信息面板（BattleInfoPanel）。
 ##
-## 覆盖：显示名/HP/WILL/AP、武器与弹药、装备、Hediff；三段默认收缩、点击标题可展开；
+## 覆盖：显示名/HP/WILL/AP、武器与弹药、装备、Hediff；武器/装备默认收缩，Hediff 默认展开；
 ## 选中敌人时额外显示开火预判。
 
 const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
@@ -85,7 +85,7 @@ func _test_current(panel: BattleInfoPanel, scenario: BattleScenario, ally: UnitS
 func _test_sections(panel: BattleInfoPanel) -> void:
 	_check("武器默认收缩", panel.is_collapsed(BattleInfoPanel.SECTION_WEAPON))
 	_check("装备默认收缩", panel.is_collapsed(BattleInfoPanel.SECTION_EQUIP))
-	_check("Hediff 默认收缩", panel.is_collapsed(BattleInfoPanel.SECTION_HEDIFF))
+	_check("Hediff 默认展开（剩余回合可见）", not panel.is_collapsed(BattleInfoPanel.SECTION_HEDIFF))
 	var collapsed_text: String = "\n".join(panel.lines())
 	_check("收缩时显示 ▸ 且不展示内容",
 		collapsed_text.contains("▸ 武器") and not collapsed_text.contains("主武器："))
