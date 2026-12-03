@@ -828,7 +828,7 @@ func _clear_target_aim() -> void:
 
 
 ## 靶子开火前的准星 + 瞄准线（与 3v3 单位开火同一套表现，timing 同样受 pacing 控制）。
-func _present_target_shot(cell: Vector2i) -> void:
+func _present_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:
 		return
 	var actor: UnitState = session.current_unit()
@@ -843,6 +843,14 @@ func _present_target_shot(cell: Vector2i) -> void:
 	var remain: float = host.player_shot_seconds - delay
 	if remain > 0.0:
 		await host.get_tree().create_timer(remain).timeout
+	# 靶场也要有弹道：此前只画准星/瞄准线，子弹从不飞出（用户 2026-12-03 报）。
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if secondary else scenario.main_weapon_of(actor.unit_id)
+	if weapon != null and weapon.definition != null and not weapon.definition.projectile.is_empty():
+		var from_pos: Vector2 = host._muzzle_pos_of(actor.unit_id)
+		if from_pos == Vector2.ZERO:
+			from_pos = BoardInteraction.cell_center(grid.get_cell_of(actor.unit_id))
+		hud.fx.spawn_projectile(from_pos, BoardInteraction.cell_center(cell),
+			weapon.definition.projectile)
 	hud.fx.clear_enemy_aim()
 	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 
@@ -855,7 +863,7 @@ func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 		var shooter: UnitState = session.current_unit()
 		if shooter != null:
 			host.unit_views.face_toward_cell(shooter.unit_id, cell)
-	await _present_target_shot(cell)
+	await _present_target_shot(cell, secondary)
 	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
 	var intent: TargetShotIntent = TargetShotIntent.new()
 	await intent.execute({
