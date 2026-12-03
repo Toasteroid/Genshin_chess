@@ -54,6 +54,14 @@ func _run() -> void:
 				await _frames(4)
 			_check("点图标发出技能信号", seen.has(&"alyosha_high_ground"))
 			_check("点击后真正施放：阿廖莎进入飞行", actor.is_flying())
+			var hg_entry: SkillCatalog.Entry = panel.entry_of(&"alyosha_high_ground")
+			var hg_state: Dictionary = SkillCatalog.availability_of(
+				hg_entry, actor, scene.scenario.main_weapon_of(actor.unit_id),
+				scene.scenario.side_weapon_of(actor.unit_id), scene.scenario.units)
+			_check("施放后立即进入冷却（%s）" % str(hg_state.get("reason", "")),
+				not bool(hg_state.get("enabled", true)))
+			var hg_button: Button = panel.button_of(&"alyosha_high_ground")
+			_check("施放后按钮立即变暗", hg_button != null and hg_button.modulate.a < 0.9)
 		# 切换按钮：默认收起，点击后展开到右侧
 		var toggle: Button = scene.hud.character_skill_toggle
 		var host: Control = scene.hud.character_skill_host

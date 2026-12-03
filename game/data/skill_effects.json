@@ -9,12 +9,11 @@
     }
   },
   "alyosha_terrain": {
-    "spine38": {
-      "json": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/fly1.json",
-      "images_dir": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/images",
-      "animation": "fly_1",
-      "duration": 1.2,
-      "scale": 1
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/images/bs_wbb9.png",
+      "duration": 0.8,
+      "scale": 2.0,
+      "travel_cells": 6
     }
   },
   "alyosha_high_ground": {

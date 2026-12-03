@@ -23,7 +23,8 @@ func _init(
 	p_rng: DeterministicRng, p_events: Array = [], p_cost: ApEconomy.Cost = null
 ) -> void:
 	caster = p_caster
-	direction = p_direction
+	# 容忍选中「正上方第二格」这类长度 >1 的方向；动作实际只沿单位方向推。
+	direction = _unit_direction(p_direction)
 	grid = p_grid
 	units = p_units
 	rng = p_rng
@@ -79,6 +80,12 @@ func _push_enemy(enemy: UnitState, from_cell: Vector2i) -> void:
 	var damage: int = moved * DAMAGE_PER_TILE
 	if damage > 0:
 		enemy.apply_direct_hp_loss(damage)
+	if moved > 0:
+		# 表现层要看见击退：先同步视图移动，再跳伤害。
+		events.append(BattleEvent.make(BattleEvent.Kind.MOVED, enemy.unit_id))
+	if damage > 0:
+		events.append(BattleEvent.make(
+			BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, enemy.unit_id, float(damage), "terrain_push"))
 	pushed.append({"unit_id": enemy.unit_id, "tiles": moved, "damage": damage, "cell": cell})
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, enemy.unit_id, float(moved), "terrain_push"
@@ -90,6 +97,16 @@ func _already_pushed(unit_id: int) -> bool:
 		if int(info.get("unit_id", -1)) == unit_id:
 			return true
 	return false
+
+
+func _unit_direction(dir: Vector2i) -> Vector2i:
+	if dir.x != 0 and dir.y != 0:
+		return Vector2i.ZERO
+	if dir.x != 0:
+		return Vector2i(signi(dir.x), 0)
+	if dir.y != 0:
+		return Vector2i(0, signi(dir.y))
+	return Vector2i.ZERO
 
 
 func _is_orthogonal(dir: Vector2i) -> bool:

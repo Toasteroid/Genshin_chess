@@ -34,17 +34,17 @@ func _run() -> void:
 		_check("帧数 = 7（实际 %d）" % sf.get_frame_count("default"), sf.get_frame_count("default") == 7)
 		_check("不循环", not sf.get_animation_loop("default"))
 
-	# Spine38：阿廖莎 fly_1
-	_check("Spine38 特效创建（alyosha_terrain）", layer.play("alyosha_terrain", Vector2i(4, 4)))
+	# 地形战术：蓝色冰块单图，朝发射方向旋转
+	_check("地形战术特效创建", layer.play("alyosha_terrain", Vector2i(4, 4), Vector2i.RIGHT))
 	await process_frame
-	var spine_node: Node = null
+	var terrain_sprite: Sprite2D = null
 	for child: Node in layer.get_children():
-		if child.get_script() != null and str(child.get_script().resource_path).ends_with("spine38_sprite.gd"):
-			spine_node = child
-	_check("Spine38 节点已创建", spine_node != null)
-	if spine_node != null:
-		var names: PackedStringArray = spine_node.get_animations()
-		_check("动画表含 fly_1（共 %d）" % names.size(), names.has("fly_1"))
+		if child is Sprite2D and (child as Sprite2D).texture != null 				and str((child as Sprite2D).texture.resource_path).ends_with("bs_wbb9.png"):
+			terrain_sprite = child
+	_check("地形战术使用 bs_wbb9.png", terrain_sprite != null)
+	if terrain_sprite != null:
+		_check("向右发射时旋转 180°（%.2f）" % terrain_sprite.rotation,
+			is_equal_approx(terrain_sprite.rotation, PI))
 
 	# 薇斯纳入场（帧序列 6 帧）
 	_check("帧特效创建（vesna_takeoff）", layer.play("vesna_takeoff", Vector2i(5, 5)))

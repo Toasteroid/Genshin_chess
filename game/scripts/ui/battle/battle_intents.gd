@@ -434,9 +434,13 @@ func _cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i)
 		unit_dir = Vector2i(signi(direction.x), 0)
 	elif direction.y != 0:
 		unit_dir = Vector2i(0, signi(direction.y))
+	# 小人先转向发射方向，再让蓝色块从枪口方向飞出去。
+	if host.unit_views != null:
+		host.unit_views.face_toward_cell(actor.unit_id,
+			scenario.grid.get_cell_of(actor.unit_id) + unit_dir)
 	var action: TerrainTacticAction = TerrainTacticAction.new(
 		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink())
-	await _apply_character_skill(actor, skill, action)
+	await _apply_character_skill(actor, skill, action, Vector2i(-1, -1), unit_dir)
 
 
 ## 居高临下：立刻进入飞行（三次开火后落地）
@@ -495,20 +499,23 @@ func _cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) 
 
 ## 提交角色技能动作 + 推进 + 冷却 + 反馈
 func _apply_character_skill(actor: UnitState, skill: CharacterSkill, action: BattleAction,
-		effect_cell: Vector2i = Vector2i(-1, -1)) -> void:
+		effect_cell: Vector2i = Vector2i(-1, -1), effect_direction: Vector2i = Vector2i.ZERO) -> void:
 	if action == null:
 		Reject.warn("技能", "动作构造失败", str(skill.id))
 		return
 	var cell: Vector2i = effect_cell
 	if cell.x < 0:
 		cell = grid.get_cell_of(actor.unit_id)
-	host.play_skill_effect(str(skill.id), cell)
+	host.play_skill_effect(str(skill.id), cell, effect_direction)
 	player_source.push_action(action)
 	host._clear_selection()
 	hud.set_hud("施放：%s" % skill.display_name)
 	await host._advance_until_player_turn()
 	if skill.cd > 0:
 		actor.set_skill_cd(skill.id, skill.cd)
+	# 技能刚用完就刷新，按钮/面板立即变灰，不等下一回合。
+	hud.refresh_skill_bar(actor)
+	hud.refresh_info_panel()
 	hud.refresh_top_bar(session.current_unit())
 	if on_shot_fired.is_valid() and action is SplitterAction:
 		on_shot_fired.call(actor.unit_id, "main")

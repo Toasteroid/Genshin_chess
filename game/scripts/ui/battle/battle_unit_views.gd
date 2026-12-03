@@ -206,6 +206,14 @@ func muzzle_pos(unit_id: int) -> Vector2:
 	return view.muzzle_position()
 
 
+## 视图当前的**动画位置**（不是逻辑格中心）：持续特效跟随它，才不会比人先到。
+func visual_position(unit_id: int) -> Vector2:
+	var view: UnitView = view_of(unit_id)
+	if view == null:
+		return world_pos(unit_id)
+	return view.global_position
+
+
 func cell_of(unit_id: int) -> Vector2i:
 	if unit_id < 0 or grid == null or not grid.has_unit(unit_id):
 		return BoardInteraction.OUT_OF_BOUNDS

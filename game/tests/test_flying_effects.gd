@@ -32,6 +32,15 @@ func _run() -> void:
 		_check("居高临下进入飞行", actor.is_flying())
 		_check("飞行持续特效已创建（%d）" % scene.effect_layer.loop_count(),
 			scene.effect_layer.loop_count() >= 1)
+		# 特效必须跟“视图动画位置”，不能在逻辑格先跳。
+		var view: UnitView = scene.unit_views.view_of(actor.unit_id)
+		var effect: Node = scene.effect_layer.get_child(0) if scene.effect_layer.get_child_count() > 0 else null
+		if view != null and effect != null:
+			view.move_to(view.position + Vector2(96, 0), 0.4)
+			await _frames(3)
+			_check("特效跟随视图而非逻辑格（%.1f）" % effect.global_position.distance_to(view.global_position),
+				effect.global_position.distance_to(view.global_position) < 6.0)
+			view.snap_to(BoardInteraction.cell_center(scene.grid.get_cell_of(actor.unit_id)))
 		actor.consume_flying_shot()
 		actor.consume_flying_shot()
 		actor.consume_flying_shot()

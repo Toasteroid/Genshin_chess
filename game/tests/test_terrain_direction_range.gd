@@ -35,6 +35,11 @@ func _initialize() -> void:
 		actor, Vector2i(2, 0), scenario.grid, scenario.units, DeterministicRng.new(9), [])
 	action.step()
 	_check("长度 2 的方向会归一化后命中敌人", action.pushed.size() == 1)
+	var kinds: Array[String] = []
+	for event: BattleEvent in action.events:
+		kinds.append(BattleEvent.kind_name(event.kind))
+	_check("击退事件进入表现层（%s）" % str(kinds),
+		kinds.has("MOVED") and kinds.has("DAMAGE"))
 	if action.pushed.size() == 1:
 		var info: Dictionary = action.pushed[0]
 		var tiles: int = int(info["tiles"])

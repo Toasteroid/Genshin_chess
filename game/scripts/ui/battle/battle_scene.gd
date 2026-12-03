@@ -842,7 +842,10 @@ func _sync_flying_effects() -> void:
 			if node != null:
 				_flying_effects[unit.unit_id] = node
 		if node != null and is_instance_valid(node):
-			node.position = BoardInteraction.cell_center(cell)
+			# 用视图当前动画位置，不能直接用逻辑格中心：否则走位补间时
+			# 特效会先跳到目的地，看起来“特效先动、人后动”。
+			var visual: Vector2 = unit_views.visual_position(unit.unit_id) if unit_views != null else BoardInteraction.cell_center(cell)
+			node.global_position = visual
 			alive[unit.unit_id] = node
 	for unit_id: int in _flying_effects.keys():
 		if not alive.has(unit_id):
@@ -873,12 +876,12 @@ func _maybe_apply_winter_wind() -> void:
 
 
 ## 技能施放的表现入口（由意图层调用；只做播特效，不改战斗状态）
-func play_skill_effect(skill_id: String, cell: Vector2i) -> void:
+func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = Vector2i.ZERO) -> void:
 	# 飞行类技能由 _sync_flying_effects 维持循环，不再播一次性闪帧。
 	if skill_id == "alyosha_high_ground" or skill_id == "vesna_takeoff":
 		return
 	if effect_layer != null:
-		effect_layer.play(skill_id, cell)
+		effect_layer.play(skill_id, cell, direction)
 
 
 func _process(delta: float) -> void:

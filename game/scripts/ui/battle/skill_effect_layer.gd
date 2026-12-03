@@ -23,13 +23,19 @@ func effect_of(skill_id: String) -> Dictionary:
 
 
 ## 在 cell 播放 skill_id 的特效；返回是否真的创建了表现节点。
-func play(skill_id: String, cell: Vector2i) -> bool:
+func play(skill_id: String, cell: Vector2i, direction: Vector2i = Vector2i.ZERO) -> bool:
 	var effect: Dictionary = effect_of(skill_id)
 	if effect.is_empty():
 		_warn_once(skill_id, "没有特效映射（data/skill_effects.json）")
 		return false
 	var center: Vector2 = BoardInteraction.cell_center(cell)
 	var duration: float = float(effect.get("duration", 0.8))
+	if effect.has("image"):
+		var conf: Dictionary = effect["image"] as Dictionary
+		var sprite: Sprite2D = _spawn_image(conf, center, direction)
+		if sprite != null:
+			_free_later(sprite, float(conf.get("duration", duration)))
+			return true
 	if effect.has("frames"):
 		var frames: Dictionary = effect["frames"] as Dictionary
 		var node: AnimatedSprite2D = _spawn_frames(frames, center, false)
@@ -38,7 +44,9 @@ func play(skill_id: String, cell: Vector2i) -> bool:
 			return true
 	if effect.has("spine38"):
 		var conf: Dictionary = effect["spine38"] as Dictionary
-		var sprite = _spawn_spine38(conf, center, false)
+		# Spine 动画本身可能只有 0.2~0.3s；配置的 duration 是展示窗口。
+		# 这里循环到展示窗口结束，避免“刚出现就消失/最后一帧无附件”。
+		var sprite = _spawn_spine38(conf, center, true)
 		if sprite != null:
 			_free_later(sprite, float(conf.get("duration", duration)))
 			return true
@@ -80,6 +88,41 @@ func loop_count() -> int:
 		if child.has_meta("looping") and is_instance_valid(child):
 			count += 1
 	return count
+
+
+# ---------------------------------------------------------------- 单图发射物（蓝色冰块等）
+
+func _spawn_image(conf: Dictionary, at: Vector2, direction: Vector2i) -> Sprite2D:
+	var path: String = str(conf.get("path", ""))
+	if not ResourceLoader.exists(path):
+		_warn_once("image:" + path, "图片不存在：%s" % path)
+		return null
+	var texture: Texture2D = load(path) as Texture2D
+	if texture == null:
+		return null
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = texture
+	sprite.position = at
+	sprite.scale = Vector2.ONE * float(conf.get("scale", 1.0))
+	sprite.rotation = _rotation_for_direction(direction)
+	add_child(sprite)
+	var travel: int = int(conf.get("travel_cells", 0))
+	if travel > 0 and direction != Vector2i.ZERO:
+		var target: Vector2 = at + Vector2(direction) * float(travel) * 32.0
+		var tween: Tween = sprite.create_tween()
+		tween.tween_property(sprite, "position", target, float(conf.get("duration", 0.8))) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	return sprite
+
+
+## 单图默认头朝左；旋转到正上/下/左/右。
+func _rotation_for_direction(direction: Vector2i) -> float:
+	if direction == Vector2i.RIGHT:
+		return PI
+	if direction == Vector2i.UP:
+		return PI * 0.5
+	if direction == Vector2i.DOWN:
+		return -PI * 0.5
+	return 0.0
 
 
 # ---------------------------------------------------------------- 帧动画
