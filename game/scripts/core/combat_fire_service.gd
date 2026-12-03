@@ -47,8 +47,9 @@ static func validate_prop(
 		return "no_ap"
 	if weapon != null and not weapon.has_infinite_ammo() and weapon.ammo <= 0:
 		return "no_ammo"
-	if cell_kind_of.is_valid() and attacker_cell.x >= 0 \
-			and not CombatTargeting.can_be_targeted(attacker_cell, cell, cell_kind_of):
+	if not cell_kind_of.is_valid() or attacker_cell.x < 0:
+		return "no_los_context"
+	if not CombatTargeting.can_be_targeted(attacker_cell, cell, cell_kind_of):
 		return "没有视线"
 	return ""
 
@@ -71,6 +72,8 @@ static func resolve_prop(
 	if not reason.is_empty():
 		return {"ok": false, "reason": reason, "fired": false, "destroyed_now": false}
 	var target = CombatTargetClass.for_training_target(targets, cell)
+	if target.profile.is_empty():
+		return {"ok": false, "reason": "no_target_profile", "fired": false, "destroyed_now": false}
 	if _balance == null:
 		_balance = CombatBalance.load_from()
 	var result: AttackResolver.VolleyResult = AttackResolver.resolve_target(

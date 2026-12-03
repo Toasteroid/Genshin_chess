@@ -1,0 +1,10 @@
+{
+  "id": "visage_ui_click",
+  "_comment": "测试专用：维萨戈 UI 点击分裂人；不是生产关卡。",
+  "grid_size": [115, 90],
+  "seed": 20261207,
+  "units": [
+    {"unit_id": 1, "config": "visage", "side": "PLAYER", "cell": [48, 45], "main_weapon": "sword_01"},
+    {"unit_id": 2, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [49, 45], "main_weapon": "fatui_rifle"}
+  ]
+}

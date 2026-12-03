@@ -490,16 +490,10 @@ func _cast_sea_suicide(actor: UnitState, skill: CharacterSkill) -> void:
 	await _apply_character_skill(actor, skill, action)
 
 
-## 分裂人：第二段命中由 STRIKE × (1 - 总闪避) 现算（第一段恒定命中）
+## 分裂人：第二段命中公式属于 systems/combat，UI 不再计算；动作层持有 RNG。
 func _cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
-	var evasion: float = CombatEvasion.total_evasion(
-		target.attributes.get_final(AttributeSet.DEF), 0.0, 0.0,
-		balance.defense_softness, balance.evasion_min, balance.evasion_max)
-	var chance: float = CombatHitChance.melee_hit_chance(
-		actor.attributes.get_final(AttributeSet.STRIKE), 1.0 - evasion)
-	var second_hit: bool = session.rng.roll_chance(chance)
 	var action: SplitterAction = SplitterAction.new(
-		actor, target, balance, session.event_sink(), null, second_hit)
+		actor, target, balance, session.event_sink(), null, true, session.rng)
 	await _apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
 
 

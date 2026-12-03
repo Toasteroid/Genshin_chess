@@ -11,6 +11,8 @@ var defender: UnitState
 var cost: ApEconomy.Cost
 var balance: CombatBalance
 var second_hit: bool = true
+var second_hit_chance: float = 0.0
+var rng: DeterministicRng = null
 var events: Array = []
 
 var first_damage: float = 0.0
@@ -26,7 +28,8 @@ func _init(
 	p_balance: CombatBalance,
 	p_events: Array = [],
 	p_cost: ApEconomy.Cost = null,
-	p_second_hit: bool = true
+	p_second_hit: bool = true,
+	p_rng: DeterministicRng = null
 ) -> void:
 	attacker = p_attacker
 	defender = p_defender
@@ -34,6 +37,7 @@ func _init(
 	events = p_events
 	cost = p_cost
 	second_hit = p_second_hit
+	rng = p_rng
 
 
 func step() -> InterruptContext:
@@ -66,7 +70,13 @@ func step() -> InterruptContext:
 		BattleEvent.Kind.DAMAGE_DEALT, attacker.unit_id, defender.unit_id, first_damage, "splitter:1"
 	))
 
-	# 第二段：普通伤害；调用方预判命中（被闪避则跳过）
+	# 第二段：命中公式由 systems/combat 计算；有 rng 时动作层自己判定。
+	if rng != null:
+		second_hit_chance = SplitterFormula.second_hit_chance(
+			attacker.attributes.get_final(AttributeSet.STRIKE),
+			defender.attributes.get_final(AttributeSet.DEF), balance)
+		second_hit = rng.roll_chance(second_hit_chance)
+	# 第二段：普通伤害；被闪避则跳过。
 	if second_hit and not defender.is_dead():
 		second_damage = SplitterFormula.second_damage(dmg_mul, dmg_plus, strike_dim, armor, floor_value)
 		var outcome_second = defender.apply_damage(second_damage)

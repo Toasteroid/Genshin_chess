@@ -19,3 +19,11 @@ static func first_damage(dmg_mul: float, dmg_plus: float, armor: float, damage_f
 ## 第二段：普通伤害（近距离近战：吃 STRIKE_DIM 与护甲）。
 static func second_damage(dmg_mul: float, dmg_plus: float, strike_dim: float, armor: float, damage_floor: float) -> float:
 	return CombatDamage.final_damage(float(PER_SEGMENT), dmg_mul, dmg_plus, strike_dim, armor, damage_floor)
+
+
+## 第二段命中率：STRIKE × (1 - 总闪避)。公式留在 systems/combat，UI 只调用结果。
+static func second_hit_chance(strike: float, defender_def: float, balance: CombatBalance) -> float:
+	var evasion: float = CombatEvasion.total_evasion(
+		defender_def, 0.0, 0.0,
+		balance.defense_softness, balance.evasion_min, balance.evasion_max)
+	return CombatHitChance.melee_hit_chance(strike, 1.0 - evasion)

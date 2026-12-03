@@ -33,6 +33,14 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-12-04（P0 合规修复）
+
+- P0-1：分裂人第二段命中从 UI 移到 `SplitterFormula` + `SplitterAction`，UI 不再掷骰；
+- P0-2：靶场 LoS 上下文改为必填，缺失返回 `no_los_context`，不再静默跳过；
+- P0-3：训练靶 profile 移到 `data/combat/target_profiles/training_dummy.json`；
+- 新增真实点击测试 `test_splitter_ui_click`（大地图场景）与 `test_p0_compliance`；
+- 10 局 3v3 对拍 61/61；全量 **139 套件 / 5,825 断言 / 0 失败 / 25s**。
+
 ## 2026-12-04（大地图战斗行为对拍 / 教训文档）
 
 - 新增 `test_bigmap_combat_parity`：用 `fairy_village_01` 的真实 GridState 与 3v3 装配网格对拍开阔地/掩体/无 LoS 三种情况，结果一致；
@@ -392,7 +400,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **137 套件 / 5,813 断言 / 0 失败 / ~23.6s** |
+| Godot 全量（并行） | **139 套件 / 5,825 断言 / 0 失败 / ~25s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |

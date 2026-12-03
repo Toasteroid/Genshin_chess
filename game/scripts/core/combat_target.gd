@@ -3,6 +3,9 @@ extends RefCounted
 ## 统一的可射击目标适配器：单位与可破坏物都走同一条 AttackResolver 管线。
 ## 这里只做状态代理，不写命中/伤害公式。
 
+const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const TRAINING_PROFILE_PATH: String = "res://data/combat/target_profiles/training_dummy.json"
+
 var unit: UnitState = null
 var target_state: TargetState = null
 var cell: Vector2i = Vector2i(-1, -1)
@@ -22,10 +25,13 @@ static func for_training_target(p_targets: TargetState, p_cell: Vector2i):
 	target.target_state = p_targets
 	target.cell = p_cell
 	target.max_hp = p_targets.hp(p_cell) if p_targets != null and p_targets.has(p_cell) else 0
-	target.profile = {
-		"kind": "prop", "guaranteed_hit": true, "can_peek": false,
-		"damage": 1.0, "shots": 1, "dodge": false, "cover": false,
-	}
+	var data: Dictionary = ConfigLoader.read_json(TRAINING_PROFILE_PATH)
+	if data.is_empty():
+		push_error("CombatTarget: 训练靶 profile 读取失败 " + TRAINING_PROFILE_PATH)
+		target.profile = {}
+	else:
+		target.profile = data.duplicate(true)
+	target.profile["kind"] = "prop"
 	return target
 
 

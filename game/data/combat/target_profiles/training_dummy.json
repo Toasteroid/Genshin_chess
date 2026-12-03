@@ -1,0 +1,11 @@
+{
+  "id": "training_dummy",
+  "_comment": "靶场训练靶目标策略：必中，但仍共享射程/LoS/弹药/AP；参数必须来自数据，不写死在脚本。",
+  "guaranteed_hit": true,
+  "damage": 1.0,
+  "shots": 1,
+  "can_peek": false,
+  "dodge": false,
+  "cover": false,
+  "requires_los": true
+}
