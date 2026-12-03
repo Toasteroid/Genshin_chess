@@ -7,13 +7,14 @@
   "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
   "role": "support",
   "avatar": "Vodyanitsa-support",
-  "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的图层（256×256 PNG，内容高按 Layla 归一：衣物 137、头发 139）。没有头冠。",
+  "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的 256×256 PNG。没有头冠。",
   "pawn": {
     "body": "res://assets/ui/pawns/preset/bodies/naked_thin",
     "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
     "apparel": "res://assets/ui/pawns/game_char_body/vodyanitsa_Female",
     "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
     "head_scale": 0.6,
+    "_offset_comment": "已将旧 layer_fit 烘焙进 PNG：内容缩放到 256 画布、四周至少 2px 透明边；使用 PawnSprite 默认 offset（衣服 dx=dy=0，头发 dy=-0.25）。敌人皮肤按同一规范生成。",
     "_layer_order_comment": "她的头发要压在裙子外面（Layla 是兜帽压头发，顺序相反）。",
     "layer_order": [
       "body",
@@ -22,51 +23,6 @@
       "hair",
       "headgear"
     ],
-    "_layer_fit_comment": "用户在调参器里逐方向摆定（2026-11-23 导出，三个方向各一套）。dx/dy = 占画布比例，sx/sy = 拉伸比例。",
-    "layer_fit": {
-      "south": {
-        "apparel": {
-          "dx": 0.0065,
-          "dy": -0.0962,
-          "sx": 1.4664,
-          "sy": 1.4709
-        },
-        "hair": {
-          "dx": -0.0107,
-          "dy": -0.1253,
-          "sx": 1.2381,
-          "sy": 1.1975
-        }
-      },
-      "east": {
-        "apparel": {
-          "dx": -0.0856,
-          "dy": -0.1429,
-          "sx": 1.6197,
-          "sy": 1.1898
-        },
-        "hair": {
-          "dx": -0.1916,
-          "dy": -0.051,
-          "sx": 1.868,
-          "sy": 1.471
-        }
-      },
-      "north": {
-        "apparel": {
-          "dx": 0.0082,
-          "dy": -0.0525,
-          "sx": 1.3221,
-          "sy": 1.2925
-        },
-        "hair": {
-          "dx": -0.002,
-          "dy": -0.0256,
-          "sx": 1.8034,
-          "sy": 1.5864
-        }
-      }
-    },
     "weapon_fit": {
       "south": {
         "dx": 0.0939,
