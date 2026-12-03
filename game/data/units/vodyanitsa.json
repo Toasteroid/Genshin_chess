@@ -15,8 +15,8 @@
     "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
     "head_scale": 0.6,
     "tints": {
-      "body": "#EDC29E",
-      "head": "#EDC29E"
+      "body": "#F1D9C6",
+      "head": "#F1D9C6"
     },
     "_offset_comment": "已烘焙旧 layer_fit：衣服/头发的 offset 与其他单位一致（衣服 dx=dy=0，头发 dy=-0.25），PNG 四周至少 2px 透明边。侧面/背面头发保留原宽度，只裁掉超出 256 画布的下摆，避免再穿模。",
     "_layer_order_comment": "她的头发要压在裙子外面（Layla 是兜帽压头发，顺序相反）。",
