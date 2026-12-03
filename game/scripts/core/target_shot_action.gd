@@ -57,6 +57,9 @@ func step() -> InterruptContext:
 	if weapon != null:
 		weapon.spend(1)
 	attacker.spend_ap(cost)
+	# 靶场同样算一次开火：飞行（居高临下）在这里也必须扣次数。
+	if attacker.is_flying():
+		attacker.consume_flying_shot()
 	fired = true
 	destroyed_now = targets.damage(cell, TARGET_SHOT_DAMAGE)
 	events.append(BattleEvent.make(
