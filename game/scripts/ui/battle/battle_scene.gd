@@ -181,6 +181,8 @@ var story_escort = null
 ## 选中四角覆盖层：挂在 FxLayer，z 高于小人，四个角不会被身体挡住。
 var selection_marker: Node2D = null
 const SelectionMarkerClass = preload("res://scripts/ui/battle/selection_marker.gd")
+## 飞行/起飞这类持续特效：unit_id -> SkillEffectLayer 里的循环节点
+var _flying_effects: Dictionary = {}
 var story_view: StoryView:
 	get:
 		return story_host.view if story_host != null else null
@@ -804,13 +806,48 @@ func _on_wave_units_changed() -> void:
 		hud.refresh_skill_bar(session.current_unit())
 
 
-## 入场被动特效（薇斯纳【起飞】）
+## 入场被动特效（薇斯纳【起飞】）：持续循环特效由 _sync_flying_effects 统一维护。
 func play_spawn_effects() -> void:
+	_sync_flying_effects()
+
+
+## 飞行状态的特效必须“跟着人持续播放”，而不是放一次 0.75s 的帧动画。
+## 数据来源：flying_on_spawn → vesna_takeoff；角色技能 effect=high_ground → 技能 id。
+func _flying_effect_id(unit: UnitState) -> String:
+	if unit == null:
+		return ""
+	if unit.has_passive("flying_on_spawn"):
+		return "vesna_takeoff"
+	if scenario != null:
+		for skill: CharacterSkill in scenario.character_skills_of(unit.unit_id):
+			if skill.effect == "high_ground":
+				return str(skill.id)
+	return ""
+
+
+func _sync_flying_effects() -> void:
 	if effect_layer == null or scenario == null or grid == null:
 		return
+	var alive: Dictionary = {}
 	for unit: UnitState in scenario.units:
-		if unit.has_passive("flying_on_spawn"):
-			effect_layer.play("vesna_takeoff", grid.get_cell_of(unit.unit_id))
+		if unit == null or not unit.is_flying() or not grid.has_unit(unit.unit_id):
+			continue
+		var effect_id: String = _flying_effect_id(unit)
+		if effect_id.is_empty():
+			continue
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		var node: Node = _flying_effects.get(unit.unit_id, null)
+		if node == null or not is_instance_valid(node):
+			node = effect_layer.play_loop(effect_id, cell)
+			if node != null:
+				_flying_effects[unit.unit_id] = node
+		if node != null and is_instance_valid(node):
+			node.position = BoardInteraction.cell_center(cell)
+			alive[unit.unit_id] = node
+	for unit_id: int in _flying_effects.keys():
+		if not alive.has(unit_id):
+			effect_layer.stop_loop(_flying_effects[unit_id])
+			_flying_effects.erase(unit_id)
 
 
 ## 冬之凯风：轮到薇斯纳时，若最近两次非等待行动包含冰+风友方 → +4 伤害（一次性）
@@ -837,6 +874,9 @@ func _maybe_apply_winter_wind() -> void:
 
 ## 技能施放的表现入口（由意图层调用；只做播特效，不改战斗状态）
 func play_skill_effect(skill_id: String, cell: Vector2i) -> void:
+	# 飞行类技能由 _sync_flying_effects 维持循环，不再播一次性闪帧。
+	if skill_id == "alyosha_high_ground" or skill_id == "vesna_takeoff":
+		return
 	if effect_layer != null:
 		effect_layer.play(skill_id, cell)
 
@@ -845,6 +885,7 @@ func _process(delta: float) -> void:
 	if corpse_view != null and session != null:
 		corpse_view.sync_from(session.corpses)
 	_maybe_apply_winter_wind()
+	_sync_flying_effects()
 	_track_chapter_snapshot()
 	_maybe_show_retry()
 	_sync_story_destination()

@@ -32,13 +32,13 @@ func play(skill_id: String, cell: Vector2i) -> bool:
 	var duration: float = float(effect.get("duration", 0.8))
 	if effect.has("frames"):
 		var frames: Dictionary = effect["frames"] as Dictionary
-		var node: AnimatedSprite2D = _spawn_frames(frames, center)
+		var node: AnimatedSprite2D = _spawn_frames(frames, center, false)
 		if node != null:
 			_free_later(node, float(frames.get("duration", duration)))
 			return true
 	if effect.has("spine38"):
 		var conf: Dictionary = effect["spine38"] as Dictionary
-		var sprite = _spawn_spine38(conf, center)
+		var sprite = _spawn_spine38(conf, center, false)
 		if sprite != null:
 			_free_later(sprite, float(conf.get("duration", duration)))
 			return true
@@ -46,9 +46,45 @@ func play(skill_id: String, cell: Vector2i) -> bool:
 	return false
 
 
+## 持续型特效（飞行/起飞等）：一直循环，直到调用 stop_loop。
+func play_loop(skill_id: String, cell: Vector2i) -> Node:
+	var effect: Dictionary = effect_of(skill_id)
+	if effect.is_empty():
+		_warn_once(skill_id, "没有特效映射（data/skill_effects.json）")
+		return null
+	var center: Vector2 = BoardInteraction.cell_center(cell)
+	if effect.has("frames"):
+		var frames: Dictionary = effect["frames"] as Dictionary
+		var node: AnimatedSprite2D = _spawn_frames(frames, center, true)
+		if node != null:
+			node.set_meta("looping", true)
+			return node
+	if effect.has("spine38"):
+		var conf: Dictionary = effect["spine38"] as Dictionary
+		var sprite = _spawn_spine38(conf, center, true)
+		if sprite != null:
+			sprite.set_meta("looping", true)
+			return sprite
+	_warn_once(skill_id, "特效资源不可用（frames/spine38 都失败）")
+	return null
+
+
+func stop_loop(node: Node) -> void:
+	if node != null and is_instance_valid(node):
+		node.queue_free()
+
+
+func loop_count() -> int:
+	var count: int = 0
+	for child: Node in get_children():
+		if child.has_meta("looping") and is_instance_valid(child):
+			count += 1
+	return count
+
+
 # ---------------------------------------------------------------- 帧动画
 
-func _spawn_frames(conf: Dictionary, at: Vector2) -> AnimatedSprite2D:
+func _spawn_frames(conf: Dictionary, at: Vector2, loop: bool = false) -> AnimatedSprite2D:
 	var dir: String = str(conf.get("dir", ""))
 	var files: Array[String] = _png_files(dir)
 	if files.is_empty():
@@ -56,7 +92,7 @@ func _spawn_frames(conf: Dictionary, at: Vector2) -> AnimatedSprite2D:
 		return null
 	var sf: SpriteFrames = SpriteFrames.new()
 	sf.set_animation_speed("default", float(conf.get("fps", 12.0)))
-	sf.set_animation_loop("default", false)
+	sf.set_animation_loop("default", loop)
 	for file: String in files:
 		sf.add_frame("default", load(file))
 	var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
@@ -84,7 +120,7 @@ func _png_files(dir: String) -> Array[String]:
 
 # ---------------------------------------------------------------- Spine 3.8（纯 GDScript）
 
-func _spawn_spine38(conf: Dictionary, at: Vector2):
+func _spawn_spine38(conf: Dictionary, at: Vector2, loop: bool = false):
 	var script: Script = load(SPINE38_SCRIPT)
 	if script == null or not script.can_instantiate():
 		_warn_once("spine38", "缺少 addons/spine38（纯 GDScript 运行时）")
@@ -100,7 +136,7 @@ func _spawn_spine38(conf: Dictionary, at: Vector2):
 	sprite.position = at
 	sprite.scale = Vector2.ONE * float(conf.get("scale", 1.0))
 	add_child(sprite)
-	sprite.play(str(conf.get("animation", "")), false)
+	sprite.play(str(conf.get("animation", "")), loop)
 	return sprite
 
 
