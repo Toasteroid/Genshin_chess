@@ -20,6 +20,8 @@ var duration_turns: int = 1
 var description: String = ""
 ## 表格「持续时间」列的单位；飞行类用「次开火」
 var duration_unit: String = "回合"
+## 是否在拥有者回合开始递减 duration；飞行这类「按次数」的 Hediff 为 false
+var advance_on_turn: bool = true
 
 ## 每层施加的修饰
 var flat_per_stack: Dictionary = {}
@@ -46,6 +48,7 @@ static func from_dict(data: Dictionary) -> HediffDefinition:
 	definition.duration_turns = maxi(1, int(data.get("duration_turns", 1)))
 	definition.description = str(data.get("description", ""))
 	definition.duration_unit = str(data.get("duration_unit", "回合"))
+	definition.advance_on_turn = bool(data.get("advance_on_turn", true))
 	definition.flat_per_stack = (data.get("flat_per_stack", {}) as Dictionary).duplicate()
 	definition.percent_per_stack = (data.get("percent_per_stack", {}) as Dictionary).duplicate()
 	definition.multiply_per_stack = (data.get("multiply_per_stack", {}) as Dictionary).duplicate()

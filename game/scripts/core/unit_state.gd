@@ -780,8 +780,9 @@ func settle_hediff_at(index: int) -> int:
 	var dealt: int = 0
 	if damage > 0 and is_active():
 		dealt = apply_direct_hp_loss(damage).hp_damage
-	if hediff.advance_turn():
-		_remove_hediff(hediff)
+	if hediff.definition == null or hediff.definition.advance_on_turn:
+		if hediff.advance_turn():
+			_remove_hediff(hediff)
 	return dealt
 
 
