@@ -25,6 +25,8 @@ static func plan(
 		return {"ok": false, "action": null, "hud": "没有选中我方单位", "reason": "没有选中我方单位", "detail": "cell=%s" % str(cell)}
 	if not scenario.targets.has(cell):
 		return {"ok": false, "action": null, "hud": "这一格没有靶子", "reason": "这一格没有靶子", "detail": str(cell)}
+	# 不在这里做 LoS 判定：靶子射击的唯一战斗规则入口是 TargetShotAction。
+	# 这里只做 UI 预检（目标存在/AP/弹药），真实开火由动作层统一拒绝。
 	var slot: String = "main"
 	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
 	if secondary:
@@ -40,7 +42,16 @@ static func plan(
 	if weapon != null and not weapon.has_infinite_ammo() and weapon.ammo <= 0:
 		return {"ok": false, "action": null, "hud": "弹匣已空，先换弹",
 			"reason": "没有弹药", "detail": "u%d" % actor.unit_id}
-	var shot: TargetShotAction = TargetShotAction.new(actor, cell, scenario.targets, events, cost, slot, weapon)
+	var attacker_cell: Vector2i = scenario.grid.get_cell_of(actor.unit_id) if scenario.grid != null else Vector2i(-1, -1)
+	var cell_kind_of: Callable = Callable(scenario.grid, "cell_kind_at") if scenario.grid != null else Callable()
+	var shot: TargetShotAction = TargetShotAction.new(
+		actor, cell, scenario.targets, events, cost, slot, weapon, attacker_cell, cell_kind_of)
+	# 规则预检交给动作层 validate()，避免 UI 和逻辑层各写一份 LoS 判定。
+	var reject_reason: String = shot.validate()
+	if not reject_reason.is_empty():
+		return {"ok": false, "action": null,
+			"hud": "无法开火：%s" % reject_reason, "reason": reject_reason,
+			"detail": "%s -> %s" % [str(attacker_cell), str(cell)]}
 	return {"ok": true, "action": shot,
 		"hud": "副武器瞄准靶心（1 AP，不结束回合）……" if secondary else "瞄准靶心……",
 		"reason": "", "detail": ""}

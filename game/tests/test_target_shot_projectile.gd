@@ -11,7 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 靶场弹道 ===")
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = true
 	scene.auto_advance = false
 	scene.level_id = "fairy_village_01"

@@ -3,7 +3,7 @@ extends SceneTree
 ##   1) UndoMoveAction 本身：把单位放回原格、还原 AP、一步完成、不开放插队
 ##   2) 场景判定：走完后**还有 AP** 才能悔棋；走完就结束回合则不能
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 
 var _checks: int = 0
 var _failures: int = 0

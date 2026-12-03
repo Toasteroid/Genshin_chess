@@ -8,7 +8,7 @@ extends SceneTree
 ##   · 重建不留下「待删除」残留；
 ##   · 回合开始时 HUD 文本/面板有内容。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 
 var _checks: int = 0
 var _failures: int = 0

@@ -39,7 +39,9 @@ signal battle_flow_started
 ## 大地图入口（P3）：非空则用地图 JSON 建棋盘，隐藏内置 TileMapLayer；
 ## 为空则保持旧路径（16×10 手绘图），旧关卡行为不变（C-2）。
 @export var map_path: String = ""
-@export_file("*.json") var scenario_path: String = "res://data/maps/skirmish_3v3_arena.json"
+## 仅测试/调试显式传；生产入口必须提供 level_id 或 map_path。
+## 不要在正式场景里写死测试关卡，否则每张地图都会继承这个真相入口。
+@export_file("*.json") var scenario_path: String = ""
 @export var player_color: Color = Color(0.35, 0.62, 0.95)
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 
@@ -238,6 +240,9 @@ func _ready() -> void:
 		map_path = str(request.get("map_path", ""))
 		_pending_party = (request.get("party", []) as Array).duplicate(true)
 		print("[战斗] 选人请求：关卡 %s 地图 %s 队伍 %d 人" % [level_id, map_path, _pending_party.size()])
+	if level_id.is_empty() and map_path.is_empty() and scenario_path.is_empty():
+		push_error("BattleScene: 未提供关卡（level_id / map_path / scenario_path）——禁止回退到测试场景")
+		return
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
 	props_wall = _bind("PropsWall", props_wall_path, missing) as TileMapLayer

@@ -5,7 +5,7 @@ extends SceneTree
 ##   B. 现有关卡 JSON **没有** map 字段 —— 它们走内置 TileMapLayer 的旧路径（C-2）；
 ##   C. 内置地图尺寸仍是 16×10（旧路径的事实基线）。
 ## 行为基线（同 seed 的对局结果）由 tests/test_battle_ai_3v3.gd 兜底。
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 const LEVELS: Array[String] = ["res://data/maps/skirmish_3v3_arena.json"]
 ## 根节点下允许出现的直接子节点（新增节点请先加到这里，并说明用途）
 const REQUIRED_ROOT_CHILDREN: Array[String] = [

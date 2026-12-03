@@ -28,7 +28,7 @@ func _run() -> void:
 	_check("第一波有换弹要求", _has_wait(wave1, "reloaded"))
 
 	# 真场景：跳过教学 → 号角 → 第一波入场 → 清空 → 第二波友军入场
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.level_id = LEVEL

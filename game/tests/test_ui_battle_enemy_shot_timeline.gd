@@ -12,7 +12,7 @@ const GridPlace = preload("res://tests/support/grid_place.gd")
 ## 这里用真实的场景脚本 + 伪造的一次 ATTACK 决策来驱动 ②③，
 ## 再用 `_finish_enemy_shot()` 覆盖 ④ 的「打空」分支。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 
 var _checks: int = 0
 var _failures: int = 0

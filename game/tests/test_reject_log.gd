@@ -6,7 +6,7 @@ extends SceneTree
 ##   ③ 治疗被拒（满血/用完）        ④ 攻击/移动的发起条件不满足
 ## 断言方式：Reject.recent() 里必须出现对应 scope；玩家可见的还要有 HUD 文案。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 
 var _checks: int = 0
 var _failures: int = 0

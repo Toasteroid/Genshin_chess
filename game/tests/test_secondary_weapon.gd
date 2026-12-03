@@ -55,7 +55,7 @@ func _run() -> void:
 	_check("主武器打靶花掉全部 AP（剩 %d）" % actor.get_ap(), actor.get_ap() == 0)
 
 	# ③ 真场景：Shift+点靶子 = 副武器射击
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.level_id = LEVEL

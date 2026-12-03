@@ -4,7 +4,7 @@ extends SceneTree
 ## 为什么单开一个套件：纯逻辑套件全绿盖不住「接线断了」——
 ## 这条链横跨 装备数据 -> UnitState 次数 -> SkillCatalog 条目 -> 技能栏按钮 -> 意图分发 -> HealAction。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 const SKILL: StringName = &"bandage_aid"
 
 var _checks: int = 0

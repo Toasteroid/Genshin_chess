@@ -8,7 +8,7 @@ extends SceneTree
 ##   ③ 触发时**真的发一枪**：门禁放行 -> 结算 -> OVERWATCH_TRIGGERED 事件 -> 耗弹 -> 清监视
 ## 并且表现层必须有痕迹（presentation_log 里有 overwatch_triggered）。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 
 const Rng = preload("res://scripts/systems/rng/deterministic_rng.gd")
 const TurnStartAction = preload("res://scripts/core/turn_start_action.gd")

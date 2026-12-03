@@ -11,7 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 射程虚线 / 悬停命中率 ===")
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.auto_advance = false
 	get_root().add_child(scene)

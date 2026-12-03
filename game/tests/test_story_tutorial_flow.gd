@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 教学一（靶场基础）流程 ===")
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.level_id = LEVEL

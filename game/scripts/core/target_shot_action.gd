@@ -2,11 +2,11 @@ class_name TargetShotAction
 extends BattleAction
 ## 逻辑层：射击靶子（可破坏道具）。
 ##
-## 为什么单独成动作：靶子不是单位，走不了 AttackAction（那套是 volley/闪避/掩体/监视）。
-## 教学靶只考「瞄准 + 消耗 AP」：必中、每次 1 点耐久；AP 规则与主武器一致（消耗全部剩余 AP、结束回合）。
-## 伤害/命中公式一行不写：本动作只扣 AP + 调 TargetState.damage，符合 AGENTS §3.2 公式集中化。
+## 靶子不是单位，不能直接走 AttackAction；但开火规则不能因此分叉。
+## 本类只是行动栈适配器：射程/LoS/AP/弹药/伤害全部转调 CombatFireService。
+## 训练靶的「必中」是 PropTarget 的策略，不是这里另写一条命中链。
 
-const TARGET_SHOT_DAMAGE: int = 1
+const CombatFireServiceClass = preload("res://scripts/core/combat_fire_service.gd")
 
 var attacker: UnitState
 var cell: Vector2i
@@ -20,6 +20,9 @@ var destroyed_now: bool = false
 var rejected_reason: String = ""
 ## 实际使用的武器（靶场第二枪/弹药显示用；旧测试可不传）
 var weapon: WeaponState = null
+## 靶场也是开火：LoS 的唯一判定入口在这里，和 3v3 共用 CombatTargeting。
+var attacker_cell: Vector2i = Vector2i(-1, -1)
+var cell_kind_of: Callable = Callable()
 
 
 func _init(
@@ -29,7 +32,9 @@ func _init(
 	p_events: Array = [],
 	p_cost: ApEconomy.Cost = null,
 	p_slot: String = "main",
-	p_weapon: WeaponState = null
+	p_weapon: WeaponState = null,
+	p_attacker_cell: Vector2i = Vector2i(-1, -1),
+	p_cell_kind_of: Callable = Callable()
 ) -> void:
 	attacker = p_attacker
 	cell = p_cell
@@ -38,30 +43,25 @@ func _init(
 	cost = p_cost if p_cost != null else ApEconomy.all_remaining()
 	slot = p_slot if p_slot == "secondary" else "main"
 	weapon = p_weapon
+	attacker_cell = p_attacker_cell
+	cell_kind_of = p_cell_kind_of
+
+
+## 纯校验：只转调 CombatFireService，动作本身不再拥有规则。
+func validate() -> String:
+	return CombatFireServiceClass.validate_prop(
+		attacker, cell, targets, cost, weapon, attacker_cell, cell_kind_of)
 
 
 func step() -> InterruptContext:
-	# 先校验后扣减（AGENTS §3.4）
-	if attacker == null or targets == null:
-		_reject("no_attacker")
+	# 规则/扣减/伤害全部在 CombatFireService；这里只保留行动栈事件。
+	var outcome: Dictionary = CombatFireServiceClass.resolve_prop(
+		attacker, cell, targets, cost, weapon, attacker_cell, cell_kind_of)
+	if not bool(outcome.get("ok", false)):
+		_reject(str(outcome.get("reason", "no_target")))
 		return null
-	if not targets.has(cell):
-		_reject("no_target")
-		return null
-	if not ApEconomy.can_purchase(attacker.get_ap(), cost):
-		_reject("no_ap")
-		return null
-	if weapon != null and not weapon.has_infinite_ammo() and weapon.ammo <= 0:
-		_reject("no_ammo")
-		return null
-	if weapon != null:
-		weapon.spend(1)
-	attacker.spend_ap(cost)
-	# 靶场同样算一次开火：飞行（居高临下）在这里也必须扣次数。
-	if attacker.is_flying():
-		attacker.consume_flying_shot()
 	fired = true
-	destroyed_now = targets.damage(cell, TARGET_SHOT_DAMAGE)
+	destroyed_now = bool(outcome.get("destroyed_now", false))
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.ACTION_PERFORMED, attacker.unit_id, -1, float(attacker.get_ap()), "target_shot"
 	))

@@ -65,8 +65,9 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `DefenseBuffAction` / `IgniteAction` | core | 敌方防御强化 / 纵火狂动作；AI 决策在 `AiBrain` |
 | `TurnManager` | core | 行动轴排序、AP 刷新、跳过 `scripted_idle` 引导 NPC |
 | `TargetState` | core | 靶子（可破坏道具）唯一状态所有者：`cell→HP`、`destroyed(cell)` |
-| `TargetShotAction` | core | 射击靶子的独立动作（cost 决定 1AP 或全 AP，不塞进 AttackAction） |
-| `AttackAction/AttackCommit` | core | 单位间 volley（命中/闪避/掩体/护盾） |
+| `CombatFireService` | core | **唯一开火入口**：单位目标委托 AttackResolver；可破坏物目标共享射程/LoS/AP/弹药/伤害 |
+| `TargetShotAction` | core | 靶子动作的薄适配器：只发行动栈事件，规则全部转调 CombatFireService |
+| `AttackAction/AttackCommit` | core | 单位间 volley（命中/闪避/掩体/护盾）；公式由 AttackResolver 持有 |
 | `ApEconomy` | core | AP 代价纯函数：主武器=全 AP+结束回合；副武器/换弹=1AP 不结束 |
 | `CharacterSkill` | systems/skills | 从单位 JSON 读技能定义（effect 为空=未实现）；纯数据 |
 | `SplitterFormula` / `SplitterAction` | systems/combat + core | 维萨戈【分裂人】两段伤害公式与动作 |
@@ -81,6 +82,23 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `BattleHud/BattleIntents/ClickRouter` | ui/battle | HUD、意图翻译、点击路由（`Pick.INTERACT` + 注入查询） |
 | `BattleStoryHost/StoryView/StoryActionPort` | ui/battle | 剧本宿主 / 表现 / 动作端口 |
 | `CodexCatalog` / `CodexPage` | systems/campaign + ui | 图鉴数据装配（单位 JSON / NPC 文档）与三页签页面 |
+
+### 4.1 单一开火入口与场景边界
+
+```text
+正式地图（data/maps/*.json）
+        ↓ 只提交目标/请求
+CombatFireService（core，唯一开火入口）
+   ├─ UnitTarget  → AttackResolver（射程/LoS/探身/掩体/命中/闪避/伤害）
+   └─ PropTarget  → 训练靶必中策略（共享射程/LoS/AP/弹药/伤害）
+        ↓
+BattleAction（事件/行动栈）
+```
+
+- 地图、场景、UI **不得**自己判断射程/LoS/命中/闪避；`TargetShotIntent` 只做 UI 预检并调用动作层 `validate()`。
+- 训练靶是 `PropTarget` 的策略，不是第二套开火逻辑；必中不等于无视线。
+- `scenes/battle/battle.tscn` 不默认任何测试关卡；测试必须使用 `scenes/tests/battle_3v3.tscn` 显式提供 3v3 配置。
+- 禁止 `scripts/core`、`scripts/systems`、正式 UI 反向依赖 `tests/` 或测试场景。
 
 ## 5. 状态所有权（§8.3）
 
@@ -107,7 +125,7 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 ## 7. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（133 套件/5780 断言/~23.5s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（136 套件/5802 断言/~23.2s）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性

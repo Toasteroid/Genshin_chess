@@ -11,7 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 点击路由 / HUD 修复 ===")
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.auto_advance = false

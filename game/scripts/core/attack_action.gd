@@ -1,6 +1,8 @@
 class_name AttackAction
 extends BattleAction
-## 逻辑层：一次「开火」行动。把 AttackResolver 的纯结算接到行动栈上。
+
+const CombatFireServiceClass = preload("res://scripts/core/combat_fire_service.gd")
+## 逻辑层：一次「开火」行动。只做行动栈适配，结算统一走 CombatFireService/AttackResolver。
 ##
 ## 已知简化：目前整次开火（含 BURST 多发）算作**一个原子步**，
 ## 因此 BURST 多发之间还不能插队。要做到「每 1 发子弹一个原子步」，
@@ -71,7 +73,7 @@ func step() -> InterruptContext:
 			complete()
 			return null
 
-		result = AttackResolver.resolve_volley(
+		result = CombatFireServiceClass.resolve_unit(
 			attacker, defender, weapon,
 			attacker_cell, defender_cell, defender_is_exposed,
 			cell_kind_of, balance, rng, allow_combo

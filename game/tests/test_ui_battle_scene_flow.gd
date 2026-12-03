@@ -9,7 +9,7 @@ const GridPlace = preload("res://tests/support/grid_place.gd")
 ## 手法：两个**独立**场景实例（互不影响）——
 ##   A 用来测「点格子移动」，B 用来测「点敌人两次开火」。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 
 var _checks: int = 0
 var _failures: int = 0

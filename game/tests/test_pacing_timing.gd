@@ -6,7 +6,7 @@ extends SceneTree
 ##
 ## 断言只关心「不卡死、不越界、可继续操作」，不追求精确帧数。
 
-const SCENE_PATH: String = "res://scenes/battle/battle.tscn"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 const END_TURN: StringName = &"end_turn"
 const MAX_FRAMES: int = 900   # 上限 ~15s，超过即视为卡死
 

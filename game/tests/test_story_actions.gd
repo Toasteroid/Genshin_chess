@@ -58,8 +58,8 @@ func _run() -> void:
 	# scene_change：只发信号，不碰 SceneTree
 	var requested: Array = []
 	port.scene_change_requested.connect(func(path: String) -> void: requested.append(path))
-	var scene_ok: Dictionary = port.request_scene("res://scenes/battle/battle.tscn")
-	_check("scene_change 发信号（%s）" % str(requested), bool(scene_ok["ok"]) and requested == ["res://scenes/battle/battle.tscn"])
+	var scene_ok: Dictionary = port.request_scene("res://scenes/tests/battle_3v3.tscn")
+	_check("scene_change 发信号（%s）" % str(requested), bool(scene_ok["ok"]) and requested == ["res://scenes/tests/battle_3v3.tscn"])
 	_check("空 path 被拒", not bool(port.request_scene("")["ok"]))
 
 	# 宿主动作表：未知动作 / bgm 都要拒绝并留下 Reject 证据

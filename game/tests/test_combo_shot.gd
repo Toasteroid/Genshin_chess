@@ -279,7 +279,7 @@ func _test_combo_fire_at_zero_ap() -> void:
 ## 集成级（真场景）：AP 0 + 欠连击时点主武器开火，**必须真的打出去**。
 ## 这是用户 2026-11-24 报的那条路径：修前 intents 用 all_remaining() 算代价 -> 判 AP 不足 -> 连击发不出去。
 func _test_scene_combo_fire() -> void:
-	var packed: PackedScene = load("res://scenes/battle/battle.tscn")
+	var packed: PackedScene = load("res://scenes/tests/battle_3v3.tscn")
 	var scene = packed.instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0

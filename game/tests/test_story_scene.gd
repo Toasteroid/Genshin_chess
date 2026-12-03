@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 剧本 · 真实场景切片（教学一）===")
-	var packed: PackedScene = load("res://scenes/battle/battle.tscn")
+	var packed: PackedScene = load("res://scenes/tests/battle_3v3.tscn")
 	var scene = packed.instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0

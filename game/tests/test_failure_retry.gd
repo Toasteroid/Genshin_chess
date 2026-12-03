@@ -11,7 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 失败重试 UI / 章节快照 ===")
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.auto_advance = false
@@ -49,7 +49,7 @@ func _run() -> void:
 	BattleScene.retry_snapshot = snapshot
 	BattleScene.retry_chapter = "wave_1"
 	BattleScene.retry_level = "fairy_village_01"
-	var restored = load("res://scenes/battle/battle.tscn").instantiate()
+	var restored = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	restored.pacing_enabled = false
 	restored.auto_advance = false
 	get_root().add_child(restored)

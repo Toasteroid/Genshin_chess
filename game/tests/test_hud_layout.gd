@@ -1,6 +1,6 @@
 extends SceneTree
 ## 大地图正式副本 UI 要求守卫：上方栏与行动轴透明、信息栏默认隐藏且能开关、技能条黑底。
-const Scene = preload("res://scenes/battle/battle.tscn")
+const Scene = preload("res://scenes/tests/battle_3v3.tscn")
 var _checks: int = 0
 var _failures: int = 0
 

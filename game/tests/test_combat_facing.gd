@@ -7,7 +7,7 @@ var _failures: int = 0
 
 func _initialize() -> void:
 	print("=== 通用开火朝向 ===")
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.auto_advance = false
 	scene.level_id = "fairy_village_01"

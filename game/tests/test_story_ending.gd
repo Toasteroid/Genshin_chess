@@ -29,7 +29,7 @@ func _run() -> void:
 	_check("相机锁定的格子与第三波一致（%s）" % str(elites.size()), (camera_step["cells"] as Array).size() == 3)
 
 	# 真场景：跳到第三波
-	var scene = load("res://scenes/battle/battle.tscn").instantiate()
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.level_id = LEVEL
