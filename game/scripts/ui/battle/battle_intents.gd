@@ -332,9 +332,9 @@ func on_skill_pressed(id: StringName) -> void:
 ## 现算「这个技能此刻能不能点」，并在不能时给出玩家可见的解释（A-45）。
 ## 返回 true 表示可以继续分发。
 func _skill_is_usable_now(id: StringName, actor: UnitState) -> bool:
-	if hud == null or hud.skill_bar == null:
+	if hud == null:
 		return true
-	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id)
+	var entry: SkillCatalog.Entry = hud.entry_of_skill(id)
 	if entry == null:
 		# 技能栏里没有这个条目：当前单位的技能集里没有它（例如换了人/没装备）
 		hud.set_hud("当前单位没有这个技能：%s" % str(id))

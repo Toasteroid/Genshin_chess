@@ -33,6 +33,11 @@ var turn_order_bar: TurnOrderBar = null
 var turn_banner: BattleTurnBanner = null
 var skill_bar: SkillBar = null
 var skill_panel: Control = null
+## 左下角角色技能面板（角色技能不再放底部技能栏）
+var character_skill_panel: CharacterSkillPanel = null
+var character_skill_host: Control = null
+var character_skill_toggle: Button = null
+var _character_skill_open: bool = false
 var wave_bar: BattleWaveBar = null
 var undo_button: BattleUndoButton = null
 var fx: BattleFx = null
@@ -65,6 +70,7 @@ func build_all(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
 	_build_turn_order_bar()
 	_build_turn_banner()
 	_build_skill_bar(on_skill_pressed, on_undo_pressed)
+	_build_character_skill_panel(on_skill_pressed)
 
 
 # ---------------------------------------------------------------- 构建
@@ -107,6 +113,10 @@ func _build_top_bar() -> void:
 func set_skill_bar_visible(visible: bool) -> void:
 	if skill_panel != null:
 		skill_panel.visible = visible
+	if character_skill_toggle != null:
+		character_skill_toggle.visible = visible
+	if character_skill_host != null:
+		character_skill_host.visible = visible and _character_skill_open
 
 
 func _build_wave_bar() -> void:
@@ -225,6 +235,68 @@ func _build_info_panel() -> void:
 	_build_info_toggle()
 
 
+## 左下角角色技能面板：按钮像 INFO 一样贴在左侧，点击后向右展开。
+func _build_character_skill_panel(on_skill_pressed: Callable) -> void:
+	var hud: Node = host.get_node_or_null(^"BattleHUD")
+	if hud == null:
+		return
+	character_skill_host = Control.new()
+	character_skill_host.name = "CharacterSkillPanelHost"
+	character_skill_host.anchor_left = 0.0
+	character_skill_host.anchor_top = 1.0
+	character_skill_host.anchor_right = 0.0
+	character_skill_host.anchor_bottom = 1.0
+	character_skill_host.offset_left = 84.0
+	character_skill_host.offset_right = 512.0
+	character_skill_host.offset_top = -620.0
+	character_skill_host.offset_bottom = -170.0
+	character_skill_host.visible = false
+	hud.add_child(character_skill_host)
+	character_skill_panel = CharacterSkillPanel.new()
+	character_skill_panel.name = "CharacterSkillPanel"
+	character_skill_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	character_skill_host.add_child(character_skill_panel)
+	if on_skill_pressed.is_valid():
+		character_skill_panel.skill_pressed.connect(on_skill_pressed)
+	character_skill_toggle = Button.new()
+	character_skill_toggle.name = "CharacterSkillToggle"
+	character_skill_toggle.text = "技能 ▶"
+	character_skill_toggle.tooltip_text = "角色技能与描述"
+	character_skill_toggle.anchor_left = 0.0
+	character_skill_toggle.anchor_right = 0.0
+	character_skill_toggle.anchor_top = 1.0
+	character_skill_toggle.anchor_bottom = 1.0
+	character_skill_toggle.offset_left = 8.0
+	character_skill_toggle.offset_right = 76.0
+	character_skill_toggle.offset_top = -266.0
+	character_skill_toggle.offset_bottom = -190.0
+	var normal: StyleBoxFlat = StyleBoxFlat.new()
+	normal.bg_color = Color(0.06, 0.09, 0.13, 0.88)
+	normal.corner_radius_top_left = 10
+	normal.corner_radius_top_right = 10
+	normal.corner_radius_bottom_left = 10
+	normal.corner_radius_bottom_right = 10
+	normal.border_color = Color(0.20, 0.42, 0.68, 0.9)
+	for side: String in ["left", "right", "top", "bottom"]:
+		normal["border_width_" + side] = 1
+	character_skill_toggle.add_theme_stylebox_override("normal", normal)
+	var hover: StyleBoxFlat = normal.duplicate()
+	hover.bg_color = Color(0.10, 0.18, 0.28, 0.95)
+	character_skill_toggle.add_theme_stylebox_override("hover", hover)
+	character_skill_toggle.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0))
+	character_skill_toggle.add_theme_font_size_override("font_size", 11)
+	character_skill_toggle.pressed.connect(_on_character_skill_toggle_pressed)
+	hud.add_child(character_skill_toggle)
+
+
+func _on_character_skill_toggle_pressed() -> void:
+	_character_skill_open = not _character_skill_open
+	if character_skill_host != null:
+		character_skill_host.visible = _character_skill_open
+	if character_skill_toggle != null:
+		character_skill_toggle.text = "技能 ◀" if _character_skill_open else "技能 ▶"
+
+
 ## 技能栏 + 悔棋按钮：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）。
 func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
 	skill_panel = host.get_node_or_null(^"BattleHUD/SkillBar") as Control
@@ -296,6 +368,17 @@ func refresh_top_bar(actor: UnitState, slot: String = "main") -> void:
 
 
 ## 按「当前单位 + 选中目标 + 预判」刷新信息面板。
+## 供意图层查「这个技能是否在当前单位的技能集里」：底部通用栏 + 左下角色技能面板。
+func entry_of_skill(id: StringName) -> SkillCatalog.Entry:
+	if skill_bar != null:
+		var entry: SkillCatalog.Entry = skill_bar.entry_of(id)
+		if entry != null:
+			return entry
+	if character_skill_panel != null:
+		return character_skill_panel.entry_of(id)
+	return null
+
+
 func refresh_info_panel() -> void:
 	if info_panel == null or session == null or scenario == null:
 		return
@@ -327,16 +410,17 @@ func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open:
 	var registry: EquipmentRegistry = scenario.equipment_registry()
 	if registry != null:
 		granted = SkillCatalog.granted_entries(actor, registry)
-	# 角色技能（分裂人/精确瞄准…）：只暴露已实现 + 主动的；被动的在数据里
-	granted.append_array(SkillCatalog.character_entries(scenario.character_skills_of(actor.unit_id)))
+	var main_weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	var side_weapon: WeaponState = scenario.side_weapon_of(actor.unit_id)
 	skill_bar.refresh(
-		actor,
-		scenario.main_weapon_of(actor.unit_id),
-		scenario.side_weapon_of(actor.unit_id),
-		granted,
-		scenario.units,
-		door_adjacent,
-		door_open)
+		actor, main_weapon, side_weapon, granted,
+		scenario.units, door_adjacent, door_open)
+	# 角色技能从底部技能栏移到左下角角色技能面板
+	var character_entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(
+		scenario.character_skills_of(actor.unit_id))
+	if character_skill_panel != null:
+		character_skill_panel.refresh(actor, character_entries, main_weapon, side_weapon,
+			scenario.units, door_adjacent, door_open)
 
 
 ## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。

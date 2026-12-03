@@ -111,7 +111,10 @@ func _initialize() -> void:
 	_check("分裂人进技能栏（%d 条）" % entries.size(),
 		entries.size() == 3 and entries[0].id == &"visage_splitter" and entries[0].ap_cost == 1)
 	var aim_entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(alyosha_skills)
-	_check("精确瞄准进技能栏", aim_entries.size() == 1 and aim_entries[0].id == &"alyosha_aim")
+	_check("阿廖莎 3 个主动技能都进技能栏", aim_entries.size() == 3
+		and aim_entries[0].id == &"alyosha_aim"
+		and aim_entries[1].id == &"alyosha_terrain"
+		and aim_entries[2].id == &"alyosha_high_ground")
 	var cast_unit: UnitState = scenario.unit_by_id(1)
 	cast_unit.set_ap(2)
 	cast_unit.set_skill_cd(&"visage_splitter", 0)

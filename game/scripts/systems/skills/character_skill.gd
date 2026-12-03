@@ -7,6 +7,7 @@ extends RefCounted
 
 const KNOWN_EFFECTS: Array[String] = [
 	"splitter", "self_hediff", "control", "control_passive", "sea_suicide", "headhunt", "flail",
+	"terrain_tactic", "high_ground",
 ]
 
 var id: StringName = &""
