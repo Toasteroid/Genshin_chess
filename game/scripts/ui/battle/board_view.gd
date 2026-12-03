@@ -48,6 +48,8 @@ var _aim_blocked: Array[Vector2] = []
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 ## 主/副武器目标选择：绿色发光虚线圈出可攻击范围
 var _weapon_range: Array[Vector2i] = []
+## 方向型角色技能的候选地面（地形战术：正上/下/左/右 1~2 格）
+var _skill_direction_cells: Array[Vector2i] = []
 var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
 const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
@@ -105,6 +107,15 @@ func clear_weapon_range() -> void:
 
 func has_weapon_range() -> bool:
 	return not _weapon_range.is_empty()
+
+
+func set_skill_direction_cells(cells: Array[Vector2i]) -> void:
+	_skill_direction_cells = cells.duplicate()
+	queue_redraw()
+
+
+func skill_direction_cells() -> Array[Vector2i]:
+	return _skill_direction_cells.duplicate()
 
 
 func weapon_range_cells() -> Array[Vector2i]:
@@ -217,6 +228,7 @@ func _draw() -> void:
 		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
 	_draw_weapon_range(cell_size)
+	_draw_skill_direction(cell_size)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
 		# 与移动范围完全同一套描边参数，只换颜色：不会把相邻格子的靶子盖住
 		for group: Array in RangeOutline.components([_destination]):
@@ -252,6 +264,14 @@ func _draw_weapon_range(cell_size: float) -> void:
 	for group: Array in RangeOutline.components(_weapon_range):
 		RangeOutline.draw_dashed_region(self, group, WEAPON_RANGE_COLOR, cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false, 8.0)
+
+
+func _draw_skill_direction(cell_size: float) -> void:
+	if _skill_direction_cells.is_empty():
+		return
+	for group: Array in RangeOutline.components(_skill_direction_cells):
+		RangeOutline.draw_region(self, group, Color(0.35, 0.92, 1.0, 0.95), cell_size,
+			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
 
 
 func _draw_peek_arrow(from: Vector2, to: Vector2) -> void:

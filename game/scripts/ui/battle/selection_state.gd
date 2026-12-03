@@ -102,10 +102,11 @@ func begin_heal_target(healer_unit_id: int, skill_id: StringName) -> void:
 
 
 ## 进入「为角色技能选方向」：点正上/下/左/右相邻格决定方向。
-func begin_skill_direction(caster_unit_id: int, skill_id: StringName) -> void:
+func begin_skill_direction(caster_unit_id: int, skill_id: StringName, range_tiles: int = 1) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
 	pending_skill_id = skill_id
+	pending_skill_range = maxi(1, range_tiles)
 	mode = Mode.SKILL_DIRECTION
 
 

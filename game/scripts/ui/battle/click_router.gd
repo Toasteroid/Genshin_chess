@@ -57,7 +57,9 @@ static func decide(
 	if selection != null and selection.mode == SelectionState.Mode.SKILL_DIRECTION:
 		var caster_cell_dir: Vector2i = grid.get_cell_of(selection.selected_unit_id)
 		var delta: Vector2i = cell - caster_cell_dir
-		if absi(delta.x) + absi(delta.y) == 1:
+		var reach: int = maxi(1, selection.pending_skill_range)
+		# 只认正上/下/左/右，长度 1..reach；选远处格子仍然表示同一条方向。
+		if (delta.x == 0 or delta.y == 0) and (absi(delta.x) + absi(delta.y)) >= 1 				and (absi(delta.x) + absi(delta.y)) <= reach:
 			result.pick = Pick.SKILL_DIRECTION
 		return result
 

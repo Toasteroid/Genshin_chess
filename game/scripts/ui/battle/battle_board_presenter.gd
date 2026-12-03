@@ -52,6 +52,7 @@ func sync_view(move_range: MoveRange) -> void:
 		host._cell_of_unit(selection.selected_unit_id))
 	board_view.set_selected(host._cell_of_unit(selection.selected_unit_id))
 	host._set_selection_marker(host._cell_of_unit(selection.selected_unit_id))
+	board_view.set_skill_direction_cells(_skill_direction_cells())
 	board_view.set_target(host._cell_of_unit(selection.target_unit_id))
 	# UI-12-B：锁着敌人时拉一条瞄准虚线；阻挡段交给几何层算。
 	# **起点**：探身射击时用「探身格」（枪是从那里打出去的），否则用实际站位。
@@ -65,6 +66,23 @@ func sync_view(move_range: MoveRange) -> void:
 		set_aim_line(origin, to_cell)
 	else:
 		set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+## 方向型技能候选格：正上/下/左/右，长度由 CharacterSkill.direction_range 决定。
+func _skill_direction_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if grid == null or selection == null or selection.mode != SelectionState.Mode.SKILL_DIRECTION:
+		return out
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return out
+	var reach: int = maxi(1, selection.pending_skill_range)
+	for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		for step: int in range(1, reach + 1):
+			var cell: Vector2i = origin + direction * step
+			if grid.is_inside(cell) and grid.is_terrain_walkable(cell):
+				out.append(cell)
+	return out
 
 
 ## 探身时画箭头，不探身时清掉（避免残留上一条）。

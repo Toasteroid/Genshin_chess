@@ -60,6 +60,7 @@
       "end_turn": false,
       "targets": "self",
       "range": "self",
+      "direction_range": 2,
       "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill2.png",
       "effect": "terrain_tactic",
       "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格，每格扣 2 HP；飞出第 6 格淡出。自身在场时敌人失衡移动按距离 200% 扣血。",

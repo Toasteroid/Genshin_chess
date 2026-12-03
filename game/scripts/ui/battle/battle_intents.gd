@@ -391,8 +391,8 @@ func _cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 		"sea_suicide":
 			_cast_sea_suicide(actor, skill)
 		"terrain_tactic":
-			selection.begin_skill_direction(actor.unit_id, skill.id)
-			hud.set_hud("选择方向：点正上/正下/正左/正右相邻格（冰墙飞行 6 格），右键/Esc 取消")
+			selection.begin_skill_direction(actor.unit_id, skill.id, skill.direction_range)
+			hud.set_hud("选择方向：点正上/正下/正左/正右 1~%d 格（冰墙飞行 6 格），右键/Esc 取消" % skill.direction_range)
 			host._sync_view()
 		"high_ground":
 			_cast_high_ground(actor, skill)
@@ -429,8 +429,13 @@ func _cast_control(actor: UnitState, skill: CharacterSkill, target_ids: Array) -
 
 ## 地形战术：方向确定的瞬间射出冰块
 func _cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) -> void:
+	var unit_dir: Vector2i = Vector2i.ZERO
+	if direction.x != 0:
+		unit_dir = Vector2i(signi(direction.x), 0)
+	elif direction.y != 0:
+		unit_dir = Vector2i(0, signi(direction.y))
 	var action: TerrainTacticAction = TerrainTacticAction.new(
-		actor, direction, scenario.grid, session.units, session.rng, session.event_sink())
+		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink())
 	await _apply_character_skill(actor, skill, action)
 
 

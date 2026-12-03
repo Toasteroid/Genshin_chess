@@ -23,6 +23,8 @@ var hediff: String = ""
 var max_targets: int = 1
 var segments: int = 1
 var per_segment: int = 0
+## 方向型技能（地形战术）可选的方向长度：默认 1，配置可写 2
+var direction_range: int = 1
 var icon: String = ""
 var description: String = ""
 var quote: String = ""
@@ -54,6 +56,7 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 	skill.max_targets = maxi(1, int(raw.get("max_targets", 1)))
 	skill.segments = maxi(1, int(raw.get("segments", 1)))
 	skill.per_segment = maxi(0, int(raw.get("per_segment", 0)))
+	skill.direction_range = maxi(1, int(raw.get("direction_range", 1)))
 	skill.icon = str(raw.get("icon", ""))
 	skill.description = str(raw.get("description", ""))
 	skill.quote = str(raw.get("quote", ""))
