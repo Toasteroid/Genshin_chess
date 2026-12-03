@@ -1,6 +1,6 @@
 extends Node2D
-## 选中单位的红色发光四角。挂在 FxLayer 上、z_index 高于小人，
-## 所以四个角不会被身体挡住；它只做表现，不拥有选中状态。
+## 选中单位的红色发光四角。挂在 BoardView 上（地面高亮层），
+## 位于小人/武器之下：四角不会盖住角色；它只做表现，不拥有选中状态。
 
 const INVALID: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 const GLOW: Color = Color(1.0, 0.12, 0.10, 0.95)

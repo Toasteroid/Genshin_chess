@@ -178,7 +178,7 @@ var story_adapter: StoryWorldAdapter:
 		return story_host.adapter if story_host != null else null
 var story_beacon: Control = null
 var story_escort = null
-## 选中四角覆盖层：挂在 FxLayer，z 高于小人，四个角不会被身体挡住。
+## 选中四角：挂在 BoardView（地面高亮层），保证在小人/武器之下、地面高亮之上。
 var selection_marker: Node2D = null
 const SelectionMarkerClass = preload("res://scripts/ui/battle/selection_marker.gd")
 ## 飞行/起飞这类持续特效：unit_id -> SkillEffectLayer 里的循环节点
@@ -246,10 +246,10 @@ func _ready() -> void:
 	board_view = _bind("BoardView", board_view_path, missing) as BattleBoardView
 	unit_layer = _bind("UnitViewLayer", unit_view_layer_path, missing) as Node2D
 	fx_layer = _bind("FxLayer", fx_layer_path, missing) as Node2D
-	if fx_layer != null:
+	if board_view != null:
 		selection_marker = SelectionMarkerClass.new()
-		selection_marker.z_index = 30
-		fx_layer.add_child(selection_marker)
+		selection_marker.z_index = 0
+		board_view.add_child(selection_marker)
 	_bind("BubbleLayer", bubble_layer_path, missing)
 	hud_label = _bind("HUD", hud_path, missing) as Label
 	camera = get_node_or_null(^"Camera2D") as Camera2D
