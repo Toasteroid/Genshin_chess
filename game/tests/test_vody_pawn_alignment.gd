@@ -15,6 +15,9 @@ func _run() -> void:
 	var pawn: Dictionary = cfg.get("pawn", {}) as Dictionary
 	_check("Vody 已移除 layer_fit", not pawn.has("layer_fit"))
 	_check("Vody 保留 head_scale=0.6", is_equal_approx(float(pawn.get("head_scale", 1.0)), 0.6))
+	var tints: Dictionary = pawn.get("tints", {}) as Dictionary
+	_check("身体是肉色（%s）" % str(tints.get("body", "")), str(tints.get("body", "")) == "#E8B58D")
+	_check("头部是肉色（%s）" % str(tints.get("head", "")), str(tints.get("head", "")) == "#E8B58D")
 	for layer: String in ["apparel", "hair"]:
 		var base: String = str(pawn.get(layer, ""))
 		for suffix: String in ["south", "east", "north"]:
