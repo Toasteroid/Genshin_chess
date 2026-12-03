@@ -51,6 +51,7 @@ func sync_view(move_range: MoveRange) -> void:
 	board_view.set_move_range(move_range if show_range else null,
 		host._cell_of_unit(selection.selected_unit_id))
 	board_view.set_selected(host._cell_of_unit(selection.selected_unit_id))
+	host._set_selection_marker(host._cell_of_unit(selection.selected_unit_id))
 	board_view.set_target(host._cell_of_unit(selection.target_unit_id))
 	# UI-12-B：锁着敌人时拉一条瞄准虚线；阻挡段交给几何层算。
 	# **起点**：探身射击时用「探身格」（枪是从那里打出去的），否则用实际站位。

@@ -27,9 +27,6 @@ const AIM_GAP: float = 5.0
 const AIM_WIDTH: float = 2.0
 const HOVER_LINE: Color = Color(1, 1, 1, 0.55)
 const SELECTED_LINE: Color = Color(1.0, 0.90, 0.30, 0.95)
-## 选中单位的红色发光四角（画在单位脚下那格，位于小人下层）
-const SELECTED_GLOW: Color = Color(1.0, 0.12, 0.10, 0.95)
-const SELECTED_GLOW_SOFT: Color = Color(1.0, 0.12, 0.10, 0.28)
 const TARGET_LINE: Color = Color(0.95, 0.35, 0.30, 0.95)
 const PEEK_LINE: Color = Color(0.45, 0.95, 1.0, 0.95)
 const LINE_WIDTH: float = 2.0
@@ -240,40 +237,12 @@ func _draw() -> void:
 			AIM_DASH, AIM_GAP, AIM_WIDTH)
 	if _hover != BoardInteraction.OUT_OF_BOUNDS:
 		draw_rect(BoardInteraction.cell_rect(_hover), HOVER_LINE, false, LINE_WIDTH)
-	if _selected != BoardInteraction.OUT_OF_BOUNDS:
-		_draw_selection_corners(_selected)
+
 	if _target != BoardInteraction.OUT_OF_BOUNDS:
 		draw_rect(BoardInteraction.cell_rect(_target), TARGET_LINE, false, LINE_WIDTH)
 	if _peek_from != BoardInteraction.OUT_OF_BOUNDS and _peek_to != BoardInteraction.OUT_OF_BOUNDS:
 		_draw_peek_arrow(
 			BoardInteraction.cell_center(_peek_from), BoardInteraction.cell_center(_peek_to))
-
-
-## 选中单位的红色发光四角：不填充，只画四个 L 形角。
-## 画在 BoardView（棋盘层）上，所以在小人/武器下层，不会挡住立绘。
-func _draw_selection_corners(cell: Vector2i) -> void:
-	var rect: Rect2 = BoardInteraction.cell_rect(cell).grow(1.0)
-	var arm: float = minf(rect.size.x, rect.size.y) * 0.30
-	var corners: Array[Vector2] = [
-		rect.position,
-		Vector2(rect.end.x, rect.position.y),
-		rect.end,
-		Vector2(rect.position.x, rect.end.y),
-	]
-	# 四角的方向：每个角两条向内延伸的线
-	var dirs: Array[Array] = [
-		[Vector2(1, 0), Vector2(0, 1)],
-		[Vector2(-1, 0), Vector2(0, 1)],
-		[Vector2(-1, 0), Vector2(0, -1)],
-		[Vector2(1, 0), Vector2(0, -1)],
-	]
-	# 外发光：粗而淡；核心：细而实
-	for glow_pass: int in [0, 1, 2]:
-		var color: Color = SELECTED_GLOW_SOFT if glow_pass == 0 else SELECTED_GLOW
-		var width: float = 7.0 if glow_pass == 0 else (3.5 if glow_pass == 1 else 1.8)
-		for i: int in 4:
-			for dir: Vector2 in dirs[i]:
-				draw_line(corners[i], corners[i] + dir * arm, color, width)
 
 
 ## 一根带箭头的粗线：从单位指向判定位置。

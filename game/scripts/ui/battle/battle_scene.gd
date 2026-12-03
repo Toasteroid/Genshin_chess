@@ -75,6 +75,12 @@ var _retry_button: Button = null
 var _level_meta: Dictionary = {}
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
+## 选中格 → 四角覆盖层。表现层调用；不改变选中状态本身。
+func _set_selection_marker(cell: Vector2i) -> void:
+	if selection_marker != null:
+		selection_marker.set_cell(cell)
+
+
 ## 回合开始：玩家/敌人统一平滑对焦到当前行动者。
 func _focus_camera_on_turn(actor: UnitState) -> void:
 	if camera_controller != null and grid != null and actor != null and grid.has_unit(actor.unit_id):
@@ -172,6 +178,9 @@ var story_adapter: StoryWorldAdapter:
 		return story_host.adapter if story_host != null else null
 var story_beacon: Control = null
 var story_escort = null
+## 选中四角覆盖层：挂在 FxLayer，z 高于小人，四个角不会被身体挡住。
+var selection_marker: Node2D = null
+const SelectionMarkerClass = preload("res://scripts/ui/battle/selection_marker.gd")
 var story_view: StoryView:
 	get:
 		return story_host.view if story_host != null else null
@@ -235,6 +244,10 @@ func _ready() -> void:
 	board_view = _bind("BoardView", board_view_path, missing) as BattleBoardView
 	unit_layer = _bind("UnitViewLayer", unit_view_layer_path, missing) as Node2D
 	fx_layer = _bind("FxLayer", fx_layer_path, missing) as Node2D
+	if fx_layer != null:
+		selection_marker = SelectionMarkerClass.new()
+		selection_marker.z_index = 30
+		fx_layer.add_child(selection_marker)
 	_bind("BubbleLayer", bubble_layer_path, missing)
 	hud_label = _bind("HUD", hud_path, missing) as Label
 	camera = get_node_or_null(^"Camera2D") as Camera2D
@@ -953,6 +966,7 @@ func _clear_selection() -> void:
 	selection.clear()
 	move_range = null
 	_set_peek_arrow(null)
+	_set_selection_marker(BoardInteraction.OUT_OF_BOUNDS)
 	_refresh_info_panel()
 	_sync_view()
 
