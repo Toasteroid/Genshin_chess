@@ -7,14 +7,14 @@
   "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",
   "role": "support",
   "avatar": "Vodyanitsa-support",
-  "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发用 AI 生成后归一化过的 256×256 PNG。没有头冠。",
+  "_pawn_comment": "UI-17 棋盘小人 5 层：通用身体/头部沿用 preset，衣物/头发使用归一化后的 256×256 PNG。没有头冠。",
   "pawn": {
     "body": "res://assets/ui/pawns/preset/bodies/naked_thin",
     "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
     "apparel": "res://assets/ui/pawns/game_char_body/vodyanitsa_Female",
     "hair": "res://assets/ui/pawns/game_char_hair/vodyanitsa",
     "head_scale": 0.6,
-    "_offset_comment": "已将旧 layer_fit 烘焙进 PNG：内容缩放到 256 画布、四周至少 2px 透明边；使用 PawnSprite 默认 offset（衣服 dx=dy=0，头发 dy=-0.25）。敌人皮肤按同一规范生成。",
+    "_offset_comment": "已烘焙旧 layer_fit：衣服/头发的 offset 与其他单位一致（衣服 dx=dy=0，头发 dy=-0.25），PNG 四周至少 2px 透明边。侧面/背面头发保留原宽度，只裁掉超出 256 画布的下摆，避免再穿模。",
     "_layer_order_comment": "她的头发要压在裙子外面（Layla 是兜帽压头发，顺序相反）。",
     "layer_order": [
       "body",

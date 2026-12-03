@@ -27,6 +27,8 @@ func _run() -> void:
 			_check("%s/%s 四周留白（used=%s）" % [layer, suffix, str(used)],
 				used.position.x >= 2 and used.position.y >= 2
 				and used.end.x <= 254 and used.end.y <= 254)
+			if layer == "hair" and suffix != "south":
+				_check("%s/%s 保留原宽度（%d）" % [layer, suffix, used.size.x], used.size.x >= 145)
 	var unit: UnitState = UnitState.new()
 	unit.setup(1, UnitState.Side.PLAYER, cfg)
 	var sprite: PawnSprite = PawnSprite.new()
