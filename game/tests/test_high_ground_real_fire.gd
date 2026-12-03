@@ -16,13 +16,14 @@ func _initialize() -> void:
 		"id": "high_ground_fire", "grid_size": [12, 9], "seed": 41,
 		"units": [
 			{"unit_id": 1, "config": "alyosha", "side": "PLAYER", "cell": [2, 3], "main_weapon": "sniper_01"},
-			{"unit_id": 2, "config": "fatui_7thguard_captain", "side": "ENEMY", "cell": [5, 3], "main_weapon": "fatui_rifle"},
+			{"unit_id": 2, "config": "fatui_7thguard_captain", "side": "ENEMY", "cell": [5, 3],
+				"main_weapon": "fatui_rifle", "level1_override": {"HP": 999}},
 		],
 	}, balance, registry)
 	_check("场景装配干净（%s）" % str(scenario.errors), not scenario.has_errors())
 	var actor: UnitState = scenario.unit_by_id(1)
 	var enemy: UnitState = scenario.unit_by_id(2)
-	enemy._hp = 999
+	_check("高 HP 测试配置生效", enemy.get_max_hp() >= 999)
 	actor.set_ap(2)
 	var takeoff: HediffDefinition = hediffs.get_definition("alyosha_takeoff")
 	_check("起飞 Hediff 定义存在", takeoff != null)

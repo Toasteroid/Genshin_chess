@@ -60,7 +60,8 @@ func _scenario(_label: String, _size: Vector2i, _a: Vector2i, _b: Vector2i,
 			{"unit_id": 1, "config": "alyosha", "side": "PLAYER", "cell": [spawn_a.x, spawn_a.y],
 				"main_weapon": "sniper_01"},
 			{"unit_id": 2, "config": "fatui_line_infantry", "side": "ENEMY",
-				"cell": [spawn_b.x, spawn_b.y], "main_weapon": "sniper_01"},
+				"cell": [spawn_b.x, spawn_b.y], "main_weapon": "sniper_01",
+				"level1_override": {"HP": 999}},
 		],
 	}
 	var scenario: BattleScenario = BattleScenario.from_dict(data, _balance, _registry)
@@ -69,8 +70,7 @@ func _scenario(_label: String, _size: Vector2i, _a: Vector2i, _b: Vector2i,
 		var map_data: MapData = MapData.from_json(map_path)
 		grid = MapLoader.load_grid(map_data)
 		_check("%s 地图格生成" % _label, grid != null)
-	# 测试只看战斗行为，不受靶子耐久/死亡影响。
-	scenario.unit_by_id(2)._hp = 999
+	# 测试只看战斗行为，不受靶子耐久/死亡影响（通过场景配置注入，不直写私有字段）。
 	# 两边使用同一套相对地形：先清出开阔地。
 	for y: int in range(spawn_a.y - 1, spawn_b.y + 2):
 		for x: int in range(spawn_a.x - 1, spawn_b.x + 2):

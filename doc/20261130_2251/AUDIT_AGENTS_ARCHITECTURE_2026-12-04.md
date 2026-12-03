@@ -3,9 +3,9 @@
 日期：2026-12-04
 范围：game/scripts、game/scenes、game/tests、doc/20261130_2251、项目配置与测试入口
 
-修复状态（2026-12-04）：P0-1 / P0-2 / P0-3 已修复并有回归。
+修复状态（2026-12-04）：P0-1 / P0-2 / P0-3 已修复；P1-2 / P1-3 / P1-4 已修复。P1-1（文件超过 300 行）安排明天专门重构。
 
-当前结论：P0 已清零，统一战斗入口与场景边界通过；P1（文件粒度、类型、测试直写私有字段）仍需排期，但不阻塞恢复开发。
+当前结论：P0 清零，P1-2/3/4 清零；仅剩 P1-1 文件粒度债，不阻塞恢复功能开发。
 
 ## 1. 通过项
 
@@ -14,8 +14,9 @@
 - 反向依赖：未发现 core/systems 引用 ui 或 tests。
 - 3v3 行为对拍：10/10 局，61/61 检查。
 - 大地图/3v3 parity：11/11 检查。
-- 全量：139 套件 / 5,825 断言 / 0 失败 / 25s。
+- 全量：139 套件 / 5,829 断言 / 0 失败 / 24.2s。
 - P0 回归：test_p0_compliance 6 项；test_splitter_ui_click 5 项（真实按钮+真实点击+大地图场景）。
+- P1 回归：target LoS/AP 15 项；高 HP 配置 14 项；类型编译通过。
 
 ## 2. P0：必须修复后才能恢复功能开发
 
@@ -74,7 +75,7 @@ profile 直接写死 guaranteed_hit、damage 1.0、shots 1、dodge false、cover
 
 这些不是本轮统一入口引入的，但 AGENTS 8.6 是硬规则，不能长期例外。
 
-### P1-2 AttackResolver / CombatTarget 类型退化
+### P1-2 AttackResolver / CombatTarget 类型退化（已修复）
 
 文件：scripts/core/attack_resolver.gd、scripts/core/combat_target.gd
 
@@ -82,13 +83,13 @@ profile 直接写死 guaranteed_hit、damage 1.0、shots 1、dodge false、cover
 
 违反 AGENTS 5：类型标注尽可能完整，也降低重构安全性。应定义明确的 CombatTarget 类型/接口，或把 unit/prop 分支锁在强类型适配器里。
 
-### P1-3 UI 预检重复 AP/弹药
+### P1-3 UI 预检重复 AP/弹药（已修复）
 
 文件：scripts/ui/battle/target_shot_intent.gd:31-44
 
 UI 先检查 AP/弹药，动作层再校验一次。LoS 已回收到动作层，但 AP/弹药仍有两份判断，未来容易一边改一边忘。建议 UI 只做展示性预检，权威校验只留动作层。
 
-### P1-4 测试直接改私有 HP
+### P1-4 测试直接改私有 HP（已修复）
 
 文件：tests/test_bigmap_combat_parity.gd:73、tests/test_high_ground_real_fire.gd:25
 

@@ -25,8 +25,7 @@ static func plan(
 		return {"ok": false, "action": null, "hud": "没有选中我方单位", "reason": "没有选中我方单位", "detail": "cell=%s" % str(cell)}
 	if not scenario.targets.has(cell):
 		return {"ok": false, "action": null, "hud": "这一格没有靶子", "reason": "这一格没有靶子", "detail": str(cell)}
-	# 不在这里做 LoS 判定：靶子射击的唯一战斗规则入口是 TargetShotAction。
-	# 这里只做 UI 预检（目标存在/AP/弹药），真实开火由动作层统一拒绝。
+	# UI 只选择槽位；AP/弹药/LoS 全部由 TargetShotAction.validate() 统一判定。
 	var slot: String = "main"
 	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
 	if secondary:
@@ -34,14 +33,7 @@ static func plan(
 			return {"ok": false, "action": null, "hud": "这把枪没有副武器", "reason": "没有副武器", "detail": "u%d" % actor.unit_id}
 		slot = "secondary"
 		cost = ApEconomy.fixed_cost(1, false)
-	if not ApEconomy.can_purchase(actor.get_ap(), cost):
-		return {"ok": false, "action": null,
-			"hud": "AP 不足：%s（当前 %d）" % ["副武器射击要 1 AP" if secondary else "主武器射击要耗费全部 AP", actor.get_ap()],
-			"reason": "AP 不足", "detail": "ap=%d" % actor.get_ap()}
-	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if secondary else scenario.main_weapon_of(actor.unit_id)
-	if weapon != null and not weapon.has_infinite_ammo() and weapon.ammo <= 0:
-		return {"ok": false, "action": null, "hud": "弹匣已空，先换弹",
-			"reason": "没有弹药", "detail": "u%d" % actor.unit_id}
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) if secondary else scenario.main_weapon_of(actor.unit_id)
 	var attacker_cell: Vector2i = scenario.grid.get_cell_of(actor.unit_id) if scenario.grid != null else Vector2i(-1, -1)
 	var cell_kind_of: Callable = Callable(scenario.grid, "cell_kind_at") if scenario.grid != null else Callable()
 	var shot: TargetShotAction = TargetShotAction.new(
@@ -50,7 +42,7 @@ static func plan(
 	var reject_reason: String = shot.validate()
 	if not reject_reason.is_empty():
 		return {"ok": false, "action": null,
-			"hud": "无法开火：%s" % reject_reason, "reason": reject_reason,
+			"hud": _validation_hud(reject_reason, actor, secondary), "reason": reject_reason,
 			"detail": "%s -> %s" % [str(attacker_cell), str(cell)]}
 	return {"ok": true, "action": shot,
 		"hud": "副武器瞄准靶心（1 AP，不结束回合）……" if secondary else "瞄准靶心……",
@@ -97,6 +89,22 @@ func execute(ctx: Dictionary, cell: Vector2i) -> void:
 			hud.set_hud(text)
 	if not shot.rejected_reason.is_empty():
 		Reject.warn(SCOPE, "射击被拒：%s" % shot.rejected_reason, str(cell))
+
+
+static func _validation_hud(reason: String, actor: UnitState, secondary: bool) -> String:
+	match reason:
+		"no_ap":
+			return "AP 不足：%s（当前 %d）" % [
+				"副武器射击要 1 AP" if secondary else "主武器射击要耗费全部 AP",
+				actor.get_ap()]
+		"no_ammo":
+			return "弹匣已空，先换弹"
+		"no_los_context":
+			return "视线上下文缺失，无法开火"
+		"没有视线":
+			return "视线被遮挡，无法瞄准这个靶子"
+		_:
+			return "无法开火：%s" % reason
 
 
 func on_reject_clear(clear_selection: Callable) -> bool:

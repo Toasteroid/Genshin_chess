@@ -162,7 +162,7 @@ static func resolve_volley(
 ## 统一目标结算：UnitState / TargetState 都由 CombatTarget 适配。
 static func resolve_target(
 	attacker: UnitState,
-	defender,
+	defender: CombatTarget,
 	weapon: WeaponState,
 	attacker_cell: Vector2i,
 	defender_cell: Vector2i,
@@ -179,7 +179,7 @@ static func resolve_target(
 
 static func _resolve_target(
 	attacker: UnitState,
-	defender,
+	defender: CombatTarget,
 	weapon: WeaponState,
 	attacker_cell: Vector2i,
 	defender_cell: Vector2i,
@@ -323,7 +323,7 @@ static func preview_volley(
 ## 合法性判定 + 命中链 + 伤害端。resolve_volley 与 preview_volley 的唯一真相。
 static func _prepare(
 	attacker: UnitState,
-	defender,
+	defender: CombatTarget,
 	weapon: WeaponState,
 	attacker_cell: Vector2i,
 	defender_cell: Vector2i,
@@ -475,7 +475,7 @@ static func _prepare(
 
 
 ## 武器特效里对「伤害端」的增益。按全局规则：百分比汇入 DMGMUL，固定值汇入 DMGPLUS。
-static func _effect_damage_bonus(definition: WeaponDefinition, defender) -> Vector2:
+static func _effect_damage_bonus(definition: WeaponDefinition, defender: CombatTarget) -> Vector2:
 	var bonus: Vector2 = Vector2.ZERO
 
 	if definition.has_effect("bonus_vs_shield") and defender.get_shield() > 0.0:

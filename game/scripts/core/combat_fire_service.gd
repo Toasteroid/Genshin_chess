@@ -71,7 +71,7 @@ static func resolve_prop(
 		reason = "no_weapon"
 	if not reason.is_empty():
 		return {"ok": false, "reason": reason, "fired": false, "destroyed_now": false}
-	var target = CombatTargetClass.for_training_target(targets, cell)
+	var target: CombatTarget = CombatTargetClass.for_training_target(targets, cell)
 	if target.profile.is_empty():
 		return {"ok": false, "reason": "no_target_profile", "fired": false, "destroyed_now": false}
 	if _balance == null:

@@ -62,6 +62,13 @@ func _initialize() -> void:
 	var reopen_action: TargetShotAction = reopen["action"] as TargetShotAction
 	reopen_action.step()
 	_check("移除遮挡后真实开火成功", reopen_action.fired and reopen_action.rejected_reason.is_empty())
+
+	actor.set_ap(0)
+	var no_ap: Dictionary = TargetShotIntent.plan(session, scenario, selection, target_cell, [], false)
+	_check("AP 不足由动作层统一拒绝（%s）" % str(no_ap.get("reason", "")),
+		not bool(no_ap["ok"]) and str(no_ap.get("reason", "")) == "no_ap")
+	_check("AP 不足不生成动作", no_ap.get("action") == null)
+	_check("AP 不足有玩家可见提示", str(no_ap.get("hud", "")).contains("AP"))
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

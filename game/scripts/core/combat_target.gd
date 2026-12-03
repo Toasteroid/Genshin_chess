@@ -13,15 +13,15 @@ var profile: Dictionary = {}
 var max_hp: int = 0
 
 
-static func for_unit(p_unit: UnitState):
-	var target = new()
+static func for_unit(p_unit: UnitState) -> CombatTarget:
+	var target: CombatTarget = CombatTarget.new()
 	target.unit = p_unit
 	target.profile = {"kind": "unit", "guaranteed_hit": false, "can_peek": true}
 	return target
 
 
-static func for_training_target(p_targets: TargetState, p_cell: Vector2i):
-	var target = new()
+static func for_training_target(p_targets: TargetState, p_cell: Vector2i) -> CombatTarget:
+	var target: CombatTarget = CombatTarget.new()
 	target.target_state = p_targets
 	target.cell = p_cell
 	target.max_hp = p_targets.hp(p_cell) if p_targets != null and p_targets.has(p_cell) else 0
