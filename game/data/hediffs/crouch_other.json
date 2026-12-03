@@ -3,10 +3,12 @@
   "name": "蹲伏",
   "max_stacks": 1,
   "duration_turns": 1,
-  "flat_per_stack": { "DEF": 10 },
+  "flat_per_stack": {
+    "DEF": 10
+  },
   "cleared_by_crouch": false,
   "grants_crouch": true,
   "is_debuff": false,
-
-  "_comment": "主武器不是盾牌（含无主武器）时的蹲伏：DEF +10（固定加算）。"
+  "_comment": "主武器不是盾牌（含无主武器）时的蹲伏：DEF +10（固定加算）。",
+  "description": "DEF +10；持续到自身下回合开始"
 }

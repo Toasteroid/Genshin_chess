@@ -8,6 +8,6 @@
   "cleared_by_crouch": true,
   "grants_crouch": false,
   "is_debuff": true,
-
-  "_comment": "每回合开始扣 2 点固定伤害，无视护甲与减伤；不可叠层，持续 2 回合。蹲伏会立刻清除。"
+  "_comment": "每回合开始扣 2 点固定伤害，无视护甲与减伤；不可叠层，持续 2 回合。蹲伏会立刻清除。",
+  "description": "每回合固定失去 2 HP（无视护甲/减伤）；蹲伏立即熄灭"
 }

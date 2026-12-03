@@ -7,5 +7,6 @@
   "cleared_by_crouch": false,
   "grants_crouch": false,
   "is_debuff": false,
-  "_comment": "维萨戈【枭首】的战利品：无效果，可被【颅具链枷】消耗（每层 +1 段）。"
+  "_comment": "维萨戈【枭首】的战利品：无效果，可被【颅具链枷】消耗（每层 +1 段）。",
+  "description": "枭首战利品；每层可供【颅具链枷】使用 1 段"
 }

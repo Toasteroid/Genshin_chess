@@ -9,5 +9,6 @@
   "cleared_by_crouch": false,
   "grants_crouch": false,
   "is_debuff": false,
-  "_comment": "愚人众游击兵精确瞄准：SHOOT +20%，持续 2 回合。"
+  "_comment": "愚人众游击兵精确瞄准：SHOOT +20%，持续 2 回合。",
+  "description": "命中率 +20%"
 }

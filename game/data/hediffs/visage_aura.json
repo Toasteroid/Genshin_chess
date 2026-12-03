@@ -7,5 +7,6 @@
   "cleared_by_crouch": false,
   "grants_crouch": false,
   "is_debuff": false,
-  "_comment": "维萨戈【枭首】的光环标记（在自身身上，无属性效果）；敌人身上挂 visage_aura_debuff。"
+  "_comment": "维萨戈【枭首】的光环标记（在自身身上，无属性效果）；敌人身上挂 visage_aura_debuff。",
+  "description": "枭首光环标记（无属性效果）"
 }

@@ -7,13 +7,16 @@ var shots: int = 3
 var events: Array = []
 var cost: ApEconomy.Cost
 var rejected_reason: String = ""
+var takeoff_hediff: HediffDefinition = null
 
 
-func _init(p_caster: UnitState, p_events: Array = [], p_shots: int = 3, p_cost: ApEconomy.Cost = null) -> void:
+func _init(p_caster: UnitState, p_events: Array = [], p_shots: int = 3,
+		p_cost: ApEconomy.Cost = null, p_takeoff_hediff: HediffDefinition = null) -> void:
 	caster = p_caster
 	events = p_events
 	shots = p_shots
 	cost = p_cost if p_cost != null else ApEconomy.free_action()
+	takeoff_hediff = p_takeoff_hediff
 
 
 func step() -> InterruptContext:
@@ -28,6 +31,9 @@ func step() -> InterruptContext:
 		return null
 	caster.spend_ap(cost)
 	caster.set_flying(shots)
+	if takeoff_hediff != null:
+		var instance: HediffInstance = caster.apply_hediff(takeoff_hediff)
+		instance.remaining_turns = maxi(1, shots)
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, caster.unit_id, float(shots), "high_ground"
 	))

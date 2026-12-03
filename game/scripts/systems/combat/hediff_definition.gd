@@ -16,6 +16,10 @@ var id: String = ""
 var display_name: String = ""
 var max_stacks: int = 1
 var duration_turns: int = 1
+## 表格「效果」列：Hediff 的实际作用说明
+var description: String = ""
+## 表格「持续时间」列的单位；飞行类用「次开火」
+var duration_unit: String = "回合"
 
 ## 每层施加的修饰
 var flat_per_stack: Dictionary = {}
@@ -40,6 +44,8 @@ static func from_dict(data: Dictionary) -> HediffDefinition:
 	definition.display_name = str(data.get("name", definition.id))
 	definition.max_stacks = maxi(1, int(data.get("max_stacks", 1)))
 	definition.duration_turns = maxi(1, int(data.get("duration_turns", 1)))
+	definition.description = str(data.get("description", ""))
+	definition.duration_unit = str(data.get("duration_unit", "回合"))
 	definition.flat_per_stack = (data.get("flat_per_stack", {}) as Dictionary).duplicate()
 	definition.percent_per_stack = (data.get("percent_per_stack", {}) as Dictionary).duplicate()
 	definition.multiply_per_stack = (data.get("multiply_per_stack", {}) as Dictionary).duplicate()

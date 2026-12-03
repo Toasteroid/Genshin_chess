@@ -30,6 +30,11 @@ func _run() -> void:
 		scene._on_skill_pressed(&"alyosha_high_ground")
 		await _frames(8)
 		_check("居高临下进入飞行", actor.is_flying())
+		_check("施加「起飞」Hediff", actor.has_hediff("alyosha_takeoff"))
+		var takeoff: HediffInstance = actor.get_hediff("alyosha_takeoff")
+		_check("起飞 Hediff 有描述/3 次开火",
+			takeoff != null and not takeoff.definition.description.is_empty()
+			and takeoff.remaining_turns == 3)
 		_check("飞行持续特效已创建（%d）" % scene.effect_layer.loop_count(),
 			scene.effect_layer.loop_count() >= 1)
 		# 特效必须跟“视图动画位置”，不能在逻辑格先跳。
@@ -43,8 +48,12 @@ func _run() -> void:
 			view.snap_to(BoardInteraction.cell_center(scene.grid.get_cell_of(actor.unit_id)))
 		actor.consume_flying_shot()
 		actor.consume_flying_shot()
+		_check("两次开火后起飞 Hediff 剩余 1 次",
+			actor.get_hediff("alyosha_takeoff") != null
+			and actor.get_hediff("alyosha_takeoff").remaining_turns == 1)
 		actor.consume_flying_shot()
 		await _frames(4)
+		_check("落地后移除起飞 Hediff", not actor.has_hediff("alyosha_takeoff"))
 		_check("落地后持续特效已清理（%d）" % scene.effect_layer.loop_count(),
 			scene.effect_layer.loop_count() == 0)
 	# 薇斯纳起飞也是持续型

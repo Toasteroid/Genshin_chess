@@ -9,5 +9,6 @@
   "cleared_by_crouch": false,
   "grants_crouch": false,
   "is_debuff": false,
-  "_comment": "第七近卫军队长防御强化：DEF +2，持续 3 回合。"
+  "_comment": "第七近卫军队长防御强化：DEF +2，持续 3 回合。",
+  "description": "DEF +2"
 }

@@ -9,5 +9,6 @@
   "cleared_by_crouch": false,
   "grants_crouch": false,
   "is_debuff": false,
-  "_comment": "薇斯纳：冰+风友方连续行动后，下一次攻击伤害 +4（攻击后消耗）。"
+  "_comment": "薇斯纳：冰+风友方连续行动后，下一次攻击伤害 +4（攻击后消耗）。",
+  "description": "下一次攻击伤害 +4（攻击后消耗）"
 }

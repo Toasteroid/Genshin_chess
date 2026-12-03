@@ -179,6 +179,7 @@ func is_flying() -> bool:
 func land() -> void:
 	_flying = false
 	_flying_shots = -1
+	remove_hediff("alyosha_takeoff")
 
 
 ## 记一次飞行开火；返回是否仍在飞行
@@ -187,8 +188,12 @@ func consume_flying_shot() -> bool:
 		return false
 	if _flying_shots > 0:
 		_flying_shots -= 1
+		var takeoff: HediffInstance = get_hediff("alyosha_takeoff")
+		if takeoff != null:
+			takeoff.remaining_turns = maxi(0, _flying_shots)
 		if _flying_shots <= 0:
 			_flying = false
+			remove_hediff("alyosha_takeoff")
 	return _flying
 
 

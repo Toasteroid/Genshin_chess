@@ -1,0 +1,13 @@
+{
+  "id": "alyosha_takeoff",
+  "name": "起飞",
+  "max_stacks": 1,
+  "duration_turns": 3,
+  "duration_unit": "次开火",
+  "flat_per_stack": {},
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "description": "进入飞行：地面敌人对自身命中 -50%，可无视 LoS 攻击；3 次开火后落地",
+  "_comment": "阿廖莎【居高临下】：飞行状态 Hediff；3 次开火后随落地移除。"
+}

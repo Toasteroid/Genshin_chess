@@ -445,7 +445,13 @@ func _cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i)
 
 ## 居高临下：立刻进入飞行（三次开火后落地）
 func _cast_high_ground(actor: UnitState, skill: CharacterSkill) -> void:
-	var action: HighGroundAction = HighGroundAction.new(actor, session.event_sink())
+	var takeoff: HediffDefinition = null
+	if hediff_registry != null:
+		takeoff = hediff_registry.get_definition("alyosha_takeoff")
+	if takeoff == null:
+		Reject.warn("技能", "缺少起飞 Hediff 定义 alyosha_takeoff", str(skill.id))
+	var action: HighGroundAction = HighGroundAction.new(
+		actor, session.event_sink(), 3, null, takeoff)
 	await _apply_character_skill(actor, skill, action)
 
 

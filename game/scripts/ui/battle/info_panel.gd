@@ -149,6 +149,7 @@ func _append_unit_block(out: PackedStringArray, unit: UnitState) -> void:
 	if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
 		out.append("  武器特效：连击（命中后可额外追击 1 次，0 AP）")
 	_append_section(out, SECTION_EQUIP, _equipment_lines(unit))
+	# 文本版保留给 lines()/测试；实际卡片由 _add_hediff_table 画表格。
 	_append_section(out, SECTION_HEDIFF, _hediff_lines(unit))
 
 
@@ -187,11 +188,19 @@ func _equipment_lines(unit: UnitState) -> PackedStringArray:
 
 func _hediff_lines(unit: UnitState) -> PackedStringArray:
 	var out: PackedStringArray = []
+	if not unit.get_hediffs().is_empty():
+		out.append("【命名】【效果】【持续时间】")
 	for hediff: HediffInstance in unit.get_hediffs():
-		var name_text: String = hediff.definition.display_name if hediff.definition != null else "?"
-		var stacks_text: String = " ×%d" % hediff.stacks if hediff.stacks > 1 else ""
+		var definition: HediffDefinition = hediff.definition
+		var name_text: String = definition.display_name if definition != null else "?"
+		if hediff.stacks > 1:
+			name_text += " ×%d" % hediff.stacks
+		var effect_text: String = definition.description if definition != null else ""
+		if effect_text.is_empty():
+			effect_text = "—"
+		var unit_text: String = definition.duration_unit if definition != null else "回合"
 		var remain: int = maxi(0, hediff.remaining_turns)
-		out.append("%s%s｜剩余 %d 回合" % [name_text, stacks_text, remain])
+		out.append("【%s】【%s】【剩余 %d %s】" % [name_text, effect_text, remain, unit_text])
 	if out.is_empty():
 		out.append("无")
 	return out
@@ -270,20 +279,25 @@ func _ensure_root() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
+	for side: String in ["left", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 10)
+	# 右侧让出 INFO 贴边按钮，避免表格“持续时间”列被按钮盖住。
+	margin.add_theme_constant_override("margin_right", 90)
 	add_child(margin)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	margin.add_child(scroll)
 	_root = VBoxContainer.new()
 	_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# ScrollContainer 的子节点按最小宽度收缩；Hediff 三列表格需要稳定展开宽度。
+	_root.custom_minimum_size = Vector2(430, 0)
 	_root.add_theme_constant_override("separation", 8)
 	scroll.add_child(_root)
 
 
 func _card(border: Color) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, border, 14, 12))
 	return card
 
@@ -332,7 +346,7 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 			body.add_child(UiStyleClass.label("连击：可额外追击 %d 次（0 AP）" % combos, 11, Color("ffd479")))
 	_add_section(body, SECTION_WEAPON, _weapon_lines(unit))
 	_add_section(body, SECTION_EQUIP, _equipment_lines(unit))
-	_add_section(body, SECTION_HEDIFF, _hediff_lines(unit))
+	_add_hediff_table(body, unit)
 	if _scenario != null:
 		var main_weapon: WeaponState = _scenario.main_weapon_of(unit.unit_id)
 		if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
@@ -357,6 +371,78 @@ func _add_section(body: VBoxContainer, section: String, lines_body: PackedString
 		return
 	for line: String in lines_body:
 		body.add_child(UiStyleClass.label(line, 11, UiStyleClass.TEXT_DIM))
+
+
+## 状态表：三列【命名】【效果】【持续时间】，每行一张浅色底条。
+func _add_hediff_table(body: VBoxContainer, unit: UnitState) -> void:
+	if unit == null:
+		return
+	var hediffs: Array[HediffInstance] = unit.get_hediffs()
+	var collapsed: bool = is_collapsed(SECTION_HEDIFF)
+	var header: Button = Button.new()
+	header.text = "%s %s（%d）" % ["▸" if collapsed else "▾", str(SECTION_LABELS[SECTION_HEDIFF]), hediffs.size()]
+	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	header.add_theme_font_size_override("font_size", 12)
+	header.add_theme_color_override("font_color", Color(0.68, 0.76, 0.86))
+	header.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	header.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	header.pressed.connect(func() -> void: toggle_section(SECTION_HEDIFF))
+	body.add_child(header)
+	if collapsed:
+		return
+	if hediffs.is_empty():
+		body.add_child(UiStyleClass.label("无", 11, UiStyleClass.TEXT_DIM))
+		return
+	body.add_child(_hediff_row("【命名】", "【效果】", "【持续时间】", true))
+	for hediff: HediffInstance in hediffs:
+		var definition: HediffDefinition = hediff.definition
+		var name_text: String = definition.display_name if definition != null else "?"
+		if hediff.stacks > 1:
+			name_text += " ×%d" % hediff.stacks
+		var effect_text: String = definition.description if definition != null else ""
+		if effect_text.is_empty():
+			effect_text = "—"
+		var unit_text: String = definition.duration_unit if definition != null else "回合"
+		var duration_text: String = "%d %s" % [maxi(0, hediff.remaining_turns), unit_text]
+		body.add_child(_hediff_row("【%s】" % name_text, "【%s】" % effect_text, "【%s】" % duration_text, false))
+
+
+func _hediff_row(name_text: String, effect_text: String, duration_text: String, is_header: bool) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.12, 0.17, 0.96) if is_header else Color(0.07, 0.10, 0.14, 0.82)
+	style.corner_radius_top_left = 4
+	style.corner_radius_top_right = 4
+	style.corner_radius_bottom_left = 4
+	style.corner_radius_bottom_right = 4
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	panel.add_theme_stylebox_override("panel", style)
+	var body: VBoxContainer = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 2)
+	panel.add_child(body)
+	var top_row: HBoxContainer = HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 6)
+	body.add_child(top_row)
+	var name_label: Label = UiStyleClass.label(name_text, 11,
+		Color(0.82, 0.90, 1.0) if is_header else UiStyleClass.TEXT_MAIN)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	top_row.add_child(name_label)
+	var duration_label: Label = UiStyleClass.label(duration_text, 11,
+		Color(0.68, 0.76, 0.86) if is_header else Color(0.55, 0.78, 0.95))
+	duration_label.custom_minimum_size = Vector2(92, 0)
+	duration_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	duration_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	top_row.add_child(duration_label)
+	# 效果单独一行，保证长描述能换行，不被第三列挤掉。
+	var effect_label: Label = UiStyleClass.label(effect_text, 10,
+		Color(0.68, 0.76, 0.86) if is_header else UiStyleClass.TEXT_DIM)
+	effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(effect_label)
+	return panel
 
 
 func _build_preview_card() -> void:
