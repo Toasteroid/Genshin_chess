@@ -17,6 +17,15 @@ const CHAT_TEXTURE: String = "res://assets/ui/button/chat_frame.png"
 const HINTS_TEXTURE: String = "res://assets/ui/button/hints.png"
 const AVATAR_TEXTURE: String = "res://assets/ui/button/avatar_frame_inscene.png"
 const CHAT_HEIGHT_RATIO: float = 0.2
+## 目标提示：宽度与波次条对齐；高度按文字行数动态增长，不写死。
+const OBJECTIVE_WIDTH: float = 252.0
+const OBJECTIVE_TOP: float = 196.0
+const OBJECTIVE_PAD_X: float = 14.0
+const OBJECTIVE_PAD_TOP: float = 14.0
+const OBJECTIVE_GAP: float = 8.0
+const OBJECTIVE_BUTTON_H: float = 26.0
+const OBJECTIVE_BUTTON_BOTTOM: float = 8.0
+const OBJECTIVE_FONT_SIZE: int = 18
 ## 烘培后的圆形头像（tools/bake_story_art.py 生成）
 const CIRCLE_AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
 ## 说话人 → 头像键（没有的角色只显示头像框，等美术补）
@@ -171,11 +180,11 @@ func _build_objective() -> void:
 	_objective_panel.anchor_top = 0.0
 	_objective_panel.anchor_right = 1.0
 	_objective_panel.anchor_bottom = 0.0
-	# 与上方波次条同宽（-276..-24 = 252px），并在它正下方。
+	# 与上方波次条同宽（-276..-24 = 252px），并在它正下方；高度在 show 时按内容算。
 	_objective_panel.offset_left = -276.0
 	_objective_panel.offset_right = -24.0
-	_objective_panel.offset_top = 196.0
-	_objective_panel.offset_bottom = 292.0
+	_objective_panel.offset_top = OBJECTIVE_TOP
+	_objective_panel.offset_bottom = OBJECTIVE_TOP + 96.0
 	_objective_panel.modulate = Color(1, 1, 1, 1.0)
 	_objective_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_objective_panel)
@@ -183,15 +192,15 @@ func _build_objective() -> void:
 	_objective = Label.new()
 	_objective.name = "Objective"
 	_objective.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_objective.offset_left = 14.0
-	_objective.offset_right = -14.0
-	_objective.offset_top = 8.0
-	_objective.offset_bottom = -38.0
+	_objective.offset_left = OBJECTIVE_PAD_X
+	_objective.offset_right = -OBJECTIVE_PAD_X
+	_objective.offset_top = OBJECTIVE_PAD_TOP
+	_objective.offset_bottom = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_objective.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_objective.add_theme_font_size_override("font_size", 18)
-	_objective.add_theme_color_override("font_color", Color(0.98, 0.9, 0.7))
+	_objective.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_objective.add_theme_font_size_override("font_size", OBJECTIVE_FONT_SIZE)
+	_objective.add_theme_color_override("font_color", Color.WHITE)
 	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objective_panel.add_child(_objective)
 
@@ -287,8 +296,28 @@ func has_background() -> bool:
 func show_objective(text: String) -> void:
 	_objective.text = text
 	var visible_now: bool = not text.is_empty()
+	_layout_objective(text)
 	_objective_panel.visible = visible_now
 	_objective_done.visible = visible_now
+
+
+## 按文字实际行数算高度：蓝框随内容向下延伸，文字顶部留出 PAD_TOP。
+func _layout_objective(text: String) -> void:
+	var font: Font = _objective.get_theme_font("font")
+	if font == null:
+		font = ThemeDB.fallback_font
+	var inner_width: float = OBJECTIVE_WIDTH - 2.0 * OBJECTIVE_PAD_X
+	var text_h: float = 22.0
+	if font != null and not text.is_empty():
+		text_h = font.get_multiline_string_size(
+			text, HORIZONTAL_ALIGNMENT_CENTER, inner_width, OBJECTIVE_FONT_SIZE).y
+	var panel_h: float = maxf(
+		OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_GAP + OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM,
+		64.0)
+	_objective_panel.offset_top = OBJECTIVE_TOP
+	_objective_panel.offset_bottom = OBJECTIVE_TOP + panel_h
+	_objective.offset_top = OBJECTIVE_PAD_TOP
+	_objective.offset_bottom = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP)
 
 
 func hide_objective() -> void:

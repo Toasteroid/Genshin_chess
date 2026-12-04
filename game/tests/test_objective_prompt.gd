@@ -1,5 +1,5 @@
 extends SceneTree
-## 目标提示：与波次条同宽、不透明底板、完成按钮可点击。
+## 目标提示：与波次条同宽、蓝框随内容增高、白字、完成按钮可点击。
 
 var _checks: int = 0
 var _failures: int = 0
@@ -22,6 +22,16 @@ func _run() -> void:
 	_check("目标提示与波次条同宽（%.0f）" % rect.size.x, is_equal_approx(rect.size.x, 252.0))
 	_check("目标提示不再高透明", view.get_node("ObjectivePanel").modulate.a >= 0.98)
 	_check("目标提示有完成按钮", view.objective_done_button() != null)
+	var short_h: float = rect.size.y
+	view.show_objective("点按阿廖莎，随后点按主武器开火按钮")
+	await _frames(2)
+	var long_rect: Rect2 = view.get_node("ObjectivePanel").get_global_rect()
+	_check("长文本使蓝框向下增高（%.0f -> %.0f）" % [short_h, long_rect.size.y],
+		long_rect.size.y > short_h)
+	var label: Label = view.get_node("ObjectivePanel/Objective") as Label
+	_check("目标文字为白色", label.get_theme_color("font_color") == Color.WHITE)
+	_check("文字顶部留出间距（%.0f）" % (label.get_global_rect().position.y - long_rect.position.y),
+		label.get_global_rect().position.y - long_rect.position.y >= 12.0)
 	view.objective_completed.connect(func() -> void: _completed += 1)
 	view.objective_done_button().emit_signal("pressed")
 	await _frames(2)
