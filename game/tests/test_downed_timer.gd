@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_roll_determinism()
 	_test_roll_from_config()
 	_test_enemy_never_downed()
+	_test_enemy_never_retreats()
 	_test_attack_downing_rolls()
 	_test_hediff_downing_rolls()
 	_test_countdown_death()
@@ -125,6 +126,19 @@ func _test_enemy_never_downed() -> void:
 
 
 # ---------------------------------------------------------------- 3. 开火打倒
+
+func _test_enemy_never_retreats() -> void:
+	var enemy: UnitState = UnitState.new()
+	enemy.setup(2, UnitState.Side.ENEMY, {
+		"level1": {"HP": 8, "MOTIVE": 100.0, "WILL": 0.0, "SHOOT": 0.99, "STRIKE": 0.6, "SPEED": 5},
+		"level2": {"DEF": 0, "ARMOR": 0, "SHOOT_DIM": 0.0, "STRIKE_DIM": 0.0},
+	})
+	enemy.begin_turn(2)
+	var events: Array = []
+	_run_turn_start(enemy, Rng.new(1), events)
+	_check("敌人 WILL=0 也不会溃退", not enemy.is_retreating())
+	_check("敌人不会发 FORCED_RETREAT", not _has_event(events, BattleEvent.Kind.FORCED_RETREAT))
+
 
 func _test_attack_downing_rolls() -> void:
 	var shooter: UnitState = _unit(1, UnitState.Side.PLAYER)

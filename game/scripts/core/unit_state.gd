@@ -315,6 +315,11 @@ func is_crouched() -> bool:
 	return false
 
 
+## 是否参与意志/WILL 系统。文档：敌人没有 WILL，除特殊机制外不会溃退。
+func has_will() -> bool:
+	return side != Side.ENEMY
+
+
 ## 能否行动（未死、未倒地、未撤离）。
 func is_active() -> bool:
 	return not _is_dead and not _is_downed and not _is_retreating

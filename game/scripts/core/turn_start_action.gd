@@ -126,8 +126,8 @@ func _finish_turn_start() -> void:
 			unit.set_ap(0)
 		return
 
-	# ③ 意志崩溃 -> 强制撤退
-	if CombatWill.is_broken(unit.get_will()):
+	# ③ 意志崩溃 -> 强制撤退（敌人没有 WILL，永不参与溃退判定）
+	if unit.has_will() and CombatWill.is_broken(unit.get_will()):
 		var chance: float = CombatWill.retreat_chance(
 			unit.get_will_max(),
 			balance.retreat_base,
