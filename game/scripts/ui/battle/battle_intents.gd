@@ -439,7 +439,8 @@ func _cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i)
 		host.unit_views.face_toward_cell(actor.unit_id,
 			scenario.grid.get_cell_of(actor.unit_id) + unit_dir)
 	var action: TerrainTacticAction = TerrainTacticAction.new(
-		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink())
+		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink(),
+		null, skill.max_tiles, skill.damage_per_tile)
 	await _apply_character_skill(actor, skill, action, Vector2i(-1, -1), unit_dir)
 
 
@@ -451,7 +452,7 @@ func _cast_high_ground(actor: UnitState, skill: CharacterSkill) -> void:
 	if takeoff == null:
 		Reject.warn("技能", "缺少起飞 Hediff 定义 alyosha_takeoff", str(skill.id))
 	var action: HighGroundAction = HighGroundAction.new(
-		actor, session.event_sink(), 3, null, takeoff)
+		actor, session.event_sink(), skill.shots, null, takeoff)
 	await _apply_character_skill(actor, skill, action)
 
 
@@ -493,7 +494,8 @@ func _cast_sea_suicide(actor: UnitState, skill: CharacterSkill) -> void:
 ## 分裂人：第二段命中公式属于 systems/combat，UI 不再计算；动作层持有 RNG。
 func _cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
 	var action: SplitterAction = SplitterAction.new(
-		actor, target, balance, session.event_sink(), null, true, session.rng)
+		actor, target, balance, session.event_sink(), null, true, session.rng,
+		skill.segments, skill.per_segment)
 	await _apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
 
 

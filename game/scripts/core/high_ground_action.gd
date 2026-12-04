@@ -3,14 +3,14 @@ extends BattleAction
 ## 阿廖莎【居高临下】：立刻进入飞行状态，三次开火后落地。AP 0，不结束回合。
 
 var caster: UnitState
-var shots: int = 3
+var shots: int = 0
 var events: Array = []
 var cost: ApEconomy.Cost
 var rejected_reason: String = ""
 var takeoff_hediff: HediffDefinition = null
 
 
-func _init(p_caster: UnitState, p_events: Array = [], p_shots: int = 3,
+func _init(p_caster: UnitState, p_events: Array = [], p_shots: int = 0,
 		p_cost: ApEconomy.Cost = null, p_takeoff_hediff: HediffDefinition = null) -> void:
 	caster = p_caster
 	events = p_events
@@ -25,6 +25,9 @@ func step() -> InterruptContext:
 		return null
 	if caster.is_flying():
 		_reject("already_flying")
+		return null
+	if shots <= 0:
+		_reject("no_shots_data")
 		return null
 	if not ApEconomy.can_purchase(caster.get_ap(), cost):
 		_reject("no_ap")

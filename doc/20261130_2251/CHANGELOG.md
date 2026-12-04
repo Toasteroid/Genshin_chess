@@ -33,6 +33,13 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-12-04（内容工业化 P0 清零）
+
+- P0-1：OverwatchAttackAction 改调 CombatFireService.resolve_unit，监视不再绕过唯一开火入口；
+- P0-2：分裂人/居高临下/地形战术/双翼的数值从技能 JSON 读取，删除代码硬编码；
+- 新增 CharacterSkill 字段：max_tiles / damage_per_tile / shots / shield / armor；
+- 3v3 10 局对拍 61/61；大地图 parity 11/11；全量 **139 套件 / 5,832 断言 / 0 失败 / 23.7s**。
+
 ## 2026-12-04（P1-2/P1-3/P1-4）
 
 - P1-2：`CombatTarget` / `AttackResolver` / `CombatFireService` 恢复 `CombatTarget` 强类型；
@@ -408,7 +415,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **139 套件 / 5,829 断言 / 0 失败 / ~24.2s** |
+| Godot 全量（并行） | **139 套件 / 5,832 断言 / 0 失败 / ~23.7s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |

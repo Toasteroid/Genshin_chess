@@ -41,7 +41,8 @@ func _run() -> void:
 	var enemy_cell_before: Vector2i = scenario.grid.get_cell_of(4)
 	alyosha.set_ap(2)
 	var terrain: TerrainTacticAction = TerrainTacticAction.new(
-		alyosha, Vector2i(1, 0), scenario.grid, scenario.units, DeterministicRng.new(9), [])
+		alyosha, Vector2i(1, 0), scenario.grid, scenario.units, DeterministicRng.new(9), [],
+		null, 6, 2)
 	terrain.step()
 	_check("地形战术有命中（%d 个）" % terrain.pushed.size(), terrain.pushed.size() == 1)
 	if terrain.pushed.size() == 1:
@@ -54,7 +55,7 @@ func _run() -> void:
 
 	# 居高临下：3 次开火后落地
 	alyosha.set_ap(2)
-	var hg: HighGroundAction = HighGroundAction.new(alyosha, [])
+	var hg: HighGroundAction = HighGroundAction.new(alyosha, [], 3)
 	hg.step()
 	_check("进入飞行", alyosha.is_flying())
 	_check("可开火次数 3（%d）" % alyosha.flying_shots_left(), alyosha.flying_shots_left() == 3)

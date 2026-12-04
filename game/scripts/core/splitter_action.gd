@@ -12,6 +12,8 @@ var cost: ApEconomy.Cost
 var balance: CombatBalance
 var second_hit: bool = true
 var second_hit_chance: float = 0.0
+var segments: int = 0
+var per_segment: int = 0
 var rng: DeterministicRng = null
 var events: Array = []
 
@@ -29,7 +31,9 @@ func _init(
 	p_events: Array = [],
 	p_cost: ApEconomy.Cost = null,
 	p_second_hit: bool = true,
-	p_rng: DeterministicRng = null
+	p_rng: DeterministicRng = null,
+	p_segments: int = 0,
+	p_per_segment: int = 0
 ) -> void:
 	attacker = p_attacker
 	defender = p_defender
@@ -38,6 +42,8 @@ func _init(
 	cost = p_cost
 	second_hit = p_second_hit
 	rng = p_rng
+	segments = p_segments
+	per_segment = p_per_segment
 
 
 func step() -> InterruptContext:
@@ -47,6 +53,9 @@ func step() -> InterruptContext:
 		return null
 	if not attacker.is_active() or not defender.is_active():
 		_reject("not_active")
+		return null
+	if segments != 2 or per_segment <= 0:
+		_reject("no_rule_data")
 		return null
 	var effective_cost: ApEconomy.Cost = cost
 	if effective_cost == null:
@@ -63,7 +72,7 @@ func step() -> InterruptContext:
 	var floor_value: float = balance.damage_floor
 
 	# 第一段：恒定命中（无视 DEF/闪避），护甲照常
-	first_damage = SplitterFormula.first_damage(dmg_mul, dmg_plus, armor, floor_value)
+	first_damage = SplitterFormula.first_damage(float(per_segment), dmg_mul, dmg_plus, armor, floor_value)
 	var outcome_first = defender.apply_damage(first_damage)
 	first_hp_damage = outcome_first.hp_damage
 	events.append(BattleEvent.make(
@@ -78,7 +87,7 @@ func step() -> InterruptContext:
 		second_hit = rng.roll_chance(second_hit_chance)
 	# 第二段：普通伤害；被闪避则跳过。
 	if second_hit and not defender.is_dead():
-		second_damage = SplitterFormula.second_damage(dmg_mul, dmg_plus, strike_dim, armor, floor_value)
+		second_damage = SplitterFormula.second_damage(float(per_segment), dmg_mul, dmg_plus, strike_dim, armor, floor_value)
 		var outcome_second = defender.apply_damage(second_damage)
 		second_hp_damage = outcome_second.hp_damage
 		events.append(BattleEvent.make(

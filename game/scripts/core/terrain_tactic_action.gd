@@ -4,8 +4,8 @@ extends BattleAction
 ## 随机击退 1~6 格（撞墙/撞人即停），每退 1 格造成 2 点伤害（击退当下一次性结算）。
 ## AP 0，不结束回合。
 
-const MAX_TILES: int = 6
-const DAMAGE_PER_TILE: int = 2
+var max_tiles: int = 0
+var damage_per_tile: int = 0
 
 var caster: UnitState
 var direction: Vector2i = Vector2i.ZERO
@@ -20,7 +20,8 @@ var rejected_reason: String = ""
 
 func _init(
 	p_caster: UnitState, p_direction: Vector2i, p_grid: GridState, p_units: Array,
-	p_rng: DeterministicRng, p_events: Array = [], p_cost: ApEconomy.Cost = null
+	p_rng: DeterministicRng, p_events: Array = [], p_cost: ApEconomy.Cost = null,
+	p_max_tiles: int = 0, p_damage_per_tile: int = 0
 ) -> void:
 	caster = p_caster
 	# 容忍选中「正上方第二格」这类长度 >1 的方向；动作实际只沿单位方向推。
@@ -30,6 +31,8 @@ func _init(
 	rng = p_rng
 	events = p_events
 	cost = p_cost if p_cost != null else ApEconomy.free_action()
+	max_tiles = p_max_tiles
+	damage_per_tile = p_damage_per_tile
 
 
 func step() -> InterruptContext:
@@ -39,13 +42,16 @@ func step() -> InterruptContext:
 	if not _is_orthogonal(direction):
 		_reject("bad_direction")
 		return null
+	if max_tiles <= 0 or damage_per_tile <= 0:
+		_reject("no_rule_data")
+		return null
 	if not ApEconomy.can_purchase(caster.get_ap(), cost):
 		_reject("no_ap")
 		return null
 	caster.spend_ap(cost)
 
 	var cell: Vector2i = grid.get_cell_of(caster.unit_id)
-	for i: int in MAX_TILES:
+	for i: int in max_tiles:
 		cell += direction
 		if not grid.is_inside(cell) or not grid.is_terrain_walkable(cell):
 			break
@@ -64,7 +70,7 @@ func step() -> InterruptContext:
 
 ## 击退：随机 1~6 格，前进方向；墙/单位处停止；伤害 = 实际退格 × 2
 func _push_enemy(enemy: UnitState, from_cell: Vector2i) -> void:
-	var want: int = rng.roll_int(1, 6)
+	var want: int = rng.roll_int(1, max_tiles)
 	var cell: Vector2i = from_cell
 	var moved: int = 0
 	for i: int in want:
@@ -77,7 +83,7 @@ func _push_enemy(enemy: UnitState, from_cell: Vector2i) -> void:
 		cell = next
 		grid.place_unit(enemy.unit_id, cell)
 		moved += 1
-	var damage: int = moved * DAMAGE_PER_TILE
+	var damage: int = moved * damage_per_tile
 	if damage > 0:
 		enemy.apply_direct_hp_loss(damage)
 	if moved > 0:

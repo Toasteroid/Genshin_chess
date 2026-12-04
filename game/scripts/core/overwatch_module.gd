@@ -1,5 +1,7 @@
 class_name OverwatchModule
 extends ReactionModule
+
+const CombatFireServiceClass = preload("res://scripts/core/combat_fire_service.gd")
 ## 逻辑层：监视（反应模块）。
 ##
 ## 已确认的行为：
@@ -146,7 +148,7 @@ class OverwatchAttackAction extends BattleAction:
 				module.events.append(BattleEvent.make(
 					BattleEvent.Kind.OVERWATCH_TRIGGERED,
 					module.shooter.unit_id, mover.unit_id, 0.0, "overwatch"))
-			result = AttackResolver.resolve_volley(
+			result = CombatFireServiceClass.resolve_unit(
 				module.shooter,
 				mover,
 				module.weapon,

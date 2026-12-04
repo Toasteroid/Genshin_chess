@@ -23,6 +23,14 @@ var hediff: String = ""
 var max_targets: int = 1
 var segments: int = 1
 var per_segment: int = 0
+## 地形战术：冰块飞行格数/每格伤害，来自技能配置
+var max_tiles: int = 0
+var damage_per_tile: int = 0
+## 居高临下：允许的开火次数
+var shots: int = 0
+## 被动 wings：护盾/护甲加成
+var shield: float = 0.0
+var armor: float = 0.0
 ## 方向型技能（地形战术）可选的方向长度：默认 1，配置可写 2
 var direction_range: int = 1
 var icon: String = ""
@@ -56,6 +64,11 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 	skill.max_targets = maxi(1, int(raw.get("max_targets", 1)))
 	skill.segments = maxi(1, int(raw.get("segments", 1)))
 	skill.per_segment = maxi(0, int(raw.get("per_segment", 0)))
+	skill.max_tiles = maxi(0, int(raw.get("max_tiles", 0)))
+	skill.damage_per_tile = maxi(0, int(raw.get("damage_per_tile", 0)))
+	skill.shots = maxi(0, int(raw.get("shots", 0)))
+	skill.shield = maxf(0.0, float(raw.get("shield", 0.0)))
+	skill.armor = maxf(0.0, float(raw.get("armor", 0.0)))
 	skill.direction_range = maxi(1, int(raw.get("direction_range", 1)))
 	skill.icon = str(raw.get("icon", ""))
 	skill.description = str(raw.get("description", ""))

@@ -40,15 +40,36 @@ func _initialize() -> void:
 	var attacker: UnitState = scenario.unit_by_id(2)
 	var defender: UnitState = scenario.unit_by_id(3)
 	var expected_rng: DeterministicRng = DeterministicRng.new(77)
+	var splitter_data: CharacterSkill = CharacterSkill.from_dict({
+		"id": "probe_splitter", "name": "probe", "effect": "splitter",
+		"segments": 2, "per_segment": 4,
+	})
+	_check("技能 per_segment 从 JSON 读取", splitter_data.segments == 2 and splitter_data.per_segment == 4)
 	var chance: float = SplitterFormula.second_hit_chance(
 		attacker.attributes.get_final(AttributeSet.STRIKE),
 		defender.attributes.get_final(AttributeSet.DEF), balance)
 	var expected_hit: bool = expected_rng.roll_chance(chance)
 	var action: SplitterAction = SplitterAction.new(
-		attacker, defender, balance, [], null, true, DeterministicRng.new(77))
+		attacker, defender, balance, [], null, true, DeterministicRng.new(77), 2, 6)
 	action.step()
 	_check("动作层命中率 = systems/combat 公式", is_equal_approx(action.second_hit_chance, chance))
 	_check("动作层自己掷出第二段命中", action.second_hit == expected_hit)
+
+	# 技能参数必须驱动动作，而不是动作内部写死。
+	var high_ground_data: CharacterSkill = CharacterSkill.from_dict({
+		"id": "probe_hg", "name": "probe", "effect": "high_ground", "shots": 2,
+	})
+	actor.set_ap(2)
+	var hg: HighGroundAction = HighGroundAction.new(actor, [], high_ground_data.shots)
+	hg.step()
+	_check("居高临下 shots 从 JSON 读取", actor.flying_shots_left() == 2)
+	actor.land()
+
+	var wing_unit: UnitState = scenario.unit_by_id(1)
+	PassiveSkills.apply(wing_unit, {"skills": [{"effect": "wings", "shield": 7.0, "armor": 2.0}]})
+	_check("双翼护盾/护甲从 JSON 读取",
+		is_equal_approx(wing_unit.get_shield(), 7.0)
+		and is_equal_approx(wing_unit.attributes.get_final(AttributeSet.ARMOR), 2.0))
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

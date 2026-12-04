@@ -48,7 +48,7 @@ func _initialize() -> void:
 	attacker.set_ap(2)
 	var hp_before: int = defender.get_hp()
 	var events: Array = []
-	var action: SplitterAction = SplitterAction.new(attacker, defender, balance, events, null, true)
+	var action: SplitterAction = SplitterAction.new(attacker, defender, balance, events, null, true, null, 2, 6)
 	action.step()
 	_check("分裂人第一段 = 6 - 护甲 4 = 2（实际 %.1f）" % action.first_damage, absf(action.first_damage - 2.0) < 0.001)
 	_check("分裂人第二段 = 6×(1-0.5) - 4 = 0（实际 %.1f）" % action.second_damage, absf(action.second_damage) < 0.001)
@@ -60,7 +60,7 @@ func _initialize() -> void:
 
 	# 第二段被闪避：只结算第一段
 	var hp2: int = defender.get_hp()
-	var evade_action: SplitterAction = SplitterAction.new(attacker, defender, balance, [], null, false)
+	var evade_action: SplitterAction = SplitterAction.new(attacker, defender, balance, [], null, false, null, 2, 6)
 	attacker.set_ap(2)
 	evade_action.step()
 	_check("第二段被闪避时 second_damage=0（%.1f）" % evade_action.second_damage, evade_action.second_damage == 0.0)
@@ -80,7 +80,7 @@ func _initialize() -> void:
 	shielded.apply_skill_shield(15.0)
 	var shield_before: float = shielded.get_shield()
 	shield_attacker.set_ap(2)
-	var shield_action: SplitterAction = SplitterAction.new(shield_attacker, shielded, balance, [], null, false)
+	var shield_action: SplitterAction = SplitterAction.new(shield_attacker, shielded, balance, [], null, false, null, 2, 6)
 	shield_action.step()
 	_check("护盾承伤（%.0f → %.0f）" % [shield_before, shielded.get_shield()],
 		shielded.get_shield() < shield_before and shield_action.first_hp_damage == 0)

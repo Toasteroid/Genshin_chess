@@ -2,17 +2,17 @@
 
 日期：2026-12-04
 范围：game/scripts、game/data、game/scenes、game/tests
-基线：AGENTS.md 第 12 章；当前全量 139 套件 / 5,829 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
+基线：AGENTS.md 第 12 章；当前全量 139 套件 / 5,832 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
 
 ## 结论
 
-战斗主干已经统一，但项目还没有完全达到第 12 章的工业化标准。
+P0 已清零；P1 内容管线与文件粒度仍待处理。
 
-- 可以继续做测试、审计、修复；
-- 不建议按“新地图/新角色批量生产”的节奏恢复功能开发；
-- 先修 2 类 P0，再补内容管线 P1。
+- 可以恢复普通功能开发/测试；
+- 仍不建议按“新地图/新角色批量生产”的节奏扩张，直到 P1-1 内容管线完成；
+- 本次 P0 修复后全量 139/5,832；3v3 对拍 61/61。
 
-## P0-1 监视射击绕过唯一开火入口
+## P0-1 监视射击绕过唯一开火入口（已修复）
 
 文件：scripts/core/overwatch_module.gd:149
 
@@ -39,7 +39,9 @@ OverwatchAttackAction 直接调用：
 - 增加监视射击经过 service 的守卫测试；
 - 重跑 3v3 对拍与全量。
 
-## P0-2 战斗数值仍硬编码在代码
+**已修复**：OverwatchAttackAction 已改调 CombatFireService.resolve_unit；test_overwatch_peek 22 项通过；3v3 对拍 61/61。
+
+## P0-2 战斗数值仍硬编码在代码（已修复）
 
 以下参数在技能 JSON 里已有，但动作层仍写死：
 
@@ -64,7 +66,9 @@ OverwatchAttackAction 直接调用：
 - 保留默认值只用于兼容，不允许覆盖配置；
 - 增加“改 JSON 参数，结果改变；旧代码不变”的先红后绿测试。
 
-## P1-1 内容管线缺失（第 12.5 章）
+**已修复**：CharacterSkill 新增 max_tiles / damage_per_tile / shots / shield / armor 字段；alyosha / prasatige 数据已补齐；SplitterFormula、SplitterAction、HighGroundAction、TerrainTacticAction、PassiveSkills 均改为读配置；相关技能测试与全量通过。
+
+## P1-1 内容管线缺失（第 12.5 章，待办）
 
 当前有 MapData.schema_version（且只对带 layers 的地图生效），但：
 

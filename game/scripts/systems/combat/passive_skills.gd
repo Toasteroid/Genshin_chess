@@ -10,10 +10,14 @@ static func apply(unit: UnitState, config: Dictionary) -> void:
 		var skill: Dictionary = raw as Dictionary
 		match str(skill.get("effect", "")):
 			"wings":
-				# 帕拉萨提【双翼复仇者】：一次性 15 盾 + ARMOR+3
-				unit.add_shield_skill_cap(15.0)
-				unit.apply_skill_shield(15.0)
-				unit.attributes.set_modifier("passive:prasatige_wings", {"ARMOR": 3.0}, {}, {})
+				# 帕拉萨提【双翼复仇者】：数值来自技能配置，不在代码里写死。
+				var shield_value: float = float(skill.get("shield", 0.0))
+				var armor_value: float = float(skill.get("armor", 0.0))
+				if shield_value > 0.0:
+					unit.add_shield_skill_cap(shield_value)
+					unit.apply_skill_shield(shield_value)
+				if not is_zero_approx(armor_value):
+					unit.attributes.set_modifier("passive:prasatige_wings", {"ARMOR": armor_value}, {}, {})
 				unit.add_passive("wings")
 			"flying_on_spawn":
 				unit.set_flying(-1)
