@@ -47,6 +47,13 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-05（13 回合真实交火浸泡 + 线列军 OVERWATCH 修复）
+
+- 新增 `test_combat_soak`：大地图 real scene，双方拉到同一片开阔地，AI 双方互相射击，至少 13 个大回合、67 次射击、18 点伤害、4 次死亡；
+- 之前线列军在自己回合不动的根因：无 reactions 仍被 AiBrain 选择 OVERWATCH，提交必拒，回合推进停在 UnitTurnAction；
+- `AiDriver._submit_overwatch` 先查 `ReactionRegistry.can_use`；未授予则不提交，由正常回合流程结束；
+- 全量 **149 套件 / 5,938 断言 / 0 失败 / 31.3s**。
+
 ## 2026-12-05（AI 监视被拒导致线列军回合停滞）
 
 - 现场：Vulkan 全流程到达 wave_1 后，敌方回合 driver=true、current=u3、AI last_decision=OVERWATCH(hold_position)、UnitTurnAction 未完成；主循环停住；
