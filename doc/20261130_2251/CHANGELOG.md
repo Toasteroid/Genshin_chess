@@ -50,9 +50,9 @@
 ## 2026-12-04（教学三：AP=1 主武器射击判定）
 
 - 根因：tutorial_3 之前等待 moved(max_ap=1) 再等 targets_remaining=3；如果角色在章节目标出现前已经用 AP 移动，或当前正好 AP=1 后直接射击，就没有新的 moved 事件，任务卡住；
-- 条件改为「开火前 AP=1 + 主武器 + 靶子剩 3」：新增 weapon_fired 的可选 ap 快照条件；
-- StoryWorldAdapter 在 on_shot_fired 时记录开火前 AP；tutorial_3 数据改为 weapon_fired main ap=1 + targets_remaining 3；
-- 扩展 test_story_runner（AP=2 不触发 / AP=1 触发）与 test_story_tutorial_flow（真实点击靶子，断言记录 ap=1、靶子剩3、任务推进）；
+- 条件改为「开火前 AP=1 + 主武器射击」：新增 weapon_fired 的可选 ap 快照条件；不再依赖 moved 事件或固定的 targets_remaining 计数；
+- StoryWorldAdapter 在 on_shot_fired 时记录开火前 AP；tutorial_3 数据改为 weapon_fired main ap=1；
+- 扩展 test_story_runner（AP=2 不触发 / AP=1 触发）与 test_story_tutorial_flow（真实点击靶子，断言记录 ap=1、靶子减少、任务推进）；
 - 全量 **148 套件 / 5,924 断言 / 0 失败 / 31.1s**；10 局对拍 61/61。
 
 ## 2026-12-04（靶场预览探身 UI 同源）

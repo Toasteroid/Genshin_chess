@@ -61,7 +61,7 @@ func _initialize() -> void:
 	# 教学三：补台词 + 靶数对齐
 	_check("教学三含「然后，打！」", _has_text(t3, "say", "然后，打！"))
 	_check("教学三含「好。打」", _has_text(t3, "say", "好。打"))
-	_check("教学三剩 3 个靶子的等待", _has_wait_count(t3, "targets_remaining", 3))
+	_check("教学三按 AP=1 主武器开火的等待", _has_wait_ap(t3, "weapon_fired", 1, "main"))
 	_check("教学三剩 1 个靶子的等待", _has_wait_count(t3, "targets_remaining", 1))
 
 	# wave 3 去重（wave 2 仍保留）
@@ -120,6 +120,14 @@ func _has_wait_count(steps: Array, kind: String, count: int) -> bool:
 	for step: Dictionary in steps:
 		var wait: Dictionary = step.get("wait", {}) as Dictionary
 		if str(wait.get("type", "")) == kind and int(wait.get("count", -1)) == count:
+			return true
+	return false
+
+
+func _has_wait_ap(steps: Array, kind: String, ap: int, slot: String) -> bool:
+	for step: Dictionary in steps:
+		var wait: Dictionary = step.get("wait", {}) as Dictionary
+		if str(wait.get("type", "")) == kind and int(wait.get("ap", -1)) == ap 				and str(wait.get("slot", "")) == slot:
 			return true
 	return false
 
