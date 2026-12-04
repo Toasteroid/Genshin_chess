@@ -4,8 +4,8 @@ extends RefCounted
 ##
 ## 一个小人 = 5 层，从底到顶：
 ##   1. body     通用身体   `preset/bodies/naked_female_{front,side,back}`
-##   2. head     通用头部   `preset/heads/female/female_average_normal_{front,side,back}`
-##   3. apparel  角色衣物   `game_char_body/layla_Female_{south,east,north}`
+##   2. apparel  角色衣物   `game_char_body/layla_Female_{south,east,north}`
+##   3. head     通用头部   `preset/heads/female/female_average_normal_{front,side,back}`
 ##   4. hair     角色头发   `game_char_hair/layla_{south,east,north}`
 ##   5. headgear 角色头冠   `game_char_headgear/laylaheadgear_{south,east,north}`（可为空）
 ##
@@ -18,16 +18,14 @@ extends RefCounted
 ## 缩放与落点由**通用身体**决定（它是唯一确定「脚在哪、人有多高」的层）：
 ## 身体内容高 → 1.6 格（RimWorld 口径），身体底边 → 格中心下方 6px。
 
-## 图层从下到上（服装/头发/头冠在上）
-## 绘制顺序（用户参考图验证过的）：**头发在衣物之下** ——
-## Layla 那顶大兜帽属于 `apparel`（角色衣物），它要盖住头发；
-## 头冠（`headgear`）是最上面的小配件。
+## 图层优先级（用户 2026-12-04 明确）：头冠 > 头发 > 头 > 衣服 > 身体。
+## 绘制顺序从底到顶，因此 apparel 必须在 head 之下；否则衣服会把五官盖掉。
 ## 小人本体的 5 层（不含武器）。
-const BODY_LAYERS: Array[String] = ["body", "head", "hair", "apparel", "headgear"]
+const BODY_LAYERS: Array[String] = ["body", "apparel", "head", "hair", "headgear"]
 
 ## 绘制顺序（底 → 顶）：武器永远画在最上面
 ## （用户 2026-11-24：正对镜头时武器要在小人图层之上）。
-const LAYER_ORDER: Array[String] = ["body", "head", "hair", "apparel", "headgear", "weapon"]
+const LAYER_ORDER: Array[String] = ["body", "apparel", "head", "hair", "headgear", "weapon"]
 
 ## 武器图层名：贴图是**单一图**（32×32 图标），不分朝向；锚定在「通用头部内容框的下巴中点」，
 ## 因此头发/衣物/头冠怎么调都不会带动武器（AI 小人的衣物偏移和 preset 不同也不影响）。

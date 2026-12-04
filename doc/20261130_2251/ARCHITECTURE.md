@@ -129,7 +129,7 @@ BattleAction（事件/行动栈）
 ## 7. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（142 套件/5858 断言/~24.4s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（142 套件/5859 断言/~25.1s）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性
