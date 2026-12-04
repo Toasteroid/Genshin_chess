@@ -302,6 +302,9 @@ func _check_condition(step: Dictionary) -> bool:
 				and battle.scenario.targets.remaining() == int(step.get("value", 0))
 		"not_tutorial":
 			return _chapter() not in ["tutorial_1", "tutorial_2", "tutorial_3", ""]
+		"on_overwatch":
+			var ow_unit: UnitState = _actor(int(step.get("unit", 1)))
+			return ow_unit != null and ow_unit.is_on_overwatch()
 		_:
 			return false
 

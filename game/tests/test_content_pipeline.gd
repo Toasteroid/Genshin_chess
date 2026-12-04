@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_check("Registry 解析单位配置", not config.is_empty() and str(config.get("id", "")) == "alyosha")
 	_check("单位配置带 schema_version", int(config.get("schema_version", 0)) >= 1)
 	_check("单位配置带 ai_profile", str(config.get("ai_profile", "")) == "default")
+	_check("阿廖莎被授予监视反应", (config.get("reactions", []) as Array).has("overwatch"))
 	var skill_ids: Array = config.get("skills", []) as Array
 	_check("单位技能已拆成独立 ID", not skill_ids.is_empty() and skill_ids[0] is String)
 	var skill_data: Dictionary = registry.load_skill(str(skill_ids[0]))
