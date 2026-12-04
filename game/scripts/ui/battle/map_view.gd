@@ -6,18 +6,18 @@ extends Node2D
 ##   只负责「怎么画」；格子类型/占格由 MapLoader → GridState 决定，本类**不参与任何规则判定**。
 ##   依赖方向：ui → core（只读）。
 ##
-## 分层（自下而上）：Terrain(32) → Grass(32) → Debris(32) → Trees(64，格心对齐)。
-## 树是 64×64，但**逻辑只占 1 格**（Q-1）：这里用 tile_size=64 的图层 + position(-16,-16)，
-##   让贴图中心正好落在该格中心，多出来的像素只是视觉溢出，不影响判定。
+## 分层（自下而上）：Terrain(32) → Grass(32) → Debris(32) → Trees(全掩体)。
+## 树是 64×64，但**逻辑只占 1 格**（Q-1）：这里用 Sprite2D 把树根放在该格底边、
+##   树冠向上溢出；不能用 64px TileMapLayer 冒充 32px 逻辑格（会把整棵树画到 2 倍坐标）。
 
 const CELL: int = 32
-const TREE_CELL: int = 64
 
 var data: MapData = null
 var terrain_layer: TileMapLayer = null
 var grass_layer: TileMapLayer = null
 var debris_layer: TileMapLayer = null
-var trees_layer: TileMapLayer = null
+## 树是 64×64 Sprite，不是 64px TileMapLayer：根在逻辑格底边。
+var trees_root: Node2D = null
 ## 手绘层（P4 第二步）：墙与污渍。顺序：墙压在草/碎石之上、树之下；污渍最贴地
 var walls_layer: TileMapLayer = null
 var filth_layer: TileMapLayer = null
@@ -46,7 +46,6 @@ func build(map_data: MapData) -> bool:
 	grass_layer = _make_layer("Grass", CELL, Vector2.ZERO)
 	debris_layer = _make_layer("Debris", CELL, Vector2.ZERO)
 	walls_layer = _make_layer("Walls", CELL, Vector2.ZERO)
-	trees_layer = _make_layer("Trees", TREE_CELL, Vector2(-TREE_CELL / 2.0 + CELL / 2.0, -TREE_CELL / 2.0 + CELL / 2.0))
 	# 顺序 = 绘制顺序：水体底色 → 地表 → 污渍 → 草 → 碎石 → 墙 → 树
 	if not _stamp_water_base():
 		return false
@@ -60,7 +59,7 @@ func build(map_data: MapData) -> bool:
 	_setup_door_visuals()
 	if not _stamp_props():
 		return false
-	return _stamp(trees_layer, "trees")
+	return _stamp_tree_sprites()
 
 
 ## 水体格先垫一层海洋底色，避免半透明水贴图透出背景。
@@ -125,6 +124,41 @@ func _stamp(layer: TileMapLayer, layer_name: String) -> bool:
 		if value < 0 or sources[value] < 0:
 			continue
 		layer.set_cell(Vector2i(index % data.width, index / data.width), sources[value], Vector2i.ZERO)
+	return errors.is_empty()
+
+
+## 树层：每个数据格一个 64×64 Sprite；根在格底边，树冠向上溢出。
+## 这样 64px 美术与 32px 逻辑格共用同一坐标，不再出现“树根与掩体格错位”。
+func _stamp_tree_sprites() -> bool:
+	trees_root = Node2D.new()
+	trees_root.name = "Trees"
+	add_child(trees_root)
+	if not data.has_layer("trees"):
+		return true
+	var cells: PackedInt32Array = data.decode_layer("trees")
+	if cells.is_empty():
+		errors.append("层 trees 解码失败")
+		push_error("MapView: 层 trees 解码失败：%s" % ", ".join(data.errors))
+		return false
+	var palette: Array = data.palette_of("trees")
+	for index: int in cells.size():
+		var value: int = cells[index]
+		if value < 0:
+			continue
+		var texture_path: String = _texture_path("trees", str(palette[value]))
+		var texture: Texture2D = load(texture_path) as Texture2D
+		if texture == null:
+			errors.append("树贴图加载失败：%s" % texture_path)
+			push_error("MapView: 树贴图加载失败 %s" % texture_path)
+			continue
+		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.name = "Tree_%d_%d" % [cell.x, cell.y]
+		sprite.texture = texture
+		sprite.centered = true
+		# 中心放在格子上边：64px 贴图的底边正好落在本格下边（树根），树冠向上溢出。
+		sprite.position = Vector2((cell.x + 0.5) * CELL, cell.y * CELL)
+		trees_root.add_child(sprite)
 	return errors.is_empty()
 
 
@@ -297,8 +331,8 @@ func _setup_door_visuals() -> void:
 	_door_overlay = Node2D.new()
 	_door_overlay.name = "DoorOverlay"
 	add_child(_door_overlay)
-	if trees_layer != null:
-		move_child(_door_overlay, trees_layer.get_index())
+	if trees_root != null:
+		move_child(_door_overlay, trees_root.get_index())
 
 
 ## BattleScene 在 GridState 建好后调用；之后门开合只由 GridState 信号驱动。

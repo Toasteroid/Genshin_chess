@@ -44,7 +44,8 @@ static func load_grid(data: MapData, decl_table: Dictionary = {}) -> GridState:
 		if value < 0:
 			continue
 		grid.set_cell_kind(Vector2i(index % data.width, index / data.width), kinds_by_value[value])
-	# 树：只标锚点格（1 格全身掩体）
+	# 树：树数据格就是逻辑格（1 格全身掩体）；64×64 视觉由 MapView 以“根在格底、
+	# 树冠向上溢出”的方式渲染，不能把 64px 数据格误当成 2×2 逻辑格。
 	var trees: PackedInt32Array = data.decode_layer("trees") if data.has_layer("trees") else PackedInt32Array()
 	for index: int in trees.size():
 		if trees[index] < 0:

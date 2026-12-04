@@ -1,6 +1,6 @@
 extends SceneTree
 ## M-34 守卫：MapView 把 MapData 铺成 TileMapLayer 的正确性（headless 可跑）。
-## 关键断言：格数对、层类型对、树层用 64 且偏移 -16（格心对齐）、坏数据不静默。
+## 关键断言：格数对、层类型对、树用 64 Sprite 且根按逻辑格定位、坏数据不静默。
 const SAMPLE: String = "res://data/mapgen/sample_map.json"
 
 var _checks: int = 0
@@ -35,12 +35,14 @@ func _initialize() -> void:
 	for value: int in trees_data:
 		if value >= 0:
 			trees_expected += 1
-	_check("树层格数与数据一致（%d / %d）" % [view.trees_layer.get_used_cells().size(), trees_expected],
-		view.trees_layer.get_used_cells().size() == trees_expected)
+	_check("树 Sprite 数与数据一致（%d / %d）" % [view.trees_root.get_child_count(), trees_expected],
+		view.trees_root.get_child_count() == trees_expected)
 	_check("地形层 tile_size = 32", view.terrain_layer.tile_set.tile_size == Vector2i(32, 32))
-	_check("树层 tile_size = 64", view.trees_layer.tile_set.tile_size == Vector2i(64, 64))
-	_check("树层偏移 (-16,-16) 让贴图中心落在格心（实际 %s）" % str(view.trees_layer.position),
-		view.trees_layer.position == Vector2(-16, -16))
+	if view.trees_root.get_child_count() > 0:
+		var first_tree: Sprite2D = view.trees_root.get_child(0) as Sprite2D
+		_check("树是 64×64 Sprite", first_tree != null and first_tree.texture.get_size() == Vector2(64, 64))
+		_check("树根按逻辑格定位（y=%d）" % int(first_tree.position.y),
+			first_tree != null and int(first_tree.position.y) % 32 == 0)
 	# 道具 + 染色：props/tints 必须被解析并画出来
 	var tinted: MapData = MapData.from_dict({
 		"id": "tint_test", "version": 1, "size": [20, 20],
