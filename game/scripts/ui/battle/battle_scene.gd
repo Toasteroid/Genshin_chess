@@ -398,7 +398,7 @@ func _ready() -> void:
 	# ④ 通用组件拿到真实引用：HUD 重挂一次（此时才有 session/scenario/grid）
 	hud.setup(self, session, scenario, selection, grid, balance, hud_label, fx_layer)
 	unit_views = BattleUnitViews.new()
-	unit_views.setup(self, unit_layer, grid, pathfinder, _unit_views, _retreat_markers,
+	unit_views.setup(self, unit_layer, grid, pathfinder, scenario, _unit_views, _retreat_markers,
 		player_color, enemy_color)
 	unit_views.spawn_all(scenario)
 	# ⑤ 棋盘反馈 + 推进器（两个通用组件，见 battle_board_presenter.gd / battle_presenter.gd）

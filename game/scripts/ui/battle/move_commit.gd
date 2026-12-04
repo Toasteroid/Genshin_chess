@@ -38,6 +38,8 @@ static func build(
 		return unit.is_active()
 
 	var motive: float = unit.attributes.get_final(AttributeSet.MOTIVE)
+	# 表现层按这条真实路径逐格播放；不能只拿终点做直线补间。
+	unit.set_move_path(path)
 	return MoveAction.new(
 		unit.unit_id, path, on_enter, is_alive, motive, cost, Callable(unit, "spend_ap")
 	)

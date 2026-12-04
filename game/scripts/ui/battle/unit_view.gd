@@ -129,6 +129,29 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 	await _tween.finished
 
 
+## 沿真实寻路路径逐格移动：每格耗时相同，总时长正比于格数。
+## 不是把起点和终点拉一条直线；路径由 BattlePathfinder 给出。
+func move_along_path(path: Array[Vector2i], seconds_per_tile: float = 0.12) -> void:
+	if path.is_empty():
+		return
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	var final_target: Vector2 = BoardInteraction.cell_center(path[path.size() - 1])
+	_target = final_target
+	var duration: float = maxf(seconds_per_tile, 0.001)
+	for cell: Vector2i in path:
+		var target: Vector2 = BoardInteraction.cell_center(cell)
+		if _pawn != null:
+			var before: String = _pawn.facing()
+			var mirrored_before: bool = _pawn.is_mirrored()
+			_pawn.advance_facing(target - position)
+			if _pawn.facing() != before or _pawn.is_mirrored() != mirrored_before:
+				queue_redraw()
+		_tween = create_tween()
+		_tween.tween_property(self, "position", target, duration)
+		await _tween.finished
+
+
 ## 开火前把小人转向目标（只改表现朝向，不改逻辑）。
 ## 8 方向交给 advance_facing 归纳成 east/west/south/north；斜向允许取邻近主轴。
 func face_toward_world(world: Vector2) -> void:

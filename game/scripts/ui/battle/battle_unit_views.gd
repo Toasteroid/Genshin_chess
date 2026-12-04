@@ -15,6 +15,7 @@ var host: Node2D = null
 var unit_layer: Node2D = null
 var grid: GridState = null
 var pathfinder: BattlePathfinder = null
+var scenario: BattleScenario = null
 ## 视图表**由宿主持有**（测试会直接读 scene._unit_views），这里只借用同一个 Dictionary 实例。
 var views: Dictionary = {}
 ## 「>>」标记数组同样由宿主持有。
@@ -24,12 +25,14 @@ var enemy_color: Color = Color(0.92, 0.42, 0.35)
 
 
 func setup(p_host: Node2D, p_unit_layer: Node2D, p_grid: GridState,
-		p_pathfinder: BattlePathfinder, p_views: Dictionary, p_markers: Array[Node2D],
+		p_pathfinder: BattlePathfinder, p_scenario: BattleScenario,
+		p_views: Dictionary, p_markers: Array[Node2D],
 		p_player_color: Color, p_enemy_color: Color) -> void:
 	host = p_host
 	unit_layer = p_unit_layer
 	grid = p_grid
 	pathfinder = p_pathfinder
+	scenario = p_scenario
 	views = p_views
 	markers = p_markers
 	player_color = p_player_color
@@ -68,6 +71,16 @@ func sync_positions() -> void:
 		if view == null or not is_instance_valid(view) or not grid.has_unit(unit_id):
 			continue
 		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+		var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+		var path: Array[Vector2i] = unit.peek_move_path() if unit != null else []
+		if not path.is_empty() and path[path.size() - 1] == grid.get_cell_of(unit_id):
+			unit.clear_move_path()
+			if not host.pacing_enabled:
+				view.snap_to(target)
+				continue
+			host.presentation_log.append("move_path")
+			await view.move_along_path(path, host.move_seconds)
+			continue
 		# 比「目标位置」而不是「当前位置」：补间进行中当前位置必然不等于终点，
 		# 按当前位置比较会每次推进都新建一个 tween，叠在一起互相拉扯。
 		if view.target_position() == target:
@@ -89,6 +102,16 @@ func move_view(unit_id: int) -> void:
 	if view == null:
 		return
 	var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
+	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+	var path: Array[Vector2i] = unit.peek_move_path() if unit != null else []
+	if not path.is_empty() and path[path.size() - 1] == grid.get_cell_of(unit_id):
+		unit.clear_move_path()
+		if not host.pacing_enabled:
+			view.snap_to(target)
+			return
+		host.presentation_log.append("move_path")
+		await view.move_along_path(path, host.move_seconds)
+		return
 	if not host.pacing_enabled:
 		view.snap_to(target)
 		return

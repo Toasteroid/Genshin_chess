@@ -262,6 +262,7 @@ func _submit_move(
 	var speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
 	var cost: ApEconomy.Cost = ApEconomy.move_cost(decision.path.size(), speed)
 
+	actor.set_move_path(decision.path)
 	var move: MoveAction = MoveAction.new(
 		actor.unit_id, decision.path, on_enter, is_alive,
 		actor.attributes.get_final(AttributeSet.MOTIVE),

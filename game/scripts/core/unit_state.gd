@@ -77,6 +77,8 @@ var _side_weapon_id: String = ""
 var _armor_id: String = ""
 ## UI-17：棋盘小人的图层路径（来自单位配置的 `pawn` 段；空 = 没有分层素材）
 var _pawn_layers: Dictionary = {}
+## 本次移动的真实路径（不含起点）。逻辑层只记录，表现层消费后清空。
+var _last_move_path: Array[Vector2i] = []
 ## 本场战斗已被碎甲削掉的总护甲。护甲是「永久降低」，因此单独记一份累计值，
 ## 避免反复在修饰源上做减法回滚。
 var _armor_pierced: float = 0.0
@@ -427,6 +429,21 @@ var _pending_combo_shots: int = 0
 ## 只搬数据，不认角色名、不拼路径 —— 路径拼装与方向选择都是表现层的事。
 func pawn_layers() -> Dictionary:
 	return _pawn_layers
+
+
+## 记录一次移动的真实寻路路径（表现层用来逐格播放，避免直线漂移）。
+func set_move_path(path: Array[Vector2i]) -> void:
+	_last_move_path = path.duplicate()
+
+
+## 表现层查看路径；只有「当前格已经等于路径终点」时才消费。
+## 不能在移动提交前就 take：那会把真实路径提前清掉，退回直线漂移。
+func peek_move_path() -> Array[Vector2i]:
+	return _last_move_path.duplicate()
+
+
+func clear_move_path() -> void:
+	_last_move_path.clear()
 
 
 ## 角色配置声明的回合外行动 id（data/reactions/*.json 的 id）。
