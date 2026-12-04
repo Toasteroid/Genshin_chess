@@ -2,15 +2,15 @@
 
 日期：2026-12-04
 范围：game/scripts、game/data、game/scenes、game/tests
-基线：AGENTS.md 第 12 章；当前全量 139 套件 / 5,832 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
+基线：AGENTS.md 第 12 章；当前全量 140 套件 / 5,838 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
 
 ## 结论
 
-P0 已清零；P1 内容管线与文件粒度仍待处理。
+P0 已清零；P1-1 内容管线基础版已落地；P1-2 文件粒度仍待处理。
 
 - 可以恢复普通功能开发/测试；
-- 仍不建议按“新地图/新角色批量生产”的节奏扩张，直到 P1-1 内容管线完成；
-- 本次 P0 修复后全量 139/5,832；3v3 对拍 61/61。
+- 内容新增现在有 schema/validator/registry/AI profile 基础保护；
+- 全量 140/5,838；3v3 对拍 61/61。
 
 ## P0-1 监视射击绕过唯一开火入口（已修复）
 
@@ -68,28 +68,28 @@ OverwatchAttackAction 直接调用：
 
 **已修复**：CharacterSkill 新增 max_tiles / damage_per_tile / shots / shield / armor 字段；alyosha / prasatige 数据已补齐；SplitterFormula、SplitterAction、HighGroundAction、TerrainTacticAction、PassiveSkills 均改为读配置；相关技能测试与全量通过。
 
-## P1-1 内容管线缺失（第 12.5 章，待办）
+## P1-1 内容管线（基础版已落地）
 
-当前有 MapData.schema_version（且只对带 layers 的地图生效），但：
+已实现：
 
-- data/units/*.json 没有 schema_version；
-- 旧地图（bigmap_demo、skirmish_3v3 等）没有 schema_version；
-- 没有统一的 ContentValidator；
-- 没有 ContentRegistry；
-- BattleScenario.from_json 直接读路径，ID/引用/资源没有统一校验层；
-- 没有 per-unit / per-enemy AI profile，AiWeights 仍是全局配置。
+- 所有单位 JSON 增加 schema_version 与 ai_profile；
+- 所有地图 JSON 增加 schema_version；
+- 新增 ContentRegistry：按 ID 解析单位配置与 AI profile；
+- 新增 ContentValidator：扫描单位/地图/AI profile，校验 schema、ID、技能 effect、武器引用、AI profile；
+- BattleScene 启动时执行 ContentValidator，内容错误进入控制台；
+- 新增 data/ai/profiles/default.json，单位 AI 权重按 profile 解析；
+- BattleScenario 使用 ContentRegistry 加载单位配置，AI Driver 读取单位 profile；
+- ContentValidator 当前 0 错误。
 
-结论：现在还做不到“新内容只加数据、校验器自动挡住引用错误”。
+仍保留的 P1-1 尾项：
 
-修复顺序：
+- 地图装配仍由 MapData/MapLoader 直接加载，尚无 MapRegistry；
+- 技能仍嵌在单位 JSON，尚未拆独立 SkillDefinition 文件；
+- 内容包 manifest/版本迁移策略尚未实现。
 
-1. UnitDefinition / SkillDefinition schema_version；
-2. ContentValidator：地图、单位、技能、武器、Hediff、AI profile 的引用检查；
-3. ContentRegistry：按 id 解析，不在场景里拼路径；
-4. AI profile 数据化，先支持敌人差异化；
-5. 再谈地图/角色批量生产。
+结论：基础管线可用，但还不是完整的“地图/单位/技能/遭遇/剧本五类内容包注册表”。
 
-## P1-2 文件粒度仍超线（P1-1 旧债）
+## P1-2 文件粒度仍超线（继续待办）
 
 仍超过约 300 行的核心文件：
 

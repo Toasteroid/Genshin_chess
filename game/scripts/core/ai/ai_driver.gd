@@ -36,9 +36,13 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 
 	var allies: Array = _allies_of(actor, scenario)
+	var active_weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
+	if active_weights == null:
+		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
+		active_weights = weights
 	var decision: AiDecision = AiBrain.decide(
 		actor, actor_cell, weapon, pathfinder, targets, grid,
-		cell_kind_of, balance, weights, allies, scenario.character_skills_of(actor.unit_id)
+		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id)
 	)
 
 	last_submitted = false

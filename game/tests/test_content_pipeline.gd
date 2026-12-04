@@ -1,0 +1,44 @@
+extends SceneTree
+## 内容管线：schema、校验器、注册表、AI profile。
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 内容管线 ===")
+	var validator = preload("res://scripts/systems/assembly/content_validator.gd")
+	var errors: Array[String] = validator.validate_all()
+	_check("全量内容校验无错误（%s）" % str(errors), errors.is_empty())
+
+	var registry = preload("res://scripts/systems/assembly/content_registry.gd")
+	var config: Dictionary = registry.load_unit_config("alyosha")
+	_check("Registry 解析单位配置", not config.is_empty() and str(config.get("id", "")) == "alyosha")
+	_check("单位配置带 schema_version", int(config.get("schema_version", 0)) >= 1)
+	_check("单位配置带 ai_profile", str(config.get("ai_profile", "")) == "default")
+
+	var balance: CombatBalance = CombatBalance.load_from()
+	var registry_w = WeaponRegistry.new()
+	registry_w.load_all()
+	var scenario: BattleScenario = BattleScenario.from_dict({
+		"id": "pipeline", "grid_size": [10, 8], "seed": 1,
+		"units": [
+			{"unit_id": 1, "config": "alyosha", "side": "PLAYER", "cell": [2, 2], "main_weapon": "sniper_01"},
+			{"unit_id": 2, "config": "fatui_line_infantry", "side": "ENEMY", "cell": [5, 2], "main_weapon": "fatui_rifle"},
+		],
+	}, balance, registry_w)
+	_check("场景装配无错", not scenario.has_errors())
+	var weights: AiWeights = scenario.ai_weights_of(1)
+	_check("单位 AI profile 可解析", weights != null and is_equal_approx(weights.hp_damage, 1.0))
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if ok:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  FAIL " + label)

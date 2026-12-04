@@ -102,5 +102,7 @@
       "head": "#F1D9C6",
       "body": "#F1D9C6"
     }
-  }
+  },
+  "schema_version": 1,
+  "ai_profile": "default"
 }

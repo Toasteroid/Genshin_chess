@@ -183,6 +183,7 @@ var story_escort = null
 ## 选中四角：挂在 BoardView（地面高亮层），保证在小人/武器之下、地面高亮之上。
 var selection_marker: Node2D = null
 const SelectionMarkerClass = preload("res://scripts/ui/battle/selection_marker.gd")
+const ContentValidatorClass = preload("res://scripts/systems/assembly/content_validator.gd")
 ## 飞行/起飞这类持续特效：unit_id -> SkillEffectLayer 里的循环节点
 var _flying_effects: Dictionary = {}
 var story_view: StoryView:
@@ -228,6 +229,10 @@ func _build_bigmap_grid() -> GridState:
 
 
 func _ready() -> void:
+	# 内容管线入口：所有地图/单位/技能/AI profile 先过统一校验。
+	var content_errors: Array[String] = ContentValidatorClass.validate_all()
+	for message: String in content_errors:
+		push_error("BattleScene 内容校验：" + message)
 	# 失败重试：同一进程内重载本场景，先把关卡切回失败那一关
 	var retry_data: Dictionary = BattleScene.retry_snapshot
 	if not retry_data.is_empty() and not BattleScene.retry_level.is_empty():

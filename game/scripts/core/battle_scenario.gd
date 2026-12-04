@@ -21,6 +21,7 @@ extends RefCounted
 
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 const ScenarioReaderClass = preload("res://scripts/systems/assembly/scenario_reader.gd")
 
 const UNITS_DIR: String = "res://data/units/"
@@ -47,6 +48,8 @@ var targets: TargetState = null
 ## unit_id -> 单位配置（skills 等原始数据；角色技能读取用）
 var _unit_configs: Dictionary = {}
 var _character_skills: Dictionary = {}
+var _ai_profile_ids: Dictionary = {}
+var _ai_weights: Dictionary = {}
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
 var hediff_lookup: Callable = Callable()
 var _roles: Dictionary = {}
@@ -149,6 +152,19 @@ func main_weapon_of(unit_id: int) -> WeaponState:
 
 func side_weapon_of(unit_id: int) -> WeaponState:
 	return _side_weapons.get(unit_id, null) as WeaponState
+
+
+## 单位的 AI profile；缺省回落 default。返回 null 表示配置缺失（调用方需留痕）。
+func ai_weights_of(unit_id: int) -> AiWeights:
+	if _ai_weights.has(unit_id):
+		return _ai_weights[unit_id] as AiWeights
+	var profile_id: String = str(_ai_profile_ids.get(unit_id, "default"))
+	var data: Dictionary = ContentRegistryClass.load_ai_profile(profile_id)
+	if data.is_empty():
+		return null
+	var weights: AiWeights = AiWeights.from_dict(data)
+	_ai_weights[unit_id] = weights
+	return weights
 
 
 ## 该单位是否阻挡别人通行：倒地 / 死亡 / 已撤离都不阻挡（R-16）。
@@ -356,11 +372,12 @@ func _apply_units(entries: Array) -> void:
 		if config_name.is_empty():
 			errors.append("单位 %d 缺少 config" % unit_id)
 			continue
-		var config: Dictionary = ConfigLoader.read_json(UNITS_DIR + config_name + ".json")
+		var config: Dictionary = ContentRegistryClass.load_unit_config(config_name)
 		if config.is_empty():
 			errors.append("单位配置读取失败：%s" % (UNITS_DIR + config_name + ".json"))
 			continue
 		ScenarioReaderClass.apply_level1_override(config, entry.get("level1_override", {}))
+		_ai_profile_ids[unit_id] = str(config.get("ai_profile", "default"))
 
 		var unit: UnitState = UnitState.new()
 		_unit_configs[unit_id] = config

@@ -8,6 +8,8 @@ extends RefCounted
 const KNOWN_EFFECTS: Array[String] = [
 	"splitter", "self_hediff", "control", "control_passive", "sea_suicide", "headhunt", "flail",
 	"terrain_tactic", "high_ground",
+	# 被动 effect 由 PassiveSkills 执行；仍是已实现机制，不应被校验器判未知。
+	"burning", "wings", "bloodline", "retaliate", "flying_on_spawn", "control_immune", "winter_wind",
 ]
 
 var id: StringName = &""

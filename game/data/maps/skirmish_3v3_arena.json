@@ -80,5 +80,6 @@
       ],
       "main_weapon": "burst_rifle"
     }
-  ]
+  ],
+  "schema_version": 1
 }

@@ -33,6 +33,14 @@
 11. **通关进度**：`CampaignProgress` 落盘（cleared/unlocked）；选关「已通关」徽标/「再次挑战」/未解锁禁用。
 12. **文档精简**：14 份 ~5200 行 → 6 份 ~650 行，详细版归档到 `doc/文档历史/20281129_2227_详细/`。
 
+## 2026-12-04（P1-1 内容管线基础版）
+
+- 所有单位/地图 JSON 增加 schema_version；单位增加 ai_profile；
+- 新增 ContentRegistry / ContentValidator；
+- BattleScene 启动时统一校验内容；
+- BattleScenario 通过 Registry 加载单位；AiDriver 读取 per-unit AI profile；
+- ContentValidator 当前 0 错误；3v3 对拍 61/61；全量 **140 套件 / 5,838 断言 / 0 失败 / 22.9s**。
+
 ## 2026-12-04（内容工业化 P0 清零）
 
 - P0-1：OverwatchAttackAction 改调 CombatFireService.resolve_unit，监视不再绕过唯一开火入口；
@@ -415,7 +423,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **139 套件 / 5,832 断言 / 0 失败 / ~23.7s** |
+| Godot 全量（并行） | **140 套件 / 5,838 断言 / 0 失败 / ~22.9s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |

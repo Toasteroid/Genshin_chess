@@ -1,0 +1,19 @@
+{
+  "id": "default",
+  "_comment": "默认 AI profile；与既有 AiWeights 默认值一致，作为单位默认 ai_profile。",
+  "hp_damage": 1.0,
+  "shield_damage": 0.35,
+  "lethal": 30.0,
+  "low_hp": 6.0,
+  "move_fire_bonus": 40.0,
+  "cover_scale": 12.0,
+  "safe_from_enemy": 8.0,
+  "approach_scale": 1.5,
+  "travel_penalty": 0.5,
+  "reposition_margin": 0.15,
+  "heal": {
+    "self_hp_ratio_below": 0.5,
+    "ally_hp_ratio_below": 0.5,
+    "ally_radius": 8
+  }
+}
