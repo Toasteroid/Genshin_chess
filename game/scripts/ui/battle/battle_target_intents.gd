@@ -45,7 +45,17 @@ func interact_target(cell: Vector2i, secondary: bool = false) -> void:
 		return
 	aimed_target_cell = cell
 	host._sync_view()
-	board.set_aim_line(grid.get_cell_of(actor.unit_id), cell)
+	# 预览也必须走与 3v3 相同的探身模型：先 plan 拿 preview，
+	# 从判定位置画瞄准线，并在共用 BoardPresenter 上挂探身箭头。
+	var plan_result: Dictionary = TargetShotIntent.plan(
+		session, scenario, selection, cell, [], secondary)
+	var preview: AttackResolver.VolleyPreview = plan_result.get("preview") as AttackResolver.VolleyPreview
+	var actual_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var origin: Vector2i = actual_cell
+	if preview != null and preview.attacker_cell != BoardInteraction.OUT_OF_BOUNDS:
+		origin = preview.attacker_cell
+	board.set_aim_line(origin, cell)
+	board.set_peek_arrow_cells(actual_cell, origin)
 	if hud.fx != null:
 		hud.fx.show_player_aim(BoardInteraction.cell_center(cell))
 	hud.set_hud("已瞄准靶心，再点一次开火")
@@ -143,6 +153,8 @@ func clear_target_aim() -> void:
 	aimed_target_cell = BoardInteraction.OUT_OF_BOUNDS
 	if board != null:
 		board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+		board.set_peek_arrow_cells(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 	if hud != null and hud.fx != null:
 		hud.fx.clear_enemy_aim()
 
@@ -162,8 +174,8 @@ func present_target_shot(cell: Vector2i, secondary: bool = false,
 	var from_cell: Vector2i = actual_cell
 	if preview != null and preview.attacker_cell != BoardInteraction.OUT_OF_BOUNDS:
 		from_cell = preview.attacker_cell
-		if preview.attacker_peeked and not preview.attacker_cell == actual_cell:
-			board.board_view.set_peek_arrow(actual_cell, preview.attacker_cell)
+		if preview.attacker_peeked:
+			board.set_peek_arrow_cells(actual_cell, preview.attacker_cell)
 	board.set_aim_line(from_cell, cell)
 	var delay: float = clampf(host.player_shot_line_delay, 0.0, host.player_shot_seconds)
 	if delay > 0.0:
@@ -180,8 +192,8 @@ func present_target_shot(cell: Vector2i, secondary: bool = false,
 		hud.fx.spawn_projectile(from_pos, BoardInteraction.cell_center(cell),
 			weapon.definition.projectile)
 	hud.fx.clear_enemy_aim()
-	if board != null and board.board_view != null:
-		board.board_view.set_peek_arrow(
+	if board != null:
+		board.set_peek_arrow_cells(
 			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 

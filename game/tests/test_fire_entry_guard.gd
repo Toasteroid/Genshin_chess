@@ -13,6 +13,7 @@ func _initialize() -> void:
 	var target_plan: String = _read("res://scripts/ui/battle/target_shot_intent.gd")
 	var target_action: String = _read("res://scripts/core/target_shot_action.gd")
 	var fire_service: String = _read("res://scripts/core/combat_fire_service.gd")
+	var board_presenter: String = _read("res://scripts/ui/battle/battle_board_presenter.gd")
 
 	_check("单位开火使用 AttackPreview", intents.contains("AttackPreview.compute"))
 	_check("靶场先 TargetShotIntent.plan，再 present",
@@ -21,6 +22,8 @@ func _initialize() -> void:
 	_check("靶场计划统一走 TargetShotAction.validate", target_plan.contains("shot.validate()"))
 	_check("TargetShotAction.validate 委托 CombatFireService", target_action.contains("CombatFireServiceClass.validate_prop"))
 	_check("TargetShotAction.preview 委托 preview_prop", target_action.contains("CombatFireServiceClass.preview_prop"))
+	_check("探身箭头有共用渲染入口", board_presenter.contains("func set_peek_arrow_cells"))
+	_check("靶场预览使用共用探身入口", target_intents.contains("set_peek_arrow_cells"))
 	_check("CombatFireService.validate_prop 使用 preview_prop", fire_service.contains("preview_prop("))
 	_check("CombatFireService.resolve_prop 使用 AttackResolver.resolve_target",
 		fire_service.contains("AttackResolver.resolve_target("))

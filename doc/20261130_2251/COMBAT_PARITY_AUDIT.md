@@ -104,11 +104,12 @@ CombatFireService.preview_prop()
 - `test_grid_builder_parity`：五种 CellKind 的同一组输入，`MapLoader` 与 `TileMapBoardBuilder` 逐格一致。
 - `test_combat_parity_sequences`：固定 seed 下，靶子开火 / AI 决策 / 监视触发在 3v3 与妖精村网格上一致。
 - `test_fire_entry_guard`：静态源码契约，任何开火入口必须走 `CombatFireService` / `AttackResolver`，禁止 raw LoS。
+- `test_target_peek_preview_click`：真实点击靶场第一次瞄准，断言探身线起点是判定位置且显示探身箭头。
 
 当前结果：
 
 ```text
-全量 147 套件 / 5,910 断言 / 0 失败 / 30.4s
+全量 148 套件 / 5,918 断言 / 0 失败 / 30.0s
 3v3 vs 大地图对拍 61/61
 大地图战斗行为 parity 11/11
 ```
@@ -133,7 +134,8 @@ CombatFireService.preview_prop()
 | `test_grid_builder_parity` | 两个 GridState 构造器的逐格等价性 | **0.48s** | 每次地图/格子/资产改动 + 每次全量 |
 | `test_combat_parity_sequences` | 3 个固定 seed × 靶场/AI/监视 | **0.85s** | 每次战斗/AI/监视/靶场改动 + 每次全量 |
 | `test_fire_entry_guard` | 开火入口静态契约 | **0.39s** | 每次提交/推送 + 每次全量 |
-| 全量 | 以上全部 | **30.4s** | 每次提交前 |
+| `test_target_peek_preview_click` | 真实点击的靶场探身预览 | **1.51s** | 每次靶场/瞄准 UI 改动 + 每次全量 |
+| 全量 | 以上全部 | **30.0s** | 每次提交前 |
 
 三条单独都低于 1 秒，**没有必要把它们拆成低频测试**。
 推荐直接作为“每次改动都会跑”的守卫，尤其是 `test_fire_entry_guard`：

@@ -44,7 +44,7 @@ static func plan(
 		return {"ok": false, "action": null,
 			"hud": _validation_hud(reject_reason, actor, secondary), "reason": reject_reason,
 			"detail": "%s -> %s" % [str(attacker_cell), str(cell)]}
-	return {"ok": true, "action": shot,
+	return {"ok": true, "action": shot, "preview": shot.preview(),
 		"hud": "副武器瞄准靶心（1 AP，不结束回合）……" if secondary else "瞄准靶心……",
 		"reason": "", "detail": ""}
 

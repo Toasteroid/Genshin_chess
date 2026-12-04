@@ -87,13 +87,22 @@ func _skill_direction_cells() -> Array[Vector2i]:
 
 ## 探身时画箭头，不探身时清掉（避免残留上一条）。
 func set_peek_arrow(preview: AttackPreview) -> void:
+	if preview != null and preview.used_peek:
+		set_peek_arrow_cells(preview.attack_from_cell, preview.judgement_cell)
+	else:
+		set_peek_arrow_cells(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+## 共用的探身箭头渲染入口：单位攻击预览与靶场预览都走这里。
+func set_peek_arrow_cells(from_cell: Vector2i, to_cell: Vector2i) -> void:
 	if board_view == null:
 		return
-	if preview != null and preview.used_peek:
-		board_view.set_peek_arrow(preview.attack_from_cell, preview.judgement_cell)
-	else:
+	if from_cell == BoardInteraction.OUT_OF_BOUNDS 			or to_cell == BoardInteraction.OUT_OF_BOUNDS 			or from_cell == to_cell:
 		board_view.set_peek_arrow(
 			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+		return
+	board_view.set_peek_arrow(from_cell, to_cell)
 
 
 ## 画/清瞄准虚线（阻挡段由 AimLine 按 cell_kind_at 算红段）。

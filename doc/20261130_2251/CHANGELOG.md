@@ -47,6 +47,14 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-04（靶场预览探身 UI 同源）
+
+- 根因：3v3 单位攻击预览走 BattleBoardPresenter.preview_for_selection → aim_line_origin → set_peek_arrow；靶场第一次瞄准走 BattleTargetIntents.interact_target，直接 set_aim_line(raw 站位) 且不画探身箭头；
+- 不是两套 BattleScene，也不是两套战斗 UI；是靶场预览分支绕开了共用的 BoardPresenter 探身渲染入口；
+- 新增 BattleBoardPresenter.set_peek_arrow_cells，单位攻击与靶场预览共用；靶场第一击 click 先 plan/preview，再从 attacker_cell 画线并挂箭头；
+- 新增 test_target_peek_preview_click：真实点击妖精村靶场，断言探身线起点≠站位且 has_peek_arrow；
+- 全量 **148 套件 / 5,918 断言 / 0 失败 / 30.0s**；10 局对拍 61/61。
+
 ## 2026-12-04（三条战斗一致性守卫）
 
 - `test_grid_builder_parity`：五种 CellKind 的同一组输入，MapLoader 与 TileMapBoardBuilder 逐格一致；
@@ -505,7 +513,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **147 套件 / 5,910 断言 / 0 失败 / ~30.4s** |
+| Godot 全量（并行） | **148 套件 / 5,918 断言 / 0 失败 / ~30.0s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |
