@@ -499,3 +499,192 @@ BattleRuntime（战斗 / 回合 / 事件 / AI / 表现）
 
 > **一句话：地图是内容，角色是内容，NPC/敌人是内容；战斗是公用的。**
 
+---
+
+## 13. 基于管线的快速开发（地图 / 角色 / NPC / 敌人）
+
+> 本章是第 12 章的操作手册。目标：新增内容时**先加数据，后跑校验**；
+> 不允许从场景脚本开始写，也不允许为单个内容复制战斗逻辑。
+
+### 13.1 固定流程
+
+```text
+1. 建内容文件（或从模板复制）
+2. 填 schema_version / id / ai_profile
+3. 登记到 data/content_manifest.json 对应分类
+4. 运行 ContentValidator
+5. 跑内容装配测试
+6. 跑真实入口/点击测试
+7. 跑全量 + 10 局对拍
+```
+
+任何一步失败，先修数据/引用；不要用代码分支绕过校验。
+
+### 13.2 新增地图
+
+文件：`data/maps/<id>.json`
+
+最小契约：
+
+- `schema_version`：当前地图版本（现有地图为 1 或 2）；
+- `id`：与文件名一致；
+- `grid_size` / `size`；
+- `layers` / `props` / `palette`（按 MapData 当前 schema）；
+- `spawns` / `units` / `targets`（遭遇内容）；
+- `script`（本图剧本，可选）；
+- 美术/主题只放资源引用，不写规则。
+
+步骤：
+
+1. 复制现有同类地图，改 id、尺寸、布局、出生点、波次；
+2. 不新增 `scripts/ui/battle/` 或 `scripts/core/` 的地图专属代码；
+3. 跑 `test_content_pipeline.gd`；
+4. 用真实地图跑一次装配/parity；大地图必须跑 `test_bigmap_combat_parity.gd`；
+5. 跑全量与 10 局对拍。
+
+禁止：
+
+- `if map_id == ...`；
+- 地图专属命中/伤害/LoS/HUD；
+- 生产场景默认测试场景；
+- 地图 JSON 内嵌战斗公式。
+
+### 13.3 新增角色
+
+文件：
+
+- `data/units/<id>.json`
+- `data/skills/<skill_id>.json`（每个技能一个文件）
+- 头像/小人/特效资源
+
+单位必填：
+
+- `schema_version`、`id`、`name`、`role`、`avatar`、`pawn`；
+- `level1`（属性）；
+- `equipment`（main/side/armor/gear）；
+- `skills`：**技能 ID 字符串数组**；
+- `ai_profile`：默认 `default`；特殊敌人另建 profile。
+
+步骤：
+
+1. 复制同定位单位模板；
+2. 技能先查 `data/skills/` 是否已有；没有则新增技能文件；
+3. 技能 ID 必须和文件名一致；
+4. 跑 `test_content_pipeline.gd` 和 `test_character_skills.gd`；
+5. 有 UI 技能就必须跑真实按钮/点击测试（`test_splitter_ui_click.gd` 这类）；
+6. 跑全量 + 10 局对拍。
+
+禁止：
+
+- 在角色脚本里写伤害/命中/CD；
+- 每个角色一个战斗入口；
+- 技能数值写死在 Action 或 UI；
+- 没有技能文件、只在单位 JSON 里内嵌新技能（兼容期除外）。
+
+### 13.4 新增 NPC
+
+NPC 复用单位运行时，不是第二套系统。
+
+单位配置：
+
+- 与角色相同的 `schema_version / id / name / pawn / avatar`；
+- `npc` 或现有 idle/NPC 入口；
+- 技能通常只放被动/交互，不放独立战斗入口；
+- 由剧本/场景的 idle 列表或 NPC 入口引入。
+
+步骤：
+
+1. 复制 NPC/单位模板；
+2. 填对话/交互/站位数据；
+3. 确认它不占正常回合、不创建第二个战斗入口；
+4. 跑剧情/NPC 相关测试；
+5. 跑全量 + 10 局对拍。
+
+禁止：
+
+- `NpcCombatAction` / NPC 专属伤害公式；
+- 在场景里直接改 NPC 私有字段；
+- 把 NPC 写成第二套 UnitState。
+
+### 13.5 新增敌人
+
+敌人复用单位运行时 + AiProfile + 遭遇配置。
+
+单位配置：
+
+- `schema_version / id / name / level1 / equipment / skills`；
+- `ai_profile`：默认或专用 profile；
+- 可选 `rank / side_hint / weapon_hint`。
+
+遭遇配置：
+
+- 在 `data/maps/<id>.json` 的 `spawns / units / waves` 中引用单位配置；
+- 不写敌人专属场景脚本。
+
+步骤：
+
+1. 复制同类型敌人模板；
+2. 配属性/武器/技能/AI profile；
+3. 在遭遇里配置 spawn/wave；
+4. 跑 `test_content_pipeline.gd`；
+5. 跑 AI/战斗/对拍；
+6. 全量 + 10 局对拍。
+
+禁止：
+
+- `EnemyAttackAction` / BossDamageFormula；
+- 每个敌人一套命中链；
+- 在波次代码里写 `if enemy_id`。
+
+### 13.6 新技能 / 新机制
+
+数据只能表达已有机制。出现全新机制时：
+
+1. 在 `scripts/systems/combat/` 或 `scripts/core/` 新增**公用** Action/Formula/策略；
+2. 在技能 effect 注册表登记；
+3. 技能 JSON 只放参数；
+4. 加单元测试 + 真实入口测试；
+5. 再在角色数据里启用。
+
+禁止把新机制直接写进 `battle_intents.gd` 的 `if effect == ...` 分支里，除非该分支只是调用公用 Action。
+
+### 13.7 验证门禁
+
+每个新内容至少跑：
+
+```text
+game/tests/test_content_pipeline.gd
+game/tests/test_character_skills.gd        # 新角色/技能
+game/tests/test_ui_battle_scene_flow.gd    # 场景装配
+tools/godot_tools/flow_snapshot.gd compare # 10 局对拍
+tools/run_all_tests.ps1                    # 全量
+```
+
+验收标准：
+
+- ContentValidator 0 错误；
+- 全量 0 失败；
+- 10 局对拍 61/61；
+- 新地图跑大地图 parity；
+- 新角色/技能有真实点击测试；
+- 没有新增地图/角色私有战斗代码。
+
+### 13.8 内容提交检查清单
+
+- [ ] 只改数据/资产，或只新增公用机制；
+- [ ] schema_version、id、manifest 已登记；
+- [ ] 技能 ID 有独立文件；
+- [ ] ai_profile 存在；
+- [ ] ContentValidator 0 错误；
+- [ ] 真实入口测试通过；
+- [ ] 全量与 10 局对拍通过；
+- [ ] 文档/资源路径同步。
+
+### 13.9 失败处理
+
+- 数据错误：修数据/引用，不写 `if` 兜底；
+- 机制缺失：加公用模块，不加私有分支；
+- 对拍失败：先定位最早的规则差异，禁止改 golden 掩盖；
+- 无法验证：不得宣布完成，必须列出未验证项。
+
+
