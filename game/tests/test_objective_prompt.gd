@@ -15,15 +15,19 @@ func _run() -> void:
 	var view: StoryView = StoryView.new()
 	get_root().add_child(view)
 	await _frames(2)
-	view.show_objective("寻找一个合适位置的掩体")
+	view.show_objective("普通任务目标")
+	await _frames(2)
+	_check("普通目标不显示完成按钮", not view.objective_done_button().visible)
+	view.show_objective("寻找一个合适位置的掩体", true)
 	await _frames(2)
 	_check("目标提示显示", view.has_objective())
 	var rect: Rect2 = view.get_node("ObjectivePanel").get_global_rect()
 	_check("目标提示与波次条同宽（%.0f）" % rect.size.x, is_equal_approx(rect.size.x, 252.0))
 	_check("目标提示不再高透明", view.get_node("ObjectivePanel").modulate.a >= 0.98)
-	_check("目标提示有完成按钮", view.objective_done_button() != null)
+	_check("主观目标显示完成按钮", view.objective_done_button() != null
+		and view.objective_done_button().visible)
 	var short_h: float = rect.size.y
-	view.show_objective("点按阿廖莎，随后点按主武器开火按钮")
+	view.show_objective("点按阿廖莎，随后点按主武器开火按钮", true)
 	await _frames(2)
 	var long_rect: Rect2 = view.get_node("ObjectivePanel").get_global_rect()
 	_check("长文本使蓝框向下增高（%.0f -> %.0f）" % [short_h, long_rect.size.y],
@@ -32,6 +36,13 @@ func _run() -> void:
 	_check("目标文字为白色", label.get_theme_color("font_color") == Color.WHITE)
 	_check("文字顶部留出间距（%.0f）" % (label.get_global_rect().position.y - long_rect.position.y),
 		label.get_global_rect().position.y - long_rect.position.y >= 12.0)
+	var level: Dictionary = ConfigLoader.read_json("res://data/maps/fairy_village_01.json")
+	var flagged: bool = false
+	for chapter: Dictionary in (level.get("script", {}).get("chapters", []) as Array):
+		for step: Dictionary in (chapter.get("steps", []) as Array):
+			if str(step.get("text", "")) == "寻找一个合适位置的掩体" and bool(step.get("manual_done", false)):
+				flagged = true
+	_check("掩体任务在数据里标记 manual_done", flagged)
 	view.objective_completed.connect(func() -> void: _completed += 1)
 	view.objective_done_button().emit_signal("pressed")
 	await _frames(2)

@@ -192,7 +192,7 @@ func _act_narrate(action: Dictionary) -> void:
 
 
 func _act_objective_set(action: Dictionary) -> void:
-	view.show_objective(str(action.get("text", "")))
+	view.show_objective(str(action.get("text", "")), bool(action.get("manual_done", false)))
 
 
 func _act_remove_targets(action: Dictionary) -> void:

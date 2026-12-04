@@ -315,16 +315,17 @@ func has_background() -> bool:
 	return _background != null and _background.visible
 
 
-func show_objective(text: String) -> void:
+func show_objective(text: String, manual_done: bool = false) -> void:
 	_objective.text = text
 	var visible_now: bool = not text.is_empty()
-	_layout_objective(text)
+	_layout_objective(text, manual_done)
 	_objective_panel.visible = visible_now
-	_objective_done.visible = visible_now
+	# 「完成」只给“玩家主观判断完成”的任务加；普通 objective_set 不显示按钮。
+	_objective_done.visible = visible_now and manual_done
 
 
 ## 按文字实际行数算高度：蓝框随内容向下延伸，文字顶部留出 PAD_TOP。
-func _layout_objective(text: String) -> void:
+func _layout_objective(text: String, manual_done: bool = false) -> void:
 	var font: Font = _objective.get_theme_font("font")
 	if font == null:
 		font = ThemeDB.fallback_font
@@ -333,13 +334,17 @@ func _layout_objective(text: String) -> void:
 	if font != null and not text.is_empty():
 		text_h = font.get_multiline_string_size(
 			text, HORIZONTAL_ALIGNMENT_CENTER, inner_width, OBJECTIVE_FONT_SIZE).y
-	var panel_h: float = maxf(
-		OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_GAP + OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM,
-		72.0)
+	var panel_h: float = 0.0
+	if manual_done:
+		panel_h = OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_GAP + OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM
+		_objective.offset_bottom = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP)
+	else:
+		panel_h = OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_PAD_TOP
+		_objective.offset_bottom = -OBJECTIVE_PAD_TOP
+	panel_h = maxf(panel_h, 72.0)
 	_objective_panel.offset_top = OBJECTIVE_TOP
 	_objective_panel.offset_bottom = OBJECTIVE_TOP + panel_h
 	_objective.offset_top = OBJECTIVE_PAD_TOP
-	_objective.offset_bottom = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP)
 
 
 func hide_objective() -> void:

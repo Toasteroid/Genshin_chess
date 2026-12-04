@@ -39817,7 +39817,8 @@
           },
           {
             "op": "objective_set",
-            "text": "寻找一个合适位置的掩体"
+            "text": "寻找一个合适位置的掩体",
+            "manual_done": true
           },
           {
             "op": "say",
