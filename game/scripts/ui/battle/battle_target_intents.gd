@@ -1,0 +1,193 @@
+class_name BattleTargetIntents
+extends RefCounted
+## 表现层：靶子/武器瞄准与开火意图。
+## 从 BattleIntents 拆出；只做目标选择、提示、准星/弹道表现，不写战斗公式。
+
+var host: Node2D = null
+var session: BattleSession = null
+var scenario: BattleScenario = null
+var grid: GridState = null
+var balance: CombatBalance = null
+var selection: SelectionState = null
+var player_source: PlayerActionSource = null
+var board: BattleBoardPresenter = null
+var hud: BattleHud = null
+var on_shot_fired: Callable = Callable()
+var armed_slot: String = ""
+var aimed_target_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+
+
+func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
+		p_grid: GridState, p_balance: CombatBalance, p_selection: SelectionState,
+		p_player_source: PlayerActionSource, p_board: BattleBoardPresenter, p_hud: BattleHud) -> void:
+	host = p_host
+	session = p_session
+	scenario = p_scenario
+	grid = p_grid
+	balance = p_balance
+	selection = p_selection
+	player_source = p_player_source
+	board = p_board
+	hud = p_hud
+
+
+## 第一次左键：只瞄准靶心（显示准星和瞄准线），不扣 AP、不销毁靶子。
+## 第二次点同一个靶子：才真正开火。
+func interact_target(cell: Vector2i, secondary: bool = false) -> void:
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER 			or selection.selected_unit_id != actor.unit_id:
+		Reject.warn("靶场", "没有选中我方单位", str(cell))
+		hud.set_hud("先点选阿廖莎，再瞄准靶子")
+		return
+	if aimed_target_cell == cell:
+		clear_target_aim()
+		try_target_shot(cell, secondary)
+		return
+	aimed_target_cell = cell
+	host._sync_view()
+	board.set_aim_line(grid.get_cell_of(actor.unit_id), cell)
+	if hud.fx != null:
+		hud.fx.show_player_aim(BoardInteraction.cell_center(cell))
+	hud.set_hud("已瞄准靶心，再点一次开火")
+
+
+## 悬停敌人时：显示当前武器命中率（绿色数字，不必点下去）。
+func update_hover_hit_chance(cell: Vector2i) -> void:
+	if board == null or board.board_view == null:
+		return
+	if armed_slot.is_empty() or session == null or scenario == null or grid == null:
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or grid.get_occupant(cell) < 0:
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+		return
+	var enemy: UnitState = scenario.unit_by_id(grid.get_occupant(cell))
+	if enemy == null or enemy.side == UnitState.Side.PLAYER:
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+		return
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if armed_slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	if weapon == null:
+		board.board_view.set_hit_chance(cell, -1)
+		return
+	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
+	# 非法/超程也给数字：玩家需要知道“这一枪有多难”，而不是数字凭空消失
+	board.board_view.set_hit_chance(cell, int(round(preview.hit_chance * 100.0)))
+
+
+## 按当前开火槽位切换小人手里的武器贴图（HUD 弹药条与立绘要同时变）。
+func switch_weapon_visual(actor: UnitState, slot: String) -> void:
+	if actor == null:
+		return
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	if weapon == null or weapon.definition == null:
+		return
+	if not weapon.definition.sprite.is_empty():
+		actor.set_pawn_weapon(weapon.definition.sprite)
+		if host.unit_views != null:
+			host.unit_views.refresh_weapon(actor.unit_id)
+
+
+func show_weapon_range(actor: UnitState, weapon: WeaponState) -> void:
+	if board == null or board.board_view == null or weapon == null or weapon.definition == null:
+		return
+	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var max_range: int = maxi(0, weapon.definition.max_range)
+	var cells: Array[Vector2i] = []
+	for dy: int in range(-max_range, max_range + 1):
+		for dx: int in range(-max_range, max_range + 1):
+			if maxi(absi(dx), absi(dy)) > max_range:
+				continue
+			var cell: Vector2i = from_cell + Vector2i(dx, dy)
+			if cell == from_cell or not grid.is_inside(cell):
+				continue
+			# 射程不能穿墙：目标格本身不可走（墙/全身掩体）直接排除；
+			# 中间线任一格不可走或挡视线也排除。
+			if not grid.is_terrain_walkable(cell):
+				continue
+			if CombatLineOfSight.has_clear_los(from_cell, cell,
+					func(c: Vector2i) -> bool:
+						return grid.is_los_blocking(c) or not grid.is_terrain_walkable(c)):
+				cells.append(cell)
+	board.board_view.set_weapon_range(cells)
+
+
+func clear_weapon_range() -> void:
+	if board != null and board.board_view != null:
+		board.board_view.clear_weapon_range()
+		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+
+
+func arm_for_targets(actor: UnitState, slot: String, clicked_unit_id: int,
+		on_aim_armed: Callable) -> void:
+	if selection.selected_unit_id != actor.unit_id or clicked_unit_id != actor.unit_id:
+		Reject.warn("靶场", "还未点选当前单位", "selected=%d clicked=%d actor=%d" % [
+			selection.selected_unit_id, clicked_unit_id, actor.unit_id])
+		hud.set_hud("先点选阿廖莎，再点%s武器开火" % ("副" if slot == "secondary" else "主"))
+		return
+	armed_slot = slot
+	clear_target_aim()
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	show_weapon_range(actor, weapon)
+	hud.set_hud("已进入目标选择：点击靶子开火")
+	if on_aim_armed.is_valid():
+		on_aim_armed.call(actor.unit_id, slot)
+
+
+func clear_target_aim() -> void:
+	if aimed_target_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return
+	aimed_target_cell = BoardInteraction.OUT_OF_BOUNDS
+	if board != null:
+		board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+	if hud != null and hud.fx != null:
+		hud.fx.clear_enemy_aim()
+
+
+## 靶子开火前的准星 + 瞄准线（与 3v3 单位开火同一套表现，timing 同样受 pacing 控制）。
+func present_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null:
+		return
+	if not hud.fx.show_player_aim(BoardInteraction.cell_center(cell)):
+		return
+	board.set_aim_line(grid.get_cell_of(actor.unit_id), cell)
+	var delay: float = clampf(host.player_shot_line_delay, 0.0, host.player_shot_seconds)
+	if delay > 0.0:
+		await host.get_tree().create_timer(delay).timeout
+	var remain: float = host.player_shot_seconds - delay
+	if remain > 0.0:
+		await host.get_tree().create_timer(remain).timeout
+	# 靶场也要有弹道：此前只画准星/瞄准线，子弹从不飞出（用户 2026-12-03 报）。
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if secondary else scenario.main_weapon_of(actor.unit_id)
+	if weapon != null and weapon.definition != null and not weapon.definition.projectile.is_empty():
+		var from_pos: Vector2 = host._muzzle_pos_of(actor.unit_id)
+		if from_pos == Vector2.ZERO:
+			from_pos = BoardInteraction.cell_center(grid.get_cell_of(actor.unit_id))
+		hud.fx.spawn_projectile(from_pos, BoardInteraction.cell_center(cell),
+			weapon.definition.projectile)
+	hud.fx.clear_enemy_aim()
+	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+	armed_slot = ""
+	clear_target_aim()
+	clear_weapon_range()
+	if host.unit_views != null and session != null:
+		var shooter: UnitState = session.current_unit()
+		if shooter != null:
+			host.unit_views.face_toward_cell(shooter.unit_id, cell)
+	await present_target_shot(cell, secondary)
+	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
+	var intent: TargetShotIntent = TargetShotIntent.new()
+	await intent.execute({
+		"session": session, "scenario": scenario, "selection": selection, "hud": hud,
+		"player_source": player_source, "events": session.event_sink(),
+		"clear_selection": Callable(host, "_clear_selection"),
+		"advance": Callable(host, "_advance_until_player_turn"),
+		"on_shot_fired": on_shot_fired,
+		"secondary": secondary,
+	}, cell)
