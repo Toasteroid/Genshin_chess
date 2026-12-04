@@ -10,5 +10,6 @@
   "grants_crouch": false,
   "is_debuff": true,
   "_comment": "枭首光环对敌人的实际效果：造成的伤害固定 -1。",
-  "description": "造成的伤害固定 -1"
+  "description": "造成的伤害固定 -1",
+  "schema_version": 1
 }

@@ -1,0 +1,16 @@
+{
+  "id": "vesna_takeoff",
+  "name": "起飞",
+  "kind": "passive",
+  "cd": "PASSIVE",
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/Vesna/skill1.png",
+  "effect": "flying_on_spawn",
+  "description": "进入战斗后飞行：地面敌人对自己攻击时最终命中率 -50%，但自身不受掩体保护。",
+  "quote": "她是苍穹的骑士，也是飞行的春天。",
+  "effect_asset": "res://assets/ui/char_skill_assets/Vesna/Vesna_skill1",
+  "schema_version": 1
+}

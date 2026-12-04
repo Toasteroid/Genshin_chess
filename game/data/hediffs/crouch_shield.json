@@ -10,5 +10,6 @@
   "grants_crouch": true,
   "is_debuff": false,
   "_comment": "主武器是盾牌时的蹲伏：DEF +40（固定加算）。持续到自己的下一个回合开始（duration 1）。",
-  "description": "DEF +40；持续到自身下回合开始"
+  "description": "DEF +40；持续到自身下回合开始",
+  "schema_version": 1
 }

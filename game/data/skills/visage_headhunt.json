@@ -1,0 +1,16 @@
+{
+  "id": "visage_headhunt",
+  "name": "枭首",
+  "kind": "active",
+  "cd": 0,
+  "ap": 1,
+  "ap_max": 2,
+  "end_turn": true,
+  "targets": "corpse",
+  "range": "1",
+  "icon": "res://assets/ui/char_skill_assets/npc_Visage_Petrov_III/skill2.png",
+  "description": "行至敌人尸体所在格：割下头颅拴在武器上（获得可叠层的「持有头颅」），并添加唯一的「枭首光环」：战场上所有敌人造成的伤害固定 -1。",
+  "quote": "正是最热爱妖精村的人，在屠杀发生后，其反抗最激烈、最不择手段。",
+  "effect": "headhunt",
+  "schema_version": 1
+}

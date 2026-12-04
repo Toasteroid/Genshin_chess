@@ -1,0 +1,19 @@
+{
+  "id": "visage_splitter",
+  "name": "分裂人",
+  "kind": "active",
+  "cd": 4,
+  "ap": 1,
+  "ap_max": 2,
+  "end_turn": true,
+  "targets": "single",
+  "range": "1",
+  "icon": "res://assets/ui/char_skill_assets/npc_Visage_Petrov_III/skill1.png",
+  "description": "用屠刀把敌人从头顶一分为二：造成 2×6 点伤害，第一段无视 DEF 与闪避（仍可被护盾/护甲减免），第二段为普通伤害。",
+  "quote": "维萨戈在妖精村的时候，是一位专门从事屠夫行业的男风仙。他身体强壮、力大无比。",
+  "effect": "splitter",
+  "segments": 2,
+  "per_segment": 6,
+  "ignore_evasion_first": true,
+  "schema_version": 1
+}

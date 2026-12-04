@@ -15,5 +15,6 @@
     "self_hp_ratio_below": 0.5,
     "ally_hp_ratio_below": 0.5,
     "ally_radius": 8
-  }
+  },
+  "schema_version": 1
 }

@@ -1,0 +1,16 @@
+{
+  "id": "prasatige_retaliate",
+  "name": "以牙还牙",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "ap_max": 0,
+  "end_turn": false,
+  "targets": "area",
+  "range": "unlimited",
+  "icon": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/skill3.png",
+  "description": "被攻击时施放金血榴弹：对攻击者及其周围 8 格所有单位（不分敌我）造成 1 点必中伤害；自身是否被命中都会反击。",
+  "quote": "但打仗的时候，没人会讨厌他。",
+  "effect": "retaliate",
+  "schema_version": 1
+}

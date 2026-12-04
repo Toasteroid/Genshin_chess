@@ -91,53 +91,9 @@
   "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。",
   "element": "hydro",
   "skills": [
-    {
-      "id": "vodyanitsa_charm",
-      "name": "伴尔共沦",
-      "kind": "active",
-      "cd": 6,
-      "ap": [
-        1,
-        2
-      ],
-      "end_turn": true,
-      "targets": "1~3",
-      "range": "infinite",
-      "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill1.png",
-      "effect": "control",
-      "description": "控制全场 1~3 名敌人使其为自己战斗：115% 基础命中，敌人每 1 点意志 -1%；不可控 BOSS 与 Inscribed。",
-      "quote": "她唱歌。她的歌是海妖冲锋的号角，也是陆上行走的人为之疯狂的旋律。",
-      "effect_asset": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1",
-      "max_targets": 3
-    },
-    {
-      "id": "vodyanitsa_coronation",
-      "name": "加冕",
-      "kind": "passive",
-      "cd": "PASSIVE",
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill2.png",
-      "description": "自身控制敌人时立刻补满其 HP，且其造成伤害 +3；自身每控制 1 名，受伤 +1（每回合开始刷新）。",
-      "quote": "沃雅妮莎的歌声，勾引你心中最隐秘的欲望……",
-      "effect": "control_passive"
-    },
-    {
-      "id": "vodyanitsa_sea_foe",
-      "name": "与海为敌",
-      "kind": "active",
-      "cd": 8,
-      "ap": 0,
-      "end_turn": false,
-      "targets": "被控敌人全部",
-      "range": "infinite",
-      "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill3.png",
-      "description": "被控敌人至少存活 1 只时可用：使其全部自杀，并立刻刷新【伴尔共沦】CD；同时解除【加冕】易伤。",
-      "quote": "我不择手段。这是我登上执行官第三席的原因。",
-      "effect": "sea_suicide"
-    }
+    "vodyanitsa_charm",
+    "vodyanitsa_coronation",
+    "vodyanitsa_sea_foe"
   ],
   "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
   "name_en": "Vodyanitsa",

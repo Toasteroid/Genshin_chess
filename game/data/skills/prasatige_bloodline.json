@@ -1,0 +1,16 @@
+{
+  "id": "prasatige_bloodline",
+  "name": "血脉相连",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "ap_max": 0,
+  "end_turn": false,
+  "targets": "ally",
+  "range": "1",
+  "icon": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/skill2.png",
+  "description": "救援倒地队友并协助撤退时不消耗 AP、不结束自身回合。",
+  "quote": "他总是能活下来的那个人。在他身边的人同理。",
+  "effect": "bloodline",
+  "schema_version": 1
+}

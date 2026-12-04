@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "categories": {
+    "maps": {
+      "path": "res://data/maps",
+      "schema_version": 1
+    },
+    "units": {
+      "path": "res://data/units",
+      "schema_version": 1
+    },
+    "skills": {
+      "path": "res://data/skills",
+      "schema_version": 1
+    },
+    "ai_profiles": {
+      "path": "res://data/ai/profiles",
+      "schema_version": 1
+    },
+    "hediffs": {
+      "path": "res://data/hediffs",
+      "schema_version": 1
+    },
+    "target_profiles": {
+      "path": "res://data/combat/target_profiles",
+      "schema_version": 1
+    }
+  }
+}

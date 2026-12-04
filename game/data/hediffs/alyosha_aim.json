@@ -10,5 +10,6 @@
   "grants_crouch": false,
   "is_debuff": false,
   "_comment": "阿廖莎·精确瞄准 I：远程命中率最终提升 30%，持续自身三回合。",
-  "description": "自身远程命中率 +30%"
+  "description": "自身远程命中率 +30%",
+  "schema_version": 1
 }

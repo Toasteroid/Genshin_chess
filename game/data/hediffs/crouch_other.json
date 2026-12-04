@@ -10,5 +10,6 @@
   "grants_crouch": true,
   "is_debuff": false,
   "_comment": "主武器不是盾牌（含无主武器）时的蹲伏：DEF +10（固定加算）。",
-  "description": "DEF +10；持续到自身下回合开始"
+  "description": "DEF +10；持续到自身下回合开始",
+  "schema_version": 1
 }

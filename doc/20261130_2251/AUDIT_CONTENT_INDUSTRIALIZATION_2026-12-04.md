@@ -2,15 +2,15 @@
 
 日期：2026-12-04
 范围：game/scripts、game/data、game/scenes、game/tests
-基线：AGENTS.md 第 12 章；当前全量 140 套件 / 5,839 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
+基线：AGENTS.md 第 12 章；当前全量 140 套件 / 5,844 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
 
 ## 结论
 
-P0 已清零；P1-1 内容管线基础版已落地；P1-2 文件粒度仍待处理。
+P0 已清零；P1-1 内容管线已完成；P1-2 文件粒度仍待处理。
 
-- 可以恢复普通功能开发/测试；
-- 内容新增现在有 schema/validator/registry/AI profile 基础保护；
-- 全量 140/5,839；3v3 对拍 61/61。
+- 可以恢复内容批量生产；
+- 地图/单位/技能/AI/Hediff/目标 profile 均有 schema、validator、registry；
+- 全量 140/5,844；3v3 对拍 61/61。
 
 ## P0-1 监视射击绕过唯一开火入口（已修复）
 
@@ -68,7 +68,7 @@ OverwatchAttackAction 直接调用：
 
 **已修复**：CharacterSkill 新增 max_tiles / damage_per_tile / shots / shield / armor 字段；alyosha / prasatige 数据已补齐；SplitterFormula、SplitterAction、HighGroundAction、TerrainTacticAction、PassiveSkills 均改为读配置；相关技能测试与全量通过。
 
-## P1-1 内容管线（基础版已落地）
+## P1-1 内容管线（已完成）
 
 已实现：
 
@@ -79,15 +79,14 @@ OverwatchAttackAction 直接调用：
 - BattleScene 启动时执行 ContentValidator，内容错误进入控制台；
 - 新增 data/ai/profiles/default.json，单位 AI 权重按 profile 解析；
 - BattleScenario 使用 ContentRegistry 加载单位配置，AI Driver 读取单位 profile；
+- 18 个技能拆成 data/skills/*.json，单位只引用技能 ID；
+- 新增 data/content_manifest.json（schema/content/category 版本）；
+- 新增 ContentMigration：v0 -> v1，未来版本过高会拒绝；
+- Hediff 与 target profile 补 schema_version，并纳入 ContentValidator；
+- 地图装配通过 ContentRegistry.load_map_data 解析；MapData/MapLoader 负责具体格式；
 - ContentValidator 当前 0 错误。
 
-仍保留的 P1-1 尾项：
-
-- 地图装配已通过 ContentRegistry.load_map_data 解析；MapData/MapLoader 仍负责具体格式；
-- 技能仍嵌在单位 JSON，尚未拆独立 SkillDefinition 文件；
-- 内容包 manifest/版本迁移策略尚未实现。
-
-结论：基础管线可用，但还不是完整的“地图/单位/技能/遭遇/剧本五类内容包注册表”。
+结论：P1-1 完成。后续新增内容必须具备 schema、ID、manifest 登记，并通过 ContentValidator。
 
 ## P1-2 文件粒度仍超线（继续待办）
 
@@ -120,7 +119,7 @@ OverwatchAttackAction 直接调用：
 
 ## 审计结论
 
-项目“战斗真相”已经过关，但“内容工业化”还没有过关。
+项目“战斗真相”已过关，P1-1 内容管线已完成，可以进入内容批量生产。
 
-在修完 P0-1（Overwatch 绕过 service）和 P0-2（战斗数值硬编码）之前，不应按工业管线批量新增地图/角色/敌人/NPC。
-P1-1 内容管线与 P1-2 文件拆分随后做。
+剩余 P1-2 是文件粒度债（多个脚本超过 300 行），不阻塞内容生产，但需要在下一阶段拆分。
+新增内容必须走 schema + ContentRegistry + ContentValidator + manifest，并保持 10 局对拍一致。

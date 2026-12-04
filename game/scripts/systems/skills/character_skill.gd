@@ -1,5 +1,7 @@
 class_name CharacterSkill
 extends RefCounted
+
+const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 角色技能定义（从 data/units/<id>.json 的 skills 数组读入；纯数据 + 校验）。
 ##
 ## 只描述「技能是什么」；「怎么结算」在 systems/combat 的公式与 core 的动作里。
@@ -83,10 +85,18 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 static func read_all(unit_config: Dictionary, errors: Array[String] = []) -> Array[CharacterSkill]:
 	var out: Array[CharacterSkill] = []
 	for raw: Variant in (unit_config.get("skills", []) as Array):
-		if not (raw is Dictionary):
-			errors.append("技能条目不是对象")
+		var skill_data: Dictionary = {}
+		if raw is String:
+			skill_data = ConfigLoader.read_json("res://data/skills/" + str(raw) + ".json")
+			if skill_data.is_empty():
+				errors.append("技能文件缺失/损坏：%s" % str(raw))
+				continue
+		elif raw is Dictionary:
+			skill_data = raw as Dictionary
+		else:
+			errors.append("技能条目不是对象/ID")
 			continue
-		var skill: CharacterSkill = from_dict(raw as Dictionary)
+		var skill: CharacterSkill = from_dict(skill_data)
 		if skill.id.is_empty() or skill.display_name.is_empty():
 			errors.append("技能缺 id/name：%s" % str(raw))
 			continue

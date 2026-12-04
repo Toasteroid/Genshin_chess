@@ -1,0 +1,15 @@
+{
+  "id": "vodyanitsa_sea_foe",
+  "name": "与海为敌",
+  "kind": "active",
+  "cd": 8,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "被控敌人全部",
+  "range": "infinite",
+  "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill3.png",
+  "description": "被控敌人至少存活 1 只时可用：使其全部自杀，并立刻刷新【伴尔共沦】CD；同时解除【加冕】易伤。",
+  "quote": "我不择手段。这是我登上执行官第三席的原因。",
+  "effect": "sea_suicide",
+  "schema_version": 1
+}

@@ -36,20 +36,7 @@
     "gear": null
   },
   "skills": [
-    {
-      "id": "fatui_guerrilla_aim",
-      "name": "精确瞄准 I",
-      "kind": "active",
-      "cd": 5,
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "",
-      "hediff": "fatui_aim",
-      "description": "使自身从当前回合起，远程命中率提高 20%，持续 2 回合。",
-      "quote": ""
-    }
+    "fatui_guerrilla_aim"
   ],
   "pawn": {
     "body": "res://assets/ui/pawns/preset/bodies/naked_male",

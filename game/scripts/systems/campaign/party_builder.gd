@@ -1,5 +1,7 @@
 class_name PartyBuilder
 extends RefCounted
+
+const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 ## P2 编队契约：从关卡契约算出「本关必须出场的人 + 可替换的人」，再组装成存档里的 party。
 ## 只做数据；UI 在 scripts/ui/party_select_page.gd。
 
@@ -101,7 +103,7 @@ func unit_summary(config: String, extra: Dictionary = {}) -> Dictionary:
 	if not (parsed is Dictionary):
 		errors.append("单位配置不是 JSON 对象：%s" % config)
 		return {}
-	var unit: Dictionary = parsed
+	var unit: Dictionary = ContentRegistryClass.expand_skills(parsed)
 	var loadout: Dictionary = default_loadout_of(config)
 	unit["weapon"] = str(extra.get("weapon", loadout["main"]))
 	unit["loadout"] = loadout

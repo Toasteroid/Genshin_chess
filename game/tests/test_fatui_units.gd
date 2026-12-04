@@ -28,16 +28,16 @@ func _initialize() -> void:
 
 	# 技能数据：精确瞄准 / 纵火狂 / 防御强化
 	var aim_cfg: Dictionary = ConfigLoader.read_json("res://data/units/fatui_guerrilla.json")
-	var aim: Dictionary = (aim_cfg.get("skills", []) as Array)[0]
+	var aim: Dictionary = ConfigLoader.read_json("res://data/skills/" + str((aim_cfg.get("skills", []) as Array)[0]) + ".json")
 	_check("游击兵精确瞄准 CD5/0AP/自身",
 		int(aim.get("cd", 0)) == 5 and int(aim.get("ap", -1)) == 0 and str(aim.get("targets", "")) == "self")
 	var fire_cfg: Dictionary = ConfigLoader.read_json("res://data/units/fatui_7thguard_arsonist.json")
-	var fire: Dictionary = (fire_cfg.get("skills", []) as Array)[0]
+	var fire: Dictionary = ConfigLoader.read_json("res://data/skills/" + str((fire_cfg.get("skills", []) as Array)[0]) + ".json")
 	_check("纵火狂 CD4/射程3/燃烧/Hediff",
 		int(fire.get("cd", 0)) == 4 and int(fire.get("range", 0)) == 3
 		and str(fire.get("effect", "")) == "burning" and bool(fire.get("end_turn", false)))
 	var def_cfg: Dictionary = ConfigLoader.read_json("res://data/units/fatui_7thguard_captain.json")
-	var def_skill: Dictionary = (def_cfg.get("skills", []) as Array)[0]
+	var def_skill: Dictionary = ConfigLoader.read_json("res://data/skills/" + str((def_cfg.get("skills", []) as Array)[0]) + ".json")
 	_check("防御强化 CD5/2目标/DEF Hediff",
 		int(def_skill.get("cd", 0)) == 5 and str(def_skill.get("hediff", "")) == "fatui_defense")
 

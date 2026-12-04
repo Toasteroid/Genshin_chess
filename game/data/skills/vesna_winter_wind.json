@@ -1,0 +1,15 @@
+{
+  "id": "vesna_winter_wind",
+  "name": "冬之凯风",
+  "kind": "passive",
+  "cd": "PASSIVE",
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/Vesna/skill3.png",
+  "description": "入场激活；自身行动前若有 1 名冰元素与 1 名风元素友方连续行动（等待不算行动）则再次激活，伤害 +4 后消耗。",
+  "quote": "她具有冬契军的严寒，也具有风仙一族的高贵。她同时属于二者……",
+  "effect": "winter_wind",
+  "schema_version": 1
+}

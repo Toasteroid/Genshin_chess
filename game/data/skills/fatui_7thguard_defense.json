@@ -1,0 +1,16 @@
+{
+  "id": "fatui_7thguard_defense",
+  "name": "防御强化 I",
+  "kind": "active",
+  "cd": 5,
+  "ap": 1,
+  "ap_max": 2,
+  "end_turn": true,
+  "targets": "self_and_nearest",
+  "range": "unlimited",
+  "icon": "",
+  "hediff": "fatui_defense",
+  "description": "使自身和直线距离最近的 1 名单位防御力提高 2，持续 3 回合。",
+  "quote": "",
+  "schema_version": 1
+}

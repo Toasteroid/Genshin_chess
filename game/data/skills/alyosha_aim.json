@@ -1,0 +1,16 @@
+{
+  "id": "alyosha_aim",
+  "name": "精确瞄准 I",
+  "kind": "active",
+  "cd": 6,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill1.png",
+  "description": "远程命中率最终 +30%，持续自身 3 回合（Hediff SHOOT+0.30）。",
+  "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。",
+  "effect": "self_hediff",
+  "hediff": "alyosha_aim",
+  "schema_version": 1
+}

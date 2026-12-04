@@ -10,5 +10,6 @@
   "grants_crouch": false,
   "is_debuff": false,
   "_comment": "被控制的敌人：造成的伤害固定 +3（加冕）。持续时间随控制结束（用与海为敌/死亡移除）。",
-  "description": "造成的伤害固定 +3"
+  "description": "造成的伤害固定 +3",
+  "schema_version": 1
 }

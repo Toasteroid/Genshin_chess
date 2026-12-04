@@ -10,5 +10,6 @@
   "grants_crouch": false,
   "is_debuff": false,
   "description": "进入飞行：地面敌人对自身命中 -50%，可无视 LoS 攻击；3 次开火后落地",
-  "_comment": "阿廖莎【居高临下】：飞行状态 Hediff；3 次开火后随落地移除。"
+  "_comment": "阿廖莎【居高临下】：飞行状态 Hediff；3 次开火后随落地移除。",
+  "schema_version": 1
 }

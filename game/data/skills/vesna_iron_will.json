@@ -1,0 +1,15 @@
+{
+  "id": "vesna_iron_will",
+  "name": "意志如钢",
+  "kind": "passive",
+  "cd": "PASSIVE",
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/Vesna/skill2.png",
+  "description": "免疫控制效果（晕眩/控制）；免疫时头上弹出 NO EFFECT。",
+  "quote": "她已经沉默了太久，没有什么能够说服她了。",
+  "effect": "control_immune",
+  "schema_version": 1
+}

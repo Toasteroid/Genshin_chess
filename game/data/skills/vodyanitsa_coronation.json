@@ -1,0 +1,15 @@
+{
+  "id": "vodyanitsa_coronation",
+  "name": "加冕",
+  "kind": "passive",
+  "cd": "PASSIVE",
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill2.png",
+  "description": "自身控制敌人时立刻补满其 HP，且其造成伤害 +3；自身每控制 1 名，受伤 +1（每回合开始刷新）。",
+  "quote": "沃雅妮莎的歌声，勾引你心中最隐秘的欲望……",
+  "effect": "control_passive",
+  "schema_version": 1
+}

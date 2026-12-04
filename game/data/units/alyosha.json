@@ -36,55 +36,9 @@
     "is_cryo_awake": false
   },
   "skills": [
-    {
-      "id": "alyosha_aim",
-      "name": "精确瞄准 I",
-      "kind": "active",
-      "cd": 6,
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill1.png",
-      "description": "远程命中率最终 +30%，持续自身 3 回合（Hediff SHOOT+0.30）。",
-      "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。",
-      "effect": "self_hediff",
-      "hediff": "alyosha_aim"
-    },
-    {
-      "id": "alyosha_terrain",
-      "name": "地形战术",
-      "kind": "active",
-      "cd": 3,
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "direction_range": 2,
-      "max_tiles": 6,
-      "damage_per_tile": 2,
-      "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill2.png",
-      "effect": "terrain_tactic",
-      "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格，每格扣 2 HP；飞出第 6 格淡出。自身在场时敌人失衡移动按距离 200% 扣血。",
-      "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。",
-      "effect_asset": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2"
-    },
-    {
-      "id": "alyosha_high_ground",
-      "name": "居高临下",
-      "kind": "active",
-      "cd": 6,
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill3.png",
-      "effect": "high_ground",
-      "shots": 3,
-      "description": "立刻起飞（3 次开火后落地）：地面敌人对自身最终命中 -50%、不受掩体保护；可无视 LoS 攻击掩体后单位且不计其掩体闪避。",
-      "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。",
-      "effect_asset": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3"
-    }
+    "alyosha_aim",
+    "alyosha_terrain",
+    "alyosha_high_ground"
   ],
   "pawn": {
     "body": "res://assets/ui/pawns/preset/bodies/naked_male",

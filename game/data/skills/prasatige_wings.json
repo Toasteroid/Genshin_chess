@@ -1,0 +1,18 @@
+{
+  "id": "prasatige_wings",
+  "name": "双翼复仇者",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "ap_max": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "0",
+  "icon": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/skill1.png",
+  "description": "进入战斗后获得一次性 15 点护盾与「减免 3 点固定伤害」的 3 点护甲；两者不为 0 时护盾特效激活。",
+  "quote": "他曾经是薇斯纳最为器重的冬契军队长。",
+  "effect": "wings",
+  "shield": 15.0,
+  "armor": 3.0,
+  "schema_version": 1
+}

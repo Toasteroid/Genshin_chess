@@ -1,0 +1,17 @@
+{
+  "id": "alyosha_high_ground",
+  "name": "居高临下",
+  "kind": "active",
+  "cd": 6,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill3.png",
+  "effect": "high_ground",
+  "shots": 3,
+  "description": "立刻起飞（3 次开火后落地）：地面敌人对自身最终命中 -50%、不受掩体保护；可无视 LoS 攻击掩体后单位且不计其掩体闪避。",
+  "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。",
+  "effect_asset": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill3",
+  "schema_version": 1
+}

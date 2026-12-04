@@ -1,0 +1,20 @@
+{
+  "id": "vodyanitsa_charm",
+  "name": "伴尔共沦",
+  "kind": "active",
+  "cd": 6,
+  "ap": [
+    1,
+    2
+  ],
+  "end_turn": true,
+  "targets": "1~3",
+  "range": "infinite",
+  "icon": "res://assets/ui/char_skill_assets/Vodyanitsa/skill1.png",
+  "effect": "control",
+  "description": "控制全场 1~3 名敌人使其为自己战斗：115% 基础命中，敌人每 1 点意志 -1%；不可控 BOSS 与 Inscribed。",
+  "quote": "她唱歌。她的歌是海妖冲锋的号角，也是陆上行走的人为之疯狂的旋律。",
+  "effect_asset": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1",
+  "max_targets": 3,
+  "schema_version": 1
+}

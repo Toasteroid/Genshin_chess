@@ -8,10 +8,80 @@ const Registry = preload("res://scripts/systems/assembly/content_registry.gd")
 
 static func validate_all() -> Array[String]:
 	var errors: Array[String] = []
+	_validate_manifest(errors)
 	_validate_units(errors)
+	_validate_skills(errors)
 	_validate_maps(errors)
 	_validate_ai_profiles(errors)
+	_validate_hediffs(errors)
+	_validate_target_profiles(errors)
 	return errors
+
+
+static func _validate_manifest(errors: Array[String]) -> void:
+	var data: Dictionary = ConfigLoader.read_json("res://data/content_manifest.json")
+	if data.is_empty():
+		errors.append("缺失 content_manifest.json")
+		return
+	if int(data.get("schema_version", 0)) < 1:
+		errors.append("content_manifest 缺 schema_version")
+	var categories: Dictionary = data.get("categories", {}) as Dictionary
+	for key: String in categories:
+		var entry: Dictionary = categories[key] as Dictionary
+		var path: String = str(entry.get("path", ""))
+		if path.is_empty() or not DirAccess.dir_exists_absolute(path):
+			errors.append("manifest 分类目录不存在：" + key + " -> " + path)
+		if int(entry.get("schema_version", 0)) < 1:
+			errors.append("manifest 分类缺 schema_version：" + key)
+
+
+static func _validate_skills(errors: Array[String]) -> void:
+	var dir: DirAccess = DirAccess.open("res://data/skills")
+	if dir == null:
+		errors.append("缺失 data/skills 目录")
+		return
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if name.ends_with(".json"):
+			var path: String = "res://data/skills/" + name
+			var data: Dictionary = ConfigLoader.read_json(path)
+			if data.is_empty():
+				errors.append("技能无法解析：" + path)
+			else:
+				if int(data.get("schema_version", 0)) < 1:
+					errors.append("技能缺 schema_version：" + path)
+				if str(data.get("id", "")) != name.get_basename():
+					errors.append("技能 id 与文件名不一致：" + path)
+		name = dir.get_next()
+	dir.list_dir_end()
+
+
+static func _validate_hediffs(errors: Array[String]) -> void:
+	_validate_schema_dir("res://data/hediffs", errors, true)
+
+
+static func _validate_target_profiles(errors: Array[String]) -> void:
+	_validate_schema_dir("res://data/combat/target_profiles", errors, false)
+
+
+static func _validate_schema_dir(path: String, errors: Array[String], skip_index: bool) -> void:
+	var dir: DirAccess = DirAccess.open(path)
+	if dir == null:
+		errors.append("缺失内容目录：" + path)
+		return
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if name.ends_with(".json") and not (skip_index and name.begins_with("_")):
+			var file_path: String = path.path_join(name)
+			var data: Dictionary = ConfigLoader.read_json(file_path)
+			if data.is_empty():
+				errors.append("内容无法解析：" + file_path)
+			elif int(data.get("schema_version", 0)) < 1:
+				errors.append("内容缺 schema_version：" + file_path)
+		name = dir.get_next()
+	dir.list_dir_end()
 
 
 static func _validate_units(errors: Array[String]) -> void:
@@ -54,10 +124,18 @@ static func _validate_unit(file_name: String, errors: Array[String]) -> void:
 			errors.append("单位武器不存在：%s -> %s" % [path, weapon_id])
 	var seen_skills: Dictionary = {}
 	for raw: Variant in (data.get("skills", []) as Array):
-		if not (raw is Dictionary):
-			errors.append("技能不是对象：" + path)
+		var skill_data: Dictionary = {}
+		if raw is String:
+			skill_data = Registry.load_skill(str(raw))
+			if skill_data.is_empty():
+				errors.append("单位技能文件不存在：%s -> %s" % [path, str(raw)])
+				continue
+		elif raw is Dictionary:
+			skill_data = raw as Dictionary
+		else:
+			errors.append("技能不是对象/ID：" + path)
 			continue
-		var skill: CharacterSkill = CharacterSkill.from_dict(raw as Dictionary)
+		var skill: CharacterSkill = CharacterSkill.from_dict(skill_data)
 		if skill.id.is_empty() or skill.display_name.is_empty():
 			errors.append("技能缺 id/name：" + path)
 		if seen_skills.has(skill.id):

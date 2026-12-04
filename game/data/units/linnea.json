@@ -75,5 +75,6 @@
     "overwatch"
   ],
   "schema_version": 1,
-  "ai_profile": "default"
+  "ai_profile": "default",
+  "skills": []
 }

@@ -16,6 +16,13 @@ func _initialize() -> void:
 	_check("Registry 解析单位配置", not config.is_empty() and str(config.get("id", "")) == "alyosha")
 	_check("单位配置带 schema_version", int(config.get("schema_version", 0)) >= 1)
 	_check("单位配置带 ai_profile", str(config.get("ai_profile", "")) == "default")
+	var skill_ids: Array = config.get("skills", []) as Array
+	_check("单位技能已拆成独立 ID", not skill_ids.is_empty() and skill_ids[0] is String)
+	var skill_data: Dictionary = registry.load_skill(str(skill_ids[0]))
+	_check("技能文件可按 ID 解析", not skill_data.is_empty() and int(skill_data.get("schema_version", 0)) >= 1)
+	var manifest: Dictionary = registry.load_level_json("res://data/content_manifest.json")
+	_check("content manifest 可解析", not manifest.is_empty()
+		and (manifest.get("categories", {}) as Dictionary).has("skills"))
 
 	var balance: CombatBalance = CombatBalance.load_from()
 	var registry_w = WeaponRegistry.new()
@@ -32,6 +39,12 @@ func _initialize() -> void:
 	_check("单位 AI profile 可解析", weights != null and is_equal_approx(weights.hp_damage, 1.0))
 	var map_data: MapData = registry.load_map_data("res://data/maps/fairy_village_01.json")
 	_check("Registry 解析地图", map_data != null and map_data.is_clean())
+	var migration = preload("res://scripts/systems/assembly/content_migration.gd")
+	var migrated: Dictionary = migration.migrate_unit({"id": "legacy", "skills": []}, "legacy")
+	_check("v0 内容可迁移到 v1", int(migrated.get("schema_version", 0)) == 1
+		and str(migrated.get("ai_profile", "")) == "default")
+	var future: Dictionary = migration.migrate_unit({"id": "future", "schema_version": 99}, "future")
+	_check("过高 schema 被拒绝", future.is_empty())
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

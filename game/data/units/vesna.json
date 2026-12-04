@@ -77,49 +77,9 @@
   "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。",
   "element": "anemo",
   "skills": [
-    {
-      "id": "vesna_takeoff",
-      "name": "起飞",
-      "kind": "passive",
-      "cd": "PASSIVE",
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "res://assets/ui/char_skill_assets/Vesna/skill1.png",
-      "effect": "flying_on_spawn",
-      "description": "进入战斗后飞行：地面敌人对自己攻击时最终命中率 -50%，但自身不受掩体保护。",
-      "quote": "她是苍穹的骑士，也是飞行的春天。",
-      "effect_asset": "res://assets/ui/char_skill_assets/Vesna/Vesna_skill1"
-    },
-    {
-      "id": "vesna_iron_will",
-      "name": "意志如钢",
-      "kind": "passive",
-      "cd": "PASSIVE",
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "res://assets/ui/char_skill_assets/Vesna/skill2.png",
-      "description": "免疫控制效果（晕眩/控制）；免疫时头上弹出 NO EFFECT。",
-      "quote": "她已经沉默了太久，没有什么能够说服她了。",
-      "effect": "control_immune"
-    },
-    {
-      "id": "vesna_winter_wind",
-      "name": "冬之凯风",
-      "kind": "passive",
-      "cd": "PASSIVE",
-      "ap": 0,
-      "end_turn": false,
-      "targets": "self",
-      "range": "self",
-      "icon": "res://assets/ui/char_skill_assets/Vesna/skill3.png",
-      "description": "入场激活；自身行动前若有 1 名冰元素与 1 名风元素友方连续行动（等待不算行动）则再次激活，伤害 +4 后消耗。",
-      "quote": "她具有冬契军的严寒，也具有风仙一族的高贵。她同时属于二者……",
-      "effect": "winter_wind"
-    }
+    "vesna_takeoff",
+    "vesna_iron_will",
+    "vesna_winter_wind"
   ],
   "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
   "name_en": "Vesna",
