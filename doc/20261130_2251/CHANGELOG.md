@@ -47,6 +47,15 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-05（D3D12 present 死锁导致整窗卡死）
+
+- 现场：正常战斗约 10 分钟后，最后一名游击兵被击杀、轮到 u9 时窗口完全无响应；MCP game helper 失联；
+- 取证：对卡死进程抓完整 dump；主线程 RIP 落在 `win32u!NtDxgkSubmitPresentToHwQueue`（函数起点 0x40c0，RIP 0x40d4），线程栈同时含 `nvwgf2umx.dll`、`D3D12Core.dll`、`dxgi.dll`；
+- 根因：**D3D12 present 提交卡在显卡驱动/内核，主线程不再执行 GDScript**；所以游戏日志没有任何脚本异常，点窗口无响应、MCP 也进不去；不是 AI/剧情/回合死循环；
+- 修复：Windows rendering driver 从 `d3d12` 切到 `vulkan`；
+- 验证：运行时 `rendering_device/driver.windows=vulkan`、adapter=RTX 3090；真实全流程点击 56 步 PASS，wave_1 监视断言通过；
+- 全量 **148 套件 / 5,934 断言 / 0 失败 / 31s**。
+
 ## 2026-12-04（命中率被小人遮挡 + 第一波余敌误判）
 
 - 命中率从棋盘层 `_draw` 移到 `CanvasLayer` 高层 Label，坐标上移到目标格心上方 88px，位于小人、血条、血量数字之上；取消悬停即隐藏；

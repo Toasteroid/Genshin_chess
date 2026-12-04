@@ -41,4 +41,4 @@ enabled=PackedStringArray("res://addons/StyleboxFancy/plugin.cfg", "res://addons
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
+rendering_device/driver.windows="vulkan"
