@@ -282,6 +282,11 @@ func _submit_overwatch(
 	actor: UnitState,
 	weapon: WeaponState
 ) -> bool:
+	# AI 只能监视「被配置授予 overwatch」的单位；否则会反复提交一个必然被拒的动作，
+	# 表现成敌人站在自己回合里不动（愚人众线列军没有 reactions）。
+	var registry: ReactionRegistry = scenario.reaction_registry() if scenario != null else null
+	if registry == null or not registry.can_use(actor, weapon, &"overwatch"):
+		return false
 	var action: BattleAction = OverwatchModule.OverwatchAction.new(
 		actor, weapon, scenario.grid, balance, session.rng,
 		scenario.lookup(), session.register_reaction, session.event_sink(),

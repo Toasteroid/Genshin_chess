@@ -47,6 +47,14 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-05（AI 监视被拒导致线列军回合停滞）
+
+- 现场：Vulkan 全流程到达 wave_1 后，敌方回合 driver=true、current=u3、AI last_decision=OVERWATCH(hold_position)、UnitTurnAction 未完成；主循环停住；
+- 根因：愚人众线列军没有 reactions，`AiBrain` 仍选择监视；`AiDriver` 提交被 `ReactionRegistry.can_use()` 拒绝，回合无法自然推进，表现为线列军站在自己回合不行动；
+- 修复：`AiDriver._submit_overwatch` 在提交前检查 `registry.can_use(actor, weapon, &"overwatch")`，未授予则不提交，由编排层正常结束该单位回合；
+- 已实测 Vulkan 全流程 56 步 PASS，wave_1 后继续运行不再冻结；
+- 全量 **148 套件 / 5,934 断言 / 0 失败 / 31s**。
+
 ## 2026-12-05（D3D12 present 死锁导致整窗卡死）
 
 - 现场：正常战斗约 10 分钟后，最后一名游击兵被击杀、轮到 u9 时窗口完全无响应；MCP game helper 失联；
