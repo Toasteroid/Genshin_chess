@@ -1,0 +1,160 @@
+{
+  "id": "fairy_tutorial_full_click",
+  "map": "fairy_village_01",
+  "actor_id": 1,
+  "comment": "real-scene click flow",
+  "steps": [
+    {
+      "action": "wait_for",
+      "condition": "chapter",
+      "chapter": "tutorial_1",
+      "timeout": 20
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "走到沃雅妮莎身边",
+      "timeout": 20
+    },
+    {
+      "action": "move_to",
+      "cell": [
+        50,
+        45
+      ],
+      "timeout": 20
+    },
+    {
+      "action": "wait_objective",
+      "contains": "按 F",
+      "timeout": 15
+    },
+    {
+      "action": "press_key",
+      "key": "F"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "训练场地",
+      "timeout": 20
+    },
+    {
+      "action": "move_to",
+      "cell": [
+        54,
+        47
+      ],
+      "timeout": 20
+    },
+    {
+      "action": "wait_for",
+      "condition": "chapter",
+      "chapter": "tutorial_2",
+      "timeout": 20
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "主武器开火按钮",
+      "timeout": 20
+    },
+    {
+      "action": "click_actor",
+      "unit": 1
+    },
+    {
+      "action": "click_skill",
+      "id": "main_weapon_fire"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "射击靶心",
+      "timeout": 20
+    },
+    {
+      "action": "click_nearest_target"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "副武器开火按钮",
+      "timeout": 20
+    },
+    {
+      "action": "click_actor",
+      "unit": 1
+    },
+    {
+      "action": "click_skill",
+      "id": "sub_weapon_fire"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "单击靶子",
+      "timeout": 20
+    },
+    {
+      "action": "click_nearest_target"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_for",
+      "condition": "chapter",
+      "chapter": "tutorial_3",
+      "timeout": 20
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "先移动不超过",
+      "timeout": 20
+    },
+    {
+      "action": "click_actor",
+      "unit": 1
+    },
+    {
+      "action": "click_skill",
+      "id": "main_weapon_fire"
+    },
+    {
+      "action": "click_nearest_target"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_for",
+      "condition": "not_tutorial",
+      "timeout": 30
+    }
+  ]
+}
