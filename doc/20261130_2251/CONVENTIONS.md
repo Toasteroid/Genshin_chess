@@ -43,7 +43,7 @@
 |---|---|---|
 | 单套件 `-s res://tests/x.gd` | 1.2s | 30s |
 | 真场景套件 | 3–8s | 45s |
-| 全量并行 `tools/run_all_tests.ps1` | ~29.6s（144 套件 / 5,878 断言） | 40s |
+| 全量并行 `tools/run_all_tests.ps1` | ~30.4s（147 套件 / 5,910 断言） | 40s |
 | `--import` | 6s | 60s |
 
 - 前台 timeout ≤ 实测×2 且 ≤90s；后台用轮询（wait ≤ 实测×2）。

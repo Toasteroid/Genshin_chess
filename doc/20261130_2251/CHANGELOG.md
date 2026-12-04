@@ -47,6 +47,14 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-04（三条战斗一致性守卫）
+
+- `test_grid_builder_parity`：五种 CellKind 的同一组输入，MapLoader 与 TileMapBoardBuilder 逐格一致；
+- `test_combat_parity_sequences`：固定 3 个 seed，靶子开火 / AI 决策 / 监视触发在 3v3 与妖精村网格上一致；
+- `test_fire_entry_guard`：静态源码契约，开火入口必须走 CombatFireService / AttackResolver，禁止 raw LoS；
+- 实测：0.48s / 0.85s / 0.39s，三条都适合每次提交跑；
+- 全量 **147 套件 / 5,910 断言 / 0 失败 / 30.4s**；10 局对拍 61/61。
+
 ## 2026-12-04（靶场/单位开火统一探身链）
 
 - 根因：CombatFireService.validate_prop 直接对 raw attacker_cell 调 can_be_targeted，绕开 AttackResolver._prepare 的探身/LoS/射程链；3v3 单位开火正常，大地图靶场被误判；
@@ -497,7 +505,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **144 套件 / 5,878 断言 / 0 失败 / ~29.6s** |
+| Godot 全量（并行） | **147 套件 / 5,910 断言 / 0 失败 / ~30.4s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |

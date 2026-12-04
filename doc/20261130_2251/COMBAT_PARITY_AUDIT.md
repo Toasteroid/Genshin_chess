@@ -101,11 +101,14 @@ CombatFireService.preview_prop()
 - `test_target_shot_los`：贴身后全身掩体可以探身射击；隔墙且无可探身位置仍拒绝。
 - `test_bigmap_combat_parity`：同一套单位/武器/相对站位，3v3 与大地图的开火结果一致。
 - `test_invalid_fire_toast`：非法开火不播放准星/弹道、不扣资源、顶部提醒。
+- `test_grid_builder_parity`：五种 CellKind 的同一组输入，`MapLoader` 与 `TileMapBoardBuilder` 逐格一致。
+- `test_combat_parity_sequences`：固定 seed 下，靶子开火 / AI 决策 / 监视触发在 3v3 与妖精村网格上一致。
+- `test_fire_entry_guard`：静态源码契约，任何开火入口必须走 `CombatFireService` / `AttackResolver`，禁止 raw LoS。
 
 当前结果：
 
 ```text
-全量 144 套件 / 5,878 断言 / 0 失败 / 29.6s
+全量 147 套件 / 5,910 断言 / 0 失败 / 30.4s
 3v3 vs 大地图对拍 61/61
 大地图战斗行为 parity 11/11
 ```
@@ -123,10 +126,22 @@ CombatFireService.preview_prop()
 **两者使用同一套战斗规则、同一个结算链、同一个探身/LoS/监视实现；
 没有第二套战斗代码。**
 
-### 下一步建议（如果要做到更硬的“地图无关”证明）
+## 7. 新增守卫的实测耗时与运行频率
 
-1. 增加 cell-level `MapLoader` vs `TileMapBoardBuilder` 的等价性测试：
-   同一组单元格类型输入，两个 builder 产出的 `GridState` 必须相同。
-2. 把靶场/AI/监视的 parity 从“单次开火”扩展到固定 seed 的决策序列。
-3. 任何新开火入口必须先过 `CombatFireService`，禁止再写 raw LoS。
+| 测试 | 覆盖 | 实测（含启动） | 建议频率 |
+|---|---|---:|---|
+| `test_grid_builder_parity` | 两个 GridState 构造器的逐格等价性 | **0.48s** | 每次地图/格子/资产改动 + 每次全量 |
+| `test_combat_parity_sequences` | 3 个固定 seed × 靶场/AI/监视 | **0.85s** | 每次战斗/AI/监视/靶场改动 + 每次全量 |
+| `test_fire_entry_guard` | 开火入口静态契约 | **0.39s** | 每次提交/推送 + 每次全量 |
+| 全量 | 以上全部 | **30.4s** | 每次提交前 |
+
+三条单独都低于 1 秒，**没有必要把它们拆成低频测试**。
+推荐直接作为“每次改动都会跑”的守卫，尤其是 `test_fire_entry_guard`：
+它几乎是零成本，但能阻止未来再长出第二个 raw LoS 开火入口。
+
+### 后续还可以做的更硬证明
+
+1. 把 pair parity 从单次/3 seed 扩展到完整战斗的固定决策序列。
+2. 每次新增开火入口/新技能机制都补一条 entry guard 断言。
+3. 地图资产/声明表改动时，`test_grid_builder_parity` 与 `test_map_import` 必须同时跑。
 
