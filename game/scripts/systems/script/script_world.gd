@@ -52,6 +52,11 @@ func weapon_fired(_unit_id: int, _slot: String) -> bool:
 	return false
 
 
+## 该次开火发生时的 AP 快照（-1 = 未记录；weapon_fired 可带 ap 条件）。
+func weapon_fired_ap(_unit_id: int, _slot: String) -> int:
+	return -1
+
+
 ## 玩家是否已「点选该单位 → 点按开火按钮」进入目标选择（靶场教学用）。
 func aim_armed(_unit_id: int, _slot: String) -> bool:
 	return false

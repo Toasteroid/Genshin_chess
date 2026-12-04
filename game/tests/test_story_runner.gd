@@ -51,12 +51,20 @@ class FakeWorld extends "res://scripts/systems/script/script_world.gd":
 
 	var moved: Dictionary = {}
 	var reloaded_units: Dictionary = {}
+	var fired: Dictionary = {}
+	var fired_ap: Dictionary = {}
 
 	func moved_ap(unit_id: int) -> int:
 		return int(moved.get(unit_id, 0))
 
 	func reloaded(unit_id: int) -> bool:
 		return bool(reloaded_units.get(unit_id, false))
+
+	func weapon_fired(unit_id: int, slot: String) -> bool:
+		return bool(fired.get("%d|%s" % [unit_id, slot], false))
+
+	func weapon_fired_ap(unit_id: int, slot: String) -> int:
+		return int(fired_ap.get("%d|%s" % [unit_id, slot], -1))
 
 
 func _initialize() -> void:
@@ -65,6 +73,7 @@ func _initialize() -> void:
 	_test_chapter_flow()
 	_test_say_waits_for_dialogue()
 	_test_wait_triggers()
+	_test_weapon_fired_ap()
 	_test_retry_and_skip()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -223,6 +232,28 @@ func _test_wait_triggers() -> void:
 	w3.reloaded_units[1] = true
 	r3.tick(0.1)
 	_check("换弹后本章完成", not r3.is_running())
+
+
+func _test_weapon_fired_ap() -> void:
+	var definition: Definition = Definition.from_dict({"version": 1, "chapters": [
+		{"id": "c1", "steps": [
+			{"wait": {"type": "weapon_fired", "unit": 1, "slot": "main", "ap": 1}},
+			{"op": "objective_set", "text": "AP1 主武器已开火"},
+		]},
+	]})
+	var world: FakeWorld = FakeWorld.new()
+	var runner: Runner = Runner.new()
+	var actions: Array = []
+	runner.action_requested.connect(func(a: Dictionary) -> void: actions.append(a))
+	runner.setup(definition, world)
+	runner.start()
+	world.fired["1|main"] = true
+	world.fired_ap["1|main"] = 2
+	runner.tick(0.1)
+	_check("AP=2 开火不满足 AP=1 条件", _count_op(actions, "objective_set") == 0)
+	world.fired_ap["1|main"] = 1
+	runner.tick(0.1)
+	_check("AP=1 开火满足武器条件", _count_op(actions, "objective_set") == 1)
 
 
 func _test_retry_and_skip() -> void:

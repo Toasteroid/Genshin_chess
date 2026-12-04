@@ -99,6 +99,38 @@ func _run() -> void:
 		scene.scenario.side_weapon_of(1).definition.ammo_cap],
 		scene.scenario.side_weapon_of(1).ammo == scene.scenario.side_weapon_of(1).definition.ammo_cap)
 
+	# 教学二收尾：把当前 AP 压到 1，真实点击靶子开主武器。
+	# 任务条件是「开火前 AP=1 + 主武器 + 靶子少一个」，不是必须先发生一次移动。
+	await _drain_dialogue(scene, 80)
+	_check("教学二出现移动/射击目标（%s）" % scene.story_view.objective_text(),
+		scene.story_view.objective_text().contains("移动不超过 1 AP"))
+	await _ensure_alyosha_turn(scene)
+	await _select_alyosha(scene)
+	var actor3: UnitState = scene.session.current_unit()
+	var target_cell3: Vector2i = scene.scenario.targets.cells()[0]
+	# 测试把角色放到靶子侧后方，避免依赖教学领队走了多远；点击仍走真实入口。
+	var near3: Vector2i = target_cell3 + Vector2i(-3, 0)
+	for y: int in range(target_cell3.y - 1, target_cell3.y + 2):
+		for x: int in range(near3.x - 1, target_cell3.x + 1):
+			var c3: Vector2i = Vector2i(x, y)
+			if scene.grid.is_inside(c3):
+				scene.grid.set_cell_kind(c3, CellKind.Type.OPEN)
+				scene.grid.clear_prop(c3)
+	scene.grid.place_unit(actor3.unit_id, near3)
+	scene.selection.pick_unit(actor3)
+	actor3.set_ap(1)
+	scene.intents.on_click(target_cell3)
+	await _frames(2)
+	scene.intents.on_click(target_cell3)
+	await _frames(10)
+	_check("AP=1 主武器开火被剧本记录（ap=%d）" % scene.story_adapter.weapon_fired_ap(1, "main"),
+		scene.story_adapter.weapon_fired_ap(1, "main") == 1)
+	_check("教学二靶子少一个（剩 %d）" % scene.scenario.targets.remaining(),
+		scene.scenario.targets.remaining() == 3)
+	await _drain_dialogue(scene, 80)
+	_check("教学二射击条件已推进，不再卡在目标文本（%s）" % scene.story_view.objective_text(),
+		not scene.story_view.objective_text().contains("移动不超过 1 AP"))
+
 	scene.queue_free()
 	await _frames(1)
 	print("")

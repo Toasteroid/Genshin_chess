@@ -47,6 +47,14 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-04（教学三：AP=1 主武器射击判定）
+
+- 根因：tutorial_3 之前等待 moved(max_ap=1) 再等 targets_remaining=3；如果角色在章节目标出现前已经用 AP 移动，或当前正好 AP=1 后直接射击，就没有新的 moved 事件，任务卡住；
+- 条件改为「开火前 AP=1 + 主武器 + 靶子剩 3」：新增 weapon_fired 的可选 ap 快照条件；
+- StoryWorldAdapter 在 on_shot_fired 时记录开火前 AP；tutorial_3 数据改为 weapon_fired main ap=1 + targets_remaining 3；
+- 扩展 test_story_runner（AP=2 不触发 / AP=1 触发）与 test_story_tutorial_flow（真实点击靶子，断言记录 ap=1、靶子剩3、任务推进）；
+- 全量 **148 套件 / 5,924 断言 / 0 失败 / 31.1s**；10 局对拍 61/61。
+
 ## 2026-12-04（靶场预览探身 UI 同源）
 
 - 根因：3v3 单位攻击预览走 BattleBoardPresenter.preview_for_selection → aim_line_origin → set_peek_arrow；靶场第一次瞄准走 BattleTargetIntents.interact_target，直接 set_aim_line(raw 站位) 且不画探身箭头；
@@ -513,7 +521,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **148 套件 / 5,918 断言 / 0 失败 / ~30.0s** |
+| Godot 全量（并行） | **148 套件 / 5,924 断言 / 0 失败 / ~31.1s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |

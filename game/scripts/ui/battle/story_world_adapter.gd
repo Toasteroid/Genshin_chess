@@ -14,6 +14,8 @@ var wave_director: WaveDirector = null
 var _flags: Dictionary = {}
 var _interacts: Dictionary = {}
 var _weapons: Dictionary = {}
+## "unit|slot" -> 该次开火前的 AP 快照（用于「AP=1 时开火」这种条件）
+var _weapon_ap: Dictionary = {}
 ## "unit|slot" -> true：点选单位后按过主/副武器开火按钮（进入目标选择）
 var _aims: Dictionary = {}
 var _moved: Dictionary = {}
@@ -42,6 +44,7 @@ func reset_chapter() -> void:
 	_flags.clear()
 	_interacts.clear()
 	_weapons.clear()
+	_weapon_ap.clear()
 	_aims.clear()
 	_moved.clear()
 	_reloaded.clear()
@@ -55,7 +58,11 @@ func note_interact(unit_id: int, target: String, key: String = "F") -> void:
 
 
 func note_weapon_fired(unit_id: int, slot: String) -> void:
-	_weapons["%d|%s" % [unit_id, slot]] = true
+	var key: String = "%d|%s" % [unit_id, slot]
+	_weapons[key] = true
+	# on_shot_fired 在行动推进前调用：此刻的 AP 就是开火前 AP。
+	var unit: UnitState = _unit(unit_id)
+	_weapon_ap[key] = unit.get_ap() if unit != null else -1
 
 
 func note_aim_armed(unit_id: int, slot: String) -> void:
@@ -130,6 +137,10 @@ func ap_spent(unit_id: int) -> int:
 
 func weapon_fired(unit_id: int, slot: String) -> bool:
 	return bool(_weapons.get("%d|%s" % [unit_id, slot], false))
+
+
+func weapon_fired_ap(unit_id: int, slot: String) -> int:
+	return int(_weapon_ap.get("%d|%s" % [unit_id, slot], -1))
 
 
 func aim_armed(unit_id: int, slot: String) -> bool:

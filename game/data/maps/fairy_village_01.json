@@ -39679,9 +39679,10 @@
           },
           {
             "wait": {
-              "type": "moved",
+              "type": "weapon_fired",
               "unit": 1,
-              "max_ap": 1
+              "slot": "main",
+              "ap": 1
             }
           },
           {

@@ -198,7 +198,14 @@ func _wait_satisfied() -> bool:
 		"flag":
 			return world.flag(str(_waiting.get("name", "")))
 		"weapon_fired":
-			return world.weapon_fired(int(_waiting.get("unit", 0)), str(_waiting.get("slot", "main")))
+			var unit_id: int = int(_waiting.get("unit", 0))
+			var slot: String = str(_waiting.get("slot", "main"))
+			if not world.weapon_fired(unit_id, slot):
+				return false
+			# 可选条件：开火前 AP（例如教学「AP=1 时主武器射击」）。
+			if _waiting.has("ap"):
+				return world.weapon_fired_ap(unit_id, slot) == int(_waiting.get("ap", -1))
+			return true
 		"aim_armed":
 			return world.aim_armed(int(_waiting.get("unit", 0)), str(_waiting.get("slot", "main")))
 		"ap_spent_at_least":
