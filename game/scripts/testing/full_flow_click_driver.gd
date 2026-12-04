@@ -44,7 +44,6 @@ func _run() -> void:
 	_log("START flow=%s" % str(flow.get("id", "unnamed")))
 	while running and index < steps.size():
 		var step: Dictionary = steps[index]
-		var action: String = str(step.get("action", ""))
 		_set_status("步骤 %d/%d：%s" % [index + 1, steps.size(), _describe(step)], false)
 		await _frames(2)
 		var ok: bool = await _execute(step)
@@ -284,6 +283,7 @@ func _wait_condition(step: Dictionary) -> bool:
 	return false
 
 
+## 驱动脚本：保持解析缓存干净。
 func _check_condition(step: Dictionary) -> bool:
 	match str(step.get("condition", "")):
 		"objective_contains":
@@ -353,12 +353,12 @@ func _click_at(screen_pos: Vector2) -> void:
 
 func _press_key(keycode: int) -> void:
 	var down: InputEventKey = InputEventKey.new()
-	down.keycode = keycode
+	down.keycode = keycode as Key
 	down.pressed = true
 	Input.parse_input_event(down)
 	await _frames(1)
 	var up: InputEventKey = InputEventKey.new()
-	up.keycode = keycode
+	up.keycode = keycode as Key
 	up.pressed = false
 	Input.parse_input_event(up)
 	await _frames(1)
