@@ -132,6 +132,17 @@
       "limit": 80
     },
     {
+      "action": "follow_unit",
+      "leader": 2,
+      "follower": 1,
+      "target": [
+        31,
+        78
+      ],
+      "max_gap": 4,
+      "timeout": 45
+    },
+    {
       "action": "wait_objective",
       "contains": "先移动不超过",
       "timeout": 20

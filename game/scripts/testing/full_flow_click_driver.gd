@@ -100,6 +100,8 @@ func _execute(step: Dictionary) -> bool:
 			await _click_control(slot)
 			await _frames(2)
 			return true
+		"follow_unit":
+			return await _follow_unit(step)
 		"click_nearest_target":
 			var target_cell: Vector2i = _nearest_target()
 			if target_cell == BoardInteraction.OUT_OF_BOUNDS:
@@ -141,6 +143,93 @@ func _advance_dialogue(limit: int) -> bool:
 		return false
 	_log("对话推进完成（%d 次点击）" % guard)
 	return true
+
+
+## 跟着带路 NPC 走：玩家不瞬移；只把“下一步落点”转换成真实棋盘点击。
+## 直到 leader 到达目标格并稳定一段时间，且玩家仍在 max_gap 内。
+func _follow_unit(step: Dictionary) -> bool:
+	var leader_id: int = int(step.get("leader", 2))
+	var follower_id: int = int(step.get("follower", flow.get("actor_id", 1)))
+	var target_cell: Vector2i = _cell(step.get("target", [31, 78]))
+	var max_gap: int = int(step.get("max_gap", 4))
+	var timeout: float = float(step.get("timeout", 45.0))
+	var until: int = Time.get_ticks_msec() + int(timeout * 1000.0)
+	var stable: int = 0
+	while running and Time.get_ticks_msec() < until:
+		var leader_cell: Vector2i = _actor_cell(leader_id)
+		var follower_cell: Vector2i = _actor_cell(follower_id)
+		if leader_cell == target_cell:
+			stable += 1
+			if stable >= 30 and BoardMetrics.chebyshev(leader_cell, follower_cell) <= max_gap:
+				_log("跟随完成：leader=%s follower=%s" % [str(leader_cell), str(follower_cell)])
+				return true
+		else:
+			stable = 0
+		if battle.story_view != null and battle.story_view.is_busy():
+			await _click_story()
+			await _frames(2)
+			continue
+		if BoardMetrics.chebyshev(leader_cell, follower_cell) > max_gap:
+			var follower: UnitState = _actor(follower_id)
+			if follower != null and follower.get_ap() <= 0:
+				await _click_skill_id("end_turn")
+				await _frames(8)
+				continue
+			var dest: Vector2i = _follow_step_toward(leader_cell, follower_cell)
+			if dest != BoardInteraction.OUT_OF_BOUNDS:
+				await _click_world(dest)
+				await _frames(8)
+				continue
+		await _frames(2)
+	_log("跟随超时：leader=%s follower=%s target=%s" % [
+		str(_actor_cell(leader_id)), str(_actor_cell(follower_id)), str(target_cell)])
+	return false
+
+
+## 只走「离 leader 更近的相邻一格」。一格一步，避免把整条远路径塞给一次点击。
+func _follow_step_toward(leader_cell: Vector2i, follower_cell: Vector2i) -> Vector2i:
+	var best: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	var best_d: int = BoardMetrics.chebyshev(follower_cell, leader_cell)
+	for dir: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+		var cell: Vector2i = follower_cell + dir
+		if not battle.grid.is_inside(cell) or not battle.grid.is_terrain_walkable(cell):
+			continue
+		if battle.grid.get_occupant(cell) >= 0:
+			continue
+		var d: int = BoardMetrics.chebyshev(cell, leader_cell)
+		if d < best_d:
+			best_d = d
+			best = cell
+	return best
+
+
+func _click_skill_id(id_text: String) -> void:
+	var slot: Control = _skill_slot(id_text)
+	if slot != null and slot.visible:
+		await _click_control(slot)
+		await _frames(3)
+
+
+func _follow_destination(leader_cell: Vector2i, follower_cell: Vector2i) -> Vector2i:
+	var best: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	var best_d: int = 1 << 30
+	for radius: int in range(1, 5):
+		for dy: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				if maxi(absi(dx), absi(dy)) != radius:
+					continue
+				var cell: Vector2i = leader_cell + Vector2i(dx, dy)
+				if not battle.grid.is_inside(cell):
+					continue
+				if not battle.grid.is_terrain_walkable(cell) or battle.grid.get_occupant(cell) >= 0:
+					continue
+				var d: int = BoardMetrics.chebyshev(cell, follower_cell)
+				if d < best_d:
+					best_d = d
+					best = cell
+		if best != BoardInteraction.OUT_OF_BOUNDS:
+			return best
+	return best
 
 
 func _move_to(cell: Vector2i, timeout: float) -> bool:
