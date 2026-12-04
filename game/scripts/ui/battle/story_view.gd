@@ -8,6 +8,8 @@ extends Control
 signal busy_changed(busy: bool)
 signal advance_requested()
 signal skip_requested()
+## 目标提示的「完成」按钮：由玩家确认自己已完成主观目标（例如找到合适掩体）。
+signal objective_completed
 ## 对话期间非左键的鼠标事件（右键拖动/滚轮）：转给相机，不影响对话推进
 signal camera_input(event: InputEvent)
 
@@ -36,8 +38,10 @@ var _avatar: TextureRect = null
 ## 头像框里的圆形头像（没有对应角色的图时留空）
 var _portrait: TextureRect = null
 var _skip: Button = null
+var _objective_backdrop: ColorRect = null
 var _objective_panel: TextureRect = null
 var _objective: Label = null
+var _objective_done: Button = null
 var _busy: bool = false
 
 
@@ -152,6 +156,21 @@ func _build_chat() -> void:
 
 
 func _build_objective() -> void:
+	# 先铺不透明底板：hints.png 自身带透明像素，只调 modulate 挡不住“透出地图”。
+	_objective_backdrop = ColorRect.new()
+	_objective_backdrop.name = "ObjectiveBackdrop"
+	_objective_backdrop.color = Color(0.035, 0.065, 0.105, 0.96)
+	_objective_backdrop.anchor_left = 1.0
+	_objective_backdrop.anchor_top = 0.0
+	_objective_backdrop.anchor_right = 1.0
+	_objective_backdrop.anchor_bottom = 0.0
+	_objective_backdrop.offset_left = -276.0
+	_objective_backdrop.offset_right = -24.0
+	_objective_backdrop.offset_top = 196.0
+	_objective_backdrop.offset_bottom = 292.0
+	_objective_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_objective_backdrop)
+
 	_objective_panel = TextureRect.new()
 	_objective_panel.name = "ObjectivePanel"
 	_objective_panel.texture = load(HINTS_TEXTURE) as Texture2D
@@ -161,28 +180,44 @@ func _build_objective() -> void:
 	_objective_panel.anchor_top = 0.0
 	_objective_panel.anchor_right = 1.0
 	_objective_panel.anchor_bottom = 0.0
-	_objective_panel.offset_left = -360.0
+	# 与上方波次条同宽（-276..-24 = 252px），并在它正下方。
+	_objective_panel.offset_left = -276.0
 	_objective_panel.offset_right = -24.0
-	# 波次条在 y126–186；目标条放到它下方，右边缘对齐 -24
 	_objective_panel.offset_top = 196.0
-	_objective_panel.offset_bottom = 336.0
-	_objective_panel.modulate = Color(1, 1, 1, 0.92)
-	_objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_panel.offset_bottom = 292.0
+	_objective_panel.modulate = Color(1, 1, 1, 1.0)
+	_objective_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_objective_panel)
 
 	_objective = Label.new()
 	_objective.name = "Objective"
 	_objective.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_objective.offset_left = 18.0
-	_objective.offset_right = -18.0
-	_objective.offset_top = 16.0
-	_objective.offset_bottom = -16.0
+	_objective.offset_left = 14.0
+	_objective.offset_right = -14.0
+	_objective.offset_top = 8.0
+	_objective.offset_bottom = -38.0
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_objective.add_theme_font_size_override("font_size", 20)
+	_objective.add_theme_font_size_override("font_size", 18)
 	_objective.add_theme_color_override("font_color", Color(0.98, 0.9, 0.7))
+	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objective_panel.add_child(_objective)
+
+	_objective_done = Button.new()
+	_objective_done.name = "ObjectiveDone"
+	_objective_done.text = "完成"
+	_objective_done.anchor_left = 1.0
+	_objective_done.anchor_top = 1.0
+	_objective_done.anchor_right = 1.0
+	_objective_done.anchor_bottom = 1.0
+	_objective_done.offset_left = -72.0
+	_objective_done.offset_top = -34.0
+	_objective_done.offset_right = -10.0
+	_objective_done.offset_bottom = -8.0
+	_objective_done.focus_mode = Control.FOCUS_NONE
+	_objective_done.pressed.connect(_on_objective_done_pressed)
+	_objective_panel.add_child(_objective_done)
 
 
 func _build_skip() -> void:
@@ -260,11 +295,25 @@ func has_background() -> bool:
 
 func show_objective(text: String) -> void:
 	_objective.text = text
-	_objective_panel.visible = not text.is_empty()
+	var visible_now: bool = not text.is_empty()
+	_objective_backdrop.visible = visible_now
+	_objective_panel.visible = visible_now
+	_objective_done.visible = visible_now
 
 
 func hide_objective() -> void:
+	_objective_backdrop.visible = false
 	_objective_panel.visible = false
+	_objective_done.visible = false
+
+
+func objective_done_button() -> Button:
+	return _objective_done
+
+
+func _on_objective_done_pressed() -> void:
+	hide_objective()
+	objective_completed.emit()
 
 
 func show_background(path: String) -> void:

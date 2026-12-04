@@ -1,5 +1,7 @@
 class_name BattleHud
 extends RefCounted
+
+signal cover_toggle_pressed
 ## 表现层：把 BattleHUD 的四个边栏建起来、并按当前局面刷新。
 ##
 ## 为什么单独一个模块（TECH-01）：这些代码**与具体地图/关卡无关**，任何一张新地图都原样复用；
@@ -40,6 +42,7 @@ var character_skill_toggle: Button = null
 var _character_skill_open: bool = false
 var wave_bar: BattleWaveBar = null
 var undo_button: BattleUndoButton = null
+var cover_button: Button = null
 var fx: BattleFx = null
 ## 右侧信息栏的显示开关（大地图正式副本 5.2：默认隐藏，右侧贴边 INFO 三角按钮切换）
 var info_toggle: Button = null
@@ -117,6 +120,8 @@ func set_skill_bar_visible(visible: bool) -> void:
 		character_skill_toggle.visible = visible
 	if character_skill_host != null:
 		character_skill_host.visible = visible and _character_skill_open
+	if cover_button != null:
+		cover_button.visible = visible
 
 
 func _build_wave_bar() -> void:
@@ -345,6 +350,33 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	if on_undo_pressed.is_valid():
 		undo_button.undo_pressed.connect(on_undo_pressed)
 	skill_bar.add_child(undo_button)
+	cover_button = Button.new()
+	cover_button.name = "CoverToggle"
+	cover_button.text = "掩体边界"
+	cover_button.toggle_mode = true
+	cover_button.focus_mode = Control.FOCUS_NONE
+	cover_button.tooltip_text = "开/关掩体边界：橙色虚线=半掩体，橙色实线=全掩体"
+	cover_button.anchor_left = 1.0
+	cover_button.anchor_top = 0.0
+	cover_button.anchor_right = 1.0
+	cover_button.anchor_bottom = 0.0
+	cover_button.offset_left = -174.0
+	cover_button.offset_top = 34.0
+	cover_button.offset_right = -18.0
+	cover_button.offset_bottom = 70.0
+	cover_button.add_theme_font_size_override("font_size", 14)
+	cover_button.pressed.connect(_on_cover_toggle_pressed)
+	skill_panel.add_child(cover_button)
+
+
+func _on_cover_toggle_pressed() -> void:
+	cover_toggle_pressed.emit()
+
+
+func set_cover_checked(value: bool) -> void:
+	if cover_button != null:
+		cover_button.button_pressed = value
+		cover_button.text = "掩体边界：开" if value else "掩体边界"
 
 
 # ---------------------------------------------------------------- 刷新

@@ -1033,6 +1033,8 @@ func _set_hud(text: String) -> void: hud.set_hud(text)
 ## 所以这些引用**仍然公开在场景上**（单一来源仍是 hud 对象，这里只是别名）。
 func _adopt_hud() -> void:
 	hud.board_view = board_view
+	if hud.cover_button != null:
+		hud.cover_toggle_pressed.connect(_toggle_cover_overlay)
 	hero_portrait = hud.hero_portrait
 	vitals_bars = hud.vitals_bars
 	top_bar = hud.top_bar
@@ -1042,6 +1044,29 @@ func _adopt_hud() -> void:
 	skill_bar = hud.skill_bar
 	undo_button = hud.undo_button
 	fx = hud.fx
+
+
+## 开/关掩体边界：数据只在打开时从 GridState 现读，显示层不改变逻辑状态。
+func _toggle_cover_overlay() -> void:
+	if board_view == null or grid == null:
+		return
+	var next: bool = not board_view.is_cover_visible()
+	if next:
+		var half: Array[Vector2i] = []
+		var full: Array[Vector2i] = []
+		var size: Vector2i = grid.get_grid_size()
+		for y: int in size.y:
+			for x: int in size.x:
+				var cell: Vector2i = Vector2i(x, y)
+				var kind: int = grid.get_cell_kind(cell)
+				if kind == CellKind.Type.PASSABLE_COVER:
+					half.append(cell)
+				elif kind == CellKind.Type.IMPASSABLE_COVER:
+					full.append(cell)
+		board_view.set_cover_cells(half, full)
+	board_view.set_cover_visible(next)
+	if hud != null:
+		hud.set_cover_checked(next)
 
 
 func _bind(label: String, path: NodePath, missing: Array[String]) -> Node:
