@@ -309,3 +309,193 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
 - [ ] 我新增/修改的每个 return 分支：它代表失败吗？如果代表失败，有日志吗？
 - [ ] 玩家点得到的地方：拒绝时有 HUD 文案吗？
 - [ ] 测试里有一条断言能抓住「这个失败被静默吞掉」吗？
+
+---
+
+## 12. 内容工业化与单一战斗真相（最高规则）
+
+> **本章与第 0 章同等最高优先级，优先于其它实现偏好。**
+> 目标：新增地图、角色、敌人、NPC 时，默认只增加数据与资产；新增机制才增加公用模块。
+> 任何违反本章的改动，都不得进入主干。
+
+### 12.1 总原则：规则公用，内容私用
+
+```text
+规则 / 流程 / 协议 / 渲染运行时  → 公用模块
+数值 / 布局 / 美术 / 台词 / 配置  → 私用内容
+```
+
+必须遵守：
+
+1. **公用模块不依赖地图、角色、测试场景。**
+2. **地图、角色、NPC、敌人不拥有自己的战斗代码。**
+3. **场景是装配器，不是规则实现。**
+4. **地图差异只能是数据差异；角色差异只能是数据/资产差异。**
+5. **出现新机制时，新增公用模块并在内容里配置启用，不得在场景里写 if map_id / if unit_id。**
+
+### 12.2 地图的分层与边界
+
+一张地图由以下部分组成：
+
+| 部分 | 公用运行时 | 地图私用内容 |
+|---|---|---|
+| 地图几何 | MapData / MapLoader / TileMapBoardBuilder / MapView | 地形、墙体、家具、门、调色板、装饰 |
+| 导航与占用 | GridState / BattlePathfinder / LoS / 掩体 | 地图只提供格子类型与摆放数据 |
+| 遭遇 | BattleScenario / WaveDirector / TargetState / BattleSession | 出生点、波次、敌人组合、靶子、目标点、胜负条件 |
+| 剧本 | StoryRunner / StoryActionPort / StoryView / 动作注册表 | 本图对话、旁白、镜头、触发器、章节 |
+| 演出 | CameraController / BattleHud / MapView | 背景、BGM、环境色、光照、边界、天气 |
+| 元数据 | CampaignProgress / LevelSelect / BattleRequest | id、名称、章节、rank、解锁条件 |
+
+**地图私用代码必须趋近于 0。** 新地图默认只写数据：
+
+- 地图 JSON / 关卡 JSON；
+- 遭遇配置；
+- 剧本配置；
+- 主题与资产引用；
+- 校验器配置。
+
+新地图不得新增：
+
+- 第二个战斗 Scene；
+- 第二个战斗入口；
+- 地图专属命中/伤害/LoS 代码；
+- 地图专属 HUD 或输入规则；
+- 生产代码对测试场景的默认回退。
+
+### 12.3 单位的分层与边界（角色 / NPC / 敌人）
+
+角色、NPC、敌人使用同一套单位和战斗运行时，只是数据/策略不同。
+
+| 部分 | 公用模块 | 单位私用内容 |
+|---|---|---|
+| 身份 | UnitDefinition / UnitState / 阵营注册 | 名字、头像、定位、阵营 |
+| 属性 | AttributeSet / Hediff | HP / SHOOT / STRIKE / DEF / ARMOR / WILL / MOTIVE |
+| 装备 | WeaponState / WeaponDefinition / EquipmentRegistry | 主副武器、护甲、小道具默认配置 |
+| 技能 | CharacterSkill / SkillCatalog / Action 注册表 | 技能 ID、CD、AP、段数、参数、描述 |
+| 被动 | PassiveSkills / Hediff / 触发器 | 拥有哪些被动 |
+| AI/行为 | AiDriver / AiBrain / AiWeights / 行为策略 | AI profile、权重、波次行为 |
+| 表现 | UnitView / PawnSprite / SkillEffectLayer | 小人、立绘、头像、动画、特效资源 |
+| 叙事 | StoryRunner / 气泡 / 触发器 | 台词、语音、剧情绑定 |
+| 状态 | UnitState（唯一所有者） | 当前 HP/AP/位置/Hediff |
+
+**NPC 不是第二套系统。** NPC = 单位运行时 + turn_policy=scripted_idle + 交互/对话配置。
+
+**敌人不是第二套系统。** 敌人 = 单位运行时 + AiProfile + 遭遇 spawn/wave 配置。
+
+禁止：
+
+- EnemyAttackAction / NpcCombatAction / BossDamageFormula；
+- 在角色脚本里写伤害/命中；
+- 每个角色一个战斗入口；
+- 用地图脚本直接改单位私有字段。
+
+### 12.4 战斗必须只有一个真相入口
+
+所有战斗行为统一走：
+
+```text
+BattleAction（薄适配器）
+    ↓
+CombatFireService
+    ↓
+CombatTarget（UnitState / TargetState）
+    ↓
+AttackResolver（射程 / LoS / 探身 / 掩体 / 命中 / 闪避 / 伤害）
+```
+
+规则：
+
+- 单位、靶子、可破坏物都经 CombatTarget；
+- 靶子必中是 TargetProfile 的数据策略，不是另一条命中链；
+- UI 不计算命中/闪避/伤害/LoS；
+- UI 只发意图，调用动作层统一 validate/step；
+- AI 预判和真实开火共用 AttackResolver；
+- 地图只提供 GridState，不提供战斗规则。
+
+任何新增开火入口、第二条命中链、UI 内战斗公式，都是 **P0 违例**。
+
+### 12.5 工业化内容管线
+
+新增内容的标准流程：
+
+```text
+内容数据（地图 / 遭遇 / 单位 / 技能 / AI / 剧本）
+        ↓
+Content Validator（Schema、ID、引用、资源）
+        ↓
+ContentRegistry / ScenarioBuilder
+        ↓
+BattleRuntime（战斗 / 回合 / 事件 / AI / 表现）
+```
+
+必须满足：
+
+1. 数据有 schema/版本；
+2. ID 全局稳定，引用可校验；
+3. 地图只声明内容，不写规则；
+4. 角色/敌人/NPC 只声明数据，不写战斗；
+5. 新机制通过公用模块 + 注册表接入；
+6. 所有内容有回退/拒绝路径，禁止静默失败；
+7. 生产场景不默认测试资产；
+8. 新增内容有对应测试：schema、装配、行为、UI（能点击就实际点击）、对拍。
+
+### 12.6 新增内容检查清单
+
+新增地图：
+
+- [ ] 只新增地图/遭遇/剧本/主题数据，没有新增战斗代码；
+- [ ] 没有 if map_id 分支；
+- [ ] 生产场景不依赖测试场景；
+- [ ] 地图通过 schema 校验；
+- [ ] 战斗行为与公用核心对拍通过；
+- [ ] 大地图/3v3 parity 通过。
+
+新增角色：
+
+- [ ] 只新增 UnitDefinition / 技能数据 / 资产；
+- [ ] 没有角色专属战斗入口；
+- [ ] 新技能机制注册为公用 Action/Formula；
+- [ ] 角色技能 UI 实际点击通过；
+- [ ] 战斗/AI/对拍通过。
+
+新增敌人 / NPC：
+
+- [ ] 复用 UnitState / UnitView / CombatTarget；
+- [ ] 敌人只新增 AiProfile / 遭遇配置；
+- [ ] NPC 只新增 turn_policy / 交互 / 对话配置；
+- [ ] 没有敌人/NPC 专属伤害/命中代码；
+- [ ] AI/交互/战斗回归通过。
+
+### 12.7 违例处理
+
+发现违例时：
+
+1. 记录文件、行号、规则编号；
+2. 判断 P0/P1/P2；
+3. P0 必须在恢复功能开发前修复；
+4. P0 必须有先红后绿的回归测试；
+5. 修复后重跑全量、3v3 对拍、地图 parity；
+6. 更新审计文档。
+
+**P0 典型违例：**
+
+- UI 里写命中/伤害/LoS；
+- 生产场景默认测试场景；
+- 新增第二个开火入口；
+- 跳过战斗规则的动作；
+- 规则上下文缺失时静默放行。
+
+### 12.8 完成定义（内容维度）
+
+一个内容功能完成，必须同时满足：
+
+1. 规则在公用模块，内容只声明数据；
+2. 没有新增第二真相入口；
+3. 有 schema/装配测试；
+4. 有真实入口测试（能点击则实际点击）；
+5. 有回归/对拍；
+6. 全量绿；
+7. 文档、ID、资源引用同步。
+
+> **一句话：地图是内容，角色是内容，NPC/敌人是内容；战斗是公用的。**
+
