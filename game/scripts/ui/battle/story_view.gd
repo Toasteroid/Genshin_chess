@@ -14,7 +14,7 @@ signal objective_completed
 signal camera_input(event: InputEvent)
 
 const CHAT_TEXTURE: String = "res://assets/ui/button/chat_frame.png"
-const HINTS_TEXTURE: String = "res://assets/ui/button/hints.png"
+
 const AVATAR_TEXTURE: String = "res://assets/ui/button/avatar_frame_inscene.png"
 const CHAT_HEIGHT_RATIO: float = 0.2
 ## 目标提示：宽度与波次条对齐；高度按文字行数动态增长，不写死。
@@ -47,7 +47,7 @@ var _avatar: TextureRect = null
 ## 头像框里的圆形头像（没有对应角色的图时留空）
 var _portrait: TextureRect = null
 var _skip: Button = null
-var _objective_panel: TextureRect = null
+var _objective_panel: Panel = null
 var _objective: Label = null
 var _objective_done: Button = null
 var _busy: bool = false
@@ -164,18 +164,18 @@ func _build_chat() -> void:
 
 
 func _build_objective() -> void:
-	_objective_panel = TextureRect.new()
+	# 用真正的圆角面板，而不是把 hints.png 的装饰线拉长：
+	# 面板主体随内容动态变化，按钮自然被包在蓝色边框里面。
+	_objective_panel = Panel.new()
 	_objective_panel.name = "ObjectivePanel"
-	# hints.png 是 400×400 的整图：蓝框在 y160..236，下面还有一圈柔光。
-	# 只裁蓝框本体（不含柔光），拉伸后蓝框才真正铺满目标框；按钮也落在框内。
-	var hints: Texture2D = load(HINTS_TEXTURE) as Texture2D
-	if hints != null:
-		var atlas: AtlasTexture = AtlasTexture.new()
-		atlas.atlas = hints
-		atlas.region = Rect2(44.0, 160.0, 310.0, 76.0)
-		_objective_panel.texture = atlas
-	_objective_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_objective_panel.stretch_mode = TextureRect.STRETCH_SCALE
+	var panel_style: StyleBoxFlat = StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035, 0.09, 0.16, 0.93)
+	panel_style.border_color = Color(0.30, 0.66, 0.98, 0.98)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(14)
+	panel_style.shadow_color = Color(0.12, 0.42, 0.86, 0.20)
+	panel_style.shadow_size = 8
+	_objective_panel.add_theme_stylebox_override("panel", panel_style)
 	_objective_panel.anchor_left = 1.0
 	_objective_panel.anchor_top = 0.0
 	_objective_panel.anchor_right = 1.0
