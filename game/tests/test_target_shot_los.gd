@@ -26,6 +26,12 @@ func _initialize() -> void:
 	var selection: SelectionState = SelectionState.new()
 	selection.pick_unit(actor)
 	var target_cell: Vector2i = Vector2i(6, 2)
+	# 贴身后全身掩体：必须走探身判定，而不是 raw 直线 LoS。
+	scenario.grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.IMPASSABLE_COVER)
+	var peek_plan: Dictionary = TargetShotIntent.plan(session, scenario, selection, target_cell, [], false)
+	_check("贴身后全身掩体可以探身射击（%s）" % str(peek_plan.get("reason", "")),
+		bool(peek_plan["ok"]))
+	scenario.grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.OPEN)
 	var clear_main: Dictionary = TargetShotIntent.plan(session, scenario, selection, target_cell, [], false)
 	_check("无遮挡可规划主武器", bool(clear_main["ok"]))
 	var clear_action: TargetShotAction = clear_main["action"] as TargetShotAction

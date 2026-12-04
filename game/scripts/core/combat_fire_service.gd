@@ -49,9 +49,22 @@ static func validate_prop(
 		return "no_ammo"
 	if not cell_kind_of.is_valid() or attacker_cell.x < 0:
 		return "no_los_context"
-	if not CombatTargeting.can_be_targeted(attacker_cell, cell, cell_kind_of):
+	if weapon == null:
+		return "no_weapon"
+	var target: CombatTarget = CombatTargetClass.for_training_target(targets, cell)
+	if target.profile.is_empty():
+		return "no_target_profile"
+	if _balance == null:
+		_balance = CombatBalance.load_from()
+	# 与单位开火同一套 AttackResolver._prepare：探身、LoS、射程、掩体全在同一链里。
+	# 这里以前直接 can_be_targeted(raw attacker_cell, cell)，所以大地图靶场不会探身，
+	# 和 3v3 的单位开火不一致（用户 2026-12-04 报）。
+	var preview: AttackResolver.VolleyPreview = AttackResolver.preview_target(
+		attacker, target, weapon, attacker_cell, cell, false, cell_kind_of, _balance)
+	var reason: String = preview.reject_reason
+	if reason == "no_line_of_sight":
 		return "没有视线"
-	return ""
+	return reason
 
 
 ## 真正结算可破坏物开火。返回 {ok, reason, fired, destroyed_now}。

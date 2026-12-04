@@ -287,8 +287,26 @@ static func preview_volley(
 	cell_kind_of: Callable,
 	balance: CombatBalance
 ) -> VolleyPreview:
-	var chain: VolleyChain = _prepare(
+	return preview_target(
 		attacker, CombatTargetClass.for_unit(defender), weapon,
+		attacker_cell, defender_cell, defender_is_exposed,
+		cell_kind_of, balance)
+
+
+## 与 preview_volley 同一条 _prepare 链路，但目标是 CombatTarget（靶子/可破坏物）。
+## 靶场和单位开火必须共用探身、LoS、射程、掩体与命中链，不能用另一条 raw LoS 校验。
+static func preview_target(
+	attacker: UnitState,
+	defender: CombatTarget,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	defender_is_exposed: bool,
+	cell_kind_of: Callable,
+	balance: CombatBalance
+) -> VolleyPreview:
+	var chain: VolleyChain = _prepare(
+		attacker, defender, weapon,
 		attacker_cell, defender_cell, defender_is_exposed,
 		cell_kind_of, balance
 	)

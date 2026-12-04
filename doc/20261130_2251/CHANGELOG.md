@@ -47,6 +47,14 @@
 - 掩体边界现在与真实树根同一格；test_map_view 30 项、test_map_import 36 项通过；
 - 全量 **142 套件 / 5,858 断言 / 0 失败 / 25.7s**；10 局对拍 61/61。
 
+## 2026-12-04（靶场/单位开火统一探身链）
+
+- 根因：CombatFireService.validate_prop 直接对 raw attacker_cell 调 can_be_targeted，绕开 AttackResolver._prepare 的探身/LoS/射程链；3v3 单位开火正常，大地图靶场被误判；
+- 新增 AttackResolver.preview_target，让 CombatTarget 也走同一条 _prepare；靶场 validate/resolve 与单位、AI、监视共用一套规则；
+- 贴身后全身掩体现在可探身射击；隔墙且无可探身位置仍拒绝；
+- test_target_shot_los 增加探身合法断言；
+- 全量 **144 套件 / 5,877 断言 / 0 失败 / 30.6s**；10 局对拍 61/61。
+
 ## 2026-12-04（非法开火：先校验、后动画 + 顶部提醒）
 
 - 根因：靶场 try_target_shot 先播放准星/弹道，再调用 TargetShotIntent.plan 校验；动作层拒绝时动画已播完；
@@ -488,7 +496,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **144 套件 / 5,876 断言 / 0 失败 / ~30.3s** |
+| Godot 全量（并行） | **144 套件 / 5,877 断言 / 0 失败 / ~30.6s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |
