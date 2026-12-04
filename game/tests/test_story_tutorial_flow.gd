@@ -130,6 +130,30 @@ func _run() -> void:
 	await _drain_dialogue(scene, 80)
 	_check("教学二射击条件已推进，不再卡在目标文本（%s）" % scene.story_view.objective_text(),
 		not scene.story_view.objective_text().contains("移动不超过 1 AP"))
+	_check("教学二进入第二靶目标（%s）" % scene.story_view.objective_text(),
+		scene.story_view.objective_text().contains("再打掉一个"))
+
+	# 第二个靶：同样真实点击一次，目标计数应是 4 -> 3 -> 2。
+	await _ensure_alyosha_turn(scene)
+	await _select_alyosha(scene)
+	var target_cell4: Vector2i = scene.scenario.targets.cells()[0]
+	var actor4: UnitState = scene.session.current_unit()
+	var near4: Vector2i = target_cell4 + Vector2i(-3, 0)
+	for y: int in range(target_cell4.y - 1, target_cell4.y + 2):
+		for x: int in range(near4.x - 1, target_cell4.x + 1):
+			var c4: Vector2i = Vector2i(x, y)
+			if scene.grid.is_inside(c4):
+				scene.grid.set_cell_kind(c4, CellKind.Type.OPEN)
+				scene.grid.clear_prop(c4)
+	scene.grid.place_unit(actor4.unit_id, near4)
+	scene.selection.pick_unit(actor4)
+	actor4.set_ap(1)
+	scene.intents.on_click(target_cell4)
+	await _frames(2)
+	scene.intents.on_click(target_cell4)
+	await _frames(10)
+	_check("教学二第二发后靶子剩 2（剩 %d）" % scene.scenario.targets.remaining(),
+		scene.scenario.targets.remaining() == 2)
 
 	scene.queue_free()
 	await _frames(1)

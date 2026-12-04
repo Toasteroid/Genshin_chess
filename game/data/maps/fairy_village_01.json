@@ -39704,7 +39704,7 @@
           {
             "wait": {
               "type": "targets_remaining",
-              "count": 1
+              "count": 2
             }
           },
           {
@@ -39759,8 +39759,29 @@
           {
             "wait": {
               "type": "targets_remaining",
-              "count": 0
+              "count": 1
             }
+          },
+          {
+            "op": "remove_targets",
+            "cells": [
+              [
+                28,
+                72
+              ],
+              [
+                32,
+                75
+              ],
+              [
+                29,
+                79
+              ],
+              [
+                34,
+                82
+              ]
+            ]
           },
           {
             "op": "narrate",

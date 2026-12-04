@@ -62,7 +62,8 @@ func _initialize() -> void:
 	_check("教学三含「然后，打！」", _has_text(t3, "say", "然后，打！"))
 	_check("教学三含「好。打」", _has_text(t3, "say", "好。打"))
 	_check("教学三按 AP=1 主武器开火的等待", _has_wait_ap(t3, "weapon_fired", 1, "main"))
-	_check("教学三剩 1 个靶子的等待", _has_wait_count(t3, "targets_remaining", 1))
+	_check("教学三第二目标后剩 2 个靶子的等待", _has_wait_count(t3, "targets_remaining", 2))
+	_check("教学三最后一发后剩 1 个靶子的等待", _has_wait_count(t3, "targets_remaining", 1))
 
 	# wave 3 去重（wave 2 仍保留）
 	_check("wave_2 保留「快跑」", _has_text(w2, "say", "快跑！这玩意可不能硬扛"))
