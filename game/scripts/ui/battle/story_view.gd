@@ -23,8 +23,8 @@ const OBJECTIVE_TOP: float = 196.0
 const OBJECTIVE_PAD_X: float = 14.0
 const OBJECTIVE_PAD_TOP: float = 14.0
 const OBJECTIVE_GAP: float = 8.0
-const OBJECTIVE_BUTTON_H: float = 26.0
-const OBJECTIVE_BUTTON_BOTTOM: float = 8.0
+const OBJECTIVE_BUTTON_H: float = 30.0
+const OBJECTIVE_BUTTON_BOTTOM: float = 14.0
 const OBJECTIVE_FONT_SIZE: int = 18
 ## 烘培后的圆形头像（tools/bake_story_art.py 生成）
 const CIRCLE_AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
@@ -211,13 +211,35 @@ func _build_objective() -> void:
 	_objective_done.anchor_top = 1.0
 	_objective_done.anchor_right = 1.0
 	_objective_done.anchor_bottom = 1.0
-	_objective_done.offset_left = -72.0
-	_objective_done.offset_top = -34.0
-	_objective_done.offset_right = -10.0
-	_objective_done.offset_bottom = -8.0
+	_objective_done.offset_left = -78.0
+	_objective_done.offset_top = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM)
+	_objective_done.offset_right = -12.0
+	_objective_done.offset_bottom = -OBJECTIVE_BUTTON_BOTTOM
 	_objective_done.focus_mode = Control.FOCUS_NONE
+	_objective_done.add_theme_font_size_override("font_size", 16)
+	_objective_done.add_theme_color_override("font_color", Color.WHITE)
+	var normal: StyleBoxFlat = _soft_button_box(Color(0.10, 0.22, 0.36, 0.88), Color(0.42, 0.72, 0.98, 0.9))
+	var hover: StyleBoxFlat = _soft_button_box(Color(0.16, 0.33, 0.52, 0.95), Color(0.56, 0.84, 1.0, 1.0))
+	var pressed: StyleBoxFlat = _soft_button_box(Color(0.08, 0.18, 0.30, 0.98), Color(0.36, 0.62, 0.88, 1.0))
+	_objective_done.add_theme_stylebox_override("normal", normal)
+	_objective_done.add_theme_stylebox_override("hover", hover)
+	_objective_done.add_theme_stylebox_override("pressed", pressed)
+	_objective_done.add_theme_stylebox_override("focus", normal)
 	_objective_done.pressed.connect(_on_objective_done_pressed)
 	_objective_panel.add_child(_objective_done)
+
+
+func _soft_button_box(bg: Color, border: Color) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(10)
+	box.content_margin_left = 10.0
+	box.content_margin_right = 10.0
+	box.content_margin_top = 4.0
+	box.content_margin_bottom = 4.0
+	return box
 
 
 func _build_skip() -> void:
@@ -313,7 +335,7 @@ func _layout_objective(text: String) -> void:
 			text, HORIZONTAL_ALIGNMENT_CENTER, inner_width, OBJECTIVE_FONT_SIZE).y
 	var panel_h: float = maxf(
 		OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_GAP + OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM,
-		64.0)
+		72.0)
 	_objective_panel.offset_top = OBJECTIVE_TOP
 	_objective_panel.offset_bottom = OBJECTIVE_TOP + panel_h
 	_objective.offset_top = OBJECTIVE_PAD_TOP
