@@ -38,7 +38,6 @@ var _avatar: TextureRect = null
 ## 头像框里的圆形头像（没有对应角色的图时留空）
 var _portrait: TextureRect = null
 var _skip: Button = null
-var _objective_backdrop: ColorRect = null
 var _objective_panel: TextureRect = null
 var _objective: Label = null
 var _objective_done: Button = null
@@ -156,24 +155,16 @@ func _build_chat() -> void:
 
 
 func _build_objective() -> void:
-	# 先铺不透明底板：hints.png 自身带透明像素，只调 modulate 挡不住“透出地图”。
-	_objective_backdrop = ColorRect.new()
-	_objective_backdrop.name = "ObjectiveBackdrop"
-	_objective_backdrop.color = Color(0.035, 0.065, 0.105, 0.96)
-	_objective_backdrop.anchor_left = 1.0
-	_objective_backdrop.anchor_top = 0.0
-	_objective_backdrop.anchor_right = 1.0
-	_objective_backdrop.anchor_bottom = 0.0
-	_objective_backdrop.offset_left = -276.0
-	_objective_backdrop.offset_right = -24.0
-	_objective_backdrop.offset_top = 196.0
-	_objective_backdrop.offset_bottom = 292.0
-	_objective_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_objective_backdrop)
-
 	_objective_panel = TextureRect.new()
 	_objective_panel.name = "ObjectivePanel"
-	_objective_panel.texture = load(HINTS_TEXTURE) as Texture2D
+	# hints.png 是 400×400 的整图：蓝框在 y160..236，下面还有一圈柔光。
+	# 只裁蓝框本体（不含柔光），拉伸后蓝框才真正铺满目标框；按钮也落在框内。
+	var hints: Texture2D = load(HINTS_TEXTURE) as Texture2D
+	if hints != null:
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = hints
+		atlas.region = Rect2(44.0, 160.0, 310.0, 76.0)
+		_objective_panel.texture = atlas
 	_objective_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_objective_panel.stretch_mode = TextureRect.STRETCH_SCALE
 	_objective_panel.anchor_left = 1.0
@@ -296,13 +287,11 @@ func has_background() -> bool:
 func show_objective(text: String) -> void:
 	_objective.text = text
 	var visible_now: bool = not text.is_empty()
-	_objective_backdrop.visible = visible_now
 	_objective_panel.visible = visible_now
 	_objective_done.visible = visible_now
 
 
 func hide_objective() -> void:
-	_objective_backdrop.visible = false
 	_objective_panel.visible = false
 	_objective_done.visible = false
 
