@@ -92,7 +92,7 @@ OverwatchAttackAction 直接调用：
 
 仍超过约 300 行的核心文件：
 
-- battle_intents.gd 829
+- battle_intents.gd 701（已从 829 拆出技能施放；第一批）
 - battle_scene.gd 753
 - unit_state.gd 574
 - battle_hud.gd 410

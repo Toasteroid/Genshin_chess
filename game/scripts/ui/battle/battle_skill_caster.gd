@@ -1,0 +1,190 @@
+class_name BattleSkillCaster
+extends RefCounted
+## 表现层：角色技能的“施放编排”。只发意图和推进，不算公式。
+## 从 BattleIntents 拆出，保持唯一职责：技能选择完成后构造 Action 并交给宿主推进。
+
+var host: Node2D = null
+var session: BattleSession = null
+var scenario: BattleScenario = null
+var grid: GridState = null
+var balance: CombatBalance = null
+var selection: SelectionState = null
+var player_source: PlayerActionSource = null
+var hud: BattleHud = null
+var hediff_registry: HediffRegistry = null
+var on_shot_fired: Callable = Callable()
+
+
+func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
+		p_grid: GridState, p_balance: CombatBalance, p_selection: SelectionState,
+		p_player_source: PlayerActionSource, p_hud: BattleHud,
+		p_hediff_registry: HediffRegistry) -> void:
+	host = p_host
+	session = p_session
+	scenario = p_scenario
+	grid = p_grid
+	balance = p_balance
+	selection = p_selection
+	player_source = p_player_source
+	hud = p_hud
+	hediff_registry = p_hediff_registry
+
+
+## 角色技能分发：自身类立即施放；需要选目标的进入 SKILL_TARGET 模式
+func cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
+	match skill.effect:
+		"self_hediff":
+			if hediff_registry == null:
+				Reject.warn("技能", "没有 Hediff 注册表", str(skill.id))
+				return
+			var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff)
+			if definition == null:
+				Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+				hud.set_hud("技能数据有误：%s" % skill.hediff)
+				return
+			var action: HediffSelfAction = HediffSelfAction.new(actor, definition, session.event_sink())
+			apply_character_skill(actor, skill, action)
+		"splitter":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1)
+			hud.set_hud("选择分裂人的目标（近战 1 格），右键/Esc 取消")
+			host._sync_view()
+		"control":
+			if selection.mode == SelectionState.Mode.SKILL_TARGET 					and selection.pending_skill_id == skill.id and not selection.pending_targets.is_empty():
+				cast_control(actor, skill, selection.pending_targets.duplicate())
+			else:
+				selection.begin_skill_target(actor.unit_id, skill.id, -1, skill.max_targets)
+				hud.set_hud("选择 1~%d 名敌人（点敌人加入/取消），再次点技能确认；右键/Esc 取消" % skill.max_targets)
+				host._sync_view()
+		"sea_suicide":
+			cast_sea_suicide(actor, skill)
+		"terrain_tactic":
+			selection.begin_skill_direction(actor.unit_id, skill.id, skill.direction_range)
+			hud.set_hud("选择方向：点正上/正下/正左/正右 1~%d 格（冰墙飞行 6 格），右键/Esc 取消" % skill.direction_range)
+			host._sync_view()
+		"high_ground":
+			cast_high_ground(actor, skill)
+		"headhunt":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, true)
+			hud.set_hud("选择相邻的敌人尸体（红叉）枭首，右键/Esc 取消")
+			host._sync_view()
+		"flail":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, false)
+			hud.set_hud("选择周围 8 格（相邻格）内的敌人甩出颅具链枷，右键/Esc 取消")
+			host._sync_view()
+		_:
+			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
+			hud.set_hud("技能机制未实现：%s" % skill.effect)
+
+
+## 伴尔共沦：控制已选中的敌人（成功率 115% - WILL；加冕补血/易伤在动作里）
+func cast_control(actor: UnitState, skill: CharacterSkill, target_ids: Array) -> void:
+	var targets: Array = []
+	for unit_id: int in target_ids:
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		if unit != null and not unit.is_gone():
+			targets.append(unit)
+	if targets.is_empty():
+		Reject.warn("技能", "没有可控制的目标", str(skill.id))
+		hud.set_hud("没有可控制的目标")
+		host._clear_selection()
+		return
+	var servant: HediffDefinition = hediff_registry.get_definition("control_servant") if hediff_registry != null else null
+	var crown: HediffDefinition = hediff_registry.get_definition("control_crown") if hediff_registry != null else null
+	var action: ControlAction = ControlAction.new(actor, targets, balance, session.rng, servant, crown, session.event_sink())
+	await apply_character_skill(actor, skill, action)
+
+
+## 地形战术：方向确定的瞬间射出冰块
+func cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) -> void:
+	var unit_dir: Vector2i = Vector2i.ZERO
+	if direction.x != 0:
+		unit_dir = Vector2i(signi(direction.x), 0)
+	elif direction.y != 0:
+		unit_dir = Vector2i(0, signi(direction.y))
+	# 小人先转向发射方向，再让蓝色块从枪口方向飞出去。
+	if host.unit_views != null:
+		host.unit_views.face_toward_cell(actor.unit_id,
+			scenario.grid.get_cell_of(actor.unit_id) + unit_dir)
+	var action: TerrainTacticAction = TerrainTacticAction.new(
+		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink(),
+		null, skill.max_tiles, skill.damage_per_tile)
+	await apply_character_skill(actor, skill, action, Vector2i(-1, -1), unit_dir)
+
+
+## 居高临下：立刻进入飞行（三次开火后落地）
+func cast_high_ground(actor: UnitState, skill: CharacterSkill) -> void:
+	var takeoff: HediffDefinition = null
+	if hediff_registry != null:
+		takeoff = hediff_registry.get_definition("alyosha_takeoff")
+	if takeoff == null:
+		Reject.warn("技能", "缺少起飞 Hediff 定义 alyosha_takeoff", str(skill.id))
+	var action: HighGroundAction = HighGroundAction.new(
+		actor, session.event_sink(), skill.shots, null, takeoff)
+	await apply_character_skill(actor, skill, action)
+
+
+## 枭首：点相邻尸体格，销毁尸体换 1 层头颅 + 枭首光环（敌人 DMGPLUS-1）
+func cast_headhunt(actor: UnitState, skill: CharacterSkill, cell: Vector2i) -> void:
+	if session == null or session.corpses == null or not session.corpses.has(cell):
+		Reject.warn("技能", "该格没有敌人尸体", str(skill.id))
+		hud.set_hud("该格没有敌人尸体")
+		host._clear_selection()
+		return
+	var aura: HediffDefinition = hediff_registry.get_definition("visage_aura") if hediff_registry != null else null
+	var debuff: HediffDefinition = hediff_registry.get_definition("visage_aura_debuff") if hediff_registry != null else null
+	var head: HediffDefinition = hediff_registry.get_definition("visage_head") if hediff_registry != null else null
+	var action: HeadhuntAction = HeadhuntAction.new(
+		actor, cell, session.corpses, session.units, aura, debuff, head, session.event_sink())
+	await apply_character_skill(actor, skill, action, cell)
+
+
+## 颅具链枷：消耗全部头颅，段数 = 1 + 头颅层数，每段 6 点不可闪避伤害
+func cast_flail(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
+	var action: FlailAction = FlailAction.new(
+		actor, target, session.units, balance, session.event_sink())
+	await apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
+
+
+## 与海为敌：被控敌人自杀（留尸、不算击杀）、刷新伴尔共沦、清加冕易伤
+func cast_sea_suicide(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor.controlled_ids().is_empty():
+		Reject.warn("技能", "没有处于控制中的敌人", str(skill.id))
+		hud.set_hud("没有处于控制中的敌人")
+		return
+	var crown_id: String = "control_crown"
+	var action: SeaSuicideAction = SeaSuicideAction.new(
+		actor, &"vodyanitsa_charm", crown_id, session.event_sink())
+	action.units = session.units
+	await apply_character_skill(actor, skill, action)
+
+
+## 分裂人：第二段命中公式属于 systems/combat，UI 不再计算；动作层持有 RNG。
+func cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) -> void:
+	var action: SplitterAction = SplitterAction.new(
+		actor, target, balance, session.event_sink(), null, true, session.rng,
+		skill.segments, skill.per_segment)
+	await apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
+
+
+## 提交角色技能动作 + 推进 + 冷却 + 反馈
+func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: BattleAction,
+		effect_cell: Vector2i = Vector2i(-1, -1), effect_direction: Vector2i = Vector2i.ZERO) -> void:
+	if action == null:
+		Reject.warn("技能", "动作构造失败", str(skill.id))
+		return
+	var cell: Vector2i = effect_cell
+	if cell.x < 0:
+		cell = grid.get_cell_of(actor.unit_id)
+	host.play_skill_effect(str(skill.id), cell, effect_direction)
+	player_source.push_action(action)
+	host._clear_selection()
+	hud.set_hud("施放：%s" % skill.display_name)
+	await host._advance_until_player_turn()
+	if skill.cd > 0:
+		actor.set_skill_cd(skill.id, skill.cd)
+	# 技能刚用完就刷新，按钮/面板立即变灰，不等下一回合。
+	hud.refresh_skill_bar(actor)
+	hud.refresh_info_panel()
+	hud.refresh_top_bar(session.current_unit())
+	if on_shot_fired.is_valid() and action is SplitterAction:
+		on_shot_fired.call(actor.unit_id, "main")
