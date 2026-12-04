@@ -43,6 +43,10 @@ var _character_skill_open: bool = false
 var wave_bar: BattleWaveBar = null
 var undo_button: BattleUndoButton = null
 var cover_button: Button = null
+## 顶部 RimWorld 式提醒：非法开火时显示原因，几秒后自动淡出。
+var toast_panel: PanelContainer = null
+var toast_label: Label = null
+var toast_tween: Tween = null
 var fx: BattleFx = null
 ## 右侧信息栏的显示开关（大地图正式副本 5.2：默认隐藏，右侧贴边 INFO 三角按钮切换）
 var info_toggle: Button = null
@@ -74,9 +78,46 @@ func build_all(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
 	_build_turn_banner()
 	_build_skill_bar(on_skill_pressed, on_undo_pressed)
 	_build_character_skill_panel(on_skill_pressed)
+	_build_toast()
 
 
 # ---------------------------------------------------------------- 构建
+
+func _build_toast() -> void:
+	var hud_root: Node = host.get_node_or_null(^"BattleHUD")
+	if hud_root == null:
+		return
+	toast_panel = PanelContainer.new()
+	toast_panel.name = "BattleToast"
+	toast_panel.anchor_left = 0.5
+	toast_panel.anchor_right = 0.5
+	toast_panel.anchor_top = 0.0
+	toast_panel.offset_left = -270.0
+	toast_panel.offset_right = 270.0
+	toast_panel.offset_top = 72.0
+	toast_panel.offset_bottom = 72.0
+	toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.075, 0.10, 0.94)
+	style.border_color = Color(0.84, 0.62, 0.25, 0.95)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	toast_panel.add_theme_stylebox_override("panel", style)
+	toast_label = Label.new()
+	toast_label.name = "Text"
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_label.add_theme_font_size_override("font_size", 17)
+	toast_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.68))
+	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast_panel.add_child(toast_label)
+	toast_panel.visible = false
+	hud_root.add_child(toast_panel)
 
 ## 上方角色栏：头像框（按定位）+ 大头照 + HP/WILL 双条。
 ## 布局参照《玩家操控UI.md》1.1：头像在左，双条紧贴右侧，左端压到头像下面（遮挡处理）。
@@ -377,6 +418,21 @@ func set_cover_checked(value: bool) -> void:
 	if cover_button != null:
 		cover_button.button_pressed = value
 		cover_button.text = "掩体边界：开" if value else "掩体边界"
+
+
+## 顶部提醒：默认 3 秒后淡出。重复调用会替换文字并重置计时。
+func show_toast(text: String, seconds: float = 3.0) -> void:
+	if toast_panel == null or toast_label == null or text.is_empty():
+		return
+	toast_label.text = text
+	toast_panel.visible = true
+	toast_panel.modulate.a = 1.0
+	if toast_tween != null and toast_tween.is_valid():
+		toast_tween.kill()
+	toast_tween = toast_panel.create_tween()
+	toast_tween.tween_interval(maxf(seconds, 0.1))
+	toast_tween.tween_property(toast_panel, "modulate:a", 0.0, 0.3)
+	toast_tween.tween_callback(func() -> void: toast_panel.visible = false)
 
 
 # ---------------------------------------------------------------- 刷新

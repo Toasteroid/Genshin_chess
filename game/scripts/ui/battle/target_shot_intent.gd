@@ -55,17 +55,25 @@ func execute(ctx: Dictionary, cell: Vector2i) -> void:
 	var session: BattleSession = ctx.get("session") as BattleSession
 	var scenario: BattleScenario = ctx.get("scenario") as BattleScenario
 	var selection: SelectionState = ctx.get("selection") as SelectionState
+	var plan_result: Dictionary = plan(session, scenario, selection, cell,
+		ctx.get("events", []) as Array, bool(ctx.get("secondary", false)))
+	await execute_plan(ctx, cell, plan_result)
+
+
+## 执行一份已经 validate 过的计划。调用方必须在播放任何开火动画之前先 plan()。
+func execute_plan(ctx: Dictionary, cell: Vector2i, plan_result: Dictionary) -> void:
+	var session: BattleSession = ctx.get("session") as BattleSession
+	var scenario: BattleScenario = ctx.get("scenario") as BattleScenario
 	var hud: BattleHud = ctx.get("hud") as BattleHud
 	var clear_selection: Callable = ctx.get("clear_selection", Callable())
 	var advance: Callable = ctx.get("advance", Callable())
-	var secondary: bool = bool(ctx.get("secondary", false))
-	var plan_result: Dictionary = plan(session, scenario, selection, cell, ctx.get("events", []) as Array, secondary)
-	if not bool(plan_result["ok"]):
-		Reject.warn(SCOPE, str(plan_result["reason"]), str(plan_result["detail"]))
+	if not bool(plan_result.get("ok", false)):
+		Reject.warn(SCOPE, str(plan_result.get("reason", "")), str(plan_result.get("detail", "")))
 		if on_reject_clear(clear_selection):
 			pass
-		if hud != null and not str(plan_result["hud"]).is_empty():
+		if hud != null and not str(plan_result.get("hud", "")).is_empty():
 			hud.set_hud(str(plan_result["hud"]))
+			hud.show_toast(str(plan_result["hud"]))
 		return
 	var shot: TargetShotAction = plan_result["action"] as TargetShotAction
 	var player_source: PlayerActionSource = ctx.get("player_source") as PlayerActionSource

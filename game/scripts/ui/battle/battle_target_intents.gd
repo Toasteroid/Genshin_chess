@@ -146,6 +146,7 @@ func clear_target_aim() -> void:
 
 ## 靶子开火前的准星 + 瞄准线（与 3v3 单位开火同一套表现，timing 同样受 pacing 控制）。
 func present_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+	host.presentation_log.append("target_shot_present")
 	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:
 		return
 	var actor: UnitState = session.current_unit()
@@ -176,18 +177,33 @@ func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	armed_slot = ""
 	clear_target_aim()
 	clear_weapon_range()
+	var events: Array = session.event_sink() if session != null else []
+	# **先合法校验，再播动画**：被全掩体/超程/无弹药/无 LoS 挡住时
+	# 不能先准星、后子弹、最后才告诉我打不出去。
+	var plan_result: Dictionary = TargetShotIntent.plan(
+		session, scenario, selection, cell, events, secondary)
+	if not bool(plan_result.get("ok", false)):
+		var reason: String = str(plan_result.get("hud", ""))
+		if reason.is_empty():
+			reason = str(plan_result.get("reason", "开火不合法"))
+		var msg: String = "开火不成立：%s" % reason
+		Reject.warn("靶场", str(plan_result.get("reason", reason)), str(plan_result.get("detail", "")))
+		hud.set_hud(msg)
+		hud.show_toast(msg)
+		host._clear_selection()
+		return
+	# 合法才转向、出示准星/弹道
 	if host.unit_views != null and session != null:
 		var shooter: UnitState = session.current_unit()
 		if shooter != null:
 			host.unit_views.face_toward_cell(shooter.unit_id, cell)
 	await present_target_shot(cell, secondary)
-	# 计划 + 执行 + 反馈都在模块里；意图层只做 dispatcher（AGENTS §8.6）
 	var intent: TargetShotIntent = TargetShotIntent.new()
-	await intent.execute({
+	await intent.execute_plan({
 		"session": session, "scenario": scenario, "selection": selection, "hud": hud,
-		"player_source": player_source, "events": session.event_sink(),
+		"player_source": player_source, "events": events,
 		"clear_selection": Callable(host, "_clear_selection"),
 		"advance": Callable(host, "_advance_until_player_turn"),
 		"on_shot_fired": on_shot_fired,
 		"secondary": secondary,
-	}, cell)
+	}, cell, plan_result)

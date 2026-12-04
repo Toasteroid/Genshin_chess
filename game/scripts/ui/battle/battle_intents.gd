@@ -614,8 +614,10 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		host.unit_views.face_toward_cell(actor.unit_id, grid.get_cell_of(enemy.unit_id))
 	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance, effective_cost)
 	if not preview.legal:
-		hud.set_hud("不能开火：%s（%s，当前 %d 格）" % [
-			AttackPreview.reason_text(preview.reject_reason), preview.weapon_text(), preview.grid_distance])
+		var reason: String = "开火不成立：%s（%s，当前 %d 格）" % [
+			AttackPreview.reason_text(preview.reject_reason), preview.weapon_text(), preview.grid_distance]
+		hud.set_hud(reason)
+		hud.show_toast(reason)
 		print("[Innertest] 开火被拒：%s" % preview.reject_reason)
 		host._clear_selection()
 		return
