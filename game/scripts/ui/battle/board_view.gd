@@ -54,6 +54,8 @@ var _weapon_range: Array[Vector2i] = []
 var _skill_direction_cells: Array[Vector2i] = []
 var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
+## 命中率必须画在单位层之上（不能和棋盘一起被小人/血条盖住）。
+var _hit_label: Label = null
 const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
 const WEAPON_RANGE_COLOR: Color = Color(0.30, 1.0, 0.42, 0.98)
 ## 掩体边界是独立静态层：只在开关/数据变化时重绘，不跟悬停重绘。
@@ -161,7 +163,44 @@ func weapon_range_cells() -> Array[Vector2i]:
 func set_hit_chance(cell: Vector2i, percent: int) -> void:
 	_hit_chance_cell = cell
 	_hit_chance_text = "%d%%" % percent if percent >= 0 else ""
+	_ensure_hit_label()
+	if _hit_label != null:
+		_hit_label.text = _hit_chance_text
+		_hit_label.visible = not _hit_chance_text.is_empty() 			and _hit_chance_cell != BoardInteraction.OUT_OF_BOUNDS
+		_sync_hit_label()
 	queue_redraw()
+
+
+func _ensure_hit_label() -> void:
+	if _hit_label != null:
+		return
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "HitChanceLayer"
+	layer.layer = 5
+	add_child(layer)
+	_hit_label = Label.new()
+	_hit_label.name = "HitChance"
+	_hit_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hit_label.size = Vector2(64, 26)
+	_hit_label.add_theme_font_size_override("font_size", 18)
+	_hit_label.add_theme_color_override("font_color", Color(0.30, 1.0, 0.42, 1.0))
+	_hit_label.add_theme_color_override("font_outline_color", Color(0.03, 0.08, 0.06, 1.0))
+	_hit_label.add_theme_constant_override("outline_size", 4)
+	layer.add_child(_hit_label)
+
+
+func _sync_hit_label() -> void:
+	if _hit_label == null or _hit_chance_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return
+	var center: Vector2 = get_viewport().get_canvas_transform() * BoardInteraction.cell_center(_hit_chance_cell)
+	# 目标小人 + 血条/血量数字都在格心上方；命中率再抬高一层，避免被身体挡住。
+	_hit_label.position = center + Vector2(-32.0, -88.0)
+
+
+func _process(_delta: float) -> void:
+	if _hit_label != null and _hit_label.visible:
+		_sync_hit_label()
 
 
 func hit_chance_text() -> String:
@@ -269,12 +308,6 @@ func _draw() -> void:
 		for group: Array in RangeOutline.components([_destination]):
 			RangeOutline.draw_region(self, group, DEST_COLOR, cell_size,
 				OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
-	# 悬停命中率：绿色数字画在目标格上
-	if not _hit_chance_text.is_empty() and _hit_chance_cell != BoardInteraction.OUT_OF_BOUNDS:
-		var font: Font = ThemeDB.fallback_font
-		var center: Vector2 = BoardInteraction.cell_center(_hit_chance_cell)
-		draw_string(font, center + Vector2(-18.0, -24.0), _hit_chance_text,
-			HORIZONTAL_ALIGNMENT_CENTER, 36, 18, Color(0.30, 1.0, 0.42, 1.0))
 	# 瞄准虚线：蓝段正常、与阻挡格重合的段变红
 	if has_aim_line():
 		AimLine.draw(self,

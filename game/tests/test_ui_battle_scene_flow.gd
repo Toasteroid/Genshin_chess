@@ -608,6 +608,15 @@ func _free_cell_at(scene, from_cell: Vector2i, distance: int) -> Vector2i:
 
 
 func _test_peek_arrow_cleanup(scene) -> void:
+	scene.board_view.set_hit_chance(Vector2i(2, 2), 50)
+	var hit_label: Label = scene.board_view._hit_label
+	_check("命中率用独立高层 Label（不画在棋盘层）", hit_label != null and hit_label.visible)
+	var hit_center: Vector2 = scene.board_view.get_viewport().get_canvas_transform() \
+		* BoardInteraction.cell_center(Vector2i(2, 2))
+	_check("命中率位于目标格心上方（避开小人/血条）",
+		hit_label != null and hit_label.position.y < hit_center.y - 70.0)
+	scene.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
+	_check("取消悬停后命中率隐藏", not hit_label.visible)
 	scene.board_view.set_peek_arrow(Vector2i(2, 2), Vector2i(2, 1))
 	_check("箭头画上了", scene.board_view.has_peek_arrow())
 	scene._clear_selection()

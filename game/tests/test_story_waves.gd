@@ -119,7 +119,6 @@ func _kill_all_enemies(scene) -> void:
 	for unit: UnitState in scene.scenario.units:
 		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
 			unit.apply_direct_hp_loss(unit.get_hp() + 999)
-	scene.wave_director.notify_wave_cleared(1)
 
 
 func _drain_dialogue(scene, limit: int) -> void:
