@@ -97,7 +97,9 @@ func _execute(step: Dictionary) -> bool:
 			if slot == null or not slot.visible:
 				_log("找不到可见技能按钮：%s" % str(step.get("id", "")))
 				return false
+			_log("点击技能 %s @ %s" % [str(step.get("id", "")), str(slot.get_global_rect())])
 			await _click_control(slot)
+			_log("技能点击后 armed=%s" % str(battle.intents.target_intents.armed_slot))
 			await _frames(2)
 			return true
 		"follow_unit":
@@ -106,7 +108,11 @@ func _execute(step: Dictionary) -> bool:
 			var target_cell: Vector2i = _nearest_target()
 			if target_cell == BoardInteraction.OUT_OF_BOUNDS:
 				return false
+			_log("点击靶子 %s" % str(target_cell))
 			await _click_world(target_cell)
+			_log("靶子点击后 armed=%s targets=%d" % [
+				str(battle.intents.target_intents.armed_slot),
+				battle.scenario.targets.remaining()])
 			await _frames(2)
 			return true
 		"press_key":
@@ -170,12 +176,15 @@ func _follow_unit(step: Dictionary) -> bool:
 			await _frames(2)
 			continue
 		if BoardMetrics.chebyshev(leader_cell, follower_cell) > max_gap:
+			_log("follow gap=%d leader=%s actor=%s" % [
+				BoardMetrics.chebyshev(leader_cell, follower_cell), str(leader_cell), str(follower_cell)])
 			var follower: UnitState = _actor(follower_id)
 			if follower != null and follower.get_ap() <= 0:
 				await _click_skill_id("end_turn")
 				await _frames(8)
 				continue
 			var dest: Vector2i = _follow_step_toward(leader_cell, follower_cell)
+			_log("follow step -> %s" % str(dest))
 			if dest != BoardInteraction.OUT_OF_BOUNDS:
 				await _click_world(dest)
 				await _frames(8)
@@ -189,8 +198,15 @@ func _follow_unit(step: Dictionary) -> bool:
 ## 只走「离 leader 更近的相邻一格」。一格一步，避免把整条远路径塞给一次点击。
 func _follow_step_toward(leader_cell: Vector2i, follower_cell: Vector2i) -> Vector2i:
 	var best: Vector2i = BoardInteraction.OUT_OF_BOUNDS
-	var best_d: int = BoardMetrics.chebyshev(follower_cell, leader_cell)
-	for dir: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+	var follower_unit: UnitState = _actor(1)
+	if battle.pathfinder != null and follower_unit != null:
+		var path: Array[Vector2i] = battle.pathfinder.find_path(
+			follower_cell, leader_cell, follower_unit.is_flying())
+		if not path.is_empty() and path[0] != follower_cell:
+			return path[0]
+	# 允许“距离不增加”的横向/纵向格：leader 在对角时，单轴一步的切比雪夫距离不变。
+	var best_d: int = BoardMetrics.chebyshev(follower_cell, leader_cell) + 1
+	for dir: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN, Vector2i(1,1), Vector2i(1,-1), Vector2i(-1,1), Vector2i(-1,-1)]:
 		var cell: Vector2i = follower_cell + dir
 		if not battle.grid.is_inside(cell) or not battle.grid.is_terrain_walkable(cell):
 			continue
@@ -358,6 +374,12 @@ func _nearest_target() -> Vector2i:
 	var best: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 	var best_d: int = 1 << 30
 	for c: Vector2i in battle.scenario.targets.cells():
+		# 目标不能被底部 HUD/技能栏盖住；否则像素点击会打到技能按钮（会误切武器）。
+		var viewport_pos: Vector2 = battle.get_viewport().get_canvas_transform() * BoardInteraction.cell_center(c)
+		if viewport_pos.y > 940.0:
+			continue
+		if battle.hud != null and battle.hud.skill_bar != null 				and battle.hud.skill_bar.get_global_rect().has_point(viewport_pos):
+			continue
 		var d: int = absi(c.x - actor_cell.x) + absi(c.y - actor_cell.y)
 		if d < best_d:
 			best_d = d

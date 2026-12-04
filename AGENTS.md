@@ -95,6 +95,15 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
 - 场景树结构不得在未询问的情况下大规模重构；Agent 应先列出要触碰的场景和脚本，
   再动手修改。
 
+### 5.1 点击输入必须使用事件坐标
+
+- 禁止在点击/输入处理链中使用 get_global_mouse_position() 作为判定来源。
+- 必须使用 InputEventMouseButton.position / global_position，并把点击交给
+  BattleScene._unhandled_input → BattleIntents.on_input(event) 或 Control 的 GUI 事件。
+- 原因：真实像素事件测试（全流程点击驱动）不会移动系统鼠标；读取全局鼠标位置会让
+  “玩家点击”和“测试点击”产生两条不同输入真相。
+- 新增输入入口必须遵守此条，否则视为 P0 违例。
+
 ## 6. 资源与目录约定
 
 - `game/` 内部建议结构（Agent 新建文件时应优先放入对应目录）：

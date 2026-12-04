@@ -16,6 +16,10 @@
 
 判断顺序：能放数据就不写代码；能放 `systems/` 就不放 `ui/`；能纯函数就不持有状态。
 
+- **点击/输入只能读事件坐标**：禁止用 `get_global_mouse_position()` 判定点击；
+  必须用 `InputEventMouseButton.position/global_position` 并交给 BattleScene/BattleIntents。
+  这是真实像素点击驱动与玩家点击同源的硬约束。
+
 ## 2. 编码
 
 - 类型标注尽量完整（`var hp: int` / `func f(a: int) -> void`）；禁止 Godot 3 写法（`export var`/`onready`）。

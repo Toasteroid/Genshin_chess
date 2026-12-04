@@ -163,6 +163,74 @@
       "limit": 80
     },
     {
+      "action": "wait_objective",
+      "contains": "再打掉一个靶子",
+      "timeout": 20
+    },
+    {
+      "action": "click_actor",
+      "unit": 1
+    },
+    {
+      "action": "click_skill",
+      "id": "main_weapon_fire"
+    },
+    {
+      "action": "click_nearest_target"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "换弹",
+      "timeout": 20
+    },
+    {
+      "action": "press_key",
+      "key": "R"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "wait_objective",
+      "contains": "最后一发",
+      "timeout": 20
+    },
+    {
+      "action": "click_actor",
+      "unit": 1
+    },
+    {
+      "action": "click_skill",
+      "id": "main_weapon_fire"
+    },
+    {
+      "action": "click_nearest_target"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
+      "action": "click_actor",
+      "unit": 1
+    },
+    {
+      "action": "click_skill",
+      "id": "main_weapon_fire"
+    },
+    {
+      "action": "click_nearest_target"
+    },
+    {
+      "action": "advance_dialogue",
+      "limit": 80
+    },
+    {
       "action": "wait_for",
       "condition": "not_tutorial",
       "timeout": 30
