@@ -2,7 +2,7 @@
 
 日期：2026-12-04
 范围：game/scripts、game/data、game/scenes、game/tests
-基线：AGENTS.md 第 12 章；当前全量 140 套件 / 5,838 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
+基线：AGENTS.md 第 12 章；当前全量 140 套件 / 5,839 断言 / 0 失败；3v3 对拍 61/61；大地图 parity 11/11。
 
 ## 结论
 
@@ -10,7 +10,7 @@ P0 已清零；P1-1 内容管线基础版已落地；P1-2 文件粒度仍待处�
 
 - 可以恢复普通功能开发/测试；
 - 内容新增现在有 schema/validator/registry/AI profile 基础保护；
-- 全量 140/5,838；3v3 对拍 61/61。
+- 全量 140/5,839；3v3 对拍 61/61。
 
 ## P0-1 监视射击绕过唯一开火入口（已修复）
 
@@ -83,7 +83,7 @@ OverwatchAttackAction 直接调用：
 
 仍保留的 P1-1 尾项：
 
-- 地图装配仍由 MapData/MapLoader 直接加载，尚无 MapRegistry；
+- 地图装配已通过 ContentRegistry.load_map_data 解析；MapData/MapLoader 仍负责具体格式；
 - 技能仍嵌在单位 JSON，尚未拆独立 SkillDefinition 文件；
 - 内容包 manifest/版本迁移策略尚未实现。
 

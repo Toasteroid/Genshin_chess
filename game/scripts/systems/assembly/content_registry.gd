@@ -16,6 +16,20 @@ static func ai_profile_path(profile_id: String) -> String:
 	return AI_PROFILE_DIR + profile_id + ".json"
 
 
+static func load_level_json(path: String) -> Dictionary:
+	var data: Dictionary = ConfigLoader.read_json(path)
+	if data.is_empty():
+		push_error("ContentRegistry: 关卡/地图 JSON 缺失/损坏 %s" % path)
+	return data
+
+
+static func load_map_data(path: String):
+	var data: Dictionary = load_level_json(path)
+	if data.is_empty():
+		return null
+	return MapData.from_dict(data)
+
+
 static func load_unit_config(config_id: String) -> Dictionary:
 	var path: String = unit_path(config_id)
 	var data: Dictionary = ConfigLoader.read_json(path)

@@ -184,6 +184,7 @@ var story_escort = null
 var selection_marker: Node2D = null
 const SelectionMarkerClass = preload("res://scripts/ui/battle/selection_marker.gd")
 const ContentValidatorClass = preload("res://scripts/systems/assembly/content_validator.gd")
+const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 ## 飞行/起飞这类持续特效：unit_id -> SkillEffectLayer 里的循环节点
 var _flying_effects: Dictionary = {}
 var story_view: StoryView:
@@ -202,9 +203,9 @@ var last_story_scene_change: String = ""
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
 func _build_bigmap_grid() -> GridState:
-	var map_data: MapData = MapData.from_json(map_path)
-	if not map_data.is_clean():
-		push_error("BattleScene: 地图数据有误 %s：%s" % [map_path, ", ".join(map_data.errors)])
+	var map_data: MapData = ContentRegistryClass.load_map_data(map_path)
+	if map_data == null or not map_data.is_clean():
+		push_error("BattleScene: 地图数据有误 %s" % map_path)
 		return null
 	# 旧的内置手绘层收起（不删除：回滚/对比时还在）
 	for layer: TileMapLayer in [terrain, props_wall, props_furniture, props_plant]:

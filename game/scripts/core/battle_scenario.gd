@@ -66,7 +66,7 @@ var _equipment: EquipmentRegistry = null
 # ---------------------------------------------------------------- 装配入口
 
 static func from_json(path: String, balance: CombatBalance, registry: WeaponRegistry) -> BattleScenario:
-	var data: Dictionary = ConfigLoader.read_json(path)
+	var data: Dictionary = ContentRegistryClass.load_level_json(path)
 	var scenario: BattleScenario = BattleScenario.new()
 	scenario._balance = balance
 	scenario._registry = registry

@@ -39,7 +39,7 @@
 - 新增 ContentRegistry / ContentValidator；
 - BattleScene 启动时统一校验内容；
 - BattleScenario 通过 Registry 加载单位；AiDriver 读取 per-unit AI profile；
-- ContentValidator 当前 0 错误；3v3 对拍 61/61；全量 **140 套件 / 5,838 断言 / 0 失败 / 22.9s**。
+- ContentValidator 当前 0 错误；3v3 对拍 61/61；全量 **140 套件 / 5,839 断言 / 0 失败 / 22.9s**。
 
 ## 2026-12-04（内容工业化 P0 清零）
 
@@ -423,7 +423,7 @@
 
 | 项 | 数字 |
 |---|---|
-| Godot 全量（并行） | **140 套件 / 5,838 断言 / 0 失败 / ~22.9s** |
+| Godot 全量（并行） | **140 套件 / 5,839 断言 / 0 失败 / ~22.9s** |
 | 编辑器 DOM | 185 项（历史基线） |
 | 编辑器核心（Node） | 106 项（历史基线） |
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |

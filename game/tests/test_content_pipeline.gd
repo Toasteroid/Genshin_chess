@@ -30,6 +30,8 @@ func _initialize() -> void:
 	_check("场景装配无错", not scenario.has_errors())
 	var weights: AiWeights = scenario.ai_weights_of(1)
 	_check("单位 AI profile 可解析", weights != null and is_equal_approx(weights.hp_damage, 1.0))
+	var map_data: MapData = registry.load_map_data("res://data/maps/fairy_village_01.json")
+	_check("Registry 解析地图", map_data != null and map_data.is_clean())
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
