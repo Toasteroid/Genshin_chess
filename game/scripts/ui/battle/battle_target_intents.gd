@@ -102,12 +102,15 @@ func show_weapon_range(actor: UnitState, weapon: WeaponState) -> void:
 			if cell == from_cell or not grid.is_inside(cell):
 				continue
 			# 射程不能穿墙：目标格本身不可走（墙/全身掩体）直接排除；
-			# 中间线任一格不可走或挡视线也排除。
+			# 中间线按「探身后的判定位置」检查，和真实开火共用 CombatPeek。
 			if not grid.is_terrain_walkable(cell):
 				continue
-			if CombatLineOfSight.has_clear_los(from_cell, cell,
-					func(c: Vector2i) -> bool:
-						return grid.is_los_blocking(c) or not grid.is_terrain_walkable(c)):
+			var positions: Dictionary = CombatPeek.resolve_positions(
+				from_cell, cell, false, Callable(grid, "cell_kind_at"))
+			var shot_from: Vector2i = positions["attacker_cell"]
+			var los_cell: Vector2i = positions["defender_los_cell"]
+			if CombatTargeting.can_be_targeted(shot_from, los_cell,
+					Callable(grid, "cell_kind_at")):
 				cells.append(cell)
 	board.board_view.set_weapon_range(cells)
 
@@ -145,7 +148,8 @@ func clear_target_aim() -> void:
 
 
 ## 靶子开火前的准星 + 瞄准线（与 3v3 单位开火同一套表现，timing 同样受 pacing 控制）。
-func present_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+func present_target_shot(cell: Vector2i, secondary: bool = false,
+		preview: AttackResolver.VolleyPreview = null) -> void:
 	host.presentation_log.append("target_shot_present")
 	if not host.pacing_enabled or host.player_shot_seconds <= 0.0 or hud.fx == null:
 		return
@@ -154,7 +158,13 @@ func present_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 		return
 	if not hud.fx.show_player_aim(BoardInteraction.cell_center(cell)):
 		return
-	board.set_aim_line(grid.get_cell_of(actor.unit_id), cell)
+	var actual_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var from_cell: Vector2i = actual_cell
+	if preview != null and preview.attacker_cell != BoardInteraction.OUT_OF_BOUNDS:
+		from_cell = preview.attacker_cell
+		if preview.attacker_peeked and not preview.attacker_cell == actual_cell:
+			board.board_view.set_peek_arrow(actual_cell, preview.attacker_cell)
+	board.set_aim_line(from_cell, cell)
 	var delay: float = clampf(host.player_shot_line_delay, 0.0, host.player_shot_seconds)
 	if delay > 0.0:
 		await host.get_tree().create_timer(delay).timeout
@@ -170,6 +180,9 @@ func present_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 		hud.fx.spawn_projectile(from_pos, BoardInteraction.cell_center(cell),
 			weapon.definition.projectile)
 	hud.fx.clear_enemy_aim()
+	if board != null and board.board_view != null:
+		board.board_view.set_peek_arrow(
+			BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 
 
@@ -197,7 +210,7 @@ func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 		var shooter: UnitState = session.current_unit()
 		if shooter != null:
 			host.unit_views.face_toward_cell(shooter.unit_id, cell)
-	await present_target_shot(cell, secondary)
+	await present_target_shot(cell, secondary, plan_result.get("preview") as AttackResolver.VolleyPreview)
 	var intent: TargetShotIntent = TargetShotIntent.new()
 	await intent.execute_plan({
 		"session": session, "scenario": scenario, "selection": selection, "hud": hud,

@@ -53,6 +53,12 @@ func validate() -> String:
 		attacker, cell, targets, cost, weapon, attacker_cell, cell_kind_of)
 
 
+## 只读预判：探身判定位置/命中链与真实结算一致，供靶场瞄准线使用。
+func preview() -> AttackResolver.VolleyPreview:
+	return CombatFireServiceClass.preview_prop(
+		attacker, cell, targets, weapon, attacker_cell, cell_kind_of)
+
+
 func step() -> InterruptContext:
 	# 规则/扣减/伤害全部在 CombatFireService；这里只保留行动栈事件。
 	var outcome: Dictionary = CombatFireServiceClass.resolve_prop(

@@ -31,6 +31,9 @@ func _initialize() -> void:
 	var peek_plan: Dictionary = TargetShotIntent.plan(session, scenario, selection, target_cell, [], false)
 	_check("贴身后全身掩体可以探身射击（%s）" % str(peek_plan.get("reason", "")),
 		bool(peek_plan["ok"]))
+	var peek_preview: AttackResolver.VolleyPreview = peek_plan.get("preview") as AttackResolver.VolleyPreview
+	_check("探身预判使用判定位置", peek_preview != null and peek_preview.attacker_peeked
+		and peek_preview.attacker_cell != scenario.grid.get_cell_of(actor.unit_id))
 	scenario.grid.set_cell_kind(Vector2i(3, 2), CellKind.Type.OPEN)
 	var clear_main: Dictionary = TargetShotIntent.plan(session, scenario, selection, target_cell, [], false)
 	_check("无遮挡可规划主武器", bool(clear_main["ok"]))

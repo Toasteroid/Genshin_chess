@@ -51,20 +51,37 @@ static func validate_prop(
 		return "no_los_context"
 	if weapon == null:
 		return "no_weapon"
-	var target: CombatTarget = CombatTargetClass.for_training_target(targets, cell)
-	if target.profile.is_empty():
+	var preview: AttackResolver.VolleyPreview = preview_prop(
+		attacker, cell, targets, weapon, attacker_cell, cell_kind_of)
+	if preview == null:
 		return "no_target_profile"
-	if _balance == null:
-		_balance = CombatBalance.load_from()
-	# 与单位开火同一套 AttackResolver._prepare：探身、LoS、射程、掩体全在同一链里。
-	# 这里以前直接 can_be_targeted(raw attacker_cell, cell)，所以大地图靶场不会探身，
-	# 和 3v3 的单位开火不一致（用户 2026-12-04 报）。
-	var preview: AttackResolver.VolleyPreview = AttackResolver.preview_target(
-		attacker, target, weapon, attacker_cell, cell, false, cell_kind_of, _balance)
 	var reason: String = preview.reject_reason
 	if reason == "no_line_of_sight":
 		return "没有视线"
 	return reason
+
+
+## 靶子预判：与单位 preview_volley 共用 _prepare，供 UI 取探身后的判定位置。
+static func preview_prop(
+	attacker: UnitState,
+	cell: Vector2i,
+	targets: TargetState,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	cell_kind_of: Callable
+) -> AttackResolver.VolleyPreview:
+	if attacker == null or targets == null or weapon == null:
+		return null
+	if not cell_kind_of.is_valid() or attacker_cell.x < 0:
+		return null
+	var target: CombatTarget = CombatTargetClass.for_training_target(targets, cell)
+	if target.profile.is_empty():
+		return null
+	if _balance == null:
+		_balance = CombatBalance.load_from()
+	# 与单位开火同一套 AttackResolver._prepare：探身、LoS、射程、掩体全在同一链里。
+	return AttackResolver.preview_target(
+		attacker, target, weapon, attacker_cell, cell, false, cell_kind_of, _balance)
 
 
 ## 真正结算可破坏物开火。返回 {ok, reason, fired, destroyed_now}。
