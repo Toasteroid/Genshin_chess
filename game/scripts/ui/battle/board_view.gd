@@ -1,5 +1,7 @@
 class_name BattleBoardView
 extends Node2D
+
+const CoverOverlayClass = preload("res://scripts/ui/battle/cover_overlay.gd")
 ## 表现层：棋盘高亮层（UI-02 / UI-04）。
 ##
 ## 只画五类东西：
@@ -54,13 +56,8 @@ var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
 const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
 const WEAPON_RANGE_COLOR: Color = Color(0.30, 1.0, 0.42, 0.98)
-## 掩体边界：半掩体橙色虚线，全掩体橙色实线；内部统一橙色斜线阴影。
-const COVER_COLOR: Color = Color(1.0, 0.58, 0.18, 0.98)
-const COVER_FILL: Color = Color(1.0, 0.58, 0.18, 0.10)
-const COVER_HATCH: Color = Color(1.0, 0.62, 0.24, 0.28)
-var _cover_half: Array[Vector2i] = []
-var _cover_full: Array[Vector2i] = []
-var _cover_visible: bool = false
+## 掩体边界是独立静态层：只在开关/数据变化时重绘，不跟悬停重绘。
+var _cover_overlay: Node2D = null
 
 
 ## 传入可达格（传 null 表示清空）。
@@ -118,28 +115,33 @@ func has_weapon_range() -> bool:
 
 ## 设置掩体边界数据；half=可通过掩体，full=不可通过掩体。
 func set_cover_cells(half: Array[Vector2i], full: Array[Vector2i]) -> void:
-	_cover_half = half.duplicate()
-	_cover_full = full.duplicate()
-	queue_redraw()
+	_ensure_cover_overlay()
+	_cover_overlay.set_cells(half, full)
 
 
 func set_cover_visible(value: bool) -> void:
-	if _cover_visible == value:
-		return
-	_cover_visible = value
-	queue_redraw()
+	_ensure_cover_overlay()
+	_cover_overlay.set_enabled(value)
 
 
 func is_cover_visible() -> bool:
-	return _cover_visible
+	return _cover_overlay != null and _cover_overlay.is_enabled()
 
 
 func cover_half_cells() -> Array[Vector2i]:
-	return _cover_half.duplicate()
+	return _cover_overlay.half_cells() if _cover_overlay != null else []
 
 
 func cover_full_cells() -> Array[Vector2i]:
-	return _cover_full.duplicate()
+	return _cover_overlay.full_cells() if _cover_overlay != null else []
+
+
+func _ensure_cover_overlay() -> void:
+	if _cover_overlay != null:
+		return
+	_cover_overlay = CoverOverlayClass.new()
+	_cover_overlay.name = "CoverOverlay"
+	add_child(_cover_overlay)
 
 
 func set_skill_direction_cells(cells: Array[Vector2i]) -> void:
@@ -253,7 +255,6 @@ func clear_all() -> void:
 
 func _draw() -> void:
 	var cell_size: float = float(BoardInteraction.CELL_SIZE)
-	_draw_cover(cell_size)
 	# UI-12-B：按**连通区域**各画一圈圆角荧光描边（不填充、不合并轮廓）
 	for group: Array in RangeOutline.components(_one_ap):
 		RangeOutline.draw_region(self, group, ONE_AP_LINE, cell_size,
@@ -291,44 +292,7 @@ func _draw() -> void:
 			BoardInteraction.cell_center(_peek_from), BoardInteraction.cell_center(_peek_to))
 
 
-## 一根带箭头的粗线：从单位指向判定位置。
-## 掩体边界开关：连续格子只画外边界；半掩体虚线、全掩体实线；格内斜线阴影。
-func _draw_cover(cell_size: float) -> void:
-	if not _cover_visible:
-		return
-	for cell: Vector2i in _cover_half:
-		_draw_cover_hatch(cell, cell_size)
-	for cell: Vector2i in _cover_full:
-		_draw_cover_hatch(cell, cell_size)
-	for group: Array in RangeOutline.components(_cover_half):
-		RangeOutline.draw_dashed_region(self, group, COVER_COLOR, cell_size,
-			2.2, 2.0, 6.0, false, 7.0)
-	for group: Array in RangeOutline.components(_cover_full):
-		RangeOutline.draw_region(self, group, COVER_COLOR, cell_size,
-			2.2, 2.0, 6.0, false)
-
-
-func _draw_cover_hatch(cell: Vector2i, cell_size: float) -> void:
-	var rect: Rect2 = BoardInteraction.cell_rect(cell)
-	draw_rect(rect, COVER_FILL, true)
-	var inset: float = 2.0
-	var left: float = rect.position.x + inset
-	var top: float = rect.position.y + inset
-	var right: float = rect.end.x - inset
-	var bottom: float = rect.end.y - inset
-	var width: float = right - left
-	var height: float = bottom - top
-	if width <= 0.0 or height <= 0.0:
-		return
-	# 两族 45° 斜线，端点都裁在格内；不调用 clip，避免影响其它高亮。
-	for step: int in range(1, 6):
-		var t: float = float(step) / 6.0
-		draw_line(Vector2(left, top + height * t), Vector2(left + width * t, bottom),
-			COVER_HATCH, 1.2)
-		draw_line(Vector2(left + width * t, top), Vector2(right, top + height * (1.0 - t)),
-			COVER_HATCH, 1.2)
-
-
+## 绿色武器射程：与移动范围同一套圆角几何，但描边改为虚线。
 func _draw_weapon_range(cell_size: float) -> void:
 	if _weapon_range.is_empty():
 		return
