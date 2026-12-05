@@ -20,6 +20,9 @@ const AFTER_FLOW: String = "res://data/tests/full_story_after_tutorial.json"
 
 var ok_runs: int = 0
 var failed_runs: Array[int] = []
+## 每遍的度量：{run, wave1, wave2, wave3, total}（回合数；wave3 = 演出章节开始时的回合）
+var metrics: Array[Dictionary] = []
+var _wave_rounds: Dictionary = {}
 var _battle: Node = null
 var _house: Control = null
 var _driver = null
@@ -41,6 +44,7 @@ func _ready() -> void:
 			_log("run %d/%d FAIL（累计连成 %d）" % [run_id, runs, ok_runs])
 			if stop_on_failure:
 				break
+	_log_metrics_summary()
 	if failed_runs.is_empty():
 		_log("FULLRUN 全部通过：%d/%d" % [ok_runs, runs])
 	else:
@@ -51,6 +55,7 @@ func _ready() -> void:
 
 func _run_once(run_id: int) -> bool:
 	_cleanup()
+	_wave_rounds.clear()
 	_battle = load(BATTLE_SCENE).instantiate()
 	_battle.level_id = "fairy_village_01"
 	# 换场景由本脚本接管（见文件头），否则驱动会随场景一起被释放
@@ -75,6 +80,7 @@ func _run_once(run_id: int) -> bool:
 		_set_status("第 %d/%d 遍：第 %d 回合（wave %s）" % [run_id, runs,
 			_battle.session.round_number() if _battle.session != null else -1,
 			str(_battle.wave_director.current_wave_id()) if _battle.wave_director != null else "-"])
+		_track_progress()
 		await _frames(6)
 	if not bool(state["done"]):
 		_log("run %d: 超时（15 分钟）" % run_id)
@@ -82,8 +88,52 @@ func _run_once(run_id: int) -> bool:
 	if not bool(state["ok"]):
 		_log("run %d: 剧本/战斗流程失败" % run_id)
 		return false
+	_track_progress()
+	var total_round: int = _battle.session.round_number() if _battle.session != null else -1
+	var entry: Dictionary = {
+		"run": run_id,
+		"wave1": int(_wave_rounds.get(1, 0)),
+		"wave2": int(_wave_rounds.get(2, 0)),
+		"wave3": int(_wave_rounds.get(3, 0)),
+		"total": total_round,
+	}
+	metrics.append(entry)
+	print("[METRICS] run=%d wave1=%d wave2=%d wave3=%d total=%d" % [
+		entry["run"], entry["wave1"], entry["wave2"], entry["wave3"], entry["total"]])
 	# 尾声：战斗里已请求切到 house.tscn（演示拦截），这里手动装载并点完
 	return await _run_ending(run_id)
+
+
+## 记录「每波清空时的回合数」与「wave_3 演出开始的回合数」。
+func _track_progress() -> void:
+	if _battle == null or not is_instance_valid(_battle):
+		return
+	if _battle.wave_director != null and _battle.session != null:
+		for value: Variant in _battle.wave_director.cleared:
+			var wave_id: int = int(value)
+			if not _wave_rounds.has(wave_id):
+				_wave_rounds[wave_id] = _battle.session.round_number()
+	if _battle.story_runner != null and _battle.session != null:
+		if _battle.story_runner.current_chapter() == "wave_3" and not _wave_rounds.has(3):
+			_wave_rounds[3] = _battle.session.round_number()
+
+
+## 汇总：每波平均回合数 + 三波总回合数（用户口径：每波平均 Round、三波次总 Round）。
+func _log_metrics_summary() -> void:
+	if metrics.is_empty():
+		print("[METRICS] SUM runs=0")
+		return
+	var sum: Dictionary = {"wave1": 0, "wave2": 0, "wave3": 0, "total": 0}
+	for entry: Dictionary in metrics:
+		for key: String in sum.keys():
+			sum[key] += int(entry.get(key, 0))
+	var count: int = metrics.size()
+	print("[METRICS] SUM runs=%d wave1_avg=%.1f wave2_avg=%.1f wave3_avg=%.1f total_avg=%.1f (%s)" % [
+		count, float(sum["wave1"]) / count, float(sum["wave2"]) / count,
+		float(sum["wave3"]) / count, float(sum["total"]) / count, str(metrics)])
+	_log("METRICS 平均：第1波 %.1f / 第2波 %.1f / 第3波 %.1f / 三波总计 %.1f 回合" % [
+		float(sum["wave1"]) / count, float(sum["wave2"]) / count,
+		float(sum["wave3"]) / count, float(sum["total"]) / count])
 
 
 ## 尾声场景：点完所有对白，直到 HouseScene.finished。

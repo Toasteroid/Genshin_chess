@@ -35,6 +35,9 @@
   "_move_comment": "走位门槛：新落点必须比原地高出 max(min_improvement, 原地分×reposition_margin) 才值得走，避免来回横跳。",
   "min_improvement": 0.5,
 
+  "_focus_comment": "编队集火：命中「本回合集火目标」的目标选择加分（见 AiSquadPlanner）。",
+  "focus_bonus": 6,
+
   "_style_comment": "AI 战斗风格模块 id（ranged/melee/...；空 = 按武器自动匹配）。特殊单位可写自己的模块 id。",
   "style": "",
 

@@ -167,6 +167,9 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 		return a.cell.x < b.cell.x)
 	# 原地必须**永远**参与评估：它是「不走」的基准，漏掉它会被误判成「没有更好位置」
 	# （踩过：rank 排序后原地被 MAX_EVAL 截断，AI 直接交出 OVERWATCH/END_TURN）。
+	# 编队集火：全队共用一个「本回合打谁」的目标（确定性纯函数）
+	var focus: AiSquadPlanner.Assignment = AiSquadPlanner.focus_target(
+		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance)
 	var finalists: Array = []
 	var stay: Slot = null
 	for raw: Variant in slots:
@@ -203,6 +206,10 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 				if not preview.legal:
 					continue
 				var score: float = AiTargetScorer.score_of(preview, target, weights)
+				# 集火目标加分 + 风格模块的目标偏好（特殊单位可以从这里改目标观）
+				score += AiSquadPlanner.target_bonus(target.unit_id, focus, weights)
+				if module != null:
+					score += module.target_bonus(preview, target, weights)
 				# 同分确定性：unit_id 小者优先
 				if score > best or (is_equal_approx(score, best) and slot.target_id >= 0 \
 						and target.unit_id < slot.target_id):

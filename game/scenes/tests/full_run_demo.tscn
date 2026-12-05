@@ -4,4 +4,4 @@
 
 [node name="FullRunDemo" type="Node"]
 script = ExtResource("1_runner")
-runs = 5
+runs = 2

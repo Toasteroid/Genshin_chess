@@ -810,28 +810,66 @@ func _check_condition(step: Dictionary) -> bool:
 
 
 ## 点棋盘格。
-## 先像玩家那样把镜头挪到目标格：真实玩家点远处格子前一定会滚镜头，
-## 否则目标格可能落在屏幕外/被 HUD 面板盖住 —— 那时点击会被 GUI 吃掉或落空，
-## 表现为「点了没反应」（真机 2026-12-05 实测：这一步白丢了一次移动）。
+## 先像玩家那样把镜头移到目标格，**并等镜头收敛**：
+## Camera2D 开了位置平滑，focus_on 之后前几帧的 canvas transform 还在动；
+## 用没收敛的投影去点，会落到 HUD 上（真机实测：点到 TopBar 上，点了没反应）。
 func _click_world(cell: Vector2i) -> void:
-	if battle.camera_controller != null:
-		battle.camera_controller.focus_on(cell)
-		# Camera2D 的 canvas transform 要到下一次滚动更新才生效；
-		# 少了 force_update_scroll，投影会用到**上一帧的相机**，点击落到别的格
-		# （真机 2026-12-05 的间歇性「点了没反应」就是这么来的）。
-		if battle.camera != null and battle.camera.has_method("force_update_scroll"):
-			battle.camera.force_update_scroll()
-		await _frames(2)
 	var viewport: Viewport = battle.get_viewport()
-	var viewport_pos: Vector2 = viewport.get_canvas_transform() * BoardInteraction.cell_center(cell)
-	if not viewport.get_visible_rect().has_point(viewport_pos):
-		_log("警告：格 %s 投影到屏幕外 %s" % [str(cell), str(viewport_pos)])
-	# 先 hover 一下：如果这个位置上压着别的 Control，点击会被 GUI 吃掉（点了没反应）
+	var viewport_pos: Vector2 = await _focus_and_project(cell)
 	var blocker: String = await _hover_control_at(viewport_pos)
 	if not blocker.is_empty():
-		_log("警告：格 %s 的点击位置被控件挡住：%s @ %s" % [str(cell), blocker, str(viewport_pos)])
+		# 常见元凶：左下角角色技能面板展开后盖住棋盘 —— 收起来再算一次
+		if await _close_character_panel():
+			viewport_pos = viewport.get_canvas_transform() * BoardInteraction.cell_center(cell)
+			blocker = await _hover_control_at(viewport_pos)
+		if not blocker.is_empty() and battle.camera_controller != null:
+			# HUD 挡住了：缩一档再试（拉远会让格子更靠屏幕中间，离开顶栏覆盖区）
+			for attempt: int in 2:
+				battle.camera_controller.zoom_by(0.8)
+				if battle.camera != null and battle.camera.has_method("force_update_scroll"):
+					battle.camera.force_update_scroll()
+				viewport_pos = await _settled_project(cell)
+				blocker = await _hover_control_at(viewport_pos)
+				if blocker.is_empty():
+					break
+		if not blocker.is_empty():
+			_log("警告：格 %s 的点击位置被控件挡住：%s @ %s" % [str(cell), blocker, str(viewport_pos)])
 	await _click_at(viewport_pos)
 
+
+## 把镜头对准某格并等 canvas transform 收敛，返回该格的视口坐标。
+func _focus_and_project(cell: Vector2i) -> Vector2:
+	if battle.camera_controller != null:
+		battle.camera_controller.focus_on(cell)
+		if battle.camera != null and battle.camera.has_method("force_update_scroll"):
+			battle.camera.force_update_scroll()
+	return await _settled_project(cell)
+
+
+## 等投影稳定（连续两帧变化 < 0.5px）后返回；最多 40 帧，超时就返回最后一次。
+func _settled_project(cell: Vector2i) -> Vector2:
+	var viewport: Viewport = battle.get_viewport()
+	var last: Vector2 = viewport.get_canvas_transform() * BoardInteraction.cell_center(cell)
+	for index: int in 40:
+		await _frames(1)
+		var now: Vector2 = viewport.get_canvas_transform() * BoardInteraction.cell_center(cell)
+		if now.distance_to(last) < 0.5:
+			return now
+		last = now
+	return last
+
+## 收起左下角角色技能面板（没开就返回 false）。它会盖住棋盘，留着点不到格子。
+func _close_character_panel() -> bool:
+	if battle.hud == null or battle.hud.character_skill_host == null:
+		return false
+	if not battle.hud.character_skill_host.visible:
+		return false
+	var toggle: Control = battle.hud.character_skill_toggle
+	if toggle == null:
+		return false
+	await _click_control(toggle)
+	await _frames(3)
+	return not battle.hud.character_skill_host.visible
 
 ## 把鼠标移到某点并返回该点下的 Control（没有返回空串）。只做诊断，不点击。
 func _hover_control_at(viewport_pos: Vector2) -> String:
