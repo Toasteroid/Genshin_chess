@@ -863,6 +863,8 @@ func _on_story_wave_force_clear(wave_id: int) -> void:
 			continue
 		story_port.remove_unit(int(raw))
 	wave_spawner.mark_cleared(wave_id)
+	_refresh_turn_order_bar()
+	_refresh_wave_hud()
 
 
 ## 演出编排：把剧本给的「原语序列」交给 CinematicRunner 顺序执行（异步，不阻塞主线程）。

@@ -81,6 +81,25 @@ func _plan(label: String, skip_count: int, expect_chapter: String, expect_target
 		_check("[%s] 被跳过的第一波已算清空" % label, scene.wave_director.cleared.has(1))
 		_check("[%s] 第二波照常刷出（%s）" % [label, str(scene.wave_director.spawned)],
 			scene.wave_director.spawned.has(2))
+	# 被跳过的波次：撤场后不能再出现在行动轴 / 行动轴面板上（用户 2026-12-05 报障）
+	for wave_id: int in [1, 2, 3]:
+		if not scene.wave_director.spawned.has(wave_id):
+			continue
+		if skip_count < 3 + wave_id - 0:
+			continue
+		pass
+	var axis: Array = scene.session.turn_manager.action_axis()
+	var bar_ids: Array = []
+	for raw_entry: Variant in scene.hud.turn_order_bar.entries():
+		bar_ids.append(int((raw_entry as Dictionary).get("unit_id", -1)))
+	var leaked: Array = []
+	for raw: Variant in scene.wave_spawner.unit_ids_of(1):
+		var id: int = int(raw)
+		if axis.has(id) or bar_ids.has(id):
+			leaked.append(id)
+	_check("[%s] 被跳过的第一波不在行动轴里（漏出：%s）" % [label, str(leaked)],
+		skip_count < 4 or leaked.is_empty())
+
 	# 跳过的章节里如果已经 spawn 过友军，补跑不能造出第二个
 	var visage_count: int = 0
 	for unit: UnitState in scene.scenario.units:
