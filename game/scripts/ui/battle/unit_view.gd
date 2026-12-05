@@ -10,6 +10,29 @@ const BAR_WIDTH: float = 26.0
 const BAR_HEIGHT: float = 4.0
 const BAR_OFFSET: float = 16.0
 
+## ---- 血条美术（用户 2026-12-05 指定）----
+## 用 assets/ui/button/HPBar*.png 做条体（贴图本身是白色，按阵营染色）：
+##   我方 = 绿色渐变 + 滚动流光；敌方 = 红色渐变 + 滚动流光；
+##   护盾 = 白色，贴在血条右侧、**和血条共享同一段宽度**；
+##   护甲 = 框**外侧右侧**一个小银盾，里面写护甲点数。
+## 档位取图：普通/我方 HPBar.png；精英 HPBar_Elite.png；铭记 HPBar_Inscribe.png；BOSS HPBar_Boss.png。
+const HP_FRAME_TEXTURES: Dictionary = {
+	"Normal": preload("res://assets/ui/button/HPBar.png"),
+	"Elite": preload("res://assets/ui/button/HPBar_Elite.png"),
+	"Inscribe": preload("res://assets/ui/button/HPBar_Inscribe.png"),
+	"Boss": preload("res://assets/ui/button/HPBar_Boss.png"),
+}
+const HP_BAR_WIDTH: float = 44.0
+const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
+const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
+const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
+const SHIELD_COLOR: Color = Color(0.94, 0.96, 1.0)
+const ARMOR_FILL: Color = Color(0.74, 0.78, 0.86)
+const ARMOR_LINE: Color = Color(0.28, 0.31, 0.38)
+const HP_SHINE_SPEED: float = 0.55
+const HP_SHINE_HALF: float = 0.07
+const HP_STRIPS: int = 16
+
 ## ---- UI-19 状态指示器（用户 2026-11-23 按 RimWorld 口径提的改法）----
 ## 三条硬口径：
 ##   ① **阵亡的叉直接打在小人身上**（居中，不是旁边一个徽章）；
@@ -53,6 +76,8 @@ var _target: Vector2 = Vector2.ZERO
 var _icon_cache: Dictionary = {}
 ## 右上角图标的**晃动相位**（每帧推进；没有图标时不重绘）
 var _icon_phase: float = 0.0
+## 血条流光相位（0..1 循环；_draw 里按帧推进）
+var _hp_shine_phase: float = 0.0
 ## UI-17：分层小人（单位配置里没有 `pawn` 段时为空，退回自绘圆点）
 var _pawn: PawnSprite = null
 
@@ -393,35 +418,154 @@ func _draw() -> void:
 		_draw_floating_icons()
 		return
 
-	# 血条
-	var max_hp: int = unit.get_max_hp()
-	var ratio: float = 1.0 if max_hp <= 0 else clampf(float(unit.get_hp()) / float(max_hp), 0.0, 1.0)
+	# 血条（贴图框 + 渐变流光 + 护盾 + 护甲徽章）
 	var bar_y: float = _bar_offset_y()
-	var origin: Vector2 = Vector2(-BAR_WIDTH * 0.5, bar_y)
-	draw_rect(Rect2(origin, Vector2(BAR_WIDTH, BAR_HEIGHT)), Color(0.1, 0.1, 0.12, 0.85))
-	var hp_color: Color = Color(0.35, 0.8, 0.4)
-	if ratio <= 0.3:
-		hp_color = Color(0.85, 0.3, 0.25)
-	elif ratio <= 0.6:
-		hp_color = Color(0.9, 0.75, 0.3)
-	draw_rect(Rect2(origin, Vector2(BAR_WIDTH * ratio, BAR_HEIGHT)), hp_color)
-
-	# 血量数字。**必须有**：一次 12 点伤害在 26px 宽的血条上只有约 3px，
-	# 用户 2026-11-21 就是因为看不出来而以为「敌人从没掉过血」。
 	var font: Font = ThemeDB.fallback_font
-	if font != null:
-		var text: String = hp_text()
-		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
-		# 圆点：数字在血条下方；分层小人：数字在血条**上方**（下方是头顶，会压住脑袋）
-		var text_y: float = bar_y - 4.0 if _has_pawn() else bar_y + BAR_HEIGHT + 10.0
-		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.92, 0.93, 0.96, 0.95))
+	_draw_hp_bar(bar_y, font)
+	_hp_shine_phase = fmod(_hp_shine_phase + get_process_delta_time() * HP_SHINE_SPEED, 1.0)
 
 	# 监视开火的那一刻：血条上方写 OVERWATCH（用户指定，和准星/瞄准线同时出现）
 	if _callout_left > 0.0:
 		_draw_overwatch_callout(bar_y, font)
 
 	_draw_floating_icons()
+
+
+## 档位取图：玩家和普通敌人用同一张白条，精英/铭记/BOSS 用各自贴图。
+func _hp_frame_texture() -> Texture2D:
+	return HP_FRAME_TEXTURES.get(_hp_frame_key(), HP_FRAME_TEXTURES["Normal"]) as Texture2D
+
+
+## 血量比例对应的颜色：我方绿、敌方红；残血偏橙（保留原来的可读性口径）。
+func _hp_fill_color() -> Color:
+	var base: Color = HP_COLOR_OWN if unit.side == UnitState.Side.PLAYER else HP_COLOR_FOE
+	var max_hp: int = unit.get_max_hp()
+	var ratio: float = 1.0 if max_hp <= 0 else clampf(float(unit.get_hp()) / float(max_hp), 0.0, 1.0)
+	if ratio <= 0.3:
+		return base.lerp(HP_COLOR_LOW, 0.65)
+	return base
+
+
+## 血条布局（纯函数，测试直接断言）：血量/护盾在条内怎么分、护甲多少、用哪档贴图。
+## 口径（用户 2026-12-05）：护盾与血条**共享同一段宽度**，护盾接在血条右侧；
+## 护盾超过剩余宽度时按 hp:(hp+shield) 的比例压缩，保证护盾永远看得见。
+func hp_bar_layout() -> Dictionary:
+	if unit == null:
+		return {}
+	var max_hp: int = unit.get_max_hp()
+	var hp: float = float(maxi(0, unit.get_hp()))
+	var shield: float = maxf(0.0, unit.get_shield())
+	var hp_frac: float = 0.0
+	var shield_frac: float = 0.0
+	if hp + shield > 0.0:
+		hp_frac = hp / (hp + shield)
+		shield_frac = 1.0 - hp_frac
+	elif max_hp > 0:
+		hp_frac = clampf(hp / float(max_hp), 0.0, 1.0)
+	return {
+		"frame": _hp_frame_key(),
+		"hp_frac": hp_frac,
+		"shield_frac": shield_frac,
+		"armor": int(unit.attributes.get_final(AttributeSet.ARMOR)),
+		"max_hp": max_hp,
+	}
+
+
+## 用哪一档贴图（Normal / Elite / Inscribe / Boss）。
+func _hp_frame_key() -> String:
+	if unit == null:
+		return "Normal"
+	if unit.side == UnitState.Side.ENEMY:
+		var rank: String = str(unit.rank)
+		if HP_FRAME_TEXTURES.has(rank):
+			return rank
+	return "Normal"
+
+
+## 血条本体：白色板当「框」，内缩一格画暗槽 → 绿/红渐变 + 滚动流光；
+## 护盾是白色段，紧接在血条右侧、**和血条共享同一段宽度**；护甲在框外右侧用银盾包住数字。
+func _draw_hp_bar(bar_y: float, font: Font) -> void:
+	var tex: Texture2D = _hp_frame_texture()
+	if tex == null or unit == null:
+		return
+	var w: float = HP_BAR_WIDTH
+	var tex_size: Vector2 = tex.get_size()
+	var h: float = w * tex_size.y / maxf(1.0, tex_size.x)
+	var frame_rect: Rect2 = Rect2(Vector2(-w * 0.5, bar_y), Vector2(w, h))
+	var inner_rect: Rect2 = frame_rect.grow(-1.2)
+	var src: Rect2 = Rect2(Vector2.ZERO, tex_size)
+	# ① 框：贴图原色（白色）
+	draw_texture_rect_region(tex, frame_rect, src, Color(0.88, 0.90, 0.94, 0.95))
+	# ② 空槽：同一张贴图内缩一圈、染暗
+	draw_texture_rect_region(tex, inner_rect, src, Color(0.12, 0.13, 0.16, 0.95))
+	# ③ 血量与护盾共享内槽宽度（口径见 hp_bar_layout）
+	var layout: Dictionary = hp_bar_layout()
+	var hp_frac: float = float(layout.get("hp_frac", 0.0))
+	var shield_frac: float = float(layout.get("shield_frac", 0.0))
+	var inner_w: float = inner_rect.size.x
+	var inner_h: float = inner_rect.size.y
+	var origin: Vector2 = inner_rect.position
+	var strip_w: float = inner_w / float(HP_STRIPS)
+	var hp_px: float = inner_w * hp_frac
+	var base: Color = _hp_fill_color()
+	var shine_center: float = _hp_shine_phase
+	for i: int in HP_STRIPS:
+		var x0: float = strip_w * float(i)
+		if x0 >= hp_px:
+			break
+		var x1: float = minf(strip_w * float(i + 1), hp_px)
+		var t0: float = x0 / inner_w
+		var color: Color = base.lerp(base.lightened(0.35), t0)
+		var dist: float = absf(t0 - shine_center)
+		if dist < HP_SHINE_HALF:
+			# 流光只是「扫过的一道光」，不能亮到和白色护盾段混淆
+			color = color.lerp(Color(1.0, 1.0, 1.0, color.a),
+				(1.0 - dist / HP_SHINE_HALF) * 0.38)
+		var src_w: float = tex_size.x * (x1 - x0) / inner_w
+		draw_texture_rect_region(tex, Rect2(origin + Vector2(x0, 0.0), Vector2(x1 - x0, inner_h)),
+			Rect2(Vector2(tex_size.x * t0, 0.0), Vector2(src_w, tex_size.y)), color)
+	# ④ 护盾：白色段（右接血条），同样用贴图裁切
+	if shield_frac > 0.0:
+		var sx0: float = hp_px
+		var src_w2: float = tex_size.x * (inner_w - sx0) / inner_w
+		draw_texture_rect_region(tex, Rect2(origin + Vector2(sx0, 0.0),
+			Vector2(inner_w - sx0, inner_h)),
+			Rect2(Vector2(tex_size.x * sx0 / inner_w, 0.0), Vector2(src_w2, tex_size.y)),
+			SHIELD_COLOR)
+	# ⑤ 护甲：框外右侧的小银盾
+	var armor: int = int(layout.get("armor", 0))
+	if armor > 0:
+		_draw_armor_badge(Vector2(frame_rect.end.x + 8.0, frame_rect.position.y + h * 0.5),
+			armor, font)
+	# ⑥ 血量数字
+	if font != null:
+		var text: String = hp_text()
+		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+		var text_y: float = bar_y - 4.0 if _has_pawn() else bar_y + h + 11.0
+		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.94, 0.95, 0.98, 0.95))
+
+
+## 护甲徽章：一个银色小盾牌 + 里面的点数（护甲 = 固定伤害减免）
+func _draw_armor_badge(center: Vector2, armor: int, font: Font) -> void:
+	var s: float = 5.0
+	var points: PackedVector2Array = PackedVector2Array([
+		center + Vector2(-s, -s * 0.9),
+		center + Vector2(s, -s * 0.9),
+		center + Vector2(s, s * 0.25),
+		center + Vector2(0.0, s * 1.15),
+		center + Vector2(-s, s * 0.25),
+	])
+	draw_colored_polygon(points, ARMOR_FILL)
+	var outline: PackedVector2Array = points.duplicate()
+	outline.append(points[0])
+	draw_polyline(outline, ARMOR_LINE, 1.0, true)
+	if font == null:
+		return
+	var text: String = str(armor)
+	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+	draw_string(font, center + Vector2(-size.x * 0.5, size.y * 0.32), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.16, 0.18, 0.22, 0.95))
 
 
 ## 脚底蓝圈：压扁的椭圆环，画在身体之前（= 站在圈里）。
