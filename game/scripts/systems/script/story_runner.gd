@@ -195,6 +195,9 @@ func _wait_satisfied() -> bool:
 			return world.kill_count(int(_waiting.get("side", 1))) >= int(_waiting.get("count", 0))
 		"targets_remaining":
 			return world.targets_remaining() == int(_waiting.get("count", 0))
+		"region_entered":
+			return world.region_entered(_waiting.get("cells", []) as Array,
+				_waiting.get("units", []) as Array)
 		"flag":
 			return world.flag(str(_waiting.get("name", "")))
 		"weapon_fired":

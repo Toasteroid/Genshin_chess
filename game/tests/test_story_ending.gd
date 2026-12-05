@@ -21,8 +21,10 @@ func _run() -> void:
 	var ids: Array = chapters.map(func(c: Dictionary) -> String: return str(c.get("id", "")))
 	_check("章节顺序含 wave_3（%s）" % str(ids), ids == ["tutorial_1", "tutorial_2", "tutorial_3", "wave_1", "wave_2", "wave_3"])
 	var wave3: Dictionary = chapters[5]
-	_check("第三波有相机锁定", _has_op(wave3, "camera") and _has_wait(wave3, "cell_reached"))
-	_check("第三波有敌人撤场", _has_op(wave3, "enemies_leave"))
+	_check("第三波演出期间锁输入", _has_op(wave3, "input_lock"))
+	_check("第三波有相机锁定 + cine 编排", _has_op(wave3, "camera") and _has_cine(wave3))
+	_check("第三波用「走进框线」触发（region_entered）", _has_wait(wave3, "region_entered"))
+	_check("第三波用真实自杀链（不再用 enemies_leave）", not _has_op(wave3, "enemies_leave"))
 	_check("第三波切到尾声场景", _has_op(wave3, "scene_change"))
 	var elites: Array = (raw["waves"] as Array).map(func(w: Dictionary) -> Array: return w.get("units", []) if int(w.get("id", 0)) == 3 else [])[2]
 	var camera_step: Dictionary = (wave3["steps"] as Array).filter(func(s: Dictionary) -> bool: return str(s.get("op", "")) == "camera")[0]
@@ -50,21 +52,25 @@ func _run() -> void:
 	var enemies_before: int = _alive_enemies(scene)
 	_check("第三波精英在场（%d）" % enemies_before, enemies_before > 0)
 	# 推完演出对话：剧本会执行 enemies_leave（撤场）并给出「到薇斯纳家」的目标
-	await _drain_dialogue(scene, 30)
-	await _frames(6)
-	_check("演出后敌人撤场（在场 %d）" % _alive_enemies(scene), _alive_enemies(scene) == 0)
-	_check("目标变成「到薇斯纳家」（实际「%s」）" % scene.story_view.objective_text(),
-		scene.story_view.objective_text().contains("薇斯纳"))
+	# 演出是异步的（走位/抱人/施法/等 3 秒）：一边点对白一边等目标出现
+	await _play_until_objective(scene, 4000)
+	_check("演出后三名纵火者都倒下（在场 %d）" % _alive_enemies(scene), _alive_enemies(scene) == 0)
+	_check("地上留下尸体（%d 具）" % _corpse_count(scene), _corpse_count(scene) >= 3)
+	_check("目标变成「走进红色框线」（实际「%s」）" % scene.story_view.objective_text(),
+		scene.story_view.objective_text().contains("框线"))
+	# 表现层断言（AGENTS §5）：光有状态不够，玩家看得见的东西也要能断言
+	_check("撤退区域真的画出来（%d 格）" % scene.exit_region_cells().size(),
+		scene.exit_region_cells().size() == 9)
+	_check("屏幕边缘指引三角已激活", scene.story_beacon != null and scene.story_beacon.active)
+	var vodya_view = scene._unit_views.get(2, null)
+	_check("沃雅妮莎背对镜头（朝北，面向纵火者）：%s" % ("-" if vodya_view == null else vodya_view.facing()),
+		vodya_view != null and vodya_view.facing() == "north")
 	# 走到门口（(53,43) 的门）→ 剧本请求切场景（测试拦截）
 	# 门格本身是关门地形，站到门口相邻格即可（radius 1 判定）
 	var door: Vector2i = Vector2i(91, 31)
-	var placed: bool = false
-	for offset: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-		if scene.grid.place_unit(1, door + offset):
-			placed = true
-			break
-	_check("能站到薇斯纳家门口旁边", placed)
-	await _frames(10)
+	var placed: bool = scene.grid.place_unit(1, Vector2i(door.x - 1, door.y))
+	_check("能站进红色框线（%s）" % str(door), placed)
+	await _wait_scene_change(scene, 240)
 	_check("到门口后剧本请求切到尾声场景（%s）" % scene.last_story_scene_change,
 		scene.last_story_scene_change == "res://scenes/battle/house.tscn")
 
@@ -115,6 +121,19 @@ func _alive_enemies(scene) -> int:
 	return n
 
 
+func _has_cine(chapter: Dictionary) -> bool:
+	for step: Dictionary in (chapter.get("steps", []) as Array):
+		if str(step.get("op", "")) == "cine":
+			return true
+	return false
+
+
+func _corpse_count(scene) -> int:
+	if scene.session == null or scene.session.corpses == null:
+		return 0
+	return scene.session.corpses.count()
+
+
 func _has_op(chapter: Dictionary, op: String) -> bool:
 	for step: Dictionary in (chapter.get("steps", []) as Array):
 		if str(step.get("op", "")) == op:
@@ -128,6 +147,23 @@ func _has_wait(chapter: Dictionary, kind: String) -> bool:
 		if w is Dictionary and str((w as Dictionary).get("type", "")) == kind:
 			return true
 	return false
+
+
+## 一边点对白一边等「走进框线」的目标出现（演出是异步的，不能只点几下就断言）。
+func _play_until_objective(scene, max_frames: int) -> void:
+	for frame: int in max_frames:
+		if scene.story_view.objective_text().contains("框线"):
+			return
+		if scene.story_view.is_busy():
+			scene.story_view.advance()
+		await _frames(1)
+
+
+func _wait_scene_change(scene, max_frames: int) -> void:
+	for frame: int in max_frames:
+		if scene.last_story_scene_change == "res://scenes/battle/house.tscn":
+			return
+		await _frames(1)
 
 
 func _drain_dialogue(scene, limit: int) -> void:

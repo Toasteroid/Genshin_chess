@@ -27,6 +27,8 @@ const AIM_BLOCKED_COLOR: Color = Color(1.0, 0.30, 0.28, 0.95)
 const AIM_DASH: float = 7.0
 const AIM_GAP: float = 5.0
 const AIM_WIDTH: float = 2.0
+## 撤退区域：红色发光框线（演出指引）
+const EXIT_REGION_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
 const HOVER_LINE: Color = Color(1, 1, 1, 0.55)
 const SELECTED_LINE: Color = Color(1.0, 0.90, 0.30, 0.95)
 const TARGET_LINE: Color = Color(0.95, 0.35, 0.30, 0.95)
@@ -50,6 +52,27 @@ var _aim_blocked: Array[Vector2] = []
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 ## 敌人意图的绘制层（独立画布，见 IntentOverlay）
 var _intent_overlay: IntentOverlay = null
+## 撤退区域（演出用）：红色发光框线，把区域外边界圈出来
+var _exit_region: Array[Vector2i] = []
+
+
+## 撤退区域：传空数组 = 隐藏。只影响绘制。
+func set_exit_region(cells: Array[Vector2i]) -> void:
+	_exit_region = cells.duplicate()
+	queue_redraw()
+
+
+func clear_exit_region() -> void:
+	if _exit_region.is_empty():
+		return
+	_exit_region.clear()
+	queue_redraw()
+
+
+func exit_region_cells() -> Array[Vector2i]:
+	return _exit_region.duplicate()
+
+
 ## 主/副武器目标选择：绿色发光虚线圈出可攻击范围
 var _weapon_range: Array[Vector2i] = []
 ## 方向型角色技能的候选地面（地形战术：正上/下/左/右 1~2 格）
@@ -313,6 +336,7 @@ func _draw() -> void:
 	for group: Array in RangeOutline.components(_all_ap):
 		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
+	_draw_exit_region(cell_size)
 	_draw_weapon_range(cell_size)
 	_draw_skill_direction(cell_size)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
@@ -336,6 +360,15 @@ func _draw() -> void:
 		_draw_peek_arrow(
 			BoardInteraction.cell_center(_peek_from), BoardInteraction.cell_center(_peek_to))
 
+
+
+## 撤退区域：红色发光框线（和移动范围同一套圆角几何，只换颜色）
+func _draw_exit_region(cell_size: float) -> void:
+	if _exit_region.is_empty():
+		return
+	for group: Array in RangeOutline.components(_exit_region):
+		RangeOutline.draw_region(self, group, EXIT_REGION_COLOR, cell_size,
+			OUTLINE_WIDTH * 1.6, OUTLINE_INSET, OUTLINE_RADIUS)
 
 
 ## 绿色武器射程：与移动范围同一套圆角几何，但描边改为虚线。

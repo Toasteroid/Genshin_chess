@@ -167,6 +167,16 @@ func moved_ap(unit_id: int) -> int:
 	return int(_moved.get(unit_id, 0))
 
 
+## 演出撤退判定：委托给棋盘（由场景注入的查询函数），不在这里重复实现格子逻辑。
+var region_query: Callable = Callable()
+
+
+func region_entered(cells: Array, units: Array) -> bool:
+	if not region_query.is_valid():
+		return false
+	return bool(region_query.call(units, cells))
+
+
 func reloaded(unit_id: int) -> bool:
 	return bool(_reloaded.get(unit_id, false))
 

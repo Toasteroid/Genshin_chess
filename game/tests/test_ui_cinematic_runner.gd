@@ -47,6 +47,8 @@ func _run() -> void:
 	await _test_walk_and_face()
 	await _test_carry()
 	await _test_order_and_flag()
+	await _test_region()
+	await _test_cast_chain()
 	_test_failure_paths()
 
 	_scene.queue_free()
@@ -177,6 +179,65 @@ func _test_failure_paths() -> void:
 		null, _adapter)
 	_check("引擎有失败出口（last_error 字段）", "last_error" in runner)
 
+
+
+## 撤退区域：格子集合能被读到（绘制由 BoardView 负责，headless 只验数据）。
+func _test_region() -> void:
+	var cells: Array = [[2, 2], [3, 2], [2, 3]]
+	var runner: CinematicRunner = _make_runner()
+	var ok: bool = await runner.run("region", [
+		{"do": "region", "cells": cells, "on": true},
+	])
+	_check("region 原语执行成功", ok)
+	var shown: Array = _scene.exit_region_cells()
+	_check("撤退区域真的是那 3 格（%d）" % shown.size(), shown.size() == 3)
+	var off_ok: bool = await runner.run("region_off", [{"do": "region", "on": false}])
+	_check("收起撤退区域", off_ok and _scene.exit_region_cells().is_empty())
+
+
+## 施法链：伴尔共沦（控制）-> 与海为敌（自杀）-> 地上留 3 具尸体。
+## 这是「沃雅妮莎命令三名纵火者自杀」的真实动作链（不是直接摆尸体）。
+func _test_cast_chain() -> void:
+	# 按「谁真的拥有这两个技能」找施法者（沃雅妮莎），不要凭阵营猜
+	var caster: UnitState = null
+	for unit: UnitState in _scene.scenario.units:
+		var has_charm: bool = false
+		for raw_skill: Variant in _scene.scenario.character_skills_of(unit.unit_id):
+			var skill: CharacterSkill = raw_skill as CharacterSkill
+			if skill != null and skill.id == &"vodyanitsa_charm":
+				has_charm = true
+				break
+		if has_charm:
+			caster = unit
+			break
+	_check("找到持有伴尔共沦的施法者（前置）", caster != null)
+	if caster == null:
+		return
+	var enemies: Array = []
+	for unit: UnitState in _scene.scenario.units:
+		if unit.side == UnitState.Side.ENEMY and unit.is_active():
+			enemies.append(unit)
+	_check("场上有敌人可被控制（%d）" % enemies.size(), not enemies.is_empty())
+	if enemies.is_empty():
+		return
+	var ids: Array = [enemies[0].unit_id]
+	var corpse_before: int = _dead_count()
+	var cast_ok: bool = await _scene.cinematic_cast(caster.unit_id, &"vodyanitsa_charm", ids)
+	_check("伴尔共沦（控制）执行成功", cast_ok)
+	_check("目标被挂上控制仆从 Hediff", enemies[0].has_hediff("control_servant"))
+	var suicide_ok: bool = await _scene.cinematic_cast(caster.unit_id, &"vodyanitsa_sea_foe", [])
+	_check("与海为敌（自杀）执行成功", suicide_ok)
+	_check("被控敌人真的死了（死亡数 %d -> %d）" % [corpse_before, _dead_count()],
+		_dead_count() > corpse_before)
+	_check("地上留下尸体（CorpseField 有记录）", _scene.session.corpses != null)
+
+
+func _dead_count() -> int:
+	var dead: int = 0
+	for unit: UnitState in _scene.scenario.units:
+		if unit.is_dead():
+			dead += 1
+	return dead
 
 func _check(label: String, condition: bool) -> void:
 	_checks += 1

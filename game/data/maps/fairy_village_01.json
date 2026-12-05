@@ -39999,6 +39999,10 @@
         "title": "第三波：演出",
         "steps": [
           {
+            "op": "input_lock",
+            "on": true
+          },
+          {
             "op": "camera",
             "mode": "focus",
             "cells": [
@@ -40022,9 +40026,111 @@
             "advance": "click"
           },
           {
+            "op": "cine",
+            "id": "w3_carry",
+            "steps": [
+              {
+                "do": "camera",
+                "mode": "follow",
+                "unit": "prasatige"
+              },
+              {
+                "do": "walk",
+                "unit": "prasatige",
+                "near": "alyosha",
+                "speed": 0.12
+              },
+              {
+                "do": "carry",
+                "carrier": "prasatige",
+                "carried": "alyosha",
+                "on": true
+              },
+              {
+                "do": "wait",
+                "seconds": 0.4
+              },
+              {
+                "do": "walk",
+                "unit": "visage",
+                "near": "prasatige",
+                "speed": 0.12
+              },
+              {
+                "do": "wait",
+                "seconds": 0.2
+              }
+            ]
+          },
+          {
+            "wait": {
+              "type": "flag",
+              "name": "cine_w3_carry_done"
+            }
+          },
+          {
             "op": "narrate",
             "text": "你开始头也不回的，跟随帕拉萨提和维萨戈向村口跑去。帕拉萨提一把将你抱了起来，随后用随身携带的蜜蜡封住了你的耳朵。",
             "advance": "click"
+          },
+          {
+            "op": "cine",
+            "id": "w3_run",
+            "steps": [
+              {
+                "do": "camera",
+                "mode": "follow",
+                "unit": "visage"
+              },
+              {
+                "do": "walk",
+                "unit": "visage",
+                "cell": [
+                  49,
+                  43
+                ],
+                "speed": 0.1
+              },
+              {
+                "do": "camera",
+                "mode": "follow",
+                "unit": "prasatige"
+              },
+              {
+                "do": "walk",
+                "unit": "prasatige",
+                "cell": [
+                  48,
+                  42
+                ],
+                "speed": 0.1
+              },
+              {
+                "do": "place",
+                "unit": "alyosha",
+                "near": "prasatige"
+              },
+              {
+                "do": "carry",
+                "carrier": "prasatige",
+                "carried": "alyosha",
+                "on": false
+              },
+              {
+                "do": "camera",
+                "mode": "stop"
+              },
+              {
+                "do": "wait",
+                "seconds": 0.3
+              }
+            ]
+          },
+          {
+            "wait": {
+              "type": "flag",
+              "name": "cine_w3_run_done"
+            }
           },
           {
             "op": "narrate",
@@ -40043,22 +40149,189 @@
             "advance": "click"
           },
           {
-            "op": "enemies_leave"
+            "op": "camera",
+            "mode": "focus",
+            "cells": [
+              [
+                8,
+                9
+              ],
+              [
+                14,
+                7
+              ],
+              [
+                17,
+                11
+              ]
+            ]
           },
           {
-            "op": "objective_set",
-            "text": "来到薇斯纳的家里（走到门口）"
+            "op": "cine",
+            "id": "w3_vodya",
+            "steps": [
+              {
+                "do": "camera",
+                "mode": "focus",
+                "cell": [
+                  10,
+                  12
+                ]
+              },
+              {
+                "do": "face",
+                "unit": "vodyanitsa",
+                "dir": "north"
+              },
+              {
+                "do": "wait",
+                "seconds": 0.4
+              },
+              {
+                "do": "cast",
+                "unit": "vodyanitsa",
+                "skill": "vodyanitsa_charm",
+                "targets": "*"
+              },
+              {
+                "do": "wait",
+                "seconds": 3
+              },
+              {
+                "do": "cast",
+                "unit": "vodyanitsa",
+                "skill": "vodyanitsa_sea_foe",
+                "targets": []
+              },
+              {
+                "do": "camera",
+                "mode": "stop"
+              },
+              {
+                "do": "wait",
+                "seconds": 0.6
+              }
+            ]
           },
           {
             "wait": {
-              "type": "cell_reached",
-              "unit": 1,
-              "cell": [
-                91,
-                31
-              ],
-              "radius": 1
+              "type": "flag",
+              "name": "cine_w3_vodya_done"
             }
+          },
+          {
+            "op": "cine",
+            "id": "w3_region",
+            "steps": [
+              {
+                "do": "input_lock",
+                "on": false
+              },
+              {
+                "do": "region",
+                "cells": [
+                  [
+                    90,
+                    30
+                  ],
+                  [
+                    90,
+                    31
+                  ],
+                  [
+                    90,
+                    32
+                  ],
+                  [
+                    91,
+                    30
+                  ],
+                  [
+                    91,
+                    31
+                  ],
+                  [
+                    91,
+                    32
+                  ],
+                  [
+                    92,
+                    30
+                  ],
+                  [
+                    92,
+                    31
+                  ],
+                  [
+                    92,
+                    32
+                  ]
+                ],
+                "on": true
+              }
+            ]
+          },
+          {
+            "op": "objective_set",
+            "text": "带着她们走进红色框线（薇斯纳家门口）"
+          },
+          {
+            "wait": {
+              "type": "region_entered",
+              "cells": [
+                [
+                  90,
+                  30
+                ],
+                [
+                  90,
+                  31
+                ],
+                [
+                  90,
+                  32
+                ],
+                [
+                  91,
+                  30
+                ],
+                [
+                  91,
+                  31
+                ],
+                [
+                  91,
+                  32
+                ],
+                [
+                  92,
+                  30
+                ],
+                [
+                  92,
+                  31
+                ],
+                [
+                  92,
+                  32
+                ]
+              ],
+              "units": []
+            }
+          },
+          {
+            "op": "cine",
+            "id": "w3_clear",
+            "steps": [
+              {
+                "do": "region",
+                "on": false
+              },
+              {
+                "do": "camera",
+                "mode": "stop"
+              }
+            ]
           },
           {
             "op": "scene_change",

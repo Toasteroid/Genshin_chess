@@ -432,6 +432,7 @@ func _ready() -> void:
 	if story_host != null and story_host.port != null:
 		story_host.port.input_lock_changed.connect(set_input_locked)
 		story_host.port.cinematic_requested.connect(_run_cinematic)
+		story_host.adapter.region_query = Callable(self, "any_unit_on_cells")
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
@@ -680,6 +681,154 @@ func _on_story_scene_change(path: String) -> void:
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
 ## 场景保留同名入口 —— 输入分发与场景级测试都走这里，行为与拆分前一致。
+## 演出施法：不消耗玩家回合、不经过玩家输入，但**走真实动作链**（ControlAction / SeaSuicideAction），
+## 所以控制 Hediff、留尸、飘字、技能特效全部和玩家真放技能一致（AGENTS §12.4 单一战斗真相）。
+func cinematic_cast(unit_id: int, skill_id: StringName, target_ids: Array) -> bool:
+	if scenario == null or session == null:
+		return false
+	var actor: UnitState = scenario.unit_by_id(unit_id)
+	if actor == null or not actor.is_active():
+		push_error("演出施法：单位不存在或已离场 u%d" % unit_id)
+		return false
+	var skill: CharacterSkill = null
+	for raw: Variant in scenario.character_skills_of(unit_id):
+		var candidate: CharacterSkill = raw as CharacterSkill
+		if candidate != null and candidate.id == skill_id:
+			skill = candidate
+			break
+	if skill == null:
+		push_error("演出施法：技能不存在 %s（u%d）" % [str(skill_id), unit_id])
+		Reject.warn("演出", "技能不存在：%s" % str(skill_id), "")
+		return false
+	var targets: Array = []
+	for raw_id: Variant in target_ids:
+		var target: UnitState = scenario.unit_by_id(int(raw_id))
+		if target != null and not target.is_gone():
+			targets.append(target)
+	var action: BattleAction = null
+	match str(skill.effect):
+		"control":
+			if targets.is_empty():
+				push_error("演出施法：control 技能没有目标 %s" % str(skill_id))
+				return false
+			var servant: HediffDefinition = scenario.hediff_lookup.call("control_servant") as HediffDefinition
+			var crown: HediffDefinition = scenario.hediff_lookup.call("control_crown") as HediffDefinition
+			action = ControlAction.new(actor, targets, balance, session.rng, servant, crown,
+				session.event_sink())
+		"sea_suicide":
+			var suicide: SeaSuicideAction = SeaSuicideAction.new(
+				actor, &"vodyanitsa_charm", "control_crown", session.event_sink())
+			suicide.units = session.units
+			action = suicide
+		_:
+			push_error("演出施法：暂不支持 effect=%s" % str(skill.effect))
+			return false
+	if action == null:
+		return false
+	# 导演口径：演出里的施法不受行动点限制（她本来就不在回合序里）。
+	# 缺 AP 就补到够用 —— 不补的话 ControlAction 会以 no_ap 被拒，演出直接断。
+	if actor.get_ap() <= 0:
+		actor.set_ap(2)
+	var is_control: bool = str(skill.effect) == "control"
+	var attempts: int = 0
+	while true:
+		attempts += 1
+		play_skill_effect(str(skill_id), grid.get_cell_of(unit_id), Vector2i.ZERO)
+		# 正常路径：入队，由 driver 统一推进（和 AI/玩家同一条真相链）。
+		# 有些时刻会话没有「正在行动的单位」（演出期间回合可能刚好断在这），
+		# 这时直接执行同一个动作对象——仍然是同一个 Action 实现，不另开战斗逻辑。
+		if not session.submit(action):
+			push_warning("演出施法：%s 无法入队（没有活动回合），改为直接执行" % str(skill_id))
+			action.step()
+			session.sync_deaths()
+			await _play_events()
+			for frame: int in 2:
+				await get_tree().process_frame
+		else:
+			# 唯一合法的推进入口是 driver（A-43）：kick_and_wait 会把这手动作真正结算完
+			if driver != null:
+				await driver.kick_and_wait()
+			for frame: int in 4:
+				await get_tree().process_frame
+		if not action.rejected_reason.is_empty():
+			push_error("演出施法：%s 被拒（%s）" % [str(skill_id), action.rejected_reason])
+			Reject.warn("演出", "施法被拒：%s" % action.rejected_reason, str(skill_id))
+			return false
+		# 控制类技能按命中率结算（115% - WILL）。演出要「三名纵火者都被控制」的画面，
+		# 所以没控住的就再唱一次（最多 3 次），否则后面的自杀会少死几个、画面崩掉。
+		if not is_control:
+			return true
+		var uncontrolled: int = 0
+		for raw: Variant in targets:
+			var unit: UnitState = raw as UnitState
+			if unit != null and unit.is_active() and not unit.is_controlled():
+				uncontrolled += 1
+		if uncontrolled == 0:
+			return true
+		if attempts >= 3:
+			push_error("演出施法：%s 重试 %d 次仍有 %d 个目标未被控制" % [str(skill_id), attempts, uncontrolled])
+			return false
+		actor.set_ap(2)
+		var retry_targets: Array = []
+		for raw: Variant in targets:
+			var unit: UnitState = raw as UnitState
+			if unit != null and unit.is_active() and not unit.is_controlled():
+				retry_targets.append(unit)
+		if retry_targets.is_empty():
+			return true
+		var servant_retry: HediffDefinition = scenario.hediff_lookup.call("control_servant") as HediffDefinition
+		var crown_retry: HediffDefinition = scenario.hediff_lookup.call("control_crown") as HediffDefinition
+		action = ControlAction.new(actor, retry_targets, balance, session.rng, servant_retry, crown_retry,
+			session.event_sink())
+	return true
+
+## 演出：显示/收起撤退区域（红色发光框线），并在屏幕边缘给绿色三角指引。
+func show_exit_region(cells: Array[Vector2i], on: bool = true) -> void:
+	if board_view == null:
+		return
+	if on:
+		board_view.set_exit_region(cells)
+		if story_host != null and story_host.port != null and not cells.is_empty():
+			story_host.port.show_beacon(_region_center(cells), true)
+	else:
+		board_view.clear_exit_region()
+		if story_host != null and story_host.port != null:
+			story_host.port.show_beacon(Vector2i(-1, -1), false)
+
+
+func exit_region_cells() -> Array[Vector2i]:
+	return board_view.exit_region_cells() if board_view != null else ([] as Array[Vector2i])
+
+
+func _region_center(cells: Array[Vector2i]) -> Vector2i:
+	var total: Vector2i = Vector2i.ZERO
+	for cell: Vector2i in cells:
+		total += cell
+	return Vector2i(total.x / cells.size(), total.y / cells.size())
+
+
+## 演出：给定单位里，有没有人站在给定格子上（"走进框线之后"的判定）。
+func any_unit_on_cells(unit_ids: Array, cells: Array) -> bool:
+	if scenario == null or grid == null:
+		return false
+	var wanted: Dictionary = {}
+	for raw: Variant in unit_ids:
+		wanted[int(raw)] = true
+	# 空列表 = "任意我方单位"（剧本不该硬编码动态分配的 unit_id）
+	if wanted.is_empty() and scenario != null:
+		for unit: UnitState in scenario.units:
+			if unit.side == UnitState.Side.PLAYER and unit.is_active():
+				wanted[unit.unit_id] = true
+	var region: Dictionary = {}
+	for raw: Variant in cells:
+		if raw is Array and (raw as Array).size() == 2:
+			region[Vector2i(int((raw as Array)[0]), int((raw as Array)[1]))] = true
+	for unit_id: Variant in wanted.keys():
+		if region.has(grid.get_cell_of(int(unit_id))):
+			return true
+	return false
+
+
 ## 演出编排：把剧本给的「原语序列」交给 CinematicRunner 顺序执行（异步，不阻塞主线程）。
 ## 完成标志 cine_<id>_done 由引擎自己写；剧本用 wait type=flag 等它。
 func _run_cinematic(sequence_id: String, steps: Array) -> void:

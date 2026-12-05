@@ -78,6 +78,12 @@ func setup(
 
 
 ## 死亡 → 尸体同步（撤场/剧本离场不算死亡，不会留尸）
+## 公开出口：把「已死亡的单位」同步进尸体场（演出里直接执行动作时用）。
+## 正常推进路径由 advance() 内部调用，这里只是同一件事的对外入口。
+func sync_deaths() -> void:
+	_sync_corpses()
+
+
 func _sync_corpses() -> void:
 	if grid == null or corpses == null:
 		return

@@ -147,6 +147,17 @@ func character_skills_of(unit_id: int) -> Array[CharacterSkill]:
 	return out
 
 
+## 按单位配置 id（如 "prasatige"）找它在场上的 unit_id。
+## 剧本里不要硬编码动态分配的 unit_id —— spawn_unit 的顺序一变，id 就变了。
+## 找不到返回 -1（调用方必须当成错误，不许静默）。
+func unit_id_of_config(config_id: String) -> int:
+	for unit: UnitState in units:
+		var config: Dictionary = _unit_configs.get(unit.unit_id, {}) as Dictionary
+		if str(config.get("id", "")) == config_id:
+			return unit.unit_id
+	return -1
+
+
 func main_weapon_of(unit_id: int) -> WeaponState:
 	return _main_weapons.get(unit_id, null) as WeaponState
 

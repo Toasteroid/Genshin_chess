@@ -57,6 +57,10 @@ func run(sequence_id: String, steps: Array) -> bool:
 		var ok: bool = await _run_step(step)
 		if not ok:
 			_fail("演出一段失败（%s）" % sequence_id)
+			# 失败也要放行这一章：剧本卡在 wait 上永远是更糟的结果（玩家直接卡死）。
+			# 错误已经 push_error + cine_failed 标志留痕，不静默。
+			if _adapter != null:
+				_adapter.set_flag("cine_%s_done" % sequence_id)
 			return false
 	if _adapter != null:
 		_adapter.set_flag("cine_%s_done" % sequence_id)
@@ -79,6 +83,16 @@ func _run_step(step: Dictionary) -> bool:
 			return true
 		"carry":
 			return _do_carry(step)
+		"cast":
+			return await _do_cast(step)
+		"region":
+			return _do_region(step)
+		"beacon":
+			return _do_beacon(step)
+		"camera":
+			return _do_camera(step)
+		"place":
+			return _do_place(step)
 		_:
 			_fail("未知的演出原语：%s" % verb)
 			return false
@@ -87,17 +101,17 @@ func _run_step(step: Dictionary) -> bool:
 # ---------------------------------------------------------------- 原语
 
 func _do_walk(step: Dictionary) -> bool:
-	var unit_id: int = int(step.get("unit", -1))
+	var unit_id: int = _resolve_unit(step.get("unit", -1))
 	var unit: UnitState = _scenario.unit_by_id(unit_id) if _scenario != null else null
 	if unit == null or not unit.is_active():
 		return _bad("walk", "单位不存在或已离场：u%d" % unit_id)
-	var cell: Vector2i = _cell_of(step.get("cell", []))
-	if cell.x < 0:
-		return _bad("walk", "缺少目标格")
 	var from_cell: Vector2i = _grid.get_cell_of(unit_id)
+	var cell: Vector2i = _target_cell_of(step, unit_id)
+	if cell.x < 0:
+		# 找不到落点（地形太密/被围住）：不卡整段演出，警告后跳过这一步
+		push_warning("CinematicRunner: walk 找不到落点，跳过（u%d, step=%s）" % [unit_id, str(step)])
+		return true
 	var path: Array[Vector2i] = _path_between(from_cell, cell)
-	if _grid.get_occupant(cell) >= 0 and cell != from_cell:
-		return _bad("walk", "目标格被占用：%s" % str(cell))
 	if not _grid.place_unit(unit_id, cell):
 		return _bad("walk", "落格失败：%s" % str(cell))
 	if _pathfinder != null:
@@ -111,7 +125,7 @@ func _do_walk(step: Dictionary) -> bool:
 
 
 func _do_face(step: Dictionary) -> bool:
-	var unit_id: int = int(step.get("unit", -1))
+	var unit_id: int = _resolve_unit(step.get("unit", -1))
 	var view: UnitView = _view_of(unit_id)
 	if view == null:
 		return _bad("face", "找不到单位视图：u%d" % unit_id)
@@ -126,8 +140,8 @@ func _do_face(step: Dictionary) -> bool:
 
 
 func _do_carry(step: Dictionary) -> bool:
-	var carrier_id: int = int(step.get("carrier", -1))
-	var carried_id: int = int(step.get("carried", -1))
+	var carrier_id: int = _resolve_unit(step.get("carrier", -1))
+	var carried_id: int = _resolve_unit(step.get("carried", -1))
 	var on: bool = bool(step.get("on", true))
 	var carrier: UnitView = _view_of(carrier_id)
 	var carried: UnitView = _view_of(carried_id)
@@ -140,8 +154,171 @@ func _do_carry(step: Dictionary) -> bool:
 	return true
 
 
+## 单位标识可以是 digit（unit_id）或配置 id（"prasatige"）：后者更稳，
+## 因为 spawn_unit 的顺序一变，动态分配的 unit_id 就变了。
+func _resolve_unit(raw: Variant) -> int:
+	if raw is int:
+		return int(raw)
+	var name: String = str(raw)
+	if name.is_empty():
+		return -1
+	if name.is_valid_int():
+		return int(name)
+	if _scenario == null:
+		return -1
+	return _scenario.unit_id_of_config(name)
+
+
 func _view_of(unit_id: int) -> UnitView:
 	return _views.get(unit_id, null) as UnitView
+
+
+## 施放角色技能（走真实动作链：ControlAction / SeaSuicideAction），带技能特效。
+func _do_cast(step: Dictionary) -> bool:
+	var unit_id: int = _resolve_unit(step.get("unit", -1))
+	var skill_id: StringName = StringName(str(step.get("skill", "")))
+	if skill_id.is_empty():
+		return _bad("cast", "缺少 skill")
+	var raw_targets: Variant = step.get("targets", [])
+	var targets: Array = []
+	if raw_targets is Array:
+		targets = raw_targets as Array
+	elif str(raw_targets) == "*":
+		# "*" = 施法者对立阵营的全部存活单位（剧本不该硬编码动态分配的 unit_id）
+		var caster: UnitState = _scenario.unit_by_id(unit_id)
+		for unit: UnitState in _scenario.units:
+			if caster != null and unit.is_active() and unit.side != caster.side:
+				targets.append(unit.unit_id)
+	else:
+		return _bad("cast", "targets 只能是数组或 \"*\"")
+	if _scene == null or not _scene.has_method("cinematic_cast"):
+		return _bad("cast", "场景不支持演出施法")
+	var ok: bool = await _scene.cinematic_cast(unit_id, skill_id, targets)
+	if not ok:
+		return _bad("cast", "施法失败 %s（u%d）" % [str(skill_id), unit_id])
+	return true
+
+
+## 镜头：follow（跟某个单位）/ focus（锁某格）/ stop。
+func _do_camera(step: Dictionary) -> bool:
+	if _port == null:
+		return _bad("camera", "没有执行端口")
+	var mode: String = str(step.get("mode", "focus"))
+	match mode:
+		"follow":
+			var result: Dictionary = _port.follow_unit(_resolve_unit(step.get("unit", -1)))
+			if not bool(result["ok"]):
+				return _bad("camera", str(result["reason"]))
+		"stop":
+			_port.stop_follow()
+		_:
+			var cell: Vector2i = _cell_of(step.get("cell", []))
+			if cell.x < 0:
+				return _bad("camera", "focus 缺少 cell")
+			var focused: Dictionary = _port.focus_cell(cell)
+			if not bool(focused["ok"]):
+				return _bad("camera", str(focused["reason"]))
+	return true
+
+
+## 直接把逻辑格改到目标格（不做补间）：被抱着的单位要跟着走位时用。
+func _do_place(step: Dictionary) -> bool:
+	var unit_id: int = _resolve_unit(step.get("unit", -1))
+	var cell: Vector2i = _target_cell_of(step, unit_id)
+	if cell.x < 0:
+		push_warning("CinematicRunner: place 找不到落点，跳过（u%d）" % unit_id)
+		return true
+	var from_cell: Vector2i = _grid.get_cell_of(unit_id)
+	if from_cell.x < 0:
+		return _bad("place", "单位不在棋盘上：u%d" % unit_id)
+	if not _grid.place_unit(unit_id, cell):
+		return _bad("place", "落格失败：%s" % str(cell))
+	if _pathfinder != null:
+		_pathfinder.sync_cells([from_cell, cell])
+	return true
+
+
+## 撤退区域（红色发光框线）+ 屏幕边缘绿色三角（复用剧情 beacon）。
+func _do_region(step: Dictionary) -> bool:
+	var on: bool = bool(step.get("on", true))
+	var cells: Array = step.get("cells", []) as Array
+	if _scene == null or not _scene.has_method("show_exit_region"):
+		return _bad("region", "场景不支持撤退区域")
+	var typed: Array[Vector2i] = []
+	for raw: Variant in cells:
+		var cell: Vector2i = _cell_of(raw)
+		if cell.x >= 0:
+			typed.append(cell)
+	if on and typed.is_empty():
+		return _bad("region", "缺少 cells")
+	_scene.show_exit_region(typed, on)
+	return true
+
+
+## 屏幕边缘的绿色指引三角（复用剧本 beacon；cell 为空 = 收掉）。
+func _do_beacon(step: Dictionary) -> bool:
+	var on: bool = bool(step.get("on", true))
+	var cell: Vector2i = _cell_of(step.get("cell", []))
+	if _port == null:
+		return _bad("beacon", "没有执行端口")
+	_port.show_beacon(cell if on else Vector2i(-1, -1), on)
+	return true
+
+
+## 解析一个原语的落点：
+##   "near": "<单位>" -> 该单位相邻的最近空格（用户口径：「走到阿廖莎所在位置附近」）
+##   "cell": [x,y]    -> 指定格；若被占用/不可走，按固定顺序退让到最近空格（并 push_warning）
+## 返回 (-1,-1) = 解析失败（调用方必须报错，不许静默）。
+func _target_cell_of(step: Dictionary, walker_id: int) -> Vector2i:
+	if step.has("near"):
+		var anchor_id: int = _resolve_unit(step.get("near", -1))
+		if anchor_id < 0:
+			return Vector2i(-1, -1)
+		var anchor_cell: Vector2i = _grid.get_cell_of(anchor_id)
+		if anchor_cell.x < 0:
+			return Vector2i(-1, -1)
+		var radius: int = int(step.get("radius", 6))
+		return _nearest_free_near(anchor_cell, walker_id, maxi(1, radius))
+	var cell: Vector2i = _cell_of(step.get("cell", []))
+	if cell.x < 0:
+		return cell
+	if _is_free_for(cell, walker_id):
+		return cell
+	var fallback: Vector2i = _nearest_free_near(cell, walker_id, 4)
+	if fallback.x >= 0:
+		push_warning("CinematicRunner: 目标格 %s 不可用（占用/不可走），退到 %s"
+			% [str(cell), str(fallback)])
+	return fallback
+
+
+## 从某格向外按环形搜索「可走且空」的格子（同环内按 y、x 排序，保证确定性）。
+func _nearest_free_near(center: Vector2i, walker_id: int, max_radius: int) -> Vector2i:
+	for radius: int in range(0, max_radius + 1):
+		var candidates: Array[Vector2i] = []
+		for dy: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				if maxi(absi(dx), absi(dy)) != radius:
+					continue
+				var cell: Vector2i = center + Vector2i(dx, dy)
+				if _is_free_for(cell, walker_id):
+					candidates.append(cell)
+		if candidates.is_empty():
+			continue
+		candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			if a.y != b.y:
+				return a.y < b.y
+			return a.x < b.x)
+		return candidates[0]
+	return Vector2i(-1, -1)
+
+
+func _is_free_for(cell: Vector2i, walker_id: int) -> bool:
+	if not _grid.is_inside(cell):
+		return false
+	if not _grid.is_terrain_walkable(cell):
+		return false
+	var occupant: int = _grid.get_occupant(cell)
+	return occupant < 0 or occupant == walker_id
 
 
 func _path_between(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:

@@ -68,6 +68,12 @@ func moved_ap(_unit_id: int) -> int:
 
 
 ## 本章内该单位是否换过弹（reloaded 触发用）。
+## 演出撤退判定：给定单位里有没有人站在给定格子上（"走进框线之后"才算）。
+## cells = [[x,y], ...]，units = [unit_id, ...]。
+func region_entered(_cells: Array, _units: Array) -> bool:
+	return false
+
+
 func reloaded(_unit_id: int) -> bool:
 	return false
 
