@@ -27,6 +27,10 @@
   "melee_reach_bonus": 6,
   "charge_pull": 4,
 
+  "_danger_comment": "威胁图：拿不到敌人武器时的默认射程；威胁权重 = clamp(attack/threat_attack_ref, 0.5, 2.0)。",
+  "danger_default_reach": 12,
+  "threat_attack_ref": 8,
+
   "_guard_comment": "防护：threat_radius 格内、能打到我的敌人每个扣 exposure_penalty；有半掩体补回 cover_scale 的一半；完全打不到（挡视线）再加 unseen_bonus。只做并列裁决，不许盖过 DPR。",
   "threat_radius": 10,
   "exposure_penalty": 2.5,

@@ -56,6 +56,11 @@ var melee_reach_bonus: float = 6.0
 ## 近战每差 1 格的扣分（驱动主动冲脸）。
 var charge_pull: float = 4.0
 
+## 威胁图：拿不到敌人武器时的默认射程（格）。
+var danger_default_reach: int = 12
+## 威胁权重参考值：权重 = clamp(武器 attack / 本值, 0.5, 2.0)，重火力更吓人。
+var threat_attack_ref: float = 8.0
+
 ## 威胁半径：只把这么多格内的敌人算作「会打到我」（避免对远处敌人过度躲藏）。
 var threat_radius: int = 10
 ## 每个「能打到我」的敌人扣的暴露分。
@@ -95,6 +100,8 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.fire_bonus = float(data.get("fire_bonus", weights.fire_bonus))
 	weights.melee_reach_bonus = float(data.get("melee_reach_bonus", weights.melee_reach_bonus))
 	weights.charge_pull = float(data.get("charge_pull", weights.charge_pull))
+	weights.danger_default_reach = int(data.get("danger_default_reach", weights.danger_default_reach))
+	weights.threat_attack_ref = float(data.get("threat_attack_ref", weights.threat_attack_ref))
 	weights.threat_radius = int(data.get("threat_radius", weights.threat_radius))
 	weights.exposure_penalty = float(data.get("exposure_penalty", weights.exposure_penalty))
 	weights.unseen_bonus = float(data.get("unseen_bonus", weights.unseen_bonus))
@@ -136,6 +143,8 @@ func to_dict() -> Dictionary:
 		"fire_bonus": fire_bonus,
 		"melee_reach_bonus": melee_reach_bonus,
 		"charge_pull": charge_pull,
+		"danger_default_reach": danger_default_reach,
+		"threat_attack_ref": threat_attack_ref,
 		"threat_radius": threat_radius,
 		"exposure_penalty": exposure_penalty,
 		"unseen_bonus": unseen_bonus,

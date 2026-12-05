@@ -11,6 +11,9 @@ signal finished(ok: bool)
 const LAYER: int = 200
 
 var battle: Node = null
+## 威胁图缓存（按大回合）：与敌方 AI 用同一份算法，避免「玩家侧 AI 没吃危险图」
+var _danger: AiDangerMap = null
+var _danger_round: int = -1
 var flow: Dictionary = {}
 var steps: Array = []
 var index: int = 0
@@ -109,6 +112,8 @@ func _execute(step: Dictionary) -> bool:
 			return await _story_advance(step)
 		"walk_to":
 			return await _walk_to(step)
+		"reload_once":
+			return await _reload_once(step)
 		"click_nearest_target":
 			var target_cell: Vector2i = _nearest_target()
 			if target_cell == BoardInteraction.OUT_OF_BOUNDS:
@@ -257,10 +262,17 @@ func _player_decision(actor: UnitState) -> AiDecision:
 	var weights: AiWeights = battle.scenario.ai_weights_of(actor.unit_id)
 	if weights == null:
 		weights = AiWeights.load_from()
+	var kind_of: Callable = Callable(battle.grid, "cell_kind_at")
+	var round_number: int = battle.session.round_number()
+	if _danger == null or _danger_round != round_number:
+		_danger = AiDangerMap.build(actor, targets, battle.grid, kind_of, weights,
+			Callable(battle.scenario, "main_weapon_of"), round_number)
+		_danger_round = round_number
 	return AiBrain.decide(
 		actor, _actor_cell(actor.unit_id), battle.scenario.main_weapon_of(actor.unit_id),
-		battle.pathfinder, targets, battle.grid, Callable(battle.grid, "cell_kind_at"),
-		battle.balance, weights, allies, battle.scenario.character_skills_of(actor.unit_id))
+		battle.pathfinder, targets, battle.grid, kind_of,
+		battle.balance, weights, allies, battle.scenario.character_skills_of(actor.unit_id),
+		battle.scenario.ai_style_of(actor.unit_id), _danger)
 
 
 ## 把决策翻译成真实点击。返回 false = 这个决策点不出来（必须显式失败，不许静默）。
@@ -541,6 +553,8 @@ func _combat_bot_until_reached(step: Dictionary) -> bool:
 	if until.is_empty():
 		return false
 	match until:
+		"chapter":
+			return _chapter() == str(step.get("chapter", ""))
 		"wave_cleared":
 			return _wave_cleared(int(step.get("wave", 1)))
 		"session_over":
@@ -548,6 +562,61 @@ func _combat_bot_until_reached(step: Dictionary) -> bool:
 		_:
 			return false
 
+
+## 完成「换弹教学」：**只让指定单位换弹**（默认 u1 阿廖莎）。
+##
+## 踩过的坑（真机 2026-12-05）：脚本里 u1 是狙击手（有弹夹），但场上还有近战友军
+## （维萨戈，无限弹药）。对近战按 R 只会得到 no_reload_needed —— 不花 AP、不结束回合，
+## 当前单位永远是它，行动轴推不到 u1，换弹教学永远等不到。
+## 正确做法：不是目标单位就结束他的回合，把行动轴推到目标单位再换弹。
+func _reload_once(step: Dictionary) -> bool:
+	var required: int = int(step.get("unit", 1))
+	var from_chapter: String = str(step.get("from_chapter", _chapter()))
+	var timeout: float = float(step.get("timeout", 150.0))
+	var until: int = Time.get_ticks_msec() + int(timeout * 1000.0)
+	var attempts: int = 0
+	while running and Time.get_ticks_msec() < until and attempts < 80:
+		if _chapter() != from_chapter:
+			_log("reload_once 完成：章节 %s -> %s" % [from_chapter, _chapter()])
+			return true
+		if _story_reloaded(required):
+			_log("reload_once 完成：u%d 已换过弹（章节仍是 %s，后续步骤会点对白）" % [required, _chapter()])
+			return true
+		if battle.story_view != null and battle.story_view.is_busy():
+			await _click_story()
+			continue
+		var done: Button = battle.story_view.objective_done_button() if battle.story_view != null else null
+		if done != null and done.visible:
+			await _click_control(done)
+			continue
+		if battle.driver != null and battle.driver.is_running():
+			await _frames(2)
+			continue
+		var actor: UnitState = battle.session.current_unit()
+		if actor != null and actor.side == UnitState.Side.PLAYER:
+			attempts += 1
+			if actor.unit_id == required:
+				_log("reload_once：u%d 的回合，尝试换弹" % required)
+				if not await _click_skill_button("reload"):
+					await _press_key(KEY_R)
+				await _wait_settled()
+			else:
+				# 不是要换弹的那位：结束他的回合，让行动轴走到目标单位
+				_log("reload_once：u%d 不是目标单位（需要 u%d），结束他的回合" % [actor.unit_id, required])
+				await _click_skill_button("end_turn")
+				await _wait_settled()
+			await _frames(4)
+			continue
+		await _frames(4)
+	_log("reload_once 超时：章节仍是 %s（%d 次尝试，目标 u%d）" % [_chapter(), attempts, required])
+	return false
+
+
+## 剧本世界是否已经记录了「该单位换过弹」。
+func _story_reloaded(unit_id: int) -> bool:
+	if battle.story_host == null or battle.story_host.adapter == null:
+		return false
+	return bool(battle.story_host.adapter.reloaded(unit_id))
 
 ## 只点对话/目标完成按钮，不做别的。用于「把当前这一屏对白点完」。
 func _story_advance(step: Dictionary) -> bool:
@@ -918,17 +987,19 @@ func _click_at(viewport_pos: Vector2) -> void:
 	await _frames(1)
 
 
+## 按键。**键事件走 Input.parse_input_event**（实测它能到 _unhandled_input；
+## 而 push_input 对键盘事件的语义不同，R 会没反应 —— 换弹教学就是被这个卡住的）。
 func _press_key(keycode: int) -> void:
 	var down: InputEventKey = InputEventKey.new()
 	down.keycode = keycode as Key
 	down.pressed = true
-	battle.get_viewport().push_input(down, true)
+	Input.parse_input_event(down)
 	await _frames(1)
 	var up: InputEventKey = InputEventKey.new()
 	up.keycode = keycode as Key
 	up.pressed = false
-	battle.get_viewport().push_input(up, true)
-	await _frames(1)
+	Input.parse_input_event(up)
+	await _frames(2)
 
 
 func _skill_slot(id_text: String) -> Control:

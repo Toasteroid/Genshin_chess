@@ -30,7 +30,8 @@ static func decide(
 	weights: AiWeights,
 	allies: Array = [],
 	skills: Array = [],
-	style_id: StringName = &""
+	style_id: StringName = &"",
+	danger: AiDangerMap = null
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
@@ -65,7 +66,7 @@ static func decide(
 	if slots.is_empty():
 		return _fallback(actor, weapon, "no_slots")
 	var evaluated: Array = TacticalPosition.evaluate(
-		slots, actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style)
+		slots, actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style, danger)
 	if evaluated.is_empty():
 		return _fallback(actor, weapon, "no_eval")
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)

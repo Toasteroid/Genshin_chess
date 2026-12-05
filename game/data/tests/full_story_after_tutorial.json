@@ -1,17 +1,17 @@
 {
   "id": "full_story_after_tutorial",
-  "_comment": "教学三之后的完整主线：第一波实战 → 换弹教学 → 第二波实战 → 第三波演出 → 走到薇斯纳家门口 → 触发切场景（尾声在 house.tscn）。全部由真实点击驱动。",
+  "_comment": "教学三之后的完整主线：第一波实战 → 换弹教学 → 第二波实战 → 第三波演出 → 走到薇斯纳家门口 → 触发切场景（尾声在 house.tscn）。全部由真实点击驱动；用 until=chapter 把「等换弹教学完成」交给会自己换弹/点对白的战斗步骤，避免裸按 R 落在敌方回合上卡死。",
   "steps": [
     { "action": "story_advance", "seconds": 30 },
     { "action": "combat_bot", "until": "wave_cleared", "wave": 1, "armor": 2,
       "timeout": 900, "rounds": 80, "max_actions": 500 },
-    { "action": "story_advance", "seconds": 30 },
-    { "action": "press_key", "key": "R" },
-    { "action": "story_advance", "seconds": 30 },
+    { "action": "reload_once", "unit": 1, "from_chapter": "wave_1", "timeout": 180 },
+    { "action": "combat_bot", "until": "chapter", "chapter": "wave_2", "armor": 2,
+      "timeout": 180, "rounds": 30, "max_actions": 150 },
     { "action": "combat_bot", "until": "wave_cleared", "wave": 2, "armor": 2,
       "timeout": 900, "rounds": 80, "max_actions": 500 },
     { "action": "story_advance", "seconds": 45 },
     { "action": "walk_to", "cell": [91, 31], "radius": 1, "timeout": 300 },
-    { "action": "wait_for", "condition": "scene_change", "timeout": 40 }
+    { "action": "wait_for", "condition": "scene_change", "timeout": 60 }
   ]
 }

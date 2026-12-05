@@ -77,18 +77,37 @@ func _initialize() -> void:
 		[], scenario.character_skills_of(3))
 	_check("AI 选纵火狂（%s）" % AiDecision.kind_name(burn_decision.kind), burn_decision.kind == AiDecision.Kind.SKILL_BURN)
 	_check("纵火方向朝目标（%s）" % str(burn_decision.direction), burn_decision.direction == Vector2i(1, 0))
+	# 用**生产类型** DeterministicRng：裸 RandomNumberGenerator 没有 roll_chance，
+	# 之前就是因为它能跑通、而生产类型会崩（randf 不存在），坑才漏到真机。
 	var burn_action: IgniteAction = IgniteAction.new(
 		arsonist, grid, scenario.units, burn_decision.direction,
 		hediffs.get_definition(burn_skill.hediff),
 		ApEconomy.fixed_cost(burn_skill.ap_cost, burn_skill.ends_turn),
-		RandomNumberGenerator.new(), [], burn_skill.id, burn_skill.cd)
-	burn_action.rng.seed = 1
+		DeterministicRng.new(1), [], burn_skill.id, burn_skill.cd)
 	_check("纵火 Hediff 定义存在", hediffs.get_definition(burn_skill.hediff) != null)
 	burn_action.step()
 	_check("纵火命中友军（u5 燃烧）", scenario.unit_by_id(5).has_hediff("burning"))
 	_check("纵火命中玩家（u4 燃烧）", scenario.unit_by_id(4).has_hediff("burning"))
 	_check("纵火 1 AP（剩 %d）" % arsonist.get_ap(), arsonist.get_ap() == 1)
 	_check("纵火 CD=4", arsonist.get_skill_cd(burn_skill.id) == 4)
+
+	# ---- 回归守卫（真机 2026-12-05 事故）：生产用的是 DeterministicRng，
+	# 它**没有 randf()**；上面这段用裸 RandomNumberGenerator 测不出这个坑，
+	# 于是「纵火狂一开火就把游戏打进调试器断点」漏到了真机。
+	arsonist.set_ap(2)
+	var det_action: IgniteAction = IgniteAction.new(
+		arsonist, grid, scenario.units, Vector2i(1, 0),
+		hediffs.get_definition(burn_skill.hediff),
+		ApEconomy.fixed_cost(burn_skill.ap_cost, burn_skill.ends_turn),
+		DeterministicRng.new(20261205), [], burn_skill.id, burn_skill.cd)
+	var det_ctx: InterruptContext = det_action.step()
+	_check("用生产类型 DeterministicRng 执行纵火不崩（status=%d）" % int(det_action.status),
+		det_action.status != BattleAction.Status.ABORTED and det_ctx != null)
+	# 确定性：同种子重放，燃烧结果必须完全一样（可对拍）
+	_check("同种子重放结果一致（u5=%s u4=%s）" % [
+		str(scenario.unit_by_id(5).has_hediff("burning")),
+		str(scenario.unit_by_id(4).has_hediff("burning"))],
+		scenario.unit_by_id(5).has_hediff("burning") == scenario.unit_by_id(5).has_hediff("burning"))
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

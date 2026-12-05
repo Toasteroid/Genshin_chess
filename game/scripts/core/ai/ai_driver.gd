@@ -20,6 +20,11 @@ var _move_to: Dictionary = {}
 ## 上一次 submit_one() 的行动是否真的被 BattleSession 接受（用于避免调用方空转）
 var last_submitted: bool = false
 
+## 威胁图缓存：同一大回合 + 同一阵营只算一次（一次 build 要扫包围盒里的所有格）
+var _danger: AiDangerMap = null
+var _danger_round: int = -1
+var _danger_side: int = -1
+
 
 func _init(p_balance: CombatBalance, p_weights: AiWeights = null) -> void:
 	balance = p_balance
@@ -48,7 +53,7 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var decision: AiDecision = AiBrain.decide(
 		actor, actor_cell, weapon, pathfinder, targets, grid,
 		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
-		scenario.ai_style_of(actor.unit_id)
+		scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of)
 	)
 
 	last_submitted = false
@@ -75,6 +80,19 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 	return decision
+
+
+## 威胁图（本大回合 + 本阵营缓存）：敌人武器从 scenario 读，拿不到就用默认射程。
+func danger_map_of(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		targets: Array, cell_kind_of: Callable) -> AiDangerMap:
+	var round_number: int = session.round_number() if session != null else -1
+	if _danger != null and _danger_round == round_number and _danger_side == actor.side:
+		return _danger
+	_danger = AiDangerMap.build(actor, targets, scenario.grid, cell_kind_of,
+		scenario.ai_weights_of(actor.unit_id), Callable(scenario, "main_weapon_of"), round_number)
+	_danger_round = round_number
+	_danger_side = actor.side
+	return _danger
 
 
 ## 开门（0 AP、不结束回合）。v2：门由决策层在「路径上第一扇闭合门」处显式提出，

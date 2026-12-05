@@ -70,6 +70,22 @@ func _run() -> void:
 		toggle.emit_signal("pressed")
 	_check("再点一次「技能 ◀」面板收起", not host.visible)
 
+	# ---- HUD 纯展示面板必须让点击穿透：顶栏/行动轴盖住棋盘边缘时，
+	# 相机被夹在棋盘内滚不出来，玩家会**点不到最上面几行格子**（真机事故）。
+	_check("顶栏（TopBar）点击穿透", scene.hud.top_bar.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_check("顶栏血条点击穿透", scene.hud.vitals_bars.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_check("顶栏头像点击穿透", scene.hud.hero_portrait.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	var turn_bar_panel: Control = scene.hud.host.get_node_or_null(^"BattleHUD/TurnOrderBar") as Control
+	_check("行动轴容器点击穿透", turn_bar_panel != null and turn_bar_panel.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_check("行动轴内容点击穿透", scene.hud.turn_order_bar.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	# 反向守卫：技能栏那一条仍然要挡住棋盘点击（不能被误设成穿透），
+	# 否则点技能按钮时会把点击漏给下面的棋盘。
+	var skill_slot: Control = scene.hud.skill_bar.slot_of(&"end_turn")
+	_check("技能栏底板保持 STOP（%d）" % int(scene.hud.skill_panel.mouse_filter),
+		scene.hud.skill_panel.mouse_filter == Control.MOUSE_FILTER_STOP)
+	_check("技能按钮自身可点（%s）" % ("-" if skill_slot == null else str(int(skill_slot.mouse_filter))),
+		skill_slot != null and skill_slot.mouse_filter != Control.MOUSE_FILTER_IGNORE)
+
 	# ---- 开门按钮：贴着闭门时必须可见，且**刷波次之后不能消失**。
 	# 真机事故（2026-12-05）：_on_wave_units_changed 里直接调 hud.refresh_skill_bar(actor)，
 	# door_adjacent 默认 false → 波次入场后开门按钮被刷没了，AI/玩家都开不了门。

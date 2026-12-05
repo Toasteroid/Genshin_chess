@@ -127,6 +127,10 @@ func _build_top_bar() -> void:
 		return
 	# 大地图正式副本 5.1：上方任务栏透明，只在头像/双条所在处显示内容
 	_clear_panel_background(top_bar)
+	# **点击穿透**：顶栏是纯展示（头像/双条/提示），却盖住棋盘上边缘。
+	# 相机被夹在棋盘内、滚不出顶栏覆盖区，于是玩家点不到最上面几行格子
+	# （真机 2026-12-05 实测：AI 打不到站在该区域的目标）。
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var avatar_side: float = AVATAR_SIDE
 	# 用户口径：当前主控头像在左上角（之前缺的是头像图，不是位置）
 	hero_portrait = HeroPortrait.new()
@@ -134,11 +138,13 @@ func _build_top_bar() -> void:
 	hero_portrait.custom_minimum_size = Vector2(avatar_side, avatar_side)
 	hero_portrait.position = Vector2(12.0, 12.0)
 	hero_portrait.size = Vector2(avatar_side, avatar_side)
+	hero_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	vitals_bars = VitalsBars.new()
 	vitals_bars.name = "VitalsBars"
 	vitals_bars.position = Vector2(12.0 + avatar_side - 14.0, 34.0)
 	vitals_bars.size = Vector2(VITALS_WIDTH, 74.0)
+	vitals_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# **渲染顺序**：双条先加、头像后加 —— 后加的兄弟在上层，
 	# 于是双条左端真的被头像框挡住（不是画在框上面）。
 	top_bar.add_child(vitals_bars)
@@ -175,6 +181,7 @@ func _build_wave_bar() -> void:
 	wave_bar.anchor_left = 1.0
 	wave_bar.anchor_right = 1.0
 	# 右边缘与剧情目标条统一为 -24，目标条放在其下方（y196 起）
+	wave_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wave_bar.offset_left = -276.0
 	wave_bar.offset_top = 126.0
 	wave_bar.offset_right = -24.0
@@ -211,6 +218,8 @@ func _build_turn_order_bar() -> void:
 	var panel: Control = host.get_node_or_null(^"BattleHUD/TurnOrderBar") as Control
 	if panel == null:
 		return
+	# 左侧行动轴也是纯展示：不穿透的话会吃掉棋盘左边缘的点击
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var placeholder: Control = host.get_node_or_null(^"BattleHUD/TurnOrderBar/Hint") as Control
 	if placeholder != null:
 		placeholder.visible = false

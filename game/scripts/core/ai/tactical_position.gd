@@ -150,7 +150,8 @@ static func guard_value(cell: Vector2i, enemies: Array, grid: GridState,
 ## targets 同时当作「威肋源」：AI 的敌我划分由调用方决定（AiDriver 传的 targets 就是全部敌人）。
 static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapon: WeaponState,
 		targets: Array, grid: GridState, cell_kind_of: Callable,
-		balance: CombatBalance, weights: AiWeights, style: GDScript = null) -> Array:
+		balance: CombatBalance, weights: AiWeights, style: GDScript = null,
+		danger: AiDangerMap = null) -> Array:
 	var module: GDScript = style
 	if module == null:
 		module = AiStyleRegistry.resolve(weights.style if weights != null else &"", actor, weapon)
@@ -188,7 +189,9 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 		finalists.append(slot)
 	for raw: Variant in finalists:
 		var slot: Slot = raw as Slot
-		slot.guard = guard_value(slot.cell, targets, grid, cell_kind_of, weights)
+		# 有威胁图就查表（带上敌人射程，且一次算好）；没有就退回逐格判定（老行为，测试用）
+		slot.guard = danger.value_at(slot.cell) if danger != null \
+			else guard_value(slot.cell, targets, grid, cell_kind_of, weights)
 		slot.dpr = 0.0
 		slot.target_id = -1
 		if weapon != null:

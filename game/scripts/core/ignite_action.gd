@@ -68,7 +68,9 @@ func step() -> InterruptContext:
 			if grid.get_cell_of(unit.unit_id) != cell:
 				continue
 			var chance: float = CombatHitChance.ranged_hit_chance(shoot, distance, 4, 1.0)
-			if rng.randf() <= chance:
+			# DeterministicRng 没有 randf()：必须走 roll_chance（它内部推进序列并记录 last_roll）。
+			# 这里曾经裸调 rng.randf() —— 纵火狂一开火就把游戏打进调试器断点（真机 2026-12-05）。
+			if rng.roll_chance(chance):
 				unit.apply_hediff(definition)
 				hit_ids.append(unit.unit_id)
 	if not skill_id.is_empty():
