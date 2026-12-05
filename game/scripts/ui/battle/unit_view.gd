@@ -22,8 +22,9 @@ const HP_FRAME_TEXTURES: Dictionary = {
 	"Inscribe": preload("res://assets/ui/button/HPBar_Inscribe.png"),
 	"Boss": preload("res://assets/ui/button/HPBar_Boss.png"),
 }
-const HP_BAR_WIDTH: float = 60.0
-const HP_BAR_HEIGHT: float = 11.0
+const HP_BAR_WIDTH: float = 44.0
+## 边框厚度（世界单位）：和上一版一致
+const HP_FRAME_PX: float = 1.2
 ## 外置护甲：素材图标 + 静态三色条纹 layer（不流动）+ 金字暗金描边
 const ARMOR_ICON_PATH: String = "res://assets/ui/button/armor.png"
 const ARMOR_ICON_SIZE: float = 12.0
@@ -515,6 +516,7 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 	if tex == null:
 		return
 	var is_enemy: bool = unit.side == UnitState.Side.ENEMY
+	var bar_h: float = HP_BAR_WIDTH * tex.get_size().y / maxf(1.0, tex.get_size().x)
 	var key: String = "%s|%d" % [_hp_frame_key(), 1 if is_enemy else 0]
 	if _hp_bar == null or _hp_bar_key != key:
 		if _hp_bar != null:
@@ -522,11 +524,11 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 		_hp_bar = HpBarViewClass.new()
 		_hp_bar.name = "HpBar"
 		add_child(_hp_bar)
-		_hp_bar.setup(tex, is_enemy, Vector2(HP_BAR_WIDTH, HP_BAR_HEIGHT))
+		_hp_bar.setup(tex, is_enemy, Vector2(HP_BAR_WIDTH, bar_h), HP_FRAME_PX)
 		_hp_bar_key = key
 	_hp_bar.visible = true
 	# 血条节点以「条的中心」为原点：bar_y 是条的顶边
-	_hp_bar.position = Vector2(0.0, bar_y + HP_BAR_HEIGHT * 0.5)
+	_hp_bar.position = Vector2(0.0, bar_y + bar_h * 0.5)
 	var layout: Dictionary = hp_bar_layout()
 	_hp_bar.set_progress(float(layout.get("hp_frac", 0.0)), float(layout.get("shield_frac", 0.0)))
 	# 外置护甲：框外右侧
@@ -534,13 +536,13 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 	if armor > 0:
 		var center: Vector2 = Vector2(
 			HP_BAR_WIDTH * 0.5 + ARMOR_ICON_OFFSET + ARMOR_ICON_SIZE * 0.5,
-			bar_y + HP_BAR_HEIGHT * 0.5)
+			bar_y + bar_h * 0.5)
 		_draw_armor_icon(center, armor)
 	# 血量数字
 	if font != null:
 		var text: String = hp_text()
 		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
-		var text_y: float = bar_y - 5.0 if _has_pawn() else bar_y + HP_BAR_HEIGHT + 11.0
+		var text_y: float = bar_y - 5.0 if _has_pawn() else bar_y + bar_h + 11.0
 		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.94, 0.95, 0.98, 0.95))
 

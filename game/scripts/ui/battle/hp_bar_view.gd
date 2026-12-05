@@ -17,7 +17,7 @@ var _shown: bool = false
 
 
 ## 装配：plate 决定轮廓，size_px 决定显示尺寸（世界单位）。
-func setup(plate: Texture2D, is_enemy: bool, size_px: Vector2) -> void:
+func setup(plate: Texture2D, is_enemy: bool, size_px: Vector2, frame_px: float = 1.2) -> void:
 	if _shader == null:
 		_shader = load(SHADER_PATH) as Shader
 	if _sprite == null:
@@ -29,7 +29,7 @@ func setup(plate: Texture2D, is_enemy: bool, size_px: Vector2) -> void:
 	_mat.set_shader_parameter("mask_tex", plate)
 	_mat.set_shader_parameter("bar_px", size_px)
 	_mat.set_shader_parameter("team", 1.0 if is_enemy else 0.0)
-	_mat.set_shader_parameter("frame_ratio", FRAME_RATIO)
+	_mat.set_shader_parameter("frame_px", frame_px)
 	_sprite.material = _mat
 	_sprite.texture = plate
 	_sprite.scale = size_px / plate.get_size()
@@ -45,8 +45,8 @@ func set_progress(hp_frac: float, shield_frac: float) -> void:
 	_mat.set_shader_parameter("shield_frac", clampf(shield_frac, 0.0, 1.0))
 
 
-## 边框厚度占高度的比例（用户的「比现在粗 25~30%」按 0.17 -> 0.22 落）。
-const FRAME_RATIO: float = 0.24
+## 边框厚度（世界单位）：上一版排版用的是 1.2，这里沿用。
+const FRAME_PX: float = 1.2
 
 
 func _process(delta: float) -> void:
@@ -58,5 +58,5 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("flow", _flow)
 
 
-## 条纹流动速度（世界单位/秒，沿条纹法向）
-const FLOW_SPEED: float = 2.6
+## 滚动速度：非常缓慢（用户口径）。1.0 = 每秒走完一个完整 A-B-A 周期，这里 0.03 ≈ 33 秒一轮。
+const FLOW_SPEED: float = 0.03

@@ -21,7 +21,7 @@ const SHOWCASE: Array = [
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.14, 0.17, 0.13))
 	var holder: Node2D = Node2D.new()
-	holder.scale = Vector2(8.0, 8.0)
+	holder.scale = Vector2(7.0, 7.0)
 	add_child(holder)
 	for index: int in SHOWCASE.size():
 		if not (index in [0, 6, 8, 9]):
@@ -38,13 +38,13 @@ func _ready() -> void:
 			unit.add_shield_skill_cap(float(entry["shield"]))
 			unit.apply_skill_shield(float(entry["shield"]))
 		var view: UnitViewClass = UnitViewClass.new()
-		view.position = Vector2(20.0 + 66.0 * float(col), 18.0 + 26.0 * float(row))
+		view.position = Vector2(20.0 + 30.0 * float(col), 16.0 + 16.0 * float(row))
 		holder.add_child(view)
 		view.configure(unit, Color(0.42, 0.72, 1.0) if int(entry["side"]) == 0
 			else Color(0.92, 0.36, 0.3))
 		var label: Label = Label.new()
 		label.text = str(entry["label"])
-		label.position = Vector2(view.position.x * 8.0 - 60.0, view.position.y * 8.0 + 20.0)
+		label.position = Vector2(view.position.x * 7.0 - 40.0, view.position.y * 7.0 + 16.0)
 		label.add_theme_font_size_override("font_size", 13)
 		add_child(label)
 
