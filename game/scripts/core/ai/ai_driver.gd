@@ -12,6 +12,11 @@ extends RefCounted
 
 var balance: CombatBalance = null
 var weights: AiWeights = null
+## 防左右横跳：同一回合内，禁止“刚走过来的格子”立刻走回去。
+var _move_round: int = -1
+var _move_from: Dictionary = {}
+var _move_to: Dictionary = {}
+
 ## 上一次 submit_one() 的行动是否真的被 BattleSession 接受（用于避免调用方空转）
 var last_submitted: bool = false
 
@@ -66,7 +71,23 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = _submit_defense(session, scenario, actor, decision)
 		AiDecision.Kind.SKILL_BURN:
 			last_submitted = _submit_burn(session, scenario, actor, decision)
+		AiDecision.Kind.OPEN_DOOR:
+			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 	return decision
+
+
+## 开门（0 AP、不结束回合）。v2：门由决策层在「路径上第一扇闭合门」处显式提出，
+## 执行层只负责把 DoorAction 压进栈并同步寻路器的固体状态。
+func _submit_open_door(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		decision: AiDecision, pathfinder: BattlePathfinder) -> bool:
+	var cell: Vector2i = decision.dest_cell
+	var action: DoorAction = DoorAction.new(
+		scenario.grid, actor.unit_id, cell, Callable(pathfinder, "sync_cell"))
+	var reason: String = action.reject_reason()
+	if not reason.is_empty():
+		push_error("AiDriver: 开门被拒（u%d @ %s）：%s" % [actor.unit_id, str(cell), reason])
+		return false
+	return session.submit(action)
 
 
 # ---------------------------------------------------------------- 内部
@@ -261,6 +282,13 @@ func _submit_move(
 
 	var speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
 	var cost: ApEconomy.Cost = ApEconomy.move_cost(decision.path.size(), speed)
+	# 兜底闸门（A-XX）：规划层已经按 ≤SPEED 夹取，这里再验一次。
+	# 少了这一步，「入队成功但 step 时 abolish」会变成无限重排同一决策的死循环
+	# （旧 door_approach 的真实事故：4000 步不结束战斗）。
+	if not ApEconomy.can_purchase(actor.get_ap(), cost):
+		push_error("AiDriver: 付不起的移动被拦下 u%d：path=%d speed=%d AP=%d"
+			% [actor.unit_id, decision.path.size(), speed, actor.get_ap()])
+		return false
 
 	actor.set_move_path(decision.path)
 	var move: MoveAction = MoveAction.new(

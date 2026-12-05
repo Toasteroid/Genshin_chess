@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_test_occupant_blocking()
 	_test_cell_kinds()
 	_test_dynamic_sync()
+	_test_door_aware_route()
 	_test_edge_cases()
 
 	print("")
@@ -224,6 +225,25 @@ func _test_dynamic_sync() -> void:
 
 
 # ---------------------------------------------------------------- 8. 边界
+
+## 门感知：闭合门挡住普通路径；AI 规划路径必须穿过门，且门格不能是最终目的地。
+func _test_door_aware_route() -> void:
+	var grid: GridState = _make_grid(Vector2i(12, 8))
+	for y: int in 8:
+		if y != 4:
+			grid.set_cell_kind(Vector2i(5, y), CellKind.Type.IMPASSABLE_COVER)
+	grid.set_door(Vector2i(5, 4), CellKind.Type.IMPASSABLE_COVER)
+	var finder: BattlePathfinder = _pathfinder(grid, Callable(self, "_alive_only"))
+	_check("闭门时普通寻路无路", finder.find_path(Vector2i(2, 4), Vector2i(8, 4)).is_empty())
+	var plan: Array[Vector2i] = finder.find_path_through_doors(Vector2i(2, 4), Vector2i(8, 4))
+	_check("门感知规划能找到路", not plan.is_empty())
+	_check("门感知路径包含门格", _contains(plan, Vector2i(5, 4)))
+	grid.set_door_open(Vector2i(5, 4), true)
+	finder.sync_cell(Vector2i(5, 4))
+	var after: Array[Vector2i] = finder.find_path(Vector2i(2, 4), Vector2i(8, 4))
+	_check("开门后普通寻路可穿门", not after.is_empty() and _contains(after, Vector2i(5, 4)))
+	_check("门格不是终点", after[after.size() - 1] != Vector2i(5, 4))
+
 
 func _test_edge_cases() -> void:
 	var grid: GridState = _make_grid(Vector2i(10, 8))

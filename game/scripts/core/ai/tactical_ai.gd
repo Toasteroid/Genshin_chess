@@ -1,0 +1,211 @@
+class_name TacticalAi
+extends RefCounted
+## 逻辑层：v2 战术 AI（用户 2026-12-05 口径）。
+##
+##   · 近战单位：主动往敌人脸上冲，贴到武器射程内就砍。
+##   · 远程单位：太远拉近、太近后撤，把敌人卡在**自己射程的边缘**。
+##   · 两者共同目标：在尽量吃到掩体防护的前提下，打出最高 DPR。
+##
+## 与 v1 的区别（旧规则已删除，不是打补丁）：
+##   1. 「能打就打」改成「先给所有可达站位算总分，再决定站哪、打谁」。
+##   2. 射程带 + 掩体/暴露 + 冲锋距离全部进入同一个目标函数，权重在 data/ai/weights.json。
+##   3. 移动预算硬约束：一次只走 ≤SPEED（1 AP），走完还能开火；**绝不返回付不起的路径**。
+##   4. 门是通道不是障碍：路径上的闭合门先单独开（OPEN_DOOR），再继续走。
+##
+## 本类不改任何状态、不建 Action：只产出 AiDecision。
+
+## 走位至少要 1 AP；1 AP 走完还有 1 AP 开火（AP=2 单位）。
+const MIN_AP_TO_ACT: int = 1
+
+
+static func decide(
+	actor: UnitState,
+	actor_cell: Vector2i,
+	weapon: WeaponState,
+	pathfinder: BattlePathfinder,
+	targets: Array,
+	grid: GridState,
+	cell_kind_of: Callable,
+	balance: CombatBalance,
+	weights: AiWeights,
+	allies: Array = [],
+	skills: Array = []
+) -> AiDecision:
+	if actor == null or not actor.is_active() or actor_cell.x < 0:
+		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
+
+	# 0) 欠一次连击（0 AP）：必须先打掉，否则回合结束就作废了
+	if actor.has_combo_shot() and weapon != null:
+		var combo: AiDecision = _combo_decision(actor, actor_cell, weapon, targets,
+			grid, cell_kind_of, balance, weights)
+		if combo != null:
+			return combo
+
+	# 1) 技能（治疗 / 敌方主动技能）；放不出来就继续走位
+	var skill: AiDecision = AiSkillPicker.pick(
+		actor, actor_cell, weapon, targets, allies, grid, skills, weights)
+	if skill != null:
+		return skill
+
+	if actor.get_ap() < MIN_AP_TO_ACT:
+		return AiDecision.make(AiDecision.Kind.END_TURN, "no_ap")
+
+	# 2) 空弹匣先换弹（1 AP，不结束回合）：没子弹时站位再漂亮也是 0 DPR
+	var reload: AiDecision = _reload_decision(actor, weapon)
+	if reload != null:
+		return reload
+
+	# 3) 站位规划：一次 BFS 出可达格，再统一打分
+	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
+	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
+	if slots.is_empty():
+		return _fallback(actor, weapon, "no_slots")
+	var evaluated: Array = TacticalPosition.evaluate(
+		slots, actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights)
+	if evaluated.is_empty():
+		return _fallback(actor, weapon, "no_eval")
+	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)
+	var best: TacticalPosition.Slot = evaluated[0] as TacticalPosition.Slot
+
+	# 4) 走位门槛：新落点必须明显好过原地，否则原地打
+	var move: AiDecision = _move_decision(actor, weapon, grid, stay, best, weights)
+	if move != null:
+		return move
+
+	# 4.5) 贪心扫描扫不到出路时（典型：人在屋里、屋里没有任何能开火的格子），
+	# 沿「门可穿越最短路」朝最近敌人走一段 —— 门先单独开，路径按预算夹取。
+	if stay == null or stay.target_id < 0:
+		var route: AiDecision = _door_aware_route(actor, grid, pathfinder, targets, speed, weights)
+		if route != null:
+			return route
+
+	# 5) 原地开火（DPR 最高目标）
+	if stay != null and stay.target_id >= 0:
+		var attack: AiDecision = AiDecision.make(AiDecision.Kind.ATTACK, "tactical_fire")
+		attack.target_unit_id = stay.target_id
+		attack.score = stay.total
+		return attack
+
+	# 6) 没得打：监视（有弹药 + 能监视）→ 否则结束回合
+	return _fallback(actor, weapon, "nothing_to_do")
+
+
+# ---------------------------------------------------------------- 分支
+
+## 走位决策。返回 null = 不走。
+## 门处理：路径上第一扇闭合门 → 相邻就开（OPEN_DOOR），否则只走到门前一格。
+static func _move_decision(actor: UnitState, weapon: WeaponState, grid: GridState,
+		stay: TacticalPosition.Slot, best: TacticalPosition.Slot, weights: AiWeights) -> AiDecision:
+	if best == null or best.cell == Vector2i(-1, -1):
+		return null
+	if stay != null and best.cell == stay.cell:
+		return null
+	if best.path.is_empty():
+		return null
+	# 走位门槛用**绝对分**：总分里含 fire_bonus 这类常数项，按比例算门槛会被它抬高，
+	# 结果是「该后撤也不撤」（真机/单测都踩过）。
+	var stay_total: float = 0.0 if stay == null else stay.total
+	var threshold: float = stay_total + maxf(weights.min_improvement, 0.0)
+	if best.total <= threshold:
+		return null
+	var door: Vector2i = TacticalPosition.first_closed_door_on_path(best.path, grid)
+	var clipped: Array[Vector2i] = TacticalPosition.clip_before_closed_door(best.path, grid)
+	if clipped.is_empty():
+		# 门就在第一步：先开门（0 AP、不结束回合），下一次决策会自然继续走
+		if door.x >= 0:
+			var open: AiDecision = AiDecision.make(AiDecision.Kind.OPEN_DOOR, "door_in_the_way")
+			open.dest_cell = door
+			open.score = best.total
+			return open
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE,
+		"charge" if TacticalPosition.role_of(weapon) == TacticalPosition.Role.MELEE else "kite")
+	decision.path = clipped
+	decision.dest_cell = clipped[clipped.size() - 1]
+	decision.score = best.total
+	return decision
+
+
+## 门可穿越最短路兜底：走到「下一扇闭合门之前」或预算内最远处。
+## 纯贪心扫描看不到墙后的路（真机 2026-12-05：钻进妖精村的屋子后一直监视不出门）。
+static func _door_aware_route(actor: UnitState, grid: GridState, pathfinder: BattlePathfinder,
+		targets: Array, speed: int, weights: AiWeights) -> AiDecision:
+	if pathfinder == null or not pathfinder.is_ready() or speed <= 0 or targets.is_empty():
+		return null
+	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	if actor_cell.x < 0:
+		return null
+	var best_path: Array[Vector2i] = []
+	for raw: Variant in targets:
+		var target: UnitState = raw as UnitState
+		if target == null or not target.is_active():
+			continue
+		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
+		if target_cell.x < 0:
+			continue
+		# 终点取目标身边一个空格（目标格被它自己占着）
+		for offset: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP,
+				Vector2i.DOWN, Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var side: Vector2i = target_cell + offset
+			if not grid.is_inside(side) or not grid.is_terrain_walkable(side):
+				continue
+			if side != actor_cell and grid.get_occupant(side) >= 0:
+				continue
+			var path: Array[Vector2i] = pathfinder.find_path_through_doors(actor_cell, side)
+			if path.is_empty():
+				continue
+			if best_path.is_empty() or path.size() < best_path.size():
+				best_path = path
+	if best_path.is_empty():
+		return null
+	# 截到第一扇闭合门之前：门必须单独开（0 AP），不能一步跨过去
+	var clipped: Array[Vector2i] = TacticalPosition.clip_before_closed_door(best_path, grid)
+	if clipped.is_empty():
+		return null
+	# 按移动预算夹取（≤SPEED ⇒ 1 AP ⇒ 一定付得起；这里再验一次，绝不交付付不起的路径）
+	var limit: int = mini(clipped.size(), maxi(1, speed))
+	var route: Array[Vector2i] = []
+	for index: int in limit:
+		route.append(clipped[index])
+	if route.is_empty():
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, "door_route")
+	decision.path = route
+	decision.dest_cell = route[route.size() - 1]
+	decision.score = 0.0
+	return decision
+
+
+## 换弹：只有弹匣空了才换（还有子弹就先打）。
+static func _reload_decision(actor: UnitState, weapon: WeaponState) -> AiDecision:
+	if weapon == null or weapon.definition == null:
+		return null
+	if not weapon.needs_reload() or weapon.has_infinite_ammo():
+		return null
+	if weapon.available_shots() > 0:
+		return null
+	if actor.get_ap() < ApEconomy.reload_cost().ap:
+		return null
+	return AiDecision.make(AiDecision.Kind.RELOAD, "empty_magazine")
+
+
+## 兜底：能监视就监视（远程 + 有弹药 + 有监视权限），否则结束回合。
+static func _fallback(actor: UnitState, weapon: WeaponState, reason: String) -> AiDecision:
+	if weapon != null and weapon.definition != null and not weapon.definition.is_melee() \
+			and weapon.can_fire() \
+			and ApEconomy.can_purchase(actor.get_ap(), ApEconomy.all_remaining()):
+		return AiDecision.make(AiDecision.Kind.OVERWATCH, "hold_position")
+	return AiDecision.make(AiDecision.Kind.END_TURN, reason)
+
+
+static func _combo_decision(actor: UnitState, actor_cell: Vector2i, weapon: WeaponState,
+		targets: Array, grid: GridState, cell_kind_of: Callable,
+		balance: CombatBalance, weights: AiWeights) -> AiDecision:
+	var best: AiTargetScorer.Candidate = AiTargetScorer.best(
+		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights)
+	if best == null:
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.COMBO, "combo_shot")
+	decision.target_unit_id = best.target.unit_id
+	decision.score = best.score
+	return decision

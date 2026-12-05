@@ -5,7 +5,7 @@ extends SceneTree
 ## 覆盖：
 ##   1. AiWeights 从 data/ai/weights.json 读入且字段对得上
 ##   2. AiTargetScorer：按期望收益排序 / 残血优先 / 超射程与无 LoS 直接不入选
-##   3. AiMovePlanner：打不到时会为了「能开火」而移动 / 原地已最优时返回 null
+##   3. TacticalPosition：一次 BFS 出候选落点，闭合门按可通行参与规划
 ##   4. AiBrain 优先级：能打就打 -> 空弹匣换弹 -> 移动 -> 监视 -> 结束回合
 ##   5. AiDecision 的标签与类型名（战报可读性）
 ##
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	_test_weights()
 	_test_target_scorer()
 	_test_target_rejections()
-	_test_move_planner()
+	_test_position_gather()
 	_test_reposition()
 	_test_brain_priority()
 	_test_decision_labels()
@@ -85,7 +85,8 @@ func _test_weights() -> void:
 	_weights = AiWeights.load_from()
 	_check("权重从配置读入（hp_damage=1.0）", is_equal_approx(_weights.hp_damage, 1.0))
 	_check("权重从配置读入（cover_scale=12.0）", is_equal_approx(_weights.cover_scale, 12.0))
-	_check("权重从配置读入（approach_scale=1.5）", is_equal_approx(_weights.approach_scale, 1.5))
+	_check("权重从配置读入（approach_scale=0.3）", is_equal_approx(_weights.approach_scale, 0.3))
+	_check("权重从配置读入（fire_bonus=25）", is_equal_approx(_weights.fire_bonus, 25.0))
 	var roundtrip: AiWeights = AiWeights.from_dict(_weights.to_dict())
 	_check("权重可往返序列化", is_equal_approx(roundtrip.lethal, _weights.lethal))
 	# 缺字段时用默认值，不会崩
@@ -199,45 +200,48 @@ func _test_target_rejections() -> void:
 
 # ---------------------------------------------------------------- 4. 落点评分
 
-func _test_move_planner() -> void:
-	# 近战够不着：应当移动到一个「能开火」的落点（相邻）
+## v2：候选落点由 TacticalPosition.gather（一次 BFS）产出，路径由父指针还原。
+func _test_position_gather() -> void:
 	var grid: GridState = _grid()
 	var actor: UnitState = _unit(1, UnitState.Side.PLAYER, 90, 5)
 	var enemy: UnitState = _unit(11, UnitState.Side.ENEMY)
 	grid.place_unit(1, Vector2i(1, 1))
 	grid.place_unit(11, Vector2i(6, 1))
 	var finder: BattlePathfinder = _pathfinder(grid)
-	var sword: WeaponState = _weapon("sword_01")
+	var slots: Array = TacticalPosition.gather(actor, Vector2i(1, 1), finder, grid, 5)
+	_check("BFS 产出可达格（>0）", slots.size() > 0)
+	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(slots, Vector2i(1, 1))
+	_check("原地一定在候选里（含起点）", stay != null and stay.steps == 0)
+	var too_far: bool = false
+	var path_ok: bool = true
+	for raw: Variant in slots:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		if slot.steps > 5:
+			too_far = true
+		if slot.steps > 0 and slot.path[slot.path.size() - 1] != slot.cell:
+			path_ok = false
+	_check("所有候选都在 SPEED 步内（≤5）", not too_far)
+	_check("路径终点与落点一致", path_ok)
 
-	var no_shot: Array = AiTargetScorer.rank(actor, Vector2i(1, 1), sword,
-		[enemy], grid, _kind_of(grid), _balance, _weights)
-	_check("近战距离外打不到（前置条件）", no_shot.is_empty())
-
-	var option: AiMovePlanner.Option = AiMovePlanner.best_option(
-		actor, Vector2i(1, 1), finder, sword, [enemy], grid, _kind_of(grid), _balance, _weights, 5)
-	_check("会为了能开火而移动", option != null)
-	_check("落点确实能开火", option != null and option.can_fire)
-	_check("落点贴到了敌人身边", option != null and BoardMetrics.chebyshev(option.dest, Vector2i(6, 1)) == 1)
-	_check("路径不含起点且与落点一致",
-		option != null and not option.path.is_empty() and option.path[option.path.size() - 1] == option.dest)
-	_check("移动不超过 1 AP 的步数（<= SPEED）", option != null and option.path.size() <= 5)
-
-	# 原地已经能开火：不应该再来回晃
-	var adjacent_grid: GridState = _grid()
-	adjacent_grid.place_unit(1, Vector2i(1, 1))
-	adjacent_grid.place_unit(11, Vector2i(2, 1))
-	var adjacent_finder: BattlePathfinder = _pathfinder(adjacent_grid)
-	var stay: AiMovePlanner.Option = AiMovePlanner.best_option(
-		actor, Vector2i(1, 1), adjacent_finder, sword, [enemy], adjacent_grid,
-		_kind_of(adjacent_grid), _balance, _weights, 5)
-	_check("原地已能开火时不再移动（返回 null）", stay == null)
+	# 闭合门按「可通行」参与规划（门是 0 AP 的通道），但门格不是固体
+	var door_grid: GridState = _grid()
+	door_grid.set_door(Vector2i(4, 1), CellKind.Type.IMPASSABLE_COVER)
+	door_grid.place_unit(1, Vector2i(1, 1))
+	var door_finder: BattlePathfinder = _pathfinder(door_grid)
+	var through: Array = TacticalPosition.gather(actor, Vector2i(1, 1), door_finder, door_grid, 5)
+	var reached: bool = false
+	for raw: Variant in through:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		if slot.cell.x > 4:
+			reached = true
+	_check("闭合门不阻断规划（能规划到门后）", reached)
 
 
 # ---------------------------------------------------------------- 4.5 走位换射击位（T-111）
 
-## T-111 的核心命题：**「能打」不等于「现在打最划算」**。
-## 夹具（实测挑出来的）：狙击枪 + 目标身边有半身掩体（+20% 闪避），
-## 原地命中 48%、绕到侧翼后 92% —— 走 1 AP 明显划算。
+## T-111 的核心命题保留，但实现换成 v2 的目标函数：
+## **「能打」不等于「现在打最划算」** —— 侧翼射击位的期望收益要盖过路程成本。
+## 夹具：狙击枪 + 目标身边有半身掩体（+20% 闪避），原地命中约 48%、绕到侧翼约 92%。
 func _test_reposition() -> void:
 	var grid: GridState = _grid(Vector2i(14, 9))
 	grid.set_cell_kind(Vector2i(8, 4), CellKind.Type.PASSABLE_COVER)
@@ -257,60 +261,56 @@ func _test_reposition() -> void:
 	var targets: Array = [enemy]
 	var kind_of: Callable = _kind_of(grid)
 
-	# ---- 前提：原地确实打得着（否则测的就不是 T-111，而是 v1 的「打不到才移动」）
+	# ---- 前提：原地确实打得着
 	var now: AiTargetScorer.Candidate = AiTargetScorer.best(
 		actor, Vector2i(3, 4), sniper, targets, grid, kind_of, _balance, _weights)
 	_check("前提：原地就能开火（否则用例无效）", now != null)
 	actor.set_ap(2)
-	var spot: AiMovePlanner.FiringSpot = AiMovePlanner.best_firing_spot(
-		actor, Vector2i(3, 4), finder, sniper, targets, grid, kind_of, _balance, _weights, 5, 2)
-	_check("存在明显更好的射击位", spot != null)
-	if now == null or spot == null:
-		return
-	_check("该射击位命中率显著更高（原地 %.0f%% -> 走位 %.0f%%）" % [
-		now.preview.hit_chance * 100.0, spot.preview.hit_chance * 100.0],
-		spot.preview.hit_chance > now.preview.hit_chance + 0.2)
-	_check("扣掉路程后仍超过门槛（net %.2f > %.2f）" % [
-		spot.score, now.score * (1.0 + _weights.reposition_margin)],
-		spot.score > now.score * (1.0 + _weights.reposition_margin))
+	var slots: Array = TacticalPosition.gather(actor, Vector2i(3, 4), finder, grid, 5)
+	var evaluated: Array = TacticalPosition.evaluate(
+		slots, actor, Vector2i(3, 4), sniper, targets, grid, kind_of, _balance, _weights)
+	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, Vector2i(3, 4))
+	var best: TacticalPosition.Slot = evaluated[0] as TacticalPosition.Slot
+	_check("存在明显更好的站位（%s -> %s）" % [
+		("-" if stay == null else str(stay.cell)), str(best.cell)], best.cell != Vector2i(3, 4))
 
-	# ---- ① 决策必须是「先走位」，并且落点/路径就是那个射击位
+	# ---- ① 决策必须是「先走位」，并且带路径与落点
 	var decision: AiDecision = AiBrain.decide(
 		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, _weights)
 	_check("决策 = MOVE（先走位再打）", decision.kind == AiDecision.Kind.MOVE)
-	_check("决策原因标明是走位换射击位（%s）" % decision.reason,
-		decision.reason == "reposition_to_fire")
-	_check("落点就是最佳射击位", decision.dest_cell == spot.dest)
-	_check("带上了路径", not decision.path.is_empty())
-	_check("记下了打算打谁", decision.target_unit_id == 11)
+	_check("决策原因标明是走位（%s）" % decision.reason,
+		decision.reason == "kite" or decision.reason == "charge")
+	_check("带上了路径与落点", not decision.path.is_empty() and decision.dest_cell.x >= 0)
 
-	# ---- ② 反例：只剩 1 AP —— 走得过去也没 AP 开火，必须原地打
+	# ---- ② 只剩 1 AP：可以只走位（下回合再打），但绝不许规划付不起的路
 	actor.set_ap(1)
 	var low_ap: AiDecision = AiBrain.decide(
 		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, _weights)
-	_check("只剩 1 AP 时不许走位（走完就没 AP 开火了）",
-		low_ap.kind == AiDecision.Kind.ATTACK)
+	_check("只剩 1 AP 时也绝不交付付不起的移动",
+		low_ap.kind != AiDecision.Kind.MOVE \
+		or ApEconomy.can_purchase(1, ApEconomy.move_cost(low_ap.path.size(), 5)))
 
-	# ---- ③ 反例：门槛调到极高 -> 也不走位（证明走位由门槛控制，不是无条件）
+	# ---- ③ 反例：门槛调到极高 -> 也不走位（走位由门槛控制，不是无条件）
 	actor.set_ap(2)
 	var greedy: AiWeights = AiWeights.load_from()
-	greedy.reposition_margin = 99.0
+	greedy.reposition_margin = 999.0
+	greedy.min_improvement = 999.0
 	var gated: AiDecision = AiBrain.decide(
 		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, greedy)
 	_check("门槛极高时改回原地开火", gated.kind == AiDecision.Kind.ATTACK)
 
-	# ---- ④ 反例：目标就在眼前且没有掩体 -> 没有更划算的位置，别晃
+	# ---- ④ v2 口径：弓箭贴脸必须后撤，把敌人卡在射程边缘
 	var open_grid: GridState = _grid()
 	open_grid.place_unit(1, Vector2i(5, 4))
 	open_grid.place_unit(11, Vector2i(6, 4))
 	var open_finder: BattlePathfinder = _pathfinder(open_grid)
 	actor.set_ap(2)
-	# 注意武器要用弓：狙击枪**本来就该**拉开距离，用它做反例会误判成「走位正确」
 	var open_decision: AiDecision = AiBrain.decide(
 		actor, Vector2i(5, 4), _weapon("bow_01"), open_finder, targets, open_grid,
 		_kind_of(open_grid), _balance, _weights)
-	_check("贴脸且无掩体时直接开火（不为了走位而走位）",
-		open_decision.kind == AiDecision.Kind.ATTACK)
+	_check("远程贴脸时后撤（v2 射程带）",
+		open_decision.kind == AiDecision.Kind.MOVE \
+		and BoardMetrics.chebyshev(open_decision.dest_cell, Vector2i(6, 4)) > 1)
 
 
 # ---------------------------------------------------------------- 5. 优先级

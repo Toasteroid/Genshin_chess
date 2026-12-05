@@ -198,6 +198,24 @@ func solid(cell: Vector2i) -> bool:
 	return _compute_solid_reason(cell) != _SOLID_NONE
 
 
+## 门感知寻路：只给 AI 规划用。把所有闭合门临时视为可通行，
+## 找到一条真实路线；执行时仍由 DoorAction 逐扇打开。
+func find_path_through_doors(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
+	var closed: Array[Vector2i] = []
+	for cell: Vector2i in _grid.door_cells():
+		if not _grid.is_door_open(cell) and _astar.is_in_boundsv(cell):
+			closed.append(cell)
+			_astar.set_point_solid(cell, false)
+	if not closed.is_empty():
+		_astar.update()
+	var path: Array[Vector2i] = find_path(from_cell, to_cell)
+	for cell: Vector2i in closed:
+		_astar.set_point_solid(cell, true)
+	if not closed.is_empty():
+		_astar.update()
+	return path
+
+
 func is_reachable(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	if from_cell == to_cell:
 		return _ready and _astar.is_in_boundsv(from_cell)

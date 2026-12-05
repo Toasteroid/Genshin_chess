@@ -88,7 +88,7 @@ func _advance_impl() -> void:
 		if actor == null:
 			session.end_turn()
 			continue
-		if actor.side == UnitState.Side.PLAYER:
+		if actor.side == UnitState.Side.PLAYER and not host.ai_controls_player:
 			# 过期请求（点的时候是上一个单位）先丢掉：它只能结束那个单位，不能结束别人。
 			if player_source.is_end_requested() and not player_source.end_requested_for(actor.unit_id):
 				player_source.clear_end_request()
@@ -110,6 +110,8 @@ func _advance_impl() -> void:
 				continue
 			begin_player_turn(actor)
 			return
+		# 敌方/玩家 AI：门由决策层的 OPEN_DOOR 提出，这里不做额外的门预判，
+		# 避免「表现层偷偷帮 AI 开门」造成两条门真相。
 		# 敌方：AI 行动，没提交就结束回合
 		if not ai_source.submit_next(session, scenario, host.pathfinder):
 			session.end_turn()

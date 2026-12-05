@@ -6,7 +6,9 @@ extends RefCounted
 ##   决策与执行分开，测试可以直接断言「AI 想干什么」，不必真的把行动压进战堆。
 ##   AiDriver 只负责把本对象翻译成 BattleAction。
 
-enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN }
+## OPEN_DOOR（v2 新增，追加在末尾以免打乱既有取值）：
+##   路径上的闭合门必须先单独开（0 AP、不结束回合），再继续走 —— 门是通道不是障碍。
+enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN, OPEN_DOOR }
 
 var kind: int = Kind.END_TURN
 ## ATTACK 时的目标
@@ -43,6 +45,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.SKILL_AIM: return "SKILL_AIM"
 		Kind.SKILL_DEFENSE: return "SKILL_DEFENSE"
 		Kind.SKILL_BURN: return "SKILL_BURN"
+		Kind.OPEN_DOOR: return "OPEN_DOOR"
 	return "UNKNOWN"
 
 

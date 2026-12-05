@@ -24,6 +24,8 @@ enum State { IDLE, WAITING_INPUT, BATTLE_OVER }
 enum Phase { NEED_TURN_START, NEED_UNIT_TURN, NEED_TURN_END }
 
 const MAX_ADVANCE_LOOPS: int = 1000
+## 极限保护：任何一方无法结束战斗时，回合数也不能无限增长。
+const MAX_ROUNDS: int = 200
 
 
 var grid: GridState
@@ -365,6 +367,11 @@ func _check_battle_over() -> bool:
 		_over = true
 		_over_text = "defeat"
 		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "defeat"))
+		return true
+	if turn_manager.round_number() >= MAX_ROUNDS:
+		_over = true
+		_over_text = "stalemate"
+		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "stalemate"))
 		return true
 	if pending_spawns > 0:
 		return false
