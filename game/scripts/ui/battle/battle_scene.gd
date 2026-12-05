@@ -609,8 +609,11 @@ func _prune_misplaced_intents() -> void:
 			continue
 		if (steps[0] as Dictionary).get("from_cell") == grid.get_cell_of(unit_id):
 			continue
-		_log_step("intent_reanchored:u%d" % unit_id)
-		_update_enemy_intent(unit_id)
+		# 为什么是清掉而不是重算：这类错位绝大多数发生在**单位正在走位**的过程中
+		# （格子逐格更新，而计划是从起点算的）。这时再显示一条从起点出发的虚线，
+		# 看起来就是「线挂在人后面」。走完落格会补发 MOVED，届时按新格子重算。
+		_log_step("intent_dropped:u%d" % unit_id)
+		board_view.intents().clear_intent(unit_id)
 
 
 ## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
@@ -1256,9 +1259,9 @@ func _process(delta: float) -> void:
 	_track_chapter_snapshot()
 	_maybe_show_retry()
 	_sync_story_destination()
-	_intent_check_tick += 1
-	if _intent_check_tick % 6 == 0:
-		_prune_misplaced_intents()
+	# 每帧对账（13 个单位的两次整数比较，成本可忽略）：走位一开始那一条计划当帧就消失，
+	# 不会出现「虚线落在小人后面」的中间帧。
+	_prune_misplaced_intents()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示

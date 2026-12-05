@@ -185,11 +185,12 @@ func play_events() -> void:
 				# 移动本身不发 ACTION_PERFORMED。这里**先**重算意图、再播走位动画：
 				# 动画期间格子已经变了，晚一步重算就会有一小段「虚线还挂在旧格子」的观感
 				# （真机 2026-12-05 截图：虚线起点不在敌人脚下）。
+				# 关键：等走位动画播完，再处理同一批里的后续事件
+				await host._move_view(event.unit_id)
+				# 动画结束后格子才是最终格，此时按新格子重算意图（走位期间那条计划已经清掉）
 				var moved_unit: UnitState = scenario.unit_by_id(event.unit_id)
 				if moved_unit != null and moved_unit.side == UnitState.Side.ENEMY:
 					host._update_enemy_intent(event.unit_id)
-				# 关键：等走位动画播完，再处理同一批里的后续事件
-				await host._move_view(event.unit_id)
 			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
 			BattleEvent.Kind.FORCED_RETREAT:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
