@@ -4,6 +4,7 @@ extends Control
 const PartyBuilderClass = preload("res://scripts/systems/campaign/party_builder.gd")
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
@@ -213,19 +214,25 @@ func _write_save_and_request() -> Dictionary:
 	var party: Array[Dictionary] = _builder.build_party(_loadouts)
 	if not _builder.errors.is_empty():
 		return {"ok": false, "reason": "不能出击：" + "; ".join(_builder.errors)}
-	var save = SaveDataClass.new()
-	save.slot = 1
-	save.level_id = _builder.level.id
-	save.map_path = _builder.level.map_res
-	save.seed = _builder.level.seed
+	# 存档统一走 Save 服务（唯一持有者）：页面不再自己 new store，避免「服务里是旧数据」。
+	var members: Array[Dictionary] = []
 	for member: Dictionary in party:
-		if not save.add_party_member(
-				str(member["config"]), str(member["main_weapon"]), member["cell"],
-				str(member.get("side_weapon", "")), str(member.get("armor", "")),
-				str(member.get("gear", ""))):
-			return {"ok": false, "reason": "存档写入失败：" + save.last_error()}
-	var store = SaveStoreClass.new()
-	var result: Dictionary = store.save(save)
+		members.append({
+			"config": str(member.get("config", "")),
+			"main_weapon": str(member.get("main_weapon", "")),
+			"side_weapon": str(member.get("side_weapon", "")),
+			"armor": str(member.get("armor", "")),
+			"gear": str(member.get("gear", "")),
+			"cell": member.get("cell", Vector2i.ZERO),
+		})
+	var node: Node = get_node_or_null("/root/Save")
+	if node == null:
+		# headless 直接跑页面（没有 autoload）时自己起一个，逻辑仍是同一条 record_party
+		node = SaveServiceClass.new()
+		add_child(node)
+		node.boot(1)
+	var result: Dictionary = node.record_party(
+		_builder.level.id, _builder.level.map_res, _builder.level.seed, members)
 	if not bool(result.get("ok", false)):
 		return {"ok": false, "reason": "存档写入失败：" + str(result.get("reason", ""))}
 	BattleRequestClass.set_pending(_builder.level.id, _builder.level.map_res, party)

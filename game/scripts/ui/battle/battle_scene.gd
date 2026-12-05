@@ -81,6 +81,10 @@ static var retry_chapter: String = ""
 static var retry_level: String = ""
 ## 本章开始时的快照（供失败重试）
 var _chapter_snapshot: Dictionary = {}
+## 自动存档节拍（每 180 帧落一次盘）
+var _autosave_tick: int = 0
+## 胜利只清一次存档快照
+var _victory_saved: bool = false
 var _last_chapter: String = ""
 var _retry_layer: CanvasLayer = null
 var _retry_button: Button = null
@@ -257,6 +261,11 @@ func _ready() -> void:
 		level_id = str(request.get("level_id", ""))
 		map_path = str(request.get("map_path", ""))
 		_pending_party = (request.get("party", []) as Array).duplicate(true)
+		# 「继续战斗」：存档里的快照直接走进 retry_data（同一条恢复链，不是第二套）
+		if retry_data.is_empty() and request.get("snapshot", {}) is Dictionary:
+			retry_data = (request.get("snapshot", {}) as Dictionary).duplicate(true)
+			if not retry_data.is_empty():
+				print("[战斗] 从存档继续：章节 %s" % str(retry_data.get("chapter", "")))
 		print("[战斗] 选人请求：关卡 %s 地图 %s 队伍 %d 人" % [level_id, map_path, _pending_party.size()])
 	if level_id.is_empty() and map_path.is_empty() and scenario_path.is_empty():
 		push_error("BattleScene: 未提供关卡（level_id / map_path / scenario_path）——禁止回退到测试场景")
@@ -1301,6 +1310,8 @@ func _process(delta: float) -> void:
 	_maybe_apply_winter_wind()
 	_sync_flying_effects()
 	_track_chapter_snapshot()
+	_maybe_autosave()
+	_maybe_clear_saved_battle()
 	_maybe_show_retry()
 	_sync_story_destination()
 	# 每帧对账（13 个单位的两次整数比较，成本可忽略）：走位一开始那一条计划当帧就消失，
@@ -1378,6 +1389,40 @@ func _capture_chapter_snapshot(chapter: String) -> void:
 	if session == null or session.is_over() or scenario == null or grid == null:
 		return
 	_chapter_snapshot = BattleSnapshot.capture(scenario, grid, wave_director, wave_spawner, chapter)
+
+
+## 战斗自动存档：每 3 秒落一次盘（Save 内部还有 6 秒节流），玩家中途退出可以「继续战斗」。
+## 只在真的在打（本回合系统已就绪、未分胜负）时存。
+func _maybe_autosave() -> void:
+	_autosave_tick += 1
+	if _autosave_tick % 180 != 0:
+		return
+	if Save == null or session == null or scenario == null or grid == null:
+		return
+	if session.is_over() or not story_host_active():
+		return
+	var snapshot: Dictionary = BattleSnapshot.capture(
+		scenario, grid, wave_director, wave_spawner, _last_chapter)
+	if snapshot.is_empty():
+		return
+	var result: Dictionary = Save.autosave_battle(snapshot)
+	if not bool(result.get("ok", true)):
+		push_warning("BattleScene: 自动存档失败：%s" % str(result.get("reason", "")))
+
+
+## 胜利：清掉存档里的战斗快照（再进来就是打完的关卡，而不是回到一半）
+func _maybe_clear_saved_battle() -> void:
+	if _victory_saved or Save == null or session == null:
+		return
+	if not session.is_over() or session.over_text() != "victory":
+		return
+	_victory_saved = true
+	Save.clear_battle()
+
+
+## 剧本是否在推进（战斗阶段的判定条件之一）
+func story_host_active() -> bool:
+	return story_host != null and story_host.active
 
 
 func _maybe_show_retry() -> void:

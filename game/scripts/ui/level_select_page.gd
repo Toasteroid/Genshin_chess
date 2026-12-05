@@ -10,6 +10,8 @@ const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 const PARTY_SCENE: String = "res://scenes/ui/party_select.tscn"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
+const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
+const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const PAGE_BG_TOP: Color = Color("0b1219")
 const PAGE_BG_BOTTOM: Color = Color("102028")
 const CARD_BG: Color = Color("141d27")
@@ -31,6 +33,38 @@ func _ready() -> void:
 	_build_background()
 	_load_campaign()
 	_build_layout()
+	_build_continue_button()
+
+
+## 「继续战斗」：存档里有战斗快照时出现（战斗中退出过），点一下直接回到那一手。
+## 没有快照就不显示 —— 不留一个点了没反应的按钮。
+func _build_continue_button() -> void:
+	var service: Node = get_node_or_null("/root/Save")
+	if service == null or not bool(service.has_battle()):
+		return
+	var button: Button = Button.new()
+	button.name = "ContinueBattle"
+	button.text = "继续战斗（%s）" % str(service.battle_level_id())
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 0.0
+	button.anchor_bottom = 0.0
+	button.offset_left = -320.0
+	button.offset_right = -60.0
+	button.offset_top = 40.0
+	button.offset_bottom = 96.0
+	button.pressed.connect(_on_continue_battle)
+	add_child(button)
+
+
+func _on_continue_battle() -> void:
+	var service: Node = get_node_or_null("/root/Save")
+	if service == null or not bool(service.has_battle()):
+		push_error("LevelSelect: 没有可继续的战斗存档")
+		return
+	BattleRequestClass.set_pending(str(service.battle_level_id()), str(service.battle_map_path()),
+		service.battle_party(), service.pending_battle())
+	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 func _build_background() -> void:

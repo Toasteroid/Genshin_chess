@@ -1,0 +1,101 @@
+extends SceneTree
+## 存档系统守卫（Save 服务 = 存档状态的唯一持有者）：
+##   ① 选人出发写档 -> 战斗自动存档 -> 重新读档，快照还在（可以「继续战斗」）
+##   ② 通关记档：cleared / unlocked 落盘，重新读还在
+##   ③ 胜利清快照：has_battle() 变 false（再进来不是回到一半）
+##   ④ 坏档不崩：写坏 JSON 后 boot，服务仍可用且 push_error
+##
+## 运行：godot --headless --path game -s res://tests/test_save_service.gd
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	print("=== 存档服务 ===")
+	var service = load("res://scripts/systems/save/save_service.gd").new()
+	get_root().add_child(service)
+	await process_frame
+	# 用独立槽位，避免踩到玩家真档
+	service.boot(90)
+	await process_frame
+
+	_check("空槽位 = 全新存档（不崩）", service.data != null and service.data.level_id == "")
+	_check("空槽位没有可继续的战斗", not service.has_battle())
+
+	# ① 选人出发
+	var party: Array[Dictionary] = [{"config": "alyosha", "main_weapon": "standard_rifle",
+		"side_weapon": "", "armor": "", "gear": "", "cell": Vector2i(4, 4)}]
+	var saved: Dictionary = service.record_party("fairy_village_01", "res://data/maps/fairy_village_01.json", 7, party)
+	_check("选人出发写档成功（%s）" % str(saved.get("reason", "")), bool(saved.get("ok", false)))
+	_check("档里有关卡 id", service.data.level_id == "fairy_village_01")
+	_check("档里有队伍（%d）" % (service.data.party as Array).size(), (service.data.party as Array).size() == 1)
+
+	# ② 战斗自动存档
+	var snapshot: Dictionary = {"chapter": "wave_1", "units": [{"unit_id": 1, "hp": 3}], "waves": {}}
+	service._last_autosave_ms = 0
+	var auto1: Dictionary = service.autosave_battle(snapshot)
+	_check("战斗自动存档成功（%s）" % str(auto1.get("reason", "")), bool(auto1.get("ok", false)))
+	_check("has_battle（可以继续）", service.has_battle())
+	_check("快照里的章节对（%s）" % str(service.pending_battle().get("chapter", "")),
+		str(service.pending_battle().get("chapter", "")) == "wave_1")
+
+	# 节流：紧接着再存一次不写盘（ok 但 reason=节流）
+	var auto2: Dictionary = service.autosave_battle({"chapter": "wave_2"})
+	_check("自动存档有节流（%s）" % str(auto2.get("reason", "")),
+		bool(auto2.get("ok", false)) and str(auto2.get("reason", "")) == "节流")
+
+	# ③ 重新读档（模拟重开游戏）
+	var again = load("res://scripts/systems/save/save_service.gd").new()
+	get_root().add_child(again)
+	await process_frame
+	again.boot(90)
+	await process_frame
+	_check("重开后仍然读到关卡", again.data.level_id == "fairy_village_01")
+	_check("重开后仍然有可继续的战斗", again.has_battle())
+	_check("重开后快照内容一致（%s）" % str(again.pending_battle().get("chapter", "")),
+		str(again.pending_battle().get("chapter", "")) == "wave_1")
+
+	# ④ 通关 + 解锁
+	var cleared: Dictionary = again.mark_cleared("fairy_village_01", ["fairy_village_02"])
+	_check("记通关成功（%s）" % str(cleared.get("reason", "")), bool(cleared.get("ok", false)))
+	_check("通关后没有待继续的战斗（快照被清）", not again.has_battle())
+	_check("进度里记为已通关", again.is_cleared("fairy_village_01"))
+	var reloaded = load("res://scripts/systems/save/save_service.gd").new()
+	get_root().add_child(reloaded)
+	await process_frame
+	reloaded.boot(90)
+	await process_frame
+	_check("重开后进度仍在（已通关）", reloaded.is_cleared("fairy_village_01"))
+	_check("重开后解锁仍在（%s）" % str(reloaded.progress.unlocked), reloaded.progress.is_unlocked("fairy_village_02"))
+
+	# ⑤ 坏档：写一段坏 JSON，boot 不崩、能继续用
+	var path: String = "user://saves/slot_91.json"
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string("{ 这不是 JSON")
+		f.close()
+	var broken = load("res://scripts/systems/save/save_service.gd").new()
+	get_root().add_child(broken)
+	await process_frame
+	broken.boot(91)
+	await process_frame
+	_check("坏档不崩（服务仍可用）", broken.data != null)
+	_check("坏档时没有可继续的战斗", not broken.has_battle())
+
+	# 清理测试槽位
+	for slot_id: int in [90, 91]:
+		var abs_path: String = ProjectSettings.globalize_path("user://saves/slot_%d.json" % slot_id)
+		DirAccess.remove_absolute(abs_path)
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   %s" % label)
+	else:
+		_failures += 1
+		print("  FAIL %s" % label)

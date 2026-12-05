@@ -1,0 +1,167 @@
+extends Node
+## 存档服务（Autoload 名：Save）——**存档状态的唯一持有者**。
+##
+## 分工：
+##   SaveData      —— 一份存档里有什么（纯数据 + 校验）
+##   SaveStore     —— 槽位读写（user://saves/slot_N.json，先写 .tmp 再改名）
+##   CampaignProgress —— 通关/解锁（读写槽位的 progress 段）
+##   本服务        —— 启动时读档、把「选人 / 战斗自动存 / 通关」串成一条链路
+##
+## 为什么不直接各处 new SaveStore：
+##   存档是全局唯一状态（AGENTS §8.3）。页面各自 new 一个 store 再各写各的，
+##   会出现「A 页面写好了、B 页面还拿着旧数据」的半截状态；session 化之后
+##   所有入口都只跟本服务打交道。
+##
+## 失败一律 push_error（不静默），并把最近一次错误留在 last_error。
+
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
+const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
+
+## 轮自动存档的最小间隔（秒）。太快会每帧拼快照，太慢丢进度。
+const AUTOSAVE_SECONDS: float = 6.0
+const DEFAULT_SLOT: int = 1
+
+var slot: int = DEFAULT_SLOT
+var store = null
+var data = null
+var progress = null
+var last_error: String = ""
+
+var _last_autosave_ms: int = 0
+
+
+func _ready() -> void:
+	# 延迟到首次使用再读盘：Autoload 在每个进程（含 173 个测试进程）都会 _ready，
+	# 启动时做磁盘 IO 既慢又会在「测试正在写同一个槽位」时互相干扰。
+	pass
+
+
+## 启动/切槽：读槽位。空槽位 = 全新存档（不报错）；坏档 = push_error 后按空档继续。
+## 任何入口先 ensure()：没 boot 过就按默认槽位读一次。
+func ensure() -> void:
+	if store == null:
+		boot(DEFAULT_SLOT)
+
+
+func boot(p_slot: int = DEFAULT_SLOT) -> void:
+	slot = maxi(1, p_slot)
+	store = SaveStoreClass.new()
+	progress = CampaignProgressClass.new()
+	progress.setup(store, slot)
+	progress.load_progress()
+	data = store.load_slot(slot)
+	if data == null:
+		data = SaveDataClass.new()
+		data.slot = slot
+	_last_autosave_ms = 0
+	last_error = ""
+
+
+## 落盘。失败必报错。
+func save_now() -> Dictionary:
+	ensure()
+	# 进度是 CampaignProgress 自己写的，落盘前必须同步进 data，
+	# 否则会用旧 progress 把刚写好的通关记录覆盖掉（先红后绿抓到的真 bug）
+	if progress != null:
+		data.progress = {
+			"cleared": progress.cleared.duplicate(),
+			"unlocked": progress.unlocked.duplicate(),
+		}
+	var result: Dictionary = store.save(data)
+	if not bool(result.get("ok", false)):
+		last_error = str(result.get("reason", ""))
+		push_error("Save: 写盘失败：" + last_error)
+	return result
+
+
+## 选人出发：关卡 + 地图 + 种子 + 队伍（清掉上一次的战斗快照）。
+func record_party(level_id: String, map_path: String, seed: int,
+		party: Array[Dictionary]) -> Dictionary:
+	ensure()
+	if level_id.is_empty():
+		last_error = "关卡 id 为空"
+		push_error("Save: " + last_error)
+		return {"ok": false, "reason": last_error}
+	data.level_id = level_id
+	data.map_path = map_path
+	data.seed = seed
+	data.battle = {}
+	data.party.clear()
+	for member: Dictionary in party:
+		data.party.append((member as Dictionary).duplicate(true))
+	return save_now()
+
+
+## 战斗自动存档：只在有快照且过了间隔才写（由战斗场景每帧调用，内部节流）。
+func autosave_battle(snapshot: Dictionary) -> Dictionary:
+	ensure()
+	if snapshot.is_empty():
+		return {"ok": false, "reason": "快照为空"}
+	var now: int = Time.get_ticks_msec()
+	if _last_autosave_ms > 0 and now - _last_autosave_ms < int(AUTOSAVE_SECONDS * 1000.0):
+		return {"ok": true, "reason": "节流"}
+	_last_autosave_ms = now
+	data.battle = snapshot.duplicate(true)
+	return save_now()
+
+
+## 胜利：清掉战斗快照（关卡留在存档里，方便再打/复盘）。
+func clear_battle() -> Dictionary:
+	ensure()
+	if data.battle.is_empty():
+		return {"ok": true, "reason": ""}
+	data.battle = {}
+	return save_now()
+
+
+## 记通关 + 解锁（走 CampaignProgress，唯一写入入口），然后落盘。
+func mark_cleared(level_id: String, unlocks: Array = []) -> Dictionary:
+	ensure()
+	if progress == null:
+		return {"ok": false, "reason": "存档服务未初始化"}
+	var result: Dictionary = progress.mark_cleared(level_id, unlocks)
+	if not bool(result.get("ok", false)):
+		last_error = str(result.get("reason", ""))
+		return result
+	if data.battle.is_empty() == false:
+		data.battle = {}
+	save_now()
+	return result
+
+
+## 有没有可以「继续」的战斗（有快照 + 有关卡 id）。
+func has_battle() -> bool:
+	ensure()
+	return data != null and not data.battle.is_empty() and not data.level_id.is_empty()
+
+
+func pending_battle() -> Dictionary:
+	ensure()
+	if data == null:
+		return {}
+	return (data.battle as Dictionary).duplicate(true)
+
+
+func battle_level_id() -> String:
+	ensure()
+	return "" if data == null else data.level_id
+
+
+func battle_map_path() -> String:
+	ensure()
+	return "" if data == null else data.map_path
+
+
+func battle_party() -> Array:
+	ensure()
+	return [] if data == null else (data.party as Array).duplicate(true)
+
+
+func is_cleared(level_id: String) -> bool:
+	ensure()
+	return progress != null and progress.is_cleared(level_id)
+
+
+func last_error_text() -> String:
+	return last_error

@@ -6,12 +6,16 @@ extends RefCounted
 static var level_id: String = ""
 static var map_path: String = ""
 static var party: Array[Dictionary] = []
+## 「继续战斗」带来的存档快照（空 = 全新开局）
+static var snapshot: Dictionary = {}
 
 
-static func set_pending(p_level_id: String, p_map_path: String, p_party: Array[Dictionary]) -> void:
+static func set_pending(p_level_id: String, p_map_path: String, p_party: Array[Dictionary],
+		p_snapshot: Dictionary = {}) -> void:
 	level_id = p_level_id
 	map_path = p_map_path
 	party = p_party.duplicate(true)
+	snapshot = p_snapshot.duplicate(true)
 
 
 static func has_pending() -> bool:
@@ -20,8 +24,10 @@ static func has_pending() -> bool:
 
 ## 取走并清空（战斗场景只消费一次）
 static func take() -> Dictionary:
-	var out: Dictionary = {"level_id": level_id, "map_path": map_path, "party": party.duplicate(true)}
+	var out: Dictionary = {"level_id": level_id, "map_path": map_path,
+		"party": party.duplicate(true), "snapshot": snapshot.duplicate(true)}
 	level_id = ""
 	map_path = ""
 	party.clear()
+	snapshot.clear()
 	return out
