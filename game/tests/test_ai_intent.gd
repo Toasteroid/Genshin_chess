@@ -143,7 +143,7 @@ func _test_projection_shapes() -> void:
 	# 技能意图：公示中文名，绝不暴露内部 id（真机截图里曾出现「技能: fatui_guerrilla_aim」）
 	var skill_decision: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_AIM, "t")
 	skill_decision.skill_id = &"fatui_guerrilla_aim"
-	skill_decision.skill_label = "精确瞄准 I"
+	skill_decision.skill_label = "精确瞄准·I"
 	var projected_skill: Dictionary = AiIntentBoard.project(enemy, cell, skill_decision, grid)
 	var skill_text: String = str(projected_skill.get("label", ""))
 	_check("技能意图显示中文名（%s）" % skill_text, skill_text.contains("精确瞄准"))
