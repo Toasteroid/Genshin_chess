@@ -137,8 +137,9 @@ func _test_carry() -> void:
 			break
 		await process_frame
 	_check("被抱者贴在武器锚点上", placed)
-	_check("被抱者跟着武器角度躺下（%.0f°）" % rad_to_deg(carried_view.rotation),
-		absf(carried_view.rotation) > 0.05)
+	# 「横着抱」：竖着画的小人必须再躺倒 ~90°，所以总角度要大于 69°
+	_check("被抱者横躺 ≈90°（%.0f°）" % rad_to_deg(carried_view.rotation),
+		absf(absf(carried_view.rotation) - PI * 0.5) < 0.05)
 
 	var off_ok: bool = await runner.run("carry_off", [
 		{"do": "carry", "carrier": carrier.unit_id, "carried": carried.unit_id, "on": false},

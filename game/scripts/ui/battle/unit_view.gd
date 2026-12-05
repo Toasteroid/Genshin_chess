@@ -231,7 +231,10 @@ func _place_carried() -> void:
 	var anchor: Dictionary = _pawn.weapon_anchor()
 	var center: Vector2 = anchor.get("center", Vector2.ZERO) as Vector2
 	_carry_target.position = position + center
-	_carry_target.rotation = float(anchor.get("angle", 0.0))
+	# 「横着抱」：小人本身是竖着画的 → 直接躺平 90°（不是叠加武器自身角度，
+	# 否则遇上 rot=57° 的武器就只歪了 33°，看不出"横着"）。镜像时反向。
+	var sign: float = -1.0 if (_pawn != null and _pawn.is_mirrored()) else 1.0
+	_carry_target.rotation = sign * PI * 0.5
 	_carry_target.queue_redraw()
 
 
