@@ -373,7 +373,8 @@ func _ready() -> void:
 		var snapshot_errors: Array[String] = BattleSnapshot.apply(
 			retry_data, scenario, grid, null, null, Callable(hediff_registry, "get_definition"))
 		for message: String in snapshot_errors:
-			push_error("BattleScene: 重试快照回填失败：%s" % message)
+			# 快照可能来自稍旧的版本/半截状态：回填失败要能看到，但不该把游戏卡在报错断点上
+			push_warning("BattleScene: 重试快照回填失败：%s" % message)
 	session = scenario.make_session()
 	# 读档继续：make_session 会 begin_round（重刷 AP/重建行动轴），
 	# 必须在它之后把「存档时打到哪」写回去，否则读档回来所有人 AP 满格
@@ -1261,6 +1262,9 @@ func _on_save_slot_chosen(slot: int) -> void:
 
 func _on_pause_action(action_id: String) -> void:
 	match action_id:
+		"load_save":
+			get_tree().paused = false
+			get_tree().change_scene_to_file("res://scenes/ui/saves.tscn")
 		"new_game":
 			get_tree().paused = false
 			get_tree().change_scene_to_file("res://scenes/ui/level_select.tscn")

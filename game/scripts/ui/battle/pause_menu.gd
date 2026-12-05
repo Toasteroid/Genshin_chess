@@ -68,6 +68,7 @@ func _build_items() -> void:
 	_item_ids.clear()
 	_add_item("resume", "返回游戏")
 	_add_item("save", "保存")
+	_add_item("load_save", "读取存档")
 	var config: Dictionary = ConfigLoader.read_json(HOME_CONFIG)
 	for raw: Variant in (config.get("buttons", []) as Array):
 		var spec: Dictionary = raw as Dictionary

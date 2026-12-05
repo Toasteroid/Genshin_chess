@@ -5,6 +5,7 @@ extends Control
 const CONFIG_PATH: String = "res://data/ui/home.json"
 const TYPOGRAPHY_PATH: String = "res://data/ui/typography.json"
 const MENU_BAR_SCENE: PackedScene = preload("res://scenes/ui/menu_bar.tscn")
+const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 
 @onready var _background: TextureRect = %Background
 @onready var _title_en: Label = %TitleEn
@@ -67,10 +68,28 @@ func _build_menu() -> void:
 		bar.pressed.connect(_on_menu_pressed.bind(String(spec.get("id", ""))))
 
 
+## 「继续游戏」的快捷入口：有存档就直接继续最近一次；没有才进存档页。
+## 返回 {ok, scene, slot}；失败时 scene 为空、调用方进存档页。
+func latest_continue() -> Dictionary:
+	var service: Node = get_node_or_null("/root/Save")
+	if service == null:
+		return {"ok": false, "scene": "", "slot": 0}
+	var resumed: Dictionary = service.resume_latest()
+	if not bool(resumed.get("ok", false)):
+		return {"ok": false, "scene": "", "slot": 0}
+	BattleRequestClass.set_pending(str(resumed.get("level_id", "")), str(resumed.get("map_path", "")),
+		resumed.get("party", []), resumed.get("snapshot", {}))
+	return {"ok": true, "scene": str(resumed.get("scene", "")), "slot": int(resumed.get("slot", 0))}
+
+
 func _on_menu_pressed(action_id: String) -> void:
 	match action_id:
 		"continue":
-			_open_scene(String(_config.get("continue_scene", "")))
+			var resumed: Dictionary = latest_continue()
+			if bool(resumed.get("ok", false)):
+				_open_scene(str(resumed.get("scene", "")))
+			else:
+				_open_scene(String(_config.get("continue_scene", "")))
 		"new_game":
 			_open_scene(String(_config.get("new_game_scene", "")))
 		"settings":

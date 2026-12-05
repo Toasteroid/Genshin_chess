@@ -8,6 +8,9 @@ static func capture(scenario, grid, director, spawner, chapter_id: String, sessi
 	var units: Array = []
 	for unit: UnitState in scenario.units:
 		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		# 还没站上棋盘的（演出中/待入场）不进快照：读档时按 (-1,-1) 回填会报「站位非法」
+		if cell.x < 0 or cell.y < 0:
+			continue
 		units.append({
 			"unit_id": unit.unit_id,
 			"config": unit.config_id,

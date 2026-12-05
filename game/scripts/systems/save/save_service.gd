@@ -49,9 +49,14 @@ func ensure() -> void:
 
 func boot(p_slot: int = DEFAULT_SLOT, p_dir: String = "") -> void:
 	slot = maxi(1, p_slot)
+	# 只换槽位时不要丢掉当前目录（否则 resume_latest / 存档页切槽位会跳到默认目录去，
+	# 读出来的可能是别的档 —— 真机踩过：快捷继续读到的是另一个槽位的内容）
+	var keep_dir: String = p_dir
+	if keep_dir.is_empty() and store != null:
+		keep_dir = store.dir
 	store = SaveStoreClass.new()
-	if not p_dir.is_empty():
-		store.dir = p_dir
+	if not keep_dir.is_empty():
+		store.dir = keep_dir
 	elif OS.has_feature("headless"):
 		store.dir = HEADLESS_DIR
 	progress = CampaignProgressClass.new()
@@ -162,6 +167,40 @@ func mark_cleared(level_id: String, unlocks: Array = []) -> Dictionary:
 		data.battle = {}
 	save_now()
 	return result
+
+
+## 最近一次保存的槽位（按 updated_at 排序，0 = 没有任何存档）。
+func latest_slot() -> int:
+	ensure()
+	var best_slot: int = 0
+	var best_stamp: String = ""
+	for row: Dictionary in store.list_slots():
+		var stamp: String = str(row.get("updated_at", ""))
+		if stamp >= best_stamp:
+			best_stamp = stamp
+			best_slot = int(row.get("slot", 0))
+	return best_slot
+
+
+## 主页「继续游戏」的快捷入口：直接继续最近一次存档。
+## 返回 {ok, slot, scene, level_id, map_path, party, snapshot}；scene 是接下来该跳的页面。
+func resume_latest() -> Dictionary:
+	ensure()
+	var target: int = latest_slot()
+	if target <= 0:
+		return {"ok": false, "reason": "没有存档", "scene": ""}
+	boot(target)
+	if data == null or data.level_id.is_empty():
+		return {"ok": false, "reason": "最近存档没有关卡 id", "scene": ""}
+	return {
+		"ok": true,
+		"slot": target,
+		"level_id": data.level_id,
+		"map_path": data.map_path,
+		"party": (data.party as Array).duplicate(true),
+		"snapshot": pending_battle(),
+		"scene": "res://scenes/battle/battle.tscn" if has_battle() else "res://scenes/ui/level_select.tscn",
+	}
 
 
 ## 有没有可以「继续」的战斗（有快照 + 有关卡 id）。
