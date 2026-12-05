@@ -101,8 +101,7 @@ func _test_covered_count() -> void:
 	grid.place_unit(12, Vector2i(12, 8))
 	var finder: BattlePathfinder = _pathfinder(grid)
 	var slots: Array = TacticalPosition.gather(hero, Vector2i(5, 7), finder, grid, 4)
-	var evaluated: Array = TacticalPosition.evaluate(slots, hero, Vector2i(5, 7), _weapon("bow_01"),
-		[a, b], grid, Callable(grid, "cell_kind_at"), _balance, _weights)
+	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(hero, Vector2i(5, 7), _weapon("bow_01"), [a, b], grid, Callable(grid, "cell_kind_at"), _balance, _weights))
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, Vector2i(5, 7))
 	_check("原地能同时覆盖两个敌人（covered=%d）" % (0 if stay == null else stay.covered),
 		stay != null and stay.covered == 2)
@@ -127,10 +126,8 @@ func _test_cover_bonus_changes_score() -> void:
 	# 否则第二次会把第一次的结果覆盖掉，差值恒为 0（本次就踩了）。
 	var slots_with: Array = TacticalPosition.gather(hero, Vector2i(5, 7), finder, grid, 4)
 	var slots_without: Array = TacticalPosition.gather(hero, Vector2i(5, 7), finder, grid, 4)
-	var with_bonus: Array = TacticalPosition.evaluate(slots_with, hero, Vector2i(5, 7),
-		_weapon("bow_01"), [a, b], grid, Callable(grid, "cell_kind_at"), _balance, _weights)
-	var without: Array = TacticalPosition.evaluate(slots_without, hero, Vector2i(5, 7),
-		_weapon("bow_01"), [a, b], grid, Callable(grid, "cell_kind_at"), _balance, zero)
+	var with_bonus: Array = TacticalPosition.evaluate(slots_with, AiEvalContext.make(hero, Vector2i(5, 7), _weapon("bow_01"), [a, b], grid, Callable(grid, "cell_kind_at"), _balance, _weights))
+	var without: Array = TacticalPosition.evaluate(slots_without, AiEvalContext.make(hero, Vector2i(5, 7), _weapon("bow_01"), [a, b], grid, Callable(grid, "cell_kind_at"), _balance, zero))
 	var s_with: TacticalPosition.Slot = TacticalPosition.stay_slot(with_bonus, Vector2i(5, 7))
 	var s_without: TacticalPosition.Slot = TacticalPosition.stay_slot(without, Vector2i(5, 7))
 	if s_with == null or s_without == null:

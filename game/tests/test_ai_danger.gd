@@ -143,14 +143,12 @@ func _test_position_uses_map() -> void:
 	var map: AiDangerMap = AiDangerMap.build(hero, [enemy], grid,
 		Callable(grid, "cell_kind_at"), _weights, _weapon_of({11: _weapon("bow_01")}), 2)
 	var slots: Array = TacticalPosition.gather(hero, Vector2i(6, 10), finder, grid, 5)
-	var with_map: Array = TacticalPosition.evaluate(slots, hero, Vector2i(6, 10), _weapon("bow_01"),
-		[enemy], grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, map)
+	var with_map: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(hero, Vector2i(6, 10), _weapon("bow_01"), [enemy], grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, map))
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(with_map, Vector2i(6, 10))
 	_check("有威胁图时 guard 等于查表值（%.2f）" % (0.0 if stay == null else stay.guard),
 		stay != null and is_equal_approx(stay.guard, map.value_at(Vector2i(6, 10))))
 	# 无图（老行为）也要能跑通，不崩
-	var without: Array = TacticalPosition.evaluate(slots, hero, Vector2i(6, 10), _weapon("bow_01"),
-		[enemy], grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, null)
+	var without: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(hero, Vector2i(6, 10), _weapon("bow_01"), [enemy], grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, null))
 	_check("没有威胁图时退回逐格判定（不崩）", not without.is_empty())
 
 

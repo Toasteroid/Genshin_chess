@@ -77,11 +77,11 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		AiDecision.Kind.OVERWATCH:
 			last_submitted = _submit_overwatch(session, scenario, actor, weapon)
 		AiDecision.Kind.SKILL_AIM:
-			last_submitted = _submit_aim(session, scenario, actor, decision)
+			last_submitted = AiSkillActions.submit_aim(session, scenario, actor, decision)
 		AiDecision.Kind.SKILL_DEFENSE:
-			last_submitted = _submit_defense(session, scenario, actor, decision)
+			last_submitted = AiSkillActions.submit_defense(session, scenario, actor, decision)
 		AiDecision.Kind.SKILL_BURN:
-			last_submitted = _submit_burn(session, scenario, actor, decision)
+			last_submitted = AiSkillActions.submit_burn(session, scenario, actor, decision)
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 	return decision
@@ -144,80 +144,6 @@ func _hostiles_of(actor: UnitState, scenario: BattleScenario) -> Array:
 			continue
 		out.append(unit)
 	return out
-
-
-func _skill_by_id(actor: UnitState, scenario: BattleScenario, skill_id: StringName) -> CharacterSkill:
-	for raw: Variant in scenario.character_skills_of(actor.unit_id):
-		var skill: CharacterSkill = raw as CharacterSkill
-		if skill != null and skill.id == skill_id:
-			return skill
-	return null
-
-
-func _hediff_definition(scenario: BattleScenario, skill: CharacterSkill) -> HediffDefinition:
-	if skill == null or skill.hediff.is_empty() or not scenario.hediff_lookup.is_valid():
-		return null
-	return scenario.hediff_lookup.call(skill.hediff) as HediffDefinition
-
-
-func _submit_aim(
-	session: BattleSession,
-	scenario: BattleScenario,
-	actor: UnitState,
-	decision: AiDecision
-) -> bool:
-	var skill: CharacterSkill = _skill_by_id(actor, scenario, decision.skill_id)
-	var definition: HediffDefinition = _hediff_definition(scenario, skill)
-	if skill == null or definition == null:
-		return false
-	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn)
-	var action: HediffSelfAction = HediffSelfAction.new(
-		actor, definition, session.event_sink(), cost)
-	action.skill_id = skill.id
-	action.cooldown = skill.cd
-	return session.submit(action)
-
-
-func _submit_defense(
-	session: BattleSession,
-	scenario: BattleScenario,
-	actor: UnitState,
-	decision: AiDecision
-) -> bool:
-	var skill: CharacterSkill = _skill_by_id(actor, scenario, decision.skill_id)
-	var definition: HediffDefinition = _hediff_definition(scenario, skill)
-	if skill == null or definition == null:
-		return false
-	var targets: Array[UnitState] = []
-	for id: int in decision.skill_target_ids:
-		var unit: UnitState = scenario.unit_by_id(id)
-		if unit != null and unit.is_active():
-			targets.append(unit)
-	if targets.is_empty():
-		targets.append(actor)
-	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn)
-	var action: DefenseBuffAction = DefenseBuffAction.new(
-		actor, targets, definition, cost, session.event_sink(), skill.id, skill.cd)
-	return session.submit(action)
-
-
-func _submit_burn(
-	session: BattleSession,
-	scenario: BattleScenario,
-	actor: UnitState,
-	decision: AiDecision
-) -> bool:
-	var skill: CharacterSkill = _skill_by_id(actor, scenario, decision.skill_id)
-	var definition: HediffDefinition = _hediff_definition(scenario, skill)
-	if skill == null or definition == null:
-		return false
-	if decision.direction == Vector2i.ZERO:
-		return false
-	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn)
-	var action: IgniteAction = IgniteAction.new(
-		actor, scenario.grid, scenario.units, decision.direction,
-		definition, cost, session.rng, session.event_sink(), skill.id, skill.cd)
-	return session.submit(action)
 
 
 func _submit_attack(

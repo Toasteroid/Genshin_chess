@@ -66,9 +66,9 @@ static func decide(
 	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
 	if slots.is_empty():
 		return _fallback(actor, weapon, "no_slots")
-	var evaluated: Array = TacticalPosition.evaluate(
-		slots, actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style, danger,
-		intent_mult)
+	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(
+		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style, danger,
+		intent_mult))
 	if evaluated.is_empty():
 		return _fallback(actor, weapon, "no_eval")
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)

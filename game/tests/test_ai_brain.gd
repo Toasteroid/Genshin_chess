@@ -267,8 +267,7 @@ func _test_reposition() -> void:
 	_check("前提：原地就能开火（否则用例无效）", now != null)
 	actor.set_ap(2)
 	var slots: Array = TacticalPosition.gather(actor, Vector2i(3, 4), finder, grid, 5)
-	var evaluated: Array = TacticalPosition.evaluate(
-		slots, actor, Vector2i(3, 4), sniper, targets, grid, kind_of, _balance, _weights)
+	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(actor, Vector2i(3, 4), sniper, targets, grid, kind_of, _balance, _weights))
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, Vector2i(3, 4))
 	var best: TacticalPosition.Slot = evaluated[0] as TacticalPosition.Slot
 	_check("存在明显更好的站位（%s -> %s）" % [

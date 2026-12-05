@@ -117,14 +117,9 @@ func _test_position_preference() -> void:
 	var push_slots: Array = TacticalPosition.gather(hero, Vector2i(15, 7), finder, grid, 4)
 	var hold_slots: Array = TacticalPosition.gather(hero, Vector2i(15, 7), finder, grid, 4)
 	var targets: Array = [enemy]
-	var push: Array = TacticalPosition.evaluate(push_slots, hero, Vector2i(15, 7), weapon,
-		targets, grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, null,
-		AiSquadIntent.weight_multipliers(AiSquadIntent.Intent.PUSH))
-	var hold: Array = TacticalPosition.evaluate(hold_slots, hero, Vector2i(15, 7), weapon,
-		targets, grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, null,
-		AiSquadIntent.weight_multipliers(AiSquadIntent.Intent.HOLD))
-	var base_eval: Array = TacticalPosition.evaluate(base_slots, hero, Vector2i(15, 7), weapon,
-		targets, grid, Callable(grid, "cell_kind_at"), _balance, _weights)
+	var push: Array = TacticalPosition.evaluate(push_slots, AiEvalContext.make(hero, Vector2i(15, 7), weapon, targets, grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, null, AiSquadIntent.weight_multipliers(AiSquadIntent.Intent.PUSH)))
+	var hold: Array = TacticalPosition.evaluate(hold_slots, AiEvalContext.make(hero, Vector2i(15, 7), weapon, targets, grid, Callable(grid, "cell_kind_at"), _balance, _weights, null, null, AiSquadIntent.weight_multipliers(AiSquadIntent.Intent.HOLD)))
+	var base_eval: Array = TacticalPosition.evaluate(base_slots, AiEvalContext.make(hero, Vector2i(15, 7), weapon, targets, grid, Callable(grid, "cell_kind_at"), _balance, _weights))
 	# 开阔地单人单敌时最佳落点可能重合，所以断言「同一格的分数被意图改了」而不是「落点不同」
 	var stay_push: TacticalPosition.Slot = TacticalPosition.stay_slot(push, Vector2i(15, 7))
 	var stay_hold: TacticalPosition.Slot = TacticalPosition.stay_slot(hold, Vector2i(15, 7))

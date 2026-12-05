@@ -150,18 +150,25 @@ static func guard_value(cell: Vector2i, enemies: Array, grid: GridState,
 ## 评估：先廉价排序取 finalist，再对 finalist 做完整预判。
 ## 返回按 total 降序的候选（起点若入选，会带 path=[]）。
 ## targets 同时当作「威肋源」：AI 的敌我划分由调用方决定（AiDriver 传的 targets 就是全部敌人）。
-static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapon: WeaponState,
-		targets: Array, grid: GridState, cell_kind_of: Callable,
-		balance: CombatBalance, weights: AiWeights, style: GDScript = null,
-		danger: AiDangerMap = null, intent_mult: Dictionary = {}) -> Array:
+static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
+	if ctx == null or ctx.weights == null:
+		return []
+	var actor: UnitState = ctx.actor
+	var actor_cell: Vector2i = ctx.actor_cell
+	var weapon: WeaponState = ctx.weapon
+	var targets: Array = ctx.targets
+	var grid: GridState = ctx.grid
+	var cell_kind_of: Callable = ctx.cell_kind_of
+	var balance: CombatBalance = ctx.balance
+	var weights: AiWeights = ctx.weights
+	var danger: AiDangerMap = ctx.danger
+	var intent_mult: Dictionary = ctx.intent_mult
 	var m_band: float = float(intent_mult.get("band", 1.0))
 	var m_guard: float = float(intent_mult.get("guard", 1.0))
 	var m_approach: float = float(intent_mult.get("approach", 1.0))
 	var m_overwatch: float = float(intent_mult.get("overwatch", 1.0))
 	var m_fire: float = float(intent_mult.get("fire", 1.0))
-	var module: GDScript = style
-	if module == null:
-		module = AiStyleRegistry.resolve(weights.style if weights != null else &"", actor, weapon)
+	var module: GDScript = ctx.resolved_style()
 	for raw: Variant in slots:
 		var slot: Slot = raw as Slot
 		slot.band = module.band_value(slot.cell, targets, grid, weapon, weights)
@@ -174,7 +181,6 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
 	# 原地必须**永远**参与评估：它是「不走」的基准，漏掉它会被误判成「没有更好位置」
-	# （踩过：rank 排序后原地被 MAX_EVAL 截断，AI 直接交出 OVERWATCH/END_TURN）。
 	# 编队集火：全队共用一个「本回合打谁」的目标（确定性纯函数）
 	var focus: AiSquadPlanner.Assignment = AiSquadPlanner.focus_target(
 		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance)
@@ -197,7 +203,7 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 	for raw: Variant in finalists:
 		var slot: Slot = raw as Slot
 		# 有威胁图就查表（带上敌人射程，且一次算好）；没有就退回逐格判定（老行为，测试用）
-		slot.guard = (danger.value_at(slot.cell) if danger != null \
+		slot.guard = (danger.value_at(slot.cell) if danger != null
 			else guard_value(slot.cell, targets, grid, cell_kind_of, weights)) * m_guard
 		slot.dpr = 0.0
 		slot.target_id = -1
@@ -223,7 +229,7 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 				if module != null:
 					score += module.target_bonus(preview, target, weights)
 				# 同分确定性：unit_id 小者优先
-				if score > best or (is_equal_approx(score, best) and slot.target_id >= 0 \
+				if score > best or (is_equal_approx(score, best) and slot.target_id >= 0
 						and target.unit_id < slot.target_id):
 					best = score
 					slot.target_id = target.unit_id
@@ -249,7 +255,6 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
 	return finalists
-
 
 ## 到最近目标（威胁源）的切比雪夫距离；没有目标返回 1<<30。
 static func _nearest_distance(cell: Vector2i, targets: Array, grid: GridState) -> int:

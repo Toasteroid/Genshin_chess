@@ -155,9 +155,7 @@ func _test_focus_bonus_in_position() -> void:
 	var finder: BattlePathfinder = _pathfinder(grid)
 	var weapon: WeaponState = _sniper()
 	var slots: Array = TacticalPosition.gather(shooter, Vector2i(2, 5), finder, grid, 5)
-	var evaluated: Array = TacticalPosition.evaluate(
-		slots, shooter, Vector2i(2, 5), weapon, [healthy, nearly_dead], grid,
-		Callable(grid, "cell_kind_at"), _balance, _weights)
+	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(shooter, Vector2i(2, 5), weapon, [healthy, nearly_dead], grid, Callable(grid, "cell_kind_at"), _balance, _weights))
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, Vector2i(2, 5))
 	_check("原地能同时打到两个敌人（前置）", stay != null and stay.target_id >= 0)
 	if stay != null:
