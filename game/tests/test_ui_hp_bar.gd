@@ -15,6 +15,10 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== 血条布局契约 ===")
 	_check("普通我方：满血整条绿", _layout(0, "Normal", 4, 4, 0.0, 0)["hp_frac"] == 1.0)
+	var damaged: Dictionary = _layout(0, "Normal", 2, 9, 0.0, 0)
+	_check("掉血 2/9：血条只画 2/9（已损失段留黑）%.3f" % float(damaged["hp_frac"]),
+		absf(float(damaged["hp_frac"]) - 2.0 / 9.0) < 0.001)
+	_check("掉血 2/9：没有护盾段", float(damaged["shield_frac"]) <= 0.001)
 	var shielded: Dictionary = _layout(0, "Normal", 7, 7, 15.0, 5)
 	_check("护盾 15 + 血 7：血占 %.3f ≈ 7/22" % float(shielded["hp_frac"]),
 		absf(float(shielded["hp_frac"]) - 7.0 / 22.0) < 0.001)
@@ -32,6 +36,22 @@ func _initialize() -> void:
 	_check("空血：条里没有绿色（%.2f）" % float(empty["hp_frac"]), float(empty["hp_frac"]) <= 0.001)
 	_check("空血但有护盾：护盾仍看得见（%.2f）" % float(_layout(0, "Normal", 0, 4, 6.0, 0)["shield_frac"]),
 		float(_layout(0, "Normal", 0, 4, 6.0, 0)["shield_frac"]) > 0.99)
+
+	# 资源契约（用户指定：护甲用 armor.png，数字用 Cambria Math ttc，血条走 shader）
+	var armor_tex: Texture2D = load("res://assets/ui/button/armor.png") as Texture2D
+	_check("护甲图标 armor.png 可加载（%s）" % ("-" if armor_tex == null else "%dx%d" % [armor_tex.get_width(), armor_tex.get_height()]),
+		armor_tex != null)
+	var font: Font = load("res://assets/fonts/cambria.ttc") as Font
+	_check("Cambria Math 字体可加载", font != null)
+	if font is FontFile:
+		var font_name: String = (font as FontFile).get_font_name()
+		_check("字体名含 Cambria（%s）" % font_name, font_name.to_lower().contains("cambria"))
+	var shader: Shader = load("res://shaders/hp_bar.gdshader") as Shader
+	_check("血条 shader 可加载", shader != null)
+	if shader != null:
+		var code: String = shader.code
+		_check("shader 覆盖六段口径（边框/已损失/血量/护盾）",
+			code.contains("frame_ratio") and code.contains("shield_frac") and code.contains("hp_frac"))
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

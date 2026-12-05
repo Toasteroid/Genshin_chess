@@ -22,7 +22,19 @@ const HP_FRAME_TEXTURES: Dictionary = {
 	"Inscribe": preload("res://assets/ui/button/HPBar_Inscribe.png"),
 	"Boss": preload("res://assets/ui/button/HPBar_Boss.png"),
 }
-const HP_BAR_WIDTH: float = 44.0
+const HP_BAR_WIDTH: float = 60.0
+const HP_BAR_HEIGHT: float = 11.0
+## 外置护甲：素材图标 + 静态三色条纹 layer（不流动）+ 金字暗金描边
+const ARMOR_ICON_PATH: String = "res://assets/ui/button/armor.png"
+const ARMOR_ICON_SIZE: float = 12.0
+const ARMOR_ICON_OFFSET: float = 8.0
+const ARMOR_STRIPE_PERIOD: float = 3.0
+const ARMOR_COLORS: Array[Color] = [Color(0.97, 0.98, 1.0), Color(0.78, 0.81, 0.86),
+	Color(0.45, 0.48, 0.54)]
+const ARMOR_TEXT_COLOR: Color = Color(0.98, 0.83, 0.30)
+const ARMOR_TEXT_OUTLINE: Color = Color(0.36, 0.26, 0.06)
+const ARMOR_FONT_PATH: String = "res://assets/fonts/cambria.ttc"
+const HpBarViewClass = preload("res://scripts/ui/battle/hp_bar_view.gd")
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
@@ -79,6 +91,13 @@ var _icon_cache: Dictionary = {}
 var _icon_phase: float = 0.0
 ## 血条流光相位（0..1 循环；_draw 里按帧推进）
 var _hp_shine_phase: float = 0.0
+## 血条视图（shader 版）：改成子节点后条纹/流动全在 GPU 里算
+var _hp_bar = null
+var _hp_bar_key: String = ""
+## 护甲图标 + 条纹 layer 的缓存（同一张图只生成一次）
+static var _armor_tex: Texture2D = null
+static var _armor_striped: Texture2D = null
+static var _armor_font: Font = null
 ## UI-17：分层小人（单位配置里没有 `pawn` 段时为空，退回自绘圆点）
 var _pawn: PawnSprite = null
 
@@ -416,6 +435,9 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, body.lightened(0.45), 2.0)
 
 	if unit.is_downed() or unit.is_retreating():
+		# 倒地/撤离不显示血条：子节点不会因为父节点 _draw 提前 return 而自动隐藏
+		if _hp_bar != null:
+			_hp_bar.visible = false
 		_draw_floating_icons()
 		return
 
@@ -458,11 +480,13 @@ func hp_bar_layout() -> Dictionary:
 	var shield: float = maxf(0.0, unit.get_shield())
 	var hp_frac: float = 0.0
 	var shield_frac: float = 0.0
-	if hp + shield > 0.0:
-		hp_frac = hp / (hp + shield)
-		shield_frac = 1.0 - hp_frac
-	elif max_hp > 0:
-		hp_frac = clampf(hp / float(max_hp), 0.0, 1.0)
+	# 分母 = max(hp, 血量上限)：没护盾时按上限留出「已损失」那一段；
+	# 护盾超过上限时（帕拉萨提 7 血 + 15 盾）按 hp+shield 压缩，保证护盾永远看得见。
+	var denom: float = float(maxi(1, max_hp))
+	if hp + shield > denom:
+		denom = hp + shield
+	hp_frac = clampf(hp / denom, 0.0, 1.0)
+	shield_frac = clampf(shield / denom, 0.0, 1.0)
 	return {
 		"frame": _hp_frame_key(),
 		"hp_frac": hp_frac,
@@ -483,90 +507,105 @@ func _hp_frame_key() -> String:
 	return "Normal"
 
 
-## 血条本体：白色板当「框」，内缩一格画暗槽 → 绿/红渐变 + 滚动流光；
-## 护盾是白色段，紧接在血条右侧、**和血条共享同一段宽度**；护甲在框外右侧用银盾包住数字。
+## 血条：交给 HpBarView（GPU shader）画条纹/流动；这里只装配 + 喂进度 + 画外置护甲。
 func _draw_hp_bar(bar_y: float, font: Font) -> void:
-	var tex: Texture2D = _hp_frame_texture()
-	if tex == null or unit == null:
+	if unit == null:
 		return
-	var w: float = HP_BAR_WIDTH
-	var tex_size: Vector2 = tex.get_size()
-	var h: float = w * tex_size.y / maxf(1.0, tex_size.x)
-	var frame_rect: Rect2 = Rect2(Vector2(-w * 0.5, bar_y), Vector2(w, h))
-	var inner_rect: Rect2 = frame_rect.grow(-1.2)
-	var src: Rect2 = Rect2(Vector2.ZERO, tex_size)
-	# ① 框：贴图原色（白色）
-	draw_texture_rect_region(tex, frame_rect, src, Color(0.88, 0.90, 0.94, 0.95))
-	# ② 空槽：同一张贴图内缩一圈、染暗
-	draw_texture_rect_region(tex, inner_rect, src, Color(0.12, 0.13, 0.16, 0.95))
-	# ③ 血量与护盾共享内槽宽度（口径见 hp_bar_layout）
+	var tex: Texture2D = _hp_frame_texture()
+	if tex == null:
+		return
+	var is_enemy: bool = unit.side == UnitState.Side.ENEMY
+	var key: String = "%s|%d" % [_hp_frame_key(), 1 if is_enemy else 0]
+	if _hp_bar == null or _hp_bar_key != key:
+		if _hp_bar != null:
+			_hp_bar.queue_free()
+		_hp_bar = HpBarViewClass.new()
+		_hp_bar.name = "HpBar"
+		add_child(_hp_bar)
+		_hp_bar.setup(tex, is_enemy, Vector2(HP_BAR_WIDTH, HP_BAR_HEIGHT))
+		_hp_bar_key = key
+	_hp_bar.visible = true
+	# 血条节点以「条的中心」为原点：bar_y 是条的顶边
+	_hp_bar.position = Vector2(0.0, bar_y + HP_BAR_HEIGHT * 0.5)
 	var layout: Dictionary = hp_bar_layout()
-	var hp_frac: float = float(layout.get("hp_frac", 0.0))
-	var shield_frac: float = float(layout.get("shield_frac", 0.0))
-	var inner_w: float = inner_rect.size.x
-	var inner_h: float = inner_rect.size.y
-	var origin: Vector2 = inner_rect.position
-	var strip_w: float = inner_w / float(HP_STRIPS)
-	var hp_px: float = inner_w * hp_frac
-	var base: Color = _hp_fill_color()
-	var shine_center: float = _hp_shine_phase
-	for i: int in HP_STRIPS:
-		var x0: float = strip_w * float(i)
-		if x0 >= hp_px:
-			break
-		var x1: float = minf(strip_w * float(i + 1), hp_px)
-		var t0: float = x0 / inner_w
-		var color: Color = base.lerp(base.lightened(0.35), t0)
-		var dist: float = absf(t0 - shine_center)
-		if dist < HP_SHINE_HALF:
-			# 流光只是「扫过的一道光」，不能亮到和白色护盾段混淆
-			color = color.lerp(Color(1.0, 1.0, 1.0, color.a),
-				(1.0 - dist / HP_SHINE_HALF) * 0.38)
-		var src_w: float = tex_size.x * (x1 - x0) / inner_w
-		draw_texture_rect_region(tex, Rect2(origin + Vector2(x0, 0.0), Vector2(x1 - x0, inner_h)),
-			Rect2(Vector2(tex_size.x * t0, 0.0), Vector2(src_w, tex_size.y)), color)
-	# ④ 护盾：白色段（右接血条），同样用贴图裁切
-	if shield_frac > 0.0:
-		var sx0: float = hp_px
-		var src_w2: float = tex_size.x * (inner_w - sx0) / inner_w
-		draw_texture_rect_region(tex, Rect2(origin + Vector2(sx0, 0.0),
-			Vector2(inner_w - sx0, inner_h)),
-			Rect2(Vector2(tex_size.x * sx0 / inner_w, 0.0), Vector2(src_w2, tex_size.y)),
-			SHIELD_COLOR)
-	# ⑤ 护甲：框外右侧的小银盾
+	_hp_bar.set_progress(float(layout.get("hp_frac", 0.0)), float(layout.get("shield_frac", 0.0)))
+	# 外置护甲：框外右侧
 	var armor: int = int(layout.get("armor", 0))
 	if armor > 0:
-		_draw_armor_badge(Vector2(frame_rect.end.x + 8.0, frame_rect.position.y + h * 0.5),
-			armor, font)
-	# ⑥ 血量数字
+		var center: Vector2 = Vector2(
+			HP_BAR_WIDTH * 0.5 + ARMOR_ICON_OFFSET + ARMOR_ICON_SIZE * 0.5,
+			bar_y + HP_BAR_HEIGHT * 0.5)
+		_draw_armor_icon(center, armor)
+	# 血量数字
 	if font != null:
 		var text: String = hp_text()
 		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
-		var text_y: float = bar_y - 4.0 if _has_pawn() else bar_y + h + 11.0
+		var text_y: float = bar_y - 5.0 if _has_pawn() else bar_y + HP_BAR_HEIGHT + 11.0
 		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.94, 0.95, 0.98, 0.95))
 
 
-## 护甲徽章：一个银色小盾牌 + 里面的点数（护甲 = 固定伤害减免）
-func _draw_armor_badge(center: Vector2, armor: int, font: Font) -> void:
-	var s: float = 5.0
-	var points: PackedVector2Array = PackedVector2Array([
-		center + Vector2(-s, -s * 0.9),
-		center + Vector2(s, -s * 0.9),
-		center + Vector2(s, s * 0.25),
-		center + Vector2(0.0, s * 1.15),
-		center + Vector2(-s, s * 0.25),
-	])
-	draw_colored_polygon(points, ARMOR_FILL)
-	var outline: PackedVector2Array = points.duplicate()
-	outline.append(points[0])
-	draw_polyline(outline, ARMOR_LINE, 1.0, true)
+## 外置护甲：armor.png 图标 + 白/浅灰/深灰三色条纹 layer（静态，不流动）
+## + 金色数字（Cambria Math，暗金描边）。
+func _draw_armor_icon(center: Vector2, armor: int) -> void:
+	var icon: Texture2D = _armor_icon_texture()
+	if icon == null:
+		return
+	var s: float = ARMOR_ICON_SIZE
+	var rect: Rect2 = Rect2(center - Vector2(s, s) * 0.5, Vector2(s, s))
+	draw_texture_rect(icon, rect, false, Color(0.90, 0.92, 0.96, 1.0))
+	var layer: Texture2D = _armor_striped_texture()
+	if layer != null:
+		draw_texture_rect(layer, rect, false)
+	var font: Font = _armor_number_font()
 	if font == null:
 		return
 	var text: String = str(armor)
-	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
-	draw_string(font, center + Vector2(-size.x * 0.5, size.y * 0.32), text,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.16, 0.18, 0.22, 0.95))
+	var font_size: int = 9
+	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var pos: Vector2 = center + Vector2(-size.x * 0.5, size.y * 0.34)
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3,
+		ARMOR_TEXT_OUTLINE)
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ARMOR_TEXT_COLOR)
+
+
+static func _armor_icon_texture() -> Texture2D:
+	if _armor_tex == null and ResourceLoader.exists(ARMOR_ICON_PATH):
+		_armor_tex = load(ARMOR_ICON_PATH) as Texture2D
+	return _armor_tex
+
+
+## 把 armor.png 的 alpha 与「白/浅灰/深灰」斜向渐变条纹相乘，得到一张静态 layer。
+## 用户口径：护甲只加 layer，不需要流动特效。
+static func _armor_striped_texture() -> Texture2D:
+	if _armor_striped != null:
+		return _armor_striped
+	var icon: Texture2D = _armor_icon_texture()
+	if icon == null:
+		return null
+	var img: Image = icon.get_image()
+	if img == null:
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	for y: int in img.get_height():
+		for x: int in img.get_width():
+			var alpha: float = img.get_pixel(x, y).a
+			if alpha <= 0.001:
+				continue
+			var coord: float = (float(x) + float(y)) / ARMOR_STRIPE_PERIOD
+			var k: float = 0.5 + 0.5 * sin(coord * TAU)
+			var color: Color = ARMOR_COLORS[2].lerp(ARMOR_COLORS[1], k * 2.0) \
+				if k <= 0.5 else ARMOR_COLORS[1].lerp(ARMOR_COLORS[0], (k - 0.5) * 2.0)
+			color.a = alpha
+			img.set_pixel(x, y, color)
+	_armor_striped = ImageTexture.create_from_image(img)
+	return _armor_striped
+
+
+static func _armor_number_font() -> Font:
+	if _armor_font == null and ResourceLoader.exists(ARMOR_FONT_PATH):
+		_armor_font = load(ARMOR_FONT_PATH) as Font
+	return _armor_font
 
 
 ## 脚底蓝圈：压扁的椭圆环，画在身体之前（= 站在圈里）。
