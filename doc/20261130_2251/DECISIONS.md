@@ -297,3 +297,19 @@
 - 真机按 SkipButton：教学三按 1 次 → 章节 wave_1、靶 4→0、波次 []→[1]；
   教学二按 1 次 → 章节 tutorial_3、靶只剩野外那 4 个（练习靶被清）。
 - 正常流程不受影响：真机 30/36/36/40 到尾声；全量 165 套件 / 6195 断言 / 0 失败。
+
+### 二十二·附：SKIP 的实现形态 —— StorySkipPlanner（可复用模块，2026-12-05 追问）
+
+用户追问：「SKIP 修复是人为模拟一遍世界副作用，还是通过一个可复用的通用模块机制？」
+
+**现在是一个独立模块**：`scripts/systems/script/story_skip_planner.gd`（逻辑层，纯函数）
+- `_POLICY`：op → 策略表（REPLAY 补跑 / DROP 丢弃）。覆盖 `ScriptDefinition.ACTIONS` 全部条目；
+  新增动作忘了登记时，`unclassified_ops()` 会让守卫测试直接红（不允许悄悄不补跑）。
+- `plan(chapter)`：按原顺序输出要补跑的动作（每个带 `world_skip=true`，表现层据此降级告警）。
+- `_derive_from_wait(wait)`：从 wait 推导补跑动作（目前：`wave_cleared N` → `wave_force_clear N`）。
+- `report(chapter)`：摘要（补跑 / 丢弃 / 推导），runner 打一行 [SKIP] 日志。
+
+`StoryRunner.skip_chapter()` 现在只做三件事：发 `chapter_restart`、按 `plan()` 顺序 emit、算本章完成。
+章节/剧本怎么变都不需要动 runner；要改策略只改这张表。
+
+守卫：`tests/test_story_skip_planner.gd`（33 项：全覆盖、策略方向、顺序与标记、wait 推导、摘要、真实章节）。
