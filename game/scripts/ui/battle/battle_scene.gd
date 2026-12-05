@@ -1289,6 +1289,10 @@ func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = V
 
 
 func _process(delta: float) -> void:
+	if session != null:
+		# 任何死法都要留尸（战死 / 强杀 force_death / 剧本处决）：
+		# 事件驱动的同步会漏掉「不经过事件」的死法，这里每帧幂等收口（内部按 unit_id 去重）
+		session.sync_deaths()
 	if corpse_view != null and session != null:
 		corpse_view.sync_from(session.corpses)
 	if unit_views != null and scenario != null:

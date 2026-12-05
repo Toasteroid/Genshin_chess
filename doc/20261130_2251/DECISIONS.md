@@ -559,3 +559,24 @@ HP（绿 0.50/0.43）、WILL（琥珀 0.72/0.62）、弹匣（蓝钢 0.49/0.40�
 
 验证：`test_story_ending` 增「阵亡单位不显示血条」——先红后绿（改前 16 个死视图里 13 个残留可见血条，
 改后残留 []）。全量 173 套件 / 6358 断言 / 0 失败。
+
+## 三十七、尸体问题的修复性质：**通用表现层收口**，不是剧情特判（2026-12-05）
+
+用户问：这次修的是技能逻辑（以后任何自杀/处决单位都成真尸体），还是剧情脚本特判？
+
+答案：**通用**。`scripts/ui/battle/` 里没有任何 `if vodyanitsa` / `if sea_suicide` 分支：
+1. `battle_presenter`：ACTION_PERFORMED 只要带 `other_id` 就刷新那个单位的视图（任何动作都适用）；
+2. `unit_view`：阵亡分支 + `hide_health_bar()`——尸体不显示血条（任何死法）；
+3. `battle_unit_views.sync_dead_views()`：场景每帧幂等收口（不看事件）；
+4. `battle_scene._process`：每帧 `session.sync_deaths()`（内部按 unit_id 去重）——
+   **任何**死法（战死 / force_death 强杀 / 剧本处决 / 未来新技能）都会留尸；
+5. 技能侧 `SeaSuicideAction` / `UnitState.force_death()` **一行没改**。
+
+## 三十八、边界情况：新单位不再刷在尸体格上（2026-12-05）
+
+`WaveSpawner.find_spawn_cell(p_grid, origin, blocked)` 新增 blocklist：
+- 出生格规划时把 `session.corpses.cells()` 全部禁掉（尸体层压在小人上面，刷上去会被红叉盖）；
+- 同时把「本波已规划的格子」也禁掉——之前规划期格子还没占，整波可能挤在同一格（顺手修的真 bug）。
+
+守卫：`test_wave_spawner` 增 2 项（尸体格被跳过 / 已规划格被跳过）；
+`test_story_ending` 增「不经事件的强杀也会留尸」（独立场景，0 -> 1）。

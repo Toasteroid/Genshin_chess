@@ -57,6 +57,9 @@ func _run() -> void:
 			wait_between += float(s2.get("seconds", 0.0))
 	_check("平移前先等约 1 秒（%.2f）" % wait_between, wait_between >= 0.99)
 
+	# 静默强杀 -> 真尸体（独立场景）
+	await _test_silent_kill_corpse()
+
 	# 真场景：跳到第三波
 	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
 	scene.pacing_enabled = false
@@ -175,6 +178,38 @@ func _run() -> void:
 
 
 ## 反复「杀光敌人 + 推进波次」直到第 3 波刷出（模拟真实战斗节奏）
+## 通用性：不经任何事件/演出的强杀也必须留尸（场景每帧幂等收口 corpse）。
+## 单独用一个场景，避免杀掉被心控的目标影响 vodya 演出的对照。
+func _test_silent_kill_corpse() -> void:
+	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
+	scene.pacing_enabled = false
+	scene.level_id = LEVEL
+	scene.auto_advance = false
+	scene.story_scene_change_enabled = false
+	get_root().add_child(scene)
+	await _frames(3)
+	scene.session.set_victory_enabled(false)
+	scene._story_battle_start()   # 不开始剧本就没有敌人
+	await _frames(6)
+	var victim: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
+			victim = unit
+			break
+	if victim == null:
+		_check("静默强杀检查需要一个敌人（找不到）", false)
+		scene.queue_free()
+		return
+	var victim_cell: Vector2i = scene.grid.get_cell_of(victim.unit_id)
+	var before: int = _corpse_count(scene)
+	victim.force_death()   # 不走事件、不走演出
+	await _frames(3)
+	_check("不经事件的强杀也会留尸（%s，%d -> %d）" % [str(victim_cell), before, _corpse_count(scene)],
+		_corpse_count(scene) == before + 1 and scene.session.corpses.has(victim_cell))
+	scene.queue_free()
+	await _frames(1)
+
+
 func _clear_waves(scene, until_wave: int) -> void:
 	var guard: int = 0
 	while guard < 12 and not scene.wave_director.spawned.has(until_wave):

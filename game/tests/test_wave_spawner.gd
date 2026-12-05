@@ -36,6 +36,14 @@ func _initialize() -> void:
 		spawned_at != Vector2i(10, 10) and maxi(absi(spawned_at.x - 10), absi(spawned_at.y - 10)) == 1)
 	_check("生成成功后 mark_spawned", director.spawned.has(1))
 
+	# 边界情况（用户 2026-12-05）：新单位不能刷在尸体格上——尸体层在小人上面，
+	# 刷上去就会把红叉盖在活人身上。blocked 里最靠近出生点的格子必须被跳过。
+	var corpse_cell: Vector2i = WaveSpawner.find_spawn_cell(grid, Vector2i(5, 5))
+	_check("空棋盘先找到出生格（%s）" % str(corpse_cell), corpse_cell.x >= 0)
+	var next_cell: Vector2i = WaveSpawner.find_spawn_cell(grid, Vector2i(5, 5), [corpse_cell])
+	_check("尸体格被跳过（%s != %s）" % [str(next_cell), str(corpse_cell)],
+		next_cell.x >= 0 and next_cell != corpse_cell)
+
 	# 单位死亡 -> tick 上报清空；第二波 wave_cleared 自动刷
 	var first: UnitState = scenario.units.back()
 	first.apply_damage(9999.0)

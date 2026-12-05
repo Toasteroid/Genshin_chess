@@ -95,7 +95,11 @@ func alive_in_wave(wave_id: int) -> int:
 
 
 ## 8 邻域一圈一圈向外找空格；找不到返回 (-1,-1)。
-static func find_spawn_cell(p_grid: GridState, origin: Vector2i) -> Vector2i:
+## blocked：额外禁用的格子（尸体格、同一波已规划的格子）。
+## 为什么要禁尸体格：尸体层画在小人上面（保证尸体不被挡住），
+## 一旦新单位刷在尸体格上，红叉就会盖在活人身上（用户 2026-12-05 边界情况）。
+static func find_spawn_cell(p_grid: GridState, origin: Vector2i,
+		blocked: Array[Vector2i] = []) -> Vector2i:
 	if p_grid == null:
 		return Vector2i(-1, -1)
 	var max_radius: int = maxi(p_grid.get_grid_size().x, p_grid.get_grid_size().y)
@@ -111,6 +115,8 @@ static func find_spawn_cell(p_grid: GridState, origin: Vector2i) -> Vector2i:
 					continue
 				if not p_grid.is_terrain_walkable(cell):
 					continue
+				if blocked.has(cell):
+					continue
 				return cell
 	return Vector2i(-1, -1)
 
@@ -120,6 +126,11 @@ func _on_wave_requested(wave_id: int, units: Array) -> void:
 		_fail(wave_id, "scenario/grid 为空")
 		return
 	# 先给整波找齐落点；任何一个找不到都不生成，避免半波 + 重试重复
+	# 规划期格子还没被占，所以「本波已经挑走的格子」也必须进 blocklist，否则整波会挤在同一格
+	var blocked: Array[Vector2i] = []
+	if session != null:
+		for raw_corpse: Variant in session.corpses.cells():
+			blocked.append(raw_corpse as Vector2i)
 	var planned: Array[Dictionary] = []
 	for entry: Variant in units:
 		if not (entry is Dictionary):
@@ -129,10 +140,11 @@ func _on_wave_requested(wave_id: int, units: Array) -> void:
 		var origin: Vector2i = Vector2i(-1, -1)
 		if raw_cell is Array and (raw_cell as Array).size() == 2:
 			origin = Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1]))
-		var cell: Vector2i = find_spawn_cell(grid, origin)
+		var cell: Vector2i = find_spawn_cell(grid, origin, blocked)
 		if cell.x < 0:
 			_fail(wave_id, "出生格周围没有空格：%s" % str(origin))
 			return
+		blocked.append(cell)
 		planned.append({"entry": entry, "cell": cell})
 	var ids: Array[int] = []
 	for plan: Dictionary in planned:
