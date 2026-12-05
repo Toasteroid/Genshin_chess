@@ -257,10 +257,16 @@ func _submit_move(
 ) -> bool:
 	var grid: GridState = scenario.grid
 	# 逐格落格由回调完成；每次落格后同步寻路器的固体状态，避免踩到过期的拓扑
+	# MOVED 事件必须在**真正落格之后**才发：早发一步，表现层重算意图时单位还在旧格子里，
+	# 于是屏幕上会出现「虚线从旧格子出发」（真机 2026-12-05 截图：起点飘在敌人上方）。
+	var last_cell: Vector2i = decision.path[decision.path.size() - 1]
 	var on_enter: Callable = func(unit_id: int, cell: Vector2i) -> void:
 		var from_cell: Vector2i = grid.get_cell_of(unit_id)
 		grid.place_unit(unit_id, cell)
 		pathfinder.sync_cells([from_cell, cell])
+		if cell == last_cell:
+			session.event_sink().append(BattleEvent.make(
+				BattleEvent.Kind.MOVED, unit_id, -1, float(decision.path.size()), "ai_move"))
 
 	var is_alive: Callable = func(unit_id: int) -> bool:
 		var unit: UnitState = scenario.unit_by_id(unit_id)
@@ -282,12 +288,7 @@ func _submit_move(
 		actor.attributes.get_final(AttributeSet.MOTIVE),
 		cost, Callable(actor, "spend_ap")
 	)
-	var accepted: bool = session.submit(move)
-	if accepted:
-		session.event_sink().append(BattleEvent.make(
-			BattleEvent.Kind.MOVED, actor.unit_id, -1, float(decision.path.size()), "ai_move"
-		))
-	return accepted
+	return session.submit(move)
 
 
 func _submit_overwatch(

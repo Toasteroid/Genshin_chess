@@ -155,6 +155,7 @@ var pacing_enabled: bool = true
 var move_seconds: float = 0.22
 ## 表现步骤日志（诊断/测试用）：["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]
 var presentation_log: Array[String] = []
+var _intent_check_tick: int = 0
 ## 正在等结算的敌方目标（用于「打空补 MISS」）
 var _pending_enemy_target: int = -1
 var _pending_enemy_hit: bool = false
@@ -593,6 +594,25 @@ func _refresh_enemy_intents() -> void:
 		board_view.intents().set_intent(int(unit_id), entries[unit_id] as Array)
 
 
+## 意图锚点自愈：屏幕上任何一条意图虚线都必须从**它现在所在的格子**出发。
+## 为什么需要（2026-12-05 真机）：AI 的 MOVED 事件是在【入队时】就发出来的，
+## 真正落格要等 driver 执行 MoveAction；两者之间会被处理一次，于是会出现
+## 「意图从旧格子出发」的一小段（截图里虚线起点飘在敌人上方）。
+## 与其去猜某个事件时序，不如每几帧对账一次：错的就重算，不可行动就清掉。
+func _prune_misplaced_intents() -> void:
+	if board_view == null or grid == null:
+		return
+	for raw_id: Variant in board_view.intents().unit_ids():
+		var unit_id: int = int(raw_id)
+		var steps: Array = board_view.intents().intent_of(unit_id)
+		if steps.is_empty():
+			continue
+		if (steps[0] as Dictionary).get("from_cell") == grid.get_cell_of(unit_id):
+			continue
+		_log_step("intent_reanchored:u%d" % unit_id)
+		_update_enemy_intent(unit_id)
+
+
 ## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
 func _update_enemy_intent(unit_id: int) -> void:
 	if board_view == null or scenario == null or session == null or pathfinder == null:
@@ -605,6 +625,9 @@ func _update_enemy_intent(unit_id: int) -> void:
 		return
 	var steps: Array = AiIntentBoard.preview_steps(
 		unit, scenario, session, pathfinder, balance, _intent_danger_map(), 2)
+	if steps.size() > 0 and (steps[0] as Dictionary).get("from_cell") != grid.get_cell_of(unit_id):
+		push_warning("意图起点与单位格子不一致：u%d intent=%s actual=%s（刚重算就错）" % [
+			unit_id, str((steps[0] as Dictionary).get("from_cell")), str(grid.get_cell_of(unit_id))])
 	board_view.intents().set_intent(unit_id, steps)
 
 
@@ -1233,6 +1256,9 @@ func _process(delta: float) -> void:
 	_track_chapter_snapshot()
 	_maybe_show_retry()
 	_sync_story_destination()
+	_intent_check_tick += 1
+	if _intent_check_tick % 6 == 0:
+		_prune_misplaced_intents()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示

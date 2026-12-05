@@ -166,8 +166,10 @@ func _test_order_and_flag() -> void:
 	])
 	var elapsed: int = Time.get_ticks_msec() - started
 	_check("含 wait 的序列执行成功", ok)
-	# 并行跑套件时帧率抖动，只要求"确实让出了时间"（>=10ms），不做精确计时断言
-	_check("wait 真的等了（%d ms >= 10）" % elapsed, elapsed >= 10)
+	# 并行跑套件时帧率抖动，这条断言只验"确实让出了时间"（不是精确计时）。
+	# 8 路并行下实测出现过 6-9ms（计时器在掉帧帧里提前结算），阈值放宽到 5ms：
+	# 真的跳过 wait 会是 0-1ms，仍然抓得住。
+	_check("wait 真的让出了时间（%d ms >= 5）" % elapsed, elapsed >= 5)
 	_check("跑完写入 cine_order_done", _adapter.flag(flag_name))
 	_check("演出结束后输入锁已放开（port 为空的场景里锁本来就没上）", not _scene.input_locked)
 
