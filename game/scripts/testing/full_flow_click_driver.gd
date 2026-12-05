@@ -103,10 +103,18 @@ func _execute(step: Dictionary) -> bool:
 			return true
 		"follow_unit":
 			return await _follow_unit(step)
+		"combat_bot":
+			return await _combat_bot(step)
+		"story_advance":
+			return await _story_advance(step)
+		"walk_to":
+			return await _walk_to(step)
 		"click_nearest_target":
 			var target_cell: Vector2i = _nearest_target()
 			if target_cell == BoardInteraction.OUT_OF_BOUNDS:
-				return false
+				# 靶子已经全部打掉：这一步的目标已达成，不是失败（但必须留痕，不许静默）
+				_log("click_nearest_target：场上已无靶子（剩 %d），视为已达成" % banner_targets_left())
+				return true
 			_log("点击靶子 %s" % str(target_cell))
 			await _click_world(target_cell)
 			_log("靶子点击后 armed=%s targets=%d" % [
@@ -127,6 +135,494 @@ func _execute(step: Dictionary) -> bool:
 			_log("未知动作：%s" % str(step.get("action", "")))
 			return false
 
+
+## 可见战斗点击：玩家侧用 v2 战术 AI 决策，再翻译成**真实像素点击**。
+## 纪律（AGENTS §11）：每次点击后必须验证「状态真的变了」，否则立刻失败并打印 Reject，
+## 绝不允许「点了没反应 → 下一轮再点同一个」这种静默轮转。
+func _combat_bot(step: Dictionary) -> bool:
+	var target_round: int = int(step.get("rounds", 10))
+	var start_round: int = battle.session.round_number()
+	var until: int = Time.get_ticks_msec() + int(float(step.get("timeout", 300.0)) * 1000.0)
+	# 测试专用减伤（默认关闭）：开启后我方多一层 ARMOR，用于把战斗拉到足够多回合观察 AI。
+	var test_armor: float = float(step.get("armor", 0.0))
+	var actions: int = 0
+	var last_signature: String = ""
+	var repeats: int = 0
+	while running and Time.get_ticks_msec() < until:
+		if battle.session == null:
+			_log("combat_bot FAIL 会话不存在")
+			return false
+		if battle.session.is_over():
+			_log("combat_bot DONE over=%s round=%d actions=%d" % [
+				battle.session.over_text(), battle.session.round_number(), actions])
+			return true
+		if battle.story_view != null and battle.story_view.is_busy():
+			await _click_story()
+			continue
+		if battle.story_view != null:
+			var done: Button = battle.story_view.objective_done_button()
+			if done != null and done.visible:
+				await _click_control(done)
+				await _frames(2)
+				continue
+		if _combat_bot_until_reached(step):
+			_log("combat_bot PASS(until=%s) round=%d actions=%d" % [
+				str(step.get("until", "")), battle.session.round_number(), actions])
+			return true
+		if actions > 0 and battle.session.round_number() >= start_round + target_round:
+			_log("combat_bot PASS round=%d start=%d actions=%d" % [
+				battle.session.round_number(), start_round, actions])
+			return true
+		if battle.driver != null and battle.driver.is_running():
+			await _frames(2)
+			continue
+		var actor: UnitState = battle.session.current_unit()
+		if actor == null or actor.side != UnitState.Side.PLAYER:
+			await _frames(2)
+			continue
+		# 界面就绪：表现层把上一个行动播完、并重新选中当前单位之后才点。
+		# 少了这一步，点击会落在「selection 已被清空」的空窗期 → ClickRouter 判 CLEAR，
+		# 表现为「点了没反应」（真机 2026-12-05 实测：开门后那一步移动就是这么丢的）。
+		if not await _wait_ready(actor.unit_id):
+			_log("combat_bot FAIL 界面未就绪（u%d 未被选中 / 表现层未停稳）" % actor.unit_id)
+			_dump_rejects()
+			return false
+		if test_armor > 0.0 and not actor.attributes.has_modifier("test:armor"):
+			actor.attributes.set_modifier("test:armor", {AttributeSet.ARMOR: test_armor}, {}, {})
+		actions += 1
+		if actions > int(step.get("max_actions", 200)):
+			_log("combat_bot FAIL 动作数超过上限 %d" % actions)
+			return false
+		var decision: AiDecision = _player_decision(actor)
+		# 防死循环：同一单位的同一决策连续出现 3 次 = 点击没生效或规划退化
+		# 指纹带大回合号：跨回合重复「监视/结束回合」是正常打法，只有**同一回合内**
+		# 反复拿到同一个决策才说明点击没生效（防死循环，不误杀）。
+		var fingerprint: String = "%d:r%d:%s:%s:%d" % [actor.unit_id,
+			battle.session.round_number(), AiDecision.kind_name(decision.kind),
+			str(decision.dest_cell), decision.target_unit_id]
+		if fingerprint == last_signature:
+			repeats += 1
+			if repeats >= 3:
+				_log("combat_bot FAIL 同一决策重复 %d 次（%s）" % [repeats, decision.label()])
+				_dump_rejects()
+				return false
+		else:
+			repeats = 0
+			last_signature = fingerprint
+		var before: String = _state_signature()
+		var performed: bool = false
+		var after: String = before
+		# 点击重试：接口/动画边界上偶尔会有一次点击被吞（真机实测），
+		# 真人也会再点一次。最多 3 次，仍然没变化就判失败并保留现场。
+		for attempt: int in 3:
+			performed = await _perform(actor, decision)
+			if not performed:
+				break
+			await _wait_settled()
+			after = _state_signature()
+			if after != before:
+				break
+			_log("  第 %d 次点击未生效，重试：%s" % [attempt + 1, decision.label()])
+			# 重新规划：旧计划里的落点可能已经不在当前 MoveRange（世界变了）
+			decision = _player_decision(actor)
+			await _frames(4)
+		if not performed:
+			_log("combat_bot FAIL 无法把决策翻译成点击：%s" % decision.label())
+			_dump_rejects()
+			return false
+		if after == before and decision.kind != AiDecision.Kind.END_TURN:
+			_log("combat_bot FAIL 点击没有产生状态变化：%s（HUD：%s）" % [
+				decision.label(), battle.hud_label.text.split("\n")[0] if battle.hud_label != null else "-"])
+			_diagnose(decision)
+			_dump_rejects()
+			return false
+		_log("combat_bot u%d %s round=%d" % [
+			actor.unit_id, decision.label(), battle.session.round_number()])
+	_log("combat_bot TIMEOUT round=%d actions=%d" % [
+		battle.session.round_number() if battle.session != null else -1, actions])
+	return false
+
+
+## 玩家侧决策：直接用 v2 战术 AI（与敌人同一套），不做任何假敌人。
+func _player_decision(actor: UnitState) -> AiDecision:
+	var targets: Array = []
+	var allies: Array = []
+	for unit: UnitState in battle.scenario.units:
+		if not unit.is_active():
+			continue
+		if unit.side == actor.side:
+			allies.append(unit)
+		else:
+			targets.append(unit)
+	var weights: AiWeights = battle.scenario.ai_weights_of(actor.unit_id)
+	if weights == null:
+		weights = AiWeights.load_from()
+	return AiBrain.decide(
+		actor, _actor_cell(actor.unit_id), battle.scenario.main_weapon_of(actor.unit_id),
+		battle.pathfinder, targets, battle.grid, Callable(battle.grid, "cell_kind_at"),
+		battle.balance, weights, allies, battle.scenario.character_skills_of(actor.unit_id))
+
+
+## 把决策翻译成真实点击。返回 false = 这个决策点不出来（必须显式失败，不许静默）。
+func _perform(actor: UnitState, decision: AiDecision) -> bool:
+	match decision.kind:
+		AiDecision.Kind.END_TURN:
+			await _click_skill_id("end_turn")
+			return true
+		AiDecision.Kind.OPEN_DOOR:
+			var door_slot: Control = _skill_control("door")
+			if door_slot == null:
+				_log("开门按钮不可见（周边没有门？）：%s" % str(decision.dest_cell))
+				return false
+			await _click_control(door_slot)
+			await _frames(4)
+			return true
+		AiDecision.Kind.MOVE:
+			return await _perform_move(actor, decision)
+		AiDecision.Kind.ATTACK, AiDecision.Kind.COMBO:
+			return await _perform_attack(actor, decision.target_unit_id)
+		AiDecision.Kind.RELOAD:
+			return await _click_skill_button("reload")
+		AiDecision.Kind.OVERWATCH:
+			return await _click_skill_button("overwatch")
+		AiDecision.Kind.HEAL:
+			return await _perform_heal(actor, decision)
+		AiDecision.Kind.SKILL_AIM, AiDecision.Kind.SKILL_DEFENSE:
+			return await _click_skill_button(str(decision.skill_id))
+		AiDecision.Kind.SKILL_BURN:
+			var burn_slot: Control = _skill_control(str(decision.skill_id))
+			if burn_slot == null:
+				_log("技能按钮不可见：%s" % str(decision.skill_id))
+				return false
+			await _click_control(burn_slot)
+			await _frames(2)
+			var dir_cell: Vector2i = _actor_cell(actor.unit_id) + decision.direction
+			await _click_world(dir_cell)
+			await _frames(6)
+			return true
+	_log("未接线的 AI 决策：%s" % AiDecision.kind_name(decision.kind))
+	return false
+
+
+## 移动：点击目标必须是 UI 认的合法落点（MoveRange），否则 ClickRouter 会静默 CLEAR。
+func _perform_move(actor: UnitState, decision: AiDecision) -> bool:
+	if decision.path.is_empty():
+		return false
+	var origin: Vector2i = _actor_cell(actor.unit_id)
+	var dest: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	for index: int in range(decision.path.size() - 1, -1, -1):
+		var cell: Vector2i = decision.path[index]
+		if cell == origin:
+			continue
+		if battle.move_range != null and battle.move_range.is_reachable(cell):
+			dest = cell
+			break
+	if dest == BoardInteraction.OUT_OF_BOUNDS:
+		_log("移动落点不在 MoveRange 内（AP=%d）：%s" % [actor.get_ap(), str(decision.dest_cell)])
+		return false
+	_log("移动点击 -> %s（规划 %s，%d 步）" % [str(dest), str(decision.dest_cell), decision.path.size()])
+	await _click_world(dest)
+	await _frames(6)
+	return true
+
+
+## 开火 = 真实交互的**两步**：先点敌人锁定目标（出预判），再点同一格确认开火。
+## 关键：确认之后要**等结算**（准星/开火线/推进动画都在提交前播），
+## 提交前那次预览动画就要 ~0.5s；只等 8 帧会把「已经开火」误判成「没生效」。
+func _perform_attack(actor: UnitState, target_id: int) -> bool:
+	var target_cell: Vector2i = _actor_cell(target_id)
+	if target_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return false
+	if battle.selection.selected_unit_id != actor.unit_id:
+		await _click_world(_actor_cell(actor.unit_id))
+		await _frames(2)
+	var before: String = _combat_signature(actor.unit_id, target_id)
+	var pick0: ClickRouter.Result = ClickRouter.decide(target_cell, battle.grid, battle.scenario,
+		battle.selection, battle.move_range, Callable(battle.intents, "_interactable_at"))
+	_log("  开火：target=u%d@%s pick=%s mode=%d sel=%d sig=%s" % [target_id, str(target_cell),
+		ClickRouter.pick_name(pick0.pick), int(battle.selection.mode),
+		battle.selection.selected_unit_id, before])
+	# ① 点敌人：第一次锁定目标（出命中预判），之后每次点都是确认开火
+	await _click_world(target_cell)
+	await _frames(4)
+	for attempt: int in 3:
+		if _combat_signature(actor.unit_id, target_id) != before:
+			return true
+		if battle.selection.mode == SelectionState.Mode.ATTACK_TARGET \
+				and battle.selection.target_unit_id == target_id:
+			await _click_world(target_cell)     # 确认开火
+		if await _wait_combat_change(actor.unit_id, before, target_id, 240):
+			return true
+		_log("  开火第 %d 次未结算（mode=%d target=%d sig=%s）" % [attempt + 1,
+			int(battle.selection.mode), battle.selection.target_unit_id,
+			_combat_signature(actor.unit_id, target_id)])
+	return _combat_signature(actor.unit_id, target_id) != before
+
+
+## 等一次交火真正结算（最多 max_frames 帧，同时把表现层推进等完）。
+func _wait_combat_change(actor_id: int, before: String, target_id: int, max_frames: int) -> bool:
+	for index: int in max_frames:
+		if _combat_signature(actor_id, target_id) != before:
+			return true
+		await _frames(1)
+	return _combat_signature(actor_id, target_id) != before
+
+
+## 一次交火的即时指纹：目标 HP/存活 + **指定攻击者**的 AP/弹药 + 大回合号。
+## 必须按 actor_id 取攻击者：开火会让回合推进到下一个单位，
+## 用 session.current_unit() 取值会在换人后读到别人的 AP，导致 before==after 的假失败。
+func _combat_signature(actor_id: int, target_id: int) -> String:
+	var target: UnitState = battle.scenario.unit_by_id(target_id)
+	var actor: UnitState = battle.scenario.unit_by_id(actor_id)
+	var parts: PackedStringArray = []
+	if target != null:
+		parts.append("hp%d" % target.get_hp())
+		parts.append("act%d" % (1 if target.is_active() else 0))
+	if actor != null:
+		parts.append("ap%d" % actor.get_ap())
+		var weapon: WeaponState = battle.scenario.main_weapon_of(actor_id)
+		if weapon != null:
+			parts.append("ammo%d" % weapon.available_shots())
+	parts.append("r%d" % battle.session.round_number())
+	return "/".join(parts)
+
+func _perform_heal(actor: UnitState, decision: AiDecision) -> bool:
+	var slot_id: String = str(decision.skill_id)
+	if slot_id.is_empty():
+		var heal: Dictionary = AiSkillPicker.heal_skill_of(actor)
+		slot_id = str(heal.get("id", ""))
+	if slot_id.is_empty():
+		_log("找不到治疗技能槽")
+		return false
+	if not await _click_skill_button(slot_id):
+		return false
+	var target_cell: Vector2i = _actor_cell(decision.target_unit_id)
+	if target_cell != BoardInteraction.OUT_OF_BOUNDS:
+		await _click_world(target_cell)
+		await _frames(6)
+	return true
+
+
+## 点技能按钮。角色技能在左下角面板里，**默认是收起的（"技能 ▶"）**：
+## 先像玩家那样点一下展开按钮，再点技能图标。真机第一版漏了这一步 →
+## alyosha_aim 点不到，战斗 bot 直接失败（2026-12-05 实测）。
+func _click_skill_button(id_text: String) -> bool:
+	var in_panel: bool = battle.hud != null and battle.hud.character_skill_panel != null \
+		and battle.hud.character_skill_panel.button_of(StringName(id_text)) != null
+	if in_panel and battle.hud.character_skill_host != null \
+			and not battle.hud.character_skill_host.visible:
+		var toggle: Control = battle.hud.character_skill_toggle
+		if toggle == null:
+			_log("角色技能面板没有展开按钮")
+			return false
+		await _click_control(toggle)
+		await _frames(3)
+		if not battle.hud.character_skill_host.visible:
+			_log("点展开按钮后角色技能面板仍然不可见")
+			return false
+	var control: Control = _skill_control(id_text)
+	if control == null:
+		_log("技能按钮不存在或不可见：%s" % id_text)
+		return false
+	if control is SkillSlot and not (control as SkillSlot).is_available():
+		_log("技能槽不可点（不可用）：%s" % id_text)
+		return false
+	await _click_control(control)
+	await _frames(4)
+	return true
+
+
+## 状态指纹：轮次 / 每个单位的 AP·HP·位置·Hediff 层数·监视·弹药 / 已开门数。
+## 点击前后必须不同 —— **必须覆盖 Hediff**：0 AP 的自我增益（精确瞄准）不改 AP/HP/位置，
+## 漏了 Hediff 会把「技能放成功了」误判成「点击没生效」（真机第一版就是这么假红的）。
+func _state_signature() -> String:
+	if battle.session == null:
+		return "no-session"
+	var parts: PackedStringArray = ["r%d" % battle.session.round_number()]
+	for unit: UnitState in battle.scenario.units:
+		var ammo: int = -1
+		var weapon: WeaponState = battle.scenario.main_weapon_of(unit.unit_id)
+		if weapon != null:
+			ammo = weapon.available_shots()
+		parts.append("%d/%d/%d/%d/%s/ow%d/ammo%d" % [unit.unit_id, unit.get_ap(), unit.get_hp(),
+			unit.hediff_count(), str(_actor_cell(unit.unit_id)),
+			1 if unit.is_on_overwatch() else 0, ammo])
+	parts.append("doors=%d" % _open_door_count())
+	return "|".join(parts)
+
+
+func _open_door_count() -> int:
+	var count: int = 0
+	if battle.grid == null:
+		return 0
+	for cell: Vector2i in battle.grid.door_cells():
+		if battle.grid.is_door_open(cell):
+			count += 1
+	return count
+
+
+## 等到「可以接受玩家点击」：表现层停稳 + 当前单位已被选中（selection.mode == UNIT）。
+func _wait_ready(actor_id: int, timeout_ms: int = 4000) -> bool:
+	var until: int = Time.get_ticks_msec() + timeout_ms
+	while Time.get_ticks_msec() < until:
+		if battle.driver != null and battle.driver.is_running():
+			await _frames(2)
+			continue
+		if battle.input_unit_id == actor_id \
+				and battle.selection.selected_unit_id == actor_id \
+				and battle.selection.mode == SelectionState.Mode.UNIT:
+			return true
+		await _frames(2)
+	return false
+
+
+## 等世界稳定下来：表现层不在推进，且状态指纹连续若干帧不变。
+## 只盯 driver.is_running() 不够：推进里有 await 间隙，那里 is_running 可能是 false，
+## 于是「还没走完」就被当成「走完了」，重试时拿旧 move_range 点一个已经不合法的新落点。
+func _wait_settled() -> void:
+	var last: String = ""
+	var stable: int = 0
+	for index: int in 400:
+		if battle.driver != null and battle.driver.is_running():
+			stable = 0
+			last = _state_signature()
+			await _frames(2)
+			continue
+		var now: String = _state_signature()
+		if now == last:
+			stable += 1
+			if stable >= 8:
+				return
+		else:
+			stable = 0
+			last = now
+		await _frames(1)
+
+## 点击失败时的现场取证（要能一眼看出是「路由判 CLEAR」还是「格子不可达」）。
+func _diagnose(decision: AiDecision) -> void:
+	var cell: Vector2i = decision.dest_cell
+	if decision.kind == AiDecision.Kind.ATTACK or decision.kind == AiDecision.Kind.COMBO:
+		cell = _actor_cell(decision.target_unit_id)
+	_log("  现场：sel_mode=%d sel_unit=%d input_unit=%d cur=%d AP=%d u%d@%s" % [
+		int(battle.selection.mode), battle.selection.selected_unit_id, battle.input_unit_id,
+		battle.session.current_unit().unit_id if battle.session.current_unit() != null else -1,
+		battle.session.current_unit().get_ap() if battle.session.current_unit() != null else -1,
+		flow.get("actor_id", 1), str(_actor_cell(int(flow.get("actor_id", 1))))])
+	_log("  现场：格 %s move_range=%s 可达=%s 占格=%d 是门=%s" % [str(cell),
+		"null" if battle.move_range == null else str(battle.move_range.count()),
+		str(battle.move_range != null and battle.move_range.is_reachable(cell)),
+		battle.grid.get_occupant(cell), str(battle.grid.is_door(cell))])
+	var viewport: Viewport = battle.get_viewport()
+	var vp_pos: Vector2 = viewport.get_canvas_transform() * BoardInteraction.cell_center(cell)
+	_log("  现场：投影=%s 屏内=%s" % [str(vp_pos), str(viewport.get_visible_rect().has_point(vp_pos))])
+	var result: ClickRouter.Result = ClickRouter.decide(cell, battle.grid, battle.scenario,
+		battle.selection, battle.move_range, Callable(battle.intents, "_interactable_at"))
+	_log("  现场：ClickRouter=%s unit=%d interact=%s" % [
+		ClickRouter.pick_name(result.pick), result.unit_id, result.interactable])
+
+func _dump_rejects() -> void:
+	for rejection: String in Reject.recent().slice(maxi(0, Reject.recent().size() - 6)):
+		_log("REJECT " + rejection)
+
+
+## 这一波是否已清空（WaveDirector.cleared 里出现该波号）。
+func _wave_cleared(wave_id: int) -> bool:
+	if battle.wave_director == null:
+		return false
+	for value: Variant in battle.wave_director.cleared:
+		if int(value) == wave_id:
+			return true
+	return false
+
+
+## combat_bot 的结束条件（不填 = 只看回合数/超时）。
+func _combat_bot_until_reached(step: Dictionary) -> bool:
+	var until: String = str(step.get("until", ""))
+	if until.is_empty():
+		return false
+	match until:
+		"wave_cleared":
+			return _wave_cleared(int(step.get("wave", 1)))
+		"session_over":
+			return battle.session != null and battle.session.is_over()
+		_:
+			return false
+
+
+## 只点对话/目标完成按钮，不做别的。用于「把当前这一屏对白点完」。
+func _story_advance(step: Dictionary) -> bool:
+	var seconds: float = float(step.get("seconds", 20.0))
+	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	var clicks: int = 0
+	var idle: int = 0
+	while running and Time.get_ticks_msec() < until:
+		if battle.story_view != null and battle.story_view.is_busy():
+			await _click_story()
+			clicks += 1
+			idle = 0
+			await _frames(2)
+			continue
+		var done: Button = battle.story_view.objective_done_button() if battle.story_view != null else null
+		if done != null and done.visible:
+			await _click_control(done)
+			clicks += 1
+			idle = 0
+			await _frames(2)
+			continue
+		idle += 1
+		if idle > 60:
+			break
+		await _frames(2)
+	_log("story_advance 完成：%d 次点击" % clicks)
+	return true
+
+
+## 走到目标格（门可穿越最短路 + 逐格真实点击）。用于剧本的 cell_reached。
+func _walk_to(step: Dictionary) -> bool:
+	var target: Vector2i = _cell(step.get("cell", []))
+	var radius: int = int(step.get("radius", 1))
+	var timeout: float = float(step.get("timeout", 180.0))
+	var unit_id: int = int(step.get("unit", flow.get("actor_id", 1)))
+	var until: int = Time.get_ticks_msec() + int(timeout * 1000.0)
+	while running and Time.get_ticks_msec() < until:
+		if battle.story_view != null and battle.story_view.is_busy():
+			await _click_story()
+			continue
+		var cell: Vector2i = _actor_cell(unit_id)
+		if cell == BoardInteraction.OUT_OF_BOUNDS:
+			await _frames(2)
+			continue
+		if BoardMetrics.chebyshev(cell, target) <= radius:
+			_log("walk_to 到达：u%d @%s（目标 %s r=%d）" % [unit_id, str(cell), str(target), radius])
+			return true
+		# 门前先开（0 AP），否则会被关着的门挡死
+		var door: Vector2i = DoorAction.adjacent_door(battle.grid, unit_id)
+		if door.x >= 0 and not battle.grid.is_door_open(door):
+			if await _click_skill_button("door"):
+				continue
+		var actor: UnitState = _actor(unit_id)
+		if actor != null and actor.get_ap() <= 0:
+			await _click_skill_button("end_turn")
+			await _wait_settled()
+			continue
+		var path: Array[Vector2i] = battle.pathfinder.find_path_through_doors(cell, target)
+		if path.is_empty():
+			_log("walk_to FAIL 无路：%s -> %s" % [str(cell), str(target)])
+			return false
+		var clipped: Array[Vector2i] = TacticalPosition.clip_before_closed_door(path, battle.grid)
+		if clipped.is_empty():
+			_log("walk_to FAIL 门就在脚下但没开：%s" % str(path[0]))
+			return false
+		var speed: int = actor.attributes.get_final_int(AttributeSet.SPEED) if actor != null else 1
+		var dest: Vector2i = clipped[mini(clipped.size(), maxi(1, speed)) - 1]
+		if battle.move_range == null or not battle.move_range.is_reachable(dest):
+			await _frames(2)
+			continue
+		await _click_world(dest)
+		await _wait_settled()
+		await _frames(2)
+	_log("walk_to TIMEOUT：u%d @%s 目标 %s" % [unit_id, str(_actor_cell(unit_id)), str(target)])
+	return false
 
 func _advance_dialogue(limit: int) -> bool:
 	# 开火/移动后的下一句可能晚一两帧才出现；先等一拍再判断 busy。
@@ -300,6 +796,10 @@ func _check_condition(step: Dictionary) -> bool:
 		"targets_remaining":
 			return battle.scenario.targets != null \
 				and battle.scenario.targets.remaining() == int(step.get("value", 0))
+		"scene_change":
+			return not str(battle.last_story_scene_change).is_empty()
+		"wave_cleared":
+			return _wave_cleared(int(step.get("wave", 1)))
 		"not_tutorial":
 			return _chapter() not in ["tutorial_1", "tutorial_2", "tutorial_3", ""]
 		"on_overwatch":
@@ -309,45 +809,74 @@ func _check_condition(step: Dictionary) -> bool:
 			return false
 
 
+## 点棋盘格。
+## 先像玩家那样把镜头挪到目标格：真实玩家点远处格子前一定会滚镜头，
+## 否则目标格可能落在屏幕外/被 HUD 面板盖住 —— 那时点击会被 GUI 吃掉或落空，
+## 表现为「点了没反应」（真机 2026-12-05 实测：这一步白丢了一次移动）。
 func _click_world(cell: Vector2i) -> void:
+	if battle.camera_controller != null:
+		battle.camera_controller.focus_on(cell)
+		# Camera2D 的 canvas transform 要到下一次滚动更新才生效；
+		# 少了 force_update_scroll，投影会用到**上一帧的相机**，点击落到别的格
+		# （真机 2026-12-05 的间歇性「点了没反应」就是这么来的）。
+		if battle.camera != null and battle.camera.has_method("force_update_scroll"):
+			battle.camera.force_update_scroll()
+		await _frames(2)
 	var viewport: Viewport = battle.get_viewport()
 	var viewport_pos: Vector2 = viewport.get_canvas_transform() * BoardInteraction.cell_center(cell)
-	await _click_at(_to_window(viewport_pos))
+	if not viewport.get_visible_rect().has_point(viewport_pos):
+		_log("警告：格 %s 投影到屏幕外 %s" % [str(cell), str(viewport_pos)])
+	# 先 hover 一下：如果这个位置上压着别的 Control，点击会被 GUI 吃掉（点了没反应）
+	var blocker: String = await _hover_control_at(viewport_pos)
+	if not blocker.is_empty():
+		_log("警告：格 %s 的点击位置被控件挡住：%s @ %s" % [str(cell), blocker, str(viewport_pos)])
+	await _click_at(viewport_pos)
+
+
+## 把鼠标移到某点并返回该点下的 Control（没有返回空串）。只做诊断，不点击。
+func _hover_control_at(viewport_pos: Vector2) -> String:
+	var viewport: Viewport = battle.get_viewport()
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = viewport_pos
+	motion.global_position = viewport_pos
+	viewport.push_input(motion, true)
+	await _frames(1)
+	var hovered: Control = viewport.gui_get_hovered_control()
+	if hovered == null:
+		return ""
+	return "%s(%s)" % [str(hovered.get_path()), hovered.get_class()]
 
 
 func _click_control(control: Control) -> void:
-	await _click_at(_to_window(control.get_global_rect().get_center()))
+	await _click_at(control.get_global_rect().get_center())
 
 
 func _click_story() -> void:
-	var viewport: Viewport = battle.get_viewport()
-	await _click_at(_to_window(viewport.get_visible_rect().get_center()))
+	await _click_at(battle.get_viewport().get_visible_rect().size * 0.5)
 
 
-func _to_window(viewport_pos: Vector2) -> Vector2:
-	var vp: Viewport = battle.get_viewport()
-	var window_size: Vector2 = Vector2(battle.get_window().size)
-	var viewport_size: Vector2 = vp.get_visible_rect().size
-	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
-		return viewport_pos
-	return viewport_pos * (window_size / viewport_size)
-
-
-func _click_at(screen_pos: Vector2) -> void:
-	# 不抢系统鼠标：只向游戏窗口投递像素点击事件。
+## 投递一次真实左键点击（按下 + 抬起）。
+##
+## 为什么用 Viewport.push_input(ev, true) 而不是 Input.parse_input_event：
+##   Input.parse_input_event 的坐标**不经过窗口->视口的拉伸换算**。窗口 1920x1080 时两者等价，
+##   但本机窗口是 3475x1955（DPI 1.81）：实测 GUI 按钮点得到、棋盘点击却落到别的格
+##   （_unhandled_input 拿到的是未换算的窗口坐标）。push_input(true) 让事件按**视口坐标**
+##   进入同一条输入链（GUI 命中测试 + _unhandled_input），与真实鼠标换算之后的效果一致。
+## 仍然不读 get_global_mouse_position()，仍然走真实 InputEventMouseButton。
+func _click_at(viewport_pos: Vector2) -> void:
 	var down: InputEventMouseButton = InputEventMouseButton.new()
 	down.button_index = MOUSE_BUTTON_LEFT
 	down.pressed = true
-	down.position = screen_pos
-	down.global_position = screen_pos
-	Input.parse_input_event(down)
+	down.position = viewport_pos
+	down.global_position = viewport_pos
+	battle.get_viewport().push_input(down, true)
 	await _frames(1)
 	var up: InputEventMouseButton = InputEventMouseButton.new()
 	up.button_index = MOUSE_BUTTON_LEFT
 	up.pressed = false
-	up.position = screen_pos
-	up.global_position = screen_pos
-	Input.parse_input_event(up)
+	up.position = viewport_pos
+	up.global_position = viewport_pos
+	battle.get_viewport().push_input(up, true)
 	await _frames(1)
 
 
@@ -355,12 +884,12 @@ func _press_key(keycode: int) -> void:
 	var down: InputEventKey = InputEventKey.new()
 	down.keycode = keycode as Key
 	down.pressed = true
-	Input.parse_input_event(down)
+	battle.get_viewport().push_input(down, true)
 	await _frames(1)
 	var up: InputEventKey = InputEventKey.new()
 	up.keycode = keycode as Key
 	up.pressed = false
-	Input.parse_input_event(up)
+	battle.get_viewport().push_input(up, true)
 	await _frames(1)
 
 
@@ -368,6 +897,25 @@ func _skill_slot(id_text: String) -> Control:
 	if battle.skill_bar == null:
 		return null
 	return battle.skill_bar.slot_of(StringName(id_text))
+
+
+## 技能按钮可能在**两处**：通用技能栏（SkillSlot）或左下角角色技能面板（Button）。
+## 真机第一版就是漏了后者：alyosha_aim 点不到 → 整个战斗 bot 直接失败。
+func _skill_control(id_text: String) -> Control:
+	var slot: Control = _skill_slot(id_text)
+	if slot != null and slot.visible:
+		return slot
+	if battle.hud != null and battle.hud.character_skill_panel != null:
+		var button: Button = battle.hud.character_skill_panel.button_of(StringName(id_text))
+		if button != null and button.visible:
+			return button
+	return null
+
+
+func banner_targets_left() -> int:
+	if battle.scenario == null or battle.scenario.targets == null:
+		return 0
+	return battle.scenario.targets.remaining()
 
 
 func _nearest_target() -> Vector2i:

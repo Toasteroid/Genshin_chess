@@ -1,0 +1,14 @@
+{
+  "id": "combat_click_fairy",
+  "_comment": "真机战斗点击：玩家侧由 v2 战术 AI 决策 + 真实像素点击；armor 只是测试减伤（默认不打），用来把战斗拉到足够多回合观察 AI。",
+  "actor_id": 1,
+  "steps": [
+    {
+      "action": "combat_bot",
+      "rounds": 20,
+      "timeout": 900,
+      "armor": 2,
+      "max_actions": 300
+    }
+  ]
+}

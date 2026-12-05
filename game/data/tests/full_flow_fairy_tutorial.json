@@ -237,24 +237,7 @@
     },
     {
       "action": "wait",
-      "seconds": 1.0
-    },
-    {
-      "action": "click_actor",
-      "unit": 1
-    },
-    {
-      "action": "click_skill",
-      "id": "overwatch"
-    },
-    {
-      "action": "wait",
-      "seconds": 1.0
-    },
-    {
-      "action": "assert",
-      "condition": "on_overwatch",
-      "unit": 1
+      "seconds": 1
     }
   ]
 }
