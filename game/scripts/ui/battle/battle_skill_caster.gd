@@ -183,7 +183,9 @@ func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: Batt
 	if skill.cd > 0:
 		actor.set_skill_cd(skill.id, skill.cd)
 	# 技能刚用完就刷新，按钮/面板立即变灰，不等下一回合。
-	hud.refresh_skill_bar(actor)
+	# 必须走场景的包装：裸调会给 door_adjacent 一个 false 默认值，
+	# 于是**放完技能后开门按钮就消失**（真机 2026-12-05 事故，与刷波次那次同源）。
+	host._refresh_skill_bar(actor)
 	hud.refresh_info_panel()
 	hud.refresh_top_bar(session.current_unit())
 	if on_shot_fired.is_valid() and action is SplitterAction:

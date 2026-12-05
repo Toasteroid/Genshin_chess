@@ -29,6 +29,62 @@ func _run() -> void:
 	_check("右边缘对齐（%.1f vs %.1f）" % [wave.end.x, objective.end.x],
 		is_equal_approx(wave.end.x, objective.end.x))
 	_check("都在右上角", wave.position.x > 900.0 and objective.position.x > 900.0)
+	# ---- 角色技能面板：默认收起、展开按钮有效、对话收起技能栏时不重置展开状态。
+	# 这条来自真机事故（2026-12-05）：面板默认收起，点击驱动没先展开，
+	# alyosha_aim 点不到 → 整个战斗点击测试直接失败。守卫住这个结构契约。
+	var host = scene.hud.character_skill_host
+	# 用关卡里的 u1（阿廖莎，3 个角色技能）做夹具，不依赖当前是谁的回合
+	var actor = scene.scenario.unit_by_id(1)
+	scene.hud.refresh_skill_bar(actor)
+	_check("角色技能面板默认收起（_character_skill_open=false）",
+		host != null and not scene.hud._character_skill_open)
+	var entries: Array = scene.hud.character_skill_panel.visible_entries() \
+		if scene.hud.character_skill_panel != null else []
+	_check("当前单位有角色技能条目（%d 个）" % entries.size(), entries.size() > 0)
+	var skill_id: StringName = &""
+	if entries.size() > 0:
+		skill_id = entries[0].id
+	scene.hud.set_skill_bar_visible(true)
+	if skill_id != &"":
+		var button_early: Button = scene.hud.character_skill_panel.button_of(skill_id)
+		_check("技能栏可见但面板未展开时，技能按钮不在可见树里",
+			button_early == null or not button_early.is_visible_in_tree())
+	var toggle: Button = scene.hud.character_skill_toggle
+	_check("存在「技能 ▶」展开按钮", toggle != null)
+	if toggle != null:
+		toggle.emit_signal("pressed")
+	_check("点「技能 ▶」后面板立即可见（open=%s host=%s）" % [
+		str(scene.hud._character_skill_open), str(host.visible)], host.visible)
+	if skill_id != &"":
+		var button: Button = scene.hud.character_skill_panel.button_of(skill_id)
+		_check("展开后技能按钮在可见树里", button != null and button.is_visible_in_tree())
+		if button != null:
+			_check("技能按钮有正的点击区域（%s）" % str(button.get_global_rect()),
+				button.get_global_rect().size.x > 4.0 and button.get_global_rect().size.y > 4.0)
+	# 对话时技能栏整体收起：面板跟着隐藏，但「展开状态」不能被重置
+	scene.hud.set_skill_bar_visible(false)
+	_check("对话（收起技能栏）时面板跟着隐藏", not host.visible)
+	scene.hud.set_skill_bar_visible(true)
+	_check("对话结束后面板恢复展开（不丢展开状态）", host.visible)
+	if toggle != null:
+		toggle.emit_signal("pressed")
+	_check("再点一次「技能 ◀」面板收起", not host.visible)
+
+	# ---- 开门按钮：贴着闭门时必须可见，且**刷波次之后不能消失**。
+	# 真机事故（2026-12-05）：_on_wave_units_changed 里直接调 hud.refresh_skill_bar(actor)，
+	# door_adjacent 默认 false → 波次入场后开门按钮被刷没了，AI/玩家都开不了门。
+	var door_cell: Vector2i = Vector2i(48, 44)
+	var door_side: Vector2i = Vector2i(48, 45)
+	_check("夹具：目标格确实是闭合门",
+		scene.grid.is_door(door_cell) and not scene.grid.is_door_open(door_cell))
+	scene.grid.place_unit(1, door_side)
+	scene._refresh_skill_bar(actor)
+	var door_slot: Control = scene.hud.skill_bar.slot_of(&"door")
+	_check("贴着闭门时开门按钮可见", door_slot != null and door_slot.visible)
+	# 刷波次后是否仍可见由「禁止裸调 hud.refresh_skill_bar」的源码守卫保证
+	# （test_architecture_boundaries）：这里跑不到「当前单位=贴着门的那个单位」的前置条件，
+	# 用源码级断言更可靠。
+
 	scene.queue_free()
 	await _frames(1)
 	print("")

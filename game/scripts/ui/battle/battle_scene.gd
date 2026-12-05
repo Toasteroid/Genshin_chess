@@ -44,6 +44,8 @@ signal battle_flow_started
 @export_file("*.json") var scenario_path: String = ""
 @export var player_color: Color = Color(0.35, 0.62, 0.95)
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
+## 测试/演示：玩家侧也使用同一套 AI（不是另写假玩家 AI）。
+@export var ai_controls_player: bool = false
 
 var terrain: TileMapLayer = null
 var props_wall: TileMapLayer = null
@@ -814,7 +816,10 @@ func _on_wave_units_changed() -> void:
 			unit_views.spawn_unit(unit)
 	_sync_view()
 	if hud != null and session != null:
-		hud.refresh_skill_bar(session.current_unit())
+		# 必须走带「门」信息的包装：直接调 hud.refresh_skill_bar(actor) 会把
+		# door_adjacent 默认成 false，于是**刷波次之后开门按钮就消失了**
+		# （真机 2026-12-05：u1 明明贴着 (48,44) 的闭门，door 槽却 visible=false）。
+		_refresh_skill_bar(session.current_unit())
 
 
 ## 入场被动特效（薇斯纳【起飞】）：持续循环特效由 _sync_flying_effects 统一维护。
