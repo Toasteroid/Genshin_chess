@@ -49,6 +49,7 @@ var targets: TargetState = null
 var _unit_configs: Dictionary = {}
 var _character_skills: Dictionary = {}
 var _ai_profile_ids: Dictionary = {}
+var _ai_style_ids: Dictionary = {}
 var _ai_weights: Dictionary = {}
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
 var hediff_lookup: Callable = Callable()
@@ -165,6 +166,18 @@ func ai_weights_of(unit_id: int) -> AiWeights:
 	var weights: AiWeights = AiWeights.from_dict(data)
 	_ai_weights[unit_id] = weights
 	return weights
+
+
+## 该单位使用的 AI 风格模块 id：单位数据 ai_style 优先，其次 AI profile 的 style。
+## 空字符串表示「按武器自动匹配」（近战/远程模块各自的 matches）。
+func ai_style_of(unit_id: int) -> StringName:
+	var explicit: StringName = StringName(str(_ai_style_ids.get(unit_id, &"")))
+	if explicit != &"":
+		return explicit
+	var weights: AiWeights = ai_weights_of(unit_id)
+	if weights == null:
+		return &""
+	return weights.style
 
 
 ## 该单位是否阻挡别人通行：倒地 / 死亡 / 已撤离都不阻挡（R-16）。
@@ -378,6 +391,11 @@ func _apply_units(entries: Array) -> void:
 			continue
 		ScenarioReaderClass.apply_level1_override(config, entry.get("level1_override", {}))
 		_ai_profile_ids[unit_id] = str(config.get("ai_profile", "default"))
+		# 关卡条目里的 ai_style 优先（同一份单位配置在不同关卡可以有不同风格），
+		# 其次才是单位配置自己的 ai_style。
+		var entry_style: String = ScenarioReaderClass.as_id(entry.get("ai_style", ""))
+		_ai_style_ids[unit_id] = entry_style if not entry_style.is_empty() \
+			else str(config.get("ai_style", ""))
 
 		var unit: UnitState = UnitState.new()
 		_unit_configs[unit_id] = config

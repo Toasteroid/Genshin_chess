@@ -43,10 +43,20 @@ class Slot extends RefCounted:
 	var rank: float = 0.0
 
 
+## 武器对应的风格角色（兼容入口；真实站位逻辑在各 AI 风格模块里）。
 static func role_of(weapon: WeaponState) -> int:
-	if weapon != null and weapon.definition != null and weapon.definition.is_melee():
-		return Role.MELEE
-	return Role.RANGED
+	return Role.MELEE if AiStyleRegistry.style_id_of(&"", null, weapon) == &"melee" else Role.RANGED
+
+
+## 该格的站位价值：交给 AI 风格模块（远程=射程带，近战=冲脸距离，特殊单位=自己的模块）。
+static func band_value(cell: Vector2i, targets: Array, grid: GridState, weapon: WeaponState,
+		weights: AiWeights, style: GDScript = null) -> float:
+	var module: GDScript = style
+	if module == null:
+		module = AiStyleRegistry.resolve(weights.style if weights != null else &"", null, weapon)
+	if module == null:
+		return 0.0
+	return module.band_value(cell, targets, grid, weapon, weights)
 
 
 ## ≤max_steps 步内可达的格子（含起点，起点 steps=0、path 为空）。
@@ -109,46 +119,6 @@ static func _walkable(cell: Vector2i, grid: GridState, pathfinder: BattlePathfin
 	return grid.get_occupant(cell) < 0
 
 
-## 远程射程带价值：站在 [lo, max_range] 的外沿最高。
-static func band_value(cell: Vector2i, targets: Array, grid: GridState, weapon: WeaponState,
-		role: int, weights: AiWeights) -> float:
-	var nearest: int = 1 << 30
-	for raw: Variant in targets:
-		var target: UnitState = raw as UnitState
-		if target == null:
-			continue
-		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
-		if target_cell.x < 0:
-			continue
-		var d: int = BoardMetrics.chebyshev(cell, target_cell)
-		nearest = mini(nearest, d)
-	if nearest >= (1 << 30):
-		return 0.0
-	var reach: int = 1
-	if weapon != null and weapon.definition != null:
-		reach = maxi(1, weapon.definition.max_range)
-	if role == Role.MELEE:
-		if nearest <= reach:
-			return weights.melee_reach_bonus
-		return -weights.charge_pull * float(nearest - reach)
-	# 远程：射程按欧氏格数（与 AttackResolver 的射程/命中衰减同一口径）
-	var euclid: int = nearest
-	for raw: Variant in targets:
-		var target: UnitState = raw as UnitState
-		if target == null:
-			continue
-		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
-		if target_cell.x < 0:
-			continue
-		euclid = mini(euclid, BoardMetrics.euclidean_tiles(cell, target_cell))
-	var lo: int = maxi(1, int(round(float(reach) * weights.band_low_ratio)))
-	if euclid > reach:
-		return -weights.too_far_penalty * float(euclid - reach)
-	if euclid < lo:
-		return -weights.too_close_penalty * float(lo - euclid)
-	return weights.band_bonus * float(euclid - lo) / float(maxi(1, reach - lo))
-
-
 ## 防护价值：每个能打到我的敌人扣暴露分；半掩体补回；挡视线的敌人给奖励。
 static func guard_value(cell: Vector2i, enemies: Array, grid: GridState,
 		cell_kind_of: Callable, weights: AiWeights) -> float:
@@ -180,11 +150,13 @@ static func guard_value(cell: Vector2i, enemies: Array, grid: GridState,
 ## targets 同时当作「威肋源」：AI 的敌我划分由调用方决定（AiDriver 传的 targets 就是全部敌人）。
 static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapon: WeaponState,
 		targets: Array, grid: GridState, cell_kind_of: Callable,
-		balance: CombatBalance, weights: AiWeights) -> Array:
-	var role: int = role_of(weapon)
+		balance: CombatBalance, weights: AiWeights, style: GDScript = null) -> Array:
+	var module: GDScript = style
+	if module == null:
+		module = AiStyleRegistry.resolve(weights.style if weights != null else &"", actor, weapon)
 	for raw: Variant in slots:
 		var slot: Slot = raw as Slot
-		slot.band = band_value(slot.cell, targets, grid, weapon, role, weights)
+		slot.band = module.band_value(slot.cell, targets, grid, weapon, weights)
 		slot.rank = slot.band - weights.travel_penalty * float(slot.steps)
 	# 确定性排序：rank 降序 → y → x（禁止随机平局，AGENTS §3.4）
 	slots.sort_custom(func(a: Slot, b: Slot) -> bool:

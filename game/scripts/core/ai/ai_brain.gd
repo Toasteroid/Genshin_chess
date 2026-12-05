@@ -20,10 +20,11 @@ static func decide(
 	balance: CombatBalance,
 	weights: AiWeights,
 	allies: Array = [],
-	skills: Array = []
+	skills: Array = [],
+	style_id: StringName = &""
 ) -> AiDecision:
 	return TacticalAi.decide(actor, actor_cell, weapon, pathfinder, targets, grid,
-		cell_kind_of, balance, weights, allies, skills)
+		cell_kind_of, balance, weights, allies, skills, style_id)
 
 
 ## 治疗类授予技能的查询（AiDriver 用它构造 HealAction）。

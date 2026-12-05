@@ -66,6 +66,12 @@ var unseen_bonus: float = 2.0
 ## 走位的绝对门槛：新落点至少要比原地高这么多分才值得动。
 var min_improvement: float = 0.5
 
+# ---------------------------------------------------------------- 风格模块
+
+## AI 战斗风格模块 id（对应 AI 模块的 id()；空 = 按武器自动匹配）。
+## 例：ranged / melee；以后特殊单位可以写自己的模块 id。
+var style: StringName = &""
+
 
 static func from_dict(data: Dictionary) -> AiWeights:
 	var weights: AiWeights = AiWeights.new()
@@ -90,6 +96,7 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.exposure_penalty = float(data.get("exposure_penalty", weights.exposure_penalty))
 	weights.unseen_bonus = float(data.get("unseen_bonus", weights.unseen_bonus))
 	weights.min_improvement = float(data.get("min_improvement", weights.min_improvement))
+	weights.style = StringName(str(data.get("style", weights.style)))
 	var heal: Dictionary = data.get("heal", {}) as Dictionary
 	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
 	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
@@ -129,6 +136,7 @@ func to_dict() -> Dictionary:
 		"exposure_penalty": exposure_penalty,
 		"unseen_bonus": unseen_bonus,
 		"min_improvement": min_improvement,
+		"style": str(style),
 		"heal": {
 			"self_hp_ratio_below": heal_self_below,
 			"ally_hp_ratio_below": heal_ally_below,

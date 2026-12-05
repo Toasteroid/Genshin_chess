@@ -29,7 +29,8 @@ static func decide(
 	balance: CombatBalance,
 	weights: AiWeights,
 	allies: Array = [],
-	skills: Array = []
+	skills: Array = [],
+	style_id: StringName = &""
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
@@ -55,26 +56,29 @@ static func decide(
 	if reload != null:
 		return reload
 
-	# 3) 站位规划：一次 BFS 出可达格，再统一打分
+	# 3) 风格模块：远程（卡射程边缘）/ 近战（冲脸）/ 未来特殊单位自己的模块
+	var style: GDScript = AiStyleRegistry.resolve(style_id, actor, weapon)
+
+	# 4) 站位规划：一次 BFS 出可达格，再统一打分
 	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
 	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
 	if slots.is_empty():
 		return _fallback(actor, weapon, "no_slots")
 	var evaluated: Array = TacticalPosition.evaluate(
-		slots, actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights)
+		slots, actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style)
 	if evaluated.is_empty():
 		return _fallback(actor, weapon, "no_eval")
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)
 	var best: TacticalPosition.Slot = evaluated[0] as TacticalPosition.Slot
 
 	# 4) 走位门槛：新落点必须明显好过原地，否则原地打
-	var move: AiDecision = _move_decision(actor, weapon, grid, stay, best, weights)
+	var move: AiDecision = _move_decision(actor, weapon, grid, stay, best, weights, style)
 	if move != null:
 		return move
 
 	# 4.5) 贪心扫描扫不到出路时（典型：人在屋里、屋里没有任何能开火的格子），
 	# 沿「门可穿越最短路」朝最近敌人走一段 —— 门先单独开，路径按预算夹取。
-	if stay == null or stay.target_id < 0:
+	if (stay == null or stay.target_id < 0) and style.allow_door_route():
 		var route: AiDecision = _door_aware_route(actor, grid, pathfinder, targets, speed, weights)
 		if route != null:
 			return route
@@ -95,7 +99,8 @@ static func decide(
 ## 走位决策。返回 null = 不走。
 ## 门处理：路径上第一扇闭合门 → 相邻就开（OPEN_DOOR），否则只走到门前一格。
 static func _move_decision(actor: UnitState, weapon: WeaponState, grid: GridState,
-		stay: TacticalPosition.Slot, best: TacticalPosition.Slot, weights: AiWeights) -> AiDecision:
+		stay: TacticalPosition.Slot, best: TacticalPosition.Slot, weights: AiWeights,
+		style: GDScript) -> AiDecision:
 	if best == null or best.cell == Vector2i(-1, -1):
 		return null
 	if stay != null and best.cell == stay.cell:
@@ -118,8 +123,7 @@ static func _move_decision(actor: UnitState, weapon: WeaponState, grid: GridStat
 			open.score = best.total
 			return open
 		return null
-	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE,
-		"charge" if TacticalPosition.role_of(weapon) == TacticalPosition.Role.MELEE else "kite")
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, style.move_reason())
 	decision.path = clipped
 	decision.dest_cell = clipped[clipped.size() - 1]
 	decision.score = best.total

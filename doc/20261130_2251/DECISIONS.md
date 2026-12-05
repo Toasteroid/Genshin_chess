@@ -161,3 +161,22 @@
   4 名愚人众 + 5 名只有技能文档的精英 NPC；有单位 JSON 的读配置，没有的读 `data/codex/npc_docs.json`；
   卡片/详情复用出战构件但关闭 loadout；NPC 卡片用圆形头像，角色页保留小人旋转；
   愚人众单独放「敌人」页签，不混进 NPC。
+
+
+## 十七、AI 战术模块化（v2.1，2026-12-05）
+
+- 战斗 AI 的「站位逻辑」按**风格模块**拆开：`scripts/core/ai/styles/`
+  - `ai_combat_style.gd`：通用接口（id / matches / band_value / target_bonus / move_reason / allow_door_route）；
+  - `ai_style_melee.gd`：近战 —— 往脸上冲，贴到武器射程内给奖励，未到位按格扣分；
+  - `ai_style_ranged.gd`：远程 —— 太远拉近、太近后撤，站在自己射程边缘分最高；
+  - `ai_style_registry.gd`：解析顺序 = 数据 `ai_style` → 运行时注册模块 → 内置模块 matches → 默认。
+- **新增特殊逻辑 = 新增一个模块 + 数据里写 `ai_style`**，不改 TacticalAi/TacticalPosition。
+  关卡条目与单位配置都支持 `ai_style`（关卡条目优先，同一单位在不同关卡可换风格）。
+- 决策原因（`AiDecision.reason`）由模块提供（charge / kite / 自定义），战报可读。
+- 站位与预算：一次 BFS 出 `≤SPEED` 步可达格（闭合门按通道、父指针还原路径），
+  候选做完整 `AttackResolver.preview_volley`；总分为
+  `DPR + 接战奖励 + 站位带 + 防护(掩体/打不到) + 接近梯度 − 路程`，权重全在 `data/ai/weights.json`。
+- 门：路径截到第一扇闭合门前，相邻时先出 `OPEN_DOOR`（0 AP、不结束回合）；
+  提交前再校验一次 AP，杜绝「入队成功但 step 时 abort」的死循环。
+- 守卫：`tests/test_ai_style.gd`（模块解析/覆盖/方向/自定义插件/未知回落/数据层）、
+  `tests/test_tactical_ai.gd`（近战冲脸、远程卡边缘、付得起、确定性）。

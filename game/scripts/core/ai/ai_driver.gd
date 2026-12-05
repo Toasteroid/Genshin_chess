@@ -47,7 +47,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		active_weights = weights
 	var decision: AiDecision = AiBrain.decide(
 		actor, actor_cell, weapon, pathfinder, targets, grid,
-		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id)
+		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
+		scenario.ai_style_of(actor.unit_id)
 	)
 
 	last_submitted = false
