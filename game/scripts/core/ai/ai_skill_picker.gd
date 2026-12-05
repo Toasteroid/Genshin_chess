@@ -86,6 +86,7 @@ static func _decide_enemy_skill(
 				continue
 			var aim: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_AIM, "enemy_aim")
 			aim.skill_id = skill.id
+			aim.skill_label = skill.display_name
 			return aim
 	# 防御强化（自身 + 最近友军）
 	for raw: Variant in skills:
@@ -99,6 +100,7 @@ static func _decide_enemy_skill(
 		var nearest: UnitState = _nearest_ally(actor, allies, grid)
 		var defense: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_DEFENSE, "enemy_defense")
 		defense.skill_id = skill.id
+		defense.skill_label = skill.display_name
 		defense.skill_target_ids = [actor.unit_id]
 		if nearest != null:
 			defense.skill_target_ids.append(nearest.unit_id)
@@ -115,6 +117,7 @@ static func _decide_enemy_skill(
 			continue
 		var burn: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_BURN, "enemy_burn")
 		burn.skill_id = skill.id
+		burn.skill_label = skill.display_name
 		burn.direction = direction
 		return burn
 	return null

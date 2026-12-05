@@ -22,6 +22,8 @@ var score: float = 0.0
 var reason: String = ""
 ## 敌方技能决策：技能 id、目标单位、正面方向（纵火狂用）
 var skill_id: StringName = &""
+## 技能的中文名（意图公示用；空则公示层退回「技能」两字，不显示内部 id）
+var skill_label: String = ""
 var skill_target_ids: Array[int] = []
 var direction: Vector2i = Vector2i.ZERO
 

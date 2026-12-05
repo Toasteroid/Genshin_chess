@@ -82,7 +82,9 @@ static func project(actor: UnitState, actor_cell: Vector2i, decision: AiDecision
 			if decision.kind == AiDecision.Kind.SKILL_BURN and decision.direction != Vector2i.ZERO:
 				skill_cell = actor_cell + decision.direction
 			out["target_cell"] = skill_cell
-			out["label"] = "技能：%s" % str(decision.skill_id)
+			# 公示用中文名；拿不到名字就写「技能」，绝不把内部 id 暴露到界面上
+			# （真机 2026-12-05 截图：单位脚下写着「技能: fatui_guerrilla_aim」）
+			out["label"] = decision.skill_label if not decision.skill_label.is_empty() else "技能"
 		AiDecision.Kind.OVERWATCH:
 			out["label"] = "监视"
 		AiDecision.Kind.RELOAD:

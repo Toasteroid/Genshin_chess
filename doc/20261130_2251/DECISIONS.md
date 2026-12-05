@@ -505,3 +505,15 @@ HP（绿 0.50/0.43）、WILL（琥珀 0.72/0.62）、弹匣（蓝钢 0.49/0.40�
 
 代价：每像素多 16 次纹理采样（HUD 三条 + 棋子条合计约 2 万个片元，可忽略）。
 验证：离线渲染逐像素确认尖角处是银色边框、内容不越界；全量 173 套件 / 6349 断言 / 0 失败。
+
+## 三十三、意图标签不许暴露内部 id（2026-12-05 真机截图）
+
+真机截图里敌人脚下写着「技能: fatui_guerrilla_aim」—— 把技能内部 id 暴露到了界面上。
+
+修法（逻辑层带值，表现层直接用）：
+1. `AiDecision.skill_label`：新增字段，装技能的中文名；
+2. `AiSkillPicker` 创建 SKILL_AIM / SKILL_DEFENSE / SKILL_BURN 决策时填 `skill.display_name`；
+3. `AiIntentBoard.project()` 用 `skill_label`，空则退回「技能」两字 —— 任何时候都不显示内部 id。
+
+守卫：`test_ai_intent` 增 3 项（显示「精确瞄准 I」/ 不含 fatui_guerrilla_aim / 无名时退回「技能」）。
+真机复核：wave 2 意图标签为「移动 / 攻击 / 待机」，无英文 id。

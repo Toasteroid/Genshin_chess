@@ -140,6 +140,20 @@ func _test_projection_shapes() -> void:
 	# 标签可读
 	_check("意图有中文标签（%s）" % str(projected_attack.get("label")),
 		str(projected_attack.get("label")) == "攻击")
+	# 技能意图：公示中文名，绝不暴露内部 id（真机截图里曾出现「技能: fatui_guerrilla_aim」）
+	var skill_decision: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_AIM, "t")
+	skill_decision.skill_id = &"fatui_guerrilla_aim"
+	skill_decision.skill_label = "精确瞄准 I"
+	var projected_skill: Dictionary = AiIntentBoard.project(enemy, cell, skill_decision, grid)
+	var skill_text: String = str(projected_skill.get("label", ""))
+	_check("技能意图显示中文名（%s）" % skill_text, skill_text.contains("精确瞄准"))
+	_check("技能意图不暴露内部 id（%s）" % skill_text,
+		not skill_text.contains("fatui_guerrilla_aim"))
+	var unnamed: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_AIM, "t")
+	unnamed.skill_id = &"some_internal_id"
+	var projected_unnamed: Dictionary = AiIntentBoard.project(enemy, cell, unnamed, grid)
+	_check("没有中文名时退回「技能」而不是 id（%s）" % str(projected_unnamed.get("label")),
+		str(projected_unnamed.get("label")) == "技能")
 
 
 # ---------------------------------------------------------------- 4. 目标死了意图更新
