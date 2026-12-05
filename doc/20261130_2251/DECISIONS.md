@@ -403,3 +403,19 @@
 **可断言的部分**抽成 `hp_bar_layout()` 纯函数（帧/血量占比/护盾占比/护甲），
 `tests/test_ui_hp_bar.gd` 12 项覆盖：满血/护盾共享/空血仍有护盾/四种档位取图/护甲带出。
 视觉验证用 `scenes/tests/hp_bar_demo.tscn`（放大 10 倍的 UnitView 展示排）。
+
+## 二十七、角色面板要列出被动技能（2026-12-05）
+
+用户报障：「帕拉萨提的三个技能未实现（左侧点开角色面板无技能）」。
+查证：三个技能其实都是 **passive** 且已有实现（`wings` 15 护盾+3 护甲、`bloodline` 救援免 AP、
+`retaliate` 金血榴弹反击）；问题是 `SkillCatalog.character_entries()` 明确 `if skill.is_passive(): continue`，
+面板只列主动技能，所以点开是空的。
+
+修法：
+1. `SkillCatalog.passive_entries(skills)` —— 把 passive 变成 kind=passive 的条目（名字/图标/说明）；
+2. `BattleHud.refresh_skill_bar` 把被动条目接在主动条目后面；
+3. `CharacterSkillPanel`：被动行显示「被动」+ 说明，按钮 `disabled` 且不可聚焦（只展示不施放）；
+    主动技能的可点状态不变。
+
+守卫：`tests/test_ui_passive_skills.gd`（10 项）：识别 3 个被动、名字正确、面板有行、按钮不可点、
+阿廖莎的 3 个主动技能仍然可点。

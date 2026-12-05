@@ -119,15 +119,26 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 	meta.add_theme_font_size_override("font_size", 11)
 	meta.add_theme_color_override("font_color", Color(0.60, 0.72, 0.85))
 	text.add_child(meta)
-	var state: Dictionary = SkillCatalog.availability_of(
-		entry, actor, main_weapon, side_weapon, allies, door_adjacent, door_open)
+	var is_passive: bool = entry.kind == &"passive"
+	var state: Dictionary = {"enabled": false, "reason": ""}
+	if is_passive:
+		# 被动技能只展示、不可点击（用户 2026-12-05：帕拉萨提三个技能都是 passive，
+		# 面板原来只列主动技能 -> 点开角色面板「什么都没有」）
+		meta_text = "被动"
+		icon_button.disabled = true
+		icon_button.focus_mode = Control.FOCUS_NONE
+		if skill != null:
+			icon_button.tooltip_text = "%s（被动）\n%s" % [entry.label, skill.description]
+	else:
+		state = SkillCatalog.availability_of(
+			entry, actor, main_weapon, side_weapon, allies, door_adjacent, door_open)
 	var enabled: bool = bool(state.get("enabled", false))
 	var reason: String = str(state.get("reason", ""))
 	if not reason.is_empty():
 		meta.text = "%s · %s" % [meta_text, reason]
 	else:
 		meta.text = meta_text
-	if not enabled:
+	if not enabled and not is_passive:
 		icon_button.modulate = Color(1, 1, 1, 0.38)
 		name_label.modulate = Color(1, 1, 1, 0.62)
 	var desc: Label = Label.new()

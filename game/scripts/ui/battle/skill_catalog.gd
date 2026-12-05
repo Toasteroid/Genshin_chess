@@ -88,6 +88,27 @@ static func character_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
 	return out
 
 
+## 角色技能 → 角色面板里的「被动」条目（用户 2026-12-05：帕拉萨提三个技能都是 passive，
+## 面板原来只列主动技能，所以点开角色面板什么也看不到）。被动只展示、不可点击。
+static func passive_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
+	var out: Array[Entry] = []
+	for skill: CharacterSkill in skills:
+		if not skill.implemented or not skill.is_passive():
+			continue
+		var entry: Entry = Entry.new()
+		entry.id = skill.id
+		entry.label = skill.display_name
+		entry.icon_path = skill.icon if not skill.icon.is_empty() else ICON_DIR + "main_weapon_fire.png"
+		entry.implemented = true
+		entry.kind = &"passive"
+		entry.ap_cost = 0
+		entry.ends_turn = false
+		entry.character_skill = skill
+		entry.deny_when_full = ""
+		out.append(entry)
+	return out
+
+
 static func _make(id: StringName, label: String, icon_file: String, implemented: bool,
 		missing_task: String = "") -> Entry:
 	var entry: Entry = Entry.new()

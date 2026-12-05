@@ -515,6 +515,10 @@ func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open:
 	# 角色技能从底部技能栏移到左下角角色技能面板
 	var character_entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(
 		scenario.character_skills_of(actor.unit_id))
+	# 被动技能也要在面板里看得见（只展示、不可点）：用户 2026-12-05 报「点开角色面板无技能」，
+	# 其实帕拉萨提的三个技能都是 passive。
+	character_entries.append_array(SkillCatalog.passive_entries(
+		scenario.character_skills_of(actor.unit_id)))
 	if character_skill_panel != null:
 		character_skill_panel.refresh(actor, character_entries, main_weapon, side_weapon,
 			scenario.units, door_adjacent, door_open)
