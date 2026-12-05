@@ -687,7 +687,8 @@ func _on_story_scene_change(path: String) -> void:
 ## 场景保留同名入口 —— 输入分发与场景级测试都走这里，行为与拆分前一致。
 ## 演出施法：不消耗玩家回合、不经过玩家输入，但**走真实动作链**（ControlAction / SeaSuicideAction），
 ## 所以控制 Hediff、留尸、飘字、技能特效全部和玩家真放技能一致（AGENTS §12.4 单一战斗真相）。
-func cinematic_cast(unit_id: int, skill_id: StringName, target_ids: Array) -> bool:
+func cinematic_cast(unit_id: int, skill_id: StringName, target_ids: Array,
+		effect_on: String = "caster") -> bool:
 	if scenario == null or session == null:
 		return false
 	var actor: UnitState = scenario.unit_by_id(unit_id)
@@ -733,11 +734,22 @@ func cinematic_cast(unit_id: int, skill_id: StringName, target_ids: Array) -> bo
 	# 缺 AP 就补到够用 —— 不补的话 ControlAction 会以 no_ap 被拒，演出直接断。
 	if actor.get_ap() <= 0:
 		actor.set_ap(2)
+	print("[演出施法] %s u%d targets=%s（效果 %s）" % [
+		str(skill_id), unit_id, str(target_ids), str(skill.effect)])
 	var is_control: bool = str(skill.effect) == "control"
 	var attempts: int = 0
 	while true:
 		attempts += 1
-		play_skill_effect(str(skill_id), grid.get_cell_of(unit_id), Vector2i.ZERO)
+		# effect_on：caster（默认，特效在施法者身上）/ targets（打在被施法者身上）/ both。
+		# 心控这类「效果发生在目标身上」的技能必须让玩家在目标那里看见，否则镜头里什么都没有。
+		if effect_on != "targets":
+			play_skill_effect(str(skill_id), grid.get_cell_of(unit_id), Vector2i.ZERO)
+		if effect_on == "targets" or effect_on == "both":
+			for raw: Variant in targets:
+				var fx_unit: UnitState = raw as UnitState
+				if fx_unit != null and fx_unit.is_active():
+					play_skill_effect(str(skill_id), grid.get_cell_of(fx_unit.unit_id),
+						Vector2i.ZERO)
 		# 正常路径：入队，由 driver 统一推进（和 AI/玩家同一条真相链）。
 		# 有些时刻会话没有「正在行动的单位」（演出期间回合可能刚好断在这），
 		# 这时直接执行同一个动作对象——仍然是同一个 Action 实现，不另开战斗逻辑。
@@ -752,8 +764,13 @@ func cinematic_cast(unit_id: int, skill_id: StringName, target_ids: Array) -> bo
 			# 唯一合法的推进入口是 driver（A-43）：kick_and_wait 会把这手动作真正结算完
 			if driver != null:
 				await driver.kick_and_wait()
+			# 死亡 -> 尸体 的同步在 advance() 的**下一轮**才发生；演出这里没有下一轮，
+			# 不显式同步的话「与海为敌」自杀了却看不到尸体（真机 2026-12-05 实测）。
+			session.sync_deaths()
 			for frame: int in 4:
 				await get_tree().process_frame
+		print("[演出施法] %s 结算：rejected=%s" % [str(skill_id),
+			action.rejected_reason if action.rejected_reason != "" else "ok"])
 		if not action.rejected_reason.is_empty():
 			push_error("演出施法：%s 被拒（%s）" % [str(skill_id), action.rejected_reason])
 			Reject.warn("演出", "施法被拒：%s" % action.rejected_reason, str(skill_id))
@@ -839,6 +856,7 @@ func _on_story_wave_force_clear(wave_id: int) -> void:
 	if wave_spawner == null or story_port == null:
 		push_error("BattleScene: 跳过波次缺少 wave_spawner / story_port（wave=%d）" % wave_id)
 		return
+	print("[跳过波次] wave=%d 撤场 id=%s" % [wave_id, str(wave_spawner.unit_ids_of(wave_id))])
 	for raw: Variant in wave_spawner.unit_ids_of(wave_id):
 		var unit: UnitState = scenario.unit_by_id(int(raw)) if scenario != null else null
 		if unit == null or unit.is_dead() or unit.is_gone():
@@ -1201,6 +1219,8 @@ func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = V
 		return
 	if effect_layer != null:
 		effect_layer.play(skill_id, cell, direction)
+	# 表现层断言用：玩家真的在哪一格看到了这个技能特效（宿主的对话与技能栏无关）
+	_log_step("skill_fx:%s@%s" % [skill_id, str(cell)])
 
 
 func _process(delta: float) -> void:

@@ -40191,6 +40191,7 @@
                 "do": "cast",
                 "unit": "vodyanitsa",
                 "skill": "vodyanitsa_charm",
+          "effect_on": "both",
                 "targets": "*"
               },
               {

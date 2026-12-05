@@ -320,9 +320,12 @@ func has_will() -> bool:
 	return side != Side.ENEMY
 
 
-## 能否行动（未死、未倒地、未撤离）。
+## 能否行动（未死、未倒地、未撤退、**未离场**）。
+## 离场（剧本撤场 / 跳过波次撤场）必须是"不活跃"，否则：
+##   演出 targets:"*" 会把已经不存在的敌人算进目标（真机 2026-12-05：心控对着 16 个目标唱），
+##   其它按 is_active() 过滤的系统也会把离场单位当活人。
 func is_active() -> bool:
-	return not _is_dead and not _is_downed and not _is_retreating
+	return not _is_dead and not _is_downed and not _is_retreating and not _left_battle
 
 
 ## 是否可以被敌人选为目标。倒地者无敌（P0-10）。

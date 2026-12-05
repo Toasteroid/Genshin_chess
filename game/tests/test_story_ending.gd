@@ -51,11 +51,36 @@ func _run() -> void:
 		scene.story_runner.current_chapter() == "wave_3")
 	var enemies_before: int = _alive_enemies(scene)
 	_check("第三波精英在场（%d）" % enemies_before, enemies_before > 0)
+	# 停在「心控 + 命令自杀」刚结束的那一刻：玩家此刻就该看见三具尸体。
+	# （真实机型这里没有任何「下一手推进」来帮忙补同步，所以这条断言能抓住漏同步）
+	var corpses_before_vodya: int = _corpse_count(scene)
+	var vodya_guard: int = 0
+	while vodya_guard < 4000 and not scene.story_host.adapter.flag("cine_w3_vodya_done"):
+		vodya_guard += 1
+		if scene.story_view.is_busy():
+			scene.story_view.advance()
+		await _frames(1)
+	_check("心控+自杀刚结束就多出 3 具尸体（%d -> %d）" % [corpses_before_vodya, _corpse_count(scene)],
+		_corpse_count(scene) - corpses_before_vodya >= 3)
+
 	# 推完演出对话：剧本会执行 enemies_leave（撤场）并给出「到薇斯纳家」的目标
 	# 演出是异步的（走位/抱人/施法/等 3 秒）：一边点对白一边等目标出现
 	await _play_until_objective(scene, 4000)
 	_check("演出后三名纵火者都倒下（在场 %d）" % _alive_enemies(scene), _alive_enemies(scene) == 0)
 	_check("地上留下尸体（%d 具）" % _corpse_count(scene), _corpse_count(scene) >= 3)
+	# 表现层断言：心控特效要打在**被控者**身上（施法者在镜头外，只有目标处能看到）
+	var charm_fx_cells: Array[String] = []
+	for log_line: Variant in scene.presentation_log:
+		var entry: String = str(log_line)
+		if entry.begins_with("skill_fx:vodyanitsa_charm@"):
+			charm_fx_cells.append(entry.get_slice("@", 1))
+	var caster_cell: String = str(scene.grid.get_cell_of(2))
+	var on_targets: int = 0
+	for cell_text: String in charm_fx_cells:
+		if cell_text != caster_cell:
+			on_targets += 1
+	_check("心控特效也打在目标身上（共 %d 处，目标处 %d 处）" % [charm_fx_cells.size(), on_targets],
+		on_targets >= 3)
 	_check("目标变成「走进红色框线」（实际「%s」）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("框线"))
 	# 表现层断言（AGENTS §5）：光有状态不够，玩家看得见的东西也要能断言

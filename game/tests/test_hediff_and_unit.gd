@@ -28,10 +28,23 @@ func _initialize() -> void:
 	_test_burning_hediff()
 	_test_crouch()
 	_test_unit_serialization()
+	_test_leave_battle_inactive()
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 离场（剧本撤场 / 跳过波次撤场）必须是「不活跃」：
+## 2026-12-05 真机事故 —— 心控 targets:"*" 把已经撤场的 13 个敌人也算进目标（16 个），
+## 因为 is_active() 只看死亡/倒地/撤退，不看 _left_battle。
+func _test_leave_battle_inactive() -> void:
+	var unit: UnitState = _make_unit(7, UnitState.Side.ENEMY, {"HP": 10, "SPEED": 4})
+	_check("刚建出来的单位是活跃的", unit.is_active())
+	unit.leave_battle()
+	_check("离场后不再是活跃单位", not unit.is_active())
+	_check("离场后 is_gone() 为真", unit.is_gone())
+	_check("离场不等于死亡（不留尸、不计击杀）", not unit.is_dead())
 
 
 func _make_unit(p_unit_id: int, p_side: int, level1: Dictionary) -> UnitState:

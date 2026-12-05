@@ -202,7 +202,8 @@ func _do_cast(step: Dictionary) -> bool:
 		return _bad("cast", "targets 只能是数组或 \"*\"")
 	if _scene == null or not _scene.has_method("cinematic_cast"):
 		return _bad("cast", "场景不支持演出施法")
-	var ok: bool = await _scene.cinematic_cast(unit_id, skill_id, targets)
+	var effect_on: String = str(step.get("effect_on", "caster"))
+	var ok: bool = await _scene.cinematic_cast(unit_id, skill_id, targets, effect_on)
 	if not ok:
 		return _bad("cast", "施法失败 %s（u%d）" % [str(skill_id), unit_id])
 	return true
