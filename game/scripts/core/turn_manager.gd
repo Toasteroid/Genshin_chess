@@ -88,9 +88,10 @@ func all_units() -> Array[UnitState]:
 	return _units.duplicate()
 
 
-## 能在行动轴上排队的单位：未死亡、未撤离、不是剧本待机 NPC（倒地者仍然占槽位）。
+## 能在行动轴上排队的单位：未死亡、未离场、未撤离、不是剧本待机 NPC（倒地者仍然占槽位）。
+## is_gone() 覆盖「死亡」与「离场」两种：绕过 remove_unit 的路径也不该把离场单位排回轴上。
 func _can_hold_turn_slot(unit: UnitState) -> bool:
-	return not unit.is_dead() and not unit.is_retreating() and not unit.is_scripted_idle()
+	return not unit.is_gone() and not unit.is_retreating() and not unit.is_scripted_idle()
 
 
 # ---------------------------------------------------------------- 大回合
@@ -211,9 +212,15 @@ func add_unit_late(unit: UnitState) -> void:
 	_log.append("u%d joins late (AP=0, next round)" % unit.unit_id)
 
 
-## 单位彻底离场（死亡 / 撤离）。
+## 单位彻底离场（死亡 / 撤离 / 剧本撤场 / 跳过波次撤场）。
+## 必须同时从**单位表**移除：行动轴每个大回合都会从单位表重建，
+## 只从轴里删掉的话，下一个回合它就会「复活」回轴上
+## （用户 2026-12-05 报障：跳过第一波后，第二波的行动轴又出现 12 个敌人头像）。
 func remove_unit(unit_id: int) -> void:
 	_remove_from_axis(unit_id)
+	for index: int in range(_units.size() - 1, -1, -1):
+		if _units[index].unit_id == unit_id:
+			_units.remove_at(index)
 
 
 func _remove_from_axis(unit_id: int) -> void:
@@ -225,7 +232,7 @@ func _remove_from_axis(unit_id: int) -> void:
 ## 敌方全灭 -> 胜利。
 func is_victory() -> bool:
 	for unit: UnitState in _units:
-		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
+		if unit.side == UnitState.Side.ENEMY and not unit.is_gone():
 			return false
 	return true
 
