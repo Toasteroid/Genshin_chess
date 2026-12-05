@@ -109,12 +109,13 @@ func record_party(level_id: String, map_path: String, seed: int,
 
 
 ## 战斗自动存档：只在有快照且过了间隔才写（由战斗场景每帧调用，内部节流）。
-func autosave_battle(snapshot: Dictionary) -> Dictionary:
+func autosave_battle(snapshot: Dictionary, force: bool = false) -> Dictionary:
 	ensure()
 	if snapshot.is_empty():
 		return {"ok": false, "reason": "快照为空"}
 	var now: int = Time.get_ticks_msec()
-	if _last_autosave_ms > 0 and now - _last_autosave_ms < int(AUTOSAVE_SECONDS * 1000.0):
+	if not force and _last_autosave_ms > 0 \
+			and now - _last_autosave_ms < int(AUTOSAVE_SECONDS * 1000.0):
 		return {"ok": true, "reason": "节流"}
 	_last_autosave_ms = now
 	data.battle = snapshot.duplicate(true)

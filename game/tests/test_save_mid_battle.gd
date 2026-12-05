@@ -108,6 +108,50 @@ func _run() -> void:
 	second.queue_free()
 	await _frames(2)
 
+	# ---------- ④ 再测一局更深的：清掉第一波、刷出第二波，存档再读档 ----------
+	var third = await _start_battle({})
+	await _frames(6)
+	for i2: int in 3:
+		third.story_runner.skip_chapter()
+		await _frames(2)
+	third._story_battle_start()
+	await _frames(8)
+	# 杀光当前波 -> tick 刷下一波
+	for unit: UnitState in third.scenario.units:
+		if unit.side == UnitState.Side.ENEMY and not unit.is_dead():
+			unit.force_death()
+	third.wave_spawner.tick(3)
+	await _frames(10)
+	var deeper_before: Dictionary = _state_of(third)
+	var deeper_waves: Array = deeper_before.get("waves", []) as Array
+	_check("第二局：已经刷出第二波（spawned %s）" % str(deeper_waves), deeper_waves.size() >= 2)
+	var deeper_snapshot: Dictionary = SnapshotClass.capture(
+		third.scenario, third.grid, third.wave_director, third.wave_spawner,
+		str(deeper_before.get("chapter", "")), third.session)
+	third.queue_free()
+	await _frames(3)
+	var deeper_saved: Dictionary = saver.autosave_battle(deeper_snapshot, true)
+	_check("第二局：落盘成功（%s）" % str(deeper_saved.get("reason", "")), bool(deeper_saved.get("ok", false)))
+	var deeper_reloaded = SaveServiceClass.new()
+	root.add_child(deeper_reloaded)
+	await process_frame
+	deeper_reloaded.boot(1, _test_dir)
+	var deeper_scene = await _start_battle(deeper_reloaded.pending_battle())
+	await _frames(12)
+	var deeper_after: Dictionary = _state_of(deeper_scene)
+	_check("第二局：章节一致（%s vs %s）" % [str(deeper_after.get("chapter", "")), str(deeper_before.get("chapter", ""))],
+		str(deeper_after.get("chapter", "")) == str(deeper_before.get("chapter", "")))
+	var deeper_diff: Array = _unit_diff(deeper_before.get("units", {}) as Dictionary,
+		deeper_after.get("units", {}) as Dictionary)
+	_check("第二局：单位状态逐项一致，差异：%s" % str(deeper_diff), deeper_diff.is_empty())
+	_check("第二局：尸体数一致（%d vs %d）" % [int(deeper_after.get("corpses", -1)), int(deeper_before.get("corpses", -2))],
+		int(deeper_after.get("corpses", -1)) == int(deeper_before.get("corpses", -2)))
+	_check("第二局：波次进度一致（%s vs %s）" % [str(deeper_after.get("waves", [])), str(deeper_before.get("waves", []))],
+		str(deeper_after.get("waves", [])) == str(deeper_before.get("waves", [])))
+	deeper_scene.queue_free()
+	deeper_reloaded.queue_free()
+	await _frames(2)
+
 	# 清测试档（连目录一起收掉，别在玩家 user:// 里留垃圾）
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/slot_1.json" % _test_dir))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_test_dir))

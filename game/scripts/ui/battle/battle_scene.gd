@@ -408,13 +408,16 @@ func _ready() -> void:
 			if wave_spawner.setup(wave_director, scenario, grid, session):
 				wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
 				wave_spawner.on_failed = Callable(self, "_on_wave_failed")
-				wave_spawner.start()
-				if not retry_data.is_empty():
-					var waves: Dictionary = retry_data.get("waves", {}) as Dictionary
-					if waves.has("director"):
-						wave_director.restore_snapshot(waves["director"] as Dictionary)
+				var waves: Dictionary = (retry_data.get("waves", {}) as Dictionary) if not retry_data.is_empty() else {}
+				if waves.has("director"):
+					# 读档继续：**不能 start()**。start() 会把第一波重新刷一遍，
+					# 结果就是「读档后死掉的敌人复活 + 多出一批新敌人」。
+					# 直接按快照恢复导演/生成器的登记，单位本身已由 BattleSnapshot.apply 回填。
+					wave_director.restore_snapshot(waves["director"] as Dictionary)
 					if waves.has("spawner"):
 						wave_spawner.restore_snapshot(waves["spawner"] as Dictionary)
+				else:
+					wave_spawner.start()
 				_refresh_wave_hud()
 				# 还有波没入场 → 不能因为「场上没敌人」判胜
 				session.set_pending_spawns(wave_director.remaining_wave_count())
