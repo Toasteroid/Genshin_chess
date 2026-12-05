@@ -126,10 +126,20 @@ BattleAction（事件/行动栈）
 - 图鉴：`scenes/ui/codex.tscn` + `codex_page.gd`；角色 / NPC / 敌人三页签；
   数据在 `data/codex/codex.json`，文档 NPC 在 `data/codex/npc_docs.json`。
 
-## 7. 验证命令
+## 7. 存档与暂停菜单（2026-12）
+
+- **存档**：`scripts/systems/save/` —— `SaveData`（内容/校验）、`SaveStore`（槽位原子写）、
+  `CampaignProgress`（通关/解锁）、`SaveService`（Autoload `Save`，唯一持有者，懒启动）。
+  细节见 [SAVE_SYSTEM.md](SAVE_SYSTEM.md)。
+- **战斗快照**：`BattleSnapshot`（units/targets/waves/turn）+ `TurnManager.to_snapshot/restore_snapshot`；
+  回填顺序：`apply`（装配后）→ `make_session` → `restore_turn_state`（AP/回合）。
+- **暂停菜单**：`BattleScene` 的 `PauseLayer`（CanvasLayer 60）承载 `PauseMenu` 与 `SaveSlotPicker`；
+  打开时 `get_tree().paused = true`，两者 `process_mode = ALWAYS`；ESC 在唯一输入路由最前面处理。
+
+## 8. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（149 套件/5938 断言/~31.3s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（180 套件/6455 断言/~45s）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性

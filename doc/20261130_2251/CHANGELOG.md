@@ -2,6 +2,31 @@
 
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-06（存档系统投入使用）
+
+- **SaveService（Autoload `Save`）**：存档状态唯一持有者，懒启动；`SaveData` / `SaveStore`（原子写）/
+  `CampaignProgress` 分工明确；headless 走 `user://saves_headless`，测试不碰玩家档。
+- **自动存档**：战斗中每 180 帧抓 `BattleSnapshot`（服务内 6 秒节流，显式保存可 `force`），胜利清快照。
+- **手动存档**：关卡内 ESC 菜单（等同主页菜单 + 保存/读取存档）→ 10 槽位选择 → 落盘并切换当前槽位。
+- **读档**：主页「继续游戏」直连最近存档；存档页列出真实槽位（中文关卡名 + 章节 + 时间）；
+  读档后回到同一手（血量/AP/站位/大回合/行动轴/波次/尸体/倒地倒计时）。
+- **战斗快照扩展**：`TurnManager.to_snapshot/restore_snapshot`、`BattleSession.to_turn_snapshot`；
+  回填顺序 = apply → make_session → restore_turn_state，有 wave 快照时跳过 `wave_spawner.start()`。
+- **修掉的真 bug**：读档 AP 被 begin_round 刷满、第一波被重刷、波次键类型错误、靶子回填时 board 为空、
+  未落位单位（cell -1,-1）写进快照导致读档报错卡游戏、`boot(slot)` 重置存档目录、`save_now` 覆盖 progress。
+- 守卫：`test_save_service` 19 / `test_save_continue` 4 / `test_save_mid_battle` 20 /
+  `test_save_edge_states` 17 / `test_saves_page` 11 / `test_pause_menu_save` 13 / `test_home_continue` 10。
+
+## 2026-12-05（血条 / HUD / 意图）
+
+- **单位血条六段重做**（`shaders/hp_bar.gdshader` + `HpBarView`）：银色金属框（上亮下暗 + 外沿隔离线）、
+  已损失近黑、剩余血量 A-B-A 低对比纵条纹缓慢右滚、护盾白/浅灰条纹、外置护甲（`armor.png` + 静态条纹 + 金色 Cambria 数字）。
+- **边框按轮廓腐蚀**：内区用环形采样腐蚀，尖角处也保持恒定厚度（此前尖角会被内容物吞掉）。
+- **HUD 三条量表**（生命/意志/弹匣）统一成血条外观；弹匣走分段填充。
+- **敌人意图**：环 + 虚线 + 标签压到小人下面；技能名改用文档中文名（精确瞄准·I 等），不再暴露内部 id。
+- 层级定稿：地面 0 < 选中 1 < 意图 6 < 小人 7 < 尸体 8 < 飘字 9 < 技能特效 10。
+- 尸体：所有死法都留尸且不显示血条（通用收口，非剧情特判）；出生格跳过尸体格。
+
 ## 2026-11-24 ~ 11-27（地基）
 
 - 战斗核心跑通：属性三层、命中/闪避/掩体/护盾、AP 经济、Hediff、监视/连击/悔棋/推进会话。
