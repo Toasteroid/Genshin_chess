@@ -164,6 +164,7 @@ func _build_handlers() -> void:
 		"camera": _act_camera,
 		"beacon": _act_beacon,
 		"input_lock": _act_input_lock,
+		"cine": _act_cine,
 		"refill_ammo": _act_refill_ammo,
 		"enemies_leave": _act_enemies_leave,
 		"remove_targets": _act_remove_targets,
@@ -304,6 +305,22 @@ func _act_beacon(action: Dictionary) -> void:
 		return
 	var on: bool = bool(action.get("on", true))
 	port.show_beacon(_cell_of(action.get("cell", [])), on)
+
+
+## 演出编排：把一串原语交给场景的 CinematicRunner 顺序执行；
+## 跑完会写 cine_<id>_done 标志，剧本用 wait type=flag 等它（数据驱动，无地图专属代码）。
+func _act_cine(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("cine", "没有执行端口")
+		return
+	var sequence_id: String = str(action.get("id", ""))
+	if sequence_id.is_empty():
+		_fail_action("cine", "缺少 id")
+		return
+	var steps: Array = action.get("steps", []) as Array
+	var result: Dictionary = port.start_cinematic(sequence_id, steps)
+	if not bool(result["ok"]):
+		_fail_action("cine", str(result["reason"]))
 
 
 ## 演出输入锁：演出期间玩家只能看着（用户 2026-12-05）。

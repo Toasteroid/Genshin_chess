@@ -175,8 +175,70 @@ func target_position() -> Vector2:
 	return _target
 
 
+## 抱人者手上抱着的单位（null = 没抱）
+var _carry_target: UnitView = null
+## 被谁抱着（!= null = 自己正被抱）
+var _carried_by: UnitView = null
+
+
+## 抱起另一个单位：套用**武器锚点**（同 weapon_rect 的位置与角度），被抱者不再画血条。
+func carry(target: UnitView) -> void:
+	if target == null or target == self:
+		return
+	_carry_target = target
+	target._carried_by = self
+	target.z_index = z_index + 1
+	target.queue_redraw()
+	_place_carried()
+
+
+## 放下（被抱者回到自己的格子上，由 unit_views.sync_positions() 归位）。
+func release_carried() -> void:
+	if _carry_target == null:
+		return
+	var target: UnitView = _carry_target
+	_carry_target = null
+	if is_instance_valid(target):
+		target._carried_by = null
+		target.rotation = 0.0
+		target.z_index = 0
+		target.queue_redraw()
+
+
+func carry_target() -> UnitView:
+	return _carry_target
+
+
+func is_carried() -> bool:
+	return _carried_by != null
+
+
+## 被抱时：只画小人，不画血条/名字/图标（否则会飘在抱人者身上）。
+func _draw_carried_body() -> void:
+	if _has_pawn():
+		_pawn.draw_into(self, Color(1.0, 1.0, 1.0, 1.0))
+	else:
+		draw_circle(Vector2.ZERO, RADIUS, side_color)
+
+
+## 每帧把被抱者摆到武器的锚点上（位置 + 角度都跟武器一致）。
+func _place_carried() -> void:
+	if _carry_target == null or not is_instance_valid(_carry_target):
+		return
+	if _pawn == null:
+		_carry_target.position = position
+		return
+	var anchor: Dictionary = _pawn.weapon_anchor()
+	var center: Vector2 = anchor.get("center", Vector2.ZERO) as Vector2
+	_carry_target.position = position + center
+	_carry_target.rotation = float(anchor.get("angle", 0.0))
+	_carry_target.queue_redraw()
+
+
 ## 每帧推进晃动相位。**只在真的挂着右上角图标时才重绘** —— 绝大多数单位一直是静的。
 func _process(delta: float) -> void:
+	if _carry_target != null:
+		_place_carried()
 	if _callout_left > 0.0:
 		_callout_left = maxf(0.0, _callout_left - delta)
 		queue_redraw()
@@ -286,6 +348,10 @@ func snap_to(target: Vector2) -> void:
 
 func _draw() -> void:
 	if unit == null:
+		return
+	if _carried_by != null:
+		# 被抱着：只画人，不画血条/名字/状态图标
+		_draw_carried_body()
 		return
 	if unit.is_dead():
 		# 阵亡：先画一个**暗掉的躯体**，再把叉**直接打在身上**（RimWorld 口径，用户 2026-11-23 要求）。

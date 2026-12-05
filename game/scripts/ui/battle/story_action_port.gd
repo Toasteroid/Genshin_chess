@@ -130,6 +130,17 @@ func refill_ammo(unit_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## 演出编排：只发信号，实际按顺序执行由场景的 CinematicRunner 做。
+signal cinematic_requested(sequence_id: String, steps: Array)
+
+
+func start_cinematic(sequence_id: String, steps: Array) -> Dictionary:
+	if steps.is_empty():
+		return {"ok": false, "reason": "演出步骤为空"}
+	cinematic_requested.emit(sequence_id, steps)
+	return {"ok": true, "reason": ""}
+
+
 ## 演出输入锁：只发信号，实际开关由场景（BattleScene.set_input_locked）执行。
 signal input_lock_changed(locked: bool)
 

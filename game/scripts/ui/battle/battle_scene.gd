@@ -431,6 +431,7 @@ func _ready() -> void:
 	intents.on_moved = Callable(self, "_on_moved")
 	if story_host != null and story_host.port != null:
 		story_host.port.input_lock_changed.connect(set_input_locked)
+		story_host.port.cinematic_requested.connect(_run_cinematic)
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
@@ -679,6 +680,15 @@ func _on_story_scene_change(path: String) -> void:
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
 ## 场景保留同名入口 —— 输入分发与场景级测试都走这里，行为与拆分前一致。
+## 演出编排：把剧本给的「原语序列」交给 CinematicRunner 顺序执行（异步，不阻塞主线程）。
+## 完成标志 cine_<id>_done 由引擎自己写；剧本用 wait type=flag 等它。
+func _run_cinematic(sequence_id: String, steps: Array) -> void:
+	var runner: CinematicRunner = CinematicRunner.new()
+	runner.setup(self, grid, scenario, _unit_views, pathfinder, story_host.port,
+		story_host.adapter, Callable(unit_views, "sync_positions"))
+	await runner.run(sequence_id, steps)
+
+
 ## 演出开关：上锁时清掉选中/范围、收起技能栏，并给出可见提示（禁止静默失败）。
 func set_input_locked(value: bool) -> void:
 	if input_locked == value:

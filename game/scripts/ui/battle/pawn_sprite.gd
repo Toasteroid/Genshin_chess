@@ -361,6 +361,18 @@ func set_weapon(sprite_path: String) -> void:
 		_layers[WEAPON_LAYER] = sprite_path
 
 
+## 武器锚点：把「被抱起来的单位」放到武器的位置上（本地坐标 center + 角度）。
+## 用户口径（2026-12-05）：抱人套用和武器一样的锚点动作，所以直接复用 weapon_rect/rot。
+func weapon_anchor() -> Dictionary:
+	var rect: Rect2 = weapon_rect()
+	var center: Vector2 = rect.get_center()
+	var angle: float = deg_to_rad(weapon_rotation())
+	if _mirrored:
+		center.x = -center.x
+		angle = -angle
+	return {"center": center, "angle": angle, "available": rect.size.x > 0.0}
+
+
 ## 枪口点（本地坐标）：武器内容的**右缘中点**（图标默认枪口朝右），按 rot 旋转、镜像时翻 x。
 ## 子弹从这一点出发（用户 2026-11-24 要求）。
 func muzzle_point() -> Vector2:
