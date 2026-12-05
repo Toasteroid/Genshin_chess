@@ -44,6 +44,19 @@ float ab(float t) {
     return 0.5 - 0.5 * cos(t * 6.28318530718);
 }
 
+// 在半径 r（世界单位）的一圈上采样轮廓 alpha 的平均值：
+// 越靠近轮廓外沿，这个值越小 —— 用它近似「离轮廓边界的距离」，
+// 这样边框会沿着**贴图轮廓**（包括两端的尖角）保持恒定厚度，
+// 而不是像矩形内缩那样在尖角处被内容物吞掉。
+float ring_alpha(vec2 uv, float r) {
+    float s = 0.0;
+    for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.7853981634;
+        s += texture(mask_tex, uv + vec2(cos(a), sin(a)) * (r / bar_px)).a;
+    }
+    return s / 8.0;
+}
+
 void fragment() {
     if (texture(mask_tex, UV).a < 0.04) {
         discard;
@@ -52,7 +65,12 @@ void fragment() {
     float h = max(bar_px.y, 0.001);
     vec2 inset = vec2(frame_px / w, frame_px / h);
     vec2 p = (UV - inset) / max(vec2(1.0) - 2.0 * inset, vec2(0.0001));
-    bool inner = p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+    // 内区 = 轮廓**向内腐蚀** frame_px 之后的区域（不是矩形内缩）：
+    // 两端尖角处也只有边框，内容物不会再吞掉银色。
+    float near_edge = ring_alpha(UV, 0.9);
+    float inner_probe = ring_alpha(UV, frame_px * 1.15);
+    bool inner = inner_probe > 0.55 && p.x >= 0.0 && p.x <= 1.0
+        && p.y >= 0.0 && p.y <= 1.0;
 
     // 细噪声（按世界像素取整，避免流动时闪）
     vec2 wp = floor(UV * bar_px * 3.0);
@@ -115,14 +133,12 @@ void fragment() {
         float diag = abs(fract((UV.x + UV.y) * 1.35) - 0.5) * 2.0;
         silver += vec3(1.0) * smoothstep(0.55, 1.0, diag) * 0.06;
         silver += fine;
-        vec2 d = min(UV, vec2(1.0) - UV);
-        float edge = min(d.x * w, d.y * h);
-        float k = 1.0 - smoothstep(0.0, 0.38, edge);
+        // 外沿暗线：跟着轮廓走（near_edge 越小 = 越靠外）
+        float k = 1.0 - smoothstep(0.0, 0.85, near_edge);
         color = mix(silver, FRAME_EDGE, k);
-        // 内沿亮线：靠内区的一侧提亮，形成浮雕
-        float inner_edge = frame_px - edge;
-        float rim = smoothstep(0.0, 0.55, inner_edge) * (1.0 - smoothstep(0.55, 1.1, inner_edge));
-        color = mix(color, vec3(0.97, 0.98, 1.0), rim * 0.18);
+        // 内沿亮线：靠近内区边界的一圈提亮，形成浮雕
+        float rim = smoothstep(0.42, 0.55, inner_probe) * (1.0 - smoothstep(0.55, 0.78, inner_probe));
+        color = mix(color, vec3(0.97, 0.98, 1.0), rim * 0.20);
     }
 
     COLOR = vec4(color, 1.0);
