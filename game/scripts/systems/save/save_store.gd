@@ -4,6 +4,8 @@ extends RefCounted
 ## 一处一个槽位文件：user://saves/slot_<n>.json；写入先写 .tmp 再改名，避免半截文件。
 
 const DIR: String = "user://saves"
+## 实例级目录（默认等于 DIR）。测试用独立目录，避免并行套件互相看到对方的槽位。
+var dir: String = DIR
 ## 用 preload 而不是全局 class_name：headless 跑测试时全局类缓存可能还没收录新脚本
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 
@@ -11,11 +13,11 @@ var _last_error: String = ""
 
 
 func path_of(slot: int) -> String:
-	return "%s/slot_%d.json" % [DIR, slot]
+	return "%s/slot_%d.json" % [dir, slot]
 
 
 func path_of_tmp(slot: int) -> String:
-	return "%s/slot_%d.tmp" % [DIR, slot]
+	return "%s/slot_%d.tmp" % [dir, slot]
 
 
 func last_error() -> String:
@@ -29,7 +31,7 @@ func save(data) -> Dictionary:
 	if data.level_id.is_empty():
 		return _fail("关卡 id 为空，拒绝写入")
 	data.updated_at = Time.get_datetime_string_from_system()
-	var absolute_dir: String = ProjectSettings.globalize_path(DIR)
+	var absolute_dir: String = ProjectSettings.globalize_path(dir)
 	var mk: Error = DirAccess.make_dir_recursive_absolute(absolute_dir)
 	if mk != OK and mk != ERR_ALREADY_EXISTS:
 		return _fail("建目录失败：%s" % error_string(mk))

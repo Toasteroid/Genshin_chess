@@ -1395,12 +1395,15 @@ func _capture_chapter_snapshot(chapter: String) -> void:
 ## 只在真的在打（本回合系统已就绪、未分胜负）时存。
 func _maybe_autosave() -> void:
 	# headless（测试进程）不自动存档：避免污染玩家档位，也避免测试里每 3 秒拼一次快照
-	if OS.has_feature("headless") or Save == null:
+	if OS.has_feature("headless"):
+		return
+	var service: Node = _save_service()
+	if service == null:
 		return
 	_autosave_tick += 1
 	if _autosave_tick % 180 != 0:
 		return
-	if Save == null or session == null or scenario == null or grid == null:
+	if session == null or scenario == null or grid == null:
 		return
 	if session.is_over() or not story_host_active():
 		return
@@ -1408,19 +1411,28 @@ func _maybe_autosave() -> void:
 		scenario, grid, wave_director, wave_spawner, _last_chapter)
 	if snapshot.is_empty():
 		return
-	var result: Dictionary = Save.autosave_battle(snapshot)
+	var result: Dictionary = service.autosave_battle(snapshot)
 	if not bool(result.get("ok", true)):
 		push_warning("BattleScene: 自动存档失败：%s" % str(result.get("reason", "")))
 
 
 ## 胜利：清掉存档里的战斗快照（再进来就是打完的关卡，而不是回到一半）
 func _maybe_clear_saved_battle() -> void:
-	if OS.has_feature("headless") or _victory_saved or Save == null or session == null:
+	if OS.has_feature("headless") or _victory_saved or session == null:
+		return
+	var service: Node = _save_service()
+	if service == null:
 		return
 	if not session.is_over() or session.over_text() != "victory":
 		return
 	_victory_saved = true
-	Save.clear_battle()
+	service.clear_battle()
+
+
+## 取存档服务（Autoload Save）。用路径取而不是全局标识符：
+## 全局标识符要求编译期就能解析 autoload，headless 脚本模式下会报 "Identifier not found"。
+func _save_service() -> Node:
+	return get_node_or_null("/root/Save")
 
 
 ## 剧本是否在推进（战斗阶段的判定条件之一）

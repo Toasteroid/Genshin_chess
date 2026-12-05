@@ -44,9 +44,11 @@ func ensure() -> void:
 		boot(DEFAULT_SLOT)
 
 
-func boot(p_slot: int = DEFAULT_SLOT) -> void:
+func boot(p_slot: int = DEFAULT_SLOT, p_dir: String = "") -> void:
 	slot = maxi(1, p_slot)
 	store = SaveStoreClass.new()
+	if not p_dir.is_empty():
+		store.dir = p_dir
 	progress = CampaignProgressClass.new()
 	progress.setup(store, slot)
 	progress.load_progress()

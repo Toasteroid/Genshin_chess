@@ -17,7 +17,7 @@ func _initialize() -> void:
 	get_root().add_child(service)
 	await process_frame
 	# 用独立槽位，避免踩到玩家真档
-	service.boot(90)
+	service.boot(90, "user://saves_test")
 	await process_frame
 
 	_check("空槽位 = 全新存档（不崩）", service.data != null and service.data.level_id == "")
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	var again = load("res://scripts/systems/save/save_service.gd").new()
 	get_root().add_child(again)
 	await process_frame
-	again.boot(90)
+	again.boot(90, "user://saves_test")
 	await process_frame
 	_check("重开后仍然读到关卡", again.data.level_id == "fairy_village_01")
 	_check("重开后仍然有可继续的战斗", again.has_battle())
@@ -64,13 +64,13 @@ func _initialize() -> void:
 	var reloaded = load("res://scripts/systems/save/save_service.gd").new()
 	get_root().add_child(reloaded)
 	await process_frame
-	reloaded.boot(90)
+	reloaded.boot(90, "user://saves_test")
 	await process_frame
 	_check("重开后进度仍在（已通关）", reloaded.is_cleared("fairy_village_01"))
 	_check("重开后解锁仍在（%s）" % str(reloaded.progress.unlocked), reloaded.progress.is_unlocked("fairy_village_02"))
 
 	# ⑤ 坏档：写一段坏 JSON，boot 不崩、能继续用
-	var path: String = "user://saves/slot_91.json"
+	var path: String = "user://saves_test/slot_91.json"
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
 		f.store_string("{ 这不是 JSON")
@@ -78,14 +78,14 @@ func _initialize() -> void:
 	var broken = load("res://scripts/systems/save/save_service.gd").new()
 	get_root().add_child(broken)
 	await process_frame
-	broken.boot(91)
+	broken.boot(91, "user://saves_test")
 	await process_frame
 	_check("坏档不崩（服务仍可用）", broken.data != null)
 	_check("坏档时没有可继续的战斗", not broken.has_battle())
 
 	# 清理测试槽位
 	for slot_id: int in [90, 91]:
-		var abs_path: String = ProjectSettings.globalize_path("user://saves/slot_%d.json" % slot_id)
+		var abs_path: String = ProjectSettings.globalize_path("user://saves_test/slot_%d.json" % slot_id)
 		DirAccess.remove_absolute(abs_path)
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

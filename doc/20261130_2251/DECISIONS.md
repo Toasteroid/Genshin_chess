@@ -596,3 +596,21 @@ HP（绿 0.50/0.43）、WILL（琥珀 0.72/0.62）、弹匣（蓝钢 0.49/0.40�
 `1360a103` 上复现出**同样的**现象（hud_layout 卡死、failure_retry 加载即 Parse error），
 因此**不是本次存档改动引入的回归**，是独立问题；全量汇总行被它们挡住。
 下一轮：单独修这两个套件（先看 failure_retry:64 的解析错误），然后才能拿到 SUITES 汇总。
+
+## 四十、两个「卡死套件」的根因：autoload 全局标识符在 -s 模式下编译失败（2026-12-05）
+
+**现象**：`test_hud_layout` / `test_failure_retry` 打完标题就再无输出，套件进程不退出 →
+`run_all_tests.ps1` 永远等不到它们，汇总行不打印。
+
+**根因**：`battle_scene.gd` 直接写了 autoload 全局标识符 `Save`。headless `-s` 脚本模式下
+autoload 不在编译期作用域里 → `Compile Error: Identifier not found: Save` → 整个场景加载失败 →
+等场景的测试死等。
+
+**修法**：改成 `get_node_or_null("/root/Save")`（`_save_service()` 辅助函数），
+并让自动存档在 headless 下早退。修完 `test_hud_layout` 15/15、`test_failure_retry` 9/9、
+`test_save_continue` 4/4 全绿，全量汇总行终于出现。
+
+**另一处并行干扰**：`test_save_service` 与 `test_save_data` 并行时共享 `user://saves` 目录 →
+`test_save_data` 偶发红。给 `SaveStore` 加了实例级 `dir`，测试用 `user://saves_test`。
+
+**验收**：SUITES=175 / TOTAL=6384 / FAILSUITES=0 / WALL=40.9s / SMOKE_EXIT=0。
