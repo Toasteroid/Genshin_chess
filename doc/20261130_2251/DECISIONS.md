@@ -676,3 +676,26 @@ ROUND 3 / actor 1 / order [1,9,3,4] / u1 4血 2AP，与磁盘档逐项一致。
 **真机验证（第二次进程）**：真实战斗清掉第一波、第二波入场（16 个单位 / 6 具尸体 / u1 3 血）→ 落盘 →
 关掉重开 → 继续游戏 → 读档 → 战场：chapter wave_1 / ROUND 1 / actor 1 / u1 3 血 / 16 单位 / 6 尸体 / 2 波，
 HUD 显示「第 2 波，共 3 波」，与磁盘档逐项一致。
+
+## 四十四、关卡内 ESC 菜单 + 保存到指定槽位（2026-12-06）
+
+用户口径：关卡内 ESC 呼出菜单，等同主页菜单，并多一个「保存」，点保存可以选存档位置。
+
+**新增**
+- `scripts/ui/battle/pause_menu.gd`：全屏暗底 + 标题「暂停」+ 竖排菜单。
+  菜单项 = **返回游戏 / 保存** + 主页 `data/ui/home.json` 的按钮（跳过「继续游戏」），
+  复用主页的 `menu_bar.tscn` 保持视觉一致。打开时整棵树 `paused = true`。
+- `scripts/ui/battle/save_slot_picker.gd`：10 个槽位（显示已有存档的时间/章节），点一个就存；取消回菜单。
+- `BattleScene`：ESC 在**唯一的输入路由**最前面处理（对话/演出期间也能呼出）；
+  菜单挂在 `CanvasLayer layer=60`（压住 HUD），两个覆盖层显式撑满视口（父级是 Node2D，没有布局可继承）；
+  暂停期间战斗不吃输入；离开场景时兜底 `paused = false`。
+- `SaveService.save_to_slot(slot, snapshot)`：选人页之外也能指定槽位保存；写失败回滚内存槽位；
+  直接进战斗（没经过选人页）时由战场补 level_id / map_path / 队伍。
+
+**真机验证（真实键鼠事件）**：
+1. 战场里发真实 `Escape` → 菜单出现、`paused=true`、菜单项 7 个（返回游戏/保存/新的游戏/设置/图鉴/帮助/退出）；
+2. 真实鼠标点「保存」→ 槽位面板出现（存档 01 tutorial_1、存档 02 wave_1、03-10 空）；
+3. 真实鼠标点「存档 03」→ `slot_3.json` 落盘、含 `battle.chapter = wave_1`、回到菜单并提示「已保存到存档 03」。
+
+**守卫**：`tests/test_pause_menu_save.gd` 12 项（ESC 开关+暂停/菜单项集合/10 个槽位/写进 2 号槽/含章节/提示语）。
+全量 SUITES=178 / TOTAL=6427 / FAILSUITES=0。

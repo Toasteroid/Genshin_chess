@@ -2,6 +2,8 @@ class_name BattleScene
 extends Node2D
 
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
+const PauseMenuClass = preload("res://scripts/ui/battle/pause_menu.gd")
+const SaveSlotPickerClass = preload("res://scripts/ui/battle/save_slot_picker.gd")
 const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
@@ -81,6 +83,9 @@ static var retry_chapter: String = ""
 static var retry_level: String = ""
 ## 本章开始时的快照（供失败重试）
 var _chapter_snapshot: Dictionary = {}
+## 关卡内 ESC 菜单（等同主页菜单 + 保存）与保存槽位选择
+var _pause_menu = null
+var _slot_picker = null
 ## 自动存档节拍（每 180 帧落一次盘）
 var _autosave_tick: int = 0
 ## 胜利只清一次存档快照
@@ -499,6 +504,21 @@ func _ready() -> void:
 
 ## 输入路由在 battle_intents.gd（它本来就叫「意图层」）。
 func _unhandled_input(event: InputEvent) -> void:
+	# ESC：关卡内菜单（等同主页菜单 + 保存）。放在最前面，对话/演出期间也能呼出。
+	_ensure_pause_menu()
+	if event.is_action_pressed("ui_cancel"):
+		if is_save_picker_open():
+			close_save_picker()
+		elif is_paused_menu_open():
+			resume_from_pause()
+		else:
+			open_pause_menu()
+		get_viewport().set_input_as_handled()
+		return
+	# 暂停菜单打开期间，战斗不接受任何输入（菜单自己处理鼠标）
+	if is_paused_menu_open() or is_save_picker_open():
+		get_viewport().set_input_as_handled()
+		return
 	# 剧本对话进行中：先吃掉输入（推进/跳过由 StoryView 处理），不让玩家点棋盘
 	if story_host != null and story_host.blocks_input():
 		# 对话期间左键一律推进对话；右键拖动/滚轮仍交给相机
@@ -1141,6 +1161,127 @@ func _sync_gone_units() -> void: unit_views.sync_gone(scenario)
 func _sync_unit_positions() -> void: await unit_views.sync_positions()
 
 
+## 关卡内 ESC 菜单：懒创建（测试场景也要有，所以不塞进某个特定构建函数）
+func _ensure_pause_menu() -> void:
+	var pause_layer: CanvasLayer = get_node_or_null("PauseLayer") as CanvasLayer
+	if pause_layer == null:
+		pause_layer = CanvasLayer.new()
+		pause_layer.name = "PauseLayer"
+		pause_layer.layer = 60   # HUD 在更低层，菜单必须压在最上面
+		add_child(pause_layer)
+	if _pause_menu == null or not is_instance_valid(_pause_menu):
+		_pause_menu = PauseMenuClass.new()
+		_pause_menu.name = "PauseMenu"
+		pause_layer.add_child(_pause_menu)
+		_pause_menu.resume_requested.connect(resume_from_pause)
+		_pause_menu.save_requested.connect(open_save_picker)
+		_pause_menu.action_requested.connect(_on_pause_action)
+	if _slot_picker == null or not is_instance_valid(_slot_picker):
+		_slot_picker = SaveSlotPickerClass.new()
+		_slot_picker.name = "SaveSlotPicker"
+		pause_layer.add_child(_slot_picker)
+		_slot_picker.slot_chosen.connect(_on_save_slot_chosen)
+		_slot_picker.cancelled.connect(close_save_picker)
+
+
+func is_paused_menu_open() -> bool:
+	return _pause_menu != null and _pause_menu.visible
+
+
+func is_save_picker_open() -> bool:
+	return _slot_picker != null and _slot_picker.visible
+
+
+## 打开 ESC 菜单（暂停整棵树）
+func open_pause_menu() -> void:
+	_ensure_pause_menu()
+	_pause_menu.visible = true
+	_slot_picker.visible = false
+	get_tree().paused = true
+
+
+## 关闭菜单，回到战斗
+func resume_from_pause() -> void:
+	if _slot_picker != null and _slot_picker.visible:
+		_slot_picker.visible = false
+	if _pause_menu != null:
+		_pause_menu.visible = false
+	get_tree().paused = false
+
+
+## 保存：选槽位
+func open_save_picker() -> void:
+	_ensure_pause_menu()
+	var service: Node = _save_service()
+	if service == null:
+		return
+	_slot_picker.open(service.store)
+	_pause_menu.visible = false
+
+
+func close_save_picker() -> void:
+	if _slot_picker != null:
+		_slot_picker.visible = false
+	if _pause_menu != null:
+		_pause_menu.visible = true
+
+
+## 当前局面 -> 存档快照（保存用；没有在战斗就返回空）
+func build_save_snapshot() -> Dictionary:
+	if session == null or scenario == null or grid == null:
+		return {}
+	return BattleSnapshot.capture(scenario, grid, wave_director, wave_spawner,
+		_last_chapter, session)
+
+
+func _on_save_slot_chosen(slot: int) -> void:
+	var service: Node = _save_service()
+	if service == null:
+		Reject.warn("保存", "存档服务未启动", "")
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	if snapshot.is_empty():
+		Reject.warn("保存", "当前不在战斗中，没有可保存的局面", "")
+		return
+	# 存档必须知道「这是哪一关」：直接进战斗（没有经过选人页）时由战场补上
+	if str(service.data.level_id).is_empty():
+		service.data.level_id = level_id
+		service.data.map_path = map_path
+		if (service.data.party as Array).is_empty():
+			for member: Variant in _pending_party:
+				service.data.party.append((member as Dictionary).duplicate(true))
+	var result: Dictionary = service.save_to_slot(slot, snapshot)
+	if bool(result.get("ok", false)):
+		_slot_picker.visible = false
+		_pause_menu.visible = true
+		_pause_menu.show_toast("已保存到存档 %02d" % slot)
+	else:
+		Reject.warn("保存", "写档失败：%s" % str(result.get("reason", "")), "")
+
+
+func _on_pause_action(action_id: String) -> void:
+	match action_id:
+		"new_game":
+			get_tree().paused = false
+			get_tree().change_scene_to_file("res://scenes/ui/level_select.tscn")
+		"settings":
+			get_tree().paused = false
+			get_tree().change_scene_to_file("res://scenes/ui/settings.tscn")
+		"codex":
+			get_tree().paused = false
+			get_tree().change_scene_to_file("res://scenes/ui/codex.tscn")
+		"quit":
+			get_tree().paused = false
+			get_tree().quit()
+		_:
+			Reject.warn("菜单", "关卡内菜单暂不支持该动作：%s" % action_id, "")
+
+
+func _exit_tree() -> void:
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+
+
 func _move_view(unit_id: int) -> void: await unit_views.move_view(unit_id)
 
 
@@ -1323,6 +1464,7 @@ func _process(delta: float) -> void:
 		unit_views.sync_dead_views(scenario)
 	_maybe_apply_winter_wind()
 	_sync_flying_effects()
+	_ensure_pause_menu()
 	_track_chapter_snapshot()
 	_maybe_autosave()
 	_maybe_clear_saved_battle()

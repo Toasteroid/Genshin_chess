@@ -1,0 +1,126 @@
+extends SceneTree
+## 关卡内 ESC 菜单（等同主页菜单 + 保存）：
+##   ① ESC 开关菜单，打开时整棵树暂停、战斗不吃输入；
+##   ② 菜单项 = 返回游戏 / 保存 + 主页菜单项（除了「继续游戏」）；
+##   ③ 点「保存」出槽位选择，选槽位后真的写档（关卡 + 战斗快照）。
+
+const Scene = preload("res://scenes/tests/battle_3v3.tscn")
+const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+
+var _checks: int = 0
+var _failures: int = 0
+var _dir: String = ""
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_dir = "user://saves_esc_%d" % OS.get_process_id()
+	print("=== 关卡内 ESC 菜单 / 保存 ===")
+	# headless 跑 -s 时 autoload 依然存在（只是编译期解析不到标识符），
+	# 所以这里直接用现成的 /root/Save，把它的目录指到测试目录即可。
+	var service = root.get_node_or_null("Save")
+	if service == null:
+		service = SaveServiceClass.new()
+		service.name = "Save"
+		root.add_child(service)
+		await process_frame
+	service.boot(1, _dir)
+
+	var scene = Scene.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	scene.auto_advance = false
+	scene.level_id = "fairy_village_01"
+	root.add_child(scene)
+	await _frames(6)
+	for i: int in 3:
+		scene.story_runner.skip_chapter()
+		await _frames(2)
+	scene._story_battle_start()
+	await _frames(8)
+
+	var menu = scene.get_node_or_null("PauseLayer/PauseMenu")
+	_check("场景里有 ESC 菜单", menu != null and scene.is_paused_menu_open() == false)
+
+	# ① ESC 打开
+	scene.open_pause_menu()
+	await _frames(1)
+	_check("ESC 打开菜单并暂停整棵树", menu.visible and paused)
+	# ② 菜单项
+	var ids: Array = menu.item_ids()
+	_check("菜单项含「返回游戏 / 保存」（%s）" % str(ids),
+		ids.has("resume") and ids.has("save"))
+	_check("菜单项把主页的「继续游戏」换成了「返回游戏」（不含 continue）", not ids.has("continue"))
+	for home_id: String in ["new_game", "settings", "codex", "quit"]:
+		if not ids.has(home_id):
+			_check("菜单项缺主页项 %s" % home_id, false)
+
+	# ESC 关闭
+	scene.resume_from_pause()
+	await _frames(1)
+	_check("再按 ESC 关闭并恢复", not menu.visible and not paused)
+
+	# ③ 保存：打开槽位选择 -> 选 2 号槽
+	scene.open_pause_menu()
+	scene.open_save_picker()
+	await _frames(1)
+	var picker = scene.get_node_or_null("PauseLayer/SaveSlotPicker")
+	_check("保存后有槽位选择（%d 个槽）" % picker.slot_count(), picker != null and picker.slot_count() == 10)
+	var slot2: Button = picker.slot_button(2)
+	_check("2 号槽按钮存在且可点（%s）" % (slot2.text if slot2 != null else "null"),
+		slot2 != null and not slot2.disabled and slot2.text.contains("存档 02"))
+	slot2.pressed.emit()
+	await _frames(2)
+	var store = SaveStoreClass.new()
+	store.dir = _dir
+	_check("槽位文件真的写出来了（%s）" % store.path_of(2),
+		FileAccess.file_exists(store.path_of(2)))
+	_check("服务当前槽位 = 2（%d）" % int(service.slot), int(service.slot) == 2)
+	var rows: Array[Dictionary] = store.list_slots()
+	var slots: Array = []
+	for row: Dictionary in rows:
+		slots.append(int(row.get("slot", 0)))
+	_check("写进了 2 号槽（现有 %s）" % str(slots), slots.has(2))
+	var saved_chapter: String = ""
+	for row2: Dictionary in rows:
+		if int(row2.get("slot", 0)) == 2:
+			saved_chapter = str(row2.get("chapter", ""))
+	_check("槽位里带战斗章节（%s）" % saved_chapter, not saved_chapter.is_empty())
+	_check("保存后回到菜单并给出提示（%s）" % menu.toast_text(),
+		menu.visible and menu.toast_text().contains("存档"))
+
+	scene.resume_from_pause()
+	scene.queue_free()
+	await _frames(1)
+	# 清测试存档目录
+	var folder: DirAccess = DirAccess.open(_dir)
+	if folder != null:
+		folder.list_dir_begin()
+		var n: String = folder.get_next()
+		while n != "":
+			if not folder.current_is_dir():
+				DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s" % [_dir, n]))
+			n = folder.get_next()
+		folder.list_dir_end()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_dir))
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   %s" % label)
+	else:
+		_failures += 1
+		print("  FAIL %s" % label)
