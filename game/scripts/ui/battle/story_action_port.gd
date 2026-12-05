@@ -130,6 +130,15 @@ func refill_ammo(unit_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## 演出输入锁：只发信号，实际开关由场景（BattleScene.set_input_locked）执行。
+signal input_lock_changed(locked: bool)
+
+
+func set_input_lock(locked: bool) -> Dictionary:
+	input_lock_changed.emit(locked)
+	return {"ok": true, "reason": ""}
+
+
 ## 通用带领：只发请求，实际沿路径走位由场景的 StoryEscortController 执行。
 func lead_unit(unit_id: int, target: Vector2i, follower_id: int, max_gap: int = 4) -> Dictionary:
 	lead_requested.emit(unit_id, target, follower_id, maxi(1, max_gap))
@@ -146,8 +155,27 @@ func show_beacon(cell: Vector2i, on: bool = true) -> Dictionary:
 func focus_cell(cell: Vector2i) -> Dictionary:
 	if camera == null:
 		return {"ok": false, "reason": "没有相机控制器"}
+	camera.stop_follow()
 	camera.focus_on(cell)
 	return {"ok": true, "reason": ""}
+
+
+## 镜头：跟随某个单位（演出用）。provider 每帧返回它的格子。
+func follow_unit(unit_id: int) -> Dictionary:
+	if camera == null:
+		return {"ok": false, "reason": "没有相机控制器"}
+	if grid == null or scenario == null:
+		return {"ok": false, "reason": "scenario/grid 为空"}
+	if scenario.unit_by_id(unit_id) == null:
+		return {"ok": false, "reason": "单位不存在：u%d" % unit_id}
+	camera.follow_unit(func() -> Vector2i: return grid.get_cell_of(unit_id))
+	return {"ok": true, "reason": ""}
+
+
+## 镜头：停止跟随（恢复静止镜头）
+func stop_follow() -> void:
+	if camera != null:
+		camera.stop_follow()
 
 
 ## 镜头：锁定一组格（取包围盒中心）——第三波精英演出用

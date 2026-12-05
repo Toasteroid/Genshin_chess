@@ -46,6 +46,9 @@ signal battle_flow_started
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 ## 测试/演示：玩家侧也使用同一套 AI（不是另写假玩家 AI）。
 @export var ai_controls_player: bool = false
+## 演出输入锁（用户口径 2026-12-05）：演出期间玩家只能看着，不能操作。
+## 只挡「玩家的操作入口」；AI/剧本自己推进不受影响。
+var input_locked: bool = false
 ## 敌人意图预览用的威胁图缓存（按回合）
 var _intent_danger: AiDangerMap = null
 var _intent_danger_round: int = -1
@@ -426,6 +429,8 @@ func _ready() -> void:
 	intents.on_shot_fired = Callable(self, "_on_shot_fired")
 	intents.on_aim_armed = Callable(self, "_on_aim_armed")
 	intents.on_moved = Callable(self, "_on_moved")
+	if story_host != null and story_host.port != null:
+		story_host.port.input_lock_changed.connect(set_input_locked)
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
@@ -674,6 +679,31 @@ func _on_story_scene_change(path: String) -> void:
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
 ## 场景保留同名入口 —— 输入分发与场景级测试都走这里，行为与拆分前一致。
+## 演出开关：上锁时清掉选中/范围、收起技能栏，并给出可见提示（禁止静默失败）。
+func set_input_locked(value: bool) -> void:
+	if input_locked == value:
+		return
+	input_locked = value
+	if hud.skill_bar != null:
+		hud.skill_bar.visible = not value
+	if value:
+		selection.clear()
+		move_range = null
+		if board_view != null:
+			# 清掉棋盘上的所有玩家侧提示（范围/瞄准/技能方向都在 clear_all 里）
+			board_view.clear_all()
+		hud.set_hud("演出中：现在只能看着")
+	else:
+		# 解锁后必须把「轮到你了」的状态还回去：选中 + 行棋范围 + 技能栏
+		# （只把布尔翻回来是不够的 —— 清掉的选中不会自己回来，玩家会发现点不动）
+		var actor: UnitState = session.current_unit() if session != null else null
+		if actor != null and actor.side == UnitState.Side.PLAYER and not session.is_over():
+			_begin_player_turn(actor)
+		else:
+			_refresh_skill_bar(actor)
+		hud.set_hud("轮到你了")
+
+
 func _on_click(cell: Vector2i) -> void: intents.on_click(cell)
 
 

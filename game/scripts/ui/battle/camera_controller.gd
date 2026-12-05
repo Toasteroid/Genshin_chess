@@ -54,6 +54,13 @@ func map_rect() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2(size.x * CELL_SIZE, size.y * CELL_SIZE))
 
 
+## 演出跟随的平滑速度（越大越紧跟）
+const FOLLOW_SPEED: float = 6.0
+
+## 演出跟随提供者：Callable() -> Vector2i
+var _follow: Callable = Callable()
+
+
 func set_zoom(value: float) -> void:
 	if camera == null:
 		return
@@ -80,6 +87,32 @@ func pan_by(delta: Vector2) -> void:
 	if camera == null:
 		return
 	camera.global_position += delta
+	_clamp_position()
+
+
+## 跟随某个单位（演出用）：每帧把镜头平滑推向它所在格的格子中心。
+## provider 是 Callable() -> Vector2i（返回单位当前格）；镜头被夹在棋盘内，不会越界。
+func follow_unit(provider: Callable) -> void:
+	_follow = provider
+
+
+## 停止跟随（回到「只受玩家/聚焦控制」的状态）。
+func stop_follow() -> void:
+	_follow = Callable()
+
+
+func is_following() -> bool:
+	return _follow.is_valid()
+
+
+func _process(delta: float) -> void:
+	if not _follow.is_valid() or camera == null:
+		return
+	var cell: Vector2i = _follow.call() as Vector2i
+	var target: Vector2 = Vector2(cell.x * CELL_SIZE + CELL_SIZE * 0.5,
+		cell.y * CELL_SIZE + CELL_SIZE * 0.5)
+	var weight: float = clampf(delta * FOLLOW_SPEED, 0.0, 1.0)
+	camera.global_position = camera.global_position.lerp(target, weight)
 	_clamp_position()
 
 

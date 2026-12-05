@@ -65,7 +65,22 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 
 ## 场景输入统一入口：悬停高亮 / 右键或 Esc 结束回合 / 左键点击。
 ## 屏幕坐标 → 世界坐标的换算是纯表现层的事，所以 camera 从外面传进来。
+## 演出输入锁（用户口径 2026-12-05）：演出期间玩家只能看着。
+## 统一在这里拦所有玩家操作入口，被拦下必须留痕（AGENTS §11 禁止静默失败）。
+func _locked(scope: String) -> bool:
+	if host == null or not host.input_locked:
+		return false
+	Reject.warn(scope, "演出中不能操作", "")
+	return true
+
+
 func on_input(event: InputEvent, camera: Camera2D) -> void:
+	# 演出输入锁：玩家的键鼠输入一律不生效（AI/剧本推进不经过这里）
+	if host != null and host.input_locked:
+		if event is InputEventKey and (event as InputEventKey).pressed \
+				and not (event as InputEventKey).echo:
+			Reject.warn("按键", "演出中不能操作", str((event as InputEventKey).keycode))
+		return
 	if session == null:
 		return
 	# 战斗结束后冻结输入：否则点一下就会把「战斗结束：defeat」这句 HUD 文案覆盖掉，
@@ -114,6 +129,8 @@ func _interactable_at(cell: Vector2i) -> String:
 
 ## secondary=true（Shift+点击）= 用副武器开火（1 AP，不结束回合）
 func on_click(cell: Vector2i, secondary: bool = false) -> void:
+	if _locked("点击"):
+		return
 	if session == null or session.is_over():
 		return   # 战斗已结束：不再接受选中/移动/开火（同上，避免覆盖结果文案）
 	var result: ClickRouter.Result = ClickRouter.decide(
@@ -264,6 +281,8 @@ func reset_clicked_actor() -> void:
 
 
 func request_end_turn() -> void:
+	if _locked("结束回合"):
+		return
 	target_intents.armed_slot = ""
 	target_intents.clear_target_aim()
 	target_intents.clear_weapon_range()
@@ -291,6 +310,8 @@ func request_end_turn() -> void:
 # ---------------------------------------------------------------- 技能栏分发（UI-08）
 
 func on_skill_pressed(id: StringName) -> void:
+	if _locked("技能"):
+		return
 	if session == null or session.is_over():
 		Reject.warn("技能:%s" % str(id), "战斗已结束或会话不存在", "is_over=%s" % str(session != null and session.is_over()))
 		return

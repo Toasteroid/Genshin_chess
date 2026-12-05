@@ -163,6 +163,7 @@ func _build_handlers() -> void:
 		"remove_unit": _act_remove_unit,
 		"camera": _act_camera,
 		"beacon": _act_beacon,
+		"input_lock": _act_input_lock,
 		"refill_ammo": _act_refill_ammo,
 		"enemies_leave": _act_enemies_leave,
 		"remove_targets": _act_remove_targets,
@@ -270,6 +271,15 @@ func _act_camera(action: Dictionary) -> void:
 		_fail_action("camera", "没有执行端口")
 		return
 	var mode: String = str(action.get("mode", "focus"))
+	if mode == "follow":
+		# 演出：镜头跟随某个单位（每帧平滑推向它所在格）
+		var result_follow: Dictionary = port.follow_unit(int(action.get("unit", -1)))
+		if not bool(result_follow["ok"]):
+			_fail_action("camera", str(result_follow["reason"]))
+		return
+	if mode == "stop":
+		port.stop_follow()
+		return
 	if mode != "focus":
 		_fail_action("camera", "暂不支持的镜头模式：%s" % mode)
 		return
@@ -294,6 +304,15 @@ func _act_beacon(action: Dictionary) -> void:
 		return
 	var on: bool = bool(action.get("on", true))
 	port.show_beacon(_cell_of(action.get("cell", [])), on)
+
+
+## 演出输入锁：演出期间玩家只能看着（用户 2026-12-05）。
+## on=true 上锁、on=false 解锁（解锁会把「轮到你了」的选中与技能栏还回去）。
+func _act_input_lock(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("input_lock", "没有执行端口")
+		return
+	port.set_input_lock(bool(action.get("on", true)))
 
 
 func _act_enemies_leave(_action: Dictionary) -> void:
