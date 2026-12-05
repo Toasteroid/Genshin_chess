@@ -101,6 +101,8 @@ func retry_chapter() -> void:
 const WORLD_OPS: Array[String] = [
 	"spawn_unit", "remove_unit", "remove_targets", "enemies_leave",
 	"battle_start", "refill_ammo",
+	# 流程动作：跳过本章也不能把"进入下一阶段"吞掉（例如最后一章的尾声切换）
+	"scene_change",
 ]
 
 
@@ -116,7 +118,10 @@ func skip_chapter() -> void:
 		for raw_step: Variant in steps:
 			var step: Dictionary = raw_step as Dictionary
 			if WORLD_OPS.has(str(step.get("op", ""))):
-				action_requested.emit(step)
+				# 补跑是"尽力而为"：例如本章的 enemies_leave 在场上已经没敌人时不算失败
+				var replay: Dictionary = step.duplicate(true)
+				replay["world_skip"] = true
+				action_requested.emit(replay)
 		# ② 本章在等的「前一波已清空」也要补上：
 		#    否则下一波（trigger=wave_cleared）永远不会刷 —— 跳过战斗章节的死结。
 		for raw_step: Variant in steps:

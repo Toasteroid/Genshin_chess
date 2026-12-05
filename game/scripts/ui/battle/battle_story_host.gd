@@ -239,7 +239,7 @@ func _act_spawn_unit(action: Dictionary) -> void:
 	var cell: Vector2i = _cell_of(raw_cell)
 	var result: Dictionary = port.spawn_unit(entry, cell)
 	if not bool(result["ok"]):
-		_fail_action("spawn_unit", str(result["reason"]))
+		_fail_or_warn(action, "spawn_unit", str(result["reason"]))
 		return
 	_say("[剧本] 单位入场：u%d" % int(result["unit_id"]))
 
@@ -270,7 +270,7 @@ func _act_remove_unit(action: Dictionary) -> void:
 		return
 	var result: Dictionary = port.remove_unit(int(action.get("unit", -1)))
 	if not bool(result["ok"]):
-		_fail_action("remove_unit", str(result["reason"]))
+		_fail_or_warn(action, "remove_unit", str(result["reason"]))
 
 
 func _act_camera(action: Dictionary) -> void:
@@ -302,7 +302,7 @@ func _act_refill_ammo(action: Dictionary) -> void:
 		return
 	var result: Dictionary = port.refill_ammo(int(action.get("unit", 1)))
 	if not bool(result["ok"]):
-		_fail_action("refill_ammo", str(result["reason"]))
+		_fail_or_warn(action, "refill_ammo", str(result["reason"]))
 
 
 func _act_beacon(action: Dictionary) -> void:
@@ -349,13 +349,13 @@ func _act_input_lock(action: Dictionary) -> void:
 	port.set_input_lock(bool(action.get("on", true)))
 
 
-func _act_enemies_leave(_action: Dictionary) -> void:
+func _act_enemies_leave(action: Dictionary) -> void:
 	if port == null:
 		_fail_action("enemies_leave", "没有执行端口")
 		return
 	var result: Dictionary = port.remove_enemies()
 	if not bool(result["ok"]):
-		_fail_action("enemies_leave", str(result["reason"]))
+		_fail_or_warn(action, "enemies_leave", str(result["reason"]))
 
 
 func _act_scene_change(action: Dictionary) -> void:
@@ -370,6 +370,16 @@ func _act_scene_change(action: Dictionary) -> void:
 func _act_bgm(action: Dictionary) -> void:
 	# 项目暂无音频总线：显式拒绝并告诉玩家/开发者，不静默（AGENTS §11）
 	_fail_action("bgm", "项目暂无音频总线，暂不支持 bgm：%s" % str(action.get("path", "")))
+
+
+## 世界副作用补跑（SKIP）时的失败出口：warning 而不是 error。
+## 为什么要区分：补跑是"尽力而为"，本章的动作在场上已经没有作用对象（例如没敌人可撤场）
+## 属于正常情况，不该在控制台刷红；但仍然必须留痕（AGENTS §11 禁止静默）。
+func _fail_or_warn(action: Dictionary, op: String, reason: String) -> void:
+	if bool(action.get("world_skip", false)):
+		push_warning("BattleStoryHost: 跳过章节补跑 %s 未生效：%s" % [op, reason])
+		return
+	_fail_action(op, reason)
 
 
 func _fail_action(op: String, reason: String) -> void:

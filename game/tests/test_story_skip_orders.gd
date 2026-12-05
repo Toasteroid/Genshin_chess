@@ -38,6 +38,7 @@ func _run() -> void:
 	await _plan("跳过第一波", 4, "wave_2", 0, true)
 	# 跳到底：只剩最后一章
 	await _plan("跳过到第三波", 5, "wave_3", 0, true)
+	await _plan("跳过全部章节", 6, "wave_3", 0, true)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -80,6 +81,16 @@ func _plan(label: String, skip_count: int, expect_chapter: String, expect_target
 		_check("[%s] 被跳过的第一波已算清空" % label, scene.wave_director.cleared.has(1))
 		_check("[%s] 第二波照常刷出（%s）" % [label, str(scene.wave_director.spawned)],
 			scene.wave_director.spawned.has(2))
+	# 跳过的章节里如果已经 spawn 过友军，补跑不能造出第二个
+	var visage_count: int = 0
+	for unit: UnitState in scene.scenario.units:
+		if unit.config_id == "visage" and not unit.is_gone():
+			visage_count += 1
+	_check("[%s] 友军没有重复入场（visage=%d）" % [label, visage_count], visage_count <= 1)
+	# 跳过最后一章也不能把"进尾声"吞掉
+	if skip_count >= 6:
+		_check("[%s] 跳过最后一章仍请求切到尾声（%s）" % [label, scene.last_story_scene_change],
+			scene.last_story_scene_change == "res://scenes/battle/house.tscn")
 	# 剧本必须还活着（没被跳过卡死）
 	_check("[%s] 剧本仍在推进（%s）" % [label, scene.story_runner.current_chapter()],
 		scene.story_runner.current_chapter() != "")
