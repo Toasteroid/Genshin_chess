@@ -313,3 +313,19 @@
 章节/剧本怎么变都不需要动 runner；要改策略只改这张表。
 
 守卫：`tests/test_story_skip_planner.gd`（33 项：全覆盖、策略方向、顺序与标记、wait 推导、摘要、真实章节）。
+
+## 二十三、第三波演出的三条硬约束（2026-12-05 真机报障复盘）
+
+用户报障：跳过到第三波后，抱人/撤退动画有，「心控特效 + 命令自杀」看不见。
+
+1. **死亡→尸体必须在演出里同步**：`cinematic_cast` 走 `driver.kick_and_wait()`，
+   而 `_sync_corpses()` 只发生在 `advance()` 的下一轮；演出没有下一轮 → 死了也没尸体。
+   修法：演出结算后显式 `session.sync_deaths()`。守卫：结局测试断言「多出 3 具尸体」。
+2. **离场 = 不活跃**：`is_active()` 原先不看 `_left_battle`，导致 `targets:"*"` 把跳过波次
+   撤场的 13 个敌人也算进心控目标（16 个）。修法：`is_active()` 追加 `not _left_battle`。
+   守卫：`test_hediff_and_unit` 的离场断言；真机日志 targets 16 → 3。
+3. **特效要打在被施法者身上**：只播在施法者格子上，而这段演出镜头锁在纵火者处（施法者镜头外）。
+   修法：演出原语 `cast` 增加 `effect_on = caster | targets | both`（公用能力），
+   妖精村用 both；`play_skill_effect` 记 `presentation_log`。守卫：结局测试断言目标处 3 处特效。
+
+**正常战斗路径同样成立**（真机实测：carry/run/vodya 三个标志全真、纵火者 3 具尸体、30/36/36/40 到尾声）。
