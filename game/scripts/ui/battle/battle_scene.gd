@@ -566,6 +566,22 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 		story_host.adapter.note_weapon_fired(unit_id, slot)
 
 
+## 敌人意图公示（Into the Breach 式）：每大回合开始时算一次，画在棋盘上。
+## 只读预览：真正的执行仍在敌人回合里由 AiDriver 重新决策（同一世界状态 => 同一结果）。
+func _refresh_enemy_intents() -> void:
+	if board_view == null or scenario == null or session == null or pathfinder == null:
+		return
+	var entries: Array = AiIntentBoard.preview_all(
+		scenario, session, pathfinder, balance, UnitState.Side.ENEMY)
+	board_view.set_intents(entries)
+
+
+## 清掉敌人意图（战斗结束 / 重试 / 回合切换）。
+func _clear_enemy_intents() -> void:
+	if board_view != null:
+		board_view.clear_intents()
+
+
 func _on_moved(unit_id: int, ap_cost: int) -> void:
 	if story_host != null and story_host.adapter != null:
 		story_host.adapter.note_move(unit_id, ap_cost)

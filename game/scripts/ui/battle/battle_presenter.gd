@@ -157,6 +157,8 @@ func play_events() -> void:
 		match event.kind:
 			BattleEvent.Kind.ROUND_START:
 				host._refresh_turn_order_bar()
+				# 新回合：把敌人的意图公示出来（玩家先看到再看它执行）
+				host._refresh_enemy_intents()
 				if hud.turn_banner != null:
 					hud.turn_banner.show_round(int(round(event.amount)))
 			BattleEvent.Kind.TURN_START:
