@@ -51,6 +51,8 @@ signal battle_flow_started
 var input_locked: bool = false
 ## 敌人意图预览用的威胁图缓存（按回合）
 var _intent_danger: AiDangerMap = null
+## 正在跑的演出（章节重试/跳过时要取消它，并把输入锁与撤退区域收回来）
+var _running_cinematic: CinematicRunner = null
 var _intent_danger_round: int = -1
 
 var terrain: TileMapLayer = null
@@ -433,6 +435,7 @@ func _ready() -> void:
 		story_host.port.input_lock_changed.connect(set_input_locked)
 		story_host.port.cinematic_requested.connect(_run_cinematic)
 		story_host.adapter.region_query = Callable(self, "any_unit_on_cells")
+		story_host.on_chapter_abort = Callable(self, "abort_cinematic")
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
@@ -835,7 +838,20 @@ func _run_cinematic(sequence_id: String, steps: Array) -> void:
 	var runner: CinematicRunner = CinematicRunner.new()
 	runner.setup(self, grid, scenario, _unit_views, pathfinder, story_host.port,
 		story_host.adapter, Callable(unit_views, "sync_positions"))
+	_running_cinematic = runner
 	await runner.run(sequence_id, steps)
+	if _running_cinematic == runner:
+		_running_cinematic = null
+
+
+## 章节被跳过/重试：取消演出、解锁输入、收起撤退区域。
+## 不做这三件事的话，玩家会卡在「演出中不能操作」——比演出没播完严重得多。
+func abort_cinematic() -> void:
+	if _running_cinematic != null:
+		_running_cinematic.cancel()
+		_running_cinematic = null
+	set_input_locked(false)
+	show_exit_region([] as Array[Vector2i], false)
 
 
 ## 演出开关：上锁时清掉选中/范围、收起技能栏，并给出可见提示（禁止静默失败）。

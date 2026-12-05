@@ -34,6 +34,12 @@ var _port: RefCounted = null
 var _adapter: RefCounted = null
 
 var last_error: String = ""
+## 被取消（剧本跳过/重试本章）：每一步之前检查，尽快收手，不再写完成标志
+var cancelled: bool = false
+
+
+func cancel() -> void:
+	cancelled = true
 
 
 func setup(scene: Node, grid: GridState, scenario: BattleScenario, views: Dictionary,
@@ -53,6 +59,9 @@ func setup(scene: Node, grid: GridState, scenario: BattleScenario, views: Dictio
 func run(sequence_id: String, steps: Array) -> bool:
 	last_error = ""
 	for raw: Variant in steps:
+		if cancelled:
+			push_warning("CinematicRunner: 演出被取消（%s）" % sequence_id)
+			return false
 		var step: Dictionary = raw as Dictionary
 		var ok: bool = await _run_step(step)
 		if not ok:

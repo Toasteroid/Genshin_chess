@@ -19,6 +19,8 @@ var grid: GridState = null
 var port: StoryActionPort = null
 ## 剧本要求「战斗流程开始」（号角 / 第一波入场）：场景注入，剧本逻辑不碰波次系统
 var on_battle_start: Callable = Callable()
+## 章节被跳过/重试时的清理入口（场景注入：取消演出、解锁输入、清撤退区域）
+var on_chapter_abort: Callable = Callable()
 
 var _handlers: Dictionary = {}
 
@@ -214,6 +216,9 @@ func _act_background(action: Dictionary) -> void:
 
 func _act_chapter_restart(_action: Dictionary) -> void:
 	view.hide_all()
+	# 章节被跳过/重试：把演出收干净（取消 + 解锁 + 清撤退区域）
+	if on_chapter_abort.is_valid():
+		on_chapter_abort.call()
 
 
 func _act_battle_start(_action: Dictionary) -> void:
