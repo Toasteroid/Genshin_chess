@@ -26,7 +26,8 @@ const HP_BAR_WIDTH: float = 44.0
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
-const SHIELD_COLOR: Color = Color(0.94, 0.96, 1.0)
+## 护盾段：银白色（用户口径「护盾白色/银色」），和绿色血条、暗色空槽都能分开
+const SHIELD_COLOR: Color = Color(0.90, 0.92, 0.97)
 const ARMOR_FILL: Color = Color(0.74, 0.78, 0.86)
 const ARMOR_LINE: Color = Color(0.28, 0.31, 0.38)
 const HP_SHINE_SPEED: float = 0.55
