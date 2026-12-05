@@ -75,6 +75,22 @@ func _draw() -> void:
 			draw_arc(to, IntentStyle.OUTER_RADIUS, 0.0, TAU, 30, color, IntentStyle.WIDTH)
 			draw_arc(to, IntentStyle.INNER_RADIUS, 0.0, TAU, 22,
 				IntentStyle.soft_color_of(ap_index), 1.5)
+			_draw_step_label(to, str(step.get("label", "")), color)
+
+
+## 意图环下面的一行小字：监视/待机/换弹/攻击…（用户口径：只有一个圈等于没说清楚）
+func _draw_step_label(center: Vector2, label: String, color: Color) -> void:
+	if label.is_empty():
+		return
+	var font: Font = ThemeDB.fallback_font
+	if font == null:
+		return
+	var size: int = 9
+	var text_size: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size)
+	var pos: Vector2 = center + Vector2(-text_size.x * 0.5, IntentStyle.OUTER_RADIUS + 11.0)
+	draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, 3,
+		Color(0.04, 0.05, 0.08, 0.9))
+	draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, color)
 
 
 ## 移动沿**实际经过的格子**逐段画虚线；开火画两条平行虚线。

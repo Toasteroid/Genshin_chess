@@ -57,7 +57,10 @@ static func project(actor: UnitState, actor_cell: Vector2i, decision: AiDecision
 	}
 	match decision.kind:
 		AiDecision.Kind.END_TURN:
-			return {}
+			# 待机也要公示：否则「少数敌人完全没有意图」看起来像 UI 坏了
+			# （用户 2026-12-05 报障：只看到脚底一个圈，没有线）
+			out["label"] = "待机"
+			out["target_cell"] = actor_cell
 		AiDecision.Kind.ATTACK, AiDecision.Kind.COMBO:
 			var target_cell: Vector2i = grid.get_cell_of(decision.target_unit_id) \
 				if grid != null else Vector2i(-1, -1)

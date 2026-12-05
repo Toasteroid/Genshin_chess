@@ -168,6 +168,10 @@ func play_events() -> void:
 					hud.turn_banner.show_turn(scenario.name_of(event.unit_id), started.side)
 				if started != null:
 					host._focus_camera_on_turn(started)
+					# 轮到自己时按当前局面重算意图：公示的计划必须和它**即将做**的事一致
+					# （回合开始时算的计划会因为别人移动/死亡而过期，用户 2026-12-05：显示的意图和实际不符）
+					if started.side == UnitState.Side.ENEMY:
+						host._update_enemy_intent(started.unit_id)
 			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
 				host._refresh_turn_order_bar()
 				# 敌人回合结束：它的意图立刻清掉（用户口径：行动后立刻清，不等下回合）
@@ -178,7 +182,10 @@ func play_events() -> void:
 				# 玩家刚行动完：只重算「目标已经失效」的那几个敌人。
 				var actor_after: UnitState = scenario.unit_by_id(event.unit_id)
 				if actor_after != null and actor_after.side == UnitState.Side.ENEMY:
-					host._update_enemy_intent(event.unit_id)
+					# AP 用完就不重算：保留它「刚做过的那一手」直到回合结束，
+					# 否则会先闪一下再消失（用户 2026-12-05：意图一闪而过然后不见了）
+					if actor_after.get_ap() > 0:
+						host._update_enemy_intent(event.unit_id)
 				elif actor_after != null and actor_after.side == UnitState.Side.PLAYER:
 					host._refresh_stale_enemy_intents()
 			BattleEvent.Kind.MOVED:

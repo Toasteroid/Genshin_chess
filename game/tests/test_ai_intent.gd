@@ -5,7 +5,7 @@ extends SceneTree
 ## 覆盖：
 ##   1. 意图是**纯预览**：调用前后棋盘/单位/会话状态完全不变
 ##   2. 公示 == 实际执行（同一世界状态下，预览的攻击目标就是 AiDriver 真正提交的目标）
-##   3. 近战远程都投影对（ATTACK 投到目标格、MOVE 投到落点、END_TURN 不产生意图）
+##   3. 近战远程都投影对（ATTACK 投到目标格、MOVE 投到落点、END_TURN 投影成「待机」环）
 ##   4. 目标死了意图就更新（不会公示一个已经打不到的目标）
 ##   5. 确定性：连续两次预览一致
 
@@ -131,10 +131,12 @@ func _test_projection_shapes() -> void:
 	move.path = [Vector2i(4, 4)]
 	var projected_move: Dictionary = AiIntentBoard.project(enemy, cell, move, grid)
 	_check("MOVE 投影到落点", projected_move.get("target_cell") == Vector2i(4, 4))
-	# END_TURN：不产生意图
+	# END_TURN：投影成「待机」环（用户 2026-12-05：少数敌人完全没有意图，看起来像 UI 坏了）
 	var done: Dictionary = AiIntentBoard.project(enemy, cell,
 		AiDecision.make(AiDecision.Kind.END_TURN, "t"), grid)
-	_check("END_TURN 不产生意图（空）", done.is_empty())
+	_check("END_TURN 投影成待机环（落点=自己那格）", not done.is_empty()
+		and done.get("target_cell") == cell
+		and str(done.get("label", "")) == "待机")
 	# 标签可读
 	_check("意图有中文标签（%s）" % str(projected_attack.get("label")),
 		str(projected_attack.get("label")) == "攻击")

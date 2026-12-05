@@ -156,6 +156,7 @@ var move_seconds: float = 0.22
 ## 表现步骤日志（诊断/测试用）：["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]
 var presentation_log: Array[String] = []
 var _intent_check_tick: int = 0
+var _intent_ensure_tick: int = 0
 ## 正在等结算的敌方目标（用于「打空补 MISS」）
 var _pending_enemy_target: int = -1
 var _pending_enemy_hit: bool = false
@@ -594,6 +595,30 @@ func _refresh_enemy_intents() -> void:
 		board_view.intents().set_intent(int(unit_id), entries[unit_id] as Array)
 
 
+## 意图补全自愈：**每个能行动的敌人都必须有意图**。
+## 为什么需要：意图是在几个不同事件里增量维护的（回合开始 / 轮到自己 / 行动完 / 走位落格），
+## 任何一条路径漏掉（例如轮到自己时 current_unit 还没切过来、或走位中途被锚点对账清掉），
+## 这个敌人就再也没有意图了 —— 真机表现就是「少数敌人不显示意图」。
+## 代价很小（现在一次预览约 4ms，且只补缺失的那些），每 0.5 秒补一次。
+func _ensure_enemy_intents() -> void:
+	if board_view == null or scenario == null or session == null or pathfinder == null:
+		return
+	var current: UnitState = session.current_unit()
+	var current_id: int = current.unit_id if current != null else -1
+	for unit: UnitState in scenario.units:
+		if not unit.is_active() or unit.side != UnitState.Side.ENEMY:
+			continue
+		if not board_view.intents().intent_of(unit.unit_id).is_empty():
+			continue
+		# 当前行动者 AP 用完 = 这一回合做完了，不必再补
+		if unit.unit_id == current_id and unit.get_ap() <= 0:
+			continue
+		var steps: Array = AiIntentBoard.preview_steps(
+			unit, scenario, session, pathfinder, balance, null, 2)
+		if not steps.is_empty():
+			board_view.intents().set_intent(unit.unit_id, steps)
+
+
 ## 意图锚点自愈：屏幕上任何一条意图虚线都必须从**它现在所在的格子**出发。
 ## 为什么需要（2026-12-05 真机）：AI 的 MOVED 事件是在【入队时】就发出来的，
 ## 真正落格要等 driver 执行 MoveAction；两者之间会被处理一次，于是会出现
@@ -622,9 +647,12 @@ func _update_enemy_intent(unit_id: int) -> void:
 		return
 	var unit: UnitState = scenario.unit_by_id(unit_id)
 	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY \
-			or unit.get_ap() <= 0 \
 			or (session.current_unit() != null and session.current_unit().unit_id != unit_id):
 		board_view.intents().clear_intent(unit_id)
+		return
+	# AP 用完不是「清空意图」的理由：它这一手做过的事要一直显示到回合结束
+	# （用户 2026-12-05：意图会一闪而过然后消失）
+	if unit.get_ap() <= 0:
 		return
 	var steps: Array = AiIntentBoard.preview_steps(
 		unit, scenario, session, pathfinder, balance, _intent_danger_map(), 2)
@@ -1262,6 +1290,9 @@ func _process(delta: float) -> void:
 	# 每帧对账（13 个单位的两次整数比较，成本可忽略）：走位一开始那一条计划当帧就消失，
 	# 不会出现「虚线落在小人后面」的中间帧。
 	_prune_misplaced_intents()
+	_intent_ensure_tick += 1
+	if _intent_ensure_tick % 30 == 0:
+		_ensure_enemy_intents()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示
