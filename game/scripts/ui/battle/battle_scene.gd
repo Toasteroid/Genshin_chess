@@ -436,6 +436,7 @@ func _ready() -> void:
 		story_host.port.cinematic_requested.connect(_run_cinematic)
 		story_host.adapter.region_query = Callable(self, "any_unit_on_cells")
 		story_host.on_chapter_abort = Callable(self, "abort_cinematic")
+		story_host.port.wave_force_clear_requested.connect(_on_story_wave_force_clear)
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
@@ -830,6 +831,20 @@ func any_unit_on_cells(unit_ids: Array, cells: Array) -> bool:
 		if region.has(grid.get_cell_of(int(unit_id))):
 			return true
 	return false
+
+
+## 剧本跳过某波：把该波还活着的敌人撤场（不留尸、不计击杀），再标记为已清空。
+## 这样后续波（trigger=wave_cleared）仍会正常刷新 —— 跳过战斗章节不再是死结。
+func _on_story_wave_force_clear(wave_id: int) -> void:
+	if wave_spawner == null or story_port == null:
+		push_error("BattleScene: 跳过波次缺少 wave_spawner / story_port（wave=%d）" % wave_id)
+		return
+	for raw: Variant in wave_spawner.unit_ids_of(wave_id):
+		var unit: UnitState = scenario.unit_by_id(int(raw)) if scenario != null else null
+		if unit == null or unit.is_dead() or unit.is_gone():
+			continue
+		story_port.remove_unit(int(raw))
+	wave_spawner.mark_cleared(wave_id)
 
 
 ## 演出编排：把剧本给的「原语序列」交给 CinematicRunner 顺序执行（异步，不阻塞主线程）。

@@ -167,6 +167,7 @@ func _build_handlers() -> void:
 		"beacon": _act_beacon,
 		"input_lock": _act_input_lock,
 		"cine": _act_cine,
+		"wave_force_clear": _act_wave_force_clear,
 		"refill_ammo": _act_refill_ammo,
 		"enemies_leave": _act_enemies_leave,
 		"remove_targets": _act_remove_targets,
@@ -310,6 +311,17 @@ func _act_beacon(action: Dictionary) -> void:
 		return
 	var on: bool = bool(action.get("on", true))
 	port.show_beacon(_cell_of(action.get("cell", [])), on)
+
+
+## 剧本跳过某波（SKIP）：把它算作已清空，并让该波还活着的敌人撤场。
+## 不补这一步的话，后续波（trigger=wave_cleared）永远不会刷。
+func _act_wave_force_clear(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("wave_force_clear", "没有执行端口")
+		return
+	var result: Dictionary = port.force_wave_clear(int(action.get("wave", 0)))
+	if not bool(result["ok"]):
+		_fail_action("wave_force_clear", str(result["reason"]))
 
 
 ## 演出编排：把一串原语交给场景的 CinematicRunner 顺序执行；

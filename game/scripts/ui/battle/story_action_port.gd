@@ -130,6 +130,17 @@ func refill_ammo(unit_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## 剧本跳过某波：只发信号，实际清空 + 撤场由场景做。
+signal wave_force_clear_requested(wave_id: int)
+
+
+func force_wave_clear(wave_id: int) -> Dictionary:
+	if wave_id <= 0:
+		return {"ok": false, "reason": "波次号非法：%d" % wave_id}
+	wave_force_clear_requested.emit(wave_id)
+	return {"ok": true, "reason": ""}
+
+
 ## 演出编排：只发信号，实际按顺序执行由场景的 CinematicRunner 做。
 signal cinematic_requested(sequence_id: String, steps: Array)
 

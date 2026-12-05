@@ -93,11 +93,40 @@ func retry_chapter() -> void:
 	_enter_chapter(_chapter)
 
 
-## 跳过本章剩余（SKIP 用）：直接算本章完成，进下一章。
+## 跳过本章时**必须落地**的世界副作用。
+## 为什么（用户 2026-12-05）：跳过教学段后，后面章节依赖的前提全没了 ——
+##   跳过「主副武器射击」-> 练习靶没被清 -> 行进间射击的 targets_remaining 判定错；
+##   跳过「行进间射击」-> 它末尾的 battle_start 没跑 -> 波次永远不刷。
+## 所以 SKIP 不是「什么都不做」，而是「对话/等待/镜头丢掉，世界副作用补上」。
+const WORLD_OPS: Array[String] = [
+	"spawn_unit", "remove_unit", "remove_targets", "enemies_leave",
+	"battle_start", "refill_ammo",
+]
+
+
+## 跳过本章剩余（SKIP 用）：先把本章的**世界副作用**快进一遍，再算本章完成。
 func skip_chapter() -> void:
 	if not _running:
 		return
-	action_requested.emit({"op": "chapter_restart", "chapter": current_chapter(), "skipped": true})
+	var skipped_id: String = current_chapter()
+	action_requested.emit({"op": "chapter_restart", "chapter": skipped_id, "skipped": true})
+	if definition != null and _chapter >= 0 and _chapter < definition.chapters.size():
+		var steps: Array = (definition.chapters[_chapter] as Dictionary).get("steps", []) as Array
+		# ① 世界副作用：刷/撤/清靶/开战/补弹
+		for raw_step: Variant in steps:
+			var step: Dictionary = raw_step as Dictionary
+			if WORLD_OPS.has(str(step.get("op", ""))):
+				action_requested.emit(step)
+		# ② 本章在等的「前一波已清空」也要补上：
+		#    否则下一波（trigger=wave_cleared）永远不会刷 —— 跳过战斗章节的死结。
+		for raw_step: Variant in steps:
+			var step: Dictionary = raw_step as Dictionary
+			var wait: Variant = step.get("wait", null)
+			if wait is Dictionary and str((wait as Dictionary).get("type", "")) == "wave_cleared":
+				action_requested.emit({
+					"op": "wave_force_clear",
+					"wave": int((wait as Dictionary).get("wave", 0)),
+				})
 	_complete_chapter()
 
 

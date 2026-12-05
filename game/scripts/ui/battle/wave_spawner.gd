@@ -71,6 +71,17 @@ func restore_snapshot(data: Dictionary) -> void:
 	_wave_units = (data.get("wave_units", {}) as Dictionary).duplicate(true)
 
 
+## 某波登记过的单位 id（剧本跳过该波时用来撤场）。
+func unit_ids_of(wave_id: int) -> Array:
+	return ((_wave_units.get(wave_id, []) as Array) as Array).duplicate()
+
+
+## 剧本跳过该波：直接算已清空（不重复上报）。
+func mark_cleared(wave_id: int) -> void:
+	if director != null:
+		director.notify_wave_cleared(wave_id)
+
+
 func alive_in_wave(wave_id: int) -> int:
 	var ids: Array = _wave_units.get(wave_id, [])
 	if ids.is_empty() or scenario == null:
