@@ -98,12 +98,29 @@ static func _validate_units(errors: Array[String]) -> void:
 	dir.list_dir_end()
 
 
+## 内容纪律：**一个敌人一件事**。每个单位必须用一句话写清它在战斗里施加的
+## 唯一主导压力（火力压制 / 精确瞄准 / 区域封锁 / 防御强化……）。
+## 复杂度来自编成组合，不来自单兵堆五种行为（见 doc/.../DECISIONS 内容纪律一节）。
+const PRESSURE_MAX_LEN: int = 16
+
+static func pressure_error(data: Dictionary) -> String:
+	var pressure: String = str(data.get("pressure", "")).strip_edges()
+	if pressure.is_empty():
+		return "单位缺 pressure（一句话说明它在战斗里施加的唯一压力）"
+	if pressure.length() > PRESSURE_MAX_LEN:
+		return "单位 pressure 太长（%d > %d）：%s" % [pressure.length(), PRESSURE_MAX_LEN, pressure]
+	return ""
+
+
 static func _validate_unit(file_name: String, errors: Array[String]) -> void:
 	var path: String = "res://data/units/" + file_name
 	var data: Dictionary = ConfigLoader.read_json(path)
 	if data.is_empty():
 		errors.append("单位配置无法解析：" + path)
 		return
+	var pressure_problem: String = pressure_error(data)
+	if not pressure_problem.is_empty():
+		errors.append("单位 %s：%s" % [file_name, pressure_problem])
 	var unit_id: String = str(data.get("id", ""))
 	if unit_id != file_name.get_basename():
 		errors.append("单位 id 与文件名不一致：%s / %s" % [unit_id, file_name])

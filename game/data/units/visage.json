@@ -58,5 +58,6 @@
     }
   },
   "schema_version": 1,
+  "pressure": "近战爆发",
   "ai_profile": "default"
 }

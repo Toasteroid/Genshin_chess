@@ -84,5 +84,6 @@
   "_skills_comment": "技能元数据（2026-11-25 按 doc/人物技能 文档录入）；效果实现见 P3/P4，数值以本文为准。",
   "name_en": "Vesna",
   "schema_version": 1,
+  "pressure": "飞行狙杀",
   "ai_profile": "default"
 }

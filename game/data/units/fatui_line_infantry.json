@@ -51,5 +51,6 @@
     }
   },
   "schema_version": 1,
+  "pressure": "正面齐射",
   "ai_profile": "default"
 }
