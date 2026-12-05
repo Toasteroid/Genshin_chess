@@ -33,8 +33,17 @@ static func matches(_actor: UnitState, _weapon: WeaponState) -> bool:
 
 
 ## 站在 cell 的站位价值（正=好位置）。targets 是全部敌人。
+## 这个模块的「射程带」是否必须先有视线才算数。
+##   远程 = true（隔着墙没有射程带可言，硬算会把 AI 骗到墙角）
+##   近战 = false（冲锋距离本身就是意义，隔着墙也要朝门走）
+static func band_uses_los() -> bool:
+	return false
+
+
+## route_steps：到最近敌人的**路线距离**（沿可走格、门可开）；0 = 调用方没有距离场，
+## 模块退回自己的度量（直线/切比雪夫）。生产里一律传路线距离 —— 见 AiPathField。
 static func band_value(_cell: Vector2i, _targets: Array, _grid: GridState,
-		_weapon: WeaponState, _weights: AiWeights) -> float:
+		_weapon: WeaponState, _weights: AiWeights, route_steps: int = 0) -> float:
 	return 0.0
 
 

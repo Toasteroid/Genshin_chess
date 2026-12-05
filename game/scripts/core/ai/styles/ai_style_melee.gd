@@ -16,11 +16,13 @@ static func matches(_actor: UnitState, weapon: WeaponState) -> bool:
 
 
 static func band_value(cell: Vector2i, targets: Array, grid: GridState,
-		weapon: WeaponState, weights: AiWeights) -> float:
+		weapon: WeaponState, weights: AiWeights, route_steps: int = 0) -> float:
 	var reach: int = 1
 	if weapon != null and weapon.definition != null:
 		reach = maxi(1, weapon.definition.max_range)
-	var nearest: int = _nearest_chebyshev(cell, targets, grid)
+	# 近战一定要「冲」：用**路线距离**（绕墙、可穿门），否则屋里会朝最近的那面墙撞。
+	# 注意：targets 已经被调用方过滤成「这一格打得到的」；打不到时靠 route_steps 继续拉近。
+	var nearest: int = route_steps if route_steps > 0 else _nearest_chebyshev(cell, targets, grid)
 	if nearest >= (1 << 30):
 		return 0.0
 	if nearest <= reach:

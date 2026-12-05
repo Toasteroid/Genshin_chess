@@ -10,8 +10,9 @@ static func matches(_actor: UnitState, _weapon: WeaponState) -> bool:
 	return false    # 只能被显式 id 选中，避免污染自动匹配
 
 
+## 第 6 个参数是路线距离（AiPathField）；自定义模块可以忽略它，但签名要跟上接口。
 static func band_value(cell: Vector2i, _targets: Array, _grid: GridState,
-		_weapon: WeaponState, _weights: AiWeights) -> float:
+		_weapon: WeaponState, _weights: AiWeights, _route_steps: int = 0) -> float:
 	return float(cell.x) * 10.0
 
 

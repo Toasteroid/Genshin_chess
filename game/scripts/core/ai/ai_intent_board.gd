@@ -117,7 +117,8 @@ static func preview_steps(
 	pathfinder: BattlePathfinder,
 	balance: CombatBalance,
 	danger: AiDangerMap = null,
-	max_steps: int = 2
+	max_steps: int = 2,
+	field: AiPathField = null
 ) -> Array:
 	if actor == null or scenario == null or session == null or not actor.is_active():
 		return []
@@ -128,6 +129,7 @@ static func preview_steps(
 	var saved_ap: int = actor.get_ap()
 	var opened_door: Vector2i = Vector2i(-1, -1)
 	var opened_kind: int = -1
+	var saved_ammo: int = -1
 	var steps: Array = []
 	var cursor: Vector2i = saved_cell
 	var ap_left: int = saved_ap
@@ -152,7 +154,7 @@ static func preview_steps(
 		var decision: AiDecision = AiBrain.decide(
 			actor, cursor, weapon, pathfinder, target_list, grid,
 			Callable(grid, "cell_kind_at"), balance, weights, allies,
-			scenario.character_skills_of(actor.unit_id), style_id, danger)
+			scenario.character_skills_of(actor.unit_id), style_id, danger, {}, field)
 		if decision == null:
 			break
 		var step: Dictionary = _step_of(actor, cursor, decision, grid, index + 1)
@@ -169,6 +171,11 @@ static func preview_steps(
 			grid.place_unit(actor.unit_id, decision.dest_cell)
 			pathfinder.sync_cells([cursor, decision.dest_cell])
 			cursor = decision.dest_cell
+		elif decision.kind == AiDecision.Kind.RELOAD:
+			# 换弹会补满弹匣：不模拟的话「预览的第二步」会一直是换弹，和实际不符
+			if weapon != null and saved_ammo < 0:
+				saved_ammo = weapon.ammo
+				weapon.reload()
 		elif decision.kind == AiDecision.Kind.OPEN_DOOR:
 			opened_door = decision.dest_cell
 			opened_kind = grid.cell_kind_at(opened_door)
@@ -184,6 +191,8 @@ static func preview_steps(
 	if opened_kind >= 0 and opened_door.x >= 0:
 		grid.set_cell_kind(opened_door, opened_kind)
 		pathfinder.sync_cells([opened_door])
+	if saved_ammo >= 0 and weapon != null:
+		weapon.ammo = saved_ammo
 	if grid.get_cell_of(actor.unit_id) != saved_cell or actor.get_ap() != saved_ap:
 		push_error("AiIntentBoard: 预览还原失败 u%d（cell %s->%s, ap %d->%d）" % [
 			actor.unit_id, str(saved_cell), str(grid.get_cell_of(actor.unit_id)),
@@ -210,11 +219,19 @@ static func preview_all(
 	var danger: AiDangerMap = AiDangerMap.build(
 		null, threats, scenario.grid, Callable(scenario.grid, "cell_kind_at"), weights,
 		Callable(scenario, "main_weapon_of"), session.round_number())
+	var field: AiPathField = null
+	var sample: UnitState = null
+	for unit: UnitState in scenario.units:
+		if unit.is_active() and unit.side != side:
+			sample = unit
+			break
+	if sample != null:
+		field = AiPathField.build(scenario.grid, pathfinder, threats, 80, false)
 	for unit: UnitState in scenario.units:
 		if not unit.is_active() or unit.side != side:
 			continue
 		var steps: Array = preview_steps(
-			unit, scenario, session, pathfinder, balance, danger, 2)
+			unit, scenario, session, pathfinder, balance, danger, 2, field)
 		if not steps.is_empty():
 			out[unit.unit_id] = steps
 	return out

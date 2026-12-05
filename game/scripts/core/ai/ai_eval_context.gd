@@ -24,6 +24,8 @@ var style: GDScript = null
 var danger: AiDangerMap = null
 ## 战略层意图乘数（空 = 不改行为）
 var intent_mult: Dictionary = {}
+## 路线距离场（AiPathField）：有它就用「沿真实路线」的距离，否则退回直线距离
+var field: AiPathField = null
 
 
 static func make(
@@ -37,7 +39,8 @@ static func make(
 	p_weights: AiWeights,
 	p_style: GDScript = null,
 	p_danger: AiDangerMap = null,
-	p_intent_mult: Dictionary = {}
+	p_intent_mult: Dictionary = {},
+	p_field: AiPathField = null
 ) -> AiEvalContext:
 	var context: AiEvalContext = AiEvalContext.new()
 	context.actor = p_actor
@@ -51,7 +54,16 @@ static func make(
 	context.style = p_style
 	context.danger = p_danger
 	context.intent_mult = p_intent_mult
+	context.field = p_field
 	return context
+
+
+## 某格到最近敌人的路线距离；没有距离场时返回 0（调用方据此退回直线口径）。
+func route_distance(cell: Vector2i) -> int:
+	if field == null:
+		return 0
+	var value: int = field.value_at(cell)
+	return 0 if value >= AiPathField.UNREACHABLE else value
 
 
 ## 解析出风格模块（没指定就按数据/武器自动匹配）。

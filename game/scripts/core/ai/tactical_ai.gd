@@ -32,7 +32,8 @@ static func decide(
 	skills: Array = [],
 	style_id: StringName = &"",
 	danger: AiDangerMap = null,
-	intent_mult: Dictionary = {}
+	intent_mult: Dictionary = {},
+	field: AiPathField = null
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
@@ -68,7 +69,7 @@ static func decide(
 		return _fallback(actor, weapon, "no_slots")
 	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(
 		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style, danger,
-		intent_mult))
+		intent_mult, field))
 	if evaluated.is_empty():
 		return _fallback(actor, weapon, "no_eval")
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)
@@ -168,6 +169,13 @@ static func _door_aware_route(actor: UnitState, grid: GridState, pathfinder: Bat
 	# 截到第一扇闭合门之前：门必须单独开（0 AP），不能一步跨过去
 	var clipped: Array[Vector2i] = TacticalPosition.clip_before_closed_door(best_path, grid)
 	if clipped.is_empty():
+		# 走到门口了：路线第一格就是这扇闭合门 -> 先开门（0 AP），下一手再走
+		var door: Vector2i = TacticalPosition.first_closed_door_on_path(best_path, grid)
+		if door.x >= 0:
+			var open: AiDecision = AiDecision.make(AiDecision.Kind.OPEN_DOOR, "door_at_doorstep")
+			open.dest_cell = door
+			open.score = 0.0
+			return open
 		return null
 	# 按移动预算夹取（≤SPEED ⇒ 1 AP ⇒ 一定付得起；这里再验一次，绝不交付付不起的路径）
 	var limit: int = mini(clipped.size(), maxi(1, speed))

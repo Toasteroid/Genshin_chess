@@ -2,7 +2,7 @@ class_name AiStyleRanged
 extends AiCombatStyle
 ## 逻辑层：远程模块 —— 太远拉近、太近后撤，把敌人卡在**自己射程的边缘**。
 ##
-## 站位价值（距离按欧氏格数，与 AttackResolver 的射程/命中衰减同一口径）：
+## 站位价值（距离口径：优先用 AiPathField 的路线距离；没有场时退回欧氏格数）：
 ##   距离 > 射程          -> -too_far_penalty × 超出格数（拉近）
 ##   lo <= 距离 <= 射程   -> +band_bonus × 归一化外沿位置（越靠外沿越高）
 ##   距离 < lo            -> -too_close_penalty × 缺口格数（后撤）
@@ -17,11 +17,12 @@ static func matches(_actor: UnitState, weapon: WeaponState) -> bool:
 
 
 static func band_value(cell: Vector2i, targets: Array, grid: GridState,
-		weapon: WeaponState, weights: AiWeights) -> float:
+		weapon: WeaponState, weights: AiWeights, route_steps: int = 0) -> float:
 	var reach: int = 1
 	if weapon != null and weapon.definition != null:
 		reach = maxi(1, weapon.definition.max_range)
-	var nearest: int = _nearest_euclidean(cell, targets, grid)
+	# 有距离场就用**路线距离**：屋里的梯度才会指向门，而不是指向离敌人最近的墙角。
+	var nearest: int = route_steps if route_steps > 0 else _nearest_euclidean(cell, targets, grid)
 	if nearest >= (1 << 30):
 		return 0.0
 	var lo: int = maxi(1, int(round(float(reach) * weights.band_low_ratio)))
@@ -30,6 +31,11 @@ static func band_value(cell: Vector2i, targets: Array, grid: GridState,
 	if nearest < lo:
 		return -weights.too_close_penalty * float(lo - nearest)
 	return weights.band_bonus * float(nearest - lo) / float(maxi(1, reach - lo))
+
+
+## 远程的射程带只在「打得到」时才有意义：隔着墙算带值会把 AI 骗到最近的墙角。
+static func band_uses_los() -> bool:
+	return true
 
 
 static func move_reason() -> String:

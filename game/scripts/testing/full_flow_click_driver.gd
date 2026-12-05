@@ -14,6 +14,9 @@ var battle: Node = null
 ## 威胁图缓存（按大回合）：与敌方 AI 用同一份算法，避免「玩家侧 AI 没吃危险图」
 var _danger: AiDangerMap = null
 var _danger_round: int = -1
+## 路线距离场缓存（按大回合）：和敌人 AI 用同一套口径
+var _field: AiPathField = null
+var _field_round: int = -1
 var flow: Dictionary = {}
 var steps: Array = []
 var index: int = 0
@@ -272,7 +275,7 @@ func _player_decision(actor: UnitState) -> AiDecision:
 		actor, _actor_cell(actor.unit_id), battle.scenario.main_weapon_of(actor.unit_id),
 		battle.pathfinder, targets, battle.grid, kind_of,
 		battle.balance, weights, allies, battle.scenario.character_skills_of(actor.unit_id),
-		battle.scenario.ai_style_of(actor.unit_id), _danger)
+		battle.scenario.ai_style_of(actor.unit_id), _danger, {}, _path_field(actor, targets, kind_of))
 
 
 ## 把决策翻译成真实点击。返回 false = 这个决策点不出来（必须显式失败，不许静默）。
@@ -876,6 +879,16 @@ func _check_condition(step: Dictionary) -> bool:
 			return ow_unit != null and ow_unit.is_on_overwatch()
 		_:
 			return false
+
+
+## 路线距离场（按大回合缓存）。走位打分用它把「离敌人多远」换成沿真实路线的距离。
+func _path_field(actor: UnitState, targets: Array, kind_of: Callable) -> AiPathField:
+	var round_number: int = battle.session.round_number()
+	if _field != null and _field_round == round_number:
+		return _field
+	_field = AiPathField.build(battle.grid, battle.pathfinder, targets, 80, actor.is_flying())
+	_field_round = round_number
+	return _field
 
 
 ## 点棋盘格。

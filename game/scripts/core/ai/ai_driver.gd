@@ -22,6 +22,10 @@ var last_submitted: bool = false
 
 ## 威胁图缓存：同一大回合 + 同一阵营只算一次（一次 build 要扫包围盒里的所有格）
 var _danger: AiDangerMap = null
+## 路线距离场缓存（本大回合 + 本阵营）
+var _field: AiPathField = null
+var _field_round: int = -1
+var _field_side: int = -1
 var _danger_round: int = -1
 var _danger_side: int = -1
 ## 战略层意图乘数（按 回合+阵营 缓存；默认空 = 不改行为）
@@ -58,7 +62,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		actor, actor_cell, weapon, pathfinder, targets, grid,
 		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
 		scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of),
-		intent_multipliers_of(session, scenario, actor)
+		intent_multipliers_of(session, scenario, actor),
+		path_field_of(session, scenario, actor, targets, pathfinder)
 	)
 
 	last_submitted = false
@@ -85,6 +90,19 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 	return decision
+
+
+## 路线距离场（本大回合 + 本阵营缓存）：站位打分靠它把「离敌人多远」换算成沿真实路线的距离。
+func path_field_of(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		targets: Array, pathfinder: BattlePathfinder) -> AiPathField:
+	var round_number: int = session.round_number() if session != null else -1
+	if _field != null and _field_round == round_number and _field_side == actor.side:
+		return _field
+	var flying: bool = actor.is_flying()
+	_field = AiPathField.build(scenario.grid, pathfinder, targets, 80, flying)
+	_field_round = round_number
+	_field_side = actor.side
+	return _field
 
 
 ## 战略层：本回合整波的意图 -> 权重乘数（AiWeights.squad_intent_enabled 打开才生效）。

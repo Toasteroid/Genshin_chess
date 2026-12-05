@@ -39,6 +39,8 @@ class Slot extends RefCounted:
 	var band: float = 0.0
 	## 从这格能用主武器覆盖（视线+射程）的敌人数量 —— 监视价值
 	var covered: int = 0
+	## 到最近敌人的路线距离（0 = 没有距离场/算不到）
+	var route_steps: int = 0
 	var guard: float = 0.0
 	var total: float = 0.0
 	## 廉价启发式分（只用于挑 finalist）
@@ -169,9 +171,31 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 	var m_overwatch: float = float(intent_mult.get("overwatch", 1.0))
 	var m_fire: float = float(intent_mult.get("fire", 1.0))
 	var module: GDScript = ctx.resolved_style()
+	# 「盲区」判定：这一回合**任何可达格都打不到人**（典型：被关在屋子里）。
+	# 只有在这种局面下才把距离换成路线距离 —— 有视线时射程带/站位口径保持原样，
+	# 不会因为「绕墙更远」把正常交火节奏改慢。
+	var blind: bool = false
+	for raw: Variant in slots:
+		var probe: Slot = raw as Slot
+		if not engaging_targets(probe.cell, targets, weapon, grid, cell_kind_of).is_empty():
+			blind = false
+			break
+		blind = true
 	for raw: Variant in slots:
 		var slot: Slot = raw as Slot
-		slot.band = module.band_value(slot.cell, targets, grid, weapon, weights)
+		slot.route_steps = ctx.route_distance(slot.cell)
+		# 射程带只在「这一格真的打得到」时才有意义：隔着墙算出来的带值会把 AI
+		# 骗到离敌人最近的墙角去（用户 2026-12-05 报的「先在屋里绕一圈」）。
+		# 常规局面（有视线）：**完全按原来的口径**算 band，一秒都不改交火节奏。
+		# 盲区（整个回合谁都打不到）：远程的射程带没有意义 -> 0，交给 approach 的路线距离；
+		# 近战仍然要冲，只是改用路线距离（隔着墙也要朝门走）。
+		if blind and module.band_uses_los():
+			slot.band = 0.0
+		elif blind:
+			slot.band = module.band_value(slot.cell, targets, grid, weapon, weights,
+				slot.route_steps)
+		else:
+			slot.band = module.band_value(slot.cell, targets, grid, weapon, weights)
 		slot.rank = slot.band - weights.travel_penalty * float(slot.steps)
 	# 确定性排序：rank 降序 → y → x（禁止随机平局，AGENTS §3.4）
 	slots.sort_custom(func(a: Slot, b: Slot) -> bool:
@@ -239,9 +263,13 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		# 监视价值：这一格能盯住的敌人越多，落地监视越划算（反应射击也进站位分）
 		var overwatch: float = weights.overwatch_cover_bonus * float(slot.covered) * m_overwatch
 		# 「靠近敌人」只在**这一格根本打不到人**时才算：否则会破坏射程带的「卡边缘」。
+		# 距离用路线距离（屋里的梯度指向门，而不是指向最近的墙）。
 		var approach: float = 0.0
 		if slot.dpr <= 0.0:
-			var nearest: int = _nearest_distance(slot.cell, targets, grid)
+			# 盲区用路线距离（梯度指向门）；有视线时保持原来的直线距离口径
+			var nearest: int = slot.route_steps if blind and slot.route_steps > 0 else 0
+			if nearest <= 0:
+				nearest = _nearest_distance(slot.cell, targets, grid)
 			if nearest < (1 << 30):
 				approach = -weights.approach_scale * float(nearest) * m_approach
 		slot.total = slot.dpr + slot.band * m_band + slot.guard + fire + overwatch + approach \
@@ -255,6 +283,31 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
 	return finalists
+
+## 从某格「真的打得到」的目标（视线通 + 在武器射程内）。
+## 站位打分用它把「隔着墙的敌人」排除在射程带之外 —— 隔离墙后没有射程带可言。
+static func engaging_targets(cell: Vector2i, targets: Array, weapon: WeaponState,
+		grid: GridState, cell_kind_of: Callable) -> Array:
+	var out: Array = []
+	if grid == null:
+		return out
+	var reach: int = 1 << 30
+	if weapon != null and weapon.definition != null:
+		reach = maxi(1, weapon.definition.max_range)
+	for raw: Variant in targets:
+		var target: UnitState = raw as UnitState
+		if target == null or not target.can_be_targeted():
+			continue
+		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
+		if target_cell.x < 0:
+			continue
+		if BoardMetrics.euclidean_tiles(cell, target_cell) > reach:
+			continue
+		if not CombatTargeting.can_be_targeted(target_cell, cell, cell_kind_of):
+			continue
+		out.append(target)
+	return out
+
 
 ## 到最近目标（威胁源）的切比雪夫距离；没有目标返回 1<<30。
 static func _nearest_distance(cell: Vector2i, targets: Array, grid: GridState) -> int:
