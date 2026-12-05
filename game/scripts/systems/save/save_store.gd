@@ -96,7 +96,15 @@ func list_slots() -> Array[Dictionary]:
 			var slot: int = name.trim_prefix("slot_").trim_suffix(".json").to_int()
 			var data = load_slot(slot)
 			if data != null:
-				out.append({"slot": slot, "level_id": data.level_id, "updated_at": data.updated_at, "party_size": data.party.size()})
+				var battle: Dictionary = data.battle if data.battle is Dictionary else {}
+				out.append({
+					"slot": slot,
+					"level_id": data.level_id,
+					"updated_at": data.updated_at,
+					"party_size": data.party.size(),
+					"chapter": str(battle.get("chapter", "")),
+					"has_battle": not battle.is_empty(),
+				})
 			else:
 				push_warning("SaveStore: 跳过坏档 %s（%s）" % [name, _last_error])
 		name = dir.get_next()

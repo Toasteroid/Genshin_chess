@@ -629,3 +629,34 @@ autoload 不在编译期作用域里 → `Compile Error: Identifier not found: S
 （`user://saves_test_*_<pid>`），彻底消除竞争。
 
 **验收**：新增 `tests/test_saves_page.gd` 10 项全绿；全量 SUITES=176 / TOTAL=6394 / FAILSUITES=0 / WALL=42s。
+
+## 四十二、打一半的仗：存档 -> 重启 -> 读档，逐项对拍（2026-12-06）
+
+用户点破：之前只验证了「存档/读档能跑」，**没有验证打到一半的局读回来是否一模一样**。
+按这个标准补了实现和断言，期间抓到三个真 bug：
+
+**① 读档回来所有人 AP 满格**（能白赚一次行动）
+根因：`session.make_session()` 会 `begin_round()`（重刷 AP、重建行动轴），而快照回填在它之前。
+修法：`BattleSnapshot.restore_turn_state()` 在 make_session **之后**回填单位 AP + 回合态。
+
+**② 波次快照键类型错误**
+`WaveSpawner.restore_snapshot` 直接吃 JSON 的字典（键是字符串），`tick()` 里
+`for wave_id: int in _wave_units.keys()` 直接报类型错误（每帧刷屏）。已改成回填时转回 int。
+
+**③ 读档回填靶子视觉时 `board` 还是空**
+`_restore_target_visuals -> on_destroyed -> _sync_view` 在 `_ready` 前段触发，board 未建。`_sync_view` 加空值容忍。
+
+**补的能力**：`TurnManager.to_snapshot/restore_snapshot`（大回合数 + 行动轴 + 等待标记 + 本回合已行动单位），
+`BattleSession.to_turn_snapshot/restore_turn_snapshot`，`BattleSnapshot.capture(..., session)` 带上 turn 段。
+
+**断言**（tests/test_save_mid_battle.gd，14 项）：打到 ROUND 3（掉血 + 花 AP + 走位 + 打死敌人留尸）→
+写进存档文件 → 新 SaveService 读回 → 新场景恢复，逐项比对：章节 / 大回合 / **当前行动者** /
+每个单位 HP·AP·倒地·阵亡·站位 / 波次进度 / 尸体数，全部相等。
+
+**真机验证（两次真实进程）**：真实战斗打到 ROUND 3（chapter=wave_1、actor=1、u1 4血 2AP）→
+强制落盘 → 磁盘档内容一致（turn.round=3、order=[1,9,3,4]、u1 hp4/ap2）→ 关掉游戏重开 →
+主页「继续游戏」→ 存档页「存档 01 / 妖精村 第一关 / wave_1」→ 点它 → 战场恢复为
+ROUND 3 / actor 1 / order [1,9,3,4] / u1 4血 2AP，与磁盘档逐项一致。
+
+**顺带**：headless 存档目录与玩家档隔离（`user://saves_headless`），跑测试不再覆盖玩家存档；
+存档页显示关卡中文名（campaign 节点 title）+ 章节。

@@ -8,6 +8,8 @@ extends Control
 
 const CONFIG_PATH: String = "res://data/ui/saves.json"
 const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
+const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
@@ -16,6 +18,8 @@ const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
 @onready var _back_button: Button = %BackButton
 
 var _config: Dictionary = {}
+## 关卡 id -> 中文标题（来自 campaign 流程图节点）
+var _titles: Dictionary = {}
 ## 可注入（测试用独立目录）；为空时用默认 user://saves
 var store = null
 var rows: Array[Dictionary] = []
@@ -23,11 +27,28 @@ var rows: Array[Dictionary] = []
 
 func _ready() -> void:
 	_config = ConfigLoader.read_json(CONFIG_PATH)
+	_load_titles()
 	_grid.columns = int(_config.get("columns", 5))
 	if store == null:
 		store = SaveStoreClass.new()
 	_build_slots()
 	_back_button.pressed.connect(_on_back_pressed)
+
+
+## 关卡中文名：campaign 流程图节点的 title（找不到就退回 id）
+func _load_titles() -> void:
+	var graph = CampaignGraphClass.new()
+	if not graph.load_from_file(CAMPAIGN_PATH):
+		push_warning("SavesPage: 关卡表读不出来：%s" % "; ".join(graph.errors))
+		return
+	for raw: Variant in graph.nodes:
+		var node: Dictionary = raw as Dictionary
+		_titles[str(node.get("id", ""))] = str(node.get("title", ""))
+
+
+func _level_title(level_id: String) -> String:
+	var title: String = str(_titles.get(level_id, ""))
+	return level_id if title.is_empty() else title
 
 
 func _build_slots() -> void:
@@ -46,8 +67,12 @@ func _build_slots() -> void:
 		button.custom_minimum_size = Vector2(150.0, 64.0)
 		if by_slot.has(slot):
 			var row: Dictionary = by_slot[slot]
-			button.text = "存档 %02d\n%s\n%s" % [slot, str(row.get("level_id", "")),
-				str(row.get("updated_at", ""))]
+			# 存档 01 / 妖精村 第一关 / 章节 · 时间
+			var chapter: String = str(row.get("chapter", ""))
+			var stamp: String = str(row.get("updated_at", ""))
+			button.text = "存档 %02d\n%s\n%s" % [slot,
+				_level_title(str(row.get("level_id", ""))),
+				("%s   %s" % [chapter, stamp]) if not chapter.is_empty() else stamp]
 			button.disabled = false
 			button.pressed.connect(_on_slot_pressed.bind(slot))
 		else:

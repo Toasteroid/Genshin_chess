@@ -4,7 +4,7 @@ extends RefCounted
 ## 只做纯数据抓取/回填；场景负责时机（章节开始抓、失败后重载并回填）。
 
 
-static func capture(scenario, grid, director, spawner, chapter_id: String) -> Dictionary:
+static func capture(scenario, grid, director, spawner, chapter_id: String, session = null) -> Dictionary:
 	var units: Array = []
 	for unit: UnitState in scenario.units:
 		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
@@ -26,6 +26,9 @@ static func capture(scenario, grid, director, spawner, chapter_id: String) -> Di
 			"director": director.to_snapshot() if director != null else {},
 			"spawner": spawner.to_snapshot() if spawner != null else {},
 		},
+		# 回合态（AP / 大回合数 / 行动轴）：make_session 会用 begin_round 重刷，
+		# 所以回填要在 session 建好之后单独走 restore_turn_state
+		"turn": session.to_turn_snapshot() if session != null and session.has_method("to_turn_snapshot") else {},
 	}
 
 
@@ -84,4 +87,25 @@ static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hedif
 		director.restore_snapshot(waves["director"] as Dictionary)
 	if spawner != null and waves.has("spawner"):
 		spawner.restore_snapshot(waves["spawner"] as Dictionary)
+	return errors
+
+
+## make_session 之后回填「这一局进行到哪」：每个单位的 AP + 大回合数/行动轴。
+## 为什么单独一步：session.make_session() 会 begin_round（重刷 AP、重建行动轴），
+## 如果只走 apply()，读档回来所有人 AP 满格、行动轴从头开始 —— 玩家能白赚一次行动。
+static func restore_turn_state(snapshot: Dictionary, scenario, session) -> Array[String]:
+	var errors: Array[String] = []
+	if snapshot.is_empty():
+		return errors
+	for entry: Dictionary in (snapshot.get("units", []) as Array):
+		var unit_id: int = int(entry.get("unit_id", -1))
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		if unit == null:
+			continue
+		var state: Dictionary = entry.get("state", {}) as Dictionary
+		if state.has("ap"):
+			unit.set_ap(int(state["ap"]))
+	var turn: Variant = snapshot.get("turn", {})
+	if session != null and turn is Dictionary and not (turn as Dictionary).is_empty():
+		session.restore_turn_snapshot(turn as Dictionary)
 	return errors

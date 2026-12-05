@@ -24,12 +24,22 @@ const ROW_STEP: float = 280.0
 var _graph = CampaignGraphClass.new()
 var _levels: Array = []
 var _progress: CampaignProgress = null
+## 测试注入：绑到独立存档目录的进度；为空时用 Save 服务（真实流程）
+var progress_override: CampaignProgress = null
 
 
 func _ready() -> void:
-	_progress = CampaignProgressClass.new()
-	_progress.setup(null, 1)
-	_progress.load_progress()
+	if progress_override != null:
+		_progress = progress_override
+	elif get_node_or_null("/root/Save") != null:
+		# 进度只有一份（Save 服务持有），页面不自己 new store
+		var service: Node = get_node_or_null("/root/Save")
+		service.ensure()
+		_progress = service.progress
+	else:
+		_progress = CampaignProgressClass.new()
+		_progress.setup(null, 1)
+		_progress.load_progress()
 	_build_background()
 	_load_campaign()
 	_build_layout()

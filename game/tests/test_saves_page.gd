@@ -48,8 +48,10 @@ func _run() -> void:
 	var enabled: Array[int] = page.enabled_slots()
 	_check("只有两个槽位可点（%s）" % str(enabled), enabled == [1, 3])
 	var first: Button = page.get_node("%SlotGrid").get_child(0) as Button
-	_check("槽位 1 显示关卡（%s）" % first.text.replace("\n", " / "),
-		first.text.contains("fairy_village_01"))
+	_check("槽位 1 显示关卡中文名（%s）" % first.text.replace("\n", " / "),
+		first.text.contains("妖精村"))
+	_check("槽位 1 显示战斗章节（%s）" % first.text.replace("\n", " / "),
+		first.text.contains("wave_1"))
 
 	# 有快照 -> 战场
 	var r1: Dictionary = page.resume_slot(1)

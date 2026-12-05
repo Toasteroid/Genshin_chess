@@ -69,6 +69,34 @@ func current_unit() -> UnitState:
 	return get_unit(current_id())
 
 
+## 回合状态快照（打一半存档用）：大回合数 + 行动轴 + 等待标记 + 本回合已行动单位。
+func to_snapshot() -> Dictionary:
+	var recent: Array = []
+	for unit: UnitState in _recent_units:
+		recent.append(unit.unit_id)
+	return {
+		"round": _round,
+		"order": _order.duplicate(),
+		"pending_wait": _pending_wait,
+		"recent_units": recent,
+	}
+
+
+## 回填回合状态。必须在 make_session（会 begin_round 重建行动轴/刷新 AP）之后调用，
+## 否则刚恢复的轴和 AP 会被 begin_round 覆盖掉。
+func restore_snapshot(data: Dictionary) -> void:
+	_round = int(data.get("round", 0))
+	_order.clear()
+	for raw: Variant in (data.get("order", []) as Array):
+		_order.append(int(raw))
+	_pending_wait = bool(data.get("pending_wait", false))
+	_recent_units.clear()
+	for raw_id: Variant in (data.get("recent_units", []) as Array):
+		var unit: UnitState = get_unit(int(raw_id))
+		if unit != null:
+			_recent_units.append(unit)
+
+
 func is_round_over() -> bool:
 	return _order.is_empty()
 

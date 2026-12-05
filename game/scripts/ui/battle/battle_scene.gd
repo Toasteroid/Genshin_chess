@@ -370,6 +370,12 @@ func _ready() -> void:
 		for message: String in snapshot_errors:
 			push_error("BattleScene: 重试快照回填失败：%s" % message)
 	session = scenario.make_session()
+	# 读档继续：make_session 会 begin_round（重刷 AP/重建行动轴），
+	# 必须在它之后把「存档时打到哪」写回去，否则读档回来所有人 AP 满格
+	if not retry_data.is_empty():
+		var turn_errors: Array[String] = BattleSnapshot.restore_turn_state(retry_data, scenario, session)
+		for message: String in turn_errors:
+			push_error("BattleScene: 读档回填回合态失败：" + message)
 	pathfinder = scenario.make_pathfinder()
 	# 技能特效层：表现层自己读 data/skill_effects.json（逻辑层不感知）
 	effect_layer = SkillEffectLayer.new()
@@ -1142,7 +1148,12 @@ func _refresh_view(unit_id: int) -> void: unit_views.refresh(unit_id)
 func _recompute_move_range(unit: UnitState) -> void: move_range = board.recompute_move_range(unit)
 
 
-func _sync_view() -> void: board.sync_view(move_range)
+func _sync_view() -> void:
+	# board 是在 _ready 后段才建出来的；读档回填靶子视觉时 _ready 还没走到那一步，
+	# 这里必须容忍为空（真机读档时踩到过：Nonexistent function 'sync_view' in base 'Nil'）
+	if board == null:
+		return
+	board.sync_view(move_range)
 
 
 func _cell_of_unit(unit_id: int) -> Vector2i: return unit_views.cell_of(unit_id)
@@ -1388,7 +1399,8 @@ func _track_chapter_snapshot() -> void:
 func _capture_chapter_snapshot(chapter: String) -> void:
 	if session == null or session.is_over() or scenario == null or grid == null:
 		return
-	_chapter_snapshot = BattleSnapshot.capture(scenario, grid, wave_director, wave_spawner, chapter)
+	_chapter_snapshot = BattleSnapshot.capture(
+		scenario, grid, wave_director, wave_spawner, chapter, session)
 
 
 ## 战斗自动存档：每 3 秒落一次盘（Save 内部还有 6 秒节流），玩家中途退出可以「继续战斗」。
@@ -1408,7 +1420,7 @@ func _maybe_autosave() -> void:
 	if session.is_over() or not story_host_active():
 		return
 	var snapshot: Dictionary = BattleSnapshot.capture(
-		scenario, grid, wave_director, wave_spawner, _last_chapter)
+		scenario, grid, wave_director, wave_spawner, _last_chapter, session)
 	if snapshot.is_empty():
 		return
 	var result: Dictionary = service.autosave_battle(snapshot)

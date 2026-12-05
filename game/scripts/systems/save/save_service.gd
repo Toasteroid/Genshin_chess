@@ -21,6 +21,9 @@ const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progr
 ## 轮自动存档的最小间隔（秒）。太快会每帧拼快照，太慢丢进度。
 const AUTOSAVE_SECONDS: float = 6.0
 const DEFAULT_SLOT: int = 1
+## headless（测试进程）一律用独立目录：跑套件绝不能覆盖玩家的真存档。
+## user:// 在同一台机器上是共享的（编辑器进程和 headless 进程指向同一个目录）。
+const HEADLESS_DIR: String = "user://saves_headless"
 
 var slot: int = DEFAULT_SLOT
 var store = null
@@ -49,6 +52,8 @@ func boot(p_slot: int = DEFAULT_SLOT, p_dir: String = "") -> void:
 	store = SaveStoreClass.new()
 	if not p_dir.is_empty():
 		store.dir = p_dir
+	elif OS.has_feature("headless"):
+		store.dir = HEADLESS_DIR
 	progress = CampaignProgressClass.new()
 	progress.setup(store, slot)
 	progress.load_progress()
@@ -91,7 +96,15 @@ func record_party(level_id: String, map_path: String, seed: int,
 	data.battle = {}
 	data.party.clear()
 	for member: Dictionary in party:
-		data.party.append((member as Dictionary).duplicate(true))
+		var entry: Dictionary = (member as Dictionary).duplicate(true)
+		# cell 正常是 Vector2i；从 JSON/脚本传进来时可能是 [x, y]，统一规范成 Vector2i，
+		# 否则 SaveData.to_dict() 会在 _party_to_json 里炸（真机验证时踩到过）
+		var raw_cell: Variant = entry.get("cell", Vector2i.ZERO)
+		if raw_cell is Array and (raw_cell as Array).size() == 2:
+			entry["cell"] = Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1]))
+		elif not (raw_cell is Vector2i):
+			entry["cell"] = Vector2i.ZERO
+		data.party.append(entry)
 	return save_now()
 
 

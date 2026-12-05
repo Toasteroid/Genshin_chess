@@ -36,6 +36,8 @@ func _run() -> void:
 
 	# 选关页徽标
 	var page = load("res://scenes/ui/level_select.tscn").instantiate()
+	# 注入绑到测试目录的进度：并行跑套件时不要去看玩家/其它套件的槽位
+	page.progress_override = again
 	get_root().add_child(page)
 	await _frames(3)
 	var card: Control = _find_card(page, "fairy_village_01")

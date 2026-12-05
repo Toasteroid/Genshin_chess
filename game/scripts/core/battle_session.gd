@@ -274,6 +274,17 @@ func over_text() -> String:
 	return _over_text
 
 
+## 回合状态快照（存档用）：action axis / 大回合数等
+func to_turn_snapshot() -> Dictionary:
+	return turn_manager.to_snapshot() if turn_manager != null else {}
+
+
+## 回填回合状态（必须在 make_session 之后）
+func restore_turn_snapshot(data: Dictionary) -> void:
+	if turn_manager != null and data is Dictionary:
+		turn_manager.restore_snapshot(data)
+
+
 func round_number() -> int:
 	return turn_manager.round_number() if turn_manager != null else 0
 

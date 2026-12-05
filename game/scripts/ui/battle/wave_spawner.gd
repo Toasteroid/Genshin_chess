@@ -68,7 +68,17 @@ func to_snapshot() -> Dictionary:
 
 
 func restore_snapshot(data: Dictionary) -> void:
-	_wave_units = (data.get("wave_units", {}) as Dictionary).duplicate(true)
+	# 存档是 JSON：字典的键会变成字符串，这里必须转回 int。
+	# 不转的话 tick() 里 `for wave_id: int in _wave_units.keys()` 会直接报类型错误
+	# （真机读档时踩到过：Trying to assign value of type 'String' to a variable of type 'int'）
+	_wave_units.clear()
+	var raw: Dictionary = data.get("wave_units", {}) as Dictionary
+	for key: Variant in raw.keys():
+		var wave_id: int = int(str(key))
+		var ids: Array = []
+		for unit_id: Variant in (raw[key] as Array):
+			ids.append(int(unit_id))
+		_wave_units[wave_id] = ids
 
 
 ## 某波登记过的单位 id（剧本跳过该波时用来撤场）。
