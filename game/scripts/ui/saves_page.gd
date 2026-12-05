@@ -1,32 +1,97 @@
 extends Control
-## 存档加载页骨架：按 data/ui/saves.json 生成固定数量的空槽位。
-## 目前不读写磁盘存档，只提供可导航的页面框架与返回路径。
+## 存档页 = 主页「继续游戏」的目标页（用户口径）。
+##
+## 职责：列出**真实**槽位（SaveStore.list_slots），点一个就继续那一局。
+##   有战斗快照 → 直接回战场（BattleRequest 带快照，走 retry_data 恢复链）；
+##   只有关卡存档 → 去选关页挑关卡。
+## 空槽位保持禁用（不产生「点了没反应」的按钮）。
 
 const CONFIG_PATH: String = "res://data/ui/saves.json"
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
+const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
+const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
 
 @onready var _grid: GridContainer = %SlotGrid
 @onready var _back_button: Button = %BackButton
 
 var _config: Dictionary = {}
+## 可注入（测试用独立目录）；为空时用默认 user://saves
+var store = null
+var rows: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	_config = ConfigLoader.read_json(CONFIG_PATH)
 	_grid.columns = int(_config.get("columns", 5))
+	if store == null:
+		store = SaveStoreClass.new()
 	_build_slots()
 	_back_button.pressed.connect(_on_back_pressed)
 
 
 func _build_slots() -> void:
 	for child: Node in _grid.get_children():
+		_grid.remove_child(child)
 		child.queue_free()
+	rows = store.list_slots()
+	var by_slot: Dictionary = {}
+	for row: Dictionary in rows:
+		by_slot[int(row.get("slot", 0))] = row
 	var slot_count: int = int(_config.get("slot_count", 50))
-	for index in slot_count:
+	for index: int in slot_count:
+		var slot: int = index + 1
 		var button: Button = Button.new()
-		button.text = "存档 %02d\n（空）" % (index + 1)
+		button.name = "Slot%02d" % slot
 		button.custom_minimum_size = Vector2(150.0, 64.0)
-		button.disabled = true
+		if by_slot.has(slot):
+			var row: Dictionary = by_slot[slot]
+			button.text = "存档 %02d\n%s\n%s" % [slot, str(row.get("level_id", "")),
+				str(row.get("updated_at", ""))]
+			button.disabled = false
+			button.pressed.connect(_on_slot_pressed.bind(slot))
+		else:
+			button.text = "存档 %02d\n（空）" % slot
+			button.disabled = true
 		_grid.add_child(button)
+
+
+## 槽位数（测试用）
+func slot_button_count() -> int:
+	return _grid.get_child_count()
+
+
+func enabled_slots() -> Array[int]:
+	var out: Array[int] = []
+	for slot: int in range(1, slot_button_count() + 1):
+		var button: Button = _grid.get_child(slot - 1) as Button
+		if button != null and not button.disabled:
+			out.append(slot)
+	return out
+
+
+## 读取某个槽位并准备继续（不改场景，方便测试断言）。
+## 返回 {ok, scene, reason}；scene 是接下来可以跳的页面。
+func resume_slot(slot: int) -> Dictionary:
+	var data = store.load_slot(slot)
+	if data == null:
+		var reason: String = "槽位 %d 读不出来：%s" % [slot, store.last_error()]
+		push_error("SavesPage: " + reason)
+		return {"ok": false, "scene": "", "reason": reason}
+	if data.level_id.is_empty():
+		var reason2: String = "槽位 %d 没有关卡 id" % slot
+		push_error("SavesPage: " + reason2)
+		return {"ok": false, "scene": "", "reason": reason2}
+	BattleRequestClass.set_pending(data.level_id, data.map_path, data.party, data.battle)
+	var target: String = BATTLE_SCENE if not (data.battle as Dictionary).is_empty() else LEVEL_SELECT
+	return {"ok": true, "scene": target, "reason": ""}
+
+
+func _on_slot_pressed(slot: int) -> void:
+	var result: Dictionary = resume_slot(slot)
+	if not bool(result.get("ok", false)):
+		return
+	get_tree().change_scene_to_file(str(result.get("scene", "")))
 
 
 func _on_back_pressed() -> void:

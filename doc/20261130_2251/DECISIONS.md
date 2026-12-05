@@ -614,3 +614,18 @@ autoload 不在编译期作用域里 → `Compile Error: Identifier not found: S
 `test_save_data` 偶发红。给 `SaveStore` 加了实例级 `dir`，测试用 `user://saves_test`。
 
 **验收**：SUITES=175 / TOTAL=6384 / FAILSUITES=0 / WALL=40.9s / SMOKE_EXIT=0。
+
+## 四十一、存档页 = 主页「继续游戏」（2026-12-06）
+
+用户口径：存档页就是主页的继续游戏入口。原来的 `saves_page.gd` 只是 50 个禁用空槽的骨架，
+现在改成**真实存档列表**：
+- `SaveStore.list_slots()` 列出真实槽位；有档的槽位显示「存档 NN / 关卡 id / 时间」并可点；空槽位保持禁用；
+- 点有档的槽位 → `resume_slot()`：读档 → `BattleRequest.set_pending(关卡, 地图, 队伍, 快照)` →
+  有战斗快照就去战场（继续那一手），只有关卡存档就去选关页；
+- 主页 `home.json` 的 `continue_scene` 本来就指向 `scenes/ui/saves.tscn`，链路现在真正通了。
+
+**并行套件互相踩档**：`test_campaign_progress` / `test_save_data` 都用默认 `user://saves` 并
+`clear_all_for_tests()`，并行时互删 → 偶发红。已改为每进程独立目录
+（`user://saves_test_*_<pid>`），彻底消除竞争。
+
+**验收**：新增 `tests/test_saves_page.gd` 10 项全绿；全量 SUITES=176 / TOTAL=6394 / FAILSUITES=0 / WALL=42s。

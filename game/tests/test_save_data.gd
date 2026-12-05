@@ -10,6 +10,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	print("=== 存档契约 ===")
 	var store = SaveStoreClass.new()
+	store.dir = "user://saves_test_data_%d" % OS.get_process_id()
 	store.clear_all_for_tests()
 
 	# 1) round-trip

@@ -86,7 +86,7 @@ func load_slot(slot: int):
 ## 列出所有非空槽位的摘要（坏档跳过并 push_warning）。
 func list_slots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var dir: DirAccess = DirAccess.open(DIR)
+	var dir: DirAccess = DirAccess.open(dir)
 	if dir == null:
 		return out
 	dir.list_dir_begin()
@@ -120,14 +120,14 @@ func delete_slot(slot: int) -> bool:
 
 ## 只给测试用：清空存档目录。
 func clear_all_for_tests() -> void:
-	var dir: DirAccess = DirAccess.open(DIR)
+	var dir: DirAccess = DirAccess.open(dir)
 	if dir == null:
 		return
 	dir.list_dir_begin()
 	var name: String = dir.get_next()
 	while not name.is_empty():
 		if not dir.current_is_dir():
-			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s" % [DIR, name]))
+			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s" % [dir, name]))
 		name = dir.get_next()
 	dir.list_dir_end()
 

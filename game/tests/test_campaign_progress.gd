@@ -15,6 +15,7 @@ func _initialize() -> void:
 func _run() -> void:
 	print("=== 通关进度 ===")
 	var store: SaveStore = SaveStore.new()
+	store.dir = "user://saves_test_campaign_%d" % OS.get_process_id()
 	store.clear_all_for_tests()
 
 	var progress: CampaignProgress = CampaignProgress.new()
