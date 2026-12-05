@@ -11,6 +11,7 @@ const SHADER_PATH: String = "res://shaders/hp_bar.gdshader"
 static var _shader: Shader = null
 
 var _sprite: Sprite2D = null
+var _shadow: Sprite2D = null
 var _mat: ShaderMaterial = null
 var _flow: float = 0.0
 var _shown: bool = false
@@ -21,6 +22,12 @@ func setup(plate: Texture2D, is_enemy: bool, size_px: Vector2, frame_px: float =
 	if _shader == null:
 		_shader = load(SHADER_PATH) as Shader
 	if _sprite == null:
+		# 投影：同一张板的暗色放大版，先画（在血条下面），让条从地形上"浮"起来
+		_shadow = Sprite2D.new()
+		_shadow.centered = true
+		_shadow.texture = plate
+		_shadow.modulate = Color(0.0, 0.0, 0.0, 0.42)
+		add_child(_shadow)
 		_sprite = Sprite2D.new()
 		_sprite.centered = true
 		add_child(_sprite)
@@ -33,6 +40,7 @@ func setup(plate: Texture2D, is_enemy: bool, size_px: Vector2, frame_px: float =
 	_sprite.material = _mat
 	_sprite.texture = plate
 	_sprite.scale = size_px / plate.get_size()
+	_shadow.scale = Vector2(_sprite.scale.x * 1.04, _sprite.scale.y * 1.55)
 	visible = true
 	_shown = true
 

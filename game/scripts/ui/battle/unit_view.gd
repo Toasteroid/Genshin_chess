@@ -23,12 +23,17 @@ const HP_FRAME_TEXTURES: Dictionary = {
 	"Boss": preload("res://assets/ui/button/HPBar_Boss.png"),
 }
 const HP_BAR_WIDTH: float = 44.0
-## 边框厚度（世界单位）：和上一版一致
-const HP_FRAME_PX: float = 1.2
+## 条高固定（贴图按比例拉伸）：边框要更粗，条也得更高，否则内区被边框吃光
+const HP_BAR_HEIGHT: float = 8.0
+## 边框厚度（世界单位）
+const HP_FRAME_PX: float = 1.8
 ## 外置护甲：素材图标 + 静态三色条纹 layer（不流动）+ 金字暗金描边
 const ARMOR_ICON_PATH: String = "res://assets/ui/button/armor.png"
-const ARMOR_ICON_SIZE: float = 12.0
-const ARMOR_ICON_OFFSET: float = 8.0
+const ARMOR_ICON_SIZE: float = 20.0
+## 图标离血条右端的空隙（世界单位）；用户要求「离血条近一些」
+const ARMOR_ICON_GAP: float = 1.5
+## armor.png 里可见盾牌占整个贴图宽度的比例（实测 67/128），用来算「贴条一侧」的位置
+const ARMOR_ICON_VISIBLE: float = 0.52
 const ARMOR_STRIPE_PERIOD: float = 3.0
 const ARMOR_COLORS: Array[Color] = [Color(0.97, 0.98, 1.0), Color(0.78, 0.81, 0.86),
 	Color(0.45, 0.48, 0.54)]
@@ -516,7 +521,7 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 	if tex == null:
 		return
 	var is_enemy: bool = unit.side == UnitState.Side.ENEMY
-	var bar_h: float = HP_BAR_WIDTH * tex.get_size().y / maxf(1.0, tex.get_size().x)
+	var bar_h: float = HP_BAR_HEIGHT
 	var key: String = "%s|%d" % [_hp_frame_key(), 1 if is_enemy else 0]
 	if _hp_bar == null or _hp_bar_key != key:
 		if _hp_bar != null:
@@ -535,7 +540,7 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 	var armor: int = int(layout.get("armor", 0))
 	if armor > 0:
 		var center: Vector2 = Vector2(
-			HP_BAR_WIDTH * 0.5 + ARMOR_ICON_OFFSET + ARMOR_ICON_SIZE * 0.5,
+			HP_BAR_WIDTH * 0.5 + ARMOR_ICON_GAP + ARMOR_ICON_SIZE * ARMOR_ICON_VISIBLE * 0.5,
 			bar_y + bar_h * 0.5)
 		_draw_armor_icon(center, armor)
 	# 血量数字
@@ -562,10 +567,14 @@ func _draw_armor_icon(center: Vector2, armor: int) -> void:
 	var font: Font = _armor_number_font()
 	if font == null:
 		return
+	# 数字**居中**在盾图标里（用户口径：放正中，别溢出图标四周即可）。
+	# 图标 20、字号 9：一位数约 4.7×6.3，四周都留得住余地。
 	var text: String = str(armor)
 	var font_size: int = 9
 	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	var pos: Vector2 = center + Vector2(-size.x * 0.5, size.y * 0.34)
+	var ascent: float = font.get_ascent(font_size)
+	var descent: float = font.get_descent(font_size)
+	var pos: Vector2 = center + Vector2(-size.x * 0.5, (ascent - descent) * 0.5)
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3,
 		ARMOR_TEXT_OUTLINE)
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ARMOR_TEXT_COLOR)
