@@ -51,6 +51,11 @@ var too_far_penalty: float = 3.0
 ## 能开火本身的奖励（从该格至少打得到一个目标）。没有它，AI 会躲在打不到人的房间里。
 var fire_bonus: float = 25.0
 
+## 敌人处于「监视」时，威胁权重放大：进入它的射界会被反应射击（反应射击也算站位成本）。
+var overwatch_threat_mult: float = 1.6
+## 我方站位能覆盖（视线+射程内）的敌人越多，越适合落地开监视：每个敌人给的加分。
+var overwatch_cover_bonus: float = 0.6
+
 ## 近战贴到武器射程内的奖励（冲脸到位）。
 var melee_reach_bonus: float = 6.0
 ## 近战每差 1 格的扣分（驱动主动冲脸）。
@@ -97,6 +102,8 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.band_bonus = float(data.get("band_bonus", weights.band_bonus))
 	weights.too_close_penalty = float(data.get("too_close_penalty", weights.too_close_penalty))
 	weights.too_far_penalty = float(data.get("too_far_penalty", weights.too_far_penalty))
+	weights.overwatch_threat_mult = float(data.get("overwatch_threat_mult", weights.overwatch_threat_mult))
+	weights.overwatch_cover_bonus = float(data.get("overwatch_cover_bonus", weights.overwatch_cover_bonus))
 	weights.fire_bonus = float(data.get("fire_bonus", weights.fire_bonus))
 	weights.melee_reach_bonus = float(data.get("melee_reach_bonus", weights.melee_reach_bonus))
 	weights.charge_pull = float(data.get("charge_pull", weights.charge_pull))
@@ -140,6 +147,8 @@ func to_dict() -> Dictionary:
 		"band_bonus": band_bonus,
 		"too_close_penalty": too_close_penalty,
 		"too_far_penalty": too_far_penalty,
+		"overwatch_threat_mult": overwatch_threat_mult,
+		"overwatch_cover_bonus": overwatch_cover_bonus,
 		"fire_bonus": fire_bonus,
 		"melee_reach_bonus": melee_reach_bonus,
 		"charge_pull": charge_pull,

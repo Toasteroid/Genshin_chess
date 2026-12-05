@@ -23,6 +23,10 @@
   "_approach_comment": "始终存在一点「向最近敌人靠近」的梯度，用来在完全打不到时脱出死角；必须小于射程带权重，不能破坏卡边缘。",
   "approach_scale": 0.3,
 
+  "_overwatch_comment": "监视：敌人处于监视时威胁放大（overwatch_threat_mult）；我方站位覆盖更多敌人时给 overwatch_cover_bonus。",
+  "overwatch_threat_mult": 1.6,
+  "overwatch_cover_bonus": 0.6,
+
   "_melee_comment": "近战：贴到武器射程内给 melee_reach_bonus，没贴到时按剩余格数扣 charge_pull（主动冲脸）。",
   "melee_reach_bonus": 6,
   "charge_pull": 4,

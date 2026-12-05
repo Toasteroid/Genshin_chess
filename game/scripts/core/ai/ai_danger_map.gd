@@ -86,6 +86,9 @@ static func build(
 				reach = maxi(1, weapon.definition.max_range)
 				weight = clampf(weapon.definition.attack / maxf(0.001, weights.threat_attack_ref),
 					_MIN_WEIGHT, _MAX_WEIGHT)
+		# 敌人正在监视：进入它的射界会被反应射击，威胁要放大
+		if enemy.is_on_overwatch():
+			weight *= weights.overwatch_threat_mult
 		sources.append({"cell": enemy_cell, "reach": reach, "weight": weight})
 		min_cell.x = mini(min_cell.x, enemy_cell.x - reach)
 		min_cell.y = mini(min_cell.y, enemy_cell.y - reach)

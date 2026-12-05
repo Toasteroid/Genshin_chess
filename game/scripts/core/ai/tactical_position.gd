@@ -37,6 +37,8 @@ class Slot extends RefCounted:
 	## AiTargetScorer 口径的期望收益分
 	var dpr: float = 0.0
 	var band: float = 0.0
+	## 从这格能用主武器覆盖（视线+射程）的敌人数量 —— 监视价值
+	var covered: int = 0
 	var guard: float = 0.0
 	var total: float = 0.0
 	## 廉价启发式分（只用于挑 finalist）
@@ -196,6 +198,7 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 		slot.target_id = -1
 		if weapon != null:
 			var best: float = 0.0
+			var covered_count: int = 0
 			for raw_target: Variant in targets:
 				var target: UnitState = raw_target as UnitState
 				if target == null or not target.can_be_targeted():
@@ -208,6 +211,7 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 					target.is_on_overwatch(), cell_kind_of, balance)
 				if not preview.legal:
 					continue
+				covered_count += 1
 				var score: float = AiTargetScorer.score_of(preview, target, weights)
 				# 集火目标加分 + 风格模块的目标偏好（特殊单位可以从这里改目标观）
 				score += AiSquadPlanner.target_bonus(target.unit_id, focus, weights)
@@ -219,14 +223,17 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 					best = score
 					slot.target_id = target.unit_id
 			slot.dpr = best
+			slot.covered = covered_count
 		var fire: float = weights.fire_bonus if slot.dpr > 0.0 else 0.0
+		# 监视价值：这一格能盯住的敌人越多，落地监视越划算（反应射击也进站位分）
+		var overwatch: float = weights.overwatch_cover_bonus * float(slot.covered)
 		# 「靠近敌人」只在**这一格根本打不到人**时才算：否则会破坏射程带的「卡边缘」。
 		var approach: float = 0.0
 		if slot.dpr <= 0.0:
 			var nearest: int = _nearest_distance(slot.cell, targets, grid)
 			if nearest < (1 << 30):
 				approach = -weights.approach_scale * float(nearest)
-		slot.total = slot.dpr + slot.band + slot.guard + fire + approach \
+		slot.total = slot.dpr + slot.band + slot.guard + fire + overwatch + approach \
 			- weights.travel_penalty * float(slot.steps)
 	finalists.sort_custom(func(a: Slot, b: Slot) -> bool:
 		if not is_equal_approx(a.total, b.total):
