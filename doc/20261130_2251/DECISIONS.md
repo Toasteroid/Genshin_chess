@@ -477,3 +477,17 @@
 
 验证：离线渲染（`hp_bar_render.tscn`）逐像素看金属框、凹陷内区、接缝阴影、居中金字；
 真机 17 个 UnitView 都有血条且投影层存在；全量 172 套件 / 6336 断言 / 0 失败。
+
+## 三十一、头像旁三条量表（HP/WILL/弹匣）统一美化（2026-12-05）
+
+复用了单位血条那套外观：`HPBar.png` 当框 + `shaders/hp_bar.gdshader`（银色金属框 + A-B-A 低对比 + 极慢滚动 + 浮雕/投影）。为此 shader 扩了两个通用开关：
+- `use_palette/palA/palB`：用调色板代替阵营色（HUD 量表各用自己的颜色）；
+- `segments/seg_filled`：分段填充（弹匣按「每发一段」，空格是近黑空槽）。
+
+新增 `stat_bar_view.gd`（Control：TextureRect 框 + shader + 投影层），`VitalsBars` 改成三条：
+HP（绿 0.50/0.43）、WILL（琥珀 0.72/0.62）、弹匣（蓝钢 0.49/0.40，分段）。
+条高 HP/WILL 20、弹匣 12；边框 2.4（弹匣 1.6）。数值仍外置在条右侧（用户 2026-11-21 口径），并加了暗色描边。
+
+守卫：tests/test_ui_vitals_bars.gd 13 项（三条存在 / 走 StatBarView / 调色板互不相同 / 比例跟随单位真实数值 / 弹匣分段=容量且已装=当前弹药 / 无限弹药隐藏 / null 清空）。
+
+渲染检查：hp_bar_render.tscn 现在同时渲染 6 个棋子血条 + 真实的 VitalsBars 三条。

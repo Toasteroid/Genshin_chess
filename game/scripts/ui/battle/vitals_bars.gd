@@ -9,12 +9,24 @@ extends Control
 ##
 ## 只读 UnitState（A-17）：不改任何状态。
 
-const HP_COLOR: Color = Color(0.35, 0.80, 0.40)
-const WILL_COLOR: Color = Color(0.95, 0.80, 0.30)
+## 量表的 A/B 对比色（和血条同口径：低对比、避免高饱和）
+const StatBarViewClass = preload("res://scripts/ui/battle/stat_bar_view.gd")
+const HP_PAL_A: Color = Color(0.50, 0.66, 0.50)
+const HP_PAL_B: Color = Color(0.43, 0.58, 0.44)
+const WILL_PAL_A: Color = Color(0.72, 0.62, 0.31)
+const WILL_PAL_B: Color = Color(0.63, 0.54, 0.27)
+## 弹匣用冷色（蓝钢）：和 HP 绿、WILL 琥珀、边框银都分得开
+const AMMO_PAL_A: Color = Color(0.49, 0.59, 0.71)
+const AMMO_PAL_B: Color = Color(0.40, 0.50, 0.62)
+## 条高（HUD 比例下比棋盘点位条粗，边框才看得出来）
+const BAR_HEIGHT: float = 20.0
+const AMMO_HEIGHT: float = 12.0
+const FRAME_PX: float = 2.4
+## 弹匣条更矮，边框也要按比例收细，否则整个条会被银色吞掉
+const AMMO_FRAME_PX: float = 1.6
 const BACK_COLOR: Color = Color(0.10, 0.11, 0.13, 0.92)
 const BORDER_COLOR: Color = Color(0.55, 0.58, 0.64, 0.85)
 const TEXT_COLOR: Color = Color(0.90, 0.92, 0.96, 0.98)
-const BAR_HEIGHT: float = 18.0
 const GAP: float = 8.0
 const PADDING: float = 3.0
 ## 右侧数值区宽度（文字外置，避免压在条上看不清）
@@ -30,6 +42,42 @@ var _ammo: int = 0
 var _ammo_cap: int = 0
 var _ammo_infinite: bool = false
 
+## 三条量表（HP / WILL / 弹匣）：都用 StatBarView（HPBar 贴图框 + 同一个 shader）
+var _hp_view = null
+var _will_view = null
+var _ammo_view = null
+
+
+func _ready() -> void:
+	_hp_view = _make_bar("HpBar", HP_PAL_A, HP_PAL_B, BAR_HEIGHT)
+	_will_view = _make_bar("WillBar", WILL_PAL_A, WILL_PAL_B, BAR_HEIGHT)
+	_ammo_view = _make_bar("AmmoBar", AMMO_PAL_A, AMMO_PAL_B, AMMO_HEIGHT, AMMO_FRAME_PX)
+	_layout_bars()
+
+
+func _make_bar(node_name: String, pal_a: Color, pal_b: Color, height: float,
+		frame_px: float = FRAME_PX):
+	var bar = StatBarViewClass.new()
+	bar.name = node_name
+	bar.custom_minimum_size = Vector2(0.0, height)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bar)
+	bar.setup(pal_a, pal_b, frame_px)
+	return bar
+
+
+## 三条的位置：HP / WILL / 弹匣自上而下，右边都留出数值区。
+func _layout_bars() -> void:
+	if _hp_view == null:
+		return
+	var bar_width: float = maxf(0.0, size.x - PADDING * 2.0 - TEXT_WIDTH)
+	_hp_view.position = Vector2(PADDING, PADDING)
+	_hp_view.size = Vector2(bar_width, BAR_HEIGHT)
+	_will_view.position = Vector2(PADDING, PADDING + BAR_HEIGHT + GAP)
+	_will_view.size = Vector2(bar_width, BAR_HEIGHT)
+	_ammo_view.position = Vector2(PADDING, PADDING + (BAR_HEIGHT + GAP) * 2.0)
+	_ammo_view.size = Vector2(bar_width, AMMO_HEIGHT)
+
 
 ## 绑定一个单位；传 null 表示清空。
 func configure(unit: UnitState) -> void:
@@ -38,6 +86,7 @@ func configure(unit: UnitState) -> void:
 		_will_ratio = 0.0
 		_hp_text = "-"
 		_will_text = "-"
+		_push_bars()
 		queue_redraw()
 		return
 	var max_hp: int = unit.get_max_hp()
@@ -47,7 +96,21 @@ func configure(unit: UnitState) -> void:
 	_will_ratio = 0.0 if max_will <= 0.0 else clampf(unit.get_will() / max_will, 0.0, 1.0)
 	_hp_text = "%d/%d" % [unit.get_hp(), max_hp]
 	_will_text = "%d/%d" % [int(round(unit.get_will())), int(round(max_will))]
+	_push_bars()
 	queue_redraw()
+
+
+## 把比例/段数喂给三个 StatBarView（真正的绘制在它们自己的 shader 里）。
+func _push_bars() -> void:
+	if _hp_view != null:
+		_hp_view.set_ratio(_hp_ratio)
+	if _will_view != null:
+		_will_view.set_ratio(_will_ratio)
+	if _ammo_view != null:
+		var show_ammo: bool = _ammo_cap > 0 and not _ammo_infinite
+		_ammo_view.visible = show_ammo
+		if show_ammo:
+			_ammo_view.set_segments(_ammo_cap, _ammo)
 
 
 func hp_ratio() -> float:
@@ -71,6 +134,7 @@ func configure_ammo(ammo: int, cap: int, infinite: bool = false) -> void:
 	_ammo = maxi(0, ammo)
 	_ammo_cap = maxi(0, cap)
 	_ammo_infinite = infinite
+	_push_bars()
 	queue_redraw()
 
 
@@ -82,33 +146,33 @@ func ammo_cap() -> int:
 	return _ammo_cap
 
 
+## 只画右侧数值；条本身由三个 StatBarView 画（它们自管位置与 shader）。
 func _draw() -> void:
 	var bar_width: float = maxf(0.0, size.x - PADDING * 2.0 - TEXT_WIDTH)
-	var y: float = PADDING
-	_draw_row(Rect2(PADDING, y, bar_width, BAR_HEIGHT), _hp_ratio, HP_COLOR, _hp_text)
-	y += BAR_HEIGHT + GAP
-	_draw_row(Rect2(PADDING, y, bar_width, BAR_HEIGHT), _will_ratio, WILL_COLOR, _will_text)
-	# 弹匣：WILL 下方一排分离小条，打一发少一格；空格就是需要换弹
-	if _ammo_cap > 0 and not _ammo_infinite:
-		var pip_y: float = y + BAR_HEIGHT + 5.0
-		var pip_h: float = 6.0
-		var gap: float = 3.0
-		var pip_w: float = maxf(2.0, (bar_width - gap * float(_ammo_cap - 1)) / float(_ammo_cap))
-		for index: int in _ammo_cap:
-			var x: float = PADDING + float(index) * (pip_w + gap)
-			var filled: bool = index < _ammo
-			draw_rect(Rect2(x, pip_y, pip_w, pip_h),
-				Color(0.95, 0.78, 0.28, 0.95) if filled else Color(0.12, 0.14, 0.17, 0.92))
-			draw_rect(Rect2(x, pip_y, pip_w, pip_h), Color(0.42, 0.45, 0.50, 0.8), false, 1.0)
-
-
-## 一行 = 条 + 右侧数值（数值在条外，任何条宽都看得清）。
-func _draw_row(rect: Rect2, ratio: float, color: Color, label: String) -> void:
-	draw_rect(rect, BACK_COLOR)
-	if ratio > 0.0:
-		draw_rect(Rect2(rect.position, Vector2(rect.size.x * ratio, rect.size.y)), color)
-	draw_rect(rect, BORDER_COLOR, false, 1.0)
 	var font: Font = ThemeDB.fallback_font
-	if font != null:
-		draw_string(font, Vector2(rect.position.x + rect.size.x + 8.0, rect.position.y + rect.size.y - 3.0),
-			label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_COLOR)
+	if font == null:
+		return
+	_draw_value(font, PADDING + BAR_HEIGHT, PADDING + BAR_HEIGHT * 0.5, _hp_text, bar_width)
+	_draw_value(font, PADDING + (BAR_HEIGHT + GAP) + BAR_HEIGHT,
+		PADDING + BAR_HEIGHT + GAP + BAR_HEIGHT * 0.5, _will_text, bar_width)
+	if _ammo_cap > 0 and not _ammo_infinite:
+		_draw_value(font, PADDING + (BAR_HEIGHT + GAP) * 2.0 + AMMO_HEIGHT,
+			PADDING + (BAR_HEIGHT + GAP) * 2.0 + AMMO_HEIGHT * 0.5,
+			"%d/%d" % [_ammo, _ammo_cap], bar_width)
+
+
+## 数值外置在条右侧（用户 2026-11-21：条太细，条内白字看不清）。
+func _draw_value(font: Font, text_left: float, center_y: float, label: String,
+		bar_width: float) -> void:
+	var size_px: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
+	var baseline: float = center_y + (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) * 0.5
+	var pos: Vector2 = Vector2(PADDING + bar_width + 8.0, baseline)
+	draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 3,
+		Color(0.05, 0.06, 0.08, 0.85))
+	draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_COLOR)
+
+
+## 面板尺寸变化时重排三条（HUD 会按分辨率改大小）。
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_layout_bars()

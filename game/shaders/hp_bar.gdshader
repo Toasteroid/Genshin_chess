@@ -13,6 +13,14 @@ uniform float hp_frac = 1.0;
 uniform float shield_frac = 0.0;
 uniform float team = 0.0;
 uniform float flow = 0.0;
+// 调色板（HUD 的量表用）：use_palette=1 时用 palA/palB 代替阵营色
+uniform vec3 palA = vec3(0.50, 0.66, 0.50);
+uniform vec3 palB = vec3(0.43, 0.58, 0.44);
+uniform float use_palette = 0.0;
+// 分段（弹匣用）：segments < 2 表示连续条；否则按段填充 seg_filled 段
+uniform float segments = 1.0;
+uniform float seg_filled = 0.0;
+uniform float seg_gap_px = 1.6;
 
 // 低对比阵营色
 const vec3 OWN_A = vec3(0.50, 0.66, 0.50);
@@ -55,9 +63,26 @@ void fragment() {
     if (inner) {
         float hp_end = clamp(hp_frac, 0.0, 1.0);
         float shield_end = clamp(hp_frac + shield_frac, 0.0, 1.0);
-        if (p.x <= hp_end) {
+        vec3 col_a = use_palette > 0.5 ? palA : (team > 0.5 ? FOE_A : OWN_A);
+        vec3 col_b = use_palette > 0.5 ? palB : (team > 0.5 ? FOE_B : OWN_B);
+        bool segmented = segments >= 2.0;
+        float seg_index = 0.0;
+        bool in_gap = false;
+        if (segmented) {
+            float segf = p.x * segments;
+            seg_index = floor(segf);
+            float gapf = seg_gap_px / max(w / segments, 0.001);
+            float fract_in = fract(segf);
+            in_gap = fract_in < gapf * 0.5 || fract_in > 1.0 - gapf * 0.5;
+        }
+        if (segmented && (in_gap || seg_index >= seg_filled)) {
+            // 弹匣里未装的格子 / 段间缝隙：近黑空槽
+            color = LOST;
+            color *= mix(1.04, 0.92, UV.y);
+            color += grain * 0.5;
+        } else if (p.x <= hp_end) {
             float t = p.x + flow;
-            color = mix(team > 0.5 ? FOE_B : OWN_B, team > 0.5 ? FOE_A : OWN_A, ab(t));
+            color = mix(col_b, col_a, ab(t));
             // 填充纵向明暗 + 顶部玻璃高光
             color *= mix(1.10, 0.86, UV.y);
             color = mix(color, vec3(1.0), smoothstep(0.46, 0.30, UV.y) * 0.10);

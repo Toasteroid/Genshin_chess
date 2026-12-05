@@ -36,6 +36,19 @@ func _ready() -> void:
 		holder.add_child(view)
 		view.configure(unit, Color(0.42, 0.72, 1.0) if int(entry["side"]) == 0
 			else Color(0.92, 0.36, 0.3))
+	# HUD 头像旁的三条（HP / WILL / 弹匣）——用真实的 VitalsBars 本体
+	var hud: Control = Control.new()
+	hud.position = Vector2(10.0, 296.0)
+	hud.scale = Vector2(2.3, 2.3)
+	vp.add_child(hud)
+	var vitals = VitalsBars.new()
+	vitals.size = Vector2(360.0, 80.0)
+	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(vitals)
+	var hero: UnitState = _make_unit(77, 0, "Normal", 90, 54, 2, 60.0, 42.0)
+	vitals.configure(hero)
+	vitals.configure_ammo(3, 5, false)
+
 	for i: int in 6:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -46,15 +59,20 @@ func _ready() -> void:
 
 
 func _make_unit(unit_id: int, side: int, rank: String, max_hp: int, hp: int,
-		armor: int) -> UnitState:
+		armor: int, will_max: float = 0.0, will_now: float = 0.0) -> UnitState:
+	var level1: Dictionary = {"HP": max_hp, "SPEED": 4, "MOTIVE": 100.0}
+	if will_max > 0.0:
+		level1["WILL"] = will_max
 	var config: Dictionary = {
 		"id": "hp_demo_%d" % unit_id,
 		"rank": rank,
-		"level1": {"HP": max_hp, "SPEED": 4, "MOTIVE": 100.0},
+		"level1": level1,
 		"level2": {"ARMOR": armor},
 	}
 	var unit: UnitState = UnitState.new()
 	unit.setup(unit_id, side, config)
 	if hp < max_hp:
 		unit.apply_direct_hp_loss(max_hp - hp)
+	if will_max > 0.0 and will_now < will_max:
+		unit.change_will(will_now - will_max)
 	return unit
