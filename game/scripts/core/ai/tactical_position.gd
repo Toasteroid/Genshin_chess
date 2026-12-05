@@ -234,7 +234,10 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		if weapon != null:
 			var best: float = 0.0
 			var covered_count: int = 0
-			for raw_target: Variant in targets:
+			# 先按射程粗筛：preview_volley 是完整弹道链（视线/掩体/命中，单次约 2ms），
+			# 而「格子×目标」里绝大多数根本不在射程内。真机实测 213 次预判 0 次在射程内，
+			# 全在白白计算 —— 这就是「敌人一行动就卡一下」的主因。
+			for raw_target: Variant in _cheap_reachable_targets(slot.cell, targets, weapon, grid):
 				var target: UnitState = raw_target as UnitState
 				if target == null or not target.can_be_targeted():
 					continue
@@ -283,6 +286,29 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
 	return finalists
+
+## 廉价粗筛：只保留「在武器射程内」的目标（不做视线/掩体/命中）。
+## 只用来避免为「射程外」的目标跑完整弹道预判；真正的合法性仍由 preview_volley 判。
+static func _cheap_reachable_targets(cell: Vector2i, targets: Array, weapon: WeaponState,
+		grid: GridState) -> Array:
+	var out: Array = []
+	if grid == null:
+		return out
+	var reach: int = 1 << 30
+	if weapon != null and weapon.definition != null:
+		reach = maxi(1, weapon.definition.max_range)
+	for raw: Variant in targets:
+		var target: UnitState = raw as UnitState
+		if target == null or not target.can_be_targeted():
+			continue
+		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
+		if target_cell.x < 0:
+			continue
+		if BoardMetrics.euclidean_tiles(cell, target_cell) > reach:
+			continue
+		out.append(target)
+	return out
+
 
 ## 从某格「真的打得到」的目标（视线通 + 在武器射程内）。
 ## 站位打分用它把「隔着墙的敌人」排除在射程带之外 —— 隔离墙后没有射程带可言。

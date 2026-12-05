@@ -351,3 +351,20 @@
 
 **真机复验**：战斗中按 SKIP -> 第二波刷新且轴里只有我方；再跳一次到第三波 ->
 抱人/撤退/心控/自杀全跑（carry=run=vodya=true，纵火者 3 具尸体、心控特效 3 处落在目标身上）。
+
+## 二十四、敌人行动卡顿：站位评估对「射程外目标」跑完整弹道预判（2026-12-05）
+
+**现象**：敌人一行动，游戏就明显卡一下。
+
+**定位**（探针分区计时）：`TacticalPosition.evaluate` 一次 **475ms**，`preview_steps` 一次 **800ms**；
+拆开后 `gather` 0ms / `evaluate` 450ms / `focus_target` 7ms / `engaging_targets`×71 <1ms，
+热点在 stage-2 对**每个「可达格 × 目标」**跑 `AttackResolver.preview_volley`（完整弹道链，约 2ms）。
+真机实测那 213 次预判里 **0 次**在射程内 —— 全是白算。
+
+**修法**：加一步**廉价射程粗筛**（`_cheap_reachable_targets`），只对射程内的目标跑完整预判；
+合法性仍由 `preview_volley` 判定（粗筛只做「切比雪夫距离 ≤ 武器射程」，不改行为）。
+
+**实测**：`evaluate` **475 → 32ms**；真机 `_update_enemy_intent` 单次 **~1000 → 4ms**，
+`_refresh_enemy_intents` 全部敌人 **~2300 → 137ms**，战斗中 FPS 111。
+
+**守卫**：`tests/test_ai_eval_perf.gd`（evaluate ≤150ms / decide ≤300ms / preview_steps ≤600ms）。
