@@ -31,6 +31,7 @@ func _run() -> void:
 	await _case_downed(service)
 	await _case_dialogue(service)
 	await _case_enemy_turn(service)
+	await _case_spawned_chapter(service)
 
 	# 清测试目录
 	var folder: DirAccess = DirAccess.open(_dir)
@@ -165,6 +166,40 @@ func _case_enemy_turn(service) -> void:
 	# 战斗能继续推进：连续 advance 不应卡死/报错
 	var state_after: int = restored.session.advance()
 	_check("C. 读档后 advance 正常返回（state=%d）" % state_after, state_after >= 0)
+	restored.queue_free()
+	await _frames(2)
+
+
+# ------------------------------------------------- D. 已经 spawn 过敌人的章节里存档
+## 风险点：读档会从「本章开头」重播，如果本章里有 spawn/battle_start 这类有副作用的步骤，
+## 重播就可能把敌人再刷一遍。这一组专门盯「读档后单位数不增加」。
+func _case_spawned_chapter(service) -> void:
+	var scene = await _battle_to_wave()
+	await _frames(6)
+	var units_before: int = scene.scenario.units.size()
+	var enemies_before: int = 0
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.ENEMY:
+			enemies_before += 1
+	_check("D. 第一波已入场（单位 %d / 敌人 %d）" % [units_before, enemies_before],
+		enemies_before > 0)
+	var chapter_before: String = scene.story_runner.current_chapter()
+	var snapshot: Dictionary = _capture(scene)
+	service.autosave_battle(snapshot, true)
+	scene.queue_free()
+	await _frames(2)
+	var restored = await _resume(service)
+	await _frames(6)
+	var enemies_after: int = 0
+	for unit2: UnitState in restored.scenario.units:
+		if unit2.side == UnitState.Side.ENEMY:
+			enemies_after += 1
+	_check("D. 读档后章节一致（%s）" % restored.story_runner.current_chapter(),
+		restored.story_runner.current_chapter() == chapter_before)
+	_check("D. 读档后敌人没有翻倍（%d -> %d）" % [enemies_before, enemies_after],
+		enemies_after == enemies_before)
+	_check("D. 读档后总单位数一致（%d -> %d）" % [units_before, restored.scenario.units.size()],
+		restored.scenario.units.size() == units_before)
 	restored.queue_free()
 	await _frames(2)
 
