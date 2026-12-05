@@ -90,23 +90,9 @@ func _execute(step: Dictionary) -> bool:
 		"move_to":
 			return await _move_to(_cell(step.get("cell", [])), float(step.get("timeout", 20.0)))
 		"click_actor":
-			var actor_id: int = int(step.get("unit", flow.get("actor_id", 1)))
-			var actor_cell: Vector2i = _actor_cell(actor_id)
-			if actor_cell == BoardInteraction.OUT_OF_BOUNDS:
-				return false
-			await _click_world(actor_cell)
-			await _frames(2)
-			return true
+			return await _select_actor(int(step.get("unit", flow.get("actor_id", 1))))
 		"click_skill":
-			var slot: Control = _skill_slot(str(step.get("id", "")))
-			if slot == null or not slot.visible:
-				_log("找不到可见技能按钮：%s" % str(step.get("id", "")))
-				return false
-			_log("点击技能 %s @ %s" % [str(step.get("id", "")), str(slot.get_global_rect())])
-			await _click_control(slot)
-			_log("技能点击后 armed=%s" % str(battle.intents.target_intents.armed_slot))
-			await _frames(2)
-			return true
+			return await _click_skill_step(step)
 		"follow_unit":
 			return await _follow_unit(step)
 		"combat_bot":
@@ -118,18 +104,7 @@ func _execute(step: Dictionary) -> bool:
 		"reload_once":
 			return await _reload_once(step)
 		"click_nearest_target":
-			var target_cell: Vector2i = _nearest_target()
-			if target_cell == BoardInteraction.OUT_OF_BOUNDS:
-				# 靶子已经全部打掉：这一步的目标已达成，不是失败（但必须留痕，不许静默）
-				_log("click_nearest_target：场上已无靶子（剩 %d），视为已达成" % banner_targets_left())
-				return true
-			_log("点击靶子 %s" % str(target_cell))
-			await _click_world(target_cell)
-			_log("靶子点击后 armed=%s targets=%d" % [
-				str(battle.intents.target_intents.armed_slot),
-				battle.scenario.targets.remaining()])
-			await _frames(2)
-			return true
+			return await _click_nearest_target_step()
 		"press_key":
 			var key: int = _keycode(str(step.get("key", "F")))
 			await _press_key(key)
@@ -416,6 +391,91 @@ func _perform_heal(actor: UnitState, decision: AiDecision) -> bool:
 		await _click_world(target_cell)
 		await _frames(6)
 	return true
+
+
+## 点最近的靶子并验证「真的开火了」：靶子数必须减少（或 armed 被消费）。
+## 没打出去就重试（真机 2026-12-05：点靶子那一下被吞 -> 整段超时）。
+func _click_nearest_target_step() -> bool:
+	for attempt: int in 3:
+		var target_cell: Vector2i = _nearest_target()
+		if target_cell == BoardInteraction.OUT_OF_BOUNDS:
+			# 靶子已经全部打掉：这一步的目标已达成，不是失败（但必须留痕，不许静默）
+			_log("click_nearest_target：场上已无靶子（剩 %d），视为已达成" % banner_targets_left())
+			return true
+		var before: int = battle.scenario.targets.remaining()
+		_log("点击靶子 %s（剩 %d）" % [str(target_cell), before])
+		await _click_world(target_cell)
+		for frame: int in 40:
+			await _frames(1)
+			if battle.scenario.targets.remaining() < before:
+				_log("靶子点击后 armed=%s targets=%d（已开火）" % [
+					str(battle.intents.target_intents.armed_slot),
+					battle.scenario.targets.remaining()])
+				return true
+		_log("点靶子没开火（第 %d 次）：armed=%s targets=%d" % [
+			attempt + 1, str(battle.intents.target_intents.armed_slot),
+			battle.scenario.targets.remaining()])
+		await _wait_settled()
+	return false
+
+
+## 点技能按钮并验证结果：开火类必须真的进入瞄准（armed_slot == slot）。
+## 没进入就重试，必要时先重新选中单位 —— 这就是 2026-12-05 那次偶发失败的闭环修复。
+func _click_skill_step(step: Dictionary) -> bool:
+	var id_text: String = str(step.get("id", ""))
+	var expected_arm: String = ""
+	if id_text == "main_weapon_fire":
+		expected_arm = "main"
+	elif id_text == "sub_weapon_fire":
+		expected_arm = "secondary"
+	for attempt: int in 3:
+		var slot: Control = _skill_slot(id_text)
+		if slot == null or not slot.visible:
+			_log("找不到可见技能按钮：%s" % id_text)
+			return false
+		_log("点击技能 %s @ %s" % [id_text, str(slot.get_global_rect())])
+		await _click_control(slot)
+		if expected_arm.is_empty():
+			await _frames(2)
+			return true
+		var armed: bool = false
+		for frame: int in 24:
+			await _frames(1)
+			if battle.intents.target_intents.armed_slot == expected_arm:
+				armed = true
+				break
+		if armed:
+			return true
+		_log("开火槽未进入瞄准（第 %d 次）：armed=%s" % [
+			attempt + 1, str(battle.intents.target_intents.armed_slot)])
+		# 常见原因：单位没被选中（点完单位没生效）-> 重新选中再来一次
+		var actor_id: int = int(flow.get("actor_id", 1))
+		var current: UnitState = battle.session.current_unit()
+		if current != null:
+			actor_id = current.unit_id
+		await _select_actor(actor_id)
+	return false
+
+
+## 选中某个单位，并**验证真的选中了**（真机 2026-12-05 偶发：点完单位没选中，
+## 接着点开火按钮就被拒「先点选阿廖莎」-> armed 为空 -> 后面整段超时）。
+## 每次重试都记日志；连续失败要能看出当时的屏幕状态（选中/当前单位/AP）。
+func _select_actor(actor_id: int) -> bool:
+	for attempt: int in 3:
+		var actor_cell: Vector2i = _actor_cell(actor_id)
+		if actor_cell == BoardInteraction.OUT_OF_BOUNDS:
+			_log("选中 u%d 失败：找不到它的格子" % actor_id)
+			return false
+		await _click_world(actor_cell)
+		for frame: int in 20:
+			await _frames(1)
+			if battle.selection.selected_unit_id == actor_id:
+				return true
+		_log("选中 u%d 第 %d 次没生效（selected=%d current=%s）" % [
+			actor_id, attempt + 1, battle.selection.selected_unit_id,
+			str(battle.session.current_unit().unit_id if battle.session.current_unit() != null else -1)])
+		await _wait_settled()
+	return false
 
 
 ## 点技能按钮。角色技能在左下角面板里，**默认是收起的（"技能 ▶"）**：
