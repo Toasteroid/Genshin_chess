@@ -89,15 +89,117 @@ static func project(actor: UnitState, actor_cell: Vector2i, decision: AiDecision
 	return out
 
 
-## 一次算完某一方所有单位的意图（威胁图只建一次：威胁源对同阵营是同一批人）。
+## 一次性结束回合的动作（所以只有第一 AP，只有蓝色）。
+## 依据：主武器开火 = 消耗全部剩余 AP 并结束回合（battle_intents.try_fire 口径），
+## 技能/监视/结束回合同理。RELOAD/HEAL/MOVE/OPEN_DOOR 不在此列。
+const TURN_ENDING_KINDS: Array[int] = [
+	AiDecision.Kind.ATTACK,
+	AiDecision.Kind.COMBO,
+	AiDecision.Kind.SKILL_AIM,
+	AiDecision.Kind.SKILL_DEFENSE,
+	AiDecision.Kind.SKILL_BURN,
+	AiDecision.Kind.OVERWATCH,
+	AiDecision.Kind.END_TURN,
+]
+
+
+## 预览一个单位本回合最多 max_steps 步计划（Into the Breach 式「先公示、再执行」）。
+##
+## 第二 AP 的算法（用户 2026-12-05 选的口径：快照试跑）：
+##   在真实状态上算出第一 AP -> **快照 + 模拟它的位移** -> 用剩余 AP 再决策 -> **还原快照**。
+## 只模拟位移/开门这类不改伤害的决定；开火/技能本身就结束回合，不存在第二 AP。
+##
+## 硬约束：本函数**绝不能**让外部状态发生变化。任何还原失败都会 push_error（禁止静默失败）。
+static func preview_steps(
+	actor: UnitState,
+	scenario: BattleScenario,
+	session: BattleSession,
+	pathfinder: BattlePathfinder,
+	balance: CombatBalance,
+	danger: AiDangerMap = null,
+	max_steps: int = 2
+) -> Array:
+	if actor == null or scenario == null or session == null or not actor.is_active():
+		return []
+	var grid: GridState = scenario.grid
+	if grid == null or not grid.has_unit(actor.unit_id):
+		return []
+	var saved_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var saved_ap: int = actor.get_ap()
+	var opened_door: Vector2i = Vector2i(-1, -1)
+	var opened_kind: int = -1
+	var steps: Array = []
+	var cursor: Vector2i = saved_cell
+	var ap_left: int = saved_ap
+	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	var target_list: Array = []
+	var allies: Array = []
+	for unit: UnitState in scenario.units:
+		if not unit.is_active():
+			continue
+		if unit.side == actor.side:
+			allies.append(unit)
+		else:
+			target_list.append(unit)
+	var weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
+	if weights == null:
+		weights = AiWeights.load_from()
+	var style_id: StringName = scenario.ai_style_of(actor.unit_id)
+	for index: int in max_steps:
+		if ap_left <= 0 and index > 0:
+			break
+		actor.set_ap(ap_left)
+		var decision: AiDecision = AiBrain.decide(
+			actor, cursor, weapon, pathfinder, target_list, grid,
+			Callable(grid, "cell_kind_at"), balance, weights, allies,
+			scenario.character_skills_of(actor.unit_id), style_id, danger)
+		if decision == null:
+			break
+		var step: Dictionary = _step_of(actor, cursor, decision, grid, index + 1)
+		if step.is_empty():
+			break
+		steps.append(step)
+		if decision.kind in TURN_ENDING_KINDS:
+			break
+		var cost: int = _ap_cost_of(decision, actor)
+		if cost < 0:
+			break
+		# 快照 -> 模拟这一步对棋盘的影响（只处理不改伤害的类型）
+		if decision.kind == AiDecision.Kind.MOVE and not decision.dest_cell == cursor:
+			grid.place_unit(actor.unit_id, decision.dest_cell)
+			pathfinder.sync_cells([cursor, decision.dest_cell])
+			cursor = decision.dest_cell
+		elif decision.kind == AiDecision.Kind.OPEN_DOOR:
+			opened_door = decision.dest_cell
+			opened_kind = grid.cell_kind_at(opened_door)
+			grid.set_cell_kind(opened_door, CellKind.Type.OPEN)
+			pathfinder.sync_cells([opened_door])
+		ap_left = maxi(0, ap_left - cost)
+		if ap_left <= 0:
+			break
+	# ---- 还原（无论如何都要走这里） ----
+	actor.set_ap(saved_ap)
+	grid.place_unit(actor.unit_id, saved_cell)
+	pathfinder.sync_cells([cursor, saved_cell])
+	if opened_kind >= 0 and opened_door.x >= 0:
+		grid.set_cell_kind(opened_door, opened_kind)
+		pathfinder.sync_cells([opened_door])
+	if grid.get_cell_of(actor.unit_id) != saved_cell or actor.get_ap() != saved_ap:
+		push_error("AiIntentBoard: 预览还原失败 u%d（cell %s->%s, ap %d->%d）" % [
+			actor.unit_id, str(saved_cell), str(grid.get_cell_of(actor.unit_id)),
+			saved_ap, actor.get_ap()])
+	return steps
+
+
+## 一次算完某一方的全部意图（每个单位最多两步）。威胁图只建一次：同阵营威胁源相同。
 static func preview_all(
 	scenario: BattleScenario,
 	session: BattleSession,
 	pathfinder: BattlePathfinder,
 	balance: CombatBalance,
 	side: int
-) -> Array:
-	var out: Array = []
+) -> Dictionary:
+	var out: Dictionary = {}
 	if scenario == null or session == null or scenario.grid == null:
 		return out
 	var threats: Array = []
@@ -111,7 +213,51 @@ static func preview_all(
 	for unit: UnitState in scenario.units:
 		if not unit.is_active() or unit.side != side:
 			continue
-		var entry: Dictionary = preview_of(unit, scenario, session, pathfinder, balance, danger)
-		if not entry.is_empty():
-			out.append(entry)
+		var steps: Array = preview_steps(
+			unit, scenario, session, pathfinder, balance, danger, 2)
+		if not steps.is_empty():
+			out[unit.unit_id] = steps
 	return out
+
+
+## 单步决策 -> 可显示的 step（path 含起点，target_cell 是这一手的「落点/目标格」）。
+static func _step_of(actor: UnitState, actor_cell: Vector2i, decision: AiDecision,
+		grid: GridState, ap_index: int) -> Dictionary:
+	if actor == null or decision == null:
+		return {}
+	var base: Dictionary = project(actor, actor_cell, decision, grid)
+	if base.is_empty():
+		return {}
+	base["ap_index"] = ap_index
+	base["fire"] = decision.kind == AiDecision.Kind.ATTACK \
+		or decision.kind == AiDecision.Kind.COMBO
+	var path: Array = [actor_cell]
+	match decision.kind:
+		AiDecision.Kind.MOVE:
+			for cell: Vector2i in decision.path:
+				if cell != actor_cell:
+					path.append(cell)
+		AiDecision.Kind.OPEN_DOOR:
+			if decision.dest_cell != actor_cell:
+				path.append(decision.dest_cell)
+		_:
+			pass
+	base["path"] = path
+	return base
+
+
+## 这一步花多少 AP；-1 = 不知道（调用方应停止预览，避免瞎猜）。
+static func _ap_cost_of(decision: AiDecision, actor: UnitState) -> int:
+	match decision.kind:
+		AiDecision.Kind.OPEN_DOOR:
+			return 0
+		AiDecision.Kind.MOVE:
+			var speed: int = actor.attributes.get_final_int(AttributeSet.SPEED)
+			return int(ApEconomy.move_cost(decision.path.size(), speed).ap)
+		AiDecision.Kind.RELOAD:
+			return 1
+		AiDecision.Kind.HEAL:
+			return 1
+		_:
+			return -1
+

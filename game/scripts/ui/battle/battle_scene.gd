@@ -46,6 +46,9 @@ signal battle_flow_started
 @export var enemy_color: Color = Color(0.92, 0.42, 0.35)
 ## 测试/演示：玩家侧也使用同一套 AI（不是另写假玩家 AI）。
 @export var ai_controls_player: bool = false
+## 敌人意图预览用的威胁图缓存（按回合）
+var _intent_danger: AiDangerMap = null
+var _intent_danger_round: int = -1
 
 var terrain: TileMapLayer = null
 var props_wall: TileMapLayer = null
@@ -567,20 +570,84 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 
 
 ## 敌人意图公示（Into the Breach 式）：每大回合开始时算一次，画在棋盘上。
-## 只读预览：真正的执行仍在敌人回合里由 AiDriver 重新决策（同一世界状态 => 同一结果）。
+## 每个单位最多两步（第一 AP 蓝、第二 AP 黄）；只读预览，真正的执行仍在敌人回合里
+## 由 AiDriver 重新决策（同一世界状态 => 同一结果）。
 func _refresh_enemy_intents() -> void:
 	if board_view == null or scenario == null or session == null or pathfinder == null:
 		return
-	var entries: Array = AiIntentBoard.preview_all(
+	board_view.intents().clear_intents()
+	var entries: Dictionary = AiIntentBoard.preview_all(
 		scenario, session, pathfinder, balance, UnitState.Side.ENEMY)
-	board_view.set_intents(entries)
+	for unit_id: Variant in entries.keys():
+		board_view.intents().set_intent(int(unit_id), entries[unit_id] as Array)
 
 
-## 清掉敌人意图（战斗结束 / 重试 / 回合切换）。
-func _clear_enemy_intents() -> void:
-	if board_view != null:
-		board_view.clear_intents()
+## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
+func _update_enemy_intent(unit_id: int) -> void:
+	if board_view == null or scenario == null or session == null or pathfinder == null:
+		return
+	var unit: UnitState = scenario.unit_by_id(unit_id)
+	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY \
+			or unit.get_ap() <= 0 \
+			or (session.current_unit() != null and session.current_unit().unit_id != unit_id):
+		board_view.intents().clear_intent(unit_id)
+		return
+	var steps: Array = AiIntentBoard.preview_steps(
+		unit, scenario, session, pathfinder, balance, _intent_danger_map(), 2)
+	board_view.intents().set_intent(unit_id, steps)
 
+
+## 清掉某个单位的意图（死亡 / 回合结束 / 离场）。
+func _clear_enemy_intent(unit_id: int) -> int:
+	if board_view == null:
+		return 0
+	board_view.intents().clear_intent(unit_id)
+	return board_view.intents().count()
+
+
+## 玩家行动后：只重算「目标已经失效」的那几个敌人（整盘重算太贵）。
+func _refresh_stale_enemy_intents() -> void:
+	if board_view == null or scenario == null:
+		return
+	for unit_id: Variant in board_view.intents().unit_ids():
+		var steps: Array = board_view.intents().intent_of(int(unit_id))
+		if _intent_still_valid(steps):
+			continue
+		_update_enemy_intent(int(unit_id))
+
+
+## 意图是否还有效：它要打的目标还活着、还在原来那格。
+func _intent_still_valid(steps: Array) -> bool:
+	for raw: Variant in steps:
+		var step: Dictionary = raw as Dictionary
+		var target_id: int = int(step.get("target_unit_id", -1))
+		if target_id < 0:
+			continue
+		var target: UnitState = scenario.unit_by_id(target_id)
+		if target == null or not target.is_active():
+			return false
+		if bool(step.get("fire", false)) \
+				and scenario.grid.get_cell_of(target_id) != step.get("target_cell", Vector2i(-1, -1)):
+			return false
+	return true
+
+
+## 意图预览用的威胁图（按回合缓存，和 AiDriver 同一套构造）。
+func _intent_danger_map() -> AiDangerMap:
+	if session == null or scenario == null:
+		return null
+	var round_number: int = session.round_number()
+	if _intent_danger != null and _intent_danger_round == round_number:
+		return _intent_danger
+	var threats: Array = []
+	for unit: UnitState in scenario.units:
+		if unit.is_active() and unit.side == UnitState.Side.PLAYER:
+			threats.append(unit)
+	_intent_danger = AiDangerMap.build(null, threats, scenario.grid,
+		Callable(scenario.grid, "cell_kind_at"), AiWeights.load_from(),
+		Callable(scenario, "main_weapon_of"), round_number)
+	_intent_danger_round = round_number
+	return _intent_danger
 
 func _on_moved(unit_id: int, ap_cost: int) -> void:
 	if story_host != null and story_host.adapter != null:

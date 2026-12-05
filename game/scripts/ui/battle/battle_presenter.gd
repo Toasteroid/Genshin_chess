@@ -170,6 +170,17 @@ func play_events() -> void:
 					host._focus_camera_on_turn(started)
 			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
 				host._refresh_turn_order_bar()
+				# 敌人回合结束：它的意图立刻清掉（用户口径：行动后立刻清，不等下回合）
+				if event.kind == BattleEvent.Kind.TURN_END:
+					host._clear_enemy_intent(event.unit_id)
+			BattleEvent.Kind.ACTION_PERFORMED:
+				# 敌人刚做完一个动作：立刻按剩余 AP 重算它的意图（用完了就清掉）；
+				# 玩家刚行动完：只重算「目标已经失效」的那几个敌人。
+				var actor_after: UnitState = scenario.unit_by_id(event.unit_id)
+				if actor_after != null and actor_after.side == UnitState.Side.ENEMY:
+					host._update_enemy_intent(event.unit_id)
+				elif actor_after != null and actor_after.side == UnitState.Side.PLAYER:
+					host._refresh_stale_enemy_intents()
 			BattleEvent.Kind.MOVED:
 				# 关键：等走位动画播完，再处理同一批里的后续事件
 				await host._move_view(event.unit_id)
@@ -213,6 +224,8 @@ func play_events() -> void:
 			BattleEvent.Kind.UNIT_DIED, \
 			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
 				host._refresh_view(event.unit_id)
+				if event.kind == BattleEvent.Kind.UNIT_DIED:
+					host._clear_enemy_intent(event.unit_id)
 				if event.other_id >= 0:
 					host._refresh_view(event.other_id)
 				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）

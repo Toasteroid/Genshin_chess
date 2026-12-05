@@ -48,8 +48,8 @@ var _aim_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _aim_blocked: Array[Vector2] = []
 ## 剧情目标格（cell_reached 等）：红色发光圆角框线，和移动范围同一套描边
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
-## 敌人意图（只读展示）
-var _intents: Array = []
+## 敌人意图的绘制层（独立画布，见 IntentOverlay）
+var _intent_overlay: IntentOverlay = null
 ## 主/副武器目标选择：绿色发光虚线圈出可攻击范围
 var _weapon_range: Array[Vector2i] = []
 ## 方向型角色技能的候选地面（地形战术：正上/下/左/右 1~2 格）
@@ -117,23 +117,15 @@ func has_weapon_range() -> bool:
 	return not _weapon_range.is_empty()
 
 
-## 敌人意图（Into the Breach 式）：每条 {unit_id, from_cell, target_cell, label}。
-## 只画「敌人想打/想去的格子」，不改任何逻辑状态。
-func set_intents(entries: Array) -> void:
-	_intents = entries.duplicate(true)
-	queue_redraw()
-
-
-func clear_intents() -> void:
-	if _intents.is_empty():
-		return
-	_intents.clear()
-	queue_redraw()
-
-
-func intent_count() -> int:
-	return _intents.size()
-
+## 敌人意图画布（Into the Breach 式，独立子节点）。场景直接对它推数据：
+##   board_view.intents().set_intent(unit_id, steps) / clear_intent(unit_id)
+## step = {unit_id, ap_index, kind, label, from_cell, path, target_cell, fire}。
+func intents() -> IntentOverlay:
+	if _intent_overlay == null or not is_instance_valid(_intent_overlay):
+		_intent_overlay = IntentOverlay.new()
+		_intent_overlay.name = "IntentOverlay"
+		add_child(_intent_overlay)
+	return _intent_overlay
 
 ## 设置掩体边界数据；half=可通过掩体，full=不可通过掩体。
 func set_cover_cells(half: Array[Vector2i], full: Array[Vector2i]) -> void:
@@ -343,26 +335,7 @@ func _draw() -> void:
 	if _peek_from != BoardInteraction.OUT_OF_BOUNDS and _peek_to != BoardInteraction.OUT_OF_BOUNDS:
 		_draw_peek_arrow(
 			BoardInteraction.cell_center(_peek_from), BoardInteraction.cell_center(_peek_to))
-	_draw_intents(cell_size)
 
-
-## 敌人意图：目标格画红色双环 + 从敌人到目标的虚线。红色 = 威胁，与玩家蓝色瞄准线区分。
-func _draw_intents(_cell_size: float) -> void:
-	if _intents.is_empty():
-		return
-	for raw: Variant in _intents:
-		var entry: Dictionary = raw as Dictionary
-		var target_cell: Vector2i = entry.get("target_cell", BoardInteraction.OUT_OF_BOUNDS)
-		if target_cell == BoardInteraction.OUT_OF_BOUNDS:
-			continue
-		var to: Vector2 = BoardInteraction.cell_center(target_cell)
-		var from_cell: Vector2i = entry.get("from_cell", BoardInteraction.OUT_OF_BOUNDS)
-		if from_cell != BoardInteraction.OUT_OF_BOUNDS and from_cell != target_cell:
-			var from: Vector2 = BoardInteraction.cell_center(from_cell)
-			draw_dashed_line(from, to, IntentStyle.LINE, IntentStyle.WIDTH,
-				IntentStyle.DASH)
-		draw_arc(to, IntentStyle.OUTER_RADIUS, 0.0, TAU, 28, IntentStyle.RING, IntentStyle.WIDTH)
-		draw_arc(to, IntentStyle.INNER_RADIUS, 0.0, TAU, 22, IntentStyle.RING_SOFT, 1.5)
 
 
 ## 绿色武器射程：与移动范围同一套圆角几何，但描边改为虚线。

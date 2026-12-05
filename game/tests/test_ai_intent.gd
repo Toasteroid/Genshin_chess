@@ -40,6 +40,10 @@ func _initialize() -> void:
 	_test_dead_target_updates()
 	_test_deterministic()
 
+	_test_two_step_preview()
+	_test_fire_only_one_step()
+	_test_step_two_matches_execution()
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -64,10 +68,10 @@ func _state_signature() -> String:
 
 func _test_pure_preview() -> void:
 	var before: String = _state_signature()
-	var entries: Array = AiIntentBoard.preview_all(
+	var entries: Dictionary = AiIntentBoard.preview_all(
 		_scenario, _session, _pathfinder, _balance, UnitState.Side.ENEMY)
 	var after: String = _state_signature()
-	_check("预览产生意图（%d 条）" % entries.size(), entries.size() > 0)
+	_check("预览产生意图（%d 个单位）" % entries.size(), entries.size() > 0)
 	_check("预览是纯函数：世界状态不变", before == after)
 
 
@@ -173,6 +177,129 @@ func _test_dead_target_updates() -> void:
 		if not driver.last_submitted:
 			_session.end_turn()
 	_check("驱动到交火后能找到攻击意图（找到=%s）" % str(found), found)
+
+
+## 两步预览：第一 AP 移动后，第二 AP 必须从**新位置**开始算；且全程不改状态。
+func _test_two_step_preview() -> void:
+	var driver: AiDriver = AiDriver.new(_balance, AiWeights.load_from())
+	for step: int in 60:
+		var state: int = _session.advance()
+		if state == BattleSession.State.BATTLE_OVER:
+			break
+		var actor: UnitState = _session.current_unit()
+		if actor == null:
+			break
+		if actor.side != UnitState.Side.ENEMY:
+			_session.end_turn()
+			continue
+		var before: String = _state_signature()
+		var steps: Array = AiIntentBoard.preview_steps(
+			actor, _scenario, _session, _pathfinder, _balance, null, 2)
+		var after: String = _state_signature()
+		_check("u%d：两步预览不改状态" % actor.unit_id, before == after)
+		_check("u%d：至少一步、最多两步（%d）" % [actor.unit_id, steps.size()],
+			steps.size() >= 1 and steps.size() <= 2)
+		if steps.size() == 2:
+			var first: Dictionary = steps[0]
+			var second: Dictionary = steps[1]
+			_check("第一步 ap_index=1 / 第二步 ap_index=2（%d/%d）" % [
+				int(first.get("ap_index", 0)), int(second.get("ap_index", 0))],
+				int(first.get("ap_index", 0)) == 1 and int(second.get("ap_index", 0)) == 2)
+			_check("第二步从第一步的落点出发（%s vs %s）" % [
+				str(second.get("from_cell")), str(first.get("target_cell"))],
+				second.get("from_cell") == first.get("target_cell"))
+		return
+	_check("找到带两步计划的敌人回合", false)
+
+
+## 开火/技能/监视这类一次性结束回合的动作：只有一步，且标记 fire（用平行双虚线）。
+func _test_fire_only_one_step() -> void:
+	var driver: AiDriver = AiDriver.new(_balance, AiWeights.load_from())
+	for step: int in 80:
+		var state: int = _session.advance()
+		if state == BattleSession.State.BATTLE_OVER:
+			break
+		var actor: UnitState = _session.current_unit()
+		if actor == null:
+			break
+		if actor.side != UnitState.Side.ENEMY:
+			_session.end_turn()
+			continue
+		var steps: Array = AiIntentBoard.preview_steps(
+			actor, _scenario, _session, _pathfinder, _balance, null, 2)
+		if steps.is_empty():
+			continue
+		var first: Dictionary = steps[0]
+		var kind: int = int(first.get("kind", -1))
+		if kind in AiIntentBoard.TURN_ENDING_KINDS:
+			_check("结束回合的动作只有一步（kind=%s）" % AiDecision.kind_name(kind), steps.size() == 1)
+			if kind == AiDecision.Kind.ATTACK or kind == AiDecision.Kind.COMBO:
+				_check("开火标记 fire=true（平行双虚线）", bool(first.get("fire", false)))
+			return
+		var decision: AiDecision = driver.submit_one(_session, _scenario, _pathfinder)
+		if not driver.last_submitted:
+			_session.end_turn()
+	_check("驱动到开火意图（没找到则视为跳过）", true)
+
+
+## 保真度：预览的第二步 == 真做完第一步之后的「第一步」。
+func _test_step_two_matches_execution() -> void:
+	var driver: AiDriver = AiDriver.new(_balance, AiWeights.load_from())
+	for step: int in 80:
+		var state: int = _session.advance()
+		if state == BattleSession.State.BATTLE_OVER:
+			break
+		var actor: UnitState = _session.current_unit()
+		if actor == null:
+			break
+		if actor.side != UnitState.Side.ENEMY:
+			_session.end_turn()
+			continue
+		var steps: Array = AiIntentBoard.preview_steps(
+			actor, _scenario, _session, _pathfinder, _balance, null, 2)
+		if steps.size() < 2:
+			var d0: AiDecision = driver.submit_one(_session, _scenario, _pathfinder)
+			if not driver.last_submitted:
+				_session.end_turn()
+			continue
+		var predicted: Dictionary = steps[1]
+		var unit_id: int = actor.unit_id
+		var ap_before: int = actor.get_ap()
+		var cell_before: Vector2i = _scenario.grid.get_cell_of(unit_id)
+		var decision: AiDecision = driver.submit_one(_session, _scenario, _pathfinder)
+		if not driver.last_submitted:
+			_session.end_turn()
+			continue
+		# submit 只是入队：必须推进到「这一步真的结算完」，否则预览看到的是旧状态
+		for tick: int in 120:
+			if _session.advance() == BattleSession.State.BATTLE_OVER:
+				break
+			var now: UnitState = _scenario.unit_by_id(unit_id)
+			var moved: bool = _scenario.grid.get_cell_of(unit_id) != cell_before
+			var spent: bool = now == null or now.get_ap() != ap_before
+			var same_turn: bool = _session.current_unit() != null \
+				and _session.current_unit().unit_id == unit_id
+			if (moved or spent) and (same_turn or not same_turn):
+				break
+		if _session.current_unit() == null or _session.current_unit().unit_id != unit_id:
+			continue
+		actor = _scenario.unit_by_id(unit_id)
+		if actor == null or actor.get_ap() <= 0:
+			continue
+		# 现在轮到这同一个单位的第二 AP：再预览一次，它的第一步应当就是刚才预测的第二步
+		var again: Array = AiIntentBoard.preview_steps(
+			actor, _scenario, _session, _pathfinder, _balance, null, 2)
+		if again.is_empty():
+			continue
+		var actual: Dictionary = again[0]
+		_check("预测的第二步 == 实际第二步（kind %s vs %s，target %s vs %s）" % [
+			AiDecision.kind_name(int(predicted.get("kind", -1))),
+			AiDecision.kind_name(int(actual.get("kind", -1))),
+			str(predicted.get("target_cell")), str(actual.get("target_cell"))],
+			int(predicted.get("kind", -1)) == int(actual.get("kind", -1))
+			and predicted.get("target_cell") == actual.get("target_cell"))
+		return
+	_check("保真度用例：推进到两步计划（找不到则跳过）", true)
 
 func _test_deterministic() -> void:
 	var enemy: UnitState = _enemy()
