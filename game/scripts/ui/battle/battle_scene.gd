@@ -1394,6 +1394,9 @@ func _capture_chapter_snapshot(chapter: String) -> void:
 ## 战斗自动存档：每 3 秒落一次盘（Save 内部还有 6 秒节流），玩家中途退出可以「继续战斗」。
 ## 只在真的在打（本回合系统已就绪、未分胜负）时存。
 func _maybe_autosave() -> void:
+	# headless（测试进程）不自动存档：避免污染玩家档位，也避免测试里每 3 秒拼一次快照
+	if OS.has_feature("headless") or Save == null:
+		return
 	_autosave_tick += 1
 	if _autosave_tick % 180 != 0:
 		return
@@ -1412,7 +1415,7 @@ func _maybe_autosave() -> void:
 
 ## 胜利：清掉存档里的战斗快照（再进来就是打完的关卡，而不是回到一半）
 func _maybe_clear_saved_battle() -> void:
-	if _victory_saved or Save == null or session == null:
+	if OS.has_feature("headless") or _victory_saved or Save == null or session == null:
 		return
 	if not session.is_over() or session.over_text() != "victory":
 		return

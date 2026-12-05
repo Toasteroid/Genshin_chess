@@ -580,3 +580,19 @@ HP（绿 0.50/0.43）、WILL（琥珀 0.72/0.62）、弹匣（蓝钢 0.49/0.40�
 
 守卫：`test_wave_spawner` 增 2 项（尸体格被跳过 / 已规划格被跳过）；
 `test_story_ending` 增「不经事件的强杀也会留尸」（独立场景，0 -> 1）。
+
+## 三十九、存档系统投入使用（Save 服务）+ 两个卡死套件不是本次回归（2026-12-05）
+
+**存档设计**：SaveData（内容/校验）+ SaveStore（槽位原子写）+ CampaignProgress（通关/解锁）
++ **SaveService（Autoload `Save`）= 唯一持有者**，懒启动（首次使用才读盘）。
+
+**投入使用**：选人出发 → `Save.record_party`；战斗每 180 帧 → `Save.autosave_battle`（6s 节流）；
+胜利 → `Save.clear_battle`；有快照时选关页出「继续战斗」→ BattleRequest 带快照 → battle_scene
+当 retry_data 走同一条恢复链；通关 → mark_cleared 落盘（落盘前同步 progress）。
+
+**修掉的真 bug**：`save_now()` 直接写 data，会覆盖掉 CampaignProgress 刚写的 cleared/unlocked。
+
+**两个卡死套件（test_failure_retry / test_hud_layout）**：用 `git worktree` 在**存档提交之前的**
+`1360a103` 上复现出**同样的**现象（hud_layout 卡死、failure_retry 加载即 Parse error），
+因此**不是本次存档改动引入的回归**，是独立问题；全量汇总行被它们挡住。
+下一轮：单独修这两个套件（先看 failure_retry:64 的解析错误），然后才能拿到 SUITES 汇总。
