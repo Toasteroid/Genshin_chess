@@ -24,6 +24,10 @@ var last_submitted: bool = false
 var _danger: AiDangerMap = null
 var _danger_round: int = -1
 var _danger_side: int = -1
+## 战略层意图乘数（按 回合+阵营 缓存；默认空 = 不改行为）
+var _intent_mult: Dictionary = {}
+var _intent_round: int = -1
+var _intent_side: int = -1
 
 
 func _init(p_balance: CombatBalance, p_weights: AiWeights = null) -> void:
@@ -53,7 +57,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var decision: AiDecision = AiBrain.decide(
 		actor, actor_cell, weapon, pathfinder, targets, grid,
 		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
-		scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of)
+		scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of),
+		intent_multipliers_of(session, scenario, actor)
 	)
 
 	last_submitted = false
@@ -80,6 +85,24 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 	return decision
+
+
+## 战略层：本回合整波的意图 -> 权重乘数（AiWeights.squad_intent_enabled 打开才生效）。
+func intent_multipliers_of(session: BattleSession, scenario: BattleScenario,
+		actor: UnitState) -> Dictionary:
+	var weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
+	if weights == null or not weights.squad_intent_enabled:
+		return {}
+	var round_number: int = session.round_number() if session != null else -1
+	if _intent_round == round_number and _intent_side == actor.side:
+		return _intent_mult
+	var situation: AiSquadIntent.Situation = AiSquadIntent.situation_of(
+		scenario, scenario.grid, actor.side)
+	var intent: int = AiSquadIntent.select(situation)
+	_intent_mult = AiSquadIntent.weight_multipliers(intent)
+	_intent_round = round_number
+	_intent_side = actor.side
+	return _intent_mult
 
 
 ## 威胁图（本大回合 + 本阵营缓存）：敌人武器从 scenario 读，拿不到就用默认射程。

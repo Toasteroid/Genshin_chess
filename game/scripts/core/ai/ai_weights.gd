@@ -79,6 +79,10 @@ var min_improvement: float = 0.5
 ## 编队集火：命中本回合集火目标时的目标选择加分（AiSquadPlanner）。
 var focus_bonus: float = 6.0
 
+## 战略层行为树开关：打开后 AiDriver 每回合先选一个整波意图（PUSH/HOLD），
+## 以权重乘数形式作用于站位打分；默认关（"只在需要时"）。
+var squad_intent_enabled: bool = false
+
 # ---------------------------------------------------------------- 风格模块
 
 ## AI 战斗风格模块 id（对应 AI 模块的 id()；空 = 按武器自动匹配）。
@@ -115,6 +119,7 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.min_improvement = float(data.get("min_improvement", weights.min_improvement))
 	weights.style = StringName(str(data.get("style", weights.style)))
 	weights.focus_bonus = float(data.get("focus_bonus", weights.focus_bonus))
+	weights.squad_intent_enabled = bool(data.get("squad_intent_enabled", weights.squad_intent_enabled))
 	var heal: Dictionary = data.get("heal", {}) as Dictionary
 	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
 	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
@@ -160,6 +165,7 @@ func to_dict() -> Dictionary:
 		"min_improvement": min_improvement,
 		"style": str(style),
 		"focus_bonus": focus_bonus,
+		"squad_intent_enabled": squad_intent_enabled,
 		"heal": {
 			"self_hp_ratio_below": heal_self_below,
 			"ally_hp_ratio_below": heal_ally_below,

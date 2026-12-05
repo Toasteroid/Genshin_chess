@@ -43,6 +43,9 @@
   "_move_comment": "走位门槛：新落点必须比原地高出 max(min_improvement, 原地分×reposition_margin) 才值得走，避免来回横跳。",
   "min_improvement": 0.5,
 
+  "_squad_intent_comment": "战略层行为树开关（默认关）：只在需要「整波统一意图」的关卡打开。",
+  "squad_intent_enabled": false,
+
   "_focus_comment": "编队集火：命中「本回合集火目标」的目标选择加分（见 AiSquadPlanner）。",
   "focus_bonus": 6,
 

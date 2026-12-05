@@ -153,7 +153,12 @@ static func guard_value(cell: Vector2i, enemies: Array, grid: GridState,
 static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapon: WeaponState,
 		targets: Array, grid: GridState, cell_kind_of: Callable,
 		balance: CombatBalance, weights: AiWeights, style: GDScript = null,
-		danger: AiDangerMap = null) -> Array:
+		danger: AiDangerMap = null, intent_mult: Dictionary = {}) -> Array:
+	var m_band: float = float(intent_mult.get("band", 1.0))
+	var m_guard: float = float(intent_mult.get("guard", 1.0))
+	var m_approach: float = float(intent_mult.get("approach", 1.0))
+	var m_overwatch: float = float(intent_mult.get("overwatch", 1.0))
+	var m_fire: float = float(intent_mult.get("fire", 1.0))
 	var module: GDScript = style
 	if module == null:
 		module = AiStyleRegistry.resolve(weights.style if weights != null else &"", actor, weapon)
@@ -192,8 +197,8 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 	for raw: Variant in finalists:
 		var slot: Slot = raw as Slot
 		# 有威胁图就查表（带上敌人射程，且一次算好）；没有就退回逐格判定（老行为，测试用）
-		slot.guard = danger.value_at(slot.cell) if danger != null \
-			else guard_value(slot.cell, targets, grid, cell_kind_of, weights)
+		slot.guard = (danger.value_at(slot.cell) if danger != null \
+			else guard_value(slot.cell, targets, grid, cell_kind_of, weights)) * m_guard
 		slot.dpr = 0.0
 		slot.target_id = -1
 		if weapon != null:
@@ -224,16 +229,16 @@ static func evaluate(slots: Array, actor: UnitState, actor_cell: Vector2i, weapo
 					slot.target_id = target.unit_id
 			slot.dpr = best
 			slot.covered = covered_count
-		var fire: float = weights.fire_bonus if slot.dpr > 0.0 else 0.0
+		var fire: float = (weights.fire_bonus if slot.dpr > 0.0 else 0.0) * m_fire
 		# 监视价值：这一格能盯住的敌人越多，落地监视越划算（反应射击也进站位分）
-		var overwatch: float = weights.overwatch_cover_bonus * float(slot.covered)
+		var overwatch: float = weights.overwatch_cover_bonus * float(slot.covered) * m_overwatch
 		# 「靠近敌人」只在**这一格根本打不到人**时才算：否则会破坏射程带的「卡边缘」。
 		var approach: float = 0.0
 		if slot.dpr <= 0.0:
 			var nearest: int = _nearest_distance(slot.cell, targets, grid)
 			if nearest < (1 << 30):
-				approach = -weights.approach_scale * float(nearest)
-		slot.total = slot.dpr + slot.band + slot.guard + fire + overwatch + approach \
+				approach = -weights.approach_scale * float(nearest) * m_approach
+		slot.total = slot.dpr + slot.band * m_band + slot.guard + fire + overwatch + approach \
 			- weights.travel_penalty * float(slot.steps)
 	finalists.sort_custom(func(a: Slot, b: Slot) -> bool:
 		if not is_equal_approx(a.total, b.total):
