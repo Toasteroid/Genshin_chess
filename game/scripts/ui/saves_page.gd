@@ -20,8 +20,10 @@ const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
 var _config: Dictionary = {}
 ## 关卡 id -> 中文标题（来自 campaign 流程图节点）
 var _titles: Dictionary = {}
-## 可注入（测试用独立目录）；为空时用默认 user://saves
+## 可注入（测试用独立目录）；为空时用 Save 服务的槽位目录
 var store = null
+## 真实流程：用 /root/Save 服务；测试注入 store 时保持为空
+var _service: Node = null
 var rows: Array[Dictionary] = []
 
 
@@ -30,7 +32,12 @@ func _ready() -> void:
 	_load_titles()
 	_grid.columns = int(_config.get("columns", 5))
 	if store == null:
-		store = SaveStoreClass.new()
+		_service = get_node_or_null("/root/Save")
+		if _service != null:
+			_service.ensure()
+			store = _service.store
+		else:
+			store = SaveStoreClass.new()
 	_build_slots()
 	_back_button.pressed.connect(_on_back_pressed)
 
@@ -98,6 +105,11 @@ func enabled_slots() -> Array[int]:
 ## 读取某个槽位并准备继续（不改场景，方便测试断言）。
 ## 返回 {ok, scene, reason}；scene 是接下来可以跳的页面。
 func resume_slot(slot: int) -> Dictionary:
+	# 用服务读档：把「当前槽位」切到这一格，之后的自动存档写回同一个槽位，
+	# 不会出现「从 3 号档继续，自动存档却覆盖 1 号档」。
+	if _service != null:
+		_service.boot(slot)
+		store = _service.store
 	var data = store.load_slot(slot)
 	if data == null:
 		var reason: String = "槽位 %d 读不出来：%s" % [slot, store.last_error()]

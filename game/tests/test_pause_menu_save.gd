@@ -92,6 +92,14 @@ func _run() -> void:
 	_check("槽位里带战斗章节（%s）" % saved_chapter, not saved_chapter.is_empty())
 	_check("保存后回到菜单并给出提示（%s）" % menu.toast_text(),
 		menu.visible and menu.toast_text().contains("存档"))
+	# 保存之后继续打，自动存档必须写回同一个槽位（别偷偷覆盖别的档）
+	service.autosave_battle({"chapter": "wave_2", "units": [], "waves": {}}, true)
+	var rows_after: Array[Dictionary] = store.list_slots()
+	var slot2_chapter: String = ""
+	for row3: Dictionary in rows_after:
+		if int(row3.get("slot", 0)) == 2:
+			slot2_chapter = str(row3.get("chapter", ""))
+	_check("后续自动存档写回 2 号槽（章节 %s）" % slot2_chapter, slot2_chapter == "wave_2")
 
 	scene.resume_from_pause()
 	scene.queue_free()
