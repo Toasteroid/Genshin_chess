@@ -1291,6 +1291,9 @@ func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = V
 func _process(delta: float) -> void:
 	if corpse_view != null and session != null:
 		corpse_view.sync_from(session.corpses)
+	if unit_views != null and scenario != null:
+		# 尸体不显示血条：不依赖事件刷新，每帧按状态收口（幂等）
+		unit_views.sync_dead_views(scenario)
 	_maybe_apply_winter_wind()
 	_sync_flying_effects()
 	_track_chapter_snapshot()

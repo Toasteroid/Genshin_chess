@@ -144,7 +144,16 @@ func muzzle_position() -> Vector2:
 
 ## 逻辑状态变化后刷新外观（血量、倒地、阵亡）。
 func refresh() -> void:
+	if unit != null and unit.is_dead():
+		hide_health_bar()
 	queue_redraw()
+
+
+## 藏掉血条（尸体不该有血条）。幂等：重复调用不做无谓的改动。
+## 血条是子节点，不随 _draw 早退自动消失，必须显式收起来。
+func hide_health_bar() -> void:
+	if _hp_bar != null and _hp_bar.visible:
+		_hp_bar.visible = false
 
 
 ## 切换主/副武器后重建分层小人（贴图路径来自 UnitState.pawn_layers）。
@@ -410,6 +419,10 @@ func _draw() -> void:
 	if unit.is_dead():
 		# 阵亡：先画一个**暗掉的躯体**，再把叉**直接打在身上**（RimWorld 口径，用户 2026-11-23 要求）。
 		# 早先是「旁边一个黑底徽章」，看起来像给别的单位挂了个牌子。
+		# 血条是**子节点**（HpBarView），早退前必须显式藏掉，否则会停在死前那一帧的 8/8
+		# （用户 2026-12-05 真机截图：活人身上盖着红叉 + 满血条）。
+		if _hp_bar != null:
+			_hp_bar.visible = false
 		if _has_pawn():
 			_pawn.draw_into(self, Color(1.0, 1.0, 1.0, 0.45))   # 尸体：整体压暗
 		else:

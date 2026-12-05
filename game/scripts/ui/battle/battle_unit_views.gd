@@ -161,6 +161,19 @@ func sync_gone(scenario: BattleScenario) -> void:
 			remove_gone(unit.unit_id)
 
 
+## 尸体不该有血条（用户 2026-12-05：自杀的纵火者身上还挂着 8/8 的血条）。
+## 由场景每帧调用：任何死法（战死 / 强杀 / 剧本处决）都收口，且幂等（真的可见才动）。
+func sync_dead_views(scenario: BattleScenario) -> void:
+	if scenario == null:
+		return
+	for unit: UnitState in scenario.units:
+		if not unit.is_dead():
+			continue
+		var view: UnitView = views.get(unit.unit_id, null)
+		if view != null:
+			view.hide_health_bar()
+
+
 # ---------------------------------------------------------------- 撤退标记
 
 ## 在某个格子放一个撤退标记（重复放会覆盖，不会叠）。

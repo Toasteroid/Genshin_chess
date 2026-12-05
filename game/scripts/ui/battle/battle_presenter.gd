@@ -180,6 +180,10 @@ func play_events() -> void:
 			BattleEvent.Kind.ACTION_PERFORMED:
 				# 敌人刚做完一个动作：立刻按剩余 AP 重算它的意图（用完了就清掉）；
 				# 玩家刚行动完：只重算「目标已经失效」的那几个敌人。
+				# 被动到的单位（other_id）必须重画：与海为敌让被心控的敌人自杀时，
+				# 受害者的视图不刷新就会停在旧画面（真机 2026-12-05：8/8 的活人身上盖着红叉）
+				if event.other_id >= 0:
+					host._refresh_view(event.other_id)
 				var actor_after: UnitState = scenario.unit_by_id(event.unit_id)
 				if actor_after != null and actor_after.side == UnitState.Side.ENEMY:
 					# AP 用完就不重算：保留它「刚做过的那一手」直到回合结束，

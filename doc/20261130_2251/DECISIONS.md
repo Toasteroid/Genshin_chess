@@ -542,3 +542,20 @@ HP（绿 0.50/0.43）、WILL（琥珀 0.72/0.62）、弹匣（蓝钢 0.49/0.40�
 `wait 1.0` → `camera follow vodyanitsa`（平滑跟随 = 平移）→ `wait 0.8` → `camera stop`。
 守卫（`test_story_ending`）：① 结构上 sea_foe 之后有 follow 步骤且中间等了 ≥1s；
 ② 行为上跑完这段后相机到沃雅妮莎约 11 单位、到纵火者那片 1686 单位。
+
+## 三十六、回滚尸体过滤；自杀单位与普通尸体完全一致（2026-12-05）
+
+用户澄清：截图里那三个是**沃雅妮莎心控自杀**的纵火者，它们就是尸体，应该和其他尸体一模一样。
+所以上一轮「有活人站着就不画尸体」的过滤**整体回滚**（corpse_view.sync_from 恢复单参、场景调用恢复、删掉临时测试）。
+
+**真正的 bug**：尸体是「暗掉的躯体 + 身上的红叉、没有血条」，但自杀单位身上还挂着 **8/8 血条**。
+两个原因，都修了：
+1. 自杀走后 `ACTION_PERFORMED(actor, other_id=死者)`，表现层只重算意图、**没有重画受害者视图**
+   -> `battle_presenter` 的 ACTION_PERFORMED 分支补 `host._refresh_view(other_id)`；
+2. 血条是子节点 HpBarView，`_draw` 对死者早退时**不会**把它收起来（停在死前那帧）
+   -> `UnitView.hide_health_bar()` + `refresh()` 里按状态收起 + `_draw` 死者分支也收；
+   再由 `BattleUnitViews.sync_dead_views(scenario)`（场景 `_process` 每帧、幂等）收口，
+   任何死法（战死 / 强杀 / 剧本处决）都一致。
+
+验证：`test_story_ending` 增「阵亡单位不显示血条」——先红后绿（改前 16 个死视图里 13 个残留可见血条，
+改后残留 []）。全量 173 套件 / 6358 断言 / 0 失败。

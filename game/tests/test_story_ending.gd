@@ -90,6 +90,20 @@ func _run() -> void:
 	_check("心控+自杀刚结束就多出 3 具尸体（%d -> %d）" % [corpses_before_vodya, _corpse_count(scene)],
 		_corpse_count(scene) - corpses_before_vodya >= 3)
 
+	# 自杀单位 = 尸体：必须和其他尸体完全一致（不显示血条、不显示监视圈）
+	# 用户 2026-12-05 真机截图：8/8 的活人身上盖着红叉 —— 视图没刷新，停在死前的画面
+	var stale: Array = []
+	var dead_views: int = 0
+	for uid_v: Variant in scene._unit_views.keys():
+		var view: UnitView = scene._unit_views[uid_v]
+		if view == null or view.unit == null or not view.unit.is_dead():
+			continue
+		dead_views += 1
+		if view._hp_bar != null and view._hp_bar.visible:
+			stale.append(int(uid_v))
+	_check("阵亡单位不显示血条（死视图 %d 个，残留 %s）" % [dead_views, str(stale)],
+		dead_views > 0 and stale.is_empty())
+
 	# 镜头行为：自杀后等 1 秒 -> 平移回沃雅妮莎，所以此刻相机应该在她附近（不是纵火者那片）
 	var vodya_cell: Vector2i = scene.grid.get_cell_of(2)
 	var cam: Camera2D = scene.camera_controller.camera if scene.camera_controller != null else null
