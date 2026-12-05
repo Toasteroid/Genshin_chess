@@ -275,11 +275,11 @@ func _ready() -> void:
 		board_view.add_child(selection_marker)
 	# 层级（用户 2026-12-05：敌人意图盖住了小人）：
 	#   意图画布 = 6（在 BoardView 里），小人必须压在它上面；飘字/特效再压在小人上面。
-	#   地面(0) < 尸体/选中(1) < 意图(6) < 小人(7) < 飘字/枪口(8) < 技能特效(9)
+	#   地面(0) < 选中(1) < 意图(6) < 小人(7) < 尸体(8) < 飘字/枪口(9) < 技能特效(10)
 	if unit_layer != null:
 		unit_layer.z_index = 7
 	if fx_layer != null:
-		fx_layer.z_index = 8
+		fx_layer.z_index = 9
 	_bind("BubbleLayer", bubble_layer_path, missing)
 	hud_label = _bind("HUD", hud_path, missing) as Label
 	camera = get_node_or_null(^"Camera2D") as Camera2D
@@ -366,13 +366,14 @@ func _ready() -> void:
 	effect_layer = SkillEffectLayer.new()
 	effect_layer.name = "SkillEffectLayer"
 	add_child(effect_layer)
-	effect_layer.z_index = 9
+	effect_layer.z_index = 10
 	# 入场特效：薇斯纳【起飞】等（被动入场时播一次）
 	play_spawn_effects.call_deferred()
 	# 尸体：只读 session.corpses，场景每帧同步一次（死亡→留尸，撤场不留）
 	corpse_view = CorpseView.new()
 	corpse_view.name = "CorpseView"
-	corpse_view.z_index = 1
+	# 尸体（暗块 + 红叉）必须压在小人上面：用户 2026-12-05「尸体的叉子跑到小人下面了」
+	corpse_view.z_index = 8
 	add_child(corpse_view)
 	# 靶子被打掉：表现层单独一个响应者（TargetPresenter），场景只接线
 	target_presenter = TargetPresenter.new()

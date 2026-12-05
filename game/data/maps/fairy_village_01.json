@@ -40205,6 +40205,19 @@
                 "targets": []
               },
               {
+                "do": "wait",
+                "seconds": 1.0
+              },
+              {
+                "do": "camera",
+                "mode": "follow",
+                "unit": "vodyanitsa"
+              },
+              {
+                "do": "wait",
+                "seconds": 0.8
+              },
+              {
                 "do": "camera",
                 "mode": "stop"
               },

@@ -29,6 +29,33 @@ func _run() -> void:
 	var elites: Array = (raw["waves"] as Array).map(func(w: Dictionary) -> Array: return w.get("units", []) if int(w.get("id", 0)) == 3 else [])[2]
 	var camera_step: Dictionary = (wave3["steps"] as Array).filter(func(s: Dictionary) -> bool: return str(s.get("op", "")) == "camera")[0]
 	_check("相机锁定的格子与第三波一致（%s）" % str(elites.size()), (camera_step["cells"] as Array).size() == 3)
+	# 用户 2026-12-05：心控 + 自杀之后要等 1 秒再把镜头平移回沃雅妮莎
+	var vodya_cine: Dictionary = {}
+	for ch_step: Variant in (wave3["steps"] as Array):
+		var step: Dictionary = ch_step as Dictionary
+		if str(step.get("op", "")) == "cine" and str(step.get("id", "")) == "w3_vodya":
+			vodya_cine = step
+			break
+	_check("第三波有「与海为敌」演出", not vodya_cine.is_empty())
+	var vodya_steps: Array = vodya_cine.get("steps", []) as Array
+	var sea_foe_index: int = -1
+	var pan_index: int = -1
+	for index: int in vodya_steps.size():
+		var s: Dictionary = vodya_steps[index] as Dictionary
+		if str(s.get("skill", "")) == "vodyanitsa_sea_foe":
+			sea_foe_index = index
+		elif sea_foe_index >= 0 and str(s.get("do", "")) == "camera" \
+				and str(s.get("mode", "")) == "follow" and str(s.get("unit", "")) == "vodyanitsa":
+			if pan_index < 0:
+				pan_index = index
+	_check("自杀之后有「镜头平移回沃雅妮莎」（自杀 idx=%d / 平移 idx=%d）" % [sea_foe_index, pan_index],
+		sea_foe_index >= 0 and pan_index > sea_foe_index)
+	var wait_between: float = 0.0
+	for index: int in range(sea_foe_index + 1, maxi(sea_foe_index + 1, pan_index)):
+		var s2: Dictionary = vodya_steps[index] as Dictionary
+		if str(s2.get("do", "")) == "wait":
+			wait_between += float(s2.get("seconds", 0.0))
+	_check("平移前先等约 1 秒（%.2f）" % wait_between, wait_between >= 0.99)
 
 	# 真场景：跳到第三波
 	var scene = load("res://scenes/tests/battle_3v3.tscn").instantiate()
@@ -62,6 +89,16 @@ func _run() -> void:
 		await _frames(1)
 	_check("心控+自杀刚结束就多出 3 具尸体（%d -> %d）" % [corpses_before_vodya, _corpse_count(scene)],
 		_corpse_count(scene) - corpses_before_vodya >= 3)
+
+	# 镜头行为：自杀后等 1 秒 -> 平移回沃雅妮莎，所以此刻相机应该在她附近（不是纵火者那片）
+	var vodya_cell: Vector2i = scene.grid.get_cell_of(2)
+	var cam: Camera2D = scene.camera_controller.camera if scene.camera_controller != null else null
+	if cam != null and vodya_cell.x >= 0:
+		var cam_pos: Vector2 = cam.global_position
+		var to_vodya: float = cam_pos.distance_to(BoardInteraction.cell_center(vodya_cell))
+		var to_arsonists: float = cam_pos.distance_to(BoardInteraction.cell_center(Vector2i(10, 12)))
+		_check("镜头已经平移回沃雅妮莎身边（到她 %.0f / 到纵火者 %.0f）" % [to_vodya, to_arsonists],
+			to_vodya < to_arsonists)
 
 	# 推完演出对话：剧本会执行 enemies_leave（撤场）并给出「到薇斯纳家」的目标
 	# 演出是异步的（走位/抱人/施法/等 3 秒）：一边点对白一边等目标出现
