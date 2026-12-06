@@ -9,6 +9,7 @@ const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
+const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 
 var slot: int = 1
 var cleared: Array[String] = []
@@ -53,6 +54,11 @@ func mark_cleared(level_id: String, unlock_ids: Array = []) -> Dictionary:
 		last_error = "关卡 id 为空"
 		push_error("CampaignProgress: " + last_error)
 		return {"ok": false, "reason": last_error}
+	var level_volume: String = volume_of(level_id)
+	if level_volume.is_empty():
+		last_error = "未知关卡（campaign 里没有、也没有关卡文件）：" + level_id
+		push_error("CampaignProgress: " + last_error)
+		return {"ok": false, "reason": last_error}
 	var data = _store.load_slot(slot)
 	if data == null:
 		data = SaveDataClass.new()
@@ -84,4 +90,40 @@ static func unlocks_after(level_id: String) -> Array:
 	if not graph.load_from_file(CAMPAIGN_PATH):
 		return []
 	var node: Dictionary = graph.node_of(level_id)
-	return node.get("next", []) as Array
+	var from_volume: String = volume_of(level_id)
+	var raw: Array = node.get("next", []) as Array
+	var declared: Array = declared_unlocks_from(from_volume)
+	var out: Array = []
+	for next_id: Variant in raw:
+		var to_volume: String = volume_of(str(next_id))
+		if from_volume.is_empty() or to_volume.is_empty() or to_volume == from_volume or declared.has(to_volume):
+			out.append(next_id)
+			continue
+		push_warning("CampaignProgress: 跨章解锁 %s（%s）未在 volumes[%s].unlocks_from 声明，已跳过" % [
+			str(next_id), to_volume, from_volume])
+	return out
+
+
+## 关卡属于哪一卷（DEVELOPMENT.md §2）：先查 campaign 节点，再回退到关卡文件的 volume。
+static func volume_of(level_id: String) -> String:
+	if level_id.is_empty():
+		return ""
+	var graph = CampaignGraphClass.new()
+	if graph.load_from_file(CAMPAIGN_PATH):
+		var node: Dictionary = graph.node_of(level_id)
+		var node_volume: String = str(node.get("volume", ""))
+		if not node_volume.is_empty():
+			return node_volume
+	var map_path: String = "res://data/maps/%s.json" % level_id
+	if not FileAccess.file_exists(map_path):
+		return ""
+	var data: Dictionary = ConfigLoader.read_json(map_path)
+	return str(data.get("volume", ""))
+
+
+## 该卷在 content_manifest 里声明过的"可以解锁我的前序卷"。
+static func declared_unlocks_from(volume: String) -> Array:
+	var manifest: Dictionary = ConfigLoader.read_json("res://data/content_manifest.json")
+	var volumes: Dictionary = manifest.get("volumes", {}) as Dictionary
+	var entry: Dictionary = volumes.get(volume, {}) as Dictionary
+	return entry.get("unlocks_from", []) as Array

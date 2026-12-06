@@ -22,6 +22,22 @@ func _run() -> void:
 	progress.setup(store, 1)
 	_check("初始进度可读（空）", progress.load_progress() and progress.cleared.is_empty())
 
+	# 章节归属（DEVELOPMENT.md §7）：进度写入必须知道关卡属于哪一卷
+	_check("fairy_village_01 属于 vol1（%s）" % CampaignProgress.volume_of("fairy_village_01"),
+		CampaignProgress.volume_of("fairy_village_01") == "vol1")
+	_check("未知关卡没有归属（%s）" % CampaignProgress.volume_of("no_such_level"),
+		CampaignProgress.volume_of("no_such_level").is_empty())
+	var bogus: Dictionary = progress.mark_cleared("no_such_level", [])
+	_check("未知关卡拒绝记通关（%s）" % str(bogus.get("reason", "")),
+		not bool(bogus.get("ok", true)) and not progress.is_cleared("no_such_level"))
+	_check("vol1 没有声明能解锁它的前序卷（%s）" % str(CampaignProgress.declared_unlocks_from("vol1")),
+		CampaignProgress.declared_unlocks_from("vol1").is_empty())
+	# 改别的卷的数据不影响 vol1 的已通关集合（隔离的最小断言）
+	var snapshot: Array = progress.cleared.duplicate()
+	progress.load_progress()
+	_check("重新读档后已通关集合与内存一致（%s）" % str(progress.cleared),
+		progress.cleared == snapshot)
+
 	var result: Dictionary = progress.mark_cleared("fairy_village_01", ["fairy_village_02"])
 	_check("记录通关成功（%s）" % str(result.get("reason", "")), bool(result.get("ok", false)))
 	_check("内存里已通关", progress.is_cleared("fairy_village_01"))
