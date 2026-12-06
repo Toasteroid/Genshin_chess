@@ -134,13 +134,21 @@ func _initialize() -> void:
 	_check("小道具页签显示绷带属性", "".join(gear_texts).contains("绷带"))
 	var store = SaveStoreClass.new()
 	store.clear_all_for_tests()
-	var result: Dictionary = _page._write_save_and_request()
-	_check("出击写入成功（%s）" % str(result.get("reason", "")), bool(result.get("ok", false)))
-	var saved = store.load_slot(1)
-	_check("存档里有 2 人", saved != null and saved.party.size() == 2)
-	_check("存档写入副武器/护甲/小道具槽位", saved != null and saved.party.size() > 0
-		and saved.party[0].has("side_weapon") and saved.party[0].has("armor") and saved.party[0].has("gear"))
-	_check("存档关卡是妖精村", saved != null and saved.level_id == "fairy_village_01")
+	# 出击必须拆成三步：组队 → 写档 → 发战斗请求（AGENTS §8.6：一个函数不做两件事）
+	_check("出击拆成三步（组队/写档/发请求）",
+		_page.has_method("_build_party_members") and _page.has_method("_write_party_slot")
+		and _page.has_method("_set_battle_request"))
+	_check("旧的 _write_save_and_request 已删除", not _page.has_method("_write_save_and_request"))
+	var built: Dictionary = _page._build_party_members()
+	_check("组队成功（%s）" % str(built.get("reason", "")), bool(built.get("ok", false)))
+	var saved: Dictionary = _page._write_party_slot(built.get("members", []))
+	_check("出击写入成功（%s）" % str(saved.get("reason", "")), bool(saved.get("ok", false)))
+	_page._set_battle_request(built.get("party", []))
+	var slot_data = store.load_slot(1)
+	_check("存档里有 2 人", slot_data != null and slot_data.party.size() == 2)
+	_check("存档写入副武器/护甲/小道具槽位", slot_data != null and slot_data.party.size() > 0
+		and slot_data.party[0].has("side_weapon") and slot_data.party[0].has("armor") and slot_data.party[0].has("gear"))
+	_check("存档关卡是妖精村", slot_data != null and slot_data.level_id == "fairy_village_01")
 	_check("战斗请求已设置", BattleRequestClass.has_pending())
 	var request: Dictionary = BattleRequestClass.take()
 	_check("请求里带队伍与地图", (request.get("party", []) as Array).size() == 2 and str(request.get("map_path", "")).ends_with("fairy_village_01.json"))

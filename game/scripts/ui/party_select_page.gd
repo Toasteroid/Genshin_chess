@@ -230,20 +230,27 @@ func _make_footer() -> Control:
 	return row
 
 
+## 出击 = 三步各自独立（AGENTS §8.6：一个函数不做两件事）：
+##   ① 组队（纯数据）→ ② 写存档（Save 服务）→ ③ 设置一次性战斗请求 → 切场景。
 func _on_launch_pressed() -> void:
-	var result: Dictionary = _write_save_and_request()
-	if not bool(result.get("ok", false)):
-		_set_status(str(result.get("reason", "")), Color("ff8a8a"))
+	var built: Dictionary = _build_party_members()
+	if not bool(built.get("ok", false)):
+		_set_status(str(built.get("reason", "")), Color("ff8a8a"))
 		return
+	var saved: Dictionary = _write_party_slot(built.get("members", []))
+	if not bool(saved.get("ok", false)):
+		_set_status(str(saved.get("reason", "")), Color("ff8a8a"))
+		return
+	_set_battle_request(built.get("party", []))
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
-## 写存档 + 设置战斗请求；成功返回 {ok: true}，失败返回 {ok: false, reason}。
-func _write_save_and_request() -> Dictionary:
+## ① 按当前配装算出队伍（纯数据，不写盘、不发请求）。
+## 成功 {ok: true, party, members}；失败 {ok: false, reason}。
+func _build_party_members() -> Dictionary:
 	var party: Array[Dictionary] = _builder.build_party(_loadouts)
 	if not _builder.errors.is_empty():
 		return {"ok": false, "reason": "不能出击：" + "; ".join(_builder.errors)}
-	# 存档统一走 Save 服务（唯一持有者）：页面不再自己 new store，避免「服务里是旧数据」。
 	var members: Array[Dictionary] = []
 	for member: Dictionary in party:
 		members.append({
@@ -254,6 +261,11 @@ func _write_save_and_request() -> Dictionary:
 			"gear": str(member.get("gear", "")),
 			"cell": member.get("cell", Vector2i.ZERO),
 		})
+	return {"ok": true, "reason": "", "party": party, "members": members}
+
+
+## ② 只负责把队伍写进存档（存档唯一持有者是 Save 服务）。
+func _write_party_slot(members: Array) -> Dictionary:
 	var node: Node = get_node_or_null("/root/Save")
 	if node == null:
 		# headless 直接跑页面（没有 autoload）时自己起一个，逻辑仍是同一条 record_party
@@ -264,8 +276,12 @@ func _write_save_and_request() -> Dictionary:
 		_builder.level.id, _builder.level.map_res, _builder.level.seed, members)
 	if not bool(result.get("ok", false)):
 		return {"ok": false, "reason": "存档写入失败：" + str(result.get("reason", ""))}
-	BattleRequestClass.set_pending(_builder.level.id, _builder.level.map_res, party)
 	return {"ok": true, "reason": ""}
+
+
+## ③ 只负责放好一次性战斗请求（切换场景是调用方的事）。
+func _set_battle_request(party: Array) -> void:
+	BattleRequestClass.set_pending(_builder.level.id, _builder.level.map_res, party)
 
 
 func _refresh_status() -> void:
