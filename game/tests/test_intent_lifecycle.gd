@@ -161,16 +161,24 @@ func _test_scene() -> void:
 						dense = false
 			_check("红虚线逐格相邻（不跨格斜线）", dense)
 
-	# ③ 口径 4：走完这一手，意图线与红虚线一起立刻消失
-	var moved_event: BattleEvent = BattleEvent.make(
-		BattleEvent.Kind.MOVED, enemy_id, -1, 1.0, "test_move")
-	scene.session.event_sink().append(moved_event)
-	await scene.presenter.play_events()
-	await _frames(3)
-	_check("走完这一手：意图线消失（%d 步）" % scene.board_view.intents().steps_of(enemy_id),
+	# ③ 口径 4（2026-12-06 细化）：走完这一手只吃掉**它自己那一段**（蓝），
+	#    还有下一段（黄）就留着；把剩下几段也走完才整条消失。
+	var steps_before: int = scene.board_view.intents().steps_of(enemy_id)
+	_check("走之前还有意图可被消耗（%d 段）" % steps_before, steps_before > 0)
+	for consume: int in maxi(1, steps_before):
+		scene.session.event_sink().append(BattleEvent.make(
+			BattleEvent.Kind.MOVED, enemy_id, -1, 1.0, "test_move_%d" % consume))
+		await scene.presenter.play_events()
+		await _frames(2)
+		if consume == 0 and steps_before >= 2:
+			_check("走完第一段：黄段还在（%d 段）" % scene.board_view.intents().steps_of(enemy_id),
+				scene.board_view.intents().steps_of(enemy_id) == steps_before - 1)
+	_check("这一段都走完：意图线消失（%d 步）" % scene.board_view.intents().steps_of(enemy_id),
 		scene.board_view.intents().intent_of(enemy_id).is_empty())
-	_check("走完这一手：红虚线也消失（%d 段）" % (scene.board_view.intents().actual_path_of(enemy_id) as Array).size(),
+	_check("这一段都走完：红虚线也消失（%d 段）" % (scene.board_view.intents().actual_path_of(enemy_id) as Array).size(),
 		(scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
+	_check("这一段都走完：进入本回合抑制（%s）" % str(scene._intent_suppressed.has(enemy_id)),
+		scene._intent_suppressed.has(enemy_id))
 
 	# ④ 口径 5：没走完就开火 -> 开火结束同样全部消失
 	var fresh: Array = [{

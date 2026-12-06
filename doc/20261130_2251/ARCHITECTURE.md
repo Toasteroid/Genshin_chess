@@ -150,13 +150,15 @@ BattleAction（事件/行动栈）
   `AiDriver.preview_inputs()`（目标/友军/威胁图/路线场/战略乘数，同一份按回合缓存）；
   技能 AP / 是否结束回合读技能数据，不在意图层另写一份。
 - `TURN_START` 事件是「轮到它」的权威（`_update_enemy_intent(id, true)` 强制重算）。
-- 意图线按**视图位置**（`_visual_cell_of`）逐帧对账：身后随小人前进而剪断、偏离时身后留红虚线；
-  这一手结束（MOVED / ACTION_PERFORMED）立刻全清，并写入 `_intent_suppressed` 防补全。
+- 意图线按**视图位置**（`_visual_cell_of`）逐帧对账：身后随小人前进而剪断、偏离时身后留红虚线。
+- **意图是分段消耗的**（蓝 = 第一 AP，黄 = 第二 AP）：一手动作结束只 `consume_first_step()` 掉
+  它自己那一段；还有下一段且 AP 有余时按当前局面重算下一段并标成黄色，否则整条清并写入
+  `_intent_suppressed` 防补全。
 
 ## 8. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（188 套件/6579 断言/~93s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（188 套件/6593 断言/~93s）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性

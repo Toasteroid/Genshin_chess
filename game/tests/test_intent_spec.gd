@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_preview_matches_execution()
 	await _test_trim_follows_pawn()
 	await _test_deviation_red_visible()
+	await _test_second_segment_survives()
 	await _test_move_clear()
 	await _test_fire_clear()
 	await _test_walk_no_rubber_band()
@@ -257,6 +258,95 @@ func _test_deviation_red_visible() -> void:
 				and not _scene.board_view.intents().intent_of(enemy_id).is_empty():
 			visible_frames += 1
 	_check("偏离时红虚线在场上可见（%d 帧，不是同帧创建又删）" % visible_frames, visible_frames >= 1)
+
+
+# ---------------------------------------------------------------- ④' 黄段是同等公民
+## 用户 2026-12-06 追加口径：意图分蓝(AP1)/黄(AP2)两段，**走完蓝段时黄段必须还在**；
+## 黄段和蓝段完全一样 —— 身后消失、走出路线留红段；两段都走完才整条消失。
+func _test_second_segment_survives() -> void:
+	var enemy_id: int = _first_enemy_id()
+	var start: Vector2i = _scene.grid.get_cell_of(enemy_id)
+	var blue: Array = _straight_cells(start, 2)
+	if blue.size() != 2:
+		_check("找到蓝段用的两格（%s）" % str(blue), false)
+		return
+	var yellow: Array = _straight_cells(blue[1], 2)
+	if yellow.size() != 2:
+		_check("找到黄段用的两格（%s）" % str(yellow), false)
+		return
+	var steps: Array = [_step_for(start, blue), _step_for(blue[1], yellow)]
+	(steps[1] as Dictionary)["ap_index"] = 2
+	_scene.board_view.intents().set_intent(enemy_id, steps)
+	_scene.board_view.intents().clear_actual(enemy_id)
+	_scene._intent_suppressed.erase(enemy_id)
+	# 走完蓝段（逻辑格 + 视图一起到蓝段终点）
+	_move_pawn(enemy_id, blue[1])
+	await _frames(2)
+	# 走完这一手之前，蓝段已按小人剪断（身后消失），黄段原样等待
+	_scene.session.event_sink().append(BattleEvent.make(
+		BattleEvent.Kind.MOVED, enemy_id, -1, 1.0, "test_move_blue"))
+	await _scene.presenter.play_events()
+	await _frames(2)
+	var after_blue: Array = _scene.board_view.intents().intent_of(enemy_id)
+	_check("走完蓝段：蓝段消失、黄段还在（%d 步）" % after_blue.size(), after_blue.size() == 1)
+	if after_blue.size() != 1:
+		return
+	var yellow_step: Dictionary = after_blue[0] as Dictionary
+	_check("剩下的是黄段（ap_index=%d）" % int(yellow_step.get("ap_index", -1)),
+		int(yellow_step.get("ap_index", -1)) == 2)
+	_check("黄段路径还在（%s）" % str(yellow_step.get("path", [])),
+		(yellow_step.get("path", []) as Array).size() >= 2)
+	_check("黄段没有被抑制（还能继续显示）", not _scene._intent_suppressed.has(enemy_id))
+	# 黄段是刷新后的**真实计划**（可能不是移动），为了确定性这里重新注入一条黄段直线来验证
+	# 「黄段也和蓝段一样：身后消失、偏离留红」这一条场景级契约。
+	var pawn_cell: Vector2i = _scene.grid.get_cell_of(enemy_id)
+	var yellow_cells: Array = _straight_cells(pawn_cell, 2)
+	_check("找到黄段验证用的两格（%s）" % str(yellow_cells), yellow_cells.size() == 2)
+	if yellow_cells.size() != 2:
+		return
+	var yellow_step2: Dictionary = _step_for(pawn_cell, yellow_cells)
+	yellow_step2["ap_index"] = 2
+	_scene.board_view.intents().set_intent(enemy_id, [yellow_step2])
+	_scene.board_view.intents().clear_actual(enemy_id)
+	_scene._intent_suppressed.erase(enemy_id)
+	_move_pawn(enemy_id, yellow_cells[1])
+	await _frames(2)
+	var trimmed: Array = _scene.board_view.intents().intent_of(enemy_id)
+	var trimmed_start: Vector2i = Vector2i(-99, -99)
+	if not trimmed.is_empty():
+		var path_now: Array = (trimmed[0] as Dictionary).get("path", []) as Array
+		if not path_now.is_empty():
+			trimmed_start = path_now[0]
+	_check("黄段身后也消失（起点 %s，小人 %s）" % [str(trimmed_start), str(yellow_cells[1])],
+		trimmed_start == yellow_cells[1])
+	# 黄段也遵守「走出路线 -> 红段」：让它成为行动者再偏离
+	_scene.session.turn_manager._order = [enemy_id] as Array[int]
+	await _frames(2)
+	var off: Vector2i = _off_path_cell(yellow_cells[1], yellow_cells)
+	if off.x >= 0:
+		_move_pawn(enemy_id, off)
+		await _frames(3)
+		_check("黄段偏离：红段出现（%d 段）" % (_scene.board_view.intents().actual_path_of(enemy_id) as Array).size(),
+			(_scene.board_view.intents().actual_path_of(enemy_id) as Array).size() > 0)
+		_check("黄段偏离：黄段本身还留着",
+			not _scene.board_view.intents().intent_of(enemy_id).is_empty())
+	# 第二手也走完 -> 整条（含红段）消失 + 本回合不再补
+	_scene.session.event_sink().append(BattleEvent.make(
+		BattleEvent.Kind.MOVED, enemy_id, -1, 1.0, "test_move_yellow"))
+	await _scene.presenter.play_events()
+	await _frames(3)
+	_check("两段都走完：意图线全清", _scene.board_view.intents().intent_of(enemy_id).is_empty())
+	_check("两段都走完：红段全清", (_scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
+	_check("两段都走完：进入本回合抑制", _scene._intent_suppressed.has(enemy_id))
+
+
+## 逻辑格 + 视图一起挪到某格（等价于这一段走位播完）
+func _move_pawn(unit_id: int, cell: Vector2i) -> void:
+	_scene.grid.remove_unit(unit_id)
+	_scene.grid.place_unit(unit_id, cell)
+	if _scene.pathfinder != null:
+		_scene.pathfinder.sync_cells([cell])
+	_snap_view(_scene, unit_id, cell)
 
 
 # ---------------------------------------------------------------- ④ 走完全清

@@ -830,6 +830,51 @@ func _straight_route(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## 一个动作做完了：只收掉**它自己那一段**意图（蓝段走完 -> 黄段还在）。
+## 用户 2026-12-06 追加口径：黄段和蓝段完全同等 —— 身后消失、走出路线留红段；
+## 只有「这一段是最后一段」才整条收掉并抑制本回合的补全。
+func _consume_enemy_intent_step(unit_id: int) -> void:
+	if board_view == null:
+		return
+	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+	# AP 已经用完 / 人已经倒下：剩下的段落地执行不了，不能继续挂在场上骗人
+	var can_continue: bool = unit != null and unit.is_active() and unit.get_ap() > 0
+	var consumed_index: int = _first_step_ap_index(unit_id)
+	var has_next: bool = board_view.intents().consume_first_step(unit_id)
+	if has_next and can_continue:
+		# 还有下一段：不抑制，并按**当前**局面把它刷新一次
+		# （上一手可能给自己上了 Hediff / 打死了原本要打的目标，旧的黄段会挂错位置）
+		_intent_suppressed.erase(unit_id)
+		_refresh_remaining_segment(unit_id, consumed_index + 1)
+		return
+	if has_next:
+		board_view.intents().clear_intent(unit_id)
+	_intent_suppressed[unit_id] = true
+
+
+func _first_step_ap_index(unit_id: int) -> int:
+	var steps: Array = board_view.intents().intent_of(unit_id)
+	if steps.is_empty():
+		return 0
+	return int((steps[0] as Dictionary).get("ap_index", 1))
+
+
+## 把「还剩下的段」按当前局面重算一遍，并给它正确的 AP 序号（= 刚消耗掉的段 + 1）。
+## 颜色口径（用户 2026-12-06）：第一 AP 蓝、第二 AP 黄；蓝段走完 -> 剩下的是第二 AP -> 黄。
+## 为什么必须重算：第二 AP 的计划是在第一手**之前**预览的，而第一手可能改变局面
+## （精确瞄准给自己加 Hediff、目标被打死、敌人走位）—— 不重算就会挂着一条假线。
+func _refresh_remaining_segment(unit_id: int, p_next_ap_index: int) -> void:
+	_update_enemy_intent(unit_id, true)
+	var fresh: Array = board_view.intents().intent_of(unit_id)
+	if fresh.is_empty():
+		return
+	# 屏幕上只保留「下一手」这一段（用户口径：蓝 = 第一 AP，黄 = 第二 AP，最多两条线）：
+	# 0 AP 技能（如精确瞄准）也占一次动作，不截断就会出现第三条线（ap_index 3）。
+	var next_steps: Array = [fresh[0]]
+	(next_steps[0] as Dictionary)["ap_index"] = 2
+	board_view.intents().set_intent(unit_id, next_steps)
+
+
 ## 意图清掉（回合结束 / 失效）：**立刻**消失，并记下抑制，等它下次轮到自己/新回合再出现。
 ## 用户 2026-12-06：每个敌人行动完之后，它的意图线（含偏离时的红虚线）就必须立刻消失。
 func _clear_enemy_intent_live(unit_id: int) -> void:

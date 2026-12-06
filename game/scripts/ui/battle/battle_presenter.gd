@@ -195,9 +195,9 @@ func play_events() -> void:
 				var actor_after: UnitState = scenario.unit_by_id(event.unit_id)
 				if actor_after != null and actor_after.side == UnitState.Side.ENEMY:
 					# 用户 2026-12-06 口径：这一手结束（移动走完 / 开火打完）后，
-					# 这个敌人身上的所有意图线（含偏离留下的红虚线）**立刻消失**。
-					# 不再按剩余 AP 重算 —— 重算会让线在两次动作之间闪现。
-					host._clear_enemy_intent_live(event.unit_id)
+					# **这一段**意图线（含它偏离留下的红虚线）立刻消失；还有下一段（黄）
+					# 就继续留着，不许跟着蓝段一起消失。
+					host._consume_enemy_intent_step(event.unit_id)
 				elif actor_after != null and actor_after.side == UnitState.Side.PLAYER:
 					host._refresh_stale_enemy_intents()
 			BattleEvent.Kind.MOVED:
@@ -211,8 +211,9 @@ func play_events() -> void:
 				if moved_unit != null and moved_unit.side == UnitState.Side.ENEMY:
 					# 走位期间：按意图走就把身后那段剪掉，偏离就记逐格红虚线（口径 2/3）
 					host._on_enemy_step_done(event.unit_id)
-					# 走完这一手：它身上的意图线（含红虚线）全部消失（口径 4）
-					host._clear_enemy_intent_live(event.unit_id)
+					# 走完这一手：只收掉**这一段**（蓝）；还有黄段就留着继续走
+					# （用户 2026-12-06：黄段必须和蓝段完全同等，不许跟着蓝段一起消失）
+					host._consume_enemy_intent_step(event.unit_id)
 			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
 			BattleEvent.Kind.FORCED_RETREAT:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**

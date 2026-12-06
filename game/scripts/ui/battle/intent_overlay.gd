@@ -81,6 +81,29 @@ func alpha_of(unit_id: int) -> float:
 	return float(_alpha.get(unit_id, 1.0))
 
 
+## 这一段动作做完了：只吃掉它自己那一段（蓝段 -> 黄段依次消失），其余段原样保留。
+## 用户 2026-12-06 追加口径：黄段必须和蓝段完全同等 —— 蓝段走完时黄段不能跟着消失；
+## 红虚线属于「刚做完的那一段」，跟着这一段一起收掉，不残留到下一段。
+## 返回 true = 还有下一段（调用方不要抑制补全）；false = 这一段是最后一段。
+func consume_first_step(unit_id: int) -> bool:
+	var steps: Array = _intents.get(unit_id, []) as Array
+	if steps.is_empty():
+		clear_intent(unit_id)
+		return false
+	_kill_fade(unit_id)
+	steps.remove_at(0)
+	_actual.erase(unit_id)
+	if steps.is_empty():
+		_intents.erase(unit_id)
+		_alpha.erase(unit_id)
+		queue_redraw()
+		return false
+	_intents[unit_id] = steps
+	_alpha[unit_id] = 1.0
+	queue_redraw()
+	return true
+
+
 ## 敌人按意图走了一步：把「已经走过的那一段」从意图线上剪掉（身后消失、身前不动）
 ## 返回 false 表示这一格不在意图路径里（= 偏离意图，由场景画红虚线）。
 func trim_at(unit_id: int, cell: Vector2i) -> bool:

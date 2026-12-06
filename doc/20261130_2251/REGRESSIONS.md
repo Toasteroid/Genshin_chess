@@ -148,3 +148,15 @@
 - **守卫**：`tests/test_intent_spec.gd`「多格走位不往回弹」——旧代码回退 32 帧（红），新代码 0 帧（绿）。
 - **别忘**：意图的剪断/红虚线按**视图格**（`_visual_cell_of`）对账，不是逻辑格；
   逻辑格在动作执行那一刻就跳到终点，用它剪会「人还没动，身后整段先消失」。
+
+
+### R-「黄段（第二 AP）跟着蓝段一起消失」（2026-12-06 用户报障）
+
+- **现象**：敌人有两个 AP 的意图（蓝 + 黄），蓝段走完后黄段直接没了 —— 玩家看不到它的下一手。
+- **根因**：presenter 在 `MOVED` / `ACTION_PERFORMED` 里调 `_clear_enemy_intent_live()`，
+  把**整条**意图清掉；那是按「一张意图 = 一整个回合」做的，而实际意图是**分段**的（每 AP 一段）。
+- **修法**：`IntentOverlay.consume_first_step()` 只吃掉当前这一段；`_consume_enemy_intent_step()`
+  在有下一段且 AP 还有余时**按当前局面重算下一段**并标成第二 AP（黄），AP 用尽/没有下一段才整条清。
+- **注意**：重算后只保留一段 —— 0 AP 技能会多出一次动作，不截断就会出现第三条线（ap_index 3）。
+- **守卫**：`tests/test_intent_spec.gd`「走完蓝段：蓝段消失、黄段还在」等 9 项；
+  `test_intent_lifecycle.gd`「走完第一段：黄段还在（1 段）」；`test_ui_intent_freshness.gd` 5 项。

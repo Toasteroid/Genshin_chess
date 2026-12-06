@@ -622,4 +622,15 @@
   - 新套件 `test_saves_manage.gd`（24 项）。
 - **20 局随机进度存档对拍**（`test_save_random_parity.gd`）：20/20 完全一致；
   抓到并修掉「读档技能 CD 白减 1 轮」与「计数器 float 漂移」。
-- 全量：SUITES=188 / TOTAL=6579 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。
+- 全量：SUITES=188 / TOTAL=6593 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。
+
+
+## 2026-12-06（第四轮）意图两段（蓝/黄）同等对待
+
+- 一手动作做完只吃掉**它自己那一段**：蓝段走完，黄段留在场上继续公示下一手（用户报障修复）。
+- 黄段和蓝段完全等价：逐帧按小人剪断「身后」；走出意图路线就记红段。
+- 交接时按当前局面重算黄段（第一手可能给自己上 Hediff / 打死目标 / 改变站位），并只保留一段、
+  标成第二 AP（黄）；AP 用尽时不再留执行不了的黄线。
+- 真机逐帧轨迹：2 段 -> 1 段（黄，n=4）-> 3 -> 2 -> 1 -> 0 段，全程无假线。
+- 守卫：`test_intent_spec.gd`（32 项）、`test_intent_lifecycle.gd`（27 项）、`test_ui_intent_freshness.gd`（5 项）。
+- 全量：SUITES=188 / TOTAL=6593 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
