@@ -15,6 +15,7 @@ const check = (label, ok) => { checks++; if (!ok) { failures++; console.log('  [
 const REQUIRED = [
   'README.md',
   'AGENTS.md',
+  'DEVELOPMENT.md',
   'doc/战棋战斗机制.md',
   'doc/教程_TileMap入门.md',
   'doc/欢迎页与首页.md',
