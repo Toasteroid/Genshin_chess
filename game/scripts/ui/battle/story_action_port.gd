@@ -16,8 +16,10 @@ signal beacon_changed(cell: Vector2i, active: bool)
 signal lead_requested(unit_id: int, target: Vector2i, follower_id: int, max_gap: int)
 ## 剧本补满弹药：场景刷新 HUD 弹药条
 signal ammo_refilled(unit_id: int)
-## 剧本换 BGM：只发信号，实际播放由场景的 BgmPlayer 做（表现层，端口不碰音频节点）
-signal bgm_requested(spec: Dictionary)
+## 剧本换 BGM：只发信号，实际播放由场景的 BgmPlayer 做（表现层，端口不碰音频节点）。
+## 具名参数（AGENTS §8.2）：跨系统事件不用「没有字段约定」的 Dictionary 打包 ——
+## path 与 random_paths 二者必有其一（random_paths 非空时按清单随机）。
+signal bgm_requested(path: String, random_paths: Array)
 
 var scenario: BattleScenario = null
 var session: BattleSession = null
@@ -136,11 +138,14 @@ func refill_ammo(unit_id: int) -> Dictionary:
 ## 端口只校验参数并转发信号；找不到文件这类失败由 BgmPlayer 报（控制台 + HUD）。
 func play_bgm(spec: Dictionary) -> Dictionary:
 	var path: String = str(spec.get("path", ""))
-	var pool: Variant = spec.get("random", [])
-	var has_pool: bool = pool is Array and not (pool as Array).is_empty()
-	if path.is_empty() and not has_pool:
+	var random_paths: Array = []
+	var raw_pool: Variant = spec.get("random", [])
+	if raw_pool is Array:
+		for item: Variant in (raw_pool as Array):
+			random_paths.append(str(item))
+	if path.is_empty() and random_paths.is_empty():
 		return {"ok": false, "reason": "bgm 缺少 path / random"}
-	bgm_requested.emit(spec.duplicate())
+	bgm_requested.emit(path, random_paths)
 	return {"ok": true, "reason": ""}
 
 

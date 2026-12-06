@@ -65,7 +65,8 @@ func _run() -> void:
 	# 宿主动作表：bgm 走端口信号；缺参数 / 未知动作都要拒绝并留下 Reject 证据
 	Reject.clear()
 	var bgm_specs: Array = []
-	port.bgm_requested.connect(func(spec: Dictionary) -> void: bgm_specs.append(spec))
+	port.bgm_requested.connect(func(path: String, random_paths: Array) -> void:
+		bgm_specs.append({"path": path, "random": random_paths}))
 	var parent: Node2D = Node2D.new()
 	get_root().add_child(parent)
 	var host: BattleStoryHost = BattleStoryHost.new()
@@ -87,6 +88,11 @@ func _run() -> void:
 	_check("剧本 remove_unit 生效（u7 已撤场）", scenario.unit_by_id(7).is_gone())
 	_check("bgm 走端口发信号（%s）" % str(bgm_specs),
 		bgm_specs.size() >= 1 and str((bgm_specs[0] as Dictionary).get("path", "")) == "res://assets/bgm/x.ogg")
+	# AGENTS §8.2：跨系统事件用具名参数，不用「没有字段约定」的 Dictionary 打包
+	var bgm_signals: Array = port.get_signal_list().filter(
+		func(item: Dictionary) -> bool: return str(item.get("name", "")) == "bgm_requested")
+	_check("bgm_requested 是具名参数（path, random_paths）",
+		bgm_signals.size() == 1 and (bgm_signals[0].get("args", []) as Array).size() == 2)
 	_check("bgm 缺 path/random 被拒并留痕（Reject 有记录）", Reject.contains("bgm"))
 	host.tick(0.1)
 	host.tick(0.1)

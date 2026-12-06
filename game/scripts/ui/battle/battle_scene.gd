@@ -648,9 +648,11 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 				story_beacon.setup(camera)
 
 
-## 剧本换 BGM：交给 BgmPlayer（找不到文件由它报控制台 + HUD，不静默）
-func _on_story_bgm(spec: Dictionary) -> void:
+## 剧本换 BGM：交给 BgmPlayer（找不到文件由它报控制台 + HUD，不静默）。
+## 端口给的是具名参数：random_paths 非空 = 随机清单，否则按 path 播。
+func _on_story_bgm(path: String, random_paths: Array) -> void:
 	var player: BgmPlayer = _ensure_bgm_player()
+	var spec: Dictionary = {"random": random_paths} if not random_paths.is_empty() else {"path": path}
 	var result: Dictionary = player.play_spec(spec)
 	if not bool(result["ok"]):
 		push_warning("BattleScene: bgm 播放失败（%s）" % str(result.get("reason", "")))
