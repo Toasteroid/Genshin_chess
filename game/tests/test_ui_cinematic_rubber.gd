@@ -36,7 +36,7 @@ func _run() -> void:
 	var runner: CinematicRunner = CinematicRunner.new()
 	runner.setup(scene, scene.grid, scene.scenario, scene._unit_views, scene.pathfinder,
 		null, scene.story_host.adapter if scene.story_host != null else null)
-	scene._running_cinematic = runner
+	scene.set_running_cinematic(runner)
 	runner.run("probe", [{"do": "wait", "seconds": 30.0}])
 	await process_frame
 

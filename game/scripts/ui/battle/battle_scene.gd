@@ -788,6 +788,15 @@ func abort_cinematic() -> void:
 	_ensure_cinematic().abort()
 
 
+## 登记「正在跑的演出」（测试/诊断用；abort 会取消它）
+func set_running_cinematic(runner: CinematicRunner) -> void:
+	_ensure_cinematic().running = runner
+
+
+func running_cinematic() -> CinematicRunner:
+	return _ensure_cinematic().running
+
+
 ## 演出开关：上锁时清掉选中/范围、收起技能栏，并给出可见提示（禁止静默失败）。
 func set_input_locked(value: bool) -> void:
 	if input_locked == value:
