@@ -129,23 +129,54 @@ func _test_heal_rejected() -> void:
 
 
 # ---------------------------------------------------------------- ④ 没选单位就攻击
+# ---------------------------------------------------------------- ④ 选中过期时攻击
+## 用户 2026-12-06 口径：操控当前单位时**无需单独点选**。
+## 所以「没选中就攻击」不再是「拒绝」，而是自动补选当前单位并照常处理；
+## 唯一不可丢弃的是「不是你的回合」——那种情况仍必须 Reject 留痕（见 ⑤ 与 ①）。
 func _test_attack_without_selection() -> void:
 	var scene = await _spawn()
-	scene.selection.clear()   # 什么都没选
-	Reject.clear()
+	var actor: UnitState = scene.session.current_unit()
 	var enemy: UnitState = null
 	for unit: UnitState in scene.scenario.units:
-		if unit.side != UnitState.Side.PLAYER:
+		if unit.side != UnitState.Side.PLAYER and unit.is_active():
 			enemy = unit
 			break
-	scene.intents.try_attack(enemy, scene.scenario.main_weapon_of(scene.session.current_unit().unit_id))
-	_check("④ 攻击发起条件不满足：控制台有记录（%s）" % str(Reject.recent()),
-		Reject.contains("攻击"))
+	_check("④ 有当前单位与敌人（前置）", actor != null and enemy != null)
+	if actor == null or enemy == null:
+		scene.queue_free()
+		return
+	# 把敌人放到射程内，保证这一枪是**合法**的（这样能验证意图真的被执行而不是被拒）
+	var foe_home: Vector2i = scene.grid.get_cell_of(enemy.unit_id)
+	var actor_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	var spot: Vector2i = Vector2i(-1, -1)
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(0, 2)]:
+		var c: Vector2i = actor_cell + d
+		if scene.grid.is_inside(c) and scene.grid.is_terrain_walkable(c) and scene.grid.get_occupant(c) < 0:
+			spot = c
+			break
+	_check("④ 找到可落敌格（%s）" % str(spot), spot.x >= 0)
+	if spot.x < 0:
+		scene.queue_free()
+		return
+	scene.grid.place_unit(enemy.unit_id, spot)
+	scene.pathfinder.sync_cells([foe_home, spot])
+	scene.selection.clear()   # 模拟「选中过期」（换人瞬间的旧选中）
+	scene.intents._ensure_actor_selected()
+	_check("④ 选中过期时自动补选当前单位（selected=%d actor=%d）" % [scene.selection.selected_unit_id, actor.unit_id],
+		scene.selection.selected_unit_id == actor.unit_id)
+	# 再清一次：这次让 try_attack 自己自愈（走真实攻击入口）
+	scene.selection.clear()
+	Reject.clear()
+	var ap_before: int = actor.get_ap()
+	await scene.intents.try_attack(enemy, scene.scenario.main_weapon_of(actor.unit_id))
+	_check("④ 不再以「发起条件不满足」拒绝（%s）" % str(Reject.recent()),
+		not Reject.contains("发起条件不满足"))
+	_check("④ 这一枪真的进入结算（AP %d→%d / HUD=%s）" % [ap_before, actor.get_ap(), str(scene.hud_label.text)],
+		actor.get_ap() < ap_before or str(scene.hud_label.text).contains("打空") \
+			or str(scene.hud_label.text).contains("造成") or str(scene.hud_label.text).contains("未造成"))
 	scene.queue_free()
 
 
-# ---------------------------------------------------------------- ⑤ 战斗结束后点击必须留痕
-## 战斗结束会冻结输入；冻结 ≠ 静默 —— 玩家点一下必须能在控制台看到原因（AGENTS §11）。
 func _test_click_after_battle_over() -> void:
 	var scene = await _spawn()
 	for unit: UnitState in scene.scenario.units:

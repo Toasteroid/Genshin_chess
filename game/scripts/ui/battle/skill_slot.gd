@@ -25,6 +25,8 @@ var _unavailable_reason: String = ""
 var armed: bool = false
 ## 脉冲相位（只在 armed 时推进，给三角做「呼吸」）
 var _pulse: float = 0.0
+## 是否已锁定目标（armed 且第一个敌人已经点过）：三角上显示 [LOCK ON]
+var locked: bool = false
 
 ## 三角的几何尺寸（相对按钮本地坐标）：尖端在按钮内顶部，向下指着图标
 const TRIANGLE_HALF_W: float = 7.5
@@ -73,9 +75,25 @@ func set_armed(value: bool) -> void:
 	if armed == value:
 		return
 	armed = value
+	if not value:
+		locked = false
 	_pulse = 0.0
+	queue_redraw()
 	set_process(value)
 	queue_redraw()
+
+
+## 锁定标记（第一个敌人点过）= 三角上显示 [LOCK ON]；再点一次同一个敌人才开火。
+func set_locked(value: bool) -> void:
+	if locked == value:
+		return
+	locked = value
+	queue_redraw()
+
+
+## 三角上的文字（空串 = 不显示）。测试断言锁定后出现 [LOCK ON]。
+func armed_label_text() -> String:
+	return "[LOCK ON]" if (armed and locked) else ""
 
 
 ## 倒三角三顶点（本地坐标，顺序：尖端、左底、右底）。测试直接断言「倒着且对准图标中心」。
@@ -119,6 +137,19 @@ func _draw() -> void:
 	])
 	draw_colored_polygon(mid, Color(0.45, 1.0, 0.55, 0.38 * breathe))
 	draw_colored_polygon(points, Color(0.62, 1.0, 0.70, 0.75 + 0.25 * breathe))
+	var label: String = armed_label_text()
+	if label.is_empty():
+		return
+	# [LOCK ON] 画在三角正上方（用户 2026-12-06 口径：锁定字样显示在倒置绿三角上）
+	var font: Font = get_theme_default_font()
+	if font == null:
+		return
+	var font_size: int = 9
+	var text_y: float = points[1].y - 2.0
+	var shadow: Color = Color(0.0, 0.10, 0.02, 0.85 * breathe)
+	draw_string(font, Vector2(0.0, text_y + 1.0), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, shadow)
+	draw_string(font, Vector2(0.0, text_y), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size,
+		Color(0.65, 1.0, 0.72, 0.85 + 0.15 * breathe))
 
 
 ## 点击**一定**发出去：能不能用由 intents 用实时状态判定（单一判定者，A-45）。

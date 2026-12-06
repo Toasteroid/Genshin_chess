@@ -10,6 +10,13 @@ const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
 var _checks: int = 0
 var _failures: int = 0
 var _scene = null
+## 把敌人临时挪走后用来复原的原位
+var _foe_home: Vector2i = Vector2i(-1, -1)
+
+
+## 已锁定目标 id（旧代码没有这个字段 → null，红得干净）
+func _locked() -> Variant:
+	return _scene.intents.target_intents.get("locked_unit_id")
 
 
 func _initialize() -> void:
@@ -35,6 +42,14 @@ func _slot_armed(id: StringName) -> bool:
 		return false
 	var value: Variant = slot.get("armed")
 	return value is bool and bool(value)
+
+
+## 按钮上的锁定文字（旧代码没有这个 API 时返回空串，红得干净）
+func _slot_label(id: StringName) -> String:
+	var slot = _slot(id)
+	if slot == null or not slot.has_method("armed_label_text"):
+		return ""
+	return str(slot.call("armed_label_text"))
 
 
 func _slot_triangle_points(id: StringName) -> int:
@@ -91,8 +106,61 @@ func _run() -> void:
 	_check("取消后绿色射程收起", not _scene.board_view.has_weapon_range())
 	_check("取消后三角消失", not _slot_armed(SkillCatalog.MAIN_FIRE))
 
-	# ---- ③ 换人（回合切换）必须清掉瞄准态
-	_scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
+	# ---- ②b 锁定语义（用户 2026-12-06）：瞄准后第一次点敌人 = 只锁定 + 显示 [LOCK ON]，
+	#      再点同一个才开火；「先锁敌、后按开火按钮」也不能一点就走火。
+	var foe_in_range: UnitState = _place_enemy_in_range(actor)
+	_check("夹具：敌人已放到射程内（u%s）" % (str(foe_in_range.unit_id) if foe_in_range != null else "-"),
+		foe_in_range != null)
+	if foe_in_range != null:
+		var foe_cell: Vector2i = _scene.grid.get_cell_of(foe_in_range.unit_id)
+		# 先不按开火：点一次敌人（未瞄准）→ 只是锁定/预判
+		_scene.intents.on_click(foe_cell)
+		await _frames(3)
+		_check("未瞄准时点敌人 → 进入锁定（mode=%d）" % _scene.selection.mode,
+			_scene.selection.mode == SelectionState.Mode.ATTACK_TARGET)
+		# 再按开火按钮：armed 且**没有**锁定（必须重新点一次敌人）
+		_scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
+		await _frames(3)
+		_check("按开火后进入瞄准（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+			_scene.intents.target_intents.armed_slot == "main")
+		_check("刚按开火时还没有锁定（locked=%d）" % _locked(),
+			_locked() == -1)
+		_check("刚按开火时标记上没有 LOCK ON（%s）" % _slot_label(SkillCatalog.MAIN_FIRE),
+			_slot_label(SkillCatalog.MAIN_FIRE) == "")
+		var ap_before: int = actor.get_ap()
+		var hp_before: int = foe_in_range.get_hp()
+		# 第一次点同一个敌人：**只锁定，不能开火**（这是用户报的误触 bug）
+		_scene.intents.on_click(foe_cell)
+		await _frames(6)
+		_check("第一次点敌人不开火（AP %d→%d，HP %d→%d）" % [ap_before, actor.get_ap(), hp_before, foe_in_range.get_hp()],
+			actor.get_ap() == ap_before and foe_in_range.get_hp() == hp_before)
+		_check("第一次点敌人 = 锁定（locked=%d）" % _locked(),
+			_locked() == foe_in_range.unit_id)
+		_check("锁定后三角显示 [LOCK ON]（%s）" % _slot_label(SkillCatalog.MAIN_FIRE),
+			_slot_label(SkillCatalog.MAIN_FIRE) == "[LOCK ON]")
+		_check("锁定后绿色射程仍在（armed ⇔ 绿框+三角）", _scene.board_view.has_weapon_range())
+		_check("锁定后信息栏有预判（%s）" % ("有" if _scene.hud.info_panel._preview != null else "无"),
+			_scene.hud.info_panel._preview != null)
+		_check("锁定后信息栏显示命中/公式",
+			not _scene.hud.info_panel.formula_text().is_empty())
+		# 第二次点同一个敌人：真正开火
+		_scene.intents.on_click(foe_cell)
+		await _frames(14)
+		var fired: bool = actor.get_ap() < ap_before or foe_in_range.get_hp() < hp_before \
+			or str(_scene.hud_label.text).contains("打空") \
+			or str(_scene.hud_label.text).contains("未造成伤害") \
+			or str(_scene.hud_label.text).contains("造成")
+		_check("第二次点同一个敌人真的开火（AP %d→%d，HP %d→%d）" % [ap_before, actor.get_ap(), hp_before, foe_in_range.get_hp()], fired)
+		_check("开火后瞄准与锁定都被清空（armed=%s locked=%d）" % [str(_scene.intents.target_intents.armed_slot), _locked()],
+			_scene.intents.target_intents.armed_slot == "" and _locked() == -1)
+		_check("开火后三角消失", not _slot_armed(SkillCatalog.MAIN_FIRE))
+		_check("开火后射程收起", not _scene.board_view.has_weapon_range())
+		# 复原：把敌人放回原位，后面的用例还要用
+		_scene.grid.place_unit(foe_in_range.unit_id, _foe_home)
+		_scene.pathfinder.sync_cells([foe_cell, _foe_home])
+		await _frames(2)
+
+	# ---- ③ 换人（回合切换）必须清掉瞄准态	_scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
 	await _frames(3)
 	_scene._begin_player_turn(actor)
 	await _frames(3)
@@ -153,6 +221,39 @@ func _run() -> void:
 				_check("开火后绿三角消失", not _slot_armed(SkillCatalog.MELEE_FIRE))
 				_check("开火后射程收起", not _scene.board_view.has_weapon_range())
 	_finish()
+
+
+## 把一个敌人放到 actor 的射程内（先算合法再落格），返回那个敌人。
+func _place_enemy_in_range(actor: UnitState) -> UnitState:
+	var foe: UnitState = null
+	for unit: UnitState in _scene.scenario.units:
+		if unit.side != UnitState.Side.PLAYER and unit.is_active():
+			foe = unit
+			break
+	if foe == null or actor == null:
+		return null
+	_foe_home = _scene.grid.get_cell_of(foe.unit_id)
+	var from_cell: Vector2i = _scene.grid.get_cell_of(actor.unit_id)
+	var weapon: WeaponState = _scene.scenario.main_weapon_of(actor.unit_id)
+	for d: int in range(1, 7):
+		for dy: int in range(-d, d + 1):
+			for dx: int in range(-d, d + 1):
+				if maxi(absi(dx), absi(dy)) != d:
+					continue
+				var c: Vector2i = from_cell + Vector2i(dx, dy)
+				if not _scene.grid.is_inside(c) or not _scene.grid.is_terrain_walkable(c):
+					continue
+				if _scene.grid.get_occupant(c) >= 0:
+					continue
+				_scene.grid.place_unit(foe.unit_id, c)
+				_scene.pathfinder.sync_cells([_foe_home, c])
+				var preview: AttackPreview = AttackPreview.compute(
+					actor, foe, weapon, _scene.grid, _scene.balance)
+				if preview.legal:
+					return foe
+				_scene.grid.place_unit(foe.unit_id, _foe_home)
+				_scene.pathfinder.sync_cells([c, _foe_home])
+	return null
 
 
 ## 把回合推进到一个「主武器是近战」的我方单位身上。

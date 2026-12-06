@@ -199,6 +199,21 @@ func _interactable_at(cell: Vector2i) -> String:
 	return ""
 
 
+## 当前行动单位隐式选中（用户 2026-12-06 口径：操控当前单位时无需单独点选）。
+## 只修「选中还停在上一个人」这一种情况；点别的我方单位仍然能正常选中/查看。
+func _ensure_actor_selected() -> void:
+	if session == null or session.is_over() or scenario == null:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	if selection.selected_unit_id == actor.unit_id:
+		return
+	selection.pick_unit(actor)
+	host._recompute_move_range(actor)
+	print("[Innertest] 自动选中当前单位 u%d（之前的选中已过期）" % actor.unit_id)
+
+
 ## 战斗结束后的统一拒绝出口：控制台 + HUD 双通道（AGENTS §11）。
 ## 结果横幅由 BattleHud.show_result 常驻显示，这里只覆盖小提示行，不会丢掉胜负信息。
 func _reject_battle_over() -> void:
@@ -217,17 +232,26 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 		# 战斗已结束：不再接受选中/移动/开火，但必须留痕（AGENTS §11）
 		_reject_battle_over()
 		return
+	# 点敌人/空地：意图属于**当前行动单位**（选中过期时自动补回，不静默失败）
+	var occupant_now: int = grid.get_occupant(cell) if grid != null else -1
+	var occupant_unit: UnitState = scenario.unit_by_id(occupant_now) if (scenario != null and occupant_now >= 0) else null
+	if occupant_unit == null or occupant_unit.side != UnitState.Side.PLAYER:
+		_ensure_actor_selected()
 	var result: ClickRouter.Result = ClickRouter.decide(
 		cell, grid, scenario, selection, host.move_range, _interactable_at,
 		session.corpses if session != null else null)
 	if result.pick != ClickRouter.Pick.INTERACT:
 		target_intents.clear_target_aim()
-		target_intents.clear_weapon_range()
+		# 瞄准中：绿色射程是「这个槽位能打到哪」的提示，锁定目标（第一次点敌人）时不能收掉 ——
+		# 否则会出现「绿三角还在、绿框没了」（违反 armed ⇔ 绿框+三角 的不变量）。
+		if not target_intents.is_armed():
+			target_intents.clear_weapon_range()
 	match result.pick:
 		ClickRouter.Pick.SELECT_UNIT:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
 			if selection.pick_unit(unit):
-				target_intents.armed_slot = ""
+				# 换操控对象 = 取消当前瞄准（三角/绿框一起收）
+				target_intents.disarm()
 				host._recompute_move_range(unit)
 				var hint: String = "选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()]
 				if scenario.side_weapon_of(unit.unit_id) != null:
@@ -242,11 +266,25 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				var preview_weapon: WeaponState = target_intents.weapon_of_slot(
 					preview_actor, target_intents.armed_slot) if target_intents.is_armed() else null
 				show_attack_preview(enemy, preview_weapon)
-			hud.refresh_info_panel()
+				if target_intents.is_armed():
+					# 瞄准状态下点敌人 = **只锁定**（三角显示 [LOCK ON]，详情/命中率/公式给玩家看），不在这里开火。
+					target_intents.lock(enemy.unit_id)
+					hud.set_hud("已锁定 u%d：再点一次同一个敌人开火（点别处取消）" % enemy.unit_id)
+				hud.refresh_info_panel(preview_weapon)
 			host._sync_view()
 		ClickRouter.Pick.CONFIRM_TARGET:
-			# 再点一次同一个敌人 = 确认开火（临时交互；正式按钮在技能栏 UI-08）
 			var enemy2: UnitState = scenario.unit_by_id(result.unit_id)
+			# 用户 2026-12-06 口径：瞄准后**第一次**点敌人只锁定（哪怕是已经选过的目标），
+			# 再点同一个才开火 —— 否则「先锁敌、后按开火按钮」会一点就走火。
+			if target_intents.is_armed() and not target_intents.is_locked(enemy2.unit_id):
+				var lock_actor: UnitState = session.current_unit()
+				var lock_weapon: WeaponState = target_intents.weapon_of_slot(lock_actor, target_intents.armed_slot)
+				target_intents.lock(enemy2.unit_id)
+				show_attack_preview(enemy2, lock_weapon)
+				hud.refresh_info_panel(lock_weapon)
+				hud.set_hud("已锁定 u%d：再点一次同一个敌人开火（点别处取消）" % enemy2.unit_id)
+				host._sync_view()
+				return
 			var actor_now: UnitState = session.current_unit()
 			var weapon_now: WeaponState = null
 			var cost_now: ApEconomy.Cost = null
@@ -295,6 +333,11 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 		ClickRouter.Pick.MOVE_TO:
 			try_move(cell)
 		_:
+			# 瞄准中点空白/别处 = 取消瞄准（用户口径：点别处取消）
+			if target_intents.is_armed():
+				target_intents.disarm("已取消瞄准")
+				host._clear_selection()
+				return
 			# 点了一格**走不到**的位置：绝大多数是「目标被一扇关着的门挡着」（用户 2026-12-06 报障：
 			# 标黄格子点上去没反应）。不许静默 —— 明确告诉玩家先走到门边开门。
 			_explain_blocked_cell(cell)
@@ -694,6 +737,7 @@ func try_reload() -> void:
 
 
 func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:
+	_ensure_actor_selected()
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:
@@ -761,6 +805,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 
 
 func try_move(cell: Vector2i) -> void:
+	_ensure_actor_selected()
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER \
 			or selection.selected_unit_id != actor.unit_id:

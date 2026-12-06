@@ -14,6 +14,9 @@ var board: BattleBoardPresenter = null
 var hud: BattleHud = null
 var on_shot_fired: Callable = Callable()
 var armed_slot: String = ""
+## 已锁定（第一个敌人点过）的目标 id；-1 = 还没锁。只有 armed 时才有效。
+## 用户 2026-12-06 口径：armed 后第一次点敌人 = 锁定（三角显示 [LOCK ON]），再点同一个才开火。
+var locked_unit_id: int = -1
 var aimed_target_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 
 
@@ -172,6 +175,20 @@ func is_armed() -> bool:
 	return not armed_slot.is_empty()
 
 
+## 这个敌人是不是「当前 armed 槽位已经锁定的那一个」（决定点下去是锁定还是开火）。
+func is_locked(unit_id: int) -> bool:
+	return is_armed() and locked_unit_id == unit_id
+
+
+## 锁定一个敌人：三角上出现 [LOCK ON]，同时把预判推给玩家（查看详情/公式）。
+func lock(unit_id: int) -> void:
+	if not is_armed():
+		return
+	locked_unit_id = unit_id
+	if hud != null:
+		hud.set_armed_lock(true)
+
+
 ## 开火类技能的唯一入口（toggle）：同槽位再点 = 取消；换槽位 = 换瞄准。
 ## 不再要求「先点选单位」—— 回合开始当前单位就是操作对象（用户 2026-12-06 口径）。
 ## 返回 true = 现在处于瞄准态。
@@ -188,6 +205,9 @@ func arm_fire(actor: UnitState, slot: String, on_aim_armed: Callable = Callable(
 		hud.set_hud("没有%s可用" % slot_label(slot))
 		return false
 	armed_slot = slot
+	# 每次重新瞄准都从「未锁定」开始：必须在瞄准后**再点一次敌人**才可能开火
+	# （用户 2026-12-06 报：先锁敌、后按开火按钮时，第一次点敌人就直接开枪了）。
+	locked_unit_id = -1
 	clear_target_aim()
 	show_weapon_range(actor, weapon)
 	hud.set_armed_skill(skill_id_of_slot(slot))
@@ -200,10 +220,12 @@ func arm_fire(actor: UnitState, slot: String, on_aim_armed: Callable = Callable(
 ## 取消瞄准的唯一入口：armed + 绿框 + 绿三角 + 准星一起清（AGENTS §14.1 不变量）。
 func disarm(reason: String = "", notify: bool = true) -> void:
 	armed_slot = ""
+	locked_unit_id = -1
 	clear_target_aim()
 	clear_weapon_range()
 	if hud != null:
 		hud.set_armed_skill(&"")
+		hud.set_armed_lock(false)
 	if notify and not reason.is_empty() and hud != null:
 		hud.set_hud(reason)
 

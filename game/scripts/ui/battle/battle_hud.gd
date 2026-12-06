@@ -497,7 +497,7 @@ func entry_of_skill(id: StringName) -> SkillCatalog.Entry:
 	return null
 
 
-func refresh_info_panel() -> void:
+func refresh_info_panel(weapon_override: WeaponState = null) -> void:
 	if info_panel == null or session == null or scenario == null:
 		return
 	info_panel.configure(scenario)
@@ -510,8 +510,11 @@ func refresh_info_panel() -> void:
 	if target != null:
 		var actor: UnitState = session.current_unit()
 		if actor != null:
+			var weapon_for_preview: WeaponState = weapon_override
+			if weapon_for_preview == null:
+				weapon_for_preview = scenario.main_weapon_of(actor.unit_id)
 			info_panel.set_preview(AttackPreview.compute(
-				actor, target, scenario.main_weapon_of(actor.unit_id), grid, balance))
+				actor, target, weapon_for_preview, grid, balance))
 		else:
 			info_panel.set_preview(null)
 
@@ -549,6 +552,12 @@ func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open:
 func set_armed_skill(id: StringName) -> void:
 	if skill_bar != null:
 		skill_bar.set_armed(id)
+
+
+## 锁定态（第一个敌人已点过）：三角上显示 [LOCK ON]（用户 2026-12-06 口径）。
+func set_armed_lock(locked: bool) -> void:
+	if skill_bar != null:
+		skill_bar.set_lock_state(locked)
 
 
 ## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。

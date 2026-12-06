@@ -15,6 +15,8 @@ var _slots: Dictionary = {}   # StringName -> SkillSlot
 var _granted_ids: Array[StringName] = []
 ## 当前「已瞄准」的技能 id（空 = 没有）。唯一写入者是 set_armed；rebuild 后必须恢复。
 var _armed_id: StringName = &""
+## 当前是否已锁定目标（只有 armed 的槽位有意义）
+var _armed_locked: bool = false
 
 
 func _ready() -> void:
@@ -81,6 +83,14 @@ func refresh(
 ## 唯一写入者：BattleHud.set_armed_skill → 这里；技能栏自己不再判规则。
 func set_armed(id: StringName) -> void:
 	_armed_id = id
+	if id == &"":
+		_armed_locked = false
+	_apply_armed()
+
+
+## 锁定态（第一个敌人已经点过）：只作用于当前 armed 的槽位。
+func set_lock_state(locked: bool) -> void:
+	_armed_locked = locked
 	_apply_armed()
 
 
@@ -93,6 +103,7 @@ func _apply_armed() -> void:
 	for id: StringName in _slots:
 		var slot: SkillSlot = _slots[id]
 		slot.set_armed(id == _armed_id)
+		slot.set_locked(id == _armed_id and _armed_locked)
 
 
 func slot_of(id: StringName) -> SkillSlot:
