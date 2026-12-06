@@ -38,7 +38,7 @@ func _run() -> void:
 	_test_no_icon_when_not_in_axis()
 	await _test_enemy_phase()
 	_test_icons_after_round_start()
-	_test_lifecycle()
+	await _test_lifecycle()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	_scene.queue_free()
@@ -81,19 +81,45 @@ func _test_textures() -> void:
 	_check("非法图标取贴图返回 null", EnemyIntent.texture_of(&"nope") == null)
 
 
-# ---------------------------------------------------------------- ③ 第 1 轮：不行动的敌人不画图标
+# ---------------------------------------------------------------- ③ 第 1 轮：不在行动轴上的按「下一轮首次行动」预判
+## 用户口径（2026-12-06）：波次刷出来、本轮不在行动轴上的敌人，按下一轮首次行动来预判图标。
 func _test_no_icon_when_not_in_axis() -> void:
-	var in_axis: int = 0
-	var drawn: int = 0
+	var out_of_axis: int = 0
+	var missing: Array[int] = []
+	var wrong: Array[String] = []
+	var not_wait: int = 0
 	for unit: UnitState in _scene.scenario.units:
 		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
 			continue
 		if _scene.session.turn_manager.action_axis_display().has(unit.unit_id):
-			in_axis += 1
-		if _scene.enemy_intent_icon_of(unit.unit_id) != &"":
-			drawn += 1
-	_check("第 1 轮：没有敌人在行动轴上（%d）" % in_axis, in_axis == 0)
-	_check("第 1 轮：不行动的敌人不画图标（画了 %d 个）" % drawn, drawn == 0)
+			continue
+		out_of_axis += 1
+		var icon: StringName = _scene.enemy_intent_icon_of(unit.unit_id)
+		if icon == &"":
+			missing.append(unit.unit_id)
+			continue
+		# 预判 = 现在就把 AP 补满算一次（不改持久状态）
+		var saved_ap: int = unit.get_ap()
+		unit.set_ap(_scene.balance.ap_max)
+		var expected: StringName = EnemyIntent.of_unit(unit, _scene.scenario, _scene.session,
+			_scene.pathfinder, _scene.balance, _scene._preview_inputs_of(unit))
+		unit.set_ap(saved_ap)
+		if expected != &"" and expected != icon:
+			wrong.append("%d:%s≠%s" % [unit.unit_id, str(icon), str(expected)])
+		if icon != &"wait":
+			not_wait += 1
+	_check("第 1 轮：有敌人不在行动轴上（%d）" % out_of_axis, out_of_axis > 0)
+	_check("第 1 轮：不在轴上的敌人也有预判图标（缺 %s）" % str(missing), missing.is_empty())
+	_check("第 1 轮：预判 == 满 AP 下的首次行动（不一致 %s）" % str(wrong), wrong.is_empty())
+	# 它们下一轮会「先放技能再移动」，所以预判不该全是「待机」
+	_check("第 1 轮：预判不是清一色待机（非 wait %d 个）" % not_wait, not_wait > 0)
+	# 预判不能改到真实 AP
+	var ap_changed: Array[int] = []
+	for unit2: UnitState in _scene.scenario.units:
+		if unit2.side == UnitState.Side.ENEMY and unit2.is_active() \
+				and unit2.get_ap() < 0:
+			ap_changed.append(unit2.unit_id)
+	_check("预判不改真实 AP（异常 %s）" % str(ap_changed), ap_changed.is_empty())
 
 
 # ---------------------------------------------------------------- ④ 推进一轮（进入第 2 大回合）
@@ -175,6 +201,29 @@ func _test_lifecycle() -> void:
 	_check("重算后图标回来（%s）" % str(again), EnemyIntent.ICONS.has(again))
 	if view != null:
 		_check("重算后视图也同步（%s）" % str(view.intent_icon), view.intent_icon == again)
+	# 图标没有底板：只有一圈 ~1px 的暗色边缘阴影（用户 2026-12-06）
+	var offsets: Array[Vector2] = UnitView.intent_icon_shadow_offsets()
+	var thin: bool = offsets.size() >= 8
+	for offset: Vector2 in offsets:
+		if offset.length() < 0.5 or offset.length() > 2.0:
+			thin = false
+	_check("图标用边缘阴影而不是黑底（%d 个偏移，都在 1px 量级）" % offsets.size(), thin)
+	# 补全自愈：清掉之后 0.5 秒内会补回来（只补缺的，不改已有的）
+	_scene._clear_enemy_intent_icon(uid)
+	await _frames(40)
+	_check("清掉之后会被补全（%s）" % str(_scene.enemy_intent_icon_of(uid)),
+		EnemyIntent.ICONS.has(_scene.enemy_intent_icon_of(uid)))
+	# 已经行动完（行动轴上但 AP=0）的敌人不会被补回来
+	var spent_uid: int = _first_enemy_with_ap()
+	if spent_uid >= 0:
+		var spent_unit: UnitState = _scene.scenario.unit_by_id(spent_uid)
+		var saved: int = spent_unit.get_ap()
+		spent_unit.set_ap(0)
+		_scene._clear_enemy_intent_icon(spent_uid)
+		await _frames(40)
+		_check("行动完（AP=0）的敌人不会被补回图标（%s）" % str(_scene.enemy_intent_icon_of(spent_uid)),
+			_scene.enemy_intent_icon_of(spent_uid) == &"")
+		spent_unit.set_ap(saved)
 
 
 func _first_enemy_with_ap() -> int:

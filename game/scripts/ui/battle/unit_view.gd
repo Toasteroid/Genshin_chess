@@ -44,6 +44,8 @@ const HpBarViewClass = preload("res://scripts/ui/battle/hp_bar_view.gd")
 ## 敌人意图图标：贴在血条外侧左端，边长 = 血条高 × 1.2（用户 2026-12-06 口径）
 const INTENT_ICON_SCALE: float = 1.2
 const INTENT_ICON_GAP: float = 2.0
+## 图标边缘阴影的偏移半径（像素，世界单位）
+const INTENT_ICON_SHADOW_RADIUS: float = 1.1
 const EnemyIntentClass = preload("res://scripts/core/ai/enemy_intent.gd")
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
@@ -620,17 +622,27 @@ func intent_icon_fit(tex_size: Vector2, bar_y: float, bar_h: float = HP_BAR_HEIG
 	return Rect2(box.get_center() - scaled * 0.5, scaled)
 
 
-## 敌人意图图标：血条左端外侧正方形槽位 + 按原比例画图，压一层暗底保证在草地上也看得清。
+## 图标**没有底板**（用户 2026-12-06）：完全透明底 + 边缘一圈暗色阴影。
+## 做法：同一张图在 8 个方向各偏移一点画成暗色（重叠部分会被最后那层白色盖住，
+## 于是只在边缘留下 1px 左右的阴影环），最后画白色本体。
 func _draw_intent_icon(bar_y: float, bar_h: float) -> void:
 	var tex: Texture2D = EnemyIntentClass.texture_of(intent_icon)
 	if tex == null:
 		return
-	var box: Rect2 = intent_icon_rect(bar_y, bar_h)
-	var pad: float = 1.5
-	draw_rect(Rect2(box.position - Vector2(pad, pad), box.size + Vector2(pad, pad) * 2.0),
-		Color(0.06, 0.07, 0.1, 0.72), true)
-	draw_texture_rect(tex, intent_icon_fit(tex.get_size(), bar_y, bar_h), false,
-		Color(1.0, 1.0, 1.0, 0.96))
+	var rect: Rect2 = intent_icon_fit(tex.get_size(), bar_y, bar_h)
+	var shade: Color = Color(0.02, 0.02, 0.03, 0.92)
+	for offset: Vector2 in intent_icon_shadow_offsets():
+		draw_texture_rect(tex, Rect2(rect.position + offset, rect.size), false, shade)
+	draw_texture_rect(tex, rect, false, Color(1.0, 1.0, 1.0, 0.98))
+
+
+## 边缘阴影的偏移（纯函数，测试直接断言）：8 个方向、半径 ~1.1px 的一圈。
+static func intent_icon_shadow_offsets() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for index: int in 8:
+		var angle: float = TAU * float(index) / 8.0
+		out.append(Vector2(cos(angle), sin(angle)) * INTENT_ICON_SHADOW_RADIUS)
+	return out
 
 
 ## 外置护甲：armor.png 图标 + 白/浅灰/深灰三色条纹 layer（静态，不流动）

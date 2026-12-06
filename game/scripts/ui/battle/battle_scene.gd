@@ -682,6 +682,7 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 ##   · 它自己行动时按「下一手」依次更新；
 ##   · 它这一回合结束就清空。
 var enemy_intent_icons: Dictionary = {}
+var _intent_ensure_tick: int = 0
 
 
 ## 大回合开始：给所有能行动的敌人各算一个「下一手」图标。
@@ -696,6 +697,8 @@ func _refresh_enemy_intent_icons() -> void:
 
 
 ## 重算一个敌人的「下一手」图标并推给视图；算不出来就清空（不画错图）。
+## 不在本大回合行动轴上的敌人（波次刚刷出来、排到下一轮）按**下一轮首次行动**预判：
+## 临时按满 AP 算一次，算完立刻把 AP 还原（不改任何持久状态）。
 func _update_enemy_intent_icon(unit_id: int) -> void:
 	if scenario == null:
 		return
@@ -703,22 +706,41 @@ func _update_enemy_intent_icon(unit_id: int) -> void:
 	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY:
 		_clear_enemy_intent_icon(unit_id)
 		return
-	# 这一大回合根本轮不到它（例如波次刷出来的新敌人被排到下一轮）-> 不画，
-	# 否则只能谎报「待机」（它其实有 AP，只是本回合没有出手机会）。
-	if not _in_round_axis(unit_id):
-		_clear_enemy_intent_icon(unit_id)
-		return
 	var inputs: Dictionary = _preview_inputs_of(unit)
 	if inputs.is_empty():
 		_clear_enemy_intent_icon(unit_id)
 		return
-	var icon: StringName = EnemyIntent.of_unit(unit, scenario, session, pathfinder, balance, inputs)
+	var icon: StringName = &""
+	if _in_round_axis(unit_id):
+		icon = EnemyIntent.of_unit(unit, scenario, session, pathfinder, balance, inputs)
+	else:
+		var saved_ap: int = unit.get_ap()
+		var ap_max: int = balance.ap_max if balance != null else saved_ap
+		unit.set_ap(ap_max)
+		icon = EnemyIntent.of_unit(unit, scenario, session, pathfinder, balance, inputs)
+		unit.set_ap(saved_ap)
 	if icon == &"":
 		_clear_enemy_intent_icon(unit_id)
 		return
 	enemy_intent_icons[unit_id] = icon
 	if unit_views != null:
 		unit_views.set_intent_icon(unit_id, icon)
+
+
+## 补全：场上任何能行动的敌人都应该有图标（波次刷出来的新敌人也能立刻看到预判）。
+## 每 0.5 秒扫一次，**只补缺的**（已有图标的绝不改动 —— 用户口径：玩家回合内不变）。
+func _ensure_enemy_intent_icons() -> void:
+	if scenario == null or session == null:
+		return
+	for unit: UnitState in scenario.units:
+		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
+			continue
+		if enemy_intent_icons.has(unit.unit_id):
+			continue
+		# 行动轴上但 AP 已经用完 = 这一轮回合已经结束了，不该再补（回合结束时已清空）
+		if _in_round_axis(unit.unit_id) and unit.get_ap() <= 0:
+			continue
+		_update_enemy_intent_icon(unit.unit_id)
 
 
 ## 清掉一个敌人的意图图标（回合结束 / 死亡 / 离场 / 算不出来）。
@@ -1490,6 +1512,9 @@ func _process(delta: float) -> void:
 	_maybe_clear_saved_battle()
 	_maybe_show_retry()
 	_sync_story_destination()
+	_intent_ensure_tick += 1
+	if _intent_ensure_tick % 30 == 0:
+		_ensure_enemy_intent_icons()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示

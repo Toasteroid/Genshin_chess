@@ -19,14 +19,15 @@ const SHOWCASE: Array = [
 
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color(0.14, 0.17, 0.13))
+	# 草地色底：用来判断「白图标 + 边缘阴影」在亮背景上是否还看得清
+	RenderingServer.set_default_clear_color(Color(0.42, 0.55, 0.32))
 	var holder: Node2D = Node2D.new()
 	holder.scale = Vector2(12.0, 12.0)
 	add_child(holder)
 	# 窗口分辨率可能有 1920 也可能 3475：给一个相机把内容框住，别让它缩在左上角
 	var cam: Camera2D = Camera2D.new()
-	cam.position = Vector2(82.0, 62.0) * 12.0
-	cam.zoom = Vector2(1.0, 1.0)
+	cam.position = Vector2(107.5, 66.0) * 12.0
+	cam.zoom = Vector2(0.95, 0.95)
 	add_child(cam)
 	cam.make_current()
 	# 同时预览「敌人意图图标」：四个图标各来一个（贴在血条外侧左端）
@@ -46,7 +47,7 @@ func _ready() -> void:
 			unit.add_shield_skill_cap(float(entry["shield"]))
 			unit.apply_skill_shield(float(entry["shield"]))
 		var view: UnitViewClass = UnitViewClass.new()
-		view.position = Vector2(30.0 + 95.0 * float(col), 20.0 + 34.0 * float(row))
+		view.position = Vector2(60.0 + 95.0 * float(col), 22.0 + 36.0 * float(row))
 		holder.add_child(view)
 		view.configure(unit, Color(0.42, 0.72, 1.0) if int(entry["side"]) == 0
 			else Color(0.92, 0.36, 0.3))
