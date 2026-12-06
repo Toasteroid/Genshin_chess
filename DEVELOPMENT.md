@@ -99,7 +99,7 @@
 | **L-剧本** | `scripts/systems/script/`、`story_*` | `test_story_runner`、`test_story_actions`、`test_story_skip_*` | 每章剧本内容校验 + 段落跳/重试 |
 | **L-管线** | `scripts/systems/assembly/` | `test_content_pipeline`、`test_volume_audit` | 全库静态审计 + 每章指纹 |
 
-层与套件的对应关系写在 `game/data/dev/layer_matrix.json`，由 `test_layer_matrix` 保证**不腐烂**（覆盖 100%、套件存在、每章有基线）。
+层与套件的对应关系写在 [`game/data/dev/layer_matrix.json`](game/data/dev/layer_matrix.json)，由 [`test_layer_matrix.gd`](game/tests/test_layer_matrix.gd) 保证**不腐烂**（覆盖 100%、套件文件存在、每层有 oracle）。
 
 ### 7.1 影响面分级 = 提交前必跑的门禁
 
@@ -118,7 +118,7 @@
 
 ### 7.2 四道防线（缺一不可）
 
-1. **静态**：`VolumeAudit`（跨章引用）+ `test_architecture`（依赖方向、shared 零出边、共享层禁章字面量、层矩阵）。
+1. **静态**：`VolumeAudit`（跨章引用）+ `test_architecture`（依赖方向、shared 零出边、**共享层禁章/关卡字面量**）+ `test_layer_matrix`（层矩阵覆盖 100%、每层有套件、每章有基线）。
 2. **数据**：每章**内容指纹**（内容语义哈希）+ 每章**战斗 digest**（真实地图、固定 seed、自动对局）。
 3. **运行时**：`VolumeScope` 只放行「本章 + shared」；越界**拒绝开战** + 控制台 + HUD + `Reject.recent()`，绝不静默跳过。
 4. **流程**：L0–L3 分级门禁 + 独立提交 + 提交声明 + tag 回滚。

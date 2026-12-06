@@ -6,13 +6,14 @@ extends RefCounted
 const ELEMENTS: Array[String] = ["cryo", "anemo"]
 
 
-static func should_activate(vesna: UnitState, recent: Array) -> bool:
+## 参数不写 UnitState 类型标注：systems 不依赖 core（AGENTS §8.1 / test_architecture）。
+static func should_activate(vesna, recent: Array) -> bool:
 	if vesna == null or not vesna.has_passive("winter_wind"):
 		return false
 	var elements: Dictionary = {}
 	var taken: int = 0
 	for i: int in range(recent.size() - 1, -1, -1):
-		var unit: UnitState = recent[i] as UnitState
+		var unit = recent[i]
 		if unit == null or unit == vesna or unit.side != vesna.side or unit.is_gone():
 			continue
 		elements[unit.element] = true

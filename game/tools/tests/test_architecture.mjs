@@ -121,6 +121,34 @@ if (baseline) {
   warnings.push('没有 architecture_baseline.txt，跳过新文件测试检查');
 }
 
+// 6) 共享层禁章/关卡字面量（DEVELOPMENT.md §7.2 第 1 道防线）
+//    共享代码不许知道"这是第几章、哪张图"——章差异必须落在数据与配置里。
+const CHAPTER_LITERAL = /\bvol[0-9]+\b|fairy_village|betgale_lake|skirmish_3v3|bigmap_demo/;
+let literalHits = [];
+for (const file of [...coreFiles, ...systemFiles, ...sharedFiles, ...uiFiles]) {
+  const text = stripComments(read(file));
+  text.split('\n').forEach((line, index) => {
+    if (CHAPTER_LITERAL.test(line)) literalHits.push(rel(file) + ':' + (index + 1) + '  ' + line.trim().slice(0, 80));
+  });
+}
+check('共享层无章/关卡字面量（' + literalHits.length + ' 处）', literalHits.length === 0);
+for (const hit of literalHits.slice(0, 10)) console.log('  章字面量：' + hit);
+
+// 7) 共享层改动必须带数据/文档/测试声明（DEVELOPMENT.md §7.1：L2/L3 要写影响面）
+if (baseline) {
+  let changed2 = [];
+  try {
+    changed2 = execFileSync('git', ['-C', repoDir, 'diff', '--name-only', baseline], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  } catch (error) {
+    warnings.push('git diff 失败，跳过共享层改动声明检查：' + error.message);
+  }
+  const sharedTouched = changed2.filter((p2) => /^game\/scripts\/(core|systems|ui|shared)\//.test(p2));
+  const declared = changed2.some((p2) => /^game\/(data|tests)\/|^doc\//.test(p2));
+  if (sharedTouched.length > 0 && !declared) {
+    warnings.push('改了共享层（' + sharedTouched.length + ' 个文件）但没有同时改 data/tests/doc —— L2/L3 提交必须写明影响面');
+  }
+}
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');

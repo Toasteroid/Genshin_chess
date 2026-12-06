@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "comment": "共享层 → 守卫套件 + oracle（DEVELOPMENT.md §7.0）。test_layer_matrix 保证覆盖不腐烂。",
+  "exclude": [
+    "scripts/testing/"
+  ],
+  "layers": {
+    "combat": {
+      "title": "战斗公式 / 寻路 / AI",
+      "paths": [
+        "scripts/systems/combat/",
+        "scripts/core/ai/"
+      ],
+      "suites": [
+        "test_combat_formulas.gd",
+        "test_combat_parity_sequences.gd",
+        "test_ai_brain.gd"
+      ],
+      "oracle": "volume_digest.json + battle_flow_10.json"
+    },
+    "logic": {
+      "title": "回合 / 会话 / 存档 / 进度",
+      "paths": [
+        "scripts/core/",
+        "scripts/systems/session/",
+        "scripts/systems/save/",
+        "scripts/systems/campaign/",
+        "scripts/systems/conditions/",
+        "scripts/systems/rng/",
+        "scripts/systems/skills/"
+      ],
+      "suites": [
+        "test_turn_manager.gd",
+        "test_save_mid_battle.gd",
+        "test_campaign_progress.gd"
+      ],
+      "oracle": "volume_digest.json + save parity"
+    },
+    "ui": {
+      "title": "通用 UI / HUD / 输入路由",
+      "paths": [
+        "scripts/ui/"
+      ],
+      "suites": [
+        "test_ui_hud_layout.gd",
+        "test_ui_battle_scene_flow.gd",
+        "test_ui_click_verify.gd"
+      ],
+      "oracle": "e2e 点击 + 每章手测清单"
+    },
+    "story": {
+      "title": "剧本运行时",
+      "paths": [
+        "scripts/systems/script/"
+      ],
+      "suites": [
+        "test_story_runner.gd",
+        "test_story_actions.gd"
+      ],
+      "oracle": "剧本内容校验 + 每章手测清单"
+    },
+    "pipeline": {
+      "title": "内容管线 / 章节隔离",
+      "paths": [
+        "scripts/systems/assembly/"
+      ],
+      "suites": [
+        "test_content_pipeline.gd",
+        "test_volume_audit.gd",
+        "test_volume_scope.gd"
+      ],
+      "oracle": "VolumeAudit + 每章指纹"
+    },
+    "map": {
+      "title": "地图装载 / 网格",
+      "paths": [
+        "scripts/systems/map/"
+      ],
+      "suites": [
+        "test_grid_builder_parity.gd",
+        "test_grid_and_targeting.gd"
+      ],
+      "oracle": "大地图 parity"
+    },
+    "infra": {
+      "title": "共享基础（配置/事件/数学）",
+      "paths": [
+        "scripts/shared/"
+      ],
+      "suites": [
+        "test_save_data.gd"
+      ],
+      "oracle": "纯函数单测"
+    }
+  }
+}

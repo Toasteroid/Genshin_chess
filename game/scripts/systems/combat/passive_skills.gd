@@ -5,7 +5,8 @@ const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 被动技能在单位入场时一次性应用（数据驱动：看单位 JSON 的 skills[].effect）。
 ## 只改 UnitState 的公开入口（护盾/属性/被动标记/飞行），不碰场景与 UI。
 
-static func apply(unit: UnitState, config: Dictionary) -> void:
+## 参数不写 UnitState 类型标注：systems 不依赖 core（AGENTS §8.1 / test_architecture），靠文档约定字段。
+static func apply(unit, config: Dictionary) -> void:
 	for raw: Variant in (config.get("skills", []) as Array):
 		var skill: Dictionary = {}
 		if raw is String:
