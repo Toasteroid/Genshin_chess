@@ -785,3 +785,16 @@ ESC 菜单新增「读取存档」可回到存档页。
 `action_axis_display()` = [已行动过的（原顺序）] + [未行动的（当前顺序）]，
 读档后行动轴一条不少，wait 仍然体现为排到最后；已行动的条目在轴里压暗。
 逻辑仍用 `action_axis()`（剩余）。守卫：`test_save_ui_restore`（24 项）、`test_ui_battle_turn_order_bar`（21 项）。
+
+## 五十一、2026-12-06 敌人意图的完整生命周期（用户口径）
+
+1. 行动前显示蓝/黄意图线；
+2. 移动与意图重合 -> 身后那段消失（`trim_at`，逐格刷新时生效）；
+3. 移动与意图不重合 -> 身后留红虚线（`add_actual_cell`，按寻路路线逐格补）；
+4. 这一手移动结束 -> 该敌人所有意图线（含红虚线）**立刻**消失；
+5. 没走完意图线就开火 -> 开火结束同样立刻消失。
+
+实现：presenter 在 `MOVED`（走位播完）与 `ACTION_PERFORMED` 都调 `_clear_enemy_intent_live()`，
+不再按剩余 AP 重算；`_intent_suppressed` 保证它不会在本回合被「意图补全」补回来，
+下一次轮到自己 / 新大回合（`_update_enemy_intent` / `_refresh_enemy_intents`）再解除。
+守卫：`test_intent_lifecycle`（21 项，「走完这一手意图线与红虚线都消失」）。

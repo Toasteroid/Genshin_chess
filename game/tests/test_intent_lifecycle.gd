@@ -156,7 +156,18 @@ func _test_scene() -> void:
 						dense = false
 			_check("红虚线逐格相邻（不跨格斜线）", dense)
 
-	# ③ 结束：淡出
+	# ③ 口径 4：走完这一手，意图线与红虚线一起立刻消失
+	var moved_event: BattleEvent = BattleEvent.make(
+		BattleEvent.Kind.MOVED, enemy_id, -1, 1.0, "test_move")
+	scene.session.event_sink().append(moved_event)
+	await scene.presenter.play_events()
+	await _frames(3)
+	_check("走完这一手：意图线消失（%d 步）" % scene.board_view.intents().steps_of(enemy_id),
+		scene.board_view.intents().intent_of(enemy_id).is_empty())
+	_check("走完这一手：红虚线也消失（%d 段）" % (scene.board_view.intents().actual_path_of(enemy_id) as Array).size(),
+		(scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
+
+	# ④ 收尾：再清一次也不该报错
 	scene._fade_enemy_intent(enemy_id)
 	await _frames(2)
 	_check("淡出开始（alpha=%.2f）" % scene.board_view.intents().alpha_of(enemy_id),
