@@ -27,7 +27,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 又不会在连打三波时每波都被重新随机一首。
 var _pool_signature: String = ""
 ## 还没挂到树上时收到的第一次请求（_ready 后补播）
-var _pending_spec: Dictionary = {}
+var pending_spec: Dictionary = {}
 var _tween: Tween = null
 var _warn: Callable = Callable()
 
@@ -55,9 +55,9 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.name = "BgmStream"
 	add_child(_player)
-	if not _pending_spec.is_empty():
-		var queued: Dictionary = _pending_spec
-		_pending_spec = {}
+	if not pending_spec.is_empty():
+		var queued: Dictionary = pending_spec
+		pending_spec = {}
 		play_spec(queued)
 
 
@@ -84,7 +84,7 @@ func play_spec(spec: Dictionary) -> Dictionary:
 		return _refuse("bgm 未指定 path 或 random")
 	if _player == null:
 		# 播放器还没 _ready（常驻节点是延迟挂载的）：先记下这次请求
-		_pending_spec = spec.duplicate(true)
+		pending_spec = spec.duplicate(true)
 		return {"ok": true, "path": "", "reason": "queued"}
 	var sorted_pool: Array[String] = pool.duplicate()
 	sorted_pool.sort()
@@ -136,6 +136,7 @@ func stop() -> void:
 	_player.stop()
 	_current = ""
 	_pool_signature = ""
+	pending_spec = {}
 	_kill_tween()
 
 

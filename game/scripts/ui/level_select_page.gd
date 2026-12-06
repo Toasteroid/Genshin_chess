@@ -12,6 +12,7 @@ const PARTY_SCENE: String = "res://scenes/ui/party_select.tscn"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
+const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const PAGE_BG_TOP: Color = Color("0b1219")
 const PAGE_BG_BOTTOM: Color = Color("102028")
 const CARD_BG: Color = Color("141d27")
@@ -29,6 +30,9 @@ var progress_override: CampaignProgress = null
 
 
 func _ready() -> void:
+	# 本页没有自己的 BGM：进页先静音，否则上一关的战斗曲会一直响到选关界面
+	# （和「首页音乐带进关卡」是同一类串场问题，用户 2026-12-06 报障）。
+	_stop_music()
 	if progress_override != null:
 		_progress = progress_override
 	elif get_node_or_null("/root/Save") != null:
@@ -75,6 +79,12 @@ func _on_continue_battle() -> void:
 	BattleRequestClass.set_pending(str(service.battle_level_id()), str(service.battle_map_path()),
 		service.battle_party(), service.pending_battle())
 	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+func _stop_music() -> void:
+	var player: BgmPlayer = BgmPlayerClass.acquire(get_tree())
+	if player != null:
+		player.stop()
 
 
 func _build_background() -> void:

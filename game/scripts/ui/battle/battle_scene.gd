@@ -294,6 +294,11 @@ func _ready() -> void:
 	if level_id.is_empty() and map_path.is_empty() and scenario_path.is_empty():
 		push_error("BattleScene: 未提供关卡（level_id / map_path / scenario_path）——禁止回退到测试场景")
 		return
+	# 进关卡 = 音乐重置（用户 2026-12-06 报障：首页 BGM 延续到关卡里，关卡曲不播）。
+	# 开局 CG 必须静音；具体曲目由剧本的 bgm 动作（CG 结束后）决定。
+	_ensure_bgm_player()
+	if bgm_player != null:
+		bgm_player.stop()
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
 	props_wall = _bind("PropsWall", props_wall_path, missing) as TileMapLayer

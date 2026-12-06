@@ -221,6 +221,8 @@ func _test_real_flow() -> void:
 	_scene.queue_free()
 	await _frames(2)
 	await _test_queue_before_ready()
+	await _test_no_bleed_into_battle()
+	await _test_level_select_is_silent()
 	await _test_cross_scene_continue()
 	await _test_house_scene()
 
@@ -249,8 +251,9 @@ func _test_house_scene() -> void:
 ## 同一首在「换场景」后必须接着播：卸掉当前场景、再造一个新场景，播放器实例与曲目都不能变。
 func _test_cross_scene_continue() -> void:
 	var player: BgmPlayer = BgmPlayer.acquire(self)
-	var plays: int = player.history().count(VILLAGE)
 	player.play_spec({"path": VILLAGE})
+	# 先确保它在播（上一个用例可能刚 stop 过），再记基准次数
+	var plays: int = player.history().count(VILLAGE)
 	var position_before: float = player.playback_seconds()
 	_check("跨场景测试：先放 village", player.current_path() == VILLAGE)
 	# 模拟换场景：新场景的玩法会再请求同一首 —— 必须「已经在播」，不能重启
@@ -279,6 +282,49 @@ func _test_queue_before_ready() -> void:
 	_check("挂上树后自动补播（%s）" % fresh.current_path(), fresh.current_path() == VILLAGE)
 	fresh.queue_free()
 	await _frames(2)
+
+
+## 页面的音乐不能带进关卡（用户 2026-12-06 报障：首页 BGM 一直延续到关卡里，导致关卡 BGM 不播）。
+## 口径：进关卡的**开头 CG 必须静音**，等剧本的 bgm 动作（CG 结束后）再起关卡曲。
+func _test_no_bleed_into_battle() -> void:
+	var bus: BgmPlayer = BgmPlayer.acquire(self)
+	bus.play_spec({"path": "res://assets/audio/home.ogg"})
+	_check("模拟离开首页时在播首页音乐（%s）" % bus.current_path(),
+		bus.current_path() == "res://assets/audio/home.ogg")
+	for i: int in 30:
+		await process_frame
+	var scene = load(SCENE_PATH).instantiate()
+	scene.pacing_enabled = false
+	scene.auto_advance = false
+	scene.level_id = "fairy_village_01"
+	root.add_child(scene)
+	await _frames(10)
+	var player: BgmPlayer = scene.bgm_player
+	_check("关卡拿到的是同一个播放器", player != null and player == bus)
+	if player == null:
+		return
+	_check("进关卡后不再播首页音乐（实际 %s）" % player.current_path(),
+		player.current_path() != "res://assets/audio/home.ogg")
+	_check("开头 CG 静音（实际 %s）" % player.current_path(), player.current_path() == "")
+	scene.story_runner.skip_chapter()
+	await _frames(5)
+	_check("CG 之后起关卡曲 village（实际 %s）" % player.current_path(),
+		player.current_path() == VILLAGE)
+	scene.queue_free()
+	await _frames(3)
+
+
+## 选关界面没有自己的 BGM：从战斗回到选关时不能继续响着上一关的曲子。
+func _test_level_select_is_silent() -> void:
+	var bus: BgmPlayer = BgmPlayer.acquire(self)
+	bus.play_spec({"path": VILLAGE})
+	await _frames(4)
+	var page = load("res://scenes/ui/level_select.tscn").instantiate()
+	root.add_child(page)
+	await _frames(6)
+	_check("选关界面静音（实际 %s）" % bus.current_path(), bus.current_path() == "")
+	page.queue_free()
+	await _frames(3)
 
 
 func _bgm_count() -> int:
