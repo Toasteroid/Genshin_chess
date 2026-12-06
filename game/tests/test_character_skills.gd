@@ -150,6 +150,13 @@ func _initialize() -> void:
 		Vector2i(10, 9), router_scenario.grid, router_scenario, selection, MoveRange.new(), Callable())
 	_check("超出射程的敌人不可选（%s）" % far_pick.pick, far_pick.pick == ClickRouter.Pick.CLEAR)
 
+	# ④b 「effect → 处理函数」必须收在注册表里（AGENTS §13.6：UI 不写 if effect == …）
+	var intents_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/battle_intents.gd")
+	_check("battle_intents 里没有逐技能的 effect 分支", not intents_src.contains("chosen.effect =="))
+	_check("技能 effect 注册表存在（skill_effect_handlers）", intents_src.contains("skill_effect_handlers"))
+	for effect_id: String in ["headhunt", "splitter", "flail", "control"]:
+		_check("注册表登记了 %s" % effect_id, intents_src.contains('"' + effect_id + '":'))
+
 	# ⑤ 技能冷却：大回合 -1
 	var cd_unit: UnitState = scenario.unit_by_id(1)
 	cd_unit.set_skill_cd(&"visage_splitter", 3)

@@ -32,6 +32,9 @@ var target_intents = null
 
 ## 本轮玩家真正左键点过的单位（自动选中不算；靶场教学要求「先点阿廖莎」）
 var _clicked_unit_id: int = -1
+## 角色技能 effect → 处理函数注册表（AGENTS §13.6：UI 不做逐技能分支）
+## 值 = {"handler": Callable(caster, chosen, cell, target), "needs_target": bool}
+var skill_effect_handlers: Dictionary = {}
 ## 单向下报给剧本：已进入主/副武器目标选择（剧本只读，不反向依赖）
 var on_aim_armed: Callable = Callable()
 
@@ -53,6 +56,7 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 	hud = p_hud
 	hediff_registry = p_hediff_registry
 	undo = p_undo
+	_build_skill_effect_handlers()
 	skill_caster = BattleSkillCasterClass.new()
 	skill_caster.setup(host, session, scenario, grid, balance, selection,
 		player_source, hud, hediff_registry)
@@ -74,6 +78,39 @@ func _locked(scope: String) -> bool:
 	return true
 
 
+## 技能 effect 注册表：新机制只加一行登记 + 一个处理函数（AGENTS §13.6）。
+func _build_skill_effect_handlers() -> void:
+	skill_effect_handlers = {
+		"headhunt": {"handler": _cast_headhunt_skill, "needs_target": false},
+		"splitter": {"handler": _cast_splitter_skill, "needs_target": true},
+		"flail": {"handler": _cast_flail_skill, "needs_target": true},
+		"control": {"handler": _cast_control_skill, "needs_target": true},
+	}
+
+
+## 枭首：点尸体格（没有目标单位）
+func _cast_headhunt_skill(caster: UnitState, chosen: CharacterSkill, cell: Vector2i,
+		_target: UnitState) -> void:
+	skill_caster.cast_headhunt(caster, chosen, cell)
+
+
+func _cast_splitter_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_splitter(caster, target, chosen)
+
+
+func _cast_flail_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_flail(caster, target, chosen)
+
+
+func _cast_control_skill(_caster: UnitState, _chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	var count: int = selection.toggle_skill_target(target.unit_id)
+	hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
+	host._sync_view()
+
+
 ## 处理「技能选目标」的一次落点。尸体格（枭首）没有目标单位，单独走分支。
 ## 抽成公开方法：既能被 on_input 调用，也能被测试直接驱动。
 func handle_skill_target(cell: Vector2i, unit_id: int) -> void:
@@ -85,28 +122,21 @@ func handle_skill_target(cell: Vector2i, unit_id: int) -> void:
 		Reject.warn("技能", "技能目标失效", str(unit_id))
 		host._clear_selection()
 		return
-	# 尸体目标技能（枭首）：点的是尸体格，没有目标单位，
-	# 不能走「目标单位必须存在」的校验（用户 2026-12-06：枭首因此完全放不出来）
-	if chosen.effect == "headhunt":
-		skill_caster.cast_headhunt(caster, chosen, cell)
-		return
-	var target: UnitState = scenario.unit_by_id(unit_id)
-	if target == null:
-		Reject.warn("技能", "技能目标失效", str(unit_id))
-		host._clear_selection()
-		return
-	if chosen.effect == "splitter":
-		skill_caster.cast_splitter(caster, target, chosen)
-	elif chosen.effect == "flail":
-		skill_caster.cast_flail(caster, target, chosen)
-	elif chosen.effect == "control":
-		var count: int = selection.toggle_skill_target(target.unit_id)
-		hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
-		host._sync_view()
-	else:
+	# effect → 处理函数只查注册表（AGENTS §13.6）：新技能 = 加一行登记 + 一个函数，
+	# 不再往这里追加 if/elif。needs_target=false 的技能（枭首打尸体格）不走「目标必须存在」校验。
+	var entry: Dictionary = skill_effect_handlers.get(chosen.effect, {})
+	var handler: Variant = entry.get("handler", null)
+	if not (handler is Callable):
 		Reject.warn("技能", "技能机制未实现：%s" % chosen.effect, str(chosen.id))
 		hud.set_hud("技能机制未实现：%s" % chosen.effect)
 		host._clear_selection()
+		return
+	var target: UnitState = scenario.unit_by_id(unit_id)
+	if bool(entry.get("needs_target", true)) and target == null:
+		Reject.warn("技能", "技能目标失效", str(unit_id))
+		host._clear_selection()
+		return
+	(handler as Callable).call(caster, chosen, cell, target)
 
 
 func on_input(event: InputEvent, camera: Camera2D) -> void:
