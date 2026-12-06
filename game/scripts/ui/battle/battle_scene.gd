@@ -7,6 +7,7 @@ const SaveSlotPickerClass = preload("res://scripts/ui/battle/save_slot_picker.gd
 const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
+const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_presenter.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -703,102 +704,47 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 		story_host.adapter.note_weapon_fired(unit_id, slot)
 
 
-## ---------------- 敌人意图图标（用户 2026-12-06 极简口径） ----------------
-## 只有四个图标（move / shoot / wait / other），只显示「下一手」，不再画蓝/黄/红虚线。
-## 生命周期（用户拍板）：
-##   · 大回合开始给所有敌人算一次；
-##   · 玩家回合内**绝不变**（问的也是「轮到它之前它要做什么」）；
-##   · 它自己行动时按「下一手」依次更新；
-##   · 它这一回合结束就清空。
-var enemy_intent_icons: Dictionary = {}
-var _intent_ensure_tick: int = 0
+## ---------------- 敌人意图图标（模块：enemy_intent_presenter.gd） ----------------
+## 只显示「下一手」，生命周期见该模块文件头；这里是场景侧的转发壳（测试/表现层照旧用这些名字）。
+var intent_presenter: EnemyIntentPresenter = null
+
+
+func _ensure_intent_presenter() -> EnemyIntentPresenter:
+	if intent_presenter == null:
+		intent_presenter = EnemyIntentPresenterClass.new()
+	intent_presenter.bind(scenario, session, pathfinder, balance, unit_views,
+		ai_source.driver if ai_source != null else null)
+	return intent_presenter
 
 
 ## 大回合开始：给所有能行动的敌人各算一个「下一手」图标。
 func _refresh_enemy_intent_icons() -> void:
-	enemy_intent_icons.clear()
-	if scenario == null:
-		return
-	for unit: UnitState in scenario.units:
-		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
-			continue
-		_update_enemy_intent_icon(unit.unit_id)
+	_ensure_intent_presenter().refresh_all()
 
 
-## 重算一个敌人的「下一手」图标并推给视图；算不出来就清空（不画错图）。
-## 不在本大回合行动轴上的敌人（波次刚刷出来、排到下一轮）按**下一轮首次行动**预判：
-## 临时按满 AP 算一次，算完立刻把 AP 还原（不改任何持久状态）。
+## 重算一个敌人的「下一手」图标并推给视图。
 func _update_enemy_intent_icon(unit_id: int) -> void:
-	if scenario == null:
-		return
-	var unit: UnitState = scenario.unit_by_id(unit_id)
-	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY:
-		_clear_enemy_intent_icon(unit_id)
-		return
-	var inputs: Dictionary = _preview_inputs_of(unit)
-	if inputs.is_empty():
-		_clear_enemy_intent_icon(unit_id)
-		return
-	var icon: StringName = &""
-	if _in_round_axis(unit_id):
-		icon = EnemyIntent.of_unit(unit, scenario, session, pathfinder, balance, inputs)
-	else:
-		var saved_ap: int = unit.get_ap()
-		var ap_max: int = balance.ap_max if balance != null else saved_ap
-		unit.set_ap(ap_max)
-		icon = EnemyIntent.of_unit(unit, scenario, session, pathfinder, balance, inputs)
-		unit.set_ap(saved_ap)
-	if icon == &"":
-		_clear_enemy_intent_icon(unit_id)
-		return
-	enemy_intent_icons[unit_id] = icon
-	if unit_views != null:
-		unit_views.set_intent_icon(unit_id, icon)
+	_ensure_intent_presenter().update(unit_id)
 
 
-## 补全：场上任何能行动的敌人都应该有图标（波次刷出来的新敌人也能立刻看到预判）。
-## 每 0.5 秒扫一次，**只补缺的**（已有图标的绝不改动 —— 用户口径：玩家回合内不变）。
+## 每 0.5 秒补一次缺的图标（波次新刷出来的敌人也能立刻看到预判）。
 func _ensure_enemy_intent_icons() -> void:
-	if scenario == null or session == null:
-		return
-	for unit: UnitState in scenario.units:
-		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
-			continue
-		if enemy_intent_icons.has(unit.unit_id):
-			continue
-		# 行动轴上但 AP 已经用完 = 这一轮回合已经结束了，不该再补（回合结束时已清空）
-		if _in_round_axis(unit.unit_id) and unit.get_ap() <= 0:
-			continue
-		_update_enemy_intent_icon(unit.unit_id)
+	_ensure_intent_presenter().ensure_missing()
 
 
 ## 清掉一个敌人的意图图标（回合结束 / 死亡 / 离场 / 算不出来）。
 func _clear_enemy_intent_icon(unit_id: int) -> void:
-	enemy_intent_icons.erase(unit_id)
-	if unit_views != null:
-		unit_views.set_intent_icon(unit_id, &"")
-
-
-## 这个单位在不在本大回合的行动轴上（不在 = 本回合不会行动，不该有图标）。
-func _in_round_axis(unit_id: int) -> bool:
-	if session == null or session.turn_manager == null:
-		return false
-	return session.turn_manager.action_axis_display().has(unit_id)
+	_ensure_intent_presenter().clear(unit_id)
 
 
 ## 只读查询（测试 / 调试用）：这个单位现在的图标；空串 = 没有。
 func enemy_intent_icon_of(unit_id: int) -> StringName:
-	return StringName(str(enemy_intent_icons.get(unit_id, "")))
+	return _ensure_intent_presenter().icon_of(unit_id)
 
 
-## 意图图标的输入：**和 AiDriver 执行时同一批**（目标/友军/威胁图/路线场/战略乘数）。
-## 同源是硬约束：否则图标会和它真要做的事不一致。
+## 意图图标的输入（和 AiDriver 同一批；测试也用它算期望值）。
 func _preview_inputs_of(unit: UnitState) -> Dictionary:
-	if ai_source == null or ai_source.driver == null or unit == null:
-		return {}
-	if session == null or scenario == null or pathfinder == null:
-		return {}
-	return ai_source.driver.preview_inputs(session, scenario, unit, pathfinder)
+	return _ensure_intent_presenter().preview_inputs_of(unit)
 
 
 func _on_moved(unit_id: int, ap_cost: int) -> void:
@@ -1541,9 +1487,8 @@ func _process(delta: float) -> void:
 	_maybe_clear_saved_battle()
 	_maybe_show_retry()
 	_sync_story_destination()
-	_intent_ensure_tick += 1
-	if _intent_ensure_tick % 30 == 0:
-		_ensure_enemy_intent_icons()
+	if intent_presenter != null:
+		intent_presenter.tick()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示

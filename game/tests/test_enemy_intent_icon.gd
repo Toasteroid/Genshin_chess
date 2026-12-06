@@ -180,9 +180,9 @@ func _test_icons_after_round_start() -> void:
 	_check("第 2 轮：每个敌人都有四个图标之一（缺 %s）" % str(missing), missing.is_empty())
 	_check("第 2 轮：图标已推到小人视图（不一致 %s）" % str(view_mismatch), view_mismatch.is_empty())
 	_check("第 2 轮：图标 == 执行器会做的那一手（不一致 %s）" % str(disagree), disagree.is_empty())
-	var before: Dictionary = _scene.enemy_intent_icons.duplicate()
+	var before: Dictionary = _scene.intent_presenter.icons.duplicate()
 	_scene._refresh_enemy_intent_icons()
-	_check("重复刷新图标幂等", before == _scene.enemy_intent_icons)
+	_check("重复刷新图标幂等", before == _scene.intent_presenter.icons)
 
 
 # ---------------------------------------------------------------- ⑥ 清空 / 重算
