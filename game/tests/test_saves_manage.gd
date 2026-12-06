@@ -111,6 +111,17 @@ func _run() -> void:
 	_check("搜不到时结果为 0 且状态栏说明原因（%s）" % _page.status_text(),
 		_page.result_count() == 0 and _page.status_text().contains("没有匹配"))
 
+	# ---------- 版面：1080p 下整列放得下（不然玩家看不到搜索/删除按钮） ----------
+	var column: VBoxContainer = _page.get_node("Center/Column") as VBoxContainer
+	var minimum: Vector2 = column.get_combined_minimum_size()
+	_check("整列在 1920x1080 内放得下（%s）" % str(minimum),
+		minimum.x <= 1920.0 and minimum.y <= 1080.0)
+	var search_edit: LineEdit = _page.get_node("%SearchEdit") as LineEdit
+	_check("搜索框可见且有高度（%s）" % str(search_edit.size), search_edit.visible and search_edit.size.y >= 30.0)
+	_page.get_node("%SearchEdit").text = ""
+	_page.apply_search()
+	_check("清空关键词后结果回到全部（%d）" % _page.result_count(), _page.result_count() == 2)
+
 	# ---------- 排序口径只有一份（SaveSearch） ----------
 	var rows: Array = _store.list_slots()
 	_check("SaveSearch.apply == 服务/页面同一口径（%d）" % SaveSearchClass.apply(rows, "", "time").size(),
