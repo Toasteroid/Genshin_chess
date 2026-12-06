@@ -1,0 +1,196 @@
+extends SceneTree
+## 每章战斗 digest（DEVELOPMENT.md §8）：用**该章真实关卡**做固定 seed 的自动对局，
+## 记录事件序列/AI 决策/终态/SHA256，逐章存基线。
+##   godot --headless --path game -s res://tools/godot_tools/volume_digest.gd -- save    res://tests/fixtures/volume_digest.json
+##   godot --headless --path game -s res://tools/godot_tools/volume_digest.gd -- compare res://tests/fixtures/volume_digest.json
+##
+## 覆盖边界（写清，不许假装覆盖）：本工具**不跑剧本演出**（对话/镜头/运镜），
+## 演出与观感由每章手测清单兜底（DEVELOPMENT.md §8）。
+const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const ContentRegistry = preload("res://scripts/systems/assembly/content_registry.gd")
+const DEFAULT_PATH: String = "res://tests/fixtures/volume_digest.json"
+const SEEDS: int = 3
+const MAX_STEPS: int = 4000
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var mode: String = args[0] if args.size() > 0 else "compare"
+	var path: String = args[1] if args.size() > 1 else DEFAULT_PATH
+	var current: Dictionary = _record_all()
+	if mode == "save":
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		file.store_string(JSON.stringify(current, "  "))
+		file.close()
+		print("digest 基线已保存：%s（%d 卷）" % [path, (current.get("volumes", {}) as Dictionary).size()])
+	elif mode == "compare":
+		_compare(current, path)
+	else:
+		_fail("未知模式：" + mode)
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _record_all() -> Dictionary:
+	var manifest: Dictionary = ConfigLoader.read_json("res://data/content_manifest.json")
+	var volumes: Dictionary = manifest.get("volumes", {}) as Dictionary
+	var out: Dictionary = {}
+	for volume: String in volumes:
+		if volume == "shared":
+			continue
+		var entry: Dictionary = volumes[volume] as Dictionary
+		var levels: Dictionary = {}
+		for level_id: Variant in (entry.get("levels", []) as Array):
+			levels[str(level_id)] = _record_level(str(level_id))
+		out[volume] = levels
+	return {"schema_version": 1, "volumes": out}
+
+
+func _record_level(level_id: String) -> Dictionary:
+	var path: String = "res://data/maps/%s.json" % level_id
+	var base: Dictionary = _roster_data(ContentRegistry.load_level_json(path))
+	var games: Array = []
+	for index: int in SEEDS:
+		var data: Dictionary = base.duplicate(true)
+		var seed_value: int = 20261206 + index * 131
+		data["seed"] = seed_value
+		games.append(_record_one(data, seed_value, level_id))
+	return {"scenario": path, "seeds": SEEDS, "games": games}
+
+
+## 把「本关出场名单」（units + 各波次 units）压成一份可直接对局的数据：
+## 章节 digest 要覆盖的是**本章的兵种/武器/地形**，不是剧本演出，所以：
+##   · 波次单位并入 units（否则开局无敌人会立刻判胜，digest 变成空壳）
+##   · 去掉 targets 与 script（靶场型胜利条件/剧本触发不参与本 digest）
+## 覆盖边界见文件头：演出与观感由手测清单兜底。
+func _roster_data(level: Dictionary) -> Dictionary:
+	var data: Dictionary = level.duplicate(true)
+	var flat: Array = (data.get("units", []) as Array).duplicate(true)
+	for wave: Variant in (data.get("waves", []) as Array):
+		if wave is Dictionary:
+			for unit: Variant in ((wave as Dictionary).get("units", []) as Array):
+				flat.append(unit)
+	data["units"] = flat
+	data["waves"] = []
+	data.erase("targets")
+	data["script"] = {}
+	return data
+
+
+func _record_one(data: Dictionary, seed_value: int, level_id: String) -> Dictionary:
+	var balance: CombatBalance = CombatBalance.load_from()
+	var registry: WeaponRegistry = WeaponRegistry.new()
+	registry.load_all()
+	var scenario: BattleScenario = BattleScenario.from_dict(data, balance, registry)
+	_check("%s seed %d 装配无错（%s）" % [level_id, seed_value,
+		str(scenario.errors if scenario != null else "null")], scenario != null and not scenario.has_errors())
+	if scenario == null or scenario.has_errors():
+		return {"seed": seed_value, "error": "装配失败"}
+	var session: BattleSession = scenario.make_session()
+	var finder: BattlePathfinder = scenario.make_pathfinder()
+	var driver: AiDriver = AiDriver.new(balance, AiWeights.load_from())
+	var flow: Array[String] = []
+	var decisions: Array[String] = []
+	var steps: int = 0
+	while not session.is_over() and steps < MAX_STEPS:
+		steps += 1
+		var state: int = session.advance()
+		_drain(session, flow)
+		if state == BattleSession.State.BATTLE_OVER:
+			break
+		if state != BattleSession.State.WAITING_INPUT:
+			break
+		var actor: UnitState = session.current_unit()
+		var decision: AiDecision = driver.submit_one(session, scenario, finder)
+		decisions.append("%d:%s" % [actor.unit_id if actor != null else -1, AiDecision.kind_name(decision.kind)])
+		# AI 没真正提交动作（例如只想瞄准）时必须结束该单位的回合，否则会原地打转（flow_snapshot 同款保护）
+		if decision.kind == AiDecision.Kind.END_TURN or not driver.last_submitted:
+			session.end_turn()
+	var final: Array[String] = []
+	for unit: UnitState in scenario.units:
+		final.append("%d:%d:%d:%d:%d:%s" % [unit.unit_id, unit.side, unit.get_hp(), unit.get_ap(),
+			unit.get_max_hp(), str(scenario.grid.get_cell_of(unit.unit_id))])
+	var digest: String = _sha(["flow:" + ";".join(flow), "decisions:" + ";".join(decisions),
+		"final:" + ";".join(final), "over:" + str(session.is_over()), "steps:" + str(steps)])
+	_check("%s seed %d 对局在 MAX_STEPS 内结束（steps=%d over=%s）" % [level_id, seed_value, steps, str(session.is_over())],
+		session.is_over() and steps < MAX_STEPS)
+	return {"seed": seed_value, "steps": steps, "over": session.is_over(),
+		"flow_count": flow.size(), "rounds": session.round_number(), "digest": digest}
+
+
+func _drain(session: BattleSession, flow: Array[String]) -> void:
+	for event: BattleEvent in session.drain_events():
+		flow.append("%d:%s:%d:%d:%.4f:%s" % [event.kind, BattleEvent.kind_name(event.kind),
+			event.unit_id, event.other_id, event.amount, event.text])
+
+
+func _sha(parts: Array[String]) -> String:
+	var ctx: HashingContext = HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	for part: String in parts:
+		ctx.update((part + "\n").to_utf8_buffer())
+	return ctx.finish().hex_encode()
+
+
+func _compare(current: Dictionary, path: String) -> void:
+	if not FileAccess.file_exists(path):
+		_fail("基线不存在：%s（先跑 save）" % path)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		_fail("基线损坏：%s" % path)
+		return
+	var expected: Dictionary = (parsed as Dictionary).get("volumes", {}) as Dictionary
+	var current_volumes: Dictionary = current.get("volumes", {}) as Dictionary
+	for volume: String in current_volumes:
+		if not expected.has(volume):
+			_fail("基线缺卷：%s（新增章节要更新基线）" % volume)
+			continue
+		var want: Dictionary = expected[volume] as Dictionary
+		var got: Dictionary = current_volumes[volume] as Dictionary
+		for level_id: String in got:
+			if not want.has(level_id):
+				_fail("%s/%s 不在基线里" % [volume, level_id])
+				continue
+			_compare_level(volume, level_id, got[level_id] as Dictionary, want[level_id] as Dictionary)
+	for volume: String in expected:
+		if not current_volumes.has(volume):
+			_fail("基线多出卷：%s" % volume)
+
+
+func _compare_level(volume: String, level_id: String, got: Dictionary, want: Dictionary) -> void:
+	var current_games: Array = got.get("games", []) as Array
+	var expected_games: Array = want.get("games", []) as Array
+	if current_games.size() != expected_games.size():
+		_fail("%s/%s 对局数变化（%d vs %d）" % [volume, level_id, current_games.size(), expected_games.size()])
+		return
+	for index: int in current_games.size():
+		var a: Dictionary = current_games[index] as Dictionary
+		var b: Dictionary = expected_games[index] as Dictionary
+		var same: bool = str(a.get("digest", "")) == str(b.get("digest", ""))
+		_checks += 1
+		if same:
+			print("  OK   %s/%s seed %d digest 一致" % [volume, level_id, int(a.get("seed", 0))])
+		else:
+			_failures += 1
+			print("  FAIL %s/%s seed %d digest 变了（steps %s→%s）" % [
+				volume, level_id, int(a.get("seed", 0)), str(b.get("steps", "?")), str(a.get("steps", "?"))])
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if ok:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  FAIL " + label)
+
+
+func _fail(message: String) -> void:
+	_checks += 1
+	_failures += 1
+	print("  FAIL " + message)

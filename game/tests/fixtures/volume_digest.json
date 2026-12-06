@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "volumes": {
+    "vol1": {
+      "fairy_village_01": {
+        "games": [
+          {
+            "digest": "2177c98e26330debe84a13c16a1f9bc018ff64ac5934f213c039ddb11d9cb53e",
+            "flow_count": 622,
+            "over": true,
+            "rounds": 11,
+            "seed": 20261206,
+            "steps": 267
+          },
+          {
+            "digest": "c2cf79dde5f26bf023de8b92a2f28320b542df2684b232271cd2a38d320bedaf",
+            "flow_count": 516,
+            "over": true,
+            "rounds": 9,
+            "seed": 20261337,
+            "steps": 234
+          },
+          {
+            "digest": "f83d5f4cef22da1b0c9a24a6ebdd8e7d1bb1b12c24e6f2da551aff15e156a2c9",
+            "flow_count": 611,
+            "over": true,
+            "rounds": 11,
+            "seed": 20261468,
+            "steps": 266
+          }
+        ],
+        "scenario": "res://data/maps/fairy_village_01.json",
+        "seeds": 3
+      }
+    }
+  }
+}
