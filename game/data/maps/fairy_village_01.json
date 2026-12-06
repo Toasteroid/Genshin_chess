@@ -39266,11 +39266,7 @@
         "id": "tutorial_1",
         "title": "教学一：出村与糖果",
         "steps": [
-                    {
-            "op": "bgm",
-            "path": "res://assets/audio/village.ogg"
-          },
-{
+          {
             "op": "set_background",
             "image": "res://assets/ui/story/Fairy_Village_1.png",
             "transition": "fade"
@@ -39476,6 +39472,10 @@
         "id": "tutorial_2",
         "title": "教学一：靶场基础",
         "steps": [
+          {
+            "op": "bgm",
+            "path": "res://assets/audio/village.ogg"
+          },
           {
             "op": "say",
             "speaker": "沃雅妮莎",
@@ -40301,11 +40301,11 @@
               }
             ]
           },
-                    {
+          {
             "op": "bgm",
             "path": "res://assets/audio/village.ogg"
           },
-{
+          {
             "op": "objective_set",
             "text": "带着她们走进红色框线（薇斯纳家门口）"
           },

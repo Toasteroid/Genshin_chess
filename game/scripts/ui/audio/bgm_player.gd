@@ -13,6 +13,9 @@ const FADE_SECONDS: float = 0.5
 ## 只写文件名（如 "village.ogg"）时补这个前缀
 const AUDIO_DIR: String = "res://assets/audio/"
 
+## 常驻实例的分组名（跨场景共享同一个播放器，切场景时音乐「接着播」而不是从头播）
+const GROUP: StringName = &"bgm_player"
+
 signal track_changed(path: String)
 
 var _player: AudioStreamPlayer = null
@@ -25,6 +28,22 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _pool_signature: String = ""
 var _tween: Tween = null
 var _warn: Callable = Callable()
+
+
+## 取全局唯一的播放器（挂在 SceneTree.root 下，所以换场景不会重建/重播）。
+## 为什么不用 autoload：新增 autoload 要改 project.godot 并登记；这里用分组 + root 常驻节点，
+## 语义一样（全局唯一、跨场景存活），且不引入新的全局单例登记。
+static func acquire(tree: SceneTree) -> BgmPlayer:
+	if tree == null:
+		return null
+	var existing: Node = tree.get_first_node_in_group(GROUP)
+	if existing is BgmPlayer and is_instance_valid(existing):
+		return existing as BgmPlayer
+	var created: BgmPlayer = BgmPlayer.new()
+	created.name = "BgmPlayer"
+	created.add_to_group(GROUP)
+	tree.root.add_child(created)
+	return created
 
 
 func _ready() -> void:
@@ -117,6 +136,13 @@ func history() -> Array[String]:
 	return _history.duplicate()
 
 
+## 当前播放位置（秒）。跨场景「接着播」的守卫用：换场景后不能回到 0。
+func playback_seconds() -> float:
+	if _player == null:
+		return 0.0
+	return _player.get_playback_position()
+
+
 func is_playing() -> bool:
 	return _player != null and _player.playing
 
@@ -147,6 +173,7 @@ func _fade_to(target_db: float) -> void:
 		_player.volume_db = target_db
 		return
 	_tween = create_tween()
+	_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_tween.tween_property(_player, "volume_db", target_db, FADE_SECONDS)
 
 

@@ -7,6 +7,10 @@
       "title": "尾声",
       "steps": [
         {
+          "op": "bgm",
+          "path": "res://assets/audio/village.ogg"
+        },
+        {
           "op": "say",
           "speaker": "阿廖莎",
           "text": "苍穹骑士姐姐，你回来啦——不，怎么是你？",

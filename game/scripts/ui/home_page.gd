@@ -11,7 +11,6 @@ const BattleRequestClass = preload("res://scripts/systems/session/battle_request
 @onready var _title_en: Label = %TitleEn
 @onready var _title_zh: Label = %TitleZh
 @onready var _button_column: VBoxContainer = %ButtonColumn
-@onready var _music: AudioStreamPlayer = %Music
 
 var _config: Dictionary = {}
 var _typography: Dictionary = {}
@@ -108,11 +107,14 @@ func _open_scene(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
+## BGM 走全局常驻播放器（BgmPlayer.acquire）：同一首跨场景接着播，不同曲目会淡入切换。
+## 页面自己不再持有 AudioStreamPlayer —— 否则两个播放器会同时出声。
 func _play_music() -> void:
 	var music_path: String = String(_config.get("music", ""))
 	if music_path.is_empty():
 		return
-	var stream: AudioStream = load(music_path) as AudioStream
-	if stream != null:
-		_music.stream = stream
-		_music.play()
+	var player: BgmPlayer = BgmPlayer.acquire(get_tree())
+	if player == null:
+		push_warning("%s: 找不到 BGM 播放器，音乐跳过" % name)
+		return
+	player.play_spec({"path": music_path})

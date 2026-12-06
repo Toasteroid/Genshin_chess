@@ -138,14 +138,18 @@ BattleAction（事件/行动栈）
 
 ## 6.9 音频 / BGM（2026-12-06）
 
-- **表现层唯一所有者**：`scripts/ui/audio/bgm_player.gd`（`BgmPlayer`）。
+- **表现层唯一所有者（全局只有一个）**：`scripts/ui/audio/bgm_player.gd`（`BgmPlayer`），
+  实例挂在 `SceneTree.root` 下（分组 `bgm_player`），用 `BgmPlayer.acquire(tree)` 取用 ——
+  **任何场景都不许自己 new 播放器**。换场景时同一首接着播（`already_playing` 不碰播放头）。
   `play(path)` / `play_spec({path|random})` / `stop()` / `current_path()` / `history()`；
   ogg 自动循环、0.5s 淡入、同一首与同一张随机清单都不重播、失败走 `Reject.warn` + HUD。
 - **唯一入口**：剧本动作 `bgm` → `StoryActionPort.bgm_requested(spec)` → `BattleScene._on_story_bgm`。
   场景之外的代码不许直接 new `AudioStreamPlayer` 当 BGM。
 - **内容**：曲目路径/随机清单写在关卡 JSON 的 `script` 里；资产放 `game/assets/audio/`
   （外部 `musics/` 只作为源目录，复制进项目再导入）。
-- 首页/主页面仍用自己的 `%Music` 播放器 + `data/ui/*.json` 的 `music` 字段（跨场景不连续，属既有设计）。
+- 首页/主页面也走同一个播放器（曲目仍来自 `data/ui/*.json` 的 `music` 字段），页面上不再有本地播放器。
+- 尾声场景（`house.tscn`）同样是使用者：`bgm` 动作写在 `data/story/fairy_village_epilogue.json` 里。
+- `get_playback_position()` 暴露为 `playback_seconds()`（跨场景续播的守卫/诊断用）。
 
 ## 7.0 HUD 面板不得偷走棋盘点击（2026-12-06）
 

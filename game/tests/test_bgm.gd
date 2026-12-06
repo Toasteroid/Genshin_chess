@@ -93,11 +93,22 @@ func _test_level_data() -> void:
 	_check("剧本有章节", chapters.size() > 0)
 	if chapters.is_empty():
 		return
-	# ① 第一章第一步 = village
+	# ① 开头的 CG 场景不放音乐
 	var first: Dictionary = chapters[0] as Dictionary
-	var first_step: Dictionary = (first.get("steps", []) as Array)[0] as Dictionary
-	_check("第一章节（%s）第一步就是 village" % str(first.get("id")),
-		str(first_step.get("op", "")) == "bgm" and str(first_step.get("path", "")) == VILLAGE)
+	var cg_has_bgm: bool = false
+	for step0: Dictionary in (first.get("steps", []) as Array):
+		if str(step0.get("op", "")) == "bgm":
+			cg_has_bgm = true
+	_check("开头 CG（%s）不放音乐" % str(first.get("id")), not cg_has_bgm)
+	# ①b CG 之后的章节（实际玩法）第一步 = village
+	var after_cg: Dictionary = {}
+	for chapter0: Dictionary in chapters:
+		var steps0: Array = chapter0.get("steps", []) as Array
+		var head0: Dictionary = (steps0[0] as Dictionary) if not steps0.is_empty() else {}
+		if str(head0.get("op", "")) == "bgm" and str(head0.get("path", "")) == VILLAGE:
+			after_cg = chapter0
+			break
+	_check("CG 之后的章节第一步是 village（%s）" % str(after_cg.get("id", "")), not after_cg.is_empty())
 	# ② battle_start 之后紧跟「随机 fight」
 	var battle_idx: int = -1
 	var battle_chapter: Dictionary = {}
@@ -159,6 +170,12 @@ func _test_level_data() -> void:
 			if str(before_step.get("op", "")) == "bgm" and str(before_step.get("path", "")) == VILLAGE:
 				bgm_before = true
 		_check("目标文案之前已经切回 village（章节 %s）" % str(objective_chapter.get("id")), bgm_before)
+	# ①c 尾声（薇斯纳家里的 CG）放 village
+	var epi: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/fairy_village_epilogue.json"))
+	var epi_steps: Array = ((epi.get("chapters", []) as Array)[0] as Dictionary).get("steps", []) as Array
+	var epi_first: Dictionary = (epi_steps[0] as Dictionary) if not epi_steps.is_empty() else {}
+	_check("尾声 CG 第一步就是 village（%s）" % str(epi_first),
+		str(epi_first.get("op", "")) == "bgm" and str(epi_first.get("path", "")) == VILLAGE)
 	# 所有引用的音频都存在
 	var missing: Array[String] = []
 	for path: String in ([VILLAGE] + FIGHTS):
@@ -179,12 +196,17 @@ func _test_real_flow() -> void:
 	_check("场景建了 BgmPlayer", player != null)
 	if player == null:
 		return
-	# ① 章节开始：剧本第一动作就是 bgm village
-	_check("章节开始播 village（实际 %s）" % player.current_path(), player.current_path() == VILLAGE)
-	# ② 跳过教学章节直到战斗开始：bgm 是幂等状态，跳过也要补上（skip_planner=REPLAY）
-	for i: int in 3:
-		_scene.story_runner.skip_chapter()
-		await _frames(3)
+	# ① 开头 CG：不该有音乐
+	_check("开头 CG 没有音乐（实际 %s）" % player.current_path(), player.current_path() == "")
+	# ② CG 之后（实际玩法）开始播 village；bgm 是幂等状态，跳过章节也要补上（skip_planner=REPLAY）
+	_scene.story_runner.skip_chapter()
+	await _frames(4)
+	_check("CG 之后播 village（实际 %s）" % player.current_path(), player.current_path() == VILLAGE)
+	# ③ 继续跳到战斗开始：换成 fight 之一
+	_scene.story_runner.skip_chapter()
+	await _frames(3)
+	_scene.story_runner.skip_chapter()
+	await _frames(3)
 	_scene._story_battle_start()
 	await _frames(6)
 	var at_battle: String = player.current_path()
@@ -198,6 +220,55 @@ func _test_real_flow() -> void:
 		bool(switched["ok"]) and player.current_path() == VILLAGE)
 	_scene.queue_free()
 	await _frames(2)
+	await _test_cross_scene_continue()
+	await _test_house_scene()
+
+
+## 尾声（薇斯纳家里的 CG）是独立场景，且**和战斗场景共用同一个常驻播放器**：
+## 从战场走到家门口时 village 必须「接着播」，不能重头播。
+func _test_house_scene() -> void:
+	var before: BgmPlayer = BgmPlayer.acquire(self)
+	var path_before: String = before.current_path()
+	var history_before: int = before.history().size()
+	var house = load("res://scenes/battle/house.tscn").instantiate()
+	house.return_on_finish = false
+	root.add_child(house)
+	await _frames(6)
+	var player: BgmPlayer = house.bgm_player
+	_check("尾声场景拿到同一个常驻播放器（同一个实例）", player != null and player == before)
+	if player != null:
+		_check("尾声 CG 播 village（实际 %s）" % player.current_path(), player.current_path() == VILLAGE)
+		_check("同一首跨场景不重播（history %d → %d）" % [history_before, player.history().size()],
+			player.history().size() == history_before and player.current_path() == path_before)
+	_check("全局只有一个 BgmPlayer（%d 个）" % _bgm_count(), _bgm_count() == 1)
+	house.queue_free()
+	await _frames(2)
+
+
+## 同一首在「换场景」后必须接着播：卸掉当前场景、再造一个新场景，播放器实例与曲目都不能变。
+func _test_cross_scene_continue() -> void:
+	var player: BgmPlayer = BgmPlayer.acquire(self)
+	var plays: int = player.history().count(VILLAGE)
+	player.play_spec({"path": VILLAGE})
+	var position_before: float = player.playback_seconds()
+	_check("跨场景测试：先放 village", player.current_path() == VILLAGE)
+	# 模拟换场景：新场景的玩法会再请求同一首 —— 必须「已经在播」，不能重启
+	var replayed: Dictionary = player.play_spec({"path": VILLAGE})
+	# already_playing / same_list 都表示「没有重新起播」；headless 没有音频设备，测不了播放头，
+	# 所以用「没有新增 history 条目 + 同一个实例」来证明确实是接着播。
+	var no_restart: bool = str(replayed["reason"]) in ["already_playing", "same_list"]
+	_check("换场景后同一首不重新起播（reason=%s）" % str(replayed["reason"]), no_restart)
+	_check("同一首再请求不重播（history 里 village 仍是 %d 次）" % player.history().count(VILLAGE),
+		player.history().count(VILLAGE) == plays)
+	await _frames(6)
+	_check("播放位置没有回到 0（%.3fs → %.3fs）" % [position_before, player.playback_seconds()],
+		player.playback_seconds() >= position_before)
+	_check("跨场景后仍是同一个实例", BgmPlayer.acquire(self) == player)
+	_check("全局只有一个 BgmPlayer（%d 个）" % _bgm_count(), _bgm_count() == 1)
+
+
+func _bgm_count() -> int:
+	return get_nodes_in_group(BgmPlayer.GROUP).size()
 
 
 func _frames(n: int) -> void:

@@ -598,14 +598,14 @@ func _apply_script_idle_units(script_data: Dictionary) -> void:
 		idle_unit.set_scripted_idle(true)
 
 
-## BGM：一个场景一个播放器，剧本换曲只走它（不碰 AudioStreamPlayer 细节）
+## BGM：全场景**共用一个**常驻播放器（挂在 root 下），所以「同一首跨场景」是接着播、不重头播。
+## 剧本来换曲只走它（不碰 AudioStreamPlayer 细节）。
 func _ensure_bgm_player() -> BgmPlayer:
 	if bgm_player != null and is_instance_valid(bgm_player):
 		return bgm_player
-	bgm_player = BgmPlayerClass.new()
-	bgm_player.name = "BgmPlayer"
-	bgm_player.bind_warn(Callable(self, "_set_hud"))
-	add_child(bgm_player)
+	bgm_player = BgmPlayerClass.acquire(get_tree())
+	if bgm_player != null:
+		bgm_player.bind_warn(Callable(self, "_set_hud"))
 	return bgm_player
 
 

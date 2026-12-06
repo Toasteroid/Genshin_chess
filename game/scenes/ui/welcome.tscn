@@ -108,5 +108,4 @@ offset_bottom = 55.0
 focus_mode = 0
 text = "SKIP>>"
 
-[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1272661108]
 unique_name_in_owner = true

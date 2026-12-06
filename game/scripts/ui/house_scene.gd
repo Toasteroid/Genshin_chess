@@ -7,6 +7,7 @@ const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progr
 const LEVEL_DATA: String = "res://data/story/fairy_village_epilogue.json"
 const BACKGROUND: String = "res://assets/ui/story/Fairy_Village_2.png"
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
+const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 
 var view: StoryView = null
 var runner: StoryRunner = null
@@ -19,6 +20,8 @@ var return_on_finish: bool = true
 var level_id: String = ""
 var unlocks: Array = []
 var progress: CampaignProgress = null
+## 尾声（薇斯纳家里的 CG）BGM：曲目由尾声数据里的 bgm 动作决定
+var bgm_player: BgmPlayer = null
 
 
 func _process(delta: float) -> void:
@@ -30,6 +33,7 @@ func _ready() -> void:
 	name = "HouseScene"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_background()
+	_build_bgm()
 	_build_view()
 	_start()
 
@@ -47,6 +51,15 @@ func _build_background() -> void:
 		return
 	background.texture = texture
 	add_child(background)
+
+
+## BGM：尾声是独立场景（不经过 BattleScene），所以自己持有一个播放器，
+## 曲目仍然写在数据里（尾声 JSON 的 bgm 动作），不在代码里硬编码。
+func _build_bgm() -> void:
+	# 与战斗场景共用同一个常驻播放器：从战场走到家门口时 village 接着播，不会重头播
+	bgm_player = BgmPlayerClass.acquire(get_tree())
+	if bgm_player != null:
+		bgm_player.bind_warn(func(text: String) -> void: push_warning("HouseScene: " + text))
 
 
 func _build_view() -> void:
@@ -80,10 +93,17 @@ func _start() -> void:
 	runner.start()
 
 
-## 尾声只有台词：其余动作一律显式拒绝（不静默）
+## 尾声只有台词 + 音乐：其余动作一律显式拒绝（不静默）
 func _on_action(action: Dictionary) -> void:
 	var op: String = str(action.get("op", ""))
 	match op:
+		"bgm":
+			if bgm_player == null:
+				push_error("HouseScene: 没有 BGM 播放器，无法播放 %s" % str(action.get("path", "")))
+				return
+			var result: Dictionary = bgm_player.play_spec(action)
+			if not bool(result["ok"]):
+				push_error("HouseScene: bgm 失败：%s" % str(result.get("reason", "")))
 		"say":
 			view.show_line(str(action.get("speaker", "")), str(action.get("text", "")), str(action.get("portrait", "")))
 		"narrate":

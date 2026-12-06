@@ -1062,3 +1062,38 @@ B 关卡数据（第一章第一步是 village / `battle_start` 后紧跟 random
 家门口 objective 之前已切回 village / 四个音频存在）；
 C 真流程（真场景：章节开始 `current_path`=village → 跳过教学到开战 → fight 之一 → 端口切回 village）。
 另外 `test_story_actions` 的 bgm 断言从「明确拒绝」改成「走端口发信号 + 缺参数仍拒绝」。
+
+
+## 六十一、2026-12-06 音乐两条修订（用户口径）
+
+1. **开头 CG 不放音乐**：妖精村第一章第一节（`tutorial_1`：出村与糖果，CG 演出）删掉 `bgm`；
+   `village` 改到 **CG 结束后**（`tutorial_2` 教学靶场，实际玩法起点）第一动作。
+2. **结尾薇斯纳家里的 CG 放 village**：尾声场景 `house.tscn` 之前没有音乐（它是独立场景，
+   只认 say/narrate）。现在 `house_scene` 也持有同一个播放器，并在尾声数据第一步写
+   `{"op":"bgm","path":"…village.ogg"}`；`_on_action` 增加 `bgm` 分支（失败 push_error，不静默）。
+
+## 六十二、2026-12-06 「同一首跨场景必须接着播，不能重头播」（用户要求）
+
+**问题**：`BgmPlayer` 原来每个场景 new 一个（`BattleScene` / `HouseScene` 各一个），
+换场景 = 新播放器 = 同一首从 0 重新开始。用户明确要求「同一首必须接着播」。
+
+**做法**：播放器改成**常驻单例节点**（挂在 `SceneTree.root` 下，不在任何场景里）：
+- `BgmPlayer.GROUP = &"bgm_player"` 常量 + `static func acquire(tree) -> BgmPlayer`：
+  先按分组找（`tree.get_first_node_in_group`），找到就复用，找不到才创建并挂到 `root`；
+- `BattleScene._ensure_bgm_player()` / `HouseScene._build_bgm()` / 欢迎页 / 主页 全部改成 `acquire()`，
+  **没有任何场景再自己 new 播放器**（否则两个播放器会同时出声）；
+- 「同一首不重播」在 `play()` 里：`path == _current and _player.playing` → `already_playing`，**不碰播放头**；
+- 欢迎页 / 主页原来各自有一个 `%Music` 的 `AudioStreamPlayer`，已删除（连 .tscn 里的节点一起），
+  改为 `BgmPlayer.acquire(get_tree()).play_spec({"path": config.music})`；
+- 淡入 tween 设 `TWEEN_PAUSE_PROCESS`（暂停菜单打开时音乐不被冻住）。
+
+**为什么不用 autoload**：新增 autoload 要改 `project.godot` 并登记（AGENTS §8.5）。
+用「root 常驻节点 + 分组查找」语义等价（全局唯一、跨场景存活），且不引入新的全局单例登记。
+分组名集中定义为常量（AGENTS §8.4 允许的取依赖方式）。
+
+**守卫**（`tests/test_bgm.gd` 33 → **41 项**）：
+- 换场景后同一首的请求返回 `already_playing`/`same_list`，`history` 不新增条目（证明没有重新起播）；
+- 两个场景拿到的是**同一个实例**，`get_nodes_in_group(GROUP).size() == 1`；
+- 尾声场景播 village 时 history 条数不变（从战场走进去是接着播）；
+- 顺带记录：headless 没有音频设备，播放头几乎不动，所以「接着播」用「不新增 history + 同实例 + 不重启」来证明，
+  真实听感需要进游戏确认。

@@ -18,7 +18,6 @@ const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 @onready var _zh_secondary: Label = %ZhSecondary
 @onready var _zh_column: VBoxContainer = %ZhColumn
 @onready var _band: ColorRect = %SubtitleBand
-@onready var _music: AudioStreamPlayer = %Music
 @onready var _skip_button: Button = %SkipButton
 
 var _config: Dictionary = {}
@@ -117,14 +116,17 @@ func _start_background() -> void:
 	_background.play(String(background.get("texture", "")), float(background.get("scroll_seconds", 24.0)))
 
 
+## BGM 走全局常驻播放器（BgmPlayer.acquire）：同一首跨场景接着播，不同曲目会淡入切换。
+## 页面自己不再持有 AudioStreamPlayer —— 否则两个播放器会同时出声。
 func _play_music() -> void:
 	var music_path: String = String(_config.get("music", ""))
 	if music_path.is_empty():
 		return
-	var stream: AudioStream = load(music_path) as AudioStream
-	if stream != null:
-		_music.stream = stream
-		_music.play()
+	var player: BgmPlayer = BgmPlayer.acquire(get_tree())
+	if player == null:
+		push_warning("%s: 找不到 BGM 播放器，音乐跳过" % name)
+		return
+	player.play_spec({"path": music_path})
 
 
 func _start_timeline() -> void:
