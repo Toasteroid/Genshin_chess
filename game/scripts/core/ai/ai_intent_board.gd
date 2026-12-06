@@ -120,6 +120,11 @@ static func _skill_of(decision: AiDecision, actor: UnitState,
 			return null
 
 
+## 一个回合里最多公示几手：AP 2 + 前置的 0 AP 技能（精确瞄准这类）也是独立的一手。
+## 用户口径（2026-12-06）：「精确瞄准、移动、移动」三步必须全画出来。
+const MAX_STEPS: int = 4
+
+
 ## 预览一个单位本回合最多 max_steps 步计划（Into the Breach 式「先公示、再执行」）。
 ##
 ## 第二 AP 的算法（用户 2026-12-05 选的口径：快照试跑）：
@@ -134,11 +139,12 @@ static func preview_steps(
 	pathfinder: BattlePathfinder,
 	balance: CombatBalance,
 	danger: AiDangerMap = null,
-	max_steps: int = 2,
+	max_steps: int = MAX_STEPS,
 	field: AiPathField = null,
 	intent_mult: Dictionary = {},
 	targets: Array = [],
-	allies: Array = []
+	allies: Array = [],
+	p_ap_spent: int = 0
 ) -> Array:
 	if actor == null or scenario == null or session == null or not actor.is_active():
 		return []
@@ -168,6 +174,10 @@ static func preview_steps(
 	if weights == null:
 		weights = AiWeights.load_from()
 	var style_id: StringName = scenario.ai_style_of(actor.unit_id)
+	# 颜色口径（用户 2026-12-06 明确）：**蓝 = 第一 AP 之前/第一 AP 这一手**，
+	# 后面的手才是黄。0 AP 技能（精确瞄准）不花 AP，所以它和"第一 AP 的移动"都是蓝的；
+	# 「精确瞄准、移动(AP1)、移动(AP2)」=> 蓝 / 蓝 / 黄。
+	var spent: int = maxi(0, p_ap_spent)
 	for index: int in max_steps:
 		if ap_left <= 0 and index > 0:
 			break
@@ -178,7 +188,7 @@ static func preview_steps(
 			scenario.character_skills_of(actor.unit_id), style_id, danger, intent_mult, field)
 		if decision == null:
 			break
-		var step: Dictionary = _step_of(actor, cursor, decision, grid, index + 1)
+		var step: Dictionary = _step_of(actor, cursor, decision, grid, 1 if spent <= 0 else 2)
 		if step.is_empty():
 			break
 		steps.append(step)
@@ -204,6 +214,7 @@ static func preview_steps(
 			grid.set_cell_kind(opened_door, CellKind.Type.OPEN)
 			pathfinder.sync_cells([opened_door])
 		ap_left = maxi(0, ap_left - cost)
+		spent += cost
 		if ap_left <= 0:
 			break
 	# ---- 还原（无论如何都要走这里） ----
@@ -236,7 +247,8 @@ static func preview_all(
 	pathfinder: BattlePathfinder,
 	balance: CombatBalance,
 	side: int,
-	p_inputs_of: Callable = Callable()
+	p_inputs_of: Callable = Callable(),
+	p_ap_spent: int = 0
 ) -> Dictionary:
 	var out: Dictionary = {}
 	if scenario == null or session == null or scenario.grid == null:
@@ -270,11 +282,12 @@ static func preview_all(
 				inputs = raw
 		var steps: Array = preview_steps(
 			unit, scenario, session, pathfinder, balance,
-			inputs.get("danger", danger) as AiDangerMap, 2,
+			inputs.get("danger", danger) as AiDangerMap, MAX_STEPS,
 			inputs.get("field", field) as AiPathField,
 			inputs.get("intent_mult", {}),
 			inputs.get("targets", []),
-			inputs.get("allies", []))
+			inputs.get("allies", []),
+			p_ap_spent)
 		if not steps.is_empty():
 			out[unit.unit_id] = steps
 	return out

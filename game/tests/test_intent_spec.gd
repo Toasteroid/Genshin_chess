@@ -288,14 +288,16 @@ func _test_second_segment_survives() -> void:
 	await _scene.presenter.play_events()
 	await _frames(2)
 	var after_blue: Array = _scene.board_view.intents().intent_of(enemy_id)
-	_check("走完蓝段：蓝段消失、黄段还在（%d 步）" % after_blue.size(), after_blue.size() == 1)
-	if after_blue.size() != 1:
+	# 走完第一手只吃掉它自己那一手，并**按当前局面重算余下计划**（所以步数不一定是 1）
+	_check("走完第一手：余下计划还在（%d 步）" % after_blue.size(), not after_blue.is_empty())
+	if after_blue.is_empty():
 		return
-	var yellow_step: Dictionary = after_blue[0] as Dictionary
-	_check("剩下的是黄段（ap_index=%d）" % int(yellow_step.get("ap_index", -1)),
-		int(yellow_step.get("ap_index", -1)) == 2)
-	_check("黄段路径还在（%s）" % str(yellow_step.get("path", [])),
-		(yellow_step.get("path", []) as Array).size() >= 2)
+	# 剩下的是「计划的下一手」（颜色由已花 AP 决定，另由 test_ai_ap_combos 钉死）
+	var next_step: Dictionary = after_blue[0] as Dictionary
+	_check("剩下的是下一手移动（%s）" % str(next_step.get("label", "")),
+		str(next_step.get("label", "")) == "移动")
+	_check("下一手路径还在（%s）" % str(next_step.get("path", [])),
+		(next_step.get("path", []) as Array).size() >= 2)
 	_check("黄段没有被抑制（还能继续显示）", not _scene._intent_suppressed.has(enemy_id))
 	# 黄段是刷新后的**真实计划**（可能不是移动），为了确定性这里重新注入一条黄段直线来验证
 	# 「黄段也和蓝段一样：身后消失、偏离留红」这一条场景级契约。

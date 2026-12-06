@@ -839,40 +839,29 @@ func _consume_enemy_intent_step(unit_id: int) -> void:
 	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
 	# AP 已经用完 / 人已经倒下：剩下的段落地执行不了，不能继续挂在场上骗人
 	var can_continue: bool = unit != null and unit.is_active() and unit.get_ap() > 0
-	var consumed_index: int = _first_step_ap_index(unit_id)
 	var has_next: bool = board_view.intents().consume_first_step(unit_id)
 	if has_next and can_continue:
 		# 还有下一段：不抑制，并按**当前**局面把它刷新一次
 		# （上一手可能给自己上了 Hediff / 打死了原本要打的目标，旧的黄段会挂错位置）
 		_intent_suppressed.erase(unit_id)
-		_refresh_remaining_segment(unit_id, consumed_index + 1)
+		_refresh_remaining_segment(unit_id)
 		return
 	if has_next:
 		board_view.intents().clear_intent(unit_id)
 	_intent_suppressed[unit_id] = true
 
 
-func _first_step_ap_index(unit_id: int) -> int:
-	var steps: Array = board_view.intents().intent_of(unit_id)
-	if steps.is_empty():
-		return 0
-	return int((steps[0] as Dictionary).get("ap_index", 1))
-
-
-## 把「还剩下的段」按当前局面重算一遍，并给它正确的 AP 序号（= 刚消耗掉的段 + 1）。
-## 颜色口径（用户 2026-12-06）：第一 AP 蓝、第二 AP 黄；蓝段走完 -> 剩下的是第二 AP -> 黄。
-## 为什么必须重算：第二 AP 的计划是在第一手**之前**预览的，而第一手可能改变局面
+## 把「还剩下的手」按当前局面重算一遍。颜色由「这一回合已经花掉几个 AP」决定：
+## 还没花过 AP（刚放完 0 AP 技能）-> 下一手仍然是蓝；已经花掉 1 AP -> 剩下的都是黄。
+## 为什么必须重算：后面的手是在上一手**之前**预览的，而上一手可能改变局面
 ## （精确瞄准给自己加 Hediff、目标被打死、敌人走位）—— 不重算就会挂着一条假线。
-func _refresh_remaining_segment(unit_id: int, p_next_ap_index: int) -> void:
-	_update_enemy_intent(unit_id, true)
-	var fresh: Array = board_view.intents().intent_of(unit_id)
-	if fresh.is_empty():
+func _refresh_remaining_segment(unit_id: int) -> void:
+	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+	if unit == null:
 		return
-	# 屏幕上只保留「下一手」这一段（用户口径：蓝 = 第一 AP，黄 = 第二 AP，最多两条线）：
-	# 0 AP 技能（如精确瞄准）也占一次动作，不截断就会出现第三条线（ap_index 3）。
-	var next_steps: Array = [fresh[0]]
-	(next_steps[0] as Dictionary)["ap_index"] = 2
-	board_view.intents().set_intent(unit_id, next_steps)
+	var ap_max: int = balance.ap_max if balance != null else unit.get_ap()
+	var spent: int = maxi(0, ap_max - unit.get_ap())
+	_update_enemy_intent(unit_id, true, spent)
 
 
 ## 意图清掉（回合结束 / 失效）：**立刻**消失，并记下抑制，等它下次轮到自己/新回合再出现。
@@ -892,7 +881,7 @@ func _fade_enemy_intent(unit_id: int) -> void:
 ## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
 ## p_is_current_turn：由 TURN_START 事件传 true —— 事件本身就是「轮到它了」的权威，
 ## 此时不该再用 current_id() 去质疑它（回合边界上两者可能差一拍，一质疑就整轮不重算）。
-func _update_enemy_intent(unit_id: int, p_is_current_turn: bool = false) -> void:
+func _update_enemy_intent(unit_id: int, p_is_current_turn: bool = false, p_ap_spent: int = 0) -> void:
 	if board_view == null or scenario == null or session == null or pathfinder == null:
 		return
 	# 轮到它了 / 明确重算：允许重新出现意图
@@ -966,17 +955,19 @@ func _preview_inputs_of(unit: UnitState) -> Dictionary:
 	return ai_source.driver.preview_inputs(session, scenario, unit, pathfinder)
 
 
-## 一个单位的完整意图（最多两步）；输入与执行器同源（见 _preview_inputs_of）。
-func _preview_steps_for(unit: UnitState, max_steps: int = 2) -> Array:
+## 一个单位的完整意图（最多 MAX_STEPS 手）；输入与执行器同源（见 _preview_inputs_of）。
+## p_ap_spent = 这一回合已经花掉的 AP（颜色口径：蓝 = 第一 AP 之前/这一手，之后才是黄）。
+func _preview_steps_for(unit: UnitState, p_ap_spent: int = 0) -> Array:
 	if unit == null or scenario == null or session == null or pathfinder == null:
 		return []
 	var inputs: Dictionary = _preview_inputs_of(unit)
 	return AiIntentBoard.preview_steps(unit, scenario, session, pathfinder, balance,
-		inputs.get("danger", null) as AiDangerMap, max_steps,
+		inputs.get("danger", null) as AiDangerMap, AiIntentBoard.MAX_STEPS,
 		inputs.get("field", null) as AiPathField,
 		inputs.get("intent_mult", {}),
 		inputs.get("targets", []),
-		inputs.get("allies", []))
+		inputs.get("allies", []),
+		p_ap_spent)
 
 func _on_moved(unit_id: int, ap_cost: int) -> void:
 	if story_host != null and story_host.adapter != null:

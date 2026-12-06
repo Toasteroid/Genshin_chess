@@ -133,21 +133,36 @@ func _test_skill_then_move() -> void:
 	actor.begin_turn(2)
 	var plan: Array = _scene._preview_steps_for(actor)
 	actor.set_ap(saved_ap)
-	_check("满 AP 时公示 2 段（实际 %d 段：%s）" % [plan.size(), _describe(plan)], plan.size() >= 2)
-	if plan.size() < 2:
+	_check("满 AP 时公示 3 手（技能 + 两次移动，实际 %d 手：%s）" % [plan.size(), _describe(plan)],
+		plan.size() >= 3)
+	if plan.size() < 3:
 		return
+	# 用户口径（2026-12-06 明确）：精确瞄准(0AP) 和第一次移动都是**蓝**，第二次移动是**黄**
 	var first: Dictionary = plan[0] as Dictionary
 	var second: Dictionary = plan[1] as Dictionary
-	_check("第一段是技能（%s）" % str(first.get("label", "")),
+	var third: Dictionary = plan[2] as Dictionary
+	_check("第一手是技能（%s）" % str(first.get("label", "")),
 		str(first.get("label", "")) not in ["移动", "攻击", "待机"])
-	_check("第一段是蓝（ap_index=%d）" % int(first.get("ap_index", 0)),
+	_check("第一手是蓝（ap_index=%d）" % int(first.get("ap_index", 0)),
 		int(first.get("ap_index", 0)) == 1)
-	_check("第二段是移动（%s）" % str(second.get("label", "")), str(second.get("label", "")) == "移动")
-	_check("第二段是黄（ap_index=%d）" % int(second.get("ap_index", 0)),
-		int(second.get("ap_index", 0)) == 2)
-	_check("第二段带真实移动路径（%d 格）" % (second.get("path", []) as Array).size(),
-		(second.get("path", []) as Array).size() >= 2)
-	_check("两段目标格不同（不会叠成黄圈）", first.get("target_cell") != second.get("target_cell"))
+	_check("第二手是第一次移动（%s）" % str(second.get("label", "")), str(second.get("label", "")) == "移动")
+	_check("第一次移动也是蓝（ap_index=%d）" % int(second.get("ap_index", 0)),
+		int(second.get("ap_index", 0)) == 1)
+	_check("第二次移动被画出来了（%s）" % str(third.get("label", "")), str(third.get("label", "")) == "移动")
+	_check("第二次移动是黄（ap_index=%d）" % int(third.get("ap_index", 0)),
+		int(third.get("ap_index", 0)) == 2)
+	_check("第二次移动带真实路径（%d 格）" % (third.get("path", []) as Array).size(),
+		(third.get("path", []) as Array).size() >= 2)
+	_check("三手目标格两两不同（不会叠成黄圈）",
+		first.get("target_cell") != second.get("target_cell")
+			and second.get("target_cell") != third.get("target_cell"))
+	# 颜色只看「已经花掉几个 AP」：花掉 1 AP 之后剩下的手全是黄
+	var after_spent: Array = _scene._preview_steps_for(actor, 1)
+	var all_yellow: bool = not after_spent.is_empty()
+	for raw: Variant in after_spent:
+		if int((raw as Dictionary).get("ap_index", 0)) != 2:
+			all_yellow = false
+	_check("已经花掉 1 AP 时，剩下的手全是黄（%d 手）" % after_spent.size(), all_yellow)
 
 
 ## ④ 移动 + 攻击
