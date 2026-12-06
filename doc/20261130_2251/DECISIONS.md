@@ -1349,3 +1349,24 @@ CG 段（纯 `set_background + say/narrate`）保持静音。
 
 **教训**：同一条交互（点两次才开火）必须只有一处实现；按「点击路由的每个分支」逐一核过，
 而不是只修用户刚点到的那一条。这条写进 §14.3 的检查顺序：**先列 ClickRouter 的每个 Pick 分支**。
+
+
+## 七十四、2026-12-06 章节隔离（volume）+ 共享层改动协议
+
+**目标**：编辑 vol2 私有内容不串 vol1；改共享层（战斗/UI/逻辑）时，A 章的提交不能在 B 章出事。
+
+**命名**：章 = `volume`（vol1..vol8）；`script.chapters` 仍表示**剧本段落** —— 绝不复用 chapter，避免"同名两义"。
+内容归属三态：`vol1 | vol2 | shared`，**必须显式声明**，缺失即校验错误（不默认 shared）。
+
+**四道防线**
+1. 静态：`VolumeAudit`（V2 跨章内容引用 / V3 shared 只依赖 shared / V4 campaign↔map 归属一致 / V5 声明关卡有节点 / V6 剧本登记 / V8 跨章 requires 声明）+ `test_architecture` R2（共享层禁 vol/关卡字面量）。
+2. 数据：每章**内容指纹**（只改本章 → 别章不变；改 shared → 多章齐变）+ 每章**战斗 digest**（真实关卡、固定 seed 自动对局，3 局/卷）。
+3. 运行时：`VolumeScope` 只放行「本卷 + shared」；越界**拒绝开战**（`startup_rejected` + HUD + Reject），绝不跳过单位。
+4. 流程：L0 私有内容 / L1 shared 内容 / L2 共享逻辑 / L3 战斗公式 → 对应 `check_volumes.ps1` 三档门禁；L2/L3 必须单独 commit + 逐卷解释 digest diff。
+
+**覆盖边界（写清，不假装）**：digest 不跑剧本演出；演出/观感由每章手测清单兜底（`doc/关卡说明/<卷>/手测清单.md`）。
+
+**2026-12-06 卡死三套件的真因（不是守卫太严）**：
+5 个「关卡形状」的测试夹具没声明 volume → 守卫**正确地**拒绝开战 → 场景停在半成品状态，测试的 `await` 永不返回。
+修法：夹具补 volume；拒绝**终态可见**（`startup_rejected`）；`_advance_until_player_turn` 在场景未装配时立刻返回；
+`run_all_tests.ps1` 加单实例锁 + 独立日志目录 + 单套件 240s 看门狗（卡住点名，不再整轮干等）。
