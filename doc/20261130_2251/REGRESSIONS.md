@@ -237,3 +237,21 @@
   音乐必须在那一步**之前**就位。
 - **守卫**：`test_bgm` 新增——「CG 段（前 11 步）无音乐」「CG 结束立刻起 village（第一个走位目标之前）」，
   以及真实流程断言「推进 CG 到等玩家走位那一刻，village 已在播」（旧数据 1 红）。
+
+
+### R-「换人后底部技能栏不跟着变」（2026-12-06 用户报障）
+
+- **现象**：操控维萨戈（近战）之后切到阿廖莎，底部技能栏仍是维萨戈那一排（有近战攻击、没有主武器攻击）；
+  点一下「移动」才变成阿廖莎的。
+- **复现**：探针里让当前单位 = 阿廖莎（`alyosha`），再用另一个我方单位去调 `scene._refresh_skill_bar()`：
+  可见槽从 `[move,door,overwatch,main_weapon_fire,sub_weapon_fire,...]`
+  变成 `[move,overwatch,main_weapon_fire,...,bandage_aid]` —— 就是「被上一个人的技能栏覆盖」。
+- **根因**：`battle_skill_caster.apply_character_skill` 在 `await host._advance_until_player_turn()`
+  **之后**用施法者（旧 `actor`）刷新技能栏。技能结束回合时这次 await 已经推进到下一个单位，
+  `begin_player_turn(新单位)` 刷好的栏被这句**覆盖回上一个人**，直到下一次刷新（点移动 → `_begin_player_turn`）才恢复。
+- **修法**：
+  1. 施放后按 `session.current_unit()` 刷新（旧 actor 只作兜底）；
+  2. `BattleScene._refresh_skill_bar` 加**陈旧守卫**：参数不是当前我方单位 → 按当前单位刷新 + `push_warning` 留痕（§11 不静默）。
+- **守卫**：`test_ui_hud_layout` 新增 2 项（「陈旧单位不会把技能栏改回去」「技能栏仍是当前单位的」），旧代码 2 红。
+- **教训**：`await` 之后再刷新 UI，必须重新取「当前是谁」，不能用 await 之前捕获的对象。
+  这类「await 之后用旧上下文刷新」是最容易复发的一类问题。
