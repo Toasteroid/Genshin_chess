@@ -8,6 +8,7 @@ const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_presenter.gd")
+const BattleFxDirectorClass = preload("res://scripts/ui/battle/battle_fx_director.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -245,7 +246,6 @@ const SelectionMarkerClass = preload("res://scripts/ui/battle/selection_marker.g
 const ContentValidatorClass = preload("res://scripts/systems/assembly/content_validator.gd")
 const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 ## 飞行/起飞这类持续特效：unit_id -> SkillEffectLayer 里的循环节点
-var _flying_effects: Dictionary = {}
 var story_view: StoryView:
 	get:
 		return story_host.view if story_host != null else null
@@ -1389,51 +1389,27 @@ func _on_wave_units_changed() -> void:
 		_refresh_skill_bar(session.current_unit())
 
 
-## 入场被动特效（薇斯纳【起飞】）：持续循环特效由 _sync_flying_effects 统一维护。
+## ---------------- 持续型特效（模块：battle_fx_director.gd） ----------------
+var fx_director: BattleFxDirector = null
+
+
+func _ensure_fx_director() -> BattleFxDirector:
+	if fx_director == null:
+		fx_director = BattleFxDirectorClass.new()
+	fx_director.setup(effect_layer, scenario, grid, unit_views, Callable(self, "_log_step"))
+	return fx_director
+
+
+## 入场被动特效（薇斯纳【起飞】）：持续循环特效由 director 统一维护。
 func play_spawn_effects() -> void:
-	_sync_flying_effects()
+	if fx_director != null or effect_layer != null:
+		_ensure_fx_director().play_spawn_effects()
 
 
-## 飞行状态的特效必须“跟着人持续播放”，而不是放一次 0.75s 的帧动画。
-## 数据来源：flying_on_spawn → vesna_takeoff；角色技能 effect=high_ground → 技能 id。
-func _flying_effect_id(unit: UnitState) -> String:
-	if unit == null:
-		return ""
-	if unit.has_passive("flying_on_spawn"):
-		return "vesna_takeoff"
-	if scenario != null:
-		for skill: CharacterSkill in scenario.character_skills_of(unit.unit_id):
-			if skill.effect == "high_ground":
-				return str(skill.id)
-	return ""
-
-
+## 飞行状态特效逐帧跟人（走位补间时也要贴住小人）。
 func _sync_flying_effects() -> void:
-	if effect_layer == null or scenario == null or grid == null:
-		return
-	var alive: Dictionary = {}
-	for unit: UnitState in scenario.units:
-		if unit == null or not unit.is_flying() or not grid.has_unit(unit.unit_id):
-			continue
-		var effect_id: String = _flying_effect_id(unit)
-		if effect_id.is_empty():
-			continue
-		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
-		var node: Node = _flying_effects.get(unit.unit_id, null)
-		if node == null or not is_instance_valid(node):
-			node = effect_layer.play_loop(effect_id, cell)
-			if node != null:
-				_flying_effects[unit.unit_id] = node
-		if node != null and is_instance_valid(node):
-			# 用视图当前动画位置，不能直接用逻辑格中心：否则走位补间时
-			# 特效会先跳到目的地，看起来“特效先动、人后动”。
-			var visual: Vector2 = unit_views.visual_position(unit.unit_id) if unit_views != null else BoardInteraction.cell_center(cell)
-			node.global_position = visual
-			alive[unit.unit_id] = node
-	for unit_id: int in _flying_effects.keys():
-		if not alive.has(unit_id):
-			effect_layer.stop_loop(_flying_effects[unit_id])
-			_flying_effects.erase(unit_id)
+	if fx_director != null or effect_layer != null:
+		_ensure_fx_director().sync_flying_effects()
 
 
 ## 冬之凯风：轮到薇斯纳时，若最近两次非等待行动包含冰+风友方 → +4 伤害（一次性）
@@ -1460,13 +1436,7 @@ func _maybe_apply_winter_wind() -> void:
 
 ## 技能施放的表现入口（由意图层调用；只做播特效，不改战斗状态）
 func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = Vector2i.ZERO) -> void:
-	# 飞行类技能由 _sync_flying_effects 维持循环，不再播一次性闪帧。
-	if skill_id == "alyosha_high_ground" or skill_id == "vesna_takeoff":
-		return
-	if effect_layer != null:
-		effect_layer.play(skill_id, cell, direction)
-	# 表现层断言用：玩家真的在哪一格看到了这个技能特效（宿主的对话与技能栏无关）
-	_log_step("skill_fx:%s@%s" % [skill_id, str(cell)])
+	_ensure_fx_director().play_skill_effect(skill_id, cell, direction)
 
 
 func _process(delta: float) -> void:
