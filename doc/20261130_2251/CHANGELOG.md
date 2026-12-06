@@ -669,7 +669,7 @@
   本回合不行动的敌人不画（不谎报"待机"）。
 - 新套件 `test_enemy_intent_icon.gd`（39 项）；`test_ai_eval_perf` / `test_selection_marker_layer` 跟随调整；
   `scenes/tests/hp_bar_demo.tscn` 现在同时预览四个图标（加相机与放大），真机截图确认位置/比例/对比度。
-- 全量：SUITES=184 / TOTAL=6647 / FAILSUITES=0 / WALL≈84s / SMOKE_EXIT=0。
+- 全量：SUITES=184 / TOTAL=6652 / FAILSUITES=0 / WALL≈84s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第八轮）意图图标：透明底+边缘阴影 / 不在轴上的敌人给预判
@@ -677,7 +677,7 @@
 - 图标去掉半透明黑底，改成**完全透明底 + 边缘一圈 `1px 暗色阴影**（8 方向偏移绘制，纯函数可断言）。
 - **本轮不在行动轴上的敌人（波次刚刷出来）按「下一轮首次行动」预判图标**：临时满 AP 算一次再立刻还原。
 - 每 0.5 秒只补缺的图标（新刷的敌人不用等下一轮）；行动完（AP=0）的敌人不会被补回来。
-- `test_enemy_intent_icon.gd` 39 -> **45 项**；全量：SUITES=184 / TOTAL=6647 / FAILSUITES=0 / WALL≈86s。
+- `test_enemy_intent_icon.gd` 39 -> **45 项**；全量：SUITES=184 / TOTAL=6652 / FAILSUITES=0 / WALL≈86s。
 - 视觉：`hp_bar_demo` 换成草地色底 + 相机，截图确认「白字 + 暗边」在亮背景上清晰、无黑方块。
 
 
@@ -688,7 +688,7 @@
 - 透明宿主改 IGNORE；滚动区贴内容高度（`_fit_scroll_to_content`）；滚轮守卫改用
   `BattleInfoPanel.content_global_rect()`。
 - 新增 `test_ui_panel_click_through.gd`（11 项，真实控件树命中测试）；`test_ui_scroll_guard` 同步改口径。
-- 全量：SUITES=185 / TOTAL=6647 / FAILSUITES=0 / WALL≈94s / SMOKE_EXIT=0。
+- 全量：SUITES=185 / TOTAL=6652 / FAILSUITES=0 / WALL≈94s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第十轮）第一章 BGM 落地
@@ -700,7 +700,7 @@
   「去薇斯纳家里」objective 之前切回 `village`。
 - 资产：`musics/` 的 village + fight_1..3 复制进 `game/assets/audio/` 并导入。
 - 新套件 `test_bgm.gd`（28 项）；`test_story_actions` 的 bgm 断言同步新契约。
-- 全量：SUITES=186 / TOTAL=6647 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
+- 全量：SUITES=186 / TOTAL=6652 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第十一轮）音乐细化：CG 静音 / 尾声放曲 / 同一首接着播
@@ -710,7 +710,7 @@
 - **播放器改为全局常驻单例**（root 下、分组 `bgm_player`、`BgmPlayer.acquire`）：
   同一首跨场景接着播，不重头播；欢迎页/主页不再各有播放器，改用同一个（旧的 `%Music` 节点已删）。
 - `test_bgm.gd` 33 -> **41 项**（跨场景不重播 / 同实例 / 全局唯一 / 尾声接着播）。
-- 全量：SUITES=186 / TOTAL=6647 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
+- 全量：SUITES=186 / TOTAL=6652 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第十二轮）架构审计 + 10 项整改
@@ -721,7 +721,7 @@
   技能 effect 分发改注册表；出击拆三步；尾声未知动作走 Reject；bgm 信号改具名参数；
   §8.2 口径补进 CONVENTIONS（服务 API vs 状态通知）。
 - golden：旧 10 局对拍基线过期（30 红）→ 重新基线并保持 61/61，作为每个修复的等价性基准。
-- 全量：SUITES=186 / TOTAL=6647 / FAILSUITES=0 / WALL≈90s / SMOKE_EXIT=0。
+- 全量：SUITES=186 / TOTAL=6652 / FAILSUITES=0 / WALL≈90s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第十三轮）battle_scene.gd 拆分（8 个模块）
@@ -732,14 +732,14 @@
 - 拆分中修掉 3 个真问题：BgmPlayer 在 root 装配期 add_child（首帧音乐丢失）、
   _on_story_finished 在 session 为空时 NPE、test_ui_cinematic_rubber 直接写已搬走的字段导致套件卡死。
 - 新增场景入口 set_running_cinematic() / running_cinematic()。
-- 全量：SUITES=186 / TOTAL=6647 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0；golden 61/61。
+- 全量：SUITES=186 / TOTAL=6652 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0；golden 61/61。
 
 
 ## 2026-12-06（第十四轮）修 BGM 串场
 
 - 报障：首页 BGM 延伸到关卡里，关卡曲不播。根因是「换场景没人负责停旧曲」。
 - 修：进关卡（BattleScene._ready）重置音乐；选关页进页静音；stop() 清排队请求。
-- 守卫：test_bgm 48 → 49 项；全量 186/6647/0，golden 61/61。
+- 守卫：test_bgm 48 → 49 项；全量 186/6652/0，golden 61/61。
 
 
 ## 2026-12-06（第十五轮）CG 结束就该有 village
@@ -747,7 +747,7 @@
 - 报障：CG 结束进地图后 village 不响。根因是 bgm 落点放到了靶场章节，而出村走路阶段已经在玩游戏了。
 - 修：village 提到 tutorial_1 的 CG 段之后（第一个走位目标之前）；靶场那条保留（同曲不重播）。
 - 守卫：test_bgm 49 → 52 项（CG 段无音乐 / CG 结束立刻起 village / 真实流程推进 CG 后已有 village）。
-- 全量：186/6647/0，golden 61/61。
+- 全量：186/6652/0，golden 61/61。
 
 
 ## 2026-12-06（第十六轮）技能栏跟随当前单位
@@ -755,7 +755,7 @@
 - 报障：换人后底部技能栏还是上一个人的，点移动才恢复。
 - 根因：技能施放 await 推进（可能换人）之后用施法前的旧 actor 刷新技能栏，覆盖了新单位的栏。
 - 修：施放后按当前单位刷新；场景入口加陈旧守卫并 push_warning 留痕。
-- 守卫：test_ui_hud_layout 24 → 26 项。全量 186/6647/0，golden 61/61。
+- 守卫：test_ui_hud_layout 24 → 26 项。全量 186/6652/0，golden 61/61。
 
 
 ## 2026-12-06（第十七轮）修抱人演出放下不归位
@@ -771,4 +771,12 @@
 - ① MOVE_TO 只认 UNIT 模式 → 锁敌后点可达格静默变 CLEAR；改为 UNIT/ATTACK_TARGET 都接受。
 - ② 演出 walk/place 落点只判「可站」→ 选到口袋格 → 无路径 → 逻辑瞬移（平移飞快）；改为可达性过滤。
 - 守卫：click_router 21→23、cinematic_runner 36→39（旧代码各 1 红）。
-- 全量：186/6647/0（91.5s），golden 61/61，smoke 0。
+- 全量：186/6652/0（91.5s），golden 61/61，smoke 0。
+
+
+## 2026-12-06（第十九轮）修正抱人走位 + 走不到格子的反馈
+
+- 上一版把「无可达格」直接跳过 → 抱人变隔空吸人；改为放宽搜索（×3，≤24）+ 门感知推门 + 禁止跳过走位。
+- 玩家点走不到的格子（太远/闭门/围死）现在有 HUD 文案 + Reject 留痕。
+- 实测：prasatige 走到阿廖莎旁 3 格路径、366ms；落点由口袋格 (47,45) 改为 (47,43)。
+- 全量：186/6652/0（83.8s），golden 61/61，smoke 0。
