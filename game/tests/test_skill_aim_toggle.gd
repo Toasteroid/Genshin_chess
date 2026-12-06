@@ -116,7 +116,42 @@ func _run() -> void:
 		_check("近战再点一次取消（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
 			_scene.intents.target_intents.armed_slot == "")
 		_check("近战取消后射程收起", not _scene.board_view.has_weapon_range())
-
+		# 近战瞄准后点敌人 = 用近战武器开火（真实入口，验证 armed 被消费、界面不残留）
+		var foe: UnitState = null
+		for unit: UnitState in _scene.scenario.units:
+			if unit.side != UnitState.Side.PLAYER and unit.is_active():
+				foe = unit
+				break
+		_check("有可攻击的敌人（前置）", foe != null)
+		if foe != null:
+			var melee_cell: Vector2i = _scene.grid.get_cell_of(melee_actor.unit_id)
+			var foe_cell: Vector2i = _scene.grid.get_cell_of(foe.unit_id)
+			var spot: Vector2i = Vector2i(-1, -1)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var c: Vector2i = foe_cell + d
+				if _scene.grid.is_inside(c) and _scene.grid.is_terrain_walkable(c) \
+						and _scene.grid.get_occupant(c) < 0:
+					spot = c
+					break
+			if spot.x >= 0:
+				_scene.grid.place_unit(melee_actor.unit_id, spot)
+				_scene.pathfinder.sync_cells([melee_cell, spot])
+				_scene.intents.on_skill_pressed(SkillCatalog.MELEE_FIRE)
+				await _frames(3)
+				var ap_before: int = melee_actor.get_ap()
+				_scene.intents.on_click(foe_cell)
+				await _frames(3)
+				_scene.intents.on_click(foe_cell)
+				await _frames(12)
+				var settled: bool = melee_actor.get_ap() < ap_before \
+					or str(_scene.hud_label.text).contains("打空") \
+					or str(_scene.hud_label.text).contains("未造成伤害") \
+					or str(_scene.hud_label.text).contains("造成")
+				_check("近战瞄准后点敌人真的开火了（AP %d→%d）" % [ap_before, melee_actor.get_ap()], settled)
+				_check("开火后瞄准态被消费（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+					_scene.intents.target_intents.armed_slot == "")
+				_check("开火后绿三角消失", not _slot_armed(SkillCatalog.MELEE_FIRE))
+				_check("开火后射程收起", not _scene.board_view.has_weapon_range())
 	_finish()
 
 
