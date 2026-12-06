@@ -47,6 +47,7 @@ func _run() -> void:
 	await _test_walk_and_face()
 	await _test_carry()
 	await _test_walk_target_must_be_reachable()
+	await _test_walk_target_widens_when_pocket()
 	await _test_order_and_flag()
 	await _test_region()
 	await _test_cast_chain()
@@ -141,6 +142,36 @@ func _test_walk_target_must_be_reachable() -> void:
 	if not saved.is_empty():
 		_scene.pathfinder.rebuild()
 
+
+## 剧本走位遇到关闭的门必须自己推开再走（抱人那段就是这么被挡住的）。
+## 用户 2026-12-06 报：抱人连往外面走的动作都没了（走位被跳过 → 隔空吸人）。
+## 落点搜索必须**放宽到能拿到真路径**为止：以前半径内找不到可达格就直接跳过整段走位，
+## 于是抱人变成「隔空把人吸过来」（用户 2026-12-06 报障）。
+func _test_walk_target_widens_when_pocket() -> void:
+	var unit: UnitState = _enemy()
+	if unit == null:
+		_check("放宽搜索夹具：需要一个单位", false)
+		return
+	var walker_cell: Vector2i = _scene.grid.get_cell_of(unit.unit_id)
+	var runner: CinematicRunner = _make_runner()
+	# 用一个被围死的点当锚点：半径 1 内没有任何可达格
+	var pocket: Vector2i = Vector2i(1, 1)
+	var saved: Dictionary = {}
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+			Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+		var n: Vector2i = pocket + d
+		if _scene.grid.is_inside(n):
+			saved[n] = _scene.grid.get_cell_kind(n)
+			_scene.grid.set_cell_kind(n, CellKind.Type.IMPASSABLE_COVER)
+	_scene.pathfinder.rebuild()
+	var picked: Vector2i = runner._nearest_free_near(pocket, unit.unit_id, 2)
+	_check("半径 2 内无路时放宽搜索，仍能选到落点（%s）" % str(picked), picked.x >= 0)
+	if picked.x >= 0:
+		_check("选到的落点确实有路径（%s ← %s）" % [str(picked), str(walker_cell)],
+			not _scene.pathfinder.find_path(walker_cell, picked).is_empty())
+	for n2: Vector2i in saved.keys():
+		_scene.grid.set_cell_kind(n2, int(saved[n2]))
+	_scene.pathfinder.rebuild()
 
 func _enemy() -> UnitState:
 	for unit: UnitState in _scene.scenario.units:

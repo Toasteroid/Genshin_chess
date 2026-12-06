@@ -346,6 +346,34 @@ func _nearest_free_near(center: Vector2i, walker_id: int, max_radius: int) -> Ve
 				return a.y < b.y
 			return a.x < b.x)
 		return candidates[0]
+	# 半径内找不到「真能走到」的格子：放宽范围再试；仍没有就退回最近**可站**格并警告。
+	# **绝不静默跳过整段走位** —— 跳过会让抱人变成「隔空把人吸过来」（用户 2026-12-06 报）。
+	if max_radius < 24:
+		return _nearest_free_near(center, walker_id, maxi(max_radius * 3, 8))
+	var fallback: Vector2i = _nearest_standable(center, walker_id, max_radius)
+	if fallback.x >= 0:
+		push_warning("CinematicRunner: %s 附近没有可达格，退回可站格 %s" % [str(center), str(fallback)])
+	return fallback
+
+
+## 只按「可站」找最近空格（可达性兜底用，不做路径过滤）。
+func _nearest_standable(center: Vector2i, walker_id: int, max_radius: int) -> Vector2i:
+	for radius: int in range(0, max_radius + 1):
+		var candidates: Array[Vector2i] = []
+		for dy: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				if maxi(absi(dx), absi(dy)) != radius:
+					continue
+				var cell: Vector2i = center + Vector2i(dx, dy)
+				if _is_free_for(cell, walker_id):
+					candidates.append(cell)
+		if candidates.is_empty():
+			continue
+		candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			if a.y != b.y:
+				return a.y < b.y
+			return a.x < b.x)
+		return candidates[0]
 	return Vector2i(-1, -1)
 
 
@@ -367,13 +395,29 @@ func _can_reach(from_cell: Vector2i, walker_id: int, cell: Vector2i) -> bool:
 		return true
 	var unit: UnitState = _scenario.unit_by_id(walker_id) if _scenario != null else null
 	var flying: bool = unit != null and unit.is_flying()
-	return not _pathfinder.find_path(from_cell, cell, flying).is_empty()
+	if not _pathfinder.find_path(from_cell, cell, flying).is_empty():
+		return true
+	# 门感知：只有「沿途推开闭门」才能到，也算可达（_path_between 会真的把门推开）。
+	return not _pathfinder.find_path_through_doors(from_cell, cell).is_empty()
 
 
 func _path_between(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if from_cell == to_cell or _pathfinder == null:
 		return out
+	var direct: Array[Vector2i] = _pathfinder.find_path(from_cell, to_cell)
+	if not direct.is_empty():
+		return direct
+	# 门感知兜底：剧本走位遇到关闭的门时，推开它再走（演出期间玩家不能自己开门，
+	# AI 也是用 find_path_through_doors 规划、由 DoorAction 执行的 —— 同一条规则）。
+	var through: Array[Vector2i] = _pathfinder.find_path_through_doors(from_cell, to_cell)
+	if through.is_empty():
+		return out
+	for cell: Vector2i in through:
+		if _grid != null and _grid.is_door(cell) and not _grid.is_door_open(cell):
+			_grid.set_door_open(cell, true)
+			_pathfinder.sync_cell(cell)
+			print("[演出] 推开沿途的门 %s" % str(cell))
 	return _pathfinder.find_path(from_cell, to_cell)
 
 

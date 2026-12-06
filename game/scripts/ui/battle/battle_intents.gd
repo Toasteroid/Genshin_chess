@@ -289,7 +289,38 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 		ClickRouter.Pick.MOVE_TO:
 			try_move(cell)
 		_:
+			# 点了一格**走不到**的位置：绝大多数是「目标被一扇关着的门挡着」（用户 2026-12-06 报障：
+			# 标黄格子点上去没反应）。不许静默 —— 明确告诉玩家先走到门边开门。
+			_explain_blocked_cell(cell)
 			host._clear_selection()
+
+
+## 点到的格子走不过去时，给出**玩家能看懂**的原因（门/完全不可达），不静默（AGENTS §11）。
+func _explain_blocked_cell(cell: Vector2i) -> void:
+	if grid == null or scenario == null or session == null:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER or session.is_over():
+		return
+	if not grid.is_inside(cell) or not grid.is_terrain_walkable(cell):
+		return
+	if grid.get_occupant(cell) >= 0:
+		return   # 有单位占着：那是另一条交互（选中/开火），不在这里解释
+	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	# ① 超出本次移动范围（最常见：格子太远 / AP 不够）—— 以前也是静默没反应
+	if host.move_range != null and not host.move_range.is_reachable(cell):
+		Reject.warn("移动", "超出本次移动范围", "u%d -> %s" % [actor.unit_id, str(cell)])
+		hud.set_hud("这一格走不到：太远了（超出本次移动范围）")
+		return
+	if pathfinder.find_path(from_cell, cell).is_empty():
+		# 闭门感知：把门临时当作可通行，看是不是「开门就能到」
+		if not pathfinder.find_path_through_doors(from_cell, cell).is_empty():
+			Reject.warn("移动", "目标被关闭的门挡住", "u%d -> %s" % [actor.unit_id, str(cell)])
+			hud.set_hud("要先开门：走到门旁点「开门」，再往那边走")
+			return
+	# 其它不可达（太远/被墙围住）：给一句人话，而不是让点击消失
+	Reject.warn("移动", "这一格走不到", "u%d -> %s（路径为空）" % [actor.unit_id, str(cell)])
+	hud.set_hud("这一格走不到（太远或被挡住）")
 
 
 ## 兼容旧测试/入口：目标射击表现委托 target_intents。

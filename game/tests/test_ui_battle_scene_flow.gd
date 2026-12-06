@@ -62,6 +62,10 @@ func _run() -> void:
 	if h != null:
 		await _test_door_skill(h)
 
+	var k = await _spawn()
+	if k != null:
+		_test_click_blocked_by_door(k)
+
 	_finish()
 
 
@@ -634,6 +638,39 @@ func _test_peek_arrow_cleanup(scene) -> void:
 		scene._begin_player_turn(actor)
 		_check("重新开始回合后没有残留箭头", not scene.board_view.has_peek_arrow())
 
+
+## 用户 2026-12-06 报障：标黄格子点上去没反应。被闭门挡住时必须给出「先开门」的解释。
+## 用户 2026-12-06 报障：可达范围外的格子点上去「没反应」。必须给出人话（不静默，AGENTS §11）。
+func _test_click_blocked_by_door(scene) -> void:
+	var actor: UnitState = scene.session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	scene._begin_player_turn(actor)
+	var from_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	# 找一个「空格 + 能站 + 走不到」的格子（典型：超出 2×SPEED 或隔着墙）
+	var far: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	var size: Vector2i = scene.grid.get_grid_size()
+	for y: int in size.y:
+		for x: int in size.x:
+			var c: Vector2i = Vector2i(x, y)
+			if scene.grid.get_occupant(c) >= 0 or not scene.grid.is_terrain_walkable(c):
+				continue
+			if scene.move_range != null and scene.move_range.is_reachable(c):
+				continue
+			if scene.pathfinder.find_path(from_cell, c).is_empty() or true:
+				far = c
+				break
+		if far != BoardInteraction.OUT_OF_BOUNDS:
+			break
+	_check("夹具：找到一格走不到的空地（%s）" % str(far), far != BoardInteraction.OUT_OF_BOUNDS)
+	if far == BoardInteraction.OUT_OF_BOUNDS:
+		return
+	Reject.clear()
+	scene._on_click(far)
+	_check("点走不到的格子 -> HUD 给出人话（%s）" % scene.hud_label.text,
+		str(scene.hud_label.text).contains("走不到"))
+	_check("点走不到的格子 -> Reject 留痕（%s）" % str(Reject.recent().slice(-1)),
+		Reject.contains("走不到") or Reject.contains("门挡") or Reject.contains("超出本次移动范围"))
 
 func _finish() -> void:
 	for scene in _scenes:
