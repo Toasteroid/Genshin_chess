@@ -1097,3 +1097,34 @@ C 真流程（真场景：章节开始 `current_path`=village → 跳过教学�
 - 尾声场景播 village 时 history 条数不变（从战场走进去是接着播）；
 - 顺带记录：headless 没有音频设备，播放头几乎不动，所以「接着播」用「不新增 history + 同实例 + 不重启」来证明，
   真实听感需要进游戏确认。
+
+
+## 六十三、2026-12-06 架构审计（对照 AGENTS §3/§5.1/§8/§11/§12）与整改记录
+
+**方法**：417 个 .gd 全量机械检索（依赖方向 / 类名引用 / 鼠标 API / 脆弱寻址 / AStar / preload 图 /
+命名 / 地图与单位特判 / UI 直写状态 / UI 公式 / 伤害入口 / autoload 登记 / 拒绝留痕 / 文件体量），
+每处命中都打开文件读上下文；preload 图做环检测（真实环 0）。行数红线按用户新口径 800 行，不计入违规。
+
+**结论（P0 无）**：core/systems → ui 反向依赖 0；单一命中链（公式都在 systems/combat，AttackResolver 只编排）；
+UI 不算命中/伤害；UI 不直写 HP；无裸 AStar2D；无 get_global_mouse_position；无脆弱寻址；autoload 仅 3 个且 Save 已登记。
+
+**整改（每个问题一个回滚点 tag + 一个 commit，修复后跑全量 + 10 局 3v3 golden 对拍）**：
+
+| 编号 | 问题 | 修法 | commit |
+|---|---|---|---|
+| P1-1 | 战斗结束后点击被静默吞掉（on_input / on_click 两处 is_over 早退） | 统一 _reject_battle_over（Reject + HUD） | 7e34c09c |
+| P1-2 | 演出输入锁期间鼠标点击不留痕（只记键盘） | 鼠标按下也记，移动不记 | 4762973b |
+| P2-1 | 选人页写死 fairy_village_01 路径 | level_path_override(@export) → LevelPick → CampaignGraph.default_level_path() | 59b84589 |
+| P2-2 | codex 兜底表（name_en / avatar）在代码里 | 10 个单位数据补 name_en；alyosha 头像改正；缺字段 push_error | 8d4e57c2 |
+| P2-3 | 尾声场景写死剧情/背景路径 | 两个 @export_file，由 house.tscn 赋值；空则 push_error + Reject | 7f915280 |
+| P2-4 | battle_intents 逐技能 if effect == … | skill_effect_handlers 注册表 {handler, needs_target} | 638fe6dc |
+| P2-5 | _write_save_and_request 一个函数做两件事 | 拆成 _build_party_members / _write_party_slot / _set_battle_request | 3eb3c1e7 |
+| P2-6 | 尾声未知动作只 push_warning | 走 Reject.warn（表现层统一出口） | 44d9a854 |
+| P2-8 | bgm_requested(spec: Dictionary) 无字段约定 | 改具名参数 (path, random_paths) | f92909e4 |
+| P2-7 | §8.2「只许信号/事件总线」与「UI 调服务 API」冲突 | 见 CONVENTIONS「跨系统通信的两种合法形态」 | 本文档 |
+
+**golden 基线**：审计开始时旧 fixture（停在 29927405）已与当前规则不符（61 项 30 红），
+先重基线（28b99703）并确认 61/61，之后每个修复都必须 61/61。
+
+**自查纠正**：审计初稿把 request_end_turn 的 is_over 早退记成静默 —— 实际它当时就有 Reject + HUD
+（battle_intents.gd:305-308），P1-1 真正只有 on_input 与 on_click 两处。

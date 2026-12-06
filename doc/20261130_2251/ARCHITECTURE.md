@@ -136,6 +136,15 @@ BattleAction（事件/行动栈）
 - **暂停菜单**：`BattleScene` 的 `PauseLayer`（CanvasLayer 60）承载 `PauseMenu` 与 `SaveSlotPicker`；
   打开时 `get_tree().paused = true`，两者 `process_mode = ALWAYS`；ESC 在唯一输入路由最前面处理。
 
+## 6.8 依赖与通信口径（2026-12-06 审计）
+
+- 依赖方向：表现 → 逻辑 → 数据；`core/` 与 `systems/` 不许出现对 `ui/` 的任何引用（审计实测 0 处）。
+- 通信分两类，别混为一谈：**服务 API 调用**（表现→服务的方法调用，允许且必须单向）与
+  **状态通知**（系统之间「发生了什么」只走信号/事件总线）。细则见 `CONVENTIONS.md`
+  「跨系统通信的两种合法形态」。
+- 事件的 payload 用具名参数或 Resource；Dictionary 只允许在字段写进文档时使用。
+- 审计结果与整改清单见 `DECISIONS.md` 第六十三条。
+
 ## 6.9 音频 / BGM（2026-12-06）
 
 - **表现层唯一所有者（全局只有一个）**：`scripts/ui/audio/bgm_player.gd`（`BgmPlayer`），
