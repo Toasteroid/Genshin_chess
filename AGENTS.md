@@ -721,6 +721,7 @@ tools/run_all_tests.ps1                    # 全量
 | 小人视觉位置 | BattleUnitViews | 静止时 position == 格心；**被抱者除外** |
 | 被抱关系 | UnitView（抱人者） | 被抱期间位置归抱人者；释放必须同一原语里归位 |
 | 技能栏显示对象 | session.current_unit() | 永远显示当前单位，不接受陈旧 actor |
+| 开火瞄准态（armed） | BattleTargetIntents | arm_fire / disarm（唯一入口，toggle）；armed 非空 ⇔ 绿框 + 绿三角同生同灭 |
 | 当前音乐 | BgmPlayer | 换场景必须有人显式重置；同一首不重播 |
 | 点击语义 | ClickRouter（纯函数） | 可达空格 = 移动（UNIT / ATTACK_TARGET 都算） |
 | 演出落点 | CinematicRunner._target_cell_of | 落点必须**可达**；找不到要放宽而不是放弃 |
