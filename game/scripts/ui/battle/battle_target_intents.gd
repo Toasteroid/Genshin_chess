@@ -61,7 +61,13 @@ func interact_target(cell: Vector2i, secondary: bool = false) -> void:
 	board.set_peek_arrow_cells(actual_cell, origin)
 	if hud.fx != null:
 		hud.fx.show_player_aim(BoardInteraction.cell_center(cell))
-	hud.set_hud("已瞄准靶心，再点一次开火")
+	if is_armed():
+		# 用户 2026-12-06：开火类技能是两段式，靶场同样 —— 第一次点靶子只锁定（三角显示 [LOCK ON]），
+		# 再点同一个靶子才开火。不写这一行的话 armed 时点靶子会被直接结算（用户实测「一打就开火」）。
+		hud.set_armed_lock(true)
+		hud.set_hud("已锁定靶心（[LOCK ON]）：再点一次同一个靶子开火（点别处取消）")
+	else:
+		hud.set_hud("已瞄准靶心，再点一次开火")
 
 
 ## 悬停敌人时：显示当前武器命中率（绿色数字，不必点下去）。

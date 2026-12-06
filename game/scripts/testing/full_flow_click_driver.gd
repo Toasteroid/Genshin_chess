@@ -403,7 +403,10 @@ func _click_nearest_target_step() -> bool:
 			_log("click_nearest_target：场上已无靶子（剩 %d），视为已达成" % banner_targets_left())
 			return true
 		var before: int = battle.scenario.targets.remaining()
-		_log("点击靶子 %s（剩 %d）" % [str(target_cell), before])
+		_log("点击靶子 %s（剩 %d，第一次 = 锁定）" % [str(target_cell), before])
+		await _click_world(target_cell)
+		# 两段式：第一次只锁定，再点同一个靶子才开火（用户 2026-12-06 口径）
+		await _frames(4)
 		await _click_world(target_cell)
 		for frame: int in 40:
 			await _frames(1)

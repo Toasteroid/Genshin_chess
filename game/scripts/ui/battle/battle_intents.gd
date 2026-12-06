@@ -322,11 +322,10 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			return
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
-				if target_intents.is_armed():
-					var slot: String = target_intents.armed_slot
-					target_intents.try_target_shot(cell, slot == "secondary")
-				else:
-					target_intents.interact_target(cell, secondary)
+				# 靶场同样是两段式（第一次瞄准/锁定，第二次同一个靶子才开火）——
+				# 这里**不能**在 armed 时直接 try_target_shot，否则用户一打就走火。
+				var target_secondary: bool = target_intents.armed_slot == "secondary" if target_intents.is_armed() else secondary
+				target_intents.interact_target(cell, target_secondary)
 			else:
 				Reject.warn("交互", "未知的可交互对象：%s" % result.interactable, str(cell))
 				host._clear_selection()

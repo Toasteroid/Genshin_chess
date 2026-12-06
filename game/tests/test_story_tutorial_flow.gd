@@ -63,6 +63,11 @@ func _run() -> void:
 	await _drain_dialogue(scene, 60)
 	_check("进入第一枪目标（%s）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("射击靶心"))
+	# 两段式：第一次点靶子只锁定（[LOCK ON]），第二次才开火（用户 2026-12-06 口径）
+	scene.intents.on_click(Vector2i(53, 47))
+	await _frames(6)
+	_check("第一枪第一次点靶子只锁定（靶子 %d 个）" % scene.scenario.targets.remaining(),
+		scene.scenario.targets.remaining() == 8)
 	scene.intents.on_click(Vector2i(53, 47))
 	await _frames(10)
 	_check("第一枪被剧本记录", scene.story_adapter.weapon_fired(1, "main"))
@@ -88,6 +93,10 @@ func _run() -> void:
 	await _drain_dialogue(scene, 60)
 	_check("进入第二枪目标（%s）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("单击靶子"))
+	scene.intents.on_click(Vector2i(50, 47))
+	await _frames(6)
+	_check("第二枪第一次点靶子只锁定（靶子 %d 个）" % scene.scenario.targets.remaining(),
+		scene.scenario.targets.remaining() == 7)
 	scene.intents.on_click(Vector2i(50, 47))
 	await _frames(10)
 	_check("第二枪被剧本记录", scene.story_adapter.weapon_fired(1, "secondary"))

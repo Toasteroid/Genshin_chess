@@ -11,6 +11,7 @@
 | 被抱关系 | UnitView（抱人者） | carry / release_carried | 被抱期间位置归抱人者；释放必须在同一原语里归位 | test_ui_cinematic_runner |
 | 技能栏 / 角色技能面板 / 顶部信息栏的显示对象 | session.current_unit() | _refresh_skill_bar（唯一入口） | 永远显示当前单位，不接受陈旧 actor | test_ui_hud_layout |
 | 当前音乐 | BgmPlayer（root 常驻） | play_spec / stop | 换场景必须有人显式重置；同一首不重播 | test_bgm |
+| 开火交互（点两次才开火） | BattleTargetIntents.interact_target / on_click | 敌人(TARGET_ENEMY/CONFIRM) 与 靶子(INTERACT) **共用同一段两段式**；armed 只决定武器，不决定点几次 | test_skill_aim_toggle / test_skill_aim_target / test_story_tutorial_flow |
 | 开火瞄准态（armed + locked） | BattleTargetIntents | arm_fire / lock / disarm（唯一入口） | armed 非空 ⇔ 绿框 + 绿三角；locked 决定「点敌人 = 锁定还是开火」；arm 重置 locked，disarm 同时清两者；换人/移动/开火/输入锁/战斗结束必须 disarm | test_skill_aim_toggle / test_weapon_range_hover / test_ui_battle_scene_flow |
 | 点击语义 | ClickRouter（纯函数，只读） | 无（只返回 Result） | 可达空格 = MOVE_TO（UNIT/ATTACK_TARGET 都算） | test_ui_battle_click_router |
 | 演出落点 | CinematicRunner._target_cell_of | 只读 pathfinder/grid | 落点必须**可达**（含门感知）；找不到要放宽而不是放弃 | test_ui_cinematic_runner |
