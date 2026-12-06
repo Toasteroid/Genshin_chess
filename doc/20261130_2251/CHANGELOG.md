@@ -622,7 +622,7 @@
   - 新套件 `test_saves_manage.gd`（24 项）。
 - **20 局随机进度存档对拍**（`test_save_random_parity.gd`）：20/20 完全一致；
   抓到并修掉「读档技能 CD 白减 1 轮」与「计数器 float 漂移」。
-- 全量：SUITES=188 / TOTAL=6593 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。
+- 全量：SUITES=189 / TOTAL=6629 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第四轮）意图两段（蓝/黄）同等对待
@@ -633,4 +633,15 @@
   标成第二 AP（黄）；AP 用尽时不再留执行不了的黄线。
 - 真机逐帧轨迹：2 段 -> 1 段（黄，n=4）-> 3 -> 2 -> 1 -> 0 段，全程无假线。
 - 守卫：`test_intent_spec.gd`（32 项）、`test_intent_lifecycle.gd`（27 项）、`test_ui_intent_freshness.gd`（5 项）。
-- 全量：SUITES=188 / TOTAL=6593 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
+- 全量：SUITES=189 / TOTAL=6629 / FAILSUITES=0 / WALL≈88s / SMOKE_EXIT=0。
+
+
+## 2026-12-06（第五轮）意图预览模拟「技能已被用掉」
+
+- 修：两个 AP 是「技能 + 移动」时只公示技能、且黄圈叠蓝圈（移动完全没公示）。
+  根因是预览第二手时没模拟第一手用掉了技能（CD 门槛看不出），又挑了同一个技能。
+- 预览每算完一手就写该技能的 CD（结尾还原），第二手因此换成移动/攻击/别的技能。
+- 新增 `test_ai_ap_combos.gd`（36 项）：穷举两 AP 的全部组合（攻击/技能/移动/换弹/治疗/开门/监视/待机），
+  每种决策的「是否结束回合 / AP 代价 / 显示形态（蓝黄序号·路径·双线·目标格）」逐项钉住；
+  专项覆盖「技能 -> 移动」「移动 -> 攻击」。先红后绿：改动前 3 项红。
+- 全量：SUITES=189 / TOTAL=6629 / FAILSUITES=0 / WALL≈90s / SMOKE_EXIT=0。

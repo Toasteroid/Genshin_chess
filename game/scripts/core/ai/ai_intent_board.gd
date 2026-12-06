@@ -150,6 +150,10 @@ static func preview_steps(
 	var opened_door: Vector2i = Vector2i(-1, -1)
 	var opened_kind: int = -1
 	var saved_ammo: int = -1
+	# 技能模拟：预览第二手时，第一手已经放过的技能必须进入 CD，
+	# 否则 AI 的选技能门槛（get_skill_cd()>0）看不出它刚放过，会把同一个技能再挑一次 ——
+	# 真机表现就是「两个 AP 是技能+移动，意图却只显示技能（还是黄圈，因为两步同格叠着画）」。
+	var saved_skill_cd: Dictionary = {}
 	var steps: Array = []
 	var cursor: Vector2i = saved_cell
 	var ap_left: int = saved_ap
@@ -178,6 +182,7 @@ static func preview_steps(
 		if step.is_empty():
 			break
 		steps.append(step)
+		_simulate_skill_cooldown(actor, decision, scenario, saved_skill_cd)
 		if _ends_turn(decision, actor, scenario):
 			break
 		var cost: int = _ap_cost_of(decision, actor, scenario)
@@ -202,6 +207,8 @@ static func preview_steps(
 		if ap_left <= 0:
 			break
 	# ---- 还原（无论如何都要走这里） ----
+	for skill_key: Variant in saved_skill_cd.keys():
+		actor.set_skill_cd(StringName(str(skill_key)), int(saved_skill_cd[skill_key]))
 	actor.set_ap(saved_ap)
 	grid.place_unit(actor.unit_id, saved_cell)
 	pathfinder.sync_cells([cursor, saved_cell])
@@ -297,6 +304,19 @@ static func _step_of(actor: UnitState, actor_cell: Vector2i, decision: AiDecisio
 			pass
 	base["path"] = path
 	return base
+
+
+## 模拟「这一手把技能用掉了」：给它的技能写完 CD（原值记进 p_backup 供还原）。
+## 只做决策相关的那一半 —— 释放本身的效果（Hediff/伤害）由真正的执行器去做。
+static func _simulate_skill_cooldown(actor: UnitState, decision: AiDecision,
+		scenario: BattleScenario, p_backup: Dictionary) -> void:
+	var skill: CharacterSkill = _skill_of(decision, actor, scenario)
+	if skill == null:
+		return
+	var key: String = String(skill.id)
+	if not p_backup.has(key):
+		p_backup[key] = actor.get_skill_cd(skill.id)
+	actor.set_skill_cd(skill.id, maxi(1, skill.cd))
 
 
 ## 这一步花多少 AP；-1 = 不知道（调用方应停止预览，避免瞎猜）。
