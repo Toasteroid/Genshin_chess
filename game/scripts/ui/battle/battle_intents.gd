@@ -112,9 +112,13 @@ func handle_skill_target(cell: Vector2i, unit_id: int) -> void:
 func on_input(event: InputEvent, camera: Camera2D) -> void:
 	# 演出输入锁：玩家的键鼠输入一律不生效（AI/剧本推进不经过这里）
 	if host != null and host.input_locked:
+		# 演出期间玩家只能看着，但**拦下必须留痕**（AGENTS §11）：
+		# 键盘与鼠标按下都记；鼠标移动不记（否则每帧一条，日志会被刷爆）。
 		if event is InputEventKey and (event as InputEventKey).pressed \
 				and not (event as InputEventKey).echo:
 			Reject.warn("按键", "演出中不能操作", str((event as InputEventKey).keycode))
+		elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			Reject.warn("点击", "演出中不能操作", "button=%d" % (event as InputEventMouseButton).button_index)
 		return
 	if session == null:
 		return

@@ -72,6 +72,21 @@ func _test_input_lock(scene) -> void:
 	var last: String = str(rejects[rejects.size() - 1]) if not rejects.is_empty() else ""
 	_check("留痕内容含「演出中不能操作」（%s）" % last, last.contains("演出中不能操作"))
 
+	# ---- 真实输入入口：on_input 的早退同样不能静默（鼠标按下要留痕，移动不许刷日志）
+	var before_mouse: int = Reject.recent().size()
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(400.0, 300.0)
+	scene.intents.on_input(click, scene.camera)
+	var after_click: int = Reject.recent().size()
+	_check("演出中鼠标点击也留痕（%d -> %d）" % [before_mouse, after_click], after_click > before_mouse)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = Vector2(420.0, 320.0)
+	scene.intents.on_input(motion, scene.camera)
+	_check("演出中鼠标移动不刷日志（%d -> %d）" % [after_click, Reject.recent().size()],
+		Reject.recent().size() == after_click)
+
 	# ---- 解锁：同一格点击要能走
 	scene.set_input_locked(false)
 	_check("解锁后技能栏恢复", scene.hud.skill_bar != null and scene.hud.skill_bar.visible)
