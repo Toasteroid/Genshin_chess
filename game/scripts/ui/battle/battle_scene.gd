@@ -14,6 +14,8 @@ const BattleSaveCoordinatorClass = preload("res://scripts/ui/battle/battle_save_
 const BattleCinematicControllerClass = preload("res://scripts/ui/battle/battle_cinematic_controller.gd")
 const BattleStoryWiringClass = preload("res://scripts/ui/battle/battle_story_wiring.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const RejectClass = preload("res://scripts/ui/battle/reject.gd")
+const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
@@ -239,6 +241,8 @@ var _story_flow_allowed: bool = false
 var story_scene_change_enabled: bool = true
 ## 最近一次剧本请求切到的场景（测试断言用）
 var last_story_scene_change: String = ""
+## 本局的章节作用域（DEVELOPMENT.md §7.2；null = 尚未建立/测试场景）
+var volume_scope = null
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -267,6 +271,27 @@ func _build_bigmap_grid() -> GridState:
 	if grid != null:
 		view.bind_door_grid(grid)
 	return grid
+
+
+## 章节作用域体检：关卡必须声明 volume，且引用的单位/武器只能来自本卷 + shared。
+## 返回 false = 拒绝开战（控制台 + HUD + Reject 三通道，AGENTS §11）。
+func _check_volume_scope() -> bool:
+	if scenario_path.is_empty() or not FileAccess.file_exists(scenario_path):
+		return true   # 测试场景/内置图层：没有关卡文件，不参与章节隔离
+	var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
+	volume_scope = VolumeScopeClass.new()
+	volume_scope.setup(str(level_data.get("volume", "")))
+	volume_scope.check_level(level_data)
+	if volume_scope.violations.is_empty():
+		set_meta("volume", volume_scope.volume)
+		return true
+	for violation: Dictionary in volume_scope.violations:
+		push_error("BattleScene 章节隔离：" + str(violation.get("detail", "")))
+	var first: String = str(volume_scope.violations[0].get("detail", ""))
+	RejectClass.warn("章节隔离", "拒绝开战", first)
+	if hud != null:
+		hud.set_hud("拒绝开战：" + first)
+	return false
 
 
 func _ready() -> void:
@@ -350,6 +375,9 @@ func _ready() -> void:
 			else:
 				map_path = ""
 
+	# 章节隔离守卫（DEVELOPMENT.md §7.2 第 3 道防线）：缺归属 / 跨卷引用 → 拒绝开战，不静默跳过单位。
+	if not _check_volume_scope():
+		return
 	# ① 棋盘：有 map_path 走大地图；否则读内置 TileMapLayer（旧路径不变）
 	if not map_path.is_empty():
 		grid = _build_bigmap_grid()
@@ -370,6 +398,8 @@ func _ready() -> void:
 	registry.load_all()
 	# 关卡路径在 _ready 前段已按 level_id 解析好（含关卡引用的地图）
 	scenario = BattleScenario.from_json(scenario_path, balance, registry)
+	if scenario != null:
+		scenario.volume_scope = volume_scope
 	if scenario == null or scenario.has_errors():
 		push_error("BattleScene: 部队装配失败 %s" % str(scenario.errors if scenario != null else "null"))
 		return

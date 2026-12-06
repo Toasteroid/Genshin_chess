@@ -47,6 +47,8 @@ var _spawn_cells: Dictionary = {}
 var targets: TargetState = null
 ## unit_id -> 单位配置（skills 等原始数据；角色技能读取用）
 var _unit_configs: Dictionary = {}
+## 章节作用域（战斗装配期只允许本卷 + shared；null = 不做作用域检查，测试/工具场景）。
+var volume_scope = null
 var _character_skills: Dictionary = {}
 var _ai_profile_ids: Dictionary = {}
 var _ai_style_ids: Dictionary = {}
@@ -396,7 +398,8 @@ func _apply_units(entries: Array) -> void:
 		if config_name.is_empty():
 			errors.append("单位 %d 缺少 config" % unit_id)
 			continue
-		var config: Dictionary = ContentRegistryClass.load_unit_config(config_name)
+		# 章节隔离：装配期就走作用域（越界 = 装配错误，战斗拒绝开始）
+		var config: Dictionary = ContentRegistryClass.load_unit_config_scoped(volume_scope, config_name)
 		if config.is_empty():
 			errors.append("单位配置读取失败：%s" % (UNITS_DIR + config_name + ".json"))
 			continue
