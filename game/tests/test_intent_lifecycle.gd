@@ -167,7 +167,28 @@ func _test_scene() -> void:
 	_check("走完这一手：红虚线也消失（%d 段）" % (scene.board_view.intents().actual_path_of(enemy_id) as Array).size(),
 		(scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
 
-	# ④ 收尾：再清一次也不该报错
+	# ④ 口径 5：没走完就开火 -> 开火结束同样全部消失
+	var fresh: Array = [{
+		"ap_index": 1,
+		"path": [scene.grid.get_cell_of(enemy_id)],
+		"from_cell": scene.grid.get_cell_of(enemy_id),
+		"target_cell": scene.grid.get_cell_of(enemy_id),
+		"label": "开火",
+		"fire": true,
+	}]
+	scene.board_view.intents().set_intent(enemy_id, fresh)
+	_check("开火前意图线在（%d 步）" % scene.board_view.intents().steps_of(enemy_id),
+		scene.board_view.intents().steps_of(enemy_id) == 1)
+	scene.session.event_sink().append(BattleEvent.make(
+		BattleEvent.Kind.ACTION_PERFORMED, enemy_id, -1, 1.0, "test_fire"))
+	await scene.presenter.play_events()
+	await _frames(3)
+	_check("开火结束：意图线消失（%d 步）" % scene.board_view.intents().steps_of(enemy_id),
+		scene.board_view.intents().intent_of(enemy_id).is_empty())
+	_check("开火结束：进入「本回合不再补」抑制（%s）" % str(scene._intent_suppressed.has(enemy_id)),
+		scene._intent_suppressed.has(enemy_id))
+
+	# ⑤ 收尾：再清一次也不该报错
 	scene._fade_enemy_intent(enemy_id)
 	await _frames(2)
 	_check("淡出开始（alpha=%.2f）" % scene.board_view.intents().alpha_of(enemy_id),
