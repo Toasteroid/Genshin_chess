@@ -1,0 +1,158 @@
+extends SceneTree
+## 技能栏点按语义（用户 2026-12-06 口径）：
+##   · 操控当前单位时**无需先点选单位**，点技能即生效；
+##   · 开火类（主武器/副武器/近战）第一次点 = 显示绿色射程 + 按钮上出现倒三角（尖端指图标）；
+##     第二次点同一按钮 = 取消（绿框与三角同时消失）。
+## 运行：godot --headless --path game -s res://tests/test_skill_aim_toggle.gd
+
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
+
+var _checks: int = 0
+var _failures: int = 0
+var _scene = null
+
+
+func _initialize() -> void:
+	print("=== 技能栏点按：开/关瞄准 + 绿三角 ===")
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _slot(id: StringName):
+	if _scene == null or _scene.hud == null or _scene.hud.skill_bar == null:
+		return null
+	return _scene.hud.skill_bar.slot_of(id)
+
+
+## 按钮的「已瞄准」状态（用 get 避免旧代码上因缺属性而崩，红得更干净）
+func _slot_armed(id: StringName) -> bool:
+	var slot = _slot(id)
+	if slot == null:
+		return false
+	var value: Variant = slot.get("armed")
+	return value is bool and bool(value)
+
+
+func _slot_triangle_points(id: StringName) -> int:
+	var slot = _slot(id)
+	if slot == null or not slot.has_method("armed_triangle_points"):
+		return -1
+	return (slot.call("armed_triangle_points") as PackedVector2Array).size()
+
+
+func _run() -> void:
+	_scene = load(SCENE_PATH).instantiate()
+	_scene.pacing_enabled = false
+	_scene.auto_advance = false
+	_scene.enemy_aim_seconds = 0.0
+	get_root().add_child(_scene)
+	await _frames(6)
+	if not _scene.session.is_over():
+		await _scene._advance_until_player_turn()
+	await _frames(4)
+	var actor: UnitState = _scene.session.current_unit()
+	_check("进入我方回合（u%s）" % (str(actor.unit_id) if actor != null else "-"), actor != null)
+	if actor == null:
+		_finish()
+		return
+	_check("回合开始时当前单位已被选中（无需玩家点选，selected=%d）" % _scene.selection.selected_unit_id,
+		_scene.selection.selected_unit_id == actor.unit_id)
+
+	# ---- ① 不点选单位，直接按主武器 → 进入瞄准（armed=main + 绿框 + 三角）
+	_scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
+	await _frames(4)
+	_check("不点选单位也能进瞄准（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+		_scene.intents.target_intents.armed_slot == "main")
+	_check("瞄准时棋盘显示绿色射程", _scene.board_view.has_weapon_range())
+	_check("主武器按钮出现「已瞄准」标记", _slot_armed(SkillCatalog.MAIN_FIRE))
+	_check("倒三角是三顶点几何（%d）" % _slot_triangle_points(SkillCatalog.MAIN_FIRE),
+		_slot_triangle_points(SkillCatalog.MAIN_FIRE) == 3)
+	var tri: PackedVector2Array = (_slot(SkillCatalog.MAIN_FIRE).call("armed_triangle_points") as PackedVector2Array) if _slot_triangle_points(SkillCatalog.MAIN_FIRE) == 3 else PackedVector2Array()
+	if tri.size() == 3:
+		var tip_y: float = tri[0].y
+		var all_below: bool = true
+		for i: int in range(1, 3):
+			if tri[i].y >= tip_y:
+				all_below = false
+		_check("三角是倒着的（尖端在最下方，tip_y=%.1f）" % tip_y, all_below)
+		var slot_size: Vector2 = _slot(SkillCatalog.MAIN_FIRE).size
+		_check("尖端水平对齐图标中心（%.1f vs %.1f）" % [tri[0].x, slot_size.x * 0.5],
+			absf(tri[0].x - slot_size.x * 0.5) <= 1.0)
+
+	# ---- ② 再点一次同一按钮 → 取消（绿框与三角同时消失）
+	_scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
+	await _frames(4)
+	_check("再点一次取消瞄准（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+		_scene.intents.target_intents.armed_slot == "")
+	_check("取消后绿色射程收起", not _scene.board_view.has_weapon_range())
+	_check("取消后三角消失", not _slot_armed(SkillCatalog.MAIN_FIRE))
+
+	# ---- ③ 换人（回合切换）必须清掉瞄准态
+	_scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
+	await _frames(3)
+	_scene._begin_player_turn(actor)
+	await _frames(3)
+	_check("换人/重新开始回合后瞄准态被清空（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+		_scene.intents.target_intents.armed_slot == "")
+	_check("换人后没有按钮处于已瞄准", not _slot_armed(SkillCatalog.MAIN_FIRE))
+
+	# ---- ④ 近战单位：点近战按钮也走同样的开/关
+	var melee_actor: UnitState = await _goto_melee_unit()
+	_check("找到持近战武器的我方单位（u%s）" % (str(melee_actor.unit_id) if melee_actor != null else "-"),
+		melee_actor != null)
+	if melee_actor != null:
+		_scene.intents.on_skill_pressed(SkillCatalog.MELEE_FIRE)
+		await _frames(4)
+		_check("近战点一次进瞄准（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+			_scene.intents.target_intents.armed_slot == "melee")
+		_check("近战瞄准也显示绿色射程", _scene.board_view.has_weapon_range())
+		_check("近战按钮出现已瞄准标记", _slot_armed(SkillCatalog.MELEE_FIRE))
+		_scene.intents.on_skill_pressed(SkillCatalog.MELEE_FIRE)
+		await _frames(4)
+		_check("近战再点一次取消（armed=%s）" % str(_scene.intents.target_intents.armed_slot),
+			_scene.intents.target_intents.armed_slot == "")
+		_check("近战取消后射程收起", not _scene.board_view.has_weapon_range())
+
+	_finish()
+
+
+## 把回合推进到一个「主武器是近战」的我方单位身上。
+func _goto_melee_unit() -> UnitState:
+	for attempt: int in 8:
+		var actor: UnitState = _scene.session.current_unit()
+		if actor != null and actor.side == UnitState.Side.PLAYER:
+			var weapon: WeaponState = _scene.scenario.main_weapon_of(actor.unit_id)
+			var melee: WeaponState = null
+			for w: WeaponState in [_scene.scenario.main_weapon_of(actor.unit_id), _scene.scenario.side_weapon_of(actor.unit_id)]:
+				if w != null and w.definition != null and w.definition.is_melee():
+					melee = w
+					break
+			if melee != null and weapon != null:
+				return actor
+		_scene.intents.request_end_turn()
+		await _frames(6)
+		await _scene._advance_until_player_turn()
+		await _frames(4)
+	return null
+
+
+func _finish() -> void:
+	if _scene != null:
+		_scene.queue_free()
+	await _frames(1)
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if ok:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  FAIL " + label)

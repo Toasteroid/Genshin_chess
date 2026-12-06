@@ -545,6 +545,12 @@ func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open:
 			scenario.units, door_adjacent, door_open)
 
 
+## 「已瞄准」标记的唯一对外入口（空 id = 取消）：技能栏不认识战斗规则，只负责标记。
+func set_armed_skill(id: StringName) -> void:
+	if skill_bar != null:
+		skill_bar.set_armed(id)
+
+
 ## 行动轴刷新（顺序由 TurnManager 给，本方法只重画）。
 func refresh_turn_order_bar() -> void:
 	if turn_order_bar != null:

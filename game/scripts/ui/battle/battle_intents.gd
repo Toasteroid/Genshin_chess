@@ -31,7 +31,6 @@ var target_intents = null
 ## 靶子瞄准：第一次左键只瞄准（不消耗 AP、不销毁靶子），第二次才开火
 
 ## 本轮玩家真正左键点过的单位（自动选中不算；靶场教学要求「先点阿廖莎」）
-var _clicked_unit_id: int = -1
 ## 角色技能 effect → 处理函数注册表（AGENTS §13.6：UI 不做逐技能分支）
 ## 值 = {"handler": Callable(caster, chosen, cell, target), "needs_target": bool}
 var skill_effect_handlers: Dictionary = {}
@@ -203,6 +202,7 @@ func _interactable_at(cell: Vector2i) -> String:
 ## 战斗结束后的统一拒绝出口：控制台 + HUD 双通道（AGENTS §11）。
 ## 结果横幅由 BattleHud.show_result 常驻显示，这里只覆盖小提示行，不会丢掉胜负信息。
 func _reject_battle_over() -> void:
+	target_intents.disarm()
 	var result: String = session.over_text() if session != null else ""
 	Reject.warn("点击", "战斗已结束，不再接受操作", "result=%s" % result)
 	if hud != null:
@@ -228,7 +228,6 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			var unit: UnitState = scenario.unit_by_id(result.unit_id)
 			if selection.pick_unit(unit):
 				target_intents.armed_slot = ""
-				_clicked_unit_id = unit.unit_id
 				host._recompute_move_range(unit)
 				var hint: String = "选中 u%d（AP %d）" % [unit.unit_id, unit.get_ap()]
 				if scenario.side_weapon_of(unit.unit_id) != null:
@@ -239,7 +238,10 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			var enemy: UnitState = scenario.unit_by_id(result.unit_id)
 			if selection.pick_enemy(enemy):
 				host.move_range = null
-				show_attack_preview(enemy)
+				var preview_actor: UnitState = session.current_unit()
+				var preview_weapon: WeaponState = target_intents.weapon_of_slot(
+					preview_actor, target_intents.armed_slot) if target_intents.is_armed() else null
+				show_attack_preview(enemy, preview_weapon)
 			hud.refresh_info_panel()
 			host._sync_view()
 		ClickRouter.Pick.CONFIRM_TARGET:
@@ -248,12 +250,17 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			var actor_now: UnitState = session.current_unit()
 			var weapon_now: WeaponState = null
 			var cost_now: ApEconomy.Cost = null
+			var slot_now: String = target_intents.armed_slot
+			if slot_now.is_empty():
+				slot_now = "secondary" if secondary else "main"
 			if actor_now != null:
-				weapon_now = scenario.side_weapon_of(actor_now.unit_id) if secondary else scenario.main_weapon_of(actor_now.unit_id)
-				cost_now = ApEconomy.fixed_cost(1, false) if secondary else null
-			if secondary and weapon_now == null:
-				Reject.warn("开火", "这把枪没有副武器", "u%d" % (actor_now.unit_id if actor_now != null else -1))
-				hud.set_hud("这把枪没有副武器")
+				weapon_now = target_intents.weapon_of_slot(actor_now, slot_now)
+				if slot_now == "secondary":
+					cost_now = ApEconomy.fixed_cost(1, false)
+			if weapon_now == null:
+				Reject.warn("开火", "没有可用武器", "slot=%s" % slot_now)
+				hud.set_hud("没有%s可用" % BattleTargetIntents.slot_label(slot_now))
+				target_intents.disarm()
 				host._clear_selection()
 				return
 			try_attack(enemy2, weapon_now, cost_now)
@@ -277,9 +284,8 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			return
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
-				if not target_intents.armed_slot.is_empty():
+				if target_intents.is_armed():
 					var slot: String = target_intents.armed_slot
-					target_intents.armed_slot = ""
 					target_intents.try_target_shot(cell, slot == "secondary")
 				else:
 					target_intents.interact_target(cell, secondary)
@@ -333,13 +339,16 @@ func _update_hover_hit_chance(cell: Vector2i) -> void:
 
 
 ## 选中敌人时把命中/伤害预判显示到 HUD（正式排版在 UI-10 的信息面板）。
-func show_attack_preview(enemy: UnitState) -> void:
+func show_attack_preview(enemy: UnitState, weapon_override: WeaponState = null) -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or balance == null or enemy == null:
 		return
 	var preview_cost: ApEconomy.Cost = ApEconomy.free_action() if actor.has_combo_shot() else ApEconomy.all_remaining()
+	var weapon_for_preview: WeaponState = weapon_override
+	if weapon_for_preview == null:
+		weapon_for_preview = scenario.main_weapon_of(actor.unit_id)
 	var preview: AttackPreview = AttackPreview.compute(
-		actor, enemy, scenario.main_weapon_of(actor.unit_id), grid, balance, preview_cost)
+		actor, enemy, weapon_for_preview, grid, balance, preview_cost)
 	# 探身箭头（R-46）：把「往哪个方向探出身」画在棋盘上
 	board.set_peek_arrow(preview)
 	var lines: PackedStringArray = preview.describe()
@@ -372,16 +381,14 @@ var on_reloaded: Callable = Callable()
 ## 放弃剩余 AP、结束当前单位回合。（临时入口：右键 / Esc；正式按钮在 UI-08 技能栏）
 ## 新回合开始：自动选中不算「玩家点过」，必须重新点一次阿廖莎。
 func reset_clicked_actor() -> void:
-	_clicked_unit_id = -1
-	target_intents.armed_slot = ""
+	# 换人（回合开始）：瞄准态必须清干净（AGENTS §14.1 不变量：armed 与绿框/三角同生同灭）
+	target_intents.disarm()
 
 
 func request_end_turn() -> void:
 	if _locked("结束回合"):
 		return
-	target_intents.armed_slot = ""
-	target_intents.clear_target_aim()
-	target_intents.clear_weapon_range()
+	target_intents.disarm()
 	if session == null or session.is_over():
 		Reject.warn("结束回合", "战斗已结束或会话不存在")
 		hud.set_hud("不能结束回合：战斗已结束")
@@ -440,22 +447,17 @@ func on_skill_pressed(id: StringName) -> void:
 				session.rng, scenario.lookup(), session.register_reaction, session.event_sink(),
 				scenario.reaction_registry()))
 		SkillCatalog.MAIN_FIRE:
+			# 用户 2026-12-06 口径：点一次 = 显示射程 + 绿三角；再点一次 = 取消。
 			target_intents.switch_weapon_visual(actor, "main")
 			hud.refresh_top_bar(actor, "main")
-			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
-				try_attack_selected(scenario.main_weapon_of(actor.unit_id))
-			else:
-				target_intents.arm_for_targets(actor, "main", _clicked_unit_id, on_aim_armed)
+			target_intents.arm_fire(actor, "main", on_aim_armed)
 		SkillCatalog.MELEE_FIRE:
-			try_attack_selected(melee_weapon_of(actor))
+			target_intents.arm_fire(actor, "melee", on_aim_armed)
 		SkillCatalog.SUB_FIRE:
 			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
 			target_intents.switch_weapon_visual(actor, "secondary")
 			hud.refresh_top_bar(actor, "secondary")
-			if selection.mode == SelectionState.Mode.ATTACK_TARGET and selection.target_unit_id >= 0:
-				try_attack_selected(scenario.side_weapon_of(actor.unit_id), ApEconomy.minor_action_cost())
-			else:
-				target_intents.arm_for_targets(actor, "secondary", _clicked_unit_id, on_aim_armed)
+			target_intents.arm_fire(actor, "secondary", on_aim_armed)
 		SkillCatalog.CROUCH:
 			do_skill_action(SkillCommit.build_crouch(
 				actor, scenario.main_weapon_of(actor.unit_id), hediff_registry, session.event_sink()))
@@ -619,18 +621,6 @@ func do_wait() -> void:
 	await host._advance_until_player_turn()
 
 
-## 技能栏的「开火」需要先选定目标（左键点敌人）。
-func try_attack_selected(weapon: WeaponState, cost: ApEconomy.Cost = null) -> void:
-	if selection.mode != SelectionState.Mode.ATTACK_TARGET or selection.target_unit_id < 0:
-		hud.set_hud("先用左键点一个敌人选定目标")
-		return
-	var enemy: UnitState = scenario.unit_by_id(selection.target_unit_id)
-	if enemy == null:
-		hud.set_hud("目标已不在了")
-		return
-	try_attack(enemy, weapon, cost)
-
-
 ## 协助撤退（UI-21）：找相邻 8 格内**倒地的队友**，把人撤走。
 func do_assist_retreat(actor: UnitState) -> void:
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
@@ -667,15 +657,6 @@ func do_assist_retreat(actor: UnitState) -> void:
 	# 血脉相连：救人不耗 AP、不结束回合
 	var rescue_cost: ApEconomy.Cost = ApEconomy.free_action() if actor.has_passive("bloodline") else null
 	do_skill_action(SkillCommit.build_assist_retreat(actor, target, grid, session.event_sink(), rescue_cost))
-
-
-## 该单位手上的近战武器（主/副里找），没有则 null。
-func melee_weapon_of(unit: UnitState) -> WeaponState:
-	for weapon: WeaponState in [
-			scenario.main_weapon_of(unit.unit_id), scenario.side_weapon_of(unit.unit_id)]:
-		if weapon != null and weapon.definition != null and weapon.definition.is_melee():
-			return weapon
-	return null
 
 
 ## 射击靶子（可破坏道具）：靶场教学用。AP 规则与主武器一致（消耗全部剩余 AP、结束回合）；
@@ -722,6 +703,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		return
 	# **连击那一枪是 0 AP**：预览必须按 free_action 算，否则 AP 0 时会被判「AP 不足」，
 	# 连击就永远发不出去（用户 2026-11-24 报：AP 0 有连击，点主武器开火提示 AP 不足）。
+	target_intents.disarm()
 	var is_combo: bool = cost == null and actor.has_combo_shot()
 	var effective_cost: ApEconomy.Cost = cost
 	if effective_cost == null:
@@ -793,6 +775,8 @@ func try_move(cell: Vector2i) -> void:
 		Reject.warn("移动", "行动构造失败（MoveCommit 返回 null）")
 		host._clear_selection()
 		return
+	# 移动即取消瞄准（绿框/三角跟着收；否则会把「走位范围」和「射程」画在一起）
+	target_intents.disarm()
 	# 记录「上一步移动」，供悔棋使用（AP 取移动前的值）
 	var ap_before: int = actor.get_ap()
 	undo.record_move(actor.unit_id, from_cell, cell, ap_before)

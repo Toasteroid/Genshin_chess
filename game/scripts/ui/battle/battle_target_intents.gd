@@ -76,7 +76,7 @@ func update_hover_hit_chance(cell: Vector2i) -> void:
 	if enemy == null or enemy.side == UnitState.Side.PLAYER:
 		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
 		return
-	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if armed_slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
+	var weapon: WeaponState = weapon_of_slot(actor, armed_slot)
 	if weapon == null:
 		board.board_view.set_hit_chance(cell, -1)
 		return
@@ -131,20 +131,88 @@ func clear_weapon_range() -> void:
 		board.board_view.set_hit_chance(BoardInteraction.OUT_OF_BOUNDS, -1)
 
 
-func arm_for_targets(actor: UnitState, slot: String, clicked_unit_id: int,
-		on_aim_armed: Callable) -> void:
-	if selection.selected_unit_id != actor.unit_id or clicked_unit_id != actor.unit_id:
-		Reject.warn("靶场", "还未点选当前单位", "selected=%d clicked=%d actor=%d" % [
-			selection.selected_unit_id, clicked_unit_id, actor.unit_id])
-		hud.set_hud("先点选阿廖莎，再点%s武器开火" % ("副" if slot == "secondary" else "主"))
-		return
+## 槽位 → 技能栏 id（唯一映射；别处不许再写一份，AGENTS §14.1）
+static func skill_id_of_slot(slot: String) -> StringName:
+	match slot:
+		"main":
+			return SkillCatalog.MAIN_FIRE
+		"secondary":
+			return SkillCatalog.SUB_FIRE
+		"melee":
+			return SkillCatalog.MELEE_FIRE
+	return &""
+
+
+static func slot_label(slot: String) -> String:
+	match slot:
+		"secondary":
+			return "副武器"
+		"melee":
+			return "近战"
+	return "主武器"
+
+
+## 该槽位对应的武器（近战槽位取主/副里的那把近战）。
+func weapon_of_slot(actor: UnitState, slot: String) -> WeaponState:
+	if actor == null or scenario == null:
+		return null
+	match slot:
+		"secondary":
+			return scenario.side_weapon_of(actor.unit_id)
+		"melee":
+			for weapon: WeaponState in [
+					scenario.main_weapon_of(actor.unit_id), scenario.side_weapon_of(actor.unit_id)]:
+				if weapon != null and weapon.definition != null and weapon.definition.is_melee():
+					return weapon
+			return null
+	return scenario.main_weapon_of(actor.unit_id)
+
+
+func is_armed() -> bool:
+	return not armed_slot.is_empty()
+
+
+## 开火类技能的唯一入口（toggle）：同槽位再点 = 取消；换槽位 = 换瞄准。
+## 不再要求「先点选单位」—— 回合开始当前单位就是操作对象（用户 2026-12-06 口径）。
+## 返回 true = 现在处于瞄准态。
+func arm_fire(actor: UnitState, slot: String, on_aim_armed: Callable = Callable()) -> bool:
+	if actor == null:
+		Reject.warn("开火", "没有可操作的单位", slot)
+		return false
+	if armed_slot == slot:
+		disarm("已取消%s瞄准" % slot_label(slot))
+		return false
+	var weapon: WeaponState = weapon_of_slot(actor, slot)
+	if weapon == null or weapon.definition == null:
+		Reject.warn("开火", "没有可用武器", "%s slot=%s" % [slot, slot])
+		hud.set_hud("没有%s可用" % slot_label(slot))
+		return false
 	armed_slot = slot
 	clear_target_aim()
-	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) 		if slot == "secondary" else scenario.main_weapon_of(actor.unit_id)
 	show_weapon_range(actor, weapon)
-	hud.set_hud("已进入目标选择：点击靶子开火")
+	hud.set_armed_skill(skill_id_of_slot(slot))
+	hud.set_hud("已选中%s：点敌人瞄准（再点一次按钮取消）" % slot_label(slot))
 	if on_aim_armed.is_valid():
 		on_aim_armed.call(actor.unit_id, slot)
+	return true
+
+
+## 取消瞄准的唯一入口：armed + 绿框 + 绿三角 + 准星一起清（AGENTS §14.1 不变量）。
+func disarm(reason: String = "", notify: bool = true) -> void:
+	armed_slot = ""
+	clear_target_aim()
+	clear_weapon_range()
+	if hud != null:
+		hud.set_armed_skill(&"")
+	if notify and not reason.is_empty() and hud != null:
+		hud.set_hud(reason)
+
+
+## 走位/换人之后绿框要跟着人（armed 还在才刷）。
+func refresh_range(actor: UnitState) -> void:
+	if armed_slot.is_empty() or actor == null:
+		return
+	show_weapon_range(actor, weapon_of_slot(actor, armed_slot))
 
 
 func clear_target_aim() -> void:
@@ -199,9 +267,7 @@ func present_target_shot(cell: Vector2i, secondary: bool = false,
 
 
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
-	armed_slot = ""
-	clear_target_aim()
-	clear_weapon_range()
+	disarm()
 	var events: Array = session.event_sink() if session != null else []
 	# **先合法校验，再播动画**：被全掩体/超程/无弹药/无 LoS 挡住时
 	# 不能先准星、后子弹、最后才告诉我打不出去。

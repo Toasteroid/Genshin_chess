@@ -21,6 +21,16 @@ var missing_task: String = ""
 var entry: SkillCatalog.Entry = null
 var _available: bool = false
 var _unavailable_reason: String = ""
+## 是否处于「已瞄准」状态（开火类技能点过一次）：由 SkillBar.set_armed 唯一写入
+var armed: bool = false
+## 脉冲相位（只在 armed 时推进，给三角做「呼吸」）
+var _pulse: float = 0.0
+
+## 三角的几何尺寸（相对按钮本地坐标）：尖端在按钮内顶部，向下指着图标
+const TRIANGLE_HALF_W: float = 7.5
+const TRIANGLE_HEIGHT: float = 13.0
+## 尖端离按钮上边缘的距离（>0 = 落在图标顶部区域内，形成「指向图标」）
+const TRIANGLE_TIP_INSET: float = 3.0
 
 
 func configure(p_entry: SkillCatalog.Entry) -> void:
@@ -56,6 +66,59 @@ func is_available() -> bool:
 
 func unavailable_reason() -> String:
 	return _unavailable_reason
+
+
+## 已瞄准标记（唯一写入者是 SkillBar.set_armed）：开/关三角 + 脉冲。
+func set_armed(value: bool) -> void:
+	if armed == value:
+		return
+	armed = value
+	_pulse = 0.0
+	set_process(value)
+	queue_redraw()
+
+
+## 倒三角三顶点（本地坐标，顺序：尖端、左底、右底）。测试直接断言「倒着且对准图标中心」。
+func armed_triangle_points() -> PackedVector2Array:
+	var cx: float = size.x * 0.5
+	var tip_y: float = TRIANGLE_TIP_INSET
+	var base_y: float = tip_y - TRIANGLE_HEIGHT
+	return PackedVector2Array([
+		Vector2(cx, tip_y),
+		Vector2(cx - TRIANGLE_HALF_W, base_y),
+		Vector2(cx + TRIANGLE_HALF_W, base_y),
+	])
+
+
+## 每帧推进脉冲（只在 armed 时跑，别让整排按钮常驻重绘）。
+func _process(delta: float) -> void:
+	if not armed:
+		return
+	_pulse = fmod(_pulse + delta, 1.0)
+	queue_redraw()
+
+
+## 画在按钮**之上**：三层绿（外发光 / 中层 / 实心），alpha 随脉冲呼吸。
+func _draw() -> void:
+	if not armed:
+		return
+	var points: PackedVector2Array = armed_triangle_points()
+	var cx: float = size.x * 0.5
+	var breathe: float = 0.55 + 0.45 * absf(sin(_pulse * TAU))
+	# 外发光：以尖端为锚点放大
+	var glow: PackedVector2Array = PackedVector2Array([
+		points[0],
+		Vector2(cx - TRIANGLE_HALF_W * 1.9, points[1].y - 3.0),
+		Vector2(cx + TRIANGLE_HALF_W * 1.9, points[1].y - 3.0),
+	])
+	draw_colored_polygon(glow, Color(0.35, 1.0, 0.45, 0.16 * breathe))
+	var mid: PackedVector2Array = PackedVector2Array([
+		points[0],
+		Vector2(cx - TRIANGLE_HALF_W * 1.35, points[1].y - 1.0),
+		Vector2(cx + TRIANGLE_HALF_W * 1.35, points[1].y - 1.0),
+	])
+	draw_colored_polygon(mid, Color(0.45, 1.0, 0.55, 0.38 * breathe))
+	draw_colored_polygon(points, Color(0.62, 1.0, 0.70, 0.75 + 0.25 * breathe))
 
 
 ## 点击**一定**发出去：能不能用由 intents 用实时状态判定（单一判定者，A-45）。

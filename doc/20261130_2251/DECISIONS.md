@@ -1264,3 +1264,35 @@ CG 段（纯 `set_background + say/narrate`）保持静音。
 3. `walk` 无路径时：警告 + 直接落位，不允许「逻辑到位、视图滞留」。
 4. **玩家点走不到的格子必须解释**（`_explain_blocked_cell`）：超出移动范围 / 闭门挡住 / 被围死，
    三种都写 HUD + `Reject.warn`（§11）。
+
+
+## 七十一、2026-12-06 技能栏点按语义：无需点选 + 开火 toggle + 绿三角
+
+用户口径：「操控当前单位时（无需单独点选单位），点按任意技能即可直接施放。开火类技能点第一次显示绿框 +
+技能上出现一个发光的倒三角（尖端指向图标）；再次点按取消，三角消失。」
+
+**旧行为的三处不一致**：
+1. `arm_for_targets` 用 `_clicked_unit_id` 当门禁：回合开始后必须先在棋盘上点一次自己，否则开火按钮只给一句
+   「先点选阿廖沙」——而这一句是**文案写死的**（借用了角色名）；
+2. 开火按钮没有「再点一次取消」的路径（第二次点击只是重复 armed）；
+3. 近战走的是另一条 `try_attack_selected`（要求先锁敌），与主/副武器完全不同，也没有任何瞄准标记。
+
+**新契约（本次落地）**：
+1. **开火槽位只有一个入口**：`BattleTargetIntents.arm_fire(actor, slot)`（slot ∈ main/secondary/melee）。
+   同槽位再点 = `disarm()`；换槽位 = 换瞄准。**不再要求先点选单位**（回合开始当前单位就是操作对象）。
+2. `disarm()` 是唯一取消入口：清 `armed_slot` + 棋盘绿框 + 技能按钮绿三角 + 准星，四者同生同灭（§14.1 不变量）。
+3. 槽位 → 技能栏 id 的映射只写一处：`BattleTargetIntents.skill_id_of_slot()`；按钮不认识战斗规则，
+   只由 `SkillBar.set_armed(id)` 做标记（rebuild 后自动恢复）。
+4. **绿三角**画在 `SkillSlot._draw()`：倒三角（尖端朝下指着图标中心）+ 三层绿色（外发光/中层/实心）+ 脉冲呼吸；
+   几何由 `armed_triangle_points()` 暴露给测试断言（倒置、对准图标中心）。
+5. 近战并入同一套：点近战 = `arm_fire(actor, "melee")`，点敌人 = 用近战武器开火（预览也用近战）。
+6. 清理：删掉 `_clicked_unit_id`、`try_attack_selected()`、`melee_weapon_of()`（无调用者的死入口）。
+
+**生命周期（谁负责清空）**：换人（`reset_clicked_actor`）、结束回合、开火（`try_attack` / `try_target_shot`）、
+走位（`try_move`）、战斗结束（`_reject_battle_over`）、演出输入锁 —— 全部走 `disarm()`。
+
+**视觉验收**（真机截图，非推演）：3475×1955 窗口下把技能栏放大 4 倍截取主武器按钮 ——
+绿色倒三角带发光外圈，尖端正对枪械图标中心，图标未遮挡。
+
+**断言**：新增 `test_skill_aim_toggle`（19 项，真实入口），旧代码 7 红；
+`test_story_tutorial_flow` 的旧契约（「未点阿廖沙时按主武器不放行」）按新口径翻转为「无需点选也能瞄准」（36 项）。

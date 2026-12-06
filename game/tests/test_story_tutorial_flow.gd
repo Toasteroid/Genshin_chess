@@ -38,14 +38,26 @@ func _run() -> void:
 	_check("先要求点阿廖莎并按主武器开火（%s）" % scene.story_view.objective_text(),
 		scene.story_view.objective_text().contains("主武器开火"))
 
-	# ① 先点开火按钮（未点阿廖莎）必须不放行；点阿廖莎后再按才进入目标选择
+	# ① 用户 2026-12-06 新口径：操控当前单位时**无需先点选**，按主武器即进入瞄准；
+	#    再按一次取消，第三次按重新进入（后续剧情步骤仍需要绿色射程与开火）。
 	scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
 	await _frames(4)
-	_check("未点阿廖莎时按主武器不放行", not scene.story_adapter.aim_armed(1, "main"))
-	await _select_alyosha(scene)
+	_check("未点选单位也能进入主武器瞄准", scene.story_adapter.aim_armed(1, "main"))
+	_check("瞄准态 = main（%s）" % str(scene.intents.target_intents.armed_slot),
+		scene.intents.target_intents.armed_slot == "main")
+	_check("主武器按钮带已瞄准标记",
+		scene.hud.skill_bar.slot_of(SkillCatalog.MAIN_FIRE) != null \
+			and scene.hud.skill_bar.slot_of(SkillCatalog.MAIN_FIRE).armed)
+	scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
+	await _frames(3)
+	_check("再按一次取消瞄准（%s）" % str(scene.intents.target_intents.armed_slot),
+		scene.intents.target_intents.armed_slot == "")
+	_check("取消后绿三角消失",
+		not scene.hud.skill_bar.slot_of(SkillCatalog.MAIN_FIRE).armed)
 	scene.intents.on_skill_pressed(SkillCatalog.MAIN_FIRE)
 	await _frames(4)
-	_check("点阿廖莎后按主武器进入目标选择", scene.story_adapter.aim_armed(1, "main"))
+	_check("第三次按重新进入瞄准（%s）" % str(scene.intents.target_intents.armed_slot),
+		scene.intents.target_intents.armed_slot == "main")
 	_check("主武器目标选择时显示绿色射程虚线", scene.board_view.has_weapon_range())
 	_check("主武器立绘切到狙击枪", str(scene.scenario.unit_by_id(1).pawn_layers().get("weapon", "")).contains("sniper"))
 	await _drain_dialogue(scene, 60)

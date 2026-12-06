@@ -13,6 +13,8 @@ const SEPARATION: int = 6
 var _slots: Dictionary = {}   # StringName -> SkillSlot
 ## 当前这一排里「由装备授予」的技能 id（顺序稳定，用来判断要不要重建）
 var _granted_ids: Array[StringName] = []
+## 当前「已瞄准」的技能 id（空 = 没有）。唯一写入者是 set_armed；rebuild 后必须恢复。
+var _armed_id: StringName = &""
 
 
 func _ready() -> void:
@@ -48,6 +50,8 @@ func build(granted: Array[SkillCatalog.Entry] = []) -> void:
 	for child: Node in get_children():
 		if not (child is SkillSlot) and not child.is_queued_for_deletion():
 			move_child(child, -1)
+	# 重建会丢掉「已瞄准」标记：按记住的 id 立刻恢复
+	_apply_armed()
 
 
 ## 按「当前行动单位 + 它的武器 + 它被授予的技能」刷新整排按钮。
@@ -71,6 +75,24 @@ func refresh(
 		var state: Dictionary = SkillCatalog.availability_of(
 			slot.entry, unit, main_weapon, side_weapon, allies, door_adjacent, door_open)
 		slot.set_availability(state["visible"], state["enabled"], state["reason"])
+
+
+## 设置「已瞄准」的技能（同一时刻最多一个）。空 id = 全部取消。
+## 唯一写入者：BattleHud.set_armed_skill → 这里；技能栏自己不再判规则。
+func set_armed(id: StringName) -> void:
+	_armed_id = id
+	_apply_armed()
+
+
+## 当前已瞄准的技能 id（测试/诊断用）。
+func armed_id() -> StringName:
+	return _armed_id
+
+
+func _apply_armed() -> void:
+	for id: StringName in _slots:
+		var slot: SkillSlot = _slots[id]
+		slot.set_armed(id == _armed_id)
 
 
 func slot_of(id: StringName) -> SkillSlot:
