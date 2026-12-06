@@ -94,6 +94,16 @@ func _test_current(bar: TurnOrderBar, session: BattleSession) -> void:
 			others_current += 1
 	_check("只有第一个是高亮状态", others_current == 0)
 	_check("UID 文本是 u<id>", bar.uid_text(11) == "u11")
+	# 头像必须按「头部裁剪」画：整张图压进小框会把脸横向压扁（用户 2026-12-06 截图）
+	var avatar_tex: Texture2D = bar.avatar_texture(11)
+	if avatar_tex != null:
+		var src: Rect2 = bar.portrait_src_rect(avatar_tex)
+		var full: Rect2 = Rect2(Vector2.ZERO, avatar_tex.get_size())
+		_check("头像源矩形是裁剪而不是整张图（%s vs %s）" % [str(src.size), str(full.size)],
+			src.size != full.size and src.size.y <= full.size.y and src.size.x <= full.size.x)
+		_check("头像源矩形是横条（%s）" % str(src.size), src.size.x >= src.size.y)
+	else:
+		_check("有头像素材可用于断言", false)
 
 
 ## wait() = 星铁的「推迟行动」：该单位应跑到轴末。

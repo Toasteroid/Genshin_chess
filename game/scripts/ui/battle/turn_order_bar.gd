@@ -70,6 +70,11 @@ func entry_count() -> int:
 	return entries().size()
 
 
+## 头像绘制用的源矩形（测试用：必须是「头部裁剪」而不是整张图，否则脸会被压扁）
+func portrait_src_rect(texture: Texture2D) -> Rect2:
+	return head_crop(texture)
+
+
 ## 某个条目应该用的边框色（测试用：验证阵营区分）。
 func border_color_for(unit_id: int) -> Color:
 	return ALLY_BORDER if _side_of(unit_id) == UnitState.Side.PLAYER else ENEMY_BORDER
@@ -146,7 +151,10 @@ func _draw_entry(font: Font, rect: Rect2, entry: Dictionary, is_current: bool) -
 	# 头像：只画头部那一块（长方形）
 	var texture: Texture2D = avatar_texture(unit_id)
 	if texture != null:
-		draw_texture_rect(texture, rect.grow(-1.0), false, Color(1, 1, 1, dim))
+		# 必须用 region 版本按「头部那一块」裁剪；draw_texture_rect 会把整张立绘压进小框，
+		# 脸就被横向压扁了（用户 2026-12-06 截图报障）
+		draw_texture_rect_region(texture, rect.grow(-1.0), portrait_src_rect(texture),
+			Color(1.0, 1.0, 1.0, dim))
 	# 边框：我方蓝 / 敌方暗红；当前行动者为金色
 	var border: Color = CURRENT_BORDER if is_current else border_color_for(unit_id)
 	border.a *= dim
