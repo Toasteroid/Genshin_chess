@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "volumes": {
+    "shared": "94a4d93c5c6c69a58c19880f5d011c7ff0f2e6e247786f23a4cf62ce9433dbf7",
+    "vol1": "abe76e2461f89fbc0b5221947dfe212d0cc7d88b609c08964b2dbc0220beb9d2"
+  }
+}
