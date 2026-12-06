@@ -669,7 +669,7 @@
   本回合不行动的敌人不画（不谎报"待机"）。
 - 新套件 `test_enemy_intent_icon.gd`（39 项）；`test_ai_eval_perf` / `test_selection_marker_layer` 跟随调整；
   `scenes/tests/hp_bar_demo.tscn` 现在同时预览四个图标（加相机与放大），真机截图确认位置/比例/对比度。
-- 全量：SUITES=184 / TOTAL=6539 / FAILSUITES=0 / WALL≈84s / SMOKE_EXIT=0。
+- 全量：SUITES=184 / TOTAL=6550 / FAILSUITES=0 / WALL≈84s / SMOKE_EXIT=0。
 
 
 ## 2026-12-06（第八轮）意图图标：透明底+边缘阴影 / 不在轴上的敌人给预判
@@ -677,5 +677,15 @@
 - 图标去掉半透明黑底，改成**完全透明底 + 边缘一圈 `1px 暗色阴影**（8 方向偏移绘制，纯函数可断言）。
 - **本轮不在行动轴上的敌人（波次刚刷出来）按「下一轮首次行动」预判图标**：临时满 AP 算一次再立刻还原。
 - 每 0.5 秒只补缺的图标（新刷的敌人不用等下一轮）；行动完（AP=0）的敌人不会被补回来。
-- `test_enemy_intent_icon.gd` 39 -> **45 项**；全量：SUITES=184 / TOTAL=6539 / FAILSUITES=0 / WALL≈86s。
+- `test_enemy_intent_icon.gd` 39 -> **45 项**；全量：SUITES=184 / TOTAL=6550 / FAILSUITES=0 / WALL≈86s。
 - 视觉：`hp_bar_demo` 换成草地色底 + 相机，截图确认「白字 + 暗边」在亮背景上清晰、无黑方块。
+
+
+## 2026-12-06（第九轮）右侧信息栏只挡「自己画到的地方」
+
+- 修：黄线（可移动范围）里的格子点不进去、悬停白框进不去 —— 真因是右侧 InfoPanel 宿主与
+  内部满屏滚动容器都是 STOP，卡片下方的透明区域照样吞鼠标。
+- 透明宿主改 IGNORE；滚动区贴内容高度（`_fit_scroll_to_content`）；滚轮守卫改用
+  `BattleInfoPanel.content_global_rect()`。
+- 新增 `test_ui_panel_click_through.gd`（11 项，真实控件树命中测试）；`test_ui_scroll_guard` 同步改口径。
+- 全量：SUITES=185 / TOTAL=6550 / FAILSUITES=0 / WALL≈94s / SMOKE_EXIT=0。

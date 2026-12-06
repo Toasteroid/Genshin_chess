@@ -193,3 +193,18 @@
 - **处置**：用户决定把整套意图线删掉，改成血条上的一个图标（只表示「下一手」，不画路线）。
   见 `DECISIONS.md` 第五十七条。不要再往意图里加「逐 AP 预览 / 剪断 / 红段」这类玩法。
 - **守卫**：`tests/test_enemy_intent_icon.gd`（39 项）—— 图标只回答下一手，且 == 执行器同一状态下的决策。
+
+
+### R-「黄线内的格子点不进去 / 悬停白框进不去」（2026-12-06 用户报障）
+
+- **现象**：可移动范围（黄线）包住的格子里，有几格鼠标点不动、悬停白框也进不去；位置恰好是右侧信息栏
+  展开时覆盖的那条竖带。
+- **根因**：`BattleHUD/InfoPanel` 宿主 Panel（560×整高）与 `BattleInfoPanel` 内的满屏
+  MarginContainer / ScrollContainer 都是 `MOUSE_FILTER_STOP` —— 卡片只占顶上 `293px，
+  下面 1200+px 的透明区域照样吞掉鼠标（`_unhandled_input` 收不到 → 既不能点也不能更新悬停）。
+  滚轮守卫也用宿主整条矩形。
+- **修法**：透明宿主全部改成 `IGNORE`；只让滚动区接输入，并**贴到内容高度**（`_fit_scroll_to_content`）；
+  滚轮守卫改用 `BattleInfoPanel.content_global_rect()`。
+- **守卫**：`tests/test_ui_panel_click_through.gd`（11 项真实控件树命中测试）+ `test_ui_scroll_guard`（8 项）。
+- **教训**：任何「满屏透明容器 + STOP」都会在它透明的地方偷走棋盘点击 —— 新面板必须
+  「只挡自己画到的地方」。

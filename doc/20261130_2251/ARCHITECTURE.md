@@ -136,6 +136,14 @@ BattleAction（事件/行动栈）
 - **暂停菜单**：`BattleScene` 的 `PauseLayer`（CanvasLayer 60）承载 `PauseMenu` 与 `SaveSlotPicker`；
   打开时 `get_tree().paused = true`，两者 `process_mode = ALWAYS`；ESC 在唯一输入路由最前面处理。
 
+## 7.0 HUD 面板不得偷走棋盘点击（2026-12-06）
+
+- 右侧 INFO（`BattleHUD/InfoPanel`）与左下技能面板是**浮层**：透明宿主一律 `MOUSE_FILTER_IGNORE`，
+  只有「实际画出来的内容」接输入。
+- `BattleInfoPanel` 的滚动区按内容高度贴顶（`_fit_scroll_to_content`），
+  `content_global_rect()` 是滚轮/命中判定的**唯一**矩形口径；不要再用宿主 Panel 的整条竖带。
+- 守卫：`test_ui_panel_click_through`（卡片上挡、卡片下不挡）与 `test_ui_scroll_guard`。
+
 ## 7.1 存档管理（2026-12-06）
 
 - **搜索/排序口径唯一**：`systems/save/save_search.gd`（纯函数，吃 `SaveStore.list_slots()` 的摘要数组）；

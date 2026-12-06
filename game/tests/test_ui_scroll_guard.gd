@@ -32,8 +32,11 @@ func _run() -> void:
 	await _frames(2)
 	_check("信息栏已展开", hud.info_panel_host != null and hud.info_panel_host.visible)
 
-	var panel_rect: Rect2 = hud.info_panel_host.get_global_rect()
-	var in_panel: Vector2 = panel_rect.position + panel_rect.size * 0.5
+	# 2026-12-06：面板只占「内容的实际矩形」，不再铺满整条右侧竖带（见 test_ui_panel_click_through）
+	var panel_rect: Rect2 = hud.info_panel.content_global_rect() \
+		if hud.info_panel != null and hud.info_panel.has_method("content_global_rect") \
+		else hud.info_panel_host.get_global_rect()
+	var in_panel: Vector2 = panel_rect.get_center()
 	var on_board: Vector2 = Vector2(320.0, 320.0)
 	_check("面板中心被判定为可滚面板（%s）" % str(in_panel), hud.is_point_over_scroll_panel(in_panel))
 	_check("地图区域的点不算面板（%s）" % str(on_board), not hud.is_point_over_scroll_panel(on_board))

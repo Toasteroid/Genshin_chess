@@ -279,10 +279,13 @@ func _build_info_panel() -> void:
 	info_style.border_color = Color(0.20, 0.30, 0.40, 0.8)
 	info_style.set_border_width_all(1)
 	panel.add_theme_stylebox_override("panel", info_style)
+	# 透明宿主：自己不吃点击（只由内容区 / 卡片接），否则整条右侧竖带都点不进去
 	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	if selection != null:
 		info_panel.set_battle_info(["模式：%s" % selection.mode_name()])
 	panel.add_child(info_panel)
+	# 宿主 Panel 只是一块透明底：不吃点击（用户 2026-12-06：菜单没展开的地方不该挡棋盘）
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info_panel_host = panel
 	# 大地图正式副本 5.2：默认隐藏，右侧贴边一个 INFO 三角按钮切换
 	panel.visible = false
@@ -294,10 +297,17 @@ func _build_info_panel() -> void:
 ## 该屏幕坐标是否落在「可滚动 HUD 面板」上：信息栏（右侧 INFO）与左下技能面板。
 ## 滚轮落在这些面板里时归面板自己滚动，不能再同时缩放地图（用户 2026-12-06 报障）。
 func is_point_over_scroll_panel(screen_pos: Vector2) -> bool:
-	for panel: Control in [info_panel_host, character_skill_panel]:
-		if panel == null or not panel.is_inside_tree() or not panel.is_visible_in_tree():
-			continue
-		if panel.get_global_rect().has_point(screen_pos):
+	# 信息栏：只认**内容的实际矩形**（用户 2026-12-06：整条竖带一刀切会把下面的格子锁死）
+	if info_panel != null and info_panel_host != null \
+			and info_panel_host.is_inside_tree() and info_panel_host.is_visible_in_tree():
+		var content: Rect2 = info_panel.content_global_rect() \
+			if info_panel.has_method("content_global_rect") else info_panel.get_global_rect()
+		if content.has_point(screen_pos):
+			return true
+	# 左下技能面板：宿主只有展开时才可见（所以直接用它的矩形）
+	if character_skill_panel != null and character_skill_host != null \
+			and character_skill_host.is_inside_tree() and character_skill_host.is_visible_in_tree():
+		if character_skill_panel.get_global_rect().has_point(screen_pos):
 			return true
 	return false
 

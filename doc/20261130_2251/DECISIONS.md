@@ -997,3 +997,29 @@ test_ui_intent_overlay / test_ai_intent`；`test_ai_eval_perf` 的预览计时�
 
 守卫：`test_enemy_intent_icon.gd` 从 39 项扩到 **45 项**：8 个 `1px 阴影偏移、第 1 轮预判（缺一不可 / == 满 AP 首手 /
 不全是待机 / 不改真实 AP）、清掉后 0.5s 内补全、行动完不被补回。
+
+
+## 五十九、2026-12-06 右侧信息栏「只挡自己画到的地方」（用户报障：黄线内格子点不进去）
+
+**现象**：可移动范围（黄线）里有几格点不动、悬停白框也进不去。用户定位：这些格子正好在侧边栏
+（右侧 INFO）按下时那块区域里；侧边栏展开时挡住下面格子是之前明确要求的，但**不该一刀切**——
+没画东西的地方必须能点。
+
+**根因**（headless 命中测试证实）：
+- `BattleHUD/InfoPanel` 宿主 Panel：560 × 1582 的整条竖带，默认 `mouse_filter = STOP`；
+- `BattleInfoPanel` 内部原来是**满屏 MarginContainer + 满屏 ScrollContainer**，两者都是 STOP；
+- 于是卡片只占顶上 `293px，下面 1200+px 的透明区域照样吞掉鼠标（点击与鼠标移动都收不到 →
+  悬停白框自然进不去）。滚轮守卫也用宿主整条矩形 → 空白处滚轮也不缩放地图。
+
+**改法**（用户口径：动态计算侧边栏实际占的地方）：
+1. 透明宿主一律 `MOUSE_FILTER_IGNORE`（`InfoPanel` Panel、`BattleInfoPanel` 根、`InfoFrame`）；
+2. 只让**滚动区**接输入，并且把滚动区**贴到内容高度**：`_frame`（普通 Control，不用容器）
+   + `_scroll.position/size` 每帧按 `_root.get_combined_minimum_size()` 计算
+   （宽 = 面板宽 - 左 10 - 右 90 给 INFO 按钮；高 = min(内容高度 + 20, 可用高度)）；
+3. 滚轮守卫 `is_point_over_scroll_panel()` 改用 `BattleInfoPanel.content_global_rect()`
+   （= 滚动区矩形），不再用宿主矩形；左下技能面板仍按「展开才可见的宿主矩形」判断。
+
+**结果**：卡片仍然照常拦点击（面板本身可用），卡片下方 0 个 STOP 控件；内容区 293px / 宿主 1582px。
+**守卫**：新增 `tests/test_ui_panel_click_through.gd`（11 项，真实控件树命中测试：
+卡片上有 STOP / 卡片下无 STOP / 内容区高度贴内容 / 宿主 IGNORE / 滚轮归属按内容矩形）；
+`test_ui_scroll_guard` 改成用内容矩形取中心点。

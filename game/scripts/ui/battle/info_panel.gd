@@ -254,6 +254,8 @@ const CARD_BG: Color = Color(0.11, 0.15, 0.20)
 const CARD_BORDER: Color = Color(0.18, 0.24, 0.31)
 
 var _root: VBoxContainer = null
+var _scroll: ScrollContainer = null
+var _frame: Control = null
 var _last_formula: String = ""
 
 
@@ -271,28 +273,59 @@ func _refresh_ui() -> void:
 	_build_unit_card(_current, false)
 	_build_unit_card(_target, true)
 	_build_preview_card()
+	_fit_scroll_to_content()
+	# 卡片刚重建，最小尺寸要到本帧末尾才稳定 —— 再贴一次
+	_fit_scroll_to_content.call_deferred()
 
 
+## 说明（用户 2026-12-06 报障）：以前这里用满屏 MarginContainer + 满屏 ScrollContainer，
+## 结果「右侧整条竖带」都是 STOP，卡片下方的棋盘格点不进去、悬停白框也进不去。
+## 现在改成：容器全部 IGNORE，只有**滚动区**（= 内容实际高度）是 STOP —— 点哪儿挡哪儿。
 func _ensure_root() -> void:
 	if _root != null:
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 10)
-	# 右侧让出 INFO 贴边按钮，避免表格“持续时间”列被按钮盖住。
-	margin.add_theme_constant_override("margin_right", 90)
-	add_child(margin)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(scroll)
+	# 透明根：不吃点击（内容由滚动区与卡片自己接）
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame = Control.new()
+	_frame.name = "InfoFrame"
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
+	_scroll = ScrollContainer.new()
+	_scroll.name = "InfoScroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	_frame.add_child(_scroll)
 	_root = VBoxContainer.new()
 	_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# ScrollContainer 的子节点按最小宽度收缩；Hediff 三列表格需要稳定展开宽度。
 	_root.custom_minimum_size = Vector2(430, 0)
 	_root.add_theme_constant_override("separation", 8)
-	scroll.add_child(_root)
+	_scroll.add_child(_root)
+	resized.connect(_fit_scroll_to_content)
+	_fit_scroll_to_content()
+
+
+## 滚动区贴住内容：宽 = 面板宽 - 左右留白（右侧让出 INFO 按钮），高 = 内容高度（不超过可用高度）。
+func _fit_scroll_to_content() -> void:
+	if _scroll == null or _frame == null or _root == null:
+		return
+	var frame_size: Vector2 = _frame.size
+	if frame_size.x <= 0.0:
+		frame_size = size
+	var inner_width: float = maxf(200.0, frame_size.x - 10.0 - 90.0)
+	var needed: float = _root.get_combined_minimum_size().y + 20.0
+	var available: float = maxf(80.0, frame_size.y - 20.0)
+	_scroll.position = Vector2(10.0, 10.0)
+	_scroll.size = Vector2(inner_width, minf(maxf(needed, 80.0), available))
+
+
+## 内容的**实际**矩形（滚轮守卫 / 测试用）：只有这块地方算「压在面板上」。
+func content_global_rect() -> Rect2:
+	if _scroll != null and is_instance_valid(_scroll):
+		return _scroll.get_global_rect()
+	return get_global_rect()
 
 
 func _card(border: Color) -> PanelContainer:
