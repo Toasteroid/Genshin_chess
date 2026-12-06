@@ -17,6 +17,7 @@ extends Node
 const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
+const SaveSearchClass = preload("res://scripts/systems/save/save_search.gd")
 
 ## 轮自动存档的最小间隔（秒）。太快会每帧拼快照，太慢丢进度。
 const AUTOSAVE_SECONDS: float = 6.0
@@ -184,6 +185,44 @@ func mark_cleared(level_id: String, unlocks: Array = []) -> Dictionary:
 		data.battle = {}
 	save_now()
 	return result
+
+
+## 列出所有槽位摘要（存档页/搜索共用；坏档由 store 跳过并 push_warning）。
+func list_slots() -> Array[Dictionary]:
+	ensure()
+	return store.list_slots()
+
+
+## 搜索 / 排序槽位摘要（主页「继续游戏」页用）。
+## 口径只有一份：SaveSearch（页面直接注入 store 时也用同一个类）。
+func search_slots(query: String, sort_by: String = "time") -> Array[Dictionary]:
+	return SaveSearchClass.apply(list_slots(), query, sort_by)
+
+
+## 改名（只改自定义名，不动保存时间/快照）。失败 push_error 并返回错误。
+func rename_slot(p_slot: int, new_name: String) -> Dictionary:
+	ensure()
+	var result: Dictionary = store.rename_slot(p_slot, new_name)
+	if not bool(result.get("ok", false)):
+		last_error = str(result.get("reason", ""))
+		return result
+	# 改的正好是当前槽位：同步内存里的名字，避免下次 save_now 用旧名字覆盖回去
+	if data != null and p_slot == slot:
+		data.name = new_name.strip_edges()
+	return result
+
+
+## 删除一个槽位。删掉的若正是当前槽位，就按空档重置（不能留旧内存数据继续写回去）。
+func delete_slot(p_slot: int) -> Dictionary:
+	ensure()
+	if not store.delete_slot(p_slot):
+		last_error = store.last_error()
+		return {"ok": false, "reason": last_error}
+	if p_slot == slot:
+		data = SaveDataClass.new()
+		data.slot = slot
+		_last_autosave_ms = 0
+	return {"ok": true, "reason": ""}
 
 
 ## 最近一次保存的槽位（按 updated_at 排序，0 = 没有任何存档）。

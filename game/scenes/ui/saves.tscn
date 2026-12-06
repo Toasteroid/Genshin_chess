@@ -42,6 +42,43 @@ unique_name_in_owner = true
 layout_mode = 2
 columns = 5
 
+[node name="SearchRow" type="HBoxContainer" parent="Center/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SearchEdit" type="LineEdit" parent="Center/Column/SearchRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 40)
+layout_mode = 2
+placeholder_text = "按存档名 / 保存时间（2026-12-06）搜索"
+
+[node name="SortOption" type="OptionButton" parent="Center/Column/SearchRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+
+[node name="ResultTitle" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "搜索结果：0 个"
+horizontal_alignment = 1
+
+[node name="ResultScroll" type="ScrollContainer" parent="Center/Column"]
+custom_minimum_size = Vector2(1000, 200)
+layout_mode = 2
+
+[node name="ResultList" type="VBoxContainer" parent="Center/Column/ResultScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Status" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+
 [node name="BackButton" type="Button" parent="Center/Column" unique_id=1740514872]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 44)

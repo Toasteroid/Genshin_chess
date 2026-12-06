@@ -25,12 +25,14 @@ func last_error() -> String:
 
 
 ## 写入一个槽位；失败返回 {ok: false, reason}，并且 push_error（不静默）。
-func save(data) -> Dictionary:
+## p_touch_time=false：改名这类操作不该刷新「保存时间」（否则时间排序会跳，玩家找不到自己的档）。
+func save(data, p_touch_time: bool = true) -> Dictionary:
 	if data == null:
 		return _fail("存档对象为空")
 	if data.level_id.is_empty():
 		return _fail("关卡 id 为空，拒绝写入")
-	data.updated_at = Time.get_datetime_string_from_system()
+	if p_touch_time:
+		data.updated_at = Time.get_datetime_string_from_system()
 	var absolute_dir: String = ProjectSettings.globalize_path(dir)
 	var mk: Error = DirAccess.make_dir_recursive_absolute(absolute_dir)
 	if mk != OK and mk != ERR_ALREADY_EXISTS:
@@ -114,9 +116,21 @@ func list_slots() -> Array[Dictionary]:
 	return out
 
 
+## 改名：只动 name 字段，保留关卡/快照/保存时间。失败返回 {ok, reason} 并 push_error。
+func rename_slot(slot: int, new_name: String) -> Dictionary:
+	var data = load_slot(slot)
+	if data == null:
+		var reason: String = "槽位 %d 读不出来，无法改名：%s" % [slot, _last_error]
+		push_error("SaveStore: " + reason)
+		return {"ok": false, "reason": reason}
+	data.name = new_name.strip_edges()
+	return save(data, false)
+
+
 func delete_slot(slot: int) -> bool:
 	if not FileAccess.file_exists(path_of(slot)):
 		_last_error = "槽位 %d 不存在" % slot
+		push_warning("SaveStore: " + _last_error)
 		return false
 	var err: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(path_of(slot)))
 	if err != OK:
