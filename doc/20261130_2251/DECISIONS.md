@@ -773,3 +773,8 @@ ESC 菜单新增「读取存档」可回到存档页。
 守卫：`test_codex_page` 增「所有条目技能都已展开」「每个条目都能填出详情」（26 项）。
 
 全量：SUITES=184 / TOTAL=6494 / FAILSUITES=0 / WALL≈39s。
+
+## 四十九、2026-12-06 读档界面补齐
+
+读档不走回合事件，所以界面必须由 `_refresh_hud_for_restored_state()` 主动刷一次；
+进战场时解除遗留的 `paused`（从 ESC 菜单跳存档页会留下）。守卫：`test_save_ui_restore`（22 项）。

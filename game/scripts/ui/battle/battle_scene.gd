@@ -514,6 +514,13 @@ func _ready() -> void:
 		story_host.port.wave_force_clear_requested.connect(_on_story_wave_force_clear)
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
+	# 读档是从暂停菜单跳过来的（ESC -> 读取存档）：树还停着的话，推进链整条冻住，
+	# 界面就只剩「半边」—— 用户 2026-12-06 报障：头像/行动轴/大量内容全没了。
+	if get_tree().paused:
+		get_tree().paused = false
+		print("[Innertest] 读档进入战场：已解除遗留暂停")
+	if not retry_data.is_empty():
+		_refresh_hud_for_restored_state()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
 	print("[Innertest] 棋盘 %d×%d" % [grid.get_grid_size().x, grid.get_grid_size().y])
 
@@ -1392,6 +1399,33 @@ func _refresh_info_panel() -> void: hud.refresh_info_panel()
 
 
 func _refresh_top_bar(actor: UnitState, slot: String = "main") -> void: hud.refresh_top_bar(actor, slot)
+
+
+## 读档后的界面补齐：状态是**直接回填**的，没有任何 TURN_START / ROUND_START 事件会来刷 HUD。
+## 用户 2026-12-06：从存档读取后发现头像没了、行动轴没了、大量内容缺失。
+func _refresh_hud_for_restored_state() -> void:
+	if hud == null or session == null or scenario == null:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER or actor.is_gone():
+		# 存档可能停在敌方回合/剧本中：顶部信息栏与技能栏按**我方第一个可用单位**补齐，
+		# 否则头像位（按单位配置取）和技能栏都会是空的
+		actor = null
+		for unit: UnitState in scenario.units:
+			if unit.side == UnitState.Side.PLAYER and not unit.is_dead() and not unit.is_gone():
+				actor = unit
+				break
+	_refresh_turn_order_bar()
+	_refresh_top_bar(actor)
+	if actor != null:
+		_refresh_skill_bar(actor)
+		selection.pick_unit(actor)
+		_recompute_move_range(actor)
+		_focus_camera_on_turn(actor)
+	_refresh_info_panel()
+	_refresh_wave_hud()
+	_refresh_undo_button()
+	hud.set_hud("读档：ROUND %d，轮到 u%d" % [session.round_number(), actor.unit_id if actor != null else -1])
 
 
 ## 进入战斗流程：由 BattlePresenter.begin_player_turn 调用（第一个我方回合）。
