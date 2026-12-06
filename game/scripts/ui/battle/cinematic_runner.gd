@@ -91,7 +91,7 @@ func _run_step(step: Dictionary) -> bool:
 				_port.set_input_lock(bool(step.get("on", true)))
 			return true
 		"carry":
-			return _do_carry(step)
+			return await _do_carry(step)
 		"cast":
 			return await _do_cast(step)
 		"region":
@@ -160,6 +160,13 @@ func _do_carry(step: Dictionary) -> bool:
 		carrier.carry(carried)
 	else:
 		carrier.release_carried()
+		# 放下后必须**立刻归位**到他真实的格子：被抱期间视图贴在武器锚点上（不等于任何格心），
+		# 释放后如果没人同步，他会一直留在原地 —— 抱人者继续走开，看上去就是
+		# 「阿廖莎回到了原本的位置、不在帕拉萨提旁边」（用户 2026-12-06 报障）。
+		if _sync_views.is_valid():
+			await _sync_views.call()
+		elif _grid != null and _grid.has_unit(carried_id) and carried != null:
+			carried.snap_to(BoardInteraction.cell_center(_grid.get_cell_of(carried_id)))
 	return true
 
 

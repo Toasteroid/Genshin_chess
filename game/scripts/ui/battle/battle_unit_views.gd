@@ -70,6 +70,10 @@ func sync_positions() -> void:
 		var view: UnitView = views[unit_id]
 		if view == null or not is_instance_valid(view) or not grid.has_unit(unit_id):
 			continue
+		# 被抱着的单位：位置归抱人者（每帧贴在武器锚点上），同步绝不能碰他 ——
+		# 否则会把被抱者拖向自己的格子（用户 2026-12-06 报：放下后回到原本的位置）。
+		if view.is_carried():
+			continue
 		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 		var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
 		var path: Array[Vector2i] = unit.peek_move_path() if unit != null else []
@@ -99,7 +103,7 @@ func sync_positions() -> void:
 ## 走位动画播完才继续推进 —— 否则会出现「准星先出现在目标格、小人还在原地、然后瞬移并扣血」。
 func move_view(unit_id: int) -> void:
 	var view: UnitView = views.get(unit_id, null)
-	if view == null:
+	if view == null or view.is_carried():
 		return
 	var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null

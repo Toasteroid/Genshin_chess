@@ -290,12 +290,16 @@ func carry(target: UnitView) -> void:
 		return
 	_carry_target = target
 	target._carried_by = self
+	# 位置从此归抱人者所有：把被抱者身上**在飞**的走位补间停掉，
+	# 否则那段补间会继续把他拖向自己的格子（用户 2026-12-06 报：放下后回到原本的位置）。
+	target.stop_motion()
 	target.z_index = z_index + 1
 	target.queue_redraw()
 	_place_carried()
 
 
-## 放下（被抱者回到自己的格子上，由 unit_views.sync_positions() 归位）。
+## 放下：归位由调用方（CinematicRunner 的 carry off → unit_views.move_view）负责。
+## 这里只清状态 + 停掉在飞的补间 —— 否则释放瞬间还活着的补间会把他拖回旧格子。
 func release_carried() -> void:
 	if _carry_target == null:
 		return
@@ -305,6 +309,7 @@ func release_carried() -> void:
 		target._carried_by = null
 		target.rotation = 0.0
 		target.z_index = 0
+		target.stop_motion()
 		target.queue_redraw()
 
 
@@ -442,6 +447,14 @@ func is_moving() -> bool:
 func await_move() -> void:
 	if is_moving():
 		await _tween.finished
+
+
+## 停掉在飞的走位补间（不改位置，只终结补间）。抱人/放下时用：
+## 这两件事会夺走「位置归谁」的所有权，残留补间会造成位置被拖回去。
+func stop_motion() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_target = position
 
 
 ## 直接落位（初始化 / 瞬移），无动画。

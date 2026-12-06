@@ -67,6 +67,26 @@ func _make_runner() -> CinematicRunner:
 	return runner
 
 
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+## 抱人者 8 邻域里一个可站且空的格子（与剧本 place near 同口径）
+func _free_neighbour_of(center: Vector2i, walker_id: int) -> Vector2i:
+	for dy: int in [-1, 0, 1]:
+		for dx: int in [-1, 0, 1]:
+			if dx == 0 and dy == 0:
+				continue
+			var cell: Vector2i = center + Vector2i(dx, dy)
+			if not _scene.grid.is_inside(cell) or not _scene.grid.is_terrain_walkable(cell):
+				continue
+			var occupant: int = _scene.grid.get_occupant(cell)
+			if occupant < 0 or occupant == walker_id:
+				return cell
+	return Vector2i(-1, -1)
+
+
 func _enemy() -> UnitState:
 	for unit: UnitState in _scene.scenario.units:
 		if unit.side == UnitState.Side.ENEMY:
@@ -141,12 +161,44 @@ func _test_carry() -> void:
 	_check("被抱者横躺 ≈90°（%.0f°）" % rad_to_deg(carried_view.rotation),
 		absf(absf(carried_view.rotation) - PI * 0.5) < 0.05)
 
+	# ---- 放下必须**归位到自己真实的格子**（用户 2026-12-06 报障：
+	# 「帕拉萨提抱起阿廖莎后，放下的时候阿廖莎回到了原本的位置，不是在帕拉萨提旁边」）。
+	# 剧本 w3_run 的顺序是：抱人者走开 -> place（把被抱者的逻辑格改到抱人者旁边）-> carry off。
+	# 所以这里按同样顺序：先改格，再验证「被抱期间任何 sync 都拖不动他」，最后验证放下归位。
+	var carrier_cell: Vector2i = _scene.grid.get_cell_of(carrier.unit_id)
+	var neighbour: Vector2i = _free_neighbour_of(carrier_cell, carried.unit_id)
+	_check("抱人者旁边有空位（%s）" % str(neighbour), neighbour.x >= 0)
+	if neighbour.x >= 0:
+		var old_cell: Vector2i = _scene.grid.get_cell_of(carried.unit_id)
+		_scene.grid.place_unit(carried.unit_id, neighbour)
+		_scene.pathfinder.sync_cells([old_cell, neighbour])
+		# 被抱期间的位置归抱人者：一次（未 await 的）整场同步不许把他拖走。
+		# 立刻断言（不给下一帧的 _place_carried 掩盖问题）：旧代码在这里会 snap 到自己的格心。
+		var anchor_now: Vector2 = carrier_view.position + (anchor.get("center", Vector2.ZERO) as Vector2)
+		_scene._sync_unit_positions()
+		_check("被抱者不被 sync_positions 拖向自己的格子（偏离锚点 %.1f px）" % carried_view.position.distance_to(anchor_now),
+			carried_view.position.distance_to(anchor_now) < 2.0)
+		_scene.unit_views.move_view(carried.unit_id)
+		_check("move_view 也不会搬动被抱者（偏离锚点 %.1f px）" % carried_view.position.distance_to(anchor_now),
+			carried_view.position.distance_to(anchor_now) < 2.0)
 	var off_ok: bool = await runner.run("carry_off", [
 		{"do": "carry", "carrier": carrier.unit_id, "carried": carried.unit_id, "on": false},
 	])
 	_check("放下执行成功", off_ok)
 	_check("放下后不再是被抱状态", carried_view != null and not carried_view.is_carried())
 	_check("放下后角度归零", is_equal_approx(carried_view.rotation, 0.0))
+	if neighbour.x >= 0:
+		var cell_center: Vector2 = BoardInteraction.cell_center(neighbour)
+		for frame: int in 90:
+			if carried_view.position.distance_to(cell_center) < 2.0:
+				break
+			await process_frame
+		_check("放下后站在自己真实的格子中心（%s，偏差 %.1f px）" % [
+			str(neighbour), carried_view.position.distance_to(cell_center)],
+			carried_view.position.distance_to(cell_center) < 2.0)
+		var dx: int = absi(neighbour.x - _scene.grid.get_cell_of(carrier.unit_id).x)
+		var dy: int = absi(neighbour.y - _scene.grid.get_cell_of(carrier.unit_id).y)
+		_check("放下后就在抱人者旁边（相距 %d 格）" % maxi(dx, dy), maxi(dx, dy) <= 1)
 
 
 # ---------------------------------------------------------------- 4/5. 顺序性 + 完成标志
