@@ -19,7 +19,9 @@ Set-Content -Path $lockFile -Value $PID -Encoding ASCII
 $runDir = Join-Path $env:TEMP ('genshin_suite_' + $PID)
 Remove-Item $runDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $runDir -Force | Out-Null
-$watchdogSeconds = 240
+$watchdogSeconds = 30
+# 唯一例外：20 局存档对拍（实测 ~62s）。除它之外任何套件超过 30s 都按「卡死/性能问题」处理。
+$heavyBudget = @{ 'test_save_random_parity.gd' = 90 }
 $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
 $proj = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $tests = Get-ChildItem (Join-Path $proj 'tests') -Filter $Filter | Select-Object -ExpandProperty Name
@@ -27,6 +29,7 @@ $queue = [System.Collections.Generic.Queue[string]]::new()
 foreach ($t in $tests) { $queue.Enqueue($t) }
 $running = @{}
 $stuck = @()
+$durations = @{}
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 while ($queue.Count -gt 0 -or $running.Count -gt 0) {
     while ($running.Count -lt $Concurrency -and $queue.Count -gt 0) {
@@ -37,11 +40,16 @@ while ($queue.Count -gt 0 -or $running.Count -gt 0) {
     }
     Start-Sleep -Milliseconds 100
     foreach ($name in @($running.Keys)) {
-        if ($running[$name].proc.HasExited) { $running.Remove($name); continue }
+        if ($running[$name].proc.HasExited) {
+            $durations[$name] = [math]::Round(((Get-Date) - $running[$name].started).TotalSeconds, 1)
+            $running.Remove($name)
+            continue
+        }
         # 看门狗：单套件超时 = 卡住了，杀掉并明确报出来（不要整轮无限等）
+        $budget = if ($heavyBudget.ContainsKey($name)) { $heavyBudget[$name] } else { $watchdogSeconds }
         $age = ((Get-Date) - $running[$name].started).TotalSeconds
-        if ($age -gt $watchdogSeconds) {
-            Write-Output ("WATCHDOG: " + $name + " 超过 " + $watchdogSeconds + "s，已强杀")
+        if ($age -gt $budget) {
+            Write-Output ("WATCHDOG: " + $name + " 超过预算 " + $budget + "s（实测 " + [int]$age + "s），已强杀 —— 卡死或性能问题")
             try { $running[$name].proc.Kill() } catch { }
             $stuck += $name
             $running.Remove($name)
@@ -64,8 +72,18 @@ foreach ($t in $tests) {
         $fails += ($t + ': NOT GREEN -> ' + $line)
     }
 }
-if ($stuck.Count -gt 0) { $fails += ('WATCHDOG 卡死：' + ($stuck -join ', ')) }
+if ($stuck.Count -gt 0) { $fails += ('WATCHDOG 被强杀：' + ($stuck -join ', ')) }
+# 慢套件可视化：任何 >=10s 的套件都列出来，性能问题有数据可看（不静默）
+$slowestItems = @()
+foreach ($kv in ($durations.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5)) {
+    $shortName = $kv.Key -replace '\.gd$', ''
+    $slowestItems += ($shortName + ':' + $kv.Value + 's')
+}
+$slowList = @($durations.GetEnumerator() | Where-Object { $_.Value -ge 10 } | Sort-Object Value -Descending)
 "SUITES=$suites TOTAL=$total FAILSUITES=$($fails.Count) WALL=$([math]::Round($sw.Elapsed.TotalSeconds,1))s"
+"SLOWEST=" + ($slowestItems -join ',')
+"SLOW_OVER_10s=$($slowList.Count)"
+foreach ($kv in $slowList) { "  SLOW " + $kv.Key + " " + $kv.Value + "s" }
 $fails
 $null = & $godot --headless --path $proj --quit-after 60 2>&1
 Write-Output "SMOKE_EXIT=$LASTEXITCODE"
