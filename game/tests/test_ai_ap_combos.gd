@@ -163,6 +163,13 @@ func _test_skill_then_move() -> void:
 		if int((raw as Dictionary).get("ap_index", 0)) != 2:
 			all_yellow = false
 	_check("已经花掉 1 AP 时，剩下的手全是黄（%d 手）" % after_spent.size(), all_yellow)
+	# 花掉 2 AP（这一回合到此为止）：就算还有余手也必须是黄的，绝不能出现「蓝手」
+	var spent_all: Array = _scene._preview_steps_for(actor, 2)
+	var still_blue: int = 0
+	for raw2: Variant in spent_all:
+		if int((raw2 as Dictionary).get("ap_index", 0)) == 1:
+			still_blue += 1
+	_check("已花 2 AP 时不再出现蓝手（%d 手，蓝 %d）" % [spent_all.size(), still_blue], still_blue == 0)
 
 
 ## ④ 移动 + 攻击
