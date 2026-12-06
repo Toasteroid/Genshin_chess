@@ -9,6 +9,7 @@ const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controlle
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_presenter.gd")
 const BattleFxDirectorClass = preload("res://scripts/ui/battle/battle_fx_director.gd")
+const BattleCameraDirectorClass = preload("res://scripts/ui/battle/battle_camera_director.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -104,54 +105,39 @@ func _set_selection_marker(cell: Vector2i) -> void:
 		selection_marker.set_cell(cell)
 
 
-## 我方行动完之后，镜头先停这么久再切到下一个人（用户 2026-12-06）
-const CAMERA_TURN_DELAY: float = 1.0
-## 上一手结束的阵营（TURN_END 记录；-1 = 未知）
-var _last_turn_end_side: int = -1
-## 已经淡出过的意图：不要被「意图补全」立刻又补回来（否则淡出等于白做）
+## ---------------- 镜头编排（模块：battle_camera_director.gd） ----------------
+var camera_director: BattleCameraDirector = null
+
+
+func _ensure_camera_director() -> BattleCameraDirector:
+	if camera_director == null:
+		camera_director = BattleCameraDirectorClass.new()
+	camera_director.setup(camera_controller, grid, scenario, session,
+		func() -> bool: return pacing_enabled,
+		func(delay: float) -> void:
+			await get_tree().create_timer(delay).timeout
+			if not is_inside_tree():
+				return)
+	return camera_director
 
 
 func note_turn_end_side(side: int) -> void:
-	_last_turn_end_side = side
+	_ensure_camera_director().last_turn_end_side = side
 
 
 func last_turn_end_side() -> int:
-	return _last_turn_end_side
+	return _ensure_camera_director().last_turn_end_side
 
 
 ## 下一个 TURN_START 的镜头延迟：上一手是我方 -> 1 秒，否则立即
 func camera_delay_for_next_turn() -> float:
-	return CAMERA_TURN_DELAY if _last_turn_end_side == UnitState.Side.PLAYER else 0.0
+	return _ensure_camera_director().delay_for_next_turn()
 
 
 ## 回合开始：玩家/敌人统一平滑对焦到当前行动者（可按延迟延后）。
 func _focus_camera_on_turn(actor: UnitState, delay: float = 0.0) -> void:
-	if camera_controller == null or grid == null or actor == null:
-		return
-	if delay <= 0.0 or not pacing_enabled:
-		_focus_camera_now(actor)
-		return
-	_focus_camera_later(actor, delay)
+	_ensure_camera_director().focus_on_turn(actor, delay)
 
-
-func _focus_camera_now(actor: UnitState) -> void:
-	if grid != null and grid.has_unit(actor.unit_id):
-		camera_controller.focus_on_smooth(grid.get_cell_of(actor.unit_id))
-
-
-## 延迟对焦：期间如果又换人了就放弃（交给新的一次对焦），避免镜头来回跳
-func _focus_camera_later(actor: UnitState, delay: float) -> void:
-	await get_tree().create_timer(delay).timeout
-	if not is_inside_tree() or session == null or camera_controller == null:
-		return
-	if session.turn_manager.current_id() != actor.unit_id:
-		return
-	_focus_camera_now(actor)
-
-
-## 进入地图的第一次我方回合：镜头同时框住我方全部单位；之后恢复正常跟随
-var _initial_camera_framed: bool = false
-var _first_player_turn_started: bool = false
 
 ## 棋盘（只读；唯一所有者是这份 GridState 自己，A-17 / R-43）
 var grid: GridState = null
@@ -1072,29 +1058,15 @@ func _finish_enemy_shot(hit: bool) -> void: presenter.finish_enemy_shot(hit)
 
 
 func _frame_initial_camera() -> void:
-	if camera_controller == null or grid == null:
-		return
-	var player_cells: Array[Vector2i] = []
-	if scenario != null:
-		for unit: UnitState in scenario.units:
-			if unit.side == UnitState.Side.PLAYER and grid.has_unit(unit.unit_id):
-				player_cells.append(grid.get_cell_of(unit.unit_id))
-	if player_cells.size() >= 2:
-		camera_controller.focus_on_cells(player_cells)
-		_initial_camera_framed = true
+	_ensure_camera_director().frame_initial()
 
 
 func _begin_player_turn(actor: UnitState) -> void:
 	if intents != null:
 		intents.reset_clicked_actor()
 	presenter.begin_player_turn(actor)
-	if camera_controller != null and grid != null:
-		if not _first_player_turn_started:
-			# 第一次我方回合：开场双人取景后，平滑移到当前操作单位
-			_first_player_turn_started = true
-			if not _initial_camera_framed:
-				_frame_initial_camera()
-		camera_controller.focus_on_smooth(grid.get_cell_of(actor.unit_id))
+	# 第一次我方回合：开场双人取景后平滑移到当前操作单位（细节在 camera_director）
+	_ensure_camera_director().begin_player_turn(actor)
 
 
 ## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。
