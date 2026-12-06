@@ -10,6 +10,7 @@ const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_presenter.gd")
 const BattleFxDirectorClass = preload("res://scripts/ui/battle/battle_fx_director.gd")
 const BattleCameraDirectorClass = preload("res://scripts/ui/battle/battle_camera_director.gd")
+const BattleWavePresenterClass = preload("res://scripts/ui/battle/battle_wave_presenter.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -1317,48 +1318,35 @@ func _notify_flow_started() -> void:
 		return
 	_flow_started = true
 	battle_flow_started.emit()
-	if wave_spawner != null and session != null:
-		wave_spawner.notify_flow_started(session.round_number())
-		_refresh_wave_hud()
+	_ensure_wave_presenter().notify_started()
 
 
-## 波次单位生成后刷新单位视图与棋盘
+## ---------------- 波次表现（模块：battle_wave_presenter.gd） ----------------
+var wave_presenter: BattleWavePresenter = null
+
+
+func _ensure_wave_presenter() -> BattleWavePresenter:
+	if wave_presenter == null:
+		wave_presenter = BattleWavePresenterClass.new()
+	wave_presenter.setup(hud, session, scenario, wave_director, wave_spawner, unit_views,
+		Callable(self, "_set_hud"), Callable(self, "_sync_view"),
+		Callable(self, "_refresh_skill_bar"))
+	return wave_presenter
+
+
 ## 波次生成失败：控制台（Reject）+ HUD 双通道，波次不推进（A-39 / §11）
-
-
-
 func _on_wave_failed(message: String) -> void:
-	Reject.warn("波次", message)
-	_set_hud("[波次] " + message)
+	_ensure_wave_presenter().on_failed(message)
 
 
-## 波次 HUD：第 N / M 波 · 本波剩几个 · 全场剩几个（数据全部来自 director/spawner 的只读接口）
+## 波次 HUD：第 N / M 波 · 本波剩几个 · 全场剩几个
 func _refresh_wave_hud() -> void:
-	if hud == null or wave_director == null or session == null:
-		return
-	var current: int = wave_director.current_wave_id()
-	var total: int = wave_director.waves.size()
-	var in_wave: int = wave_spawner.alive_in_wave(current) if wave_spawner != null else 0
-	var total_alive: int = 0
-	for unit: UnitState in session.units:
-		if unit.side == UnitState.Side.ENEMY and not unit.is_dead() and not unit.is_retreating():
-			total_alive += 1
-	hud.set_wave_info(current, total, in_wave, total_alive)
+	_ensure_wave_presenter().refresh_hud()
 
 
+## 刷波后：待刷数 + HUD + 单位视图 + 技能栏（带门信息）
 func _on_wave_units_changed() -> void:
-	if session != null and wave_director != null:
-		session.set_pending_spawns(wave_director.remaining_wave_count())
-	_refresh_wave_hud()
-	if unit_views != null and scenario != null:
-		for unit: UnitState in scenario.units:
-			unit_views.spawn_unit(unit)
-	_sync_view()
-	if hud != null and session != null:
-		# 必须走带「门」信息的包装：直接调 hud.refresh_skill_bar(actor) 会把
-		# door_adjacent 默认成 false，于是**刷波次之后开门按钮就消失了**
-		# （真机 2026-12-05：u1 明明贴着 (48,44) 的闭门，door 槽却 visible=false）。
-		_refresh_skill_bar(session.current_unit())
+	_ensure_wave_presenter().on_units_changed()
 
 
 ## ---------------- 持续型特效（模块：battle_fx_director.gd） ----------------
