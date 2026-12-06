@@ -243,6 +243,9 @@ var story_scene_change_enabled: bool = true
 var last_story_scene_change: String = ""
 ## 本局的章节作用域（DEVELOPMENT.md §7.2；null = 尚未建立/测试场景）
 var volume_scope = null
+## 开战前守卫拒绝时置位（缺归属/跨卷/内容错误）：场景**没有**可用战斗，调用方必须看它而不是干等
+var startup_rejected: bool = false
+var startup_reject_reason: String = ""
 
 
 ## 大地图：数据 → GridState（逻辑）+ MapView（表现）。失败返回 null 并 push_error。
@@ -288,6 +291,8 @@ func _check_volume_scope() -> bool:
 	for violation: Dictionary in volume_scope.violations:
 		push_error("BattleScene 章节隔离：" + str(violation.get("detail", "")))
 	var first: String = str(volume_scope.violations[0].get("detail", ""))
+	startup_rejected = true
+	startup_reject_reason = first
 	RejectClass.warn("章节隔离", "拒绝开战", first)
 	if hud != null:
 		hud.set_hud("拒绝开战：" + first)
@@ -899,7 +904,13 @@ var auto_advance: bool = true
 
 ## 一直推进到「轮到某个我方单位且等输入」为止。
 ## 实现在 battle_presenter.gd（TECH-01）：**全项目唯一集中 await 的地方**（A-05）。
-func _advance_until_player_turn() -> void: await driver.kick_and_wait()
+func _advance_until_player_turn() -> void:
+	# 场景没起起来（守卫拒绝/内容错误）时，任何「推进到玩家回合」都必须立刻返回：
+	# 否则测试会在这里无限等待 —— 2026-12-06 三个套件卡死的直接原因。
+	if driver == null or scenario == null or session == null:
+		push_warning("BattleScene: 战斗未装配（startup_rejected=%s），跳过推进" % str(startup_rejected))
+		return
+	await driver.kick_and_wait()
 
 
 ## 事件播放 / 开火时间轴 / 我方回合开始：全部在 battle_presenter.gd。

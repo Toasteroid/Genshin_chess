@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_check_level_catches_cross_volume()
 	await _test_real_level_starts()
 	await _test_missing_volume_refuses_battle()
+	await _test_fixture_level_starts()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -122,10 +123,28 @@ func _test_missing_volume_refuses_battle() -> void:
 	await _frames(8)
 	_check("缺 volume 的关卡被拒绝开战（scenario=%s）" % ("null" if scene.scenario == null else "有"),
 		scene.scenario == null)
+	_check("拒绝是**终态可见**的（startup_rejected=true）", scene.startup_rejected)
+	_check("拒绝原因可读（%s）" % str(scene.startup_reject_reason), not str(scene.startup_reject_reason).is_empty())
 	_check("拒绝原因进了 Reject（%s）" % str(RejectClass.recent()),
 		RejectClass.contains("章节隔离"))
 	_check("HUD 给玩家明确文案（%s）" % (str(scene.hud_label.text) if scene.hud_label != null else "-"),
 		scene.hud_label != null and str(scene.hud_label.text).contains("拒绝开战"))
+	scene.queue_free()
+	await _frames(2)
+
+
+## ③ 测试夹具也是「关卡」：必须声明 volume（2026-12-06 卡死三套件的根因就是它缺声明）
+func _test_fixture_level_starts() -> void:
+	var scene = load("res://scenes/tests/battle_visage_ui.tscn").instantiate()
+	scene.pacing_enabled = false
+	scene.auto_advance = false
+	scene.enemy_aim_seconds = 0.0
+	get_root().add_child(scene)
+	await _frames(6)
+	_check("夹具关卡（visage_ui_click.json）正常装配（scenario=%s）" % ("null" if scene.scenario == null else "有"),
+		scene.scenario != null)
+	_check("夹具关卡没有被守卫拒绝（startup_rejected=%s）" % str(scene.startup_rejected),
+		not scene.startup_rejected)
 	scene.queue_free()
 	await _frames(2)
 

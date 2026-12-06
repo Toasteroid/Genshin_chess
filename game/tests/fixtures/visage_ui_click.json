@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "visage_ui_click",
   "_comment": "测试专用：维萨戈 UI 点击分裂人；不是生产关卡。",
   "grid_size": [115, 90],
