@@ -605,3 +605,21 @@
 | 编辑器导出 → Godot E2E | 24 项 PASS（历史基线） |
 | 地图生成器 | 106 项（历史基线） |
 | 文档完整性 | **21 项**（快照 6 份规则） |
+
+
+## 2026-12-06（第三轮）意图口径落地 + 存档管理 + 20 局对拍
+
+- **敌人意图（对齐用户五条口径）**
+  - 公示与执行同源：`AiDriver.preview_inputs()`（目标/友军/威胁图/路线场/战略乘数）+ 技能 AP/ends_turn 读数据。
+  - `TURN_START` 强制重算（不再被会慢一拍的 `session.current_unit()` 拦掉，之前整轮显示 ROUND_START 旧计划）。
+  - 剪断 / 红虚线按**视图格**逐帧对账（口径 2/3），这一手结束立刻全清（口径 4/5）。
+  - 修掉多格走位「最后一格往回弹重走」（`move_along_path` 从最近格开始）。
+  - 新套件 `test_intent_spec.gd`（21 项）；`test_intent_lifecycle` 改新契约（24 项）。
+- **存档管理（主页「继续游戏」页）**
+  - 搜索（自定义名 / 保存时间 / 章节，不区分大小写）+ 排序（时间 / 名字）。
+  - 改名（只改 name，不动 updated_at）+ 删除（删到当前槽位按空档重置）+ 失败双通道文案。
+  - 新文件 `systems/save/save_search.gd`（唯一口径）、`ui/saves_result_row.gd`（行 UI）。
+  - 新套件 `test_saves_manage.gd`（24 项）。
+- **20 局随机进度存档对拍**（`test_save_random_parity.gd`）：20/20 完全一致；
+  抓到并修掉「读档技能 CD 白减 1 轮」与「计数器 float 漂移」。
+- 全量：SUITES=188 / TOTAL=6576 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。

@@ -128,3 +128,23 @@
   且回合结束时**立刻**清掉意图与红虚线（`_clear_enemy_intent_live`）。
 - 暂停菜单被盖住：`PauseLayer.layer` 60 → **1000**（故事层 20 / HUD 1 / Retry 30 全在下面）。
 - 教程一→教学二不再补满弹药：删掉关卡里的 `refill_ammo` 动作（测试改为断言「不补」）。
+
+
+### R-「每次读档敌人技能 CD 白减 1 轮」（2026-12-06 20 局对拍抓到）
+
+- **现象**：读档后敌人技能 CD 比存档时少 1（`{"fatui_guerrilla_aim":5}` -> `4`），连读两次少 2。
+- **根因**：`TurnManager.begin_round()` 会 `tick_skill_cds()` 一次；读档链
+  `BattleSnapshot.apply -> make_session -> restore_turn_state` 只补了 AP / 回合数 / 行动轴，没补 CD。
+- **修法**：`restore_turn_state` 在 begin_round 之后按快照 `UnitState.restore_skill_cds()` 写回原值。
+- **守卫**：`tests/test_save_random_parity.gd`（20 局逐项对拍，`skill_cd` 在比较范围内）。
+- **顺带**：`skill_cd` / `skill_uses` 过 JSON 会变成 float（5 -> 5.0），回填时压回 int。
+
+### R-「多格走位结束后小人往回弹、意图线全乱」（2026-12-06）
+
+- **现象**：敌人在多格走位的最后一格会先倒着跑回起点、再走一遍；这期间意图线已经不跟着人走了。
+- **根因**：逻辑层是逐格落格的（presenter 每格 await 一次视图同步），而最后一步时
+  `UnitState.peek_move_path()` 仍是整条路径，`UnitView.move_along_path` 从 `path[0]` 开始补间。
+- **修法**：`move_along_path` 从「离当前视觉位置最近的格子」开始补间，并且跳过已经到位的格子。
+- **守卫**：`tests/test_intent_spec.gd`「多格走位不往回弹」——旧代码回退 32 帧（红），新代码 0 帧（绿）。
+- **别忘**：意图的剪断/红虚线按**视图格**（`_visual_cell_of`）对账，不是逻辑格；
+  逻辑格在动作执行那一刻就跳到终点，用它剪会「人还没动，身后整段先消失」。

@@ -136,10 +136,27 @@ BattleAction（事件/行动栈）
 - **暂停菜单**：`BattleScene` 的 `PauseLayer`（CanvasLayer 60）承载 `PauseMenu` 与 `SaveSlotPicker`；
   打开时 `get_tree().paused = true`，两者 `process_mode = ALWAYS`；ESC 在唯一输入路由最前面处理。
 
+## 7.1 存档管理（2026-12-06）
+
+- **搜索/排序口径唯一**：`systems/save/save_search.gd`（纯函数，吃 `SaveStore.list_slots()` 的摘要数组）；
+  页面注入 store 时与 `SaveService.search_slots()` 走同一个类，不会出现「页面搜到的和服务搜到的不是同一批」。
+- **改名/删除**只在 `SaveStore`（磁盘唯一改口）与 `SaveService`（内存槽位唯一持有者）里；
+  页面 `saves_page.gd` 只负责点按与文案，行 UI 由 `ui/saves_result_row.gd` 建（页面保持 ~300 行以内）。
+- 改名不动 `updated_at`；删掉当前槽位时服务按空档重置内存数据。
+
+## 7.2 敌人意图（2026-12-06）
+
+- **公示与执行同源**：`AiIntentBoard.preview_steps/preview_all` 的输入全部来自
+  `AiDriver.preview_inputs()`（目标/友军/威胁图/路线场/战略乘数，同一份按回合缓存）；
+  技能 AP / 是否结束回合读技能数据，不在意图层另写一份。
+- `TURN_START` 事件是「轮到它」的权威（`_update_enemy_intent(id, true)` 强制重算）。
+- 意图线按**视图位置**（`_visual_cell_of`）逐帧对账：身后随小人前进而剪断、偏离时身后留红虚线；
+  这一手结束（MOVED / ACTION_PERFORMED）立刻全清，并写入 `_intent_suppressed` 防补全。
+
 ## 8. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（180 套件/6455 断言/~45s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（188 套件/6576 断言/~93s）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性

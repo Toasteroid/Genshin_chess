@@ -109,3 +109,63 @@ BattleScene._ready
 - **对话进行中存档**：读档后**从本章开头重播台词**（单位/回合状态精确还原）。要精确续到某一句，
   需要给 `StoryRunner` 加「跳过无副作用步骤」的能力。
 - **倒地倒计时**：读档后继续按回合递减（不会重置），所以读档后游戏又跑了几秒时，剩余回合数会少于存档时。
+
+
+## 8. 存档管理：搜索 / 改名 / 删除（2026-12-06 新增）
+
+主页「继续游戏」就是存档页（`scenes/ui/saves.tscn`），现在自带管理能力：
+
+| 能力 | 入口（页面方法） | 实现 |
+|---|---|---|
+| 搜索 | `search_rows(query, sort_by)` / 搜索框 `%SearchEdit` | **唯一口径** `SaveSearch.apply(rows, query, sort_by)` |
+| 排序 | 下拉 `%SortOption`（按保存时间 / 按存档名） | `time` = 新→旧；`name` = A→Z（空名回落关卡 id） |
+| 改名 | 每行的「改名」按钮 `rename_slot(slot, name)` | `SaveStore.rename_slot()`（只改 name，**不动 updated_at**） |
+| 删除 | 每行的「删除」按钮 `delete_slot(slot)` | `SaveStore.delete_slot()`；删到当前槽位时内存按空档重置 |
+
+- 搜索命中字段：自定义存档名 / 保存时间（如 `2026-12-05`）/ 关卡 id / 章节，不区分大小写、包含匹配。
+- 搜索结果每行：继续（点进去读档）/ 新名字输入框 / 改名 / 删除；状态栏 `%Status` 给出成功与失败文案。
+- 失败**双通道**（AGENTS §11）：返回值 + 状态栏 + `push_warning`；空名字、不存在的槽位、坏档都走这条路。
+- 页面注入 `store`（测试）时直接用 `SaveSearch`，不依赖 `/root/Save`，与真实链路同一套口径。
+
+## 9. 20 局随机进度对拍实验（2026-12-06 用户验收项）
+
+`tests/test_save_random_parity.gd`：20 局，固定种子可复现。
+
+```
+进妖精村 -> 真实推进链随机打 0`3 手 -> 0`12 个随机操作
+（扣血 / 花 AP / 走位 / 击杀 / 倒地 / 清波次刷下一波 / 结束回合 / 推进若干步）
+-> 抓「全套关卡状态」-> 写盘 -> 新 SaveService 实例读回（等价于关掉游戏）-> 逐项对拍
+```
+
+对拍字段：章节 / 大回合 / 当前行动者 / 行动轴（剩余）/ 等待标记 / 每个单位 `to_dict()`
+（HP·AP·WILL·护盾·Hediff·倒地倒计时·监视·技能 CD·装备·被动…）+ 站位 / 尸体数 / 波次（已刷 + 登记）/ 靶子。
+
+比较用规范化 JSON（键排序 + StringName 归一 + Vector 归数组）：存档走一遍 JSON，对象**不保留键序**，
+直接 `str(dict)` 会把「键序不同」误报成状态不一致。
+
+- 结果：**20/20 完全一致**（ROUND 1`3、尸体 0`2、倒地 0`3 都出现过）。
+- 例外（用户批准）：对话中途存档允许回退到本章开头；本实验只在不处于对话的稳定状态存档，
+  因此每次都必须完全一致；对话中的边界另由 `test_save_edge_states` 覆盖。
+
+### 9.1 实验抓到的两个真 bug（已修）
+
+1. **每次读档敌人技能 CD 白减 1 轮**：`TurnManager.begin_round()` 会 `tick_skill_cds()` 一次，
+   而读档链 `BattleSnapshot.apply -> make_session -> restore_turn_state` 只补了 AP / 回合 / 行动轴。
+   修法：`restore_turn_state` 在 begin_round 之后按快照 `unit.restore_skill_cds()`。
+2. **计数器类型漂移**：`skill_cd` / `skill_uses` 过一遍 JSON 变成 float（5 -> 5.0）。
+   修法：回填时把计数类字段压回 int（`UnitState._restore_int_fields` / `restore_skill_cds`）。
+
+## 10. 验证（更新）
+
+| 套件 | 覆盖 |
+|---|---|
+| `test_save_random_parity.gd` | **20 局随机进度存档/读档逐项对拍（20/20 一致）** |
+| `test_saves_manage.gd` | 搜索（名字/时间/章节）、两种排序、改名落盘且不改保存时间、删除、失败文案 |
+| `test_save_service.gd`（19） | 写档 / 自动存档 / 节流 / 重开读回 / 通关解锁 / 胜利清快照 / 坏档不崩 |
+| `test_save_continue.gd`（4） | 快照 → BattleRequest → 新场景恢复血量/站位/章节 |
+| `test_save_mid_battle.gd`（20） | ROUND 3 存档逐项对拍；第二波在场（16 单位/6 尸体）再对拍 |
+| `test_save_edge_states.gd`（17） | 倒地倒计时 / 对话中 / 敌方回合 / 已 spawn 章节不翻倍 |
+| `test_saves_page.gd`（11） | 存档页列出真实槽位、有快照去战场、无快照去选关 |
+| `test_pause_menu_save.gd`（13） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
+| `test_home_continue.gd`（10） | 主页快捷继续最近存档、无档回落存档页 |
+| `test_save_ui_restore.gd`（24） | 读档后头像/行动轴/技能栏/信息栏立即补齐、解除遗留暂停 |
