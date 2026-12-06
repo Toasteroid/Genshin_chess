@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "霰弹枪，四连发同一目标",
   "id": "Chosen_Arashi",
   "sprite": "res://assets/equipment/baked/weaponranged/chosen_arashi",

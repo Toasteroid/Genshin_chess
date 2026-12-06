@@ -15,6 +15,7 @@ static func validate_all() -> Array[String]:
 	_validate_ai_profiles(errors)
 	_validate_hediffs(errors)
 	_validate_target_profiles(errors)
+	_validate_volumes(errors)
 	return errors
 
 
@@ -200,3 +201,61 @@ static func _validate_ai_profiles(errors: Array[String]) -> void:
 				errors.append("AI profile 缺有效 hp_damage：" + name)
 		name = dir.get_next()
 	dir.list_dir_end()
+
+
+## §14/DEVELOPMENT.md：每个内容文件必须显式声明 volume（不默认 shared）。
+## 只检查「归属字段是否存在且合法」；跨章引用方向由 VolumeAudit 负责。
+const VOLUME_CONTENT_DIRS: Array[String] = [
+	"res://data/units",
+	"res://data/skills",
+	"res://data/weapons",
+	"res://data/hediffs",
+	"res://data/ai/profiles",
+	"res://data/combat/target_profiles",
+	"res://data/maps",
+	"res://data/story",
+]
+
+
+static func known_volumes() -> Array[String]:
+	var manifest: Dictionary = ConfigLoader.read_json("res://data/content_manifest.json")
+	var volumes: Dictionary = manifest.get("volumes", {}) as Dictionary
+	var out: Array[String] = []
+	for key: String in volumes:
+		out.append(key)
+	return out
+
+
+static func _validate_volumes(errors: Array[String]) -> void:
+	var manifest: Dictionary = ConfigLoader.read_json("res://data/content_manifest.json")
+	if int(manifest.get("schema_version", 0)) < 2:
+		errors.append("content_manifest 需要 schema_version >= 2（缺失 volumes 章节归属）")
+	var volumes: Dictionary = manifest.get("volumes", {}) as Dictionary
+	if volumes.is_empty():
+		errors.append("content_manifest 缺 volumes（章节归属表）")
+	var known: Array[String] = known_volumes()
+	for dir_path: String in VOLUME_CONTENT_DIRS:
+		var dir: DirAccess = DirAccess.open(dir_path)
+		if dir == null:
+			continue
+		for file: String in dir.get_files():
+			if not file.ends_with(".json") or file.begins_with("_"):
+				continue
+			var path: String = dir_path + "/" + file
+			var data: Dictionary = ConfigLoader.read_json(path)
+			if data.is_empty():
+				continue   # 损坏由各分类自己的校验报
+			var volume: String = str(data.get("volume", ""))
+			if volume.is_empty():
+				errors.append("内容缺 volume 归属：%s（不要默认 shared，显式写）" % path)
+			elif not known.has(volume):
+				errors.append("内容 volume 未在 manifest 登记：%s -> %s" % [path, volume])
+	# 每卷声明的关卡必须存在
+	for key: String in volumes:
+		if key == "shared":
+			continue
+		var entry: Dictionary = volumes[key] as Dictionary
+		for level_id: Variant in entry.get("levels", []):
+			var level_path: String = "res://data/maps/%s.json" % str(level_id)
+			if not FileAccess.file_exists(level_path):
+				errors.append("volumes[%s] 声明的关卡不存在：%s" % [key, level_path])

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "黑矛，远程一击致命，近战会降低命中率",
   "id": "Chosen_Darklance",
   "sprite": "res://assets/equipment/baked/weaponranged/chosen_darklance",

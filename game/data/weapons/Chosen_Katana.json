@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "近战武器：天选者匕首",
   "id": "Chosen_Katana",
   "sprite": "res://assets/equipment/baked/weaponmelee/chosen_katana",

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "vesna_takeoff",
   "name": "起飞",
   "kind": "passive",

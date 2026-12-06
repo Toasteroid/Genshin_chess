@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "fatui_defense",
   "name": "防御强化",
   "max_stacks": 1,

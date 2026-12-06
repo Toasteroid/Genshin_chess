@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "黑爪，虽然没有强力的面板，但这是最好用的副武器",
   "id": "Chosen_Darkclaw",
   "sprite": "res://assets/equipment/baked/weaponranged/chosen_darkclaw",

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "愚人众/第七近卫军标准单位数据（来自 doc/怪物技能；敌人没有 WILL，除特殊机制外不溃退）。",
   "id": "fatui_line_infantry",
   "name": "愚人众线列军",

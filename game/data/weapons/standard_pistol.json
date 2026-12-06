@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "冬契军使用的制式手枪",
   "id": "standard_pistol",
   "sprite": "res://assets/equipment/weaponranged/pistol",

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "AI 冒烟场景：3 对 3。玩家在左、敌人在右，中间散布掩体。level1_override 只用于测试场景微调（例如固定行动轴顺序），真实角色数据仍放在 data/units/ 下。",
   "id": "skirmish_3v3",
   "grid_size": [

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "近战武器：ammo_cap 为 0 视为无限弹药，max_range = 1（相邻 8 格）。",
   "id": "sword_01",
   "sprite": "res://assets/equipment/weaponmelee/gladius",

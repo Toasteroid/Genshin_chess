@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "alyosha_terrain",
   "name": "地形战术",
   "kind": "active",

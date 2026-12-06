@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "content_version": 1,
   "categories": {
     "maps": {
@@ -25,6 +25,21 @@
     "target_profiles": {
       "path": "res://data/combat/target_profiles",
       "schema_version": 1
+    }
+  },
+  "volumes": {
+    "shared": {
+      "title": "公共（跨章基础设施）"
+    },
+    "vol1": {
+      "title": "妖精村的日常",
+      "levels": [
+        "fairy_village_01"
+      ],
+      "story_files": [
+        "res://data/story/fairy_village_epilogue.json"
+      ],
+      "unlocks_from": []
     }
   }
 }

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "P3 验证用：大地图（220×180，sample_map.json）+ 6 个单位的出生格。仅用于验证地图导入与渲染，不是正式关卡。",
   "_order_comment": "行动顺序由 TurnOrder 按 MOTIVE 从大到小排序（相同则我方优先、再按 unit_id 升序，R-30）。MOTIVE 来自各自的 data/units/*.json —— 这里**不写 level1_override**，否则会把角色配置里的主动性盖掉（2026-11-21 用户报「Vesna 主动性最高却不是先手」就是这个）。",
   "id": "bigmap_demo",

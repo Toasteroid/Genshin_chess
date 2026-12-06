@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "干扰步枪，具有连发能力",
   "id": "Chosen_DisruptorRifle",
   "sprite": "res://assets/equipment/baked/weaponranged/chosen_disruptorrifle",

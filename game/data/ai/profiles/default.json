@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "default",
   "_comment": "默认 AI profile；与既有 AiWeights 默认值一致，作为单位默认 ai_profile。",
   "hp_damage": 1.0,

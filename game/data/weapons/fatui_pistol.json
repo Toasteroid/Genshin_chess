@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "愚人众普通士兵和精英士兵专用武器，性能不强，但胜在量产。女皇陛下对此非常满意。",
   "id": "fatui_pistol",
   "sprite": "res://assets/equipment/weaponranged/pistol",

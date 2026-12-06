@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "近战武器：铭记匕首",
   "id": "fatui_inscribed_katana",
   "sprite": "res://assets/equipment/baked/weaponmelee/fatui_inscribed_katana",

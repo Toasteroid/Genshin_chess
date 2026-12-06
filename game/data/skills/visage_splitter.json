@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "visage_splitter",
   "name": "分裂人",
   "kind": "active",

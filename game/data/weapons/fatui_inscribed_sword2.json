@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "近战武器：铭记血剑，击败敌人后强化自身",
   "id": "fatui_inscribed_sword2",
   "sprite": "res://assets/equipment/baked/weaponmelee/fatui_inscribed_sword2",

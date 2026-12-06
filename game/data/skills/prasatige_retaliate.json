@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "prasatige_retaliate",
   "name": "以牙还牙",
   "kind": "passive",

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "友军 NPC：帕拉萨提·诺维亚六世（Prasatige Novia VI，火）。数值来自 doc/人物技能/精英NPC/帕拉萨提·诺维亚六世.md。",
   "_status": "数值与技能文本已录入；技能机制（一次性护盾/护甲、血脉相连、以牙还牙反击）待实现（P1）。",
   "id": "prasatige",

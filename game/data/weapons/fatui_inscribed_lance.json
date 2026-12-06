@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "近战武器：铭记长枪，拥有比普通近战武器多1格的攻击距离",
   "id": "fatui_inscribed_lance",
   "sprite": "res://assets/equipment/baked/weaponmelee/fatui_inscribed_lance",

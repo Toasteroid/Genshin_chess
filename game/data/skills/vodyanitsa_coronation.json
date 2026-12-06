@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "vodyanitsa_coronation",
   "name": "加冕",
   "kind": "passive",

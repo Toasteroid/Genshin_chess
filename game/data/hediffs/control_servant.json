@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "control_servant",
   "name": "伴尔共沦仆从",
   "max_stacks": 1,

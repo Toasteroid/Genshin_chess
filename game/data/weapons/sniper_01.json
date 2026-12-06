@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "狙击枪：近距离反而降低命中（A2）。曲线以『距离 -> 命中侧系数』表表达，超出表覆盖范围回退到 SHOOT^(d-4)。",
   "id": "sniper_01",
   "sprite": "res://assets/equipment/weaponranged/sniperrifle",

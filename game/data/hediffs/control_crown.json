@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "id": "control_crown",
   "name": "加冕易伤",
   "max_stacks": 3,

@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "铭记光能炮，拥有极高的总伤害和较高的碎甲率，两连发",
   "id": "fatui_inscribed_lasergun",
   "sprite": "res://assets/equipment/baked/weaponranged/fatui_inscribed_lasergun",

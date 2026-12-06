@@ -1,4 +1,5 @@
 {
+  "volume": "shared",
   "_comment": "友军 NPC：维萨戈·彼得罗夫三世（Visage Petrov III，雷）。数值来自 doc/人物技能/精英NPC/维萨戈·彼得罗夫三世.md。",
   "_status": "数值与技能文本已录入；技能机制（分裂人两段伤害 / 枭首光环 / 颅具链枷）待实现（P1），未实现前 SkillCatalog 不会显示。",
   "id": "visage",
