@@ -167,6 +167,13 @@ func _run() -> void:
 		house.view.advance()
 		await _frames(2)
 		guard += 1
+	# 尾声剧情数据必须由场景/数据传入，不许写死在脚本里（AGENTS §12.2）
+	var house_src: String = FileAccess.get_file_as_string("res://scripts/ui/house_scene.gd")
+	_check("尾声脚本里没有写死剧情数据路径", not house_src.contains("res://data/story/"))
+	var house_tscn: String = FileAccess.get_file_as_string("res://scenes/battle/house.tscn")
+	_check("尾声场景里声明了剧情数据路径", house_tscn.contains("fairy_village_epilogue.json"))
+	_check("场景实例能读到数据路径（%s）" % str(house.level_data_path),
+		str(house.level_data_path) == "res://data/story/fairy_village_epilogue.json")
 	await _frames(4)
 	_check("尾声播完（finished=%s）" % str(house.finished), house.finished)
 	house.queue_free()

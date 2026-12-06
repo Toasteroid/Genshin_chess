@@ -4,9 +4,12 @@ extends Control
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
-const LEVEL_DATA: String = "res://data/story/fairy_village_epilogue.json"
-const BACKGROUND: String = "res://assets/ui/story/Fairy_Village_2.png"
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
+
+## 本页的内容路径由**场景**声明（AGENTS §12.2：生产代码不写死具体剧情/资产）。
+## 空 = 没配，启动时明确报错，不静默。
+@export_file("*.json") var level_data_path: String = ""
+@export_file("*.png") var background_path: String = ""
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 
 var view: StoryView = null
@@ -45,9 +48,13 @@ func _build_background() -> void:
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var texture: Texture2D = load(BACKGROUND) as Texture2D
+	if background_path.is_empty():
+		push_error("HouseScene: 没有配置 background_path（在 house.tscn 上设置）")
+		Reject.warn("尾声", "缺少背景配置", "")
+		return
+	var texture: Texture2D = load(background_path) as Texture2D
 	if texture == null:
-		push_error("HouseScene: 背景加载失败 %s" % BACKGROUND)
+		push_error("HouseScene: 背景加载失败 %s" % background_path)
 		return
 	background.texture = texture
 	add_child(background)
@@ -72,7 +79,11 @@ func _build_view() -> void:
 
 
 func _start() -> void:
-	var data: Dictionary = ConfigLoader.read_json(LEVEL_DATA)
+	if level_data_path.is_empty():
+		push_error("HouseScene: 没有配置 level_data_path（在 house.tscn 上设置）")
+		Reject.warn("尾声", "缺少剧情数据配置", "")
+		return
+	var data: Dictionary = ConfigLoader.read_json(level_data_path)
 	level_id = str(data.get("level_id", ""))
 	unlocks = data.get("unlocks", []) as Array
 	progress = CampaignProgressClass.new()

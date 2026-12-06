@@ -10,3 +10,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_house")
+level_data_path = "res://data/story/fairy_village_epilogue.json"
+background_path = "res://assets/ui/story/Fairy_Village_2.png"
