@@ -37,7 +37,7 @@ func save(data, p_touch_time: bool = true) -> Dictionary:
 	var mk: Error = DirAccess.make_dir_recursive_absolute(absolute_dir)
 	if mk != OK and mk != ERR_ALREADY_EXISTS:
 		return _fail("建目录失败：%s" % error_string(mk))
-	var tmp_path: String = path_of_tmp(data.slot)
+	var tmp_path: String = "%s.%d.tmp" % [path_of_tmp(data.slot), Time.get_ticks_usec()]
 	var tmp_abs: String = ProjectSettings.globalize_path(tmp_path)
 	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
@@ -47,10 +47,22 @@ func save(data, p_touch_time: bool = true) -> Dictionary:
 	var final_abs: String = ProjectSettings.globalize_path(path_of(data.slot))
 	if FileAccess.file_exists(path_of(data.slot)):
 		var removed: Error = DirAccess.remove_absolute(final_abs)
+		var retry: int = 0
+		while removed != OK and retry < 5:
+			retry += 1
+			OS.delay_msec(20)
+			removed = DirAccess.remove_absolute(final_abs)
 		if removed != OK:
+			DirAccess.remove_absolute(tmp_abs)
 			return _fail("覆盖旧档失败：%s" % error_string(removed))
 	var renamed: Error = DirAccess.rename_absolute(tmp_abs, final_abs)
+	var rename_retry: int = 0
+	while renamed != OK and rename_retry < 5:
+		rename_retry += 1
+		OS.delay_msec(20)
+		renamed = DirAccess.rename_absolute(tmp_abs, final_abs)
 	if renamed != OK:
+		DirAccess.remove_absolute(tmp_abs)
 		return _fail("写入槽位失败：%s" % error_string(renamed))
 	_last_error = ""
 	return {"ok": true, "reason": "", "path": path_of(data.slot)}
