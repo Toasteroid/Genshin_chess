@@ -23,6 +23,7 @@ func _run() -> void:
 	await _test_skill_unavailable()
 	await _test_heal_rejected()
 	_test_attack_without_selection()
+	await _test_click_after_battle_over()
 	_finish()
 
 
@@ -140,6 +141,40 @@ func _test_attack_without_selection() -> void:
 	scene.intents.try_attack(enemy, scene.scenario.main_weapon_of(scene.session.current_unit().unit_id))
 	_check("④ 攻击发起条件不满足：控制台有记录（%s）" % str(Reject.recent()),
 		Reject.contains("攻击"))
+	scene.queue_free()
+
+
+# ---------------------------------------------------------------- ⑤ 战斗结束后点击必须留痕
+## 战斗结束会冻结输入；冻结 ≠ 静默 —— 玩家点一下必须能在控制台看到原因（AGENTS §11）。
+func _test_click_after_battle_over() -> void:
+	var scene = await _spawn()
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.ENEMY and unit.is_active():
+			unit.apply_direct_hp_loss(999)
+	scene.session.advance()
+	var over: bool = scene.session.is_over()
+	_check("⑤ 战斗已结束（%s）" % scene.session.over_text(), over)
+	if not over:
+		scene.queue_free()
+		return
+	# 直接调用入口
+	Reject.clear()
+	scene.hud.set_hud("（清空）")
+	scene.intents.on_click(Vector2i(2, 2))
+	_check("⑤ 结束后 on_click：控制台有记录（%s）" % str(Reject.recent()), Reject.contains("战斗已结束"))
+	_check("⑤ 结束后 on_click：HUD 也写原因（%s）" % scene.hud_label.text.substr(0, 30),
+		scene.hud_label.text.contains("战斗已结束"))
+	# 真实输入入口（on_input 的早退同样不能静默）
+	Reject.clear()
+	scene.hud.set_hud("（清空）")
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(400.0, 300.0)
+	scene.intents.on_input(click, scene.camera)
+	_check("⑤ 结束后 on_input：控制台有记录（%s）" % str(Reject.recent()), Reject.contains("战斗已结束"))
+	_check("⑤ 结束后 on_input：HUD 也写原因（%s）" % scene.hud_label.text.substr(0, 30),
+		scene.hud_label.text.contains("战斗已结束"))
 	scene.queue_free()
 
 

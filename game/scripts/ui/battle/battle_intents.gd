@@ -120,7 +120,11 @@ func on_input(event: InputEvent, camera: Camera2D) -> void:
 		return
 	# 战斗结束后冻结输入：否则点一下就会把「战斗结束：defeat」这句 HUD 文案覆盖掉，
 	# 玩家看到的就是「全倒地了、界面上什么都没有」（用户 2026-11-22 报）。
+	# 但**冻结 ≠ 静默**（AGENTS §11）：按下的鼠标键必须留痕。胜负结果由常驻横幅
+	# （hud.show_result）展示，小提示行被覆盖不会丢掉结果；鼠标移动不记（否则日志刷爆）。
 	if session.is_over():
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			_reject_battle_over()
 		return
 	if event is InputEventMouseMotion:
 		var hover: Vector2i = BoardInteraction.cell_of(_world_of(event.position, camera))
@@ -162,12 +166,23 @@ func _interactable_at(cell: Vector2i) -> String:
 	return ""
 
 
+## 战斗结束后的统一拒绝出口：控制台 + HUD 双通道（AGENTS §11）。
+## 结果横幅由 BattleHud.show_result 常驻显示，这里只覆盖小提示行，不会丢掉胜负信息。
+func _reject_battle_over() -> void:
+	var result: String = session.over_text() if session != null else ""
+	Reject.warn("点击", "战斗已结束，不再接受操作", "result=%s" % result)
+	if hud != null:
+		hud.set_hud("战斗结束：%s（战斗已结束，不再接受操作）" % result)
+
+
 ## secondary=true（Shift+点击）= 用副武器开火（1 AP，不结束回合）
 func on_click(cell: Vector2i, secondary: bool = false) -> void:
 	if _locked("点击"):
 		return
 	if session == null or session.is_over():
-		return   # 战斗已结束：不再接受选中/移动/开火（同上，避免覆盖结果文案）
+		# 战斗已结束：不再接受选中/移动/开火，但必须留痕（AGENTS §11）
+		_reject_battle_over()
+		return
 	var result: ClickRouter.Result = ClickRouter.decide(
 		cell, grid, scenario, selection, host.move_range, _interactable_at,
 		session.corpses if session != null else null)
