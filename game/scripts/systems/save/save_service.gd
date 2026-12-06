@@ -23,7 +23,23 @@ const AUTOSAVE_SECONDS: float = 6.0
 const DEFAULT_SLOT: int = 1
 ## headless（测试进程）一律用独立目录：跑套件绝不能覆盖玩家的真存档。
 ## user:// 在同一台机器上是共享的（编辑器进程和 headless 进程指向同一个目录）。
-const HEADLESS_DIR: String = "user://saves_headless"
+## 每个 headless 进程再分一个子目录：全量套件是 **8 路并行**，共用同一目录时
+## 「tmp -> 覆盖旧档」会互相打架（真机踩到：SaveStore: 覆盖旧档失败）。
+## （函数而不是 const：GDScript 的 const 不能跑 OS.get_process_id()）
+static func headless_dir() -> String:
+	return "user://saves_headless_%d" % OS.get_process_id()
+
+
+## 进程退出时清掉本进程的测试存档目录：并行套件会造出成百上千个目录，别在 user:// 里堆垃圾
+func _exit_tree() -> void:
+	if not OS.has_feature("headless"):
+		return
+	var dir: String = ProjectSettings.globalize_path(headless_dir())
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for file_name: String in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir + "/" + file_name)
+	DirAccess.remove_absolute(dir)
 
 var slot: int = DEFAULT_SLOT
 var store = null
@@ -58,7 +74,7 @@ func boot(p_slot: int = DEFAULT_SLOT, p_dir: String = "") -> void:
 	if not keep_dir.is_empty():
 		store.dir = keep_dir
 	elif OS.has_feature("headless"):
-		store.dir = HEADLESS_DIR
+		store.dir = headless_dir()
 	progress = CampaignProgressClass.new()
 	progress.setup(store, slot)
 	progress.load_progress()

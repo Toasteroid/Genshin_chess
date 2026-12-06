@@ -101,3 +101,13 @@
 - **注意**：这是对 vendor addon 的补丁，升级 addon 会被覆盖——升级后必须补回。
 - **守卫**：真机实测（窗口 3475×1955）hover = `Item_resume`、真点击后菜单关闭、
   「读取存档」真点击切到存档页、槽位真点击进战斗。
+
+### R-「并行套件互相覆盖测试存档」
+
+- **现象**：`test_camera_turn_delay` 单独跑绿，但在跑套件/游戏同时进行时退出码 1，日志只有
+  `SaveStore: 覆盖旧档失败：Failed`。
+- **根因**：headless 的存档目录原来是一个常量 `user://saves_headless`，而全量套件是 **8 路并行**；
+  两个测试进程同时给同一槽位写 `.tmp -> rename`，覆盖就失败（真机 battle_scene 每 180 帧自动存档，
+  跑两秒的用例足够触发一次）。
+- **修法**：headless 目录带进程号（`user://saves_headless_<pid>`），进程退出时清掉自己那个目录。
+- **验证**：全量并行连跑两次都是 SUITES=185 / TOTAL=6518 / FAILSUITES=0；单跑该用例 6/6。
