@@ -12,6 +12,7 @@ const BattleWavePresenterClass = preload("res://scripts/ui/battle/battle_wave_pr
 const BattleRetryFlowClass = preload("res://scripts/ui/battle/battle_retry_flow.gd")
 const BattleSaveCoordinatorClass = preload("res://scripts/ui/battle/battle_save_coordinator.gd")
 const BattleCinematicControllerClass = preload("res://scripts/ui/battle/battle_cinematic_controller.gd")
+const BattleStoryWiringClass = preload("res://scripts/ui/battle/battle_story_wiring.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -567,16 +568,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# 地图点击/悬停：意图层负责世界坐标 → 格子 → ClickRouter
 	if intents != null and camera != null:
 		intents.on_input(event, camera)
+## ---------------- 剧本装配与回调（模块：battle_story_wiring.gd） ----------------
+
 ## 数据声明的剧本待机单位（引导 NPC）→ UnitState 标记；缺失单位必须报错，不静默
 func _apply_script_idle_units(script_data: Dictionary) -> void:
-	if scenario == null:
-		return
-	for raw_id: Variant in (script_data.get("idle_units", []) as Array):
-		var idle_unit: UnitState = scenario.unit_by_id(int(raw_id))
-		if idle_unit == null:
-			push_error("BattleScene: script.idle_units 指向不存在的单位 %s" % str(raw_id))
-			continue
-		idle_unit.set_scripted_idle(true)
+	BattleStoryWiringClass.apply_idle_units(scenario, script_data)
 
 
 ## BGM：全场景**共用一个**常驻播放器（挂在 root 下），所以「同一首跨场景」是接着播、不重头播。
@@ -593,55 +589,41 @@ func _ensure_bgm_player() -> BgmPlayer:
 func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 	if bgm_player == null:
 		_ensure_bgm_player()
-	story_port = StoryActionPort.new()
-	if not story_port.setup(scenario, session, grid):
-		push_error("BattleScene: 剧本执行端口装配失败")
-		story_port = null
-		return
-	# 端口在场景后半段才创建：这里必须补绑视图/相机，否则新 spawn 的 NPC 没有 UnitView。
-	story_port.bind_views(unit_views, camera_controller)
-	story_port.scene_change_requested.connect(_on_story_scene_change)
-	story_port.bgm_requested.connect(_on_story_bgm)
-	story_port.beacon_changed.connect(_on_story_beacon)
-	story_port.lead_requested.connect(_on_story_lead)
-	story_port.ammo_refilled.connect(func(unit_id: int) -> void:
-		var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
-		if hud != null:
-			hud.refresh_top_bar(unit, "main"))
-	if unit_views != null:
+	if unit_views != null and story_escort == null:
 		story_escort = StoryEscortClass.new()
 		story_escort.setup(get_tree(), grid, scenario, unit_views)
 	_story_flow_gate = true
-	story_host = BattleStoryHost.new()
-	if not story_host.start(level_data, session, scenario, grid, wave_director, self,
-			Callable(self, "_set_hud"), story_port, Callable(self, "_story_battle_start"), start_chapter):
-		story_host = null
+	var built: Dictionary = BattleStoryWiringClass.start(level_data, session, scenario, grid,
+		wave_director, self, Callable(self, "_set_hud"), {
+			"scene_change": Callable(self, "_on_story_scene_change"),
+			"bgm": Callable(self, "_on_story_bgm"),
+			"beacon": Callable(self, "_on_story_beacon"),
+			"lead": Callable(self, "_on_story_lead"),
+			"ammo_refilled": func(unit_id: int) -> void:
+				var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+				if hud != null:
+					hud.refresh_top_bar(unit, "main"),
+			"camera_input": Callable(self, "_on_story_camera_input"),
+			"finished": Callable(self, "_on_story_finished"),
+		}, Callable(self, "_story_battle_start"), start_chapter, unit_views, camera_controller)
+	story_port = built["port"] as StoryActionPort
+	story_host = built["host"] as BattleStoryHost
+	if story_host == null:
 		_story_flow_gate = false
-	else:
-		story_host.finished.connect(_on_story_finished)
-		if story_host.view != null:
-			story_host.view.camera_input.connect(_on_story_camera_input)
-			var layer: CanvasLayer = story_host.view.get_parent() as CanvasLayer
-			if layer != null:
-				story_beacon = StoryBeaconClass.new()
-				story_beacon.name = "StoryBeacon"
-				layer.add_child(story_beacon)
-				story_beacon.setup(camera)
+		return
+	story_beacon = BattleStoryWiringClass.mount_beacon(story_host, camera)
 
 
 ## 剧本换 BGM：交给 BgmPlayer（找不到文件由它报控制台 + HUD，不静默）。
-## 端口给的是具名参数：random_paths 非空 = 随机清单，否则按 path 播。
 func _on_story_bgm(path: String, random_paths: Array) -> void:
 	var player: BgmPlayer = _ensure_bgm_player()
-	var spec: Dictionary = {"random": random_paths} if not random_paths.is_empty() else {"path": path}
-	var result: Dictionary = player.play_spec(spec)
+	var result: Dictionary = player.play_spec(BattleStoryWiringClass.bgm_spec(path, random_paths))
 	if not bool(result["ok"]):
 		push_warning("BattleScene: bgm 播放失败（%s）" % str(result.get("reason", "")))
 		if hud != null:
 			hud.set_hud("音乐播放失败：%s" % str(result.get("reason", "")))
 
 
-## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
 ## 通用带领：Vody 走一段，等玩家跟上，再走一段（不瞬移）。
 func _on_story_lead(unit_id: int, target: Vector2i, follower_id: int, max_gap: int) -> void:
 	if story_escort == null and unit_views != null:
@@ -669,19 +651,42 @@ func _story_battle_start() -> void:
 
 
 ## 剧本全部跑完：临时交回「清空波次 = 胜利」的常规判定
-## （等第三波演出章节做出来后，改成由剧本 level_clear 收尾）
 func _on_story_finished() -> void:
 	if story_beacon != null:
 		story_beacon.clear()
 	if story_escort != null:
 		story_escort.stop()
-	if _story_flow_gate:
-		session.set_victory_enabled(true)
+	BattleStoryWiringClass.enable_victory(session, _story_flow_gate)
 
 
 func _on_shot_fired(unit_id: int, slot: String) -> void:
 	if story_host != null and story_host.adapter != null:
 		story_host.adapter.note_weapon_fired(unit_id, slot)
+
+
+func _on_moved(unit_id: int, ap_cost: int) -> void:
+	if story_host != null and story_host.adapter != null:
+		story_host.adapter.note_move(unit_id, ap_cost)
+
+
+func _on_reloaded(unit_id: int) -> void:
+	if story_host != null and story_host.adapter != null:
+		story_host.adapter.note_reload(unit_id)
+
+
+## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
+func _on_story_scene_change(path: String) -> void:
+	last_story_scene_change = path
+	if not story_scene_change_enabled:
+		_set_hud("[剧本] 切场景：%s（测试已拦截）" % path)
+		return
+	var check: Dictionary = BattleStoryWiringClass.scene_change_check(path)
+	if not bool(check["ok"]):
+		push_error("BattleScene: 剧本要切的场景有问题：%s" % str(check["reason"]))
+		Reject.warn("剧本", str(check["reason"]), path)
+		_set_hud("[剧本] %s" % str(check["reason"]))
+		return
+	get_tree().change_scene_to_file(path)
 
 
 ## ---------------- 敌人意图图标（模块：enemy_intent_presenter.gd） ----------------
@@ -725,29 +730,6 @@ func enemy_intent_icon_of(unit_id: int) -> StringName:
 ## 意图图标的输入（和 AiDriver 同一批；测试也用它算期望值）。
 func _preview_inputs_of(unit: UnitState) -> Dictionary:
 	return _ensure_intent_presenter().preview_inputs_of(unit)
-
-
-func _on_moved(unit_id: int, ap_cost: int) -> void:
-	if story_host != null and story_host.adapter != null:
-		story_host.adapter.note_move(unit_id, ap_cost)
-
-
-func _on_reloaded(unit_id: int) -> void:
-	if story_host != null and story_host.adapter != null:
-		story_host.adapter.note_reload(unit_id)
-
-
-func _on_story_scene_change(path: String) -> void:
-	last_story_scene_change = path
-	if not story_scene_change_enabled:
-		_set_hud("[剧本] 切场景：%s（测试已拦截）" % path)
-		return
-	if path.is_empty() or not ResourceLoader.exists(path):
-		push_error("BattleScene: 剧本要切的场景不存在：%s" % path)
-		Reject.warn("剧本", "场景不存在：%s" % path, "")
-		_set_hud("[剧本] 场景不存在：%s" % path)
-		return
-	get_tree().change_scene_to_file(path)
 
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
