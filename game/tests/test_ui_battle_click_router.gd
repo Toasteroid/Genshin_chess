@@ -120,6 +120,25 @@ func _test_confirm_target() -> void:
 	_check("CONFIRM_TARGET 可读名",
 		ClickRouter.pick_name(ClickRouter.Pick.CONFIRM_TARGET) == "CONFIRM_TARGET")
 
+	# 用户 2026-12-06 报障：锁定敌人之后，标黄的（可达）格子点上去没反应。
+	# 根因：MOVE_TO 只认 UNIT 模式，ATTACK_TARGET 落到 CLEAR。
+	var reachable_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
+	for cell: Vector2i in move_range.cells():
+		if grid.get_occupant(cell) < 0:
+			reachable_cell = cell
+			break
+	_check("夹具：有可达空格（%s）" % str(reachable_cell),
+		reachable_cell != BoardInteraction.OUT_OF_BOUNDS)
+	var locked: SelectionState = SelectionState.new()
+	locked.pick_unit(ally)
+	locked.pick_enemy(foe)
+	_check("夹具：已锁定敌人（mode=%d）" % locked.mode,
+		locked.mode == SelectionState.Mode.ATTACK_TARGET)
+	var locked_move: ClickRouter.Result = ClickRouter.decide(
+		reachable_cell, grid, scenario, locked, move_range)
+	_check("锁定敌人后点可达空格 -> MOVE_TO（不是 %s）" % ClickRouter.pick_name(locked_move.pick),
+		locked_move.pick == ClickRouter.Pick.MOVE_TO)
+
 	# 点**另一个**敌人 = 换目标（不是确认）
 	var others: Array = scenario.units_of_side(UnitState.Side.ENEMY)
 	if others.size() > 1:

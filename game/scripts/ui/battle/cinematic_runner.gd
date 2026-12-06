@@ -126,8 +126,14 @@ func _do_walk(step: Dictionary) -> bool:
 	if _pathfinder != null:
 		_pathfinder.sync_cells([from_cell, cell])
 	var view: UnitView = _view_of(unit_id)
-	if view != null and not path.is_empty():
-		await view.move_along_path(path, float(step.get("speed", 0.10)))
+	if view != null:
+		if not path.is_empty():
+			await view.move_along_path(path, float(step.get("speed", 0.10)))
+		else:
+			# 没有路径（被围住/不可达）：不静默 —— 警告并直接落位。
+			push_warning("CinematicRunner: walk %s -> %s 没有可用路径，改为直接落位" % [
+				str(from_cell), str(cell)])
+			view.snap_to(BoardInteraction.cell_center(cell))
 	elif _sync_views.is_valid():
 		_sync_views.call()
 	return true
@@ -321,6 +327,20 @@ func _nearest_free_near(center: Vector2i, walker_id: int, max_radius: int) -> Ve
 					candidates.append(cell)
 		if candidates.is_empty():
 			continue
+		# 只留**真能走过去**的格子：只判「空且能站」会把落在墙/单位围出的口袋格选成目标，
+		# 于是 walk 拿不到路径 —— 逻辑瞬移、视图后补，看起来就是「平移飞快」（用户 2026-12-06 报障）。
+		var reachable: Array[Vector2i] = []
+		# 出发点：正常人从自己脚下走；**被抱着的单位**跟着抱人者走，按锚点算。
+		var from_cell: Vector2i = _grid.get_cell_of(walker_id)
+		var walker_view: UnitView = _view_of(walker_id)
+		if walker_view != null and walker_view.is_carried():
+			from_cell = center
+		for candidate: Vector2i in candidates:
+			if _can_reach(from_cell, walker_id, candidate):
+				reachable.append(candidate)
+		if reachable.is_empty():
+			continue
+		candidates = reachable
 		candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 			if a.y != b.y:
 				return a.y < b.y
@@ -336,6 +356,18 @@ func _is_free_for(cell: Vector2i, walker_id: int) -> bool:
 		return false
 	var occupant: int = _grid.get_occupant(cell)
 	return occupant < 0 or occupant == walker_id
+
+
+## 从 from_cell 有没有一条真路径到 cell（没有 pathfinder 时按可达处理，保持旧行为）。
+## 被抱着的单位自己也用**锚点**（抱人者）的格来判断 —— 他的逻辑格还停在旧位置。
+func _can_reach(from_cell: Vector2i, walker_id: int, cell: Vector2i) -> bool:
+	if _pathfinder == null or from_cell.x < 0 or cell.x < 0:
+		return true
+	if from_cell == cell:
+		return true
+	var unit: UnitState = _scenario.unit_by_id(walker_id) if _scenario != null else null
+	var flying: bool = unit != null and unit.is_flying()
+	return not _pathfinder.find_path(from_cell, cell, flying).is_empty()
 
 
 func _path_between(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:

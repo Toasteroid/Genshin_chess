@@ -120,7 +120,12 @@ static func decide(
 				return result
 		return result
 
-	if selection != null and selection.mode == SelectionState.Mode.UNIT \
+	# 点可达空格 = 走这里。**锁着敌人（ATTACK_TARGET）时也算**：以前这里只认 UNIT，
+	# 于是「锁定敌人后点黄色可达格」被判成 CLEAR —— 玩家看到的就是「点上去没反应」
+	# （用户 2026-12-06 报障：标黄的格子点不动）。移动意图本来就该覆盖锁敌意图。
+	if selection != null \
+			and (selection.mode == SelectionState.Mode.UNIT \
+				or selection.mode == SelectionState.Mode.ATTACK_TARGET) \
 			and move_range != null and move_range.is_reachable(cell):
 		result.pick = Pick.MOVE_TO
 	return result

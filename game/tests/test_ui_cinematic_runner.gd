@@ -46,6 +46,7 @@ func _run() -> void:
 
 	await _test_walk_and_face()
 	await _test_carry()
+	await _test_walk_target_must_be_reachable()
 	await _test_order_and_flag()
 	await _test_region()
 	await _test_cast_chain()
@@ -85,6 +86,60 @@ func _free_neighbour_of(center: Vector2i, walker_id: int) -> Vector2i:
 			if occupant < 0 or occupant == walker_id:
 				return cell
 	return Vector2i(-1, -1)
+
+
+## 走位落点必须**真能走过去**：只判「空且能站」会选到墙围出的口袋格，
+## 于是 walk 拿不到路径 —— 逻辑瞬移、视图后补，玩家看到的就是「平移飞快」（用户 2026-12-06 报障）。
+func _test_walk_target_must_be_reachable() -> void:
+	var unit: UnitState = _enemy()
+	if unit == null:
+		_check("可达性夹具：需要一个单位", false)
+		return
+	var cell: Vector2i = _scene.grid.get_cell_of(unit.unit_id)
+	# 造一个口袋：目标格本身可站，但四邻全封成不可走
+	var pocket: Vector2i = Vector2i(-1, -1)
+	var saved: Dictionary = {}
+	for dy: int in [-1, 0, 1]:
+		for dx: int in [-1, 0, 1]:
+			var c: Vector2i = cell + Vector2i(dx, dy)
+			if not _scene.grid.is_inside(c) or _scene.grid.get_occupant(c) >= 0:
+				continue
+			var surrounded: bool = true
+			for d2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = c + d2
+				if _scene.grid.is_inside(n) and _scene.grid.is_terrain_walkable(n) \
+						and _scene.grid.get_occupant(n) < 0:
+					surrounded = false
+					break
+			if surrounded:
+				pocket = c
+				break
+		if pocket.x >= 0:
+			break
+	if pocket.x < 0:
+		# 场景里没有天然口袋：临时把 (1,1) 四周封死
+		pocket = Vector2i(1, 1)
+		for d3: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n2: Vector2i = pocket + d3
+			if _scene.grid.is_inside(n2):
+				saved[n2] = _scene.grid.get_cell_kind(n2)
+				_scene.grid.set_cell_kind(n2, CellKind.Type.IMPASSABLE_COVER)
+		_scene.pathfinder.rebuild()
+	_check("造出了口袋格（%s）" % str(pocket), _scene.grid.is_terrain_walkable(pocket))
+	var runner: CinematicRunner = _make_runner()
+	var picked: Vector2i = runner._nearest_free_near(cell, unit.unit_id, 3)
+	var pocket_center: Vector2i = pocket if pocket.x >= 0 else Vector2i(1, 1)
+	var picked_near_pocket: Vector2i = runner._nearest_free_near(pocket_center, unit.unit_id, 2)
+	_check("口袋中心附近选出的落点不是口袋本身（%s）" % str(picked_near_pocket),
+		picked_near_pocket != pocket_center or _scene.pathfinder.solid(pocket_center))
+	if picked_near_pocket.x >= 0 and picked_near_pocket != pocket_center:
+		_check("选出的落点确实有路径（%s）" % str(picked_near_pocket),
+			not _scene.pathfinder.find_path(cell, picked_near_pocket).is_empty())
+	# 还原地形
+	for n3: Vector2i in saved.keys():
+		_scene.grid.set_cell_kind(n3, int(saved[n3]))
+	if not saved.is_empty():
+		_scene.pathfinder.rebuild()
 
 
 func _enemy() -> UnitState:
