@@ -102,6 +102,7 @@ func list_slots() -> Array[Dictionary]:
 					"level_id": data.level_id,
 					"updated_at": data.updated_at,
 					"party_size": data.party.size(),
+					"name": str(data.name),
 					"chapter": str(battle.get("chapter", "")),
 					"has_battle": not battle.is_empty(),
 				})

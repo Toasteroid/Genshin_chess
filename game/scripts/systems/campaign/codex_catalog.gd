@@ -8,6 +8,7 @@ const CODEX_PATH: String = "res://data/codex/codex.json"
 const NPC_DOCS_PATH: String = "res://data/codex/npc_docs.json"
 const AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
 const SKILL_ASSET_DIR: String = "res://assets/ui/char_skill_assets/"
+const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 
 const NAME_EN_FALLBACK: Dictionary = {
 	"visage": "Visage Petrov III",
@@ -57,7 +58,9 @@ static func _summary_of(id: String, doc_entries: Dictionary) -> Dictionary:
 		if not (raw is Dictionary):
 			push_error("CodexCatalog: 单位配置不是 JSON 对象：%s" % unit_path)
 			return {}
-		var summary: Dictionary = (raw as Dictionary).duplicate(true)
+		# 单位 JSON 的 skills 是技能 id 字符串数组；不展开的话详情页会把 String 当 Dictionary 用
+		# （真机报错：fill_detail: Trying to assign value of type 'String' to a variable of type 'Dictionary'）
+		var summary: Dictionary = ContentRegistryClass.expand_skills(raw as Dictionary)
 		summary["cell"] = Vector2i.ZERO
 		summary["weapon"] = ""
 		if str(summary.get("name_en", "")).is_empty():

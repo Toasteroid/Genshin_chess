@@ -102,10 +102,50 @@ func _set_selection_marker(cell: Vector2i) -> void:
 		selection_marker.set_cell(cell)
 
 
-## 回合开始：玩家/敌人统一平滑对焦到当前行动者。
-func _focus_camera_on_turn(actor: UnitState) -> void:
-	if camera_controller != null and grid != null and actor != null and grid.has_unit(actor.unit_id):
+## 我方行动完之后，镜头先停这么久再切到下一个人（用户 2026-12-06）
+const CAMERA_TURN_DELAY: float = 1.0
+## 上一手结束的阵营（TURN_END 记录；-1 = 未知）
+var _last_turn_end_side: int = -1
+## 已经淡出过的意图：不要被「意图补全」立刻又补回来（否则淡出等于白做）
+var _intent_suppressed: Dictionary = {}
+
+
+func note_turn_end_side(side: int) -> void:
+	_last_turn_end_side = side
+
+
+func last_turn_end_side() -> int:
+	return _last_turn_end_side
+
+
+## 下一个 TURN_START 的镜头延迟：上一手是我方 -> 1 秒，否则立即
+func camera_delay_for_next_turn() -> float:
+	return CAMERA_TURN_DELAY if _last_turn_end_side == UnitState.Side.PLAYER else 0.0
+
+
+## 回合开始：玩家/敌人统一平滑对焦到当前行动者（可按延迟延后）。
+func _focus_camera_on_turn(actor: UnitState, delay: float = 0.0) -> void:
+	if camera_controller == null or grid == null or actor == null:
+		return
+	if delay <= 0.0 or not pacing_enabled:
+		_focus_camera_now(actor)
+		return
+	_focus_camera_later(actor, delay)
+
+
+func _focus_camera_now(actor: UnitState) -> void:
+	if grid != null and grid.has_unit(actor.unit_id):
 		camera_controller.focus_on_smooth(grid.get_cell_of(actor.unit_id))
+
+
+## 延迟对焦：期间如果又换人了就放弃（交给新的一次对焦），避免镜头来回跳
+func _focus_camera_later(actor: UnitState, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	if not is_inside_tree() or session == null or camera_controller == null:
+		return
+	if session.turn_manager.current_id() != actor.unit_id:
+		return
+	_focus_camera_now(actor)
 
 
 ## 进入地图的第一次我方回合：镜头同时框住我方全部单位；之后恢复正常跟随
@@ -481,6 +521,9 @@ func _ready() -> void:
 	camera_controller = BattleCameraController.new()
 	add_child(camera_controller)
 	if camera_controller.setup(camera, grid, get_viewport_rect().size):
+		# 滚轮在信息栏/技能面板里时只滚面板，不缩放地图
+		if hud != null:
+			camera_controller.set_scroll_guard(Callable(hud, "is_point_over_scroll_panel"))
 		get_viewport().size_changed.connect(func() -> void: camera_controller.set_view_size(get_viewport_rect().size))
 		# 进入地图立刻同时框住阿廖莎和沃雅妮莎，而不是先贴到某一个人身上
 		_frame_initial_camera()
@@ -636,9 +679,14 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 func _refresh_enemy_intents() -> void:
 	if board_view == null or scenario == null or session == null or pathfinder == null:
 		return
-	board_view.intents().clear_intents()
+	# 新回合/整盘刷新：解除「淡出后别补」的抑制
+	_intent_suppressed.clear()
 	var entries: Dictionary = AiIntentBoard.preview_all(
 		scenario, session, pathfinder, balance, UnitState.Side.ENEMY)
+	# 不再整体 clear（那会让所有意图同一帧消失）：多出来的单位淡出，其余原地替换
+	for raw_existing: Variant in board_view.intents().unit_ids():
+		if not entries.has(int(raw_existing)):
+			board_view.intents().fade_out(int(raw_existing))
 	for unit_id: Variant in entries.keys():
 		board_view.intents().set_intent(int(unit_id), entries[unit_id] as Array)
 
@@ -655,6 +703,8 @@ func _ensure_enemy_intents() -> void:
 	var current_id: int = current.unit_id if current != null else -1
 	for unit: UnitState in scenario.units:
 		if not unit.is_active() or unit.side != UnitState.Side.ENEMY:
+			continue
+		if _intent_suppressed.has(unit.unit_id):
 			continue
 		if not board_view.intents().intent_of(unit.unit_id).is_empty():
 			continue
@@ -680,23 +730,45 @@ func _prune_misplaced_intents() -> void:
 		var steps: Array = board_view.intents().intent_of(unit_id)
 		if steps.is_empty():
 			continue
-		if (steps[0] as Dictionary).get("from_cell") == grid.get_cell_of(unit_id):
+		var current_cell: Vector2i = grid.get_cell_of(unit_id)
+		if (steps[0] as Dictionary).get("from_cell") == current_cell:
 			continue
-		# 为什么是清掉而不是重算：这类错位绝大多数发生在**单位正在走位**的过程中
-		# （格子逐格更新，而计划是从起点算的）。这时再显示一条从起点出发的虚线，
-		# 看起来就是「线挂在人后面」。走完落格会补发 MOVED，届时按新格子重算。
-		_log_step("intent_dropped:u%d" % unit_id)
-		board_view.intents().clear_intent(unit_id)
+		# 用户口径（2026-12-06）：按意图走就「身后那段消失、身前不动」，所以这里是**剪**不是清；
+		# 不在路径上 = 偏离意图 -> 记实际轨迹（红虚线），原来的意图线留到行动结束再淡出。
+		if board_view.intents().trim_at(unit_id, current_cell):
+			continue
+		board_view.intents().add_actual_cell(unit_id, current_cell)
+
+
+## 敌人走完一步（MOVED + 动画播完）：按意图走就剪掉身后那段；偏离就记红虚线。
+## 不在这里重算意图 —— 重算会让整条线「闪一下再出现」（用户 2026-12-06 报障）。
+func _on_enemy_step_done(unit_id: int) -> void:
+	if board_view == null or grid == null:
+		return
+	var cell: Vector2i = grid.get_cell_of(unit_id)
+	if board_view.intents().trim_at(unit_id, cell):
+		return
+	board_view.intents().add_actual_cell(unit_id, cell)
+
+
+## 意图淡出（回合结束 / 失效）：绝不瞬间消失；淡出过的先别再补，等它下次轮到自己/新回合
+func _fade_enemy_intent(unit_id: int) -> void:
+	if board_view == null:
+		return
+	_intent_suppressed[unit_id] = true
+	board_view.intents().fade_out(unit_id)
 
 
 ## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
 func _update_enemy_intent(unit_id: int) -> void:
 	if board_view == null or scenario == null or session == null or pathfinder == null:
 		return
+	# 轮到它了 / 明确重算：允许重新出现意图
+	_intent_suppressed.erase(unit_id)
 	var unit: UnitState = scenario.unit_by_id(unit_id)
 	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY \
 			or (session.current_unit() != null and session.current_unit().unit_id != unit_id):
-		board_view.intents().clear_intent(unit_id)
+		_fade_enemy_intent(unit_id)
 		return
 	# AP 用完不是「清空意图」的理由：它这一手做过的事要一直显示到回合结束
 	# （用户 2026-12-05：意图会一闪而过然后消失）
@@ -714,7 +786,7 @@ func _update_enemy_intent(unit_id: int) -> void:
 func _clear_enemy_intent(unit_id: int) -> int:
 	if board_view == null:
 		return 0
-	board_view.intents().clear_intent(unit_id)
+	_fade_enemy_intent(unit_id)
 	return board_view.intents().count()
 
 
@@ -1216,7 +1288,7 @@ func open_save_picker() -> void:
 	var service: Node = _save_service()
 	if service == null:
 		return
-	_slot_picker.open(service.store)
+	_slot_picker.open(service.store, "")
 	_pause_menu.visible = false
 
 
@@ -1251,7 +1323,7 @@ func _on_save_slot_chosen(slot: int) -> void:
 		if (service.data.party as Array).is_empty():
 			for member: Variant in _pending_party:
 				service.data.party.append((member as Dictionary).duplicate(true))
-	var result: Dictionary = service.save_to_slot(slot, snapshot)
+	var result: Dictionary = service.save_to_slot(slot, snapshot, _slot_picker.typed_name())
 	if bool(result.get("ok", false)):
 		_slot_picker.visible = false
 		_pause_menu.visible = true

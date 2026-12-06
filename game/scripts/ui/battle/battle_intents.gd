@@ -74,6 +74,41 @@ func _locked(scope: String) -> bool:
 	return true
 
 
+## 处理「技能选目标」的一次落点。尸体格（枭首）没有目标单位，单独走分支。
+## 抽成公开方法：既能被 on_input 调用，也能被测试直接驱动。
+func handle_skill_target(cell: Vector2i, unit_id: int) -> void:
+	var caster: UnitState = scenario.unit_by_id(selection.selected_unit_id) if scenario != null else null
+	if caster == null:
+		caster = session.current_unit()
+	var chosen: CharacterSkill = _character_skill_of(caster, selection.pending_skill_id)
+	if caster == null or chosen == null:
+		Reject.warn("技能", "技能目标失效", str(unit_id))
+		host._clear_selection()
+		return
+	# 尸体目标技能（枭首）：点的是尸体格，没有目标单位，
+	# 不能走「目标单位必须存在」的校验（用户 2026-12-06：枭首因此完全放不出来）
+	if chosen.effect == "headhunt":
+		skill_caster.cast_headhunt(caster, chosen, cell)
+		return
+	var target: UnitState = scenario.unit_by_id(unit_id)
+	if target == null:
+		Reject.warn("技能", "技能目标失效", str(unit_id))
+		host._clear_selection()
+		return
+	if chosen.effect == "splitter":
+		skill_caster.cast_splitter(caster, target, chosen)
+	elif chosen.effect == "flail":
+		skill_caster.cast_flail(caster, target, chosen)
+	elif chosen.effect == "control":
+		var count: int = selection.toggle_skill_target(target.unit_id)
+		hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
+		host._sync_view()
+	else:
+		Reject.warn("技能", "技能机制未实现：%s" % chosen.effect, str(chosen.id))
+		hud.set_hud("技能机制未实现：%s" % chosen.effect)
+		host._clear_selection()
+
+
 func on_input(event: InputEvent, camera: Camera2D) -> void:
 	# 演出输入锁：玩家的键鼠输入一律不生效（AI/剧本推进不经过这里）
 	if host != null and host.input_locked:
@@ -189,27 +224,8 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			var caster_cell: Vector2i = scenario.grid.get_cell_of(direction_actor.unit_id)
 			skill_caster.cast_terrain(direction_actor, chosen_dir, cell - caster_cell)
 		ClickRouter.Pick.SKILL_TARGET:
-			var caster: UnitState = session.current_unit()
-			var target: UnitState = scenario.unit_by_id(result.unit_id)
-			var chosen: CharacterSkill = _character_skill_of(caster, selection.pending_skill_id)
-			if caster == null or target == null or chosen == null:
-				Reject.warn("技能", "技能目标失效", str(result.unit_id))
-				host._clear_selection()
-				return
-			if chosen.effect == "splitter":
-				skill_caster.cast_splitter(caster, target, chosen)
-			elif chosen.effect == "headhunt":
-				skill_caster.cast_headhunt(caster, chosen, result.cell)
-			elif chosen.effect == "flail":
-				skill_caster.cast_flail(caster, target, chosen)
-			elif chosen.effect == "control":
-				var count: int = selection.toggle_skill_target(target.unit_id)
-				hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
-				host._sync_view()
-			else:
-				Reject.warn("技能", "技能机制未实现：%s" % chosen.effect, str(chosen.id))
-				hud.set_hud("技能机制未实现：%s" % chosen.effect)
-				host._clear_selection()
+			handle_skill_target(cell, result.unit_id)
+			return
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
 				if not target_intents.armed_slot.is_empty():

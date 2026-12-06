@@ -167,7 +167,9 @@ func play_events() -> void:
 				if hud.turn_banner != null and started != null:
 					hud.turn_banner.show_turn(scenario.name_of(event.unit_id), started.side)
 				if started != null:
-					host._focus_camera_on_turn(started)
+					# 我方行动完之后，镜头先停 1 秒再切到下一个人（用户 2026-12-06）
+					host._focus_camera_on_turn(started, host.camera_delay_for_next_turn())
+					host.note_turn_end_side(-1)
 					# 轮到自己时按当前局面重算意图：公示的计划必须和它**即将做**的事一致
 					# （回合开始时算的计划会因为别人移动/死亡而过期，用户 2026-12-05：显示的意图和实际不符）
 					if started.side == UnitState.Side.ENEMY:
@@ -176,7 +178,11 @@ func play_events() -> void:
 				host._refresh_turn_order_bar()
 				# 敌人回合结束：它的意图立刻清掉（用户口径：行动后立刻清，不等下回合）
 				if event.kind == BattleEvent.Kind.TURN_END:
-					host._clear_enemy_intent(event.unit_id)
+					# 淡出而不是瞬间清掉（用户 2026-12-06：不许一闪而过）
+					host._fade_enemy_intent(event.unit_id)
+					var ended: UnitState = scenario.unit_by_id(event.unit_id)
+					if ended != null:
+						host.note_turn_end_side(ended.side)
 			BattleEvent.Kind.ACTION_PERFORMED:
 				# 敌人刚做完一个动作：立刻按剩余 AP 重算它的意图（用完了就清掉）；
 				# 玩家刚行动完：只重算「目标已经失效」的那几个敌人。
@@ -201,7 +207,8 @@ func play_events() -> void:
 				# 动画结束后格子才是最终格，此时按新格子重算意图（走位期间那条计划已经清掉）
 				var moved_unit: UnitState = scenario.unit_by_id(event.unit_id)
 				if moved_unit != null and moved_unit.side == UnitState.Side.ENEMY:
-					host._update_enemy_intent(event.unit_id)
+					# 不重算：按意图走就剪掉身后那段，偏离就画红虚线（用户 2026-12-06）
+					host._on_enemy_step_done(event.unit_id)
 			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
 			BattleEvent.Kind.FORCED_RETREAT:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**

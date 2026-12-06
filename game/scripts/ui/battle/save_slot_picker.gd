@@ -12,6 +12,8 @@ const SLOT_COUNT: int = 10
 
 var _grid: GridContainer = null
 var _info: Label = null
+var _name_edit: LineEdit = null
+var _default_name: String = ""
 var _store = null
 var _rows_by_slot: Dictionary = {}
 
@@ -34,8 +36,7 @@ func _ready() -> void:
 	title.text = "保存到哪个存档？"
 	title.add_theme_font_size_override("font_size", 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	title.position = Vector2(-200.0, 90.0)
+	title.position = Vector2(760.0, 96.0)
 	title.size = Vector2(400.0, 44.0)
 	add_child(title)
 	_grid = GridContainer.new()
@@ -43,14 +44,26 @@ func _ready() -> void:
 	_grid.columns = 2
 	_grid.add_theme_constant_override("h_separation", 16)
 	_grid.add_theme_constant_override("v_separation", 12)
-	_grid.set_anchors_preset(Control.PRESET_CENTER)
-	_grid.position = Vector2(-330.0, -170.0)
+	# 绝对定位（不用 CENTER 锚点 + 负偏移：那样会容器/命中框对不上，真机点击会点空）
+	_grid.position = Vector2(630.0, 170.0)
+	_grid.size = Vector2(660.0, 470.0)
 	add_child(_grid)
+	var name_row: HBoxContainer = HBoxContainer.new()
+	name_row.name = "NameRow"
+	name_row.position = Vector2(630.0, 116.0)
+	name_row.add_theme_constant_override("separation", 10)
+	add_child(name_row)
+	name_row.add_child(_make_hint("存档名"))
+	_name_edit = LineEdit.new()
+	_name_edit.name = "NameEdit"
+	_name_edit.custom_minimum_size = Vector2(420.0, 40.0)
+	_name_edit.placeholder_text = "不填就用关卡名"
+	_name_edit.max_length = 24
+	name_row.add_child(_name_edit)
 	_info = Label.new()
 	_info.name = "Info"
 	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_info.position = Vector2(-300.0, -140.0)
+	_info.position = Vector2(660.0, 960.0)
 	_info.size = Vector2(600.0, 32.0)
 	add_child(_info)
 	var cancel: Button = Button.new()
@@ -70,10 +83,31 @@ func _ready() -> void:
 
 
 ## 打开并刷新槽位列表；store 由调用方注入（测试用独立目录）
-func open(p_store) -> void:
+## default_name：输入框的初始值（一般是「关卡名 · 章节」）
+func open(p_store, default_name: String = "") -> void:
 	_store = p_store
+	_default_name = default_name
+	if _name_edit != null:
+		_name_edit.text = default_name
 	_rebuild()
 	visible = true
+
+
+## 当前输入框里的名字（已去空白）
+func typed_name() -> String:
+	return "" if _name_edit == null else _name_edit.text.strip_edges()
+
+
+func name_edit() -> LineEdit:
+	return _name_edit
+
+
+func _make_hint(text: String) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
+	return label
 
 
 func slot_count() -> int:
@@ -110,7 +144,9 @@ func _rebuild() -> void:
 		var label: String = "存档 %02d（空）" % slot
 		if not row.is_empty():
 			var chapter: String = str(row.get("chapter", ""))
-			label = "存档 %02d  %s%s" % [slot, str(row.get("updated_at", "")),
+			var custom: String = str(row.get("name", ""))
+			label = "存档 %02d  %s%s" % [slot,
+				custom if not custom.is_empty() else str(row.get("updated_at", "")),
 				("  " + chapter) if not chapter.is_empty() else ""]
 		bar.text = label
 		bar.pressed.connect(_on_slot_pressed.bind(slot))

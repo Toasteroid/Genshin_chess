@@ -155,7 +155,12 @@ static func fill_detail(
 	if skills.is_empty():
 		container.add_child(UiStyleClass.label("（暂无技能）", 12, UiStyleClass.TEXT_DIM))
 	else:
-		for skill: Dictionary in skills:
+		for raw_skill: Variant in skills:
+			# 技能条目正常是字典；万一数据退回「技能 id 字符串」也不能把整个页面炸掉
+			# （真机：fill_detail: Trying to assign value of type 'String' to type 'Dictionary'）
+			var skill: Dictionary = _normalize_skill(raw_skill)
+			if skill.is_empty():
+				continue
 			container.add_child(_make_skill_row(skill, accent))
 	if show_loadout:
 		container.add_child(_make_loadout_tabs(picked))
@@ -355,6 +360,17 @@ static func _read_json(path: String) -> Dictionary:
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else {}
+
+
+## 技能条目统一成字典：字典原样返回，字符串当成 id 包一层
+static func _normalize_skill(raw: Variant) -> Dictionary:
+	if raw is Dictionary:
+		return raw as Dictionary
+	if raw is String or raw is StringName:
+		var skill_id: String = str(raw)
+		push_warning("PartySelectWidgets: 技能条目是 id 字符串（%s），请在数据层展开" % skill_id)
+		return {"id": skill_id, "name": skill_id, "description": "", "cd": "PASSIVE", "ap": 0}
+	return {}
 
 
 static func _make_skill_row(skill: Dictionary, accent: Color) -> Control:

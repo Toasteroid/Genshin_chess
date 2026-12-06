@@ -81,6 +81,28 @@ func _run() -> void:
 	_check("主页图鉴入口指向图鉴场景",
 		str(home.get("codex_scene", "")) == "res://scenes/ui/codex.tscn")
 
+	# 每条目的技能都必须是字典（单位 JSON 的 skills 是 id 字符串，进图鉴前必须展开）
+	var bad_skill_entries: Array = []
+	for tab_id: String in ["characters", "npcs", "enemies"]:
+		for summary: Dictionary in (page._tabs.get(tab_id, []) as Array):
+			for raw_skill: Variant in (summary.get("skills", []) as Array):
+				if not (raw_skill is Dictionary):
+					bad_skill_entries.append("%s/%s:%s" % [tab_id, str(summary.get("id", "")), str(raw_skill)])
+	_check("所有图鉴条目的技能都已展开成字典（异常 %s）" % str(bad_skill_entries),
+		bad_skill_entries.is_empty())
+	# 每个条目都能填出详情（真机曾在 fill_detail 里崩过）
+	var detail_failures: Array = []
+	for tab_id2: String in ["characters", "npcs", "enemies"]:
+		page._switch_tab(tab_id2)
+		await _frames(1)
+		for summary2: Dictionary in (page._tabs.get(tab_id2, []) as Array):
+			var entry_id: String = str(summary2.get("id", ""))
+			page._select_unit(entry_id)
+			await _frames(1)
+			if page._detail.get_child_count() == 0:
+				detail_failures.append("%s/%s" % [tab_id2, entry_id])
+	_check("每个图鉴条目都能填出详情（异常 %s）" % str(detail_failures), detail_failures.is_empty())
+
 	page.queue_free()
 	await _frames(1)
 	print("")

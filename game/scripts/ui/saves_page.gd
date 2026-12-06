@@ -77,8 +77,9 @@ func _build_slots() -> void:
 			# 存档 01 / 妖精村 第一关 / 章节 · 时间
 			var chapter: String = str(row.get("chapter", ""))
 			var stamp: String = str(row.get("updated_at", ""))
-			button.text = "存档 %02d\n%s\n%s" % [slot,
-				_level_title(str(row.get("level_id", ""))),
+			var custom: String = str(row.get("name", ""))
+			var title: String = custom if not custom.is_empty() else _level_title(str(row.get("level_id", "")))
+			button.text = "存档 %02d\n%s\n%s" % [slot, title,
 				("%s   %s" % [chapter, stamp]) if not chapter.is_empty() else stamp]
 			button.disabled = false
 			button.pressed.connect(_on_slot_pressed.bind(slot))

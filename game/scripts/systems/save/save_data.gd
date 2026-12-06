@@ -7,6 +7,8 @@ const VERSION: int = 1
 
 var version: int = VERSION
 var slot: int = 1
+## 自定义存档名（空 = 界面回落到关卡名/章节）
+var name: String = ""
 var level_id: String = ""
 var map_path: String = ""
 var seed: int = 0
@@ -28,6 +30,7 @@ var _last_error: String = ""
 func load_from_dict(data: Dictionary) -> bool:
 	version = int(data.get("version", 0))
 	slot = int(data.get("slot", 0))
+	name = str(data.get("name", ""))
 	level_id = str(data.get("level_id", ""))
 	map_path = str(data.get("map_path", ""))
 	seed = int(data.get("seed", 0))
@@ -59,6 +62,7 @@ func to_dict() -> Dictionary:
 	return {
 		"version": version,
 		"slot": slot,
+		"name": name,
 		"level_id": level_id,
 		"map_path": map_path,
 		"seed": seed,

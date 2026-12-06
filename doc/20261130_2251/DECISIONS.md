@@ -744,3 +744,32 @@ ESC 菜单新增「读取存档」可回到存档页。
 
 `test_save_edge_states` 扩到 17 项（新增 case D：已 spawn 章节读档后单位不重复）。
 全量 SUITES=180 / TOTAL=6455 / FAILSUITES=0。
+
+## 四十八、2026-12-06 第二轮：命名存档 / 意图生命周期 / 镜头延迟 / 滚轮 / 枭首 / 图鉴闪退
+
+**(1) 存档自定义命名**：`SaveData.name`（空 = 界面回落到关卡名）；ESC 保存面板加「存档名」输入框，
+选槽位时一并落盘；存档页/槽位面板优先显示自定义名。守卫：`test_pause_menu_save` 增「自定义名落盘」（14 项）。
+
+**(2) 敌人意图不再闪**：
+- 按意图走 → `IntentOverlay.trim_at()` 把**身后那段**剪掉（身前不动）；
+- 偏离意图 → `add_actual_cell()` 画**红色虚线**实际轨迹，原意图线留着；
+- 结束/失效 → `fade_out()`（0.35s 渐隐）而不是 `clear_intent()`；`_intent_suppressed` 防止「意图补全」立刻补回来；
+- `_refresh_enemy_intents` 不再整体 clear（只对消失的单位淡出）。
+守卫：新增 `test_intent_lifecycle`（15 项）；`test_ui_intent_freshness` 改为新契约（5 项）。
+
+**(3) 我方行动后镜头延迟 1 秒**：`CAMERA_TURN_DELAY=1.0`；presenter 在 TURN_END 记录阵营，
+下一个 TURN_START 按上一手决定延迟；`_focus_camera_later` 期间换人就放弃（不来回跳）。
+守卫：`test_camera_turn_delay`（6 项）。
+
+**(4) 滚轮不穿透**：`BattleHud.is_point_over_scroll_panel()`（信息栏/技能面板矩形）+
+`CameraController.set_scroll_guard()`；滚轮在面板里只滚面板，不再缩放地图。守卫：`test_ui_scroll_guard`（8 项）。
+
+**(5) 枭首不能用**：真因是 `ClickRouter` 能解析出「尸体格 → SKILL_TARGET（unit=-1）」，
+但意图层要求目标单位必须存在 → 永远被拒。抽出 `handle_skill_target()`，尸体技能先走分支；
+并在选技能时把射程内尸体格交给棋盘画**绿色虚线**（`board_view.set_corpse_cells`）。守卫：`test_headhunt_corpse_target`（6 项）。
+
+**(6) 图鉴闪退**：单位 JSON 的 `skills` 是 id 字符串数组，图鉴详情把 String 当 Dictionary 用。
+修法：`CodexCatalog` 对单位摘要跑 `ContentRegistry.expand_skills()`；`fill_detail` 再兜一层（字符串合法化）。
+守卫：`test_codex_page` 增「所有条目技能都已展开」「每个条目都能填出详情」（26 项）。
+
+全量：SUITES=184 / TOTAL=6494 / FAILSUITES=0 / WALL≈39s。

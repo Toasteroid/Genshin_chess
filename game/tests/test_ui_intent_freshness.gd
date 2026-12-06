@@ -62,9 +62,11 @@ func _run() -> void:
 
 	# 该敌人不是当前行动者：重算会把它清掉（设计如此）。真正的不变量是下面这条：
 	# 任何意图的第一步都不得从「它已经不在的格子」出发。
+	# 新契约（2026-12-06）：按意图走 -> 剪成从新格子出发；偏离意图 -> 记红虚线、旧线留着淡出。
 	var after: Array = overlay.intent_of(enemy_id)
-	_check("移动后不会留下「从旧格子出发」的意图（%d 步）" % after.size(),
-		after.is_empty() or (after[0] as Dictionary).get("from_cell") == to_cell)
+	var deviated: bool = not (overlay.actual_path_of(enemy_id) as Array).is_empty()
+	_check("移动后：要么从新格子出发，要么记为「偏离」（%d 步 / 偏离 %s）" % [after.size(), str(deviated)],
+		after.is_empty() or (after[0] as Dictionary).get("from_cell") == to_cell or deviated)
 	# 全部意图都要从各自当前格子出发（不只是被移动的那个）
 	var stale: int = 0
 	for raw_id: Variant in overlay.unit_ids():
@@ -72,9 +74,12 @@ func _run() -> void:
 		var steps2: Array = overlay.intent_of(uid)
 		if steps2.is_empty():
 			continue
-		if (steps2[0] as Dictionary).get("from_cell") != scene.grid.get_cell_of(uid):
+		if (steps2[0] as Dictionary).get("from_cell") == scene.grid.get_cell_of(uid):
+			continue
+		# 允许：这条线是「偏离前的原计划」，已经记了红虚线、正在淡出
+		if (overlay.actual_path_of(uid) as Array).is_empty():
 			stale += 1
-	_check("没有意图停留在旧格子上（残留 %d 个）" % stale, stale == 0)
+	_check("没有「无解释地停在旧格子」的意图（残留 %d 个）" % stale, stale == 0)
 
 	_finish(scene)
 

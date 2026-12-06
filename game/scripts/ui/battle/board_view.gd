@@ -77,12 +77,16 @@ func exit_region_cells() -> Array[Vector2i]:
 var _weapon_range: Array[Vector2i] = []
 ## 方向型角色技能的候选地面（地形战术：正上/下/左/右 1~2 格）
 var _skill_direction_cells: Array[Vector2i] = []
+## 枭首候选尸体格（选技能时高亮）
+var _corpse_cells: Array[Vector2i] = []
 var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
 ## 命中率必须画在单位层之上（不能和棋盘一起被小人/血条盖住）。
 var _hit_label: Label = null
 const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
 const WEAPON_RANGE_COLOR: Color = Color(0.30, 1.0, 0.42, 0.98)
+## 枭首候选格（敌人尸体）：绿色虚线，和武器射程区分开（更亮、更密）
+const CORPSE_CELLS_COLOR: Color = Color(0.36, 1.0, 0.58, 0.98)
 ## 掩体边界是独立静态层：只在开关/数据变化时重绘，不跟悬停重绘。
 var _cover_overlay: Node2D = null
 
@@ -188,6 +192,16 @@ func set_skill_direction_cells(cells: Array[Vector2i]) -> void:
 
 func skill_direction_cells() -> Array[Vector2i]:
 	return _skill_direction_cells.duplicate()
+
+
+## 枭首候选尸体格（绿虚线）
+func set_corpse_cells(cells: Array[Vector2i]) -> void:
+	_corpse_cells = cells.duplicate()
+	queue_redraw()
+
+
+func corpse_cells() -> Array[Vector2i]:
+	return _corpse_cells.duplicate()
 
 
 func weapon_range_cells() -> Array[Vector2i]:
@@ -339,6 +353,7 @@ func _draw() -> void:
 	_draw_exit_region(cell_size)
 	_draw_weapon_range(cell_size)
 	_draw_skill_direction(cell_size)
+	_draw_corpse_cells(cell_size)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
 		# 与移动范围完全同一套描边参数，只换颜色：不会把相邻格子的靶子盖住
 		for group: Array in RangeOutline.components([_destination]):
@@ -386,6 +401,15 @@ func _draw_skill_direction(cell_size: float) -> void:
 	for group: Array in RangeOutline.components(_skill_direction_cells):
 		RangeOutline.draw_region(self, group, Color(0.35, 0.92, 1.0, 0.95), cell_size,
 			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
+
+
+## 枭首候选尸体格：绿色虚线区域（与武器射程的绿虚线同款，但更亮）
+func _draw_corpse_cells(cell_size: float) -> void:
+	if _corpse_cells.is_empty():
+		return
+	for group: Array in RangeOutline.components(_corpse_cells):
+		RangeOutline.draw_dashed_region(self, group, CORPSE_CELLS_COLOR, cell_size,
+			OUTLINE_WIDTH * 1.2, OUTLINE_INSET, OUTLINE_RADIUS, false, 6.0)
 
 
 func _draw_peek_arrow(from: Vector2, to: Vector2) -> void:

@@ -73,6 +73,7 @@ func _run() -> void:
 	var slot2: Button = picker.slot_button(2)
 	_check("2 号槽按钮存在且可点（%s）" % (slot2.text if slot2 != null else "null"),
 		slot2 != null and not slot2.disabled and slot2.text.contains("存档 02"))
+	picker.name_edit().text = "决战前夜"
 	slot2.pressed.emit()
 	await _frames(2)
 	var store = SaveStoreClass.new()
@@ -90,6 +91,11 @@ func _run() -> void:
 		if int(row2.get("slot", 0)) == 2:
 			saved_chapter = str(row2.get("chapter", ""))
 	_check("槽位里带战斗章节（%s）" % saved_chapter, not saved_chapter.is_empty())
+	var saved_name: String = ""
+	for row4: Dictionary in rows:
+		if int(row4.get("slot", 0)) == 2:
+			saved_name = str(row4.get("name", ""))
+	_check("存档自定义名落盘（%s）" % saved_name, saved_name == "决战前夜")
 	_check("保存后回到菜单并给出提示（%s）" % menu.toast_text(),
 		menu.visible and menu.toast_text().contains("存档"))
 	# 保存之后继续打，自动存档必须写回同一个槽位（别偷偷覆盖别的档）

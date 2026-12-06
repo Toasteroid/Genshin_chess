@@ -129,9 +129,10 @@ func autosave_battle(snapshot: Dictionary, force: bool = false) -> Dictionary:
 
 ## 保存到指定槽位（关卡内 ESC -> 保存：玩家自己选槽位）。
 ## 会把「关卡 + 队伍 + 进度 + 当前战斗快照」整份写进目标槽位。
-func save_to_slot(p_slot: int, snapshot: Dictionary) -> Dictionary:
+func save_to_slot(p_slot: int, snapshot: Dictionary, display_name: String = "") -> Dictionary:
 	ensure()
 	var target: int = maxi(1, p_slot)
+	data.name = display_name.strip_edges()
 	if not snapshot.is_empty():
 		data.battle = snapshot.duplicate(true)
 	var previous_slot: int = slot

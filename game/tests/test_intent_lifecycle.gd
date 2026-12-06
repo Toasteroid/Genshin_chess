@@ -1,0 +1,168 @@
+extends SceneTree
+## 敌人意图的生命周期（用户 2026-12-06）：
+##   ① 按意图走：身后那段被剪掉，身前不动；
+##   ② 偏离意图：记一条红色实际轨迹，原意图先留着；
+##   ③ 结束/失效：淡出，不是瞬间消失。
+
+const Scene = preload("res://scenes/tests/battle_3v3.tscn")
+const Overlay = preload("res://scripts/ui/battle/intent_overlay.gd")
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== 敌人意图：剪断 / 红虚线 / 淡出 ===")
+	_test_overlay()
+	await _test_scene()
+
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+## 纯绘制层：数据契约
+func _test_overlay() -> void:
+	var overlay: IntentOverlay = Overlay.new()
+	root.add_child(overlay)
+	var steps: Array = [{
+		"ap_index": 1,
+		"path": [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1)],
+		"from_cell": Vector2i(1, 1),
+		"target_cell": Vector2i(3, 1),
+		"label": "移动",
+		"fire": false,
+	}]
+	overlay.set_intent(7, steps)
+	_check("意图已设置", overlay.count() == 1 and overlay.steps_of(7) == 1)
+	_check("按意图走到 (2,1) 命中路径", overlay.trim_at(7, Vector2i(2, 1)))
+	var trimmed: Array = overlay.intent_of(7)
+	var path: Array = (trimmed[0] as Dictionary).get("path", [])
+	_check("身后那段被剪掉（%s）" % str(path), path.size() == 2 and path[0] == Vector2i(2, 1))
+	_check("不在路径上返回 false（偏离）", not overlay.trim_at(7, Vector2i(9, 9)))
+	overlay.add_actual_cell(7, Vector2i(4, 4))
+	overlay.add_actual_cell(7, Vector2i(4, 4))
+	overlay.add_actual_cell(7, Vector2i(5, 4))
+	_check("实际轨迹去重相邻重复（%s）" % str(overlay.actual_path_of(7)),
+		(overlay.actual_path_of(7) as Array).size() == 2)
+	overlay.fade_out(7, 0.2)
+	_check("淡出先开始，不立刻消失（alpha=%.2f）" % overlay.alpha_of(7), overlay.alpha_of(7) >= 1.0)
+	await create_timer(0.35).timeout
+	_check("淡出结束后意图被清掉（count=%d）" % overlay.count(), overlay.count() == 0)
+	overlay.queue_free()
+
+
+## 真场景：走一步 / 偏离 / 结束
+func _test_scene() -> void:
+	var scene = Scene.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	scene.auto_advance = false
+	scene.level_id = "fairy_village_01"
+	root.add_child(scene)
+	await _frames(6)
+	for i: int in 3:
+		scene.story_runner.skip_chapter()
+		await _frames(2)
+	scene._story_battle_start()
+	await _frames(8)
+	# 反复推进，直到有敌人给出「带移动路径」的意图
+	var enemy_id: int = -1
+	var path: Array = []
+	for attempt: int in 8:
+		scene._refresh_enemy_intents()
+		await _frames(2)
+		for raw_id: Variant in scene.board_view.intents().unit_ids():
+			var steps: Array = scene.board_view.intents().intent_of(int(raw_id))
+			for raw_step: Variant in steps:
+				var candidate: Array = (raw_step as Dictionary).get("path", [])
+				if candidate.size() >= 2:
+					enemy_id = int(raw_id)
+					path = candidate
+					break
+			if enemy_id >= 0:
+				break
+		if enemy_id >= 0:
+			break
+		scene.session.end_turn()
+		for push: int in 6:
+			scene.session.advance()
+		await _frames(3)
+	_check("找到带移动路径的敌人意图（u%d / %s）" % [enemy_id, str(path)], enemy_id >= 0)
+	if enemy_id < 0 or path.size() < 2:
+		scene.queue_free()
+		return
+
+	# ① 按意图走一步：剪掉身后
+	var step_cell: Vector2i = path[1]
+	var from_cell: Vector2i = scene.grid.get_cell_of(enemy_id)
+	scene.grid.remove_unit(enemy_id)
+	scene.grid.place_unit(enemy_id, step_cell)
+	if scene.pathfinder != null:
+		scene.pathfinder.sync_cells([from_cell, step_cell])
+	await _frames(3)
+	var after_steps: Array = scene.board_view.intents().intent_of(enemy_id)
+	_check("走一步后意图还在（没有闪空）", not after_steps.is_empty())
+	var after_path: Array = (after_steps[0] as Dictionary).get("path", []) if not after_steps.is_empty() else []
+	_check("意图从新格子开始（%s）" % str(after_path),
+		after_path.is_empty() or after_path[0] == step_cell)
+
+	# ② 偏离意图：红虚线 + 意图仍在
+	var off_cell: Vector2i = _free_far_cell(scene, step_cell, path)
+	_check("找到偏离用的格子（%s）" % str(off_cell), off_cell.x >= 0)
+	if off_cell.x >= 0:
+		var prev: Vector2i = scene.grid.get_cell_of(enemy_id)
+		scene.grid.remove_unit(enemy_id)
+		scene.grid.place_unit(enemy_id, off_cell)
+		if scene.pathfinder != null:
+			scene.pathfinder.sync_cells([prev, off_cell])
+		await _frames(3)
+		_check("偏离后记下实际轨迹（%s）" % str(scene.board_view.intents().actual_path_of(enemy_id)),
+			not (scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
+		_check("偏离后原意图还在（等行动结束再淡出）",
+			not scene.board_view.intents().intent_of(enemy_id).is_empty())
+
+	# ③ 结束：淡出
+	scene._fade_enemy_intent(enemy_id)
+	await _frames(2)
+	_check("淡出开始（alpha=%.2f）" % scene.board_view.intents().alpha_of(enemy_id),
+		scene.board_view.intents().alpha_of(enemy_id) <= 1.0)
+	await create_timer(0.6).timeout
+	_check("淡出完成后被清掉", scene.board_view.intents().intent_of(enemy_id).is_empty())
+
+	scene.queue_free()
+	await _frames(2)
+
+
+func _free_far_cell(scene, near: Vector2i, path: Array) -> Vector2i:
+	for radius: int in range(2, 6):
+		for dy: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				if maxi(absi(dx), absi(dy)) != radius:
+					continue
+				var cell: Vector2i = near + Vector2i(dx, dy)
+				if not scene.grid.is_inside(cell) or scene.grid.is_prop(cell):
+					continue
+				if scene.grid.get_occupant(cell) != -1 or not scene.grid.is_terrain_walkable(cell):
+					continue
+				if path.has(cell):
+					continue
+				return cell
+	return Vector2i(-1, -1)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   %s" % label)
+	else:
+		_failures += 1
+		print("  FAIL %s" % label)

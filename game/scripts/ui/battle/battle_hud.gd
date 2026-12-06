@@ -291,6 +291,17 @@ func _build_info_panel() -> void:
 
 
 ## 左下角角色技能面板：按钮像 INFO 一样贴在左侧，点击后向右展开。
+## 该屏幕坐标是否落在「可滚动 HUD 面板」上：信息栏（右侧 INFO）与左下技能面板。
+## 滚轮落在这些面板里时归面板自己滚动，不能再同时缩放地图（用户 2026-12-06 报障）。
+func is_point_over_scroll_panel(screen_pos: Vector2) -> bool:
+	for panel: Control in [info_panel_host, character_skill_panel]:
+		if panel == null or not panel.is_inside_tree() or not panel.is_visible_in_tree():
+			continue
+		if panel.get_global_rect().has_point(screen_pos):
+			return true
+	return false
+
+
 func _build_character_skill_panel(on_skill_pressed: Callable) -> void:
 	var hud: Node = host.get_node_or_null(^"BattleHUD")
 	if hud == null:

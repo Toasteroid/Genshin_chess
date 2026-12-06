@@ -166,13 +166,36 @@ func visible_world_rect() -> Rect2:
 
 ## 处理属于相机的事件。返回 true 表示已消费。
 ## 只认：滚轮（缩放）、中键/右键拖动（平移）。左键一律不碰。
+## 滚轮归属判定：返回 true 表示「这个位置归 UI 面板，别缩放地图」。
+## 由表现层（BattleScene）注入，相机自己不认识 HUD。
+func set_scroll_guard(guard: Callable) -> void:
+	_scroll_guard = guard
+
+
+func _wheel_belongs_to_ui(screen_pos: Vector2) -> bool:
+	if _scroll_guard.is_valid() and bool(_scroll_guard.call(screen_pos)):
+		return true
+	var viewport: Viewport = get_viewport()
+	var hovered: Control = viewport.gui_get_hovered_control() if viewport != null else null
+	var node: Node = hovered
+	while node != null:
+		if node is ScrollContainer:
+			return true
+		node = node.get_parent()
+	return false
+
+
 func handle_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			if _wheel_belongs_to_ui(mb.position):
+				return false
 			zoom_by(ZOOM_STEP, mb.position)
 			return true
 		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			if _wheel_belongs_to_ui(mb.position):
+				return false
 			zoom_by(1.0 / ZOOM_STEP, mb.position)
 			return true
 		if mb.button_index == MOUSE_BUTTON_MIDDLE or mb.button_index == MOUSE_BUTTON_RIGHT:
@@ -186,6 +209,8 @@ func handle_input(event: InputEvent) -> bool:
 
 
 var _dragging: bool = false
+## 滚轮归属判定（表现层注入）：{Vector2 -> bool}
+var _scroll_guard: Callable = Callable()
 var _focus_tween: Tween = null
 
 
