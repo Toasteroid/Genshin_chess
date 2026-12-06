@@ -1128,3 +1128,37 @@ UI 不算命中/伤害；UI 不直写 HP；无裸 AStar2D；无 get_global_mouse
 
 **自查纠正**：审计初稿把 request_end_turn 的 is_over 早退记成静默 —— 实际它当时就有 Reject + HUD
 （battle_intents.gd:305-308），P1-1 真正只有 on_input 与 on_click 两处。
+
+
+## 六十四、2026-12-06 battle_scene.gd 按职责拆成 8 个模块（用户要求）
+
+**分析结论**：1310 行的 BattleScene 混了 8 类职责。拆法是「**场景 = 装配器 + 转发壳**」：
+实现搬进协作类，场景保留全部公开名字（测试/表现层/Presenter 都不用改），行为逐字不变。
+每个模块一个 commit，先写红/后验绿，相关套件跑完再继续；全部完成后跑全量与 golden。
+
+| # | 模块 | 管什么 | 行数 |
+|---|---|---|---|
+| 1 | `enemy_intent_presenter.gd` | 敌人意图图标：icons 字典、刷新/更新/补全/清空、预览输入 | 130 |
+| 2 | `battle_fx_director.gd` | 持续型特效：入场/起飞/飞行跟人，技能一次性特效 | 65 |
+| 3 | `battle_camera_director.gd` | 回合镜头延迟（我方后停 1s）、对焦、开场双人取景 | 71 |
+| 4 | `battle_wave_presenter.gd` | 波次 HUD、刷波后刷新视图/技能栏、生成失败双通道 | 60 |
+| 5 | `battle_retry_flow.gd` | 章节快照、失败浮层、重试重载、靶子视觉恢复 | 99 |
+| 6 | `battle_save_coordinator.gd` | 自动存档、胜利清档、快照、ESC 菜单、存档槽位写档 | 174 |
+| 7 | `battle_cinematic_controller.gd` | 演出施法（真实 Action 链）、演出运行/中止、撤退区域、跳波撤场 | 226 |
+| 8 | `battle_story_wiring.gd` | 剧本端口/宿主装配、待机单位、切场景校验、BGM 规格、收尾交回胜负 | 67 |
+
+**结果**：`battle_scene.gd` 1310 → **902 行**（增量来自转发壳注释与 8 个 `_ensure_*`）。
+剩下的是装配器（`_ready` 的 8 个阶段）、输入路由、视图/HUD 转发壳 —— 按 AGENTS §12.1
+「场景是装配器，不是规则实现」，这部分留在场景是正确的，不再硬拆。
+
+**拆分中发现并修掉的三个真问题**（都不是「我觉得」，是套件/smoke 真红）：
+1. `BgmPlayer.acquire` 在 welcome 页 `_ready` 里直接 `tree.root.add_child` →
+   Godot 报 "Parent node is busy setting up children"，首帧音乐静默丢失。改成延迟挂载 + 首帧请求排队（`_pending_spec`），
+   守卫 test_bgm 新增 2 项。
+2. `_on_story_finished` 在 session 为空时会 NPE（拆分前就有，test_battle_scene_model 里刷过 SCRIPT ERROR）：
+   `BattleStoryWiring.enable_victory` 现在显式 push_error 返回 false，不再崩。
+3. `test_ui_cinematic_rubber` 直接写 `scene._running_cinematic`；字段搬进控制器后套件会**卡死**
+   （脚本中途报错、quit 永不执行）。场景补 `set_running_cinematic()`/`running_cinematic()`，测试改用它。
+
+**验证**：每个模块后跑相关套件；最后全量 **186 套件 / 6,624 断言 / 0 失败 / ≈88s**、smoke 退出码 0、
+golden 10 局对拍 **61/61**、文档完整性 24/24。

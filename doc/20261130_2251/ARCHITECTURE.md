@@ -136,6 +136,31 @@ BattleAction（事件/行动栈）
 - **暂停菜单**：`BattleScene` 的 `PauseLayer`（CanvasLayer 60）承载 `PauseMenu` 与 `SaveSlotPicker`；
   打开时 `get_tree().paused = true`，两者 `process_mode = ALWAYS`；ESC 在唯一输入路由最前面处理。
 
+## 6.7 战斗表现层模块地图（2026-12-06 拆分后）
+
+`scenes/battle/battle.tscn` 的根脚本 `battle_scene.gd` 现在是**装配器 + 转发壳**（≈900 行），
+职责都搬进了 `scripts/ui/battle/` 下的协作类；公开名字保持不变，测试与 Presenter 无需感知。
+
+| 模块 | 职责 |
+|---|---|
+| `battle_scene.gd` | 装配（8 个阶段）、输入路由、视图/HUD 转发壳 |
+| `battle_intents.gd` | 玩家意图翻译（点击/技能/结束回合/悔棋），技能 effect 走注册表 |
+| `battle_presenter.gd` / `battle_flow.gd` / `battle_driver.gd` | 表现推进链 |
+| `battle_board_presenter.gd` | 棋盘反馈（范围/瞄准/悬停） |
+| `battle_unit_views.gd` | 单位视图层（小人/血条/走位补间） |
+| `battle_hud.gd` | HUD 装配与刷新 |
+| `enemy_intent_presenter.gd` | 敌人意图图标（四个图标的唯一所有者） |
+| `battle_fx_director.gd` | 持续型特效（飞行/起飞）与技能特效 |
+| `battle_camera_director.gd` | 镜头调度（回合延迟/对焦/开场取景） |
+| `battle_wave_presenter.gd` | 波次 HUD 与刷波刷新 |
+| `battle_retry_flow.gd` | 失败重试与章节快照 |
+| `battle_save_coordinator.gd` | 自动存档 / ESC 菜单 / 存档槽 |
+| `battle_cinematic_controller.gd` | 演出施法、演出运行/中止、撤退区域、跳波 |
+| `battle_story_wiring.gd` | 剧本端口装配与回调 |
+| `../audio/bgm_player.gd` | BGM 唯一播放器（root 常驻、跨场景续播） |
+
+单个模块都 < 300 行；红线仍是 800 行（AGENTS §8.6），后续新增能力请按这张表找归属。
+
 ## 6.8 依赖与通信口径（2026-12-06 审计）
 
 - 依赖方向：表现 → 逻辑 → 数据；`core/` 与 `systems/` 不许出现对 `ui/` 的任何引用（审计实测 0 处）。
