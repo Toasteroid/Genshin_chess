@@ -39266,7 +39266,11 @@
         "id": "tutorial_1",
         "title": "教学一：出村与糖果",
         "steps": [
-          {
+                    {
+            "op": "bgm",
+            "path": "res://assets/audio/village.ogg"
+          },
+{
             "op": "set_background",
             "image": "res://assets/ui/story/Fairy_Village_1.png",
             "transition": "fade"
@@ -39791,6 +39795,10 @@
             "op": "battle_start"
           },
           {
+            "op": "bgm",
+            "random": ["res://assets/audio/fight_1.ogg", "res://assets/audio/fight_2.ogg", "res://assets/audio/fight_3.ogg"]
+          },
+          {
             "op": "beacon",
             "on": false
           },
@@ -39803,6 +39811,10 @@
         "id": "wave_1",
         "title": "第一波",
         "steps": [
+          {
+            "op": "bgm",
+            "random": ["res://assets/audio/fight_1.ogg", "res://assets/audio/fight_2.ogg", "res://assets/audio/fight_3.ogg"]
+          },
           {
             "op": "spawn_unit",
             "entry": {
@@ -39911,6 +39923,10 @@
         "title": "第二波",
         "steps": [
           {
+            "op": "bgm",
+            "random": ["res://assets/audio/fight_1.ogg", "res://assets/audio/fight_2.ogg", "res://assets/audio/fight_3.ogg"]
+          },
+          {
             "op": "spawn_unit",
             "entry": {
               "config": "prasatige",
@@ -39994,6 +40010,10 @@
         "id": "wave_3",
         "title": "第三波：演出",
         "steps": [
+          {
+            "op": "bgm",
+            "random": ["res://assets/audio/fight_1.ogg", "res://assets/audio/fight_2.ogg", "res://assets/audio/fight_3.ogg"]
+          },
           {
             "op": "input_lock",
             "on": true
@@ -40281,7 +40301,11 @@
               }
             ]
           },
-          {
+                    {
+            "op": "bgm",
+            "path": "res://assets/audio/village.ogg"
+          },
+{
             "op": "objective_set",
             "text": "带着她们走进红色框线（薇斯纳家门口）"
           },

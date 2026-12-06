@@ -136,6 +136,17 @@ BattleAction（事件/行动栈）
 - **暂停菜单**：`BattleScene` 的 `PauseLayer`（CanvasLayer 60）承载 `PauseMenu` 与 `SaveSlotPicker`；
   打开时 `get_tree().paused = true`，两者 `process_mode = ALWAYS`；ESC 在唯一输入路由最前面处理。
 
+## 6.9 音频 / BGM（2026-12-06）
+
+- **表现层唯一所有者**：`scripts/ui/audio/bgm_player.gd`（`BgmPlayer`）。
+  `play(path)` / `play_spec({path|random})` / `stop()` / `current_path()` / `history()`；
+  ogg 自动循环、0.5s 淡入、同一首与同一张随机清单都不重播、失败走 `Reject.warn` + HUD。
+- **唯一入口**：剧本动作 `bgm` → `StoryActionPort.bgm_requested(spec)` → `BattleScene._on_story_bgm`。
+  场景之外的代码不许直接 new `AudioStreamPlayer` 当 BGM。
+- **内容**：曲目路径/随机清单写在关卡 JSON 的 `script` 里；资产放 `game/assets/audio/`
+  （外部 `musics/` 只作为源目录，复制进项目再导入）。
+- 首页/主页面仍用自己的 `%Music` 播放器 + `data/ui/*.json` 的 `music` 字段（跨场景不连续，属既有设计）。
+
 ## 7.0 HUD 面板不得偷走棋盘点击（2026-12-06）
 
 - 右侧 INFO（`BattleHUD/InfoPanel`）与左下技能面板是**浮层**：透明宿主一律 `MOUSE_FILTER_IGNORE`，

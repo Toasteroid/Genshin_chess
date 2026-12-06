@@ -1,0 +1,214 @@
+extends SceneTree
+## BGM 契约（用户 2026-12-06）：第一章 妖精村
+##   ① 章节开始 → village；② 第一波敌人刷新（battle_start）→ 从 fight_1/2/3 随机一首；
+##   ③ 战斗结束（显示「去薇斯纳家里」）→ 回到 village。
+##
+## 三层断言：
+##   A 播放器本身（同一首不重播 / 文件缺失不静默 / 随机清单兜底 / 循环打开）；
+##   B 关卡剧本数据（bgm 动作确实在正确的位置，且音频文件存在）；
+##   C 真实流程（真场景跑剧本，看 current_path 真的从 village 切到 fight）。
+
+const LEVEL_PATH: String = "res://data/maps/fairy_village_01.json"
+const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
+const VILLAGE: String = "res://assets/audio/village.ogg"
+const FIGHTS: Array[String] = [
+	"res://assets/audio/fight_1.ogg",
+	"res://assets/audio/fight_2.ogg",
+	"res://assets/audio/fight_3.ogg",
+]
+
+var _checks: int = 0
+var _failures: int = 0
+var _scene = null
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== BGM：章节开始 village / 战斗开始随机 fight / 战斗结束回 village ===")
+	_test_player()
+	_test_level_data()
+	await _test_real_flow()
+	print("")
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+# ---------------------------------------------------------------- A 播放器
+func _test_player() -> void:
+	var player: BgmPlayer = BgmPlayer.new()
+	root.add_child(player)
+	await _frames(2)
+	var r1: Dictionary = player.play(VILLAGE)
+	_check("播放 village 成功（%s）" % str(r1), bool(r1["ok"]))
+	_check("current_path 就是 village", player.current_path() == VILLAGE)
+	var r2: Dictionary = player.play(VILLAGE)
+	_check("同一首不重播（reason=%s）" % str(r2["reason"]),
+		bool(r2["ok"]) and str(r2["reason"]) == "already_playing")
+	_check("history 里只记一次", player.history().count(VILLAGE) == 1)
+	var ogg: AudioStreamOggVorbis = load(VILLAGE) as AudioStreamOggVorbis
+	_check("BGM 打开了循环（loop=%s）" % str(ogg.loop if ogg != null else "无资源"),
+		ogg != null and ogg.loop)
+	# 随机清单
+	var picked: Dictionary = player.play_spec({"random": FIGHTS})
+	_check("random 清单能选出一首（%s）" % str(picked["path"]), bool(picked["ok"]) and FIGHTS.has(str(picked["path"])))
+	# 坏文件：直接播 = 拒绝 + 留痕（确定性，不靠随机）
+	Reject.clear()
+	var broken: Dictionary = player.play("res://assets/audio/__nope__.ogg")
+	_check("播不存在的文件会被拒绝（%s）" % str(broken["reason"]),
+		not bool(broken["ok"]) and str(broken["reason"]).contains("找不到"))
+	_check("坏文件留了拒绝记录（不静默）", Reject.contains("BGM"))
+	# 同一张随机清单且还在播 = 不重播（连打三波不会每波重新随机）
+	var first_combat: Dictionary = player.play_spec({"random": FIGHTS})
+	var again_combat: Dictionary = player.play_spec({"random": FIGHTS})
+	_check("同一张清单不重播（reason=%s）" % str(again_combat["reason"]),
+		str(again_combat["reason"]) == "same_list" and str(again_combat["path"]) == str(first_combat["path"]))
+	var other_single: Dictionary = player.play(VILLAGE)
+	_check("显式换曲仍然生效（%s）" % player.current_path(), bool(other_single["ok"]) and player.current_path() == VILLAGE)
+	# 随机清单里混了坏文件：每次都必须能播成（坏的那个会被跳过）
+	var broken_pool: Array[String] = ["res://assets/audio/__nope__.ogg", "fight_2.ogg"]
+	var all_ok: bool = true
+	for i: int in 12:
+		var attempt: Dictionary = player.play_spec({"random": broken_pool})
+		if not bool(attempt["ok"]):
+			all_ok = false
+			break
+	_check("随机清单混坏文件也能兜底播成", all_ok)
+	var only_broken: Dictionary = player.play_spec({"random": ["res://assets/audio/__nope__.ogg"]})
+	_check("清单全是坏文件 = 明确失败（%s）" % str(only_broken["reason"]), not bool(only_broken["ok"]))
+	var empty: Dictionary = player.play_spec({})
+	_check("没写 path/random 会被拒绝（%s）" % str(empty["reason"]),
+		not bool(empty["ok"]) and str(empty["reason"]).contains("path"))
+	player.queue_free()
+	await _frames(2)
+
+
+# ---------------------------------------------------------------- B 关卡数据
+func _test_level_data() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEVEL_PATH))
+	_check("关卡 JSON 读出来了", data is Dictionary and not (data as Dictionary).is_empty())
+	var chapters: Array = (data.get("script", {}) as Dictionary).get("chapters", []) as Array
+	_check("剧本有章节", chapters.size() > 0)
+	if chapters.is_empty():
+		return
+	# ① 第一章第一步 = village
+	var first: Dictionary = chapters[0] as Dictionary
+	var first_step: Dictionary = (first.get("steps", []) as Array)[0] as Dictionary
+	_check("第一章节（%s）第一步就是 village" % str(first.get("id")),
+		str(first_step.get("op", "")) == "bgm" and str(first_step.get("path", "")) == VILLAGE)
+	# ② battle_start 之后紧跟「随机 fight」
+	var battle_idx: int = -1
+	var battle_chapter: Dictionary = {}
+	for chapter: Dictionary in chapters:
+		var steps: Array = chapter.get("steps", []) as Array
+		for i: int in steps.size():
+			if str((steps[i] as Dictionary).get("op", "")) == "battle_start":
+				battle_idx = i
+				battle_chapter = chapter
+				break
+		if battle_idx >= 0:
+			break
+	_check("剧本里有 battle_start", battle_idx >= 0)
+	if battle_idx >= 0:
+		var steps2: Array = battle_chapter.get("steps", []) as Array
+		var next_step: Dictionary = {}
+		if battle_idx + 1 < steps2.size():
+			next_step = steps2[battle_idx + 1] as Dictionary
+		var pool: Array = next_step.get("random", []) as Array
+		_check("battle_start 之后立刻随机 fight（章节 %s）" % str(battle_chapter.get("id")),
+			str(next_step.get("op", "")) == "bgm" and pool.size() == FIGHTS.size())
+		var all_known: bool = true
+		for raw: Variant in pool:
+			if not FIGHTS.has(str(raw)):
+				all_known = false
+		_check("随机清单正好是 fight_1/2/3（%s）" % str(pool), all_known)
+	# ②b 每一波章节开头都有 combat bgm（读档续到该波时也能补上音乐）
+	var wave_missing: Array[String] = []
+	for chapter3: Dictionary in chapters:
+		var cid: String = str(chapter3.get("id", ""))
+		if not cid.begins_with("wave_"):
+			continue
+		var steps5: Array = chapter3.get("steps", []) as Array
+		var head: Dictionary = (steps5[0] as Dictionary) if not steps5.is_empty() else {}
+		var head_pool: Array = head.get("random", []) as Array
+		if str(head.get("op", "")) != "bgm" or head_pool.size() != FIGHTS.size():
+			wave_missing.append(cid)
+	_check("每波章节开头都是随机 fight（缺 %s）" % str(wave_missing), wave_missing.is_empty())
+	# ③ 「去薇斯纳家里」之前回到 village
+	var objective_idx: int = -1
+	var objective_chapter: Dictionary = {}
+	for chapter2: Dictionary in chapters:
+		var steps3: Array = chapter2.get("steps", []) as Array
+		for i2: int in steps3.size():
+			var step: Dictionary = steps3[i2] as Dictionary
+			if str(step.get("op", "")) == "objective_set" \
+					and str(step.get("text", "")).contains("薇斯纳家门口"):
+				objective_idx = i2
+				objective_chapter = chapter2
+				break
+		if objective_idx >= 0:
+			break
+	_check("剧本里有「去薇斯纳家里」的目标文案", objective_idx >= 0)
+	if objective_idx >= 0:
+		var steps4: Array = objective_chapter.get("steps", []) as Array
+		var bgm_before: bool = false
+		for i3: int in objective_idx:
+			var before_step: Dictionary = steps4[i3] as Dictionary
+			if str(before_step.get("op", "")) == "bgm" and str(before_step.get("path", "")) == VILLAGE:
+				bgm_before = true
+		_check("目标文案之前已经切回 village（章节 %s）" % str(objective_chapter.get("id")), bgm_before)
+	# 所有引用的音频都存在
+	var missing: Array[String] = []
+	for path: String in ([VILLAGE] + FIGHTS):
+		if not ResourceLoader.exists(path):
+			missing.append(path)
+	_check("四个音频文件都在项目里（缺 %s）" % str(missing), missing.is_empty())
+
+
+# ---------------------------------------------------------------- C 真实流程
+func _test_real_flow() -> void:
+	_scene = load(SCENE_PATH).instantiate()
+	_scene.pacing_enabled = false
+	_scene.auto_advance = false
+	_scene.level_id = "fairy_village_01"
+	root.add_child(_scene)
+	await _frames(8)
+	var player: BgmPlayer = _scene.bgm_player
+	_check("场景建了 BgmPlayer", player != null)
+	if player == null:
+		return
+	# ① 章节开始：剧本第一动作就是 bgm village
+	_check("章节开始播 village（实际 %s）" % player.current_path(), player.current_path() == VILLAGE)
+	# ② 跳过教学章节直到战斗开始：bgm 是幂等状态，跳过也要补上（skip_planner=REPLAY）
+	for i: int in 3:
+		_scene.story_runner.skip_chapter()
+		await _frames(3)
+	_scene._story_battle_start()
+	await _frames(6)
+	var at_battle: String = player.current_path()
+	_check("战斗开始后换成 fight 之一（实际 %s）" % at_battle, FIGHTS.has(at_battle))
+	_check("history 顺序：village 在前、fight 在后（%s）" % str(player.history()),
+		player.history().size() >= 2 and player.history()[0] == VILLAGE)
+	# ③ 战斗结束：剧本动作真的能把音乐切回 village
+	var switched: Dictionary = _scene.story_port.play_bgm({"path": VILLAGE})
+	await _frames(2)
+	_check("战斗结束后能切回 village（%s）" % player.current_path(),
+		bool(switched["ok"]) and player.current_path() == VILLAGE)
+	_scene.queue_free()
+	await _frames(2)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   %s" % label)
+	else:
+		_failures += 1
+		print("  FAIL %s" % label)

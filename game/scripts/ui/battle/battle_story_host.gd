@@ -367,9 +367,15 @@ func _act_scene_change(action: Dictionary) -> void:
 		_fail_action("scene_change", str(result["reason"]))
 
 
+## 剧本换 BGM：交给场景的 BgmPlayer（表现层唯一所有者）。
+## spec = {"path": "res://…"} 或 {"random": ["fight_1.ogg", …]}（战斗开始随机一首）。
 func _act_bgm(action: Dictionary) -> void:
-	# 项目暂无音频总线：显式拒绝并告诉玩家/开发者，不静默（AGENTS §11）
-	_fail_action("bgm", "项目暂无音频总线，暂不支持 bgm：%s" % str(action.get("path", "")))
+	if port == null:
+		_fail_action("bgm", "没有执行端口")
+		return
+	var result: Dictionary = port.play_bgm(action)
+	if not bool(result["ok"]):
+		_fail_or_warn(action, "bgm", str(result["reason"]))
 
 
 ## 世界副作用补跑（SKIP）时的失败出口：warning 而不是 error。

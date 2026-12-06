@@ -1023,3 +1023,42 @@ test_ui_intent_overlay / test_ai_intent`；`test_ai_eval_perf` 的预览计时�
 **守卫**：新增 `tests/test_ui_panel_click_through.gd`（11 项，真实控件树命中测试：
 卡片上有 STOP / 卡片下无 STOP / 内容区高度贴内容 / 宿主 IGNORE / 滚轮归属按内容矩形）；
 `test_ui_scroll_guard` 改成用内容矩形取中心点。
+
+
+## 六十、2026-12-06 第一章 BGM 落地：剧本 `bgm` 动作 + 表现层 BgmPlayer（用户口径）
+
+用户口径：**① 章节开始播 `village`；② 第一波敌人刷新（开战）时从 `fight_1/2/3` 里随机一首；
+③ 战斗结束（显示「去薇斯纳家里」）切回 `village`。**
+
+**之前的状态**：项目没有音频总线 —— 剧本 `bgm` 动作只能显式失败（"项目暂无音频总线"）；
+只有欢迎页/主页各有一个自己的 `AudioStreamPlayer`，音乐配置写在 `data/ui/*.json` 的 `music` 字段。
+
+**做法（三层，各管一件事）**：
+1. **资产**：``musics/` 是外部源目录（AGENTS §2 不直接写），按既有约定复制进
+   `game/assets/audio/`：`village.ogg`、`fight_1.ogg`、`fight_2.ogg`、`fight_3.ogg`，然后 `--import`。
+2. **表现层唯一所有者** `scripts/ui/audio/bgm_player.gd`（`BgmPlayer`）：
+   `play(path)` / `play_spec({path|random})` / `stop()` / `current_path()` / `history()`；
+   ogg 自动开循环、换曲 0.5s 淡入、同一首不重播、**同一张随机清单且正在播也不重播**（见下）、
+   文件缺失 → `push_warning` + `Reject.warn` + HUD（AGENTS §11，不许静默）。
+3. **剧本动作接上真实现**：`StoryActionPort.bgm_requested(spec)` →
+   `BattleScene._on_story_bgm` → `BgmPlayer.play_spec`；`BattleStoryHost._act_bgm` 不再拒绝。
+   `story_skip_planner` 把 `bgm` 从 DROP 改成 **REPLAY**（音乐是幂等状态，跳过章节也要和当前阶段一致）。
+
+**内容（只改数据，不写地图专属代码）** —— `data/maps/fairy_village_01.json` 的 `script`：
+- `tutorial_1` 第一步：`{"op":"bgm","path":"res://assets/audio/village.ogg"}`（章节开始）；
+- `battle_start` 之后：`{"op":"bgm","random":[…fight_1/2/3…]}`（号角一响就换战斗曲）；
+- `wave_1/2/3` 章节**开头各有一条同样的 random 清单**：连打三波不会重播（同一清单签名规则），
+  但**读档续到某一波**时会补上战斗曲（存档只存章节 id，章节从此处重播）；
+- `wave_3` 里「带着她们走进红色框线（薇斯纳家门口）」这条 objective 之前：`{"op":"bgm","path":"…village.ogg"}`
+  （战斗结束 = 切回村庄曲，玩家走去门口的路上有音乐）。
+
+**已知限制**：`house.tscn`（尾声场景）是独立场景、不经过 BattleScene，所以进门换场后音乐会停；
+要接的话把 `BgmPlayer` 复用到 `house_scene` 即可（同一套 spec，不改协议）。
+
+**守卫**：`tests/test_bgm.gd`（28 项）：
+A 播放器（同一首不重播 / 同一清单不重播 / 显式换曲生效 / 坏文件拒绝且留痕 / 清单混坏文件兜底 /
+全是坏文件明确失败 / 缺参数拒绝 / loop 打开）；
+B 关卡数据（第一章第一步是 village / `battle_start` 后紧跟 random×3 / 每波章节开头有 random /
+家门口 objective 之前已切回 village / 四个音频存在）；
+C 真流程（真场景：章节开始 `current_path`=village → 跳过教学到开战 → fight 之一 → 端口切回 village）。
+另外 `test_story_actions` 的 bgm 断言从「明确拒绝」改成「走端口发信号 + 缺参数仍拒绝」。

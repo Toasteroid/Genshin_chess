@@ -1,0 +1,165 @@
+class_name BgmPlayer
+extends Node
+## 表现层：BGM 播放器（战斗 / 剧情共用，唯一所有者是它自己）。
+##
+## 为什么单独一个类：剧本动作 `bgm` 之前没有音频总线，只能显式失败；
+## 音乐切换需要「同一首不重播 / 换曲淡入淡出 / 随机清单」几件小事，
+## 塞进 BattleScene 只会让那个类继续膨胀（AGENTS §8.6）。
+##
+## 依赖方向：ui/audio（表现层）→ 无。只 load res:// 音频资源，不引用 core/systems/其它 ui。
+
+## 换曲淡入淡出时长（秒）。测试只断言 current_path()，与时长无关。
+const FADE_SECONDS: float = 0.5
+## 只写文件名（如 "village.ogg"）时补这个前缀
+const AUDIO_DIR: String = "res://assets/audio/"
+
+signal track_changed(path: String)
+
+var _player: AudioStreamPlayer = null
+var _current: String = ""
+var _history: Array[String] = []
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## 上一张随机清单的签名（排序后拼接）。同一张清单且还在播 = 不重播：
+## 这样「每一波章节开头都写一条 combat bgm」既能在读档续到该章时补上音乐，
+## 又不会在连打三波时每波都被重新随机一首。
+var _pool_signature: String = ""
+var _tween: Tween = null
+var _warn: Callable = Callable()
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_player = AudioStreamPlayer.new()
+	_player.name = "BgmStream"
+	add_child(_player)
+
+
+## 可选：注入「玩家可见的提示」出口（场景的 HUD）。不注入也能跑，只写控制台。
+func bind_warn(callable: Callable) -> void:
+	_warn = callable
+
+
+## spec = {"path": "res://…"} 或 {"random": ["fight_1.ogg", …]}。
+## 返回 {ok: bool, path: String, reason: String}；随机到坏文件时换下一个可用的。
+func play_spec(spec: Dictionary) -> Dictionary:
+	var pool: Array[String] = []
+	var random_list: Variant = spec.get("random", [])
+	if random_list is Array and not (random_list as Array).is_empty():
+		for raw: Variant in random_list:
+			var item: String = _resolve(str(raw))
+			if not item.is_empty():
+				pool.append(item)
+	else:
+		var single: String = _resolve(str(spec.get("path", "")))
+		if not single.is_empty():
+			pool.append(single)
+	if pool.is_empty():
+		return _refuse("bgm 未指定 path 或 random")
+	var sorted_pool: Array[String] = pool.duplicate()
+	sorted_pool.sort()
+	var signature: String = "\n".join(sorted_pool)
+	if signature == _pool_signature and _player != null and _player.playing and not _current.is_empty():
+		return {"ok": true, "path": _current, "reason": "same_list"}
+	var chosen: String = pool[_rng.randi_range(0, pool.size() - 1)]
+	var result: Dictionary = play(chosen)
+	if not bool(result["ok"]) and pool.size() > 1:
+		for candidate: String in pool:
+			var retry: Dictionary = play(candidate)
+			if bool(retry["ok"]):
+				_pool_signature = signature
+				return retry
+	if bool(result["ok"]):
+		_pool_signature = signature
+	return result
+
+
+## 播放一首；同一首正在播 = 不重播。返回 {ok, path, reason}。
+func play(path: String) -> Dictionary:
+	if _player == null:
+		return _refuse("播放器未就绪：%s" % path)
+	var full: String = _resolve(path)
+	if full.is_empty():
+		return _refuse("bgm 路径为空")
+	if full == _current and _player.playing:
+		return {"ok": true, "path": full, "reason": "already_playing"}
+	if not ResourceLoader.exists(full):
+		return _refuse("找不到音频：%s" % full)
+	var stream: AudioStream = load(full) as AudioStream
+	if stream == null:
+		return _refuse("音频加载失败：%s" % full)
+	_apply_loop(stream)
+	_current = full
+	_pool_signature = ""
+	_history.append(full)
+	_player.stream = stream
+	_player.volume_db = -40.0
+	_player.play()
+	_fade_to(0.0)
+	track_changed.emit(full)
+	return {"ok": true, "path": full, "reason": ""}
+
+
+func stop() -> void:
+	if _player == null:
+		return
+	_player.stop()
+	_current = ""
+	_pool_signature = ""
+	_kill_tween()
+
+
+func current_path() -> String:
+	return _current
+
+
+## 播放过的曲目（按时间顺序，测试/诊断用）。
+func history() -> Array[String]:
+	return _history.duplicate()
+
+
+func is_playing() -> bool:
+	return _player != null and _player.playing
+
+
+# ---------------------------------------------------------------- 内部
+
+## BGM 必须循环：ogg/mp3 在导入资源上暴露 loop 属性，wav 不循环（由作者保证）
+func _apply_loop(stream: AudioStream) -> void:
+	var ogg: AudioStreamOggVorbis = stream as AudioStreamOggVorbis
+	if ogg != null:
+		ogg.loop = true
+		return
+	var mp3: AudioStreamMP3 = stream as AudioStreamMP3
+	if mp3 != null:
+		mp3.loop = true
+
+
+func _resolve(path: String) -> String:
+	var trimmed: String = path.strip_edges()
+	if trimmed.is_empty():
+		return ""
+	return trimmed if trimmed.begins_with("res://") else AUDIO_DIR + trimmed
+
+
+func _fade_to(target_db: float) -> void:
+	_kill_tween()
+	if not is_inside_tree():
+		_player.volume_db = target_db
+		return
+	_tween = create_tween()
+	_tween.tween_property(_player, "volume_db", target_db, FADE_SECONDS)
+
+
+func _kill_tween() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = null
+
+
+## 失败出口：控制台 + （可选）HUD，绝不静默（AGENTS §11）
+func _refuse(reason: String) -> Dictionary:
+	push_warning("BgmPlayer: %s" % reason)
+	Reject.warn("BGM", reason, "")
+	if _warn.is_valid():
+		_warn.call("音乐：%s" % reason)
+	return {"ok": false, "path": "", "reason": reason}

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 剧本动作端口 + 宿主动作表守卫：
 ## spawn_unit / move_unit / remove_unit / camera / scene_change 真的走 core/systems 公开 API；
-## bgm 明确拒绝（不静默）；未知动作走 Reject。
+## bgm 走端口发信号（缺参数时明确拒绝，不静默）；未知动作走 Reject。
 
 var _checks: int = 0
 var _failures: int = 0
@@ -62,8 +62,10 @@ func _run() -> void:
 	_check("scene_change 发信号（%s）" % str(requested), bool(scene_ok["ok"]) and requested == ["res://scenes/tests/battle_3v3.tscn"])
 	_check("空 path 被拒", not bool(port.request_scene("")["ok"]))
 
-	# 宿主动作表：未知动作 / bgm 都要拒绝并留下 Reject 证据
+	# 宿主动作表：bgm 走端口信号；缺参数 / 未知动作都要拒绝并留下 Reject 证据
 	Reject.clear()
+	var bgm_specs: Array = []
+	port.bgm_requested.connect(func(spec: Dictionary) -> void: bgm_specs.append(spec))
 	var parent: Node2D = Node2D.new()
 	get_root().add_child(parent)
 	var host: BattleStoryHost = BattleStoryHost.new()
@@ -74,6 +76,7 @@ func _run() -> void:
 			{"op": "move_unit", "unit": 7, "cell": [8, 7]},
 			{"op": "remove_unit", "unit": 7},
 			{"op": "bgm", "path": "res://assets/bgm/x.ogg"},
+			{"op": "bgm"},
 			{"op": "chapter_done"},
 		]}]},
 	}
@@ -82,7 +85,9 @@ func _run() -> void:
 	_check("剧本 spawn_unit 生效", spawned_ok)
 	_check("剧本 move_unit 生效", scenario.grid.get_cell_of(7) == Vector2i(8, 7))
 	_check("剧本 remove_unit 生效（u7 已撤场）", scenario.unit_by_id(7).is_gone())
-	_check("bgm 明确拒绝（Reject 有记录）", Reject.contains("bgm") or Reject.contains("音频"))
+	_check("bgm 走端口发信号（%s）" % str(bgm_specs),
+		bgm_specs.size() >= 1 and str((bgm_specs[0] as Dictionary).get("path", "")) == "res://assets/bgm/x.ogg")
+	_check("bgm 缺 path/random 被拒并留痕（Reject 有记录）", Reject.contains("bgm"))
 	host.tick(0.1)
 	host.tick(0.1)
 	parent.queue_free()

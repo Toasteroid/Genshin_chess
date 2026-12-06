@@ -26,6 +26,7 @@ const _POLICY: Dictionary = {
 	"refill_ammo": Policy.REPLAY,
 	"move_unit": Policy.REPLAY,
 	"scene_change": Policy.REPLAY,      # 跳过最后一章也不能把"进下一阶段"吞掉
+	"bgm": Policy.REPLAY,               # 音乐是幂等状态：跳过章节后也必须和当前阶段一致
 	# ---- 丢弃：表现 / 流程 / 输入 ----
 	"say": Policy.DROP,
 	"narrate": Policy.DROP,
@@ -37,7 +38,6 @@ const _POLICY: Dictionary = {
 	"input_lock": Policy.DROP,
 	"cine": Policy.DROP,
 	"set_background": Policy.DROP,
-	"bgm": Policy.DROP,
 	"sfx": Policy.DROP,
 	"gate": Policy.DROP,
 	"chapter_done": Policy.DROP,

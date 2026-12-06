@@ -6,6 +6,7 @@ const PauseMenuClass = preload("res://scripts/ui/battle/pause_menu.gd")
 const SaveSlotPickerClass = preload("res://scripts/ui/battle/save_slot_picker.gd")
 const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
+const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -71,6 +72,8 @@ var effect_layer: SkillEffectLayer = null
 var _winter_wind_round: int = -1
 ## 剧本动作执行端口（spawn/move/remove/camera/scene_change）
 var story_port: StoryActionPort = null
+## BGM 播放器（表现层唯一所有者）：剧本 bgm 动作通过端口信号驱动它
+var bgm_player: BgmPlayer = null
 var unit_layer: Node2D = null
 var hud_label: Label = null
 var camera: Camera2D = null
@@ -595,7 +598,20 @@ func _apply_script_idle_units(script_data: Dictionary) -> void:
 		idle_unit.set_scripted_idle(true)
 
 
+## BGM：一个场景一个播放器，剧本换曲只走它（不碰 AudioStreamPlayer 细节）
+func _ensure_bgm_player() -> BgmPlayer:
+	if bgm_player != null and is_instance_valid(bgm_player):
+		return bgm_player
+	bgm_player = BgmPlayerClass.new()
+	bgm_player.name = "BgmPlayer"
+	bgm_player.bind_warn(Callable(self, "_set_hud"))
+	add_child(bgm_player)
+	return bgm_player
+
+
 func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
+	if bgm_player == null:
+		_ensure_bgm_player()
 	story_port = StoryActionPort.new()
 	if not story_port.setup(scenario, session, grid):
 		push_error("BattleScene: 剧本执行端口装配失败")
@@ -604,6 +620,7 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 	# 端口在场景后半段才创建：这里必须补绑视图/相机，否则新 spawn 的 NPC 没有 UnitView。
 	story_port.bind_views(unit_views, camera_controller)
 	story_port.scene_change_requested.connect(_on_story_scene_change)
+	story_port.bgm_requested.connect(_on_story_bgm)
 	story_port.beacon_changed.connect(_on_story_beacon)
 	story_port.lead_requested.connect(_on_story_lead)
 	story_port.ammo_refilled.connect(func(unit_id: int) -> void:
@@ -629,6 +646,16 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 				story_beacon.name = "StoryBeacon"
 				layer.add_child(story_beacon)
 				story_beacon.setup(camera)
+
+
+## 剧本换 BGM：交给 BgmPlayer（找不到文件由它报控制台 + HUD，不静默）
+func _on_story_bgm(spec: Dictionary) -> void:
+	var player: BgmPlayer = _ensure_bgm_player()
+	var result: Dictionary = player.play_spec(spec)
+	if not bool(result["ok"]):
+		push_warning("BattleScene: bgm 播放失败（%s）" % str(result.get("reason", "")))
+		if hud != null:
+			hud.set_hud("音乐播放失败：%s" % str(result.get("reason", "")))
 
 
 ## 剧本要求切场景（例如走进薇斯纳家）：由场景执行，端口/剧本都不碰 SceneTree
