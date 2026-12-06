@@ -38,6 +38,8 @@ var _log: Array[String] = []
 var _pending_wait: bool = false
 ## 本回合已结束行动的单位（冬之凯风判定用；等待不记录由调用方保证）
 var _recent_units: Array[UnitState] = []
+## 本大回合的**完整顺序**（行动轴显示用；_order 只保留还没行动的）
+var _round_axis: Array[int] = []
 
 
 func setup(units: Array[UnitState], balance: CombatBalance, rng: DeterministicRng) -> void:
@@ -59,6 +61,26 @@ func action_axis() -> Array[int]:
 	return _order.duplicate()
 
 
+## 行动轴显示用：本大回合的完整顺序（读档后也要完整，不能只剩剩下的几个人）。
+## 结构 = [本回合已经行动过的（按原顺序）] + [还没行动的（当前顺序，wait 会把它挪到末尾）]，
+## 这样「推迟行动」仍然体现为排到最后，而读档后整条轴的条目一个不少。
+func action_axis_display() -> Array[int]:
+	if _round_axis.is_empty():
+		return _order.duplicate()
+	var out: Array[int] = []
+	for raw: int in _round_axis:
+		var unit_id: int = int(raw)
+		if _order.has(unit_id):
+			continue
+		var unit: UnitState = get_unit(unit_id)
+		if unit == null or unit.is_gone():
+			continue
+		out.append(unit_id)
+	for raw2: int in _order:
+		out.append(int(raw2))
+	return out
+
+
 func current_id() -> int:
 	if _order.is_empty():
 		return -1
@@ -77,6 +99,7 @@ func to_snapshot() -> Dictionary:
 	return {
 		"round": _round,
 		"order": _order.duplicate(),
+		"round_axis": _round_axis.duplicate(),
 		"pending_wait": _pending_wait,
 		"recent_units": recent,
 	}
@@ -89,6 +112,11 @@ func restore_snapshot(data: Dictionary) -> void:
 	_order.clear()
 	for raw: Variant in (data.get("order", []) as Array):
 		_order.append(int(raw))
+	_round_axis.clear()
+	for raw_axis: Variant in (data.get("round_axis", []) as Array):
+		_round_axis.append(int(raw_axis))
+	if _round_axis.is_empty():
+		_round_axis = _order.duplicate()
 	_pending_wait = bool(data.get("pending_wait", false))
 	_recent_units.clear()
 	for raw_id: Variant in (data.get("recent_units", []) as Array):
@@ -156,6 +184,7 @@ func begin_round() -> void:
 	TurnOrder.sort_entries(entries)
 	for entry: Dictionary in entries:
 		_order.append(int(entry[TurnOrder.FIELD_UNIT_ID]))
+	_round_axis = _order.duplicate()
 
 	# 技能冷却在每个大回合开始时 -1（每个单位每回合行动一次，与 AP 刷新同口径）
 	for unit: UnitState in _units:

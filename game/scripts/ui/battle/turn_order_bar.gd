@@ -49,13 +49,17 @@ func entries() -> Array:
 	var out: Array = []
 	if _session == null or _session.turn_manager == null:
 		return out
-	var axis: Array[int] = _session.turn_manager.action_axis()
+	# 显示**本大回合完整顺序**（不只是剩余）；已经行动过的标记 acted，画成暗的
+	var axis: Array[int] = _session.turn_manager.action_axis_display()
+	var remaining: Array[int] = _session.turn_manager.action_axis()
+	var current: int = _session.turn_manager.current_id()
 	for index: int in axis.size():
 		var unit_id: int = axis[index]
 		out.append({
 			"unit_id": unit_id,
 			"side": _side_of(unit_id),
-			"is_current": index == 0,
+			"is_current": unit_id == current,
+			"acted": not remaining.has(unit_id),
 			"index": index,
 		})
 	return out
@@ -131,24 +135,28 @@ func _draw_entry(font: Font, rect: Rect2, entry: Dictionary, is_current: bool) -
 	if is_current:
 		draw_style_box(_make_frame(CURRENT_BORDER, 6, false), rect.grow(4.0))
 		draw_style_box(_make_frame(CURRENT_BORDER, 3, false), rect.grow(1.5))
+	# 本回合已经行动过的：整体压暗（行动轴显示的是本回合完整顺序）
+	var acted: bool = bool(entry.get("acted", false))
+	var dim: float = 0.42 if acted else 1.0
 	# 底：半透明暗色，保证头像与文字都读得清
 	var backdrop: StyleBoxFlat = StyleBoxFlat.new()
-	backdrop.bg_color = BACKDROP
+	backdrop.bg_color = Color(BACKDROP.r, BACKDROP.g, BACKDROP.b, BACKDROP.a * dim)
 	backdrop.set_corner_radius_all(CORNER_RADIUS)
 	draw_style_box(backdrop, rect)
 	# 头像：只画头部那一块（长方形）
 	var texture: Texture2D = avatar_texture(unit_id)
 	if texture != null:
-		draw_texture_rect_region(texture, rect.grow(-1.0), head_crop(texture))
+		draw_texture_rect(texture, rect.grow(-1.0), false, Color(1, 1, 1, dim))
 	# 边框：我方蓝 / 敌方暗红；当前行动者为金色
 	var border: Color = CURRENT_BORDER if is_current else border_color_for(unit_id)
+	border.a *= dim
 	draw_style_box(_make_frame(border, BORDER_WIDTH, false), rect)
 	# 右侧 UID（对应星铁的行动值位置）：先铺一条暗色底衬，浅色头像上也读得清
 	var text: String = uid_text(unit_id)
 	var text_width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE).x
 	var strip_width: float = text_width + 12.0
 	var strip: StyleBoxFlat = StyleBoxFlat.new()
-	strip.bg_color = Color(0.04, 0.05, 0.07, 0.62)
+	strip.bg_color = Color(0.04, 0.05, 0.07, 0.62 * dim)
 	strip.set_corner_radius_all(3)
 	draw_style_box(strip, Rect2(
 		rect.position.x + rect.size.x - strip_width - 3.0,
@@ -158,7 +166,9 @@ func _draw_entry(font: Font, rect: Rect2, entry: Dictionary, is_current: bool) -
 		rect.position.x + rect.size.x - text_width - UID_RIGHT_MARGIN,
 		rect.position.y + rect.size.y * 0.5 + UID_SIZE * 0.36)
 	draw_string(font, origin + Vector2(1.0, 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE, UID_SHADOW)
-	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE, UID_COLOR)
+	var text_color: Color = UID_COLOR
+	text_color.a *= dim
+	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE, text_color)
 
 
 func _make_frame(color: Color, width: int, filled: bool) -> StyleBoxFlat:

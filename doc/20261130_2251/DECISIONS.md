@@ -778,3 +778,10 @@ ESC 菜单新增「读取存档」可回到存档页。
 
 读档不走回合事件，所以界面必须由 `_refresh_hud_for_restored_state()` 主动刷一次；
 进战场时解除遗留的 `paused`（从 ESC 菜单跳存档页会留下）。守卫：`test_save_ui_restore`（22 项）。
+
+## 五十、2026-12-06 行动轴显示本回合完整顺序
+
+`TurnManager._round_axis` 记本大回合完整顺序（`begin_round` 时落盘，进快照 `round_axis`）；
+`action_axis_display()` = [已行动过的（原顺序）] + [未行动的（当前顺序）]，
+读档后行动轴一条不少，wait 仍然体现为排到最后；已行动的条目在轴里压暗。
+逻辑仍用 `action_axis()`（剩余）。守卫：`test_save_ui_restore`（24 项）、`test_ui_battle_turn_order_bar`（21 项）。

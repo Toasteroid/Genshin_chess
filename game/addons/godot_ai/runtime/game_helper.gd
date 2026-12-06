@@ -605,23 +605,37 @@ func _game_input_key(params: Dictionary) -> Dictionary:
 	return {"sent": true, "key": key_name, "pressed": ev.pressed}
 
 
+## 视口坐标 -> 窗口坐标。
+## 根因（2026-12-06 查清）：Input.parse_input_event 收的是**窗口像素**，而调用方（测试/工具）
+## 传的是**视口坐标**（get_viewport().get_mouse_position() 同一套）。当 OS 窗口尺寸 ≠ 项目基准分辨率
+## （本项目基准 1920x1080，窗口 3475x1955）时，Godot 会按 content-scale 把注入点再缩一次
+## （1920/3475≈0.55），于是每次点击都落在目标左上方向、点不中任何按钮——表现就是「点不到 GUI」。
+func _to_window_space(pos: Vector2) -> Vector2:
+	var viewport := get_viewport()
+	if viewport == null:
+		return pos
+	return viewport.get_final_transform() * pos
+
+
 func _game_input_mouse(params: Dictionary) -> Dictionary:
 	var event := str(params.get("event", "button"))
 	var pos_result := _resolve_mouse_position(params.get("position"))
 	if pos_result.has("error"):
 		return {"sent": false, "event": event, "error": pos_result.error}
 	var pos: Vector2 = pos_result.position
+	var window_pos: Vector2 = _to_window_space(pos)
 	match event:
 		"motion":
 			var motion := InputEventMouseMotion.new()
-			motion.position = pos
-			motion.global_position = pos
+			motion.position = window_pos
+			motion.global_position = window_pos
 			Input.parse_input_event(motion)
-			return {"sent": true, "event": "motion", "position": _variant_to_json(pos)}
+			return {"sent": true, "event": "motion", "position": _variant_to_json(pos),
+				"window_position": _variant_to_json(window_pos)}
 		"button":
 			var button_event := InputEventMouseButton.new()
-			button_event.position = pos
-			button_event.global_position = pos
+			button_event.position = window_pos
+			button_event.global_position = window_pos
 			button_event.button_index = _mouse_button_index(str(params.get("button", "left")))
 			button_event.pressed = bool(params.get("pressed", true))
 			Input.parse_input_event(button_event)
@@ -631,6 +645,7 @@ func _game_input_mouse(params: Dictionary) -> Dictionary:
 				"button": params.get("button", "left"),
 				"pressed": button_event.pressed,
 				"position": _variant_to_json(pos),
+				"window_position": _variant_to_json(window_pos),
 			}
 	return {"sent": false, "error": "Invalid mouse event: %s" % event}
 

@@ -86,3 +86,18 @@
   存档停在敌方回合时按我方第一个可用单位补）。
 - **守卫断言**：`tests/test_save_ui_restore.gd`（22 项）——读档刚就绪就要有头像/行动轴/技能栏；
   树停在暂停时读档必须解除；清空界面后补刷能恢复。
+
+### R-「注入的鼠标点击落不到 GUI 上」
+
+- **现象**：MCP `input_mouse` 注入的 motion/click 不命中任何按钮——hover 永远报父级 Control，
+  点击菜单项/存档格子毫无反应；键盘（ESC）与滚轮却正常。
+- **根因（2026-12-06 查清）**：`Input.parse_input_event` 收的是**窗口像素**，而工具/测试传的是**视口坐标**。
+  本项目基准分辨率 1920×1080，实际窗口 3475×1955 时 Godot 会按 content-scale 再缩一次
+  （1920/3475≈0.55），于是每次点击都落在目标左上方向——hover 落到全屏背景 Control 上，
+  点击打在背景上。窗口正好等于基准分辨率时才「碰巧好使」，所以之前看起来时好时坏。
+- **修法**：`addons/godot_ai/runtime/game_helper.gd::_game_input_mouse` 注入前做
+  `viewport.get_final_transform() * pos`（视口→窗口），motion/button 都用换算后的坐标；
+  返回值里同时给出 `window_position` 便于排查。
+- **注意**：这是对 vendor addon 的补丁，升级 addon 会被覆盖——升级后必须补回。
+- **守卫**：真机实测（窗口 3475×1955）hover = `Item_resume`、真点击后菜单关闭、
+  「读取存档」真点击切到存档页、槽位真点击进战斗。

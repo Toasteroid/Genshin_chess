@@ -30,6 +30,25 @@ func _run() -> void:
 	_check("第一回合已开始（ROUND %d / 行动者 u%d）" % [
 		first.session.round_number(), first.session.turn_manager.current_id()],
 		first.session.round_number() >= 1 and first.session.turn_manager.current_id() >= 0)
+	# 把本回合走到只剩 1 个行动者（存档时行动轴很短，读档后必须补全）
+	var axis_before: int = first.session.turn_manager.action_axis().size()
+	for shrink: int in 8:
+		if first.session.turn_manager.action_axis().size() <= 1:
+			break
+		first.session.end_turn()
+		for push2: int in 6:
+			first.session.advance()
+		await _frames(2)
+	await _frames(4)
+	# 3v3 测试场景只有 1 个单位占槽位：手动注入一条「本回合完整顺序」，
+	# 验证它会被存进快照并在读档后完整显示（真机上这条列表是 5~9 个人）
+	var full_axis: Array[int] = []
+	for unit2: UnitState in first.scenario.units:
+		if not unit2.is_dead() and not unit2.is_gone():
+			full_axis.append(unit2.unit_id)
+	first.session.turn_manager._round_axis = full_axis.duplicate()
+	_check("存档时行动轴只剩 %d 个（完整 %d 个）" % [
+		first.session.turn_manager.action_axis().size(), full_axis.size()], full_axis.size() > 1)
 	var fresh: Dictionary = _hud_of(first)
 	_check("存档前：头像存在", bool(fresh.get("portrait", false)))
 	_check("存档前：行动轴有条目（%d）" % int(fresh["turn_entries"]), int(fresh["turn_entries"]) > 0)
@@ -72,6 +91,11 @@ func _run() -> void:
 		int(after["skill_buttons"]) >= int(fresh["skill_buttons"]))
 	_check("读档后：信息栏有内容（%d）" % int(after["info_children"]), int(after["info_children"]) > 0)
 	_check("读档后：行动轴显示回合号（%s）" % str(after["round_label"]), not str(after["round_label"]).is_empty())
+	# 行动轴要显示**本回合完整顺序**（用户 2026-12-06：读档后行动轴不全）
+	var tm = second.session.turn_manager
+	_check("读档后：行动轴 = 本回合完整顺序（显示 %d / 剩余 %d）" % [
+		tm.action_axis_display().size(), tm.action_axis().size()],
+		tm.action_axis_display().size() == full_axis.size())
 	_check("读档后：单位视图齐全（%d 个活人 / %d 个视图）" % [int(after["alive_units"]), int(after["views"])],
 		int(after["views"]) >= int(after["alive_units"]))
 
