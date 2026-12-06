@@ -108,6 +108,10 @@ static func restore_turn_state(snapshot: Dictionary, scenario, session) -> Array
 		var state: Dictionary = entry.get("state", {}) as Dictionary
 		if state.has("ap"):
 			unit.set_ap(int(state["ap"]))
+		# 技能 CD 必须在 begin_round（会 tick 一次）之后补回原值：漏了这一步，
+		# 每次读档 CD 都白减 1 轮（20 局随机对拍实验抓到的真 bug：5 -> 4）。
+		if state.has("skill_cd"):
+			unit.restore_skill_cds(state["skill_cd"] as Dictionary)
 	var turn: Variant = snapshot.get("turn", {})
 	if session != null and turn is Dictionary and not (turn as Dictionary).is_empty():
 		session.restore_turn_snapshot(turn as Dictionary)

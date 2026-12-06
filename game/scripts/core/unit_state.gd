@@ -824,6 +824,35 @@ func _sync_hediff_modifier(hediff: HediffInstance) -> void:
 
 # ---------------------------------------------------------------- 序列化
 
+## 恢复「每个技能一份计数字典」时把指定字段压回 int（JSON 数字一律是 float）。
+## 只动列出的字段：技能数据里的 amount/ap_cost 这类可能是小数，不能被截断。
+func _restore_int_fields(table: Dictionary, int_fields: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for raw_key: Variant in table.keys():
+		var entry: Variant = table[raw_key]
+		if entry is Dictionary:
+			var copy: Dictionary = (entry as Dictionary).duplicate(true)
+			for field: Variant in int_fields:
+				var name: String = str(field)
+				if copy.has(name):
+					copy[name] = int(copy[name])
+			out[raw_key] = copy
+		else:
+			out[raw_key] = entry
+	return out
+
+
+## 读档回填：只恢复技能 CD（begin_round 会在建 session 时把所有 CD 再 tick 一次，
+## 所以必须先让 begin_round 跑，再把它 tick 掉的这一轮补回来；否则每次读档敌人 CD 都会白减 1）。
+func restore_skill_cds(table: Dictionary) -> void:
+	_skill_cd.clear()
+	for raw_key: Variant in table.keys():
+		var value: Variant = table[raw_key]
+		# skill_cd 是「技能 id -> 剩余回合数」的扁平表；JSON 读回来是 float，这里压回 int
+		# （不压的话 5 会变 5.0，逐项对拍就永远是红的）。
+		_skill_cd[raw_key] = int(value) if (value is int or value is float) else value
+
+
 func to_dict() -> Dictionary:
 	var hediffs: Array = []
 	for hediff: HediffInstance in _hediffs:
@@ -902,13 +931,16 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_armor_pierced = float(data.get("armor_pierced", 0.0))
 	_pending_combo_shots = maxi(0, int(data.get("pending_combo_shots", 0)))
 	_gear_id = str(data.get("gear", ""))
-	_skill_uses = (data.get("skill_uses", {}) as Dictionary).duplicate(true)
+	# JSON 里整数会读成 float：技能次数/CD 是计数器，回填时必须还原成 int，
+	# 否则「存前 int / 读回 float」会让逐项对拍永远差一格（2026-12-06 存档对拍实验抓到）。
+	_skill_uses = _restore_int_fields(data.get("skill_uses", {}) as Dictionary,
+		["uses_left", "uses_max"])
 	rank = str(data.get("rank", "Normal"))
 	element = str(data.get("element", ""))
 	_passives.clear()
 	for passive: Variant in (data.get("passives", []) as Array):
 		_passives.append(str(passive))
-	_skill_cd = (data.get("skill_cd", {}) as Dictionary).duplicate(true)
+	restore_skill_cds(data.get("skill_cd", {}) as Dictionary)
 	_flying = bool(data.get("flying", false))
 	_flying_shots = int(data.get("flying_shots", -1))
 	_scripted_idle = bool(data.get("scripted_idle", false))
