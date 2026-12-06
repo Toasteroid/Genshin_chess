@@ -119,7 +119,9 @@ func _test_real_chapter() -> void:
 	var report: Dictionary = StorySkipPlanner.report(t3)
 	var replayed: Array = report["replayed"]
 	_check("教学三补跑含 battle_start（不补就不刷怪）", replayed.has("battle_start"))
-	_check("教学三补跑含 refill_ammo", replayed.has("refill_ammo"))
+	_check("教学三不再补跑 refill_ammo（用户 2026-12-06 移除）", not replayed.has("refill_ammo"))
+	var level_text: String = FileAccess.get_file_as_string(LEVEL)
+	_check("关卡数据里没有 refill_ammo", not level_text.contains("refill_ammo"))
 	_check("教学三补跑含 remove_targets（清练习靶）", replayed.has("remove_targets"))
 	_check("教学三不补跑对白/镜头", not replayed.has("say") and not replayed.has("camera"))
 

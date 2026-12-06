@@ -744,7 +744,13 @@ func _prune_misplaced_intents() -> void:
 		# 不在路径上 = 偏离意图 -> 记实际轨迹（红虚线），原来的意图线留到行动结束再淡出。
 		if board_view.intents().trim_at(unit_id, current_cell):
 			continue
-		board_view.intents().add_actual_cell(unit_id, current_cell)
+		# 只有「正在行动的这个人」才画红虚线：别人（还没轮到的）意图对不上只是数据过期，
+		# 不能给它画实际轨迹，否则红虚线会在场上残留（用户 2026-12-06 截图）
+		# 谁在行动以 TurnManager 为准（session.current_unit() 是流程缓存，回合边界上会过期）
+		var acting_id: int = session.turn_manager.current_id() \
+			if session != null and session.turn_manager != null else -1
+		if acting_id == unit_id:
+			_record_actual_to(unit_id, current_cell)
 
 
 ## 敌人走完一步（MOVED + 动画播完）：按意图走就剪掉身后那段；偏离就记红虚线。
@@ -755,15 +761,76 @@ func _on_enemy_step_done(unit_id: int) -> void:
 	var cell: Vector2i = grid.get_cell_of(unit_id)
 	if board_view.intents().trim_at(unit_id, cell):
 		return
-	board_view.intents().add_actual_cell(unit_id, cell)
+	# 偏离意图：把实际走过的路线**逐格**补进去（走 A* 路线，不画「起点到终点」的直斜线）
+	var actual: Array = board_view.intents().actual_path_of(unit_id)
+	var from_cell: Vector2i = cell
+	if not actual.is_empty():
+		var last_cell: Variant = actual[actual.size() - 1]
+		if last_cell is Vector2i:
+			from_cell = last_cell
+	else:
+		var steps: Array = board_view.intents().intent_of(unit_id)
+		if not steps.is_empty() and steps[0] is Dictionary:
+			var raw_from: Variant = (steps[0] as Dictionary).get("from_cell", cell)
+			if raw_from is Vector2i:
+				from_cell = raw_from
+	_append_actual_route(unit_id, from_cell, cell)
 
 
-## 意图淡出（回合结束 / 失效）：绝不瞬间消失；淡出过的先别再补，等它下次轮到自己/新回合
-func _fade_enemy_intent(unit_id: int) -> void:
+## 把 from -> to 的实际路线逐格写进红虚线（优先按寻路路线；寻不到就直线补齐相邻格）
+## 从「已经记下的最后一格」补路线到 to_cell（没有历史则直接从 to_cell 起）
+func _record_actual_to(unit_id: int, to_cell: Vector2i) -> void:
+	var actual: Array = board_view.intents().actual_path_of(unit_id)
+	var from_cell: Vector2i = to_cell
+	if not actual.is_empty():
+		var last_raw: Variant = actual[actual.size() - 1]
+		if last_raw is Vector2i:
+			from_cell = last_raw
+	_append_actual_route(unit_id, from_cell, to_cell)
+
+
+func _append_actual_route(unit_id: int, from_cell: Vector2i, to_cell: Vector2i) -> void:
+	if from_cell == BoardInteraction.OUT_OF_BOUNDS or to_cell == BoardInteraction.OUT_OF_BOUNDS:
+		return
+	if from_cell != to_cell:
+		var route: Array[Vector2i] = []
+		if pathfinder != null and pathfinder.is_ready():
+			route = pathfinder.find_path(from_cell, to_cell, true)
+		if route.is_empty():
+			route = _straight_route(from_cell, to_cell)
+		for step_cell: Vector2i in route:
+			board_view.intents().add_actual_cell(unit_id, step_cell)
+		return
+	board_view.intents().add_actual_cell(unit_id, to_cell)
+
+
+## 寻路失败时的兜底：沿差值逐轴推进，保证每一段都是相邻格（不出现跨格斜线）
+func _straight_route(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var cursor: Vector2i = from_cell
+	var guard: int = 0
+	while cursor != to_cell and guard < 512:
+		guard += 1
+		if cursor.x != to_cell.x:
+			cursor.x += signi(to_cell.x - cursor.x)
+		elif cursor.y != to_cell.y:
+			cursor.y += signi(to_cell.y - cursor.y)
+		out.append(cursor)
+	return out
+
+
+## 意图清掉（回合结束 / 失效）：**立刻**消失，并记下抑制，等它下次轮到自己/新回合再出现。
+## 用户 2026-12-06：每个敌人行动完之后，它的意图线（含偏离时的红虚线）就必须立刻消失。
+func _clear_enemy_intent_live(unit_id: int) -> void:
 	if board_view == null:
 		return
 	_intent_suppressed[unit_id] = true
-	board_view.intents().fade_out(unit_id)
+	board_view.intents().clear_intent(unit_id)
+
+
+## 兼容旧调用名（淡出语义已废弃）
+func _fade_enemy_intent(unit_id: int) -> void:
+	_clear_enemy_intent_live(unit_id)
 
 
 ## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
@@ -1247,7 +1314,8 @@ func _ensure_pause_menu() -> void:
 	if pause_layer == null:
 		pause_layer = CanvasLayer.new()
 		pause_layer.name = "PauseLayer"
-		pause_layer.layer = 60   # HUD 在更低层，菜单必须压在最上面
+		# 60 曾被故事层/底部条盖住（用户 2026-12-06 截图：对话框压住保存面板）：直接拉到最上面
+		pause_layer.layer = 1000
 		add_child(pause_layer)
 	if _pause_menu == null or not is_instance_valid(_pause_menu):
 		_pause_menu = PauseMenuClass.new()

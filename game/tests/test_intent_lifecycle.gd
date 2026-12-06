@@ -120,10 +120,41 @@ func _test_scene() -> void:
 		if scene.pathfinder != null:
 			scene.pathfinder.sync_cells([prev, off_cell])
 		await _frames(3)
-		_check("偏离后记下实际轨迹（%s）" % str(scene.board_view.intents().actual_path_of(enemy_id)),
-			not (scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
-		_check("偏离后原意图还在（等行动结束再淡出）",
+		# 它现在不是当前行动者：对不上只是数据过期，不能画红虚线（否则红虚线会残留）
+		_check("非行动者偏离不画红虚线（%s）" % str(scene.board_view.intents().actual_path_of(enemy_id)),
+			(scene.board_view.intents().actual_path_of(enemy_id) as Array).is_empty())
+		_check("原意图还留着（等它真正行动时再剪）",
 			not scene.board_view.intents().intent_of(enemy_id).is_empty())
+		# 让它成为当前行动者，再偏离一次：这次要记逐格红虚线
+		var solo_order: Array[int] = [enemy_id]
+		scene.session.turn_manager._order = solo_order
+		await _frames(1)
+		_check("当前行动者切到该敌人（u%d vs u%d）" % [
+			scene.session.turn_manager.current_id(), enemy_id],
+			scene.session.turn_manager.current_id() == enemy_id)
+		var off2: Vector2i = _free_far_cell(scene, off_cell, path)
+		_check("找到第二个偏离格（%s）" % str(off2), off2.x >= 0)
+		if off2.x >= 0:
+			scene.grid.remove_unit(enemy_id)
+			scene.grid.place_unit(enemy_id, off2)
+			if scene.pathfinder != null:
+				scene.pathfinder.sync_cells([off_cell, off2])
+			await _frames(2)
+			# 对账是每 0.5 秒一次：这里直接驱动一次，避免吃帧率
+			scene._prune_misplaced_intents()
+			await _frames(2)
+			var actual_cells: Array = scene.board_view.intents().actual_path_of(enemy_id)
+			_check("行动者偏离：记下逐格红虚线（%s）" % str(actual_cells), not actual_cells.is_empty())
+			var dense: bool = true
+			for index: int in range(1, actual_cells.size()):
+				var prev_raw: Variant = actual_cells[index - 1]
+				var next_raw: Variant = actual_cells[index]
+				if prev_raw is Vector2i and next_raw is Vector2i:
+					var a: Vector2i = prev_raw
+					var b: Vector2i = next_raw
+					if maxi(absi(a.x - b.x), absi(a.y - b.y)) > 1:
+						dense = false
+			_check("红虚线逐格相邻（不跨格斜线）", dense)
 
 	# ③ 结束：淡出
 	scene._fade_enemy_intent(enemy_id)

@@ -92,12 +92,13 @@ func _run() -> void:
 	_check("教学二开场沃雅妮莎开始带队而不是瞬移（%s）" % str(scene.grid.get_cell_of(2)),
 		scene.grid.get_cell_of(2) != Vector2i(31, 78) and scene.grid.get_cell_of(2) != Vector2i(51, 45))
 	_check("沃雅妮莎在画面外时有绿色导航箭头", scene.story_beacon != null and scene.story_beacon.active)
-	_check("教学二开场补满主武器弹药（%d/%d）" % [scene.scenario.main_weapon_of(1).ammo,
+	# 用户 2026-12-06：教学一 -> 教学二之间**不再**补满弹药，弹夹保持教学一打完的状态
+	_check("教学二开场不再补满主武器弹药（保持 %d/%d）" % [scene.scenario.main_weapon_of(1).ammo,
 		scene.scenario.main_weapon_of(1).definition.ammo_cap],
-		scene.scenario.main_weapon_of(1).ammo == scene.scenario.main_weapon_of(1).definition.ammo_cap)
-	_check("教学二开场补满副武器弹药（%d/%d）" % [scene.scenario.side_weapon_of(1).ammo,
+		scene.scenario.main_weapon_of(1).ammo == 2)
+	_check("教学二开场不再补满副武器弹药（保持 %d/%d）" % [scene.scenario.side_weapon_of(1).ammo,
 		scene.scenario.side_weapon_of(1).definition.ammo_cap],
-		scene.scenario.side_weapon_of(1).ammo == scene.scenario.side_weapon_of(1).definition.ammo_cap)
+		scene.scenario.side_weapon_of(1).ammo == 1)
 
 	# 教学二收尾：把当前 AP 压到 1，真实点击靶子开主武器。
 	# 任务条件是「开火前 AP=1 + 主武器 + 靶子少一个」，不是必须先发生一次移动。
