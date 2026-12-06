@@ -220,6 +220,7 @@ func _test_real_flow() -> void:
 		bool(switched["ok"]) and player.current_path() == VILLAGE)
 	_scene.queue_free()
 	await _frames(2)
+	await _test_queue_before_ready()
 	await _test_cross_scene_continue()
 	await _test_house_scene()
 
@@ -265,6 +266,19 @@ func _test_cross_scene_continue() -> void:
 		player.playback_seconds() >= position_before)
 	_check("跨场景后仍是同一个实例", BgmPlayer.acquire(self) == player)
 	_check("全局只有一个 BgmPlayer（%d 个）" % _bgm_count(), _bgm_count() == 1)
+
+
+## 常驻播放器是「延迟挂载」的（root 装配期不能直接 add_child），所以首帧请求必须能排队补播。
+func _test_queue_before_ready() -> void:
+	var fresh: BgmPlayer = BgmPlayer.new()
+	var queued: Dictionary = fresh.play_spec({"path": VILLAGE})
+	_check("未挂树时请求排队而不是报错（reason=%s）" % str(queued["reason"]),
+		bool(queued["ok"]) and str(queued["reason"]) == "queued")
+	root.add_child(fresh)
+	await _frames(4)
+	_check("挂上树后自动补播（%s）" % fresh.current_path(), fresh.current_path() == VILLAGE)
+	fresh.queue_free()
+	await _frames(2)
 
 
 func _bgm_count() -> int:

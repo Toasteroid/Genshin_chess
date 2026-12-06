@@ -26,6 +26,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 这样「每一波章节开头都写一条 combat bgm」既能在读档续到该章时补上音乐，
 ## 又不会在连打三波时每波都被重新随机一首。
 var _pool_signature: String = ""
+## 还没挂到树上时收到的第一次请求（_ready 后补播）
+var _pending_spec: Dictionary = {}
 var _tween: Tween = null
 var _warn: Callable = Callable()
 
@@ -42,7 +44,9 @@ static func acquire(tree: SceneTree) -> BgmPlayer:
 	var created: BgmPlayer = BgmPlayer.new()
 	created.name = "BgmPlayer"
 	created.add_to_group(GROUP)
-	tree.root.add_child(created)
+	# 不能在 root 装配子节点期间直接 add_child（welcome 页 _ready 里试过：
+	# "Parent node is busy setting up children"）。延迟挂载，播放请求先排队，_ready 后补播。
+	tree.root.add_child.call_deferred(created)
 	return created
 
 
@@ -51,6 +55,10 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.name = "BgmStream"
 	add_child(_player)
+	if not _pending_spec.is_empty():
+		var queued: Dictionary = _pending_spec
+		_pending_spec = {}
+		play_spec(queued)
 
 
 ## 可选：注入「玩家可见的提示」出口（场景的 HUD）。不注入也能跑，只写控制台。
@@ -74,6 +82,10 @@ func play_spec(spec: Dictionary) -> Dictionary:
 			pool.append(single)
 	if pool.is_empty():
 		return _refuse("bgm 未指定 path 或 random")
+	if _player == null:
+		# 播放器还没 _ready（常驻节点是延迟挂载的）：先记下这次请求
+		_pending_spec = spec.duplicate(true)
+		return {"ok": true, "path": "", "reason": "queued"}
 	var sorted_pool: Array[String] = pool.duplicate()
 	sorted_pool.sort()
 	var signature: String = "\n".join(sorted_pool)
