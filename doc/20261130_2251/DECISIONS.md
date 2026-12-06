@@ -940,3 +940,44 @@ AI 选技能的门槛是 `actor.get_skill_cd() > 0` 和 `has_hediff()`；预览�
 「满 AP 时公示 3 手：精确瞄准(蓝) + 移动(蓝) + 移动(黄)」「三手目标格两两不同」
 「已花 1 AP 时剩下的手全是黄」；`test_intent_spec.gd`（32 项）与 `test_intent_lifecycle.gd`（26 项）
 改成「按 AP 花销重算」的新口径。
+
+
+## 五十七、2026-12-06 敌方意图系统重做：删掉全部意图线，改成血条上的一个图标（用户拍板）
+
+用户口径原文：**「算了，我打算把敌人的意图系统整个删掉了，就留一个简化版的意图系统」**；
+四个图标在 `game/assets/ui/button/enemy_intent/`（move / shoot / wait / other）；
+「敌人的第一个意图以图标序列的形式显示在 HP 条上」；举手确认后定为：
+
+| 项 | 决定 |
+|---|---|
+| 图标数量 | **只显示 1 个 = 下一手**（技能-移动-射击 只显示 other；移动-移动 只显示 move） |
+| 刷新时机 | 大回合开始算一次，玩家回合内**绝不变**；它自己行动时按「下一手」依次更新；行动结束清空 |
+| 删除范围 | 蓝/黄/红虚线、剪断、逐格对账、0.5s 自愈、`IntentOverlay` / `IntentStyle` 及其全部测试：**整条删除** |
+| 位置尺寸 | HP 条**外侧左端**，边长 = 血条高 × 1.2（与右侧护甲徽章对称） |
+
+**语义映射（穷举 AiDecision.Kind，新增 Kind 也不许漏）**：
+`MOVE -> move`；`ATTACK / COMBO -> shoot`（主武器/副武器/近战同属「开火」）；
+`END_TURN -> wait`；其余（监视 / 技能 / 换弹 / 治疗 / 开门）一律 `other`。
+
+**实现**（`scripts/core/ai/enemy_intent.gd` + 场景/表现层）：
+- `EnemyIntent.icon_of(decision)` 纯映射；`EnemyIntent.of_unit(...)` 用 **AiDriver.preview_inputs() 同一批输入**
+  调一次 `AiBrain.decide()`（不提交、不改状态）→ 图标 == 它真要做的那一手。
+- `BattleScene.enemy_intent_icons`（uid → icon）+ `_refresh_enemy_intent_icons()` / `_update_enemy_intent_icon()` /
+  `_clear_enemy_intent_icon()`；presenter 在 `ROUND_START` / `TURN_START` / `ACTION_PERFORMED` / `MOVED` / `TURN_END` 驱动。
+- **本大回合不会行动的敌人不画图标**（例：波次刷出来、排到下一轮的敌人）。
+  否则只能谎报「待机」——它其实有 AP，只是本回合没有出手机会。
+- `UnitView` 新增 `intent_icon` + `intent_icon_rect()` + `intent_icon_fit()`：正方形槽位、**按原比例**缩放
+  （四张贴图 85×67 / 70×70 / 38×53 / 128×128 尺寸都不同），暗底保证草地/地板上也看得清。
+
+**为什么我之前的做法是错的**（用户追问「黄线为什么会变蓝 / 中途改道」）：
+上一轮为了「公示 == 执行」，我在每做完一手后**按当前局面重算余下计划**——于是颜色会重新按 AP 分、
+路线也会换一条。用户的口径是「一经画出不得更改，改道必须用红线」。这次按用户要求把整套线系统删掉，
+不再有「重算导致变色/改道」的可能：图标只回答「下一手是什么」，不画路线。
+
+**守卫**：`tests/test_enemy_intent_icon.gd`（39 项）：四个图标穷举映射 + 贴图存在 + 第 1 轮不该画的不画 +
+第 2 轮人人有且 == 执行器下一手 + 视图同步 + 重复刷新幂等 + 清空/重算 + 位置/尺寸/比例。
+删除测试：`test_intent_spec / test_ai_ap_combos / test_intent_lifecycle / test_ui_intent_freshness /
+test_ui_intent_overlay / test_ai_intent`；`test_ai_eval_perf` 的预览计时改成图标计时；
+`test_selection_marker_layer` 去掉「意图层」这一档。
+真机视觉：`scenes/tests/hp_bar_demo.tscn` 现在同时预览四个图标（相机+放大），截图确认
+「图标在血条左端、白字暗底、按比例、与右侧护甲对称」。

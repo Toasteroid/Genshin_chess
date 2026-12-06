@@ -50,8 +50,6 @@ var _aim_to: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _aim_blocked: Array[Vector2] = []
 ## 剧情目标格（cell_reached 等）：红色发光圆角框线，和移动范围同一套描边
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
-## 敌人意图的绘制层（独立画布，见 IntentOverlay）
-var _intent_overlay: IntentOverlay = null
 ## 撤退区域（演出用）：红色发光框线，把区域外边界圈出来
 var _exit_region: Array[Vector2i] = []
 
@@ -144,15 +142,6 @@ func has_weapon_range() -> bool:
 	return not _weapon_range.is_empty()
 
 
-## 敌人意图画布（Into the Breach 式，独立子节点）。场景直接对它推数据：
-##   board_view.intents().set_intent(unit_id, steps) / clear_intent(unit_id)
-## step = {unit_id, ap_index, kind, label, from_cell, path, target_cell, fire}。
-func intents() -> IntentOverlay:
-	if _intent_overlay == null or not is_instance_valid(_intent_overlay):
-		_intent_overlay = IntentOverlay.new()
-		_intent_overlay.name = "IntentOverlay"
-		add_child(_intent_overlay)
-	return _intent_overlay
 
 ## 设置掩体边界数据；half=可通过掩体，full=不可通过掩体。
 func set_cover_cells(half: Array[Vector2i], full: Array[Vector2i]) -> void:

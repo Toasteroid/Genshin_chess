@@ -77,12 +77,12 @@ func _run() -> void:
 	var decide_ms: int = (Time.get_ticks_usec() - t) / 1000
 	_check("decide 一次 %d ms ≤ %d" % [decide_ms, DECIDE_BUDGET_MS], decide_ms <= DECIDE_BUDGET_MS)
 
-	# 意图预览（含第二 AP）也不能爆
+	# 意图图标（每回合给所有敌人算一次）也不能爆：一次就是一次 decide
 	t = Time.get_ticks_usec()
-	AiIntentBoard.preview_steps(unit, scene.scenario, scene.session, scene.pathfinder,
-		scene.balance, null, 2)
-	var preview_ms: int = (Time.get_ticks_usec() - t) / 1000
-	_check("preview_steps 一次 %d ms ≤ %d" % [preview_ms, DECIDE_BUDGET_MS * 2], preview_ms <= DECIDE_BUDGET_MS * 2)
+	EnemyIntent.of_unit(unit, scene.scenario, scene.session, scene.pathfinder, scene.balance,
+		scene._preview_inputs_of(unit))
+	var icon_ms: int = (Time.get_ticks_usec() - t) / 1000
+	_check("意图图标一次 %d ms ≤ %d" % [icon_ms, DECIDE_BUDGET_MS], icon_ms <= DECIDE_BUDGET_MS)
 
 	_finish(scene)
 

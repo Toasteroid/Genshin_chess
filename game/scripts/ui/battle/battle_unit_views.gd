@@ -120,6 +120,13 @@ func move_view(unit_id: int) -> void:
 	await view.move_to(target, host.move_seconds)
 
 
+## 敌人意图图标：转给对应小人的视图（数据由场景算好；空串 = 收起）。
+func set_intent_icon(unit_id: int, icon: StringName) -> void:
+	var view: UnitView = views.get(unit_id, null)
+	if view != null and is_instance_valid(view):
+		view.set_intent_icon(icon)
+
+
 func refresh(unit_id: int) -> void:
 	var view: UnitView = views.get(unit_id, null)
 	if view != null:

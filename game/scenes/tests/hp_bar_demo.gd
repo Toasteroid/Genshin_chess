@@ -1,5 +1,5 @@
 extends Node2D
-## 血条美术预览（真机截图用）：圆点单位，放大排两排，专看血条/护盾/护甲。
+## 血条美术预览（真机截图用）：圆点单位，放大排两排，专看血条/护盾/护甲 + 敌人意图图标。
 ## 启动：project_run(mode="custom", scene="res://scenes/tests/hp_bar_demo.tscn")
 
 const UnitViewClass = preload("res://scripts/ui/battle/unit_view.gd")
@@ -21,13 +21,21 @@ const SHOWCASE: Array = [
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.14, 0.17, 0.13))
 	var holder: Node2D = Node2D.new()
-	holder.scale = Vector2(7.0, 7.0)
+	holder.scale = Vector2(12.0, 12.0)
 	add_child(holder)
+	# 窗口分辨率可能有 1920 也可能 3475：给一个相机把内容框住，别让它缩在左上角
+	var cam: Camera2D = Camera2D.new()
+	cam.position = Vector2(82.0, 62.0) * 12.0
+	cam.zoom = Vector2(1.0, 1.0)
+	add_child(cam)
+	cam.make_current()
+	# 同时预览「敌人意图图标」：四个图标各来一个（贴在血条外侧左端）
+	var shown: Array = [0, 2, 3, 4, 5]
 	for index: int in SHOWCASE.size():
-		if not (index in [0, 6, 8, 9]):
+		if not shown.has(index):
 			continue
 		var entry: Dictionary = SHOWCASE[index]
-		var order: int = [0, 6, 8, 9].find(index)
+		var order: int = shown.find(index)
 		var col: int = order % 2
 		var row: int = order / 2
 		var unit: UnitState = _make_unit(index + 1, int(entry["side"]), str(entry["rank"]),
@@ -38,13 +46,15 @@ func _ready() -> void:
 			unit.add_shield_skill_cap(float(entry["shield"]))
 			unit.apply_skill_shield(float(entry["shield"]))
 		var view: UnitViewClass = UnitViewClass.new()
-		view.position = Vector2(20.0 + 30.0 * float(col), 16.0 + 16.0 * float(row))
+		view.position = Vector2(30.0 + 95.0 * float(col), 20.0 + 34.0 * float(row))
 		holder.add_child(view)
 		view.configure(unit, Color(0.42, 0.72, 1.0) if int(entry["side"]) == 0
 			else Color(0.92, 0.36, 0.3))
+		if int(entry["side"]) == 1:
+			view.set_intent_icon(EnemyIntent.ICONS[order % EnemyIntent.ICONS.size()])
 		var label: Label = Label.new()
 		label.text = str(entry["label"])
-		label.position = Vector2(view.position.x * 7.0 - 40.0, view.position.y * 7.0 + 16.0)
+		label.position = Vector2(view.position.x * 12.0 - 60.0, view.position.y * 12.0 + 14.0)
 		label.add_theme_font_size_override("font_size", 13)
 		add_child(label)
 

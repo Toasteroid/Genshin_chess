@@ -144,16 +144,17 @@ BattleAction（事件/行动栈）
   页面 `saves_page.gd` 只负责点按与文案，行 UI 由 `ui/saves_result_row.gd` 建（页面保持 ~300 行以内）。
 - 改名不动 `updated_at`；删掉当前槽位时服务按空档重置内存数据。
 
-## 7.2 敌人意图（2026-12-06）
+## 7.2 敌人意图图标（2026-12-06 简化版）
 
-- **公示与执行同源**：`AiIntentBoard.preview_steps/preview_all` 的输入全部来自
-  `AiDriver.preview_inputs()`（目标/友军/威胁图/路线场/战略乘数，同一份按回合缓存）；
-  技能 AP / 是否结束回合读技能数据，不在意图层另写一份。
-- `TURN_START` 事件是「轮到它」的权威（`_update_enemy_intent(id, true)` 强制重算）。
-- 意图线按**视图位置**（`_visual_cell_of`）逐帧对账：身后随小人前进而剪断、偏离时身后留红虚线。
-- **意图是分段消耗的**（蓝 = 第一 AP，黄 = 第二 AP）：一手动作结束只 `consume_first_step()` 掉
-  它自己那一段；还有下一段且 AP 有余时按当前局面重算下一段并标成黄色，否则整条清并写入
-  `_intent_suppressed` 防补全。
+- **只有四个图标**（~assets/ui/button/enemy_intent/~）：~move~ 移动、~shoot~ 开火（主/副/近战）、
+  ~wait~ 待机、~other~ 其它一切（监视/技能/换弹/治疗/开门）。
+- **只显示「下一手」**：~EnemyIntent.of_unit()~ 用 ~AiDriver.preview_inputs()~ 的同一批输入调一次
+  ~AiBrain.decide()~（不提交、不改状态），所以图标 == 它真要做的那一手。
+- **生命周期**：~ROUND_START~ 给所有敌人算一次；玩家回合内不变；~TURN_START~ / 每做完一手按「下一手」
+  更新；~TURN_END~（或死亡/离场）清空；本大回合不在行动轴上的敌人不画（不谎报「待机」）。
+- **画在哪**：~UnitView~ 的 HP 条外侧左端（边长 = 条高 × 1.2，按贴图原比例缩放，暗底提对比），
+  与右侧护甲徽章对称。
+- 旧的蓝/黄/红意图线、剪断、逐格对账、0.5s 自愈、~IntentOverlay~ / ~IntentStyle~ 已按用户口径整体删除。
 
 ## 8. 验证命令
 

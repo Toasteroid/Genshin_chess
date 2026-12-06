@@ -104,7 +104,6 @@ const CAMERA_TURN_DELAY: float = 1.0
 ## 上一手结束的阵营（TURN_END 记录；-1 = 未知）
 var _last_turn_end_side: int = -1
 ## 已经淡出过的意图：不要被「意图补全」立刻又补回来（否则淡出等于白做）
-var _intent_suppressed: Dictionary = {}
 
 
 func note_turn_end_side(side: int) -> void:
@@ -201,8 +200,6 @@ var pacing_enabled: bool = true
 var move_seconds: float = 0.22
 ## 表现步骤日志（诊断/测试用）：["enemy_aim", "enemy_aim_line", "enemy_aim_clear", ...]
 var presentation_log: Array[String] = []
-var _intent_check_tick: int = 0
-var _intent_ensure_tick: int = 0
 ## 正在等结算的敌方目标（用于「打空补 MISS」）
 var _pending_enemy_target: int = -1
 var _pending_enemy_hit: bool = false
@@ -677,276 +674,74 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 		story_host.adapter.note_weapon_fired(unit_id, slot)
 
 
-## 敌人意图公示（Into the Breach 式）：每大回合开始时算一次，画在棋盘上。
-## 每个单位最多两步（第一 AP 蓝、第二 AP 黄）；只读预览，真正的执行仍在敌人回合里
-## 由 AiDriver 重新决策（同一世界状态 => 同一结果）。
-func _refresh_enemy_intents() -> void:
-	if board_view == null or scenario == null or session == null or pathfinder == null:
-		return
-	# 新回合/整盘刷新：解除「淡出后别补」的抑制
-	_intent_suppressed.clear()
-	var entries: Dictionary = AiIntentBoard.preview_all(
-		scenario, session, pathfinder, balance, UnitState.Side.ENEMY,
-		Callable(self, "_preview_inputs_of"))
-	# 不再整体 clear（那会让所有意图同一帧消失）：多出来的单位淡出，其余原地替换
-	for raw_existing: Variant in board_view.intents().unit_ids():
-		if not entries.has(int(raw_existing)):
-			board_view.intents().fade_out(int(raw_existing))
-	for unit_id: Variant in entries.keys():
-		board_view.intents().set_intent(int(unit_id), entries[unit_id] as Array)
+## ---------------- 敌人意图图标（用户 2026-12-06 极简口径） ----------------
+## 只有四个图标（move / shoot / wait / other），只显示「下一手」，不再画蓝/黄/红虚线。
+## 生命周期（用户拍板）：
+##   · 大回合开始给所有敌人算一次；
+##   · 玩家回合内**绝不变**（问的也是「轮到它之前它要做什么」）；
+##   · 它自己行动时按「下一手」依次更新；
+##   · 它这一回合结束就清空。
+var enemy_intent_icons: Dictionary = {}
 
 
-## 意图补全自愈：**每个能行动的敌人都必须有意图**。
-## 为什么需要：意图是在几个不同事件里增量维护的（回合开始 / 轮到自己 / 行动完 / 走位落格），
-## 任何一条路径漏掉（例如轮到自己时 current_unit 还没切过来、或走位中途被锚点对账清掉），
-## 这个敌人就再也没有意图了 —— 真机表现就是「少数敌人不显示意图」。
-## 代价很小（现在一次预览约 4ms，且只补缺失的那些），每 0.5 秒补一次。
-func _ensure_enemy_intents() -> void:
-	if board_view == null or scenario == null or session == null or pathfinder == null:
+## 大回合开始：给所有能行动的敌人各算一个「下一手」图标。
+func _refresh_enemy_intent_icons() -> void:
+	enemy_intent_icons.clear()
+	if scenario == null:
 		return
-	var current: UnitState = session.current_unit()
-	var current_id: int = current.unit_id if current != null else -1
 	for unit: UnitState in scenario.units:
-		if not unit.is_active() or unit.side != UnitState.Side.ENEMY:
+		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
 			continue
-		if _intent_suppressed.has(unit.unit_id):
-			continue
-		if not board_view.intents().intent_of(unit.unit_id).is_empty():
-			continue
-		# 当前行动者 AP 用完 = 这一回合做完了，不必再补
-		if unit.unit_id == current_id and unit.get_ap() <= 0:
-			continue
-		var steps: Array = _preview_steps_for(unit)
-		if not steps.is_empty():
-			board_view.intents().set_intent(unit.unit_id, steps)
+		_update_enemy_intent_icon(unit.unit_id)
 
 
-## 小人**视觉上**所在的格子（读视图位置；没有视图时退回逻辑格）。
-## 逻辑格由动作在「执行那一刻」直接跳到终点，视觉格要等补间真的走过去；
-## 意图线必须跟着玩家看到的小人走，所以这里以视觉为准。
-func _visual_cell_of(unit_id: int) -> Vector2i:
-	if unit_views != null:
-		var view: UnitView = unit_views.views.get(unit_id, null)
-		if view != null and is_instance_valid(view):
-			return BoardInteraction.cell_of(view.position)
-	return grid.get_cell_of(unit_id)
-
-
-## 意图锚点自愈：屏幕上任何一条意图虚线都必须从**它现在所在的格子**出发。
-## 为什么需要（2026-12-05 真机）：AI 的 MOVED 事件是在【入队时】就发出来的，
-## 真正落格要等 driver 执行 MoveAction；两者之间会被处理一次，于是会出现
-## 「意图从旧格子出发」的一小段（截图里虚线起点飘在敌人上方）。
-## 与其去猜某个事件时序，不如每几帧对账一次：错的就重算，不可行动就清掉。
-func _prune_misplaced_intents() -> void:
-	if board_view == null or grid == null:
+## 重算一个敌人的「下一手」图标并推给视图；算不出来就清空（不画错图）。
+func _update_enemy_intent_icon(unit_id: int) -> void:
+	if scenario == null:
 		return
-	for raw_id: Variant in board_view.intents().unit_ids():
-		var unit_id: int = int(raw_id)
-		var steps: Array = board_view.intents().intent_of(unit_id)
-		if steps.is_empty():
-			continue
-		# 用**小人脚下**的格子，而不是逻辑格：逻辑格在动作执行那一刻就已经跳到终点，
-		# 拿它剪意图线会让「身后那段」在小人还没迈步时整条消失；口径 2 要的是「一边走一边消失」。
-		# 视觉格跟着走位补间前进，剪断就自然逐格发生（没有视图时退回逻辑格）。
-		var current_cell: Vector2i = _visual_cell_of(unit_id)
-		if (steps[0] as Dictionary).get("from_cell") == current_cell:
-			continue
-		# 用户口径（2026-12-06）：按意图走就「身后那段消失、身前不动」，所以这里是**剪**不是清；
-		# 不在路径上 = 偏离意图 -> 记实际轨迹（红虚线），原来的意图线留到行动结束再淡出。
-		if board_view.intents().trim_at(unit_id, current_cell):
-			continue
-		# 只有「正在行动的这个人」才画红虚线：别人（还没轮到的）意图对不上只是数据过期，
-		# 不能给它画实际轨迹，否则红虚线会在场上残留（用户 2026-12-06 截图）
-		# 谁在行动以 TurnManager 为准（session.current_unit() 是流程缓存，回合边界上会过期）
-		var acting_id: int = session.turn_manager.current_id() \
-			if session != null and session.turn_manager != null else -1
-		if acting_id == unit_id:
-			_record_actual_to(unit_id, current_cell)
-
-
-## 敌人走完一步（MOVED + 动画播完）：按意图走就剪掉身后那段；偏离就记红虚线。
-## 不在这里重算意图 —— 重算会让整条线「闪一下再出现」（用户 2026-12-06 报障）。
-func _on_enemy_step_done(unit_id: int) -> void:
-	if board_view == null or grid == null:
-		return
-	var cell: Vector2i = grid.get_cell_of(unit_id)
-	if board_view.intents().trim_at(unit_id, cell):
-		return
-	# 偏离意图：把实际走过的路线**逐格**补进去（走 A* 路线，不画「起点到终点」的直斜线）
-	var actual: Array = board_view.intents().actual_path_of(unit_id)
-	var from_cell: Vector2i = cell
-	if not actual.is_empty():
-		var last_cell: Variant = actual[actual.size() - 1]
-		if last_cell is Vector2i:
-			from_cell = last_cell
-	else:
-		var steps: Array = board_view.intents().intent_of(unit_id)
-		if not steps.is_empty() and steps[0] is Dictionary:
-			var raw_from: Variant = (steps[0] as Dictionary).get("from_cell", cell)
-			if raw_from is Vector2i:
-				from_cell = raw_from
-	_append_actual_route(unit_id, from_cell, cell)
-
-
-## 把 from -> to 的实际路线逐格写进红虚线（优先按寻路路线；寻不到就直线补齐相邻格）
-## 从「已经记下的最后一格」补路线到 to_cell（没有历史则直接从 to_cell 起）
-func _record_actual_to(unit_id: int, to_cell: Vector2i) -> void:
-	var actual: Array = board_view.intents().actual_path_of(unit_id)
-	var from_cell: Vector2i = to_cell
-	if not actual.is_empty():
-		var last_raw: Variant = actual[actual.size() - 1]
-		if last_raw is Vector2i:
-			from_cell = last_raw
-	_append_actual_route(unit_id, from_cell, to_cell)
-
-
-func _append_actual_route(unit_id: int, from_cell: Vector2i, to_cell: Vector2i) -> void:
-	if from_cell == BoardInteraction.OUT_OF_BOUNDS or to_cell == BoardInteraction.OUT_OF_BOUNDS:
-		return
-	if from_cell != to_cell:
-		var route: Array[Vector2i] = []
-		if pathfinder != null and pathfinder.is_ready():
-			route = pathfinder.find_path(from_cell, to_cell, true)
-		if route.is_empty():
-			route = _straight_route(from_cell, to_cell)
-		for step_cell: Vector2i in route:
-			board_view.intents().add_actual_cell(unit_id, step_cell)
-		return
-	board_view.intents().add_actual_cell(unit_id, to_cell)
-
-
-## 寻路失败时的兜底：沿差值逐轴推进，保证每一段都是相邻格（不出现跨格斜线）
-func _straight_route(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var cursor: Vector2i = from_cell
-	var guard: int = 0
-	while cursor != to_cell and guard < 512:
-		guard += 1
-		if cursor.x != to_cell.x:
-			cursor.x += signi(to_cell.x - cursor.x)
-		elif cursor.y != to_cell.y:
-			cursor.y += signi(to_cell.y - cursor.y)
-		out.append(cursor)
-	return out
-
-
-## 一个动作做完了：只收掉**它自己那一段**意图（蓝段走完 -> 黄段还在）。
-## 用户 2026-12-06 追加口径：黄段和蓝段完全同等 —— 身后消失、走出路线留红段；
-## 只有「这一段是最后一段」才整条收掉并抑制本回合的补全。
-func _consume_enemy_intent_step(unit_id: int) -> void:
-	if board_view == null:
-		return
-	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
-	# AP 已经用完 / 人已经倒下：剩下的段落地执行不了，不能继续挂在场上骗人
-	var can_continue: bool = unit != null and unit.is_active() and unit.get_ap() > 0
-	var has_next: bool = board_view.intents().consume_first_step(unit_id)
-	if has_next and can_continue:
-		# 还有下一段：不抑制，并按**当前**局面把它刷新一次
-		# （上一手可能给自己上了 Hediff / 打死了原本要打的目标，旧的黄段会挂错位置）
-		_intent_suppressed.erase(unit_id)
-		_refresh_remaining_segment(unit_id)
-		return
-	if has_next:
-		board_view.intents().clear_intent(unit_id)
-	_intent_suppressed[unit_id] = true
-
-
-## 把「还剩下的手」按当前局面重算一遍。颜色由「这一回合已经花掉几个 AP」决定：
-## 还没花过 AP（刚放完 0 AP 技能）-> 下一手仍然是蓝；已经花掉 1 AP -> 剩下的都是黄。
-## 为什么必须重算：后面的手是在上一手**之前**预览的，而上一手可能改变局面
-## （精确瞄准给自己加 Hediff、目标被打死、敌人走位）—— 不重算就会挂着一条假线。
-func _refresh_remaining_segment(unit_id: int) -> void:
-	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
-	if unit == null:
-		return
-	var ap_max: int = balance.ap_max if balance != null else unit.get_ap()
-	var spent: int = maxi(0, ap_max - unit.get_ap())
-	_update_enemy_intent(unit_id, true, spent)
-
-
-## 意图清掉（回合结束 / 失效）：**立刻**消失，并记下抑制，等它下次轮到自己/新回合再出现。
-## 用户 2026-12-06：每个敌人行动完之后，它的意图线（含偏离时的红虚线）就必须立刻消失。
-func _clear_enemy_intent_live(unit_id: int) -> void:
-	if board_view == null:
-		return
-	_intent_suppressed[unit_id] = true
-	board_view.intents().clear_intent(unit_id)
-
-
-## 兼容旧调用名（淡出语义已废弃）
-func _fade_enemy_intent(unit_id: int) -> void:
-	_clear_enemy_intent_live(unit_id)
-
-
-## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
-## p_is_current_turn：由 TURN_START 事件传 true —— 事件本身就是「轮到它了」的权威，
-## 此时不该再用 current_id() 去质疑它（回合边界上两者可能差一拍，一质疑就整轮不重算）。
-func _update_enemy_intent(unit_id: int, p_is_current_turn: bool = false, p_ap_spent: int = 0) -> void:
-	if board_view == null or scenario == null or session == null or pathfinder == null:
-		return
-	# 轮到它了 / 明确重算：允许重新出现意图
-	_intent_suppressed.erase(unit_id)
 	var unit: UnitState = scenario.unit_by_id(unit_id)
-	# 「谁在行动」以 TurnManager 为准：session.current_unit() 是流程缓存，回合边界上会过期。
-	# 真机 2026-12-06：轮到自己时缓存还指着上一个人 -> 这里把自己的意图清掉 -> 整轮显示
-	# ROUND_START 的旧计划，和实际走位差好几格。
-	var acting_id: int = -1
-	if session.turn_manager != null:
-		acting_id = session.turn_manager.current_id()
-	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY \
-			or (not p_is_current_turn and acting_id >= 0 and acting_id != unit_id):
-		_fade_enemy_intent(unit_id)
+	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY:
+		_clear_enemy_intent_icon(unit_id)
 		return
-	# AP 用完不是「清空意图」的理由：它这一手做过的事要一直显示到回合结束
-	# （用户 2026-12-05：意图会一闪而过然后消失）
-	if unit.get_ap() <= 0:
+	# 这一大回合根本轮不到它（例如波次刷出来的新敌人被排到下一轮）-> 不画，
+	# 否则只能谎报「待机」（它其实有 AP，只是本回合没有出手机会）。
+	if not _in_round_axis(unit_id):
+		_clear_enemy_intent_icon(unit_id)
 		return
-	var steps: Array = _preview_steps_for(unit)
-	if steps.size() > 0 and (steps[0] as Dictionary).get("from_cell") != grid.get_cell_of(unit_id):
-		push_warning("意图起点与单位格子不一致：u%d intent=%s actual=%s（刚重算就错）" % [
-			unit_id, str((steps[0] as Dictionary).get("from_cell")), str(grid.get_cell_of(unit_id))])
-	board_view.intents().set_intent(unit_id, steps)
-
-
-## 清掉某个单位的意图（死亡 / 回合结束 / 离场）。
-func _clear_enemy_intent(unit_id: int) -> int:
-	if board_view == null:
-		return 0
-	_fade_enemy_intent(unit_id)
-	return board_view.intents().count()
-
-
-## 玩家行动后：只重算「目标已经失效」的那几个敌人（整盘重算太贵）。
-func _refresh_stale_enemy_intents() -> void:
-	if board_view == null or scenario == null:
+	var inputs: Dictionary = _preview_inputs_of(unit)
+	if inputs.is_empty():
+		_clear_enemy_intent_icon(unit_id)
 		return
-	for unit_id: Variant in board_view.intents().unit_ids():
-		var steps: Array = board_view.intents().intent_of(int(unit_id))
-		if _intent_still_valid(steps):
-			continue
-		_update_enemy_intent(int(unit_id))
+	var icon: StringName = EnemyIntent.of_unit(unit, scenario, session, pathfinder, balance, inputs)
+	if icon == &"":
+		_clear_enemy_intent_icon(unit_id)
+		return
+	enemy_intent_icons[unit_id] = icon
+	if unit_views != null:
+		unit_views.set_intent_icon(unit_id, icon)
 
 
-## 意图是否还有效：它要打的目标还活着、还在原来那格。
-func _intent_still_valid(steps: Array) -> bool:
-	for raw: Variant in steps:
-		var step: Dictionary = raw as Dictionary
-		var target_id: int = int(step.get("target_unit_id", -1))
-		if target_id < 0:
-			continue
-		var target: UnitState = scenario.unit_by_id(target_id)
-		if target == null or not target.is_active():
-			return false
-		if bool(step.get("fire", false)) \
-				and scenario.grid.get_cell_of(target_id) != step.get("target_cell", Vector2i(-1, -1)):
-			return false
-	return true
+## 清掉一个敌人的意图图标（回合结束 / 死亡 / 离场 / 算不出来）。
+func _clear_enemy_intent_icon(unit_id: int) -> void:
+	enemy_intent_icons.erase(unit_id)
+	if unit_views != null:
+		unit_views.set_intent_icon(unit_id, &"")
 
 
-## 意图公示的输入：**和 AiDriver 执行时同一批**（目标/友军/威胁图/路线场/战略乘数）。
-## 为什么必须同源（2026-12-06 真机）：旧口径自己另建威胁图、且不传战略乘数与路线场，
-## 于是「公示的移动路线」和「真正执行的移动路线」能差好几格 —— 意图线整条挂在敌人旧位置，
-## 玩家看到的意图是假的。现在唯一来源是 AiDriver 的按回合缓存。
+## 这个单位在不在本大回合的行动轴上（不在 = 本回合不会行动，不该有图标）。
+func _in_round_axis(unit_id: int) -> bool:
+	if session == null or session.turn_manager == null:
+		return false
+	return session.turn_manager.action_axis_display().has(unit_id)
+
+
+## 只读查询（测试 / 调试用）：这个单位现在的图标；空串 = 没有。
+func enemy_intent_icon_of(unit_id: int) -> StringName:
+	return StringName(str(enemy_intent_icons.get(unit_id, "")))
+
+
+## 意图图标的输入：**和 AiDriver 执行时同一批**（目标/友军/威胁图/路线场/战略乘数）。
+## 同源是硬约束：否则图标会和它真要做的事不一致。
 func _preview_inputs_of(unit: UnitState) -> Dictionary:
 	if ai_source == null or ai_source.driver == null or unit == null:
 		return {}
@@ -954,20 +749,6 @@ func _preview_inputs_of(unit: UnitState) -> Dictionary:
 		return {}
 	return ai_source.driver.preview_inputs(session, scenario, unit, pathfinder)
 
-
-## 一个单位的完整意图（最多 MAX_STEPS 手）；输入与执行器同源（见 _preview_inputs_of）。
-## p_ap_spent = 这一回合已经花掉的 AP（颜色口径：蓝 = 第一 AP 之前/这一手，之后才是黄）。
-func _preview_steps_for(unit: UnitState, p_ap_spent: int = 0) -> Array:
-	if unit == null or scenario == null or session == null or pathfinder == null:
-		return []
-	var inputs: Dictionary = _preview_inputs_of(unit)
-	return AiIntentBoard.preview_steps(unit, scenario, session, pathfinder, balance,
-		inputs.get("danger", null) as AiDangerMap, AiIntentBoard.MAX_STEPS,
-		inputs.get("field", null) as AiPathField,
-		inputs.get("intent_mult", {}),
-		inputs.get("targets", []),
-		inputs.get("allies", []),
-		p_ap_spent)
 
 func _on_moved(unit_id: int, ap_cost: int) -> void:
 	if story_host != null and story_host.adapter != null:
@@ -1709,12 +1490,6 @@ func _process(delta: float) -> void:
 	_maybe_clear_saved_battle()
 	_maybe_show_retry()
 	_sync_story_destination()
-	# 每帧对账（13 个单位的两次整数比较，成本可忽略）：走位一开始那一条计划当帧就消失，
-	# 不会出现「虚线落在小人后面」的中间帧。
-	_prune_misplaced_intents()
-	_intent_ensure_tick += 1
-	if _intent_ensure_tick % 30 == 0:
-		_ensure_enemy_intents()
 	if story_host != null:
 		story_host.tick(delta)
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示

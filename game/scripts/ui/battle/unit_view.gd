@@ -41,6 +41,10 @@ const ARMOR_TEXT_COLOR: Color = Color(0.98, 0.83, 0.30)
 const ARMOR_TEXT_OUTLINE: Color = Color(0.36, 0.26, 0.06)
 const ARMOR_FONT_PATH: String = "res://assets/fonts/cambria.ttc"
 const HpBarViewClass = preload("res://scripts/ui/battle/hp_bar_view.gd")
+## 敌人意图图标：贴在血条外侧左端，边长 = 血条高 × 1.2（用户 2026-12-06 口径）
+const INTENT_ICON_SCALE: float = 1.2
+const INTENT_ICON_GAP: float = 2.0
+const EnemyIntentClass = preload("res://scripts/core/ai/enemy_intent.gd")
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
@@ -100,6 +104,8 @@ var _hp_shine_phase: float = 0.0
 ## 血条视图（shader 版）：改成子节点后条纹/流动全在 GPU 里算
 var _hp_bar = null
 var _hp_bar_key: String = ""
+## 敌人意图图标（用户 2026-12-06 极简口径）：move / shoot / wait / other，空 = 不画。
+var intent_icon: StringName = &""
 ## 护甲图标 + 条纹 layer 的缓存（同一张图只生成一次）
 static var _armor_tex: Texture2D = null
 static var _armor_striped: Texture2D = null
@@ -147,6 +153,23 @@ func refresh() -> void:
 	if unit != null and unit.is_dead():
 		hide_health_bar()
 	queue_redraw()
+
+
+## 敌人意图图标（只改表现；数据由场景算好推过来）。空串 = 收起。
+func set_intent_icon(icon: StringName) -> void:
+	if intent_icon == icon:
+		return
+	intent_icon = icon
+	queue_redraw()
+
+
+## 意图图标的外框（纯函数，血条左侧、边长 = 血条高 × ICON_SCALE，测试直接断言位置）。
+func intent_icon_rect(bar_y: float, bar_h: float = HP_BAR_HEIGHT) -> Rect2:
+	var side: float = bar_h * INTENT_ICON_SCALE
+	var center: Vector2 = Vector2(
+		-HP_BAR_WIDTH * 0.5 - INTENT_ICON_GAP - side * 0.5,
+		bar_y + bar_h * 0.5)
+	return Rect2(center - Vector2(side, side) * 0.5, Vector2(side, side))
 
 
 ## 藏掉血条（尸体不该有血条）。幂等：重复调用不做无谓的改动。
@@ -574,6 +597,9 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 			HP_BAR_WIDTH * 0.5 + ARMOR_ICON_GAP + ARMOR_ICON_SIZE * ARMOR_ICON_VISIBLE * 0.5,
 			bar_y + bar_h * 0.5)
 		_draw_armor_icon(center, armor)
+	# 敌人意图图标（血条外侧左端）
+	if intent_icon != &"":
+		_draw_intent_icon(bar_y, bar_h)
 	# 血量数字
 	if font != null:
 		var text: String = hp_text()
@@ -581,6 +607,30 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 		var text_y: float = bar_y - 5.0 if _has_pawn() else bar_y + bar_h + 11.0
 		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.94, 0.95, 0.98, 0.95))
+
+
+## 图标贴图按**原比例**塞进正方形槽位（四张图尺寸都不同：85×67 / 70×70 / 38×53 / 128×128，
+## 直接拉伸会把小人图压扁、把问号拉长）。
+func intent_icon_fit(tex_size: Vector2, bar_y: float, bar_h: float = HP_BAR_HEIGHT) -> Rect2:
+	var box: Rect2 = intent_icon_rect(bar_y, bar_h)
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+		return box
+	var fit: float = minf(box.size.x / tex_size.x, box.size.y / tex_size.y)
+	var scaled: Vector2 = tex_size * fit
+	return Rect2(box.get_center() - scaled * 0.5, scaled)
+
+
+## 敌人意图图标：血条左端外侧正方形槽位 + 按原比例画图，压一层暗底保证在草地上也看得清。
+func _draw_intent_icon(bar_y: float, bar_h: float) -> void:
+	var tex: Texture2D = EnemyIntentClass.texture_of(intent_icon)
+	if tex == null:
+		return
+	var box: Rect2 = intent_icon_rect(bar_y, bar_h)
+	var pad: float = 1.5
+	draw_rect(Rect2(box.position - Vector2(pad, pad), box.size + Vector2(pad, pad) * 2.0),
+		Color(0.06, 0.07, 0.1, 0.72), true)
+	draw_texture_rect(tex, intent_icon_fit(tex.get_size(), bar_y, bar_h), false,
+		Color(1.0, 1.0, 1.0, 0.96))
 
 
 ## 外置护甲：armor.png 图标 + 白/浅灰/深灰三色条纹 layer（静态，不流动）

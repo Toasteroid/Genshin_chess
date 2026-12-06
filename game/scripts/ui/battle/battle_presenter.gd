@@ -157,8 +157,8 @@ func play_events() -> void:
 		match event.kind:
 			BattleEvent.Kind.ROUND_START:
 				host._refresh_turn_order_bar()
-				# 新回合：把敌人的意图公示出来（玩家先看到再看它执行）
-				host._refresh_enemy_intents()
+				# 新回合：给所有敌人算一次「下一手」图标（玩家先看到，再看它执行）
+				host._refresh_enemy_intent_icons()
 				if hud.turn_banner != null:
 					hud.turn_banner.show_round(int(round(event.amount)))
 			BattleEvent.Kind.TURN_START:
@@ -173,15 +173,14 @@ func play_events() -> void:
 					# 轮到自己时按当前局面重算意图：公示的计划必须和它**即将做**的事一致
 					# （回合开始时算的计划会因为别人移动/死亡而过期，用户 2026-12-05：显示的意图和实际不符）
 					if started.side == UnitState.Side.ENEMY:
-						# TURN_START 事件就是「轮到它」的权威：强制按当前局面重算，
-						# 否则会沿用 ROUND_START 的旧计划（和实际走位差好几格）。
-						host._update_enemy_intent(started.unit_id, true)
+						# 轮到它了：按当前局面重算它的「下一手」图标
+						host._update_enemy_intent_icon(started.unit_id)
 			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
 				host._refresh_turn_order_bar()
 				# 敌人回合结束：它的意图立刻清掉（用户口径：行动后立刻清，不等下回合）
 				if event.kind == BattleEvent.Kind.TURN_END:
-					# 淡出而不是瞬间清掉（用户 2026-12-06：不许一闪而过）
-					host._fade_enemy_intent(event.unit_id)
+					# 这一回合结束：它的意图图标清空（用户 2026-12-06 口径）
+					host._clear_enemy_intent_icon(event.unit_id)
 					var ended: UnitState = scenario.unit_by_id(event.unit_id)
 					if ended != null:
 						host.note_turn_end_side(ended.side)
@@ -194,12 +193,8 @@ func play_events() -> void:
 					host._refresh_view(event.other_id)
 				var actor_after: UnitState = scenario.unit_by_id(event.unit_id)
 				if actor_after != null and actor_after.side == UnitState.Side.ENEMY:
-					# 用户 2026-12-06 口径：这一手结束（移动走完 / 开火打完）后，
-					# **这一段**意图线（含它偏离留下的红虚线）立刻消失；还有下一段（黄）
-					# 就继续留着，不许跟着蓝段一起消失。
-					host._consume_enemy_intent_step(event.unit_id)
-				elif actor_after != null and actor_after.side == UnitState.Side.PLAYER:
-					host._refresh_stale_enemy_intents()
+					# 做完一手：图标换成它的「下一手」
+					host._update_enemy_intent_icon(event.unit_id)
 			BattleEvent.Kind.MOVED:
 				# 移动本身不发 ACTION_PERFORMED。这里**先**重算意图、再播走位动画：
 				# 动画期间格子已经变了，晚一步重算就会有一小段「虚线还挂在旧格子」的观感
@@ -209,11 +204,8 @@ func play_events() -> void:
 				# 动画结束后格子才是最终格，此时按新格子重算意图（走位期间那条计划已经清掉）
 				var moved_unit: UnitState = scenario.unit_by_id(event.unit_id)
 				if moved_unit != null and moved_unit.side == UnitState.Side.ENEMY:
-					# 走位期间：按意图走就把身后那段剪掉，偏离就记逐格红虚线（口径 2/3）
-					host._on_enemy_step_done(event.unit_id)
-					# 走完这一手：只收掉**这一段**（蓝）；还有黄段就留着继续走
-					# （用户 2026-12-06：黄段必须和蓝段完全同等，不许跟着蓝段一起消失）
-					host._consume_enemy_intent_step(event.unit_id)
+					# 走完这一手：图标换成它的「下一手」
+					host._update_enemy_intent_icon(event.unit_id)
 			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
 			BattleEvent.Kind.FORCED_RETREAT:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
@@ -255,7 +247,7 @@ func play_events() -> void:
 			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
 				host._refresh_view(event.unit_id)
 				if event.kind == BattleEvent.Kind.UNIT_DIED:
-					host._clear_enemy_intent(event.unit_id)
+					host._clear_enemy_intent_icon(event.unit_id)
 				if event.other_id >= 0:
 					host._refresh_view(event.other_id)
 				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）

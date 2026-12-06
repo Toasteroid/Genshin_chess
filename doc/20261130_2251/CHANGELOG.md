@@ -655,3 +655,18 @@
 - 一手结束后按当前 AP 重算余下计划并沿用同一颜色口径。
 - 守卫：`test_ai_ap_combos.gd` 39 项 / `test_intent_spec.gd` 32 项 / `test_intent_lifecycle.gd` 26 项。
 - 全量：SUITES=189 / TOTAL=6631 / FAILSUITES=0 / WALL≈89s / SMOKE_EXIT=0。
+
+
+## 2026-12-06（第七轮）敌方意图系统简化：血条上的一个图标
+
+- **删掉**整套意图线：蓝/黄/红虚线、逐格剪断、偏离红段、0.5s 自愈、`IntentOverlay` / `IntentStyle`、
+  以及 6 个意图线测试套件与旧探针。
+- **新增** `scripts/core/ai/enemy_intent.gd`：四个图标（move / shoot / wait / other），
+  只回答「下一手」，输入与执行器同源（`AiDriver.preview_inputs()` + 一次 `AiBrain.decide()`）。
+- **HP 条左侧图标**：`UnitView.intent_icon` + `intent_icon_rect()` / `intent_icon_fit()`
+  （正方形槽位、按贴图原比例缩放、暗底），与右侧护甲徽章对称。
+- 生命周期：大回合开始算一次 → 玩家回合内不变 → 自己行动时按「下一手」更新 → 回合结束清空；
+  本回合不行动的敌人不画（不谎报"待机"）。
+- 新套件 `test_enemy_intent_icon.gd`（39 项）；`test_ai_eval_perf` / `test_selection_marker_layer` 跟随调整；
+  `scenes/tests/hp_bar_demo.tscn` 现在同时预览四个图标（加相机与放大），真机截图确认位置/比例/对比度。
+- 全量：SUITES=184 / TOTAL=6533 / FAILSUITES=0 / WALL≈84s / SMOKE_EXIT=0。
