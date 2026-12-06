@@ -1247,6 +1247,15 @@ func _restore_target_visuals() -> void:
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:
+	# 防陈旧调用（用户 2026-12-06 报障：换人后技能栏还是上一个单位的，点一下移动才变）：
+	# 技能结束回合时会 await 推进，推进完当前单位已经换人，再拿旧 actor 刷新就会把整排按钮改回上一个人。
+	# 玩家看到的必须是「当前单位」的技能栏 —— 陈旧参数一律按当前单位处理，并留痕（不静默）。
+	if actor != null and session != null:
+		var current: UnitState = session.current_unit()
+		if current != null and current.side == UnitState.Side.PLAYER and current.unit_id != actor.unit_id:
+			push_warning("BattleScene: 技能栏收到陈旧单位 u%d（当前 u%d），按当前单位刷新" % [
+				actor.unit_id, current.unit_id])
+			actor = current
 	var door_cell: Vector2i = DoorAction.adjacent_door(grid, actor.unit_id) if (actor != null and grid != null) else Vector2i(-1, -1)
 	var has_door: bool = door_cell.x >= 0
 	hud.refresh_skill_bar(actor, has_door, has_door and grid.is_door_open(door_cell))

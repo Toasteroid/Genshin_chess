@@ -29,6 +29,34 @@ func _run() -> void:
 	_check("右边缘对齐（%.1f vs %.1f）" % [wave.end.x, objective.end.x],
 		is_equal_approx(wave.end.x, objective.end.x))
 	_check("都在右上角", wave.position.x > 900.0 and objective.position.x > 900.0)
+	# ---- 换人后技能栏必须跟着「当前单位」（用户 2026-12-06 报障：
+	# 操控维萨戈后切到阿廖莎，底部还是维萨戈的近战技能栏，点一下移动才对）。
+	await scene._advance_until_player_turn()
+	await _frames(4)
+	var current_actor: UnitState = scene.session.current_unit()
+	var stale_unit: UnitState = null
+	for unit: UnitState in scene.scenario.units:
+		if unit.side == UnitState.Side.PLAYER and unit.is_active() \
+				and (current_actor == null or unit.unit_id != current_actor.unit_id):
+			stale_unit = unit
+			break
+	_check("场景里有第二个我方单位可用来模拟换人（%s）" % str(stale_unit.config_id if stale_unit != null else "无"),
+		stale_unit != null)
+	if current_actor != null and stale_unit != null:
+		scene._refresh_skill_bar(current_actor)
+		await _frames(3)
+		var before_slots: Array[String] = _visible_skill_slots(scene)
+		# 模拟「技能施放结束后用陈旧 actor 刷新」这条真实路径
+		scene._refresh_skill_bar(stale_unit)
+		await _frames(3)
+		var after_slots: Array[String] = _visible_skill_slots(scene)
+		var identity: String = str(current_actor.config_id)
+		var stale: String = str(stale_unit.config_id)
+		_check("陈旧单位（%s）不会把技能栏改回上一个单位（before=%s after=%s）" % [
+			stale, str(before_slots), str(after_slots)], before_slots == after_slots)
+		_check("技能栏仍是当前单位 %s 的（不含另一个人的专属技能）" % identity,
+			not after_slots.has("bandage_aid") if identity == "alyosha" else true)
+
 	# ---- 角色技能面板：默认收起、展开按钮有效、对话收起技能栏时不重置展开状态。
 	# 这条来自真机事故（2026-12-05）：面板默认收起，点击驱动没先展开，
 	# alyosha_aim 点不到 → 整个战斗点击测试直接失败。守卫住这个结构契约。
@@ -106,6 +134,17 @@ func _run() -> void:
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 技能栏上此刻可见的技能 id（按子节点顺序）
+func _visible_skill_slots(scene) -> Array[String]:
+	var out: Array[String] = []
+	if scene.hud == null or scene.hud.skill_bar == null:
+		return out
+	for child: Node in scene.hud.skill_bar.get_children():
+		if child is SkillSlot and child.visible:
+			out.append(str(child.entry.id))
+	return out
 
 
 func _frames(n: int) -> void:
