@@ -93,13 +93,38 @@ func _test_level_data() -> void:
 	_check("剧本有章节", chapters.size() > 0)
 	if chapters.is_empty():
 		return
-	# ① 开头的 CG 场景不放音乐
+	# ① 开头 CG 不放音乐：章节里的音必须出现在 CG 段（前 11 步）之后
 	var first: Dictionary = chapters[0] as Dictionary
-	var cg_has_bgm: bool = false
-	for step0: Dictionary in (first.get("steps", []) as Array):
-		if str(step0.get("op", "")) == "bgm":
-			cg_has_bgm = true
-	_check("开头 CG（%s）不放音乐" % str(first.get("id")), not cg_has_bgm)
+	var first_bgm_index: int = -1
+	var all_steps: Array = first.get("steps", []) as Array
+	for i_b: int in all_steps.size():
+		if str((all_steps[i_b] as Dictionary).get("op", "")) == "bgm":
+			first_bgm_index = i_b
+			break
+	_check("第一章节（%s）的音乐在 CG 段之后（index=%d）" % [str(first.get("id")), first_bgm_index],
+		first_bgm_index >= 11)
+	# ①a2 CG 结束 = 第一个走位目标（走到沃雅妮莎身边）之前必须起 village
+	var first_obj: int = -1
+	for i0: int in (first.get("steps", []) as Array).size():
+		var step_a: Dictionary = (first.get("steps", []) as Array)[i0] as Dictionary
+		if str(step_a.get("text", "")).contains("走到沃雅妮莎身边"):
+			first_obj = i0
+			break
+	_check("第一章节里有「走到沃雅妮莎身边」目标", first_obj > 0)
+	var bgm_before_obj: bool = false
+	var bgm_in_cg: bool = false
+	if first_obj > 0:
+		for i1: int in first_obj:
+			if str(((first.get("steps", []) as Array)[i1] as Dictionary).get("op", "")) == "bgm":
+				bgm_before_obj = true
+		for i2: int in (first.get("steps", []) as Array).size():
+			if i2 >= first_obj:
+				break
+			var step_b: Dictionary = (first.get("steps", []) as Array)[i2] as Dictionary
+			if str(step_b.get("op", "")) == "bgm" and i2 < 11:
+				bgm_in_cg = true
+	_check("CG 那段（前 11 步）没有音乐", not bgm_in_cg)
+	_check("CG 结束后立刻起 village（第一个走位目标之前）", bgm_before_obj)
 	# ①b CG 之后的章节（实际玩法）第一步 = village
 	var after_cg: Dictionary = {}
 	for chapter0: Dictionary in chapters:
@@ -306,9 +331,13 @@ func _test_no_bleed_into_battle() -> void:
 	_check("进关卡后不再播首页音乐（实际 %s）" % player.current_path(),
 		player.current_path() != "res://assets/audio/home.ogg")
 	_check("开头 CG 静音（实际 %s）" % player.current_path(), player.current_path() == "")
-	scene.story_runner.skip_chapter()
-	await _frames(5)
-	_check("CG 之后起关卡曲 village（实际 %s）" % player.current_path(),
+	# 自然推进 CG（都是 advance=click 的 say），推到剧本开始等玩家走位的那一刻
+	var guard: int = 0
+	while guard < 80 and scene.story_view != null and scene.story_view.is_busy():
+		scene.story_view.advance()
+		guard += 1
+		await _frames(2)
+	_check("CG 点完、进地图后就有 village（实际 %s）" % player.current_path(),
 		player.current_path() == VILLAGE)
 	scene.queue_free()
 	await _frames(3)

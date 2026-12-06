@@ -39329,6 +39329,10 @@
             "advance": "click"
           },
           {
+            "op": "bgm",
+            "path": "res://assets/audio/village.ogg"
+          },
+          {
             "op": "objective_set",
             "text": "走到沃雅妮莎身边"
           },
