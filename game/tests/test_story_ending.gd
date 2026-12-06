@@ -167,6 +167,10 @@ func _run() -> void:
 		house.view.advance()
 		await _frames(2)
 		guard += 1
+	# 尾声的未知剧本动作必须留痕（AGENTS §11.2：表现层统一走 Reject，不许只 push_warning）
+	Reject.clear()
+	house._on_action({"op": "nonsense_op_for_test"})
+	_check("尾声未知动作进了 Reject（%s）" % str(Reject.recent()), Reject.contains("尾声"))
 	# 尾声剧情数据必须由场景/数据传入，不许写死在脚本里（AGENTS §12.2）
 	var house_src: String = FileAccess.get_file_as_string("res://scripts/ui/house_scene.gd")
 	_check("尾声脚本里没有写死剧情数据路径", not house_src.contains("res://data/story/"))

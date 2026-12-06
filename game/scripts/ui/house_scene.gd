@@ -122,7 +122,9 @@ func _on_action(action: Dictionary) -> void:
 		"chapter_done", "level_clear", "battle_start", "objective_clear":
 			pass
 		_:
-			push_warning("HouseScene: 尾声不支持的动作 %s" % op)
+			# 表现层统一出口（AGENTS §11.2）：只 push_warning 等于对开发者喊话，
+			# 玩家/测试都看不到；Reject 会进控制台 + 环形缓冲，可被断言。
+			Reject.warn("尾声", "动作未实现：%s" % op, "剧本数据里有它，但尾声场景不认识")
 
 
 func _on_story_finished() -> void:
