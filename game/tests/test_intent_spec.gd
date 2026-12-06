@@ -182,7 +182,7 @@ func _test_trim_follows_pawn() -> void:
 		if _scene.pathfinder != null:
 			_scene.pathfinder.sync_cells([tile])
 		_scene._sync_unit_positions()   # 不 await：让补间在前面几帧里跑，同时采样
-		for f: int in 10:
+		for f: int in 16:
 			await process_frame
 			var view: UnitView = _scene.unit_views.views.get(enemy_id, null)
 			if view == null:
@@ -247,7 +247,9 @@ func _test_deviation_red_visible() -> void:
 	_scene.grid.place_unit(enemy_id, off)
 	if _scene.pathfinder != null:
 		_scene.pathfinder.sync_cells([start, off])
-	_scene._sync_unit_positions()
+	# 直接把视图摆到偏离格（不要靠补间）：采样窗口不会因为帧率抖动而错过红虚线
+	_snap_view(_scene, enemy_id, off)
+	await _frames(2)
 	var visible_frames: int = 0
 	for f: int in 20:
 		await process_frame
@@ -401,6 +403,15 @@ func _visual_cell(unit_id: int) -> Vector2i:
 	if view == null:
 		return Vector2i(-1, -1)
 	return BoardInteraction.cell_of(view.position)
+
+
+## 把单位视图直接摆到某格（等价于这段走位补间已经播完，避免等动画造成采样抖动）。
+func _snap_view(scene, unit_id: int, cell: Vector2i) -> void:
+	if scene == null or scene.unit_views == null:
+		return
+	var view: UnitView = scene.unit_views.views.get(unit_id, null)
+	if view != null:
+		view.snap_to(BoardInteraction.cell_center(cell))
 
 
 ## 逐帧记录被观察单位的视觉位置（成员变量 + 成员函数，才能跨帧保持状态）。

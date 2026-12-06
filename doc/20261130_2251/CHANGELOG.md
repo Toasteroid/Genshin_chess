@@ -622,4 +622,4 @@
   - 新套件 `test_saves_manage.gd`（24 项）。
 - **20 局随机进度存档对拍**（`test_save_random_parity.gd`）：20/20 完全一致；
   抓到并修掉「读档技能 CD 白减 1 轮」与「计数器 float 漂移」。
-- 全量：SUITES=188 / TOTAL=6576 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。
+- 全量：SUITES=188 / TOTAL=6579 / FAILSUITES=0 / WALL≈93s / SMOKE_EXIT=0。
