@@ -58,6 +58,16 @@ func load_from_dict(data: Dictionary) -> bool:
 	return errors.is_empty()
 
 
+## 默认关卡（数据驱动）：流程图里的第一个节点。
+## 生产 UI 不许写死具体地图（AGENTS §12.2）——「没经过选关直接进选人页」时用这个兜底。
+func first_node() -> Dictionary:
+	return nodes[0] if not nodes.is_empty() else {}
+
+
+func default_level_path() -> String:
+	return str(first_node().get("level_path", ""))
+
+
 func node_of(node_id: String) -> Dictionary:
 	for node: Dictionary in nodes:
 		if str(node.get("id", "")) == node_id:

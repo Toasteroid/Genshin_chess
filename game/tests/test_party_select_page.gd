@@ -149,6 +149,7 @@ func _initialize() -> void:
 	_check("请求只能取一次", not BattleRequestClass.has_pending())
 	store.clear_all_for_tests()
 
+	await _test_default_level_from_data()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -159,6 +160,31 @@ func _find_button(text: String) -> Button:
 		if (node as Button).text == text:
 			return node
 	return null
+
+
+# ---------------------------------------------------------------- 默认关卡必须来自数据
+## AGENTS §12.2：生产代码不许写死具体地图；兜底关卡必须跟着 campaign.json 走。
+func _test_default_level_from_data() -> void:
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/party_select_page.gd")
+	_check("选人页代码里没有写死地图路径", not src.contains("res://data/maps/"))
+	var graph: CampaignGraph = CampaignGraph.new()
+	_check("campaign.json 能读", graph.load_from_file("res://data/campaign/campaign.json"))
+	var expected: String = ""
+	if not graph.nodes.is_empty():
+		expected = str((graph.nodes[0] as Dictionary).get("level_path", ""))
+	_check("默认关卡 = campaign 第一个节点（%s）" % expected,
+		not expected.is_empty() and graph.default_level_path() == expected)
+	_check("页面兜底用的是数据（%s）" % _page.resolved_level_path, _page.resolved_level_path == expected)
+	# 显式 override 优先级最高（编辑器/调试用）
+	var page2: Control = PageScene.instantiate()
+	page2.level_path_override = "res://data/maps/fairy_village_01.json"
+	root.add_child(page2)
+	await process_frame
+	await process_frame
+	_check("level_path_override 优先级最高（%s）" % page2.resolved_level_path,
+		page2.resolved_level_path == "res://data/maps/fairy_village_01.json")
+	page2.queue_free()
+	await process_frame
 
 
 func _check(label: String, condition: bool) -> void:

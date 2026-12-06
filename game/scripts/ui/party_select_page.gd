@@ -9,8 +9,18 @@ const BattleRequestClass = preload("res://scripts/systems/session/battle_request
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
+const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 
-const LEVEL_PATH: String = "res://data/maps/fairy_village_01.json"
+const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
+
+## 关卡从哪来（AGENTS §12.2：生产代码不许写死具体地图）：
+##   ① level_path_override（编辑器/调试显式指定）
+##   ② 主页选关点过 → LevelPick
+##   ③ 都没有 → campaign.json 的第一个节点（数据兜底）
+@export_file("*.json") var level_path_override: String = ""
+@export_file("*.json") var campaign_path: String = CAMPAIGN_PATH
+## 本页最终用的关卡路径（解析结果，测试/诊断只读）
+var resolved_level_path: String = ""
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const PAGE_BG_TOP: Color = Color("0b1219")
@@ -41,8 +51,11 @@ const ART_GAP: float = 8.0
 
 func _ready() -> void:
 	_build_background()
-	var level_path: String = LevelPickClass.level_path if LevelPickClass.has_pick() else LEVEL_PATH
-	if not _builder.prepare_from_file(level_path):
+	resolved_level_path = _resolve_level_path()
+	if resolved_level_path.is_empty():
+		_show_fatal("读不到关卡配置：%s" % campaign_path)
+		return
+	if not _builder.prepare_from_file(resolved_level_path):
 		_show_fatal("关卡数据有问题：" + "; ".join(_builder.errors))
 		return
 	for config: String in _builder.required_units:
@@ -50,6 +63,22 @@ func _ready() -> void:
 	_build_layout()
 	if not _builder.required_units.is_empty():
 		_select_unit(_builder.required_units[0])
+
+
+## 解析本页要用的关卡（优先级见文件头注释）。解析失败必须报错，不静默（AGENTS §11）。
+func _resolve_level_path() -> String:
+	if not level_path_override.is_empty():
+		return level_path_override
+	if LevelPickClass.has_pick():
+		return LevelPickClass.level_path
+	var graph: CampaignGraph = CampaignGraphClass.new()
+	if graph.load_from_file(campaign_path):
+		var fallback: String = graph.default_level_path()
+		if not fallback.is_empty():
+			return fallback
+	push_error("PartySelect: campaign 没有可用节点，无法决定关卡：%s" % campaign_path)
+	Reject.warn("选人", "读不到关卡配置", campaign_path)
+	return ""
 
 
 func _build_background() -> void:
