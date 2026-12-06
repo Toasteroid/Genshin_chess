@@ -26,10 +26,10 @@ func _run() -> void:
 		scene.story_runner.current_chapter() == "wave_1")
 	scene._story_battle_start()
 	await _frames(8)
-	_check("本章快照已抓取（%s）" % scene._chapter_snapshot.get("chapter", ""),
-		not scene._chapter_snapshot.is_empty() and str(scene._chapter_snapshot.get("chapter", "")) == "wave_1")
-	_check("快照含单位（%d）" % (scene._chapter_snapshot.get("units", []) as Array).size(),
-		(scene._chapter_snapshot.get("units", []) as Array).size() >= 3)
+	_check("本章快照已抓取（%s）" % scene.retry_flow.snapshot.get("chapter", ""),
+		not scene.retry_flow.snapshot.is_empty() and str(scene.retry_flow.snapshot.get("chapter", "")) == "wave_1")
+	_check("快照含单位（%d）" % (scene.retry_flow.snapshot.get("units", []) as Array).size(),
+		(scene.retry_flow.snapshot.get("units", []) as Array).size() >= 3)
 
 	# 全灭我方 → 战败
 	for unit: UnitState in scene.session.units:
@@ -39,11 +39,11 @@ func _run() -> void:
 	scene._maybe_show_retry()
 	await _frames(2)
 	_check("战败判定", scene.session.is_over() and scene.session.over_text() == "defeat")
-	_check("重试按钮出现", scene._retry_layer != null and scene._retry_layer.visible)
-	_check("按钮文案", scene._retry_button != null and scene._retry_button.text == "重试本章")
+	_check("重试按钮出现", scene.retry_flow.layer != null and scene.retry_flow.layer.visible)
+	_check("按钮文案", scene.retry_flow.button != null and scene.retry_flow.button.text == "重试本章")
 
 	# 模拟「重试本章」后的重载：用快照喂给一个新场景
-	var snapshot: Dictionary = scene._chapter_snapshot.duplicate(true)
+	var snapshot: Dictionary = scene.retry_flow.snapshot.duplicate(true)
 	scene.queue_free()
 	await _frames(2)
 	BattleScene.retry_snapshot = snapshot
@@ -57,7 +57,7 @@ func _run() -> void:
 	_check("重载后回到第一波（%s）" % restored.story_runner.current_chapter(),
 		restored.story_runner.current_chapter() == "wave_1")
 	_check("重载后单位回填", restored.scenario.unit_by_id(1) != null and restored.scenario.unit_by_id(1).is_active())
-	_check("重载后快照可再次抓取", not restored._chapter_snapshot.is_empty())
+	_check("重载后快照可再次抓取", not restored.retry_flow.snapshot.is_empty())
 	restored.queue_free()
 	BattleScene.retry_snapshot = {}
 	BattleScene.retry_chapter = ""

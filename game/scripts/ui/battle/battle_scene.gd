@@ -2,8 +2,6 @@ class_name BattleScene
 extends Node2D
 
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
-const PauseMenuClass = preload("res://scripts/ui/battle/pause_menu.gd")
-const SaveSlotPickerClass = preload("res://scripts/ui/battle/save_slot_picker.gd")
 const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
@@ -11,6 +9,8 @@ const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_
 const BattleFxDirectorClass = preload("res://scripts/ui/battle/battle_fx_director.gd")
 const BattleCameraDirectorClass = preload("res://scripts/ui/battle/battle_camera_director.gd")
 const BattleWavePresenterClass = preload("res://scripts/ui/battle/battle_wave_presenter.gd")
+const BattleRetryFlowClass = preload("res://scripts/ui/battle/battle_retry_flow.gd")
+const BattleSaveCoordinatorClass = preload("res://scripts/ui/battle/battle_save_coordinator.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -86,17 +86,10 @@ static var retry_snapshot: Dictionary = {}
 static var retry_chapter: String = ""
 static var retry_level: String = ""
 ## 本章开始时的快照（供失败重试）
-var _chapter_snapshot: Dictionary = {}
 ## 关卡内 ESC 菜单（等同主页菜单 + 保存）与保存槽位选择
-var _pause_menu = null
-var _slot_picker = null
 ## 自动存档节拍（每 180 帧落一次盘）
-var _autosave_tick: int = 0
 ## 胜利只清一次存档快照
-var _victory_saved: bool = false
-var _last_chapter: String = ""
-var _retry_layer: CanvasLayer = null
-var _retry_button: Button = null
+
 var _level_meta: Dictionary = {}
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
@@ -1120,124 +1113,45 @@ func _sync_gone_units() -> void: unit_views.sync_gone(scenario)
 func _sync_unit_positions() -> void: await unit_views.sync_positions()
 
 
-## 关卡内 ESC 菜单：懒创建（测试场景也要有，所以不塞进某个特定构建函数）
-func _ensure_pause_menu() -> void:
-	var pause_layer: CanvasLayer = get_node_or_null("PauseLayer") as CanvasLayer
-	if pause_layer == null:
-		pause_layer = CanvasLayer.new()
-		pause_layer.name = "PauseLayer"
-		# 60 曾被故事层/底部条盖住（用户 2026-12-06 截图：对话框压住保存面板）：直接拉到最上面
-		pause_layer.layer = 1000
-		add_child(pause_layer)
-	if _pause_menu == null or not is_instance_valid(_pause_menu):
-		_pause_menu = PauseMenuClass.new()
-		_pause_menu.name = "PauseMenu"
-		pause_layer.add_child(_pause_menu)
-		_pause_menu.resume_requested.connect(resume_from_pause)
-		_pause_menu.save_requested.connect(open_save_picker)
-		_pause_menu.action_requested.connect(_on_pause_action)
-	if _slot_picker == null or not is_instance_valid(_slot_picker):
-		_slot_picker = SaveSlotPickerClass.new()
-		_slot_picker.name = "SaveSlotPicker"
-		pause_layer.add_child(_slot_picker)
-		_slot_picker.slot_chosen.connect(_on_save_slot_chosen)
-		_slot_picker.cancelled.connect(close_save_picker)
+## ---------------- 关卡内存档与暂停（模块：battle_save_coordinator.gd） ----------------
+var save_coordinator: BattleSaveCoordinator = null
 
 
-func is_paused_menu_open() -> bool:
-	return _pause_menu != null and _pause_menu.visible
+func _ensure_save_coordinator() -> BattleSaveCoordinator:
+	if save_coordinator == null:
+		save_coordinator = BattleSaveCoordinatorClass.new()
+		save_coordinator.setup(self,
+			func() -> Dictionary: return {
+				"session": session, "scenario": scenario, "grid": grid,
+				"director": wave_director, "spawner": wave_spawner,
+				"chapter": _ensure_retry_flow().last_chapter, "story_host": story_host,
+			},
+			func() -> Dictionary: return {
+				"level_id": level_id, "map_path": map_path, "pending_party": _pending_party,
+			})
+		_after_save_coordinator_ready(save_coordinator)
+	return save_coordinator
 
 
-func is_save_picker_open() -> bool:
-	return _slot_picker != null and _slot_picker.visible
+## 场景侧补一刀：hud 的存档提示需要场景的 toast（模块不直接碰 hud）
+func _after_save_coordinator_ready(_coordinator: BattleSaveCoordinator) -> void:
+	pass
 
 
-## 打开 ESC 菜单（暂停整棵树）
-func open_pause_menu() -> void:
-	_ensure_pause_menu()
-	_pause_menu.visible = true
-	_slot_picker.visible = false
-	get_tree().paused = true
-
-
-## 关闭菜单，回到战斗
-func resume_from_pause() -> void:
-	if _slot_picker != null and _slot_picker.visible:
-		_slot_picker.visible = false
-	if _pause_menu != null:
-		_pause_menu.visible = false
-	get_tree().paused = false
-
-
-## 保存：选槽位
-func open_save_picker() -> void:
-	_ensure_pause_menu()
-	var service: Node = _save_service()
-	if service == null:
-		return
-	_slot_picker.open(service.store, "")
-	_pause_menu.visible = false
-
-
-func close_save_picker() -> void:
-	if _slot_picker != null:
-		_slot_picker.visible = false
-	if _pause_menu != null:
-		_pause_menu.visible = true
-
-
-## 当前局面 -> 存档快照（保存用；没有在战斗就返回空）
-func build_save_snapshot() -> Dictionary:
-	if session == null or scenario == null or grid == null:
-		return {}
-	return BattleSnapshot.capture(scenario, grid, wave_director, wave_spawner,
-		_last_chapter, session)
-
-
-func _on_save_slot_chosen(slot: int) -> void:
-	var service: Node = _save_service()
-	if service == null:
-		Reject.warn("保存", "存档服务未启动", "")
-		return
-	var snapshot: Dictionary = build_save_snapshot()
-	if snapshot.is_empty():
-		Reject.warn("保存", "当前不在战斗中，没有可保存的局面", "")
-		return
-	# 存档必须知道「这是哪一关」：直接进战斗（没有经过选人页）时由战场补上
-	if str(service.data.level_id).is_empty():
-		service.data.level_id = level_id
-		service.data.map_path = map_path
-		if (service.data.party as Array).is_empty():
-			for member: Variant in _pending_party:
-				service.data.party.append((member as Dictionary).duplicate(true))
-	var result: Dictionary = service.save_to_slot(slot, snapshot, _slot_picker.typed_name())
-	if bool(result.get("ok", false)):
-		_slot_picker.visible = false
-		_pause_menu.visible = true
-		_pause_menu.show_toast("已保存到存档 %02d" % slot)
-	else:
-		Reject.warn("保存", "写档失败：%s" % str(result.get("reason", "")), "")
-
-
-func _on_pause_action(action_id: String) -> void:
-	match action_id:
-		"load_save":
-			get_tree().paused = false
-			get_tree().change_scene_to_file("res://scenes/ui/saves.tscn")
-		"new_game":
-			get_tree().paused = false
-			get_tree().change_scene_to_file("res://scenes/ui/level_select.tscn")
-		"settings":
-			get_tree().paused = false
-			get_tree().change_scene_to_file("res://scenes/ui/settings.tscn")
-		"codex":
-			get_tree().paused = false
-			get_tree().change_scene_to_file("res://scenes/ui/codex.tscn")
-		"quit":
-			get_tree().paused = false
-			get_tree().quit()
-		_:
-			Reject.warn("菜单", "关卡内菜单暂不支持该动作：%s" % action_id, "")
+func _ensure_pause_menu() -> void: _ensure_save_coordinator().ensure_pause_menu()
+func is_paused_menu_open() -> bool: return _ensure_save_coordinator().is_pause_open()
+func is_save_picker_open() -> bool: return _ensure_save_coordinator().is_picker_open()
+func open_pause_menu() -> void: _ensure_save_coordinator().open_pause_menu()
+func resume_from_pause() -> void: _ensure_save_coordinator().resume_from_pause()
+func open_save_picker() -> void: _ensure_save_coordinator().open_save_picker()
+func close_save_picker() -> void: _ensure_save_coordinator().close_save_picker()
+func _on_save_slot_chosen(slot: int) -> void: _ensure_save_coordinator().on_slot_chosen(slot)
+func _on_pause_action(action_id: String) -> void: _ensure_save_coordinator().handle_pause_action(action_id)
+func build_save_snapshot() -> Dictionary: return _ensure_save_coordinator().build_snapshot()
+func _maybe_autosave() -> void: _ensure_save_coordinator().maybe_autosave()
+func _maybe_clear_saved_battle() -> void: _ensure_save_coordinator().maybe_clear_saved_battle()
+func _save_service() -> Node: return _ensure_save_coordinator().save_service()
+func story_host_active() -> bool: return _ensure_save_coordinator().story_active()
 
 
 func _exit_tree() -> void:
@@ -1447,129 +1361,43 @@ func _sync_story_destination() -> void:
 	board_view.set_destination(destination)
 
 
-## ---------------------------------------------------------------- 失败重试（章节快照）
+## ---------------- 失败重试（模块：battle_retry_flow.gd） ----------------
+var retry_flow: BattleRetryFlow = null
+
+
+func _ensure_retry_flow() -> BattleRetryFlow:
+	if retry_flow == null:
+		retry_flow = BattleRetryFlowClass.new()
+		retry_flow.setup(self, func() -> String: return level_id)
+	retry_flow.bind(session, scenario, grid, wave_director, wave_spawner,
+		story_runner, story_host, target_presenter)
+	return retry_flow
+
 
 func _build_retry_ui() -> void:
-	_retry_layer = CanvasLayer.new()
-	_retry_layer.name = "RetryLayer"
-	_retry_layer.layer = 30
-	add_child(_retry_layer)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(320, 120)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
-	panel.add_child(column)
-	var title: Label = Label.new()
-	title.text = "战斗失败"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	_retry_button = Button.new()
-	_retry_button.text = "重试本章"
-	_retry_button.custom_minimum_size = Vector2(200, 44)
-	_retry_button.pressed.connect(_request_retry)
-	column.add_child(_retry_button)
-	_retry_layer.add_child(panel)
-	_retry_layer.visible = false
+	_ensure_retry_flow().build_ui()
 
 
+## 章节切换时抓一份「本章开头」快照（重试要回到这里）。
 func _track_chapter_snapshot() -> void:
-	if story_runner == null or story_host == null or not story_host.active or session == null:
-		return
-	var chapter: String = story_runner.current_chapter()
-	if chapter.is_empty() or chapter == _last_chapter:
-		return
-	_last_chapter = chapter
-	# 延迟一拍：让本章开头的 spawn_unit/旁白先执行完，快照包含友军
-	_capture_chapter_snapshot.call_deferred(chapter)
+	_ensure_retry_flow().track_chapter()
 
 
 func _capture_chapter_snapshot(chapter: String) -> void:
-	if session == null or session.is_over() or scenario == null or grid == null:
-		return
-	_chapter_snapshot = BattleSnapshot.capture(
-		scenario, grid, wave_director, wave_spawner, chapter, session)
-
-
-## 战斗自动存档：每 3 秒落一次盘（Save 内部还有 6 秒节流），玩家中途退出可以「继续战斗」。
-## 只在真的在打（本回合系统已就绪、未分胜负）时存。
-func _maybe_autosave() -> void:
-	# headless（测试进程）不自动存档：避免污染玩家档位，也避免测试里每 3 秒拼一次快照
-	if OS.has_feature("headless"):
-		return
-	var service: Node = _save_service()
-	if service == null:
-		return
-	_autosave_tick += 1
-	if _autosave_tick % 180 != 0:
-		return
-	if session == null or scenario == null or grid == null:
-		return
-	if session.is_over() or not story_host_active():
-		return
-	var snapshot: Dictionary = BattleSnapshot.capture(
-		scenario, grid, wave_director, wave_spawner, _last_chapter, session)
-	if snapshot.is_empty():
-		return
-	var result: Dictionary = service.autosave_battle(snapshot)
-	if not bool(result.get("ok", true)):
-		push_warning("BattleScene: 自动存档失败：%s" % str(result.get("reason", "")))
-
-
-## 胜利：清掉存档里的战斗快照（再进来就是打完的关卡，而不是回到一半）
-func _maybe_clear_saved_battle() -> void:
-	if OS.has_feature("headless") or _victory_saved or session == null:
-		return
-	var service: Node = _save_service()
-	if service == null:
-		return
-	if not session.is_over() or session.over_text() != "victory":
-		return
-	_victory_saved = true
-	service.clear_battle()
-
-
-## 取存档服务（Autoload Save）。用路径取而不是全局标识符：
-## 全局标识符要求编译期就能解析 autoload，headless 脚本模式下会报 "Identifier not found"。
-func _save_service() -> Node:
-	return get_node_or_null("/root/Save")
-
-
-## 剧本是否在推进（战斗阶段的判定条件之一）
-func story_host_active() -> bool:
-	return story_host != null and story_host.active
+	_ensure_retry_flow().capture_chapter(chapter)
 
 
 func _maybe_show_retry() -> void:
-	if _retry_layer == null:
-		return
-	var defeat: bool = session != null and session.is_over() and session.over_text() == "defeat"
-	_retry_layer.visible = defeat and not _chapter_snapshot.is_empty()
+	_ensure_retry_flow().maybe_show()
 
 
 func _request_retry() -> void:
-	if _chapter_snapshot.is_empty():
-		Reject.warn("重试", "本章没有可用快照", "")
-		return
-	BattleScene.retry_snapshot = _chapter_snapshot.duplicate(true)
-	BattleScene.retry_chapter = str(_chapter_snapshot.get("chapter", ""))
-	BattleScene.retry_level = level_id
-	get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+	_ensure_retry_flow().request_retry()
 
 
-## 重试回填后：把「快照里已经打掉」的靶子贴图再擦一次（场景是新建的，贴图已恢复）
+## 重试回填后：把「快照里已经打掉」的靶子贴图再擦一次
 func _restore_target_visuals() -> void:
-	if target_presenter == null or scenario == null or scenario.targets == null:
-		return
-	var remaining: Dictionary = {}
-	for cell: Vector2i in scenario.targets.cells():
-		remaining[cell] = true
-	for entry: Dictionary in (_level_meta.get("props", []) as Array):
-		if not str(entry.get("item", "")).contains("target"):
-			continue
-		var cell: Vector2i = Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
-		if not remaining.has(cell):
-			target_presenter.on_destroyed(cell)
+	_ensure_retry_flow().restore_target_visuals(_level_meta)
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:
