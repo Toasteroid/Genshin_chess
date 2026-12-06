@@ -78,5 +78,6 @@
   "schema_version": 1,
   "pressure": "近战突击",
   "ai_profile": "default",
-  "skills": []
+  "skills": [],
+  "name_en": "Sandrone"
 }

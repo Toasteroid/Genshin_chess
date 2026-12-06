@@ -103,6 +103,29 @@ func _run() -> void:
 				detail_failures.append("%s/%s" % [tab_id2, entry_id])
 	_check("每个图鉴条目都能填出详情（异常 %s）" % str(detail_failures), detail_failures.is_empty())
 
+	# 显示字段必须在数据里（AGENTS §12.1 内容私用；代码里不许有 name_en/avatar 兜底表）
+	var missing_name: Array[String] = []
+	var missing_avatar: Array[String] = []
+	for tab_id3: String in ["characters", "npcs", "enemies"]:
+		for summary3: Dictionary in (page._tabs.get(tab_id3, []) as Array):
+			var entry_id3: String = str(summary3.get("id", ""))
+			var unit_path: String = "res://data/units/" + entry_id3 + ".json"
+			if not FileAccess.file_exists(unit_path):
+				continue   # 只有文档的 NPC 走 data/codex/npc_docs.json
+			var unit: Variant = JSON.parse_string(FileAccess.get_file_as_string(unit_path))
+			if not (unit is Dictionary):
+				missing_name.append(entry_id3 + "(JSON)")
+				continue
+			if str((unit as Dictionary).get("name_en", "")).strip_edges().is_empty():
+				missing_name.append(entry_id3)
+			var avatar_key: String = str((unit as Dictionary).get("avatar", ""))
+			if avatar_key.is_empty() or not ResourceLoader.exists(
+					"res://assets/ui/avatar/avatar_circle/" + avatar_key + ".png"):
+				missing_avatar.append("%s:%s" % [entry_id3, avatar_key])
+	_check("单位数据都有 name_en（缺 %s）" % str(missing_name), missing_name.is_empty())
+	_check("单位数据都有可用头像（异常 %s）" % str(missing_avatar), missing_avatar.is_empty())
+	var catalog_src: String = FileAccess.get_file_as_string("res://scripts/systems/campaign/codex_catalog.gd")
+	_check("图鉴装配里没有硬编码兜底表", not catalog_src.contains("FALLBACK"))
 	page.queue_free()
 	await _frames(1)
 	print("")

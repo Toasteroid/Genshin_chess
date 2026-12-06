@@ -10,22 +10,6 @@ const AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
 const SKILL_ASSET_DIR: String = "res://assets/ui/char_skill_assets/"
 const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 
-const NAME_EN_FALLBACK: Dictionary = {
-	"visage": "Visage Petrov III",
-	"prasatige": "Prasatige Novia VI",
-	"vodyanitsa": "Vodyanitsa",
-	"fatui_7thguard_arsonist": "7th Guard Arsonist",
-	"fatui_7thguard_captain": "7th Guard Captain",
-	"fatui_guerrilla": "Fatui Guerrilla",
-	"fatui_line_infantry": "Fatui Line Infantry",
-}
-const AVATAR_FALLBACK: Dictionary = {
-	"alyosha": "Alyosha",
-	"visage": "Visage",
-	"prasatige": "Prasatige",
-	"vodyanitsa": "Vodyanitsa-support",
-	"vesna": "Vesna-strike",
-}
 
 
 static func load_tabs() -> Dictionary:
@@ -63,11 +47,15 @@ static func _summary_of(id: String, doc_entries: Dictionary) -> Dictionary:
 		var summary: Dictionary = ContentRegistryClass.expand_skills(raw as Dictionary)
 		summary["cell"] = Vector2i.ZERO
 		summary["weapon"] = ""
-		if str(summary.get("name_en", "")).is_empty():
-			summary["name_en"] = str(NAME_EN_FALLBACK.get(id, id))
+		# 显示字段属于内容（AGENTS §12.1）：缺了要在数据里补，代码里没有兜底表。
+		# 缺数据时照样能画（用 id 顶上），但必须留痕（AGENTS §11）。
+		if str(summary.get("name_en", "")).strip_edges().is_empty():
+			push_error("CodexCatalog: 单位缺少 name_en，请在 %s 里补上（id=%s）" % [unit_path, id])
+			summary["name_en"] = id
 		var avatar_key: String = str(summary.get("avatar", ""))
 		if avatar_key.is_empty() or not ResourceLoader.exists(AVATAR_DIR + avatar_key + ".png"):
-			summary["avatar"] = str(AVATAR_FALLBACK.get(id, avatar_key))
+			push_error("CodexCatalog: 单位头像缺失或文件不存在（id=%s，avatar=%s，目录=%s）"
+				% [id, avatar_key, AVATAR_DIR])
 		return summary
 	if doc_entries.has(id):
 		var doc: Dictionary = (doc_entries[id] as Dictionary).duplicate(true)

@@ -54,5 +54,6 @@
   },
   "schema_version": 1,
   "pressure": "防御强化",
-  "ai_profile": "default"
+  "ai_profile": "default",
+  "name_en": "7th Guard Captain"
 }
