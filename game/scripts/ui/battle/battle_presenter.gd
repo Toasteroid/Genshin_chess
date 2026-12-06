@@ -173,7 +173,9 @@ func play_events() -> void:
 					# 轮到自己时按当前局面重算意图：公示的计划必须和它**即将做**的事一致
 					# （回合开始时算的计划会因为别人移动/死亡而过期，用户 2026-12-05：显示的意图和实际不符）
 					if started.side == UnitState.Side.ENEMY:
-						host._update_enemy_intent(started.unit_id)
+						# TURN_START 事件就是「轮到它」的权威：强制按当前局面重算，
+						# 否则会沿用 ROUND_START 的旧计划（和实际走位差好几格）。
+						host._update_enemy_intent(started.unit_id, true)
 			BattleEvent.Kind.ROUND_END, BattleEvent.Kind.TURN_END:
 				host._refresh_turn_order_bar()
 				# 敌人回合结束：它的意图立刻清掉（用户口径：行动后立刻清，不等下回合）

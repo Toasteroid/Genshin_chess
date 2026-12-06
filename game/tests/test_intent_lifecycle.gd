@@ -103,6 +103,9 @@ func _test_scene() -> void:
 	scene.grid.place_unit(enemy_id, step_cell)
 	if scene.pathfinder != null:
 		scene.pathfinder.sync_cells([from_cell, step_cell])
+	# 意图线跟的是**小人**（视觉格）：只挪逻辑格不挪视图，按新契约意图不该动。
+	# 真机里两者由走位补间带动，这里直接把视图摆过去，等价于「这一格已经走完」。
+	_snap_view(scene, enemy_id, step_cell)
 	await _frames(3)
 	var after_steps: Array = scene.board_view.intents().intent_of(enemy_id)
 	_check("走一步后意图还在（没有闪空）", not after_steps.is_empty())
@@ -119,6 +122,7 @@ func _test_scene() -> void:
 		scene.grid.place_unit(enemy_id, off_cell)
 		if scene.pathfinder != null:
 			scene.pathfinder.sync_cells([prev, off_cell])
+		_snap_view(scene, enemy_id, off_cell)
 		await _frames(3)
 		# 它现在不是当前行动者：对不上只是数据过期，不能画红虚线（否则红虚线会残留）
 		_check("非行动者偏离不画红虚线（%s）" % str(scene.board_view.intents().actual_path_of(enemy_id)),
@@ -139,6 +143,7 @@ func _test_scene() -> void:
 			scene.grid.place_unit(enemy_id, off2)
 			if scene.pathfinder != null:
 				scene.pathfinder.sync_cells([off_cell, off2])
+			_snap_view(scene, enemy_id, off2)
 			await _frames(2)
 			# 对账是每 0.5 秒一次：这里直接驱动一次，避免吃帧率
 			scene._prune_misplaced_intents()
@@ -215,6 +220,16 @@ func _free_far_cell(scene, near: Vector2i, path: Array) -> Vector2i:
 					continue
 				return cell
 	return Vector2i(-1, -1)
+
+
+## 把单位视图直接摆到某格（等价于走位补间已经走完，避免等 0.2s × N 帧）。
+## 新契约：意图线跟的是**小人**（视觉格），所以模拟走位必须同时挪视图。
+func _snap_view(scene, unit_id: int, cell: Vector2i) -> void:
+	if scene == null or scene.unit_views == null:
+		return
+	var view: UnitView = scene.unit_views.views.get(unit_id, null)
+	if view != null:
+		view.snap_to(BoardInteraction.cell_center(cell))
 
 
 func _frames(n: int) -> void:

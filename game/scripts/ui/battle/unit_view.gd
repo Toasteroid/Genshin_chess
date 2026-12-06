@@ -199,8 +199,14 @@ func move_along_path(path: Array[Vector2i], seconds_per_tile: float = 0.12) -> v
 	var final_target: Vector2 = BoardInteraction.cell_center(path[path.size() - 1])
 	_target = final_target
 	var duration: float = maxf(seconds_per_tile, 0.001)
-	for cell: Vector2i in path:
-		var target: Vector2 = BoardInteraction.cell_center(cell)
+	# 从**离当前位置最近的那一格**开始补间：逻辑层是逐格落格的，presenter 每格都同步过一次，
+	# 已经走过的那几格不能重放 —— 否则每段多格走位的最后一格都会把小人拉回起点重走一遍
+	# （2026-12-06 真机：敌人走完之后往回弹，意图线在弹回来的路上全乱了）。
+	var start_index: int = _nearest_cell_index(path)
+	for index: int in range(start_index, path.size()):
+		var target: Vector2 = BoardInteraction.cell_center(path[index])
+		if position.is_equal_approx(target):
+			continue
 		if _pawn != null:
 			var before: String = _pawn.facing()
 			var mirrored_before: bool = _pawn.is_mirrored()
@@ -210,6 +216,18 @@ func move_along_path(path: Array[Vector2i], seconds_per_tile: float = 0.12) -> v
 		_tween = create_tween()
 		_tween.tween_property(self, "position", target, duration)
 		await _tween.finished
+
+
+## 路径里离当前位置最近的一格下标（用于「不要重放已经走过的格子」）。
+func _nearest_cell_index(path: Array[Vector2i]) -> int:
+	var best: int = 0
+	var best_distance: float = INF
+	for index: int in path.size():
+		var distance: float = position.distance_squared_to(BoardInteraction.cell_center(path[index]))
+		if distance < best_distance:
+			best_distance = distance
+			best = index
+	return best
 
 
 ## 开火前把小人转向目标（只改表现朝向，不改逻辑）。

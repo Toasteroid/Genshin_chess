@@ -23,21 +23,15 @@ static func preview_of(
 	if grid == null or not grid.has_unit(actor.unit_id):
 		return {}
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
-	var target_list: Array = []
-	var allies: Array = []
-	for unit: UnitState in scenario.units:
-		if not unit.is_active():
-			continue
-		if unit.side == actor.side:
-			allies.append(unit)
-		else:
-			target_list.append(unit)
+	# 目标/友军口径与 AiDriver.submit_one() 一致（见 preview_steps 的说明）
+	var target_list: Array = AiDriver.hostiles_of(actor, scenario)
+	var ally_list: Array = AiDriver.allies_of(actor, scenario)
 	var weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
 	if weights == null:
 		weights = AiWeights.load_from()
 	var decision: AiDecision = AiBrain.decide(
 		actor, actor_cell, scenario.main_weapon_of(actor.unit_id), pathfinder,
-		target_list, grid, Callable(grid, "cell_kind_at"), balance, weights, allies,
+		target_list, grid, Callable(grid, "cell_kind_at"), balance, weights, ally_list,
 		scenario.character_skills_of(actor.unit_id), scenario.ai_style_of(actor.unit_id), danger)
 	return project(actor, actor_cell, decision, grid)
 
@@ -95,17 +89,35 @@ static func project(actor: UnitState, actor_cell: Vector2i, decision: AiDecision
 
 
 ## 一次性结束回合的动作（所以只有第一 AP，只有蓝色）。
-## 依据：主武器开火 = 消耗全部剩余 AP 并结束回合（battle_intents.try_fire 口径），
-## 技能/监视/结束回合同理。RELOAD/HEAL/MOVE/OPEN_DOOR 不在此列。
+## 依据：主武器开火 = 消耗全部剩余 AP 并结束回合（battle_intents.try_fire 口径）。
+## **技能不在此列**：敌方技能的 AP 代价 / 是否结束回合写在技能数据里
+## （CharacterSkill.ap_cost 与 ends_turn），由 _ends_turn() 现读 ——
+## 写死成「技能都结束回合」会让「精确瞄准(1AP) + 移动」这种两手计划只公示第一手，
+## 玩家看到的意图就少了后半段（2026-12-06 真机：u6 公示只有精确瞄准，实际还走了一步）。
 const TURN_ENDING_KINDS: Array[int] = [
 	AiDecision.Kind.ATTACK,
 	AiDecision.Kind.COMBO,
-	AiDecision.Kind.SKILL_AIM,
-	AiDecision.Kind.SKILL_DEFENSE,
-	AiDecision.Kind.SKILL_BURN,
 	AiDecision.Kind.OVERWATCH,
 	AiDecision.Kind.END_TURN,
 ]
+
+
+## 这一步做完是否就结束回合（技能看数据：ends_turn）。
+static func _ends_turn(decision: AiDecision, actor: UnitState,
+		scenario: BattleScenario) -> bool:
+	if decision.kind in TURN_ENDING_KINDS:
+		return true
+	var skill: CharacterSkill = _skill_of(decision, actor, scenario)
+	return skill != null and skill.ends_turn
+
+
+static func _skill_of(decision: AiDecision, actor: UnitState,
+		scenario: BattleScenario) -> CharacterSkill:
+	match decision.kind:
+		AiDecision.Kind.SKILL_AIM, AiDecision.Kind.SKILL_DEFENSE, AiDecision.Kind.SKILL_BURN:
+			return AiSkillActions.skill_by_id(actor, scenario, decision.skill_id)
+		_:
+			return null
 
 
 ## 预览一个单位本回合最多 max_steps 步计划（Into the Breach 式「先公示、再执行」）。
@@ -123,7 +135,10 @@ static func preview_steps(
 	balance: CombatBalance,
 	danger: AiDangerMap = null,
 	max_steps: int = 2,
-	field: AiPathField = null
+	field: AiPathField = null,
+	intent_mult: Dictionary = {},
+	targets: Array = [],
+	allies: Array = []
 ) -> Array:
 	if actor == null or scenario == null or session == null or not actor.is_active():
 		return []
@@ -139,15 +154,12 @@ static func preview_steps(
 	var cursor: Vector2i = saved_cell
 	var ap_left: int = saved_ap
 	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
-	var target_list: Array = []
-	var allies: Array = []
-	for unit: UnitState in scenario.units:
-		if not unit.is_active():
-			continue
-		if unit.side == actor.side:
-			allies.append(unit)
-		else:
-			target_list.append(unit)
+	# 目标/友军清单必须与 AiDriver.submit_one() **同一口径**：公示和真正执行的决策如果各算一套，
+	# 同一局面会得出两条不同路线（用户 2026-12-06 真机：意图线整条挂在敌人的旧位置）。
+	var target_list: Array = targets.duplicate() if not targets.is_empty() \
+		else AiDriver.hostiles_of(actor, scenario)
+	var ally_list: Array = allies.duplicate() if not allies.is_empty() \
+		else AiDriver.allies_of(actor, scenario)
 	var weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
 	if weights == null:
 		weights = AiWeights.load_from()
@@ -158,17 +170,17 @@ static func preview_steps(
 		actor.set_ap(ap_left)
 		var decision: AiDecision = AiBrain.decide(
 			actor, cursor, weapon, pathfinder, target_list, grid,
-			Callable(grid, "cell_kind_at"), balance, weights, allies,
-			scenario.character_skills_of(actor.unit_id), style_id, danger, {}, field)
+			Callable(grid, "cell_kind_at"), balance, weights, ally_list,
+			scenario.character_skills_of(actor.unit_id), style_id, danger, intent_mult, field)
 		if decision == null:
 			break
 		var step: Dictionary = _step_of(actor, cursor, decision, grid, index + 1)
 		if step.is_empty():
 			break
 		steps.append(step)
-		if decision.kind in TURN_ENDING_KINDS:
+		if _ends_turn(decision, actor, scenario):
 			break
-		var cost: int = _ap_cost_of(decision, actor)
+		var cost: int = _ap_cost_of(decision, actor, scenario)
 		if cost < 0:
 			break
 		# 快照 -> 模拟这一步对棋盘的影响（只处理不改伤害的类型）
@@ -205,38 +217,57 @@ static func preview_steps(
 	return steps
 
 
-## 一次算完某一方的全部意图（每个单位最多两步）。威胁图只建一次：同阵营威胁源相同。
+## 一次算完某一方的全部意图（每个单位最多两步）。
+##
+## p_inputs_of（可选）：unit -> {targets, allies, danger, field, intent_mult}，即
+## AiDriver.preview_inputs()。给了就用**执行器同一批**输入（每个单位各自一份，含自己的 AI profile
+## 权重与战略乘数）；没给才退回「本函数自建一份共享威胁图」的旧口径（旧口径与执行器不同源，
+## 公示的计划可能与实际执行不一致）。
 static func preview_all(
 	scenario: BattleScenario,
 	session: BattleSession,
 	pathfinder: BattlePathfinder,
 	balance: CombatBalance,
-	side: int
+	side: int,
+	p_inputs_of: Callable = Callable()
 ) -> Dictionary:
 	var out: Dictionary = {}
 	if scenario == null or session == null or scenario.grid == null:
 		return out
+	var has_inputs: bool = p_inputs_of.is_valid()
 	var threats: Array = []
 	for unit: UnitState in scenario.units:
 		if unit.is_active() and unit.side != side:
 			threats.append(unit)
-	var weights: AiWeights = AiWeights.load_from()
-	var danger: AiDangerMap = AiDangerMap.build(
-		null, threats, scenario.grid, Callable(scenario.grid, "cell_kind_at"), weights,
-		Callable(scenario, "main_weapon_of"), session.round_number())
+	var danger: AiDangerMap = null
 	var field: AiPathField = null
-	var sample: UnitState = null
-	for unit: UnitState in scenario.units:
-		if unit.is_active() and unit.side != side:
-			sample = unit
-			break
-	if sample != null:
-		field = AiPathField.build(scenario.grid, pathfinder, threats, 80, false)
+	if not has_inputs:
+		var weights: AiWeights = AiWeights.load_from()
+		danger = AiDangerMap.build(
+			null, threats, scenario.grid, Callable(scenario.grid, "cell_kind_at"), weights,
+			Callable(scenario, "main_weapon_of"), session.round_number())
+		var sample: UnitState = null
+		for unit: UnitState in scenario.units:
+			if unit.is_active() and unit.side != side:
+				sample = unit
+				break
+		if sample != null:
+			field = AiPathField.build(scenario.grid, pathfinder, threats, 80, false)
 	for unit: UnitState in scenario.units:
 		if not unit.is_active() or unit.side != side:
 			continue
+		var inputs: Dictionary = {}
+		if has_inputs:
+			var raw: Variant = p_inputs_of.call(unit)
+			if raw is Dictionary:
+				inputs = raw
 		var steps: Array = preview_steps(
-			unit, scenario, session, pathfinder, balance, danger, 2, field)
+			unit, scenario, session, pathfinder, balance,
+			inputs.get("danger", danger) as AiDangerMap, 2,
+			inputs.get("field", field) as AiPathField,
+			inputs.get("intent_mult", {}),
+			inputs.get("targets", []),
+			inputs.get("allies", []))
 		if not steps.is_empty():
 			out[unit.unit_id] = steps
 	return out
@@ -269,7 +300,12 @@ static func _step_of(actor: UnitState, actor_cell: Vector2i, decision: AiDecisio
 
 
 ## 这一步花多少 AP；-1 = 不知道（调用方应停止预览，避免瞎猜）。
-static func _ap_cost_of(decision: AiDecision, actor: UnitState) -> int:
+## 技能走技能数据（和 AiSkillActions 提交时用的是同一个 ap_cost），不许在这里另写一份。
+static func _ap_cost_of(decision: AiDecision, actor: UnitState,
+		scenario: BattleScenario) -> int:
+	var skill: CharacterSkill = _skill_of(decision, actor, scenario)
+	if skill != null:
+		return maxi(0, skill.ap_cost)
 	match decision.kind:
 		AiDecision.Kind.OPEN_DOOR:
 			return 0

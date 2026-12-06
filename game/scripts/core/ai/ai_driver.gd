@@ -50,10 +50,10 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var grid: GridState = scenario.grid
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
-	var targets: Array = _hostiles_of(actor, scenario)
+	var targets: Array = hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 
-	var allies: Array = _allies_of(actor, scenario)
+	var allies: Array = allies_of(actor, scenario)
 	var active_weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
 	if active_weights == null:
 		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
@@ -123,6 +123,27 @@ func intent_multipliers_of(session: BattleSession, scenario: BattleScenario,
 	return _intent_mult
 
 
+## 意图公示专用：返回与 submit_one() **完全同一批**输入（目标/友军/威胁图/路线场/战略乘数）。
+## 全部走同一份按回合缓存 —— 公示的计划必须和真正执行的决策同源，否则玩家看到的意图就是假的
+## （2026-12-06 真机：公示的移动路线与实际走位差 3 格，意图线整条挂在旧位置）。
+func preview_inputs(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		pathfinder: BattlePathfinder) -> Dictionary:
+	if session == null or scenario == null or actor == null or pathfinder == null:
+		return {}
+	var grid: GridState = scenario.grid
+	if grid == null:
+		return {}
+	var targets: Array = hostiles_of(actor, scenario)
+	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
+	return {
+		"targets": targets,
+		"allies": allies_of(actor, scenario),
+		"danger": danger_map_of(session, scenario, actor, targets, cell_kind_of),
+		"field": path_field_of(session, scenario, actor, targets, pathfinder),
+		"intent_mult": intent_multipliers_of(session, scenario, actor),
+	}
+
+
 ## 威胁图（本大回合 + 本阵营缓存）：敌人武器从 scenario 读，拿不到就用默认射程。
 func danger_map_of(session: BattleSession, scenario: BattleScenario, actor: UnitState,
 		targets: Array, cell_kind_of: Callable) -> AiDangerMap:
@@ -153,8 +174,10 @@ func _submit_open_door(session: BattleSession, scenario: BattleScenario, actor: 
 # ---------------------------------------------------------------- 内部
 
 ## 敌方/友方以 side 区分；倒地、死亡、撤离的目标不可选中（R-15/R-16）。
-func _hostiles_of(actor: UnitState, scenario: BattleScenario) -> Array:
+static func hostiles_of(actor: UnitState, scenario: BattleScenario) -> Array:
 	var out: Array = []
+	if actor == null or scenario == null:
+		return out
 	for unit: UnitState in scenario.units:
 		if unit.side == actor.side:
 			continue
@@ -189,8 +212,10 @@ func _submit_attack(
 
 ## R-10：把欠下的那一枪打出去（0 AP、不结束回合）。
 ## 同阵营单位（治疗对象从这里挑）。
-func _allies_of(actor: UnitState, scenario: BattleScenario) -> Array:
+static func allies_of(actor: UnitState, scenario: BattleScenario) -> Array:
 	var out: Array = []
+	if actor == null or scenario == null:
+		return out
 	for unit: UnitState in scenario.units:
 		if unit.side != actor.side:
 			continue

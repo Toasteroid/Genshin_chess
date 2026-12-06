@@ -51,11 +51,8 @@ signal battle_flow_started
 ## 演出输入锁（用户口径 2026-12-05）：演出期间玩家只能看着，不能操作。
 ## 只挡「玩家的操作入口」；AI/剧本自己推进不受影响。
 var input_locked: bool = false
-## 敌人意图预览用的威胁图缓存（按回合）
-var _intent_danger: AiDangerMap = null
 ## 正在跑的演出（章节重试/跳过时要取消它，并把输入锁与撤退区域收回来）
 var _running_cinematic: CinematicRunner = null
-var _intent_danger_round: int = -1
 
 var terrain: TileMapLayer = null
 var props_wall: TileMapLayer = null
@@ -689,7 +686,8 @@ func _refresh_enemy_intents() -> void:
 	# 新回合/整盘刷新：解除「淡出后别补」的抑制
 	_intent_suppressed.clear()
 	var entries: Dictionary = AiIntentBoard.preview_all(
-		scenario, session, pathfinder, balance, UnitState.Side.ENEMY)
+		scenario, session, pathfinder, balance, UnitState.Side.ENEMY,
+		Callable(self, "_preview_inputs_of"))
 	# 不再整体 clear（那会让所有意图同一帧消失）：多出来的单位淡出，其余原地替换
 	for raw_existing: Variant in board_view.intents().unit_ids():
 		if not entries.has(int(raw_existing)):
@@ -718,10 +716,20 @@ func _ensure_enemy_intents() -> void:
 		# 当前行动者 AP 用完 = 这一回合做完了，不必再补
 		if unit.unit_id == current_id and unit.get_ap() <= 0:
 			continue
-		var steps: Array = AiIntentBoard.preview_steps(
-			unit, scenario, session, pathfinder, balance, null, 2)
+		var steps: Array = _preview_steps_for(unit)
 		if not steps.is_empty():
 			board_view.intents().set_intent(unit.unit_id, steps)
+
+
+## 小人**视觉上**所在的格子（读视图位置；没有视图时退回逻辑格）。
+## 逻辑格由动作在「执行那一刻」直接跳到终点，视觉格要等补间真的走过去；
+## 意图线必须跟着玩家看到的小人走，所以这里以视觉为准。
+func _visual_cell_of(unit_id: int) -> Vector2i:
+	if unit_views != null:
+		var view: UnitView = unit_views.views.get(unit_id, null)
+		if view != null and is_instance_valid(view):
+			return BoardInteraction.cell_of(view.position)
+	return grid.get_cell_of(unit_id)
 
 
 ## 意图锚点自愈：屏幕上任何一条意图虚线都必须从**它现在所在的格子**出发。
@@ -737,7 +745,10 @@ func _prune_misplaced_intents() -> void:
 		var steps: Array = board_view.intents().intent_of(unit_id)
 		if steps.is_empty():
 			continue
-		var current_cell: Vector2i = grid.get_cell_of(unit_id)
+		# 用**小人脚下**的格子，而不是逻辑格：逻辑格在动作执行那一刻就已经跳到终点，
+		# 拿它剪意图线会让「身后那段」在小人还没迈步时整条消失；口径 2 要的是「一边走一边消失」。
+		# 视觉格跟着走位补间前进，剪断就自然逐格发生（没有视图时退回逻辑格）。
+		var current_cell: Vector2i = _visual_cell_of(unit_id)
 		if (steps[0] as Dictionary).get("from_cell") == current_cell:
 			continue
 		# 用户口径（2026-12-06）：按意图走就「身后那段消失、身前不动」，所以这里是**剪**不是清；
@@ -834,22 +845,29 @@ func _fade_enemy_intent(unit_id: int) -> void:
 
 
 ## 只重算一个单位的意图（它刚行动完 / 它的目标失效）。空 steps 会顺手清掉它。
-func _update_enemy_intent(unit_id: int) -> void:
+## p_is_current_turn：由 TURN_START 事件传 true —— 事件本身就是「轮到它了」的权威，
+## 此时不该再用 current_id() 去质疑它（回合边界上两者可能差一拍，一质疑就整轮不重算）。
+func _update_enemy_intent(unit_id: int, p_is_current_turn: bool = false) -> void:
 	if board_view == null or scenario == null or session == null or pathfinder == null:
 		return
 	# 轮到它了 / 明确重算：允许重新出现意图
 	_intent_suppressed.erase(unit_id)
 	var unit: UnitState = scenario.unit_by_id(unit_id)
+	# 「谁在行动」以 TurnManager 为准：session.current_unit() 是流程缓存，回合边界上会过期。
+	# 真机 2026-12-06：轮到自己时缓存还指着上一个人 -> 这里把自己的意图清掉 -> 整轮显示
+	# ROUND_START 的旧计划，和实际走位差好几格。
+	var acting_id: int = -1
+	if session.turn_manager != null:
+		acting_id = session.turn_manager.current_id()
 	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY \
-			or (session.current_unit() != null and session.current_unit().unit_id != unit_id):
+			or (not p_is_current_turn and acting_id >= 0 and acting_id != unit_id):
 		_fade_enemy_intent(unit_id)
 		return
 	# AP 用完不是「清空意图」的理由：它这一手做过的事要一直显示到回合结束
 	# （用户 2026-12-05：意图会一闪而过然后消失）
 	if unit.get_ap() <= 0:
 		return
-	var steps: Array = AiIntentBoard.preview_steps(
-		unit, scenario, session, pathfinder, balance, _intent_danger_map(), 2)
+	var steps: Array = _preview_steps_for(unit)
 	if steps.size() > 0 and (steps[0] as Dictionary).get("from_cell") != grid.get_cell_of(unit_id):
 		push_warning("意图起点与单位格子不一致：u%d intent=%s actual=%s（刚重算就错）" % [
 			unit_id, str((steps[0] as Dictionary).get("from_cell")), str(grid.get_cell_of(unit_id))])
@@ -891,22 +909,29 @@ func _intent_still_valid(steps: Array) -> bool:
 	return true
 
 
-## 意图预览用的威胁图（按回合缓存，和 AiDriver 同一套构造）。
-func _intent_danger_map() -> AiDangerMap:
-	if session == null or scenario == null:
-		return null
-	var round_number: int = session.round_number()
-	if _intent_danger != null and _intent_danger_round == round_number:
-		return _intent_danger
-	var threats: Array = []
-	for unit: UnitState in scenario.units:
-		if unit.is_active() and unit.side == UnitState.Side.PLAYER:
-			threats.append(unit)
-	_intent_danger = AiDangerMap.build(null, threats, scenario.grid,
-		Callable(scenario.grid, "cell_kind_at"), AiWeights.load_from(),
-		Callable(scenario, "main_weapon_of"), round_number)
-	_intent_danger_round = round_number
-	return _intent_danger
+## 意图公示的输入：**和 AiDriver 执行时同一批**（目标/友军/威胁图/路线场/战略乘数）。
+## 为什么必须同源（2026-12-06 真机）：旧口径自己另建威胁图、且不传战略乘数与路线场，
+## 于是「公示的移动路线」和「真正执行的移动路线」能差好几格 —— 意图线整条挂在敌人旧位置，
+## 玩家看到的意图是假的。现在唯一来源是 AiDriver 的按回合缓存。
+func _preview_inputs_of(unit: UnitState) -> Dictionary:
+	if ai_source == null or ai_source.driver == null or unit == null:
+		return {}
+	if session == null or scenario == null or pathfinder == null:
+		return {}
+	return ai_source.driver.preview_inputs(session, scenario, unit, pathfinder)
+
+
+## 一个单位的完整意图（最多两步）；输入与执行器同源（见 _preview_inputs_of）。
+func _preview_steps_for(unit: UnitState, max_steps: int = 2) -> Array:
+	if unit == null or scenario == null or session == null or pathfinder == null:
+		return []
+	var inputs: Dictionary = _preview_inputs_of(unit)
+	return AiIntentBoard.preview_steps(unit, scenario, session, pathfinder, balance,
+		inputs.get("danger", null) as AiDangerMap, max_steps,
+		inputs.get("field", null) as AiPathField,
+		inputs.get("intent_mult", {}),
+		inputs.get("targets", []),
+		inputs.get("allies", []))
 
 func _on_moved(unit_id: int, ap_cost: int) -> void:
 	if story_host != null and story_host.adapter != null:
