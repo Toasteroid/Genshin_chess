@@ -817,3 +817,11 @@
 - 修：删掉 armed 旁路，靶子统一走 interact_target 的「先瞄准 → 再开火」，瞄准时按钮显示 [LOCK ON]。
 - 守卫：新增 test_skill_aim_target 13 项（旧实现 6 红）；test_story_tutorial_flow 两枪补第二次点击（38 项）；点击驱动打靶点两下。
 - 全量：188 套件 / 6,714 断言 / 0 失败 / 84.9s；golden 61/61。
+
+
+## 2026-12-06（第二十五轮）撤销两处越权改动
+
+- ESC 只归暂停菜单：删掉 story_view 的 ESC=跳过（跳过留给 SKIP 按钮）；对话中按 ESC 不再吃掉台词。
+- 「继续游戏」恢复为**打开存档页面**：删除 latest_continue / latest_slot / resume_latest（不留死代码）。
+- 测试改成真实入口：对话中按真实 ESC（台词不变 + 菜单开）；点继续游戏进 saves.tscn 且不带 BattleRequest。
+- 先红后绿：旧代码上分别 3 项 / 1 项红（继续游戏进了 battle.tscn；ESC 把台词跳掉）。

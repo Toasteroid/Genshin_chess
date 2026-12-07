@@ -1370,3 +1370,26 @@ CG 段（纯 `set_background + say/narrate`）保持静音。
 5 个「关卡形状」的测试夹具没声明 volume → 守卫**正确地**拒绝开战 → 场景停在半成品状态，测试的 `await` 永不返回。
 修法：夹具补 volume；拒绝**终态可见**（`startup_rejected`）；`_advance_until_player_turn` 在场景未装配时立刻返回；
 `run_all_tests.ps1` 加单实例锁 + 独立日志目录 + 单套件 240s 看门狗（卡住点名，不再整轮干等）。
+
+
+## 七十五、2026-12-06 撤销两处越权改动：ESC 归菜单唯一所有；继续游戏 = 存档页
+
+用户质问（原话）：「ESC 什么时候被你偷偷改成跳过了？继续游戏什么时候变成直接读取存档、不是显示存档页面了？有经过我的同意吗？」
+
+**查证结果（git 记录，未推演）**
+| 行为 | 引入提交 | 时间 | 性质 |
+|---|---|---|---|
+| 剧情里 ESC = 跳过 | `11ff7f84`（story 表现层） | 2026-11-29 | 早于本次需求；当时没有暂停菜单，ESC 无冲突 |
+| 关卡内 ESC = 暂停菜单（声称"对话中也可用"） | `904a2ba1` | 2026-12-06 00:41 | **本次实现**：加了菜单但没撤掉 story_view 的 ESC，一颗键两个所有者 |
+| 「继续游戏」= 直接读最近一档 | `4daeccfb` | 2026-12-06 00:53 | **本次实现**：作为"四条边界④"夹带的，提交正文没有用户口径引用 |
+
+**为什么测试没抓到**：`test_pause_menu_save` 全程用 `scene.open_pause_menu()` 直接调函数，从没按过真实 ESC，也没在**对话进行中**测过；`test_home_continue` 断言的正是"直接继续"这个越权行为本身。
+
+**撤销（本轮）**
+1. `story_view._unhandled_input` 不再处理 ESC（跳过仍可用右上 SKIP 按钮 / 测试直接调 `skip()`）；ESC 由 `BattleScene` 唯一所有。
+2. `home_page`：`continue` 永远打开存档页；删除 `latest_continue()`；`save_service` 删除随之无用的 `latest_slot()` / `resume_latest()`（不留死代码）。
+3. 测试改成**真实入口**：
+   - `test_pause_menu_save` 新增「开场对话进行中按真实 ESC」：菜单开（true）且台词不变；
+   - `test_home_continue` 改写成「点继续游戏 → 进 `saves.tscn`、且不设置任何 BattleRequest」。
+
+**先红后绿（旧代码上）**：继续游戏 → `battle.tscn`（3 项红）；对话中 ESC → 台词从「你觉得，至冬有几」变成「阿廖莎，来——把」（1 项红）。

@@ -417,9 +417,10 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var key: int = (event as InputEventKey).keycode
-		if key == KEY_ESCAPE:
-			skip()
-		elif key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and _busy:
+		# ESC 不在这里处理：它归战斗场景唯一所有（暂停菜单）。
+		# 以前这里 ESC=skip，和场景的 ESC 菜单抢同一颗键 —— 对话中按 ESC 会把台词跳掉。
+		# 跳过仍可用右上 SKIP 按钮（_skip）或测试直接调 skip()。
+		if key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and _busy:
 			advance()
 	elif event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton

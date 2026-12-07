@@ -64,6 +64,9 @@ func _run() -> void:
 	await _frames(1)
 	_check("再按 ESC 关闭并恢复", not menu.visible and not paused)
 
+	# ④ 对话中按 ESC（真实按键）：必须开菜单，且**不许**把台词跳掉
+	await _test_esc_during_dialogue()
+
 	# ③ 保存：打开槽位选择 -> 选 2 号槽
 	scene.open_pause_menu()
 	scene.open_save_picker()
@@ -124,6 +127,43 @@ func _run() -> void:
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 开场对话进行中，按真实 ESC：菜单开、台词不变（用户 2026-12-06 报障：ESC 被剧本吃掉变成跳过）
+func _test_esc_during_dialogue() -> void:
+	var scene = Scene.instantiate()
+	scene.pacing_enabled = false
+	scene.enemy_aim_seconds = 0.0
+	scene.auto_advance = false
+	scene.level_id = "fairy_village_01"
+	root.add_child(scene)
+	await _frames(8)
+	var view = scene.story_view
+	_check("开场对话在进行（text 非空）", view != null and not str(view.current_text()).is_empty())
+	var text_before: String = str(view.current_text()) if view != null else ""
+	_press_escape()
+	await _frames(3)
+	_check("对话中按 ESC 打开了菜单（%s）" % str(scene.is_paused_menu_open()), scene.is_paused_menu_open())
+	var text_after: String = str(view.current_text()) if view != null else ""
+	_check("对话中按 ESC 没有跳台词（前=%s / 后=%s）" % [text_before.substr(0, 8), text_after.substr(0, 8)],
+		text_before == text_after)
+	scene.resume_from_pause()
+	await _frames(2)
+	scene.queue_free()
+	await _frames(2)
+
+
+func _press_escape() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ESCAPE
+	event.physical_keycode = KEY_ESCAPE
+	event.pressed = true
+	Input.parse_input_event(event)
+	var release := InputEventKey.new()
+	release.keycode = KEY_ESCAPE
+	release.physical_keycode = KEY_ESCAPE
+	release.pressed = false
+	Input.parse_input_event(release)
 
 
 func _frames(n: int) -> void:
