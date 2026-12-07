@@ -30,7 +30,57 @@
           }
         ],
         "scenario": "res://data/maps/fairy_village_01.json",
-        "seeds": 3
+        "seeds": 3,
+        "story": {
+          "chapters": [
+            {
+              "id": "tutorial_1",
+              "skip_derived": 0,
+              "skip_dropped": 32,
+              "skip_replayed": 1,
+              "steps": 36
+            },
+            {
+              "id": "tutorial_2",
+              "skip_derived": 0,
+              "skip_dropped": 17,
+              "skip_replayed": 2,
+              "steps": 23
+            },
+            {
+              "id": "tutorial_3",
+              "skip_derived": 0,
+              "skip_dropped": 24,
+              "skip_replayed": 3,
+              "steps": 31
+            },
+            {
+              "id": "wave_1",
+              "skip_derived": 1,
+              "skip_dropped": 13,
+              "skip_replayed": 2,
+              "steps": 18
+            },
+            {
+              "id": "wave_2",
+              "skip_derived": 1,
+              "skip_dropped": 11,
+              "skip_replayed": 2,
+              "steps": 14
+            },
+            {
+              "id": "wave_3",
+              "skip_derived": 0,
+              "skip_dropped": 15,
+              "skip_replayed": 3,
+              "steps": 22
+            }
+          ],
+          "digest": "c2f7002d66f3cc43a621f359fc5e5ef624593c331264a94a3b6b4944220a4ee3",
+          "log_size": 165,
+          "stuck": false,
+          "ticks": 31
+        }
       }
     }
   }

@@ -14,25 +14,66 @@ extends RefCounted
 ## 纯函数：不依赖场景/UI，可对**注入的快照**审计（测试用伪造数据证明检查器有效）。
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const ContentFamilies = preload("res://scripts/systems/assembly/content_families.gd")
 const MANIFEST_PATH: String = "res://data/content_manifest.json"
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
+## 资产归属声明（边界① 2026-12-07）：哪些美术/音频是本卷私有、哪些是多章共享。
+const ASSET_OWNERSHIP_PATH: String = "res://data/content/asset_ownership.json"
+const ASSET_PREFIX: String = "res://assets/"
 
-## 内容种类 → 目录（与 content_manifest.categories 对齐，story 单独）
-const DIR_KINDS: Dictionary = {
-	"units": "res://data/units",
-	"skills": "res://data/skills",
-	"weapons": "res://data/weapons",
-	"hediffs": "res://data/hediffs",
-	"ai": "res://data/ai/profiles",
-	"target_profiles": "res://data/combat/target_profiles",
-	"maps": "res://data/maps",
-	"story": "res://data/story",
-}
+## 内容种类 → 目录（**由 ContentFamilies 派生**，边界④ 2026-12-07：一族只登记一次）。
+static var DIR_KINDS: Dictionary = {}
+
+## data/ 下允许出现的顶层目录（同样派生）。V9 用它拦「没登记的新内容族」。
+static var KNOWN_DATA_FAMILIES: Array[String] = []
+
+
+static func _static_init() -> void:
+	DIR_KINDS = ContentFamilies.owned_dirs()
+	KNOWN_DATA_FAMILIES = ContentFamilies.all_data_dir_names()
 
 
 ## 读真实仓库并审计。
 static func audit() -> Array[Dictionary]:
-	return audit_snapshot(load_snapshot())
+	var snapshot: Dictionary = load_snapshot()
+	var errors: Array[Dictionary] = audit_snapshot(snapshot)
+	errors.append_array(data_family_errors(data_family_dirs()))
+	var table: Dictionary = snapshot.get("asset_ownership", {}) as Dictionary
+	if table.is_empty():
+		errors.append(_err("V10", "", ASSET_OWNERSHIP_PATH,
+			"缺少资产归属声明表（所有章共用的美术/音频必须声明 shared）：" + ASSET_OWNERSHIP_PATH))
+	return errors
+
+
+## 读资产归属声明表（空 = 缺失/损坏，由调用方报错，不静默）。
+static func load_asset_ownership() -> Dictionary:
+	return ConfigLoader.read_json(ASSET_OWNERSHIP_PATH)
+
+
+## res://data 下真实的顶层目录名（排序稳定）。
+static func data_family_dirs() -> Array[String]:
+	var out: Array[String] = []
+	var dir: DirAccess = DirAccess.open("res://data")
+	if dir == null:
+		return out
+	for sub: String in dir.get_directories():
+		out.append(sub)
+	out.sort()
+	return out
+
+
+## V9：data/ 下的顶层目录必须是已登记的内容族（公开给测试注入目录名）。
+static func data_family_errors(dirs: Array) -> Array[Dictionary]:
+	var errors: Array[Dictionary] = []
+	for name: Variant in dirs:
+		var dir_name: String = str(name)
+		if KNOWN_DATA_FAMILIES.has(dir_name):
+			continue
+		errors.append(_err("V9", "", "data/" + dir_name,
+			"未登记的内容族目录 data/%s：请在 VolumeAudit.KNOWN_DATA_FAMILIES / DIR_KINDS / "
+			% dir_name + "VolumeFingerprint.CONTENT_KINDS / ContentValidator.VOLUME_CONTENT_DIRS 四处登记，"
+			+ "并决定它属于哪一卷（还是全局共享）"))
+	return errors
 
 
 ## 从磁盘构建审计快照（测试也可自行构造同样结构）。
@@ -54,7 +95,8 @@ static func load_snapshot() -> Dictionary:
 				var key: String = str(data.get("id", file.trim_suffix(".json")))
 				bucket[key] = data
 		content[kind] = bucket
-	return {"manifest": manifest, "campaign": campaign, "content": content}
+	return {"manifest": manifest, "campaign": campaign, "content": content,
+		"asset_ownership": ConfigLoader.read_json(ASSET_OWNERSHIP_PATH)}
 
 
 ## 审计一份快照：{ manifest, campaign, content{kind: {id: data}} }。
@@ -71,7 +113,114 @@ static func audit_snapshot(snapshot: Dictionary) -> Array[Dictionary]:
 	_check_campaign(snapshot, owners, volumes, errors)
 	_check_story_registration(content, volumes, errors)
 	_check_unlock_declarations(snapshot, owners, volumes, errors)
+	var asset_table: Dictionary = snapshot.get("asset_ownership", {}) as Dictionary
+	if not asset_table.is_empty():
+		errors.append_array(asset_ownership_errors(asset_refs_by_volume(content, owners), asset_table))
 	return errors
+
+
+# ---------------------------------------------------------------- 边界①：资产归属（V10）
+
+## 收集一份内容 JSON 里引用的所有资产路径（res://assets/…）。**唯一实现**：指纹也调这里。
+static func collect_asset_paths(value: Variant, out: Dictionary) -> void:
+	if value is Dictionary:
+		var dict: Dictionary = value as Dictionary
+		for key: Variant in dict:
+			collect_asset_paths(dict[key], out)
+		return
+	if value is Array:
+		for entry: Variant in (value as Array):
+			collect_asset_paths(entry, out)
+		return
+	if value is String:
+		var text: String = str(value)
+		if text.begins_with(ASSET_PREFIX):
+			out[text] = true
+
+
+## 每卷**自有内容**引用的资产：{volume: [path, ...]}（shared 内容的资产天然共享，不参与这里）。
+static func asset_refs_by_volume(content: Dictionary, owners: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for kind: String in DIR_KINDS:
+		var bucket: Dictionary = content.get(kind, {}) as Dictionary
+		for id: String in bucket:
+			var owner: String = str((owners.get(kind, {}) as Dictionary).get(id, ""))
+			if owner.is_empty() or owner == "shared":
+				continue
+			var found: Dictionary = {}
+			collect_asset_paths(bucket[id], found)
+			if found.is_empty():
+				continue
+			var list: Array = out.get(owner, []) as Array
+			for path: Variant in found:
+				if not list.has(str(path)):
+					list.append(str(path))
+			out[owner] = list
+	return out
+
+
+## V10：资产归属。
+##   1. 一卷的自有内容引用的资产，只能属于「本卷」或 shared；
+##   2. 同一资产被 >=2 卷引用时，必须声明成 shared（否则改一张图同时改两章且无人复核）。
+##   3. 声明表结构非法（未知卷 / 非 res://assets/ 规则）也要报，不许静默忽略。
+static func asset_ownership_errors(refs_by_volume: Dictionary, table: Dictionary) -> Array[Dictionary]:
+	var errors: Array[Dictionary] = []
+	var volume_patterns: Dictionary = table.get("volumes", {}) as Dictionary
+	var shared_patterns: Array = table.get("shared", []) as Array
+	# 结构校验：规则必须指向 res://assets/，卷名不能为空
+	for volume: Variant in volume_patterns:
+		if str(volume).is_empty():
+			errors.append(_err("V10", "", ASSET_OWNERSHIP_PATH, "资产声明里有空卷名"))
+		for pattern: Variant in (volume_patterns[volume] as Array):
+			if not str(pattern).begins_with(ASSET_PREFIX):
+				errors.append(_err("V10", str(volume), ASSET_OWNERSHIP_PATH,
+					"资产规则必须以 res://assets/ 开头：%s" % str(pattern)))
+	for pattern: Variant in shared_patterns:
+		if not str(pattern).begins_with(ASSET_PREFIX):
+			errors.append(_err("V10", "shared", ASSET_OWNERSHIP_PATH,
+				"资产规则必须以 res://assets/ 开头：%s" % str(pattern)))
+	# 规则 1：跨卷资产引用
+	var users: Dictionary = {}
+	for volume: Variant in refs_by_volume:
+		var vol: String = str(volume)
+		for path: Variant in (refs_by_volume[volume] as Array):
+			var asset: String = str(path)
+			users[asset] = int(users.get(asset, 0)) + 1
+			var owner: String = asset_owner_of(asset, table)
+			if owner.is_empty() or owner == vol or owner == "shared":
+				continue
+			errors.append(_err("V10", vol, "assets:" + asset,
+				"卷 %s 引用了 %s 的私有资产：%s（要么改成本卷副本，要么在 %s 声明 shared）" % [
+					vol, owner, asset, ASSET_OWNERSHIP_PATH]))
+	# 规则 2：多卷共用但没声明 shared
+	for asset: Variant in users:
+		if int(users[asset]) < 2:
+			continue
+		if asset_owner_of(str(asset), table) == "shared":
+			continue
+		errors.append(_err("V10", "", "assets:" + str(asset),
+			"资产被 %d 个卷共用但未声明 shared：%s" % [int(users[asset]), str(asset)]))
+	return errors
+
+
+## 一个资产属于哪一卷（""=未声明，"shared"=共享）。
+static func asset_owner_of(path: String, table: Dictionary) -> String:
+	var volume_patterns: Dictionary = table.get("volumes", {}) as Dictionary
+	for volume: Variant in volume_patterns:
+		for pattern: Variant in (volume_patterns[volume] as Array):
+			if _asset_pattern_match(path, str(pattern)):
+				return str(volume)
+	for pattern: Variant in (table.get("shared", []) as Array):
+		if _asset_pattern_match(path, str(pattern)):
+			return "shared"
+	return ""
+
+
+## 以 / 结尾 = 目录前缀；否则 Godot 通配符。
+static func _asset_pattern_match(path: String, pattern: String) -> bool:
+	if pattern.ends_with("/"):
+		return path.begins_with(pattern)
+	return path.match(pattern)
 
 
 ## kind → { id: volume }
@@ -124,15 +273,27 @@ static func _refs(kind: String, data: Dictionary) -> Array[Array]:
 	match kind:
 		"units":
 			var equipment: Dictionary = data.get("equipment", {}) as Dictionary
-			for slot: String in ["main", "side", "armor", "gear"]:
+			# 主/副武器在 weapons；护甲/小道具在 equipments（2026-12-07 修正：
+			# 旧实现把 armor/gear 也当 weapons 查，于是「vol1 单位装备 vol2 私有护甲」永远查不到）。
+			for slot: String in ["main", "side"]:
 				var weapon_id: String = str(equipment.get(slot, ""))
 				if not weapon_id.is_empty():
 					out.append(["weapons", weapon_id])
+			for slot: String in ["armor", "gear"]:
+				var gear_id: String = str(equipment.get(slot, ""))
+				if not gear_id.is_empty():
+					out.append(["equipments", gear_id])
 			for skill_id: Variant in (data.get("skills", []) as Array):
 				out.append(["skills", str(skill_id)])
 			var ai_id: String = str(data.get("ai_profile", ""))
 			if not ai_id.is_empty():
 				out.append(["ai", ai_id])
+			for reaction_id: Variant in (data.get("reactions", []) as Array):
+				out.append(["reactions", str(reaction_id)])
+		"weapons":
+			# 武器也能授予反应（A-04「角色配置 + 装备」取并集）
+			for reaction_id: Variant in (data.get("reactions", []) as Array):
+				out.append(["reactions", str(reaction_id)])
 		"skills":
 			for key: String in ["hediff", "apply_hediff"]:
 				var hediff_id: String = str(data.get(key, ""))

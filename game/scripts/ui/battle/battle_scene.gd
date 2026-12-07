@@ -60,12 +60,11 @@ signal battle_flow_started
 ## 演出输入锁（用户口径 2026-12-05）：演出期间玩家只能看着，不能操作。
 ## 只挡「玩家的操作入口」；AI/剧本自己推进不受影响。
 var input_locked: bool = false
-
 ## 一次「我方开火」从开始演出到行动提交完成，只允许一个（用户 2026-12-07 报「先后两枚子弹」）。
 ## 所有者：本场景（唯一写入点 begin_fire_presentation / end_fire_presentation）。
 ## 为什么不复用 input_locked：那是**剧本演出**的锁，所有者是 StoryActionPort；
-## 开火演出是另一段生命周期，共用一份状态会出现「谁该解锁」的两份真相（AGENTS 14.1）。
-## 手写 latch 必须能自愈：超过 FIRE_PRESENTATION_TIMEOUT_MS 仍未配对就强制复位（AGENTS 9.4）。
+## 开火演出是另一段生命周期，共用一份状态会出现「谁该解锁」的两份真相（AGENTS §14.1）。
+## 手写 latch 必须能自愈：超过 FIRE_PRESENTATION_TIMEOUT_MS 仍未配对就强制复位（AGENTS §9.4）。
 const FIRE_PRESENTATION_TIMEOUT_MS: int = 8000
 var _fire_in_flight: bool = false
 var _fire_started_ms: int = 0
@@ -252,6 +251,9 @@ var story_scene_change_enabled: bool = true
 var last_story_scene_change: String = ""
 ## 本局的章节作用域（DEVELOPMENT.md §7.2；null = 尚未建立/测试场景）
 var volume_scope = null
+## 测试注入：覆盖「某个 id 属于哪一卷」（生产恒为空，走 ContentRegistry 真实归属）。
+## 用于在真实场景里证明「引用链越界 → 拒绝开战」这条入口真的会生效。
+var volume_owners_override: Dictionary = {}
 ## 开战前守卫拒绝时置位（缺归属/跨卷/内容错误）：场景**没有**可用战斗，调用方必须看它而不是干等
 var startup_rejected: bool = false
 var startup_reject_reason: String = ""
@@ -292,8 +294,12 @@ func _check_volume_scope() -> bool:
 		return true   # 测试场景/内置图层：没有关卡文件，不参与章节隔离
 	var level_data: Dictionary = ConfigLoader.read_json(scenario_path)
 	volume_scope = VolumeScopeClass.new()
+	volume_scope.owners_override = volume_owners_override.duplicate(true)
 	volume_scope.setup(str(level_data.get("volume", "")))
 	volume_scope.check_level(level_data)
+	# 边界②（2026-12-07）：第一层之后继续走引用链（单位→技能/装备/反应/AI→Hediff），
+	# 否则「vol1 关卡带一个 shared 单位、但那个单位挂了 vol2 私有技能」在运行期看不出来。
+	volume_scope.check_content_chain(level_data)
 	if volume_scope.violations.is_empty():
 		set_meta("volume", volume_scope.volume)
 		return true
@@ -845,6 +851,7 @@ func set_running_cinematic(runner: CinematicRunner) -> void:
 func running_cinematic() -> CinematicRunner:
 	return _ensure_cinematic().running
 
+
 # ---------------------------------------------------------------- 开火演出门禁
 
 ## 开火演出开始。返回 false = 已经有一枪在演出（调用方必须**明确拒绝**，不许静默 return）。
@@ -870,7 +877,6 @@ func end_fire_presentation() -> void:
 ## 是否正处在一次我方开火演出里（输入层据此拒绝新的玩家意图）。
 func is_fire_in_flight() -> bool:
 	return _fire_in_flight
-
 
 
 ## 演出开关：上锁时清掉选中/范围、收起技能栏，并给出可见提示（禁止静默失败）。
@@ -1237,9 +1243,9 @@ func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = V
 
 
 func _process(delta: float) -> void:
-	# 开火演出 latch 的看门狗（AGENTS 9.4）：任何异常让 end 没跑到，都不许永久锁输入。
+	# 开火演出 latch 的看门狗（AGENTS §9.4）：任何异常让 end 没跑到，都不许永久锁输入。
 	# 只在**推进循环已经停下**时才判定为泄漏 —— 正常路径里门禁会一直持有到
-	# 推进循环返回（敌方回合的演出可能长达十几秒），那不是泄漏。
+	# `_advance_until_player_turn` 返回（敌方回合的演出可能长达十几秒），那不是泄漏。
 	if _fire_in_flight and (driver == null or not driver.is_running()) \
 			and Time.get_ticks_msec() - _fire_started_ms > FIRE_PRESENTATION_TIMEOUT_MS:
 		push_error("BattleScene: 开火演出超过 %d ms 没有收尾，强制复位" % FIRE_PRESENTATION_TIMEOUT_MS)

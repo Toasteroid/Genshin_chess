@@ -4,6 +4,7 @@ extends RefCounted
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const Registry = preload("res://scripts/systems/assembly/content_registry.gd")
+const ContentFamilies = preload("res://scripts/systems/assembly/content_families.gd")
 
 
 static func validate_all() -> Array[String]:
@@ -205,16 +206,13 @@ static func _validate_ai_profiles(errors: Array[String]) -> void:
 
 ## §14/DEVELOPMENT.md：每个内容文件必须显式声明 volume（不默认 shared）。
 ## 只检查「归属字段是否存在且合法」；跨章引用方向由 VolumeAudit 负责。
-const VOLUME_CONTENT_DIRS: Array[String] = [
-	"res://data/units",
-	"res://data/skills",
-	"res://data/weapons",
-	"res://data/hediffs",
-	"res://data/ai/profiles",
-	"res://data/combat/target_profiles",
-	"res://data/maps",
-	"res://data/story",
-]
+## **由 ContentFamilies 派生**（边界④ 2026-12-07：一族只登记一次）。
+static var VOLUME_CONTENT_DIRS: Array[String] = []
+
+
+static func _static_init() -> void:
+	for kind: String in ContentFamilies.owned_kinds():
+		VOLUME_CONTENT_DIRS.append(ContentFamilies.dir_of(kind))
 
 
 static func known_volumes() -> Array[String]:
@@ -224,6 +222,15 @@ static func known_volumes() -> Array[String]:
 	for key: String in volumes:
 		out.append(key)
 	return out
+
+
+## 缺 volume 的报错文案（2026-12-07 用户关切：缺失是最隐蔽的红牌 —— 不报错、不崩溃，只是归属静默失控）。
+## 单独抽成函数，是为了让测试能断言「文案真的点名了怎么修」，而不是只断言「报了一个错」。
+static func missing_volume_hint(path: String) -> String:
+	var hint: String = "内容缺 volume 归属（= 内容归属失控！）：" + path + " —— 请在 JSON 顶层加 "
+	hint += "'volume': 'volN'（本章私有）或 'volume': 'shared'（多章共用/基础设施）。"
+	hint += "不写不会崩，但章节隔离对它完全失效。"
+	return hint
 
 
 static func _validate_volumes(errors: Array[String]) -> void:
@@ -247,7 +254,7 @@ static func _validate_volumes(errors: Array[String]) -> void:
 				continue   # 损坏由各分类自己的校验报
 			var volume: String = str(data.get("volume", ""))
 			if volume.is_empty():
-				errors.append("内容缺 volume 归属：%s（不要默认 shared，显式写）" % path)
+				errors.append(missing_volume_hint(path))
 			elif not known.has(volume):
 				errors.append("内容 volume 未在 manifest 登记：%s -> %s" % [path, volume])
 	# 每卷声明的关卡必须存在

@@ -8,6 +8,7 @@ extends SceneTree
 ## 演出与观感由每章手测清单兜底（DEVELOPMENT.md §8）。
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const ContentRegistry = preload("res://scripts/systems/assembly/content_registry.gd")
+const StoryDigestClass = preload("res://scripts/systems/script/story_digest.gd")
 const DEFAULT_PATH: String = "res://tests/fixtures/volume_digest.json"
 const SEEDS: int = 3
 const MAX_STEPS: int = 4000
@@ -52,14 +53,17 @@ func _record_all() -> Dictionary:
 
 func _record_level(level_id: String) -> Dictionary:
 	var path: String = "res://data/maps/%s.json" % level_id
-	var base: Dictionary = _roster_data(ContentRegistry.load_level_json(path))
+	var level_data: Dictionary = ContentRegistry.load_level_json(path)
+	var base: Dictionary = _roster_data(level_data)
 	var games: Array = []
 	for index: int in SEEDS:
 		var data: Dictionary = base.duplicate(true)
 		var seed_value: int = 20261206 + index * 131
 		data["seed"] = seed_value
 		games.append(_record_one(data, seed_value, level_id))
-	return {"scenario": path, "seeds": SEEDS, "games": games}
+	# 剧本控制流（边界③）：战斗 digest 把 script 整段删掉了，剧本回归在自己的门禁里看不见。
+	return {"scenario": path, "seeds": SEEDS, "games": games,
+		"story": StoryDigestClass.of_level(level_data)}
 
 
 ## 把「本关出场名单」（units + 各波次 units）压成一份可直接对局的数据：
@@ -179,6 +183,32 @@ func _compare_level(volume: String, level_id: String, got: Dictionary, want: Dic
 			_failures += 1
 			print("  FAIL %s/%s seed %d digest 变了（steps %s→%s）" % [
 				volume, level_id, int(a.get("seed", 0)), str(b.get("steps", "?")), str(a.get("steps", "?"))])
+	_compare_story(volume, level_id, got.get("story", {}) as Dictionary, want.get("story", {}) as Dictionary)
+
+
+## 剧本控制流对照（边界③ 2026-12-07）：动作序列 / 章节边界 / 等待条件 / SKIP 补跑摘要。
+## 覆盖边界：**不渲染**（镜头/CG/台词时长/音效观感）；观感由每章手测清单兜底。
+func _compare_story(volume: String, level_id: String, got: Dictionary, want: Dictionary) -> void:
+	if want.is_empty():
+		_fail("%s/%s 基线缺 story 段（剧本控制流没被记录：重新跑 save 生成基线）" % [volume, level_id])
+		return
+	_checks += 1
+	if str(got.get("digest", "")) == str(want.get("digest", "")):
+		print("  OK   %s/%s 剧本控制流 digest 一致" % [volume, level_id])
+	else:
+		_failures += 1
+		print("  FAIL %s/%s 剧本控制流变了（动作 %s→%s 条，ticks %s→%s，stuck %s→%s）" % [
+			volume, level_id, str(want.get("log_size", "?")), str(got.get("log_size", "?")),
+			str(want.get("ticks", "?")), str(got.get("ticks", "?")),
+			str(want.get("stuck", "?")), str(got.get("stuck", "?"))])
+	_checks += 1
+	if bool(got.get("stuck", false)):
+		_failures += 1
+		print("  FAIL %s/%s 剧本走不完（卡在 %s %s）" % [volume, level_id,
+			str(got.get("stuck_at", {}).get("chapter", "?")), str(got.get("stuck_at", {}).get("wait", "?"))])
+	else:
+		print("  OK   %s/%s 剧本能走完（%d 章 / %d 条动作/等待）" % [volume, level_id,
+			(got.get("chapters", []) as Array).size(), int(got.get("log_size", 0))])
 
 
 func _check(label: String, ok: bool) -> void:

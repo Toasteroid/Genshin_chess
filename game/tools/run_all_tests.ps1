@@ -73,6 +73,42 @@ foreach ($t in $tests) {
     }
 }
 if ($stuck.Count -gt 0) { $fails += ('WATCHDOG 被强杀：' + ($stuck -join ', ')) }
+# Static architecture guard (node): dependency direction + shared zero out-edges
+# + NO chapter/level literals in shared code + every changed logic file must be referenced by tests.
+# 2026-12-07: this guard used to live only in tools/tests/test_architecture.mjs and be run by hand,
+# so "hardcode vol2 / fairy_village inside shared code" was never blocked by any automatic gate.
+# ASCII-only on purpose: this file is UTF-8+BOM; keep the gate block CJK-free so any editor re-encoding
+# (which strips the BOM and makes Windows PowerShell decode as ANSI) cannot silently break the gate.
+$nodeExe = Get-Command node -ErrorAction SilentlyContinue
+if ($nodeExe) {
+    $nodePath = $nodeExe.Source
+    $archScript = Join-Path $proj 'tools/tests/test_architecture.mjs'
+    $archOut = & $nodePath $archScript 2>&1
+    $archExit = $LASTEXITCODE
+    if ($archExit -eq 0) {
+        Write-Output 'ARCH_GUARD=PASS'
+    } else {
+        Write-Output 'ARCH_GUARD=FAIL'
+        $archOut | Where-Object { $_ -match 'FAIL|WARN' } | ForEach-Object { Write-Output ('  ' + $_) }
+        $fails += ('test_architecture.mjs: ' + [string]($archOut | Select-Object -Last 1))
+    }
+} else {
+    Write-Output 'ARCH_GUARD=SKIPPED(node not found: shared-layer chapter-literal / dependency guard did NOT run)'
+}
+# Commit-message guard self-test (DEVELOPMENT.md 10/12): required fields + baseline must never be committed alone.
+if ($nodeExe) {
+    $commitGuard = Join-Path $proj 'tools/check_commit_msg.mjs'
+    $guardOut = & $nodePath $commitGuard --self-test 2>&1
+    if ($LASTEXITCODE -eq 0) {
+        Write-Output 'COMMIT_GUARD=PASS'
+    } else {
+        Write-Output 'COMMIT_GUARD=FAIL'
+        $guardOut | Where-Object { $_ -match 'FAIL' } | ForEach-Object { Write-Output ('  ' + $_) }
+        $fails += 'check_commit_msg self-test FAIL'
+    }
+} else {
+    Write-Output 'COMMIT_GUARD=SKIPPED(node not found)'
+}
 # 慢套件可视化：任何 >=10s 的套件都列出来，性能问题有数据可看（不静默）
 $slowestItems = @()
 foreach ($kv in ($durations.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5)) {

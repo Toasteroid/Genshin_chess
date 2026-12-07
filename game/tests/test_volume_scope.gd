@@ -25,7 +25,9 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	_test_scope_allows_shared_only_plus_own()
 	_test_check_level_catches_cross_volume()
+	_test_chain_catches_deep_reference()
 	await _test_real_level_starts()
+	await _test_chain_refuses_battle()
 	await _test_missing_volume_refuses_battle()
 	await _test_fixture_level_starts()
 	print("")
@@ -80,6 +82,78 @@ func _test_check_level_catches_cross_volume() -> void:
 		"units": [{"config": "shared_unit", "main_weapon": "shared_weapon"}]}
 	_check("只引用 shared 的关卡 0 违规（%s）" % str(good_scope.check_level(ok_level).size()),
 		good_scope.check_level(ok_level).is_empty())
+
+
+## 边界②（2026-12-07）：运行期必须走**引用链**，不能只看关卡第一层。
+## 旧实现只核关卡 JSON 里的 unit/main_weapon，于是「shared 单位挂了 vol2 私有技能/装备/反应/Hediff」
+## 在运行期完全看不出来（只有静态审计能发现，手改数据不跑门禁就漏了）。
+func _test_chain_catches_deep_reference() -> void:
+	var cases: Array = [
+		{"unit": "vesna", "owners": {"units": {"vesna": "shared"}, "skills": {"vesna_takeoff": "vol2"}},
+			"needle": "vesna_takeoff", "label": "技能"},
+		{"unit": "vesna", "owners": {"units": {"vesna": "shared"}, "equipments": {"bandage": "vol2"}},
+			"needle": "bandage", "label": "小道具(gear)"},
+		{"unit": "vesna", "owners": {"units": {"vesna": "shared"}, "equipments": {"armor_light_01": "vol2"}},
+			"needle": "armor_light_01", "label": "护甲(armor)"},
+		{"unit": "vesna", "owners": {"units": {"vesna": "shared"}, "reactions": {"overwatch": "vol2"}},
+			"needle": "overwatch", "label": "反应"},
+		{"unit": "alyosha", "owners": {"units": {"alyosha": "shared"}, "hediffs": {"alyosha_aim": "vol2"}},
+			"needle": "alyosha_aim", "label": "技能→Hediff"},
+	]
+	for case: Dictionary in cases:
+		var scope = VolumeScopeClass.new()
+		scope.owners_override = case["owners"]
+		scope.setup("vol1")
+		var level: Dictionary = {"volume": "vol1", "units": [{"config": str(case["unit"])}]}
+		var violations: Array = scope.check_content_chain(level)
+		var hit: bool = false
+		for violation: Dictionary in violations:
+			if str(violation.get("detail", "")).contains(str(case["needle"])):
+				hit = true
+		_check("引用链抓到「%s 属于 vol2」（%s）" % [str(case["label"]), str(case["needle"])], hit)
+	# 反向：真实 vol1 关卡的引用链必须 0 违规（不能见谁都红）
+	var clean = VolumeScopeClass.new()
+	clean.setup("vol1")
+	var real: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/maps/fairy_village_01.json"))
+	_check("真实 vol1 关卡引用链 0 违规（%s）" % str(clean.check_content_chain(real).size()),
+		clean.check_content_chain(real).is_empty())
+
+
+## ③ 真实入口：引用链越界 → 拒绝开战（不是静默继续）
+func _test_chain_refuses_battle() -> void:
+	var path: String = "user://forged_level_chain.json"
+	var forged: Dictionary = {
+		"id": "forged_chain", "schema_version": 1, "volume": "vol1",
+		"grid_size": [8, 8], "seed": 1,
+		"units": [{"unit_id": 1, "config": "vesna", "side": "PLAYER", "cell": [2, 2]}],
+		"waves": [],
+	}
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(forged))
+	file.close()
+	RejectClass.clear()
+	var scene = load(SCENE_PATH).instantiate()
+	scene.pacing_enabled = false
+	scene.auto_advance = false
+	scene.enemy_aim_seconds = 0.0
+	scene.scenario_path = path
+	scene.story_scene_change_enabled = false
+	# 真实场景入口注入归属：让 shared 单位的技能变成 vol2 私有 → 必须拒绝开战
+	scene.volume_owners_override = {"units": {"vesna": "shared"},
+		"skills": {"vesna_takeoff": "vol2"}}
+	get_root().add_child(scene)
+	await _frames(8)
+	_check("引用链越界被拒绝开战（scenario=%s）" % ("null" if scene.scenario == null else "有"),
+		scene.scenario == null)
+	_check("引用链拒绝是终态可见的（startup_rejected）", scene.startup_rejected)
+	_check("拒绝原因点名越界技能（%s）" % str(scene.startup_reject_reason),
+		str(scene.startup_reject_reason).contains("vesna_takeoff"))
+	_check("引用链拒绝进了 Reject", RejectClass.contains("章节隔离"))
+	_check("引用链拒绝有 HUD 文案（%s）" % (str(scene.hud_label.text) if scene.hud_label != null else "-"),
+		scene.hud_label != null and str(scene.hud_label.text).contains("拒绝开战"))
+	scene.queue_free()
+	await _frames(2)
 
 
 ## ③ 真实入口：fairy_village_01 属于 vol1，正常开战

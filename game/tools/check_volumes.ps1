@@ -1,15 +1,50 @@
-﻿param(
+﻿<#
+.SYNOPSIS
+章节隔离一键门禁（DEVELOPMENT.md §7.1 / §9）。不带 -Scope 时只打印“我该跑哪一档”的对照表和红牌清单。
+.DESCRIPTION
+Scope 三档：
+  -Scope content -Vol volN : 只改了某章私有内容（map / 私有单位 / 剧本段落）
+  -Scope all               : 改了 shared 内容（数值 / 台词 / 图标 / 配置）
+  -Scope shared            : 改了共享逻辑 / 通用 UI / 剧本运行时（L2/L3）
+
+通过标准：
+  content : 本章指纹/digest 更新且有说明；其他章一个字节不变
+  all     : 所有引用它的章指纹+digest 同步变化，逐卷列出
+  shared  : 各卷 digest 要么不变，要么 diff 被逐卷解释（额外跑 10 局对拍 + 全量）
+
+给 -Vol volN 时，额外执行“新开一章第 6+7 步”的原子检查（manifest / campaign / 关卡 volume /
+指纹 / digest / 手测清单 全齐），缺任何一项这一章都不算开好。
+#>
+param(
     [ValidateSet('content','shared','all')]
-    [string]$Scope = 'all',
+    [string]$Scope = '',
     [string]$Vol = ''
 )
-# 章节隔离一键门禁（DEVELOPMENT.md §7.1 / §9）：
-#   -Scope content -Vol volN  → 只改某章私有内容时跑（审计 + 指纹 + digest）
-#   -Scope all                → 改了 shared 内容（同上，逐卷看 diff）
-#   -Scope shared             → 改了共享代码/公式（再加 battle_flow_10 + 全量套件）
 $ErrorActionPreference = 'Continue'
+if ([string]::IsNullOrWhiteSpace($Scope)) {
+    Write-Host '章节隔离门禁：请选一档（-Scope content|all|shared）'
+    Write-Host ''
+    Write-Host '| 你改了什么                         | 跑哪一档                          | 通过标准 |'
+    Write-Host '|---|---|---|'
+    Write-Host '| 只动本章私有内容（map/私有单位/剧本） | -Scope content -Vol volN          | 本章指纹+digest 更新且有说明；其他章一个字节不变 |'
+    Write-Host '| shared 内容（数值/台词/图标/配置）  | -Scope all                        | 所有引用它的章指纹+digest 同步变化，逐卷列出 |'
+    Write-Host '| 共享逻辑 / 通用 UI / 剧本运行时     | -Scope shared                     | digest 不变或 diff 逐卷解释（+10 局对拍 + 全量） |'
+    Write-Host '| 战斗公式 / 平衡数值（L3）           | -Scope shared（含 20 局存档对拍） | 同上 + 存档 parity 全过 |'
+    Write-Host ''
+    Write-Host '红牌清单（出现即停手）：'
+    Write-Host '  1. 共享层出现 if volume / 关卡 id / 章节名'
+    Write-Host '  2. 改 shared 内容没跑 -Scope all'
+    Write-Host '  3. 复用他章私有 id（含资产，见 data/content/asset_ownership.json）'
+    Write-Host '  4. 内容文件缺 volume 字段（= 归属失控，校验器会点名）'
+    Write-Host '  5. 直接改基线让测试变绿（commit-msg 钩子会拒绝“基线单独提交”）'
+    Write-Host '  6. 把章节差异写进 campaign.json 之外的代码'
+    Write-Host ''
+    Write-Host '示例：powershell -NoProfile -File game/tools/check_volumes.ps1 -Scope content -Vol vol2'
+    exit 0
+}
 $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
 $proj = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $fail = 0
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 
@@ -19,7 +54,7 @@ function Step($name, [string[]]$argsList) {
     & $godot --headless --path $proj @argsList *> $log
     $code = $LASTEXITCODE
     $lines = @(Get-Content $log -ErrorAction SilentlyContinue)
-    $lines | Where-Object { $_ -match 'AUDIT|指纹|digest|检查|OK |OK  |FAIL|PASS|基线' } | ForEach-Object { Write-Host ('   ' + $_) }
+    $lines | Where-Object { $_ -match 'AUDIT|指纹|digest|检查|OK |OK  |FAIL|PASS|基线|剧本' } | ForEach-Object { Write-Host ('   ' + $_) }
     Remove-Item $log -ErrorAction SilentlyContinue
     if ($code -ne 0) {
         $script:fail++
@@ -32,10 +67,27 @@ $volLabel = if ($Vol) { $Vol } else { '(全部)' }
 Write-Host ('章节隔离门禁：Scope=' + $Scope + ' Vol=' + $volLabel)
 Step '章节隔离审计' @('-s', 'res://tools/godot_tools/volume_audit_cli.gd')
 Step '内容指纹'     @('-s', 'res://tools/godot_tools/volume_fingerprint.gd', '--', 'compare', 'res://tests/fixtures/volume_fingerprints.json')
-Step '战斗 digest'  @('-s', 'res://tools/godot_tools/volume_digest.gd', '--', 'compare', 'res://tests/fixtures/volume_digest.json')
+Step '战斗+剧本 digest'  @('-s', 'res://tools/godot_tools/volume_digest.gd', '--', 'compare', 'res://tests/fixtures/volume_digest.json')
+
+if ($Vol) {
+    Write-Host '== 新开一章：第 6+7 步原子检查 =='
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if ($node) {
+        $baselineChecker = Join-Path $repo 'game/tools/check_volume_baseline.mjs'
+        $nodePath = $node.Source
+        & $nodePath $baselineChecker $Vol
+        if ($LASTEXITCODE -ne 0) { $fail++; Write-Host ('   -> ' + $Vol + ' 基线/登记不齐 FAIL') }
+        else { Write-Host ('   -> ' + $Vol + ' 原子检查 OK') }
+    } else {
+        Write-Host '   -> node 不可用：跳过开章原子检查（等于这一步没做）'
+        $fail++
+    }
+}
 
 if ($Scope -eq 'shared') {
     Step '战斗核心对拍(10 局)' @('-s', 'res://tools/godot_tools/flow_snapshot.gd', '--', 'compare', 'res://tests/fixtures/battle_flow_10.json')
+    Step '存档 20 局对拍'      @('-s', 'res://tests/test_save_random_parity.gd')
+    Step '大地图 parity'      @('-s', 'res://tests/test_bigmap_combat_parity.gd')
     Write-Host '== 全量套件（共享层改动必须跑） =='
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run_all_tests.ps1')
     if ($LASTEXITCODE -ne 0) { $fail++; Write-Host '   -> 全量套件 FAIL' }
@@ -45,7 +97,7 @@ $sw.Stop()
 Write-Host ''
 if ($fail -eq 0) {
     Write-Host ('章节隔离门禁：PASS（' + [int]$sw.Elapsed.TotalSeconds + 's）')
-    if ($Scope -ne 'shared') { Write-Host '  提示：改过共享代码/公式请用 -Scope shared（会额外跑对拍与全量）' }
+    if ($Scope -ne 'shared') { Write-Host '  提示：改过共享代码/公式请用 -Scope shared（会额外跑对拍、parity 与全量）' }
     exit 0
 }
 Write-Host ('章节隔离门禁：FAIL（' + $fail + ' 项，' + [int]$sw.Elapsed.TotalSeconds + 's）')

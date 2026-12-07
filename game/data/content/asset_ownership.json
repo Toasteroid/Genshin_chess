@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "_comment": "资产归属声明（DEVELOPMENT.md §4，边界① 2026-12-07）。规则：一卷的自有内容只能引用「本卷 or shared」的资产；同一个资产被 >=2 卷引用时必须声明成 shared。匹配：以 / 结尾 = 目录前缀；否则按 Godot String.match 通配符。未声明的资产 = 未归属（允许单一卷使用，第二卷引用时审计会要求声明）。",
+  "shared": [
+    "res://assets/tiles/",
+    "res://assets/ui/wall/",
+    "res://assets/ui/furniture/",
+    "res://assets/ui/plant/",
+    "res://assets/ui/fence/",
+    "res://assets/ui/debris/",
+    "res://assets/ui/button/",
+    "res://assets/ui/avatar/",
+    "res://assets/ui/pawns/",
+    "res://assets/audio/fight_*"
+  ],
+  "volumes": {
+    "vol1": [
+      "res://assets/ui/story/Fairy_Village_1.png",
+      "res://assets/audio/village.ogg"
+    ]
+  }
+}

@@ -33,7 +33,16 @@ func _initialize() -> void:
 				level_ok = false
 		_check("%s 的每个关卡都在 digest 基线里" % volume, level_ok)
 	_check("至少有一章（%d）" % real_volumes, real_volumes >= 1)
-	_check("vol1 的手测清单存在（%s）" % _checklist_path("妖精村"), FileAccess.file_exists(_checklist_path("妖精村")))
+	# 手测清单路径以 manifest 的 checklist 为准（目录名不一定等于 title，例如 vol1 = 妖精村）
+	for volume: String in volumes:
+		if volume == "shared":
+			continue
+		var entry: Dictionary = volumes[volume] as Dictionary
+		var checklist: String = str(entry.get("checklist", ""))
+		_check("%s 声明了手测清单路径（%s）" % [volume, checklist], not checklist.is_empty())
+		if checklist.is_empty():
+			continue
+		_check("%s 的手测清单存在（%s）" % [volume, checklist], _rel_file_exists(checklist))
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -42,6 +51,12 @@ func _initialize() -> void:
 ## 仓库根 = res:// 的上一级（文档在 game/ 之外，DEVELOPMENT.md 也在根）
 func _checklist_path(folder: String) -> String:
 	return ProjectSettings.globalize_path("res://").path_join("..").path_join(CHECKLIST_REL).path_join(folder).path_join("手测清单.md").simplify_path()
+
+
+## 仓库相对路径（doc/…）是否存在。
+func _rel_file_exists(relative_path: String) -> bool:
+	return FileAccess.file_exists(
+		ProjectSettings.globalize_path("res://").path_join("..").path_join(relative_path).simplify_path())
 
 
 func _check(label: String, ok: bool) -> void:

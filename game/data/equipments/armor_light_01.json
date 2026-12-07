@@ -1,5 +1,6 @@
 {
   "_comment": "轻甲：护具（slot=armor）。修正以「来源」为单位整份登记/整份移除（A-09）。\n数值是 T-953 平衡校准的旋钮，改这里不用改代码。",
+  "volume": "shared",
   "id": "armor_light_01",
   "slot": "armor",
   "label": "轻甲",

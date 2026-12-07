@@ -5,6 +5,7 @@ extends RefCounted
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const Migration = preload("res://scripts/systems/assembly/content_migration.gd")
+const ContentFamilies = preload("res://scripts/systems/assembly/content_families.gd")
 const UNITS_DIR: String = "res://data/units/"
 const AI_PROFILE_DIR: String = "res://data/ai/profiles/"
 const SKILLS_DIR: String = "res://data/skills/"
@@ -79,16 +80,12 @@ static func load_ai_profile(profile_id: String) -> Dictionary:
 
 ## 内容归属查询（DEVELOPMENT.md §2）：kind ∈ units/skills/weapons/hediffs/ai/target_profiles/maps/story。
 ## 结果缓存：一个战斗里会被查很多次，文件很小但别反复读盘。
-const VOLUME_DIRS: Dictionary = {
-	"units": "res://data/units/",
-	"skills": "res://data/skills/",
-	"weapons": "res://data/weapons/",
-	"hediffs": "res://data/hediffs/",
-	"ai": "res://data/ai/profiles/",
-	"target_profiles": "res://data/combat/target_profiles/",
-	"maps": "res://data/maps/",
-	"story": "res://data/story/",
-}
+## **由 ContentFamilies 派生**（边界④ 2026-12-07：一族只登记一次）。
+static var VOLUME_DIRS: Dictionary = {}
+
+
+static func _static_init() -> void:
+	VOLUME_DIRS = ContentFamilies.volume_dirs()
 static var _volume_cache: Dictionary = {}
 
 

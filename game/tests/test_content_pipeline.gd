@@ -10,6 +10,11 @@ func _initialize() -> void:
 	var validator = preload("res://scripts/systems/assembly/content_validator.gd")
 	var errors: Array[String] = validator.validate_all()
 	_check("全量内容校验无错误（%s）" % str(errors), errors.is_empty())
+	# 红牌清单里最隐蔽的一条是「缺 volume 字段」：不报错、不崩溃，只是归属静默失控。
+	# 报错文案必须直接点名怎么修（用户 2026-12-07 关切），而不是只报 schema 不匹配。
+	var hint: String = validator.missing_volume_hint("res://data/units/example.json")
+	_check("缺 volume 的报错点名了修法（%s）" % hint.left(48),
+		hint.contains("归属失控") and hint.contains("volume") and hint.contains("shared"))
 
 	var registry = preload("res://scripts/systems/assembly/content_registry.gd")
 	var config: Dictionary = registry.load_unit_config("alyosha")

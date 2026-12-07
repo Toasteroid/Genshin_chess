@@ -25,6 +25,14 @@
     "target_profiles": {
       "path": "res://data/combat/target_profiles",
       "schema_version": 1
+    },
+    "equipments": {
+      "path": "res://data/equipments",
+      "schema_version": 1
+    },
+    "reactions": {
+      "path": "res://data/reactions",
+      "schema_version": 1
     }
   },
   "volumes": {
@@ -39,6 +47,7 @@
       "story_files": [
         "res://data/story/fairy_village_epilogue.json"
       ],
+      "checklist": "doc/关卡说明/妖精村/手测清单.md",
       "unlocks_from": []
     }
   }

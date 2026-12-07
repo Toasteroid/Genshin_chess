@@ -7,6 +7,8 @@ extends SceneTree
 const Fingerprint = preload("res://scripts/systems/assembly/volume_fingerprint.gd")
 const BASE_Audit = preload("res://scripts/systems/assembly/volume_audit.gd")
 const BASELINE: String = "res://tests/fixtures/volume_fingerprints.json"
+## 能力探测用：把指纹脚本当 Script 读常量表（旧实现没有这些常量 → 断言先红）。
+const FingerprintScript: Script = preload("res://scripts/systems/assembly/volume_fingerprint.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -17,6 +19,8 @@ func _initialize() -> void:
 	_test_matches_baseline()
 	_test_private_change_does_not_leak()
 	_test_shared_change_ripples()
+	_test_asset_bytes_are_covered()
+	_test_global_shared_data_ripples()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -65,6 +69,69 @@ func _test_shared_change_ripples() -> void:
 	var after: Dictionary = Fingerprint.build_from(snap)
 	_check("改 shared 武器 → shared 指纹变", str(after["shared"]) != str(before["shared"]))
 	_check("改 shared 武器 → vol1 指纹同时变（强制评审）", str(after["vol1"]) != str(before["vol1"]))
+
+
+## 资产字节（2026-12-07 补齐）：只盯 JSON 的指纹看不见「为了第二章改了一张共享贴图」。
+## 旧实现只哈希内容 JSON → 换个 PNG 就悄悄改变第一章的画面，指纹一言不发。
+func _test_asset_bytes_are_covered() -> void:
+	var has_capability: bool = FingerprintScript.get_script_constant_map().has("ASSET_PREFIX")
+	_check("指纹覆盖资产字节（Fingerprint.ASSET_PREFIX 存在）", has_capability)
+	if not has_capability:
+		return
+	var snap: Dictionary = _snapshot_with_vol2()
+	var paths: Array = Fingerprint.asset_paths_of(snap, "vol1")
+	_check("vol1 至少引用一个资产（%d 个）" % paths.size(), paths.size() > 0)
+	if paths.is_empty():
+		return
+	var path: String = str(paths[0])
+	var a: Dictionary = Fingerprint.build_from(snap, {"asset_hashes": {path: "AAAA"}})
+	var b: Dictionary = Fingerprint.build_from(snap, {"asset_hashes": {path: "BBBB"}})
+	_check("改一个 vol1 引用的资产字节 → vol1 指纹变（%s）" % path, str(a["vol1"]) != str(b["vol1"]))
+	_check("同一改动 → 不引用该资产的 vol2 指纹不变", str(a.get("vol2", "")) == str(b.get("vol2", "")))
+
+
+## 全局共享数据（2026-12-07 补齐）：data/ 下不属于任何一章的内容族（ui / codex / skill_effects…）
+## 是「所有章都能用到」的共享面。旧实现完全不看它们 —— 新内容族可以绕过章节归属而不被发现。
+func _test_global_shared_data_ripples() -> void:
+	var has_capability: bool = FingerprintScript.get_script_constant_map().has("GLOBAL_DATA_PREFIX")
+	_check("指纹覆盖全局共享数据（Fingerprint.GLOBAL_DATA_PREFIX 存在）", has_capability)
+	if not has_capability:
+		return
+	var paths: Array = Fingerprint.global_data_paths()
+	_check("全局共享数据至少一条（%d 条）" % paths.size(), paths.size() > 0)
+	if paths.is_empty():
+		return
+	var path: String = str(paths[0])
+	var snap: Dictionary = _snapshot_with_vol2()
+	var a: Dictionary = Fingerprint.build_from(snap, {"global_text": {path: "AAAA"}})
+	var b: Dictionary = Fingerprint.build_from(snap, {"global_text": {path: "BBBB"}})
+	_check("改全局共享数据 → vol1 指纹变（%s）" % path, str(a["vol1"]) != str(b["vol1"]))
+	_check("改全局共享数据 → shared 指纹也变", str(a["shared"]) != str(b["shared"]))
+	# 内容族索引（weapons/hediffs/equipments/reactions 的 _index.json）是**加载驱动**：
+	# 往里面加一条别人章的 id，会改变所有章的注册表内容，所以必须落在 shared 指纹里。
+	var index_path: String = "res://data/weapons/_index.json"
+	_check("shared 指纹覆盖内容族索引（%s）" % index_path,
+		Fingerprint.shared_index_paths().has(index_path))
+	var c: Dictionary = Fingerprint.build_from(snap, {"global_text": {index_path: "AAAA"}})
+	var d: Dictionary = Fingerprint.build_from(snap, {"global_text": {index_path: "BBBB"}})
+	_check("改内容族索引 → shared 指纹变", str(c["shared"]) != str(d["shared"]))
+	_check("改内容族索引 → vol1 指纹不变（不是它引用到的内容）", str(c["vol1"]) == str(d["vol1"]))
+
+
+## 快照 + 一个合规的 vol2（私有地图/单位/技能，引用 shared 武器），用于「别章不变」对照。
+func _snapshot_with_vol2() -> Dictionary:
+	var snap: Dictionary = BASE_Audit.load_snapshot()
+	snap.content.maps["vol2_level"] = {"id": "vol2_level", "volume": "vol2",
+		"units": [{"config": "vol2_unit", "main_weapon": "sword_01"}]}
+	snap.content.units["vol2_unit"] = {"id": "vol2_unit", "volume": "vol2",
+		"skills": ["vol2_skill"], "ai_profile": "default"}
+	snap.content.skills["vol2_skill"] = {"id": "vol2_skill", "volume": "vol2"}
+	snap.manifest.volumes["vol2"] = {"title": "第二卷", "levels": ["vol2_level"],
+		"story_files": [], "unlocks_from": ["vol1"]}
+	snap.campaign.nodes.append({"id": "vol2_level", "volume": "vol2",
+		"level_path": "res://data/maps/vol2_level.json",
+		"requires": ["fairy_village_01"], "next": []})
+	return snap
 
 
 func _check(label: String, ok: bool) -> void:
