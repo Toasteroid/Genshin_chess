@@ -59,11 +59,12 @@ func _run() -> void:
 	_check("SKIP 后仍忙（状态由 host 决定，表现层不自作主张）", view.is_busy())
 	_check("SKIP 后对话框还在（同上）", view.is_busy())
 
-	# host 确认后才真正丢掉这句
-	view.dismiss_dialogue()
-	_check("dismiss_dialogue 后不忙", not view.is_busy())
-	_check("dismiss_dialogue 后对话框隐藏", not view.is_busy())
+	# 表现层只发请求：状态由 host 决定（这里没有 host，所以保持原状）
+	_check("SKIP 不会自己清忙（状态归 host）", view.is_busy())
 
+	# 真正的"这句结束"走 advance：关面板 + 解除忙 + 发信号
+	view.advance()
+	_check("advance 后不忙", not view.is_busy())
 	# 非忙碌时点击不推进（避免空点把后续台词吞掉）
 	var before: int = advanced.size()
 	view.advance()

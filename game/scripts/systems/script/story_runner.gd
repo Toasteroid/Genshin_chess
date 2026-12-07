@@ -1,8 +1,5 @@
 class_name StoryRunner
 extends RefCounted
-
-## 「连续对话段」允许穿过的 op：对白 + 纯演出装饰（不改变世界状态、不影响流程）。
-const DIALOGUE_CONTINUES: Array[String] = ["say", "narrate", "set_background", "camera", "sfx"]
 ## 剧本运行时（纯逻辑，无 Node / 无 UI / 无战斗依赖）。
 ##
 ## 依赖方向：StoryRunner → ScriptDefinition（数据）+ ScriptWorld（只读接口）。
@@ -114,35 +111,6 @@ func skip_chapter() -> void:
 			skipped_id, str(summary["replayed"]), (summary["dropped"] as Array).size(),
 			str(summary["derived"])])
 	_complete_chapter()
-
-## 跳过「当前连续对话段」（SKIP 在剧情中的语义）：
-## 从这个位置开始，连续丢 say/narrate，直到遇到**非对话动作**就停下（不完成本章、不补跑世界副作用）。
-## 与 skip_chapter 的区别：那个是"跳到下一个章节节点"，这个是"把眼下这段对话看完/跳完"。
-## 返回丢掉的句数（0 = 当前位置不是对话段，调用方应走章节跳过或什么都不做）。
-func skip_dialogue_run() -> int:
-	if not _running or definition == null:
-		return 0
-	var skipped: int = 0
-	while _chapter >= 0 and _chapter < definition.chapters.size():
-		var steps: Array = (definition.chapters[_chapter] as Dictionary).get("steps", [])
-		if _step >= steps.size():
-			break
-		var step: Dictionary = steps[_step]
-		var op: String = str(step.get("op", ""))
-		# 「连续对话」不只 say/narrate：换背景/镜头/音效是同一次对话的演出装饰，不该把它切成两段。
-		# 遇到任何世界/流程动作（battle_start/objective_set/spawn/wait…）才算这段对话结束。
-		if not DIALOGUE_CONTINUES.has(op):
-			break
-		_step += 1
-		if op == "say" or op == "narrate":
-			skipped += 1
-	if skipped > 0:
-		_waiting = {}          # 丢掉"等对话播完"的等待
-		_wait_base = _seconds
-		print("[SKIP] 连续对白 %d 句（不跳章节，章节仍是 %s）" % [skipped, current_chapter()])
-		_advance()             # 对话段结束后正常继续（遇到非对话步/等待就停）
-	return skipped
-
 
 func _enter_chapter(index: int) -> void:
 	if definition == null or index < 0 or index >= definition.chapters.size():

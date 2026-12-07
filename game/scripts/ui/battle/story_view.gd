@@ -254,7 +254,7 @@ func _build_skip() -> void:
 	_skip.offset_top = 18.0
 	_skip.offset_bottom = 56.0
 	_skip.pressed.connect(skip)
-	_skip.visible = false   # 默认隐藏：只有剧情中（或开发者模式）才出现
+	_skip.visible = false   # 默认隐藏：只有开发者模式才出现（见 refresh_skip_visibility）
 	add_child(_skip)
 	refresh_skip_visibility()
 
@@ -264,7 +264,6 @@ func _build_skip() -> void:
 ## portrait_key 可显式指定（say.portrait）；缺省按说话人表查；没有对应图的角色只显示框。
 func show_line(speaker: String, text: String, portrait_key: String = "") -> void:
 	_chat.visible = true
-	_skip.visible = true   # 剧情中（屏幕下方有蓝色对话框）SKIP 恒可见，不受开发者模式限制
 	_speaker.text = speaker
 	_speaker.visible = not speaker.is_empty()
 	_avatar.visible = not speaker.is_empty()
@@ -440,20 +439,13 @@ func skip() -> void:
 
 
 ## host 确认后调用：丢掉当前这一句的表现（关面板 + 解除忙），不动剧本进度。
-func dismiss_dialogue() -> void:
-	_hide_chat()
-	_set_busy(false)
-	refresh_skip_visibility()
-
-
-## SKIP 按钮可见性（用户口径 2026-12-06）：
-##   剧情中（下方有对白框）→ 恒显；
-##   非剧情（只剩技能栏/棋盘）→ 只有勾选开发者模式才显示，未勾选**连点都不给点**。
+## SKIP 按钮可见性（用户口径 2026-12-06，回滚版）：
+##   只有勾选开发者模式才显示；未勾选**一律不显示、点不到**（剧情里也一样）。
+##   SKIP 的语义回到最开始：跳到下一个章节节点（StoryRunner.skip_chapter）。
 func refresh_skip_visibility() -> void:
 	if _skip == null:
 		return
-	var in_dialogue: bool = _busy and _chat.visible
-	_skip.visible = in_dialogue or DevModeClass.is_enabled()
+	_skip.visible = DevModeClass.is_enabled()
 
 
 func _hide_chat() -> void:

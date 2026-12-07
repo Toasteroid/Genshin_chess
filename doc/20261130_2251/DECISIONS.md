@@ -1449,3 +1449,32 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 - `test_home_dev_mode` 15 项：开/关都落盘、`reload()` 后一致、重开主页显示与磁盘一致；
 - `test_story_skip_dialogue` 14 项：剧情中 SKIP 可见（dev off）→ 跳完对话后**隐藏** → 开 dev 后重新可见；
 - 红证：把可见性临时改回"永远显示" → 1 项红（非剧情 SKIP 未隐藏）；改回 → 全绿。
+
+
+## 七十八、2026-12-06 **回滚** SKIP 的「连续对话段」逻辑（止损）
+
+用户口径（原话）：「算了，直接整个回滚 SKIP 的逻辑吧。非开发者模式下直接不显示 SKIP，不允许任何跳过！
+开发者模式下，SKIP 还是和最开始一样，跳转到下一个章节。整个回滚，赶紧止损！」
+
+**为什么回滚（我造成的真缺陷）**：把 SKIP 改成「只跳过连续对话」后，跳过的步骤里包含 `set_background`。
+剧本用 `set_background("")` 来**收起全屏 CG**；这一步被当作"演出装饰"丢掉后，CG 永远留在屏幕上，
+只剩右上角目标文字 —— 玩家看到的就是"点了 SKIP 卡死不动"（用户截图：全屏 CG + 无对话框）。
+根因是我的分段跳过**自以为可以丢掉表现**，却漏了「表现里夹着必须生效的状态」（收 CG）。
+
+**回滚后的唯一契约**
+| 场合 | SKIP 行为 |
+|---|---|
+| 未勾选开发者模式 | **按钮不显示**，任何情况下都不允许跳过（强行触发也会被拒 + 留痕） |
+| 勾选开发者模式 | 与最初一致：`StoryRunner.skip_chapter()` = 跳到下一个章节节点（剧情对话中也一样） |
+
+**代码变更**
+- 删 `StoryRunner.skip_dialogue_run()` 与 `DIALOGUE_CONTINUES`（回到只有 `skip_chapter`）；
+- 删 `StoryView.dismiss_dialogue()`；`StoryView.skip()` 仍旧只发 `skip_requested`；
+- `StoryView.refresh_skip_visibility()`：`_skip.visible = DevMode.is_enabled()`（剧情里也不再恒显）；
+- `BattleStoryHost.skip()`：开发者模式门禁 + `runner.skip_chapter()`。
+
+**守卫**：`test_story_skip_dialogue` 8 项（未开：不显示/强行触发不跳章/Reject/HUD；开了：显示 + 跳下一章）、
+`test_story_view` 20 项（SKIP 只发请求；advance 才关面板）、`test_home_dev_mode` 15 项（开关落盘）。
+
+> 教训（写进 §14 复盘）：**「表现可以丢」的前提是它不携带状态**。`set_background("")` 名字像表现，
+> 实际是「把 CG 收起来」的状态动作；分段跳过必须以「状态是否被携带」分类，不能按 op 名字猜。

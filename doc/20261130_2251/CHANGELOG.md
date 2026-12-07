@@ -841,3 +841,11 @@
 - 找到"开关不落盘"的真因：DevMode 用静态 var 存路径，不同 preload 实例各持一份 → 写 A 读 B。改为进程级环境变量 GENSHIN_DEV_CFG，set_enabled 写后读回校验，主页进入先 reload。
 - 非剧情（无蓝色对话框）+ 未勾选开发者模式：SKIP 按钮直接隐藏（visible=false），点不到；剧情中恒显。
 - 守卫：test_home_dev_mode 9→15；test_story_skip_dialogue 11→14；红证各 1 项。
+
+
+## 2026-12-06（第二十八轮）回滚 SKIP：只保留「开发者模式 + 跳章节」
+
+- 回滚「连续对话段」跳过：它把 set_background("") 当装饰丢掉，导致全屏 CG 收不起来 = 玩家看到卡死。
+- 新契约：未勾选开发者模式 → SKIP 不显示、不允许任何跳过；勾选后 → 与最初一致，跳到下一个章节节点。
+- 删除 StoryRunner.skip_dialogue_run / DIALOGUE_CONTINUES / StoryView.dismiss_dialogue。
+- 守卫：test_story_skip_dialogue 重写为 8 项；test_story_view 20 项；全量绿。

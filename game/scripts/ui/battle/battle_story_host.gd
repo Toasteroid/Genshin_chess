@@ -123,21 +123,15 @@ func blocks_input() -> bool:
 	return view != null and view.is_busy()
 
 
-## SKIP 的唯一分流点（表现层只发请求，规则在这里）：
-##   剧情对话中   → 跳过「当前连续对话段」（不受开发者模式限制）
-##   非剧情中     → 跳到下一个章节节点（**必须**勾选开发者模式，默认关闭防误跳关）
+## SKIP（2026-12-06 回滚版）：语义回到最开始 = 跳到下一个章节节点。
+## 唯一的门槛：必须勾选开发者模式（主页右下角）；未勾选时按钮根本不显示，
+## 这里再挡一次，防止别的入口绕过按钮（拒绝要留痕，AGENTS §11）。
 func skip() -> void:
 	if runner == null:
 		return
-	if view != null and view.is_busy():
-		var skipped: int = runner.skip_dialogue_run()
-		view.dismiss_dialogue()
-		if skipped > 0:
-			_say("[SKIP] 跳过 %d 句连续对白" % skipped)
-		return
 	if not DevModeClass.is_enabled():
-		Reject.warn("SKIP", "非剧情跳过需要开发者模式", "主页右下角勾选「开发者模式」")
-		_say("非剧情跳过需要开发者模式（主页右下角勾选）")
+		Reject.warn("SKIP", "跳过章节需要开发者模式", "主页右下角勾选「开发者模式」")
+		_say("跳过章节需要开发者模式（主页右下角勾选）")
 		return
 	runner.skip_chapter()
 
