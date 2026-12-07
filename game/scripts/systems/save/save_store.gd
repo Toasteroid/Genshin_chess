@@ -4,8 +4,18 @@ extends RefCounted
 ## 一处一个槽位文件：user://saves/slot_<n>.json；写入先写 .tmp 再改名，避免半截文件。
 
 const DIR: String = "user://saves"
-## 实例级目录（默认等于 DIR）。测试用独立目录，避免并行套件互相看到对方的槽位。
+## headless（测试/命令行进程）的默认目录：按 PID 分开。
+## 与 SaveService.headless_dir() 同一口径 —— 凡是直接 new 了裸 SaveStore 的代码（尾声场景、测试夹具），
+## 跑测试时都不会写进玩家的真存档目录（SAVE_SYSTEM §2 的承诺）。
+const HEADLESS_DIR_FORMAT: String = "user://saves_headless_%d"
+## 实例级目录（默认等于 DIR；headless 下默认走 HEADLESS_DIR_FORMAT）。测试可显式覆盖。
 var dir: String = DIR
+
+
+func _init() -> void:
+	# 只在 headless 改变默认值：正式游戏（有窗口）仍然是 user://saves
+	if OS.has_feature("headless"):
+		dir = HEADLESS_DIR_FORMAT % OS.get_process_id()
 ## 用 preload 而不是全局 class_name：headless 跑测试时全局类缓存可能还没收录新脚本
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 
@@ -154,17 +164,24 @@ func delete_slot(slot: int) -> bool:
 
 
 ## 只给测试用：清空存档目录。
+## 2026-12-07 修：旧实现用局部变量遮蔽了成员 `dir`（字符串路径），于是 `"%s/%s" % [dir, name]` 把
+## **DirAccess 对象**拼进路径 —— 删除永远失败且**不报错**。后果：残留的 `slot_N.json` 在 PID 被复用
+## （Windows 会复用）时让下一条测试的「初始进度可读（空）」随机变红（全量 8 路并行实测抓到一次）。
 func clear_all_for_tests() -> void:
-	var dir: DirAccess = DirAccess.open(dir)
-	if dir == null:
+	var dir_path: String = dir
+	var handle: DirAccess = DirAccess.open(dir_path)
+	if handle == null:
 		return
-	dir.list_dir_begin()
-	var name: String = dir.get_next()
+	handle.list_dir_begin()
+	var name: String = handle.get_next()
 	while not name.is_empty():
-		if not dir.current_is_dir():
-			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s" % [dir, name]))
-		name = dir.get_next()
-	dir.list_dir_end()
+		if not handle.current_is_dir():
+			var err: Error = DirAccess.remove_absolute(
+				ProjectSettings.globalize_path("%s/%s" % [dir_path, name]))
+			if err != OK:
+				push_warning("SaveStore: 清理测试槽位失败 %s（%s）" % [name, error_string(err)])
+		name = handle.get_next()
+	handle.list_dir_end()
 
 
 func _fail(reason: String) -> Dictionary:

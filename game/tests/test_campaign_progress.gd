@@ -17,6 +17,16 @@ func _run() -> void:
 	var store: SaveStore = SaveStore.new()
 	store.dir = "user://saves_test_campaign_%d" % OS.get_process_id()
 	store.clear_all_for_tests()
+	# clear_all_for_tests 必须**真的**清空目录（2026-12-07：旧实现把 DirAccess 对象当路径拼接，
+	# 删除永远失败且不报错 → PID 复用时残留 slot_1.json 让下面第一条断言随机变红）。
+	var seed_data: SaveData = SaveData.new()
+	seed_data.slot = 1
+	seed_data.level_id = "fairy_village_01"
+	var seeded: Dictionary = store.save(seed_data)
+	_check("能造一个残留档（%s）" % str(seeded.get("reason", "")), bool(seeded.get("ok", false)))
+	store.clear_all_for_tests()
+	_check("clear_all_for_tests 真的清空目录（残留 %d 个槽位）" % store.list_slots().size(),
+		store.list_slots().is_empty())
 
 	var progress: CampaignProgress = CampaignProgress.new()
 	progress.setup(store, 1)
@@ -70,6 +80,12 @@ func _run() -> void:
 	store.clear_all_for_tests()
 	var house = load("res://scenes/battle/house.tscn").instantiate()
 	house.return_on_finish = false
+	# 注入测试目录：旧代码尾声自己 new 一个裸 SaveStore（写 user://saves），
+	# 而断言读的是测试目录 —— 靠着 clear 不生效留下的残留档「假绿」，真实写入从未被验证（2026-12-07 修正）。
+	var epilogue_progress: CampaignProgress = CampaignProgress.new()
+	epilogue_progress.setup(store, 1)
+	epilogue_progress.load_progress()
+	house.progress_override = epilogue_progress
 	get_root().add_child(house)
 	await _frames(4)
 	var guard: int = 0

@@ -23,6 +23,9 @@ var return_on_finish: bool = true
 var level_id: String = ""
 var unlocks: Array = []
 var progress: CampaignProgress = null
+## 测试注入（与 level_select 的 progress_override 同口径）：
+## 并行跑套件时尾声不要把通关写进别人的槽位目录，断言也要读同一份。
+var progress_override: CampaignProgress = null
 ## 尾声（薇斯纳家里的 CG）BGM：曲目由尾声数据里的 bgm 动作决定
 var bgm_player: BgmPlayer = null
 
@@ -86,9 +89,12 @@ func _start() -> void:
 	var data: Dictionary = ConfigLoader.read_json(level_data_path)
 	level_id = str(data.get("level_id", ""))
 	unlocks = data.get("unlocks", []) as Array
-	progress = CampaignProgressClass.new()
-	progress.setup(null, 1)
-	progress.load_progress()
+	if progress_override != null:
+		progress = progress_override
+	else:
+		progress = CampaignProgressClass.new()
+		progress.setup(null, 1)
+		progress.load_progress()
 	definition = ScriptDefinition.from_dict(data)
 	if not definition.is_valid():
 		push_error("HouseScene: 尾声剧本非法 %s" % str(definition.errors))
