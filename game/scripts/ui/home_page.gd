@@ -6,11 +6,13 @@ const CONFIG_PATH: String = "res://data/ui/home.json"
 const TYPOGRAPHY_PATH: String = "res://data/ui/typography.json"
 const MENU_BAR_SCENE: PackedScene = preload("res://scenes/ui/menu_bar.tscn")
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
+const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 
 @onready var _background: TextureRect = %Background
 @onready var _title_en: Label = %TitleEn
 @onready var _title_zh: Label = %TitleZh
 @onready var _button_column: VBoxContainer = %ButtonColumn
+@onready var _dev_mode_check: CheckBox = %DevModeCheck
 
 var _config: Dictionary = {}
 var _typography: Dictionary = {}
@@ -22,7 +24,22 @@ func _ready() -> void:
 	_apply_background()
 	_apply_titles()
 	_build_menu()
+	_setup_dev_mode()
 	_play_music()
+
+
+## 开发者模式复选框（右下角）：唯一所有者是 DevMode；主页只负责显示与转发。
+## 只有勾选它，才允许「非剧情中」用 SKIP 跳章节（剧情里的 SKIP 不受限）。
+func _setup_dev_mode() -> void:
+	if _dev_mode_check == null:
+		return
+	_dev_mode_check.button_pressed = DevModeClass.is_enabled()
+	if not _dev_mode_check.toggled.is_connected(_on_dev_mode_toggled):
+		_dev_mode_check.toggled.connect(_on_dev_mode_toggled)
+
+
+func _on_dev_mode_toggled(enabled: bool) -> void:
+	DevModeClass.set_enabled(enabled)
 
 
 func _apply_background() -> void:

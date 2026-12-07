@@ -1393,3 +1393,33 @@ CG 段（纯 `set_background + say/narrate`）保持静音。
    - `test_home_continue` 改写成「点继续游戏 → 进 `saves.tscn`、且不设置任何 BattleRequest」。
 
 **先红后绿（旧代码上）**：继续游戏 → `battle.tscn`（3 项红）；对话中 ESC → 台词从「你觉得，至冬有几」变成「阿廖莎，来——把」（1 项红）。
+
+
+## 七十六、2026-12-06 SKIP 重新定义：剧情中跳「连续对话段」，非剧情跳章节需开发者模式
+
+用户口径（原话）：「在主页右下角加入开发者模式的复选框。只有勾选开发者模式后，才能【在非剧情中】使用 SKIP 跳过。
+无论是否勾选，都可以在剧情对话中使用 SKIP，快速跳转到【与当前连续的对话】结束…不再以剧本中的章节为切分。
+在非剧情下使用 SKIP 仍然会跳到下一个章节节点。」
+
+**旧行为的问题**：SKIP 只有一种语义 = `StoryRunner.skip_chapter()`（丢掉本章表现、补跑世界副作用、完成本章）。
+于是"对话中点 SKIP"会直接跳掉整个章节（剧透 + 跳关），而且没有开关。
+
+**新语义（唯一分流点在 BattleStoryHost.skip()）**
+| 场合 | SKIP 行为 | 开发者模式 |
+|---|---|---|
+| 剧情对话中（view.is_busy()） | 只跳过当前连续对话段（StoryRunner.skip_dialogue_run()），不换章节、不补跑世界副作用 | 不需要 |
+| 非剧情中 | 跳到下一个章节节点（原 skip_chapter()） | 必须勾选，否则 Reject + HUD 提示 |
+
+**「连续对话段」定义**（StoryRunner.DIALOGUE_CONTINUES）：say / narrate + 纯演出装饰（set_background / camera / sfx）——
+同一场对话里换背景/镜头不算断开；遇到世界或流程动作（battle_start / objective_set / spawn / remove / wait / bgm …）才算结束。
+跳完后 _advance() 正常继续（该等就等），不跳过后面的世界动作。
+
+**开发者模式**（scripts/core/dev_mode.gd）：静态唯一所有者，持久化 user://developer.cfg；主页右下角复选框只负责显示与转发。默认关闭。
+
+**表现层不自作主张**：StoryView.skip() 只发 skip_requested，不再自己关面板/清忙；新增 dismiss_dialogue() 由 host 在确认语义后调用。
+理由同上一条复盘：按钮只发意图，语义归宿主，否则宿主无法区分"在对话里"还是"在战斗里"。
+
+**守卫（先红后绿，旧代码 7 项红）**：
+- test_story_skip_dialogue 11 项：剧情中 SKIP 不换章节 / 关面板 / 推进步骤 / 对话段结束 / 非剧情未勾选拒绝并留痕 / 勾选后跳章；
+- test_home_dev_mode 9 项：右下角复选框存在、勾选落盘、重开主页读回、取消勾选；
+- test_story_view 改为新契约（SKIP 只发请求；dismiss_dialogue 才关面板）。

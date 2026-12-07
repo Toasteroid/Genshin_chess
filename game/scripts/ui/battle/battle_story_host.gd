@@ -7,6 +7,8 @@ extends RefCounted
 ## 依赖方向：ui/battle（本类）→ systems/script（接口/逻辑）+ core（只读）——方向不变，没有新增反向边。
 ## 本类不改战斗状态，除了 session.set_victory_enabled（胜负开关，所有者是 BattleSession，通过公开 setter）。
 
+const DevModeClass = preload("res://scripts/core/dev_mode.gd")
+
 var view: StoryView = null
 var runner: StoryRunner = null
 var adapter: StoryWorldAdapter = null
@@ -121,8 +123,21 @@ func blocks_input() -> bool:
 	return view != null and view.is_busy()
 
 
+## SKIP 的唯一分流点（表现层只发请求，规则在这里）：
+##   剧情对话中   → 跳过「当前连续对话段」（不受开发者模式限制）
+##   非剧情中     → 跳到下一个章节节点（**必须**勾选开发者模式，默认关闭防误跳关）
 func skip() -> void:
 	if runner == null:
+		return
+	if view != null and view.is_busy():
+		var skipped: int = runner.skip_dialogue_run()
+		view.dismiss_dialogue()
+		if skipped > 0:
+			_say("[SKIP] 跳过 %d 句连续对白" % skipped)
+		return
+	if not DevModeClass.is_enabled():
+		Reject.warn("SKIP", "非剧情跳过需要开发者模式", "主页右下角勾选「开发者模式」")
+		_say("非剧情跳过需要开发者模式（主页右下角勾选）")
 		return
 	runner.skip_chapter()
 

@@ -825,3 +825,12 @@
 - 「继续游戏」恢复为**打开存档页面**：删除 latest_continue / latest_slot / resume_latest（不留死代码）。
 - 测试改成真实入口：对话中按真实 ESC（台词不变 + 菜单开）；点继续游戏进 saves.tscn 且不带 BattleRequest。
 - 先红后绿：旧代码上分别 3 项 / 1 项红（继续游戏进了 battle.tscn；ESC 把台词跳掉）。
+
+
+## 2026-12-06（第二十六轮）SKIP：连续对话段 + 开发者模式
+
+- 剧情对话中 SKIP = 只跳过当前连续对话段（对白 + 换背景/镜头/音效不断开），不再跳整个章节。
+- 非剧情中 SKIP = 跳到下一章节节点，但必须先在主页右下角勾选「开发者模式」（DevMode，user://developer.cfg 持久化）。
+- 未勾选时非剧情 SKIP 明确拒绝：控制台 Reject + HUD 文案，不静默。
+- StoryView.skip() 改为只发请求（dismiss_dialogue 由 host 调用），避免表现层抢先清状态导致宿主无法判断场合。
+- 守卫：新增 test_story_skip_dialogue（11）与 test_home_dev_mode（9）；test_story_view 按新契约更新（20）。先红后绿：旧代码 7 项红。

@@ -49,13 +49,20 @@ func _run() -> void:
 	view.show_background("")
 	_check("清掉剧情背景", not view.has_background())
 
-	# SKIP
+	# SKIP（新契约 2026-12-06）：表现层只发请求，**不自己**清忙/关面板 ——
+	# 由 host 判定语义（剧情中=跳连续对话段；非剧情=跳章节且需开发者模式）。
 	var skipped: Array = []
 	view.skip_requested.connect(func() -> void: skipped.append(true))
 	view.show_line("阿廖莎", "……")
 	view.skip()
-	_check("SKIP 后不忙并发信号", not view.is_busy() and skipped.size() == 1)
-	_check("SKIP 后隐藏对话框", not view.is_busy())
+	_check("SKIP 发出请求（%d 次）" % skipped.size(), skipped.size() == 1)
+	_check("SKIP 后仍忙（状态由 host 决定，表现层不自作主张）", view.is_busy())
+	_check("SKIP 后对话框还在（同上）", view.is_busy())
+
+	# host 确认后才真正丢掉这句
+	view.dismiss_dialogue()
+	_check("dismiss_dialogue 后不忙", not view.is_busy())
+	_check("dismiss_dialogue 后对话框隐藏", not view.is_busy())
 
 	# 非忙碌时点击不推进（避免空点把后续台词吞掉）
 	var before: int = advanced.size()

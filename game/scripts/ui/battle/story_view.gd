@@ -428,11 +428,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			advance()
 
 
-## 跳过当前这句/这一段（SKIP 按钮、Esc、测试都走这里）
+## SKIP 按钮：只把请求发给 host。
+## 由 host 判定语义：剧情中 = 跳过「当前连续对话段」；非剧情中 = 跳到下一章节节点（需开发者模式）。
+## 不在这里先关面板/清忙 —— 否则 host 无法区分"在对话里"和"在战斗里"。
 func skip() -> void:
+	skip_requested.emit()
+
+
+## host 确认后调用：丢掉当前这一句的表现（关面板 + 解除忙），不动剧本进度。
+func dismiss_dialogue() -> void:
 	_hide_chat()
 	_set_busy(false)
-	skip_requested.emit()
 
 
 func _hide_chat() -> void:
