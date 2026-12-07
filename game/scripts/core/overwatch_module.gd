@@ -143,11 +143,6 @@ class OverwatchAttackAction extends BattleAction:
 			# 以前硬编码 true，等于给每个移动者凭空造一个探身格（R-47 只适用于监视者本人）：
 			# 目标躲在自己掩体后也会被判成「探出身来」，从而被隔墙打中。
 			# 监视者自己的探身由 CombatPeek.resolve_positions 的攻击方一侧负责（R-46）。
-			# 触发先广播出去：表现层要据此画「谁在打谁」的准星/虚线（否则监视看起来像「什么都没发生」）
-			if module.events != null:
-				module.events.append(BattleEvent.make(
-					BattleEvent.Kind.OVERWATCH_TRIGGERED,
-					module.shooter.unit_id, mover.unit_id, 0.0, "overwatch"))
 			result = CombatFireServiceClass.resolve_unit(
 				module.shooter,
 				mover,
@@ -169,6 +164,9 @@ class OverwatchAttackAction extends BattleAction:
 			if not result.rejected_reason.is_empty():
 				# 门禁放行、结算却拒绝 = 门禁与结算不一致（A-37）。这时候**不能**把监视吃掉：
 				# 那会让「监视没了却没开火」变成一个查不出来的黑箱。
+				# 也**不能**广播 OVERWATCH_TRIGGERED：这一枪根本没打出去，表现层会照播
+				# 「准星 → 瞄准线 → 子弹」，玩家看到一枚没有伤害的子弹（2026-12-07 实测：
+				# 插入点之后目标被另一个监视者打倒 → target_invalid，仍然飞了一枚弹道）。
 				push_warning("[监视] u%d -> u%d 结算被拒：%s（监视保留）" % [
 					module.shooter.unit_id, mover.unit_id, result.rejected_reason])
 				if module.events != null:
@@ -178,6 +176,12 @@ class OverwatchAttackAction extends BattleAction:
 				module.results.append(result)
 				complete()
 				return null
+			# 只有**真的打出去了**才广播触发：表现层的「谁在打谁」只能描述已经提交的行动。
+			# 顺序仍是 TRIGGERED → 逐发 SHOT_RESOLVED（准星/弹道先播，飘字随后）。
+			if module.events != null:
+				module.events.append(BattleEvent.make(
+					BattleEvent.Kind.OVERWATCH_TRIGGERED,
+					module.shooter.unit_id, mover.unit_id, 0.0, "overwatch"))
 			# T-106：逐发事件（监视路径也要逐发跳字）
 			VolleyEvents.emit(result, module.shooter, mover, module.events)
 			# 监视是一次性资源：**真的打出这一枪之后**才结束（R-32）

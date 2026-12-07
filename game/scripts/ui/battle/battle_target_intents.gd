@@ -295,6 +295,10 @@ func present_target_shot(cell: Vector2i, secondary: bool = false,
 
 
 func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+	# 靶场开火同样是「一条演出 + 一次提交」：门禁与 3v3 开火共用同一份状态，
+	# 否则演出期间再点敌人/靶子会再造一条弹道（用户 2026-12-07 报「先后两枚子弹」）。
+	if not host.begin_fire_presentation("靶场射击"):
+		return
 	disarm()
 	var events: Array = session.event_sink() if session != null else []
 	# **先合法校验，再播动画**：被全掩体/超程/无弹药/无 LoS 挡住时
@@ -310,6 +314,7 @@ func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 		hud.set_hud(msg)
 		hud.show_toast(msg)
 		host._clear_selection()
+		host.end_fire_presentation()
 		return
 	# 合法才转向、出示准星/弹道
 	if host.unit_views != null and session != null:
@@ -326,3 +331,5 @@ func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 		"on_shot_fired": on_shot_fired,
 		"secondary": secondary,
 	}, cell, plan_result)
+	# 兜底：正常路径上门禁已在 presenter 的提交点释放（end 幂等）
+	host.end_fire_presentation()

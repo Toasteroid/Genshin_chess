@@ -60,6 +60,15 @@ signal battle_flow_started
 ## 演出输入锁（用户口径 2026-12-05）：演出期间玩家只能看着，不能操作。
 ## 只挡「玩家的操作入口」；AI/剧本自己推进不受影响。
 var input_locked: bool = false
+
+## 一次「我方开火」从开始演出到行动提交完成，只允许一个（用户 2026-12-07 报「先后两枚子弹」）。
+## 所有者：本场景（唯一写入点 begin_fire_presentation / end_fire_presentation）。
+## 为什么不复用 input_locked：那是**剧本演出**的锁，所有者是 StoryActionPort；
+## 开火演出是另一段生命周期，共用一份状态会出现「谁该解锁」的两份真相（AGENTS 14.1）。
+## 手写 latch 必须能自愈：超过 FIRE_PRESENTATION_TIMEOUT_MS 仍未配对就强制复位（AGENTS 9.4）。
+const FIRE_PRESENTATION_TIMEOUT_MS: int = 8000
+var _fire_in_flight: bool = false
+var _fire_started_ms: int = 0
 ## 正在跑的演出（章节重试/跳过时要取消它，并把输入锁与撤退区域收回来）
 
 var terrain: TileMapLayer = null
@@ -836,6 +845,33 @@ func set_running_cinematic(runner: CinematicRunner) -> void:
 func running_cinematic() -> CinematicRunner:
 	return _ensure_cinematic().running
 
+# ---------------------------------------------------------------- 开火演出门禁
+
+## 开火演出开始。返回 false = 已经有一枪在演出（调用方必须**明确拒绝**，不许静默 return）。
+## 只有真的一次开火才允许占用：每一条弹道都必须落在某个 begin/end 配对里。
+func begin_fire_presentation(scope: String) -> bool:
+	if _fire_in_flight:
+		Reject.warn("开火演出", "上一枪还在演出中，%s没有生效" % scope,
+			"已演出 %d ms" % (Time.get_ticks_msec() - _fire_started_ms))
+		if hud != null:
+			hud.set_hud("上一枪还在演出中：等子弹打完再操作")
+		return false
+	_fire_in_flight = true
+	_fire_started_ms = Time.get_ticks_msec()
+	return true
+
+
+## 开火演出结束（行动已提交/已拒绝）。必须与 begin 配对。
+func end_fire_presentation() -> void:
+	_fire_in_flight = false
+	_fire_started_ms = 0
+
+
+## 是否正处在一次我方开火演出里（输入层据此拒绝新的玩家意图）。
+func is_fire_in_flight() -> bool:
+	return _fire_in_flight
+
+
 
 ## 演出开关：上锁时清掉选中/范围、收起技能栏，并给出可见提示（禁止静默失败）。
 func set_input_locked(value: bool) -> void:
@@ -1201,6 +1237,15 @@ func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = V
 
 
 func _process(delta: float) -> void:
+	# 开火演出 latch 的看门狗（AGENTS 9.4）：任何异常让 end 没跑到，都不许永久锁输入。
+	# 只在**推进循环已经停下**时才判定为泄漏 —— 正常路径里门禁会一直持有到
+	# 推进循环返回（敌方回合的演出可能长达十几秒），那不是泄漏。
+	if _fire_in_flight and (driver == null or not driver.is_running()) \
+			and Time.get_ticks_msec() - _fire_started_ms > FIRE_PRESENTATION_TIMEOUT_MS:
+		push_error("BattleScene: 开火演出超过 %d ms 没有收尾，强制复位" % FIRE_PRESENTATION_TIMEOUT_MS)
+		if hud != null:
+			hud.set_hud("开火演出超时，已恢复操作")
+		end_fire_presentation()
 	if session != null:
 		# 任何死法都要留尸（战死 / 强杀 force_death / 剧本处决）：
 		# 事件驱动的同步会漏掉「不经过事件」的死法，这里每帧幂等收口（内部按 unit_id 去重）

@@ -77,6 +77,26 @@ func _locked(scope: String) -> bool:
 	return true
 
 
+## 开火演出门禁：准星 → 瞄准线 → 停留 → 子弹 → 结算 是**一次开火的完整生命周期**。
+## 这期间再点/再按键，会再造一条弹道、或把过期意图排进行动栈
+## （用户 2026-12-07 报「先后两枚子弹、伤害不变」）。鼠标移动不拦（只影响高亮）。
+## 被拦下的按键/点击必须留痕（AGENTS §11）。
+func _blocked_by_fire_presentation(event: InputEvent) -> bool:
+	if host == null or not host.is_fire_in_flight():
+		return false
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		Reject.warn("开火演出", "上一枪还在演出中，这次点击没有生效", "")
+		if hud != null:
+			hud.set_hud("上一枪还在演出中：等子弹打完再操作")
+	elif event is InputEventKey and (event as InputEventKey).pressed \
+			and not (event as InputEventKey).echo:
+		Reject.warn("开火演出", "上一枪还在演出中，这次按键没有生效",
+			str((event as InputEventKey).keycode))
+		if hud != null:
+			hud.set_hud("上一枪还在演出中：等子弹打完再操作")
+	return true
+
+
 ## 技能 effect 注册表：新机制只加一行登记 + 一个处理函数（AGENTS §13.6）。
 func _build_skill_effect_handlers() -> void:
 	skill_effect_handlers = {
@@ -148,6 +168,8 @@ func on_input(event: InputEvent, camera: Camera2D) -> void:
 			Reject.warn("按键", "演出中不能操作", str((event as InputEventKey).keycode))
 		elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 			Reject.warn("点击", "演出中不能操作", "button=%d" % (event as InputEventMouseButton).button_index)
+		return
+	if _blocked_by_fire_presentation(event):
 		return
 	if session == null:
 		return
@@ -227,6 +249,12 @@ func _reject_battle_over() -> void:
 ## secondary=true（Shift+点击）= 用副武器开火（1 AP，不结束回合）
 func on_click(cell: Vector2i, secondary: bool = false) -> void:
 	if _locked("点击"):
+		return
+	# 直接调用（测试/程序入口）也要过开火演出门禁：与鼠标点击是同一条语义。
+	if host != null and host.is_fire_in_flight():
+		Reject.warn("开火演出", "上一枪还在演出中，这次点击没有生效", str(cell))
+		if hud != null:
+			hud.set_hud("上一枪还在演出中：等子弹打完再操作")
 		return
 	if session == null or session.is_over():
 		# 战斗已结束：不再接受选中/移动/开火，但必须留痕（AGENTS §11）
@@ -456,6 +484,13 @@ func request_end_turn() -> void:
 
 func on_skill_pressed(id: StringName) -> void:
 	if _locked("技能"):
+		return
+	# 开火演出期间技能栏按钮（含结束回合/换弹）同样不生效：否则会把过期行动排进队列。
+	# 技能栏在演出期间是可见的，所以这条不能只写在鼠标/键盘入口上。
+	if host != null and host.is_fire_in_flight():
+		Reject.warn("开火演出", "上一枪还在演出中，技能按钮没有生效", str(id))
+		if hud != null:
+			hud.set_hud("上一枪还在演出中：等子弹打完再操作")
 		return
 	if session == null or session.is_over():
 		Reject.warn("技能:%s" % str(id), "战斗已结束或会话不存在", "is_over=%s" % str(session != null and session.is_over()))
@@ -744,6 +779,11 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 			str(actor.unit_id) if actor != null else "-", selection.selected_unit_id])
 		host._clear_selection()
 		return
+	# 一次开火 = 一条演出 + 一次提交：门禁从这里开始，到结算完成才释放。
+	# 中途每一条早退分支都必须 end（begin/end 配对，否则输入会被永久挡住）。
+	if not host.begin_fire_presentation("开火"):
+		host._clear_selection()
+		return
 	# **连击那一枪是 0 AP**：预览必须按 free_action 算，否则 AP 0 时会被判「AP 不足」，
 	# 连击就永远发不出去（用户 2026-11-24 报：AP 0 有连击，点主武器开火提示 AP 不足）。
 	target_intents.disarm()
@@ -762,6 +802,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		hud.show_toast(reason)
 		print("[Innertest] 开火被拒：%s" % preview.reject_reason)
 		host._clear_selection()
+		host.end_fire_presentation()
 		return
 	# 我方开火前的表现（准星 + 开火线条），必须在提交行动之前播完
 	await host._present_player_shot(enemy, preview)
@@ -778,6 +819,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	if attack == null:
 		Reject.warn("攻击", "行动构造失败（AttackCommit 返回 null）")
 		host._clear_selection()
+		host.end_fire_presentation()
 		return
 	var hp_before: int = enemy.get_hp()
 	player_source.push_action(attack)
@@ -786,6 +828,9 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	if on_shot_fired.is_valid():
 		on_shot_fired.call(actor.unit_id, used_slot)
 	await host._advance_until_player_turn()
+	# 兜底：正常路径上门禁已在 presenter 的**提交点**释放（所以敌方回合不会锁输入）；
+	# 这里覆盖「战斗结束 / 提交被丢弃」的提前返回分支（end 幂等）。
+	host.end_fire_presentation()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
 	hud.refresh_top_bar(session.current_unit(), used_slot)

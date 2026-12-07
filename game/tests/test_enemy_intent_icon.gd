@@ -2,8 +2,8 @@ extends SceneTree
 ## 敌人意图图标（用户 2026-12-06 极简口径）契约：
 ##   · 只有四个图标：move / shoot / wait / other，穷举全部决策；
 ##   · 只显示**下一手**；
-##   · 大回合开始算一次，玩家回合内不变；它自己行动时按「下一手」更新；回合结束清空；
-##   · 本大回合不会行动的敌人（波次刷出来、排到下一轮）不画图标（不许谎报「待机」）；
+##   · 大回合开始算一次，玩家回合内不变；它自己行动时按「下一手」更新；回合结束 / 死亡 / **离场**清空；
+##   · 本大回合不在行动轴上的敌人（波次刷出来、排到下一轮）按「下一轮首次行动」**预判**（不是不画）；
 ##   · 画在 HP 条外侧左端，边长 = 血条高 × 1.2；
 ##   · 图标 == 执行器在同一状态下会做的那一手（同源输入）。
 
@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_enemy_phase()
 	_test_icons_after_round_start()
 	await _test_lifecycle()
+	await _test_retreat_clears_icon()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	_scene.queue_free()
@@ -224,6 +225,25 @@ func _test_lifecycle() -> void:
 		_check("行动完（AP=0）的敌人不会被补回图标（%s）" % str(_scene.enemy_intent_icon_of(spent_uid)),
 			_scene.enemy_intent_icon_of(spent_uid) == &"")
 		spent_unit.set_ap(saved)
+
+
+# ---------------------------------------------------------------- ⑦ 离场清空
+## 契约（ARCHITECTURE §7.2 / 用户 2026-12-06 口径）：死亡**或离场**都要清空意图图标。
+## 旧实现只删视图、不清 icons 字典 —— 而 `ensure_missing()` 只补「缺的」，
+## 于是已离场单位的图标会永远留在字典里，`enemy_intent_icon_of()` 谎报它还打算做什么。
+func _test_retreat_clears_icon() -> void:
+	var uid: int = _first_enemy_with_ap()
+	_check("拿到一个有 AP 的敌人用于离场测试（u%d）" % uid, uid >= 0)
+	if uid < 0:
+		return
+	_scene._update_enemy_intent_icon(uid)
+	_check("离场前它有图标（%s）" % str(_scene.enemy_intent_icon_of(uid)),
+		_scene.enemy_intent_icon_of(uid) != &"")
+	_scene.session.event_sink().append(
+		BattleEvent.make(BattleEvent.Kind.UNIT_RETREATED, uid))
+	await _scene._play_events()
+	_check("离场后意图图标清空（%s）" % str(_scene.enemy_intent_icon_of(uid)),
+		_scene.enemy_intent_icon_of(uid) == &"")
 
 
 func _first_enemy_with_ap() -> int:

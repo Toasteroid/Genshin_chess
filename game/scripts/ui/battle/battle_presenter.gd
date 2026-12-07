@@ -96,6 +96,10 @@ func _advance_impl() -> void:
 			# 否则意图只会躺在 PlayerActionSource 里，单位永远不动（UI-04b 的 bug 就出在这）。
 			if player_source.has_pending_action() or player_source.end_requested_for(actor.unit_id):
 				var submitted: bool = player_source.submit_next(session, scenario, host.pathfinder)
+				# 玩家的一次开火到这里就「演出 + 提交」完毕：门禁**在此释放**。
+				# 不能等到 `_advance_until_player_turn()` 返回（那要等整个敌方回合）——
+				# 否则敌方回合里玩家连点单位查看都会被当成「上一枪还在演出中」。
+				host.end_fire_presentation()
 				host._clear_selection()
 				if not submitted:
 					session.end_turn()
@@ -208,6 +212,11 @@ func play_events() -> void:
 					host._update_enemy_intent_icon(event.unit_id)
 			BattleEvent.Kind.UNIT_EVACUATED, BattleEvent.Kind.UNIT_RETREATED, \
 			BattleEvent.Kind.FORCED_RETREAT:
+				# 契约：死亡**或离场**都要清空意图图标（用户在 2026-12-06 口径里点名「离场」）。
+				# 只把视图删掉是不够的：icons 字典还留着它，而 `ensure_missing` 只补「缺的」，
+				# 这份陈旧图标永远不会被清掉，`enemy_intent_icon_of()` 会谎报一个已离场的单位。
+				# 先清图标再删视图（视图还活着时才能把图标收干净）。
+				host._clear_enemy_intent_icon(event.unit_id)
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
 				host._remove_gone_unit(event.unit_id)
 				host._refresh_view(event.unit_id)

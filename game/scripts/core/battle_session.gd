@@ -44,6 +44,9 @@ var _over_text: String = ""
 ## 尚未刷出的敌人数（波次系统上报）。>0 时不算胜利，见 _check_battle_over()
 var pending_spawns: int = 0
 var _modules: Array = []
+## 反应源登记键（`u<unit_id>|<reaction definition id>`）：保证同一单位同一条反应只有一个模块。
+## 与 `_modules` 同属本会话所有；写入只经过 register_reaction。
+var _reaction_keys: Dictionary = {}
 ## 尸体场（战斗状态）：单位死亡原地留尸；撤场不留
 var corpses: CorpseField = CorpseField.new()
 var _corpse_ids: Dictionary = {}
@@ -73,6 +76,7 @@ func setup(
 	_phase = Phase.NEED_TURN_START
 	_events.clear()
 	_modules.clear()
+	_reaction_keys.clear()
 	_over = false
 	_over_text = ""
 
@@ -205,11 +209,50 @@ func wait_current() -> bool:
 
 
 ## 把反应模块挂到行动栈上（监视等）。
+## **所有权**：本会话是「有哪些反应源」的唯一所有者。
+## 同一 (单位, 反应 id) 只允许一个模块：重复开启 = **替换**旧模块（先从导演注销），绝不叠加。
+## 叠加的后果是结构性的：一个 MOVE_TILE 插入点会 poll 出两个同源行动 → 两次齐射 / 两条弹道
+## （2026-12-07 用户报「监视先后飞两枚子弹」，探针实测同一单位两个 overwatch 模块、双倍伤害）。
 func register_reaction(module: InterruptSource) -> void:
 	if module == null:
 		return
+	var key: String = _reaction_key(module)
+	if key.is_empty():
+		# 无法归类的反应源不能进栈：它既去不了重，也说不清属于谁（§11 不许静默）
+		push_error("BattleSession: 反应模块缺少 (归属单位 / 模块 id)，拒绝登记：%s" % str(module))
+		return
+	var previous: InterruptSource = _reaction_keys.get(key, null)
+	if previous == module:
+		return                      # 幂等：同一实例重复登记不产生第二份
+	if previous != null:
+		_modules.erase(previous)
+		if director != null:
+			director.unregister_source(previous)
+	_reaction_keys[key] = module
 	_modules.append(module)
-	director.register_source(module)
+	if director != null:
+		director.register_source(module)
+
+
+## 反应源的登记键：同一单位 + **同一条反应定义** = 同一条反应源（换武器/重新开启都算替换）。
+## 用定义 id（data/reactions/<id>.json）而不是模块种类：同一模块种类将来可以有多个变体
+##（例如两种不同条件的监视），它们必须各自保留，不能互相顶掉。代码直构的模块没有定义 id，退回模块 id。
+func _reaction_key(module: InterruptSource) -> String:
+	var reaction: ReactionModule = module as ReactionModule
+	if reaction == null:
+		return ""
+	var owner: UnitState = reaction.owner_unit()
+	var id: String = String(reaction.definition_id) if not reaction.definition_id.is_empty() \
+		else reaction.module_id()
+	if owner == null or id.is_empty():
+		return ""
+	return "u%d|%s" % [owner.unit_id, id]
+
+
+## 只读查询（装配校验 / 测试 / 诊断）：当前登记的反应模块。
+## 写入口只有 register_reaction —— 其它任何脚本不得直接改这份列表。
+func reaction_modules() -> Array:
+	return _modules.duplicate()
 
 
 ## 一次受伤事件后的士气广播（目击者 -1）。
