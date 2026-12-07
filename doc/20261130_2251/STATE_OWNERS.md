@@ -14,7 +14,8 @@
 | 开火交互（点两次才开火） | BattleTargetIntents.interact_target / on_click | 敌人(TARGET_ENEMY/CONFIRM) 与 靶子(INTERACT) **共用同一段两段式**；armed 只决定武器，不决定点几次 | test_skill_aim_toggle / test_skill_aim_target / test_story_tutorial_flow |
 | 开火瞄准态（armed + locked） | BattleTargetIntents | arm_fire / lock / disarm（唯一入口） | armed 非空 ⇔ 绿框 + 绿三角；locked 决定「点敌人 = 锁定还是开火」；arm 重置 locked，disarm 同时清两者；换人/移动/开火/输入锁/战斗结束必须 disarm | test_skill_aim_toggle / test_weapon_range_hover / test_ui_battle_scene_flow |
 | 章作用域（volume_scope） | BattleScene（持有）/ VolumeScope（判定） | 开战前 `_check_volume_scope` 建立；`scenario.volume_scope` 只读 | 一个战斗只允许「本卷 + shared」；越界 = 拒绝开战 + HUD + Reject，绝不跳过单位 | test_volume_scope / test_ui_battle_scene_flow |
-| 开发者模式 | DevMode（静态） | set_enabled / is_enabled | 默认关闭；只有它为真才允许「非剧情 SKIP 跳章节」 | test_home_dev_mode / test_story_skip_dialogue |
+| 开发者模式 | DevMode（静态） | set_enabled / reload / is_enabled | 路径用进程级 env（GENSHIN_DEV_CFG），写盘后读回校验；开/关都必须重开游戏后不变 | test_home_dev_mode |
+| SKIP 按钮可见性 | StoryView.refresh_skip_visibility | show_line / _set_busy / dismiss_dialogue | 剧情中（有蓝色对话框）恒显；非剧情仅开发者模式可见（否则点不到） | test_story_skip_dialogue |
 | SKIP 语义 | BattleStoryHost.skip()（唯一分流） | StoryView 只发 skip_requested | 剧情中=跳连续对话段（不换章节）；非剧情=跳章节且需开发者模式；拒绝必须留痕 | test_story_skip_dialogue / test_story_view |
 | 点击语义 | ClickRouter（纯函数，只读） | 无（只返回 Result） | 可达空格 = MOVE_TO（UNIT/ATTACK_TARGET 都算） | test_ui_battle_click_router |
 | 演出落点 | CinematicRunner._target_cell_of | 只读 pathfinder/grid | 落点必须**可达**（含门感知）；找不到要放宽而不是放弃 | test_ui_cinematic_runner |

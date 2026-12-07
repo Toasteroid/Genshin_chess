@@ -834,3 +834,10 @@
 - 未勾选时非剧情 SKIP 明确拒绝：控制台 Reject + HUD 文案，不静默。
 - StoryView.skip() 改为只发请求（dismiss_dialogue 由 host 调用），避免表现层抢先清状态导致宿主无法判断场合。
 - 守卫：新增 test_story_skip_dialogue（11）与 test_home_dev_mode（9）；test_story_view 按新契约更新（20）。先红后绿：旧代码 7 项红。
+
+
+## 2026-12-06（第二十七轮）开发者模式：落盘修复 + 非剧情隐藏 SKIP
+
+- 找到"开关不落盘"的真因：DevMode 用静态 var 存路径，不同 preload 实例各持一份 → 写 A 读 B。改为进程级环境变量 GENSHIN_DEV_CFG，set_enabled 写后读回校验，主页进入先 reload。
+- 非剧情（无蓝色对话框）+ 未勾选开发者模式：SKIP 按钮直接隐藏（visible=false），点不到；剧情中恒显。
+- 守卫：test_home_dev_mode 9→15；test_story_skip_dialogue 11→14；红证各 1 项。

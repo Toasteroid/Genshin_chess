@@ -33,6 +33,7 @@ func _ready() -> void:
 func _setup_dev_mode() -> void:
 	if _dev_mode_check == null:
 		return
+	DevModeClass.reload()   # 以磁盘为准：进程内旧缓存不许盖住文件
 	_dev_mode_check.button_pressed = DevModeClass.is_enabled()
 	if not _dev_mode_check.toggled.is_connected(_on_dev_mode_toggled):
 		_dev_mode_check.toggled.connect(_on_dev_mode_toggled)

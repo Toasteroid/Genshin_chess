@@ -1423,3 +1423,29 @@ CG 段（纯 `set_background + say/narrate`）保持静音。
 - test_story_skip_dialogue 11 项：剧情中 SKIP 不换章节 / 关面板 / 推进步骤 / 对话段结束 / 非剧情未勾选拒绝并留痕 / 勾选后跳章；
 - test_home_dev_mode 9 项：右下角复选框存在、勾选落盘、重开主页读回、取消勾选；
 - test_story_view 改为新契约（SKIP 只发请求；dismiss_dialogue 才关面板）。
+
+
+## 七十七、2026-12-06 开发者模式：开关落盘 + 非剧情隐藏 SKIP
+
+用户口径（原话）：
+1. 「开发者模式的关闭落盘保存，关闭/打开情况重开游戏后不变。」
+2. 「非开发者模式下，非剧情（剧情指的是屏幕下方出现蓝色的对话框…只要没有对话框中，而是技能栏，都不算剧情）模式下，直接隐藏 SKIP 按钮，点都不给点。」
+
+**① 开关落盘的真正 bug（查出来了）**：`DevMode` 原来用 **静态 var** 存配置路径。
+Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进了 A 文件、读的是 B 文件"：
+`set_enabled` 用某一实例的路径写盘，`is_enabled/reload` 用另一实例的路径读盘 → **写了但读不到，表现为"关闭不落盘、重启后状态不变"**。
+修法：
+- 路径改为 `OS.get_environment("GENSHIN_DEV_CFG")`（**进程级**，所有引用看到同一份；留空 = `user://developer.cfg`）；
+- `set_enabled` 改为「先写盘 → `reload()` 读回校验 → 不一致就 push_error」，不再出现"假保存"；
+- 新增 `reload()`，主页每次进入都以磁盘为准（`home_page._setup_dev_mode` 先 reload 再设复选框）。
+
+证据：三进程探针 A→B→C：A 写 true、B 读到 true 再写 false、C 读到 false；测试内的「重开」用 `reload()` + 新建主页实例双重验证。
+
+**② 非剧情隐藏 SKIP**：`StoryView.refresh_skip_visibility()` 统一定义可见性——
+`剧情中`（`_busy and _chat.visible`，即下方有蓝色对话框）恒显；`非剧情`（只剩技能栏/棋盘）只有 `DevMode.is_enabled()` 为真才显示，否则 `visible=false`，**点不到**。
+`show_line` 置显、`dismiss_dialogue/_set_busy` 重新判定；host 侧的开发者模式门禁保留为第二道防线。
+
+**守卫（先红后绿）**
+- `test_home_dev_mode` 15 项：开/关都落盘、`reload()` 后一致、重开主页显示与磁盘一致；
+- `test_story_skip_dialogue` 14 项：剧情中 SKIP 可见（dev off）→ 跳完对话后**隐藏** → 开 dev 后重新可见；
+- 红证：把可见性临时改回"永远显示" → 1 项红（非剧情 SKIP 未隐藏）；改回 → 全绿。

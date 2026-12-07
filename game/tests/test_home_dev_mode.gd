@@ -57,7 +57,29 @@ func _run() -> void:
 	check2.button_pressed = false
 	await _frames(2)
 	_check("取消勾选后 DevMode 为假", not DevModeClass.is_enabled())
+	_check("关闭也落盘（文件里 enabled=false）",
+		FileAccess.get_file_as_string(_path).contains("enabled=false"))
 	home2.queue_free()
+	await _frames(2)
+
+	# 模拟「重开游戏」：清掉进程内缓存，只从磁盘读（= 新进程的启动路径）
+	DevModeClass.reload()
+	_check("关闭状态在「重开」后仍是关闭（%s）" % str(DevModeClass.is_enabled()), not DevModeClass.is_enabled())
+	DevModeClass.set_enabled(true)
+	DevModeClass.reload()
+	_check("打开状态在「重开」后仍是打开（%s）" % str(DevModeClass.is_enabled()), DevModeClass.is_enabled())
+	var raw_true: String = FileAccess.get_file_as_string(_path)
+	_check("打开也落盘（文件=%s）" % raw_true.replace("\n", "|"), raw_true.contains("enabled=true"))
+	# 回到关闭并再验一次「重开」
+	DevModeClass.set_enabled(false)
+	DevModeClass.reload()
+	_check("再关闭后「重开」仍关闭", not DevModeClass.is_enabled())
+	var home3 = HomeScene.instantiate()
+	root.add_child(home3)
+	await _frames(3)
+	var check3: CheckBox = home3.get_node_or_null("DevModeCheck")
+	_check("重开主页复选框显示为未勾选（磁盘 false）", check3 != null and not check3.button_pressed)
+	home3.queue_free()
 	await _frames(2)
 
 	DevModeClass.reset_storage_for_tests()
