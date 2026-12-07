@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **195 套件 / 6,816 断言 ≈ 90s**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **198 套件 / 6,913 断言 ≈ 86s（含 ARCH_GUARD / COMMIT_GUARD）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -727,6 +727,8 @@ tools/run_all_tests.ps1                    # 全量
 | 演出落点 | CinematicRunner._target_cell_of | 落点必须**可达**；找不到要放宽而不是放弃 |
 | 选择模式 | SelectionState | 一次只锁一个目标；清空只走场景的 _clear_selection |
 | 暂停状态 | BattleSaveCoordinator | 任何跳场景前必须解除暂停 |
+| 开火演出门禁 | BattleScene._fire_in_flight | 一次开火 = 一条弹道 + 一次提交；在提交点释放，窗口内输入一律拒绝并留痕 |
+| 反应源登记 | BattleSession.register_reaction | 同一 (单位, 反应定义) 只有一个模块，重复开启 = 替换；一次触发 = 一次已提交的齐射 |
 
 ### 14.2 影响面必须写进提交（没有这段视为未完成）
 

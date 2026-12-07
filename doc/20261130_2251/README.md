@@ -9,26 +9,58 @@
 
 ## 二、可验证的数字
 
-- Godot 全量：**189 套件 / 6,631 断言 / 0 失败 / ~93s**（并行 8 路；含 20 局存档对拍套件）
-- 文档完整性：**24 项**（`game/tools/tests/test_doc_integrity.mjs`）
+- Godot 全量：**198 套件 / 6,913 断言 / 0 失败 / ~86s**（含 `ARCH_GUARD` 架构守卫 + `COMMIT_GUARD` 提交守则自测；并行 8 路；其中 20 局存档对拍约占一半）
+- 文档完整性：**25 项**（`game/tools/tests/test_doc_integrity.mjs`）
 - 存档：10 槽位 + **主页「继续游戏」页的搜索 / 改名 / 删除**；战斗自动存档每 180 帧（服务内 6 秒节流）；
   **20 局随机进度存档/读档逐项对拍 20/20 一致**（含倒地/尸体/技能 CD/行动轴）
 - 关卡：`fairy_village_01.json`（115×90，**8 个靶子**：教学二 4 + 纵列 4，3 波敌人，6 个剧本章节 + 尾声）
 - 技能：角色 5 名 + 敌方 3 种主动技能（精确瞄准 / 防御强化 / 纵火狂）
 - 图鉴：角色 2、NPC 8、敌人 4
 
-## 三、2026-12 这轮做完的（存档 / 意图 / UI）
+## 三、2026-12 这轮做完的（存档 / 意图 / UI / 章节隔离）
+
+- **四个边界缺陷补齐（2026-12-07，为 vol2「Betegale」开工前）**：
+  ① **资产归属三态** → 新增 `data/content/asset_ownership.json` + VolumeAudit **V10**（跨卷资产引用 / 多卷共用未声明 shared 都红）；
+  ② **运行期引用链** → `VolumeScope.check_content_chain`（单位→技能/主副武器/护甲·小道具/反应/AI→Hediff），越界仍拒绝开战；
+  ③ **剧本控制流 digest** → 新增 `story_digest.gd`，桩世界走完 StoryRunner，记录章节/动作/等待/SKIP 补跑并并入每关 digest；
+  ④ **内容族单一登记表** → `content_families.gd` 派生四张表 + V9 白名单 + 一致性守卫。
+  守卫：`test_volume_audit` 14→25 项、`test_volume_scope` 21→32 项、新套件 `test_story_digest` 12 项；
+  去掉引用链接线实测 5 红，旧 digest 基线缺 story 段直接被判红。
+- **章节隔离补齐（2026-12-07，用户问「做新章不动通用模块会不会把旧章改坏」）**：机制本来就有
+  （VolumeAudit / 内容指纹 / 战斗 digest / VolumeScope / L0–L3 门禁），但找到**四个能绕过去的洞**并堵上：
+  ① **资产字节不在指纹里**（改一张共享贴图旧章就变而无人知晓）→ 指纹覆盖本章引用到的资产 sha256，
+  实测 vol1 地图直接引用 **152 个资产**；② **全局共享数据不在指纹里**（`data/ui`、`data/codex`、
+  `skill_effects`、`ai/weights` 共 11 条）→ 改动现在让每一卷指纹同时变，内容族索引只进 `shared`；
+  ③ **equipments / reactions 两个内容族整族漏审计**（`armor/gear` 还被当成 weapons 查归属）→ 进 10 族清单、
+  补 `volume`、`_refs` 正确映射；④ **静态架构守卫不在门禁里** → `run_all_tests.ps1` 现在输出 `ARCH_GUARD=PASS|FAIL`。
+  另加**元守卫 V9**：`data/` 下出现未登记的内容族目录 → 门禁红。守卫 `test_volume_fingerprints` 9→20 项、
+  `test_volume_audit` 7→14 项；端到端红证：共享层写一行关卡字面量 → `ARCH_GUARD=FAIL`。
+- **监视唯一触发（2026-12-07，用户报障第二轮）**：OVERWATCH 会「两颗子弹先后飞出去」。
+  真因是公用的**反应管线**两处缺陷：① 每次按监视都新建并 append 一个模块、从不注销 →
+  同一单位两个监视模块在同一个 `MOVE_TILE` 各开一枪（实测双倍伤害）；② `OVERWATCH_TRIGGERED`
+  在结算之前广播 → 结算被拒时仍飞一枚没有伤害的子弹。
+  修法：`BattleSession.register_reaction` 按 `(单位, 反应定义)` 唯一登记、重复开启 = 替换；
+  触发事件改到 resolve 成功之后。守卫 `test_overwatch_single_trigger.gd`（26 项；旧代码 11 红），
+  golden 10 局对拍 61/61 不变。
+
+- **开火弹道门禁（2026-12-07，用户报障）**：我方开火有时先后飞**两枚子弹**、伤害不变。
+  真因是 1.6s 开火演出窗口内再点一次会再走一遍 `try_attack`：第二枚子弹飞出去，第二次行动已是过期意图。
+  新增 `BattleScene` 开火门禁（`begin/end_fire_presentation`，8s 看门狗），窗口内点击/按键/技能按钮一律拒绝并留痕；
+  守卫 `test_fire_presentation_gate.gd`（12 项，真实鼠标事件；旧代码实测 2 枚子弹）。
+- **意图离场清空（2026-12-07）**：撤退/被撤走/强制溃退以前只删视图、不清 `icons` 字典，
+  陈旧图标会被 `ensure_missing()` 永久保留；现在离场与死亡同一条清空（`test_enemy_intent_icon` 48 项）。
 
 - **敌人意图（简化版，第四轮）**：删掉整套意图线（蓝/黄/红），改成**血条左侧的一个图标**（move/shoot/wait/other），
   只表示「下一手」；完全透明底+边缘阴影；大回合开始算一次、玩家回合内不变、自己行动时依次更新、行动结束清空；
   本轮不在行动轴上的敌人按「下一轮首次行动」预判；公示与执行同源（`AiDriver.preview_inputs`）、
-  TURN_START 强制重算、剪断/红虚线跟着**小人**逐格走、多格走位不再往回弹；守卫 `test_intent_spec.gd`（21 项）。
+  TURN_START 强制重算、剪断/红虚线跟着**小人**逐格走、多格走位不再往回弹；
+  守卫 `test_enemy_intent_icon.gd`（48 项，含「离场也清空图标」）。
 - **HUD 浮层不再偷点击**：右侧 INFO 只挡「卡片实际覆盖」的地方，卡片下方的棋盘格可正常点击/悬停。
 - **存档管理**：搜索（名字/时间/章节）、按时间/按名排序、改名（不动保存时间）、删除；守卫 `test_saves_manage.gd`（24 项）。
 - **20 局随机进度对拍**：`test_save_random_parity.gd` 20/20 一致；顺带修掉「读档技能 CD 白减 1 轮」与计数类型漂移。
 
 - **存档系统**：`SaveService`（Autoload `Save`）为唯一持有者；`SaveData/SaveStore/CampaignProgress`
-  分工读写；自动存档、10 槽位、ESC「保存/读取存档」、主页「继续游戏」直连最近存档；
+  分工读写；自动存档、10 槽位、ESC「保存/读取存档」、主页「继续游戏」=**存档页**（2026-12-06 撤销了「直读最近一档」）；
   读档回填顺序修了三个真 bug（AP 被 begin_round 刷满 / 第一波被重刷 / 未落位单位站位非法）。
 - **战斗快照**：新增 `turn` 段（大回合/行动轴/等待标记），`TurnManager.to_snapshot/restore_snapshot`；
   尸体、倒地倒计时、波次登记全部随档还原。

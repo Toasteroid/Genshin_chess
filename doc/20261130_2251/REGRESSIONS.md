@@ -328,3 +328,80 @@
 - **守卫**：`test_ui_cinematic_runner` 39 → 41（放宽搜索仍能选到有路径的落点）、
   `test_ui_battle_scene_flow` 114 → 117（点走不到格子必须有 HUD 文案 + Reject 留痕）。
 - **教训**：「找不到」时**放宽**而不是**放弃**；放弃会把一个表现问题升级成演出语义错误。
+
+
+### R-「我方开火先后飞两枚子弹、伤害不变」（2026-12-07 用户报障）
+
+- **现象**（用户原话）：「我方单位开火的时候，有的时候会先后发射两枚子弹（只是特效），伤害结算完全不变。」
+- **复现**：真实场景 + pacing 开 + `player_shot_seconds=1.0`，第一次点敌人锁定、第二次点开火、
+  **在准星停留期间再点一次同一个敌人** → `BattleFx.child_entered_tree` 计数 `spawned_total = 2`，
+  目标 HP 不变、AP 只扣一次。`get_stack()` 显示两枚都来自
+  `shot_presentation.gd:143 present_player_shot`（两次 `try_attack`）。
+- **根因**：开火表现有 1.6s 的等待窗口，而窗口期间**没有任何输入门禁**（`_locked()` 只看剧本演出锁）。
+  第二次点击再走一遍 `try_attack`：先播一遍演出（第二枚弹道），等它跑到提交时第一枪已经结算、回合已推进，
+  于是第二次行动成了过期意图 —— 所以「只有多一枚子弹，伤害不变」。
+- **引入**：不是某一次提交引入的单点 bug；从 `present_player_shot` 有「开火前演出」那天起就存在
+  （`3ad00391` 拆开火时间轴后窗口变长、更容易点到）。以前没人测过「演出窗口内的输入」。
+- **修法**：`BattleScene` 开火门禁（`begin/end_fire_presentation`，唯一写入点 + 8s 看门狗），
+  `try_attack` / `try_target_shot` 配对持有，**在 presenter 的行动提交点释放**（窗口 = 演出 + 提交；
+  第一版写成「持有到整个敌方回合结束」→ 敌方回合里点单位查看被误拦，测试补了一条才钉住）；
+  窗口内 `on_input` / `on_click` / `on_skill_pressed` 一律 `Reject` + HUD 明确拒绝。
+  只动表现层，战斗逻辑零改动。
+- **守卫**：`test_fire_presentation_gate`（12 项，真实鼠标事件 + 真实 `_unhandled_input`）。
+  旧代码 4 红；把「提交点释放」去掉再 1 红；新代码绿。
+- **教训**：**有 await 窗口的玩家入口就是并发入口**。凡是「演出 → 提交」之间隔着等待的意图，
+  都必须有唯一的 in-flight 状态（AGENTS §9.4），否则第二次点击会造出第二份表现、第一份真相。
+
+
+### R-「监视一次触发飞两枚子弹 / 被拒也飞子弹」（2026-12-07 用户报障第二轮）
+
+- **现象**（用户原话）：「OVERWATCH（监视）仍然会出现两颗子弹隔着一段时间先后飞出去的情况
+  （我不确定是监视时候触发，还是MISS的时候触发）。」
+- **这不是表现层问题**：探针在真场景里抓到两个各自独立的根因，都会让「一枚子弹」变多。
+- **R1 反应源注册不唯一（双弹道 + 双倍伤害）**
+  - 复现：真场景 + 真实技能栏入口，跨两轮各按一次监视；`session.reaction_modules()` 出现
+    `overwatch(u2),overwatch(u2)`；导演 trace 里 `INSERT overwatch(u2->u11) @ MOVE_TILE` 两次；
+    2 条弹道；目标 hp 15→7。
+  - 根因：`OverwatchAction.step()` 每次按监视都 `registry.build()` 新模块 +
+    `session.register_reaction()`，而 `_modules` 只 append 从不注销；
+    `BattleDirector._open_insertion_point()` 对同一个插入点 poll 所有来源再一起压栈，
+    两个模块在 poll 那一刻都通过 `can_trigger`。
+  - 引入：从监视模块化（A-02 / T-103）起就存在；以前没人测过「同一个人开第二次监视」。
+- **R2 触发事件早于结算（一枚没有伤害的子弹）**
+  - 复现：poll 出监视行动后、执行前让目标倒下（模拟被另一个监视者打死）→ 结算 `target_invalid`，
+    但事件队列里仍有 `OVERWATCH_TRIGGERED`，表现层照播准星/瞄准线/子弹（实测 1 枚、0 伤害）。
+  - 根因：事件在 `resolve_unit()` 之前广播；「被拒也保留监视」的设计让下一次插入点还能再演一遍。
+- **修法（反应管线契约，不是监视专用补丁）**
+  1. `BattleSession` 统一按 `u<unit_id>|<reaction definition id>` 登记反应源，同键 = **替换**
+     （先从 `BattleDirector` 注销旧模块）、同实例幂等、缺归属/定义 id 直接拒绝并 `push_error`；
+  2. `OVERWATCH_TRIGGERED` 改到 resolve **成功之后**、逐发 `SHOT_RESOLVED` 之前广播；
+     被拒只留 warning + `ACTION_PERFORMED(rejected:...)`，监视保留、零弹道。
+- **守卫**：`test_overwatch_single_trigger`（26 项；旧代码 11 红）。golden 10 局对拍 61/61 不变。
+- **教训**：**「有哪些反应源」必须和「有哪些单位」一样有唯一所有者**。只 append 的登记表 +
+  「插入点 poll 所有来源」= 同一个能力可以被同一个单位注册 N 次、在同一个瞬间执行 N 次；
+  这类重复不是特效问题，伤害也会翻倍。另一个教训：**表现事件只能描述已提交的行动** ——
+  先广播、后校验，就会飞出一枚没有伤害的子弹。
+
+## 五、测试隔离（2026-12-07）
+
+- **裸 `SaveStore.new()` 在 headless 下会落到玩家真存档目录**：`HouseScene` 用裸 store 写通关 →
+  跑套件时写 `user://saves`。现在 `SaveStore` 在 headless 默认走 `user://saves_headless_<pid>`
+  （与 `SaveService` 同口径）。新增「直接 new store」的代码要意识到默认目录已经变了。
+- **`clear_all_for_tests()` 曾经什么都不删**：`"%s/%s" % [dir, name]` 里的 `dir` 是局部
+  `DirAccess` 对象（遮蔽了成员字符串），删除永远失败且不报错 → Windows 复用 PID 时残留档会让
+  「初始进度可读（空）」随机红。清理/删除类 helper 一律：**真路径 + 失败 push_warning**。
+- **「清了再断言」的测试必须验证 clear 真的生效**：否则会靠上一段留下的残留数据**假绿**
+  （尾声写通关的断言就这么假绿了很久，真实写入从未被验证）。现在的写法：先 clear → 断言目录空 →
+  再走真实入口 → 断言读回。
+
+## 六、章节隔离的四条新纪律（2026-12-07，边界①~④）
+
+- **改了 `assets/` 里被两章引用的图/音频，必须先在 `data/content/asset_ownership.json` 声明 shared**，
+  否则 V10 会报「多卷共用未声明 shared」。未声明的资产允许单卷使用，第二卷引用时才会要求声明。
+- **运行期解析范围比静态审计窄的任何地方都是坑**：`VolumeScope` 以前只核关卡第一层，
+  shared 单位挂私章技能在运行期看不出来。新增「跨内容引用」时，静态与运行时两层都要想一遍。
+- **改剧本不只是改数据**：`volume_digest` 的 `story` 段记录动作序列/等待条件/SKIP 补跑；
+  改台词、改等待类型、删一步都会让该段 digest 变。旧基线缺 story 段会被直接判红。
+- **加新内容族只改 `content_families.gd`**：四张表由它派生，一致性守卫会抓漂移；
+  顺手在 V9 白名单里补目录名（也在同一张表里）。
+

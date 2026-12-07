@@ -34,7 +34,7 @@ user://saves_headless/slot_*.json           headless（测试进程）专用，�
   "level_id": "fairy_village_01",
   "map_path": "res://data/maps/fairy_village_01.json",
   "seed": 7,
-  "party": [{ "config": "alyosha", "main_weapon": "standard_rifle", "cell": [4,4], … }],
+  "party": [{ "config": "alyosha", "main_weapon": "sniper_01", "cell": [4,4], … }],
   "progress": { "cleared": ["fairy_village_01"], "unlocked": ["fairy_village_02"] },
   "battle": { /* 见下，空对象 = 不在战斗中 */ },
   "updated_at": "2026-12-06T00:40:11"
@@ -67,7 +67,7 @@ user://saves_headless/slot_*.json           headless（测试进程）专用，�
 **读档**
 | 入口 | 行为 |
 |---|---|
-| 主页「继续游戏」 | 直接继续**最近一次**存档（`latest_slot()` 按 updated_at）；没有存档才进存档页 |
+| 主页「继续游戏」 | **打开存档页**（`saves.tscn`），由玩家自己挑档。2026-12-06 已撤销「直接读最近一档」的越权行为（DECISIONS 七十五）：`latest_slot()` / `resume_latest()` 已删除 |
 | 存档页（主页/ESC「读取存档」） | 列出真实槽位（关卡中文名 + 章节 + 时间），点一个继续 |
 | 关卡内「重试本章」 | 用当前章节快照从本章开头重来（与存档系统共用同一套回填） |
 
@@ -99,7 +99,7 @@ BattleScene._ready
 | `test_save_edge_states.gd`（17） | 倒地倒计时 / 对话中 / 敌方回合 / 已 spawn 章节不翻倍 |
 | `test_saves_page.gd`（11） | 存档页列出真实槽位、有快照去战场、无快照去选关 |
 | `test_pause_menu_save.gd`（13） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
-| `test_home_continue.gd`（10） | 主页快捷继续最近存档、无档回落存档页 |
+| `test_home_continue.gd`（10） | 「继续游戏」→ 存档页（不再直接读最近一档）；无档也进存档页 |
 
 真机验证（两次独立进程）：ROUND 3 / 第二波 / 倒地 / 敌方回合 / 对话中存档 → 关游戏 → 继续 →
 章节、回合、行动者、单位 HP·AP·站位、波次、尸体、倒地倒计时逐项一致。
@@ -167,5 +167,5 @@ BattleScene._ready
 | `test_save_edge_states.gd`（17） | 倒地倒计时 / 对话中 / 敌方回合 / 已 spawn 章节不翻倍 |
 | `test_saves_page.gd`（11） | 存档页列出真实槽位、有快照去战场、无快照去选关 |
 | `test_pause_menu_save.gd`（13） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
-| `test_home_continue.gd`（10） | 主页快捷继续最近存档、无档回落存档页 |
+| `test_home_continue.gd`（10） | 「继续游戏」→ 存档页（不再直接读最近一档）；无档也进存档页 |
 | `test_save_ui_restore.gd`（24） | 读档后头像/行动轴/技能栏/信息栏立即补齐、解除遗留暂停 |

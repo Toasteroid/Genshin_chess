@@ -2,6 +2,118 @@
 
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-07（四个边界缺陷补齐：资产归属 / 运行期引用链 / 剧本 digest / 单一内容族表）
+
+- **边界①：资产归属三态**。以前 `assets/` 完全在隔离面外：vol2 可以直接引用 vol1 私有立绘/BGM，
+  两章共用一张图也没人要求声明 shared。
+  新增 `data/content/asset_ownership.json`（目录前缀/通配符 → `shared` 或 `volN`）+ **VolumeAudit V10**：
+  跨卷资产引用报错、多卷共用未声明 shared 报错、规则非法报错。资产路径抽取下沉为
+  `VolumeAudit.collect_asset_paths`（指纹复用同一实现，避免两份口径）。
+  守卫：`test_volume_audit` 14→25 项。
+- **边界②：运行期引用链**。`VolumeScope` 以前只看关卡 JSON 的 unit/main_weapon：shared 单位挂了
+  vol2 私有技能/护甲/小道具/反应/Hediff，运行期完全看不出来。
+  新增 `VolumeScope.check_content_chain()`（单位→技能/主副武器/护甲·小道具/反应/AI profile→Hediff，去重），
+  `BattleScene` 接线，越界仍拒绝开战（HUD + Reject + 控制台）；加 `volume_owners_override` 供真实入口测试注入。
+  守卫：`test_volume_scope` 21→32 项；**去掉接线实测 5 红**。
+- **边界③：剧本控制流 digest**。战斗 digest 把 `script` 整段删掉，改台词/漏 spawn/等待条件写错/
+  SKIP 该补跑没补在自己门禁里看不见。
+  新增 `scripts/systems/script/story_digest.gd`：桩世界（每段等待至少被问两次，否则等待根本不会进日志）
+  驱动 `StoryRunner` 走完全程，记录章节边界 + 每条动作/等待 + 每章 SKIP 补跑摘要 → sha256，
+  并入 `volume_digest.json` 每关的 `story` 段；**旧基线缺 story 段直接红**。
+  守卫：新套件 `test_story_digest` 12 项（确定性/能走完/章节数一致/改台词·改等待·删一步都变/SKIP 摘要）。
+- **边界④：内容族单一登记表**。以前一族要手填 4 张表 + V9 白名单（`equipments`/`reactions` 就是这么整族漏掉的）。
+  新增 `systems/assembly/content_families.gd`，`DIR_KINDS` / `CONTENT_KINDS` / `VOLUME_CONTENT_DIRS` /
+  `VOLUME_DIRS` / V9 白名单 / 全局数据排除清单全部由它派生，并有派生一致性守卫（漂移 = 红）。
+- **等价性**：全量 **198 套件 / 6,913 断言 / 0 失败 / 85.7s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+  `volume_digest` 三个 seed 的战斗 digest、`battle_flow_10` 61/61 均未变；指纹基线未变（不涉及内容/资产/全局数据）。
+
+## 2026-12-07（章节隔离补齐：资产字节 / 全局共享数据 / 两个漏审内容族 / 静态守卫进门禁）
+
+- **补洞（用户问题：做新章不动通用模块，会不会把旧章改坏）**：机制本来就有（VolumeAudit / 内容指纹 /
+  战斗 digest / VolumeScope / L0–L3 门禁），但找到四个能绕过去的洞，全部堵上：
+  1. **资产字节不在指纹里**：指纹只哈希内容 JSON，改一张共享贴图/音频旧章画面就变了而无人知晓。
+     现在指纹覆盖「本章引用到的资产字节」（sha256；小人贴图这类前缀路径展开为 `_front/_back/_side`）。
+     实测 vol1 的地图直接引用 **152 个资产**。
+  2. **全局共享数据不在指纹里**：`data/ui`、`data/codex`、`data/skill_effects.json`、`data/ai/weights.json`
+     等 11 条不属于任何一章的数据；改动现在会让每一卷指纹同时变。内容族索引
+     （`data/{weapons,hediffs,equipments,reactions}/_index.json`）是加载驱动，只进 `shared` 指纹。
+  3. **equipments / reactions 两个内容族整族漏审计**：没有 `volume`、不在 `DIR_KINDS`、`armor/gear` 还被
+     当成 `weapons` 查归属（查不到就放过）。现在进 10 族清单，5 个数据文件补 `volume: shared`，
+     `_refs` 正确映射（main/side→weapons、armor/gear→equipments、reactions→reactions）。
+  4. **静态架构守卫不在门禁里**：`tools/tests/test_architecture.mjs`（依赖方向 + shared 零出边 +
+     共享层禁章/关卡字面量）以前靠人手跑。现在 `run_all_tests.ps1` 会跑它并输出 `ARCH_GUARD=PASS|FAIL`。
+- **新增元守卫 V9**：`data/` 下出现未登记的顶层内容族目录 → 门禁红，并点名四处登记点
+  （`KNOWN_DATA_FAMILIES` / `DIR_KINDS` / `CONTENT_KINDS` / `VOLUME_CONTENT_DIRS`）。
+- **顺带修（测试隔离 + 假绿）**：全量 8 路并行时 `test_campaign_progress` 偶发「初始进度可读（空）」红。
+  根因两处：① `SaveStore.clear_all_for_tests()` 用局部变量遮蔽了成员 `dir`（字符串），
+  `"%s/%s" % [dir, name]` 把 **DirAccess 对象**拼进路径 → 删除永远失败且**不报错**（§11 静默失败）；
+  Windows 复用 PID 时上一轮的 `slot_1.json` 就留在原地。② 尾声场景自己 `new` 裸 `SaveStore`
+  （默认 `user://saves`）写通关，而测试断言读的是测试目录 —— 靠残留档**假绿**，真实写入从未被验证。
+  修法：`SaveStore` 在 headless 下默认落到 `user://saves_headless_<pid>`（与 `SaveService` 同一口径，
+  正式游戏仍是 `user://saves`）；`HouseScene` 增加 `progress_override`（与选关页同口径）供测试注入；
+  `clear_all_for_tests` 用真实路径删除并对失败 `push_warning`。守卫：`test_campaign_progress` 19 项
+  （新增「clear 真的清空目录」与「尾声真的写进被断言的库」），旧代码红 1 项 + 尾声假绿。
+- **顺带修**：`data/reactions/overwatch.json` 的 `_comment` 里含裸换行（Godot 宽容、严格 JSON 解析器会炸），
+  改成单行；`_comment` 不参与指纹，指纹未变。
+- **守卫**：`test_volume_fingerprints` 9 → 20 项、`test_volume_audit` 7 → 14 项（旧代码分别红在
+  「缺能力常量」与「查不到就静默放过」）；端到端红证：共享层写一行关卡字面量 → `ARCH_GUARD=FAIL`。
+- **等价性**：全量 **197 套件 / 6,877 断言 / 0 失败 / 92.3s**、`ARCH_GUARD=PASS`、`SMOKE_EXIT=0`；
+  digest 与 10 局对拍未变；指纹基线按本提交重算（只有 vol1 / shared 两行变化）。
+
+## 2026-12-07（监视唯一触发：反应源去重 + 触发事件改为「提交后广播」）
+
+- **修（用户报障第二轮）**：OVERWATCH（监视）会「两颗子弹隔着一段时间先后飞出去」。
+  这是一个**公用的反应管线**问题，不是表现层特效；探针抓到两个各自独立的根因：
+  - **R1 反应源注册不唯一**（双弹道 + 双倍伤害）：`OverwatchAction.step()` 每按一次监视就
+    `registry.build()` 一个新模块并 `session.register_reaction()`，而 `BattleSession._modules`
+    只 append、从不注销。跨两轮按两次 → 同一单位两个 overwatch 模块；
+    `BattleDirector._open_insertion_point()` 对同一个 `MOVE_TILE` poll 所有来源再一起压栈，
+    两个模块都通过 `can_trigger`，各出一个行动。
+    实测：`modules=overwatch(u2),overwatch(u2)`；trace 里 `INSERT overwatch(u2->u11) @ MOVE_TILE`
+    出现两次；2 条弹道；目标 hp **15→7**（两轮齐射 = 双倍伤害）。
+  - **R2 触发事件早于结算**（一枚没有伤害的子弹）：`OVERWATCH_TRIGGERED` 在 `resolve_unit()` 之前就广播；
+    结算被拒（插入点之后目标被另一个监视者打倒 → `target_invalid`）时这一枪没打出去，
+    但表现层照样播「准星 → 瞄准线 → 子弹」。实测：rejected=`target_invalid`，事件
+    `["OVERWATCH_TRIGGERED","ACTION"]`，飞 1 枚子弹、0 伤害。
+- **修法（反应管线通用契约，不做单点补丁）**：
+  1. `BattleSession` 是「有哪些反应源」的唯一所有者：`register_reaction()` 按
+     `u<unit_id>|<reaction definition id>` 登记，**同键 = 替换**（先从 `BattleDirector` 注销旧模块），
+     同一实例重复登记幂等；缺归属单位/定义 id 的模块拒绝登记 + `push_error`（不静默）。
+  2. `OVERWATCH_TRIGGERED` 改到 resolve **成功之后**、逐发 `SHOT_RESOLVED` **之前**广播
+     （顺序仍是「准星/弹道先、飘字后」）；结算被拒只留 `push_warning` + `ACTION_PERFORMED(rejected:...)`，
+     监视保留，**不播任何弹道**。
+- **守卫**：新套件 `test_overwatch_single_trigger.gd`（26 项，真实入口：跨两轮按技能栏开监视 +
+  真实敌方 MoveAction）；旧代码 **11 红**，新代码全绿。
+- **等价性**：golden 10 局对拍 **61/61 一致**（这次改动不改变既有流程的决策/终态）。
+- 相关套件单跑：`test_overwatch_scene` 32 / `test_overwatch_peek` 22 / `test_reaction_modules` 30 /
+  `test_reaction_registry` 32 / `test_combat_soak` 4 / `test_combat_parity_sequences` 16 /
+  `test_bigmap_combat_parity` 11 全绿。
+- 全量：**197 套件 / 6,857 断言 / 0 失败 / 82.7s**（并行 8 路，SMOKE_EXIT=0）。
+
+## 2026-12-07（开火弹道门禁 / 意图离场清空 / 文档口径同步）
+
+- **修（用户报障）**：我方单位开火有时会先后发射**两枚子弹**（只是特效），伤害结算完全不变。
+  - 真相（探针实测 + `get_stack()` 取证）：我方开火表现有 `player_shot_seconds`（默认 1.6s）的窗口，
+    窗口内再点一次同一个敌人会**再走一遍 `try_attack`**：第二枚弹道被 `present_player_shot` 打出去，
+    而第二次行动在提交时已经过期（扣血/AP 都不按它算）。
+  - 修法（只动表现层，战斗逻辑一行未改）：`BattleScene` 新增开火门禁
+    `begin_fire_presentation() / end_fire_presentation()`（唯一写入点，8s 看门狗，且只在推进循环停下时判泄漏）；
+    `try_attack` / `try_target_shot` 配对持有，**在 presenter 的行动提交点释放**（不等整个敌方回合，
+    否则敌方回合里点单位查看都会被误拦）；窗口内 `on_input` / `on_click` / `on_skill_pressed` 一律
+    `Reject.warn("开火演出") + HUD` 明确拒绝（AGENTS §11，不静默）。
+  - 守卫：新套件 `test_fire_presentation_gate.gd`（12 项，真实鼠标事件 + 真实场景）；
+    旧代码 4 红（门禁不存在、实测 2 枚子弹、无拒绝留痕、无 HUD 文案）；
+    去掉「提交点释放」再 1 红（敌方回合里点单位被误拦）。
+- **修**：敌人**离场**（撤退 / 被撤走 / 强制溃退）没有清空意图图标 —— 旧代码只删视图，
+  `EnemyIntentPresenter.icons` 里的陈旧项被 `ensure_missing()`（只补缺的）永久保留。
+  现在离场与死亡走同一条 `_clear_enemy_intent_icon`；`test_enemy_intent_icon` 45 → 48 项（先红后绿）。
+- **文档口径同步**（代码未变）：
+  - 敌人意图「不在本大回合行动轴 = 按下一轮首次行动预判」写回 ARCHITECTURE §7.2（旧文字说「不画」）；
+  - 存档「主页继续游戏 = 存档页」写回 SAVE_SYSTEM §4/§6（旧文字还写「直读最近一档 / latest_slot」）；
+  - 删掉现行文档里指向已删除套件 `test_intent_spec` / `test_intent_lifecycle` 的引用（README / STATE_OWNERS）；
+  - 存档 schema 示例里的 `standard_rifle` 改成真实武器 id `sniper_01`。
+- 全量：**196 套件 / 6,831 断言 / 0 失败 / 88.6s**（并行 8 路，SMOKE_EXIT=0）。
+
 ## 2026-12-06（存档系统投入使用）
 
 - **SaveService（Autoload `Save`）**：存档状态唯一持有者，懒启动；`SaveData` / `SaveStore`（原子写）/

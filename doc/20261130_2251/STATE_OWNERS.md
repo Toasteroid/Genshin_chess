@@ -13,6 +13,12 @@
 | 当前音乐 | BgmPlayer（root 常驻） | play_spec / stop | 换场景必须有人显式重置；同一首不重播 | test_bgm |
 | 开火交互（点两次才开火） | BattleTargetIntents.interact_target / on_click | 敌人(TARGET_ENEMY/CONFIRM) 与 靶子(INTERACT) **共用同一段两段式**；armed 只决定武器，不决定点几次 | test_skill_aim_toggle / test_skill_aim_target / test_story_tutorial_flow |
 | 开火瞄准态（armed + locked） | BattleTargetIntents | arm_fire / lock / disarm（唯一入口） | armed 非空 ⇔ 绿框 + 绿三角；locked 决定「点敌人 = 锁定还是开火」；arm 重置 locked，disarm 同时清两者；换人/移动/开火/输入锁/战斗结束必须 disarm | test_skill_aim_toggle / test_weapon_range_hover / test_ui_battle_scene_flow |
+| 章节归属（volume） | 内容 JSON 的 `volume` 字段（`ContentValidator` 校验存在性） | 每个内容族文件必须显式 `volN` 或 `shared`；`data/` 顶层目录必须登记（V9） | 新开一章/新增内容族时先在 manifest 登记，不许默认 shared | test_volume_audit / test_content_pipeline |
+| 章节指纹基线 | `tests/fixtures/volume_fingerprints.json` | 由 `tools/godot_tools/volume_fingerprint.gd save` 生成 | 基线只在「内容/资产/全局数据确实变了」时更新，且与触发它的改动**同一次提交** | test_volume_fingerprints / test_volume_baselines |
+| 引用资产与全局共享数据摘要 | 无状态（每次从磁盘现算，`VolumeFingerprint.asset_digest_of` / `global_parts`） | 只读 | 同一份内容同一字节 → 同一摘要；前缀式小人贴图必须展开成实际文件；找不到 = `missing` | test_volume_fingerprints |
+| 资产归属声明 | `data/content/asset_ownership.json`（手写声明表，V10 只读） | 改表（没有代码入口） | 一卷自有内容只能引用「本卷 or shared」；同一资产被 ≥2 卷引用必须声明 shared；规则必须以 `res://assets/` 开头 | test_volume_audit |
+| 内容族登记表 | `systems/assembly/content_families.gd`（唯一） | 改这张表 | 审计/指纹/校验器/运行时查表/V9 白名单/全局数据排除清单都与它一致（守卫抓漂移） | test_volume_audit / test_layer_matrix |
+| 剧本控制流基线 | `tests/fixtures/volume_digest.json` 的 `story` 段 | `tools/godot_tools/volume_digest.gd save` | 每关必须有 story 段；动作序列/等待条件/SKIP 补跑一改就变；剧本必须能走完（stuck=false） | test_story_digest / check_volumes |
 | 章作用域（volume_scope） | BattleScene（持有）/ VolumeScope（判定） | 开战前 `_check_volume_scope` 建立；`scenario.volume_scope` 只读 | 一个战斗只允许「本卷 + shared」；越界 = 拒绝开战 + HUD + Reject，绝不跳过单位 | test_volume_scope / test_ui_battle_scene_flow |
 | 开发者模式 | DevMode（静态） | set_enabled / reload / is_enabled | 路径用进程级 env（GENSHIN_DEV_CFG），写盘后读回校验；开/关都必须重开游戏后不变 | test_home_dev_mode |
 | SKIP | StoryView.refresh_skip_visibility（显示）/ BattleStoryHost.skip（语义） | 显示=DevMode.is_enabled()；语义=StoryRunner.skip_chapter() | 未开开发者模式一律不显示、不许跳过；开了=跳下一章节节点（对话中也一样） | test_story_skip_dialogue / test_story_view |
@@ -22,6 +28,8 @@
 | 选择模式 | SelectionState | pick_unit / pick_enemy / clear | 一次只锁一个目标；清空由场景唯一入口 _clear_selection | test_ui_battle_selection_state |
 | 暂停状态 | BattleSaveCoordinator | open_pause_menu / resume_from_pause | 任何跳场景前必须解除暂停 | test_pause_menu_save |
 | 战斗快照 | BattleSnapshot（只生成，不可变） | capture | 同一局面同一 seed 必须一致 | test_save_random_parity / golden |
+| 开火演出门禁（一次开火一条弹道） | BattleScene._fire_in_flight | begin_fire_presentation / end_fire_presentation（唯一入口） | 一次我方开火 = 一条弹道 + 一次提交；窗口内 on_input/on_click/on_skill_pressed 一律拒绝并留痕；在 presenter 的行动提交点释放（不等敌方回合）；begin/end 必须配对，看门狗只在推进循环停下时复位 | test_fire_presentation_gate / test_pacing_timing / test_ui_battle_scene_flow |
+| 反应源登记（每单位每反应一个模块） | BattleSession._reaction_keys / _modules | register_reaction（唯一入口） | 同一 (单位, 反应定义 id) 只能有一个模块；重复开启 = 替换（旧模块先从 BattleDirector 注销）；缺归属/定义的模块拒绝登记并 push_error；一次触发 = 一次已提交的齐射 | test_overwatch_single_trigger / test_overwatch_scene / test_reaction_modules |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -32,6 +40,15 @@
 | 开火瞄准态（绿框+绿三角） | test_skill_aim_toggle, test_weapon_range_hover, test_story_tutorial_flow |
 | 音乐 | test_bgm |
 | 存档 / 读档 | test_save_ui_restore, test_save_random_parity, test_pause_menu_save |
-| 敌人意图 | test_enemy_intent_icon, test_intent_lifecycle |
+| 敌人意图 | test_enemy_intent_icon |
+| 章节归属 / 内容族登记（volume） | test_volume_audit, test_content_pipeline |
+| 章节指纹 / 资产与全局数据摘要 / 基线 | test_volume_fingerprints, test_volume_baselines |
+| 共享层代码（依赖方向 / 章字面量） | test_architecture.mjs（`ARCH_GUARD`，已并入全量） |
+| 资产归属 / 跨卷资产引用 | test_volume_audit |
+| 内容族登记（新增一族） | test_volume_audit, test_layer_matrix |
+| 剧本改动（台词/动作/等待/SKIP） | test_story_digest, test_story_skip_dialogue, test_story_actions |
+| 运行期引用链（单位→技能/装备/反应/AI/Hediff） | test_volume_scope, test_ui_battle_scene_flow |
+| 开火演出 / 弹道 / 开火门禁 | test_fire_presentation_gate, test_pacing_timing, test_ui_battle_scene_flow |
+| 监视 / 反应源登记 | test_overwatch_single_trigger, test_overwatch_scene, test_reaction_modules |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

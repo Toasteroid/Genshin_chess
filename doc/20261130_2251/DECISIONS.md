@@ -1478,3 +1478,193 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 
 > 教训（写进 §14 复盘）：**「表现可以丢」的前提是它不携带状态**。`set_background("")` 名字像表现，
 > 实际是「把 CG 收起来」的状态动作；分段跳过必须以「状态是否被携带」分类，不能按 op 名字猜。
+
+
+## 七十九、2026-12-07 开火演出门禁：一次开火只允许一条弹道
+
+用户报障（原话）：「我方单位开火的时候，有的时候会先后发射两枚子弹（只是特效），伤害结算完全不变。」
+
+**真因（探针实测，不是推演）**：我方开火表现有 `player_shot_seconds`（默认 1.6s）的窗口
+（准星 → 瞄准线 → 停留 → 子弹）。窗口内再点一次同一个敌人，`on_click` 会**再走一遍 `try_attack`**：
+① 第二条弹道被 `present_player_shot` 打出去；② 此时第一枪已经提交、回合已经推进，
+第二次行动成了**过期意图**（扣血/AP 都不按它算）。
+探针在 `BattleFx` 的 `child_entered_tree` 上打 `get_stack()`：两枚子弹都来自 `shot_presentation.gd:143 present_player_shot`，
+即两次 `try_attack`。修复前实测 `spawned_total = 2`，目标 HP 不变。
+
+**新契约**
+1. **一份状态**：`BattleScene._fire_in_flight`，唯一写入点 `begin_fire_presentation(scope)` /
+   `end_fire_presentation()`；`try_attack` / `try_target_shot` 负责 begin/end 配对（含**每一条**早退分支）。
+2. **窗口 = 演出 + 提交**（到 `battle_presenter._advance_impl` 的 `submit_next()` 之后释放）。期间
+   `on_input` / `on_click` / `on_skill_pressed` 一律拒绝：`Reject.warn(scope="开火演出")` + HUD 双通道，
+   **禁止静默 return**（AGENTS §11）。
+   为什么必须覆盖到提交：`PlayerActionSource.push_action()` 是「后写覆盖」，窗口里再进一次开火会顶掉还没提交的那一枪。
+   为什么**不能**覆盖到整个敌方回合：那样玩家在敌方回合里点单位查看也会被拒绝（本实现第一版就是这么错的，
+   测试补了「敌方回合推进中点单位不被拦」才把它钉住）。`try_attack` / `try_target_shot` 在
+   `_advance_until_player_turn()` 返回后再调一次 `end`（幂等），只作「战斗结束/提交被丢弃」的兜底。
+3. **不复用 `input_locked`**：那是剧本演出的锁，所有者是 `StoryActionPort`；共用会出现「谁该解锁」的两份真相（§14.1）。
+4. **看门狗**：`FIRE_PRESENTATION_TIMEOUT_MS = 8000`，并且只在**推进循环已停下**时判定为泄漏再复位 ——
+   敌方回合的演出可能长达十几秒，那不是泄漏（§9.4 要求手写 latch 必须能自愈）。
+
+**影响面**
+```
+写：BattleScene.begin_fire_presentation / end_fire_presentation（唯一）
+读：BattleIntents.on_input / on_click / on_skill_pressed、BattleTargetIntents.try_target_shot、测试
+用户路径：锁敌 → 点第二次开火 → 1.6s 演出 → 结算；靶场两段式开火；演出期间的技能栏按钮
+```
+
+**依赖方向**：只动表现层（`scripts/ui/battle/` + 场景）。`scripts/core/` 与 `scripts/systems/` **一行未改** ——
+命中/伤害/AP/回合一概不碰，满足用户「不要把战斗逻辑修坏」的约束。
+
+**守卫（先红后绿）**：`test_fire_presentation_gate.gd`（12 项，真实鼠标事件 + 真实场景 + 真实 `_unhandled_input`）。
+旧代码 4 红：没有门禁、重复点击实测 2 枚子弹、无 `Reject` 留痕、无 HUD 文案；
+把「提交点释放」去掉 1 红：敌方回合里点单位被误拦（这是本实现第一版的范围过大问题）。
+
+**给用户的验收步骤**：进任意战斗 → 点敌人锁定 → 再点同一个敌人开火 → 在 1.6s 准星停留期间连点同一个敌人：
+只会飞出**一枚**子弹，HUD 出现「上一枪还在演出中：等子弹打完再操作」，控制台出现 `[拒绝] 开火演出：…`。
+
+
+## 八十、2026-12-07 监视唯一触发：反应源按 (单位, 反应定义) 登记 + 触发事件只在提交后广播
+
+用户报障（原话）：「OVERWATCH（监视）仍然会出现两颗子弹隔着一段时间先后飞出去的情况
+（我不确定是监视时候触发，还是MISS的时候触发）。」
+
+这一条**不是表现层特效问题**，是公用的反应（回合外行动）管线缺陷。探针实测到两个各自独立的根因，
+所以修的是管线契约，不是给监视加一层特效去重。
+
+### R1 反应源注册不唯一 —— 双弹道 + 双倍伤害的真因
+
+- `OverwatchModule.OverwatchAction.step()` 每按一次监视就 `registry.build()` 一个新模块并
+  `session.register_reaction()`；`BattleSession._modules` 只 append、**从不注销**。
+- 跨两轮按两次 → 同一个单位有两个 overwatch 模块。
+  `BattleDirector._open_insertion_point()` 对同一个 `MOVE_TILE` 插入点 poll **所有**来源、
+  再一起压栈 —— 两个模块在 poll 那一刻都满足 `can_trigger`（`on_overwatch` 仍为 true），各产出一个行动。
+- **实测**（真场景 + 真实技能栏入口跨两轮开两次监视）：
+  `modules=overwatch(u2),overwatch(u2)`；导演 trace 里 `INSERT overwatch(u2->u11) @ MOVE_TILE`
+  出现**两次**；2 条弹道；目标 hp **15→7**（两轮齐射）。
+- 判断依据：这是两次**真实结算**（伤害也翻倍），只是玩家先看到两枚子弹。当特效修会掩盖双倍伤害。
+
+### R2 触发事件早于结算 —— 「一枚没有伤害的子弹」的真因
+
+- `OverwatchAttackAction.step()` 在 `resolve_unit()` **之前**就 append `OVERWATCH_TRIGGERED`。
+- 结算被拒（A-37：插入点之后目标被另一个监视者打倒 → `target_invalid`）时这一枪根本没打出去，
+  但表现层已经收到触发事件 → 照播完整「准星 → 瞄准线 → 子弹」。
+- **实测**：rejected=`target_invalid`；新增事件 `["OVERWATCH_TRIGGERED","ACTION"]`；飞了 1 枚子弹、0 伤害。
+  这正对得上用户「不确定是不是 MISS」的观感。
+
+### 规则（新增，适用于所有反应模块，不是监视专用）
+
+1. **反应源唯一所有权**：`BattleSession` 是「有哪些反应源」的唯一所有者。`register_reaction()` 按
+   `u<unit_id>|<reaction definition id>` 登记：**同键 = 替换**（先把旧模块从 `BattleDirector` 注销），
+   同一实例重复登记幂等；缺归属单位 / 定义 id 的模块**拒绝登记 + push_error**（§11 不静默）。
+   用定义 id 而不是模块种类：同一模块种类将来允许有多个变体（不同条件），它们必须各自保留。
+2. **触发事件只描述已提交的行动**：`OVERWATCH_TRIGGERED` 在 resolve **成功之后**、逐发
+   `SHOT_RESOLVED` **之前**广播（玩家看到的顺序不变：准星/弹道先、飘字后）。
+   结算被拒时：`push_warning` + `ACTION_PERFORMED(rejected:overwatch:<reason>)`，监视保留，**不播弹道**。
+3. 表现层不为「被拒的监视」做兜底：没有事件就没有演出（不许用「补一个 MISS」遮住逻辑不一致）。
+
+**影响面**
+```
+写：BattleSession.register_reaction / _reaction_key（唯一）、OverwatchModule.OverwatchAttackAction.step 的事件顺序
+读：BattleDirector 的来源列表、battle_presenter.play_events 的 OVERWATCH_TRIGGERED / ACTION_PERFORMED 分支、测试
+用户路径：技能栏反复开监视（跨多轮）→ 敌人走进射界 → 准星/弹道/飘字；敌方 AI 监视同一条（双向生效）
+```
+
+**依赖方向**：只在 `scripts/core/` 内（session / overwatch module）。没有新增反向边；
+`BattleSession` 本来就是反应源的所有者（它同时持有 `_modules` 与 `director`），不存在所有权迁移。
+
+**守卫（先红后绿）**：`test_overwatch_single_trigger.gd`（26 项）。
+- ① 反应源身份：同单位再登记 = 替换（1 个）、同实例幂等、不同单位各自保留；
+- ② 被拒的触发不广播、不飞子弹、不播演出、监视保留；
+- ③ 真实入口：跨两轮按技能栏开两次监视 + 真实敌方 MoveAction → **1 次演出 / 1 枚子弹 / 1 次齐射**。
+- 旧代码 **11 红**（2~3 个模块、2 次演出、2 枚子弹、3 次齐射、被拒仍飞 1 枚子弹）。
+
+**等价性**：golden 10 局对拍 **61/61 一致**（既有流程的决策序列/终态不变）。
+
+**给用户的验收步骤**：任选一个能开监视的角色，连续两个自己的回合都点「监视」（旧代码这里会叠出第二个模块），
+然后让敌人走进射界：只会飞**一枚**子弹、只结算**一次**齐射；若那一枪因为目标在此之前倒下而没打成，
+则**什么都不播**（控制台仍有 `[监视] … 结算被拒`），监视图标保留。
+
+## 八十一、2026-12-07 章节隔离补齐：资产字节 / 全局共享数据 / 两个漏审内容族 / 静态守卫进门禁
+
+**用户问题（原话）**：「讲解目前的章节隔离机制是什么，能不能防止"章节互串"，就是做了新章节，
+在未动通用模块的情况下，造成旧章节出现复发 bug 或者回归。如果不能或者有隐患，应当补齐哪些隔离机制。」
+
+**结论**：机制已经存在（VolumeAudit / 内容指纹 / 战斗 digest / VolumeScope / L0–L3 门禁），
+但**有四个洞**能让「只做新章、不碰共享代码」影响到旧章，本轮全部补掉：
+
+| # | 洞（旧代码的真实行为） | 修法 |
+|---|---|---|
+| 1 | 指纹只哈希**内容 JSON**：为了新章改一张共享贴图/音频，旧章画面变了但指纹不变（实测 vol1 的地图引用 152 个资产，单位/技能/武器也都带美术路径） | `VolumeFingerprint` 增加「引用到的资产字节」：所有 `res://assets/…` 引用按 sha256 入指纹；小人贴图这类**前缀式路径**（`naked_male` → `_front/_back/_side`）展开成实际文件；找不到 = `missing`（稳定值，不抖动） |
+| 2 | `data/` 下不属于任何一章的内容族（`ui` / `codex` / `skill_effects` / `ai/weights`，实测 11 条）**完全不在隔离面**：往里加只服务新章的东西，旧章行为/图鉴可能变而无人复核 | 指纹增加「全局共享数据」，改动会让**每一卷**指纹同时变（强制逐卷解释）；`data/{weapons,hediffs,equipments,reactions}/_index.json` 是**加载驱动**，只进 `shared` 指纹（新章加私有武器不该惊动旧章） |
+| 3 | **两个内容族整族漏审计**：`equipments`（护甲/小道具）、`reactions`（回合外行动）既没有 `volume`、也不在 `VolumeAudit.DIR_KINDS` 里；而且 `equipment.armor/gear` 被错误地当 `weapons` 查归属（查不到就跳过） | 两族进 10 族清单（`DIR_KINDS` / `CONTENT_KINDS` / `VOLUME_CONTENT_DIRS` / `ContentRegistry.VOLUME_DIRS` / `manifest.categories`）；5 个数据文件补 `volume: shared`；`_refs` 正确映射：main/side→weapons、armor/gear→**equipments**、单位/武器的 reactions→**reactions** |
+| 4 | 文档写「`test_architecture` 有 R2 共享层禁章字面量」，但它是 **node 脚本、靠人手跑**：在 `scripts/core` 写死 `vol2` / `fairy_village_01` 没有任何自动流程会红 | `run_all_tests.ps1` 并入门禁，输出 `ARCH_GUARD=PASS|FAIL`；缺 node 时**大声**打印 `ARCH_GUARD=SKIPPED(...)`（不许当绿） |
+
+**新增元守卫 V9（防止下一次又漏一族）**：`VolumeAudit.data_family_errors()` 要求 `data/` 下的**每个顶层目录**
+都登记在 `KNOWN_DATA_FAMILIES`；新开一个内容族却没人想起章节归属 → 门禁直接红，错误信息点名四处登记点。
+`equipments` / `reactions` 就是这么漏掉的，这条是为了让同类漏洞不再重复。
+
+**影响面**
+
+```
+层：L2（共享逻辑 scripts/systems/assembly）+ L1（shared 内容：equipments/reactions 补 volume）
+卷：vol1 指纹 变（+资产 +全局数据）、shared 指纹 变（+索引）；digest 不变（行为零变化）
+写：volume_fingerprint.gd（指纹三段）、volume_audit.gd（_refs / DIR_KINDS / V9）、content_validator.gd、
+    content_registry.gd、run_all_tests.ps1（ARCH_GUARD）、data/{equipments,reactions}/*.json、content_manifest.json
+读：test_volume_fingerprints（20 项）、test_volume_audit（14 项）、check_volumes.ps1、run_all_tests.ps1
+用户路径：不影响游戏内任何操作；影响的是「新章开发时旧章会不会被悄悄改坏」这条开发路径
+```
+
+**守卫（先红后绿）**
+- `test_volume_fingerprints` 9 → **20 项**：改资产字节 → vol1 变、不引用它的卷不变；改全局共享数据 → vol1 与 shared 都变；
+  内容族索引只影响 shared（不动 vol1）。旧代码缺 `ASSET_PREFIX` / `GLOBAL_DATA_EXCLUDES` / `shared_index_paths` → 解析失败（红）。
+- `test_volume_audit` 7 → **14 项**：equipments/reactions 在审计表里；vol1 单位装备 vol2 护甲 → V2；
+  shared 单位/武器授予 vol2 反应 → V3；未登记内容族 → V9。旧代码 5 红（都是「查不到 → 静默放过」）。
+- 端到端红证：在 `scripts/core/` 临时写一行 `const PROBE_LEVEL = "fairy_village_01"` →
+  `ARCH_GUARD=FAIL` + `FAILSUITES=1`（探针已删除）。
+
+**等价性**：全量 **197 套件 / 6,877 断言 / 0 失败**（+20 项：18 条隔离守卫 + 2 条测试隔离守卫）、`ARCH_GUARD=PASS`、`SMOKE_EXIT=0`；
+每章 digest 与 `battle_flow_10` 未变（指纹基线按本次提交重算，diff 只有 vol1/shared 两行）。
+
+**给用户的验收步骤**
+1. 改一张 vol1 的地图贴图（如 `assets/ui/fence/Picket_Planks/r0c0.png`）→ 跑
+   `game/tools/check_volumes.ps1 -Scope all` → 「vol1 指纹变了」红，逼你说明这次美术改动。
+2. 往 `data/` 下新建一个没登记的内容族目录 → 门禁红并打印 V9 与四处登记点。
+3. 在 `scripts/core/` 任意脚本里写 `vol2` 或 `fairy_village_01` → `ARCH_GUARD=FAIL`。
+
+
+3. 在 `scripts/core/` 任意脚本里写 `vol2` 或 `fairy_village_01` → `ARCH_GUARD=FAIL`。
+
+## 八十二、2026-12-07 四个边界缺陷补齐（vol2「Betegale」开工前置）
+
+**用户口径（原话）**：「修复边界1~4：第二关剧本和地图还没有做呢。所以您先用任务清单的方式列出四个边界缺陷，
+然后我们就可以开始第二关（Betegale）的开发了。」——边界⑤（真实第二关未走过）因此跳过，只修①②③④。
+
+| # | 缺陷（旧行为） | 后果 | 修法 | 守卫（先红后绿） |
+|---|---|---|---|---|
+| ① | **资产没有归属三态**：`assets/` 完全在隔离面外，没有声明表 | vol2 可以直接引用 vol1 私有立绘/BGM；两章共用一张图也无人要求声明 shared；改成「改资产→指纹变」只能事后告警，管不住**引用方向** | 新增 `data/content/asset_ownership.json`（目录前缀 / 通配符 → `shared` 或 `volN`）+ **V10**：① 一卷自有内容引用别卷私有资产 → 报错；② 同一资产被 ≥2 卷引用但未声明 shared → 报错；③ 规则非法 / 空卷名 → 报错。资产路径抽取下沉到 `VolumeAudit.collect_asset_paths`（指纹复用同一实现） | `test_volume_audit` 14→25 项（V10 三条 + 声明表存在/可解析）；旧代码无 API → 解析失败（红） |
+| ② | **运行期 scope 只核第一层**：`VolumeScope` 只看关卡 JSON 的 unit/main_weapon | shared 单位挂了 vol2 私有技能/护甲/小道具/反应/Hediff，运行期看不出来（只有静态审计能发现，手改数据不跑门禁就漏） | `VolumeScope.check_content_chain()`：沿「单位 → 技能 / 主副武器 / 护甲·小道具 / 反应 / AI profile → 技能 Hediff」再核一遍并去重；越界仍**拒绝开战**（HUD + Reject + 控制台）。`BattleScene` 接线，并加 `volume_owners_override`（生产恒空，测试注入归属）以便真实入口断言 | `test_volume_scope` 21→32 项（5 类深引用 + 真实 vol1 关卡引用链 0 违规 + 真实场景拒绝开战 5 项）；**把接线去掉 → 5 红**（实测试限） |
+| ③ | **digest 不跑剧本**：`volume_digest` 把 `script` 整段删掉再自动对局 | 改台词/漏 spawn/等待条件写错/SKIP 该补跑没补，自己的门禁全看不见（只有人手点） | 新增 `systems/script/story_digest.gd`：桩世界（所有条件成立，且**每段等待至少被问两次**，否则等待条件根本不会出现在日志里）驱动 `StoryRunner` 走完全程，记录章节边界 + 每条动作/等待 + 每章 SKIP 补跑摘要 → sha256；并入 `volume_digest.json` 的每关 `story` 段。**缺 story 段的旧基线直接红** | 新套件 `test_story_digest` 12 项（确定性 / 能走完 / 章节数与数据一致 / 改台词·改等待·删一步都变 / 每章 skip 摘要且有补跑）；`volume_digest compare` 旧基线 → 1 红（「基线缺 story 段」） |
+| ④ | **新内容族要四处登记**：`DIR_KINDS` / `CONTENT_KINDS` / `VOLUME_CONTENT_DIRS` / `VOLUME_DIRS` + V9 白名单 | `equipments`/`reactions` 就是这么整族漏掉的：只填一两处 = 该族在某一层彻底隐身 | 新增单一登记表 `systems/assembly/content_families.gd`；四张表 + V9 白名单 + 全局数据排除清单**全部由它派生**（`_static_init`），并有派生一致性守卫 | `test_volume_audit` +6 项（单一表存在 / 四张表恰好等于派生结果 / V9 白名单一致）；缺表时红 |
+
+**影响面**
+```
+层：L2（systems/assembly + systems/script + ui/battle 接线）+ L1（新增资产归属声明、V10 语义）
+卷：vol1 指纹不变（不涉及内容/资产/全局数据）；digest 基线 vol1 新增 story 段（游戏对局 digest 三个 seed 一字未变）
+写：volume_audit.gd（V10 / collect_asset_paths / asset_refs_by_volume）、volume_fingerprint.gd（四表派生 + 复用抽取）、
+    volume_scope.gd（引用链）、battle_scene.gd（接线 + 测试注入口）、story_digest.gd（新）、volume_digest.gd（story 段）、
+    content_families.gd（新）、content_validator.gd / content_registry.gd（派生）、data/content/asset_ownership.json（新）
+读：test_volume_audit / test_volume_scope / test_story_digest / check_volumes / run_all_tests
+用户路径：不改变游戏内操作；改变的是「vol2 内容能不能在没人察觉的情况下动到 vol1」这条开发路径
+```
+
+**等价性**：全量 **198 套件 / 6,913 断言 / 0 失败 / 85.7s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`volume_digest.json` 三个 seed 的战斗 digest 与 `battle_flow_10` 均未变（diff 只有新增 story 段）。
+
+**给用户的验收步骤（三条都能自己复现）**
+1. 把 `data/content/asset_ownership.json` 里 `res://assets/audio/village.ogg` 从 vol1 移走 →
+   `check_volumes.ps1 -Scope all` 报「vol1 引用了未声明的资产」类 V10 问题；加回去 → PASS。
+2. 在 `data/units/vesna.json` 的技能里加一个 v2 私有技能 id（或把某技能 JSON 的 volume 改成 vol2）→
+   进 vol1 战斗 → **拒绝开战**，HUD/控制台点名那个技能（引用链第二层）。
+3. 改 `fairy_village_01.json` 里任意一句 `say` 的台词 → `check_volumes` 的「剧本控制流 digest」红，
+   并给出动作条数/阶段数变化；改回去 → PASS。
+

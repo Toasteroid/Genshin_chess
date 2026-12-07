@@ -104,6 +104,31 @@ BattleAction（事件/行动栈）
 - `scenes/battle/battle.tscn` 不默认任何测试关卡；测试必须使用 `scenes/tests/battle_3v3.tscn` 显式提供 3v3 配置。
 - 禁止 `scripts/core`、`scripts/systems`、正式 UI 反向依赖 `tests/` 或测试场景。
 
+### 4.2 反应（回合外行动）的唯一触发契约（2026-12-07）
+
+```text
+技能栏「监视」→ OverwatchAction（付清 AP + 置 on_overwatch + register_reaction）
+                       ↓
+        BattleSession.register_reaction（**反应源的唯一所有者**）
+          key = u<unit_id>|<reaction definition id>；同键 = 替换（旧模块从 director 注销）
+                       ↓
+        敌人移动 → MoveAction 每格开放 MOVE_TILE 插入点
+                       ↓
+        BattleDirector._open_insertion_point：poll 所有来源 → 一起压栈
+                       ↓
+        OverwatchAttackAction.step：先 resolve，**成功后才广播 OVERWATCH_TRIGGERED**
+                       ↓
+        表现层：准星 → 瞄准线 → 子弹 → 逐发 SHOT_RESOLVED 飘字
+```
+
+- **一个单位一条反应源**：同一 (单位, 反应定义) 只能有一个模块；重复开启 = 替换。
+  只 append 的登记表会让同一个能力在同一个插入点被执行 N 次（双倍伤害 + 多条弹道）。
+- **触发事件只描述已提交的行动**：结算被拒（`target_invalid` 等）时只留 `push_warning` +
+  `ACTION_PERFORMED(rejected:…)`，监视保留、**零弹道**；表现层不做兜底演出。
+- 新反应 = 新 `ReactionModule` 子类 + 在 `ReactionRegistry` 登记构造器；**不得**改
+  `BattleDirector` / `BattleSession` 的调度流程，也不得为某个反应写特例（AGENTS §12.3）。
+- 守卫：`test_overwatch_single_trigger`（26 项）、`test_overwatch_scene`、`test_reaction_modules`。
+
 ## 5. 状态所有权（§8.3）
 
 | 状态 | 所有者 | 修改入口 |
@@ -208,18 +233,65 @@ BattleAction（事件/行动栈）
 - **只显示「下一手」**：~EnemyIntent.of_unit()~ 用 ~AiDriver.preview_inputs()~ 的同一批输入调一次
   ~AiBrain.decide()~（不提交、不改状态），所以图标 == 它真要做的那一手。
 - **生命周期**：~ROUND_START~ 给所有敌人算一次；玩家回合内不变；~TURN_START~ / 每做完一手按「下一手」
-  更新；~TURN_END~（或死亡/离场）清空；本大回合不在行动轴上的敌人不画（不谎报「待机」）。
+  更新；~TURN_END~（或死亡/**离场**：撤退 / 被撤走 / 强制溃退）清空 —— 离场只删视图是不够的，
+  必须同时把 `EnemyIntentPresenter.icons` 里那一项清掉，否则 `ensure_missing()`（只补缺的）
+  会让这份陈旧图标永远留着。
+- **不在本大回合行动轴上的敌人**（波次刚刷出来、排到下一轮）按「下一轮首次行动」预判：
+  临时按满 AP 算一次再还原（不改持久状态）；**不画成「待机」骗人**。
 - **画在哪**：~UnitView~ 的 HP 条外侧左端（边长 = 条高 × 1.2，按贴图原比例缩放，暗底提对比），
   与右侧护甲徽章对称。
-- 旧的蓝/黄/红意图线、剪断、逐格对账、0.5s 自愈、~IntentOverlay~ / ~IntentStyle~ 已按用户口径整体删除。
+- 实现：`EnemyIntentPresenter.refresh_all / update / clear / ensure_missing / tick`；
+  守卫 `test_enemy_intent_icon`（48 项，含离场清空）。
+- 旧的蓝/黄/红意图线、剪断、逐格对账、0.5s **全量重算**、~IntentOverlay~ / ~IntentStyle~ 已按用户口径整体删除。
+  保留的 0.5s `tick()` 只跑 `ensure_missing()`（**只补缺的**，绝不改已有图标），与「玩家回合内不变」不冲突。
+
+## 7.3 开火演出门禁（2026-12-07，用户报「先后两枚子弹」）
+
+- **一份状态**：`BattleScene._fire_in_flight`（唯一写入点 `begin_fire_presentation` / `end_fire_presentation`）。
+- **窗口**：从 `try_attack` / `try_target_shot` 开始，到行动**提交**（`battle_presenter._advance_impl` 里
+  `submit_next()` 之后）为止 —— **不等敌方回合结束**，否则敌方回合里玩家连点单位查看都会被当成
+  「上一枪还在演出中」。这段里 `on_input` / `on_click` / `on_skill_pressed` 一律**拒绝并留痕**
+  （`Reject` scope「开火演出」+ HUD），因为第二次点击会再走一遍 `try_attack`：
+  多飞一条弹道，而第二次行动已经是过期意图（伤害不变）。
+- **兜底**：`try_attack` / `try_target_shot` 在 `_advance_until_player_turn()` 返回后也调一次 `end`
+  （幂等），覆盖「战斗结束 / 提交被丢弃」这类提前返回。
+- **为什么不复用 `input_locked`**：那是剧本演出的锁，所有者是 `StoryActionPort`；共用会出现两份解锁真相。
+- **看门狗**：`FIRE_PRESENTATION_TIMEOUT_MS = 8000`，只在**推进循环已停下**时判泄漏并强制复位（AGENTS §9.4）。
+- 守卫：`test_fire_presentation_gate`（12 项，真实鼠标事件 + 真实场景；含「敌方回合推进中点单位不被拦」）。
+
+## 7.4 章节隔离（volume）—— 四道防线与覆盖边界
+
+规则细节在 [`../DEVELOPMENT.md`](../DEVELOPMENT.md)；这里只记代码落点与边界。
+
+| 防线 | 代码/数据 | 一句话 |
+|---|---|---|
+| 静态 | `systems/assembly/volume_audit.gd`（V2/V3/V4/V5/V6/V8/**V9**/**V10 资产归属**）、`content_validator.gd`（每文件必须 `volume`）、`tools/tests/test_architecture.mjs`（依赖方向 + 共享层禁章字面量） | 跨章引用、shared 依赖私有、未登记内容族、跨卷资产引用、共享层写死章名 → 全红 |
+| 数据 | `systems/assembly/volume_fingerprint.gd`、`systems/script/story_digest.gd`、`tools/godot_tools/volume_digest.gd`、`tests/fixtures/volume_fingerprints.json`、`volume_digest.json` | 每章指纹（内容 + **引用资产字节** + **全局共享数据** + 内容族索引）与每章 digest（真实地图 3 局自动对局 **+ 剧本控制流**：章节/动作/等待/SKIP 补跑） |
+| 运行时 | `systems/assembly/volume_scope.gd` + `BattleScene._check_volume_scope` | 两层：关卡直接引用的 unit/weapon + **引用链**（单位→技能/主副武器/护甲·小道具/反应/AI profile→Hediff）；越界**拒绝开战**（HUD + `Reject` + 控制台），绝不跳过单位 |
+| 流程 | `tools/check_volumes.ps1`（content/all/shared 三档）+ `data/dev/layer_matrix.json` | L0 只改本章内容 / L1 shared 内容 / L2 共享逻辑 / L3 公式，各自必跑的门禁 |
+
+- **内容族只登记一次**：`systems/assembly/content_families.gd`。审计快照表 / 指纹 `CONTENT_KINDS` /
+  校验器 `VOLUME_CONTENT_DIRS` / 运行时 `VOLUME_DIRS` / V9 目录白名单 / 全局数据排除清单**全部由它派生**，
+  一致性有守卫（`test_volume_audit`）。新增一族 = 改这一张表。
+- **内容族清单（10 + 全局）**：units、skills、weapons、hediffs、ai、target_profiles、equipments、reactions、maps、story
+  （每文件必须显式 `volume: volN|shared`）；全局共享族 ui / codex / fx / campaign，改动会进**每一卷**指纹；
+  `data/{weapons,hediffs,equipments,reactions}/_index.json` 是加载驱动，只进 `shared` 指纹。
+- **资产归属**：`data/content/asset_ownership.json`（目录前缀/通配符 → `shared` 或 `volN`）。
+  一卷的自有内容只能引用「本卷 or shared」；同一资产被 ≥2 卷引用必须声明 shared（V10）。
+- **覆盖边界（写清，不假装）**：画面/观感（镜头/立绘/CG/音效）仍由每章手测清单兜底；资产归属是「声明 + 使用」两级
+  （未声明允许单卷使用，第二卷引用时要求声明）；真实第二关（Betegale）尚未走通全程，落地时按 DEVELOPMENT §5 八步执行。
 
 ## 8. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（189 套件/6631 断言/~93s）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（198 套件/6913 断言/~86s；含 ARCH_GUARD / COMMIT_GUARD）
+powershell -NoProfile -File tools\check_volumes.ps1 -Scope all  # 章节隔离门禁（审计 + 指纹 + digest）
+node game/tools/tests/test_architecture.mjs                    # 架构守卫（已并入全量，单独跑用这条）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项
 node game/tools/tests/test_editor_godot_e2e.mjs                # 编辑器导出 → Godot 24 项
 node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性
 ~~~
+
+`run_all_tests.ps1` 的正常输出形如：`ARCH_GUARD=PASS` / `COMMIT_GUARD=PASS` / `SUITES=198 TOTAL=6913 FAILSUITES=0 WALL=86s` / `SMOKE_EXIT=0`。
 
 新增依赖必须在提交说明里写方向；反向边一律回退。

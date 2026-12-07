@@ -53,9 +53,18 @@
 | `data/story/*.json` | 引用它的场景/关卡所属章 | 否（必须登记 `volumes[].story_files`） |
 | `data/units/*.json` | 新增默认**本章私有**；通用敌人/NPC 走 `shared` 并登记 | 仅 `shared` |
 | `data/skills/*.json` | 同上 | 仅 `shared` |
-| `data/weapons/*.json`、`data/equipments/` | `shared`（武器是基础设施）；章专属武器标章 | 仅 `shared` |
+| `data/weapons/` | `shared`（武器是基础设施）；章专属武器标章 | 仅 `shared` |
+| `data/equipments/`（护甲/小道具） | `shared`；章专属装备标章 | 仅 `shared` |
+| `data/reactions/`（回合外行动定义） | `shared`；章专属反应标章 | 仅 `shared` |
 | `data/hediffs/`、`data/ai/profiles/`、`data/combat/target_profiles/` | `shared`，章专属版本标章 | 仅 `shared` |
-| `data/balance/`、`data/weapons/` 数值 | `shared`（改 = L3，见 §7） | 全局 |
+| 全局共享数据：`data/ui/`、`data/codex/`、`data/fx/`、`data/skill_effects.json`、`data/ai/weights.json` | **不属于任何一章**（所有章都可能用到） | 全局：改它 → **每一卷**指纹都变 |
+| 内容族索引 `data/{weapons,hediffs,equipments,reactions}/_index.json` | **加载驱动**（决定注册表里有哪些 id） | 全局：改它 → `shared` 指纹变 |
+| `assets/`（美术 / 音频） | 归属写在 **`data/content/asset_ownership.json`**（目录前缀或通配符 → `shared` / `volN`）；未声明 = 允许单卷使用 | 一卷只能引用「本卷 or shared」；多卷共用必须声明 shared（V10） |
+| `data/balance/`、武器数值 | `shared`（改 = L3，见 §7） | 全局 |
+
+> **归属是机器校验的**：`ContentValidator` 要求上面前 10 个内容族**每个文件**都显式写 `volume`；
+> `VolumeAudit` 的 V9 还要求 `data/` 下**不允许出现没登记的新目录** ——
+> 新开一个内容族却没人想起章节归属，会在门禁里直接红（2026-12-07 补：`equipments`/`reactions` 就是这么漏的）。
 | `scripts/**`（除 `scripts/testing/`） | **共享层**，不写章差异 | 全局（按 §7 门禁） |
 | `assets/`（章专属立绘、地图素材、BGM） | 按内容所属章 | 引用则须 `shared` |
 | `doc/关卡说明/<卷>/` | 该章私有 | 否 |
@@ -96,8 +105,8 @@
 | **L-公式** | `scripts/systems/combat/`、`scripts/core/` 的战斗部分 | `test_combat_*`、`test_bigmap_combat_parity`、`test_save_random_parity` | 每章 battle digest + `battle_flow_10` |
 | **L-逻辑** | 回合/行动/存档/进度 | `test_turn_*`、`test_save_*`、`test_campaign_progress` | 每章 digest 终态 + 存档快照 parity |
 | **L-UI 通用** | `scripts/ui/`（非章私有面板） | `test_ui_hud_layout`、`test_ui_battle_click_router`、`test_ui_battle_scene_flow`、`test_ui_click_verify` | e2e 点击 + 每章手测清单 |
-| **L-剧本** | `scripts/systems/script/`、`story_*` | `test_story_runner`、`test_story_actions`、`test_story_skip_*` | 每章剧本内容校验 + 段落跳/重试 |
-| **L-管线** | `scripts/systems/assembly/` | `test_content_pipeline`、`test_volume_audit` | 全库静态审计 + 每章指纹 |
+| **L-剧本** | `scripts/systems/script/`、`story_*` | `test_story_runner`、`test_story_actions`、`test_story_skip_*`、`test_story_digest` | 每章剧本控制流 digest（动作序列/等待/SKIP 补跑）+ 内容校验 |
+| **L-管线** | `scripts/systems/assembly/` | `test_content_pipeline`、`test_volume_audit`、`test_volume_fingerprints`、`test_volume_scope`、`test_volume_baselines`、`test_layer_matrix` | 全库静态审计 + 每章指纹（含资产/全局数据）+ 每章 digest |
 
 层与套件的对应关系写在 [`game/data/dev/layer_matrix.json`](game/data/dev/layer_matrix.json)，由 [`test_layer_matrix.gd`](game/tests/test_layer_matrix.gd) 保证**不腐烂**（覆盖 100%、套件文件存在、每层有 oracle）。
 
@@ -118,9 +127,28 @@
 
 ### 7.2 四道防线（缺一不可）
 
-1. **静态**：`VolumeAudit`（跨章引用）+ `test_architecture`（依赖方向、shared 零出边、**共享层禁章/关卡字面量**）+ `test_layer_matrix`（层矩阵覆盖 100%、每层有套件、每章有基线）。
-2. **数据**：每章**内容指纹**（内容语义哈希）+ 每章**战斗 digest**（真实地图、固定 seed、自动对局）。
+1. **静态**：
+   - `VolumeAudit`：V2 跨章内容引用 / V3 shared 只依赖 shared / V4 campaign↔map 归属一致 /
+     V5 声明关卡有节点 / V6 剧本登记 / V8 跨章 requires 声明 / **V9 `data/` 下不允许出现未登记的内容族** /
+     **V10 资产归属**（跨卷资产引用、多卷共用未声明 shared）。
+     覆盖 **10 个内容族**：units / skills / weapons / hediffs / ai / target_profiles / **equipments** / **reactions** / maps / story。
+     内容族只在一处登记：`systems/assembly/content_families.gd`（审计/指纹/校验器/运行时查表/V9 白名单全部由它派生）。
+   - `ContentValidator`：上面 10 个内容族每个文件必须显式 `volume`（缺失 = 错误，不默认 shared）。
+   - `tools/tests/test_architecture.mjs`（node）：依赖方向（core 不引 ui、systems 不引 core、shared 零出边）+
+     **共享层禁章/关卡字面量**（`volN` / 关卡 id）+ 改动过的逻辑文件必须有测试引用。
+     **2026-12-07 起并入全量门禁**：`run_all_tests.ps1` 会输出 `ARCH_GUARD=PASS|FAIL`，
+     以前它只在文档里"存在"，没人自动跑（等于没有）。
+   - `test_layer_matrix`：层矩阵覆盖 100%、每层至少一个套件、每层有 oracle；`test_volume_baselines`：每章都有指纹/digest/手测清单。
+2. **数据**：每章**内容指纹** + 每章**战斗 digest**。
+   - 指纹 = 本章私有内容 + 本章 campaign 节点 + 引用闭包（含 shared）+ **引用到的资产字节**（美术/音频，
+     按文件 sha256；小人贴图这类前缀式路径会展开成 `_front/_back/_side`）+ **全局共享数据**（`data/` 下
+     不属于任何一章的 11 条 JSON）+ **内容族索引**（只进 `shared`）。
+   - digest = 该章真实地图 + 固定 seed 的 3 局自动对局（事件序列/AI 决策/终态 → sha256）
+     **+ 剧本控制流**（`story_digest.gd`：桩世界走完 StoryRunner，记录章节边界/动作序列/等待条件/SKIP 补跑 → sha256）。
+     缺 story 段的旧基线直接红（不允许「只对战斗、剧本随便改」）。
 3. **运行时**：`VolumeScope` 只放行「本章 + shared」；越界**拒绝开战** + 控制台 + HUD + `Reject.recent()`，绝不静默跳过。
+   **两层**：`check_level`（关卡直接引用的 unit/weapon）+ `check_content_chain`（单位→技能/主副武器/护甲·小道具/
+   反应/AI profile→技能 Hediff）。引用链与静态审计用同一套归属查询（`ContentRegistry.volume_of`），不另写真相。
 4. **流程**：L0–L3 分级门禁 + 独立提交 + 提交声明 + tag 回滚。
 
 ### 7.3 能力化改造：章差异只许落在数据里
@@ -137,8 +165,8 @@
 
 | 基线 | 文件 | 作用 | 谁更新 |
 |---|---|---|---|
-| 内容指纹 | `tests/fixtures/volume_fingerprints.json` | 只改本章 → 本章指纹变、别章不变；改 `shared` → 引用它的章全变 | 改本章内容的人（同提交） |
-| 战斗 digest | `tests/fixtures/volume_digest_<vol>.json` | 真实地图 + 固定 seed 的自动对局摘要；战斗/逻辑层改动的逐章对照 | 同上；L2/L3 必须逐卷解释 diff |
+| 内容指纹 | `tests/fixtures/volume_fingerprints.json` | 只改本章 → 本章指纹变、别章不变；改 `shared` / **资产字节** / **全局共享数据** → 相关章全变 | 改本章内容或资产的人（同提交） |
+| 战斗 + 剧本 digest | `tests/fixtures/volume_digest.json` | 真实地图 + 固定 seed 的自动对局摘要 + 剧本控制流（动作/等待/SKIP 补跑）；战斗/逻辑/剧本层改动的逐章对照 | 同上；L2/L3 必须逐卷解释 diff |
 | 战斗核心对拍 | `tests/fixtures/battle_flow_10.json` | 与章节无关的战斗核心等价性（10 局 3v3） | 只有 **确认行为变更** 时才更新，并写明理由 |
 | 手测清单 | `doc/关卡说明/<卷>/手测清单.md` | digest 覆盖不到的演出/观感/交互手感 | 每次 L2/L3 提交必须按清单过一遍 |
 
@@ -160,6 +188,8 @@ node game/tools/tests/test_doc_integrity.mjs
 ```
 
 通过标准：三条全绿；`check_volumes` 输出**逐卷一行**，任何一卷 FAIL 即不许合入。
+另外 `run_all_tests.ps1` 现在还会打印 `ARCH_GUARD=PASS|FAIL`（依赖方向 + 共享层禁章字面量）；
+如果那台机器没有 `node`，会打印 `ARCH_GUARD=SKIPPED(...)` —— 那就是**这道守卫没生效**，不许当绿。
 
 ### 红牌清单（出现即停手）
 
@@ -210,6 +240,37 @@ node game/tools/tests/test_doc_integrity.mjs
 
 ---
 
-> 配套工具与守卫（本轮交付）：`VolumeAudit`、`VolumeScope`、`volume_fingerprints.json`、`volume_digest_*.json`、
+> 配套工具与守卫：`VolumeAudit`、`VolumeScope`、`volume_fingerprints.json`、`volume_digest.json`、
 > `game/tools/check_volumes.ps1`、`game/data/dev/layer_matrix.json`、`tests/test_volume_*.gd`、`tests/test_layer_matrix.gd`。
 > 这些工具的**存在性与覆盖度**由 `test_layer_matrix` 与 `test_doc_integrity` 守着，防止守则变成过期文档。
+
+## 13. 已知边界（写清，不假装）与补齐记录
+
+### 13.1 2026-12-07 第一批：四个「不改共享代码却影响旧章」的洞
+
+| # | 漏洞 | 不改就怎样 | 现在怎么拦 |
+|---|---|---|---|
+| 1 | **资产字节不在指纹里** | 为了新章改一张共享贴图/音频 → 旧章画面变了，指纹一声不响 | 指纹增加「引用到的资产字节」（章引用的 `res://assets/…` 全量 sha256；前缀式小人贴图展开到 `_front/_back/_side`） |
+| 2 | **全局共享数据不在指纹里** | 往 `data/ui`、`data/codex`、`skill_effects` 里加新章的东西 → 旧章行为/图鉴可能变，无人复核 | 指纹增加「全局共享数据」（`data/` 下不属于任何一章的 JSON）；内容族索引 `_index.json` 进 `shared` 指纹 |
+| 3 | **两个内容族整族漏审计** | `equipments`（护甲/小道具）、`reactions`（回合外行动）没有 `volume`、不在审计表里：`vol1 单位装备 vol2 私有护甲` 永远不报错；shared 内容可以偷偷引用某章私有反应；`armor/gear` 还被错误地当成 `weapons` 查归属 | 两个族进 10 族清单 + 数据补 `volume: shared` + `_refs` 正确映射 + V9 元守卫 |
+| 4 | **静态架构守卫不在门禁里** | 文档写「`test_architecture` 有 R2」但它是靠人手跑的 node 脚本：共享层里写死 `vol2`/`fairy_village_01` 没有任何自动流程会红 | `run_all_tests.ps1` 并入门禁并输出 `ARCH_GUARD=PASS|FAIL`（实测：共享层加一行关卡字面量 → `ARCH_GUARD=FAIL` + `FAILSUITES=1`） |
+
+### 13.2 2026-12-07 第二批：四个边界缺陷（为 vol2「Betegale」开工前补齐）
+
+| # | 缺陷 | 以前会怎样 | 现在怎么拦（守卫） |
+|---|---|---|---|
+| ① | **资产没有归属三态** | `assets/` 没有归属：vol2 可以直接引用 vol1 私有立绘/BGM；两章共用一张图也没人要求声明 shared | 新增声明表 `data/content/asset_ownership.json`（目录前缀 / 通配符 → `shared` 或 `volN`）+ **V10**：跨卷资产引用报错、多卷共用未声明 shared 报错、规则非法报错。守卫 `test_volume_audit`（V10 三条） |
+| ② | **运行期 scope 只核第一层** | `VolumeScope` 只看关卡 JSON 的 unit/main_weapon：shared 单位挂了 vol2 私有技能/护甲/反应/Hediff，运行期看不出来 | `VolumeScope.check_content_chain()` 沿「单位 → 技能 / 主副武器 / 护甲·小道具 / 反应 / AI profile → Hediff」核一遍，越界仍**拒绝开战**（HUD + Reject + 控制台）；`BattleScene` 接线，测试可注入归属。守卫 `test_volume_scope`（5 类深引用 + 真实场景拒绝开战 5 项） |
+| ③ | **digest 不跑剧本演出** | 战斗 digest 把 `script` 整段删掉：改台词/漏 spawn/等待条件写错/SKIP 该补跑没补，自己的门禁全看不见 | `story_digest.gd`：桩世界把 `StoryRunner` 完整走一遍，记录章节边界 + 每条动作/等待 + 每章 SKIP 补跑摘要 → 并入 `volume_digest.json` 基线（缺 story 段直接红；改台词/改等待/删一步都红）。守卫 `test_story_digest` + 每章 digest |
+| ④ | **新内容族要四处登记** | 一族要手填 4 张表 + V9 白名单；`equipments`/`reactions` 就是这么整族漏掉的 | 单一登记表 `systems/assembly/content_families.gd`：`DIR_KINDS` / `CONTENT_KINDS` / `VOLUME_CONTENT_DIRS` / `VOLUME_DIRS` / V9 白名单 / 全局数据排除清单**全部由它派生**；一致性守卫（派生表漂移 = 红） |
+
+### 13.3 仍然存在的边界（知道就好，不许当已覆盖）
+
+1. **画面/观感仍不在机械门禁里**：story digest 覆盖的是剧本**控制流**（章节/动作/等待/SKIP 补跑），
+   不渲染镜头、立绘、CG 时长、音效观感；这些由每章手测清单（`doc/关卡说明/<卷>/手测清单.md`）兜底。
+2. **资产归属是「声明 + 使用」两级**：未声明的资产允许单一卷使用（第二卷引用时 V10 会要求声明）；
+   改共享资产文件本身由指纹兜底（引用它的章全变），不是「谁都不能改」。
+3. **精确计数断言是测试耦合**：新增一章的图鉴/资产/规则会让 `test_asset_declarations`、`test_codex_page` 这类
+   「等于 N」的断言变红。**那不是运行时回归**，是测试要同步；遇到先确认是计数还是行为。
+4. **真实第二关还没走过一遍**：四道防线用伪造快照 + 真场景单测证明过，但「vol2 从 manifest 到 digest 全流程」
+   要等 Betegale 内容落地才能验证——那一步按 §5 八步走，并生成该章自己的指纹/digest/手测清单基线。

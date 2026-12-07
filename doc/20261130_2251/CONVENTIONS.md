@@ -47,7 +47,7 @@
 |---|---|---|
 | 单套件 `-s res://tests/x.gd` | 1.2s | 30s |
 | 真场景套件 | 3–8s | 45s |
-| 全量并行 `tools/run_all_tests.ps1` | ~90s（185 套件 / 6,550 断言） | 180s |
+| 全量并行 `tools/run_all_tests.ps1` | ~86s（198 套件 / 6,913 断言；含 ARCH_GUARD / COMMIT_GUARD） | 180s |
 | `--import` | 6s | 60s |
 
 - 前台 timeout ≤ 实测×2 且 ≤90s；后台用轮询（wait ≤ 实测×2）。
@@ -67,6 +67,10 @@
 - 一个 commit 一个契约；迁移类提交（重命名/删目录）要求行为零变化。
 - 提交信息：`type(scope): 中文标题` + 正文（改了什么/为什么/守卫/验证数字）。
 - 不提交：`.godot/`、临时截图/日志、`_fence_canvas.png`、`game/tools/tests/_editor_*.png`。
+- **`.ps1` 必须保持「UTF-8 + BOM」**：本机是 Windows PowerShell 5.1，没有 BOM 时它按 ANSI 解码源码，
+  中文注释会把换行/引号吞掉 → 整个脚本 Parse Error（2026-12-07 真踩：编辑工具重写 `run_all_tests.ps1`
+  时把 BOM 去掉了，门禁直接跑不起来）。改完 `.ps1` 先 `ParseFile` 验一次，必要时把 BOM 补回去；
+  新增代码块尽量只用 ASCII 字面量（`ARCH_GUARD` 那段就是）。
 
 
 ## 跨系统通信的两种合法形态（2026-12-06 审计口径，补 AGENTS §8.2）
