@@ -1,0 +1,57 @@
+{
+  "volume": "vol2",
+  "_comment": "贝特佳勒湖的幸存者（倒地待救）。不是第二套系统：单位运行时 + 倒地态 + survivor 倒计时（dying_in 来自关卡条目，逐人独立）。",
+  "id": "fae_survivor",
+  "name": "风仙幸存者",
+  "name_en": "Fae Survivor",
+  "side_hint": "player",
+  "role": "support",
+  "avatar": "Alyosha",
+  "element": "anemo",
+  "level1": {
+    "HP": 1,
+    "SPEED": 3,
+    "SHOOT": 0.5,
+    "STRIKE": 0.3,
+    "WILL": 40,
+    "MOTIVE": 10
+  },
+  "level2": {
+    "DEF": 0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [],
+  "equipment": {
+    "main": null,
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "reactions": [],
+  "ai_profile": "default",
+  "pressure": "待救",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/curly",
+    "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "tints": {
+      "hair": "#8C7A66",
+      "apparel": "#5E5A54",
+      "head": "#E8DCD0",
+      "body": "#E8DCD0"
+    }
+  },
+  "schema_version": 1
+}

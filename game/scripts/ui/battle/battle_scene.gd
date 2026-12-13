@@ -451,7 +451,7 @@ func _ready() -> void:
 	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
 	_level_meta = level_meta
 	objectives = MissionObjectives.from_level(level_meta)
-	_apply_script_idle_units(level_meta.get("script", {}) as Dictionary)
+	# 剧本待机单位在 BattleScenario 装配期就标好了（core 一份实现，工具/测试同路径）
 	# 失败重试：先回填单位状态/站位/靶子（波次在波次系统装配后回填）
 	if not retry_data.is_empty():
 		var snapshot_errors: Array[String] = BattleSnapshot.apply(
@@ -640,10 +640,6 @@ func _unhandled_input(event: InputEvent) -> void:
 ## ---------------- 剧本装配与回调（模块：battle_story_wiring.gd） ----------------
 
 ## 数据声明的剧本待机单位（引导 NPC）→ UnitState 标记；缺失单位必须报错，不静默
-func _apply_script_idle_units(script_data: Dictionary) -> void:
-	BattleStoryWiringClass.apply_idle_units(scenario, script_data)
-
-
 ## BGM：全场景**共用一个**常驻播放器（挂在 root 下），所以「同一首跨场景」是接着播、不重头播。
 ## 剧本来换曲只走它（不碰 AudioStreamPlayer 细节）。
 func _ensure_bgm_player() -> BgmPlayer:

@@ -49,6 +49,17 @@
       ],
       "checklist": "doc/关卡说明/妖精村/手测清单.md",
       "unlocks_from": []
+    },
+    "vol2": {
+      "title": "贝特佳勒湖战役",
+      "levels": [
+        "betegale_lake_01"
+      ],
+      "story_files": [],
+      "checklist": "doc/关卡说明/贝特佳勒湖战役/手测清单.md",
+      "unlocks_from": [
+        "vol1"
+      ]
     }
   }
 }

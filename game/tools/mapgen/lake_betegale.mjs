@@ -1,0 +1,261 @@
+// game/tools/mapgen/lake_betegale.mjs
+// 贝特佳勒湖（vol2 / betegale_lake_01）地图生成器 —— **固定 seed，一次落盘冻结**。
+//
+// 用户口径（2026-12-07 三轮问答）：
+//   · 90×60，雪原群系，中央一个巨大的湖泊（**只有浅水**，湖泊可以自由穿行）；
+//   · 80 名幸存者的位置与死亡倒计时（8~16 大回合）**生成时 roll 好写进 JSON**，之后永不改变；
+//   · 6 名装饰性巡逻线列军沿地图外围绕圈（路线固定在数据里）；
+//   · 右下角 7×7 常驻撤离区；
+//   · 地表稀疏断壁残垣（钢黑色墙）。
+//
+// 用法：
+//   node game/tools/mapgen/lake_betegale.mjs            # 生成并写盘
+//   node game/tools/mapgen/lake_betegale.mjs --verify   # 只核对：同 seed 必须逐字节复现
+//
+// 为什么是"生成一次然后冻结"：地图完成后位置即固定（地图.md），而 baseline/digest/对拍
+// 都要求同一 seed 稳定复现 —— 运行期随机生成会让这一切不可能成立。
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { generateMap, exportMap, createRng, rleEncode } from './mapgen.mjs';
+import { CHAPTERS } from './betegale_story.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const gameDir = path.join(here, '..', '..');
+const OUT = path.join(gameDir, 'data', 'maps', 'betegale_lake_01.json');
+
+const WIDTH = 90;
+const HEIGHT = 60;
+const SEED = 20261207;
+const LEVEL_ID = 'betegale_lake_01';
+const VOLUME = 'vol2';
+
+// 湖泊：中心偏上，上下左右各留 10 格左右（地图.md §1）
+const LAKE = { polygon: [[18, 10], [72, 10], [72, 50], [18, 50]] };
+// 撤离区：右下角 7×7
+const EXIT_X = 82;
+const EXIT_Y = 52;
+const EXIT_SIZE = 7;
+
+// ------------------------------------------------------------------ 工具
+
+function readColors() {
+  const file = path.join(gameDir, 'data', 'mapgen', 'tile_colors.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8')).colors;
+}
+
+/** 墙体 mask → atlas 标签（与 mapgen/village.mjs 同一套约定）。 */
+function wallLabel(mask) {
+  return 'r' + (3 - (mask >> 2)) + 'c' + (mask & 3);
+}
+
+function isInside(x, y) {
+  return x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
+}
+
+// ------------------------------------------------------------------ 生成
+
+function build() {
+  const colors = readColors();
+  const map = generateMap({
+    width: WIDTH,
+    height: HEIGHT,
+    seed: SEED,
+    // 整张图一个雪原区域；湖单独给（generateMap 会把水系从区域里挖出来）
+    regions: [{ biome: 'snow', polygon: [[0, 0], [WIDTH, 0], [WIDTH, HEIGHT], [0, HEIGHT]] }],
+    lakes: [LAKE],
+    colors,
+  });
+
+  // 「最深处是浅海，没有深海」：把所有深水格改成浅水（湖泊可自由穿行）。
+  let deepFixed = 0;
+  for (let i = 0; i < map.terrainNames.length; i++) {
+    const name = map.terrainNames[i];
+    if (name === 'waterdeepramp' || name === 'ocean') {
+      map.terrainNames[i] = 'watershallowramp';
+      deepFixed++;
+    }
+  }
+
+  const exported = exportMap(map, { id: LEVEL_ID });
+  const rng = createRng(SEED ^ 0x5eed);
+
+  // ---------------- 断壁残垣：稀疏短墙（钢黑色墙），不挡湖心、不封撤离区
+  const wallGrid = new Int32Array(WIDTH * HEIGHT).fill(-1);
+  const wallPalette = [];
+  const wallIndex = new Map();
+  const isExit = (x, y) => x >= EXIT_X && y >= EXIT_Y && x < EXIT_X + EXIT_SIZE && y < EXIT_Y + EXIT_SIZE;
+  const inLake = (x, y) => x >= LAKE.polygon[0][0] && x <= LAKE.polygon[1][0] &&
+    y >= LAKE.polygon[0][1] && y <= LAKE.polygon[2][1];
+
+  const wallCells = new Set();
+  const wallCount = 34;
+  for (let n = 0; n < wallCount; n++) {
+    const x0 = 2 + Math.floor(rng() * (WIDTH - 6));
+    const y0 = 2 + Math.floor(rng() * (HEIGHT - 6));
+    const horizontal = rng() < 0.5;
+    const length = 2 + Math.floor(rng() * 4);
+    for (let s = 0; s < length; s++) {
+      const x = horizontal ? x0 + s : x0;
+      const y = horizontal ? y0 : y0 + s;
+      if (!isInside(x, y) || inLake(x, y) || isExit(x, y)) continue;
+      wallCells.add(y * WIDTH + x);
+    }
+  }
+  const hasWall = (x, y) => isInside(x, y) && wallCells.has(y * WIDTH + x);
+  for (const index of wallCells) {
+    const x = index % WIDTH;
+    const y = Math.floor(index / WIDTH);
+    const mask = (hasWall(x, y - 1) ? 1 : 0) | (hasWall(x + 1, y) ? 2 : 0) |
+      (hasWall(x, y + 1) ? 4 : 0) | (hasWall(x - 1, y) ? 8 : 0);
+    const file = 'res://assets/ui/wall/compactedmachinery_atlas/' + wallLabel(mask) + '.png';
+    if (!wallIndex.has(file)) {
+      wallIndex.set(file, wallPalette.length);
+      wallPalette.push(file);
+    }
+    wallGrid[index] = wallIndex.get(file);
+  }
+  exported.palette.walls = wallPalette;
+  exported.layers.walls = rleEncode(WIDTH, HEIGHT, wallGrid);
+
+  // ---------------- 出生点：阿廖莎在湖心
+  const alyoshaCell = [Math.floor(WIDTH / 2), Math.floor(HEIGHT / 2)];
+
+  // ---------------- 80 名幸存者：位置 + 死亡倒计时全部 roll 好落盘
+  const units = [{
+    unit_id: 1,
+    config: 'alyosha',
+    side: 'PLAYER',
+    cell: alyoshaCell,
+    main_weapon: '',
+    side_weapon: '',
+    // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
+    level1_override: { SPEED: 36 },
+    rank: 'Normal',
+  }];
+  const survivorCells = [];
+  const used = new Set([alyoshaCell[1] * WIDTH + alyoshaCell[0]]);
+  const survivors = 80;
+  let nextId = 2;
+  let guard = 0;
+  while (survivorCells.length < survivors && guard < 20000) {
+    guard++;
+    const x = 1 + Math.floor(rng() * (WIDTH - 2));
+    const y = 1 + Math.floor(rng() * (HEIGHT - 2));
+    const index = y * WIDTH + x;
+    if (used.has(index) || wallCells.has(index) || isExit(x, y)) continue;
+    // 幸存者不站在撤离区里，也不站在阿廖莎脚下
+    used.add(index);
+    survivorCells.push([x, y]);
+  }
+  for (const [x, y] of survivorCells) {
+    units.push({
+      unit_id: nextId++,
+      config: 'fae_survivor',
+      side: 'PLAYER',
+      cell: [x, y],
+      dying_in: 8 + Math.floor(rng() * 9), // 8..16 大回合
+      rank: 'Normal',
+    });
+  }
+
+  // ---------------- 6 名装饰性巡逻线列军：绕地图外圈的四条边
+  const ring = [];
+  for (let x = 2; x < WIDTH - 2; x++) ring.push([x, 2]);
+  for (let y = 3; y < HEIGHT - 2; y++) ring.push([WIDTH - 3, y]);
+  for (let x = WIDTH - 4; x >= 2; x--) ring.push([x, HEIGHT - 3]);
+  for (let y = HEIGHT - 4; y >= 3; y--) ring.push([2, y]);
+  const patrols = 6;
+  const idleUnits = [];
+  for (let i = 0; i < patrols; i++) {
+    const start = Math.floor((ring.length / patrols) * i);
+    const [x, y] = ring[start];
+    const patrolId = nextId++;
+    idleUnits.push(patrolId);
+    units.push({
+      unit_id: patrolId,
+      config: 'fatui_line_infantry',
+      side: 'ENEMY',
+      cell: [x, y],
+      rank: 'Normal',
+      // 路线整圈写进数据：挡住就停（PatrolDriver 留痕），不穿人
+      patrol: { path: ring, stride: 4, start },
+    });
+  }
+
+  // ---------------- 撤离区（右下角 7×7）
+  const extraction = [];
+  for (let y = EXIT_Y; y < EXIT_Y + EXIT_SIZE; y++) {
+    for (let x = EXIT_X; x < EXIT_X + EXIT_SIZE; x++) {
+      if (isInside(x, y)) extraction.push([x, y]);
+    }
+  }
+
+  return {
+    ...exported,
+    volume: VOLUME,
+    _comment: '贝特佳勒湖（vol2）：固定 seed 生成后冻结。位置/倒计时全部落盘，运行期不再随机。',
+    _generator: 'game/tools/mapgen/lake_betegale.mjs',
+    schema_version: 2,
+    level_id: LEVEL_ID,
+    title: '贝特佳勒湖（营救）',
+    grid_size: [WIDTH, HEIGHT],
+    player_units_source: 'fixed',
+    required_units: ['alyosha'],
+    auto_units: ['alyosha'],
+    extraction,
+    objectives: {
+      kind: 'rescue',
+      required: 3,
+      tiers: [
+        { rescued: 3, label: '通关' },
+        { rescued: 6, label: '优秀' },
+        { rescued: 9, label: '完美' },
+      ],
+    },
+    restrictions: {
+      alyosha: {
+        actions: ['main_weapon_fire', 'sub_weapon_fire', 'melee_fire', 'emergent_medical'],
+        skills: { only: ['alyosha_carry'] },
+      },
+    },
+    units,
+    // 剧本 9 章（数据源 = betegale_story.mjs）；巡逻线列军列进 idle_units → 不占行动轴
+    script: { version: 1, retry: 'chapter', idle_units: idleUnits, chapters: CHAPTERS },
+    waves: [],
+    targets: [],
+    _stats: {
+      survivors: survivorCells.length,
+      patrols,
+      walls: wallCells.size,
+      deep_water_fixed: deepFixed,
+      extraction: extraction.length,
+    },
+  };
+}
+
+// ------------------------------------------------------------------ 主流程
+
+const verified = process.argv.includes('--verify');
+const level = build();
+const text = JSON.stringify(level);
+
+if (verified) {
+  const existing = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  if (existing !== text) {
+    console.error('✗ 复现失败：同 seed 生成结果与落盘文件不一致（禁止手改地图文件）');
+    console.error('  落盘 ' + existing.length + ' 字节 / 现算 ' + text.length + ' 字节');
+    process.exit(1);
+  }
+  console.log('✓ 复现一致：' + OUT + '（' + (Buffer.byteLength(text) / 1024).toFixed(1) + 'KB）');
+  process.exit(0);
+}
+
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, text, 'utf8');
+console.log('地图 ' + WIDTH + '×' + HEIGHT + ' seed=' + SEED + ' -> ' + OUT);
+console.log('  体积 ' + (Buffer.byteLength(text) / 1024).toFixed(1) + 'KB');
+console.log('  地形 ' + level.palette.terrain.length + ' 种 / 幸存者 ' + level._stats.survivors +
+  ' 名 / 巡逻 ' + level._stats.patrols + ' 名 / 墙 ' + level._stats.walls +
+  ' 格 / 深水改浅 ' + level._stats.deep_water_fixed + ' 格 / 撤离 ' + level._stats.extraction + ' 格');

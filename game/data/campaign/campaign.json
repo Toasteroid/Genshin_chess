@@ -28,9 +28,27 @@
         0,
         0
       ],
-      "next": [],
+      "next": [
+        "betegale_lake_01"
+      ],
       "requires": [],
       "volume": "vol1"
+    },
+    {
+      "id": "betegale_lake_01",
+      "line": "vodyanitsa",
+      "title": "贝特佳勒湖 第一关",
+      "subtitle": "营救   湖畔的金血   救出尽可能多的同族",
+      "level_path": "res://data/maps/betegale_lake_01.json",
+      "pos": [
+        1,
+        0
+      ],
+      "next": [],
+      "requires": [
+        "fairy_village_01"
+      ],
+      "volume": "vol2"
     }
   ]
 }

@@ -1835,6 +1835,53 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 
 **等价性**：全量 **202 套件 / 7,004 断言 / 0 失败 / 91.4s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
+## 八十七、2026-12-07 第二关内容落盘（地图 / 单位 / 剧本，B4+B5+B6）
+
+**用户口径**：「第二关剧本和地图还没有做呢」+ 9 章切法 + SPEED 36 + 5 张背景由我拷入并登记 vol2。
+**地图.md 口径**：90×60 雪原、中央大湖（只有浅水）、80 名幸存者（倒地，8~16 大回合）、
+6 名装饰性线列军、右下角 7×7 撤离区、稀疏断壁残垣、通关 3 / 优秀 6 / 完美 9。
+
+**做法**：
+- `tools/mapgen/lake_betegale.mjs`：复用现有 `mapgen.mjs`（区域/湖泊/物种散落/RLE）生成 90×60；
+  **固定 seed（20261207）一次落盘冻结**，`--verify` 逐字节核对复现（手改关卡文件会被挡住）。
+  深水（`waterdeepramp`/`ocean`）全部改成 `watershallowramp` = 「只有浅水，可自由穿行」；
+  幸存者位置与 `dying_in`、巡逻路线、撤离格、目标档位、关卡级限制**全部烘进 JSON**。
+- `tools/mapgen/betegale_story.mjs`：9 章剧本的唯一数据源，生成时嵌进关卡 `script` 段；
+  第⑤章 = `battle_start` + `wait flag battle_result_continue`（结算页「继续」写这个 flag），
+  巡逻线列军列进 `script.idle_units` → 不占行动轴、不开火。
+- 数据：`data/units/fae_survivor.json`（vol2，倒地待救）、`data/skills/alyosha_carry.json`（vol2，
+  `effect: carry` / `ap: 0` / `range: 4` / `targets: downed_ally`）；
+  关卡条目用 `dying_in` / `patrol` / `level1_override: {SPEED: 36}` / `restrictions` 声明内容。
+- 登记：`content_manifest.volumes.vol2`（title/levels/story_files/checklist/unlocks_from）、
+  `campaign.json` 新增节点 + vol1 → vol2 的 `requires` 链、`asset_ownership.json` 的 `volumes.vol2`（5 张背景）。
+
+**顺带合流（真回归）**：`script.idle_units` 的打标原本在 `BattleStoryWiring`（UI），
+于是 **digest 工具里巡逻兵会开火、把阿廖莎打死**（steps=27 就 over），而游戏里不会 ——
+基线测的不是玩家看到的东西。现在下沉到 `BattleScenario._build` 装配期，删掉 UI 侧重复实现；
+工具、内容校验、测试、游戏走同一条路径。
+
+**先红后绿**：`check_volumes -Scope content -Vol vol2` 从「基线缺卷 / campaign 缺节点」→ PASS；
+`test_level_select_page` 原来硬编码「1 张关卡卡」（= 把内容数量写进断言）→ 改成数据驱动
+（卡数 == 关卡目录数，且 vol1/vol2 两张都在）。
+
+**影响面**
+```
+层：L0（新增 vol2 内容）+ L1（manifest/campaign/资产归属）
+卷：vol2 新增；vol1 三个 seed 战斗 digest 与剧本 digest 一字未变（指纹 vol1/shared 未变）
+写：lake_betegale.mjs（新）、betegale_story.mjs（新）、data/maps/betegale_lake_01.json（生成物）、
+    data/units/fae_survivor.json（新）、data/skills/alyosha_carry.json（新）、content_manifest/campaign/asset_ownership、
+    volume_fingerprints.json / volume_digest.json（新增 vol2 段）、battle_scenario.gd（idle_units 下沉）、
+    battle_scene.gd / battle_story_wiring.gd（删重复实现）、test_level_select_page.gd（数据驱动）
+读：选关页（两张卡）、digest 工具、检查门禁
+用户路径：选关页进第二关 -> 9 章剧本 -> 抱人营救 -> 结算页 -> 战后 4 章
+```
+
+**等价性**：全量 **202 套件 / 7,014 断言 / 0 失败 / 89.4s**（含新增内容后的 digest）、
+`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`check_volumes -Scope content -Vol vol2` PASS（manifest/campaign/指纹/digest/手测清单全齐，
+剧本 9 章 124 条动作/等待可走完）。
+
+
 
 
 

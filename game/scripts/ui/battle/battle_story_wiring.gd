@@ -9,16 +9,8 @@ extends RefCounted
 ##
 ## 依赖方向：ui/battle（表现）→ systems/script（接口/逻辑）+ core（只读）。
 
-## 剧本待机单位（引导 NPC）：数据声明 → UnitState 标记；缺失单位必须报错，不静默
-static func apply_idle_units(scenario: BattleScenario, script_data: Dictionary) -> void:
-	if scenario == null:
-		return
-	for raw_id: Variant in (script_data.get("idle_units", []) as Array):
-		var idle_unit: UnitState = scenario.unit_by_id(int(raw_id))
-		if idle_unit == null:
-			push_error("BattleScene: script.idle_units 指向不存在的单位 %s" % str(raw_id))
-			continue
-		idle_unit.set_scripted_idle(true)
+## 剧本待机单位（引导 NPC / 装饰性巡逻）改由 BattleScenario 装配期统一打标
+## （core 一份实现：digest 工具、内容校验、测试与游戏走同一条路径）。
 
 
 ## 切场景前的校验（纯判定）：空路径 / 文件不存在都返回可报错的原因。

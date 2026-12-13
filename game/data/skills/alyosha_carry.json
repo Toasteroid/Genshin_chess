@@ -1,0 +1,17 @@
+{
+  "volume": "vol2",
+  "id": "alyosha_carry",
+  "name": "抱起",
+  "kind": "active",
+  "ap": 0,
+  "end_turn": false,
+  "cd": 0,
+  "targets": "downed_ally",
+  "range": 4,
+  "effect": "carry",
+  "range_note": "正上/正下/正左/正右 4 格（斜角不行）",
+  "icon": "",
+  "description": "把正上/正下/正左/正右 4 格内倒地的同族抱起来（0 AP，不结束回合）。抱着走到撤离区，幸存者自动撤走；再点一次就是放下。",
+  "quote": "他一个人，把一具具遗体从湖畔搬回村子。",
+  "schema_version": 1
+}

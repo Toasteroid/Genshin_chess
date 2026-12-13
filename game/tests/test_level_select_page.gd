@@ -17,8 +17,15 @@ func _initialize() -> void:
 	for node: Node in page.find_children("*", "PanelContainer", true, false):
 		if node.has_meta("level_id"):
 			cards.append(node)
-	_check("读到 1 张关卡卡", cards.size() == 1)
-	_check("关卡 id 正确", not cards.is_empty() and str(cards[0].get_meta("level_id")) == "fairy_village_01")
+	# 卡数量必须与关卡目录**数据驱动**一致（以前硬编码 1 张：加第二关就会红，
+	# 那是把测试耦合写进了断言，不是真回归）
+	_check("关卡卡数量与关卡目录一致（%d / %d）" % [cards.size(), page._levels.size()],
+		cards.size() == page._levels.size() and cards.size() >= 2)
+	var ids: Array[String] = []
+	for card: Node in cards:
+		ids.append(str(card.get_meta("level_id")))
+	_check("两张关卡卡都在（%s）" % str(ids),
+		ids.has("fairy_village_01") and ids.has("betegale_lake_01"))
 	var entry: Array = []
 	for level: Dictionary in page._levels:
 		entry.append(level)

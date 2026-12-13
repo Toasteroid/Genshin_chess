@@ -82,6 +82,109 @@
           "ticks": 31
         }
       }
+    },
+    "vol2": {
+      "betegale_lake_01": {
+        "games": [
+          {
+            "digest": "88ea3c05465c3c9dfbffbee3998739b3ab5ebe002f74d606f9682f0ba5c49a3e",
+            "flow_count": 236,
+            "over": true,
+            "rounds": 2,
+            "seed": 20261206,
+            "steps": 27
+          },
+          {
+            "digest": "88ea3c05465c3c9dfbffbee3998739b3ab5ebe002f74d606f9682f0ba5c49a3e",
+            "flow_count": 236,
+            "over": true,
+            "rounds": 2,
+            "seed": 20261337,
+            "steps": 27
+          },
+          {
+            "digest": "88ea3c05465c3c9dfbffbee3998739b3ab5ebe002f74d606f9682f0ba5c49a3e",
+            "flow_count": 236,
+            "over": true,
+            "rounds": 2,
+            "seed": 20261468,
+            "steps": 27
+          }
+        ],
+        "scenario": "res://data/maps/betegale_lake_01.json",
+        "seeds": 3,
+        "story": {
+          "chapters": [
+            {
+              "id": "betegale_1_diary",
+              "skip_derived": 0,
+              "skip_dropped": 13,
+              "skip_replayed": 0,
+              "steps": 13
+            },
+            {
+              "id": "betegale_2_memory",
+              "skip_derived": 0,
+              "skip_dropped": 6,
+              "skip_replayed": 0,
+              "steps": 6
+            },
+            {
+              "id": "betegale_3_shore",
+              "skip_derived": 0,
+              "skip_dropped": 4,
+              "skip_replayed": 0,
+              "steps": 4
+            },
+            {
+              "id": "betegale_4_soldier",
+              "skip_derived": 0,
+              "skip_dropped": 7,
+              "skip_replayed": 0,
+              "steps": 8
+            },
+            {
+              "id": "betegale_5_rescue",
+              "skip_derived": 0,
+              "skip_dropped": 3,
+              "skip_replayed": 1,
+              "steps": 5
+            },
+            {
+              "id": "betegale_6_carry_dead",
+              "skip_derived": 0,
+              "skip_dropped": 5,
+              "skip_replayed": 0,
+              "steps": 5
+            },
+            {
+              "id": "betegale_7_village",
+              "skip_derived": 0,
+              "skip_dropped": 18,
+              "skip_replayed": 0,
+              "steps": 18
+            },
+            {
+              "id": "betegale_8_lesson",
+              "skip_derived": 0,
+              "skip_dropped": 32,
+              "skip_replayed": 0,
+              "steps": 32
+            },
+            {
+              "id": "betegale_9_vesna",
+              "skip_derived": 0,
+              "skip_dropped": 18,
+              "skip_replayed": 0,
+              "steps": 18
+            }
+          ],
+          "digest": "d82a288ce5474917011b1a0572ee0e67e146cb43335aaef7d9508d29fc469851",
+          "log_size": 124,
+          "stuck": false,
+          "ticks": 1
+        }
+      }
     }
   }
 }

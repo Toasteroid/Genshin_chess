@@ -57,6 +57,8 @@ var _restrictions: Dictionary = {}
 var _patrols: Dictionary = {}
 ## 撤离区格子（第二关救援；空 = 本关没有撤离区）
 var _extraction: Array[Vector2i] = []
+## 剧本待机单位 id（script.idle_units）：装配期读入，单位建好后统一打标
+var _script_idle_ids: Array[int] = []
 var _ai_profile_ids: Dictionary = {}
 var _ai_style_ids: Dictionary = {}
 var _ai_weights: Dictionary = {}
@@ -469,6 +471,14 @@ func _build(data: Dictionary) -> void:
 	elif restrictions_raw != null:
 		errors.append("restrictions 必须是对象（config_id -> 限制）")
 
+	# 剧本待机单位（引导 NPC / 装饰性巡逻）：必须**先**标好，make_session 建行动轴时会跳过它们。
+	# 放在装配期（不是场景里）：digest 工具、内容校验、测试走的都是同一条路径 ——
+	# 否则「工具里它们会开火、游戏里不会」，基线测的就不是玩家看到的东西（第二关 B4 实测踩过）。
+	var script_raw: Variant = data.get("script", {})
+	if script_raw is Dictionary:
+		for raw_id: Variant in ((script_raw as Dictionary).get("idle_units", []) as Array):
+			_script_idle_ids.append(int(raw_id))
+
 	# 撤离区（第二关救援）：格子数据在关卡 JSON 里，场景只负责高亮。
 	_extraction = ExtractionZone.cells_from_level(data)
 	_patrols.clear()
@@ -561,6 +571,8 @@ func _apply_units(entries: Array) -> void:
 		# patrol = 装饰性巡逻路线（线列军不占回合、不开火，只按路线走）。
 		var dying_in: Variant = entry.get("dying_in", null)
 		if dying_in != null and int(dying_in) > 0:
+			# 幸存者出生就是倒地的（地图.md：全部处于倒地状态），倒计时按大回合独立走。
+			unit.enter_downed(int(dying_in))
 			unit.set_survivor_turns_left(int(dying_in))
 		var patrol_raw: Variant = entry.get("patrol", null)
 		if patrol_raw is Dictionary:
@@ -614,6 +626,8 @@ func _apply_units(entries: Array) -> void:
 
 		units.append(unit)
 		_by_id[unit_id] = unit
+		if _script_idle_ids.has(unit_id):
+			unit.set_scripted_idle(true)
 		# 关卡级技能限制在装配期就解析一次：白名单里写了不存在的技能必须**现在**报错，
 		# 不能等玩家点到那个技能才发现（懒解析会把数据错误藏到运行时）。
 		if not _restrictions.is_empty():
