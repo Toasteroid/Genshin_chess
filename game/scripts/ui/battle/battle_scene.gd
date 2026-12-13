@@ -120,6 +120,8 @@ var level_exit_enabled: bool = true
 var last_level_exit: String = ""
 ## 是否已经把通关写进战役进度（幂等，避免重复写档）
 var level_cleared_recorded: bool = false
+## 「bgm 段 + 剧本 bgm 动作」并存提示只报一次
+var _bgm_dual_warned: bool = false
 var _result_shown: bool = false
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
@@ -691,7 +693,31 @@ func _play_level_bgm(kind: String) -> Dictionary:
 	var spec: Variant = bgm.get(kind, null)
 	if not (spec is Dictionary):
 		return {"ok": false, "reason": "bgm.%s 不是字典" % kind}
+	# 优先级契约（DECISIONS 九十九）：bgm 段 = **阶段默认**（进入关卡 / battle_start / 换章节自动切）；
+	# 剧本里的 bgm 动作 = **章节内显式点播**，谁后执行谁生效（动作永远晚于阶段切换）。
+	# 一个关卡同时写两套是允许的，但必须让它显式：两套并存时提示作者（一次），避免「两份真相」悄悄打架。
+	_warn_if_both_bgm_sources()
 	return bgm_player.play_spec(spec as Dictionary)
+
+
+## 关卡「bgm 段」和「剧本 bgm 动作」同时存在时提示一次：允许，但要让人知道谁是默认、谁是点播。
+func _warn_if_both_bgm_sources() -> void:
+	if _bgm_dual_warned or _level_meta.is_empty():
+		return
+	var chapters: Array = (_level_meta.get("script", {}) as Dictionary).get("chapters", []) as Array
+	var has_ops: bool = false
+	for chapter: Variant in chapters:
+		for step: Variant in ((chapter as Dictionary).get("steps", []) as Array):
+			if step is Dictionary and str((step as Dictionary).get("op", "")) == "bgm":
+				has_ops = true
+				break
+		if has_ops:
+			break
+	if not has_ops:
+		return
+	_bgm_dual_warned = true
+	push_warning("BattleScene: 关卡同时声明了 bgm 段与剧本 bgm 动作 —— 段是阶段默认、动作是章节内点播（后者生效）")
+	_set_hud("BGM：阶段默认 + 剧本点播（后者优先）")
 
 
 func _ensure_bgm_player() -> BgmPlayer:

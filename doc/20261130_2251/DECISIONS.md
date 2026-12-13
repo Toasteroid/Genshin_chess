@@ -2349,6 +2349,55 @@ Cambria Math 在本机的实际字形，需要真机窗口确认。
 
 **未验证项**：仍然只是「哪首在放」层面的验证；切换时的淡入淡出听感需要真机确认。
 
+## 九十九、2026-12-13 vol1 的音乐是怎么切的？两套数据面算不算平行系统
+
+**用户提问**：「vol1 的音乐是怎么切的呢？为什么 vol1 不走 BGM 段？这是否会造成平行系统的架构问题？」
+
+### 现状（查过数据，不是猜）
+- **vol1 靠剧本动作切**：`fairy_village_01.json` 的剧本里有 **7 条 `bgm` 动作** ——
+  `tutorial_1` 收尾放 village → `tutorial_2` 开头 village（同曲不重播）→ `tutorial_3` 的 `battle_start` 之后放
+  fight 随机池 → `wave_1/2/3` 每章开头各放一次 fight 随机池 → `wave_3` 结尾放回 village（尾声）。
+  关卡根节点**没有 `bgm` 段**（`has('bgm') == false`）。
+- **vol2 靠关卡 `bgm` 段**：剧本里 **0 条 `bgm` 动作**，只有 `bgm.story` / `bgm.battle` 两个池子，
+  由场景在「进关卡 / battle_start / 换章节」三个时机自动切。
+- 两条面最终都走**同一个** `BgmPlayer.play_spec()`（随机池、同池不重播、坏文件换下一个、失败走 HUD+控制台）。
+
+### 为什么 vol1 没有走段
+vol1 的战斗是**跨多章**的：`battle_start` 在 `tutorial_3` 里，接着 `wave_1/2/3` 三章都是战斗，
+尾声才开始在 `wave_3` 章内切回 village。用「章节默认」模型表达不了「wave 章仍是战斗、尾声在同章内切换」，
+所以它当年只能逐次点播。vol2 是「一章战斗 + 之后全是剧情」，才是阶段模型能表达的形态。
+
+### 这算不算平行系统？——算，但已经把它钉死了
+- **不算重复实现的**：播放机制只有一份（BgmPlayer.play_spec），两条面只是「谁在什么时候决定」。
+- **算重复的**：确实有两份「该放什么」的数据来源，如果不说清优先级，将来就会出现「段说 village、动作说 fight」的暗斗。
+  这正是 AGENTS §14.1 说的「两份真相」。
+- 本轮把它变成**书面契约 + 守卫**：
+  - **bgm 段 = 阶段默认**（进关卡 → story；`battle_start` → battle；换到非战斗章节 → story）；
+  - **剧本 `bgm` 动作 = 章节内显式点播**，它永远晚于阶段切换执行，所以「后者生效」；
+  - **关卡没有 bgm 段时，阶段机制是空操作**（返回 `ok:false` 且不动当前曲目）—— 这就是 vol1 不受影响的原因；
+  - 一个关卡**同时写两套**是允许的，但第一次调用时 `push_warning` + HUD 提示作者（不静默）。
+- 归属登记进 `STATE_OWNERS.md`：**BGM 分段 = BattleScene._play_level_bgm（阶段默认）+ 剧本动作（点播）**，
+  不变量写在那一行里，守卫套件 = `test_bgm_precedence` / `test_betegale_bgm` / `test_bgm`。
+
+### 守卫（新套件 `test_bgm_precedence`，11 项）
+- vol1：没有 bgm 段；`_play_level_bgm("story")` 是**空操作**且不改变当前曲目；剧本动作那条路径能切歌。
+- vol2：有 bgm 段、剧本里 0 条 bgm 动作；进关卡就放 story 池。
+- 两套并存（给 vol1 运行期补一个段）：阶段默认照样生效、作者收到一次提示、动作后执行则动作生效。
+
+### 影响面
+```
+层：L2（BattleScene._play_level_bgm 只多了一条「并存提示」+ 契约注释/登记）
+卷：vol1 行为不变（无 bgm 段 → 空操作，有断言守）；vol2 行为不变
+写：battle_scene.gd、test_bgm_precedence.gd（新）、STATE_OWNERS.md、DECISIONS.md
+读：BGM 播放器、章节推进/跳过/重试
+用户路径：vol1 进关→剧本点播 village/fight；vol2 进关 village、开战 fight、战后回 village
+```
+
+**等价性**：全量 **209 套件 / 7,170 断言 / 0 失败 / 96.8s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**未验证项**：没有把 vol1 迁到「章节默认」模型（那要改 vol1 剧本数据 + 重算 digest，收益只是少 4 条冗余动作），
+如果真要统一成一套，建议单独一轮做「章节级 bgm 声明」并同步 vol1 数据。
+
 
 
 
