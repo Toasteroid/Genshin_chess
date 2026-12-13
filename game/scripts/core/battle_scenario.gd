@@ -565,7 +565,17 @@ func _apply_units(entries: Array) -> void:
 
 		var unit: UnitState = UnitState.new()
 		_unit_configs[unit_id] = config
-		unit.setup(unit_id, side, config)
+		# 关卡条目可以覆盖外观（pawn）：体型 / 衣服 / 头发 / 肤色逐人不同。
+		# 约定由内容保证「体型与衣服后缀配对」（<item>_<type>_<dir>.png），这里只做键级合并。
+		var setup_config: Dictionary = config
+		var pawn_override: Variant = entry.get("pawn", null)
+		if pawn_override is Dictionary and not (pawn_override as Dictionary).is_empty():
+			setup_config = config.duplicate(true)
+			var merged_pawn: Dictionary = (config.get("pawn", {}) as Dictionary).duplicate(true)
+			for key: Variant in (pawn_override as Dictionary).keys():
+				merged_pawn[key] = (pawn_override as Dictionary)[key]
+			setup_config["pawn"] = merged_pawn
+		unit.setup(unit_id, side, setup_config)
 		PassiveSkills.apply(unit, config)
 		# 第二关救援：dying_in = 幸存者死亡倒计时（大回合，生成地图时 roll 好落盘）；
 		# patrol = 装饰性巡逻路线（线列军不占回合、不开火，只按路线走）。

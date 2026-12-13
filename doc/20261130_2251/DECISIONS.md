@@ -1990,6 +1990,62 @@ vol1 没有这个开关。
 **未验证项**：headless 下只能验「shader 编译通过 + 参数正确 + 段数正确」，**看不见画面**；
 遮罩的实际观感（金色浓度、流速、是否盖住小人/被小人盖住）需要真机窗口确认。
 
+## 九十一、2026-12-13 87 单位卡顿根因与外观随机化（用户点名）
+
+**用户原话**：「定位 87 单位下卡顿的根因，并将 87 个单位的衣服和体型都随机化（注意每个体型都对应特定的衣服，
+比如 fat、hulk、female 的衣服都有对应的后缀）。随后修复卡顿。」
+
+### 根因（实测，headless 帧时间）
+| 状态 | 帧时间 | fps |
+|---|---|---|
+| 基线（87 个单位） | **16.83 ms** | 59.4 |
+| 关掉所有 UnitView 的 `_process` | **6.91 ms** | 144.8 |
+| 视野裁剪后 | **6.90 ms** | 144.9 |
+
+- 87 个单位里 **80 个是倒地的幸存者**，它们每人都挂着「倒地」状态图标；`UnitView._process` 为了让图标上下晃，
+  每帧 `queue_redraw()` → 整个分层小人（body/head/hair/apparel/headgear 5 张图 + 图标）全量重画。
+  80 × 5 张图的 CPU 提交就是那 ~10ms。
+- 不是行动轴（那是上一轮已修的，现在只有 1 个槽位：hide turn order bar 无变化），也不是地图渲染（隐藏地图反而更慢，与结论无关）。
+
+### 修法：视野裁剪（只影响「要不要每帧重绘」，不影响任何规则）
+- `UnitView.is_inside_camera_view()`：用 `viewport.get_canvas_transform()` 把单位世界坐标换算成屏幕坐标，
+  和 `visible_rect.grow(96px)` 比；`_process` 里**屏幕外直接返回**，不再推进相位、不再重绘。
+- 滚回视野内立刻恢复（相位继续推进 → 下一次 `_process` 就重绘），无视觉缺口。
+
+### 外观随机化（确定性，落盘冻结）
+- 生成器按固定 seed 给每个单位一套自洽外观：**体型 5 种**（male/female/fat/hulk/thin）→ 决定裸体素材，
+  并**决定衣服后缀**（`<item>_<type>_<dir>.png`）；扫盘确认只有 8 件衣服 5 种体型全有
+  （shirtbasic / shirtbutton / vestplate / jacket / parka / duster / tribala / powerarmor），只用这 8 件。
+- 头型按性别池（male 6 种 / female 6 种）、发型 24 种、头饰 9 档（含空）、肤色/发色/衣服色各一组（tints 逐一随机）、
+  `head_scale` 0.94~1.06 微差异。
+- **87 个单位全部随机**（80 幸存者 + 6 线列军 + 主角）；主角只钉住体型 `male`（性别不能掷），
+  衣服/发型/头型/肤色/头围仍随机 —— 头像与立绘不变，身份仍靠头像区分。
+- 关卡条目新增 `pawn` 覆盖：`BattleScenario._apply_units` 把条目的 `pawn` 按键合并进配置副本后再 `unit.setup`
+  （核心只做键级合并，配对规则由内容保证）。
+
+### 守卫（先红后绿）
+`test_unit_view_culling.gd` **14 项**：
+- 外观：86 个非主角单位都有外观、随机出 ≥4 种体型 / ≥10 种衣服、**体型与衣服后缀全部配对**、所有层级贴图存在；
+- 性能机制：屏内单位图标相位推进、**屏外单位相位冻结**、滚回视野后重新推进。
+旧代码上后三条必红（屏外也在推进），外观四条在加 `pawn` 字段前也红。
+
+### 影响面
+```
+层：L2（UnitView 重绘门控 + BattleScenario 的 pawn 覆盖）+ L0（vol2 每个单位的外观数据）
+卷：vol2（指纹/digest 重算）；vol1 未动（vol1 没有任何单位写 pawn 覆盖，行为等价）
+写：unit_view.gd（is_inside_camera_view + _process 门控）、battle_scenario.gd（pawn 覆盖）、
+    lake_betegale.mjs（外观池 + 逐单位 pawn）、data/maps/betegale_lake_01.json（重新生成）、
+    test_unit_view_culling.gd（新）、volume_fingerprints/volume_digest（重算）
+读：单位渲染、相机、关卡数据
+用户路径：进第二关 → 87 个单位各不一样（体型/衣服/发型/肤色）→ 不再掉帧
+```
+
+**等价性**：全量 **205 套件 / 7,084 断言 / 0 失败 / 95.3s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+vol2 实机点击验收 42 项仍全绿；帧时间 16.83 → **6.90 ms**（59.4 → 144.9 fps，本机 headless 同场景同相机）。
+
+**未验证项**：真机窗口下的观感（80 个不同外观小人在同屏的辨识度、金色遮罩与小人叠在一起的效果）需要人眼确认。
+
+
 
 `ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 

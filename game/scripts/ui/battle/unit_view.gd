@@ -347,16 +347,35 @@ func _place_carried() -> void:
 
 
 ## 每帧推进晃动相位。**只在真的挂着右上角图标时才重绘** —— 绝大多数单位一直是静的。
+##
+## 视野裁剪（2026-12-13 真机卡顿根因）：87 个单位里 80 个是倒地的幸存者，
+## 它们都挂着「倒地」图标 → 每帧 queue_redraw → 整个分层小人（5 张图 + 图标）重画，
+## 实测吃掉约 10ms/帧（16.8ms → 6.9ms，关掉这段就恢复 145fps）。
+## 屏幕外的单位没人看得见，不必每帧重绘；滚回视野内会立刻恢复。
 func _process(delta: float) -> void:
 	if _carry_target != null:
 		_place_carried()
 	if _callout_left > 0.0:
 		_callout_left = maxf(0.0, _callout_left - delta)
-		queue_redraw()
+		if is_inside_camera_view():
+			queue_redraw()
 	if floating_icon_paths().is_empty():
+		return
+	if not is_inside_camera_view():
 		return
 	_icon_phase += delta
 	queue_redraw()
+
+
+## 是否落在相机可见范围内（留一格余量，避免边缘闪烁）。
+## 只用于「要不要每帧重绘」这种纯表现决策，不参与任何规则判定。
+func is_inside_camera_view(margin_px: float = 96.0) -> bool:
+	var viewport: Viewport = get_viewport()
+	if viewport == null:
+		return true
+	var visible_rect: Rect2 = viewport.get_visible_rect().grow(margin_px)
+	var screen_pos: Vector2 = viewport.get_canvas_transform() * get_global_position()
+	return visible_rect.has_point(screen_pos)
 
 
 ## 点亮「OVERWATCH」提示（监视真的开火时由表现层调用）。

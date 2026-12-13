@@ -54,6 +54,56 @@ function isInside(x, y) {
   return x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
 }
 
+// ------------------------------------------------------------------ 小人外观
+// 体型一共 5 种（naked_<type>），衣服素材按体型**分后缀**（<item>_<type>_<dir>.png），
+// 所以「体型随机」必须与「衣服后缀」配对，否则整层贴图找不到、小人变裸。
+// 下面这 8 件衣服是扫盘确认过 5 种体型全有的（其余 10 件缺某些体型）。
+const BODY_TYPES = ['male', 'female', 'fat', 'hulk', 'thin'];
+const APPAREL_ITEMS = ['shirtbasic', 'shirtbutton', 'vestplate', 'jacket', 'parka', 'duster', 'tribala', 'powerarmor'];
+const HAIRS = ['afro', 'bob', 'braidbun', 'burgundy', 'curly', 'firestarter', 'flowy', 'gaston',
+  'greasyswoop', 'long', 'mess', 'mohawk', 'mop', 'pigtails', 'princess', 'scat', 'scorpiontail',
+  'senorita', 'shaved', 'spikes', 'topdog', 'troubadour', 'tuft', 'wavy'];
+const HEADS = {
+  male: ['male_average_normal', 'male_average_pointy', 'male_average_wide',
+    'male_narrow_normal', 'male_narrow_pointy', 'male_narrow_wide'],
+  female: ['female_average_normal', 'female_average_pointy', 'female_average_wide',
+    'female_narrow_normal', 'female_narrow_pointy', 'female_narrow_wide'],
+};
+const HEADGEARS = ['', '', '', '', 'tuque', 'simplehelmet', 'advancedhelmet', 'bowlerhat', 'cowboyhat'];
+const HAIR_TINTS = ['#2b1d14', '#3d2a1c', '#4a3122', '#6B4A2F', '#8C7A66', '#b39364', '#d9c08a', '#8f2f2f', '#4a4a4a', '#d8d2c6'];
+const APPAREL_TINTS = ['#7A5B3A', '#5E5A54', '#3f4b5a', '#6b6f57', '#7d4a4a', '#4a5f6b', '#8a8050', '#5a4a6b', '#8d7a5c'];
+const SKIN_TINTS = ['#F1D9C6', '#E8DCD0', '#d9b79a', '#c79a78', '#a8795a'];
+
+function pick(rng, list) {
+  return list[Math.floor(rng() * list.length)];
+}
+
+/** 一套自洽的小人外观：体型 → 性别 → 头型/衣服后缀全部按体型走。 */
+function makePawn(rng, forcedType = null) {
+  // forcedType：主角阿廖莎是男孩子，体型不随机（性别不能掷）；其余单位全随机。
+  const type = forcedType || pick(rng, BODY_TYPES);
+  const gender = type === 'female' ? 'female' : 'male';
+  const apparel = pick(rng, APPAREL_ITEMS);
+  const headgear = pick(rng, HEADGEARS);
+  const skin = pick(rng, SKIN_TINTS);
+  return {
+    body: 'res://assets/ui/pawns/preset/bodies/naked_' + type,
+    head: 'res://assets/ui/pawns/preset/heads/' + gender + '/' + pick(rng, HEADS[gender]),
+    hair: 'res://assets/ui/pawns/preset/hairs/' + pick(rng, HAIRS),
+    apparel: 'res://assets/ui/pawns/preset/apparel/' + apparel + '/' + apparel + '_' + type,
+    headgear: headgear
+      ? 'res://assets/ui/pawns/preset/apparel/' + headgear + '/' + headgear
+      : '',
+    tints: {
+      hair: pick(rng, HAIR_TINTS),
+      apparel: pick(rng, APPAREL_TINTS),
+      head: skin,
+      body: skin,
+    },
+    head_scale: 0.94 + rng() * 0.12,
+  };
+}
+
 // ------------------------------------------------------------------ 生成
 
 function build() {
@@ -128,7 +178,8 @@ function build() {
     config: 'alyosha',
     side: 'PLAYER',
     cell: alyoshaCell,
-    avatar: 'Alyosha-strike',
+    avatar: 'Alyosha-strike',   // 头像/立绘不变（身份靠头像区分）
+    pawn: makePawn(rng, 'male'),  // 主角：体型固定 male（性别不能掷），衣服/发型/肤色/头型仍随机
     main_weapon: '',
     side_weapon: '',
     // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
@@ -163,6 +214,7 @@ function build() {
       side: 'PLAYER',
       cell: [x, y],
       avatar: 'Alyosha-strike',   // 暂无同族平民立绘：先用阿廖莎同框（数据里显式写，避免空头像）
+      pawn: makePawn(rng),        // 体型/衣服/头发/肤色逐人随机（体型与衣服后缀配对）
       dying_in: 8 + Math.floor(rng() * 9), // 8..16 大回合
       rank: 'Normal',
     });
@@ -186,6 +238,7 @@ function build() {
       side: 'ENEMY',
       cell: [x, y],
       avatar: 'fatui_line_infantry',
+      pawn: makePawn(rng),
       rank: 'Normal',
       // 路线整圈写进数据：挡住就停（PatrolDriver 留痕），不穿人
       patrol: { path: ring, stride: 4, start },
