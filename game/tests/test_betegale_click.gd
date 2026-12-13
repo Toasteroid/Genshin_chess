@@ -53,7 +53,19 @@ func _run() -> void:
 	_check("本关只有「抱起」一个技能（%d）" % _battle.scenario.character_skills_of(1).size(),
 		_battle.scenario.character_skills_of(1).size() == 1)
 
+	# 行动轴只该有阿廖莎一个人：幸存者（倒地）与巡逻兵都列进 script.idle_units，
+	# 否则 80 个倒地单位会在左侧行动轴各占一个空格子（真机截图 2026-12-13 用户报障）。
+	var axis: Array[int] = _battle.session.turn_manager.action_axis()
+	_check("行动轴只有阿廖莎（axis=%s）" % str(axis), axis.size() == 1 and axis[0] == 1)
+	# 左上角人物头像：关卡条目必须写存在的大头照（Alyosha-strike），否则是空框
+	_check("当前单位的大头照存在（%s）" % _battle.scenario.avatar_of(1),
+		_battle.scenario.avatar_of(1) == "Alyosha-strike"
+			and FileAccess.file_exists("res://assets/ui/avatar/avatar_pic/Alyosha-strike.png"))
+
 	await _phase_story_open()
+	# 第④章：愚人众士兵旁要有**红色格子标记**（地图.md 口径），点 F 之后收掉
+	_check("第④章亮起了红色格子标记（%s）" % str(_battle.exit_region_cells()),
+		_battle.exit_region_cells().has(Vector2i(2, 2)))
 	await _phase_interact()
 	await _battle_started()
 	await _phase_rescue()
@@ -102,6 +114,10 @@ func _battle_started() -> void:
 		"advance_dialogue": true, "timeout": 40.0,
 	})
 	_check("进入第⑤章：营救（%s）" % _chapter(), ok)
+	# 红色格子收掉后，撤离区必须在开战时重新点亮（同一块渲染通道，不能一起被清掉）
+	_check("开战后撤离区重新点亮（%d 格）" % _battle.exit_region_cells().size(),
+		_battle.exit_region_cells().size() == _battle.extraction_cells.size()
+			and _battle.extraction_cells.size() == 49)
 	await _wait_player_turn()
 	_check("营救阶段轮到我方（u%s）" % str(_battle.session.current_unit().unit_id
 		if _battle.session.current_unit() != null else "-"), _battle.session.current_unit() != null)

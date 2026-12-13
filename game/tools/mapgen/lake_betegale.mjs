@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateMap, exportMap, createRng, rleEncode } from './mapgen.mjs';
-import { CHAPTERS } from './betegale_story.mjs';
+import { buildChapters } from './betegale_story.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const gameDir = path.join(here, '..', '..');
@@ -128,6 +128,7 @@ function build() {
     config: 'alyosha',
     side: 'PLAYER',
     cell: alyoshaCell,
+    avatar: 'Alyosha-strike',
     main_weapon: '',
     side_weapon: '',
     // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
@@ -135,6 +136,7 @@ function build() {
     rank: 'Normal',
   }];
   const survivorCells = [];
+  const idleUnits = [];
   const used = new Set([alyoshaCell[1] * WIDTH + alyoshaCell[0]]);
   const survivors = 80;
   let nextId = 2;
@@ -149,12 +151,18 @@ function build() {
     used.add(index);
     survivorCells.push([x, y]);
   }
+  // 注意：幸存者也必须列进 script.idle_units —— 行动轴只排除「死亡/离场/撤离/剧本待机」，
+  // 倒地**不会**自动排除（vol1 的规则：倒地队友仍占槽位）。不标待机的话 80 个幸存者
+  // 会在左侧行动轴各占一个空格子（真机截图 2026-12-13 用户报障）。
   for (const [x, y] of survivorCells) {
+    const survivorId = nextId++;
+    idleUnits.push(survivorId);
     units.push({
-      unit_id: nextId++,
+      unit_id: survivorId,
       config: 'fae_survivor',
       side: 'PLAYER',
       cell: [x, y],
+      avatar: 'Alyosha-strike',   // 暂无同族平民立绘：先用阿廖莎同框（数据里显式写，避免空头像）
       dying_in: 8 + Math.floor(rng() * 9), // 8..16 大回合
       rank: 'Normal',
     });
@@ -167,7 +175,6 @@ function build() {
   for (let x = WIDTH - 4; x >= 2; x--) ring.push([x, HEIGHT - 3]);
   for (let y = HEIGHT - 4; y >= 3; y--) ring.push([2, y]);
   const patrols = 6;
-  const idleUnits = [];
   for (let i = 0; i < patrols; i++) {
     const start = Math.floor((ring.length / patrols) * i);
     const [x, y] = ring[start];
@@ -178,6 +185,7 @@ function build() {
       config: 'fatui_line_infantry',
       side: 'ENEMY',
       cell: [x, y],
+      avatar: 'fatui_line_infantry',
       rank: 'Normal',
       // 路线整圈写进数据：挡住就停（PatrolDriver 留痕），不穿人
       patrol: { path: ring, stride: 4, start },
@@ -221,8 +229,14 @@ function build() {
       },
     },
     units,
-    // 剧本 9 章（数据源 = betegale_story.mjs）；巡逻线列军列进 idle_units → 不占行动轴
-    script: { version: 1, retry: 'chapter', idle_units: idleUnits, chapters: CHAPTERS },
+    // 剧本 9 章（数据源 = betegale_story.mjs）；巡逻线列军与幸存者都列进 idle_units → 不占行动轴。
+    // markCell：第④章「按下 F」要亮的**红色格子**（第一个巡逻兵第 1 大回合站的格）。
+    script: {
+      version: 1,
+      retry: 'chapter',
+      idle_units: idleUnits,
+      chapters: buildChapters({ markCell: ring[0] }),
+    },
     waves: [],
     targets: [],
     _stats: {

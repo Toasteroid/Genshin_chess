@@ -20,9 +20,22 @@ const MAX = '马克西姆·科兹耶夫十世';
 const VES = '薇斯纳';
 const SOLDIER = '愚人众士兵';
 
-export const IDLE_UNITS = 'script.idle_units 由生成器按巡逻单位 id 填';
+// 第④章的红色格子标记：格子由生成器给（第一个巡逻兵第 1 大回合站的格）。
 
-export const CHAPTERS = [
+export function buildChapters({ markCell = null } = {}) {
+  // 红色格子标记：用演出原语 region（撤退区域同款红框）亮一格，按 F 之后收掉。
+  const mark = markCell
+    ? [{ op: 'cine', id: 'w4_mark', steps: [{ do: 'region', cells: [markCell], on: true }] }]
+    : [];
+  const unmark = markCell
+    ? [{ op: 'cine', id: 'w4_unmark', steps: [{ do: 'region', on: false }] }]
+    : [];
+  return CHAPTERS_BODY(mark, unmark);
+}
+
+
+function CHAPTERS_BODY(mark, unmark) {
+  return [
   {
     id: 'betegale_1_diary',
     title: '日记本',
@@ -68,10 +81,11 @@ export const CHAPTERS = [
     id: 'betegale_4_soldier',
     title: '湖岸的士兵',
     steps: [
+      // 地图.md：走到附近的愚人众士兵旁，按下 F ——**红色格子标记**（任何一名愚人众士兵都可以）
+      ...mark,
       { op: 'objective_set', text: '走到附近的愚人众士兵旁，按下 F' },
-      { op: 'beacon', on: true, cell: [78, 3] },
       { wait: { type: 'interact', unit: 1, target: 'fatui_line_infantry', key: 'F' } },
-      { op: 'beacon', on: false },
+      ...unmark,
       { op: 'objective_clear' },
       say(SOLDIER, '哪来的小孩？女皇陛下有令，严禁任何闲杂人等靠近这片区域。哪儿来的，回哪去！'),
       narrate('他似乎并不知道你是大屠杀的幸存者，也对你做的一切事情、说的一切话充耳不闻。'),
@@ -186,5 +200,6 @@ export const CHAPTERS = [
       { op: 'level_clear' },
       { op: 'chapter_done' },
     ],
-  },
-];
+    },
+  ];
+}

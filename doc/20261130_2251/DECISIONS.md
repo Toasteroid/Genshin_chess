@@ -1912,6 +1912,50 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 ```
 
 **结果**：`test_betegale_click` **38 项 / 0 失败 / 60.9s**；全量 **203 套件 / 7,052 断言 / 0 失败 / 91.6s**、
+
+## 八十九、2026-12-13 第二关真机报障两条（行动轴/头像 + 红格标记）
+
+**用户原话**：「（1）左上角人物图表缺失，且左侧行动轴有特别多的空行动（疑似把倒地的单位加入行动轴了）。
+（2）【走到附近的愚人众士兵旁，按下F——红色格子标记】这一段剧情缺失。愚人众士兵旁没有红色格子，实际上是任何一个愚人众士兵都可以。」
+
+**① 行动轴被 80 个倒地幸存者占满 / 左上角头像空框**
+- 根因 A：`TurnManager._can_hold_turn_slot` 的规则是「死亡/离场/撤离/剧本待机」才排除，**倒地不排除**
+  （vol1 的既有语义：倒地队友仍占槽位）。而我在 B4 只把 6 名巡逻兵写进 `script.idle_units`，
+  80 名倒地幸存者没有 → 行动轴 = 1 + 80 个空格子。
+- 修法（数据，不改共享语义）：生成器把**幸存者也列进 `script.idle_units`**（86 个 id）。
+  它们本来就不该有自己的回合（不占轴、不能选、只等被救或倒地计时）。
+- 根因 B：关卡 units 条目没写 `avatar`，回落到单位配置的 `avatar`（`Alyosha`），
+  但大头照目录里只有 `Alyosha-strike.png` → 左上角立绘空框。
+- 修法：生成器给每个条目显式写存在的大头照名（阿廖莎/幸存者 = `Alyosha-strike`，线列军 = `fatui_line_infantry`）。
+
+**② 第④章缺「红色格子标记」**
+- 根因：地图.md 要求「走到附近的愚人众士兵旁，按下 F —— 红色格子标记」，
+  我只给了 `beacon`（屏幕边缘绿色三角），地面没有红格。
+- 修法：剧本改成工厂 `buildChapters({ markCell })`，第④章用演出原语 `region`（撤退区域同款红框）
+  在标记格上亮一格、按 F 后收掉；`markCell` 由生成器给（第一个巡逻兵第 1 大回合站的格）。
+- 连带：`region` 与撤离区共用同一块渲染通道，收掉红格会把撤离区一起清掉 →
+  `BattleScene._story_battle_start()` 现在按 `scenario.extraction_cells()` 重新点亮撤离区（唯一数据源不变）。
+- 「任何一名愚人众士兵都可以」保持原样：剧本的 interact 等待目标是**配置 id** `fatui_line_infantry`，不是某个 unit_id。
+
+**守卫（先红后绿）**：`test_betegale_click` 38 → **42 项**，新增四条真实入口断言：
+`行动轴只有阿廖莎（axis=[1]）` / `当前单位的大头照存在（Alyosha-strike.png）` /
+`第④章亮起了红色格子标记（[(2,2)]）` / `开战后撤离区重新点亮（49 格）`。
+旧数据下这四条全红（轴里有 80 个幸存者、头像文件不存在、红格不存在、撤离区被清）。
+
+**影响面**
+```
+层：L0（vol2 内容数据）+ L2（battle_scene 一行：开战重亮撤离区）
+卷：vol2 指纹/剧本 digest 与战斗 digest 重算（幸存者不再占轴 ⇒ 对局流程变化，属预期）；vol1 未动
+写：lake_betegale.mjs（avatar/idle_units/story 工厂）、betegale_story.mjs（工厂 + 红格）、
+    data/maps/betegale_lake_01.json（重新生成）、battle_scene.gd（_story_battle_start 重亮撤离区）、
+    test_betegale_click.gd（+4 断言）、手测清单.md（红格口径）、volume_fingerprints/volume_digest（重算）
+读：行动轴、左上角立绘、第④章剧情目标
+用户路径：进关 → 行动轴只有阿廖莎 → 第④章看到红格 → 走到任意士兵旁按 F → 红格收掉、撤离区亮起
+```
+
+**等价性**：`test_betegale_click` **42 项 / 0 失败 / 65.2s**；全量 **203 套件 / 7,056 断言 / 0 失败 / 97s**、
+`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；`check_volumes -Scope content -Vol vol2` 基线重算后一致。
+
 `ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
 

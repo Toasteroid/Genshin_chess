@@ -712,6 +712,9 @@ func _on_story_beacon(cell: Vector2i, active: bool) -> void:
 func _story_battle_start() -> void:
 	_story_flow_allowed = true
 	_notify_flow_started()
+	# 第④章的「红色格子标记」用的是同一块撤退区域渲染（region 原语），收掉时会把撤离区一起清掉；
+	# 战斗真正开始时把撤离区按关卡数据重新点亮（唯一数据源仍是 scenario.extraction_cells）。
+	_show_extraction_region()
 	_set_hud("号角响起：敌人来了！")
 
 
