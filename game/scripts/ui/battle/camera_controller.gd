@@ -7,13 +7,18 @@ extends Node
 ##   输入只在**明确属于相机**的事件上消费（滚轮 / 中键 / 右键），左键留给战斗交互。
 ##
 ## 边界（用户约定）：
-##   zoom ∈ [0.5, 2.0]；镜头中心必须留在棋盘内；棋盘比视口小时居中。
+##   zoom ∈ [0.5, 2.0]；棋盘比视口小时居中。
+##   **允许视角越出棋盘边界一定距离**（2026-12-13 用户报障：棋盘最边上的格子永远点不到）——
+##   镜头中心可以在棋盘外多走「¼ 屏」，这样最外圈的格子能被推到屏幕中间来点。
 ##   缩放以**鼠标位置**为锚点（视觉上更自然），拖动用中键/右键。
 
 const MIN_ZOOM: float = 0.5
 const MAX_ZOOM: float = 2.0
 const ZOOM_STEP: float = 1.12
 const CELL_SIZE: int = 32
+## 越界余量 = 半屏视野 × 这个比例（0.5 → 每边可以多走 ¼ 屏）。
+## 没有它时，最边上的一列/一行只会贴在屏幕边缘（或被 HUD 压住），玩家点不到。
+const OVERSCROLL_SCREENS: float = 0.5
 
 var camera: Camera2D = null
 var grid: GridState = null
@@ -226,6 +231,14 @@ func _clamp_position() -> void:
 	camera.global_position = _clamped(camera.global_position)
 
 
+## 越界余量（世界单位）：镜头中心可以越过棋盘边多少。
+## 只影响相机，不影响棋盘/规则；棋盘比视口小时不生效（那种图本来就居中）。
+func overscroll_margin_world() -> Vector2:
+	if camera == null:
+		return Vector2.ZERO
+	return view_size * 0.5 / camera.zoom.x * OVERSCROLL_SCREENS
+
+
 func _clamped(pos: Vector2) -> Vector2:
 	if grid == null:
 		return pos
@@ -234,11 +247,14 @@ func _clamped(pos: Vector2) -> Vector2:
 	if map.size.x <= half.x * 2.0:
 		pos.x = map.get_center().x
 	else:
-		pos.x = clampf(pos.x, map.position.x + half.x, map.end.x - half.x)
+		# 2026-12-13：下限/上限各外扩一个越界余量，最外圈格子才能被推到屏幕中间
+		var margin_x: float = half.x * OVERSCROLL_SCREENS
+		pos.x = clampf(pos.x, map.position.x + half.x - margin_x, map.end.x - half.x + margin_x)
 	if map.size.y <= half.y * 2.0:
 		pos.y = map.get_center().y
 	else:
-		pos.y = clampf(pos.y, map.position.y + half.y, map.end.y - half.y)
+		var margin_y: float = half.y * OVERSCROLL_SCREENS
+		pos.y = clampf(pos.y, map.position.y + half.y - margin_y, map.end.y - half.y + margin_y)
 	return pos
 
 

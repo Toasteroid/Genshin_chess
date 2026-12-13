@@ -36,16 +36,35 @@ func _test_big_map() -> void:
 	ctl.set_zoom(0.1)
 	_check("缩放下限 0.5（实际 %.2f）" % cam.zoom.x, is_equal_approx(cam.zoom.x, 0.5))
 	ctl.set_zoom(1.0)
-	# 边界：对准左上角，镜头中心不能越过半个视口
+	# 边界（2026-12-13 起允许越界 ¼ 屏）：对准左上角时镜头中心可以越出棋盘，
+	# 但**越界量有上限** —— 上限 = 半屏视野 × OVERSCROLL_SCREENS
+	var margin: Vector2 = ctl.overscroll_margin_world()
+	_check("越界余量 = 半屏 × 0.5（%.0f,%.0f）" % [margin.x, margin.y],
+		is_equal_approx(margin.x, 320.0) and is_equal_approx(margin.y, 180.0))
+	var min_center: Vector2 = Vector2(640.0 - margin.x, 360.0 - margin.y)
+	var max_center: Vector2 = Vector2(220 * 32 - 640 + margin.x, 180 * 32 - 360 + margin.y)
 	ctl.focus_on(Vector2i(0, 0))
-	_check("对准左上角时不越界（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
-		is_equal_approx(cam.global_position.x, 640.0) and is_equal_approx(cam.global_position.y, 360.0))
+	_check("对准左上角时允许越界（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
+		is_equal_approx(cam.global_position.x, min_center.x) and is_equal_approx(cam.global_position.y, min_center.y))
 	ctl.pan_by(Vector2(-100000, -100000))
-	_check("向左上狂拖仍被钳制（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
-		is_equal_approx(cam.global_position.x, 640.0) and is_equal_approx(cam.global_position.y, 360.0))
+	_check("向左上狂拖仍被钳制在越界上限（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
+		is_equal_approx(cam.global_position.x, min_center.x) and is_equal_approx(cam.global_position.y, min_center.y))
 	ctl.pan_by(Vector2(100000, 100000))
-	_check("向右下狂拖仍被钳制（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
-		is_equal_approx(cam.global_position.x, 220 * 32 - 640) and is_equal_approx(cam.global_position.y, 180 * 32 - 360))
+	_check("向右下狂拖仍被钳制在越界上限（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
+		is_equal_approx(cam.global_position.x, max_center.x) and is_equal_approx(cam.global_position.y, max_center.y))
+	# 用户报障的核心：最外圈的格子必须能被推到屏幕里（而不是永远贴在屏幕边缘）
+	_check("最左上格离屏幕左边/上边有余量（屏幕坐标 %.0f,%.0f）" % [
+		_edge_screen_offset(ctl, Vector2i(0, 0)).x, _edge_screen_offset(ctl, Vector2i(0, 0)).y],
+		_edge_screen_offset(ctl, Vector2i(0, 0)).x > 100.0
+			and _edge_screen_offset(ctl, Vector2i(0, 0)).y > 60.0)
+	var corner: Vector2i = Vector2i(219, 179)
+	_check("最右下格离屏幕右边/下边有余量（屏幕坐标 %.0f,%.0f）" % [
+		_edge_screen_offset(ctl, corner).x, _edge_screen_offset(ctl, corner).y],
+		_edge_screen_offset(ctl, corner).x > 100.0
+			and _edge_screen_offset(ctl, corner).y > 60.0)
+	# 真实入口等价物：这个屏幕点能**反解回同一个格子**（= 点得中，不会被屏幕边缘/HUD 吃掉）
+	_check("右下角的屏幕点能反解回 (219,179)", _screen_round_trip(ctl, corner))
+	_check("左上角的屏幕点能反解回 (0,0)", _screen_round_trip(ctl, Vector2i(0, 0)))
 	# 跟随某格：镜头中心 = 格中心（在边界内时）
 	ctl.focus_on(Vector2i(110, 90))
 	_check("跟随格 (110,90) 后中心正确（%.0f,%.0f）" % [cam.global_position.x, cam.global_position.y],
@@ -62,6 +81,31 @@ func _test_big_map() -> void:
 	_check("2 倍缩放后可见宽 640（%.0f）" % ctl.visible_world_rect().size.x, is_equal_approx(ctl.visible_world_rect().size.x, 640.0))
 	ctl.camera.queue_free()
 	ctl.queue_free()
+
+
+## 某格中心离「最近的屏幕边」还有多少像素（>0 = 没被屏幕边缘吃掉）。
+func _edge_screen_offset(ctl: BattleCameraController, cell: Vector2i) -> Vector2:
+	ctl.focus_on(cell)
+	var cam: Camera2D = ctl.camera
+	var world: Vector2 = Vector2(cell.x * CELL + CELL * 0.5, cell.y * CELL + CELL * 0.5)
+	var screen: Vector2 = (world - cam.global_position) * cam.zoom.x + ctl.view_size * 0.5
+	return Vector2(minf(screen.x, ctl.view_size.x - screen.x),
+		minf(screen.y, ctl.view_size.y - screen.y))
+
+
+## 格子中心 → 屏幕坐标 →（相机的逆变换）→ 世界坐标 → 格子，必须回到同一格。
+## 这就是「点得中」的最小可断言形式（像素坐标链路与真实点击一致）。
+func _screen_round_trip(ctl: BattleCameraController, cell: Vector2i) -> bool:
+	ctl.focus_on(cell)
+	var cam: Camera2D = ctl.camera
+	var world: Vector2 = Vector2(cell.x * CELL + CELL * 0.5, cell.y * CELL + CELL * 0.5)
+	var screen: Vector2 = (world - cam.global_position) * cam.zoom.x + ctl.view_size * 0.5
+	if screen.x < 0.0 or screen.y < 0.0 or screen.x >= ctl.view_size.x or screen.y >= ctl.view_size.y:
+		return false
+	# 相机在测试里不是 current（不在场景树里），get_canvas_transform() 不可用；
+	# 这里用同一份正交变换的逆：screen → world = center + (screen - 半屏) / zoom
+	var back: Vector2 = cam.global_position + (screen - ctl.view_size * 0.5) / cam.zoom.x
+	return BoardInteraction.cell_at(back, ctl.grid.get_grid_size()) == cell
 
 
 func _test_small_map() -> void:
