@@ -2614,9 +2614,22 @@ HUD 文案、任务栏进度、结算页现在读同一个数。
 
 `ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
+### 一〇三.b 收尾：四种类型的单测 + 修掉「假绿门禁」
 
+1. `test_level_clear_rule` 补到 **33 项**：annihilation / rescue / defense / survival 四种类型的
+   complete / failed / outcome 全覆盖，外加数据校验（缺 clear 段、未知类型、未知闸门、缺 rounds 被夹到 1）。
+2. **门禁假绿（严重，真机踩到）**：我把两个测试的 `const DIR` 改成 `OS.get_process_id()` →
+   `Parse Error: Assigned value for constant "DIR" isn't a constant expression` → 脚本解析失败 →
+   进程照常退出并打印「检查 0 项，失败 0 项」→ **全量脚本把它当成通过**。
+   - 测试侧：`const DIR` → `var DIR`（`get_process_id()` 不是常量表达式）；
+   - 门禁侧：`run_all_tests.ps1` 增加「每套件断言数必须 > 0」，0 断言直接 NOT GREEN 并打印
+     `NO ASSERTIONS RAN (parse error / not executed)`；
+   - 同时踩到该文件自己的红线：它是 **UTF-8+BOM**，我的编辑把 BOM 抹掉后中文注释把引号解析搞崩，
+     导致 212 套件只跑了 59 个（`SUITES=59`）。已恢复 BOM，并把新增块改成**纯 ASCII**（文件自带规矩），
+     修完 `Parser::ParseFile` 报 0 错误。
+3. 两个测试里「故意报错」的噪音也清了（给真 store / 先 record_party），避免真错误被淹没。
 
+**等价性**：全量 **212 套件 / 7,220 断言 / 0 失败 / 94.7s**，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`test_level_clear_rule` 33 / `test_save_progress_restart` 8 / `test_unlock_single_truth` 11 / `test_story_action_registry` 9。
 
-
-
-
+**未验证项**：真机观感（任务面板主文案 + 进度后缀的排版、结算页文案）仍需人工看一眼。

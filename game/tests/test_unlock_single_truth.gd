@@ -8,7 +8,9 @@ const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
-const DIR: String = "user://saves_probe_unlock_%d" % OS.get_process_id()
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+## 每个进程独立目录（8 路并行会互相踩）；用 var 因为 get_process_id() 不是常量表达式
+var DIR: String = "user://saves_probe_unlock_%d" % OS.get_process_id()
 var _checks: int = 0
 var _failures: int = 0
 
@@ -49,7 +51,10 @@ func _run() -> void:
 	#    存档 unlocked 里有 02、但一关都没通过 → 按钮必须还是「未解锁」
 	var page = (load(LEVEL_SELECT) as PackedScene).instantiate()
 	var fake: CampaignProgressClass = CampaignProgressClass.new()
-	fake.setup(null, 1)
+	# 选关页只需要「读」进度；仍给一个真 store，避免 setup() 的「没有 store」报错噪音
+	var fake_store = SaveStoreClass.new()
+	fake_store.dir = DIR
+	fake.setup(fake_store, 1)
 	fake.unlocked = ["betegale_lake_01"]
 	fake.cleared = []
 	page.progress_override = fake
@@ -65,7 +70,9 @@ func _run() -> void:
 	#    图满足（01 通关）→ 按钮可点
 	var page2 = (load(LEVEL_SELECT) as PackedScene).instantiate()
 	var fake2: CampaignProgressClass = CampaignProgressClass.new()
-	fake2.setup(null, 1)
+	var fake_store2 = SaveStoreClass.new()
+	fake_store2.dir = DIR
+	fake2.setup(fake_store2, 1)
 	fake2.cleared = ["fairy_village_01"]
 	page2.progress_override = fake2
 	root.add_child(page2)

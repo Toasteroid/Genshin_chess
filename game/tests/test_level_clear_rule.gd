@@ -16,8 +16,66 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== 关卡结束条件（只有一份判据）===")
+	_test_rule_types()
+	_test_rule_validation()
 	await _test_vol2_patrol_kill()
 	_quit()
+
+
+## 四种类型 + 数据校验（纯函数层：不启场景，1 秒级）
+func _test_rule_types() -> void:
+	# 歼灭：敌方全灭 + 无待刷波次；我全灭 = 失败
+	var annihilation: LevelClearRule = LevelClearRule.from_data({"type": "annihilation"})
+	_check("歼灭型可装配（%s）" % annihilation.summary(), annihilation.is_valid())
+	_check("歼灭：还有敌人 → 没结束", not annihilation.complete({"enemies_alive": 2, "pending_spawns": 0}))
+	_check("歼灭：有波次待刷 → 没结束", not annihilation.complete({"enemies_alive": 0, "pending_spawns": 3}))
+	_check("歼灭：敌全灭 + 无待刷 → 结束",
+		annihilation.complete({"enemies_alive": 0, "pending_spawns": 0}))
+	_check("歼灭：我方全灭 → 失败", annihilation.failed({"players_active": 0}))
+	_check("歼灭：结束标签是胜利", annihilation.outcome({}) == "victory")
+
+	# 营救：required 是通关线，finish_at 是收摊线
+	var rescue: LevelClearRule = LevelClearRule.from_data({
+		"type": "rescue", "required": 3,
+		"tiers": [{"rescued": 3, "label": "通关"}, {"rescued": 9, "label": "完美"}],
+	})
+	_check("营救型可装配（%s）" % rescue.summary(), rescue.is_valid())
+	_check("营救：救到 3（通关线）还在打", not rescue.complete({"rescued": 3, "survivors_remaining": 5}))
+	_check("营救：救到 9（最高档）收摊", rescue.complete({"rescued": 9, "survivors_remaining": 5}))
+	_check("营救：全部解决也收摊", rescue.complete({"rescued": 1, "survivors_remaining": 0}))
+	_check("营救：结束但不足通关线 → 失败标签", rescue.outcome({"rescued": 1}) == "defeat")
+	_check("营救：达到通关线 → 胜利标签", rescue.outcome({"rescued": 3}) == "victory")
+
+	# 防御：守满 rounds 且守护目标还在；目标没了直接失败
+	var defense: LevelClearRule = LevelClearRule.from_data({"type": "defense", "rounds": 10})
+	_check("防御型可装配（%s）" % defense.summary(), defense.is_valid())
+	_check("防御：还没守满 → 没结束",
+		not defense.complete({"round": 3, "protected_alive": true}))
+	_check("防御：守满且目标活着 → 结束",
+		defense.complete({"round": 11, "protected_alive": true}))
+	_check("防御：守满但目标死了 → 不算完成",
+		not defense.complete({"round": 11, "protected_alive": false}))
+	_check("防御：守护目标死亡 → 失败", defense.failed({"players_active": 2, "protected_alive": false}))
+
+	# 生存：撑过 rounds 就结束（没有守护目标）
+	var survival: LevelClearRule = LevelClearRule.from_data({"type": "survival", "rounds": 5})
+	_check("生存型可装配（%s）" % survival.summary(), survival.is_valid())
+	_check("生存：第 5 回合还没结束", not survival.complete({"round": 5}))
+	_check("生存：撑到第 6 回合结束", survival.complete({"round": 6}))
+	_check("生存：我方全灭 → 失败", survival.failed({"players_active": 0}))
+
+
+## 数据校验：缺段 / 未知类型 / 未知闸门 / 回合数非法 —— 一律留错误，不静默退回旧行为
+func _test_rule_validation() -> void:
+	var missing: LevelClearRule = LevelClearRule.from_level({})
+	_check("缺 clear 段 → 无效（%s）" % str(missing.errors), not missing.is_valid())
+	var unknown: LevelClearRule = LevelClearRule.from_data({"type": "escort"})
+	_check("未知类型 → 无效（%s）" % str(unknown.errors), not unknown.is_valid())
+	var bad_gate: LevelClearRule = LevelClearRule.from_data({"type": "annihilation", "gate": "chapter_3"})
+	_check("未知闸门 → 无效（%s）" % str(bad_gate.errors), not bad_gate.is_valid())
+	var no_rounds: LevelClearRule = LevelClearRule.from_data({"type": "survival"})
+	_check("生存缺 rounds 被夹到至少 1（%d）" % no_rounds.rounds, no_rounds.rounds >= 1)
+	_check("无效规则永远不判结束", not missing.complete({"enemies_alive": 0, "pending_spawns": 0}))
 
 
 ## vol2 营救型：敌人（巡逻兵）全灭 ≠ 关卡结束。

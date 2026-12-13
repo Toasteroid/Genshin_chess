@@ -68,8 +68,17 @@ foreach ($t in $tests) {
     if ($summary.Success) { $total += [int]$summary.Groups[1].Value }
     $bad = ($out -split "`n" | Where-Object { $_ -match '\[FAIL\]|Parse Error|SCRIPT ERROR' })
     if ($bad) { $fails += ($t + ': ' + ($bad -join ' | ')) }
-    if (-not ($summary.Success -and [int]$summary.Groups[2].Value -eq 0)) {
-        $fails += ($t + ': NOT GREEN -> ' + $line)
+    # False-green guard (2026-12-13, hit for real): a suite whose script fails to parse still
+    # exits 0 and prints '0 checks, 0 failures' -- so a suite must have run at least one assertion.
+    # ASCII only here on purpose: this file is UTF-8+BOM and CJK text must never enter this block.
+    $checksRan = -1
+    if ($summary.Success) { $checksRan = [int]$summary.Groups[1].Value }
+    $zeroChecks = ($checksRan -le 0)
+    $notGreen = ((-not ($summary.Success -and [int]$summary.Groups[2].Value -eq 0)) -or $zeroChecks)
+    if ($notGreen) {
+        $detail = $line
+        if ($zeroChecks) { $detail = 'NO ASSERTIONS RAN (parse error / not executed): ' + $line }
+        $fails += ($t + ': NOT GREEN -> ' + $detail)
     }
 }
 if ($stuck.Count -gt 0) { $fails += ('WATCHDOG 被强杀：' + ($stuck -join ', ')) }

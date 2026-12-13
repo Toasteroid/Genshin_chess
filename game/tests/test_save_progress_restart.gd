@@ -6,7 +6,8 @@ extends SceneTree
 const Pack = preload("res://scenes/battle/battle.tscn")
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
-const DIR: String = "user://saves_probe_restart_%d" % OS.get_process_id()
+## 每个进程独立目录（8 路并行会互相踩）；用 var 因为 get_process_id() 不是常量表达式
+var DIR: String = "user://saves_probe_restart_%d" % OS.get_process_id()
 const LEVEL: String = "betegale_lake_01"
 var _checks: int = 0
 var _failures: int = 0
@@ -49,7 +50,9 @@ func _run() -> void:
 	save.boot(1, DIR)
 	_check("重启后仍是已通关（%s）" % str(save.progress.cleared), save.progress.is_cleared(LEVEL))
 
-	# ④ 之后再来一次自动存档（战斗快照），不许把通关记录覆盖掉
+	# ④ 之后再来一次自动存档（战斗快照），不许把通关记录覆盖掉。
+	#    先补一个关卡 id（SaveStore 拒绝空 level_id 的写入，那是它的守卫，不是我们要测的东西）
+	save.data.level_id = LEVEL
 	save.data.battle = {"probe": true}
 	save.save_now()
 	save.boot(1, DIR)
