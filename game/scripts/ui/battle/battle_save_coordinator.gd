@@ -143,6 +143,16 @@ func open_pause_menu() -> void:
 
 
 ## 关闭菜单，回到战斗
+## 保证未暂停（唯一写入口）：给「换场景 / 读档进入」这类入口用，
+## 它们以前直接写 get_tree().paused，等于第二份真相（AGENTS §15.5 判例表「暂停状态」）。
+func force_resume(reason: String = "") -> void:
+	if not _tree().paused:
+		return
+	_tree().paused = false
+	if not reason.is_empty():
+		print("[暂停] 强制解除：%s" % reason)
+
+
 func resume_from_pause() -> void:
 	if slot_picker != null and slot_picker.visible:
 		slot_picker.visible = false

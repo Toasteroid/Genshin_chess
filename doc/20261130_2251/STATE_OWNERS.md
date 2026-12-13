@@ -36,6 +36,9 @@
 | 战斗快照 | BattleSnapshot（只生成，不可变） | capture | 同一局面同一 seed 必须一致 | test_save_random_parity / golden |
 | 开火演出门禁（一次开火一条弹道） | BattleScene._fire_in_flight | begin_fire_presentation / end_fire_presentation（唯一入口） | 一次我方开火 = 一条弹道 + 一次提交；窗口内 on_input/on_click/on_skill_pressed 一律拒绝并留痕；在 presenter 的行动提交点释放（不等敌方回合）；begin/end 必须配对，看门狗只在推进循环停下时复位 | test_fire_presentation_gate / test_pacing_timing / test_ui_battle_scene_flow |
 | 反应源登记（每单位每反应一个模块） | BattleSession._reaction_keys / _modules | register_reaction（唯一入口） | 同一 (单位, 反应定义 id) 只能有一个模块；重复开启 = 替换（旧模块先从 BattleDirector 注销）；缺归属/定义的模块拒绝登记并 push_error；一次触发 = 一次已提交的齐射 | test_overwatch_single_trigger / test_overwatch_scene / test_reaction_modules |
+| 关卡结束条件 | **LevelClearRule（shared）**，装配进 BattleSession | `set_clear()`（关卡 JSON 的 clear 段 → 场景装配时传入） | 会话只问规则；场景/剧本不许再写「什么时候算赢」；剧本闸门 `gate` 也由规则声明 | test_level_clear_rule / ContentValidator |
+| 救援计数 | **UnitState（is_retreating）** | `SurvivorTimer.rescued(units)`（派生），会话出口 `rescued_count()` | 只有一个口径，**不另存计数器**（读档不会归零） | test_survivor_timer / test_betegale_click |
+| 解锁关系 | **campaign.json 战役图**（next / requires） | `CampaignGraph.is_unlocked`（判定）+ `Save.mark_cleared`（按图推导并落盘） | 存档 `unlocked` 只是展示缓存，不参与开关卡；跨卷声明写在目标卷的 unlocks_from | test_unlock_single_truth |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 

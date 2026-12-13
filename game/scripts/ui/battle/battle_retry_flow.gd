@@ -101,6 +101,11 @@ func maybe_show() -> void:
 
 
 ## 点「重试本章」：把快照交给下一次场景加载（BattleScene 的静态交接字段）。
+## 失败重试（关卡**从头再来**）：保留 level / 队伍 / 地图，但清空战斗进度，回到第 1 回合。
+## 与「结算页重玩」的区别（用户 2026-12-13 明确：两者功能不同、都可接受）：
+##   · 这里（retry_level / retry_snapshot） = 战败后重开这一关（进度不保留）；
+##   · 结算页「重玩」（_on_result_retry → BattleRequest） = 打完一次再挑战，走选人请求链路。
+## 两条通道语义不同、**不是一个开关的两种写法**，但都必须在换场景前把状态清干净。
 func request_retry() -> void:
 	if snapshot.is_empty():
 		Reject.warn("重试", "本章没有可用快照", "")

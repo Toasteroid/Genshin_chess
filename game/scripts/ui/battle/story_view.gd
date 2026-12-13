@@ -318,13 +318,32 @@ func has_background() -> bool:
 	return _background != null and _background.visible
 
 
+## 任务面板有两个**互不覆盖**的来源（一份面板，各写各的那一半）：
+##   · 主文案 ← 剧本 objective_set（章节写的任务）
+##   · 进度后缀 ← MissionObjectives（数据档位，见 show_objective_progress）
+## 以前两者都写 _objective.text，谁后写谁赢 —— 会在营救章把剧本任务吞掉（2026-12-13 查平行系统）。
+var _objective_base: String = ""
+var _objective_suffix: String = ""
+## 「完成」按钮只给主观任务（剧本声明 manual_done 的那些）
+var _manual_done: bool = false
+
+
 func show_objective(text: String, manual_done: bool = false) -> void:
+	_objective_base = text
+	_manual_done = manual_done
+	_apply_objective_text()
+
+
+func _apply_objective_text() -> void:
+	var text: String = _objective_base
+	if not _objective_suffix.is_empty():
+		text = _objective_suffix if text.is_empty() else "%s（%s）" % [text, _objective_suffix]
 	_objective.text = text
 	var visible_now: bool = not text.is_empty()
-	_layout_objective(text, manual_done)
+	_layout_objective(text, _manual_done)
 	_objective_panel.visible = visible_now
 	# 「完成」只给“玩家主观判断完成”的任务加；普通 objective_set 不显示按钮。
-	_objective_done.visible = visible_now and manual_done
+	_objective_done.visible = visible_now and _manual_done
 
 
 ## 按文字实际行数算高度：蓝框随内容向下延伸，文字顶部留出 PAD_TOP。
@@ -355,12 +374,14 @@ func _layout_objective(text: String, manual_done: bool = false) -> void:
 func show_objective_progress(objectives: Dictionary, rescued: int) -> void:
 	if objectives.is_empty():
 		return
-	show_objective(MissionObjectives.progress_text(objectives, rescued), false)
+	_objective_suffix = MissionObjectives.progress_text(objectives, rescued)
+	_apply_objective_text()
 
 
 func hide_objective() -> void:
 	_objective_panel.visible = false
 	_objective_done.visible = false
+	_objective_suffix = ""
 
 
 func objective_done_button() -> Button:

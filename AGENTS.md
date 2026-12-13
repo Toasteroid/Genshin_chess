@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **209 套件 / 7,165 断言 ≈ 100s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **212 套件 / 7,212 断言 ≈ 101s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -851,6 +851,13 @@ tools/run_all_tests.ps1                    # 全量
 | 资产归属 | 几卷各自引用同一张图却不声明 | `data/content/asset_ownership.json`（shared / volumes） | VolumeAudit V10 |
 | 生存/结算条件 | 场景里另算一份胜负 | `MissionObjectives` + `BattleSession` | `test_battle_result` / `test_mission_objectives` |
 | 通关落盘 | BattleScene 直接 `progress.mark_cleared`（跳过 data.progress 同步）+ SaveData 自带一份 `mark_cleared` | **唯一入口 `Save.mark_cleared`**（progress → 同步 data.progress → save_now），写完**回读盘**验证 | `test_save_progress_restart` |
+| 关卡结束条件 | 会话里写死「敌方全灭 = 胜利」（营救关被巡逻兵全灭误判） | **`LevelClearRule`（shared）+ 关卡 JSON 顶层 `clear` 段**：annihilation / rescue / defense / survival + `gate` 剧本闸门 | `test_level_clear_rule` / `test_battle_result` / ContentValidator |
+| 救援计数 | `session.extracted_count`（事件累加、不进快照）vs `SurvivorTimer.rescued`（派生） | **`session.rescued_count()`** = `SurvivorTimer.rescued(units)`（随单位存档） | `test_survivor_timer` / `test_betegale_click` |
+| 解锁关系 | 尾声剧本 `unlocks` + 存档 `unlocked` OR 战役图（三处数据两份判据，且跨卷解锁方向读反被 OR 掩盖） | **`campaign.json` 的图（next / requires）**；`Save.mark_cleared` 内部按图推导；存档 unlocked 只作展示 | `test_unlock_single_truth` |
+| 暂停状态 | `BattleSaveCoordinator` + `BattleScene` 两处写 `SceneTree.paused` | **`BattleSaveCoordinator`**（`force_resume()` 是唯一入口） | `test_pause_menu_save` |
+| 任务面板文案 | 剧本 `objective_set` 与进度条互写同一个 Label | **`StoryView`：主文案（剧本）+ 进度后缀（MissionObjectives）**互不覆盖 | `test_battle_result` |
+| 水面格判定 | `MapView` 与 `WaterOverlay` 各写一遍 `ocean/water*` | **`MapData.is_water_tile()`** | `test_gold_water_overlay` |
+| 剧本动作词表 | 校验器 / runner / 战斗分发 / 尾声分发 / 跳过策略 各抄一份 op 列表 | **`StoryActions`（ALL / SCENE_HANDLED / RUNNER_INTERNAL / EPILOGUE_*）** | `test_story_action_registry` |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

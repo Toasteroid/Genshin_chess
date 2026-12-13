@@ -124,8 +124,6 @@ func _test_fairy_village_flow_start() -> void:
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.level_id = "fairy_village_01"
-	# 这个套件测「三波清空 → 判胜」，不是测剧本；妖精村关卡的 victory 归剧本，所以这里显式恢复常规判胜
-	scene.session.set_victory_enabled(true)
 	scene.auto_advance = false   # 手动驱动，才能看清「开局 → 进入战斗流程」两个阶段
 	get_root().add_child(scene)
 	await process_frame
@@ -136,6 +134,11 @@ func _test_fairy_village_flow_start() -> void:
 	_check("开局只有我方 2 人、第 1 波还没刷（实际 %d）" % before, before == 2)
 	_check("战斗流程标记未开始", scene._flow_started == false)
 
+	# 剧本走到 battle_start（等价真实流程）：放行战斗流程闸门，第一波才会刷
+	scene._story_battle_start()
+	# 这个套件测「三波清空 → 判胜」，不是测剧本；妖精村是 gate=story_end 的歼灭关，
+	# 所以这里显式放行结束判定（会话此时已存在）。
+	scene.session.set_victory_enabled(true)
 	await scene._advance_until_player_turn()
 	var after: int = scene.session.units.size() if scene.session != null else -1
 	_check("进入战斗流程后第 1 波入场（2 → %d，应为 8）" % after, after == 8)

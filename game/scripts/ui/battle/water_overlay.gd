@@ -163,7 +163,7 @@ static func collect_water_spans(map_data: MapData) -> Array[Rect2]:
 				var index: int = cells[y * width + x]
 				if index >= 0 and index < palette.size():
 					var tile_name: String = str(palette[index])
-					water = tile_name == "ocean" or tile_name.begins_with("water")
+					water = MapData.is_water_tile(tile_name)
 			if water and start < 0:
 				start = x
 			elif not water and start >= 0:
@@ -196,7 +196,7 @@ func _build_depth(map_data: MapData) -> bool:
 			if cell_index < 0 or cell_index >= palette.size():
 				continue
 			var tile_name: String = str(palette[cell_index])
-			if tile_name == "ocean" or tile_name.begins_with("water"):
+			if MapData.is_water_tile(tile_name):
 				water_cells.append(Vector2i(x, y))
 				_depth[index] = 0
 	if water_cells.is_empty():

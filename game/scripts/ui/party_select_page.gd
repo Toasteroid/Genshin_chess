@@ -279,10 +279,9 @@ func _build_party_members() -> Dictionary:
 func _write_party_slot(members: Array) -> Dictionary:
 	var node: Node = get_node_or_null("/root/Save")
 	if node == null:
-		# headless 直接跑页面（没有 autoload）时自己起一个，逻辑仍是同一条 record_party
-		node = SaveServiceClass.new()
-		add_child(node)
-		node.boot(1)
+		# 没有 Save 服务 = 装配错误：不许自造第二份（测试请注入真服务或直接测逻辑层）
+		push_error("PartySelect: 没有 /root/Save，队伍无法落盘")
+		return {"ok": false, "reason": "没有存档服务"}
 	var result: Dictionary = node.record_party(
 		_builder.level.id, _builder.level.map_res, _builder.level.seed, members)
 	if not bool(result.get("ok", false)):

@@ -6,7 +6,7 @@ extends SceneTree
 const Pack = preload("res://scenes/battle/battle.tscn")
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
-const DIR: String = "user://saves_probe_restart"
+const DIR: String = "user://saves_probe_restart_%d" % OS.get_process_id()
 const LEVEL: String = "betegale_lake_01"
 var _checks: int = 0
 var _failures: int = 0

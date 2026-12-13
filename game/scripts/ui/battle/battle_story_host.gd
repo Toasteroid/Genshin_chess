@@ -83,9 +83,8 @@ func start(
 	view.busy_changed.connect(func(busy: bool) -> void: adapter.set_dialogue_busy(busy))
 	view.skip_requested.connect(skip)
 
-	# 剧本关：只有 script.victory == "script" 才关掉「全灭即胜」（教学第一章没有敌人）
-	if str((raw as Dictionary).get("victory", "")) == "script":
-		session.set_victory_enabled(false)
+	# 剧本闸门（battle_start / story_end / story_start）属于**结束条件**的一部分，
+	# 由 BattleScene 按 LevelClearRule.gate 统一开合；本类不碰胜负开关。
 
 	_unit_config.clear()
 	for unit: Dictionary in (level_data.get("units", []) as Array):

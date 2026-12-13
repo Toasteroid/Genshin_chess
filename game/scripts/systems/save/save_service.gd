@@ -173,10 +173,14 @@ func clear_battle() -> Dictionary:
 
 
 ## 记通关 + 解锁（走 CampaignProgress，唯一写入入口），然后落盘。
-func mark_cleared(level_id: String, unlocks: Array = []) -> Dictionary:
+## 解锁关系**只有一份来源**：campaign.json 的 next + requires（由 CampaignProgress.unlocks_after 推导）。
+## 调用方（战斗场景 / 尾声）不许再传一份解锁名单 —— 那是第二份真相
+##（尾声剧本里的 unlocks 字段已在 2026-12-13 退役）。
+func mark_cleared(level_id: String) -> Dictionary:
 	ensure()
 	if progress == null:
 		return {"ok": false, "reason": "存档服务未初始化"}
+	var unlocks: Array = CampaignProgressClass.unlocks_after(level_id)
 	var result: Dictionary = progress.mark_cleared(level_id, unlocks)
 	if not bool(result.get("ok", false)):
 		last_error = str(result.get("reason", ""))

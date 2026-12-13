@@ -39,7 +39,8 @@ func _ready() -> void:
 			_service.ensure()
 			store = _service.store
 		else:
-			store = SaveStoreClass.new()
+			# 没有 Save 服务 = 装配错误：不自造 store（那就是第二份真相）
+			push_error("SavesPage: 没有 /root/Save，存档页无法读列表")
 	_build_slots()
 	_back_button.pressed.connect(_on_back_pressed)
 	_ready_manage()

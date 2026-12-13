@@ -38982,6 +38982,7 @@
     90
   ],
   "level_id": "fairy_village_01",
+  "clear": { "type": "annihilation", "gate": "story_end" },
   "units": [
     {
       "unit_id": 1,
@@ -40382,7 +40383,6 @@
         ]
       }
     ],
-    "victory": "script",
     "idle_units": [
       2
     ]

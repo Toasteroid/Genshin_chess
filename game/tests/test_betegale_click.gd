@@ -167,7 +167,7 @@ func _phase_rescue() -> void:
 		if not approached:
 			await _end_turn()
 			continue
-		var before: int = _battle.session.extracted_count
+		var before: int = _battle.session.rescued_count()
 		var sk: bool = await _driver._click_skill_button("alyosha_carry")
 		_check("第 %d 趟：点得到「抱起」技能（%s）" % [trip + 1, str(sk)], sk)
 		await _driver._click_world(survivor_cell)
@@ -180,10 +180,10 @@ func _phase_rescue() -> void:
 		var arrived: bool = await _walk_to_exit()
 		_check("第 %d 趟：走进撤离区（%s）" % [trip + 1, str(arrived)], arrived)
 		await _frames(6)
-		_check("第 %d 趟：撤离计数 %d -> %d" % [trip + 1, before, _battle.session.extracted_count],
-			_battle.session.extracted_count == before + 1)
+		_check("第 %d 趟：撤离计数 %d -> %d" % [trip + 1, before, _battle.session.rescued_count()],
+			_battle.session.rescued_count() == before + 1)
 		_check("第 %d 趟：怀里清空" % (trip + 1), _battle.scenario.unit_by_id(1).carrying_id() < 0)
-		if _battle.session.extracted_count > before:
+		if _battle.session.rescued_count() > before:
 			rescued += 1
 		await _end_turn()
 	var objective: String = _objective()
@@ -324,8 +324,9 @@ func _phase_settle() -> void:
 	await _frames(10)
 	_check("幸存者全部解决（remaining=%d）" % SurvivorTimer.remaining(_battle.session.units),
 		SurvivorTimer.remaining(_battle.session.units) == 0)
+	# 结束标签统一成 victory / defeat（HUD、存档、横幅共用一套）；营救是否达标看档位
 	_check("战斗已结束（over=%s）" % _battle.session.over_text(),
-		_battle.session.is_over() and _battle.session.over_text() == "rescue")
+		_battle.session.is_over() and _battle.session.over_text() == "victory")
 	_check("结算页弹出来了", _battle.result_layer != null and _battle.result_layer.shown)
 	if _battle.result_layer == null:
 		return

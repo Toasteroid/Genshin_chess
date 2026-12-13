@@ -110,6 +110,8 @@ var extraction_cells: Array[Vector2i] = []
 var water_overlay: WaterOverlay = null
 ## 关卡目标档位（救援关；空 = 本关没有成绩结算，行为不变）
 var objectives: Dictionary = {}
+## 结束条件的唯一判据（关卡 JSON 的 clear 段 → LevelClearRule）
+var _clear_rule: LevelClearRule = null
 ## 结算页（唯一一份；数据驱动）
 var result_layer: BattleResultLayer = null
 ## 测试用：关掉"重玩/继续"的切场景动作（逻辑与信号照旧，只是不真的换场景）
@@ -485,6 +487,11 @@ func _ready() -> void:
 	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
 	_level_meta = level_meta
 	objectives = MissionObjectives.from_level(level_meta)
+	# 结束条件的唯一判据：关卡 JSON 的 clear 段（歼灭 / 营救 / 防御 / 生存）
+	_clear_rule = LevelClearRule.from_level(level_meta)
+	if not _clear_rule.is_valid():
+		for message: String in _clear_rule.errors:
+			push_error("BattleScene: 结束条件无效：" + message)
 	# 剧本待机单位在 BattleScenario 装配期就标好了（core 一份实现，工具/测试同路径）
 	# 失败重试：先回填单位状态/站位/靶子（波次在波次系统装配后回填）
 	if not retry_data.is_empty():
@@ -494,6 +501,9 @@ func _ready() -> void:
 			# 快照可能来自稍旧的版本/半截状态：回填失败要能看到，但不该把游戏卡在报错断点上
 			push_warning("BattleScene: 重试快照回填失败：%s" % message)
 	session = scenario.make_session()
+	# 结束条件交给会话（唯一判据；场景/剧本不再自己判「什么时候算赢」）
+	if session != null:
+		session.set_clear(_clear_rule)
 	# 第二关救援：撤离区常驻高亮（巡逻驱动在 make_session 里建好了）+ 目标栏计数。
 	_show_extraction_region()
 	_ensure_result_layer()
@@ -598,9 +608,9 @@ func _ready() -> void:
 	_sync_view()
 	# 读档是从暂停菜单跳过来的（ESC -> 读取存档）：树还停着的话，推进链整条冻住，
 	# 界面就只剩「半边」—— 用户 2026-12-06 报障：头像/行动轴/大量内容全没了。
-	if get_tree().paused:
-		get_tree().paused = false
-		print("[Innertest] 读档进入战场：已解除遗留暂停")
+	# 暂停状态的**唯一所有者是 BattleSaveCoordinator**：场景不直接写 SceneTree.paused，
+	# 而是请协调器「保证未暂停」（它内部统一处理 + 留日志）。
+	_ensure_save_coordinator().force_resume("读档进入战场")
 	if not retry_data.is_empty():
 		_refresh_hud_for_restored_state()
 	print("[Innertest] 场景树就绪：%d 个约定节点全部命中" % _nodes.size())
@@ -694,7 +704,9 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 	_story_flow_gate = true
 	# 剧本关：战斗真正开始前，装饰性巡逻停在原地（第④章的红格标的就是士兵此时的位置）
 	if session != null:
-		session.patrol_enabled = false
+		session.set_patrol_enabled(false)
+		# 结束判定的闸门：只有 gate=story_start 的关卡才「一开始就判」
+		session.set_victory_enabled(_clear_rule != null and _clear_rule.opens_at_story_start())
 	var built: Dictionary = BattleStoryWiringClass.start(level_data, session, scenario, grid,
 		wave_director, self, Callable(self, "_set_hud"), {
 			"scene_change": Callable(self, "_on_story_scene_change"),
@@ -748,9 +760,11 @@ func _on_story_beacon(cell: Vector2i, active: bool) -> void:
 ## 剧本要求开始战斗（号角 / 第一波入场）：放行流程闸门并立刻触发一次
 func _story_battle_start() -> void:
 	_story_flow_allowed = true
-	# 开战 = 巡逻开始（与上面「剧本关先冻结巡逻」配对）
+	# 开战 = 巡逻开始 + 结束判定放行（与上面「剧本关先冻结巡逻 / 先关掉判定」配对）
 	if session != null:
-		session.patrol_enabled = true
+		session.set_patrol_enabled(true)
+		if _clear_rule != null and _clear_rule.opens_at_battle_start():
+			session.set_victory_enabled(true)
 	_notify_flow_started()
 	# 第④章的「红色格子标记」用的是同一块撤退区域渲染（region 原语），收掉时会把撤离区一起清掉；
 	# 战斗真正开始时把撤离区按关卡数据重新点亮（唯一数据源仍是 scenario.extraction_cells）。
@@ -764,7 +778,9 @@ func _on_story_finished() -> void:
 		story_beacon.clear()
 	if story_escort != null:
 		story_escort.stop()
-	BattleStoryWiringClass.enable_victory(session, _story_flow_gate)
+	# gate=story_end 的关卡（歼灭型 vol1）：剧本跑完才允许判「敌人全灭 = 通过」
+	if _clear_rule != null and _clear_rule.opens_at_story_end():
+		BattleStoryWiringClass.enable_victory(session, _story_flow_gate)
 	# level_clear = 本关通过：记进度 + 结算退出（用户报障 2026-12-13：播到「——完——」后卡住出不去）
 	if story_runner != null and story_runner.level_cleared:
 		_complete_level_and_exit()
@@ -780,7 +796,7 @@ func _complete_level_and_exit() -> void:
 		push_warning("BattleScene: 通关了但没有 level_id，记不了进度")
 		Reject.warn("通关", "缺少 level_id，进度没记", "关卡必须由 level_id 进入")
 	else:
-		var unlocks: Array = CampaignProgressClass.unlocks_after(level_id)
+		# 解锁名单由 Save.mark_cleared 内部按战役图推导（唯一来源），这里不再自己算一份
 		# **唯一写入口 = Save.mark_cleared**（它内部 progress.mark_cleared → 同步 data.progress → save_now）。
 		# 这里直接调 progress.mark_cleared 会绕开「同步 data.progress」这一步：
 		# 之后任何一次 save_now（自动存档 / 战斗快照 / 清快照）都会用旧的 data.progress 把通关记录覆盖掉 ——
@@ -791,7 +807,7 @@ func _complete_level_and_exit() -> void:
 		if save_service != null:
 			save_service.ensure()
 			progress = save_service.progress
-			result = save_service.mark_cleared(level_id, unlocks)
+			result = save_service.mark_cleared(level_id)
 		else:
 			# 没有存档服务就**不许**自己 new 一个 CampaignProgress 去写：
 			# 那是第二份真相（§15.5 判例表「通关落盘」）。宁可报错也不静默写一个别的地方。
@@ -801,7 +817,7 @@ func _complete_level_and_exit() -> void:
 			# 落盘后**回读验证**：通关必须真的在盘上，不能只看内存。
 			var verified: bool = _verify_cleared_on_disk(progress, level_id)
 			if verified:
-				print("[通关] %s 已记录并回读确认，解锁 %s" % [level_id, str(unlocks)])
+				print("[通关] %s 已记录并回读确认" % level_id)
 			else:
 				push_error("BattleScene: 通关已写但回读不到：%s（存档没落盘）" % level_id)
 				Reject.warn("通关", "写盘后回读不到通关记录", level_id)
@@ -875,16 +891,14 @@ func _refresh_rescue_progress() -> void:
 ## 救援结算判定（唯一入口）：幸存者全部解决 或 救满最高档 → 结束战斗 + 出结算页。
 ## 由「撤离成功」「新大回合」两处调用；重复调用安全（_result_shown 只置一次）。
 func _evaluate_rescue_result() -> void:
-	if _result_shown or objectives.is_empty() or session == null or session.is_over():
+	if _result_shown or objectives.is_empty() or session == null:
 		return
-	var rescued: int = SurvivorTimer.rescued(session.units)
 	_refresh_rescue_progress()
-	var max_tier: int = MissionObjectives.max_tier(objectives)
-	var resolved: bool = SurvivorTimer.all_resolved(session.units)
-	if not resolved and (max_tier <= 0 or rescued < max_tier):
+	# 「什么时候结束」由会话按 clear 规则判定（唯一判据）；场景只负责**呈现**结算页。
+	if not session.is_over():
 		return
 	_result_shown = true
-	session.force_over("rescue")
+	var rescued: int = session.rescued_count()
 	if result_layer == null:
 		_ensure_result_layer()
 	if result_layer != null:
@@ -892,7 +906,8 @@ func _evaluate_rescue_result() -> void:
 	_set_hud("营救结束：救出 %d 名幸存者" % rescued)
 
 
-## 结算页「重玩」：同一张图重来（幸存者位置固定 —— 地图落盘冻结）。
+## 结算页「重玩」：**打完一次再挑战本关**（不是失败重试）。
+## 与 BattleRetryFlow（战败后从第 1 回合重开、保留本轮状态）是两条不同用途的通道，用户 2026-12-13 确认保留。
 func _on_result_retry() -> void:
 	if not result_navigation_enabled:
 		_set_hud("[结算] 重玩（测试已拦截）")
@@ -926,8 +941,9 @@ func _try_extract_survivor(unit_id: int) -> void:
 		carrier, session.units, extraction_cells, grid.get_cell_of(unit_id))
 	if rescued < 0:
 		return
-	session.extracted_count += 1
-	_set_hud("救出 %d 名幸存者" % session.extracted_count)
+	# 计数**只有一个口径**：由单位状态派生（session.rescued_count → SurvivorTimer.rescued）。
+	# 以前这里 += 一个 extracted_count，读档后会归零，和进度条/结算页对不上（用户 2026-12-13 同类报障）。
+	_set_hud("救出 %d 名幸存者" % session.rescued_count())
 	if unit_views != null:
 		unit_views.sync_carry(scenario)
 		unit_views.sync_gone(scenario)
@@ -1294,8 +1310,7 @@ func story_host_active() -> bool: return _ensure_save_coordinator().story_active
 
 
 func _exit_tree() -> void:
-	if get_tree() != null and get_tree().paused:
-		get_tree().paused = false
+	_ensure_save_coordinator().force_resume("离开战场")
 
 
 func _move_view(unit_id: int) -> void: await unit_views.move_view(unit_id)

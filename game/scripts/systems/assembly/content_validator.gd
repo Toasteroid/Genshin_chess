@@ -182,6 +182,11 @@ static func _validate_maps(errors: Array[String]) -> void:
 					errors.append("地图缺 schema_version：" + path)
 				if str(data.get("id", "")) != name.get_basename():
 					errors.append("地图 id 与文件名不一致：" + path)
+				# 结束条件必须显式声明且合法（AGENTS §15.5 判例表「关卡结束条件」）：
+				# 以前「敌方全灭 = 胜利」写死在会话里，营救关会被巡逻兵全灭误判收摊。
+				var clear_rule: LevelClearRule = LevelClearRule.from_level(data)
+				for message: String in clear_rule.errors:
+					errors.append("地图结束条件错误（%s）：%s" % [path, message])
 		name = dir.get_next()
 	dir.list_dir_end()
 

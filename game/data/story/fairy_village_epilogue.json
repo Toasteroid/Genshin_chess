@@ -123,8 +123,5 @@
       ]
     }
   ],
-  "level_id": "fairy_village_01",
-  "unlocks": [
-    "fairy_village_02"
-  ]
+  "level_id": "fairy_village_01"
 }

@@ -13,14 +13,8 @@ const TRIGGERS: Array[String] = [
 	"kill_count", "targets_remaining", "flag", "weapon_fired", "aim_armed", "ap_spent_at_least", "level_start",
 	"moved", "reloaded", "region_entered",
 ]
-const ACTIONS: Array[String] = [
-	"say", "narrate", "objective_set", "objective_clear", "wait", "camera", "move_unit",
-	"spawn_unit", "remove_unit", "set_background", "scene_change", "gate", "bgm", "sfx",
-	"chapter_done", "level_clear", "battle_start", "enemies_leave", "remove_targets", "beacon", "lead_unit", "refill_ammo",
-	"input_lock", "cine", "wave_force_clear",
-	# 内部动作：重试本章 / 本章被跳过时由 runner 发出，场景据此回滚本章副作用（AGENTS §8.3 状态所有权）
-	"chapter_restart",
-]
+## 动作词表**只有一份**：StoryActions.ALL（AGENTS §15.5 判例表「剧本动作词表」）
+const ACTIONS: Array[String] = StoryActions.ALL
 
 var version: int = 0
 var retry: String = "chapter"

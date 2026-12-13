@@ -313,8 +313,11 @@ function build() {
     // 半透明 + 向心渐变：湖边几格保持原样，越往湖心越浓（浓度由离岸深度决定）
     water_overlay: { enabled: true, density: 0.45, flow_speed: 0.08 },
 
-    objectives: {
-      kind: 'rescue',
+    // 结束条件（唯一判据）+ 评价档位 = 同一份数据（AGENTS §15.5 判例表「关卡结束条件」）
+    // 营救型：救够 required 算通关；救到最高档就没必要再等，直接收摊。
+    clear: {
+      type: 'rescue',
+      gate: 'battle_start',
       required: 3,
       tiers: [
         { rescued: 3, label: '通关' },

@@ -19,9 +19,9 @@ var definition: ScriptDefinition = null
 var finished: bool = false
 ## 测试可关掉真正的换场景
 var return_on_finish: bool = true
-## 通关记录（数据驱动：来自尾声数据里的 level_id / unlocks）
+## 通关记录：尾声只声明「我属于哪个关卡」（level_id）；
+## 解锁谁由战役图 campaign.json 的 next/requires 决定（唯一来源，AGENTS §15.5 判例表「解锁关系」）
 var level_id: String = ""
-var unlocks: Array = []
 var progress: CampaignProgress = null
 ## 测试注入（与 level_select 的 progress_override 同口径）：
 ## 并行跑套件时尾声不要把通关写进别人的槽位目录，断言也要读同一份。
@@ -88,7 +88,6 @@ func _start() -> void:
 		return
 	var data: Dictionary = ConfigLoader.read_json(level_data_path)
 	level_id = str(data.get("level_id", ""))
-	unlocks = data.get("unlocks", []) as Array
 	# 通关落盘的**唯一入口是 Save.mark_cleared**（AGENTS §15.5 判例表）。
 	# 测试注入（progress_override）不是第二套写入口：把它塞进服务，服务仍是唯一写者。
 	var service: Node = get_node_or_null("/root/Save")
@@ -144,9 +143,10 @@ func _on_story_finished() -> void:
 	# 记通关 + 解锁下一关（数据驱动；失败必须报错，不静默）
 	var service_for_clear: Node = get_node_or_null("/root/Save")
 	if not level_id.is_empty() and service_for_clear != null:
-		var result: Dictionary = service_for_clear.mark_cleared(level_id, unlocks)
+		# 解锁名单由 Save 按战役图推导（唯一来源），尾声剧本不再自带 unlocks
+		var result: Dictionary = service_for_clear.mark_cleared(level_id)
 		if bool(result.get("ok", false)):
-			print("[HouseScene] 已记录通关：%s（解锁 %s）" % [level_id, str(unlocks)])
+			print("[HouseScene] 已记录通关：%s" % level_id)
 		else:
 			push_error("HouseScene: 通关记录失败：%s" % str(result.get("reason", "")))
 	print("[HouseScene] 尾声播完，回选关")

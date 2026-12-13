@@ -11,6 +11,12 @@ extends RefCounted
 
 const VALID_LAYERS: Array[String] = ["terrain", "grass", "trees", "debris", "walls", "filth"]
 
+## 「这一格是水面吗」的**唯一**判据（湖面金色遮罩 / 水面底图都用它）。
+## 以前 MapView 与 WaterOverlay 各写了一版 tile == ocean or begins_with(water)，
+## 改调色板命名时只改一处就会半新半旧（AGENTS §15.5 判例表「水面格」）。
+static func is_water_tile(tile_name: String) -> bool:
+	return tile_name == "ocean" or tile_name.begins_with("water")
+
 var id: String = ""
 var version: int = 1
 ## 编辑器单文件契约版本（1=旧地图，2=带家具逻辑字段的单文件；>2 拒绝）

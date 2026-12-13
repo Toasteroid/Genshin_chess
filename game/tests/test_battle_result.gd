@@ -23,8 +23,8 @@ func _run() -> void:
 
 func _objectives() -> Dictionary:
 	return MissionObjectives.from_level({
-		"objectives": {
-			"kind": "rescue",
+		"clear": {
+			"type": "rescue",
 			"required": 3,
 			"tiers": [
 				{"rescued": 3, "label": "通关"},
@@ -96,6 +96,15 @@ func _test_scene_entry() -> void:
 		await _frames(2)
 	scene._story_battle_start()
 	await _frames(6)
+	# 本套件把妖精村当救援关用：注入一份 rescue 结束条件（生产里由关卡 JSON 的 clear 段给）
+	scene._clear_rule = LevelClearRule.from_data({
+		"type": "rescue", "gate": "story_start", "required": 3,
+		"tiers": [{"rescued": 3, "label": "通关"}, {"rescued": 6, "label": "优秀"},
+			{"rescued": 9, "label": "完美"}],
+	})
+	scene.session.set_clear(scene._clear_rule)
+	# 装配期闸门是按「妖精村真身（歼灭/story_end）」算的；本套件把注入规则的闸门当作已放行
+	scene.session.set_victory_enabled(true)
 
 	var carrier: UnitState = null
 	var survivors: Array[UnitState] = []
@@ -156,11 +165,14 @@ func _test_scene_entry() -> void:
 		scene.grid.remove_unit(survivor.unit_id)
 		scene._on_moved(carrier.unit_id, 0)
 		await _frames(2)
-	# 场上有名无实的幸存者也要处理掉：直接判满 9 档
+	# 结束判定由会话按 clear 规则做（场景只呈现）：先推进一步再看结算页
+	scene.session.advance()
 	scene._evaluate_rescue_result()
 	await _frames(3)
 	_check("全部解决后战斗结束（over=%s）" % scene.session.over_text(), scene.session.is_over())
-	_check("战斗结束原因是救援（%s）" % scene.session.over_text(), scene.session.over_text() == "rescue")
+	# 本套件只凑了 2 名幸存者：全部解决 ⇒ 关卡结束，但没到通关线 3 人 ⇒ 结果必须是失败。
+	# （通关路径的集成断言在 test_betegale_click / test_level_clear_rule 里）
+	_check("全部解决但未到通关线 → 失败（%s）" % scene.session.over_text(), scene.session.over_text() == "defeat")
 	_check("结算页弹出来了", scene.result_layer != null and scene.result_layer.shown)
 	var texts: Dictionary = scene.result_layer.texts()
 	_check("结算页写了成绩（%s）" % str(texts["score"]), str(texts["score"]).contains("救出"))

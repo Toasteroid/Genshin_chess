@@ -2547,6 +2547,67 @@ ARCH_GUARD `BANNED_SURFACES` 新增两条：
 **未验证项**：真机（有窗口）的「退出→重进」只能由用户复验；headless 侧用「重新 boot 同一目录 + 直接读存档文件」等价覆盖，
 没有在真实 Windows 用户目录上跑过。若再遇到丢失，现在的代码会当场报「写盘后回读不到」，不再静默。
 
+## 一〇三、2026-12-13 平行系统清查与修复（关卡结束条件 / 救援计数 / 解锁 / P2 / P3）
+
+**用户原话**：「使用任务清单的形式，修复以上平行系统的问题……标准仍然是唯一的真相。」
+开工前用提问工具确认了四个设计点：结束条件用关卡 JSON 顶层 clear 段；本次实现 annihilation + rescue，
+defense/survival 只登记类型与校验；解锁以 campaign.json 的图（next/requires）为唯一真相；
+P3 的 /root/Save 兜底一律改报错、测试自己注入。
+
+### ① 关卡结束条件：从「写死在会话里」变成「数据 + 一个策略」
+新增 `core/level_clear_rule.gd`（`LevelClearRule`）：
+
+| 类型 | 结束条件 | 数据 |
+|---|---|---|
+| annihilation 歼灭 | 敌方全灭且没有待刷波次 | `{type}` |
+| rescue 营救 | 幸存者全部解决，或救到最高档 | `{type, required, tiers}` |
+| defense 防御 | 守满 N 回合且守护目标存活 | `{type, rounds}`（本次只登记+校验） |
+| survival 生存 | 撑过 N 回合 | `{type, rounds}`（同上） |
+
+另加 **gate**（剧本闸门）：`battle_start`（营救：边打边救）/ `story_end`（歼灭：vol1 波次在剧本里刷，提前判会半路收摊）/
+`story_start`（无剧本关）。`BattleSession._check_battle_over()` 现在只问规则，不再写「敌方全灭 = 胜利」。
+
+**先红后绿**：新套件 `test_level_clear_rule` 在旧代码上红得干脆 ——
+`杀光巡逻兵不结束营救关（over=victory）` FAIL（6 名巡逻兵是 Side.ENEMY，打光就判胜、越过救援结算）。现在绿。
+
+### ② 救援计数：两个计数器 → 一个派生量
+删掉 `session.extracted_count`（事件累加，**不进快照**）；口径统一为 `session.rescued_count()`
+（= `SurvivorTimer.rescued(units)`，由 `is_retreating` 派生，随单位一起存档）。
+HUD 文案、任务栏进度、结算页现在读同一个数。
+
+### ③ 「重玩」两条通道：确认保留 + 写明用途
+`BattleRetryFlow`（战败后从第 1 回合重开，带 retry_snapshot）与结算页「重玩」（打完一次再挑战，走 BattleRequest）
+是**两种用途**，按用户口径保留，已在两处加功能备注。
+
+### ④ 解锁：campaign.json 的图是唯一判据（并修掉一个被掩盖的真 bug）
+- 尾声剧本的 `unlocks` 字段删除（它写的 `fairy_village_02` **根本不存在**，是 stale 数据）；
+- `Save.mark_cleared(level_id)` 自己按图推导解锁，调用方不再传名单；
+- 选关页去掉「图 OR 存档 unlocked」，只认图；存档里的 unlocked 降级为展示/兼容；
+- **顺带修掉真 bug**：`unlocks_after` 原来读**源卷**的 `unlocks_from`（vol1 永远 `[]`），
+  跨卷解锁被静默跳过 —— 之前正是被选关页那条 OR 盖住了。现在读**目标卷**（vol2.unlocks_from = [vol1]）✓。
+
+### ⑤ P2（用户授权自行决定，标准仍是唯一真相）
+| 问题 | 处理 |
+|---|---|
+| 暂停双写者 | 场景不再写 `get_tree().paused`，改 `BattleSaveCoordinator.force_resume()` |
+| warrior 面板双写者 | `StoryView` 拆成「主文案（剧本 objective_set）」+「进度后缀（MissionObjectives）」，互不覆盖 |
+| 水面谓词两份 | 新增 `MapData.is_water_tile()`，MapView 与 WaterOverlay 共用 |
+| 巡逻字段直写 | 改 `session.set_patrol_enabled()` / `is_patrol_enabled()` |
+
+### ⑥ P3
+- `/root/Save` 兜底全部改报错（`level_select` / `party_select` / `saves_page` / `campaign_progress` 不再静默自造 store）；
+- 剧本动作词表收敛为 `systems/script/story_actions.gd`（`ALL` / `SCENE_HANDLED` / `RUNNER_INTERNAL` / `EPILOGUE_*`），
+  `script_definition.ACTIONS` 直接引用它；新套件 `test_story_action_registry` 机械断言
+  「战斗分发的 op 集合 == SCENE_HANDLED」「三类归属不重叠且并集 == 词表」。
+
+### 影响面
+```
+层：L0（关卡数据 clear 段）+ L1（会话结束判定/计数）+ L2（场景/UI 装配点）+ L3（词表与校验）
+卷：vol1（clear=annihilation/story_end，尾声不再带 unlocks）/ vol2（clear=rescue，objectives 段退役）
+共享层：新增 LevelClearRule / StoryActions（无章/关卡字面量）
+基线：指纹 + digest 已重算（关卡数据形状变化）；battle_flow_10 不变
+```
+
 
 
 

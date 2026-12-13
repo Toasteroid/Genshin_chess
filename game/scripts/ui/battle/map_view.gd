@@ -78,7 +78,7 @@ func _stamp_water_base() -> bool:
 		if cells[index] < 0:
 			continue
 		var tile_name: String = str(palette[cells[index]])
-		if tile_name != "ocean" and not tile_name.begins_with("water"):
+		if not MapData.is_water_tile(tile_name):
 			continue
 		water_base_layer.set_cell(Vector2i(index % data.width, index / data.width), source, Vector2i.ZERO)
 		placed += 1

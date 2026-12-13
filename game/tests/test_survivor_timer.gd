@@ -140,7 +140,7 @@ func _test_scene_entry() -> void:
 	scene.unit_views.sync_carry(scene.scenario)
 	scene._on_moved(carrier.unit_id, 1)
 	await _frames(3)
-	_check("场景里撤离成功（计数 %d）" % scene.session.extracted_count, scene.session.extracted_count == 1)
+	_check("场景里撤离成功（计数 %d）" % scene.session.rescued_count(), scene.session.rescued_count() == 1)
 	_check("幸存者已撤离（is_retreating）", survivor.is_retreating())
 	_check("怀里清空", carrier.carrying_id() < 0)
 	_check("撤离的视图被移除（表现层）", not scene.unit_views.views.has(survivor.unit_id))

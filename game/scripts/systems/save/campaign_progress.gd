@@ -19,7 +19,11 @@ var _store: SaveStore = null
 
 
 func setup(p_store: SaveStore = null, p_slot: int = 1) -> void:
-	_store = p_store if p_store != null else SaveStoreClass.new()
+	# 没有 store 就报错，不静默自造一份（那会写到另一个目录，成为第二份真相）。
+	# 只读查询（is_cleared 之类）在没有 store 时按空档处理。
+	_store = p_store
+	if _store == null:
+		push_error("CampaignProgress: setup 没有拿到 SaveStore（写盘会被拒绝）")
 	slot = maxi(1, p_slot)
 
 
@@ -27,6 +31,8 @@ func setup(p_store: SaveStore = null, p_slot: int = 1) -> void:
 func load_progress() -> bool:
 	cleared.clear()
 	unlocked.clear()
+	if _store == null:
+		return false
 	var data = _store.load_slot(slot)
 	if data == null:
 		return true
@@ -44,6 +50,9 @@ func is_cleared(level_id: String) -> bool:
 	return cleared.has(level_id)
 
 
+## 存档里缓存的「已解锁」名单。
+## **不是解锁判据**：判据只有一份 —— CampaignGraph.is_unlocked（campaign.json 的 requires + 已通关集合）。
+## 这里只用于展示/兼容旧档；调用方不许拿它来开关卡（AGENTS §15.5 判例表「解锁关系」）。
 func is_unlocked(level_id: String) -> bool:
 	return unlocked.has(level_id)
 
@@ -52,6 +61,10 @@ func is_unlocked(level_id: String) -> bool:
 func mark_cleared(level_id: String, unlock_ids: Array = []) -> Dictionary:
 	if level_id.is_empty():
 		last_error = "关卡 id 为空"
+		push_error("CampaignProgress: " + last_error)
+		return {"ok": false, "reason": last_error}
+	if _store == null:
+		last_error = "没有 SaveStore，无法落盘"
 		push_error("CampaignProgress: " + last_error)
 		return {"ok": false, "reason": last_error}
 	var level_volume: String = volume_of(level_id)
@@ -92,15 +105,20 @@ static func unlocks_after(level_id: String) -> Array:
 	var node: Dictionary = graph.node_of(level_id)
 	var from_volume: String = volume_of(level_id)
 	var raw: Array = node.get("next", []) as Array
-	var declared: Array = declared_unlocks_from(from_volume)
 	var out: Array = []
 	for next_id: Variant in raw:
 		var to_volume: String = volume_of(str(next_id))
-		if from_volume.is_empty() or to_volume.is_empty() or to_volume == from_volume or declared.has(to_volume):
+		if from_volume.is_empty() or to_volume.is_empty() or to_volume == from_volume:
+			out.append(next_id)
+			continue
+		# 跨卷解锁：声明写在**被解锁的那一卷**上（content_manifest 的 volumes.vol2.unlocks_from = ["vol1"]）。
+		# 以前这里读的是**源卷**的 unlocks_from（vol1 永远是 []），于是跨卷解锁被静默跳过；
+		# 选关页当时把「存档 unlocked」OR 进来，把这个 bug 盖住了（2026-12-13 查平行系统时暴露）。
+		if declared_unlocks_from(to_volume).has(from_volume):
 			out.append(next_id)
 			continue
 		push_warning("CampaignProgress: 跨章解锁 %s（%s）未在 volumes[%s].unlocks_from 声明，已跳过" % [
-			str(next_id), to_volume, from_volume])
+			str(next_id), to_volume, to_volume])
 	return out
 
 

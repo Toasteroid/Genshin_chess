@@ -25,6 +25,8 @@ const ROW_STEP: float = 280.0
 var _graph = CampaignGraphClass.new()
 var _levels: Array = []
 var _progress: CampaignProgress = null
+## 关卡 id → 「进入关卡 / 再次挑战」按钮（只读查询用：测试断言玩家看得到的状态）
+var card_buttons: Dictionary = {}
 ## 测试注入：绑到独立存档目录的进度；为空时用 Save 服务（真实流程）
 var progress_override: CampaignProgress = null
 
@@ -41,9 +43,8 @@ func _ready() -> void:
 		service.ensure()
 		_progress = service.progress
 	else:
-		_progress = CampaignProgressClass.new()
-		_progress.setup(null, 1)
-		_progress.load_progress()
+		# 没有 Save 服务 = 装配错误（测试请注入 progress_override，不要自造第二份进度）
+		push_error("LevelSelect: 没有 /root/Save，进度不可读（徽标将按未通关显示）")
 	_build_background()
 	_load_campaign()
 	_build_layout()
@@ -190,7 +191,10 @@ func _make_node_card(node: Dictionary) -> Control:
 	# 进度徽标：已通关 / 未解锁（数据来自 CampaignProgress，唯一写入入口）
 	var level_id: String = str(node.get("id", ""))
 	var cleared: bool = _progress != null and _progress.is_cleared(level_id)
-	var unlocked: bool = _graph.is_unlocked(node, _progress.cleared if _progress != null else []) 		or (_progress != null and _progress.is_unlocked(level_id))
+	# 解锁判据**只有一份**：战役图（campaign.json 的 requires + 已通关集合）。
+	# 以前这里还 OR 了存档里的 unlocked 数组 —— 两份判据取并集，任一处宽松就放行，
+	# 写错了也看不出来（用户 2026-12-13 指出）。存档里的 unlocked 现在只作为展示/兼容数据。
+	var unlocked: bool = _graph.is_unlocked(node, _progress.cleared if _progress != null else [])
 	# 徽标行**永远存在且等高**：没有徽标时也占一份高度，
 	# 否则「通关后多出一个徽标」会把这张卡撑高，两张卡高度就不统一了。
 	var badge_row: HBoxContainer = HBoxContainer.new()
@@ -216,6 +220,8 @@ func _make_node_card(node: Dictionary) -> Control:
 	enter.add_theme_color_override("font_color", Color.WHITE)
 	enter.pressed.connect(func() -> void: enter_level(node))
 	body.add_child(enter)
+	# 读模型：关卡 id → 进入按钮（测试断言「玩家看到的按钮是不是锁着」，不靠猜层级）
+	card_buttons[str(node.get("id", ""))] = enter
 	return card
 
 

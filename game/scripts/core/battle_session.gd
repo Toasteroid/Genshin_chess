@@ -416,12 +416,60 @@ var patrol: PatrolDriver = null
 ## 剧本关在「战斗真正开始」前由场景置 false —— 否则玩家还在第④章走动，
 ## 红格标的那个士兵已经沿路线走开，F 交互永远等不到人（2026-12-13 真机验收暴露）。
 var patrol_enabled: bool = true
-## 已被救走（撤离）的幸存者数量（结算页读它）
-var extracted_count: int = 0
+## 结束条件的唯一判据（关卡 JSON 的 clear 段）。为空 = 装配错误，见 set_clear。
+var clear_rule: LevelClearRule = null
 
 
 func set_victory_enabled(enabled: bool) -> void:
 	victory_enabled = enabled
+
+
+## 装配结束条件（唯一来源：关卡 JSON 的 clear 段）。数据有问题必须报错，不静默退回旧行为。
+func set_clear(rule: LevelClearRule) -> void:
+	clear_rule = rule
+	if rule == null:
+		push_error("BattleSession: 没有结束条件（LevelClearRule 为空）")
+		return
+	if not rule.is_valid():
+		for message: String in rule.errors:
+			push_error("BattleSession: 结束条件无效：" + message)
+		return
+	print("[结束条件] %s（%s）" % [rule.type, rule.summary()])
+
+
+## 已救出的幸存者数量 —— **唯一口径**：由单位状态派生（is_retreating），
+## 不是场景里那个事件累加计数器（那会在读档后归零，用户 2026-12-13 报障的同类问题）。
+func rescued_count() -> int:
+	return SurvivorTimer.rescued(units)
+
+
+## 结束条件求值用的上下文（规则只读它，不自己扫单位）
+func clear_context() -> Dictionary:
+	var players_active: int = 0
+	var enemies_alive: int = 0
+	for unit: UnitState in units:
+		if unit.side == UnitState.Side.PLAYER and unit.is_active():
+			players_active += 1
+		elif unit.side == UnitState.Side.ENEMY and not unit.is_gone():
+			enemies_alive += 1
+	return {
+		"rescued": rescued_count(),
+		"survivors_remaining": SurvivorTimer.remaining(units),
+		"enemies_alive": enemies_alive,
+		"pending_spawns": pending_spawns,
+		"players_active": players_active,
+		"round": round_number(),
+		"protected_alive": true,
+	}
+
+
+## 巡逻驱动开关（所有者是会话：表现层调这个方法，不再直接写字段）
+func set_patrol_enabled(enabled: bool) -> void:
+	patrol_enabled = enabled
+
+
+func is_patrol_enabled() -> bool:
+	return patrol_enabled
 
 
 ## 还没入场的敌人数（波次待刷）。>0 时**不许判胜**：否则「开局没敌人」会立刻 victory。
@@ -447,22 +495,35 @@ func force_over(reason: String) -> void:
 func _check_battle_over() -> bool:
 	if _over:
 		return true
-	# 失败优先：我方全灭必须立刻判负，不能被「还有波次没刷」挡住
+	# 结束条件只有一份：LevelClearRule（关卡 JSON 的 clear 段）。
+	# 这里**不再**写「敌方全灭 = 胜利」—— 营救关里敌人全灭根本不是结束条件
+	#（用户 2026-12-13 报障：把第二关 6 名巡逻兵打光就判胜，越过救援结算）。
+	var ctx: Dictionary = clear_context()
+	if clear_rule != null and clear_rule.is_valid():
+		# 失败优先：我方全灭（防御型还包括守护目标死亡）必须立刻判负
+		if clear_rule.failed(ctx):
+			_finish("defeat", 0.0)
+			return true
+		if turn_manager.round_number() >= MAX_ROUNDS:
+			_finish("stalemate", 0.0)
+			return true
+		# 剧本关在「战斗真正开始」前不判结束（victory_enabled 是剧情闸门，不是胜负条件）
+		if victory_enabled and clear_rule.complete(ctx):
+			var text: String = clear_rule.outcome(ctx)
+			_finish(text, 1.0 if text == "victory" else 0.0)
+			return true
+		return false
+	# 没有结束条件 = 装配错误（set_clear 已 push_error）。为了不把游戏卡死，退回最保守的判负。
 	if turn_manager.is_defeat():
-		_over = true
-		_over_text = "defeat"
-		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "defeat"))
+		_finish("defeat", 0.0)
 		return true
 	if turn_manager.round_number() >= MAX_ROUNDS:
-		_over = true
-		_over_text = "stalemate"
-		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, "stalemate"))
-		return true
-	if pending_spawns > 0:
-		return false
-	if victory_enabled and turn_manager.is_victory():
-		_over = true
-		_over_text = "victory"
-		_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 1.0, "victory"))
+		_finish("stalemate", 0.0)
 		return true
 	return false
+
+
+func _finish(text: String, value: float) -> void:
+	_over = true
+	_over_text = text
+	_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, value, text))

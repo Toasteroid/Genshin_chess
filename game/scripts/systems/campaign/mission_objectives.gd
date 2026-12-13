@@ -2,9 +2,9 @@ class_name MissionObjectives
 extends RefCounted
 ## 关卡目标档位（救援关）：纯数据 + 查询，不含 UI / 节点 / 战斗状态。
 ##
-## 数据在关卡 JSON：
-##   "objectives": {
-##     "kind": "rescue",
+## 数据在关卡 JSON 的 **clear 段**（结束条件与评价档位是同一份数据，不再单独一份 objectives）：
+##   "clear": {
+##     "type": "rescue",
 ##     "required": 3,
 ##     "tiers": [{"rescued": 3, "label": "通关"}, {"rescued": 6, "label": "优秀"}, {"rescued": 9, "label": "完美"}]
 ##   }
@@ -17,12 +17,13 @@ const RESCUE: String = "rescue"
 static func from_level(level_data: Dictionary) -> Dictionary:
 	if level_data == null or level_data.is_empty():
 		return {}
-	var raw: Variant = level_data.get("objectives", {})
+	var raw: Variant = level_data.get("clear", {})
 	if not (raw is Dictionary):
 		return {}
 	var block: Dictionary = (raw as Dictionary).duplicate(true)
-	if str(block.get("kind", "")) != RESCUE:
+	if str(block.get("type", "")) != RESCUE:
 		return {}
+	block["kind"] = RESCUE
 	var tiers: Array = []
 	var seen: Dictionary = {}
 	for entry: Variant in (block.get("tiers", []) as Array):

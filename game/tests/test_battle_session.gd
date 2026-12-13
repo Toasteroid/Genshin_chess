@@ -78,6 +78,8 @@ func _make_session(units: Array, seed_value: int = 20240601) -> Session:
 
 	var session: Session = Session.new()
 	session.setup(grid, units, _balance, Rng.new(seed_value))
+	# 结束条件是关卡数据的一部分（clear 段）；裸会话要显式给一份，否则不会自动结束
+	session.set_clear(LevelClearRule.from_data({"type": "annihilation"}))
 	return session
 
 
@@ -273,6 +275,7 @@ func _test_victory() -> void:
 
 	var session: Session = Session.new()
 	session.setup(grid, [a, e1], _balance, Rng.new(555))
+	session.set_clear(LevelClearRule.from_data({"type": "annihilation"}))
 	session.begin()
 	session.advance()
 
@@ -296,6 +299,7 @@ func _test_victory() -> void:
 	var gated: Session = Session.new()
 	var p1: UnitState = _unit(1, UnitState.Side.PLAYER, 120.0, 60)
 	gated.setup(grid.duplicate_state(), [p1], _balance, Rng.new(777))
+	gated.set_clear(LevelClearRule.from_data({"type": "annihilation"}))
 	gated.set_pending_spawns(3)
 	gated.begin()
 	gated.advance()

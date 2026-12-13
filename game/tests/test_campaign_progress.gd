@@ -99,7 +99,8 @@ func _run() -> void:
 	persisted.setup(store, 1)
 	persisted.load_progress()
 	_check("尾声播完写入了通关（%s）" % str(persisted.cleared), persisted.is_cleared("fairy_village_01"))
-	_check("尾声播完解锁了第二关", persisted.is_unlocked("fairy_village_02"))
+	# 解锁名单由 Save 按战役图推导（唯一来源）：01 的 next = betegale_lake_01
+	_check("尾声播完解锁了第二关（%s）" % str(persisted.unlocked), persisted.is_unlocked("betegale_lake_01"))
 	house.queue_free()
 	await _frames(1)
 	store.clear_all_for_tests()
