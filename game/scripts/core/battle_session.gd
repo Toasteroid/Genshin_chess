@@ -399,7 +399,7 @@ func _start_new_round() -> void:
 	var died: Array[int] = SurvivorTimer.tick(units)
 	if not died.is_empty():
 		_sync_corpses()
-	if patrol != null:
+	if patrol != null and patrol_enabled:
 		patrol.advance()
 	_events.append(BattleEvent.make(
 		BattleEvent.Kind.ROUND_START, -1, -1, float(turn_manager.round_number())
@@ -412,6 +412,10 @@ func _start_new_round() -> void:
 var victory_enabled: bool = true
 ## 装饰性巡逻驱动（第二关线列军）：由场景创建，按大回合推进。
 var patrol: PatrolDriver = null
+## 巡逻是否在走。默认 true（纯逻辑会话按大回合动）；
+## 剧本关在「战斗真正开始」前由场景置 false —— 否则玩家还在第④章走动，
+## 红格标的那个士兵已经沿路线走开，F 交互永远等不到人（2026-12-13 真机验收暴露）。
+var patrol_enabled: bool = true
 ## 已被救走（撤离）的幸存者数量（结算页读它）
 var extracted_count: int = 0
 

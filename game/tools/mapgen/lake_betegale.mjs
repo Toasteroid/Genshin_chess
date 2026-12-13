@@ -183,7 +183,14 @@ function build() {
     main_weapon: '',
     side_weapon: '',
     // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
-    level1_override: { SPEED: 36 },
+    // 移动速度（2026-12-13 按「完美操作刚好救满 9 人」反算出来的）：
+    //   · 一个大回合 2 AP，最多走 2×SPEED 格；
+    //   · 第④章从出生点 (45,30) 走到士兵旁 (3,2) = 42 格，吃掉 ceil(42/2S) 个大回合
+    //     （这段时间幸存者倒计时照样走）；
+    //   · 80 名幸存者 dying_in 8~16 大回合，离撤离区 3~80 格（中位 44）。
+    //   真实寻路 + 按期限贪心模拟：SPEED=10 → 最多 8 人；SPEED=11 → 刚好 9 人（最后一趟卡在第 16 回合）；
+    //   SPEED=36（旧值）→ 13 人，等于随便打都能满分，所以必须削。
+    level1_override: { SPEED: 11 },
     rank: 'Normal',
   }];
   const survivorCells = [];

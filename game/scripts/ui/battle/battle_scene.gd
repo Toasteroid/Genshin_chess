@@ -684,6 +684,9 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 		story_escort = StoryEscortClass.new()
 		story_escort.setup(get_tree(), grid, scenario, unit_views)
 	_story_flow_gate = true
+	# 剧本关：战斗真正开始前，装饰性巡逻停在原地（第④章的红格标的就是士兵此时的位置）
+	if session != null:
+		session.patrol_enabled = false
 	var built: Dictionary = BattleStoryWiringClass.start(level_data, session, scenario, grid,
 		wave_director, self, Callable(self, "_set_hud"), {
 			"scene_change": Callable(self, "_on_story_scene_change"),
@@ -737,6 +740,9 @@ func _on_story_beacon(cell: Vector2i, active: bool) -> void:
 ## 剧本要求开始战斗（号角 / 第一波入场）：放行流程闸门并立刻触发一次
 func _story_battle_start() -> void:
 	_story_flow_allowed = true
+	# 开战 = 巡逻开始（与上面「剧本关先冻结巡逻」配对）
+	if session != null:
+		session.patrol_enabled = true
 	_notify_flow_started()
 	# 第④章的「红色格子标记」用的是同一块撤退区域渲染（region 原语），收掉时会把撤离区一起清掉；
 	# 战斗真正开始时把撤离区按关卡数据重新点亮（唯一数据源仍是 scenario.extraction_cells）。

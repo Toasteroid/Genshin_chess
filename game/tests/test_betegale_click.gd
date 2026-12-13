@@ -97,7 +97,8 @@ func _phase_interact() -> void:
 	# 先选中阿廖莎（真实点击他的格子）
 	var picked: bool = await _driver._select_actor(1)
 	_check("点到了阿廖莎（%s）" % str(picked), picked)
-	var walked: bool = await _driver._move_to(stand, 40.0)
+	# SPEED=11 时一次只走得到 22 格（出生点离士兵 42 格）→ 分大回合走过去
+	var walked: bool = await _walk_to(stand)
 	_check("走到士兵旁（%s）" % str(_battle.grid.get_cell_of(1)), walked)
 	await _driver._press_key(KEY_F)
 	await _frames(4)
@@ -141,7 +142,7 @@ func _phase_rescue() -> void:
 		if stand.x < 0:
 			await _end_turn()
 			continue
-		var approached: bool = await _driver._move_to(stand, 40.0)
+		var approached: bool = await _walk_to(stand)
 		if not approached:
 			await _end_turn()
 			continue
@@ -169,25 +170,70 @@ func _phase_rescue() -> void:
 
 
 ## 抱着人走到撤离区：一次移动最多 2×SPEED 格（72），所以要一段一段走（每段真实点击）
-func _walk_to_exit() -> bool:
-	var target: Vector2i = _battle.extraction_cells[_battle.extraction_cells.size() / 2]
-	for leg: int in 4:
+## 沿**真实路径**取第 step 格（保证实际步数 ≤ 上限；直线取点会绕过湖岸导致超预算被拒）。
+func _step_along_path(from: Vector2i, target: Vector2i, limit: int) -> Vector2i:
+	var path: Array[Vector2i] = _battle.pathfinder.find_path(from, target)
+	if path.is_empty():
+		return from
+	var index: int = mini(limit, path.size()) - 1
+	if index < 0:
+		return from
+	return path[index]
+
+
+## 单次移动上限：2×SPEED（冲刺），留 2 格余量避免边界上判「不可执行」。
+func _move_limit() -> int:
+	var unit: UnitState = _battle.scenario.unit_by_id(1) if _battle.scenario != null else null
+	var speed: int = unit.attributes.get_final_int(AttributeSet.SPEED) if unit != null else 6
+	return maxi(2, speed * 2 - 2)
+
+
+## 分大回合一段段走到目标（真实点击；每段 ≤ 单次移动上限）。
+## 为什么不能一口气走：SPEED=11 时最多走 22 格，跨 80 格的撤离区必须分段。
+func _walk_to(target: Vector2i, max_rounds: int = 12) -> bool:
+	for round_index: int in max_rounds:
 		if _battle.session.is_over():
-			return true
-		# 只要人站进撤离格，撤离就发生了（判定在 core/extraction_zone.gd）
-		if ExtractionZone.contains(_battle.extraction_cells, _battle.grid.get_cell_of(1)):
-			return true
-		var from: Vector2i = _battle.grid.get_cell_of(1)
-		var step_cell: Vector2i = _intermediate_cell(from, target, 60)
-		if step_cell == from:
 			return false
-		await _driver._move_to(step_cell, 40.0)
-		await _frames(6)
-		if ExtractionZone.contains(_battle.extraction_cells, _battle.grid.get_cell_of(1)):
+		if _battle.grid.get_cell_of(1) == target:
 			return true
+		await _driver._select_actor(1)
+		# 一个回合 2 AP：最多走两段；走不动（没 AP / 卡住）就结束回合再继续
+		var moved: bool = false
+		for leg: int in 2:
+			var from: Vector2i = _battle.grid.get_cell_of(1)
+			if from == target:
+				return true
+			var step_cell: Vector2i = _step_along_path(from, target, _move_limit())
+			if step_cell == from:
+				break
+			# 先把镜头挪到目标附近：真实点击用的是屏幕坐标，目标在屏幕外就点不到
+			# （玩家也是先拖镜头再点——这里只是省掉拖拽本身）
+			_battle.camera_controller.focus_on(step_cell)
+			await _frames(3)
+			var ok: bool = await _driver._move_to(step_cell, 40.0)
+			await _frames(4)
+			if _battle.grid.get_cell_of(1) != from:
+				moved = true
+			if _battle.grid.get_cell_of(1) == target:
+				return true
+			var actor: UnitState = _battle.scenario.unit_by_id(1)
+			if not ok or actor == null or actor.get_ap() <= 0:
+				break
+		if not moved:
+			return false
 		await _end_turn()
 		await _wait_player_turn()
-		await _driver._select_actor(1)
+	return _battle.grid.get_cell_of(1) == target
+
+
+func _walk_to_exit() -> bool:
+	# 只要人站进撤离格，撤离就发生了（判定在 core/extraction_zone.gd）
+	if ExtractionZone.contains(_battle.extraction_cells, _battle.grid.get_cell_of(1)):
+		return true
+	var target: Vector2i = _battle.extraction_cells[_battle.extraction_cells.size() / 2]
+	var reached: bool = await _walk_to(target, 12)
+	if reached:
+		return true
 	return ExtractionZone.contains(_battle.extraction_cells, _battle.grid.get_cell_of(1))
 
 
@@ -226,7 +272,11 @@ func _phase_settle() -> void:
 		if unit.is_survivor() and not unit.is_gone() and not unit.is_retreating():
 			unit.set_survivor_turns_left(1)
 			others += 1
-	_check("还有 %d 名幸存者等待倒下" % others, others > 0)
+	# SPEED=11 之后走一趟要花好几个大回合，跑到这里时「还在倒计时」的人可能已经是 0 ——
+	# 所以断言的是**账目自洽**：已救出的 + 还没解决的 ≤ 80，且已救 ≥ 3。
+	var rescued_now: int = SurvivorTimer.rescued(_battle.session.units)
+	_check("幸存者账目自洽（已救 %d + 未解决 %d ≤ 80）" % [rescued_now, others],
+		rescued_now >= 3 and rescued_now + others <= 80)
 	# 推两个大回合（点结束回合按钮，不直接调意图）
 	for i: int in 2:
 		await _wait_player_turn()
