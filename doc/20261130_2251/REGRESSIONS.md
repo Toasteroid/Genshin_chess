@@ -405,3 +405,19 @@
 - **加新内容族只改 `content_families.gd`**：四张表由它派生，一致性守卫会抓漂移；
   顺手在 V9 白名单里补目录名（也在同一张表里）。
 
+## 六、2026-12-13 第二关这一章踩过的（仍在生效的坑）
+
+- **套件解析失败 = 假绿**。`const DIR = "…%d" % OS.get_process_id()` 报 `isn't a constant expression`，
+  脚本直接不加载，进程照常退出并打印「检查 0 项，失败 0 项」。
+  现在的门禁：`run_all_tests.ps1` 要求**每套件断言数 > 0**（`NO ASSERTIONS RAN`）。
+- **`run_all_tests.ps1` 是 UTF-8+BOM**，抹掉 BOM 后中文注释会把引号解析搞崩，全量只跑一部分套件。
+  改它之后必须 `Parser::ParseFile` 复检 + 对比套件总数。
+- **改「判定」必须同时找到「表现出口」**：结束判定改到 `LevelClearRule` 后，营救结算页失去调用者 →
+  卡在「胜利」横幅（`_present_clear_result` 就是补的这个出口）。
+- **尸体形态是 `UnitView._draw` 的 `is_dead()` 分支画的**，CorpseView 只画暗色块+红叉。
+  所以**不要**把死亡单位从 `sync_gone()` 收掉。
+- **视图停在死前那一帧**：`UnitView._process` 只在「有浮动图标且视野内」重绘。
+  凡是每帧条件重绘的视图，状态变化（如倒计时归零）必须自己触发重绘。
+- **`level_clear` 只在 `StoryRunner._execute` 内部处理**，通过 `action_requested` emit 出去没人接；
+  `skip_chapter()` 必须自己置位 `level_cleared`。
+- **不许 `git add -A`**：用户工作区常有他自己的改动（删图/未跟踪资产），只按白名单 add。

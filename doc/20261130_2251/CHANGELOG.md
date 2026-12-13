@@ -2,6 +2,34 @@
 
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-13（第二关 BGM / 关卡结束条件 / 救援计数 / 解锁唯一判据 / 工程纪律）
+
+- **换 BGM 收敛到一套数据面**。vol1 走剧本 `bgm` 动作、vol2 走关卡 JSON 的 `bgm` 段，两套各自都对，
+  撞在「跳过章节」上就出事（打到结局还是 fight）。
+  迁移：vol2 每章开头插一条 `{op:"bgm"}`（同池重复声明不重播），关卡 `bgm` 段删除，
+  `_play_level_bgm` / `_on_story_chapter` / `_chapter_starts_battle` 全部退役。守卫 `test_betegale_bgm` 14 项。
+- **关卡结束条件 = 关卡类型（`LevelClearRule`，shared + 关卡 JSON 顶层 `clear` 段）**。
+  annihilation / rescue / defense / survival 四种类型 + `gate`（battle_start / story_end / story_start）。
+  `BattleSession._check_battle_over` 不再写「敌方全灭 = 胜利」——那条规则让营救关被 6 名巡逻兵的全灭误判收摊。
+  vol1 = `{annihilation, story_end}`；vol2 = `{rescue, required:3, tiers}`；三个测试关卡补齐 `clear`；
+  ContentValidator 校验 clear 合法性。守卫 `test_level_clear_rule` 45 项（含真实入口：SKIP 最后一章 → finished + level_cleared）。
+- **救援计数收敛**：删 `session.extracted_count`（事件累加、不进快照、读档归零），
+  统一 `session.rescued_count()` = `SurvivorTimer.rescued(units)`（随单位存档）。
+- **解锁唯一判据 = campaign.json 的图**：删尾声剧本 `unlocks`（它写的 `fairy_village_02` 根本不存在），
+  `Save.mark_cleared(level_id)` 内部按图推导，选关页去掉「图 OR 存档 unlocked」的并集。
+  顺带修掉真 bug：`unlocks_after` 读的是**源卷**的 `unlocks_from`（vol1 恒空）→ 跨卷解锁被静默跳过，
+  正是被那条 OR 盖住的。守卫 `test_unlock_single_truth` 11 项。
+- **P2 收敛**：暂停只走 `BattleSaveCoordinator.force_resume()`；任务面板拆「主文案（剧本）+ 进度后缀（数据）」；
+  `MapData.is_water_tile()`；巡逻走 `session.set_patrol_enabled()`。
+- **P3 收敛**：`/root/Save` 兜底全部改报错（不自造 store/progress）；剧本动作词表收敛到 `StoryActions`
+  + 覆盖守卫 `test_story_action_registry`。
+- **工程纪律（`AGENTS.md` §15 / §16）**：新增「禁止平行系统」章（判定三问 / 上位模型优先 / 迁移即退役 / 新面必须自带守卫 /
+  判例登记表）+ 本章血泪教训章（10 起事故、3 条血律、5 句自问）。
+  `ARCH_GUARD` 禁令表覆盖：关卡 `bgm` 段、关卡级 BGM 切换、界面自写通关、战斗场景自建进度对象。
+- **跑测门禁修假绿**：套件解析失败时会打印「检查 0 项，失败 0 项」，旧脚本把它当通过；
+  现在要求每套件断言数 > 0，并修回被抹掉的 UTF-8 BOM（曾导致 212 套件只跑 59 个）。
+- 全量：**212 套件 / 7,232 断言 / 0 失败 / ~102s**（`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`）。
+
 ## 2026-12-07（四个边界缺陷补齐：资产归属 / 运行期引用链 / 剧本 digest / 单一内容族表）
 
 - **边界①：资产归属三态**。以前 `assets/` 完全在隔离面外：vol2 可以直接引用 vol1 私有立绘/BGM，
