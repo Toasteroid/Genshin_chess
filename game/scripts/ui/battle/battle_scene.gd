@@ -888,6 +888,19 @@ func _refresh_rescue_progress() -> void:
 	story_host.view.show_objective_progress(objectives, SurvivorTimer.rescued(session.units))
 
 
+## 战斗结束的表现**按结束条件类型分派**（唯一入口，BattlePresenter 在 BATTLE_OVER 时调它）：
+##   rescue → 结算页（成绩 / 评价 / 继续 / 重玩）——这是 vol2 唯一的出口，缺了它就会卡在胜利横幅上；
+##   其它类型（annihilation 等）→ 返回 false，由调用方弹胜负横幅。
+## 2026-12-13 真机报障：营救满 9 人后只剩「胜利」横幅、点不动也进不了后续剧情。
+func _present_clear_result() -> bool:
+	if _clear_rule == null or _clear_rule.type != LevelClearRule.RESCUE:
+		return false
+	if objectives.is_empty() or session == null:
+		return false
+	_evaluate_rescue_result()
+	return true
+
+
 ## 救援结算判定（唯一入口）：幸存者全部解决 或 救满最高档 → 结束战斗 + 出结算页。
 ## 由「撤离成功」「新大回合」两处调用；重复调用安全（_result_shown 只置一次）。
 func _evaluate_rescue_result() -> void:

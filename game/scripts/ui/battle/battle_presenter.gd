@@ -78,6 +78,10 @@ func _advance_impl() -> void:
 			host._refresh_info_panel()
 			await host._sync_unit_positions()
 			host._refresh_top_bar(session.current_unit())
+			# 结束表现**按关卡类型分派**（唯一入口）：营救型出结算页（成绩/评价/继续/重玩），
+			# 其它类型才弹胜负横幅。以前这里无条件弹横幅，营救关满档后卡在「胜利」横幅上出不去。
+			if host._present_clear_result():
+				return
 			# 胜负必须**看得见**：横幅常驻 + HUD 文字兜底（用户 2026-11-22 报「全倒地后界面没有结果」）
 			hud.show_result(session.over_text())
 			host._set_hud("战斗结束：%s" % session.over_text())

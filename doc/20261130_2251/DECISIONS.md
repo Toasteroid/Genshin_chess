@@ -2633,3 +2633,29 @@ HUD 文案、任务栏进度、结算页现在读同一个数。
 `test_level_clear_rule` 33 / `test_save_progress_restart` 8 / `test_unlock_single_truth` 11 / `test_story_action_registry` 9。
 
 **未验证项**：真机观感（任务面板主文案 + 进度后缀的排版、结算页文案）仍需人工看一眼。
+
+### 一〇三.c 真机回归：营救满档后卡在「胜利」横幅（我上一轮引入）
+
+**现象**（用户 2026-12-13 截图）：第二关 ROUND 16，已救出 9 人，屏幕中央常驻「胜利」横幅，
+输入全冻、没有结算页、点不动，后续剧情进不去。
+
+**根因**：一〇三 把「什么时候结束」收进 `LevelClearRule` 后，`_evaluate_rescue_result()` 变成了
+**纯呈现**（只在 `session.is_over()` 时出结算页）。但 `BattlePresenter` 在 `BATTLE_OVER` 分支里
+**无条件只弹胜负横幅**（vol1 的形态）并 `return` —— 营救型的结算页没有任何调用者，于是永远不出现；
+横幅常驻 + 会话已 over → 输入被冻结 = 卡死。
+
+**修法（按类型分派，唯一入口）**：
+- `BattleScene._present_clear_result() -> bool`：`clear.type == rescue` 时接管结束表现（出结算页）并返回 true，
+  其它类型返回 false；
+- `BattlePresenter` 在 `BATTLE_OVER` 里先 `if host._present_clear_result(): return`，再弹横幅。
+
+**守卫**（`test_level_clear_rule` 33 → **38 项**）：
+① 救满 9 人后 `_present_clear_result()` 必须返回 true、结算页 `shown`、成绩含「救出」；
+② 「继续」必须打开 `battle_result_continue` 剧本 flag（= 剧情能往下走）；
+③ **接线守卫**：`battle_presenter.gd` 里 `host._present_clear_result()` 的位置必须**早于**
+  `hud.show_result(session.over_text())` —— 防止有人再把它挪回「先弹横幅」。
+
+**等价性**：全量 **212 套件 / 7,225 断言 / 0 失败 / 101s**，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**复盘（违反了哪条）**：§14.4「真实入口断言」—— 我把「结束判定」改了，却只断言了判定函数，
+没断言**玩家看到的那条路径**（Presenter → 结算页）。判定绿了，屏幕还是死的。

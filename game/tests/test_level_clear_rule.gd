@@ -132,6 +132,30 @@ func _test_vol2_patrol_kill() -> void:
 	scene.session.advance()
 	_check("救到最高档 %d 人 → 关卡结束（over=%s）" % [finish_at, scene.session.over_text()],
 		scene.session.is_over())
+
+	# 结束表现必须**按类型分派**：营救型出结算页（成绩/评价/继续/重玩），
+	# 而不是只弹「胜利」横幅卡住（2026-12-13 真机报障）
+	var handled: bool = scene._present_clear_result()
+	_check("营救型把结束表现接管了（%s）" % str(handled), handled)
+	_check("结算页弹出来了（shown=%s）" % str(scene.result_layer != null and scene.result_layer.shown),
+		scene.result_layer != null and scene.result_layer.shown)
+	if scene.result_layer != null and scene.result_layer.shown:
+		var texts: Dictionary = scene.result_layer.texts()
+		_check("结算页写了成绩（%s）" % str(texts.get("score", "")),
+			str(texts.get("score", "")).contains("救出"))
+	# 「继续」把剧本 flag 打开 → 第⑥章才会往下走（不卡剧情）
+	scene._on_result_continue()
+	var flag_on: bool = scene.story_host != null and scene.story_host.adapter != null \
+		and scene.story_host.adapter.flag("battle_result_continue")
+	_check("「继续」打开剧本 flag（%s）" % str(flag_on), flag_on)
+
+	# 接线守卫：Presenter 在 BATTLE_OVER 时必须**先问场景**再弹横幅，
+	# 否则又回到「只剩胜利横幅、点不动」的卡死形态
+	var presenter: String = FileAccess.get_file_as_string("res://scripts/ui/battle/battle_presenter.gd")
+	var ask: int = presenter.find("host._present_clear_result()")
+	var banner: int = presenter.find("hud.show_result(session.over_text())")
+	_check("BATTLE_OVER 先问 _present_clear_result 再弹横幅（ask=%d banner=%d）" % [ask, banner],
+		ask >= 0 and banner >= 0 and ask < banner)
 	scene.queue_free()
 	await _frames(2)
 
