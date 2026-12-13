@@ -149,6 +149,42 @@ if (baseline) {
   }
 }
 
+// 8) 禁止平行系统（AGENTS §15）：同一个能力只允许一份数据面 / 一个触发者。
+//    这里的每一条都是**真实发生过**的平行系统（不是假想）：BGM 曾经在 vol1（剧本动作）与 vol2（关卡 bgm 段）
+//    各有一套，跳过章节时两套逻辑打架。禁令表 = 让「再引入第二个面」在 CI 里立刻红，而不是靠人记得。
+const BANNED_SURFACES = [
+  {
+    label: '关卡 JSON 不得声明顶层 bgm 段（音乐只走剧本 bgm 动作）',
+    hint: '写进 script.chapters[].steps 的 {op:"bgm"}；每章开头声明本章音乐（DECISIONS 一〇〇）',
+    files: walk(path.join(gameDir, 'data', 'maps'), '.json'),
+    hit: (text) => {
+      try {
+        const data = JSON.parse(text);
+        return Object.prototype.hasOwnProperty.call(data, 'bgm');
+      } catch (error) {
+        return false;
+      }
+    },
+  },
+  {
+    label: '场景不得重新引入关卡级 BGM 切换（_play_level_bgm / _on_story_chapter / _chapter_starts_battle）',
+    hint: '换曲只有剧本 bgm 动作一条路（AGENTS §15.3 迁移即退役）',
+    files: walk(path.join(gameDir, 'scripts'), '.gd'),
+    hit: (text) => /_play_level_bgm|_on_story_chapter|_chapter_starts_battle/.test(stripComments(text)),
+  },
+];
+let surfaceHits = 0;
+for (const rule of BANNED_SURFACES) {
+  const hits = rule.files.filter((file) => rule.hit(read(file)));
+  if (hits.length > 0) {
+    surfaceHits += hits.length;
+    console.log('  平行系统：' + rule.label);
+    for (const file of hits.slice(0, 5)) console.log('    命中：' + rel(file));
+    console.log('    怎么改：' + rule.hint);
+  }
+}
+check('无平行系统（禁令表 ' + BANNED_SURFACES.length + ' 条，命中 ' + surfaceHits + ' 处）', surfaceHits === 0);
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');
