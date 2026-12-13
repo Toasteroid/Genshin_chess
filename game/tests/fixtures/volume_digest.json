@@ -119,68 +119,68 @@
               "id": "betegale_1_diary",
               "skip_derived": 0,
               "skip_dropped": 13,
-              "skip_replayed": 0,
-              "steps": 13
+              "skip_replayed": 1,
+              "steps": 14
             },
             {
               "id": "betegale_2_memory",
               "skip_derived": 0,
               "skip_dropped": 6,
-              "skip_replayed": 0,
-              "steps": 6
+              "skip_replayed": 1,
+              "steps": 7
             },
             {
               "id": "betegale_3_shore",
               "skip_derived": 0,
               "skip_dropped": 4,
-              "skip_replayed": 0,
-              "steps": 4
+              "skip_replayed": 1,
+              "steps": 5
             },
             {
               "id": "betegale_4_soldier",
               "skip_derived": 0,
               "skip_dropped": 7,
-              "skip_replayed": 0,
-              "steps": 8
+              "skip_replayed": 1,
+              "steps": 9
             },
             {
               "id": "betegale_5_rescue",
               "skip_derived": 0,
               "skip_dropped": 3,
-              "skip_replayed": 1,
-              "steps": 5
+              "skip_replayed": 3,
+              "steps": 7
             },
             {
               "id": "betegale_6_carry_dead",
               "skip_derived": 0,
               "skip_dropped": 5,
-              "skip_replayed": 0,
-              "steps": 5
+              "skip_replayed": 1,
+              "steps": 6
             },
             {
               "id": "betegale_7_village",
               "skip_derived": 0,
               "skip_dropped": 18,
-              "skip_replayed": 0,
-              "steps": 18
+              "skip_replayed": 1,
+              "steps": 19
             },
             {
               "id": "betegale_8_lesson",
               "skip_derived": 0,
               "skip_dropped": 32,
-              "skip_replayed": 0,
-              "steps": 32
+              "skip_replayed": 1,
+              "steps": 33
             },
             {
               "id": "betegale_9_vesna",
               "skip_derived": 0,
               "skip_dropped": 18,
-              "skip_replayed": 0,
-              "steps": 18
+              "skip_replayed": 1,
+              "steps": 19
             }
           ],
-          "digest": "56c2c3f92d6ce142b967f8f785b117672eb0d240118183ae702f799393f95769",
-          "log_size": 124,
+          "digest": "2f7b5b3c67609774cdc74623abe2d68e204f4c7679b60c5dbe887b5b0b7b121f",
+          "log_size": 134,
           "stuck": false,
           "ticks": 1
         }

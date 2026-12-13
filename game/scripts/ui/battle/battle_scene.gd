@@ -120,8 +120,6 @@ var level_exit_enabled: bool = true
 var last_level_exit: String = ""
 ## 是否已经把通关写进战役进度（幂等，避免重复写档）
 var level_cleared_recorded: bool = false
-## 「bgm 段 + 剧本 bgm 动作」并存提示只报一次
-var _bgm_dual_warned: bool = false
 var _result_shown: bool = false
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
@@ -487,9 +485,6 @@ func _ready() -> void:
 	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
 	_level_meta = level_meta
 	objectives = MissionObjectives.from_level(level_meta)
-	# 关卡级 BGM（数据驱动）：非战斗部分 / 战斗部分各一个随机池。
-	# 关卡没写 bgm 段时什么都不做（vol1 走剧本里的 bgm 动作，行为不变）。
-	_play_level_bgm("story")
 	# 剧本待机单位在 BattleScenario 装配期就标好了（core 一份实现，工具/测试同路径）
 	# 失败重试：先回填单位状态/站位/靶子（波次在波次系统装配后回填）
 	if not retry_data.is_empty():
@@ -680,46 +675,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 数据声明的剧本待机单位（引导 NPC）→ UnitState 标记；缺失单位必须报错，不静默
 ## BGM：全场景**共用一个**常驻播放器（挂在 root 下），所以「同一首跨场景」是接着播、不重头播。
-## 剧本来换曲只走它（不碰 AudioStreamPlayer 细节）。
-## 播关卡级 BGM（level JSON 的 bgm.story / bgm.battle）。
-## 返回播放结果，失败时由 BgmPlayer 走 bind_warn → HUD + 控制台，不静默。
-func _play_level_bgm(kind: String) -> Dictionary:
-	_ensure_bgm_player()
-	if bgm_player == null:
-		return {"ok": false, "reason": "BgmPlayer 未就绪"}
-	var bgm: Dictionary = _level_meta.get("bgm", {}) as Dictionary
-	if bgm.is_empty():
-		return {"ok": false, "reason": "关卡没有 bgm 段"}
-	var spec: Variant = bgm.get(kind, null)
-	if not (spec is Dictionary):
-		return {"ok": false, "reason": "bgm.%s 不是字典" % kind}
-	# 优先级契约（DECISIONS 九十九）：bgm 段 = **阶段默认**（进入关卡 / battle_start / 换章节自动切）；
-	# 剧本里的 bgm 动作 = **章节内显式点播**，谁后执行谁生效（动作永远晚于阶段切换）。
-	# 一个关卡同时写两套是允许的，但必须让它显式：两套并存时提示作者（一次），避免「两份真相」悄悄打架。
-	_warn_if_both_bgm_sources()
-	return bgm_player.play_spec(spec as Dictionary)
-
-
-## 关卡「bgm 段」和「剧本 bgm 动作」同时存在时提示一次：允许，但要让人知道谁是默认、谁是点播。
-func _warn_if_both_bgm_sources() -> void:
-	if _bgm_dual_warned or _level_meta.is_empty():
-		return
-	var chapters: Array = (_level_meta.get("script", {}) as Dictionary).get("chapters", []) as Array
-	var has_ops: bool = false
-	for chapter: Variant in chapters:
-		for step: Variant in ((chapter as Dictionary).get("steps", []) as Array):
-			if step is Dictionary and str((step as Dictionary).get("op", "")) == "bgm":
-				has_ops = true
-				break
-		if has_ops:
-			break
-	if not has_ops:
-		return
-	_bgm_dual_warned = true
-	push_warning("BattleScene: 关卡同时声明了 bgm 段与剧本 bgm 动作 —— 段是阶段默认、动作是章节内点播（后者生效）")
-	_set_hud("BGM：阶段默认 + 剧本点播（后者优先）")
-
-
+## 换曲只有一条路：剧本里的 bgm 动作（vol1 / vol2 同一模型，DECISIONS 一〇〇）。
 func _ensure_bgm_player() -> BgmPlayer:
 	if bgm_player != null and is_instance_valid(bgm_player):
 		return bgm_player
@@ -751,7 +707,6 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 					hud.refresh_top_bar(unit, "main"),
 			"camera_input": Callable(self, "_on_story_camera_input"),
 			"finished": Callable(self, "_on_story_finished"),
-			"chapter": Callable(self, "_on_story_chapter"),
 		}, Callable(self, "_story_battle_start"), start_chapter, unit_views, camera_controller)
 	story_port = built["port"] as StoryActionPort
 	story_host = built["host"] as BattleStoryHost
@@ -796,8 +751,6 @@ func _story_battle_start() -> void:
 	# 开战 = 巡逻开始（与上面「剧本关先冻结巡逻」配对）
 	if session != null:
 		session.patrol_enabled = true
-	# 开战 = 换成战斗 BGM（关卡数据里的 bgm.battle 池，随机一首）
-	_play_level_bgm("battle")
 	_notify_flow_started()
 	# 第④章的「红色格子标记」用的是同一块撤退区域渲染（region 原语），收掉时会把撤离区一起清掉；
 	# 战斗真正开始时把撤离区按关卡数据重新点亮（唯一数据源仍是 scenario.extraction_cells）。
@@ -815,34 +768,6 @@ func _on_story_finished() -> void:
 	# level_clear = 本关通过：记进度 + 结算退出（用户报障 2026-12-13：播到「——完——」后卡住出不去）
 	if story_runner != null and story_runner.level_cleared:
 		_complete_level_and_exit()
-
-
-## 章节开始：非「战斗章节」一律把 BGM 切回剧情曲。
-## 战斗章节自己由 battle_start 切（_story_battle_start 里那句）；这里只负责「打完 / 跳过之后切回来」，
-## 否则用开发者模式的「跳过章节」直接跳到战后剧情时，fight 会一直放到结局（用户 2026-12-13 报障）。
-func _on_story_chapter(chapter_id: String) -> void:
-	if chapter_id.is_empty():
-		return
-	if _chapter_starts_battle(chapter_id):
-		return
-	_play_level_bgm("story")
-
-
-## 这一章里有没有 battle_start（= 战斗章节）。章节数据来自剧本定义，不写死章节 id。
-func _chapter_starts_battle(chapter_id: String) -> bool:
-	if story_host == null or story_host.runner == null or story_host.runner.definition == null:
-		return false
-	for chapter: Variant in (story_host.runner.definition.chapters as Array):
-		if not (chapter is Dictionary):
-			continue
-		var data: Dictionary = chapter as Dictionary
-		if str(data.get("id", "")) != chapter_id:
-			continue
-		for step: Variant in (data.get("steps", []) as Array):
-			if step is Dictionary and str((step as Dictionary).get("op", "")) == "battle_start":
-				return true
-		return false
-	return false
 
 
 ## 通关：写战役进度（解锁下一关）→ 回选关。

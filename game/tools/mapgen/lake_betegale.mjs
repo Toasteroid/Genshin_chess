@@ -308,10 +308,7 @@ function build() {
     extraction,
     // BGM（用户 2026-12-13）：非战斗部分随机播 village 开头的任意一首，
     // 战斗（营救）部分随机播 fight 开头的任意一首。池子在这里扫盘写死，运行期只随机选。
-    bgm: {
-      story: { random: listAudio('village') },
-      battle: { random: listAudio('fight') },
-    },
+    // BGM 走 vol1 的模型：由剧本里的 bgm 动作点播（池子在下面 buildChapters 里传进去），
     // 湖面金色流动遮罩（地图.md）：表现层读这个开关，浓度/流速也在数据里
     // 半透明 + 向心渐变：湖边几格保持原样，越往湖心越浓（浓度由离岸深度决定）
     water_overlay: { enabled: true, density: 0.45, flow_speed: 0.08 },
@@ -338,7 +335,11 @@ function build() {
       version: 1,
       retry: 'chapter',
       idle_units: idleUnits,
-      chapters: buildChapters({ markCells: MARK_CELLS }),
+      chapters: buildChapters({
+        markCells: MARK_CELLS,
+        bgmStory: listAudio('village'),
+        bgmBattle: listAudio('fight'),
+      }),
     },
     waves: [],
     targets: [],

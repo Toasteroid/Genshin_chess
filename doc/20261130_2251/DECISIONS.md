@@ -2398,6 +2398,47 @@ vol1 的战斗是**跨多章**的：`battle_start` 在 `tutorial_3` 里，接着
 **未验证项**：没有把 vol1 迁到「章节默认」模型（那要改 vol1 剧本数据 + 重算 digest，收益只是少 4 条冗余动作），
 如果真要统一成一套，建议单独一轮做「章节级 bgm 声明」并同步 vol1 数据。
 
+## 一〇〇、2026-12-13 vol2 的 BGM 改成 vol1 的模型（撤掉关卡 bgm 段）
+
+**用户提问**：「能不能把 vol2 的 BGM 模型改成和 vol1 一样的呢？既然 vol1 能跨多段，那么就说明 vol1 的模型是 vol2 模型的完全上位。」
+
+**结论：能，而且已经改了。** vol1 的模型（剧本 `bgm` 动作点播）确实是上位：它不只覆盖 vol2 的阶段切换，
+还覆盖 vol1 那种「跨多章的战斗 + 尾声在同章内切曲」。所以把 vol2 迁过去、把「关卡 bgm 段 + 阶段切换」整条路撤掉。
+
+### 改法
+- `betegale_story.mjs`：`buildChapters({ markCells, bgmStory, bgmBattle })`，生成器扫盘把两个池子传进来；
+  每章开头插一条 `{op:'bgm', random: story}`（= 声明本章音乐），第⑤章在 `battle_start` 之后紧跟一条 `{op:'bgm', random: battle}`。
+- 关卡 JSON **删掉 `bgm` 段**（现在只有剧本动作一套数据）。
+- `battle_scene.gd` 删掉 `_play_level_bgm` / `_on_story_chapter` / `_chapter_starts_battle` / `_bgm_dual_warned`
+  与两处调用；`battle_story_wiring.gd` 删掉已无人使用的 `chapter` hook。**没有死代码**。
+- 「跳过章节」现在**天然正确**：跳到哪一章，那一章自己的第一条动作就会把曲子切成对的那首
+  （不用再靠「这一章里有没有 battle_start」的启发式猜）。
+
+### 为什么「每章开头都声明」反而是好设计
+重复声明同一个池子**不会重播**（`BgmPlayer.play_spec` 的 same_list 语义），所以「每章声明一次」= 幂等的「确保现在的曲子正确」。
+这比「只在需要变化的章节声明」更抗跳章/重试，也正是 vol1 当年 `wave_1/2/3` 各写一条 fight 的原因 —— 现在两个卷共用同一个约定。
+
+### 守卫
+`test_betegale_bgm` 重写为 **12 项**（旧的 `test_bgm_precedence` 删除 —— 它守的两套并存已经不存在了）：
+- 数据面：关卡**没有** bgm 段；9 章；**每章开头都是 bgm 动作**；剧情池全是 `village*`、战斗池全是 `fight*` 且文件都在；
+  战斗章节的 `battle_start` **后面紧跟**一条战斗曲动作。
+- 真场景：第①章开头就放 village → 跳营救章（`battle_start` 之后）变 fight → 进战后章节切回 village → 再跳一章仍 village 且不重播。
+
+### 影响面
+```
+层：L0（关卡剧本数据）+ L2（拔掉阶段切换代码）
+卷：vol2（指纹/digest 重算：剧本多了 10 条 bgm 动作）；vol1 未动（本来就是这个模型）
+写：betegale_story.mjs、lake_betegale.mjs、data/maps/betegale_lake_01.json、battle_scene.gd、battle_story_wiring.gd、
+    test_betegale_bgm.gd（重写）、删除 test_bgm_precedence.gd、基线、STATE_OWNERS
+读：BGM 播放器、剧本动作注册表
+用户路径：进第二关 → ①②③④章 village → ⑤章开战 fight → ⑥⑦⑧⑨章 village（跳过也正确）
+```
+
+**等价性**：全量 **208 套件 / 7,157 断言 / 0 失败 / 98.7s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**未验证项**：淡入淡出的听感仍需真机；此外 vol2 现在有 10 条 bgm 动作，如果以后要「战斗中换波次换曲」，
+直接在对应章节里加一条动作即可（模型天然支持）。
+
 
 
 

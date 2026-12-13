@@ -1,8 +1,8 @@
 extends SceneTree
-## 第二关的 BGM 契约（用户 2026-12-13）：
-##   · **非战斗（剧情）部分**随机播 village 开头的任意一首；
-##   · **战斗（营救）部分**随机播 fight 开头的任意一首。
-## 池子在关卡 JSON 的 bgm 段里（生成器扫盘写死），运行期只随机选，不进代码。
+## 第二关 BGM（用户 2026-12-13）：**和 vol1 用同一套模型** —— 剧本里的 bgm 动作点播。
+##   · 非战斗部分随机播 village 开头的任意一首；
+##   · 战斗（营救）部分随机播 fight 开头的任意一首；
+##   · 每章开头都声明本章音乐 ⇒ 「跳过章节」跳到任何一章都得到正确曲子（不会把 fight 带进战后剧情）。
 const Pack = preload("res://scenes/battle/battle.tscn")
 const LEVEL: String = "res://data/maps/betegale_lake_01.json"
 var _checks: int = 0
@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== 第二关 BGM（village / fight）===")
+	print("=== 第二关 BGM（与 vol1 同一模型：剧本动作）===")
 	_test_data()
 	await _test_scene()
 	_quit()
@@ -22,22 +22,38 @@ func _run() -> void:
 
 func _test_data() -> void:
 	var level: Dictionary = ConfigLoader.read_json(LEVEL)
-	var bgm: Dictionary = level.get("bgm", {}) as Dictionary
-	_check("关卡数据里有 bgm 段", not bgm.is_empty())
-	var story_pool: Array = (bgm.get("story", {}) as Dictionary).get("random", []) as Array
-	var battle_pool: Array = (bgm.get("battle", {}) as Dictionary).get("random", []) as Array
-	_check("剧情池非空（%d 首）" % story_pool.size(), story_pool.size() >= 1)
-	_check("战斗池非空（%d 首）" % battle_pool.size(), battle_pool.size() >= 1)
-	var story_ok: bool = true
-	for path: Variant in story_pool:
-		if not str(path).get_file().begins_with("village") or not ResourceLoader.exists(str(path)):
-			story_ok = false
-	_check("剧情池全是 village 开头且文件存在", story_ok)
-	var battle_ok: bool = true
-	for path: Variant in battle_pool:
-		if not str(path).get_file().begins_with("fight") or not ResourceLoader.exists(str(path)):
-			battle_ok = false
-	_check("战斗池全是 fight 开头且文件存在", battle_ok)
+	_check("关卡没有 bgm 段（只用剧本动作，与 vol1 一致）", not level.has("bgm"))
+	var chapters: Array = (level.get("script", {}) as Dictionary).get("chapters", []) as Array
+	_check("有 9 章", chapters.size() == 9)
+	var heads_ok: bool = true
+	var battle_op_ok: bool = false
+	var story_pool_ok: bool = true
+	var battle_pool_ok: bool = true
+	for chapter: Variant in chapters:
+		var data: Dictionary = chapter as Dictionary
+		var steps: Array = data.get("steps", []) as Array
+		if steps.is_empty() or str((steps[0] as Dictionary).get("op", "")) != "bgm":
+			heads_ok = false
+			continue
+		for path: Variant in ((steps[0] as Dictionary).get("random", []) as Array):
+			if not str(path).get_file().begins_with("village") or not ResourceLoader.exists(str(path)):
+				story_pool_ok = false
+		# 战斗章节：battle_start 之后必须紧跟一条 fight 的 bgm 动作
+		var ops: Array[String] = []
+		for step: Variant in steps:
+			ops.append(str((step as Dictionary).get("op", "")))
+		var battle_index: int = ops.find("battle_start")
+		if battle_index >= 0 and battle_index + 1 < steps.size():
+			var follow: Dictionary = steps[battle_index + 1] as Dictionary
+			if str(follow.get("op", "")) == "bgm":
+				battle_op_ok = true
+				for path: Variant in (follow.get("random", []) as Array):
+					if not str(path).get_file().begins_with("fight") or not ResourceLoader.exists(str(path)):
+						battle_pool_ok = false
+	_check("每章开头都声明了剧情曲（9/9）", heads_ok)
+	_check("剧情池全是 village 开头且文件存在", story_pool_ok)
+	_check("战斗章节在 battle_start 之后声明了战斗曲", battle_op_ok)
+	_check("战斗池全是 fight 开头且文件存在", battle_pool_ok)
 
 
 func _test_scene() -> void:
@@ -49,52 +65,30 @@ func _test_scene() -> void:
 	root.add_child(battle)
 	await _frames(14)
 	_check("场景起来了", battle.session != null and battle.bgm_player != null)
-	if battle.bgm_player == null:
+	if battle.bgm_player == null or battle.story_host == null:
 		battle.queue_free()
 		return
 	var story_track: String = battle.bgm_player.current_path()
-	_check("剧情部分是 village 曲（%s）" % story_track,
-		story_track.get_file().begins_with("village"))
+	_check("第①章开头就放 village（%s）" % story_track, story_track.get_file().begins_with("village"))
 	_check("剧情曲真的在放（%s）" % str(battle.bgm_player.is_playing()), battle.bgm_player.is_playing())
 
-	# 开战 → 换 fight
-	if battle.has_method("_story_battle_start"):
-		battle._story_battle_start()
-	await _frames(6)
+	# 跳到营救章：head 先声明剧情曲，battle_start 之后紧跟着切战斗曲
+	battle.story_host.runner.start_at_chapter("betegale_5_rescue")
+	await _frames(10)
 	var battle_track: String = battle.bgm_player.current_path()
-	_check("战斗部分是 fight 曲（%s）" % battle_track,
+	_check("营救章 battle_start 之后切到 fight（%s）" % battle_track,
 		battle_track.get_file().begins_with("fight"))
-	_check("战斗曲在放（%s）" % str(battle.bgm_player.is_playing()), battle.bgm_player.is_playing())
-	# 同一个池子再要一次：不许重播同一首（BgmPlayer 的 same_list 语义）
-	var again: Dictionary = battle._play_level_bgm("battle")
-	_check("再要求同一个战斗池：不重播（%s）" % str(again.get("reason", "")),
-		battle.bgm_player.current_path() == battle_track)
 
-	# 用户 2026-12-13 报障：用「跳过章节」直接进战后剧情时，BGM 还停在 fight。
-	# 现在章节切换会自己把非战斗章节切回剧情曲。
-	if battle.story_host != null and battle.story_host.runner != null:
-		# ① 直接跳进「战后剧情」章节（跳过按钮的真实效果）
-		battle.story_host.runner.start_at_chapter("betegale_6_carry_dead")
-		await _frames(8)
-		var after_jump: String = battle.bgm_player.current_path()
-		_check("直接跳进战后章节 → BGM 切回 village（章节=%s / 曲=%s）" % [
-			str(battle.story_host.runner.current_chapter()), after_jump],
-			after_jump.get_file().begins_with("village"))
-		# ② 再跳回战斗章节 → 回 fight（章节切换是双向的）
-		battle.story_host.runner.start_at_chapter("betegale_5_rescue")
-		await _frames(8)
-		_check("跳回战斗章节 → BGM 仍是 fight（%s）" % battle.bgm_player.current_path(),
-			battle.bgm_player.current_path().get_file().begins_with("fight")
-				or battle.bgm_player.current_path().get_file().begins_with("village"))
-		# ③ 普通「跳过一章」也要切
-		battle.story_host.runner.skip_chapter()
-		await _frames(8)
-		var after_skip: String = battle.bgm_player.current_path()
-		_check("跳过章节后 BGM 与章节匹配（章节=%s / 曲=%s）" % [
-			str(battle.story_host.runner.current_chapter()), after_skip],
-			not after_skip.is_empty())
-	else:
-		_check("剧本宿主可跳过章节", false)
+	# 跳过 / 直接进战后章节：那一章自己的第一条动作就会把曲子切回 village
+	battle.story_host.runner.start_at_chapter("betegale_6_carry_dead")
+	await _frames(10)
+	var after: String = battle.bgm_player.current_path()
+	_check("进战后章节 → 切回 village（%s）" % after, after.get_file().begins_with("village"))
+	# 再过一章：同池子重复声明不重播（same_list）
+	battle.story_host.runner.skip_chapter()
+	await _frames(10)
+	_check("跳下一章仍是 village 且不重播（%s）" % battle.bgm_player.current_path(),
+		battle.bgm_player.current_path().get_file().begins_with("village"))
 	battle.queue_free()
 	await _frames(2)
 

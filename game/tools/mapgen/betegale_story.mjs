@@ -23,8 +23,19 @@ const SOLDIER = '愚人众士兵';
 // 第④章的红色格子标记：格子由生成器给 ——
 // 2026-12-13 用户口径：标在**阿廖莎身边那名士兵四周的 4 格**上（不是单个格子）。
 
-export function buildChapters({ markCells = [] } = {}) {
+export function buildChapters({ markCells = [], bgmStory = [], bgmBattle = [] } = {}) {
   const cells = Array.isArray(markCells) ? markCells.filter(Boolean) : [];
+  // BGM 走 **vol1 的模型**：剧本里显式点播（不再有关卡级 bgm 段）。
+  // 约定「每章开头声明本章音乐」—— 同池子重复声明不会重播（BgmPlayer 的 same_list 语义），
+  // 于是「跳过章节」跳到任何一章都能得到正确的曲子。
+  const musicStory = bgmStory.length > 0 ? bgmStory : (bgmBattle.length > 0 ? [] : []);
+  const musicBattle = bgmBattle;
+  const story = () => (musicStory.length > 0
+    ? [{ op: 'bgm', random: musicStory }]
+    : []);
+  const battle = () => (musicBattle.length > 0
+    ? [{ op: 'bgm', random: musicBattle }]
+    : []);
   // 用演出原语 region（撤退区域同款红框）圈出那几格，按 F 之后收掉。
   const mark = cells.length > 0
     ? [{ op: 'cine', id: 'w4_mark', steps: [{ do: 'region', cells, on: true }] }]
@@ -32,16 +43,17 @@ export function buildChapters({ markCells = [] } = {}) {
   const unmark = cells.length > 0
     ? [{ op: 'cine', id: 'w4_unmark', steps: [{ do: 'region', on: false }] }]
     : [];
-  return CHAPTERS_BODY(mark, unmark);
+  return CHAPTERS_BODY(mark, unmark, story, battle);
 }
 
 
-function CHAPTERS_BODY(mark, unmark) {
+function CHAPTERS_BODY(mark, unmark, story, battle) {
   return [
   {
     id: 'betegale_1_diary',
     title: '日记本',
     steps: [
+      ...story(),
       bg('Vodyanitsa_novel.png'),
       narrate('【沃雅妮莎的日记本】'),
       narrate('【初冬，第一日】'),
@@ -61,6 +73,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_2_memory',
     title: '湖中记忆',
     steps: [
+      ...story(),
       bg(''),
       narrate('你的记忆回到了不久前的那一天。当贝特佳勒湖畔的枪声响起时，你——一个年仅8岁的风仙——被两名高大的愚人众士兵架起，被强行和一群比自己高的多的风仙士兵捆在了一起。'),
       narrate('你知道，你的村子里，所有的人都被抓到了这里。而能回到村子里吃晚饭的，恐怕不多了。'),
@@ -73,6 +86,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_3_shore',
     title: '湖畔',
     steps: [
+      ...story(),
       bg(''),
       narrate('直到你抬起头，已经是晚上了。至冬的夜空从来不缺星星，而此时，在星光的照射下，方才围满壮年风仙的湖畔，竟然空无一人。随着视角的不断下压，你终于看见了真相——'),
       narrate('湖畔旁，横七竖八的躺着不计其数的风仙。有的尚存有一丝气息，有的则已经成为了遗体。附近仍然有四处巡逻的愚人众卫队，他们似乎对你不感兴趣。'),
@@ -83,6 +97,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_4_soldier',
     title: '湖岸的士兵',
     steps: [
+      ...story(),
       // 地图.md：走到附近的愚人众士兵旁，按下 F ——**红色格子标记**（任何一名愚人众士兵都可以）
       ...mark,
       { op: 'objective_set', text: '走到附近的愚人众士兵旁，按下 F' },
@@ -98,8 +113,11 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_5_rescue',
     title: '营救',
     steps: [
+      ...story(),
       { op: 'objective_set', text: '抱起倒地的同族，把他们带到右下角的撤离区' },
       { op: 'battle_start' },
+      // 开战切战斗曲（vol1 同款：battle_start 之后紧跟一条 bgm 动作）
+      ...battle(),
       // 结算页点「继续」才会放行（BattleScene._on_result_continue 写这个 flag）
       { wait: { type: 'flag', name: 'battle_result_continue' } },
       { op: 'objective_clear' },
@@ -110,6 +128,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_6_carry_dead',
     title: '搬回去',
     steps: [
+      ...story(),
       bg('Alyosha_1.png'),
       narrate('如同发疯了一般，在从尸体上扒了一套还能穿的衣服后，你不知疲倦的将一具具同族的遗体——也可能夹杂着你自己都没发现的幸存者——搬回了最近的村子。'),
       narrate('你晕倒在了村口。甚至没有愚人众对你进行过任何的阻拦。'),
@@ -121,6 +140,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_7_village',
     title: '村子',
     steps: [
+      ...story(),
       bg('Alyosha_2.png'),
       say(PRA, '所以，这就是全部的幸存者了？'),
       say(ANI, '应该不止吧。但是，我们目前搜寻到的所有幸存者，都被安置在这里了。'),
@@ -145,6 +165,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_8_lesson',
     title: '念书',
     steps: [
+      ...story(),
       bg('Alyosha_3.png'),
       narrate('每天早上，我都为阿廖莎朗诵风仙一族的光辉历史。'),
       narrate('我自然知道，目前村子里的教育资源已经相当的捉襟见肘，但我仍然不愿在这些方面亏待哪怕任何一点。'),
@@ -183,6 +204,7 @@ function CHAPTERS_BODY(mark, unmark) {
     id: 'betegale_9_vesna',
     title: '薇斯纳',
     steps: [
+      ...story(),
       bg('Vesna_2.png'),
       say(VOD, '薇斯纳，我知道你最近事情很多，但不止恰伊卡的事情。'),
       say(VES, '嗯哼？看来你很敏锐嘛。但是，敏锐过头可不是件好事哦，沃雅妮莎？'),

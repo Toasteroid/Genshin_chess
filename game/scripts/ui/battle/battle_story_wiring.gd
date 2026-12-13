@@ -63,10 +63,6 @@ static func start(level_data: Dictionary, session: BattleSession, scenario: Batt
 			on_battle_start, start_chapter):
 		return {"port": port, "host": null}
 	host.finished.connect(hooks["finished"])
-	# 章节开始（可选 hook）：场景用它按章节切 BGM（战斗章节之外的都回剧情曲）。
-	# 「跳过章节」也会走这里 —— 这正是「点跳过直接进战后剧情，BGM 还停在 fight」的修法。
-	if hooks.has("chapter") and host.runner != null:
-		host.runner.chapter_started.connect(hooks["chapter"])
 	if host.view != null:
 		host.view.camera_input.connect(hooks["camera_input"])
 	return {"port": port, "host": host}
