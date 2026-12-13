@@ -50,6 +50,9 @@ var _unit_configs: Dictionary = {}
 ## 章节作用域（战斗装配期只允许本卷 + shared；null = 不做作用域检查，测试/工具场景）。
 var volume_scope = null
 var _character_skills: Dictionary = {}
+## 关卡级单位限制（config_id -> {actions: [...], skills: {only/except/extra}}）。
+## 内容只声明数据，执行必须在公用装配层（AGENTS §12：地图不写规则）。
+var _restrictions: Dictionary = {}
 var _ai_profile_ids: Dictionary = {}
 var _ai_style_ids: Dictionary = {}
 var _ai_weights: Dictionary = {}
@@ -134,6 +137,89 @@ func lookup() -> Callable:
 		return unit_by_id(unit_id)
 
 
+## 关卡级单位限制：禁用的动作 id（如 main_fire / rescue）—— 意图层点到时必须给出可见拒绝。
+func forbidden_actions_of(unit_id: int) -> Array[String]:
+	var out: Array[String] = []
+	var block: Dictionary = restriction_of(unit_id)
+	for raw: Variant in (block.get("actions", []) as Array):
+		out.append(str(raw))
+	return out
+
+
+func is_action_forbidden(unit_id: int, action_id: String) -> bool:
+	return forbidden_actions_of(unit_id).has(action_id)
+
+
+## 该单位的关卡级限制（按单位配置 id 查；没配 = 空字典）。
+func restriction_of(unit_id: int) -> Dictionary:
+	var config: Dictionary = _unit_configs.get(unit_id, {}) as Dictionary
+	var config_id: String = str(config.get("id", ""))
+	if config_id.is_empty():
+		return {}
+	var block: Variant = _restrictions.get(config_id, {})
+	return block as Dictionary if block is Dictionary else {}
+
+
+## 关卡级技能限制：only（白名单，可含单位本来没有的技能）/ except（黑名单）/ extra（额外授予）。
+## 返回新数组：不动单位配置本身，重试/换关不会互相污染。
+func _apply_skill_restrictions(unit_id: int, base: Array[CharacterSkill]) -> Array[CharacterSkill]:
+	var block: Dictionary = restriction_of(unit_id)
+	if block.is_empty():
+		return base
+	var skills_block: Dictionary = block.get("skills", {}) as Dictionary
+	if skills_block.is_empty():
+		return base
+	# only 的语义：**写了这个键就是白名单**（空数组 = 什么都不给）。
+	# 没写 only 时才回落「base 减去 except」—— 否则「只给一个技能」得靠列黑名单，很容易漏。
+	var has_only: bool = skills_block.has("only")
+	var only: Array = skills_block.get("only", []) if skills_block.get("only", []) is Array else []
+	var except: Array = skills_block.get("except", []) if skills_block.get("except", []) is Array else []
+	var out: Array[CharacterSkill] = []
+	if not has_only:
+		for skill: CharacterSkill in base:
+			if not except.has(str(skill.id)):
+				out.append(skill)
+	else:
+		for raw: Variant in only:
+			var wanted: String = str(raw)
+			if except.has(wanted):
+				continue
+			var found: CharacterSkill = null
+			for skill: CharacterSkill in base:
+				if str(skill.id) == wanted:
+					found = skill
+					break
+			if found == null:
+				found = _load_extra_skill(wanted)
+			if found == null:
+				errors.append("restrictions：技能读取失败 %s" % wanted)
+				continue
+			out.append(found)
+	for raw_extra: Variant in (skills_block.get("extra", []) as Array):
+		var extra_id: String = str(raw_extra)
+		if except.has(extra_id):
+			continue
+		var extra: CharacterSkill = _load_extra_skill(extra_id)
+		if extra == null:
+			errors.append("restrictions.extra 技能读取失败：%s" % extra_id)
+			continue
+		out.append(extra)
+	return out
+
+
+## 额外授予的技能同样要过章节作用域：vol2 的技能不能被 vol1 借用（V2 语义在运行期也成立）。
+func _load_extra_skill(skill_id: String) -> CharacterSkill:
+	if skill_id.is_empty():
+		return null
+	if volume_scope != null and not volume_scope.allows_content("skills", skill_id):
+		errors.append("restrictions 技能越界：%s（不属于本卷）" % skill_id)
+		return null
+	var data: Dictionary = ContentRegistryClass.load_skill(skill_id)
+	if data.is_empty():
+		return null
+	return CharacterSkill.from_dict(data)
+
+
 ## 角色技能（从单位配置解析并缓存；纯数据）
 func character_skills_of(unit_id: int) -> Array[CharacterSkill]:
 	if _character_skills.has(unit_id):
@@ -145,6 +231,7 @@ func character_skills_of(unit_id: int) -> Array[CharacterSkill]:
 		out = CharacterSkill.read_all(config, errors)
 		for message: String in errors:
 			push_error("BattleScenario: 角色技能解析：%s" % message)
+	out = _apply_skill_restrictions(unit_id, out)
 	_character_skills[unit_id] = out
 	return out
 
@@ -331,6 +418,17 @@ func _build(data: Dictionary) -> void:
 		for equipment_error: String in _equipment.errors:
 			errors.append("装备注册：" + equipment_error)
 
+	# 关卡级单位限制必须先读进来：单位装配时 character_skills_of 会用到它。
+	var restrictions_raw: Variant = data.get("restrictions", {})
+	_restrictions.clear()
+	if restrictions_raw is Dictionary:
+		for key: Variant in (restrictions_raw as Dictionary).keys():
+			var block: Variant = (restrictions_raw as Dictionary)[key]
+			if block is Dictionary:
+				_restrictions[str(key)] = (block as Dictionary).duplicate(true)
+	elif restrictions_raw != null:
+		errors.append("restrictions 必须是对象（config_id -> 限制）")
+
 	grid = GridState.new()
 	var size_read: Dictionary = ScenarioReaderClass.read_grid_size(data)
 	if not str(size_read["error"]).is_empty():
@@ -460,6 +558,10 @@ func _apply_units(entries: Array) -> void:
 
 		units.append(unit)
 		_by_id[unit_id] = unit
+		# 关卡级技能限制在装配期就解析一次：白名单里写了不存在的技能必须**现在**报错，
+		# 不能等玩家点到那个技能才发现（懒解析会把数据错误藏到运行时）。
+		if not _restrictions.is_empty():
+			character_skills_of(unit_id)
 
 
 ## 运行时波次生成入口（P0-3）：给 entry 指定 unit_id/cell，复用初始单位装配逻辑。

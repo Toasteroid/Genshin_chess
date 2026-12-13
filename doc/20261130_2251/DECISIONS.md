@@ -1713,4 +1713,48 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 **等价性**：全量 **199 套件 / 6,936 断言 / 0 失败 / 92.1s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
 `test_ui_cinematic_runner` 41 项（抱人/放下/锚点/横躺/sync 不拖走被抱者/口袋格放宽）全绿。
 
+## 八十四、2026-12-07 关卡级单位限制（第二关 B1）
+
+**地图.md 口径**：「阿廖莎无武装，无法使用主武器开火、副武器开火、近战开火、协助撤退技能，但新增抱起技能。」
+**DECISIONS 八十一/八十二 口径**：内容只声明数据，规则住在公用模块（§12：不得在场景里写 if map_id）。
+
+**旧行为（问题）**：技能是**单位级**配置（`data/units/alyosha.json` 里 3 个射击辅助技能），
+没有任何「本关禁用/本关只给」的开关。想在第二关只给他一个「抱起」，只有三条歪路：
+① 改共享单位 JSON（vol1 的技能栏跟着变 = 跨章回归）；② 复制一份 `alyosha_lake`（属性出现第二份真相）；
+③ 在 `battle_intents` 里写 `if level_id == "betegale_lake_01"`（P0 违例）。
+
+**新行为**：关卡 JSON 增加可选 `restrictions`：
+```json
+"restrictions": {
+  "alyosha": {
+    "actions": ["main_weapon_fire", "sub_weapon_fire", "melee_fire", "emergent_medical"],
+    "skills": { "only": ["alyosha_carry"], "extra": [] }
+  }
+}
+```
+- `LevelContract._parse_restrictions`：只允许 `actions` / `skills(only|except|extra)`，
+  多写一个键（`action`、`allow`）**直接报错**——数据写错必须有人喊，不能静默忽略。
+- `BattleScenario`：装配期读进 `_restrictions`（config_id → 限制块），
+  `character_skills_of` 按 only/except/extra 派生技能表（`only` **写了就是白名单，空数组 = 什么都不给**）；
+  白名单里写了不存在的技能 → **装配期就报错**（懒解析会把数据错误藏到运行时）。
+  `forbidden_actions_of` / `is_action_forbidden` 供意图层查询。
+- `BattleIntents.on_skill_pressed`：分发**之前**拦被禁动作，`Reject.warn` + HUD 双通道。
+- 额外授予的技能同样过章节作用域（`volume_scope.allows_content("skills", id)`）——vol2 的技能不能被 vol1 借用。
+
+**先红后绿**：`test_level_restrictions.gd` 16 项。旧代码没有 `restrictions` 字段、没有 `_restrictions`、
+`on_skill_pressed` 也没有这道拦截 → 三项契约/装配断言 + 三项真实入口断言全红。
+
+**影响面**
+```
+层：L2（systems/campaign 契约 + core 装配 + ui/battle 意图口径）
+卷：vol1 内容/资产/基线不变；vol1 关卡没写 restrictions 走原路径（行为等价）
+写：level_contract.gd（字段 + 解析 + 校验）、battle_scenario.gd（限制表 + 技能派生 + 禁用动作查询 + 装配期解析）、
+    battle_intents.gd（分发前拦截）、test_level_restrictions.gd（新）
+读：技能栏（白名单决定有哪些按钮）、开火瞄准链（禁用的动作点不进去）、剧情/剧本（没有新增触发器）
+用户路径：第二关点主武器/副武器/近战/协助撤退 → HUD 写明「本关不允许使用这个动作」；抱起点得动
+```
+
+**等价性**：全量 **200 套件 / 6,952 断言 / 0 失败 / 91.2s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+
 

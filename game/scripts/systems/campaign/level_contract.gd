@@ -19,6 +19,9 @@ var auto_units: Array[String] = []
 var units: Array[Dictionary] = []
 ## [{id, trigger, trigger_type, scripted, units: [{config, side, cell, rank}]}]
 var waves: Array[Dictionary] = []
+## 关卡级单位限制（config_id -> {actions: [...], skills: {only/except/extra}}）
+## 只描述「本关禁用什么、只给什么」；执行在 BattleScenario 装配期（公用层）。
+var restrictions: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -66,6 +69,7 @@ func load_from_dict(data: Dictionary, source_path: String = "") -> bool:
 		auto_units.append(str(entry))
 	_parse_units(data.get("units", []))
 	_parse_waves(data.get("waves", []))
+	_parse_restrictions(data.get("restrictions", {}))
 	_validate()
 	for message: String in errors:
 		push_error("LevelContract(%s): %s" % [id, message])
@@ -88,6 +92,42 @@ func _parse_units(raw: Variant) -> void:
 			"main_weapon": str(entry.get("main_weapon", "")),
 			"rank": str(entry.get("rank", "Normal")),
 		})
+
+
+## 关卡级单位限制：允许的键只有 actions / skills（skills 下只有 only/except/extra）。
+## 多写的键一律报错 —— 数据写错时必须有人喊，不能静默忽略（AGENTS §11）。
+func _parse_restrictions(raw: Variant) -> void:
+	restrictions.clear()
+	if raw == null:
+		return
+	if not (raw is Dictionary):
+		errors.append("restrictions 必须是对象（config_id -> 限制）")
+		return
+	for key: Variant in (raw as Dictionary).keys():
+		var config_id: String = str(key)
+		var block: Variant = (raw as Dictionary)[key]
+		if not (block is Dictionary):
+			errors.append("restrictions[%s] 必须是对象" % config_id)
+			continue
+		var typed: Dictionary = (block as Dictionary).duplicate(true)
+		restrictions[config_id] = typed
+		for block_key: Variant in typed.keys():
+			var name: String = str(block_key)
+			if name != "actions" and name != "skills":
+				errors.append("restrictions[%s] 有未知字段：%s（只允许 actions / skills）" % [config_id, name])
+		var actions_raw: Variant = typed.get("actions", [])
+		if not (actions_raw is Array):
+			errors.append("restrictions[%s].actions 必须是数组" % config_id)
+		var skills_raw: Variant = typed.get("skills", {})
+		if not (skills_raw is Dictionary):
+			errors.append("restrictions[%s].skills 必须是对象" % config_id)
+			continue
+		for skills_key: Variant in (skills_raw as Dictionary).keys():
+			var mode: String = str(skills_key)
+			if mode != "only" and mode != "except" and mode != "extra":
+				errors.append("restrictions[%s].skills 有未知模式：%s（只允许 only / except / extra）" % [config_id, mode])
+			elif not ((skills_raw as Dictionary)[skills_key] is Array):
+				errors.append("restrictions[%s].skills.%s 必须是数组" % [config_id, mode])
 
 
 func _parse_waves(raw: Variant) -> void:

@@ -510,6 +510,12 @@ func on_skill_pressed(id: StringName) -> void:
 	# 拒绝时必须让玩家看见原因 —— 否则就是「点了没反应」。
 	if not _skill_is_usable_now(id, actor):
 		return
+	# 关卡级单位限制（第二关：阿廖莎本关不能开火/近战/协助撤退，只能抱起）。
+	# 必须在分发之前拦：按钮可能是亮的，但语义上本关不许用 —— 点了要说出原因（§11）。
+	if scenario != null and scenario.is_action_forbidden(actor.unit_id, str(id)):
+		Reject.warn("技能:%s" % str(id), "本关不允许使用这个动作", str(id))
+		hud.set_hud("本关不允许使用这个动作：%s" % str(id))
+		return
 	# 角色技能优先分发（id 来自单位配置的 skills）
 	var character_skill: CharacterSkill = _character_skill_of(actor, id)
 	if character_skill != null:
