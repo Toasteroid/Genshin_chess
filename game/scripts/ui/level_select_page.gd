@@ -121,8 +121,14 @@ func _build_layout() -> void:
 	var graph_area: Control = Control.new()
 	graph_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(graph_area)
+	var cards: Array[Control] = []
 	for node: Dictionary in _levels:
-		graph_area.add_child(_make_node_card(node))
+		var card: Control = _make_node_card(node)
+		graph_area.add_child(card)
+		cards.append(card)
+	# UI 统一（用户 2026-12-13：两张卡高度不一样）：全部按最高的那张对齐。
+	# 内容（副标题长短、有没有「已通关」徽标）会决定各自的最小高度，这里在布局后收敛到同一个值。
+	_equalize_card_heights(cards)
 	var back: Button = Button.new()
 	back.text = "返回主页"
 	back.custom_minimum_size = Vector2(140, 44)
@@ -131,6 +137,18 @@ func _build_layout() -> void:
 	back.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(HOME_SCENE))
 	column.add_child(back)
+
+
+## 把同屏的关卡卡统一到同一个高度（取最高那张的最小高度），宽度也统一。
+func _equalize_card_heights(cards: Array[Control]) -> void:
+	if cards.is_empty():
+		return
+	var tallest: float = NODE_HEIGHT
+	for card: Control in cards:
+		tallest = maxf(tallest, card.get_combined_minimum_size().y)
+	for card: Control in cards:
+		card.custom_minimum_size = Vector2(NODE_WIDTH, tallest)
+		card.size = Vector2(NODE_WIDTH, tallest)
 
 
 func _make_legend() -> Control:
@@ -158,14 +176,26 @@ func _make_node_card(node: Dictionary) -> Control:
 	body.add_theme_constant_override("separation", 8)
 	card.add_child(body)
 	body.add_child(UiStyleClass.pill(str(_graph.line_of(str(node.get("line", ""))).get("name", "")), Color(0.08, 0.12, 0.17), line_color))
-	body.add_child(UiStyleClass.label(str(node.get("title", "未命名关卡")), 24, UiStyleClass.TEXT_MAIN, true))
-	body.add_child(UiStyleClass.label(str(node.get("subtitle", "")), 13, UiStyleClass.TEXT_DIM))
+	var title: Label = UiStyleClass.label(str(node.get("title", "未命名关卡")), 24, UiStyleClass.TEXT_MAIN, true)
+	# 标题单行：长标题不许把卡片撑高（用户 2026-12-13：两张卡高度不统一）
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.custom_minimum_size = Vector2(0, 32)
+	body.add_child(title)
+	var subtitle: Label = UiStyleClass.label(str(node.get("subtitle", "")), 13, UiStyleClass.TEXT_DIM)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_OFF
+	subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	subtitle.custom_minimum_size = Vector2(0, 20)
+	body.add_child(subtitle)
 	# 进度徽标：已通关 / 未解锁（数据来自 CampaignProgress，唯一写入入口）
 	var level_id: String = str(node.get("id", ""))
 	var cleared: bool = _progress != null and _progress.is_cleared(level_id)
 	var unlocked: bool = _graph.is_unlocked(node, _progress.cleared if _progress != null else []) 		or (_progress != null and _progress.is_unlocked(level_id))
+	# 徽标行**永远存在且等高**：没有徽标时也占一份高度，
+	# 否则「通关后多出一个徽标」会把这张卡撑高，两张卡高度就不统一了。
 	var badge_row: HBoxContainer = HBoxContainer.new()
 	badge_row.add_theme_constant_override("separation", 8)
+	badge_row.custom_minimum_size = Vector2(0, 30)
 	if cleared:
 		badge_row.add_child(UiStyleClass.pill("已通关", Color(0.08, 0.2, 0.12), Color("6fe0b0")))
 	elif not unlocked:

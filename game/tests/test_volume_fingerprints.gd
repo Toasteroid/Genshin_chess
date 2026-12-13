@@ -83,7 +83,20 @@ func _test_asset_bytes_are_covered() -> void:
 	_check("vol1 至少引用一个资产（%d 个）" % paths.size(), paths.size() > 0)
 	if paths.is_empty():
 		return
-	var path: String = str(paths[0])
+	# 挑一个**只有 vol1 引用**的资产：共享资产（例如两卷都用的 BGM）本来就该两边一起变，
+	# 拿它做「vol2 不变」的对拍会变成假红（2026-12-13 vol2 引入 bgm 后暴露）。
+	var vol2_paths: Array = Fingerprint.asset_paths_of(snap, "vol2")
+	var vol2_set: Dictionary = {}
+	for item: Variant in vol2_paths:
+		vol2_set[str(item)] = true
+	var path: String = ""
+	for candidate: Variant in paths:
+		if not vol2_set.has(str(candidate)):
+			path = str(candidate)
+			break
+	_check("vol1 有独有资产可做对拍（%s）" % path, not path.is_empty())
+	if path.is_empty():
+		return
 	var a: Dictionary = Fingerprint.build_from(snap, {"asset_hashes": {path: "AAAA"}})
 	var b: Dictionary = Fingerprint.build_from(snap, {"asset_hashes": {path: "BBBB"}})
 	_check("改一个 vol1 引用的资产字节 → vol1 指纹变（%s）" % path, str(a["vol1"]) != str(b["vol1"]))

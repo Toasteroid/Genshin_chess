@@ -2222,6 +2222,62 @@ Cambria Math 在本机的实际字形，需要真机窗口确认。
 
 **未验证项**：真机上「回选关」后的解锁卡片是否按预期点亮（`mark_cleared` 已写入，选关 UI 未在本次改动范围内复查）。
 
+## 九十六、2026-12-13 已通关不显示 / 选关卡等高 / 第二关 BGM
+
+**用户原话**：「（1）点完最后的剧情后，不显示已通关——另外，选关页面两个关卡高度不统一。您需要在UI这些方面做的统一一些。
+（2）加入BGM：第二关内，非战斗部分随机播放village开头的任意一首音乐。战斗（营救）部分随机播放fight开头的任意一首音乐。」
+
+### ① 「点完结局回去不显示已通关」
+- 根因：`_complete_level_and_exit()` 自己 `CampaignProgressClass.new()` + `setup()` 写盘，
+  而选关页读的是 **`/root/Save` 持有的那一份** `progress`（内存缓存）。两个对象、两份真相 ⇒
+  盘上写了、页面看不到（也没有任何报错）。
+- 修法：优先拿 `Save.progress` 写（`mark_cleared` 结尾会 `load_progress()`，同一对象当场刷新）；
+  没有 Save 服务时（纯测试）才退回自建实例。
+- 守卫：`test_betegale_click` 新增一条端到端断言 —— 结局跑完后
+  **`/root/Save`.progress.is_cleared("betegale_lake_01") 必须为 true**（就是选关页读的那份）。
+
+### ② 选关页两张卡高度不统一
+- 根因有两层：内容决定最小高度（副标题长短不同），以及**只有通关的卡才多出一个徽标行**。
+- 修法：
+  - 徽标行**永远占位**（`custom_minimum_size.y = 30`，没徽标时也是空行）；
+  - 标题/副标题**单行 + 省略号**，不许把卡撑高；
+  - 布局后统一 `_equalize_card_heights()`：取所有卡里最大的最小高度，全部按它对齐（宽高都统一）。
+- 守卫：`test_level_select_page` 重写为 **11 项**：卡数量数据驱动、两张卡都在、**等高**、点卡能进、
+  已通关卡显示「已通关」且按钮变「再次挑战」、未通关卡没有徽标、**通关后两张卡仍然等高**。
+
+### ③ BGM：剧情 village*，战斗 fight*
+- 数据：生成器扫 `game/assets/audio`，把 `village*` / `fight*` 两个池子写进关卡 JSON 的 `bgm` 段：
+  `story.random = [village.ogg]`、`battle.random = [fight_1/2/3.ogg]`（排序后落盘，可复现）。
+- 运行：`BattleScene._play_level_bgm("story")` 在关卡装配后播（随机选）；
+  `_story_battle_start()` 里改播 `battle` 池。走 `BgmPlayer.play_spec` —— 同池子再要求一次不重播、
+  坏文件自动换下一个、失败走 `bind_warn` → HUD + 控制台（不静默）。
+- 关卡没写 `bgm` 段的关卡（vol1）行为不变：仍由剧本里的 `bgm` 动作点播。
+- 守卫：新套件 `test_betegale_bgm` **11 项**：两个池子非空且前缀/文件都对；真场景里
+  **剧情时在放 village 曲**、**开战切到 fight 曲**、同一池子再请求不重播。
+
+### 连带修掉的两处（都是这次改动暴露的）
+- `asset_ownership.json`：`village.ogg` 从 vol1 私有改成 **shared**（vol2 也引用了它，V10 要求声明）。
+- `test_volume_fingerprints`：原来拿 vol1 引用的 `paths[0]` 做「vol2 指纹不变」对拍；
+  现在那个资产可能是两卷共用的（village.ogg），改成**挑一个 vol1 独有的资产**再比对，
+  否则共享资产本来就应该两边一起变，会变成假红。
+
+### 影响面
+```
+层：L0（关卡 bgm 段 + 资产归属）+ L2（通关进度写入口、选关页布局、BGM 播放点）
+卷：vol2（指纹/digest 重算）；vol1（无 bgm 段，行为不变；village.ogg 改成 shared 不改变引用）
+写：lake_betegale.mjs、data/maps/betegale_lake_01.json、battle_scene.gd、level_select_page.gd、
+    asset_ownership.json、三个套件、基线
+读：选关页卡片/徽标、战役进度、BGM 播放器
+用户路径：打完第二关结局 → 回选关 → 第二关卡片显示「已通关 / 再次挑战」、两张卡等高；
+         进关：剧情播 village，开战后换 fight
+```
+
+**等价性**：全量 **208 套件 / 7,151 断言 / 0 失败 / 94s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`test_betegale_click` 46 项 / 13.5s。
+
+**未验证项**：headless 只验了「哪首在放」与参数，**听不出**音质/音量/淡入淡出是否合适；
+选关页的排版在真实窗口分辨率下的观感（间距、文案省略号位置）也需人眼确认。
+
 
 
 

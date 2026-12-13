@@ -74,6 +74,16 @@ const HAIR_TINTS = ['#2b1d14', '#3d2a1c', '#4a3122', '#6B4A2F', '#8C7A66', '#b39
 const APPAREL_TINTS = ['#7A5B3A', '#5E5A54', '#3f4b5a', '#6b6f57', '#7d4a4a', '#4a5f6b', '#8a8050', '#5a4a6b', '#8d7a5c'];
 const SKIN_TINTS = ['#F1D9C6', '#E8DCD0', '#d9b79a', '#c79a78', '#a8795a'];
 
+/** 扫 res://assets/audio 下以 prefix 开头的音频，返回 res:// 路径数组（排序，保证可复现）。 */
+function listAudio(prefix) {
+  // here = game/tools/mapgen → 项目根是 game/
+  const dir = path.resolve(here, '..', '..', 'assets', 'audio');
+  return fs.readdirSync(dir)
+    .filter((name) => name.startsWith(prefix) && /\.(ogg|mp3|wav)$/i.test(name))
+    .sort()
+    .map((name) => 'res://assets/audio/' + name);
+}
+
 function pick(rng, list) {
   return list[Math.floor(rng() * list.length)];
 }
@@ -296,6 +306,12 @@ function build() {
     required_units: ['alyosha'],
     auto_units: ['alyosha'],
     extraction,
+    // BGM（用户 2026-12-13）：非战斗部分随机播 village 开头的任意一首，
+    // 战斗（营救）部分随机播 fight 开头的任意一首。池子在这里扫盘写死，运行期只随机选。
+    bgm: {
+      story: { random: listAudio('village') },
+      battle: { random: listAudio('fight') },
+    },
     // 湖面金色流动遮罩（地图.md）：表现层读这个开关，浓度/流速也在数据里
     // 半透明 + 向心渐变：湖边几格保持原样，越往湖心越浓（浓度由离岸深度决定）
     water_overlay: { enabled: true, density: 0.45, flow_speed: 0.08 },

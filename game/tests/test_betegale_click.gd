@@ -356,6 +356,12 @@ func _phase_epilogue() -> void:
 		_battle.level_cleared_recorded)
 	_check("通关后请求回选关（%s）" % _battle.last_level_exit,
 		_battle.last_level_exit == "res://scenes/ui/level_select.tscn")
+	# 用户报障「回去不显示已通关」的根因：写盘的那一份和选关读的那一份不是同一个对象。
+	# 现在必须写进 /root/Save 持有的 progress —— 这才是选关页读的。
+	var save_service: Node = root.get_node_or_null("Save")
+	var live_progress = save_service.progress if save_service != null else null
+	_check("选关读的那份进度里已经记着通关（%s）" % str(live_progress != null),
+		live_progress != null and live_progress.is_cleared("betegale_lake_01"))
 
 
 # ---------------------------------------------------------------- 工具

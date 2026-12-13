@@ -485,6 +485,9 @@ func _ready() -> void:
 	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
 	_level_meta = level_meta
 	objectives = MissionObjectives.from_level(level_meta)
+	# 关卡级 BGM（数据驱动）：非战斗部分 / 战斗部分各一个随机池。
+	# 关卡没写 bgm 段时什么都不做（vol1 走剧本里的 bgm 动作，行为不变）。
+	_play_level_bgm("story")
 	# 剧本待机单位在 BattleScenario 装配期就标好了（core 一份实现，工具/测试同路径）
 	# 失败重试：先回填单位状态/站位/靶子（波次在波次系统装配后回填）
 	if not retry_data.is_empty():
@@ -676,6 +679,21 @@ func _unhandled_input(event: InputEvent) -> void:
 ## 数据声明的剧本待机单位（引导 NPC）→ UnitState 标记；缺失单位必须报错，不静默
 ## BGM：全场景**共用一个**常驻播放器（挂在 root 下），所以「同一首跨场景」是接着播、不重头播。
 ## 剧本来换曲只走它（不碰 AudioStreamPlayer 细节）。
+## 播关卡级 BGM（level JSON 的 bgm.story / bgm.battle）。
+## 返回播放结果，失败时由 BgmPlayer 走 bind_warn → HUD + 控制台，不静默。
+func _play_level_bgm(kind: String) -> Dictionary:
+	_ensure_bgm_player()
+	if bgm_player == null:
+		return {"ok": false, "reason": "BgmPlayer 未就绪"}
+	var bgm: Dictionary = _level_meta.get("bgm", {}) as Dictionary
+	if bgm.is_empty():
+		return {"ok": false, "reason": "关卡没有 bgm 段"}
+	var spec: Variant = bgm.get(kind, null)
+	if not (spec is Dictionary):
+		return {"ok": false, "reason": "bgm.%s 不是字典" % kind}
+	return bgm_player.play_spec(spec as Dictionary)
+
+
 func _ensure_bgm_player() -> BgmPlayer:
 	if bgm_player != null and is_instance_valid(bgm_player):
 		return bgm_player
@@ -751,6 +769,8 @@ func _story_battle_start() -> void:
 	# 开战 = 巡逻开始（与上面「剧本关先冻结巡逻」配对）
 	if session != null:
 		session.patrol_enabled = true
+	# 开战 = 换成战斗 BGM（关卡数据里的 bgm.battle 池，随机一首）
+	_play_level_bgm("battle")
 	_notify_flow_started()
 	# 第④章的「红色格子标记」用的是同一块撤退区域渲染（region 原语），收掉时会把撤离区一起清掉；
 	# 战斗真正开始时把撤离区按关卡数据重新点亮（唯一数据源仍是 scenario.extraction_cells）。
@@ -781,9 +801,17 @@ func _complete_level_and_exit() -> void:
 		Reject.warn("通关", "缺少 level_id，进度没记", "关卡必须由 level_id 进入")
 	else:
 		var unlocks: Array = CampaignProgressClass.unlocks_after(level_id)
-		var progress: CampaignProgress = CampaignProgressClass.new()
-		progress.setup()
-		progress.load_progress()
+		# 必须写进 **Save 服务持有的那一份** progress：选关页读的就是它（service.progress）。
+		# 自己 new 一个去写盘，选关页缓存里还是旧值 → 点完结局回去「不显示已通关」（用户 2026-12-13 报障）。
+		var progress: CampaignProgress = null
+		var save_service: Node = get_node_or_null("/root/Save")
+		if save_service != null:
+			save_service.ensure()
+			progress = save_service.progress
+		if progress == null:
+			progress = CampaignProgressClass.new()
+			progress.setup()
+			progress.load_progress()
 		var result: Dictionary = progress.mark_cleared(level_id, unlocks)
 		if bool(result.get("ok", false)):
 			print("[通关] %s 已记录，解锁 %s" % [level_id, str(unlocks)])
