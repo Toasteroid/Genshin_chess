@@ -27,4 +27,4 @@ AGENTS.md 与 CONVENTIONS.md 已固化：点击输入禁止读取 get_global_mou
 已到达 wave_1（愚人众入场后第一个目标“寻找一个合适位置的掩体”），
 流程驱动显示 PASS，steps=51，targets=0。
 
-截图：doc/20261130_2251/renders/full_flow_click_pass.png
+截图未入库（历史渲染图已随仓库清理移除）
