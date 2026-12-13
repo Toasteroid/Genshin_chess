@@ -30,6 +30,16 @@ func _initialize() -> void:
 	_check("组装出 2 人队伍", party.size() == 2)
 	_check("队伍带 config/武器/格", party[0]["config"] == "alyosha" and party[0]["main_weapon"] == "sniper_01" and party[0]["cell"] == alyosha_cell)
 	_check("可以出击", builder.can_launch())
+	# 第二关也必须有主武器：关卡条目不许把单位预设「覆盖成空字符串」
+	# （用户 2026-12-13 报障：点出击提示「阿廖莎没有主武器」，其实预设里就是岚/sniper_01）
+	var vol2: PartyBuilder = PartyBuilderClass.new()
+	if vol2.prepare_from_file("res://data/maps/betegale_lake_01.json"):
+		var vol2_loadout: Dictionary = vol2.default_loadout_of("alyosha")
+		_check("第二关的出击配装取到单位预设主武器（%s）" % str(vol2_loadout.get("main", "")),
+			not str(vol2_loadout.get("main", "")).is_empty())
+		_check("第二关可以出击（%s）" % str(vol2.errors), vol2.can_launch())
+	else:
+		_check("第二关关卡数据可装配（%s）" % str(vol2.errors), false)
 
 	var custom: Array = builder.build_party({"vodyanitsa": "bow_01"})
 	_check("可以换武器", custom[1]["main_weapon"] == "bow_01")

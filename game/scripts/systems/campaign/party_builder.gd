@@ -79,13 +79,20 @@ func default_weapon_of(config: String) -> String:
 
 ## 单位默认四件套（主武器/副武器/护甲/小道具）。关卡可覆盖主武器。
 func default_loadout_of(config: String) -> Dictionary:
-	var main: String = default_weapon_of(config)
+	# 主武器优先级：关卡覆盖（units[].main_weapon）→ **单位配置里的 equipment.main** → 摘要的 weapon_hint。
+	# 单位配置才是预设的唯一真相：关卡只写 main_weapon 用于「刻意换一把」，
+	# 写空字符串等于把预设抹掉（第二关就是这么写出「阿廖莎没有主武器」的，用户 2026-12-13 报障）。
 	var equipment: Dictionary = {}
 	var path: String = "res://data/units/%s.json" % config
 	if FileAccess.file_exists(path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
 			equipment = (parsed as Dictionary).get("equipment", {}) as Dictionary
+	var main: String = default_weapon_of(config)
+	if main.is_empty():
+		main = str(equipment.get("main", ""))
+	if main.is_empty():
+		main = str(unit_summary(config).get("weapon_hint", ""))
 	return {
 		"main": main,
 		"side": str(equipment.get("side", "")),

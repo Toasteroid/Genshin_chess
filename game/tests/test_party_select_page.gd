@@ -97,6 +97,23 @@ func _initialize() -> void:
 		_check("下拉弹层有圆角面板样式", popup.theme != null and popup.theme.get_stylebox("panel", "PopupMenu") != null)
 		_check("下拉框有 pressed/focus 样式", picker.has_theme_stylebox_override("pressed") and picker.has_theme_stylebox_override("focus"))
 	_check("有出击按钮", _find_button("出击") != null)
+	# 用户 2026-12-13 报障：出击按钮偏大，底栏溢出到画面外。
+	var launch_button: Button = _find_button("出击")
+	var back_button: Button = _find_button("返回")
+	_check("出击按钮高度与其它底栏按钮一致（%0.0f / %0.0f）" % [
+		launch_button.custom_minimum_size.y if launch_button != null else -1.0,
+		back_button.custom_minimum_size.y if back_button != null else -1.0],
+		launch_button != null and back_button != null
+			and absf(launch_button.custom_minimum_size.y - back_button.custom_minimum_size.y) <= 0.5)
+	_check("出击按钮高度 ≤ 48（%0.0f）" % (launch_button.custom_minimum_size.y if launch_button != null else -1.0),
+		launch_button != null and launch_button.custom_minimum_size.y <= 48.0)
+	await process_frame
+	await process_frame
+	if launch_button != null:
+		var page_rect: Rect2 = _page.get_global_rect()
+		var button_rect: Rect2 = launch_button.get_global_rect()
+		_check("底栏完整落在画面内（按钮底 %.0f / 页底 %.0f）" % [button_rect.end.y, page_rect.end.y],
+			button_rect.end.y <= page_rect.end.y + 1.0 and button_rect.position.y >= page_rect.position.y)
 	# 阿廖莎是 NPC 且没有立绘 → 按钮必须隐藏（用户 2026-11-25 要求）
 	_check("NPC 选中时隐藏切换立绘按钮", _find_button("切换立绘") != null and not _find_button("切换立绘").visible)
 	_check("立绘初始收起", not _page._art_expanded and not _page._art_overlay.visible)

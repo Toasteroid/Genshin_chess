@@ -87,28 +87,28 @@
       "betegale_lake_01": {
         "games": [
           {
-            "digest": "448278e3d041cf2d4862d38226ccab5db5d4413e2284c91de4c7a33126711f9f",
-            "flow_count": 251,
+            "digest": "38310e7939b97a2c929140c3f0376c9ec2c5acbebfbfe2641007c5d198f77fdd",
+            "flow_count": 2195,
             "over": true,
-            "rounds": 2,
+            "rounds": 18,
             "seed": 20261206,
-            "steps": 33
+            "steps": 161
           },
           {
-            "digest": "448278e3d041cf2d4862d38226ccab5db5d4413e2284c91de4c7a33126711f9f",
-            "flow_count": 251,
+            "digest": "181a1023ef775ba64338e42d557d361a684f771c8fbb4e444e30bb64fb27fea8",
+            "flow_count": 1682,
             "over": true,
-            "rounds": 2,
+            "rounds": 10,
             "seed": 20261337,
-            "steps": 33
+            "steps": 112
           },
           {
-            "digest": "448278e3d041cf2d4862d38226ccab5db5d4413e2284c91de4c7a33126711f9f",
-            "flow_count": 251,
+            "digest": "181a1023ef775ba64338e42d557d361a684f771c8fbb4e444e30bb64fb27fea8",
+            "flow_count": 1682,
             "over": true,
-            "rounds": 2,
+            "rounds": 10,
             "seed": 20261468,
-            "steps": 33
+            "steps": 112
           }
         ],
         "scenario": "res://data/maps/betegale_lake_01.json",

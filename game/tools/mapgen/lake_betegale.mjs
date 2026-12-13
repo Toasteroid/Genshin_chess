@@ -189,9 +189,9 @@ function build() {
     side: 'PLAYER',
     cell: alyoshaCell,
     avatar: 'Alyosha-strike',   // 头像/立绘不变（身份靠头像区分）
-    // 主角**不随机**：外观用 data/units/alyosha.json 的原设（用户口径 2026-12-13）
-    main_weapon: '',
-    side_weapon: '',
+    // 主角**不随机**：外观用 data/units/alyosha.json 的原设（用户口径 2026-12-13）。
+    // 武器也不覆盖：照搬 vol1 的预设（equipment.main = sniper_01）。写空字符串会把预设抹掉，
+    // 选人界面就报「阿廖莎没有主武器」（用户 2026-12-13 报障）。
     // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
     // 移动速度（2026-12-13 按「完美操作刚好救满 9 人」反算；士兵搬到身边后重算过一次）：
     //   · 一个大回合 2 AP，最多走 2×SPEED 格；

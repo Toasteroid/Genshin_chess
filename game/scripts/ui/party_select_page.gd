@@ -45,6 +45,8 @@ var _art_button: Button = null
 var _art_expanded: bool = false
 var _art_tween: Tween = null
 const DETAIL_WIDTH: float = 560.0
+## 底栏三个按钮统一高度（出击/返回/切换立绘），避免「出击比别的高一截」把底栏顶出画面。
+const FOOTER_BUTTON_HEIGHT: float = 44.0
 const ART_WIDTH: float = 960.0
 const ART_GAP: float = 8.0
 
@@ -126,11 +128,18 @@ func _build_layout() -> void:
 			_grid.add_child(WidgetsClass.build_empty_slot())
 	_detail_panel = PanelContainer.new()
 	_detail_panel.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
+	_detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_panel.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, Color("2a3a4a"), 18, 20))
 	body.add_child(_detail_panel)
+	# 详情内容自己可滚动：内容再长也不会把底栏（出击按钮）顶出画面（用户 2026-12-13 报障：底部溢出）。
+	var detail_scroller: ScrollContainer = ScrollContainer.new()
+	detail_scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_panel.add_child(detail_scroller)
 	_detail = VBoxContainer.new()
 	_detail.add_theme_constant_override("separation", 10)
-	_detail_panel.add_child(_detail)
+	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroller.add_child(_detail)
 	_build_art_overlay()
 	column.add_child(_make_footer())
 
@@ -204,7 +213,7 @@ func _make_footer() -> Control:
 	_art_button = Button.new()
 	_art_button.text = "切换立绘"
 	_art_button.name = "ArtToggle"
-	_art_button.custom_minimum_size = Vector2(120, 44)
+	_art_button.custom_minimum_size = Vector2(120, FOOTER_BUTTON_HEIGHT)
 	_art_button.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
 	_art_button.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), UiStyleClass.ACCENT, 10, 14))
 	_art_button.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
@@ -212,6 +221,7 @@ func _make_footer() -> Control:
 	row.add_child(_art_button)
 	var back: Button = Button.new()
 	back.text = "返回"
+	back.custom_minimum_size = Vector2(120, FOOTER_BUTTON_HEIGHT)
 	back.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
 	back.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), UiStyleClass.ACCENT, 10, 14))
 	back.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
@@ -219,11 +229,12 @@ func _make_footer() -> Control:
 	row.add_child(back)
 	var launch: Button = Button.new()
 	launch.text = "出击"
-	launch.custom_minimum_size = Vector2(180, 52)
-	launch.add_theme_stylebox_override("normal", UiStyleClass.panel_style(UiStyleClass.ACCENT, UiStyleClass.ACCENT, 12, 16))
-	launch.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("4a90ff"), Color("7fb4ff"), 12, 16))
+	# 2026-12-13 用户口径：出击按钮偏大、把底栏顶出画面 —— 统一成和返回/切换立绘同一档高度。
+	launch.custom_minimum_size = Vector2(150, FOOTER_BUTTON_HEIGHT)
+	launch.add_theme_stylebox_override("normal", UiStyleClass.panel_style(UiStyleClass.ACCENT, UiStyleClass.ACCENT, 10, 12))
+	launch.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("4a90ff"), Color("7fb4ff"), 10, 12))
 	launch.add_theme_color_override("font_color", Color.WHITE)
-	launch.add_theme_font_size_override("font_size", 20)
+	launch.add_theme_font_size_override("font_size", 18)
 	launch.pressed.connect(_on_launch_pressed)
 	row.add_child(launch)
 	_refresh_status()
