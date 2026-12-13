@@ -362,9 +362,18 @@ func _place_carried() -> void:
 ## 它们都挂着「倒地」图标 → 每帧 queue_redraw → 整个分层小人（5 张图 + 图标）重画，
 ## 实测吃掉约 10ms/帧（16.8ms → 6.9ms，关掉这段就恢复 145fps）。
 ## 屏幕外的单位没人看得见，不必每帧重绘；滚回视野内会立刻恢复。
+## 上一次画出来的倒计时文字：只要它变了（例如这一回合死亡 → 空串）就必须重绘，
+## 否则「死前那一帧的数字」会一直留在屏幕上（2026-12-13 真机：尸体头上挂着 8/9/14）。
+var _last_countdown_text: String = ""
+
+
 func _process(delta: float) -> void:
 	if _carry_target != null:
 		_place_carried()
+	var countdown_now: String = death_countdown_text()
+	if countdown_now != _last_countdown_text:
+		_last_countdown_text = countdown_now
+		queue_redraw()
 	if _callout_left > 0.0:
 		_callout_left = maxf(0.0, _callout_left - delta)
 		if is_inside_camera_view():

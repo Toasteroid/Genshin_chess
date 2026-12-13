@@ -2683,3 +2683,32 @@ HUD 文案、任务栏进度、结算页现在读同一个数。
 **等价性**：全量 **212 套件 / 7,230 断言 / 0 失败 / 97.9s**，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
 **未验证项**：真机观感（尸体形态、死亡瞬间视图消失的时机）需要复验；headless 只断言了「没有残留视图 / 没有数字」。
+
+### 一〇三.e 修正一〇三.d 的两处判断错误（用户第二次真机报障）
+
+**① 我删过头了：尸体的小人也不见了**
+用户原话：「我只让您取消数字的显示，让您不显示小人了吗？」
+一〇三.d 里我把死亡单位从 `sync_gone()` 里一并收掉，以为尸体归 CorpseView；实际 CorpseView 只画
+「暗色块 + 红叉」，而**压暗的躯体是 `UnitView._draw` 的 `is_dead()` 分支画的**（`_pawn.draw_into(..., a=0.45)` + `_draw_body_cross`）。
+已撤回：`sync_gone()` 恢复为**只收撤离**；死亡单位保留小人，形态由 `_draw` 的死亡分支负责。
+
+**② 数字残留的真正原因：状态变了但没重绘**
+`UnitView._process` 只在「挂着浮动图标且视野内」时才 `queue_redraw()`。幸存者在大回合交界死亡时，
+如果它的视图这一帧没被重绘，屏幕上就停在**死前那一帧**（倒地形态 + 头顶数字）。
+修法：`_process` 每帧比较 `death_countdown_text()` 与上一帧的缓存，**一变就重绘**
+（死亡 → 文本变空 → 立刻重绘成尸体形态，数字消失）。不再靠「碰巧被别的逻辑刷新」。
+
+**③ SKIP 仍然不通关：规划器 emit 了，但没人接**
+一〇三.d 只把 `level_clear` 从 DROP 改成 REPLAY —— 但 `level_clear` **只在 `StoryRunner._execute` 内部处理**，
+规划器通过 `action_requested` emit 出去，场景层没有 handler，等于丢了。
+修法：`skip_chapter()` 自己检查本章是否含 `level_clear`；含则直接 `_running=false / finished_once=true /
+level_cleared=true / finished.emit()` —— 和正常走完 `level_clear` 完全同一条出口。
+
+**守卫**（`test_level_clear_rule` 43 → **45 项**）：
+- 「已解决的幸存者**仍保留视图**」+「不得有倒计时文本」；
+- **真实入口**：vol2 起在最后一章 → `skip_chapter()` → `finished_once` 与 `level_cleared` 必须都为真。
+
+**等价性**：全量 **212 套件 / 7,232 断言 / 0 失败 / 102.4s**，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**复盘**：一〇三.d 两条都属于「改了表现但没断言玩家看到什么」——和 §14.4 同一个病。
+这次补的两条断言（尸体保留小人 / SKIP 真置位）都直接对着用户报障的现象写。

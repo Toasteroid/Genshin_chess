@@ -118,6 +118,21 @@ func skip_chapter() -> void:
 		print("[SKIP] %s：补跑 %s，丢弃 %d 个表现动作，推导 %s" % [
 			skipped_id, str(summary["replayed"]), (summary["dropped"] as Array).size(),
 			str(summary["derived"])])
+	# 本章里有 level_clear：跳过必须**真的记通关**（规划器 emit 出去没人接，因为它只在
+	# _execute 内部处理）。否则最后一章按 SKIP 永远不记通关、画面停在战斗结束那里
+	# （2026-12-13 真机报障，两次）。
+	var clears_level: bool = false
+	if definition != null and _chapter >= 0 and _chapter < definition.chapters.size():
+		for step: Variant in ((definition.chapters[_chapter] as Dictionary).get("steps", []) as Array):
+			if step is Dictionary and str((step as Dictionary).get("op", "")) == "level_clear":
+				clears_level = true
+				break
+	if clears_level:
+		_running = false
+		finished_once = true
+		level_cleared = true
+		finished.emit()
+		return
 	_complete_chapter()
 
 func _enter_chapter(index: int) -> void:

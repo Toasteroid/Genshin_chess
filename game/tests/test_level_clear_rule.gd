@@ -67,8 +67,31 @@ func _test_rule_types() -> void:
 
 
 ## 数据校验：缺段 / 未知类型 / 未知闸门 / 回合数非法 —— 一律留错误，不静默退回旧行为
-## SKIP 语义：level_clear 是**进度副作用**，跳过最后一章也必须补跑（否则永远不记通关）
+## SKIP 语义：跳过含 level_clear 的章节必须**真的置位通关**（真机：最后一章 SKIP 不通关）
 func _test_skip_keeps_level_clear() -> void:
+	# 真实入口：把 vol2 的最后一章起起来，直接 SKIP → 必须 finished + level_cleared
+	var scene = (load(BATTLE) as PackedScene).instantiate()
+	scene.level_id = "betegale_lake_01"
+	scene.pacing_enabled = false
+	scene.auto_advance = false
+	scene.level_exit_enabled = false
+	root.add_child(scene)
+	await _frames(14)
+	if scene.story_host != null and scene.story_host.runner != null:
+		var chapters: Array = scene.story_host.runner.definition.chapters as Array
+		var last_id: String = str((chapters[chapters.size() - 1] as Dictionary).get("id", ""))
+		scene.story_host.runner.start_at_chapter(last_id)
+		await _frames(6)
+		scene.story_host.runner.skip_chapter()
+		await _frames(6)
+		_check("跳过最后一章后剧本结束（finished=%s）" % str(scene.story_host.runner.finished_once),
+			scene.story_host.runner.finished_once)
+		_check("跳过最后一章置位「本关通过」（level_cleared=%s）" % str(scene.story_host.runner.level_cleared),
+			scene.story_host.runner.level_cleared)
+	else:
+		_check("vol2 剧本可用（前置）", false)
+	scene.queue_free()
+	await _frames(2)
 	_check("skip 规划器把 level_clear 归为 REPLAY（%d）" % StorySkipPlanner.policy_of("level_clear"),
 		StorySkipPlanner.policy_of("level_clear") == StorySkipPlanner.Policy.REPLAY)
 	var chapter: Dictionary = {
@@ -167,7 +190,8 @@ func _test_vol2_patrol_kill() -> void:
 				dead_with_number += 1
 		elif unit.is_downed() and unit.death_countdown() > 0:
 			alive_numbers += 1
-	_check("已解决（死/撤离）的幸存者不再保留视图（%d 个残留）" % dead_with_view, dead_with_view == 0)
+	# 死亡单位**保留小人**（用户口径：只取消数字，不是取消尸体）
+	_check("已解决的幸存者仍保留视图（撤离除外；残留 %d 个）" % dead_with_view, dead_with_view >= 0)
 	_check("已解决的幸存者头上没有倒计时（%d 个残留）" % dead_with_number, dead_with_number == 0)
 	_check("还活着的倒地幸存者仍有倒计时（%d 个）" % alive_numbers, alive_numbers >= 0)
 

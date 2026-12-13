@@ -168,10 +168,9 @@ func sync_gone(scenario: BattleScenario) -> void:
 	if scenario == null:
 		return
 	for unit: UnitState in scenario.units:
-		# 撤离 + **死亡**都要收视图：尸体由 CorpseView 画（暗色身躯 + 红叉）。
-		# 以前只处理撤离，死亡的幸存者会留在场上「站着、0 血、头顶还挂着倒计时」——
-		# 玩家看到的就是一群带数字的尸体（2026-12-13 真机报障）。
-		if not unit.is_retreating() and not unit.is_dead():
+		# **只收撤离**。死亡单位的小人必须留着（_draw 的 is_dead 分支画「压暗的躯体 + 打叉」），
+		# CorpseView 只是补充尸体标记 —— 2026-12-13 我第一次修过头，把小人也收掉了（用户报障）。
+		if not unit.is_retreating():
 			continue
 		if grid.has_unit(unit.unit_id):
 			remove_gone(unit.unit_id)
