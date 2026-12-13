@@ -2498,6 +2498,55 @@ BGM 那次事故的教训不该只留在 DECISIONS 里 —— 它是一条**可�
 **未验证项**：ARCH_GUARD 只能拦**已知**形态（禁令表逐条加），新的平行形态仍要靠 15.1 三问在人这边拦住 ——
 这正是 15.4 要求「新面必须同时加一条守卫」的原因：让纪律自我扩张。
 
+## 一〇二、2026-12-13 通关记录重启就消失：确实是第二个写入口（§15 首个实战判例）
+
+**用户原话**：「第二关的通关记录，重启游戏就消失了。这是为什么？您是不是也造了一个新的平行系统，而不是复用第一关的落盘？」
+
+### 是的，造了。而且是三个写入口
+| 入口 | 谁在用 | 问题 |
+|---|---|---|
+| `SaveService.mark_cleared()` | 原本就有（正确路径） | 内部：progress.mark_cleared → **同步 data.progress** → save_now |
+| `CampaignProgress.mark_cleared()` | 我写的 `BattleScene._complete_level_and_exit()`，以及 vol1 的 `HouseScene` | 直接写盘，**跳过 data.progress 同步** |
+| `SaveData.mark_cleared()` | 无人使用（死代码） | 第三份真相 |
+
+`save_now()` 每次落盘都会把 `progress` 同步进 `data.progress`；而**写通关时没同步**，
+于是「内存里 progress 对、盘上 data.progress 可能旧」两份状态并存 —— 后面任意一次 `save_now`（自动存档 / 清战斗快照）
+都可能用旧的 `data.progress` 把刚写好的通关覆盖掉。当场看不出来（选关页读的是内存），**重启读盘就没了**。
+
+### 修法（按 §15.3 迁移即退役）
+- `BattleScene`：改走 **`Save.mark_cleared`**（唯一入口）；没有 `/root/Save` 时**不写，直接报错 + Reject**（宁可失败也不静默写到别处）。
+- `HouseScene`（vol1 尾声）：同样改走 `Save.mark_cleared`；测试的 `progress_override` 不再是第二套写入口 ——
+  把注入对象塞进 `service.progress`，**服务仍是唯一写者**。
+- **删掉** `SaveData.mark_cleared`（第三份真相，无人使用）。
+- **写完回读盘**：新增 `_verify_cleared_on_disk()`（`load_progress()` 后 `is_cleared`），失败即 `push_error + Reject`。
+  只看内存等于没验 —— 这正是这个 bug 藏了三轮的原因。
+
+### 机械守卫（§15.4：新面必须自带守卫）
+ARCH_GUARD `BANNED_SURFACES` 新增两条：
+- 第 3 条：**界面层不得自己写通关**（`scripts/ui/**` 禁止 `progress.mark_cleared(`）；
+- 第 4 条：**战斗场景不得自建通关进度对象**（`scripts/ui/battle/**` 禁止 `CampaignProgressClass.new()`）。
+加规则时先误报 `level_select_page.gd`（它是只读回退）→ 收窄成「写」与「战斗场景」两条 → PASS。
+
+### 守卫套件
+新套件 `test_save_progress_restart` **8 项**：初始无记录 → 走真实入口 `_complete_level_and_exit()` →
+**读存档文件**确认 `progress.cleared` 含本关 → 模拟重启（重新 boot 同一目录）仍已通关 →
+之后再来一次自动存档（战斗快照）**不覆盖**通关记录 → `SaveData` 里不再有第二套 `mark_cleared`。
+
+### 影响面
+```
+层：L1（存档写入口收敛）+ L2（两个场景改调用点）+ L3（ARCH_GUARD 两条禁令）
+卷：vol1（尾声写入口改为服务，行为不变）/ vol2（战斗通关写入口改为服务）
+写：battle_scene.gd、house_scene.gd、save_data.gd（删一个方法）、test_architecture.mjs、test_save_progress_restart.gd（新）、AGENTS §15.5
+读：选关页徽标、存档页、自动存档
+用户路径：打完第二关 → 回选关（已通关）→ **退出游戏再进** → 仍然已通关
+```
+
+**等价性**：全量 **209 套件 / 7,165 断言 / 0 失败 / 99.6s**、`ARCH_GUARD=PASS`（禁令 4 条）、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`test_campaign_progress` 19 / `test_story_ending` 31 / `test_save_service` 19 / `test_save_data` 20 全绿。
+
+**未验证项**：真机（有窗口）的「退出→重进」只能由用户复验；headless 侧用「重新 boot 同一目录 + 直接读存档文件」等价覆盖，
+没有在真实 Windows 用户目录上跑过。若再遇到丢失，现在的代码会当场报「写盘后回读不到」，不再静默。
+
 
 
 

@@ -121,13 +121,6 @@ func party_configs() -> Array[String]:
 	return out
 
 
-func mark_cleared(cleared_level: String) -> void:
-	var cleared: Array = progress.get("cleared", [])
-	if not cleared.has(cleared_level):
-		cleared.append(cleared_level)
-	progress["cleared"] = cleared
-
-
 func _fail(reason: String) -> bool:
 	_last_error = reason
 	push_warning("SaveData: " + reason)

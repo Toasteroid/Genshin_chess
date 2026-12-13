@@ -167,6 +167,18 @@ const BANNED_SURFACES = [
     },
   },
   {
+    label: '界面层不得自己写通关（唯一入口 Save.mark_cleared）',
+    hint: '用 /root/Save.mark_cleared（它同步 data.progress 再落盘）；测试注入请塞进服务而不是自己 new 一份',
+    files: walk(path.join(gameDir, 'scripts', 'ui'), '.gd'),
+    hit: (text) => /progress\.mark_cleared\s*\(/.test(stripComments(text)),
+  },
+  {
+    label: '战斗场景不得自建通关进度对象（写盘只走服务）',
+    hint: '需要读进度就 service.progress；需要写就用 service.mark_cleared',
+    files: walk(path.join(gameDir, 'scripts', 'ui', 'battle'), '.gd'),
+    hit: (text) => /CampaignProgressClass\.new\(\)/.test(stripComments(text)),
+  },
+  {
     label: '场景不得重新引入关卡级 BGM 切换（_play_level_bgm / _on_story_chapter / _chapter_starts_battle）',
     hint: '换曲只有剧本 bgm 动作一条路（AGENTS §15.3 迁移即退役）',
     files: walk(path.join(gameDir, 'scripts'), '.gd'),

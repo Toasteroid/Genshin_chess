@@ -89,12 +89,18 @@ func _start() -> void:
 	var data: Dictionary = ConfigLoader.read_json(level_data_path)
 	level_id = str(data.get("level_id", ""))
 	unlocks = data.get("unlocks", []) as Array
-	if progress_override != null:
+	# 通关落盘的**唯一入口是 Save.mark_cleared**（AGENTS §15.5 判例表）。
+	# 测试注入（progress_override）不是第二套写入口：把它塞进服务，服务仍是唯一写者。
+	var service: Node = get_node_or_null("/root/Save")
+	if service != null:
+		service.ensure()
+		if progress_override != null:
+			service.progress = progress_override
+		progress = service.progress
+	elif progress_override != null:
 		progress = progress_override
 	else:
-		progress = CampaignProgressClass.new()
-		progress.setup(null, 1)
-		progress.load_progress()
+		push_error("HouseScene: 没有 /root/Save，尾声通关无法落盘")
 	definition = ScriptDefinition.from_dict(data)
 	if not definition.is_valid():
 		push_error("HouseScene: 尾声剧本非法 %s" % str(definition.errors))
@@ -136,8 +142,9 @@ func _on_action(action: Dictionary) -> void:
 func _on_story_finished() -> void:
 	finished = true
 	# 记通关 + 解锁下一关（数据驱动；失败必须报错，不静默）
-	if not level_id.is_empty() and progress != null:
-		var result: Dictionary = progress.mark_cleared(level_id, unlocks)
+	var service_for_clear: Node = get_node_or_null("/root/Save")
+	if not level_id.is_empty() and service_for_clear != null:
+		var result: Dictionary = service_for_clear.mark_cleared(level_id, unlocks)
 		if bool(result.get("ok", false)):
 			print("[HouseScene] 已记录通关：%s（解锁 %s）" % [level_id, str(unlocks)])
 		else:

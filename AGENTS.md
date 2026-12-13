@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **208 套件 / 7,157 断言 ≈ 99s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **209 套件 / 7,165 断言 ≈ 100s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -850,6 +850,7 @@ tools/run_all_tests.ps1                    # 全量
 | 章/关卡差异 | 共享代码里的 `if vol2 == ...` / 地图名判断 | 全部落数据（关卡 JSON / campaign.json） | ARCH_GUARD check 6（无章/关卡字面量） |
 | 资产归属 | 几卷各自引用同一张图却不声明 | `data/content/asset_ownership.json`（shared / volumes） | VolumeAudit V10 |
 | 生存/结算条件 | 场景里另算一份胜负 | `MissionObjectives` + `BattleSession` | `test_battle_result` / `test_mission_objectives` |
+| 通关落盘 | BattleScene 直接 `progress.mark_cleared`（跳过 data.progress 同步）+ SaveData 自带一份 `mark_cleared` | **唯一入口 `Save.mark_cleared`**（progress → 同步 data.progress → save_now），写完**回读盘**验证 | `test_save_progress_restart` |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 
