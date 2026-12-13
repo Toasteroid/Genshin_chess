@@ -63,6 +63,16 @@ const HP_STRIPS: int = 16
 ##   ① **阵亡的叉直接打在小人身上**（居中，不是旁边一个徽章）；
 ##   ② **其余状态（倒地/撤离/眩晕）在小人右上角，并且上下晃动**；
 ##   ③ **不垫黑底**（之前那层暗色圆底已去掉），且**全部落在本格内**（一格 32）。
+## 倒地单位头上的「距死亡回合数」：红色数字 + 黑色描边 + Cambria Math（用户 2026-12-13 口径）。
+const COUNTDOWN_FONT_NAMES: Array[String] = ["Cambria Math", "Cambria", "Times New Roman", "serif"]
+const COUNTDOWN_FONT_SIZE: int = 18
+const COUNTDOWN_OUTLINE_SIZE: int = 4
+const COUNTDOWN_COLOR: Color = Color(0.92, 0.13, 0.13, 1.0)
+const COUNTDOWN_OUTLINE_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
+## 数字底边相对单位原点的位置（负 = 头顶上方）
+const COUNTDOWN_BASELINE_Y: float = -40.0
+const COUNTDOWN_BOX_WIDTH: float = 44.0
+
 const STATUS_ICON_DIR: String = "res://assets/ui/button/"
 const CELL_SIZE: float = 32.0
 ## 右上角图标：13 ≈ 素材 36 的 0.36×。整行**右对齐**贴在本格右上角，
@@ -367,6 +377,58 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 头上那个数字的字体（系统 Cambria Math；取不到时按 names 顺序回退）。
+## static 缓存：88 个单位共用同一份字体，不要每个单位 new 一次。
+static var _countdown_font: Font = null
+
+
+static func countdown_font() -> Font:
+	if _countdown_font == null:
+		var font: SystemFont = SystemFont.new()
+		var names: PackedStringArray = PackedStringArray()
+		for name: String in COUNTDOWN_FONT_NAMES:
+			names.append(name)
+		font.font_names = names
+		font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		_countdown_font = font
+	return _countdown_font
+
+
+## 头上要显示的文字（空 = 不画）：只有倒地且还有倒计时才显示。
+func death_countdown_text() -> String:
+	if unit == null or not unit.is_downed():
+		return ""
+	var turns: int = unit.death_countdown()
+	return str(turns) if turns > 0 else ""
+
+
+## 数字的画法（颜色/描边/字号/基线）：让「红字黑边 Cambria Math」变成可断言的数据。
+func countdown_style() -> Dictionary:
+	return {
+		"color": COUNTDOWN_COLOR,
+		"outline_color": COUNTDOWN_OUTLINE_COLOR,
+		"outline_size": COUNTDOWN_OUTLINE_SIZE,
+		"font_size": COUNTDOWN_FONT_SIZE,
+		"baseline_y": COUNTDOWN_BASELINE_Y,
+		"font_names": COUNTDOWN_FONT_NAMES,
+	}
+
+
+func _draw_death_countdown() -> void:
+	var text: String = death_countdown_text()
+	if text.is_empty():
+		return
+	var font: Font = countdown_font()
+	if font == null:
+		return
+	var origin: Vector2 = Vector2(-COUNTDOWN_BOX_WIDTH * 0.5, COUNTDOWN_BASELINE_Y)
+	# 先画黑描边再画红字：描边是**外扩**的，压在小人/水下都看得清
+	draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
+		COUNTDOWN_BOX_WIDTH, COUNTDOWN_FONT_SIZE, COUNTDOWN_OUTLINE_SIZE, COUNTDOWN_OUTLINE_COLOR)
+	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
+		COUNTDOWN_BOX_WIDTH, COUNTDOWN_FONT_SIZE, COUNTDOWN_COLOR)
+
+
 ## 是否落在相机可见范围内（留一格余量，避免边缘闪烁）。
 ## 只用于「要不要每帧重绘」这种纯表现决策，不参与任何规则判定。
 func is_inside_camera_view(margin_px: float = 96.0) -> bool:
@@ -533,6 +595,9 @@ func _draw() -> void:
 		if _hp_bar != null:
 			_hp_bar.visible = false
 		_draw_floating_icons()
+		# 倒地单位头上显示「还有几个回合死」（红色黑边 Cambria Math）
+		if unit.is_downed():
+			_draw_death_countdown()
 		return
 
 	# 血条（贴图框 + 渐变流光 + 护盾 + 护甲徽章）

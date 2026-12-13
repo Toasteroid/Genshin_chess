@@ -332,6 +332,10 @@ func carried_from_cell() -> Vector2i:
 
 func set_survivor_turns_left(turns: int) -> void:
 	_survivor_turns_left = turns
+	# 倒地计时与幸存者计时是**同一个数**（展示层只读 death_countdown()）。
+	# 两份不同步会出现「头上写 8、实际 5 回合后死」这种骗人的数字。
+	if _is_downed and not _is_dead:
+		_downed_turns_left = maxi(0, turns)
 
 
 func survivor_turns_left() -> int:
@@ -347,6 +351,8 @@ func tick_survivor() -> bool:
 	if _survivor_turns_left < 0 or is_gone():
 		return false
 	_survivor_turns_left = maxi(0, _survivor_turns_left - 1)
+	# 同步倒地计时（唯一真相仍是 _survivor_turns_left，倒地计时只是它的镜像）
+	_downed_turns_left = _survivor_turns_left
 	if _survivor_turns_left > 0:
 		return false
 	force_death()
@@ -694,6 +700,18 @@ func enter_downed(downed_turns: int) -> void:
 
 func get_downed_turns_left() -> int:
 	return _downed_turns_left
+
+
+## 「还要几个回合死」：倒地单位头上的数字就用它（幸存者 / 普通倒地同一口径）。
+## 返回 -1 = 不适用（没倒地 / 已死 / 已离场 / 已撤离）。
+func death_countdown() -> int:
+	if _is_dead or _left_battle or _is_retreating:
+		return -1
+	if _survivor_turns_left >= 0:
+		return _survivor_turns_left
+	if _is_downed:
+		return _downed_turns_left
+	return -1
 
 
 ## 倒地者自己回合开始：递减倒计时（倒地那一回合不减，由调用方保证）。返回 true 表示已死亡。

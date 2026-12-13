@@ -33,7 +33,8 @@ func _run() -> void:
 	_quit()
 
 
-## ① 外观：86 个非主角单位随机，且体型与衣服后缀配对、贴图真实存在
+## ① 外观：**只有 80 个倒地幸存者**随机（且随机一次就固化落盘），
+##    主角与愚人众部队保持各自单位配置里的原设（用户 2026-12-13 口径）。
 func _test_pawns(battle) -> void:
 	var body_types: Dictionary = {}
 	var apparel_kinds: Dictionary = {}
@@ -61,13 +62,41 @@ func _test_pawns(battle) -> void:
 			for dir: String in ["front", "side", "back"]:
 				if not FileAccess.file_exists("%s_%s.png" % [base, dir]):
 					missing.append("%s_%s" % [base.get_file(), dir])
-		randomised += 1
-	_check("全部单位都拿到了随机外观（%d 个）" % randomised, randomised >= 87)
+		if str(unit.config_id) == "fae_survivor":
+			randomised += 1
+	_check("80 个幸存者都有随机外观（%d 个）" % randomised, randomised == 80)
 	_check("随机出了多种体型（%s）" % str(body_types.keys()), body_types.size() >= 4)
 	_check("随机出了多种衣服（%d 种）" % apparel_kinds.size(), apparel_kinds.size() >= 10)
 	_check("体型与衣服后缀全部配对（%s）" % str(mismatch.slice(0, 3)), mismatch.is_empty())
 	_check("所有层级贴图都存在（缺 %d 个：%s）" % [missing.size(), str(missing.slice(0, 3))],
 		missing.is_empty())
+
+	# 主角与愚人众：必须用各自单位配置里的原设（不许被随机）
+	var level: Dictionary = ConfigLoader.read_json("res://data/maps/betegale_lake_01.json")
+	var entries_with_pawn: int = 0
+	for entry: Variant in (level.get("units", []) as Array):
+		if (entry as Dictionary).has("pawn"):
+			entries_with_pawn += 1
+			if str((entry as Dictionary).get("config", "")) != "fae_survivor":
+				_check("非幸存者也带了 pawn 覆盖（%s）" % str(entry), false)
+	_check("关卡里只有幸存者写了外观覆盖（%d 条）" % entries_with_pawn, entries_with_pawn == 80)
+	var alyosha_config: Dictionary = ConfigLoader.read_json("res://data/units/alyosha.json")
+	var alyosha_unit: UnitState = null
+	var soldier_unit: UnitState = null
+	for unit: UnitState in battle.scenario.units:
+		if str(unit.config_id) == "alyosha":
+			alyosha_unit = unit
+		elif str(unit.config_id) == "fatui_line_infantry" and soldier_unit == null:
+			soldier_unit = unit
+	if alyosha_unit != null:
+		_check("主角用的是配置原设（%s）" % str(alyosha_unit.pawn_layers().get("body", "")),
+			str(alyosha_unit.pawn_layers().get("body", ""))
+				== str((alyosha_config.get("pawn", {}) as Dictionary).get("body", "")))
+	if soldier_unit != null:
+		var soldier_config: Dictionary = ConfigLoader.read_json("res://data/units/fatui_line_infantry.json")
+		_check("愚人众用的是配置原设（%s）" % str(soldier_unit.pawn_layers().get("body", "")),
+			str(soldier_unit.pawn_layers().get("body", ""))
+				== str((soldier_config.get("pawn", {}) as Dictionary).get("body", "")))
 
 
 ## ② 性能机制：屏幕外不重绘、屏幕内照常

@@ -179,7 +179,7 @@ function build() {
     side: 'PLAYER',
     cell: alyoshaCell,
     avatar: 'Alyosha-strike',   // 头像/立绘不变（身份靠头像区分）
-    pawn: makePawn(rng, 'male'),  // 主角：体型固定 male（性别不能掷），衣服/发型/肤色/头型仍随机
+    // 主角**不随机**：外观用 data/units/alyosha.json 的原设（用户口径 2026-12-13）
     main_weapon: '',
     side_weapon: '',
     // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
@@ -214,7 +214,9 @@ function build() {
       side: 'PLAYER',
       cell: [x, y],
       avatar: 'Alyosha-strike',   // 暂无同族平民立绘：先用阿廖莎同框（数据里显式写，避免空头像）
-      pawn: makePawn(rng),        // 体型/衣服/头发/肤色逐人随机（体型与衣服后缀配对）
+      // 外观**在这里 roll 一次就固化落盘**（和位置/倒计时一样）：运行期不再随机，
+      // 同一 seed 重跑生成器逐字节一致（--verify 会挡住手改）。
+      pawn: makePawn(rng),
       dying_in: 8 + Math.floor(rng() * 9), // 8..16 大回合
       rank: 'Normal',
     });
@@ -238,7 +240,7 @@ function build() {
       side: 'ENEMY',
       cell: [x, y],
       avatar: 'fatui_line_infantry',
-      pawn: makePawn(rng),
+      // 愚人众部队**不随机**：外观用 data/units/fatui_line_infantry.json 的原设
       rank: 'Normal',
       // 路线整圈写进数据：挡住就停（PatrolDriver 留痕），不穿人
       patrol: { path: ring, stride: 4, start },
@@ -267,7 +269,8 @@ function build() {
     auto_units: ['alyosha'],
     extraction,
     // 湖面金色流动遮罩（地图.md）：表现层读这个开关，浓度/流速也在数据里
-    water_overlay: { enabled: true, density: 0.55, flow_speed: 0.08 },
+    // 半透明 + 向心渐变：湖边几格保持原样，越往湖心越浓（浓度由离岸深度决定）
+    water_overlay: { enabled: true, density: 0.45, flow_speed: 0.08 },
 
     objectives: {
       kind: 'rescue',
