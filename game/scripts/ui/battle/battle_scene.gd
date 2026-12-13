@@ -104,6 +104,13 @@ static var retry_level: String = ""
 var _level_meta: Dictionary = {}
 ## 撤离区格子（第二关救援；空 = 本关没有撤离区）
 var extraction_cells: Array[Vector2i] = []
+## 关卡目标档位（救援关；空 = 本关没有成绩结算，行为不变）
+var objectives: Dictionary = {}
+## 结算页（唯一一份；数据驱动）
+var result_layer: BattleResultLayer = null
+## 测试用：关掉"重玩/继续"的切场景动作（逻辑与信号照旧，只是不真的换场景）
+var result_navigation_enabled: bool = true
+var _result_shown: bool = false
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
 ## 选中格 → 四角覆盖层。表现层调用；不改变选中状态本身。
@@ -443,6 +450,7 @@ func _ready() -> void:
 	# 剧本待机单位（引导 NPC：在场但不会占用回合）必须在 make_session（会 begin_round 建行动轴）之前标记
 	var level_meta: Dictionary = ConfigLoader.read_json(scenario_path)
 	_level_meta = level_meta
+	objectives = MissionObjectives.from_level(level_meta)
 	_apply_script_idle_units(level_meta.get("script", {}) as Dictionary)
 	# 失败重试：先回填单位状态/站位/靶子（波次在波次系统装配后回填）
 	if not retry_data.is_empty():
@@ -452,8 +460,10 @@ func _ready() -> void:
 			# 快照可能来自稍旧的版本/半截状态：回填失败要能看到，但不该把游戏卡在报错断点上
 			push_warning("BattleScene: 重试快照回填失败：%s" % message)
 	session = scenario.make_session()
-	# 第二关救援：撤离区常驻高亮（巡逻驱动在 make_session 里建好了）。
+	# 第二关救援：撤离区常驻高亮（巡逻驱动在 make_session 里建好了）+ 目标栏计数。
 	_show_extraction_region()
+	_ensure_result_layer()
+	_refresh_rescue_progress()
 	# 读档继续：make_session 会 begin_round（重刷 AP/重建行动轴），
 	# 必须在它之后把「存档时打到哪」写回去，否则读档回来所有人 AP 满格
 	if not retry_data.is_empty():
@@ -746,6 +756,69 @@ func _show_extraction_region() -> void:
 	show_exit_region(cells, true)
 
 
+## 结算页（唯一一份）：建一次，信号各接一次（幂等）。
+func _ensure_result_layer() -> void:
+	if result_layer != null:
+		return
+	result_layer = BattleResultLayer.new()
+	result_layer.setup(self)
+	result_layer.build_ui()
+	result_layer.retry_pressed.connect(_on_result_retry)
+	result_layer.continue_pressed.connect(_on_result_continue)
+
+
+## 目标栏实时计数（救援关）：已救 X + 三档阈值。没有目标档位时什么都不做。
+func _refresh_rescue_progress() -> void:
+	if objectives.is_empty() or session == null:
+		return
+	if story_host == null or story_host.view == null:
+		return
+	story_host.view.show_objective_progress(objectives, SurvivorTimer.rescued(session.units))
+
+
+## 救援结算判定（唯一入口）：幸存者全部解决 或 救满最高档 → 结束战斗 + 出结算页。
+## 由「撤离成功」「新大回合」两处调用；重复调用安全（_result_shown 只置一次）。
+func _evaluate_rescue_result() -> void:
+	if _result_shown or objectives.is_empty() or session == null or session.is_over():
+		return
+	var rescued: int = SurvivorTimer.rescued(session.units)
+	_refresh_rescue_progress()
+	var max_tier: int = MissionObjectives.max_tier(objectives)
+	var resolved: bool = SurvivorTimer.all_resolved(session.units)
+	if not resolved and (max_tier <= 0 or rescued < max_tier):
+		return
+	_result_shown = true
+	session.force_over("rescue")
+	if result_layer == null:
+		_ensure_result_layer()
+	if result_layer != null:
+		result_layer.show_result(rescued, objectives)
+	_set_hud("营救结束：救出 %d 名幸存者" % rescued)
+
+
+## 结算页「重玩」：同一张图重来（幸存者位置固定 —— 地图落盘冻结）。
+func _on_result_retry() -> void:
+	if not result_navigation_enabled:
+		_set_hud("[结算] 重玩（测试已拦截）")
+		return
+	# 走选人请求那条既有链路，不新开第二套换场景逻辑
+	BattleRequestClass.set_pending(level_id, "", [], {})
+	if result_layer != null:
+		result_layer.hide()
+	get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+
+
+## 结算页「继续」：交给剧本（vol2 的第⑥章就是等这个 flag），场景不自己推进剧情。
+func _on_result_continue() -> void:
+	if story_host != null and story_host.adapter != null:
+		story_host.adapter.set_flag("battle_result_continue")
+	else:
+		push_warning("BattleScene: 没有剧本宿主，继续按钮无处可去")
+	if result_layer != null:
+		result_layer.hide()
+	_set_hud("继续：进入战后剧情")
+
+
 ## 抱着幸存者走进撤离区：幸存者自动撤走（唯一判定在 core/extraction_zone.gd）。
 func _try_extract_survivor(unit_id: int) -> void:
 	if session == null or scenario == null or extraction_cells.is_empty() or grid == null:
@@ -762,6 +835,7 @@ func _try_extract_survivor(unit_id: int) -> void:
 	if unit_views != null:
 		unit_views.sync_carry(scenario)
 		unit_views.sync_gone(scenario)
+	_evaluate_rescue_result()
 
 
 func _on_reloaded(unit_id: int) -> void:

@@ -430,6 +430,16 @@ func get_pending_spawns() -> int:
 	return pending_spawns
 
 
+## 内容层主动结束战斗（救援关：幸存者全部解决 / 救满最高档）。
+## 与 _check_battle_over 共用同一份状态与 BATTLE_OVER 事件，不另开一条"结束"路径。
+func force_over(reason: String) -> void:
+	if _over:
+		return
+	_over = true
+	_over_text = reason
+	_events.append(BattleEvent.make(BattleEvent.Kind.BATTLE_OVER, -1, -1, 0.0, reason))
+
+
 func _check_battle_over() -> bool:
 	if _over:
 		return true

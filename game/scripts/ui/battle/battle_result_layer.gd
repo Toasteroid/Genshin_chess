@@ -1,0 +1,127 @@
+class_name BattleResultLayer
+extends RefCounted
+## 表现层：战斗结算页（**唯一一份**，所有关卡共用；数据驱动）。
+##
+## 与 BattleRetryFlow 的分工：
+##   · BattleRetryFlow = 失败重试（回退到本章开头的快照）；
+##   · 本模块 = 成绩与去留（救出多少 / 达到哪一档 / 重玩还是继续）。
+## 数值与档位全部来自 MissionObjectives（关卡 JSON 的 objectives），这里只渲染。
+
+signal retry_pressed
+signal continue_pressed
+
+var layer: CanvasLayer = null
+var title_label: Label = null
+var score_label: Label = null
+var tier_label: Label = null
+var retry_button: Button = null
+var continue_button: Button = null
+var shown: bool = false
+
+var _parent: Node = null
+var _passed: bool = false
+
+
+func setup(parent: Node) -> void:
+	_parent = parent
+
+
+## 幂等：场景可以在 _ready 里直接调。
+func build_ui() -> void:
+	if layer != null and is_instance_valid(layer):
+		return
+	if _parent == null:
+		return
+	layer = CanvasLayer.new()
+	layer.name = "ResultLayer"
+	layer.layer = 40
+	_parent.add_child(layer)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "ResultPanel"
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(420, 200)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	title_label = Label.new()
+	title_label.name = "Title"
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 26)
+	column.add_child(title_label)
+	score_label = Label.new()
+	score_label.name = "Score"
+	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.add_theme_font_size_override("font_size", 20)
+	column.add_child(score_label)
+	tier_label = Label.new()
+	tier_label.name = "Tier"
+	tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tier_label.add_theme_font_size_override("font_size", 18)
+	column.add_child(tier_label)
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.name = "Buttons"
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	column.add_child(buttons)
+	retry_button = Button.new()
+	retry_button.name = "Retry"
+	retry_button.text = "重玩"
+	retry_button.custom_minimum_size = Vector2(140, 44)
+	retry_button.pressed.connect(func() -> void: retry_pressed.emit())
+	buttons.add_child(retry_button)
+	continue_button = Button.new()
+	continue_button.name = "Continue"
+	continue_button.text = "继续"
+	continue_button.custom_minimum_size = Vector2(140, 44)
+	continue_button.pressed.connect(func() -> void: continue_pressed.emit())
+	buttons.add_child(continue_button)
+	layer.add_child(panel)
+	layer.visible = false
+
+
+## 显示成绩：rescued 名 / 档位文字 / 「继续」是否给（未达 required 只给重玩）。
+func show_result(rescued: int, objectives: Dictionary) -> void:
+	if layer == null:
+		build_ui()
+	if layer == null:
+		return
+	_passed = MissionObjectives.passed(objectives, rescued)
+	var tier: Dictionary = MissionObjectives.tier_of(objectives, rescued)
+	var title: String = "营救结束"
+	if _passed:
+		title = "营救成功"
+	if title_label != null:
+		title_label.text = title
+	if score_label != null:
+		score_label.text = "救出 %d 名幸存者（通关需 %d 名）" % [
+			rescued, MissionObjectives.required_of(objectives)]
+	if tier_label != null:
+		tier_label.text = ("评价：%s" % str(tier.get("label", ""))) if not tier.is_empty() else "评价：—"
+	if continue_button != null:
+		# 未达 required：只给重玩（用户口径：救出 <3 只算未通关）
+		continue_button.visible = _passed
+	if layer != null:
+		layer.visible = true
+	shown = true
+
+
+func hide() -> void:
+	if layer != null:
+		layer.visible = false
+	shown = false
+
+
+func is_passed() -> bool:
+	return _passed
+
+
+## 供测试断言（不读节点内部状态）：标题 / 成绩 / 评价 / 继续是否可见。
+func texts() -> Dictionary:
+	return {
+		"title": title_label.text if title_label != null else "",
+		"score": score_label.text if score_label != null else "",
+		"tier": tier_label.text if tier_label != null else "",
+		"continue_visible": continue_button != null and continue_button.visible,
+		"visible": layer != null and layer.visible,
+	}

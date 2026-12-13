@@ -350,6 +350,14 @@ func _layout_objective(text: String, manual_done: bool = false) -> void:
 	_objective.offset_top = OBJECTIVE_PAD_TOP
 
 
+## 救援关的任务栏实时计数：已救 X + 三档阈值（达成打勾）。
+## 与 objective_set 共用同一块面板与排版 —— 不新建第二套 HUD（AGENTS §8.6）。
+func show_objective_progress(objectives: Dictionary, rescued: int) -> void:
+	if objectives.is_empty():
+		return
+	show_objective(MissionObjectives.progress_text(objectives, rescued), false)
+
+
 func hide_objective() -> void:
 	_objective_panel.visible = false
 	_objective_done.visible = false

@@ -163,6 +163,8 @@ func play_events() -> void:
 				host._refresh_turn_order_bar()
 				# 新回合：给所有敌人算一次「下一手」图标（玩家先看到，再看它执行）
 				host._refresh_enemy_intent_icons()
+				# 救援关：幸存者可能刚在回合交界处死光 -> 该结算了
+				host._evaluate_rescue_result()
 				if hud.turn_banner != null:
 					hud.turn_banner.show_round(int(round(event.amount)))
 			BattleEvent.Kind.TURN_START:

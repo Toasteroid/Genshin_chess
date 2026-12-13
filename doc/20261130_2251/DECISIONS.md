@@ -1794,6 +1794,48 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 
 **等价性**：全量 **201 套件 / 6,976 断言 / 0 失败 / 92.2s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
+## 八十六、2026-12-07 公用结算页与任务栏计数（第二关 B3）
+
+**地图.md 口径**：「右上角的任务提示为：通关战斗至少需要救出 3 名幸存者。两个更高的目标则为 6 个和 9 个」；
+「所有幸存者全部死亡，则自动结算关卡。弹出结算页面，显示玩家的成绩，并给出重玩和继续的选项」；
+**用户口径**：「救满 9 名立刻自动结算」+「实时计数 + 三档标记」+「新建公用结算页，救出 <3 只算未通关」。
+
+**旧行为（问题）**：只有 `BattleRetryFlow`（失败 → 重试本章），没有任何**成功结算页**；
+任务栏只有一段静态文字（`objective_set`），显示不了进度；胜负只有「敌方全灭 / 我方全灭」两条，
+救援关既没有「救满即结算」也没有成绩。
+
+**新行为**：
+- `MissionObjectives`（systems/campaign）：读关卡 JSON 的 `objectives`（kind=rescue / required / tiers），
+  提供 `tier_of / max_tier / passed / progress_text`。**3/6/9 是内容数值，不写进 UI**（§12）。
+- `BattleResultLayer`（ui/battle）：唯一一份结算页（标题 / 成绩 / 评价 / 重玩 / 继续），
+  未达 required 时「继续」不可见。
+- `BattleScene._evaluate_rescue_result`：唯一判定点（撤离成功后 + 每大回合各调用一次，幂等）；
+  「幸存者全部解决」或「已救 = 最高档」→ `session.force_over("rescue")` + 出结算页。
+- `BattleSession.force_over(reason)`：内容层主动结束战斗的**唯一**入口，与 `_check_battle_over` 共用同一份状态与
+  `BATTLE_OVER` 事件（不另开一条「结束」路径）。
+- `TurnBanner.show_result`：`rescue` → 「营救结束」（保留胜利色），**绝不许把救满的人打成「失败」**。
+- `StoryView.show_objective_progress`：任务栏实时计数「已救出 X ／ ✓通关 3 ｜ ·优秀 6 ｜ ·完美 9」，
+  复用同一块目标面板（不新建第二套 HUD）。
+- 「重玩」走既有 `BattleRequest.set_pending` 链路重进本关（不新开换场景逻辑）；
+  「继续」只把剧本 flag `battle_result_continue` 打开 —— 剧情推进归剧本，场景不自己往下演。
+
+**先红后绿**：`test_battle_result.gd` 28 项（档位/通关线/任务栏文字/未通关无「继续」/
+真实场景救 1 名不结算、全部解决才结算 + 结算页文案 + 继续 flag + 重玩分支）。旧代码没有结算页与档位概念 → 全红。
+
+**影响面**
+```
+层：L2（systems/campaign 新模块 + core force_over + ui/battle 结算页/任务栏/横幅）
+卷：vol1 关卡没有 objectives → 结算页不出现、任务栏行为不变（行为等价）；内容/资产/基线不变
+写：mission_objectives.gd（新）、battle_result_layer.gd（新）、battle_scene.gd（判定/去留）、
+    battle_session.gd（force_over）、turn_banner.gd（rescue 分支）、story_view.gd（计数）、
+    battle_presenter.gd（新回合评估钩子）、test_battle_result.gd（新）
+读：HUD 顶部文字、任务栏、剧本（继续 flag）
+用户路径：救满/幸存者全灭 → 结算页（成绩 + 重玩/继续）→ 继续进战后剧情
+```
+
+**等价性**：全量 **202 套件 / 7,004 断言 / 0 失败 / 91.4s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+
 
 
 

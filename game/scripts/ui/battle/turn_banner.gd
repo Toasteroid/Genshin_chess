@@ -56,6 +56,11 @@ func show_result(over_text: String) -> void:
 	var victory: bool = over_text == "victory"
 	_persist = true
 	_result_band = true
+	if over_text == "rescue":
+		# 救援关由结算页交代成绩，横幅只报「营救结束」—— 绝不许把救满的人打成"失败"
+		_result_color = RESULT_COLOR_VICTORY
+		_show("营救结束", FONT_SIZE_RESULT, true)
+		return
 	_result_color = RESULT_COLOR_VICTORY if victory else RESULT_COLOR_DEFEAT
 	_show("胜利" if victory else "失败", FONT_SIZE_RESULT, true)
 
