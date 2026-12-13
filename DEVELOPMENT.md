@@ -272,5 +272,16 @@ node game/tools/tests/test_doc_integrity.mjs
    改共享资产文件本身由指纹兜底（引用它的章全变），不是「谁都不能改」。
 3. **精确计数断言是测试耦合**：新增一章的图鉴/资产/规则会让 `test_asset_declarations`、`test_codex_page` 这类
    「等于 N」的断言变红。**那不是运行时回归**，是测试要同步；遇到先确认是计数还是行为。
-4. **真实第二关还没走过一遍**：四道防线用伪造快照 + 真场景单测证明过，但「vol2 从 manifest 到 digest 全流程」
-   要等 Betegale 内容落地才能验证——那一步按 §5 八步走，并生成该章自己的指纹/digest/手测清单基线。
+4. ~~真实第二关还没走过一遍~~ → **2026-12-07 已走通**（见 §13.4）：vol2 从 manifest / campaign / 关卡 volume
+   到指纹 + 战斗 digest + 剧本 digest + 手测清单基线全齐，并有真实像素点击验收（`test_betegale_click`）。
+
+### 13.4 2026-12-07 第三批：第二关（vol2「贝特佳勒湖」）落地
+
+| 步 | 内容 | 证据 |
+|---|---|---|
+| 1 | 地图生成器 `tools/mapgen/lake_betegale.mjs`：90×60 雪原 + 中央大湖（只有浅水）、80 名幸存者（位置 + 8~16 大回合倒计时 roll 好落盘）、6 名绕场巡逻、右下角 7×7 撤离区、稀疏断墙；固定 seed **一次落盘冻结**，`--verify` 逐字节复现 | `node …/lake_betegale.mjs --verify` → ✓ 一致 |
+| 2 | 剧本 9 章以 `tools/mapgen/betegale_story.mjs` 为唯一数据源，生成时嵌入关卡 `script`；第⑤章 `battle_start` + `wait flag battle_result_continue` | `check_volumes -Scope content -Vol vol2` → 剧本 9 章 124 条动作/等待可走完 |
+| 3 | 公用模块承载全部新玩法：抱起（0 AP / 正交 4 格 / 可放下 / 倒计时冻结）、关卡级限制、幸存者计时、撤离区、巡逻驱动、结算页（3/6/9 档） | `test_carry_action` 23 / `test_level_restrictions` 16 / `test_survivor_timer` 24 / `test_battle_result` 28 |
+| 4 | 登记：`content_manifest.volumes.vol2`、`campaign.json` 节点 + vol1→vol2 解锁、`asset_ownership.volumes.vol2`（5 张背景） | `check_volumes -Scope content -Vol vol2` PASS（原子检查全齐） |
+| 5 | 基线：`volume_fingerprints.json` / `volume_digest.json` 新增 vol2（vol1 三个 seed 与剧本 digest 一字未变） | 同上 + 全量套件 |
+| 6 | 真实入口验收：`test_betegale_click`（选关 → 9 章 → 抱人营救 3 趟 → 结算页 → 继续 → 结局，全程真实像素点击/按键） | 38 项 / 0 失败 / 60.9s（进 heavy budget = 150） |

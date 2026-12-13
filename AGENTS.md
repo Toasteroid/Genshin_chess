@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **198 套件 / 6,913 断言 ≈ 86s（含 ARCH_GUARD / COMMIT_GUARD）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **203 套件 / 7,052 断言 ≈ 92s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 61s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -719,7 +719,7 @@ tools/run_all_tests.ps1                    # 全量
 |---|---|---|
 | 单位逻辑格 | GridState | 同格只能有一个占用；落格失败必须返回 false |
 | 小人视觉位置 | BattleUnitViews | 静止时 position == 格心；**被抱者除外** |
-| 被抱关系 | UnitView（抱人者） | 被抱期间位置归抱人者；释放必须同一原语里归位 |
+| 被抱关系 | **UnitState**（`carrying_id` / `carried_by_id`），写入口 = `CarryAction` | 一人只抱一个；玩法模式下被抱者离开棋盘；释放必须立刻归位格心；视图出口只有 `BattleUnitViews.sync_carry` |
 | 技能栏显示对象 | session.current_unit() | 永远显示当前单位，不接受陈旧 actor |
 | 开火瞄准态（armed） | BattleTargetIntents | arm_fire / disarm（唯一入口，toggle）；armed 非空 ⇔ 绿框 + 绿三角同生同灭 |
 | 当前音乐 | BgmPlayer | 换场景必须有人显式重置；同一首不重播 |
