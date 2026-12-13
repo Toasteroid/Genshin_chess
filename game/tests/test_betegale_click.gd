@@ -31,6 +31,8 @@ func _run() -> void:
 	_battle.auto_advance = false
 	# 结算页的「重玩/继续」在测试里不真的换场景
 	_battle.result_navigation_enabled = false
+	# 通关后 level_clear 会回选关；测试拦住它，只断言"请求去哪"
+	_battle.level_exit_enabled = false
 	root.add_child(_battle)
 	await _frames(10)
 
@@ -64,8 +66,21 @@ func _run() -> void:
 
 	await _phase_story_open()
 	# 第④章：愚人众士兵旁要有**红色格子标记**（地图.md 口径），点 F 之后收掉
-	_check("第④章亮起了红色格子标记（%s）" % str(_battle.exit_region_cells()),
-		_battle.exit_region_cells().has(Vector2i(2, 2)))
+	# 红格标在「阿廖莎身边那名士兵」四周 4 格上（用户 2026-12-13 口径）
+	var escort: UnitState = _nearest_soldier_to_alyosha()
+	var escort_cell: Vector2i = _battle.grid.get_cell_of(escort.unit_id) if escort != null else Vector2i(-1, -1)
+	var marked: Array[Vector2i] = _battle.exit_region_cells()
+	var expected_mark: Array[Vector2i] = [
+		escort_cell + Vector2i(1, 0), escort_cell + Vector2i(-1, 0),
+		escort_cell + Vector2i(0, 1), escort_cell + Vector2i(0, -1),
+	]
+	var all_marked: bool = escort != null and marked.size() == 4
+	for cell: Vector2i in expected_mark:
+		if not marked.has(cell):
+			all_marked = false
+	_check("第④章红格标在他四周 4 格（%s / 士兵 %s）" % [str(marked), str(escort_cell)], all_marked)
+	_check("阿廖莎就在士兵旁边（不走远路）",
+		escort != null and _chebyshev(_battle.grid.get_cell_of(1), escort_cell) <= 4)
 	await _phase_interact()
 	await _battle_started()
 	await _phase_rescue()
@@ -85,7 +100,7 @@ func _phase_story_open() -> void:
 
 ## ② 章节④：走到士兵旁 + 按 F + 点台词
 func _phase_interact() -> void:
-	var soldier: UnitState = _first_by_config("fatui_line_infantry")
+	var soldier: UnitState = _nearest_soldier_to_alyosha()
 	_check("场上有巡逻线列军（%s）" % str(soldier != null), soldier != null)
 	if soldier == null:
 		return
@@ -126,6 +141,12 @@ func _battle_started() -> void:
 
 ## ④ 抱起 → 撤离（全部真实点击；一趟大概跨 2 个大回合）
 func _phase_rescue() -> void:
+	# 这一轮验收测的是交互链路（点得到 / 抱得起 / 走得进撤离区 / 结算页），**不是数值平衡**
+	# （平衡由 test_betegale_pace 守）。所以先把倒计时放宽，否则慢速下幸存者会半路死光，
+	# 让"点击验收"变成"平衡验收"，一调 SPEED 就红一片。
+	for unit: UnitState in _battle.session.units:
+		if unit.is_survivor() and not unit.is_gone() and not unit.is_retreating():
+			unit.set_survivor_turns_left(24)
 	var rescued: int = 0
 	for trip: int in 8:
 		if rescued >= 3 or _battle.session.is_over():
@@ -179,6 +200,25 @@ func _step_along_path(from: Vector2i, target: Vector2i, limit: int) -> Vector2i:
 	if index < 0:
 		return from
 	return path[index]
+
+
+func _chebyshev(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+## 离阿廖莎最近的那名线列军（第④章要交互、红格标的那个）。
+func _nearest_soldier_to_alyosha() -> UnitState:
+	var alyosha_cell: Vector2i = _battle.grid.get_cell_of(1)
+	var best: UnitState = null
+	var best_distance: int = 99999
+	for unit: UnitState in _battle.scenario.units:
+		if str(unit.config_id) != "fatui_line_infantry" or unit.is_gone():
+			continue
+		var distance: int = _chebyshev(alyosha_cell, _battle.grid.get_cell_of(unit.unit_id))
+		if distance < best_distance:
+			best_distance = distance
+			best = unit
+	return best
 
 
 ## 单次移动上限：2×SPEED（冲刺），留 2 格余量避免边界上判「不可执行」。
@@ -310,6 +350,12 @@ func _phase_epilogue() -> void:
 		await _frames(4)
 	_check("战后 4 章点到结局（finished=%s）" % str(ok), ok)
 	_check("第⑨章已经播完（chapter=%s）" % _chapter(), _chapter() != "betegale_6_carry_dead")
+	# 用户报障 2026-12-13：显示「——完——」后无法结算退出。
+	# 现在 level_clear 必须记战役进度 + 请求回选关（真正的切场景被 level_exit_enabled 拦住）。
+	_check("通关写进了战役进度（%s）" % str(_battle.level_cleared_recorded),
+		_battle.level_cleared_recorded)
+	_check("通关后请求回选关（%s）" % _battle.last_level_exit,
+		_battle.last_level_exit == "res://scenes/ui/level_select.tscn")
 
 
 # ---------------------------------------------------------------- 工具

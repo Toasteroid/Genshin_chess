@@ -183,14 +183,13 @@ function build() {
     main_weapon: '',
     side_weapon: '',
     // 本关移动力（用户口径 SPEED 36）：只覆盖 SPEED，不碰 MOTIVE（bigmap 注释里的坑）
-    // 移动速度（2026-12-13 按「完美操作刚好救满 9 人」反算出来的）：
+    // 移动速度（2026-12-13 按「完美操作刚好救满 9 人」反算；士兵搬到身边后重算过一次）：
     //   · 一个大回合 2 AP，最多走 2×SPEED 格；
-    //   · 第④章从出生点 (45,30) 走到士兵旁 (3,2) = 42 格，吃掉 ceil(42/2S) 个大回合
-    //     （这段时间幸存者倒计时照样走）；
+    //   · 第④章只需走到身边那名士兵旁（2 格）= 1 个大回合以内，幸存者倒计时基本不吃亏；
     //   · 80 名幸存者 dying_in 8~16 大回合，离撤离区 3~80 格（中位 44）。
-    //   真实寻路 + 按期限贪心模拟：SPEED=10 → 最多 8 人；SPEED=11 → 刚好 9 人（最后一趟卡在第 16 回合）；
-    //   SPEED=36（旧值）→ 13 人，等于随便打都能满分，所以必须削。
-    level1_override: { SPEED: 11 },
+    //   真实寻路 + Moore-Hodgson 最优排程：SPEED 7 → 最多 8 人；SPEED 8 → 刚好 9 人；
+    //   SPEED 10/11 → 10 人（太松）；SPEED 36（最初的值）→ ≥13 人。
+    level1_override: { SPEED: 8 },
     rank: 'Normal',
   }];
   const survivorCells = [];
@@ -254,6 +253,28 @@ function build() {
     });
   }
 
+  // ---------------- 阿廖莎身边的一名线列军（2026-12-13 用户要求）
+  // 作用一：第④章「走到附近士兵旁按 F」不用再从湖心走到地图角上；
+  // 作用二：红格标在**他四周 4 格**上，玩家一眼看出该站哪儿。
+  // 他**不巡逻**（没有 patrol 段）也不占行动轴（进 idle_units），开战后也站在原地。
+  const escortX = alyoshaCell[0];
+  const escortY = alyoshaCell[1] + 3;
+  const escortId = nextId++;
+  idleUnits.push(escortId);
+  units.push({
+    unit_id: escortId,
+    config: 'fatui_line_infantry',
+    side: 'ENEMY',
+    cell: [escortX, escortY],
+    avatar: 'fatui_line_infantry',
+    rank: 'Normal',
+  });
+  // 红格：他上下左右 4 格
+  const MARK_CELLS = [
+    [escortX, escortY - 1], [escortX + 1, escortY],
+    [escortX, escortY + 1], [escortX - 1, escortY],
+  ].filter(([x, y]) => isInside(x, y));
+
   // ---------------- 撤离区（右下角 7×7）
   const extraction = [];
   for (let y = EXIT_Y; y < EXIT_Y + EXIT_SIZE; y++) {
@@ -296,12 +317,12 @@ function build() {
     },
     units,
     // 剧本 9 章（数据源 = betegale_story.mjs）；巡逻线列军与幸存者都列进 idle_units → 不占行动轴。
-    // markCell：第④章「按下 F」要亮的**红色格子**（第一个巡逻兵第 1 大回合站的格）。
+    // markCells：第④章「按下 F」要亮的**红色格子** = 阿廖莎身边那名士兵四周 4 格。
     script: {
       version: 1,
       retry: 'chapter',
       idle_units: idleUnits,
-      chapters: buildChapters({ markCell: ring[0] }),
+      chapters: buildChapters({ markCells: MARK_CELLS }),
     },
     waves: [],
     targets: [],

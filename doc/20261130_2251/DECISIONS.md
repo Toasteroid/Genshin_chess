@@ -2173,6 +2173,55 @@ Cambria Math 在本机的实际字形，需要真机窗口确认。
 **未验证项**：真机上「9 人是否真的够得着」还取决于玩家操作；模型是**上界**（理想排程 + 真实寻路），
 不代表手能稳定打满。
 
+## 九十五、2026-12-13 身边补一名士兵 + 红格改成四格 + 通关后无法结算退出
+
+**用户原话**：「现在在阿廖莎附近几格内也生成一个愚人众士兵吧，然后把红圈标在这个愚人众士兵周围4格上。
+另外一个bug：关卡显示'--完--'后，无法结算退出。」
+
+### ① 阿廖莎身边补一名线列军，红格标他四周 4 格
+- 生成器在 `alyoshaCell + (0,3)` = **(45,33)** 放一名 `fatui_line_infantry`：**不巡逻**（没有 patrol 段）、
+  进 `idle_units`（不占行动轴）。现在场上 **88 个单位**（80 幸存者 + 6 巡逻 + 1 拦截 + 主角）。
+- 剧本第④章改成数据驱动：`buildChapters({ markCells })`，`markCells` = 他上下左右 4 格
+  = `[(45,32),(46,33),(45,34),(44,33)]`，用同一个 `region` 原语（撤退区红框）亮出来，按 F 后收掉。
+- 交互范围本来就是 2 格（`BattleStoryHost.press_interact` 的切比雪夫 ≤2），他在出生点下 3 格 ⇒ **走过去 2 格就能按 F**。
+- 修掉一个隐患：上一版红格标的是「第一个巡逻兵站过的格」，玩家慢一点赶到时那名士兵已经走开。
+  现在标的是**不会动的**拦截士兵四周，且巡逻在开战前冻结（DECISIONS 九十四）。
+
+### ② 速度跟着重算：SPEED 11 → **8**
+- 上一版的 11 是拿「从湖心走到地图角上 42 格」当成本算出来的；现在这段路只剩 2 格（1 回合不到），
+  等于白送一个大回合 ⇒ 同样的 SPEED 能多救一个人（11 → 上限 10，不再「刚好 9」）。
+- 重新用真实寻路 + Moore-Hodgson 最优排程算：**SPEED 7 → 8 人；SPEED 8 → 9 人（刚好）；9 → 9 人**。
+  所以定 **8**，把「完美刚好救满 9 人」这条口径守住（`test_betegale_pace` 断言的就是它）。
+
+### ③ Bug：播到「——完——」后无法结算退出
+- 根因：`StoryRunner` 的 `level_clear` 只 `finished.emit()`，而 `BattleScene._on_story_finished()`
+  **只收 beacon/escort、把胜负判定交回常规**，从来没有「记通关 + 退出」这一步 —— 于是剧情播完，
+  画面停在棋盘上，没有任何按钮或跳转。
+- 修法：
+  - `StoryRunner.level_cleared` 新标志（与「剧本跑完」区分：只有 `level_clear` 才算本关通过）；
+  - `BattleScene._complete_level_and_exit()`：`CampaignProgress.unlocks_after(level_id)` 取解锁 →
+    `mark_cleared()` 写战役进度（**失败必留痕**：push_error + Reject + HUD）→ `change_scene_to_file` 回选关；
+  - 新增 `level_exit_enabled`（默认 true；测试置 false 只断言「请求去哪」）+ `last_level_exit` / `level_cleared_recorded`。
+
+### 守卫
+- `test_betegale_pace.gd` **10 项**：速度=8；身边就有士兵且走过去 ≤4 格；SPEED=7 上限 8、**SPEED=8 恰好 9**、9 仍 9；巡逻冻结/放行。
+- `test_betegale_click.gd` **45 项**（+3）：红格**恰好是那 4 格**、阿廖莎就在士兵旁、通关后 `level_cleared_recorded` 且
+  `last_level_exit == res://scenes/ui/level_select.tscn`。另把救援阶段的倒计时放宽（点击验收测链路，不测平衡）。
+  实测 **14.1s**。
+
+### 影响面
+```
+层：L0（关卡：新单位 + SPEED + 剧本红格）+ L1（StoryRunner.level_cleared）+ L2（BattleScene 通关结算退出）
+卷：vol2（指纹/digest 重算）；vol1（没有 level_clear 的战斗关，行为不变）
+写：lake_betegale.mjs、betegale_story.mjs、data/maps/betegale_lake_01.json、story_runner.gd、battle_scene.gd、两个套件、基线
+读：第④章交互/红格、通关流程、战役进度（选关解锁）
+用户路径：进第二关 → 身边就有士兵、红格圈住他四周 → 按 F → 营救 → 战后剧情 → 「——完——」→ **回选关**
+```
+
+**等价性**：全量 **207 套件 / 7,132 断言 / 0 失败 / 96.3s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**未验证项**：真机上「回选关」后的解锁卡片是否按预期点亮（`mark_cleared` 已写入，选关 UI 未在本次改动范围内复查）。
+
 
 
 

@@ -15,6 +15,8 @@ const BattleCinematicControllerClass = preload("res://scripts/ui/battle/battle_c
 const BattleStoryWiringClass = preload("res://scripts/ui/battle/battle_story_wiring.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const RejectClass = preload("res://scripts/ui/battle/reject.gd")
+const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
+const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
 const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
@@ -112,6 +114,12 @@ var objectives: Dictionary = {}
 var result_layer: BattleResultLayer = null
 ## 测试用：关掉"重玩/继续"的切场景动作（逻辑与信号照旧，只是不真的换场景）
 var result_navigation_enabled: bool = true
+## 剧本宣布通关（level_clear）后，是否真的切到选关。测试置 false，只断言"请求去哪"。
+var level_exit_enabled: bool = true
+## 通关后请求跳转的场景（测试断言用；空 = 还没通关）
+var last_level_exit: String = ""
+## 是否已经把通关写进战役进度（幂等，避免重复写档）
+var level_cleared_recorded: bool = false
 var _result_shown: bool = false
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
@@ -757,6 +765,36 @@ func _on_story_finished() -> void:
 	if story_escort != null:
 		story_escort.stop()
 	BattleStoryWiringClass.enable_victory(session, _story_flow_gate)
+	# level_clear = 本关通过：记进度 + 结算退出（用户报障 2026-12-13：播到「——完——」后卡住出不去）
+	if story_runner != null and story_runner.level_cleared:
+		_complete_level_and_exit()
+
+
+## 通关：写战役进度（解锁下一关）→ 回选关。
+## 失败必须留痕（控制台 + HUD + Reject），禁止静默；测试用 level_exit_enabled=false 拦住真正的切场景。
+func _complete_level_and_exit() -> void:
+	if level_cleared_recorded:
+		return
+	level_cleared_recorded = true
+	if level_id.is_empty():
+		push_warning("BattleScene: 通关了但没有 level_id，记不了进度")
+		Reject.warn("通关", "缺少 level_id，进度没记", "关卡必须由 level_id 进入")
+	else:
+		var unlocks: Array = CampaignProgressClass.unlocks_after(level_id)
+		var progress: CampaignProgress = CampaignProgressClass.new()
+		progress.setup()
+		progress.load_progress()
+		var result: Dictionary = progress.mark_cleared(level_id, unlocks)
+		if bool(result.get("ok", false)):
+			print("[通关] %s 已记录，解锁 %s" % [level_id, str(unlocks)])
+		else:
+			var reason: String = str(result.get("reason", ""))
+			push_error("BattleScene: 通关进度写入失败：%s" % reason)
+			Reject.warn("通关", "进度写入失败：%s" % reason, level_id)
+	last_level_exit = LEVEL_SELECT_SCENE
+	_set_hud("剧情完结：返回选关")
+	if level_exit_enabled:
+		get_tree().change_scene_to_file(LEVEL_SELECT_SCENE)
 
 
 ## 抱人关系的视图同步（唯一出口：关系所有者是 UnitState，视图只是渲染）

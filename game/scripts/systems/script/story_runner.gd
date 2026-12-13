@@ -27,6 +27,9 @@ var _waiting: Dictionary = {}
 var _wait_base: float = 0.0
 var _seconds: float = 0.0
 var _running: bool = false
+## 剧本是否宣布了「通关」（level_clear）。与 finished_once 分开：
+## chapter_done 走完最后一步也算 finished，但只有 level_clear 才代表「本关通过、可以结算退出」。
+var level_cleared: bool = false
 
 
 func setup(p_definition: ScriptDefinition, p_world: ScriptWorld) -> bool:
@@ -178,6 +181,7 @@ func _execute(step: Dictionary) -> void:
 		"level_clear":
 			_running = false
 			finished_once = true
+			level_cleared = true
 			finished.emit()
 		"wait":
 			_waiting = {"type": "time", "seconds": float(step.get("seconds", 0.0))}

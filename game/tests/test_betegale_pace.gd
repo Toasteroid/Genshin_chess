@@ -12,7 +12,7 @@ extends SceneTree
 
 const Pack = preload("res://scenes/battle/battle.tscn")
 const LEVEL: String = "res://data/maps/betegale_lake_01.json"
-const START_CELL: Vector2i = Vector2i(3, 2)
+## 第④章按 F 时站的位置：阿廖莎身边那名线列军的相邻格（2026-12-13 起他就在出生点下方 3 格）。
 const ORTHO: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var _checks: int = 0
@@ -41,28 +41,51 @@ func _test_speed_and_ceiling() -> void:
 		var override: Dictionary = unit.get("level1_override", {}) as Dictionary
 		speed = int(override.get("SPEED", 0))
 		spawn = Vector2i(int(unit["cell"][0]), int(unit["cell"][1]))
-	_check("阿廖莎的速度是 11（实际 %d）" % speed, speed == 11)
+	_check("阿廖莎的速度是 8（实际 %d）" % speed, speed == 8)
 
 	var map_data: MapData = MapData.from_json(LEVEL)
 	var grid: GridState = MapLoader.load_grid(map_data)
 	var pf: BattlePathfinder = BattlePathfinder.new()
 	pf.setup(grid)
-	var walk: int = pf.steps_between(spawn, START_CELL)
-	_check("出生点到士兵旁 %d 格（2 个大回合能走完）" % walk, walk == 42)
+	# 第④章那名士兵（不巡逻的那个）→ 站到他旁边要走几格
+	var escort: Vector2i = Vector2i(-1, -1)
+	for entry: Variant in (level.get("units", []) as Array):
+		var unit: Dictionary = entry as Dictionary
+		if str(unit.get("config", "")) != "fatui_line_infantry":
+			continue
+		if (unit as Dictionary).has("patrol"):
+			continue
+		escort = Vector2i(int(unit["cell"][0]), int(unit["cell"][1]))
+	var stand: Vector2i = Vector2i(-1, -1)
+	var walk: int = 9999
+	for adj: Vector2i in ORTHO:
+		var candidate: Vector2i = escort + adj
+		if pf.is_cell_solid(candidate):
+			continue
+		var steps: int = pf.steps_between(spawn, candidate)
+		if steps >= 0 and steps < walk:
+			walk = steps
+			stand = candidate
+	_check("阿廖莎身边就有士兵（%s），走过去 %d 格" % [str(escort), walk],
+		escort.x >= 0 and walk <= 4 and stand.x >= 0)
+	set_meta("start_cell", stand)
 	print("")
-	for candidate: int in [10, 11, 12]:
+	for candidate: int in [7, 8, 9]:
 		var walk_rounds: int = maxi(1, int(ceil(float(walk) / (2.0 * float(candidate)))))
-		var ceiling: int = _ceiling(level, pf, candidate, walk_rounds)
+		var ceiling: int = _ceiling(level, pf, stand, candidate, walk_rounds)
 		print("  SPEED %d → 路上 %d 回合，完美上限 %d 人" % [candidate, walk_rounds, ceiling])
-		if candidate == 11:
-			_check("SPEED=11 的完美上限恰好是 9 人", ceiling == 9)
-		if candidate == 10:
-			_check("SPEED=10 救不满 9（%d 人）—— 所以 11 是刚刚够" % ceiling, ceiling <= 8)
+		if candidate == 8:
+			_check("SPEED=8 的完美上限恰好是 9 人", ceiling == 9)
+		if candidate == 7:
+			_check("SPEED=7 救不满 9（%d 人）—— 所以 8 是刚刚够" % ceiling, ceiling <= 8)
+		if candidate == 9:
+			_check("SPEED=9 仍然只是 9 人（再快就开始松）" % ceiling, ceiling <= 9)
 
 
 ## 用真实寻路 + Moore-Hodgson（"最多几件按时完成"的经典最优解）算出完美上限。
 ## 第一趟从士兵旁出发（不是从撤离区），所以对每个候选「第一趟」都试一次，取最好。
-func _ceiling(level: Dictionary, pf: BattlePathfinder, speed: int, walk_rounds: int) -> int:
+func _ceiling(level: Dictionary, pf: BattlePathfinder, start_cell: Vector2i,
+		speed: int, walk_rounds: int) -> int:
 	var exits: Array[Vector2i] = []
 	for raw: Variant in (level.get("extraction", []) as Array):
 		exits.append(Vector2i(int((raw as Array)[0]), int((raw as Array)[1])))
@@ -81,7 +104,7 @@ func _ceiling(level: Dictionary, pf: BattlePathfinder, speed: int, walk_rounds: 
 			var to_exit: int = _nearest_steps(pf, exits, stand)
 			if to_exit < best_stand:
 				best_stand = to_exit
-				best_from_start = pf.steps_between(START_CELL, stand)
+				best_from_start = pf.steps_between(start_cell, stand)
 		if best_stand >= 9999:
 			continue
 		jobs.append({

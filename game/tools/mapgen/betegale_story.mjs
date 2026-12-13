@@ -20,14 +20,16 @@ const MAX = '马克西姆·科兹耶夫十世';
 const VES = '薇斯纳';
 const SOLDIER = '愚人众士兵';
 
-// 第④章的红色格子标记：格子由生成器给（第一个巡逻兵第 1 大回合站的格）。
+// 第④章的红色格子标记：格子由生成器给 ——
+// 2026-12-13 用户口径：标在**阿廖莎身边那名士兵四周的 4 格**上（不是单个格子）。
 
-export function buildChapters({ markCell = null } = {}) {
-  // 红色格子标记：用演出原语 region（撤退区域同款红框）亮一格，按 F 之后收掉。
-  const mark = markCell
-    ? [{ op: 'cine', id: 'w4_mark', steps: [{ do: 'region', cells: [markCell], on: true }] }]
+export function buildChapters({ markCells = [] } = {}) {
+  const cells = Array.isArray(markCells) ? markCells.filter(Boolean) : [];
+  // 用演出原语 region（撤退区域同款红框）圈出那几格，按 F 之后收掉。
+  const mark = cells.length > 0
+    ? [{ op: 'cine', id: 'w4_mark', steps: [{ do: 'region', cells, on: true }] }]
     : [];
-  const unmark = markCell
+  const unmark = cells.length > 0
     ? [{ op: 'cine', id: 'w4_unmark', steps: [{ do: 'region', on: false }] }]
     : [];
   return CHAPTERS_BODY(mark, unmark);
