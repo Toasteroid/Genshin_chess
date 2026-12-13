@@ -714,6 +714,12 @@ func _on_story_finished() -> void:
 	BattleStoryWiringClass.enable_victory(session, _story_flow_gate)
 
 
+## 抱人关系的视图同步（唯一出口：关系所有者是 UnitState，视图只是渲染）
+func sync_carry_views() -> void:
+	if unit_views != null and scenario != null:
+		unit_views.sync_carry(scenario)
+
+
 func _on_shot_fired(unit_id: int, slot: String) -> void:
 	if story_host != null and story_host.adapter != null:
 		story_host.adapter.note_weapon_fired(unit_id, slot)

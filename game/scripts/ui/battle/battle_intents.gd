@@ -104,6 +104,7 @@ func _build_skill_effect_handlers() -> void:
 		"splitter": {"handler": _cast_splitter_skill, "needs_target": true},
 		"flail": {"handler": _cast_flail_skill, "needs_target": true},
 		"control": {"handler": _cast_control_skill, "needs_target": true},
+		"carry": {"handler": _cast_carry_skill, "needs_target": true},
 	}
 
 
@@ -121,6 +122,12 @@ func _cast_splitter_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vect
 func _cast_flail_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
 		target: UnitState) -> void:
 	skill_caster.cast_flail(caster, target, chosen)
+
+
+## 抱起：点中倒地的幸存者就抱起来（0 AP，不结束回合）
+func _cast_carry_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_carry_target(caster, chosen, target)
 
 
 func _cast_control_skill(_caster: UnitState, _chosen: CharacterSkill, _cell: Vector2i,

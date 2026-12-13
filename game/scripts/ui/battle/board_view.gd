@@ -76,6 +76,7 @@ var _weapon_range: Array[Vector2i] = []
 ## 方向型角色技能的候选地面（地形战术：正上/下/左/右 1~2 格）
 var _skill_direction_cells: Array[Vector2i] = []
 ## 枭首候选尸体格（选技能时高亮）
+## 技能候选格（绿虚线）：枭首的敌人尸体格、抱起的倒地友方格 —— 同一份渲染。
 var _corpse_cells: Array[Vector2i] = []
 var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
@@ -183,14 +184,19 @@ func skill_direction_cells() -> Array[Vector2i]:
 	return _skill_direction_cells.duplicate()
 
 
-## 枭首候选尸体格（绿虚线）
-func set_corpse_cells(cells: Array[Vector2i]) -> void:
+## 技能候选格（绿虚线）：由表现层按当前技能算出（枭首 = 尸体格 / 抱起 = 倒地友方格）
+func set_skill_candidate_cells(cells: Array[Vector2i]) -> void:
 	_corpse_cells = cells.duplicate()
 	queue_redraw()
 
 
-func corpse_cells() -> Array[Vector2i]:
+func skill_candidate_cells() -> Array[Vector2i]:
 	return _corpse_cells.duplicate()
+
+
+## 兼容旧名（技能候选格以前只服务枭首）：新代码请用 skill_candidate_cells
+func corpse_cells() -> Array[Vector2i]:
+	return skill_candidate_cells()
 
 
 func weapon_range_cells() -> Array[Vector2i]:

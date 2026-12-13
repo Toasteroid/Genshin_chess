@@ -33,6 +33,8 @@ var pending_skill_max_targets: int = 1
 var pending_targets: Array[int] = []
 ## 枭首这类「点尸体格」的技能：SKILL_TARGET 也接受尸体格
 var pending_skill_allow_corpse: bool = false
+## 抱起这类「点倒地友方」的技能：SKILL_TARGET 接受倒地友方（不是敌人）
+var pending_skill_allow_downed: bool = false
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -55,6 +57,12 @@ static func can_heal(unit: UnitState, healer_side: int) -> bool:
 
 static func can_attack(unit: UnitState) -> bool:
 	return unit != null and unit.side != UnitState.Side.PLAYER and unit.can_be_targeted()
+
+
+## 能否被「选为抱起目标」：**同阵营** 且 **倒地**（活着的人不用救，死人不该抱）。
+## 抱起规则本体在 core/carry_action.gd，这里只回答"这个单位是不是个合法候选"。
+static func can_carry_target(unit: UnitState, carrier_side: int) -> bool:
+	return unit != null and unit.side == carrier_side and unit.is_downed() and not unit.is_carried()
 
 
 # ---------------------------------------------------------------- 状态转移
@@ -113,7 +121,7 @@ func begin_skill_direction(caster_unit_id: int, skill_id: StringName, range_tile
 ## 进入「为角色技能选目标」：只记状态；射程/合法性由 ClickRouter + 意图层判断。
 func begin_skill_target(
 	caster_unit_id: int, skill_id: StringName, range_tiles: int = -1,
-	max_targets: int = 1, allow_corpse: bool = false
+	max_targets: int = 1, allow_corpse: bool = false, allow_downed: bool = false
 ) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
@@ -122,6 +130,7 @@ func begin_skill_target(
 	pending_skill_max_targets = maxi(1, max_targets)
 	pending_targets.clear()
 	pending_skill_allow_corpse = allow_corpse
+	pending_skill_allow_downed = allow_downed
 	mode = Mode.SKILL_TARGET
 
 
@@ -145,6 +154,7 @@ func clear() -> void:
 	pending_skill_max_targets = 1
 	pending_targets.clear()
 	pending_skill_allow_corpse = false
+	pending_skill_allow_downed = false
 	weapon_slot = "main"
 
 

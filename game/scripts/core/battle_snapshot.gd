@@ -8,6 +8,10 @@ static func capture(scenario, grid, director, spawner, chapter_id: String, sessi
 	var units: Array = []
 	for unit: UnitState in scenario.units:
 		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		# 被抱着的单位没有棋盘格（玩法模式下他离开棋盘）：用「被抱起前那格」占位。
+		# 回填时按 state 里的 carried_by 跳过 placement —— 否则读档后怀里的人会凭空消失。
+		if cell.x < 0 and unit.is_carried():
+			cell = unit.carried_from_cell()
 		# 还没站上棋盘的（演出中/待入场）不进快照：读档时按 (-1,-1) 回填会报「站位非法」
 		if cell.x < 0 or cell.y < 0:
 			continue
@@ -71,6 +75,9 @@ static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hedif
 		var cell_raw: Array = entry.get("cell", []) as Array
 		var cell: Vector2i = Vector2i(int(cell_raw[0]), int(cell_raw[1]))
 		grid.remove_unit(unit_id)
+		# 被抱着的单位不占格：关系已经在 load_from_dict 里恢复，这里绝不能 place。
+		if unit.is_carried():
+			continue
 		if not grid.place_unit(unit_id, cell):
 			errors.append("快照单位 %d 站位非法 %s" % [unit_id, str(cell)])
 	# 快照之后才刷出来的单位（例如下一波）不保留；scenario.units 是强类型数组，只能原地删

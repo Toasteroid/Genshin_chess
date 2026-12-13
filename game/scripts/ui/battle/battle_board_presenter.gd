@@ -53,7 +53,7 @@ func sync_view(move_range: MoveRange) -> void:
 	board_view.set_selected(host._cell_of_unit(selection.selected_unit_id))
 	host._set_selection_marker(host._cell_of_unit(selection.selected_unit_id))
 	board_view.set_skill_direction_cells(_skill_direction_cells())
-	board_view.set_corpse_cells(_corpse_cells_for_selection())
+	board_view.set_skill_candidate_cells(_skill_candidate_cells_for_selection())
 	board_view.set_target(host._cell_of_unit(selection.target_unit_id))
 	# UI-12-B：锁着敌人时拉一条瞄准虚线；阻挡段交给几何层算。
 	# **起点**：探身射击时用「探身格」（枪是从那里打出去的），否则用实际站位。
@@ -67,6 +67,40 @@ func sync_view(move_range: MoveRange) -> void:
 		set_aim_line(origin, to_cell)
 	else:
 		set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
+
+
+## 技能候选格（绿虚线）总入口：枭首的敌人尸体格 + 抱起的倒地友方格。
+## 两者共用同一份渲染（board_view.set_skill_candidate_cells），颜色语义一致。
+func _skill_candidate_cells_for_selection() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	out.append_array(_corpse_cells_for_selection())
+	out.append_array(_carry_cells_for_selection())
+	return out
+
+
+## 抱起候选格：技能已武装且允许倒地友方时，把**正上/下/左/右**射程内的幸存者格交出去
+## （地图.md：选中抱起技能时用绿色边线高亮所有可以施放的格子）。
+func _carry_cells_for_selection() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if scenario == null or selection == null or grid == null:
+		return out
+	if selection.mode != SelectionState.Mode.SKILL_TARGET or not selection.pending_skill_allow_downed:
+		return out
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return out
+	var radius: int = maxi(1, selection.pending_skill_range)
+	for unit: UnitState in scenario.units:
+		if not SelectionState.can_carry_target(unit, UnitState.Side.PLAYER):
+			continue
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		if cell.x < 0:
+			continue
+		var distance: int = CarryAction.orth_distance(origin, cell)
+		if distance < 0 or distance > radius:
+			continue
+		out.append(cell)
+	return out
 
 
 ## 枭首候选尸体格：技能已武装且允许尸体目标时，把射程内的尸体格交给棋盘画绿虚线

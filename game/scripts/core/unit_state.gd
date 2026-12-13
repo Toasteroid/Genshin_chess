@@ -71,6 +71,10 @@ var _flying_shots: int = -1
 ## 剧本待机（引导 NPC）：在场、可被交互，但不占回合槽位（教学期间沃雅妮莎不抢回合）
 var _scripted_idle: bool = false
 var _on_overwatch: bool = false
+## 抱人关系（唯一所有者 = 本类）：抱着谁 / 被谁抱着 / 被抱起前站的那格（保底归位用）
+var _carrying_id: int = -1
+var _carried_by_id: int = -1
+var _carried_from_cell: Vector2i = Vector2i(-1, -1)
 
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
@@ -285,6 +289,40 @@ func tick_skill_cds() -> void:
 ## 剧本待机（引导 NPC）：在场但不占回合槽位。数据里由 script.idle_units 声明。
 func set_scripted_idle(idle: bool) -> void:
 	_scripted_idle = idle
+
+
+# ---------------------------------------------------------------- 抱人关系（CarryAction 唯一写入口）
+
+func set_carrying(id: int) -> void:
+	_carrying_id = id
+
+
+func carrying_id() -> int:
+	return _carrying_id
+
+
+func is_carrying() -> bool:
+	return _carrying_id >= 0
+
+
+func set_carried_by(id: int) -> void:
+	_carried_by_id = id
+
+
+func carried_by_id() -> int:
+	return _carried_by_id
+
+
+func is_carried() -> bool:
+	return _carried_by_id >= 0
+
+
+func set_carried_from_cell(cell: Vector2i) -> void:
+	_carried_from_cell = cell
+
+
+func carried_from_cell() -> Vector2i:
+	return _carried_from_cell
 
 
 func is_scripted_idle() -> bool:
@@ -886,6 +924,9 @@ func to_dict() -> Dictionary:
 		"flying": _flying,
 		"flying_shots": _flying_shots,
 		"scripted_idle": _scripted_idle,
+		"carrying": _carrying_id,
+		"carried_by": _carried_by_id,
+		"carried_from_cell": [_carried_from_cell.x, _carried_from_cell.y],
 		"left_battle": _left_battle,
 		"controlled_by": _controlled_by,
 		"controlled_ids": _controlled_ids.duplicate(),
@@ -944,6 +985,13 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_flying = bool(data.get("flying", false))
 	_flying_shots = int(data.get("flying_shots", -1))
 	_scripted_idle = bool(data.get("scripted_idle", false))
+	_carrying_id = int(data.get("carrying", -1))
+	_carried_by_id = int(data.get("carried_by", -1))
+	_carried_from_cell = Vector2i(-1, -1)
+	var carried_from_raw: Variant = data.get("carried_from_cell", null)
+	if carried_from_raw is Array and (carried_from_raw as Array).size() == 2:
+		_carried_from_cell = Vector2i(
+			int((carried_from_raw as Array)[0]), int((carried_from_raw as Array)[1]))
 	_left_battle = bool(data.get("left_battle", false))
 	_controlled_by = int(data.get("controlled_by", -1))
 	_controlled_ids.clear()

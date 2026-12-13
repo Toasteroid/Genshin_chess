@@ -69,6 +69,15 @@ static func decide(
 		var caster_cell: Vector2i = grid.get_cell_of(caster_id)
 		var occupant_skill: int = grid.get_occupant(cell)
 		var target_unit: UnitState = scenario.unit_by_id(occupant_skill) if scenario != null else null
+		# 抱起：目标不是敌人，而是**正上/下/左/右 range 格内倒地的同阵营单位**。
+		# 这一支必须在 can_attack 之前判，否则倒地友方会被当成"不可选"直接清空。
+		if selection.pending_skill_allow_downed:
+			var caster_unit: UnitState = scenario.unit_by_id(caster_id) if scenario != null else null
+			var caster_side: int = caster_unit.side if caster_unit != null else UnitState.Side.PLAYER
+			if SelectionState.can_carry_target(target_unit, caster_side) 					and _orth_reach(caster_cell, cell, selection.pending_skill_range):
+				result.pick = Pick.SKILL_TARGET
+				result.unit_id = target_unit.unit_id
+			return result
 		if target_unit == null or not SelectionState.can_attack(target_unit):
 			# 枭首：尸体格（只认敌方尸体，不认空格/我方单位）
 			if corpses != null and corpses.has(cell) and selection.pending_skill_allow_corpse:
@@ -153,6 +162,15 @@ static func pick_name(pick: int) -> String:
 
 static func reach_from(caster_cell: Vector2i, cell: Vector2i, reach: int) -> bool:
 	return reach < 0 or _chebyshev(caster_cell, cell) <= reach
+
+
+## 正交射程（抱起：「正上/下/左/右 N 格」，斜角不算）
+static func _orth_reach(caster_cell: Vector2i, cell: Vector2i, reach: int) -> bool:
+	if caster_cell.x < 0 or cell.x < 0:
+		return false
+	if caster_cell.x != cell.x and caster_cell.y != cell.y:
+		return false
+	return absi(caster_cell.x - cell.x) + absi(caster_cell.y - cell.y) <= maxi(1, reach)
 
 
 ## 切比雪夫距离（技能射程判定用）

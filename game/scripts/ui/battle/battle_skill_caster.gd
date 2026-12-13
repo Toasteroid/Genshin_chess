@@ -71,6 +71,8 @@ func cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, false)
 			hud.set_hud("选择周围 8 格（相邻格）内的敌人甩出颅具链枷，右键/Esc 取消")
 			host._sync_view()
+		"carry":
+			cast_carry(actor, skill)
 		_:
 			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
 			hud.set_hud("技能机制未实现：%s" % skill.effect)
@@ -164,6 +166,53 @@ func cast_splitter(actor: UnitState, target: UnitState, skill: CharacterSkill) -
 		actor, target, balance, session.event_sink(), null, true, session.rng,
 		skill.segments, skill.per_segment)
 	await apply_character_skill(actor, skill, action, scenario.grid.get_cell_of(target.unit_id))
+
+
+## 抱起 / 放下（唯一入口）：
+##   · 手里空着 -> 进入选目标模式（绿框高亮正交 range 格内的倒地幸存者）；
+##   · 手里抱着人 -> 再点一次就是放下（0 AP 的开关，不额外占按钮）。
+func cast_carry(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or scenario == null:
+		Reject.warn("抱起", "没有抱人者或场景", str(skill.id))
+		return
+	if actor.is_carrying():
+		var carried: UnitState = scenario.unit_by_id(actor.carrying_id())
+		if carried == null:
+			Reject.warn("抱起", "抱着的人不在场上了（u%d）" % actor.carrying_id(), str(skill.id))
+			hud.set_hud("抱着的人不在场上了")
+			return
+		var drop: CarryAction = CarryAction.new(actor, carried, grid, session.event_sink())
+		drop.picking_up = false
+		drop.radius = CarryAction.range_from_skill(skill)
+		await apply_character_skill(actor, skill, drop)
+		if host != null and host.has_method("sync_carry_views"):
+			host.sync_carry_views()
+		return
+	var radius: int = CarryAction.range_from_skill(skill)
+	selection.begin_skill_target(actor.unit_id, skill.id, radius, 1, false, true)
+	hud.set_hud("选择正上/下/左/右 %d 格内倒地的幸存者抱起（右键/Esc 取消）" % radius)
+	host._sync_view()
+
+
+## 抱起目标（点中幸存者后由意图层转进来）：校验 + 提交，拒绝时给玩家看得见的原因。
+func cast_carry_target(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null:
+		Reject.warn("抱起", "没有抱人者或目标", str(skill.id))
+		host._clear_selection()
+		return
+	var radius: int = CarryAction.range_from_skill(skill)
+	var check: Dictionary = CarryAction.can_pick_up(actor, target, grid, radius)
+	if not bool(check["ok"]):
+		# 禁止静默失败（AGENTS §11）：控制台 + HUD 双通道，测试能断言
+		Reject.warn("抱起", str(check["reason"]), "u%d -> u%d" % [actor.unit_id, target.unit_id])
+		hud.set_hud("抱不起来：%s" % str(check["reason"]))
+		host._clear_selection()
+		return
+	var action: CarryAction = CarryAction.new(actor, target, grid, session.event_sink())
+	action.radius = radius
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
+	if host != null and host.has_method("sync_carry_views"):
+		host.sync_carry_views()
 
 
 ## 提交角色技能动作 + 推进 + 冷却 + 反馈

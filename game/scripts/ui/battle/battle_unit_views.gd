@@ -172,6 +172,44 @@ func sync_gone(scenario: BattleScenario) -> void:
 			remove_gone(unit.unit_id)
 
 
+## 抱人视图同步（唯一出口）：抱人关系由 UnitState 持有，这里只负责把它画出来。
+## 幂等 —— 每帧调都安全。逻辑抱上了、画面没跟上，玩家看到的就是「隔空抬人」。
+func sync_carry(scenario: BattleScenario) -> void:
+	if scenario == null:
+		return
+	for unit: UnitState in scenario.units:
+		var carrier_view: UnitView = views.get(unit.unit_id, null)
+		if carrier_view == null or not is_instance_valid(carrier_view):
+			continue
+		var carried_id: int = unit.carrying_id()
+		var want: UnitView = null
+		if carried_id >= 0:
+			want = views.get(carried_id, null)
+			if want != null and not is_instance_valid(want):
+				want = null
+		if carrier_view.carry_target() == want:
+			continue
+		if want != null:
+			carrier_view.carry(want)
+		else:
+			var released: UnitView = carrier_view.carry_target()
+			carrier_view.release_carried()
+			# 放下后立刻归位：被抱期间视图贴在武器锚点上（不等于任何格心），不归位的话
+			# 他会一直挂在抱人者身边（与 2026-12-06「放下后回到原本的位置」同源问题）。
+			if released != null and is_instance_valid(released):
+				var released_id: int = _unit_id_of_view(released)
+				if released_id >= 0 and grid.has_unit(released_id):
+					move_view(released_id)
+
+
+## 视图 → unit_id 反查（释放后要知道归位的是谁）
+func _unit_id_of_view(view: UnitView) -> int:
+	for unit_id: int in views.keys():
+		if views[unit_id] == view:
+			return unit_id
+	return -1
+
+
 ## 尸体不该有血条（用户 2026-12-05：自杀的纵火者身上还挂着 8/8 的血条）。
 ## 由场景每帧调用：任何死法（战死 / 强杀 / 剧本处决）都收口，且幂等（真的可见才动）。
 func sync_dead_views(scenario: BattleScenario) -> void:

@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 单位逻辑格 | GridState | place_unit / remove_unit | 同一格只有一个占用；落格失败必须返回 false | test_grid_state / test_bigmap_combat_parity |
 | 小人视觉位置 | BattleUnitViews | sync_positions / move_view | 静止时 position == 格心；**被抱者除外** | test_ui_cinematic_runner |
-| 被抱关系 | UnitView（抱人者） | carry / release_carried | 被抱期间位置归抱人者；释放必须在同一原语里归位 | test_ui_cinematic_runner |
+| 被抱关系 | **UnitState**（抱人者 `carrying_id` / 被抱者 `carried_by_id`） | **CarryAction**（pick_up / put_down，唯一写入口） | 一人只抱一个、一人只被一个抱；玩法模式下被抱者离开棋盘（不挡路不可选中）；释放必须立刻归位到格心；演出（detach=false）保留逻辑格 | test_carry_action / test_ui_cinematic_runner |
 | 技能栏 / 角色技能面板 / 顶部信息栏的显示对象 | session.current_unit() | _refresh_skill_bar（唯一入口） | 永远显示当前单位，不接受陈旧 actor | test_ui_hud_layout |
 | 当前音乐 | BgmPlayer（root 常驻） | play_spec / stop | 换场景必须有人显式重置；同一首不重播 | test_bgm |
 | 开火交互（点两次才开火） | BattleTargetIntents.interact_target / on_click | 敌人(TARGET_ENEMY/CONFIRM) 与 靶子(INTERACT) **共用同一段两段式**；armed 只决定武器，不决定点几次 | test_skill_aim_toggle / test_skill_aim_target / test_story_tutorial_flow |

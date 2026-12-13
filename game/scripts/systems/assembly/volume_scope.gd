@@ -127,10 +127,18 @@ func _check_unit_chain(config_id: String) -> void:
 		violations.append(_v("V2", "单位配置读不到：%s（无法判定章节归属，拒绝开战）" % config_id))
 		return
 	var equipment: Dictionary = config.get("equipment", {}) as Dictionary
+	# 空槽在数据里是 JSON null（不是缺键）：str(null) 会变成 "null" 去查 weapons/null.json，
+	# 于是每个没配副武器的单位都会喷一条假错误。空槽 = 没有引用，直接跳过。
 	for slot: String in ["main", "side"]:
-		_check_kind("weapons", str(equipment.get(slot, "")), "单位 %s 的 %s 武器" % [config_id, slot])
+		var weapon_id: Variant = equipment.get(slot, "")
+		if weapon_id == null:
+			continue
+		_check_kind("weapons", str(weapon_id), "单位 %s 的 %s 武器" % [config_id, slot])
 	for slot: String in ["armor", "gear"]:
-		_check_kind("equipments", str(equipment.get(slot, "")), "单位 %s 的 %s 装备" % [config_id, slot])
+		var gear_id: Variant = equipment.get(slot, "")
+		if gear_id == null:
+			continue
+		_check_kind("equipments", str(gear_id), "单位 %s 的 %s 装备" % [config_id, slot])
 	_check_kind("ai", str(config.get("ai_profile", "")), "单位 %s 的 AI profile" % config_id)
 	for raw: Variant in (config.get("reactions", []) as Array):
 		_check_kind("reactions", str(raw), "单位 %s 的反应" % config_id)

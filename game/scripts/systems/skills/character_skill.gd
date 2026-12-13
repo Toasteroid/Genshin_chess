@@ -12,6 +12,8 @@ const KNOWN_EFFECTS: Array[String] = [
 	"terrain_tactic", "high_ground",
 	# 被动 effect 由 PassiveSkills 执行；仍是已实现机制，不应被校验器判未知。
 	"burning", "wings", "bloodline", "retaliate", "flying_on_spawn", "control_immune", "winter_wind",
+	# 抱起（第二关救援）：关系与判定在 core/carry_action.gd，是公用机制，不是地图专属。
+	"carry",
 ]
 
 var id: StringName = &""

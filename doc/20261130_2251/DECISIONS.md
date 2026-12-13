@@ -1668,3 +1668,49 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 3. 改 `fairy_village_01.json` 里任意一句 `say` 的台词 → `check_volumes` 的「剧本控制流 digest」红，
    并给出动作条数/阶段数变化；改回去 → PASS。
 
+## 八十三、2026-12-07 抱起下沉为公用战斗动作（第二关 B0）
+
+**用户口径（原话）**：「把抱起抽象成模块，会导致 vol1 中帕拉萨提抱起阿廖莎的演出变更，您需要额外验收这部分演出动画。」
+**地图.md 口径**：「抱起的代码复用第一章内帕拉萨提抱起阿廖莎的代码，并抽象封装成一个模块。」
+
+**旧行为（问题）**：抱起只存在于演出层 —— `CinematicRunner._do_carry` 直接调 `UnitView.carry()`，
+关系（`_carry_target` / `_carried_by`）留在**视图**上，逻辑层完全不知道谁抱着谁。后果：
+① 无法做成玩家可用的技能（0 AP 救人是第二关的核心玩法）；
+② 存档带不走抱人关系；
+③ 想在第二关用抱起，只能复制一份「演出抱人」到玩法里 → 第二份真相（§14.3 红旗）。
+
+**新行为**：
+- 新增 `scripts/core/carry_action.gd`（`CarryAction extends BattleAction`）：抱起 / 放下的**唯一**写入口，
+  规则与判定（正交 4 格 / 只认倒地 / 放下落到相邻空格）都在这里；关系写进 `UnitState`（唯一所有者）。
+- 两种模式：`detach = true` 玩法（被抱者**离开棋盘**，不挡路不可选中）；`detach = false` 演出（保留逻辑格）。
+- 视图只有一条出口：`BattleUnitViews.sync_carry(scenario)`（幂等，按所有者状态渲染；放下立刻归位格心）。
+- 演出**合流**：`CinematicRunner._do_carry` 改为构造 `CarryAction`（`require_downed = false` / `check_range = false`），
+  不再自己改视图 —— 第一章 w3_carry 的走位、锚点、横躺、放下归位全部保持原样。
+- 技能接线：`CharacterSkill.KNOWN_EFFECTS += carry`；`battle_intents` 注册表加一行 `carry`；
+  `SelectionState.pending_skill_allow_downed` + `ClickRouter` 倒地友方分支（绿框高亮复用「技能候选格」渲染）；
+  `BattleSnapshot` 被抱者用「被抱起前那格」占位、回填时跳过 placement（否则读档丢人）。
+
+**先红后绿的证据**：`test_carry_action.gd` 23 项（斜角拒绝 / 超 4 格拒绝 / 活人拒绝 / 0 AP 不扣且不结束回合 /
+绿框高亮 / 点幸存者转 SKILL_TARGET / 抱起来后离开棋盘 / 视图同步 / 存档带得走 / 放下归位格心）。
+旧代码没有 `CarryAction`、没有 `carried_by_id`、`ClickRouter` 的 SKILL_TARGET 只认敌人 → 整段红。
+
+**顺带修掉的一条假错误**：`VolumeScope._check_unit_chain` 把 JSON 空槽 `"main": null` 读成字符串
+`null` 去查 `data/weapons/null.json`，于是每个没配副武器的单位都喷一条 `ConfigLoader` 错误；
+现在空槽直接跳过（vol2 的无武装阿廖莎与幸存者都会走这条路）。
+
+**影响面**
+```
+层：L2（core/carry_action 新增 + ui/battle 接线）+ L3（不放宽任何战斗公式，只新增一种动作）
+卷：vol1 内容/资产/基线均不变；vol1 真实入口（含 w3_carry 演出）由 test_ui_cinematic_runner 41 项守卫
+写：unit_state.gd（抱人关系 + 序列化）、battle_unit_views.gd（sync_carry）、cinematic_runner.gd（合流）、
+    battle_skill_caster.gd / battle_intents.gd（技能接线）、selection_state.gd / click_router.gd（倒地友方目标）、
+    board_view.gd / battle_board_presenter.gd（技能候选格渲染）、battle_snapshot.gd（被抱者占位）、
+    battle_scene.gd（sync_carry_views 出口）、volume_scope.gd（空槽跳过）
+读：技能栏（抱起按钮来自单位/关卡技能数据）、开火瞄准与选中链、存档回填
+用户路径：阿廖莎抱起倒地的幸存者（0 AP）→ 走到撤离区；vol1：第三波帕拉萨提抱起阿廖莎的演出
+```
+
+**等价性**：全量 **199 套件 / 6,936 断言 / 0 失败 / 92.1s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`test_ui_cinematic_runner` 41 项（抱人/放下/锚点/横躺/sync 不拖走被抱者/口袋格放宽）全绿。
+
+

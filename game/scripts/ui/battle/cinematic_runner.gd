@@ -158,22 +158,61 @@ func _do_carry(step: Dictionary) -> bool:
 	var carrier_id: int = _resolve_unit(step.get("carrier", -1))
 	var carried_id: int = _resolve_unit(step.get("carried", -1))
 	var on: bool = bool(step.get("on", true))
-	var carrier: UnitView = _view_of(carrier_id)
-	var carried: UnitView = _view_of(carried_id)
-	if carrier == null or carried == null:
+	var carrier_view: UnitView = _view_of(carrier_id)
+	var carried_view: UnitView = _view_of(carried_id)
+	if carrier_view == null or carried_view == null:
 		return _bad("carry", "找不到单位视图：u%d / u%d" % [carrier_id, carried_id])
-	if on:
-		carrier.carry(carried)
-	else:
-		carrier.release_carried()
+	if _scenario == null:
+		return _bad("carry", "没有战斗场景")
+	var carrier: UnitState = _scenario.unit_by_id(carrier_id)
+	var carried: UnitState = _scenario.unit_by_id(carried_id)
+	if carrier == null or carried == null:
+		return _bad("carry", "找不到单位：u%d / u%d" % [carrier_id, carried_id])
+	# **合流**（AGENTS §14.3）：抱人关系只有 CarryAction 一个写入口，演出不再自己改视图。
+	# detach = false：被抱者保留自己的逻辑格（第一章的走位序列靠 place 原语自己挪格子），
+	# 视图由 BattleUnitViews.sync_carry 统一渲染。
+	var action: CarryAction = CarryAction.new(carrier, carried, _grid, [], false)
+	action.picking_up = on
+	# 演出不受玩法的两条限制：走位已经把两人安排在一起，被抱的也不是倒地者。
+	# 规则本体仍然是同一份（can_pick_up），只是验的范围不同 —— 不存在第二套抱人逻辑。
+	action.radius = 99
+	action.require_downed = false
+	action.check_range = false
+	action.step()
+	if not action.rejected_reason.is_empty():
+		return _bad("carry", action.rejected_reason)
+	await _sync_carry_views()
+	if not on:
 		# 放下后必须**立刻归位**到他真实的格子：被抱期间视图贴在武器锚点上（不等于任何格心），
 		# 释放后如果没人同步，他会一直留在原地 —— 抱人者继续走开，看上去就是
 		# 「阿廖莎回到了原本的位置、不在帕拉萨提旁边」（用户 2026-12-06 报障）。
 		if _sync_views.is_valid():
 			await _sync_views.call()
-		elif _grid != null and _grid.has_unit(carried_id) and carried != null:
-			carried.snap_to(BoardInteraction.cell_center(_grid.get_cell_of(carried_id)))
+		elif _grid != null and _grid.has_unit(carried_id):
+			carried_view.snap_to(BoardInteraction.cell_center(_grid.get_cell_of(carried_id)))
 	return true
+
+
+## 抱人视图同步：优先走场景出口（BattleScene.sync_carry_views → BattleUnitViews.sync_carry）；
+## 没有场景包装时按所有者状态直接渲染 —— 仍然只有这一份出口，不存在第二套抱人写法。
+func _sync_carry_views() -> void:
+	if _scene != null and _scene.has_method("sync_carry_views"):
+		_scene.sync_carry_views()
+		return
+	if _scenario == null:
+		return
+	for unit: UnitState in _scenario.units:
+		var carrier_view: UnitView = _view_of(unit.unit_id)
+		if carrier_view == null:
+			continue
+		var want_id: int = unit.carrying_id()
+		var want: UnitView = _view_of(want_id) if want_id >= 0 else null
+		if carrier_view.carry_target() == want:
+			continue
+		if want != null:
+			carrier_view.carry(want)
+		else:
+			carrier_view.release_carried()
 
 
 ## 单位标识可以是 digit（unit_id）或配置 id（"prasatige"）：后者更稳，
