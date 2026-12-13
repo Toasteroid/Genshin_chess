@@ -725,6 +725,7 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 					hud.refresh_top_bar(unit, "main"),
 			"camera_input": Callable(self, "_on_story_camera_input"),
 			"finished": Callable(self, "_on_story_finished"),
+			"chapter": Callable(self, "_on_story_chapter"),
 		}, Callable(self, "_story_battle_start"), start_chapter, unit_views, camera_controller)
 	story_port = built["port"] as StoryActionPort
 	story_host = built["host"] as BattleStoryHost
@@ -788,6 +789,34 @@ func _on_story_finished() -> void:
 	# level_clear = 本关通过：记进度 + 结算退出（用户报障 2026-12-13：播到「——完——」后卡住出不去）
 	if story_runner != null and story_runner.level_cleared:
 		_complete_level_and_exit()
+
+
+## 章节开始：非「战斗章节」一律把 BGM 切回剧情曲。
+## 战斗章节自己由 battle_start 切（_story_battle_start 里那句）；这里只负责「打完 / 跳过之后切回来」，
+## 否则用开发者模式的「跳过章节」直接跳到战后剧情时，fight 会一直放到结局（用户 2026-12-13 报障）。
+func _on_story_chapter(chapter_id: String) -> void:
+	if chapter_id.is_empty():
+		return
+	if _chapter_starts_battle(chapter_id):
+		return
+	_play_level_bgm("story")
+
+
+## 这一章里有没有 battle_start（= 战斗章节）。章节数据来自剧本定义，不写死章节 id。
+func _chapter_starts_battle(chapter_id: String) -> bool:
+	if story_host == null or story_host.runner == null or story_host.runner.definition == null:
+		return false
+	for chapter: Variant in (story_host.runner.definition.chapters as Array):
+		if not (chapter is Dictionary):
+			continue
+		var data: Dictionary = chapter as Dictionary
+		if str(data.get("id", "")) != chapter_id:
+			continue
+		for step: Variant in (data.get("steps", []) as Array):
+			if step is Dictionary and str((step as Dictionary).get("op", "")) == "battle_start":
+				return true
+		return false
+	return false
 
 
 ## 通关：写战役进度（解锁下一关）→ 回选关。

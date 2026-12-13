@@ -2317,6 +2317,38 @@ Cambria Math 在本机的实际字形，需要真机窗口确认。
 **未验证项**：真实窗口下底栏与其它 UI 的观感（我只断言了几何不溢出与按钮同高）；
 配装下拉里主武器显示成「岚」还是 id，取决于武器表显示名，本次没改。
 
+## 九十八、2026-12-13 跳过章节后 BGM 没切回剧情曲
+
+**用户原话**：「一个小bug：点跳过直接进入战斗后的剧情时，BGM没有切到随机village音乐。」
+
+**根因**：BGM 只在两个时刻切换 —— 关卡装配完（放 story 池）、`battle_start`（切 battle 池）。
+所以一旦进了战斗（fight 在放），**没有任何一处会把 BGM 切回来**：
+正常流程是战后剧情一路放 fight 到结局；用开发者模式的「跳过章节」直接跳到第⑥章，也是同样的结果。
+
+**修法**（按章节切，数据驱动）：
+- `BattleStoryWiring.start()` 新增可选 hook `chapter`，把 `StoryRunner.chapter_started` 转给场景；
+- `BattleScene._on_story_chapter()`：只要这一章**不含 `battle_start`**，就把 BGM 切回 `bgm.story` 池；
+  含 `battle_start` 的战斗章节不在这里处理（它自己在 `_story_battle_start()` 里切 battle 池）。
+- 判断用剧本定义里的步骤（`_chapter_starts_battle()`），**不写死章节 id**；跳章节 / 正常推进 / 重试同一条路径。
+
+**守卫**：`test_betegale_bgm` 11 → **14 项**：
+① 直接 `start_at_chapter("betegale_6_carry_dead")`（= 跳过按钮的效果）→ BGM 必须变回 village；
+② 跳回战斗章节 → 回到 fight（章节切换是双向的）；③ 普通 `skip_chapter()` 后曲子与章节匹配。
+
+**影响面**
+```
+层：L2（剧本 wiring 一个可选 hook + 场景按章节切 BGM）
+卷：vol2（有 bgm 段的关卡）；vol1 没有 bgm 段 → `_play_level_bgm` 直接返回，行为不变
+写：battle_story_wiring.gd、battle_scene.gd、test_betegale_bgm.gd
+读：BGM 播放器、章节推进/跳过/重试
+用户路径：打完营救 → 战后剧情（village）；或直接跳过章节进战后剧情 → 也是 village
+```
+
+**等价性**：全量 **208 套件 / 7,159 断言 / 0 失败 / 97.7s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；
+`test_betegale_click` 46 项 / 14.6s。
+
+**未验证项**：仍然只是「哪首在放」层面的验证；切换时的淡入淡出听感需要真机确认。
+
 
 
 

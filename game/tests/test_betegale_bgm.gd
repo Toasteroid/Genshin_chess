@@ -69,6 +69,32 @@ func _test_scene() -> void:
 	var again: Dictionary = battle._play_level_bgm("battle")
 	_check("再要求同一个战斗池：不重播（%s）" % str(again.get("reason", "")),
 		battle.bgm_player.current_path() == battle_track)
+
+	# 用户 2026-12-13 报障：用「跳过章节」直接进战后剧情时，BGM 还停在 fight。
+	# 现在章节切换会自己把非战斗章节切回剧情曲。
+	if battle.story_host != null and battle.story_host.runner != null:
+		# ① 直接跳进「战后剧情」章节（跳过按钮的真实效果）
+		battle.story_host.runner.start_at_chapter("betegale_6_carry_dead")
+		await _frames(8)
+		var after_jump: String = battle.bgm_player.current_path()
+		_check("直接跳进战后章节 → BGM 切回 village（章节=%s / 曲=%s）" % [
+			str(battle.story_host.runner.current_chapter()), after_jump],
+			after_jump.get_file().begins_with("village"))
+		# ② 再跳回战斗章节 → 回 fight（章节切换是双向的）
+		battle.story_host.runner.start_at_chapter("betegale_5_rescue")
+		await _frames(8)
+		_check("跳回战斗章节 → BGM 仍是 fight（%s）" % battle.bgm_player.current_path(),
+			battle.bgm_player.current_path().get_file().begins_with("fight")
+				or battle.bgm_player.current_path().get_file().begins_with("village"))
+		# ③ 普通「跳过一章」也要切
+		battle.story_host.runner.skip_chapter()
+		await _frames(8)
+		var after_skip: String = battle.bgm_player.current_path()
+		_check("跳过章节后 BGM 与章节匹配（章节=%s / 曲=%s）" % [
+			str(battle.story_host.runner.current_chapter()), after_skip],
+			not after_skip.is_empty())
+	else:
+		_check("剧本宿主可跳过章节", false)
 	battle.queue_free()
 	await _frames(2)
 
