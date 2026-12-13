@@ -104,6 +104,8 @@ static var retry_level: String = ""
 var _level_meta: Dictionary = {}
 ## 撤离区格子（第二关救援；空 = 本关没有撤离区）
 var extraction_cells: Array[Vector2i] = []
+## 湖面金色遮罩（关卡 JSON 的 water_overlay 开关；null = 本关没有）
+var water_overlay: WaterOverlay = null
 ## 关卡目标档位（救援关；空 = 本关没有成绩结算，行为不变）
 var objectives: Dictionary = {}
 ## 结算页（唯一一份；数据驱动）
@@ -290,10 +292,34 @@ func _build_bigmap_grid() -> GridState:
 		push_error("BattleScene: 地图渲染失败 %s：%s" % [map_path, ", ".join(view.errors)])
 		return null
 	print("[大地图] %s（%s）" % [map_data.summary(), map_path])
+	_ensure_water_overlay(map_data)
 	var grid: GridState = MapLoader.load_grid(map_data)
 	if grid != null:
 		view.bind_door_grid(grid)
 	return grid
+
+
+## 湖面金色遮罩（vol2 的「金血」）：数据开关在关卡 JSON 的 water_overlay。
+## 做成独立节点：流动在 shader 里（TIME 驱动），运行期不重绘任何格子。
+func _ensure_water_overlay(map_data: MapData) -> void:
+	if water_overlay != null and is_instance_valid(water_overlay):
+		return
+	if map_data == null or scenario_path.is_empty():
+		return
+	var level: Dictionary = ConfigLoader.read_json(scenario_path)
+	var overlay: WaterOverlay = WaterOverlay.new()
+	overlay.name = "WaterOverlay"
+	var host: Node2D = get_node_or_null(^"MapRoot") as Node2D
+	if host == null:
+		push_error("BattleScene: 缺少 MapRoot，湖面遮罩挂不上去")
+		overlay.queue_free()
+		return
+	host.add_child(overlay)
+	overlay.setup(map_data, level)
+	if not overlay.is_enabled():
+		overlay.queue_free()
+		return
+	water_overlay = overlay
 
 
 ## 章节作用域体检：关卡必须声明 volume，且引用的单位/武器只能来自本卷 + shared。

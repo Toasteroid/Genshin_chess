@@ -1956,6 +1956,41 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 **等价性**：`test_betegale_click` **42 项 / 0 失败 / 65.2s**；全量 **203 套件 / 7,056 断言 / 0 失败 / 97s**、
 `ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；`check_volumes -Scope content -Vol vol2` 基线重算后一致。
 
+## 九十、2026-12-13 湖面金色流动遮罩（用户点名）
+
+**用户原话**：「请您实现湖面的金色流动遮罩，做完后提交一个回滚点。」
+**地图.md 口径**：「湖泊的水域部分，被一层浓度随机且具有动态流动效果的金色遮罩覆盖。」
+
+**做法**（表现层，不碰规则）：
+- 新 shader `game/shaders/gold_water_flow.gdshader`：屏幕空间两层错相波 + 细纹，`TIME` 驱动流动，
+  `density` 控整体不透明度、`flow_speed` 控流速、`pattern_scale` 控纹路尺度 —— 浓度不是一块死金色。
+- 新节点 `scripts/ui/battle/water_overlay.gd`（`WaterOverlay`）：setup 时把水体格按**行内连续段**合并成矩形
+  （2370 格 → **51 段**），`_draw` 只画这 51 个矩形，流动全在 GPU。**运行期 CPU 一次都不重绘**。
+- 数据开关：关卡 JSON 的 `water_overlay: {enabled, density, flow_speed}`（vol1 没有这段 → 不画）；
+  生成器把开关写进 vol2 关卡；`BattleScene._ensure_water_overlay()` 在铺完大地图后挂到 `MapRoot`，z_index=2（小人层 7 之下）。
+
+**踩到的坑**：GDScript 里 `Dictionary == false` 是**运行期错误**（Invalid operands），不是返回 false ——
+它让 `setup` 静默中断（enabled 一直 false）。改成先判 `cfg is Dictionary` 再读字段。
+这行错误只出现在 stderr，一开始被 `Start-Process` 的重定向吞掉，改用 `*>&1 | Out-File` 才看见。
+
+**守卫**：新套件 `test_gold_water_overlay.gd` **14 项**：矩形段覆盖格数 == 水体格数（2370/2370）、单行段、
+真实场景挂上了遮罩、shader 参数来自关卡数据（0.55 / 0.08）、shader 里有 `TIME`、z_index < 小人层、
+vol1 没有这个开关。
+
+**影响面**
+```
+层：L2（表现层新增一个节点 + 一次接线）
+卷：vol2（关卡新增 water_overlay 段 → 指纹重算；剧本/战斗 digest 未变）；vol1 未动
+写：gold_water_flow.gdshader（新）、water_overlay.gd（新）、battle_scene.gd（_ensure_water_overlay）、
+    lake_betegale.mjs（写开关）、data/maps/betegale_lake_01.json（重新生成）、test_gold_water_overlay.gd（新）
+读：MapRoot 渲染顺序、关卡数据
+用户路径：进第二关 → 湖面有金色、在流动、浓淡不均
+```
+
+**未验证项**：headless 下只能验「shader 编译通过 + 参数正确 + 段数正确」，**看不见画面**；
+遮罩的实际观感（金色浓度、流速、是否盖住小人/被小人盖住）需要真机窗口确认。
+
+
 `ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
 

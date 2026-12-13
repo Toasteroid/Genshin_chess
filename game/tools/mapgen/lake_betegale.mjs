@@ -213,6 +213,9 @@ function build() {
     required_units: ['alyosha'],
     auto_units: ['alyosha'],
     extraction,
+    // 湖面金色流动遮罩（地图.md）：表现层读这个开关，浓度/流速也在数据里
+    water_overlay: { enabled: true, density: 0.55, flow_speed: 0.08 },
+
     objectives: {
       kind: 'rescue',
       required: 3,
