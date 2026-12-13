@@ -394,6 +394,13 @@ func _start_new_round() -> void:
 		BattleEvent.Kind.ROUND_END, -1, -1, float(turn_manager.round_number())
 	))
 	turn_manager.begin_round()
+	# 第二关救援的「每大回合」内容计时：幸存者倒计时 + 装饰性巡逻。
+	# 只放在这里（唯一的新回合入口）：读档走 make_session 的 begin_round，不会白扣一回合。
+	var died: Array[int] = SurvivorTimer.tick(units)
+	if not died.is_empty():
+		_sync_corpses()
+	if patrol != null:
+		patrol.advance()
 	_events.append(BattleEvent.make(
 		BattleEvent.Kind.ROUND_START, -1, -1, float(turn_manager.round_number())
 	))
@@ -403,6 +410,10 @@ func _start_new_round() -> void:
 ## 是否允许「敌人全灭 = 胜利」。剧本关（教学/演出关）由剧本决定何时通关，设为 false；
 ## 失败判定不受影响（我方全灭仍然判负）。
 var victory_enabled: bool = true
+## 装饰性巡逻驱动（第二关线列军）：由场景创建，按大回合推进。
+var patrol: PatrolDriver = null
+## 已被救走（撤离）的幸存者数量（结算页读它）
+var extracted_count: int = 0
 
 
 func set_victory_enabled(enabled: bool) -> void:

@@ -75,6 +75,9 @@ var _on_overwatch: bool = false
 var _carrying_id: int = -1
 var _carried_by_id: int = -1
 var _carried_from_cell: Vector2i = Vector2i(-1, -1)
+## 幸存者死亡倒计时（剩余大回合数；-1 = 不是幸存者）。数据来自关卡 units 条目的 dying_in，
+## 按**大回合**递减（幸存者不排行动轴，用不了"自己的回合"那套）。
+var _survivor_turns_left: int = -1
 
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
@@ -323,6 +326,31 @@ func set_carried_from_cell(cell: Vector2i) -> void:
 
 func carried_from_cell() -> Vector2i:
 	return _carried_from_cell
+
+
+# ---------------------------------------------------------------- 幸存者计时（第二关救援）
+
+func set_survivor_turns_left(turns: int) -> void:
+	_survivor_turns_left = turns
+
+
+func survivor_turns_left() -> int:
+	return _survivor_turns_left
+
+
+func is_survivor() -> bool:
+	return _survivor_turns_left >= 0
+
+
+## 一个大回合过去：递减倒计时。返回 true = 这一回合死了（留尸体）。
+func tick_survivor() -> bool:
+	if _survivor_turns_left < 0 or is_gone():
+		return false
+	_survivor_turns_left = maxi(0, _survivor_turns_left - 1)
+	if _survivor_turns_left > 0:
+		return false
+	force_death()
+	return true
 
 
 func is_scripted_idle() -> bool:
@@ -927,6 +955,7 @@ func to_dict() -> Dictionary:
 		"carrying": _carrying_id,
 		"carried_by": _carried_by_id,
 		"carried_from_cell": [_carried_from_cell.x, _carried_from_cell.y],
+		"survivor_turns_left": _survivor_turns_left,
 		"left_battle": _left_battle,
 		"controlled_by": _controlled_by,
 		"controlled_ids": _controlled_ids.duplicate(),
@@ -985,6 +1014,7 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_flying = bool(data.get("flying", false))
 	_flying_shots = int(data.get("flying_shots", -1))
 	_scripted_idle = bool(data.get("scripted_idle", false))
+	_survivor_turns_left = int(data.get("survivor_turns_left", -1))
 	_carrying_id = int(data.get("carrying", -1))
 	_carried_by_id = int(data.get("carried_by", -1))
 	_carried_from_cell = Vector2i(-1, -1)

@@ -53,6 +53,10 @@ var _character_skills: Dictionary = {}
 ## 关卡级单位限制（config_id -> {actions: [...], skills: {only/except/extra}}）。
 ## 内容只声明数据，执行必须在公用装配层（AGENTS §12：地图不写规则）。
 var _restrictions: Dictionary = {}
+## 装饰性巡逻路线（unit_id -> {path: Array[Vector2i], stride, index}），数据来自关卡 units 条目的 patrol。
+var _patrols: Dictionary = {}
+## 撤离区格子（第二关救援；空 = 本关没有撤离区）
+var _extraction: Array[Vector2i] = []
 var _ai_profile_ids: Dictionary = {}
 var _ai_style_ids: Dictionary = {}
 var _ai_weights: Dictionary = {}
@@ -135,6 +139,39 @@ func avatar_of(unit_id: int) -> String:
 func lookup() -> Callable:
 	return func(unit_id: int) -> UnitState:
 		return unit_by_id(unit_id)
+
+
+## 装饰性巡逻：该单位的路线（空 = 不巡逻）。
+func patrol_plan_of(unit_id: int) -> Dictionary:
+	var plan: Variant = _patrols.get(unit_id, {})
+	return plan as Dictionary if plan is Dictionary else {}
+
+
+func set_patrol_index(unit_id: int, index: int) -> void:
+	if not _patrols.has(unit_id):
+		return
+	var plan: Dictionary = _patrols[unit_id] as Dictionary
+	plan["index"] = index
+	_patrols[unit_id] = plan
+
+
+## 撤离区格子（第二关救援）：场景据此常驻高亮并把幸存者自动撤走。
+func extraction_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for cell: Vector2i in _extraction:
+		out.append(cell)
+	return out
+
+
+func _read_patrol_path(block: Dictionary) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var raw: Variant = block.get("path", [])
+	if not (raw is Array):
+		return out
+	for entry: Variant in (raw as Array):
+		if entry is Array and (entry as Array).size() == 2:
+			out.append(Vector2i(int((entry as Array)[0]), int((entry as Array)[1])))
+	return out
 
 
 ## 关卡级单位限制：禁用的动作 id（如 main_fire / rescue）—— 意图层点到时必须给出可见拒绝。
@@ -296,6 +333,9 @@ func make_session() -> BattleSession:
 	var session: BattleSession = BattleSession.new()
 	session.setup(grid, units, _balance, DeterministicRng.new(_seed))
 	session.begin()
+	# 装饰性巡逻驱动：跟 session 一起建（不依赖场景），有路线才真的会走。
+	session.patrol = PatrolDriver.new()
+	session.patrol.setup(grid, self)
 	# T-103：反应模块的来源 = 角色配置 + 武器定义（A-04），条件闸门用同一个随机流（R-34）
 	_reactions = ReactionRegistry.new().setup(grid, _balance, session.rng, lookup(), session.event_sink())
 	if not _reactions.load_all():
@@ -429,6 +469,10 @@ func _build(data: Dictionary) -> void:
 	elif restrictions_raw != null:
 		errors.append("restrictions 必须是对象（config_id -> 限制）")
 
+	# 撤离区（第二关救援）：格子数据在关卡 JSON 里，场景只负责高亮。
+	_extraction = ExtractionZone.cells_from_level(data)
+	_patrols.clear()
+
 	grid = GridState.new()
 	var size_read: Dictionary = ScenarioReaderClass.read_grid_size(data)
 	if not str(size_read["error"]).is_empty():
@@ -513,6 +557,18 @@ func _apply_units(entries: Array) -> void:
 		_unit_configs[unit_id] = config
 		unit.setup(unit_id, side, config)
 		PassiveSkills.apply(unit, config)
+		# 第二关救援：dying_in = 幸存者死亡倒计时（大回合，生成地图时 roll 好落盘）；
+		# patrol = 装饰性巡逻路线（线列军不占回合、不开火，只按路线走）。
+		var dying_in: Variant = entry.get("dying_in", null)
+		if dying_in != null and int(dying_in) > 0:
+			unit.set_survivor_turns_left(int(dying_in))
+		var patrol_raw: Variant = entry.get("patrol", null)
+		if patrol_raw is Dictionary:
+			_patrols[unit_id] = {
+				"path": _read_patrol_path(patrol_raw),
+				"stride": maxi(1, int((patrol_raw as Dictionary).get("stride", 4))),
+				"index": maxi(0, int((patrol_raw as Dictionary).get("start", 0))),
+			}
 
 		# JSON 里的 null 不能直接 str() —— 会变成字符串 "<null>"，制造一个不存在的武器 id。
 		var equipment: Dictionary = config.get("equipment", {}) as Dictionary

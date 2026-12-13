@@ -168,8 +168,16 @@ func sync_gone(scenario: BattleScenario) -> void:
 	if scenario == null:
 		return
 	for unit: UnitState in scenario.units:
-		if unit.is_retreating() and grid.has_unit(unit.unit_id):
+		if not unit.is_retreating():
+			continue
+		if grid.has_unit(unit.unit_id):
 			remove_gone(unit.unit_id)
+			continue
+		# 被抱着撤离的单位没有棋盘格：视图也要收掉，否则会挂在抱人者身上一直飘着。
+		var view: UnitView = views.get(unit.unit_id, null)
+		if view != null and is_instance_valid(view):
+			view.queue_free()
+			views.erase(unit.unit_id)
 
 
 ## 抱人视图同步（唯一出口）：抱人关系由 UnitState 持有，这里只负责把它画出来。

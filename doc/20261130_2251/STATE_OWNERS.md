@@ -8,6 +8,9 @@
 |---|---|---|---|---|
 | 单位逻辑格 | GridState | place_unit / remove_unit | 同一格只有一个占用；落格失败必须返回 false | test_grid_state / test_bigmap_combat_parity |
 | 小人视觉位置 | BattleUnitViews | sync_positions / move_view | 静止时 position == 格心；**被抱者除外** | test_ui_cinematic_runner |
+| 幸存者死亡计时 | `UnitState._survivor_turns_left`（数据 = 关卡 `dying_in`） | `SurvivorTimer.tick`（唯一调用点：`BattleSession._start_new_round`） | 每大回合 -1；被抱 / 已离场不递减；归零即死并留尸 | test_survivor_timer |
+| 撤离区 | 关卡 JSON `extraction`（`ExtractionZone.cells_from_level`） | `ExtractionZone.try_extract`（场景 `_on_moved` 调用） | 只有「抱着人 + 站在撤离格」才撤；撤走必须清抱人关系并 +1 计数 | test_survivor_timer |
+| 装饰性巡逻 | `BattleScenario._patrols`（关卡 units 条目的 `patrol`） | `PatrolDriver.advance`（每大回合） | 只走自己的路线；挡路即停并留痕；不占行动轴、不开火 | test_survivor_timer |
 | 关卡级单位限制 | 关卡 JSON 的 `restrictions`（`LevelContract` 校验） | 装配期 `BattleScenario._apply_skill_restrictions` / `is_action_forbidden` | 内容只声明「禁用哪些动作 / 只给哪些技能」，执行在公用装配层；点到被禁动作必须 HUD + Reject 双通道留痕 | test_level_restrictions |
 | 被抱关系 | **UnitState**（抱人者 `carrying_id` / 被抱者 `carried_by_id`） | **CarryAction**（pick_up / put_down，唯一写入口） | 一人只抱一个、一人只被一个抱；玩法模式下被抱者离开棋盘（不挡路不可选中）；释放必须立刻归位到格心；演出（detach=false）保留逻辑格 | test_carry_action / test_ui_cinematic_runner |
 | 技能栏 / 角色技能面板 / 顶部信息栏的显示对象 | session.current_unit() | _refresh_skill_bar（唯一入口） | 永远显示当前单位，不接受陈旧 actor | test_ui_hud_layout |

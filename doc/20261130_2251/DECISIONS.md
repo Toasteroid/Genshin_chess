@@ -1756,5 +1756,44 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 
 **等价性**：全量 **200 套件 / 6,952 断言 / 0 失败 / 91.2s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 
+## 八十五、2026-12-07 救援关的三份内容计时（第二关 B2）
+
+**地图.md 口径**：「80 名幸存者…死亡回合计时从 8 回合到 16 回合不等」；「右下角常驻亮起 7×7 的撤离区域，
+玩家操控的阿廖莎抱着幸存者抵达撤离区域时，幸存者自动撤走」；「6 名…愚人众线列军…只起到装饰作用，不会干扰阿廖莎的行动」。
+
+**旧行为（问题）**：三种「每大回合」的内容都没有承接者 ——
+① 倒地计时 `DownedTimer` 是「自己的回合」，幸存者不排行动轴，永远轮不到；
+② 撤离区只有剧本用的 `region` 演出原语（临时开/收），没有「常驻 + 到达即撤 + 计数」；
+③ 装饰性巡逻没有概念：敌人要么走 AI（会开火），要么 `scripted_idle`（完全不动）。
+
+**新行为**：
+- `UnitState._survivor_turns_left`（数据 = 关卡 units 条目的 `dying_in`，生成地图时 roll 好落盘）：
+  每**大回合** -1；`is_carried()` 时不递减（用户口径：抱起来就不再倒数）；归零即死并留尸。
+- `SurvivorTimer`：`tick / remaining / all_resolved / rescued` 四个纯查询，唯一 tick 点在
+  `BattleSession._start_new_round`（读档走 `make_session` 的 `begin_round`，不会白扣一回合）。
+- `ExtractionZone`：`cells_from_level` 读关卡 `extraction`；`try_extract` 是唯一撤离判定
+  （抱着人 + 站在撤离格才撤），场景 `_on_moved` 调用并把 `session.extracted_count` +1。
+- `PatrolDriver`：路线来自关卡 units 条目的 `patrol`（path/stride/start），在 `make_session` 里建、
+  每大回合推进；挡路即停并 `push_warning`。线列军是 `scripted_idle` + 巡逻数据 —— **不是第二套 AI**。
+- 视图侧：`BattleUnitViews.sync_gone` 现在也收掉「被抱着撤离、没有棋盘格」的视图（原来会飘在抱人者身上）。
+
+**先红后绿**：`test_survivor_timer.gd` 24 项（大回合递减 / 被抱冻结 / 归零即死 / all_resolved /
+撤离区逻辑 / 真实场景撤离计数 + 视图移除 / 巡逻沿路线前进）。旧代码没有这些字段与模块 → 全红。
+
+**影响面**
+```
+层：L2（core 三个新模块 + session/scenario 接线 + ui/battle 视图收口）
+卷：vol1 关卡没有 dying_in / patrol / extraction → 三个驱动都是空转，行为等价
+写：unit_state.gd（计时字段 + tick）、survivor_timer.gd（新）、extraction_zone.gd（新）、patrol_driver.gd（新）、
+    battle_scenario.gd（dying_in / patrol / extraction 解析 + make_session 建驱动）、
+    battle_session.gd（_start_new_round tick + extracted_count）、battle_unit_views.gd（sync_gone 收视图）、
+    battle_scene.gd（撤离区常驻高亮 + _on_moved 撤离判定）、test_survivor_timer.gd（新）
+读：HUD（撤离计数文案）、尸体场（幸存者死亡）、剧本 region_entered（不改语义）
+用户路径：第二关抱人 → 走到撤离区 → 幸存者消失 + 「救出 N 名」；幸存者按回合陆续倒下
+```
+
+**等价性**：全量 **201 套件 / 6,976 断言 / 0 失败 / 92.2s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+
 
 

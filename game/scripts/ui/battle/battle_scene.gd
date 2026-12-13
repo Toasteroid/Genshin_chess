@@ -102,6 +102,8 @@ static var retry_level: String = ""
 ## 胜利只清一次存档快照
 
 var _level_meta: Dictionary = {}
+## 撤离区格子（第二关救援；空 = 本关没有撤离区）
+var extraction_cells: Array[Vector2i] = []
 ## 选人界面带来的本方四件套（config -> loadout）；场景装配后覆盖关卡默认
 var _pending_party: Array = []
 ## 选中格 → 四角覆盖层。表现层调用；不改变选中状态本身。
@@ -450,6 +452,8 @@ func _ready() -> void:
 			# 快照可能来自稍旧的版本/半截状态：回填失败要能看到，但不该把游戏卡在报错断点上
 			push_warning("BattleScene: 重试快照回填失败：%s" % message)
 	session = scenario.make_session()
+	# 第二关救援：撤离区常驻高亮（巡逻驱动在 make_session 里建好了）。
+	_show_extraction_region()
 	# 读档继续：make_session 会 begin_round（重刷 AP/重建行动轴），
 	# 必须在它之后把「存档时打到哪」写回去，否则读档回来所有人 AP 满格
 	if not retry_data.is_empty():
@@ -728,6 +732,36 @@ func _on_shot_fired(unit_id: int, slot: String) -> void:
 func _on_moved(unit_id: int, ap_cost: int) -> void:
 	if story_host != null and story_host.adapter != null:
 		story_host.adapter.note_move(unit_id, ap_cost)
+	_try_extract_survivor(unit_id)
+
+
+## 撤离区常驻高亮（第二关救援）：格子来自关卡 JSON 的 extraction，剧本可以另外再开/收。
+func _show_extraction_region() -> void:
+	if scenario == null:
+		return
+	var cells: Array[Vector2i] = scenario.extraction_cells()
+	if cells.is_empty():
+		return
+	extraction_cells = cells
+	show_exit_region(cells, true)
+
+
+## 抱着幸存者走进撤离区：幸存者自动撤走（唯一判定在 core/extraction_zone.gd）。
+func _try_extract_survivor(unit_id: int) -> void:
+	if session == null or scenario == null or extraction_cells.is_empty() or grid == null:
+		return
+	var carrier: UnitState = scenario.unit_by_id(unit_id)
+	if carrier == null:
+		return
+	var rescued: int = ExtractionZone.try_extract(
+		carrier, session.units, extraction_cells, grid.get_cell_of(unit_id))
+	if rescued < 0:
+		return
+	session.extracted_count += 1
+	_set_hud("救出 %d 名幸存者" % session.extracted_count)
+	if unit_views != null:
+		unit_views.sync_carry(scenario)
+		unit_views.sync_gone(scenario)
 
 
 func _on_reloaded(unit_id: int) -> void:
