@@ -78,6 +78,11 @@ func _advance_impl() -> void:
 			host._refresh_info_panel()
 			await host._sync_unit_positions()
 			host._refresh_top_bar(session.current_unit())
+			# 死亡/撤离发生在 session.advance() 内部，而上面的同步是在推进**之前**做的；
+			# 这里必须再同步一次，否则刚死掉的单位还留在屏幕上（头顶倒计时数字残留 = 2026-12-13 真机报障）
+			host._sync_gone_units()
+			host._sync_view()
+			await host._sync_unit_positions()
 			# 结束表现**按关卡类型分派**（唯一入口）：营救型出结算页（成绩/评价/继续/重玩），
 			# 其它类型才弹胜负横幅。以前这里无条件弹横幅，营救关满档后卡在「胜利」横幅上出不去。
 			if host._present_clear_result():

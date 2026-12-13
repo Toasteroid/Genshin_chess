@@ -2659,3 +2659,27 @@ HUD 文案、任务栏进度、结算页现在读同一个数。
 
 **复盘（违反了哪条）**：§14.4「真实入口断言」—— 我把「结束判定」改了，却只断言了判定函数，
 没断言**玩家看到的那条路径**（Presenter → 结算页）。判定绿了，屏幕还是死的。
+
+### 一〇三.d 两个真机回归：带数字的尸体 + 最后一章 SKIP 不记通关
+
+**① 死亡单位仍显示「倒地」形态与头顶倒计时**
+根因：`BattleUnitViews.sync_gone()` 只处理 `is_retreating()`，**死亡单位不收敛视图**；
+而 `force_death()` 会把 `_is_downed` 置 false，视图形状停在最后一帧 —— 玩家看到的就是
+「站着、0 血、头顶挂着倒计时」的尸体，旁边再叠一个 CorpseView 的红叉。
+修法：`sync_gone()` 同时处理 `is_dead()`（尸体归 CorpseView：暗色身躯 + 红叉，单位视图收掉）；
+`BattlePresenter` 在 `BATTLE_OVER` 分支里补一次 `_sync_gone_units()` + `_sync_view()` + 位置同步
+（死亡发生在 `session.advance()` 内部，而循环里的同步是在推进**之前**做的）。
+
+**② 最后一章按 SKIP 不结束/不记通关，跳回战斗结束画面**
+根因：`StorySkipPlanner` 把 `level_clear` 归为 **DROP**。跳过最后一章时 `level_clear` 被丢弃 →
+`StoryRunner.level_cleared` 永远不置位 → `_on_story_finished` 不调 `_complete_level_and_exit()` →
+关卡不记通关、也不回选关，画面停在已结束的战斗场景上。
+修法：`level_clear` 改 **REPLAY**（它是进度副作用，和 `scene_change` 同类，不是表现）。
+
+**守卫**（`test_level_clear_rule` 38 → **43 项**）：
+- 已解决（死亡/撤离）的幸存者**不得残留视图**、**不得有倒计时文本**；还活着的倒地者仍应有倒计时；
+- `StorySkipPlanner.policy_of("level_clear") == REPLAY`，且 `plan()` 对含 `level_clear` 的章节会补跑它。
+
+**等价性**：全量 **212 套件 / 7,230 断言 / 0 失败 / 97.9s**，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**未验证项**：真机观感（尸体形态、死亡瞬间视图消失的时机）需要复验；headless 只断言了「没有残留视图 / 没有数字」。

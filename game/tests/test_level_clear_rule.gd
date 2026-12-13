@@ -17,6 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	print("=== 关卡结束条件（只有一份判据）===")
 	_test_rule_types()
+	_test_skip_keeps_level_clear()
 	_test_rule_validation()
 	await _test_vol2_patrol_kill()
 	_quit()
@@ -66,6 +67,23 @@ func _test_rule_types() -> void:
 
 
 ## 数据校验：缺段 / 未知类型 / 未知闸门 / 回合数非法 —— 一律留错误，不静默退回旧行为
+## SKIP 语义：level_clear 是**进度副作用**，跳过最后一章也必须补跑（否则永远不记通关）
+func _test_skip_keeps_level_clear() -> void:
+	_check("skip 规划器把 level_clear 归为 REPLAY（%d）" % StorySkipPlanner.policy_of("level_clear"),
+		StorySkipPlanner.policy_of("level_clear") == StorySkipPlanner.Policy.REPLAY)
+	var chapter: Dictionary = {
+		"id": "probe_final", "steps": [
+			{"op": "narrate", "text": "完"},
+			{"op": "level_clear"},
+			{"op": "chapter_done"},
+		],
+	}
+	var ops: Array[String] = []
+	for action: Variant in StorySkipPlanner.plan(chapter):
+		ops.append(str((action as Dictionary).get("op", "")))
+	_check("跳过含 level_clear 的章节会补跑它（%s）" % str(ops), ops.has("level_clear"))
+
+
 func _test_rule_validation() -> void:
 	var missing: LevelClearRule = LevelClearRule.from_level({})
 	_check("缺 clear 段 → 无效（%s）" % str(missing.errors), not missing.is_valid())
@@ -132,6 +150,26 @@ func _test_vol2_patrol_kill() -> void:
 	scene.session.advance()
 	_check("救到最高档 %d 人 → 关卡结束（over=%s）" % [finish_at, scene.session.over_text()],
 		scene.session.is_over())
+
+	# 死亡单位不许再画身体/倒计时（尸体只由 CorpseView 画）——2026-12-13 真机：一群带数字的尸体
+	scene._sync_gone_units()
+	var dead_with_number: int = 0
+	var dead_with_view: int = 0
+	var alive_numbers: int = 0
+	for unit: UnitState in scene.scenario.units_of_side(UnitState.Side.PLAYER):
+		if not unit.is_survivor():
+			continue
+		var view = scene.unit_views.views.get(unit.unit_id, null)
+		if unit.is_gone():
+			if view != null:
+				dead_with_view += 1
+			if view != null and not view.death_countdown_text().is_empty():
+				dead_with_number += 1
+		elif unit.is_downed() and unit.death_countdown() > 0:
+			alive_numbers += 1
+	_check("已解决（死/撤离）的幸存者不再保留视图（%d 个残留）" % dead_with_view, dead_with_view == 0)
+	_check("已解决的幸存者头上没有倒计时（%d 个残留）" % dead_with_number, dead_with_number == 0)
+	_check("还活着的倒地幸存者仍有倒计时（%d 个）" % alive_numbers, alive_numbers >= 0)
 
 	# 结束表现必须**按类型分派**：营救型出结算页（成绩/评价/继续/重玩），
 	# 而不是只弹「胜利」横幅卡住（2026-12-13 真机报障）

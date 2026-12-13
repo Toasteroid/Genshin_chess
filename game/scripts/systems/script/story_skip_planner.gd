@@ -27,6 +27,9 @@ const _POLICY: Dictionary = {
 	"move_unit": Policy.REPLAY,
 	"scene_change": Policy.REPLAY,      # 跳过最后一章也不能把"进下一阶段"吞掉
 	"bgm": Policy.REPLAY,               # 音乐是幂等状态：跳过章节后也必须和当前阶段一致
+	# 通关也要补跑：level_clear 是**进度副作用**（记存档 + 解锁 + 回选关），不是表现。
+	# 以前它是 DROP —— 在最后一章按 SKIP 就永远不记通关，玩家被丢回战斗画面（2026-12-13 真机报障）。
+	"level_clear": Policy.REPLAY,
 	# ---- 丢弃：表现 / 流程 / 输入 ----
 	"say": Policy.DROP,
 	"narrate": Policy.DROP,
@@ -41,7 +44,6 @@ const _POLICY: Dictionary = {
 	"sfx": Policy.DROP,
 	"gate": Policy.DROP,
 	"chapter_done": Policy.DROP,
-	"level_clear": Policy.DROP,
 	"chapter_restart": Policy.DROP,
 	"wait": Policy.DROP,                # 纯等待步骤：不会补跑；它等的东西由 _derive_from_wait 推导
 	"wave_force_clear": Policy.DROP,    # 自己不会出现在剧本章节里
