@@ -97,6 +97,11 @@ func retry_chapter() -> void:
 ## 具体补跑哪些动作由 StorySkipPlanner 决定（按 op 分类表 + wait 推导），
 ## 这里只负责「把规划出来的动作按顺序发出去」，然后算本章完成。
 ## 这样新增章节/新 op 不需要改 runner，只要在规划器里登记分类。
+## 剧本是否已经播到结局（只读查询：验收脚本/测试要判断"点完了没有"）。
+## 起点是 false：剧本没开始也不算播完。
+var finished_once: bool = false
+
+
 func skip_chapter() -> void:
 	if not _running:
 		return
@@ -115,6 +120,7 @@ func skip_chapter() -> void:
 func _enter_chapter(index: int) -> void:
 	if definition == null or index < 0 or index >= definition.chapters.size():
 		_running = false
+		finished_once = true
 		finished.emit()
 		return
 	_chapter = index
@@ -145,6 +151,7 @@ func _advance() -> void:
 			return
 		if _chapter < 0 or _chapter >= definition.chapters.size():
 			_running = false
+			finished_once = true
 			finished.emit()
 			return
 		var steps: Array = (definition.chapters[_chapter] as Dictionary).get("steps", [])
@@ -170,6 +177,7 @@ func _execute(step: Dictionary) -> void:
 			_complete_chapter()
 		"level_clear":
 			_running = false
+			finished_once = true
 			finished.emit()
 		"wait":
 			_waiting = {"type": "time", "seconds": float(step.get("seconds", 0.0))}

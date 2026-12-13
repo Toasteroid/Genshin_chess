@@ -1881,6 +1881,40 @@ Godot 里同一个脚本被不同文件 preload 时，测试看到的是"写进�
 `check_volumes -Scope content -Vol vol2` PASS（manifest/campaign/指纹/digest/手测清单全齐，
 剧本 9 章 124 条动作/等待可走完）。
 
+## 八十八、2026-12-07 第二关实机像素点击验收（B7）
+
+**用户口径**：「需要和 vol1 一样写好实机点击验收脚本（也就是完整的模拟玩一遍所有游戏）」「最后…实机模拟点击验收脚本通过」。
+
+**做法**：`game/tests/test_betegale_click.gd` —— 走 `FullFlowClickDriver` 的**真实像素点击/按键**，
+从关卡加载一直玩到剧本结局，全程不直接调意图层：
+1. 章节①②③：点台词推进到「走到附近的愚人众士兵旁，按下 F」目标出现；
+2. 章节④：点阿廖莎格子选中 → 点目标格走到巡逻线列军旁（(3,2)）→ 真实按 F → 点台词；
+3. 章节⑤：点「抱起」技能 → 点幸存者格抱起 → 分两段点地图走进右下角撤离区（一次移动上限 2×SPEED=72 格）；
+   三趟全部走真实点击，撤离计数 0→1→2→3，任务栏显示「已救出 3 / ✓通关 3 ｜ ·优秀 6 ｜ ·完美 9」；
+4. 幸存者陆续倒下 → 全部解决 → over=rescue → 结算页（成绩「救出 3 名幸存者（通关需 3 名）」/ 评价「通关」）；
+5. 真实点击结算页「继续」→ 章节⑥⑦⑧⑨ 点到 level_clear（story_runner.finished_once=true）。
+
+**配套改动**：`StoryRunner.finished_once`（脚本要判断「点完了没有」，原来只有信号没有状态）；
+`run_all_tests.ps1` 的 heavy budget 加 `test_betegale_click.gd = 150`（实测 60.9s —— 真实点击 3 趟营救 + 9 章台词）。
+
+**先红后绿**：写脚本过程中先撞到三个真问题，逐个修完才有绿：
+① `auto_advance=false` 时场景不会自己给第一个我方回合 → 验收脚本显式走 `_advance_until_player_turn()`（生产由 auto_advance 承担）；
+② 抱起只认**正交** 4 格，站位必须是正上/下/左/右（斜角被拒）→ 站位改用 `_free_orth_next_to`；
+③ 一次移动最多 2×SPEED=72 格，跨 82 格的撤离必须**分段**走 → `_walk_to_exit()` 按段点击并在段间结束回合。
+
+**影响面**
+```
+层：L3（验收脚本；不改任何战斗规则）
+卷：vol2 验收；vol1 未动
+写：test_betegale_click.gd（新）、story_runner.gd（finished_once 只读状态）、run_all_tests.ps1（套件预算）
+读：full_flow_click_driver（复用 vol1 同一套点击驱动，不另写一套）
+用户路径：选关 -> 9 章 -> 抱人营救 -> 结算 -> 继续 -> 结局（全程真实点击）
+```
+
+**结果**：`test_betegale_click` **38 项 / 0 失败 / 60.9s**；全量 **203 套件 / 7,052 断言 / 0 失败 / 91.6s**、
+`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+
 
 
 
