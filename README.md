@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**213 套件 / 7,329 断言 / 0 失败 / 约 97 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
+当前基线：**213 套件 / 7,347 断言 / 0 失败 / 约 100 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
 
 ## 目录结构
 

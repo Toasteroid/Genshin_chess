@@ -8,7 +8,8 @@ extends SceneTree
 ## 运行：godot --headless --path game -s res://tests/test_save_service.gd
 
 ## 8 路并行跑全量时，固定目录会被别的套件踩到（真机踩过：读到的不是自己写的档）
-const TEST_DIR: String = "user://saves_test_%d" % OS.get_process_id()
+## 必须 var：GDScript 的 const 只认编译期常量，OS.get_process_id() 是运行期调用 → 整脚本解析失败。
+var TEST_DIR: String = "user://saves_test_%d" % OS.get_process_id()
 
 var _checks: int = 0
 var _failures: int = 0

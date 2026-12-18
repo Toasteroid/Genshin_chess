@@ -62,12 +62,20 @@ foreach ($t in $tests) {
     $suites += 1
     $outFile = Join-Path $runDir ('suite_' + $t + '.log')
     $out = if (Test-Path $outFile) { [System.IO.File]::ReadAllText($outFile) } else { '' }
-    # 不依赖中文源码编码：取最后一行「数字 ... 数字」汇总，再解析两项
-    $line = ($out -split "`n" | Where-Object { $_ -match '\d+\s+\D+\s+\d+' } | Select-Object -Last 1)
-    $summary = [regex]::Match([string]$line, '(\d+)\s+\D+\s+(\d+)')
+    $errFile = $outFile + '.err'
+    $errText = if (Test-Path $errFile) { [System.IO.File]::ReadAllText($errFile) } else { '' }
+    # summary line: last 'digits ... digits' line. Cast to [string] so a missing line never throws:
+    # (2026-12-14) [regex]::Match(null,...) threw, $summary kept the PREVIOUS suite's Success=true,
+    # so a parse-broken suite was counted green. Reset $summary each loop (false-green guard).
+    $line = [string](($out -split "`n" | Where-Object { $_ -match '\d+\s+\D+\s+\d+' } | Select-Object -Last 1))
+    $summary = $null
+    $summary = [regex]::Match($line, '(\d+)\s+\D+\s+(\d+)')
     if ($summary.Success) { $total += [int]$summary.Groups[1].Value }
-    $bad = ($out -split "`n" | Where-Object { $_ -match '\[FAIL\]|Parse Error|SCRIPT ERROR' })
-    if ($bad) { $fails += ($t + ': ' + ($bad -join ' | ')) }
+    $bad = @($out -split "`n" | Where-Object { $_ -match '\[FAIL\]|Parse Error|SCRIPT ERROR' })
+    # stderr (.err) is where Godot prints load failures: catch Parse Error / Failed to load script there
+    $loadBad = @($errText -split "`n" | Where-Object { $_ -match 'Parse Error|Failed to load script' })
+    if ($loadBad.Count -gt 0) { $bad = @($bad) + @($loadBad) }
+    if ($bad.Count -gt 0) { $fails += ($t + ': ' + ($bad -join ' | ')) }
     # False-green guard (2026-12-13, hit for real): a suite whose script fails to parse still
     # exits 0 and prints '0 checks, 0 failures' -- so a suite must have run at least one assertion.
     # ASCII only here on purpose: this file is UTF-8+BOM and CJK text must never enter this block.

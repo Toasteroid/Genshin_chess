@@ -421,3 +421,11 @@
 - **`level_clear` 只在 `StoryRunner._execute` 内部处理**，通过 `action_requested` emit 出去没人接；
   `skip_chapter()` 必须自己置位 `level_cleared`。
 - **不许 `git add -A`**：用户工作区常有他自己的改动（删图/未跟踪资产），只按白名单 add。
+- **假绿再现（2026-12-14，用户报 editor 报错才发现）**：`test_save_service.gd` 的 `const TEST_DIR = "…%d" % OS.get_process_id()`
+  是运行期表达式 → 整脚本解析失败；Godot 把 Parse Error 打到 **stderr**（runner 只读 stdout 的 `.log`），
+  stdout 只剩 engine 横幅 → 没有汇总行 → `[regex]::Match($null, …)` 抛异常 → `$summary` **保留了上一个套件的
+  `Success=true`** → 这个套件被计成绿。修法两条：① `const` 改 `var`（常量只认编译期值）；
+  ② runner 每轮 `$summary = $null` 重置 + 汇总行 `[string]` 强转 + **同时读 `.err`** 抓 `Parse Error|Failed to load script`。
+  先红后绿：造 `test_zzz_broken_tmp.gd`（同样的 const 错）→ 修复前 FAILSUITES=0，修复后 `SUITES=1 FAILSUITES=2 NOT GREEN`（已删临时文件）。
+- **编辑器报 core 里的 Identifier not found：先怀疑编辑器缓存**。删掉子类 `var skill_id` 改继承后，headless 测试全绿但 editor 报
+  `ignite_action.gd:39 Identifier not found: skill_id` —— 编辑器缓存了旧的 `BattleAction`。跑一次 `--import`（或重启编辑器 / 重新扫描）即可。

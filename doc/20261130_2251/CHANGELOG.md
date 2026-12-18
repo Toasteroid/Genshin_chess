@@ -16,7 +16,13 @@
 - **技能飘字**：任何单位使用技能（我方点击 / 敌方 AI，同一入口 `BattleSession.submit`）都会飘蓝字「技能：【技能名】」——
   新增 `BattleEvent.Kind.SKILL_USED`、`BattleAction.skill_id`（基类持有）、组件 `skill_use`（第 9 个组件）、
   `FloatTextLayer.recent_texts()` 账本；被动与内置动作（结束回合/待机/开门/蹲伏/监视）不飘。
-- 全量：**213 套件 / 7,329 断言 / 0 失败 / ~97s**。
+- **修两处报错（用户 editor 报）**：① `test_save_service.gd` 的 `const TEST_DIR = … % OS.get_process_id()` 运行期表达式 →
+  只认编译期常量，改 `var`；② `run_all_tests.ps1` 的假绿：汇总行缺失时 `[regex]::Match($null,…)` 抛异常、`$summary` 沿用上一个套件的
+  `Success=true` → 解析失败的套件被算绿；现在每轮重置 `$summary` + `[string]` 强转 + 读 `.err` 抓 `Parse Error|Failed to load script`。
+  先红后绿：造临时坏套件 → 修前 FAILSUITES=0，修后 `FAILSUITES=2 NOT GREEN`。
+- `ignite_action.gd:39 Identifier not found: skill_id` 是**编辑器缓存**（子类 `var skill_id` 改成继承 `BattleAction` 后旧缓存未刷新）：
+  `--import` 一次（或重启编辑器）即可；headless 全绿。
+- 全量：**213 套件 / 7,347 断言 / 0 失败 / ~100s**（`test_save_service` 19 项首次真正被统计进来）。
 ## 2026-12-13（第二关 BGM / 关卡结束条件 / 救援计数 / 解锁唯一判据 / 工程纪律）
 
 - **换 BGM 收敛到一套数据面**。vol1 走剧本 `bgm` 动作、vol2 走关卡 JSON 的 `bgm` 段，两套各自都对，
