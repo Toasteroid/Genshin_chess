@@ -19,6 +19,8 @@ const SAME_POINT_EPS: float = 0.5
 
 ## 已消费的真实事件种类（环形；测试断言「事件没被丢弃」用）
 var handled_kinds: Array[int] = []
+## 最近真正显示过的文案（环形，最多 32 条）——测试断言「玩家看到过什么」时不受 0.9s 寿命影响
+var _recent: Array[String] = []
 var _texts: Array[Dictionary] = []
 
 
@@ -61,6 +63,9 @@ func _spawn(component: FloatTextComponent, world_pos: Vector2) -> bool:
 			stacked += 1
 	var offset: Vector2 = component.spawn_offset
 	offset.y -= STAGGER_Y * float(stacked)
+	_recent.append(component.text)
+	if _recent.size() > 32:
+		_recent.pop_front()
 	_texts.append({
 		"id": component.id,
 		"text": component.text,
@@ -175,6 +180,19 @@ func overwatch_remaining() -> float:
 		if entry["id"] == &"overwatch":
 			return maxf(0.0, float(entry["lifetime"]) - float(entry["age"]))
 	return 0.0
+
+
+## 最近显示过的文案（按时间先后；不受寿命影响）。
+func recent_texts() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for text: String in _recent:
+		out.append(text)
+	return out
+
+
+## 清掉「最近显示过」的账本（测试用；不动在屏文字）。
+func clear_recent() -> void:
+	_recent.clear()
 
 
 ## 测试 / 切场用：清掉全部在屏文字（不是失败，不打日志）。

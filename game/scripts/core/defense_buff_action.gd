@@ -8,7 +8,6 @@ var targets: Array[UnitState] = []
 var definition: HediffDefinition
 var cost: ApEconomy.Cost
 var events: Array = []
-var skill_id: StringName = &""
 var cooldown: int = 0
 var rejected_reason: String = ""
 

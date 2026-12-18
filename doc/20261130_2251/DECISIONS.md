@@ -2751,3 +2751,44 @@ OVERWATCH 常量；`BattleFx` 只留准星与弹道。`BattleHud` 建 `float_tex
 （0.1 + 全量新增 1 套件、+82 断言。）
 
 **未验证项**：真机观感（同点错开档位、OVERWATCH 字号 11 的位置与旧实现「血条上方一格」的细微差异）需人工看一眼。
+
+### 一〇五 技能飘字：任何单位用技能都飘蓝字「技能：【技能名】」
+
+**需求**（用户原话）：「任何单位（我方/敌方/盟军/第三方NPC）使用技能时，都会飘蓝字：技能：XXX【技能名】」。
+
+**判定口径**（两个边界由我按数据落定，先记在这里以免以后再争）：
+- **被动技能不飘**（冬之凯风 / 加冕 / 起飞 / 血脉相连 / 以牙还牙 / 双翼复仇者 / 意志如钢）——它们是状态触发，不是「使用」；
+- **内置动作不飘**（结束回合 / 待机 / 开门 / 蹲伏 / 监视）——它们没有 `skill_id`，监视已有自己的 OVERWATCH 文字，避免两行叠字；
+- 只飘**数据里 kind=active 的角色技能 + 装备授予的技能**（精确瞄准 / 抱起 / 地形战术 / 居高临下 / 防御强化 / 纵火狂 /
+  颅具链枷 / 枭首 / 分裂人 / 伴尔共沦 / 与海为敌 / 绷带急救），不按阵营/单位分叉 —— 事件在**提交点**统一发。
+- 文案按用户写法带方括号：`技能：【技能名】`。
+
+**唯一触发者**：`BattleSession.submit(action)` —— 玩家点击（`PlayerActionSource.push_action → submit_next → session.submit`）
+与 AI 决策（`AiDriver → session.submit`）走**同一个入口**，不新增第二处触发。
+判据是 `action.skill_id`：
+- 基类 `BattleAction` 新增 `var skill_id: StringName = &""`（4 个子类原本各声明一份，已删，改继承）；
+- 玩家侧来源标记：`BattleSkillCaster.apply_character_skill` 里 `action.skill_id = skill.id`（玩家技能提交的唯一汇总点）；
+- AI 侧来源标记：`ai_skill_actions.submit_aim/submit_defense/submit_burn` 与 `ai_driver` 的 HealAction 已传 skill_id（原本就有）；
+- `session.submit` 在看到非空 `skill_id` 时发一条 **`BattleEvent.Kind.SKILL_USED`**（新增枚举，附在末尾），
+  `unit_id = 当前行动者`，`text = skill_id`（事件只带 id，人话由表现层翻）。
+
+**表现层**：
+- `FloatTextComponents` 新增组件 `skill_use`（蓝字 `Color(0.42, 0.78, 1.0)`，寿命/上飘沿用飘字层默认）；
+  `for_event(SKILL_USED, _, text)` → `技能：【%s】`；空名不出字；
+- `BattlePresenter.play_events` 处理 `SKILL_USED`：`_skill_display_name()` 把 id 翻成名字 ——
+  ① `scenario.character_skills_of(unit_id)` 的 `CharacterSkill.display_name`；② 装备授予技能 `unit.skill_grants()[id].label`
+  （如 `bandage_aid` → 「使用绷带」）；③ 都没有就退回 id；再交给 `hud.float_text.on_event(...)`。
+- `FloatTextLayer` 新增**最近显示账本** `recent_texts()`（环形 32 条，不受 0.9s 寿命影响）—— 真实入口断言用它，
+  避免「assert 时机晚于寿命导致假红/假绿」。
+
+**守卫**：
+- `test_float_text_layer` 79 → **92 项**：组件 9 个（id 与 TEXT_IDS 一一对应）、`SKILL_USED` 文案 `技能：【绷带】`、
+  颜色是蓝字（b > r）、空名不出字、账本记录、接线守卫（presenter 4 个 `float_text.on_event(`、含 `_skill_display_name` /
+  `SKILL_USED`）、核心守卫（`BattleSession.submit` 发 `SKILL_USED`、`BattleAction` 有 `skill_id`、玩家/AI 两侧都打标记）；
+- `test_ui_battle_bandage`（真实入口）：施放绷带 → `recent_texts()` 里出现 `技能：【使用绷带】`（+1 项）；
+- `test_ui_battle_fx` +1 项（账本）；全量 **213 套件 / 7,329 断言 / 0 失败 / 96.5s**。
+
+**影响面**：写 = `BattleSession.submit` / `BattleSkillCaster.apply_character_skill` / `AiSkillActions` / `BattlePresenter`；
+读 = `FloatTextComponents` / `FloatTextLayer` / 2 个套件；用户路径 = 点技能按钮（或 AI 放技能）→ 小人头上蓝字。
+
+**未验证项**：真机观感（蓝字位置/字号、与伤害数字同点时的错开档位）需人工看一眼。

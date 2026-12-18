@@ -9,6 +9,7 @@ extends RefCounted
 ## 全部组件 id（守卫测试枚举；新增组件必须同时进这里）
 const TEXT_IDS: Array[StringName] = [
 	&"damage", &"heal", &"armor_break", &"shield_break", &"downed", &"died", &"miss", &"overwatch",
+	&"skill_use",
 ]
 
 const DAMAGE_COLOR: Color = Color(1.0, 0.42, 0.35, 1.0)
@@ -18,6 +19,8 @@ const DOWNED_COLOR: Color = Color(0.72, 0.68, 0.66, 1.0)
 const DIED_COLOR: Color = Color(0.75, 0.25, 0.25, 1.0)
 const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
 const HEAL_COLOR: Color = Color(0.45, 0.9, 0.5, 1.0)
+## 技能施放：蓝字「技能：【技能名】」（任何单位用技能都飘）
+const SKILL_COLOR: Color = Color(0.42, 0.78, 1.0, 1.0)
 
 const OVERWATCH_TEXT: String = "OVERWATCH"
 const OVERWATCH_COLOR: Color = Color(0.45, 0.82, 1.0, 1.0)
@@ -55,6 +58,10 @@ static func for_event(kind: int, amount: float, text: String) -> FloatTextCompon
 			return downed()
 		BattleEvent.Kind.UNIT_DIED:
 			return died()
+		BattleEvent.Kind.SKILL_USED:
+			if text.is_empty():
+				return null
+			return skill_use(text)
 	return null
 
 
@@ -86,6 +93,11 @@ static func miss() -> FloatTextComponent:
 	return FloatTextComponent.make(&"miss", "MISS", MISS_COLOR)
 
 
+## 任何单位使用技能：蓝字「技能：【技能名】」（名字由表现层解析后传进来）。
+static func skill_use(display_name: String) -> FloatTextComponent:
+	return FloatTextComponent.make(&"skill_use", "技能：【%s】" % display_name, SKILL_COLOR)
+
+
 static func overwatch(seconds: float = OVERWATCH_SECONDS) -> FloatTextComponent:
 	var component: FloatTextComponent = FloatTextComponent.make(&"overwatch", OVERWATCH_TEXT, OVERWATCH_COLOR)
 	component.outline_color = OVERWATCH_OUTLINE
@@ -96,7 +108,7 @@ static func overwatch(seconds: float = OVERWATCH_SECONDS) -> FloatTextComponent:
 	return component
 
 
-## 每种组件一个样本（守卫测试：8 个 id 都能造出来、文案非空、id 与 TEXT_IDS 一一对应）。
+## 每种组件一个样本（守卫测试：9 个 id 都能造出来、文案非空、id 与 TEXT_IDS 一一对应）。
 static func samples() -> Array[FloatTextComponent]:
 	var out: Array[FloatTextComponent] = []
 	out.append(damage(1.0))
@@ -107,4 +119,5 @@ static func samples() -> Array[FloatTextComponent]:
 	out.append(died())
 	out.append(miss())
 	out.append(overwatch())
+	out.append(skill_use("绷带"))
 	return out

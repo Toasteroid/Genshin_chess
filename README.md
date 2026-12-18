@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**213 套件 / 7,314 断言 / 0 失败 / 约 95 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
+当前基线：**213 套件 / 7,329 断言 / 0 失败 / 约 97 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
 
 ## 目录结构
 
@@ -105,7 +105,8 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 ## 最近更新
 
 - **2026-12-14 飘字层 FloatTextLayer**：小人身上「会自己消失」的文字（伤害 / 治疗 / 破甲 / 破盾 / 倒地 / 阵亡 / MISS /
-  OVERWATCH）收敛成一个层 + 组件目录（8 个组件），入口只有 `on_event` / `on_miss` / `on_overwatch`；
+  OVERWATCH / 技能蓝字）收敛成一个层 + 组件目录（9 个组件），入口只有 `on_event` / `on_miss` / `on_overwatch`；
+  **任何单位使用技能**都会飘蓝字「技能：【技能名】」（`BattleSession.submit` 是唯一触发点，我方点击与 AI 决策同一入口）；
   旧实现（BattleFx 的 popup / DamagePopup / UnitView 的 OVERWATCH 计时）当场退役。
   常态文字（HP 数字 / 护甲 / 倒地倒计时）与撤离留痕 `>>` 不进这个层。守卫：新套件 `test_float_text_layer` 79 项 + ARCH 禁令 2 条。
 - **2026-12-13 平行系统清查与修复（本章主线）**：一次把「同一件事两份真相」全部收拢 ——

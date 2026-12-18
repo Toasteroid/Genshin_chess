@@ -34,9 +34,9 @@ func _initialize() -> void:
 
 func _test_catalog() -> void:
 	var samples: Array[FloatTextComponent] = FloatTextComponents.samples()
-	_check("组件样本 8 个（实际 %d）" % samples.size(), samples.size() == 8)
-	_check("TEXT_IDS 也是 8 个（实际 %d）" % FloatTextComponents.TEXT_IDS.size(),
-		FloatTextComponents.TEXT_IDS.size() == 8)
+	_check("组件样本 9 个（实际 %d）" % samples.size(), samples.size() == 9)
+	_check("TEXT_IDS 也是 9 个（实际 %d）" % FloatTextComponents.TEXT_IDS.size(),
+		FloatTextComponents.TEXT_IDS.size() == 9)
 	var ids: Array[StringName] = []
 	var texts: Array[String] = []
 	for component: FloatTextComponent in samples:
@@ -47,11 +47,11 @@ func _test_catalog() -> void:
 	var unique_ids: Dictionary = {}
 	for id: StringName in ids:
 		unique_ids[id] = true
-	_check("8 个组件 id 互不重复（实际 %d）" % unique_ids.size(), unique_ids.size() == 8)
+	_check("9 个组件 id 互不重复（实际 %d）" % unique_ids.size(), unique_ids.size() == 9)
 	var unique_texts: Dictionary = {}
 	for text: String in texts:
 		unique_texts[text] = true
-	_check("8 个组件文案互不重复（实际 %d）" % unique_texts.size(), unique_texts.size() == 8)
+	_check("9 个组件文案互不重复（实际 %d）" % unique_texts.size(), unique_texts.size() == 9)
 	var listed: Dictionary = {}
 	for id: StringName in FloatTextComponents.TEXT_IDS:
 		listed[id] = true
@@ -90,6 +90,17 @@ func _test_event_texts() -> void:
 	_layer.clear_texts()
 	_check("on_miss 与逐发 miss 同一条路", _layer.on_miss(Vector2.ZERO) and _layer.last_text() == "MISS")
 	_layer.clear_texts()
+	# 技能施放：蓝字「技能：【技能名】」
+	var skill_ok: bool = _layer.on_event(BattleEvent.Kind.SKILL_USED, 0.0, Vector2(140, 90), "绷带")
+	_check("SKILL_USED 出字（%s）" % _layer.last_text(),
+		skill_ok and _layer.last_text() == "技能：【绷带】")
+	_check("最近显示账本记下了技能飘字", _layer.recent_texts().has("技能：【绷带】"))
+	var skill_color: Color = (_layer.entries()[0]["color"] as Color)
+	_check("技能飘字是蓝字（r=%.2f g=%.2f b=%.2f）" % [skill_color.r, skill_color.g, skill_color.b],
+		skill_color.b > skill_color.r and skill_color.b > 0.7)
+	_layer.clear_texts()
+	_check("技能名为空时不出字", not _layer.on_event(BattleEvent.Kind.SKILL_USED, 0.0, Vector2.ZERO, ""))
+	_check("空技能名后仍然没有飘字", _layer.text_count() == 0)
 
 
 ## 不该出字的事件：0 伤害 / 负伤害 / 总伤害事件 / 0 破甲 / 0 治疗 / 无关事件
@@ -189,8 +200,20 @@ func _test_wiring_and_retired() -> void:
 		view_src.contains("_draw_hp_bar") and view_src.contains("_draw_death_countdown"))
 	var presenter: String = _read(DIR + "battle_presenter.gd")
 	_check("battle_presenter 把事件交给飘字层", presenter.contains("float_text.on_event("))
-	_check("battle_presenter 有 3 个触发点（实际 %d）" % presenter.count("float_text.on_event("),
-		presenter.count("float_text.on_event(") == 3)
+	_check("battle_presenter 有 4 个触发点（3 处事件 + 技能施放；实际 %d）" % presenter.count("float_text.on_event("),
+		presenter.count("float_text.on_event(") == 4)
+	_check("battle_presenter 处理了 SKILL_USED", presenter.contains("BattleEvent.Kind.SKILL_USED"))
+	_check("battle_presenter 会把技能 id 说成人话", presenter.contains("_skill_display_name("))
+	# 「任何单位使用技能」的唯一留痕点与来源标记（玩家点击 / AI 决策同一入口）
+	var session_src: String = _read("res://scripts/core/battle_session.gd")
+	_check("BattleSession.submit 发 SKILL_USED（唯一触发者）",
+		session_src.contains("BattleEvent.Kind.SKILL_USED") and session_src.contains("func submit("))
+	var action_src: String = _read("res://scripts/core/battle_action.gd")
+	_check("BattleAction 基类持有 skill_id", action_src.contains("var skill_id: StringName"))
+	var caster_src: String = _read(DIR + "battle_skill_caster.gd")
+	_check("玩家技能动作打上 skill_id（来源标记）", caster_src.contains("action.skill_id = skill.id"))
+	var ai_src: String = _read("res://scripts/core/ai/ai_skill_actions.gd")
+	_check("AI 技能动作也打上 skill_id（另一侧同一条路）", ai_src.contains("action.skill_id = skill.id"))
 	var shot: String = _read(DIR + "shot_presentation.gd")
 	_check("shot_presentation 发 OVERWATCH 给飘字层", shot.contains("float_text.on_overwatch("))
 	_check("shot_presentation 的未命中走飘字层", shot.contains("float_text.on_miss("))

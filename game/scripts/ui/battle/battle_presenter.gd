@@ -163,11 +163,33 @@ func begin_player_turn(actor: UnitState) -> void:
 		actor.unit_id, actor.get_ap(), 0 if host.move_range == null else host.move_range.count()])
 
 
+## 技能 id → 显示名：① 角色自带技能（CharacterSkill.display_name）；
+## ② 装备授予的技能（grants 的 label，如 绷带 →「使用绷带」）；都没有就退回 id。
+func _skill_display_name(unit_id: int, skill_id: String) -> String:
+	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
+	if unit != null:
+		for raw: Variant in scenario.character_skills_of(unit_id):
+			var skill: CharacterSkill = raw as CharacterSkill
+			if skill != null and str(skill.id) == skill_id:
+				return skill.display_name
+		var grant: Dictionary = unit.skill_grants().get(StringName(skill_id), {})
+		var label: String = str(grant.get("label", ""))
+		if not label.is_empty():
+			return label
+	return skill_id
+
+
 # ---------------------------------------------------------------- 事件播放
 
 func play_events() -> void:
 	for event: BattleEvent in session.drain_events():
 		match event.kind:
+			BattleEvent.Kind.SKILL_USED:
+				# 任何单位使用技能：小人头上飘蓝字「技能：【名字】」（飘字层，一过性）。
+				# 事件由 BattleSession.submit 发（玩家点击与 AI 决策同一入口）；这里只负责把 id 说成人话。
+				if hud.float_text != null:
+					hud.float_text.on_event(event.kind, 0.0, host._world_pos_of(event.unit_id),
+						_skill_display_name(event.unit_id, event.text))
 			BattleEvent.Kind.ROUND_START:
 				host._refresh_turn_order_bar()
 				# 新回合：给所有敌人算一次「下一手」图标（玩家先看到，再看它执行）

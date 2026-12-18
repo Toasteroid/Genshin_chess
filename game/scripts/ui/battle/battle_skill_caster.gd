@@ -225,6 +225,8 @@ func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: Batt
 	if cell.x < 0:
 		cell = grid.get_cell_of(actor.unit_id)
 	host.play_skill_effect(str(skill.id), cell, effect_direction)
+	# 来源标记：session.submit 看到它会发一条 SKILL_USED（飘字层 →「技能：【…】」）
+	action.skill_id = skill.id
 	player_source.push_action(action)
 	host._clear_selection()
 	hud.set_hud("施放：%s" % skill.display_name)

@@ -12,7 +12,6 @@ extends BattleAction
 var healer: UnitState
 var target: UnitState
 var amount: int = 0
-var skill_id: StringName = &""
 var cost: ApEconomy.Cost = null
 var events: Array
 var healed_amount: int = 0

@@ -13,6 +13,9 @@ extends RefCounted
 enum Status { RUNNING, COMPLETED, ABORTED }
 
 var status: int = Status.RUNNING
+## 这个行动是**哪个角色技能**发起的（空 = 不是技能，或是内置动作 结束回合/待机/开门/蹲伏/监视）。
+## 唯一消费者：BattleSession.submit 提交时发一条 SKILL_USED（表现层据此飘蓝字「技能：【…】」）。
+var skill_id: StringName = &""
 
 
 ## 执行一个原子步，返回本步之后的插入点（null = 不开放插队）。

@@ -312,6 +312,13 @@ func _test_heal_is_visible(scene) -> void:
 			break
 		await process_frame
 	_check("治疗后必须有 +N 飘字（实际 %s）" % str(scene.hud.float_text.texts()), found_plus)
+	# 任何单位「使用技能」都要飘蓝字：技能：【技能名】（真实入口：绷带 = 装备授予的治疗技能）
+	var seen_skill_text: bool = false
+	for text: String in scene.hud.float_text.recent_texts():
+		if text.begins_with("技能：【") and text.contains("绷带"):
+			seen_skill_text = true
+	_check("施放绷带技能时飘出技能蓝字（实际 %s）" % str(scene.hud.float_text.recent_texts()),
+		seen_skill_text)
 
 
 ## build() 用 queue_free（延迟释放），当帧还会残留旧槽位，所以要排除已标记删除的。

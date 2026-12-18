@@ -11,7 +11,6 @@ var definition: HediffDefinition
 var cost: ApEconomy.Cost
 var rng
 var events: Array = []
-var skill_id: StringName = &""
 var cooldown: int = 0
 var rejected_reason: String = ""
 var hit_ids: Array[int] = []

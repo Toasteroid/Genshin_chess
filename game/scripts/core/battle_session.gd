@@ -188,6 +188,12 @@ func advance() -> int:
 func submit(action: BattleAction) -> bool:
 	if _over or _unit_turn == null or _unit_turn.is_finished():
 		return false
+	# 「任何单位使用技能」的唯一留痕点：玩家点击与 AI 决策都从 submit 进来，不按阵营/单位分叉。
+	# 只认 action.skill_id（内置动作 结束回合/待机/开门/蹲伏/监视 没有 skill_id → 不飘）。
+	if action.skill_id != &"":
+		var actor_id: int = _current_unit.unit_id if _current_unit != null else -1
+		_events.append(BattleEvent.make(
+			BattleEvent.Kind.SKILL_USED, actor_id, -1, 0.0, str(action.skill_id)))
 	director.push(action)
 	return true
 

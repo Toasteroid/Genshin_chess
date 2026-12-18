@@ -13,7 +13,10 @@
   与撤离留痕 `>>` **不进**飘字层（玩家口径）。
 - 守卫：新套件 `test_float_text_layer` 79 项（含退役守卫 + 接线守卫）；`test_ui_battle_fx` 改指层（66 项）；
   ARCH_GUARD 禁令 +2 条；`STATE_OWNERS` 与 AGENTS §15.5 各加一行。
-- 全量：**213 套件 / 7,314 断言 / 0 失败 / ~95s**。
+- **技能飘字**：任何单位使用技能（我方点击 / 敌方 AI，同一入口 `BattleSession.submit`）都会飘蓝字「技能：【技能名】」——
+  新增 `BattleEvent.Kind.SKILL_USED`、`BattleAction.skill_id`（基类持有）、组件 `skill_use`（第 9 个组件）、
+  `FloatTextLayer.recent_texts()` 账本；被动与内置动作（结束回合/待机/开门/蹲伏/监视）不飘。
+- 全量：**213 套件 / 7,329 断言 / 0 失败 / ~97s**。
 ## 2026-12-13（第二关 BGM / 关卡结束条件 / 救援计数 / 解锁唯一判据 / 工程纪律）
 
 - **换 BGM 收敛到一套数据面**。vol1 走剧本 `bgm` 动作、vol2 走关卡 JSON 的 `bgm` 段，两套各自都对，

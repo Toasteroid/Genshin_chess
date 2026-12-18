@@ -9,7 +9,6 @@ var cost: ApEconomy.Cost
 var events: Array = []
 var applied: bool = false
 var rejected_reason: String = ""
-var skill_id: StringName = &""
 var cooldown: int = 0
 
 

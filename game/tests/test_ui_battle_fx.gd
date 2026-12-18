@@ -42,6 +42,7 @@ func _test_damage() -> void:
 	_check("飘字数量 = 1", _layer.text_count() == 1)
 	_check("飘字内容是伤害数值（%s）" % _layer.last_text(),
 		_layer.last_text() == "-12")
+	_check("最近显示账本记下了这条", _layer.recent_texts().has("-12"))
 	_layer.tick(2.0)   # 清掉，避免影响后续计数
 	_check("超时后飘字被清掉", _layer.text_count() == 0)
 
