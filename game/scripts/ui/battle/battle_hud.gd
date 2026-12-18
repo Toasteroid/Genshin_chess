@@ -48,6 +48,8 @@ var toast_panel: PanelContainer = null
 var toast_label: Label = null
 var toast_tween: Tween = null
 var fx: BattleFx = null
+## 飘字层（一过性文字的唯一所有者：伤害/治疗/破甲/破盾/倒地/阵亡/MISS/OVERWATCH）
+var float_text: FloatTextLayer = null
 ## 右侧信息栏的显示开关（大地图正式副本 5.2：默认隐藏，右侧贴边 INFO 三角按钮切换）
 var info_toggle: Button = null
 ## 行动轴上方的英文回合标记（大地图正式副本：第几大回合用 ROUND X 放在这里）
@@ -247,13 +249,17 @@ func _build_turn_order_bar() -> void:
 	turn_order_bar.configure(session, scenario)
 
 
-## 战斗反馈层：挂在 FxLayer 下，消费事件播飘字（不改任何战斗状态）。
+## 战斗反馈层：挂在 FxLayer 下（准星 + 弹道；不改任何战斗状态）。
+## 飘字层是它的兄弟节点：一过性文字的**唯一所有者**，见 float_text_layer.gd。
 func _build_fx() -> void:
 	if fx_layer == null:
 		return
 	fx = BattleFx.new()
 	fx.name = "BattleFx"
 	fx_layer.add_child(fx)
+	float_text = FloatTextLayer.new()
+	float_text.name = "FloatTextLayer"
+	fx_layer.add_child(float_text)
 
 
 ## 右方信息面板：占据 InfoPanel 面板内部（占位 Hint 隐藏）。

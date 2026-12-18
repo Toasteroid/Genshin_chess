@@ -208,9 +208,8 @@ func _test_presentation_order(scene) -> void:
 		_check("表现步骤 %s 出现且顺序正确" % step, found >= cursor)
 		if found >= cursor:
 			cursor = found + 1
-	_check("我方头顶出现了 OVERWATCH 提示",
-		scene.unit_views.view_of(shooter.unit_id) != null \
-		and (scene.unit_views.view_of(shooter.unit_id) as UnitView).has_overwatch_callout())
+	_check("我方头顶出现了 OVERWATCH 提示（飘字层的定时标签）",
+		scene.float_text != null and scene.float_text.has_overwatch_callout())
 	_check("我方准星用的是 overwatch.png（与我方开火同款）",
 		scene.hud.fx.last_aim_path().ends_with("overwatch.png"))
 	_check("子弹已经飞出去过（弹道素材非空）",

@@ -249,21 +249,22 @@ func _test_miss_fallback() -> void:
 	if target == null or _scene.fx == null:
 		_check("飘字层可用", false)
 		return
-	_scene.fx.tick(3.0)   # 清掉上一段测试遗留的飘字
+	if _scene.float_text != null:
+		_scene.float_text.tick(3.0)   # 清掉上一段测试遗留的飘字
 
 	# 打空：应补 MISS
 	_scene._pending_enemy_target = target.unit_id
 	_scene._pending_enemy_hit = false
 	_scene._finish_enemy_shot(false)
-	_check("敌方打空时我方头上出现 MISS（%s）" % _scene.fx.last_popup_text(),
-		_scene.fx.last_popup_text() == "MISS")
+	_check("敌方打空时我方头上出现 MISS（%s）" % _scene.float_text.last_text(),
+		_scene.float_text.last_text() == "MISS")
 
-	_scene.fx.tick(3.0)
+	_scene.float_text.tick(3.0)
 	# 命中：由真实伤害事件播数字，这里不该再补 MISS
 	_scene._pending_enemy_target = target.unit_id
 	_scene._pending_enemy_hit = true
 	_scene._finish_enemy_shot(true)
-	_check("命中时不额外补 MISS", _scene.fx.last_popup_text() != "MISS")
+	_check("命中时不额外补 MISS", _scene.float_text.last_text() != "MISS")
 	_check("结算后不会重复补（pending 已清空）", _scene._pending_enemy_target == -1)
 
 

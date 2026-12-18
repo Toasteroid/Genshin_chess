@@ -239,8 +239,8 @@ func play_events() -> void:
 				if event.other_id >= 0:
 					host._refresh_view(event.other_id)
 				var shot_target: int = event.other_id if event.other_id >= 0 else event.unit_id
-				if hud.fx != null:
-					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(shot_target), event.text)
+				if hud.float_text != null:
+					hud.float_text.on_event(event.kind, event.amount, host._world_pos_of(shot_target), event.text)
 				if host._pending_enemy_target >= 0 and shot_target == host._pending_enemy_target:
 					host._pending_enemy_shot_feedback = true
 				if host.pacing_enabled and host.shot_popup_seconds > 0.0:
@@ -250,8 +250,8 @@ func play_events() -> void:
 				# 以前这个事件发出来**没有任何分支处理**（用户 2026-11-24 第四次报「AP 消耗了但没加血」：
 				# 逻辑其实加了，但视图不重绘、也没有飘字，玩家看到的就是没加血）。
 				host._refresh_view(event.other_id)
-				if hud.fx != null:
-					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(event.other_id), event.text)
+				if hud.float_text != null:
+					hud.float_text.on_event(event.kind, event.amount, host._world_pos_of(event.other_id), event.text)
 				# 被治疗的是当前行动者时，左上角血条与右侧面板也要立刻更新
 				var current: UnitState = session.current_unit()
 				if current != null and current.unit_id == event.other_id:
@@ -272,8 +272,8 @@ func play_events() -> void:
 					host._refresh_view(event.other_id)
 				# UI-12：飘字落在**受影响单位**身上（DAMAGE_DEALT 的 unit_id 是攻击者，other_id 才是目标）
 				var affected: int = event.other_id if event.other_id >= 0 else event.unit_id
-				if hud.fx != null:
-					hud.fx.handle_event(event.kind, event.amount, host._world_pos_of(affected), event.text)
+				if hud.float_text != null:
+					hud.float_text.on_event(event.kind, event.amount, host._world_pos_of(affected), event.text)
 				# 敌方那一枪到底打中没有：命中才会有正伤害事件
 				if event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.amount > 0.0 \
 						and host._pending_enemy_target >= 0 \

@@ -1,0 +1,110 @@
+class_name FloatTextComponents
+extends RefCounted
+## 表现层：**飘字组件目录** —— 唯一词表：哪种战斗事件 → 显示哪种字。
+##
+## 新增一种飘字 = 在这里加一个组件函数（纯数据）；不用改 FloatTextLayer、不用改任何触发点。
+## 颜色 / 字号 / 寿命全部住在组件里（以前散在 BattleFx 的 7 个 const + 8 个 if 分支）。
+## 沿用 R-05 / T-106：0 伤害不出数字；伤害数字来自 SHOT_RESOLVED（每发一条），DAMAGE_DEALT 不画。
+
+## 全部组件 id（守卫测试枚举；新增组件必须同时进这里）
+const TEXT_IDS: Array[StringName] = [
+	&"damage", &"heal", &"armor_break", &"shield_break", &"downed", &"died", &"miss", &"overwatch",
+]
+
+const DAMAGE_COLOR: Color = Color(1.0, 0.42, 0.35, 1.0)
+const ARMOR_COLOR: Color = Color(0.95, 0.65, 0.25, 1.0)
+const SHIELD_COLOR: Color = Color(0.45, 0.75, 1.0, 1.0)
+const DOWNED_COLOR: Color = Color(0.72, 0.68, 0.66, 1.0)
+const DIED_COLOR: Color = Color(0.75, 0.25, 0.25, 1.0)
+const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
+const HEAL_COLOR: Color = Color(0.45, 0.9, 0.5, 1.0)
+
+const OVERWATCH_TEXT: String = "OVERWATCH"
+const OVERWATCH_COLOR: Color = Color(0.45, 0.82, 1.0, 1.0)
+const OVERWATCH_OUTLINE: Color = Color(0.04, 0.05, 0.08, 0.95)
+const OVERWATCH_FONT_SIZE: int = 11
+const OVERWATCH_SECONDS: float = 1.2
+## OVERWATCH 挂在血条上方（血量数字之上再高一层），不飘
+const OVERWATCH_OFFSET: Vector2 = Vector2(0.0, -46.0)
+
+
+## 战斗事件 → 组件；返回 null = 这条事件不出字（0 伤害 / 不关心的事件）。
+static func for_event(kind: int, amount: float, text: String) -> FloatTextComponent:
+	match kind:
+		BattleEvent.Kind.SHOT_RESOLVED:
+			if amount > 0.0:
+				return damage(amount)
+			if text == "miss":
+				return miss()
+			return null
+		BattleEvent.Kind.HEALED:
+			if amount > 0.0:
+				return heal(amount)
+			return null
+		BattleEvent.Kind.HEDIFF_DAMAGE:
+			if amount > 0.0:
+				return damage(amount)
+			return null
+		BattleEvent.Kind.ARMOR_PIERCED:
+			if amount > 0.0:
+				return armor_break(amount)
+			return null
+		BattleEvent.Kind.SHIELD_BROKEN:
+			return shield_break()
+		BattleEvent.Kind.UNIT_DOWNED:
+			return downed()
+		BattleEvent.Kind.UNIT_DIED:
+			return died()
+	return null
+
+
+static func damage(amount: float) -> FloatTextComponent:
+	return FloatTextComponent.make(&"damage", "-%d" % int(round(amount)), DAMAGE_COLOR)
+
+
+static func heal(amount: float) -> FloatTextComponent:
+	return FloatTextComponent.make(&"heal", "+%d" % int(round(amount)), HEAL_COLOR)
+
+
+static func armor_break(amount: float) -> FloatTextComponent:
+	return FloatTextComponent.make(&"armor_break", "破甲 -%d" % int(round(amount)), ARMOR_COLOR)
+
+
+static func shield_break() -> FloatTextComponent:
+	return FloatTextComponent.make(&"shield_break", "破盾", SHIELD_COLOR)
+
+
+static func downed() -> FloatTextComponent:
+	return FloatTextComponent.make(&"downed", "倒地", DOWNED_COLOR)
+
+
+static func died() -> FloatTextComponent:
+	return FloatTextComponent.make(&"died", "阵亡", DIED_COLOR)
+
+
+static func miss() -> FloatTextComponent:
+	return FloatTextComponent.make(&"miss", "MISS", MISS_COLOR)
+
+
+static func overwatch(seconds: float = OVERWATCH_SECONDS) -> FloatTextComponent:
+	var component: FloatTextComponent = FloatTextComponent.make(&"overwatch", OVERWATCH_TEXT, OVERWATCH_COLOR)
+	component.outline_color = OVERWATCH_OUTLINE
+	component.font_size = OVERWATCH_FONT_SIZE
+	component.lifetime = maxf(seconds, 0.05)
+	component.rise_speed = 0.0
+	component.spawn_offset = OVERWATCH_OFFSET
+	return component
+
+
+## 每种组件一个样本（守卫测试：8 个 id 都能造出来、文案非空、id 与 TEXT_IDS 一一对应）。
+static func samples() -> Array[FloatTextComponent]:
+	var out: Array[FloatTextComponent] = []
+	out.append(damage(1.0))
+	out.append(heal(1.0))
+	out.append(armor_break(1.0))
+	out.append(shield_break())
+	out.append(downed())
+	out.append(died())
+	out.append(miss())
+	out.append(overwatch())
+	return out

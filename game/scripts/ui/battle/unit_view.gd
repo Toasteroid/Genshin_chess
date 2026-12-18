@@ -132,12 +132,7 @@ const OVERWATCH_RING_COLOR: Color = Color(0.36, 0.72, 1.0, 0.95)
 ## 椭圆压扁比例：脚底是斜着看的圈，正圆会像「站进一个盆里」
 const OVERWATCH_RING_FLATTEN: float = 0.42
 const OVERWATCH_RING_RADIUS: float = 13.0
-const OVERWATCH_CALLOUT_TEXT: String = "OVERWATCH"
-const OVERWATCH_CALLOUT_COLOR: Color = Color(0.45, 0.82, 1.0, 1.0)
-const OVERWATCH_CALLOUT_OUTLINE: Color = Color(0.04, 0.05, 0.08, 0.95)
-const OVERWATCH_CALLOUT_SECONDS: float = 1.2
-## 剩余显示时间（>0 才画）。只有监视真的开火时才被点亮。
-var _callout_left: float = 0.0
+## （OVERWATCH 文字已搬进 FloatTextLayer 的 overwatch 组件；这里只剩脚底蓝圈）
 
 
 func configure(p_unit: UnitState, p_color: Color) -> void:
@@ -374,10 +369,6 @@ func _process(delta: float) -> void:
 	if countdown_now != _last_countdown_text:
 		_last_countdown_text = countdown_now
 		queue_redraw()
-	if _callout_left > 0.0:
-		_callout_left = maxf(0.0, _callout_left - delta)
-		if is_inside_camera_view():
-			queue_redraw()
 	if floating_icon_paths().is_empty():
 		return
 	if not is_inside_camera_view():
@@ -447,20 +438,6 @@ func is_inside_camera_view(margin_px: float = 96.0) -> bool:
 	var visible_rect: Rect2 = viewport.get_visible_rect().grow(margin_px)
 	var screen_pos: Vector2 = viewport.get_canvas_transform() * get_global_position()
 	return visible_rect.has_point(screen_pos)
-
-
-## 点亮「OVERWATCH」提示（监视真的开火时由表现层调用）。
-func show_overwatch_callout(seconds: float = OVERWATCH_CALLOUT_SECONDS) -> void:
-	_callout_left = maxf(seconds, 0.0)
-	queue_redraw()
-
-
-func has_overwatch_callout() -> bool:
-	return _callout_left > 0.0
-
-
-func overwatch_callout_remaining() -> float:
-	return _callout_left
 
 
 ## 当前晃动偏移（像素，测试断言「真的在动」用）。
@@ -614,10 +591,6 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	_draw_hp_bar(bar_y, font)
 	_hp_shine_phase = fmod(_hp_shine_phase + get_process_delta_time() * HP_SHINE_SPEED, 1.0)
-
-	# 监视开火的那一刻：血条上方写 OVERWATCH（用户指定，和准星/瞄准线同时出现）
-	if _callout_left > 0.0:
-		_draw_overwatch_callout(bar_y, font)
 
 	_draw_floating_icons()
 
@@ -826,20 +799,6 @@ func _draw_overwatch_ring() -> void:
 	draw_set_transform(Vector2(0.0, foot_y), 0.0, Vector2(1.0, OVERWATCH_RING_FLATTEN))
 	draw_arc(Vector2.ZERO, OVERWATCH_RING_RADIUS, 0.0, TAU, 32, OVERWATCH_RING_COLOR, 2.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## 「OVERWATCH」写在**血条上方**（比数字更高一层），带描边保证在任何地形上都看得清。
-func _draw_overwatch_callout(bar_y: float, font: Font) -> void:
-	if font == null:
-		return
-	var text: String = OVERWATCH_CALLOUT_TEXT
-	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
-	# 必须放在**血量数字之上**：分层小人的血量数字也画在血条上方（bar_y - 4），
-	# 用 bar_y - 7 会和「12/12」叠在一起（2026-11-24 截图实测）。
-	var pos: Vector2 = Vector2(-size.x * 0.5, bar_y - 21.0)
-	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3,
-		OVERWATCH_CALLOUT_OUTLINE)
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, OVERWATCH_CALLOUT_COLOR)
 
 
 ## 有没有可用的分层小人（没有就全部走自绘圆点那条路）。

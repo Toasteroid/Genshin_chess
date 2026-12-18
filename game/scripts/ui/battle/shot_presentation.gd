@@ -67,10 +67,10 @@ func present_overwatch(event: BattleEvent) -> void:
 	# ① 先让移动者的视图走到触发格（否则准星会套在他出发的那一格上）
 	await host._sync_unit_positions()
 	host._log_step("overwatch_hold")
-	# ④ 我方头顶 OVERWATCH（与我方单位视图绑定，含血条上方位置）
-	var shooter_view: UnitView = host.unit_views.view_of(shooter.unit_id)
-	if shooter_view != null:
-		shooter_view.show_overwatch_callout(host.overwatch_aim_seconds + 0.4)
+	# ④ 我方头顶 OVERWATCH（走飘字层：定时标签组件，锚在射手身上）
+	if hud.float_text != null:
+		hud.float_text.on_overwatch(host._world_pos_of(shooter.unit_id),
+			host.overwatch_aim_seconds + 0.4)
 	host._log_step("overwatch_callout")
 	# ② 敌方身上出现**我方**准星（同一张 overwatch.png）
 	if hud.fx != null:
@@ -237,8 +237,8 @@ func finish_enemy_shot(hit: bool) -> void:
 	if host._pending_enemy_target < 0:
 		return
 	# T-106：已经有逐发反馈（每发都会出一条 SHOT_RESOLVED）时不再补兜底 MISS，避免重复
-	if not hit and not host._pending_enemy_shot_feedback and hud.fx != null:
-		hud.fx.spawn_miss(host._world_pos_of(host._pending_enemy_target))
+	if not hit and not host._pending_enemy_shot_feedback and hud.float_text != null:
+		hud.float_text.on_miss(host._world_pos_of(host._pending_enemy_target))
 	host._pending_enemy_target = -1
 	host._pending_enemy_hit = false
 	host._pending_enemy_shot_feedback = false

@@ -854,8 +854,8 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		print("[Innertest] 开火命中 u%d：%d 伤害，剩 %d/%d" % [
 			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
 	else:
-		if hud.fx != null:
-			hud.fx.spawn_miss(host._world_pos_of(enemy.unit_id))
+		if hud.float_text != null:
+			hud.float_text.on_miss(host._world_pos_of(enemy.unit_id))
 		hud.set_hud("打空：%s 未造成伤害（%s）" % [weapon.definition.display_name,
 			"连击机会已用掉" if is_combo else "AP 已用光"])
 		print("[Innertest] 打空：u%d 未受伤" % enemy.unit_id)

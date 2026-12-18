@@ -1,26 +1,11 @@
 class_name BattleFx
 extends Node2D
-## 表现层：战斗反馈（UI-12）—— 只消费 `BattleEvent`，不读战斗状态、不改任何东西。
+## 表现层：战斗反馈（UI-12）—— **准星与弹道**。只消费 `BattleEvent`，不读战斗状态、不改任何东西。
 ##
-## 依据 R-05：**0 伤害不算受伤事件**，所以 amount <= 0 时**不发数字**。
-## 伤害数字的来源是 `SHOT_RESOLVED`（**每发一条**，T-106）：三连发就跳三次，
-## 其中打空的那一发跳 MISS。**整次开火的总伤害不再出数字** —— 否则「三发 + 一个 -4」会重复。
-## `DAMAGE_DEALT` 仍由逻辑层发出（R-08 的「一次受伤事件」、统计与士气用），但本类不画它。
-## 依据 A-05：逻辑层不 await；本类也不 await —— 飘字用 `tick(delta)` 推进，
-## 场景每帧调一次即可，没有异步链路。
-
-## 颜色约定：伤害红 / 破甲橙 / 破盾蓝 / 倒地灰 / 阵亡暗红 / 未命中浅灰
-const DAMAGE_COLOR: Color = Color(1.0, 0.42, 0.35, 1.0)
-const ARMOR_COLOR: Color = Color(0.95, 0.65, 0.25, 1.0)
-const SHIELD_COLOR: Color = Color(0.45, 0.75, 1.0, 1.0)
-const DOWNED_COLOR: Color = Color(0.72, 0.68, 0.66, 1.0)
-const DIED_COLOR: Color = Color(0.75, 0.25, 0.25, 1.0)
-const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
-## 治疗：绿色「+N」（T-108）
-const HEAL_COLOR: Color = Color(0.45, 0.9, 0.5, 1.0)
-
-## 最多同时存在的飘字数量（多余的直接丢弃，避免刷屏卡顿）
-const MAX_POPUPS: int = 24
+## 飘字（伤害 / 治疗 / 破甲 / 破盾 / 倒地 / 阵亡 / MISS / OVERWATCH）已经搬进
+## **`FloatTextLayer`**（`float_text_layer.gd`）——「一过性文字」的唯一所有者，
+## 组件目录在 `float_text_components.gd`。**本类不再画任何文字。**
+## 依据 A-05：逻辑层不 await；本类也不 await —— 准星/弹道用 `tick(delta)` 推进，没有异步链路。
 
 ## 敌方开火准星（UI-12-B 第 4 条）：素材是浅白 44×44，必须带暗色阴影才在浅色地形上可见
 const ENEMY_AIM_PATH: String = "res://assets/ui/button/enemy_aim.png"
@@ -40,59 +25,10 @@ const PROJECTILE_SPEED: float = 900.0
 const PROJECTILE_MIN_DURATION: float = 0.06
 const PROJECTILE_MAX_DURATION: float = 0.20
 
-var _popups: Array[DamagePopup] = []
 var _projectiles: Array = []
 var _aim: Node2D = null
 var _aim_path: String = ""
 var _last_projectile_path: String = ""
-## 最近处理过的事件种类（测试断言「事件没被丢弃」用；环形）
-var handled_kinds: Array[int] = []
-
-
-## 处理一个战斗事件。返回 true 表示这次事件产生了可见反馈。
-## `world_pos` 由调用方提供（一般是受影响单位的世界坐标）。
-func handle_event(kind: int, amount: float, world_pos: Vector2, text: String = "") -> bool:
-	handled_kinds.append(kind)
-	if handled_kinds.size() > 64:
-		handled_kinds.pop_front()
-	match kind:
-		BattleEvent.Kind.SHOT_RESOLVED:
-			# 每发一条（T-106）：命中跳数字、打空跳 MISS、整发被盾吃干净则不跳（R-05）
-			if amount > 0.0:
-				_spawn("-%d" % int(round(amount)), DAMAGE_COLOR, world_pos)
-				return true
-			if text == "miss":
-				_spawn("MISS", MISS_COLOR, world_pos)
-				return true
-			return false
-		BattleEvent.Kind.HEALED:
-			# 治疗是「(+)」，与伤害的「(-)」在颜色和符号上都分开，免得看错
-			if amount <= 0.0:
-				return false
-			_spawn("+%d" % int(round(amount)), HEAL_COLOR, world_pos)
-			return true
-		BattleEvent.Kind.HEDIFF_DAMAGE:
-			# 持续伤害（燃烧等）：与武器伤害分开，避免和逐发数字抢同一个位置
-			if amount <= 0.0:
-				return false
-			_spawn("-%d" % int(round(amount)), DAMAGE_COLOR, world_pos)
-			return true
-		BattleEvent.Kind.ARMOR_PIERCED:
-			if amount <= 0.0:
-				return false
-			_spawn("破甲 -%d" % int(round(amount)), ARMOR_COLOR, world_pos)
-			return true
-		BattleEvent.Kind.SHIELD_BROKEN:
-			_spawn("破盾", SHIELD_COLOR, world_pos)
-			return true
-		BattleEvent.Kind.UNIT_DOWNED:
-			_spawn("倒地", DOWNED_COLOR, world_pos)
-			return true
-		BattleEvent.Kind.UNIT_DIED:
-			_spawn("阵亡", DIED_COLOR, world_pos)
-			return true
-		_:
-			return false
 
 
 ## 在我方单位身上显示「被瞄准」准星（敌方开火前调用）。同一时刻只保留一个。
@@ -181,11 +117,6 @@ func clear_projectiles() -> void:
 	_projectiles.clear()
 
 
-## 明确打空（本次开火没有任何命中）。
-func spawn_miss(world_pos: Vector2) -> void:
-	_spawn("MISS", MISS_COLOR, world_pos)
-
-
 ## UI-18：一枚在飞的子弹。自己按 `tick(delta)` 走位置，不 await（A-05）。
 class Projectile extends Node2D:
 	var texture: Texture2D = null
@@ -234,18 +165,8 @@ class Projectile extends Node2D:
 		draw_texture_rect(texture, Rect2(Vector2(-half, -half), Vector2(size, size)), false)
 
 
-## 推进所有飘字一帧。
+## 推进所有弹道一帧（飘字由 FloatTextLayer 自己 `_process` 推进）。
 func tick(delta: float) -> void:
-	var alive: Array[DamagePopup] = []
-	for popup: DamagePopup in _popups:
-		if not is_instance_valid(popup):
-			continue
-		if popup.tick(delta):
-			popup.queue_free()
-		else:
-			alive.append(popup)
-	_popups = alive
-
 	var flying: Array = []
 	for projectile: Projectile in _projectiles:
 		if not is_instance_valid(projectile):
@@ -260,61 +181,6 @@ func tick(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	tick(delta)
-
-
-## 测试/切场用：清空现有飘字（不加日志，因为这不是失败）。
-func clear_popups() -> void:
-	for popup in _popups:
-		if is_instance_valid(popup):
-			popup.queue_free()
-	_popups.clear()
-
-
-func popup_count() -> int:
-	return _popups.size()
-
-
-func last_popup_text() -> String:
-	_prune_popups()
-	if _popups.is_empty():
-		return ""
-	return _popups[_popups.size() - 1].text
-
-
-## 最新一条仍然有效的飘字（测试用；已被 queue_free 的旧节点不算）。
-func newest_popup() -> DamagePopup:
-	for index: int in range(_popups.size() - 1, -1, -1):
-		var popup: DamagePopup = _popups[index]
-		if is_instance_valid(popup):
-			return popup
-	return null
-
-
-func popup_texts() -> PackedStringArray:
-	_prune_popups()
-	var out: PackedStringArray = []
-	for popup: DamagePopup in _popups:
-		out.append(popup.text)
-	return out
-
-
-## 清掉已经 queue_free 的飘字引用（否则读 .text 会炸：previously freed；2026-11-25 实测）。
-func _prune_popups() -> void:
-	var alive: Array[DamagePopup] = []
-	for popup: DamagePopup in _popups:
-		if is_instance_valid(popup):
-			alive.append(popup)
-	_popups = alive
-
-
-func _spawn(text: String, color: Color, world_pos: Vector2) -> void:
-	if _popups.size() >= MAX_POPUPS:
-		return
-	var popup: DamagePopup = DamagePopup.new()
-	popup.setup(text, color)
-	popup.position = world_pos + Vector2(0.0, -14.0)
-	add_child(popup)
-	_popups.append(popup)
 
 ## 敌方准星：素材本身是浅白细线，先画一层暗色（放大一点点做阴影）再画原图，
 ## 保证在浅灰掩体/沙地这类浅色地形上也看得清。

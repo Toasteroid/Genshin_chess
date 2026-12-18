@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**212 套件 / 7,232 断言 / 0 失败 / 约 102 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
+当前基线：**213 套件 / 7,314 断言 / 0 失败 / 约 95 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
 
 ## 目录结构
 
@@ -64,7 +64,7 @@ game/
 │              testing（全流程点击驱动）
 ├─ data/       单位、武器、技能、地图=关卡、剧本、战役图、资产归属（JSON）
 ├─ assets/ shaders/    美术资源、血条等 shader
-├─ tests/      215 个 headless 套件（212 套件在跑）
+├─ tests/      216 个 headless 套件（213 套件在跑）
 └─ tools/      run_all_tests.ps1、地图生成器、结构图生成器
 doc/           设计文档（见下）· doc/build/ 结构图 SVG
 cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源目录
@@ -104,6 +104,10 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 
 ## 最近更新
 
+- **2026-12-14 飘字层 FloatTextLayer**：小人身上「会自己消失」的文字（伤害 / 治疗 / 破甲 / 破盾 / 倒地 / 阵亡 / MISS /
+  OVERWATCH）收敛成一个层 + 组件目录（8 个组件），入口只有 `on_event` / `on_miss` / `on_overwatch`；
+  旧实现（BattleFx 的 popup / DamagePopup / UnitView 的 OVERWATCH 计时）当场退役。
+  常态文字（HP 数字 / 护甲 / 倒地倒计时）与撤离留痕 `>>` 不进这个层。守卫：新套件 `test_float_text_layer` 79 项 + ARCH 禁令 2 条。
 - **2026-12-13 平行系统清查与修复（本章主线）**：一次把「同一件事两份真相」全部收拢 ——
   ① BGM 改成只走剧本 `bgm` 动作（原先关卡段 + 场景阶段两套，跳过章节时会撞车）；
   ② 通关落盘收成唯一入口 `Save.mark_cleared`（写完**回读盘**校验），修掉「重启后通关记录消失」；

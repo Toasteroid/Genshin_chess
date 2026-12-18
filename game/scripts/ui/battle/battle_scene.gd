@@ -195,6 +195,8 @@ var undo_button: BattleUndoButton = null
 ## 战斗反馈层（UI-12）：伤害/破甲/倒地飘字
 var fx: BattleFx = null
 var fx_layer: Node2D = null
+## 飘字层（一过性文字的唯一所有者；由 BattleHud 建在 FxLayer 下）
+var float_text: FloatTextLayer = null
 ## UI-12-B：敌方开火前准星停留时间（秒）。玩家要求「先出准星，等 1 秒再结算」。
 ## 测试会把它置 0 让推进保持同步（便于断言），游戏里用 1.0。
 var enemy_aim_seconds: float = 1.6
@@ -1623,6 +1625,7 @@ func _adopt_hud() -> void:
 	skill_bar = hud.skill_bar
 	undo_button = hud.undo_button
 	fx = hud.fx
+	float_text = hud.float_text
 
 
 ## 开/关掩体边界：数据只在打开时从 GridState 现读，显示层不改变逻辑状态。

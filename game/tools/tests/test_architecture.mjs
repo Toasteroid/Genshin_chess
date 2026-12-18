@@ -184,6 +184,18 @@ const BANNED_SURFACES = [
     files: walk(path.join(gameDir, 'scripts'), '.gd'),
     hit: (text) => /_play_level_bgm|_on_story_chapter|_chapter_starts_battle/.test(stripComments(text)),
   },
+  {
+    label: '飘字不得再走 BattleFx（handle_event / spawn_miss / DamagePopup 已退役）',
+    hint: '一律走 FloatTextLayer.on_event / on_miss；组件目录在 float_text_components.gd（DECISIONS 一〇四）',
+    files: walk(path.join(gameDir, 'scripts', 'ui', 'battle'), '.gd'),
+    hit: (text) => /func handle_event\s*\(|func spawn_miss\s*\(|DamagePopup/.test(stripComments(text)),
+  },
+  {
+    label: '小人身上的 OVERWATCH 文字不得回退到 UnitView 自绘（show_overwatch_callout / _callout_left 已退役）',
+    hint: '一过性文字的唯一所有者是 FloatTextLayer（on_overwatch 定时标签）；UnitView 只留常态派生文字',
+    files: walk(path.join(gameDir, 'scripts'), '.gd'),
+    hit: (text) => /show_overwatch_callout|_draw_overwatch_callout|_callout_left/.test(stripComments(text)),
+  },
 ];
 let surfaceHits = 0;
 for (const rule of BANNED_SURFACES) {

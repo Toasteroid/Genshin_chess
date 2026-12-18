@@ -396,9 +396,9 @@ func _test_click_to_fire(scene) -> void:
 			target_view.hp_text() == "%d/%d" % [target.get_hp(), target.get_max_hp()])
 	_check("开火后探身箭头被清掉（不残留）", not scene.board_view.has_peek_arrow())
 	# UI-12：命中/打空都要有可见反馈（飘字）
-	_check("战斗反馈层已挂上", scene.fx != null)
+	_check("飘字层已挂上", scene.float_text != null)
 	# T-106 之后伤害是**逐发**跳的，所以不能只看「最新一条」，要看这一批里有没有
-	var popup_texts: PackedStringArray = scene.fx.popup_texts() if scene.fx != null else PackedStringArray()
+	var popup_texts: PackedStringArray = scene.float_text.texts() if scene.float_text != null else PackedStringArray()
 	if hit:
 		_check("命中时出现伤害飘字（%s）" % str(popup_texts), _any_prefix(popup_texts, "-"))
 	else:

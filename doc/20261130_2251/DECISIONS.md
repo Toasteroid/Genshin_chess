@@ -2712,3 +2712,42 @@ level_cleared=true / finished.emit()` —— 和正常走完 `level_clear` 完�
 
 **复盘**：一〇三.d 两条都属于「改了表现但没断言玩家看到什么」——和 §14.4 同一个病。
 这次补的两条断言（尸体保留小人 / SKIP 真置位）都直接对着用户报障的现象写。
+
+### 一〇四 小人身上的「一过性文字」收敛成飘字层（FloatTextLayer + 组件目录）
+
+**问题**：小人身上会自己消失的文字，原先由三处各画各的 ——
+① `BattleFx._spawn` + `DamagePopup`（伤害 / 治疗 / 破甲 / 破盾 / 倒地 / 阵亡 / MISS），
+② `UnitView` 的 `_callout_left` 计时 + `_draw_overwatch_callout`（OVERWATCH 提示），
+③ `RetreatMarker`（撤离留痕 `>>`，挂在格子上）。触发点散在 presenter / shot_presentation / battle_intents。
+玩家口径（本次确认）：「HP 数字、护甲数字、倒地倒计时这种常态显示的不走这个模块；只有飘字类型（一过性）才走。」
+**`OVERWATCH` 纳入**（它是一过性文字）；**`RetreatMarker` 不纳入**（它挂在格子上、不自行消失）。
+
+**上位模型判定（§15.2）**：现有模型（`DamagePopup` 节点 + 每处自己计时）**表达不了**「同一位置多条要错开、
+同 key 要替换、寿命/上限要一处管」这三件事 —— 所以在现有模型上加了受控扩展点：
+- `FloatTextComponent`（组件 = 数据：文案 / 颜色 / 字号 / 寿命 / 上飘速度 / 出生偏移 / outline）；
+- `FloatTextComponents`（组件目录 = 唯一词表：`for_event(kind, amount, text)` + `overwatch(seconds)`，8 个组件 id：
+  damage / heal / armor_break / shield_break / downed / died / miss / overwatch）；
+- `FloatTextLayer`（层 = 唯一所有者：寿命、上飘、淡出、上限 24、同点错开 18px、OVERWATCH 重复点亮只重置不叠加、`_draw`、读回接口）。
+
+**触发者收敛为 1 类**：`on_event`（presenter 3 处事件） / `on_miss`（shot_presentation、battle_intents） /
+`on_overwatch`（shot_presentation）。组件只声明样式、**不持有状态**；层只读调用方给的世界坐标，**不读也不写战斗状态**。
+
+**迁移即退役（§15.3，同一个提交）**：删 `BattleFx.handle_event` / `spawn_miss` / 全部 popup API 与颜色 const、
+删 `damage_popup.gd`、删 `UnitView` 的 `_callout_left` / `show_overwatch_callout` / `_draw_overwatch_callout` /
+OVERWATCH 常量；`BattleFx` 只留准星与弹道。`BattleHud` 建 `float_text`（FxLayer 下的兄弟节点），
+`BattleScene` 暴露 `float_text`。
+
+**守卫**：
+- 新套件 `test_float_text_layer` 79 项（组件目录 8 个 + 每种事件文案 golden + 0 伤害/总伤害不出字 + 生命期/上限/错开 +
+  OVERWATCH 不飘/不叠加 + **退役守卫** + **接线守卫**（presenter 恰 3 处、shot 2 处、intents 1 处）+ 别处不得 draw_string）；
+- `test_ui_battle_fx` 66 项（原 15 处 popup 断言改指 `_layer`，准星/弹道部分不动）；
+- ARCH_GUARD 禁令表 +2 条：`handle_event|spawn_miss|DamagePopup`（ui/battle）、`show_overwatch_callout|_callout_left`（scripts）；
+- `STATE_OWNERS.md` 新行：一过性文字的所有者 = FloatTextLayer；AGENTS §15.5 判例表新行。
+
+**影响面**：写 = FloatTextLayer（on_event / on_miss / on_overwatch）；读 = 战斗 HUD / 演出 / 6 个测试套件；
+用户路径 = 开火（逐发数字/MISS）→ 命中结算 → 受伤/治疗/破盾/破甲/倒地/阵亡飘字、监视开火 OVERWATCH 提示。
+
+**等价性**：全量 **213 套件 / 7,314 断言 / 0 失败 / 94.6s**，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+（0.1 + 全量新增 1 套件、+82 断言。）
+
+**未验证项**：真机观感（同点错开档位、OVERWATCH 字号 11 的位置与旧实现「血条上方一格」的细微差异）需人工看一眼。

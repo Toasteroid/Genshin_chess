@@ -147,8 +147,8 @@ func _test_hud_content(scene) -> void:
 		scene.info_panel.lines().size() > 0)
 	_check("信息面板有标题（%s）" % scene.info_panel.title_text(),
 		not scene.info_panel.title_text().is_empty())
-	_check("飘字数量不超过上限（%d/24）" % (scene.hud.fx as BattleFx).popup_count(),
-		(scene.hud.fx as BattleFx).popup_count() <= 24)
+	_check("飘字数量不超过上限（%d/24）" % scene.hud.float_text.text_count(),
+		scene.hud.float_text.text_count() <= FloatTextLayer.MAX_TEXTS)
 
 
 # ---------------------------------------------------------------- AP 耗尽但欠连击：必须说清（用户第三次报）

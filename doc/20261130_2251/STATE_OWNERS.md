@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | 单位逻辑格 | GridState | place_unit / remove_unit | 同一格只有一个占用；落格失败必须返回 false | test_grid_state / test_bigmap_combat_parity |
 | 小人视觉位置 | BattleUnitViews | sync_positions / move_view | 静止时 position == 格心；**被抱者除外** | test_ui_cinematic_runner |
+| 小人身上的**一过性文字**（飘字 / OVERWATCH 提示） | FloatTextLayer（ui/battle/float_text_layer.gd；BattleHud 建在 FxLayer 下） | on_event / on_miss / on_overwatch（唯一入口；触发者 = battle_presenter / shot_presentation / battle_intents） | 只管一过性文字（常态 HP 数字 / 护甲 / 倒地倒计时 / 撤离留痕 >> 不在其中）；组件（FloatTextComponents）只声明样式，寿命/位置/上限/错开只在层里；不读也不写战斗状态 | test_float_text_layer / test_ui_battle_fx |
 | 关卡目标档位与结算 | 关卡 JSON `objectives`（`MissionObjectives.from_level` 解析） | `BattleScene._evaluate_rescue_result`（唯一判定）+ `BattleResultLayer.show_result`（唯一渲染） | 档位/阈值只在数据里；未达 required 不给「继续」；「幸存者全部解决」或「救满最高档」才结算；结算页是唯一一份（vol1 不配置即不出现） | test_battle_result |
 | 幸存者死亡计时 | `UnitState._survivor_turns_left`（数据 = 关卡 `dying_in`） | `SurvivorTimer.tick`（唯一调用点：`BattleSession._start_new_round`） | 每大回合 -1；被抱 / 已离场不递减；归零即死并留尸 | test_survivor_timer |
 | 撤离区 | 关卡 JSON `extraction`（`ExtractionZone.cells_from_level`） | `ExtractionZone.try_extract`（场景 `_on_moved` 调用） | 只有「抱着人 + 站在撤离格」才撤；撤走必须清抱人关系并 +1 计数 | test_survivor_timer |

@@ -2,6 +2,18 @@
 
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-14（小人一过性文字收敛为飘字层）
+
+- **新增 `FloatTextLayer`（层）+ `FloatTextComponents`（组件目录）**：小人身上「会自己消失」的文字只有一个所有者。
+  组件 = 数据（8 个 id：damage / heal / armor_break / shield_break / downed / died / miss / overwatch）；
+  层 = 状态（寿命 0.9s、上飘 42px/s、线性淡出、上限 24、同点错开 18px、OVERWATCH 重复点亮只重置不叠加）；
+  入口 = `on_event` / `on_miss` / `on_overwatch`（触发点：battle_presenter 3、shot_presentation 2、battle_intents 1）。
+- **迁移即退役**：删 `BattleFx.handle_event` / `spawn_miss` / popup API 与颜色常量、删 `damage_popup.gd`、
+  删 `UnitView` 的 OVERWATCH 计时与自绘；`BattleFx` 只留准星和弹道；常态文字（HP 数字 / 护甲 / 倒地倒计时 / 缺图兜底）
+  与撤离留痕 `>>` **不进**飘字层（玩家口径）。
+- 守卫：新套件 `test_float_text_layer` 79 项（含退役守卫 + 接线守卫）；`test_ui_battle_fx` 改指层（66 项）；
+  ARCH_GUARD 禁令 +2 条；`STATE_OWNERS` 与 AGENTS §15.5 各加一行。
+- 全量：**213 套件 / 7,314 断言 / 0 失败 / ~95s**。
 ## 2026-12-13（第二关 BGM / 关卡结束条件 / 救援计数 / 解锁唯一判据 / 工程纪律）
 
 - **换 BGM 收敛到一套数据面**。vol1 走剧本 `bgm` 动作、vol2 走关卡 JSON 的 `bgm` 段，两套各自都对，

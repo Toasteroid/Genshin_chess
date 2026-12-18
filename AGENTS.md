@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **212 套件 / 7,232 断言 ≈ 102s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **213 套件 / 7,314 断言 ≈ 95s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -858,6 +858,7 @@ tools/run_all_tests.ps1                    # 全量
 | 任务面板文案 | 剧本 `objective_set` 与进度条互写同一个 Label | **`StoryView`：主文案（剧本）+ 进度后缀（MissionObjectives）**互不覆盖 | `test_battle_result` |
 | 水面格判定 | `MapView` 与 `WaterOverlay` 各写一遍 `ocean/water*` | **`MapData.is_water_tile()`** | `test_gold_water_overlay` |
 | 剧本动作词表 | 校验器 / runner / 战斗分发 / 尾声分发 / 跳过策略 各抄一份 op 列表 | **`StoryActions`（ALL / SCENE_HANDLED / RUNNER_INTERNAL / EPILOGUE_*）** | `test_story_action_registry` |
+| 小人身上的**一过性文字** | 三处各画各的：`BattleFx._spawn`+DamagePopup（飘字）/ `UnitView` 的 OVERWATCH 计时 / `RetreatMarker`（留痕，仍在原地） | **`FloatTextLayer`（层）+ `FloatTextComponents`（组件目录，8 个组件）**：唯一入口 on_event / on_miss / on_overwatch；常态文字仍归 `UnitView._draw` | `test_float_text_layer` + ARCH_GUARD 禁令表（handle_event/spawn_miss/DamagePopup、show_overwatch_callout/_callout_left） |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

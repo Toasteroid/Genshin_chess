@@ -291,7 +291,8 @@ func _test_heal_is_visible(scene) -> void:
 	if view == null:
 		return
 	var text_before: String = view.hp_text()
-	scene.hud.fx.clear_popups()
+	if scene.hud.float_text != null:
+		scene.hud.float_text.clear_texts()
 	await scene.intents.cast_heal(healer, &"bandage_aid", ally)
 	for i: int in 200:
 		await process_frame
@@ -301,16 +302,16 @@ func _test_heal_is_visible(scene) -> void:
 	_check("治疗后单位视图的血量数字必须刷新（%s -> %s，期望 %s）" % [text_before, view.hp_text(), expected],
 		view.hp_text() == expected)
 	_check("治疗事件被表现层处理（没被静默丢弃）",
-		scene.hud.fx.handled_kinds.has(BattleEvent.Kind.HEALED))
+		scene.hud.float_text != null and scene.hud.float_text.handled_kinds.has(BattleEvent.Kind.HEALED))
 	var found_plus: bool = false
 	for i: int in 30:
-		for text: String in scene.hud.fx.popup_texts():
+		for text: String in scene.hud.float_text.texts():
 			if text.begins_with("+"):
 				found_plus = true
 		if found_plus:
 			break
 		await process_frame
-	_check("治疗后必须有 +N 飘字（实际 %s）" % str(scene.hud.fx.popup_texts()), found_plus)
+	_check("治疗后必须有 +N 飘字（实际 %s）" % str(scene.hud.float_text.texts()), found_plus)
 
 
 ## build() 用 queue_free（延迟释放），当帧还会残留旧槽位，所以要排除已标记删除的。
