@@ -2792,3 +2792,180 @@ OVERWATCH 常量；`BattleFx` 只留准星与弹道。`BattleHud` 建 `float_tex
 读 = `FloatTextComponents` / `FloatTextLayer` / 2 个套件；用户路径 = 点技能按钮（或 AI 放技能）→ 小人头上蓝字。
 
 **未验证项**：真机观感（蓝字位置/字号、与伤害数字同点时的错开档位）需人工看一眼。
+
+### 一〇六 敌方小人精灵（enemy）素材管线：透明底切块 + 按共用对齐烘培
+
+**需求**（`game/assets/ui/pawns/enemy/使用说明.md`）：27 张素材表 = 25 张人形（横 3 竖 2：第 1 行头件、第 2 行衣物；
+列序 右/正/背）+ 2 张陆巡舰（3 视图）。要裁成 6 块（陆巡舰 3 视图），并烘培到与其他小人同一套对齐数据。
+
+**切块（不能用直线格线）**：`enemy_pawns.py` 在 alpha>8 上做连通域（行程并查集），6 个最大块按质心落入 3×2 格，
+其余碎片归自己的格（如 mutant 头顶火焰碎片归其头件）。陆巡舰取最大的 3 个连通域，左→右按
+`[south,north,east]`（landcruiser）/ `[south,east,north]`（mini），**说明文字不是精灵**（丢弃）。
+「头件」「衣物」按 §「对齐」统一压缩成 256×256。
+
+**对齐口径（与运行时同阈值）**：参考框用 alpha>0 的内容框（= Godot `Image.get_used_rect()`，PawnSprite.used_rect_of）；
+128 preset 层 ×2 进 256 画布。衣物统一缩放 `s = max(身体高/衣物高, 身体宽/衣物宽)`（不拉伸），
+底边 = 身体底边，水平中心 = 身体中心（盖住 preset 身体）；头件/发件同一 `s`，
+内容框中心 = preset 头的未偏移中心（`dy = -0.25` 仍由运行时 `LAYER_DY_RATIO` 加，不在 PNG 里烘）。
+重采样用预乘 alpha + 丢弃 <8/255 的振铃，保证 used_rect 不出目标框 1-2px。
+
+**两类拼法（用户口径 2026-12-14 问答）**：
+- **愚人众**（17 个人形，画稿是全包头盔/面具头）：画稿头件 = `head` 层
+  `<id>_head_{front,side,back}.png`（`PawnSprite.layer_path("head")` 走通用后缀 COMMON_SUFFIX；
+  画稿头自带脸，不再用 preset 头）。
+- **冬契军**（8 个，画稿头件**只有头发+头饰**，没有脸）：画稿头件 = `hair` 层
+  `<id>_hair_{south,east,north}.png`，preset 头 `female_average_normal`/`male_average_normal` 保留并染肤色
+  （`head_scale = 0.45` 让 preset 的脸正好落在发际开口里）；4 个女性身体：
+  artillery / guerrilla / priest / self_destructor，其余 4 个用男性体（同使用说明）。
+- **preset 身体**：用户初选「保留并染肤色」，实渲染发现**侧视（east/west）画稿衣物轮廓比 preset 身体窄**，
+  背后会露出一大片肤色块 → 用户改口径为 **`show_body: false`**（身体仍作为 `canvas_rect()` 的几何锚点存在但不绘制）。
+- **陆巡舰**：直接裁 3 视图，`cut/` 与 `done/` 同名同图（`<id>_{south,east,north}.png`），占地 4×2 / 2×2 留待接线。
+- **试过 `naked_thin` 身体（2026-12-14 用户追加试算）**：默认缩放（head_scale/不缩放）下把身体换成 thin 体，
+  body 可见像素占身体轮廓的比例从 14.8% 降到 6.9%（单卷仍 2%~14%，最差 fatui_mutant 侧视 19.8%），
+  **不能保证「身体不超出衣服」**：画稿衣物本身在下摆开叉/侧视背后/腰部留有透明缝隙，任何 preset 身体轮廓都会从这些缝里露出来；
+  若再把 body 用 layer_fit 缩到 `k = 0.42~0.78`（windfae_priest 在任何 k>0 都露，画稿中心有洞），才能真正不露，等于不显示身体。
+  → 结论仍然是 `show_body: false` + 身体只当几何锚点。
+
+**接线**：只改 4 个标注「取代现有素材」的敌人（`fatui_7thguard_arsonist` / `fatui_7thguard_captain` /
+`fatui_guerrilla` / `fatui_line_infantry`）的 `data/units/<id>.json`：`pawn.head/apparel` 指向 `enemy/done/`，
+`show_body: false`，删 `hair`/`headgear`/`tints`。其余 21 张素材只交付文件（无单位 JSON），陆巡舰未接线。
+资产归属已在 `asset_ownership.json` 的 `shared: assets/ui/pawns/` 内，无需改表。
+
+**工具**：`game/tools/asset_tools/enemy_pawns.py`（`--write` 写 cut/done，`--preview` 出 3 向接触表）+
+`compose_pawn.py`（按 PawnSprite 几何合成，只供 QA 预览，不参与运行时）。
+
+**守卫**：新套件 `game/tests/test_enemy_pawns.gd`（899 项）：27 源表、cut/done 齐全且 256×256、衣物盖住 preset 身体
+（宽度/底边/顶边）、头/发件中心 = preset 头中心、陆巡舰丢掉了说明文字、4 个接线单位的 PawnSprite 真 `draw_into`。
+
+**基线**：改了 shared 单位 → `volume_fingerprints.json` 的 vol1 / vol2 / shared 三卷指纹按预期变化（已更新，
+原因即本节）；战斗+剧本 digest 未变（22/22）。
+
+**未验证项**：游戏内实机观感（256 图已按 PawnSprite 几何合成预览 25×3 向通过肉眼检查，未进真机截图）；
+冬契军与其余 13 个愚人众暂无单位 JSON；陆巡舰视图未接入单位/占格系统。
+
+### 一〇七 脚下露出（feet-only body）+ 敌人单位进调参器（同类型批量修正 + 一键预览）
+
+**问题①（用户 2026-12-14）**：愚人众单位的脚部（身体最末端）应露在衣摆外，且**不许露出两侧**；**不许用 layer_fit**（一切 layer_fit 都可被反向计算）。
+
+**做法（烘焙进资产，运行时零 layer_fit）**：
+- 新增 6 张脚部条：`enemy/done/feet_{male,female}_{front,side,back}.png`（256 画布、`enemy_pawns.py --write` 生成）——
+  只保留 preset body（128→256 最近邻）**最底端 FEET_BAND=26px**，其余透明；底边与 preset body 底边一致
+  （`canvas_rect()` 的脚底锚点不变，`show_body=false` 时锚点也不变——顺带修了调参器 `bodyBottomFrac` 用 fit 公式的偏差）。
+- 愚人众（17 个人形）的 `pawn`：`body = enemy/done/feet_male`、`tints.body = #F1D9C6`（不再 `show_body:false`）；
+  衣摆底边在烘焙时抬高 **FEET_SHOW=22px**（`enemy_pawns.bake_unit`，仅愚人众；冬契军暂保持 `show_body:false`）。
+- 结果：侧面永远不会露出（像素上不存在），只露衣摆下 22px 的「脚部」条（含 4px 压在衣摆下防缝）。
+- 已把 4 个接线敌人的单位 JSON 改指 `feet_male`；`compose_pawn.py` / 3 向渲染脚本自动跟随。
+
+**问题②（用户 2026-12-14）**：冬契军正面头身分离、侧面头/发/体不搭边（前一版 `head_scale 0.45` + 发件 bbox 中心对头心的启发式对「细长/不对称发件」失效；我交付前只做全表肉眼过一遍、没逐单位放大验）。
+
+**用户给的方法（采纳）**：敌人单位进**角色调参器** `game/tools/pawn_tuner.html`；摆好一个类型（愚人众/冬契军）后把一套修正值应用同类型全部，渲染 + 一键预览；用户给修正值，Agent 反推回烘焙（最终数据不带 layer_fit）。
+
+**实现**：
+- `enemy_pawns.py --write` 生成 `game/tools/asset_tools/enemy_tuner_manifest.json`（25 预设：bases/hidden/dy/head_scale/type，165 个包围盒），
+  `game/tools/sync/sync_enemy_tuner.mjs` 注入 `pawn_tuner.html` 的 `ENEMY_TUNER` 标记块（`ENEMY_PRESETS` / `ENEMY_BBOX_INLINE` 合入 `PRESETS` / `BBOX_TABLE`）。
+- 调参器新增：`presetType/typeIds`、`captureFix`（三方向 × 全层的 dx/dy/sx/sy/visible）、`applyFixToType`（存到同类型每个单位的 `_typeFix`，切换单位时 overlay 到 `STATES`）、`clearTypeFix`、`previewType`（同类型全部单位 × 3 方向，几何与 PawnSprite 同源）与「下载预览 PNG」「导出含 enemy_type + type_corrections」。
+- 预览放在主区（#typePreviewWrap），可收起；`pawn_tuner.html` 从 HEAD 恢复后**整文件重打补丁**（中途一次 `read limit` 截断导致 `</script>` 丢失，已用 git 恢复 + Python 整文件补丁修复，教训：改大 HTML 不能按行数上限读一半再写回）。
+- 守卫：新 `game/tools/tests/test_enemy_tuner.mjs`（Edge headless CDP，23 项：25 敌人进调参器 / 冬契军三向素材载入无错 / head_scale 0.45 / body 隐藏 / 改 hair.dx 0.125 后 applyFixToType → spin 到 windfae_priest / 愚人众不受影响且 body=feet_male 可见 / previewType 画布 8×3 / 导出带 type_corrections / clearTypeFix 生效 / 截图落盘）；`test_pawn_tuner.mjs` 40 项保持绿。
+- `test_enemy_pawns.gd`：衣物底边断言分类型（愚人众 = body_bottom−22，冬契军 = body_bottom）；新增 feet 条段测试；真实画层断言改 `body→apparel→head`（929 项）。
+
+**未验证 / 仍待**：冬契军的对齐修正需用户在调参器里给 `type_corrections` 后再反推（本轮只搭好工具）；愚人众的脚部也允许用户在调参器里再调 body/apparel。
+
+**追加（2026-12-14 晚，用户报障后）**：
+- **调参器图层顺序回归（真 bug，非本轮新引入）**：调参器 `order` 是写死的 `body,head,hair,apparel,headgear,weapon`，
+  既不是 `PawnSprite.LAYER_ORDER`（`body,apparel,head,hair,headgear,weapon`），也从不读单位 JSON 的
+  `pawn.layer_order`（vodyanitsa = `body,head,apparel,hair,headgear`）→ 愚人众画稿头在 `head` 层会被衣物盖住
+  （看起来「预览错乱」），vodyanitsa 的「头发压裙子、裙子压头」也失效。修法：`DEFAULT_ORDER` = PawnSprite.LAYER_ORDER；
+  `applyPreset` 用 `presetOrder(p)`（`p.layer_order` 或默认），`moveLayer` 写回当前 preset 的 `layer_order`；
+  `sync_tuner_presets.mjs` 新增 `ORDER_FROM_GAME`（从单位 JSON 的 `layer_order` 生成）；
+  `applyUnitJson` 读 `pawn.layer_order`。同时删掉 vodyanitsa preset 里手写的旧 `fit`（它的 layer_fit 2026-12-03 已烘进 PNG，
+  调参器却一直套着旧 fit → 与游戏不一致；FIT_FROM_GAME 现在为空 = 与游戏 JSON 一致）。
+- **脚部条宽度**：0.5 太细 → `FEET_WIDTH_SCALE = 0.7`（介于原始 1.0 与半宽之间）；高度不变（band 26 / 露 22）。
+- **切换类型时清掉上一类型的预览画布**（避免停留在别的类型上误导）。
+- 守卫：`test_enemy_tuner.mjs` 28 项（+开机 vodyanitsa 层序 = 单位 JSON `layer_order`、+fatui 层序 = LAYER_ORDER、
+  页面列表自上而下 = weapon,headgear,hair,head,apparel,body、+vodyanitsa 截图），`test_pawn_tuner.mjs` 40 项绿；
+  截图 `doc/enemy_pawns_preview/tuner_vodyanitsa.png` / `tuner_preview_fatui.png`（头在衣上、脚部条）已人工看过。
+
+**再次更正（2026-12-14 晚，用户看图后）**：**脚部条方案作废** —— 衣摆开口比整块底边高，条状资产与衣摆之间出现大空隙。
+改为用户口径：**愚人众 = 正常放置 preset 身体 + 遮罩裁剪**：
+- `enemy_pawns.py` 的 `_masked_body()` 为每个愚人众 × 三方向烘 <id>_body_{front,side,back}.png（256 画布）：
+  preset body（128 最近邻 ×2，位置/比例与游戏 `canvas_rect()` 的锚点一致）保留像素 =
+  身体 ∩ ( 被烘焙衣物盖住 ∪ y ≥ 身体底边 − `FEET_ZONE`(18px) )；其余全部透明（两侧/上部的"超出衣物"部分被遮罩裁掉）。
+- 衣摆不再抬高（`FEET_SHOW` 删除）；愚人众 `pawn.body = enemy/done/<id>_body`，`tints.body = #F1D9C6`；4 个接线单位 JSON 同步改指。
+- 删除旧 `feet_male / feet_female` 资产与 `write_feet_assets`；调参器 manifest 重新生成（25 预设 / 213 包围盒）。
+- 守卫 `test_enemy_pawns.gd` 1154 项：新增 `_test_masked_bodies`（51 个遮罩身体：256、底边 = preset 身体底边、脚部区以上 0 泄漏像素、脚部区有身体像素），
+  衣物底边断言恢复为 = 身体底边；`test_enemy_tuner.mjs` 28 项（body 断言改为 `_body`）。
+
+**再更正（同晚，用户截图指出「衣摆开口与脚部之间仍有空隙」）**：固定的底端 18px 脚部区不够——
+衣摆中央开口的顶边高于「底边-18」，中间那一截被遮罩裁空。改 `_masked_body`：
+- `zone_top = min(body_bottom - 3, max(`_opening_top(app, body_box)`, body_top + 半身高))`，其中
+  `_opening_top` = 从身体底边往上扫描「中央 8% 宽条带里没有任何衣物像素（alpha≥16）」的最高一段的顶行；
+- 于是身体在衣摆开口里从开口顶一路连续到脚底（无空行），且衣摆完全盖住底面时兜底保留身体最后 3 行，
+  保证遮罩身体底边 == preset 身体底边（`bodyBottomFrac` 不变）；上半身超出衣物的像素仍全部裁掉。
+- 守卫 `test_enemy_pawns.gd` 1205 项：`_test_masked_bodies` 改为动态判定——上半身 0 泄漏、衣摆开口内逐行连续（0 空行）、下半身有身体像素、
+  底边 = preset 身体底边；调参器/三视图重新生成并人工看过（line_infantry 正面衣摆开口里的腿脚已与衣摆相接）。
+
+**最终口径（2026-12-14 晚，用户：「你用 thin 身体，就没有这个问题了」）**：
+- 愚人众身体的 preset 基础从 `naked_male` 改为 **`naked_thin`**（窄身体，不再从衣物两侧/臂洞漏肉）。
+- 遮罩改为「**leak 连通片**」：leak = 身体 ∩ ( 该行衣物水平轮廓内且衣物透明 )；
+  只保留「从最底露出行经竖向膨胀（≤ `LEAK_GAP_FRAC`=0.12×身高）连通上去的那一片 leak」（衣摆开口里的腿脚），
+  其他 leak（臂洞/腰侧/领口）全部裁掉；衣物盖住的像素保留；最底 3 行无条件兜底（遮罩身体底边 == preset 身体底边）；
+  最底露出行离身体底边 > `BOTTOM_TOL_FRAC`=0.12×身高 时视为「不是底部脚部」→ 该方向完全不露。
+- 生成 `game/tools/asset_tools/enemy_body_mask_meta.json`（`zones[unit][dir] = {top,bottom,visible_px}`），
+  测试 `_test_masked_bodies` 以 meta 为 oracle 断言：底边 = preset 底边 ±1、区外可见像素 0、可见像素数 = meta、
+  脚部区有可见像素。`test_enemy_pawns.gd` 1155 项全绿；三视图/调参器截图已人工看过（thin 身体 + 开口连续、无侧漏）。
+- 走过弯路（记录避免重犯）：脚部条（空隙）→ 底部 18px 矩形（空隙）→ 按列扫描开口顶（被衣带挡住误判）→
+  行轮廓全填充（腰侧/臂洞漏肉）→ leak 连通片 + thin 身体。根因是之前一直用厚身体 naked_male 导致衣物轮廓内也漏。
+
+**冬契军对齐（2026-12-14 晚，用户口径）**：唤风者头发太低→单独上移；其他 7 个单位头发和头整体太高→整体下移。
+- `enemy_pawns.py` 新增 `WINDFAE_HEAD_SHIFT`（artillery 19 / engineer 16 / guerrilla 18 / priest 18 /
+  self_destructor 19 / shieldman 18 / spearman 16 / teleporter 0，256 画布 px，三方向同值）与
+  `WINDFAE_HAIR_EXTRA = {teleporter: -16}`。
+- **冬契军的 preset 头改为烘焙资产** `done/<id>_head_{front,side,back}.png`（256×256 = preset 头 ×2×0.45，
+  中心 = 缩放后头心 + HEAD_SHIFT + shift，bake_layer dy_shift=HEAD_SHIFT 抵消运行时 -64）；
+  `pawn_dict` 冬契军去掉 `head_scale`（运行时不再有 head_scale/layer_fit，全部烘进 PNG）；
+  hair 件中心 = preset 头心 + shift + extra。
+- 依据：south 方向 presets 头下缘 86 vs 衣领（颈部窄带）102–106 → 缺口 16–19px；按缺口值下移后前/侧/背三视图
+  头都与衣领相接（已看 [windfae_1/2.png]）。唤风者 hair 上移 16 后脸部露出。
+- 守卫：`test_enemy_pawns.gd` 1252 项（新增 windfae align meta `enemy_windfae_align_meta.json` 作 oracle：
+  hair 中心 = 头心 + shift + extra、烘焙头中心 = 缩放头心 + shift、烘焙头尺寸 = 2×0.45×preset、烘焙头文件 256）；
+  `test_enemy_tuner.mjs` 28 项（冬契军 head 层 sx=1 = 烘焙图）；`test_pawn_tuner.mjs` 40 项。
+
+**愚人众头盔（2026-12-14 晚，用户：「把脑袋往下一些就行了」）**：`FATUI_HEAD_SHIFT = 12`（256 画布 px，三方向同值），
+在 `bake_unit` 里加到 `headgear`（= 愚人众烘焙头件 `<id>_head_*`）的 target center；
+meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 oracle；`test_enemy_pawns.gd` 1252 项
+（愚人众头件中心 = preset 头中心 + 12）。三视图 fatui_1..3 / windfae_1..2 已重渲染并人工看过（头盔/毛领压到衣领上）。
+
+**冬契军：按用户调参器 JSON（windfae_artillery 的 type_corrections）反推并套给全部 8 个**（2026-12-14 晚）：
+- 反推公式（调参器状态 == 游戏 layer_fit；head/hair 默认 dy = LAYER_DY_RATIO = -0.25；本 JSON sx=sy=1 → 纯平移）：
+  `Δpng = (dx*256, (dy + 0.25)*256)`；以炮兵当时烘焙态（head/hair 各 +19px）为基线相加，得到统一绝对偏移：
+  - `WINDFAE_HEAD_OFFSET`（相对缩放后头心 / 256 画布 px）：south (-1.2288, 33.1312)、east (11.9808, 22.1488)、north (-1.8688, 31.4672)
+  - `WINDFAE_HAIR_OFFSET`（相对 preset 头心）：south (0, 50.3344)、east (-1.8944, 44.216)、north (1.2544, 50.2064)
+- 删除旧的 `WINDFAE_HEAD_SHIFT` / `WINDFAE_HAIR_EXTRA` 按单位猜测值（含唤风者单独 -16）；现在 8 个冬契军全部用同一套偏移（之后用户会点名例外单位单独调）。
+- 数值核对（python 验证脚本）：烘焙后 PNG 中心 = 旧 PNG 中心 + Δ；即运行时默认 fit 画出的中心 = 旧绘出中心 + (dx*256, dy*256)，与用户 JSON 意图最大偏差 ≤0.9px。
+- meta `enemy_windfae_align_meta.json` 改存 `head_offset`/`hair_offset`（{dir:[dx,dy]}）；`test_enemy_pawns.gd` 1252 项按此 oracle 断言 hair 中心 = 头心 + hair_offset、烘焙头中心 = 缩放头心 + head_offset；调参器/tuner 测试 28+40 绿；三视图重渲染。
+
+**冬契军：逐单位调参器 JSON 反推烘焙（2026-12-15，用户给 engineer / guerrilla+priest / shieldman / spearman / teleporter 的导出）**：
+- **这是重新烘焙，不是运行时数据**：`apply_tuner_state()` 把调参器层状态 `[dx,dy,sx,sy]` 作为**仿射变换**作用到 256 画布 PNG 内容：
+  `p' = 128 + (p-128)*(sx,sy) + (dx*256, (dy - 默认dy)*256)`（head/hair 默认 dy=-0.25；`resize_clean` 预乘缩放 + 绕画布中心平移），重写 `done/<id>_{head,hair}_*.png`。
+  运行时仍是默认 fit（无 layer_fit、无 offset、无 head_scale）；每单位只有自己的 PNG（素材本来就逐单位）。
+- 修正值只作为**烘焙输入**存 `game/tools/asset_tools/enemy_windfae_corrections.json`（{unit:{dir:{layer:[dx,dy,sx,sy]}}}，含 apparel/headgear/weapon：非默认值直接 RuntimeError，不静默忽略）；
+  `enemy_windfae_align_meta.json` 增加 `corrections` 作测试 oracle。炮兵 = 基础烘焙态（上一轮已烘）；`windfae_self_destructor` 尚无 JSON，保持基础态（炮兵）待用户提供。
+- 验证：python 核对 6 单位 × 3 方向 × head/hair 共 36 项：烘焙后 PNG 中心/尺寸 vs 反推公式最大偏差 ≤1.2px / ≤1px（含 teleporter east 的 sx/sy 非等比缩放）；
+  `test_enemy_pawns.gd` 1252 项（中心 = 反推公式 ±3、烘焙头尺寸 = 2×0.45×preset×s ±4）、`test_enemy_tuner.mjs` 28、`test_pawn_tuner.mjs` 40 绿；三视图 windfae_1/2 重渲染。
+
+**敌人单位实机验收场景（2026-12-15 用户：「把所有单位的素材导入游戏里面，在空地图上依次渲染，互不重叠，我要看实机效果」）**：
+- `enemy_pawns.py` 新增 `--manifest` → `game/tools/asset_tools/enemy_showcase_manifest.json`（27 条：25 人形 = 与运行时一致的 `pawn` dict；2 载具 = done/ 三视图路径；中英文名 + 方向中文名）。
+- 新场景 `game/tools/showcase/enemy_showcase.tscn` + `enemy_showcase.gd`：整屏空地图格（32px 棋盘底 + 格线，无单位/道具）；
+  人形用游戏同一渲染器 `PawnPreview`（`PawnSprite`）逐单位 × 三方向（`set_facing south/east/north`）按 5 单位/行 × 3 视角排布（间距 96px，单位名 + 方向标签用 STKaiti）；
+  载具 Sprite2D 按 1.6 格高放底部一行（标「未接单位配置」）；跑完自动保存视口截图到 `doc/enemy_pawns_preview/enemy_showcase_ingame.png` 并退出。
+- 机械防重叠：每槽位按 1 格宽 × 1.6 格高（脚底 = 中心 +6）建占位矩形，脚本内两两 `Rect2.intersects` 断言；运行输出
+  `SHOWCASE_SLOTS pawns=75 vehicles=6 overlaps=0 failures=0`（非 0 即 quit(1) + push_error）。
+- 运行方式（真窗口、真引擎渲染）：`godot --path game --resolution 1920x1080 res://tools/showcase/enemy_showcase.tscn`；
+  另出 2880×1620（窗口 150% 缩放，逻辑坐标仍 1920×1080）`-- --out=../doc/enemy_pawns_preview/enemy_showcase_ingame_150pct.png`。
+- 结果：两张实机截图已落盘并人工看过（25 单位 × 3 视角 + 2 载具 × 3 视角，标签不重叠，无空白/缺贴图）；`--import` 后 done/ 贴图均已在引擎内正常加载。
+
+**修正（用户：「一闪而过，刚打开就关掉了」）**：`enemy_showcase.gd` 原来 `_ready` 无条件 `_capture()` 并 `quit`；
+改为**只有带用户参数 `-- --capture` 时才自动截图+退出**；默认交互查看保持窗口（Esc / 关窗口退出，`_unhandled_input` 处理 `ui_cancel`）。
+验证：`-- --capture` 仍输出 `SHOWCASE_SLOTS pawns=75 vehicles=6 overlaps=0 failures=0` 并写出 1920×1080 PNG；
+无 `--capture` 运行（`--quit-after 90`）不自动退出、退出码 0。
+

@@ -284,7 +284,7 @@ BattleAction（事件/行动栈）
 ## 8. 验证命令
 
 ~~~
-cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（198 套件/6913 断言/~86s；含 ARCH_GUARD / COMMIT_GUARD）
+cd game; powershell -NoProfile -File tools\run_all_tests.ps1   # 全量并行（214 套件/8600 断言/~100s；含 ARCH_GUARD / COMMIT_GUARD）
 powershell -NoProfile -File tools\check_volumes.ps1 -Scope all  # 章节隔离门禁（审计 + 指纹 + digest）
 node game/tools/tests/test_architecture.mjs                    # 架构守卫（已并入全量，单独跑用这条）
 node game/tools/tests/test_map_editor_dom.mjs                  # 编辑器 DOM 185 项

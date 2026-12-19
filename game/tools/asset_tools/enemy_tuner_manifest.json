@@ -1,0 +1,2278 @@
+{
+ "presets": {
+  "fatui_7thguard_arsonist": {
+   "label": "愚人众第七近卫军纵火者",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_7thguard_captain": {
+   "label": "愚人众第七近卫军队长",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_7thguard_captain_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_7thguard_captain_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_7thguard_captain_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_biochemicals": {
+   "label": "愚人众生化兵",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_biochemicals_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_biochemicals_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_biochemicals_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_blizzard_artillery": {
+   "label": "愚人众暴风雪炮手",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_blizzard_artillery_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_blizzard_artillery_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_blizzard_artillery_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_commander": {
+   "label": "愚人众指挥官",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_commander_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_commander_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_commander_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_commissar": {
+   "label": "愚人众政委",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_commissar_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_commissar_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_commissar_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_ghost": {
+   "label": "幽灵",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_ghost_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_ghost_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_ghost_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_guerrilla": {
+   "label": "愚人众游击兵",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_guerrilla_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_guerrilla_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_guerrilla_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_holyfool": {
+   "label": "圣愚",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_holyfool_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_holyfool_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_holyfool_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_houndtrainer": {
+   "label": "愚人众战犬训练师",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_houndtrainer_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_houndtrainer_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_houndtrainer_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_ironcurtain": {
+   "label": "铁幕",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_ironcurtain_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_ironcurtain_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_ironcurtain_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_line_infantry": {
+   "label": "愚人众线列军",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_line_infantry_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_line_infantry_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_line_infantry_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_meteorology": {
+   "label": "愚人众工程兵",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_meteorology_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_meteorology_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_meteorology_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_mutant": {
+   "label": "异变者",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_mutant_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_mutant_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_mutant_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_psychics": {
+   "label": "愚人众第七近卫军灵能士兵",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_psychics_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_psychics_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_psychics_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_towerguard": {
+   "label": "愚人众第七近卫军塔卫",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_towerguard_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_towerguard_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_towerguard_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "fatui_windcavalry": {
+   "label": "愚人众第七近卫军翼骑兵",
+   "type": "fatui",
+   "bases": {
+    "body": "../assets/ui/pawns/enemy/done/fatui_windcavalry_body",
+    "head": "../assets/ui/pawns/enemy/done/fatui_windcavalry_head",
+    "apparel": "../assets/ui/pawns/enemy/done/fatui_windcavalry_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [],
+   "weapon": ""
+  },
+  "windfae_artillery": {
+   "label": "冬契军炮兵",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_female",
+    "head": "../assets/ui/pawns/enemy/done/windfae_artillery_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_artillery_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_artillery_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_engineer": {
+   "label": "冬契军工程师",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_male",
+    "head": "../assets/ui/pawns/enemy/done/windfae_engineer_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_engineer_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_engineer_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_guerrilla": {
+   "label": "冬契军游击兵",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_female",
+    "head": "../assets/ui/pawns/enemy/done/windfae_guerrilla_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_guerrilla_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_guerrilla_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_priest": {
+   "label": "冬契军牧师",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_female",
+    "head": "../assets/ui/pawns/enemy/done/windfae_priest_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_priest_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_priest_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_self_destructor": {
+   "label": "冬契军突进者",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_female",
+    "head": "../assets/ui/pawns/enemy/done/windfae_self_destructor_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_self_destructor_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_self_destructor_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_shieldman": {
+   "label": "冬契军盾卫",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_male",
+    "head": "../assets/ui/pawns/enemy/done/windfae_shieldman_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_shieldman_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_shieldman_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_spearman": {
+   "label": "冬契军长矛兵",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_male",
+    "head": "../assets/ui/pawns/enemy/done/windfae_spearman_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_spearman_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_spearman_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  },
+  "windfae_teleporter": {
+   "label": "冬契军唤风者",
+   "type": "windfae",
+   "bases": {
+    "body": "../assets/ui/pawns/preset/bodies/naked_male",
+    "head": "../assets/ui/pawns/enemy/done/windfae_teleporter_head",
+    "hair": "../assets/ui/pawns/enemy/done/windfae_teleporter_hair",
+    "apparel": "../assets/ui/pawns/enemy/done/windfae_teleporter_apparel"
+   },
+   "dy": {
+    "head": -0.25,
+    "hair": -0.25,
+    "headgear": -0.25
+   },
+   "hidden": [
+    "body"
+   ],
+   "weapon": ""
+  }
+ },
+ "bboxes": {
+  "fatui_7thguard_arsonist_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_body_side.png": {
+   "x": 86,
+   "y": 88,
+   "w": 68,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_head_front.png": {
+   "x": 82,
+   "y": 99,
+   "w": 89,
+   "h": 82,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_head_side.png": {
+   "x": 90,
+   "y": 100,
+   "w": 73,
+   "h": 80,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_head_back.png": {
+   "x": 84,
+   "y": 99,
+   "w": 83,
+   "h": 82,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_apparel_south.png": {
+   "x": 76,
+   "y": 86,
+   "w": 99,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_apparel_east.png": {
+   "x": 82,
+   "y": 88,
+   "w": 73,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_arsonist_apparel_north.png": {
+   "x": 76,
+   "y": 86,
+   "w": 99,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_head_front.png": {
+   "x": 81,
+   "y": 99,
+   "w": 90,
+   "h": 82,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_head_side.png": {
+   "x": 88,
+   "y": 100,
+   "w": 75,
+   "h": 80,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_head_back.png": {
+   "x": 84,
+   "y": 100,
+   "w": 83,
+   "h": 81,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_apparel_south.png": {
+   "x": 68,
+   "y": 86,
+   "w": 114,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_apparel_east.png": {
+   "x": 80,
+   "y": 88,
+   "w": 79,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_7thguard_captain_apparel_north.png": {
+   "x": 76,
+   "y": 86,
+   "w": 99,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_body_side.png": {
+   "x": 86,
+   "y": 96,
+   "w": 68,
+   "h": 120,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_head_front.png": {
+   "x": 84,
+   "y": 98,
+   "w": 85,
+   "h": 84,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_head_side.png": {
+   "x": 91,
+   "y": 100,
+   "w": 70,
+   "h": 80,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_head_back.png": {
+   "x": 82,
+   "y": 98,
+   "w": 88,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_apparel_south.png": {
+   "x": 72,
+   "y": 86,
+   "w": 107,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_apparel_east.png": {
+   "x": 74,
+   "y": 88,
+   "w": 90,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_biochemicals_apparel_north.png": {
+   "x": 73,
+   "y": 86,
+   "w": 104,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_head_front.png": {
+   "x": 80,
+   "y": 95,
+   "w": 91,
+   "h": 90,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_head_side.png": {
+   "x": 87,
+   "y": 96,
+   "w": 78,
+   "h": 89,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_head_back.png": {
+   "x": 80,
+   "y": 95,
+   "w": 93,
+   "h": 90,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_apparel_south.png": {
+   "x": 68,
+   "y": 86,
+   "w": 114,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_apparel_east.png": {
+   "x": 78,
+   "y": 88,
+   "w": 82,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_blizzard_artillery_apparel_north.png": {
+   "x": 70,
+   "y": 86,
+   "w": 110,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_head_front.png": {
+   "x": 80,
+   "y": 95,
+   "w": 91,
+   "h": 90,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_head_side.png": {
+   "x": 87,
+   "y": 96,
+   "w": 78,
+   "h": 89,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_head_back.png": {
+   "x": 80,
+   "y": 96,
+   "w": 93,
+   "h": 89,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_apparel_south.png": {
+   "x": 68,
+   "y": 86,
+   "w": 114,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_apparel_east.png": {
+   "x": 78,
+   "y": 88,
+   "w": 82,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commander_apparel_north.png": {
+   "x": 70,
+   "y": 86,
+   "w": 110,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 69,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_head_front.png": {
+   "x": 83,
+   "y": 98,
+   "w": 86,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_head_side.png": {
+   "x": 90,
+   "y": 98,
+   "w": 73,
+   "h": 84,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_head_back.png": {
+   "x": 80,
+   "y": 95,
+   "w": 93,
+   "h": 90,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_apparel_south.png": {
+   "x": 71,
+   "y": 86,
+   "w": 108,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_apparel_east.png": {
+   "x": 80,
+   "y": 88,
+   "w": 77,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_commissar_apparel_north.png": {
+   "x": 70,
+   "y": 86,
+   "w": 110,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 69,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_head_front.png": {
+   "x": 83,
+   "y": 97,
+   "w": 86,
+   "h": 86,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_head_side.png": {
+   "x": 90,
+   "y": 98,
+   "w": 73,
+   "h": 84,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_head_back.png": {
+   "x": 82,
+   "y": 98,
+   "w": 89,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_apparel_south.png": {
+   "x": 71,
+   "y": 86,
+   "w": 108,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_apparel_east.png": {
+   "x": 80,
+   "y": 88,
+   "w": 77,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ghost_apparel_north.png": {
+   "x": 72,
+   "y": 86,
+   "w": 105,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_body_side.png": {
+   "x": 86,
+   "y": 89,
+   "w": 66,
+   "h": 127,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_head_front.png": {
+   "x": 78,
+   "y": 93,
+   "w": 96,
+   "h": 94,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_head_side.png": {
+   "x": 82,
+   "y": 92,
+   "w": 89,
+   "h": 95,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_head_back.png": {
+   "x": 76,
+   "y": 92,
+   "w": 101,
+   "h": 96,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_apparel_south.png": {
+   "x": 64,
+   "y": 86,
+   "w": 121,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_apparel_east.png": {
+   "x": 81,
+   "y": 88,
+   "w": 76,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_guerrilla_apparel_north.png": {
+   "x": 66,
+   "y": 86,
+   "w": 119,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_head_front.png": {
+   "x": 82,
+   "y": 96,
+   "w": 89,
+   "h": 87,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_head_side.png": {
+   "x": 86,
+   "y": 98,
+   "w": 80,
+   "h": 84,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_head_back.png": {
+   "x": 82,
+   "y": 98,
+   "w": 89,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_apparel_south.png": {
+   "x": 69,
+   "y": 86,
+   "w": 112,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_apparel_east.png": {
+   "x": 77,
+   "y": 88,
+   "w": 84,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_holyfool_apparel_north.png": {
+   "x": 72,
+   "y": 86,
+   "w": 105,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_body_side.png": {
+   "x": 88,
+   "y": 88,
+   "w": 64,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_head_front.png": {
+   "x": 84,
+   "y": 98,
+   "w": 85,
+   "h": 84,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_head_side.png": {
+   "x": 86,
+   "y": 100,
+   "w": 79,
+   "h": 81,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_head_back.png": {
+   "x": 83,
+   "y": 98,
+   "w": 86,
+   "h": 83,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_apparel_south.png": {
+   "x": 68,
+   "y": 86,
+   "w": 113,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_apparel_east.png": {
+   "x": 84,
+   "y": 85,
+   "w": 70,
+   "h": 131,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_houndtrainer_apparel_north.png": {
+   "x": 70,
+   "y": 86,
+   "w": 111,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_head_front.png": {
+   "x": 82,
+   "y": 93,
+   "w": 89,
+   "h": 94,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_head_side.png": {
+   "x": 88,
+   "y": 96,
+   "w": 75,
+   "h": 89,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_head_back.png": {
+   "x": 83,
+   "y": 96,
+   "w": 86,
+   "h": 88,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_apparel_south.png": {
+   "x": 69,
+   "y": 86,
+   "w": 112,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_apparel_east.png": {
+   "x": 77,
+   "y": 88,
+   "w": 84,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_ironcurtain_apparel_north.png": {
+   "x": 73,
+   "y": 86,
+   "w": 104,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_head_front.png": {
+   "x": 82,
+   "y": 95,
+   "w": 89,
+   "h": 90,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_head_side.png": {
+   "x": 87,
+   "y": 98,
+   "w": 78,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_head_back.png": {
+   "x": 82,
+   "y": 98,
+   "w": 88,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_apparel_south.png": {
+   "x": 69,
+   "y": 86,
+   "w": 112,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_apparel_east.png": {
+   "x": 77,
+   "y": 88,
+   "w": 84,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_line_infantry_apparel_north.png": {
+   "x": 72,
+   "y": 86,
+   "w": 105,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_body_side.png": {
+   "x": 84,
+   "y": 88,
+   "w": 70,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_head_front.png": {
+   "x": 82,
+   "y": 96,
+   "w": 87,
+   "h": 88,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_head_side.png": {
+   "x": 87,
+   "y": 98,
+   "w": 78,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_head_back.png": {
+   "x": 82,
+   "y": 98,
+   "w": 87,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_apparel_south.png": {
+   "x": 70,
+   "y": 86,
+   "w": 110,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_apparel_east.png": {
+   "x": 77,
+   "y": 88,
+   "w": 84,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_meteorology_apparel_north.png": {
+   "x": 72,
+   "y": 86,
+   "w": 105,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_body_side.png": {
+   "x": 86,
+   "y": 88,
+   "w": 68,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_head_front.png": {
+   "x": 100,
+   "y": 98,
+   "w": 51,
+   "h": 83,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_head_side.png": {
+   "x": 88,
+   "y": 100,
+   "w": 76,
+   "h": 79,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_head_back.png": {
+   "x": 100,
+   "y": 102,
+   "w": 53,
+   "h": 77,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_apparel_south.png": {
+   "x": 75,
+   "y": 86,
+   "w": 100,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_apparel_east.png": {
+   "x": 84,
+   "y": 77,
+   "w": 70,
+   "h": 139,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_mutant_apparel_north.png": {
+   "x": 74,
+   "y": 86,
+   "w": 101,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_body_side.png": {
+   "x": 86,
+   "y": 88,
+   "w": 68,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_head_front.png": {
+   "x": 92,
+   "y": 98,
+   "w": 69,
+   "h": 83,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_head_side.png": {
+   "x": 91,
+   "y": 101,
+   "w": 70,
+   "h": 78,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_head_back.png": {
+   "x": 90,
+   "y": 101,
+   "w": 72,
+   "h": 78,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_apparel_south.png": {
+   "x": 70,
+   "y": 86,
+   "w": 111,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_apparel_east.png": {
+   "x": 82,
+   "y": 88,
+   "w": 74,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_psychics_apparel_north.png": {
+   "x": 78,
+   "y": 86,
+   "w": 95,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_body_side.png": {
+   "x": 86,
+   "y": 88,
+   "w": 68,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_head_front.png": {
+   "x": 91,
+   "y": 98,
+   "w": 70,
+   "h": 83,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_head_side.png": {
+   "x": 90,
+   "y": 100,
+   "w": 71,
+   "h": 80,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_head_back.png": {
+   "x": 90,
+   "y": 101,
+   "w": 71,
+   "h": 78,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_apparel_south.png": {
+   "x": 70,
+   "y": 86,
+   "w": 111,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_apparel_east.png": {
+   "x": 82,
+   "y": 88,
+   "w": 75,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_towerguard_apparel_north.png": {
+   "x": 78,
+   "y": 86,
+   "w": 95,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_body_front.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_body_side.png": {
+   "x": 86,
+   "y": 88,
+   "w": 68,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_body_back.png": {
+   "x": 98,
+   "y": 86,
+   "w": 54,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_head_front.png": {
+   "x": 92,
+   "y": 99,
+   "w": 69,
+   "h": 82,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_head_side.png": {
+   "x": 91,
+   "y": 101,
+   "w": 70,
+   "h": 78,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_head_back.png": {
+   "x": 90,
+   "y": 101,
+   "w": 72,
+   "h": 78,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_apparel_south.png": {
+   "x": 70,
+   "y": 86,
+   "w": 110,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_apparel_east.png": {
+   "x": 82,
+   "y": 88,
+   "w": 75,
+   "h": 128,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "fatui_windcavalry_apparel_north.png": {
+   "x": 78,
+   "y": 86,
+   "w": 95,
+   "h": 132,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "naked_female_front.png": {
+   "x": 39,
+   "y": 38,
+   "w": 48,
+   "h": 75,
+   "imgW": 128,
+   "imgH": 128
+  },
+  "naked_female_side.png": {
+   "x": 36,
+   "y": 39,
+   "w": 46,
+   "h": 74,
+   "imgW": 128,
+   "imgH": 128
+  },
+  "naked_female_back.png": {
+   "x": 39,
+   "y": 38,
+   "w": 48,
+   "h": 75,
+   "imgW": 128,
+   "imgH": 128
+  },
+  "windfae_artillery_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_head_side.png": {
+   "x": 118,
+   "y": 128,
+   "w": 43,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_head_back.png": {
+   "x": 105,
+   "y": 137,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_hair_south.png": {
+   "x": 90,
+   "y": 132,
+   "w": 73,
+   "h": 92,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_hair_east.png": {
+   "x": 82,
+   "y": 121,
+   "w": 85,
+   "h": 102,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_hair_north.png": {
+   "x": 92,
+   "y": 130,
+   "w": 71,
+   "h": 97,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_apparel_south.png": {
+   "x": 70,
+   "y": 76,
+   "w": 113,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_apparel_east.png": {
+   "x": 72,
+   "y": 64,
+   "w": 92,
+   "h": 162,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_artillery_apparel_north.png": {
+   "x": 74,
+   "y": 76,
+   "w": 104,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "naked_male_front.png": {
+   "x": 37,
+   "y": 43,
+   "w": 52,
+   "h": 65,
+   "imgW": 128,
+   "imgH": 128
+  },
+  "naked_male_side.png": {
+   "x": 42,
+   "y": 43,
+   "w": 44,
+   "h": 65,
+   "imgW": 128,
+   "imgH": 128
+  },
+  "naked_male_back.png": {
+   "x": 37,
+   "y": 43,
+   "w": 52,
+   "h": 65,
+   "imgW": 128,
+   "imgH": 128
+  },
+  "windfae_engineer_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_head_side.png": {
+   "x": 128,
+   "y": 126,
+   "w": 45,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_head_back.png": {
+   "x": 105,
+   "y": 126,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_hair_south.png": {
+   "x": 91,
+   "y": 129,
+   "w": 70,
+   "h": 68,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_hair_east.png": {
+   "x": 113,
+   "y": 120,
+   "w": 68,
+   "h": 65,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_hair_north.png": {
+   "x": 96,
+   "y": 117,
+   "w": 58,
+   "h": 58,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_apparel_south.png": {
+   "x": 74,
+   "y": 78,
+   "w": 104,
+   "h": 138,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_apparel_east.png": {
+   "x": 84,
+   "y": 61,
+   "w": 88,
+   "h": 155,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_engineer_apparel_north.png": {
+   "x": 74,
+   "y": 66,
+   "w": 104,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_head_side.png": {
+   "x": 118,
+   "y": 128,
+   "w": 43,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_head_back.png": {
+   "x": 105,
+   "y": 137,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_hair_south.png": {
+   "x": 90,
+   "y": 139,
+   "w": 74,
+   "h": 92,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_hair_east.png": {
+   "x": 81,
+   "y": 124,
+   "w": 85,
+   "h": 102,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_hair_north.png": {
+   "x": 92,
+   "y": 130,
+   "w": 71,
+   "h": 97,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_apparel_south.png": {
+   "x": 70,
+   "y": 76,
+   "w": 113,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_apparel_east.png": {
+   "x": 72,
+   "y": 62,
+   "w": 92,
+   "h": 164,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_guerrilla_apparel_north.png": {
+   "x": 74,
+   "y": 76,
+   "w": 104,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_head_side.png": {
+   "x": 118,
+   "y": 128,
+   "w": 43,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_head_back.png": {
+   "x": 105,
+   "y": 137,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_hair_south.png": {
+   "x": 91,
+   "y": 140,
+   "w": 73,
+   "h": 91,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_hair_east.png": {
+   "x": 81,
+   "y": 124,
+   "w": 85,
+   "h": 102,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_hair_north.png": {
+   "x": 92,
+   "y": 130,
+   "w": 70,
+   "h": 97,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_apparel_south.png": {
+   "x": 70,
+   "y": 76,
+   "w": 112,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_apparel_east.png": {
+   "x": 72,
+   "y": 63,
+   "w": 92,
+   "h": 163,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_priest_apparel_north.png": {
+   "x": 74,
+   "y": 76,
+   "w": 103,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_head_side.png": {
+   "x": 118,
+   "y": 128,
+   "w": 43,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_head_back.png": {
+   "x": 105,
+   "y": 137,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_hair_south.png": {
+   "x": 89,
+   "y": 128,
+   "w": 74,
+   "h": 100,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_hair_east.png": {
+   "x": 82,
+   "y": 116,
+   "w": 85,
+   "h": 112,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_hair_north.png": {
+   "x": 92,
+   "y": 125,
+   "w": 71,
+   "h": 106,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_apparel_south.png": {
+   "x": 70,
+   "y": 76,
+   "w": 113,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_apparel_east.png": {
+   "x": 72,
+   "y": 64,
+   "w": 92,
+   "h": 162,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_self_destructor_apparel_north.png": {
+   "x": 74,
+   "y": 76,
+   "w": 104,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_head_side.png": {
+   "x": 130,
+   "y": 123,
+   "w": 45,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_head_back.png": {
+   "x": 105,
+   "y": 137,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_hair_south.png": {
+   "x": 92,
+   "y": 141,
+   "w": 68,
+   "h": 85,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_hair_east.png": {
+   "x": 96,
+   "y": 120,
+   "w": 89,
+   "h": 102,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_hair_north.png": {
+   "x": 92,
+   "y": 129,
+   "w": 71,
+   "h": 98,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_apparel_south.png": {
+   "x": 74,
+   "y": 78,
+   "w": 104,
+   "h": 138,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_apparel_east.png": {
+   "x": 84,
+   "y": 55,
+   "w": 88,
+   "h": 161,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_shieldman_apparel_north.png": {
+   "x": 74,
+   "y": 65,
+   "w": 104,
+   "h": 151,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_head_side.png": {
+   "x": 128,
+   "y": 129,
+   "w": 45,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_head_back.png": {
+   "x": 105,
+   "y": 137,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_hair_south.png": {
+   "x": 91,
+   "y": 137,
+   "w": 68,
+   "h": 84,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_hair_east.png": {
+   "x": 97,
+   "y": 124,
+   "w": 82,
+   "h": 98,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_hair_north.png": {
+   "x": 92,
+   "y": 130,
+   "w": 71,
+   "h": 97,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_apparel_south.png": {
+   "x": 74,
+   "y": 78,
+   "w": 104,
+   "h": 138,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_apparel_east.png": {
+   "x": 84,
+   "y": 61,
+   "w": 88,
+   "h": 155,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_spearman_apparel_north.png": {
+   "x": 74,
+   "y": 66,
+   "w": 104,
+   "h": 150,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_head_front.png": {
+   "x": 105,
+   "y": 139,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_head_side.png": {
+   "x": 135,
+   "y": 125,
+   "w": 40,
+   "h": 41,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_head_back.png": {
+   "x": 104,
+   "y": 120,
+   "w": 41,
+   "h": 45,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_hair_south.png": {
+   "x": 99,
+   "y": 132,
+   "w": 53,
+   "h": 54,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_hair_east.png": {
+   "x": 130,
+   "y": 120,
+   "w": 48,
+   "h": 50,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_hair_north.png": {
+   "x": 96,
+   "y": 112,
+   "w": 60,
+   "h": 61,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_apparel_south.png": {
+   "x": 74,
+   "y": 78,
+   "w": 104,
+   "h": 138,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_apparel_east.png": {
+   "x": 84,
+   "y": 58,
+   "w": 88,
+   "h": 158,
+   "imgW": 256,
+   "imgH": 256
+  },
+  "windfae_teleporter_apparel_north.png": {
+   "x": 74,
+   "y": 67,
+   "w": 104,
+   "h": 149,
+   "imgW": 256,
+   "imgH": 256
+  }
+ }
+}

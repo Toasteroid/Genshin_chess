@@ -38,16 +38,10 @@
   },
   "skills": [],
   "pawn": {
-    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
-    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
-    "hair": "res://assets/ui/pawns/preset/hairs/afro",
-    "apparel": "res://assets/ui/pawns/preset/apparel/vestplate/vestplate_male",
-    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "body": "res://assets/ui/pawns/enemy/done/fatui_line_infantry_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_line_infantry_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_line_infantry_apparel",
     "tints": {
-      "hair": "#5A2A7A",
-      "apparel": "#5A2A7A",
-      "headgear": "#5A2A7A",
-      "head": "#F1D9C6",
       "body": "#F1D9C6"
     }
   },

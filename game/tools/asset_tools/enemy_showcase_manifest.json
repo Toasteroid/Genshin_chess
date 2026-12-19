@@ -1,0 +1,402 @@
+{
+ "entries": [
+  {
+   "id": "fatui_7thguard_arsonist",
+   "cn": "愚人众第七近卫军纵火者",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_7thguard_captain",
+   "cn": "愚人众第七近卫军队长",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_7thguard_captain_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_7thguard_captain_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_7thguard_captain_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_biochemicals",
+   "cn": "愚人众生化兵",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_biochemicals_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_biochemicals_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_biochemicals_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_blizzard_artillery",
+   "cn": "愚人众暴风雪炮手",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_blizzard_artillery_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_blizzard_artillery_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_blizzard_artillery_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_commander",
+   "cn": "愚人众指挥官",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_commander_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_commander_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_commander_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_commissar",
+   "cn": "愚人众政委",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_commissar_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_commissar_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_commissar_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_ghost",
+   "cn": "幽灵",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_ghost_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_ghost_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_ghost_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_guerrilla",
+   "cn": "愚人众游击兵",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_guerrilla_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_guerrilla_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_guerrilla_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_holyfool",
+   "cn": "圣愚",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_holyfool_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_holyfool_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_holyfool_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_houndtrainer",
+   "cn": "愚人众战犬训练师",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_houndtrainer_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_houndtrainer_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_houndtrainer_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_ironcurtain",
+   "cn": "铁幕",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_ironcurtain_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_ironcurtain_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_ironcurtain_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_line_infantry",
+   "cn": "愚人众线列军",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_line_infantry_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_line_infantry_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_line_infantry_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_meteorology",
+   "cn": "愚人众工程兵",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_meteorology_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_meteorology_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_meteorology_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_mutant",
+   "cn": "异变者",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_mutant_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_mutant_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_mutant_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_psychics",
+   "cn": "愚人众第七近卫军灵能士兵",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_psychics_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_psychics_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_psychics_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_towerguard",
+   "cn": "愚人众第七近卫军塔卫",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_towerguard_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_towerguard_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_towerguard_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_windcavalry",
+   "cn": "愚人众第七近卫军翼骑兵",
+   "group": "fatui",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_windcavalry_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_windcavalry_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_windcavalry_apparel",
+    "tints": {
+     "body": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_artillery",
+   "cn": "冬契军炮兵",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_artillery_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_artillery_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_artillery_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_engineer",
+   "cn": "冬契军工程师",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_engineer_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_engineer_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_engineer_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_guerrilla",
+   "cn": "冬契军游击兵",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_guerrilla_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_guerrilla_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_guerrilla_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_priest",
+   "cn": "冬契军牧师",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_priest_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_priest_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_priest_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_self_destructor",
+   "cn": "冬契军突进者",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_self_destructor_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_self_destructor_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_self_destructor_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_shieldman",
+   "cn": "冬契军盾卫",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_shieldman_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_shieldman_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_shieldman_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_spearman",
+   "cn": "冬契军长矛兵",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_spearman_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_spearman_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_spearman_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "windfae_teleporter",
+   "cn": "冬契军唤风者",
+   "group": "windfae",
+   "kind": "humanoid",
+   "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/enemy/done/windfae_teleporter_head",
+    "hair": "res://assets/ui/pawns/enemy/done/windfae_teleporter_hair",
+    "apparel": "res://assets/ui/pawns/enemy/done/windfae_teleporter_apparel",
+    "show_body": false,
+    "tints": {
+     "head": "#F1D9C6"
+    }
+   }
+  },
+  {
+   "id": "fatui_landcruiser",
+   "cn": "陆巡舰",
+   "group": "vehicle",
+   "kind": "vehicle",
+   "views": {
+    "south": "res://assets/ui/pawns/enemy/done/fatui_landcruiser_south.png",
+    "east": "res://assets/ui/pawns/enemy/done/fatui_landcruiser_east.png",
+    "north": "res://assets/ui/pawns/enemy/done/fatui_landcruiser_north.png"
+   }
+  },
+  {
+   "id": "fatui_landcruiser_mini",
+   "cn": "小型陆巡舰",
+   "group": "vehicle",
+   "kind": "vehicle",
+   "views": {
+    "south": "res://assets/ui/pawns/enemy/done/fatui_landcruiser_mini_south.png",
+    "east": "res://assets/ui/pawns/enemy/done/fatui_landcruiser_mini_east.png",
+    "north": "res://assets/ui/pawns/enemy/done/fatui_landcruiser_mini_north.png"
+   }
+  }
+ ],
+ "dirs": [
+  "south",
+  "east",
+  "north"
+ ],
+ "dir_cn": {
+  "south": "正面",
+  "east": "右侧",
+  "north": "背面"
+ }
+}

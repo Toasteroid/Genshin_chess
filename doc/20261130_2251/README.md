@@ -14,7 +14,7 @@
 
 ## 二、可验证的数字
 
-- Godot 全量：**212 套件 / 7,232 断言 / 0 失败 / ~102s**（含 `ARCH_GUARD` 架构守卫 + `COMMIT_GUARD` 提交守则自测；并行 8 路；其中 20 局存档对拍约占一半）
+- Godot 全量：**214 套件 / 8,600 断言 / 0 失败 / ~100s**（含 `ARCH_GUARD` 架构守卫 + `COMMIT_GUARD` 提交守则自测；并行 8 路；其中 20 局存档对拍约占一半）
 - 文档完整性：**25 项**（`game/tools/tests/test_doc_integrity.mjs`）
 - 存档：10 槽位 + **主页「继续游戏」页的搜索 / 改名 / 删除**；战斗自动存档每 180 帧（服务内 6 秒节流）；
   **20 局随机进度存档/读档逐项对拍 20/20 一致**（含倒地/尸体/技能 CD/行动轴）
@@ -37,7 +37,7 @@
   修回被误抹的 UTF-8 BOM；新增 `BUILD.md` 与 `doc/build/*.svg` 结构图。
 
 守卫：`test_level_clear_rule` 45 / `test_unlock_single_truth` 11 / `test_save_progress_restart` 8 /
-`test_story_action_registry` 9 / `test_betegale_bgm` 14；全量 **212 套件 / 7,232 断言 / 0 失败 / ~102s**。
+`test_story_action_registry` 9 / `test_betegale_bgm` 14；全量 **214 套件 / 8,600 断言 / 0 失败 / ~100s**。
 
 ## 三、2026-12 这轮做完的（存档 / 意图 / UI / 章节隔离）
 

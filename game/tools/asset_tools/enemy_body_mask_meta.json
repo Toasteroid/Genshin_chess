@@ -1,0 +1,295 @@
+{
+ "gap_frac": 0.12,
+ "bottom_tol_frac": 0.12,
+ "zones": {
+  "fatui_7thguard_arsonist": {
+   "south": {
+    "top": 189,
+    "bottom": 217,
+    "visible_px": 479
+   },
+   "east": {
+    "top": 213,
+    "bottom": 215,
+    "visible_px": 47
+   },
+   "north": {
+    "top": 189,
+    "bottom": 217,
+    "visible_px": 397
+   }
+  },
+  "fatui_7thguard_captain": {
+   "south": {
+    "top": 188,
+    "bottom": 217,
+    "visible_px": 498
+   },
+   "east": {
+    "top": 188,
+    "bottom": 215,
+    "visible_px": 282
+   },
+   "north": {
+    "top": 211,
+    "bottom": 217,
+    "visible_px": 121
+   }
+  },
+  "fatui_biochemicals": {
+   "south": {
+    "top": 211,
+    "bottom": 217,
+    "visible_px": 136
+   },
+   "east": {
+    "top": 192,
+    "bottom": 215,
+    "visible_px": 126
+   },
+   "north": {
+    "top": 211,
+    "bottom": 217,
+    "visible_px": 183
+   }
+  },
+  "fatui_blizzard_artillery": {
+   "south": {
+    "top": 208,
+    "bottom": 217,
+    "visible_px": 226
+   },
+   "east": {
+    "top": 197,
+    "bottom": 215,
+    "visible_px": 203
+   },
+   "north": {
+    "top": 208,
+    "bottom": 217,
+    "visible_px": 134
+   }
+  },
+  "fatui_commander": {
+   "south": {
+    "top": 208,
+    "bottom": 217,
+    "visible_px": 227
+   },
+   "east": {
+    "top": 197,
+    "bottom": 215,
+    "visible_px": 203
+   },
+   "north": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 149
+   }
+  },
+  "fatui_commissar": {
+   "south": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 302
+   },
+   "east": {
+    "top": 213,
+    "bottom": 215,
+    "visible_px": 48
+   },
+   "north": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 137
+   }
+  },
+  "fatui_ghost": {
+   "south": {
+    "top": 201,
+    "bottom": 217,
+    "visible_px": 546
+   },
+   "east": {
+    "top": 213,
+    "bottom": 215,
+    "visible_px": 48
+   },
+   "north": {
+    "top": 202,
+    "bottom": 217,
+    "visible_px": 211
+   }
+  },
+  "fatui_guerrilla": {
+   "south": {
+    "top": 215,
+    "bottom": 217,
+    "visible_px": 3
+   },
+   "east": {
+    "top": 213,
+    "bottom": 215,
+    "visible_px": 20
+   },
+   "north": {
+    "top": 215,
+    "bottom": 217,
+    "visible_px": 0
+   }
+  },
+  "fatui_holyfool": {
+   "south": {
+    "top": 205,
+    "bottom": 217,
+    "visible_px": 366
+   },
+   "east": {
+    "top": 195,
+    "bottom": 215,
+    "visible_px": 283
+   },
+   "north": {
+    "top": 215,
+    "bottom": 217,
+    "visible_px": 3
+   }
+  },
+  "fatui_houndtrainer": {
+   "south": {
+    "top": 204,
+    "bottom": 217,
+    "visible_px": 387
+   },
+   "east": {
+    "top": 213,
+    "bottom": 215,
+    "visible_px": 24
+   },
+   "north": {
+    "top": 204,
+    "bottom": 217,
+    "visible_px": 436
+   }
+  },
+  "fatui_ironcurtain": {
+   "south": {
+    "top": 205,
+    "bottom": 217,
+    "visible_px": 365
+   },
+   "east": {
+    "top": 195,
+    "bottom": 215,
+    "visible_px": 287
+   },
+   "north": {
+    "top": 193,
+    "bottom": 217,
+    "visible_px": 113
+   }
+  },
+  "fatui_line_infantry": {
+   "south": {
+    "top": 178,
+    "bottom": 217,
+    "visible_px": 1069
+   },
+   "east": {
+    "top": 195,
+    "bottom": 215,
+    "visible_px": 291
+   },
+   "north": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 45
+   }
+  },
+  "fatui_meteorology": {
+   "south": {
+    "top": 198,
+    "bottom": 217,
+    "visible_px": 29
+   },
+   "east": {
+    "top": 195,
+    "bottom": 215,
+    "visible_px": 290
+   },
+   "north": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 43
+   }
+  },
+  "fatui_mutant": {
+   "south": {
+    "top": 194,
+    "bottom": 217,
+    "visible_px": 502
+   },
+   "east": {
+    "top": 191,
+    "bottom": 215,
+    "visible_px": 45
+   },
+   "north": {
+    "top": 195,
+    "bottom": 217,
+    "visible_px": 218
+   }
+  },
+  "fatui_psychics": {
+   "south": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 324
+   },
+   "east": {
+    "top": 193,
+    "bottom": 215,
+    "visible_px": 49
+   },
+   "north": {
+    "top": 209,
+    "bottom": 217,
+    "visible_px": 17
+   }
+  },
+  "fatui_towerguard": {
+   "south": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 336
+   },
+   "east": {
+    "top": 192,
+    "bottom": 215,
+    "visible_px": 52
+   },
+   "north": {
+    "top": 209,
+    "bottom": 217,
+    "visible_px": 16
+   }
+  },
+  "fatui_windcavalry": {
+   "south": {
+    "top": 207,
+    "bottom": 217,
+    "visible_px": 326
+   },
+   "east": {
+    "top": 193,
+    "bottom": 215,
+    "visible_px": 49
+   },
+   "north": {
+    "top": 209,
+    "bottom": 217,
+    "visible_px": 16
+   }
+  }
+ }
+}

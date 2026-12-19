@@ -40,16 +40,10 @@
     "fatui_guerrilla_aim"
   ],
   "pawn": {
-    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
-    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
-    "hair": "res://assets/ui/pawns/preset/hairs/afro",
-    "apparel": "res://assets/ui/pawns/preset/apparel/vestplate/vestplate_male",
-    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "body": "res://assets/ui/pawns/enemy/done/fatui_guerrilla_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_guerrilla_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_guerrilla_apparel",
     "tints": {
-      "hair": "#8A2B5A",
-      "apparel": "#8A2B5A",
-      "headgear": "#8A2B5A",
-      "head": "#F1D9C6",
       "body": "#F1D9C6"
     }
   },

@@ -40,16 +40,10 @@
     "fatui_7thguard_ignite"
   ],
   "pawn": {
-    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
-    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
-    "hair": "res://assets/ui/pawns/preset/hairs/afro",
-    "apparel": "res://assets/ui/pawns/preset/apparel/powerarmor/powerarmor_male",
-    "headgear": "res://assets/ui/pawns/preset/apparel/powerarmorhelmet/powerarmorhelmet",
+    "body": "res://assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_7thguard_arsonist_apparel",
     "tints": {
-      "hair": "#8A2B5A",
-      "apparel": "#8A2B5A",
-      "headgear": "#8A2B5A",
-      "head": "#F1D9C6",
       "body": "#F1D9C6"
     }
   },

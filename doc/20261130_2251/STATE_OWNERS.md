@@ -40,6 +40,7 @@
 | 关卡结束条件 | **LevelClearRule（shared）**，装配进 BattleSession | `set_clear()`（关卡 JSON 的 clear 段 → 场景装配时传入） | 会话只问规则；场景/剧本不许再写「什么时候算赢」；剧本闸门 `gate` 也由规则声明 | test_level_clear_rule / ContentValidator |
 | 救援计数 | **UnitState（is_retreating）** | `SurvivorTimer.rescued(units)`（派生），会话出口 `rescued_count()` | 只有一个口径，**不另存计数器**（读档不会归零） | test_survivor_timer / test_betegale_click |
 | 解锁关系 | **campaign.json 战役图**（next / requires） | `CampaignGraph.is_unlocked`（判定）+ `Save.mark_cleared`（按图推导并落盘） | 存档 `unlocked` 只是展示缓存，不参与开关卡；跨卷声明写在目标卷的 unlocks_from | test_unlock_single_truth |
+| 敌方小人精灵（enemy/cut、enemy/done） | 素材表（用户提供）+ `game/tools/asset_tools/enemy_pawns.py`（唯一生成器） | `--write` 生成 cut/done；4 个接线单位的 `data/units/*.json` 的 `pawn` | 人形 done 层 256×256、参考框用 alpha>0（= Godot `get_used_rect`）；衣物等比缩放盖住 preset 身体（底边=身体底边、水平中心=身体中心）；愚人众画稿头= `head` 层（front/side/back 后缀），冬契军画稿头发= `hair` 层 + preset 头（`head_scale 0.45`）；`show_body:false`；陆巡舰 3 视图丢弃说明文字；愚人众 body=<id>_body（preset **naked_thin** 正常叠放 + leak 连通片遮罩：保留 被衣物盖住 ∪ 最底连通到衣摆开口的脚部；其他露出全裁；无 layer_fit）；调参器 ENEMY_PRESETS/ENEMY_BBOX 由 enemy_tuner_manifest.json 同步 | test_enemy_pawns / test_enemy_tuner / test_pawn_tuner |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -60,5 +61,6 @@
 | 运行期引用链（单位→技能/装备/反应/AI/Hediff） | test_volume_scope, test_ui_battle_scene_flow |
 | 开火演出 / 弹道 / 开火门禁 | test_fire_presentation_gate, test_pacing_timing, test_ui_battle_scene_flow |
 | 监视 / 反应源登记 | test_overwatch_single_trigger, test_overwatch_scene, test_reaction_modules |
+| 敌方小人精灵 / 4 个部队单位外观 | test_enemy_pawns, test_unit_view_culling, test_ui_battle_pawn_sprite |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

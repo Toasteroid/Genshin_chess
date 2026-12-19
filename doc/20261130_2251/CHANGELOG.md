@@ -1,9 +1,67 @@
-# CHANGELOG — 当前阶段变更（精简版）
-
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
-## 2026-12-14（小人一过性文字收敛为飘字层）
+## 2026-12-14（敌方小人精灵 enemy：切块 + 烘培 + 接 4 个敌人）
 
+
+## 2026-12-14（愚人众脚部条 + 敌人进调参器：同类型批量修正 + 一键预览）
+
+- **实机验收场景**：新增 `game/tools/showcase/enemy_showcase.tscn/.gd`（空地图格 + 游戏 PawnSprite 逐单位三视角排列、脚本内机械断言互不重叠）+ `enemy_showcase_manifest.json`（`enemy_pawns.py --manifest`）；实机截图 `doc/enemy_pawns_preview/enemy_showcase_ingame.png`（1920×1080）与 `_150pct.png`（2880×1620）。
+
+- **冬契军逐单位反推烘焙**（engineer/guerrilla/priest/shieldman/spearman/teleporter 的调参器 JSON）：`apply_tuner_state()` 仿射变换重写 `<id>_{head,hair}_*.png`（含 sx/sy 缩放）；烘焙输入 `enemy_windfae_corrections.json`；运行时零 layer_fit/offset；守卫 `test_enemy_pawns.gd` 1252 项。
+
+- **冬契军按用户调参器 JSON 反推**：Δpng=(dx*256,(dy+0.25)*256)，统一套给 8 个冬契军（`WINDFAE_HEAD_OFFSET` / `WINDFAE_HAIR_OFFSET`，删旧按单位猜测常量）；meta 改存 offset；守卫 `test_enemy_pawns.gd` 1252 项。
+
+- **愚人众头盔下移**：`FATUI_HEAD_SHIFT = 12`（三方向同值；写进 head 件烘焙 target），meta 增 `fatui_head_shift`，守卫 `test_enemy_pawns.gd` 1252 项。
+
+- **冬契军对齐（同日）**：新增 `WINDFAE_HEAD_SHIFT`（7 单位下移 16–19px）+ `WINDFAE_HAIR_EXTRA`（唤风者头发上移 16）；
+  冬契军 preset 头烘成 `<id>_head_{front,side,back}.png`（去掉运行时 head_scale），生成 `enemy_windfae_align_meta.json`；
+  守卫 `test_enemy_pawns.gd` 1252 项。
+
+- **⚠ 最终口径（同日第四次）**：脚部条作废 → **thin 身体 + leak 连通片遮罩**：愚人众 preset 身体改 `naked_thin`；
+  `_masked_body` 只保留「最底露出行竖向连通（≤0.12×身高膨胀）的 leak 片」（衣摆开口腿脚）+ 衣物盖住处 + 最底 3 行兜底；
+  其他 leak 全裁；新增 `enemy_body_mask_meta.json`（zones）作测试 oracle；`test_enemy_pawns.gd` 1155 项。
+
+- **⚠ 遮罩区再更正**：固定底端 18px 不够（衣摆开口顶边更高，中间被裁空 → 仍有空隙）。改为
+  `zone_top = min(body_bottom-3, max(衣摆中央开口顶行, 身体半高线))`，身体在衣摆开口内从顶到底连续；
+  衣摆完全盖住底面时兜底保留最底 3 行（遮罩身体底边 == preset 身体底边）。守卫 `test_enemy_pawns.gd` 1205 项。
+
+- **⚠ 脚部条方案作废（同日第三次修正）**：衣摆开口高于整块底边 → 条状脚部与衣摆之间出现大空隙。
+  改为 **愚人众 = 正常放置 preset 身体 + 遮罩裁剪**：`_masked_body()` 为 17 个愚人众 × 3 方向烘
+  `<id>_body_{front,side,back}.png`，保留 = 身体 ∩ (被衣物盖住 ∪ 身体底端 18px 脚部区)，其余超出衣物的部分全部透明；
+  衣摆不再抬高；删除 `feet_male/feet_female` 与 `write_feet_assets`；4 个接线单位 JSON 改指 `<id>_body`。
+  守卫 `test_enemy_pawns.gd` 1154 项（含 `_test_masked_bodies` 51 个遮罩身体：0 泄漏像素）。
+
+- **调参器层序回归修复**：默认层序改为 PawnSprite.LAYER_ORDER（`body,apparel,head,hair,headgear,weapon`），
+  并按单位 JSON 的 `pawn.layer_order` 逐角色生效（`ORDER_FROM_GAME` 注入；vodyanitsa = `body,head,apparel,hair,headgear`）；
+  删除 vodyanitsa preset 手写的旧 `fit`（已烘进 PNG，FIT_FROM_GAME 现为空）——修「头被衣物盖住 / Vody 预览错乱」。
+- 脚部条宽度 `FEET_WIDTH_SCALE`：0.5 太细 → 0.7；切换类型时清掉上一类型的预览画布。
+
+- **脚部条（无 layer_fit）**：`enemy/done/feet_{male,female}_{front,side,back}.png` = preset body 最底端 26px，其余透明；
+  愚人众单位 `pawn.body = feet_male` + `tints.body = #F1D9C6`，衣摆在烘焙时抬 22px（`FEET_SHOW`）——
+  侧面永不露（像素不存在），只露衣摆下脚部条；`show_body:false` 不再用于愚人众（冬契军暂保留）。
+- **冬契军对齐待用户调参**：前一版 `head_scale 0.45` + bbox 中心对头心的启发式在不对称发件上失效（头身分离/侧面各放各）。
+- **角色调参器** `game/tools/pawn_tuner.html`：25 个敌人（愚人众 17 / 冬契军 8）自动入表（`enemy_pawns.py --write` →
+  `enemy_tuner_manifest.json` → `sync_enemy_tuner.mjs` → `ENEMY_TUNER` 块）；新增「修正值应用到同类型全部 / 清除本类型修正 /
+  一键预览本类型（三方向）/ 下载预览 PNG / 收起预览」；导出 JSON 带 `enemy_type` + `type_corrections`；
+  `bodyBottomFrac` 改成与游戏一致（body 原始内容底边占比，不受 fit 影响）。
+- 已把 4 个接线敌人的单位 JSON 改指 `feet_male`；`test_enemy_pawns.gd` 929 项（含脚部条、`body→apparel→head` 真实画层）；
+  新 `test_enemy_tuner.mjs`（Edge headless，23 项）；`test_pawn_tuner.mjs` 40 项绿。
+- 指纹基线 `volume_fingerprints.json` 再次更新（shared 单位 + 新 feet 资产）；digest 不变。
+- **切块**：`game/tools/asset_tools/enemy_pawns.py` 对 27 张敌人素材表做透明底连通域切块（不能用直线格线）——
+  25 张人形切成 6 块（头件 / 衣物 × 右/正/背），碎片（如 mutant 头顶火焰）归自己的格；
+  2 张陆巡舰取 3 个最大连通域（说明文字丢弃）。输出 `enemy/cut/`（原分辨率紧裁，4px 透明边）。
+- **烘培**：`enemy/done/` 256×256、按与其他小人同一套对齐数据（参考框用 alpha>0 = Godot `get_used_rect()`）：
+  衣物统一缩放 `max(身体高/衣物高, 身体宽/衣物宽)`（不拉伸）盖住 preset 身体，底边=身体底边、水平中心=身体中心；
+  头/发件同比例，内容框中心 = preset 头中心（`dy=-0.25` 仍由运行时加）。
+- **两类拼法**（用户口径）：愚人众（全包头盔）17 个 → 画稿头件当 `head` 层（`_head_{front,side,back}.png`）；
+  冬契军 8 个（画稿只有头发+头饰）→ 画稿头件当 `hair` 层（`_hair_{south,east,north}.png`）+ preset 头
+  `female/male_average_normal` + `head_scale 0.45`。preset 身体最终口径 `show_body: false`（侧视会露肉色块；
+  另测过 `naked_thin`：可见身体像素 14.8%→6.9%，仍不能保证不露出来自画稿缝隙的身体）。
+- **接线**：4 个标注「取代现有素材」的敌人（arsonist / captain / guerrilla / line_infantry）`pawn` 改指 `enemy/done/`，
+  `show_body:false`，删 `hair`/`headgear`/`tints`。其余 21 张素材只交付文件。
+- **守卫**：新套件 `test_enemy_pawns` 899 项；`test_unit_view_culling` 改为用 `PawnSprite.layer_path` 解析三层贴图、
+  体型↔衣服后缀配对只约束 fae_survivor 随机外观（17 项）。
+- **基线**：shared 单位改动 → vol1/vol2/shared 指纹更新（`volume_fingerprints.json`）；战斗+剧本 digest 不变（22/22）。
 - **新增 `FloatTextLayer`（层）+ `FloatTextComponents`（组件目录）**：小人身上「会自己消失」的文字只有一个所有者。
   组件 = 数据（8 个 id：damage / heal / armor_break / shield_break / downed / died / miss / overwatch）；
   层 = 状态（寿命 0.9s、上飘 42px/s、线性淡出、上限 24、同点错开 18px、OVERWATCH 重复点亮只重置不叠加）；

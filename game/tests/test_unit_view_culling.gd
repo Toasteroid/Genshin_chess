@@ -50,18 +50,24 @@ func _test_pawns(battle) -> void:
 		if not body_path.is_empty():
 			var body_type: String = body_path.get_file().replace("naked_", "")
 			body_types[body_type] = true
-			# 衣服后缀必须等于体型（<item>_<type>），否则整层贴图找不到 → 小人变裸
+			# 幸存者随机外观的硬约定：preset 衣服后缀必须等于体型（<item>_<type>），否则整层贴图找不到 → 小人变裸。
+			# 手写配置的敌人画稿层（enemy/done）不在这条约定里，不用 _<body_type> 后缀。
 			if not apparel_path.is_empty():
 				apparel_kinds[apparel_path.get_file()] = true
-				if not apparel_path.ends_with("_" + body_type):
+				if str(unit.config_id) == "fae_survivor" and not apparel_path.ends_with("_" + body_type):
 					mismatch.append("%s→%s" % [body_type, apparel_path.get_file()])
-		for layer: String in ["body", "head", "hair", "apparel", "headgear"]:
-			var base: String = str(layers.get(layer, ""))
-			if base.is_empty():
-				continue
-			for dir: String in ["front", "side", "back"]:
-				if not FileAccess.file_exists("%s_%s.png" % [base, dir]):
-					missing.append("%s_%s" % [base.get_file(), dir])
+		# 每层贴图是否存在：路径拼装口径只认 PawnSprite.layer_path（通用层 front/side/back、角色层 south/east/north）
+		var probe_sprite: PawnSprite = PawnSprite.new()
+		probe_sprite.setup(layers)
+		for dir: String in ["south", "east", "north"]:
+			probe_sprite.set_facing(dir)
+			for layer: String in PawnSprite.BODY_LAYERS:
+				var base: String = str(layers.get(layer, ""))
+				if base.is_empty():
+					continue
+				var tex_path: String = probe_sprite.layer_path(layer)
+				if tex_path.is_empty() or not FileAccess.file_exists(tex_path):
+					missing.append(tex_path.get_file() if not tex_path.is_empty() else "%s/%s" % [layer, dir])
 		if str(unit.config_id) == "fae_survivor":
 			randomised += 1
 	_check("80 个幸存者都有随机外观（%d 个）" % randomised, randomised == 80)
