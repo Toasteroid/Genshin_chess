@@ -3056,4 +3056,22 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **验证**：`check_volumes.ps1 -Scope shared` **PASS（202s）**：内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **216 套件 / 8,634 断言 / 0 失败 / 102.8s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 **未验证项**：HUD 上的护盾显示随 vol3 内容与真机验收。
 
+---
+
+## 一一〇、2026-12-19 vol3 公用机制 T5：失衡移动（Displacement）—— 从地形战术击退提取
+
+**用户口径（2026-12-19）**：**所有击退与牵引都是「失衡移动」**；通用击退就是阿廖莎 2 技能【地形战术】的击退提取；必须复用同一逻辑，不得成为平行系统（AGENTS §15）。
+**实现**
+- 新增 `scripts/core/displacement.gd`（`class_name Displacement`）：唯一实现 `displace(grid, unit_id, from_cell, direction, max_steps) -> {moved, cell, blocked}`。规则与提取前 `TerrainTacticAction._push_enemy` 逐行为一致：按轴归一化方向逐格前进；越界 / 不可通过地形 / 目标格有单位（不分敌我）即停；移动通过 `GridState.place_unit / remove_unit` 改占用。另提供 `direction_between(from, to)`（施法者→目标方向，塔卫盾击/撬棍用）。
+- 只负责**移动**：每格伤害、事件文本（`terrain_push` / 盾击 / 撬棍等）、附加 Hediff 由调用方按各自数据决定。
+- `TerrainTacticAction._push_enemy` 改为调用 `Displacement.displace`（RNG roll 顺序、伤害、事件序列保持原样）；地形战术成为「随机格数 + 每格伤害」的参数化调用方。**原击退循环已删除，没有第二套。**
+- 后续 T8 塔卫盾击（6 格、无伤害、附加迷茫）、T7 撬棍打击（1 格 + 4 伤害）必须调用同一模块；未来牵引同理。
+
+**先红后绿**：新套件 `test_displacement.gd` **23 项**（空地/撞墙/撞人/越界/斜向/零方向/步数 0 + 地形战术同 seed 行为等价 + 事件仍带 MOVED/DAMAGE/ACTION_PERFORMED）；旧代码无 Displacement 模块 → 脚本加载红；实现后 23/23 绿。
+**相关套件**：`test_remaining_skills` 28/28、`test_terrain_direction_range` 8/8、`test_character_skills` 38/38、`test_ui_battle_scene_flow` 117/117；`test_architecture.mjs` 6 项 0 失败。
+**影响面**：写 = `displacement.gd`（新）+ `terrain_tactic_action.gd`（改调）；读 = 地形战术动作/测试/后续盾击与撬棍；用户路径 = 阿廖莎地形战术击退表现与伤害必须与改造前一致（由 test_displacement 与既有套件守）。
+**影响层**：L2。**影响卷**：vol1/vol2 **行为等价**；vol3 尚无内容。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（216s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **217 套件 / 8,657 断言 / 0 失败 / 104.4s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+**未验证项**：真机观感（击退表现）随 vol3 内容。
+
 

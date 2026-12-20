@@ -3,6 +3,9 @@ extends BattleAction
 ## 阿廖莎【地形战术】：向正上/下/左/右射出冰块，飞行 6 格；每命中一名敌人，
 ## 随机击退 1~6 格（撞墙/撞人即停），每退 1 格造成 2 点伤害（击退当下一次性结算）。
 ## AP 0，不结束回合。
+## 击退（失衡移动）统一走共用模块 Displacement（AGENTS §15：不得另造第二套击退）。
+
+const DisplacementClass = preload("res://scripts/core/displacement.gd")
 
 var max_tiles: int = 0
 var damage_per_tile: int = 0
@@ -68,21 +71,13 @@ func step() -> InterruptContext:
 	return InterruptContext.make(InterruptContext.Point.ACTION_END, caster.unit_id)
 
 
-## 击退：随机 1~6 格，前进方向；墙/单位处停止；伤害 = 实际退格 × 2
+## 击退（失衡移动）：随机 1~6 格，前进方向；墙/单位处停止；伤害 = 实际退格 × 2。
+## 移动本身走 Displacement.displace —— 地形战术只是「随机格数 + 每格伤害」的参数化调用方。
 func _push_enemy(enemy: UnitState, from_cell: Vector2i) -> void:
 	var want: int = rng.roll_int(1, max_tiles)
-	var cell: Vector2i = from_cell
-	var moved: int = 0
-	for i: int in want:
-		var next: Vector2i = cell + direction
-		if not grid.is_inside(next) or not grid.is_terrain_walkable(next):
-			break
-		if grid.get_occupant(next) >= 0:
-			break
-		grid.remove_unit(enemy.unit_id)
-		cell = next
-		grid.place_unit(enemy.unit_id, cell)
-		moved += 1
+	var result: Dictionary = DisplacementClass.displace(grid, enemy.unit_id, from_cell, direction, want)
+	var cell: Vector2i = result["cell"]
+	var moved: int = int(result["moved"])
 	var damage: int = moved * damage_per_tile
 	if damage > 0:
 		enemy.apply_direct_hp_loss(damage)
