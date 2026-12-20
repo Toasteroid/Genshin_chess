@@ -63,6 +63,11 @@ static func allow_door_route() -> bool:
 	return true
 
 
+## 是否「显形后立刻逃跑」：阶段策略（如幽灵）在失去不可被攻击状态时优先拉开距离。
+static func flee_when_revealed() -> bool:
+	return false
+
+
 ## 模块自述（日志/测试断言用）。
 static func describe() -> String:
 	return "%s(%s)" % [id(), "通用接口"]

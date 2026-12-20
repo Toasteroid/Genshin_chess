@@ -275,7 +275,8 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 				nearest = _nearest_distance(slot.cell, targets, grid)
 			if nearest < (1 << 30):
 				approach = -weights.approach_scale * float(nearest) * m_approach
-		slot.total = slot.dpr + slot.band * m_band + slot.guard + fire + overwatch + approach \
+		var spacing: float = spacing_value(slot.cell, ctx.allies, actor, grid, weights)
+		slot.total = slot.dpr + slot.band * m_band + slot.guard + fire + overwatch + approach + spacing \
 			- weights.travel_penalty * float(slot.steps)
 	finalists.sort_custom(func(a: Slot, b: Slot) -> bool:
 		if not is_equal_approx(a.total, b.total):
@@ -286,6 +287,29 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
 	return finalists
+
+## 特殊风格：与最近友军的距离惩罚（ally_spacing_radius<=0 时关闭，既有 AI 配置全为 0 → 0 分）。
+static func spacing_value(cell: Vector2i, allies: Array, actor: UnitState, grid: GridState,
+		weights: AiWeights) -> float:
+	if weights == null or weights.ally_spacing_radius <= 0 or weights.ally_spacing_penalty <= 0.0:
+		return 0.0
+	if allies.is_empty() or grid == null:
+		return 0.0
+	var nearest: int = 1 << 30
+	for raw: Variant in allies:
+		var ally: UnitState = raw as UnitState
+		if ally == null or ally == actor or not ally.is_active():
+			continue
+		var ally_cell: Vector2i = grid.get_cell_of(ally.unit_id)
+		if ally_cell.x < 0:
+			continue
+		nearest = mini(nearest, BoardMetrics.chebyshev(cell, ally_cell))
+	if nearest >= (1 << 30):
+		return 0.0
+	if nearest <= weights.ally_spacing_radius:
+		return 0.0
+	return -weights.ally_spacing_penalty * float(nearest - weights.ally_spacing_radius)
+
 
 ## 廉价粗筛：只保留「在武器射程内」的目标（不做视线/掩体/命中）。
 ## 只用来避免为「射程外」的目标跑完整弹道预判；真正的合法性仍由 preview_volley 判。

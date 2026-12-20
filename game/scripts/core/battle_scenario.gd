@@ -64,6 +64,8 @@ var _ai_style_ids: Dictionary = {}
 var _ai_weights: Dictionary = {}
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
 var hediff_lookup: Callable = Callable()
+## 关卡/波次条目上的 start_hediffs（如军事演习）：装配时先记下，等 hediff_lookup 可用再挂。
+var _pending_start_hediffs: Dictionary = {}
 var _roles: Dictionary = {}
 ## int -> String：头像资源名（对应 assets/ui/avatar/avatar_pic/<name>.png）
 var _avatars: Dictionary = {}
@@ -272,7 +274,33 @@ func character_skills_of(unit_id: int) -> Array[CharacterSkill]:
 			push_error("BattleScenario: 角色技能解析：%s" % message)
 	out = _apply_skill_restrictions(unit_id, out)
 	_character_skills[unit_id] = out
+	# 角色技能自带的「每场战斗 N 次」登记到单位状态（供 AI/未来 UI 共用）。
+	var skill_owner: UnitState = _by_id.get(unit_id, null) as UnitState
+	if skill_owner != null:
+		for skill: CharacterSkill in out:
+			if skill.uses_per_battle > 0 and skill_owner.skill_uses_left(skill.id) < 0:
+				skill_owner.grant_skill(skill.id, {"uses_per_battle": skill.uses_per_battle, "kind": "character"})
 	return out
+
+
+## 把条目声明的 start_hediffs 真正挂到单位上（需要 hediff_lookup；缺失/未知定义必须报错，不静默）。
+func _apply_start_hediffs_for(unit: UnitState) -> void:
+	if unit == null or not _pending_start_hediffs.has(unit.unit_id):
+		return
+	var ids: Array = _pending_start_hediffs[unit.unit_id] as Array
+	_pending_start_hediffs.erase(unit.unit_id)
+	if not hediff_lookup.is_valid():
+		errors.append("start_hediffs 需要 hediff_lookup：单位 %d %s" % [unit.unit_id, str(ids)])
+		push_error("BattleScenario: start_hediffs 需要 hediff_lookup（单位 %d）" % unit.unit_id)
+		return
+	for raw_id: Variant in ids:
+		var hediff_id: String = str(raw_id)
+		var definition: HediffDefinition = hediff_lookup.call(hediff_id) as HediffDefinition
+		if definition == null:
+			errors.append("start_hediffs 未知 Hediff：%s（单位 %d）" % [hediff_id, unit.unit_id])
+			push_error("BattleScenario: start_hediffs 未知 Hediff %s（单位 %d）" % [hediff_id, unit.unit_id])
+			continue
+		unit.apply_hediff(definition)
 
 
 ## 按单位配置 id（如 "prasatige"）找它在场上的 unit_id。
@@ -332,6 +360,9 @@ func occupant_blocks() -> Callable:
 
 ## 建会话并开打（setup + begin）。随机流与场景 seed 绑定，会话里可通过 session.rng 复用。
 func make_session() -> BattleSession:
+	for unit: UnitState in units:
+		if _pending_start_hediffs.has(unit.unit_id):
+			_apply_start_hediffs_for(unit)
 	var session: BattleSession = BattleSession.new()
 	session.setup(grid, units, _balance, DeterministicRng.new(_seed))
 	session.targets = targets
@@ -591,6 +622,12 @@ func _apply_units(entries: Array) -> void:
 			setup_config["pawn"] = merged_pawn
 		unit.setup(unit_id, side, setup_config)
 		PassiveSkills.apply(unit, config)
+		var start_hediffs_raw: Variant = entry.get("start_hediffs", [])
+		if start_hediffs_raw is Array and not (start_hediffs_raw as Array).is_empty():
+			var start_ids: Array[String] = []
+			for raw_id: Variant in (start_hediffs_raw as Array):
+				start_ids.append(str(raw_id))
+			_pending_start_hediffs[unit_id] = start_ids
 		# 第二关救援：dying_in = 幸存者死亡倒计时（大回合，生成地图时 roll 好落盘）；
 		# patrol = 装饰性巡逻路线（线列军不占回合、不开火，只按路线走）。
 		var dying_in: Variant = entry.get("dying_in", null)
@@ -677,6 +714,10 @@ func spawn_unit(entry: Dictionary, cell: Vector2i) -> UnitState:
 	var unit: UnitState = units.back()
 	if grid == null or grid.get_cell_of(unit.unit_id) != cell:
 		errors.append("spawn_unit: 单位 %d 落格失败 %s" % [unit.unit_id, str(cell)])
+		return null
+	var before_errors: int = errors.size()
+	_apply_start_hediffs_for(unit)
+	if errors.size() > before_errors:
 		return null
 	return unit
 

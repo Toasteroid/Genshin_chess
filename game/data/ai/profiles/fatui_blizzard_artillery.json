@@ -1,0 +1,27 @@
+{
+  "volume": "shared",
+  "id": "fatui_blizzard_artillery",
+  "_comment": "暴风雪炮手：远离我方单位、靠近友军找掩护；不冲锋；技能无 CD 就绪即放。",
+  "style": "artillery",
+  "hp_damage": 0.2,
+  "shield_damage": 0.1,
+  "lethal": 2,
+  "low_hp": 1,
+  "move_fire_bonus": 5,
+  "cover_scale": 12,
+  "safe_from_enemy": 8,
+  "approach_scale": 0,
+  "travel_penalty": 0.5,
+  "reposition_margin": 0.15,
+  "fire_bonus": 0,
+  "flee_distance": 11,
+  "flee_per_tile": 1.5,
+  "ally_spacing_radius": 7,
+  "ally_spacing_penalty": 2,
+  "heal": {
+    "self_hp_ratio_below": 0.5,
+    "ally_hp_ratio_below": 0.5,
+    "ally_radius": 8
+  },
+  "schema_version": 1
+}

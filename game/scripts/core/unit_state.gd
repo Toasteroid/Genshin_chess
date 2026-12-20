@@ -863,6 +863,11 @@ func apply_skill_shield(grant: float) -> float:
 	return _shield
 
 
+## 当前技能盾上限（0 = 没有技能护盾上限；AI/UI 据此判断龟裂皮肤是否值得放）。
+func skill_shield_cap() -> float:
+	return CombatShield.cap_from(_shield_skill_caps)
+
+
 func set_shield(value: float) -> void:
 	_shield = maxf(0.0, value)
 

@@ -8,7 +8,7 @@ extends RefCounted
 
 ## OPEN_DOOR（v2 新增，追加在末尾以免打乱既有取值）：
 ##   路径上的闭合门必须先单独开（0 AP、不结束回合），再继续走 —— 门是通道不是障碍。
-enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN, OPEN_DOOR }
+enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN, OPEN_DOOR, SKILL_AREA, SKILL_BASH, SKILL_ROCKET, SKILL_SHIELD }
 
 var kind: int = Kind.END_TURN
 ## ATTACK 时的目标
@@ -48,6 +48,10 @@ static func kind_name(p_kind: int) -> String:
 		Kind.SKILL_DEFENSE: return "SKILL_DEFENSE"
 		Kind.SKILL_BURN: return "SKILL_BURN"
 		Kind.OPEN_DOOR: return "OPEN_DOOR"
+		Kind.SKILL_AREA: return "SKILL_AREA"
+		Kind.SKILL_BASH: return "SKILL_BASH"
+		Kind.SKILL_ROCKET: return "SKILL_ROCKET"
+		Kind.SKILL_SHIELD: return "SKILL_SHIELD"
 	return "UNKNOWN"
 
 

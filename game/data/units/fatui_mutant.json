@@ -1,0 +1,53 @@
+{
+  "volume": "shared",
+  "_comment": "vol3 新敌人：异变者。入场护盾 1，技能盾上限 10（level3.shield_cap=10）；明媚的春光每场限 1 次。",
+  "id": "fatui_mutant",
+  "name": "异变者",
+  "name_en": "Mutant",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "fatui_mutant",
+  "rank": "Normal",
+  "weapon_hint": "fatui_rifle",
+  "pressure": "骗弹火箭",
+  "level1": {
+    "HP": 5,
+    "SPEED": 5,
+    "SHOOT": 0.55,
+    "STRIKE": 0.55,
+    "WILL": 0,
+    "MOTIVE": 102
+  },
+  "level2": {
+    "DEF": 1,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 1,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 10
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_mutant_cracked_skin",
+    "fatui_mutant_spring_rocket"
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_mutant_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_mutant_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_mutant_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "fatui_mutant"
+}

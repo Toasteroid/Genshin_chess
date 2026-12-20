@@ -1,0 +1,16 @@
+{
+  "volume": "shared",
+  "id": "ghost_veil",
+  "name": "幽灵隐现",
+  "max_stacks": 1,
+  "duration_turns": 999,
+  "advance_on_turn": false,
+  "untargetable": true,
+  "reveal_enemy_within": 1,
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "幽灵默认不可被攻击（半透明虚化）；我方活跃单位进入周围 8 格（切比雪夫 ≤1）→ 移除本 Hediff + REVEALED 事件（永久失效，直到藏匿重施）。",
+  "description": "不可被攻击；我方单位进入周围 8 格时显形并失效（直到藏匿）",
+  "schema_version": 1
+}

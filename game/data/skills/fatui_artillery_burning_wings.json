@@ -1,0 +1,22 @@
+{
+  "volume": "shared",
+  "id": "fatui_artillery_burning_wings",
+  "name": "燃烧羽翼",
+  "kind": "active",
+  "cd": 0,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": "unlimited",
+  "effect": "area_strike",
+  "radius": 2,
+  "damage": 12,
+  "max_targets": 1,
+  "icon": "res://assets/ui/char_skill_assets/fatui_blizzard_artillery/explosion",
+  "description": "以一名我方单位所在格为中心，标出 21 格（5×5 去四角）轰炸区；自身结束回合。下个自己回合开始前对区域内所有单位造成 12 点必中伤害（正常过减伤/护甲/军事演习）。无 CD。",
+  "quote": "",
+  "schema_version": 1
+}

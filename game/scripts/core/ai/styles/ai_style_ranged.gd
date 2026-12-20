@@ -38,6 +38,10 @@ static func band_uses_los() -> bool:
 	return true
 
 
+static func flee_when_revealed() -> bool:
+	return false
+
+
 static func move_reason() -> String:
 	return "kite"
 

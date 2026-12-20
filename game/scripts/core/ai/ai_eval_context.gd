@@ -14,6 +14,8 @@ var actor: UnitState = null
 var actor_cell: Vector2i = Vector2i(-1, -1)
 var weapon: WeaponState = null
 var targets: Array = []
+## 友军（含自己；用于特殊风格的「与友军保持不太远」等站位项；默认空 = 不参与）
+var allies: Array = []
 var grid: GridState = null
 var cell_kind_of: Callable = Callable()
 var balance: CombatBalance = null
@@ -40,13 +42,15 @@ static func make(
 	p_style: GDScript = null,
 	p_danger: AiDangerMap = null,
 	p_intent_mult: Dictionary = {},
-	p_field: AiPathField = null
+	p_field: AiPathField = null,
+	p_allies: Array = []
 ) -> AiEvalContext:
 	var context: AiEvalContext = AiEvalContext.new()
 	context.actor = p_actor
 	context.actor_cell = p_actor_cell
 	context.weapon = p_weapon
 	context.targets = p_targets
+	context.allies = p_allies
 	context.grid = p_grid
 	context.cell_kind_of = p_cell_kind_of
 	context.balance = p_balance

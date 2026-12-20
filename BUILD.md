@@ -5,7 +5,7 @@
 > **维护**：目录职责或依赖方向变了，必须在同一个提交里更新本文件与 `doc/build/*.svg`。
 
 **实测数字**：脚本 238 个 gd（shared 7 / core 79 / systems 55 / ui 95 / testing 2）、场景 19 个 tscn、
-内容数据 115 个 json、回归 226 个测试脚本（**223 套件 / 8,867 断言 / 0 失败 / 约 100 秒**）、Godot 4.7.2 .NET。
+内容数据 115 个 json、回归 227 个测试脚本（**224 套件 / 8,978 断言 / 0 失败 / 约 100 秒**）、Godot 4.7.2 .NET。
 
 > 图是 `doc/build/*.svg`（矢量，点开可无损放大）。每张图下面另配 Mermaid 源码与文字表格；
 > 如果你的 Markdown 查看器不支持 Mermaid，以 SVG 与表格为准。
@@ -67,7 +67,7 @@
 | ARCH_GUARD | 反向依赖、shared 出边、共享层章 / 关卡字面量、平行系统禁令（关卡 bgm 段、关卡级 BGM 切换、界面自写通关、战斗场景自建进度对象） | `game/tools/tests/test_architecture.mjs` |
 | VolumeAudit | 内容卷归属、跨卷引用、资产三态、内容族单一登记 | `game/scripts/systems/assembly/volume_audit.gd` |
 | 指纹与 digest | 每卷资产 sha256、战斗与剧情控制流 hash | `game/tools/godot_tools/volume_fingerprint.gd` / `volume_digest.gd` |
-| 全量套件 | 223 套件 / 8,867 断言，含 20 局存档对拍与真实点击验收 | `game/tools/run_all_tests.ps1` |
+| 全量套件 | 224 套件 / 8,978 断言，含 20 局存档对拍与真实点击验收 | `game/tools/run_all_tests.ps1` |
 
 ---
 

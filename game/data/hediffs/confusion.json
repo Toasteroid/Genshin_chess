@@ -1,0 +1,14 @@
+{
+  "volume": "shared",
+  "id": "confusion",
+  "name": "迷茫",
+  "max_stacks": 1,
+  "duration_turns": 1,
+  "ap_max_delta": -1,
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "塔卫【钢铁般的至冬人】：下 1 个回合开始时最大 AP 2→1；不可叠加，生效一次后清除。",
+  "description": "下 1 个回合开始时最大 AP 由 2 减少到 1（生效 1 次后清除）",
+  "schema_version": 1
+}

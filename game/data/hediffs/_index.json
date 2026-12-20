@@ -13,6 +13,12 @@
     "visage_head.json",
     "visage_aura_debuff.json",
     "vesna_winter_wind.json",
-    "alyosha_takeoff.json"
+    "alyosha_takeoff.json",
+    "military_exercise.json",
+    "confusion.json",
+    "ghost_ethereal.json",
+    "ghost_veil.json",
+    "towerguard_mobility.json",
+    "towerguard_bulwark.json"
   ]
 }

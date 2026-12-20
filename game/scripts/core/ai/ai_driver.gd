@@ -63,7 +63,7 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
 		scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of),
 		intent_multipliers_of(session, scenario, actor),
-		path_field_of(session, scenario, actor, targets, pathfinder)
+		path_field_of(session, scenario, actor, targets, pathfinder), scenario
 	)
 
 	last_submitted = false
@@ -87,6 +87,14 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = AiSkillActions.submit_defense(session, scenario, actor, decision)
 		AiDecision.Kind.SKILL_BURN:
 			last_submitted = AiSkillActions.submit_burn(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_AREA:
+			last_submitted = AiSkillActions.submit_area(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_BASH:
+			last_submitted = AiSkillActions.submit_bash(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_ROCKET:
+			last_submitted = AiSkillActions.submit_rocket(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_SHIELD:
+			last_submitted = AiSkillActions.submit_shield(session, scenario, actor, decision)
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 	return decision

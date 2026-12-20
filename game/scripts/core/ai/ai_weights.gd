@@ -83,6 +83,19 @@ var focus_bonus: float = 6.0
 ## 以权重乘数形式作用于站位打分；默认关（"只在需要时"）。
 var squad_intent_enabled: bool = false
 
+# ---------------------------------------------------------------- 特殊风格可选权重（默认 0 = 关闭，不影响既有 AI）
+
+## 逃跑/保持距离类风格（炮手/幽灵）：希望的与我方最近距离（格，0=关闭）
+var flee_distance: int = 0
+## 每离最近我方单位 1 格（不超过 flee_distance）的加分
+var flee_per_tile: float = 0.0
+## 与最近友军保持不太远：允许的最大距离（格，0=关闭）
+var ally_spacing_radius: int = 0
+## 超过 ally_spacing_radius 后每格的扣分
+var ally_spacing_penalty: float = 0.0
+## 塔卫：站到目标后侧（把目标推向其他我方单位）的加分
+var flank_bonus: float = 0.0
+
 # ---------------------------------------------------------------- 风格模块
 
 ## AI 战斗风格模块 id（对应 AI 模块的 id()；空 = 按武器自动匹配）。
@@ -120,6 +133,11 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.style = StringName(str(data.get("style", weights.style)))
 	weights.focus_bonus = float(data.get("focus_bonus", weights.focus_bonus))
 	weights.squad_intent_enabled = bool(data.get("squad_intent_enabled", weights.squad_intent_enabled))
+	weights.flee_distance = int(data.get("flee_distance", weights.flee_distance))
+	weights.flee_per_tile = float(data.get("flee_per_tile", weights.flee_per_tile))
+	weights.ally_spacing_radius = int(data.get("ally_spacing_radius", weights.ally_spacing_radius))
+	weights.ally_spacing_penalty = float(data.get("ally_spacing_penalty", weights.ally_spacing_penalty))
+	weights.flank_bonus = float(data.get("flank_bonus", weights.flank_bonus))
 	var heal: Dictionary = data.get("heal", {}) as Dictionary
 	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
 	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
@@ -166,6 +184,11 @@ func to_dict() -> Dictionary:
 		"style": str(style),
 		"focus_bonus": focus_bonus,
 		"squad_intent_enabled": squad_intent_enabled,
+		"flee_distance": flee_distance,
+		"flee_per_tile": flee_per_tile,
+		"ally_spacing_radius": ally_spacing_radius,
+		"ally_spacing_penalty": ally_spacing_penalty,
+		"flank_bonus": flank_bonus,
 		"heal": {
 			"self_hp_ratio_below": heal_self_below,
 			"ally_hp_ratio_below": heal_ally_below,

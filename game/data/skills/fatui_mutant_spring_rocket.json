@@ -1,0 +1,23 @@
+{
+  "volume": "shared",
+  "id": "fatui_mutant_spring_rocket",
+  "name": "明媚的春光",
+  "kind": "active",
+  "cd": 0,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": "16",
+  "effect": "rocket_burst",
+  "shots": 2,
+  "damage": 2,
+  "uses_per_battle": 1,
+  "max_targets": 1,
+  "icon": "res://assets/ui/char_skill_assets/fatui_mutant/bomber",
+  "description": "肩扛式火箭炮（喀秋莎）2 连击：射程 16 格，需视线；每发独立判定，命中率 = 自身当前 SHOOT（不随距离衰减、不计目标闪避/掩体）；每发造成 2 点伤害（走正常伤害链：攻方 DMGMUL/DMGPLUS → 守方 SHOOT_DIM → ARMOR → 护盾/HP）。每场战斗仅 1 次，立刻结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

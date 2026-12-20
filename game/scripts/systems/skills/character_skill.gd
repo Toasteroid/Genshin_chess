@@ -16,6 +16,8 @@ const KNOWN_EFFECTS: Array[String] = [
 	"carry",
 	# vol3 精英 NPC：安妮西娅 / 马克西姆
 	"chainsaw", "slam", "whirlwind", "crowbar", "opportunist", "middle_finger",
+	# vol3 新敌人：燃烧羽翼 / 塔卫盾击 / 异变者火箭 / 龟裂皮肤 / 幽灵被动
+	"area_strike", "shield_bash", "rocket_burst", "self_shield", "start_hediff",
 ]
 
 var id: StringName = &""
@@ -45,6 +47,10 @@ var direction_range: int = 1
 var radius: float = 0.0
 var max_distance: float = 0.0
 var damage: int = 0
+## 每场战斗使用次数上限（0 = 不限；如异变者【明媚的春光】每场 1 次）。
+var uses_per_battle: int = 0
+## 技能 AP 配置是 [2,1] 这类可选档位（实际消耗 = min(剩余 AP, 2) 并结束回合）。
+var ap_variable: bool = false
 ## 该技能的飞行循环特效是否用本技能 id（如安妮西娅【翔坠】空中蓄力）
 var flying_effect: bool = false
 var icon: String = ""
@@ -65,6 +71,7 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 		# "AP 1 或 2"：取最低可用值判断能否点；实际消耗由动作按剩余 AP 决定
 		var list: Array = raw_ap
 		ap_value = 2
+		skill.ap_variable = true
 		for item: Variant in list:
 			ap_value = mini(ap_value, int(item))
 	elif raw_ap is int or raw_ap is float:
@@ -87,6 +94,7 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 	skill.radius = maxf(0.0, float(raw.get("radius", 0.0)))
 	skill.max_distance = maxf(0.0, float(raw.get("max_distance", 0.0)))
 	skill.damage = maxi(0, int(raw.get("damage", 0)))
+	skill.uses_per_battle = maxi(0, int(raw.get("uses_per_battle", 0)))
 	skill.flying_effect = bool(raw.get("flying_effect", false))
 	skill.icon = str(raw.get("icon", ""))
 	skill.description = str(raw.get("description", ""))

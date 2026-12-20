@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "towerguard_bulwark",
+  "name": "如磐石一般",
+  "max_stacks": 1,
+  "duration_turns": 1,
+  "flat_per_stack": {
+    "SHOOT_DIM": 0.3,
+    "STRIKE_DIM": 0.3
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "塔卫【如磐石一般】：额外 +30% 的 SHOOT_DIM 与 STRIKE_DIM（绝对值），持续 1 回合。",
+  "description": "额外获得 30% 远程减伤与 30% 近战减伤（持续 1 回合）",
+  "schema_version": 1
+}

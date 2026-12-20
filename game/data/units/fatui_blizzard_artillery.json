@@ -1,0 +1,52 @@
+{
+  "volume": "shared",
+  "_comment": "vol3 新敌人：愚人众暴风雪炮手（doc/关卡说明/第一次军事演习-上/新增敌人单位.md）。敌人没有 WILL；全图延迟轰炸。",
+  "id": "fatui_blizzard_artillery",
+  "name": "愚人众暴风雪炮手",
+  "name_en": "Fatui Blizzard Artillery",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "fatui_blizzard_artillery",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "pressure": "全图轰炸",
+  "level1": {
+    "HP": 6,
+    "SPEED": 3,
+    "SHOOT": 0.55,
+    "STRIKE": 0.6,
+    "WILL": 0,
+    "MOTIVE": 76
+  },
+  "level2": {
+    "DEF": 6,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 0
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_artillery_burning_wings"
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_blizzard_artillery_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_blizzard_artillery_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_blizzard_artillery_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "fatui_blizzard_artillery"
+}

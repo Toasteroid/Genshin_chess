@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "fatui_towerguard_meteor_speed",
+  "name": "如流星一般",
+  "kind": "active",
+  "cd": 3,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "",
+  "effect": "self_hediff",
+  "hediff": "towerguard_mobility",
+  "icon": "",
+  "description": "自身移速（SPEED）增加 3，持续 1 回合。AP0，CD3，不结束回合。",
+  "quote": "",
+  "schema_version": 1
+}

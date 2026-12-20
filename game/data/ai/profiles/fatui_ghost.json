@@ -1,0 +1,26 @@
+{
+  "volume": "shared",
+  "id": "fatui_ghost",
+  "_comment": "幽灵：避免近战、尽量与我方保持距离；显形后逃跑，CD 好且不在我方 8 格内时第一时间藏匿。",
+  "style": "ghost",
+  "hp_damage": 0.8,
+  "shield_damage": 0.3,
+  "lethal": 12,
+  "low_hp": 4,
+  "move_fire_bonus": 20,
+  "cover_scale": 12,
+  "safe_from_enemy": 8,
+  "approach_scale": 0,
+  "travel_penalty": 0.3,
+  "reposition_margin": 0.1,
+  "fire_bonus": 25,
+  "flee_distance": 8,
+  "flee_per_tile": 1.2,
+  "too_close_penalty": 4,
+  "heal": {
+    "self_hp_ratio_below": 0.5,
+    "ally_hp_ratio_below": 0.5,
+    "ally_radius": 8
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "volume": "shared",
+  "id": "fatui_towerguard_steel_bash",
+  "name": "钢铁般的至冬人",
+  "kind": "active",
+  "cd": 3,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": "1",
+  "effect": "shield_bash",
+  "hediff": "confusion",
+  "max_targets": 1,
+  "icon": "",
+  "description": "对正交相邻的一名我方单位猛力盾击，不造成伤害；沿塔卫指向目标的方向击退 6 格（失衡移动，撞墙/单位即停），并附加【迷茫】（下个回合开始时最大 AP 2→1，生效一次后清除）。CD3，立刻结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

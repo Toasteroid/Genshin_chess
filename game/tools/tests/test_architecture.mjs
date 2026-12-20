@@ -253,6 +253,45 @@ check('反应定义有构造器且被动反应有单位声明（builder ' + buil
   missingBuilders.length === 0 && orphanPassives.length === 0);
 if (missingBuilders.length || orphanPassives.length) console.log('  缺构造器：' + missingBuilders.join(',') + ' / 孤儿被动：' + orphanPassives.join(','));
 
+// 11) 初始 Hediff 数据面：关卡 units/waves[].units 条目的 start_hediffs，以及 effect=start_hediff 的被动技能，
+//     必须指向存在的 data/hediffs/<id>.json（且 id 匹配）—— 拼错名会在装配期静默丢效果，必须在 CI 红。
+const hediffIds = new Set();
+for (const file of walk(path.join(gameDir, 'data', 'hediffs'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    if (data.id) hediffIds.add(String(data.id));
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+const badStartHediffs = [];
+const visitHediffEntries = (entries, where) => {
+  if (!Array.isArray(entries)) return;
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object' || !Array.isArray(entry.start_hediffs)) continue;
+    for (const hid of entry.start_hediffs) {
+      if (!hediffIds.has(String(hid))) badStartHediffs.push(where + ':' + String(hid));
+    }
+  }
+};
+for (const file of walk(path.join(gameDir, 'data', 'maps'), '.json')) {
+  try {
+    const data = JSON.parse(read(file));
+    visitHediffEntries(data.units, rel(file));
+    for (const wave of (data.waves || [])) visitHediffEntries((wave || {}).units, rel(file) + ':wave');
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+for (const file of walk(path.join(gameDir, 'data', 'skills'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    if (String(data.effect || '') === 'start_hediff' && !hediffIds.has(String(data.hediff || ''))) {
+      badStartHediffs.push(rel(file) + ':' + String(data.hediff || ''));
+    }
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+check('初始 Hediff 引用都存在（start_hediffs / start_hediff；坏引用 ' + badStartHediffs.length + '）', badStartHediffs.length === 0);
+if (badStartHediffs.length) console.log('  坏引用：' + badStartHediffs.join(', '));
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');

@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "fatui_towerguard_rock_defense",
+  "name": "如磐石一般",
+  "kind": "active",
+  "cd": 3,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "",
+  "effect": "self_hediff",
+  "hediff": "towerguard_bulwark",
+  "icon": "",
+  "description": "自身额外获得 30% 远程减伤（SHOOT_DIM）和 30% 近战减伤（STRIKE_DIM），持续 1 回合。AP0，CD3，不结束回合。",
+  "quote": "",
+  "schema_version": 1
+}

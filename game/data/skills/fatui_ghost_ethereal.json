@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "fatui_ghost_ethereal",
+  "name": "无实体",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "",
+  "effect": "start_hediff",
+  "hediff": "ghost_ethereal",
+  "icon": "",
+  "description": "受到的伤害固定为 1。",
+  "quote": "",
+  "schema_version": 1
+}

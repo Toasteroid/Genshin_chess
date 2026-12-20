@@ -1,0 +1,20 @@
+{
+  "volume": "shared",
+  "id": "fatui_ghost_hide",
+  "name": "藏匿",
+  "kind": "active",
+  "cd": 4,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "self",
+  "range": "",
+  "effect": "self_hediff",
+  "hediff": "ghost_veil",
+  "icon": "",
+  "description": "再次激活失效的【幽灵隐现】（重新进入不可被攻击状态）。CD4，立刻结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

@@ -1,0 +1,54 @@
+{
+  "volume": "shared",
+  "_comment": "vol3 新敌人：幽灵。被动 无实体(ghost_ethereal)、幽灵隐现(ghost_veil)；藏匿重新施加 ghost_veil。",
+  "id": "fatui_ghost",
+  "name": "幽灵",
+  "name_en": "Ghost",
+  "side_hint": "enemy",
+  "role": "support",
+  "avatar": "fatui_ghost",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "pressure": "隐匿潜行",
+  "level1": {
+    "HP": 3,
+    "SPEED": 6,
+    "SHOOT": 0.5,
+    "STRIKE": 0.5,
+    "WILL": 0,
+    "MOTIVE": 133
+  },
+  "level2": {
+    "DEF": 0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 0
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_ghost_ethereal",
+    "fatui_ghost_veil",
+    "fatui_ghost_hide"
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_ghost_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_ghost_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_ghost_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "fatui_ghost"
+}

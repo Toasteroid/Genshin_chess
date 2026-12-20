@@ -88,4 +88,4 @@ static func decide_next(actor: UnitState, scenario: BattleScenario, session: Bat
 		scenario.character_skills_of(actor.unit_id), scenario.ai_style_of(actor.unit_id),
 		p_inputs.get("danger", null) as AiDangerMap,
 		p_inputs.get("intent_mult", {}),
-		p_inputs.get("field", null) as AiPathField)
+		p_inputs.get("field", null) as AiPathField, scenario)

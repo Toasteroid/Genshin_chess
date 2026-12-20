@@ -30,6 +30,10 @@ static func band_value(cell: Vector2i, targets: Array, grid: GridState,
 	return -weights.charge_pull * float(nearest - reach)
 
 
+static func flee_when_revealed() -> bool:
+	return false
+
+
 static func move_reason() -> String:
 	return "charge"
 

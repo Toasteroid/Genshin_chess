@@ -33,7 +33,8 @@ static func decide(
 	style_id: StringName = &"",
 	danger: AiDangerMap = null,
 	intent_mult: Dictionary = {},
-	field: AiPathField = null
+	field: AiPathField = null,
+	scenario: BattleScenario = null
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
@@ -47,7 +48,7 @@ static func decide(
 
 	# 1) 技能（治疗 / 敌方主动技能）；放不出来就继续走位
 	var skill: AiDecision = AiSkillPicker.pick(
-		actor, actor_cell, weapon, targets, allies, grid, skills, weights)
+		actor, actor_cell, weapon, targets, allies, grid, skills, weights, scenario)
 	if skill != null:
 		return skill
 
@@ -61,15 +62,21 @@ static func decide(
 
 	# 3) 风格模块：远程（卡射程边缘）/ 近战（冲脸）/ 未来特殊单位自己的模块
 	var style: GDScript = AiStyleRegistry.resolve(style_id, actor, weapon)
+	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
+
+	# 3.5) 阶段策略（如幽灵）：失去不可被攻击状态时先逃跑拉开距离，再考虑开火/监视
+	if style.flee_when_revealed() and not actor.is_untargetable():
+		var flee: AiDecision = _flee_decision(actor_cell, pathfinder, grid, targets, speed, style)
+		if flee != null:
+			return flee
 
 	# 4) 站位规划：一次 BFS 出可达格，再统一打分
-	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
 	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
 	if slots.is_empty():
 		return _fallback(actor, weapon, "no_slots")
 	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(
 		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style, danger,
-		intent_mult, field))
+		intent_mult, field, allies))
 	if evaluated.is_empty():
 		return _fallback(actor, weapon, "no_eval")
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)
@@ -99,6 +106,53 @@ static func decide(
 
 
 # ---------------------------------------------------------------- 分支
+
+## 显形逃跑：可达格中选离最近敌方最远的格；必须比原地更远才移；按格数/行优先打破平局。
+static func _flee_decision(actor_cell: Vector2i, pathfinder: BattlePathfinder, grid: GridState,
+		targets: Array, speed: int, style: GDScript) -> AiDecision:
+	if grid == null or targets.is_empty() or speed <= 0:
+		return null
+	var slots: Array = TacticalPosition.gather(null, actor_cell, pathfinder, grid, speed)
+	if slots.size() <= 1:
+		return null
+	var best: TacticalPosition.Slot = null
+	var best_dist: int = -1
+	var stay_dist: int = -1
+	for raw: Variant in slots:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		var dist: int = _nearest_enemy_euclid(slot.cell, targets, grid)
+		if slot.cell == actor_cell:
+			stay_dist = dist
+		var better: bool = dist > best_dist
+		if not better and dist == best_dist and best != null:
+			better = slot.steps < best.steps or (slot.steps == best.steps and (slot.cell.y < best.cell.y or (slot.cell.y == best.cell.y and slot.cell.x < best.cell.x)))
+		if better:
+			best = slot
+			best_dist = dist
+	if best == null or best.path.is_empty() or best_dist <= stay_dist:
+		return null
+	var clipped: Array[Vector2i] = TacticalPosition.clip_before_closed_door(best.path, grid)
+	if clipped.is_empty():
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, style.move_reason())
+	decision.path = clipped
+	decision.dest_cell = clipped[clipped.size() - 1]
+	decision.score = float(best_dist)
+	return decision
+
+
+static func _nearest_enemy_euclid(cell: Vector2i, targets: Array, grid: GridState) -> int:
+	var nearest: int = 1 << 30
+	for raw: Variant in targets:
+		var target: UnitState = raw as UnitState
+		if target == null or not target.is_active():
+			continue
+		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
+		if target_cell.x < 0:
+			continue
+		nearest = mini(nearest, BoardMetrics.euclidean_tiles(cell, target_cell))
+	return nearest
+
 
 ## 走位决策。返回 null = 不走。
 ## 门处理：路径上第一扇闭合门 → 相邻就开（OPEN_DOOR），否则只走到门前一格。

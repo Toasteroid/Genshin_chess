@@ -1,0 +1,54 @@
+{
+  "volume": "shared",
+  "_comment": "vol3 新敌人：愚人众第七近卫军塔卫。入场护盾 12/12（level3.shield_cap=12）；迷茫 Hediff 来自 confusion.json。",
+  "id": "fatui_towerguard",
+  "name": "愚人众第七近卫军塔卫",
+  "name_en": "Fatui 7th Guard Towerguard",
+  "side_hint": "enemy",
+  "role": "shield",
+  "avatar": "fatui_towerguard",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "pressure": "阵型冲撞",
+  "level1": {
+    "HP": 4,
+    "SPEED": 8,
+    "SHOOT": 0.34,
+    "STRIKE": 0.36,
+    "WILL": 0,
+    "MOTIVE": 146
+  },
+  "level2": {
+    "DEF": 13,
+    "SHOOT_DIM": 0.2,
+    "STRIKE_DIM": 0.2,
+    "ARMOR": 4,
+    "SHIELD": 12,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 12
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_towerguard_meteor_speed",
+    "fatui_towerguard_rock_defense",
+    "fatui_towerguard_steel_bash"
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_towerguard_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_towerguard_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_towerguard_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "fatui_towerguard"
+}

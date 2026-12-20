@@ -1,0 +1,16 @@
+{
+  "volume": "shared",
+  "id": "towerguard_mobility",
+  "name": "如流星一般",
+  "max_stacks": 1,
+  "duration_turns": 1,
+  "flat_per_stack": {
+    "SPEED": 3
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "塔卫【如流星一般】：SPEED +3，持续 1 回合。",
+  "description": "SPEED +3（持续 1 回合）",
+  "schema_version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "fatui_mutant_cracked_skin",
+  "name": "龟裂皮肤",
+  "kind": "active",
+  "cd": 1,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "",
+  "effect": "self_shield",
+  "shield": 2,
+  "icon": "",
+  "description": "自身立刻获得 2 点 SHIELD（受技能盾上限 10 限制）。AP0，CD1，不结束回合。",
+  "quote": "",
+  "schema_version": 1
+}

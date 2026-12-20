@@ -2,6 +2,7 @@ class_name PassiveSkills
 extends RefCounted
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const HediffDefinitionClass = preload("res://scripts/systems/combat/hediff_definition.gd")
 ## 被动技能在单位入场时一次性应用（数据驱动：看单位 JSON 的 skills[].effect）。
 ## 只改 UnitState 的公开入口（护盾/属性/被动标记/飞行），不碰场景与 UI。
 
@@ -44,3 +45,13 @@ static func apply(unit, config: Dictionary) -> void:
 				unit.add_passive("chainsaw")
 			"opportunist":
 				unit.add_passive("opportunist")
+			"start_hediff":
+				# 通用入场 Hediff（幽灵【无实体】【幽灵隐现】等）：Hediff id 来自技能配置。
+				var hediff_id: String = str(skill.get("hediff", ""))
+				var data: Dictionary = ConfigLoader.read_json("res://data/hediffs/" + hediff_id + ".json")
+				if hediff_id.is_empty() or data.is_empty():
+					push_error("PassiveSkills: start_hediff 定义缺失：%s（单位 %s）" % [hediff_id, str(unit.get("unit_id"))])
+				else:
+					var definition: HediffDefinitionClass = HediffDefinitionClass.from_dict(data)
+					unit.apply_hediff(definition)
+					unit.add_passive("hediff:" + hediff_id)

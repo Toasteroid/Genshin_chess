@@ -14,10 +14,14 @@ extends RefCounted
 const DIRE: String = "res://scripts/core/ai/styles/"
 const MELEE_PATH: String = DIRE + "ai_style_melee.gd"
 const RANGED_PATH: String = DIRE + "ai_style_ranged.gd"
+const ARTILLERY_PATH: String = DIRE + "ai_style_artillery.gd"
+const TOWERGUARD_PATH: String = DIRE + "ai_style_towerguard.gd"
+const MUTANT_PATH: String = DIRE + "ai_style_mutant.gd"
+const GHOST_PATH: String = DIRE + "ai_style_ghost.gd"
 const DEFAULT_PATH: String = RANGED_PATH
 
 ## 内置模块（顺序即自动匹配优先级）。新增通用风格在这里登记。
-const BUILTIN: Array[String] = [MELEE_PATH, RANGED_PATH]
+const BUILTIN: Array[String] = [MELEE_PATH, RANGED_PATH, ARTILLERY_PATH, TOWERGUARD_PATH, MUTANT_PATH, GHOST_PATH]
 
 ## 运行时注册（测试插桩 / 特殊玩法）；不进存档。
 static var _custom: Array[String] = []
