@@ -1,0 +1,98 @@
+{
+  "volume": "shared",
+  "_comment": "精英 NPC / A2 预备队：马克西姆·科兹耶夫十世。数值与技能来自 doc/人物技能/精英NPC/马克西姆·科兹耶夫十世.md；vol3 训练场自动加入，暂不进入可选名单。",
+  "id": "maxim",
+  "name": "马克西姆·科兹耶夫十世",
+  "name_en": "Maxim Kozyrev X",
+  "side_hint": "player",
+  "role": "strike",
+  "avatar": "Maxim",
+  "element": "anemo",
+  "npc": {
+    "auto_join_levels": [
+      "fairy_village_trainground"
+    ],
+    "selectable_after": null,
+    "_note": "auto_join_levels：这些关卡里由系统直接放入队伍，不经过选人界面。"
+  },
+  "level1": {
+    "HP": 7,
+    "SPEED": 6,
+    "SHOOT": 0.15,
+    "STRIKE": 0.67,
+    "WILL": 56,
+    "MOTIVE": 143
+  },
+  "level2": {
+    "DEF": 2,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [
+    "maxim_crowbar",
+    "maxim_opportunist",
+    "maxim_middle_finger"
+  ],
+  "reactions": [
+    "opportunist"
+  ],
+  "equipment": {
+    "main": "sword_01",
+    "side": "standard_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/mess",
+    "apparel": "res://assets/ui/pawns/preset/apparel/tribala/tribala_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/cowboyhat/cowboyhat",
+    "tints": {
+      "hair": "#808080",
+      "apparel": "#7D7D7D",
+      "headgear": "#7D7D7D",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    },
+    "_tints_comment": "按人物文档：头冠/衣服/头发灰色、头/身普通肉色偏白。",
+    "weapon_fit": {
+      "south": {
+        "dx": 0.1342,
+        "dy": 0.1004,
+        "sx": 0.5883,
+        "sy": 0.5883,
+        "rot": 48.5
+      },
+      "east": {
+        "dx": 0.179,
+        "dy": 0.0221,
+        "sx": 0.5631,
+        "sy": 0.5631,
+        "rot": -1.2
+      },
+      "north": {
+        "dx": -0.0402,
+        "dy": 0.0109,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 56.8
+      }
+    },
+    "weapon_below_dirs": [
+      "north"
+    ]
+  },
+  "schema_version": 1,
+  "pressure": "近战反击",
+  "ai_profile": "default"
+}

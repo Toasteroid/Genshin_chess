@@ -334,6 +334,7 @@ func occupant_blocks() -> Callable:
 func make_session() -> BattleSession:
 	var session: BattleSession = BattleSession.new()
 	session.setup(grid, units, _balance, DeterministicRng.new(_seed))
+	session.targets = targets
 	session.begin()
 	# 装饰性巡逻驱动：跟 session 一起建（不依赖场景），有路线才真的会走。
 	session.patrol = PatrolDriver.new()
@@ -343,6 +344,19 @@ func make_session() -> BattleSession:
 	if not _reactions.load_all():
 		for reaction_error: String in _reactions.errors:
 			errors.append("反应注册：" + reaction_error)
+	# 被动常驻反应（reaction JSON passive=true，如马克西姆【借机攻击】）：开局自动登记；
+	# 非被动的（如监视）仍必须由对应行动开启后才注册。
+	for unit: UnitState in units:
+		if unit == null:
+			continue
+		var main_weapon: WeaponState = main_weapon_of(unit.unit_id)
+		for reaction_id: StringName in _reactions.granted_ids(unit, main_weapon):
+			var definition: ReactionDefinition = _reactions.definition(reaction_id)
+			if definition == null or not definition.passive:
+				continue
+			var module: ReactionModule = _reactions.build(reaction_id, unit, main_weapon)
+			if module != null:
+				session.register_reaction(module)
 	return session
 
 

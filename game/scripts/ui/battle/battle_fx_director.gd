@@ -45,7 +45,7 @@ func flying_effect_id(unit: UnitState) -> String:
 		return "vesna_takeoff"
 	if _scenario != null:
 		for skill: CharacterSkill in _scenario.character_skills_of(unit.unit_id):
-			if skill.effect == "high_ground":
+			if skill.flying_effect or skill.effect == "high_ground":
 				return str(skill.id)
 	return ""
 

@@ -226,6 +226,33 @@ check('剧本 wait 触发词单一词表（TRIGGERS ' + trigList.length + ' ↔ 
   trigList.length > 0 && missingCases.length === 0 && extraCases.length === 0);
 if (missingCases.length || extraCases.length) console.log('  wait 词表不一致：缺 ' + missingCases.join(',') + ' / 多 ' + extraCases.join(','));
 
+// 10) 反应定义必须可用：module kind 在 ReactionRegistry 构造器表里有 builder；
+//     passive=true 的反应至少被一个单位配置的 reactions 列表声明（否则是没人挂的孤儿数据面）。
+const reactionDir = path.join(gameDir, 'data', 'reactions');
+const registryText = read(path.join(gameDir, 'scripts', 'core', 'reaction_registry.gd'));
+const builderKinds = new Set([...registryText.matchAll(/&"([a-z_]+)":\s*Callable\(self,\s*"_build_/g)].map((m) => m[1]));
+const reactionFiles = fs.existsSync(reactionDir) ? fs.readdirSync(reactionDir).filter((f) => f.endsWith('.json') && !f.startsWith('_')) : [];
+const unitReactionIds = new Set();
+for (const file of walk(path.join(gameDir, 'data', 'units'), '.json')) {
+  try {
+    const data = JSON.parse(read(file));
+    for (const id of (data.reactions || [])) unitReactionIds.add(String(id));
+  } catch (error) { /* 非法 JSON 由内容校验器报错 */ }
+}
+const missingBuilders = [];
+const orphanPassives = [];
+for (const file of reactionFiles) {
+  try {
+    const data = JSON.parse(read(path.join(reactionDir, file)));
+    const moduleKind = String(data.module || '');
+    if (!builderKinds.has(moduleKind)) missingBuilders.push(file + ':' + moduleKind);
+    if (data.passive === true && !unitReactionIds.has(String(data.id || ''))) orphanPassives.push(file);
+  } catch (error) { missingBuilders.push(file + ':bad-json'); }
+}
+check('反应定义有构造器且被动反应有单位声明（builder ' + builderKinds.size + ' / 定义 ' + reactionFiles.length + '）',
+  missingBuilders.length === 0 && orphanPassives.length === 0);
+if (missingBuilders.length || orphanPassives.length) console.log('  缺构造器：' + missingBuilders.join(',') + ' / 孤儿被动：' + orphanPassives.join(','));
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');

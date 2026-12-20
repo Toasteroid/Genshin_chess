@@ -17,7 +17,7 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET, SKILL_DIRECTION }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT }
 ## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
@@ -46,12 +46,10 @@ static func decide(
 	if grid == null or not grid.is_inside(cell):
 		return result
 
-	if interactable_at.is_valid():
-		var kind: String = str(interactable_at.call(cell))
-		if not kind.is_empty():
-			result.pick = Pick.INTERACT
-			result.interactable = kind
-			return result
+	# 角色技能选终点（大风车）：格子合法性由技能动作层判定（这里只把点击转交）
+	if selection != null and selection.mode == SelectionState.Mode.SKILL_ENDPOINT:
+		result.pick = Pick.SKILL_ENDPOINT
+		return result
 
 	# 角色技能选方向（地形战术）：只认正上/下/左/右相邻格
 	if selection != null and selection.mode == SelectionState.Mode.SKILL_DIRECTION:
@@ -78,6 +76,20 @@ static func decide(
 				result.pick = Pick.SKILL_TARGET
 				result.unit_id = target_unit.unit_id
 			return result
+		# 竖中指：敌我均可（不含自己）；敌人必须可被攻击；射程用欧氏格数
+		if selection.pending_skill_allow_ally:
+			if target_unit == null or not target_unit.is_active() or target_unit.unit_id == caster_id:
+				return result
+			var allow_caster: UnitState = scenario.unit_by_id(caster_id) if scenario != null else null
+			var same_side: bool = allow_caster != null and target_unit.side == allow_caster.side
+			if not same_side and not SelectionState.can_attack(target_unit):
+				return result
+			var allow_reach: int = selection.pending_skill_range
+			if allow_reach >= 0 and BoardMetrics.euclidean_tiles(caster_cell, cell) > allow_reach:
+				return result
+			result.pick = Pick.SKILL_TARGET
+			result.unit_id = target_unit.unit_id
+			return result
 		if target_unit == null or not SelectionState.can_attack(target_unit):
 			# 枭首：尸体格（只认敌方尸体，不认空格/我方单位）
 			if corpses != null and corpses.has(cell) and selection.pending_skill_allow_corpse:
@@ -85,12 +97,26 @@ static func decide(
 					result.pick = Pick.SKILL_TARGET
 					result.unit_id = -1
 			return result
-		var reach: int = selection.pending_skill_range
-		if reach >= 0 and _chebyshev(caster_cell, cell) > reach:
+		if selection.pending_skill_orthogonal and not _orth_reach(caster_cell, cell, 1):
 			return result
+		var reach: int = selection.pending_skill_range
+		if reach >= 0:
+			if selection.pending_skill_euclidean:
+				if BoardMetrics.euclidean_tiles(caster_cell, cell) > reach:
+					return result
+			elif _chebyshev(caster_cell, cell) > reach:
+				return result
 		result.pick = Pick.SKILL_TARGET
 		result.unit_id = target_unit.unit_id
 		return result
+
+	# 可交互物（靶子等）：只在非技能选择模式下优先；技能选择模式先走上面的分支
+	if interactable_at.is_valid():
+		var kind: String = str(interactable_at.call(cell))
+		if not kind.is_empty():
+			result.pick = Pick.INTERACT
+			result.interactable = kind
+			return result
 
 	var occupant_id: int = grid.get_occupant(cell)
 
@@ -157,6 +183,12 @@ static func pick_name(pick: int) -> String:
 			return "HEAL_TARGET"
 		Pick.HEAL_INVALID:
 			return "HEAL_INVALID"
+		Pick.SKILL_TARGET:
+			return "SKILL_TARGET"
+		Pick.SKILL_DIRECTION:
+			return "SKILL_DIRECTION"
+		Pick.SKILL_ENDPOINT:
+			return "SKILL_ENDPOINT"
 	return "UNKNOWN(%d)" % pick
 
 

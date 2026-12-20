@@ -37,3 +37,10 @@ static func apply(unit, config: Dictionary) -> void:
 				unit.add_passive("bloodline")
 			"winter_wind":
 				unit.add_passive("winter_wind")
+			"chainsaw":
+				# 安妮西娅【链锯】：近战基础命中率（STRIKE）加成，数值来自技能配置
+				unit.attributes.set_modifier("passive:chainsaw",
+					{AttributeSet.STRIKE: float(skill.get("strike_bonus", 0.35))}, {}, {})
+				unit.add_passive("chainsaw")
+			"opportunist":
+				unit.add_passive("opportunist")

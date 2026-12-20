@@ -11,6 +11,9 @@ var label: String = ""
 var points: Array[int] = []
 var ap_policy: int = ReactionModule.ApPolicy.NONE
 var condition: Variant = null
+## 常驻被动反应：战斗开始时就注册（无需玩家开启，如马克西姆【借机攻击】）；
+## 非被动的反应（如监视）由对应行动开启后才注册。
+var passive: bool = false
 
 
 static func from_dict(data: Dictionary) -> ReactionDefinition:
@@ -21,6 +24,7 @@ static func from_dict(data: Dictionary) -> ReactionDefinition:
 	out.points = points_from_names(data.get("points", []))
 	out.ap_policy = ap_policy_from_name(str(data.get("ap_policy", "NONE")))
 	out.condition = data.get("condition", null)
+	out.passive = bool(data.get("passive", false))
 	return out
 
 
@@ -45,6 +49,8 @@ static func point_from_name(name: String) -> int:
 			return InterruptContext.Point.DAMAGE_DEALT
 		"ACTION_END":
 			return InterruptContext.Point.ACTION_END
+		"MOVE_TILE_PRE":
+			return InterruptContext.Point.MOVE_TILE_PRE
 	return -1
 
 

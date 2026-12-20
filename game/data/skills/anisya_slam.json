@@ -1,0 +1,23 @@
+{
+  "volume": "shared",
+  "id": "anisya_slam",
+  "name": "翔坠",
+  "kind": "active",
+  "cd": 4,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "self",
+  "range": "2.65",
+  "icon": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/skill2.png",
+  "description": "高高飞起：在自身下一个回合开始时，对周围（圆与方格相交、直线距离 <2.65）最近的敌人/靶标造成 14 点近战伤害。空中蓄力时地面敌人对其命中率 -50%，且失去掩体保护。",
+  "quote": "你看，像这样飞起来，然后——嘿呀！把敌人剁成肉泥就好了。薇斯纳长官的飞行还怪实用的。",
+  "effect": "slam",
+  "radius": 2.65,
+  "damage": 14,
+  "flying_effect": true,
+  "effect_asset": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/Anisya_skill2_onhit",
+  "schema_version": 1
+}

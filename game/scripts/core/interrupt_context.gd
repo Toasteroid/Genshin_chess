@@ -24,6 +24,7 @@ enum Point {
 	HEDIFF_TICK,
 	DAMAGE_DEALT,
 	ACTION_END,
+	MOVE_TILE_PRE,
 }
 
 
@@ -74,6 +75,8 @@ static func point_name(p_point: int) -> String:
 			return "HEDIFF_TICK"
 		Point.DAMAGE_DEALT:
 			return "DAMAGE_DEALT"
+		Point.MOVE_TILE_PRE:
+			return "MOVE_TILE_PRE"
 		_:
 			return "ACTION_END"
 

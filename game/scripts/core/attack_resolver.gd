@@ -447,7 +447,8 @@ static func _prepare(
 		definition.def_pen,
 		balance.defense_softness,
 		balance.evasion_min,
-		balance.evasion_max
+		balance.evasion_max,
+		defender.evasion_next_attack_bonus()
 	)
 	if chain.is_melee:
 		chain.shot_chance = CombatHitChance.melee_hit_chance(

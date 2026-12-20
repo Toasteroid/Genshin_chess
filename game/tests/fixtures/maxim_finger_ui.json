@@ -1,0 +1,34 @@
+{
+  "volume": "shared",
+  "id": "maxim_finger_ui",
+  "_comment": "测试专用：马克西姆 UI 点击竖中指（目标友军帕拉萨提）；不是生产关卡。",
+  "grid_size": [
+    115,
+    90
+  ],
+  "seed": 20261219,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "maxim",
+      "side": "PLAYER",
+      "cell": [
+        48,
+        45
+      ]
+    },
+    {
+      "unit_id": 2,
+      "config": "prasatige",
+      "side": "PLAYER",
+      "cell": [
+        50,
+        45
+      ]
+    }
+  ],
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  }
+}

@@ -14,7 +14,7 @@ extends RefCounted
 ##   点其他/取消 → NONE
 
 
-enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION }
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT }
 
 var mode: int = Mode.NONE
 ## 当前被操作的我方单位；NONE 时为 -1
@@ -35,6 +35,12 @@ var pending_targets: Array[int] = []
 var pending_skill_allow_corpse: bool = false
 ## 抱起这类「点倒地友方」的技能：SKILL_TARGET 接受倒地友方（不是敌人）
 var pending_skill_allow_downed: bool = false
+## 竖中指这类「敌我均可（不含自己）」的技能：SKILL_TARGET 接受友军
+var pending_skill_allow_ally: bool = false
+## 撬棍打击这类「只认正交相邻格」的技能：SKILL_TARGET 要求曼哈顿距离 1
+var pending_skill_orthogonal: bool = false
+## 竖中指这类「射程 = 副武器射程」的技能：SKILL_TARGET 用欧氏格数（向下取整）判距离
+var pending_skill_euclidean: bool = false
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -121,7 +127,8 @@ func begin_skill_direction(caster_unit_id: int, skill_id: StringName, range_tile
 ## 进入「为角色技能选目标」：只记状态；射程/合法性由 ClickRouter + 意图层判断。
 func begin_skill_target(
 	caster_unit_id: int, skill_id: StringName, range_tiles: int = -1,
-	max_targets: int = 1, allow_corpse: bool = false, allow_downed: bool = false
+	max_targets: int = 1, allow_corpse: bool = false, allow_downed: bool = false,
+	allow_ally: bool = false, orthogonal: bool = false, euclidean: bool = false
 ) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
@@ -131,7 +138,25 @@ func begin_skill_target(
 	pending_targets.clear()
 	pending_skill_allow_corpse = allow_corpse
 	pending_skill_allow_downed = allow_downed
+	pending_skill_allow_ally = allow_ally
+	pending_skill_orthogonal = orthogonal
+	pending_skill_euclidean = euclidean
 	mode = Mode.SKILL_TARGET
+
+
+## 进入「为角色技能选终点」：点一个格子作为终点（大风车这类直线移动技能）。
+func begin_skill_endpoint(caster_unit_id: int, skill_id: StringName, range_tiles: int = 5) -> void:
+	selected_unit_id = caster_unit_id
+	target_unit_id = -1
+	pending_skill_id = skill_id
+	pending_skill_range = maxi(1, range_tiles)
+	pending_targets.clear()
+	pending_skill_allow_corpse = false
+	pending_skill_allow_downed = false
+	pending_skill_allow_ally = false
+	pending_skill_orthogonal = false
+	pending_skill_euclidean = false
+	mode = Mode.SKILL_ENDPOINT
 
 
 ## 多目标技能：点一个敌人加入/移出选择（上限 max_targets）；返回当前已选数量。
@@ -155,6 +180,9 @@ func clear() -> void:
 	pending_targets.clear()
 	pending_skill_allow_corpse = false
 	pending_skill_allow_downed = false
+	pending_skill_allow_ally = false
+	pending_skill_orthogonal = false
+	pending_skill_euclidean = false
 	weapon_slot = "main"
 
 
@@ -195,4 +223,6 @@ func mode_name() -> String:
 			return "SKILL_TARGET"
 		Mode.SKILL_DIRECTION:
 			return "SKILL_DIRECTION"
+		Mode.SKILL_ENDPOINT:
+			return "SKILL_ENDPOINT"
 	return "UNKNOWN(%d)" % mode

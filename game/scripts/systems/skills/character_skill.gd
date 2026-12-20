@@ -14,6 +14,8 @@ const KNOWN_EFFECTS: Array[String] = [
 	"burning", "wings", "bloodline", "retaliate", "flying_on_spawn", "control_immune", "winter_wind",
 	# 抱起（第二关救援）：关系与判定在 core/carry_action.gd，是公用机制，不是地图专属。
 	"carry",
+	# vol3 精英 NPC：安妮西娅 / 马克西姆
+	"chainsaw", "slam", "whirlwind", "crowbar", "opportunist", "middle_finger",
 ]
 
 var id: StringName = &""
@@ -39,6 +41,12 @@ var shield: float = 0.0
 var armor: float = 0.0
 ## 方向型技能（地形战术）可选的方向长度：默认 1，配置可写 2
 var direction_range: int = 1
+## 范围/距离/基础伤害（圆范围技能与路径技能共用；数据来自技能配置）
+var radius: float = 0.0
+var max_distance: float = 0.0
+var damage: int = 0
+## 该技能的飞行循环特效是否用本技能 id（如安妮西娅【翔坠】空中蓄力）
+var flying_effect: bool = false
 var icon: String = ""
 var description: String = ""
 var quote: String = ""
@@ -76,6 +84,10 @@ static func from_dict(raw: Dictionary) -> CharacterSkill:
 	skill.shield = maxf(0.0, float(raw.get("shield", 0.0)))
 	skill.armor = maxf(0.0, float(raw.get("armor", 0.0)))
 	skill.direction_range = maxi(1, int(raw.get("direction_range", 1)))
+	skill.radius = maxf(0.0, float(raw.get("radius", 0.0)))
+	skill.max_distance = maxf(0.0, float(raw.get("max_distance", 0.0)))
+	skill.damage = maxi(0, int(raw.get("damage", 0)))
+	skill.flying_effect = bool(raw.get("flying_effect", false))
 	skill.icon = str(raw.get("icon", ""))
 	skill.description = str(raw.get("description", ""))
 	skill.quote = str(raw.get("quote", ""))

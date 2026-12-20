@@ -9,6 +9,8 @@ extends RefCounted
 ## 约定：move_range 由宿主持有（测试读 scene.move_range），本模块只**接参数**、不缓存。
 ## 不做什么：不算公式、不改状态；`AimLine` 的几何也只在几何层算。
 
+const SkillGeometryClass = preload("res://scripts/core/skill_geometry.gd")
+
 var host: Node2D = null
 var board_view: BattleBoardView = null
 var grid: GridState = null
@@ -75,6 +77,69 @@ func _skill_candidate_cells_for_selection() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	out.append_array(_corpse_cells_for_selection())
 	out.append_array(_carry_cells_for_selection())
+	out.append_array(_orth_enemy_cells_for_selection())
+	out.append_array(_taunt_cells_for_selection())
+	out.append_array(_endpoint_cells_for_selection())
+	return out
+
+
+## 大风车终点候选格（绿虚线）：几何与动作层同源（SkillGeometry.endpoint_cells）
+func _endpoint_cells_for_selection() -> Array[Vector2i]:
+	if scenario == null or selection == null or grid == null:
+		return []
+	if selection.mode != SelectionState.Mode.SKILL_ENDPOINT:
+		return []
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return []
+	return SkillGeometryClass.endpoint_cells(origin, float(maxi(1, selection.pending_skill_range)), grid)
+
+
+## 撬棍打击：正交相邻 4 格内的敌人候选格
+func _orth_enemy_cells_for_selection() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if scenario == null or selection == null or grid == null:
+		return out
+	if selection.mode != SelectionState.Mode.SKILL_TARGET or not selection.pending_skill_orthogonal:
+		return out
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return out
+	for unit: UnitState in scenario.units:
+		if unit == null or not SelectionState.can_attack(unit):
+			continue
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		if cell.x < 0:
+			continue
+		if absi(cell.x - origin.x) + absi(cell.y - origin.y) == 1:
+			out.append(cell)
+	return out
+
+
+## 竖中指：敌我均可（不含自己）且位于副武器欧氏射程内的候选格
+func _taunt_cells_for_selection() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if scenario == null or selection == null or grid == null:
+		return out
+	if selection.mode != SelectionState.Mode.SKILL_TARGET or not selection.pending_skill_allow_ally:
+		return out
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return out
+	var caster: UnitState = scenario.unit_by_id(selection.selected_unit_id)
+	var reach: int = selection.pending_skill_range
+	for unit: UnitState in scenario.units:
+		if unit == null or not unit.is_active() or unit.unit_id == selection.selected_unit_id:
+			continue
+		var same_side: bool = caster != null and unit.side == caster.side
+		if not same_side and not SelectionState.can_attack(unit):
+			continue
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		if cell.x < 0:
+			continue
+		if reach >= 0 and BoardMetrics.euclidean_tiles(origin, cell) > reach:
+			continue
+		out.append(cell)
 	return out
 
 

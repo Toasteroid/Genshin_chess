@@ -1,0 +1,20 @@
+{
+  "volume": "shared",
+  "id": "maxim_middle_finger",
+  "name": "竖中指",
+  "kind": "active",
+  "cd": 3,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": "secondary",
+  "icon": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/skill3.png",
+  "description": "对副武器射程内的一名单位（敌我均可，不含自己）竖中指：成功率 = 60% + 自身WILL×1% − 敌方WILL×1%（友军不扣；上限100%）。成功：目标下回合开始强制移动到马克西姆周围 8 格的最近空格，马克西姆对下 1 次攻击的总闪避率 +60%。",
+  "quote": "你也许有疑问：马克西姆为什么不用左手的中指呢？这样就不影响握持武器了。真相是：马克西姆的左中指在他6年前的一次斗殴中被对手剁了下来。两个人都被送到薇斯纳家里，接受了紧闭。",
+  "effect": "middle_finger",
+  "effect_asset": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/Maxim_skill3",
+  "schema_version": 1
+}

@@ -83,6 +83,15 @@ var _survivor_turns_left: int = -1
 ## 拥有者 = 施法者自己；它的下一个自己回合开始前由 AreaStrikeAction 结算并清除；
 ## 死亡/撤退/离场/倒地时立即清除（预警一起消失）。
 var _area_strike: Dictionary = {}
+## 延迟单体攻击（安妮西娅【翔坠】）：
+##   {radius: float, damage: int, label: String}
+## 拥有者 = 施法者自己；下一个自己回合开始前由 SlamStrikeAction 结算并清除。
+var _delayed_strike: Dictionary = {}
+## 嘲讽标记（马克西姆【竖中指】）：{source_id: int, label: String}
+## 拥有者 = 被嘲讽者；自己的下一个回合开始前由 TauntMoveAction 强制移动到 source 周围并清除。
+var _taunt: Dictionary = {}
+## 「下 1 次攻击总闪避率 +N」：由竖中指成功授予；下一次成为单位攻击目标时消耗（无论命中/闪避）。
+var _evasion_next_attack_bonus: float = 0.0
 
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
@@ -129,7 +138,7 @@ func is_dead() -> bool:
 ## 剧本撤场（演出/过场用）。与战死区分：击杀统计、死亡事件都按 is_dead 算。
 func leave_battle() -> void:
 	_left_battle = true
-	clear_area_strike()
+	_clear_pending_states()
 
 
 func is_gone() -> bool:
@@ -144,7 +153,7 @@ func force_death() -> void:
 	_is_downed = false
 	_is_dead = true
 	_ap = 0
-	clear_area_strike()
+	_clear_pending_states()
 
 
 ## 指定 Hediff 的层数（没有返回 0）
@@ -714,7 +723,7 @@ func apply_direct_hp_loss(amount: int) -> DamageOutcome:
 
 
 func _handle_zero_hp(outcome: DamageOutcome) -> void:
-	clear_area_strike()
+	_clear_pending_states()
 	if side == Side.ENEMY:
 		# 敌人没有倒地：HP 归零立刻死
 		_is_dead = true
@@ -789,7 +798,7 @@ func begin_retreat() -> void:
 	_on_overwatch = false
 	_clear_crouch_hediffs()
 	_ap = 0
-	clear_area_strike()
+	_clear_pending_states()
 
 
 # ---------------------------------------------------------------- AP / WILL
@@ -884,6 +893,67 @@ func area_strike() -> Dictionary:
 
 func clear_area_strike() -> void:
 	_area_strike.clear()
+
+
+## 延迟单体攻击（翔坠）：登记/读取/清除。
+func set_delayed_strike(p_radius: float, p_damage: int, p_label: String = "") -> void:
+	if p_radius <= 0.0 or p_damage <= 0:
+		push_error("UnitState.set_delayed_strike: 非法数据（radius=%.2f damage=%d）" % [p_radius, p_damage])
+		return
+	_delayed_strike = {"radius": p_radius, "damage": p_damage, "label": p_label}
+
+
+func has_delayed_strike() -> bool:
+	return not _delayed_strike.is_empty()
+
+
+func delayed_strike() -> Dictionary:
+	return _delayed_strike.duplicate(true)
+
+
+func clear_delayed_strike() -> void:
+	_delayed_strike.clear()
+
+
+## 嘲讽标记：被谁（source_id）在什么技能（label）下嘲讽。
+func set_taunt(p_source_id: int, p_label: String = "") -> void:
+	_taunt = {"source_id": p_source_id, "label": p_label}
+
+
+func has_taunt() -> bool:
+	return not _taunt.is_empty()
+
+
+func taunt() -> Dictionary:
+	return _taunt.duplicate(true)
+
+
+func clear_taunt() -> void:
+	_taunt.clear()
+
+
+## 「下 1 次攻击总闪避率 +N」：刷新（不叠加）。
+func grant_next_attack_evasion(bonus: float) -> void:
+	_evasion_next_attack_bonus = maxf(0.0, bonus)
+
+
+func evasion_next_attack_bonus() -> float:
+	return _evasion_next_attack_bonus
+
+
+## 消耗下一次攻击闪避加成（返回被消耗的值并清零）。
+func consume_next_attack_evasion() -> float:
+	var bonus: float = _evasion_next_attack_bonus
+	_evasion_next_attack_bonus = 0.0
+	return bonus
+
+
+## 死亡/倒地/撤退/离场时统一清掉所有待结算状态（待落弹/延迟单体/嘲讽/闪避加成）。
+func _clear_pending_states() -> void:
+	_area_strike.clear()
+	_delayed_strike.clear()
+	_taunt.clear()
+	_evasion_next_attack_bonus = 0.0
 
 
 # ---------------------------------------------------------------- 监视 / 蹲伏
@@ -1070,6 +1140,9 @@ func to_dict() -> Dictionary:
 		"controlled_by": _controlled_by,
 		"controlled_ids": _controlled_ids.duplicate(),
 		"area_strike": _area_strike_to_dict(),
+		"delayed_strike": _delayed_strike.duplicate(true),
+		"taunt": _taunt.duplicate(true),
+		"evasion_next_attack_bonus": _evasion_next_attack_bonus,
 	}
 
 
@@ -1171,8 +1244,21 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 		if not strike_cells.is_empty() and strike_damage > 0:
 			_area_strike = {"center": center, "cells": strike_cells, "damage": strike_damage,
 				"label": str(strike_dict.get("label", ""))}
+	_delayed_strike.clear()
+	var delayed_raw: Variant = data.get("delayed_strike", {})
+	if delayed_raw is Dictionary and not (delayed_raw as Dictionary).is_empty():
+		var delayed_dict: Dictionary = delayed_raw as Dictionary
+		if float(delayed_dict.get("radius", 0.0)) > 0.0 and int(delayed_dict.get("damage", 0)) > 0:
+			_delayed_strike = {"radius": float(delayed_dict.get("radius", 0.0)),
+				"damage": int(delayed_dict.get("damage", 0)), "label": str(delayed_dict.get("label", ""))}
+	_taunt.clear()
+	var taunt_raw: Variant = data.get("taunt", {})
+	if taunt_raw is Dictionary and not (taunt_raw as Dictionary).is_empty():
+		var taunt_dict: Dictionary = taunt_raw as Dictionary
+		_taunt = {"source_id": int(taunt_dict.get("source_id", -1)), "label": str(taunt_dict.get("label", ""))}
+	_evasion_next_attack_bonus = maxf(0.0, float(data.get("evasion_next_attack_bonus", 0.0)))
 	if _is_dead or _is_retreating or _left_battle or _is_downed:
-		_area_strike.clear()
+		_clear_pending_states()
 	if _armor_pierced > 0.0:
 		attributes.set_modifier("armor_pierce", {AttributeSet.ARMOR: -_armor_pierced}, {}, {})
 	return true

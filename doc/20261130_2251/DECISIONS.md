@@ -3158,4 +3158,45 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **验证**：`check_volumes.ps1 -Scope shared` **PASS（211s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **220 套件 / 8,736 断言 / 0 失败 / 102.9s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 **未验证项**：10 条要求在真实 vol3 剧本与真机点击流程中的端到端触发随 T9/T10/T14；新技能事件的 tag 随 T7。
 
+---
+
+## 一一四、2026-12-19 vol3 我方角色 T7：安妮西娅 + 马克西姆
+
+**口径（2026-12-19 用户，提问工具确认）**
+1. 技能伤害：**必中 + 常规近战伤害链**（攻方 DMGMUL/DMGPLUS → 守方 STRIKE_DIM → ARMOR → floor；护盾→HP；靶标直接扣 HP 无防御）。适用于翔坠 14 / 大风车每判 6 / 撬棍 4。
+2. 翔坠「最近的敌人」= **敌方单位 + 未破坏靶标**；圆与方格相交且 <2.65；选 1 个最近（同距先敌方单位、单位按 unit_id 升序、靶标按行优先 y→x）。
+3. 翔坠空中状态复用**通用飞行状态**：地面敌人命中 -50%、失去掩体保护；下个自己回合开始先落击再开始回合；无目标只落地；被击倒/撤退/离场则取消。
+4. 大风车终点 = **欧氏距离 ≤5 的可站立空格**；沿起点→终点直线逐格前进，中间格需可通行，**单位不阻挡**（穿过并命中）；终点被占/不可走/被墙挡则非法；不触发监视/借机等移动反应。
+5. 大风车命中 = **所有其他单位（不分敌我）+ 未破坏靶标，不含自己**；半径 1 圆与格子相交即命中；每次判定每目标受 1 次 6 点；被多次扫到可多次受伤。
+6. 大风车判定次数 = **起点 1 次 + 每位移 1.0 距离 1 次 + 终点额外 1 次**（终点若是 1.0 整点会连续判定两次）。
+7. 竖中指成功率 = 60% + 自身 WILL×1% − **敌方** WILL×1%；**目标为友军时不扣敌方项**（薇斯纳 60+56=116% → 100% 必成功）；clamp 0..100%。
+8. 竖中指对友军同样生效：下回合开始强制移动到马克西姆周围 8 格 + 马克西姆获得一次闪避 +60%。
+9. 强制移动的「周围」= **周围 8 格**合法空格；选离目标当前位置最近（同距 x 升序、y 升序）；无合法空格不移动（留日志）；目标下回合开始结算；已在 8 格内不动（只消耗标记）。
+10. 「下 1 次攻击闪避率 +60%」= 总闪避率直接 **+0.60 百分点**（受 evasion_max 上限）；马克西姆下一次成为单位攻击目标时消耗（无论命中/被闪避）。
+11. 借机攻击：仅**敌方主动移动**离开正交相邻 4 格时触发；在**离开之前**以主武器正常开火一次（命中/掩体/弹药照常；AP0）；击退/牵引/传送不触发；一次离开只触发一次。
+12. 装备：两人都 **主 单手剑 sword_01 / 副 冬契军制式手枪 standard_pistol**；护甲/道具无；仅 auto_join_levels=["fairy_village_trainground"]，selectable_after=null（暂不可选）。
+13. 头像：用现有 avatar_circle/Anisya.png、Maxim.png 生成 256×256 补进 avatar_pic（均已生成并 import）。
+
+**实现（规则全在公用模块，角色只是数据）**
+- 数据：data/units/anisya.json / maxim.json；技能 anisya_chainsaw(passive, STRIKE+0.35) / anisya_slam(cd4, ap[2,1], end_turn, radius 2.65, damage 14, flying_effect) / anisya_whirlwind(cd4, ap[2,1], end_turn, radius1, max_distance5, damage6) / maxim_crowbar(cd2, ap[2,1], end_turn, damage4) / maxim_opportunist(passive) / maxim_middle_finger(cd3, ap[2,1], end_turn, range=副武器)；反应 data/reactions/opportunist.json（passive=true, points=["MOVE_TILE_PRE"]）。
+- CharacterSkill：新增字段 radius / max_distance / damage / flying_effect 与 KNOWN_EFFECTS；PassiveSkills 新增 chainsaw（flat STRIKE +0.35）与 opportunist（add_passive）。Anisya 角色定位取 strike（文档未写 role；技能全为近战输出）。
+- 几何：core/skill_geometry.gd（SkillGeometry）：point_rect_distance / circle_hits_cell / cells_in_circle / line_cells(Bresenham) / sweep_checks / endpoint_cells —— 高亮、合法性、结算共用同一份。
+- 翔坠：SlamChargeAction（飞起 set_flying + set_delayed_strike；AP min(剩余,2) 结束回合）→ BattleSession 在下一个 NEED_TURN_START 先压 SlamStrikeAction（LIFO 先于 TurnStartAction）→ 落地、选最近目标、伤害/打靶、发 TARGET_DESTROYED(tag=skill_id) 或 ACTION_PERFORMED(slam_hit)。UnitState 新增 _delayed_strike（存档/清理）。
+- 大风车：WhirlwindAction：终点校验（SkillGeometry）→ 按扫掠圆心逐个圆格相交 → 单位（跳过自己/幽灵/非活跃）走近战伤害链 apply_damage，靶标直接 TargetState.damage；每段发 DAMAGE_DEALT(text=whirlwind, tag=skill_id)；打碎靶标发 TARGET_DESTROYED(tag=skill_id)；最后 place_unit 到终点并发 MOVED。
+- 撬棍：CrowbarAction：只允许正交相邻敌人；Displacement.displace 退 1 格（落点不合法则无效）；伤害 4；发 MOVED（退成功时）/DAMAGE_DEALT(text=crowbar)/ACTION_PERFORMED(crowbar_push | crowbar_push_blocked, tag=skill_id)。
+- 竖中指：MiddleFingerAction：范围由副武器 max_range（欧氏格数）传入；成功率公式；成功 target.set_taunt + caster.grant_next_attack_evasion(0.60)，发 ACTION_PERFORMED(taunt_ok|taunt_fail, tag=skill_id)。UnitState 新增 _taunt / _evasion_next_attack_bonus（存档/清理）。目标下个自己回合开始前由 TauntMoveAction 强制移动（8 格最近合法空格；同距 x→y；无空格/来源不在场留日志；不走 MoveAction 故不触发移动反应）。闪避加成：CombatTarget 暴露 → CombatEvasion.total_evasion/evasion_multiplier 新增可选 evasion_bonus 参数 → AttackResolver 预览/结算共用 → CombatFireService.resolve_unit 成功后消耗（唯一消耗点）。
+- 借机攻击：InterruptContext.Point.MOVE_TILE_PRE（MoveAction 在每格落格之前发出；不改变既有 MOVE_BEGIN/MOVE_TILE 事件与顺序）；OpportunistModule（ReactionModule；以棋盘上移动者当前格为准，检测正交相邻 4 格→离开；只对敌方；主武器射程/LoS 门禁；0 AP；OpportunistAttackAction 走 CombatFireService.resolve_unit 正常开火，发 ACTION_PERFORMED(attack, tag=opportunist)+OVERWATCH_TRIGGERED(opportunist)+VolleyEvents；失败留 rejected 事件）。ReactionDefinition.passive 新增；ReactionRegistry 注册 _build_opportunist；BattleScenario.make_session 只对 passive=true 的反应自动 session.register_reaction（监视仍由行动开启）；_index.json 登记 opportunist。
+- UI：SelectionState 新增 SKILL_ENDPOINT 模式与 pending_skill_allow_ally / pending_skill_orthogonal / pending_skill_euclidean；ClickRouter 新增 Pick.SKILL_ENDPOINT，技能选择模式优先于可交互物；BattleSkillCaster 新增 4 个施放入口；BattleIntents 注册 crowbar/middle_finger handler 与 SKILL_ENDPOINT；BattleBoardPresenter 新增终点/友军/正交候选格高亮（与 SkillGeometry 同源）；BattleFxDirector.flying_effect_id 支持技能 flying_effect。
+- 资产：assets/ui/avatar/avatar_pic/Anisya.png、Maxim.png（256×256，来自 avatar_circle，已 import）；技能图标用现有 char_skill_assets；pawn 按人物文档染色。图鉴（CodexCatalog）改读单位 JSON 后 test_codex_page 通过。
+- 机械守卫（§15.4）：ARCH_GUARD 检查 10 —— 反应定义的 module 必须有 ReactionRegistry 构造器，passive=true 必须被某个单位 reactions 声明；已先造违规红（8 项 1 失败）→ 恢复绿（8 项 0 失败）；登记 AGENTS §15.5「被动反应（借机攻击）」。
+
+**T6 要求判定衔接**：翔坠打碎靶标 → TARGET_DESTROYED tag=anisya_slam；大风车 → tag=anisya_whirlwind（一次 8 条）；撬棍 → ACTION_PERFORMED text=crowbar_push tag=maxim_crowbar；竖中指 → text=taunt_ok tag=maxim_middle_finger；其余（近战开火/精确瞄准/地形战术/居高临下/血脉相连/以牙还牙）沿用 T6 映射。
+
+**先红后绿说明**：T7 为新机制批次，先落实现再补守卫（本批测试断言在旧代码上因缺技能/字段/状态直接红；新套件首次运行即验证 56/57 → 修正测试坐标后 57/57；Maxim 39/39；UI 31/31；非“先写红”严格顺序，已在任务清单标注过程偏差）。新增套件：test_anisya_skills.gd 57、test_maxim_skills.gd 39、test_anisya_maxim_ui_click.gd 31（真场景按钮点击：大风车终点/拒绝起点、翔坠落击靶标、撬棍击退、竖中指对友军→下回合强制移动）。
+**相关套件**：test_content_pipeline 19、test_character_skills 38、test_reaction_registry 32、test_reaction_modules 30、test_interrupt_points 34、test_battle_director 19、test_action_costs 41、test_ui_battle_scene_flow 117、test_ui_battle_skill_catalog 24、test_ui_battle_skill_wiring 16、test_character_skill_panel 16、test_codex_page 29、test_overwatch_single_trigger 26、test_overwatch_scene 32 全绿。
+**影响面**：写 = unit_state.gd(3 新状态+存读档/清理) / battle_session.gd(targets 引用 + 回合开始前压 Slam/Taunt) / battle_scenario.gd(session.targets + 被动反应自动登记) / reaction_definition.gd(+passive) / reaction_registry.gd(+opportunist) / opportunist_module.gd(新) / move_action.gd(+MOVE_TILE_PRE) / interrupt_context.gd(+Point) / combat_target.gd(+bonus 读取) / attack_resolver.gd(传入 bonus) / evasion.gd(+可选 bonus) / combat_fire_service.gd(消耗 bonus) / passive_skills.gd(chainsaw/opportunist) / character_skill.gd(字段/效果表) / 新动作 6 个 / UI 5 个文件 / 数据 8 文件+反应 2 文件 / 头像 2 张；读 = 既有技能 UI、AI、存档、对拍、T10 剧本。
+**影响层**：L2 + 新角色内容（shared）。**影响卷**：vol1/vol2 行为不变（默认不引用新单位；新增字段缺省 0/false；MOVE_TILE_PRE 不改变既有事件序列）。
+**未验证项**：真实技能特效（T11）；训练场与上篇剧本端到端（T9/T10/T14）；AI 不会主动使用这 6 个新技能（当前为玩家操作角色，若 ai_controls_player 需要另立 AI 任务）；角色定位/头像观感随真机验收。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（188s）**：章节隔离审计 OK、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **223 套件 / 8,867 断言 / 0 失败 / 90.7s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。共享内容新增使 `shared` 指纹变化：已仅重签 `volume_fingerprints.json` 的 shared 条目（vol1 / vol2 指纹逐字节不变，diff 仅 1 行）。
+
 

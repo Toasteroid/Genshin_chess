@@ -1,0 +1,21 @@
+{
+  "volume": "shared",
+  "id": "maxim_crowbar",
+  "name": "撬棍打击",
+  "kind": "active",
+  "cd": 2,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": 1,
+  "icon": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/skill1.png",
+  "description": "只攻击正交相邻 4 格内的敌人：造成 4 点近战伤害并将其向后击退 1 格；击退落点不合法时击退无效（伤害照常）。",
+  "quote": "大部分铁制撬棍并不能长到足以对敌人造成有效杀伤的程度——马克西姆深知这一点。这一招的主要用途，是令对手在短时间内头昏眼花，并给自己接下来争取时间。",
+  "effect": "crowbar",
+  "damage": 4,
+  "effect_asset": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/Maxim_skill1",
+  "schema_version": 1
+}

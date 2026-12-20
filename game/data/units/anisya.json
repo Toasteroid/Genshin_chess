@@ -1,0 +1,95 @@
+{
+  "volume": "shared",
+  "_comment": "精英 NPC / A2 预备队：安妮西娅·戈布诺夫四世。数值与技能来自 doc/人物技能/精英NPC/安妮西娅·戈布诺夫四世.md；vol3 训练场自动加入，暂不进入可选名单。",
+  "id": "anisya",
+  "name": "安妮西娅·戈布诺夫四世",
+  "name_en": "Anisya Gorbunov IV",
+  "side_hint": "player",
+  "role": "strike",
+  "avatar": "Anisya",
+  "element": "fire",
+  "npc": {
+    "auto_join_levels": [
+      "fairy_village_trainground"
+    ],
+    "selectable_after": null,
+    "_note": "auto_join_levels：这些关卡里由系统直接放入队伍，不经过选人界面。"
+  },
+  "level1": {
+    "HP": 5,
+    "SPEED": 6,
+    "SHOOT": 0.36,
+    "STRIKE": 0.54,
+    "WILL": 85,
+    "MOTIVE": 110
+  },
+  "level2": {
+    "DEF": 3,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [
+    "anisya_chainsaw",
+    "anisya_slam",
+    "anisya_whirlwind"
+  ],
+  "equipment": {
+    "main": "sword_01",
+    "side": "standard_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/preset/heads/female/female_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/pigtails",
+    "apparel": "res://assets/ui/pawns/preset/apparel/duster/duster_female",
+    "headgear": "res://assets/ui/pawns/preset/apparel/simplehelmet/simplehelmet",
+    "tints": {
+      "hair": "#D4AF37",
+      "apparel": "#1F5A3A",
+      "headgear": "#1F5A3A",
+      "head": "#F5E3D4",
+      "body": "#F5E3D4"
+    },
+    "_tints_comment": "按人物文档：头冠/衣服深绿、头发金色、头/身普通肉色偏白。",
+    "weapon_fit": {
+      "south": {
+        "dx": 0.1342,
+        "dy": 0.1004,
+        "sx": 0.5883,
+        "sy": 0.5883,
+        "rot": 48.5
+      },
+      "east": {
+        "dx": 0.179,
+        "dy": 0.0221,
+        "sx": 0.5631,
+        "sy": 0.5631,
+        "rot": -1.2
+      },
+      "north": {
+        "dx": -0.0402,
+        "dy": 0.0109,
+        "sx": 0.45,
+        "sy": 0.45,
+        "rot": 56.8
+      }
+    },
+    "weapon_below_dirs": [
+      "north"
+    ]
+  },
+  "schema_version": 1,
+  "pressure": "近战破坏",
+  "ai_profile": "default"
+}

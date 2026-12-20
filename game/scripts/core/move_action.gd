@@ -20,6 +20,8 @@ var _is_alive: Callable
 var _motive: float = 0.0
 var _begin_emitted: bool = false
 var _end_emitted: bool = false
+## 已为哪个 _index 发过 MOVE_TILE_PRE（落格之前的插入点；借机攻击用）
+var _pre_index: int = -1
 var _cost_paid: bool = false
 var _spend_ap: Callable
 
@@ -75,6 +77,12 @@ func step() -> InterruptContext:
 
 	var from_cell: Vector2i = path[_index - 1] if _index > 0 else path[_index]
 	var to_cell: Vector2i = path[_index]
+	# 落格**之前**的插入点（借机攻击 = 离开之前开火）：每个格子只发一次
+	if _pre_index < _index:
+		_pre_index = _index
+		return InterruptContext.make(
+			InterruptContext.Point.MOVE_TILE_PRE, unit_id, from_cell, to_cell
+		)
 	_index += 1
 
 	if _on_enter.is_valid():

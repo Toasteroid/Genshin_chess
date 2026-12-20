@@ -26,9 +26,11 @@ static func total_evasion(
 	defense_pen: float,
 	defense_softness: float,
 	evasion_min: float,
-	evasion_max: float
+	evasion_max: float,
+	evasion_bonus: float = 0.0
 ) -> float:
-	var raw: float = defense_evasion(defense, defense_softness) + cover_bonus - defense_pen
+	var raw: float = defense_evasion(defense, defense_softness) + cover_bonus - defense_pen \
+		+ maxf(0.0, evasion_bonus)
 	return clampf(raw, evasion_min, evasion_max)
 
 
@@ -39,9 +41,10 @@ static func evasion_multiplier(
 	defense_pen: float,
 	defense_softness: float,
 	evasion_min: float,
-	evasion_max: float
+	evasion_max: float,
+	evasion_bonus: float = 0.0
 ) -> float:
-	return 1.0 - total_evasion(defense, cover_bonus, defense_pen, defense_softness, evasion_min, evasion_max)
+	return 1.0 - total_evasion(defense, cover_bonus, defense_pen, defense_softness, evasion_min, evasion_max, evasion_bonus)
 
 
 ## 掩体加成查表。掩体类型由棋盘层判定，本函数只做「类型 -> 加成」的数值映射。

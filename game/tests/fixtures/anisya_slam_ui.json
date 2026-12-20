@@ -1,0 +1,44 @@
+{
+  "volume": "shared",
+  "id": "anisya_slam_ui",
+  "_comment": "测试专用：安妮西娅 UI 点击翔坠；不是生产关卡。",
+  "grid_size": [
+    115,
+    90
+  ],
+  "seed": 20261219,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "anisya",
+      "side": "PLAYER",
+      "cell": [
+        48,
+        45
+      ]
+    },
+    {
+      "unit_id": 2,
+      "config": "fatui_7thguard_captain",
+      "side": "ENEMY",
+      "cell": [
+        60,
+        60
+      ],
+      "main_weapon": "fatui_rifle"
+    }
+  ],
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "targets": [
+    {
+      "cell": [
+        50,
+        45
+      ],
+      "hp": 1
+    }
+  ]
+}

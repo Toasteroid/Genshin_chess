@@ -1,0 +1,35 @@
+{
+  "volume": "shared",
+  "id": "maxim_crowbar_ui",
+  "_comment": "测试专用：马克西姆 UI 点击撬棍打击；不是生产关卡。",
+  "grid_size": [
+    115,
+    90
+  ],
+  "seed": 20261219,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "maxim",
+      "side": "PLAYER",
+      "cell": [
+        48,
+        45
+      ]
+    },
+    {
+      "unit_id": 2,
+      "config": "fatui_7thguard_captain",
+      "side": "ENEMY",
+      "cell": [
+        49,
+        45
+      ],
+      "main_weapon": "fatui_rifle"
+    }
+  ],
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  }
+}

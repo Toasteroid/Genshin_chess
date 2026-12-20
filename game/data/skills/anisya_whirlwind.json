@@ -1,0 +1,23 @@
+{
+  "volume": "shared",
+  "id": "anisya_whirlwind",
+  "name": "大风车",
+  "kind": "active",
+  "cd": 4,
+  "ap": [
+    2,
+    1
+  ],
+  "end_turn": true,
+  "targets": "path",
+  "range": 5,
+  "icon": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/skill3.png",
+  "description": "选择 ≤5 格直线终点并旋转移动到那里：起点、每位移 1.0 距离、到达终点各判定一次半径 1 圆（圆与格相交即命中）；对范围内所有其他单位（不分敌我）与靶标每次造成 6 点近战伤害，同一目标可被多次命中。",
+  "quote": "快快快，躲开，我要开始转啦！",
+  "effect": "whirlwind",
+  "radius": 1,
+  "max_distance": 5,
+  "damage": 6,
+  "effect_asset": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/Anisya_skill3",
+  "schema_version": 1
+}

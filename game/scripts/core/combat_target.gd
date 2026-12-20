@@ -55,6 +55,10 @@ func is_flying() -> bool:
 	return unit.is_flying() if unit != null else false
 
 
+func evasion_next_attack_bonus() -> float:
+	return unit.evasion_next_attack_bonus() if unit != null else 0.0
+
+
 func get_shield() -> float:
 	return unit.get_shield() if unit != null else 0.0
 

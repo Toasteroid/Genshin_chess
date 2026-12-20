@@ -1,0 +1,18 @@
+{
+  "volume": "shared",
+  "id": "anisya_chainsaw",
+  "name": "链锯",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "ap_max": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/skill1.png",
+  "description": "近战基础命中率（STRIKE）+0.35。",
+  "quote": "薇斯纳长官之前和我说过，我需要用剑，至少也得学会长矛或者干草叉——但是我不喜欢嘛！我还是喜欢和这把陪了我几十年的锯子战斗。",
+  "effect": "chainsaw",
+  "strike_bonus": 0.35,
+  "schema_version": 1
+}

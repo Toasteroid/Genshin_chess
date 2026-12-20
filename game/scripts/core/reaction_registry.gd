@@ -11,6 +11,7 @@ extends RefCounted
 ##（与 BattleScenario 的装配口径一致）。
 
 const DEFAULT_DIR: String = "res://data/reactions/"
+const OpportunistModuleClass = preload("res://scripts/core/opportunist_module.gd")
 
 ## id -> ReactionDefinition
 var _definitions: Dictionary = {}
@@ -43,6 +44,7 @@ func setup(
 	events = p_events
 	_kind_builders = {
 		&"overwatch": Callable(self, "_build_overwatch"),
+		&"opportunist": Callable(self, "_build_opportunist"),
 	}
 	return self
 
@@ -140,6 +142,16 @@ func build(id: StringName, unit: UnitState, weapon: WeaponState) -> ReactionModu
 func _build_overwatch(found: ReactionDefinition, unit: UnitState, weapon: WeaponState) -> ReactionModule:
 	var module: OverwatchModule = OverwatchModule.new(unit, weapon, grid, balance, rng, unit_lookup, events)
 	module.priority = 10
+	module.reaction_points_override = found.points
+	module.ap_policy_override = found.ap_policy
+	module.definition_label = found.label
+	return module
+
+
+## 借机攻击：被动常驻反应，监听 MOVE_TILE_PRE；以主武器正常开火。
+func _build_opportunist(found: ReactionDefinition, unit: UnitState, weapon: WeaponState) -> ReactionModule:
+	var module: ReactionModule = OpportunistModuleClass.new(unit, weapon, grid, balance, rng, unit_lookup, events)
+	module.priority = 20
 	module.reaction_points_override = found.points
 	module.ap_policy_override = found.ap_policy
 	module.definition_label = found.label

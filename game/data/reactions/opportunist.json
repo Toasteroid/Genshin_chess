@@ -1,0 +1,21 @@
+{
+  "_comment": "借机攻击（马克西姆）：敌人主动移动「离开正交相邻 4 格」时，在离开之前以主武器发动一次正常开火（0 AP；命中/掩体/弹药照常；击退/传送不触发）。被动常驻 → BattleScenario.make_session 按 passive=true 自动注册。",
+  "volume": "shared",
+  "id": "opportunist",
+  "module": "opportunist",
+  "label": "借机攻击",
+  "points": [
+    "MOVE_TILE_PRE"
+  ],
+  "ap_policy": "NONE",
+  "passive": true,
+  "condition": {
+    "all": [
+      {
+        "fact": "is_active",
+        "op": "==",
+        "value": true
+      }
+    ]
+  }
+}

@@ -105,6 +105,8 @@ func _build_skill_effect_handlers() -> void:
 		"flail": {"handler": _cast_flail_skill, "needs_target": true},
 		"control": {"handler": _cast_control_skill, "needs_target": true},
 		"carry": {"handler": _cast_carry_skill, "needs_target": true},
+		"crowbar": {"handler": _cast_crowbar_skill, "needs_target": true},
+		"middle_finger": {"handler": _cast_middle_finger_skill, "needs_target": true},
 	}
 
 
@@ -128,6 +130,16 @@ func _cast_flail_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2
 func _cast_carry_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
 		target: UnitState) -> void:
 	skill_caster.cast_carry_target(caster, chosen, target)
+
+
+func _cast_crowbar_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_crowbar(caster, chosen, target)
+
+
+func _cast_middle_finger_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_middle_finger(caster, chosen, target)
 
 
 func _cast_control_skill(_caster: UnitState, _chosen: CharacterSkill, _cell: Vector2i,
@@ -352,6 +364,13 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				return
 			var caster_cell: Vector2i = scenario.grid.get_cell_of(direction_actor.unit_id)
 			skill_caster.cast_terrain(direction_actor, chosen_dir, cell - caster_cell)
+		ClickRouter.Pick.SKILL_ENDPOINT:
+			var end_actor: UnitState = session.current_unit()
+			var chosen_end: CharacterSkill = _character_skill_of(end_actor, selection.pending_skill_id)
+			if end_actor == null or chosen_end == null:
+				host._clear_selection()
+				return
+			skill_caster.cast_whirlwind(end_actor, chosen_end, cell)
 		ClickRouter.Pick.SKILL_TARGET:
 			handle_skill_target(cell, result.unit_id)
 			return

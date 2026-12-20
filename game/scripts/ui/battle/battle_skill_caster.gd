@@ -3,6 +3,12 @@ extends RefCounted
 ## 表现层：角色技能的“施放编排”。只发意图和推进，不算公式。
 ## 从 BattleIntents 拆出，保持唯一职责：技能选择完成后构造 Action 并交给宿主推进。
 
+const SkillGeometryClass = preload("res://scripts/core/skill_geometry.gd")
+const SlamChargeActionClass = preload("res://scripts/core/slam_charge_action.gd")
+const WhirlwindActionClass = preload("res://scripts/core/whirlwind_action.gd")
+const CrowbarActionClass = preload("res://scripts/core/crowbar_action.gd")
+const MiddleFingerActionClass = preload("res://scripts/core/middle_finger_action.gd")
+
 var host: Node2D = null
 var session: BattleSession = null
 var scenario: BattleScenario = null
@@ -63,6 +69,18 @@ func cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 			host._sync_view()
 		"high_ground":
 			cast_high_ground(actor, skill)
+		"slam":
+			cast_slam(actor, skill)
+		"whirlwind":
+			selection.begin_skill_endpoint(actor.unit_id, skill.id, int(ceil(skill.max_distance)))
+			hud.set_hud("选择大风车终点：直线 ≤%d 格、可站立的空格（右键/Esc 取消）" % int(ceil(skill.max_distance)))
+			host._sync_view()
+		"crowbar":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, false, false, false, true, false)
+			hud.set_hud("选择正交相邻 4 格内的敌人（撬棍打击），右键/Esc 取消")
+			host._sync_view()
+		"middle_finger":
+			cast_middle_finger_selection(actor, skill)
 		"headhunt":
 			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, true)
 			hud.set_hud("选择相邻的敌人尸体（红叉）枭首，右键/Esc 取消")
@@ -111,6 +129,72 @@ func cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) 
 		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink(),
 		null, skill.max_tiles, skill.damage_per_tile)
 	await apply_character_skill(actor, skill, action, Vector2i(-1, -1), unit_dir)
+
+
+## 翔坠：立刻进入飞行蓄力；下个自己回合开始前落击（SlamStrikeAction）
+func cast_slam(actor: UnitState, skill: CharacterSkill) -> void:
+	var action: BattleAction = SlamChargeActionClass.new(
+		actor, skill.radius, skill.damage, str(skill.id), session.event_sink())
+	await apply_character_skill(actor, skill, action)
+
+
+## 大风车：选终点格；合法性由动作/几何层统一判定（几何与高亮同源）
+func cast_whirlwind(actor: UnitState, skill: CharacterSkill, end_cell: Vector2i) -> void:
+	if actor == null or skill == null:
+		Reject.warn("技能", "没有施法者", str(skill.id if skill != null else &""))
+		return
+	var start_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var legal: bool = SkillGeometryClass.endpoint_cells(start_cell, skill.max_distance, grid).has(end_cell)
+	if not legal:
+		Reject.warn("技能", "该格不能作为大风车终点", "u%d -> %s" % [actor.unit_id, str(end_cell)])
+		hud.set_hud("该格不能作为终点：需要直线 ≤%d 格、可站立且无人占据的空格" % int(ceil(skill.max_distance)))
+		host._sync_view()
+		return
+	var action: BattleAction = WhirlwindActionClass.new(
+		actor, end_cell, grid, session.units, session.targets, balance, session.event_sink(),
+		null, str(skill.id), skill.radius, skill.max_distance, skill.damage)
+	await apply_character_skill(actor, skill, action, end_cell, end_cell - start_cell)
+
+
+## 撬棍打击：点选正交相邻 4 格内的敌人
+func cast_crowbar(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var action: BattleAction = CrowbarActionClass.new(
+		actor, target, grid, balance, session.event_sink(), null, str(skill.id), skill.damage)
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
+
+
+## 竖中指：进入目标选择（范围 = 副武器射程；敌我均可，不含自己）
+func cast_middle_finger_selection(actor: UnitState, skill: CharacterSkill) -> void:
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) if scenario != null else null
+	if weapon == null or weapon.definition == null:
+		Reject.warn("技能", "没有副武器，无法计算竖中指射程", str(skill.id))
+		hud.set_hud("没有副武器：竖中指需要副武器射程")
+		return
+	var range_tiles: int = int(weapon.definition.max_range)
+	selection.begin_skill_target(actor.unit_id, skill.id, range_tiles, 1, false, false, true, false, true)
+	hud.set_hud("选择副武器射程（%d 格）内的一名单位（敌我均可，不含自己），右键/Esc 取消" % range_tiles)
+	host._sync_view()
+
+
+## 竖中指：目标已选，构造动作
+func cast_middle_finger(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) if scenario != null else null
+	if weapon == null or weapon.definition == null:
+		Reject.warn("技能", "没有副武器，无法计算竖中指射程", str(skill.id))
+		hud.set_hud("没有副武器：竖中指需要副武器射程")
+		host._clear_selection()
+		return
+	var action: BattleAction = MiddleFingerActionClass.new(
+		actor, target, grid, int(weapon.definition.max_range), session.rng, session.event_sink(), null, str(skill.id))
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
 
 
 ## 居高临下：立刻进入飞行（三次开火后落地）

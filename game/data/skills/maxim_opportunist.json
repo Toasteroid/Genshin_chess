@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "maxim_opportunist",
+  "name": "借机攻击",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "ap_max": 0,
+  "end_turn": false,
+  "targets": "single",
+  "range": 1,
+  "icon": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/skill2.png",
+  "description": "敌人主动移动离开正交相邻 4 格时，在其离开前以主武器正常开火一次（0 AP；命中/掩体/弹药照常；击退/传送不触发）。",
+  "quote": "雁过拔毛是每个街头混混必须掌握的技能。马克西姆的家里并不贫穷，但他仍然选择这么做——他崇尚自由的飞翔，而妖精村的学校对他而言，是一个颇为无趣的地方。",
+  "effect": "opportunist",
+  "schema_version": 1
+}
