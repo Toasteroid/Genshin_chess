@@ -185,6 +185,53 @@
           "ticks": 1
         }
       }
+    },
+    "vol3": {
+      "fairy_village_trainground": {
+        "games": [
+          {
+            "digest": "d4485a23ec2cf6273eb4de9d3157d17cc4bf56deaa6f96561a2b74f813f70b7e",
+            "flow_count": 5464,
+            "over": true,
+            "rounds": 200,
+            "seed": 20261206,
+            "steps": 1102
+          },
+          {
+            "digest": "a78b1c2c1daddb10fcdb36dcebe1a2493e8461bbbd43477937820ab362bd543f",
+            "flow_count": 1415,
+            "over": true,
+            "rounds": 14,
+            "seed": 20261337,
+            "steps": 427
+          },
+          {
+            "digest": "9b844cb029d2b8aad4cc11322d9ad7dc8464a8121d7e6fee3e736eb16476af64",
+            "flow_count": 1508,
+            "over": true,
+            "rounds": 17,
+            "seed": 20261468,
+            "steps": 422
+          }
+        ],
+        "scenario": "res://data/maps/fairy_village_trainground.json",
+        "seeds": 3,
+        "story": {
+          "chapters": [
+            {
+              "id": "t9_placeholder",
+              "skip_derived": 0,
+              "skip_dropped": 1,
+              "skip_replayed": 0,
+              "steps": 1
+            }
+          ],
+          "digest": "08da97021eee035d8bed7c5b59a1a44159bc235d92f6d916433198125ab745b2",
+          "log_size": 5,
+          "stuck": false,
+          "ticks": 1
+        }
+      }
     }
   }
 }

@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **224 套件 / 8,978 断言 ≈ 100s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **225 套件 / 9,045 断言 ≈ 106s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -862,6 +862,7 @@ tools/run_all_tests.ps1                    # 全量
 | 剧本 wait 触发词表 | 校验器与运行时各抄一份 wait 分支 | **`ScriptDefinition.TRIGGERS` + `StoryRunner._wait_satisfied` 分支**（单一词表） | ARCH_GUARD 检查 9（TRIGGERS ↔ 分支一致，先红后绿） |
 | 被动反应（借机攻击） | 无 | **`InterruptContext.Point.MOVE_TILE_PRE` + `data/reactions/opportunist.json`（passive=true）+ `OpportunistModule`**；`BattleScenario.make_session` 按 passive 自动登记 | `test_maxim_skills` + ARCH_GUARD 检查 10（反应 module 有构造器、被动反应有单位声明，先红后绿） |
 | 初始 Hediff（军事演习等） | 无（原 Hediff 只能技能/装备临时挂） | **关卡/波次单位条目 `start_hediffs` → `BattleScenario._apply_start_hediffs_for`（make_session 初始 / spawn_unit 波次）**；被动 `effect:start_hediff`（幽灵）只读 `data/hediffs/<id>.json` | ARCH_GUARD 检查 11（start_hediffs / start_hediff 引用必须存在，先红后绿）+ `test_t8_enemies` |
+| 训练假人 / 脚本待机单位（scripted_idle） | 无（原仅用于行动轴/巡逻） | **关卡 `script.idle_units` → `BattleScenario._apply_units` 标 `UnitState.set_scripted_idle(true)`**；`TurnManager` 与 `BattleSession.clear_context()`（enemies_alive）统一读该标记；敌情简报（T12）必须同源排除 | `test_vol3_map_level`（清场/行动轴，57 项）+ T12 简报守卫 |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

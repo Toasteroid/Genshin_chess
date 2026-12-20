@@ -9,6 +9,7 @@ extends SceneTree
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const ContentRegistry = preload("res://scripts/systems/assembly/content_registry.gd")
 const StoryDigestClass = preload("res://scripts/systems/script/story_digest.gd")
+const HediffRegistryClass = preload("res://scripts/systems/combat/hediff_registry.gd")
 const DEFAULT_PATH: String = "res://tests/fixtures/volume_digest.json"
 const SEEDS: int = 3
 const MAX_STEPS: int = 4000
@@ -85,16 +86,40 @@ func _roster_data(level: Dictionary) -> Dictionary:
 	return data
 
 
+## 只有名单里出现 start_hediffs 时才绑定 HediffRegistry：
+## 保持 vol1/vol2 既有 digest 行为与基线一个字节不变（无条件绑定会让旧卷 AI 用出 Hediff 技能，基线漂移）。
+func _needs_hediff_lookup(data: Dictionary) -> bool:
+	for unit_raw: Variant in (data.get("units", []) as Array):
+		if not (unit_raw is Dictionary):
+			continue
+		var start_ids: Variant = (unit_raw as Dictionary).get("start_hediffs", [])
+		if start_ids is Array and (start_ids as Array).size() > 0:
+			return true
+	return false
+
+
 func _record_one(data: Dictionary, seed_value: int, level_id: String) -> Dictionary:
 	var balance: CombatBalance = CombatBalance.load_from()
 	var registry: WeaponRegistry = WeaponRegistry.new()
 	registry.load_all()
+	var needs_hediff_lookup: bool = _needs_hediff_lookup(data)
 	var scenario: BattleScenario = BattleScenario.from_dict(data, balance, registry)
+	var hediffs: HediffRegistryClass = null
+	if scenario != null and needs_hediff_lookup:
+		hediffs = HediffRegistryClass.new()
+		if not hediffs.load_all():
+			_check("%s seed %d HediffRegistry 加载" % [level_id, seed_value], false)
+			return {"seed": seed_value, "error": "Hediff 注册失败"}
+		scenario.hediff_lookup = Callable(hediffs, "get_definition")
 	_check("%s seed %d 装配无错（%s）" % [level_id, seed_value,
 		str(scenario.errors if scenario != null else "null")], scenario != null and not scenario.has_errors())
 	if scenario == null or scenario.has_errors():
 		return {"seed": seed_value, "error": "装配失败"}
 	var session: BattleSession = scenario.make_session()
+	_check("%s seed %d 初始状态无错（%s）" % [level_id, seed_value, str(scenario.errors)],
+		not scenario.has_errors())
+	if scenario.has_errors():
+		return {"seed": seed_value, "error": "装配失败"}
 	var finder: BattlePathfinder = scenario.make_pathfinder()
 	var driver: AiDriver = AiDriver.new(balance, AiWeights.load_from())
 	var flow: Array[String] = []

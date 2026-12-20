@@ -3228,4 +3228,45 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **未验证项**：真实技能特效/炮弹表现（T11）；关卡/波次将军事演习挂到全部敌人与 4 敌人出场（T9/T10）；真实点击/高难度关（T12/T14）；AI 策略观感（例如炮手站位、塔卫绕后）随真机与 digest 调参；敌人头像 avatar_pic/avatar_circle 缺口（T13）。
 **验证**：`check_volumes.ps1 -Scope shared` **PASS（219s）**：章节隔离审计 OK、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **224 套件 / 8,978 断言 / 0 失败 / 106.4s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。新增 shared 敌人数据使 `shared` 指纹变化：仅重签 `volume_fingerprints.json` 的 shared 条目（vol1/vol2 指纹不变，diff 仅 1 行）。
 
+---
+
+## 一一六、2026-12-19 vol3 内容 T9：地图与关卡 fairy_village_trainground
+
+**目标/范围**：从 vol1 `fairy_village_01.json` 派生 vol3 私有地图/关卡（生成器 `tools/mapgen/make_fairy_trainground.mjs` 可重放，vol1 一字不动）；训练场改造/农田/入口/站位、靶标/假人、3 波、clear、manifest/campaign 登记。T0 已冻结口径，本任务不再另问。
+
+**口径落地**
+- 地图派生：`fairy_village_01.json` 原样读入，仅改左下角；新文件 `data/maps/fairy_village_trainground.json`，id/level_id=`fairy_village_trainground`、volume=`vol3`、标题「第一次军事演习·上」；`seed`/`palette` 原值沿用（新增 palette 仅追加）。
+- 训练场：左下角 x3..39,y52..88 全部平整为 soil 并清树木/碎石/旧 4 靶标；尖桩栅栏围成 x6..34,y61..85 的矩形（`Picket_Planks` 四邻变体，PASSABLE_COVER 半身掩体，符合资产声明），右侧 x34,y76..78 三格为入口缺口；入口内 (32,77) 为薇斯纳站位；旁边 3 块农田（(34..39,54..59)/(35..39,80..84)/(10..16,53..57)，soilrich+作物+尖桩围栏）；训练场中部 (22,77..79) 三格竖直木墙 = IMPASSABLE_COVER 全身掩体（居高临下训练用）。
+- 站位/靶标（满足 T6/DECISIONS 一一三的 10 条判定）：
+  - 队伍 5 人：Maxim(30,76)、Alyosha(31,80)、Anisya(30,74)、Prasatige(31,82)、Vesna(32,77)；`player_units_source:"party"`、`required_units:[maxim,alyosha,anisya,prasatige,vesna]`、`auto_units:[maxim,alyosha,anisya]`（T7 的 anisya/maxim 自动加入；Alyosha 随队；默认配装走单位配置：Anisya/Maxim 主 sword_01 副 standard_pistol，Alyosha 主 sniper_01 副 standard_pistol，Prasatige 主 sword_01，Vesna 主 sniper_01）。
+  - 11 个 TargetState 靶标（每个都有 `furniture:target` 贴图道具）：Anisya 近战 T1(29,74，正左相邻)、翔坠 T2(30,73，最近 0.5，打碎 T1 后唯一最近且在 2.65 内)；大风车 8 靶 (24..27,73) 与 (24..27,75) 各 4 个（自 Anisya 向左终点 (25,74) 的一次扫掠全覆盖，且不与 T1/T2 重叠）；Alyosha 瞄准靶 T3(27,78)（狙击射程内、无遮挡）。
+  - 14 个假人（全部 UnitState + `script.idle_units=[6..19]` 标 scripted_idle → 不占行动轴、不计胜负；`BattleSession.clear_context()` 的 enemies_alive 排除 scripted_idle 敌方单位）：
+    - 地形战术：3 个 HP1 假人 u6/u7/u8 在 (29,80)/(27,80)/(25,80)（与 Alyosha 同排左向 6 格内、间隔 1 空位，每次至少被推 1 格 → 2 伤害必倒）；
+    - 居高临下：1 个 HP4 假人 u9 在 (20,78)，全身掩体木墙 (22,77..79) 挡普通 LoS（测试用真实地图墙验证 `CombatTargeting.can_be_targeted=false`）；
+    - 以牙还牙：4 个 HP4 假人 u10..u13 在 (27,82)/(28,82)/(27,83)/(28,83) 构成 2×2 方阵；
+    - 血脉相连：5 个 PLAYER 假人 u14..u18 配置 `training_dummy`（vol3 私有单位；vol2 的 `fae_survivor` 是 vol2 私有不可跨卷引用），`dying_in:99` 倒地，位于 (30,81)/(31,81)/(32,81)/(30,82)/(32,82)，全部在 Prasatige 相邻 8 格内；scripted_idle 不触发倒计时回合开始；
+    - 撬棍：1 个 HP5 假人 u19 在 (29,76)（与 Maxim 正交相邻，击退落点 (28,76) 为空地；抗住撬棍 4 伤害后存活被击退）。
+- 波次（3 波 7/5/4=16 个敌人，触发 flow_start → wave_cleared(1) → wave_cleared(2)）：W1 line_infantry×3+guerrilla×3+7thguard_captain×1；W2 7thguard_arsonist×3+mutant×2；W3 towerguard×1+ghost×2+blizzard_artillery×1；全部带 `start_hediffs:["military_exercise"]`；出生格在左上角固定 16 格内且三波全局互不重复（digest 展平并波次时需要，测试守卫）。
+- 结束/剧本：`clear:{type:"annihilation",gate:"story_end"}`（T10 剧本闸门）；T9 先放合法占位章（`t9_placeholder` 一条 narrate），保证 ScriptDefinition/StoryDigest 可通过，T10 替换为完整上篇剧本。
+- 登记：`content_manifest.json` 新增 `volumes.vol3`（title/levels=["fairy_village_trainground"]/story_files=[]/checklist=`doc/关卡说明/第一次军事演习-上/手测清单.md`/unlocks_from=["vol2"]）；`campaign.json` 新增节点 `fairy_village_trainground`（volume vol3，requires=[betegale_lake_01]，next=[]，pos [2,0]；vol2 节点未改，next 仍空）；手测清单骨架文件建立（T14 填验收结果）。
+- 公共逻辑改动：`BattleSession.clear_context()` 的 `enemies_alive` 增加 `not unit.is_scripted_idle()`（T0 口径：假人不计胜负；vol1/vol2 的 idle 单位均为 PLAYER，敌方计数不变）。
+- 工具欠账（T8 `start_hediffs` 暴露，T9 一并补）：`volume_digest.gd` 此前不绑定 `hediff_lookup`，含 start_hediffs 的关卡 digest 直接「装配失败」；修复为只有名单条目出现 start_hediffs 时才创建并保留 HediffRegistry 引用（Callable 不持有 RefCounted 强引用，必须活到 make_session 之后），无 start_hediffs 的 vol1/vol2 走原路径 → digest 基线一字节不变；同时 T9 空章节导致 StoryDigest 报 `script.chapters 必须是非空数组`（用占位章修复）、digest 展平 3 波时出生格重复导致落格失败（改为 16 格全局不重复）。
+
+**先红后绿**
+- 先写 `test_vol3_map_level.gd`（57 项）：首次运行地图文件缺失红；清场探针（1 个 scripted_idle 敌方假人 + 1 真实敌人）旧代码 enemies_alive=2、期望 1 红；实现+补数据后 57/57 绿。
+- digest 修复的先红证据：无条件绑定 lookup 导致 vol1/vol2 digest 变化（flow_count 622→370 等）→ 发现必须条件绑定（否则旧卷基线漂移）；忽略 RefCounted 生命周期导致 make_session 报 start_hediffs 需要 lookup；重复出生格导致「单位 32 无法落在 (12,8)」；分别修复后 `volume_digest save` 27/27 检查通过。
+- 新增测试覆盖：MapData clean、训练场无树/平整/围栏/入口/农田/掩体墙/靶标道具对应；5 人队伍+默认配装+PartyBuilder 5 人；14 假人 scripted_idle+行动轴仅 5 我方；11 靶标与各训练站几何/HP/LoS/相邻关系；3 波阵容/军事演习/出生格全局唯一；clear/LevelContract.enemy_count=16；manifest/campaign/解锁/vol2 节点未动；假人清场探针。
+
+**影响面**
+- 写：`battle_session.gd`(clear_context 1 行过滤) / `tools/godot_tools/volume_digest.gd`(条件绑定 HediffRegistry + 初始状态检查) / `tools/mapgen/make_fairy_trainground.mjs`(新增生成器) / `data/maps/fairy_village_trainground.json`(新增) / `data/units/training_dummy.json`(新增) / `data/content_manifest.json` / `data/campaign/campaign.json` / `tests/test_vol3_map_level.gd` / `tests/fixtures/volume_fingerprints.json`(新增 vol3 条目，其余不变) / `tests/fixtures/volume_digest.json`(仅新增 vol3 段 47 行)。
+- 读：TurnManager（scripted_idle 行动轴）、LevelClearRule/BattleSession clear_context（enemies_alive）、Build/关卡选择/PartyBuilder/PartySelect（campaign/manifest/required_units/auto_units）、VolumeAudit/ContentValidator（vol3 归属/checklist/story_files/unlocks_from）、volume_digest（占位章+start_hediffs 名单）。
+- 用户路径：选关页（vol3 卡）→ 选人页（5 人队伍）→ 战斗场景（地图训练场/假人/3 波）；T14 真实点击验收。
+
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（277s）**：章节隔离审计 OK、指纹比较 OK（仅 vol3 新增；vol1/vol2/shared 不变）、digest 27/27、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **225 套件 / 9,045 断言 / 0 失败 / WALL 106s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。相关套件：test_content_pipeline 19、test_volume_audit 25、test_volume_baselines 17、test_volume_fingerprints 23、test_level_select_page 11、test_campaign_progress 19、test_campaign_graph 13、test_party_builder 21、test_party_select_page 51、test_unlock_single_truth 11、test_story_content 22、test_story_digest 12、test_level_clear_rule 45、test_battle_result 28 全绿。
+
+**影响层**：L2（共享清场过滤 + 共享 digest 工具） + vol3 私有内容。**影响卷**：vol1/vol2 逻辑与指纹/digest 基线不变（vol1 地图文件 git diff 为空；vol1/vol2/shared 指纹一致；digest fixture 仅追加 vol3 段）；vol3 新增指纹+fingerprint digest 基线。
+
+**未验证项**：上篇全部剧本/10 条要求真实判定/3 首 BGM/背景/开场红框 → T10；2×2 射击假人的脚本驱动一次性必中射击（走统一伤害链）需在 T10 以公用动作/剧本 op 实现并在真实剧本触发（T9 只保证假人数据/站位/编号/HP 与不计胜负）；技能特效与飘字 → T11；高难度红卡/选人警告/敌情简报（同源排除假人）/开场弹窗 → T12；BGM/背景导入与资产归属声明 → T13；真实点击/存档/手测清单 → T14。已知：PartySelect 的 vol1 硬编码文案（「妖精村 出击准备」/「两人均已锁定」/「队伍 2 人」）对 vol3 5 人队伍不正确，留 T12 与高难度 UI 一起数据化；vol3 digest 由 digest 删除 script 后假人全部活跃，seed 20261206 自动对局到 200 回合上限（over=true、steps=1102；seed2/3 rounds 14/17），T14 将随真实内容重签并复查。
+
+
 

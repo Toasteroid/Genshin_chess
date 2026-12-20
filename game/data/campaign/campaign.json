@@ -49,6 +49,22 @@
         "fairy_village_01"
       ],
       "volume": "vol2"
+    },
+    {
+      "id": "fairy_village_trainground",
+      "line": "vodyanitsa",
+      "title": "第一次军事演习·上",
+      "subtitle": "高难度   训练场与第一次军事演习   三波冬契军陪练",
+      "level_path": "res://data/maps/fairy_village_trainground.json",
+      "pos": [
+        2,
+        0
+      ],
+      "next": [],
+      "requires": [
+        "betegale_lake_01"
+      ],
+      "volume": "vol3"
     }
   ]
 }

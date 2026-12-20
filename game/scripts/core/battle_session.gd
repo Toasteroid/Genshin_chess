@@ -503,7 +503,8 @@ func clear_context() -> Dictionary:
 	for unit: UnitState in units:
 		if unit.side == UnitState.Side.PLAYER and unit.is_active():
 			players_active += 1
-		elif unit.side == UnitState.Side.ENEMY and not unit.is_gone():
+		elif unit.side == UnitState.Side.ENEMY and not unit.is_gone() and not unit.is_scripted_idle():
+			# scripted_idle 敌方单位（训练假人 / 剧情单位）不计入「敌方全灭」判定（T0 口径）
 			enemies_alive += 1
 	return {
 		"rescued": rescued_count(),

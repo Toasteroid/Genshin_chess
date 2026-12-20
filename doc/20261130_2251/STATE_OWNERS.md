@@ -56,6 +56,7 @@
 | 初始 Hediff 挂载（军事演习等） | `BattleScenario._pending_start_hediffs`（装配期暂存，不是战斗状态；真正状态落在 `UnitState._hediffs`） | `BattleScenario._apply_units` 解析条目 `start_hediffs` → `make_session()`（初始单位）/ `spawn_unit()`（波次）调 `_apply_start_hediffs_for()` 通过 hediff_lookup 挂到 UnitState；缺 lookup / 未知 id → errors + push_error | 只认关卡/波次单位条目字段（不写进单位配置）；同一 Hediff max_stacks 按 Hediff 规则；守卫 ARCH_GUARD 检查 11（引用必须存在）+ test_t8_enemies | test_t8_enemies / test_architecture |
 | 角色技能每场次数（uses_per_battle） | `UnitState._skill_uses`（既有所有者；装备授予与角色技能共用） | `BattleScenario.character_skills_of()` 首次解析后对 `uses_per_battle>0` 的 active 技能 `grant_skill`；动作成功时 `consume_skill_use`；随 UnitState.to_dict 存档 | 每场只减不恢复（新战斗重建 scenario 时重置）；AI/UI 统一读 `skill_uses_left`（-1=不限/未授予，0=已用完）；技能数据是唯一来源，动作不写死次数；守卫 test_t8_enemies / test_character_skills | test_t8_enemies / test_character_skills |
 | 新敌人 AI（炮手/塔卫/异变者/幽灵） | `AiSkillPicker` / `AiSkillActions` / `AiDriver`（纯决策与提交，不持有战斗状态）；`AiWeights` + `data/ai/profiles/*.json` + `AiStyleRegistry` 模块 | 决策产出 `AiDecision.Kind.SKILL_AREA/BASH/ROCKET/SHIELD`（纯值）；执行统一提交 `AreaStrikeCastAction` / `ShieldBashAction` / `RocketBurstAction` / `SelfShieldAction` / `HediffSelfAction`；站位由 profile 权重+style 模块决定 | 不在 TacticalAi/AiDriver 写 if unit_id；新数据面与调参全部在 profile JSON + `AiWeights`；幽灵显形逃跑由 style `flee_when_revealed()` 通用扩展点触发；守卫 test_t8_enemies / test_ai_style / test_tactical_ai | test_t8_enemies / test_ai_brain / test_tactical_ai / test_enemy_skills |
+| 训练假人 / 脚本待机单位（scripted_idle） | `UnitState._scripted_idle`（唯一标记；数据 = 关卡 `script.idle_units`，`BattleScenario._apply_units` 装配期一次性标记） | `BattleScenario._apply_units` 按 `script.idle_units` 调 `set_scripted_idle(true)`；`TurnManager` 过滤行动轴；`BattleSession.clear_context()` 的 `enemies_alive` 过滤 scripted_idle 敌方单位；T12 敌情简报须同源排除 | 标了 scripted_idle 的单位不占行动轴、不计入「敌方全灭」（annihilation）；假人仍是 UnitState，不是第二套单位/伤害系统；数据只放关卡 `script.idle_units` | test_vol3_map_level / test_level_clear_rule / test_battle_result / T12 简报守卫 |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -85,5 +86,6 @@
 | 剧本事件账本 / event_count 触发器 | test_event_count_trigger, test_story_runner, test_story_digest, test_target_shot, test_ui_battle_scene_flow |
 | 新角色技能（安妮西娅 / 马克西姆） | test_anisya_skills, test_maxim_skills, test_anisya_maxim_ui_click, test_character_skills, test_content_pipeline, test_ui_battle_scene_flow |
 | 新敌人 T8（炮手/塔卫/异变者/幽灵 + 军事演习/迷茫） | test_t8_enemies, test_ghost_veil, test_hediff_ap_max, test_shield_init, test_area_strike, test_displacement, test_content_pipeline, test_enemy_skills, test_ai_style, test_tactical_ai |
+| 关卡清场判定 / 训练假人（scripted_idle 敌方不计胜负） | test_vol3_map_level, test_level_clear_rule, test_battle_result, test_content_pipeline, test_volume_audit |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

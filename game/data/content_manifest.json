@@ -60,6 +60,17 @@
       "unlocks_from": [
         "vol1"
       ]
+    },
+    "vol3": {
+      "title": "第一次军事演习·上",
+      "levels": [
+        "fairy_village_trainground"
+      ],
+      "story_files": [],
+      "checklist": "doc/关卡说明/第一次军事演习-上/手测清单.md",
+      "unlocks_from": [
+        "vol2"
+      ]
     }
   }
 }
