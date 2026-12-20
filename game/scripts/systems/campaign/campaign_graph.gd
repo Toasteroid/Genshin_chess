@@ -1,6 +1,7 @@
 class_name CampaignGraph
 extends RefCounted
-## 主线流程图数据（扩展接口）：角色视角主线 + 关卡节点 + 后继关系 + 解锁条件。
+## 主线流程图数据（扩展接口）：角色视角主线 + 关卡节点 + 解锁条件。
+## 边唯一来源 = `requires`（前置）；后继 `next` 由本类反向自动推导（不再手写/维护第二份后继表）。
 ## 只解析与校验；怎么画（流程图/列表）由 UI 决定 —— 高内聚低耦合。
 
 var lines: Array[Dictionary] = []
@@ -32,26 +33,40 @@ func load_from_dict(data: Dictionary) -> bool:
 	for entry: Variant in data.get("nodes", []):
 		if not (entry is Dictionary):
 			continue
-		var pos_raw: Variant = entry.get("pos", [0, 0])
+		var node_entry: Dictionary = entry as Dictionary
+		var node_id: String = str(node_entry.get("id", ""))
+		if node_entry.has("next"):
+			# 边只有一份真相：requires。手写 next 会和 requires 漂移（vol2 后继 vol3 被漏写 → 后续 0 个节点）。
+			errors.append("节点 %s 使用了已退役的 next 字段：后继由 requires 自动推导" % node_id)
+		var pos_raw: Variant = node_entry.get("pos", [0, 0])
 		var pos: Vector2i = Vector2i.ZERO
 		if pos_raw is Array and (pos_raw as Array).size() == 2:
 			pos = Vector2i(int((pos_raw as Array)[0]), int((pos_raw as Array)[1]))
-		var next_ids: Array[String] = []
-		for next_id: Variant in entry.get("next", []):
-			next_ids.append(str(next_id))
 		var requires: Array[String] = []
-		for required_id: Variant in entry.get("requires", []):
+		for required_id: Variant in node_entry.get("requires", []):
 			requires.append(str(required_id))
 		nodes.append({
-			"id": str(entry.get("id", "")),
-			"line": str(entry.get("line", "")),
-			"title": str(entry.get("title", "")),
-			"subtitle": str(entry.get("subtitle", "")),
-			"level_path": str(entry.get("level_path", "")),
+			"id": node_id,
+			"line": str(node_entry.get("line", "")),
+			"title": str(node_entry.get("title", "")),
+			"subtitle": str(node_entry.get("subtitle", "")),
+			"level_path": str(node_entry.get("level_path", "")),
 			"pos": pos,
-			"next": next_ids,
+			"next": [],
 			"requires": requires,
 		})
+	# 后继（next）自动推导：所有 requires 里包含本节点的节点，按 nodes 顺序排列。
+	for node: Dictionary in nodes:
+		var next_ids: Array[String] = []
+		var id: String = str(node.get("id", ""))
+		for other: Dictionary in nodes:
+			if str(other.get("id", "")) == id:
+				continue
+			for req: Variant in (other.get("requires", []) as Array):
+				if str(req) == id:
+					next_ids.append(str(other.get("id", "")))
+					break
+		node["next"] = next_ids
 	_validate()
 	for message: String in errors:
 		push_error("CampaignGraph: " + message)
@@ -73,6 +88,19 @@ func node_of(node_id: String) -> Dictionary:
 		if str(node.get("id", "")) == node_id:
 			return node
 	return {}
+
+
+## 后继节点数量/列表（由 requires 反向自动推导，唯一来源）。
+func successors_of(node_id: String) -> Array[String]:
+	var node: Dictionary = node_of(node_id)
+	var out: Array[String] = []
+	for next_id: Variant in node.get("next", []):
+		out.append(str(next_id))
+	return out
+
+
+func successor_count(node_id: String) -> int:
+	return successors_of(node_id).size()
 
 
 func nodes_of_line(line_id: String) -> Array[Dictionary]:
@@ -131,3 +159,8 @@ func _validate() -> void:
 		for next_id: String in node.get("next", []):
 			if not node_ids.has(next_id):
 				errors.append("节点 %s 的后继不存在：%s" % [node.get("id", ""), next_id])
+		for required_id: String in node.get("requires", []):
+			if not node_ids.has(required_id):
+				errors.append("节点 %s 的前置不存在：%s" % [node.get("id", ""), required_id])
+			elif required_id == str(node.get("id", "")):
+				errors.append("节点 %s 的前置不能是自己" % node.get("id", ""))

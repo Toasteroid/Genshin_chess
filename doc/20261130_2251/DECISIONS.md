@@ -3499,6 +3499,29 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **未验证项**：同 122（真机人工走查 / 跨进程并发写未加锁）；旧存档目录缺失 active_slot.txt 时默认 1 号槽。
 
+---
+
+## 一二四、2026-12-20 vol2 卡片「后续 0 个节点」：后继关系单一来源（requires 自动反向推导）
+
+**用户报障**（截图）：vol2「贝特佳勒湖 第一关」卡片显示「后续 0 个节点」，但 vol3「第一次军事演习·上」的 requires 明确是 betegale_lake_01。用户建议该数字改成自动读取 Graph 后继节点数量。
+
+**根因**：`campaign.json` 把同一条图边写了两份：vol2 节点手写 `next: []`，vol3 节点 `requires: ["betegale_lake_01"]`；两份数据漂移。`LevelSelectPage` 的文案直接读原始 `node.get("next").size()`，因此显示 0；`CampaignProgress.unlocks_after` 也依赖这份手写 next（vol2 通关不会把 vol3 写进 unlocked 缓存）。这是「图边两份数据面」的平行系统。
+
+**修复（单一边来源 = requires）**：
+- `data/campaign/campaign.json`：删除三个节点的 `next` 字段；`_comment` 声明 requires 是唯一的解锁/后继边，后继由 CampaignGraph 自动推导。
+- `CampaignGraph.load_from_dict`：只解析 requires；出现手写 `next` 直接记校验错误（退役字段）；从 requires 反向推导每个节点的 `next`（按 nodes 顺序）；新增 `successors_of(node_id)` / `successor_count(node_id)`；`_validate` 增查 requires 前置必须存在且不能是自己。
+- `LevelSelectPage`：卡片文案改为 `_graph.successor_count(str(node.get("id", "")))`，不再读原始节点 next。
+- `CampaignProgress.unlocks_after`：读 graph 推导后的 next（vol1→betegale，vol2→fairy_village_trainground，vol3→[]），vol2 通关现在会正确缓存解锁 vol3。
+- 测试适配：test_campaign_graph **18**（+5：vol1/vol2/vol3 后继 1/1/0、后继计数、前置不存在被拒、手写 next 退役被拒）；test_level_select_page **13**（+1：卡片文本 vol1=1 / vol2=1 / vol3=0）；test_vol3_map_level 57（vol2 后继推导=[fairy_village_trainground]）。
+- 指纹：campaign 节点 canonical 去掉 next 字段 → vol1/vol2/vol3 三个指纹均重签（shared 不变；这是 campaign 数据形状改动）；digest/flow/存档/大地图不受影响（门禁确认）。相关套件：campaign_progress 24 / unlock_single_truth 11 / vol3_difficulty_ui 68 / volume_audit 25 / volume_fingerprints 23 / volume_baselines 17 / vol2_clear_slots 23 全绿。
+
+**最终验证**：check_volumes.ps1 -Scope shared **PASS（280s）**：章节隔离审计 OK、指纹 OK（vol1/vol2/vol3 重签后一致、shared 不变）、digest 42/42、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **233 套件 / 9,408 断言 / 0 失败 / WALL 108.5s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
+
+**影响层**：L0 战役图数据 + L1 CampaignGraph/LevelSelect/解锁缓存；**影响卷**：vol1/vol2/vol3 指纹（campaign 节点字段变化）、shared 不变；内容关卡/单位/技能/剧本未改；**状态所有权**：图边唯一来源 = campaign.json requires；next 只是 CampaignGraph 的派生视图。**基线**：volume_fingerprints 三卷重签；volume_digest/battle_flow_10/存档 20 局/大地图 parity 不变；全量 233 套件 / 9,408 断言（+6）。
+
+**未验证项**：真机截图复验（headless 已断言选关卡片文本与后继计数）；后续若加新关卡只需写 requires，不能再写 next（ARCH/CampaignGraph 校验会拒绝）。
+
+
 
 
 

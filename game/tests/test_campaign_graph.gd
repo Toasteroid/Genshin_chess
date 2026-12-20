@@ -20,11 +20,22 @@ func _initialize() -> void:
 	var gated: Dictionary = {"id": "x", "requires": ["fairy_village_01"]}
 	_check("requires 未满足时锁定", not graph.is_unlocked(gated, []))
 	_check("requires 满足后解锁", graph.is_unlocked(gated, ["fairy_village_01"]))
+	# 后继数量/列表由 requires 反向自动推导（不再手写 next）
+	_check("后继推导：vol1 → [betegale_lake_01]", graph.successors_of("fairy_village_01") == ["betegale_lake_01"])
+	_check("后继推导：vol2 → [fairy_village_trainground]", graph.successors_of("betegale_lake_01") == ["fairy_village_trainground"])
+	_check("后继推导：vol3 → []", graph.successors_of("fairy_village_trainground").is_empty())
+	_check("后续节点计数：1 / 1 / 0", graph.successor_count("fairy_village_01") == 1
+		and graph.successor_count("betegale_lake_01") == 1 and graph.successor_count("fairy_village_trainground") == 0)
 
 	var broken = GraphClass.new()
 	broken.load_from_dict({"lines": [{"id": "a", "name": "A"}], "nodes": [
-		{"id": "n1", "line": "a", "level_path": "res://data/maps/fairy_village_01.json", "pos": [0, 0], "next": ["missing"]}]})
-	_check("后继不存在被拒", not broken.errors.is_empty())
+		{"id": "n1", "line": "a", "level_path": "res://data/maps/fairy_village_01.json", "pos": [0, 0], "requires": ["missing"]}]})
+	_check("前置不存在被拒", not broken.errors.is_empty())
+	var legacy_next = GraphClass.new()
+	legacy_next.load_from_dict({"lines": [{"id": "a", "name": "A"}], "nodes": [
+		{"id": "n1", "line": "a", "level_path": "res://data/maps/fairy_village_01.json", "pos": [0, 0], "next": ["n2"]},
+		{"id": "n2", "line": "a", "level_path": "res://data/maps/fairy_village_01.json", "pos": [1, 0], "requires": ["n1"]}]})
+	_check("手写 next 字段已退役并被拒（后继只由 requires 推导）", not legacy_next.errors.is_empty())
 	var bad_line = GraphClass.new()
 	bad_line.load_from_dict({"lines": [], "nodes": [
 		{"id": "n1", "line": "nope", "level_path": "res://data/maps/fairy_village_01.json", "pos": [0, 0]}]})

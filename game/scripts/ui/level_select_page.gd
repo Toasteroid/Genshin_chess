@@ -231,7 +231,7 @@ func _make_node_card(node: Dictionary) -> Control:
 	var fill: Control = Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(fill)
-	body.add_child(UiStyleClass.label("后续 %d 个节点" % (node.get("next", []) as Array).size(), 11, UiStyleClass.TEXT_DIM))
+	body.add_child(UiStyleClass.label("后续 %d 个节点" % _graph.successor_count(str(node.get("id", ""))), 11, UiStyleClass.TEXT_DIM))
 	var enter: Button = Button.new()
 	enter.text = "再次挑战" if cleared else "进入关卡"
 	enter.disabled = not unlocked

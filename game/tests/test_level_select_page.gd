@@ -33,6 +33,13 @@ func _test_layout_and_click() -> void:
 		ids.append(str(card.get_meta("level_id")))
 	_check("两张关卡卡都在（%s）" % str(ids),
 		ids.has("fairy_village_01") and ids.has("betegale_lake_01"))
+	var by_id: Dictionary = {}
+	for card: Node in cards:
+		by_id[str(card.get_meta("level_id"))] = card
+	_check("后续节点数自动读 Graph：vol1=1 / vol2=1 / vol3=0",
+		_has_text(by_id.get("fairy_village_01"), "后续 1 个节点")
+		and _has_text(by_id.get("betegale_lake_01"), "后续 1 个节点")
+		and _has_text(by_id.get("fairy_village_trainground"), "后续 0 个节点"))
 
 	# 高度必须统一（用户 2026-12-13：两张卡高度不一样）
 	var heights: Array[float] = []

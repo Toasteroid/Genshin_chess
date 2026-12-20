@@ -448,3 +448,10 @@
 - **违反条款**：§15.1（同一能力两个写入口/两个数据面）、§16.2 血律一（写盘入口必须唯一且自带回读验证）。
 - **后续清零（同日，按用户「严格零冗余」要求）**：CampaignProgress 彻底纯内存（删 store/slot/setup/bind_slot/load_progress）；删 HouseScene/LevelSelectPage 的 progress_override 与 HouseScene.progress；删 BattleScene._verify_cleared_on_disk 重复回读与旧注释；ARCH_GUARD 新增/强化三条禁令（CampaignProgress 纯内存、仅 SaveService 可 new、禁 progress_override）；测试改为只读真实 /root/Save。详见 DECISIONS 一二三。
 
+## 八、2026-12-20 vol2 卡片「后续 0 个节点」（图边两份数据面）
+
+- **现象**（用户截图）：vol2 卡片显示「后续 0 个节点」，但 vol3 的 requires = betegale_lake_01。
+- **根因**：campaign.json 同时手写 next 与 requires，vol2 next 为空而 vol3 requires 指向 vol2；LevelSelect 文案直接读 node.next（0），CampaignProgress.unlocks_after 也读手写 next。
+- **修复**：删除三节点 next 字段（retired）；CampaignGraph 只解析 requires，反向推导 next，出现手写 next 即校验错误；新增 successors_of/successor_count，LevelSelect 用 _graph.successor_count(id)；新增 requires 存在性/自引用校验；vol1/vol2/vol3 指纹重签，测试 test_campaign_graph 18 / test_level_select_page 13 / test_vol3_map_level 57 适配。
+- **守卫**：test_campaign_graph 校验手写 next 被拒 + 后继推导 1/1/0；test_level_select_page 校验卡片文本 vol1=1/vol2=1/vol3=0；详见 DECISIONS 一二四。
+

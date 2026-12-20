@@ -525,7 +525,9 @@ func _test_waves_and_manifest() -> void:
 		vol3_node.get("requires", []) == ["betegale_lake_01"] and (vol3_node.get("next", []) as Array).is_empty()
 		and str(vol3_node.get("level_path", "")) == MAP_PATH)
 	var vol2_node: Dictionary = graph.node_of("betegale_lake_01")
-	_check("vol2 节点未被改动（next 仍为空）", (vol2_node.get("next", []) as Array).is_empty())
+	_check("vol2 后续节点由 Graph 自动推导为 vol3（%s）" % str(vol2_node.get("next", [])),
+		(vol2_node.get("next", []) as Array) == ["fairy_village_trainground"]
+		and graph.successor_count("betegale_lake_01") == 1)
 	# 解锁：通关 vol2 后 vol3 解锁；只通 vol1 不解锁
 	var graph_raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign/campaign.json")) as Dictionary
 	var node_vol3: Dictionary = {}

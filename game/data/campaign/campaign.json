@@ -1,5 +1,5 @@
 {
-  "_comment": "主线流程图（扩展接口）。lines = 角色视角主线；nodes = 关卡节点（pos 为流程图网格坐标，next 为后继节点）。",
+  "_comment": "主线流程图（扩展接口）。lines = 角色视角主线；nodes = 关卡节点（pos 为流程图网格坐标；requires 是唯一的解锁/后继边，后续节点数量由 CampaignGraph 反向自动推导，不再手写 next）。",
   "lines": [
     {
       "id": "vodyanitsa",
@@ -28,9 +28,6 @@
         0,
         0
       ],
-      "next": [
-        "betegale_lake_01"
-      ],
       "requires": [],
       "volume": "vol1"
     },
@@ -44,7 +41,6 @@
         1,
         0
       ],
-      "next": [],
       "requires": [
         "fairy_village_01"
       ],
@@ -60,7 +56,6 @@
         2,
         0
       ],
-      "next": [],
       "requires": [
         "betegale_lake_01"
       ],
