@@ -400,9 +400,29 @@ func is_active() -> bool:
 	return not _is_dead and not _is_downed and not _is_retreating and not _left_battle
 
 
-## 是否可以被敌人选为目标。倒地者无敌（P0-10）。
+## 是否可以被敌人选为目标。倒地者无敌（P0-10）；带 untargetable Hediff 者不可被攻击（幽灵隐现）。
 func can_be_targeted() -> bool:
-	return is_active()
+	return is_active() and not is_untargetable()
+
+
+## 是否处于「不可被攻击」状态（任一 Hediff 定义 untargetable=true）。
+func is_untargetable() -> bool:
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null and hediff.definition.untargetable:
+			return true
+	return false
+
+
+## 「受到的伤害固定为 N」：多个来源取最小正整数；0 = 无限制（无实体用）。
+func incoming_damage_fixed() -> int:
+	var best: int = 0
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition == null:
+			continue
+		var fixed: int = hediff.definition.incoming_damage_fixed
+		if fixed > 0 and (best == 0 or fixed < best):
+			best = fixed
+	return best
 
 
 func get_hediffs() -> Array[HediffInstance]:
@@ -641,8 +661,11 @@ func apply_damage(amount: float) -> DamageOutcome:
 	var outcome: DamageOutcome = DamageOutcome.new()
 	outcome.shield_after = _shield
 	outcome.hp_after = _hp
-	if not is_active() or amount <= 0.0:
+	if not is_active() or amount <= 0.0 or is_untargetable():
 		return outcome
+	var fixed_incoming: int = incoming_damage_fixed()
+	if fixed_incoming > 0:
+		amount = minf(amount, float(fixed_incoming))
 
 	var split: Array[float] = CombatDamage.apply_to_shield_and_hp(_shield, float(_hp), amount)
 	var shield_left: float = split[0]
@@ -670,8 +693,11 @@ func apply_direct_hp_loss(amount: int) -> DamageOutcome:
 	var outcome: DamageOutcome = DamageOutcome.new()
 	outcome.shield_after = _shield
 	outcome.hp_after = _hp
-	if not is_active() or amount <= 0:
+	if not is_active() or amount <= 0 or is_untargetable():
 		return outcome
+	var fixed_incoming: int = incoming_damage_fixed()
+	if fixed_incoming > 0:
+		amount = mini(amount, fixed_incoming)
 	_hp = maxi(0, _hp - amount)
 	outcome.hp_damage = amount
 	outcome.hp_after = _hp

@@ -42,6 +42,12 @@ var is_debuff: bool = true
 ## 由 TurnStartAction 在回合开始时读取一次：本回合 AP / AP 上限 = max(0, balance.ap_max + delta)。
 ## 迷茫 = { ap_max_delta = -1, duration_turns = 1, max_stacks = 1 }：生效一次后随 duration 正常清除。
 var ap_max_delta: int = 0
+## 幽灵隐现：持有此 Hediff 时该单位不可被攻击（can_be_targeted = false；任何伤害都无效）。
+var untargetable: bool = false
+## 显形规则：>0 时，若该单位周围（切比雪夫 ≤ 半径）出现敌方活跃单位，则移除本 Hediff（直到重新施加）。
+var reveal_enemy_within: int = 0
+## 无实体：>0 时，任何受到的伤害（按次）被压到该值：min(amount, fixed)。0 = 不限制。
+var incoming_damage_fixed: int = 0
 
 
 static func from_dict(data: Dictionary) -> HediffDefinition:
@@ -62,6 +68,9 @@ static func from_dict(data: Dictionary) -> HediffDefinition:
 	definition.grants_crouch = bool(data.get("grants_crouch", false))
 	definition.is_debuff = bool(data.get("is_debuff", true))
 	definition.ap_max_delta = int(data.get("ap_max_delta", 0))
+	definition.untargetable = bool(data.get("untargetable", false))
+	definition.reveal_enemy_within = int(data.get("reveal_enemy_within", 0))
+	definition.incoming_damage_fixed = int(data.get("incoming_damage_fixed", 0))
 	return definition
 
 

@@ -20,6 +20,8 @@ extends RefCounted
 ## 大回合推进：TurnManager 的行动轴空了就开新的大回合并刷新 AP。
 
 
+const RevealRuleClass = preload("res://scripts/core/reveal_rule.gd")
+
 enum State { IDLE, WAITING_INPUT, BATTLE_OVER }
 enum Phase { NEED_TURN_START, NEED_UNIT_TURN, NEED_TURN_END }
 
@@ -116,6 +118,15 @@ func _sync_control_auras() -> void:
 		unit.sync_crown_aura()
 
 
+## 显形规则（reveal_enemy_within Hediff）：敌方进入半径 → 移除 Hediff + 广播 REVEALED。
+## 唯一触发点：advance() 每轮循环开头（移动/传送/生成都会走到）；表现层据此刷新虚化视图。
+func _refresh_reveals() -> void:
+	var revealed: Array = RevealRuleClass.apply_reveals(grid, units)
+	for info: Dictionary in revealed:
+		_events.append(BattleEvent.make(
+			BattleEvent.Kind.REVEALED, int(info.get("unit_id", -1)), -1, 0.0, str(info.get("hediff_id", ""))))
+
+
 ## 攻击事件 → 帕拉萨提【以牙还牙】（玩家/AI 攻击都走这里；攻击被闪避也触发）
 func _queue_retaliations() -> void:
 	while _retaliate_cursor < _events.size():
@@ -161,6 +172,7 @@ func advance() -> int:
 		guard += 1
 		_sync_corpses()
 		_sync_control_auras()
+		_refresh_reveals()
 		_queue_retaliations()
 		if guard > MAX_ADVANCE_LOOPS:
 			push_error("BattleSession.advance: 推进次数超限，可能存在死循环")

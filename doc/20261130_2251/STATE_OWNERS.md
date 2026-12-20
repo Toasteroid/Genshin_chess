@@ -44,6 +44,9 @@
 | Hediff 的回合开始 AP 上限修正（迷茫） | `UnitState._ap` / `_ap_max`（Hediff 定义 `ap_max_delta` 数据） | `TurnStartAction` 回合开始时读一次 `hediff_ap_max_delta()` → `UnitState.apply_turn_ap_cap()`（唯一调用点） | 只在拥有者**自己的回合开始**压一次，只降不升；`本回合 AP 上限 = max(0, balance.ap_max + Σdelta)`；Hediff 之后仍按原 duration 清除；无 `ap_max_delta` 的 Hediff 不改变 AP | test_hediff_ap_max / test_turn_manager / test_hediff_and_unit |
 | 入场护盾 / 技能盾上限 | `UnitState._shield` / `_shield_skill_caps`（数据：`level2.SHIELD` 入场值 + `level3.shield_cap` 上限） | `UnitState.setup()` 入场一次性读入；`set_shield` / `apply_skill_shield` / `add_shield_skill_cap` | 入场护盾 = SHIELD（护具盾，掉完不恢复）；技能给盾 = max(旧, min(旧+grant, 上限))，上限 = 所有技能盾 cap 的最大值，`level3.shield_cap` 在 setup 时并入；不自动接线旧 `level3.shield_skill_cap`（会改帕拉萨提双翼） | test_shield_init / test_hediff_and_unit / test_ui_passive_skills |
 | 失衡移动（击退/牵引） | 单位逻辑格 = `GridState`（唯一所有者）；**移动唯一实现 = `Displacement.displace`** | 调用方动作传入 `direction` / `max_steps`；`Displacement` 调 `GridState.remove_unit/place_unit` | 逐格沿 direction 轴归一化方向前进，最多 max_steps；越界 / 不可走地形 / 有单位（不分敌我）即停；**只负责移动**（伤害/事件文本/Hediff 由调用方数据决定）；地形战术、塔卫盾击、撬棍打击等全部复用同一实现（AGENTS §15 判例） | test_displacement / test_remaining_skills / test_terrain_direction_range |
+| 不可被攻击状态（幽灵隐现） | `UnitState._hediffs`（HediffDefinition.untargetable） | `apply_hediff` / `remove_hediff`（既有入口；真实数据在 T8） | 带 untargetable Hediff ⇔ `is_untargetable()==true` ⇔ `can_be_targeted()==false`；期间 `apply_damage` / `apply_direct_hp_loss` 一律 0 伤害；新增伤害入口只能走这两个出口或先查 can_be_targeted；表现层虚化 = `UnitView.pawn_tint()`（alpha 0.5，状态变化即重绘） | test_ghost_veil / test_hediff_and_unit |
+| 幽灵显形 | `RevealRule`（纯函数）→ `BattleSession._refresh_reveals`（唯一触发点，advance 每轮循环开头） | 敌方活跃单位进入切比雪夫半径 → `remove_hediff` + 广播 `REVEALED` | 只对 `reveal_enemy_within>0` 的 Hediff 生效；显形 = 移除隐现 Hediff（直到重新施加/藏匿）；同阵营不算；表现层由 REVEALED 或 UnitView._process 状态变化重绘 | test_ghost_veil |
+| 无实体（受击固定伤害） | `UnitState`（HediffDefinition.incoming_damage_fixed） | `apply_damage` / `apply_direct_hp_loss` 读 `incoming_damage_fixed()` | 正伤害按次压到 min(amount, fixed)；多个来源取最小值；0 = 不限制；不可被攻击时直接 0 | test_ghost_veil |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -68,5 +71,6 @@
 | Hediff 回合开始修正 / AP 上限 | test_hediff_ap_max, test_hediff_and_unit, test_turn_manager |
 | 入场护盾 / 技能盾上限 | test_shield_init, test_hediff_and_unit, test_ui_passive_skills |
 | 失衡移动（击退/牵引） | test_displacement, test_remaining_skills, test_terrain_direction_range |
+| 不可被攻击 / 显形 / 无实体固定伤害 | test_ghost_veil, test_hediff_and_unit, test_ui_battle_scene_flow |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

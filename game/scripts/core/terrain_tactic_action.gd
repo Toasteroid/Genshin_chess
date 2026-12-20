@@ -64,6 +64,8 @@ func step() -> InterruptContext:
 		var enemy: UnitState = _unit_by_id(occupant)
 		if enemy == null or enemy.is_gone() or enemy.side == caster.side:
 			continue
+		if enemy.is_untargetable():
+			continue   # 幽灵隐现 / 不可被攻击：范围技能也不能击中它
 		if _already_pushed(enemy.unit_id):
 			continue
 		_push_enemy(enemy, cell)

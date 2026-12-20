@@ -34,6 +34,7 @@ enum Kind {
 	TARGET_DESTROYED,
 	BATTLE_OVER,
 	SKILL_USED,
+	REVEALED,
 }
 
 
@@ -89,6 +90,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.TARGET_DESTROYED: return "TARGET_DESTROYED"
 		Kind.BATTLE_OVER: return "BATTLE_OVER"
 		Kind.SKILL_USED: return "SKILL"
+		Kind.REVEALED: return "REVEALED"
 		_: return "UNKNOWN"
 
 

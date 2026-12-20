@@ -253,6 +253,9 @@ func play_events() -> void:
 				# 用户 2026-11-21：已撤退/被撤走的小人要从棋盘上**直接消失**
 				host._remove_gone_unit(event.unit_id)
 				host._refresh_view(event.unit_id)
+			BattleEvent.Kind.REVEALED:
+				# 幽灵隐现被解除：虚化 → 实体，重画该单位（逻辑 can_be_targeted 已恢复）。
+				host._refresh_view(event.unit_id)
 			BattleEvent.Kind.OVERWATCH_TRIGGERED:
 				await present_overwatch(event)
 			BattleEvent.Kind.SHOT_RESOLVED:

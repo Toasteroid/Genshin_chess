@@ -360,6 +360,8 @@ func _place_carried() -> void:
 ## 上一次画出来的倒计时文字：只要它变了（例如这一回合死亡 → 空串）就必须重绘，
 ## 否则「死前那一帧的数字」会一直留在屏幕上（2026-12-13 真机：尸体头上挂着 8/9/14）。
 var _last_countdown_text: String = ""
+## 上一次的「不可被攻击」状态：状态变化必须主动重绘（半透明虚化 ↔ 实体）。
+var _last_untargetable: bool = false
 
 
 func _process(delta: float) -> void:
@@ -368,6 +370,10 @@ func _process(delta: float) -> void:
 	var countdown_now: String = death_countdown_text()
 	if countdown_now != _last_countdown_text:
 		_last_countdown_text = countdown_now
+		queue_redraw()
+	var untargetable_now: bool = unit != null and unit.is_untargetable()
+	if untargetable_now != _last_untargetable:
+		_last_untargetable = untargetable_now
 		queue_redraw()
 	if floating_icon_paths().is_empty():
 		return
@@ -532,6 +538,19 @@ func snap_to(target: Vector2) -> void:
 	position = target
 
 
+## 小人绘制用 tint（可断言）：不可被攻击（幽灵隐现）= 半透明虚化；其余与旧绘制完全一致。
+func pawn_tint() -> Color:
+	if unit == null:
+		return Color(1, 1, 1, 1)
+	if unit.is_untargetable():
+		return Color(1, 1, 1, 0.5)
+	if unit.is_downed():
+		return Color(0.72, 0.64, 0.64, 0.85)
+	if unit.is_retreating():
+		return Color(1, 1, 1, 0.45)
+	return Color(1, 1, 1, 1)
+
+
 func _draw() -> void:
 	if unit == null:
 		return
@@ -561,15 +580,12 @@ func _draw() -> void:
 		_draw_overwatch_ring()
 
 	if _has_pawn():
-		var tint: Color = Color(1, 1, 1, 1)
-		if unit.is_downed():
-			tint = Color(0.72, 0.64, 0.64, 0.85)   # 倒地：压暗发灰，但仍看得清是谁
-		elif unit.is_retreating():
-			tint = Color(1, 1, 1, 0.45)
-		_pawn.draw_into(self, tint)
+		_pawn.draw_into(self, pawn_tint())
 	else:
 		var body: Color = side_color
-		if unit.is_downed():
+		if unit.is_untargetable():
+			body = Color(side_color.r, side_color.g, side_color.b, 0.5)   # 幽灵隐现：虚化
+		elif unit.is_downed():
 			body = Color(0.45, 0.35, 0.35, 0.9)      # 倒地：灰暗
 		elif unit.is_retreating():
 			body = Color(0.4, 0.4, 0.45, 0.6)

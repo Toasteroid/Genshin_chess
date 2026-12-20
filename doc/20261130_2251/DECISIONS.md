@@ -3074,4 +3074,24 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **验证**：`check_volumes.ps1 -Scope shared` **PASS（216s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **217 套件 / 8,657 断言 / 0 失败 / 104.4s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 **未验证项**：真机观感（击退表现）随 vol3 内容。
 
+---
+
+## 一一一、2026-12-19 vol3 公用机制 T3：不可被攻击（幽灵隐现）/ 显形 / 无实体
+
+**口径（2026-12-19 用户）**：幽灵周围 8 格（切比雪夫 ≤1）显形；不可被攻击时**任何伤害都影响不到它**；无实体受到的伤害固定为 1。
+**实现（公用、Hediff 数据驱动，不写幽灵/关卡名）**
+- `HediffDefinition` 新字段：`untargetable` / `reveal_enemy_within` / `incoming_damage_fixed`（缺省 false/0/0 = 现有 Hediff 完全不变）。
+- `UnitState`：`can_be_targeted() = is_active() and not is_untargetable()`；`is_untargetable()` / `incoming_damage_fixed()`；`apply_damage()` 与 `apply_direct_hp_loss()` 在不可被攻击时直接返回 0 伤害（两条伤害出口兜底），并在有 fixed 时 `min(amount, fixed)`。
+- 新增 `core/reveal_rule.gd`（`class_name RevealRule`）：`apply_reveals(grid, units)` 检查带 `reveal_enemy_within>0` Hediff 的活跃单位，敌方活跃单位进入切比雪夫半径 → `remove_hediff`（永久显形，直到重新施加）并返回记录。唯一触发点 = `BattleSession._refresh_reveals()`（`advance()` 每轮循环开头）→ 广播新事件 `BattleEvent.Kind.REVEALED`；`BattlePresenter` 收到后刷新该单位视图。
+- 表现：`UnitView.pawn_tint()` 不可被攻击 → alpha 0.5（虚化，可断言）；`_process` 轮询 untargetable 变化主动重绘（藏匿重新施加时也能恢复虚化）。
+- 范围技能：`TerrainTacticAction` 线扫描跳过不可被攻击目标；UI/AI 选择经 `can_be_targeted` 自动过滤；直接伤害由 UnitState 两条出口兜底。
+- 幽灵单位 / 幽灵隐现 / 无实体 Hediff / 藏匿技能的真实数据在 T8 落盘（T3 只落公用机制 + 测试夹具）。
+
+**先红后绿**：新套件 `test_ghost_veil.gd` **26 项**（Definition 字段 / 不可被攻击挡两种伤害 / 无实体 9→1 / 显形距离 1 vs 2 / 斜向 8 格 / 同阵营不显形 / session.advance 自动显形 + REVEALED / UnitView tint）；旧代码缺字段与规则 → 红；实现后 26/26 绿。
+**相关套件**：`test_hediff_and_unit` 100、`test_remaining_skills` 28、`test_terrain_direction_range` 8、`test_ui_battle_scene_flow` 117、`test_battle_skills` 33；`test_architecture.mjs` 6 项 0 失败。
+**影响面**：写 = `hediff_definition.gd` / `unit_state.gd` / `reveal_rule.gd`(新) / `battle_event.gd`(+REVEALED 枚举尾) / `battle_session.gd`(调用点) / `battle_presenter.gd`(REVEALED 刷新) / `unit_view.gd`(tint/轮询) / `terrain_tactic_action.gd`(跳过不可被攻击目标)；读 = 目标选择链（can_be_targeted）/ 伤害链 / 存档 Hediff 序列化 / 后续 T8 幽灵数据。
+**影响层**：L2。**影响卷**：vol1/vol2 不变（新字段缺省、不触发新事件）；vol3 尚无内容。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（223s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **218 套件 / 8,683 断言 / 0 失败 / 108.3s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+**未验证项**：真机观感（半透明虚化幅度）随 vol3 内容与真机验收。
+
 
