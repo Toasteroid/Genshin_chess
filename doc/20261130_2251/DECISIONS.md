@@ -3094,4 +3094,31 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **验证**：`check_volumes.ps1 -Scope shared` **PASS（223s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **218 套件 / 8,683 断言 / 0 失败 / 108.3s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 **未验证项**：真机观感（半透明虚化幅度）随 vol3 内容与真机验收。
 
+---
+
+## 一一二、2026-12-19 vol3 公用机制 T4：延迟区域轰炸（燃烧羽翼预警 → 落弹）
+
+**口径（2026-12-19 用户，提问工具确认）**
+1. 轰炸区 = 5×5 去四角（21 格）；中心 = **任意我方单位所在格**，全图无射程限制。
+2. 落弹时机 = **炮手的下一个自己回合开始时**（TURN_START 立刻落弹）。
+3. 伤害对象 = **范围内所有活跃单位（敌我双方）**；不可被攻击的幽灵不受影响。
+4. 炮手在落弹前死亡 → **预警与落弹一起取消**。
+5. 12 点伤害 **必中**，但正常走伤害端（减伤/护甲；攻方 DMGMUL/DMGPLUS 照常，军事演习 −1 计入）；掩体只作用于命中端，必中不看掩体；下限走 balance.damage_floor。
+
+**实现（公用、数据驱动，不写幽灵/关卡名）**
+- `scripts/systems/combat/area_strike_formula.gd`（AreaStrikeFormula，纯数值）：`cells_for(center, radius=2, skip_corners=true)` 生成 21 格；`damage(base, dmg_mul, dmg_plus, shoot_dim, armor, damage_floor)` 复用 CombatDamage.final_damage。
+- `UnitState` 新增待落弹状态 `_area_strike`（center / cells / damage / label）+ `set_area_strike`（唯一写入口）/ `has_area_strike` / `area_strike`（只读副本）/ `clear_area_strike`；随 `to_dict/load_from_dict` 存读档（cells 拆成 [x,y]）；`_handle_zero_hp` / `force_death` / `begin_retreat` / `leave_battle` 自动清除。
+- `scripts/core/area_strike_action.gd`（AreaStrikeAction）：读并清除施法者待落弹 → 发一条 `BattleEvent.Kind.AREA_STRIKE`（unit_id=施法者，amount=基础伤害，text=label，**cells=21 格**）供表现层播爆炸 → 对范围内每个活跃且可被攻击的单位按公式算伤害、`apply_damage`、发 `DAMAGE_DEALT`（text=label）。拒绝路径 push_warning + event。
+- `BattleSession._push_next_phase_action` 的 NEED_TURN_START：先 push TurnStartAction，再 push AreaStrikeAction（栈 LIFO → 先落弹，再开始它的回合）。炮手死在半路时状态已清 → 不会压入。
+- `BattleEvent` 新增 `Kind.AREA_STRIKE`（枚举尾）与可选 `cells: Array` 字段（旧事件默认空，不改变任何现有事件字符串/流程）。
+- 表现层：`scripts/ui/battle/area_warning_layer.gd`（AreaWarningLayer）挂在 MapRoot（z=3），**只读**各单位的 area_strike()，每帧比对签名变化重绘淡蓝色发光虚线 21 格；施放/落弹/炮手死亡都自动出现/消失。BattleScene 装配后 `area_warning.setup(scenario.units)`。
+- 真实暴风雪炮手的数据 / 技能施放动作 / AI 选中心在 T8 落盘（T4 只落公用机制 + 测试夹具）。
+
+**先红后绿**：新套件 `test_area_strike.gd` **29 项**（21 格形状 / 公式含军事演习 −1 与减伤护甲 / 待落弹存读档 / 动作敌我友伤 + 范围外 + 幽灵免疫 / 死亡与撤退取消 / BattleSession 回合开始自动落弹 / 预警层 21 格与清空）；旧代码缺模块与状态 → 红；实现后 29/29 绿。
+**相关套件**：`test_hediff_and_unit` 100、`test_remaining_skills` 28、`test_ui_battle_scene_flow` 117、`test_battle_skills` 33、`test_ghost_veil` 26 全绿；`test_architecture.mjs` 6 项 0 失败。
+**影响面**：写 = `unit_state.gd`（待落弹状态/存读档/清理）/ `battle_event.gd`（+AREA_STRIKE、+cells）/ `battle_session.gd`（落弹压栈）/ `area_strike_action.gd`(新) / `area_strike_formula.gd`(新) / `area_warning_layer.gd`(新) / `battle_scene.gd`（挂预警层）；读 = 事件消费方、存档、场景测试、后续 T8 炮手数据。
+**影响层**：L2。**影响卷**：vol1/vol2 不变（现有单位无 area_strike 字段且无新事件触发）；vol3 尚无内容。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（220s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **219 套件 / 8,712 断言 / 0 失败 / 107.3s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+**未验证项**：真机观感（淡蓝虚线在 21 格上的亮度/闪烁）随 vol3 内容与真机验收；爆炸特效在 T11。
+
 

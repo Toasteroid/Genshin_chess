@@ -78,6 +78,11 @@ var _carried_from_cell: Vector2i = Vector2i(-1, -1)
 ## 幸存者死亡倒计时（剩余大回合数；-1 = 不是幸存者）。数据来自关卡 units 条目的 dying_in，
 ## 按**大回合**递减（幸存者不排行动轴，用不了"自己的回合"那套）。
 var _survivor_turns_left: int = -1
+## 延迟区域轰炸的待落弹状态（见 set_area_strike / area_strike）：
+##   {center: Vector2i, cells: Array[Vector2i], damage: int, label: String}
+## 拥有者 = 施法者自己；它的下一个自己回合开始前由 AreaStrikeAction 结算并清除；
+## 死亡/撤退/离场/倒地时立即清除（预警一起消失）。
+var _area_strike: Dictionary = {}
 
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
@@ -124,6 +129,7 @@ func is_dead() -> bool:
 ## 剧本撤场（演出/过场用）。与战死区分：击杀统计、死亡事件都按 is_dead 算。
 func leave_battle() -> void:
 	_left_battle = true
+	clear_area_strike()
 
 
 func is_gone() -> bool:
@@ -138,6 +144,7 @@ func force_death() -> void:
 	_is_downed = false
 	_is_dead = true
 	_ap = 0
+	clear_area_strike()
 
 
 ## 指定 Hediff 的层数（没有返回 0）
@@ -707,6 +714,7 @@ func apply_direct_hp_loss(amount: int) -> DamageOutcome:
 
 
 func _handle_zero_hp(outcome: DamageOutcome) -> void:
+	clear_area_strike()
 	if side == Side.ENEMY:
 		# 敌人没有倒地：HP 归零立刻死
 		_is_dead = true
@@ -781,6 +789,7 @@ func begin_retreat() -> void:
 	_on_overwatch = false
 	_clear_crouch_hediffs()
 	_ap = 0
+	clear_area_strike()
 
 
 # ---------------------------------------------------------------- AP / WILL
@@ -847,6 +856,34 @@ func apply_skill_shield(grant: float) -> float:
 
 func set_shield(value: float) -> void:
 	_shield = maxf(0.0, value)
+
+
+# ---------------------------------------------------------------- 延迟区域轰炸（待落弹）
+
+## 唯一写入口：施法动作把「下回合开始时落弹」的区域登记到施法者自己身上。
+## cells 只接受 Vector2i（越界格子由施法方按 GridState 过滤）；非法数据 push_error 并拒绝。
+func set_area_strike(p_center: Vector2i, p_cells: Array, p_damage: int, p_label: String = "") -> void:
+	var cells: Array = []
+	for raw: Variant in p_cells:
+		if raw is Vector2i:
+			cells.append(raw)
+	if cells.is_empty() or p_damage <= 0:
+		push_error("UnitState.set_area_strike: 非法打击数据（cells=%d damage=%d）" % [cells.size(), p_damage])
+		return
+	_area_strike = {"center": p_center, "cells": cells, "damage": p_damage, "label": p_label}
+
+
+func has_area_strike() -> bool:
+	return not _area_strike.is_empty()
+
+
+## 只读副本（表现层/测试/执行动作都读这一份）。
+func area_strike() -> Dictionary:
+	return _area_strike.duplicate(true)
+
+
+func clear_area_strike() -> void:
+	_area_strike.clear()
 
 
 # ---------------------------------------------------------------- 监视 / 蹲伏
@@ -1032,6 +1069,24 @@ func to_dict() -> Dictionary:
 		"left_battle": _left_battle,
 		"controlled_by": _controlled_by,
 		"controlled_ids": _controlled_ids.duplicate(),
+		"area_strike": _area_strike_to_dict(),
+	}
+
+
+## 待落弹状态 → JSON 友好结构（Vector2i 拆成 [x,y]）。
+func _area_strike_to_dict() -> Dictionary:
+	if _area_strike.is_empty():
+		return {}
+	var cells: Array = []
+	for raw: Variant in (_area_strike.get("cells", []) as Array):
+		if raw is Vector2i:
+			cells.append([raw.x, raw.y])
+	var center: Vector2i = _area_strike.get("center", Vector2i.ZERO)
+	return {
+		"center": [center.x, center.y],
+		"cells": cells,
+		"damage": int(_area_strike.get("damage", 0)),
+		"label": str(_area_strike.get("label", "")),
 	}
 
 
@@ -1100,6 +1155,24 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 	_controlled_ids.clear()
 	for id: Variant in (data.get("controlled_ids", []) as Array):
 		_controlled_ids.append(int(id))
+	_area_strike.clear()
+	var strike_raw: Variant = data.get("area_strike", {})
+	if strike_raw is Dictionary and not (strike_raw as Dictionary).is_empty():
+		var strike_dict: Dictionary = strike_raw as Dictionary
+		var strike_cells: Array = []
+		for raw_cell: Variant in (strike_dict.get("cells", []) as Array):
+			if raw_cell is Array and (raw_cell as Array).size() == 2:
+				strike_cells.append(Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1])))
+		var center_raw: Variant = strike_dict.get("center", [0, 0])
+		var center: Vector2i = Vector2i.ZERO
+		if center_raw is Array and (center_raw as Array).size() == 2:
+			center = Vector2i(int((center_raw as Array)[0]), int((center_raw as Array)[1]))
+		var strike_damage: int = int(strike_dict.get("damage", 0))
+		if not strike_cells.is_empty() and strike_damage > 0:
+			_area_strike = {"center": center, "cells": strike_cells, "damage": strike_damage,
+				"label": str(strike_dict.get("label", ""))}
+	if _is_dead or _is_retreating or _left_battle or _is_downed:
+		_area_strike.clear()
 	if _armor_pierced > 0.0:
 		attributes.set_modifier("armor_pierce", {AttributeSet.ARMOR: -_armor_pierced}, {}, {})
 	return true

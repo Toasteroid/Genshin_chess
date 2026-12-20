@@ -47,6 +47,7 @@
 | 不可被攻击状态（幽灵隐现） | `UnitState._hediffs`（HediffDefinition.untargetable） | `apply_hediff` / `remove_hediff`（既有入口；真实数据在 T8） | 带 untargetable Hediff ⇔ `is_untargetable()==true` ⇔ `can_be_targeted()==false`；期间 `apply_damage` / `apply_direct_hp_loss` 一律 0 伤害；新增伤害入口只能走这两个出口或先查 can_be_targeted；表现层虚化 = `UnitView.pawn_tint()`（alpha 0.5，状态变化即重绘） | test_ghost_veil / test_hediff_and_unit |
 | 幽灵显形 | `RevealRule`（纯函数）→ `BattleSession._refresh_reveals`（唯一触发点，advance 每轮循环开头） | 敌方活跃单位进入切比雪夫半径 → `remove_hediff` + 广播 `REVEALED` | 只对 `reveal_enemy_within>0` 的 Hediff 生效；显形 = 移除隐现 Hediff（直到重新施加/藏匿）；同阵营不算；表现层由 REVEALED 或 UnitView._process 状态变化重绘 | test_ghost_veil |
 | 无实体（受击固定伤害） | `UnitState`（HediffDefinition.incoming_damage_fixed） | `apply_damage` / `apply_direct_hp_loss` 读 `incoming_damage_fixed()` | 正伤害按次压到 min(amount, fixed)；多个来源取最小值；0 = 不限制；不可被攻击时直接 0 | test_ghost_veil |
+| 延迟区域轰炸（待落弹/预警区） | `UnitState._area_strike`（施法者自己；含 center/cells/damage/label） | 施法动作 `set_area_strike`；`AreaStrikeAction`（BattleSession 在施法者下一个自己回合开始前压栈）读后 `clear_area_strike`；死亡/撤退/离场/倒地自动清 | 每个施法者一份；落弹 = 施法者下一个自己回合开始前；必中但正常过减伤/护甲（攻方 DMGMUL/DMGPLUS 计入），不可被攻击者不受影响；范围内所有活跃单位（敌我）都吃伤；随 UnitState.to_dict 存档；预警表现层只读（AreaWarningLayer 每帧比对） | test_area_strike / test_ui_battle_scene_flow |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -72,5 +73,6 @@
 | 入场护盾 / 技能盾上限 | test_shield_init, test_hediff_and_unit, test_ui_passive_skills |
 | 失衡移动（击退/牵引） | test_displacement, test_remaining_skills, test_terrain_direction_range |
 | 不可被攻击 / 显形 / 无实体固定伤害 | test_ghost_veil, test_hediff_and_unit, test_ui_battle_scene_flow |
+| 延迟区域轰炸 / 待落弹 / 预警层 | test_area_strike, test_ui_battle_scene_flow, test_save_random_parity |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

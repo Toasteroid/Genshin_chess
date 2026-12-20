@@ -21,6 +21,7 @@ extends RefCounted
 
 
 const RevealRuleClass = preload("res://scripts/core/reveal_rule.gd")
+const AreaStrikeActionClass = preload("res://scripts/core/area_strike_action.gd")
 
 enum State { IDLE, WAITING_INPUT, BATTLE_OVER }
 enum Phase { NEED_TURN_START, NEED_UNIT_TURN, NEED_TURN_END }
@@ -386,6 +387,9 @@ func _push_next_phase_action() -> bool:
 			director.push(TurnStartAction.new(
 				_current_unit, balance, rng, turn_manager, _events
 			))
+			# 延迟区域轰炸（燃烧羽翼）：施法者的下一个自己回合开始前落弹（LIFO：压栈后先于 TurnStart 执行）
+			if _current_unit.has_area_strike():
+				director.push(AreaStrikeActionClass.new(_current_unit, units, grid, _events, balance))
 			_phase = Phase.NEED_UNIT_TURN
 			return true
 

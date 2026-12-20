@@ -35,6 +35,7 @@ enum Kind {
 	BATTLE_OVER,
 	SKILL_USED,
 	REVEALED,
+	AREA_STRIKE,
 }
 
 
@@ -47,6 +48,9 @@ var other_id: int = -1
 var amount: float = 0.0
 ## 文本（台词 ID / 原因说明）
 var text: String = ""
+## 区域事件携带的格子（目前只有 AREA_STRIKE 用；空 = 普通事件）。
+## 表现层可据此在整片区域播爆炸/预警；旧事件默认空数组，不改变任何既有行为。
+var cells: Array = []
 
 
 static func make(
@@ -54,7 +58,8 @@ static func make(
 	p_unit_id: int = -1,
 	p_other_id: int = -1,
 	p_amount: float = 0.0,
-	p_text: String = ""
+	p_text: String = "",
+	p_cells: Array = []
 ) -> BattleEvent:
 	var event: BattleEvent = BattleEvent.new()
 	event.kind = p_kind
@@ -62,6 +67,7 @@ static func make(
 	event.other_id = p_other_id
 	event.amount = p_amount
 	event.text = p_text
+	event.cells = p_cells.duplicate()
 	return event
 
 
@@ -91,6 +97,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.BATTLE_OVER: return "BATTLE_OVER"
 		Kind.SKILL_USED: return "SKILL"
 		Kind.REVEALED: return "REVEALED"
+		Kind.AREA_STRIKE: return "AREA_STRIKE"
 		_: return "UNKNOWN"
 
 

@@ -18,6 +18,7 @@ const RejectClass = preload("res://scripts/ui/battle/reject.gd")
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
 const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
+const AreaWarningLayerClass = preload("res://scripts/ui/battle/area_warning_layer.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
@@ -108,6 +109,8 @@ var _level_meta: Dictionary = {}
 var extraction_cells: Array[Vector2i] = []
 ## 湖面金色遮罩（关卡 JSON 的 water_overlay 开关；null = 本关没有）
 var water_overlay: WaterOverlay = null
+## 延迟区域轰炸的预警层（只读 UnitState.area_strike()；无 pending 时什么都不画）
+var area_warning = null
 ## 关卡目标档位（救援关；空 = 本关没有成绩结算，行为不变）
 var objectives: Dictionary = {}
 ## 结束条件的唯一判据（关卡 JSON 的 clear 段 → LevelClearRule）
@@ -517,6 +520,17 @@ func _ready() -> void:
 		for message: String in turn_errors:
 			push_error("BattleScene: 读档回填回合态失败：" + message)
 	pathfinder = scenario.make_pathfinder()
+	# 延迟区域轰炸的预警层（燃烧羽翼等）：只读各单位的 area_strike()，每帧自动对比 pending 状态
+	area_warning = AreaWarningLayerClass.new()
+	area_warning.name = "AreaWarningLayer"
+	var map_root_node: Node2D = get_node_or_null(^"MapRoot") as Node2D
+	if map_root_node != null:
+		map_root_node.add_child(area_warning)
+		area_warning.z_index = 3
+	else:
+		push_error("BattleScene: 缺少 MapRoot，区域预警层挂不上去")
+		add_child(area_warning)
+	area_warning.setup(scenario.units)
 	# 技能特效层：表现层自己读 data/skill_effects.json（逻辑层不感知）
 	effect_layer = SkillEffectLayer.new()
 	effect_layer.name = "SkillEffectLayer"
