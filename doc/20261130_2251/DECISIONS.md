@@ -2969,3 +2969,71 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 验证：`-- --capture` 仍输出 `SHOWCASE_SLOTS pawns=75 vehicles=6 overlaps=0 failures=0` 并写出 1920×1080 PNG；
 无 `--capture` 运行（`--quit-after 90`）不自动退出、退出码 0。
 
+---
+
+## 一〇七、2026-12-19 vol3（第一次军事演习·上）开工：口径冻结、任务清单、三首 BGM
+
+**输入文档**：`doc/关卡说明/第一次军事演习-上/` 下的剧本、地图、新增敌人、特效补全；活任务清单见同目录 `任务清单.md`。
+**开工基线**：commit `5c246af0` 记载全量 **214 套件 / 8,600 断言 / 0 失败 / 约 100s**（本轮未复跑）。
+
+**用户口径（2026-12-19 用提问工具确认，已敲定，不再反复问）**
+
+| # | 项 | 结论 |
+|---|---|---|
+| 1 | 地图 | 复制 vol1 另存 **vol3 私有地图**，vol1 一字不动；剧本中的地图名 `fairy_village_trainground` |
+| 2 | 训练实体 | 靶标 = 现有 `TargetState`；假人 = `UnitState`（不占行动轴、不计胜负、不计敌情简报） |
+| 3 | 4 个射击假人 | 脚本驱动的一次性必中射击（仍走统一伤害链；不占回合、不进敌情） |
+| 4 | 塔卫击退方向 | 从塔卫**指向被击退单位**（不新增朝向状态） |
+| 5 | 幽灵 | 周围 8 格（切比雪夫 ≤1）显形；不可被攻击时**任何伤害都影响不到它** |
+| 6 | 军事演习 | 命中相对 ×0.7（SHOOT 百分比），每段伤害 −1（DMGPLUS 固定），走 Hediff/属性管线 |
+| 7 | 高难度/敌情简报 | 关卡 JSON 字段驱动全部（红卡/发光、选人警告、简报按钮、BGM）；简报文字由关卡遭遇**自动统计**；**仅高难度**显示简报按钮 |
+| 8 | BGM | 三首 m4a 允许**转码 ogg 后导入**；三首分别是：`jovian_cycle`（开场/演习前）、`close_the_gates`（A2 战斗段前）、`ceta`（战后） |
+| 9 | 马克西姆【竖中指】 | **允许对友方使用**，只嘲讽不造成伤害（教学要求对薇斯纳竖中指） |
+| 10 | 地形战术训练 | 假人 **HP = 1**（任意击退必倒）；三个假人排成一排、能被一次技能同时命中 |
+| 11 | 安妮西娅/马克西姆 | 配装、入队、技能细则由 Agent 先出草案，用户确认后再编码 |
+| 12 | 特效参数 | fps/循环/锚点/朝向等由 Agent 按素材定默认并出预览，用户确认 |
+| 13 | 剧本/战役结构 | 章节=演习前+各训练段+开战前+战斗+战后；背景 Vodyanitsa_novel → settle_1 → settle_2；开场红框停留 5 秒；战役接入 vol3 接在 vol2 后解锁、next 暂空（按草案，之后用户可改） |
+
+**BGM 更新（2026-12-19 用户改剧本后重读）**：上篇三首 —— 第 2 行 `jovian_cycle.m4a`（开场/演习前）、第 245 行 `close_the_gates.m4a`（A2 战斗段之前）、第 262 行 `ceta.m4a`（战斗结束后）。
+仍走唯一 BGM 模型（AGENTS §15.5）：**剧本 `bgm` 动作，每章开头声明**；不新增关卡级 `bgm` 段或场景阶段切换。m4a 由 Agent 转码为 ogg（BgmPlayer 只对 ogg/mp3 应用循环；Godot 不直接导入 m4a）。
+
+**工程纪律（本轮重申）**
+- vol1 / vol2 的逻辑与基线**不动**；vol3 内容全部 `volume: "vol3"`；跨卷资产先登记 `asset_ownership.json`（`Vodyanitsa_novel.png` 目前是 vol2 私有，vol3 复用时必须改 shared 或复制）。
+- 共享层只加**公用机制**（数据驱动、无 vol3/关卡/敌人 id 字面量）；每个共享层改动单独 commit + tag + `check_volumes -Scope shared` 逐卷 digest 解释；新数据面/触发者必须带机械守卫并先红后绿。
+- 活任务清单：`doc/关卡说明/第一次军事演习-上/任务清单.md`（T0–T14），完成一项勾一项并在此文件追加完成记录。
+
+**影响面**：写 = `DECISIONS.md` + 新增 `任务清单.md`；读 = 后续 vol3 各任务；**用户路径 = 无运行期变化**（本轮只有文档）。
+**未验证项**：仅文档；代码/数据/资产未改；全量基线沿用 `5c246af0` 的结论，未在本轮复跑。
+
+---
+
+## 一〇八、2026-12-19 vol3 公用机制 T1：Hediff 的回合开始 AP 上限修正（迷茫的地基）
+
+**需求**（`新增敌人单位.md` 的【迷茫】）：受到影响的单位在下 1 个回合开始时，最大 AP 由 2 减到 1；不可叠加，生效 1 次后清除。
+**实现**（公用、数据驱动，不写 vol3 字样）
+- `HediffDefinition` 新增 `ap_max_delta: int = 0`（每层；负值降低上限）；缺省 0 = 现有 Hediff 行为完全不变。
+- `HediffInstance.ap_max_delta()`（层数相乘）与 `UnitState.hediff_ap_max_delta()`（合计）/ `apply_turn_ap_cap(cap)`（只降不升）。
+- `TurnStartAction` 在**本单位回合开始时**（TURN_START 插入点之后、首个 Hediff 结算之前）读一次合计：
+  `本回合 AP / AP 上限 = max(0, balance.ap_max + delta)`；Hediff 随后仍按原 duration 逻辑递减/清除
+  （迷茫 = `ap_max_delta:-1, duration_turns:1, max_stacks:1` → 生效一次即清除）。
+- 迷茫的真实 JSON 数据随 T8 敌人内容一起落盘（volume: vol3）；本任务只落公用机制与测试。
+
+**先红后绿**：新套件 `test_hediff_ap_max.gd`（11 项）在旧代码上 **3 红**（最大 AP 仍 2 / 当前 AP 仍 2 / 重复施加后仍不是 1）；实现后 11/11 绿。
+**相关套件**：`test_hediff_and_unit` 100/100、`test_turn_manager` 43/43、`test_downed_timer` 30/30、`test_interrupt_points` 34/34、`test_hediff_display` 7/7；`test_architecture.mjs` 6 项 0 失败、`test_doc_integrity.mjs` 25 项 0 失败。
+**影响面**：写 = `hediff_definition.gd` / `hediff_instance.gd` / `unit_state.gd` / `turn_start_action.gd` + 新套件；读 = HediffRegistry、BattleInfoPanel（显示）、回合开始流程；用户路径 = 塔卫盾击给迷茫后，目标的下一个回合只有 1 AP。
+**影响层**：L2（core + 战斗数据层）。**影响卷**：vol1 / vol2 不变（现有 Hediff 均无 `ap_max_delta`，默认 0）；vol3 尚无内容。
+**基线**：volume_fingerprints / volume_digest **不变**；battle_flow_10 **更新**（见下：接线修复 + SKILL_USED 事件）。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（208s）** —— 章节隔离审计 OK、内容指纹一致、战斗+剧本 digest 22/22、10 局对拍 71/71、存档 20 局 20/20、大地图 parity 11/11、全量 **215 套件 / 8,611 断言 / 0 失败 / 97.4s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+**未验证项**：真机观感（AP 数值显示）随 vol3 内容一起验；迷茫数据未落盘（T8）。
+
+**门禁修复（T1 触发 L2 门禁时发现的历史欠账，不是 T1 引入）**
+- `flow_snapshot.gd` 自 9c5480ad 把结束条件收进 `LevelClearRule` 后没有接线：`make_session()` 后未 `set_clear` → `_check_battle_over` 走无规则回退（只判负 / 200 回合 stalemate），胜利局被算成 stalemate（seed 20261223 / 20261417）；`battle_flow_10.json` 自 2026-12-06 起已与当前规则脱节（上一次更新 28b99703）。
+- 修复：`flow_snapshot.gd` 按关卡 JSON 的 `clear` 段构造 `LevelClearRule`，`session.set_clear(rule)` + `victory_enabled = rule.opens_at_story_start()`（与 BattleScene 同口径；本工具只用无剧本的 skirmish_3v3 = story_start）。
+- 修好后 compare：**终态 + 决策序列 10/10 与旧基线一致**；只有流程摘要因 `SKILL_USED` 新增事件（DECISIONS 一〇五）不同（`ACTION:skill:bandage_aid` 之前多一条 `SKILL:…:bandage_aid`）→ 按「确认行为变更才可更新基线」保存 `battle_flow_10.json`，compare **71/71 PASS**。
+- 未改 volume_digest 工具（其现有基线自洽）；该加固留给后续单独任务，不在 T1 顺手改。
+
+**章节 digest 基线欠账恢复（承接上一轮「先恢复基线」指令，与 T1 同提交）**
+- `volume_digest.json` 在 `f1f21d21` 之后未随共享层变更更新：`5fba3b02` 新增 `SKILL_USED` → vol1 两个 seed 的 `flow_count +1`；`e7db3366` 修 SKIP `level_clear` → vol2 `betegale_9_vesna` 的 `skip_replayed 1→2 / skip_dropped 18→17`。其余字段（steps/rounds/over、vol2 三个战斗 seed、vol1 story）不变。
+- 用 `volume_digest.gd save` 重算；`check_volumes -Scope all/shared` 的 digest 22/22 一致；与本次 scripts 改动同提交（提交守则禁止基线单独提交，故由本提交的代码改动作为触发文件，提交正文写明）。
+
+

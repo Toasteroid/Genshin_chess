@@ -766,6 +766,25 @@ func set_ap(value: int) -> void:
 	_ap_max = maxi(_ap_max, _ap)
 
 
+## Hediff 对「本回合 AP 上限」的合计修正（负 = 降低）。
+## 唯一消费点：TurnStartAction 在本单位回合开始时读取一次。
+func hediff_ap_max_delta() -> int:
+	var total: int = 0
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null:
+			total += hediff.definition.ap_max_delta * hediff.stacks
+	return total
+
+
+## 把本回合的 AP / AP 上限压到给定值（只降不升；TurnStartAction 唯一调用点）。
+func apply_turn_ap_cap(cap: int) -> void:
+	var value: int = maxi(0, cap)
+	if value < _ap_max:
+		_ap_max = value
+	if value < _ap:
+		_ap = value
+
+
 func spend_ap(cost: ApEconomy.Cost) -> bool:
 	if not ApEconomy.can_purchase(_ap, cost):
 		return false

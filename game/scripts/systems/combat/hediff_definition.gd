@@ -38,6 +38,10 @@ var cleared_by_crouch: bool = false
 var grants_crouch: bool = false
 ## 是否属于「可被驱散」的减益（供后续驱散技能使用）
 var is_debuff: bool = true
+## 每个 Hediff 在「拥有者自己回合开始时」对 AP 上限的修正（每层合计，负值降低）。
+## 由 TurnStartAction 在回合开始时读取一次：本回合 AP / AP 上限 = max(0, balance.ap_max + delta)。
+## 迷茫 = { ap_max_delta = -1, duration_turns = 1, max_stacks = 1 }：生效一次后随 duration 正常清除。
+var ap_max_delta: int = 0
 
 
 static func from_dict(data: Dictionary) -> HediffDefinition:
@@ -57,6 +61,7 @@ static func from_dict(data: Dictionary) -> HediffDefinition:
 	definition.cleared_by_crouch = bool(data.get("cleared_by_crouch", false))
 	definition.grants_crouch = bool(data.get("grants_crouch", false))
 	definition.is_debuff = bool(data.get("is_debuff", true))
+	definition.ap_max_delta = int(data.get("ap_max_delta", 0))
 	return definition
 
 

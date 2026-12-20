@@ -62,6 +62,13 @@ func multiply() -> Dictionary:
 	return out
 
 
+## 自己回合开始时对 AP 上限的修正（每层累积；负值 = 降低上限）。
+func ap_max_delta() -> int:
+	if definition == null:
+		return 0
+	return definition.ap_max_delta * stacks
+
+
 ## 本回合开始时应造成的扣血（每层累积）。
 func tick_damage() -> int:
 	if definition == null:

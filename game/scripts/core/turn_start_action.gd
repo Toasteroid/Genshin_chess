@@ -32,6 +32,8 @@ var _hediff_cursor: int = 0
 ## 「本回合开始前是否已经倒地」——必须在结算 Hediff **之前**取，
 ## 否则被 Hediff 打倒的那一回合会被误判成「早就倒地」，从而跳过补 roll（R-40 的坑）。
 var _was_downed_before: bool = false
+## 本回合的 AP 上限修正只在回合开始时生效一次（之后 Hediff 正常递减/清除）。
+var _ap_capped: bool = false
 
 
 func _init(
@@ -64,7 +66,12 @@ func step() -> InterruptContext:
 			result.skipped = true
 			_hediffs_done = true
 			return null
-		# ① 自己的回合开始，先清掉上一轮的监视状态（监视只持续一个敌方回合）
+		# ① 自己的回合开始：先读取 Hediff 对 AP 上限的修正（迷茫等），再清上一轮的监视状态
+		if not _ap_capped:
+			_ap_capped = true
+			var ap_delta: int = unit.hediff_ap_max_delta()
+			if ap_delta != 0 and balance != null:
+				unit.apply_turn_ap_cap(maxi(0, balance.ap_max + ap_delta))
 		if not _overwatch_cleared:
 			_overwatch_cleared = true
 			if not unit.is_downed():

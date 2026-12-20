@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path game -s res://tools/flow_snapshot.gd -- save   res://tests/fixtures/battle_flow_10.json
 ##   godot --headless --path game -s res://tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 ## 每次 run 记录：每步事件序列 + AI 决策序列 + 终态 + SHA256 流程摘要。
+const LevelClearRuleClass = preload("res://scripts/shared/level_clear_rule.gd")
 const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
 const BASE_SEED: int = 20261126
 const GAMES: int = 10
@@ -50,6 +51,13 @@ func _record_one(data: Dictionary, seed_value: int) -> Dictionary:
 	var scenario: BattleScenario = BattleScenario.from_dict(data, balance, registry)
 	_check("seed %d 装配无错" % seed_value, not scenario.has_errors())
 	var session: BattleSession = scenario.make_session()
+	# 结束条件与游戏同源：关卡 JSON 的 clear 段 → LevelClearRule（2026-12-13 收进 shared 后本工具漏接线，
+	# 导致胜利局被当成 stalemate，对拍基线与真实规则脱节）。gate=story_start 的无剧本关 = 一开始就判。
+	var clear_rule = LevelClearRuleClass.from_level(data)
+	_check("seed %d clear 段有效" % seed_value, clear_rule.is_valid())
+	if session != null and clear_rule.is_valid():
+		session.set_clear(clear_rule)
+		session.set_victory_enabled(clear_rule.opens_at_story_start())
 	var finder: BattlePathfinder = scenario.make_pathfinder()
 	var driver: AiDriver = AiDriver.new(balance, AiWeights.load_from())
 	var flow: Array[String] = []
