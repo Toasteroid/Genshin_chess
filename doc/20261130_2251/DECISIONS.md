@@ -3307,4 +3307,48 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **未验证项**：真实音画资产（jovian_cycle/close_the_gates/ceta ogg、settle_1/2.jpg 尚未导入，脚本路径已固定；运行到相应 BGM/背景时 BgmPlayer/StoryView 会报缺资源，T13 导入后由 T14 真机验收）；技能特效/序列帧/飘字 → T11；高难度红卡/选人警告/敌情简报（自动统计、假人同源排除）/升格开场弹窗视觉打磨与 PartySelect 文案数据化 → T12；真实点击全流程/存档/逐条要求手测 → T14。已知：vol3 digest 战斗对局 seed 20261206 仍到 200 回合上限（over=true；T14 重签复查）；BGM/背景/开场红框的真实画面观感未截图验证。
 
+---
+
+## 一一八、2026-12-19 vol3 内容 T11：技能特效通用扩展 + 序列帧重命名导入 + 飘字收口
+
+**范围**：按《特效补全.md》补齐 11 组特效：区域爆炸、喀秋莎火箭、安妮西娅【翔坠】飞行/落击与【大风车】、马克西姆【撬棍打击】【竖中指】、帕拉萨提盾形常驻/【以牙还牙】金血弹、维萨戈【分裂人】【颅具链枷】；帧文件统一重命名并导入；修复飘字只覆盖开火/Hediff 的缺口。
+
+**数据面（唯一，skill_effects.json）：**
+- 帧重命名：9 个目录 124 张 PNG 统一为 `frame_000.png`…（零填充按名排序）；清理旧名下残留 `.import`；`--import` 8.1s 生成 124 个 `.png.import`；新增资产合计约 33.5 MB（PNG+import），未跟踪的 Semion/Yevgeniya 素材不动。
+- 新映射（均带参数默认值）：`anisya_slam`（飞行 6 帧 loop_only 1.2×）、`anisya_slam_onhit`（落击 14 帧 0.9×）、`anisya_whirlwind`（15 帧 0.25× travel_loop ttl 1.2s）、`maxim_crowbar`（9 帧 0.55×）、`maxim_middle_finger`（25 帧 0.34× persistent_taunt + skip_cast）、`prasatige_wings`（静态 skill1.png 0.35× persistent_condition=shield_or_armor + skip_cast）、`visage_splitter`（8 帧 0.8× skip_cast）、`visage_flail`（14 帧 3322×2705，link.span_ratio=1.35）、`fatui_artillery_burning_wings`（17 帧 0.16× skip_cast）、`fatui_mutant_spring_rocket`（16 帧 0.32× projectile count=2 lateral=8 loop skip_cast）。
+- 旧 `prasatige_retaliate` 的 Spine fly6 未接线映射**退役**，改为 `fs0004.png` 金血弹 projectile（count=1 duration 0.35s）；新事件规则直接引用它。
+- `_event_rules`（7 条，数据驱动，共享代码不写新角色/技能字面量）：
+  - AREA_STRIKE → `fatui_artillery_burning_wings`（cell 逐格爆炸，用事件 cells；21 格=实际 5×5 去四角）；
+  - ACTION text=rocket_burst → `fatui_mutant_spring_rocket` projectile（源→目标，2 枚）；
+  - ACTION text=slam_hit → `anisya_slam_onhit`（other 单位格）；TARGET_DESTROYED tag=anisya_slam → `anisya_slam_onhit`（解析 text 的 target@x,y）；
+  - DAMAGE text_prefix=splitter: → `visage_splitter`（目标格；两段伤害=两次）；
+  - DAMAGE text_prefix=flail: → `visage_flail` link（源→目标；段数=次数）；
+  - DAMAGE text=retaliate → `prasatige_retaliate` projectile（Prasatige→受害者；每个受害者一条事件=一枚）。
+- 静态预览：`doc/关卡说明/第一次军事演习-上/特效预览_T11.png`（按默认缩放把代表帧放到 32px 格上；仅用于参数确认，非游戏内截图）。
+
+**公用实现（表现层，不改任何战斗状态）：**
+- `SkillEffectLayer` 新增通用原语：`event_rules()`、`play_area(effect_id, cells)`、`play_projectile(effect_id, from_pos, to_pos)`（frames/image、count/lateral/loop/rotate）、`play_link(effect_id, from_pos, to_pos)`（中点+方向旋转+按贴图宽缩放跨距）、`spawn_persistent(effect_id, at)`；节点统一打 `fx_effect`/`fx_kind` 元数据；`_free_later` 改用 WeakRef 绑定（修掉节点/层提前释放时 4 条 lambda capture 报错）。
+- `BattleFxDirector`：`play_skill_effect` 新增 `actor_id` 与配置语义（loop_only/skip_cast/travel_loop）；新增 `sync_status_effects()` 维护被嘲讽持续循环（taunt.label）、护盾/护甲常驻（任一>0）、移动循环（跟随视图位置/TTL）；`stop_travel_loop(uid)`；`present_event(event)` 按 `_event_rules` 分发 area/projectile/link/play，缺资源/找不到格 push_warning，`presentation_log` 记 `fx_event:*` / `skill_fx_loop:*` / `skill_fx_loop_end:*`；所有特效节点 auto-free 用 WeakRef 定时器。
+- 接线：BattleScene `_fx_on_event`（BattlePresenter.play_events 每事件先调）、MOVED 动画后 `_fx_stop_travel_loop`、`_sync_flying_effects` 同步 status；BattleSkillCaster 施放传 actor_id；动画节奏不变。
+- 飘字收口：`FloatTextComponents.for_event` 新增 `DAMAGE_DEALT`：amount>0 且 text 不在 `DAMAGE_EVENT_DEDUP_TEXTS` [attack, rocket_burst, opportunist] → 出 `-N`；逐发开火仍由 SHOT_RESOLVED 出字、HEDIFF_DAMAGE 不变；技能（slam/crowbar/whirlwind/terrain_push/area_strike/splitter/flail）、以牙还牙、区域轰炸等全部走同一飘字模块；Present 仍只有 4 个 `float_text.on_event` 调用点。
+- 旧测试按新契约更新：`test_spine_effects`（visage_splitter 已映射 → 改测 not_mapped_skill）、`test_visage_skills`（+映射存在/可播放断言）、`test_ui_battle_fx`（attack 汇总不重复 + 技能 DAMAGE 出字）、`test_float_text_layer`（DAMAGE_DEALT 分支与 dedup）。
+
+**先红后绿/守卫：**
+- 新增 `test_vol3_effects.gd` **81 项**：帧/导入/映射/规则表覆盖、区域 21 格逐格（3 格样本）、火箭 2 枚循环帧+错位+飞行+自动清理、金血弹单图旋转+清理、链枷中点/旋转/跨距缩放/帧数、盾形常驻、施放前跳过（loop_only/skip_cast）、撬棍一次性、大风车 actor 移动循环+stop、翔坠飞行 sync+落地清理、嘲讽持续循环+解除清理、盾/甲任一生效显示/两者为 0 清理、飘字收口全伤害文本与 dedup。
+- 首轮实测红点：9 个目录残留旧名 `.import`（帧重命名没清旧导入）、TARGET_DESTROYED 落点日志断言字符串格式、跳过计数把存量节点算进去（测试修）；`_free_later` lambda capture 报错 4 条（改 WeakRef 后清零）；旧测试 `test_spine_effects`/`test_visage_skills`/`test_ui_battle_fx`/`test_float_text_layer` 在 T11 新契约下红（更新为上述断言）。
+- 相关套件全绿：test_spine_effects 11 / test_flying_effects 12 / test_float_text_layer 104 / test_ui_battle_fx 68 / test_visage_skills 29 / test_ui_battle_scene_flow 117 / test_story_ending 31 / test_story_skip_midcombat 32 / test_battle_scene_model 52 / test_anisya_skills 57 / test_maxim_skills 39 / test_anisya_maxim_ui_click 31 / test_vol3_effects 81 / test_content_pipeline 19 / test_volume_audit 25。
+- 首次 `-Scope shared`：指纹 4 卷全部变化（预期：全局数据 `skill_effects.json` + shared 技能 flag；见下）；全量 228 套件 / 9,215 断言 / 2 个旧测试套件失败（旧契约）→ 修正后重跑 PASS。
+
+**影响面：**
+- 写：`data/skill_effects.json` / `ui/battle/skill_effect_layer.gd` / `ui/battle/battle_fx_director.gd` / `ui/battle/battle_presenter.gd` / `ui/battle/battle_scene.gd` / `ui/battle/battle_skill_caster.gd` / `ui/battle/float_text_components.gd` / `assets/ui/char_skill_assets/{fatui_blizzard_artillery,fatui_mutant,npc_Anisya_Gorbunov_IV/Anisya_skill2_flying,Anisya_skill2_onhit,Anisya_skill3,npc_Maxim_Kozyrev_X/Maxim_skill1,Maxim_skill3,npc_Visage_Petrov_III/Visage_skill1,Visage_skill3}`（124 PNG+124 .import）/ 新测试 test_vol3_effects / 4 个旧测试更新 / fixtures volume_fingerprints / 预览 PNG / docs。
+- 读：BattlePresenter/BattleScene 事件流、BattleSkillCaster、BattleCinematicController（play_skill_effect 3 参默认 actor_id=-1）、BattleFxDirector sync 调用、FloatTextLayer、SkillEffectLayer 映射。
+- 新增依赖边：ui/battle/battle_presenter → ui/battle/battle_scene（既有 host 方向，新增 `_fx_on_event` / `_fx_stop_travel_loop` 两个表现回调）；ui/battle/battle_fx_director → ui/battle/skill_effect_layer（既有）；ui/battle/battle_fx_director → core/BattleEvent（既有事件只读）；无反向边/环；不写任何逻辑状态。
+
+**影响层**：L2 共享表现层（特效/飘字）+ 共享 skill_effects 全局数据 + 新素材。**影响卷与基线**：`skill_effects.json` 是 data/ 根下全局共享数据（ContentFamilies 设计：全局数据改动会让每一卷指纹一起变，强制逐卷解释）；因此 **vol1/vol2/vol3/shared 指纹全部重签**（不是逻辑变更）。依赖/行为基线全部未变：`volume_digest` compare **42/42 一致**（vol1/vol2/vol3 战斗+剧本 digest 一字未变）、flow/save/bigmap 不变（终验见下）；shared 内容无新增/修改；vol1/vol2 逻辑零变，新增特效覆盖 T11 指定的维萨戈/帕拉萨提旧角色视觉（属用户特效补全清单）。
+
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（260s）**：章节隔离审计 OK、指纹 OK（4 卷按预期重签）、digest 42/42、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **228 套件 / 9,218 断言 / 0 失败 / WALL 107.8s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；test_architecture 9/9、doc_integrity 25/25。
+
+**未验证项**：真机视觉观感与参数确认（已出静态默认预览 `特效预览_T11.png`；爆炸 21 格 0.16× 是否过密、链枷 1.35× 连接缩放/朝向、各特效层级/遮挡需用户确认或在 T14 真机验收调整）；真实点击流程下各特效与 T14 手测 → T14；高难度红卡/选人警告/敌情简报/PartySelect 文案 → T12；三首 BGM ogg + settle_1/2.jpg 导入与资产归属声明 → T13；全局数据改动导致 vol1/vol2 指纹重签属设计预期，逻辑与 digest 未变。
+
+
 

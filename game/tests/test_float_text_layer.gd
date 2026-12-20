@@ -87,6 +87,12 @@ func _test_event_texts() -> void:
 		_layer.tick(2.0)
 	_check("逐发 miss 出 MISS", _layer.on_event(BattleEvent.Kind.SHOT_RESOLVED, 0.0, Vector2.ZERO, "miss")
 		and _layer.last_text() == "MISS")
+	# T11 飘字收口：技能/近战/区域/反击等非逐发伤害的 DAMAGE_DEALT 走同一飘字模块
+	for skill_text: String in ["slam", "slam_hit", "crowbar", "whirlwind", "terrain_push", "retaliate", "area_strike", "splitter:1", "flail:2"]:
+		var skill_ok: bool = _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 6.0, Vector2(120, 90), skill_text)
+		_check("技能伤害 DAMAGE_DEALT（%s）出字「-6」（实际「%s」）" % [skill_text, _layer.last_text()],
+			skill_ok and _layer.last_text() == "-6")
+		_layer.tick(2.0)
 	_layer.clear_texts()
 	_check("on_miss 与逐发 miss 同一条路", _layer.on_miss(Vector2.ZERO) and _layer.last_text() == "MISS")
 	_layer.clear_texts()
@@ -108,7 +114,10 @@ func _test_ignored_events() -> void:
 	_layer.clear_texts()
 	_check("0 伤害不出字", not _layer.on_event(BattleEvent.Kind.SHOT_RESOLVED, 0.0, Vector2.ZERO, "hit"))
 	_check("负伤害不出字", not _layer.on_event(BattleEvent.Kind.SHOT_RESOLVED, -5.0, Vector2.ZERO, "hit"))
-	_check("总伤害事件 DAMAGE_DEALT 不出字", not _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO))
+	_check("开火汇总 DAMAGE_DEALT（attack）不重复出字", not _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO, "attack"))
+	_check("火箭汇总 DAMAGE_DEALT（rocket_burst）不重复出字", not _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO, "rocket_burst"))
+	_check("借机攻击汇总 DAMAGE_DEALT（opportunist）不重复出字", not _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO, "opportunist"))
+	_check("0 伤害的 DAMAGE_DEALT 不出字", not _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 0.0, Vector2.ZERO, "slam"))
 	_check("0 破甲不出字", not _layer.on_event(BattleEvent.Kind.ARMOR_PIERCED, 0.0, Vector2.ZERO))
 	_check("0 治疗不出字", not _layer.on_event(BattleEvent.Kind.HEALED, 0.0, Vector2.ZERO))
 	_check("0 持续伤害不出字", not _layer.on_event(BattleEvent.Kind.HEDIFF_DAMAGE, 0.0, Vector2.ZERO))

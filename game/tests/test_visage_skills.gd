@@ -99,10 +99,12 @@ func _initialize() -> void:
 	# 技能特效映射（spine 资源未导入时回退为告警，不崩溃、不静默）
 	var effects: Dictionary = ConfigLoader.read_json("res://data/skill_effects.json")
 	_check("特效映射存在（vodyanitsa_charm）", not (effects.get("vodyanitsa_charm", {}) as Dictionary).is_empty())
+	_check("T11 特效映射存在（visage_splitter）", not (effects.get("visage_splitter", {}) as Dictionary).is_empty())
 	var layer: SkillEffectLayer = SkillEffectLayer.new()
 	get_root().add_child(layer)
 	await process_frame
-	_check("没有映射的技能不崩溃（返回 false）", not layer.play("visage_splitter", Vector2i(2, 2)))
+	_check("已映射的 visage_splitter 可播放（T11）", layer.play("visage_splitter", Vector2i(2, 2)))
+	_check("没有映射的技能不崩溃（返回 false）", not layer.play("not_mapped_skill", Vector2i(2, 2)))
 	layer.queue_free()
 	await process_frame
 

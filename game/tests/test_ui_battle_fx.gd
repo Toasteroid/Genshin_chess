@@ -6,7 +6,8 @@ extends SceneTree
 ##   ② 生命周期（上飘 / 淡出 / 到期清理 / 上限 / 同点错开）；
 ##   ③ 准星与弹道仍在 BattleFx（本文件后半段，未受改造影响）。
 ## 关键约束 R-05：**0 伤害不算受伤事件**，amount<=0 不发数字。
-## T-106 之后伤害数字来源是 SHOT_RESOLVED（每发一条），DAMAGE_DEALT 不再出数字。
+## T-106/T11：开火伤害数字来源是 SHOT_RESOLVED（每发一条）；DAMAGE_DEALT 的逐发开火汇总文本
+## （attack/rocket_burst/opportunist）不重复出字，其余技能/近战/区域/反击伤害走 DAMAGE_DEALT 飘字。
 ## A-05：逻辑层不 await；这里也用 tick 手动推进，不等真实帧。
 
 var _checks: int = 0
@@ -54,9 +55,13 @@ func _test_zero_damage_no_popup() -> void:
 	_check("0 伤害后飘字数量仍为 0", _layer.text_count() == 0)
 	var shown_negative: bool = _layer.on_event(BattleEvent.Kind.SHOT_RESOLVED, -5.0, Vector2.ZERO, "hit")
 	_check("负伤害也不产生反馈", not shown_negative)
-	var total_popup: bool = _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO)
-	_check("整次开火的总伤害不再出数字（避免与逐发重复）", not total_popup)
-	_check("总伤害事件后仍然没有飘字", _layer.text_count() == 0)
+	var total_popup: bool = _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 9.0, Vector2.ZERO, "attack")
+	_check("整次开火的总伤害（attack 汇总）不再出数字（避免与逐发重复）", not total_popup)
+	_check("开火汇总伤害事件后仍然没有飘字", _layer.text_count() == 0)
+	var skill_popup: bool = _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 6.0, Vector2.ZERO, "slam")
+	_check("技能伤害 DAMAGE_DEALT 出数字（T11 飘字收口，%s）" % _layer.last_text(),
+		skill_popup and _layer.last_text() == "-6")
+	_layer.tick(2.0)
 	var hediff_ok: bool = _layer.on_event(BattleEvent.Kind.HEDIFF_DAMAGE, 2.0, Vector2.ZERO, "hediff")
 	_check("持续伤害（燃烧）仍然出数字", hediff_ok)
 	_layer.tick(2.0)

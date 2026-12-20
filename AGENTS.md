@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **227 套件 / 9,122 断言 ≈ 103s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **228 套件 / 9,218 断言 ≈ 108s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -867,6 +867,8 @@ tools/run_all_tests.ps1                    # 全量
 | 训练假人脚本射击 / 目标 profile 覆盖 | 无（不另造命中链） | **剧本动作 `scripted_shot` → BattleStoryHost → StoryActionPort 信号 → BattleScene 用 `AttackAction`（0 AP）执行；`AttackAction/CombatFireService/AttackResolver/CombatTarget` 统一加可选 `target_profile_override`**（guaranteed_hit+damage+shots=1 走 AttackResolver 既有策略分支 + apply_damage 护盾优先） | `test_story_action_registry` + `test_story_skip_planner` + `test_vol3_training_mechanics`（统一开火链/反击/flag）+ `test_vol3_script` |
 | 回合内反击入栈时机（以牙还牙） | 无 | **`BattleSession.advance()` 在 director 返回 WAITING_INPUT 时再调 `_queue_retaliations()`；有新入栈则继续跑完再停等输入**（攻击事件在被表现层 drain 前先触发反击） | `test_vol3_training_mechanics`（假人射击触发反击）+ `test_remaining_skills` |
 | 近战开火靶标槽位 | 无（T6 只保留 TargetShotAction 槽位，UI plan 仍只有 bool secondary） | **`TargetShotIntent.weapon_of_slot` 唯一切槽 → `TargetShotIntent.plan(..., slot_override)` → `BattleTargetIntents.interact_target/try_target_shot` → `TargetShotAction.slot="melee"` → TARGET_DESTROYED.tag=melee** | `test_vol3_training_mechanics` + `test_target_shot_los` + `test_fire_entry_guard` |
+| 技能特效数据/触发（T11） | 旧 `prasatige_retaliate` 是指向 Spine fly6 的未接线映射；施放前一次性播放写死在意图调用，多段/持续/连接类无模型 | **`data/skill_effects.json`**（唯一数据面：frames/image/spine38/loop_only/skip_cast/travel_loop/persistent_condition/projectile/link/`_event_rules`）→ **`SkillEffectLayer`** 通用原语（play/play_area/play_projectile/play_link/spawn_persistent）→ **`BattleFxDirector`**（sync_flying_effects / sync_status_effects / present_event / stop_travel_loop）← BattlePresenter 事件与 MOVED；旧 Spine 映射已退役为 `fs0004.png` 金血弹 projectile | `test_vol3_effects` + `test_flying_effects` + `test_spine_effects` + `test_ui_battle_scene_flow` |
+| 飘字伤害收口（T11） | 旧规则：只有 SHOT_RESOLVED/HEDIFF_DAMAGE 出字，技能/近战/区域/反击的 DAMAGE_DEALT 不出字 | **`FloatTextComponents.for_event` 的 DAMAGE_DEALT 分支 + `DAMAGE_EVENT_DEDUP_TEXTS`（attack/rocket_burst/opportunist 已由逐发 SHOT_RESOLVED 出字，汇总不重复）**；BattlePresenter 仍只有一个飘字入口 | `test_float_text_layer` + `test_vol3_effects` |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

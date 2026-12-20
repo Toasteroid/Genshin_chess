@@ -308,7 +308,7 @@ func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: Batt
 	var cell: Vector2i = effect_cell
 	if cell.x < 0:
 		cell = grid.get_cell_of(actor.unit_id)
-	host.play_skill_effect(str(skill.id), cell, effect_direction)
+	host.play_skill_effect(str(skill.id), cell, effect_direction, actor.unit_id)
 	# 来源标记：session.submit 看到它会发一条 SKILL_USED（飘字层 →「技能：【…】」）
 	action.skill_id = skill.id
 	player_source.push_action(action)

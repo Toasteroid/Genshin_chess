@@ -1512,10 +1512,23 @@ func play_spawn_effects() -> void:
 		_ensure_fx_director().play_spawn_effects()
 
 
-## 飞行状态特效逐帧跟人（走位补间时也要贴住小人）。
+## 持续特效逐帧跟人（飞行/嘲讽/护盾/移动循环；走位补间时也要贴住小人）。
 func _sync_flying_effects() -> void:
 	if fx_director != null or effect_layer != null:
 		_ensure_fx_director().sync_flying_effects()
+		_ensure_fx_director().sync_status_effects()
+
+
+## 战斗事件 → 数据驱动特效规则（data/skill_effects.json 的 _event_rules；只读事件）。
+func _fx_on_event(event: BattleEvent) -> void:
+	if fx_director != null or effect_layer != null:
+		_ensure_fx_director().present_event(event)
+
+
+## 移动动画播完：收掉移动期间循环的特效（例：大风车）。
+func _fx_stop_travel_loop(unit_id: int) -> void:
+	if fx_director != null:
+		fx_director.stop_travel_loop(unit_id)
 
 
 ## 冬之凯风：轮到薇斯纳时，若最近两次非等待行动包含冰+风友方 → +4 伤害（一次性）
@@ -1541,8 +1554,9 @@ func _maybe_apply_winter_wind() -> void:
 
 
 ## 技能施放的表现入口（由意图层调用；只做播特效，不改战斗状态）
-func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = Vector2i.ZERO) -> void:
-	_ensure_fx_director().play_skill_effect(skill_id, cell, direction)
+func play_skill_effect(skill_id: String, cell: Vector2i, direction: Vector2i = Vector2i.ZERO,
+		actor_id: int = -1) -> void:
+	_ensure_fx_director().play_skill_effect(skill_id, cell, direction, actor_id)
 
 
 func _process(delta: float) -> void:

@@ -1,5 +1,5 @@
 {
-  "_comment": "技能特效映射：frames = 已拆好的 PNG 序列；spine38 = Spine 3.8 JSON + images 目录（纯 GDScript 运行时）。",
+  "_comment": "技能特效映射：frames = 已拆好的 PNG 序列；spine38 = Spine 3.8 JSON + images 目录（纯 GDScript 运行时）。 | 扩展：loop_only/skip_cast/travel_loop（施放时行为）、persistent_condition+persistent（状态持续表现）、projectile（飞行物）、link（两点连接旋转）、_event_rules（事件→特效通用规则，由表现层读取；不参与战斗逻辑）。",
   "vodyanitsa_charm": {
     "frames": {
       "dir": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1/0",
@@ -12,7 +12,7 @@
     "image": {
       "path": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2/images/bs_wbb9.png",
       "duration": 0.8,
-      "scale": 2.0,
+      "scale": 2,
       "travel_cells": 6
     }
   },
@@ -25,12 +25,13 @@
     }
   },
   "prasatige_retaliate": {
-    "spine38": {
-      "json": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/fly6.json",
-      "images_dir": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/images",
-      "animation": "fly_42",
-      "duration": 0.6,
-      "scale": 1
+    "projectile": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill3/images/fs0004.png",
+        "scale": 0.9
+      },
+      "count": 1,
+      "duration": 0.35
     }
   },
   "vesna_takeoff": {
@@ -40,5 +41,155 @@
       "duration": 0.75,
       "scale": 1
     }
-  }
+  },
+  "anisya_slam": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/Anisya_skill2_flying/flying",
+      "fps": 10,
+      "duration": 0.7,
+      "scale": 1.2
+    },
+    "loop_only": true
+  },
+  "anisya_slam_onhit": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/Anisya_skill2_onhit",
+      "fps": 18,
+      "duration": 0.7,
+      "scale": 0.9
+    }
+  },
+  "anisya_whirlwind": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/Anisya_skill3",
+      "fps": 16,
+      "duration": 0.75,
+      "scale": 0.25
+    },
+    "travel_loop": true,
+    "travel_ttl": 1.2
+  },
+  "maxim_crowbar": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/Maxim_skill1",
+      "fps": 14,
+      "duration": 0.6,
+      "scale": 0.55
+    }
+  },
+  "maxim_middle_finger": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Maxim_Kozyrev_X/Maxim_skill3",
+      "fps": 12,
+      "duration": 0.8,
+      "scale": 0.34
+    },
+    "skip_cast": true,
+    "persistent_taunt": true
+  },
+  "prasatige_wings": {
+    "skip_cast": true,
+    "persistent_condition": "shield_or_armor",
+    "persistent": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/npc_Prasatige_Novia_VI/Prasatige_Skill1/skill1.png",
+        "scale": 0.35
+      }
+    }
+  },
+  "visage_splitter": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Visage_Petrov_III/Visage_skill1",
+      "fps": 16,
+      "duration": 0.6,
+      "scale": 0.8
+    },
+    "skip_cast": true
+  },
+  "visage_flail": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Visage_Petrov_III/Visage_skill3",
+      "fps": 16,
+      "duration": 0.8,
+      "scale": 1
+    },
+    "skip_cast": true,
+    "link": {
+      "span_ratio": 1.35,
+      "scale": 1
+    }
+  },
+  "fatui_artillery_burning_wings": {
+    "skip_cast": true,
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/fatui_blizzard_artillery/explosion",
+      "fps": 16,
+      "duration": 1,
+      "scale": 0.16
+    }
+  },
+  "fatui_mutant_spring_rocket": {
+    "skip_cast": true,
+    "projectile": {
+      "frames": {
+        "dir": "res://assets/ui/char_skill_assets/fatui_mutant/bomber",
+        "fps": 16,
+        "duration": 0.65,
+        "scale": 0.32,
+        "loop": true
+      },
+      "count": 2,
+      "duration": 0.65,
+      "lateral_offset": 8
+    }
+  },
+  "_event_rules": [
+    {
+      "kind": "AREA_STRIKE",
+      "effect": "fatui_artillery_burning_wings",
+      "primitive": "area"
+    },
+    {
+      "kind": "ACTION",
+      "text": "rocket_burst",
+      "effect": "fatui_mutant_spring_rocket",
+      "primitive": "projectile",
+      "at": "other_unit"
+    },
+    {
+      "kind": "ACTION",
+      "text": "slam_hit",
+      "effect": "anisya_slam_onhit",
+      "primitive": "play",
+      "at": "other_unit"
+    },
+    {
+      "kind": "TARGET_DESTROYED",
+      "tag": "anisya_slam",
+      "effect": "anisya_slam_onhit",
+      "primitive": "play",
+      "at": "event_cell"
+    },
+    {
+      "kind": "DAMAGE",
+      "text_prefix": "splitter:",
+      "effect": "visage_splitter",
+      "primitive": "play",
+      "at": "other_unit"
+    },
+    {
+      "kind": "DAMAGE",
+      "text_prefix": "flail:",
+      "effect": "visage_flail",
+      "primitive": "link",
+      "at": "other_unit"
+    },
+    {
+      "kind": "DAMAGE",
+      "text": "retaliate",
+      "effect": "prasatige_retaliate",
+      "primitive": "projectile",
+      "at": "other_unit"
+    }
+  ]
 }

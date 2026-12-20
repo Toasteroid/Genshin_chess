@@ -55,8 +55,8 @@ func _run() -> void:
 			vesna_anim = child
 	_check("薇斯纳帧数 = 6", vesna_anim != null)
 
-	# 未映射技能不崩溃、返回 false
-	_check("没有映射不崩溃（visage_splitter）", not layer.play("visage_splitter", Vector2i(1, 1)))
+	# 未映射技能不崩溃、返回 false（T11：visage_splitter 已有映射，改用真正未映射的 id）
+	_check("没有映射不崩溃（not_mapped_skill）", not layer.play("not_mapped_skill", Vector2i(1, 1)))
 
 	layer.queue_free()
 	await process_frame

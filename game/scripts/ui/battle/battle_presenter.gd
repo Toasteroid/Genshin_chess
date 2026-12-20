@@ -183,6 +183,8 @@ func _skill_display_name(unit_id: int, skill_id: String) -> String:
 
 func play_events() -> void:
 	for event: BattleEvent in session.drain_events():
+		# 数据驱动特效规则（skill_effects.json 的 _event_rules）：只读事件，不改战斗状态。
+		host._fx_on_event(event)
 		match event.kind:
 			BattleEvent.Kind.SKILL_USED:
 				# 任何单位使用技能：小人头上飘蓝字「技能：【名字】」（飘字层，一过性）。
@@ -238,6 +240,8 @@ func play_events() -> void:
 				# （真机 2026-12-05 截图：虚线起点不在敌人脚下）。
 				# 关键：等走位动画播完，再处理同一批里的后续事件
 				await host._move_view(event.unit_id)
+				# 走位动画结束：移动期间循环的特效（大风车）收掉。
+				host._fx_stop_travel_loop(event.unit_id)
 				# 动画结束后格子才是最终格，此时按新格子重算意图（走位期间那条计划已经清掉）
 				var moved_unit: UnitState = scenario.unit_by_id(event.unit_id)
 				if moved_unit != null and moved_unit.side == UnitState.Side.ENEMY:

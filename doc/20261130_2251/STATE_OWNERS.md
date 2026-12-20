@@ -61,6 +61,8 @@
 | 训练假人脚本射击（scripted_shot） | 无新增持久状态（表现/流程参数每次构造；完成标记走既有 StoryWorldAdapter._flags） | 剧本 `scripted_shot` → BattleStoryHost → StoryActionPort 信号 → BattleScene `_run_story_scripted_shots`；每个 shot 用 `AttackAction`（free_action）携带 `target_profile_override` | 必须走 AttackAction→CombatFireService.resolve_unit→AttackResolver→apply_damage（不另造命中链）；profile = guaranteed_hit + damage + shots=1；每个假人每次一步一射；完成后才 `set_flag`；失败 push_error+Reject+HUD 且不静默 | test_vol3_training_mechanics / test_vol3_script / test_story_action_registry |
 | 回合内反击入栈（以牙还牙） | `BattleSession._events` + `_retaliate_cursor`（会话所有者；`RetaliateAction` 入 `director` 栈） | `BattleSession.advance()` 每轮开头，以及 director 返回 WAITING_INPUT 后，各调用一次 `_queue_retaliations()`；有新入栈则继续执行完再停等输入 | 攻击事件在被表现层 `drain_events()` 前必须完成反击入栈；不重复触发（cursor 单调、drain 后清空 `_events` 并归零 cursor）；失败/无被动不静默 | test_vol3_training_mechanics / test_remaining_skills |
 | 近战开火靶标槽位（melee） | `BattleTargetIntents.armed_slot`（既有开火瞄准态） + `TargetShotIntent` 纯函数槽位解析 | `TargetShotIntent.weapon_of_slot` 唯切槽；`TargetShotIntent.plan(..., slot_override)`；`BattleTargetIntents.interact_target/try_target_shot` 透传 armed 槽位（BattleIntents 传入）；`TargetShotAction.slot` 记录 main/secondary/melee | armed melee 点靶子必须生成 slot=melee 的 TargetShotAction，TARGET_DESTROYED.tag=melee；没有近战武器时拒绝并给 HUD 文案；AP 规则与主武器一致 | test_vol3_training_mechanics / test_target_shot_los / test_fire_entry_guard |
+| 技能特效节点与持续循环（T11） | `SkillEffectLayer` 的子节点 + `BattleFxDirector`（`loop_effects` / `status_effects` / `taunt_effects` / `travel_effects`）—— 纯表现层 | 一次性/区域/飞行物/连接：`BattleFxDirector.present_event`（数据：skill_effects.json 的 `_event_rules`）→ SkillEffectLayer `play/play_area/play_projectile/play_link`；飞行：`sync_flying_effects`；嘲讽/护盾/移动循环：`sync_status_effects`（data：`persistent_taunt` / `persistent_condition` / `travel_loop`）；`stop_travel_loop` 由 MOVED 动画结束触发；自动清理用 WeakRef 定时器 | 不写任何战斗状态；节点必须带 `fx_effect`/`fx_kind` 元数据；飞行落地/嘲讽解除/护盾护甲都 0/移动结束/TTL 到期必须清理；施放 `loop_only`/`skip_cast` 不得创建一次性节点；无映射/缺资源必须 push_warning | test_vol3_effects / test_flying_effects / test_spine_effects / test_ui_battle_scene_flow |
+| 飘字事件语义（T11） | `FloatTextLayer`（节点/文本账本） + `FloatTextComponents.for_event`（纯词表） | `BattlePresenter.play_events` 把 DAMAGE_DEALT 交给 `hud.float_text.on_event`；组件目录对 `DAMAGE_DEALT`（amount>0 且 text 不在 `DAMAGE_EVENT_DEDUP_TEXTS`）出 `-N`；逐发开火仍由 `SHOT_RESOLVED` 出字 | 所有非逐发开火伤害（技能/近战/区域/反击/Hediff）必须出字且只走飘字模块；attack/rocket_burst/opportunist 的汇总 DAMAGE_DEALT 不得与逐发 SHOT_RESOLVED 双跳；0 伤害不出字 | test_float_text_layer / test_vol3_effects |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -94,5 +96,7 @@
 | 剧本动作（title_card/scripted_shot）/ 开场红框 / 假人 2×2 射击 | test_vol3_script, test_vol3_training_mechanics, test_story_action_registry, test_story_skip_planner, test_ui_battle_scene_flow |
 | 回合内以牙还牙 / 反击入栈时机 | test_vol3_training_mechanics, test_remaining_skills, test_ui_battle_scene_flow |
 | 靶场开火槽位（melee） | test_vol3_training_mechanics, test_target_shot_los, test_target_shot, test_fire_entry_guard |
+| 技能特效/持续循环（T11） | test_vol3_effects, test_flying_effects, test_spine_effects, test_ui_battle_scene_flow, test_anisya_maxim_ui_click |
+| 飘字事件语义（DAMAGE_DEALT 收口） | test_float_text_layer, test_vol3_effects, test_ui_battle_scene_flow |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

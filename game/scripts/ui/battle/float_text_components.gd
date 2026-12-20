@@ -4,7 +4,9 @@ extends RefCounted
 ##
 ## 新增一种飘字 = 在这里加一个组件函数（纯数据）；不用改 FloatTextLayer、不用改任何触发点。
 ## 颜色 / 字号 / 寿命全部住在组件里（以前散在 BattleFx 的 7 个 const + 8 个 if 分支）。
-## 沿用 R-05 / T-106：0 伤害不出数字；伤害数字来自 SHOT_RESOLVED（每发一条），DAMAGE_DEALT 不画。
+## 沿用 R-05 / T-106 / T11：0 伤害不出数字；开火伤害数字来自 SHOT_RESOLVED（每发一条）；
+## 其余伤害事件（技能/近战/区域轰炸/反击/Hediff 等）的 DAMAGE_DEALT 必须在这里出字，
+## 但攻击/火箭/借机攻击的 DAMAGE_DEALT 是逐发/齐射汇总的重复面，按 DEDUP_TEXTS 跳过，避免双跳。
 
 ## 全部组件 id（守卫测试枚举；新增组件必须同时进这里）
 const TEXT_IDS: Array[StringName] = [
@@ -29,6 +31,8 @@ const OVERWATCH_FONT_SIZE: int = 11
 const OVERWATCH_SECONDS: float = 1.2
 ## OVERWATCH 挂在血条上方（血量数字之上再高一层），不飘
 const OVERWATCH_OFFSET: Vector2 = Vector2(0.0, -46.0)
+## 已由 SHOT_RESOLVED 逐发/逐次飘字的开火事件文本：DAMAGE_DEALT 汇总额不再重复出字。
+const DAMAGE_EVENT_DEDUP_TEXTS: Array[String] = ["attack", "rocket_burst", "opportunist"]
 
 
 ## 战斗事件 → 组件；返回 null = 这条事件不出字（0 伤害 / 不关心的事件）。
@@ -48,6 +52,11 @@ static func for_event(kind: int, amount: float, text: String) -> FloatTextCompon
 			if amount > 0.0:
 				return damage(amount)
 			return null
+		BattleEvent.Kind.DAMAGE_DEALT:
+			# T11 飘字收口：技能/近战/区域/反击等非逐发开火伤害全部走飘字模块。
+			if amount <= 0.0 or DAMAGE_EVENT_DEDUP_TEXTS.has(text):
+				return null
+			return damage(amount)
 		BattleEvent.Kind.ARMOR_PIERCED:
 			if amount > 0.0:
 				return armor_break(amount)
