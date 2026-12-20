@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **229 套件 / 9,285 断言 ≈ 106s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **230 套件 / 9,337 断言 ≈ 105s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -848,7 +848,7 @@ tools/run_all_tests.ps1                    # 全量
 |---|---|---|---|
 | 换 BGM | 关卡 JSON 顶层 `bgm` 段 + 场景阶段切换（`_play_level_bgm` / `_on_story_chapter`） | 剧本 `chapters[].steps` 里的 `{op:"bgm"}`（每章开头声明本章音乐） | ARCH_GUARD `BANNED_SURFACES` 第 1、2 条 |
 | 章/关卡差异 | 共享代码里的 `if vol2 == ...` / 地图名判断 | 全部落数据（关卡 JSON / campaign.json） | ARCH_GUARD check 6（无章/关卡字面量） |
-| 资产归属 | 几卷各自引用同一张图却不声明 | `data/content/asset_ownership.json`（shared / volumes） | VolumeAudit V10 |
+| 资产归属 | 几卷各自引用同一张图却不声明 | `data/content/asset_ownership.json`（shared / volumes）；T13 起：char_skill_assets/ 归 shared，vol3 声明 3 首 BGM ogg + settle_1/2.jpg；素材文件与导入 sidecar 必须同时存在 | VolumeAudit V10 + `test_vol3_assets` |
 | 生存/结算条件 | 场景里另算一份胜负 | `MissionObjectives` + `BattleSession` | `test_battle_result` / `test_mission_objectives` |
 | 通关落盘 | BattleScene 直接 `progress.mark_cleared`（跳过 data.progress 同步）+ SaveData 自带一份 `mark_cleared` | **唯一入口 `Save.mark_cleared`**（progress → 同步 data.progress → save_now），写完**回读盘**验证 | `test_save_progress_restart` |
 | 关卡结束条件 | 会话里写死「敌方全灭 = 胜利」（营救关被巡逻兵全灭误判） | **`LevelClearRule`（shared）+ 关卡 JSON 顶层 `clear` 段**：annihilation / rescue / defense / survival + `gate` 剧本闸门 | `test_level_clear_rule` / `test_battle_result` / ContentValidator |

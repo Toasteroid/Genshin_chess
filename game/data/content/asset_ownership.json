@@ -13,7 +13,8 @@
     "res://assets/ui/pawns/",
     "res://assets/audio/fight_*",
     "res://assets/audio/village.ogg",
-    "res://assets/ui/story/Vodyanitsa_novel.png"
+    "res://assets/ui/story/Vodyanitsa_novel.png",
+    "res://assets/ui/char_skill_assets/"
   ],
   "volumes": {
     "vol1": [
@@ -24,6 +25,13 @@
       "res://assets/ui/story/Alyosha_2.png",
       "res://assets/ui/story/Alyosha_3.png",
       "res://assets/ui/story/Vesna_2.png"
+    ],
+    "vol3": [
+      "res://assets/audio/jovian_cycle.ogg",
+      "res://assets/audio/close_the_gates.ogg",
+      "res://assets/audio/ceta.ogg",
+      "res://assets/ui/story/settle_1.jpg",
+      "res://assets/ui/story/settle_2.jpg"
     ]
   }
 }

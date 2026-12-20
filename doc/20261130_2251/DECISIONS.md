@@ -3383,5 +3383,30 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **验证**：见上（gate PASS 275s；全量 229/9,285/0）。
 **未验证项**：红卡/发光/警告/简报弹层的真机视觉观感与 1280×720 实际布局观感待 T14 截图/手测；选关点击 vol3 → 选人页真实跳转与真实鼠标点击简报按钮待 T14 全流程点击验收；三首 BGM ogg 与 settle_1/2.jpg 文件尚未导入（T13；当前仅脚本路径/数据已就位）；敌人头像缺口 → T13；开幕红框的观感调整空间（T10 已实现红框+5s）。
 
+---
+
+## 一二〇、2026-12-19 vol3 内容 T13：三首 BGM 转 ogg 导入、settle_1/2 导入、资产归属声明、敌人头像补齐
+
+**范围**：把玩家提供的 3 首 m4a 转码为 ogg 导入；导入 settle_1.jpg / settle_2.jpg；补齐 4 个新敌人的 avatar_pic/avatar_circle；在 asset_ownership.json 中声明素材归属；新增资源守卫测试。
+
+**资源导入：**
+- BGM：`musics/jovian_cycle.m4a`(9.27MB) / `close_the_gates.m4a`(7.75MB) / `ceta.m4a`(8.12MB) 用 imageio-ffmpeg 自带 ffmpeg（v9.0.2）转 libvorbis q5 44.1kHz stereo → `game/assets/audio/jovian_cycle.ogg`(5.38MB, 4:48.05) / `close_the_gates.ogg`(3.66MB, 4:00.72) / `ceta.ogg`(4.64MB, 4:12.21)；三首时长均 >120s；源 `musics/` 文件原样保留（外部源目录不写入）；`--import` 6.6s 生成 .ogg.import。
+- 背景：`backgrounds/settle_1.jpg` / `settle_2.jpg`（2400×1792，958KB/1.19MB）复制到 `game/assets/ui/story/` 并导入；源 `backgrounds/` 未修改；与 T10 脚本路径一致（`res://assets/ui/story/settle_1.jpg`、`settle_2.jpg`）。
+- 敌人头像（T8/T10 遗留缺口）：4 个新敌人 `fatui_mutant` / `fatui_towerguard` / `fatui_ghost` / `fatui_blizzard_artillery` 从 `assets/ui/avatar/full_pic_in_scenerio/enemy/<avatar>.png`（1792×2400 透明立绘）按既有规则（立绘顶部居中裁 680×680 → LANCZOS 缩 512×512）生成 `avatar_pic/<avatar>.png`，再按 `bake_story_art.py` 同一算法（方裁 + 4× 椭圆 mask 抗锯齿 → 512×512 圆形透明）生成 `avatar_circle/<avatar>.png`；仅生成这 4 个新名字，未重写任何既有头像（vol1/vol2 资产字节不变）。全部经 --import。
+- `asset_ownership.json`：shared 增加 `res://assets/ui/char_skill_assets/`（T11 共享技能特效素材与既有共享技能图标）；volumes 增加 `vol3` 数组：`audio/jovian_cycle.ogg`、`audio/close_the_gates.ogg`、`audio/ceta.ogg`、`ui/story/settle_1.jpg`、`ui/story/settle_2.jpg`；vol1/vol2 声明未动（Vodyanitsa_novel.png 仍 shared）。
+
+**守卫：**
+- 新增 `test_vol3_assets.gd` **52 项**：3 首 ogg 存在/可加载/时长>120s/类型 AudioStreamOggVorbis/sidecar/大小>1MB/源 m4a 保留；settle_1/2 存在/2400×1792/sidecar/Vodyanitsa_novel 未删；vol3 剧本引用的全部 res://assets 引用存在（含 3 首 BGM+settle_1+settle_2）；4 个新敌人 avatar 字段=名字、avatar_pic/avatar_circle 512×512+sidecar、圆形头像角透明中心不透明、全身立绘源存在、波次 8 类敌人全无 avatar 缺口；归属声明 shared char_skill_assets、vol3 3 首 ogg+2 背景、Vodyanitsa_novel 仍 shared、vol1/vol2 声明清单未动。
+- 相关套件全绿：test_vol3_assets 52 / test_volume_audit 25 / test_content_pipeline 19 / test_vol3_script 48 / test_vol3_difficulty_ui 67 / test_vol3_map_level 57 / test_bgm 52 / test_ui_battle_hero_portrait 59 / test_unit_pawns 36 / test_story_content 22。
+- 资源文件已存在使 vol3 指纹引用的 BGM/背景从 missing → 实际字节 → 仅 vol3 指纹重签；vol1/vol2/shared 指纹不变、digest 不变（战斗/剧本 digest 不读资产字节；门禁 digest 42/42 一致）。
+- `check_volumes.ps1 -Scope shared` **PASS（276s）**：章节隔离审计 OK、指纹 OK（仅 vol3 变）、digest 42/42 不变、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **230 套件 / 9,337 断言 / 0 失败 / WALL 105.2s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
+
+**影响面：**
+- 写：`assets/audio/{jovian_cycle,close_the_gates,ceta}.ogg`(+import) / `assets/ui/story/{settle_1,settle_2}.jpg`(+import) / `assets/ui/avatar/avatar_pic`& `avatar_circle` 4 个新敌人 png(+import) / `data/content/asset_ownership.json` / 新测试 test_vol3_assets / fixtures volume_fingerprints（vol3 行） / docs。
+- 读：StoryView 背景/BGM 动作、BgmPlayer、HeroPortrait/TurnOrderBar/PartySelect 预览/Codex 读 avatar_pic/avatar_circle、VolumeAudit V10、VolumeFingerprint 资产字节闭包。
+- 新增依赖边：无新代码依赖（测试只读资源/数据）；归属表由 VolumeAudit 读取（既有）。
+- 影响层：L1 共享内容/资产 + vol3 私有内容素材。**影响卷**：vol3 指纹变（BGM/settle 从 missing→实际字节）；vol1/vol2/shared 指纹不变；digest/flow/save/bigmap 不变。
+**未验证项**：真机 BGM 播放/切换/循环与三首曲目观感（T14 真机）；背景 settle_1/2 在 16:9 下的裁切/构图（2400×1792 载入后由 StoryView 缩放，T14 截图）；4 个新敌人头像裁切观感（按 680 顶部裁/512 规则生成，用户可能想换更贴身裁切，可再调）；大头像在英雄面板/行动轴/图鉴的实机显示效果 → T14。另：ffmpeg 仅用于本地转码（imageio-ffmpeg 临时装到用户环境），未写进项目依赖；转换后的 ogg 已入仓。
+
 
 
