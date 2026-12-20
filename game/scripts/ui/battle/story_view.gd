@@ -52,6 +52,11 @@ var _objective_panel: Panel = null
 var _objective: Label = null
 var _objective_done: Button = null
 var _busy: bool = false
+## 开场红框（纯表现；数据来自剧本 title_card/title_card_hide）
+var _title_card: Control = null
+var _title_card_panel: Panel = null
+var _title_card_label: Label = null
+var _title_card_active: bool = false
 
 
 func _ready() -> void:
@@ -64,6 +69,7 @@ func _ready() -> void:
 	_build_chat()
 	_build_objective()
 	_build_skip()
+	_build_title_card()
 	_layout_chat()
 	resized.connect(_layout_chat)
 	hide_all()
@@ -259,7 +265,93 @@ func _build_skip() -> void:
 	refresh_skip_visibility()
 
 
+## 开场红框：暗红描边的居中窗口（纯表现，父节点 IGNORE；点击由 _input/busy 拦截）。
+func _build_title_card() -> void:
+	_title_card = Control.new()
+	_title_card.name = "TitleCard"
+	_title_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_title_card)
+	var backdrop: ColorRect = ColorRect.new()
+	backdrop.name = "Backdrop"
+	backdrop.color = Color(0.015, 0.008, 0.008, 0.90)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_title_card.add_child(backdrop)
+	_title_card_panel = Panel.new()
+	_title_card_panel.name = "RedFrame"
+	_title_card_panel.anchor_left = 0.5
+	_title_card_panel.anchor_top = 0.5
+	_title_card_panel.anchor_right = 0.5
+	_title_card_panel.anchor_bottom = 0.5
+	_title_card_panel.offset_left = -470.0
+	_title_card_panel.offset_top = -130.0
+	_title_card_panel.offset_right = 470.0
+	_title_card_panel.offset_bottom = 130.0
+	_title_card_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(0.06, 0.012, 0.012, 0.97)
+	box.border_color = Color(0.86, 0.12, 0.10, 1.0)
+	box.set_border_width_all(4)
+	box.set_corner_radius_all(4)
+	box.shadow_color = Color(0.85, 0.08, 0.05, 0.48)
+	box.shadow_size = 24
+	_title_card_panel.add_theme_stylebox_override("panel", box)
+	_title_card.add_child(_title_card_panel)
+	_title_card_label = Label.new()
+	_title_card_label.name = "TitleCardText"
+	_title_card_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_title_card_label.offset_left = 54.0
+	_title_card_label.offset_right = -54.0
+	_title_card_label.offset_top = 36.0
+	_title_card_label.offset_bottom = -36.0
+	_title_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title_card_label.add_theme_font_size_override("font_size", 30)
+	_title_card_label.add_theme_color_override("font_color", Color(0.97, 0.92, 0.88, 1.0))
+	_title_card_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_card_panel.add_child(_title_card_label)
+	_title_card.visible = false
+
+
 # ---------------------------------------------------------------- 对外
+
+## 开场红框：显示/隐藏由剧本 title_card / title_card_hide 控制；停留时长由剧本 wait time 控制。
+func show_title_card(text: String) -> void:
+	if _title_card == null:
+		return
+	_title_card_label.text = text
+	_title_card.visible = true
+	_title_card_active = true
+	_hide_chat()
+	_set_busy(true)
+
+
+func hide_title_card() -> void:
+	if _title_card != null:
+		_title_card.visible = false
+	if not _title_card_active:
+		return
+	_title_card_active = false
+	if not _chat.visible:
+		_set_busy(false)
+
+
+func has_title_card() -> bool:
+	return _title_card != null and _title_card.visible
+
+
+func title_card_text() -> String:
+	return _title_card_label.text if _title_card_label != null else ""
+
+
+func title_card_border_color() -> Color:
+	if _title_card_panel == null:
+		return Color(0, 0, 0, 0)
+	var box: StyleBoxFlat = _title_card_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	return box.border_color if box != null else Color(0, 0, 0, 0)
+
 
 ## portrait_key 可显式指定（say.portrait）；缺省按说话人表查；没有对应图的角色只显示框。
 func show_line(speaker: String, text: String, portrait_key: String = "") -> void:
@@ -285,6 +377,8 @@ func _apply_portrait(key: String) -> void:
 
 
 func advance() -> void:
+	if _title_card_active:
+		return
 	if not _busy:
 		return
 	_hide_chat()
@@ -411,6 +505,7 @@ func hide_background() -> void:
 
 
 func hide_all() -> void:
+	hide_title_card()
 	_hide_chat()
 	hide_objective()
 	hide_background()

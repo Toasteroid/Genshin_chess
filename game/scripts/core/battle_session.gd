@@ -135,8 +135,10 @@ func _refresh_reveals() -> void:
 			BattleEvent.Kind.REVEALED, int(info.get("unit_id", -1)), -1, 0.0, str(info.get("hediff_id", ""))))
 
 
-## 攻击事件 → 帕拉萨提【以牙还牙】（玩家/AI 攻击都走这里；攻击被闪避也触发）
-func _queue_retaliations() -> void:
+## 攻击事件 → 帕拉萨提【以牙还牙】（玩家/AI 攻击都走这里；攻击被闪避也触发）。
+## 返回 true = 本次扫描入栈了反击（调用方在 WAITING_INPUT 打转前要再跑一轮）。
+func _queue_retaliations() -> bool:
+	var queued: bool = false
 	while _retaliate_cursor < _events.size():
 		var event: BattleEvent = _events[_retaliate_cursor] as BattleEvent
 		_retaliate_cursor += 1
@@ -152,6 +154,8 @@ func _queue_retaliations() -> void:
 		if attacker_cell.x < 0:
 			continue
 		director.push(RetaliateAction.new(defender, attacker_cell, grid, units, _events))
+		queued = true
+	return queued
 
 
 func _unit_of(unit_id: int) -> UnitState:
@@ -192,6 +196,11 @@ func advance() -> int:
 		if not director.is_idle():
 			var state: int = director.run_until_blocked()
 			if state == BattleDirector.RunState.WAITING_INPUT:
+				# 本步开火事件可能刚产生（尚未被表现层 drain）：先入账反击，
+				# 再停在等待输入 —— 否则玩家回合里被攻击触发的【以牙还牙】
+				# 要拖到下一次操作、且 drain 会把事件清掉导致永不触发。
+				if _queue_retaliations():
+					continue
 				return State.WAITING_INPUT
 			continue
 

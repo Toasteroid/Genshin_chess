@@ -7,15 +7,33 @@ extends RefCounted
 const SCOPE: String = "靶场"
 
 
+## 槽位 → 武器（唯一解析：main 主武器 / secondary 副武器 / melee 主或副里的近战武器）。
+static func weapon_of_slot(scenario: BattleScenario, actor: UnitState, slot: String) -> WeaponState:
+	if scenario == null or actor == null:
+		return null
+	match slot:
+		"secondary":
+			return scenario.side_weapon_of(actor.unit_id)
+		"melee":
+			for weapon: WeaponState in [
+					scenario.main_weapon_of(actor.unit_id), scenario.side_weapon_of(actor.unit_id)]:
+				if weapon != null and weapon.definition != null and weapon.definition.is_melee():
+					return weapon
+			return null
+	return scenario.main_weapon_of(actor.unit_id)
+
+
 ## 返回 {ok: bool, action: TargetShotAction, hud: String, reason: String, detail: String}
 ## ok=false 时 reason/detail 供 Reject.warn 使用；hud 是玩家可见文案（可为空）。
+## slot_override：显式槽位（"main" / "secondary" / "melee"）；空则按 secondary 推导（旧调用不变）。
 static func plan(
 	session: BattleSession,
 	scenario: BattleScenario,
 	selection: SelectionState,
 	cell: Vector2i,
 	events: Array,
-	secondary: bool = false
+	secondary: bool = false,
+	slot_override: String = ""
 ) -> Dictionary:
 	if session == null or scenario == null or scenario.targets == null:
 		return {"ok": false, "action": null, "hud": "", "reason": "没有靶场配置", "detail": ""}
@@ -26,14 +44,18 @@ static func plan(
 	if not scenario.targets.has(cell):
 		return {"ok": false, "action": null, "hud": "这一格没有靶子", "reason": "这一格没有靶子", "detail": str(cell)}
 	# UI 只选择槽位；AP/弹药/LoS 全部由 TargetShotAction.validate() 统一判定。
-	var slot: String = "main"
+	var slot: String = slot_override if not slot_override.is_empty() else ("secondary" if secondary else "main")
+	if slot != "main" and slot != "secondary" and slot != "melee":
+		return {"ok": false, "action": null, "hud": "未知武器槽位", "reason": "bad_slot", "detail": slot}
 	var cost: ApEconomy.Cost = ApEconomy.all_remaining()
-	if secondary:
+	if slot == "secondary":
 		if scenario.side_weapon_of(actor.unit_id) == null:
 			return {"ok": false, "action": null, "hud": "这把枪没有副武器", "reason": "没有副武器", "detail": "u%d" % actor.unit_id}
-		slot = "secondary"
 		cost = ApEconomy.fixed_cost(1, false)
-	var weapon: WeaponState = scenario.side_weapon_of(actor.unit_id) if secondary else scenario.main_weapon_of(actor.unit_id)
+	var weapon: WeaponState = weapon_of_slot(scenario, actor, slot)
+	if weapon == null:
+		var hud_missing: String = "没有近战武器" if slot == "melee" else "没有可用武器"
+		return {"ok": false, "action": null, "hud": hud_missing, "reason": "no_weapon", "detail": "slot=%s" % slot}
 	var attacker_cell: Vector2i = scenario.grid.get_cell_of(actor.unit_id) if scenario.grid != null else Vector2i(-1, -1)
 	var cell_kind_of: Callable = Callable(scenario.grid, "cell_kind_at") if scenario.grid != null else Callable()
 	var shot: TargetShotAction = TargetShotAction.new(
@@ -56,7 +78,7 @@ func execute(ctx: Dictionary, cell: Vector2i) -> void:
 	var scenario: BattleScenario = ctx.get("scenario") as BattleScenario
 	var selection: SelectionState = ctx.get("selection") as SelectionState
 	var plan_result: Dictionary = plan(session, scenario, selection, cell,
-		ctx.get("events", []) as Array, bool(ctx.get("secondary", false)))
+		ctx.get("events", []) as Array, bool(ctx.get("secondary", false)), str(ctx.get("slot_override", "")))
 	await execute_plan(ctx, cell, plan_result)
 
 

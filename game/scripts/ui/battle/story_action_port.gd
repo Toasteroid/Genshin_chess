@@ -260,6 +260,23 @@ func remove_enemies() -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## 剧本驱动的一次性射击（训练假人）：只发信号，实际由场景按统一开火链（AttackAction）执行。
+signal scripted_shots_requested(shots: Array, flag: String)
+
+
+func scripted_shots(shots: Array, flag: String = "") -> Dictionary:
+	if shots.is_empty():
+		return {"ok": false, "reason": "scripted_shot 缺少 shots"}
+	for raw: Variant in shots:
+		if not (raw is Dictionary):
+			return {"ok": false, "reason": "scripted_shot 的 shots 条目不是对象"}
+		var shot: Dictionary = raw as Dictionary
+		if int(shot.get("unit", -1)) < 0 or int(shot.get("target", -1)) < 0:
+			return {"ok": false, "reason": "scripted_shot 条目缺少 unit/target"}
+	scripted_shots_requested.emit(shots, flag)
+	return {"ok": true, "reason": ""}
+
+
 ## 切场景：只发信号，由场景执行（端口不碰 SceneTree）
 func request_scene(path: String) -> Dictionary:
 	if path.is_empty():

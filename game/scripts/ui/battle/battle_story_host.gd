@@ -181,6 +181,9 @@ func _build_handlers() -> void:
 		"remove_targets": _act_remove_targets,
 		"scene_change": _act_scene_change,
 		"bgm": _act_bgm,
+		"title_card": _act_title_card,
+		"title_card_hide": _act_title_card_hide,
+		"scripted_shot": _act_scripted_shot,
 	}
 
 
@@ -221,6 +224,31 @@ func _act_objective_clear(_action: Dictionary) -> void:
 
 func _act_background(action: Dictionary) -> void:
 	view.show_background(str(action.get("image", "")))
+
+
+## 开场红框：纯表现（文本来自剧本数据；停留时长由剧本 wait time 控制）。
+func _act_title_card(action: Dictionary) -> void:
+	var text: String = str(action.get("text", ""))
+	if text.is_empty():
+		_fail_action("title_card", "缺少 text")
+		return
+	view.show_title_card(text)
+
+
+func _act_title_card_hide(_action: Dictionary) -> void:
+	view.hide_title_card()
+
+
+## 剧本驱动的一次性射击（训练假人）：交给场景用统一开火链执行。
+func _act_scripted_shot(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("scripted_shot", "没有执行端口")
+		return
+	var shots: Array = action.get("shots", []) as Array
+	var flag: String = str(action.get("flag", ""))
+	var result: Dictionary = port.scripted_shots(shots, flag)
+	if not bool(result.get("ok", false)):
+		_fail_action("scripted_shot", str(result.get("reason", "")))
 
 
 func _act_chapter_restart(_action: Dictionary) -> void:

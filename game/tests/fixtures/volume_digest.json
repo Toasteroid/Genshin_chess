@@ -219,17 +219,66 @@
         "story": {
           "chapters": [
             {
-              "id": "t9_placeholder",
+              "id": "vol3_1_prelude",
               "skip_derived": 0,
-              "skip_dropped": 1,
-              "skip_replayed": 0,
-              "steps": 1
+              "skip_dropped": 67,
+              "skip_replayed": 1,
+              "steps": 69
+            },
+            {
+              "id": "vol3_2_anisya",
+              "skip_derived": 0,
+              "skip_dropped": 40,
+              "skip_replayed": 1,
+              "steps": 44
+            },
+            {
+              "id": "vol3_3_alyosha",
+              "skip_derived": 0,
+              "skip_dropped": 32,
+              "skip_replayed": 1,
+              "steps": 38
+            },
+            {
+              "id": "vol3_4_maxim",
+              "skip_derived": 0,
+              "skip_dropped": 27,
+              "skip_replayed": 1,
+              "steps": 30
+            },
+            {
+              "id": "vol3_5_prasatige",
+              "skip_derived": 0,
+              "skip_dropped": 31,
+              "skip_replayed": 1,
+              "steps": 35
+            },
+            {
+              "id": "vol3_6_prebattle",
+              "skip_derived": 0,
+              "skip_dropped": 7,
+              "skip_replayed": 3,
+              "steps": 10
+            },
+            {
+              "id": "vol3_7_battle",
+              "skip_derived": 3,
+              "skip_dropped": 3,
+              "skip_replayed": 1,
+              "steps": 7
+            },
+            {
+              "id": "vol3_8_epilogue",
+              "skip_derived": 0,
+              "skip_dropped": 13,
+              "skip_replayed": 2,
+              "steps": 15
             }
           ],
-          "digest": "08da97021eee035d8bed7c5b59a1a44159bc235d92f6d916433198125ab745b2",
-          "log_size": 5,
+          "digest": "b28d07205f6b5cef5e305d030a6693e036a61cf68a5b14eb4f3a4194aa2c4d2f",
+          "log_size": 265,
           "stuck": false,
-          "ticks": 1
+          "ticks": 72
         }
       }
     }

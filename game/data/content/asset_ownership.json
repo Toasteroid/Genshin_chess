@@ -12,14 +12,14 @@
     "res://assets/ui/avatar/",
     "res://assets/ui/pawns/",
     "res://assets/audio/fight_*",
-    "res://assets/audio/village.ogg"
+    "res://assets/audio/village.ogg",
+    "res://assets/ui/story/Vodyanitsa_novel.png"
   ],
   "volumes": {
     "vol1": [
       "res://assets/ui/story/Fairy_Village_1.png"
     ],
     "vol2": [
-      "res://assets/ui/story/Vodyanitsa_novel.png",
       "res://assets/ui/story/Alyosha_1.png",
       "res://assets/ui/story/Alyosha_2.png",
       "res://assets/ui/story/Alyosha_3.png",

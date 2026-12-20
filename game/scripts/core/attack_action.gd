@@ -21,6 +21,8 @@ var balance: CombatBalance
 var rng: DeterministicRng
 var cost: ApEconomy.Cost
 var allow_combo: bool
+## 目标 profile 覆盖（通用策略扩展点；训练假人脚本射击用 guaranteed_hit+damage+shots，空 = 普通单位）
+var target_profile_override: Dictionary = {}
 var events: Array
 ## 造成伤害后的回调（编排层用它在结算后广播士气损失），可为空
 var on_damage: Callable
@@ -49,7 +51,8 @@ func _init(
 	p_rng: DeterministicRng,
 	p_events: Array,
 	p_cost: ApEconomy.Cost = null,
-	p_allow_combo: bool = true
+	p_allow_combo: bool = true,
+	p_target_profile_override: Dictionary = {}
 ) -> void:
 	attacker = p_attacker
 	defender = p_defender
@@ -63,6 +66,7 @@ func _init(
 	events = p_events
 	cost = p_cost if p_cost != null else ApEconomy.all_remaining()
 	allow_combo = p_allow_combo
+	target_profile_override = p_target_profile_override
 
 
 func step() -> InterruptContext:
@@ -76,7 +80,7 @@ func step() -> InterruptContext:
 		result = CombatFireServiceClass.resolve_unit(
 			attacker, defender, weapon,
 			attacker_cell, defender_cell, defender_is_exposed,
-			cell_kind_of, balance, rng, allow_combo
+			cell_kind_of, balance, rng, allow_combo, target_profile_override
 		)
 
 		if not result.rejected_reason.is_empty():

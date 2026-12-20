@@ -152,10 +152,11 @@ static func resolve_volley(
 	cell_kind_of: Callable,
 	balance: CombatBalance,
 	rng: DeterministicRng,
-	allow_combo: bool
+	allow_combo: bool,
+	target_profile_override: Dictionary = {}
 ) -> VolleyResult:
 	return _resolve_target(
-		attacker, CombatTargetClass.for_unit(defender), weapon,
+		attacker, CombatTargetClass.for_unit(defender, target_profile_override), weapon,
 		attacker_cell, defender_cell, defender_is_exposed, cell_kind_of, balance, rng, allow_combo)
 
 

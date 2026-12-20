@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rleEncode } from './mapgen.mjs';
+import { buildTraingroundScript } from './trainground_script.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const gameDir = path.join(here, '..', '..');
@@ -254,9 +255,9 @@ out.clear = { type: 'annihilation', gate: 'story_end' };
 out.player_units_source = 'party';
 out.required_units = ['maxim', 'alyosha', 'anisya', 'prasatige', 'vesna'];
 out.auto_units = ['maxim', 'alyosha', 'anisya'];
-out.script = { version: 1, retry: 'chapter', idle_units: dummyIds, chapters: [
-  { id: 't9_placeholder', title: '第一次军事演习·上', steps: [{ op: 'narrate', text: '（T10 剧本占位：上篇全部章节由 T10 填入）', advance: 'click' }] },
-] };
+out.script = buildTraingroundScript();
+out.script.idle_units = dummyIds;
+out._comment = 'vol3 私有地图/关卡：由 fairy_village_01 派生（vol1 一字不动）。左下角为尖桩栅栏训练场（右侧入口）与农田；靶标/假人/三波敌军（全员军事演习）；上篇完整剧本章节见 script（T10）。';
 delete out.regions;
 out.regions = [];
 out.options = out.options || {};

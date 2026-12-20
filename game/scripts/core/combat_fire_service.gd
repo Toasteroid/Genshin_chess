@@ -22,11 +22,12 @@ static func resolve_unit(
 	cell_kind_of: Callable,
 	balance: CombatBalance,
 	rng: DeterministicRng,
-	allow_combo: bool = true
+	allow_combo: bool = true,
+	target_profile_override: Dictionary = {}
 ) -> AttackResolver.VolleyResult:
 	var result: AttackResolver.VolleyResult = AttackResolver.resolve_volley(
 		attacker, defender, weapon, attacker_cell, defender_cell,
-		defender_is_exposed, cell_kind_of, balance, rng, allow_combo)
+		defender_is_exposed, cell_kind_of, balance, rng, allow_combo, target_profile_override)
 	# 「下 1 次攻击总闪避率 +N」：这一次攻击已按加成结算 → 消耗（无论命中/被闪避）
 	if result != null and result.rejected_reason.is_empty() and defender != null \
 			and defender.evasion_next_attack_bonus() > 0.0:

@@ -36,7 +36,7 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 
 ## 第一次左键：只瞄准靶心（显示准星和瞄准线），不扣 AP、不销毁靶子。
 ## 第二次点同一个靶子：才真正开火。
-func interact_target(cell: Vector2i, secondary: bool = false) -> void:
+func interact_target(cell: Vector2i, secondary: bool = false, slot_override: String = "") -> void:
 	var actor: UnitState = session.current_unit()
 	if actor == null or actor.side != UnitState.Side.PLAYER 			or selection.selected_unit_id != actor.unit_id:
 		Reject.warn("靶场", "没有选中我方单位", str(cell))
@@ -44,14 +44,14 @@ func interact_target(cell: Vector2i, secondary: bool = false) -> void:
 		return
 	if aimed_target_cell == cell:
 		clear_target_aim()
-		try_target_shot(cell, secondary)
+		try_target_shot(cell, secondary, slot_override)
 		return
 	aimed_target_cell = cell
 	host._sync_view()
 	# 预览也必须走与 3v3 相同的探身模型：先 plan 拿 preview，
 	# 从判定位置画瞄准线，并在共用 BoardPresenter 上挂探身箭头。
 	var plan_result: Dictionary = TargetShotIntent.plan(
-		session, scenario, selection, cell, [], secondary)
+		session, scenario, selection, cell, [], secondary, slot_override)
 	var preview: AttackResolver.VolleyPreview = plan_result.get("preview") as AttackResolver.VolleyPreview
 	var actual_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var origin: Vector2i = actual_cell
@@ -161,20 +161,11 @@ static func slot_label(slot: String) -> String:
 	return "主武器"
 
 
-## 该槽位对应的武器（近战槽位取主/副里的那把近战）。
+## 该槽位对应的武器（委托 TargetShotIntent 的唯一槽位→武器解析，避免两处各写一份）。
 func weapon_of_slot(actor: UnitState, slot: String) -> WeaponState:
 	if actor == null or scenario == null:
 		return null
-	match slot:
-		"secondary":
-			return scenario.side_weapon_of(actor.unit_id)
-		"melee":
-			for weapon: WeaponState in [
-					scenario.main_weapon_of(actor.unit_id), scenario.side_weapon_of(actor.unit_id)]:
-				if weapon != null and weapon.definition != null and weapon.definition.is_melee():
-					return weapon
-			return null
-	return scenario.main_weapon_of(actor.unit_id)
+	return TargetShotIntent.weapon_of_slot(scenario, actor, slot)
 
 
 func is_armed() -> bool:
@@ -294,7 +285,7 @@ func present_target_shot(cell: Vector2i, secondary: bool = false,
 	board.set_aim_line(BoardInteraction.OUT_OF_BOUNDS, BoardInteraction.OUT_OF_BOUNDS)
 
 
-func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
+func try_target_shot(cell: Vector2i, secondary: bool = false, slot_override: String = "") -> void:
 	# 靶场开火同样是「一条演出 + 一次提交」：门禁与 3v3 开火共用同一份状态，
 	# 否则演出期间再点敌人/靶子会再造一条弹道（用户 2026-12-07 报「先后两枚子弹」）。
 	if not host.begin_fire_presentation("靶场射击"):
@@ -304,7 +295,7 @@ func try_target_shot(cell: Vector2i, secondary: bool = false) -> void:
 	# **先合法校验，再播动画**：被全掩体/超程/无弹药/无 LoS 挡住时
 	# 不能先准星、后子弹、最后才告诉我打不出去。
 	var plan_result: Dictionary = TargetShotIntent.plan(
-		session, scenario, selection, cell, events, secondary)
+		session, scenario, selection, cell, events, secondary, slot_override)
 	if not bool(plan_result.get("ok", false)):
 		var reason: String = str(plan_result.get("hud", ""))
 		if reason.is_empty():

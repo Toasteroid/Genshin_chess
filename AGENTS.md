@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **225 套件 / 9,045 断言 ≈ 106s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **227 套件 / 9,122 断言 ≈ 103s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -863,6 +863,10 @@ tools/run_all_tests.ps1                    # 全量
 | 被动反应（借机攻击） | 无 | **`InterruptContext.Point.MOVE_TILE_PRE` + `data/reactions/opportunist.json`（passive=true）+ `OpportunistModule`**；`BattleScenario.make_session` 按 passive 自动登记 | `test_maxim_skills` + ARCH_GUARD 检查 10（反应 module 有构造器、被动反应有单位声明，先红后绿） |
 | 初始 Hediff（军事演习等） | 无（原 Hediff 只能技能/装备临时挂） | **关卡/波次单位条目 `start_hediffs` → `BattleScenario._apply_start_hediffs_for`（make_session 初始 / spawn_unit 波次）**；被动 `effect:start_hediff`（幽灵）只读 `data/hediffs/<id>.json` | ARCH_GUARD 检查 11（start_hediffs / start_hediff 引用必须存在，先红后绿）+ `test_t8_enemies` |
 | 训练假人 / 脚本待机单位（scripted_idle） | 无（原仅用于行动轴/巡逻） | **关卡 `script.idle_units` → `BattleScenario._apply_units` 标 `UnitState.set_scripted_idle(true)`**；`TurnManager` 与 `BattleSession.clear_context()`（enemies_alive）统一读该标记；敌情简报（T12）必须同源排除 | `test_vol3_map_level`（清场/行动轴，57 项）+ T12 简报守卫 |
+| 开场红框/标题卡 | 无 | **剧本动作 `title_card` / `title_card_hide` → `BattleStoryHost` → `StoryView.show_title_card/hide_title_card`**（停留 5 秒由剧本 `wait time` 驱动，文本只来自剧本） | `test_story_action_registry` + `test_story_skip_planner` + `test_vol3_script` + `test_vol3_training_mechanics` |
+| 训练假人脚本射击 / 目标 profile 覆盖 | 无（不另造命中链） | **剧本动作 `scripted_shot` → BattleStoryHost → StoryActionPort 信号 → BattleScene 用 `AttackAction`（0 AP）执行；`AttackAction/CombatFireService/AttackResolver/CombatTarget` 统一加可选 `target_profile_override`**（guaranteed_hit+damage+shots=1 走 AttackResolver 既有策略分支 + apply_damage 护盾优先） | `test_story_action_registry` + `test_story_skip_planner` + `test_vol3_training_mechanics`（统一开火链/反击/flag）+ `test_vol3_script` |
+| 回合内反击入栈时机（以牙还牙） | 无 | **`BattleSession.advance()` 在 director 返回 WAITING_INPUT 时再调 `_queue_retaliations()`；有新入栈则继续跑完再停等输入**（攻击事件在被表现层 drain 前先触发反击） | `test_vol3_training_mechanics`（假人射击触发反击）+ `test_remaining_skills` |
+| 近战开火靶标槽位 | 无（T6 只保留 TargetShotAction 槽位，UI plan 仍只有 bool secondary） | **`TargetShotIntent.weapon_of_slot` 唯一切槽 → `TargetShotIntent.plan(..., slot_override)` → `BattleTargetIntents.interact_target/try_target_shot` → `TargetShotAction.slot="melee"` → TARGET_DESTROYED.tag=melee** | `test_vol3_training_mechanics` + `test_target_shot_los` + `test_fire_entry_guard` |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

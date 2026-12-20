@@ -620,6 +620,7 @@ func _ready() -> void:
 		story_host.adapter.region_query = Callable(self, "any_unit_on_cells")
 		story_host.on_chapter_abort = Callable(self, "abort_cinematic")
 		story_host.port.wave_force_clear_requested.connect(_on_story_wave_force_clear)
+		story_host.port.scripted_shots_requested.connect(_on_story_scripted_shots)
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	# 读档是从暂停菜单跳过来的（ESC -> 读取存档）：树还停着的话，推进链整条冻住，
@@ -752,6 +753,54 @@ func _on_story_bgm(path: String, random_paths: Array) -> void:
 		push_warning("BattleScene: bgm 播放失败（%s）" % str(result.get("reason", "")))
 		if hud != null:
 			hud.set_hud("音乐播放失败：%s" % str(result.get("reason", "")))
+
+
+## 剧本驱动的一次性射击（训练假人 2×2 阵位）：每个射击用统一开火链 AttackAction，
+## 目标 profile 覆盖为 guaranteed_hit + damage + shots=1（仍是 CombatFireService → AttackResolver → apply_damage）；
+## 行动是 0 AP 免费行动，不占假人回合；全部打完（含反击结算）后写 flag 让剧本继续。
+func _on_story_scripted_shots(shots: Array, flag: String) -> void:
+	_run_story_scripted_shots(shots, flag)
+
+
+func _run_story_scripted_shots(shots: Array, flag: String) -> void:
+	if scenario == null or session == null or grid == null or balance == null:
+		push_error("BattleScene: scripted_shot 战斗未装配")
+		Reject.warn("剧本", "scripted_shot 战斗未装配", "")
+		return
+	for raw: Variant in shots:
+		var shot: Dictionary = raw as Dictionary
+		var attacker: UnitState = scenario.unit_by_id(int(shot.get("unit", -1)))
+		var defender: UnitState = scenario.unit_by_id(int(shot.get("target", -1)))
+		if attacker == null or defender == null:
+			push_error("BattleScene: scripted_shot 单位不存在：%s" % str(shot))
+			Reject.warn("剧本", "scripted_shot 单位不存在", str(shot))
+			_set_hud("训练射击失败：单位不存在")
+			return
+		var weapon: WeaponState = scenario.main_weapon_of(attacker.unit_id)
+		if weapon == null:
+			push_error("BattleScene: scripted_shot 射击者没有主武器：u%d" % attacker.unit_id)
+			Reject.warn("剧本", "scripted_shot 射击者没有主武器", "u%d" % attacker.unit_id)
+			_set_hud("训练射击失败：没有武器")
+			return
+		var profile: Dictionary = {
+			"kind": "unit", "guaranteed_hit": true,
+			"damage": float(shot.get("damage", 1.0)), "shots": 1,
+		}
+		var action: AttackAction = AttackAction.new(
+			attacker, defender, weapon,
+			grid.get_cell_of(attacker.unit_id), grid.get_cell_of(defender.unit_id), true,
+			Callable(grid, "cell_kind_at"), balance, session.rng, session.event_sink(),
+			ApEconomy.free_action(), false, profile)
+		if not session.submit(action):
+			push_error("BattleScene: scripted_shot 提交失败（u%d → u%d）" % [attacker.unit_id, defender.unit_id])
+			Reject.warn("剧本", "scripted_shot 提交失败", "u%d" % attacker.unit_id)
+			_set_hud("训练射击失败：无法提交行动")
+			return
+		# 推进：AttackAction 结算后，BattleSession 会在停在等待输入前先把
+		# 以牙还牙反击入栈并跑完，所以一次推进即完成「射击 + 反击」。
+		await _advance_until_player_turn()
+	if story_host != null and story_host.adapter != null and not flag.is_empty():
+		story_host.adapter.set_flag(flag)
 
 
 ## 通用带领：Vody 走一段，等玩家跟上，再走一段（不瞬移）。

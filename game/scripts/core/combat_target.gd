@@ -13,10 +13,12 @@ var profile: Dictionary = {}
 var max_hp: int = 0
 
 
-static func for_unit(p_unit: UnitState) -> CombatTarget:
+static func for_unit(p_unit: UnitState, p_profile_override: Dictionary = {}) -> CombatTarget:
 	var target: CombatTarget = CombatTarget.new()
 	target.unit = p_unit
 	target.profile = {"kind": "unit", "guaranteed_hit": false, "can_peek": true}
+	for key: Variant in p_profile_override.keys():
+		target.profile[key] = p_profile_override[key]
 	return target
 
 

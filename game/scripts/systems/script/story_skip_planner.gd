@@ -47,6 +47,9 @@ const _POLICY: Dictionary = {
 	"chapter_restart": Policy.DROP,
 	"wait": Policy.DROP,                # 纯等待步骤：不会补跑；它等的东西由 _derive_from_wait 推导
 	"wave_force_clear": Policy.DROP,    # 自己不会出现在剧本章节里
+	"title_card": Policy.DROP,          # 开场红框：纯表现（跳过时丢弃）
+	"title_card_hide": Policy.DROP,
+	"scripted_shot": Policy.DROP,       # 训练假人脚本射击：纯训练演示，不补跑
 }
 
 

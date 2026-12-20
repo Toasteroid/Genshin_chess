@@ -3268,5 +3268,43 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **未验证项**：上篇全部剧本/10 条要求真实判定/3 首 BGM/背景/开场红框 → T10；2×2 射击假人的脚本驱动一次性必中射击（走统一伤害链）需在 T10 以公用动作/剧本 op 实现并在真实剧本触发（T9 只保证假人数据/站位/编号/HP 与不计胜负）；技能特效与飘字 → T11；高难度红卡/选人警告/敌情简报（同源排除假人）/开场弹窗 → T12；BGM/背景导入与资产归属声明 → T13；真实点击/存档/手测清单 → T14。已知：PartySelect 的 vol1 硬编码文案（「妖精村 出击准备」/「两人均已锁定」/「队伍 2 人」）对 vol3 5 人队伍不正确，留 T12 与高难度 UI 一起数据化；vol3 digest 由 digest 删除 script 后假人全部活跃，seed 20261206 自动对局到 200 回合上限（over=true、steps=1102；seed2/3 rounds 14/17），T14 将随真实内容重签并复查。
 
+---
+
+## 一一七、2026-12-19 vol3 内容 T10：上篇全部章节剧本 + 训练机制闭环
+
+**范围**：按《第一次军事演习剧本（上）》生成上篇 8 章剧本（对话/旁白/10 条要求/战斗/战后/3 BGM/背景/开场红框）；实现 2×2 射击假人的脚本一次性必中射击（走统一开火链）与近战开火靶标槽位；修复实测暴露的会话级以牙还牙入栈时机缺陷。
+
+**剧本数据（生成器）：**
+- 新增 `tools/mapgen/trainground_script.mjs`：读取 `doc/关卡说明/第一次军事演习-上/第一次军事演习剧本（上）.md` 逐行转成 script JSON（运行时唯一数据仍写回 `data/maps/fairy_village_trainground.json`，不新增运行时数据面；`make_fairy_trainground.mjs` 调用它）。
+- 8 章：`vol3_1_prelude`（演习前）、`vol3_2_anisya`（安妮西娅训练）、`vol3_3_alyosha`（阿廖莎训练）、`vol3_4_maxim`（马克西姆训练）、`vol3_5_prasatige`（帕拉萨提训练）、`vol3_6_prebattle`（开战前）、`vol3_7_battle`（演习战斗）、`vol3_8_epilogue`（演习后）；147 say + 33 narrate + 11 objective_set（10 条要求 + 战斗目标），共 265 条 digest 日志。
+- 说话人统一为头像表全名（马克西姆·科兹耶夫十世 / 安妮西娅·戈布诺夫五世 / 帕拉萨提·诺维亚六世），`众人`、`薇斯纳&安妮西娅` 保持无头像；要求原文逐字作 objective_set 文案。
+- 开场：`bgm jovian_cycle.ogg` → `set_background Vodyanitsa_novel.png` → `title_card`（「欢迎来到至冬，雪原，以及——雪原上的人们。」）→ `wait time 5s` → `title_card_hide` → `set_background settle_1.jpg` → 演习前对话 → `settle_2.jpg` 列队演讲 → `set_background ""` 露出训练场地图。
+- BGM 唯一模型（§15.5）：每章开头声明 bgm；`jovian_cycle.ogg`（演习前/四训练段）、`close_the_gates.ogg`（开战前 line245 处切歌；战斗章声明同曲不重播）、`ceta.ogg`（战后）。不再引用 .m4a。
+- 10 条要求严格按 T6 映射（unit/other 为关卡 unit_id 数字，不是配置名）：Anisya melee TARGET_DESTROYED(3,tag=melee,1)；slam(3,tag=anisya_slam,1)；whirlwind(3,tag=anisya_whirlwind,8)；Alyosha aim SKILL(2,alyosha_aim)+TARGET_DESTROYED(2,1)；terrain DAMAGE(2,terrain_push,3)；high_ground SKILL(2,alyosha_high_ground)+ACTION(2,other=9,attack,1)；crowbar ACTION(1,other=19,tag=maxim_crowbar,1)；middle_finger ACTION(1,other=5,tag=maxim_middle_finger,1)；bloodline EVACUATED(other=4,text=assist_retreat,5)；retaliate DAMAGE(4,text=retaliate,4)。
+- 要求10（以牙还牙）由剧本驱动：`input_lock on` → `scripted_shot{flag:"vol3_retaliate_done", shots:[{unit:10..13,target:4,damage:1}]}` → `wait flag` → `input_lock off` → `wait event_count(DAMAGE,4,retaliate,4)`。
+- 开战前：`battle_start` 在章末；战斗章 `wait wave_cleared 1/2/3`；战后 `settle_2.jpg` + `ceta.ogg` + 全部台词 + narrate「——完——」+ `level_clear` + `chapter_done`。
+
+**公用机制（不新增平行面）：**
+- 开场红框：`StoryActions` 增 `title_card/title_card_hide`（SCENE_HANDLED）；`BattleStoryHost` handlers → `StoryView.show_title_card/hide_title_card`；`StoryView` 新增暗红描边覆盖层（全屏遮罩 + 居中 RedFrame + 文本），active 期间 busy 拦截输入且 `advance()` 空操作，`hide_all` 收掉；停留 5 秒由剧本 `wait time` 驱动；`StorySkipPlanner` 分类 DROP。
+- 训练假人脚本射击：`StoryActions` 增 `scripted_shot`；`BattleStoryHost._act_scripted_shot` → `StoryActionPort.scripted_shots_requested(shots, flag)`（校验空/条目/unit+target）→ `BattleScene._run_story_scripted_shots` 对每发构造 `AttackAction`（`ApEconomy.free_action()`, `allow_combo=false`），目标 profile 覆盖 `{kind:"unit", guaranteed_hit:true, damage:1, shots:1}`；全部完成后才 `story_host.adapter.set_flag(flag)`；失败 push_error+Reject+HUD。统一开火链扩展：`CombatTarget.for_unit(unit, profile_override={})`、`AttackResolver.resolve_volley(..., target_profile_override={})`、`CombatFireService.resolve_unit(..., target_profile_override={})`、`AttackAction(..., p_target_profile_override={})`；走既有 guaranteed_hit strategy 分支（仍经 AttackResolver 的射程/LoS/弹药链与 apply_damage 护盾/HP 结算，AttackAction 发 ACTION attack/DAMAGE/SHOT_RESOLVED，触发以牙还牙）；没有第二条命中/伤害链。
+- 以牙还牙入栈时机修复（实测暴露）：旧 `BattleSession.advance()` 在 director 返回 WAITING_INPUT 时直接 return；玩家回合内 AttackAction 产生的攻击事件尚未被表现层 drain，下一次 advance 前战斗事件已被 drain 清空 → `_queue_retaliations()` 看不到，训练假人射击测试出现 0 条 retaliate 事件、4 个假人未倒下。修复：`_queue_retaliations() -> bool`（是否入栈）；advance 在 WAITING_INPUT 分支再扫一次，有新入栈则 continue 先跑完反击再停等输入。修复后 4 发假人各触发 4 条反击、4 个假人全部倒下；既有 test_remaining_skills 28 仍绿。
+- 近战开火靶标槽位修复（T6 只保留 TargetShotAction 槽位，UI plan 仍只有 bool secondary）：`TargetShotIntent.weapon_of_slot(scenario, actor, slot)` 唯一切槽（main/secondary/melee 主副里的近战）；`TargetShotIntent.plan(..., secondary, slot_override="")`；`BattleTargetIntents.weapon_of_slot` 委托唯一解析；`interact_target/try_target_shot` 增 `slot_override` 并透传；`BattleIntents` INTERACT 靶子按 `armed_slot` 传入（有瞄准用 armed，否则 main/secondary）；`TargetShotAction.slot="melee"` → TARGET_DESTROYED.tag=melee。
+- 资产归属（V10）：`Vodyanitsa_novel.png` 由 vol2 私有改为 shared（vol2/vol3 共用；指纹不变）。
+
+**先红后绿/守卫：**
+- 先写 `test_vol3_script.gd`（48 项）：在 T9 占位章（1 章）上红（章节/要求/BGM/背景/开场/新动作词表/StoryDigest 全红）；生成剧本+新增动作后 48/48 绿。
+- 先写 `test_vol3_training_mechanics.gd`（29 项）：覆盖开场红框（可见/文本/红色描边/busy/点击不推进/hide_all）、假人 2×2 射击（0 AP 提交、护盾 15→11、HP 不变、4 条 ACTION attack、≥4 条 retaliate 覆盖 4 假人、SHOT_RESOLVED=4、假人全倒）、近战槽位（weapon_of_slot、plan melee、validate、TARGET_DESTROYED tag=melee、T1 打碎）、port 校验/信号、skip 分类。以牙还牙修复前本套件实测红（0 条 retaliate/假人未倒）；修复后 29/29 绿。
+- 相关套件全绿：test_story_action_registry 8 / test_story_skip_planner 34 / test_story_skip_midcombat 32 / test_story_skip_dialogue 8 / test_story_skip_orders 50 / test_story_content 22 / test_story_digest 12 / test_story_ending 31 / test_story_tutorial_flow 38 / test_ui_battle_scene_flow 117 / test_target_shot_los 17 / test_target_shot 17 / test_target_shot_projectile 4 / test_fire_entry_guard 13 / test_remaining_skills 28 / test_battle_result 28 / test_level_clear_rule 45 / test_volume_audit 25 / test_volume_scope 32 / test_content_pipeline 19。
+
+**影响面：**
+- 写：`tools/mapgen/trainground_script.mjs`(新) / `tools/mapgen/make_fairy_trainground.mjs` / `data/maps/fairy_village_trainground.json`(script) / `data/content/asset_ownership.json`(Vodyanitsa_novel→shared) / `systems/script/story_actions.gd` / `systems/script/story_skip_planner.gd` / `ui/battle/battle_story_host.gd` / `ui/battle/story_action_port.gd` / `ui/battle/story_view.gd` / `ui/battle/battle_scene.gd` / `core/battle_session.gd`(retaliation before WAITING_INPUT) / `core/attack_action.gd` / `core/combat_fire_service.gd` / `core/attack_resolver.gd` / `core/combat_target.gd` / `ui/battle/target_shot_intent.gd` / `ui/battle/battle_target_intents.gd` / `ui/battle/battle_intents.gd` / 新测试 2 / fixtures。
+- 读：StoryRunner/StoryDigest/StorySkipPlanner、BattleStoryHost/StoryActionPort/StoryView、BattleScene 故事启动与推进、AttackAction 所有调用方、TargetShotIntent/BattleTargetIntents/BattleIntents、VolumeAudit V10。
+- 新增依赖边：ui/battle/battle_scene → ui/battle/story_action_port（信号，既有方向）；ui/battle/battle_story_host → ui/battle/story_view（既有）；ui/battle/battle_target_intents → ui/battle/target_shot_intent（既有）；core/attack_action → core/combat_fire_service → core/attack_resolver → core/combat_target（既有方向）；无反向边/环。
+
+**影响层**：L2 共享逻辑/UI + vol3 私有内容。**影响卷**：vol1/vol2 逻辑与基线不变（指纹 compare vol1/vol2/shared 一致；digest 仅 vol3 story 段变化，vol3 战斗对局与 vol1/vol2 全同；flow 71/71、save 20/20、bigmap 11/11）；vol3 指纹重签、digest 仅 story 段更新。
+
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（272s）**：章节隔离审计 OK、指纹 OK（仅 vol3 变）、digest 27/27、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **227 套件 / 9,122 断言 / 0 失败 / WALL 102.5s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+
+**未验证项**：真实音画资产（jovian_cycle/close_the_gates/ceta ogg、settle_1/2.jpg 尚未导入，脚本路径已固定；运行到相应 BGM/背景时 BgmPlayer/StoryView 会报缺资源，T13 导入后由 T14 真机验收）；技能特效/序列帧/飘字 → T11；高难度红卡/选人警告/敌情简报（自动统计、假人同源排除）/升格开场弹窗视觉打磨与 PartySelect 文案数据化 → T12；真实点击全流程/存档/逐条要求手测 → T14。已知：vol3 digest 战斗对局 seed 20261206 仍到 200 回合上限（over=true；T14 重签复查）；BGM/背景/开场红框的真实画面观感未截图验证。
 
 
