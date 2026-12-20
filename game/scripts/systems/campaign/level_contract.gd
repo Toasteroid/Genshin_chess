@@ -6,6 +6,9 @@ extends RefCounted
 const VALID_SOURCES: Array[String] = ["party", "fixed"]
 const VALID_RANKS: Array[String] = ["Normal", "Elite", "Inscribed", "BOSS"]
 const VALID_TRIGGERS: Array[String] = ["flow_start", "start", "wave_cleared", "turn"]
+## 难度标记（关卡 JSON 顶层字段 difficulty；normal=普通、hard=高难度）。
+## 高难度驱动：选关红卡/发光、选人警告、敌情简报按钮（T12）；BGM 区分由高难度关卡自己的剧本 bgm 数据声明。
+const VALID_DIFFICULTIES: Array[String] = ["normal", "hard"]
 
 var id: String = ""
 var title: String = ""
@@ -22,6 +25,11 @@ var waves: Array[Dictionary] = []
 ## 关卡级单位限制（config_id -> {actions: [...], skills: {only/except/extra}}）
 ## 只描述「本关禁用什么、只给什么」；执行在 BattleScenario 装配期（公用层）。
 var restrictions: Dictionary = {}
+## 关卡难度（normal / hard；缺省 normal，旧关卡数据零改动）。
+var difficulty: String = "normal"
+## 剧本待机单位 id（script.idle_units；战斗装配 BattleScenario 读同一字段打 scripted_idle）。
+## 敌情简报必须同源排除这些单位（训练假人才不算敌军）。
+var idle_unit_ids: Array[int] = []
 var errors: Array[String] = []
 
 
@@ -52,6 +60,7 @@ func load_from_dict(data: Dictionary, source_path: String = "") -> bool:
 	waves.clear()
 	required_units.clear()
 	auto_units.clear()
+	idle_unit_ids.clear()
 	id = str(data.get("id", ""))
 	title = str(data.get("title", ""))
 	map_res = str(data.get("map", ""))
@@ -60,6 +69,11 @@ func load_from_dict(data: Dictionary, source_path: String = "") -> bool:
 		map_res = source_path
 	seed = int(data.get("seed", 0))
 	player_units_source = str(data.get("player_units_source", "fixed"))
+	difficulty = str(data.get("difficulty", "normal"))
+	var script_raw: Variant = data.get("script", {})
+	if script_raw is Dictionary:
+		for raw_id: Variant in ((script_raw as Dictionary).get("idle_units", []) as Array):
+			idle_unit_ids.append(int(raw_id))
 	var size_raw: Variant = data.get("grid_size", [])
 	if size_raw is Array and (size_raw as Array).size() == 2:
 		grid_size = Vector2i(int((size_raw as Array)[0]), int((size_raw as Array)[1]))
@@ -205,6 +219,18 @@ func is_valid() -> bool:
 	return errors.is_empty()
 
 
+func is_high_difficulty() -> bool:
+	return difficulty == "hard"
+
+
+## 只读文件难度（选关页用；走同一套契约解析/校验，不另立第二份 difficulty 口径）。
+static func is_high_difficulty_file(path: String) -> bool:
+	var contract: LevelContract = LevelContract.new()
+	if not contract.load_from_file(path):
+		return false
+	return contract.is_high_difficulty()
+
+
 func _validate() -> void:
 	if id.is_empty():
 		errors.append("缺少 id")
@@ -216,6 +242,8 @@ func _validate() -> void:
 		errors.append("地图文件不存在：%s" % map_res)
 	if not VALID_SOURCES.has(player_units_source):
 		errors.append("玩家单位来源非法：%s（应为 party / fixed）" % player_units_source)
+	if not VALID_DIFFICULTIES.has(difficulty):
+		errors.append("难度标记非法：%s（应为 normal / hard）" % difficulty)
 	var seen_ids: Dictionary = {}
 	for unit: Dictionary in units:
 		var unit_id: int = int(unit.get("unit_id", 0))

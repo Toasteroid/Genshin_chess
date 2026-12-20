@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **228 套件 / 9,218 断言 ≈ 108s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **229 套件 / 9,285 断言 ≈ 106s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -869,6 +869,7 @@ tools/run_all_tests.ps1                    # 全量
 | 近战开火靶标槽位 | 无（T6 只保留 TargetShotAction 槽位，UI plan 仍只有 bool secondary） | **`TargetShotIntent.weapon_of_slot` 唯一切槽 → `TargetShotIntent.plan(..., slot_override)` → `BattleTargetIntents.interact_target/try_target_shot` → `TargetShotAction.slot="melee"` → TARGET_DESTROYED.tag=melee** | `test_vol3_training_mechanics` + `test_target_shot_los` + `test_fire_entry_guard` |
 | 技能特效数据/触发（T11） | 旧 `prasatige_retaliate` 是指向 Spine fly6 的未接线映射；施放前一次性播放写死在意图调用，多段/持续/连接类无模型 | **`data/skill_effects.json`**（唯一数据面：frames/image/spine38/loop_only/skip_cast/travel_loop/persistent_condition/projectile/link/`_event_rules`）→ **`SkillEffectLayer`** 通用原语（play/play_area/play_projectile/play_link/spawn_persistent）→ **`BattleFxDirector`**（sync_flying_effects / sync_status_effects / present_event / stop_travel_loop）← BattlePresenter 事件与 MOVED；旧 Spine 映射已退役为 `fs0004.png` 金血弹 projectile | `test_vol3_effects` + `test_flying_effects` + `test_spine_effects` + `test_ui_battle_scene_flow` |
 | 飘字伤害收口（T11） | 旧规则：只有 SHOT_RESOLVED/HEDIFF_DAMAGE 出字，技能/近战/区域/反击的 DAMAGE_DEALT 不出字 | **`FloatTextComponents.for_event` 的 DAMAGE_DEALT 分支 + `DAMAGE_EVENT_DEDUP_TEXTS`（attack/rocket_burst/opportunist 已由逐发 SHOT_RESOLVED 出字，汇总不重复）**；BattlePresenter 仍只有一个飘字入口 | `test_float_text_layer` + `test_vol3_effects` |
+| 高难度标记 / 敌情简报（T12） | 无（旧选人/选关无难度概念；敌情靠硬编码不可行） | **`LevelContract.difficulty`（关卡 JSON difficulty=hard，唯一判定；normal 缺省）** 驱动：LevelSelect 暗红发光卡 + 高难度标记、PartySelect 底部警告 + 右下方敌情简报按钮（仅高难度）；**`EnemyBriefing` 从关卡 units/waves 自动统计**（量词 1-2 极少/3-5 一些/6-8 一群/9-12 成建制/≥13 不计其数；Inscribed/BOSS 威胁行）；排除名单读 `script.idle_units`（与 BattleScenario scripted_idle 同一字段，假人同源排除）；BGM 区分由高难度关卡剧本 bgm 数据声明 | `test_vol3_difficulty_ui` + `test_level_select_page` + `test_party_select_page` + `test_party_builder` |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

@@ -6,6 +6,7 @@ const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
+const LevelContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 const PARTY_SCENE: String = "res://scenes/ui/party_select.tscn"
@@ -19,6 +20,12 @@ const CARD_BG: Color = Color("141d27")
 const ACCENT: Color = Color("2f7bff")
 const NODE_WIDTH: float = 420.0
 const NODE_HEIGHT: float = 230.0
+## 高难度卡（T12：关卡 JSON difficulty=hard 驱动）：暗红主色 + 发光红边，区别于普通关的蓝卡。
+const HARD_CARD_BG: Color = Color("2a1216")
+const HARD_ACCENT: Color = Color("d0453f")
+const HARD_TITLE: Color = Color("ffe1dc")
+const HARD_GLOW: Color = Color(1.0, 0.24, 0.18, 0.55)
+const HARD_GLOW_SIZE: int = 16
 const COLUMN_STEP: float = 470.0
 const ROW_STEP: float = 280.0
 
@@ -140,6 +147,20 @@ func _build_layout() -> void:
 	column.add_child(back)
 
 
+## 关卡卡样式（T12）：普通 = 原蓝卡；高难度 = 暗红底 + 红描边 + 发光阴影。
+func _card_panel_style(high: bool, accent: Color) -> StyleBoxFlat:
+	var style: StyleBoxFlat = UiStyleClass.panel_style(HARD_CARD_BG if high else CARD_BG, accent, 18, 20)
+	if high:
+		style.border_width_left = 2
+		style.border_width_right = 2
+		style.border_width_top = 2
+		style.border_width_bottom = 2
+		style.shadow_color = HARD_GLOW
+		style.shadow_size = HARD_GLOW_SIZE
+		style.shadow_offset = Vector2.ZERO
+	return style
+
+
 ## 把同屏的关卡卡统一到同一个高度（取最高那张的最小高度），宽度也统一。
 func _equalize_card_heights(cards: Array[Control]) -> void:
 	if cards.is_empty():
@@ -162,22 +183,27 @@ func _make_legend() -> Control:
 
 func _make_node_card(node: Dictionary) -> Control:
 	var line_color: Color = _graph.line_color(str(node.get("line", "")))
+	var level_path: String = str(node.get("level_path", ""))
+	var high: bool = LevelContractClass.is_high_difficulty_file(level_path)
+	var accent: Color = HARD_ACCENT if high else line_color
 	var pos: Vector2i = node.get("pos", Vector2i.ZERO)
 	var card: PanelContainer = PanelContainer.new()
 	card.custom_minimum_size = Vector2(NODE_WIDTH, NODE_HEIGHT)
 	card.position = Vector2(pos.x * COLUMN_STEP, pos.y * ROW_STEP)
 	card.size = Vector2(NODE_WIDTH, NODE_HEIGHT)
-	card.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, line_color, 18, 20))
+	card.add_theme_stylebox_override("panel", _card_panel_style(high, accent))
 	card.set_meta("level_id", str(node.get("id", "")))
 	card.set_meta("line_id", str(node.get("line", "")))
+	card.set_meta("high_difficulty", high)
+	card.set_meta("difficulty", "hard" if high else "normal")
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 			enter_level(node))
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	card.add_child(body)
-	body.add_child(UiStyleClass.pill(str(_graph.line_of(str(node.get("line", ""))).get("name", "")), Color(0.08, 0.12, 0.17), line_color))
-	var title: Label = UiStyleClass.label(str(node.get("title", "未命名关卡")), 24, UiStyleClass.TEXT_MAIN, true)
+	body.add_child(UiStyleClass.pill(str(_graph.line_of(str(node.get("line", ""))).get("name", "")), Color(0.08, 0.12, 0.17), accent))
+	var title: Label = UiStyleClass.label(str(node.get("title", "未命名关卡")), 24, HARD_TITLE if high else UiStyleClass.TEXT_MAIN, true)
 	# 标题单行：长标题不许把卡片撑高（用户 2026-12-13：两张卡高度不统一）
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -200,6 +226,8 @@ func _make_node_card(node: Dictionary) -> Control:
 	var badge_row: HBoxContainer = HBoxContainer.new()
 	badge_row.add_theme_constant_override("separation", 8)
 	badge_row.custom_minimum_size = Vector2(0, 30)
+	if high:
+		badge_row.add_child(UiStyleClass.pill("高难度", Color(0.25, 0.10, 0.10), HARD_ACCENT))
 	if cleared:
 		badge_row.add_child(UiStyleClass.pill("已通关", Color(0.08, 0.2, 0.12), Color("6fe0b0")))
 	elif not unlocked:
@@ -215,8 +243,9 @@ func _make_node_card(node: Dictionary) -> Control:
 	if enter.disabled:
 		enter.text = "未解锁"
 	enter.custom_minimum_size = Vector2(140, 44)
-	enter.add_theme_stylebox_override("normal", UiStyleClass.panel_style(ACCENT, ACCENT, 10, 14))
-	enter.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("4a90ff"), Color("7fb4ff"), 10, 14))
+	var button_accent: Color = HARD_ACCENT if high else ACCENT
+	enter.add_theme_stylebox_override("normal", UiStyleClass.panel_style(button_accent, button_accent, 10, 14))
+	enter.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("e15a52") if high else Color("4a90ff"), Color("ff9a92") if high else Color("7fb4ff"), 10, 14))
 	enter.add_theme_color_override("font_color", Color.WHITE)
 	enter.pressed.connect(func() -> void: enter_level(node))
 	body.add_child(enter)

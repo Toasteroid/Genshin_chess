@@ -10,6 +10,7 @@ const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
+const EnemyBriefingClass = preload("res://scripts/systems/campaign/enemy_briefing.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 
@@ -49,6 +50,16 @@ const DETAIL_WIDTH: float = 560.0
 const FOOTER_BUTTON_HEIGHT: float = 44.0
 const ART_WIDTH: float = 960.0
 const ART_GAP: float = 8.0
+## T12 高难度选人提示 / 敌情简报（均由关卡 JSON difficulty=hard 驱动；普通关不存在这些控件）。
+const HARD_WARNING_TEXT: String = "在高难度关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备。"
+const HARD_WARNING_COLOR: Color = Color("ff9a8f")
+const BRIEFING_TITLE: String = "敌情简报"
+## 敌情简报（高难度才创建；测试/读回用）：按钮/弹层/文本/数据
+var _briefing_button: Button = null
+var _briefing_overlay: Control = null
+var _briefing_label: Label = null
+var _briefing_data: Dictionary = {}
+var _warning_label: Label = null
 
 
 func _ready() -> void:
@@ -141,7 +152,20 @@ func _build_layout() -> void:
 	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_scroller.add_child(_detail)
 	_build_art_overlay()
+	if _is_high_difficulty():
+		_warning_label = UiStyleClass.label(HARD_WARNING_TEXT, 15, HARD_WARNING_COLOR, true)
+		_warning_label.name = "DifficultyWarning"
+		_warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_warning_label.custom_minimum_size = Vector2(0, 24)
+		column.add_child(_warning_label)
 	column.add_child(_make_footer())
+	if _is_high_difficulty():
+		_build_briefing_overlay()
+
+
+func _is_high_difficulty() -> bool:
+	return _builder.level != null and _builder.level.is_high_difficulty()
 
 
 func _make_header() -> Control:
@@ -149,13 +173,16 @@ func _make_header() -> Control:
 	row.add_theme_constant_override("separation", 16)
 	var text_column: VBoxContainer = VBoxContainer.new()
 	text_column.add_theme_constant_override("separation", 4)
-	text_column.add_child(UiStyleClass.label("妖精村 出击准备", 34, UiStyleClass.TEXT_MAIN, true))
+	var level_title: String = str(_builder.level.title)
+	text_column.add_child(UiStyleClass.label("%s 出击准备" % level_title, 34, UiStyleClass.TEXT_MAIN, true))
 	text_column.add_child(UiStyleClass.label("%s   %d×%d" % [_builder.level.title, _builder.level.grid_size.x, _builder.level.grid_size.y], 14, UiStyleClass.TEXT_DIM))
 	row.add_child(text_column)
 	var fill: Control = Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(fill)
-	row.add_child(UiStyleClass.pill("两人均已锁定", Color("2a3a4a")))
+	var locked_count: int = _builder.required_units.size()
+	var locked_text: String = "%d 人%s已锁定" % [locked_count, "均" if locked_count > 1 else ""]
+	row.add_child(UiStyleClass.pill(locked_text, Color("2a3a4a")))
 	row.add_child(UiStyleClass.pill("点小人右上角旋转", Color("1b2735"), Color("33475c")))
 	return row
 
@@ -194,10 +221,12 @@ func _on_loadout_changed(config: String, slot: String, id: String) -> void:
 
 func _refresh_borders() -> void:
 	for node: Node in _grid.get_children():
-		if not (node is PanelContainer):
+		if not (node is PanelContainer) or not node.has_meta("unit_config"):
 			continue
 		var tile: PanelContainer = node
 		var config: String = str(tile.get_meta("unit_config", ""))
+		if config.is_empty():
+			continue
 		var summary: Dictionary = _builder.unit_summary(config)
 		var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
 		var border: Color = accent if config == _selected else Color("2a3a4a")
@@ -210,6 +239,16 @@ func _make_footer() -> Control:
 	_status = UiStyleClass.label("", 13, UiStyleClass.TEXT_DIM)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_status)
+	if _is_high_difficulty():
+		_briefing_button = Button.new()
+		_briefing_button.text = "敌情简报"
+		_briefing_button.name = "BriefingButton"
+		_briefing_button.custom_minimum_size = Vector2(120, FOOTER_BUTTON_HEIGHT)
+		_briefing_button.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("1f1416"), Color("b8403a"), 10, 14))
+		_briefing_button.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("2e1b1d"), Color("ff8a82"), 10, 14))
+		_briefing_button.add_theme_color_override("font_color", Color("ffd7d2"))
+		_briefing_button.pressed.connect(_open_briefing)
+		row.add_child(_briefing_button)
 	_art_button = Button.new()
 	_art_button.text = "切换立绘"
 	_art_button.name = "ArtToggle"
@@ -295,7 +334,7 @@ func _set_battle_request(party: Array) -> void:
 
 
 func _refresh_status() -> void:
-	_set_status("队伍 2 人   装备已就绪", UiStyleClass.TEXT_DIM)
+	_set_status("队伍 %d 人   装备已就绪" % _builder.selected.size(), UiStyleClass.TEXT_DIM)
 
 
 func _set_status(text: String, color: Color) -> void:
@@ -434,6 +473,107 @@ func _cropped_art(path: String) -> Texture2D:
 	atlas.atlas = texture
 	atlas.region = Rect2(used)
 	return atlas
+
+
+# ---------------------------------------------------------------- T12 敌情简报（仅高难度）
+
+func has_difficulty_warning() -> bool:
+	return _warning_label != null and _warning_label.visible
+
+
+func difficulty_warning_text() -> String:
+	return _warning_label.text if _warning_label != null else ""
+
+
+func has_briefing_button() -> bool:
+	return _briefing_button != null and _briefing_button.visible
+
+
+func is_briefing_open() -> bool:
+	return _briefing_overlay != null and _briefing_overlay.visible
+
+
+func briefing_text() -> String:
+	return _briefing_label.text if _briefing_label != null else ""
+
+
+func briefing_data() -> Dictionary:
+	return _briefing_data.duplicate(true)
+
+
+func _build_briefing_overlay() -> void:
+	_briefing_overlay = Control.new()
+	_briefing_overlay.name = "BriefingOverlay"
+	_briefing_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_briefing_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_briefing_overlay.visible = false
+	_briefing_overlay.z_index = 50
+	add_child(_briefing_overlay)
+	var dim: ColorRect = ColorRect.new()
+	dim.name = "Dim"
+	dim.color = Color(0.02, 0.02, 0.03, 0.72)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_briefing_overlay.add_child(dim)
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_briefing_overlay.add_child(center)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "BriefingPanel"
+	panel.custom_minimum_size = Vector2(820, 0)
+	var style: StyleBoxFlat = UiStyleClass.panel_style(Color("171316"), Color("a83832"), 16, 26)
+	style.shadow_color = Color(0.75, 0.12, 0.10, 0.42)
+	style.shadow_size = 18
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	panel.add_child(col)
+	col.add_child(UiStyleClass.label(BRIEFING_TITLE, 26, Color("ffd7d2"), true))
+	var rule: ColorRect = ColorRect.new()
+	rule.color = Color("8a2b2b")
+	rule.custom_minimum_size = Vector2(0, 2)
+	col.add_child(rule)
+	_briefing_label = UiStyleClass.label("", 17, UiStyleClass.TEXT_MAIN)
+	_briefing_label.name = "BriefingText"
+	_briefing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_briefing_label.custom_minimum_size = Vector2(760, 0)
+	col.add_child(_briefing_label)
+	var row: HBoxContainer = HBoxContainer.new()
+	col.add_child(row)
+	var fill: Control = Control.new()
+	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(fill)
+	var close: Button = Button.new()
+	close.name = "BriefingClose"
+	close.text = "关闭"
+	close.custom_minimum_size = Vector2(120, 42)
+	close.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("2a1b1c"), Color("a83832"), 10, 12))
+	close.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("3a2425"), Color("ff8a82"), 10, 12))
+	close.add_theme_color_override("font_color", Color("ffd7d2"))
+	close.pressed.connect(_close_briefing)
+	row.add_child(close)
+
+
+func _open_briefing() -> void:
+	if _briefing_overlay == null:
+		push_error("PartySelect: 当前关卡不是高难度，或敌情简报弹层未装配")
+		return
+	if _briefing_data.is_empty():
+		_briefing_data = EnemyBriefingClass.build(_builder.level)
+	if not bool(_briefing_data.get("ok", false)):
+		var why: String = str(_briefing_data.get("error", "敌情简报生成失败"))
+		push_error("PartySelect: " + why)
+		Reject.warn("选人", "敌情简报生成失败", why)
+		_set_status("敌情简报生成失败：" + why, Color("ff8a8a"))
+		return
+	_briefing_label.text = str(_briefing_data.get("text", ""))
+	_briefing_overlay.visible = true
+
+
+func _close_briefing() -> void:
+	if _briefing_overlay != null:
+		_briefing_overlay.visible = false
 
 
 func artwork_visible() -> bool:

@@ -3350,5 +3350,38 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **未验证项**：真机视觉观感与参数确认（已出静态默认预览 `特效预览_T11.png`；爆炸 21 格 0.16× 是否过密、链枷 1.35× 连接缩放/朝向、各特效层级/遮挡需用户确认或在 T14 真机验收调整）；真实点击流程下各特效与 T14 手测 → T14；高难度红卡/选人警告/敌情简报/PartySelect 文案 → T12；三首 BGM ogg + settle_1/2.jpg 导入与资产归属声明 → T13；全局数据改动导致 vol1/vol2 指纹重签属设计预期，逻辑与 digest 未变。
 
+---
+
+## 一一九、2026-12-19 vol3 内容 T12：高难度标记 UI（红卡/发光、选人警告、敌情简报自动统计、开场弹窗复核）
+
+**范围**：按剧本 md 备注与 DECISIONS 一〇七口径，用关卡 JSON 顶层字段 `difficulty` 驱动全部高难度 UI；敌情简报由关卡遭遇自动统计（假人同源排除）；修复 PartySelect 硬编码文案与空槽刷新报错；复核 T10 开场红框弹窗（红框+停留 5s）。
+
+**数据/契约：**
+- `LevelContract` 新增 `difficulty: String = "normal"`（VALID_DIFFICULTIES normal/hard；非法值进入 errors 并 push_error）、`is_high_difficulty()`、静态 `is_high_difficulty_file(path)`（走同一套契约解析/校验）、`idle_unit_ids: Array[int]`（解析 `script.idle_units`，与 BattleScenario 标记 scripted_idle 用同一原始字段）。
+- vol3 地图生成器 `make_fairy_trainground.mjs` 增 `out.difficulty = 'hard'`；重生成地图（script 字节一致；只多 difficulty + _comment）；vol1/vol2 无字段→缺省 normal，零改动。
+- 新增 `scripts/systems/campaign/enemy_briefing.gd`（EnemyBriefing，纯数据）：`quantifier_for`（1–2 极少 / 3–5 一些 / 6–8 一群 / 9–12 成建制 / ≥13 不计其数）；`build(contract)` 从 units（ENEMY 且不在 idle_unit_ids）+ waves（ENEMY）按首次出现顺序统计：entries[{config,name,count,quantifier}]、lines、text、total、excluded_idle、has_inscribed、has_boss；抬头「你的侦察兵报告如是说：目标地址出现」；每类「【量词】的【敌人名】；」最后一行句号；威胁句「顺便一提：你的侦察兵报告了其中【有/无】令人难以忽视的威胁，【有/无】巨大的威胁。」（Inscribed→前段有，BOSS→后段有）；空契约/无敌人返回 ok=false+error（不静默；build_from_file 读取失败同样）。
+- vol3 自动统计：总 16（波次 7/5/4）、同源排除 14 个 scripted_idle 假人（9 个 ENEMY 假人+5 个 PLAYER 倒地训练假人；ids 6..19）；8 类：3 愚人众线列军→一些、3 愚人众游击兵→一些、1 第七近卫军队长→极少、3 第七近卫军纵火者→一些、2 异变者→极少、1 愚人众第七近卫军塔兵→极少、2 幽灵→极少、1 愚人众暴风雪炮手→极少；威胁 无/无（全 Elite）。
+
+**UI：**
+- `LevelSelectPage`：读 node.level_path → `LevelContract.is_high_difficulty_file`；高难度卡 = 暗红底(2a1216)+红描边(d0453f, 2px)+红色发光阴影(shadow_size16, alpha0.55)+暗红标题+红按钮+hover红；card meta `high_difficulty`/`difficulty`；徽标行加「高难度」pill；普通卡保持蓝卡无发光；三张卡仍等高。campaign 节点 subtitle 只是展示文案，不参与判定（唯一判定 difficulty）。
+- `PartySelectPage`：数据化文案：标题「%s 出击准备」% level.title、锁定 pill「%d 人[均]已锁定」、状态「队伍 %d 人   装备已就绪」% selected.size（vol1 2 人、vol3 5 人）；**仅 difficulty==hard**：界面下方红色警告 Label（文案逐字：在高难度关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备。）、底栏现有按钮左侧新增「敌情简报」按钮（BriefingButton）；点击 → 模态遮罩+居中暗红包边 Panel 显示 EnemyBriefing.text（标题「敌情简报」+关闭按钮）；`_open_briefing/_close_briefing` 唯一开关；生成失败 push_error+Reject.warn+HUD status 双通道；读回接口 has_difficulty_warning/difficulty_warning_text/has_briefing_button/is_briefing_open/briefing_text/briefing_data。
+- `_refresh_borders` 修复：跳过没有 `unit_config` 元数据的空槽 PanelContainer（旧代码对空槽调 unit_summary("") 每次刷 3 条「找不到单位配置：」错误并累进 _builder.errors；T12 首次 5 人页断言暴露）。
+- 开场弹窗：T10 已实现 StoryView 红框覆盖层 + wait 5s + title_card_hide；T12 在真实 vol3 剧本数据上复核文本/5s/hide 顺序（无新口径）。
+
+**先红后绿/守卫：**
+- 新增 `test_vol3_difficulty_ui.gd` **67 项**：difficulty 缺省/非法拒绝/is_high_difficulty_file；idle_unit_ids 与地图同源；量词 10 边界；空契约 error；vol3 简报 total16/excluded14/8 类/行格式/威胁句；Inscribed/BOSS 威胁位阶；初始真实敌军计入且 idle 仍排除；BattleScenario 6..19 全 scripted_idle 与简报 excluded 同源；BGM 三首且与 vol1/vol2 不同；开场弹窗数据；选关三卡等高、vol3 红底红边发光+高难度 pill+通关 vol1/2 后解锁、vol1 蓝卡无发光；选人 vol1 数据化文案/无警告/无简报；vol3 5 人/3 空槽/警告文案与红色/按钮在现有按钮左侧/点击打开弹层文本=EnemyBriefing/无假人/关闭/底栏不溢出。
+- 首轮实测红：vol3 简报 excluded_idle=9（只数了 ENEMY 假人，改为同源计数全部 14 个 idle）；测试期望敌人名多写「愚人众」前缀（对准 unit JSON：第七近卫军纵火者）；vol3 PartySelect errors 非空 3 条（空槽 PanelContainer 被 _refresh_borders 当单位→修复跳过）。修后 67/67 绿。
+- 相关套件全绿：test_level_select_page 11 / test_party_select_page 51 / test_party_builder 21 / test_campaign_progress 19 / test_vol3_map_level 57 / test_vol3_script 48 / test_content_pipeline 19 / test_volume_audit 25。
+- `check_volumes.ps1 -Scope shared` **PASS（275s）**：章节隔离审计 OK、指纹 OK（仅 vol3 变；vol1/vol2/shared 不变）、digest 42/42 不变、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **229 套件 / 9,285 断言 / 0 失败 / WALL 105.5s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。volume_digest compare 独立跑 42/42 一致（80.8s）；指纹独立重算仅 vol3 变。
+
+**影响面：**
+- 写：`systems/campaign/level_contract.gd`（difficulty/idle_unit_ids/校验/静态 helper） / `systems/campaign/enemy_briefing.gd`（新） / `ui/level_select_page.gd` / `ui/party_select_page.gd` / `data/maps/fairy_village_trainground.json`（difficulty=hard） / `tools/mapgen/make_fairy_trainground.mjs` / 新测试 / fixtures volume_fingerprints（vol3 一行的哈希） / docs。
+- 读：PartyBuilder.level.difficulty（选人页高难度判定）、LevelPick/campaign（选关节点）、LevelContract 使用者（PartyBuilder/ContentValidator 无破坏）、BattleScenario（script.idle_units 读取未变）、CampaignProgress（选关解锁）。
+- 新增依赖边：ui/level_select_page → systems/campaign/level_contract（新只读依赖，方向 UI→逻辑，合法）；ui/party_select_page → systems/campaign/enemy_briefing（新只读依赖，UI→逻辑，合法）；systems/campaign/enemy_briefing → systems/campaign/level_contract（纯数据依赖）；无反向边（systems 不依赖 ui）无环；状态所有权：新增 LevelContract.difficulty/idle_unit_ids 只读解析 + PartySelectPage 简报 UI 状态（已登记 STATE_OWNERS）。
+
+**影响层**：L2 共享 UI/逻辑（LevelContract/LevelSelect/PartySelect/EnemyBriefing） + vol3 私有内容（地图 difficulty 字段）。**影响卷**：仅 vol3 指纹变（difficulty=hard + _comment）；vol1/vol2/shared 指纹与 digest/flow/save/bigmap 全部不变。
+**验证**：见上（gate PASS 275s；全量 229/9,285/0）。
+**未验证项**：红卡/发光/警告/简报弹层的真机视觉观感与 1280×720 实际布局观感待 T14 截图/手测；选关点击 vol3 → 选人页真实跳转与真实鼠标点击简报按钮待 T14 全流程点击验收；三首 BGM ogg 与 settle_1/2.jpg 文件尚未导入（T13；当前仅脚本路径/数据已就位）；敌人头像缺口 → T13；开幕红框的观感调整空间（T10 已实现红框+5s）。
+
 
 

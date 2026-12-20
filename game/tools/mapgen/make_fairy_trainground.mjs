@@ -235,7 +235,9 @@ out.id = 'fairy_village_trainground';
 out.volume = 'vol3';
 out.level_id = 'fairy_village_trainground';
 out.title = '第一次军事演习·上';
-out._comment = 'vol3 私有地图/关卡：由 fairy_village_01 派生（vol1 一字不动）。左下角为尖桩栅栏训练场（右侧入口）与农田；靶标/假人/三波敌军（全员军事演习）。剧本在 T10 填入。';
+// T12 高难度标记：关卡 JSON 顶层字段驱动选关红卡/发光、选人警告、敌情简报按钮；BGM 区分由本关剧本 bgm 数据声明。
+out.difficulty = 'hard';
+out._comment = 'vol3 私有地图/关卡：由 fairy_village_01 派生（vol1 一字不动）。左下角为尖桩栅栏训练场（右侧入口）与农田；靶标/假人/三波敌军（全员军事演习）。剧本在 T10 填入；T12 高难度 difficulty=hard。';
 out._derived_from = 'fairy_village_01';
 out.grid_size = [W, H];
 out.size = [W, H];
