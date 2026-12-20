@@ -470,6 +470,16 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 
 	_hp = get_max_hp()
 	_will = get_will_max()
+	# 入场护盾（护具盾）= 二级属性 SHIELD；掉完不恢复（CombatShield 的口径）。
+	# 缺省 SHIELD=0 → 现有单位行为完全不变（vol1/vol2 全部为 0）。
+	var initial_shield: float = float((setup["level2"] as Dictionary).get("SHIELD", 0.0))
+	if initial_shield > 0.0:
+		_shield = initial_shield
+	# 技能盾上限：可选 level3.shield_cap（与旧的 level3.shield_skill_cap 属性不同，后者不参与运行时）。
+	# 缺省 0 → 不登记上限；现有单位的技能盾上限仍只由被动（双翼等）显式 add_shield_skill_cap 提供。
+	var shield_cap_value: float = float((setup["level3"] as Dictionary).get("shield_cap", 0.0))
+	if shield_cap_value > 0.0:
+		add_shield_skill_cap(shield_cap_value)
 
 
 func _apply_attribute_section(section: Dictionary) -> void:

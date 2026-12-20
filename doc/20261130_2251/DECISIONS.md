@@ -3005,6 +3005,8 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **影响面**：写 = `DECISIONS.md` + 新增 `任务清单.md`；读 = 后续 vol3 各任务；**用户路径 = 无运行期变化**（本轮只有文档）。
 **未验证项**：仅文档；代码/数据/资产未改；全量基线沿用 `5c246af0` 的结论，未在本轮复跑。
 
+**用户补充口径（2026-12-19）**：**所有击退与牵引都是「失衡移动」**，通用击退必须从阿廖莎 2 技能【地形战术】（`terrain_tactic_action.gd` 的随机击退/撞墙撞人即停/每格伤害）**提取出来复用**，不得另造第二套（否则是平行系统，AGENTS §15）。T5 的交付物 = 公用「失衡移动」模块（被地形战术、塔卫盾击 6 格、撬棍 1 格等共用）+ 逐技能参数；地形战术改为调用它且行为不变。
+
 ---
 
 ## 一〇八、2026-12-19 vol3 公用机制 T1：Hediff 的回合开始 AP 上限修正（迷茫的地基）
@@ -3035,5 +3037,23 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **章节 digest 基线欠账恢复（承接上一轮「先恢复基线」指令，与 T1 同提交）**
 - `volume_digest.json` 在 `f1f21d21` 之后未随共享层变更更新：`5fba3b02` 新增 `SKILL_USED` → vol1 两个 seed 的 `flow_count +1`；`e7db3366` 修 SKIP `level_clear` → vol2 `betegale_9_vesna` 的 `skip_replayed 1→2 / skip_dropped 18→17`。其余字段（steps/rounds/over、vol2 三个战斗 seed、vol1 story）不变。
 - 用 `volume_digest.gd save` 重算；`check_volumes -Scope all/shared` 的 digest 22/22 一致；与本次 scripts 改动同提交（提交守则禁止基线单独提交，故由本提交的代码改动作为触发文件，提交正文写明）。
+
+---
+
+## 一〇九、2026-12-19 vol3 公用机制 T2：入场护盾（SHIELD）与技能盾上限（level3.shield_cap）
+
+**需求**：塔卫 `SHIELD 12（上限 12）`；异变者 `SHIELD 1（上限 10）`；vol1/vol2 现有单位 SHIELD 全为 0，行为不变。
+**实现**
+- `UnitState.setup()`：入场 `_shield = 配置 level2.SHIELD`（护具盾，掉完不恢复）；`level3.shield_cap > 0` 时 `add_shield_skill_cap(cap)` 并入技能盾上限（与 `apply_skill_shield` 同一上限来源）。
+- **不**自动接线旧的 `level3.shield_skill_cap` 属性（现有数据里玩家单位全写 45，但运行时从未接线；接了会把帕拉萨提双翼的 15 上限变成 45 = 改 vol1/vol2 行为）。
+- `SHIELD` 属性仍保留在 AttributeSet（数据/面板可读）；运行时护盾所有权仍是 `UnitState._shield`。
+- 敌方数据字段：`level2.SHIELD` = 入场值，`level3.shield_cap` = 技能盾上限（数据在 T8 落盘）。
+
+**先红后绿**：新套件 `test_shield_init.gd` **23 项**，旧代码 **12 红**（入场护盾 0、上限未登记、读档后 0）；实现后 23/23 绿。
+**相关套件**：`test_hediff_and_unit` 100 / `test_ui_passive_skills` 10 / `test_character_skills` 38 / `test_content_pipeline` 19 全绿；`test_architecture.mjs` 6 项 0 失败。
+**影响面**：写 = `unit_state.gd(setup)`；读 = PassiveSkills / apply_skill_shield / 存档 to_dict+load_from_dict；用户路径 = 塔卫进场带 12 盾、异变者 1 盾且技能可补到上限 10。
+**影响层**：L2。**影响卷**：vol1 / vol2 不变（扫描全部现有单位：SHIELD=0 且无 `shield_cap` 字段）；vol3 尚无内容。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（202s）**：内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **216 套件 / 8,634 断言 / 0 失败 / 102.8s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+**未验证项**：HUD 上的护盾显示随 vol3 内容与真机验收。
 
 

@@ -42,6 +42,7 @@
 | 解锁关系 | **campaign.json 战役图**（next / requires） | `CampaignGraph.is_unlocked`（判定）+ `Save.mark_cleared`（按图推导并落盘） | 存档 `unlocked` 只是展示缓存，不参与开关卡；跨卷声明写在目标卷的 unlocks_from | test_unlock_single_truth |
 | 敌方小人精灵（enemy/cut、enemy/done） | 素材表（用户提供）+ `game/tools/asset_tools/enemy_pawns.py`（唯一生成器） | `--write` 生成 cut/done；4 个接线单位的 `data/units/*.json` 的 `pawn` | 人形 done 层 256×256、参考框用 alpha>0（= Godot `get_used_rect`）；衣物等比缩放盖住 preset 身体（底边=身体底边、水平中心=身体中心）；愚人众画稿头= `head` 层（front/side/back 后缀），冬契军画稿头发= `hair` 层 + preset 头（`head_scale 0.45`）；`show_body:false`；陆巡舰 3 视图丢弃说明文字；愚人众 body=<id>_body（preset **naked_thin** 正常叠放 + leak 连通片遮罩：保留 被衣物盖住 ∪ 最底连通到衣摆开口的脚部；其他露出全裁；无 layer_fit）；调参器 ENEMY_PRESETS/ENEMY_BBOX 由 enemy_tuner_manifest.json 同步 | test_enemy_pawns / test_enemy_tuner / test_pawn_tuner |
 | Hediff 的回合开始 AP 上限修正（迷茫） | `UnitState._ap` / `_ap_max`（Hediff 定义 `ap_max_delta` 数据） | `TurnStartAction` 回合开始时读一次 `hediff_ap_max_delta()` → `UnitState.apply_turn_ap_cap()`（唯一调用点） | 只在拥有者**自己的回合开始**压一次，只降不升；`本回合 AP 上限 = max(0, balance.ap_max + Σdelta)`；Hediff 之后仍按原 duration 清除；无 `ap_max_delta` 的 Hediff 不改变 AP | test_hediff_ap_max / test_turn_manager / test_hediff_and_unit |
+| 入场护盾 / 技能盾上限 | `UnitState._shield` / `_shield_skill_caps`（数据：`level2.SHIELD` 入场值 + `level3.shield_cap` 上限） | `UnitState.setup()` 入场一次性读入；`set_shield` / `apply_skill_shield` / `add_shield_skill_cap` | 入场护盾 = SHIELD（护具盾，掉完不恢复）；技能给盾 = max(旧, min(旧+grant, 上限))，上限 = 所有技能盾 cap 的最大值，`level3.shield_cap` 在 setup 时并入；不自动接线旧 `level3.shield_skill_cap`（会改帕拉萨提双翼） | test_shield_init / test_hediff_and_unit / test_ui_passive_skills |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -64,5 +65,6 @@
 | 监视 / 反应源登记 | test_overwatch_single_trigger, test_overwatch_scene, test_reaction_modules |
 | 敌方小人精灵 / 4 个部队单位外观 | test_enemy_pawns, test_unit_view_culling, test_ui_battle_pawn_sprite |
 | Hediff 回合开始修正 / AP 上限 | test_hediff_ap_max, test_hediff_and_unit, test_turn_manager |
+| 入场护盾 / 技能盾上限 | test_shield_init, test_hediff_and_unit, test_ui_passive_skills |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。
