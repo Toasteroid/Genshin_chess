@@ -429,3 +429,21 @@
   先红后绿：造 `test_zzz_broken_tmp.gd`（同样的 const 错）→ 修复前 FAILSUITES=0，修复后 `SUITES=1 FAILSUITES=2 NOT GREEN`（已删临时文件）。
 - **编辑器报 core 里的 Identifier not found：先怀疑编辑器缓存**。删掉子类 `var skill_id` 改继承后，headless 测试全绿但 editor 报
   `ignite_action.gd:39 Identifier not found: skill_id` —— 编辑器缓存了旧的 `BattleAction`。跑一次 `--import`（或重启编辑器 / 重新扫描）即可。
+
+## 七、2026-12-20 第二关通关状态又丢（存档层第二写入口 / 第二槽位真相）
+
+- **现象**：用户再次报障「vol2 通关状态总是失效 / 经常掉，vol1 从来不掉」，怀疑平行系统。
+- **复现**：新套件 `test_vol2_clear_slots.gd` 在旧代码首轮红 9 项：
+  - ESC 存档到 2 号槽后 `service.slot=2`、`data.slot=2`、`progress.slot=1` 三者不一致；活跃槽指针不存在；1 号槽被串写进 vol2；重启默认回 1 号槽。
+  - 从 2 号槽继续 vol2 打完并重启后：`boot(0)` 实际读到 1 号槽，cleared 只剩 `["fairy_village_01"]`，选关页 vol2 卡片显示「进入关卡」（应是「再次挑战」）。
+  - 删除当前 1 号槽后内存仍保留旧 cleared，随后 record_party 写档把旧通关复活。
+- **根因**：102 只把场景侧调用收敛到 `Save.mark_cleared`，存档层内部仍是平行系统：
+  1. `CampaignProgress.mark_cleared` 直接 `_store.save`（写入口 A）；
+  2. `SaveService.save_now` 写整份 SaveData（写入口 B，用另一份内存 progress/data.progress）；
+  3. `CampaignProgress.slot` 不随 `save_to_slot` 更新（第二槽位真相）；
+  4. 重启 `ensure()` 永远 boot 1 号槽，活跃槽不持久化；
+  5. `delete_slot` 当前槽不重置 progress；`mark_cleared` 不检查 save_now 结果、回读验证用 progress.slot。
+- **修复**：CampaignProgress 变成纯内存（apply_cleared + bind_slot + 只读 load_progress，删除 mark_cleared）；SaveService.save_now 成为唯一写槽位入口并强制三槽号一致与 progress→data.progress 同步；mark_cleared 写后回读验证失败回滚；save_to_slot 同步绑定/回滚；delete_slot 清 data+progress；boot(0) 读同目录 `active_slot.txt`；boot/save_to_slot/delete_slot 写活跃槽；ARCH_GUARD 新增两条禁令（CampaignProgress 不得写盘/无 mark_cleared；store.save 只能出现在 save_service.gd）。
+- **守卫**：`test_vol2_clear_slots.gd` 23 项（真实 BattleScene 走到 level_clear、选关卡片、重启活跃槽、删除槽位）；重写 `test_campaign_progress.gd` 21 项；相关 save/progress/UI 套件全绿；详见 DECISIONS 一二二。
+- **违反条款**：§15.1（同一能力两个写入口/两个数据面）、§16.2 血律一（写盘入口必须唯一且自带回读验证）。
+

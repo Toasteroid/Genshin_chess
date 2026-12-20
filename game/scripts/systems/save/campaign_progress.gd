@@ -1,12 +1,12 @@
 class_name CampaignProgress
 extends RefCounted
-## 战役进度：已通关 / 已解锁（数据层，唯一写入入口）。
+## 战役进度：已通关 / 已解锁（纯数据层：只有内存状态 + 只读槽位，不直接落盘）。
 ##
-## 存在 SaveStore 的槽位里（progress = {cleared, unlocked}），本类只做「读 + 记一次通关」，
-## 不碰 UI、不碰战斗。关卡/选关只通过这里读写进度（AGENTS §8.3）。
+## 存在 SaveStore 的槽位里（progress = {cleared, unlocked}）；本类只读槽位 + 改内存状态。
+## **唯一落盘入口 = SaveService.save_now / Save.mark_cleared**（AGENTS §15.5 判例表「通关落盘」）。
+## 以前本类 mark_cleared 直接 _store.save，和 SaveService.save_now 构成两个写入口；
+## 槽位切换后两边各写各的，vol2 通关会被旧槽位的 cleared 列表覆盖（用户 2026-12-20 再次报障）。
 
-const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
-const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
@@ -20,14 +20,20 @@ var _store: SaveStore = null
 
 func setup(p_store: SaveStore = null, p_slot: int = 1) -> void:
 	# 没有 store 就报错，不静默自造一份（那会写到另一个目录，成为第二份真相）。
-	# 只读查询（is_cleared 之类）在没有 store 时按空档处理。
+	# 只读查询（is_cleared 之类）/测试注入 UI 进度时允许无 store。
 	_store = p_store
 	if _store == null:
-		push_error("CampaignProgress: setup 没有拿到 SaveStore（写盘会被拒绝）")
+		push_error("CampaignProgress: setup 没有拿到 SaveStore（无法读盘）")
 	slot = maxi(1, p_slot)
 
 
-## 读槽位；没有存档就当空进度（不报错，第一关就是空进度开始）
+## 绑定槽位（唯一所有者是 SaveService：boot / save_to_slot / delete_slot 时同步）。
+func bind_slot(p_slot: int) -> void:
+	slot = maxi(1, p_slot)
+
+
+## 从槽位读进度；没有存档当空进度（不报错，第一关就是空进度开始）。
+## 只读：绝不写盘。
 func load_progress() -> bool:
 	cleared.clear()
 	unlocked.clear()
@@ -57,14 +63,11 @@ func is_unlocked(level_id: String) -> bool:
 	return unlocked.has(level_id)
 
 
-## 记一次通关：写入 cleared，并把 unlocks 记进 unlocked；返回 {ok, reason}
-func mark_cleared(level_id: String, unlock_ids: Array = []) -> Dictionary:
+## 把一次通关写进**内存状态**（纯变更，不落盘）。
+## 唯一持久化入口是 SaveService.mark_cleared（更新内存 → save_now 单次写盘 → 回读验证）。
+func apply_cleared(level_id: String, unlock_ids: Array = []) -> Dictionary:
 	if level_id.is_empty():
 		last_error = "关卡 id 为空"
-		push_error("CampaignProgress: " + last_error)
-		return {"ok": false, "reason": last_error}
-	if _store == null:
-		last_error = "没有 SaveStore，无法落盘"
 		push_error("CampaignProgress: " + last_error)
 		return {"ok": false, "reason": last_error}
 	var level_volume: String = volume_of(level_id)
@@ -72,28 +75,13 @@ func mark_cleared(level_id: String, unlock_ids: Array = []) -> Dictionary:
 		last_error = "未知关卡（campaign 里没有、也没有关卡文件）：" + level_id
 		push_error("CampaignProgress: " + last_error)
 		return {"ok": false, "reason": last_error}
-	var data = _store.load_slot(slot)
-	if data == null:
-		data = SaveDataClass.new()
-		data.slot = slot
-	data.level_id = level_id
-	var progress: Dictionary = data.progress if data.progress is Dictionary else {}
-	var cleared_list: Array = progress.get("cleared", []) as Array
-	var unlocked_list: Array = progress.get("unlocked", []) as Array
-	if not cleared_list.has(level_id):
-		cleared_list.append(level_id)
+	if not cleared.has(level_id):
+		cleared.append(level_id)
 	for id: Variant in unlock_ids:
-		if not unlocked_list.has(str(id)):
-			unlocked_list.append(str(id))
-	progress["cleared"] = cleared_list
-	progress["unlocked"] = unlocked_list
-	data.progress = progress
-	var result: Dictionary = _store.save(data)
-	if not bool(result.get("ok", false)):
-		last_error = "存档写入失败：%s" % str(result.get("reason", ""))
-		push_error("CampaignProgress: " + last_error)
-		return {"ok": false, "reason": last_error}
-	load_progress()
+		var sid: String = str(id)
+		if not unlocked.has(sid):
+			unlocked.append(sid)
+	last_error = ""
 	return {"ok": true, "reason": ""}
 
 
@@ -112,8 +100,6 @@ static func unlocks_after(level_id: String) -> Array:
 			out.append(next_id)
 			continue
 		# 跨卷解锁：声明写在**被解锁的那一卷**上（content_manifest 的 volumes.vol2.unlocks_from = ["vol1"]）。
-		# 以前这里读的是**源卷**的 unlocks_from（vol1 永远是 []），于是跨卷解锁被静默跳过；
-		# 选关页当时把「存档 unlocked」OR 进来，把这个 bug 盖住了（2026-12-13 查平行系统时暴露）。
 		if declared_unlocks_from(to_volume).has(from_volume):
 			out.append(next_id)
 			continue

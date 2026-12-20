@@ -179,6 +179,21 @@ const BANNED_SURFACES = [
     hit: (text) => /CampaignProgressClass\.new\(\)/.test(stripComments(text)),
   },
   {
+    label: 'CampaignProgress 不得直接写槽位或重新引入 mark_cleared（唯一落盘 = SaveService.save_now）',
+    hint: '进度对象只读槽位 + 改内存（apply_cleared）；SaveService.mark_cleared 更新内存 → save_now 只写一次 → 回读验证',
+    files: [path.join(gameDir, 'scripts', 'systems', 'save', 'campaign_progress.gd')],
+    hit: (text) => /\b_?store\.save\s*\(|func mark_cleared\s*\(/.test(stripComments(text)),
+  },
+  {
+    label: 'SaveStore.save 只能在 SaveService.save_now 里调用（第二写入口会让旧进度覆盖通关记录）',
+    hint: '所有落盘走 Save.save_now（record_party/autosave/clear_battle/save_to_slot/mark_cleared 都先同步 progress 与槽位号）',
+    files: walk(path.join(gameDir, 'scripts'), '.gd').filter((file) => {
+      const base = path.basename(file);
+      return base !== 'save_service.gd' && base !== 'save_store.gd';
+    }),
+    hit: (text) => /\b_?store\.save\s*\(/.test(stripComments(text)),
+  },
+  {
     label: '场景不得重新引入关卡级 BGM 切换（_play_level_bgm / _on_story_chapter / _chapter_starts_battle）',
     hint: '换曲只有剧本 bgm 动作一条路（AGENTS §15.3 迁移即退役）',
     files: walk(path.join(gameDir, 'scripts'), '.gd'),

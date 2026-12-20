@@ -3436,5 +3436,37 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 读：全部既有测试与基线（无生产代码改动）。
 - 未验证项（最终）：完整三波真实点击通关（点击机器人 round18 失败，仅第一波真实点击 + 后两波 digest/自动对局覆盖）；真机主观美术/听感（BGM/背景/特效/头像裁切/红卡发光）待目视；特效默认参数待用户确认（T11 静态预览）；vol3 digest seed 20261206 自动对局到 200 回合上限（T9 已知；over=true、steps=1102；seed2/3 14/17，T14 未改 digest 行为，属自动对局参数平衡问题，不影响判胜/通关）。
 
+---
+
+## 一二二、2026-12-20 vol2 通关状态反复丢失：存档层仍有「两个写入口 + 两个槽位真相 + 活跃槽不持久化」
+
+**用户再次报障**：「vol2（贝特佳勒湖战役）的通关状态总是失效……vol2 经常掉，vol1 从来不掉，怀疑又是平行系统。」
+
+**根因（确实是同一类平行系统；102 只收敛了场景侧调用，存档层内部没收敛）**：
+1. **两个写盘入口**：CampaignProgress.mark_cleared 仍直接 _store.save(data)，SaveService.save_now 也 store.save(data)；两边各自持有内存副本，谁后写谁覆盖。旧代码 CampaignProgress 从盘上 load 旧档修改再写回，SaveService.save_now 用另一份内存 data.progress 写整份存档。
+2. **两个槽位真相**：SaveService.slot / data.slot 在 ESC「保存到其他槽位」(save_to_slot) 时改成目标槽，但 CampaignProgress.slot 不更新 → 通关时 progress.mark_cleared 写旧槽、save_now 写新槽：1 号槽被串写进 vol2，新槽 progress 又与内存错位。
+3. **活跃槽不持久化**：ensure() 默认永远 boot(1 号槽)。vol2 很长，玩家中途 ESC 存档到 2 号槽、重启后从「继续游戏」读 2 号槽、再打完 vol2 → 通关只落在 2 号槽；下次启动默认回 1 号槽（里面只有 vol1）→ **vol2 卡片变回「进入关卡」，vol1 仍在**。红测 B 精确复现这条玩家可见路径。
+4. 删当前槽位只重置 data 没重置 progress，下一次写档把已删进度复活；mark_cleared 不检查 save_now 失败，verify 读的是 progress.slot 而非当前槽。
+5. vol1 与 vol2 触发入口不同（vol1 在 HouseScene 尾声结束时记、vol2 在 BattleScene 剧情 level_clear 时记），但两者都走 Save.mark_cleared；真正让「vol2 掉、vol1 不掉」的原因是 vol1 短、总在 1 号槽，vol2 长、更容易在中途存档/读档后落到其他槽。
+
+**修复（单数据面 + 单写入口 + 活跃槽持久化）**：
+- CampaignProgress：删除写盘方法 mark_cleared → 纯内存 apply_cleared(level_id, unlock_ids)（只做校验 + 追加 cleared/unlocked）；bind_slot() 由 SaveService 同步；load_progress() 只读槽位。不再 preload SaveData、不再 _store.save。
+- SaveService：**唯一落盘者 save_now()**。每次写盘前强制 progress.bind_slot(slot)、data.slot = slot、data.progress = progress.{cleared,unlocked}（不变量 service.slot == data.slot == progress.slot）；mark_cleared 更新内存 → save_now 单次写 → 失败/回读不到则回滚内存并返回 ok=false；空档补 level_id；save_to_slot 同步绑定 progress.slot、失败回滚三号；delete_slot 删当前槽同时重置 data + progress；boot(p_slot=0) 读取存档目录下 active_slot.txt 作为默认槽（ensure() 重启回到上次活跃槽）；boot（显式槽）/ save_to_slot（成功）写活跃槽指针；指针文件与槽位同目录，headless 测试按进程目录隔离；SaveStore.list_slots 只认 slot_*.json 不受影响。
+- 场景侧仍只调 Save.mark_cleared（HouseScene/BattleScene 未改）；vol1/vol2/vol3 内容、地图、剧本、逻辑未动。
+- ARCH_GUARD 新增两条禁令：① CampaignProgress 不得 _store.save / 不得重新引入 mark_cleared；② store.save( 只能在 save_service.gd（save_store.gd 自身除外），从 CI 层禁止第二个写入口。
+- 重写 test_campaign_progress.gd（21 项）适配新契约：唯一落盘走 Save.mark_cleared、CampaignProgress 无 mark_cleared、尾声走 /root/Save 测试目录真实落盘。
+
+**先红后绿**（新增 test_vol2_clear_slots.gd 23 项）：
+- 旧代码首轮红 **9 项**：A 槽位三处不一致（service=2/data=2/progress=1）、活跃槽文件不存在(-1)、1 号槽被串写 ["fairy_village_01","betegale_lake_01"]、重启默认回 1 号槽；B 重启回到 1 号槽、vol2 通关丢失（cleared 只剩 ["fairy_village_01"]）、选关卡片显示「进入关卡」；C 删除当前槽位后内存仍保留旧 progress、重新写档把旧通关复活。
+- 修复后 23/23 绿：A 真实 vol2 BattleScene（skip 到第 9 章 level_clear）打通并验证三号一致/无串写/活跃槽=2/重启仍已通关；B 存档页 boot(2) 续打后重启仍在 2 号槽且选关卡片「再次挑战」；C 删除后进度清空且不复活。
+- 相关套件全绿：campaign_progress 21 / save_service 19 / unlock_single_truth 11 / save_progress_restart 8 / pause_menu_save 17 / home_continue 8 / saves_page 11 / saves_manage 27 / save_mid_battle 20 / save_ui_restore 24 / save_edge_states 17 / save_data 20 / level_select 11 / party_select 51 / betegale_click 46 / vol3_difficulty_ui 67 / vol3_assets 52 / vol2_clear_slots 23。
+
+**最终验证**：check_volumes.ps1 -Scope shared **PASS（283s）**：章节隔离审计 OK、指纹 OK、digest 42/42、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **233 套件 / 9,397 断言 / 0 失败 / WALL 108.5s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
+
+**影响层**：L1 存档系统（SaveService/CampaignProgress/ARCH 禁令）+ 测试/文档。**影响卷**：vol1/vol2/vol3 内容与逻辑不变（指纹/digest 不变）；修复对所有卷通关落盘生效。**状态所有权**：存档进度/槽位/活跃槽唯一所有者 = SaveService；CampaignProgress 降为纯内存进度 + 只读槽位。**基线**：volume_fingerprints / volume_digest / battle_flow_10 / 存档 20 局 / 大地图 parity 不变。
+
+**未验证项**：真机窗口下「存档→退出→继续游戏→通关→重启」人工走查（headless 已用 boot(0)/选关页/真实 BattleScene level_clear 覆盖等价链）；多个游戏进程同时写同一存档目录仍是最后写入者赢（未做跨进程锁；正常单实例不受影响）；旧存档目录无 active_slot.txt 时默认 1 号槽（与旧行为一致，首次 boot/保存后生成指针）。
+
+
 
 

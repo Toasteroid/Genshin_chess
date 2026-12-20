@@ -2,6 +2,7 @@
 
 ## 2026-12-19（vol3 开工 T0–T1：口径冻结 + Hediff AP 上限修正）
 
+- **存档修复（2026-12-20 vol2 通关状态丢失）**：根因是存档层仍有两个写入口/两个槽位真相/活跃槽不持久化（CampaignProgress.mark_cleared 直接 _store.save + 自己的 slot 不随 save_to_slot 更新；删除当前槽不重置 progress；重启永远 boot 1 号槽）。修复：CampaignProgress 改为纯内存 apply_cleared + bind_slot（不再写盘）；SaveService.save_now 成为唯一写槽位入口并强制 service.slot == data.slot == progress.slot 与 data.progress == progress.*；mark_cleared 写后回读验证、失败回滚；save_to_slot 失败回滚并与目标槽绑定；delete_slot 同时清 data+progress；boot(p_slot=0) 读取同目录 active_slot.txt 活跃槽并持久化（重启回到上次存档槽）；ARCH_GUARD 增两条禁令（CampaignProgress 不写盘/无 mark_cleared；store.save 只在 save_service.gd）；新增 test_vol2_clear_slots.gd 23 项（先红 9 项：旧代码串写 1 号槽、重启回 1 号槽致 vol2 通关丢失、选关卡片退回「进入关卡」、删除槽位进度复活；修后 23/23 绿，真实 vol2 BattleScene 走到 level_clear 验证）；重写 test_campaign_progress.gd 21 项。最终 -Scope shared PASS 283s：全量 **233 套件 / 9,397 断言 / 0 失败 / WALL 108.5s**；指纹/digest/flow/存档对拍/大地图 parity 不变。详见 DECISIONS 一二二 / REGRESSIONS。
 - **T0**：重读更新后的 vol3 剧本（3 首 BGM：`jovian_cycle` / `close_the_gates` / `ceta`）；13 条口径写入 DECISIONS 一〇七；建立活任务清单 `doc/关卡说明/第一次军事演习-上/任务清单.md`。
 - **T1**：`HediffDefinition.ap_max_delta` + `HediffInstance.ap_max_delta()` + `UnitState.hediff_ap_max_delta()/apply_turn_ap_cap()` + `TurnStartAction` 在回合开始时读取一次 → 迷茫的公用地基（现有 Hediff 缺省 0，vol1/vol2 行为不变）。守卫 `test_hediff_ap_max.gd` 11 项（旧代码 3 红）。
 - **门禁欠账（T1 时暴露）**：`flow_snapshot.gd` 没接 `LevelClearRule`（9c5480ad 之后胜利局被当 stalemate）；已接线并重存 `battle_flow_10.json`（终态/决策 10/10 与旧基线一致，流程差异仅为 5fba3b02 的 `SKILL_USED` 事件）→ compare 71/71 PASS。
