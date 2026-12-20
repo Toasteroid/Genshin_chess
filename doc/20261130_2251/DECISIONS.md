@@ -3408,5 +3408,33 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响层：L1 共享内容/资产 + vol3 私有内容素材。**影响卷**：vol3 指纹变（BGM/settle 从 missing→实际字节）；vol1/vol2/shared 指纹不变；digest/flow/save/bigmap 不变。
 **未验证项**：真机 BGM 播放/切换/循环与三首曲目观感（T14 真机）；背景 settle_1/2 在 16:9 下的裁切/构图（2400×1792 载入后由 StoryView 缩放，T14 截图）；4 个新敌人头像裁切观感（按 680 顶部裁/512 规则生成，用户可能想换更贴身裁切，可再调）；大头像在英雄面板/行动轴/图鉴的实机显示效果 → T14。另：ffmpeg 仅用于本地转码（imageio-ffmpeg 临时装到用户环境），未写进项目依赖；转换后的 ogg 已入仓。
 
+---
+
+## 一二一、2026-12-19 vol3 内容 T14：最终基线、真实点击流程、训练状态快照、手测清单与回滚点
+
+**范围**：vol3 最终基线收口（指纹/digest/全量）、真实像素点击流程（选人页敌情简报 + 战斗场景从开场红框到尾声 level_clear）、训练状态快照/重试/JSON 往返恢复、手测清单逐项填证据、最终文档同步与回滚 tag。
+
+**真实点击流程（test_vol3_click_flow.gd 26 项，约 36s）：**
+- 选人页（vol3）：真实 Viewport.push_input 鼠标左键点击「敌情简报」按钮 → 弹层打开（文本=自动统计 16 敌军/无假人）→ 真实点击「关闭」→ 收起。
+- 战斗场景（battle.tscn level_id=fairy_village_trainground，pacing=false/auto_advance=false/result_navigation_enabled=false/level_exit_enabled=false）：启动即见开场红框（文本=「欢迎来到至冬，雪原，以及——雪原上的人们。」+ 红色描边）→ 等剧本 wait 5s 自然收起（实测 4843ms）→ StoryRunner.skip_chapter 跳到 vol3_2_anisya（剧情跳过入口；训练要求数据仍由 T10 守卫）→ FullFlowClickDriver 真实点击对话推进 → _advance_until_player_turn → 真实点击「结束回合」直到当前单位=安妮西娅 u3 → _select_actor(3) 真实点格子 → 真实点击通用技能栏「近战砍击」(melee_fire) → armed=melee → 真实点击 T1 靶标 (29,74) 两次（先锁定后开火）→ 靶标 11→10，剧本事件账本 TARGET_DESTROYED(unit=3,tag=melee) ≥1 → 跳到 vol3_6_prebattle → 真实点击开战前对话 → battle_start → vol3_7_battle、第一波 7 真实敌人出现 → 点击机器人（FullFlowClickDriver._combat_bot）真实点击打完全部第一波（wave_cleared，实测 27.6s/79 次动作/10 回合，含真实点击移动/开火/结束回合）→ StoryRunner.skip_chapter 跳 vol3_8_epilogue → 真实点击点完演习后 11 句 → finished_once=true、level_cleared_recorded=true、last_level_exit=res://scenes/ui/level_select.tscn。
+- **runner 预算**：真实点击流程本地单跑约 36s、全量并行实测 42.8s；首轮最终 gate 被 run_all_tests.ps1 默认 30s 看门狗强杀（WATCHDOG: test_vol3_click_flow.gd 超过预算 30s），已把它加入 heavyBudget（test_vol3_click_flow.gd = 60，与 betegale_click=150 / save_random_parity=90 同机制），runner 保持 UTF-8+BOM 且 PowerShell Parser 复检 OK；重跑最终 gate 通过。
+- **未完成/限制**：尝试用点击机器人打完 3 波到 session_over 时，在 round 18 失败于「无法把决策翻译成点击：MOVE(to=(4,16), 7 步)」（同格点击重试后 move_range 不含该落点；未定位是相机/HUD 遮挡或 AI 路径退化），因此真实点击流程在打完第一波后改用 StoryRunner.skip_chapter 跳至演习后章完成尾声与 level_clear 点击验收。三波完整战斗逻辑/结算由 vol3 战斗 digest 3 seeds + T8/T9/T10 自动对局守卫覆盖；**完整三波的真实点击通关仍是未验证项**。
+
+**训练状态快照/重试（test_vol3_training_persistence.gd 9 项）：**
+- 真实 vol3 战斗场景跳到 vol3_2_anisya；等待 BattleRetryFlow 章节快照抓取（chapter=vol3_2_anisya，units、targets.cells=11）；破坏训练状态（打掉 T1 靶标 (29,74) → 10、假人 u6 扣 1 HP）；把快照 JSON.stringify→JSON.parse_string 往返（与存档写盘同构）→ 走 BattleScene.retry_snapshot/retry_chapter/retry_level 同一恢复链重建场景；断言重载后章节=vol3_2_anisya、靶标恢复 11 且 T1 在、假人 u6 HP 恢复且仍 scripted_idle、训练章事件账本清零（TARGET_DESTROYED=0）、14 个 scripted_idle 假人仍在。
+
+**手测清单**：doc/关卡说明/第一次军事演习-上/手测清单.md 逐项填入自动/预览证据；真机主观观感项标 [~] 注明需目视确认（BGM 听感、背景 16:9 裁切、特效动态、头像裁切、红卡发光强度）。
+
+**最终验证（回滚点）：**
+- 最终回滚 tag：shared-L2-2026-12-19-t14（T0–T13 各阶段 tag 保留）。
+- check_volumes.ps1 -Scope shared **PASS（275s）**：章节隔离审计 OK、指纹 OK（vol1/vol2/shared 不变、vol3 最终指纹一致）、digest 42/42 一致、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **232 套件 / 9,372 断言 / 0 失败 / WALL 105.6s**（test_vol3_click_flow 并行实测 42.8s，已进 heavyBudget=60）、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
+- 最终基线：volume_fingerprints.json（vol1/vol2/shared 自 T11 全局数据重签后保持；vol3 最终为 b8c60d920a991d7df165e9ce760982b9047b5c2ebfbbdee1f536a214129f297f）；volume_digest.json 未变（42/42）；battle_flow_10.json/存档/大地图基线未变；doc_integrity 25/25。
+- vol1/vol2 轨迹：内容与逻辑零修改（内容族/资产/剧本/对局 digest 全一致）；唯一变更是 T11 因全局 data/skill_effects.json 导致的指纹重签（设计预期，逻辑/digest 未变）与 T13 未重写既有头像；T12/T13 vol3 之外指纹不变；终验 gate 确认全部一致。
+
+**影响面：**
+- 写：tests/test_vol3_click_flow.gd(新) / tests/test_vol3_training_persistence.gd(新) / 手测清单 / 任务清单 / DECISIONS / CHANGELOG / AGENTS·BUILD·README 计数 / STATE_OWNERS 矩阵。
+- 读：全部既有测试与基线（无生产代码改动）。
+- 未验证项（最终）：完整三波真实点击通关（点击机器人 round18 失败，仅第一波真实点击 + 后两波 digest/自动对局覆盖）；真机主观美术/听感（BGM/背景/特效/头像裁切/红卡发光）待目视；特效默认参数待用户确认（T11 静态预览）；vol3 digest seed 20261206 自动对局到 200 回合上限（T9 已知；over=true、steps=1102；seed2/3 14/17，T14 未改 digest 行为，属自动对局参数平衡问题，不影响判胜/通关）。
+
 
 

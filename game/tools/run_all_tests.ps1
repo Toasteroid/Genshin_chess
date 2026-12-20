@@ -21,7 +21,7 @@ Remove-Item $runDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 $watchdogSeconds = 30
 # 唯一例外：20 局存档对拍（实测 ~62s）。除它之外任何套件超过 30s 都按「卡死/性能问题」处理。
-$heavyBudget = @{ 'test_save_random_parity.gd' = 90; 'test_betegale_click.gd' = 150 }
+$heavyBudget = @{ 'test_save_random_parity.gd' = 90; 'test_betegale_click.gd' = 150; 'test_vol3_click_flow.gd' = 60 }
 $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
 $proj = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $tests = Get-ChildItem (Join-Path $proj 'tests') -Filter $Filter | Select-Object -ExpandProperty Name

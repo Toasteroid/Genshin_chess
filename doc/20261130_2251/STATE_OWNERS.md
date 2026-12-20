@@ -102,5 +102,6 @@
 | 飘字事件语义（DAMAGE_DEALT 收口） | test_float_text_layer, test_vol3_effects, test_ui_battle_scene_flow |
 | 高难度关卡 UI（difficulty / 红卡 / 选人警告 / 敌情简报） | test_vol3_difficulty_ui, test_level_select_page, test_party_select_page, test_party_builder, test_campaign_progress |
 | vol3 资源导入与资产归属（BGM ogg / settle 背景 / 敌人头像） | test_vol3_assets, test_volume_audit, test_content_pipeline, test_vol3_script, test_bgm |
+| vol3 真实点击全流程 / 训练状态快照往返（T14） | test_vol3_click_flow, test_vol3_training_persistence, test_vol3_training_mechanics, test_vol3_difficulty_ui, test_vol3_script |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。
