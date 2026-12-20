@@ -1,55 +1,39 @@
 class_name CampaignProgress
 extends RefCounted
-## 战役进度：已通关 / 已解锁（纯数据层：只有内存状态 + 只读槽位，不直接落盘）。
+## 战役进度：已通关 / 已解锁（**纯内存数据对象**）。
 ##
-## 存在 SaveStore 的槽位里（progress = {cleared, unlocked}）；本类只读槽位 + 改内存状态。
-## **唯一落盘入口 = SaveService.save_now / Save.mark_cleared**（AGENTS §15.5 判例表「通关落盘」）。
-## 以前本类 mark_cleared 直接 _store.save，和 SaveService.save_now 构成两个写入口；
-## 槽位切换后两边各写各的，vol2 通关会被旧槽位的 cleared 列表覆盖（用户 2026-12-20 再次报障）。
+## 本类不持有 store、不读盘、不写盘；唯一的数据来源与落盘 = SaveService：
+##   boot:              SaveService 从槽位读出 data.progress → load_from_dict()
+##   save_now:          SaveService 写盘前 to_progress_dict() → data.progress
+##   mark_cleared:      SaveService 调 apply_cleared() 改内存 → save_now 单次写盘 → 回读验证
+## 这样「内存 progress / data.progress / 盘上 progress」只有 SaveService 一个owner 在同步，
+## 不会再有第二份 slot / store / mark_cleared 写入口（AGENTS §15.5 判例表「通关落盘」）。
 
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 
-var slot: int = 1
 var cleared: Array[String] = []
 var unlocked: Array[String] = []
 var last_error: String = ""
-var _store: SaveStore = null
 
 
-func setup(p_store: SaveStore = null, p_slot: int = 1) -> void:
-	# 没有 store 就报错，不静默自造一份（那会写到另一个目录，成为第二份真相）。
-	# 只读查询（is_cleared 之类）/测试注入 UI 进度时允许无 store。
-	_store = p_store
-	if _store == null:
-		push_error("CampaignProgress: setup 没有拿到 SaveStore（无法读盘）")
-	slot = maxi(1, p_slot)
-
-
-## 绑定槽位（唯一所有者是 SaveService：boot / save_to_slot / delete_slot 时同步）。
-func bind_slot(p_slot: int) -> void:
-	slot = maxi(1, p_slot)
-
-
-## 从槽位读进度；没有存档当空进度（不报错，第一关就是空进度开始）。
-## 只读：绝不写盘。
-func load_progress() -> bool:
+## 从槽位里保存的 progress 段加载数组（只由 SaveService 在 boot 时调用；自身不读盘）。
+func load_from_dict(raw: Dictionary) -> void:
 	cleared.clear()
 	unlocked.clear()
-	if _store == null:
-		return false
-	var data = _store.load_slot(slot)
-	if data == null:
-		return true
-	var raw: Dictionary = {}
-	if data.progress is Dictionary:
-		raw = data.progress
 	for id: Variant in (raw.get("cleared", []) as Array):
 		cleared.append(str(id))
 	for id: Variant in (raw.get("unlocked", []) as Array):
 		unlocked.append(str(id))
-	return true
+
+
+## 序列化给 SaveData.progress（只由 SaveService.save_now 调用）。
+func to_progress_dict() -> Dictionary:
+	return {
+		"cleared": cleared.duplicate(),
+		"unlocked": unlocked.duplicate(),
+	}
 
 
 func is_cleared(level_id: String) -> bool:
@@ -58,13 +42,12 @@ func is_cleared(level_id: String) -> bool:
 
 ## 存档里缓存的「已解锁」名单。
 ## **不是解锁判据**：判据只有一份 —— CampaignGraph.is_unlocked（campaign.json 的 requires + 已通关集合）。
-## 这里只用于展示/兼容旧档；调用方不许拿它来开关卡（AGENTS §15.5 判例表「解锁关系」）。
+## 只用于展示/兼容旧档；调用方不许拿它来开关卡（AGENTS §15.5 判例表「解锁关系」）。
 func is_unlocked(level_id: String) -> bool:
 	return unlocked.has(level_id)
 
 
 ## 把一次通关写进**内存状态**（纯变更，不落盘）。
-## 唯一持久化入口是 SaveService.mark_cleared（更新内存 → save_now 单次写盘 → 回读验证）。
 func apply_cleared(level_id: String, unlock_ids: Array = []) -> Dictionary:
 	if level_id.is_empty():
 		last_error = "关卡 id 为空"

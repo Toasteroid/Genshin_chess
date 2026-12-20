@@ -446,4 +446,5 @@
 - **修复**：CampaignProgress 变成纯内存（apply_cleared + bind_slot + 只读 load_progress，删除 mark_cleared）；SaveService.save_now 成为唯一写槽位入口并强制三槽号一致与 progress→data.progress 同步；mark_cleared 写后回读验证失败回滚；save_to_slot 同步绑定/回滚；delete_slot 清 data+progress；boot(0) 读同目录 `active_slot.txt`；boot/save_to_slot/delete_slot 写活跃槽；ARCH_GUARD 新增两条禁令（CampaignProgress 不得写盘/无 mark_cleared；store.save 只能出现在 save_service.gd）。
 - **守卫**：`test_vol2_clear_slots.gd` 23 项（真实 BattleScene 走到 level_clear、选关卡片、重启活跃槽、删除槽位）；重写 `test_campaign_progress.gd` 21 项；相关 save/progress/UI 套件全绿；详见 DECISIONS 一二二。
 - **违反条款**：§15.1（同一能力两个写入口/两个数据面）、§16.2 血律一（写盘入口必须唯一且自带回读验证）。
+- **后续清零（同日，按用户「严格零冗余」要求）**：CampaignProgress 彻底纯内存（删 store/slot/setup/bind_slot/load_progress）；删 HouseScene/LevelSelectPage 的 progress_override 与 HouseScene.progress；删 BattleScene._verify_cleared_on_disk 重复回读与旧注释；ARCH_GUARD 新增/强化三条禁令（CampaignProgress 纯内存、仅 SaveService 可 new、禁 progress_override）；测试改为只读真实 /root/Save。详见 DECISIONS 一二三。
 

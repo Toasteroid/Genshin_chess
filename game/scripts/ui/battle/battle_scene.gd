@@ -15,7 +15,6 @@ const BattleCinematicControllerClass = preload("res://scripts/ui/battle/battle_c
 const BattleStoryWiringClass = preload("res://scripts/ui/battle/battle_story_wiring.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const RejectClass = preload("res://scripts/ui/battle/reject.gd")
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
 const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
 const AreaWarningLayerClass = preload("res://scripts/ui/battle/area_warning_layer.gd")
@@ -861,48 +860,25 @@ func _complete_level_and_exit() -> void:
 		push_warning("BattleScene: 通关了但没有 level_id，记不了进度")
 		Reject.warn("通关", "缺少 level_id，进度没记", "关卡必须由 level_id 进入")
 	else:
-		# 解锁名单由 Save.mark_cleared 内部按战役图推导（唯一来源），这里不再自己算一份
-		# **唯一写入口 = Save.mark_cleared**（它内部 progress.mark_cleared → 同步 data.progress → save_now）。
-		# 这里直接调 progress.mark_cleared 会绕开「同步 data.progress」这一步：
-		# 之后任何一次 save_now（自动存档 / 战斗快照 / 清快照）都会用旧的 data.progress 把通关记录覆盖掉 ——
-		# 当场看不出来（内存里 progress 是对的），重启后读盘就没了（用户 2026-12-13 报障「通关记录重启就消失」）。
+		# 解锁名单 + 写盘 + 回读验证全部在 Save.mark_cleared（唯一入口；场景只报结果）
 		var save_service: Node = get_node_or_null("/root/Save")
-		var result: Dictionary = {"ok": false, "reason": "没有 Save 服务（无法保证落盘）"}
-		var progress: CampaignProgress = null
 		if save_service != null:
 			save_service.ensure()
-			progress = save_service.progress
-			result = save_service.mark_cleared(level_id)
-		else:
-			# 没有存档服务就**不许**自己 new 一个 CampaignProgress 去写：
-			# 那是第二份真相（§15.5 判例表「通关落盘」）。宁可报错也不静默写一个别的地方。
-			push_error("BattleScene: 没有 /root/Save，通关无法落盘")
-			Reject.warn("通关", "没有存档服务，通关没记", level_id)
-		if bool(result.get("ok", false)):
-			# 落盘后**回读验证**：通关必须真的在盘上，不能只看内存。
-			var verified: bool = _verify_cleared_on_disk(progress, level_id)
-			if verified:
+			var result: Dictionary = save_service.mark_cleared(level_id)
+			if bool(result.get("ok", false)):
 				print("[通关] %s 已记录并回读确认" % level_id)
 			else:
-				push_error("BattleScene: 通关已写但回读不到：%s（存档没落盘）" % level_id)
-				Reject.warn("通关", "写盘后回读不到通关记录", level_id)
+				var reason: String = str(result.get("reason", ""))
+				push_error("BattleScene: 通关进度写入失败：%s" % reason)
+				Reject.warn("通关", "进度写入失败：%s" % reason, level_id)
 		else:
-			var reason: String = str(result.get("reason", ""))
-			push_error("BattleScene: 通关进度写入失败：%s" % reason)
-			Reject.warn("通关", "进度写入失败：%s" % reason, level_id)
+			# 没有存档服务就**不许**自己 new 进度对象去写（§15.5 判例表「通关落盘」）
+			push_error("BattleScene: 没有 /root/Save，通关无法落盘")
+			Reject.warn("通关", "没有存档服务，通关没记", level_id)
 	last_level_exit = LEVEL_SELECT_SCENE
 	_set_hud("剧情完结：返回选关")
 	if level_exit_enabled:
 		get_tree().change_scene_to_file(LEVEL_SELECT_SCENE)
-
-
-## 回读验证：把进度从**盘上**重新读一遍，确认通关记录真的写进去了。
-## 只看内存等于没验 —— 这正是「重启后记录消失」那类 bug 藏身处。
-func _verify_cleared_on_disk(progress: CampaignProgress, level_id: String) -> bool:
-	if progress == null:
-		return false
-	progress.load_progress()
-	return progress.is_cleared(level_id)
 
 
 ## 抱人关系的视图同步（唯一出口：关系所有者是 UnitState，视图只是渲染）

@@ -10,7 +10,6 @@ const WeaponRegistryClass = preload("res://scripts/systems/combat/weapon_registr
 const HediffRegistryClass = preload("res://scripts/systems/combat/hediff_registry.gd")
 const LevelSelectScene = preload("res://scenes/ui/level_select.tscn")
 const PartyScene = preload("res://scenes/ui/party_select.tscn")
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 
 const MAP_VOL1: String = "res://data/maps/fairy_village_01.json"
@@ -247,10 +246,13 @@ func _test_opening_popup_data() -> void:
 func _test_level_select_red_card() -> void:
 	print("-- 选关页：高难度红卡 + 发光 --")
 	LevelPickClass.set_pick("", "")
-	var progress: CampaignProgress = CampaignProgressClass.new()
-	progress.cleared = ["fairy_village_01", "betegale_lake_01"]
+	# 进度只有一份：直接用 /root/Save 的 progress（boot 到 headless 测试目录）
+	var save: Node = root.get_node_or_null("Save")
+	_check("Save 服务在（选关红卡）", save != null)
+	if save != null:
+		save.ensure()
+		save.progress.load_from_dict({"cleared": ["fairy_village_01", "betegale_lake_01"], "unlocked": []})
 	var page = LevelSelectScene.instantiate()
-	page.progress_override = progress
 	root.add_child(page)
 	await _frames(4)
 	var cards: Array = []
@@ -302,6 +304,8 @@ func _test_level_select_red_card() -> void:
 		_check("三张卡等高（%s）" % str(heights), equal)
 	page.queue_free()
 	await _frames(2)
+	if save != null:
+		save.progress.load_from_dict({})
 
 
 func _has_text(card: Node, needle: String) -> bool:

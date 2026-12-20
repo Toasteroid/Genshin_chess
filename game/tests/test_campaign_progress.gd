@@ -1,6 +1,6 @@
 extends SceneTree
 ## 通关进度守卫：
-## ① CampaignProgress 是纯内存进度（只读槽位）；**唯一落盘入口是 Save.mark_cleared**；
+## ① CampaignProgress 是纯内存数据对象（无 store/slot/读写盘）；唯一落盘入口是 Save.mark_cleared；
 ## ② 选关页对已通关节点显示「已通关」、未解锁节点按钮禁用；
 ## ③ 尾声场景播完会经 /root/Save 记录通关（数据里的 level_id；解锁由战役图推导）。
 
@@ -18,7 +18,6 @@ func _run() -> void:
 	var store: SaveStore = SaveStore.new()
 	store.dir = DIR
 	store.clear_all_for_tests()
-	# clear_all_for_tests 必须**真的**清空目录（2026-12-07 旧实现把 DirAccess 对象当路径拼接）
 	var seed_data: SaveData = SaveData.new()
 	seed_data.slot = 1
 	seed_data.level_id = "fairy_village_01"
@@ -39,7 +38,6 @@ func _run() -> void:
 	var progress: CampaignProgress = save.progress
 	_check("初始进度可读（空）", progress.cleared.is_empty())
 
-	# 章节归属（DEVELOPMENT.md §7）：进度写入必须知道关卡属于哪一卷
 	_check("fairy_village_01 属于 vol1（%s）" % CampaignProgress.volume_of("fairy_village_01"),
 		CampaignProgress.volume_of("fairy_village_01") == "vol1")
 	_check("未知关卡没有归属（%s）" % CampaignProgress.volume_of("no_such_level"),
@@ -49,34 +47,41 @@ func _run() -> void:
 		not bool(bogus.get("ok", true)) and not progress.is_cleared("no_such_level"))
 	_check("vol1 没有声明能解锁它的前序卷（%s）" % str(CampaignProgress.declared_unlocks_from("vol1")),
 		CampaignProgress.declared_unlocks_from("vol1").is_empty())
-	var snapshot: Array = progress.cleared.duplicate()
-	progress.load_progress()
-	_check("重新读档后已通关集合与内存一致（%s）" % str(progress.cleared),
-		progress.cleared == snapshot)
 
-	# ① 唯一落盘入口 Save.mark_cleared：内存 + 盘上都记通关，解锁由战役图推导
+	# 纯内存序列化往返（不离盘）
+	progress.load_from_dict({"cleared": ["fairy_village_01"], "unlocked": ["betegale_lake_01"]})
+	var roundtrip: Dictionary = progress.to_progress_dict()
+	_check("内存序列化往返保留 cleared/unlocked",
+		(roundtrip.get("cleared", []) as Array).has("fairy_village_01")
+		and (roundtrip.get("unlocked", []) as Array).has("betegale_lake_01"))
+	save.boot(1, DIR)
+
+	# ① 唯一落盘入口 Save.mark_cleared
 	var result: Dictionary = save.mark_cleared("fairy_village_01")
 	_check("记录通关成功（%s）" % str(result.get("reason", "")), bool(result.get("ok", false)))
 	_check("内存里已通关", save.is_cleared("fairy_village_01"))
-	# 战役图里 01 的 next = betegale_lake_01
 	_check("内存里解锁了下一关（%s）" % str(progress.unlocked), progress.is_unlocked("betegale_lake_01"))
+	var disk: SaveData = store.load_slot(1)
+	var disk_progress: Dictionary = disk.progress if disk != null else {}
+	_check("盘上 cleared 含 fairy_village_01", (disk_progress.get("cleared", []) as Array).has("fairy_village_01"))
+	_check("盘上 unlocked 含 betegale_lake_01", (disk_progress.get("unlocked", []) as Array).has("betegale_lake_01"))
+	save.boot(1, DIR)
+	_check("重新读档后仍已通关", save.is_cleared("fairy_village_01"))
+	_check("重新读档后仍已解锁", save.progress.is_unlocked("betegale_lake_01"))
 
-	# 新实例读回（真的落盘）
-	var again: CampaignProgress = CampaignProgress.new()
-	again.setup(store, 1)
-	again.load_progress()
-	_check("读回已通关", again.is_cleared("fairy_village_01"))
-	_check("读回已解锁", again.is_unlocked("betegale_lake_01"))
-
-	# 守卫：CampaignProgress 不得再有第二套写入口（mark_cleared 已退役为纯内存 apply_cleared）
+	# 守卫：CampaignProgress 是纯内存对象（没有 setup/load_progress/mark_cleared/store）
 	var cp_script: GDScript = load("res://scripts/systems/save/campaign_progress.gd") as GDScript
 	var names: Array = cp_script.get_script_method_list().map(func(m: Dictionary) -> String: return str(m.get("name", "")))
-	_check("CampaignProgress 没有 mark_cleared 写盘点（只有 apply_cleared）",
-		not names.has("mark_cleared") and names.has("apply_cleared"))
+	_check("CampaignProgress 只有 apply_cleared/load_from_dict/to_progress_dict（无 mark_cleared/load_progress/setup）",
+		names.has("apply_cleared") and names.has("load_from_dict") and names.has("to_progress_dict")
+		and not names.has("mark_cleared") and not names.has("load_progress") and not names.has("setup"))
+	var cp_source: String = FileAccess.get_file_as_string("res://scripts/systems/save/campaign_progress.gd")
+	_check("CampaignProgress 源码不引用 save_store/持有 store/load_slot",
+		not cp_source.contains("save_store.gd") and not cp_source.contains("_store")
+		and not cp_source.contains("load_slot(") and not cp_source.contains("SaveStoreClass"))
 
-	# 选关页徽标
+	# 选关页徽标（直接读 /root/Save 的进度；无测试注入钩子）
 	var page = load("res://scenes/ui/level_select.tscn").instantiate()
-	page.progress_override = again
 	get_root().add_child(page)
 	await _frames(3)
 	var card: Control = _find_card(page, "fairy_village_01")
@@ -103,11 +108,12 @@ func _run() -> void:
 		guard += 1
 	await _frames(4)
 	_check("尾声播完（finished）", house.finished)
-	var persisted: CampaignProgress = CampaignProgress.new()
-	persisted.setup(store, 1)
-	persisted.load_progress()
-	_check("尾声播完写入了通关（%s）" % str(persisted.cleared), persisted.is_cleared("fairy_village_01"))
-	_check("尾声播完解锁了第二关（%s）" % str(persisted.unlocked), persisted.is_unlocked("betegale_lake_01"))
+	var persisted: SaveData = store.load_slot(1)
+	var p_progress: Dictionary = persisted.progress if persisted != null else {}
+	_check("尾声播完写入了通关（%s）" % str(p_progress.get("cleared", [])),
+		(p_progress.get("cleared", []) as Array).has("fairy_village_01"))
+	_check("尾声播完解锁了第二关（%s）" % str(p_progress.get("unlocked", [])),
+		(p_progress.get("unlocked", []) as Array).has("betegale_lake_01"))
 	house.queue_free()
 	await _frames(1)
 	save.store.clear_all_for_tests()

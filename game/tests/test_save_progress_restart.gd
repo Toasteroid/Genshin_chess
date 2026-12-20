@@ -4,7 +4,6 @@ extends SceneTree
 ##   ② 写完之后**回读盘**必须能读到（只看内存等于没验）；
 ##   ③ 模拟重启（重新 boot 同一目录）后仍在。
 const Pack = preload("res://scenes/battle/battle.tscn")
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
 ## 每个进程独立目录（8 路并行会互相踩）；用 var 因为 get_process_id() 不是常量表达式
 var DIR: String = "user://saves_probe_restart_%d" % OS.get_process_id()

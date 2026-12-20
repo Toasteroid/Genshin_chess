@@ -5,7 +5,6 @@ extends SceneTree
 ##   ② 尾声剧本不再自带 unlocks（mark_cleared 内部按图推导）；
 ##   ③ 数据面只有一份：campaign.json；存档里的 unlocked 是缓存。
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
 const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
@@ -47,17 +46,12 @@ func _run() -> void:
 		(gated.get("requires", []) as Array).has("fairy_village_01"))
 	_check("图：没有通关记录时仍然锁定", not graph.is_unlocked(gated, []))
 
-	# ④ 真实入口：选关页的按钮状态（玩家看到的东西）
+	# ④ 真实入口：选关页的按钮状态（玩家看到的东西）；进度直接读 /root/Save
 	#    存档 unlocked 里有 02、但一关都没通过 → 按钮必须还是「未解锁」
+	save.store.clear_all_for_tests()
+	save.boot(1, DIR)
+	save.progress.load_from_dict({"cleared": [], "unlocked": ["betegale_lake_01"]})
 	var page = (load(LEVEL_SELECT) as PackedScene).instantiate()
-	var fake: CampaignProgressClass = CampaignProgressClass.new()
-	# 选关页只需要「读」进度；仍给一个真 store，避免 setup() 的「没有 store」报错噪音
-	var fake_store = SaveStoreClass.new()
-	fake_store.dir = DIR
-	fake.setup(fake_store, 1)
-	fake.unlocked = ["betegale_lake_01"]
-	fake.cleared = []
-	page.progress_override = fake
 	root.add_child(page)
 	await _frames(6)
 	var locked_button: Button = page.card_buttons.get("betegale_lake_01", null) as Button
@@ -68,13 +62,8 @@ func _run() -> void:
 	await _frames(2)
 
 	#    图满足（01 通关）→ 按钮可点
+	save.progress.load_from_dict({"cleared": ["fairy_village_01"], "unlocked": []})
 	var page2 = (load(LEVEL_SELECT) as PackedScene).instantiate()
-	var fake2: CampaignProgressClass = CampaignProgressClass.new()
-	var fake_store2 = SaveStoreClass.new()
-	fake_store2.dir = DIR
-	fake2.setup(fake_store2, 1)
-	fake2.cleared = ["fairy_village_01"]
-	page2.progress_override = fake2
 	root.add_child(page2)
 	await _frames(6)
 	var open_button: Button = page2.card_buttons.get("betegale_lake_01", null) as Button

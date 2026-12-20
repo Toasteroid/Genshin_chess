@@ -3,7 +3,6 @@ extends Control
 ## 依赖方向：ui → systems/script（Definition/Runner）+ ScriptWorld 接口（DialogueWorld），无反向边。
 
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
 
 ## 本页的内容路径由**场景**声明（AGENTS §12.2：生产代码不写死具体剧情/资产）。
@@ -22,10 +21,6 @@ var return_on_finish: bool = true
 ## 通关记录：尾声只声明「我属于哪个关卡」（level_id）；
 ## 解锁谁由战役图 campaign.json 的 next/requires 决定（唯一来源，AGENTS §15.5 判例表「解锁关系」）
 var level_id: String = ""
-var progress: CampaignProgress = null
-## 测试注入（与 level_select 的 progress_override 同口径）：
-## 并行跑套件时尾声不要把通关写进别人的槽位目录，断言也要读同一份。
-var progress_override: CampaignProgress = null
 ## 尾声（薇斯纳家里的 CG）BGM：曲目由尾声数据里的 bgm 动作决定
 var bgm_player: BgmPlayer = null
 
@@ -89,15 +84,9 @@ func _start() -> void:
 	var data: Dictionary = ConfigLoader.read_json(level_data_path)
 	level_id = str(data.get("level_id", ""))
 	# 通关落盘的**唯一入口是 Save.mark_cleared**（AGENTS §15.5 判例表）。
-	# 测试注入（progress_override）不是第二套写入口：把它塞进服务，服务仍是唯一写者。
 	var service: Node = get_node_or_null("/root/Save")
 	if service != null:
 		service.ensure()
-		if progress_override != null:
-			service.progress = progress_override
-		progress = service.progress
-	elif progress_override != null:
-		progress = progress_override
 	else:
 		push_error("HouseScene: 没有 /root/Save，尾声通关无法落盘")
 	definition = ScriptDefinition.from_dict(data)

@@ -4,7 +4,6 @@ extends Control
 
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const LevelContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
 
@@ -34,23 +33,19 @@ var _levels: Array = []
 var _progress: CampaignProgress = null
 ## 关卡 id → 「进入关卡 / 再次挑战」按钮（只读查询用：测试断言玩家看得到的状态）
 var card_buttons: Dictionary = {}
-## 测试注入：绑到独立存档目录的进度；为空时用 Save 服务（真实流程）
-var progress_override: CampaignProgress = null
 
 
 func _ready() -> void:
 	# 本页没有自己的 BGM：进页先静音，否则上一关的战斗曲会一直响到选关界面
 	# （和「首页音乐带进关卡」是同一类串场问题，用户 2026-12-06 报障）。
 	_stop_music()
-	if progress_override != null:
-		_progress = progress_override
-	elif get_node_or_null("/root/Save") != null:
-		# 进度只有一份（Save 服务持有），页面不自己 new store
-		var service: Node = get_node_or_null("/root/Save")
+	var service: Node = get_node_or_null("/root/Save")
+	if service != null:
+		# 进度只有一份（Save 服务持有）；本页只读 service.progress，不自己 new store/进度
 		service.ensure()
 		_progress = service.progress
 	else:
-		# 没有 Save 服务 = 装配错误（测试请注入 progress_override，不要自造第二份进度）
+		# 没有 Save 服务 = 装配错误（测试请把 /root/Save boot 到测试目录）
 		push_error("LevelSelect: 没有 /root/Save，进度不可读（徽标将按未通关显示）")
 	_build_background()
 	_load_campaign()

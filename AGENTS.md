@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **233 套件 / 9,397 断言 ≈ 109s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **233 套件 / 9,402 断言 ≈ 110s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -850,7 +850,7 @@ tools/run_all_tests.ps1                    # 全量
 | 章/关卡差异 | 共享代码里的 `if vol2 == ...` / 地图名判断 | 全部落数据（关卡 JSON / campaign.json） | ARCH_GUARD check 6（无章/关卡字面量） |
 | 资产归属 | 几卷各自引用同一张图却不声明 | `data/content/asset_ownership.json`（shared / volumes）；T13 起：char_skill_assets/ 归 shared，vol3 声明 3 首 BGM ogg + settle_1/2.jpg；素材文件与导入 sidecar 必须同时存在 | VolumeAudit V10 + `test_vol3_assets` |
 | 生存/结算条件 | 场景里另算一份胜负 | `MissionObjectives` + `BattleSession` | `test_battle_result` / `test_mission_objectives` |
-| 通关落盘 | BattleScene 直接 `progress.mark_cleared`（跳过 data.progress 同步）+ SaveData 自带一份 `mark_cleared`；CampaignProgress 直接 `_store.save` + 自己的 slot（第二写入口/第二槽位真相） | **唯一入口 `Save.mark_cleared`**（CampaignProgress `apply_cleared` 只改内存 → `SaveService.save_now` 单次写盘，同步 `data.progress` 与 `service.slot/data.slot/progress.slot` 三号一致 → 回读盘验证）；重启 `boot(0)` 读活跃槽 `active_slot.txt` | `test_save_progress_restart` / `test_vol2_clear_slots` / `test_campaign_progress` / ARCH_GUARD 两条新禁令 |
+| 通关落盘 | BattleScene 直接 `progress.mark_cleared`（跳过 data.progress 同步）+ SaveData 自带一份 `mark_cleared`；CampaignProgress 直接 `_store.save` + 自己的 slot；页面 `progress_override` 注入第二份进度 | **唯一入口 `Save.mark_cleared`**：CampaignProgress 纯内存值对象（无 store/slot/读写盘：`apply_cleared`/`load_from_dict`/`to_progress_dict`）→ `SaveService` 唯一读盘 boot / 唯一写盘 `save_now`（同步 `data.progress` 与 `service.slot/data.slot` 一致 → 回读盘验证，失败回滚内存）；重启 `boot(0)` 读活跃槽 `active_slot.txt`；页面/场景只读 `/root/Save.progress` | `test_save_progress_restart` / `test_vol2_clear_slots` / `test_campaign_progress` / `test_level_select_page` / `test_unlock_single_truth` / ARCH_GUARD 三条存档禁令（纯内存 / 仅 SaveService 可 new / 禁 progress_override） |
 | 关卡结束条件 | 会话里写死「敌方全灭 = 胜利」（营救关被巡逻兵全灭误判） | **`LevelClearRule`（shared）+ 关卡 JSON 顶层 `clear` 段**：annihilation / rescue / defense / survival + `gate` 剧本闸门 | `test_level_clear_rule` / `test_battle_result` / ContentValidator |
 | 救援计数 | `session.extracted_count`（事件累加、不进快照）vs `SurvivorTimer.rescued`（派生） | **`session.rescued_count()`** = `SurvivorTimer.rescued(units)`（随单位存档） | `test_survivor_timer` / `test_betegale_click` |
 | 解锁关系 | 尾声剧本 `unlocks` + 存档 `unlocked` OR 战役图（三处数据两份判据，且跨卷解锁方向读反被 OR 掩盖） | **`campaign.json` 的图（next / requires）**；`Save.mark_cleared` 内部按图推导；存档 unlocked 只作展示 | `test_unlock_single_truth` |
@@ -919,7 +919,7 @@ tools/run_all_tests.ps1                    # 全量
 
 **血律一：任何「状态」都只许有一个写入口，且写入口必须自带回读验证。**
 A1/A9 是同一个病：内存里对了就以为成了，实际盘上被旧值覆盖。凡是「写盘 / 写档 / 改别人的状态」，
-**写完必须从落盘处读回来验证**（`_verify_cleared_on_disk`），失败当场 `push_error` + `Reject`，不许静默。
+**写完必须从落盘处读回来验证**（`SaveService.mark_cleared` 的唯一回读验证），失败当场 `push_error` + `Reject`，不许静默。
 
 **血律二：改「判定」必须同时改「表现出口」，并且断言玩家看到什么。**
 A2/A3/A4/A5 全部是「判定改对了、屏幕还是死的」。§14.4 只说了断言要看表现层，这一章补上操作口径：

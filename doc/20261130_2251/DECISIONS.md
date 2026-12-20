@@ -3463,9 +3463,42 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **最终验证**：check_volumes.ps1 -Scope shared **PASS（283s）**：章节隔离审计 OK、指纹 OK、digest 42/42、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **233 套件 / 9,397 断言 / 0 失败 / WALL 108.5s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
 
-**影响层**：L1 存档系统（SaveService/CampaignProgress/ARCH 禁令）+ 测试/文档。**影响卷**：vol1/vol2/vol3 内容与逻辑不变（指纹/digest 不变）；修复对所有卷通关落盘生效。**状态所有权**：存档进度/槽位/活跃槽唯一所有者 = SaveService；CampaignProgress 降为纯内存进度 + 只读槽位。**基线**：volume_fingerprints / volume_digest / battle_flow_10 / 存档 20 局 / 大地图 parity 不变。
+**影响层**：L1 存档系统（SaveService/CampaignProgress/ARCH 禁令）+ 测试/文档。**影响卷**：vol1/vol2/vol3 内容与逻辑不变（指纹/digest 不变）；修复对所有卷通关落盘生效。**状态所有权**：存档进度/槽位/活跃槽唯一所有者 = SaveService；CampaignProgress 降为纯内存进度（不持 store/slot/不读写盘）。**基线**：volume_fingerprints / volume_digest / battle_flow_10 / 存档 20 局 / 大地图 parity 不变。
 
 **未验证项**：真机窗口下「存档→退出→继续游戏→通关→重启」人工走查（headless 已用 boot(0)/选关页/真实 BattleScene level_clear 覆盖等价链）；多个游戏进程同时写同一存档目录仍是最后写入者赢（未做跨进程锁；正常单实例不受影响）；旧存档目录无 active_slot.txt 时默认 1 号槽（与旧行为一致，首次 boot/保存后生成指针）。
+
+---
+
+## 一二三、2026-12-20 存档层严格清零冗余（删 progress_override / CampaignProgress store·slot / 场景重复回读 / 旧注释）
+
+**用户要求**：「现在就做吧。如果不做到严格的零冗余，迟早这些东西还会在未来的某次修改中回来。」
+
+**删除/收敛（全部已提交）**：
+- CampaignProgress 彻底纯内存：删除 preload SaveStore/SaveData、_store、slot、setup()、bind_slot()、load_progress()；只保留 cleared/unlocked + apply_cleared() / load_from_dict() / to_progress_dict() + volume_of/unlocks_after/declared_unlocks_from 静态查询。Progress 不再持有任何磁盘入口；读写盘与槽位只属于 SaveService。
+- SaveService：boot 读一次槽位 data 后 load_from_dict(data.progress)；save_now 写盘前 to_progress_dict()；mark_cleared 失败回滚改用内存 backup 字典（不再重读盘）。
+- 删除测试注入钩子：HouseScene 的 progress_override 与 progress 成员、LevelSelectPage 的 progress_override；页面/尾声只读 /root/Save.progress。测试改为把 /root/Save boot 到测试目录/默认 headless 目录后直接读写 service.progress（test_campaign_progress / test_level_select_page / test_unlock_single_truth / test_vol3_difficulty_ui）。
+- 删除 BattleScene._verify_cleared_on_disk（回读验证唯一在 SaveService.mark_cleared）；删除 battle_scene.gd 中旧 progress.mark_cleared 注释；save_service.gd 中 progress.slot 旧注释同步删除。
+- 保留但明确不是平行系统：SaveData.progress 是磁盘存档 schema 的序列化字段（save_now 唯一同步）；CampaignProgress.unlocked 是展示缓存（不参与解锁判定，判据只有 campaign.json）；SaveStore.rename_slot 内部 save 只改名字不碰 progress；ARCH 白名单仅 save_service.gd / save_store.gd。
+
+**守卫升级（ARCH_GUARD BANNED_SURFACES）**：
+- CampaignProgress 纯内存规则强化：源码禁止出现 SaveStore / SaveData / _store / load_slot / func mark_cleared / func load_progress / func setup。
+- 新增：除 save_service.gd 外，任何脚本不得 CampaignProgress.new() / CampaignProgressClass.new()（进度对象单一所有者）。
+- 新增：任何脚本不得出现 progress_override（界面/测试注入第二份进度已退役）。
+- 原有「store.save 只能在 save_service.gd」保留。
+
+**相关测试**（全部改为无注入钩子，读取真实 /root/Save 或直接槽位文件校验）：
+- test_campaign_progress **24**（新增纯对象源码断言 + 无 override 的选关徽标 + 尾声真实写盘）；
+- test_vol2_clear_slots **23**（真实 vol2 BattleScene 到 level_clear / 选关卡片 / 重启活跃槽 / 删除槽位）；
+- test_level_select_page 12 / test_unlock_single_truth 11 / test_vol3_difficulty_ui 68 / test_save_service 19 / test_save_progress_restart 8 / test_pause_menu_save 17 / test_home_continue 8 / test_saves_page 11 / test_betegale_click 46。
+- 清理过程首轮：test_vol2_clear_slots 因旧断言读取已删除的 progress.slot 卡住超时（无 quit）→ 更新为 service.slot == data.slot 后 23/23 绿；test_campaign_progress 源码断言误把注释 SaveData.progress 当引用 → 改为检查 save_store.gd/_store/load_slot/SaveStoreClass 后 24/24 绿。
+- ARCH_GUARD 9 项 0 失败 6 告警；doc_integrity 25/25。
+
+**最终验证**：check_volumes.ps1 -Scope shared **PASS（287s）**：章节隔离审计 OK、指纹 OK、digest 42/42、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **233 套件 / 9,402 断言 / 0 失败 / WALL 109.6s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
+
+**影响层**：L1 存档层（接口收敛 + 测试/ARCH 守卫）；**影响卷**：vol1/vol2/vol3 内容/逻辑/指纹/digest 不变。**状态所有权**：存档进度/槽位/活跃槽唯一所有者 = SaveService；CampaignProgress 纯内存值对象；页面/场景只读。**基线**：volume_fingerprints / volume_digest / battle_flow_10 / 存档 20 局 / 大地图 parity 不变；全量套件数不变（233），断言 +5（9,397→9,402）。
+
+**未验证项**：同 122（真机人工走查 / 跨进程并发写未加锁）；旧存档目录缺失 active_slot.txt 时默认 1 号槽。
+
 
 
 

@@ -4,17 +4,14 @@ extends Node
 ## 分工：
 ##   SaveData      —— 一份存档里有什么（纯数据 + 校验）
 ##   SaveStore     —— 槽位读写（user://saves/slot_N.json，先写 .tmp 再改名）
-##   CampaignProgress —— 通关/解锁的内存状态（只读槽位；**不直接写盘**）
-##   本服务        —— 唯一落盘者（save_now）：启动/切槽读档、选人/战斗/通关全部走这里。
+##   CampaignProgress —— 纯内存通关/解锁数组（无 store、无 slot、无读盘/写盘）
+##   本服务        —— 唯一落盘者（save_now）与唯一读盘者（boot）：启动/切槽读档、选人/战斗/通关全部走这里。
 ##
 ## 唯一真相不变量（AGENTS §15「一个能力 = 一份数据面 + 一个触发者」）：
-##   service.slot == data.slot == progress.slot（切槽/开档/删档后必须一致）
-##   盘上 progress == progress.cleared/unlocked == data.progress（save_now 同步后写一次）
+##   service.slot == data.slot（切槽/开档/删档后必须一致）
+##   盘上 progress == progress.{cleared,unlocked} == data.progress（save_now 同步后写一次）
 ##   活跃槽指针 active_slot.txt 由本服务写，启动时 boot(0) 读取。
-## 以前这里有两个写入口（CampaignProgress.mark_cleared 直接 _store.save + 本服务 save_now），
-## 且 CampaignProgress.slot 不会随 save_to_slot 更新 → 槽位切换后 vol2 通关被旧槽位进度覆盖、
-## 重启又默认回 1 号槽（用户 2026-12-20 再次报障「vol2 通关经常掉、vol1 从不掉」）。
-##
+## 唯一写槽位入口：save_now 的 store.save(data)。
 ## 失败一律 push_error（不静默），并把最近一次错误留在 last_error。
 
 const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
@@ -120,15 +117,14 @@ func boot(p_slot: int = 0, p_dir: String = "") -> void:
 		resolved_slot = _read_active_slot(new_store.dir)
 	slot = maxi(1, resolved_slot)
 	store = new_store
-	progress = CampaignProgressClass.new()
-	progress.setup(store, slot)
-	progress.load_progress()
 	data = store.load_slot(slot)
 	if data == null:
 		data = SaveDataClass.new()
 		data.slot = slot
 	else:
 		data.slot = slot
+	progress = CampaignProgressClass.new()
+	progress.load_from_dict(data.progress if data.progress is Dictionary else {})
 	_last_autosave_ms = 0
 	last_error = ""
 	_write_active_slot(store.dir, slot)
@@ -142,13 +138,9 @@ func save_now() -> Dictionary:
 		last_error = "存档服务未初始化"
 		push_error("Save: " + last_error)
 		return {"ok": false, "reason": last_error}
-	# 单一真相不变量：槽位号三处一致；progress 是 cleared/unlocked 的唯一来源。
-	progress.bind_slot(slot)
+	# 单一真相不变量：槽位号一致；progress 是 cleared/unlocked 的唯一来源。
 	data.slot = slot
-	data.progress = {
-		"cleared": progress.cleared.duplicate(),
-		"unlocked": progress.unlocked.duplicate(),
-	}
+	data.progress = progress.to_progress_dict()
 	var result: Dictionary = store.save(data)
 	if not bool(result.get("ok", false)):
 		last_error = str(result.get("reason", ""))
@@ -196,7 +188,7 @@ func autosave_battle(snapshot: Dictionary, force: bool = false) -> Dictionary:
 
 ## 保存到指定槽位（关卡内 ESC -> 保存：玩家自己选槽位）。
 ## 会把「关卡 + 队伍 + 进度 + 当前战斗快照」整份写进目标槽位；
-## 目标槽绑定为当前槽（progress.slot 同步），之后自动存档/通关都写回这一格，不串写旧槽。
+## 目标槽绑定为当前槽（slot/data.slot 同步），之后自动存档/通关都写回这一格，不串写旧槽。
 func save_to_slot(p_slot: int, snapshot: Dictionary, display_name: String = "") -> Dictionary:
 	ensure()
 	var target: int = maxi(1, p_slot)
@@ -205,18 +197,13 @@ func save_to_slot(p_slot: int, snapshot: Dictionary, display_name: String = "") 
 		data.battle = snapshot.duplicate(true)
 	var previous_slot: int = slot
 	var previous_data_slot: int = int(data.slot)
-	var previous_progress_slot: int = progress.slot if progress != null else previous_slot
 	slot = target
 	data.slot = target
-	if progress != null:
-		progress.bind_slot(target)
 	var result: Dictionary = save_now()
 	if not bool(result.get("ok", false)):
-		# 写失败就回滚三处槽位号，避免下次自动存档写到错的地方
+		# 写失败就回滚槽位号，避免下次自动存档写到错的地方
 		slot = previous_slot
 		data.slot = previous_data_slot
-		if progress != null:
-			progress.bind_slot(previous_progress_slot)
 		return result
 	_write_active_slot(store.dir, target)
 	return result
@@ -242,7 +229,7 @@ func mark_cleared(level_id: String) -> Dictionary:
 		last_error = "存档服务未初始化"
 		push_error("Save: " + last_error)
 		return {"ok": false, "reason": last_error}
-	progress.bind_slot(slot)
+	var backup: Dictionary = progress.to_progress_dict()
 	var unlocks: Array = CampaignProgressClass.unlocks_after(level_id)
 	var result: Dictionary = progress.apply_cleared(level_id, unlocks)
 	if not bool(result.get("ok", false)):
@@ -258,7 +245,7 @@ func mark_cleared(level_id: String) -> Dictionary:
 	if not bool(saved.get("ok", false)):
 		last_error = "通关写盘失败：%s" % str(saved.get("reason", ""))
 		push_error("Save: " + last_error)
-		progress.load_progress()
+		progress.load_from_dict(backup)
 		return {"ok": false, "reason": last_error}
 	# 写入口自带回读验证（AGENTS §16.2 血律一）：必须能从盘上读回来。
 	var persisted = store.load_slot(slot)
@@ -268,7 +255,7 @@ func mark_cleared(level_id: String) -> Dictionary:
 	if persisted == null or not disk_cleared.has(level_id):
 		last_error = "通关写入后回读不到：%s" % level_id
 		push_error("Save: " + last_error)
-		progress.load_progress()
+		progress.load_from_dict(backup)
 		return {"ok": false, "reason": last_error}
 	return {"ok": true, "reason": ""}
 
@@ -309,8 +296,6 @@ func delete_slot(p_slot: int) -> Dictionary:
 		data = SaveDataClass.new()
 		data.slot = slot
 		progress = CampaignProgressClass.new()
-		progress.setup(store, slot)
-		progress.load_progress()
 		_last_autosave_ms = 0
 		_write_active_slot(store.dir, slot)
 	return {"ok": true, "reason": ""}

@@ -105,9 +105,9 @@ func _run() -> void:
 	var snap: Dictionary = {"chapter": "betegale_2_memory", "units": [], "targets": {}, "waves": {}}
 	var saved: Dictionary = save.save_to_slot(2, snap, "")
 	_check("A 中途保存到 2 号槽成功", bool(saved.get("ok", false)))
-	_check("A 槽位三处一致（service.slot=%d / data.slot=%d / progress.slot=%d）" % [
-		save.slot, save.data.slot, save.progress.slot],
-		save.slot == 2 and save.data.slot == 2 and save.progress.slot == 2)
+	_check("A 槽位一致（service.slot=%d / data.slot=%d）" % [
+		save.slot, save.data.slot],
+		save.slot == 2 and save.data.slot == 2)
 	_check("A 活跃槽指针=2（%d）" % _active_slot(), _active_slot() == 2)
 	_check("A 1 号槽仍是 [vol1]（%s）" % str(_slot_cleared(1)), _slot_cleared(1) == ["fairy_village_01"])
 	BattleRequestClass.set_pending("betegale_lake_01", "res://data/maps/betegale_lake_01.json", _party(), {})

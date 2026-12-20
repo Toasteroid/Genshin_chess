@@ -179,10 +179,22 @@ const BANNED_SURFACES = [
     hit: (text) => /CampaignProgressClass\.new\(\)/.test(stripComments(text)),
   },
   {
-    label: 'CampaignProgress 不得直接写槽位或重新引入 mark_cleared（唯一落盘 = SaveService.save_now）',
-    hint: '进度对象只读槽位 + 改内存（apply_cleared）；SaveService.mark_cleared 更新内存 → save_now 只写一次 → 回读验证',
+    label: 'CampaignProgress 必须是纯内存对象（不得持有 store/自行读写盘/重新引入 mark_cleared）',
+    hint: '只保留 cleared/unlocked 数组 + apply_cleared/load_from_dict/to_progress_dict；读写盘只走 SaveService',
     files: [path.join(gameDir, 'scripts', 'systems', 'save', 'campaign_progress.gd')],
-    hit: (text) => /\b_?store\.save\s*\(|func mark_cleared\s*\(/.test(stripComments(text)),
+    hit: (text) => /SaveStore|SaveData|_store|load_slot|func mark_cleared\s*\(|func load_progress\s*\(|func setup\s*\(/.test(stripComments(text)),
+  },
+  {
+    label: '只有 SaveService 可以创建 CampaignProgress（进度对象单一所有者）',
+    hint: '页面/场景只读 /root/Save.progress；测试要独立进度就把 /root/Save boot 到测试目录',
+    files: walk(path.join(gameDir, 'scripts'), '.gd').filter((file) => path.basename(file) !== 'save_service.gd'),
+    hit: (text) => /CampaignProgress(?:Class)?\.new\s*\(/.test(stripComments(text)),
+  },
+  {
+    label: '界面/场景不得注入平行进度对象（progress_override 已退役）',
+    hint: '页面只读 /root/Save.progress；测试 boot Save 到测试目录，不要再挂第二份 CampaignProgress',
+    files: walk(path.join(gameDir, 'scripts'), '.gd'),
+    hit: (text) => /progress_override/.test(stripComments(text)),
   },
   {
     label: 'SaveStore.save 只能在 SaveService.save_now 里调用（第二写入口会让旧进度覆盖通关记录）',

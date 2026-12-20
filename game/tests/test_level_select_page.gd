@@ -2,7 +2,6 @@ extends SceneTree
 ## 选关界面守卫：卡数量数据驱动、点卡进选人、**两张卡等高**、**已通关徽标**（用户 2026-12-13 报障）。
 const Scene = preload("res://scenes/ui/level_select.tscn")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
-const CampaignProgressClass = preload("res://scripts/systems/save/campaign_progress.gd")
 var _checks: int = 0
 var _failures: int = 0
 
@@ -62,12 +61,13 @@ func _test_layout_and_click() -> void:
 ## 已通关：进度里有这个关卡时，卡片要显示「已通关」并变成「再次挑战」，
 ## 而且**高度不能变**（徽标行永远占位）。
 func _test_cleared_badge() -> void:
-	var progress: CampaignProgress = CampaignProgressClass.new()
-	progress.setup(null, 1)
-	progress.cleared = ["fairy_village_01"]
-	progress.unlocked = ["betegale_lake_01"]
+	# 进度只有一份：直接用 /root/Save 的 progress（boot 到 headless 测试目录）
+	var save: Node = root.get_node_or_null("Save")
+	_check("Save 服务在", save != null)
+	if save != null:
+		save.ensure()
+		save.progress.load_from_dict({"cleared": ["fairy_village_01"], "unlocked": ["betegale_lake_01"]})
 	var page = Scene.instantiate()
-	page.progress_override = progress
 	root.add_child(page)
 	await _frames(4)
 	var cards: Array = _cards(page)
@@ -92,6 +92,8 @@ func _test_cleared_badge() -> void:
 		absf(cleared_card.size.y - other_card.size.y) <= 1.0)
 	page.queue_free()
 	await _frames(2)
+	if save != null:
+		save.progress.load_from_dict({})
 
 
 func _cards(page) -> Array:
