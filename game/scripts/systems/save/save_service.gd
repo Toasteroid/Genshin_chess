@@ -24,14 +24,15 @@ const AUTOSAVE_SECONDS: float = 6.0
 const DEFAULT_SLOT: int = 1
 ## 活跃槽位指针文件（与槽位文件同目录；SaveStore.list_slots 只认 slot_*.json，不会把它当存档）。
 const ACTIVE_SLOT_FILE: String = "active_slot.txt"
-## headless（测试进程）一律用独立目录：跑套件绝不能覆盖玩家的真存档。
+## 测试/headless 进程一律用独立目录：跑套件绝不能覆盖玩家的真存档。
+## 口径集中在 SaveStore.is_headless_process()（DisplayServer/-s/feature），不要再用 OS.has_feature("headless")。
 static func headless_dir() -> String:
-	return "user://saves_headless_%d" % OS.get_process_id()
+	return SaveStoreClass.headless_dir()
 
 
 ## 进程退出时清掉本进程的测试存档目录：并行套件会造出成百上千个目录，别在 user:// 里堆垃圾
 func _exit_tree() -> void:
-	if not OS.has_feature("headless"):
+	if not SaveStoreClass.is_headless_process():
 		return
 	var dir: String = ProjectSettings.globalize_path(headless_dir())
 	if not DirAccess.dir_exists_absolute(dir):
@@ -58,9 +59,7 @@ func _ready() -> void:
 
 ## 当前模式下的默认存档目录（与控制台/正式运行一致）。
 func _default_store_dir() -> String:
-	if OS.has_feature("headless"):
-		return headless_dir()
-	return SaveStoreClass.DIR
+	return SaveStoreClass.default_dir()
 
 
 func _active_slot_path(dir: String) -> String:

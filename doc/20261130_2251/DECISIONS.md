@@ -3521,6 +3521,37 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **未验证项**：真机截图复验（headless 已断言选关卡片文本与后继计数）；后续若加新关卡只需写 requires，不能再写 next（ARCH/CampaignGraph 校验会拒绝）。
 
+---
+
+## 一二五、2026-12-20 vol2 通关标识又消失：真正根因是「headless 判定错误」——全量门禁一直在覆盖玩家真存档
+
+**用户报障**（截图）：vol2 再次显示「进入关卡」（通关标识消失），vol3 显示「已通关」却「未解锁」。用户质问：之前的修复没有修到根子上，重启后立刻丢失。
+
+**真根因（与写盘链本身无关）**：
+- **Godot 4.7.2 实测：--headless 不会让 OS.has_feature("headless") 为 true**（探针输出：DS_NAME=headless、HAS_HEADLESS=false、ARGS=["-s", "res://tools/..."]）。
+- 存档隔离全靠这个判定：SaveStore._init、SaveService._default_store_dir / _exit_tree、BattleSaveCoordinator.maybe_autosave / maybe_clear_saved_battle 都写了 OS.has_feature("headless")。
+- 结果：**所有 headless 测试（含门禁）实际都读写玩家真存档 user://saves**（不是 saves_headless_<pid>），且测试进程退出也不清理。
+- 全量门禁 8 路并行时，这批测试在真存档上互相覆盖：test_party_select_page 裸 SaveStore.new() 调 clear_all_for_tests() 直接清空真存档目录；test_betegale_click / test_vol3_click_flow 等实例化真 BattleScene 并走 Save.mark_cleared / 自动存档；test_level_select_page / test_vol3_difficulty_ui 调 save.ensure() 读真档；各进程先后 boot 了不同时刻的旧快照，长套件最后写回旧画面 → vol2 进度被覆盖/丢失、party/seed 被清空，得到 cleared=[fairy_village_01, fairy_village_trainground]（缺 vol2，所以 vol3 已通关但被 requires 锁定）。
+- 时间线证据：正式存档 slot_1.json 的 mtime=20:03:36，正是 campaign 门禁（19:59–20:04）运行期间；用户 20:04:29 重启（日志 godot2026-12-20T20.04.29.log）就看到 vol2 丢失。**不是通关没写盘，而是每次跑全量验证/门禁把真存档写回去了。** 121/122 的写盘修复本身有效（隔离目录测试全绿），但没修「测试隔离」这个根子。
+
+**修复（headless 判定与目录隔离收口）**：
+- SaveStore：新增唯一判定 is_headless_process() = DisplayServer.get_name()=="headless" 或 OS.has_feature("headless") 或命令行含 -s / --headless；新增 headless_dir() / default_dir()；_init 使用 default_dir()。
+- SaveService：headless_dir() 委托 SaveStore；_default_store_dir() 返回 SaveStore.default_dir()；_exit_tree 用 SaveStore.is_headless_process() 清理测试目录。
+- BattleSaveCoordinator：preload SaveStore，两处 OS.has_feature("headless") 换成 SaveStoreClass.is_headless_process()（headless 测试不再自动存档/清快照进真档）。
+- ARCH_GUARD 新增禁令：除 save_store.gd 本身外，任何脚本不得出现 OS.has_feature("headless")；统一用 SaveStore.is_headless_process()。
+- test_save_service +3 条隔离断言（共 22）：is_headless_process() 为真；裸 SaveStore.new().dir == user://saves_headless_<pid> 且 ≠ user://saves；SaveService._default_store_dir() 同样隔离。
+- 先红后绿：加断言/禁令后旧代码红（test_save_service Parse Error：is_headless_process 不存在；ARCH_GUARD 1 项 FAIL）；修复后 ARCH_GUARD 0 失败、test_save_service 22/22 绿。
+- 真存档保护验证：修复后跑相关套件（party_select_page 51 / level_select_page 13 / vol3_difficulty_ui 68 / betegale_click 46 / vol2_clear_slots 23）前后对 user://saves 全目录做 SHA256 对比 → 完全一致（SAVES_UNTOUCHED=True）；随后 shared 全量门禁前后再次对比 SHA256 → UNTOUCHED=True（见门禁日志）。
+
+**玩家存档修复**：先把被污染存档整目录备份到 saves_backup_before_isolation_fix_20261220_201021；门禁验证「测试不再碰真档」后，把 slot_1.json 的 progress 修回用户截图已证明的进度：cleared=[fairy_village_01, betegale_lake_01, fairy_village_trainground]、unlocked=[betegale_lake_01, fairy_village_trainground]（保留 active_slot.txt=1）；修复前另有第二份备份。被测试冲掉的 party/seed 字段无法还原，不影响通关标识；用户无需重打 vol2。
+
+**最终验证**：check_volumes.ps1 -Scope shared **PASS（276s）**：章节隔离审计 OK、指纹 OK、digest 42/42、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **233 套件 / 9,411 断言 / 0 失败 / WALL 110.1s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0；doc_integrity 25/25。
+
+**影响层**：L1 存档层（测试/正式目录隔离 + BattleSaveCoordinator 的 headless 守卫）+ ARCH_GUARD + 测试；**影响卷**：vol1/vol2/vol3 内容/逻辑/指纹/digest 无变化（存档进度数据修复不改变内容基线）；**状态所有权**：测试进程目录判定唯一来源 = SaveStore.is_headless_process()；正式游戏目录常量仍为 user://saves；**基线**：volume_fingerprints/volume_digest/battle_flow_10/存档 20 局/大地图 parity 不变；全量套件数 233 不变，断言 9,408→9,411（+3）。
+
+**未验证项/教训**：真机窗口复验请重启游戏查看选关页（vol2 应为「已通关/再次挑战」、vol3 已解锁）；已加入「测试不得触碰正式存档」的机械守卫，但以后新增测试若显式写死 user://saves 仍可能绕开默认隔离（ARCH 未扫描测试目录中的硬编码 user://saves，可后续补）。教训：**测试隔离不能建立在一个未经验证的引擎特性判断上；门禁必须附带「不写玩家真档」的验证。**
+
+
 
 
 

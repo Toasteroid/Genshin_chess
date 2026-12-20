@@ -455,3 +455,10 @@
 - **修复**：删除三节点 next 字段（retired）；CampaignGraph 只解析 requires，反向推导 next，出现手写 next 即校验错误；新增 successors_of/successor_count，LevelSelect 用 _graph.successor_count(id)；新增 requires 存在性/自引用校验；vol1/vol2/vol3 指纹重签，测试 test_campaign_graph 18 / test_level_select_page 13 / test_vol3_map_level 57 适配。
 - **守卫**：test_campaign_graph 校验手写 next 被拒 + 后继推导 1/1/0；test_level_select_page 校验卡片文本 vol1=1/vol2=1/vol3=0；详见 DECISIONS 一二四。
 
+## 九、2026-12-20 vol2 通关标识再次消失（测试进程未隔离，全量门禁写玩家真存档）
+
+- **现象**：用户截图 vol2 显示「进入关卡」、vol3 显示「已通关」却「未解锁」；正式存档 slot_1.json 为 cleared=[fairy_village_01, fairy_village_trainground]、unlocked=[betegale_lake_01]（缺 vol2）。
+- **根因**：Godot 4.7.2 --headless 下 OS.has_feature("headless")==false（探针：DisplayServer.get_name()=="headless"）；SaveStore/SaveService/BattleSaveCoordinator 的测试隔离判定全部失效 → 测试与全量门禁直接读写玩家真存档 user://saves。并行测试中 test_party_select_page 裸 SaveStore 清空真档、test_betegale_click/test_vol3_click_flow 等真实场景测试写/回写旧快照，互相覆盖导致 vol2 丢失。正式存档 mtime 20:03:36 落在 campaign 门禁运行期间；用户 20:04:29 重启日志后丢失。
+- **修复**：SaveStore.is_headless_process()（DisplayServer headless / feature / -s）+ default_dir()/headless_dir() 为唯一口径；SaveService、BattleSaveCoordinator 全部改用；ARCH_GUARD 禁止其它脚本用 OS.has_feature("headless")；test_save_service 增加 3 条隔离断言（22）；修复前后对正式 saves 目录做 SHA256 对比，相关套件与全量门禁均 UNTOUCHED；备份并恢复 slot_1（补回 betegale_lake_01 与 unlocked vol3）。
+- **逃逸条款**：§9.1 门禁未证明自身不污染玩家真档（隔离判定未验证）；§16.2 血律三只检查了「跑了/绿了」，没检查「没有破坏玩家数据」。详见 DECISIONS 一二五。
+

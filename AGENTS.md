@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **233 套件 / 9,408 断言 ≈ 109s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **233 套件 / 9,411 断言 ≈ 110s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -853,6 +853,7 @@ tools/run_all_tests.ps1                    # 全量
 | 通关落盘 | BattleScene 直接 `progress.mark_cleared`（跳过 data.progress 同步）+ SaveData 自带一份 `mark_cleared`；CampaignProgress 直接 `_store.save` + 自己的 slot；页面 `progress_override` 注入第二份进度 | **唯一入口 `Save.mark_cleared`**：CampaignProgress 纯内存值对象（无 store/slot/读写盘：`apply_cleared`/`load_from_dict`/`to_progress_dict`）→ `SaveService` 唯一读盘 boot / 唯一写盘 `save_now`（同步 `data.progress` 与 `service.slot/data.slot` 一致 → 回读盘验证，失败回滚内存）；重启 `boot(0)` 读活跃槽 `active_slot.txt`；页面/场景只读 `/root/Save.progress` | `test_save_progress_restart` / `test_vol2_clear_slots` / `test_campaign_progress` / `test_level_select_page` / `test_unlock_single_truth` / ARCH_GUARD 三条存档禁令（纯内存 / 仅 SaveService 可 new / 禁 progress_override） |
 | 关卡结束条件 | 会话里写死「敌方全灭 = 胜利」（营救关被巡逻兵全灭误判） | **`LevelClearRule`（shared）+ 关卡 JSON 顶层 `clear` 段**：annihilation / rescue / defense / survival + `gate` 剧本闸门 | `test_level_clear_rule` / `test_battle_result` / ContentValidator |
 | 救援计数 | `session.extracted_count`（事件累加、不进快照）vs `SurvivorTimer.rescued`（派生） | **`session.rescued_count()`** = `SurvivorTimer.rescued(units)`（随单位存档） | `test_survivor_timer` / `test_betegale_click` |
+| 测试/正式存档隔离 | `OS.has_feature("headless")` 在 Godot 4.7 `--headless` 为 false（测试进程直接读写玩家真存档，全量门禁覆盖玩家进度） | **`SaveStore.is_headless_process()`（DisplayServer.get_name()=="headless" / feature / `-s` 或 `--headless`）→ `SaveStore.default_dir()`**：测试走 `user://saves_headless_<pid>`，正式游戏仍 `user://saves`；SaveService 与 BattleSaveCoordinator 统一调用 | `test_save_service`（3 条隔离断言）+ ARCH_GUARD 禁 `OS.has_feature("headless")`（仅 save_store.gd 可读 feature） |
 | 解锁关系 / 后继节点 | 尾声剧本 `unlocks` + 存档 `unlocked` OR 战役图；campaign.json 手写 `next` 与 `requires` 两份图边会漂移（vol2 后续 0 个节点） | **`campaign.json` 的图，边唯一来源 = `requires`**；`CampaignGraph` 反向自动推导 `next` 并校验 requires 存在/不自引用（手写 next 字段直接拒绝）；`successors_of/successor_count` 供选关文案；`Save.mark_cleared` 按图推导；存档 unlocked 只作展示 | `test_unlock_single_truth` / `test_campaign_graph` / `test_level_select_page` |
 | 暂停状态 | `BattleSaveCoordinator` + `BattleScene` 两处写 `SceneTree.paused` | **`BattleSaveCoordinator`**（`force_resume()` 是唯一入口） | `test_pause_menu_save` |
 | 任务面板文案 | 剧本 `objective_set` 与进度条互写同一个 Label | **`StoryView`：主文案（剧本）+ 进度后缀（MissionObjectives）**互不覆盖 | `test_battle_result` |

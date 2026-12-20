@@ -3,6 +3,7 @@ extends RefCounted
 
 const PauseMenuClass = preload("res://scripts/ui/battle/pause_menu.gd")
 const SaveSlotPickerClass = preload("res://scripts/ui/battle/save_slot_picker.gd")
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
 ## 表现层：关卡内存档与暂停（从 BattleScene 拆出的模块 6）。
 ##
 ## 职责：① 战斗自动存档（每 3 秒落一次盘，Save 服务内部还有节流）；
@@ -58,8 +59,8 @@ func story_active() -> bool:
 ## 战斗自动存档：每 180 帧（约 3 秒）落一次盘（Save 内部还有 6 秒节流），中途退出可以「继续战斗」。
 ## 只在真的在打（本回合系统已就绪、未分胜负）时存。
 func maybe_autosave() -> void:
-	# headless（测试进程）不自动存档：避免污染玩家档位，也避免测试里每 3 秒拼一次快照
-	if OS.has_feature("headless"):
+	# 测试/headless 进程不自动存档：避免污染玩家档位，也避免测试里每 3 秒拼一次快照
+	if SaveStoreClass.is_headless_process():
 		return
 	var service: Node = save_service()
 	if service == null:
@@ -82,7 +83,7 @@ func maybe_autosave() -> void:
 
 ## 胜利：清掉存档里的战斗快照（再进来就是打完的关卡，而不是回到一半）
 func maybe_clear_saved_battle() -> void:
-	if OS.has_feature("headless") or _victory_saved:
+	if SaveStoreClass.is_headless_process() or _victory_saved:
 		return
 	var s: Dictionary = _state.call() if _state.is_valid() else {}
 	var session = s.get("session")

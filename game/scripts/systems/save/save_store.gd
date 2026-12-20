@@ -8,14 +8,34 @@ const DIR: String = "user://saves"
 ## 与 SaveService.headless_dir() 同一口径 —— 凡是直接 new 了裸 SaveStore 的代码（尾声场景、测试夹具），
 ## 跑测试时都不会写进玩家的真存档目录（SAVE_SYSTEM §2 的承诺）。
 const HEADLESS_DIR_FORMAT: String = "user://saves_headless_%d"
-## 实例级目录（默认等于 DIR；headless 下默认走 HEADLESS_DIR_FORMAT）。测试可显式覆盖。
+## 实例级目录（默认等于 DIR；测试/headless 进程默认走 HEADLESS_DIR_FORMAT）。测试可显式覆盖。
 var dir: String = DIR
 
 
-func _init() -> void:
-	# 只在 headless 改变默认值：正式游戏（有窗口）仍然是 user://saves
+## 测试/无窗口进程判定（**唯一口径**）。
+## 2026-12-20 实测：Godot 4.7.2 里 `--headless` 不会让 OS.has_feature("headless") 为 true，
+## 旧代码靠它判定导致测试进程全部读写玩家真存档（user://saves），全量门禁每次把玩家进度冲掉。
+## 必须同时看 DisplayServer 名称与脚本入口（-s）。
+static func is_headless_process() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
 	if OS.has_feature("headless"):
-		dir = HEADLESS_DIR_FORMAT % OS.get_process_id()
+		return true
+	var args: PackedStringArray = OS.get_cmdline_args()
+	return args.has("-s") or args.has("--headless")
+
+
+static func headless_dir() -> String:
+	return HEADLESS_DIR_FORMAT % OS.get_process_id()
+
+
+## 测试进程一律用按 PID 分开的目录；正式游戏仍然是 user://saves。
+static func default_dir() -> String:
+	return headless_dir() if is_headless_process() else DIR
+
+
+func _init() -> void:
+	dir = default_dir()
 ## 用 preload 而不是全局 class_name：headless 跑测试时全局类缓存可能还没收录新脚本
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
 

@@ -10,6 +10,7 @@ extends SceneTree
 ## 8 路并行跑全量时，固定目录会被别的套件踩到（真机踩过：读到的不是自己写的档）
 ## 必须 var：GDScript 的 const 只认编译期常量，OS.get_process_id() 是运行期调用 → 整脚本解析失败。
 var TEST_DIR: String = "user://saves_test_%d" % OS.get_process_id()
+const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -20,6 +21,16 @@ func _initialize() -> void:
 	var service = load("res://scripts/systems/save/save_service.gd").new()
 	get_root().add_child(service)
 	await process_frame
+	# 隔离守卫（2026-12-20）：Godot 4.7 的 --headless 不会让 OS.has_feature("headless") 变 true，
+	# 所以测试进程必须由 SaveStore.is_headless_process() 判定并自动隔离目录，绝不能写玩家真档。
+	var probe_store = SaveStoreClass.new()
+	_check("headless 进程判定为真（%s）" % str(SaveStoreClass.is_headless_process()),
+		SaveStoreClass.is_headless_process())
+	_check("裸 SaveStore 默认目录隔离到 saves_headless_<pid>（%s）" % probe_store.dir,
+		probe_store.dir == "user://saves_headless_%d" % OS.get_process_id()
+		and probe_store.dir != SaveStoreClass.DIR)
+	_check("SaveService 默认目录同样隔离（%s）" % str(service._default_store_dir()),
+		service._default_store_dir() == probe_store.dir and service._default_store_dir() != SaveStoreClass.DIR)
 	# 用独立槽位，避免踩到玩家真档
 	service.boot(90, TEST_DIR)
 	await process_frame

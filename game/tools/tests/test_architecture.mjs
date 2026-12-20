@@ -191,6 +191,12 @@ const BANNED_SURFACES = [
     hit: (text) => /CampaignProgress(?:Class)?\.new\s*\(/.test(stripComments(text)),
   },
   {
+    label: '禁止用 OS.has_feature("headless") 判定测试进程（Godot 4.7 headless 为 false，会把测试写进玩家真档）',
+    hint: '统一用 SaveStore.is_headless_process()（DisplayServer.get_name()=="headless" / -s 脚本入口 / feature）；只有 save_store.gd 自己可以读 feature',
+    files: walk(gameDir, '.gd').filter((file) => path.basename(file) !== 'save_store.gd'),
+    hit: (text) => /OS\.has_feature\(\s*["']headless["']\s*\)/.test(stripComments(text)),
+  },
+  {
     label: '界面/场景不得注入平行进度对象（progress_override 已退役）',
     hint: '页面只读 /root/Save.progress；测试 boot Save 到测试目录，不要再挂第二份 CampaignProgress',
     files: walk(path.join(gameDir, 'scripts'), '.gd'),
