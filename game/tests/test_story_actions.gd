@@ -50,6 +50,26 @@ func _run() -> void:
 	_check("remove_unit 成功（%s）" % str(removed), bool(removed["ok"]))
 	_check("撤场后 is_gone 且不是战死", unit.is_gone() and not unit.is_dead())
 	_check("撤场后不在会话里", not session.units.any(func(u: UnitState) -> bool: return u.unit_id == new_id))
+	_check("撤场后棋盘占用也释放（不再占格）", not scenario.grid.has_unit(new_id))
+
+	# spawn_targets：按训练/章节生成靶子（重复格幂等跳过；越界拒绝）
+	var spawned_t: Dictionary = port.spawn_targets([{"cell": [7, 5], "hp": 2}])
+	_check("spawn_targets 生成成功（%s）" % str(spawned_t), bool(spawned_t.get("ok", false))
+		and int(spawned_t.get("added", 0)) == 1 and scenario.targets.has(Vector2i(7, 5))
+		and scenario.targets.hp(Vector2i(7, 5)) == 2)
+	var dup_t: Dictionary = port.spawn_targets([{"cell": [7, 5], "hp": 1}])
+	_check("spawn_targets 重复格跳过（幂等重试）", bool(dup_t.get("ok", false)) and int(dup_t.get("skipped", 0)) == 1)
+	var bad_t: Dictionary = port.spawn_targets([{"cell": [99, 99], "hp": 1}])
+	_check("spawn_targets 越界被拒", not bool(bad_t.get("ok", true)))
+
+	# control_units：特训期只允许操作被特训者（白名单由 session 持有；空/不存在/敌方被拒）
+	var ctrl_ok: Dictionary = port.set_controlled_units([1])
+	_check("control_units 合法（u1）且只放行白名单", bool(ctrl_ok.get("ok", false))
+		and session.is_player_controlled(1) and not session.is_player_controlled(new_id))
+	_check("control_units 空列表/不存在/非我方被拒",
+		not bool(port.set_controlled_units([]).get("ok", true))
+		and not bool(port.set_controlled_units([999]).get("ok", true)))
+	session.set_controlled_units([])
 
 	# camera：没有相机控制器 → 明确拒绝（不是静默）
 	var focus: Dictionary = port.focus_cell(Vector2i(3, 3))
@@ -84,8 +104,8 @@ func _run() -> void:
 	_check("宿主启动", host.start(level, session, scenario, scenario.grid, null, parent, func(_t: String) -> void: pass, port))
 	var spawned_ok: bool = scenario.units.any(func(u: UnitState) -> bool: return u.unit_id == 7)
 	_check("剧本 spawn_unit 生效", spawned_ok)
-	_check("剧本 move_unit 生效", scenario.grid.get_cell_of(7) == Vector2i(8, 7))
-	_check("剧本 remove_unit 生效（u7 已撤场）", scenario.unit_by_id(7).is_gone())
+	_check("剧本 move_unit + remove_unit 生效（u7 已撤场且不占格）",
+		scenario.unit_by_id(7).is_gone() and not scenario.grid.has_unit(7))
 	_check("bgm 走端口发信号（%s）" % str(bgm_specs),
 		bgm_specs.size() >= 1 and str((bgm_specs[0] as Dictionary).get("path", "")) == "res://assets/bgm/x.ogg")
 	# AGENTS §8.2：跨系统事件用具名参数，不用「没有字段约定」的 Dictionary 打包

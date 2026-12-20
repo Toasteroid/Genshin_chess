@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**233 套件 / 9,411 断言 / 0 失败 / 约 110 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
+当前基线：**234 套件 / 9,463 断言 / 0 失败 / 约 111 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
 
 ## 目录结构
 
@@ -64,7 +64,7 @@ game/
 │              testing（全流程点击驱动）
 ├─ data/       单位、武器、技能、地图=关卡、剧本、战役图、资产归属（JSON）
 ├─ assets/ shaders/    美术资源、血条等 shader
-├─ tests/      233 个 headless 套件（233 套件在跑）
+├─ tests/      234 个 headless 套件（234 套件在跑）
 └─ tools/      run_all_tests.ps1、地图生成器、结构图生成器
 doc/           设计文档（见下）· doc/build/ 结构图 SVG
 cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源目录

@@ -178,7 +178,9 @@ func _build_handlers() -> void:
 		"wave_force_clear": _act_wave_force_clear,
 		"refill_ammo": _act_refill_ammo,
 		"enemies_leave": _act_enemies_leave,
+		"spawn_targets": _act_spawn_targets,
 		"remove_targets": _act_remove_targets,
+		"control_units": _act_control_units,
 		"scene_change": _act_scene_change,
 		"bgm": _act_bgm,
 		"title_card": _act_title_card,
@@ -211,11 +213,29 @@ func _act_objective_set(action: Dictionary) -> void:
 	view.show_objective(str(action.get("text", "")), bool(action.get("manual_done", false)))
 
 
+func _act_spawn_targets(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("spawn_targets", "没有执行端口")
+		return
+	var result: Dictionary = port.spawn_targets(action.get("targets", []) as Array)
+	if not bool(result.get("ok", false)):
+		_fail_or_warn(action, "spawn_targets", str(result.get("reason", "")))
+
+
 func _act_remove_targets(action: Dictionary) -> void:
 	if port == null:
 		push_error("BattleStoryHost: remove_targets 缺少执行端口")
 		return
 	port.remove_targets(action.get("cells", []) as Array)
+
+
+func _act_control_units(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("control_units", "没有执行端口")
+		return
+	var result: Dictionary = port.set_controlled_units(action.get("units", []) as Array)
+	if not bool(result.get("ok", false)):
+		_fail_or_warn(action, "control_units", str(result.get("reason", "")))
 
 
 func _act_objective_clear(_action: Dictionary) -> void:
@@ -304,7 +324,8 @@ func _act_remove_unit(action: Dictionary) -> void:
 	if port == null:
 		_fail_action("remove_unit", "没有执行端口")
 		return
-	var result: Dictionary = port.remove_unit(int(action.get("unit", -1)))
+	var recycle: bool = bool(action.get("recycle", false))
+	var result: Dictionary = port.remove_unit(int(action.get("unit", -1)), not recycle)
 	if not bool(result["ok"]):
 		_fail_or_warn(action, "remove_unit", str(result["reason"]))
 

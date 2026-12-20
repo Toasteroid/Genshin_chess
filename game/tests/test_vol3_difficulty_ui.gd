@@ -110,7 +110,7 @@ func _test_difficulty_contract() -> void:
 	var raw_ids: Array = ((raw.get("script", {}) as Dictionary).get("idle_units", []) as Array)
 	_check("LevelContract.idle_unit_ids 与地图 script.idle_units 一致（%d 个）" % c3.idle_unit_ids.size(),
 		c3.idle_unit_ids.size() == raw_ids.size() and c3.idle_unit_ids.size() == 14
-		and c3.idle_unit_ids.has(6) and c3.idle_unit_ids.has(19))
+		and c3.idle_unit_ids.has(101) and c3.idle_unit_ids.has(114))
 
 
 func _test_briefing_pure() -> void:
@@ -125,9 +125,9 @@ func _test_briefing_pure() -> void:
 	var contract: LevelContract = _contract(MAP_VOL3)
 	var brief: Dictionary = EnemyBriefingClass.build(contract)
 	_check("vol3 简报生成 ok（%s）" % str(brief.get("error", "")), bool(brief.get("ok", false)))
-	_check("vol3 简报总数 16 且同源排除 14 个假人（total=%d excluded=%d）" % [
-		int(brief.get("total", -1)), int(brief.get("excluded_idle", -1))],
-		int(brief.get("total", -1)) == 16 and int(brief.get("excluded_idle", -1)) == 14)
+	_check("vol3 简报总数 16（训练假人按章生成，不在初始 units 里；excluded=%d）" % [
+		int(brief.get("excluded_idle", -1))],
+		int(brief.get("total", -1)) == 16 and int(brief.get("excluded_idle", -1)) == 0)
 	var entries: Array = brief.get("entries", []) as Array
 	var by_cfg: Dictionary = {}
 	for e: Dictionary in entries:
@@ -180,8 +180,8 @@ func _test_briefing_pure() -> void:
 	for e: Dictionary in (b_extra.get("entries", []) as Array):
 		if str(e.get("config", "")) == "fatui_ghost":
 			ghost_count = int(e.get("count", -1))
-	_check("初始真实敌军计入（幽灵 2→3），待机 id 仍排除（total 17 / excluded 14）",
-		ghost_count == 3 and int(b_extra.get("total", -1)) == 17 and int(b_extra.get("excluded_idle", -1)) == 14)
+	_check("初始真实敌军计入（幽灵 2→3），待机 id 仍排除（total 17 / excluded 0）",
+		ghost_count == 3 and int(b_extra.get("total", -1)) == 17 and int(b_extra.get("excluded_idle", -1)) == 0)
 
 
 func _test_battle_idle_exclusion() -> void:
@@ -196,14 +196,30 @@ func _test_battle_idle_exclusion() -> void:
 	_check("vol3 场景装配无错（%s）" % str(s.errors), s != null and not s.has_errors())
 	if s == null or s.has_errors():
 		return
+	var initial_idle: int = 0
+	for u0: UnitState in s.units:
+		if u0.is_scripted_idle():
+			initial_idle += 1
+	_check("初始不预置训练假人（scripted_idle=%d；按章生成）" % initial_idle, initial_idle == 0)
+	# 按剧本把训练假人生成出来：101..114 必须全部 scripted_idle（不占回合、不计清场）
+	var raw_level: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP_VOL3)) as Dictionary
+	for ch: Variant in ((raw_level.get("script", {}) as Dictionary).get("chapters", []) as Array):
+		if not (ch is Dictionary):
+			continue
+		for step: Variant in ((ch as Dictionary).get("steps", []) as Array):
+			if step is Dictionary and str((step as Dictionary).get("op", "")) == "spawn_unit":
+				var entry: Dictionary = ((step as Dictionary).get("entry", {}) as Dictionary).duplicate(true)
+				var c: Array = entry.get("cell", [0, 0]) as Array
+				s.spawn_unit(entry, Vector2i(int(c[0]), int(c[1])))
 	var idle_ok: bool = true
-	for uid: int in range(6, 20):
+	for uid: int in range(101, 115):
 		var u: UnitState = s.unit_by_id(uid)
 		if u == null or not u.is_scripted_idle():
 			idle_ok = false
-	_check("6..19 全部标 scripted_idle（14 个），简报排除与战斗同源", idle_ok)
+	_check("101..114 生成后全部标 scripted_idle（14 个），简报排除与战斗同源", idle_ok)
 	var brief: Dictionary = EnemyBriefingClass.build(_contract(MAP_VOL3))
-	_check("简报 excluded_idle == 战斗装配 scripted_idle 数（14）", int(brief.get("excluded_idle", -1)) == 14)
+	_check("简报 excluded_idle == 战斗装配初始 scripted_idle 数（%d）" % initial_idle,
+		int(brief.get("excluded_idle", -1)) == initial_idle)
 
 
 func _test_bgm_distinction() -> void:
@@ -389,8 +405,8 @@ func _test_party_select_ui() -> void:
 		and page.briefing_text().contains("无令人难以忽视的威胁，无巨大的威胁。"))
 	_check("弹层文本不含假人（training_dummy/假人）",
 		not page.briefing_text().contains("training_dummy") and not page.briefing_text().contains("假人"))
-	_check("弹层数据 total=16 / excluded_idle=14",
-		int(page.briefing_data().get("total", -1)) == 16 and int(page.briefing_data().get("excluded_idle", -1)) == 14)
+	_check("弹层数据 total=16 / excluded_idle=0（训练假人按章生成）",
+		int(page.briefing_data().get("total", -1)) == 16 and int(page.briefing_data().get("excluded_idle", -1)) == 0)
 	var close_btn: Button = page.find_child("BriefingClose", true, false) as Button
 	_check("弹层有关闭按钮", close_btn != null)
 	if close_btn != null:

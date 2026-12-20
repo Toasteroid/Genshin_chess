@@ -278,7 +278,7 @@ func _test_fx_director() -> void:
 		_with_meta(layer, "fx_kind", "area") == 3
 		and log.has("fx_event:area:fatui_artillery_burning_wings:3"))
 	# 火箭 ACTION → 2 炮弹
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.ACTION_PERFORMED, 10, 4, 0.0,
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.ACTION_PERFORMED, 1, 4, 0.0,
 		"rocket_burst", [], "fatui_mutant_spring_rocket"))
 	await process_frame
 	_check("ACTION rocket_burst 事件 → 2 枚炮弹 + 日志",
@@ -286,18 +286,18 @@ func _test_fx_director() -> void:
 		and log.has("fx_event:projectile:fatui_mutant_spring_rocket:2"))
 	await create_timer(0.8).timeout
 	# 以牙还牙 DAMAGE retaliate → 金血弹（每个受害者 1 枚）
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 4, 10, 1.0, "retaliate"))
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 4, 1, 1.0, "retaliate"))
 	await process_frame
 	_check("DAMAGE retaliate 事件 → 1 枚金血弹 + 日志",
 		_with_meta(layer, "fx_kind", "projectile") == 1
 		and log.has("fx_event:projectile:prasatige_retaliate:1"))
 	await create_timer(0.5).timeout
 	# 翔坠落击：单位目标 ACTION slam_hit → 目标格 onhit；靶标 TARGET_DESTROYED tag → event_cell
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.ACTION_PERFORMED, 3, 9, 0.0, "slam_hit"))
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.ACTION_PERFORMED, 3, 1, 0.0, "slam_hit"))
 	await process_frame
 	_check("ACTION slam_hit 事件 → 目标格播放翔坠落击（14 帧）",
 		_with_meta(layer, "fx_effect", "anisya_slam_onhit") == 1
-		and log.has("fx_event:play:anisya_slam_onhit@%s" % str(s.grid.get_cell_of(9))))
+		and log.has("fx_event:play:anisya_slam_onhit@%s" % str(s.grid.get_cell_of(1))))
 	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.TARGET_DESTROYED, 3, -1, 0.0,
 		"target@29,74", [], "anisya_slam"))
 	await process_frame
@@ -305,10 +305,10 @@ func _test_fx_director() -> void:
 		_with_meta(layer, "fx_effect", "anisya_slam_onhit") == 2
 		and log.has("fx_event:play:anisya_slam_onhit@%s" % str(Vector2i(29, 74))))
 	# 分裂人两段 → 两次 Visage_skill1；颅具链枷 → 连接旋转
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 9, 6.0, "splitter:1"))
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 9, 6.0, "splitter:2"))
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 9, 6.0, "flail:1"))
-	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 9, 6.0, "flail:2"))
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 1, 6.0, "splitter:1"))
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 1, 6.0, "splitter:2"))
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 1, 6.0, "flail:1"))
+	fx.present_event(BattleEventClass.make(BattleEventClass.Kind.DAMAGE_DEALT, 3, 1, 6.0, "flail:2"))
 	await process_frame
 	_check("分裂人 2 段伤害 → 播 2 次 Visage_skill1（实际 %d）" % _with_meta(layer, "fx_effect", "visage_splitter"),
 		_with_meta(layer, "fx_kind", "play") == 2 or _with_meta(layer, "fx_effect", "visage_splitter") == 2)
@@ -361,11 +361,11 @@ func _test_fx_director() -> void:
 	_check("翔坠落地后飞行循环清理", not fx.loop_effects.has(3)
 		and (fly_node == null or not is_instance_valid(fly_node)))
 	# 竖中指：被嘲讽单位持续循环；清嘲讽后清理
-	var victim: UnitState = s.unit_by_id(9)
+	var victim: UnitState = s.unit_by_id(5)
 	victim.set_taunt(1, "maxim_middle_finger")
 	fx.sync_status_effects()
 	await process_frame
-	var taunt_node: Node = fx.taunt_effects.get(9, null) if fx.taunt_effects.has(9) else null
+	var taunt_node: Node = fx.taunt_effects.get(5, null) if fx.taunt_effects.has(5) else null
 	_check("被嘲讽单位 sync_status_effects → maxim_middle_finger 持续循环（25 帧 loop）",
 		taunt_node != null and str(taunt_node.get_meta("fx_kind", "")) == "taunt"
 		and (taunt_node as AnimatedSprite2D).sprite_frames.get_frame_count("default") == 25
@@ -373,7 +373,7 @@ func _test_fx_director() -> void:
 	victim.clear_taunt()
 	fx.sync_status_effects()
 	await _frames(2)
-	_check("解除嘲讽后持续循环清理", not fx.taunt_effects.has(9)
+	_check("解除嘲讽后持续循环清理", not fx.taunt_effects.has(5)
 		and (taunt_node == null or not is_instance_valid(taunt_node)))
 	# 帕拉萨提盾/甲：任一 >0 显示盾形常驻；两者都为 0 清理
 	var prasatige: UnitState = s.unit_by_id(4)

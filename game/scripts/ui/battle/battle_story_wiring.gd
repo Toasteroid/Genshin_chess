@@ -58,6 +58,8 @@ static func start(level_data: Dictionary, session: BattleSession, scenario: Batt
 	port.beacon_changed.connect(hooks["beacon"])
 	port.lead_requested.connect(hooks["lead"])
 	port.ammo_refilled.connect(hooks["ammo_refilled"])
+	if hooks.has("controlled_units"):
+		port.controlled_units_changed.connect(hooks["controlled_units"])
 	var host: BattleStoryHost = BattleStoryHost.new()
 	if not host.start(level_data, session, scenario, grid, director, parent, hud, port,
 			on_battle_start, start_chapter):

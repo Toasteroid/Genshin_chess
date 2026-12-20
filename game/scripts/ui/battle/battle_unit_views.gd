@@ -162,6 +162,19 @@ func remove_gone(unit_id: int) -> void:
 	print("[Innertest] u%d 已离场，从棋盘移除，%s 处留 >> 标记" % [unit_id, str(cell)])
 
 
+## 回收/撤掉一个单位：移除视图 + 棋盘登记，不画「>>」离场标记（训练道具回收专用）。
+func despawn(unit_id: int) -> void:
+	var cell: Vector2i = grid.get_cell_of(unit_id) if grid != null and grid.has_unit(unit_id) else Vector2i(-1, -1)
+	if grid != null and grid.has_unit(unit_id):
+		grid.remove_unit(unit_id)
+	if pathfinder != null and cell.x >= 0:
+		pathfinder.sync_cells([cell])
+	var view: UnitView = views.get(unit_id, null)
+	if view != null and is_instance_valid(view):
+		view.queue_free()
+	views.erase(unit_id)
+
+
 ## 兜底：任何「已撤退但还留在棋盘上」的单位都补一次移除
 ## （撤离不一定有事件，比如直接调用 evacuate() 的路径）。
 func sync_gone(scenario: BattleScenario) -> void:

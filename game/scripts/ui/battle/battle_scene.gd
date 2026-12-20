@@ -548,8 +548,9 @@ func _ready() -> void:
 	target_presenter.setup(map_view, grid, Callable(self, "_sync_view"))
 	if scenario.targets != null:
 		scenario.targets.destroyed.connect(target_presenter.on_destroyed)
-	if not retry_data.is_empty():
-		_restore_target_visuals()
+		scenario.targets.added.connect(target_presenter.on_spawned)
+	# 训练靶子按剧本逐章生成：初始只显示当前 TargetState 里的靶子，其余道具贴图先隐藏。
+	_sync_target_visuals()
 	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
 	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
 	var level_data: Dictionary = level_meta
@@ -734,6 +735,7 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 				if hud != null:
 					hud.refresh_top_bar(unit, "main"),
 			"camera_input": Callable(self, "_on_story_camera_input"),
+			"controlled_units": Callable(self, "_on_story_controlled_units"),
 			"finished": Callable(self, "_on_story_finished"),
 		}, Callable(self, "_story_battle_start"), start_chapter, unit_views, camera_controller)
 	story_port = built["port"] as StoryActionPort
@@ -1626,9 +1628,41 @@ func _request_retry() -> void:
 	_ensure_retry_flow().request_retry()
 
 
-## 重试回填后：把「快照里已经打掉」的靶子贴图再擦一次
-func _restore_target_visuals() -> void:
-	_ensure_retry_flow().restore_target_visuals(_level_meta)
+## 让靶子贴图与当前 TargetState 对齐：有靶子的格显示道具，没有的隐藏（训练靶子按章生成/回收）。
+func _sync_target_visuals() -> void:
+	if target_presenter == null or scenario == null or scenario.targets == null:
+		return
+	var remaining: Dictionary = {}
+	for cell: Vector2i in scenario.targets.cells():
+		remaining[cell] = true
+	for entry: Variant in ((_level_meta.get("props", []) as Array)):
+		if not (entry is Dictionary):
+			continue
+		var prop: Dictionary = entry as Dictionary
+		if not str(prop.get("item", "")).contains("target"):
+			continue
+		var cell: Vector2i = Vector2i(int(prop.get("x", 0)), int(prop.get("y", 0)))
+		if remaining.has(cell):
+			target_presenter.on_spawned(cell)
+		else:
+			target_presenter.on_hidden(cell)
+
+
+## 特训操作白名单变化：若当前正停在“被禁用”的我方单位回合，立刻结束它并推进到被特训者。
+func _on_story_controlled_units(ids: Array) -> void:
+	if session == null:
+		return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER:
+		return
+	if session.is_player_controlled(actor.unit_id):
+		return
+	if session.state() != BattleSession.State.WAITING_INPUT:
+		return
+	session.end_turn()
+	_clear_selection()
+	if driver != null:
+		driver.kick()
 
 
 func _refresh_skill_bar(actor: UnitState) -> void:

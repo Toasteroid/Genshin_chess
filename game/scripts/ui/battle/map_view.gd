@@ -231,6 +231,26 @@ func erase_prop_at(cell: Vector2i) -> int:
 	return list.size()
 
 
+## 隐藏/显示某格上的家具贴图（训练道具按章显示/回收；不销毁节点，之后还能显示回来）。
+func hide_prop_at(cell: Vector2i) -> int:
+	return _set_prop_visible(cell, false)
+
+
+func show_prop_at(cell: Vector2i) -> int:
+	return _set_prop_visible(cell, true)
+
+
+func _set_prop_visible(cell: Vector2i, value: bool) -> int:
+	var list: Array = _prop_sprites.get(cell, [])
+	var count: int = 0
+	for node: Variant in list:
+		var item: CanvasItem = node as CanvasItem
+		if item != null and is_instance_valid(item):
+			item.visible = value
+			count += 1
+	return count
+
+
 ## 家具/门：按 pieces 逐片画 Sprite2D；有 tint 时再叠一层半透明同贴图
 func _stamp_props() -> bool:
 	if data.props.is_empty():

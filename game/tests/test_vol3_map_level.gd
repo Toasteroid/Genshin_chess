@@ -196,8 +196,10 @@ func _test_layout_geometry() -> void:
 	for t: Variant in targets:
 		var c: Array = (t as Dictionary).get("cell", []) as Array
 		target_cells[Vector2i(int(c[0]), int(c[1]))] = true
-	_check("靶标数据 11 个且每个都有家具贴图道具", targets.size() == 11 and target_cells.size() == 11
-		and target_props.size() == 11 and target_props.keys().all(func(c: Vector2i) -> bool: return target_cells.has(c)))
+	var script_target_cells: Dictionary = _all_script_target_cells()
+	_check("初始靶标为空（按章生成）；剧本 spawn_targets 共 11 个唯一格且每格都有家具贴图道具", targets.is_empty()
+		and script_target_cells.size() == 11 and target_props.size() == 11
+		and target_props.keys().all(func(c: Vector2i) -> bool: return script_target_cells.has(c)))
 
 
 func _test_level_party_and_dummies() -> void:
@@ -238,8 +240,22 @@ func _test_level_party_and_dummies() -> void:
 			dummy_count += 1
 			if not idle_ids.has(unit.unit_id):
 				idle_ok = false
-	_check("假人 UnitState 均标 scripted_idle（%d 个 / idle_ok=%s / idle_ids=%d）且全部列入 script.idle_units" % [dummy_count, str(idle_ok), idle_ids.size()],
-		dummy_count == 14 and idle_ok and idle_ids.size() == 14)
+	_check("初始只有 5 名可操作我方；训练假人由剧本按章 spawn（初始 0 个 / idle_ids=%d = 101..114）" % idle_ids.size(),
+		dummy_count == 0 and idle_ok and idle_ids.size() == 14 and idle_ids[0] == 101 and idle_ids[13] == 114)
+	# 每个训练章的假人生成出来都必须带 scripted_idle（不进行动轴/不计清场）
+	var spawned_idle_ok: bool = true
+	var spawned_dummy_count: int = 0
+	for ch: Variant in (_level.get("script", {}) as Dictionary).get("chapters", []):
+		if not (ch is Dictionary):
+			continue
+		var sc: BattleScenario = _scenario_with_chapter(str((ch as Dictionary).get("id", "")))
+		for u: UnitState in sc.units:
+			if u.unit_id >= 101:
+				spawned_dummy_count += 1
+				if not u.is_scripted_idle() or not idle_ids.has(u.unit_id):
+					spawned_idle_ok = false
+	_check("按章生成的训练假人共 14 个且全部 scripted_idle（%d 个 / ok=%s）" % [spawned_dummy_count, str(spawned_idle_ok)],
+		spawned_dummy_count == 14 and spawned_idle_ok)
 	# PartyBuilder 5 人出击
 	var builder: PartyBuilder = PartyBuilder.new()
 	_check("PartyBuilder 读 vol3 关卡成功（%s）" % str(builder.errors), builder.prepare_from_file(MAP_PATH))
@@ -258,38 +274,25 @@ func _test_level_party_and_dummies() -> void:
 func _test_training_stations() -> void:
 	if _level.is_empty():
 		return
-	var s: BattleScenario = BattleScenario.from_json(MAP_PATH, _balance, _weapons)
-	if s == null:
-		return
-	s.hediff_lookup = Callable(_hediffs, "get_definition")
-	if s.has_errors():
-		_check("训练站位场景可装配", false)
-		return
-	var cells: Dictionary = {}
-	for unit: UnitState in s.units:
-		cells[unit.config_id + "#" + str(unit.unit_id)] = s.grid.get_cell_of(unit.unit_id)
-	var cfg_by_id: Dictionary = {}
-	for unit: UnitState in s.units:
-		cfg_by_id[unit.unit_id] = unit
-	var target_cells: Dictionary = {}
-	for t: Variant in (_level.get("targets", []) as Array):
-		var c: Array = (t as Dictionary).get("cell", []) as Array
-		target_cells[Vector2i(int(c[0]), int(c[1]))] = true
-	# 1) 安妮西娅：近战靶标相邻；翔坠靶标更近；8 个靶标可被一次大风车全打碎
-	var anisya: UnitState = null
-	for u: UnitState in s.units:
-		if u.config_id == "anisya":
-			anisya = u
+	# ---- 安妮西娅：10 个靶子（近战 t1、翔坠 t2、大风车 8 个），初始无假人 ----
+	var s_an: BattleScenario = _scenario_with_chapter("vol3_2_anisya")
+	var an_targets: Dictionary = _target_cells_of(s_an)
+	var anisya: UnitState = _unit_of(s_an, "anisya")
+	var an_count: int = 0
+	for u: UnitState in s_an.units:
+		if u.unit_id >= 101:
+			an_count += 1
+	_check("安妮西娅特训：只生成她自己的 10 个靶子、无假人（靶 %d / 假人 %d）" % [an_targets.size(), an_count],
+		an_targets.size() == 10 and an_count == 0)
 	if anisya != null:
-		var ac: Vector2i = s.grid.get_cell_of(anisya.unit_id)
+		var ac: Vector2i = s_an.grid.get_cell_of(anisya.unit_id)
 		var t1: Vector2i = ac + Vector2i(-1, 0)
 		var t2: Vector2i = ac + Vector2i(0, -1)
-		_check("安妮西娅近战训练靶标在正左相邻格 %s" % str(t1), target_cells.has(t1))
-		_check("翔坠训练靶标在身旁一格 %s（距离 0.5，最近）" % str(t2), target_cells.has(t2))
-		# 除 t1 外最近的靶标 = t2（靶标布局保证）
+		_check("安妮西娅近战训练靶标在正左相邻格 %s" % str(t1), an_targets.has(t1))
+		_check("翔坠训练靶标在身旁一格 %s（距离 0.5，最近）" % str(t2), an_targets.has(t2))
 		var nearest_other: float = 999.0
 		var nearest_cell: Vector2i = Vector2i(-1, -1)
-		for c: Vector2i in target_cells.keys():
+		for c: Vector2i in an_targets.keys():
 			if c == t1:
 				continue
 			var d: float = SkillGeometry.point_rect_distance(Vector2(ac), c)
@@ -298,13 +301,12 @@ func _test_training_stations() -> void:
 				nearest_cell = c
 		_check("打碎 t1 后最近的靶标是 t2（%.2f / %s）" % [nearest_other, str(nearest_cell)],
 			nearest_cell == t2 and nearest_other < 2.65)
-		# 大风车：8 个靶标（不与 t1/t2 重叠）都被同一次扫掠覆盖
 		var whirl_cells: Array[Vector2i] = []
-		for c: Vector2i in target_cells.keys():
-			if c != t1 and c != t2 and c != AIM_TARGET:
+		for c: Vector2i in an_targets.keys():
+			if c != t1 and c != t2:
 				whirl_cells.append(c)
 		var endpoint: Vector2i = ac + Vector2i(-5, 0)
-		var ends: Array[Vector2i] = SkillGeometry.endpoint_cells(ac, 5.0, s.grid)
+		var ends: Array[Vector2i] = SkillGeometry.endpoint_cells(ac, 5.0, s_an.grid)
 		var sweep_centers: Array = SkillGeometry.sweep_checks(ac, endpoint) if ends.has(endpoint) else []
 		var covered: int = 0
 		if not sweep_centers.is_empty():
@@ -317,7 +319,6 @@ func _test_training_stations() -> void:
 						break
 				if hit:
 					covered += 1
-		# 保险：直接用起点+沿途圆格判断（sweep_checks 是浮点圆心）
 		if whirl_cells.size() == 8 and covered == 0:
 			var center_cells: Array[Vector2i] = [ac]
 			for step: int in range(1, 6):
@@ -332,109 +333,166 @@ func _test_training_stations() -> void:
 					covered += 1
 		_check("大风车：8 个靶标都在一次直线扫掠内（覆盖 %d/8，终点合法 %s）" % [covered, str(ends.has(endpoint))],
 			whirl_cells.size() == 8 and covered == 8 and ends.has(endpoint))
-		# 布局不把涡旋靶标放在 t1/t2
-		_check("涡旋 8 靶标与近战/翔坠靶标不重叠（%d + 3 = 11）" % whirl_cells.size(), whirl_cells.size() == 8 and target_cells.size() == 11)
-	# 2) 马克西姆：撬棍训练假人正交相邻（HP5 抗 4 伤不死），后方落点为空地
-	var maxim: UnitState = null
-	var crowbar_dummy: UnitState = null
-	for u: UnitState in s.units:
-		if u.config_id == "maxim":
-			maxim = u
-		elif u.is_scripted_idle() and u.side == UnitState.Side.ENEMY and u.get_max_hp() == 5:
-			crowbar_dummy = u
-	_check("撬棍训练假人存在（HP5，ENEMY，scripted_idle）", crowbar_dummy != null)
-	var vesna: UnitState = null
-	for u: UnitState in s.units:
-		if u.config_id == "vesna":
-			vesna = u
+
+	# ---- 马克西姆：只生成自己的 HP5 假人（u114）+ 靶子 0 ----
+	var s_ma: BattleScenario = _scenario_with_chapter("vol3_4_maxim")
+	var ma_targets: Dictionary = _target_cells_of(s_ma)
+	var maxim: UnitState = _unit_of(s_ma, "maxim")
+	var crowbar_dummy: UnitState = s_ma.unit_by_id(114)
+	var ma_dummies: int = 0
+	for u: UnitState in s_ma.units:
+		if u.unit_id >= 101:
+			ma_dummies += 1
+	_check("马克西姆特训：0 靶子 / 仅 1 个 HP5 撬棍假人 u114（靶 %d / 假人 %d）" % [ma_targets.size(), ma_dummies],
+		ma_targets.is_empty() and ma_dummies == 1 and crowbar_dummy != null
+		and crowbar_dummy.get_max_hp() == 5 and crowbar_dummy.is_scripted_idle())
+	var vesna: UnitState = _unit_of(s_ma, "vesna")
 	if maxim != null and crowbar_dummy != null and vesna != null:
-		var mc: Vector2i = s.grid.get_cell_of(maxim.unit_id)
-		var dc: Vector2i = s.grid.get_cell_of(crowbar_dummy.unit_id)
+		var mc: Vector2i = s_ma.grid.get_cell_of(maxim.unit_id)
+		var dc: Vector2i = s_ma.grid.get_cell_of(crowbar_dummy.unit_id)
 		var dir: Vector2i = dc - mc
 		var dest: Vector2i = dc + dir
 		var ok_adj: bool = absi(dir.x) + absi(dir.y) == 1
-		var dest_free: bool = s.grid.is_inside(dest) and s.grid.is_terrain_walkable(dest) and s.grid.get_occupant(dest) < 0
+		var dest_free: bool = s_ma.grid.is_inside(dest) and s_ma.grid.is_terrain_walkable(dest) and s_ma.grid.get_occupant(dest) < 0
 		_check("撬棍：假人与马克西姆正交相邻 %s，击退落点 %s 为空地" % [str(dc), str(dest)], ok_adj and dest_free)
-		_check("竖中指：薇斯纳在副武器射程内（欧氏 %d≤6）且不在相邻 8 格（需扑向马克西姆）" % BoardMetrics.euclidean_tiles(mc, s.grid.get_cell_of(vesna.unit_id)),
-			BoardMetrics.euclidean_tiles(mc, s.grid.get_cell_of(vesna.unit_id)) <= 6
-			and BoardMetrics.chebyshev(mc, s.grid.get_cell_of(vesna.unit_id)) >= 2)
-	# 3) 阿廖莎：瞄准靶标在视线射程内；高处假人在全身掩体后（普通视线被挡）；3 个 HP1 假人排成一线
-	var alyosha: UnitState = null
-	var high_dummy: UnitState = null
+		_check("竖中指：薇斯纳在副武器射程内（欧氏 %d≤6）且不在相邻 8 格" % BoardMetrics.euclidean_tiles(mc, s_ma.grid.get_cell_of(vesna.unit_id)),
+			BoardMetrics.euclidean_tiles(mc, s_ma.grid.get_cell_of(vesna.unit_id)) <= 6
+			and BoardMetrics.chebyshev(mc, s_ma.grid.get_cell_of(vesna.unit_id)) >= 2)
+
+	# ---- 阿廖莎：只生成自己的 1 靶 + 4 假人（101..103 HP1 地形假人、104 高处假人） ----
+	var s_al: BattleScenario = _scenario_with_chapter("vol3_3_alyosha")
+	var al_targets: Dictionary = _target_cells_of(s_al)
+	var alyosha: UnitState = _unit_of(s_al, "alyosha")
 	var terrain_dummies: Array[UnitState] = []
-	var shooting: Array[UnitState] = []
-	for u: UnitState in s.units:
-		if u.config_id == "alyosha":
-			alyosha = u
-		elif u.is_scripted_idle() and u.side == UnitState.Side.ENEMY:
-			if u.get_max_hp() == 1:
+	var high_dummy: UnitState = null
+	var other_fatui: int = 0
+	for u: UnitState in s_al.units:
+		if u.unit_id >= 101:
+			if u.unit_id >= 101 and u.unit_id <= 103 and u.get_max_hp() == 1:
 				terrain_dummies.append(u)
-			elif u.get_max_hp() == 4 and u.unit_id == 9:
+			elif u.unit_id == 104 and u.get_max_hp() == 4:
 				high_dummy = u
-			elif u.get_max_hp() == 4 and u.unit_id >= 10 and u.unit_id <= 13:
-				shooting.append(u)
-	_check("3 个 HP1 地形战术假人（%d 个）" % terrain_dummies.size(), terrain_dummies.size() == 3)
-	_check("高处假人存在（u9，HP4）", high_dummy != null)
-	_check("2×2 射击假人 4 个（HP4，%d 个）" % shooting.size(), shooting.size() == 4)
+			else:
+				other_fatui += 1
+	_check("阿廖莎特训：1 靶 + 4 假人（HP1×3 + 高处 HP4），无其他训练对象", al_targets.size() == 1
+		and al_targets.has(AIM_TARGET) and terrain_dummies.size() == 3 and high_dummy != null and other_fatui == 0)
 	if alyosha != null:
-		var al: Vector2i = s.grid.get_cell_of(alyosha.unit_id)
-		var rows: Dictionary = {}
+		var al: Vector2i = s_al.grid.get_cell_of(alyosha.unit_id)
 		var all_in_ray: bool = true
 		for d: UnitState in terrain_dummies:
-			var c: Vector2i = s.grid.get_cell_of(d.unit_id)
+			var c: Vector2i = s_al.grid.get_cell_of(d.unit_id)
 			if c.y != al.y or c.x >= al.x or al.x - c.x > 6:
 				all_in_ray = false
-			rows[c.y] = true
 		var xs: Array[int] = []
 		for d: UnitState in terrain_dummies:
-			xs.append(s.grid.get_cell_of(d.unit_id).x)
+			xs.append(s_al.grid.get_cell_of(d.unit_id).x)
 		xs.sort()
 		var spaced: bool = xs.size() == 3 and (xs[1] - xs[0] >= 2) and (xs[2] - xs[1] >= 2)
 		_check("地形战术：3 个 HP1 假人在阿廖莎同排 6 格内且间隔≥1 空位（x=%s）" % str(xs), all_in_ray and spaced)
-		# 瞄准靶标：解析塔/标靶枪线
 		var aim_target: Vector2i = al + Vector2i(-4, -2)
-		_check("瞄准靶标在阿廖莎前侧视线内（%s）" % str(aim_target), target_cells.has(aim_target)
+		_check("瞄准靶标在阿廖莎前侧视线内（%s）" % str(aim_target), al_targets.has(aim_target)
 			and BoardMetrics.euclidean_tiles(al, aim_target) <= 13)
-		# 高处假人：掩体阻挡普通 LoS（用真实地图墙壁构建 GridState）
 		if high_dummy != null:
 			var grid: GridState = _build_grid_from_map()
-			var hc: Vector2i = s.grid.get_cell_of(high_dummy.unit_id)
+			var hc: Vector2i = s_al.grid.get_cell_of(high_dummy.unit_id)
 			var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 			var blocked: bool = not CombatTargeting.can_be_targeted(al, hc, cell_kind_of)
-			var flying_ok: bool = s.unit_by_id(alyosha.unit_id) != null and s.main_weapon_of(alyosha.unit_id) != null
-			var distance_ok: bool = BoardMetrics.euclidean_tiles(al, hc) <= s.main_weapon_of(alyosha.unit_id).definition.max_range
+			var flying_ok: bool = s_al.unit_by_id(alyosha.unit_id) != null and s_al.main_weapon_of(alyosha.unit_id) != null
+			var distance_ok: bool = BoardMetrics.euclidean_tiles(al, hc) <= s_al.main_weapon_of(alyosha.unit_id).definition.max_range
 			_check("居高临下：高处假人在全身掩体后普通 LoS 被挡（%s），距离 %d≤射程 13" % [str(blocked), BoardMetrics.euclidean_tiles(al, hc)],
 				blocked and distance_ok and flying_ok)
 			var between: bool = (hc.y == 78 and hc.x == 20)
 			_check("高处假人位于掩体后固定站位（20,78）", between)
-	# 4) 帕拉萨提：5 个倒地假人相邻 8 格；射击假人 2×2 方阵
-	var prasatige: UnitState = null
-	for u: UnitState in s.units:
-		if u.config_id == "prasatige":
-			prasatige = u
+
+	# ---- 帕拉萨提：只生成自己的 5 倒地假人 + 4 射击假人（无靶子） ----
+	var s_pr: BattleScenario = _scenario_with_chapter("vol3_5_prasatige")
+	var pr_targets: Dictionary = _target_cells_of(s_pr)
+	var prasatige: UnitState = _unit_of(s_pr, "prasatige")
 	var downed: Array[UnitState] = []
-	for u: UnitState in s.units:
-		if u.side == UnitState.Side.PLAYER and u.is_downed():
-			downed.append(u)
-	_check("5 个倒地假人（PLAYER/倒地/scripted_idle，%d 个）" % downed.size(),
-		downed.size() == 5 and downed.all(func(u: UnitState) -> bool: return u.is_scripted_idle() and u.is_downed()))
+	var shooting: Array[UnitState] = []
+	for u: UnitState in s_pr.units:
+		if u.unit_id >= 101:
+			if u.is_downed():
+				downed.append(u)
+			elif u.side == UnitState.Side.ENEMY and u.get_max_hp() == 4:
+				shooting.append(u)
+	var downed_ok: bool = downed.all(func(u: UnitState) -> bool: return u.is_scripted_idle() and u.is_downed() and u.unit_id >= 109 and u.unit_id <= 113)
+	var shooting_ok: bool = shooting.all(func(u: UnitState) -> bool: return u.unit_id >= 105 and u.unit_id <= 108 and u.is_scripted_idle())
+	_check("帕拉萨提特训：0 靶 + 5 倒地假人 109..113 + 4 射击假人 105..108（倒地 %d / 射击 %d）" % [downed.size(), shooting.size()],
+		pr_targets.is_empty() and downed.size() == 5 and shooting.size() == 4 and downed_ok and shooting_ok)
 	if prasatige != null:
-		var pc: Vector2i = s.grid.get_cell_of(prasatige.unit_id)
+		var pc: Vector2i = s_pr.grid.get_cell_of(prasatige.unit_id)
 		var all_adj: bool = true
 		for u: UnitState in downed:
-			if BoardMetrics.chebyshev(pc, s.grid.get_cell_of(u.unit_id)) > 1:
+			if BoardMetrics.chebyshev(pc, s_pr.grid.get_cell_of(u.unit_id)) > 1:
 				all_adj = false
 		_check("5 个倒地假人都在帕拉萨提相邻 8 格内（血脉相连可一回合全撤）", all_adj)
-	# 射击假人 2×2
 	var shoot_cells: Array[Vector2i] = []
 	for u: UnitState in shooting:
-		shoot_cells.append(s.grid.get_cell_of(u.unit_id))
+		shoot_cells.append(s_pr.grid.get_cell_of(u.unit_id))
 	shoot_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y if a.y != b.y else a.x < b.x)
-	var is_2x2: bool = shoot_cells.size() == 4 		and shoot_cells[0].x + 1 == shoot_cells[1].x and shoot_cells[0].y == shoot_cells[1].y 		and shoot_cells[2].x + 1 == shoot_cells[3].x and shoot_cells[2].y == shoot_cells[3].y 		and shoot_cells[0].y + 1 == shoot_cells[2].y and shoot_cells[1].y + 1 == shoot_cells[3].y
+	var is_2x2: bool = (shoot_cells.size() == 4
+		and shoot_cells[0].x + 1 == shoot_cells[1].x and shoot_cells[0].y == shoot_cells[1].y
+		and shoot_cells[2].x + 1 == shoot_cells[3].x and shoot_cells[2].y == shoot_cells[3].y
+		and shoot_cells[0].y + 1 == shoot_cells[2].y and shoot_cells[1].y + 1 == shoot_cells[3].y)
 	_check("射击假人 4 个呈 2×2 方阵（%s）" % str(shoot_cells), is_2x2)
 	_check("射击/站立/平地假人都在训练场内且未被栅栏/墙占用",
 		shoot_cells.all(func(c: Vector2i) -> bool: return c.x > FIELD_X0 and c.x < FIELD_X1 and c.y > FIELD_Y0 and c.y < FIELD_Y1))
 
+
+func _all_script_target_cells() -> Dictionary:
+	var out: Dictionary = {}
+	for ch: Variant in (_level.get("script", {}) as Dictionary).get("chapters", []):
+		if not (ch is Dictionary):
+			continue
+		for st: Variant in ((ch as Dictionary).get("steps", []) as Array):
+			if st is Dictionary and str((st as Dictionary).get("op", "")) == "spawn_targets":
+				for t: Variant in ((st as Dictionary).get("targets", []) as Array):
+					var c: Array = (t as Dictionary).get("cell", []) as Array
+					out[Vector2i(int(c[0]), int(c[1]))] = true
+	return out
+
+
+func _scenario_with_chapter(chapter_id: String) -> BattleScenario:
+	var s: BattleScenario = BattleScenario.from_json(MAP_PATH, _balance, _weapons)
+	if s == null:
+		return null
+	s.hediff_lookup = Callable(_hediffs, "get_definition")
+	var chapter: Dictionary = {}
+	for ch: Variant in (_level.get("script", {}) as Dictionary).get("chapters", []):
+		if ch is Dictionary and str((ch as Dictionary).get("id", "")) == chapter_id:
+			chapter = ch as Dictionary
+			break
+	for raw_step: Variant in (chapter.get("steps", []) as Array):
+		if not (raw_step is Dictionary):
+			continue
+		var st: Dictionary = raw_step as Dictionary
+		var op: String = str(st.get("op", ""))
+		if op == "spawn_unit":
+			var entry: Dictionary = (st.get("entry", {}) as Dictionary).duplicate(true)
+			var cell_raw: Array = entry.get("cell", [0, 0]) as Array
+			s.spawn_unit(entry, Vector2i(int(cell_raw[0]), int(cell_raw[1])))
+		elif op == "spawn_targets":
+			for t: Variant in (st.get("targets", []) as Array):
+				var c: Array = (t as Dictionary).get("cell", []) as Array
+				s.targets.add(Vector2i(int(c[0]), int(c[1])), int((t as Dictionary).get("hp", 1)))
+	return s
+
+
+func _unit_of(s: BattleScenario, config_id: String) -> UnitState:
+	for u: UnitState in s.units:
+		if u.config_id == config_id:
+			return u
+	return null
+
+
+func _target_cells_of(s: BattleScenario) -> Dictionary:
+	var out: Dictionary = {}
+	if s == null or s.targets == null:
+		return out
+	for c: Vector2i in s.targets.cells():
+		out[c] = true
+	return out
 
 func _build_grid_from_map() -> GridState:
 	var grid: GridState = GridState.new()

@@ -90,6 +90,13 @@ func _find_action(steps: Array, filter: Dictionary, start: int = 0) -> int:
 	return -1
 
 
+func _ints(raw: Variant) -> Array:
+	var out: Array = []
+	for v: Variant in (raw as Array if raw is Array else []):
+		out.append(int(v))
+	return out
+
+
 func _has_bgm(steps: Array, filename: String) -> bool:
 	for s: Variant in steps:
 		if s is Dictionary and str((s as Dictionary).get("op", "")) == "bgm":
@@ -118,7 +125,10 @@ func _test_schema_and_chapters() -> void:
 		_chapters.size() == 8 and ids == expected_ids and titles == expected_titles)
 	_check("T9 占位章已移除", _chapter("t9_placeholder").is_empty() and not str(_level.get("script", {})).contains("T9 剧本占位"))
 	var idle_units: Array = ((_level.get("script", {}) as Dictionary).get("idle_units", []) as Array)
-	_check("script.idle_units 仍保留 14 个假人（未被剧本改写弄丢）", idle_units.size() == 14)
+	var idle_ints: Array[int] = []
+	for raw_id: Variant in idle_units:
+		idle_ints.append(int(raw_id))
+	_check("script.idle_units 保留 14 个训练假人 id（101..114）", idle_ints == [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114])
 	# 3 首 BGM（章节开头声明；ogg）
 	_check("章节 BGM：演习前/训练段 jovian_cycle.ogg；开战前 close_the_gates.ogg；战斗 close_the_gates.ogg；战后 ceta.ogg",
 		_has_bgm(_steps("vol3_1_prelude"), "jovian_cycle")
@@ -290,15 +300,15 @@ func _test_requirements() -> void:
 	_check("要求5 阿廖莎地形战术：DAMAGE unit=2 text=terrain_push count=3", a2 >= 0 and tw > a2)
 	var a3: int = _find_text(al, "objective_set", "使用阿廖莎的“居高临下”技能，穿过全身掩体攻击掩体后躲藏的敌人")
 	var hw1: int = _find_action(al, {"kind": "SKILL", "unit": 2, "text": "alyosha_high_ground", "count": 1}, a3 + 1)
-	var hw2: int = _find_action(al, {"kind": "ACTION", "unit": 2, "other": 9, "text": "attack", "count": 1}, hw1 + 1)
-	_check("要求6 阿廖莎居高临下：SKILL text=alyosha_high_ground，再 ACTION unit=2 other=9 text=attack",
+	var hw2: int = _find_action(al, {"kind": "ACTION", "unit": 2, "other": 104, "text": "attack", "count": 1}, hw1 + 1)
+	_check("要求6 阿廖莎居高临下：SKILL text=alyosha_high_ground，再 ACTION unit=2 other=104 text=attack",
 		a3 >= 0 and hw1 > a3 and hw2 > hw1)
 	_check("阿廖莎三条要求顺序正确（瞄准→地形→居高临下）", a1 >= 0 and a1 < a2 and a2 < a3)
 	# 3) 马克西姆 2 条
 	var ma: Array = _steps("vol3_4_maxim")
 	var m1: int = _find_text(ma, "objective_set", "使用马克西姆的“撬棍打击”技能，将假人向后击退")
-	var mw1: int = _find_action(ma, {"kind": "ACTION", "unit": 1, "other": 19, "tag": "maxim_crowbar", "count": 1}, m1 + 1)
-	_check("要求7 马克西姆撬棍：ACTION unit=1 other=19 tag=maxim_crowbar count=1", m1 >= 0 and mw1 > m1)
+	var mw1: int = _find_action(ma, {"kind": "ACTION", "unit": 1, "other": 114, "tag": "maxim_crowbar", "count": 1}, m1 + 1)
+	_check("要求7 马克西姆撬棍：ACTION unit=1 other=114 tag=maxim_crowbar count=1", m1 >= 0 and mw1 > m1)
 	var m2: int = _find_text(ma, "objective_set", "使用马克西姆的“竖中指”技能，对薇斯纳进行嘲讽")
 	var mw2: int = _find_action(ma, {"kind": "ACTION", "unit": 1, "other": 5, "tag": "maxim_middle_finger", "count": 1}, m2 + 1)
 	_check("要求8 马克西姆竖中指：ACTION unit=1 other=5 tag=maxim_middle_finger count=1", m2 >= 0 and mw2 > m2)
@@ -321,7 +331,7 @@ func _test_requirements() -> void:
 				flag_idx = i
 		if str(s.get("op", "")) == "input_lock" and not bool(s.get("on", true)) and lock_off < 0:
 			lock_off = i
-	_check("要求10 帕拉萨提以牙还牙：scripted_shot（4 个射击假人 10..13→4，伤害 1）→ wait flag → 解锁输入 → DAMAGE unit=4 text=retaliate count=4",
+	_check("要求10 帕拉萨提以牙还牙：scripted_shot（4 个射击假人 105..108→4，伤害 1）→ wait flag → 解锁输入 → DAMAGE unit=4 text=retaliate count=4",
 		p2 >= 0 and shot_idx > p2 and flag_idx > shot_idx and ec_idx > flag_idx)
 	if shot_idx >= 0:
 		var shot: Dictionary = pr[shot_idx] as Dictionary
@@ -335,11 +345,76 @@ func _test_requirements() -> void:
 				all_target4 = false
 			if absf(float((raw as Dictionary).get("damage", 0.0)) - 1.0) > 0.001:
 				all_dmg1 = false
-		_check("scripted_shot：4 次射击（unit 10/11/12/13，各打 Prasatige=4，damage=1），flag=vol3_retaliate_done",
-			shots.size() == 4 and shooters == [10, 11, 12, 13] and all_target4 and all_dmg1
+		_check("scripted_shot：4 次射击（unit 105/106/107/108，各打 Prasatige=4，damage=1），flag=vol3_retaliate_done",
+			shots.size() == 4 and shooters == [105, 106, 107, 108] and all_target4 and all_dmg1
 			and str(shot.get("flag", "")) == "vol3_retaliate_done")
 		_check("scripted_shot 期间 input_lock 开→关 包裹（玩家不能干扰）", lock_on >= 0 and lock_on < shot_idx and lock_off > shot_idx)
 	_check("帕拉萨提两条要求顺序正确（血脉相连→以牙还牙）", p1 >= 0 and p1 < p2)
+
+
+## 2026-12-20 用户口径：每个民兵特训只显示自己的靶子/假人；完成/跳过后回收；特训期间只允许操作被特训者。
+func _test_training_lifecycle() -> void:
+	var expect_control: Dictionary = {"vol3_2_anisya": [3], "vol3_3_alyosha": [2],
+		"vol3_4_maxim": [1], "vol3_5_prasatige": [4]}
+	var expect_targets: Dictionary = {"vol3_2_anisya": 10, "vol3_3_alyosha": 1,
+		"vol3_4_maxim": 0, "vol3_5_prasatige": 0}
+	var expect_units: Dictionary = {"vol3_2_anisya": 0, "vol3_3_alyosha": 4,
+		"vol3_4_maxim": 1, "vol3_5_prasatige": 9}
+	var all_targets: Dictionary = {}
+	var all_unit_ids: Dictionary = {}
+	for ch_id: String in expect_control.keys():
+		var steps: Array = _steps(ch_id)
+		var ctrl_idx: int = _find_op(steps, "control_units")
+		var sp_idx: int = _find_op(steps, "spawn_targets")
+		var su_idx: int = _find_op(steps, "spawn_unit")
+		var first_cleanup: int = _find_op(steps, "remove_unit")
+		var clean_t: int = _find_op(steps, "remove_targets")
+		var first_cleanup_idx: int = steps.size()
+		if first_cleanup >= 0:
+			first_cleanup_idx = first_cleanup
+		if clean_t >= 0:
+			first_cleanup_idx = mini(first_cleanup_idx, clean_t)
+		var done_idx: int = _find_op(steps, "chapter_done")
+		var targets_count: int = 0
+		var units_count: int = 0
+		for s: Variant in steps:
+			if not (s is Dictionary):
+				continue
+			var st: Dictionary = s as Dictionary
+			if str(st.get("op", "")) == "spawn_targets":
+				for t: Variant in (st.get("targets", []) as Array):
+					targets_count += 1
+					all_targets[str(((t as Dictionary).get("cell", []) as Array))] = true
+			if str(st.get("op", "")) == "spawn_unit":
+				units_count += 1
+				var e: Dictionary = st.get("entry", {}) as Dictionary
+				all_unit_ids[int(e.get("unit_id", -1))] = true
+		var ctrl_ok: bool = ctrl_idx >= 0 and _find_op(steps, "spawn_targets") >= 0 or _find_op(steps, "spawn_unit") >= 0
+		var ctrl_val: Array = _ints((steps[ctrl_idx] as Dictionary).get("units", [])) if ctrl_idx >= 0 else []
+		_check("%s：开局 control_units=%s + 本训练物件（靶 %d / 假人 %d）" % [ch_id,
+			str(ctrl_val), targets_count, units_count],
+			ctrl_ok and ctrl_idx >= 0 and ctrl_val == expect_control[ch_id]
+			and maxi(_find_op(steps, "spawn_targets"), _find_op(steps, "spawn_unit")) > ctrl_idx
+			and targets_count == int(expect_targets[ch_id]) and units_count == int(expect_units[ch_id]))
+		var merged_waits_ok: bool = sp_idx < first_cleanup_idx or su_idx < first_cleanup_idx
+		_check("%s：章末回收物件（cleanup=%d..）在 chapter_done(%d) 之前" % [ch_id, first_cleanup_idx, done_idx],
+			done_idx > 0 and first_cleanup_idx < done_idx and first_cleanup_idx > maxi(sp_idx, su_idx) and merged_waits_ok)
+		_check("%s：清理条数覆盖本训练（remove_unit=%d / 目标靶 %d）" % [ch_id,
+			steps.filter(func(x: Variant) -> bool: return x is Dictionary and str((x as Dictionary).get("op", "")) == "remove_unit").size(),
+			steps.filter(func(x: Variant) -> bool: return x is Dictionary and str((x as Dictionary).get("op", "")) == "remove_targets").size()],
+			steps.filter(func(x: Variant) -> bool: return x is Dictionary and str((x as Dictionary).get("op", "")) == "remove_unit").size() == int(expect_units[ch_id])
+			and steps.filter(func(x: Variant) -> bool: return x is Dictionary and str((x as Dictionary).get("op", "")) == "control_units").size() == 1)
+	_check("四段训练共 11 个靶标格（Anisya 10 + Alyosha 1；道具贴图仍在地图 props）",
+		all_targets.size() == 11 and ((_level.get("targets", []) as Array)).is_empty() and (_level.get("props", []) as Array).size() > 0)
+	_check("四段训练共 14 个假人 id，互不重复且与 idle_units 一致（%d 个）" % all_unit_ids.size(),
+		all_unit_ids.size() == 14 and ((_level.get("units", []) as Array)).size() == 5)
+	# 开战前把操作权还给全体 5 人（紧贴 battle_start 之前，跳过时也补跑）
+	var pre: Array = _steps("vol3_6_prebattle")
+	var pre_ctrl: int = _find_op(pre, "control_units")
+	var pre_bs: int = _find_op(pre, "battle_start")
+	_check("开战前：control_units=[1..5] 且在 battle_start 之前（%d < %d）" % [pre_ctrl, pre_bs],
+		pre_ctrl >= 0 and pre_bs > pre_ctrl
+		and _ints((pre[pre_ctrl] as Dictionary).get("units", [])) == [1, 2, 3, 4, 5])
 
 
 func _test_battle_and_epilogue() -> void:
@@ -388,6 +463,16 @@ func _test_control_flow_and_registry() -> void:
 	_check("StoryActions 含 title_card / title_card_hide / scripted_shot",
 		StoryActionsClass.ALL.has("title_card") and StoryActionsClass.ALL.has("title_card_hide")
 		and StoryActionsClass.ALL.has("scripted_shot"))
+	_check("StoryActions 含 spawn_targets / control_units（特训对象按章生成 + 操作白名单）",
+		StoryActionsClass.ALL.has("spawn_targets") and StoryActionsClass.ALL.has("control_units"))
+	_check("SCENE_HANDLED 含 spawn_targets / control_units",
+		StoryActionsClass.SCENE_HANDLED.has("spawn_targets") and StoryActionsClass.SCENE_HANDLED.has("control_units"))
+	_check("SkipPlanner：spawn_targets / control_units / remove_unit / remove_targets 都是 REPLAY",
+		StorySkipPlannerClass.policy_of("spawn_targets") == StorySkipPlannerClass.Policy.REPLAY
+		and StorySkipPlannerClass.policy_of("control_units") == StorySkipPlannerClass.Policy.REPLAY
+		and StorySkipPlannerClass.policy_of("remove_unit") == StorySkipPlannerClass.Policy.REPLAY
+		and StorySkipPlannerClass.policy_of("remove_targets") == StorySkipPlannerClass.Policy.REPLAY)
+	_test_training_lifecycle()
 	_check("SCENE_HANDLED 含 title_card / title_card_hide / scripted_shot",
 		StoryActionsClass.SCENE_HANDLED.has("title_card") and StoryActionsClass.SCENE_HANDLED.has("title_card_hide")
 		and StoryActionsClass.SCENE_HANDLED.has("scripted_shot"))

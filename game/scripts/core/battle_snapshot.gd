@@ -61,15 +61,16 @@ static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hedif
 			var spawn_cell: Vector2i = Vector2i(int(cell_raw_spawn[0]), int(cell_raw_spawn[1]))
 			var side_name: String = "PLAYER" if int(entry.get("side", 0)) == UnitState.Side.PLAYER else "ENEMY"
 			unit = scenario.spawn_unit({
+				"unit_id": unit_id,
 				"config": config_id,
 				"side": side_name,
 				"main_weapon": str(state.get("main_weapon", "")),
 				"side_weapon": str(state.get("side_weapon", "")),
+				"cell": [spawn_cell.x, spawn_cell.y],
 			}, spawn_cell)
 			if unit == null:
 				errors.append("快照单位 %d 重新装配失败（%s）：%s" % [unit_id, config_id, str(scenario.errors)])
 				continue
-			unit.unit_id = unit_id
 		wanted[unit_id] = true
 		unit.load_from_dict(state, hediff_lookup)
 		var cell_raw: Array = entry.get("cell", []) as Array

@@ -20,7 +20,9 @@ const _POLICY: Dictionary = {
 	# ---- 补跑：世界状态 ----
 	"spawn_unit": Policy.REPLAY,
 	"remove_unit": Policy.REPLAY,
+	"spawn_targets": Policy.REPLAY,
 	"remove_targets": Policy.REPLAY,
+	"control_units": Policy.REPLAY,
 	"enemies_leave": Policy.REPLAY,
 	"battle_start": Policy.REPLAY,
 	"refill_ammo": Policy.REPLAY,

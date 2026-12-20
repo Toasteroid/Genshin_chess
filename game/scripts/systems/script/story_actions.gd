@@ -11,7 +11,8 @@ extends RefCounted
 const ALL: Array[String] = [
 	"say", "narrate", "objective_set", "objective_clear", "wait", "camera", "move_unit",
 	"spawn_unit", "remove_unit", "set_background", "scene_change", "gate", "bgm", "sfx",
-	"chapter_done", "level_clear", "battle_start", "enemies_leave", "remove_targets", "beacon",
+	"chapter_done", "level_clear", "battle_start", "enemies_leave", "spawn_targets", "remove_targets", "beacon",
+	"control_units",
 	"lead_unit", "refill_ammo", "input_lock", "cine", "wave_force_clear",
 	"title_card", "title_card_hide", "scripted_shot",
 	# 内部动作：重试本章 / 本章被跳过时由 runner 发出，场景据此回滚本章副作用
@@ -22,7 +23,8 @@ const ALL: Array[String] = [
 const SCENE_HANDLED: Array[String] = [
 	"say", "narrate", "objective_set", "objective_clear", "set_background", "chapter_restart",
 	"battle_start", "spawn_unit", "move_unit", "lead_unit", "remove_unit", "camera", "beacon",
-	"input_lock", "cine", "wave_force_clear", "refill_ammo", "enemies_leave", "remove_targets",
+	"input_lock", "cine", "wave_force_clear", "refill_ammo", "enemies_leave", "spawn_targets", "remove_targets",
+	"control_units",
 	"scene_change", "bgm", "title_card", "title_card_hide", "scripted_shot",
 ]
 

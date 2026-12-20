@@ -100,6 +100,7 @@ func _drain_into(session: BattleSession, out: Array) -> void:
 func _test_scripted_shot() -> void:
 	var s: BattleScenario = BattleScenarioClass.from_json(MAP_PATH, _balance, _weapons)
 	s.hediff_lookup = Callable(_hediffs, "get_definition")
+	_spawn_chapter_units(s, "vol3_5_prasatige")
 	_check("scripted_shot 场景装配无错（%s）" % str(s.errors), s != null and not s.has_errors())
 	if s == null or s.has_errors():
 		return
@@ -107,7 +108,7 @@ func _test_scripted_shot() -> void:
 	_wait_for_input(session)
 	var prasatige: UnitState = s.unit_by_id(4)
 	var shooters: Array[UnitState] = []
-	for uid: int in [10, 11, 12, 13]:
+	for uid: int in [105, 106, 107, 108]:
 		shooters.append(s.unit_by_id(uid))
 	_check("初始：Prasatige 护盾 15 / HP 7；4 个射击假人 HP4", prasatige != null
 		and is_equal_approx(prasatige.get_shield(), 15.0) and prasatige.get_hp() == 7
@@ -132,7 +133,7 @@ func _test_scripted_shot() -> void:
 		_drain_into(session, events)
 	for ev: BattleEvent in events:
 		if ev.kind == BattleEventClass.Kind.SHOT_RESOLVED \
-				and ev.unit_id >= 10 and ev.unit_id <= 13 and ev.other_id == 4:
+				and ev.unit_id >= 105 and ev.unit_id <= 108 and ev.other_id == 4:
 			shot_resolved += 1
 	_check("4 次必中 1 伤害射击后 Prasatige 护盾 15→11、HP 仍 7（统一伤害链 shield 先承伤）",
 		is_equal_approx(prasatige.get_shield(), 11.0) and prasatige.get_hp() == 7)
@@ -141,7 +142,7 @@ func _test_scripted_shot() -> void:
 	var retaliate_victims: Dictionary = {}
 	for ev: BattleEvent in events:
 		if ev.kind == BattleEventClass.Kind.ACTION_PERFORMED and ev.text == "attack" \
-				and ev.unit_id >= 10 and ev.unit_id <= 13 and ev.other_id == 4:
+				and ev.unit_id >= 105 and ev.unit_id <= 108 and ev.other_id == 4:
 			attack_events += 1
 		if ev.kind == BattleEventClass.Kind.DAMAGE_DEALT and ev.unit_id == 4 and ev.text == "retaliate":
 			retaliate_events += 1
@@ -157,6 +158,9 @@ func _test_scripted_shot() -> void:
 func _test_melee_target_fire() -> void:
 	var s: BattleScenario = BattleScenarioClass.from_json(MAP_PATH, _balance, _weapons)
 	s.hediff_lookup = Callable(_hediffs, "get_definition")
+	# 靶子按章由剧本 spawn_targets 生成：这里按同一份数据给安妮西娅训练补上 T1
+	var t1_err: String = s.targets.add(Vector2i(29, 74), 1)
+	_check("安妮西娅 T1 靶子可由训练数据生成（%s）" % t1_err, t1_err.is_empty() and s.targets.has(Vector2i(29, 74)))
 	if s == null or s.has_errors():
 		_check("melee 场景装配", false)
 		return
@@ -223,3 +227,20 @@ func _test_action_port() -> void:
 		and StorySkipPlannerClass.is_classified("scripted_shot")
 		and StorySkipPlannerClass.policy_of("title_card") == StorySkipPlannerClass.Policy.DROP
 		and StorySkipPlannerClass.policy_of("scripted_shot") == StorySkipPlannerClass.Policy.DROP)
+
+
+## 按剧本数据把某一训练章生成的假人生成到场景里（同一份数据源：spawn_unit.entry）。
+func _spawn_chapter_units(s: BattleScenario, chapter_id: String) -> void:
+	var level: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP_PATH)) as Dictionary
+	for ch: Variant in ((level.get("script", {}) as Dictionary).get("chapters", []) as Array):
+		if not (ch is Dictionary) or str((ch as Dictionary).get("id", "")) != chapter_id:
+			continue
+		for raw: Variant in ((ch as Dictionary).get("steps", []) as Array):
+			if not (raw is Dictionary):
+				continue
+			var st: Dictionary = raw as Dictionary
+			if str(st.get("op", "")) != "spawn_unit":
+				continue
+			var entry: Dictionary = (st.get("entry", {}) as Dictionary).duplicate(true)
+			var c: Array = entry.get("cell", [0, 0]) as Array
+			s.spawn_unit(entry, Vector2i(int(c[0]), int(c[1])))

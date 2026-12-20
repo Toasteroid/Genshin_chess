@@ -110,6 +110,17 @@ func _sync_corpses() -> void:
 			corpses.add(cell, unit.unit_id, "south", unit.rank)
 
 
+## 回收单位（训练道具清理）时把它的尸体从尸体场移除，避免训练结束后还留着假人尸体。
+func discard_corpse(unit_id: int) -> void:
+	_corpse_ids.erase(unit_id)
+	if corpses == null:
+		return
+	for cell: Variant in corpses.cells():
+		var entry: Dictionary = corpses.at(cell as Vector2i)
+		if int(entry.get("unit_id", -1)) == unit_id:
+			corpses.remove_at(cell as Vector2i)
+
+
 ## 控制名单只保留仍可行动的控制体；加冕易伤每回合按名单重算
 func _sync_control_auras() -> void:
 	for unit: UnitState in units:
@@ -467,6 +478,25 @@ func _start_new_round() -> void:
 		BattleEvent.Kind.ROUND_START, -1, -1, float(turn_manager.round_number())
 	))
 	_phase = Phase.NEED_TURN_START
+
+
+## 玩家当前可操作的我方单位白名单（空 = 全部可操作）。
+## 特训章只允许操作被特训的民兵；表现层（BattlePresenter）对不在白名单的我方单位自动结束回合。
+var controlled_units: Array[int] = []
+
+
+func set_controlled_units(ids: Array) -> void:
+	controlled_units.clear()
+	for raw: Variant in ids:
+		var unit_id: int = int(raw)
+		if not controlled_units.has(unit_id):
+			controlled_units.append(unit_id)
+
+
+func is_player_controlled(unit_id: int) -> bool:
+	if controlled_units.is_empty():
+		return true
+	return controlled_units.has(unit_id)
 
 
 ## 是否允许「敌人全灭 = 胜利」。剧本关（教学/演出关）由剧本决定何时通关，设为 false；

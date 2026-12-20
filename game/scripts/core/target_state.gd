@@ -7,6 +7,7 @@ extends RefCounted
 ## 信号 destroyed(cell) 给表现层擦贴图、给剧本统计（targets_remaining）。
 
 signal destroyed(cell: Vector2i)
+signal added(cell: Vector2i)
 
 var _hp: Dictionary = {}        ## cell -> 当前 HP
 var _max_hp: Dictionary = {}    ## cell -> 最大 HP
@@ -38,6 +39,17 @@ func setup(entries: Array) -> Array[String]:
 		_hp[cell] = hp
 		_max_hp[cell] = hp
 	return errors
+
+
+## 剧情特训按章生成靶子（或快照/重试补回）。返回错误（空 = 成功）；重复格由调用方决定跳过还是报错。
+func add(cell: Vector2i, p_hp: int = 1) -> String:
+	if _hp.has(cell):
+		return "靶子格已有靶子：%s" % str(cell)
+	var hp_value: int = maxi(1, p_hp)
+	_hp[cell] = hp_value
+	_max_hp[cell] = hp_value
+	added.emit(cell)
+	return ""
 
 
 func has(cell: Vector2i) -> bool:

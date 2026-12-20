@@ -462,3 +462,10 @@
 - **修复**：SaveStore.is_headless_process()（DisplayServer headless / feature / -s）+ default_dir()/headless_dir() 为唯一口径；SaveService、BattleSaveCoordinator 全部改用；ARCH_GUARD 禁止其它脚本用 OS.has_feature("headless")；test_save_service 增加 3 条隔离断言（22）；修复前后对正式 saves 目录做 SHA256 对比，相关套件与全量门禁均 UNTOUCHED；备份并恢复 slot_1（补回 betegale_lake_01 与 unlocked vol3）。
 - **逃逸条款**：§9.1 门禁未证明自身不污染玩家真档（隔离判定未验证）；§16.2 血律三只检查了「跑了/绿了」，没检查「没有破坏玩家数据」。详见 DECISIONS 一二五。
 
+
+## 十、2026-12-20 特训期间仍能操作其他民兵 / 显示其他训练物件
+
+- **现象**（用户指出）：四名 A2 民兵特训时，所有民兵的靶子/假人都同时显示；全部 5 名我方都在行动轴上可操作，不符合「特训期间玩家只能操作被特训的民兵」。
+- **根因**：关卡数据把 14 个假人与 11 个靶子一次性预置；剧本没有按章生成/回收物件的触发；没有操作白名单机制（全部我方默认可操作）。
+- **修复**：训练物件改为剧本按章 `spawn_targets` / `spawn_unit` 生成 + 章末 `remove_targets` / `remove_unit(recycle=true)` 回收（含尸体/视图/棋盘；TargetState 贴图按章显隐）；新增 `control_units` 白名单（BattleSession.controlled_units → BattlePresenter 自动跳过不在名单的我方 → BattleStoryHost/BattleScene 在章节切换时结束旧回合并推进到被特训者）；开战前还全员操作权；快照动态单位显式带 unit_id。
+- **守卫**：test_vol3_training_objects 23 项（逐章物件数量/贴图显隐/白名单/当前被特训者/击杀+留尸后回收/开战前全员）、test_vol3_script 66 项、test_vol3_map_level 56 项、test_vol3_training_mechanics 30 项、test_vol3_training_persistence 17 项、test_vol3_difficulty_ui 69 项；详见 DECISIONS 一二六。

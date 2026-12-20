@@ -190,28 +190,28 @@
       "fairy_village_trainground": {
         "games": [
           {
-            "digest": "d4485a23ec2cf6273eb4de9d3157d17cc4bf56deaa6f96561a2b74f813f70b7e",
-            "flow_count": 5464,
+            "digest": "d806378b306bd721819082af3dc49e19625ac80c0e726c0aa53e46387c60b612",
+            "flow_count": 964,
             "over": true,
-            "rounds": 200,
+            "rounds": 11,
             "seed": 20261206,
-            "steps": 1102
+            "steps": 341
           },
           {
-            "digest": "a78b1c2c1daddb10fcdb36dcebe1a2493e8461bbbd43477937820ab362bd543f",
-            "flow_count": 1415,
+            "digest": "93090085a98912eea8fa059cc5f9d6f9dfc2fad31222499dd0ea3afe86de8334",
+            "flow_count": 791,
             "over": true,
-            "rounds": 14,
+            "rounds": 8,
             "seed": 20261337,
-            "steps": 427
+            "steps": 294
           },
           {
-            "digest": "9b844cb029d2b8aad4cc11322d9ad7dc8464a8121d7e6fee3e736eb16476af64",
-            "flow_count": 1508,
+            "digest": "8457f07fc90230aef06da2d1abe5ce68232b1b1c72b1b7978f5abf77376ab2a7",
+            "flow_count": 726,
             "over": true,
-            "rounds": 17,
+            "rounds": 7,
             "seed": 20261468,
-            "steps": 422
+            "steps": 272
           }
         ],
         "scenario": "res://data/maps/fairy_village_trainground.json",
@@ -229,36 +229,36 @@
               "id": "vol3_2_anisya",
               "skip_derived": 0,
               "skip_dropped": 40,
-              "skip_replayed": 1,
-              "steps": 44
+              "skip_replayed": 4,
+              "steps": 47
             },
             {
               "id": "vol3_3_alyosha",
               "skip_derived": 0,
               "skip_dropped": 32,
-              "skip_replayed": 1,
-              "steps": 38
+              "skip_replayed": 12,
+              "steps": 49
             },
             {
               "id": "vol3_4_maxim",
               "skip_derived": 0,
               "skip_dropped": 27,
-              "skip_replayed": 1,
-              "steps": 30
+              "skip_replayed": 4,
+              "steps": 33
             },
             {
               "id": "vol3_5_prasatige",
               "skip_derived": 0,
               "skip_dropped": 31,
-              "skip_replayed": 1,
-              "steps": 35
+              "skip_replayed": 20,
+              "steps": 54
             },
             {
               "id": "vol3_6_prebattle",
               "skip_derived": 0,
               "skip_dropped": 7,
-              "skip_replayed": 3,
-              "steps": 10
+              "skip_replayed": 4,
+              "steps": 11
             },
             {
               "id": "vol3_7_battle",
@@ -275,8 +275,8 @@
               "steps": 15
             }
           ],
-          "digest": "b28d07205f6b5cef5e305d030a6693e036a61cf68a5b14eb4f3a4194aa2c4d2f",
-          "log_size": 265,
+          "digest": "ce55444065d7e323a4f3ad352019a1140badc93755a278a78322ed1f8d4467c1",
+          "log_size": 302,
           "stuck": false,
           "ticks": 72
         }

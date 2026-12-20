@@ -97,6 +97,10 @@ func _advance_impl() -> void:
 		if actor == null:
 			session.end_turn()
 			continue
+		# 特训白名单：没被选中的我方单位自动跳过回合（玩家无法操作其他民兵）
+		if actor.side == UnitState.Side.PLAYER and not session.is_player_controlled(actor.unit_id):
+			session.end_turn()
+			continue
 		if actor.side == UnitState.Side.PLAYER and not host.ai_controls_player:
 			# 过期请求（点的时候是上一个单位）先丢掉：它只能结束那个单位，不能结束别人。
 			if player_source.is_end_requested() and not player_source.end_requested_for(actor.unit_id):

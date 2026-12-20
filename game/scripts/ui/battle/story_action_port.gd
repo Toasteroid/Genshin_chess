@@ -47,9 +47,15 @@ func bind_views(p_unit_views: BattleUnitViews, p_camera: BattleCameraController)
 func spawn_unit(entry: Dictionary, cell: Vector2i) -> Dictionary:
 	if scenario == null or grid == null:
 		return {"ok": false, "reason": "scenario/grid 为空", "unit_id": -1}
-	# 失败重试会从本章开头重播；已入场的友军直接复用（避免重复 spawn）
-	var wanted_config: String = str(entry.get("config", ""))
-	if not wanted_config.is_empty():
+	# 失败重试会从本章开头重播；已入场的单位直接复用（避免重复 spawn）。
+	# 指定了 unit_id 时只按 id 复用（同一 config 可以有多个训练假人）；旧剧本不写 id 时按 config 复用。
+	var wanted_id: int = int(entry.get("unit_id", -1))
+	if wanted_id > 0:
+		var existing_by_id: UnitState = scenario.unit_by_id(wanted_id)
+		if existing_by_id != null and not existing_by_id.is_gone():
+			return {"ok": true, "reason": "already_spawned", "unit_id": existing_by_id.unit_id}
+	elif not str(entry.get("config", "")).is_empty():
+		var wanted_config: String = str(entry.get("config", ""))
 		for existing: UnitState in scenario.units:
 			if existing.config_id == wanted_config and not existing.is_gone():
 				return {"ok": true, "reason": "already_spawned", "unit_id": existing.unit_id}
@@ -103,19 +109,52 @@ func _walk_view(unit_id: int, path: Array[Vector2i]) -> void:
 		await view.move_to(BoardInteraction.cell_center(cell), 0.10)
 
 
-## 撤场（不是战死）：单位状态 + 行动轴 + 视图三处一起处理
-func remove_unit(unit_id: int) -> Dictionary:
+## 撤场（不是战死）：单位状态 + 行动轴 + 视图三处一起处理。
+## leave_marker=false = 训练道具回收：移除视图/棋盘/会话，但不画「>>」离场标记。
+func remove_unit(unit_id: int, leave_marker: bool = true) -> Dictionary:
 	if scenario == null:
 		return {"ok": false, "reason": "scenario 为空"}
 	var unit: UnitState = scenario.unit_by_id(unit_id)
 	if unit == null:
 		return {"ok": false, "reason": "单位不存在：u%d" % unit_id}
+	var was_gone: bool = unit.is_gone()
 	unit.leave_battle()
 	if session != null:
 		session.turn_manager.remove_unit(unit_id)
 		session.units.erase(unit)
+		session.discard_corpse(unit_id)
 	if unit_views != null:
-		unit_views.remove_gone(unit_id)
+		if leave_marker:
+			unit_views.remove_gone(unit_id)
+		else:
+			unit_views.despawn(unit_id)
+	if grid != null and grid.has_unit(unit_id):
+		grid.remove_unit(unit_id)
+	return {"ok": true, "reason": "already_gone" if was_gone else ""}
+
+
+## 特训操作白名单：只允许操作列表里的我方单位；空列表 = 取消限制（全部可操作）。
+signal controlled_units_changed(ids: Array)
+
+
+func set_controlled_units(ids: Array) -> Dictionary:
+	if scenario == null:
+		return {"ok": false, "reason": "scenario 为空"}
+	if ids.is_empty():
+		return {"ok": false, "reason": "control_units 不能为空（要恢复全部请列出全部我方单位）"}
+	var clean: Array[int] = []
+	for raw: Variant in ids:
+		var unit_id: int = int(raw)
+		var unit: UnitState = scenario.unit_by_id(unit_id)
+		if unit == null:
+			return {"ok": false, "reason": "control_units 单位不存在：u%d" % unit_id}
+		if unit.side != UnitState.Side.PLAYER:
+			return {"ok": false, "reason": "control_units 只能指定我方单位：u%d" % unit_id}
+		if not clean.has(unit_id):
+			clean.append(unit_id)
+	if session != null:
+		session.set_controlled_units(clean)
+	controlled_units_changed.emit(clean)
 	return {"ok": true, "reason": ""}
 
 
@@ -228,6 +267,40 @@ func focus_cells(cells: Array) -> Dictionary:
 		if raw is Array and (raw as Array).size() == 2:
 			total += Vector2i(int((raw as Array)[0]), int((raw as Array)[1]))
 	return focus_cell(Vector2i(total.x / cells.size(), total.y / cells.size()))
+
+
+## 按章生成靶子（特训开始）：只加入本训练的靶子，其他训练的靶子不显示。
+## 重试/跳过时同格已存在则跳过（幂等）。
+func spawn_targets(entries: Array) -> Dictionary:
+	if scenario == null or scenario.targets == null:
+		return {"ok": false, "reason": "targets 为空"}
+	var errors: Array[String] = []
+	var added: int = 0
+	var skipped: int = 0
+	for raw: Variant in entries:
+		if not (raw is Dictionary):
+			errors.append("spawn_targets 条目不是对象")
+			continue
+		var entry: Dictionary = raw as Dictionary
+		var cell_raw: Variant = entry.get("cell", [])
+		if not (cell_raw is Array) or (cell_raw as Array).size() != 2:
+			errors.append("spawn_targets 条目缺少 [x,y] cell")
+			continue
+		var cell: Vector2i = Vector2i(int((cell_raw as Array)[0]), int((cell_raw as Array)[1]))
+		if grid != null and not grid.is_inside(cell):
+			errors.append("靶子越界：%s" % str(cell))
+			continue
+		if scenario.targets.has(cell):
+			skipped += 1
+			continue
+		var err: String = scenario.targets.add(cell, int(entry.get("hp", 1)))
+		if not err.is_empty():
+			errors.append(err)
+			continue
+		added += 1
+	if not errors.is_empty():
+		return {"ok": false, "reason": "; ".join(errors)}
+	return {"ok": true, "reason": "", "added": added, "skipped": skipped}
 
 
 ## 移除指定靶子（章节切换时清理教学用靶；已打掉的格子自动跳过）

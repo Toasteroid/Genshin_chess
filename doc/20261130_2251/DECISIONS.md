@@ -3557,3 +3557,41 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 
 
+
+---
+
+## 一二六、2026-12-20 四名 A2 民兵特训：按章只生成本训练靶子/假人 + 只允许操作被特训者 + 章末回收
+
+**用户口径（原话）**：
+1. 剧本结构是薇斯纳对 4 名 A2 民兵分别进行特训；特训期间玩家只能操作被特训的民兵（剧本 md 已标注）。
+2. 对应民兵特训开始时排布好对应靶子和假人位置；**只显示该民兵特训的靶子和假人，其他民兵的训练物件不显示**；一个民兵特训完成后，剩余靶子和假人（若有没打掉的）应当被回收。
+
+**改造前问题**：关卡顶层 `units` 一次性摆出 5 名我方 + 14 个训练假人（6..19），`targets` 一次性摆出 11 个靶子；四段特训的物件全部同时可见；全部 5 名我方都能在行动轴上轮到并被操作。
+
+**方案（全部数据驱动，不写地图/角色专属规则）**：
+- **数据唯一来源**：`fairy_village_trainground.json` 顶层只保留 5 名我方初始单位（1..5）与空 `targets`；11 个靶子家具道具仍保留在 `props`（贴图数据）供按章显示。四个训练章的剧本 step 声明 `control_units` / `spawn_targets` / `spawn_unit`，章末声明 `remove_targets` / `remove_unit(recycle=true)`。训练假人 id 改为 101..114（避免与波次敌人自动 id 冲突），`script.idle_units=[101..114]`（动态生成时仍自动标 scripted_idle）。
+  - 安妮西娅（vol3_2）：10 个靶子（T1 29,74；T2 30,73；大风车 8 格 24..27 × 73/75），无假人；`control_units [3]`。
+  - 阿廖莎（vol3_3）：靶 27,78 + 假人 101..103（HP1 地形假人，29/27/25,80）+ 104（高处假人 20,78 HP4）；`control_units [2]`；wait other 9→104。
+  - 马克西姆（vol3_4）：假人 114（29,76 HP5）；`control_units [1]`；wait other 19→114。
+  - 帕拉萨提（vol3_5）：倒地假人 109..113（30/31/32,81、30/32,82）+ 射击假人 105..108（2×2 27/28 × 82/83）；`control_units [4]`；scripted_shot unit 10..13→105..108。
+  - 开战前（vol3_6）：`control_units [1,2,3,4,5]` 紧贴 `battle_start` 之前（跳过时补跑），保证战斗三波时 5 人可操作。
+- **新剧本动作（单注册表 StoryActions）**：
+  - `spawn_targets`：`{targets:[{cell:[x,y],hp:N}]}` → `StoryActionPort.spawn_targets` 校验边界/重复格幂等 → `TargetState.add(cell,hp)` 发 `added(cell)` → `TargetPresenter.on_spawned(cell)` 显示贴图 + `GridState.mark_prop`；`BattleStoryHost` 处理器 + `SCENE_HANDLED` + `StorySkipPlanner` REPLAY。
+  - `control_units`：`{units:[ids]}` → 端口校验必须存在且为我方 → `BattleSession.set_controlled_units`（新状态所有者）；发 `controlled_units_changed` 信号 → `BattleScene._on_story_controlled_units`：若当前正停在不在白名单的我方回合（WAITING_INPUT），立即 `session.end_turn()` + `driver.kick()`；`BattlePresenter._advance_impl` 对不在白名单的 PLAYER 自动结束回合（玩家无法操作其他民兵）。空列表拒绝（防误锁全场）。
+  - 跳过补跑：`spawn_targets`/`control_units` 与既有 `spawn_unit`/`remove_unit`/`remove_targets` 都是 REPLAY；跳过训练章按顺序补跑生成+章末回收，净效果为回收；跳过开战前章在 battle_start 前补跑 control_units 全员。
+- **回收**：章末 `remove_targets`（已毁格自动跳过）与 `remove_unit`（`recycle:true`）→ `StoryActionPort.remove_unit(leave_marker=false)`：`unit.leave_battle()` + 从 `turn_manager`/`session.units` 移除 + `session.discard_corpse` + `BattleUnitViews.despawn`（释放视图与棋盘占用、**不画 >> 离场标记**）；已死亡/已倒地的训练假人也走同一回收（含尸体清空）。
+- **贴图显隐**：`MapView.hide_prop_at/show_prop_at`（不销毁节点）；`TargetPresenter.on_spawned/on_hidden`；`BattleScene` 在装配时做一次 `_sync_target_visuals()`（按 `scenario.targets` 对齐，初始全部隐藏），连接 `targets.added` 动态显示；`_restore_target_visuals` 被统一同步取代；`BattleRetryFlow.restore_target_visuals` 保留但场景不再调用（旧重试链由同一同步覆盖）。
+- **动态单位快照恢复**：`BattleSnapshot.apply` 重新装配剧本 spawn 单位时显式传 `unit_id` + `cell`（不再事后改 id），确保重试/读档后 id 稳定、scripted_idle/训练状态可恢复；端口 spawn_unit 明确 `unit_id` 时只按 id 幂等复用（同 config 的多个假人不会复用成同一个）；`remove_unit` 同时释放棋盘与尸体。
+
+**测试（先红后绿/适配）**：
+- 新增 `test_vol3_training_objects` **23 项**（真实 BattleScene 逐章跳过）：初始无训练物件/贴图全隐藏；安妮西娅 10 靶 0 假人且 T1 贴图可见/阿廖莎靶隐藏/白名单 [3]/当前等输入 u3；破坏 1 靶后跳阿廖莎：仅 1 靶+4 假人 101..104/[2]/当前 u2；击毁靶 + 打倒 u101 留尸后跳马克西姆：u101..104 从会话/棋盘/视图移除、尸体 0、贴图收起、仅 u114/白名单 [1]/当前 u1；跳帕拉萨提：仅 9 假人 105..113/白名单 [4]/当前 u4；跳开战前+跳过→战斗章：无训练物件、白名单恢复 5 人。
+- 更新：test_vol3_script **66 项**（id 101..114、spawn_targets/spawn_unit/control_units 位置与章末清理顺序、四段共 11 靶/14 假人、开战前控制返还）；test_vol3_map_level **56 项**（按章生成后站位/数量/2×2/高处掩体等）；test_vol3_training_mechanics **30 项**（按章数据生成射击假人/靶子）；test_vol3_training_persistence **17 项**（阿廖莎章快照恢复 1 靶+4 假人+白名单）；test_vol3_difficulty_ui **69 项**（初始无假人、简报 total 16/excluded 0、idle id 101..114）；test_vol3_effects 81 项（事件测试改用存在的单位 id）；test_story_actions **27 项**（spawn_targets 幂等/越界、control_units 合法/拒绝、撤场释放棋盘）；test_vol3_click_flow 23 项通过；test_story_tutorial_flow / test_story_ending / test_betegale_click 通过。
+- 基线：vol3 指纹与 vol3 digest（3 seeds + 剧本控制流）因地图/剧本数据形状改动重签；vol1/vol2/shared 指纹与 vol1/vol2 digest 保持一致（compare 验证）；battle_flow_10 / 存档 20 局 / 大地图 parity 由门禁确认。
+
+**最终验证**：check_volumes.ps1 -Scope shared **PASS（251s）**：章节隔离审计 OK、指纹 OK、digest 42/42（vol3 重签后一致）、10 局对拍 71/71、存档 20 局对拍 OK、大地图 parity 11/11、全量 **234 套件 / 9,463 断言 / 0 失败 / WALL 110.9s**、ARCH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0；doc_integrity 25/25。
+
+**影响层**：L0 剧本/关卡数据 + L1 StoryActions/StorySkipPlanner/StoryActionPort/BattleStoryHost/BattleSession/BattlePresenter/BattleScene/TargetState/MapView/TargetPresenter/BattleSnapshot；**影响卷**：vol3 训练章（vol1/vol2 内容与基线不变；shared 代码改动按 shared 门禁验证）；**状态所有权**：特训练操作白名单唯一所有者 = BattleSession.controlled_units（入口 set_controlled_units）；训练物件生命周期所有者 = 剧本章节数据 + StoryActionPort（TargetState/UnitState/GridState 由各自所有者执行）；**基线**：vol3 指纹/digest 重签、其余不变；套件数 233→234，断言 9,463。
+
+**旧存档兼容**：用户现有 slot_1 在 2026-12-20 20:21:57 写入了旧布局训练快照（chapter=vol3_2_anisya，11 靶 + 19 单位：5 我方 + 14 个旧 id 假人 6..19），与新数据不兼容；已先备份整档到 saves_backup_before_clearing_old_training_snapshot_*，再清空该 battle 快照（保留 cleared/unlocked 与 level_id），用户从选关重新进入 vol3 即走新流程。未在代码中实现旧格式快照自动迁移（当前只有这一份开发存档；如需兼容旧档可在加载时按章节丢弃旧训练快照）。
+
+**未验证项**：真机窗口中完整正常通关四段特训（不跳过）的观感/点击走查（headless 已用真实 BattleScene 的章节跳过 + 真实控制切换/物件回收/快照恢复覆盖；正常章末清理与跳过走同一组清理动作，脚本顺序由 test_vol3_script 断言）；未新增 ARCH 规则（新 op 已纳入 StoryActions/SkipPlanner 机械守卫与测试）。
