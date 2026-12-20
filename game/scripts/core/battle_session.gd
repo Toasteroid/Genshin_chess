@@ -39,6 +39,8 @@ var rng: DeterministicRng
 var balance: CombatBalance
 
 var _events: Array = []
+## 已 drain 事件的历史账本（只追加；不存档）：剧本 event_count 触发器读取。
+var _event_history: Array = []
 var _phase: int = Phase.NEED_TURN_START
 var _current_unit: UnitState = null
 var _unit_turn: UnitTurnAction = null
@@ -78,6 +80,7 @@ func setup(
 	director = BattleDirector.new()
 	_phase = Phase.NEED_TURN_START
 	_events.clear()
+	_event_history.clear()
 	_modules.clear()
 	_reaction_keys.clear()
 	_over = false
@@ -354,6 +357,8 @@ func round_number() -> int:
 ## 取走事件（取完即清空）。表现层在自己的循环里消费它。
 func drain_events() -> Array:
 	var out: Array = _events.duplicate()
+	for event: Variant in out:
+		_event_history.append(event)
 	_events.clear()
 	_retaliate_cursor = 0
 	return out
@@ -361,6 +366,21 @@ func drain_events() -> Array:
 
 func peek_events() -> Array:
 	return _events.duplicate()
+
+
+## 已 drain 事件账本（只读）：剧本 event_count 触发器用（按 BattleEvent.kind_name 等过滤）。
+func event_history_size() -> int:
+	return _event_history.size()
+
+
+## 取 index 之后的已入账事件（副本）。
+func event_history_from(index: int) -> Array:
+	return _event_history.slice(maxi(0, index))
+
+
+## 当前尚未 drain 的事件条数（StoryWorldAdapter 换章游标用：它们属于上一章）。
+func pending_event_count() -> int:
+	return _events.size()
 
 
 ## 事件数组本身（不是副本）。供行动在结算时直接追加事件。

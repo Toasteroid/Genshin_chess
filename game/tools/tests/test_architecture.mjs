@@ -209,6 +209,23 @@ for (const rule of BANNED_SURFACES) {
 }
 check('无平行系统（禁令表 ' + BANNED_SURFACES.length + ' 条，命中 ' + surfaceHits + ' 处）', surfaceHits === 0);
 
+// 9) 剧本 wait 触发词只有一份：ScriptDefinition.TRIGGERS ↔ StoryRunner._wait_satisfied 分支
+//    "dialogue" 是 say/narrate 的内部等待态（不入剧本词表），其余每个触发词都必须两边同时存在。
+const scriptDefText = read(path.join(gameDir, 'scripts', 'systems', 'script', 'script_definition.gd'));
+const runnerText = read(path.join(gameDir, 'scripts', 'systems', 'script', 'story_runner.gd'));
+const trigMatch = scriptDefText.match(/const TRIGGERS[^=]*=\s*\[([\s\S]*?)\]/);
+const trigList = trigMatch ? [...trigMatch[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]) : [];
+const waitStart = runnerText.indexOf('func _wait_satisfied');
+const waitEnd = runnerText.indexOf('func _cell_of', waitStart);
+const waitBody = waitStart >= 0 && waitEnd > waitStart ? runnerText.slice(waitStart, waitEnd) : '';
+const waitCases = [...waitBody.matchAll(/^\t\t"([a-z_]+)":/gm)].map((m) => m[1]);
+const internalWaits = new Set(['dialogue']);
+const missingCases = trigList.filter((t) => !waitCases.includes(t));
+const extraCases = waitCases.filter((c) => !trigList.includes(c) && !internalWaits.has(c));
+check('剧本 wait 触发词单一词表（TRIGGERS ' + trigList.length + ' ↔ runner 分支 ' + waitCases.length + '）',
+  trigList.length > 0 && missingCases.length === 0 && extraCases.length === 0);
+if (missingCases.length || extraCases.length) console.log('  wait 词表不一致：缺 ' + missingCases.join(',') + ' / 多 ' + extraCases.join(','));
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');

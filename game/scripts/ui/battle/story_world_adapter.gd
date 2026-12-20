@@ -22,6 +22,9 @@ var _moved: Dictionary = {}
 var _reloaded: Dictionary = {}
 var _dialogue_busy: bool = false
 var _seconds: float = 0.0
+## 本章起点在 session 事件账本（drain 历史）里的下标：reset_chapter 时对齐；
+## event_count 只看这之后的事件（换章/重试不把上一章的事件算进来）。
+var _chapter_event_from: int = 0
 
 
 func setup(p_session: BattleSession, p_scenario: BattleScenario, p_grid: GridState, p_director: WaveDirector) -> bool:
@@ -31,6 +34,7 @@ func setup(p_session: BattleSession, p_scenario: BattleScenario, p_grid: GridSta
 	scenario = p_scenario
 	grid = p_grid
 	wave_director = p_director
+	_chapter_event_from = 0
 	return true
 
 
@@ -49,6 +53,8 @@ func reset_chapter() -> void:
 	_moved.clear()
 	_reloaded.clear()
 	_seconds = 0.0
+	# 起点 = 已入账历史 + 尚未 drain 的上一章事件：换章时它们随后入账也不算进新章。
+	_chapter_event_from = (session.event_history_size() + session.pending_event_count()) if session != null else 0
 
 
 # ---------------------------------------------------------------- 场景上报（表现层调用）
@@ -126,6 +132,42 @@ func kill_count(side: int) -> int:
 		if unit.side == side and unit.is_dead():
 			n += 1
 	return n
+
+
+## 本章内匹配 filters 的已入账战斗事件条数（event_count 触发器）。
+## 事件账本由 BattleSession.drain_events 追加；本方法只读，不改任何状态。
+## kind 使用 BattleEvent.kind_name（"SKILL" / "ACTION" / "DAMAGE" / "TARGET_DESTROYED" / "EVACUATED" …）。
+func event_count(filters: Dictionary) -> int:
+	if session == null:
+		return 0
+	var total: int = 0
+	for raw: Variant in session.event_history_from(_chapter_event_from):
+		var event: BattleEvent = raw as BattleEvent
+		if event != null and _event_matches(event, filters):
+			total += 1
+	return total
+
+
+func _event_matches(event: BattleEvent, filters: Dictionary) -> bool:
+	if filters.has("kind"):
+		var want_kind: Variant = filters["kind"]
+		var actual_kind: String = BattleEvent.kind_name(event.kind)
+		if want_kind is Array:
+			if not (want_kind as Array).has(actual_kind):
+				return false
+		elif str(want_kind) != actual_kind:
+			return false
+	if filters.has("unit") and event.unit_id != int(filters["unit"]):
+		return false
+	if filters.has("other") and event.other_id != int(filters["other"]):
+		return false
+	if filters.has("text") and event.text != str(filters["text"]):
+		return false
+	if filters.has("text_prefix") and not event.text.begins_with(str(filters["text_prefix"])):
+		return false
+	if filters.has("tag") and event.tag != str(filters["tag"]):
+		return false
+	return true
 
 
 func ap_spent(unit_id: int) -> int:

@@ -48,6 +48,7 @@
 | 幽灵显形 | `RevealRule`（纯函数）→ `BattleSession._refresh_reveals`（唯一触发点，advance 每轮循环开头） | 敌方活跃单位进入切比雪夫半径 → `remove_hediff` + 广播 `REVEALED` | 只对 `reveal_enemy_within>0` 的 Hediff 生效；显形 = 移除隐现 Hediff（直到重新施加/藏匿）；同阵营不算；表现层由 REVEALED 或 UnitView._process 状态变化重绘 | test_ghost_veil |
 | 无实体（受击固定伤害） | `UnitState`（HediffDefinition.incoming_damage_fixed） | `apply_damage` / `apply_direct_hp_loss` 读 `incoming_damage_fixed()` | 正伤害按次压到 min(amount, fixed)；多个来源取最小值；0 = 不限制；不可被攻击时直接 0 | test_ghost_veil |
 | 延迟区域轰炸（待落弹/预警区） | `UnitState._area_strike`（施法者自己；含 center/cells/damage/label） | 施法动作 `set_area_strike`；`AreaStrikeAction`（BattleSession 在施法者下一个自己回合开始前压栈）读后 `clear_area_strike`；死亡/撤退/离场/倒地自动清 | 每个施法者一份；落弹 = 施法者下一个自己回合开始前；必中但正常过减伤/护甲（攻方 DMGMUL/DMGPLUS 计入），不可被攻击者不受影响；范围内所有活跃单位（敌我）都吃伤；随 UnitState.to_dict 存档；预警表现层只读（AreaWarningLayer 每帧比对） | test_area_strike / test_ui_battle_scene_flow |
+| 战斗事件账本（event_count） | `BattleSession._event_history`（只追加；纯内存，不入存档/快照） | `drain_events()` 把本次 drain 的事件入账；`setup()` 清空；`StoryWorldAdapter.reset_chapter()` 记本章起点（已入账 + 尚未 drain） | 只允许 drain_events 入账；`event_count` 只统计本章起点之后的事件；kind 采用 `BattleEvent.kind_name`（`SKILL`/`ACTION`/`DAMAGE`/`EVACUATED`/`TARGET_DESTROYED`…）；归属 tag：`TARGET_DESTROYED`=触发槽位（main/secondary/melee），新技能事件=skill_id；重置/换章不得把上一章未 drain 事件算进新章 | test_event_count_trigger / test_story_runner / test_story_digest / test_ui_battle_scene_flow |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -74,5 +75,6 @@
 | 失衡移动（击退/牵引） | test_displacement, test_remaining_skills, test_terrain_direction_range |
 | 不可被攻击 / 显形 / 无实体固定伤害 | test_ghost_veil, test_hediff_and_unit, test_ui_battle_scene_flow |
 | 延迟区域轰炸 / 待落弹 / 预警层 | test_area_strike, test_ui_battle_scene_flow, test_save_random_parity |
+| 剧本事件账本 / event_count 触发器 | test_event_count_trigger, test_story_runner, test_story_digest, test_target_shot, test_ui_battle_scene_flow |
 
 > 全量仍以 `game/tools/run_all_tests.ps1`（8 路并行 ≈90s）为准；这张表只决定**先跑哪一组**。

@@ -238,6 +238,8 @@ func _wait_satisfied() -> bool:
 				_waiting.get("units", []) as Array)
 		"flag":
 			return world.flag(str(_waiting.get("name", "")))
+		"event_count":
+			return world.event_count(_waiting) >= int(_waiting.get("count", 1))
 		"weapon_fired":
 			var unit_id: int = int(_waiting.get("unit", 0))
 			var slot: String = str(_waiting.get("slot", "main"))

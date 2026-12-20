@@ -3121,4 +3121,41 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **验证**：`check_volumes.ps1 -Scope shared` **PASS（220s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **219 套件 / 8,712 断言 / 0 失败 / 107.3s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
 **未验证项**：真机观感（淡蓝虚线在 21 格上的亮度/闪烁）随 vol3 内容与真机验收；爆炸特效在 T11。
 
+---
+
+## 一一三、2026-12-19 vol3 公用机制 T6：剧本需求判定触发器（通用 event_count）
+
+**需求**：vol3 训练场有 10 条【要求】（安妮西娅近战开火/翔坠/大风车打靶；阿廖莎精确瞄准/地形战术/居高临下；马克西姆撬棍/竖中指；帕拉萨提血脉相连/以牙还牙）。现有 wait 只能问「技能用过没」和「还剩几个靶子」，无法表达「某技能打碎了哪个靶标 / 击倒 3 个假人 / 撤退 5 个假人 / 反击命中 4 次」。
+
+**上位模型判定（AGENTS §15.2）**：不给 10 条要求各造一个专用触发器（10 份新数据面），也不把条件写进场景；在现有剧本 wait 词表上**加一个通用触发词 `event_count`**，数据面仍是剧本 JSON，触发者唯一 = `StoryRunner._wait_satisfied`。比较过「逐要求专用 trigger」与「事件计数 + 归属 tag」，选后者：它能表达全部 10 条，且未来任何「技能命中/击破/击退/撤退 N 次」要求只加数据。
+
+**实现**
+- `BattleEvent` 新增 `tag: String`（可选归属标签，旧事件默认空串）与 `make(..., p_tag="")`。
+- `BattleSession` 新增只追加的**已 drain 事件账本** `_event_history`（`drain_events()` 入账、`setup()` 清空、纯内存不入存档）+ `event_history_size()` / `event_history_from(index)` / `pending_event_count()`。
+- `StoryWorld` 新接口 `event_count(filters: Dictionary) -> int`；`StoryWorldAdapter` 实现：本章起点（`reset_chapter` 时 = 已入账 + 尚未 drain，避免上一章尾巴事件漏进新章）之后的事件按 filters 计数。filters：`kind`（`BattleEvent.kind_name` 字符串或数组：`SKILL`/`ACTION`/`DAMAGE`/`EVACUATED`/`TARGET_DESTROYED`…）、`unit`、`other`、`text`、`text_prefix`、`tag`。
+- `ScriptDefinition.TRIGGERS` 新增 `event_count`；校验器检查未知字段与 `count>=1`（数据写错不静默）。`StoryRunner` 新分支：`world.event_count(wait) >= count`。`StoryDigest` 的 WalkWorld 桩同步支持（digest 控制流覆盖）。
+- `TargetShotAction`：保留 `melee` 槽位（原来被归一成 main，导致“近战开火”在事件/统计里看不出来）；`TARGET_DESTROYED` 事件带 `tag = 槽位`（main/secondary/melee，不改变 text）。
+- 机械守卫（§15.4）：`test_architecture.mjs` 新增检查 9 —— `ScriptDefinition.TRIGGERS` ↔ `StoryRunner._wait_satisfied` 分支必须一致（内部 dialogue 除外）；已先造违规红（7 项 1 失败）再恢复绿（7 项 0 失败）。登记 AGENTS §15.5「剧本 wait 触发词表」。
+
+**10 条要求到触发器的映射（T10 剧本数据直接照此写）**
+| 要求 | wait 判定 |
+|---|---|
+| 安妮西娅近战开火打碎 1 靶标 | `event_count{kind:"TARGET_DESTROYED", unit:安妮西娅, tag:"melee", count:1}` |
+| 翔坠打碎较近第二个靶标 | `event_count{kind:"TARGET_DESTROYED", unit:安妮西娅, tag:"<翔坠 skill_id>", count:1}`（T7 action 发 tag=skill_id） |
+| 大风车一次打碎所有靶标 | `event_count{kind:"TARGET_DESTROYED", unit:安妮西娅, tag:"<大风车 skill_id>", count:<在场靶标数>}` |
+| 精确瞄准·I 打碎 1 靶标 | `event_count{kind:"SKILL", unit:阿廖莎, text:"<精确瞄准 skill_id>", count:1}`，随后 `event_count{kind:"TARGET_DESTROYED", unit:阿廖莎, count:1}` |
+| 地形战术一次击倒 3 假人 | `event_count{kind:"DAMAGE", unit:阿廖莎, text:"terrain_push", count:3}`（假人 HP1，每段 ≥2 伤害必倒） |
+| 居高临下穿全身掩体攻击 | `event_count{kind:"SKILL", unit:阿廖莎, text:"<居高临下 skill_id>", count:1}`，随后 `event_count{kind:"ACTION", unit:阿廖莎, other:<掩体后假人 id>, text:"attack", count:1}` |
+| 撬棍打击向后击退假人 | 新技能 action 发 `ACTION_PERFORMED{tag:skill_id, other:假人, text:"crowbar_push"}` → `event_count{kind:"ACTION", unit:马克西姆, other:假人, tag:"<撬棍 skill_id>", count:1}` |
+| 竖中指对薇斯纳嘲讽 | 新技能 action 发 `ACTION_PERFORMED{tag:skill_id, other:薇斯纳, text:"taunt"}` → `event_count{kind:"ACTION", unit:马克西姆, other:薇斯纳, tag:"<竖中指 skill_id>", count:1}` |
+| 血脉相连撤退 5 假人 | `event_count{kind:"EVACUATED", other:帕拉萨提, text:"assist_retreat", count:5}`（已有 AssistRetreatAction 事件） |
+| 以牙还牙反击密集 2×2 假人 | `event_count{kind:"DAMAGE", unit:帕拉萨提, text:"retaliate", count:4}`（已有 RetaliateAction 事件，每个被反击单位一条） |
+
+**先红后绿**：新套件 `test_event_count_trigger.gd` **24 项**（校验器拒未知字段/非正 count / runner 等待闸门 / StoryDigest 桩不卡住 / TargetShotAction melee 槽位与 TARGET_DESTROYED tag / 适配器过滤计数与换章游标）；旧代码无 event_count、无 tag、melee 被归一 → 红；实现后 24/24 绿。
+**相关套件**：`test_target_shot` 17、`test_story_digest` 12、`test_story_runner` 27、`test_story_skip_midcombat` 32、`test_story_tutorial_flow` 38、`test_story_content` 22、`test_skill_aim_toggle` 39、`test_target_shot_projectile` 4、`test_ui_battle_scene_flow` 117 全绿；`test_architecture.mjs` 7 项 0 失败。
+**影响面**：写 = `battle_event.gd`(+tag) / `battle_session.gd`(事件账本) / `target_shot_action.gd`(melee 槽位 + tag) / `script_world.gd`(+event_count) / `script_definition.gd`(+trigger 校验) / `story_runner.gd`(+分支) / `story_digest.gd`(桩) / `story_world_adapter.gd`(账本查询) / `test_architecture.mjs`(检查 9)；读 = 剧本数据（vol3 T10）、存档/对拍（事件流字符串不变）、T7 新技能事件需带 tag=skill_id。
+**影响层**：L2。**影响卷**：vol1/vol2 不变（现有 wait 与事件文本/序列不变；Tag 不影响任何既有 digest/flow 格式）；vol3 尚无内容。
+**验证**：`check_volumes.ps1 -Scope shared` **PASS（211s）**：章节隔离审计 OK、内容指纹一致、digest 22/22、10 局对拍 71/71、存档 20/20、大地图 parity 11/11、全量 **220 套件 / 8,736 断言 / 0 失败 / 102.9s**、`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`。
+**未验证项**：10 条要求在真实 vol3 剧本与真机点击流程中的端到端触发随 T9/T10/T14；新技能事件的 tag 随 T7。
+
 

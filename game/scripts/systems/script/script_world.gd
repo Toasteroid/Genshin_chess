@@ -42,6 +42,13 @@ func kill_count(_side: int) -> int:
 	return 0
 
 
+## 本章内匹配 filters 的战斗事件条数（event_count 触发用）。
+## filters 字段：kind（BattleEvent.kind_name 字符串或数组，如 "SKILL" / "TARGET_DESTROYED" /
+## "ACTION" / "DAMAGE" / "EVACUATED"）、unit、other、text、text_prefix、tag。
+func event_count(_filters: Dictionary) -> int:
+	return 0
+
+
 ## 本回合某单位已用 AP（ap_spent_at_least 触发用）。
 func ap_spent(_unit_id: int) -> int:
 	return 0

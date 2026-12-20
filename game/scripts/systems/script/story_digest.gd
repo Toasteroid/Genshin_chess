@@ -66,6 +66,9 @@ class WalkWorld extends "res://scripts/systems/script/script_world.gd":
 	func kill_count(_side: int) -> int:
 		var want: int = maxi(int(_wait().get("count", 99)), 0)
 		return want if _gate() else maxi(want - 1, 0)
+	func event_count(_filters: Dictionary) -> int:
+		var want: int = maxi(int(_wait().get("count", 1)), 0)
+		return want if _gate() else maxi(want - 1, 0)
 	func ap_spent(_unit_id: int) -> int:
 		return 99 if _gate() else 0
 	func weapon_fired(_unit_id: int, _slot: String) -> bool:

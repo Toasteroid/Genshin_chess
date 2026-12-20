@@ -51,6 +51,9 @@ var text: String = ""
 ## 区域事件携带的格子（目前只有 AREA_STRIKE 用；空 = 普通事件）。
 ## 表现层可据此在整片区域播爆炸/预警；旧事件默认空数组，不改变任何既有行为。
 var cells: Array = []
+## 归属标签（可选）：技能事件写 skill_id；TARGET_DESTROYED 写触发槽位（main/secondary/melee）。
+## 剧本 event_count 用它区分「哪个技能/哪个槽位造成的事件」；旧事件默认空串。
+var tag: String = ""
 
 
 static func make(
@@ -59,7 +62,8 @@ static func make(
 	p_other_id: int = -1,
 	p_amount: float = 0.0,
 	p_text: String = "",
-	p_cells: Array = []
+	p_cells: Array = [],
+	p_tag: String = ""
 ) -> BattleEvent:
 	var event: BattleEvent = BattleEvent.new()
 	event.kind = p_kind
@@ -68,6 +72,7 @@ static func make(
 	event.amount = p_amount
 	event.text = p_text
 	event.cells = p_cells.duplicate()
+	event.tag = p_tag
 	return event
 
 

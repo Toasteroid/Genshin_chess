@@ -41,7 +41,7 @@ func _init(
 	targets = p_targets
 	events = p_events
 	cost = p_cost if p_cost != null else ApEconomy.all_remaining()
-	slot = p_slot if p_slot == "secondary" else "main"
+	slot = p_slot if p_slot in ["secondary", "melee"] else "main"
 	weapon = p_weapon
 	attacker_cell = p_attacker_cell
 	cell_kind_of = p_cell_kind_of
@@ -74,7 +74,8 @@ func step() -> InterruptContext:
 	if destroyed_now:
 		# 事件只是日志；「靶子没了」的权威通道是 TargetState.destroyed(cell) 信号（不把坐标压进 float）
 		events.append(BattleEvent.make(
-			BattleEvent.Kind.TARGET_DESTROYED, attacker.unit_id, -1, 0.0, "target@%d,%d" % [cell.x, cell.y]
+			BattleEvent.Kind.TARGET_DESTROYED, attacker.unit_id, -1, 0.0,
+			"target@%d,%d" % [cell.x, cell.y], [], slot
 		))
 	complete()
 	return InterruptContext.make(InterruptContext.Point.ACTION_END, attacker.unit_id)

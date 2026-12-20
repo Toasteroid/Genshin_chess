@@ -11,7 +11,7 @@ extends RefCounted
 const TRIGGERS: Array[String] = [
 	"chapter_start", "time", "cell_reached", "interact", "press_key", "wave_cleared",
 	"kill_count", "targets_remaining", "flag", "weapon_fired", "aim_armed", "ap_spent_at_least", "level_start",
-	"moved", "reloaded", "region_entered",
+	"moved", "reloaded", "region_entered", "event_count",
 ]
 ## 动作词表**只有一份**：StoryActions.ALL（AGENTS §15.5 判例表「剧本动作词表」）
 const ACTIONS: Array[String] = StoryActions.ALL
@@ -89,6 +89,16 @@ func _validate_steps(chapter_id: String, steps: Array) -> Array:
 			if kind not in TRIGGERS:
 				errors.append("%s[%d].wait.type 非法：%s" % [chapter_id, index, kind])
 				continue
+			if kind == "event_count":
+				var wait_dict: Dictionary = wait as Dictionary
+				var allowed: Array[String] = [
+					"type", "kind", "unit", "other", "text", "text_prefix", "tag", "count",
+				]
+				for key: Variant in wait_dict.keys():
+					if not allowed.has(str(key)):
+						errors.append("%s[%d].wait.event_count 不认识的字段：%s" % [chapter_id, index, str(key)])
+				if int(wait_dict.get("count", 0)) <= 0:
+					errors.append("%s[%d].wait.event_count 需要 count >= 1" % [chapter_id, index])
 			out.append({"wait": wait})
 			continue
 		var op: String = str(step.get("op", ""))
