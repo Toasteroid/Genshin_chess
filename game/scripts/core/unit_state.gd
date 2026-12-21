@@ -85,13 +85,14 @@ var _survivor_turns_left: int = -1
 var _area_strike: Dictionary = {}
 ## 延迟单体攻击（安妮西娅【翔坠】）：
 ##   {radius: float, damage: int, label: String}
-## 拥有者 = 施法者自己；下一个自己回合开始前由 SlamStrikeAction 结算并清除。
+## 拥有者 = 施法者自己；下一个自己回合开始时由玩家选择落点，SlamStrikeAction 结算并清除。
 var _delayed_strike: Dictionary = {}
 ## 嘲讽标记（马克西姆【竖中指】）：{source_id: int, label: String}
 ## 拥有者 = 被嘲讽者；自己的下一个回合开始前由 TauntMoveAction 强制移动到 source 周围并清除。
 var _taunt: Dictionary = {}
 ## 「下 1 次攻击总闪避率 +N」：由竖中指成功授予；下一次成为单位攻击目标时消耗（无论命中/闪避）。
 var _evasion_next_attack_bonus: float = 0.0
+var _imbalance_loss_per_tile: int = 0
 
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
@@ -937,6 +938,15 @@ func clear_taunt() -> void:
 	_taunt.clear()
 
 
+## 失衡光环：自身在场时，敌人失衡移动每格损失的生命（0 = 无光环；真实伤害，无视护盾/护甲）。
+func set_imbalance_loss_per_tile(value: int) -> void:
+	_imbalance_loss_per_tile = maxi(0, value)
+
+
+func imbalance_loss_per_tile() -> int:
+	return _imbalance_loss_per_tile
+
+
 ## 「下 1 次攻击总闪避率 +N」：刷新（不叠加）。
 func grant_next_attack_evasion(bonus: float) -> void:
 	_evasion_next_attack_bonus = maxf(0.0, bonus)
@@ -1148,6 +1158,7 @@ func to_dict() -> Dictionary:
 		"delayed_strike": _delayed_strike.duplicate(true),
 		"taunt": _taunt.duplicate(true),
 		"evasion_next_attack_bonus": _evasion_next_attack_bonus,
+		"imbalance_loss_per_tile": _imbalance_loss_per_tile,
 	}
 
 
@@ -1262,6 +1273,7 @@ func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
 		var taunt_dict: Dictionary = taunt_raw as Dictionary
 		_taunt = {"source_id": int(taunt_dict.get("source_id", -1)), "label": str(taunt_dict.get("label", ""))}
 	_evasion_next_attack_bonus = maxf(0.0, float(data.get("evasion_next_attack_bonus", 0.0)))
+	_imbalance_loss_per_tile = maxi(0, int(data.get("imbalance_loss_per_tile", 0)))
 	if _is_dead or _is_retreating or _left_battle or _is_downed:
 		_clear_pending_states()
 	if _armor_pierced > 0.0:

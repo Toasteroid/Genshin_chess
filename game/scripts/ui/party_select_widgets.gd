@@ -6,6 +6,7 @@ extends RefCounted
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const PawnPreviewClass = preload("res://scripts/ui/pawn_preview.gd")
 const DashedFrameScript = preload("res://scripts/ui/dashed_frame.gd")
+const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 
 const CARD_BG: Color = Color("141d27")
 const TILE_SIZE: Vector2 = Vector2(208, 248)
@@ -349,7 +350,7 @@ static func equipment_ids(slot: String) -> Array[String]:
 	for raw: Variant in (index.get("ids", []) as Array):
 		var id: String = str(raw)
 		var data: Dictionary = _read_json("res://data/equipments/%s.json" % id)
-		if str(data.get("slot", "")) == slot:
+		if str(data.get("slot", "")) == slot and _item_available(data):
 			out.append(id)
 	out.sort()
 	return out
@@ -414,12 +415,20 @@ static func ap_text(ap: Variant) -> String:
 	return "AP " + str(ap)
 
 
+## 开发者模式专属物品（data 里 dev_only=true）：仅 DevMode 开启时可出现在配装列表；关闭时隐藏。
+static func _item_available(data: Dictionary) -> bool:
+	return not bool(data.get("dev_only", false)) or DevModeClass.is_enabled()
+
+
 static func weapon_ids() -> Array[String]:
 	var ids: Array[String] = []
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapons/_index.json"))
 	if parsed is Dictionary:
 		for file: Variant in parsed.get("files", []):
-			ids.append(str(file).trim_suffix(".json"))
+			var id: String = str(file).trim_suffix(".json")
+			var data: Dictionary = _read_json("res://data/weapons/%s.json" % id)
+			if _item_available(data):
+				ids.append(id)
 	ids.sort()
 	return ids
 

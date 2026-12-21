@@ -4,6 +4,7 @@ extends SceneTree
 
 const SelectionState = preload("res://scripts/ui/battle/selection_state.gd")
 const CharacterSkillPanel = preload("res://scripts/ui/battle/character_skill_panel.gd")
+const Reject = preload("res://scripts/ui/battle/reject.gd")
 const UnitState = preload("res://scripts/core/unit_state.gd")
 const BattleEvent = preload("res://scripts/core/battle_event.gd")
 
@@ -104,16 +105,100 @@ func _test_anisya_slam() -> void:
 	var actor: UnitState = scene.session.current_unit()
 	_check("第一回合是安妮西娅（u%d）" % (actor.unit_id if actor != null else -1), actor != null and actor.unit_id == 1)
 	var target_count: Callable = func() -> int: return scene.scenario.targets.remaining()
+	var target_cell: Vector2i = Vector2i(50, 45)
+	var origin_cell: Vector2i = scene.scenario.grid.get_cell_of(1)
 	var button: Button = await _panel_button(scene, actor, &"anisya_slam")
 	_check("角色面板有【翔坠】按钮", button != null)
 	_check("初始有 1 个靶标（%d）" % target_count.call(), target_count.call() == 1)
-	if button != null:
-		button.pressed.emit()
-		await _frames(28)
-		_check("翔坠施放后：冷却 4（%d）" % actor.get_skill_cd(&"anisya_slam"), actor.get_skill_cd(&"anisya_slam") == 4)
-		_check("下个自己回合开始前落击打碎最近靶标（剩 %d）" % target_count.call(), target_count.call() == 0)
-		_check("落地后不再飞行（is_flying=%s）" % str(actor.is_flying()), not actor.is_flying())
+	if button == null:
+		await _close(scene)
+		return
+	button.pressed.emit()
+	for i: int in 180:
+		await _frames(1)
+		if scene.selection.mode == SelectionState.Mode.SKILL_LANDING:
+			break
+	_check("施放后进入下一回合的落点选择（不是立刻播放落击/自动结算；mode=%s）" % scene.selection.mode_name(),
+		scene.selection.mode == SelectionState.Mode.SKILL_LANDING and actor.get_skill_cd(&"anisya_slam") == 4)
+	_check("落点选择期间：靶标仍在（%d）、安妮西娅仍在原格 %s 且飞行中" % [target_count.call(), str(origin_cell)],
+		target_count.call() == 1 and scene.scenario.grid.get_cell_of(1) == origin_cell
+		and actor.is_flying() and actor.has_delayed_strike())
+	var green_cells: Array = scene.board_view.skill_candidate_cells()
+	var land_cell: Vector2i = Vector2i(-1, -1)
+	for raw: Variant in green_cells:
+		var c: Vector2i = raw as Vector2i
+		if c == origin_cell:
+			continue
+		if maxi(absi(c.x - target_cell.x), absi(c.y - target_cell.y)) <= 1:
+			land_cell = c
+			break
+	_check("半径内绿色虚线候选格存在且不含靶标格（候选 %d 个，选中相邻落点 %s）" % [green_cells.size(), str(land_cell)],
+		not green_cells.is_empty() and green_cells.has(land_cell) and not green_cells.has(target_cell)
+		and not green_cells.has(origin_cell))
+	# 右键/结束回合与技能按钮都不能取消落点选择（必须点绿色虚线格）
+	scene.intents.request_end_turn()
+	scene.intents.on_skill_pressed(&"anisya_slam")
+	await _frames(2)
+	_check("落点选择期间不能结束回合/点技能取消（仍 SKILL_LANDING，mode=%s）" % scene.selection.mode_name(),
+		scene.selection.mode == SelectionState.Mode.SKILL_LANDING
+		and scene.session.current_unit() == actor and scene.input_unit_id == 1)
+	# 点非法格（自身格）被拒，保留选择且给出 HUD 文案（不静默）
+	scene.intents.on_click(origin_cell)
+	await _frames(2)
+	var land_hud: String = scene.hud.hud_label.text if scene.hud.hud_label != null else ""
+	_check("点击非法落点被拒并保留落点选择（HUD=%s）" % land_hud,
+		scene.selection.mode == SelectionState.Mode.SKILL_LANDING and target_count.call() == 1
+		and land_hud.contains("落点"))
+	# 点击绿色虚线落点：移动过去 + 自动攻击相邻 8 格（打碎靶标）；本回合继续可操作（AP 2）
+	scene.intents.on_click(land_cell)
+	for i: int in 120:
+		await _frames(1)
+		if target_count.call() == 0 and not actor.is_flying():
+			break
+	await _frames(8)
+	_check("点击落点后：移动到落点 %s（%s）、不再飞行、待落击清空" % [str(land_cell), str(scene.scenario.grid.get_cell_of(1))],
+		scene.scenario.grid.get_cell_of(1) == land_cell and not actor.is_flying() and not actor.has_delayed_strike())
+	_check("落点相邻 8 格的靶标被打碎（剩 %d）" % target_count.call(), target_count.call() == 0)
+	_check("落地攻击不耗 AP（AP=%d），本回合继续可操作（mode=%s）" % [actor.get_ap(), scene.selection.mode_name()],
+		actor.get_ap() == 2 and scene.selection.mode == SelectionState.Mode.UNIT
+		and scene.session.current_unit() == actor)
 	await _close(scene)
+
+	# 下个自己回合没有任何可攻击敌人/靶标：二段仍可点落点落地（不被吞掉）
+	var scene2 = await _open("res://scenes/tests/battle_anisya_slam_ui.tscn")
+	var actor2: UnitState = scene2.session.current_unit()
+	scene2.scenario.targets.damage(Vector2i(50, 45), 1)
+	await _frames(2)
+	var button2: Button = await _panel_button(scene2, actor2, &"anisya_slam")
+	_check("无目标场景：初始靶标 0，翔坠按钮仍在", scene2.scenario.targets.remaining() == 0 and button2 != null)
+	if button2 != null:
+		button2.pressed.emit()
+		for i: int in 180:
+			await _frames(1)
+			if scene2.selection.mode == SelectionState.Mode.SKILL_LANDING:
+				break
+		var green2: Array = scene2.board_view.skill_candidate_cells()
+		var origin2: Vector2i = scene2.scenario.grid.get_cell_of(1)
+		var dest2: Vector2i = Vector2i(-1, -1)
+		for raw2: Variant in green2:
+			if (raw2 as Vector2i) != origin2:
+				dest2 = raw2 as Vector2i
+				break
+		_check("无目标时仍进入落点选择（mode=%s，候选 %d）" % [scene2.selection.mode_name(), green2.size()],
+			scene2.selection.mode == SelectionState.Mode.SKILL_LANDING and not green2.is_empty()
+			and dest2.x >= 0 and actor2.has_delayed_strike())
+		if dest2.x >= 0:
+			scene2.intents.on_click(dest2)
+			for i: int in 120:
+				await _frames(1)
+				if scene2.scenario.grid.get_cell_of(1) == dest2 and not actor2.is_flying():
+					break
+			await _frames(8)
+			_check("无目标点击落点：仍移动到 %s、落地清状态、AP 2 本回合继续（mode=%s）" % [str(dest2), scene2.selection.mode_name()],
+				scene2.scenario.grid.get_cell_of(1) == dest2 and not actor2.is_flying()
+				and not actor2.has_delayed_strike() and actor2.get_ap() == 2
+				and scene2.session.current_unit() == actor2 and scene2.selection.mode == SelectionState.Mode.UNIT)
+	await _close(scene2)
 
 
 func _test_maxim_crowbar() -> void:

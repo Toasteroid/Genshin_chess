@@ -38,6 +38,10 @@ var reactions: Array = []
 ## 棋盘小人手上拿的武器贴图（res://assets/equipment/**，32×32 图标，不带 .png）。
 ## 表现层只读：位置/角度由 PawnSprite 的 weapon_fit 决定，武器定义只管“拿哪把”。
 var sprite: String = ""
+## 开发者模式专属（仅 DevMode 开启时可选/可装配；普通模式隐藏并拒绝）
+var dev_only: bool = false
+## 最终必中：命中率恒为 100%（无视距离衰减/闪避/掩体；仍要求射程/LoS/弹药合法）
+var guaranteed_hit: bool = false
 
 
 static func from_dict(data: Dictionary) -> WeaponDefinition:
@@ -57,6 +61,8 @@ static func from_dict(data: Dictionary) -> WeaponDefinition:
 	weapon.projectile = str(data.get("projectile", ""))
 	weapon.reactions = (data.get("reactions", []) as Array).duplicate()
 	weapon.sprite = str(data.get("sprite", ""))
+	weapon.dev_only = bool(data.get("dev_only", false))
+	weapon.guaranteed_hit = bool(data.get("guaranteed_hit", false))
 	return weapon
 
 

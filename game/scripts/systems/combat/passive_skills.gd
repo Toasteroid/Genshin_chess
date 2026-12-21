@@ -45,6 +45,13 @@ static func apply(unit, config: Dictionary) -> void:
 				unit.add_passive("chainsaw")
 			"opportunist":
 				unit.add_passive("opportunist")
+			"terrain_tactic":
+				# 阿廖莎【地形战术】后半段：自身在场时敌人失衡移动每格损失生命（真实伤害）。
+				# 数值唯一来源：技能 JSON 的 damage_per_tile（与地形战术每格扣 2 HP 是同一条规则）。
+				var per_tile: int = maxi(0, int(skill.get("damage_per_tile", 0)))
+				if per_tile > 0:
+					unit.set_imbalance_loss_per_tile(per_tile)
+					unit.add_passive("imbalance_aura")
 			"start_hediff":
 				# 通用入场 Hediff（幽灵【无实体】【幽灵隐现】等）：Hediff id 来自技能配置。
 				var hediff_id: String = str(skill.get("hediff", ""))

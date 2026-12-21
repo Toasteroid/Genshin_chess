@@ -1,14 +1,17 @@
 class_name TerrainTacticAction
 extends BattleAction
 ## 阿廖莎【地形战术】：向正上/下/左/右射出冰块，飞行 6 格；每命中一名敌人，
-## 随机击退 1~6 格（撞墙/撞人即停），每退 1 格造成 2 点伤害（击退当下一次性结算）。
+## 随机击退 1~6 格（撞墙/撞人即停）。
+## 真实伤害（按失衡距离损失生命，无视护盾/护甲）由公用失衡被动统一结算：
+##   Displacement.displace → ImbalanceField（阿廖莎在场时敌人每格损失 2 HP）。
+## 本动作不再自己扣血，避免与被动重复；每格数值唯一来源 = 技能 JSON 的 damage_per_tile。
 ## AP 0，不结束回合。
 ## 击退（失衡移动）统一走共用模块 Displacement（AGENTS §15：不得另造第二套击退）。
 
 const DisplacementClass = preload("res://scripts/core/displacement.gd")
+const ImbalanceFieldClass = preload("res://scripts/core/imbalance_field.gd")
 
 var max_tiles: int = 0
-var damage_per_tile: int = 0
 
 var caster: UnitState
 var direction: Vector2i = Vector2i.ZERO
@@ -24,7 +27,7 @@ var rejected_reason: String = ""
 func _init(
 	p_caster: UnitState, p_direction: Vector2i, p_grid: GridState, p_units: Array,
 	p_rng: DeterministicRng, p_events: Array = [], p_cost: ApEconomy.Cost = null,
-	p_max_tiles: int = 0, p_damage_per_tile: int = 0
+	p_max_tiles: int = 0
 ) -> void:
 	caster = p_caster
 	# 容忍选中「正上方第二格」这类长度 >1 的方向；动作实际只沿单位方向推。
@@ -35,7 +38,6 @@ func _init(
 	events = p_events
 	cost = p_cost if p_cost != null else ApEconomy.free_action()
 	max_tiles = p_max_tiles
-	damage_per_tile = p_damage_per_tile
 
 
 func step() -> InterruptContext:
@@ -45,7 +47,7 @@ func step() -> InterruptContext:
 	if not _is_orthogonal(direction):
 		_reject("bad_direction")
 		return null
-	if max_tiles <= 0 or damage_per_tile <= 0:
+	if max_tiles <= 0:
 		_reject("no_rule_data")
 		return null
 	if not ApEconomy.can_purchase(caster.get_ap(), cost):
@@ -73,22 +75,16 @@ func step() -> InterruptContext:
 	return InterruptContext.make(InterruptContext.Point.ACTION_END, caster.unit_id)
 
 
-## 击退（失衡移动）：随机 1~6 格，前进方向；墙/单位处停止；伤害 = 实际退格 × 2。
-## 移动本身走 Displacement.displace —— 地形战术只是「随机格数 + 每格伤害」的参数化调用方。
+## 击退（失衡移动）：随机 1~6 格，前进方向；墙/单位处停止；
+## 移动 + 每格真实伤害全部由 Displacement → ImbalanceField 统一完成。
 func _push_enemy(enemy: UnitState, from_cell: Vector2i) -> void:
 	var want: int = rng.roll_int(1, max_tiles)
-	var result: Dictionary = DisplacementClass.displace(grid, enemy.unit_id, from_cell, direction, want)
+	var field = ImbalanceFieldClass.new(units, events)
+	var result: Dictionary = DisplacementClass.displace(
+		grid, enemy.unit_id, from_cell, direction, want, field)
 	var cell: Vector2i = result["cell"]
 	var moved: int = int(result["moved"])
-	var damage: int = moved * damage_per_tile
-	if damage > 0:
-		enemy.apply_direct_hp_loss(damage)
-	if moved > 0:
-		# 表现层要看见击退：先同步视图移动，再跳伤害。
-		events.append(BattleEvent.make(BattleEvent.Kind.MOVED, enemy.unit_id))
-	if damage > 0:
-		events.append(BattleEvent.make(
-			BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, enemy.unit_id, float(damage), "terrain_push"))
+	var damage: int = int(result.get("imbalance_damage", 0))
 	pushed.append({"unit_id": enemy.unit_id, "tiles": moved, "damage": damage, "cell": cell})
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, enemy.unit_id, float(moved), "terrain_push"

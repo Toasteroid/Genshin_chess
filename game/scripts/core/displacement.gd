@@ -4,20 +4,22 @@ extends RefCounted
 ## 由阿廖莎【地形战术】的击退逻辑提取而来（2026-12-19 用户口径：所有击退与牵引都是失衡移动；
 ## 通用击退必须复用这份逻辑，禁止另造第二套）。
 ##
-## 规则（与提取前的地形战术逐行为一致）：
-##   - 沿 direction 的每轴方向（signi）逐格前进，最多 max_steps 格；
-##   - 越界 / 不可通过地形 / 目标格已有单位（不分敌我）→ 立刻停止；
-##   - 移动过程通过 GridState.place_unit / remove_unit 改占用（单位逻辑格的唯一所有者）。
+## 2026-12-20 用户口径：失衡移动还要自动触发「阿廖莎在场时敌人按距离 200% 损失生命」的被动。
+## 因此 displace 必须接收 ImbalanceField（单位表 + 事件出口）；任何调用方都不能绕过它。
+## 本模块仍只负责移动 + 触发该被动；技能各自的动作事件由调用方追加。
 ##
-## 本模块**只负责移动**：每格伤害、事件文本（terrain_push / 盾击 / 撬棍等）、附加 Hediff 等
-## 由调用方动作按各自数据决定。返回值：
-##   { "moved": int, "cell": Vector2i, "blocked": bool }
+## 返回值：{ "moved": int, "cell": Vector2i, "blocked": bool,
+##            "imbalance_results": Array[Dictionary], "imbalance_damage": int }
+
+const ImbalanceFieldClass = preload("res://scripts/core/imbalance_field.gd")
 
 
 ## 从 from_cell 起沿 direction 失衡移动 unit_id，最多 max_steps 格。
 ## direction 会被按轴归一化到 -1/0/1（支持正交与斜向）；零向量不移动。
-static func displace(grid: GridState, unit_id: int, from_cell: Vector2i, direction: Vector2i, max_steps: int) -> Dictionary:
-	var result: Dictionary = {"moved": 0, "cell": from_cell, "blocked": false}
+## field 必填（没有单位/事件时传 ImbalanceFieldClass.new()）；移动成功会自动记 MOVED 并结算失衡被动。
+static func displace(grid: GridState, unit_id: int, from_cell: Vector2i, direction: Vector2i, max_steps: int, field) -> Dictionary:
+	var result: Dictionary = {"moved": 0, "cell": from_cell, "blocked": false,
+		"imbalance_results": [], "imbalance_damage": 0}
 	if grid == null or unit_id < 0 or max_steps <= 0:
 		return result
 	var step: Vector2i = Vector2i(signi(direction.x), signi(direction.y))
@@ -41,6 +43,14 @@ static func displace(grid: GridState, unit_id: int, from_cell: Vector2i, directi
 	result["moved"] = moved
 	result["cell"] = cell
 	result["blocked"] = blocked
+	if moved > 0 and field != null:
+		var detail = field.on_displaced(grid, unit_id, from_cell, moved)
+		if detail is Array and not (detail as Array).is_empty():
+			result["imbalance_results"] = detail
+			var total: int = 0
+			for info: Dictionary in detail:
+				total += int(info.get("damage", 0))
+			result["imbalance_damage"] = total
 	return result
 
 

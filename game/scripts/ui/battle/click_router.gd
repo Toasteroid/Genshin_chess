@@ -17,7 +17,7 @@ extends RefCounted
 ## 「再点一次确认」必须是一个显式语义，不能靠 CLEAR 兜底。
 
 
-enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT }
+enum Pick { CLEAR, SELECT_UNIT, TARGET_ENEMY, MOVE_TO, CONFIRM_TARGET, HEAL_TARGET, HEAL_INVALID, INTERACT, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT, SKILL_LANDING }
 ## 治疗选择模式下点敌人 / 点倒地者 -> HEAL_INVALID（由场景给出「不能治疗敌人」的明确提示）
 
 
@@ -49,6 +49,11 @@ static func decide(
 	# 角色技能选终点（大风车）：格子合法性由技能动作层判定（这里只把点击转交）
 	if selection != null and selection.mode == SelectionState.Mode.SKILL_ENDPOINT:
 		result.pick = Pick.SKILL_ENDPOINT
+		return result
+
+	# 翔坠选落点：所有格内点击都转交落点处理（由动作层校验/拒绝并给出 HUD 文案）
+	if selection != null and selection.mode == SelectionState.Mode.SKILL_LANDING:
+		result.pick = Pick.SKILL_LANDING
 		return result
 
 	# 角色技能选方向（地形战术）：只认正上/下/左/右相邻格
@@ -189,6 +194,8 @@ static func pick_name(pick: int) -> String:
 			return "SKILL_DIRECTION"
 		Pick.SKILL_ENDPOINT:
 			return "SKILL_ENDPOINT"
+		Pick.SKILL_LANDING:
+			return "SKILL_LANDING"
 	return "UNKNOWN(%d)" % pick
 
 

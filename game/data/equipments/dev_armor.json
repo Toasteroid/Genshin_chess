@@ -1,0 +1,13 @@
+{
+  "_comment": "开发者模式专属护具：ARMOR +10；仅 DevMode 开启时可选/可装配。",
+  "volume": "shared",
+  "id": "dev_armor",
+  "slot": "armor",
+  "label": "测试护甲（开发者）",
+  "flat": {
+    "ARMOR": 10
+  },
+  "percent": {},
+  "multiply": {},
+  "dev_only": true
+}

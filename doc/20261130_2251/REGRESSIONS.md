@@ -469,3 +469,9 @@
 - **根因**：关卡数据把 14 个假人与 11 个靶子一次性预置；剧本没有按章生成/回收物件的触发；没有操作白名单机制（全部我方默认可操作）。
 - **修复**：训练物件改为剧本按章 `spawn_targets` / `spawn_unit` 生成 + 章末 `remove_targets` / `remove_unit(recycle=true)` 回收（含尸体/视图/棋盘；TargetState 贴图按章显隐）；新增 `control_units` 白名单（BattleSession.controlled_units → BattlePresenter 自动跳过不在名单的我方 → BattleStoryHost/BattleScene 在章节切换时结束旧回合并推进到被特训者）；开战前还全员操作权；快照动态单位显式带 unit_id。
 - **守卫**：test_vol3_training_objects 23 项（逐章物件数量/贴图显隐/白名单/当前被特训者/击杀+留尸后回收/开战前全员）、test_vol3_script 66 项、test_vol3_map_level 56 项、test_vol3_training_mechanics 30 项、test_vol3_training_persistence 17 项、test_vol3_difficulty_ui 69 项；详见 DECISIONS 一二六。
+## 十一、2026-12-20 翔坠二段秒结算/无目标被吞 + 护盾削减无反馈/误判飞 + 位移未触发阿廖莎失衡被动
+
+- **现象**（用户报障）：① 训练关一点翔坠立刻播放坠落特效；战斗关下个自己回合无可攻击敌人时技能二段被吞；② 护盾削减显示 MISS 而不是银灰“-X”（并怀疑护盾没被削减）；③ 塔卫闪避异常高、几乎打不出伤害；④ 撬棍 1 格位移没有触发阿廖莎地形战术“失衡移动按距离 200% 损失生命”。
+- **根因**：① `BattleSession` 在 `NEED_TURN_START` 自动压入 `SlamStrikeAction` 自动选最近单个目标，训练章因白名单跳过其他人使下回合几乎立即到来，无目标则自动发 `slam_no_target` 消耗二段；② `VolleyEvents` 只发 `SHOT_RESOLVED(hp_damage)`、不发盾伤/破盾，`RocketBurstAction` 另写一份，FloatText 只认 HP/MISS；③ 塔卫 DEF 13 基础闪避 24.5% 本身无 bug，真正的“打不中/没伤害”错觉来自护盾吸收既不掉 HP 又无盾伤数字（或被 MISS 兜底），加 12 盾/4 甲/减伤确属高坦度；④ `Displacement` 只搬格不触发被动，地形战术把同一规则写死在自己的动作里且与技能后半段重复。
+- **修复**：翔坠改为下个自己回合进入 `SKILL_LANDING`（绿虚线落点候选与动作同源、点击移动 + 相邻 8 格所有单位/靶标 AOE、无目标也落地、不耗 AP/继续回合、不可取消；AI/自动跳过自动选落点）；`ImbalanceField` 统一失衡被动（`Displacement.displace` 必须传 field；地形/撬棍/盾击/未来位移自动触发；`PassiveSkills` 从 `alyosha_terrain.damage_per_tile` 读 2/格；地形动作不再自己扣血）；`AttackResolver.ShotResult` 记录 shield_before/after/broken，`VolleyEvents.emit_shot` 统一发 `SHIELD_DAMAGED`/`SHIELD_BROKEN`/`SHOT_RESOLVED`，FloatText 新增银灰 `-X` 盾伤；开发者专属 dev rifle/armor 按 `dev_only` + DevMode 门禁（详见 DECISIONS 一二七）。
+- **守卫**：`test_shield_damage` 15、`test_imbalance_aura` 19、`test_dev_items` 15、`test_anisya_skills` 62、`test_anisya_maxim_ui_click` 39（真实点击落点）、`test_vol3_training_objects` 25（相邻 2 靶）、`test_float_text_layer` 110 + 原有 vol1/2/3 digest / flow / save parity 全量门禁。

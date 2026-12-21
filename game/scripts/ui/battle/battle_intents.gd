@@ -371,6 +371,8 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				host._clear_selection()
 				return
 			skill_caster.cast_whirlwind(end_actor, chosen_end, cell)
+		ClickRouter.Pick.SKILL_LANDING:
+			skill_caster.cast_slam_land(session.current_unit(), cell)
 		ClickRouter.Pick.SKILL_TARGET:
 			handle_skill_target(cell, result.unit_id)
 			return
@@ -484,6 +486,10 @@ func reset_clicked_actor() -> void:
 func request_end_turn() -> void:
 	if _locked("结束回合"):
 		return
+	if selection != null and selection.mode == SelectionState.Mode.SKILL_LANDING:
+		Reject.warn("结束回合", "翔坠必须选择落点", "mode=SKILL_LANDING")
+		hud.set_hud("翔坠尚未落地：请点击绿色虚线格选择落点（不能结束回合/取消）")
+		return
 	target_intents.disarm()
 	if session == null or session.is_over():
 		Reject.warn("结束回合", "战斗已结束或会话不存在")
@@ -510,6 +516,10 @@ func request_end_turn() -> void:
 
 func on_skill_pressed(id: StringName) -> void:
 	if _locked("技能"):
+		return
+	if selection != null and selection.mode == SelectionState.Mode.SKILL_LANDING:
+		Reject.warn("技能:%s" % str(id), "翔坠尚未选择落点", "mode=SKILL_LANDING")
+		hud.set_hud("请先点击绿色虚线格选择翔坠落点")
 		return
 	# 开火演出期间技能栏按钮（含结束回合/换弹）同样不生效：否则会把过期行动排进队列。
 	# 技能栏在演出期间是可见的，所以这条不能只写在鼠标/键盘入口上。

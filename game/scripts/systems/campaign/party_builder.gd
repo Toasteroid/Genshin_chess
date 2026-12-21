@@ -120,7 +120,7 @@ func unit_summary(config: String, extra: Dictionary = {}) -> Dictionary:
 
 ## 组装 party（存档用）。loadouts: {config: {main, side, armor, gear}}；
 ## 兼容旧调用 {config: weapon_id}；缺省用单位/关卡默认。
-func build_party(loadouts: Dictionary = {}) -> Array[Dictionary]:
+func build_party(loadouts: Dictionary = {}, allow_dev_only: bool = false) -> Array[Dictionary]:
 	errors.clear()
 	var party: Array[Dictionary] = []
 	for config: String in selected:
@@ -140,6 +140,23 @@ func build_party(loadouts: Dictionary = {}) -> Array[Dictionary]:
 		if weapon.is_empty():
 			errors.append("%s 没有主武器" % config)
 			continue
+		# 开发者模式专属装备：非开发者模式拒绝装配（UI 列表隐藏 + 出击校验拒绝）
+		var dev_reject: bool = false
+		for pair: Array in [["main", "武器"], ["side", "武器"], ["armor", "护具"], ["gear", "小道具"]]:
+			var slot: String = str(pair[0])
+			var item_id: String = str(picked.get(slot, ""))
+			if item_id.is_empty() or allow_dev_only:
+				continue
+			var folder: String = "weapons" if slot in ["main", "side"] else "equipments"
+			var path: String = "res://data/%s/%s.json" % [folder, item_id]
+			if not FileAccess.file_exists(path):
+				continue
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary and bool((parsed as Dictionary).get("dev_only", false)):
+				errors.append("%s 使用了开发者模式专属%s %s（需在主页开启开发者模式）" % [config, str(pair[1]), item_id])
+				dev_reject = true
+		if dev_reject:
+			continue
 		party.append({
 			"config": config,
 			"main_weapon": weapon,
@@ -157,8 +174,8 @@ func build_party(loadouts: Dictionary = {}) -> Array[Dictionary]:
 
 
 ## 校验：本关是否可以出击
-func can_launch(loadouts: Dictionary = {}) -> bool:
-	var party: Array[Dictionary] = build_party(loadouts)
+func can_launch(loadouts: Dictionary = {}, allow_dev_only: bool = false) -> bool:
+	var party: Array[Dictionary] = build_party(loadouts, allow_dev_only)
 	if not errors.is_empty():
 		return false
 	return party.size() > 0

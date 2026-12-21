@@ -37,6 +37,9 @@ class ShotResult extends RefCounted:
 	var damage: float = 0.0
 	var hp_damage: int = 0
 	var shield_damage: float = 0.0
+	var shield_before: float = 0.0
+	var shield_after: float = 0.0
+	var shield_broken: bool = false
 
 
 class VolleyResult extends RefCounted:
@@ -230,7 +233,10 @@ static func _resolve_target(
 
 			var before_shield: float = defender.get_shield()
 			var outcome: UnitState.DamageOutcome = defender.apply_damage(shot.damage)
+			shot.shield_before = before_shield
+			shot.shield_after = outcome.shield_after
 			shot.shield_damage = maxf(0.0, before_shield - outcome.shield_after)
+			shot.shield_broken = before_shield > 0.0 and outcome.shield_after <= 0.0
 			shot.hp_damage = outcome.hp_damage
 
 			result.total_shield_damage += shot.shield_damage
@@ -466,6 +472,10 @@ static func _prepare(
 	# 地面单位打飞行目标：最终命中率 -50%（近战/远程都算）
 	if defender.is_flying() and not attacker.is_flying():
 		chain.shot_chance = clampf(chain.shot_chance * 0.5, 0.0, 1.0)
+
+	# 开发者测试武器「最终必中」：无视距离衰减/闪避/掩体/飞行惩罚（合法性/弹药仍在上面校验）
+	if definition.guaranteed_hit:
+		chain.shot_chance = 1.0
 
 	# ---- 护甲快照：整次开火共用同一份
 	chain.armor_snapshot = maxf(0.0, defender.get_armor())

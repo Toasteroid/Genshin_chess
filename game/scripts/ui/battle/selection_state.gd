@@ -14,7 +14,7 @@ extends RefCounted
 ##   点其他/取消 → NONE
 
 
-enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT }
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT, SKILL_LANDING }
 
 var mode: int = Mode.NONE
 ## 当前被操作的我方单位；NONE 时为 -1
@@ -41,6 +41,8 @@ var pending_skill_allow_ally: bool = false
 var pending_skill_orthogonal: bool = false
 ## 竖中指这类「射程 = 副武器射程」的技能：SKILL_TARGET 用欧氏格数（向下取整）判距离
 var pending_skill_euclidean: bool = false
+## 翔坠等待落点：以半径（圆与格相交）决定绿色虚线候选格
+var pending_skill_radius: float = 0.0
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -159,6 +161,22 @@ func begin_skill_endpoint(caster_unit_id: int, skill_id: StringName, range_tiles
 	mode = Mode.SKILL_ENDPOINT
 
 
+## 进入「翔坠落点选择」：必须选格，不可取消（右键/Esc 被拒绝）
+func begin_skill_landing(caster_unit_id: int, skill_id: StringName, radius: float) -> void:
+	selected_unit_id = caster_unit_id
+	target_unit_id = -1
+	pending_skill_id = skill_id
+	pending_skill_range = -1
+	pending_skill_radius = maxf(0.0, radius)
+	pending_targets.clear()
+	pending_skill_allow_corpse = false
+	pending_skill_allow_downed = false
+	pending_skill_allow_ally = false
+	pending_skill_orthogonal = false
+	pending_skill_euclidean = false
+	mode = Mode.SKILL_LANDING
+
+
 ## 多目标技能：点一个敌人加入/移出选择（上限 max_targets）；返回当前已选数量。
 func toggle_skill_target(unit_id: int) -> int:
 	if pending_targets.has(unit_id):
@@ -183,6 +201,7 @@ func clear() -> void:
 	pending_skill_allow_ally = false
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
+	pending_skill_radius = 0.0
 	weapon_slot = "main"
 
 
@@ -225,4 +244,6 @@ func mode_name() -> String:
 			return "SKILL_DIRECTION"
 		Mode.SKILL_ENDPOINT:
 			return "SKILL_ENDPOINT"
+		Mode.SKILL_LANDING:
+			return "SKILL_LANDING"
 	return "UNKNOWN(%d)" % mode

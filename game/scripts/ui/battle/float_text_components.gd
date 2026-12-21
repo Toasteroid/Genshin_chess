@@ -10,13 +10,15 @@ extends RefCounted
 
 ## 全部组件 id（守卫测试枚举；新增组件必须同时进这里）
 const TEXT_IDS: Array[StringName] = [
-	&"damage", &"heal", &"armor_break", &"shield_break", &"downed", &"died", &"miss", &"overwatch",
+	&"damage", &"heal", &"armor_break", &"shield_break", &"shield_damage", &"downed", &"died", &"miss", &"overwatch",
 	&"skill_use",
 ]
 
 const DAMAGE_COLOR: Color = Color(1.0, 0.42, 0.35, 1.0)
 const ARMOR_COLOR: Color = Color(0.95, 0.65, 0.25, 1.0)
 const SHIELD_COLOR: Color = Color(0.45, 0.75, 1.0, 1.0)
+## 护盾削减飘字：银灰色（与 HP 红色飘字对应；2026-12-20 用户口径）
+const SHIELD_DAMAGE_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
 const DOWNED_COLOR: Color = Color(0.72, 0.68, 0.66, 1.0)
 const DIED_COLOR: Color = Color(0.75, 0.25, 0.25, 1.0)
 const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
@@ -63,6 +65,10 @@ static func for_event(kind: int, amount: float, text: String) -> FloatTextCompon
 			return null
 		BattleEvent.Kind.SHIELD_BROKEN:
 			return shield_break()
+		BattleEvent.Kind.SHIELD_DAMAGED:
+			if amount > 0.0:
+				return shield_damage(amount)
+			return null
 		BattleEvent.Kind.UNIT_DOWNED:
 			return downed()
 		BattleEvent.Kind.UNIT_DIED:
@@ -88,6 +94,10 @@ static func armor_break(amount: float) -> FloatTextComponent:
 
 static func shield_break() -> FloatTextComponent:
 	return FloatTextComponent.make(&"shield_break", "破盾", SHIELD_COLOR)
+
+
+static func shield_damage(amount: float) -> FloatTextComponent:
+	return FloatTextComponent.make(&"shield_damage", "-%d" % int(round(amount)), SHIELD_DAMAGE_COLOR)
 
 
 static func downed() -> FloatTextComponent:
@@ -124,6 +134,7 @@ static func samples() -> Array[FloatTextComponent]:
 	out.append(heal(1.0))
 	out.append(armor_break(1.0))
 	out.append(shield_break())
+	out.append(shield_damage(2.0))
 	out.append(downed())
 	out.append(died())
 	out.append(miss())

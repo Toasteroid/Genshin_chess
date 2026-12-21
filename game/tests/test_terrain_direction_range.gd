@@ -33,7 +33,7 @@ func _initialize() -> void:
 	actor.set_ap(2)
 	var action: TerrainTacticAction = TerrainTacticAction.new(
 		actor, Vector2i(2, 0), scenario.grid, scenario.units, DeterministicRng.new(9), [],
-		null, 6, 2)
+		null, 6)
 	action.step()
 	_check("长度 2 的方向会归一化后命中敌人", action.pushed.size() == 1)
 	var kinds: Array[String] = []

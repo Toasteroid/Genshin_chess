@@ -12,6 +12,8 @@ extends RefCounted
 ##
 ## 不做什么：不决策（决策在 AiDriver/玩家输入）、不改逻辑状态（只调 session.advance/submit）。
 
+const SlamStrikeActionClass = preload("res://scripts/core/slam_strike_action.gd")
+
 var host: Node2D = null
 var session: BattleSession = null
 var scenario: BattleScenario = null
@@ -97,6 +99,22 @@ func _advance_impl() -> void:
 		if actor == null:
 			session.end_turn()
 			continue
+		# 翔坠二段：非玩家手操（AI 控制玩家 / 敌方 / 特训白名单外自动跳过）也必须自动落地，
+		# 不允许因为“没有可攻击敌人/无人选择”把二段吞掉或卡住飞行状态。
+		if actor.has_delayed_strike() and (actor.side != UnitState.Side.PLAYER or host.ai_controls_player \
+				or not session.is_player_controlled(actor.unit_id)):
+			var pending_land: Dictionary = actor.delayed_strike()
+			var origin_land: Vector2i = grid.get_cell_of(actor.unit_id)
+			if origin_land.x < 0:
+				session.end_turn()
+				continue
+			var landing: Vector2i = SlamStrikeActionClass.auto_landing_cell(
+				origin_land, float(pending_land.get("radius", 0.0)), session.units, session.targets, grid)
+			var land_action = SlamStrikeActionClass.new(
+				actor, landing, session.units, session.targets, grid, balance, session.event_sink())
+			if not session.submit(land_action):
+				session.end_turn()
+			continue
 		# 特训白名单：没被选中的我方单位自动跳过回合（玩家无法操作其他民兵）
 		if actor.side == UnitState.Side.PLAYER and not session.is_player_controlled(actor.unit_id):
 			session.end_turn()
@@ -141,12 +159,19 @@ func _advance_impl() -> void:
 
 
 ## 我方回合开始：自动选中当前单位并算出行棋范围（F6 打开就能看到范围）。
+## 若该单位有待结算的翔坠（delayed_strike）：不自动结算，而是进入落点选择（绿色虚线）。
 func begin_player_turn(actor: UnitState) -> void:
 	if actor == null:
 		return
 	host.input_unit_id = actor.unit_id   # 界面从此「在等这个单位输入」
 	# 进入战斗流程（第一个我方回合）：第 1 波 trigger=flow_start 在这里入场
 	host._notify_flow_started()
+	# 翔坠二段：必须在绿色虚线落点里点选（无目标/无敌人也不自动吞掉）
+	if actor.has_delayed_strike():
+		host._begin_slam_landing(actor)
+		print("[Innertest] 轮到我方 u%d：翔坠等待落点选择（半径 %.2f）" % [
+			actor.unit_id, float(actor.delayed_strike().get("radius", 0.0))])
+		return
 	selection.pick_unit(actor)
 	host._recompute_move_range(actor)
 	host._refresh_skill_bar(actor)
@@ -295,7 +320,7 @@ func play_events() -> void:
 					(scenario.unit_by_id(event.other_id).get_hp() if scenario.unit_by_id(event.other_id) != null else -1),
 					(scenario.unit_by_id(event.other_id).get_max_hp() if scenario.unit_by_id(event.other_id) != null else -1)])
 			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.HEDIFF_DAMAGE, BattleEvent.Kind.SHIELD_BROKEN, \
-			BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
+			BattleEvent.Kind.SHIELD_DAMAGED, BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
 			BattleEvent.Kind.UNIT_DIED, \
 			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
 				host._refresh_view(event.unit_id)

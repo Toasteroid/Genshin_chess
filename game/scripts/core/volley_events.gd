@@ -7,6 +7,8 @@ extends RefCounted
 ##
 ## 与规则无关：R-08「整次开火只产生 1 次受伤事件」仍由 DAMAGE_DEALT 承担（AttackAction 发），
 ## 这里发的 SHOT_RESOLVED 是**每发一条**，只给表现层逐发跳字用，不参与任何判定。
+## 2026-12-20：护盾削减也必须有逐发反馈（银灰色 -X），且护盾归零发 SHIELD_BROKEN；
+## 唯一出口 emit_shot 同时服务 AttackAction 与 RocketBurstAction。
 
 
 static func emit(
@@ -18,10 +20,28 @@ static func emit(
 	if events == null or result == null or attacker == null or defender == null:
 		return
 	for shot: AttackResolver.ShotResult in result.shots:
+		emit_shot(events, attacker.unit_id, defender.unit_id, shot.hit,
+			float(shot.hp_damage), shot.shield_damage, shot.shield_broken)
+
+
+static func emit_shot(
+	events: Array,
+	attacker_id: int,
+	defender_id: int,
+	hit: bool,
+	hp_damage: float,
+	shield_damage: float = 0.0,
+	shield_broken: bool = false
+) -> void:
+	if events == null:
+		return
+	if hit and shield_damage > 0.0:
 		events.append(BattleEvent.make(
-			BattleEvent.Kind.SHOT_RESOLVED,
-			attacker.unit_id,
-			defender.unit_id,
-			float(shot.hp_damage),
-			"hit" if shot.hit else "miss"
-		))
+			BattleEvent.Kind.SHIELD_DAMAGED, attacker_id, defender_id,
+			shield_damage, "shield_damage"))
+		if shield_broken:
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.SHIELD_BROKEN, attacker_id, defender_id, 0.0, "shield_broken"))
+	events.append(BattleEvent.make(
+		BattleEvent.Kind.SHOT_RESOLVED, attacker_id, defender_id,
+		hp_damage, "hit" if hit else "miss"))

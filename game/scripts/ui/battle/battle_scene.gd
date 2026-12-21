@@ -15,6 +15,7 @@ const BattleCinematicControllerClass = preload("res://scripts/ui/battle/battle_c
 const BattleStoryWiringClass = preload("res://scripts/ui/battle/battle_story_wiring.gd")
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const RejectClass = preload("res://scripts/ui/battle/reject.gd")
+const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
 const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
 const AreaWarningLayerClass = preload("res://scripts/ui/battle/area_warning_layer.gd")
@@ -474,7 +475,9 @@ func _ready() -> void:
 		return
 	scenario.hediff_lookup = Callable(hediff_registry, "get_definition")
 	# 选人界面的主/副/护甲/小道具覆盖（关卡默认只提供基础）
-	for member: Dictionary in _pending_party:
+	for member_raw: Dictionary in _pending_party:
+		# 开发者模式关闭时：旧存档/旧请求里的开发者专属装备回退为默认装备（留痕，不静默）
+		var member: Dictionary = _sanitize_dev_loadout(member_raw)
 		var applied: int = scenario.apply_player_loadout(
 			str(member.get("config", "")),
 			str(member.get("main_weapon", "")),
@@ -1262,6 +1265,46 @@ func _present_enemy_shot() -> void: await presenter.present_enemy_shot()
 func _finish_enemy_shot(hit: bool) -> void: presenter.finish_enemy_shot(hit)
 
 
+## 开发者专属装备只允许在开发者模式下使用：关闭时把请求里的 dev_only 槽位回退为
+## 单位配置的默认装备（保留其它槽位），并走 Reject + 控制台双通道留痕。
+func _equip_id(raw: Variant) -> String:
+	return "" if raw == null else str(raw)
+
+
+func _sanitize_dev_loadout(member: Dictionary) -> Dictionary:
+	if DevModeClass.is_enabled():
+		return member
+	var config: String = str(member.get("config", ""))
+	var unit_data: Dictionary = ConfigLoader.read_json("res://data/units/%s.json" % config)
+	var equipment: Dictionary = unit_data.get("equipment", {}) as Dictionary
+	var defaults: Dictionary = {
+		"main_weapon": _equip_id(equipment.get("main", null)),
+		"side_weapon": _equip_id(equipment.get("side", null)),
+		"armor": _equip_id(equipment.get("armor", null)),
+		"gear": _equip_id(equipment.get("gear", null)),
+	}
+	var slots: Array = [
+		["main_weapon", "weapons"], ["side_weapon", "weapons"],
+		["armor", "equipments"], ["gear", "equipments"],
+	]
+	var out: Dictionary = member.duplicate(true)
+	for pair: Array in slots:
+		var key: String = str(pair[0])
+		var item_id: String = str(out.get(key, ""))
+		if item_id.is_empty():
+			continue
+		var path: String = "res://data/%s/%s.json" % [str(pair[1]), item_id]
+		var data: Dictionary = ConfigLoader.read_json(path)
+		if not bool(data.get("dev_only", false)):
+			continue
+		var fallback: String = str(defaults.get(key, ""))
+		out[key] = fallback
+		var message: String = "%s 的开发者专属装备 %s 已忽略（未开启开发者模式），回退为默认 %s" % [config, item_id, fallback]
+		push_warning("BattleScene: " + message)
+		RejectClass.warn("装配", "开发者专属装备需要开发者模式", message)
+	return out
+
+
 func _frame_initial_camera() -> void:
 	_ensure_camera_director().frame_initial()
 
@@ -1272,6 +1315,24 @@ func _begin_player_turn(actor: UnitState) -> void:
 	presenter.begin_player_turn(actor)
 	# 第一次我方回合：开场双人取景后平滑移到当前操作单位（细节在 camera_director）
 	_ensure_camera_director().begin_player_turn(actor)
+
+
+## 翔坠二段：进入落点选择（绿色虚线 = 半径内可站立空格；必须选格，不可取消）。
+func _begin_slam_landing(actor: UnitState) -> void:
+	if actor == null or selection == null:
+		return
+	var pending: Dictionary = actor.delayed_strike()
+	var radius: float = float(pending.get("radius", 0.0))
+	selection.begin_skill_landing(actor.unit_id, StringName(str(pending.get("label", ""))), radius)
+	move_range = null
+	_set_peek_arrow(null)
+	_set_selection_marker(_cell_of_unit(actor.unit_id))
+	_refresh_skill_bar(actor)
+	_refresh_top_bar(actor)
+	_refresh_info_panel()
+	_refresh_undo_button()
+	_set_hud("翔坠：点击绿色虚线格选择落点（半径 %.2f 内的空格）——移动后自动攻击周围相邻8格的所有单位与靶标" % radius)
+	_sync_view()
 
 
 ## 表现步骤日志（诊断/测试用）：验证「准星 → 虚线 → 飘字」的时间轴顺序。

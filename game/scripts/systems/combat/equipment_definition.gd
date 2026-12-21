@@ -18,6 +18,8 @@ var multiply: Dictionary = {}
 ## 特殊装备授予的技能（slot=gear 时有效）：
 ##   {skill, kind, label, icon, amount, uses_per_battle, ap_cost, ends_turn, deny_when_full}
 var grants: Dictionary = {}
+## 开发者模式专属（仅 DevMode 开启时可选/可装配；普通模式隐藏并拒绝）
+var dev_only: bool = false
 
 
 static func from_dict(data: Dictionary) -> EquipmentDefinition:
@@ -29,6 +31,7 @@ static func from_dict(data: Dictionary) -> EquipmentDefinition:
 	out.percent = (data.get("percent", {}) as Dictionary).duplicate()
 	out.multiply = (data.get("multiply", {}) as Dictionary).duplicate()
 	out.grants = (data.get("grants", {}) as Dictionary).duplicate()
+	out.dev_only = bool(data.get("dev_only", false))
 	return out
 
 

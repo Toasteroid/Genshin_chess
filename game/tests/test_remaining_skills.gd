@@ -42,7 +42,7 @@ func _run() -> void:
 	alyosha.set_ap(2)
 	var terrain: TerrainTacticAction = TerrainTacticAction.new(
 		alyosha, Vector2i(1, 0), scenario.grid, scenario.units, DeterministicRng.new(9), [],
-		null, 6, 2)
+		null, 6)
 	terrain.step()
 	_check("地形战术有命中（%d 个）" % terrain.pushed.size(), terrain.pushed.size() == 1)
 	if terrain.pushed.size() == 1:

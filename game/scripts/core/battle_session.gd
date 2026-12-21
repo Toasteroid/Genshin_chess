@@ -22,7 +22,6 @@ extends RefCounted
 
 const RevealRuleClass = preload("res://scripts/core/reveal_rule.gd")
 const AreaStrikeActionClass = preload("res://scripts/core/area_strike_action.gd")
-const SlamStrikeActionClass = preload("res://scripts/core/slam_strike_action.gd")
 const TauntMoveActionClass = preload("res://scripts/core/taunt_move_action.gd")
 
 enum State { IDLE, WAITING_INPUT, BATTLE_OVER }
@@ -434,10 +433,8 @@ func _push_next_phase_action() -> bool:
 			# 延迟区域轰炸（燃烧羽翼）：施法者的下一个自己回合开始前落弹（LIFO：压栈后先于 TurnStart 执行）
 			if _current_unit.has_area_strike():
 				director.push(AreaStrikeActionClass.new(_current_unit, units, grid, _events, balance))
-			# 延迟单体攻击（安妮西娅【翔坠】）：下个自己回合开始前落击
-			if _current_unit.has_delayed_strike():
-				director.push(SlamStrikeActionClass.new(
-					_current_unit, units, targets, grid, balance, _events))
+			# 安妮西娅【翔坠】：下个自己回合开始不再自动落击——由表现层进入落点选择，
+			# 玩家点击落点后提交 SlamStrikeAction（无目标/无处可落也不会吞二段）。
 			# 嘲讽强制移动（马克西姆【竖中指】）：目标下个自己回合开始前移动到马克西姆周围
 			if _current_unit.has_taunt():
 				director.push(TauntMoveActionClass.new(_current_unit, units, grid, _events))

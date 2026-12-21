@@ -7,6 +7,7 @@ extends BattleAction
 
 const CombatTargetingClass = preload("res://scripts/systems/combat/targeting.gd")
 const CombatDamageClass = preload("res://scripts/systems/combat/damage.gd")
+const VolleyEventsClass = preload("res://scripts/core/volley_events.gd")
 const DownedTimerClass = preload("res://scripts/core/downed_timer.gd")
 
 var caster: UnitState
@@ -26,6 +27,7 @@ var damage_per_hit: float = 0.0
 var shots_fired: int = 0
 var hit_count: int = 0
 var total_hp_damage: int = 0
+var total_shield_damage: float = 0.0
 var shot_results: Array = []
 var rejected_reason: String = ""
 
@@ -109,21 +111,26 @@ func step() -> InterruptContext:
 	for index: int in shots:
 		var hit: bool = rng.roll_chance(shot_chance)
 		var hp_damage: int = 0
+		var shield_damage: float = 0.0
+		var shield_broken: bool = false
 		shots_fired += 1
 		if hit:
 			hit_count += 1
+			var before_shield: float = target.get_shield()
 			var outcome: UnitState.DamageOutcome = target.apply_damage(damage_per_hit)
 			hp_damage = outcome.hp_damage
+			shield_damage = maxf(0.0, before_shield - outcome.shield_after)
+			shield_broken = before_shield > 0.0 and outcome.shield_after <= 0.0
+			total_shield_damage += shield_damage
 			total_hp_damage += hp_damage
 			if outcome.became_downed and not became_downed:
 				became_downed = true
 				DownedTimerClass.enter_downed_with_roll(target, rng, balance)
 			if outcome.died:
 				died = true
-		shot_results.append({"hit": hit, "hp_damage": hp_damage})
-		events.append(BattleEvent.make(
-			BattleEvent.Kind.SHOT_RESOLVED, caster.unit_id, target.unit_id,
-			float(hp_damage), "hit" if hit else "miss"))
+		shot_results.append({"hit": hit, "hp_damage": hp_damage, "shield_damage": shield_damage})
+		VolleyEventsClass.emit_shot(events, caster.unit_id, target.unit_id, hit,
+			float(hp_damage), shield_damage, shield_broken)
 	if total_hp_damage > 0:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, target.unit_id,

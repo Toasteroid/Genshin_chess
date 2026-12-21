@@ -120,7 +120,7 @@ func _test_crowbar() -> void:
 	grid.place_unit(2, Vector2i(6, 5))
 	caster.begin_turn(2)
 	var events: Array = []
-	var action: CrowbarAction = CrowbarAction.new(caster, enemy, grid, _balance, events, null, "maxim_crowbar", 4)
+	var action: CrowbarAction = CrowbarAction.new(caster, enemy, grid, _balance, [caster, enemy], events, null, "maxim_crowbar", 4)
 	action.step()
 	_check("撬棍打击：敌人 HP 30 → 26（4 点近战伤害）", enemy.get_hp() == 26)
 	_check("撬棍打击：向后击退 1 格到 (7,5)", grid.get_cell_of(2) == Vector2i(7, 5))
@@ -148,7 +148,7 @@ func _test_crowbar() -> void:
 	grid2.place_unit(13, Vector2i(7, 5))
 	caster2.begin_turn(2)
 	var events2: Array = []
-	var blocked: CrowbarAction = CrowbarAction.new(caster2, enemy2, grid2, _balance, events2, null, "maxim_crowbar", 4)
+	var blocked: CrowbarAction = CrowbarAction.new(caster2, enemy2, grid2, _balance, [caster2, enemy2, ally2], events2, null, "maxim_crowbar", 4)
 	blocked.step()
 	var saw_blocked: bool = false
 	for e: BattleEvent in events2:
@@ -165,12 +165,12 @@ func _test_crowbar() -> void:
 	grid3.place_unit(21, Vector2i(5, 5))
 	grid3.place_unit(22, Vector2i(6, 6))
 	caster3.begin_turn(2)
-	var diag: CrowbarAction = CrowbarAction.new(caster3, enemy3, grid3, _balance, [], null, "maxim_crowbar", 4)
+	var diag: CrowbarAction = CrowbarAction.new(caster3, enemy3, grid3, _balance, [caster3, enemy3], [], null, "maxim_crowbar", 4)
 	diag.step()
 	_check("撬棍打击：斜向相邻被拒（%s）且不扣 AP" % diag.rejected_reason,
 		diag.rejected_reason == "not_adjacent" and caster3.get_ap() == 2)
 	var ally: UnitState = _unit(23, UnitState.Side.PLAYER, 30)
-	var wrong_side: CrowbarAction = CrowbarAction.new(caster3, ally, grid3, _balance, [], null, "maxim_crowbar", 4)
+	var wrong_side: CrowbarAction = CrowbarAction.new(caster3, ally, grid3, _balance, [caster3, ally], [], null, "maxim_crowbar", 4)
 	wrong_side.step()
 	_check("撬棍打击：友军被拒（%s）" % wrong_side.rejected_reason, wrong_side.rejected_reason == "not_enemy")
 

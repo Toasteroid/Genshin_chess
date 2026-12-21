@@ -9,11 +9,13 @@ extends BattleAction
 
 const CombatDamageClass = preload("res://scripts/systems/combat/damage.gd")
 const DisplacementClass = preload("res://scripts/core/displacement.gd")
+const ImbalanceFieldClass = preload("res://scripts/core/imbalance_field.gd")
 
 var caster: UnitState
 var target: UnitState
 var grid: GridState
 var balance: CombatBalance
+var units: Array = []
 var events: Array = []
 var cost: ApEconomy.Cost = null
 var skill_label: String = ""
@@ -27,6 +29,7 @@ func _init(
 	p_target: UnitState,
 	p_grid: GridState,
 	p_balance: CombatBalance,
+	p_units: Array,
 	p_events: Array = [],
 	p_cost: ApEconomy.Cost = null,
 	p_label: String = "",
@@ -36,6 +39,7 @@ func _init(
 	target = p_target
 	grid = p_grid
 	balance = p_balance
+	units = p_units
 	events = p_events
 	cost = p_cost
 	skill_label = p_label
@@ -76,10 +80,9 @@ func step() -> InterruptContext:
 	caster.spend_ap(effective_cost)
 
 	var direction: Vector2i = Vector2i(signi(delta.x), signi(delta.y))
-	var moved_result: Dictionary = DisplacementClass.displace(grid, target.unit_id, target_cell, direction, 1)
-	pushed = bool(moved_result.get("moved", false))
-	if pushed:
-		events.append(BattleEvent.make(BattleEvent.Kind.MOVED, target.unit_id))
+	var field = ImbalanceFieldClass.new(units, events)
+	var moved_result: Dictionary = DisplacementClass.displace(grid, target.unit_id, target_cell, direction, 1, field)
+	pushed = int(moved_result.get("moved", 0)) > 0
 	var dmg_mul: float = caster.attributes.get_final(AttributeSet.DMGMUL)
 	var dmg_plus: float = caster.attributes.get_final(AttributeSet.DMGPLUS)
 	var damage: float = CombatDamageClass.final_damage(

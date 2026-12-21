@@ -3595,3 +3595,52 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **旧存档兼容**：用户现有 slot_1 在 2026-12-20 20:21:57 写入了旧布局训练快照（chapter=vol3_2_anisya，11 靶 + 19 单位：5 我方 + 14 个旧 id 假人 6..19），与新数据不兼容；已先备份整档到 saves_backup_before_clearing_old_training_snapshot_*，再清空该 battle 快照（保留 cleared/unlocked 与 level_id），用户从选关重新进入 vol3 即走新流程。未在代码中实现旧格式快照自动迁移（当前只有这一份开发存档；如需兼容旧档可在加载时按章节丢弃旧训练快照）。
 
 **未验证项**：真机窗口中完整正常通关四段特训（不跳过）的观感/点击走查（headless 已用真实 BattleScene 的章节跳过 + 真实控制切换/物件回收/快照恢复覆盖；正常章末清理与跳过走同一组清理动作，脚本顺序由 test_vol3_script 断言）；未新增 ARCH 规则（新 op 已纳入 StoryActions/SkipPlanner 机械守卫与测试）。
+---
+
+## 一二七、2026-12-20 战斗/特训七问修复：翔坠二段落点选择、真实伤害统一、失衡被动、护盾反馈、开发者测试装备
+
+**用户报障/口径（逐条）**：
+1. 翔坠正确次序：点击技能起飞并跳过自己当前回合 → 下个自己回合开始用绿色虚线标出半径内可坠落地点 → 点击任意地点移动过去并自动攻击周围相邻 8 格的所有敌人。训练关一点就立刻播落击特效；战斗关下回合无可攻击敌人时二段被吞。
+2. 安妮西娅特训自身周围靶标应为 2 个（平A 消耗 1、翔坠消耗 1），不是 1 个。
+3. 阿廖莎【地形战术】是真实伤害，无视护甲与护盾（“正比于失衡距离损失生命”）；阿廖莎是塔卫克星。
+4. 马克西姆【撬棍打击】1 格位移也属失衡位移，吃阿廖莎地形战术后半段：自身在场时敌人失衡移动按距离 200% 损失生命（1 格 → 2 点）；今后所有附带位移的技能（无论敌我）在阿廖莎出场时都会对敌军造成伤害。
+5. 塔卫闪避率异常高、几乎无法造成伤害，按理不应如此。
+6. 护盾削减应飘银灰色“-X”（对应 HP 削减的红色“-X”），不应显示 MISS；并验证护盾是否真的会被削减。
+7. 允许制作开发者模式专属超模测试装备（最终必中 8 伤枪、+10 护甲护具），仅在开发者模式下可用。
+
+**根因定位**：
+- **(1)** `BattleSession._push_next_phase_action` 在 `NEED_TURN_START` 自动压入 `SlamStrikeAction`，动作在回合开始前自动选“最近 1 个目标”并立即落地结算。训练关只有安妮西娅可操作、其他单位自动跳过回合，于是点击技能后几乎立刻到她的下个回合开始 → 自动落击（看起来“一点就坠”）；战斗关下回合范围无敌方/靶标 → 自动 `slam_no_target` 消耗二段。
+- **(2)** 经核对，当前数据/真实场景安妮西娅(30,74)相邻格 `(29,74)` 与 `(30,73)` **本来就有 2 个靶子且贴图可见**（另有 8 个大风车靶）；无需改摆位。本次新增真实场景断言锁定“相邻 2 靶 + 翔坠可在半径内选到相邻落点”。
+- **(3)** `TerrainTacticAction` 的每格伤害已走 `apply_direct_hp_loss`（实测塔卫 12 盾不变、HP 4→0）。真正缺口是“这条规则只写在地形战术自己的击退里”，没有成为所有失衡移动的统一被动；另地形动作自己扣血与技能后半段文字是同一规则，若不合并会造成双倍结算。
+- **(4)** `Displacement.displace` 只负责移动，不触发任何被动；`CrowbarAction`/`ShieldBashAction`/未来位移技能都不会触发阿廖莎地形战术后半段；`alyosha_terrain` 的 `damage_per_tile=2` 未进入 UnitState 被动状态。
+- **(5)** 复核数据+公式：塔卫 `level2.DEF=13`（设计文档同为 13）→ 基础闪避 `13/(13+40)=24.53%`；非探身最多加半掩体 20%，监视探身+不可通过掩体 +40%（封顶约 64.5%，再减武器 def_pen）；塔卫被动「如磐石一般」只加 `SHOOT_DIM/STRIKE_DIM`，没有任何专属闪避增益，公式也没有 bug。观感上“几乎打不中/没伤害”的真正原因是：塔卫 12 盾/4 甲/20%+30% 减伤很硬，而护盾命中在 (6) 中没有任何伤害数字（或被兜底成 MISS），玩家把“打在盾上无反馈”误认为闪避。按用户决定保留 DEF=13，先修护盾反馈再复测。
+- **(6)** `AttackResolver` 确实扣了护盾（`shot.shield_damage` 有记录），但 `VolleyEvents.emit` 只发 `SHOT_RESOLVED` 且 amount 只带 `hp_damage`；命中盾时 hp_damage=0，`FloatTextComponents` 不显示文字/敌方兜底成 MISS；`SHIELD_BROKEN` 枚举从未被发出，`RocketBurstAction` 也手写了一套只看 hp_damage 的事件。
+- **(7)** 项目已有 `DevMode`（主页右下角开关，user://developer.cfg，唯一所有者），但武器/护具有 `_index.json` 加载全部定义、选人页列表不过滤、PartyBuilder/BattleScenario 不校验 `dev_only`。
+
+**实现（均为数据驱动/公用入口，不写地图或角色分支）**：
+- **翔坠二段（#1）**：
+  - 删除 `BattleSession` 回合开始自动压入的 `SlamStrikeAction`；`SlamChargeAction` 仍立刻起飞+登记 `delayed_strike`+结束当前回合。
+  - `SelectionState.Mode.SKILL_LANDING`（绿色虚线候选格 = `SlamStrikeAction.landing_cells(origin, radius, grid, targets)`，与动作同源；排除自身/被占/靶标/furniture prop；被围死时回退 origin 原地落地）。`BattleBoardPresenter` 复用绿虚线候选渲染；`ClickRouter.Pick.SKILL_LANDING` 转交 `BattleSkillCaster.cast_slam_land`；非法落点 `Reject.warn`+HUD 且保留选择；`request_end_turn`/`on_skill_pressed` 在落点选择期间拒绝（不可取消）。
+  - `SlamStrikeAction` 重写：构造带 `landing_cell`；校验落点在候选内 → 清 pending、落地、移动、发 MOVED/slam_land；对相邻 8 格（`adjacent_cells` 行优先）**所有活跃可被攻击单位（不分敌我）与靶标**各结算一次必中 14 点近战伤害（`CombatDamage.final_damage` 正常链；靶标同源扣 HP）；无任何目标也照常落地移动并只发 `slam_no_target`（不吞二段）；不耗 AP、不结束回合。
+  - `BattlePresenter.begin_player_turn`：有待结算翔坠 → `BattleScene._begin_slam_landing` 进入落点选择（不自动结算）；AI 控制玩家 / 敌方 / 特训白名单外自动跳过者 → `auto_landing_cell` 自动选最优落点提交（不会卡飞行/吞二段）；保存快照保留 `delayed_strike`，重新进入玩家回合时同样进入落点选择。技能描述同步更新。
+- **真实伤害统一 + 失衡被动（#3/#4）**：
+  - 新增 `game/scripts/core/imbalance_field.gd`（无 class_name，preload 使用）：`on_displaced(grid, mover_id, from, tiles, source_label)` → 先发 MOVED → 在 `units` 中找敌方阵营、仍在场、`imbalance_loss_per_tile()>0` 的最高光环持有者（同值取 unit_id 小者）→ `mover.apply_direct_hp_loss(per_tile × tiles)`（真实伤害，无视护盾/护甲）→ 发 `DAMAGE_DEALT(unit=光环持有者, text="terrain_push")`，保留 vol3 训练要求 wait 语义。
+  - `Displacement.displace` 强制新增 `field` 参数；移动完成自动调用 `field.on_displaced` 并返回 `imbalance_results/imbalance_damage`；所有调用方（TerrainTacticAction / CrowbarAction / ShieldBashAction）全部传入 `ImbalanceField(units, events)`，今后任何位移都自动经过同一入口（禁止绕过）。
+  - `UnitState` 新增 `imbalance_loss_per_tile`（set/get + 快照往返）；`PassiveSkills.apply` 读取 `alyosha_terrain.json` 的 `damage_per_tile`（唯一数值来源，2）→ 设置光环并登记 `imbalance_aura`（阿廖莎倒地/死亡/离场即 `is_active=false` 失效）。`TerrainTacticAction` 移除自己的扣血，只做随机距离+位移（每格 2 点由被动结算一次，不双算）；CrowbarAction/ShieldBashAction 新增 `units` 参数并接入 ImbalanceField。燃烧 Hediff、以牙还牙、地形/失衡等“损失生命/扣 HP/真实伤害”描述均走 `apply_direct_hp_loss`（新增回归测试固定）。
+- **护盾反馈（#6）**：
+  - `BattleEvent.Kind.SHIELD_DAMAGED`（追加在枚举末尾，不改旧值）；`AttackResolver.ShotResult` 新增 `shield_before/shield_after/shield_broken`；`VolleyEvents.emit_shot` 统一发出：命中削盾 → `SHIELD_DAMAGED`，盾归零 → `SHIELD_BROKEN`，最后 `SHOT_RESOLVED`（只携带 hp_damage / hit|miss）；`AttackAction`/`Overwatch`/`Opportunist`（走 VolleyEvents.emit）与 `RocketBurstAction`（改走 emit_shot）统一；`BattlePresenter` 将 `SHIELD_DAMAGED` 纳入事件组；`FloatTextComponents` 新增 `shield_damage` 组件：银灰色 `SHIELD_DAMAGE_COLOR=(0.78,0.80,0.85)` 的 `-X`；`SHIELD_BROKEN` 仍显示“破盾”；溢出 HP 继续红色 `-X`；不再把护盾命中当 MISS/无文字。
+- **开发者专属装备（#7）**：
+  - 新增 `data/weapons/dev_rifle.json`（`dev_only:true`、`guaranteed_hit:true`、attack 8、max_range 13、ammo_cap 0 无限弹药、ranged）与 `data/equipments/dev_armor.json`（`dev_only:true`、slot armor、flat ARMOR +10），登记各自 `_index.json`（shared）。`WeaponDefinition/EquipmentDefinition` 解析 `dev_only`；`WeaponDefinition.guaranteed_hit` 由 `AttackResolver._prepare` 最终置 `shot_chance=1.0`（仍走射程/LoS/弹药合法性）。
+  - 唯一门禁= `DevMode.is_enabled()`：`PartySelectWidgets.weapon_ids()/equipment_ids()` 过滤 `dev_only`（关闭隐藏）；`PartyBuilder.build_party(loadouts, allow_dev_only)` 校验并拒绝（errors 含“需在主页开启开发者模式”）；`PartySelectPage` 传入 DevMode 状态；`BattleScenario.apply_player_loadout/_make_weapon/_apply_equipment`（core，同层 DevMode 只读）在关闭时记 errors 并拒绝；`BattleScene._sanitize_dev_loadout` 对旧存档/旧队伍请求把 dev_only 槽位回退单位默认并 `Reject.warn`+控制台留痕（不静默）。
+- **安妮西娅相邻靶数（#2）**：无需改数据；`test_vol3_training_objects` 新增真实场景断言（相邻 2 靶 + 翔坠落点可命中 T2）与 `test_vol3_map_level` 原有站位断言共同锁定。
+
+**测试**：
+- 新增：`test_shield_damage` **15 项**（枪削盾 12→9 且 HP 不变、SHIELD_DAMAGED 不是 MISS、溢出+破盾、连续命中、银灰/红飘字颜色、Rocket emit_shot、塔卫基础闪避 24.53% / 半掩体 / 探身全掩体上界 / def_pen / 磐石不含 DEF/闪避）；`test_imbalance_aura` **19 项**（数据光环+快照、塔卫 12盾/4甲吃 1 格地形只掉 2 HP、撬棍 1 格→2 真伤、2 格→4 真伤、盾击推友方不触发、阿廖莎倒地失效、燃烧/以牙还牙真实伤害）；`test_dev_items` **15 项**（数据、UI 列表显隐、PartyBuilder 拒绝/允许、BattleScenario 拒绝/允许、BattleScene 回退+Reject、dev_rifle 跨距离必中 100% 与真实开火）。
+- 重写/更新：`test_anisya_skills` **62 项**（落点候选/相邻 8 格全打/敌我/靶标/无目标不吞/非法落点拒绝/下回合 WAITING_INPUT 不自动结算/落点后 AP2 继续）；`test_anisya_maxim_ui_click` **39 项**（真实点击进入 SKILL_LANDING、绿色虚线候选、非法点击/不可取消、点击落点移动+AOE、无目标仍落地）；`test_vol3_training_objects` **25 项**（相邻 2 靶+落点可命中 T2）；`test_float_text_layer` **110 项**（新增盾伤组件）；`test_displacement` 23 / `test_remaining_skills` 28 / `test_terrain_direction_range` 8 / `test_maxim_skills` 39 / `test_t8_enemies` 111（构造参数/事件适配）；`test_vol3_click_flow` 23 / `test_vol3_script` 66 / `test_vol3_map_level` 56 / `test_vol3_training_mechanics` 30 / `test_vol3_training_persistence` 17 / `test_vol3_effects` 81 / `test_vol3_difficulty_ui` 69 通过；`test_party_select_page` 51 / `test_party_builder` 21 / `test_battle_loadout` 6 / `test_equipment` 45 / `test_new_weapons` 30 / `test_content_pipeline` 19 / `test_volume_audit` 25 / save/flow/parity 系列通过。
+- 基线：`volume_fingerprints.json` 四卷+shared 重签（共享代码/数据变化：Alyosha 被动、Slam 改版、护盾事件、dev 装备）；`volume_digest.json` 仅 vol3 3 个战斗种子 digest 重签（Alyosha 新状态字段/失衡逻辑；vol1/vol2 battle+script digest 不变；vol3 剧本控制流不变）；`battle_flow_10.json` 71/71 不变。
+
+**最终验证**：check_volumes.ps1 -Scope shared **PASS（276s）**：全量 **237 套件 / 9,533 断言 / 0 失败 / WALL 105.6s**、指纹/ digest / 10 局对拍 / 存档对拍 / 大地图 parity / ARCH_GUARD / COMMIT_GUARD / SMOKE 通过；doc_integrity 25/25。
+
+**影响层**：L0 数据（anisya_slam/alyosha_terrain 描述、dev_rifle/dev_armor、index）＋ L1 逻辑/表现（BattleSession/SelectionState/ClickRouter/BattleBoardPresenter/BattleIntents/BattleSkillCaster/BattlePresenter/BattleScene/SlamChargeAction/SlamStrikeAction/Displacement/ImbalanceField/TerrainTacticAction/CrowbarAction/ShieldBashAction/UnitState/PassiveSkills/BattleScenario/AttackResolver/VolleyEvents/BattleEvent/RocketBurstAction/FloatTextComponents/PartySelectWidgets/PartySelectPage/PartyBuilder/WeaponDefinition/EquipmentDefinition）；**影响卷**：shared 战斗规则/UI + vol3（训练要求与 digest）；vol1/vol2 内容不变但指纹因 shared 变化重签；**状态所有权**：新增/迁移见 STATE_OWNERS（翔坠落点选择、失衡被动、护盾反馈、开发者装备门禁）；**基线**：见上。
+
+**未验证项**：真机窗口手测（所有断言走 headless 真实场景/真实点击路径：`test_anisya_maxim_ui_click` 真场景点击落点、`test_vol3_click_flow` 真实点击训练/战斗）；正常战斗流程中若玩家在落点选择期间读档/存档，已由 `delayed_strike` 快照 + `begin_player_turn` 推导覆盖（未做独立真实点击存档探针）；`test_anisya_skills` 中“无目标自动 AI 落地”仅覆盖动作/几何，presenter AI 分支未有专门集成断言。

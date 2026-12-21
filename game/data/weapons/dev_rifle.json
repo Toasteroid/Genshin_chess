@@ -1,0 +1,20 @@
+{
+  "volume": "shared",
+  "_comment": "开发者模式专属测试武器：最终必中（无视距离衰减/闪避/掩体）、基础伤害 8、无限弹药；仅 DevMode 开启时可选/可装配。",
+  "id": "dev_rifle",
+  "sprite": "res://assets/equipment/weaponranged/survivalrifle",
+  "name": "测试步枪（开发者）",
+  "kind": "ranged",
+  "attack": 8,
+  "def_pen": 0,
+  "armor_pierce_rate": 0,
+  "armor_pierce_sum": 0,
+  "max_range": 13,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/bullet_big.png",
+  "effects": [],
+  "guaranteed_hit": true,
+  "dev_only": true
+}

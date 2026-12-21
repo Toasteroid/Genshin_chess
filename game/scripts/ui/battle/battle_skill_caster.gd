@@ -5,6 +5,7 @@ extends RefCounted
 
 const SkillGeometryClass = preload("res://scripts/core/skill_geometry.gd")
 const SlamChargeActionClass = preload("res://scripts/core/slam_charge_action.gd")
+const SlamStrikeActionClass = preload("res://scripts/core/slam_strike_action.gd")
 const WhirlwindActionClass = preload("res://scripts/core/whirlwind_action.gd")
 const CrowbarActionClass = preload("res://scripts/core/crowbar_action.gd")
 const MiddleFingerActionClass = preload("res://scripts/core/middle_finger_action.gd")
@@ -127,15 +128,45 @@ func cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) 
 			scenario.grid.get_cell_of(actor.unit_id) + unit_dir)
 	var action: TerrainTacticAction = TerrainTacticAction.new(
 		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink(),
-		null, skill.max_tiles, skill.damage_per_tile)
+		null, skill.max_tiles)
 	await apply_character_skill(actor, skill, action, Vector2i(-1, -1), unit_dir)
 
 
-## 翔坠：立刻进入飞行蓄力；下个自己回合开始前落击（SlamStrikeAction）
+## 翔坠：立刻进入飞行蓄力；下个自己回合开始时由玩家在绿色虚线落点里选择落点（SlamStrikeAction）
 func cast_slam(actor: UnitState, skill: CharacterSkill) -> void:
 	var action: BattleAction = SlamChargeActionClass.new(
 		actor, skill.radius, skill.damage, str(skill.id), session.event_sink())
 	await apply_character_skill(actor, skill, action)
+
+
+## 翔坠二段：玩家点击落点后移动到该格 + 对相邻 8 格所有单位/靶标各打一次必中 14 近战伤害。
+## 落地后不消耗 AP、不结束回合（本回合继续可操作）；无效落点拒绝但保留选择（不静默、不可取消）。
+func cast_slam_land(actor: UnitState, cell: Vector2i) -> void:
+	if actor == null or not actor.has_delayed_strike():
+		Reject.warn("翔坠", "没有待落地的翔坠", str(cell))
+		hud.set_hud("现在没有待落地的翔坠")
+		return
+	if grid == null:
+		Reject.warn("翔坠", "没有棋盘", str(cell))
+		return
+	var pending: Dictionary = actor.delayed_strike()
+	var origin: Vector2i = grid.get_cell_of(actor.unit_id)
+	var radius: float = float(pending.get("radius", 0.0))
+	if origin.x < 0 or not SlamStrikeActionClass.landing_cells(origin, radius, grid, session.targets).has(cell):
+		Reject.warn("翔坠", "该格不能作为落点", "u%d -> %s" % [actor.unit_id, str(cell)])
+		hud.set_hud("该格不能作为翔坠落点：请点击绿色虚线格（半径 %.2f 内可站立的空格）" % radius)
+		host._sync_view()
+		return
+	var action: BattleAction = SlamStrikeActionClass.new(
+		actor, cell, session.units, session.targets, grid, balance, session.event_sink())
+	player_source.push_action(action)
+	host._clear_selection()
+	hud.set_hud("翔坠落地！")
+	await host._advance_until_player_turn()
+	var shown: UnitState = session.current_unit()
+	host._refresh_skill_bar(shown if shown != null else actor)
+	hud.refresh_info_panel()
+	hud.refresh_top_bar(shown if shown != null else actor)
 
 
 ## 大风车：选终点格；合法性由动作/几何层统一判定（几何与高亮同源）
@@ -163,7 +194,7 @@ func cast_crowbar(actor: UnitState, skill: CharacterSkill, target: UnitState) ->
 		host._clear_selection()
 		return
 	var action: BattleAction = CrowbarActionClass.new(
-		actor, target, grid, balance, session.event_sink(), null, str(skill.id), skill.damage)
+		actor, target, grid, balance, session.units, session.event_sink(), null, str(skill.id), skill.damage)
 	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
 
 

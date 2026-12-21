@@ -34,9 +34,9 @@ func _initialize() -> void:
 
 func _test_catalog() -> void:
 	var samples: Array[FloatTextComponent] = FloatTextComponents.samples()
-	_check("组件样本 9 个（实际 %d）" % samples.size(), samples.size() == 9)
-	_check("TEXT_IDS 也是 9 个（实际 %d）" % FloatTextComponents.TEXT_IDS.size(),
-		FloatTextComponents.TEXT_IDS.size() == 9)
+	_check("组件样本 10 个（实际 %d）" % samples.size(), samples.size() == 10)
+	_check("TEXT_IDS 也是 10 个（实际 %d）" % FloatTextComponents.TEXT_IDS.size(),
+		FloatTextComponents.TEXT_IDS.size() == 10)
 	var ids: Array[StringName] = []
 	var texts: Array[String] = []
 	for component: FloatTextComponent in samples:
@@ -47,11 +47,11 @@ func _test_catalog() -> void:
 	var unique_ids: Dictionary = {}
 	for id: StringName in ids:
 		unique_ids[id] = true
-	_check("9 个组件 id 互不重复（实际 %d）" % unique_ids.size(), unique_ids.size() == 9)
+	_check("10 个组件 id 互不重复（实际 %d）" % unique_ids.size(), unique_ids.size() == 10)
 	var unique_texts: Dictionary = {}
 	for text: String in texts:
 		unique_texts[text] = true
-	_check("9 个组件文案互不重复（实际 %d）" % unique_texts.size(), unique_texts.size() == 9)
+	_check("10 个组件文案互不重复（实际 %d）" % unique_texts.size(), unique_texts.size() == 10)
 	var listed: Dictionary = {}
 	for id: StringName in FloatTextComponents.TEXT_IDS:
 		listed[id] = true
@@ -77,6 +77,7 @@ func _test_event_texts() -> void:
 		[BattleEvent.Kind.HEDIFF_DAMAGE, 2.0, "hediff", "-2"],
 		[BattleEvent.Kind.ARMOR_PIERCED, 3.0, "", "破甲 -3"],
 		[BattleEvent.Kind.SHIELD_BROKEN, 0.0, "", "破盾"],
+		[BattleEvent.Kind.SHIELD_DAMAGED, 4.0, "shield_damage", "-4"],
 		[BattleEvent.Kind.UNIT_DOWNED, 0.0, "", "倒地"],
 		[BattleEvent.Kind.UNIT_DIED, 0.0, "", "阵亡"],
 	]
@@ -87,6 +88,17 @@ func _test_event_texts() -> void:
 		_layer.tick(2.0)
 	_check("逐发 miss 出 MISS", _layer.on_event(BattleEvent.Kind.SHOT_RESOLVED, 0.0, Vector2.ZERO, "miss")
 		and _layer.last_text() == "MISS")
+	# 护盾削减：银灰色 -X（与 HP 红色飘字区分；绝不能显示 MISS）
+	_layer.clear_texts()
+	var shield_ok: bool = _layer.on_event(BattleEvent.Kind.SHIELD_DAMAGED, 3.0, Vector2(100, 100), "shield_damage")
+	var shield_color: Color = (_layer.entries()[0]["color"] as Color) if _layer.text_count() == 1 else Color.BLACK
+	_check("护盾削减出银灰「-3」（实际「%s」，r=%.2f g=%.2f b=%.2f）" % [_layer.last_text(), shield_color.r, shield_color.g, shield_color.b],
+		shield_ok and _layer.last_text() == "-3" and shield_color.r > 0.65 and shield_color.g > 0.65
+		and shield_color.b > 0.70 and absf(shield_color.r - shield_color.g) < 0.08 and shield_color.b >= shield_color.r)
+	_check("护盾削减不是 MISS", _layer.last_text() != "MISS")
+	_layer.tick(2.0)
+	_layer.clear_texts()
+	_check("0 护盾削减不出字", not _layer.on_event(BattleEvent.Kind.SHIELD_DAMAGED, 0.0, Vector2.ZERO, "shield_damage"))
 	# T11 飘字收口：技能/近战/区域/反击等非逐发伤害的 DAMAGE_DEALT 走同一飘字模块
 	for skill_text: String in ["slam", "slam_hit", "crowbar", "whirlwind", "terrain_push", "retaliate", "area_strike", "splitter:1", "flail:2"]:
 		var skill_ok: bool = _layer.on_event(BattleEvent.Kind.DAMAGE_DEALT, 6.0, Vector2(120, 90), skill_text)

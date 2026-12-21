@@ -13,8 +13,9 @@
   "damage_per_tile": 2,
   "icon": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/skill2.png",
   "effect": "terrain_tactic",
-  "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格，每格扣 2 HP；飞出第 6 格淡出。自身在场时敌人失衡移动按距离 200% 扣血。",
+  "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格；自身在场时，任何敌人每次失衡移动按实际距离的 200% 直接损失生命（每格 2 点真实伤害，无视护甲与护盾）。地形战术自己的击退同样只按这一条结算一次。",
   "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。",
   "effect_asset": "res://assets/ui/char_skill_assets/npc_Alyosha_Lindbeck_V/Alyosha_skill2",
-  "schema_version": 1
+  "schema_version": 1,
+  "_comment": "damage_per_tile 是失衡被动唯一数值来源（2 HP/格 = 200%/格 真实伤害，无视护甲/护盾）：PassiveSkills 读取它设为阿廖莎光环；Displacement → ImbalanceField 对所有失衡移动统一结算，地形战术动作本身不再重复扣血。"
 }

@@ -2,6 +2,7 @@ extends SceneTree
 ## 用户口径（2026-12-20）：四个民兵特训按章只生成自己的靶子/假人、只允许操作被特训者；
 ## 特训结束/跳过后剩余与已击毁的靶子/假人全部回收（含尸体、视图、棋盘占用）。
 const BattleScenePack = preload("res://scenes/battle/battle.tscn")
+const SlamStrikeActionClass = preload("res://scripts/core/slam_strike_action.gd")
 const TARGET_PROP_AIM: Vector2i = Vector2i(27, 78)
 const TARGET_PROP_ANISYA: Vector2i = Vector2i(29, 74)
 var _checks: int = 0
@@ -92,6 +93,21 @@ func _run() -> void:
 		battle.scenario.targets.remaining() == 10 and _active_grid_ids(battle, 101, 114).is_empty())
 	_check("安妮西娅章：贴图只显示她的靶子（T1 可见 / 阿廖莎靶隐藏）",
 		_prop_visible(battle, TARGET_PROP_ANISYA) and not _prop_visible(battle, TARGET_PROP_AIM))
+	var adj_cells: Array[Vector2i] = []
+	for raw_adj: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		var c_adj: Vector2i = battle.scenario.grid.get_cell_of(3) + raw_adj
+		if battle.scenario.targets.has(c_adj):
+			adj_cells.append(c_adj)
+	_check("安妮西娅自身相邻格有 2 个靶子（平A 1 + 翔坠 1；实际 %s）" % str(adj_cells),
+		adj_cells == [Vector2i(29, 74), Vector2i(30, 73)])
+	var slam_landing: Array[Vector2i] = SlamStrikeActionClass.landing_cells(
+		battle.scenario.grid.get_cell_of(3), 2.65, battle.scenario.grid, battle.scenario.targets)
+	var can_hit_t2: bool = false
+	for lc: Vector2i in slam_landing:
+		if maxi(absi(lc.x - 30), absi(lc.y - 73)) <= 1:
+			can_hit_t2 = true
+	_check("训练关翔坠落点：半径内存在与 T2(30,73) 相邻的空格（%d 个候选 / 可命中 T2=%s）" % [slam_landing.size(), str(can_hit_t2)],
+		can_hit_t2 and not slam_landing.has(Vector2i(30, 73)))
 	_check("安妮西娅章：操作白名单 = [3]（%s）" % str(battle.session.controlled_units),
 		battle.session.controlled_units == [3] and battle.session.is_player_controlled(3)
 		and not battle.session.is_player_controlled(1) and not battle.session.is_player_controlled(2))

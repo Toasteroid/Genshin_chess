@@ -10,6 +10,7 @@ extends RefCounted
 ## 不做什么：不算公式、不改状态；`AimLine` 的几何也只在几何层算。
 
 const SkillGeometryClass = preload("res://scripts/core/skill_geometry.gd")
+const SlamStrikeActionClass = preload("res://scripts/core/slam_strike_action.gd")
 
 var host: Node2D = null
 var board_view: BattleBoardView = null
@@ -80,7 +81,20 @@ func _skill_candidate_cells_for_selection() -> Array[Vector2i]:
 	out.append_array(_orth_enemy_cells_for_selection())
 	out.append_array(_taunt_cells_for_selection())
 	out.append_array(_endpoint_cells_for_selection())
+	out.append_array(_slam_landing_cells_for_selection())
 	return out
+
+
+## 翔坠落点候选格（绿色虚线）：与动作层共用 SlamStrikeAction.landing_cells（几何唯一来源）
+func _slam_landing_cells_for_selection() -> Array[Vector2i]:
+	if scenario == null or selection == null or grid == null:
+		return []
+	if selection.mode != SelectionState.Mode.SKILL_LANDING:
+		return []
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return []
+	return SlamStrikeActionClass.landing_cells(origin, selection.pending_skill_radius, grid, scenario.targets)
 
 
 ## 大风车终点候选格（绿虚线）：几何与动作层同源（SkillGeometry.endpoint_cells）

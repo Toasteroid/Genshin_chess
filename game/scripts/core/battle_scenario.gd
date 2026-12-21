@@ -1,5 +1,7 @@
 class_name BattleScenario
 extends RefCounted
+
+const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 ## 逻辑层：把一份 JSON 战斗配置装配成「可以直接开打」的对象。
 ##
 ## 职责：读配置 → 建 GridState（格子类型 + 单位落格）→ 建 UnitState → 建武器实例 → 建随机流。
@@ -402,6 +404,10 @@ func _apply_equipment(unit: UnitState, armor_id: String, gear_id: String) -> voi
 	if unit == null or _equipment == null:
 		return
 	if not armor_id.is_empty():
+		var armor_def: EquipmentDefinition = _equipment.definition(armor_id)
+		if armor_def != null and armor_def.dev_only and not DevModeClass.is_enabled():
+			errors.append("护具 %s 是开发者模式专属（需开启开发者模式）" % armor_id)
+			return
 		var armor: Dictionary = _equipment.armor_modifiers(armor_id)
 		if armor.is_empty():
 			errors.append("护具 %s 未定义（单位 %d）" % [armor_id, unit.unit_id])
@@ -409,6 +415,10 @@ func _apply_equipment(unit: UnitState, armor_id: String, gear_id: String) -> voi
 			unit.apply_equipment_modifier(
 				str(armor["source_id"]), armor["flat"], armor["percent"], armor["multiply"])
 	if not gear_id.is_empty():
+		var gear_def: EquipmentDefinition = _equipment.definition(gear_id)
+		if gear_def != null and gear_def.dev_only and not DevModeClass.is_enabled():
+			errors.append("小道具 %s 是开发者模式专属（需开启开发者模式）" % gear_id)
+			return
 		var grant: Dictionary = _equipment.grants(gear_id)
 		if grant.is_empty():
 			errors.append("特殊装备 %s 未定义或没有 grants（单位 %d）" % [gear_id, unit.unit_id])
@@ -725,6 +735,10 @@ func spawn_unit(entry: Dictionary, cell: Vector2i) -> UnitState:
 func _make_weapon(weapon_id: String, unit_id: int) -> WeaponState:
 	if not _registry.has_definition(weapon_id):
 		errors.append("单位 %d 的武器不存在：%s" % [unit_id, weapon_id])
+		return null
+	var definition: WeaponDefinition = _registry.get_definition(weapon_id)
+	if definition != null and definition.dev_only and not DevModeClass.is_enabled():
+		errors.append("武器 %s 是开发者模式专属（需开启开发者模式）" % weapon_id)
 		return null
 	return _registry.create_state(weapon_id)
 

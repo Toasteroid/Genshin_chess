@@ -18,6 +18,7 @@
     "fatui_inscribed_reaper.json",
     "fatui_inscribed_sword.json",
     "fatui_inscribed_sword2.json",
-    "standard_pistol.json"
+    "standard_pistol.json",
+    "dev_rifle.json"
   ]
 }

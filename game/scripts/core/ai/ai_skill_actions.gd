@@ -114,7 +114,7 @@ static func submit_bash(session: BattleSession, scenario: BattleScenario,
 	if target == null:
 		return false
 	var action = ShieldBashActionClass.new(
-		actor, target, scenario.grid, definition, skill_cost(actor, skill),
+		actor, target, scenario.grid, definition, scenario.units, skill_cost(actor, skill),
 		session.event_sink(), skill.id, skill.cd)
 	return session.submit(action)
 

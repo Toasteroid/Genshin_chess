@@ -276,7 +276,7 @@ func _test_shield_bash() -> void:
 	grid.place_unit(2, Vector2i(6, 5))
 	tower.begin_turn(2)
 	var events: Array = []
-	var action = cls.new(tower, target, grid, confusion, ApEconomy.fixed_cost(2, true), events, &"fatui_towerguard_steel_bash", 3)
+	var action = cls.new(tower, target, grid, confusion, [tower, target], ApEconomy.fixed_cost(2, true), events, &"fatui_towerguard_steel_bash", 3)
 	action.skill_id = &"fatui_towerguard_steel_bash"
 	action.step()
 	_check("盾击：正交相邻目标沿塔卫→目标方向击退 6 格（(6,5)→(12,5)），无伤害（HP 10）",
@@ -299,7 +299,7 @@ func _test_shield_bash() -> void:
 	grid2.place_unit(11, Vector2i(5, 5))
 	grid2.place_unit(12, Vector2i(6, 6))
 	tower2.begin_turn(2)
-	var diag = cls.new(tower2, target2, grid2, confusion, ApEconomy.fixed_cost(2, true), [], &"fatui_towerguard_steel_bash", 3)
+	var diag = cls.new(tower2, target2, grid2, confusion, [tower2, target2], ApEconomy.fixed_cost(2, true), [], &"fatui_towerguard_steel_bash", 3)
 	diag.step()
 	_check("盾击：斜向相邻被拒（%s）且不扣 AP" % diag.rejected_reason,
 		diag.rejected_reason == "not_adjacent" and tower2.get_ap() == 2)
@@ -313,7 +313,7 @@ func _test_shield_bash() -> void:
 	grid3.place_unit(22, Vector2i(6, 5))
 	grid3.place_unit(23, Vector2i(7, 5))
 	tower3.begin_turn(2)
-	var blocked = cls.new(tower3, target3, grid3, confusion, ApEconomy.fixed_cost(2, true), [], &"fatui_towerguard_steel_bash", 3)
+	var blocked = cls.new(tower3, target3, grid3, confusion, [tower3, target3, blocker], ApEconomy.fixed_cost(2, true), [], &"fatui_towerguard_steel_bash", 3)
 	blocked.step()
 	_check("盾击：完全被挡（仍在 (6,5)）仍附加迷茫",
 		grid3.get_cell_of(22) == Vector2i(6, 5) and target3.has_hediff("confusion"))

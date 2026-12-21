@@ -5,11 +5,13 @@ extends BattleAction
 ## 命中即附加 Hediff【迷茫】（即使被完全挡住没位移）。结束回合。
 
 const DisplacementClass = preload("res://scripts/core/displacement.gd")
+const ImbalanceFieldClass = preload("res://scripts/core/imbalance_field.gd")
 
 var caster: UnitState
 var target: UnitState
 var grid: GridState
 var definition: HediffDefinition
+var units: Array = []
 var cost: ApEconomy.Cost
 var events: Array = []
 var cooldown: int = 0
@@ -22,6 +24,7 @@ func _init(
 	p_target: UnitState,
 	p_grid: GridState,
 	p_definition: HediffDefinition,
+	p_units: Array,
 	p_cost: ApEconomy.Cost = null,
 	p_events: Array = [],
 	p_skill_id: StringName = &"",
@@ -31,6 +34,7 @@ func _init(
 	target = p_target
 	grid = p_grid
 	definition = p_definition
+	units = p_units
 	cost = p_cost if p_cost != null else ApEconomy.fixed_cost(2, true)
 	events = p_events
 	skill_id = p_skill_id
@@ -60,10 +64,9 @@ func step() -> InterruptContext:
 		return null
 	caster.spend_ap(cost)
 	var direction: Vector2i = DisplacementClass.direction_between(caster_cell, target_cell)
-	var result: Dictionary = DisplacementClass.displace(grid, target.unit_id, target_cell, direction, 6)
+	var field = ImbalanceFieldClass.new(units, events)
+	var result: Dictionary = DisplacementClass.displace(grid, target.unit_id, target_cell, direction, 6, field)
 	pushed = int(result.get("moved", 0))
-	if pushed > 0:
-		events.append(BattleEvent.make(BattleEvent.Kind.MOVED, target.unit_id))
 	target.apply_hediff(definition)
 	if not skill_id.is_empty():
 		caster.set_skill_cd(skill_id, cooldown)

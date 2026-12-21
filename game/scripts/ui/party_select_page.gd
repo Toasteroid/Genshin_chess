@@ -10,6 +10,7 @@ const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
+const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 const EnemyBriefingClass = preload("res://scripts/systems/campaign/enemy_briefing.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
@@ -298,7 +299,7 @@ func _on_launch_pressed() -> void:
 ## ① 按当前配装算出队伍（纯数据，不写盘、不发请求）。
 ## 成功 {ok: true, party, members}；失败 {ok: false, reason}。
 func _build_party_members() -> Dictionary:
-	var party: Array[Dictionary] = _builder.build_party(_loadouts)
+	var party: Array[Dictionary] = _builder.build_party(_loadouts, DevModeClass.is_enabled())
 	if not _builder.errors.is_empty():
 		return {"ok": false, "reason": "不能出击：" + "; ".join(_builder.errors)}
 	var members: Array[Dictionary] = []
