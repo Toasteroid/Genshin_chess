@@ -156,11 +156,10 @@ func step() -> InterruptContext:
 		var unit: UnitState = _unit_by_id(occupant)
 		if unit == null or unit == caster or not unit.is_active() or unit.is_untargetable():
 			continue
+		var strike_dim: float = unit.attributes.get_final(AttributeSet.STRIKE_DIM)
+		var armor_value: float = unit.attributes.get_final(AttributeSet.ARMOR)
 		var damage: float = CombatDamageClass.final_damage(
-			float(base), dmg_mul, dmg_plus,
-			unit.attributes.get_final(AttributeSet.STRIKE_DIM),
-			unit.attributes.get_final(AttributeSet.ARMOR),
-			balance.damage_floor)
+			float(base), dmg_mul, dmg_plus, strike_dim, armor_value, balance.damage_floor)
 		if damage > 0.0:
 			var outcome: UnitState.DamageOutcome = unit.apply_damage(damage)
 			hit_results.append({"kind": "unit", "unit_id": unit.unit_id, "damage": damage,
@@ -168,6 +167,10 @@ func step() -> InterruptContext:
 			events.append(BattleEvent.make(
 				BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, unit.unit_id, damage,
 				"slam", [], label))
+		elif CombatDamageClass.fully_absorbed_by_armor(
+				float(base), dmg_mul, dmg_plus, strike_dim, armor_value, balance.damage_floor):
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.ARMOR_BLOCKED, caster.unit_id, unit.unit_id, 0.0, "slam", [], label))
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, unit.unit_id, damage,
 			"slam_hit", [], label))

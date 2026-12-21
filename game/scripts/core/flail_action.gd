@@ -53,6 +53,8 @@ func step() -> InterruptContext:
 	var dmg_plus: float = caster.attributes.get_final(AttributeSet.DMGPLUS)
 	var armor: float = target.attributes.get_final(AttributeSet.ARMOR)
 	damage_per_segment = CombatDamage.final_damage(6.0, dmg_mul, dmg_plus, 0.0, armor, balance.damage_floor)
+	var armor_blocks_all: bool = CombatDamage.fully_absorbed_by_armor(
+		6.0, dmg_mul, dmg_plus, 0.0, armor, balance.damage_floor)
 	for i: int in segments:
 		if target.is_gone():
 			break
@@ -61,6 +63,10 @@ func step() -> InterruptContext:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, target.unit_id, damage_per_segment, "flail:%d" % (i + 1)
 		))
+		if armor_blocks_all:
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.ARMOR_BLOCKED, caster.unit_id, target.unit_id, 0.0, "flail:%d" % (i + 1)
+			))
 	# 失去枭首光环：自身标记 + 敌人身上的 debuff
 	caster.remove_hediff(aura_hediff_id)
 	for raw: Variant in units:

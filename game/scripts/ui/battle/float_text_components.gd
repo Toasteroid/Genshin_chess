@@ -11,7 +11,7 @@ extends RefCounted
 ## 全部组件 id（守卫测试枚举；新增组件必须同时进这里）
 const TEXT_IDS: Array[StringName] = [
 	&"damage", &"heal", &"armor_break", &"shield_break", &"shield_damage", &"downed", &"died", &"miss", &"overwatch",
-	&"skill_use",
+	&"skill_use", &"block",
 ]
 
 const DAMAGE_COLOR: Color = Color(1.0, 0.42, 0.35, 1.0)
@@ -19,6 +19,8 @@ const ARMOR_COLOR: Color = Color(0.95, 0.65, 0.25, 1.0)
 const SHIELD_COLOR: Color = Color(0.45, 0.75, 1.0, 1.0)
 ## 护盾削减飘字：银灰色（与 HP 红色飘字对应；2026-12-20 用户口径）
 const SHIELD_DAMAGE_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
+## 护甲完全吸收（BLOCK）飘字：银白色（用户 2026-12-21 口径；比银灰盾伤更亮、略偏冷白）
+const BLOCK_COLOR: Color = Color(0.90, 0.92, 0.96, 1.0)
 const DOWNED_COLOR: Color = Color(0.72, 0.68, 0.66, 1.0)
 const DIED_COLOR: Color = Color(0.75, 0.25, 0.25, 1.0)
 const MISS_COLOR: Color = Color(0.78, 0.80, 0.85, 1.0)
@@ -69,6 +71,8 @@ static func for_event(kind: int, amount: float, text: String) -> FloatTextCompon
 			if amount > 0.0:
 				return shield_damage(amount)
 			return null
+		BattleEvent.Kind.ARMOR_BLOCKED:
+			return block()
 		BattleEvent.Kind.UNIT_DOWNED:
 			return downed()
 		BattleEvent.Kind.UNIT_DIED:
@@ -112,6 +116,11 @@ static func miss() -> FloatTextComponent:
 	return FloatTextComponent.make(&"miss", "MISS", MISS_COLOR)
 
 
+## 伤害被护甲完全吸收：银白色 BLOCK（与 MISS 同走飘字层，不走任何旁路绘制）
+static func block() -> FloatTextComponent:
+	return FloatTextComponent.make(&"block", "BLOCK", BLOCK_COLOR)
+
+
 ## 任何单位使用技能：蓝字「技能：【技能名】」（名字由表现层解析后传进来）。
 static func skill_use(display_name: String) -> FloatTextComponent:
 	return FloatTextComponent.make(&"skill_use", "技能：【%s】" % display_name, SKILL_COLOR)
@@ -140,4 +149,5 @@ static func samples() -> Array[FloatTextComponent]:
 	out.append(miss())
 	out.append(overwatch())
 	out.append(skill_use("绷带"))
+	out.append(block())
 	return out

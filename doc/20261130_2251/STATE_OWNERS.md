@@ -76,6 +76,8 @@
 | 敌情简报（T12） | `EnemyBriefing`（纯数据：从 LevelContract 自动统计）+ `PartySelectPage._briefing_overlay/_briefing_label/_briefing_data`（仅高难度创建的表现控件） | `EnemyBriefing.build(contract)` 只读 units/waves：初始非待机 ENEMY + 全部波次 ENEMY 按首次出现顺序统计；量词由人数阈值唯一映射；Inscribed/BOSS 两个威胁布尔；`PartySelectPage._open_briefing/_close_briefing` 唯一开关（按钮 pressed 接入；生成失败 push_error+Reject.warn+status 双通道） | 仅高难度存在警告/简报按钮/弹层（普通关为 null）；弹层文本 == EnemyBriefing.text；关闭隐藏；空契约/无敌人 ok=false 且 error 非空不静默；统计不写死关卡/敌人名；假人不计入 | test_vol3_difficulty_ui |
 | 悔棋 / 可逆行动的通用状态回滚 | **BattleTransaction（core/battle_transaction.gd）**：按各所有者捕获入口聚合快照（GridState.duplicate_state / UnitState.to_dict / WeaponState.capture_state / TargetState.to_snapshot / BattleSession.capture_runtime_snapshot / CorpseField.to_snapshot / 可选 WaveDirector+WaveSpawner 快照）；`BattleUndoController.record_move` 在移动前 capture | `UndoMoveAction._restore_state`（经 MoveCommit.build_undo 传入）→ `BattleTransaction.restore` 整体写回各所有者入口；**不维护"移动会触发什么"的清单**；快照后新增单位移出场景并通过 report.removed_unit_ids 交表现层清理；位置/AP 旧入口保留兼容 | 悔棋后所有状态与移动前一致（含显形/Hediff/HP/盾/弹药/反应消耗/RNG/尸体/棋盘/寻路）；`BattleScene._refresh_after_transaction_restore` 统一刷新视图/HUD；表现层日志/已播演出不回滚 | test_combat_regressions_1221 / test_ui_battle_undo / test_architecture |
 | 重要战斗事件控制台日志 | **BattlePresenter._log_battle_event（唯一输出点）** ← BattleSession 事件队列（`drain_events` 一次消费） | `play_events` 每个事件先记 `[战报] <事件 describe> [tag]`（跳过 turn/move 等噪音）；Hediff 事件 text 写具体 id（burning 等） | 所有伤害来源（攻击/区域/反击/Rocket/Hediff/失衡/盾伤/破盾/治疗/倒地/阵亡/显形/技能/动作）都有日志；日志只读事件，不改战斗状态；HEDIFF_DAMAGE 不再只写笼统 `hediff` | test_combat_regressions_1221 / test_vol3_effects |
+| 幽灵显形逃跑拉绳（距我方不超过 6 格） | **AiWeights.flee_leash_distance**（AI profile 数据，幽灵=6；0=关闭）+ **TacticalAi._flee_decision / _apply_leash_to_slots**（仅 `flee_when_revealed()` 且未隐现时生效） | 显形幽灵逃跑落点与普通走位候选都限制在距最近我方单位 ≤6 格的切比雪夫范围内；当前已在 6 格外只允许靠近（绝不继续远离）；已在绳外且无更近可达格则原地；隐藏（不可被攻击）时不生效 | 移动口径切比雪夫距离；不写死单位 id；`AiWeights.to_dict` 保留字段；表现/其他阵营不读该权重 | test_followup_ghost_leash_block / test_t8_enemies / test_ai_style |
+| 护甲完全吸收 BLOCK 飘字 | **CombatDamage.fully_absorbed_by_armor**（唯一判定：目标 ARMOR>0 且减伤后伤害>floor、被护甲压到 ≤0）+ **BattleEvent.Kind.ARMOR_BLOCKED**（每个伤害源经 BattleEvent.make 入队）+ **FloatTextComponents.block**（银白色 BLOCK） | AttackResolver.ShotResult.armor_blocked（逐发命中才置位；MISS 永不为 true）→ VolleyEvents.emit_shot；RocketBurst/AreaStrike/Whirlwind/SlamStrike/Flail/Splitter/Crowbar 只对命中且护甲完全吸收发 ARMOR_BLOCKED；BattlePresenter 事件组统一交给 `FloatTextLayer.on_event`；不新开旁路绘制 | ARMOR_BLOCKED 只能由命中且目标有护甲且伤害≤护甲产生；MISS 只出 MISS；护盾伤害仍走 SHIELD_DAMAGED 银灰 -X；不扣盾/HP；BLOCK 颜色银白 0.90/0.92/0.96；所有一过性飘字仍唯一走 FloatTextLayer+FloatTextComponents | test_followup_ghost_leash_block / test_float_text_layer / test_character_skills / test_shield_damage |
 
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
@@ -83,6 +85,7 @@
 |---|---|
 | 位置 / 走位 / 演出 | test_ui_cinematic_runner, test_ui_battle_scene_flow |
 | 悔棋 / 可逆行动回滚 / 战斗事件日志 | test_combat_regressions_1221, test_ui_battle_undo, test_float_text_layer |
+| 幽灵拉绳 / 护甲 BLOCK 飘字 | test_followup_ghost_leash_block, test_t8_enemies, test_float_text_layer |
 | 技能栏 / 选中 / 点击 | test_ui_hud_layout, test_ui_battle_click_router, test_ui_battle_scene_flow |
 | 开火瞄准态（绿框+绿三角） | test_skill_aim_toggle, test_weapon_range_hover, test_story_tutorial_flow |
 | 音乐 | test_bgm |

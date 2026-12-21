@@ -66,12 +66,15 @@ func step() -> InterruptContext:
 		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
 		if cell.x < 0 or not area.has(cell):
 			continue
+		var shoot_dim: float = unit.attributes.get_final(AttributeSet.SHOOT_DIM)
+		var armor_value: float = unit.attributes.get_final(AttributeSet.ARMOR)
 		var damage: float = AreaStrikeFormulaClass.damage(
-			base, dmg_mul, dmg_plus,
-			unit.attributes.get_final(AttributeSet.SHOOT_DIM),
-			unit.attributes.get_final(AttributeSet.ARMOR),
-			balance.damage_floor)
+			base, dmg_mul, dmg_plus, shoot_dim, armor_value, balance.damage_floor)
 		if damage <= 0.0:
+			# 命中但护甲完全吸收：BLOCK 反馈（仍不走盾/HP）
+			if CombatDamage.fully_absorbed_by_armor(base, dmg_mul, dmg_plus, shoot_dim, armor_value, balance.damage_floor):
+				events.append(BattleEvent.make(
+					BattleEvent.Kind.ARMOR_BLOCKED, source.unit_id, unit.unit_id, 0.0, strike_label))
 			continue
 		var shield_before: float = unit.get_shield()
 		var outcome: UnitState.DamageOutcome = unit.apply_damage(damage)

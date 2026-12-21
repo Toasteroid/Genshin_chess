@@ -6,6 +6,8 @@ extends BattleAction
 ## 本动作只做：校验 → 扣 AP → 调 SplitterFormula 两段伤害 → 交给 UnitState.apply_damage（护盾→HP）。
 ## 第二段的命中/闪避判定由调用方预先算好，通过 second_hit 传入（false = 第二段被闪避）。
 
+const CombatDamageClass = preload("res://scripts/systems/combat/damage.gd")
+
 var attacker: UnitState
 var defender: UnitState
 var cost: ApEconomy.Cost
@@ -78,6 +80,11 @@ func step() -> InterruptContext:
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.DAMAGE_DEALT, attacker.unit_id, defender.unit_id, first_damage, "splitter:1"
 	))
+	if CombatDamageClass.fully_absorbed_by_armor(
+			float(per_segment), dmg_mul, dmg_plus, 0.0, armor, floor_value):
+		events.append(BattleEvent.make(
+			BattleEvent.Kind.ARMOR_BLOCKED, attacker.unit_id, defender.unit_id, 0.0, "splitter:1"
+		))
 
 	# 第二段：命中公式由 systems/combat 计算；有 rng 时动作层自己判定。
 	if rng != null:
@@ -93,6 +100,11 @@ func step() -> InterruptContext:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.DAMAGE_DEALT, attacker.unit_id, defender.unit_id, second_damage, "splitter:2"
 		))
+		if CombatDamageClass.fully_absorbed_by_armor(
+				float(per_segment), dmg_mul, dmg_plus, strike_dim, armor, floor_value):
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.ARMOR_BLOCKED, attacker.unit_id, defender.unit_id, 0.0, "splitter:2"
+			))
 
 	complete()
 	return InterruptContext.make(InterruptContext.Point.ACTION_END, attacker.unit_id)

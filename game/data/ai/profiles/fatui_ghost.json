@@ -16,6 +16,7 @@
   "fire_bonus": 25,
   "flee_distance": 8,
   "flee_per_tile": 1.2,
+  "flee_leash_distance": 6,
   "too_close_penalty": 4,
   "heal": {
     "self_hp_ratio_below": 0.5,

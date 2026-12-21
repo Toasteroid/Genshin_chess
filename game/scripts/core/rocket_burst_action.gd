@@ -105,6 +105,8 @@ func step() -> InterruptContext:
 	var armor: float = target.attributes.get_final(AttributeSet.ARMOR)
 	damage_per_hit = CombatDamageClass.final_damage(
 		per_shot, dmg_mul, dmg_plus, defense_dim, armor, balance.damage_floor)
+	var armor_blocks_all: bool = CombatDamageClass.fully_absorbed_by_armor(
+		per_shot, dmg_mul, dmg_plus, defense_dim, armor, balance.damage_floor)
 
 	var became_downed: bool = false
 	var died: bool = false
@@ -130,7 +132,7 @@ func step() -> InterruptContext:
 				died = true
 		shot_results.append({"hit": hit, "hp_damage": hp_damage, "shield_damage": shield_damage})
 		VolleyEventsClass.emit_shot(events, caster.unit_id, target.unit_id, hit,
-			float(hp_damage), shield_damage, shield_broken)
+			float(hp_damage), shield_damage, shield_broken, armor_blocks_all)
 	if total_hp_damage > 0:
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, target.unit_id,

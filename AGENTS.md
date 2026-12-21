@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **239 套件 / 9,601 断言 ≈ 108s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **240 套件 / 9,627 断言 ≈ 108s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -866,7 +866,7 @@ tools/run_all_tests.ps1                    # 全量
 | 任务面板文案 | 剧本 `objective_set` 与进度条互写同一个 Label | **`StoryView`：主文案（剧本）+ 进度后缀（MissionObjectives）**互不覆盖 | `test_battle_result` |
 | 水面格判定 | `MapView` 与 `WaterOverlay` 各写一遍 `ocean/water*` | **`MapData.is_water_tile()`** | `test_gold_water_overlay` |
 | 剧本动作词表 | 校验器 / runner / 战斗分发 / 尾声分发 / 跳过策略 各抄一份 op 列表 | **`StoryActions`（ALL / SCENE_HANDLED / RUNNER_INTERNAL / EPILOGUE_*）** | `test_story_action_registry` |
-| 小人身上的**一过性文字** | 三处各画各的：`BattleFx._spawn`+DamagePopup（飘字）/ `UnitView` 的 OVERWATCH 计时 / `RetreatMarker`（留痕，仍在原地） | **`FloatTextLayer`（层）+ `FloatTextComponents`（组件目录，10 个组件）**：唯一入口 on_event / on_miss / on_overwatch；常态文字仍归 `UnitView._draw` | `test_float_text_layer` + ARCH_GUARD 禁令表（handle_event/spawn_miss/DamagePopup、show_overwatch_callout/_callout_left） |
+| 小人身上的**一过性文字** | 三处各画各的：`BattleFx._spawn`+DamagePopup（飘字）/ `UnitView` 的 OVERWATCH 计时 / `RetreatMarker`（留痕，仍在原地） | **`FloatTextLayer`（层）+ `FloatTextComponents`（组件目录，11 个组件）**：唯一入口 on_event / on_miss / on_overwatch；常态文字仍归 `UnitView._draw` | `test_float_text_layer` + ARCH_GUARD 禁令表（handle_event/spawn_miss/DamagePopup、show_overwatch_callout/_callout_left） |
 | 剧本 wait 触发词表 | 校验器与运行时各抄一份 wait 分支 | **`ScriptDefinition.TRIGGERS` + `StoryRunner._wait_satisfied` 分支**（单一词表） | ARCH_GUARD 检查 9（TRIGGERS ↔ 分支一致，先红后绿） |
 | 被动反应（借机攻击） | 无 | **`InterruptContext.Point.MOVE_TILE_PRE` + `data/reactions/opportunist.json`（passive=true）+ `OpportunistModule`**；`BattleScenario.make_session` 按 passive 自动登记 | `test_maxim_skills` + ARCH_GUARD 检查 10（反应 module 有构造器、被动反应有单位声明，先红后绿） |
 | 初始 Hediff（军事演习等） | 无（原 Hediff 只能技能/装备临时挂） | **关卡/波次单位条目 `start_hediffs` → `BattleScenario._apply_start_hediffs_for`（make_session 初始 / spawn_unit 波次）**；被动 `effect:start_hediff`（幽灵）只读 `data/hediffs/<id>.json` | ARCH_GUARD 检查 11（start_hediffs / start_hediff 引用必须存在，先红后绿）+ `test_t8_enemies` |
@@ -880,6 +880,8 @@ tools/run_all_tests.ps1                    # 全量
 | 高难度标记 / 敌情简报（T12） | 无（旧选人/选关无难度概念；敌情靠硬编码不可行） | **`LevelContract.difficulty`（关卡 JSON difficulty=hard，唯一判定；normal 缺省）** 驱动：LevelSelect 暗红发光卡 + 高难度标记、PartySelect 底部警告 + 右下方敌情简报按钮（仅高难度）；**`EnemyBriefing` 从关卡 units/waves 自动统计**（量词 1-2 极少/3-5 一些/6-8 一群/9-12 成建制/≥13 不计其数；Inscribed/BOSS 威胁行）；排除名单读 `script.idle_units`（与 BattleScenario scripted_idle 同一字段，假人同源排除）；BGM 区分由高难度关卡剧本 bgm 数据声明 | `test_vol3_difficulty_ui` + `test_level_select_page` + `test_party_select_page` + `test_party_builder` |
 | 悔棋逆转移动副作用 | 旧实现只恢复格子与 AP（`BattleUndoController.record` 仅存 unit_id/from/to/ap），移动触发的显形/伤害/弹药/反应消耗等全部残留（用户 2026-12-21 报障） | **BattleTransaction（core/battle_transaction.gd）**：移动前按各所有者入口捕获完整可变状态，悔棋时整体回滚；不维护触发源清单；表现层统一按回滚后状态刷新 | `test_combat_regressions_1221`（真实场景幽灵显形+任意副作用回滚）/ `test_ui_battle_undo` / ARCH_GUARD |
 | 重要战斗事件控制台日志 | 无统一日志：只有 AttackAction verbose 开火日志，燃烧 Hediff/以牙还牙/区域轰炸/Rocket/盾伤等无控制台输出；HEDIFF_DAMAGE text 只写 `hediff` | **BattlePresenter._log_battle_event**（唯一输出点）消费事件队列，逐事件 `[战报]`；TurnStartAction 的 HEDIFF_DAMAGE text = 具体 Hediff id | `test_combat_regressions_1221`（burning 事件 id + 源码守卫）/ `test_vol3_effects` |
+| 幽灵显形逃跑拉绳 | 无（旧 `TacticalAi._flee_decision` 只追最大最近距离，显形幽灵可跑到我方 11+ 格） | **AI profile `flee_leash_distance`（幽灵 6）** → `TacticalAi` 显形逃跑/走位统一套切比雪夫拉绳（距最近我方单位 ≤6；已在外只靠近）；隐藏状态不生效 | `test_followup_ghost_leash_block`（旧代码逃跑落点 11 格红灯）/ `test_t8_enemies` / `test_ai_style` |
+| 护甲完全吸收 BLOCK | 无（旧命中 0 伤害没有任何飘字；容易看成 MISS/没打中） | **`CombatDamage.fully_absorbed_by_armor` + `BattleEvent.Kind.ARMOR_BLOCKED` + `FloatTextComponents.block`（银白色 BLOCK）**：命中且目标 ARMOR>0 且伤害≤护甲才出；MISS 仍只出 MISS；所有一过性飘字仍唯一走 `FloatTextLayer`/组件目录 | `test_followup_ghost_leash_block` / `test_float_text_layer` / `test_character_skills` / `test_shield_damage` |
 
 新增条目时**必须**填四列；「守卫」一列写不出东西 = 不允许登记，也就等于不允许引入。
 

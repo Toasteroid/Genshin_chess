@@ -335,8 +335,8 @@ func play_events() -> void:
 					(scenario.unit_by_id(event.other_id).get_hp() if scenario.unit_by_id(event.other_id) != null else -1),
 					(scenario.unit_by_id(event.other_id).get_max_hp() if scenario.unit_by_id(event.other_id) != null else -1)])
 			BattleEvent.Kind.DAMAGE_DEALT, BattleEvent.Kind.HEDIFF_DAMAGE, BattleEvent.Kind.SHIELD_BROKEN, \
-			BattleEvent.Kind.SHIELD_DAMAGED, BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.UNIT_DOWNED, \
-			BattleEvent.Kind.UNIT_DIED, \
+			BattleEvent.Kind.SHIELD_DAMAGED, BattleEvent.Kind.ARMOR_PIERCED, BattleEvent.Kind.ARMOR_BLOCKED, \
+			BattleEvent.Kind.UNIT_DOWNED, BattleEvent.Kind.UNIT_DIED, \
 			BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.OVERWATCH_TRIGGERED:
 				host._refresh_view(event.unit_id)
 				if event.kind == BattleEvent.Kind.UNIT_DIED:
@@ -348,7 +348,8 @@ func play_events() -> void:
 				if hud.float_text != null:
 					hud.float_text.on_event(event.kind, event.amount, host._world_pos_of(affected), event.text)
 				# 敌方那一枪到底打中没有：命中才会有正伤害事件
-				if event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.amount > 0.0 \
+				if (event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.amount > 0.0 \
+						or event.kind == BattleEvent.Kind.ARMOR_BLOCKED) \
 						and host._pending_enemy_target >= 0 \
 						and affected == host._pending_enemy_target:
 					host._pending_enemy_hit = true

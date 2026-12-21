@@ -3706,3 +3706,35 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **最终门禁**：`check_volumes.ps1 -Scope shared` **PASS（245s）**：全量 **239 套件 / 9,601 断言 / 0 失败 / WALL 108.3s**；ARCH_GUARD/COMMIT_GUARD PASS，SMOKE_EXIT=0；doc_integrity 单独复跑通过。
 
 **未验证项**：真窗口手测/截图（全部走 headless 真实 3v3 场景/真实动作/真实点击路径：`try_attack`、`try_move`、`undo.try_undo`，未用 MCP 截图确认观感）；燃烧 tick 2 点仍按"失去生命"口径绕过护盾（若用户希望改为先扣盾，需要单独确认口径后再改数据/逻辑）；波次刷新中途新增单位的悔棋路径只做事务层移除+报告 ids 的单元级设计，未有真实点击边界测试；悔棋只回滚战斗状态（含 RNG/尸体/寻路/弹药/动画位置同步），已播放的演出/战报历史不重放、剧本事件账本不回收。
+
+---
+
+## 一三〇、2026-12-21 后续两需求：幽灵显形逃跑拉绳（≤6 格）+ 护甲完全吸收 BLOCK 飘字
+
+**用户口径**：① 幽灵在失去隐身状态逃跑时不要离我方太远（离任意一个我方单位距离不超过 6 格）；② 伤害被敌人护甲完全吸收时显示银白色 `BLOCK` 飘字；用户补充：**必须是被打的人身上有 ARMOR 且伤害 ≤ 护甲**（例如敌人 2 点小伤害打在 ARMOR 3 的帕拉萨提身上），**普通 MISS（没打中）仍只显示 MISS**；BLOCK 是"打中但被护甲吞了"的特殊情况；所有飘字走飘字模块。
+
+**实现**：
+- **幽灵拉绳**：`AiWeights` 新增 `flee_leash_distance`（默认 0=关闭；`fatui_ghost.json` = 6，数据驱动、不写死单位 id）；`TacticalAi.decide` 在 `style.flee_when_revealed() and not actor.is_untargetable()` 时读取该权重：
+  - `_flee_decision` 增加切比雪夫（移动口径）拉绳：当前在绳内时逃跑候选只保留 "距最近我方单位 ≤6" 的格；当前已在绳外时只保留更靠近或回绳内的格；
+  - 普通站位 `TacticalPosition` 候选也经 `_apply_leash_to_slots` 同样过滤（防止逃跑分支返回 null 后普通走位又跑出 6 格）；已在绳外且无更近可达格时只保留原地，绝不横向绕圈或继续远离；
+  - 隐藏（不可被攻击）状态不套拉绳（只在失去隐身时生效）；距离按 `BoardMetrics.chebyshev`（移动每格口径；"≤6 格"即最近我方单位 6 格内）。
+- **BLOCK 语义**：`CombatDamage.fully_absorbed_by_armor(attack, dmg_mul, dmg_plus, dim, armor, damage_floor)` 作为唯一判定：目标 `ARMOR > 0`、减伤后伤害 >0（>`damage_floor`）、且 `减伤后伤害 - 护甲 ≤ 0` 才为 true；减伤/免疫本身把伤害变 0、无护甲都不算 BLOCK。
+- **事件/飘字链路**：
+  - `BattleEvent.Kind` 末尾追加 `ARMOR_BLOCKED`（保持旧枚举值不变；`kind_name()="BLOCK"`），日志统一 `[战报] BLOCK:...`；
+  - `AttackResolver.ShotResult.armor_blocked` 仅在 `shot.hit` 分支根据 `VolleyChain.armor_blocks_all` 置位；`VolleyEvents.emit_shot` 只在 `hit and armor_blocked` 时追加 `ARMOR_BLOCKED`，**MISS 绝不产生 BLOCK**；Attack/Overwatch/Opportunist/Combo/Rocket 全走同一出口；
+  - 其它走护甲公式的伤害动作同样在命中且被护甲完全吸收时发 `ARMOR_BLOCKED`：`RocketBurstAction`（逐发）、`AreaStrikeAction`、`WhirlwindAction`、`SlamStrikeAction`、`FlailAction`（逐段）、`SplitterAction`（两段各自判断）、`CrowbarAction`；真实伤害/绕甲来源（燃烧、以牙还牙、失衡、地形等）不走该判定；
+  - 表现：`FloatTextComponents.TEXT_IDS` 增加 `&"block"`，新增 `BLOCK_COLOR = Color(0.90,0.92,0.96,1.0)`（银白色）与 `block()` → 文案 `BLOCK`；`for_event(ARMOR_BLOCKED)` 返回该组件；`BattlePresenter` 把 `ARMOR_BLOCKED` 加入既有事件组（刷新受击者视图 + `hud.float_text.on_event` + 日志），不新增任何绘制入口。
+- **飘字模块审计（回答用户"之前是这样的吗？"）**：是。自 T11/T106 飘字收口后，所有**一过性**飘字（伤害/治疗/破甲/破盾/盾伤/倒地/阵亡/MISS/OVERWATCH/技能名）统一由 `FloatTextLayer`（状态/寿命/错开/上限/绘制）+ `FloatTextComponents`（唯一词表：事件→组件）产出；`BattleFx` 不再画字（`DamagePopup` 已删除）、`UnitView` 只保留常态文字（HP 数字/倒地倒计时）；`test_float_text_layer` 的 `draw_string` 扫描守卫确认除飘字层/UnitView 外无旁路绘制（组件样本从 10 增至 11）。BLOCK 按同一方式加入事件→组件，不另起弹窗/绘制路径。
+
+**测试**：新增 `test_followup_ghost_leash_block` **22 项**：
+- 幽灵：显形且技能不可用时逃跑 MOVE；`(10,10)` 对 `(5,10)` 旧代码落点 `(16,4)` 切比雪夫 11，新代码 `(11,4)` = 6（≤6）；已在 6 格外（距离 10）时只会靠近（落点切比雪夫 9 < 10）；隐藏/未显形不套拉绳；
+- BLOCK 语义：帕拉萨提 ARMOR 3 / 双翼盾 15 / HP 7；2 点步枪伤害命中 → HP 7→7、盾 15→15、`ARMOR_BLOCKED` 1 次且 `SHOT_RESOLVED` 是 hit；高 DEF 真实 MISS（固定 seed 扫描）→ 只有 `SHOT_RESOLVED` miss、`ARMOR_BLOCKED`=0；公式 `2≤3` 为 true、100% 减伤/无护甲为 false；
+- 各伤害源：喀秋莎 2 发各 1 个（2）、区域轰炸 1、大风车 >0、翔坠 >0、链枷 >0、分裂人 2、撬棍 1；全部 HP 不变；
+- 真实 3v3 场景开火：敌方 ARMOR 999、护盾 0、命中 3 发全被护甲吞 → `float_text.recent_texts()` 出现 3 个 `BLOCK`（每发一个，与逐发 MISS/伤害一致），旧代码 0 个（先红）。
+更新 `test_float_text_layer` 110→**114 项**（组件 10→11、`ARMOR_BLOCKED`→`BLOCK` 事件 golden、银白色颜色校验）；更新 `test_character_skills` 同一 38 项断言改为分别校验 `DAMAGE_DEALT=2` 与第二段被护甲完全吸收 `ARMOR_BLOCKED=1`（旧代码此断言红灯）。受影响套件实测通过：`test_t8_enemies` 111 / `test_ai_style` 20 / `test_ai_brain` 49 / `test_tactical_ai` 14 / `test_vol3_effects` 81 / `test_vol3_training_mechanics` 30 / `test_vol3_script` 66 / `test_ui_battle_scene_flow` 117 / `test_interrupt_points` 34 / `test_shield_damage` 15 / `test_area_strike` 29 / `test_remaining_skills` 28 / `test_maxim_skills` 39 / `test_anisya_skills` 62 / `test_vol3_click_flow` 23。
+
+**基线**：`volume_fingerprints` 仅 shared + vol3 重签（共享 AI profile `fatui_ghost.json` 的 `flee_leash_distance`；vol1/vol2 不变）；`volume_digest` 仅 vol3 3 个战斗种子重签（digest 变化、flow_count +2/+3/+5；steps/rounds/over 与 vol3 剧本控制流不变；来自幽灵拉绳改变显形后走位 + BLOCK 事件）；`battle_flow_10` 71/71 不变；存档 20/20、大地图 parity 11/11 不变。
+
+**最终门禁**：`check_volumes.ps1 -Scope shared` **PASS（251s）**：全量 **240 套件 / 9,627 断言 / 0 失败 / WALL 108.3s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；doc_integrity 单独复跑通过。（首次运行失败仅 vol3 digest/指纹 + `test_character_skills` 的旧事件总数断言，已按预期更新为新语义并重签基线后重跑通过。）
+
+**未验证项**：真窗口手测/截图（BLOCK 真实 3v3 场景断言了 `float_text.recent_texts()` 的 BLOCK 与组件颜色，未用 MCP 截图逐像素确认观感）；幽灵拉绳以"最近一个我方单位 ≤6 格"为口径（若用户要的是"每一个我方单位都 ≤6 格"需再确认；当前多单位分散时只保证至少一个在 6 格内且不继续远离）；多段/多目标被完全格挡时每段/每发各飘一个 BLOCK（与逐发 MISS/伤害同粒度）；`SplitterAction` 第二段被闪避时不发 BLOCK（未命中不 block）。

@@ -85,15 +85,19 @@ func step() -> InterruptContext:
 	pushed = int(moved_result.get("moved", 0)) > 0
 	var dmg_mul: float = caster.attributes.get_final(AttributeSet.DMGMUL)
 	var dmg_plus: float = caster.attributes.get_final(AttributeSet.DMGPLUS)
+	var strike_dim: float = target.attributes.get_final(AttributeSet.STRIKE_DIM)
+	var armor_value: float = target.attributes.get_final(AttributeSet.ARMOR)
 	var damage: float = CombatDamageClass.final_damage(
-		float(base_damage), dmg_mul, dmg_plus,
-		target.attributes.get_final(AttributeSet.STRIKE_DIM),
-		target.attributes.get_final(AttributeSet.ARMOR),
-		balance.damage_floor)
+		float(base_damage), dmg_mul, dmg_plus, strike_dim, armor_value, balance.damage_floor)
 	if damage > 0.0:
 		target.apply_damage(damage)
 		events.append(BattleEvent.make(
 			BattleEvent.Kind.DAMAGE_DEALT, caster.unit_id, target.unit_id, damage,
+			"crowbar", [], skill_label))
+	elif CombatDamageClass.fully_absorbed_by_armor(
+			float(base_damage), dmg_mul, dmg_plus, strike_dim, armor_value, balance.damage_floor):
+		events.append(BattleEvent.make(
+			BattleEvent.Kind.ARMOR_BLOCKED, caster.unit_id, target.unit_id, 0.0,
 			"crowbar", [], skill_label))
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.ACTION_PERFORMED, caster.unit_id, target.unit_id,

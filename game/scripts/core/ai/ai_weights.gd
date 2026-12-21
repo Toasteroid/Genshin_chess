@@ -89,6 +89,9 @@ var squad_intent_enabled: bool = false
 var flee_distance: int = 0
 ## 每离最近我方单位 1 格（不超过 flee_distance）的加分
 var flee_per_tile: float = 0.0
+## 显形逃跑/走位时距最近我方单位的最大切比雪夫距离（格，0=关闭）。
+## 幽灵 profile 用 6：失去隐身状态后不会跑到我方 6 格之外。
+var flee_leash_distance: int = 0
 ## 与最近友军保持不太远：允许的最大距离（格，0=关闭）
 var ally_spacing_radius: int = 0
 ## 超过 ally_spacing_radius 后每格的扣分
@@ -135,6 +138,7 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.squad_intent_enabled = bool(data.get("squad_intent_enabled", weights.squad_intent_enabled))
 	weights.flee_distance = int(data.get("flee_distance", weights.flee_distance))
 	weights.flee_per_tile = float(data.get("flee_per_tile", weights.flee_per_tile))
+	weights.flee_leash_distance = int(data.get("flee_leash_distance", weights.flee_leash_distance))
 	weights.ally_spacing_radius = int(data.get("ally_spacing_radius", weights.ally_spacing_radius))
 	weights.ally_spacing_penalty = float(data.get("ally_spacing_penalty", weights.ally_spacing_penalty))
 	weights.flank_bonus = float(data.get("flank_bonus", weights.flank_bonus))
@@ -186,6 +190,7 @@ func to_dict() -> Dictionary:
 		"squad_intent_enabled": squad_intent_enabled,
 		"flee_distance": flee_distance,
 		"flee_per_tile": flee_per_tile,
+		"flee_leash_distance": flee_leash_distance,
 		"ally_spacing_radius": ally_spacing_radius,
 		"ally_spacing_penalty": ally_spacing_penalty,
 		"flank_bonus": flank_bonus,

@@ -54,7 +54,16 @@ func _initialize() -> void:
 	_check("分裂人第二段 = 6×(1-0.5) - 4 = 0（实际 %.1f）" % action.second_damage, absf(action.second_damage) < 0.001)
 	_check("DEF 不参与伤害（第一段仍是 2）", absf(action.first_damage - 2.0) < 0.001)
 	_check("AP 消耗完（结束回合，剩 %d）" % attacker.get_ap(), attacker.get_ap() == 0)
-	_check("事件两段 DAMAGE（%d 条）" % events.size(), events.size() == 2)
+	var damage_event_count: int = 0
+	var block_event_count: int = 0
+	for e: BattleEvent in events:
+		if e.kind == BattleEvent.Kind.DAMAGE_DEALT:
+			damage_event_count += 1
+		elif e.kind == BattleEvent.Kind.ARMOR_BLOCKED:
+			block_event_count += 1
+	_check("事件两段 DAMAGE_DEALT（%d 条）+ 第二段被护甲完全吸收 BLOCK（%d 条）" % [
+		damage_event_count, block_event_count],
+		damage_event_count == 2 and block_event_count == 1)
 	_check("防守方实际掉血 = 第一段（%d → %d）" % [hp_before, defender.get_hp()],
 		defender.get_hp() == hp_before - int(action.first_hp_damage))
 

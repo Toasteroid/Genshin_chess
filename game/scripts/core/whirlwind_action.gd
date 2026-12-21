@@ -98,12 +98,15 @@ func step() -> InterruptContext:
 			var unit_cell: Vector2i = grid.get_cell_of(unit.unit_id)
 			if unit_cell.x < 0 or not cell_set.has(unit_cell):
 				continue
+			var strike_dim: float = unit.attributes.get_final(AttributeSet.STRIKE_DIM)
+			var armor_value: float = unit.attributes.get_final(AttributeSet.ARMOR)
 			var damage: float = CombatDamageClass.final_damage(
-				float(base_damage), dmg_mul, dmg_plus,
-				unit.attributes.get_final(AttributeSet.STRIKE_DIM),
-				unit.attributes.get_final(AttributeSet.ARMOR),
-				balance.damage_floor)
+				float(base_damage), dmg_mul, dmg_plus, strike_dim, armor_value, balance.damage_floor)
 			if damage <= 0.0:
+				if CombatDamageClass.fully_absorbed_by_armor(
+						float(base_damage), dmg_mul, dmg_plus, strike_dim, armor_value, balance.damage_floor):
+					events.append(BattleEvent.make(
+						BattleEvent.Kind.ARMOR_BLOCKED, caster.unit_id, unit.unit_id, 0.0, "whirlwind", [], skill_label))
 				continue
 			var outcome: UnitState.DamageOutcome = unit.apply_damage(damage)
 			hit_results.append({"kind": "unit", "unit_id": unit.unit_id, "damage": damage,

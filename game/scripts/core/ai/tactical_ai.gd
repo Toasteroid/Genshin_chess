@@ -64,14 +64,20 @@ static func decide(
 	var style: GDScript = AiStyleRegistry.resolve(style_id, actor, weapon)
 	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
 
-	# 3.5) 阶段策略（如幽灵）：失去不可被攻击状态时先逃跑拉开距离，再考虑开火/监视
+	# 3.5) 阶段策略（如幽灵）：失去不可被攻击状态时先逃跑拉开距离，再考虑开火/监视。
+	# 显形期间同时受 AI profile 的 flee_leash_distance 约束（幽灵=6）：逃跑/走位都不跑到我方
+	# 最近单位 6 格（切比雪夫，移动口径）之外；不在代码里写死单位 id，只读 profile。
+	var leash: int = 0
 	if style.flee_when_revealed() and not actor.is_untargetable():
-		var flee: AiDecision = _flee_decision(actor_cell, pathfinder, grid, targets, speed, style)
+		leash = maxi(weights.flee_leash_distance, 0) if weights != null else 0
+		var flee: AiDecision = _flee_decision(actor_cell, pathfinder, grid, targets, speed, style, leash)
 		if flee != null:
 			return flee
 
 	# 4) 站位规划：一次 BFS 出可达格，再统一打分
 	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
+	if leash > 0 and not slots.is_empty():
+		slots = _apply_leash_to_slots(slots, actor_cell, targets, grid, leash)
 	if slots.is_empty():
 		return _fallback(actor, weapon, "no_slots")
 	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(
@@ -108,18 +114,28 @@ static func decide(
 # ---------------------------------------------------------------- 分支
 
 ## 显形逃跑：可达格中选离最近敌方最远的格；必须比原地更远才移；按格数/行优先打破平局。
+## leash > 0：显形拉绳上限（切比雪夫距离，移动口径），逃跑落点不得越界；
+## 若当前已在拉绳外，只能选择不再远离的落点（先往我方靠）。
 static func _flee_decision(actor_cell: Vector2i, pathfinder: BattlePathfinder, grid: GridState,
-		targets: Array, speed: int, style: GDScript) -> AiDecision:
+		targets: Array, speed: int, style: GDScript, leash: int = 0) -> AiDecision:
 	if grid == null or targets.is_empty() or speed <= 0:
 		return null
 	var slots: Array = TacticalPosition.gather(null, actor_cell, pathfinder, grid, speed)
 	if slots.size() <= 1:
 		return null
+	var stay_leash: int = _nearest_enemy_chebyshev(actor_cell, targets, grid)
 	var best: TacticalPosition.Slot = null
 	var best_dist: int = -1
 	var stay_dist: int = -1
 	for raw: Variant in slots:
 		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		if leash > 0:
+			var slot_leash: int = _nearest_enemy_chebyshev(slot.cell, targets, grid)
+			if stay_leash <= leash:
+				if slot_leash > leash:
+					continue
+			elif slot_leash >= stay_leash:
+				continue
 		var dist: int = _nearest_enemy_euclid(slot.cell, targets, grid)
 		if slot.cell == actor_cell:
 			stay_dist = dist
@@ -152,6 +168,59 @@ static func _nearest_enemy_euclid(cell: Vector2i, targets: Array, grid: GridStat
 			continue
 		nearest = mini(nearest, BoardMetrics.euclidean_tiles(cell, target_cell))
 	return nearest
+
+
+## 最近我方单位的切比雪夫距离（移动口径：斜向也算 1 格）。
+static func _nearest_enemy_chebyshev(cell: Vector2i, targets: Array, grid: GridState) -> int:
+	var nearest: int = 1 << 30
+	for raw: Variant in targets:
+		var target: UnitState = raw as UnitState
+		if target == null or not target.is_active():
+			continue
+		var target_cell: Vector2i = grid.get_cell_of(target.unit_id)
+		if target_cell.x < 0:
+			continue
+		nearest = mini(nearest, BoardMetrics.chebyshev(cell, target_cell))
+	return nearest
+
+
+## 站位候选套上显形拉绳：当前在绳内 → 只保留绳内格；当前已在绳外 → 只保留更近或回到绳内的格；
+## 连更近都走不到（被墙/人堵死）时保留最近的一档（绝不选更远的格）。
+static func _apply_leash_to_slots(slots: Array, actor_cell: Vector2i, targets: Array,
+		grid: GridState, leash: int) -> Array:
+	if leash <= 0 or slots.is_empty():
+		return slots
+	var stay_leash: int = _nearest_enemy_chebyshev(actor_cell, targets, grid)
+	var out: Array = []
+	if stay_leash <= leash:
+		for raw: Variant in slots:
+			var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+			if _nearest_enemy_chebyshev(slot.cell, targets, grid) <= leash:
+				out.append(slot)
+		return out
+	for raw: Variant in slots:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		var d: int = _nearest_enemy_chebyshev(slot.cell, targets, grid)
+		if d <= leash or d < stay_leash:
+			out.append(slot)
+	if not out.is_empty():
+		return out
+	# 已在绳外且没有任何更近/回绳内的候选：原地不动（不横向绕圈、更不继续远离）。
+	for raw: Variant in slots:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		if slot.cell == actor_cell:
+			out.append(slot)
+	if not out.is_empty():
+		return out
+	var min_d: int = 1 << 30
+	for raw: Variant in slots:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		min_d = mini(min_d, _nearest_enemy_chebyshev(slot.cell, targets, grid))
+	for raw: Variant in slots:
+		var slot: TacticalPosition.Slot = raw as TacticalPosition.Slot
+		if _nearest_enemy_chebyshev(slot.cell, targets, grid) == min_d:
+			out.append(slot)
+	return out
 
 
 ## 走位决策。返回 null = 不走。

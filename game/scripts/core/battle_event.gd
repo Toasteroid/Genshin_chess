@@ -37,6 +37,7 @@ enum Kind {
 	REVEALED,
 	AREA_STRIKE,
 	SHIELD_DAMAGED,
+	ARMOR_BLOCKED,
 }
 
 
@@ -105,6 +106,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.REVEALED: return "REVEALED"
 		Kind.AREA_STRIKE: return "AREA_STRIKE"
 		Kind.SHIELD_DAMAGED: return "SHIELD_DAMAGED"
+		Kind.ARMOR_BLOCKED: return "BLOCK"
 		_: return "UNKNOWN"
 
 

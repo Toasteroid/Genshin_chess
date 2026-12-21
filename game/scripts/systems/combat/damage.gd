@@ -31,6 +31,18 @@ static func final_damage(
 	return maxf(after_armor, damage_floor)
 
 
+## 本次伤害是否被护甲**完全吸收**（BLOCK 飘字判定，唯一公式）：
+## 减伤后仍有正伤害（> damage_floor），但护甲把它压到下限（0）；减伤/免疫把伤害变 0 不算护甲格挡。
+static func fully_absorbed_by_armor(attack: float, dmg_mul: float, dmg_plus: float,
+		dim: float, armor: float, damage_floor: float) -> bool:
+	var after_dim: float = output(attack, dmg_mul, dmg_plus) * (1.0 - clampf(dim, 0.0, 1.0))
+	var armor_value: float = maxf(armor, 0.0)
+	if armor_value <= 0.0 or after_dim <= 0.0:
+		return false
+	var final_value: float = maxf(after_dim - armor_value, damage_floor)
+	return final_value <= 0.0 and after_dim > maxf(damage_floor, 0.0)
+
+
 ## 碎甲：本场战斗永久降低护甲，不可削到负数（A3）。
 static func apply_armor_pierce(armor: float, pierce_sum: float) -> float:
 	return maxf(0.0, armor - maxf(pierce_sum, 0.0))

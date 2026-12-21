@@ -40,6 +40,8 @@ class ShotResult extends RefCounted:
 	var shield_before: float = 0.0
 	var shield_after: float = 0.0
 	var shield_broken: bool = false
+	## 这一发命中但伤害被守方护甲完全吸收（BLOCK 飘字；不扣盾/HP）
+	var armor_blocked: bool = false
 
 
 class VolleyResult extends RefCounted:
@@ -77,6 +79,8 @@ class VolleyChain extends RefCounted:
 	var range_multiplier: float = 1.0
 	var armor_snapshot: float = 0.0
 	var damage_per_hit: float = 0.0
+	## 减伤后仍有正伤害但被护甲全部吸收（整次开火共用）
+	var armor_blocks_all: bool = false
 	var shots: int = 0
 	## 实际参与结算的「判定位置」（R-46/R-47）。探身时它们≠单位站的那格。
 	var attacker_cell: Vector2i = Vector2i(-1, -1)
@@ -238,6 +242,7 @@ static func _resolve_target(
 			shot.shield_damage = maxf(0.0, before_shield - outcome.shield_after)
 			shot.shield_broken = before_shield > 0.0 and outcome.shield_after <= 0.0
 			shot.hp_damage = outcome.hp_damage
+			shot.armor_blocked = chain.armor_blocks_all
 
 			result.total_shield_damage += shot.shield_damage
 			result.total_hp_damage += shot.hp_damage
@@ -499,6 +504,9 @@ static func _prepare(
 		chain.armor_snapshot,
 		balance.damage_floor
 	)
+	chain.armor_blocks_all = CombatDamage.fully_absorbed_by_armor(
+		weapon.grown_attack(), damage_multiplier, damage_flat,
+		defense_dim, chain.armor_snapshot, balance.damage_floor)
 
 	chain.legal = true
 	return chain

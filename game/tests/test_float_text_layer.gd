@@ -34,9 +34,9 @@ func _initialize() -> void:
 
 func _test_catalog() -> void:
 	var samples: Array[FloatTextComponent] = FloatTextComponents.samples()
-	_check("组件样本 10 个（实际 %d）" % samples.size(), samples.size() == 10)
-	_check("TEXT_IDS 也是 10 个（实际 %d）" % FloatTextComponents.TEXT_IDS.size(),
-		FloatTextComponents.TEXT_IDS.size() == 10)
+	_check("组件样本 11 个（实际 %d）" % samples.size(), samples.size() == 11)
+	_check("TEXT_IDS 也是 11 个（实际 %d）" % FloatTextComponents.TEXT_IDS.size(),
+		FloatTextComponents.TEXT_IDS.size() == 11)
 	var ids: Array[StringName] = []
 	var texts: Array[String] = []
 	for component: FloatTextComponent in samples:
@@ -47,11 +47,11 @@ func _test_catalog() -> void:
 	var unique_ids: Dictionary = {}
 	for id: StringName in ids:
 		unique_ids[id] = true
-	_check("10 个组件 id 互不重复（实际 %d）" % unique_ids.size(), unique_ids.size() == 10)
+	_check("11 个组件 id 互不重复（实际 %d）" % unique_ids.size(), unique_ids.size() == 11)
 	var unique_texts: Dictionary = {}
 	for text: String in texts:
 		unique_texts[text] = true
-	_check("10 个组件文案互不重复（实际 %d）" % unique_texts.size(), unique_texts.size() == 10)
+	_check("11 个组件文案互不重复（实际 %d）" % unique_texts.size(), unique_texts.size() == 11)
 	var listed: Dictionary = {}
 	for id: StringName in FloatTextComponents.TEXT_IDS:
 		listed[id] = true
@@ -78,6 +78,7 @@ func _test_event_texts() -> void:
 		[BattleEvent.Kind.ARMOR_PIERCED, 3.0, "", "破甲 -3"],
 		[BattleEvent.Kind.SHIELD_BROKEN, 0.0, "", "破盾"],
 		[BattleEvent.Kind.SHIELD_DAMAGED, 4.0, "shield_damage", "-4"],
+		[BattleEvent.Kind.ARMOR_BLOCKED, 0.0, "armor_block", "BLOCK"],
 		[BattleEvent.Kind.UNIT_DOWNED, 0.0, "", "倒地"],
 		[BattleEvent.Kind.UNIT_DIED, 0.0, "", "阵亡"],
 	]
@@ -96,6 +97,15 @@ func _test_event_texts() -> void:
 		shield_ok and _layer.last_text() == "-3" and shield_color.r > 0.65 and shield_color.g > 0.65
 		and shield_color.b > 0.70 and absf(shield_color.r - shield_color.g) < 0.08 and shield_color.b >= shield_color.r)
 	_check("护盾削减不是 MISS", _layer.last_text() != "MISS")
+	# 护甲完全吸收：银白色 BLOCK（走同一飘字层/组件目录，不是 MISS / 不是红字）
+	_layer.clear_texts()
+	var block_ok: bool = _layer.on_event(BattleEvent.Kind.ARMOR_BLOCKED, 0.0, Vector2(100, 100), "armor_block")
+	var block_color: Color = (_layer.entries()[0]["color"] as Color) if _layer.text_count() == 1 else Color.BLACK
+	_check("护甲格挡出银白色 BLOCK（实际「%s」，r=%.2f g=%.2f b=%.2f）" % [
+		_layer.last_text(), block_color.r, block_color.g, block_color.b],
+		block_ok and _layer.last_text() == "BLOCK" and block_color.r > 0.8 and block_color.g > 0.8
+		and block_color.b > 0.85 and block_color.b >= block_color.r and block_color.b >= block_color.g)
+	_layer.tick(2.0)
 	_layer.tick(2.0)
 	_layer.clear_texts()
 	_check("0 护盾削减不出字", not _layer.on_event(BattleEvent.Kind.SHIELD_DAMAGED, 0.0, Vector2.ZERO, "shield_damage"))

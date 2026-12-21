@@ -21,7 +21,7 @@ static func emit(
 		return
 	for shot: AttackResolver.ShotResult in result.shots:
 		emit_shot(events, attacker.unit_id, defender.unit_id, shot.hit,
-			float(shot.hp_damage), shot.shield_damage, shot.shield_broken)
+			float(shot.hp_damage), shot.shield_damage, shot.shield_broken, shot.armor_blocked)
 
 
 static func emit_shot(
@@ -31,7 +31,8 @@ static func emit_shot(
 	hit: bool,
 	hp_damage: float,
 	shield_damage: float = 0.0,
-	shield_broken: bool = false
+	shield_broken: bool = false,
+	armor_blocked: bool = false
 ) -> void:
 	if events == null:
 		return
@@ -45,3 +46,7 @@ static func emit_shot(
 	events.append(BattleEvent.make(
 		BattleEvent.Kind.SHOT_RESOLVED, attacker_id, defender_id,
 		hp_damage, "hit" if hit else "miss"))
+	# 命中但护甲完全吸收：独立 BLOCK 事件（逐发一条；飘字/日志都由事件层统一出口）。
+	if hit and armor_blocked:
+		events.append(BattleEvent.make(
+			BattleEvent.Kind.ARMOR_BLOCKED, attacker_id, defender_id, 0.0, "armor_block"))
