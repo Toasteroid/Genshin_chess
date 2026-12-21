@@ -65,9 +65,9 @@ let over = [];
 over = over.concat(render('tree_top', [
   { id: 'root', x: 340, y: 50, w: 300, h: 48, label: ['Game 仓库根', 'AGENTS DEVELOPMENT BUILD doc'], kind: 'pub' },
   { id: 'proj', x: 390, y: 140, w: 200, h: 42, label: ['game/  Godot 工程'], kind: 'pub' },
-  { id: 'scripts', x: 30,  y: 236, w: 196, h: 54, label: ['scripts/  238 gd', '五层逻辑'], kind: 'pub' },
-  { id: 'data',    x: 248, y: 236, w: 180, h: 54, label: ['data/  115 json', '纯内容数据'], kind: 'pub' },
-  { id: 'scenes',  x: 450, y: 236, w: 160, h: 54, label: ['scenes/  19 tscn', '装配器'], kind: 'pub' },
+  { id: 'scripts', x: 30,  y: 236, w: 196, h: 54, label: ['scripts/  264 gd', '五层逻辑'], kind: 'pub' },
+  { id: 'data',    x: 248, y: 236, w: 180, h: 54, label: ['data/  151 json', '纯内容数据'], kind: 'pub' },
+  { id: 'scenes',  x: 450, y: 236, w: 160, h: 54, label: ['scenes/  22 tscn', '装配器'], kind: 'pub' },
   { id: 'assets',  x: 620, y: 236, w: 168, h: 54, label: ['assets/ textures/', '美术与音频'], kind: 'pub' },
   { id: 'tools',   x: 800, y: 236, w: 168, h: 54, label: ['tools/', '跑测与生成器'], kind: 'guard' },
 ], [
@@ -77,9 +77,9 @@ over = over.concat(render('tree_top', [
 
 over = over.concat(render('tree_scripts', [
   { id: 's', x: 420, y: 50, w: 140, h: 40, label: ['scripts'], kind: 'pub' },
-  { id: 'ui', x: 40,  y: 146, w: 176, h: 58, label: ['ui/  95', '表现层 battle 76'], kind: 'pub' },
-  { id: 'sys', x: 240, y: 146, w: 176, h: 58, label: ['systems/  55', '服务 combat 22'], kind: 'pub' },
-  { id: 'core', x: 440, y: 146, w: 176, h: 58, label: ['core/  79', '规则 ai 19'], kind: 'pub' },
+  { id: 'ui', x: 40,  y: 146, w: 176, h: 58, label: ['ui/  98', '表现层 battle 79'], kind: 'pub' },
+  { id: 'sys', x: 240, y: 146, w: 176, h: 58, label: ['systems/  57', '服务 combat 23'], kind: 'pub' },
+  { id: 'core', x: 440, y: 146, w: 176, h: 58, label: ['core/  100', '规则 ai 23'], kind: 'pub' },
   { id: 'sh', x: 640, y: 146, w: 150, h: 58, label: ['shared/  7', '零出边'], kind: 'pub' },
   { id: 'tst', x: 812, y: 146, w: 136, h: 58, label: ['testing/  2', '点击驱动'], kind: 'plain' },
   { id: 'uib', x: 40, y: 266, w: 176, h: 44, label: ['battle_scene 装配器'], kind: 'plain' },

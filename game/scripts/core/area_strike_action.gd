@@ -73,10 +73,21 @@ func step() -> InterruptContext:
 			balance.damage_floor)
 		if damage <= 0.0:
 			continue
+		var shield_before: float = unit.get_shield()
 		var outcome: UnitState.DamageOutcome = unit.apply_damage(damage)
-		hit_results.append({"unit_id": unit.unit_id, "damage": damage, "hp_damage": outcome.hp_damage})
-		events.append(BattleEvent.make(
-			BattleEvent.Kind.DAMAGE_DEALT, source.unit_id, unit.unit_id, damage, strike_label))
+		var shield_damage: float = maxf(0.0, shield_before - outcome.shield_after)
+		hit_results.append({"unit_id": unit.unit_id, "damage": damage,
+			"hp_damage": outcome.hp_damage, "shield_damage": shield_damage})
+		# 护盾反馈与普通开火同口径：先盾伤（银灰 -X）/破盾，再按实际 HP 伤害发 DAMAGE_DEALT。
+		if shield_damage > 0.0:
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.SHIELD_DAMAGED, source.unit_id, unit.unit_id, shield_damage, strike_label))
+			if shield_before > 0.0 and outcome.shield_after <= 0.0:
+				events.append(BattleEvent.make(
+					BattleEvent.Kind.SHIELD_BROKEN, source.unit_id, unit.unit_id, 0.0, strike_label))
+		if outcome.hp_damage > 0:
+			events.append(BattleEvent.make(
+				BattleEvent.Kind.DAMAGE_DEALT, source.unit_id, unit.unit_id, float(outcome.hp_damage), strike_label))
 	complete()
 	return InterruptContext.make(InterruptContext.Point.ACTION_END, source.unit_id)
 

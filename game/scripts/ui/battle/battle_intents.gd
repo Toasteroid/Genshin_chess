@@ -864,6 +864,7 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 		host.end_fire_presentation()
 		return
 	var hp_before: int = enemy.get_hp()
+	var shield_before: float = enemy.get_shield()
 	player_source.push_action(attack)
 	host._clear_selection()
 	var used_slot: String = "secondary" if weapon == scenario.side_weapon_of(actor.unit_id) else "main"
@@ -875,6 +876,8 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	host.end_fire_presentation()
 	# 必须把结果说给玩家听：否则「打空了」和「指令没执行」看起来一模一样
 	var dealt: int = hp_before - enemy.get_hp()
+	var shield_dealt: float = maxf(0.0, shield_before - enemy.get_shield())
+	var any_hit: bool = _attack_any_hit(attack)
 	hud.refresh_top_bar(session.current_unit(), used_slot)
 	hud.refresh_info_panel()
 	if dealt > 0:
@@ -882,12 +885,33 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
 		print("[Innertest] 开火命中 u%d：%d 伤害，剩 %d/%d" % [
 			enemy.unit_id, dealt, enemy.get_hp(), enemy.get_max_hp()])
+	elif shield_dealt > 0.0:
+		hud.set_hud("命中 u%d 的护盾：削减 %.0f 护盾（护盾 %.0f/%.0f）" % [
+			enemy.unit_id, shield_dealt, enemy.get_shield(), enemy.shield_display_max()])
+		print("[Innertest] 开火命中护盾 u%d：削盾 %.0f，HP 未降（%d/%d）" % [
+			enemy.unit_id, shield_dealt, enemy.get_hp(), enemy.get_max_hp()])
+	elif any_hit:
+		hud.set_hud("命中 u%d：未造成伤害（护甲/减伤吸收）" % enemy.unit_id)
+		print("[Innertest] 命中未破防：u%d 未受伤" % enemy.unit_id)
 	else:
-		if hud.float_text != null:
-			hud.float_text.on_miss(host._world_pos_of(enemy.unit_id))
+		# MISS 视觉只由逐发 SHOT_RESOLVED(text=miss) 事件产生（VolleyEvents.emit_shot）；
+		# 这里不能再调 on_miss 兜底，否则一次 MISS 会显示两次（用户 2026-12-21 报障）。
 		hud.set_hud("打空：%s 未造成伤害（%s）" % [weapon.definition.display_name,
 			"连击机会已用掉" if is_combo else "AP 已用光"])
 		print("[Innertest] 打空：u%d 未受伤" % enemy.unit_id)
+
+
+## 本次开火结果是否至少命中一发（真实结果由 AttackResolver 给出，UI 不重算）。
+func _attack_any_hit(action: BattleAction) -> bool:
+	if action == null:
+		return false
+	if action is AttackAction:
+		var res: AttackResolver.VolleyResult = (action as AttackAction).result
+		return res != null and res.any_hit
+	if action is ComboShotAction:
+		var inner: AttackAction = (action as ComboShotAction).inner
+		return inner != null and inner.result != null and inner.result.any_hit
+	return false
 
 
 func try_move(cell: Vector2i) -> void:

@@ -137,7 +137,8 @@ func _sync_control_auras() -> void:
 
 
 ## 显形规则（reveal_enemy_within Hediff）：敌方进入半径 → 移除 Hediff + 广播 REVEALED。
-## 唯一触发点：advance() 每轮循环开头（移动/传送/生成都会走到）；表现层据此刷新虚化视图。
+## 唯一触发点：advance() 每轮循环开头 + 每次 director 行动结算后（移动/传送/生成/显形都会即时走到）；
+## 表现层据此刷新虚化视图。
 func _refresh_reveals() -> void:
 	var revealed: Array = RevealRuleClass.apply_reveals(grid, units)
 	for info: Dictionary in revealed:
@@ -205,6 +206,9 @@ func advance() -> int:
 
 		if not director.is_idle():
 			var state: int = director.run_until_blocked()
+			# 行动结算后立刻重算显形：我方只花 1 AP 移动（回合未结束、停在 WAITING_INPUT）
+			# 也必须马上现形；只在循环开头刷新会把显形拖到结束回合/下一次推进（用户 2026-12-21 报障）。
+			_refresh_reveals()
 			if state == BattleDirector.RunState.WAITING_INPUT:
 				# 本步开火事件可能刚产生（尚未被表现层 drain）：先入账反击，
 				# 再停在等待输入 —— 否则玩家回合里被攻击触发的【以牙还牙】
@@ -360,6 +364,43 @@ func is_over() -> bool:
 
 func over_text() -> String:
 	return _over_text
+
+
+## 通用事务快照（悔棋/回滚用）：只捕获本会话自己持有的可变运行态（所有者入口）。
+## 搭配网格/单位/武器/目标等各自所有者的快照一起用于 BattleTransaction。
+func capture_runtime_snapshot() -> Dictionary:
+	return {
+		"corpses": corpses.to_snapshot() if corpses != null else {},
+		"corpse_ids": _corpse_ids.keys().duplicate(),
+		"rng": rng.to_dict() if rng != null else {},
+		"over": _over,
+		"over_text": _over_text,
+		"pending_spawns": pending_spawns,
+		"turn": to_turn_snapshot(),
+	}
+
+
+func restore_runtime_snapshot(data: Dictionary) -> void:
+	if data.is_empty():
+		return
+	if corpses != null and data.has("corpses"):
+		corpses.restore_snapshot(data.get("corpses", {}) as Dictionary)
+	if data.has("corpse_ids"):
+		_corpse_ids.clear()
+		for raw_id: Variant in (data.get("corpse_ids", []) as Array):
+			_corpse_ids[int(raw_id)] = true
+	var rng_data: Dictionary = data.get("rng", {}) as Dictionary
+	if rng != null and not rng_data.is_empty():
+		rng.load_from_dict(rng_data)
+	if data.has("over"):
+		_over = bool(data["over"])
+	if data.has("over_text"):
+		_over_text = str(data["over_text"])
+	if data.has("pending_spawns"):
+		pending_spawns = maxi(0, int(data["pending_spawns"]))
+	var turn_data: Dictionary = data.get("turn", {}) as Dictionary
+	if not turn_data.is_empty():
+		restore_turn_snapshot(turn_data)
 
 
 ## 回合状态快照（存档用）：action axis / 大回合数等

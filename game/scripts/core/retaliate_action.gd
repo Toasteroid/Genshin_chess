@@ -31,6 +31,10 @@ func step() -> InterruptContext:
 		var unit: UnitState = raw as UnitState
 		if unit == null or unit.is_gone():
 			continue
+		# 投弹者自身不在"敌人及敌人周围 8 格"的目标集合里（否则近战敌人攻击时
+			# 帕拉萨提会被自己的以牙还牙 1 点真实伤害打中，绕过护盾掉血）。
+		if unit.unit_id == defender.unit_id:
+			continue
 		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
 		if cell.x < 0 or BoardMetrics.chebyshev(cell, attacker_cell) > 1:
 			continue

@@ -96,7 +96,8 @@ func _step_one_hediff() -> InterruptContext:
 	if unit.hediff_count() == count_before:
 		_hediff_cursor += 1
 	if damage > 0:
-		_emit(BattleEvent.Kind.HEDIFF_DAMAGE, unit.unit_id, -1, float(damage), "hediff")
+		# 事件 text 写具体 Hediff id（如 burning）：战斗日志/剧本 wait 才能区分"为什么掉血"。
+		_emit(BattleEvent.Kind.HEDIFF_DAMAGE, unit.unit_id, -1, float(damage), String(hediff_id))
 	if unit.is_dead():
 		result.died = true
 		_on_died()

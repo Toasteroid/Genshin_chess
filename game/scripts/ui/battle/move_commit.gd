@@ -55,7 +55,8 @@ static func build_undo(
 	to_cell: Vector2i,
 	ap_before: int,
 	grid: GridState,
-	pathfinder: BattlePathfinder
+	pathfinder: BattlePathfinder,
+	restore_state: Callable = Callable()
 ) -> UndoMoveAction:
 	if unit == null or grid == null:
 		return null
@@ -67,4 +68,4 @@ static func build_undo(
 			pathfinder.sync_cells([current_cell, target_cell])
 	var restore_ap: Callable = func(_unit_id: int, value: int) -> void:
 		unit.set_ap(value)
-	return UndoMoveAction.new(unit.unit_id, from_cell, to_cell, ap_before, on_restore, restore_ap)
+	return UndoMoveAction.new(unit.unit_id, from_cell, to_cell, ap_before, on_restore, restore_ap, restore_state)

@@ -1439,6 +1439,35 @@ func _refresh_view(unit_id: int) -> void:
 		hud.boss_bars.refresh()
 
 
+## 通用事务回滚后的表现层全面同步（悔棋等）：不维护触发源清单，只按回滚后的状态刷新视图/HUD。
+func _refresh_after_transaction_restore(removed_unit_ids: Array = []) -> void:
+	if unit_views != null:
+		for raw_id: Variant in removed_unit_ids:
+			unit_views.despawn(int(raw_id))
+		if scenario != null:
+			unit_views.sync_gone(scenario)
+			unit_views.sync_carry(scenario)
+	await _sync_unit_positions()
+	if unit_views != null and scenario != null:
+		for unit: UnitState in scenario.units:
+			if unit != null:
+				unit_views.refresh(unit.unit_id)
+		unit_views.sync_dead_views(scenario)
+	if corpse_view != null and session != null:
+		corpse_view.sync_from(session.corpses)
+	var current: UnitState = session.current_unit() if session != null else null
+	if hud != null:
+		if current != null:
+			hud.refresh_top_bar(current)
+		hud.refresh_info_panel()
+		if hud.boss_bars != null:
+			hud.boss_bars.refresh()
+	_refresh_turn_order_bar()
+	_refresh_undo_button()
+	_refresh_wave_hud()
+	_sync_view()
+
+
 ## 可走范围 / 棋盘反馈：实现在 battle_board_presenter.gd（TECH-01），这里是转发。
 func _recompute_move_range(unit: UnitState) -> void: move_range = board.recompute_move_range(unit)
 

@@ -239,7 +239,8 @@ func _test_wiring_and_retired() -> void:
 	_check("shot_presentation 发 OVERWATCH 给飘字层", shot.contains("float_text.on_overwatch("))
 	_check("shot_presentation 的未命中走飘字层", shot.contains("float_text.on_miss("))
 	var intents: String = _read(DIR + "battle_intents.gd")
-	_check("battle_intents 的未命中走飘字层", intents.contains("float_text.on_miss("))
+	_check("battle_intents 不再兜底 on_miss（MISS 只由逐发 SHOT_RESOLVED 产生，防止双 MISS）",
+		not intents.contains("float_text.on_miss("))
 	var hud: String = _read(DIR + "battle_hud.gd")
 	_check("BattleHud 装配飘字层", hud.contains("FloatTextLayer.new()"))
 	var scene: String = _read(DIR + "battle_scene.gd")

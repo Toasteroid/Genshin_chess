@@ -64,6 +64,16 @@ func spend(count: int) -> int:
 	return spent
 
 
+## 通用事务快照/回滚（悔棋等底层回滚用）：只保存实例可变状态，不替换 definition。
+func capture_state() -> Dictionary:
+	return {"ammo": ammo, "growth_bonus": growth_bonus}
+
+
+func restore_state(data: Dictionary) -> void:
+	ammo = maxi(0, int(data.get("ammo", ammo)))
+	growth_bonus = float(data.get("growth_bonus", growth_bonus))
+
+
 ## 换弹：把弹匣补满（备弹默认无限，P1-4）。
 func reload() -> bool:
 	if definition == null or has_infinite_ammo():

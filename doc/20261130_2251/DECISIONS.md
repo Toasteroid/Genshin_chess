@@ -3671,3 +3671,38 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 最终门禁：`check_volumes.ps1 -Scope shared` PASS（261s）：全量 **238 套件 / 9,576 断言 / 0 失败 / WALL 107.6s**；doc_integrity 25/25。
 
 **未验证项**：真窗口手测 + 实际带截图的人工观感确认（headless 真实场景/真实节点断言了分段文字、颜色、居中、实际 HpBarView 尺寸、CanvasLayer 锚点/屏幕居中与死亡消失；未用 MCP 截图做像素级对比）；当前数据尚无真实 Inscribed/BOSS 单位，测试用真实 UnitState/UnitView/BattleScenario 注入探针单位验证同一路径；多 BOSS 叠放只实现未单独加断言。
+
+---
+
+## 一二九、2026-12-21 四问修复：双 MISS / 帕拉萨提扣血与日志漏记 / 幽灵显形时机 / 悔棋通用回滚
+
+**用户口径**：① MISS 稳定跳两次；② 帕拉萨提受伤不扣盾直接扣血（实际 -2 HP，可能灼烧；重要事件没有 log 属于严重漏记）；③ 只花 1 AP 进入幽灵 8 格不现形、结束回合才现形；④ 悔棋后移动造成的影响不返还；**悔棋修复必须底层通用，不能按"移动能触发什么"列清单**。
+
+**根因（真实定位）**：
+- **① 双 MISS**：`battle_intents.try_attack` 在 `await _advance_until_player_turn()` 后用 `dealt = hp_before - enemy.get_hp()` 判断，`dealt <= 0` 就调用 `hud.float_text.on_miss` 补一枚；但普通开火的每一发已经由 `VolleyEvents.emit_shot` 发 `SHOT_RESOLVED(text=miss)` → `FloatTextComponents` 出一枚 MISS。单发未命中 = 逐发 1 + 兜底 1 = 2 枚；同一分支还把"命中护盾但 HP 差 0"误判为打空并多补一枚 MISS。
+- **② 帕拉萨提扣血**：核心护盾吸收本身正常——单独探针确认射击 `AttackAction`、喀秋莎 `RocketBurstAction`、区域 `AreaStrikeAction` 均先扣盾后扣血（`UnitState.apply_damage` → `CombatDamage.apply_to_shield_and_hp`）；`AreaStrikeAction` 旧代码只发整段红字 `DAMAGE_DEALT`（amount=整段伤害）且不发盾伤事件，命中护盾时红字看着像直接掉 HP。真实 HP 损失定位到两处：
+  - **燃烧 Hediff tick 固定 2 HP**（`data/hediffs/burning.json`：`tick_damage:2`、描述"每回合固定失去 2 HP（无视护甲/减伤）"；按此前"损失生命 = 真实伤害"的口径走 `apply_direct_hp_loss` 绕盾/甲），与用户看到的 -2 HP 正好吻合；
+  - **以牙还牙自伤真 bug**：`RetaliateAction` 遍历以攻击者格为中心的 8 格所有单位，**没有排除投弹者帕拉萨提自己**；自动战斗探针实测相邻敌人攻击两次时，玩家侧分别出现 `DAMAGE:u4:->u4:1.0:retaliate` 两条 → 帕拉萨提 HP 7→5、盾完全没动。
+  - **日志漏记**：除 `AttackAction` 的 `[开火]` 外，燃烧 tick/以牙还牙/区域轰炸/Rocket 的伤害与盾伤/治疗/倒地/阵亡/显形等全部没有控制台输出；`TurnStartAction` 的 `HEDIFF_DAMAGE` 事件 text 只写笼统 `hediff`，无法定位是 burning。
+- **③ 幽灵显形时机**：`RevealRule` 的唯一调用点 `BattleSession._refresh_reveals()` 只在 `advance()` 的 while 循环开头执行。行动结算 `director.run_until_blocked()` 返回 `WAITING_INPUT` 后直接 return；只花 1 AP 移动（AP 未耗尽）不会进入下一轮循环 → 显形检查被推迟到结束回合/耗尽 AP 后的下一次 `advance()`。
+- **④ 悔棋影响不返还**：`BattleUndoController.record` 只存 `unit_id/from_cell/to_cell/ap_before`，`UndoMoveAction` 只调 `on_restore`（放回格）+ `restore_ap`；移动期间发生的显形、Hediff、伤害、弹药消耗、反应状态等没有可以回滚的完整状态快照（结构上缺事务能力，不是漏了某一项）。
+
+**实现**：
+- **① 单一 MISS 来源**：`try_attack` 删除 `on_miss` 兜底；新增 `_attack_any_hit(action)` 读取真实 `AttackAction.result` / `ComboShotAction.inner.result`（不重算公式），按 `dealt>0` / `shield_dealt>0` / `any_hit` / 真未命中 四路分别写 HUD 与 `[Innertest]` 日志；MISS 视觉只由逐发 `SHOT_RESOLVED` 产生。
+- **② 护盾/日志**：`RetaliateAction` 目标集合排除 `defender.unit_id` 自己（投弹者），其余攻击者及周围单位（不分敌我）照旧；`AreaStrikeAction` 命中结算改为：先 `SHIELD_DAMAGED`（盾伤>0，盾归零再 `SHIELD_BROKEN`），`DAMAGE_DEALT` 只发实际 `outcome.hp_damage`（>0 才发），`hit_results` 增加 `shield_damage`/`hp_damage`；`TurnStartAction` 的 `HEDIFF_DAMAGE.text` 写具体 Hediff id（burning/...）；`BattlePresenter._log_battle_event(event)` 在 `play_events` 入口对所有重要事件统一 `print("[战报] " + describe + " tag=...")`（跳过 ROUND/TURN/MOVED/OVERWATCH_SET/LINE_TRIGGER 噪音），事件只读不改状态。燃烧仍走"失去生命"真实伤害口径（2 HP 绕盾），不改数据/口径；现在日志会明确写 `HEDIFF_DMG:u4:2.0:burning`。
+- **③ 即时显形**：`BattleSession.advance()` 在 `director.run_until_blocked()` 返回后、`WAITING_INPUT` 返回前再调用一次唯一触发点 `_refresh_reveals()`；`REVEALED` 事件仍由正常事件队列 drain 给 presenter，视图刷新沿用既有链路；顶循环的刷新保留。
+- **④ 通用事务回滚**：新增 `game/scripts/core/battle_transaction.gd`（无 class_name，core 层）：
+  - `capture(scenario, session, wave_director=null, wave_spawner=null)` 按各状态**所有者入口**聚合完整可变状态：`GridState.duplicate_state()`（占用/地形/门/家具）、每个 `UnitState.to_dict()`、`WeaponState.capture_state()`（弹药/成长）、`TargetState.to_snapshot()`、`BattleSession.capture_runtime_snapshot()`（尸体场/`_corpse_ids`/RNG/结束标志/待刷敌数/回合轴）、可选 `WaveDirector/WaveSpawner.to_snapshot()`。
+  - `restore(snapshot, scenario, session, pathfinder=null, wave_director=null, wave_spawner=null)` 先移除快照之后新增的单位并记录 `removed_unit_ids`，再经所有者入口整体写回（`GridState.load_from_dict` / `UnitState.load_from_dict` / `WeaponState.restore_state` / `TargetState.restore_snapshot` / `BattleSession.restore_runtime_snapshot` / wave restore），最后 `pathfinder.rebuild()`；返回 `{errors, removed_unit_ids}`。
+  - 新增所有者入口：`WeaponState.capture_state/restore_state`；`CorpseField.to_snapshot/restore_snapshot`；`BattleSession.capture_runtime_snapshot/restore_runtime_snapshot`（含 RNG 状态，撤销不会重掷 RNG）。
+  - `BattleUndoController.record_move` 在移动前 `BattleTransaction.capture`；`UndoMoveAction` 增加可选 `restore_state` 回调（`MoveCommit.build_undo(..., restore_state)` 透传），在位置/AP 旧回调之后调用 `BattleTransaction.restore`；`BattleScene._refresh_after_transaction_restore(removed_unit_ids)` 按回滚后的状态统一刷新单位视图/位置/尸体/寻路格/HUD/波次/棋盘，**不列移动触发源**。
+
+**影响面**：写/读与用户路径：`BattleIntents.try_attack`（玩家点敌人开火 → 飘字/HUD）；`RetaliateAction`（所有攻击命中帕拉萨提 → 会话 `_queue_retaliations` → 反击目标）；`AreaStrikeAction`（喀秋莎落弹 → 护盾/HP 飘字）；`TurnStartAction/BattlePresenter`（每回合开始 Hediff tick → 控制台战报/飘字）；`BattleSession.advance`（玩家移动/结束回合 → 显形与 REVEALED → 幽灵虚化视图/可选中）；`BattleUndoController/MoveCommit/UndoMoveAction/BattleTransaction/BattleScene`（玩家点悔棋 → 整份状态回滚 → 视图/HUD/寻路刷新）；`WeaponState/CorpseField/BattleSession` 仅新增所有者快照入口，不改变既有写入口。
+
+**测试**：新增 `test_combat_regressions_1221` **25 项**：WeaponState 快照往返；以牙还牙不自伤且仍打攻击者；燃烧 tick 2 真实伤害+事件 text=burning+统一日志源码守卫；区域轰炸盾伤 9/HP 0 且发 SHIELD_DAMAGED 不发红字 DAMAGE_DEALT+hit_results；真实 3v3 场景射击 MISS 逐发只跳 `shots_expected` 次（旧代码 +1）、护盾命中不跳 MISS 且 HUD 不写打空；真实 3v3 注入幽灵，1 AP 移动进入 8 格立刻显形（veil=false/可被攻击/视图 alpha 1）、悔棋后回到原格 AP2、幽灵 veil/半透明/寻路格返还，且移动后人为追加的 HP/弹药副作用也整体返还。更新 `test_float_text_layer` 110（原"battle_intents 的未命中走飘字层"改为断言**不再**兜底 `on_miss`）。受影响套件实测通过：`test_ui_battle_undo` 33 / `test_ui_battle_scene_flow` 117 / `test_ui_shield_boss_bar` 22 / `test_vol3_training_mechanics` 30 / `test_vol3_effects` 81 / `test_vol3_script` 66 / `test_t8_enemies` 111 / `test_battle_result` 28 / `test_target_shot` 17 / `test_remaining_skills` 28 / `test_imbalance_aura` 19 / `test_combo_shot` 45 / `test_area_strike` 29 / `test_ghost_veil` 26。
+
+**基线**：`volume_fingerprints` 4/4 不变；`volume_digest` 仅 vol3 3 个战斗种子重签（steps/rounds/over 与 vol3 剧本控制流不变；flow_count 各 +2，来自区域轰炸新增盾伤事件、以牙还牙不再自伤等事件序列变化；vol1/vol2 battle+script、vol3 script 均不变）；`battle_flow_10` 71/71 不变；存档 20/20、bigmap 11/11 不变。
+
+**最终门禁**：`check_volumes.ps1 -Scope shared` **PASS（245s）**：全量 **239 套件 / 9,601 断言 / 0 失败 / WALL 108.3s**；ARCH_GUARD/COMMIT_GUARD PASS，SMOKE_EXIT=0；doc_integrity 单独复跑通过。
+
+**未验证项**：真窗口手测/截图（全部走 headless 真实 3v3 场景/真实动作/真实点击路径：`try_attack`、`try_move`、`undo.try_undo`，未用 MCP 截图确认观感）；燃烧 tick 2 点仍按"失去生命"口径绕过护盾（若用户希望改为先扣盾，需要单独确认口径后再改数据/逻辑）；波次刷新中途新增单位的悔棋路径只做事务层移除+报告 ids 的单元级设计，未有真实点击边界测试；悔棋只回滚战斗状态（含 RNG/尸体/寻路/弹药/动画位置同步），已播放的演出/战报历史不重放、剧本事件账本不回收。

@@ -1,6 +1,10 @@
 class_name BattleUndoController
 extends RefCounted
-## 表现层：悔棋（UI-24 / R-49）—— 只保留**最近一步**，同时还原位置与 AP。
+## 表现层：悔棋（UI-24 / R-49）—— 只保留**最近一步**，并以底层通用事务快照回滚整份战斗状态
+## （位置/AP 以及这一步触发的所有状态变化：显形、Hediff、伤害、弹药、反应消耗等），
+## 不在本类里维护"移动会触发什么"的清单。
+
+const BattleTransactionClass = preload("res://scripts/core/battle_transaction.gd")
 ##
 ## 为什么单独一个模块（TECH-01）：规则很硬（走完还有 AP 才能悔、只能悔一步、必须走 MoveCommit
 ## 才能同步寻路缓存），而且它是「玩家意图的上下文」，不属于棋盘状态（棋盘所有者仍是 GridState）。
@@ -14,8 +18,10 @@ var grid: GridState = null
 var pathfinder: BattlePathfinder = null
 var player_source: PlayerActionSource = null
 var hud: BattleHud = null
-## 悔棋记录：只保留最近一步（位置 + AP），键：unit_id / from_cell / to_cell / ap_before
+## 悔棋记录：只保留最近一步（位置 + AP + 通用状态事务快照）
 var record: Dictionary = {}
+## 最近一次事务回滚报告（removed_unit_ids 等；表现层刷新用）
+var _last_restore_report: Dictionary = {}
 
 
 func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
@@ -32,11 +38,17 @@ func setup(p_host: Node2D, p_session: BattleSession, p_scenario: BattleScenario,
 
 ## 记一步移动（AP 取移动前的值）。
 func record_move(unit_id: int, from_cell: Vector2i, to_cell: Vector2i, ap_before: int) -> void:
+	# 捕获**移动前**的完整战斗状态快照（通用事务回滚；不按触发源列清单）。
+	var wave_director: Variant = host.get("wave_director") if host != null else null
+	var wave_spawner: Variant = host.get("wave_spawner") if host != null else null
+	var snapshot: Dictionary = BattleTransactionClass.capture(
+		scenario, session, wave_director, wave_spawner)
 	record = {
 		"unit_id": unit_id,
 		"from_cell": from_cell,
 		"to_cell": to_cell,
 		"ap_before": ap_before,
+		"snapshot": snapshot,
 	}
 
 
@@ -91,16 +103,29 @@ func try_undo() -> void:
 	var to_cell: Vector2i = record["to_cell"]
 	var ap_before: int = int(record["ap_before"])
 	var unit: UnitState = scenario.unit_by_id(unit_id)
+	var snapshot_data: Dictionary = record.get("snapshot", {}) as Dictionary
+	# 通用事务回滚：任何由这一步移动引起的状态变化都随快照返还（含显形/Hediff/伤害/弹药/反应消耗等）。
+	var restore_state: Callable = func() -> void:
+		var wave_director: Variant = host.get("wave_director") if host != null else null
+		var wave_spawner: Variant = host.get("wave_spawner") if host != null else null
+		_last_restore_report = BattleTransactionClass.restore(
+			snapshot_data, scenario, session, pathfinder, wave_director, wave_spawner)
+		if not (_last_restore_report.get("errors", []) as Array).is_empty():
+			push_warning("BattleUndo: 事务回滚有错误：%s" % str(_last_restore_report.get("errors", [])))
 	# 走 MoveCommit：落格与寻路拓扑同步只有那一个入口（否则悔棋后那格不可再走）
 	var action: UndoMoveAction = MoveCommit.build_undo(
-		unit, from_cell, to_cell, ap_before, grid, pathfinder)
+		unit, from_cell, to_cell, ap_before, grid, pathfinder, restore_state)
 	if action == null:
 		hud.set_hud("悔棋失败：单位不在了")
 		hud.refresh_undo_button(can_undo(), undo_blocked_reason())
 		return
 	record = {}
+	_last_restore_report = {}
 	player_source.push_action(action)
 	host._clear_selection()
 	hud.set_hud("悔棋：u%d 退回 %s（AP 还原为 %d）" % [unit_id, str(from_cell), ap_before])
 	print("[Innertest] 悔棋：u%d 退回 %s，AP=%d" % [unit_id, str(from_cell), ap_before])
 	await host._advance_until_player_turn()
+	var removed_ids: Array = _last_restore_report.get("removed_unit_ids", []) as Array
+	if host != null and host.has_method("_refresh_after_transaction_restore"):
+		await host._refresh_after_transaction_restore(removed_ids)

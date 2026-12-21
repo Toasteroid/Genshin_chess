@@ -42,3 +42,15 @@ func cells() -> Array:
 
 func clear() -> void:
 	_corpses.clear()
+
+
+## 通用事务快照/回滚（悔棋等底层回滚用）。
+func to_snapshot() -> Dictionary:
+	return _corpses.duplicate(true)
+
+
+func restore_snapshot(data: Dictionary) -> void:
+	_corpses.clear()
+	for raw_cell: Variant in data.keys():
+		if raw_cell is Vector2i and data[raw_cell] is Dictionary:
+			_corpses[raw_cell] = (data[raw_cell] as Dictionary).duplicate(true)

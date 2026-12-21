@@ -190,24 +190,24 @@
       "fairy_village_trainground": {
         "games": [
           {
-            "digest": "7840c1930f059d61603a3b4793f465a09e22f9e4cbca3d9aaa5e7f61225c3998",
-            "flow_count": 966,
+            "digest": "d2e2ab8a35ab2431f083d28f958a0840bd940389f1f18d95a2bd248dd6d0d997",
+            "flow_count": 968,
             "over": true,
             "rounds": 11,
             "seed": 20261206,
             "steps": 341
           },
           {
-            "digest": "c578cdd9af9c50989a4740e6381aad5b91619642a8bce0a1efc9a6d58834c402",
-            "flow_count": 792,
+            "digest": "6ac76a3c11a229a730228ada232af9c86dc30b2804b74bb6c773c9446c3d87c8",
+            "flow_count": 794,
             "over": true,
             "rounds": 8,
             "seed": 20261337,
             "steps": 294
           },
           {
-            "digest": "a3f1de3c20346d7cdb77ac33f0511e9da0f34a64f7cd73a7c20a1a9a7449314f",
-            "flow_count": 728,
+            "digest": "83e8feecfdd1e8a57b39aaeed057be28f03ca59d1f6a037fd165edf8dc7e2d8a",
+            "flow_count": 730,
             "over": true,
             "rounds": 7,
             "seed": 20261468,

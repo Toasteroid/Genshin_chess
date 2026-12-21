@@ -210,8 +210,23 @@ func _skill_display_name(unit_id: int, skill_id: String) -> String:
 
 # ---------------------------------------------------------------- 事件播放
 
+## 重要战斗事件的统一控制台日志（用户 2026-12-21：灼烧/反击/爆炸等伤害没有 log 是严重漏记）。
+## 所有来源（攻击/技能/区域/反击/Hediff）都经同一事件队列 → 这里统一记录，不在各动作里零散补 print。
+func _log_battle_event(event: BattleEvent) -> void:
+	if event == null:
+		return
+	match event.kind:
+		BattleEvent.Kind.ROUND_START, BattleEvent.Kind.ROUND_END, \
+		BattleEvent.Kind.TURN_START, BattleEvent.Kind.TURN_END, \
+		BattleEvent.Kind.MOVED, BattleEvent.Kind.OVERWATCH_SET, BattleEvent.Kind.LINE_TRIGGER:
+			return
+	var tag_text: String = " tag=%s" % event.tag if not event.tag.is_empty() else ""
+	print("[战报] %s%s" % [event.describe(), tag_text])
+
+
 func play_events() -> void:
 	for event: BattleEvent in session.drain_events():
+		_log_battle_event(event)
 		# 数据驱动特效规则（skill_effects.json 的 _event_rules）：只读事件，不改战斗状态。
 		host._fx_on_event(event)
 		match event.kind:
