@@ -325,6 +325,34 @@ for (const file of walk(path.join(gameDir, 'data', 'skills'), '.json')) {
 check('初始 Hediff 引用都存在（start_hediffs / start_hediff；坏引用 ' + badStartHediffs.length + '）', badStartHediffs.length === 0);
 if (badStartHediffs.length) console.log('  坏引用：' + badStartHediffs.join(', '));
 
+// 12) 资源/脚本 UID 必须唯一：复制素材目录时连 .import 一起复制会把原文件 UID 带过来，
+//     Godot 编辑器控制台会刷 "UID duplicate detected"（2026-12-21 用户报障：Semion/Alyosha、Vesna/Anisya）。
+//     只检查项目自有目录（不含 addons 第三方/更新备份）；复制方必须生成新 UID 或删除 .import 让 Godot 生成。
+const uidByValue = new Map();
+const uidRoots = ['assets', 'scripts', 'data', 'scenes'].map((d) => path.join(gameDir, d));
+let uidScanned = 0;
+for (const root of uidRoots) {
+  for (const file of walk(root, '.import')) {
+    const m = read(file).match(/uid="(uid:\/\/[A-Za-z0-9]+)"/);
+    if (!m) continue;
+    uidScanned++;
+    const arr = uidByValue.get(m[1]) || [];
+    arr.push(rel(file));
+    uidByValue.set(m[1], arr);
+  }
+  for (const file of walk(root, '.uid')) {
+    const m = read(file).trim().match(/^(uid:\/\/[A-Za-z0-9]+)$/);
+    if (!m) continue;
+    uidScanned++;
+    const arr = uidByValue.get(m[1]) || [];
+    arr.push(rel(file));
+    uidByValue.set(m[1], arr);
+  }
+}
+const duplicateUidGroups = [...uidByValue.entries()].filter(([, files]) => files.length > 1);
+check('资源/脚本 UID 无重复（扫描 ' + uidScanned + ' 个 UID，重复组 ' + duplicateUidGroups.length + '）', duplicateUidGroups.length === 0);
+for (const [uid, files] of duplicateUidGroups.slice(0, 20)) console.log('  UID 重复：' + uid + ' -> ' + files.join(', '));
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');

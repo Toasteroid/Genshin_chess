@@ -481,3 +481,10 @@
 - **根因**：表现层字典键名与数据层合法位阶字符串不一致，且没有守卫断言覆盖“真实位阶字符串 → 贴图/宽度”的映射。
 - **修复**：键改为 `Inscribed` / `BOSS`；`UnitView.hp_bar_width()` 使 Inscribed=64 > Normal/Elite=44；BOSS 走 `BossHealthBars` 屏幕顶栏且棋盘头顶不画；`test_ui_hp_bar` 用真实位阶字符串断言帧键与贴图；新增 `test_ui_shield_boss_bar` 走真实场景注入 Inscribed/BOSS 探针验证实际 HpBarView 长度与顶栏。
 - **守卫**：`test_ui_hp_bar` 43 项 + `test_ui_shield_boss_bar` 22 项；同时在 DECISIONS 一二八登记。
+## 十三、2026-12-21 复制素材目录带旧 `.import` UID → 编辑器刷 UID duplicate detected
+
+- **现象**（用户报障）：Godot 控制台出现 10 条 `WARNING: editor/file_system/editor_file_system.cpp:1405 - UID duplicate detected between ...`，集中在 Semion_skill3 与 Alyosha_skill3（6 张 flying PNG + action.atlas/action.png），以及 Anisya_skill2_flying 与 Vesna_skill1（action.atlas/action.png）。
+- **根因**：新复制进项目、尚未提交的素材目录（`npc_Semion_Eghove_XIII/Semion_skill3`、`npc_Anisya_Gorbunov_IV/Anisya_skill2_flying`）把原目录的 `.import` sidecar 一起复制过来，sidecar 里的 `uid="uid://..."` 与原素材相同；Godot 资源 UID 必须全局唯一，所以编辑器文件系统扫描报 duplicate。Godot 重新导入 PNG 时会为无效/冲突 UID 重新生成（本次 PNG 已自动重新分配），但 atlas 的 `spine.atlas` importer 保留 sidecar UID，必须显式改成唯一值。
+- **修复**：保留已跟踪原素材 UID 不动；给 10 个未跟踪复制素材的 `.import` 侧车分配新 UID（6 张 flying PNG + 2 个 action.png + 2 个 action.atlas），保留素材本体与全部导入设置；清理旧的 `.godot/uid_cache.bin` / `.godot/editor/filesystem_cache10` 后由 Godot 重新扫描生成缓存（当前项目内 `.import`/`.uid` 重复组=0；`godot --headless --import` 的 `UID duplicate` 计数=0）。未跟踪素材本体未被修改/未纳入提交。
+- **守卫**：`game/tools/tests/test_architecture.mjs` 新增检查 12「资源/脚本 UID 无重复」：扫描 `assets/scripts/data/scenes` 下 `.import` 与 `.uid`，出现重复 UID 直接 ARCH_GUARD 失败并列出路径（不扫描 addons 第三方/更新备份）。
+- **教训**：复制美术素材必须删除/不要复制 `.import` 让 Godot 重新导入，或显式分配新 UID；`ARCH_GUARD` 现在会把这类问题挡在门禁。
