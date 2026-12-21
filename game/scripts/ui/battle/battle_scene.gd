@@ -1433,7 +1433,10 @@ func _exit_tree() -> void:
 func _move_view(unit_id: int) -> void: await unit_views.move_view(unit_id)
 
 
-func _refresh_view(unit_id: int) -> void: unit_views.refresh(unit_id)
+func _refresh_view(unit_id: int) -> void:
+	unit_views.refresh(unit_id)
+	if hud != null and hud.boss_bars != null:
+		hud.boss_bars.refresh()
 
 
 ## 可走范围 / 棋盘反馈：实现在 battle_board_presenter.gd（TECH-01），这里是转发。

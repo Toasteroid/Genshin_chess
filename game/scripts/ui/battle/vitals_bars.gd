@@ -11,6 +11,7 @@ extends Control
 
 ## 量表的 A/B 对比色（和血条同口径：低对比、避免高饱和）
 const StatBarViewClass = preload("res://scripts/ui/battle/stat_bar_view.gd")
+const HpTextLayoutClass = preload("res://scripts/ui/battle/hp_text_layout.gd")
 const HP_PAL_A: Color = Color(0.50, 0.66, 0.50)
 const HP_PAL_B: Color = Color(0.43, 0.58, 0.44)
 const WILL_PAL_A: Color = Color(0.72, 0.62, 0.31)
@@ -36,6 +37,7 @@ const FONT_SIZE: int = 12
 var _hp_ratio: float = 1.0
 var _will_ratio: float = 1.0
 var _hp_text: String = ""
+var _hp_parts: Array[Dictionary] = []
 var _will_text: String = ""
 ## 当前武器弹匣：WILL 条下方的分离小条；每发一格
 var _ammo: int = 0
@@ -85,6 +87,7 @@ func configure(unit: UnitState) -> void:
 		_hp_ratio = 0.0
 		_will_ratio = 0.0
 		_hp_text = "-"
+		_hp_parts = [{"id": "hp", "text": "-", "color": TEXT_COLOR}]
 		_will_text = "-"
 		_push_bars()
 		queue_redraw()
@@ -94,7 +97,9 @@ func configure(unit: UnitState) -> void:
 	# WILL 满值每个角色不同（level1.WILL -> AttributeSet.WILL，可被 Hediff 改），必须读接口
 	var max_will: float = unit.get_will_max()
 	_will_ratio = 0.0 if max_will <= 0.0 else clampf(unit.get_will() / max_will, 0.0, 1.0)
-	_hp_text = "%d/%d" % [unit.get_hp(), max_hp]
+	# HP 红色 + 护盾银灰（与棋盘血条数字同一来源）；破盾后只剩 HP。
+	_hp_parts = HpTextLayoutClass.parts_for(unit)
+	_hp_text = HpTextLayoutClass.text_from_parts(_hp_parts)
 	_will_text = "%d/%d" % [int(round(unit.get_will())), int(round(max_will))]
 	_push_bars()
 	queue_redraw()
@@ -125,6 +130,10 @@ func hp_text() -> String:
 	return _hp_text
 
 
+func hp_parts() -> Array[Dictionary]:
+	return _hp_parts
+
+
 func will_text() -> String:
 	return _will_text
 
@@ -152,13 +161,28 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	if font == null:
 		return
-	_draw_value(font, PADDING + BAR_HEIGHT, PADDING + BAR_HEIGHT * 0.5, _hp_text, bar_width)
+	_draw_hp_value(font, PADDING + BAR_HEIGHT, PADDING + BAR_HEIGHT * 0.5, bar_width)
 	_draw_value(font, PADDING + (BAR_HEIGHT + GAP) + BAR_HEIGHT,
 		PADDING + BAR_HEIGHT + GAP + BAR_HEIGHT * 0.5, _will_text, bar_width)
 	if _ammo_cap > 0 and not _ammo_infinite:
 		_draw_value(font, PADDING + (BAR_HEIGHT + GAP) * 2.0 + AMMO_HEIGHT,
 			PADDING + (BAR_HEIGHT + GAP) * 2.0 + AMMO_HEIGHT * 0.5,
 			"%d/%d" % [_ammo, _ammo_cap], bar_width)
+
+
+## HP 数值：红 HP + 银灰护盾并排（有盾才显示第二段），不改变条的宽度。
+func _draw_hp_value(font: Font, text_left: float, center_y: float, bar_width: float) -> void:
+	var baseline: float = center_y + (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) * 0.5
+	var x: float = PADDING + bar_width + 8.0
+	for part: Dictionary in _hp_parts:
+		var label: String = str(part.get("text", ""))
+		var pos: Vector2 = Vector2(x, baseline)
+		draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 3,
+			Color(0.05, 0.06, 0.08, 0.85))
+		draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+			part.get("color", TEXT_COLOR))
+		x += font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		x += HpTextLayoutClass.DEFAULT_GAP
 
 
 ## 数值外置在条右侧（用户 2026-11-21：条太细，条内白字看不清）。

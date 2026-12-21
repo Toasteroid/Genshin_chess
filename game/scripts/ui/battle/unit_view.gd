@@ -16,13 +16,18 @@ const BAR_OFFSET: float = 16.0
 ##   护盾 = 白色，贴在血条右侧、**和血条共享同一段宽度**；
 ##   护甲 = 框**外侧右侧**一个小银盾，里面写护甲点数。
 ## 档位取图：普通/我方 HPBar.png；精英 HPBar_Elite.png；铭记 HPBar_Inscribe.png；BOSS HPBar_Boss.png。
+## 键必须与 LevelContract.VALID_RANKS / UnitState.rank 实际值一致：Normal / Elite / Inscribed / BOSS。
 const HP_FRAME_TEXTURES: Dictionary = {
 	"Normal": preload("res://assets/ui/button/HPBar.png"),
 	"Elite": preload("res://assets/ui/button/HPBar_Elite.png"),
-	"Inscribe": preload("res://assets/ui/button/HPBar_Inscribe.png"),
-	"Boss": preload("res://assets/ui/button/HPBar_Boss.png"),
+	"Inscribed": preload("res://assets/ui/button/HPBar_Inscribe.png"),
+	"BOSS": preload("res://assets/ui/button/HPBar_Boss.png"),
 }
 const HP_BAR_WIDTH: float = 44.0
+## Inscribed 级敌人血条视觉长度长于 Normal/Elite（用户 2026-12-21 口径）。
+const INSCRIBED_BAR_WIDTH: float = 64.0
+## BOSS 血条不在棋盘头顶画，固定在 BattleHUD 屏幕上方（见 BossHealthBars）。
+const BOSS_RANK: String = "BOSS"
 ## 条高固定（贴图按比例拉伸）：边框要更粗，条也得更高，否则内区被边框吃光
 const HP_BAR_HEIGHT: float = 8.0
 ## 边框厚度（世界单位）
@@ -41,6 +46,7 @@ const ARMOR_TEXT_COLOR: Color = Color(0.98, 0.83, 0.30)
 const ARMOR_TEXT_OUTLINE: Color = Color(0.36, 0.26, 0.06)
 const ARMOR_FONT_PATH: String = "res://assets/fonts/cambria.ttc"
 const HpBarViewClass = preload("res://scripts/ui/battle/hp_bar_view.gd")
+const HpTextLayoutClass = preload("res://scripts/ui/battle/hp_text_layout.gd")
 ## 敌人意图图标：贴在血条外侧左端，边长 = 血条高 × 1.2（用户 2026-12-06 口径）
 const INTENT_ICON_SCALE: float = 1.2
 const INTENT_ICON_GAP: float = 2.0
@@ -171,10 +177,10 @@ func set_intent_icon(icon: StringName) -> void:
 
 
 ## 意图图标的外框（纯函数，血条左侧、边长 = 血条高 × ICON_SCALE，测试直接断言位置）。
-func intent_icon_rect(bar_y: float, bar_h: float = HP_BAR_HEIGHT) -> Rect2:
+func intent_icon_rect(bar_y: float, bar_h: float = HP_BAR_HEIGHT, bar_w: float = HP_BAR_WIDTH) -> Rect2:
 	var side: float = bar_h * INTENT_ICON_SCALE
 	var center: Vector2 = Vector2(
-		-HP_BAR_WIDTH * 0.5 - INTENT_ICON_GAP - side * 0.5,
+		-bar_w * 0.5 - INTENT_ICON_GAP - side * 0.5,
 		bar_y + bar_h * 0.5)
 	return Rect2(center - Vector2(side, side) * 0.5, Vector2(side, side))
 
@@ -602,6 +608,13 @@ func _draw() -> void:
 			_draw_death_countdown()
 		return
 
+	# BOSS：血条固定在屏幕上方（BossHealthBars），棋盘头顶不重复画血条/数字。
+	if uses_screen_boss_bar():
+		if _hp_bar != null:
+			_hp_bar.visible = false
+		_draw_floating_icons()
+		return
+
 	# 血条（贴图框 + 渐变流光 + 护盾 + 护甲徽章）
 	var bar_y: float = _bar_offset_y()
 	var font: Font = ThemeDB.fallback_font
@@ -633,27 +646,49 @@ func hp_bar_layout() -> Dictionary:
 	if unit == null:
 		return {}
 	var max_hp: int = unit.get_max_hp()
-	var hp: float = float(maxi(0, unit.get_hp()))
-	var shield: float = maxf(0.0, unit.get_shield())
-	var hp_frac: float = 0.0
-	var shield_frac: float = 0.0
-	# 分母 = max(hp, 血量上限)：没护盾时按上限留出「已损失」那一段；
-	# 护盾超过上限时（帕拉萨提 7 血 + 15 盾）按 hp+shield 压缩，保证护盾永远看得见。
-	var denom: float = float(maxi(1, max_hp))
-	if hp + shield > denom:
-		denom = hp + shield
-	hp_frac = clampf(hp / denom, 0.0, 1.0)
-	shield_frac = clampf(shield / denom, 0.0, 1.0)
+	var fractions: Dictionary = hp_bar_fractions(unit)
 	return {
 		"frame": _hp_frame_key(),
-		"hp_frac": hp_frac,
-		"shield_frac": shield_frac,
+		"hp_frac": float(fractions.get("hp_frac", 0.0)),
+		"shield_frac": float(fractions.get("shield_frac", 0.0)),
 		"armor": int(unit.attributes.get_final(AttributeSet.ARMOR)),
 		"max_hp": max_hp,
+		"bar_width": hp_bar_width(),
+		"screen_boss_bar": uses_screen_boss_bar(),
+		"visible_on_map": not uses_screen_boss_bar(),
 	}
 
 
-## 用哪一档贴图（Normal / Elite / Inscribe / Boss）。
+## 血条内部分数（与 BOSS 顶栏共用，唯一比例来源）：护盾与血条共享同一段宽度；
+## 护盾超过血量上限时按 hp+shield 压缩，保证护盾永远看得见。
+static func hp_bar_fractions(p_unit: UnitState) -> Dictionary:
+	if p_unit == null:
+		return {"hp_frac": 0.0, "shield_frac": 0.0}
+	var max_hp: int = p_unit.get_max_hp()
+	var hp: float = float(maxi(0, p_unit.get_hp()))
+	var shield: float = maxf(0.0, p_unit.get_shield())
+	var denom: float = float(maxi(1, max_hp))
+	if hp + shield > denom:
+		denom = hp + shield
+	return {
+		"hp_frac": clampf(hp / denom, 0.0, 1.0),
+		"shield_frac": clampf(shield / denom, 0.0, 1.0),
+	}
+
+
+## 血条视觉宽度：Inscribed 比 Normal/Elite 更长（用户 2026-12-21）；BOSS 走屏幕顶栏。
+func hp_bar_width() -> float:
+	if unit != null and unit.side == UnitState.Side.ENEMY and str(unit.rank) == "Inscribed":
+		return INSCRIBED_BAR_WIDTH
+	return HP_BAR_WIDTH
+
+
+## BOSS 级敌人的血条固定显示在屏幕上方（不画在棋盘头顶）。
+func uses_screen_boss_bar() -> bool:
+	return unit != null and unit.side == UnitState.Side.ENEMY and str(unit.rank) == BOSS_RANK
+
+
+## 用哪一档贴图（Normal / Elite / Inscribed / BOSS）。
 func _hp_frame_key() -> String:
 	if unit == null:
 		return "Normal"
@@ -666,21 +701,22 @@ func _hp_frame_key() -> String:
 
 ## 血条：交给 HpBarView（GPU shader）画条纹/流动；这里只装配 + 喂进度 + 画外置护甲。
 func _draw_hp_bar(bar_y: float, font: Font) -> void:
-	if unit == null:
+	if unit == null or uses_screen_boss_bar():
 		return
 	var tex: Texture2D = _hp_frame_texture()
 	if tex == null:
 		return
 	var is_enemy: bool = unit.side == UnitState.Side.ENEMY
 	var bar_h: float = HP_BAR_HEIGHT
-	var key: String = "%s|%d" % [_hp_frame_key(), 1 if is_enemy else 0]
+	var bar_w: float = hp_bar_width()
+	var key: String = "%s|%d|%.1f" % [_hp_frame_key(), 1 if is_enemy else 0, bar_w]
 	if _hp_bar == null or _hp_bar_key != key:
 		if _hp_bar != null:
 			_hp_bar.queue_free()
 		_hp_bar = HpBarViewClass.new()
 		_hp_bar.name = "HpBar"
 		add_child(_hp_bar)
-		_hp_bar.setup(tex, is_enemy, Vector2(HP_BAR_WIDTH, bar_h), HP_FRAME_PX)
+		_hp_bar.setup(tex, is_enemy, Vector2(bar_w, bar_h), HP_FRAME_PX)
 		_hp_bar_key = key
 	_hp_bar.visible = true
 	# 血条节点以「条的中心」为原点：bar_y 是条的顶边
@@ -691,25 +727,36 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 	var armor: int = int(layout.get("armor", 0))
 	if armor > 0:
 		var center: Vector2 = Vector2(
-			HP_BAR_WIDTH * 0.5 + ARMOR_ICON_GAP + ARMOR_ICON_SIZE * ARMOR_ICON_VISIBLE * 0.5,
+			bar_w * 0.5 + ARMOR_ICON_GAP + ARMOR_ICON_SIZE * ARMOR_ICON_VISIBLE * 0.5,
 			bar_y + bar_h * 0.5)
 		_draw_armor_icon(center, armor)
 	# 敌人意图图标（血条外侧左端）
 	if intent_icon != &"":
 		_draw_intent_icon(bar_y, bar_h)
-	# 血量数字
-	if font != null:
-		var text: String = hp_text()
-		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
-		var text_y: float = bar_y - 5.0 if _has_pawn() else bar_y + bar_h + 11.0
-		draw_string(font, Vector2(-text_size.x * 0.5, text_y), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.94, 0.95, 0.98, 0.95))
+	# 血量数字（红 HP + 银灰护盾，整体居中）
+	_draw_hp_text(font, bar_y, bar_h)
+
+
+## 血条旁数字：HP 红色、护盾银灰色，整组居中；破盾后只剩 HP，自动回正。
+func _draw_hp_text(font: Font, bar_y: float, bar_h: float) -> void:
+	if font == null:
+		return
+	var parts: Array[Dictionary] = HpTextLayoutClass.parts_for(unit)
+	var layout: Dictionary = HpTextLayoutClass.layout_for(
+		parts, font, HpTextLayoutClass.DEFAULT_FONT_SIZE, HpTextLayoutClass.DEFAULT_GAP)
+	var text_y: float = bar_y - 5.0 if _has_pawn() else bar_y + bar_h + 11.0
+	for entry: Dictionary in (layout.get("entries", []) as Array):
+		draw_string(font, Vector2(float(entry.get("x", 0.0)), text_y),
+			str(entry.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, -1,
+			HpTextLayoutClass.DEFAULT_FONT_SIZE,
+			entry.get("color", HpTextLayoutClass.HP_TEXT_COLOR))
 
 
 ## 图标贴图按**原比例**塞进正方形槽位（四张图尺寸都不同：85×67 / 70×70 / 38×53 / 128×128，
 ## 直接拉伸会把小人图压扁、把问号拉长）。
-func intent_icon_fit(tex_size: Vector2, bar_y: float, bar_h: float = HP_BAR_HEIGHT) -> Rect2:
-	var box: Rect2 = intent_icon_rect(bar_y, bar_h)
+func intent_icon_fit(tex_size: Vector2, bar_y: float, bar_h: float = HP_BAR_HEIGHT,
+		bar_w: float = HP_BAR_WIDTH) -> Rect2:
+	var box: Rect2 = intent_icon_rect(bar_y, bar_h, bar_w)
 	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
 		return box
 	var fit: float = minf(box.size.x / tex_size.x, box.size.y / tex_size.y)
@@ -724,7 +771,7 @@ func _draw_intent_icon(bar_y: float, bar_h: float) -> void:
 	var tex: Texture2D = EnemyIntentClass.texture_of(intent_icon)
 	if tex == null:
 		return
-	var rect: Rect2 = intent_icon_fit(tex.get_size(), bar_y, bar_h)
+	var rect: Rect2 = intent_icon_fit(tex.get_size(), bar_y, bar_h, hp_bar_width())
 	var shade: Color = Color(0.02, 0.02, 0.03, 0.92)
 	for offset: Vector2 in intent_icon_shadow_offsets():
 		draw_texture_rect(tex, Rect2(rect.position + offset, rect.size), false, shade)
@@ -896,7 +943,22 @@ func _draw_floating_fallback(path: String, rect: Rect2) -> void:
 
 
 ## 血条旁显示的文字（同时供测试断言 —— 让「画面有没有更新」变成可验证的）。
+## 有护盾时为「HP HP上限 护盾 护盾上限」（例如 "9/9 3/3"）；破盾后回正为 "9/9"。
 func hp_text() -> String:
 	if unit == null:
 		return ""
-	return "%d/%d" % [unit.get_hp(), unit.get_max_hp()]
+	return HpTextLayoutClass.text_for(unit)
+
+
+## 分段（text/color）：HP 红、护盾银灰；有护盾时两段，破盾后只有 HP 一段。
+func hp_text_parts() -> Array[Dictionary]:
+	if unit == null:
+		return []
+	return HpTextLayoutClass.parts_for(unit)
+
+
+## 分段居中排版（纯函数，测试直接断言）：总宽度/起点/每段 x。
+func hp_text_layout(font: Font, font_size: int = HpTextLayoutClass.DEFAULT_FONT_SIZE) -> Dictionary:
+	if unit == null:
+		return {}
+	return HpTextLayoutClass.layout_for(hp_text_parts(), font, font_size, HpTextLayoutClass.DEFAULT_GAP)

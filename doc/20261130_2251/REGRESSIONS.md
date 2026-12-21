@@ -475,3 +475,9 @@
 - **根因**：① `BattleSession` 在 `NEED_TURN_START` 自动压入 `SlamStrikeAction` 自动选最近单个目标，训练章因白名单跳过其他人使下回合几乎立即到来，无目标则自动发 `slam_no_target` 消耗二段；② `VolleyEvents` 只发 `SHOT_RESOLVED(hp_damage)`、不发盾伤/破盾，`RocketBurstAction` 另写一份，FloatText 只认 HP/MISS；③ 塔卫 DEF 13 基础闪避 24.5% 本身无 bug，真正的“打不中/没伤害”错觉来自护盾吸收既不掉 HP 又无盾伤数字（或被 MISS 兜底），加 12 盾/4 甲/减伤确属高坦度；④ `Displacement` 只搬格不触发被动，地形战术把同一规则写死在自己的动作里且与技能后半段重复。
 - **修复**：翔坠改为下个自己回合进入 `SKILL_LANDING`（绿虚线落点候选与动作同源、点击移动 + 相邻 8 格所有单位/靶标 AOE、无目标也落地、不耗 AP/继续回合、不可取消；AI/自动跳过自动选落点）；`ImbalanceField` 统一失衡被动（`Displacement.displace` 必须传 field；地形/撬棍/盾击/未来位移自动触发；`PassiveSkills` 从 `alyosha_terrain.damage_per_tile` 读 2/格；地形动作不再自己扣血）；`AttackResolver.ShotResult` 记录 shield_before/after/broken，`VolleyEvents.emit_shot` 统一发 `SHIELD_DAMAGED`/`SHIELD_BROKEN`/`SHOT_RESOLVED`，FloatText 新增银灰 `-X` 盾伤；开发者专属 dev rifle/armor 按 `dev_only` + DevMode 门禁（详见 DECISIONS 一二七）。
 - **守卫**：`test_shield_damage` 15、`test_imbalance_aura` 19、`test_dev_items` 15、`test_anisya_skills` 62、`test_anisya_maxim_ui_click` 39（真实点击落点）、`test_vol3_training_objects` 25（相邻 2 靶）、`test_float_text_layer` 110 + 原有 vol1/2/3 digest / flow / save parity 全量门禁。
+## 十二、2026-12-21 位阶血条贴图键名写错：Inscribe / Boss vs 合法位阶 Inscribed / BOSS
+
+- **现象**：血条贴图映射 `HP_FRAME_TEXTURES` 用 `Inscribe` / `Boss` 作键，但 `LevelContract.VALID_RANKS`、`UnitState.rank`、敌情简报统一是 `Inscribed` / `BOSS`。当前数据还没有这两种敌人，所以此前未暴露；一旦加入 Inscribed/BOSS，它们的血条会错误落到 Normal 贴图，且没有加长/顶栏逻辑。
+- **根因**：表现层字典键名与数据层合法位阶字符串不一致，且没有守卫断言覆盖“真实位阶字符串 → 贴图/宽度”的映射。
+- **修复**：键改为 `Inscribed` / `BOSS`；`UnitView.hp_bar_width()` 使 Inscribed=64 > Normal/Elite=44；BOSS 走 `BossHealthBars` 屏幕顶栏且棋盘头顶不画；`test_ui_hp_bar` 用真实位阶字符串断言帧键与贴图；新增 `test_ui_shield_boss_bar` 走真实场景注入 Inscribed/BOSS 探针验证实际 HpBarView 长度与顶栏。
+- **守卫**：`test_ui_hp_bar` 43 项 + `test_ui_shield_boss_bar` 22 项；同时在 DECISIONS 一二八登记。

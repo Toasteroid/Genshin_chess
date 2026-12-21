@@ -53,6 +53,20 @@ func set_progress(hp_frac: float, shield_frac: float) -> void:
 	_mat.set_shader_parameter("shield_frac", clampf(shield_frac, 0.0, 1.0))
 
 
+## 当前渲染的视觉尺寸（世界/屏幕单位，测试用）：贴图 × scale。
+func bar_size() -> Vector2:
+	if _sprite == null or _sprite.texture == null:
+		return Vector2.ZERO
+	return _sprite.scale * _sprite.texture.get_size()
+
+
+## 当前喂给 shader 的进度（测试/表现读取用）。
+func progress() -> Vector2:
+	if _mat == null:
+		return Vector2.ZERO
+	return Vector2(float(_mat.get_shader_parameter("hp_frac")), float(_mat.get_shader_parameter("shield_frac")))
+
+
 ## 边框厚度（世界单位）：上一版排版用的是 1.2，这里沿用。
 const FRAME_PX: float = 1.2
 

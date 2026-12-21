@@ -3644,3 +3644,30 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **影响层**：L0 数据（anisya_slam/alyosha_terrain 描述、dev_rifle/dev_armor、index）＋ L1 逻辑/表现（BattleSession/SelectionState/ClickRouter/BattleBoardPresenter/BattleIntents/BattleSkillCaster/BattlePresenter/BattleScene/SlamChargeAction/SlamStrikeAction/Displacement/ImbalanceField/TerrainTacticAction/CrowbarAction/ShieldBashAction/UnitState/PassiveSkills/BattleScenario/AttackResolver/VolleyEvents/BattleEvent/RocketBurstAction/FloatTextComponents/PartySelectWidgets/PartySelectPage/PartyBuilder/WeaponDefinition/EquipmentDefinition）；**影响卷**：shared 战斗规则/UI + vol3（训练要求与 digest）；vol1/vol2 内容不变但指纹因 shared 变化重签；**状态所有权**：新增/迁移见 STATE_OWNERS（翔坠落点选择、失衡被动、护盾反馈、开发者装备门禁）；**基线**：见上。
 
 **未验证项**：真机窗口手测（所有断言走 headless 真实场景/真实点击路径：`test_anisya_maxim_ui_click` 真场景点击落点、`test_vol3_click_flow` 真实点击训练/战斗）；正常战斗流程中若玩家在落点选择期间读档/存档，已由 `delayed_strike` 快照 + `begin_player_turn` 推导覆盖（未做独立真实点击存档探针）；`test_anisya_skills` 中“无目标自动 AI 落地”仅覆盖动作/几何，presenter AI 分支未有专门集成断言。
+---
+
+## 一二八、2026-12-21 血条数字集成护盾（红 HP + 银灰盾）、Inscribed 血条加长、BOSS 血条固定屏幕上方
+
+**用户口径**：
+1. 有护盾的单位把护盾用银灰色字体和血量一起显示，例如 9 血 3 盾 → `9/9（红色） 3/3（灰色）`，居中显示；破盾后血量数字自动回正；被打死仍然是一块消失。
+2. Inscribed 级敌人（目前还没有）血条视觉长度比 Normal/Elite 长一些。
+3. BOSS 级敌人（目前还没有）血条直接显示在屏幕上方固定位置。
+
+**根因/现状**：
+- `UnitView._draw_hp_bar` 只画 `hp_text()`（白字 `hp/max`），完全不显示护盾数字；`VitalsBars` 也只画 `hp/max`。护盾在血条上只有共享宽度的白段，没有当前/上限数字。
+- **位阶键名本来就写错**：`HP_FRAME_TEXTURES` 键是 `Inscribe` / `Boss`，但合法位阶（`LevelContract.VALID_RANKS`、`UnitState.rank`、敌情简报）是 `Inscribed` / `BOSS` → 真出现铭记/BOSS 时仍会落到 Normal 贴图；`HP_BAR_WIDTH` 是全局常量 44，所有位阶同宽，Inscribed 没有加长机制。
+- BOSS 没有屏幕固定血条层；`UnitView` 仍会把血条画在棋盘头顶（会随相机移动/滚出屏幕）。
+
+**实现**：
+- **数字唯一格式来源**：新增 `game/scripts/ui/battle/hp_text_layout.gd`（无 class_name，preload）：`parts_for(unit)` 返回 HP 段（红色 `0.95,0.30,0.26`，`hp/max`）+ 当前盾>0 时的护盾段（银灰色 `0.78,0.80,0.85`，`shield/shield_max`；小数保留 1 位、整数不写 .0）；`layout_for(parts, font, size, gap)` 计算总宽并整体居中（`start_x = -total_width/2`，段间距固定）。破盾（shield=0）时只剩 HP 一段 → 自动回正居中；`UnitState.shield_display_max()`（表现派生，不改规则）= `max(skill_shield_cap(), 当前盾)`，塔卫 12/12、异变者当前/10、帕拉萨提 15/15。
+- **UnitView（棋盘头顶血条）**：改用统一分段绘制（`_draw_hp_text`）；`hp_text()` 有盾时 `"9/9 3/3"`、破盾 `"9/9"`（无盾单位行为不变）；新增 `hp_text_parts()/hp_text_layout()` 供测试断言颜色与居中。死亡分支维持隐藏 `_hp_bar` + 打叉尸体（一块消失）。
+- **VitalsBars（左上 HUD 当前角色双条）**：HP 数值同步走同一分段（红 HP + 银灰护盾），破盾后回正为 `hp/max`；WILL/弹匣不变。
+- **位阶血条（UnitView）**：`HP_FRAME_TEXTURES` 键修正为实际 `Inscribed` / `BOSS`（贴图仍 `HPBar_Inscribe.png` / `HPBar_Boss.png`）；`hp_bar_width()`：Normal/Elite 44、`Inscribed` 64（用户口径“长一些”）；`intent_icon_rect/fit` 增加可选 `bar_w` 参数并跟随实际条宽，护甲徽章也按实际条宽偏移。`hp_bar_layout()` 增 `bar_width/screen_boss_bar/visible_on_map`。`UnitView.uses_screen_boss_bar()`（敌方且 rank==BOSS）：棋盘不画血条/数字/护甲/意图，只留状态图标与尸体表现；`hp_bar_fractions(unit)` 抽成静态函数，与 BOSS 顶栏共用同一比例（血盾共享宽度）。
+- **BOSS 顶栏**：新增 `game/scripts/ui/battle/boss_health_bars.gd`（无 class_name，preload；`BattleHud._build_boss_bars` 挂到 `BattleHUD` CanvasLayer 下）：锚点 `0.5/0.5/顶=0`、宽 520 屏幕像素、距顶 10px、鼠标穿透 → 固定在屏幕上方居中，不随相机；只显示存活敌方 BOSS（`rank==BOSS`、未死/未离场/未撤退、HP>0），多条按 unit_id 向下排列；每条用 `HpBarView` + `HPBar_Boss.png` + 与头顶相同的 hp/shield 分数；数字用同一个 `HpTextLayout`（红 HP + 银灰盾、居中）。`BattleHud.setup` 在第二次注入真实 scenario 时重绑（`build_all` 在 scenario 注入前调用）；每帧 `_process` 收敛 + `BattleScene._refresh_view` 即时 `refresh()`；BOSS 死亡/离场/HP 归零时移除该行并在无 BOSS 时整层 `visible=false`（一块消失）。
+- **文档/守卫**：新增 `test_ui_shield_boss_bar.gd` 真实场景（`battle_anisya_slam_ui.tscn` 注入探针单位）验证实际 UnitView/HpBarView/BattleHUD/BossHealthBars；`test_ui_hp_bar.gd` 扩展纯契约（分段/颜色/居中/破盾回正/小数盾/位阶宽度/真实帧键/HUD 双条）；`STATE_OWNERS` / §15.5 登记两条新能力行；位阶键名错误入账 REGRESSIONS 十二。
+
+**测试**：`test_ui_hp_bar` 43 项（+18）；新增 `test_ui_shield_boss_bar` 22 项（真实场景：9/9 3/3 红+银灰居中、护盾段占 3/12、破盾 9/9 回正且盾段为 0、死亡血条隐藏；Inscribed 真实 HpBarView 宽 > Normal==Elite 且帧贴图正确；BOSS 不入棋盘头顶、顶栏挂在 CanvasLayer、anchor 0.5/0.5 top=0、距顶≤24、水平居中、数字 30/30 8/8 红/银灰、进度 30/38+8/38、更新 26/30 5/8、破盾 26/30、死亡后整层消失）。受影响套件 `test_ui_battle_scene_flow` 117 / `test_ui_battle_unit_view` 31 / `test_ui_battle_bandage` 41 / `test_ui_battle_hero_portrait` 59 / `test_enemy_intent_icon` 48 / `test_ui_vitals_bars` 13 / `test_story_ending` 31 / `test_ui_hud_layout` 26 / `test_battle_result` 28 / `test_anisya_maxim_ui_click` 39 / `test_vol3_effects` 81 / `test_ui_battle_skill_*` 通过。
+- 基线：`volume_fingerprints`（四卷+shared 不变）/ `volume_digest`（42/42 不变）/ `battle_flow_10`（71/71 不变）；无数据变更。
+- 最终门禁：`check_volumes.ps1 -Scope shared` PASS（261s）：全量 **238 套件 / 9,576 断言 / 0 失败 / WALL 107.6s**；doc_integrity 25/25。
+
+**未验证项**：真窗口手测 + 实际带截图的人工观感确认（headless 真实场景/真实节点断言了分段文字、颜色、居中、实际 HpBarView 尺寸、CanvasLayer 锚点/屏幕居中与死亡消失；未用 MCP 截图做像素级对比）；当前数据尚无真实 Inscribed/BOSS 单位，测试用真实 UnitState/UnitView/BattleScenario 注入探针单位验证同一路径；多 BOSS 叠放只实现未单独加断言。

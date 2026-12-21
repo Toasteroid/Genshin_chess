@@ -869,6 +869,11 @@ func skill_shield_cap() -> float:
 	return CombatShield.cap_from(_shield_skill_caps)
 
 
+## 护盾显示上限（表现层用，不改规则）：技能盾上限；没有登记上限时至少等于当前盾。
+func shield_display_max() -> float:
+	return maxf(skill_shield_cap(), _shield)
+
+
 func set_shield(value: float) -> void:
 	_shield = maxf(0.0, value)
 
