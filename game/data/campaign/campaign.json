@@ -22,7 +22,7 @@
       "id": "fairy_village_01",
       "line": "vodyanitsa",
       "title": "妖精村",
-      "description": "一切的起点始于亥珀玻瑞亚，古老的”黄金城“。如今在至冬的边陲小镇中，黄金的造物们已然忘记了古老之城的覆灭，无忧无虑地生活着。然而，一切的和平却是灾灭的肇始......",
+      "description": "一切的起点始于亥珀玻瑞亚，古老的“黄金城”。如今在至冬的边陲小镇中，黄金的造物们已然忘记了古老之城的覆灭，无忧无虑地生活着。然而，一切的和平却是灾灭的肇始......",
       "level_path": "res://data/maps/fairy_village_01.json",
       "pos": [
         0,
@@ -50,7 +50,7 @@
       "id": "fairy_village_trainground",
       "line": "vodyanitsa",
       "title": "第一次军事演习·上",
-      "description": "古老的白沙皇曾经组建了最初的妖精联军。新生的水妖决定扛起大旗，组建新的妖精联军——就叫”第一次妖精联军“吧，呵呵。总要有人走向地狱——若不是我，那是谁呢？",
+      "description": "古老的白沙皇曾经组建了最初的妖精联军。新生的水妖决定扛起大旗，组建新的妖精联军——就叫“第一次妖精联军”吧，呵呵。总要有人走向地狱——若不是我，那是谁呢？",
       "level_path": "res://data/maps/fairy_village_trainground.json",
       "pos": [
         2,

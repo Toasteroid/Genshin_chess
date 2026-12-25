@@ -4025,7 +4025,7 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **用户要求**：妖精村 第一关改名为“妖精村”、贝特佳勒湖 第一关改名为“贝特佳勒湖战役”、第一次军事演习·上不改名；三关分别改用用户给出的叙事描述；若关卡指纹变动则重算。
 
 **落地**：
-- `game/data/campaign/campaign.json`：3 个节点的 `title` 更新（`妖精村`、`贝特佳勒湖战役`、`第一次军事演习·上`）；旧 `subtitle` 退役，改为 `description` 保存用户原文（保留原有 `”…“` 与 `......` 标点）；`CampaignGraph` 解析 `description`；选关卡的 `LevelDescription` 自动换行显示全文（原 `LevelSubtitle` 单行截断退役）。
+- `game/data/campaign/campaign.json`：3 个节点的 `title` 更新（`妖精村`、`贝特佳勒湖战役`、`第一次军事演习·上`）；旧 `subtitle` 退役，改为 `description` 保存用户原文（`......` 标点保留；反向引号 `”…“` 已按用户反馈修正为中文正引号 `“…”`）；`CampaignGraph` 解析 `description`；选关卡的 `LevelDescription` 自动换行显示全文（原 `LevelSubtitle` 单行截断退役）。
 - 同步地图内部标题：`data/maps/fairy_village_01.json` 的 `title` 改为“妖精村”，`data/maps/betegale_lake_01.json` 的 `title` 改为“贝特佳勒湖战役”（两文件仅做精确字符串替换，未重排大 JSON）；vol3 地图标题不变。选人页标题测试同步更新。
 - 长描述令第三张卡片 meta 行在初始视口被切：`PANEL_GAP` 18 → 10（关卡卡仍 900×268 等高），实拍 1920×1080/1024×768 三卡标题、描述、meta 全部完整可见；文字 3/2/3 行自动换行。
 
@@ -4036,3 +4036,16 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 
 **验证**：`test_level_select_page` 13、`test_level_select_diagonal_scroll` 32、`test_vol3_difficulty_ui` 69、`test_vol3_map_level` 56、`test_party_select_page` 51、`test_saves_page` 11、`test_saves_manage` 27、`test_unlock_single_truth` 11、`test_campaign_graph` 18、`test_volume_fingerprints` 23、`test_resource_refs` 764 均通过；全量门禁本轮未再跑（用户此前已跑过全量，并要求本轮只做必要验证；测试套件数/断言数未变，仍为 243/9,686）。临时截图探针已删除。
 
+---
+
+## 一四〇、2026-12-25 关卡描述引号修正 + 四卷指纹最终复签
+
+**用户反馈**：“引号反了。”——`campaign.json` 关卡描述里 `”黄金城“`、`”第一次妖精联军“` 的反向引号需要改为中文正引号 `“黄金城”`、`“第一次妖精联军”`。已替换两处，其余文字、`......` 标点与三关标题不变。
+
+**指纹**：引号修正使 vol1、vol3 内容指纹变化；另外上一提交前 `data/ui/ui_asset_catalog.json` 做过 CRLF→LF 规范化，shared 与 vol2 指纹随之变化而旧基线未及重签。本次一并重签四卷，最终基线：
+- shared `dafc4086634bc81a4f941f3d1dd811900b660755e3d0847a81605962d457eaac`
+- vol1 `dbe86ca3e9e0b68dc22bf1d65dcea29798ac5d2767272d4f4ed1f451eead3f52`
+- vol2 `528187197896861978519925ec592205609f246128fd2c070a5e7912a68cba1e`
+- vol3 `b0c0f9547d992ec6f5c980c1a4f47ed281df1848164109a689e7deb7c3238cfc`
+
+**验证**：`test_volume_fingerprints` 23/23、`test_level_select_page` 13、`test_level_select_diagonal_scroll` 32、`test_vol3_difficulty_ui` 69、`test_campaign_graph` 18、`test_doc_integrity` 31/31 通过；`volume_digest` 42/42 不变。未重跑全量门禁（套件/断言数未变，243/9,686）。

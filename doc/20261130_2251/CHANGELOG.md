@@ -1177,3 +1177,7 @@
 - `campaign.json`：`妖精村 第一关`→`妖精村`、`贝特佳勒湖 第一关`→`贝特佳勒湖战役`、`第一次军事演习·上`不改；旧 `subtitle` 改为 `description`（用户原文），`CampaignGraph` 与选关卡 `LevelDescription` 多行显示；同步两关地图内部 `title`。选关页面板间距 `PANEL_GAP` 18→10，避免第三卡 meta 被初始视口裁切（实拍 1920×1080/1024×768 通过）。
 - 指纹：shared 不变；vol1/2/3 因 campaign 节点与地图标题变化而改变，已重签 `volume_fingerprints.json`；`test_volume_fingerprints` 23/23、`volume_digest compare` 42/42 通过；相关 UI/选人/存档/资源测试共 11 套全绿；未再跑全量门禁（套件/断言数仍 243/9,686）。
 
+## 2026-12-25（描述引号修正）关卡描述引号修正 + 四卷指纹最终复签
+
+- 用户反馈“引号反了”：`campaign.json` 两处 `”黄金城“`/`”第一次妖精联军“` 改为中文正引号 `“黄金城”`/`“第一次妖精联军”`；其余描述与标题不变（DECISIONS 一四〇）。
+- 四卷指纹复签（vol1/vol3 因引号修正；shared/vol2 因上一提交前 `ui_asset_catalog.json` 换行规范化后旧基线未及更新）；`test_volume_fingerprints` 23/23、相关关卡/选关/campaign 测试与 doc integrity 31/31 通过；volume_digest 42/42 不变；未重跑全量门禁（仍 243/9,686）。
