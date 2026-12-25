@@ -6,7 +6,8 @@ extends SceneTree
 ##   ③ 各 UI 页面在 4:3 与 16:9 视口下：页面铺满、可见按钮全部在视口内
 
 const PAGES: Array[String] = [
-	"res://scenes/ui/welcome.tscn",
+	"res://scenes/ui/studio_splash.tscn",
+	"res://scenes/ui/opening_poem.tscn",
 	"res://scenes/ui/home.tscn",
 	"res://scenes/ui/settings.tscn",
 	"res://scenes/ui/level_select.tscn",
@@ -90,32 +91,27 @@ func _test_stretch_math() -> void:
 # ---------------------------------------------------------------- ② 背景铺满
 func _test_background_cover() -> void:
 	var script = load("res://scripts/ui/scrolling_background.gd")
-	# 两页背景都验，路径从各自配置读（换图不用改测试）
-	var welcome_config: Dictionary = ConfigLoader.read_json("res://data/ui/welcome.json")
+	# 旧欢迎页与 BGM 已退役；这里只验仍在使用滚动背景的主页。
 	var home_config: Dictionary = ConfigLoader.read_json("res://data/ui/home.json")
-	var welcome_key: String = str((welcome_config.get("background", {}) as Dictionary).get("texture_key", ""))
 	var home_key: String = str(home_config.get("background_key", ""))
-	var welcome_tex: Texture2D = UiStyleClass.ui_texture(welcome_key)
 	var home_tex: Texture2D = UiStyleClass.ui_texture(home_key)
-	_check("开场背景可加载（%s）" % welcome_key, welcome_tex != null)
 	_check("首页背景可加载（%s）" % home_key, home_tex != null)
-	if welcome_tex == null or home_tex == null:
+	if home_tex == null:
 		return
 	for window_size: Vector2i in WINDOWS:
 		var size: Vector2i = design_viewport(window_size)
-		for pair: Array in [["开场", welcome_tex], ["首页", home_tex]]:
-			var viewport: SubViewport = SubViewport.new()
-			viewport.size = size
-			root.add_child(viewport)
-			var bg: TextureRect = script.new()
-			bg.texture = pair[1] as Texture2D
-			viewport.add_child(bg)
-			await process_frame
-			bg.play("", 24.0)
-			await process_frame
-			_check("%s背景在 %d×%d 铺满（size=%s）" % [pair[0], size.x, size.y, str(bg.size)],
-				bg.covers_viewport() and bg.size.x >= float(size.x) - 1.0 and bg.size.y >= float(size.y) - 1.0)
-			viewport.queue_free()
+		var viewport: SubViewport = SubViewport.new()
+		viewport.size = size
+		root.add_child(viewport)
+		var bg: TextureRect = script.new()
+		bg.texture = home_tex
+		viewport.add_child(bg)
+		await process_frame
+		bg.play("", 24.0)
+		await process_frame
+		_check("首页背景在 %d×%d 铺满（size=%s）" % [size.x, size.y, str(bg.size)],
+			bg.covers_viewport() and bg.size.x >= float(size.x) - 1.0 and bg.size.y >= float(size.y) - 1.0)
+		viewport.queue_free()
 
 
 # ---------------------------------------------------------------- ③ 页面不越界

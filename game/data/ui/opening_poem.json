@@ -1,0 +1,93 @@
+{
+  "home_scene": "res://scenes/ui/home.tscn",
+  "english_font": "res://assets/fonts/HFPoet.ttf",
+  "chinese_font": "res://assets/fonts/LXGWWenKaiLite-Regular.ttf",
+  "english_font_size": 46,
+  "chinese_font_size": 30,
+  "chinese_skew": 0.18,
+  "text_color": "#ffffff",
+  "column_width": 1560,
+  "english_chinese_gap": 4,
+  "pair_gap": 26,
+  "stanza_gap": 74,
+  "start_ratio": 0.62,
+  "end_margin_ratio": 0.08,
+  "scroll_seconds": 42.0,
+  "fade_in_seconds": 0.5,
+  "fade_out_seconds": 0.4,
+  "skip_after_seconds": 0.4,
+  "skip_fade_out_seconds": 0.25,
+  "skip_label": "SKIP >>",
+  "lines": [
+    {
+      "en": "I cannot wage, yet know not peace;",
+      "zh": "我无法寻得安宁，也无力去争斗；",
+      "stanza": 0
+    },
+    {
+      "en": "I fear, I hope, I burn, I freeze again;",
+      "zh": "恐惧与希望交织，燃烧又似冰封；",
+      "stanza": 0
+    },
+    {
+      "en": "I mount to the skies, then bow to earth my face;",
+      "zh": "欲飞越苍穹，却陷于大地之牢；",
+      "stanza": 0
+    },
+    {
+      "en": "I grasp the whole world, yet nothing can obtain.",
+      "zh": "拥抱整个世界，却一无所获。",
+      "stanza": 0
+    },
+    {
+      "en": "Prisoner of one who deigns not to detain,",
+      "zh": "我被囚于无形之锁，",
+      "stanza": 1
+    },
+    {
+      "en": "I am not made his own, nor given release;",
+      "zh": "既不开放也不收紧；",
+      "stanza": 1
+    },
+    {
+      "en": "Love slays me not, nor yet will he unchain;",
+      "zh": "爱神不夺我命，亦不为我松绑；",
+      "stanza": 1
+    },
+    {
+      "en": "Nor life allot, nor stop my harm’s increase.",
+      "zh": "不赐我生，亦不阻我祸患。",
+      "stanza": 1
+    },
+    {
+      "en": "Sightless I see my fair; though mute, I mourn;",
+      "zh": "我虽目盲而见美好，虽无声而悲鸣；",
+      "stanza": 2
+    },
+    {
+      "en": "I scorn existence, yet I court its stay;",
+      "zh": "渴望毁灭，又乞求救助；",
+      "stanza": 2
+    },
+    {
+      "en": "Detest myself, and for another burn;",
+      "zh": "憎恨自身，却爱他人。",
+      "stanza": 2
+    },
+    {
+      "en": "By grief I’m nurtured; and, though tearful, gay;",
+      "zh": "痛苦滋养我，泪水浸透笑颜；",
+      "stanza": 2
+    },
+    {
+      "en": "Death I despise, and life alike I hate:",
+      "zh": "我厌此生，亦厌死亡；",
+      "stanza": 3
+    },
+    {
+      "en": "Such, ■■■■■, do you make my wretched state!",
+      "zh": "此乃我因你而陷的境地，■■■■■。",
+      "stanza": 3
+    }
+  ]
+}

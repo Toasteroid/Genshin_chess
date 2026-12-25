@@ -41,7 +41,7 @@ RimWorld 的信息密度 + X-COM 的操作节奏，配一套自研的「行动�
 **环境**：Godot **4.7+**（.NET / mono 版，本项目为 4.7.2）。
 
 ```bash
-# 1) 用 Godot 打开 game/ 目录，F5 运行（主场景：欢迎页）
+# 1) 用 Godot 打开 game/ 目录，F5 运行（主场景：studio_splash.tscn；启动流：Godot 启动图 → 工作室 Splash → 开场诗 → 主页）
 # 2) 全量回归：并行 8 路，唯一允许的全量入口
 powershell -NoProfile -File game/tools/run_all_tests.ps1
 
@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**244 套件 / 9,756 断言 / 0 失败 / 约 111 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 254s PASS）。
+当前基线：**246 套件 / 9,801 断言 / 0 失败 / 约 128 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **266s PASS**）。
 
 ## 目录结构
 
@@ -64,7 +64,7 @@ game/
 │              testing（全流程点击驱动）
 ├─ data/       单位、武器、技能、地图=关卡、剧本、战役图、资产归属（JSON）
 ├─ assets/ shaders/    美术资源、血条等 shader
-├─ tests/      244 个 headless 套件（244 套件在跑）
+├─ tests/      246 个 headless 套件（246 套件在跑）
 └─ tools/      run_all_tests.ps1、地图生成器、结构图生成器
 doc/           设计文档（见下）· doc/build/ 结构图 SVG
 cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源目录
@@ -76,7 +76,8 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 |---|---|
 | [BUILD.md](BUILD.md) | **项目结构地图**（依赖树 / 公用与各章私有 / 战斗主链路 / 新增内容改哪里，图在 `doc/build/`） |
 | [AGENTS.md](AGENTS.md) | **工程硬性约定**（分层、回归纪律、内容工业化、测试预算、§15 禁止平行系统、§16 血泪教训、§0.3 素材生图管线不可擅改） |
-| [doc/设置页UI改造_功能拆解与素材清单.md](doc/设置页UI改造_功能拆解与素材清单.md) | **当前交接**（2026-12-25）：设置页左书脊 + 4×2 斜向瀑布按钮（复用路线 AI 整图）、U05 背景 job/来源、按钮统一思源宋体 28px、真实点击/视觉守卫与验证 |
+| [doc/开幕欢迎页_Splash技术规范与素材清单.md](doc/开幕欢迎页_Splash技术规范与素材清单.md) | **当前交接**（2026-12-26）：Splash 行业规范调研、Godot 启动图设置、Lunar-Flare Studios 第二张、十四行诗开场滚动、无 BGM/旧 welcome 退役、U64/U65 素材与门禁 |
+| [doc/设置页UI改造_功能拆解与素材清单.md](doc/设置页UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：设置页左书脊 + 4×2 斜向瀑布按钮（复用路线 AI 整图）、U05 背景 job/来源、按钮统一思源宋体 28px、真实点击/视觉守卫与验证 |
 | [doc/继续游戏UI改造_功能拆解与素材清单.md](doc/继续游戏UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：继续游戏页 UI 落地、11 张新 AI 素材的 job/来源、50 槽与「03 / 50」、真实点击/视觉守卫与验证 |
 | [doc/选关路线按钮与UI素材集中管理_交接.md](doc/选关路线按钮与UI素材集中管理_交接.md) | 路线按钮 AI 整图 normal/hover、UI 素材集中清单；设置页已复用其按钮 |
 | [doc/20261130_2251/](doc/20261130_2251/README.md) | 当前阶段快照：架构 / 决策 / 约定 / 变更 / 已知坑 |
@@ -86,7 +87,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 | [doc/UI_Galgame风格基准与苍星冰花设计规范.md](doc/UI_Galgame风格基准与苍星冰花设计规范.md) | Galgame 级 UI 规范、主页布局、结霜画框、斜排与字体层级 |
 | [doc/UI资产盘点与冰雪主题替换清单.md](doc/UI资产盘点与冰雪主题替换清单.md) | UI 资产盘点（自动计算 vs 可替换）、P0 已完成与 P1/P2 清单、章节隔离速查 |
 | [doc/Galgame中文字体替换说明.md](doc/Galgame中文字体替换说明.md) | 中文字体来源/授权、角色分工、接入方式与验证 |
-| [doc/局外UI定制资产目标清单.md](doc/局外UI定制资产目标清单.md) | 选关/选人/图鉴/存档/设置的原生绘制调查、54 张核心 + 23 张可选目标；选关页多轮落地（§5.10–§5.14）；继续游戏（存档）页三栏斜向档案簿落地（§5.15）；设置页 U05 + 斜向瀑布按钮落地（§5.16）；图鉴页动态档案 + 正面矩形舞台/卷宗/技能条落地（§5.17，108 key / 138 文件） |
+| [doc/局外UI定制资产目标清单.md](doc/局外UI定制资产目标清单.md) | 选关/选人/图鉴/存档/设置的原生绘制调查、54 张核心 + 23 张可选目标；选关页多轮落地（§5.10–§5.14）；继续游戏（存档）页三栏斜向档案簿落地（§5.15）；设置页 U05 + 斜向瀑布按钮落地（§5.16）；图鉴页动态档案 + 正面矩形舞台/卷宗/技能条落地（§5.17）；开幕 Splash + 诗篇落地（§5.18，110 key / 140 文件） |
 | [doc/Galgame式UI排布研究与选关页重排方向.md](doc/Galgame式UI排布研究与选关页重排方向.md) | Galgame 排布调研心得、视觉引导线/层级/几何原则、选关页 A 方案、斜向切割/斜轨滚动、三次补完与 AI 整图路线按钮四次迭代记录（§9.4） |
 | [doc/怪物技能/](doc/怪物技能/) · [doc/人物技能/](doc/人物技能/) · [doc/关卡说明/妖精村/](doc/关卡说明/妖精村/) | 技能与第一章剧本 |
 
@@ -128,6 +129,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 - **2026-12-25 继续游戏页 UI 改版**：三栏斜向档案簿，50 槽 5×10 全部可见，左侧保留「03 / 50」，右侧检索/排序/行内改名/删除，四边结霜底边贴屏；11 张新素材全部走 `game_material` 整图管线并登记 job/index/sha256，清单 102 key / 130 文件；详见 `doc/继续游戏UI改造_功能拆解与素材清单.md`。
 - **2026-12-25 设置页 UI 改版**：左书脊标题与当前分辨率，右侧 4×2 斜向瀑布按钮（7 个分辨率档位 + 返回主页），按钮复用已通过的路线按钮整图并统一思源宋体 28px；U05 雾面旧钟面雪窗背景、四边结霜底边贴屏；`DisplaySettings` 唯一链路、成功/失败提示与返回语义不变；清单 103 key / 131 文件，新增 `test_settings_page` 18 项 + 真实点击；详见 `doc/设置页UI改造_功能拆解与素材清单.md`。
 - **2026-12-26 图鉴 UI 改版**：图鉴改为只读 Galgame 式档案页——左书脊三页签、750×750 正面舞台框 U61b（立绘固定 560×480）、685.7×750 正面竖长卷宗 U62、560×140 正面技能条 U63、底部 72px 圆形头像索引；技能条箭头居中并展开同宽详情抽屉，无技能显示 `NO SKILL`；敌人页签叠只作用于结霜层的血霜，立绘/模型切换为 0.28s 霜融交叉淡化；数据改为单位 JSON 的 `codex` 块 + `ContentRegistry.expand_skills()`，3 位文档 NPC 迁为正式单位，旧 `data/codex` 静态清单与内容族退役；新增 5 key / 7 文件，清单 108 key / 138 文件，`test_codex_page` 46 项、`test_ui_asset_catalog` 26 项；全量 244 套件 / 9,756 断言 / 0 失败 / 111.2s，`check_volumes.ps1 -Scope shared` 全门禁 254s PASS，四卷指纹重签、digest 42/42 不变、flow 71/71；详见 `doc/图鉴UI改造_功能拆解与素材清单.md`。
+- **2026-12-26 开幕欢迎页（Splash + 开场诗）**：退役旧 `welcome.tscn` / `welcome_page.gd` / `welcome.json` / `welcome.ogg` / `welcome_bg.jpg` 与开场 BGM；启动流改为 Godot 官方默认启动图（`ui.splash.godot_boot` 原图，keep 适配窗口，最短 1500ms）→ Lunar-Flare Studios U64/U65（2.6s，停留 2.0s，可跳过）→ 黑底白字十四行诗滚动（HF-Poet 英文 / 霞鹜文楷中文，14 对 4+4+4+2，42s，SKIP）→ 主页；全程无 BGM。新增 `test_splash_flow` 21 项、`test_opening_poem` 20 项、`test_ui_aspect` 74 项、`test_ui_asset_catalog` 30 项；素材清单 110 key / 140 文件；全量 246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s，`check_volumes.ps1 -Scope shared` 全门禁 **266s PASS**（四卷指纹重签、digest 42/42、flow 71/71 不变）；详见 `doc/开幕欢迎页_Splash技术规范与素材清单.md`。
 - **2026-12-13 工程纪律升级**：`AGENTS.md` 新增 **§15 禁止平行系统**（判定三问 / 上位模型优先 / 迁移即退役 /
   新面必须自带守卫 / 判例登记表）与 **§16 血泪教训**（本章 10 起事故、3 条血律、交付前 5 句自问）。
   跑测门禁修掉「解析失败 = 套件 0 断言也算通过」的假绿，并修回被误抹的 UTF-8 BOM。

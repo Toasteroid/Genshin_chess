@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-26（开幕欢迎页：Godot 启动图 + Lunar-Flare Studios Splash + 十四行诗滚动，无 BGM）
+
+- **启动流替换**：删除旧 `welcome.tscn` / `welcome_page.gd` / `welcome.json` / `welcome.ogg` / `welcome_bg.jpg` 与开场 BGM；新流为 `project.godot` boot splash（Godot 官方默认启动图原图 800×600 + keep 适配窗口 + 黑底 + 最短 1500ms）→ `studio_splash.tscn`（U64/U65，2.6s，停留 2.0s，0.45s 后可跳过）→ `opening_poem.tscn`（黑底白字十四行诗 14 对 4+4+4+2，HF-Poet 英文 + 霞鹜文楷中文，42s，SKIP）→ `home.tscn`；首页/关卡 BGM 保留。
+- **素材**：`game_material` 新图 U64 Logo（job `imy3c1yr239d0f2` #1，1024² RGBA）与 U65 黑边背景（job `imy3c1zwz02e3a9` #0，2560×1440，上下约 8% 纯黑）；首屏新增 Godot 官方默认启动图原图 key `ui.splash.godot_boot`（非 AI、无重绘）；旧 `ui.background.welcome` 退役；清单 **110 key / 140 文件**，`test_ui_asset_catalog` 30 项。
+- **规范与诗行**：`doc/开幕欢迎页_Splash技术规范与素材清单.md` 记录 Godot/Apple/Android/Unity 来源与落地结论；用户提供的中文 13 行按语义把第 5 行逗号处拆成两行，与英文 5–6 行对齐为 14 对 4+4+4+2，全部原文与 ■■■■■ 保留。
+- **测试/门禁**：新增 `test_splash_flow` 21、`test_opening_poem` 20；`test_ui_aspect` 74（含两新场景）；`test_architecture` 新增旧 welcome 回退禁令；真实输入跳过 + 时间缩放验证 42s 自动完成；四卷指纹重签；`check_volumes.ps1 -Scope shared` **266s PASS**；最终全量 **246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s**，digest 42/42、flow 71/71、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 `doc/开幕欢迎页_Splash技术规范与素材清单.md` 与 DECISIONS 一四五。
+
 ## 2026-12-26（图鉴页改版：动态 `codex` 数据 + 正面矩形舞台/卷宗/技能条 + U03/U61b/U62/U63/U56–U58）
 
 - **图鉴改版**：图鉴改为只读 Galgame 式档案页：左书脊三页签；舞台 U61b 750×750 + 立绘固定区 560×480；右侧正面竖长卷宗 U62 685.71×750、内容 560×620；技能条 U63 560×140；底部 72px 头像索引三态；敌人页签叠只作用于结霜层的血霜；技能条右侧箭头居中（本地 (490,57)），展开同宽详情抽屉；无技能显示 `NO SKILL`；立绘/模型 0.28s 霜融交叉淡化，模型层可旋转。旧的斜框、`geo.route_button` 斜条、`select_pawns_frame` 等全部不用。

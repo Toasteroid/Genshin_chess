@@ -1,0 +1,11 @@
+{
+  "background_key": "ui.background.studio_splash",
+  "logo_key": "ui.splash.studio_logo",
+  "wordmark": "Lunar-Flare Studios",
+  "next_scene": "res://scenes/ui/opening_poem.tscn",
+  "fade_in_seconds": 0.3,
+  "hold_seconds": 2.0,
+  "fade_out_seconds": 0.3,
+  "skip_after_seconds": 0.45,
+  "skip_fade_out_seconds": 0.2
+}

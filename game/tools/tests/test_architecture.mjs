@@ -235,6 +235,12 @@ const BANNED_SURFACES = [
     files: walk(path.join(gameDir, 'scripts'), '.gd'),
     hit: (text) => /data\/codex\/(codex|npc_docs)\.json/.test(stripComments(text)),
   },
+  {
+    label: '开幕 Splash 不得回退旧 welcome 页面与 welcome BGM',
+    hint: '启动流唯一路径：Godot boot splash → studio_splash.tscn → home.tscn；旧 welcome.* 已退役',
+    files: walk(path.join(gameDir, 'scripts'), '.gd').concat([path.join(gameDir, 'project.godot')]),
+    hit: (text) => /welcome\.tscn|welcome_page\.gd|data\/ui\/welcome\.json|welcome\.ogg|ui\.background\.welcome/.test(stripComments(text)),
+  },
 ];
 let surfaceHits = 0;
 for (const rule of BANNED_SURFACES) {

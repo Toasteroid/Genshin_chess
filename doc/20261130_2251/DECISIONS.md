@@ -4118,3 +4118,18 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **状态所有权**：`CodexPage` 持有当前页签、选中单位与视图偏好；`CodexStage` 持有实际视图模式；`CodexDossier` 持有当前单位的抽屉展开状态；`CodexRoster` 只做索引按钮与显示态。无逻辑层反向依赖、无环。
 - **验证**：`test_codex_page` **46 项**（真实视口点击页签/头像/箭头/模型/旋转/返回；全 18 条目真实可达）；`test_ui_asset_catalog` **26 项**；`test_ui_aspect` 70 项（含 codex 四档视口）；`test_architecture` 10 项；`test_content_pipeline` 19、`test_volume_audit` 25、`test_volume_fingerprints` 23；`volume_digest` 42/42、flow 71/71；`check_volumes.ps1 -Scope shared` **254s PASS**；最终全量 **244 套件 / 9,756 断言 / 0 失败 / WALL 111.2s**（ARCH_GUARD / COMMIT_GUARD PASS，SMOKE_EXIT=0）。四卷指纹重签；旧 `codex` 数据族退役、新单位/技能/`codex` 字段与素材 catalog 均已计入。
 - **未做**：敌人技能单张图标缺口（幽灵等 `icon` 为空/指向特效序列，空图标框不伪造占位）；更多技能长简介/台词；减少动态效果降级开关；选人页旧 UI 不在本次范围。
+
+## 一四五、2026-12-26 开幕欢迎页：Godot 启动图 → Lunar-Flare Studios Splash → 十四行诗滚动（无 BGM）
+
+**用户要求与审核**：① 先用 Godot 图标做第一张 Splash、第二张用工作室 Logo + 黑边背景、先调研并写技术规范、取消旧欢迎页及开场 BGM；② 后续追加：展示 UI 后，用 HF-Poet 与中文艺术字逐句对照显示十四行诗，黑底白字、作为开场滚动；③ 再追加：Lunar-Flare UI 停留稍长、Godot 默认开屏适配当前窗口并延长。审核模式选 **自动**；BGM 范围选 **仅开场段**；第一张选 **Godot 官方启动图**；用户补充了 14 行英文 / 13 行中文诗文本。
+
+**落地决策**：
+- **唯一启动流**：`project.godot` 的 boot splash（Godot 4.7.2 官方默认图 `main/splash.png` 原图，800×600，作为自定义 image + keep 适配窗口 + 黑底 + 最短 1500ms）→ `scenes/ui/studio_splash.tscn`（U64/U65；淡入 0.30 + 停留 2.00 + 淡出 0.30 = 2.6s；0.45s 后任意输入跳过）→ `scenes/ui/opening_poem.tscn`（黑底白字，HF-Poet 46px + 霞鹜文楷 30px，14 对 4+4+4+2，42s 上滚，SKIP 按钮 + 任意输入）→ `home.tscn`。全程不创建音频节点、不请求 `BgmPlayer`；主页自己的 BGM 不变。
+- **为什么不直接用默认 splash**：Godot 4.6+ 在 image 为空时固定用 disabled 模式画默认图，不随窗口缩放；用同一张官方原图作为自定义 image 才会应用 `stretch_mode=keep`。官方原图不改内容、不 AI 重绘，catalog 新增 `ui.splash.godot_boot`。
+- **唯一数据面 / 素材**：`studio_splash.json` 只驱动第二张时间线与 `next_scene`；`opening_poem.json` 保存 14 对文本、字体、颜色、间距、42s/跳过参数；图片全部由 `game_material` 整图生成并 auto 审核（U64 job `imy3c1yr239d0f2` #1；U65 job `imy3c1zwz02e3a9` #0），未选候选保留。新素材 3 key / 3 文件、旧 `ui.background.welcome` 退役；清单 110 key / 140 文件。
+- **诗行口径**：用户提供英文 14 行、中文 13 行（中文第 5 行同时对应英文 5–6 行）；中文第 5 行在逗号处拆为两行，并把中文诗节断句与英文对齐为 4+4+4+2；所有词句、标点、■■■■■ 保留，不改写翻译。中文行采用项目既有霞鹜文楷 + slight oblique 艺术字幕处理。
+- **旧面退役**：删除 welcome 场景/脚本/配置/BGM/背景与 catalog key；`project.godot` 主场景改为 studio_splash；`test_architecture.mjs` 增加旧 welcome 回退禁令；`test_ui_aspect` 换成 studio_splash / opening_poem；`test_resource_refs` 等全量检测到误重现的 welcome.tscn 后清理并复跑。
+- **状态/依赖**：`StudioSplash` 与 `OpeningPoem` 各自独占自己的推进/跳过状态，只依赖配置与 UI 字体资源，不依赖战斗/存档逻辑；无反向边、无环；页面不写全局状态。登记到 `STATE_OWNERS.md`。
+- **验证**：`test_splash_flow` 21、`test_opening_poem` 20（真实点击 SKIP、时间缩放验证自动完成、无 BGM）、`test_ui_asset_catalog` 30、`test_ui_aspect` 74、`test_architecture` 10、`test_volume_fingerprints` 23、`test_content_pipeline` 19；digest 42/42、flow 71/71；四卷指纹重签；`check_volumes.ps1 -Scope shared` **266s PASS**；最终全量 **246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s**（ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）。
+- **Gitee**：施工前已成功推送至 `https://gitee.com/toasteroid/Genshin_Chess.git`（本地 baseline c98d3aa1）；仓库提示接近配额，Splash 轮提交/推送需关注配额；未跟踪的大体量原始素材不纳入提交。
+- **未做/边界**：第一张启动图不可在页面内跳过（引擎级）；诗篇 42s 是自动节奏，用户可跳过；没有新增第五种诗篇动效/音乐；未改动主页/关卡 BGM；`ice_skip_ornate.png` 等旧素材保留在素材库。

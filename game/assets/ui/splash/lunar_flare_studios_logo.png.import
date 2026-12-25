@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxconfkivarnq"
-path="res://.godot/imported/welcome_bg.jpg-b900bb629dd83384cb5871ae65ec9750.ctex"
+uid="uid://60fsqe6xj87n"
+path="res://.godot/imported/lunar_flare_studios_logo.png-a7d9fb155882f014cb849eb92620814b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/welcome_bg.jpg"
-dest_files=["res://.godot/imported/welcome_bg.jpg-b900bb629dd83384cb5871ae65ec9750.ctex"]
+source_file="res://assets/ui/splash/lunar_flare_studios_logo.png"
+dest_files=["res://.godot/imported/lunar_flare_studios_logo.png-a7d9fb155882f014cb849eb92620814b.ctex"]
 
 [params]
 

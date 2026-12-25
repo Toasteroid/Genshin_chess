@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
-  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。",
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。",
   "source_roots": [
     "res://assets/ui/kit/",
     "res://assets/ui/geo/",
     "res://assets/ui/button/",
-    "res://assets/ui/"
+    "res://assets/ui/",
+    "res://assets/ui/splash/"
   ],
   "assets": {
     "button.HPBar": {
@@ -1245,19 +1246,6 @@
       "nine_slice": null,
       "usage": "主页背景（home.json 的 background_key）"
     },
-    "ui.background.welcome": {
-      "path": "res://assets/ui/welcome_bg.jpg",
-      "category": "background",
-      "tags": [
-        "shared",
-        "out_of_battle",
-        "background",
-        "welcome",
-        "reusable"
-      ],
-      "nine_slice": null,
-      "usage": "欢迎页背景（welcome.json 的 texture_key）"
-    },
     "ui.overlay.snow": {
       "path": "res://assets/ui/snow_overlay.png",
       "category": "overlay",
@@ -1900,6 +1888,111 @@
             "processing": "format_normalize_only"
           }
         ]
+      }
+    },
+    "ui.splash.studio_logo": {
+      "path": "res://assets/ui/splash/lunar_flare_studios_logo.png",
+      "category": "logo",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "splash",
+        "studio",
+        "logo",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": null,
+      "usage": "第二张 Splash 的 Lunar-Flare Studios 透明底图形标志（U64，job imy3c1yr239d0f2 #1，1024×1024，主体约 70%）；字标用运行时字体排版；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/splash/lunar_flare_studios_logo.png",
+            "job_id": "imy3c1yr239d0f2",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              1024,
+              1024
+            ],
+            "source_sha256": "8761a7418a61c7f29fa353ff1b4939cb3be3a4c3c1b17b41054ea2ed22a37175",
+            "sha256": "8761a7418a61c7f29fa353ff1b4939cb3be3a4c3c1b17b41054ea2ed22a37175",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "ui.background.studio_splash": {
+      "path": "res://assets/ui/splash/lunar_flare_splash_bg.png",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "splash",
+        "studio",
+        "background",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": null,
+      "usage": "第二张 Splash 的黑边背景（U65，job imy3c1zwz02e3a9 #0，2560×1440）；上下纯黑电影黑边，运行时保持 16:9 contain 并在空余处补纯黑；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/splash/lunar_flare_splash_bg.png",
+            "job_id": "imy3c1zwz02e3a9",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2560,
+              1440
+            ],
+            "final_size": [
+              2560,
+              1440
+            ],
+            "source_sha256": "04b32cc460a999021c22633416e8515a5a6ce9df3790ee83d51573ad97532f9c",
+            "sha256": "04b32cc460a999021c22633416e8515a5a6ce9df3790ee83d51573ad97532f9c",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "ui.splash.godot_boot": {
+      "path": "res://assets/ui/splash/godot_default_splash.png",
+      "category": "splash",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "splash",
+        "godot",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "第一张 Splash：Godot 4.7.2 官方默认启动图（800×600，透明底；main/splash.png 原图），作为 boot_splash/image 以 keep 等比适配窗口；非 AI 新图，商标政策允许在 Splash 中使用；整图不九宫格。",
+      "provenance": {
+        "pipeline": "godot_engine_default_splash",
+        "source": "https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/main/splash.png",
+        "license_note": "Godot Engine default boot splash; use in splash screens permitted by Godot Trademark Policy",
+        "size": [
+          800,
+          600
+        ],
+        "sha256": "54bf3f11d3e71c76e44f7012c4a8d27ecfd035f63f7c159adc00c182a0c3f932"
       }
     }
   }

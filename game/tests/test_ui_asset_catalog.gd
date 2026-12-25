@@ -1,7 +1,7 @@
 extends SceneTree
 ## 集中 UI 素材清单守卫（2026-12-25）：
 ##   - 清单可加载且 validate() 无错误；
-##   - assets/ui/kit、assets/ui/geo、assets/ui/button 的全部 PNG 与 assets/ui 根目录四张图片都登记了；
+##   - assets/ui/kit、assets/ui/geo、assets/ui/button、assets/ui/splash 的全部 PNG 与 assets/ui 根目录三张图片都登记了；
 ##   - 同一文件不被两个 key 重复登记；
 ##   - 路线按钮是 game_material 图片管线整图生成（登记 job id、通过候选、sha256），不是手拼/手改图；
 ##   - 页面统一入口 UiStyle.ui_texture 能从清单取图，样式边距来自清单。
@@ -10,7 +10,6 @@ const CatalogClass = preload("res://scripts/ui/ui_asset_catalog.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const TOP_LEVEL_IMAGES: Array[String] = [
 	"res://assets/ui/index_bg.png",
-	"res://assets/ui/welcome_bg.jpg",
 	"res://assets/ui/home_bg.jpg",
 	"res://assets/ui/snow_overlay.png",
 ]
@@ -49,7 +48,7 @@ func _run() -> void:
 			registered[asset_path] = key
 	var missing_files: Array[String] = []
 	for dir_path: String in [
-		"res://assets/ui/kit", "res://assets/ui/geo", "res://assets/ui/button",
+		"res://assets/ui/kit", "res://assets/ui/geo", "res://assets/ui/button", "res://assets/ui/splash",
 	]:
 		for png_path: String in _png_paths(dir_path):
 			if not registered.has(png_path):
@@ -58,13 +57,13 @@ func _run() -> void:
 	for top_path: String in TOP_LEVEL_IMAGES:
 		if not registered.has(top_path):
 			top_unregistered.append(top_path)
-	_check("kit/geo/button 全部 PNG 已登记（未登记 %s）" %
+	_check("kit/geo/button/splash 全部 PNG 已登记（未登记 %s）" %
 		(str(missing_files) if not missing_files.is_empty() else "0"), missing_files.is_empty())
-	_check("assets/ui 根目录四张背景/叠图已登记（未登记 %s）" %
+	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 138）、key 数 %d（应 108）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 138 and CatalogClass.keys().size() == 108)
+	_check("清单登记文件数 %d（应 140）、key 数 %d（应 110）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 140 and CatalogClass.keys().size() == 110)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -254,9 +253,74 @@ func _run() -> void:
 	_check("图鉴新素材 5 key / 7 来源：auto 审核、job/候选/路径/sha256 与入库文件一致", codex_prov_ok)
 	_check("图鉴新素材均可通过 UiStyle.ui_texture 取图且尺寸正确（U03/U61b/U62/U63/U56–U58）", codex_textures_ok)
 
+	# Splash 新素材（2026-12-26）：U64 Logo、U65 黑边背景；旧 welcome 背景退役。
+	var splash_specs: Array[Dictionary] = [
+		{"key": "ui.splash.studio_logo", "job": "imy3c1yr239d0f2", "index": 1,
+			"size": Vector2(1024, 1024),
+			"sha": "8761a7418a61c7f29fa353ff1b4939cb3be3a4c3c1b17b41054ea2ed22a37175"},
+		{"key": "ui.background.studio_splash", "job": "imy3c1zwz02e3a9", "index": 0,
+			"size": Vector2(2560, 1440),
+			"sha": "04b32cc460a999021c22633416e8515a5a6ce9df3790ee83d51573ad97532f9c"},
+	]
+	var splash_ok: bool = true
+	var splash_textures: Array[Texture2D] = []
+	for spec: Dictionary in splash_specs:
+		var key: String = str(spec.get("key", ""))
+		var path: String = CatalogClass.path(key)
+		var entry: Dictionary = CatalogClass.describe(key)
+		var prov: Dictionary = entry.get("provenance", {}) as Dictionary
+		var sources: Array = prov.get("sources", []) as Array
+		var source: Dictionary = sources[0] as Dictionary if sources.size() == 1 else {}
+		var hash_value: String = str(source.get("sha256", ""))
+		splash_ok = splash_ok and str(prov.get("pipeline", "")) == "game_material.image" \
+			and str(prov.get("selection", "")) == "auto" \
+			and str(source.get("job_id", "")) == str(spec.get("job", "")) \
+			and int(source.get("index", -1)) == int(spec.get("index", -1)) \
+			and bool(source.get("approved", false)) \
+			and str(source.get("path", "")) == path \
+			and hash_value == str(spec.get("sha", "")) \
+			and FileAccess.file_exists(path) and FileAccess.get_sha256(path) == hash_value
+		var tex: Texture2D = UiStyleClass.ui_texture(key)
+		splash_textures.append(tex)
+		splash_ok = splash_ok and tex != null and tex.get_size() == (spec.get("size") as Vector2)
+	_check("Splash 新素材 U64/U65：auto 审核、job/候选/路径/sha256/尺寸与入库文件一致", splash_ok)
+	var splash_bg: Texture2D = splash_textures[1] if splash_textures.size() > 1 else null
+	var black_band_ok: bool = false
+	if splash_bg != null:
+		var image: Image = splash_bg.get_image()
+		black_band_ok = image != null and _top_bottom_dark(image)
+	_check("Splash 背景上下各约 8% 为纯黑电影黑边", black_band_ok)
+	_check("旧欢迎页背景 key 与其文件已退役（不再保留第二张开场背景数据面）",
+		not CatalogClass.has_asset("ui.background.welcome")
+		and not FileAccess.file_exists("res://assets/ui/welcome_bg.jpg"))
+	var boot_entry: Dictionary = CatalogClass.describe("ui.splash.godot_boot")
+	var boot_prov: Dictionary = boot_entry.get("provenance", {}) as Dictionary
+	var boot_path: String = CatalogClass.path("ui.splash.godot_boot")
+	var boot_tex: Texture2D = UiStyleClass.ui_texture("ui.splash.godot_boot")
+	_check("第一张 Splash 使用 Godot 官方默认启动图原图（800×600、sha256 一致、无 AI 重绘）",
+		str(boot_prov.get("pipeline", "")) == "godot_engine_default_splash"
+		and str(boot_prov.get("sha256", "")) == "54bf3f11d3e71c76e44f7012c4a8d27ecfd035f63f7c159adc00c182a0c3f932"
+		and FileAccess.file_exists(boot_path)
+		and FileAccess.get_sha256(boot_path) == str(boot_prov.get("sha256", ""))
+		and boot_tex != null and boot_tex.get_size() == Vector2(800, 600)
+		and str(ProjectSettings.get_setting("application/boot_splash/image", "")) == boot_path)
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+func _top_bottom_dark(image: Image) -> bool:
+	var width: int = image.get_width()
+	var height: int = image.get_height()
+	if width <= 0 or height <= 0:
+		return false
+	for y: int in [0, 10, 40, 60, height - 61, height - 41, height - 11, height - 1]:
+		for x: int in [0, width / 4, width / 2, width * 3 / 4, width - 1]:
+			var color: Color = image.get_pixel(x, y)
+			if color.r > 0.04 or color.g > 0.04 or color.b > 0.04:
+				return false
+	return true
 
 
 ## 只列指定目录的直接子级 PNG（不递归；UI 素材库的这些目录是平铺的）。

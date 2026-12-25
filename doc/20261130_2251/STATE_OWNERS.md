@@ -17,6 +17,8 @@
 | 被抱关系 | **UnitState**（抱人者 `carrying_id` / 被抱者 `carried_by_id`） | **CarryAction**（pick_up / put_down，唯一写入口） | 一人只抱一个、一人只被一个抱；玩法模式下被抱者离开棋盘（不挡路不可选中）；释放必须立刻归位到格心；演出（detach=false）保留逻辑格 | test_carry_action / test_ui_cinematic_runner |
 | 技能栏 / 角色技能面板 / 顶部信息栏的显示对象 | session.current_unit() | _refresh_skill_bar（唯一入口） | 永远显示当前单位，不接受陈旧 actor | test_ui_hud_layout |
 | 当前音乐 | BgmPlayer（root 常驻） | play_spec / stop | 换场景必须有人显式重置；同一首不重播 | test_bgm |
+| 开幕启动流的推进/跳过 | `StudioSplash`（`scripts/ui/studio_splash.gd`，场景内唯一） | `_ready` 时间线 Tween / `_request_skip` / `_input` | 0.45s 前输入忽略；离开锁 `_leaving` 只触发一次；全程无音频节点、不请求 BgmPlayer；下一场景只由配置 `next_scene` 决定；`_cover` 后 0.1s 应用 DisplaySettings 一次 | test_splash_flow |
+| 开场诗滚动/跳过 | `OpeningPoem`（`scripts/ui/opening_poem.gd`，场景内唯一） | `_process` / `_request_skip` / `SkipButton.pressed` / `_input` | 14 对 4+4+4+2 文本只来自 `opening_poem.json`；滚动或 SKIP 只触发一次离开；无可写全局状态、无 BGM；`home_scene` 配置决定目标 | test_opening_poem |
 | BGM 的「谁决定放哪一首」 | **剧本 bgm 动作**（唯一模型，vol1/vol2 共用） | 关卡 json 的 script.chapters[].steps 里写 `{op:"bgm"}` | 数据里只有一套：每章开头声明本章音乐（同池重复声明不重播）；`battle_start` 之后紧跟一条战斗曲；`level JSON` 不再有 bgm 段 | test_betegale_bgm / test_bgm |
 | 开火交互（点两次才开火） | BattleTargetIntents.interact_target / on_click | 敌人(TARGET_ENEMY/CONFIRM) 与 靶子(INTERACT) **共用同一段两段式**；armed 只决定武器，不决定点几次 | test_skill_aim_toggle / test_skill_aim_target / test_story_tutorial_flow |
 | 开火瞄准态（armed + locked） | BattleTargetIntents | arm_fire / lock / disarm（唯一入口） | armed 非空 ⇔ 绿框 + 绿三角；locked 决定「点敌人 = 锁定还是开火」；arm 重置 locked，disarm 同时清两者；换人/移动/开火/输入锁/战斗结束必须 disarm | test_skill_aim_toggle / test_weapon_range_hover / test_ui_battle_scene_flow |

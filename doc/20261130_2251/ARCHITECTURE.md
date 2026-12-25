@@ -151,6 +151,11 @@ BattleAction（事件/行动栈）
 - 图鉴：`scenes/ui/codex.tscn` + `codex_page.gd`；角色 / NPC / 敌人三页签；
   数据在带 `codex` 块的单位 JSON（扫描 `data/units`），技能用 `ContentRegistry.expand_skills()` 展开；
   旧 `data/codex/codex.json` / `npc_docs.json` 与 `codex` 内容族已退役。
+- 开幕：`project.godot` boot splash（Godot 官方默认启动图原图，keep 适配窗口，最短 1500ms）→
+  `scenes/ui/studio_splash.tscn`（Lunar-Flare Studios U64/U65，2.6s，可跳过）→
+  `scenes/ui/opening_poem.tscn`（HF-Poet + 霞鹜文楷，黑底白字十四行诗，42s，可跳过）→
+  `scenes/ui/home.tscn`；全程无 BGM。旧 `welcome.tscn` / `welcome.json` / `welcome.ogg` / `welcome_bg.jpg` 退役；
+  首屏/第二张/诗篇不创建也不请求 `BgmPlayer`，主页/关卡 BGM 既有逻辑不变。
 
 ## 7. 存档与暂停菜单（2026-12）
 

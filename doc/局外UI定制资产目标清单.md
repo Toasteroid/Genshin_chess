@@ -11,7 +11,7 @@
 
 ## 0. 结论速览
 
-> **2026-12-26 进度提醒**：欢迎页、主页已定制；选关页已多轮落地（§5.10–§5.14）；**继续游戏（存档）页（§5.15）、设置页（§5.16）、图鉴页（§5.17）均已完成改版**；仅选人页仍未替换。路线按钮已纠正为 AI 整图生成（§5.14），设置页复用同一套 normal/hover 整图；图鉴页新增 5 key / 7 文件，AI 素材清单现为 **108 key / 138 文件**。本节 §5.1–§5.9 的 54 张目标主要作为选人页与共享件的基线，其中选关、存档、设置、图鉴部分已被后续迭代覆盖。存档页交接见 `doc/继续游戏UI改造_功能拆解与素材清单.md`，设置页交接见 `doc/设置页UI改造_功能拆解与素材清单.md`，图鉴页交接见 `doc/图鉴UI改造_功能拆解与素材清单.md`，路线按钮与集中素材交接见 `doc/选关路线按钮与UI素材集中管理_交接.md`。
+> **2026-12-26 进度提醒**：选关页多轮落地（§5.10–§5.14）；**继续游戏（存档）页（§5.15）、设置页（§5.16）、图鉴页（§5.17）、开幕 Splash + 开场诗（§5.18）均已完成改版**；仅选人页仍未替换。旧欢迎页 `welcome.*` 与其 BGM/背景已在 §5.18 退役（上文 §5.1–§5.9 关于欢迎页的“已定制/保留”为历史记录）。路线按钮已纠正为 AI 整图生成（§5.14）；图鉴页新增 5 key / 7 文件，Splash 轮新增 3 key / 3 文件、退役 1 key / 1 文件；AI 素材清单现为 **110 key / 140 文件**。本节 §5.1–§5.9 的 54 张目标主要作为选人页与共享件的基线，其中选关、存档、设置、图鉴、欢迎部分已被后续迭代覆盖。存档页交接见 `doc/继续游戏UI改造_功能拆解与素材清单.md`，设置页交接见 `doc/设置页UI改造_功能拆解与素材清单.md`，图鉴页交接见 `doc/图鉴UI改造_功能拆解与素材清单.md`，开幕页交接见 `doc/开幕欢迎页_Splash技术规范与素材清单.md`，路线按钮与集中素材交接见 `doc/选关路线按钮与UI素材集中管理_交接.md`。
 
 1. **未完成的 5 个局外页面全部是“前期简易绘制”**，没有页面自己的界面外壳贴图：
    - 选关、选人、图鉴：`GradientTexture2D` 深蓝渐变底 + 全 `StyleBoxFlat`（卡片/面板/胶囊/按钮）+ 极少默认控件；
@@ -405,6 +405,14 @@
 - **素材与守卫**：U03/U61b/U62/U63/U56–U58 入库 `assets/ui/kit/`，`5 key / 7 文件`；catalog provenance 含 job/index/approved/sha256；清单 **108 key / 138 文件**，`test_ui_asset_catalog` **26 项**，`test_codex_page` **46 项**（真实点击页签/头像/箭头/模型切换/旋转/返回），`test_ui_aspect` 覆盖 codex（70 项）；`test_architecture` 通过。
 - **门禁记录**：全量 **244 套件 / 9,756 断言 / 0 失败 / 111.2s**；`check_volumes.ps1 -Scope shared` 全门禁 **254s PASS**；四卷指纹已重签，`volume_digest` 42/42 不变，flow 71/71；旧 `codex` 数据族移除后的指纹已更新；详见 `doc/图鉴UI改造_功能拆解与素材清单.md`。
 - **仍待做**：敌人技能单张图标缺口（幽灵等 `icon` 为空/指向特效序列）；更多技能的长简介与台词文案；选人页仍沿用旧 UI。
+
+### 5.18 开幕欢迎页：Godot 启动图 + Lunar-Flare Studios Splash + 十四行诗滚动（2026-12-26）
+
+- **启动流**：`project.godot` 的 boot splash（Godot 官方默认启动图原图 `ui.splash.godot_boot`，`keep` 适配窗口、最短 1500ms、黑底）→ `studio_splash.tscn`（U64/U65，2.6s，其中停留 2.0s）→ `opening_poem.tscn`（42s 黑底白字诗篇，SKIP）→ `home.tscn`；无 BGM。
+- **旧页退役**：删除 `welcome.tscn`、`welcome_page.gd`、`welcome.json`、`welcome.ogg`、`welcome_bg.jpg`（及导入 sidecar）；catalog 移除 `ui.background.welcome`。旧欢迎页 BGM 不再播放；主页/关卡既有 BGM 保留。
+- **Splash 新素材**：U64 Logo（job `imy3c1yr239d0f2` #1，1024×1024 RGBA 透明底）与 U65 背景（job `imy3c1zwz02e3a9` #0，2560×1440，上下约 8% 纯黑电影黑边）均 `game_material` auto 审核；另以 Godot 4.7.2 官方默认启动图原图作首屏（800×600，非 AI、无重绘）。新增 3 key / 3 文件，catalog 最终 **110 key / 140 文件**。
+- **诗篇**：HF-Poet 英文 + 霞鹜文楷中文艺术字，纯白字、纯黑底，14 对 4+4+4+2；用户原文中文第 5 行在逗号处拆为两行并与英文 5–6 行对齐，所有词句与 ■■■■■ 保留；42s 自动上滚、右下 `SKIP >>`、任意输入跳过。
+- **守卫与记录**：`test_splash_flow` 21、`test_opening_poem` 20、`test_ui_aspect` 74（含两新场景）、`test_ui_asset_catalog` 30、`test_architecture` 新禁令；全量 **246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s**，`check_volumes.ps1 -Scope shared` **PASS（266s）**；指纹重签、digest 42/42、flow 71/71；详见 `doc/开幕欢迎页_Splash技术规范与素材清单.md`。
 
 ## 6. 可选增强包（23 张；不计入 54）
 
