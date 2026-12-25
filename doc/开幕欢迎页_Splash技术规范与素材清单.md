@@ -233,6 +233,7 @@
 ## 九、Gitee 上传记录
 
 - 上传前 local `master` 已包含 29 个领先提交；`git push origin master` 至 `https://gitee.com/toasteroid/Genshin_Chess.git` 成功。
-- 另一次提交 `c98d3aa1`（`feat(ui): 设置页与图鉴页改版 + 动态 codex 档案数据与 AI 整图素材`）已上传，作为 Splash 施工前的工作树截点。
-- Gitee 仓库容量警告：推送后仓库大小约 994MB（远端提示超过 819MB 且已使用 80%+ 配额）；因此大量本地未跟踪的源素材（根 `backgrounds/`、`musics/`、`fonts/`、`textures/` 新文件）与原始构建物未纳入本次提交，也不应盲目提交。后续 Splash/诗篇改动需要单独提交；若配额继续阻塞，先与用户确认 Gitee LFS/清理策略。
+- 另一次提交 `c98d3aa1`（`feat(ui): 设置页与图鉴页改版 + 动态 codex 档案数据与 AI 整图素材`）已上传。
+- **本轮 Splash / 诗篇提交 `fc0613a9` 已推送至 Gitee master**（`c98d3aa1..fc0613a9`，含 U64/U65、Godot 官方启动图、新场景/脚本/测试/文档与旧 welcome 删除）。推送退出码 0；远端仍提示：仓库大小 **1000.598MB** 超过 819MB 且已用 80%+ 配额。删除的 `welcome.ogg` 等文件仍留在 Git 历史中，历史体积不会因删除而缩小。
+- 因此大量本地未跟踪的源素材（根 `backgrounds/`、`musics/`、`fonts/`、`textures/` 新文件）与原始构建物未纳入本次提交，也不应盲目提交。后续若 Gitee 配额继续阻塞，先与用户确认 Gitee LFS / 历史清理策略。
 - 本地 `.gitignore` 已追加 `API-KEY.txt`、`_rollback/`、`game/bin/`、临时探针/预览输出、`__pycache__` 等保护项，避免敏感/生成物被误提交。

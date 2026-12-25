@@ -4131,5 +4131,5 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **旧面退役**：删除 welcome 场景/脚本/配置/BGM/背景与 catalog key；`project.godot` 主场景改为 studio_splash；`test_architecture.mjs` 增加旧 welcome 回退禁令；`test_ui_aspect` 换成 studio_splash / opening_poem；`test_resource_refs` 等全量检测到误重现的 welcome.tscn 后清理并复跑。
 - **状态/依赖**：`StudioSplash` 与 `OpeningPoem` 各自独占自己的推进/跳过状态，只依赖配置与 UI 字体资源，不依赖战斗/存档逻辑；无反向边、无环；页面不写全局状态。登记到 `STATE_OWNERS.md`。
 - **验证**：`test_splash_flow` 21、`test_opening_poem` 20（真实点击 SKIP、时间缩放验证自动完成、无 BGM）、`test_ui_asset_catalog` 30、`test_ui_aspect` 74、`test_architecture` 10、`test_volume_fingerprints` 23、`test_content_pipeline` 19；digest 42/42、flow 71/71；四卷指纹重签；`check_volumes.ps1 -Scope shared` **266s PASS**；最终全量 **246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s**（ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）。
-- **Gitee**：施工前已成功推送至 `https://gitee.com/toasteroid/Genshin_Chess.git`（本地 baseline c98d3aa1）；仓库提示接近配额，Splash 轮提交/推送需关注配额；未跟踪的大体量原始素材不纳入提交。
+- **Gitee**：施工前已成功推送至 `https://gitee.com/toasteroid/Genshin_Chess.git`（本地 baseline c98d3aa1）；本轮 Splash/诗篇提交 `fc0613a9` 已推送（`c98d3aa1..fc0613a9`，退出码 0）；远端提示仓库 1000.598MB 超 819MB、配额已用 80%+；未跟踪的大体量原始素材不纳入提交，后续再推需关注配额。
 - **未做/边界**：第一张启动图不可在页面内跳过（引擎级）；诗篇 42s 是自动节奏，用户可跳过；没有新增第五种诗篇动效/音乐；未改动主页/关卡 BGM；`ice_skip_ornate.png` 等旧素材保留在素材库。
