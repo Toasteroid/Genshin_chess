@@ -441,11 +441,13 @@ func _rebuild_chapter_body() -> void:
 
 	for i: int in active_levels.size():
 		var row: Control = _make_level_row(active_levels[i], i)
-		scroll_content.add_child(row)
+		# 先定尺寸再入树：带自动换行描述的 PanelContainer 若以 0 宽入树，会把“0 宽换行”的
+		# 巨高最小尺寸缓存下来；重新切回本路线时行高会撑成数千像素（真实复现）。
 		row.position = Vector2(
 			PANEL_BASE_X - RAIL_STEP_X * float(i),
 			SCROLL_TOP_PAD + PANEL_STEP_Y * float(i))
 		row.size = Vector2(PANEL_WIDTH, PANEL_HEIGHT)
+		scroll_content.add_child(row)
 
 	scroll_area.setup(scroll_content, content_height, RAIL_SLOPE, OVERSCROLL_LIMIT)
 	scrollbar.bind_scroller(scroll_area)

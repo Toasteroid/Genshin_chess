@@ -261,8 +261,15 @@ func _test_route_tabs_and_divider() -> void:
 	await _click_control(tabs["vodyanitsa"] as Control)
 	var cards_back: Array[Control] = _level_cards(page)
 	progress_value = page.find_child("ProgressValue", true, false) as Label
-	_check("切回沃雅妮莎线：三关恢复、滚动条恢复、进度 00 / 03",
-		cards_back.size() == 3 and page.scroll_area != null and page.scrollbar != null
+	# 切回时重建 PanelContainer；带自动换行的描述若在 0 宽时入树会把行高撑成数千像素
+	# （用户 2026-12-25 报障），所以必须同时断言切回后三张卡仍是 900×268。
+	var cards_back_size_ok: bool = cards_back.size() == 3
+	for card: Control in cards_back:
+		if absf(card.size.x - 900.0) > 1.0 or absf(card.size.y - 268.0) > 1.0:
+			cards_back_size_ok = false
+	_check("切回沃雅妮莎线：三关恢复、卡高仍 900×268、滚动条恢复、进度 00 / 03",
+		cards_back.size() == 3 and cards_back_size_ok
+		and page.scroll_area != null and page.scrollbar != null
 		and progress_value != null and progress_value.text == "00 / 03")
 
 	page.queue_free()

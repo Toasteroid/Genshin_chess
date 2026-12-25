@@ -1181,3 +1181,8 @@
 
 - 用户反馈“引号反了”：`campaign.json` 两处 `”黄金城“`/`”第一次妖精联军“` 改为中文正引号 `“黄金城”`/`“第一次妖精联军”`；其余描述与标题不变（DECISIONS 一四〇）。
 - 四卷指纹复签（vol1/vol3 因引号修正；shared/vol2 因上一提交前 `ui_asset_catalog.json` 换行规范化后旧基线未及更新）；`test_volume_fingerprints` 23/23、相关关卡/选关/campaign 测试与 doc integrity 31/31 通过；volume_digest 42/42 不变；未重跑全量门禁（仍 243/9,686）。
+
+## 2026-12-25（切回排版）修复沃雅妮莎线切走再切回后卡片被自动换行最小高度撑坏
+
+- 用户报障：沃雅妮莎线选中→切其他线→切回，排版乱。根因是 `_rebuild_chapter_body` 先 `add_child(row)` 后设尺寸，多行 `LevelDescription` 自动换行让 PanelContainer 以 0 宽入树时记下巨高最小尺寸（实拍三卡高度 2343/1560/2127）；修复为先设 row.position/row.size 再入树。详见 REGRESSIONS 十七 / DECISIONS 一四一。
+- 守卫：test_level_select_diagonal_scroll 的“切回”断言加入卡高仍 900×268；相关 4 套件全绿；只改 GDScript/测试/文档，指纹/digest/flow 不变；未重跑全量门禁（仍 243/9,686）。

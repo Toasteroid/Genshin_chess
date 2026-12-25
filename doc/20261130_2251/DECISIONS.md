@@ -4049,3 +4049,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - vol3 `b0c0f9547d992ec6f5c980c1a4f47ed281df1848164109a689e7deb7c3238cfc`
 
 **验证**：`test_volume_fingerprints` 23/23、`test_level_select_page` 13、`test_level_select_diagonal_scroll` 32、`test_vol3_difficulty_ui` 69、`test_campaign_graph` 18、`test_doc_integrity` 31/31 通过；`volume_digest` 42/42 不变。未重跑全量门禁（套件/断言数未变，243/9,686）。
+
+---
+
+## 一四一、2026-12-25 修复选关页切回沃雅妮莎线时卡片被自动换行最小高度撑坏
+
+**用户报障**：“沃雅妮莎线选中后，切到其他线后再切回，排版会乱掉。”临时窗口探针复现：真实点击薇斯纳→奥黛塔→沃雅妮莎后，三张 PanelContainer 高度由 900×268 变为 900×2343 / 900×1560 / 900×2127。
+
+**根因/修复**：`_rebuild_chapter_body()` 先 `add_child(row)` 再设 `row.size`；`LevelDescription` 自动换行让 PanelContainer 以 0 宽入树时记下巨高最小尺寸，随后 Label 宽度恢复 516px 但普通 Control 父级不把 Row 缩回 268。修复为先设 `row.position`/`row.size` 再入树。详见 REGRESSIONS 十七。
+
+**验证**：修后初始与切回截图逐字节一致（sha256 相同）；`test_level_select_diagonal_scroll` 32（“切回”断言已带 900×268 卡高守卫）、`test_level_select_page` 13、`test_ui_asset_catalog` 17、`test_volume_fingerprints` 23 全绿；只改 GDScript/测试/文档，无数据改动，volume_fingerprints/digest/battle_flow_10 均不变。未跑全量门禁（套件/断言数仍 243/9,686）。

@@ -518,3 +518,11 @@
 - **固化**：新增 `AGENTS.md §0.3`（三条最高优先级之一）——已跑通管线是用户资产、插画性 UI 美术必须整图生成、禁止拆件拼装、方案变更先确认、保留旧产物与备用候选、人工审核每一步停等、违反即纠正并记事故；本套件入口 `test_ui_asset_catalog.gd` 后续增加 `game_material` job id/通过候选的来源守卫；`DECISIONS.md` 一三七与 `CHANGELOG.md` 同日事故条目登记。
 - **教训一句话**：**“已跑通”不是可被 Agent 自行优化的建议，而是用户的既定方案；手拼装饰性整图是对用户方案与劳动的越权替换。**
 
+## 十七、2026-12-25 选关页切回沃雅妮莎线后排版被撑坏（自动换行 Label 以 0 宽入树 → 巨型最小高度）
+
+- **现象（用户报障）**：沃雅妮莎线选中后，切到薇斯纳线/奥黛塔线，再切回沃雅妮莎线，右侧三张关卡卡排版乱掉；临时窗口探针实测三卡高度由 268 撑成 **2343 / 1560 / 2127 px**（宽度仍 900，标题/描述宽度仍 516）。
+- **复现**：实例化选关页 → 真实 `push_input` 点薇斯纳 → 点奥黛塔 → 点回沃雅妮莎；等待布局后读 `PanelContainer.size`，切回后三卡高度全部异常（初始为 268）。
+- **根因**：`level_select_page.gd::_rebuild_chapter_body()` 先 `scroll_content.add_child(row)`，再设置 `row.size = (900,268)`；描述 Label `LevelDescription` 自动换行后，`PanelContainer` 以 0 宽入树时把“0 宽换行”的巨高最小尺寸算进去，行尺寸被撑大。随后 Label 虽已按 516px 正确换行（2–3 行），但 Row 的父节点是普通 `Control`（不是 Container），不会在最小尺寸回落时把它缩回 268。初始构建因入树/布局时序不同未触发；切回时触发。
+- **引入**：`a579f982`（关卡描述由单行 `subtitle` 改为多行 `description`）暴露了 `_rebuild_chapter_body` 既有的“先入树、后设尺寸”写法；单行截断时最小高度不随宽度膨胀，所以此前未出现。
+- **修复**：先把 `row.position` / `row.size` 设好，再 `scroll_content.add_child(row)`（让 PanelContainer 以 900 宽入树，最小高度从一开始就按正确换行宽度计算）；不新增数据面/不改滚动逻辑。
+- **守卫**：`game/tests/test_level_select_diagonal_scroll.gd` 原有“切回沃雅妮莎线”断言加入“三卡仍为 900×268”；修复后该套件 **32/32** 通过（未增加断言总数）。验证：`test_level_select_diagonal_scroll` 32、`test_level_select_page` 13、`test_ui_asset_catalog` 17、`test_volume_fingerprints` 23 全绿；`volume_fingerprints`/digest/battle_flow_10 不变；临时探针与截图已清理。
