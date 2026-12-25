@@ -36,10 +36,10 @@ project/assembly_name="Genshin_chess"
 
 enabled=PackedStringArray("res://addons/StyleboxFancy/plugin.cfg", "res://addons/better-terrain/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
+[gui]
+
+theme/custom_font="res://assets/fonts/SourceHanSansCN-Regular.otf"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
-
-[rendering]
-
-rendering_device/driver.windows="vulkan"

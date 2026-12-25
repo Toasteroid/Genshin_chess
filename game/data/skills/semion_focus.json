@@ -1,0 +1,13 @@
+{
+  "volume": "shared",
+  "id": "semion_focus",
+  "name": "专注",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "icon": "res://assets/ui/char_skill_assets/npc_Semion_Eghove_XIII/skill2.png",
+  "description": "对同一敌人第1/2/3次及以后造成伤害时，分别造成原本伤害的110%/125%/160%，向上取整。该增伤效果与其他所有效果独立计算。",
+  "effect": "",
+  "schema_version": 1,
+  "ap_max": 0
+}

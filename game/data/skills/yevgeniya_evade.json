@@ -1,0 +1,13 @@
+{
+  "volume": "shared",
+  "id": "yevgeniya_evade",
+  "name": "腾挪",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "icon": "res://assets/ui/char_skill_assets/npc_Yevgeniya_Shalaev_IX/skill2.png",
+  "description": "对于离自身较近（直线距离小于5格）的敌人，额外增加67.5%最终闪避率。",
+  "effect": "",
+  "schema_version": 1,
+  "ap_max": 0
+}

@@ -1,0 +1,13 @@
+{
+  "volume": "shared",
+  "id": "jeremia_slip",
+  "name": "脚底抹油",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "icon": "res://assets/ui/char_skill_assets/npc_Jeremia_Chernienko_IV/skill3.png",
+  "description": "自身回合结束时如果位于浅水区或沙地，则下一回合开始时，令自身当回合必定最先行动，且当回合SPEED增加5格。",
+  "effect": "",
+  "schema_version": 1,
+  "ap_max": 0
+}

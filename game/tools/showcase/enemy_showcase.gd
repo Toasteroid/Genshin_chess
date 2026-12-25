@@ -7,7 +7,7 @@ extends Node2D
 
 const MANIFEST_PATH: String = "res://tools/asset_tools/enemy_showcase_manifest.json"
 const OUT_REL: String = "../doc/enemy_pawns_preview/enemy_showcase_ingame.png"
-const FONT_PATH: String = "res://assets/fonts/STKaiti.ttf"
+const FONT_PATH: String = "res://assets/fonts/SourceHanSansCN-Regular.otf"
 const CELL: float = 32.0
 const VIEWS_PER_UNIT: int = 3
 const UNITS_PER_ROW: int = 5

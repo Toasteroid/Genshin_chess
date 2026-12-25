@@ -1,5 +1,15 @@
 # ===== 本地敏感文件（禁止提交）=====
 gitee_token.txt
+API-KEY.txt
+_rollback/
+
+# ===== 本地生成物 / 临时探针（不进版本库）=====
+game/bin/
+game/tools/asset_tools/__pycache__/
+game/tests/_tmp_*
+_tmp_codex_*
+spinebridge-*.zip
+recover_preview2.js
 
 # ===== Godot 缓存与导入产物（AGENTS.md §5 禁止提交 .godot/）=====
 .godot/

@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-26（图鉴页改版：动态 `codex` 数据 + 正面矩形舞台/卷宗/技能条 + U03/U61b/U62/U63/U56–U58）
+
+- **图鉴改版**：图鉴改为只读 Galgame 式档案页：左书脊三页签；舞台 U61b 750×750 + 立绘固定区 560×480；右侧正面竖长卷宗 U62 685.71×750、内容 560×620；技能条 U63 560×140；底部 72px 头像索引三态；敌人页签叠只作用于结霜层的血霜；技能条右侧箭头居中（本地 (490,57)），展开同宽详情抽屉；无技能显示 `NO SKILL`；立绘/模型 0.28s 霜融交叉淡化，模型层可旋转。旧的斜框、`geo.route_button` 斜条、`select_pawns_frame` 等全部不用。
+- **动态数据**：18 个单位加 `codex` 块（角色 2、NPC 8、敌人 8）；3 位文档 NPC 迁为正式单位与 9 个技能；`CodexCatalog` 只扫描 `data/units`，技能由 `ContentRegistry.expand_skills()` 展开；Vodyanitsa 3 个技能补 `long_description` / `lines`（其他技能详情抽屉先展示完整 `description`，不写占位文案）。删除旧 `data/codex/codex.json` / `npc_docs.json` 与 `codex` 全局数据族；`test_architecture.mjs` 新增防回退禁令。
+- **素材**：`game_material` 管线新图 U03/U61b/U62/U63/U56–U58 入库 `assets/ui/kit/` 并登记 provenance（job/index/approved/sha256），`5 key / 7 文件`；集中清单 103→**108 key / 138 文件**；`test_ui_asset_catalog` 24→**26 项**。
+- **测试**：新增/重写 `test_codex_page` **46 项**（真实视口点击页签、头像索引、技能箭头展开/收起、模型切换、旋转、返回主页；全 18 条目可达）；`test_ui_aspect` 加入 codex 后 70 项；四卷指纹重签、digest 42/42 不变、flow 71/71；`check_volumes.ps1 -Scope shared` **254s PASS**；最终全量 **244 套件 / 9,756 断言 / 0 失败 / WALL 111.2s**，ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一四四与 `doc/图鉴UI改造_功能拆解与素材清单.md`。
+
 ## 2026-12-19（vol3 开工 T0–T1：口径冻结 + Hediff AP 上限修正）
 
 - **后续两需求：幽灵显形逃跑拉绳 + 护甲完全吸收 BLOCK（2026-12-21）**：① `AiWeights.flee_leash_distance`（`fatui_ghost.json`=6，数据驱动）→ `TacticalAi` 显形逃跑/普通站位统一套切比雪夫拉绳：距最近我方单位 ≤6 格，已在绳外只允许靠近/原地（旧代码逃跑可到 11 格）；隐藏状态不生效；② 新增 `CombatDamage.fully_absorbed_by_armor`（仅目标有 ARMOR 且伤害≤护甲、减伤后仍>0 才算）与 `BattleEvent.Kind.ARMOR_BLOCKED`：命中但被护甲完全吸收才发，MISS 仍只出 MISS；Attack/Overwatch/Opportunist/Rocket/区域/大风车/翔坠/链枷/分裂人/撬棍全部接入；`FloatTextComponents.block()` 在既有 `FloatTextLayer` 组件目录新增银白色 `BLOCK`（Color 0.90/0.92/0.96）——飘字自 T11 起已全部统一走 FloatTextLayer+FloatTextComponents（组件 10→11），无旁路绘制；新增 `test_followup_ghost_leash_block` 22 项，更新 `test_float_text_layer` 114、`test_character_skills` 38（第二段 BLOCK）；`volume_fingerprints` 仅 shared+vol3、`volume_digest` 仅 vol3 3 个战斗种子重签，flow/存档/bigmap 不变；`-Scope shared` 最终 PASS（详见 DECISIONS 一三〇 / REGRESSIONS 十五）。
@@ -1195,3 +1202,12 @@
 - 测试：`test_saves_page` 11→22、`test_saves_manage` 27→33、`test_ui_asset_catalog` 17→22；新增真实鼠标点击排序/改名/确认/删除、真实点击槽位 3 后切到 `level_select.tscn`、文案禁令、50 槽全量布局、共享结霜底边与素材接线守卫。实拍 1920×1080 存 `doc/继续游戏UI改造_实装预览.png`。
 - 四卷指纹重签（shared `99625d64…`、vol1 `2fb6aab…`、vol2 `66e32d7…`、vol3 `aecacc9…`），digest 42/42 不变。最终门禁 `check_volumes.ps1 -Scope shared` PASS（255s）：全量 **243 套件 / 9,708 断言 / 0 失败 / WALL 114.9s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；doc integrity 32/32。脚本 274 gd（ui 108）、测试 243、data JSON 152。
 - 文档：新增/重写 `doc/继续游戏UI改造_功能拆解与素材清单.md`；README/BUILD/AGENTS/旧交接/盘点/目标清单/SAVE_SYSTEM 计数与状态同步；库存口径继续页 50 槽、战斗内保存选择器 10 槽。剩余：选人、图鉴、设置三页与路线按钮 active/focus。
+
+## 2026-12-25（设置页）左书脊 + 4×2 斜向瀑布按钮 + U05 背景 + 字体统一
+
+- 审核过程：先提交回滚点 `421afd1c`，再出带 U01 占位与既有路线按钮的设置页方案图（`doc/设置页UI改造_方案预览.png`）；用户确认按钮复用、4×2 与 U05 方向，并要求排布改为「右上→左下斜向放置」，随后确认采用；U05 以人工审核在 job `imy368uhla1a093` 的 2 张候选中选 index 1；最后追加要求「右边按钮字体放大，与左侧统一艺术字」→ 8 枚按钮统一思源宋体 SemiBold 28px。
+- 页面：`settings_page.gd` 重写为左书脊（标题「设置」+ 当前分辨率）+ 4×2 斜向瀑布（7 档 + 返回主页，按钮 600×150，每行左移 38px）+ 顶部提示 + `geo.sheet` 1728×920 + 共享结霜底边贴屏；`settings.tscn` 精简为根 Control。当前档从文字「（当前）」后缀改为 hover 整图 + 蓝勾 + 左书脊当前值；`DisplaySettings.save_choice/apply`、成功/失败/夹取提示与返回语义保持，失败仍走 Reject + HUD；未新增设置数据面/状态所有者。
+- 素材：新增 U05 `kit.background.settings`（`ui_bg_settings.png`，2560×1440，job `imy368uhla1a093` index 1，人工审核，source/final sha256 一致 `599768e1…`），未选 index 0 保留；复用 `geo.route_button` normal/hover（未生成新按钮），补 `settings` 标签；清单 102 key/130 文件 → **103 key/131 文件**。
+- 测试：新增 `test_settings_page` 18 项，含 7 档顺序/标签、8 枚按钮整图与思源宋体 28px、4×2 斜向位置、U05/书页/结霜、当前标记、无分隔符、**真实鼠标点击 1280×960 → 偏好/当前标记/4:3 小字/成功提示**、失败反馈双通道、**真实点击返回主页**；测试备份并恢复 `user://display.cfg` 与窗口尺寸。`test_ui_asset_catalog` 22→24（U05 provenance/sha256/尺寸 + route_button `settings` 标签）；`test_ui_aspect` 61 通过。
+- 指纹：重签四卷（shared `f2404829…`、vol1 `c6435dc4…`、vol2 `74d1c5b2…`、vol3 `a1b5ea42…`），digest 42/42 不变。最终门禁 `check_volumes.ps1 -Scope shared` PASS（230s）：章节审计 0、内容指纹 4/4、digest 42/42、战斗核心对拍 71/71、存档 20/20、大地图 parity 11/11；全量 **244 套件 / 9,728 断言 / 0 失败 / WALL 101.9s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；doc integrity 33/33。
+- 文档：`doc/设置页UI改造_功能拆解与素材清单.md` 重写为最终记录（保留方案审核图）；新增实装预览 `doc/设置页UI改造_实装预览.png`；README/BUILD/AGENTS/目标清单/盘点/旧交接与阶段 README 同步；剩余选人、图鉴两页与路线按钮 active/focus。

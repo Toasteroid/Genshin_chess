@@ -2,6 +2,10 @@
   "volume": "shared",
   "_comment": "vol3 新敌人：愚人众第七近卫军塔卫。入场护盾 12/12（level3.shield_cap=12）；迷茫 Hediff 来自 confusion.json。",
   "id": "fatui_towerguard",
+  "codex": {
+    "tab": "enemies",
+    "order": 8
+  },
   "name": "愚人众第七近卫军塔卫",
   "name_en": "Fatui 7th Guard Towerguard",
   "side_hint": "enemy",

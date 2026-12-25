@@ -12,7 +12,26 @@ const UiAssetCatalogClass = preload("res://scripts/ui/ui_asset_catalog.gd")
 const TEXT_MAIN: Color = Color("e8eef6")
 const TEXT_DIM: Color = Color("8fa3b8")
 const ACCENT: Color = Color("2f7bff")
-const ELEMENT_COLORS: Dictionary = {"cryo": Color("7fd4ff"), "hydro": Color("4aa8ff"), "anemo": Color("6fe0b0")}
+const ELEMENT_COLORS: Dictionary = {
+	"cryo": Color("7fd4ff"),
+	"hydro": Color("4aa8ff"),
+	"anemo": Color("6fe0b0"),
+	"fire": Color("ff8b5e"),
+	"thunder": Color("bd8cff"),
+}
+const ELEMENT_NAMES: Dictionary = {
+	"cryo": "冰",
+	"hydro": "水",
+	"anemo": "风",
+	"fire": "火",
+	"thunder": "雷",
+}
+## 图鉴元素图标只登记了冰/水/风；其余元素用同色文字胶囊，不拿旧图标硬凑。
+const ELEMENT_ICON_KEYS: Dictionary = {
+	"cryo": "kit.icon.element_cryo",
+	"hydro": "kit.icon.element_hydro",
+	"anemo": "kit.icon.element_anemo",
+}
 ## 2026-12-24 B 晨雪玻璃套件：文件在 assets/ui/kit 登记，代码只认 kit.* key。
 const KIT_INK: Color = Color("102b45")
 const KIT_INK_DIM: Color = Color("38536b")
@@ -378,12 +397,8 @@ static func element_color(element: String) -> Color:
 
 
 static func element_name(element: String) -> String:
-	match element:
-		"cryo":
-			return "冰"
-		"hydro":
-			return "水"
-		"anemo":
-			return "风"
-		_:
-			return element
+	return str(ELEMENT_NAMES.get(element, element))
+
+
+static func element_icon_key(element: String) -> String:
+	return str(ELEMENT_ICON_KEYS.get(element, ""))

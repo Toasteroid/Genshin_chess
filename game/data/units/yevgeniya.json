@@ -1,0 +1,65 @@
+{
+  "volume": "shared",
+  "_comment": "图鉴 NPC：来自旧 data/codex/npc_docs.json 的迁移条目；只用于图鉴展示，不挂关卡，技能机制尚未实现。",
+  "id": "yevgeniya",
+  "name": "叶甫格尼雅·萨拉耶夫九世",
+  "name_en": "Yevgeniya Shalaev IX",
+  "side_hint": "player",
+  "role": "support",
+  "avatar": "Yevgeniya",
+  "element": "cryo",
+  "codex": {
+    "tab": "npcs",
+    "order": 4
+  },
+  "level1": {
+    "HP": 4,
+    "SPEED": 6,
+    "SHOOT": 0.24,
+    "STRIKE": 0.66,
+    "WILL": 67,
+    "MOTIVE": 143
+  },
+  "level2": {
+    "DEF": 11,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [
+    "yevgeniya_rob",
+    "yevgeniya_evade",
+    "yevgeniya_vanishing"
+  ],
+  "equipment": {
+    "main": "sword_01",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/preset/heads/female/female_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/flowy",
+    "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_female",
+    "headgear": "res://assets/ui/pawns/preset/apparel/bowlerhat/bowlerhat",
+    "tints": {
+      "hair": "#4A4A4A",
+      "apparel": "#E6DC9E",
+      "headgear": "#808080",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "pressure": "武器窃取",
+  "ai_profile": "default"
+}

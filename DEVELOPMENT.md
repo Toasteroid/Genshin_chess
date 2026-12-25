@@ -57,7 +57,7 @@
 | `data/equipments/`（护甲/小道具） | `shared`；章专属装备标章 | 仅 `shared` |
 | `data/reactions/`（回合外行动定义） | `shared`；章专属反应标章 | 仅 `shared` |
 | `data/hediffs/`、`data/ai/profiles/`、`data/combat/target_profiles/` | `shared`，章专属版本标章 | 仅 `shared` |
-| 全局共享数据：`data/ui/`、`data/codex/`、`data/fx/`、`data/skill_effects.json`、`data/ai/weights.json` | **不属于任何一章**（所有章都可能用到） | 全局：改它 → **每一卷**指纹都变 |
+| 全局共享数据：`data/ui/`、`data/fx/`、`data/skill_effects.json`、`data/ai/weights.json` | **不属于任何一章**（所有章都可能用到） | 全局：改它 → **每一卷**指纹都变。图鉴不再有独立数据族：`codex` 块属于单位 JSON，随单位内容进指纹 |
 | 内容族索引 `data/{weapons,hediffs,equipments,reactions}/_index.json` | **加载驱动**（决定注册表里有哪些 id） | 全局：改它 → `shared` 指纹变 |
 | `assets/`（美术 / 音频） | 归属写在 **`data/content/asset_ownership.json`**（目录前缀或通配符 → `shared` / `volN`）；未声明 = 允许单卷使用 | 一卷只能引用「本卷 or shared」；多卷共用必须声明 shared（V10） |
 | `data/balance/`、武器数值 | `shared`（改 = L3，见 §7） | 全局 |
@@ -251,7 +251,7 @@ node game/tools/tests/test_doc_integrity.mjs
 | # | 漏洞 | 不改就怎样 | 现在怎么拦 |
 |---|---|---|---|
 | 1 | **资产字节不在指纹里** | 为了新章改一张共享贴图/音频 → 旧章画面变了，指纹一声不响 | 指纹增加「引用到的资产字节」（章引用的 `res://assets/…` 全量 sha256；前缀式小人贴图展开到 `_front/_back/_side`） |
-| 2 | **全局共享数据不在指纹里** | 往 `data/ui`、`data/codex`、`skill_effects` 里加新章的东西 → 旧章行为/图鉴可能变，无人复核 | 指纹增加「全局共享数据」（`data/` 下不属于任何一章的 JSON）；内容族索引 `_index.json` 进 `shared` 指纹 |
+| 2 | **全局共享数据不在指纹里** | 往 `data/ui`、`skill_effects` 里加新章的东西 → 旧章行为/图鉴可能变，无人复核 | 指纹增加「全局共享数据」（`data/` 下不属于任何一章的 JSON）；内容族索引 `_index.json` 进 `shared` 指纹 |
 | 3 | **两个内容族整族漏审计** | `equipments`（护甲/小道具）、`reactions`（回合外行动）没有 `volume`、不在审计表里：`vol1 单位装备 vol2 私有护甲` 永远不报错；shared 内容可以偷偷引用某章私有反应；`armor/gear` 还被错误地当成 `weapons` 查归属 | 两个族进 10 族清单 + 数据补 `volume: shared` + `_refs` 正确映射 + V9 元守卫 |
 | 4 | **静态架构守卫不在门禁里** | 文档写「`test_architecture` 有 R2」但它是靠人手跑的 node 脚本：共享层里写死 `vol2`/`fairy_village_01` 没有任何自动流程会红 | `run_all_tests.ps1` 并入门禁并输出 `ARCH_GUARD=PASS|FAIL`（实测：共享层加一行关卡字面量 → `ARCH_GUARD=FAIL` + `FAILSUITES=1`） |
 

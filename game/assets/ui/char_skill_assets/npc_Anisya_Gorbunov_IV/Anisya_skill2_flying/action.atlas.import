@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://r52ae8gc2v4s2"
+path="res://.godot/imported/action.atlas-cdb2a449ca1bc72f73aee5c69b0c8525.spatlas"
+
+[deps]
+
+source_file="res://assets/ui/char_skill_assets/npc_Anisya_Gorbunov_IV/Anisya_skill2_flying/action.atlas"
+dest_files=["res://.godot/imported/action.atlas-cdb2a449ca1bc72f73aee5c69b0c8525.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

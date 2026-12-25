@@ -11,7 +11,7 @@
 
 ## 0. 结论速览
 
-> **2026-12-25 进度提醒**：欢迎页、主页已定制；选关页已多轮落地（§5.10–§5.14）；**继续游戏（存档）页已于 2026-12-25 完成三栏斜向档案簿改版（§5.15）**；选人/图鉴/设置三页仍未替换。路线按钮已纠正为 AI 整图生成（§5.14），AI 素材清单现为 **102 key / 130 文件**。本节 §5.1–§5.9 的 54 张目标仍主要作为剩余三页与共享件的基线，其中选关和存档部分已被后续迭代覆盖。存档页交接见 `doc/继续游戏UI改造_功能拆解与素材清单.md`，路线按钮与集中素材交接见 `doc/选关路线按钮与UI素材集中管理_交接.md`。
+> **2026-12-26 进度提醒**：欢迎页、主页已定制；选关页已多轮落地（§5.10–§5.14）；**继续游戏（存档）页（§5.15）、设置页（§5.16）、图鉴页（§5.17）均已完成改版**；仅选人页仍未替换。路线按钮已纠正为 AI 整图生成（§5.14），设置页复用同一套 normal/hover 整图；图鉴页新增 5 key / 7 文件，AI 素材清单现为 **108 key / 138 文件**。本节 §5.1–§5.9 的 54 张目标主要作为选人页与共享件的基线，其中选关、存档、设置、图鉴部分已被后续迭代覆盖。存档页交接见 `doc/继续游戏UI改造_功能拆解与素材清单.md`，设置页交接见 `doc/设置页UI改造_功能拆解与素材清单.md`，图鉴页交接见 `doc/图鉴UI改造_功能拆解与素材清单.md`，路线按钮与集中素材交接见 `doc/选关路线按钮与UI素材集中管理_交接.md`。
 
 1. **未完成的 5 个局外页面全部是“前期简易绘制”**，没有页面自己的界面外壳贴图：
    - 选关、选人、图鉴：`GradientTexture2D` 深蓝渐变底 + 全 `StyleBoxFlat`（卡片/面板/胶囊/按钮）+ 极少默认控件；
@@ -113,6 +113,8 @@
 
 ### 2.5 设置页（`settings.tscn` + `settings_page.gd`）
 
+> **状态（2026-12-25 后续）**：本页已完成 U05 背景 + 左书脊 + 4×2 斜向瀑布按钮改版，实装见 §5.16 与 `doc/设置页UI改造_功能拆解与素材清单.md`。以下为改版前目标调查记录。
+
 - 背景：纯色 `ColorRect(0.05, 0.08, 0.11)`（`settings.tscn:12-17`）。
 - 标题 Label（40px）「设置」、提示 Label（18px）、`OptionColumn`、7 个分辨率档位的默认 `Button`（360×52，`settings_page.gd:20-35`）、返回默认 `Button`（240×46）。当前档位只靠文字后缀「（当前）」标记，未提供独立选中视觉。
 - 页面没有任何外壳图/卡片/图标。
@@ -180,7 +182,7 @@
 | U02 | `ui_bg_party_select.png` | 选人：雪夜营地/营火远景点；左侧格网区、右侧详情区可读；无文字 |
 | U03 | `ui_bg_codex.png` | 图鉴：结霜书库/星图卷册；中景低细节；无文字 |
 | U04 | `ui_bg_saves.png` | 存档：雪窗下的信匣/旧书桌，体现「继续回忆」；无文字 |
-| U05 | `ui_bg_settings.png` | 设置：结霜窗景/钟面或雪庭角落；安静、留白；无文字 |
+| U05 | `ui_bg_settings.png` | 设置：结霜窗景/钟面或雪庭角落；安静、留白；无文字。**2026-12-25 已落地（§5.16）** |
 
 ### 5.2 B 面板 / 卡片 / 装饰（11 张）
 
@@ -372,8 +374,8 @@
 - **已入库**：`geo/route_button_normal.png`、`geo/route_button_hover.png`（2048×512 透明 RGBA，4:1 整图）；normal job `imy30hlot8854c0` 的 `img-00` 已通过、`img-01`（反向）保留在 job 未入库；hover job `imy30kccaffd851` 的 `img-00` 已通过；active/focus 尚未生成。
 - **页面**：3 条路线按钮 304×76、间距 20，整图显示不九宫格；选中态暂用 hover；字色按路线 `.darkened(0.60)`/提亮 8%；无独立雪花/曲线子节点；斜向面板/滚动/分隔线/空路线逻辑沿用 §9.3。
 - **集中素材**：新增 `data/ui/ui_asset_catalog.json`（97 key/119 文件）、`ui_asset_catalog.gd`、`test_ui_asset_catalog.gd`；`ui_style.gd` 统一按 key 取图；home/welcome/选关/共享结霜改为 key 取图；战斗 HUD 只登记。清单对路线按钮记录 `job_id/index/approved/sha256`，测试逐字节校验。
-- **仍待做**：active/focus AI 状态；全量门禁/计数同步；选人、图鉴、存档、设置四页的 UI 替换；反方向按钮的 hover/active。详见交接文档 §4–§7。
-- **未做/范围**：未改选人/图鉴/存档/设置页面视觉，未改战斗 HUD 引用，未改背景文件。
+- **当时仍待做（后续：存档 §5.15、设置 §5.16 已完成）**：active/focus AI 状态；全量门禁/计数同步；选人、图鉴、存档、设置四页的 UI 替换；反方向按钮的 hover/active。详见交接文档 §4–§7。
+- **未做/范围（当时）**：未改选人/图鉴/存档/设置页面视觉，未改战斗 HUD 引用，未改背景文件。
 
 ### 5.15 存档页（继续游戏）三栏斜向档案簿落地（2026-12-25）
 
@@ -382,7 +384,27 @@
 - **新素材**：U04 `kit.background.saves`、U51–U54 `kit.save_slot`（`normal/hover/pressed/empty_disabled`）、U30/U31 `kit.input`、U38 `kit.scroll_track`、U39–U41 `kit.scroll_grabber`，共 **5 key / 11 文件**，全部走 `game_material` 整图管线；U04–U51 人工审核，U30/U31/U38–U41 经用户「接下来您可以自己拿主意了」授权改自动审核。
 - **素材计数**：集中清单 97 key/119 文件 → **102 key/130 文件**；`test_ui_asset_catalog` 17→22 项，新增逐张 provenance 与 sha256 守卫；`test_saves_page` 11→22、`test_saves_manage` 27→33；全量 **243 套件 / 9,708 断言**。
 - **验证**：实拍 1920×1080 真实渲染；`test_saves_page` 22、`test_saves_manage` 33、`test_ui_asset_catalog` 22、`test_home_continue` 8、`test_pause_menu_save` 17、`test_save_ui_restore` 24 均通过；四卷指纹重签，digest 42/42 不变；L2 共享门禁与全量结果见 `doc/继续游戏UI改造_功能拆解与素材清单.md`。
-- **仍待做**：选人、图鉴、设置三页；战斗内保存选择器仍为 10 槽；本页删除确认弹层与 1024×768 实拍未做；路线按钮 active/focus AI 状态仍未做。
+- **仍待做（本轮之后）**：设置页在下一轮已完成（§5.16）；选人、图鉴两页；战斗内保存选择器仍为 10 槽；本页删除确认弹层与 1024×768 实拍未做；路线按钮 active/focus AI 状态仍未做。
+
+### 5.16 设置页：左书脊 + 4×2 斜向瀑布按钮 + U05 背景（2026-12-25）
+
+- **范围**：`settings.tscn` / `settings_page.gd`；不改 `settings.json` 的 7 个分辨率档位、默认档位、`DisplaySettings` 应用链路、成功/失败提示语义与返回主页行为；不新增设置类别与控件。
+- **版式**：U05 `kit.background.settings`（雾面旧钟面与雪窗，雪庭远景）+ `geo.sheet` 1728×920 书页 + 共享 `ScreenFrostFrame` 四边结霜底边贴屏；左书脊为 `SETTINGS`、标题「设置」、`DISPLAY & WINDOW`、当前分辨率；右侧 4 行 × 2 列共 8 枚按钮（7 档位 + 返回主页），每行左移 38px 形成右上→左下斜向瀑布。
+- **按钮**：复用 `geo.route_button` normal/hover 整图（2048×512，600×150 显示），当前档 = hover 整图 + `kit.icon.check` 冰蓝勾 + 左书脊当前值；点击后当前档与提示刷新；不再拼「（当前）」后缀；按下暂复用 hover。
+- **按钮字体**：按用户追加要求放大并统一艺术字，全部使用左侧同款思源宋体 SemiBold 28px。
+- **U05 素材**：`game_material` job `imy368uhla1a093` 的 index 1（人工审核选候选 2，用户选择），入库 `ui_bg_settings.png`（2560×1440，sha256 `599768e1…efc66`）；未选候选保留在 job；无手拼/改色。
+- **计数与守卫**：集中清单 102 key/130 文件 → **103 key/131 文件**；`test_ui_asset_catalog` 22→24 项（U05 provenance/sha256/尺寸、route_button `settings` 标签）；新增 `test_settings_page` 18 项，含真实鼠标点击档位（1280×960 → 当前标记、4:3 小字、提示、偏好）与真实点击返回主页；`test_ui_aspect` 61 项继续通过；四卷指纹重签、digest 42/42 不变；全量 **244 套件 / 9,728 断言**。
+- **验证记录**：`doc/设置页UI改造_功能拆解与素材清单.md`（含最终实装预览与门禁结果）。
+- **仍待做**：选人、图鉴两页；路线按钮 active/focus 整图；本页未做专用 current/pressed 整图（用户已确认复用方案）。
+
+### 5.17 图鉴页：动态档案 + 正面矩形舞台/卷宗/技能条（2026-12-26）
+
+- **范围与版式**：`codex.tscn` / `codex_page.gd` 改为只读 Galgame 式档案页；左书脊三页签；舞台 U61b `kit.codex_stage` 750×750，立绘固定区 560×480；右侧卷宗 U62 `kit.codex_dossier` 685.71×750，内容 560×620；技能条 U63 `kit.codex_skill_row` 560×140；底部 72px 头像索引 `kit.codex_token` 三态；背景 U03 `kit.background.codex`；四边共享 `ScreenFrostFrame` 底边贴屏。
+- **交互**：页签与头像索引真实点击；技能条箭头位于条框垂直中心 `(560-70, (140-26)/2)`，展开同宽详情抽屉（完整描述 + 长简介 + 台词，默认收拢，只开一条）；无技能单位显示 `NO SKILL`；敌人页签叠只作用于结霜层的血霜 shader（0.32s 渐变）；立绘/模型真实点击切换，0.28s 双像交叉 + 霜纹遮罩，模型层可旋转；所有立绘/模型/卷宗技能由单位 JSON 驱动。
+- **动态数据**：18 个单位加 `codex` 块（角色 2、NPC 8、敌人 8）；3 位文档 NPC 迁为正式单位与 9 个技能文件；`CodexCatalog` 只扫描 `data/units`，技能由 `ContentRegistry.expand_skills()` 展开；旧 `data/codex/codex.json` / `npc_docs.json` 与 `codex` 内容族退役；`test_architecture.mjs` 新增禁令防回退；`long_description` / `lines` 仅先写入 Vodyanitsa 3 个技能，其他技能可按需补。
+- **素材与守卫**：U03/U61b/U62/U63/U56–U58 入库 `assets/ui/kit/`，`5 key / 7 文件`；catalog provenance 含 job/index/approved/sha256；清单 **108 key / 138 文件**，`test_ui_asset_catalog` **26 项**，`test_codex_page` **46 项**（真实点击页签/头像/箭头/模型切换/旋转/返回），`test_ui_aspect` 覆盖 codex（70 项）；`test_architecture` 通过。
+- **门禁记录**：全量 **244 套件 / 9,756 断言 / 0 失败 / 111.2s**；`check_volumes.ps1 -Scope shared` 全门禁 **254s PASS**；四卷指纹已重签，`volume_digest` 42/42 不变，flow 71/71；旧 `codex` 数据族移除后的指纹已更新；详见 `doc/图鉴UI改造_功能拆解与素材清单.md`。
+- **仍待做**：敌人技能单张图标缺口（幽灵等 `icon` 为空/指向特效序列）；更多技能的长简介与台词文案；选人页仍沿用旧 UI。
 
 ## 6. 可选增强包（23 张；不计入 54）
 
@@ -398,9 +420,9 @@
 
 可选合计 23 张；若全部做，**待定制 54 + 23 = 77 张**。加上已完成的 7 张，整套非战斗 UI 图片合计 **84 张**。
 
-## 7. 后续接线影响（选关页已落地，其余页面待做）
+## 7. 后续接线影响（选关、存档、设置、图鉴已落地；选人待做）
 
-> 选关页已于 2026-12-24 按本节原则完成接入，实际文件与代码见 §5.10；下面保留对其它 4 页仍适用的接线影响。
+> 选关页已于 2026-12-24 按本节原则完成接入（§5.10），存档页见 §5.15，设置页见 §5.16，图鉴页见 §5.17；下面保留对选人页仍适用的接线影响。
 
 - 资产落地后的接线预计涉及：新共享 `UiKit` 样式入口（扩展现有 `UiStyle`，不要另起平行样式系统）→ 把 `UiStyle.panel_style/pill` 和选关/选人/图鉴/存档/设置中的 `StyleBoxFlat` 替换成 `StyleBoxTexture`；给存档/设置的默认 `Button`/`LineEdit`/`OptionButton`/`ScrollContainer`/`TabContainer` 建统一 `Theme`；把 5 个页面背景改为加载 U01–U05 的 `TextureRect`；保留所有现有 Label/语义/信号。
 - 字体颜色需按 B 晨雪玻璃改为深蓝字（涉及 `UiStyle` 的 `TEXT_MAIN/TEXT_DIM/...` 与各页显式颜色）；高难度/删除保留深红强调。**这是后续的视觉接线，不改战斗逻辑。**

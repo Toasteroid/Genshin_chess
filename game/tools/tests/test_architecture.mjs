@@ -229,6 +229,12 @@ const BANNED_SURFACES = [
     files: walk(path.join(gameDir, 'scripts'), '.gd'),
     hit: (text) => /show_overwatch_callout|_draw_overwatch_callout|_callout_left/.test(stripComments(text)),
   },
+  {
+    label: '图鉴不得回退到旧静态清单/文档 NPC 清单（唯一数据面 = 单位 JSON 的 codex 块）',
+    hint: 'CodexCatalog 只扫描 data/units；旧 data/codex/codex.json 与 npc_docs.json 已退役（DECISIONS）',
+    files: walk(path.join(gameDir, 'scripts'), '.gd'),
+    hit: (text) => /data\/codex\/(codex|npc_docs)\.json/.test(stripComments(text)),
+  },
 ];
 let surfaceHits = 0;
 for (const rule of BANNED_SURFACES) {

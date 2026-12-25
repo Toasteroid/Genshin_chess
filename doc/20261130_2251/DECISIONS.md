@@ -4088,3 +4088,33 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 完整记录：`doc/继续游戏UI改造_功能拆解与素材清单.md`；旧路线按钮交接中「存档页未替换 / 97 key」等已更新为历史截点说明。
 
 **剩余**：选人、图鉴、设置三页；路线按钮 active/focus；战斗内保存选择器 10 槽与 continue 页 50 槽不统一；本页删除确认弹层与 1024×768 实拍未做。
+
+---
+
+## 一四三、2026-12-25 设置页左书脊 + 4×2 斜向瀑布按钮 + U05 背景 + 字体统一
+
+**用户要求与审核**：在回滚点 `421afd1c` 后先出设置页改造预览再审核；按钮要精致成为「平行四边形，周围有精致的冰花、曲线缠绕装饰，整体风格统一」。审核中用户选择：① 复用现有 `geo.route_button` normal/hover 整图（不新生成按钮）；② 4×2 保持，但改为「右上—左下斜向放置」更符合其他页面；③ U05「雾面旧钟面与雪窗，雪庭远景点」；候选 2（index 1）审核通过；④ 追加「右边按钮字体放大，统一和左侧一样的艺术字」。
+
+**落地决策**：
+- **设计**：左书脊 = `SETTINGS` / 宋体「设置」/ `DISPLAY & WINDOW` / 细线 / 当前分辨率；右区 4 行 × 2 列共 8 枚（7 档位 + 返回主页），600×150，整图显示，行起点 x = 420 − row×38、y = 150 + row×168，形成用户要求的斜向瀑布；顶部仅「窗口分辨率」与「设计分辨率 1920 × 1080，界面按比例缩放」提示。共享 `geo.sheet` 1728×920 与 `ScreenFrostFrame`（底边贴屏）。
+- **按钮状态**：普通 normal、hover hover、按下暂复用 hover、焦点共享 focus_ring；当前档 = hover 整图 + `kit.icon.check` 蓝勾 + 左书脊当前值，current 仍可点击；不再在按钮文字后拼「（当前）」。**未生成专用 current/pressed 整图（用户已确认复用方案）**。
+- **字体**：8 枚按钮统一 `SourceHanSerifCN-SemiBold.otf` 28px，与左侧标题/当前值的艺术字一致；落盘为代码级字体覆盖，不烘进整图。
+- **语义**：仍只读 `data/ui/settings.json` 7 档；点击仍 `DisplaySettings.save_choice` → `apply`；当前档仍只读 `DisplaySettings.get_saved_id()`；成功/夹取/失败文案与失败 Reject 双通道保留；返回主页读 `home_scene`；`_report_display_result()` 为提示唯一出口。未改 `DisplaySettings`、未新增数据面/状态所有者。
+- **U05**：`game_material` job `imy368uhla1a093`（2 候选，人工审核）选 index 1；入库 `ui_bg_settings.png` 2560×1440，source/final sha256 `599768e18519a0aec5e8333f7b722b2c2143cfc60e6ed1eb7ee8f73df77efc66`；未选候选保留，无手拼/改色；`kit.background.settings` 入集中清单（103 key/131 文件）。
+- **测试**：新增 `test_settings_page` 18 项（真实鼠标点击 1280×960 + 真实点击返回主页 + 失败反馈双通道；测试备份/恢复 `user://display.cfg` 与窗口尺寸，不增测试专用路径）。`test_ui_asset_catalog` 22→24、`test_ui_aspect` 61、`test_saves_*` 等不回归。
+- **验证**：四卷指纹重签（shared `f2404829…`、vol1 `c6435dc4…`、vol2 `74d1c5b2…`、vol3 `a1b5ea42…`），digest 42/42 不变；`check_volumes.ps1 -Scope shared` PASS（230s），全量 **244 套件 / 9,728 断言 / 0 失败 / WALL 101.9s**，ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；实装预览 `doc/设置页UI改造_实装预览.png`，完整记录 `doc/设置页UI改造_功能拆解与素材清单.md`。
+
+**未做/边界**：选人、图鉴两页与路线按钮 active/focus 仍未替换；没有新增设置类别/控件；没有专用 current/pressed 按钮整图。
+
+## 一四四、2026-12-26 图鉴页：动态 `codex` 数据、正面矩形结构、技能展开与敌人血霜
+
+**用户要求与审核**：右侧展示框全部改为正面长方形，不用任何 slant/旧 UI；随后确认“把展开按钮往上移，挪到技能分栏的中间。先这样开工吧”，授权按已审核版式开始生产实现。保留原预览脚本与旧候选，不删除。
+
+**落地决策**：
+- **唯一数据面**：单位 JSON 顶层只读 `codex` 块（`tab` / `order` / 可选 `display_name`）；`CodexCatalog` 只扫描 `data/units`，技能用 `ContentRegistry.expand_skills()` 展开。旧 `data/codex/codex.json`、`npc_docs.json`、`data/codex/` 与 `ContentFamilies` 的 `codex` 全局族在同一轮退役；`test_architecture.mjs` 禁令表新增旧清单回退守卫（§15.3/15.4）。
+- **正式内容迁移**：`yevgeniya` / `jeremia` / `semion` 转为正式单位与 9 个技能（属性/武器/预设小人/图标/压力字符串齐全，`effect:""`，不挂关卡、不进战斗/选人）；`semion_focus` 按原文触发的被动语义改为 `kind:"passive"`。`vodyanitsa` / `vesna` 增加中文 `display_name`。长字段 `long_description` / `lines` 先只写入 Vodyanitsa 3 个技能；详情抽屉始终显示完整 `description`，其他技能不写占位文案。
+- **版式与素材**：U03/U61b/U62/U63/U56–U58 整图入库 `assets/ui/kit/`（5 key / 7 文件），右侧 U62 卷宗 + U63 技能条全为正面矩形；舞台 750×750、立绘固定 560×480、卷宗内容 560×620、技能条 560×140；技能箭头 26×26，圆心位于条框垂直中心 `(490,57)`（用户明确要求）；滚动条在框内与右框平行；底部 72px 头像索引。
+- **交互与表现**：技能详情抽屉每行正下方同宽 560，默认收拢、只开一条；无技能显示 `NO SKILL`；敌人页签血霜只叠在结霜层（`draw_trim=false` + shader，0.32s）；立绘/模型真实点击切换（0.28s 双像交叉 + 霜纹遮罩），模型可旋转；页面/组件全部使用 `UiStyle.ui_texture` 与目录 key。
+- **状态所有权**：`CodexPage` 持有当前页签、选中单位与视图偏好；`CodexStage` 持有实际视图模式；`CodexDossier` 持有当前单位的抽屉展开状态；`CodexRoster` 只做索引按钮与显示态。无逻辑层反向依赖、无环。
+- **验证**：`test_codex_page` **46 项**（真实视口点击页签/头像/箭头/模型/旋转/返回；全 18 条目真实可达）；`test_ui_asset_catalog` **26 项**；`test_ui_aspect` 70 项（含 codex 四档视口）；`test_architecture` 10 项；`test_content_pipeline` 19、`test_volume_audit` 25、`test_volume_fingerprints` 23；`volume_digest` 42/42、flow 71/71；`check_volumes.ps1 -Scope shared` **254s PASS**；最终全量 **244 套件 / 9,756 断言 / 0 失败 / WALL 111.2s**（ARCH_GUARD / COMMIT_GUARD PASS，SMOKE_EXIT=0）。四卷指纹重签；旧 `codex` 数据族退役、新单位/技能/`codex` 字段与素材 catalog 均已计入。
+- **未做**：敌人技能单张图标缺口（幽灵等 `icon` 为空/指向特效序列，空图标框不伪造占位）；更多技能长简介/台词；减少动态效果降级开关；选人页旧 UI 不在本次范围。

@@ -22,7 +22,7 @@ import enemy_pawns as ep  # noqa: E402
 
 DOC = os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))
 OUT_DIR = os.path.join(DOC, "doc", "enemy_pawns_preview")
-FONT_CJK = os.path.join(DOC, "game", "assets", "fonts", "STKaiti.ttf")
+FONT_CJK = os.path.join(DOC, "game", "assets", "fonts", "SourceHanSansCN-Regular.otf")
 FONT_LATIN = os.path.join(DOC, "fonts", "cambria.ttc")
 
 NAMES_CN = {

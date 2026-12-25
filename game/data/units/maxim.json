@@ -2,6 +2,10 @@
   "volume": "shared",
   "_comment": "精英 NPC / A2 预备队：马克西姆·科兹耶夫十世。数值与技能来自 doc/人物技能/精英NPC/马克西姆·科兹耶夫十世.md；vol3 训练场自动加入，暂不进入可选名单。",
   "id": "maxim",
+  "codex": {
+    "tab": "npcs",
+    "order": 8
+  },
   "name": "马克西姆·科兹耶夫十世",
   "name_en": "Maxim Kozyrev X",
   "side_hint": "player",

@@ -2,6 +2,10 @@
   "volume": "shared",
   "_comment": "vol3 新敌人：幽灵。被动 无实体(ghost_ethereal)、幽灵隐现(ghost_veil)；藏匿重新施加 ghost_veil。",
   "id": "fatui_ghost",
+  "codex": {
+    "tab": "enemies",
+    "order": 6
+  },
   "name": "幽灵",
   "name_en": "Ghost",
   "side_hint": "enemy",

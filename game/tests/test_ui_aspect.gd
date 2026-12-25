@@ -10,6 +10,7 @@ const PAGES: Array[String] = [
 	"res://scenes/ui/home.tscn",
 	"res://scenes/ui/settings.tscn",
 	"res://scenes/ui/level_select.tscn",
+	"res://scenes/ui/codex.tscn",
 ]
 ## 设计基准（project.godot: canvas_items + expand）
 const BASE: Vector2i = Vector2i(1920, 1080)

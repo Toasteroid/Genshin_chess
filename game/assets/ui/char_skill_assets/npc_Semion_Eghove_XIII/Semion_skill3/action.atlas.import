@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://flv2q4t8yam8c"
+path="res://.godot/imported/action.atlas-30bc5c2dcb69fc6ed040f5ed0ca8186e.spatlas"
+
+[deps]
+
+source_file="res://assets/ui/char_skill_assets/npc_Semion_Eghove_XIII/Semion_skill3/action.atlas"
+dest_files=["res://.godot/imported/action.atlas-30bc5c2dcb69fc6ed040f5ed0ca8186e.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

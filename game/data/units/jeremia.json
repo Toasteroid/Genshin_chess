@@ -1,0 +1,65 @@
+{
+  "volume": "shared",
+  "_comment": "图鉴 NPC：来自旧 data/codex/npc_docs.json 的迁移条目；只用于图鉴展示，不挂关卡，技能机制尚未实现。",
+  "id": "jeremia",
+  "name": "耶利米亚·车尔尼四世",
+  "name_en": "Jeremia Chernienko IV",
+  "side_hint": "player",
+  "role": "support",
+  "avatar": "Jeremia",
+  "element": "hydro",
+  "codex": {
+    "tab": "npcs",
+    "order": 6
+  },
+  "level1": {
+    "HP": 6,
+    "SPEED": 6,
+    "SHOOT": 0.17,
+    "STRIKE": 0.68,
+    "WILL": 56,
+    "MOTIVE": 99
+  },
+  "level2": {
+    "DEF": 5,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [
+    "jeremia_net",
+    "jeremia_pant",
+    "jeremia_slip"
+  ],
+  "equipment": {
+    "main": "sword_01",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/afro",
+    "apparel": "res://assets/ui/pawns/preset/apparel/tribala/tribala_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/cowboyhat/cowboyhat",
+    "tints": {
+      "hair": "#D6B24C",
+      "apparel": "#5A3E2B",
+      "headgear": "#5B4231",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "pressure": "渔网控场",
+  "ai_profile": "default"
+}

@@ -1,0 +1,16 @@
+{
+  "volume": "shared",
+  "id": "jeremia_net",
+  "name": "掷网",
+  "kind": "active",
+  "cd": 1,
+  "ap": [
+    2,
+    1
+  ],
+  "icon": "res://assets/ui/char_skill_assets/npc_Jeremia_Chernienko_IV/skill1.png",
+  "description": "每场战斗使用三次。向远程射程内的敌人扔出渔网，必定命中。被网住的敌人无法移动，且闪避下降相当于总闪避率的一半。敌人需要完整的1回合来解开渔网。被网住的敌人闪避率下降为最终结算，尽管敌人有“最终闪避率加成”。他们会有Hediff：“被困网中”。",
+  "effect": "",
+  "schema_version": 1,
+  "end_turn": true
+}

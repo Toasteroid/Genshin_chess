@@ -1,0 +1,12 @@
+{
+  "volume": "shared",
+  "id": "yevgeniya_vanishing",
+  "name": "来去无踪",
+  "kind": "active",
+  "cd": 2,
+  "ap": 1,
+  "icon": "res://assets/ui/char_skill_assets/npc_Yevgeniya_Shalaev_IX/skill3.png",
+  "description": "向周围的敌人眼中扬起地上的沙土，随后迅速向后跳跃至多4格，期间扔出飞镖造成4点固定伤害。飞镖视作近战攻击。",
+  "effect": "",
+  "schema_version": 1
+}

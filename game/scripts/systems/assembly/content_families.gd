@@ -23,7 +23,6 @@ const FAMILIES: Dictionary = {
 	"story": {"dir": "res://data/story", "owned": true},
 	# —— 全局共享数据族（没有 volume 字段） ——
 	"ui": {"dir": "res://data/ui", "owned": false},
-	"codex": {"dir": "res://data/codex", "owned": false},
 	"fx": {"dir": "res://data/fx", "owned": false},
 	"campaign": {"dir": "res://data/campaign", "owned": false},
 }

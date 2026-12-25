@@ -2,6 +2,10 @@
   "volume": "shared",
   "_comment": "精英 NPC / A2 预备队：安妮西娅·戈布诺夫四世。数值与技能来自 doc/人物技能/精英NPC/安妮西娅·戈布诺夫四世.md；vol3 训练场自动加入，暂不进入可选名单。",
   "id": "anisya",
+  "codex": {
+    "tab": "npcs",
+    "order": 5
+  },
   "name": "安妮西娅·戈布诺夫四世",
   "name_en": "Anisya Gorbunov IV",
   "side_hint": "player",

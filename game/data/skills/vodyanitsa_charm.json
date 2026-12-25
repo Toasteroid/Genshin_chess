@@ -17,5 +17,10 @@
   "quote": "她唱歌。她的歌是海妖冲锋的号角，也是陆上行走的人为之疯狂的旋律。",
   "effect_asset": "res://assets/ui/char_skill_assets/Vodyanitsa/Vodyanitsa_skill1",
   "max_targets": 3,
-  "schema_version": 1
+  "schema_version": 1,
+  "long_description": "潮声在夜色中漫过甲板。沃雅妮莎以歌为饵，把敌人的意志拖入深海；被歌声握住的人会在迷惘中调转枪口，成为她掌中的提线木偶。对没有心智的造物，以及意志坚不可摧的对手，歌声也会失去作用。",
+  "lines": [
+    "她唱歌。她的歌是海妖冲锋的号角，也是陆上行走的人为之疯狂的旋律。",
+    "来吧，把你们的意志交给我……"
+  ]
 }

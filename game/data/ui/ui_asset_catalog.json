@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。",
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。",
   "source_roots": [
     "res://assets/ui/kit/",
     "res://assets/ui/geo/",
@@ -648,10 +648,11 @@
         "route",
         "button",
         "reusable",
-        "ai_generated"
+        "ai_generated",
+        "settings"
       ],
       "nine_slice": null,
-      "usage": "选关页左侧路线切换按钮：game_material 图片管线按提示词整图生成的圆角平行四边形玻璃，含右上大六角雪花与四周缠绕曲线；4:1 整图按 304×76 固定显示，不九宫格、不拆件；路线差异只由字体颜色区分，选中态暂用 hover 整图（active 待生成）。",
+      "usage": "选关页路线 Tab 与设置页分辨率按钮共用的华丽平行四边形整图（U12+后续轮次）；normal/hover 均来自 game_material，整图不九宫格；当前选关页 active 暂用 hover。",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -1609,6 +1610,294 @@
             "source_sha256": "7b0f8974046eaec1972ba603dd584b43b3e0201632acb7cfa5acf81e04837023",
             "sha256": "b392837c36eed76a1af4c08cc96df6a3e0d5130ec398bf7b8a35ca74d57667b2",
             "processing": "alpha_premultiplied_lanczos_resize"
+          }
+        ]
+      }
+    },
+    "kit.background.settings": {
+      "path": "res://assets/ui/kit/ui_bg_settings.png",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "background",
+        "settings",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": null,
+      "usage": "设置页整页背景 U05：雾面旧钟面与雪窗，雪庭远景；2560x1440，页面书页、斜向按钮与结霜画框由代码叠放。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "manual",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_bg_settings.png",
+            "job_id": "imy368uhla1a093",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2560,
+              1440
+            ],
+            "final_size": [
+              2560,
+              1440
+            ],
+            "source_sha256": "599768e18519a0aec5e8333f7b722b2c2143cfc60e6ed1eb7ee8f73df77efc66",
+            "sha256": "599768e18519a0aec5e8333f7b722b2c2143cfc60e6ed1eb7ee8f73df77efc66",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "kit.background.codex": {
+      "path": "res://assets/ui/kit/ui_bg_codex.png",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "codex",
+        "reusable",
+        "ai_generated",
+        "background"
+      ],
+      "nine_slice": null,
+      "usage": "图鉴页整页背景 U03（job imy38s8n6c33754 #0，2560x1440）；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_bg_codex.png",
+            "job_id": "imy38s8n6c33754",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2560,
+              1440
+            ],
+            "final_size": [
+              2560,
+              1440
+            ],
+            "source_sha256": "51b5abd536320192871f208a5b1a407f950af52ffb7d2600662ec8b8744ab344",
+            "sha256": "51b5abd536320192871f208a5b1a407f950af52ffb7d2600662ec8b8744ab344",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "kit.codex_stage": {
+      "path": "res://assets/ui/kit/ui_codex_stage.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "codex",
+        "reusable",
+        "ai_generated",
+        "stage"
+      ],
+      "nine_slice": null,
+      "usage": "图鉴左侧舞台框 U61b（job imy39sufoa47171 #1，2048x2048）；正面细边大内窗，显示 750x750，固定立绘区 560x480 由内窗包住；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_codex_stage.png",
+            "job_id": "imy39sufoa47171",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              2048
+            ],
+            "final_size": [
+              2048,
+              2048
+            ],
+            "source_sha256": "70848e96820f6567864ac9f021cd9de2dd04372719f434fd1c91bbef8529f916",
+            "sha256": "70848e96820f6567864ac9f021cd9de2dd04372719f434fd1c91bbef8529f916",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "kit.codex_dossier": {
+      "path": "res://assets/ui/kit/ui_codex_dossier.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "codex",
+        "reusable",
+        "ai_generated",
+        "dossier"
+      ],
+      "nine_slice": null,
+      "usage": "图鉴右侧卷宗框 U62（job imy3a3mkk3eb676 #0，2048x2240）；正面竖向长方形，显示 685.714x750，内窗承载名字/数值/技能条与展开抽屉；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_codex_dossier.png",
+            "job_id": "imy3a3mkk3eb676",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              2240
+            ],
+            "final_size": [
+              2048,
+              2240
+            ],
+            "source_sha256": "0e0b1068c3ecfee508d8d99ceaa1aabb7922ade299d0f4446fad9bf212102b1c",
+            "sha256": "0e0b1068c3ecfee508d8d99ceaa1aabb7922ade299d0f4446fad9bf212102b1c",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "kit.codex_skill_row": {
+      "path": "res://assets/ui/kit/ui_codex_skill_row.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "codex",
+        "reusable",
+        "ai_generated",
+        "skill_row"
+      ],
+      "nine_slice": null,
+      "usage": "图鉴技能条框 U63（job imy3a3ml9f4728c #1，2048x512）；正面长方形，显示 560x140；三条共用同图同尺寸；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_codex_skill_row.png",
+            "job_id": "imy3a3ml9f4728c",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "final_size": [
+              2048,
+              512
+            ],
+            "source_sha256": "38885c1e86d63935303e8500b5980c318743c5bb70f0ffffedc921b56fbf8344",
+            "sha256": "38885c1e86d63935303e8500b5980c318743c5bb70f0ffffedc921b56fbf8344",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "kit.codex_token": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_codex_token_normal.png",
+        "hover": "res://assets/ui/kit/ui_codex_token_hover.png",
+        "selected": "res://assets/ui/kit/ui_codex_token_selected.png"
+      },
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "codex",
+        "reusable",
+        "ai_generated",
+        "token"
+      ],
+      "nine_slice": null,
+      "usage": "图鉴底部头像索引圆环三态（normal/hover/selected，job imy38s8nwa8830a / imy38s8ol39cc42 / imy38s8pb8bd7b9）；显示 72x72，选中环 top-right 标记独立；整图不九宫格。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "normal",
+            "path": "res://assets/ui/kit/ui_codex_token_normal.png",
+            "job_id": "imy38s8nwa8830a",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              1024,
+              1024
+            ],
+            "source_sha256": "e32af5d0cee995093edc7b9cd62e6c3f8cce7d345bec52729a152501b9b54dd7",
+            "sha256": "e32af5d0cee995093edc7b9cd62e6c3f8cce7d345bec52729a152501b9b54dd7",
+            "processing": "format_normalize_only"
+          },
+          {
+            "state": "hover",
+            "path": "res://assets/ui/kit/ui_codex_token_hover.png",
+            "job_id": "imy38s8ol39cc42",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              1024,
+              1024
+            ],
+            "source_sha256": "a910eecfba138d17b6845c37f91a8ae1e32b7b89d644e12776979a1f18f30ac6",
+            "sha256": "a910eecfba138d17b6845c37f91a8ae1e32b7b89d644e12776979a1f18f30ac6",
+            "processing": "format_normalize_only"
+          },
+          {
+            "state": "selected",
+            "path": "res://assets/ui/kit/ui_codex_token_selected.png",
+            "job_id": "imy38s8pb8bd7b9",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              1024,
+              1024
+            ],
+            "source_sha256": "cb14575eadb553be62453e666168e5b040385648c41d10a9bfe6c8c596623f0e",
+            "sha256": "cb14575eadb553be62453e666168e5b040385648c41d10a9bfe6c8c596623f0e",
+            "processing": "format_normalize_only"
           }
         ]
       }

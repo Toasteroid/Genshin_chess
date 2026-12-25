@@ -1,0 +1,65 @@
+{
+  "volume": "shared",
+  "_comment": "图鉴 NPC：来自旧 data/codex/npc_docs.json 的迁移条目；只用于图鉴展示，不挂关卡，技能机制尚未实现。",
+  "id": "semion",
+  "name": "西蒙·爱格霍夫十三世",
+  "name_en": "Semion Eghove XIII",
+  "side_hint": "player",
+  "role": "shield",
+  "avatar": "Semion",
+  "element": "cryo",
+  "codex": {
+    "tab": "npcs",
+    "order": 7
+  },
+  "level1": {
+    "HP": 10,
+    "SPEED": 6,
+    "SHOOT": 0.77,
+    "STRIKE": 0.8,
+    "WILL": 94,
+    "MOTIVE": 92
+  },
+  "level2": {
+    "DEF": 6,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "skills": [
+    "semion_vicissitude",
+    "semion_focus",
+    "semion_blink"
+  ],
+  "equipment": {
+    "main": "burst_rifle",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_hulk",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_normal",
+    "hair": "res://assets/ui/pawns/preset/hairs/braidbun",
+    "apparel": "res://assets/ui/pawns/preset/apparel/parka/parka_hulk",
+    "headgear": "res://assets/ui/pawns/preset/apparel/tuque/tuque",
+    "tints": {
+      "hair": "#2B2B2B",
+      "apparel": "#7D7D7D",
+      "headgear": "#808080",
+      "head": "#F1D9C6",
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "pressure": "远程闪避",
+  "ai_profile": "default"
+}

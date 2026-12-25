@@ -2,6 +2,10 @@
   "volume": "shared",
   "_comment": "特殊 NPC：妖精村关卡首次登场自动加入，不需要玩家选择；满足条件后进入可选名单（条件待定）。",
   "id": "alyosha",
+  "codex": {
+    "tab": "npcs",
+    "order": 1
+  },
   "name": "阿廖莎·林德贝克五世",
   "side_hint": "player",
   "role": "strike",

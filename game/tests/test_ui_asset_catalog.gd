@@ -63,8 +63,8 @@ func _run() -> void:
 	_check("assets/ui 根目录四张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 130）、key 数 %d（应 102）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 130 and CatalogClass.keys().size() == 102)
+	_check("清单登记文件数 %d（应 138）、key 数 %d（应 108）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 138 and CatalogClass.keys().size() == 108)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -189,6 +189,70 @@ func _run() -> void:
 		if not CatalogClass.tags(key).has("ai_generated") or not CatalogClass.tags(key).has("shared"):
 			tags_ok = false
 	_check("继续游戏页新素材全部带 ai_generated/shared 标签", tags_ok)
+
+	# 设置页新素材 U05（2026-12-25，人工审核 job imy368uhla1a093 #1）。
+	var settings_entry: Dictionary = CatalogClass.describe("kit.background.settings")
+	var settings_prov: Dictionary = settings_entry.get("provenance", {}) as Dictionary
+	var settings_sources: Array = settings_prov.get("sources", []) as Array
+	var settings_ok: bool = str(settings_prov.get("pipeline", "")) == "game_material.image" \
+		and str(settings_prov.get("selection", "")) == "manual" \
+		and settings_sources.size() == 1
+	if settings_ok:
+		var settings_source: Dictionary = settings_sources[0] as Dictionary
+		var settings_path: String = str(settings_source.get("path", ""))
+		var settings_hash: String = str(settings_source.get("sha256", ""))
+		settings_ok = str(settings_source.get("job_id", "")) == "imy368uhla1a093" \
+			and int(settings_source.get("index", -1)) == 1 \
+			and bool(settings_source.get("approved", false)) \
+			and str(settings_source.get("source_sha256", "")) == settings_hash \
+			and not settings_hash.is_empty() and FileAccess.file_exists(settings_path) \
+			and FileAccess.get_sha256(settings_path) == settings_hash
+	_check("设置页背景 U05 provenance：game_material.image / manual / job imy368uhla1a093 #1 / sha256 一致",
+		settings_ok)
+	var settings_bg_tex: Texture2D = UiStyleClass.ui_texture("kit.background.settings")
+	_check("U05 背景尺寸 2560×1440，且 geo.route_button 已登记设置页复用标签",
+		settings_bg_tex != null and settings_bg_tex.get_size() == Vector2(2560, 1440)
+		and CatalogClass.tags("geo.route_button").has("settings"))
+
+	# 图鉴新素材（2026-12-26）：5 key / 7 文件，全部 game_material auto 审核并登记 job/候选/sha256。
+	var codex_specs: Array[Dictionary] = [
+		{"key": "kit.background.codex", "state": "", "job": "imy38s8n6c33754", "index": 0, "size": Vector2(2560, 1440)},
+		{"key": "kit.codex_stage", "state": "", "job": "imy39sufoa47171", "index": 1, "size": Vector2(2048, 2048)},
+		{"key": "kit.codex_dossier", "state": "", "job": "imy3a3mkk3eb676", "index": 0, "size": Vector2(2048, 2240)},
+		{"key": "kit.codex_skill_row", "state": "", "job": "imy3a3ml9f4728c", "index": 1, "size": Vector2(2048, 512)},
+		{"key": "kit.codex_token", "state": "normal", "job": "imy38s8nwa8830a", "index": 1, "size": Vector2(1024, 1024)},
+		{"key": "kit.codex_token", "state": "hover", "job": "imy38s8ol39cc42", "index": 1, "size": Vector2(1024, 1024)},
+		{"key": "kit.codex_token", "state": "selected", "job": "imy38s8pb8bd7b9", "index": 0, "size": Vector2(1024, 1024)},
+	]
+	var codex_prov_ok: bool = true
+	var codex_textures_ok: bool = true
+	for spec: Dictionary in codex_specs:
+		var key: String = str(spec.get("key", ""))
+		var state: String = str(spec.get("state", ""))
+		var entry: Dictionary = CatalogClass.describe(key)
+		var prov: Dictionary = entry.get("provenance", {}) as Dictionary
+		var sources: Array = prov.get("sources", []) as Array
+		codex_prov_ok = codex_prov_ok and str(prov.get("pipeline", "")) == "game_material.image" \
+			and str(prov.get("selection", "")) == "auto" and not sources.is_empty()
+		var expected_path: String = CatalogClass.path(key, state)
+		var matched: bool = false
+		for raw_source: Variant in sources:
+			var source: Dictionary = raw_source as Dictionary
+			if str(source.get("state", "")) != (state if not state.is_empty() else "default"):
+				continue
+			var hash_value: String = str(source.get("sha256", ""))
+			matched = str(source.get("job_id", "")) == str(spec.get("job", "")) \
+				and int(source.get("index", -1)) == int(spec.get("index", -1)) \
+				and bool(source.get("approved", false)) \
+				and str(source.get("path", "")) == expected_path \
+				and str(source.get("source_sha256", "")) == hash_value \
+				and not hash_value.is_empty() and FileAccess.file_exists(expected_path) \
+				and FileAccess.get_sha256(expected_path) == hash_value
+		codex_prov_ok = codex_prov_ok and matched
+		var tex: Texture2D = UiStyleClass.ui_texture(key, state)
+		codex_textures_ok = codex_textures_ok and tex != null and tex.get_size() == (spec.get("size") as Vector2)
+	_check("图鉴新素材 5 key / 7 来源：auto 审核、job/候选/路径/sha256 与入库文件一致", codex_prov_ok)
+	_check("图鉴新素材均可通过 UiStyle.ui_texture 取图且尺寸正确（U03/U61b/U62/U63/U56–U58）", codex_textures_ok)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

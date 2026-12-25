@@ -3,6 +3,11 @@
   "_comment": "单位配置：Vesna。属性全部显式写出，不依赖隐式默认值。",
   "_todo": "★ 数值待填（当前是占位，从 layla 复制过来的同款数值）；中文名待填。",
   "id": "vesna",
+  "codex": {
+    "tab": "characters",
+    "order": 2,
+    "display_name": "薇斯纳"
+  },
   "name": "Vesna",
   "side_hint": "player",
   "_display_comment": "role 决定头像框（shield/strike/support），avatar 对应 assets/ui/avatar/avatar_pic/<name>.png",

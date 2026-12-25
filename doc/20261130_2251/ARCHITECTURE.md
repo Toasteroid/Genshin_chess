@@ -82,7 +82,7 @@ level.script ─► ScriptDefinition（校验章节/触发/动作白名单）
 | `TerrainTacticAction` / `HighGroundAction` / `RetaliateAction` | core | 阿廖莎地形/飞行、帕拉萨提反击 |
 | `BattleHud/BattleIntents/ClickRouter` | ui/battle | HUD、意图翻译、点击路由（`Pick.INTERACT` + 注入查询） |
 | `BattleStoryHost/StoryView/StoryActionPort` | ui/battle | 剧本宿主 / 表现 / 动作端口 |
-| `CodexCatalog` / `CodexPage` | systems/campaign + ui | 图鉴数据装配（单位 JSON / NPC 文档）与三页签页面 |
+| `CodexCatalog` / `CodexStage` / `CodexDossier` / `CodexSkillRow` / `CodexRoster` / `CodexPage` | systems/campaign + ui | 图鉴数据装配（单位 JSON 的 `codex` 块）与三页签只读档案页 |
 
 ### 4.1 单一开火入口与场景边界
 
@@ -149,7 +149,8 @@ BattleAction（事件/行动栈）
 - 对话 UI：`chat_frame` 九宫格（角 36）、头像框直径 = 对话框高×1.6 嵌在左侧、圆形头像 `avatar_circle/`；
   **不放右侧立绘**；说话人→头像映射在 `StoryView.SPEAKER_ART`，`say.portrait` 可覆盖。
 - 图鉴：`scenes/ui/codex.tscn` + `codex_page.gd`；角色 / NPC / 敌人三页签；
-  数据在 `data/codex/codex.json`，文档 NPC 在 `data/codex/npc_docs.json`。
+  数据在带 `codex` 块的单位 JSON（扫描 `data/units`），技能用 `ContentRegistry.expand_skills()` 展开；
+  旧 `data/codex/codex.json` / `npc_docs.json` 与 `codex` 内容族已退役。
 
 ## 7. 存档与暂停菜单（2026-12）
 
@@ -274,7 +275,7 @@ BattleAction（事件/行动栈）
   校验器 `VOLUME_CONTENT_DIRS` / 运行时 `VOLUME_DIRS` / V9 目录白名单 / 全局数据排除清单**全部由它派生**，
   一致性有守卫（`test_volume_audit`）。新增一族 = 改这一张表。
 - **内容族清单（10 + 全局）**：units、skills、weapons、hediffs、ai、target_profiles、equipments、reactions、maps、story
-  （每文件必须显式 `volume: volN|shared`）；全局共享族 ui / codex / fx / campaign，改动会进**每一卷**指纹；
+  （每文件必须显式 `volume: volN|shared`）；全局共享族 ui / fx / campaign，改动会进**每一卷**指纹；
   `data/{weapons,hediffs,equipments,reactions}/_index.json` 是加载驱动，只进 `shared` 指纹。
 - **资产归属**：`data/content/asset_ownership.json`（目录前缀/通配符 → `shared` 或 `volN`）。
   一卷的自有内容只能引用「本卷 or shared」；同一资产被 ≥2 卷引用必须声明 shared（V10）。

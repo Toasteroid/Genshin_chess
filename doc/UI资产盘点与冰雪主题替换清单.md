@@ -8,7 +8,9 @@
 > **2026-12-24 追加目标**：用户已确认，当时尚未改版的 5 个局外页面（选关/选人/图鉴/存档/设置）的**页面背景（渐变/纯色底）也纳入定制**，并统一 B 晨雪玻璃；欢迎/主页背景仍保留。完整目标清单、逐项数量与边界见 [`doc/局外UI定制资产目标清单.md`](局外UI定制资产目标清单.md)。下文“背景不替换”只对欢迎/主页和内容背景继续有效。
 > **2026-12-24 选关页范例完成**：选关页已按 B 晨雪玻璃完整替换；44 张资产（选关页必需 21 + 可选增强 23 全部）已入库 `game/assets/ui/kit/`，实际规格/alpha/代码见目标清单 §5.10。欢迎/主页/战斗 UI 未动。
 > **2026-12-25 选关页重排（星序索引 → 斜向迭代 → 三次补完）**：因用户反馈排版 AI 味重，先改为 1728×920 半透明玻璃书页 + 左侧宋体书脊 + 右侧章节索引（§5.11）；同日再按用户“反横平竖直”意见改为三块独立平行四边形面板沿斜轨滚动、侧面斜向滚动条、尾部超滚回弹，并复用主页“贴边结霜画框”（§5.12）；随后三次补完：**霜花带对边镜像（平边贴屏、凸起朝内）、栏间斜分隔线、三条路线平行四边形切换 Tab 与空路线保留页眉（§5.13）**。本地几何套件 `game/assets/ui/geo/` 现有 21 张（新增 route_tab 4）；旧 44 张 `kit/` 保留（本页继续用背景 + 4 个可选图标）；本页实际引用 25 张 PNG。**结霜画框抽为共享 `screen_frost_frame.gd`，主页霜花同步改为贴边且对边镜像（主页仅动画框表现，背景/标题/菜单未改）。** 调研见 `doc/Galgame式UI排布研究与选关页重排方向.md` §8–§9，实施见目标清单 §5.12–§5.13。
-> **2026-12-25 继续游戏页落地**：`saves.tscn` / `saves_page.gd` 改为三栏斜向档案簿：U04 背景、U51–U54 存档槽四态、U30/U31 输入框、U38–U41 细滚动条共 11 张新整图接入；50 槽 5×10 全可见，左书脊保留「已使用存档 03 / 50」，四边结霜底边贴屏；右侧搜索、两枚排序按钮、行内改名与删除。集中素材清单 102 key/130 文件，`test_ui_asset_catalog` 22 项。**剩余未替换的局外页面为选人、图鉴、设置三页。** 详见 `doc/继续游戏UI改造_功能拆解与素材清单.md`。
+> **2026-12-25 继续游戏页落地**：`saves.tscn` / `saves_page.gd` 改为三栏斜向档案簿：U04 背景、U51–U54 存档槽四态、U30/U31 输入框、U38–U41 细滚动条共 11 张新整图接入；50 槽 5×10 全可见，左书脊保留「已使用存档 03 / 50」，四边结霜底边贴屏；右侧搜索、两枚排序按钮、行内改名与删除。集中素材清单当时为 102 key/130 文件，`test_ui_asset_catalog` 当时 22 项。**当时剩余未替换的局外页面为选人、图鉴、设置三页。** 详见 `doc/继续游戏UI改造_功能拆解与素材清单.md`。
+> **2026-12-25 设置页落地**：`settings.tscn` / `settings_page.gd` 改为左书脊当前分辨率 + 右侧 4×2 斜向瀑布按钮（7 个档位 + 返回主页），复用 `geo.route_button` normal/hover 整图并统一思源宋体 28px；接入 U05 背景、`geo.sheet` 与共享 `ScreenFrostFrame` 四边结霜底边贴屏；保留 `DisplaySettings` 唯一链路、成功/失败提示与返回语义。集中素材清单 **103 key / 131 文件**，`test_ui_asset_catalog` **24 项**，新增 `test_settings_page` 18 项。**剩余未替换的局外页面为选人、图鉴两页。** 详见 `doc/设置页UI改造_功能拆解与素材清单.md`。
+> **2026-12-26 图鉴页落地**：`codex.tscn` / `codex_page.gd` 改为只读 Galgame 式档案页：U03 背景、U61b 舞台框（立绘固定 560×480）、U62 正面卷宗框、U63 正面技能条、U56–U58 头像索引三态，5 key / 7 文件整图接入；旧斜框/旧 UI 停用，右侧全部正面矩形；集中素材清单 **108 key / 138 文件**，`test_ui_asset_catalog` **26 项**，`test_codex_page` **46 项**真实点击；**剩余未替换的局外页面为选人页**。详见 `doc/图鉴UI改造_功能拆解与素材清单.md`。
 > 不含：技能图标、技能特效序列帧、局内小图标（行动栏图标、敌人意图、状态小图标、按钮小图标等）、角色头像/立绘/小人等内容美术、地图地块。
 > 判定依据：现有代码与 `game/assets/` 实际文件；运行截图为 1024×768（4:3 实际窗口）基线。
 
@@ -53,9 +55,9 @@
 | **主页** `home.tscn` | 背景：`index_bg.png`（2400×1353，cover，**保留**）；标题：英文 HFPoet 112px + 中文思源宋体 SemiBold 58px（在英文文字宽度内居中）；菜单：`ice_home_menu_ornate.png`（1024×240 整图，无九宫格拉伸、无实时霜晶叠层），思源宋体 48px，typography 配置的右上→左下斜排；画框/氛围：`home_frame.gd` + `home_ambience.gd` + `home_vignette.gdshader`；开发者模式：`ice_check_on/off.png` | A + B | 已完成菜单、画框/雪尘/暗角、复选框与字体替换；**不**把菜单底图用于暂停菜单；背景与菜单语义（继续/新游戏/设置/图鉴/帮助/退出）保持不动 | 已完成 |
 | **选关页** `level_select.tscn` / `level_select_page.gd` | 页面底色：代码内 `GradientTexture2D`（`0b1219→102028`，**暂不动**）；关卡卡/标签/按钮：`StyleBoxFlat`（`UiStyleClass.panel_style`）；高难度红卡：代码颜色/阴影；无图片 | B | 普通/高难度卡底图、标签/按钮冰晶皮肤、锁定/通关徽章；需要新增图片槽位并改 `level_select_page.gd` | P2 |
 | **选人页** `party_select.tscn` / `party_select_page.gd` | 页面底色：`GradientTexture2D`（**暂不动**）；卡片/详情/按钮：`StyleBoxFlat`；空槽：`DashedFrame._draw()`；进入动画：代码 tween；立绘覆盖层：角色立绘内容图片；无 UI 图片 | B | 卡片/详情/按钮贴图、空槽边框；属于共享 UI 改造 | P2 |
-| **图鉴页** `codex.tscn` / `codex_page.gd` | 与选人页同源：`GradientTexture2D`（**暂不动**）+ `StyleBoxFlat` + 复用 `PartySelectWidgets`；头像为内容图片 | B | 同选人页的通用卡片/按钮贴图；不单独造一套 | P2 |
+| **图鉴页** `codex.tscn` / `codex_page.gd` | **2026-12-26 已完成**：U03 背景 + `geo.sheet` 书页 + U61b 正面舞台框 + U62 正面卷宗框 + U63 正面技能条 + U56–U58 头像索引三态 + 共享 `ScreenFrostFrame`；动态数据来自单位 JSON 的 `codex` 块；敌人页签血霜 shader、技能展开抽屉、立绘/模型霜融切换 | A + B | 5 key / 7 文件整图接入；右侧不再用斜框/旧 UI；详见 `doc/图鉴UI改造_功能拆解与素材清单.md` | 已完成（2026-12-26） |
 | **存档页** `saves.tscn` / `saves_page.gd` | **2026-12-25 已完成**：页面背景 U04 `ui_bg_saves.png`；`geo.sheet` 1728×920 书页；槽位 U51–U54；输入 U30/U31；滚动条 U38–U41；排序改用两枚 geo 按钮，删除直删语义未变；共享 `ScreenFrostFrame` 四边结霜底边贴屏 | A + B | 已接入共享 UI 素材与 11 张新 AI 整图；行内改名、检索/排序/删除保持原语义；不再使用默认控件 | 已完成（2026-12-25） |
-| **设置页** `settings.tscn` / `settings_page.gd` | 页面底色：`ColorRect`（**暂不动**）；分辨率按钮/返回：默认 Button | D | 同存档页；分辨率选项可做冰晶条 | P2 |
+| **设置页** `settings.tscn` / `settings_page.gd` | **2026-12-25 已完成**：U05 雾面旧钟面雪窗背景、`geo.sheet` 1728×920 书页、左书脊当前分辨率、4×2 斜向瀑布按钮（7 档 + 返回主页，复用路线按钮 normal/hover，思源宋体 28px）、共享 `ScreenFrostFrame` 底边贴屏；`DisplaySettings` 语义不变 | A + B | 已接入共享 UI 素材与 U05；按钮不再追加「当前」文字后缀，改为 hover 整图 + 勾标记 + 左书脊当前值；未新增设置类别 | 已完成（2026-12-25） |
 | **尾声** `house.tscn` / `house_scene.gd` | 使用 `StoryView`：剧情背景按章节数据加载；对话框/头像框同局内 | A + 内容 | 复用对话底板/头像框；背景另属章节内容，不列入通用 UI 替换 | P3 |
 | **暂停菜单** `BattleScene` PauseLayer / `pause_menu.gd` | 暗色 `ColorRect` 遮罩 + 标题 + `menu_bar.tscn`（**未设置 `bar_texture`/tint**，没有菜单底图；默认实时霜晶层）；存档槽面板默认样式 | B + D | 本轮**不改**暂停菜单，也不替换旧 `UI_SubBar`；如要接入华丽菜单底图，需单独改 `pause_menu.gd` 并验收；遮罩/底色暂不动 | 后续 |
 
@@ -193,7 +195,7 @@
 - `scripts/core/`：`BattleSession` / `TurnManager` / `GridState` / `UnitState` / `TargetState` / `CorpseField` / `BattleSnapshot` / 行动栈与 `BattleDirector`；唯一开火链 `CombatFireService → CombatTarget → AttackResolver`；`MoveAction`、`CarryAction`、`SurvivorTimer`、`ExtractionZone`、`PatrolDriver`、`Displacement`、`AreaStrike*`、`RevealRule`、`BattleTransaction`；AI（`AiBrain/AiDriver/TacticalAi`、风格注册表、`EnemyIntent`）。
 - `scripts/systems/`：战斗公式与属性（`systems/combat/`）、技能定义、剧本运行时（`StoryRunner/StoryActions/ScriptDefinition/StoryDigest`）、战役图/解锁/关卡契约/敌情简报/任务档位（`systems/campaign/`）、存档（`systems/save/`：`SaveService` 唯一读写盘、`CampaignProgress` 纯内存）、内容装配与卷隔离（`systems/assembly/`）、地图/RNG/条件。
 - `scripts/ui/`：`BattleScene` 装配壳 + 协作表现模块（`BattleHud`、`BattleIntents`、`BattlePresenter`、`BattleUnitViews`、`BattleResultLayer`、`StoryView`、`FloatTextLayer`、`HeroPortrait` 等）；页面层 `welcome/home/level_select/party_select/saves/settings/codex/house`；`UiStyle`/`TextStyle`/`ScrollingBackground`/`MenuBarItem`/`BgmPlayer`。
-- 全局数据：`data/ui/`、`data/codex/`、`data/fx/`、`data/skill_effects.json`、`data/ai/weights.json` 等（没有 `volume` 字段，改动进全卷指纹）。
+- 全局数据：`data/ui/`、`data/fx/`、`data/skill_effects.json`、`data/ai/weights.json` 等（没有 `volume` 字段，改动进全卷指纹）。图鉴不再有独立数据族：`codex` 块属于单位 JSON。
 - 结论：新增章节/内容优先改数据和资产；新机制才在 `core/systems` 加公用模块；不要在 UI 里重写战斗/章节判断，也不要再建一套“章节专用 UI 框架”。
 
 ## 8. 工程纪律速记（本次已恢复）

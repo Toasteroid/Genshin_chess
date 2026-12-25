@@ -2,6 +2,10 @@
   "volume": "shared",
   "_comment": "vol3 新敌人：愚人众暴风雪炮手（doc/关卡说明/第一次军事演习-上/新增敌人单位.md）。敌人没有 WILL；全图延迟轰炸。",
   "id": "fatui_blizzard_artillery",
+  "codex": {
+    "tab": "enemies",
+    "order": 5
+  },
   "name": "愚人众暴风雪炮手",
   "name_en": "Fatui Blizzard Artillery",
   "side_hint": "enemy",
