@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cw2xfkiudayth"
-path="res://.godot/imported/STKaiti.ttf-9aa3130b5e8e1ff8ac8414646ba31105.fontdata"
+uid="uid://bxp0d0v7247xo"
+path="res://.godot/imported/SourceHanSerifCN-SemiBold.otf-06d326c61074b134991bb6139450165c.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/STKaiti.ttf"
-dest_files=["res://.godot/imported/STKaiti.ttf-9aa3130b5e8e1ff8ac8414646ba31105.fontdata"]
+source_file="res://assets/fonts/SourceHanSerifCN-SemiBold.otf"
+dest_files=["res://.godot/imported/SourceHanSerifCN-SemiBold.otf-06d326c61074b134991bb6139450165c.fontdata"]
 
 [params]
 

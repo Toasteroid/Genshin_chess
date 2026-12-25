@@ -49,7 +49,7 @@ func load_from_dict(data: Dictionary) -> bool:
 			"id": node_id,
 			"line": str(node_entry.get("line", "")),
 			"title": str(node_entry.get("title", "")),
-			"subtitle": str(node_entry.get("subtitle", "")),
+			"description": str(node_entry.get("description", "")),
 			"level_path": str(node_entry.get("level_path", "")),
 			"pos": pos,
 			"next": [],

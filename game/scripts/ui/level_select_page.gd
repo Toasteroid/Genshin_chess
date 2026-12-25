@@ -1,11 +1,21 @@
 extends Control
-## 主页 → 选关（流程图扩展版）：读 campaign.json 的节点，按节点的 pos 摆放；线色来自角色视角主线。
-## 当前只有 1 个节点（妖精村第一关），但数据/接口已经是流程图结构。
+## 选关页（2026-12-25 二次重排 + 路线切换补完）：星序索引 + 斜向几何切割。
+## 左侧宋体书脊 = 标题/三条路线平行四边形切换 Tab/返回；右侧 01/02/03 是三个独立平行四边形玻璃面板，
+## 整列沿斜轨滚动（dx = slope * dy），侧面是斜向滚动条；滚到底可继续超滚，停止后回弹。
+## 左侧栏与章节栏之间不再用竖线：一根与面板同斜率、从 CHAPTER INDEX 下方贯穿章节区的斜线，
+## 斜穿左侧书脊的右侧空白（不压标题/Tab/返回）；当前路线没有关卡时保留页眉、内容区空白。
+## 书页/标题/文字保持水平以保障可读性；面板、路线 Tab、滚动条、斜分隔线、外框与结霜画框做斜切。
 
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const LevelContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
+const LevelSelectScrollerClass = preload("res://scripts/ui/level_select_scroller.gd")
+const LevelSelectScrollbarClass = preload("res://scripts/ui/level_select_diagonal_scrollbar.gd")
+const LevelSelectSlantPanelClass = preload("res://scripts/ui/level_select_slant_panel.gd")
+const LevelSelectRouteTabClass = preload("res://scripts/ui/level_select_route_tab.gd")
+const LevelSelectSlantDividerClass = preload("res://scripts/ui/level_select_slant_divider.gd")
+const ScreenFrostFrameClass = preload("res://scripts/ui/screen_frost_frame.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 const PARTY_SCENE: String = "res://scenes/ui/party_select.tscn"
@@ -13,32 +23,73 @@ const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
-const PAGE_BG_TOP: Color = Color("0b1219")
-const PAGE_BG_BOTTOM: Color = Color("102028")
-const CARD_BG: Color = Color("141d27")
-const ACCENT: Color = Color("2f7bff")
-const NODE_WIDTH: float = 420.0
-const NODE_HEIGHT: float = 230.0
-## 高难度卡（T12：关卡 JSON difficulty=hard 驱动）：暗红主色 + 发光红边，区别于普通关的蓝卡。
-const HARD_CARD_BG: Color = Color("2a1216")
-const HARD_ACCENT: Color = Color("d0453f")
-const HARD_TITLE: Color = Color("ffe1dc")
-const HARD_GLOW: Color = Color(1.0, 0.24, 0.18, 0.55)
-const HARD_GLOW_SIZE: int = 16
-const COLUMN_STEP: float = 470.0
-const ROW_STEP: float = 280.0
+const SERIF_FONT_PATH: String = "res://assets/fonts/SourceHanSerifCN-SemiBold.otf"
+
+## 版面：1728×920 固定书页，在任意宽高比里居中；4:3/5:4 多出的上下空间留给背景。
+const SHEET_SIZE: Vector2 = Vector2(1728.0, 920.0)
+const SHEET_PAD_X: float = 56.0
+const SHEET_PAD_Y: float = 44.0
+const TITLE_RAIL_WIDTH: float = 392.0
+## 书脊与右侧章节区的留白（不再画竖线）；斜分隔线的起点也在右侧章节区左缘。
+const RAIL_DIVIDER_GAP: float = 49.0
+const SCROLLBAR_COLUMN_WIDTH: float = 112.0
+## 章节索引页眉高度组成：页眉 40 + 间隔 14 + 细线 1；斜分隔线从细线下方（CHAPTER INDEX 下方）开始。
+const INDEX_HEADER_HEIGHT: float = 40.0
+const INDEX_HEADER_GAP: float = 14.0
+const INDEX_TOP_RULE_HEIGHT: float = 1.0
+const INDEX_BODY_TOP: float = INDEX_HEADER_HEIGHT + INDEX_HEADER_GAP + INDEX_TOP_RULE_HEIGHT
+## 路线按钮间距（用户要求拉大；整图按钮的雪花/曲线已烘在 AI 美术里，不再有独立装饰层）。
+const ROUTE_BUTTON_GAP: float = 20.0
+const PANEL_WIDTH: float = 900.0
+const PANEL_HEIGHT: float = 268.0
+## 面板顶边相对底边右移的剪切量；它也决定整列滚动轨道的斜率（同一斜轴）。
+const PANEL_SHEAR: float = 60.0
+## 关卡描述改为多行后，第三块面板的 meta 行在初始视口里会被切掉；把面板间距从 18 收到 10，
+## 让初始画面完整显示三块面板的内容（仍保留少量竖向滚动量）。
+const PANEL_GAP: float = 10.0
+const PANEL_BASE_X: float = 140.0
+const SCROLL_TOP_PAD: float = 6.0
+const SCROLL_BOTTOM_PAD: float = 6.0
+const OVERSCROLL_LIMIT: float = 260.0
+const RAIL_SLOPE: float = PANEL_SHEAR / PANEL_HEIGHT
+const PANEL_STEP_Y: float = PANEL_HEIGHT + PANEL_GAP
+const RAIL_STEP_X: float = RAIL_SLOPE * PANEL_STEP_Y
+const INDEX_WIDTH: float = 72.0
+const ENTER_BUTTON_SIZE: Vector2 = Vector2(132.0, 40.0)
+const BACK_BUTTON_SIZE: Vector2 = Vector2(176.0, 40.0)
+const CONTINUE_BUTTON_SIZE: Vector2 = Vector2(300.0, 40.0)
+## 语义色：几何强调色（比路线亮蓝更深，浅玻璃上可读）；绿=完成；深红=高难度。
+const GEO_INK: Color = Color("102b45")
+const GEO_INK_DIM: Color = Color("38536b")
+const GEO_INK_FAINT: Color = Color("526a7d")
+const GEO_INK_DANGER: Color = Color("6e1b24")
+const GEO_DONE: Color = Color("296f57")
 
 var _graph = CampaignGraphClass.new()
 var _levels: Array = []
+var _active_line_id: String = ""
 var _progress: CampaignProgress = null
 ## 关卡 id → 「进入关卡 / 再次挑战」按钮（只读查询用：测试断言玩家看得到的状态）
 var card_buttons: Dictionary = {}
+var _serif_font: Font = null
+var _header_actions: HBoxContainer = null
+var _progress_value_label: Label = null
+var _chapter_body_host: VBoxContainer = null
+var _route_tabs: Dictionary = {}
+var _slant_divider: LevelSelectSlantDivider = null
+## 公开给测试与后续页面接线读取的斜向滚动节点（只读用途；状态所有者仍是本页）。
+var scroll_area: LevelSelectScroller = null
+var scrollbar: LevelSelectDiagonalScrollbar = null
+var scroll_content: Control = null
 
 
 func _ready() -> void:
 	# 本页没有自己的 BGM：进页先静音，否则上一关的战斗曲会一直响到选关界面
 	# （和「首页音乐带进关卡」是同一类串场问题，用户 2026-12-06 报障）。
 	_stop_music()
+	_serif_font = load(SERIF_FONT_PATH) as Font
+	if _serif_font == null:
+		push_error("LevelSelect: 标题衬线字体加载失败，回退默认字体：%s" % SERIF_FONT_PATH)
 	var service: Node = get_node_or_null("/root/Save")
 	if service != null:
 		# 进度只有一份（Save 服务持有）；本页只读 service.progress，不自己 new store/进度
@@ -54,24 +105,22 @@ func _ready() -> void:
 
 
 ## 「继续战斗」：存档里有战斗快照时出现（战斗中退出过），点一下直接回到那一手。
-## 没有快照就不显示 —— 不留一个点了没反应的按钮。
+## 没有快照就不显示 —— 不留一个点了没反应的按钮。按钮挂在右侧索引页眉的右端。
 func _build_continue_button() -> void:
 	var service: Node = get_node_or_null("/root/Save")
 	if service == null or not bool(service.has_battle()):
 		return
+	if _header_actions == null:
+		push_error("LevelSelect: 页眉动作区未创建，无法放置继续战斗按钮")
+		return
 	var button: Button = Button.new()
 	button.name = "ContinueBattle"
 	button.text = "继续战斗（%s）" % str(service.battle_level_id())
-	button.anchor_left = 1.0
-	button.anchor_right = 1.0
-	button.anchor_top = 0.0
-	button.anchor_bottom = 0.0
-	button.offset_left = -320.0
-	button.offset_right = -60.0
-	button.offset_top = 40.0
-	button.offset_bottom = 96.0
+	button.custom_minimum_size = CONTINUE_BUTTON_SIZE
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UiStyleClass.apply_geo_button(button, "secondary")
 	button.pressed.connect(_on_continue_battle)
-	add_child(button)
+	_header_actions.add_child(button)
 
 
 func _on_continue_battle() -> void:
@@ -91,15 +140,14 @@ func _stop_music() -> void:
 
 
 func _build_background() -> void:
-	var backdrop: GradientTexture2D = GradientTexture2D.new()
-	var gradient: Gradient = Gradient.new()
-	gradient.set_color(0, PAGE_BG_TOP)
-	gradient.set_color(1, PAGE_BG_BOTTOM)
-	backdrop.gradient = gradient
+	# 背景保持定制 16:9 冬夜插画；cover 铺满 4:3/5:4/超宽窗口，不露黑边。
 	var rect: TextureRect = TextureRect.new()
-	rect.texture = backdrop
+	rect.name = "Backdrop"
+	rect.texture = UiStyleClass.ui_texture("kit.background.level_select")
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rect)
 
 
@@ -107,146 +155,566 @@ func _load_campaign() -> void:
 	if not _graph.load_from_file(CAMPAIGN_PATH):
 		push_error("LevelSelect: 流程图数据有误：%s" % "; ".join(_graph.errors))
 	_levels = _graph.nodes
+	_active_line_id = _pick_default_line()
 
+
+## 默认路线：流程图里第一条有关卡的路线；全为空时退回第一条路线。
+func _pick_default_line() -> String:
+	for line: Dictionary in _graph.lines:
+		var line_id: String = str(line.get("id", ""))
+		if not _levels_in_line(line_id).is_empty():
+			return line_id
+	if not _graph.lines.is_empty():
+		return str((_graph.lines[0] as Dictionary).get("id", ""))
+	return ""
+
+
+func _levels_in_line(line_id: String) -> Array:
+	var result: Array = []
+	for node: Dictionary in _levels:
+		if str(node.get("line", "")) == line_id:
+			result.append(node)
+	return result
+
+
+func _line_exists(line_id: String) -> bool:
+	for line: Dictionary in _graph.lines:
+		if str(line.get("id", "")) == line_id:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- 版面骨架
 
 func _build_layout() -> void:
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 40)
-	add_child(margin)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	margin.add_child(column)
-	column.add_child(UiStyleClass.label("寂静的春天", 36, UiStyleClass.TEXT_MAIN, true))
-	column.add_child(UiStyleClass.label("选择关卡", 16, UiStyleClass.TEXT_DIM))
-	column.add_child(_make_legend())
-	var graph_area: Control = Control.new()
-	graph_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(graph_area)
-	var cards: Array[Control] = []
-	for node: Dictionary in _levels:
-		var card: Control = _make_node_card(node)
-		graph_area.add_child(card)
-		cards.append(card)
-	# UI 统一（用户 2026-12-13：两张卡高度不一样）：全部按最高的那张对齐。
-	# 内容（副标题长短、有没有「已通关」徽标）会决定各自的最小高度，这里在布局后收敛到同一个值。
-	_equalize_card_heights(cards)
+	var center: CenterContainer = CenterContainer.new()
+	center.name = "PageCenter"
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+
+	var sheet: PanelContainer = PanelContainer.new()
+	sheet.name = "IndexSheet"
+	sheet.custom_minimum_size = SHEET_SIZE
+	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sheet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sheet.add_theme_stylebox_override("panel", UiStyleClass.geo_sheet_style())
+	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(sheet)
+
+	var pad: MarginContainer = MarginContainer.new()
+	pad.name = "SheetPadding"
+	pad.add_theme_constant_override("margin_left", int(SHEET_PAD_X))
+	pad.add_theme_constant_override("margin_right", int(SHEET_PAD_X))
+	pad.add_theme_constant_override("margin_top", int(SHEET_PAD_Y))
+	pad.add_theme_constant_override("margin_bottom", int(SHEET_PAD_Y))
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_child(pad)
+
+	var columns: HBoxContainer = HBoxContainer.new()
+	columns.name = "IndexColumns"
+	columns.add_theme_constant_override("separation", 0)
+	columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_child(columns)
+	columns.add_child(_make_title_rail())
+	columns.add_child(_make_rail_spacer())
+	columns.add_child(_make_chapter_index())
+
+	# 与平行四边形同斜率的栏间分隔线：从 CHAPTER INDEX 下方开始，贯穿章节区，
+	# 向下左斜穿左侧书脊右侧空白。全屏覆盖、排在书页之上/霜花之下，鼠标穿透。
+	_slant_divider = LevelSelectSlantDividerClass.new()
+	_slant_divider.name = "SlantDivider"
+	_slant_divider.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_slant_divider.sheet_size = SHEET_SIZE
+	_slant_divider.sheet_pad = Vector2(SHEET_PAD_X, SHEET_PAD_Y)
+	_slant_divider.line_inner_x = TITLE_RAIL_WIDTH + RAIL_DIVIDER_GAP
+	_slant_divider.body_top = INDEX_BODY_TOP
+	_slant_divider.body_height = SHEET_SIZE.y - 2.0 * SHEET_PAD_Y - INDEX_BODY_TOP
+	_slant_divider.slope = RAIL_SLOPE
+	_slant_divider.line_color = Color(GEO_INK.r, GEO_INK.g, GEO_INK.b, 0.16)
+	_slant_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_slant_divider)
+	_slant_divider.queue_redraw()
+
+	# 与主页共用的贴边结霜画框；放在最上层，鼠标穿透。
+	var frost = ScreenFrostFrameClass.new()
+	frost.name = "FrostFrame"
+	frost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frost)
+
+
+## 左栏书脊：小标 + 宋体大标题 + 英文小题 + 细线 + 选择提示 + 路线切换 Tab + 底部返回。
+func _make_title_rail() -> Control:
+	var rail: VBoxContainer = VBoxContainer.new()
+	rail.name = "TitleRail"
+	rail.custom_minimum_size.x = TITLE_RAIL_WIDTH
+	rail.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rail.add_theme_constant_override("separation", 0)
+	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	rail.add_child(_make_kicker("C H A P T E R   S E L E C T", UiStyleClass.GEO_ACCENT))
+	rail.add_child(_gap_y(26.0))
+	var title: Label = _serif_label("寂静的春天", 72, GEO_INK)
+	title.name = "PageTitle"
+	rail.add_child(title)
+	rail.add_child(_gap_y(12.0))
+	rail.add_child(_sans_label("S I L E N T   S P R I N G", 13, GEO_INK_DIM))
+	rail.add_child(_gap_y(28.0))
+	var rule: ColorRect = _rule(Vector2(352.0, 1.0), Color(GEO_INK.r, GEO_INK.g, GEO_INK.b, 0.22))
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rail.add_child(rule)
+	rail.add_child(_gap_y(18.0))
+	var prompt: Label = _sans_label("选择关卡", 18, GEO_INK)
+	prompt.name = "PagePrompt"
+	rail.add_child(prompt)
+	rail.add_child(_gap_y(54.0))
+	rail.add_child(_sans_label("R O U T E   /   路线", 11, GEO_INK_FAINT))
+	rail.add_child(_gap_y(14.0))
+	rail.add_child(_make_route_tabs())
+
+	var fill: Control = Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.add_child(fill)
+
 	var back: Button = Button.new()
+	back.name = "BackHome"
 	back.text = "返回主页"
-	back.custom_minimum_size = Vector2(140, 44)
-	back.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
-	back.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), ACCENT, 10, 14))
-	back.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
+	back.custom_minimum_size = BACK_BUTTON_SIZE
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	UiStyleClass.apply_geo_button(back, "secondary")
+	UiStyleClass.apply_geo_button_icon(back, "kit.icon.back")
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(HOME_SCENE))
-	column.add_child(back)
+	rail.add_child(back)
+	return rail
 
 
-## 关卡卡样式（T12）：普通 = 原蓝卡；高难度 = 暗红底 + 红描边 + 发光阴影。
-func _card_panel_style(high: bool, accent: Color) -> StyleBoxFlat:
-	var style: StyleBoxFlat = UiStyleClass.panel_style(HARD_CARD_BG if high else CARD_BG, accent, 18, 20)
-	if high:
-		style.border_width_left = 2
-		style.border_width_right = 2
-		style.border_width_top = 2
-		style.border_width_bottom = 2
-		style.shadow_color = HARD_GLOW
-		style.shadow_size = HARD_GLOW_SIZE
-		style.shadow_offset = Vector2.ZERO
-	return style
-
-
-## 把同屏的关卡卡统一到同一个高度（取最高那张的最小高度），宽度也统一。
-func _equalize_card_heights(cards: Array[Control]) -> void:
-	if cards.is_empty():
-		return
-	var tallest: float = NODE_HEIGHT
-	for card: Control in cards:
-		tallest = maxf(tallest, card.get_combined_minimum_size().y)
-	for card: Control in cards:
-		card.custom_minimum_size = Vector2(NODE_WIDTH, tallest)
-		card.size = Vector2(NODE_WIDTH, tallest)
-
-
-func _make_legend() -> Control:
+func _make_kicker(text: String, bar_color: Color) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	for line: Dictionary in _graph.lines:
-		row.add_child(UiStyleClass.pill(str(line.get("name", "")), Color(0.08, 0.12, 0.17), _graph.line_color(str(line.get("id", "")))))
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_rule(Vector2(18.0, 2.0), bar_color))
+	row.add_child(_sans_label(text, 12, GEO_INK_DIM))
 	return row
 
 
-func _make_node_card(node: Dictionary) -> Control:
-	var line_color: Color = _graph.line_color(str(node.get("line", "")))
+func _make_route_tabs() -> Control:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "RouteTabs"
+	box.add_theme_constant_override("separation", ROUTE_BUTTON_GAP)
+	box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_route_tabs.clear()
+	for line: Dictionary in _graph.lines:
+		var line_id: String = str(line.get("id", ""))
+		var tab: LevelSelectRouteTab = LevelSelectRouteTabClass.new()
+		tab.name = "RouteTab_%s" % line_id
+		tab.text = str(line.get("name", ""))
+		tab.custom_minimum_size = UiStyleClass.ROUTE_BUTTON_SIZE
+		tab.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		tab.focus_mode = Control.FOCUS_ALL
+		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tab.pressed.connect(_select_route.bind(line_id))
+		box.add_child(tab)
+		_route_tabs[line_id] = tab
+	_refresh_route_tabs()
+	return box
+
+
+func _refresh_route_tabs() -> void:
+	for line_id: String in _route_tabs.keys():
+		var tab: LevelSelectRouteTab = _route_tabs[line_id] as LevelSelectRouteTab
+		if tab == null:
+			continue
+		_apply_route_button_style(tab, _graph.line_color(line_id), line_id == _active_line_id)
+
+
+## 三条路线共用同一套 AI 整图生成的玻璃按钮美术；路线差别只放在字体颜色上
+## （原路线色加深约 60% 以保证对比）。AI 的 active 态尚未生成：选中态暂用已通过的 hover 整图，
+## 待新会话生成并审核 active 后再替换；焦点态暂用现有通用矩形焦点环（精确几何件）。
+func _apply_route_button_style(tab: LevelSelectRouteTab, line_color: Color, active: bool) -> void:
+	tab.add_theme_stylebox_override("normal", UiStyleClass.geo_route_button_style("hover" if active else "normal"))
+	tab.add_theme_stylebox_override("hover", UiStyleClass.geo_route_button_style("hover"))
+	tab.add_theme_stylebox_override("pressed", UiStyleClass.geo_route_button_style("hover"))
+	tab.add_theme_stylebox_override("focus", UiStyleClass.geo_focus_style())
+	tab.add_theme_font_size_override("font_size", 16)
+	var active_ink: Color = line_color.darkened(0.60)
+	var inactive_ink: Color = active_ink.lerp(Color.WHITE, 0.08)
+	tab.add_theme_color_override("font_color", active_ink if active else inactive_ink)
+	tab.add_theme_color_override("font_hover_color", active_ink)
+	tab.add_theme_color_override("font_pressed_color", active_ink.darkened(0.08))
+	tab.add_theme_color_override("font_hover_pressed_color", active_ink.darkened(0.08))
+	tab.add_theme_color_override("font_focus_color", active_ink)
+
+
+## 路线切换入口（Tab.pressed 与测试都走这里）：同线早退；未知路线明确报错，不静默；
+## 当前路线没有关卡时，正文重建为空，但 CHAPTER INDEX 页眉与 PROGRESS 00 / 00 保留。
+func _select_route(line_id: String) -> void:
+	if line_id == _active_line_id:
+		return
+	if not _line_exists(line_id):
+		push_error("LevelSelect: 未知路线：%s" % line_id)
+		return
+	_active_line_id = line_id
+	_refresh_route_tabs()
+	_update_progress_label()
+	_rebuild_chapter_body()
+
+
+func _make_rail_spacer() -> Control:
+	var spacer: Control = Control.new()
+	spacer.name = "RailSpacer"
+	spacer.custom_minimum_size.x = RAIL_DIVIDER_GAP
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return spacer
+
+
+## 右侧章节索引：页眉（进度 + 可选的继续战斗按钮）+ 细线 + 当前路线的斜向正文宿主。
+func _make_chapter_index() -> Control:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "ChapterIndex"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_make_index_header())
+	box.add_child(_gap_y(INDEX_HEADER_GAP))
+	var top_rule: ColorRect = _rule(Vector2(0.0, INDEX_TOP_RULE_HEIGHT), Color(GEO_INK.r, GEO_INK.g, GEO_INK.b, 0.13))
+	box.add_child(top_rule)
+
+	_chapter_body_host = VBoxContainer.new()
+	_chapter_body_host.name = "ChapterBodyHost"
+	_chapter_body_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_chapter_body_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_chapter_body_host.add_theme_constant_override("separation", 0)
+	_chapter_body_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_chapter_body_host)
+	_rebuild_chapter_body()
+	return box
+
+
+## 按当前路线重建正文（只清自己创建的正文宿主子节点）：
+## 有章节 → 斜向滚动视口 + 斜滚动条 + 平行四边形面板；空路线 → 正文区空白（页眉与页眉线仍在）。
+func _rebuild_chapter_body() -> void:
+	if _chapter_body_host == null:
+		return
+	for child: Node in _chapter_body_host.get_children():
+		_chapter_body_host.remove_child(child)
+		child.queue_free()
+	scroll_area = null
+	scrollbar = null
+	scroll_content = null
+	card_buttons.clear()
+
+	var active_levels: Array = _levels_in_line(_active_line_id)
+	if active_levels.is_empty():
+		return
+
+	var body: HBoxContainer = HBoxContainer.new()
+	body.name = "ChapterBody"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 0)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chapter_body_host.add_child(body)
+
+	scroll_area = LevelSelectScrollerClass.new()
+	scroll_area.name = "ChapterScroller"
+	scroll_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(scroll_area)
+
+	scrollbar = LevelSelectScrollbarClass.new()
+	scrollbar.name = "DiagonalScrollbar"
+	scrollbar.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(scrollbar)
+
+	var content_height: float = _scroll_content_height(active_levels.size())
+	scroll_content = Control.new()
+	scroll_content.name = "ScrollContent"
+	scroll_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll_content.size = Vector2(1600.0, content_height)
+	scroll_area.add_child(scroll_content)
+
+	for i: int in active_levels.size():
+		var row: Control = _make_level_row(active_levels[i], i)
+		scroll_content.add_child(row)
+		row.position = Vector2(
+			PANEL_BASE_X - RAIL_STEP_X * float(i),
+			SCROLL_TOP_PAD + PANEL_STEP_Y * float(i))
+		row.size = Vector2(PANEL_WIDTH, PANEL_HEIGHT)
+
+	scroll_area.setup(scroll_content, content_height, RAIL_SLOPE, OVERSCROLL_LIMIT)
+	scrollbar.bind_scroller(scroll_area)
+
+
+func _scroll_content_height(level_count: int) -> float:
+	return SCROLL_TOP_PAD + PANEL_STEP_Y * float(level_count) - PANEL_GAP + SCROLL_BOTTOM_PAD
+
+
+func _make_index_header() -> HBoxContainer:
+	var header: HBoxContainer = HBoxContainer.new()
+	header.name = "IndexHeader"
+	header.custom_minimum_size.y = INDEX_HEADER_HEIGHT
+	header.add_theme_constant_override("separation", 18)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(_sans_label("C H A P T E R   I N D E X", 12, GEO_INK_DIM))
+
+	var fill: Control = Control.new()
+	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(fill)
+
+	var progress: HBoxContainer = HBoxContainer.new()
+	progress.name = "Progress"
+	progress.add_theme_constant_override("separation", 10)
+	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.add_child(_sans_label("P R O G R E S S", 11, GEO_INK_FAINT))
+	var progress_value: Label = _serif_label(_progress_text(), 20, GEO_INK)
+	progress_value.name = "ProgressValue"
+	_progress_value_label = progress_value
+	progress.add_child(progress_value)
+	header.add_child(progress)
+
+	_header_actions = HBoxContainer.new()
+	_header_actions.name = "HeaderActions"
+	_header_actions.add_theme_constant_override("separation", 14)
+	_header_actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_header_actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(_header_actions)
+	return header
+
+
+## 进度只统计当前路线：有章节时是“已通关 / 当前路线关卡数”，空路线显示 00 / 00。
+func _progress_text() -> String:
+	var active_levels: Array = _levels_in_line(_active_line_id)
+	var cleared: int = 0
+	if _progress != null:
+		for node: Dictionary in active_levels:
+			if _progress.is_cleared(str(node.get("id", ""))):
+				cleared += 1
+	return "%02d / %02d" % [cleared, active_levels.size()]
+
+
+func _update_progress_label() -> void:
+	if _progress_value_label != null:
+		_progress_value_label.text = _progress_text()
+
+
+# ---------------------------------------------------------------- 斜向章节面板
+
+func _make_level_row(node: Dictionary, display_index: int) -> Control:
+	var line_id: String = str(node.get("line", ""))
+	var line_color: Color = _graph.line_color(line_id)
 	var level_path: String = str(node.get("level_path", ""))
 	var high: bool = LevelContractClass.is_high_difficulty_file(level_path)
-	var accent: Color = HARD_ACCENT if high else line_color
-	var pos: Vector2i = node.get("pos", Vector2i.ZERO)
-	var card: PanelContainer = PanelContainer.new()
-	card.custom_minimum_size = Vector2(NODE_WIDTH, NODE_HEIGHT)
-	card.position = Vector2(pos.x * COLUMN_STEP, pos.y * ROW_STEP)
-	card.size = Vector2(NODE_WIDTH, NODE_HEIGHT)
-	card.add_theme_stylebox_override("panel", _card_panel_style(high, accent))
-	card.set_meta("level_id", str(node.get("id", "")))
-	card.set_meta("line_id", str(node.get("line", "")))
-	card.set_meta("high_difficulty", high)
-	card.set_meta("difficulty", "hard" if high else "normal")
-	card.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-			enter_level(node))
-	var body: VBoxContainer = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
-	card.add_child(body)
-	body.add_child(UiStyleClass.pill(str(_graph.line_of(str(node.get("line", ""))).get("name", "")), Color(0.08, 0.12, 0.17), accent))
-	var title: Label = UiStyleClass.label(str(node.get("title", "未命名关卡")), 24, HARD_TITLE if high else UiStyleClass.TEXT_MAIN, true)
-	# 标题单行：长标题不许把卡片撑高（用户 2026-12-13：两张卡高度不统一）
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.custom_minimum_size = Vector2(0, 32)
-	body.add_child(title)
-	var subtitle: Label = UiStyleClass.label(str(node.get("subtitle", "")), 13, UiStyleClass.TEXT_DIM)
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_OFF
-	subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	subtitle.custom_minimum_size = Vector2(0, 20)
-	body.add_child(subtitle)
-	# 进度徽标：已通关 / 未解锁（数据来自 CampaignProgress，唯一写入入口）
 	var level_id: String = str(node.get("id", ""))
 	var cleared: bool = _progress != null and _progress.is_cleared(level_id)
-	# 解锁判据**只有一份**：战役图（campaign.json 的 requires + 已通关集合）。
-	# 以前这里还 OR 了存档里的 unlocked 数组 —— 两份判据取并集，任一处宽松就放行，
-	# 写错了也看不出来（用户 2026-12-13 指出）。存档里的 unlocked 现在只作为展示/兼容数据。
+	# 解锁判据只有一份：战役图（campaign.json 的 requires + 已通关集合）。
+	# 整行点击与进入按钮共用这份判据；存档 unlocked 只做展示/兼容。
 	var unlocked: bool = _graph.is_unlocked(node, _progress.cleared if _progress != null else [])
-	# 徽标行**永远存在且等高**：没有徽标时也占一份高度，
-	# 否则「通关后多出一个徽标」会把这张卡撑高，两张卡高度就不统一了。
-	var badge_row: HBoxContainer = HBoxContainer.new()
-	badge_row.add_theme_constant_override("separation", 8)
-	badge_row.custom_minimum_size = Vector2(0, 30)
+
+	var row: LevelSelectSlantPanel = LevelSelectSlantPanelClass.new()
+	row.name = "LevelRow_%s" % level_id
+	row.shear = PANEL_SHEAR
+	row.panel_height = PANEL_HEIGHT
+	row.custom_minimum_size = Vector2(PANEL_WIDTH, PANEL_HEIGHT)
+	row.add_theme_stylebox_override("panel", UiStyleClass.slant_panel_style(false))
+	row.set_meta("hovered", false)
+	row.set_meta("level_id", level_id)
+	row.set_meta("line_id", line_id)
+	row.set_meta("high_difficulty", high)
+	row.set_meta("difficulty", "hard" if high else "normal")
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
+	if unlocked:
+		row.mouse_entered.connect(func() -> void: _set_row_hovered(row, true))
+		row.mouse_exited.connect(func() -> void: _set_row_hovered(row, false))
+	row.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			# 整行点击与进入按钮同语义：未解锁时不得绕过（按钮禁用但行背景不吞锁）。
+			if unlocked:
+				enter_level(node))
+
+	var line: HBoxContainer = HBoxContainer.new()
+	line.name = "RowContent"
+	line.add_theme_constant_override("separation", 0)
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(line)
+
+	var index_color: Color = _index_color(high, cleared, unlocked)
+	var index_label: Label = _serif_label("%02d" % [display_index + 1], 54, index_color)
+	index_label.name = "IndexLabel"
+	index_label.custom_minimum_size.x = INDEX_WIDTH
+	index_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	index_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	line.add_child(index_label)
+	line.add_child(_gap_x(12.0))
+
+	var content: VBoxContainer = VBoxContainer.new()
+	content.name = "RowText"
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 4)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(content)
+
+	var title: Label = _serif_label(
+		str(node.get("title", "未命名关卡")), 32, GEO_INK_DANGER if high else GEO_INK)
+	title.name = "LevelTitle"
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(title)
+
+	var description: Label = _sans_label(str(node.get("description", "")), 16, GEO_INK_DIM)
+	description.name = "LevelDescription"
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(description)
+
+	var meta: HBoxContainer = HBoxContainer.new()
+	meta.name = "LevelMeta"
+	meta.add_theme_constant_override("separation", 16)
+	meta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(meta)
+	meta.add_child(_make_route_tag(line_id, line_color))
 	if high:
-		badge_row.add_child(UiStyleClass.pill("高难度", Color(0.25, 0.10, 0.10), HARD_ACCENT))
+		meta.add_child(_make_inline_status("kit.icon.warning", "高难度", GEO_INK_DANGER))
 	if cleared:
-		badge_row.add_child(UiStyleClass.pill("已通关", Color(0.08, 0.2, 0.12), Color("6fe0b0")))
+		meta.add_child(_make_inline_status("kit.icon.check", "已通关", GEO_DONE))
 	elif not unlocked:
-		badge_row.add_child(UiStyleClass.pill("未解锁", Color(0.18, 0.12, 0.12), Color("d97a7a")))
-	body.add_child(badge_row)
-	var fill: Control = Control.new()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(fill)
-	body.add_child(UiStyleClass.label("后续 %d 个节点" % _graph.successor_count(str(node.get("id", ""))), 11, UiStyleClass.TEXT_DIM))
+		meta.add_child(_make_inline_status("kit.icon.lock", "未解锁", GEO_INK_FAINT))
+	meta.add_child(_sans_label(
+		"后续 %d 个节点" % _graph.successor_count(level_id), 14, GEO_INK_FAINT))
+
+	line.add_child(_gap_x(16.0))
+
 	var enter: Button = Button.new()
+	enter.name = "EnterLevel"
 	enter.text = "再次挑战" if cleared else "进入关卡"
 	enter.disabled = not unlocked
 	if enter.disabled:
 		enter.text = "未解锁"
-	enter.custom_minimum_size = Vector2(140, 44)
-	var button_accent: Color = HARD_ACCENT if high else ACCENT
-	enter.add_theme_stylebox_override("normal", UiStyleClass.panel_style(button_accent, button_accent, 10, 14))
-	enter.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("e15a52") if high else Color("4a90ff"), Color("ff9a92") if high else Color("7fb4ff"), 10, 14))
-	enter.add_theme_color_override("font_color", Color.WHITE)
+	enter.custom_minimum_size = ENTER_BUTTON_SIZE
+	enter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UiStyleClass.apply_geo_button(enter, _button_kind(high, cleared))
 	enter.pressed.connect(func() -> void: enter_level(node))
-	body.add_child(enter)
+	line.add_child(enter)
+
 	# 读模型：关卡 id → 进入按钮（测试断言「玩家看到的按钮是不是锁着」，不靠猜层级）
-	card_buttons[str(node.get("id", ""))] = enter
-	return card
+	card_buttons[level_id] = enter
+	_ignore_decor_mouse(row)
+	return row
+
+
+func _make_route_tag(line_id: String, line_color: Color) -> HBoxContainer:
+	var tag: HBoxContainer = HBoxContainer.new()
+	tag.name = "RouteTag"
+	tag.add_theme_constant_override("separation", 8)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(_rule(Vector2(14.0, 2.0), line_color))
+	tag.add_child(_sans_label(
+		str(_graph.line_of(line_id).get("name", "")), 15, GEO_INK_DIM))
+	return tag
+
+
+func _make_inline_status(icon_key: String, text: String, color: Color) -> HBoxContainer:
+	var group: HBoxContainer = HBoxContainer.new()
+	group.name = "Status_%s" % text
+	group.add_theme_constant_override("separation", 6)
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon: TextureRect = TextureRect.new()
+	icon.texture = UiStyleClass.ui_texture(icon_key)
+	icon.custom_minimum_size = Vector2(15.0, 15.0)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.modulate = color
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	group.add_child(icon)
+	group.add_child(_sans_label(text, 15, color))
+	return group
+
+
+func _button_kind(high: bool, cleared: bool) -> String:
+	if high:
+		return "danger"
+	if cleared:
+		return "secondary"
+	return "primary"
+
+
+func _index_color(high: bool, cleared: bool, unlocked: bool) -> Color:
+	if high:
+		return GEO_INK_DANGER
+	if cleared or unlocked:
+		return UiStyleClass.GEO_ACCENT
+	return GEO_INK_FAINT
+
+
+func _set_row_hovered(row: PanelContainer, hovered: bool) -> void:
+	if bool(row.get_meta("hovered", false)) == hovered:
+		return
+	row.set_meta("hovered", hovered)
+	row.add_theme_stylebox_override("panel", UiStyleClass.slant_panel_style(hovered))
+
+
+## 让行内除按钮外的装饰/文字不截获鼠标：整行点击与 hover 才能全区域生效。
+func _ignore_decor_mouse(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is Button:
+			continue
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_decor_mouse(child)
+
+
+# ---------------------------------------------------------------- 共用小件
+
+func _sans_label(text: String, font_size: int, color: Color) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return label
+
+
+func _serif_label(text: String, font_size: int, color: Color) -> Label:
+	var label: Label = _sans_label(text, font_size, color)
+	if _serif_font != null:
+		label.add_theme_font_override("font", _serif_font)
+	return label
+
+
+func _rule(minimum_size: Vector2, color: Color) -> ColorRect:
+	var rule: ColorRect = ColorRect.new()
+	rule.custom_minimum_size = minimum_size
+	rule.color = color
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rule
+
+
+func _gap_x(width: float) -> Control:
+	var gap: Control = Control.new()
+	gap.custom_minimum_size.x = width
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return gap
+
+
+func _gap_y(height: float) -> Control:
+	var gap: Control = Control.new()
+	gap.custom_minimum_size.y = height
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return gap
 
 
 ## 选中节点 → 记住选择 → 进选人界面。返回 false 表示关卡文件不存在（会给控制台报错）。
@@ -258,4 +726,3 @@ func enter_level(node: Dictionary) -> bool:
 	LevelPickClass.set_pick(str(node.get("id", "")), path)
 	get_tree().change_scene_to_file(PARTY_SCENE)
 	return true
-

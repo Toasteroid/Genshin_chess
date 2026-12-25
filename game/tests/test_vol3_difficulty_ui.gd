@@ -1,5 +1,5 @@
 extends SceneTree
-## T12：高难度关卡 UI（level difficulty 字段驱动红卡/选人警告/敌情简报/开场弹窗数据）与敌情简报自动统计。
+## T12：高难度关卡 UI（level difficulty 字段驱动选关危险按钮/高难度标记/选人警告/敌情简报/开场弹窗数据）与敌情简报自动统计。
 ## 运行：godot --headless --path game -s res://tests/test_vol3_difficulty_ui.gd
 
 const LevelContractClass = preload("res://scripts/systems/campaign/level_contract.gd")
@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== T12 高难度 UI（红卡/警告/敌情简报/开场弹窗） ===")
+	print("=== T12 高难度 UI（危险按钮与标记/警告/敌情简报/开场弹窗） ===")
 	_test_difficulty_contract()
 	_test_briefing_pure()
 	await _test_battle_idle_exclusion()
@@ -260,7 +260,7 @@ func _test_opening_popup_data() -> void:
 
 
 func _test_level_select_red_card() -> void:
-	print("-- 选关页：高难度红卡 + 发光 --")
+	print("-- 选关页：高难度行（危险按钮 + 高难度标记） --")
 	LevelPickClass.set_pick("", "")
 	# 进度只有一份：直接用 /root/Save 的 progress（boot 到 headless 测试目录）
 	var save: Node = root.get_node_or_null("Save")
@@ -289,20 +289,20 @@ func _test_level_select_red_card() -> void:
 			bool(hard_card.get_meta("high_difficulty", false)) and str(hard_card.get_meta("difficulty", "")) == "hard")
 		_check("普通卡 meta high_difficulty=false / difficulty=normal",
 			not bool(normal_card.get_meta("high_difficulty", true)) and str(normal_card.get_meta("difficulty", "")) == "normal")
-		var hard_style: StyleBoxFlat = hard_card.get_theme_stylebox("panel") as StyleBoxFlat
-		var normal_style: StyleBoxFlat = normal_card.get_theme_stylebox("panel") as StyleBoxFlat
-		_check("高难度卡主色暗红（bg r>b：%.2f/%.2f）" % [
-			hard_style.bg_color.r if hard_style != null else -1.0, hard_style.bg_color.b if hard_style != null else -1.0],
-			hard_style != null and hard_style.bg_color.r > hard_style.bg_color.b
-			and hard_style.border_color.r > hard_style.border_color.g and hard_style.border_color.r > hard_style.border_color.b)
-		_check("高难度卡发光（shadow_size=%d shadow_alpha=%.2f）" % [
-			hard_style.shadow_size if hard_style != null else -1,
-			hard_style.shadow_color.a if hard_style != null else -1.0],
-			hard_style != null and hard_style.shadow_size >= 8 and hard_style.shadow_color.a > 0.3
-			and hard_style.shadow_color.r > hard_style.shadow_color.b and hard_style.border_width_left >= 2)
-		_check("普通卡不是暗红、无发光（蓝卡）",
-			normal_style != null and normal_style.bg_color.b >= normal_style.bg_color.r
-			and normal_style.shadow_size == 0)
+		# 2026-12-25：选关页改成「星序索引」后，行本身不再有整图卡片皮（StyleBoxEmpty）；
+		# 高难度 / 普通行的视觉差异改由按钮几何皮 + 高难度标记承担（不再用暗红大卡）。
+		var hard_button: Button = _first_button(hard_card)
+		var normal_button: Button = _first_button(normal_card)
+		var hard_style: StyleBoxTexture = hard_button.get_theme_stylebox("normal") as StyleBoxTexture if hard_button != null else null
+		var normal_style: StyleBoxTexture = normal_button.get_theme_stylebox("normal") as StyleBoxTexture if normal_button != null else null
+		_check("高难度行按钮使用 button_danger_normal.png 几何皮",
+			hard_style != null and hard_style.texture != null
+			and hard_style.texture.resource_path.ends_with("/button_danger_normal.png"))
+		_check("已通关普通行按钮使用 button_secondary_normal.png 几何皮",
+			normal_style != null and normal_style.texture != null
+			and normal_style.texture.resource_path.ends_with("/button_secondary_normal.png"))
+		_check("高难度行与普通行的按钮皮不同",
+			hard_style != null and normal_style != null and hard_style.texture != normal_style.texture)
 		_check("高难度卡有「高难度」标记且普通卡没有",
 			_has_text(hard_card, "高难度") and not _has_text(normal_card, "高难度"))
 		# 通关 vol1+vol2 后 vol3 解锁（requires 链）
@@ -350,12 +350,12 @@ func _test_party_select_ui() -> void:
 	_check("vol1 无高难度警告", not page1.has_difficulty_warning() and page1.difficulty_warning_text().is_empty())
 	_check("vol1 无敌情简报按钮/弹层", not page1.has_briefing_button() and page1._briefing_overlay == null and not page1.is_briefing_open())
 	var text1: String = _labels_text(page1)
-	_check("vol1 标题来自关卡数据（妖精村关卡1（新手关） 出击准备）",
-		text1.contains("妖精村关卡1（新手关） 出击准备"))
+	_check("vol1 标题来自关卡数据（妖精村 出击准备）",
+		text1.contains("妖精村 出击准备"))
 	_check("vol1 锁定徽标按人数生成（2 人均已锁定，旧硬编码「两人均已锁定」消失）",
 		text1.contains("2 人均已锁定") and not text1.contains("两人均已锁定"))
 	_check("vol1 状态按队伍人数生成（队伍 2 人，旧硬编码消失）",
-		text1.contains("队伍 2 人") and not text1.contains("妖精村 出击准备"))
+		text1.contains("队伍 2 人") and not text1.contains("贝特佳勒湖战役 出击准备"))
 	page1.queue_free()
 	await _frames(2)
 

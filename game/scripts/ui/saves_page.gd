@@ -78,7 +78,7 @@ func _build_slots() -> void:
 		button.custom_minimum_size = Vector2(150.0, 64.0)
 		if by_slot.has(slot):
 			var row: Dictionary = by_slot[slot]
-			# 存档 01 / 妖精村 第一关 / 章节 · 时间
+			# 存档 01 / 妖精村 / 章节 · 时间
 			var chapter: String = str(row.get("chapter", ""))
 			var stamp: String = str(row.get("updated_at", ""))
 			var custom: String = str(row.get("name", ""))

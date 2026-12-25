@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**240 套件 / 9,627 断言 / 0 失败 / 约 108 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
+当前基线：**243 套件 / 9,686 断言 / 0 失败 / 约 99 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍）。
 
 ## 目录结构
 
@@ -64,7 +64,7 @@ game/
 │              testing（全流程点击驱动）
 ├─ data/       单位、武器、技能、地图=关卡、剧本、战役图、资产归属（JSON）
 ├─ assets/ shaders/    美术资源、血条等 shader
-├─ tests/      240 个 headless 套件（240 套件在跑）
+├─ tests/      243 个 headless 套件（243 套件在跑）
 └─ tools/      run_all_tests.ps1、地图生成器、结构图生成器
 doc/           设计文档（见下）· doc/build/ 结构图 SVG
 cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源目录
@@ -75,11 +75,17 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 | 文档 | 内容 |
 |---|---|
 | [BUILD.md](BUILD.md) | **项目结构地图**（依赖树 / 公用与各章私有 / 战斗主链路 / 新增内容改哪里，图在 `doc/build/`） |
-| [AGENTS.md](AGENTS.md) | **工程硬性约定**（分层、回归纪律、内容工业化、测试预算、§15 禁止平行系统、§16 血泪教训） |
+| [AGENTS.md](AGENTS.md) | **工程硬性约定**（分层、回归纪律、内容工业化、测试预算、§15 禁止平行系统、§16 血泪教训、§0.3 素材生图管线不可擅改） |
+| [doc/选关路线按钮与UI素材集中管理_交接.md](doc/选关路线按钮与UI素材集中管理_交接.md) | **当前交接**（2026-12-25）：路线按钮 AI 整图 normal/hover、active/focus 待做、UI 素材清单/取图迁移进度、未替换页面、生图方法与下一步 |
 | [doc/20261130_2251/](doc/20261130_2251/README.md) | 当前阶段快照：架构 / 决策 / 约定 / 变更 / 已知坑 |
 | [SAVE_SYSTEM.md](doc/20261130_2251/SAVE_SYSTEM.md) | 存档系统（槽位、快照内容、自动存档、继续/读档、对拍） |
 | [doc/战棋战斗机制.md](doc/战棋战斗机制.md) | 战斗规则原始设计 |
 | [doc/玩家操控UI.md](doc/玩家操控UI.md) | 操作与 HUD 口径 |
+| [doc/UI_Galgame风格基准与苍星冰花设计规范.md](doc/UI_Galgame风格基准与苍星冰花设计规范.md) | Galgame 级 UI 规范、主页布局、结霜画框、斜排与字体层级 |
+| [doc/UI资产盘点与冰雪主题替换清单.md](doc/UI资产盘点与冰雪主题替换清单.md) | UI 资产盘点（自动计算 vs 可替换）、P0 已完成与 P1/P2 清单、章节隔离速查 |
+| [doc/Galgame中文字体替换说明.md](doc/Galgame中文字体替换说明.md) | 中文字体来源/授权、角色分工、接入方式与验证 |
+| [doc/局外UI定制资产目标清单.md](doc/局外UI定制资产目标清单.md) | 选关/选人/图鉴/存档/设置的原生绘制调查、54 张核心 + 23 张可选目标；选关页多轮落地：44 张晨雪玻璃 + 星序索引 + 斜向滚动 + 斜分隔线/贴边镜像结霜 + AI 整图路线按钮（§5.10–§5.14） |
+| [doc/Galgame式UI排布研究与选关页重排方向.md](doc/Galgame式UI排布研究与选关页重排方向.md) | Galgame 排布调研心得、视觉引导线/层级/几何原则、选关页 A 方案、斜向切割/斜轨滚动、三次补完与 AI 整图路线按钮四次迭代记录（§9.4） |
 | [doc/怪物技能/](doc/怪物技能/) · [doc/人物技能/](doc/人物技能/) · [doc/关卡说明/妖精村/](doc/关卡说明/妖精村/) | 技能与第一章剧本 |
 
 ## 当前状态
@@ -136,4 +142,5 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 ## 素材与许可
 
 美术/音频素材来自项目自备资源（`cosplay_appreal/`、`textures/`、`musics/`、`fonts/`、`backgrounds/`），
-盘点见 [doc/大地图部分专题/素材盘点.md](doc/大地图部分专题/素材盘点.md)。仓库暂未附开源许可证；如需引用请先联系作者。
+盘点见 [doc/大地图部分专题/素材盘点.md](doc/大地图部分专题/素材盘点.md)。
+2026-12-24 起，UI 新增字体使用 SIL OFL 1.1 开源许可：Source Han Serif CN、Source Han Sans CN、LXGW WenKai Lite；许可证全文在 `game/assets/fonts/licenses/`，来源与哈希见 [doc/Galgame中文字体替换说明.md](doc/Galgame中文字体替换说明.md)。其余素材暂未附开源许可证；如需引用请先联系作者。

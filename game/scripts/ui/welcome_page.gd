@@ -6,6 +6,7 @@ extends Control
 const CONFIG_PATH: String = "res://data/ui/welcome.json"
 const TYPOGRAPHY_PATH: String = "res://data/ui/typography.json"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
+const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 
 @onready var _background: TextureRect = %Background
 @onready var _fx_layer: Control = %FxLayer
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_flake = _load_flake()
 	_apply_display_after_ready()
 	_apply_style()
+	_style_skip_button()
 	_apply_texts()
 	_start_background()
 	_play_music()
@@ -111,9 +113,30 @@ func _reset_label(label_node: Label) -> void:
 	label_node.modulate = Color(1.0, 1.0, 1.0, 0.0)
 
 
+## SKIP 按钮底图来自集中 UI 素材清单（button.ice_skip_ornate），不在场景 sub_resource 里写贴图路径。
+func _style_skip_button() -> void:
+	var texture: Texture2D = UiStyleClass.ui_texture("button.ice_skip_ornate")
+	if texture == null:
+		return
+	for spec: Array in [
+		["normal", Color(0.94, 0.98, 1, 1)],
+		["hover", Color(1, 1, 1, 1)],
+		["focus", Color(1, 1, 1, 1)],
+		["pressed", Color(0.82, 0.9, 0.98, 1)],
+	]:
+		var style: StyleBoxTexture = StyleBoxTexture.new()
+		style.texture = texture
+		style.modulate_color = spec[1] as Color
+		_skip_button.add_theme_stylebox_override(str(spec[0]), style)
+
+
 func _start_background() -> void:
 	var background: Dictionary = _config.get("background", {})
-	_background.play(String(background.get("texture", "")), float(background.get("scroll_seconds", 24.0)))
+	var texture_key: String = String(background.get("texture_key", ""))
+	var texture: Texture2D = UiStyleClass.ui_texture(texture_key) if not texture_key.is_empty() else null
+	if texture != null:
+		_background.texture = texture
+	_background.play("", float(background.get("scroll_seconds", 24.0)))
 
 
 ## BGM 走全局常驻播放器（BgmPlayer.acquire）：同一首跨场景接着播，不同曲目会淡入切换。

@@ -1,61 +1,85 @@
 [gd_scene format=3 uid="uid://pk4b38quw1v"]
 
 [ext_resource type="Script" path="res://scripts/ui/home_page.gd" id="1_cps5c"]
+[ext_resource type="Shader" path="res://shaders/home_vignette.gdshader" id="4_vignette"]
+[ext_resource type="Script" path="res://scripts/ui/home_ambience.gd" id="5_ambience"]
+[ext_resource type="Script" path="res://scripts/ui/home_frame.gd" id="6_frame"]
 
-[node name="Home" type="Control" unique_id=1433771141]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("4_vignette")
+shader_parameter/cold_tint = Color(0.03, 0.07, 0.13, 1)
+shader_parameter/strength = 0.3
+shader_parameter/inner = 0.38
+shader_parameter/outer = 1.02
+shader_parameter/bottom_strength = 0.1
+
+[node name="Home" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_cps5c")
 
-[node name="Background" type="TextureRect" parent="." unique_id=2144343834]
+[node name="Background" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="ContentCenter" type="CenterContainer" parent="." unique_id=960688674]
+[node name="Vignette" type="ColorRect" parent="."]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+material = SubResource("ShaderMaterial_vignette")
+color = Color(1, 1, 1, 1)
 
-[node name="MenuColumn" type="VBoxContainer" parent="ContentCenter" unique_id=1567193779]
-layout_mode = 2
+[node name="Ambience" type="Control" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 1
+script = ExtResource("5_ambience")
 
-[node name="TitleEn" type="Label" parent="ContentCenter/MenuColumn" unique_id=572364282]
+[node name="Frame" type="Control" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6_frame")
+
+[node name="TitleBlock" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 84.0
+offset_right = 1348.0
+offset_bottom = 380.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="TitleEn" type="Label" parent="TitleBlock"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "The Silent Spring"
-horizontal_alignment = 1
+horizontal_alignment = 0
 
-[node name="TitleZh" type="Label" parent="ContentCenter/MenuColumn" unique_id=1570011971]
+[node name="TitleZh" type="Label" parent="TitleBlock"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "寂静的春天"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="ContentCenter/MenuColumn" unique_id=1295795884]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
+[node name="ButtonColumn" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="ButtonColumn" type="VBoxContainer" parent="ContentCenter/MenuColumn" unique_id=71246134]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-unique_name_in_owner = true
-
-[node name="DevModeCheck" type="CheckBox" parent="." unique_id=1902334817]
+[node name="DevModeCheck" type="CheckBox" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3
@@ -63,11 +87,19 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -58.0
-offset_right = -24.0
-offset_bottom = -22.0
+offset_left = -334.0
+offset_top = -80.0
+offset_right = -130.0
+offset_bottom = -44.0
 grow_horizontal = 0
 grow_vertical = 0
+theme_override_colors/font_color = Color(0.0627451, 0.168627, 0.270588, 1)
+theme_override_colors/font_focus_color = Color(0.0627451, 0.168627, 0.270588, 1)
+theme_override_colors/font_hover_color = Color(0.027451, 0.0941176, 0.168627, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.027451, 0.0941176, 0.168627, 1)
+theme_override_colors/font_outline_color = Color(0.95, 0.985, 1, 0.95)
+theme_override_colors/font_pressed_color = Color(0.0705882, 0.192157, 0.301961, 1)
+theme_override_constants/h_separation = 8
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
 text = "开发者模式"

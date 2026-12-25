@@ -12,13 +12,16 @@ static func build_english_font(typography: Dictionary) -> Font:
 	return load_font(String(en.get("font", "")))
 
 
-static func build_chinese_font(typography: Dictionary) -> Font:
+## 中文题字/字幕字体：优先使用 profile 指定的 OFL 字体，缺失时才回退系统楷体。
+static func build_chinese_font(typography: Dictionary, profile: String = "zh") -> Font:
 	var zh: Dictionary = typography.get("zh", {})
-	var font_path: String = String(zh.get("font", ""))
+	var selected: Dictionary = typography.get(profile, zh)
+	var font_path: String = String(selected.get("font", zh.get("font", "")))
 	if not font_path.is_empty():
 		var bundled: Font = load_font(font_path)
 		if bundled != null:
 			return bundled
+		push_warning("TextStyle: 中文字体加载失败，回退系统字体：%s" % font_path)
 	var families: Array = zh.get("families", [])
 	return make_kaiti_italic(families, float(zh.get("skew", 0.18)))
 
@@ -90,12 +93,16 @@ static func apply_slant(label: Label, slant: float) -> void:
 	label.material = material
 
 
-static func style_native_chinese(label: Label, typography: Dictionary, profile: String = "zh") -> void:
-	# 非欢迎页一律用引擎原生字体：只设字号与颜色，不加楷体、不斜切。
+## 非斜切的中文题字（如主页中文标题）：用指定字体，只设字号/颜色/描边，不加系统楷体、不斜切。
+static func style_plain_chinese(label: Label, font: Font, typography: Dictionary, profile: String = "zh") -> void:
 	var zh: Dictionary = typography.get("zh", {})
-	label.remove_theme_font_override("font")
-	label.add_theme_font_size_override("font_size", chinese_font_size(typography, profile))
-	label.add_theme_color_override("font_color", Color.from_string(String(zh.get("color", "#dceaf7")), Color(0.86, 0.92, 0.97)))
+	var selected: Dictionary = typography.get(profile, zh)
+	apply_font(label, font, chinese_font_size(typography, profile))
+	var color: Color = Color.from_string(String(zh.get("color", "#dceaf7")), Color(0.86, 0.92, 0.97))
+	label.add_theme_color_override("font_color", color)
+	var outline_size: int = int(selected.get("outline_size", zh.get("outline_size", 0)))
+	if outline_size > 0:
+		apply_glow(label, outline_size, color)
 	label.material = null
 
 

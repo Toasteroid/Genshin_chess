@@ -4,6 +4,7 @@ extends Control
 
 const CONFIG_PATH: String = "res://data/ui/home.json"
 const TYPOGRAPHY_PATH: String = "res://data/ui/typography.json"
+const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const MENU_BAR_SCENE: PackedScene = preload("res://scenes/ui/menu_bar.tscn")
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
@@ -11,7 +12,7 @@ const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 @onready var _background: TextureRect = %Background
 @onready var _title_en: Label = %TitleEn
 @onready var _title_zh: Label = %TitleZh
-@onready var _button_column: VBoxContainer = %ButtonColumn
+@onready var _button_column: Control = %ButtonColumn
 @onready var _dev_mode_check: CheckBox = %DevModeCheck
 
 var _config: Dictionary = {}
@@ -33,6 +34,16 @@ func _ready() -> void:
 func _setup_dev_mode() -> void:
 	if _dev_mode_check == null:
 		return
+	# 复选框图标来自集中 UI 素材清单，不在场景里写贴图路径。
+	for pair: Array in [
+		["checked", "button.ice_check_on"],
+		["checked_disabled", "button.ice_check_on"],
+		["unchecked", "button.ice_check_off"],
+		["unchecked_disabled", "button.ice_check_off"],
+	]:
+		var icon: Texture2D = UiStyleClass.ui_texture(str(pair[1]))
+		if icon != null:
+			_dev_mode_check.add_theme_icon_override(str(pair[0]), icon)
 	DevModeClass.reload()   # 以磁盘为准：进程内旧缓存不许盖住文件
 	_dev_mode_check.button_pressed = DevModeClass.is_enabled()
 	if not _dev_mode_check.toggled.is_connected(_on_dev_mode_toggled):
@@ -44,10 +55,11 @@ func _on_dev_mode_toggled(enabled: bool) -> void:
 
 
 func _apply_background() -> void:
-	var path: String = String(_config.get("background", ""))
-	if path.is_empty():
+	var key: String = String(_config.get("background_key", ""))
+	if key.is_empty():
+		push_error("home: 配置缺少 background_key（data/ui/home.json）")
 		return
-	var loaded: Texture2D = load(path) as Texture2D
+	var loaded: Texture2D = UiStyleClass.ui_texture(key)
 	if loaded != null:
 		_background.texture = loaded
 	_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -58,31 +70,73 @@ func _apply_titles() -> void:
 	_title_en.text = String(_config.get("title_en", ""))
 	_title_zh.text = String(_config.get("title_zh", ""))
 	TextStyle.style_english(_title_en, TextStyle.build_english_font(_typography), _typography, "home_title")
-	TextStyle.style_native_chinese(_title_zh, _typography, "home_title_zh")
+	TextStyle.style_plain_chinese(_title_zh, TextStyle.build_chinese_font(_typography, "home_title_zh"), _typography, "home_title_zh")
+	_center_chinese_title_under_english()
 
 
+## 中文标题以英文标题的实际文字宽度为容器宽度居中；英文仍从原左边界开始。
+## 只调整自己持有的 TitleBlock / 两个 Label 的宽度与对齐，不影响其他节点。
+func _center_chinese_title_under_english() -> void:
+	var block: Control = _title_en.get_parent() as Control
+	if block == null:
+		push_warning("home: 找不到标题容器，中文标题无法对齐英文标题")
+		return
+	var font: Font = _title_en.get_theme_font("font")
+	if font == null or _title_en.text.is_empty():
+		push_warning("home: 英文标题字体或文本缺失，中文标题无法对齐英文标题")
+		return
+	var font_size: int = _title_en.get_theme_font_size("font_size")
+	var english_width: float = ceilf(font.get_string_size(_title_en.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	if english_width <= 0.0:
+		push_warning("home: 英文标题测量宽度为 0，中文标题无法对齐英文标题")
+		return
+	block.offset_right = block.offset_left + english_width
+	_title_en.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_title_zh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## 左侧菜单：逐级右移的斜向列（斜式布局）。按钮内容与去向往仍来自 home.json，
+## 摆放参数与外观来自 typography.json；本函数只创建与摆放自己创建的菜单条。
 func _build_menu() -> void:
 	for child: Node in _button_column.get_children():
 		_button_column.remove_child(child)
 		child.queue_free()
 	var menu: Dictionary = _typography.get("menu", {})
-	_button_column.add_theme_constant_override("separation", int(menu.get("spacing", 14)))
-	var bar_texture: Texture2D = load(String(menu.get("bar_texture", ""))) as Texture2D
-	var bar_size: Vector2 = Vector2(float(menu.get("bar_width", 620)), float(menu.get("bar_height", 86)))
+	var bar_key: String = String(menu.get("bar_asset_key", ""))
+	if bar_key.is_empty():
+		push_error("home: 菜单缺少 bar_asset_key（data/ui/typography.json）")
+	var bar_texture: Texture2D = UiStyleClass.ui_texture(bar_key) if not bar_key.is_empty() else null
+	var menu_font_path: String = String(menu.get("font", ""))
+	var menu_font: Font = TextStyle.load_font(menu_font_path)
+	if not menu_font_path.is_empty() and menu_font == null:
+		push_warning("home: 菜单字体加载失败：%s（回退默认字体）" % menu_font_path)
+	var bar_size: Vector2 = Vector2(float(menu.get("bar_width", 420)), float(menu.get("bar_height", 98)))
+	var base_x: float = float(menu.get("base_x", 128.0))
+	var base_y: float = float(menu.get("base_y", 404.0))
+	var step_x: float = float(menu.get("step_x", 20.0))
+	var spacing: float = float(menu.get("spacing", 10.0))
+	var index: int = 0
 	for raw_spec: Variant in _config.get("buttons", []):
 		var spec: Dictionary = raw_spec
 		var bar: MenuBarItem = MENU_BAR_SCENE.instantiate() as MenuBarItem
 		bar.bar_texture = bar_texture
-		bar.label_font = null
-		bar.label_font_size = int(menu.get("font_size", 44))
-		bar.label_color = Color.from_string(String(menu.get("label_color", "#dceaf7")), Color(0.86, 0.92, 0.97))
-		bar.tint = Color.from_string(String(menu.get("tint", "#d7ecff")), Color(0.84, 0.93, 1.0))
-		bar.tint_disabled = Color.from_string(String(menu.get("tint_disabled", "#7e93a8")), Color(0.5, 0.58, 0.66))
+		bar.label_font = menu_font
+		bar.label_font_size = int(menu.get("font_size", 48))
+		bar.label_color = Color.from_string(String(menu.get("label_color", "#102b45")), Color(0.06, 0.17, 0.27))
+		bar.tint = Color.from_string(String(menu.get("tint", "#eaf6ff")), Color(0.92, 0.96, 1.0))
+		bar.tint_hover = Color.from_string(String(menu.get("tint_hover", "")), Color.TRANSPARENT)
+		bar.tint_pressed = Color.from_string(String(menu.get("tint_pressed", "")), Color.TRANSPARENT)
+		bar.tint_disabled = Color.from_string(String(menu.get("tint_disabled", "#9fb3c5")), Color(0.62, 0.70, 0.77))
+		bar.slice_margin = int(menu.get("slice_margin_x", 14))
+		bar.slice_margin_vertical = int(menu.get("slice_margin_y", 6))
+		bar.frost_overlay = bool(menu.get("frost_overlay", true))
 		bar.custom_minimum_size = bar_size
-		bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_button_column.add_child(bar)
 		bar.setup(String(spec.get("label", "")), bool(spec.get("enabled", true)))
+		bar.position = Vector2(base_x + float(index) * step_x, base_y + float(index) * (bar_size.y + spacing))
+		bar.size = bar_size
 		bar.pressed.connect(_on_menu_pressed.bind(String(spec.get("id", ""))))
+		index += 1
 
 
 func _on_menu_pressed(action_id: String) -> void:

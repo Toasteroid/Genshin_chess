@@ -8,12 +8,10 @@
     "gradient_bottom": "#e8f7ff"
   },
   "zh": {
-    "font": "res://assets/fonts/STKaiti.ttf",
+    "font": "res://assets/fonts/LXGWWenKaiLite-Regular.ttf",
     "families": [
-      "STKaiti",
-      "华文楷体",
-      "KaiTi",
-      "楷体"
+      "LXGW WenKai Lite",
+      "LXGW WenKai"
     ],
     "font_size": 32,
     "skew": 0.18,
@@ -29,17 +27,26 @@
     "outline_size": 8
   },
   "home_title_zh": {
+    "font": "res://assets/fonts/SourceHanSerifCN-SemiBold.otf",
     "font_size": 58
   },
   "menu": {
+    "font": "res://assets/fonts/SourceHanSerifCN-SemiBold.otf",
     "font_size": 48,
-    "bar_texture": "res://assets/ui/genshin/UI_SubBar_0s_Outline.png",
-    "bar_width": 620,
-    "bar_height": 88,
-    "spacing": 14,
-    "tint": "#2f5f8f",
-    "tint_hover": "#3f7dba",
-    "tint_disabled": "#22384c",
-    "label_color": "#dceaf7"
+    "bar_asset_key": "button.ice_home_menu_ornate",
+    "bar_width": 420,
+    "bar_height": 98,
+    "spacing": 8,
+    "base_x": 288,
+    "base_y": 380,
+    "step_x": -16,
+    "slice_margin_x": 0,
+    "slice_margin_y": 0,
+    "frost_overlay": false,
+    "tint": "#eaf6ff",
+    "tint_hover": "#ffffff",
+    "tint_pressed": "#c9def0",
+    "tint_disabled": "#9fb3c5",
+    "label_color": "#102b45"
   }
 }

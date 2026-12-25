@@ -1,0 +1,1273 @@
+{
+  "schema_version": 1,
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。",
+  "source_roots": [
+    "res://assets/ui/kit/",
+    "res://assets/ui/geo/",
+    "res://assets/ui/button/",
+    "res://assets/ui/"
+  ],
+  "assets": {
+    "button.HPBar": {
+      "path": "res://assets/ui/button/HPBar.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.HPBar_Boss": {
+      "path": "res://assets/ui/button/HPBar_Boss.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.HPBar_Elite": {
+      "path": "res://assets/ui/button/HPBar_Elite.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.HPBar_Inscribe": {
+      "path": "res://assets/ui/button/HPBar_Inscribe.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaElectricEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaElectricEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaFireEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaFireEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaGrassEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaGrassEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaIceEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaIceEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaRockEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaRockEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaWaterEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaWaterEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_AreaWindEnhance": {
+      "path": "res://assets/ui/button/UI_Icon_AreaWindEnhance.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Electric": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Electric.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Fire": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Fire.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Grass": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Grass.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Ice": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Ice.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Rock": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Rock.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Water": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Water.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.UI_Icon_Element_Wind": {
+      "path": "res://assets/ui/button/UI_Icon_Element_Wind.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.armor": {
+      "path": "res://assets/ui/button/armor.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.avatar_frame_inscene": {
+      "path": "res://assets/ui/button/avatar_frame_inscene.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.avatar_frame_shield": {
+      "path": "res://assets/ui/button/avatar_frame_shield.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.avatar_frame_strike": {
+      "path": "res://assets/ui/button/avatar_frame_strike.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.avatar_frame_support": {
+      "path": "res://assets/ui/button/avatar_frame_support.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.bandage_aid": {
+      "path": "res://assets/ui/button/bandage_aid.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.chat_frame": {
+      "path": "res://assets/ui/button/chat_frame.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": {
+        "left": 36,
+        "top": 36,
+        "right": 36,
+        "bottom": 36
+      },
+      "usage": "战斗对话底板，九宫格 36；本轮仅登记，引用迁移后续处理"
+    },
+    "button.emergent_medical": {
+      "path": "res://assets/ui/button/emergent_medical.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.endturn": {
+      "path": "res://assets/ui/button/endturn.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.enemy_aim": {
+      "path": "res://assets/ui/button/enemy_aim.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.hints": {
+      "path": "res://assets/ui/button/hints.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.ice_check_off": {
+      "path": "res://assets/ui/button/ice_check_off.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "home",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "主页开发者模式复选框图标"
+    },
+    "button.ice_check_on": {
+      "path": "res://assets/ui/button/ice_check_on.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "home",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "主页开发者模式复选框图标"
+    },
+    "button.ice_frost_corner": {
+      "path": "res://assets/ui/button/ice_frost_corner.png",
+      "category": "frost",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "frost",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "结霜画框素材"
+    },
+    "button.ice_frost_garland": {
+      "path": "res://assets/ui/button/ice_frost_garland.png",
+      "category": "frost",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "frost",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "结霜画框素材"
+    },
+    "button.ice_home_menu_ornate": {
+      "path": "res://assets/ui/button/ice_home_menu_ornate.png",
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "home",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "主页斜排菜单底图（整图，无九宫格）"
+    },
+    "button.ice_skip_ornate": {
+      "path": "res://assets/ui/button/ice_skip_ornate.png",
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "welcome",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "欢迎页 SKIP 按钮底图（整图，无九宫格）"
+    },
+    "button.ice_star_flower_emblem": {
+      "path": "res://assets/ui/button/ice_star_flower_emblem.png",
+      "category": "emblem",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "frost",
+        "home",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "主页星花纹章"
+    },
+    "button.main_menu_select": {
+      "path": "res://assets/ui/button/main_menu_select.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.main_weapon_fire": {
+      "path": "res://assets/ui/button/main_weapon_fire.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.melee_fire": {
+      "path": "res://assets/ui/button/melee_fire.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.move": {
+      "path": "res://assets/ui/button/move.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.open_door": {
+      "path": "res://assets/ui/button/open_door.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.overwatch": {
+      "path": "res://assets/ui/button/overwatch.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.pawnisdead": {
+      "path": "res://assets/ui/button/pawnisdead.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.pawnisdown": {
+      "path": "res://assets/ui/button/pawnisdown.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.pawnisfleeing": {
+      "path": "res://assets/ui/button/pawnisfleeing.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.reload": {
+      "path": "res://assets/ui/button/reload.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.select_pawns_frame": {
+      "path": "res://assets/ui/button/select_pawns_frame.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.squatdown": {
+      "path": "res://assets/ui/button/squatdown.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.stun": {
+      "path": "res://assets/ui/button/stun.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.sub_weapon_fire": {
+      "path": "res://assets/ui/button/sub_weapon_fire.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.undo": {
+      "path": "res://assets/ui/button/undo.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "button.wait": {
+      "path": "res://assets/ui/button/wait.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+    },
+    "geo.button.danger": {
+      "states": {
+        "normal": "res://assets/ui/geo/button_danger_normal.png",
+        "hover": "res://assets/ui/geo/button_danger_hover.png",
+        "pressed": "res://assets/ui/geo/button_danger_pressed.png",
+        "disabled": "res://assets/ui/geo/button_danger_disabled.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "button",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 12,
+        "top": 0,
+        "right": 12,
+        "bottom": 0
+      },
+      "usage": "星序索引几何按钮四态（高度固定 40，九宫格 L/R=12）"
+    },
+    "geo.button.primary": {
+      "states": {
+        "normal": "res://assets/ui/geo/button_primary_normal.png",
+        "hover": "res://assets/ui/geo/button_primary_hover.png",
+        "pressed": "res://assets/ui/geo/button_primary_pressed.png",
+        "disabled": "res://assets/ui/geo/button_primary_disabled.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "button",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 12,
+        "top": 0,
+        "right": 12,
+        "bottom": 0
+      },
+      "usage": "星序索引几何按钮四态（高度固定 40，九宫格 L/R=12）"
+    },
+    "geo.button.secondary": {
+      "states": {
+        "normal": "res://assets/ui/geo/button_secondary_normal.png",
+        "hover": "res://assets/ui/geo/button_secondary_hover.png",
+        "pressed": "res://assets/ui/geo/button_secondary_pressed.png",
+        "disabled": "res://assets/ui/geo/button_secondary_disabled.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "button",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 12,
+        "top": 0,
+        "right": 12,
+        "bottom": 0
+      },
+      "usage": "星序索引几何按钮四态（高度固定 40，九宫格 L/R=12）"
+    },
+    "geo.focus_ring": {
+      "path": "res://assets/ui/geo/focus_ring.png",
+      "category": "focus",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "focus",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 10,
+        "top": 10,
+        "right": 10,
+        "bottom": 10
+      },
+      "usage": "几何按钮焦点环，九宫格 10，中心透明"
+    },
+    "geo.route_button": {
+      "states": {
+        "normal": "res://assets/ui/geo/route_button_normal.png",
+        "hover": "res://assets/ui/geo/route_button_hover.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "route",
+        "button",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": null,
+      "usage": "选关页左侧路线切换按钮：game_material 图片管线按提示词整图生成的圆角平行四边形玻璃，含右上大六角雪花与四周缠绕曲线；4:1 整图按 304×76 固定显示，不九宫格、不拆件；路线差异只由字体颜色区分，选中态暂用 hover 整图（active 待生成）。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "size": "2048x512",
+        "keying": false,
+        "selection": "manual",
+        "states": {
+          "normal": {
+            "job_id": "imy30hlot8854c0",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "sha256": "36e54ac2c9009498c8536c244bab6cc930adc88a86128f62214d2cc7a638ea00",
+            "refs": [
+              "ref_glass_button.png",
+              "ref_frost_corner.png",
+              "ref_snowflake_emblem.png"
+            ]
+          },
+          "hover": {
+            "job_id": "imy30kccaffd851",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "sha256": "bf610331cf8f3f6449545105ab726b929c96ffb52cc9fa0c01c4e672db54289c",
+            "refs": [
+              "ref_normal_approved_img-00.png"
+            ]
+          }
+        },
+        "reserved": [
+          {
+            "job_id": "imy30hlot8854c0",
+            "index": 1,
+            "approved": false,
+            "file": "out/img-01.png",
+            "note": "反向 normal 候选（用户要求保留；需要反方向按钮时再启用，未入库）"
+          }
+        ],
+        "pending_states": [
+          "active",
+          "focus"
+        ]
+      }
+    },
+    "geo.row_hover": {
+      "path": "res://assets/ui/geo/row_hover.png",
+      "category": "row",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 12,
+        "top": 0,
+        "right": 12,
+        "bottom": 0
+      },
+      "usage": "行 hover 玻璃条（当前选关页未用，留库）"
+    },
+    "geo.sheet": {
+      "path": "res://assets/ui/geo/sheet.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 48,
+        "top": 48,
+        "right": 48,
+        "bottom": 48
+      },
+      "usage": "选关页半透明玻璃书页，九宫格 48"
+    },
+    "geo.slant_panel": {
+      "states": {
+        "normal": "res://assets/ui/geo/slant_panel_normal.png",
+        "hover": "res://assets/ui/geo/slant_panel_hover.png"
+      },
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "level_select",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 80,
+        "top": 0,
+        "right": 80,
+        "bottom": 0
+      },
+      "usage": "斜向章节面板（高度固定 268，顶边右移 60，九宫格 L/R=80）"
+    },
+    "kit.art_gallery_frame": {
+      "path": "res://assets/ui/kit/ui_art_gallery_frame.png",
+      "category": "ornament",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "kit.background.level_select": {
+      "path": "res://assets/ui/kit/ui_bg_level_select.png",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "background",
+        "level_select",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "选关页背景（原 B 晨雪玻璃套件）"
+    },
+    "kit.button.danger": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_button_danger_normal.png",
+        "hover": "res://assets/ui/kit/ui_button_danger_hover.png",
+        "pressed": "res://assets/ui/kit/ui_button_danger_pressed.png",
+        "disabled": "res://assets/ui/kit/ui_button_danger_disabled.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "button",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 46,
+        "top": 0,
+        "right": 46,
+        "bottom": 0
+      },
+      "usage": "B 晨雪玻璃按钮四态（高度固定 44，九宫格 L/R=46）"
+    },
+    "kit.button.primary": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_button_primary_normal.png",
+        "hover": "res://assets/ui/kit/ui_button_primary_hover.png",
+        "pressed": "res://assets/ui/kit/ui_button_primary_pressed.png",
+        "disabled": "res://assets/ui/kit/ui_button_primary_disabled.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "button",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 46,
+        "top": 0,
+        "right": 46,
+        "bottom": 0
+      },
+      "usage": "B 晨雪玻璃按钮四态（高度固定 44，九宫格 L/R=46）"
+    },
+    "kit.button.secondary": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_button_secondary_normal.png",
+        "hover": "res://assets/ui/kit/ui_button_secondary_hover.png",
+        "pressed": "res://assets/ui/kit/ui_button_secondary_pressed.png",
+        "disabled": "res://assets/ui/kit/ui_button_secondary_disabled.png"
+      },
+      "category": "button",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "button",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 46,
+        "top": 0,
+        "right": 46,
+        "bottom": 0
+      },
+      "usage": "B 晨雪玻璃按钮四态（高度固定 44，九宫格 L/R=46）"
+    },
+    "kit.divider": {
+      "path": "res://assets/ui/kit/ui_divider.png",
+      "category": "ornament",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "kit.focus_ring": {
+      "path": "res://assets/ui/kit/ui_focus_ring.png",
+      "category": "focus",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "focus",
+        "reusable"
+      ],
+      "nine_slice": {
+        "left": 20,
+        "top": 20,
+        "right": 20,
+        "bottom": 20
+      },
+      "usage": "按钮焦点环，九宫格 20，中心透明"
+    },
+    "kit.header_plate": {
+      "path": "res://assets/ui/kit/ui_header_plate.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "kit.icon.back": {
+      "path": "res://assets/ui/kit/ui_icon_back.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable",
+        "level_select"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标（选关页用）"
+    },
+    "kit.icon.check": {
+      "path": "res://assets/ui/kit/ui_icon_check.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable",
+        "level_select"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标（选关页用）"
+    },
+    "kit.icon.close": {
+      "path": "res://assets/ui/kit/ui_icon_close.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.delete": {
+      "path": "res://assets/ui/kit/ui_icon_delete.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.edit": {
+      "path": "res://assets/ui/kit/ui_icon_edit.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.element_anemo": {
+      "path": "res://assets/ui/kit/ui_icon_element_anemo.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.element_cryo": {
+      "path": "res://assets/ui/kit/ui_icon_element_cryo.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.element_hydro": {
+      "path": "res://assets/ui/kit/ui_icon_element_hydro.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.lock": {
+      "path": "res://assets/ui/kit/ui_icon_lock.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable",
+        "level_select"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标（选关页用）"
+    },
+    "kit.icon.search": {
+      "path": "res://assets/ui/kit/ui_icon_search.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.sort": {
+      "path": "res://assets/ui/kit/ui_icon_sort.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_def": {
+      "path": "res://assets/ui/kit/ui_icon_stat_def.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_hp": {
+      "path": "res://assets/ui/kit/ui_icon_stat_hp.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_motive": {
+      "path": "res://assets/ui/kit/ui_icon_stat_motive.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_shoot": {
+      "path": "res://assets/ui/kit/ui_icon_stat_shoot.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_speed": {
+      "path": "res://assets/ui/kit/ui_icon_stat_speed.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_strike": {
+      "path": "res://assets/ui/kit/ui_icon_stat_strike.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.stat_will": {
+      "path": "res://assets/ui/kit/ui_icon_stat_will.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标"
+    },
+    "kit.icon.warning": {
+      "path": "res://assets/ui/kit/ui_icon_warning.png",
+      "category": "icon",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "icon",
+        "reusable",
+        "level_select"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃图标（选关页用）"
+    },
+    "kit.level_card": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_level_card_normal.png",
+        "hover": "res://assets/ui/kit/ui_level_card_hover.png"
+      },
+      "category": "card",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "card",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "普通关卡卡整图（无九宫格）"
+    },
+    "kit.level_card_hard": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_level_card_hard.png",
+        "hover": "res://assets/ui/kit/ui_level_card_hard_hover.png"
+      },
+      "category": "card",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "card",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "高难度关卡卡整图（无九宫格）"
+    },
+    "kit.modal_panel_danger": {
+      "path": "res://assets/ui/kit/ui_modal_panel_danger.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "kit.pill": {
+      "path": "res://assets/ui/kit/ui_pill.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "kit.skill_icon_frame": {
+      "path": "res://assets/ui/kit/ui_skill_icon_frame.png",
+      "category": "panel",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "kit.warning_strip": {
+      "path": "res://assets/ui/kit/ui_warning_strip.png",
+      "category": "ornament",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "B 晨雪玻璃套件素材（保留/可复用）"
+    },
+    "ui.background.home": {
+      "path": "res://assets/ui/home_bg.jpg",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "background",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "历史主页背景，当前未引用，保留登记"
+    },
+    "ui.background.index": {
+      "path": "res://assets/ui/index_bg.png",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "background",
+        "home",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "主页背景（home.json 的 background_key）"
+    },
+    "ui.background.welcome": {
+      "path": "res://assets/ui/welcome_bg.jpg",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "background",
+        "welcome",
+        "reusable"
+      ],
+      "nine_slice": null,
+      "usage": "欢迎页背景（welcome.json 的 texture_key）"
+    },
+    "ui.overlay.snow": {
+      "path": "res://assets/ui/snow_overlay.png",
+      "category": "overlay",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "overlay",
+        "registered_only"
+      ],
+      "nine_slice": null,
+      "usage": "历史雪层叠加图，当前未引用，保留登记"
+    }
+  }
+}

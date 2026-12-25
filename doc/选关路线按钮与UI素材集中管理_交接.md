@@ -1,0 +1,152 @@
+# 选关路线按钮整图与 UI 素材集中管理 · 交接（2026-12-25）
+
+> **给新对话的第一句话**：先读 `AGENTS.md`（尤其新增的 **§0.3 素材生图管线不可擅改**），再读这份交接；不要重新凭印象设计按钮，不要手拼，不要擅自换生成管线。
+>
+> **当前一句话状态**：选关页三条路线按钮已替换为 `game_material` 图片管线生成并通过人工审核的 **normal / hover 整图**（normal 已通过 `img-00`；hover 已通过 `img-00`；active 尚未生成）；UI 素材集中清单与共享 UI 迁移的代码已落地，**全量门禁 PASS（243 套件 / 9,686 断言），详见 §6**；选人/图鉴/存档/设置四页的 B 晨雪玻璃 UI 尚未替换；反向 normal 候选留在原 job 中未入库。
+
+## 1. 用户目标、硬约束与纠正
+
+- 路线按钮要求：**圆角斜切平行四边形半透明玻璃 + 右上角大六角雪花向外延出 + 四周优美曲线缠绕**；按钮间距拉大；路线差异通过**字体颜色**体现（选中态颜色更浓、字号仍 16）；文字由游戏文字层叠加，**不烘进 AI 图**。
+- **用户纠正（不能再犯）**：按钮必须**写提示词直接生成整张按钮**，不能把玻璃/雪花/曲线拆件用 Pillow 手拼；不得弃用已跑通的 `game_material` 图片管线，更不能先斩后奏。事故与规则已固化在：
+  - `AGENTS.md §0.3`（三条最高优先级之一，含 6 条硬规则）
+  - `doc/20261130_2251/REGRESSIONS.md` 十六
+  - `doc/20261130_2251/DECISIONS.md` 一三七
+  - `doc/20261130_2251/CHANGELOG.md` 2026-12-25（纪律事故）
+- 用户针对 normal 两候选说：“这两张图片是相反的。选 1，2 可以先留着，需要反方向按钮的时候再直接启用。”
+- 用户针对 hover 两候选说：“选第一张。其实这两张都无所谓了，我没看出区别。把按钮替换就行，然后……记录目前的素材UI替换到了哪一步……我准备另开新对话了。”
+
+## 2. 已完成的按钮替换（当前实际代码状态）
+
+### 2.1 已通过的生图结果（人工审核模式）
+
+| 状态 | job id | 通过候选 | 备注 |
+|---|---|---|---|
+| normal | `imy30hlot8854c0` | `out/img-00.png`（index 0，已 `approved=true`） | 2 张候选，2048×512 透明 RGBA；反向候选见下 |
+| normal 反向备用 | `imy30hlot8854c0` | `out/img-01.png`（index 1，**未通过、未删除、未入库**） | 用户要求保留；以后需要反方向按钮再启用 |
+| hover | `imy30kccaffd851` | `out/img-00.png`（index 0，已 `approved=true`） | 以通过 normal 的 img-00 为唯一参考；2 张候选几乎无差别 |
+| active | 尚未生成 | — | 下一步任务 |
+| focus | 尚未生成 | — | 目前页面用通用矩形焦点环 `geo.focus_ring` 过渡 |
+
+- 图片 job 目录：`C:\Users\DELL\.dsh\game-material-master\image-jobs\<jobId>\`；完整提示词可用 `game_material` 的 `getImageJob({jobId})` 取回。
+- 已入库的文件（`res://`）：
+  - `game/assets/ui/geo/route_button_normal.png`（= normal job `img-00`，sha256 `36e54ac2c9009498c8536c244bab6cc930adc88a86128f62214d2cc7a638ea00`）
+  - `game/assets/ui/geo/route_button_hover.png`（= hover job `img-00`，sha256 `bf610331cf8f3f6449545105ab726b929c96ffb52cc9fa0c01c4e672db54289c`）
+  - 上述 sha256 登记在 `game/data/ui/ui_asset_catalog.json` 的 `geo.route_button.provenance` 中，`test_ui_asset_catalog.gd` 会逐字节校验；入库图被手改/手拼会失败。
+- 已删除的手拼产物（用户否决，不得复活）：`route_button_active.png`、`route_button_focus.png`、`route_button_vines.png`、`snowflake_hex.png` 及各自 `.import`；更早的 `route_tab_*` 素材也已不在。
+- 选关页实现：
+  - `game/scripts/ui/level_select_page.gd` 的 `_make_route_tabs()` 用 `UiStyleClass.ROUTE_BUTTON_SIZE`（304×76）排列 3 个 `LevelSelectRouteTab`，`ROUTE_BUTTON_GAP=20`；
+  - `_apply_route_button_style()`：未选中用 `normal` 整图；hover/pressed 用 `hover` 整图；**选中态暂用 `hover` 整图**（active 尚未生成）；焦点暂用 `UiStyleClass.geo_focus_style()`；
+  - 字号 16；三条路线字色 = 路线色 `.darkened(0.60)`（选中）/ `active_ink.lerp(white, 0.08)`（未选中）；底图不按路线 tint；
+  - 独立雪花/曲线子节点已全部移除，整张 4:1 图按 304×76 固定显示；
+  - `game/scripts/ui/level_select_route_tab.gd` 已简化成普通 `Button` 子类（不再有 `_has_point` 斜切命中、`shear`/`tab_height` 字段）；透明留白与装饰也属于按钮命中矩形。
+  - 4:1 原图上下/左右透明留白占比较高，整图缩到 304×76 后玻璃本体约 213×45；截图看文字居中、可读，未压斜分隔线。若新对话要加大按钮/字号，先确认与斜分隔线的净空（按钮右边缘 x=0..304，斜线在第三按钮底部约 x≈318）。
+- 已实拍验证 1920×1080 与 1024×768：均无越界、无压字（临时截图属验证件，已按用户要求清理，不入库；临时探针也已删除；需要复拍时另建探针）。
+
+### 2.2 素材清单/取图入口的当前状态
+
+- `game/data/ui/ui_asset_catalog.json`：**97 个 key / 119 个登记文件**（截至本次替换；新增/减少素材必须同步计数与测试）。
+  - 覆盖 `assets/ui/kit`（44 PNG）、`assets/ui/geo`（19 PNG）、`assets/ui/button`（52 PNG）全部 PNG + `assets/ui` 根目录 `index_bg.png`、`welcome_bg.jpg`、`home_bg.jpg`、`snow_overlay.png`。
+  - `geo.route_button` 当前只登记 states `normal`/`hover`，`nine_slice=null`，带 `ai_generated`/`reusable`/`route` 标签与 `provenance`；`pending_states=["active","focus"]`；`reserved` 记录 normal 反向候选。
+- `game/scripts/ui/ui_asset_catalog.gd`：清单加载器（`reload/keys/describe/states/path/texture/nine_slice/tags/validate/load_errors`）；缺 key/缺文件/JSON 坏都会 `push_error` 返回空，不静默。
+- `game/scripts/ui/ui_style.gd`：页面唯一取图入口（`ui_texture/ui_slice`）；旧的 `kit_texture/geo_texture` 已移除；kit/geo 样式 helper 全部改为 key 取图；路线按钮为 `geo_route_button_style("normal"|"hover")`（整图非九宫格）。
+- 已迁移到 key 的共享/局外部分（代码已改，详见下方验证）：
+  - `home_page.gd`：`home.json` 的 `background_key="ui.background.index"`，`typography.json` 的 `menu.bar_asset_key="button.ice_home_menu_ornate"`，开发模式勾选框图标 `button.ice_check_on/off`；
+  - `home.tscn` 移除了 `ice_check_on/off.png` 的 ext_resource 与 `theme_override_icons`，由 `_setup_dev_mode()` 运行时按 key 设置；
+  - `welcome_page.gd`：`welcome.json` 的 `background.texture_key="ui.background.welcome"`，SKIP 按钮 `button.ice_skip_ornate` 运行时建 4 个 StyleBoxTexture；`welcome.tscn` 移除 `ice_skip_ornate.png` ext_resource 与 3 个 skip StyleBoxTexture；
+  - `screen_frost_frame.gd`：`button.ice_frost_corner` / `button.ice_frost_garland` 在 `_ready()` 按 key 取图；`home_frame.gd` 的 `button.ice_star_flower_emblem` 同理（注意：子类**不要**再声明同名 `const UiStyleClass`，父类已有会 Parse Error，已踩过并修）；
+  - `level_select_page.gd`：背景 `kit.background.level_select`、返回图标 `kit.icon.back`、状态图标 `kit.icon.warning/check/lock`、路线按钮 `geo.route_button`、焦点环 `geo.focus_ring`、斜面板/书页等均走清单；
+  - 已扫描：`game/scripts/ui`、`game/scenes/ui`、`game/data/ui`（除 battle 目录与 catalog 自身）没有直接 `res://assets/ui/{kit,geo,button}/` 文件路径。
+  - **战斗 HUD 仅登记不改引用**：`button/ice_*` 之外的战斗 button 素材在清单中，`test_ui_asset_catalog.gd` 断言 `button.HPBar` 带 `registered_only`；战斗脚本仍直接引用，不在本轮迁移范围。
+- `data/ui/…json` 与 `.tscn` 的旧路径兼容字段已改（`background`/`texture`/`bar_texture` 不再被代码读取）；本轮没有保留双写字段。
+
+## 3. 素材 UI 替换全景（历史 + 当前）
+
+> 详细资产清单与设计见 `doc/局外UI定制资产目标清单.md`、`doc/UI资产盘点与冰雪主题替换清单.md`、`doc/Galgame式UI排布研究与选关页重排方向.md`。本轮新增的集中清单/路线按钮变更以本文件与 `doc/Galgame式UI排布研究与选关页重排方向.md` 的 §9.4 为准。
+
+| 页面/区域 | 当前状态（2026-12-25 截点） | 说明 / 未做 |
+|---|---|---|
+| 欢迎页 | **已定制**（P0 已完成）；本轮迁移到 key 取图 | SKIP 装饰按钮（`ice_skip_ornate`）、开场背景（`welcome_bg.jpg`，本轮登记为 `ui.background.welcome`）、字体/标题/字幕沿用既有；背景图文件本身没改 |
+| 主页 | **已定制**（P0 + 字体 + 四周结霜画框）；本轮迁移到 key 取图 | 6 个菜单底图（`ice_home_menu_ornate`）、开发者模式复选框（`ice_check_on/off`）、结霜角饰/霜花带/纹章（`ice_frost_corner/garland`、`ice_star_flower_emblem`）、背景 `index_bg`；本轮去掉场景内贴图 ext_resource |
+| 选关页 | **多轮定制完成**；本轮路线按钮换成 AI 整图 normal/hover | 已做：晨雪玻璃套件/斜向平行四边形面板/斜轨滚动/超滚/斜向滚动条/贴边结霜/斜分隔线/路线切换/空路线；本轮：**normal、hover 已替换；active、focus 待生成**；旧 `route_tab_*` 已全部退出；页内其他 UI 继续走 kit/geo |
+| 选人页 | **未替换**（仍是原简易绘制） | 仍用 `StyleBoxFlat` 卡片/按钮/面板与其他旧控件；目标 54 张核心包中的选人专属资产未接线；仍是后续 B 晨雪玻璃页面 |
+| 图鉴页 | **未替换**（仍是原简易绘制） | 同选人页；复用选人页的卡片/详情资产思路，尚未接线 |
+| 存档页 | **未替换**（仍是纯色底 + Godot 默认控件） | 50 槽位、搜索/排序/改名/删除仍是旧视觉；目标存档槽/输入/页签资产未接线 |
+| 设置页 | **未替换**（仍是纯色底 + Godot 默认控件） | 分辨率档位控件沿用旧视觉；目标资产未接线 |
+| 战斗 HUD / 战斗 UI | **不在本轮范围**（本轮只登记素材） | 战斗脚本直接引用 `assets/ui/button/`，本轮不动；清单中 `registered_only`；不要在下一对话顺手迁移 |
+| UI 素材集中管理 | **代码已迁移，验证/文档收尾中** | 清单 + `UiAssetCatalog` + `UiStyle` 新入口已建立；home/welcome/选关/共享结霜已迁移；剩下：全量门禁确认、文档计数同步、未替换四页的后续设计与接线 |
+
+**未替换素材的页面**（下一轮若要继续做“局外 UI 全面换皮”，从这些页面开始）：**选人、图鉴、存档、设置**。选关页内部尚未替换的只有 **路线按钮 active/focus 两个 AI 状态**（以及可选的焦点样式优化）；战斗 HUD 明确不在。
+
+## 4. 生图方法（新对话必须沿用）
+
+- **工具**：只走 `game_material`（游戏素材大师）的 **image** 模块；先 `game_material({action:"guide", topic:"image"})`、`guide({topic:"workflow"})`，不确定方法时读 `guide({topic:"methods"})`，不要凭记忆猜方法。
+- **步骤**：
+  1. `createImageJob({name})` → 拿 `jobId`；
+  2. `reviewMode({module:"image", id:jobId, reviewMode:"manual"})`（用户本次选择的模式；**每一步人工审核**）；
+  3. 上传参考：`game_material({action:"upload", module:"image", id:jobId, kind:"ref", path:"<绝对路径>", name:"..."})`；
+  4. `saveImageJob({jobId, prompt, settings, keying})`；
+  5. `runImageJob({jobId})` → **马上** `wait({id:jobId, timeoutSeconds:...})`；
+  6. `getImageJob`/`review` 取候选，贴候选图 + `openUrl` 给用户；**停下等用户明确说通过/选哪张**；
+  7. `saveImageJob({jobId, approved:true, index:N})` 记录通过；只把通过的候选复制进项目；**不要把未通过候选或手拼图入库**；
+  8. 在 `ui_asset_catalog.json` 登记 `job_id/index/sha256`；跑 `test_ui_asset_catalog.gd`；更新页面映射和文档。
+- **本轮使用的设置**（`saveImageJob.settings`）：`sizeMode:"custom", size:"2048x512", count:2, watermark:false`；`keying` 始终 `enabled:false`（Seedream 直接产出透明 PNG，不要绿幕抠像）。
+- **本轮提示词核心**（全文见 job）：
+  - 一张完整按钮整图（不是零件拼贴）、透明背景、4:1；
+  - 圆角平行四边形、晨雪玻璃半透明冰白/浅冰蓝、霜白 + 深蓝灰双线细描边、薄而清透、2D Galgame UI/清透水彩细线；
+  - 右上角**一朵大六角雪花**（六重对称、压住角并向右上伸出）；四周**优美流动的霜枝/藤蔓曲线**沿边缠绕；中心干净留白供引擎叠字；**禁止文字/水印/多朵雪花/多按钮/3D/厚倒角/金属/重阴影/彩色玻璃**。
+  - normal 参考图：`game/assets/ui/kit/ui_button_primary_normal.png`（图一：玻璃材质）、`game/assets/ui/button/ice_frost_corner.png`（图二：细线卷曲）、`game/assets/ui/button/ice_star_flower_emblem.png`（图三：六角星芒线型）。
+  - hover 参考图：已通过的 normal `img-00`；提示词要求保持轮廓、雪花、曲线布局完全一致，只做玻璃更亮/更清透、描边稍清晰；本轮实际两张 hover 与 normal 视觉差异很小（用户说没看出区别）。
+  - 已知：normal 两张是**相反方向**；用户选了 normal 候选 1（顶边右移方向，和现有页面斜切一致），候选 2 反向备用。
+- **下一步 active 的生成约束**：
+  - 新建 job（不要复用 finished job 直接重跑），参考图用已通过的 normal（可再加 hover 以体现态差），设置同上、人工审核；
+  - 提示词要明确 **active/选中态** 且与 normal 有**明显但克制**的视觉差异（例如更亮的冰白高光、更清晰的霜白描边、轻微内发光；用户已表示 normal/hover 差别不明显，active 应避免同样问题）；保持 4:1、透明、无文字；
+  - 生成后先贴候选和 `openUrl` 等用户通过，再复制到 `geo/route_button_active.png`、更新 `ui_asset_catalog.json`（`geo.route_button.states.active` + provenance + sha256 + 把 `pending_states` 去掉 active）、更新测试计数与页面样式；
+  - 可选 focus：建议用精确几何焦点环（当前 `geo.focus_ring` 过渡），若要 AI focus 整图则另开 job/审核；不要和 active 混在一起手拼。
+- **反方向按钮**：只有当用户明确要“反方向按钮”时，才启用 `imy30hlot8854c0` 的 `img-01`；需要 hover/active 反向态也要分别走生图管线+人工审核；不要改现有 normal 图的方向。
+
+## 5. 代码/数据改动清单（交接用）
+
+- 新增：`game/data/ui/ui_asset_catalog.json`、`game/scripts/ui/ui_asset_catalog.gd`、`game/tests/test_ui_asset_catalog.gd`。
+- 修改（本轮相关）：
+  - `game/scripts/ui/ui_style.gd`（清单入口/样式 helper）
+  - `game/scripts/ui/level_select_page.gd`、`game/scripts/ui/level_select_route_tab.gd`
+  - `game/scripts/ui/home_page.gd`、`game/scripts/ui/welcome_page.gd`
+  - `game/scripts/ui/home_frame.gd`、`game/scripts/ui/screen_frost_frame.gd`
+  - `game/data/ui/home.json`、`welcome.json`、`typography.json`
+  - `game/scenes/ui/home.tscn`、`welcome.tscn`
+  - `game/tests/test_level_select_diagonal_scroll.gd`、`test_ui_aspect.gd`
+  - `game/assets/ui/geo/route_button_normal.png`、`route_button_hover.png`
+  - `AGENTS.md`、`REGRESSIONS.md`、`DECISIONS.md`（一三七事故、一三八本轮落地）、`CHANGELOG.md`、本文件；以及已补 §9.4 的 `doc/Galgame式UI排布研究与选关页重排方向.md`、已补 §5.14 的 `doc/局外UI定制资产目标清单.md`
+- 删除/替换（本轮相关）：手拼 `geo/route_button_{active,focus,vines}`、`geo/snowflake_hex.png`、旧 `geo/route_tab_*`；旧的 scenery/battle 资源未动。
+- **工作树里有大量与本任务无关的用户已有改动**（背景图、字体、战斗脚本、存档 fixture 等）；不要用 `git add -A`/大规模还原，只碰本任务相关文件。
+- `AGENTS.md §0.1`、`README.md`、`BUILD.md` 的套件/断言/脚本数字已在全量门禁通过后同步为本轮值（243 套件 / 9,686 断言；273 个 scripts gd，ui 107；243 个测试脚本；152 个 data JSON）；新对话有新增测试/素材时继续同步。
+
+## 6. 测试与验证
+
+- 本轮重点命令（在 `D:\Genshin_chess` 下）：
+  - `game\tests\test_ui_asset_catalog.gd`：当前 **17 项**；覆盖清单加载/validate、97 key/119 文件、no-duplicate、route button normal/hover、provenance、反向保留候选、sha256、移除手拼 key、kit/geo key、边距、battle registered_only。
+  - `game\tests\test_level_select_diagonal_scroll.gd`：当前 **32 项**；斜向滚动/回弹/分隔线/路线切换 + 新增 AI 整图按钮（默认选中用 hover、尺寸 304×76、2048×512、无独立雪花/曲线节点、间距 ≥15、字色、真实点击）。
+  - 本轮已跑过并通过：`test_level_select_page` 13、`test_ui_aspect` 61、`test_home_dev_mode` 15、`test_home_continue` 8、`test_vol3_difficulty_ui` 69、`test_level_select_diagonal_scroll` 32、`test_ui_asset_catalog` 17。
+  - **全量门禁** `game\tools\check_volumes.ps1 -Scope shared`：**PASS（224s）**；章节隔离审计 OK、内容指纹 OK、战斗+剧本 digest OK、存档 20 局对拍 OK、大地图 parity OK；全量 **243 套件 / 9,686 断言 / 0 失败 / WALL 98.6s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0。
+    - 新增 `data/ui/ui_asset_catalog.json` 会改变全局 shared data 指纹，本轮已按标准流程用 `volume_fingerprint.gd -- save res://tests/fixtures/volume_fingerprints.json` 重签基线（`volume_fingerprints.json` 4 个哈希更新）；新对话再改 data/ui 或共享资产后需同样重签并复跑门禁。
+  - 文档完整性 `node game/tools/tests/test_doc_integrity.mjs`：**31/31**（新增本交接后；若再改文档标题/计数，重跑）。
+- 实拍临时截图与临时探针 `game/tests/_capture_route_buttons_tmp.gd` 已全部清理；交接时 `%TEMP%` 已清掉截图/预览目录、测试运行日志、旧 `genshin_suite_*` 运行目录等共 559 项（约 296.5 MB）；保留 `image-jobs`、`gmm_galgame_ui_refs` 和生成脚本/job 元数据、`API-KEY.txt`、`_rollback/` 等有用资产。战斗核心 10 局对拍（`flow_snapshot.gd -- compare`）71/71 通过。
+- 本轮的 `home_frame.gd` 曾因在子类重复声明 `const UiStyleClass` 导致 `Parse Error: member already exists in parent class`；`test_ui_aspect` 等当时仍打印“失败 0”但实际场景加载失败——已删除重复 const；新对话要养成检查 **stderr/Parse Error**，不能只看退出码或“0 失败”。
+
+## 7. 下一步（按顺序）
+
+1. **active**：按 §4 生成 active 整图（人工审核、先停等）；通过后入库、更新 catalog/provenance/sha256/test、页面选中态从 `hover` 换成 `active`；此时再考虑 focus（可保留 `geo.focus_ring` 或另生成）。
+2. **验证收尾**：重跑相关单套件 → 全量门禁；更新 `AGENTS.md §0.1`、`README.md`、`BUILD.md` 的套件/断言/时间数字（本轮新增 `test_ui_asset_catalog` 17 项；`test_level_select_diagonal_scroll` 改后 32 项），更新 `DECISIONS/CHANGELOG` 本轮记录；重跑 doc integrity。
+3. **文档收尾**：更新 `doc/Galgame式UI排布研究与选关页重排方向.md`（新增“4 次迭代：AI 整图按钮 + 集中素材清单”，并给旧 `route_tab`/手拼描述加“已被取代”标记）、`doc/局外UI定制资产目标清单.md`（§5.14 路线按钮状态与 target 页未做清单）、`doc/UI资产盘点与冰雪主题替换清单.md` 的当前进度；若源文档与 handoff 冲突，以最新交接和实际代码为准，但要把旧结论标明废弃。
+4. **素材集中管理收尾**：决定是否保留 `home.json`/`welcome.json`/`typography.json` 里不再读取的旧路径字段（当前已改名为 key 字段且旧字段删除，保持单一面）；补“子类 duplicate const / 直接路径”的静态测试不如先跑全量；如要增加来源守卫覆盖面，保持 `test_ui_asset_catalog.gd` 的 sha256 校验。
+5. **选人/图鉴/存档/设置**：后续按 `doc/局外UI定制资产目标清单.md` 的 54 张核心包推进；生图继续走 `game_material` 管线与人工审核，不手拼；先做共享面板/按钮/输入等 B 晨雪玻璃基础件，再逐页接线。
+6. 若用户要“反方向按钮”：再启用 normal 反向候选并为它补 hover/active；否则不要动它。
+
+## 8. 禁止/易踩点（给新对话）
+
+- **禁止**任何手拼整图、拆件组装按钮、用 Pillow 替代生图管线；**禁止**在未获得用户明确通过前 approve/跳步/换候选/删除素材；**禁止**用“更可控/更快/更便宜”作为换管线理由（AGENTS §0.3）。
+- 生图提交后先 `wait`，不要在等待时重复提交（真实计费）。
+- 路线按钮整图是 4:1（2048×512），页面显示 304×76；**不要**把它当九宫格拉伸，也不要恢复独立雪花/曲线子节点。
+- `UiAssetCatalog` 的 `validate()` 会检查 `nine_slice` 字段存在性；没有九宫格必须写 `null`。
+- `store` 测试 `test_ui_asset_catalog` 有精确计数 97/119；新增 active 或任何素材时同步改清单、测试计数、文档。
+- 当前 `AGENTS.md §0.3` 是硬规则；`goal-9646bbc4-adfa-477e-878c-e19c7e37b3b4` 在交接前已**暂停**，新对话按用户新指令重新推进（人工审核点：hover 已通过，下一步 active）。

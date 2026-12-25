@@ -3,13 +3,13 @@
 > 本文件是 Agent 在每个会话中必须遵守的硬性规则。
 > 设计细节不在此处展开，放在 `doc/` 下，由 Agent 按需读取。
 
-## 0. 两条最高优先级（读其它任何内容之前先读这里）
+## 0. 三条最高优先级（读其它任何内容之前先读这里）
 
 > 这一段是**纲领**，下面所有章节都是它的展开。违反这里的任何一条，等同于交付失败。
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **240 套件 / 9,627 断言 ≈ 108s（含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **243 套件 / 9,686 断言 ≈ 99s（WALL 98.6s；含章节隔离门禁总 224s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，实测 65s，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -32,6 +32,22 @@
 > **第 9 条硬动作在 §15**（禁止平行系统）：新增/改动任何「数据面」或「触发者」之前必读 ——
 > 同一个能力只允许一份数据面 + 一个触发者；换模型必须同一个提交里退役旧的；新面必须自带 ARCH_GUARD 守卫。
 > 事故原型：vol1/vol2 两套 BGM 数据面（九十九 / 一〇〇）。
+
+
+### 0.3 素材生图管线不可擅改：用提示词整图生成，禁止手拼（2026-12-25 事故，硬性）
+
+> **事故**：用户要求把路线按钮做成“圆角平行四边形半透明 + 右上大六角雪花 + 四周优美曲线”。项目已有跑通的 `game_material` 图片生成管线（此前 B 晨雪玻璃套件的 U 系列按钮/焦点环/警告条等都是用它整图生成的），Agent 却擅自改用 Pillow 手动拼装几何底板、雪花、曲线，删掉旧按钮素材并开始接入页面。用户纠正是：“不是手动拼装”“您得写提示词直接生成整个按钮”“谁让你手动拼装了？……为什么要弃用已经跑通了的管线，私自做决定？”——**没有任何一条用户要求或历史请求让手动拼装**；这是 Agent 私自更换管线。
+
+**硬规则（与 §0.1、§0.2 同级，违反即交付失败）**：
+
+1. **已跑通的管线是用户资产，不是 Agent 的可选项**。已有生图管线（`game_material` image 模块：`createImageJob → saveImageJob → runImageJob → wait → 人工/自动审核 → keyImageJob/导出`）不得因为“几何更可控 / 更快 / 更便宜 / 想自己调”而擅自替换或弃用。
+2. **插画性 UI 美术必须整图生成**：玻璃按钮、雪花、卷草曲线、纹章、画框、成套状态图等，用中文提示词直接生成整张美术图；**禁止**拆成底板/雪花/曲线等零件再用脚本拼装。只有用户明确指定（或任务本来就要求）的精确几何件（九宫格边距、切角线条、布局线、纯矢量小图标）才可用本地程序化绘制。
+3. **不许先斩后奏**：更换素材生成方式、工具、来源，删除/覆盖既有素材，或把新美术替换进页面，都是方案决定，必须先向用户说明并得到确认。此前批准过“本地几何素材”不等于批准“手拼装饰性整图”。
+4. **保留既有产物与备用候选**：旧按钮、旧素材、反向/备用候选都先保留；新方案未通过审核前不得删除，也不得擅自切换到页面。例：normal 候选 1 被选为主按钮，候选 2 反向保留作以后反方向按钮。
+5. **人工审核模式每步停等**：生成候选后必须贴 `openUrl` 与候选图，等用户明确说通过/选择后，才能 approve 或进入下一步；不得自行选优、不得重复提交生成。
+6. **违反即纠正并固化**：立即停手、回到原管线；手拼产物标记废弃或删除，不能冒充管线产物，也不能继续基于它扩大改动；同时把事故记入 `REGRESSIONS`、`DECISIONS`、`CHANGELOG`，并保留本规则。
+
+> 实例记录：`doc/20261130_2251/REGRESSIONS.md` 十六、`DECISIONS.md` 一三七。后续 AI 生图按钮入库时，UI 素材清单必须登记 `game_material` 的 job id 与通过候选，由 `test_ui_asset_catalog.gd` 守卫。
 
 
 ## 1. 项目定位
@@ -877,7 +893,7 @@ tools/run_all_tests.ps1                    # 全量
 | 近战开火靶标槽位 | 无（T6 只保留 TargetShotAction 槽位，UI plan 仍只有 bool secondary） | **`TargetShotIntent.weapon_of_slot` 唯一切槽 → `TargetShotIntent.plan(..., slot_override)` → `BattleTargetIntents.interact_target/try_target_shot` → `TargetShotAction.slot="melee"` → TARGET_DESTROYED.tag=melee** | `test_vol3_training_mechanics` + `test_target_shot_los` + `test_fire_entry_guard` |
 | 技能特效数据/触发（T11） | 旧 `prasatige_retaliate` 是指向 Spine fly6 的未接线映射；施放前一次性播放写死在意图调用，多段/持续/连接类无模型 | **`data/skill_effects.json`**（唯一数据面：frames/image/spine38/loop_only/skip_cast/travel_loop/persistent_condition/projectile/link/`_event_rules`）→ **`SkillEffectLayer`** 通用原语（play/play_area/play_projectile/play_link/spawn_persistent）→ **`BattleFxDirector`**（sync_flying_effects / sync_status_effects / present_event / stop_travel_loop）← BattlePresenter 事件与 MOVED；旧 Spine 映射已退役为 `fs0004.png` 金血弹 projectile | `test_vol3_effects` + `test_flying_effects` + `test_spine_effects` + `test_ui_battle_scene_flow` |
 | 飘字伤害收口（T11） | 旧规则：只有 SHOT_RESOLVED/HEDIFF_DAMAGE 出字，技能/近战/区域/反击的 DAMAGE_DEALT 不出字 | **`FloatTextComponents.for_event` 的 DAMAGE_DEALT 分支 + `DAMAGE_EVENT_DEDUP_TEXTS`（attack/rocket_burst/opportunist 已由逐发 SHOT_RESOLVED 出字，汇总不重复）**；BattlePresenter 仍只有一个飘字入口 | `test_float_text_layer` + `test_vol3_effects` |
-| 高难度标记 / 敌情简报（T12） | 无（旧选人/选关无难度概念；敌情靠硬编码不可行） | **`LevelContract.difficulty`（关卡 JSON difficulty=hard，唯一判定；normal 缺省）** 驱动：LevelSelect 暗红发光卡 + 高难度标记、PartySelect 底部警告 + 右下方敌情简报按钮（仅高难度）；**`EnemyBriefing` 从关卡 units/waves 自动统计**（量词 1-2 极少/3-5 一些/6-8 一群/9-12 成建制/≥13 不计其数；Inscribed/BOSS 威胁行）；排除名单读 `script.idle_units`（与 BattleScenario scripted_idle 同一字段，假人同源排除）；BGM 区分由高难度关卡剧本 bgm 数据声明 | `test_vol3_difficulty_ui` + `test_level_select_page` + `test_party_select_page` + `test_party_builder` |
+| 高难度标记 / 敌情简报（T12） | 无（旧选人/选关无难度概念；敌情靠硬编码不可行） | **`LevelContract.difficulty`（关卡 JSON difficulty=hard，唯一判定；normal 缺省）** 驱动：LevelSelect 高难度行（深红序号/标题/高难度标记 + 危险几何按钮；面板为斜向平行四边形）、PartySelect 底部警告 + 右下方敌情简报按钮（仅高难度）；**`EnemyBriefing` 从关卡 units/waves 自动统计**（量词 1-2 极少/3-5 一些/6-8 一群/9-12 成建制/≥13 不计其数；Inscribed/BOSS 威胁行）；排除名单读 `script.idle_units`（与 BattleScenario scripted_idle 同一字段，假人同源排除）；BGM 区分由高难度关卡剧本 bgm 数据声明 | `test_vol3_difficulty_ui` + `test_level_select_page` + `test_level_select_diagonal_scroll` + `test_party_select_page` + `test_party_builder` |
 | 悔棋逆转移动副作用 | 旧实现只恢复格子与 AP（`BattleUndoController.record` 仅存 unit_id/from/to/ap），移动触发的显形/伤害/弹药/反应消耗等全部残留（用户 2026-12-21 报障） | **BattleTransaction（core/battle_transaction.gd）**：移动前按各所有者入口捕获完整可变状态，悔棋时整体回滚；不维护触发源清单；表现层统一按回滚后状态刷新 | `test_combat_regressions_1221`（真实场景幽灵显形+任意副作用回滚）/ `test_ui_battle_undo` / ARCH_GUARD |
 | 重要战斗事件控制台日志 | 无统一日志：只有 AttackAction verbose 开火日志，燃烧 Hediff/以牙还牙/区域轰炸/Rocket/盾伤等无控制台输出；HEDIFF_DAMAGE text 只写 `hediff` | **BattlePresenter._log_battle_event**（唯一输出点）消费事件队列，逐事件 `[战报]`；TurnStartAction 的 HEDIFF_DAMAGE text = 具体 Hediff id | `test_combat_regressions_1221`（burning 事件 id + 源码守卫）/ `test_vol3_effects` |
 | 幽灵显形逃跑拉绳 | 无（旧 `TacticalAi._flee_decision` 只追最大最近距离，显形幽灵可跑到我方 11+ 格） | **AI profile `flee_leash_distance`（幽灵 6）** → `TacticalAi` 显形逃跑/走位统一套切比雪夫拉绳（距最近我方单位 ≤6；已在外只靠近）；隐藏状态不生效 | `test_followup_ghost_leash_block`（旧代码逃跑落点 11 格红灯）/ `test_t8_enemies` / `test_ai_style` |

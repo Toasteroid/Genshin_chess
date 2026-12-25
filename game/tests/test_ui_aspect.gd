@@ -17,6 +17,7 @@ const BASE: Vector2i = Vector2i(1920, 1080)
 const WINDOWS: Array[Vector2i] = [
 	Vector2i(1920, 1080), Vector2i(1024, 768), Vector2i(1280, 1024), Vector2i(2560, 1080),
 ]
+const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -91,12 +92,12 @@ func _test_background_cover() -> void:
 	# 两页背景都验，路径从各自配置读（换图不用改测试）
 	var welcome_config: Dictionary = ConfigLoader.read_json("res://data/ui/welcome.json")
 	var home_config: Dictionary = ConfigLoader.read_json("res://data/ui/home.json")
-	var welcome_path: String = str((welcome_config.get("background", {}) as Dictionary).get("texture", ""))
-	var home_path: String = str(home_config.get("background", ""))
-	var welcome_tex: Texture2D = load(welcome_path) as Texture2D
-	var home_tex: Texture2D = load(home_path) as Texture2D
-	_check("开场背景可加载（%s）" % welcome_path, welcome_tex != null)
-	_check("首页背景可加载（%s）" % home_path, home_tex != null)
+	var welcome_key: String = str((welcome_config.get("background", {}) as Dictionary).get("texture_key", ""))
+	var home_key: String = str(home_config.get("background_key", ""))
+	var welcome_tex: Texture2D = UiStyleClass.ui_texture(welcome_key)
+	var home_tex: Texture2D = UiStyleClass.ui_texture(home_key)
+	_check("开场背景可加载（%s）" % welcome_key, welcome_tex != null)
+	_check("首页背景可加载（%s）" % home_key, home_tex != null)
 	if welcome_tex == null or home_tex == null:
 		return
 	for window_size: Vector2i in WINDOWS:
