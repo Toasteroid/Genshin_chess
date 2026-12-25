@@ -317,6 +317,62 @@ static func geo_route_button_style(state: String) -> StyleBoxTexture:
 	return style
 
 
+# ---------------------------------------------------------------- 继续游戏页（2026-12-25）
+
+## 存档槽固定比例整图（kit.save_slot 四态）；不九宫格，六字以内文案由槽位卡自行叠加。
+static func kit_save_slot_style(state: String) -> StyleBoxTexture:
+	var style: StyleBoxTexture = _stylebox("kit.save_slot", state)
+	_clear_content_margins(style)
+	return style
+
+
+## 存档槽 Button：已用槽走 normal/hover/pressed，空槽走 empty_disabled；焦点用共享几何焦点环。
+static func apply_save_slot_button(button: Button, filled: bool) -> void:
+	if not filled:
+		var empty: StyleBoxTexture = kit_save_slot_style("empty_disabled")
+		for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+			button.add_theme_stylebox_override(state, empty)
+		return
+	button.add_theme_stylebox_override("normal", kit_save_slot_style("normal"))
+	button.add_theme_stylebox_override("hover", kit_save_slot_style("hover"))
+	button.add_theme_stylebox_override("pressed", kit_save_slot_style("pressed"))
+	button.add_theme_stylebox_override("disabled", kit_save_slot_style("empty_disabled"))
+	button.add_theme_stylebox_override("focus", geo_focus_style())
+
+
+## 输入框样式（kit.input 两态）：九宫格边距来自清单，内容边距给搜索图标留位。
+static func kit_input_style(state: String) -> StyleBoxTexture:
+	var style: StyleBoxTexture = _stylebox("kit.input", state)
+	style.content_margin_left = 48.0
+	style.content_margin_right = 20.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 6.0
+	return style
+
+
+static func apply_kit_input(edit: LineEdit) -> void:
+	edit.add_theme_stylebox_override("normal", kit_input_style("normal"))
+	edit.add_theme_stylebox_override("focus", kit_input_style("focus"))
+	edit.add_theme_color_override("font_color", KIT_INK)
+	edit.add_theme_color_override("font_placeholder_color", KIT_INK_FAINT)
+	edit.add_theme_color_override("caret_color", KIT_INK)
+	edit.add_theme_color_override("selection_color", Color(0.12, 0.43, 0.61, 0.26))
+	edit.add_theme_font_size_override("font_size", 13)
+
+
+## 细滚动条（kit.scroll_track / kit.scroll_grabber）；轨道与滑块均为细长整图，纵向九宫格。
+static func kit_scroll_track_style() -> StyleBoxTexture:
+	var style: StyleBoxTexture = _stylebox("kit.scroll_track")
+	_clear_content_margins(style)
+	return style
+
+
+static func kit_scroll_grabber_style(state: String) -> StyleBoxTexture:
+	var style: StyleBoxTexture = _stylebox("kit.scroll_grabber", state)
+	_clear_content_margins(style)
+	return style
+
+
 static func element_color(element: String) -> Color:
 	return ELEMENT_COLORS.get(element, ACCENT)
 

@@ -4,8 +4,8 @@
 > 开工前先读这些图，再读 [`AGENTS.md`](AGENTS.md) 的 **§15 禁止平行系统** 与 **§16 血泪教训**。
 > **维护**：目录职责或依赖方向变了，必须在同一个提交里更新本文件与 `doc/build/*.svg`。
 
-**实测数字**：脚本 273 个 gd（shared 7 / core 100 / systems 57 / ui 107 / testing 2）、场景 22 个 tscn、
-内容数据 152 个 json、回归 243 个测试脚本（**243 套件 / 9,686 断言 / 0 失败 / 约 99 秒**）、Godot 4.7.2 .NET。
+**实测数字**：脚本 274 个 gd（shared 7 / core 100 / systems 57 / ui 108 / testing 2）、场景 22 个 tscn、
+内容数据 152 个 json、回归 243 个测试脚本（**243 套件 / 9,708 断言 / 0 失败 / 约 115 秒**）、Godot 4.7.2 .NET。
 
 > 图是 `doc/build/*.svg`（矢量，点开可无损放大）。每张图下面另配 Mermaid 源码与文字表格；
 > 如果你的 Markdown 查看器不支持 Mermaid，以 SVG 与表格为准。
@@ -33,9 +33,9 @@
 
 | 层 | 主要内容 | 硬约束 |
 |---|---|---|
-| `ui/` 95 | `battle/` 76：battle_scene 装配器 / presenter / intents / hud / story_host / save_coordinator / unit_view / **float_text_layer（一过性文字唯一所有者）+ float_text_components（组件目录，9 个组件）**；另有选关、选人、存档、主页、尾声页、bgm_player | **禁止被 core / systems 引用** |
-| `systems/` 55 | `combat/` 22（命中 / 伤害 / Hediff / 武器装备）、`script/` 6（runner / 动作词表 / 跳过规划 / digest）、`save/` 5（save_service 是唯一写入口）、`campaign/`（解锁唯一判据）、`assembly/` 9（校验 / 卷隔离）、`session/` `map/` `rng/` | **禁止依赖 core** |
-| `core/` 79 | 状态（grid / unit / turn / session）、动作栈 21 个 Action、唯一开火链、`level_clear_rule`、寻路 / 快照 / 幸存者计时 / 巡逻 / 撤离、`ai/` 19 | **禁止依赖 ui**；状态只经自己的方法修改 |
+| `ui/` 108 | `battle/` 79：battle_scene 装配器 / presenter / intents / hud / story_host / save_coordinator / unit_view / **float_text_layer（一过性文字唯一所有者）+ float_text_components（组件目录，9 个组件）**；另有选关、选人、存档、主页、尾声页、bgm_player | **禁止被 core / systems 引用** |
+| `systems/` 57 | `combat/` 23（命中 / 伤害 / Hediff / 武器装备）、`script/` 6（runner / 动作词表 / 跳过规划 / digest）、`save/` 5（save_service 是唯一写入口）、`campaign/`（解锁唯一判据）、`assembly/` 9（校验 / 卷隔离）、`session/` `map/` `rng/` | **禁止依赖 core** |
+| `core/` 100 | 状态（grid / unit / turn / session）、动作栈 21 个 Action、唯一开火链、`level_clear_rule`、寻路 / 快照 / 幸存者计时 / 巡逻 / 撤离、`ai/` 23 | **禁止依赖 ui**；状态只经自己的方法修改 |
 | `shared/` 7 | config_loader、level_clear_rule、board_metrics、cell_kind、condition_*、asset_declarations | **出边必须为零** |
 | `testing/` 2 | 全流程点击驱动（真实像素事件） | — |
 
@@ -67,7 +67,7 @@
 | ARCH_GUARD | 反向依赖、shared 出边、共享层章 / 关卡字面量、平行系统禁令（关卡 bgm 段、关卡级 BGM 切换、界面自写通关、战斗场景自建进度对象） | `game/tools/tests/test_architecture.mjs` |
 | VolumeAudit | 内容卷归属、跨卷引用、资产三态、内容族单一登记 | `game/scripts/systems/assembly/volume_audit.gd` |
 | 指纹与 digest | 每卷资产 sha256、战斗与剧情控制流 hash | `game/tools/godot_tools/volume_fingerprint.gd` / `volume_digest.gd` |
-| 全量套件 | 243 套件 / 9,686 断言，含 20 局存档对拍与真实点击验收 | `game/tools/run_all_tests.ps1` |
+| 全量套件 | 243 套件 / 9,708 断言，含 20 局存档对拍与真实点击验收 | `game/tools/run_all_tests.ps1` |
 
 ---
 

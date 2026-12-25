@@ -1186,3 +1186,12 @@
 
 - 用户报障：沃雅妮莎线选中→切其他线→切回，排版乱。根因是 `_rebuild_chapter_body` 先 `add_child(row)` 后设尺寸，多行 `LevelDescription` 自动换行让 PanelContainer 以 0 宽入树时记下巨高最小尺寸（实拍三卡高度 2343/1560/2127）；修复为先设 row.position/row.size 再入树。详见 REGRESSIONS 十七 / DECISIONS 一四一。
 - 守卫：test_level_select_diagonal_scroll 的“切回”断言加入卡高仍 900×268；相关 4 套件全绿；只改 GDScript/测试/文档，指纹/digest/flow 不变；未重跑全量门禁（仍 243/9,686）。
+
+## 2026-12-25（继续游戏页）三栏斜向档案簿 + 11 张 AI 整图 + 50 槽口径
+
+- 用户口径：界面不使用「·」「|」分隔符，不写可由画面推导的重复计数；四边结霜并底边贴屏；左侧「03 / 50」保留；「动工吧」后又说「接下来您可以自己拿主意了」。
+- 页面：`saves_page.gd` 重写为左书脊 / 中 50 槽 5×10 / 右检索与管理；新增 `saves_slot_card.gd`；`saves_result_row.gd` 行内改名（输入框 + 确定/取消），删除仍直删；槽位读档失败补状态栏；`saves.tscn` 只留根节点。
+- 素材：5 张人工（U04、U51–U54）+ 用户授权后 6 张自动审核（U30、U31、U38–U41）；全部 `game_material` 整图生成，仅入库缩放；清单 102 key / 130 文件，新增 5 个 key（`kit.background.saves`、`kit.save_slot`、`kit.input`、`kit.scroll_track`、`kit.scroll_grabber`）及逐张 provenance/sha256；未通过候选保留。
+- 测试：`test_saves_page` 11→22、`test_saves_manage` 27→33、`test_ui_asset_catalog` 17→22；新增真实鼠标点击排序/改名/确认/删除、真实点击槽位 3 后切到 `level_select.tscn`、文案禁令、50 槽全量布局、共享结霜底边与素材接线守卫。实拍 1920×1080 存 `doc/继续游戏UI改造_实装预览.png`。
+- 四卷指纹重签（shared `99625d64…`、vol1 `2fb6aab…`、vol2 `66e32d7…`、vol3 `aecacc9…`），digest 42/42 不变。最终门禁 `check_volumes.ps1 -Scope shared` PASS（255s）：全量 **243 套件 / 9,708 断言 / 0 失败 / WALL 114.9s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；doc integrity 32/32。脚本 274 gd（ui 108）、测试 243、data JSON 152。
+- 文档：新增/重写 `doc/继续游戏UI改造_功能拆解与素材清单.md`；README/BUILD/AGENTS/旧交接/盘点/目标清单/SAVE_SYSTEM 计数与状态同步；库存口径继续页 50 槽、战斗内保存选择器 10 槽。剩余：选人、图鉴、设置三页与路线按钮 active/focus。

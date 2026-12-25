@@ -63,8 +63,8 @@ func _run() -> void:
 	_check("assets/ui 根目录四张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 119）、key 数 %d（应 97）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 119 and CatalogClass.keys().size() == 97)
+	_check("清单登记文件数 %d（应 130）、key 数 %d（应 102）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 130 and CatalogClass.keys().size() == 102)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -129,6 +129,66 @@ func _run() -> void:
 		CatalogClass.has_asset("button.chat_frame")
 		and CatalogClass.tags("button.HPBar").has("registered_only")
 		and float(CatalogClass.nine_slice("button.chat_frame").get("left", 0.0)) == 36.0)
+
+	# 继续游戏页新素材（U04 / U51–U54 / U30 / U31 / U39–U41）：来源、尺寸、九宫格守卫。
+	var saves_keys: Array[String] = [
+		"kit.background.saves", "kit.save_slot", "kit.input",
+		"kit.scroll_track", "kit.scroll_grabber",
+	]
+	var saves_prov_ok: bool = true
+	var saves_source_count: int = 0
+	for key: String in saves_keys:
+		var entry: Dictionary = CatalogClass.describe(key)
+		var prov: Dictionary = entry.get("provenance", {}) as Dictionary
+		var sources: Array = prov.get("sources", []) as Array
+		if str(prov.get("pipeline", "")) != "game_material.image" or sources.is_empty():
+			saves_prov_ok = false
+			continue
+		for raw_source: Variant in sources:
+			var source: Dictionary = raw_source as Dictionary
+			saves_source_count += 1
+			var asset_path: String = str(source.get("path", ""))
+			var want_hash: String = str(source.get("sha256", ""))
+			if not bool(source.get("approved", false)) or str(source.get("job_id", "")).is_empty() \
+					or asset_path.is_empty() or want_hash.is_empty() \
+					or not FileAccess.file_exists(asset_path) \
+					or FileAccess.get_sha256(asset_path) != want_hash:
+				saves_prov_ok = false
+	_check("继续游戏页新素材 provenance 齐全：5 个 key / %d 个来源，全部登记 job id、通过候选与入库 sha256" %
+		saves_source_count, saves_prov_ok and saves_source_count == 11)
+
+	var save_states: Array[String] = CatalogClass.states("kit.save_slot")
+	var input_states: Array[String] = CatalogClass.states("kit.input")
+	var grabber_states: Array[String] = CatalogClass.states("kit.scroll_grabber")
+	_check("继续游戏页新素材状态齐全（save_slot 4 态 / input 2 态 / grabber 3 态）",
+		save_states.size() == 4 and save_states.has("normal") and save_states.has("hover")
+		and save_states.has("pressed") and save_states.has("empty_disabled")
+		and input_states.size() == 2 and input_states.has("normal") and input_states.has("focus")
+		and grabber_states.size() == 3 and grabber_states.has("normal")
+		and grabber_states.has("hover") and grabber_states.has("pressed"))
+
+	var bg_tex: Texture2D = UiStyleClass.ui_texture("kit.background.saves")
+	var slot_normal_tex: Texture2D = UiStyleClass.ui_texture("kit.save_slot", "normal")
+	var input_normal_tex: Texture2D = UiStyleClass.ui_texture("kit.input", "normal")
+	var scroll_track_tex: Texture2D = UiStyleClass.ui_texture("kit.scroll_track")
+	var scroll_grabber_tex: Texture2D = UiStyleClass.ui_texture("kit.scroll_grabber", "normal")
+	_check("继续游戏页新素材尺寸：背景 2560×1440 / 槽位 592×256 / 输入框 512×80 / 轨道 24×96 / 滑块 24×64",
+		bg_tex != null and bg_tex.get_size() == Vector2(2560, 1440)
+		and slot_normal_tex != null and slot_normal_tex.get_size() == Vector2(592, 256)
+		and input_normal_tex != null and input_normal_tex.get_size() == Vector2(512, 80)
+		and scroll_track_tex != null and scroll_track_tex.get_size() == Vector2(24, 96)
+		and scroll_grabber_tex != null and scroll_grabber_tex.get_size() == Vector2(24, 64))
+	_check("继续游戏页新素材九宫格来自清单（槽位整图无九宫格 / 输入 48/16 / 轨道 0/12 / 滑块 0/16）",
+		float(CatalogClass.nine_slice("kit.save_slot").get("left", 0.0)) == 0.0
+		and float(CatalogClass.nine_slice("kit.input").get("left", 0.0)) == 48.0
+		and float(CatalogClass.nine_slice("kit.input").get("top", 0.0)) == 16.0
+		and float(CatalogClass.nine_slice("kit.scroll_track").get("top", 0.0)) == 12.0
+		and float(CatalogClass.nine_slice("kit.scroll_grabber").get("top", 0.0)) == 16.0)
+	var tags_ok: bool = true
+	for key: String in saves_keys:
+		if not CatalogClass.tags(key).has("ai_generated") or not CatalogClass.tags(key).has("shared"):
+			tags_ok = false
+	_check("继续游戏页新素材全部带 ai_generated/shared 标签", tags_ok)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

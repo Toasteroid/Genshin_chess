@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。",
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。",
   "source_roots": [
     "res://assets/ui/kit/",
     "res://assets/ui/geo/",
@@ -1268,6 +1268,350 @@
       ],
       "nine_slice": null,
       "usage": "历史雪层叠加图，当前未引用，保留登记"
+    },
+    "kit.background.saves": {
+      "path": "res://assets/ui/kit/ui_bg_saves.png",
+      "category": "background",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "background",
+        "saves",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": null,
+      "usage": "继续游戏页整页背景：雪窗下的旧书桌与信匣（U04，2560x1440）。页面画框与 book 页由代码叠放。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "manual",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_bg_saves.png",
+            "job_id": "imy347ajb492079",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2560,
+              1440
+            ],
+            "final_size": [
+              2560,
+              1440
+            ],
+            "source_sha256": "04fb82e6086190b4f563ae95d17d5a1d2d868717d484b29a2eee1acbe860ba8f",
+            "sha256": "a2d756e75b18d76d88f90c34bff9d09d5383542851206ba3666034561c78abdf",
+            "processing": "format_normalize_only"
+          }
+        ]
+      }
+    },
+    "kit.save_slot": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_save_slot_normal.png",
+        "hover": "res://assets/ui/kit/ui_save_slot_hover.png",
+        "pressed": "res://assets/ui/kit/ui_save_slot_pressed.png",
+        "empty_disabled": "res://assets/ui/kit/ui_save_slot_empty_disabled.png"
+      },
+      "category": "card",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "saves",
+        "slot",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": null,
+      "usage": "继续游戏页 50 个存档槽的固定比例四态整图；592x256 透明 RGBA，显示约 148x64；empty_disabled 用于空槽禁用，其余三态对应 normal、hover、pressed。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "manual",
+        "sources": [
+          {
+            "state": "normal",
+            "path": "res://assets/ui/kit/ui_save_slot_normal.png",
+            "job_id": "imy34fd3h87f1b7",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1480,
+              640
+            ],
+            "final_size": [
+              592,
+              256
+            ],
+            "source_sha256": "1d36d2f08de13155d0e25a440eefadfdfbf843ec794ac2fc1b563f596ff52619",
+            "sha256": "470a1c723bffbd7ff96f0aca98956aaf377d3c90c6b76bf1c3b725629c6508bc",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          },
+          {
+            "state": "hover",
+            "path": "res://assets/ui/kit/ui_save_slot_hover.png",
+            "job_id": "imy34goh454099d",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1480,
+              640
+            ],
+            "final_size": [
+              592,
+              256
+            ],
+            "source_sha256": "72094e72d96f61389b35b3ec58c91368aa17d84cd0d5a2b0f41c99b110262416",
+            "sha256": "0577762ab1ffc80a2d55073bdf4f3537be7b2fef1794887c7b13677e09c010e3",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          },
+          {
+            "state": "pressed",
+            "path": "res://assets/ui/kit/ui_save_slot_pressed.png",
+            "job_id": "imy34itt5844e40",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1480,
+              640
+            ],
+            "final_size": [
+              592,
+              256
+            ],
+            "source_sha256": "c9207efa3c5b7d085ee2d910e693a94bcf4ae9efb793e163e4c152edb8a47538",
+            "sha256": "1e8447a7415a47ff5faf2755d1b8bc6a7bb3ef2c7924fbcfa05ebbdd18abb64a",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          },
+          {
+            "state": "empty_disabled",
+            "path": "res://assets/ui/kit/ui_save_slot_empty_disabled.png",
+            "job_id": "imy34jwf6f59403",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1480,
+              640
+            ],
+            "final_size": [
+              592,
+              256
+            ],
+            "source_sha256": "6a9ede6edda12748731dce23b1a04af05d6c11b68606dd9ab6fd95f43313683e",
+            "sha256": "b4e289e24d14fbc505d68f953cfd57341ea944015ac85d6391a97cb7e1699c15",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          }
+        ]
+      }
+    },
+    "kit.input": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_input_normal.png",
+        "focus": "res://assets/ui/kit/ui_input_focus.png"
+      },
+      "category": "input",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "saves",
+        "input",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": {
+        "left": 48.0,
+        "top": 16.0,
+        "right": 48.0,
+        "bottom": 16.0
+      },
+      "usage": "继续游戏页搜索框与行内改名输入框的普通/聚焦态，512x80，九宫格 48/16，中间均匀可横向拉伸。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "normal",
+            "path": "res://assets/ui/kit/ui_input_normal.png",
+            "job_id": "imy34l9uv1f31be",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2560,
+              400
+            ],
+            "final_size": [
+              512,
+              80
+            ],
+            "source_sha256": "f9f4078499bca262c8baccb6ff0d63be493751a9bf0968501de69ff99bdf9515",
+            "sha256": "3dc60c5981ab6534033a87579666e6313003f8cb6025df9299a5df06ea367395",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          },
+          {
+            "state": "focus",
+            "path": "res://assets/ui/kit/ui_input_focus.png",
+            "job_id": "imy34mnya116432",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2560,
+              400
+            ],
+            "final_size": [
+              512,
+              80
+            ],
+            "source_sha256": "38ce50abaa6266fc75f142db2986de75394e41c39be2862948befe242e88f229",
+            "sha256": "dfcb0f997aceb5f0484ae1f82cfcd0b24a0708d8b8046b581fc5f269a54d9bbf",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          }
+        ]
+      }
+    },
+    "kit.scroll_track": {
+      "path": "res://assets/ui/kit/ui_scroll_track.png",
+      "category": "scrollbar",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "scrollbar",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": {
+        "left": 0.0,
+        "top": 12.0,
+        "right": 0.0,
+        "bottom": 12.0
+      },
+      "usage": "继续游戏页右侧检索 ledger 的细滚动条轨道（U38），24x96 透明 RGBA，安静细玻璃轨。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/kit/ui_scroll_track.png",
+            "job_id": "imy34nfbweea565",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              512,
+              2048
+            ],
+            "final_size": [
+              24,
+              96
+            ],
+            "source_sha256": "b02638995700a2a39843bc4c8675726fab42cf4a527d90859dcf8d34ba193042",
+            "sha256": "d0b44174271abe7fcafb470087e3aab1e0fc3b705c9d2bcef859e9a621b635e9",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          }
+        ]
+      }
+    },
+    "kit.scroll_grabber": {
+      "states": {
+        "normal": "res://assets/ui/kit/ui_scroll_grabber_normal.png",
+        "hover": "res://assets/ui/kit/ui_scroll_grabber_hover.png",
+        "pressed": "res://assets/ui/kit/ui_scroll_grabber_pressed.png"
+      },
+      "category": "scrollbar",
+      "tags": [
+        "shared",
+        "out_of_battle",
+        "kit",
+        "scrollbar",
+        "reusable",
+        "ai_generated"
+      ],
+      "nine_slice": {
+        "left": 0.0,
+        "top": 16.0,
+        "right": 0.0,
+        "bottom": 16.0
+      },
+      "usage": "继续游戏页右侧检索 ledger 的滚动条滑块三态（U39-U41），24x64 透明 RGBA，细长冰玻璃滑钮。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "normal",
+            "path": "res://assets/ui/kit/ui_scroll_grabber_normal.png",
+            "job_id": "imy34oaa38a9db1",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              600,
+              1600
+            ],
+            "final_size": [
+              24,
+              64
+            ],
+            "source_sha256": "8073851377a9b0591cf58ca1f0b61e5f9e0babd18bbf359dfd4ab5d95ca873e7",
+            "sha256": "e87d1dda18eb4bbb56ea72ab6920da47b7e535d0172f1a3c9465739adbdafcd7",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          },
+          {
+            "state": "hover",
+            "path": "res://assets/ui/kit/ui_scroll_grabber_hover.png",
+            "job_id": "imy34p2z643592f",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              600,
+              1600
+            ],
+            "final_size": [
+              24,
+              64
+            ],
+            "source_sha256": "cf90f600b3fbcb71adc4b307c9987f56f1e4cf864db2e1bcd300ace87e596763",
+            "sha256": "d5f15a9f92174b2eff3008a5d8eebe781b58eec02db6f8561b82afe2031856df",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          },
+          {
+            "state": "pressed",
+            "path": "res://assets/ui/kit/ui_scroll_grabber_pressed.png",
+            "job_id": "imy34pwr1052344",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              600,
+              1600
+            ],
+            "final_size": [
+              24,
+              64
+            ],
+            "source_sha256": "7b0f8974046eaec1972ba603dd584b43b3e0201632acb7cfa5acf81e04837023",
+            "sha256": "b392837c36eed76a1af4c08cc96df6a3e0d5130ec398bf7b8a35ca74d57667b2",
+            "processing": "alpha_premultiplied_lanczos_resize"
+          }
+        ]
+      }
     }
   }
 }

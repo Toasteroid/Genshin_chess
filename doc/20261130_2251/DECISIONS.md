@@ -4059,3 +4059,32 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **根因/修复**：`_rebuild_chapter_body()` 先 `add_child(row)` 再设 `row.size`；`LevelDescription` 自动换行让 PanelContainer 以 0 宽入树时记下巨高最小尺寸，随后 Label 宽度恢复 516px 但普通 Control 父级不把 Row 缩回 268。修复为先设 `row.position`/`row.size` 再入树。详见 REGRESSIONS 十七。
 
 **验证**：修后初始与切回截图逐字节一致（sha256 相同）；`test_level_select_diagonal_scroll` 32（“切回”断言已带 900×268 卡高守卫）、`test_level_select_page` 13、`test_ui_asset_catalog` 17、`test_volume_fingerprints` 23 全绿；只改 GDScript/测试/文档，无数据改动，volume_fingerprints/digest/battle_flow_10 均不变。未跑全量门禁（套件/断言数仍 243/9,686）。
+
+---
+
+## 一四二、2026-12-25 继续游戏页三栏斜向档案簿落地 + 11 张 AI 整图 + 50 槽口径明确
+
+**用户要求与授权**：先拆功能、列素材、出草稿；随后三轮反馈：「严禁出现 · 和 | 分隔符，界面不要废话计数」「四边结霜、底边顶住屏幕最下方」「左侧的 03 / 50 可以保留，和原来一样。其他的已经没升满问题了，动工吧。」最后又说：「接下来您可以自己拿主意了。」因此本轮：手动审核通过 U04/U51–U54 后，余下 U30/U31/U38–U41 改自动审核并自行选候选；UI 布局与素材接入由本会话收口。
+
+**落地**：
+- `saves.tscn` / `saves_page.gd` 改为三栏：左书脊（标题「继续游戏」、已使用存档 `03 / 50`、返回主页）、中 50 槽 5×10 全量可见、右检索/排序/结果 ledger；复用 `geo.sheet` 1728×920 与全屏 `ScreenFrostFrame`（底边贴屏）；界面静态文案无「·」「|」，除 `03 / 50` 外无斜杠拼标题，无「每行/共/空格/关键词」废话计数。
+- 新增 `saves_slot_card.gd`；`saves_result_row.gd` 改为行内改名（改名 → 输入框 + 确定/取消），删除仍直删；`ui_style.gd` 新增 `kit_save_slot`、`kit.input`、`kit.scroll_track`、`kit.scroll_grabber` 四组样式入口；槽位读档失败补状态栏反馈。
+- 存档语义不变：只读 store/service，搜索/排序仍唯一走 `SaveSearch`，继续仍走 `resume_slot` → `BattleRequest`；不新增数据面/状态所有者。
+- 口径：**继续游戏页保留 50 槽**（`test_saves_page` 守 50 槽 5×10）；战斗内 `SaveSlotPicker` 仍为 10 槽，未在本轮范围内。删除确认、保存入口、槽位缩略图均未做。
+
+**素材与审核**（全部 `game_material` image 管线整图生成，仅入库时做 alpha 预乘 Lanczos 缩放，未手拼/拆件）：
+- U04 `kit.background.saves`：`imy347ajb492079` 选 #1（人工）。
+- U52 `kit.save_slot.normal`：`imy34fd3h87f1b7` 选 #1（人工）；第一版 `imy34ceqdfb7ff8` 因装饰过淡整组保留不入库。
+- U53/U54/U51 `kit.save_slot.hover/pressed/empty_disabled`：`imy34goh454099d` #0、`imy34itt5844e40` #0、`imy34jwf6f59403` #0（人工）。
+- U30/U31 `kit.input.normal/focus`：`imy34l9uv1f31be` #0、`imy34mnya116432` #0（用户授权后自动审核）。
+- U38 `kit.scroll_track`：`imy34nfbweea565` #0；U39–U41 `kit.scroll_grabber.normal/hover/pressed`：`imy34oaa38a9db1` #0、`imy34p2z643592f` #0、`imy34pwr1052344` #0（自动审核）。
+- 清单从 97 key / 119 文件变为 **102 key / 130 文件**；11 张新图均登记 `pipeline/job_id/index/approved/source_sha256/sha256` 与来源/最终尺寸，并由 `test_ui_asset_catalog.gd` 逐张校验。未通过候选与原 job 目录保留未删。
+
+**验证**：
+- `test_saves_page` 11→22（50 槽 5×10、书页边界、共享结霜为最上层且底边贴屏、左侧 `02 / 50` 夹具计数、静态文案禁令、U04/U51–U54/U30–U41 实际接线、结果标题只报数量、真实鼠标点击槽位 3 后真的切到 `level_select.tscn`）；真实点击改名/确认/删除/排序写入 `test_saves_manage` 27→33；`test_ui_asset_catalog` 17→22。
+- 实拍 `saves.tscn` 1920×1080 真实渲染存 `doc/继续游戏UI改造_实装预览.png`（哈希 `9601f044…`）；该页无手拼零件，无脚本驱动布局错误。
+- 新共享素材与 catalog 修改后重签四卷：shared `99625d64…6801`、vol1 `2fb6aab…c0d5`、vol2 `66e32d7…6077`、vol3 `aecacc9…b544`；`volume_digest compare` 42/42 不变。
+- **最终门禁** `check_volumes.ps1 -Scope shared` **PASS（255s）**：章节审计 0 违规、指纹 4/4、digest 42/42、战斗核心对拍 71/71、存档 20/20、大地图 parity 11/11；全量 **243 套件 / 9,708 断言 / 0 失败 / WALL 114.9s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；doc integrity 32/32；脚本 274 gd（ui 108）、测试 243、data JSON 152；实拍/探针临时件已清理。README/BUILD/AGENTS/交接/盘点/目标清单/SAVE_SYSTEM 已同步。
+- 完整记录：`doc/继续游戏UI改造_功能拆解与素材清单.md`；旧路线按钮交接中「存档页未替换 / 97 key」等已更新为历史截点说明。
+
+**剩余**：选人、图鉴、设置三页；路线按钮 active/focus；战斗内保存选择器 10 槽与 continue 页 50 槽不统一；本页删除确认弹层与 1024×768 实拍未做。

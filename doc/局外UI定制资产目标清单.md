@@ -11,7 +11,7 @@
 
 ## 0. 结论速览
 
-> **2026-12-25 进度提醒**：欢迎页、主页已定制；选关页已多轮落地（§5.10–§5.14）；选人/图鉴/存档/设置四页仍未替换。路线按钮已纠正为 AI 整图生成（§5.14）；本节 §5.1–§5.9 的 54 张目标仍主要作为后续选人/图鉴/存档/设置与共享件的基线，其中选关部分已被 §5.10 之后的迭代覆盖。完整交接见 `doc/选关路线按钮与UI素材集中管理_交接.md`。
+> **2026-12-25 进度提醒**：欢迎页、主页已定制；选关页已多轮落地（§5.10–§5.14）；**继续游戏（存档）页已于 2026-12-25 完成三栏斜向档案簿改版（§5.15）**；选人/图鉴/设置三页仍未替换。路线按钮已纠正为 AI 整图生成（§5.14），AI 素材清单现为 **102 key / 130 文件**。本节 §5.1–§5.9 的 54 张目标仍主要作为剩余三页与共享件的基线，其中选关和存档部分已被后续迭代覆盖。存档页交接见 `doc/继续游戏UI改造_功能拆解与素材清单.md`，路线按钮与集中素材交接见 `doc/选关路线按钮与UI素材集中管理_交接.md`。
 
 1. **未完成的 5 个局外页面全部是“前期简易绘制”**，没有页面自己的界面外壳贴图：
    - 选关、选人、图鉴：`GradientTexture2D` 深蓝渐变底 + 全 `StyleBoxFlat`（卡片/面板/胶囊/按钮）+ 极少默认控件；
@@ -374,6 +374,15 @@
 - **集中素材**：新增 `data/ui/ui_asset_catalog.json`（97 key/119 文件）、`ui_asset_catalog.gd`、`test_ui_asset_catalog.gd`；`ui_style.gd` 统一按 key 取图；home/welcome/选关/共享结霜改为 key 取图；战斗 HUD 只登记。清单对路线按钮记录 `job_id/index/approved/sha256`，测试逐字节校验。
 - **仍待做**：active/focus AI 状态；全量门禁/计数同步；选人、图鉴、存档、设置四页的 UI 替换；反方向按钮的 hover/active。详见交接文档 §4–§7。
 - **未做/范围**：未改选人/图鉴/存档/设置页面视觉，未改战斗 HUD 引用，未改背景文件。
+
+### 5.15 存档页（继续游戏）三栏斜向档案簿落地（2026-12-25）
+
+- **范围**：`saves.tscn` / `saves_page.gd` / `saves_result_row.gd`，新增 `saves_slot_card.gd`；主页「继续游戏」与暂停菜单「读取存档」共用；不改 `SaveService` / `SaveStore` / `SaveSearch`，不改删除直删语义与 50 槽 continue 页口径。
+- **版式**：1728×920 `geo.sheet` 居中；左书脊（标题「继续游戏」+ 已使用存档 `03 / 50` + 返回主页）；中间 50 槽 5×10 全部可见；右侧检索/排序/ledger/行内改名；全屏 `ScreenFrostFrame` 底边贴屏；文案不用「·」「|」，除 03 / 50 外无斜杠拼标题和废话计数。
+- **新素材**：U04 `kit.background.saves`、U51–U54 `kit.save_slot`（`normal/hover/pressed/empty_disabled`）、U30/U31 `kit.input`、U38 `kit.scroll_track`、U39–U41 `kit.scroll_grabber`，共 **5 key / 11 文件**，全部走 `game_material` 整图管线；U04–U51 人工审核，U30/U31/U38–U41 经用户「接下来您可以自己拿主意了」授权改自动审核。
+- **素材计数**：集中清单 97 key/119 文件 → **102 key/130 文件**；`test_ui_asset_catalog` 17→22 项，新增逐张 provenance 与 sha256 守卫；`test_saves_page` 11→22、`test_saves_manage` 27→33；全量 **243 套件 / 9,708 断言**。
+- **验证**：实拍 1920×1080 真实渲染；`test_saves_page` 22、`test_saves_manage` 33、`test_ui_asset_catalog` 22、`test_home_continue` 8、`test_pause_menu_save` 17、`test_save_ui_restore` 24 均通过；四卷指纹重签，digest 42/42 不变；L2 共享门禁与全量结果见 `doc/继续游戏UI改造_功能拆解与素材清单.md`。
+- **仍待做**：选人、图鉴、设置三页；战斗内保存选择器仍为 10 槽；本页删除确认弹层与 1024×768 实拍未做；路线按钮 active/focus AI 状态仍未做。
 
 ## 6. 可选增强包（23 张；不计入 54）
 

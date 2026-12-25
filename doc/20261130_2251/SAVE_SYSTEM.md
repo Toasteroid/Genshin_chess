@@ -68,7 +68,7 @@ user://saves_headless/slot_*.json           headless（测试进程）专用，�
 | 入口 | 行为 |
 |---|---|
 | 主页「继续游戏」 | **打开存档页**（`saves.tscn`），由玩家自己挑档。2026-12-06 已撤销「直接读最近一档」的越权行为（DECISIONS 七十五）：`latest_slot()` / `resume_latest()` 已删除 |
-| 存档页（主页/ESC「读取存档」） | 列出真实槽位（关卡中文名 + 章节 + 时间），点一个继续 |
+| 存档页（主页/ESC「读取存档」） | 继续游戏页 50 个真实槽位按 5×10 全量列出（槽号、关卡/存档名、章节、时间）；另有检索、排序、行内改名、删除。点已用槽继续 |
 | 关卡内「重试本章」 | 用当前章节快照从本章开头重来（与存档系统共用同一套回填） |
 
 读档时 `SaveService.boot(slot)` 会把当前槽位切到那一格，避免「从 3 号档继续却覆盖 1 号档」。
@@ -93,13 +93,13 @@ BattleScene._ready
 
 | 套件 | 覆盖 |
 |---|---|
-| `test_save_service.gd`（19） | 写档 / 自动存档 / 节流 / 重开读回 / 通关解锁 / 胜利清快照 / 坏档不崩 |
+| `test_save_service.gd`（22） | 写档 / 自动存档 / 节流 / 重开读回 / 通关解锁 / 胜利清快照 / 坏档不崩 |
 | `test_save_continue.gd`（4） | 快照 → BattleRequest → 新场景恢复血量/站位/章节 |
 | `test_save_mid_battle.gd`（20） | ROUND 3 存档逐项对拍；**第二波在场**（16 单位/6 尸体）再对拍 |
 | `test_save_edge_states.gd`（17） | 倒地倒计时 / 对话中 / 敌方回合 / 已 spawn 章节不翻倍 |
-| `test_saves_page.gd`（11） | 存档页列出真实槽位、有快照去战场、无快照去选关 |
-| `test_pause_menu_save.gd`（13） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
-| `test_home_continue.gd`（10） | 「继续游戏」→ 存档页（不再直接读最近一档）；无档也进存档页 |
+| `test_saves_page.gd`（22） | 50 槽 5×10、页面结构/文案/素材接线、有快照去战场、无快照去选关 |
+| `test_pause_menu_save.gd`（17） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
+| `test_home_continue.gd`（8） | 「继续游戏」→ 存档页（不再直接读最近一档）；无档也进存档页 |
 
 真机验证（两次独立进程）：ROUND 3 / 第二波 / 倒地 / 敌方回合 / 对话中存档 → 关游戏 → 继续 →
 章节、回合、行动者、单位 HP·AP·站位、波次、尸体、倒地倒计时逐项一致。
@@ -111,21 +111,24 @@ BattleScene._ready
 - **倒地倒计时**：读档后继续按回合递减（不会重置），所以读档后游戏又跑了几秒时，剩余回合数会少于存档时。
 
 
-## 8. 存档管理：搜索 / 改名 / 删除（2026-12-06 新增）
+## 8. 存档管理：搜索 / 改名 / 删除（2026-12-06 新增；2026-12-25 UI 改版）
 
-主页「继续游戏」就是存档页（`scenes/ui/saves.tscn`），现在自带管理能力：
+主页「继续游戏」就是存档页（`scenes/ui/saves.tscn`），页面只读 `/root/Save` 的 store / service，自带管理能力：
 
 | 能力 | 入口（页面方法） | 实现 |
 |---|---|---|
-| 搜索 | `search_rows(query, sort_by)` / 搜索框 `%SearchEdit` | **唯一口径** `SaveSearch.apply(rows, query, sort_by)` |
-| 排序 | 下拉 `%SortOption`（按保存时间 / 按存档名） | `time` = 新→旧；`name` = A→Z（空名回落关卡 id） |
-| 改名 | 每行的「改名」按钮 `rename_slot(slot, name)` | `SaveStore.rename_slot()`（只改 name，**不动 updated_at**） |
-| 删除 | 每行的「删除」按钮 `delete_slot(slot)` | `SaveStore.delete_slot()`；删到当前槽位时内存按空档重置 |
+| 搜索 | `search_rows(query, sort_by)` / 搜索框 | **唯一口径** `SaveSearch.apply(rows, query, sort_by)` |
+| 排序 | 两枚「按保存时间 / 按存档名」按钮（旧 `%SortOption` 下拉已退役） | `time` = 新→旧；`name` = A→Z（空名回落关卡 id）；选中态用 `geo.button.primary` |
+| 改名 | 结果行「改名」→ 行内输入 + 确定/取消；`rename_slot(slot, name)` | `SaveStore.rename_slot()`（只改 name，**不动 updated_at**）；确认后才落盘 |
+| 删除 | 每行「删除」按钮 `delete_slot(slot)` | `SaveStore.delete_slot()`；删到当前槽位时内存按空档重置；没有二次确认弹层 |
 
 - 搜索命中字段：自定义存档名 / 保存时间（如 `2026-12-05`）/ 关卡 id / 章节，不区分大小写、包含匹配。
-- 搜索结果每行：继续（点进去读档）/ 新名字输入框 / 改名 / 删除；状态栏 `%Status` 给出成功与失败文案。
-- 失败**双通道**（AGENTS §11）：返回值 + 状态栏 + `push_warning`；空名字、不存在的槽位、坏档都走这条路。
+- 版面：左书脊（继续游戏 + 已使用存档 03 / 50）+ 中间 50 槽 5×10 全量可见 + 右侧检索 ledger；四边结霜复用 `ScreenFrostFrame`。
+- 结果行默认显示 名字、章节与时间、继续/改名/删除；改名中切换为输入框 + 确定/取消。状态栏 `status_text()` 给出成功与失败文案。
+- 失败**双通道**（AGENTS §11）：返回值 + 状态栏 + `push_warning`；空名字、不存在的槽位、坏档都走这条路。槽位读档失败也补写状态栏。
 - 页面注入 `store`（测试）时直接用 `SaveSearch`，不依赖 `/root/Save`，与真实链路同一套口径。
+- 口径：**继续游戏页 50 槽**；战斗内保存选择器 `SaveSlotPicker` 仍为 10 槽（未在本次改版范围内）。
+- 2026-12-25 改版的实装预览见 `doc/继续游戏UI改造_实装预览.png`，尺寸/交互/素材 job 与验证记录见 `doc/继续游戏UI改造_功能拆解与素材清单.md`。
 
 ## 9. 20 局随机进度对拍实验（2026-12-06 用户验收项）
 
@@ -161,11 +164,11 @@ BattleScene._ready
 |---|---|
 | `test_save_random_parity.gd` | **20 局随机进度存档/读档逐项对拍（20/20 一致）** |
 | `test_saves_manage.gd` | 搜索（名字/时间/章节）、两种排序、改名落盘且不改保存时间、删除、失败文案 |
-| `test_save_service.gd`（19） | 写档 / 自动存档 / 节流 / 重开读回 / 通关解锁 / 胜利清快照 / 坏档不崩 |
+| `test_save_service.gd`（22） | 写档 / 自动存档 / 节流 / 重开读回 / 通关解锁 / 胜利清快照 / 坏档不崩 |
 | `test_save_continue.gd`（4） | 快照 → BattleRequest → 新场景恢复血量/站位/章节 |
 | `test_save_mid_battle.gd`（20） | ROUND 3 存档逐项对拍；第二波在场（16 单位/6 尸体）再对拍 |
 | `test_save_edge_states.gd`（17） | 倒地倒计时 / 对话中 / 敌方回合 / 已 spawn 章节不翻倍 |
-| `test_saves_page.gd`（11） | 存档页列出真实槽位、有快照去战场、无快照去选关 |
-| `test_pause_menu_save.gd`（13） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
-| `test_home_continue.gd`（10） | 「继续游戏」→ 存档页（不再直接读最近一档）；无档也进存档页 |
+| `test_saves_page.gd`（22） | 继续游戏页 50 槽 5×10、结构/文案/素材接线、有快照去战场、无快照去选关 |
+| `test_pause_menu_save.gd`（17） | ESC 开关菜单、菜单项、槽位保存、后续自动存档仍写同槽 |
+| `test_home_continue.gd`（8） | 「继续游戏」→ 存档页（不再直接读最近一档）；无档也进存档页 |
 | `test_save_ui_restore.gd`（24） | 读档后头像/行动轴/技能栏/信息栏立即补齐、解除遗留暂停 |
