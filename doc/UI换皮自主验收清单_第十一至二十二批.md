@@ -66,7 +66,7 @@
 2. 进入战斗：顶部回合横幅（普通回合蓝翼、大回合金翼、胜利金 / 失败红，停留后淡出；胜利/失败常驻）；左侧行动轴（浅玻璃切角卡、当前金框、已行动压暗、UID 深墨角标）。
 3. 选中我方单位：蓝/黄移动范围（外辉光 + 主色 + 霜白内芯 + 凸角霜花 + 稀疏星屑）；选武器：绿虚线射程；悬停/选中敌人：瞄准线（通段冰蓝 / 阻挡段绯红）+ 起点霜星 + 终点冰晶准星 + 探身冰晶箭头 + 目标红框 + 命中率深蓝墨切角牌；掩体按钮：橙色虚线掩体叠层；选中的四角霜枝括号。
 4. 结算/暂停/存档：击败关卡（或按测试路径）看居中结算卡与双按钮；按 ESC 看暂停菜单项与禁用项；暂停里点「保存」看存档槽位选择（槽位/取消/输入框/标题不重叠）；点击槽位与取消仍按原信号工作。
-5. 重复命令（任意时刻可跑，最近一次全量结果：**251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s**）：
+5. 重复命令（任意时刻可跑，最近一次全量结果：**251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s**）：
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
    - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 24（含槽位页四行不重叠 + 长名裁切省略断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
@@ -90,7 +90,7 @@
 ## 8. 边缘问题修复轮补充验收（2026-12-27，不在第 11–22 批内）
 
 - **头像自动裁切（DECISIONS 一七九）**：重裁 19 张 avatar_pic + 24 张 avatar_circle（头部检测算法；旧头像备份 `_vendor/avatar_before_head_crop/`）；对比图 `doc/头像自动裁切_修正前后对比.png`，实拍 `doc/头像自动裁切_行动轴与HUD实拍_3v3_1920x1080.png`；新增 `test_avatar_head_crop` 13 项。
-- **敌人技能统一默认图标（DECISIONS 一八〇）**：`kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ 清单 **138 key / 168 文件**；图鉴敌人页实拍 `doc/敌人技能默认图标_图鉴敌人页_1920x1080.png`；新增 `test_enemy_default_skill_icon` 6 项。
+- **敌人技能统一默认图标（DECISIONS 一八〇）**：`kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ 清单 **173 key / 203 文件**；图鉴敌人页实拍 `doc/敌人技能默认图标_图鉴敌人页_1920x1080.png`；新增 `test_enemy_default_skill_icon` 6 项。
 - **问题 (3) 开放性方案**：`doc/UI色块过渡与场景融合_行业调研与解决方案.md` §7（路线 A/B/C + 5 个待决问题），下一轮实施。
 
 ### 8.1 头像裁切回修（用户附图：ghost/mutant 圆头像仍偏，2026-12-27）
@@ -98,14 +98,14 @@
 - ghost：YOLO 多候选改按头部中心 y 最靠上（选中头盔而非毛领）；mutant：检测器全部失败/误检 → 人工复核覆盖 [825,370,260,340]（method manual_override_reviewed + reviewed/note 入库）。
 - 重跑 19 pic + 24 circle（仅 ghost/mutant 4 张变化）；全量输出 YOLO 复检除 mutant 人工覆盖外头部均居中；test_avatar_head_crop 13 项。
 - 新实拍：doc/头像裁切回修_图鉴敌人_fatui_ghost_1920x1080.png、doc/头像裁切回修_图鉴敌人_fatui_mutant_1920x1080.png；对比 sheet doc/头像自动裁切_修正前后对比.png 已更新。
-- 门禁：251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s。详见 DECISIONS 一八一。
+- 门禁：251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s。详见 DECISIONS 一八一。
 
 ### 8.2 局内玻璃试点（花边包线 + Apple 式凸起模糊；技能条 + 任务面板，2026-12-27）
 
 - 用户两轮提问确认：长方形框 + 缠绕花边/少量冰晶、内部全透明；固定尺寸整图；技能条 4:1 大画布细长条裁透明边缩 1904×92；任务面板 252×140 且运行时固定高度 140；候选 A+A 经用户选定。
 - 已接入：技能条/任务面板保留花边 StyleBox + `BattleGlass` 玻璃背景（BackBufferCopy + 13-tap 真背景模糊 + SDF 折射/内沿高光）；旧白底素材备份 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`；遮罩/meta 在 `game/data/ui/glass_masks/`。
 - 实拍：`doc/局内玻璃材质_调研/实装_特训_技能条与任务面板_1920x1080.png`、`实装_3v3_技能条_1920x1080.png`、`实装_特训_超宽2560x1080.png`；调研/方案 `doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md`。
-- 测试：`test_battle_glass` 12、`test_ui_asset_catalog` 38、`test_objective_prompt` 11、`test_story_view` 23、`test_ui_hud_layout` 26、`test_ui_aspect` 104、`test_battle_ui_decoupling` 135、`test_ui_battle_scene_flow` 117；全量 251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s。
+- 测试：`test_battle_glass` 12、`test_ui_asset_catalog` 38、`test_objective_prompt` 11、`test_story_view` 23、`test_ui_hud_layout` 26、`test_ui_aspect` 104、`test_battle_ui_decoupling` 135、`test_ui_battle_scene_flow` 117；全量 251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s。
 - 待办：其余局内白底件迁移、GL 性能实测、超宽 2560 专用技能条整图、4 档宽高比逐档实拍。详见 DECISIONS 一八四。
 
 ### 8.3 深色玻璃接入（沃雅妮莎线已接入；薇斯纳/奥黛塔线储备，2026-12-27）
@@ -114,7 +114,7 @@
 - 接入：技能条固定 1024×160 不拉伸（图标行 946×50 居中、预留约 5 个额外技能位、悔棋 50×50、掩体边界移右下角）；任务面板 252×140 固定高度、文字/按钮距花边内沿 ≥10px 安全区、长文本自动缩字号；两件均深色花边 + 深色玻璃 + 星白文字；素材四周透明留边 8px、最外 1px alpha=0。
 - 储备：`assets/ui/button/lines/{vesna,odette}/` + `data/ui/glass_masks/lines/`，catalog 新增 4 key（138 key/168 文件）；`BattleStyle` 已有三线映射与 `BattleScene` 按 campaign 节点 line 切换（现三关均 vodyanitsa）。
 - 旧浅色试点备份 `_rollback/battle_ui_before_dark_glass_2026-12-27/`；实拍本地留档 `_vendor/glass_evidence/实装_深色_*`（1920×1080 特训/3v3、超宽 2560×1080、4:3 1024×768、长文本+完成按钮）。
-- 测试：`test_battle_glass` 16、`test_ui_asset_catalog` 39、`test_battle_ui_decoupling` 135、`test_story_view` 23、`test_objective_prompt` 11、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_undo` 35；全量 251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s。
+- 测试：`test_battle_glass` 16、`test_ui_asset_catalog` 39、`test_battle_ui_decoupling` 135、`test_story_view` 23、`test_objective_prompt` 11、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_undo` 35；全量 251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s。
 - 待办：其余局内浅色件逐批迁移并同步做三线素材；GL 性能实测；薇斯纳/奥黛塔线真实关卡接入与实拍；长文本缩到 11px 的可读性验收。详见 DECISIONS 一八六。
 
 ### 8.3.1 第二轮修正（浅烟玻璃 + 边缘补洞，2026-12-27）
@@ -123,3 +123,12 @@
 - 填充算法：`ui_glass_mask.py` 轮廓 `binary_fill_holes` 补洞（封闭镂空小孔并入填充，R/SDF 基于补洞轮廓）；6 张素材重导，补洞 59–99 处（395–4349px）；自测 10 项；文档 §11 + 参考 SciPy/OpenCV/火山引擎/Apple Liquid Glass。
 - 浅烟玻璃：三线 tint 提亮、`tint_strength 0.32 / glass_floor 0.18(+卡面 0.03) / dimming 0.02`，有效着色约 44%（旧 78%，约 64% 背景可见）；技能槽/完成按钮三态同步提亮降 alpha；星白文字加深墨描影。
 - 守卫/验证：`test_battle_glass` 16 项更新并全绿（meta 补洞字段 / 三线浅色透明阈值 / 文字描影）；相关 8 套件 258 项 0 失败；全量按用户指示暂缓重跑（上轮 251/10,059/0/55.9s）；`volume_fingerprints.json` 已重签；实拍 `_vendor/glass_evidence/实装_浅烟玻璃_*`（本地留档）。
+
+### 8.4 局内战斗 UI 深色三线迁移全量整合（2026-12-27 目标轮 3）
+
+- 17 类素材（第一批 7 面板/卡片 + 第二批 10 台词/标题/头像框/开关/翼饰）×3 线 =51 张全部迁入正式路径；catalog 173 key/203 文件（16 覆盖项含 previous_sha、`panel.wave_bar` 新 key、34 变体 key `reserved_for_line`）。
+- `BattleStyle.line_asset_key` 接入全部 17 类访问器；`wave_bar.gd` 使用生成底板（`_ready` 预热修复白块）；HUD/角色技能面板/INFO/行动轴/回合胜负横幅/波次/剧本文本/标题/SKIP/存档槽位/暂停/结算全量深色 token；文字星白 + 深墨描影。
+- 不迁移（底层公用）：`board.*` 战术高亮 5 件与黄蓝红绿边界/探身线、HP 条/BOSS 条及 shader、意图/状态/技能/准星/护甲/悔棋图标、内容美术、旧 chat_frame。
+- 测试：`test_ui_asset_catalog` 40、`test_battle_glass` 17、`test_battle_ui_decoupling` 135、`test_hud_layout` 22 等；全量 **251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s**；volume_fingerprints 重签。
+- 实拍本地留档 `_vendor/glass_evidence/实装_三线迁移_*`：特训 1920×1080 / 超宽 2560×1080 / 4:3 1024×768、3v3 面板、暂停、结算、存档槽位、开场标题卡、对话与任务、总览；波次条白块经预热修复并复拍确认。
+- 未验证：GL 性能未测；薇斯纳/奥黛塔无真实关卡（按线取图由 17 项检查覆盖）；5:4 未单独截图（自动化 `test_ui_aspect` 104 项通过）。

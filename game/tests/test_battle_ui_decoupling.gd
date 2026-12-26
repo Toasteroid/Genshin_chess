@@ -117,7 +117,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 44 个清单 key（实际 %d）" % keys.size(), keys.size() == 44)
+	_check("BattleStyle 登记 45 个清单 key（实际 %d）" % keys.size(), keys.size() == 45)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \

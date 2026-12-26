@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（目标轮 3：局内战斗 UI 深色三线迁移全量整合）
+
+- 两批 51 张三线素材迁入正式 assets 路径；catalog 173 key/203 文件（17 基础 key 深色 provenance + `panel.wave_bar` 新 key + 34 变体 key）；旧浅色 16 张备份 `_rollback/`。
+- `BattleStyle.line_asset_key` 接入全部 17 类访问器（按线取图）；`wave_bar.gd` 使用生成底板并预热贴图修复白块；HUD/角色面板/INFO/行动轴/横幅/波次/剧情/存档/暂停/结算全量深色 token 与文字描影；金标更新。
+- `test_ui_asset_catalog` 40 项、`test_battle_glass` 17 项、`test_battle_ui_decoupling` 135 项；全量 **251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s**；实拍 `_vendor/glass_evidence/实装_三线迁移_*`（含 1920/2560/1024 与面板/暂停/结算/存档/标题/对话）。详见 DECISIONS 一九〇 / 清单 §8。
+
 ## 2026-12-27（目标轮 2：第二批 10 类三线素材：台词框/标题卡/4 头像框/3 开关/翼饰）
 
 - 第二批 10 类 ×3 线 =30 张成品（每件 2 候选=60 张，Agent 自选）导出至暂存 `game/data/ui/migration_batch2/{vodyanitsa,vesna,odette}/` + `_meta/`；旧浅色 10 张备份 `_rollback/battle_ui_before_dark_migration_batch2_2026-12-27/`；尺寸沿用旧契约 + 四周透明留边 8px + 最外 1px alpha=0。

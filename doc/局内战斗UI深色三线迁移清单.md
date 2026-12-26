@@ -31,28 +31,28 @@
 
 | # | 组件 | key | 目标尺寸 / 九宫格 | 迁移方式 | 状态 |
 |---|---|---|---|---|---|
-| 1 | 左上三量表底板（HP/WILL/弹匣后） | `panel.vitals_plate` | 1024×320 整图缩放（显示约 312×74） | 生成三线浅烟玻璃细花边整图 | ⏳ 待生成 |
-| 2 | 右上波次条（新增底板素材） | `panel.wave_bar`（新） | 512×128 整图（显示 252×60；替换自绘切角底） | 生成三线深色浅烟玻璃切角/细花边条；文字 token 深色化 | ⏳ 待生成 |
-| 3 | 左下角色技能面板 | `button.panel_character_skill` | 512×512，九宫格边距 70 | 生成三线深色浅烟玻璃面板（四角细花边，中段干净可拉伸） | ⏳ 待生成 |
-| 4 | 右侧 INFO：战斗信息卡 | `button.panel_info_battle` | 512×128 整图 | 生成三线深色浅烟玻璃卡片 | ⏳ 待生成 |
-| 5 | 右侧 INFO：单位卡 | `button.panel_info_unit` | 256×256，九宫格边距 35 | 生成三线深色浅烟玻璃卡片 | ⏳ 待生成 |
-| 6 | 右侧 INFO：开火预判卡 | `button.panel_info_preview` | 512×256 整图 | 生成三线深色浅烟玻璃卡片 | ⏳ 待生成 |
-| 7 | 结算页底板 | `panel.battle_result` | 1024×576，显示 560×315 | 生成三线深色浅烟玻璃细花边底板 | ⏳ 待生成 |
+| 1 | 左上三量表底板（HP/WILL/弹匣后） | `panel.vitals_plate` | 1024×320 整图缩放（显示约 312×74） | 生成三线浅烟玻璃细花边整图 | ✅ 已接入（三线） |
+| 2 | 右上波次条（新增底板素材） | `panel.wave_bar`（新） | 512×128 整图（显示 252×60；替换自绘切角底） | 生成三线深色浅烟玻璃切角/细花边条；文字 token 深色化 | ✅ 已接入（三线） |
+| 3 | 左下角色技能面板 | `button.panel_character_skill` | 512×512，九宫格边距 70 | 生成三线深色浅烟玻璃面板（四角细花边，中段干净可拉伸） | ✅ 已接入（三线） |
+| 4 | 右侧 INFO：战斗信息卡 | `button.panel_info_battle` | 512×128 整图 | 生成三线深色浅烟玻璃卡片 | ✅ 已接入（三线） |
+| 5 | 右侧 INFO：单位卡 | `button.panel_info_unit` | 256×256，九宫格边距 35 | 生成三线深色浅烟玻璃卡片 | ✅ 已接入（三线） |
+| 6 | 右侧 INFO：开火预判卡 | `button.panel_info_preview` | 512×256 整图 | 生成三线深色浅烟玻璃卡片 | ✅ 已接入（三线） |
+| 7 | 结算页底板 | `panel.battle_result` | 1024×576，显示 560×315 | 生成三线深色浅烟玻璃细花边底板 | ✅ 已接入（三线） |
 
 ### 2.2 剧情/头像框/横幅/按钮（后续批）
 
 | # | 组件 | key | 目标尺寸 / 九宫格 | 迁移方式 | 状态 |
 |---|---|---|---|---|---|
-| 8 | Galgame 台词框 | `dialogue.chat_frame` | 640×400，九宫格 68 | 生成三线深色浅烟玻璃台词框，四边中段干净、保留 68 安全边 | ✅ 已生成/选定（staging） |
-| 9 | 剧情头像框 | `button.avatar_frame_inscene` | 227×227 | 生成三线深色细花边圆形/椭圆头像框（中央透明） | ✅ 已生成/选定（staging） |
-| 10 | 角色头像框·盾 | `button.avatar_frame_shield` | 256×256 | 生成三线深色细框（顶部圆拱/盾形轮廓，中央透明） | ✅ 已生成/选定（staging） |
-| 11 | 角色头像框·突击 | `button.avatar_frame_strike` | 256×256 | 生成三线深色细框（顶部菱形/尖冠轮廓，中央透明） | ✅ 已生成/选定（staging） |
-| 12 | 角色头像框·支援 | `button.avatar_frame_support` | 256×256 | 生成三线深色细框（顶部圆弧/环冠轮廓，中央透明） | ✅ 已生成/选定（staging） |
-| 13 | 开场标题卡 | `panel.story_title_card` | 1024×256，显示 960×240 | 生成三线深色标题卡：**保留深绯红语义** + 线色花边/冰晶，文字暖白 | ✅ 已生成/选定（staging） |
-| 14 | HUD 技能面板开关 | `button.hud_skill_toggle` | 256×256（显示约 68×76） | 生成三线深色细花边按钮（2:1 内构图，容文本） | ✅ 已生成/选定（staging） |
-| 15 | HUD INFO 开关 | `button.hud_info_toggle` | 256×256（显示约 36×56） | 生成三线深色细花边按钮 | ✅ 已生成/选定（staging） |
-| 16 | HUD 掩体边界开关 | `button.hud_cover_toggle` | 512×128（显示 156×36） | 生成三线深色细花边横向按钮 | ✅ 已生成/选定（staging） |
-| 17 | 回合/胜负横幅翼饰 | `banner.turn_wing` | 512×128 透明翼饰（左右镜像用） | 生成三线深色纤细翼饰（透明底、无底板） | ✅ 已生成/选定（staging） |
+| 8 | Galgame 台词框 | `dialogue.chat_frame` | 640×400，九宫格 68 | 生成三线深色浅烟玻璃台词框，四边中段干净、保留 68 安全边 | ✅ 已接入（三线） |
+| 9 | 剧情头像框 | `button.avatar_frame_inscene` | 227×227 | 生成三线深色细花边圆形/椭圆头像框（中央透明） | ✅ 已接入（三线） |
+| 10 | 角色头像框·盾 | `button.avatar_frame_shield` | 256×256 | 生成三线深色细框（顶部圆拱/盾形轮廓，中央透明） | ✅ 已接入（三线） |
+| 11 | 角色头像框·突击 | `button.avatar_frame_strike` | 256×256 | 生成三线深色细框（顶部菱形/尖冠轮廓，中央透明） | ✅ 已接入（三线） |
+| 12 | 角色头像框·支援 | `button.avatar_frame_support` | 256×256 | 生成三线深色细框（顶部圆弧/环冠轮廓，中央透明） | ✅ 已接入（三线） |
+| 13 | 开场标题卡 | `panel.story_title_card` | 1024×256，显示 960×240 | 生成三线深色标题卡：**保留深绯红语义** + 线色花边/冰晶，文字暖白 | ✅ 已接入（三线） |
+| 14 | HUD 技能面板开关 | `button.hud_skill_toggle` | 256×256（显示约 68×76） | 生成三线深色细花边按钮（2:1 内构图，容文本） | ✅ 已接入（三线） |
+| 15 | HUD INFO 开关 | `button.hud_info_toggle` | 256×256（显示约 36×56） | 生成三线深色细花边按钮 | ✅ 已接入（三线） |
+| 16 | HUD 掩体边界开关 | `button.hud_cover_toggle` | 512×128（显示 156×36） | 生成三线深色细花边横向按钮 | ✅ 已接入（三线） |
+| 17 | 回合/胜负横幅翼饰 | `banner.turn_wing` | 512×128 透明翼饰（左右镜像用） | 生成三线深色纤细翼饰（透明底、无底板） | ✅ 已接入（三线） |
 
 ## 3. 样式 token 迁移（不新增美术素材，随第二批/整合批次改代码）
 
@@ -131,3 +131,13 @@
 - **候选/选定留档（本地，不入库）**：`_vendor/glass_evidence/migration_batch2/`（60 张候选）、`迁移第二批候选_<line>.png`、`迁移第二批v3台词框候选.png`、`迁移第二批选定三线素材.png`。
 - **工具/密钥**：用户更新根目录 `API-KEY.txt` 并给出 AGENT PLAN（优先，限额回落默认）；已把 `game_material` 配置切到 AGENT PLAN 的 Ark Base URL 并用 `testArk` 验证通过（不打印明文），第二版台词框 v3 重新生成即通过 AGENT PLAN 完成。
 - **待办**：整合批次（catalog/provenance/按线取图/深色 token/九宫格与实拍/测试/门禁）。
+
+## 8. 整合记录（2026-12-27 目标轮 3：全部接入、测试与实拍）
+
+- **素材迁入正式路径**：批次一/二共 51 张成品从 staging 迁入：沃雅妮莎线覆盖 16 个基础路径 + 新增 `button/wave_bar.png`，薇斯纳/奥黛塔线放 `assets/ui/button/lines/<line>/`（各 16 张）与 `assets/ui/banner/lines/<line>/turn_wing.png`；导出 meta 移入 `data/ui/panel_export_meta/{migration_batch1,migration_batch2}/<line>/<key>.json`，staging 目录清理。旧浅色 16 张分别备份在 `_rollback/battle_ui_before_dark_migration_batch{1,2}_2026-12-27/`。
+- **catalog**：17 基础 key 更新为深色三线 provenance（`selection: user_delegated_self_judge`、job/候选 index/crop/padding 8/尺寸/source+final sha、16 个覆盖项含 `previous_sha256`、`processing: ...(no_mask)`、refs=0）；新增 `panel.wave_bar` 基础 key 与 34 个 `<key>.vesna/.odette` 变体 key（`reserved_for_line: true`、`glass_line`）→ 清单 **138→173 key / 168→203 文件**。新增测试块覆盖 17 类×3 线（尺寸/九宫格/8px 留边/自主审核 provenance/sha/变体 reserved 与默认 previous_sha；wave_bar 为新 key 无 previous）。
+- **按线取图**：`BattleStyle.line_asset_key(base, line)` 统一规则（默认线=基础 key；vesna/odette=`<base>.<line>`），接入所有 17 类访问器：`avatar_frame_path`、`chat_frame_texture/slice`、`story_avatar_frame_texture`、`character_panel_texture`、`info_card_texture`、`hud_button_texture`、`turn_banner_wing`、`story_title_card_style`、`result_panel_style`、`vitals_plate_texture`、新 `wave_bar_texture`（`panel.wave_bar`）；`catalog_keys()` 44→45。`BattleScene` 按 campaign 节点 line 设置，三线切换在工作时自动生效；`test_battle_glass` 新增按线取图 17 类路径检查（16→17 项）。
+- **组件/样式接入**：`wave_bar.gd` 优先绘制 `panel.wave_bar` 整图（`_ready` 预热 `_plate_texture` 修复首次 `_draw` 贴图占位白块；缺图回退深色切角）；`battle_style.gd` 全量深色 token——HUD Toast/开关/回合标签、技能条槽位（已）、角色技能面板（行/标题/提示/空态/名字/元信息/描述）、INFO 面板（文字/药丸/标题/Hediff/公式 BBCode 色）、行动轴、回合/胜负横幅（深色条 + 生成翼饰）、波次条、剧本文本/说话人/开场标题/SKIP、存档槽位、暂停菜单、结算页（标题/成绩/评价/主次按钮）；任务正文/按钮沿用上轮；技能槽/悔棋/任务按钮沿用；文字浅色在烟玻璃/暗底上，剧本文本含深墨描影。
+- **金标/测试**：更新 `battle_ui_skin_golden.json`（toast/toggle/round_label/cover/character_panel/info_panel/turn_order_bar/turn_banner/wave_bar/story_view/save_slot_picker/pause_menu/battle_result；slot 已在上一轮）；`test_ui_asset_catalog` 38→**40 项**（173/203 计数 + 迁移 17 类三线检查）；`test_battle_glass` 16→**17 项**；`test_battle_ui_decoupling` 135 项（key 数 45）；`test_hud_layout` 22 等同步。**全量门禁 PASS：251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s**；`volume_fingerprints.json` 重签。
+- **实拍（本地留档 `_vendor/glass_evidence/`）**：`实装_三线迁移_特训_1920x1080.png`（三量表/波次条/SKIP/INFO/技能/掩体/任务面板/技能条全部深色）、`实装_三线迁移_特训_超宽2560x1080.png`、`实装_三线迁移_特训_4x3_1024x768.png`、`实装_三线迁移_3v3面板_1920x1080.png`（角色技能面板/三张 INFO 卡/行动轴/横幅/己方头像框）、`实装_三线迁移_暂停菜单.png`、`实装_三线迁移_结算页.png`、`实装_三线迁移_存档槽位.png`、`实装_三线迁移_开场标题卡.png`、`实装_三线迁移_对话与任务.png`、`实装_三线迁移_总览.png`。
+- **仍未做/说明**：GL 帧率/GPU 未实测；薇斯纳/奥黛塔线暂无真实关卡，仅 catalog/按线路径/自动化检查（未实拍）；生成整图为不透明烟玻璃内填（非动态 BattleGlass；技能条/任务面板仍 BattleGlass）；超宽/4:3 自动化套件通过且已实拍；1280×1024(5:4) 未单独截图。

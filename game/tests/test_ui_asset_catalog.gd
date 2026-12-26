@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 168，含 4 张储备线素材）、key 数 %d（应 138）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 168 and CatalogClass.keys().size() == 138)
+	_check("清单登记文件数 %d（应 203，含深色三线迁移与储备线素材）、key 数 %d（应 173）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 203 and CatalogClass.keys().size() == 173)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -416,22 +416,23 @@ func _run() -> void:
 			and frame_tex.get_size() == Vector2(frame_expected, frame_expected)
 		var frame_pv_ok: bool = str(frame_prov.get("pipeline", "")) == "game_material.image" \
 			and str(frame_prov.get("model", "")) == "doubao-seedream-5-5-261028" \
-			and str(frame_prov.get("selection", "")) == "auto_under_user_free_hand" \
+			and str(frame_prov.get("selection", "")) == "user_delegated_self_judge" \
 			and frame_sources.size() == 1 \
 			and str(frame_src.get("path", "")) == frame_path \
 			and not str(frame_src.get("job_id", "")).is_empty() \
 			and bool(frame_src.get("approved", false)) \
 			and frame_fs.size() == 2 and int(frame_fs[0]) == frame_expected and int(frame_fs[1]) == frame_expected \
-			and str(frame_src.get("processing", "")) == "alpha_premultiplied_lanczos_resize" \
+			and int(frame_src.get("padding_px", -1)) == 8 \
+			and str(frame_src.get("processing", "")) == "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)" \
 			and not str(frame_src.get("previous_sha256", "")).is_empty() \
 			and str(frame_src.get("sha256", "")) == FileAccess.get_sha256(frame_path) \
-			and (frame_src.get("refs", []) as Array).size() == 2
+			and (frame_src.get("refs", []) as Array).size() == 0
 		if not frame_item_ok:
 			frame_problems.append(frame_key + ":文件/尺寸")
 		if not frame_pv_ok:
 			frame_problems.append(frame_key + ":provenance")
 		frames_ok = frames_ok and frame_item_ok and frame_pv_ok
-	_check("第三批头像框 ×4：256/256/256/227 契约尺寸 + provenance 齐全 %s" % str(frame_problems),
+	_check("头像框 ×4（深色三线迁移后）：256/256/256/227 契约尺寸 + 透明留边 8px + provenance 齐全 %s" % str(frame_problems),
 		frames_ok and frame_problems.is_empty())
 
 	# 2026-12-27 第 6 批（大件·装饰面板，用户亲自把关）：角色技能面板九宫格底板
@@ -442,24 +443,25 @@ func _run() -> void:
 	var cp_slice: Dictionary = cp_entry.get("nine_slice", {}) as Dictionary
 	var cp_path: String = str(cp_entry.get("path", ""))
 	var cp_tex: Texture2D = UiStyleClass.ui_texture("button.panel_character_skill")
-	_check("角色技能面板装饰底板：512×512 九宫格 70 + 用户亲自验收 provenance（job/候选/sha256/refs）",
+	_check("角色技能面板装饰底板（深色三线迁移后）：512×512 九宫格 70 + 自主审核 provenance（job/候选/sha256/refs=0/留边 8px）",
 		FileAccess.file_exists(cp_path) and cp_tex != null and cp_tex.get_size() == Vector2(512, 512)
 		and int(cp_slice.get("left", 0)) == 70 and int(cp_slice.get("right", 0)) == 70
 		and int(cp_slice.get("top", 0)) == 70 and int(cp_slice.get("bottom", 0)) == 70
 		and str(cp_prov.get("pipeline", "")) == "game_material.image"
-		and str(cp_prov.get("selection", "")) == "user_final_acceptance"
+		and str(cp_prov.get("selection", "")) == "user_delegated_self_judge"
 		and cp_sources.size() == 1
-		and str(cp_src.get("job_id", "")) == "imy402q8q7323a8" and int(cp_src.get("index", -1)) == 1
+		and str(cp_src.get("job_id", "")) == "imy4kyvdy55c75f" and int(cp_src.get("index", -1)) == 0
 		and bool(cp_src.get("approved", false))
+		and int(cp_src.get("padding_px", -1)) == 8
 		and str(cp_src.get("sha256", "")) == FileAccess.get_sha256(cp_path)
-		and (cp_src.get("refs", []) as Array).size() == 2)
+		and (cp_src.get("refs", []) as Array).size() == 0)
 
 	# 2026-12-27 第 7 批（大件·装饰面板，用户亲自把关）：INFO 三张装饰卡片
 	var info_cards_ok: bool = true
 	var info_card_specs: Array = [
-		["button.panel_info_battle", Vector2(512, 128), 0, "imy40j5micbf0d1", 1],
-		["button.panel_info_unit", Vector2(256, 256), 35, "imy40j5mx096a01", 0],
-		["button.panel_info_preview", Vector2(512, 256), 0, "imy40j5nde98b66", 1],
+		["button.panel_info_battle", Vector2(512, 128), 0, "imy4ky7fd1e85d2", 0],
+		["button.panel_info_unit", Vector2(256, 256), 35, "imy4kyvfd27b150", 0],
+		["button.panel_info_preview", Vector2(512, 256), 0, "imy4kyvfx2f4aed", 0],
 	]
 	for spec_row: Array in info_card_specs:
 		var key: String = str(spec_row[0])
@@ -474,19 +476,20 @@ func _run() -> void:
 		var want_margin: int = int(spec_row[2])
 		if not FileAccess.file_exists(p) or t == null or t.get_size() != want_size \
 				or int(sl.get("left", -1)) != want_margin or int(sl.get("top", -1)) != want_margin \
-				or str(prov.get("selection", "")) != "user_final_acceptance" \
+				or str(prov.get("selection", "")) != "user_delegated_self_judge" \
 				or str(src.get("job_id", "")) != str(spec_row[3]) or int(src.get("index", -1)) != int(spec_row[4]) \
+				or int(src.get("padding_px", -1)) != 8 \
 				or str(src.get("sha256", "")) != FileAccess.get_sha256(p) \
-				or (src.get("refs", []) as Array).size() != 3:
+				or (src.get("refs", []) as Array).size() != 0:
 			info_cards_ok = false
-	_check("INFO 三张装饰卡片：尺寸/九宫格 + 用户亲自验收 provenance（battle/unit/preview；job/候选/sha256/refs）", info_cards_ok)
+	_check("INFO 三张装饰卡片（深色三线迁移后）：尺寸/九宫格 + 自主审核 provenance（battle/unit/preview；job/候选/sha256/refs=0/留边 8px）", info_cards_ok)
 
 	# 2026-12-27 第 8 批（大件·装饰按钮，用户亲自把关）：HUD 三个装饰按钮
 	var hud_btn_ok: bool = true
 	var hud_btn_specs: Array = [
-		["button.hud_skill_toggle", Vector2(256, 256), "imy41ebjn61efed", 0],
-		["button.hud_info_toggle", Vector2(256, 256), "imy41ebki022743", 1],
-		["button.hud_cover_toggle", Vector2(512, 128), "imy41eblbd98259", 1],
+		["button.hud_skill_toggle", Vector2(256, 256), "imy4l501g63544f", 1],
+		["button.hud_info_toggle", Vector2(256, 256), "imy4l501mb2fcb4", 0],
+		["button.hud_cover_toggle", Vector2(512, 128), "imy4l501sd81f36", 0],
 	]
 	for spec_row2: Array in hud_btn_specs:
 		var key2: String = str(spec_row2[0])
@@ -499,12 +502,13 @@ func _run() -> void:
 		var t2: Texture2D = UiStyleClass.ui_texture(key2)
 		if not FileAccess.file_exists(p2) or t2 == null or t2.get_size() != (spec_row2[1] as Vector2) \
 				or int(sl2.get("left", -1)) != 0 or int(sl2.get("top", -1)) != 0 \
-				or str(prov2.get("selection", "")) != "user_final_acceptance" \
+				or str(prov2.get("selection", "")) != "user_delegated_self_judge" \
 				or str(src2.get("job_id", "")) != str(spec_row2[2]) or int(src2.get("index", -1)) != int(spec_row2[3]) \
+				or int(src2.get("padding_px", -1)) != 8 \
 				or str(src2.get("sha256", "")) != FileAccess.get_sha256(p2) \
-				or (src2.get("refs", []) as Array).size() != 3:
+				or (src2.get("refs", []) as Array).size() != 0:
 			hud_btn_ok = false
-	_check("HUD 三个装饰按钮：尺寸/整图拉伸 + 用户亲自验收 provenance（skill/info/cover；job/候选/sha256/refs）", hud_btn_ok)
+	_check("HUD 三个装饰按钮（深色三线迁移后）：尺寸/整图拉伸 + 自主审核 provenance（skill/info/cover；job/候选/sha256/refs=0/留边 8px）", hud_btn_ok)
 
 	# 2026-12-27 第 9 批（大件·装饰条，用户亲自把关）：底部技能横条底
 	# 2026-12-27 新方案：技能条底板改为 1904×92 固定整图（花边包线整图 + 透明内部 + BattleGlass 玻璃层）
@@ -545,6 +549,60 @@ func _run() -> void:
 		and str(obj_src.get("sha256", "")) == FileAccess.get_sha256(obj_path)
 		and str(obj_src.get("mask_sha256", "")) == FileAccess.get_sha256(obj_mask_path)
 		and (obj_src.get("refs", []) as Array).size() == 0)
+	# 2026-12-27 目标轮 3：局内战斗 UI 深色三线迁移（第一批 7 + 第二批 10 =17 类 ×3 线）
+	var mig_specs: Array = [
+		["panel.vitals_plate", Vector2(1024, 320), 0], ["panel.wave_bar", Vector2(512, 128), 0],
+		["button.panel_character_skill", Vector2(512, 512), 70], ["button.panel_info_battle", Vector2(512, 128), 0],
+		["button.panel_info_unit", Vector2(256, 256), 35], ["button.panel_info_preview", Vector2(512, 256), 0],
+		["panel.battle_result", Vector2(1024, 576), 0], ["dialogue.chat_frame", Vector2(640, 400), 68],
+		["panel.story_title_card", Vector2(1024, 256), 0], ["button.avatar_frame_inscene", Vector2(227, 227), 0],
+		["button.avatar_frame_shield", Vector2(256, 256), 0], ["button.avatar_frame_strike", Vector2(256, 256), 0],
+		["button.avatar_frame_support", Vector2(256, 256), 0], ["button.hud_skill_toggle", Vector2(256, 256), 0],
+		["button.hud_info_toggle", Vector2(256, 256), 0], ["button.hud_cover_toggle", Vector2(512, 128), 0],
+		["banner.turn_wing", Vector2(512, 128), 0],
+	]
+	var mig_ok: bool = true
+	var mig_bad: Array[String] = []
+	for row: Array in mig_specs:
+		var base_key: String = str(row[0])
+		var want_sz: Vector2 = row[1] as Vector2
+		var want_margin: int = int(row[2])
+		for line: String in ["vodyanitsa", "vesna", "odette"]:
+			var key: String = base_key if line == "vodyanitsa" else base_key + "." + line
+			var entry: Dictionary = CatalogClass.describe(key)
+			var prov_v: Variant = entry.get("provenance", null)
+			var prov: Dictionary = prov_v if prov_v is Dictionary else {}
+			var srcs_v: Variant = prov.get("sources", [])
+			var srcs: Array = srcs_v if srcs_v is Array else []
+			var src_v: Variant = srcs[0] if srcs.size() > 0 else null
+			var src: Dictionary = src_v if src_v is Dictionary else {}
+			var left_margin: int = 0
+			var top_margin: int = 0
+			var sl_v: Variant = entry.get("nine_slice", null)
+			if sl_v is Dictionary:
+				left_margin = int((sl_v as Dictionary).get("left", 0))
+				top_margin = int((sl_v as Dictionary).get("top", 0))
+			var ap: String = str(entry.get("path", ""))
+			var tx: Texture2D = UiStyleClass.ui_texture(key)
+			var ok_row: bool = not ap.is_empty() and FileAccess.file_exists(ap) and tx != null and tx.get_size() == want_sz \
+				and left_margin == want_margin and top_margin == want_margin \
+				and str(prov.get("selection", "")) == "user_delegated_self_judge" \
+				and srcs.size() == 1 and not str(src.get("job_id", "")).is_empty() \
+				and int(src.get("padding_px", -1)) == 8 \
+				and str(src.get("sha256", "")) == FileAccess.get_sha256(ap) \
+				and (src.get("refs", []) as Array).size() == 0 \
+				and str(src.get("glass_line", "")) == line
+			if line != "vodyanitsa":
+				ok_row = ok_row and bool(src.get("reserved_for_line", false))
+			elif base_key == "panel.wave_bar":
+				ok_row = ok_row and not src.has("previous_sha256")
+			else:
+				ok_row = ok_row and not str(src.get("previous_sha256", "")).is_empty()
+			if not ok_row:
+				mig_bad.append(key)
+				mig_ok = false
+	_check("局内深色三线迁移 17 类：base + vesna/odette 变体（尺寸/九宫格/留边8/自主审核 provenance/sha/reserved）%s" % str(mig_bad), mig_ok and mig_bad.is_empty())
+
 	# 另外两条角色线的储备素材（工程内单独存放，文档登记；做到对应线时直接接上）
 	var variant_specs: Array = [
 		["button.hud_skill_strip.vesna", Vector2(1024, 160), "imy4jekrn820f6f", 1, "res://data/ui/glass_masks/lines/vesna/hud_skill_strip_glassmask.png"],

@@ -11,6 +11,8 @@ const SUB_SIZE: int = 12
 ## 颜色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 var _font: Font = ThemeDB.fallback_font
+## 预热持有：避免 _draw 首次 load 贴图时渲染占位白块（与 TurnBanner 翼饰同口径）。
+var _plate_texture: Texture2D = null
 
 var current_wave: int = 0
 var total_waves: int = 0
@@ -22,6 +24,8 @@ func _ready() -> void:
 	size = BAR_SIZE
 	custom_minimum_size = BAR_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate_texture = BattleStyleClass.wave_bar_texture()
+	queue_redraw()
 
 
 ## 推入数据。返回是否发生变化（不变就不重绘，避免每帧画字）。
@@ -56,16 +60,20 @@ func lines() -> Array[String]:
 func _draw() -> void:
 	if total_waves <= 0:
 		return
-	# 2026-12-27 第 10 批：右上切角矩形（对齐局外页面 geo.sheet 的切角语言）+ 淡玻璃 + 深蓝墨字
+	# 2026-12-27 深色三线迁移：优先生成整图底板（panel.wave_bar，按线取图），缺图回退切角纯色底。
+	var plate: Texture2D = _plate_texture if _plate_texture != null else BattleStyleClass.wave_bar_texture()
+	if plate != null:
+		draw_texture_rect(plate, Rect2(Vector2.ZERO, size), false)
 	var cut: float = minf(BattleStyleClass.WAVE_CUT, size.y * 0.42)
 	var pts: PackedVector2Array = PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(size.x - cut, 0.0), Vector2(size.x, cut),
 		Vector2(size.x, size.y), Vector2(0.0, size.y),
 	])
-	draw_colored_polygon(pts, BattleStyleClass.WAVE_BG_COLOR)
-	var outline: PackedVector2Array = PackedVector2Array(pts)
-	outline.append(pts[0])
-	draw_polyline(outline, BattleStyleClass.WAVE_BORDER_COLOR, 1.5, true)
+	if plate == null:
+		draw_colored_polygon(pts, BattleStyleClass.WAVE_BG_COLOR)
+		var outline: PackedVector2Array = PackedVector2Array(pts)
+		outline.append(pts[0])
+		draw_polyline(outline, BattleStyleClass.WAVE_BORDER_COLOR, 1.5, true)
 	var title: String = text()
 	var sub: String = sub_text()
 	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE,

@@ -4852,3 +4852,15 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 导出：`ui_glass_export.py --no-mask --padding 8` → 30 张成品暂存 `game/data/ui/migration_batch2/{vodyanitsa,vesna,odette}/`（10/线）+ `_meta/`；尺寸沿用契约、最外 1px alpha=0；旧浅色 10 张备份 `_rollback/battle_ui_before_dark_migration_batch2_2026-12-27/`；正式 assets/catalog/脚本未动（待整合批）；候选/选定 sheet 本地留档 `_vendor/glass_evidence/`。
 - 清单 §7 记录候选选择与 job id；volume_fingerprints 重签（新增暂存素材）；未运行测试、未接入、无实拍；全量门禁待整合批。
 - 影响面：新增 `game/data/ui/migration_batch2/**`（30 PNG + 30 meta）、更新迁移清单/DECISIONS/CHANGELOG、重签 fingerprints；未改运行时/正式 assets/catalog/测试；逻辑层零改动。
+
+---
+
+## 一九〇、2026-12-27 目标轮 3：局内战斗 UI 深色三线迁移全量整合（17 类 51 张接入 + 深色 token）
+
+- 素材：两批 51 张从 staging 迁入正式路径（沃雅妮莎基础路径 16 覆盖 + 新 `button/wave_bar.png`；vesna/odette 在 `button/lines/<line>/` 各 16 张 + `banner/lines/<line>/turn_wing.png`）；导出 meta 归入 `data/ui/panel_export_meta/{migration_batch1,migration_batch2}/<line>/<key>.json`；旧浅色备份 `_rollback/battle_ui_before_dark_migration_batch{1,2}_2026-12-27/`。
+- catalog：17 基础 key 更新深色 provenance（`user_delegated_self_judge`、job/候选/padding 8/尺寸/sha、16 覆盖项 `previous_sha256`、refs=0）；新增 `panel.wave_bar` + 34 变体 key（reserved_for_line/glass_line）→ **173 key / 203 文件**。
+- 代码：`BattleStyle.line_asset_key` 统一按线取图，接入全部 17 类访问器（chat/title/avatar×4/HUD 开关×3/wave_bar/vitals/character/info×3/result 等）；`catalog_keys()` 45；`wave_bar.gd` 画 `panel.wave_bar` 并在 `_ready` 预热（修复 `_draw` 首次加载占位白块；缺图回退深色切角）；`BattleStyle` 全量深色 token（HUD Toast/开关/回合标签、角色面板、INFO 文本/药丸/Hediff/公式 BBCode、行动轴、横幅、波次条、剧情说话人/正文/标题/SKIP、存档槽位、暂停菜单、结算页主次按钮；正文描影）；技能条/任务面板/槽位/任务按钮沿用上轮。
+- 金标/测试：`battle_ui_skin_golden.json` 全面同步；`test_ui_asset_catalog` 38→40 项（173/203 + 17 类×3 线检查）；`test_battle_glass` 16→17 项（新增按线取图路径检查）；全量 **251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s**；volume_fingerprints 重签。
+- 实拍（`_vendor/glass_evidence/实装_三线迁移_*`，本地留档）：特训 1920×1080/2560×1080/1024×768、3v3 面板、暂停、结算、存档槽位、开场标题卡、对话与任务、总览；波次条白块已修复并复拍确认。
+- 未做/未验证：GL 性能未测；vesna/odette 无真实关卡未实拍（按线取图由 test_battle_glass 17 项检查覆盖）；整图烟玻璃为不透明 baked（非动态 BattleGlass）；5:4 未单独截图（自动化通过）；按线 token（非素材）主要取默认线配色，UI 文本均近白、三线通用。
+- 影响面：18 个正式 assets PNG（active 17 + 变体 34 + 导入 sidecar）、catalog、`battle_style.gd`、`wave_bar.gd`、`tests/test_ui_asset_catalog.gd`、`tests/test_battle_glass.gd`、`tests/test_battle_ui_decoupling.gd`、`tests/fixtures/{battle_ui_skin_golden,volume_fingerprints}.json`、文档；逻辑层/数据层/状态所有者零改动。

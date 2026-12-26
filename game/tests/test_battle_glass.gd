@@ -246,6 +246,36 @@ func _run() -> void:
 	_check("深色玻璃层：BackBufferCopy 复制模式 VIEWPORT + 任务面板文字/按钮无材质",
 		(o_bbc as BackBufferCopy).copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT
 		and (s_bbc as BackBufferCopy).copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT)
+	# 按线取图：17 类迁移素材三线可加载且路径按线切换（vodyanitsa 基础路径 / vesna,odette lines/）
+	var variants_ok: bool = true
+	for l: String in ["vodyanitsa", "vesna", "odette"]:
+		BattleStyleClass.set_glass_line(l)
+		var want_suffix: String = "" if l == "vodyanitsa" else ("/lines/" + l + "/")
+		var paths: Array = [
+			BattleStyleClass.chat_frame_texture().resource_path,
+			BattleStyleClass.character_panel_texture().resource_path,
+			BattleStyleClass.info_card_texture(BattleStyleClass.INFO_CARD_BATTLE).resource_path,
+			BattleStyleClass.info_card_texture(BattleStyleClass.INFO_CARD_UNIT).resource_path,
+			BattleStyleClass.info_card_texture(BattleStyleClass.INFO_CARD_PREVIEW).resource_path,
+			BattleStyleClass.hud_button_texture(BattleStyleClass.HUD_BUTTON_SKILL).resource_path,
+			BattleStyleClass.hud_button_texture(BattleStyleClass.HUD_BUTTON_INFO).resource_path,
+			BattleStyleClass.hud_button_texture(BattleStyleClass.HUD_BUTTON_COVER).resource_path,
+			BattleStyleClass.turn_banner_wing().resource_path,
+			BattleStyleClass.story_title_card_style().texture.resource_path,
+			BattleStyleClass.result_panel_style().texture.resource_path,
+			BattleStyleClass.vitals_plate_texture().resource_path,
+			BattleStyleClass.wave_bar_texture().resource_path,
+			BattleStyleClass.story_avatar_frame_texture().resource_path,
+			BattleStyleClass.avatar_frame_path("shield"),
+		]
+		for pa: Variant in paths:
+			var ps: String = str(pa)
+			if ps.is_empty() or (l != "vodyanitsa" and not ps.contains(want_suffix)):
+				variants_ok = false
+			elif l == "vodyanitsa" and ps.contains("/lines/"):
+				variants_ok = false
+	BattleStyleClass.set_glass_line(BattleStyleClass.GLASS_DEFAULT_LINE)
+	_check("按线取图：17 类素材三条线全部可加载且路径按线切换（vodyanitsa 基础路径 / vesna,odette lines/）", variants_ok)
 	scene.queue_free()
 	await _frames(2)
 	BattleStyleClass.set_glass_line(BattleStyleClass.GLASS_DEFAULT_LINE)

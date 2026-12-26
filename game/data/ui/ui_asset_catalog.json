@@ -198,19 +198,22 @@
       "path": "res://assets/ui/button/avatar_frame_inscene.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud"
+        "battle_hud",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，227×227，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.avatar_frame_inscene.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/avatar_frame_inscene.png",
-            "job_id": "imy3zcse6e57b09",
+            "job_id": "imy4l500k308996",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
@@ -218,18 +221,27 @@
               1024,
               1024
             ],
+            "crop_bbox_xyxy": [
+              83,
+              80,
+              942,
+              940
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              211,
+              211
+            ],
             "final_size": [
               227,
               227
             ],
-            "source_sha256": "3df7b1443a0e62d510058e5f9fb405c74ae298e50321fb6a0c400cbfc7804c77",
-            "sha256": "ac92da23d08ed7f2fe43085f05bbea0551019e7b7ed50260b369d11feed0f760",
-            "previous_sha256": "0215776c082394e197b067a920ac93d94467471a9806982bd51ed9c285f4dc47",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-a9fc.png",
-              "refs/ice_frost_corner-555d.png"
-            ]
+            "source_sha256": "d9526525b2774d1ad725a4c1a8d6fecb387f402f454a4a7a09d513d11acf5cad",
+            "sha256": "fdd6960ec379616d39ae027679cb5f0a828eceba3361a9daffd7939ff9179847",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "ac92da23d08ed7f2fe43085f05bbea0551019e7b7ed50260b369d11feed0f760"
           }
         ]
       }
@@ -238,38 +250,50 @@
       "path": "res://assets/ui/button/avatar_frame_shield.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud"
+        "battle_hud",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.avatar_frame_shield.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/avatar_frame_shield.png",
-            "job_id": "imy3zcscmd32a93",
-            "index": 0,
+            "job_id": "imy4l500s5f4e56",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               1024,
               1024
+            ],
+            "crop_bbox_xyxy": [
+              4,
+              8,
+              1015,
+              1016
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
             ],
             "final_size": [
               256,
               256
             ],
-            "source_sha256": "1f7fdf5c106164c41bf38f3058972708374d1b59ea9a82e481d28336472ca3d1",
-            "sha256": "2bb43f9e62514ace830128685cd0123e8359e4b090ba8c1d9eee40fbdc6bd1d8",
-            "previous_sha256": "501a64f6c6c5f4acec07452b0033706491b33086f80b63dd9587108851960a83",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-f279.png",
-              "refs/ice_frost_corner-c420.png"
-            ]
+            "source_sha256": "d8f28fc1583e9c65c3917772064f73cd8832f8a2642f59e1c79a67daa4ed3300",
+            "sha256": "11cb9736cfd1892a39a85db3a9c203306c80e82d6cd9ee53798a19b7bfa0b06e",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "2bb43f9e62514ace830128685cd0123e8359e4b090ba8c1d9eee40fbdc6bd1d8"
           }
         ]
       }
@@ -278,19 +302,22 @@
       "path": "res://assets/ui/button/avatar_frame_strike.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud"
+        "battle_hud",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.avatar_frame_strike.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/avatar_frame_strike.png",
-            "job_id": "imy3zcsdqe9b507",
+            "job_id": "imy4l5010b3a04f",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
@@ -298,18 +325,27 @@
               1024,
               1024
             ],
+            "crop_bbox_xyxy": [
+              47,
+              73,
+              977,
+              953
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
             "final_size": [
               256,
               256
             ],
-            "source_sha256": "32e36ea3e399f8f4e021e149d431bc2b008e03a95d903ea366d0f13766c9d457",
-            "sha256": "1064d1adab36c0d09889d9ab49774df763da061e878c2fd350aed570aba1787b",
-            "previous_sha256": "2082804011eb484e92ea692fe9a0dcde388d8c3b6d321745ea6169ce894d6fbc",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-7bda.png",
-              "refs/ice_frost_corner-460a.png"
-            ]
+            "source_sha256": "5a2ed19f1180d9290611e0e47725782b8d5127e786ca69065414108d2944296f",
+            "sha256": "51b670b8547ed8898ce7ef64f6df10fe3ecba4c10cd887cd358563dd050bcaa0",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "1064d1adab36c0d09889d9ab49774df763da061e878c2fd350aed570aba1787b"
           }
         ]
       }
@@ -318,19 +354,22 @@
       "path": "res://assets/ui/button/avatar_frame_support.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud"
+        "battle_hud",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.avatar_frame_support.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/avatar_frame_support.png",
-            "job_id": "imy3zcsd8fab12d",
+            "job_id": "imy4l50169ed564",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
@@ -338,18 +377,27 @@
               1024,
               1024
             ],
+            "crop_bbox_xyxy": [
+              68,
+              50,
+              966,
+              957
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
             "final_size": [
               256,
               256
             ],
-            "source_sha256": "e4aba445c18e9b0abeebf3641fab2323ca943d3c613e9a8eace5b5e3ceff71c7",
-            "sha256": "f809cbeb9470b60670be85655b4deedf5e6b075abda2cba27f113d1add67a9c6",
-            "previous_sha256": "051e1d7956c9cf51a2b4a5cf09b7499c6ca8b582d428763eba421ab7a96ec6c8",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-fdf9.png",
-              "refs/ice_frost_corner-859d.png"
-            ]
+            "source_sha256": "cd5acdfb856292f870d1cc98ca4c1be1ce09e8dbb46d0002dbea9da289003872",
+            "sha256": "d1bedb4d5280baebb845e957a9609c9a2cac0ad1f6628fb845099dbd9a70f777",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "f809cbeb9470b60670be85655b4deedf5e6b075abda2cba27f113d1add67a9c6"
           }
         ]
       }
@@ -2785,7 +2833,10 @@
       "tags": [
         "battle_hud",
         "hud_panel",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
       ],
       "nine_slice": {
         "left": 70,
@@ -2793,35 +2844,44 @@
         "right": 70,
         "bottom": 70
       },
-      "usage": "战斗 HUD 角色技能面板底板（晨雪玻璃 + 周边缠绕霜花卷草细边；九宫格 70 @ 512px；1024 生成图预乘 Lanczos 缩到 512，面板宿主相应放大到 500×520 以保留完整装饰带与 360 行宽）；经 BattleStyle.character_panel_style 取图（2026-12-27 第 6 批·用户亲自验收候选 1，job imy402q8q7323a8）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×512，九宫格 margin 70，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_character_skill.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_character_skill.png",
-            "job_id": "imy402q8q7323a8",
-            "index": 1,
+            "job_id": "imy4kyvdy55c75f",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1024,
               1024
+            ],
+            "crop_bbox_xyxy": [
+              99,
+              108,
+              923,
+              915
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              496
             ],
             "final_size": [
               512,
               512
             ],
-            "source_sha256": "de1bd30c9ecc5d5e194103e2fc76b5c27690394f8f705be58af4c23b1d2aafef",
-            "sha256": "be22adbf03bd0166249d0d28835084b633ce2e184445bc92e53586a6c4814ea8",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "new_asset": true,
-            "refs": [
-              "refs/ui_skill_icon_frame-0272.png",
-              "refs/ui_header_plate-493e.png"
-            ]
+            "source_sha256": "233938fd51c05295efa1985064329c999df40dfe23583f62a77e22289bcf4bf3",
+            "sha256": "c09302d022cb41104c39877ad4d33474945e0cee8fec8096640ef79765d72f51",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "be22adbf03bd0166249d0d28835084b633ce2e184445bc92e53586a6c4814ea8"
           }
         ]
       }
@@ -2832,7 +2892,10 @@
       "tags": [
         "battle_hud",
         "hud_panel",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
       ],
       "nine_slice": {
         "left": 0,
@@ -2840,35 +2903,44 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "战斗 HUD「战斗信息」矮宽装饰卡片底板（九宫格 0 整图拉伸；512×128 @4:1；2026-12-27 第 7 批·用户亲自验收候选 1）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×128，九宫格 margin 0，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_info_battle.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_info_battle.png",
-            "job_id": "imy40j5micbf0d1",
-            "index": 1,
+            "job_id": "imy4ky7fd1e85d2",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               2048,
               512
+            ],
+            "crop_bbox_xyxy": [
+              4,
+              10,
+              2044,
+              502
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
             ],
             "final_size": [
               512,
               128
             ],
-            "source_sha256": "cd4b0fcf1519a2d42271696ec055c50af1a7d26f1f4d1b1a6f3a43100bc45a9b",
-            "sha256": "4ee38092208940abdebc716ad602e443424764cc5837a99e30a0b064f50d0985",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-2262.png",
-              "refs/ui_header_plate-6e6f.png",
-              "refs/panel_character_skill-ddc3.png"
-            ]
+            "source_sha256": "1068e1259a563b1c3479259ae2dacadd62326f554a33a1258064f51468520f43",
+            "sha256": "f09d3bd0dd6622362ed2ae39721d87871ea7bb5c814743f5a1a7da39ec5f6786",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "4ee38092208940abdebc716ad602e443424764cc5837a99e30a0b064f50d0985"
           }
         ]
       }
@@ -2879,7 +2951,10 @@
       "tags": [
         "battle_hud",
         "hud_panel",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
       ],
       "nine_slice": {
         "left": 35,
@@ -2887,16 +2962,16 @@
         "right": 35,
         "bottom": 35
       },
-      "usage": "战斗 HUD「当前角色/选中目标」装饰卡片底板（九宫格 35 @256px；2026-12-27 第 7 批·用户亲自验收候选 0）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，九宫格 margin 35，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_info_unit.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_info_unit.png",
-            "job_id": "imy40j5mx096a01",
+            "job_id": "imy4kyvfd27b150",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -2904,18 +2979,27 @@
               1024,
               1024
             ],
+            "crop_bbox_xyxy": [
+              63,
+              66,
+              954,
+              957
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
             "final_size": [
               256,
               256
             ],
-            "source_sha256": "ac564a4fe669d69dc1768505e8b42fee89a5ada7aa6fa80382245aa035dd2458",
-            "sha256": "63003e8a2b120dee3d06851c382d99696ac6399965ae73e24d77271a07c82068",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-793e.png",
-              "refs/ui_header_plate-1c6d.png",
-              "refs/panel_character_skill-361d.png"
-            ]
+            "source_sha256": "f5933fac89b71e6d3166f5d8636ebe66aca7ccd4d9e5fb165470fbd83155b75f",
+            "sha256": "9f8246538dce47773224e92fb6431329ac4cd052fa5352a9825c362c91c1a06c",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "63003e8a2b120dee3d06851c382d99696ac6399965ae73e24d77271a07c82068"
           }
         ]
       }
@@ -2926,7 +3010,10 @@
       "tags": [
         "battle_hud",
         "hud_panel",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
       ],
       "nine_slice": {
         "left": 0,
@@ -2934,35 +3021,44 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "战斗 HUD「开火预判」横向装饰卡片底板（九宫格 0 整图拉伸；512×256 @2:1；2026-12-27 第 7 批·用户亲自验收候选 1）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×256，九宫格 margin 0，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_info_preview.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_info_preview.png",
-            "job_id": "imy40j5nde98b66",
-            "index": 1,
+            "job_id": "imy4kyvfx2f4aed",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
-              2048,
-              1024
+              1536,
+              768
+            ],
+            "crop_bbox_xyxy": [
+              26,
+              22,
+              1502,
+              739
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              240
             ],
             "final_size": [
               512,
               256
             ],
-            "source_sha256": "830f2350f72eb420644bf37b405c10a82aa29d10b9f9d89023f218d779b8a048",
-            "sha256": "f9922726f0469618de6ac216084886080e1484787b3128c7100862a9564f1fae",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-081c.png",
-              "refs/ui_header_plate-b3fc.png",
-              "refs/panel_character_skill-b2ef.png"
-            ]
+            "source_sha256": "509b0ac1762b0267d7da22b51926586c6c30a0438aafc88018cf26f5544b28f6",
+            "sha256": "0f7acdad5889c2f8babb1e59585b10c45d5c426bb73383e238ec95b9cd0fd39e",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "f9922726f0469618de6ac216084886080e1484787b3128c7100862a9564f1fae"
           }
         ]
       }
@@ -2973,7 +3069,10 @@
       "tags": [
         "battle_hud",
         "hud_button",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": {
         "left": 0,
@@ -2981,35 +3080,44 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "战斗 HUD 技能展开按钮装饰按钮底板（整图拉伸 nine_slice 0；256×256 或 512×128；2026-12-27 第 8 批·用户亲自验收候选 0）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.hud_skill_toggle.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/hud_skill_toggle.png",
-            "job_id": "imy41ebjn61efed",
-            "index": 0,
+            "job_id": "imy4l501g63544f",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               1024,
               1024
+            ],
+            "crop_bbox_xyxy": [
+              209,
+              211,
+              816,
+              814
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
             ],
             "final_size": [
               256,
               256
             ],
-            "source_sha256": "5ea32088fde06e026e60330d296468d1b151d4102d4ee0402733a45a19a11b76",
-            "sha256": "c5ce26fe8b0f9533b8be75943ee316744a1ea07777ba5c978fe57f3e5849d2f3",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-672a.png",
-              "refs/ui_header_plate-449b.png",
-              "refs/panel_character_skill-3a9d.png"
-            ]
+            "source_sha256": "fd35afe5b6f4117d71bac65193f678bcd2f1266f26b8a4e2c5d845b83cfae1a9",
+            "sha256": "4d3991f3b3488c0b6b840176bdda108c66c284a8099f2145e913a623a598d0f4",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "c5ce26fe8b0f9533b8be75943ee316744a1ea07777ba5c978fe57f3e5849d2f3"
           }
         ]
       }
@@ -3020,7 +3128,10 @@
       "tags": [
         "battle_hud",
         "hud_button",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": {
         "left": 0,
@@ -3028,35 +3139,44 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "战斗 HUD INFO 展开按钮装饰按钮底板（整图拉伸 nine_slice 0；256×256 或 512×128；2026-12-27 第 8 批·用户亲自验收候选 1）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.hud_info_toggle.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/hud_info_toggle.png",
-            "job_id": "imy41ebki022743",
-            "index": 1,
+            "job_id": "imy4l501mb2fcb4",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1024,
               1024
+            ],
+            "crop_bbox_xyxy": [
+              319,
+              246,
+              707,
+              769
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
             ],
             "final_size": [
               256,
               256
             ],
-            "source_sha256": "ac1d0707b829f256c222f719b017943bcd25c2f475a1f57956795a19635f7ed0",
-            "sha256": "5489e97b960a7c681bd217e0698b7ac7df3607dab49841320efb4709a4d7f722",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-260d.png",
-              "refs/ui_header_plate-8712.png",
-              "refs/panel_character_skill-9381.png"
-            ]
+            "source_sha256": "bb3a34f0728c12a7522a017f95e13836a7a1d6658e6a5bfe715397c7ed24a30a",
+            "sha256": "be3239c9c029293e4756d02f3bec9f4d496307a7cdb67f6e26e101fdb2234319",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "5489e97b960a7c681bd217e0698b7ac7df3607dab49841320efb4709a4d7f722"
           }
         ]
       }
@@ -3067,7 +3187,10 @@
       "tags": [
         "battle_hud",
         "hud_button",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": {
         "left": 0,
@@ -3075,35 +3198,44 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "战斗 HUD 掩体边界按钮装饰按钮底板（整图拉伸 nine_slice 0；256×256 或 512×128；2026-12-27 第 8 批·用户亲自验收候选 1）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×128，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.hud_cover_toggle.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "user_final_acceptance",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/hud_cover_toggle.png",
-            "job_id": "imy41eblbd98259",
-            "index": 1,
+            "job_id": "imy4l501sd81f36",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               2048,
               512
+            ],
+            "crop_bbox_xyxy": [
+              11,
+              23,
+              2036,
+              489
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
             ],
             "final_size": [
               512,
               128
             ],
-            "source_sha256": "2796018a799cc9c7a801e7c5672afbfc9700baaa1ab0a5aa34e18c3af77a737b",
-            "sha256": "9374073c66949191d6a466b58ee65836cbb8bb681ef53e22d079d243b120387d",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-4b4c.png",
-              "refs/ui_header_plate-3021.png",
-              "refs/panel_character_skill-f81d.png"
-            ]
+            "source_sha256": "85af7d4fde9135b84de03ea6cfdf274fd1eff8f0c97d8907e8bf5c1fea3fa787",
+            "sha256": "578c5fecdd14ac047e527a0064cd8e05ccfa2568d2c23d8d2f668f1ef06340fa",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "9374073c66949191d6a466b58ee65836cbb8bb681ef53e22d079d243b120387d"
           }
         ]
       }
@@ -3375,37 +3507,50 @@
       "tags": [
         "battle_hud",
         "turn_banner",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": null,
-      "usage": "战斗内回合/胜负横幅两端霜枝星轨装饰（以左端素材绘制、右端镜像复用；缺图自动省略只画玻璃条；2026-12-27 第 12 批·晨雪玻璃横幅，自主验收待用户统一确认）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×128，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 banner.turn_wing.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/banner/turn_wing.png",
-            "job_id": "imy43abjs023e9a",
+            "job_id": "imy4l501x2624b5",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
             "source_size": [
               2048,
-              1024
+              512
+            ],
+            "crop_bbox_xyxy": [
+              7,
+              13,
+              2040,
+              499
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
             ],
             "final_size": [
               512,
               128
             ],
-            "source_sha256": "2826e1f2c14f58a04cd2b6d81b36087d5e6a606c280d40af65b6777f651ade3b",
-            "sha256": "eedda6643b52dbbc9f937439c3e14dd412f2e6047188fb76511f4a53018b48b7",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/panel_character_skill-0271.png",
-              "refs/ui_skill_icon_frame-5d21.png"
-            ]
+            "source_sha256": "6bb3c87c4220755165d6d5b0846ad7c3fe0baac3cbafca81f2fe62af62b8515f",
+            "sha256": "1bb1a2ac3cae69325fdf9ce87cafa6a02b400a4b202aab99c6b0a1930997b4fc",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "eedda6643b52dbbc9f937439c3e14dd412f2e6047188fb76511f4a53018b48b7"
           }
         ]
       }
@@ -3472,19 +3617,22 @@
       "tags": [
         "battle_hud",
         "story",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": null,
-      "usage": "开场红框/标题卡底板（月夜绯红玻璃 + 绯金细线 + 四角霜花星饰；1024×256 整图拉伸到 960×240；保留红色语义；2026-12-27 第 13 批·自主验收待用户确认）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，1024×256，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.story_title_card.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/story_title_card.png",
-            "job_id": "imy43iygj7ff7a4",
+            "job_id": "imy4l501b1edaf4",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -3492,17 +3640,27 @@
               2048,
               512
             ],
+            "crop_bbox_xyxy": [
+              10,
+              12,
+              2037,
+              497
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              240
+            ],
             "final_size": [
               1024,
               256
             ],
-            "source_sha256": "e1e2aa60fd8635e37988a651fbfc5ed742207786f06c26937cd643401c60ce99",
-            "sha256": "810ec18b546225ba9b12d1ea1e912ebf98e1ad7bff161c7a09d7c7a411165110",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/panel_character_skill-0271.png",
-              "refs/ui_skill_icon_frame-5d21.png"
-            ]
+            "source_sha256": "aa6ffe32fcb486dca83629af605b7424b593cdbe55f754115e8bb296eb039cec",
+            "sha256": "b02a896fd210a1fba79432d444c0768a86a604e5407198f6cfaaa1b1da607edb",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "810ec18b546225ba9b12d1ea1e912ebf98e1ad7bff161c7a09d7c7a411165110"
           }
         ]
       }
@@ -3514,7 +3672,10 @@
         "battle_hud",
         "story",
         "dialogue",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch2"
       ],
       "nine_slice": {
         "left": 68,
@@ -3522,34 +3683,44 @@
         "right": 68,
         "bottom": 68
       },
-      "usage": "Galgame 对话/台词框底板（晨雪玻璃 + 右上切角 + 四角霜花星饰，中心与四边中央干净便于九宫格拉伸；640×400，九宫格 68px；2026-12-27 第 14 批·自主验收待用户确认；旧 button.chat_frame 保留备用）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，640×400，九宫格 margin 68，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 dialogue.chat_frame.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/dialogue_chat_frame.png",
-            "job_id": "imy43qixp4ebf99",
-            "index": 1,
+            "job_id": "imy4l7zg5eea30f",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
-              2048,
-              1280
+              1536,
+              960
+            ],
+            "crop_bbox_xyxy": [
+              37,
+              49,
+              1494,
+              908
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              624,
+              384
             ],
             "final_size": [
               640,
               400
             ],
-            "source_sha256": "99fb1e97ffd1716d63ce350258d23d7063d76f1e61ecc404061030a7b4570764",
-            "sha256": "1c709deb70a83520ebb85d198688d802e21a591198c17bc3b789e0e81440d052",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/panel_character_skill-0271.png",
-              "refs/ui_skill_icon_frame-5d21.png"
-            ]
+            "source_sha256": "6e563bea6483b53adb625ed4ef21e303be6ad567cf1826d63b768ac4c655f62f",
+            "sha256": "d3eb75eb24ad0a0aae5ceb547ab6a87e9df94169347fe9baa010bd014229d24c",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "1c709deb70a83520ebb85d198688d802e21a591198c17bc3b789e0e81440d052"
           }
         ]
       }
@@ -3560,37 +3731,50 @@
       "tags": [
         "battle_hud",
         "result",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
       ],
       "nine_slice": null,
-      "usage": "战斗结算页居中装饰底板（16:9 晨雪玻璃 + 右上/左下切角 + 淡金霜线 + 四角霜花星饰，1024×576 整图拉伸到 560×315；2026-12-27 第 16 批·自主验收待用户确认）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，1024×576，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.battle_result.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/battle_result_panel.png",
-            "job_id": "imy43wwnfa0734e",
-            "index": 0,
+            "job_id": "imy4l0x1m4eb789",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
-              2048,
-              1152
+              1536,
+              864
+            ],
+            "crop_bbox_xyxy": [
+              20,
+              24,
+              1515,
+              840
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              560
             ],
             "final_size": [
               1024,
               576
             ],
-            "source_sha256": "5d482410795202038735d7758c36770136b64b678391f3631fdba6b931449bc2",
-            "sha256": "2921ac9e7b231286688c82dcb04b349097b6139a56d812b510b701db1c170492",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/panel_character_skill-0271.png",
-              "refs/ui_skill_icon_frame-5d21.png"
-            ]
+            "source_sha256": "252e99d2ff61806271536c9e09e0df09ad44e08de6c57ac084932837644ca4e7",
+            "sha256": "34157d4e9ca647c898aec2f96b13b75b28f2d8da94615566b32c91c401bb8d1a",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "2921ac9e7b231286688c82dcb04b349097b6139a56d812b510b701db1c170492"
           }
         ]
       }
@@ -3601,37 +3785,50 @@
       "tags": [
         "battle_hud",
         "vitals",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
       ],
       "nine_slice": null,
-      "usage": "左上角三条量表（HP/WILL/弹匣）背后晨雪玻璃窄底板（1024×320 整图绘制到 bar_width+18 × size.y+16；右上切角 + 四角极小霜饰；缺图自动省略；2026-12-27 第 17 批·自主验收待用户确认）",
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，1024×320，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.vitals_plate.vesna/.odette）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_delegated_self_judge",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/vitals_plate.png",
-            "job_id": "imy444wjg5cf006",
+            "job_id": "imy4ky7eyc57274",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
             "source_size": [
-              2048,
-              640
+              1792,
+              560
+            ],
+            "crop_bbox_xyxy": [
+              11,
+              11,
+              1779,
+              550
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              304
             ],
             "final_size": [
               1024,
               320
             ],
-            "source_sha256": "88e175a5f55dcdb35900b1818fc4ee25e1373f5a689947210034e38f366126ac",
-            "sha256": "eb90c2c056ff05773fbccdac22885b30dfce105e35fcd64b82756f480691b71a",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/panel_character_skill-0271.png",
-              "refs/ui_skill_icon_frame-5d21.png"
-            ]
+            "source_sha256": "665847803447f779a7831d14d7e82e5e8eb18ba8fe5338f6c4d991daed56bed0",
+            "sha256": "457e215214e195a223c3a9fead746b59aa705e4b91b49f072e79f9ddce2d9f15",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa",
+            "previous_sha256": "eb90c2c056ff05773fbccdac22885b30dfce105e35fcd64b82756f480691b71a"
           }
         ]
       }
@@ -3905,6 +4102,1980 @@
             "refs": [],
             "reserved_for_line": true,
             "job": "imy4jekrz3df9c7"
+          }
+        ]
+      }
+    },
+    "panel.vitals_plate.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/vitals_plate.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "vitals",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（1024×320，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/vitals_plate.png",
+            "job_id": "imy4kze5c6b9745",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1792,
+              560
+            ],
+            "crop_bbox_xyxy": [
+              15,
+              10,
+              1777,
+              548
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              304
+            ],
+            "final_size": [
+              1024,
+              320
+            ],
+            "source_sha256": "95fac8a9398db557bb27122f1da931d10e74cce63dad0c29ca1c53d6013e089d",
+            "sha256": "cd7359b50d78941d9bdd86f93102fe2771af72a48adef4bf36c22c9835e55514",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.vitals_plate.odette": {
+      "path": "res://assets/ui/button/lines/odette/vitals_plate.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "vitals",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（1024×320，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/vitals_plate.png",
+            "job_id": "imy4kzvj8d027bd",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1792,
+              560
+            ],
+            "crop_bbox_xyxy": [
+              18,
+              14,
+              1771,
+              542
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              304
+            ],
+            "final_size": [
+              1024,
+              320
+            ],
+            "source_sha256": "feb9b062d00ebdc59c7fb22a5850dc35c0804511b8584534b5ef14b8eab6972b",
+            "sha256": "ea4e9e02acae51580e95a7648eea95100f8de7a45dfbea436b6988ee6f1fb939",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.wave_bar": {
+      "path": "res://assets/ui/button/wave_bar.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×128，九宫格 margin 0，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.wave_bar.vesna/.odette）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/wave_bar.png",
+            "job_id": "imy4kyvca59a1ca",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              16,
+              12,
+              2031,
+              500
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "f83577a26275bc84dc52114f1f964c30027a6fdba8459529d3f1cfd426724cdd",
+            "sha256": "02996d82f56c360d99c534fb16cffa24d75c5a50d77cc5bb8cf3be3c776ad96f",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vodyanitsa"
+          }
+        ]
+      }
+    },
+    "panel.wave_bar.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/wave_bar.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "薇斯纳线·暗林苔绿 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/wave_bar.png",
+            "job_id": "imy4kze5p9a5b8f",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              12,
+              11,
+              2038,
+              500
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "a48c1b5456445eceaede02a0c5d599b603f7071723c90a52503dbb0bb8a55820",
+            "sha256": "68c1f9058b9702a8f337d014402db81a5c628aebe63d82f241913ea7835eecd6",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.wave_bar.odette": {
+      "path": "res://assets/ui/button/lines/odette/wave_bar.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "奥黛塔线·暮紫星轨 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/wave_bar.png",
+            "job_id": "imy4kzvkyef71e1",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              21,
+              18,
+              2026,
+              493
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "043191b734005b4ec972073873f152dc5159d41c98175cc01739b0c7c4e3e620",
+            "sha256": "0bd73da75347580034463c642f5d0c26922e70c7d07e3725eff9193c5d3189c9",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_character_skill.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/panel_character_skill.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 70,
+        "top": 70,
+        "right": 70,
+        "bottom": 70
+      },
+      "usage": "薇斯纳线·暗林苔绿 储备素材（512×512，九宫格 margin 70，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/panel_character_skill.png",
+            "job_id": "imy4kze5xdd1fad",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              109,
+              111,
+              914,
+              913
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              496
+            ],
+            "final_size": [
+              512,
+              512
+            ],
+            "source_sha256": "61d03d848bc2a67903b86b46c103bcf5880424f43df0f47831c980d188962e09",
+            "sha256": "27050a6a6a5c3e8f47e0bb8ea5cd778ee6a19fcce42a5fdb793aa466721115e3",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_character_skill.odette": {
+      "path": "res://assets/ui/button/lines/odette/panel_character_skill.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 70,
+        "top": 70,
+        "right": 70,
+        "bottom": 70
+      },
+      "usage": "奥黛塔线·暮紫星轨 储备素材（512×512，九宫格 margin 70，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/panel_character_skill.png",
+            "job_id": "imy4kzvmlb1b107",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              57,
+              66,
+              967,
+              957
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              496
+            ],
+            "final_size": [
+              512,
+              512
+            ],
+            "source_sha256": "d5055dcec493571f8549ecb5e32f61be993e8e06035812de44df73ffaeca19fd",
+            "sha256": "29aae610d57c0a0d3c551053d1ce1a8832f7b25ff75f9729dad3f726d5f88727",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_info_battle.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/panel_info_battle.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "薇斯纳线·暗林苔绿 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/panel_info_battle.png",
+            "job_id": "imy4kze64d0cc07",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              8,
+              12,
+              2042,
+              500
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "56f668c22e7e8c88b17585b59d3b6bb3f716e53dfd78908b9b3ef51fc5f4fa2f",
+            "sha256": "65ba195edd4a0f4e49f02e2c34402e0ee8a410eb33292ac0217bbdcc51283a50",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_info_battle.odette": {
+      "path": "res://assets/ui/button/lines/odette/panel_info_battle.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "奥黛塔线·暮紫星轨 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/panel_info_battle.png",
+            "job_id": "imy4kzvofd6aa86",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              13,
+              18,
+              2033,
+              496
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "50a9e6c2f2beb704b028bb4baccf8128b6e191aec8ab2acd41e63dad0fe3b997",
+            "sha256": "4ae257058a4edd01255742ac04620dd92014f79fc82ccf2d13eb7910fda3c6b1",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_info_unit.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/panel_info_unit.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 35,
+        "top": 35,
+        "right": 35,
+        "bottom": 35
+      },
+      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，九宫格 margin 35，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/panel_info_unit.png",
+            "job_id": "imy4kze6b15867a",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              51,
+              59,
+              976,
+              965
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "c61886d675af638c747634f3e053fb2ae076d76c88b35d5e1126060e4f5fcca3",
+            "sha256": "18311efdf2a4d965bfd9500f51176feee64aeb6966fccc00beab44773b7faec1",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_info_unit.odette": {
+      "path": "res://assets/ui/button/lines/odette/panel_info_unit.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 35,
+        "top": 35,
+        "right": 35,
+        "bottom": 35
+      },
+      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，九宫格 margin 35，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/panel_info_unit.png",
+            "job_id": "imy4kzvq809a96e",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              122,
+              125,
+              902,
+              898
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "2b87ed2a0063044171431e8de06f82794a1000c14f87029bc13cadfb6230aef6",
+            "sha256": "869d399396a13bd553186109484369074f27c3cda35cf0121b1aec74051e4cc9",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_info_preview.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/panel_info_preview.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "薇斯纳线·暗林苔绿 储备素材（512×256，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/panel_info_preview.png",
+            "job_id": "imy4kze6hc86047",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1536,
+              768
+            ],
+            "crop_bbox_xyxy": [
+              16,
+              19,
+              1513,
+              753
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              240
+            ],
+            "final_size": [
+              512,
+              256
+            ],
+            "source_sha256": "90206d47a43e4240416bd7bfc66dc5d126170b1f08d0d5adf1b5bc8fde91414e",
+            "sha256": "4734d5e30fa7d1b73fcdc1cbac5ead760bc2e4a6a4158924555a9857a46a231d",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.panel_info_preview.odette": {
+      "path": "res://assets/ui/button/lines/odette/panel_info_preview.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "奥黛塔线·暮紫星轨 储备素材（512×256，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/panel_info_preview.png",
+            "job_id": "imy4kzvro7a8614",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1536,
+              768
+            ],
+            "crop_bbox_xyxy": [
+              33,
+              38,
+              1502,
+              730
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              240
+            ],
+            "final_size": [
+              512,
+              256
+            ],
+            "source_sha256": "893e6e3a4986bb56c2a0eb723da90f3451f15eb5aa198bc945f0d84cebcac929",
+            "sha256": "4af7f10b3af5d05cccc11d2b86b39228c68570bd31bb97c2b5bd33a2be5dbb40",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.battle_result.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/battle_result_panel.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "result",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（1024×576，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/battle_result_panel.png",
+            "job_id": "imy4l0x1w7df4c7",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1536,
+              864
+            ],
+            "crop_bbox_xyxy": [
+              42,
+              49,
+              1488,
+              815
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              560
+            ],
+            "final_size": [
+              1024,
+              576
+            ],
+            "source_sha256": "72de5c4c2ee29f59349e2bcc90633b64aee0124baf0bfe4e1260f31389372ed6",
+            "sha256": "bdd6183aaf52594d7c4de72e654fe834c2969213b95037a53d868ea7a1b9e180",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.battle_result.odette": {
+      "path": "res://assets/ui/button/lines/odette/battle_result_panel.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "result",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch1"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（1024×576，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/battle_result_panel.png",
+            "job_id": "imy4l0x2436f12c",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1536,
+              864
+            ],
+            "crop_bbox_xyxy": [
+              37,
+              36,
+              1494,
+              827
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              560
+            ],
+            "final_size": [
+              1024,
+              576
+            ],
+            "source_sha256": "bf88004c220d90f971f493326ce22e0293a8c9ecb76df8a54b3d5ca608b06390",
+            "sha256": "637e8541a9a478c4c15b4e8da538e364650ef4af80d75b7a617e129a07cc5450",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "dialogue.chat_frame.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/dialogue_chat_frame.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "story",
+        "dialogue",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": {
+        "left": 68,
+        "top": 68,
+        "right": 68,
+        "bottom": 68
+      },
+      "usage": "薇斯纳线·暗林苔绿 储备素材（640×400，九宫格 margin 68，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/dialogue_chat_frame.png",
+            "job_id": "imy4l7zgj5bbadd",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1536,
+              960
+            ],
+            "crop_bbox_xyxy": [
+              54,
+              73,
+              1479,
+              888
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              624,
+              384
+            ],
+            "final_size": [
+              640,
+              400
+            ],
+            "source_sha256": "d9d6f6e13d1aa060764438eb6bb6bbc05224af45b7e32f4b8142662f287a47eb",
+            "sha256": "d1adaf7abc80150206b336d5cf7394c847361723efb4d5fe7b470d91cbc72609",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "dialogue.chat_frame.odette": {
+      "path": "res://assets/ui/button/lines/odette/dialogue_chat_frame.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "story",
+        "dialogue",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": {
+        "left": 68,
+        "top": 68,
+        "right": 68,
+        "bottom": 68
+      },
+      "usage": "奥黛塔线·暮紫星轨 储备素材（640×400，九宫格 margin 68，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/dialogue_chat_frame.png",
+            "job_id": "imy4l7zh1425237",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1536,
+              960
+            ],
+            "crop_bbox_xyxy": [
+              55,
+              56,
+              1480,
+              899
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              624,
+              384
+            ],
+            "final_size": [
+              640,
+              400
+            ],
+            "source_sha256": "d7baef96358ab0e86b60b65059e02390c89de4e24dc2a4a3efa957eadb5c6163",
+            "sha256": "91a71cb3ee3baeba803865ccf2056752d65bb13dfb06f57d0d838ddc09b19da0",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.story_title_card.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/story_title_card.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "story",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（1024×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/story_title_card.png",
+            "job_id": "imy4l5lbpbc5258",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              7,
+              12,
+              2040,
+              500
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              240
+            ],
+            "final_size": [
+              1024,
+              256
+            ],
+            "source_sha256": "b0d08bf000bce6cbe8645a7bc05dda29c0030cb6a67b8388dc6414ae3883b664",
+            "sha256": "a444774838530b837a7868078c447f01626ef08056cb34cb4e68ccb4b38917e8",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "panel.story_title_card.odette": {
+      "path": "res://assets/ui/button/lines/odette/story_title_card.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "story",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（1024×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/story_title_card.png",
+            "job_id": "imy4l673c942e8d",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              25,
+              22,
+              2022,
+              492
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              240
+            ],
+            "final_size": [
+              1024,
+              256
+            ],
+            "source_sha256": "5af73c07ac851e60d0a3c6891449f47bdaeb9f9330c7ed970905a95c11205d28",
+            "sha256": "ad04e05fc4fa756554eade33efce209c861750987009aeaea386ce8f0cf6225c",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_inscene.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/avatar_frame_inscene.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（227×227，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/avatar_frame_inscene.png",
+            "job_id": "imy4l5lay0b174d",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              149,
+              166,
+              866,
+              860
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              211,
+              211
+            ],
+            "final_size": [
+              227,
+              227
+            ],
+            "source_sha256": "8ad525c92e79784a02d54a4906827906031ac55d8154506479762ec864b62f06",
+            "sha256": "cb2eda7e18e2b3ada9f1bb8fee205c3e90b0e4321ad7d14b771713f0de8a9972",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_inscene.odette": {
+      "path": "res://assets/ui/button/lines/odette/avatar_frame_inscene.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（227×227，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/avatar_frame_inscene.png",
+            "job_id": "imy4l672gddb885",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              72,
+              76,
+              941,
+              951
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              211,
+              211
+            ],
+            "final_size": [
+              227,
+              227
+            ],
+            "source_sha256": "cc71c1aaf1acf5fc2d2982bd9cf655f732a3ff4e0882488b86fef176e55adac8",
+            "sha256": "fb716b0521cd4e7537ea191e33c1c03544b55b6214f1c41b461082cab1d027fc",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_shield.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/avatar_frame_shield.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/avatar_frame_shield.png",
+            "job_id": "imy4l5lb6aec9ce",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              19,
+              14,
+              1006,
+              1010
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "895f1861ec36a8d1d058e15b39a5f1384f507415228542fb57f4f2f4e1ff6cea",
+            "sha256": "5cdfefd44da4e21136e1508af2b36e8dc2ff6df51b768fab97d0810352809426",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_shield.odette": {
+      "path": "res://assets/ui/button/lines/odette/avatar_frame_shield.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/avatar_frame_shield.png",
+            "job_id": "imy4l672p2d0fd4",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              7,
+              4,
+              1018,
+              1020
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "0201625fa35a035afa8766695c78b90fa3e350ffcc31354e0c65c17cbfcde2a3",
+            "sha256": "a2aab9f5b5c1d8793d10f7fe22eb6367bbd5edd33edd179697a62538067bbd48",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_strike.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/avatar_frame_strike.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/avatar_frame_strike.png",
+            "job_id": "imy4l5lbcad7511",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              67,
+              98,
+              949,
+              924
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "bf6995658057d42fe8cf3a29f37ab541794adf4788f947e723ce7f05660b94db",
+            "sha256": "629807dc4a828fe86f9d1d675c40821e84e020d74564d7e7fc311e77af57066d",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_strike.odette": {
+      "path": "res://assets/ui/button/lines/odette/avatar_frame_strike.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/avatar_frame_strike.png",
+            "job_id": "imy4l672yd24530",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              85,
+              88,
+              937,
+              941
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "f3f30194713bb2bcef8ff72c26a1ec87b7fb9a59e416874abcb277464aba07ac",
+            "sha256": "dcb3bafba7f4552f00f4adc1995509a4338e9f8b0962f830b7bb171d97e91372",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_support.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/avatar_frame_support.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/avatar_frame_support.png",
+            "job_id": "imy4l5lbjd1ac97",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              113,
+              113,
+              909,
+              897
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "95d905df200d3db98ba1bb5f16e1cbe740f767b83136f72c38083bd4ceb6ce5c",
+            "sha256": "6cf57e0412e0b69291ba39239426889fea9c3696dda2343cee940573e2788217",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.avatar_frame_support.odette": {
+      "path": "res://assets/ui/button/lines/odette/avatar_frame_support.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/avatar_frame_support.png",
+            "job_id": "imy4l6737c3e104",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              87,
+              88,
+              929,
+              932
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "f3205e78fec9eb528f6402160bfe0f9d207e6e78fc2e91d15e2391ecc7f4961f",
+            "sha256": "876ccbd8a43ac0940d52edae2ae2186a546a1729975032bfeabffd61bdfeb44f",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.hud_skill_toggle.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/hud_skill_toggle.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_button",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/hud_skill_toggle.png",
+            "job_id": "imy4l5lbyb2f2ab",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              247,
+              239,
+              774,
+              775
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "a06270f9ff829fa0e130b7830b227eb15e45f0d81b4a935f112cb3e9ef39d22b",
+            "sha256": "779cf221af991b56c67910b74790ba5c74733298bfe7cae9f0b06d9aa4a02106",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.hud_skill_toggle.odette": {
+      "path": "res://assets/ui/button/lines/odette/hud_skill_toggle.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_button",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/hud_skill_toggle.png",
+            "job_id": "imy4l673h6463e1",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              212,
+              213,
+              811,
+              812
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "b4e87bca2259ae994592e5cd8f008962f5ce8d4a22d8bd0b770c57a5c8018e26",
+            "sha256": "37dc29533de87f1ba78fd7d26ae1f54c46f343cce66a3b5f358467d7f20842fc",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.hud_info_toggle.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/hud_info_toggle.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_button",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/hud_info_toggle.png",
+            "job_id": "imy4l5lc40276e1",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              303,
+              218,
+              721,
+              805
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "00e47b818ca1ae813a8e77a35959f26333a0927c6842eb7fca498fc79ba500ba",
+            "sha256": "014b0d01cdfd5537c4a32875cfd398bda26f939e7d49b3a2a8150e5bd1d4cc94",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.hud_info_toggle.odette": {
+      "path": "res://assets/ui/button/lines/odette/hud_info_toggle.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_button",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/hud_info_toggle.png",
+            "job_id": "imy4l673m784d64",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              337,
+              277,
+              688,
+              743
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              240,
+              240
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "db7c2aefe96609ace2f0ae9de617c870993a8a4118db988079e564f69c0566a9",
+            "sha256": "aeeac0a98d6f4d519d13acdfe40419cd151cb72f3d921dac43c8e57982803f30",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.hud_cover_toggle.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/hud_cover_toggle.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_button",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（512×128，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/hud_cover_toggle.png",
+            "job_id": "imy4l5lcb9a060a",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              26,
+              22,
+              2018,
+              491
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "9c54cdd72b78af9a706f246a8c50e8fb180ff6fffcbfc7a1c3999eaa2729b554",
+            "sha256": "58d170d30adcee09cafadabb5098f8164caf34041fd6ba9b0925666995ad6cdf",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "button.hud_cover_toggle.odette": {
+      "path": "res://assets/ui/button/lines/odette/hud_cover_toggle.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_button",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（512×128，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/hud_cover_toggle.png",
+            "job_id": "imy4l673q79c343",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              16,
+              23,
+              2032,
+              491
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "e44e3d1b90a6f26fe64293a1fad41b30e1eb9528a69140c74850d41452cf246e",
+            "sha256": "4a4de9ae8a83af3c67bd7fa54153f6a8ccdd44e7ffb7097d72c71d17073d1840",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "banner.turn_wing.vesna": {
+      "path": "res://assets/ui/banner/lines/vesna/turn_wing.png",
+      "category": "banner",
+      "tags": [
+        "battle_hud",
+        "turn_banner",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备素材（512×128，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/banner/lines/vesna/turn_wing.png",
+            "job_id": "imy4l5lch5a1ae7",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              21,
+              23,
+              2026,
+              488
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "db70cd1eb5a5eb091bbddda6fd8c2dc20c85767958326ceee0e0b8961c3d86ef",
+            "sha256": "e01bdf9f32294d9e2744c21110dbb4f1fe6d6e4899794b39a8def4653459d996",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "vesna",
+            "reserved_for_line": true
+          }
+        ]
+      }
+    },
+    "banner.turn_wing.odette": {
+      "path": "res://assets/ui/banner/lines/odette/turn_wing.png",
+      "category": "banner",
+      "tags": [
+        "battle_hud",
+        "turn_banner",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line",
+        "migration_batch2"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备素材（512×128，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_delegated_self_judge",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/banner/lines/odette/turn_wing.png",
+            "job_id": "imy4l673vf57925",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              14,
+              10,
+              2037,
+              502
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              496,
+              112
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "aa27b837c00ffa6f38708ad6b75fd84bf069453346e1dfcc5f75d7d0c3bcbfb9",
+            "sha256": "241df5ffacbebd35140b3c33c57e3e90946bdcac6f2112489d51d6fc6323996f",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "refs": [],
+            "glass_line": "odette",
+            "reserved_for_line": true
           }
         ]
       }

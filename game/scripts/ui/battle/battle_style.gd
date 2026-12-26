@@ -87,7 +87,7 @@ static func catalog_keys() -> Array[String]:
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
 			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
 			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY, TURN_BANNER_WING_KEY,
-			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY, RESULT_PANEL_KEY, VITALS_PLATE_KEY]:
+			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY, RESULT_PANEL_KEY, VITALS_PLATE_KEY, WAVE_BAR_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -105,7 +105,7 @@ static func avatar_frame_key(role: String) -> String:
 
 static func avatar_frame_path(role: String) -> String:
 	var key: String = avatar_frame_key(role)
-	return "" if key.is_empty() else UiStyleClass.ui_asset_path(key)
+	return "" if key.is_empty() else UiStyleClass.ui_asset_path(line_asset_key(key))
 
 
 static func avatar_pic_path(avatar_name: String) -> String:
@@ -155,15 +155,15 @@ static func aim_texture(enemy: bool) -> Texture2D:
 ## ---- 对话 / 剧情 ----
 
 static func chat_frame_texture() -> Texture2D:
-	return UiStyleClass.ui_texture(CHAT_FRAME_KEY)
+	return UiStyleClass.ui_texture(line_asset_key(CHAT_FRAME_KEY))
 
 
 static func chat_frame_slice() -> Dictionary:
-	return UiStyleClass.ui_slice(CHAT_FRAME_KEY)
+	return UiStyleClass.ui_slice(line_asset_key(CHAT_FRAME_KEY))
 
 
 static func story_avatar_frame_texture() -> Texture2D:
-	return UiStyleClass.ui_texture(STORY_AVATAR_FRAME_KEY)
+	return UiStyleClass.ui_texture(line_asset_key(STORY_AVATAR_FRAME_KEY))
 
 
 ## ---- 技能图标 / 状态图标 / 敌人意图 ----
@@ -201,31 +201,31 @@ static func intent_icon(icon: StringName) -> Texture2D:
 ## 换皮时改这里（或按规范把 *_style() 换成 StyleBoxTexture / 清单 key），不动 BattleHud 的结构与刷新契约。
 
 ## 2026-12-27 第 5 批（大件·HUD 浅玻璃）：Toast 与 INFO 面板浅底化（规范 §4 token）。
-const HUD_TOAST_BG: Color = Color(0.85, 0.94, 1.0, 0.80)
-const HUD_TOAST_BORDER: Color = Color(0.17, 0.29, 0.39, 0.95)
+const HUD_TOAST_BG: Color = Color(0.08, 0.17, 0.26, 0.82)
+const HUD_TOAST_BORDER: Color = Color(0.72, 0.84, 0.93, 0.85)
 const HUD_TOAST_CUT: float = 8.0
 const HUD_TOAST_BORDER_WIDTH: float = 1.5
 const HUD_TOAST_PAD_X: float = 18.0
 const HUD_TOAST_PAD_Y: float = 8.0
 const HUD_TOAST_FONT_SIZE: int = 17
-const HUD_TOAST_TEXT: Color = Color(0.063, 0.169, 0.271)
+const HUD_TOAST_TEXT: Color = Color(0.957, 0.984, 1.0)
 
 ## 2026-12-27 第 4 批（大件·HUD 浅玻璃）：条底/开关/面板按规范 §4 冰白玻璃 token 浅底化（深蓝墨文字）。
 const HUD_SKILL_STRIP_BG: Color = Color(0.82, 0.93, 1.0, 0.50)
 const HUD_SKILL_STRIP_RADIUS: int = 12
 
 ## 角色技能面板开关（原 alpha 0.88）与 INFO 开关（原 alpha 0.85）同款描边/圆角/字号，底色深浅不同。
-const HUD_TOGGLE_BG: Color = Color(0.85, 0.94, 1.0, 0.62)
-const HUD_INFO_TOGGLE_BG: Color = Color(0.85, 0.94, 1.0, 0.58)
-const HUD_COVER_BG: Color = Color(0.85, 0.94, 1.0, 0.58)
-const HUD_TOGGLE_HOVER_BG: Color = Color(0.90, 0.96, 1.0, 0.80)
-const HUD_TOGGLE_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
+const HUD_TOGGLE_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const HUD_INFO_TOGGLE_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const HUD_COVER_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const HUD_TOGGLE_HOVER_BG: Color = Color(0.16, 0.30, 0.42, 0.86)
+const HUD_TOGGLE_BORDER: Color = Color(0.76, 0.87, 0.95, 0.88)
 const HUD_TOGGLE_RADIUS: int = 10
-const HUD_TOGGLE_FONT_COLOR: Color = Color(0.063, 0.169, 0.271)
+const HUD_TOGGLE_FONT_COLOR: Color = Color(0.957, 0.984, 1.0)
 const HUD_TOGGLE_FONT_SIZE: int = 11
 
 const HUD_ROUND_LABEL_FONT_SIZE: int = 13
-const HUD_ROUND_LABEL_COLOR: Color = Color(0.72, 0.82, 0.95)
+const HUD_ROUND_LABEL_COLOR: Color = Color(0.86, 0.93, 0.99)
 const HUD_COVER_FONT_SIZE: int = 14
 
 
@@ -383,8 +383,20 @@ static func glass_overrides(kind: String = "hud") -> Dictionary:
 	}
 
 
+## 通用按线取素材 key（已迁移的 17 类素材均有 <base>.<line> 变体；默认线用基础 key）。
+static func line_asset_key(base_key: String, line: String = "") -> String:
+	var l: String = line if GLASS_LINE_ASSETS.has(line) else _glass_line
+	if l == GLASS_DEFAULT_LINE:
+		return base_key
+	return base_key + "." + l
+
+
 static func glass_text_color() -> Color:
 	return glass_palette().get("text", Color(0.957, 0.984, 1.0, 1.0))
+
+
+static func glass_text_secondary() -> Color:
+	return glass_palette().get("text_secondary", Color(0.78, 0.847, 0.91, 1.0))
 
 
 static func hud_skill_strip_glass_textures(line: String = "") -> Array:
@@ -462,7 +474,7 @@ static func hud_button_texture_key(kind: StringName) -> String:
 
 
 static func hud_button_texture(kind: StringName) -> Texture2D:
-	return UiStyleClass.ui_texture(hud_button_texture_key(kind))
+	return UiStyleClass.ui_texture(line_asset_key(hud_button_texture_key(kind)))
 
 
 static func hud_button_style(kind: StringName, modulate: Color) -> StyleBoxTexture:
@@ -498,34 +510,34 @@ static func apply_hud_cover_button(button: Button) -> void:
 ## 2026-12-27 第 6 批（大件·装饰面板）：角色技能面板底板改九宫格纹理（用户亲自验收的插件产物）。
 const CHARACTER_PANEL_TEXTURE_KEY: String = "button.panel_character_skill"
 const CHARACTER_PANEL_TEXTURE_MARGIN: int = 70
-const SKILL_PANEL_BG: Color = Color(0.85, 0.94, 1.0, 0.72)
-const SKILL_PANEL_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
+const SKILL_PANEL_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const SKILL_PANEL_BORDER: Color = Color(0.76, 0.87, 0.95, 0.85)
 const SKILL_PANEL_RADIUS: int = 12
-const SKILL_ROW_BG: Color = Color(0.90, 0.96, 1.0, 0.62)
-const SKILL_ROW_BORDER: Color = Color(0.17, 0.29, 0.39, 0.35)
+const SKILL_ROW_BG: Color = Color(0.14, 0.26, 0.36, 0.55)
+const SKILL_ROW_BORDER: Color = Color(0.76, 0.86, 0.94, 0.45)
 const SKILL_ROW_BORDER_WIDTH: float = 1.0
 const SKILL_ROW_CUT: float = 6.0
 const SKILL_ROW_RADIUS: int = 6
 const SKILL_ROW_PAD_X: float = 6.0
 const SKILL_ROW_PAD_Y: float = 5.0
 const SKILL_PANEL_TITLE_FONT_SIZE: int = 16
-const SKILL_PANEL_TITLE_COLOR: Color = Color(0.063, 0.169, 0.271)
+const SKILL_PANEL_TITLE_COLOR: Color = Color(0.957, 0.984, 1.0)
 const SKILL_PANEL_HINT_FONT_SIZE: int = 11
-const SKILL_PANEL_HINT_COLOR: Color = Color(0.22, 0.325, 0.42)
+const SKILL_PANEL_HINT_COLOR: Color = Color(0.78, 0.847, 0.91)
 const SKILL_PANEL_EMPTY_FONT_SIZE: int = 12
-const SKILL_PANEL_EMPTY_COLOR: Color = Color(0.22, 0.325, 0.42)
+const SKILL_PANEL_EMPTY_COLOR: Color = Color(0.78, 0.847, 0.91)
 const SKILL_ROW_NAME_FONT_SIZE: int = 14
-const SKILL_ROW_NAME_COLOR: Color = Color(0.063, 0.169, 0.271)
+const SKILL_ROW_NAME_COLOR: Color = Color(0.957, 0.984, 1.0)
 const SKILL_ROW_META_FONT_SIZE: int = 11
-const SKILL_ROW_META_COLOR: Color = Color(0.22, 0.325, 0.42)
+const SKILL_ROW_META_COLOR: Color = Color(0.78, 0.847, 0.91)
 const SKILL_ROW_DESC_FONT_SIZE: int = 11
-const SKILL_ROW_DESC_COLOR: Color = Color(0.071, 0.192, 0.302)
+const SKILL_ROW_DESC_COLOR: Color = Color(0.88, 0.93, 0.98)
 const SKILL_ROW_DISABLED_ICON_MODULATE: Color = Color(1, 1, 1, 0.38)
 const SKILL_ROW_DISABLED_NAME_MODULATE: Color = Color(1, 1, 1, 0.62)
 
 
 static func character_panel_texture() -> Texture2D:
-	return UiStyleClass.ui_texture(CHARACTER_PANEL_TEXTURE_KEY)
+	return UiStyleClass.ui_texture(line_asset_key(CHARACTER_PANEL_TEXTURE_KEY))
 
 
 static func character_panel_style() -> StyleBoxTexture:
@@ -539,7 +551,8 @@ static func character_panel_style() -> StyleBoxTexture:
 
 
 static func character_row_style() -> StyleBox:
-	return chamfer_style(SKILL_ROW_BG, SKILL_ROW_BORDER, SKILL_ROW_CUT, SKILL_ROW_PAD_X, SKILL_ROW_PAD_Y, SKILL_ROW_BORDER_WIDTH)
+	var pal: Dictionary = glass_palette()
+	return chamfer_style(pal.get("slot_bg", SKILL_ROW_BG), pal.get("slot_border", SKILL_ROW_BORDER), SKILL_ROW_CUT, SKILL_ROW_PAD_X, SKILL_ROW_PAD_Y, SKILL_ROW_BORDER_WIDTH)
 
 
 static func _apply_label_style(label: Label, size: int, color: Color) -> void:
@@ -548,71 +561,71 @@ static func _apply_label_style(label: Label, size: int, color: Color) -> void:
 
 
 static func apply_character_panel_title(label: Label) -> void:
-	_apply_label_style(label, SKILL_PANEL_TITLE_FONT_SIZE, SKILL_PANEL_TITLE_COLOR)
+	_apply_label_style(label, SKILL_PANEL_TITLE_FONT_SIZE, glass_text_color())
 
 
 static func apply_character_panel_hint(label: Label) -> void:
-	_apply_label_style(label, SKILL_PANEL_HINT_FONT_SIZE, SKILL_PANEL_HINT_COLOR)
+	_apply_label_style(label, SKILL_PANEL_HINT_FONT_SIZE, glass_text_secondary())
 
 
 static func apply_character_panel_empty(label: Label) -> void:
-	_apply_label_style(label, SKILL_PANEL_EMPTY_FONT_SIZE, SKILL_PANEL_EMPTY_COLOR)
+	_apply_label_style(label, SKILL_PANEL_EMPTY_FONT_SIZE, glass_text_secondary())
 
 
 static func apply_skill_row_name(label: Label) -> void:
-	_apply_label_style(label, SKILL_ROW_NAME_FONT_SIZE, SKILL_ROW_NAME_COLOR)
+	_apply_label_style(label, SKILL_ROW_NAME_FONT_SIZE, glass_text_color())
 
 
 static func apply_skill_row_meta(label: Label) -> void:
-	_apply_label_style(label, SKILL_ROW_META_FONT_SIZE, SKILL_ROW_META_COLOR)
+	_apply_label_style(label, SKILL_ROW_META_FONT_SIZE, glass_text_secondary())
 
 
 static func apply_skill_row_desc(label: Label) -> void:
-	_apply_label_style(label, SKILL_ROW_DESC_FONT_SIZE, SKILL_ROW_DESC_COLOR)
+	_apply_label_style(label, SKILL_ROW_DESC_FONT_SIZE, Color(0.88, 0.93, 0.98, 1.0))
 
 
 ## ---- 信息面板（BattleInfoPanel）卡片式样式（2026-12-27 第 3 步解耦：原值取自该组件）----
-const INFO_CARD_BG: Color = Color(0.85, 0.94, 1.0, 0.72)
-const INFO_CARD_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
+const INFO_CARD_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const INFO_CARD_BORDER: Color = Color(0.76, 0.87, 0.95, 0.85)
 ## 2026-12-27 第 5 批：InfoPanel 主体文字改用浅底深蓝墨 token（原 UiStyle.TEXT_MAIN/TEXT_DIM 为局外深底浅字）。
-const INFO_TEXT_MAIN: Color = Color(0.063, 0.169, 0.271)
-const INFO_TEXT_DIM: Color = Color(0.22, 0.325, 0.42)
+const INFO_TEXT_MAIN: Color = Color(0.957, 0.984, 1.0)
+const INFO_TEXT_DIM: Color = Color(0.78, 0.847, 0.91)
 const INFO_CARD_RADIUS: int = 14
 const INFO_CARD_PAD: int = 12
-const INFO_CHIP_BG: Color = Color(0.90, 0.96, 1.0, 0.62)
+const INFO_CHIP_BG: Color = Color(0.14, 0.26, 0.36, 0.62)
 const INFO_CHIP_CUT: float = 7.0
 const INFO_CHIP_PAD_X: float = 9.0
 const INFO_CHIP_PAD_Y: float = 3.0
 const INFO_CHIP_BORDER_WIDTH: float = 1.2
 const INFO_BATTLE_INFO_FONT_SIZE: int = 13
-const INFO_BATTLE_INFO_COLOR: Color = Color(0.071, 0.192, 0.302)
-const INFO_ACCENT_CURRENT: Color = Color("2f7bff")
-const INFO_ACCENT_TARGET: Color = Color("c2571f")
-const INFO_HIGHLIGHT: Color = Color("8a6a12")
-const INFO_ERROR: Color = Color("a8323d")
-const INFO_CHIP_HP: Color = Color("1f7a55")
-const INFO_CHIP_WILL: Color = Color("8a6a12")
-const INFO_CHIP_AP: Color = Color("2f7bff")
-const INFO_CHIP_EVADE: Color = Color("b4501f")
-const INFO_CHIP_ARMOR: Color = Color("38536b")
+const INFO_BATTLE_INFO_COLOR: Color = Color(0.90, 0.95, 0.99)
+const INFO_ACCENT_CURRENT: Color = Color("7fc4ff")
+const INFO_ACCENT_TARGET: Color = Color("ffb07a")
+const INFO_HIGHLIGHT: Color = Color("f4e5b1")
+const INFO_ERROR: Color = Color("ff8a94")
+const INFO_CHIP_HP: Color = Color("8fe0b8")
+const INFO_CHIP_WILL: Color = Color("f4e5b1")
+const INFO_CHIP_AP: Color = Color("7fc4ff")
+const INFO_CHIP_EVADE: Color = Color("ffb07a")
+const INFO_CHIP_ARMOR: Color = Color("b3c7da")
 const INFO_HEADER_FONT_SIZE: int = 12
-const INFO_HEADER_COLOR: Color = Color(0.22, 0.325, 0.42)
-const INFO_HEDIFF_HEADER_BG: Color = Color(0.82, 0.93, 1.0, 0.78)
-const INFO_HEDIFF_ROW_BG: Color = Color(0.90, 0.96, 1.0, 0.60)
+const INFO_HEADER_COLOR: Color = Color(0.78, 0.847, 0.91)
+const INFO_HEDIFF_HEADER_BG: Color = Color(0.16, 0.28, 0.38, 0.72)
+const INFO_HEDIFF_ROW_BG: Color = Color(0.12, 0.22, 0.31, 0.55)
 const INFO_HEDIFF_RADIUS: int = 4
 const INFO_HEDIFF_CUT: float = 6.0
-const INFO_HEDIFF_BORDER: Color = Color(0.17, 0.29, 0.39, 0.50)
+const INFO_HEDIFF_BORDER: Color = Color(0.76, 0.87, 0.95, 0.40)
 const INFO_HEDIFF_PAD_X: float = 5.0
 const INFO_HEDIFF_PAD_Y: float = 3.0
-const INFO_HEDIFF_HEADER_NAME_COLOR: Color = Color(0.063, 0.169, 0.271)
-const INFO_HEDIFF_DURATION_COLOR: Color = Color(0.184, 0.482, 1.0)
+const INFO_HEDIFF_HEADER_NAME_COLOR: Color = Color(0.957, 0.984, 1.0)
+const INFO_HEDIFF_DURATION_COLOR: Color = Color(0.62, 0.85, 1.0)
 const INFO_FORMULA_FONT_SIZE: int = 12
 ## 公式 BBCode 里的颜色串（必须与改前字符串逐字一致）。
-const INFO_BB_HIT: String = "#2f7bff"
-const INFO_BB_RANGE: String = "#1f7a55"
-const INFO_BB_EVADE: String = "#c2571f"
-const INFO_BB_DAMAGE: String = "#8a6a12"
-const INFO_BB_EQ: String = "#38536b"
+const INFO_BB_HIT: String = "#7fc4ff"
+const INFO_BB_RANGE: String = "#8fe0b8"
+const INFO_BB_EVADE: String = "#ffb07a"
+const INFO_BB_DAMAGE: String = "#f4e5b1"
+const INFO_BB_EQ: String = "#b3c7da"
 
 
 ## 2026-12-27 第 7 批（大件·装饰面板）：INFO 三张卡片改插件生成九宫格/整图纹理（用户亲自验收）。
@@ -641,7 +654,7 @@ static func info_card_texture_key(kind: StringName) -> String:
 
 
 static func info_card_texture(kind: StringName) -> Texture2D:
-	return UiStyleClass.ui_texture(info_card_texture_key(kind))
+	return UiStyleClass.ui_texture(line_asset_key(info_card_texture_key(kind)))
 
 
 static func info_card_style(kind: StringName) -> StyleBoxTexture:
@@ -696,13 +709,13 @@ static func apply_info_formula(formula: RichTextLabel) -> void:
 
 ## ---- 行动轴（TurnOrderBar）样式（2026-12-27 第 4 步解耦：原值取自该组件）----
 ## 2026-12-27 第 12 批（晨雪玻璃行动轴）：深色圆角卡片 → 浅玻璃右上切角卡 + 切角画框 / 深蓝墨 UID 角标。
-const ORDER_BACKDROP: Color = Color(0.86, 0.94, 1.0, 0.78)
-const ORDER_ALLY_BORDER: Color = Color(0.18, 0.44, 0.82, 0.95)
-const ORDER_ENEMY_BORDER: Color = Color(0.72, 0.22, 0.26, 0.95)
-const ORDER_CURRENT_BORDER: Color = Color(0.72, 0.53, 0.14, 1.0)
-const ORDER_UID_COLOR: Color = Color(0.95, 0.98, 1.0, 1.0)
+const ORDER_BACKDROP: Color = Color(0.10, 0.21, 0.31, 0.62)
+const ORDER_ALLY_BORDER: Color = Color(0.49, 0.78, 1.0, 0.95)
+const ORDER_ENEMY_BORDER: Color = Color(1.0, 0.48, 0.52, 0.95)
+const ORDER_CURRENT_BORDER: Color = Color(1.0, 0.84, 0.45, 1.0)
+const ORDER_UID_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
 const ORDER_UID_SHADOW: Color = Color(0.03, 0.07, 0.11, 0.9)
-const ORDER_UID_STRIP_BG: Color = Color(0.063, 0.169, 0.271, 0.82)
+const ORDER_UID_STRIP_BG: Color = Color(0.06, 0.14, 0.22, 0.82)
 const ORDER_UID_STRIP_CUT: float = 4.0
 const ORDER_FRAME_CUT: float = 8.0
 
@@ -738,28 +751,28 @@ static func order_frame_style(color: Color, width: int, filled: bool) -> StyleBo
 ## 2026-12-27 第 12 批（晨雪玻璃横幅）：浅冰白半透明切角玻璃条 + 两端霜枝星轨饰（插件整图）。
 ## 深蓝墨字 / 深金（大回合·胜利）/ 霜蓝（普通回合）/ 绯红（失败）；缺图只画玻璃条（安全回退）。
 const TURN_BANNER_WING_KEY: String = "banner.turn_wing"
-const BANNER_RESULT_VICTORY: Color = Color(0.62, 0.45, 0.10, 1.0)
-const BANNER_RESULT_DEFEAT: Color = Color(0.66, 0.18, 0.22, 1.0)
-const BANNER_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
-const BANNER_BAND_COLOR: Color = Color(0.86, 0.94, 1.0, 0.86)
-const BANNER_EDGE_COLOR: Color = Color(0.72, 0.53, 0.14, 0.95)
+const BANNER_RESULT_VICTORY: Color = Color(1.0, 0.87, 0.52, 1.0)
+const BANNER_RESULT_DEFEAT: Color = Color(1.0, 0.55, 0.59, 1.0)
+const BANNER_TEXT_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
+const BANNER_BAND_COLOR: Color = Color(0.10, 0.21, 0.31, 0.78)
+const BANNER_EDGE_COLOR: Color = Color(1.0, 0.84, 0.45, 0.95)
 ## 单位回合用的弱化线（霜蓝）。
-const BANNER_EDGE_DIM_COLOR: Color = Color(0.22, 0.50, 0.72, 0.78)
+const BANNER_EDGE_DIM_COLOR: Color = Color(0.58, 0.82, 1.0, 0.82)
 const BANNER_CUT: float = 14.0
 const BANNER_BORDER_WIDTH: float = 1.6
 const BANNER_WING_TINT_ALPHA: float = 0.82
 
 
 static func turn_banner_wing() -> Texture2D:
-	return UiStyleClass.ui_texture(TURN_BANNER_WING_KEY)
+	return UiStyleClass.ui_texture(line_asset_key(TURN_BANNER_WING_KEY))
 
 
 ## ---- 波次条（BattleWaveBar）样式 ----
 ## 2026-12-27 第 10 批：波次条改晨雪玻璃右上切角矩形（与 INFO 卡片/局外页切角统一；深蓝墨字）。
-const WAVE_BG_COLOR: Color = Color(0.86, 0.94, 1.0, 0.82)
-const WAVE_BORDER_COLOR: Color = Color(0.17, 0.29, 0.39, 0.90)
-const WAVE_TITLE_COLOR: Color = Color(0.063, 0.169, 0.271)
-const WAVE_SUB_COLOR: Color = Color(0.22, 0.325, 0.42)
+const WAVE_BG_COLOR: Color = Color(0.10, 0.21, 0.31, 0.78)
+const WAVE_BORDER_COLOR: Color = Color(0.76, 0.87, 0.95, 0.85)
+const WAVE_TITLE_COLOR: Color = Color(0.957, 0.984, 1.0)
+const WAVE_SUB_COLOR: Color = Color(0.80, 0.87, 0.93)
 const WAVE_CUT: float = 10.0
 
 
@@ -790,9 +803,9 @@ static func slot_lock_text(breathe: float) -> Color:
 
 ## ---- 剧本表现层（StoryView）样式（2026-12-27 第 5 步解耦：原值取自该组件）----
 const STORY_SPEAKER_FONT_SIZE: int = 22
-const STORY_SPEAKER_COLOR: Color = Color(0.42, 0.29, 0.08, 1.0)
+const STORY_SPEAKER_COLOR: Color = Color(0.93, 0.84, 0.64, 1.0)
 const STORY_TEXT_FONT_SIZE: int = 20
-const STORY_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const STORY_TEXT_COLOR: Color = Color(0.92, 0.96, 1.0, 1.0)
 const STORY_OBJECTIVE_FONT_SIZE: int = 18
 ## 2026-12-27 第 13 批（任务面板 / 开场标题卡换皮）：
 ## 目标面板 → 宽幅晨雪玻璃切角装饰底板（插件整图拉伸 512×192）；完成按钮 → 切角玻璃；
@@ -817,7 +830,7 @@ const STORY_OBJECTIVE_BUTTON_PAD_Y: float = 4.0
 const STORY_TITLE_BACKDROP: Color = Color(0.02, 0.014, 0.018, 0.84)
 const STORY_TITLE_BORDER: Color = Color(0.72, 0.14, 0.12, 1.0)
 const STORY_TITLE_FONT_SIZE: int = 30
-const STORY_TITLE_TEXT_COLOR: Color = Color(0.98, 0.93, 0.86, 1.0)
+const STORY_TITLE_TEXT_COLOR: Color = Color(1.0, 0.96, 0.90, 1.0)
 
 
 static func apply_story_speaker_label(label: Label) -> void:
@@ -828,6 +841,10 @@ static func apply_story_speaker_label(label: Label) -> void:
 static func apply_story_text_label(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", STORY_TEXT_FONT_SIZE)
 	label.add_theme_color_override("font_color", STORY_TEXT_COLOR)
+	label.add_theme_color_override("font_shadow_color", GLASS_TEXT_SHADOW_COLOR)
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_constant_override("shadow_outline_size", 3)
 
 
 static func story_objective_panel_style() -> StyleBoxTexture:
@@ -900,7 +917,7 @@ static func apply_story_objective_button(button: Button) -> void:
 
 static func story_title_card_style() -> StyleBoxTexture:
 	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = UiStyleClass.ui_texture(STORY_TITLE_CARD_KEY)
+	style.texture = UiStyleClass.ui_texture(line_asset_key(STORY_TITLE_CARD_KEY))
 	style.texture_margin_left = 0.0
 	style.texture_margin_top = 0.0
 	style.texture_margin_right = 0.0
@@ -915,11 +932,11 @@ static func apply_story_title_label(label: Label) -> void:
 
 ## ---- 剧情 SKIP 按钮（2026-12-27 第 14 批：深色默认按钮 → 晨雪玻璃切角小按钮）----
 const STORY_SKIP_FONT_SIZE: int = 16
-const STORY_SKIP_BG: Color = Color(0.86, 0.94, 1.0, 0.74)
-const STORY_SKIP_BORDER: Color = Color(0.17, 0.29, 0.39, 0.78)
-const STORY_SKIP_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.90)
-const STORY_SKIP_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.92)
-const STORY_SKIP_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const STORY_SKIP_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const STORY_SKIP_BORDER: Color = Color(0.76, 0.87, 0.95, 0.85)
+const STORY_SKIP_HOVER_BG: Color = Color(0.16, 0.30, 0.42, 0.86)
+const STORY_SKIP_PRESSED_BG: Color = Color(0.06, 0.15, 0.23, 0.90)
+const STORY_SKIP_TEXT_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
 const STORY_SKIP_CUT: float = 8.0
 const STORY_SKIP_BORDER_WIDTH: float = 1.2
 const STORY_SKIP_PAD_X: float = 8.0
@@ -946,24 +963,24 @@ static func apply_story_skip_button(button: Button) -> void:
 const SAVE_PICKER_DIM: Color = Color(0.02, 0.03, 0.05, 0.86)
 const SAVE_PICKER_TITLE_FONT_SIZE: int = 30
 const SAVE_PICKER_HINT_FONT_SIZE: int = 14
-const SAVE_PICKER_HINT_COLOR: Color = Color(0.78, 0.84, 0.9)
+const SAVE_PICKER_HINT_COLOR: Color = Color(0.80, 0.87, 0.93)
 ## 2026-12-27 第 16 批：存档槽位/取消按钮/存档名输入框由默认控件 → 晨雪玻璃切角（浅底深墨字）。
 const SAVE_PICKER_BUTTON_FONT_SIZE: int = 16
-const SAVE_PICKER_BUTTON_BG: Color = Color(0.86, 0.94, 1.0, 0.84)
-const SAVE_PICKER_BUTTON_BORDER: Color = Color(0.17, 0.29, 0.39, 0.86)
-const SAVE_PICKER_BUTTON_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.94)
-const SAVE_PICKER_BUTTON_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.95)
-const SAVE_PICKER_BUTTON_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const SAVE_PICKER_BUTTON_BG: Color = Color(0.10, 0.21, 0.31, 0.74)
+const SAVE_PICKER_BUTTON_BORDER: Color = Color(0.76, 0.87, 0.95, 0.85)
+const SAVE_PICKER_BUTTON_HOVER_BG: Color = Color(0.16, 0.30, 0.42, 0.86)
+const SAVE_PICKER_BUTTON_PRESSED_BG: Color = Color(0.06, 0.15, 0.23, 0.90)
+const SAVE_PICKER_BUTTON_TEXT_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
 const SAVE_PICKER_BUTTON_CUT: float = 8.0
 const SAVE_PICKER_BUTTON_BORDER_WIDTH: float = 1.2
 const SAVE_PICKER_BUTTON_PAD_X: float = 10.0
 const SAVE_PICKER_BUTTON_PAD_Y: float = 4.0
-const SAVE_PICKER_EDIT_BG: Color = Color(0.86, 0.94, 1.0, 0.86)
-const SAVE_PICKER_EDIT_BORDER: Color = Color(0.17, 0.29, 0.39, 0.78)
+const SAVE_PICKER_EDIT_BG: Color = Color(0.10, 0.21, 0.31, 0.78)
+const SAVE_PICKER_EDIT_BORDER: Color = Color(0.76, 0.87, 0.95, 0.78)
 const SAVE_PICKER_EDIT_CUT: float = 6.0
 const SAVE_PICKER_EDIT_BORDER_WIDTH: float = 1.0
-const SAVE_PICKER_EDIT_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
-const SAVE_PICKER_EDIT_PLACEHOLDER_COLOR: Color = Color(0.22, 0.325, 0.42, 0.72)
+const SAVE_PICKER_EDIT_TEXT_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
+const SAVE_PICKER_EDIT_PLACEHOLDER_COLOR: Color = Color(0.78, 0.847, 0.91, 0.72)
 const SAVE_PICKER_EDIT_PAD_X: float = 10.0
 const SAVE_PICKER_EDIT_PAD_Y: float = 6.0
 
@@ -1020,13 +1037,13 @@ static func apply_pause_title(label: Label) -> void:
 
 ## 2026-12-27 第 16 批：暂停菜单项（MenuBarItem）从裸文字/无底 → 晨雪玻璃切角按钮（浅底深蓝墨字）。
 const PAUSE_ITEM_FONT_SIZE: int = 24
-const PAUSE_ITEM_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
-const PAUSE_ITEM_BG: Color = Color(0.86, 0.94, 1.0, 0.82)
-const PAUSE_ITEM_BORDER: Color = Color(0.17, 0.29, 0.39, 0.82)
-const PAUSE_ITEM_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.94)
-const PAUSE_ITEM_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.94)
-const PAUSE_ITEM_DISABLED_BG: Color = Color(0.62, 0.74, 0.84, 0.55)
-const PAUSE_ITEM_DISABLED_BORDER: Color = Color(0.29, 0.39, 0.48, 0.60)
+const PAUSE_ITEM_TEXT_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
+const PAUSE_ITEM_BG: Color = Color(0.10, 0.21, 0.31, 0.78)
+const PAUSE_ITEM_BORDER: Color = Color(0.76, 0.87, 0.95, 0.85)
+const PAUSE_ITEM_HOVER_BG: Color = Color(0.16, 0.30, 0.42, 0.88)
+const PAUSE_ITEM_PRESSED_BG: Color = Color(0.06, 0.15, 0.23, 0.92)
+const PAUSE_ITEM_DISABLED_BG: Color = Color(0.08, 0.14, 0.20, 0.55)
+const PAUSE_ITEM_DISABLED_BORDER: Color = Color(0.45, 0.55, 0.65, 0.50)
 const PAUSE_ITEM_CUT: float = 10.0
 const PAUSE_ITEM_BORDER_WIDTH: float = 1.4
 const PAUSE_ITEM_PAD_X: float = 12.0
@@ -1053,9 +1070,9 @@ const RESULT_PANEL_KEY: String = "panel.battle_result"
 const RESULT_TITLE_FONT_SIZE: int = 26
 const RESULT_SCORE_FONT_SIZE: int = 20
 const RESULT_TIER_FONT_SIZE: int = 18
-const RESULT_TITLE_COLOR: Color = Color(0.42, 0.29, 0.08, 1.0)
-const RESULT_SCORE_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
-const RESULT_TIER_COLOR: Color = Color(0.18, 0.30, 0.42, 1.0)
+const RESULT_TITLE_COLOR: Color = Color(0.98, 0.90, 0.70, 1.0)
+const RESULT_SCORE_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
+const RESULT_TIER_COLOR: Color = Color(0.82, 0.88, 0.94, 1.0)
 const RESULT_CARD_SIZE: Vector2 = Vector2(560.0, 315.0)
 const RESULT_CARD_MARGIN_X: float = 44.0
 const RESULT_CARD_MARGIN_TOP: float = 38.0
@@ -1065,16 +1082,16 @@ const RESULT_BUTTON_CUT: float = 10.0
 const RESULT_BUTTON_BORDER_WIDTH: float = 1.4
 const RESULT_BUTTON_PAD_X: float = 12.0
 const RESULT_BUTTON_PAD_Y: float = 4.0
-const RESULT_BUTTON_PRIMARY_BG: Color = Color(0.082, 0.188, 0.298, 0.96)
-const RESULT_BUTTON_PRIMARY_BORDER: Color = Color(0.86, 0.94, 1.0, 0.90)
-const RESULT_BUTTON_PRIMARY_HOVER_BG: Color = Color(0.12, 0.26, 0.40, 0.98)
-const RESULT_BUTTON_PRIMARY_PRESSED_BG: Color = Color(0.06, 0.14, 0.23, 1.0)
-const RESULT_BUTTON_PRIMARY_TEXT: Color = Color(0.94, 0.98, 1.0, 1.0)
-const RESULT_BUTTON_SECONDARY_BG: Color = Color(0.86, 0.94, 1.0, 0.84)
-const RESULT_BUTTON_SECONDARY_BORDER: Color = Color(0.17, 0.29, 0.39, 0.86)
-const RESULT_BUTTON_SECONDARY_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.94)
-const RESULT_BUTTON_SECONDARY_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.95)
-const RESULT_BUTTON_SECONDARY_TEXT: Color = Color(0.063, 0.169, 0.271, 1.0)
+const RESULT_BUTTON_PRIMARY_BG: Color = Color(0.14, 0.28, 0.40, 0.92)
+const RESULT_BUTTON_PRIMARY_BORDER: Color = Color(0.90, 0.94, 0.98, 0.92)
+const RESULT_BUTTON_PRIMARY_HOVER_BG: Color = Color(0.20, 0.36, 0.50, 0.96)
+const RESULT_BUTTON_PRIMARY_PRESSED_BG: Color = Color(0.08, 0.18, 0.28, 0.98)
+const RESULT_BUTTON_PRIMARY_TEXT: Color = Color(0.957, 0.984, 1.0, 1.0)
+const RESULT_BUTTON_SECONDARY_BG: Color = Color(0.10, 0.21, 0.31, 0.72)
+const RESULT_BUTTON_SECONDARY_BORDER: Color = Color(0.76, 0.87, 0.95, 0.85)
+const RESULT_BUTTON_SECONDARY_HOVER_BG: Color = Color(0.16, 0.30, 0.42, 0.86)
+const RESULT_BUTTON_SECONDARY_PRESSED_BG: Color = Color(0.06, 0.15, 0.23, 0.90)
+const RESULT_BUTTON_SECONDARY_TEXT: Color = Color(0.957, 0.984, 1.0, 1.0)
 
 
 static func result_card_size() -> Vector2:
@@ -1083,7 +1100,7 @@ static func result_card_size() -> Vector2:
 
 static func result_panel_style() -> StyleBoxTexture:
 	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = UiStyleClass.ui_texture(RESULT_PANEL_KEY)
+	style.texture = UiStyleClass.ui_texture(line_asset_key(RESULT_PANEL_KEY))
 	style.texture_margin_left = 0.0
 	style.texture_margin_top = 0.0
 	style.texture_margin_right = 0.0
@@ -1150,4 +1167,10 @@ const VITALS_PLATE_KEY: String = "panel.vitals_plate"
 
 
 static func vitals_plate_texture() -> Texture2D:
-	return UiStyleClass.ui_texture(VITALS_PLATE_KEY)
+	return UiStyleClass.ui_texture(line_asset_key(VITALS_PLATE_KEY))
+
+
+## 波次条底板（新素材 panel.wave_bar，三线变体）。
+const WAVE_BAR_KEY: String = "panel.wave_bar"
+static func wave_bar_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(line_asset_key(WAVE_BAR_KEY))
