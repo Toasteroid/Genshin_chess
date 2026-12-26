@@ -3,15 +3,15 @@
   "_comment": "战斗 HUD 固定层样式金标（2026-12-27 皮肤层解耦前，从 HEAD 29b60b9c 的 scripts/ui/battle/battle_hud.gd 逐项采集）。BattleStyle 的 HUD 样式工厂与真实场景中的 HUD 节点必须与这些数值一致；换皮时属于有意变更，需同步更新本金标并说明。",
   "toast": {
     "bg": [
-      0.055,
-      0.075,
-      0.1,
-      0.94
+      0.85,
+      0.94,
+      1,
+      0.8
     ],
     "border": [
-      0.84,
-      0.62,
-      0.25,
+      0.17,
+      0.29,
+      0.39,
       0.95
     ],
     "border_width": 1,
@@ -20,9 +20,9 @@
     "pad_y": 8,
     "font_size": 17,
     "font_color": [
-      1,
-      0.91,
-      0.68
+      0.063,
+      0.169,
+      0.271
     ]
   },
   "skill_strip": {
@@ -222,81 +222,84 @@
   "info_panel": {
     "card": {
       "bg": [
-        0.11,
-        0.15,
-        0.2
+        0.85,
+        0.94,
+        1,
+        0.72
       ],
       "border_width": 1,
       "radius": 14,
       "pad": 12
     },
     "card_border": [
-      0.18,
-      0.24,
-      0.31
+      0.17,
+      0.29,
+      0.39,
+      0.9
     ],
     "chip_bg": [
-      0.07,
-      0.1,
-      0.14
+      0.9,
+      0.96,
+      1,
+      0.62
     ],
     "battle_info": {
       "font_size": 13,
       "color": [
-        0.78,
-        0.85,
-        0.93
+        0.071,
+        0.192,
+        0.302
       ]
     },
-    "accent_current": "#73b8ff",
-    "accent_target": "#ff9d6f",
-    "highlight": "#ffd479",
-    "error": "#ff8a8a",
-    "chip_hp": "#6fe0b0",
-    "chip_will": "#ffd479",
-    "chip_ap": "#73b8ff",
-    "chip_evade": "#ff9d6f",
-    "chip_armor": "#b9c4d4",
+    "accent_current": "2f7bff",
+    "accent_target": "c2571f",
+    "highlight": "8a6a12",
+    "error": "a8323d",
+    "chip_hp": "1f7a55",
+    "chip_will": "8a6a12",
+    "chip_ap": "2f7bff",
+    "chip_evade": "b4501f",
+    "chip_armor": "38536b",
     "header": {
       "font_size": 12,
       "color": [
-        0.68,
-        0.76,
-        0.86
+        0.22,
+        0.325,
+        0.42
       ]
     },
     "hediff_header_bg": [
-      0.08,
-      0.12,
-      0.17,
-      0.96
+      0.82,
+      0.93,
+      1,
+      0.78
     ],
     "hediff_row_bg": [
-      0.07,
-      0.1,
-      0.14,
-      0.82
+      0.9,
+      0.96,
+      1,
+      0.6
     ],
     "hediff_radius": 4,
     "hediff_pad_x": 5,
     "hediff_pad_y": 3,
     "hediff_header_name_color": [
-      0.82,
-      0.9,
-      1
+      0.063,
+      0.169,
+      0.271
     ],
     "hediff_duration_color": [
-      0.55,
-      0.78,
-      0.95
+      0.184,
+      0.482,
+      1
     ],
     "formula_font_size": 12,
     "bb": {
-      "hit": "#73b8ff",
-      "range": "#6fe0b0",
-      "evade": "#ff9d6f",
-      "damage": "#ffd479",
-      "eq": "#8c96a8"
+      "hit": "#2f7bff",
+      "range": "#1f7a55",
+      "evade": "#c2571f",
+      "damage": "#8a6a12",
+      "eq": "#38536b"
     }
   },
   "turn_order_bar": {

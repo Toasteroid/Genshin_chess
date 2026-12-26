@@ -4374,3 +4374,19 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 门禁：`check_volumes -Scope shared` **PASS（210s）**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 71.5s**；ARCH/COMMIT PASS、SMOKE_EXIT=0。
 - 影响面：写 `battle_style.gd`（token 值 + cover 工厂）、`battle_ui_skin_golden.json`、`battle_ui_shot.gd`、实拍 PNG、文档；无 data/assets 变更（四卷指纹不变）；用户路径：左下「技能▶/◀」、右侧「INFO▶/◀」、右下「掩体边界」、底部技能条底、左下角色技能面板——位置/尺寸/点击/开关/只读语义不变。
 - 未做/下一步：INFO 面板浅底化（含 accent/chip 色适配）、行动轴/回合横幅/波次条/目标面板/Toast 浅玻璃、三个条（HP/WILL/弹匣 shader 框体）与四档血条框蒙版、台词框重做、HUD 玻璃纹理（九宫格/霜饰）与按钮皮肤贴图化。
+
+---
+
+## 一六〇、2026-12-27 规范 v1.0 第五批（大件·HUD 浅玻璃）：INFO 面板主体/卡片 + Toast 浅底化 + INFO 药丸文字改深墨（代理按用户授权自由行动）
+
+**背景**：接一五九（展开按钮/掩体按钮/底部技能条底/角色技能面板浅底化），本批把 INFO 面板卡片（战斗信息 / 当前角色或选中目标 / 开火预判）与 Toast 一并按 §4 token 浅底化；用户此时指示「浅玻璃面板太素，可用插件生成带周边缠绕装饰的细边面板，每件单独生成」（下一批执行）。
+
+**落地决策**：
+- `battle_style.gd` token 改值（形状/字号不变）：INFO_CARD_BG (0.85,0.94,1.0,0.72)、INFO_CARD_BORDER #2B4A63、INFO_CHIP_BG (0.90,0.96,1.0,0.62)；文字 INFO_BATTLE_INFO_COLOR #12314D、INFO_HEADER_COLOR #38536B、INFO_HEDIFF_HEADER_NAME_COLOR #102B45、INFO_HEDIFF_DURATION_COLOR #2F7BFF；hediff 条底 (0.82,0.93,1.0,0.78)/(0.90,0.96,1.0,0.60)；强调/语义色按浅底适配：accent_current #2f7bff、accent_target #c2571f、highlight #8a6a12、error #a8323d、chip_hp #1f7a55、chip_will #8a6a12、chip_ap #2f7bff、chip_evade #b4501f、chip_armor #38536b；BB 码颜色串同步（hit #2f7bff / range #1f7a55 / evade #c2571f / damage #8a6a12 / eq #38536b）。Toast：HUD_TOAST_BG (0.85,0.94,1.0,0.80)、边框 #2B4A63、文字 #102B45。
+- **INFO 文字来源修正**：InfoPanel 原直接套用 `UiStyleClass.TEXT_MAIN/TEXT_DIM`（局外深底浅字 #e8eef6/#8fa3b8）→ 浅玻璃上对比不足；新增 `INFO_TEXT_MAIN #102B45 / INFO_TEXT_DIM #38536B` 与 `BattleStyleClass.info_pill(text, background, border)`（浅底 + 深墨字；原 `UiStyleClass.pill` 文字固定浅色），info_panel.gd 全部替换（7 处文字色 + chip 药丸 1 处）。
+- 金标：`battle_ui_skin_golden.json` 更新 `toast` 与 `info_panel` 两段（BB 串保留 # 前缀）。
+- 测试：`test_battle_ui_decoupling` 131→**132 项**（新增守卫：InfoPanel 不直接套用 UiStyleClass.TEXT_* 且 chip 经 `BattleStyleClass.info_pill(`）；`test_ui_battle_info_panel` 33、`test_hud_layout` 22、`test_invalid_fire_toast` 8 全绿。
+- 实拍：`doc/战斗内UI替换_第五批_INFO与Toast浅玻璃_3v3_我方回合_1920x1080.png`（--open-panels；放大核对 INFO 卡片正文/药丸/栏目文字为深蓝墨、对比正常）。
+- 门禁：`check_volumes -Scope shared` **PASS（228s）**；全量 **247 套件 / 9,993 断言 / 0 失败 / WALL 79.9s**；ARCH/COMMIT PASS、SMOKE_EXIT=0。
+- 影响面：写 `battle_style.gd`（token + info_pill）、`info_panel.gd`（文字色来源 + chip）、`battle_ui_skin_golden.json`、`test_battle_ui_decoupling.gd`、实拍 PNG、文档；无 data/assets 变更（四卷指纹不变）；用户路径：INFO 面板（战斗信息/当前角色/选中目标/开火预判/状态行）与顶部 Toast——布局/点击穿透/只读/自动淡出不变。
+- 未做 / 下一步：按用户新指示用 `game_material` 逐件生成「周边缠绕装饰的细边」晨雪玻璃面板（角色技能面板/INFO 卡片/展开按钮/底部技能横条等，九宫格或整图），替换当前纯 StyleBoxFlat 浅底；行动轴/回合横幅/波次条/目标面板；三个条与四档血条框；台词框重做。

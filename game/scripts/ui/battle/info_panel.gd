@@ -320,7 +320,7 @@ func _chip_row(texts: Array[String], colors: Array[Color]) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	for index: int in texts.size():
-		row.add_child(UiStyleClass.pill(texts[index], BattleStyleClass.INFO_CHIP_BG, colors[index]))
+		row.add_child(BattleStyleClass.info_pill(texts[index], BattleStyleClass.INFO_CHIP_BG, colors[index]))
 	return row
 
 
@@ -334,7 +334,7 @@ func _build_battle_info_card() -> void:
 	body.add_child(UiStyleClass.label("战斗信息", BattleStyleClass.INFO_BATTLE_INFO_FONT_SIZE,
 		BattleStyleClass.INFO_BATTLE_INFO_COLOR, true))
 	for line: String in _battle_info:
-		body.add_child(UiStyleClass.label(line, 12, UiStyleClass.TEXT_DIM))
+		body.add_child(UiStyleClass.label(line, 12, BattleStyleClass.INFO_TEXT_DIM))
 	_root.add_child(card)
 
 
@@ -347,7 +347,7 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 	body.add_theme_constant_override("separation", 6)
 	card.add_child(body)
 	body.add_child(UiStyleClass.label("选中目标" if is_target else "当前角色", 12, accent, true))
-	body.add_child(UiStyleClass.label(_display_name(unit), 18, UiStyleClass.TEXT_MAIN, true))
+	body.add_child(UiStyleClass.label(_display_name(unit), 18, BattleStyleClass.INFO_TEXT_MAIN, true))
 	body.add_child(_chip_row(
 		["HP %d/%d" % [unit.get_hp(), unit.get_max_hp()],
 		 "WILL %d" % int(round(unit.get_will())),
@@ -385,7 +385,7 @@ func _add_section(body: VBoxContainer, section: String, lines_body: PackedString
 	if collapsed:
 		return
 	for line: String in lines_body:
-		body.add_child(UiStyleClass.label(line, 11, UiStyleClass.TEXT_DIM))
+		body.add_child(UiStyleClass.label(line, 11, BattleStyleClass.INFO_TEXT_DIM))
 
 
 ## 状态表：三列【命名】【效果】【持续时间】，每行一张浅色底条。
@@ -403,7 +403,7 @@ func _add_hediff_table(body: VBoxContainer, unit: UnitState) -> void:
 	if collapsed:
 		return
 	if hediffs.is_empty():
-		body.add_child(UiStyleClass.label("无", 11, UiStyleClass.TEXT_DIM))
+		body.add_child(UiStyleClass.label("无", 11, BattleStyleClass.INFO_TEXT_DIM))
 		return
 	body.add_child(_hediff_row("【命名】", "【效果】", "【持续时间】", true))
 	for hediff: HediffInstance in hediffs:
@@ -429,7 +429,7 @@ func _hediff_row(name_text: String, effect_text: String, duration_text: String, 
 	top_row.add_theme_constant_override("separation", 6)
 	body.add_child(top_row)
 	var name_label: Label = UiStyleClass.label(name_text, 11,
-		BattleStyleClass.INFO_HEDIFF_HEADER_NAME_COLOR if is_header else UiStyleClass.TEXT_MAIN)
+		BattleStyleClass.INFO_HEDIFF_HEADER_NAME_COLOR if is_header else BattleStyleClass.INFO_TEXT_MAIN)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_row.add_child(name_label)
@@ -441,7 +441,7 @@ func _hediff_row(name_text: String, effect_text: String, duration_text: String, 
 	top_row.add_child(duration_label)
 	# 效果单独一行，保证长描述能换行，不被第三列挤掉。
 	var effect_label: Label = UiStyleClass.label(effect_text, 10,
-		BattleStyleClass.INFO_HEADER_COLOR if is_header else UiStyleClass.TEXT_DIM)
+		BattleStyleClass.INFO_HEADER_COLOR if is_header else BattleStyleClass.INFO_TEXT_DIM)
 	effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(effect_label)
 	return panel
@@ -470,7 +470,7 @@ func _build_preview_card() -> void:
 	BattleStyleClass.apply_info_formula(formula)
 	body.add_child(formula)
 	for line: String in _preview.describe():
-		body.add_child(UiStyleClass.label(line, 11, UiStyleClass.TEXT_DIM))
+		body.add_child(UiStyleClass.label(line, 11, BattleStyleClass.INFO_TEXT_DIM))
 	_add_section(body, SECTION_SOURCES, _preview.sources_lines())
 	_root.add_child(card)
 

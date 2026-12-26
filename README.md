@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**247 套件 / 9,992 断言 / 0 失败 / 约 72 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **210s PASS**）。
+当前基线：**247 套件 / 9,993 断言 / 0 失败 / 约 80 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **228s PASS**）。
 
 ## 目录结构
 
@@ -115,6 +115,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 
 ## 最近更新
 
+- **2026-12-27 规范 v1.0 第五批·大件（HUD 浅玻璃：INFO 面板 + Toast）**：INFO 卡片/药丸/文字/hediff 行与 Toast 按 §4 token 浅底化（强调/语义色浅底适配，BB 串同步）；info_panel.gd 不再套用局外 `UiStyleClass.TEXT_*`，新增 `INFO_TEXT_MAIN/INFO_TEXT_DIM` + `BattleStyleClass.info_pill`；金标更新 `toast`/`info_panel`；`test_battle_ui_decoupling` **132 项**（新增 InfoPanel 文字来源守卫）；`test_ui_battle_info_panel` 33、`test_hud_layout` 22、`test_invalid_fire_toast` 8 全绿；实拍 `doc/战斗内UI替换_第五批_INFO与Toast浅玻璃_3v3_我方回合_1920x1080.png`；无 data/assets 变更 → 四卷指纹不变；`check_volumes -Scope shared` **228s PASS**；全量 **247 套件 / 9,993 断言 / 0 失败 / WALL 79.9s**。用户新指示：浅玻璃面板偏素 → 用插件逐件生成「周边缠绕装饰的细边」面板（下一批）。详见 DECISIONS 一六〇。
 - **2026-12-27 规范 v1.0 第四批·大件（HUD 浅玻璃）**：左下「技能▶/◀」、右侧「INFO▶/◀」、右下「掩体边界」按钮 + 底部技能条底 + 角色技能面板按规范 §4 token 浅底化（冰白玻璃底 + 深蓝墨字；仍 StyleBoxFlat，纹理/霜饰待后续素材批次）；`apply_hud_cover_button` 补三态样式；`battle_ui_skin_golden.json` 更新 4 段；`test_battle_ui_decoupling` 131 等全绿；实拍 `doc/战斗内UI替换_第四批_HUD浅玻璃_3v3_我方回合_1920x1080.png`（`battle_ui_shot.gd` 新增 `--open-panels`）；无 data/assets 变更 → 四卷指纹不变；`check_volumes -Scope shared` **210s PASS**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 71.5s**。详见 DECISIONS 一五九。
 - **2026-12-27 规范 v1.0 第三批·大件（头像框）**：职业头像框 ×3（shield 菱形 / support 方框 / strike 圆环 256×256）+ 剧情头像框（透明圆窗 227×227）走 `game_material` image 管线（用户离开授权自由行动 → 代理自动审核选优 `selection: auto_under_user_free_hand`，回归后可复核）；预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 4 key provenance；`test_ui_asset_catalog` **33 项**；`test_ui_battle_hero_portrait` 59、`test_story_view` 23；四卷指纹重签；实拍 `doc/战斗内UI替换_第三批头像框_3v3_我方回合_1920x1080.png`（左上 HeroPortrait 新框）；chat_frame 候选 2.7:1 与 493×293 契约不符未入库（旧图保留）；`check_volumes -Scope shared` **231s PASS**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 81.1s**。详见 DECISIONS 一五八。
 - **2026-12-27 规范 v1.0 第二批：意图 ×4（统一 128×128）+ 状态 ×4 + 敌方准星 + 悔棋入库**：10 个透明方图图标走 `game_material` image 管线（每项 2 候选、自动审核 + 用户最终验收推荐候选）；预乘 Lanczos 同名覆盖（意图 128×128；状态/准星/悔棋 36×36）；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 10 key provenance；阵亡=红 X、倒地=微金叹号、逃跑=深红叹号、眩晕=四芒星+旋转弧线（无文字）、敌方准星=通体深红、悔棋=回转箭头；`test_ui_asset_catalog` **32 项**、`test_enemy_intent_icon` **52 项**（意图统一 128×128）；四卷指纹重签；实拍 `doc/战斗内UI替换_第二批图标_3v3_我方回合_1920x1080.png`；`check_volumes -Scope shared` **217s PASS**；全量 **247 套件 / 9,991 断言 / 0 失败 / WALL 78.5s**。详见 DECISIONS 一五七。

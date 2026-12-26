@@ -1,5 +1,14 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第五批·大件·HUD 浅玻璃：INFO 面板 + Toast 浅底化 + 药丸文字深墨）
+
+- **token 浅底化**：`battle_style.gd` INFO 卡片/药丸/文字/hediff 条/强调与语义色按浅底适配（accent_current #2f7bff、target #c2571f、highlight #8a6a12、error #a8323d、chip_hp #1f7a55、chip_will #8a6a12、chip_ap #2f7bff、chip_evade #b4501f、chip_armor #38536b；BB 串同步）；Toast 浅玻璃 + 深蓝墨字。
+- **INFO 文字来源修正**：info_panel.gd 不再直接套用 `UiStyleClass.TEXT_MAIN/TEXT_DIM`（局外浅字），新增 `INFO_TEXT_MAIN/INFO_TEXT_DIM` 与 `BattleStyleClass.info_pill`（浅底深墨药丸），7 处文字色 + chip 药丸全部改走 BattleStyle。
+- **金标/测试**：`battle_ui_skin_golden.json` 更新 `toast` 与 `info_panel`；`test_battle_ui_decoupling` 131→**132 项**（新增 InfoPanel 文字来源守卫）；`test_ui_battle_info_panel` 33、`test_hud_layout` 22、`test_invalid_fire_toast` 8 全绿；无 data/assets 变更（四卷指纹不变）。
+- **实拍**：`doc/战斗内UI替换_第五批_INFO与Toast浅玻璃_3v3_我方回合_1920x1080.png`（--open-panels；放大核对 INFO 正文/药丸/栏目深墨可读）。
+- **用户新指示（2026-12-27）**：浅玻璃面板偏素 → 用插件 `game_material` 生成「周边缠绕装饰的细边」面板，每一件单独生成（下一批执行：角色技能面板 / INFO 卡片 / 展开按钮 / 底部技能横条等）。
+- **门禁**：`check_volumes -Scope shared` **228s PASS**；全量 **247 套件 / 9,993 断言 / 0 失败 / WALL 79.9s**。详见 DECISIONS 一六〇。
+
 ## 2026-12-27（规范 v1.0 第四批·大件·HUD 浅玻璃：展开按钮 ×2 + 掩体按钮 + 底部技能条底 + 角色技能面板）
 
 - **token 浅底化**：`battle_style.gd` 按 §4 冰白玻璃/深蓝墨 token 改值（形状/字号/结构不变）——HUD_TOGGLE_BG/INFO_TOGGLE_BG/HUD_COVER_BG 浅玻璃、hover 更亮、边框 #2B4A63、字色 #102B45；`apply_hud_cover_button` 增加 normal/hover/pressed 三态浅玻璃 + 深蓝墨字；HUD_SKILL_STRIP_BG (0.82,0.93,1.0,0.50)；角色技能面板 bg/border/row 浅玻璃 + 标题/提示/空态/行名/元信息/描述文字改深蓝墨系。

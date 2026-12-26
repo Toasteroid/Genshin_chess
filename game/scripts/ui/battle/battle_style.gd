@@ -194,13 +194,14 @@ static func intent_icon(icon: StringName) -> Texture2D:
 ## 这里只放「外观」：颜色/字号/面板样式。位置、尺寸、行为与数据读取仍归各组件。
 ## 换皮时改这里（或按规范把 *_style() 换成 StyleBoxTexture / 清单 key），不动 BattleHud 的结构与刷新契约。
 
-const HUD_TOAST_BG: Color = Color(0.055, 0.075, 0.10, 0.94)
-const HUD_TOAST_BORDER: Color = Color(0.84, 0.62, 0.25, 0.95)
+## 2026-12-27 第 5 批（大件·HUD 浅玻璃）：Toast 与 INFO 面板浅底化（规范 §4 token）。
+const HUD_TOAST_BG: Color = Color(0.85, 0.94, 1.0, 0.80)
+const HUD_TOAST_BORDER: Color = Color(0.17, 0.29, 0.39, 0.95)
 const HUD_TOAST_RADIUS: int = 8
 const HUD_TOAST_PAD_X: float = 18.0
 const HUD_TOAST_PAD_Y: float = 8.0
 const HUD_TOAST_FONT_SIZE: int = 17
-const HUD_TOAST_TEXT: Color = Color(1.0, 0.91, 0.68)
+const HUD_TOAST_TEXT: Color = Color(0.063, 0.169, 0.271)
 
 ## 2026-12-27 第 4 批（大件·HUD 浅玻璃）：条底/开关/面板按规范 §4 冰白玻璃 token 浅底化（深蓝墨文字）。
 const HUD_SKILL_STRIP_BG: Color = Color(0.82, 0.93, 1.0, 0.50)
@@ -346,42 +347,53 @@ static func apply_skill_row_desc(label: Label) -> void:
 
 
 ## ---- 信息面板（BattleInfoPanel）卡片式样式（2026-12-27 第 3 步解耦：原值取自该组件）----
-const INFO_CARD_BG: Color = Color(0.11, 0.15, 0.20)
-const INFO_CARD_BORDER: Color = Color(0.18, 0.24, 0.31)
+const INFO_CARD_BG: Color = Color(0.85, 0.94, 1.0, 0.72)
+const INFO_CARD_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
+## 2026-12-27 第 5 批：InfoPanel 主体文字改用浅底深蓝墨 token（原 UiStyle.TEXT_MAIN/TEXT_DIM 为局外深底浅字）。
+const INFO_TEXT_MAIN: Color = Color(0.063, 0.169, 0.271)
+const INFO_TEXT_DIM: Color = Color(0.22, 0.325, 0.42)
 const INFO_CARD_RADIUS: int = 14
 const INFO_CARD_PAD: int = 12
-const INFO_CHIP_BG: Color = Color(0.07, 0.10, 0.14)
+const INFO_CHIP_BG: Color = Color(0.90, 0.96, 1.0, 0.62)
 const INFO_BATTLE_INFO_FONT_SIZE: int = 13
-const INFO_BATTLE_INFO_COLOR: Color = Color(0.78, 0.85, 0.93)
-const INFO_ACCENT_CURRENT: Color = Color("73b8ff")
-const INFO_ACCENT_TARGET: Color = Color("ff9d6f")
-const INFO_HIGHLIGHT: Color = Color("ffd479")
-const INFO_ERROR: Color = Color("ff8a8a")
-const INFO_CHIP_HP: Color = Color("6fe0b0")
-const INFO_CHIP_WILL: Color = Color("ffd479")
-const INFO_CHIP_AP: Color = Color("73b8ff")
-const INFO_CHIP_EVADE: Color = Color("ff9d6f")
-const INFO_CHIP_ARMOR: Color = Color("b9c4d4")
+const INFO_BATTLE_INFO_COLOR: Color = Color(0.071, 0.192, 0.302)
+const INFO_ACCENT_CURRENT: Color = Color("2f7bff")
+const INFO_ACCENT_TARGET: Color = Color("c2571f")
+const INFO_HIGHLIGHT: Color = Color("8a6a12")
+const INFO_ERROR: Color = Color("a8323d")
+const INFO_CHIP_HP: Color = Color("1f7a55")
+const INFO_CHIP_WILL: Color = Color("8a6a12")
+const INFO_CHIP_AP: Color = Color("2f7bff")
+const INFO_CHIP_EVADE: Color = Color("b4501f")
+const INFO_CHIP_ARMOR: Color = Color("38536b")
 const INFO_HEADER_FONT_SIZE: int = 12
-const INFO_HEADER_COLOR: Color = Color(0.68, 0.76, 0.86)
-const INFO_HEDIFF_HEADER_BG: Color = Color(0.08, 0.12, 0.17, 0.96)
-const INFO_HEDIFF_ROW_BG: Color = Color(0.07, 0.10, 0.14, 0.82)
+const INFO_HEADER_COLOR: Color = Color(0.22, 0.325, 0.42)
+const INFO_HEDIFF_HEADER_BG: Color = Color(0.82, 0.93, 1.0, 0.78)
+const INFO_HEDIFF_ROW_BG: Color = Color(0.90, 0.96, 1.0, 0.60)
 const INFO_HEDIFF_RADIUS: int = 4
 const INFO_HEDIFF_PAD_X: float = 5.0
 const INFO_HEDIFF_PAD_Y: float = 3.0
-const INFO_HEDIFF_HEADER_NAME_COLOR: Color = Color(0.82, 0.90, 1.0)
-const INFO_HEDIFF_DURATION_COLOR: Color = Color(0.55, 0.78, 0.95)
+const INFO_HEDIFF_HEADER_NAME_COLOR: Color = Color(0.063, 0.169, 0.271)
+const INFO_HEDIFF_DURATION_COLOR: Color = Color(0.184, 0.482, 1.0)
 const INFO_FORMULA_FONT_SIZE: int = 12
 ## 公式 BBCode 里的颜色串（必须与改前字符串逐字一致）。
-const INFO_BB_HIT: String = "#73b8ff"
-const INFO_BB_RANGE: String = "#6fe0b0"
-const INFO_BB_EVADE: String = "#ff9d6f"
-const INFO_BB_DAMAGE: String = "#ffd479"
-const INFO_BB_EQ: String = "#8c96a8"
+const INFO_BB_HIT: String = "#2f7bff"
+const INFO_BB_RANGE: String = "#1f7a55"
+const INFO_BB_EVADE: String = "#c2571f"
+const INFO_BB_DAMAGE: String = "#8a6a12"
+const INFO_BB_EQ: String = "#38536b"
 
 
 static func info_card_style(border: Color) -> StyleBoxFlat:
 	return UiStyleClass.panel_style(INFO_CARD_BG, border, INFO_CARD_RADIUS, INFO_CARD_PAD)
+
+
+## 2026-12-27 第 5 批：INFO 药丸 chip（浅底 + 深蓝墨字；原 UiStyleClass.pill 文字固定用局外 TEXT_MAIN 浅色）。
+static func info_pill(text: String, background: Color, border: Color) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiStyleClass.panel_style(background, border, 999, 8))
+	panel.add_child(UiStyleClass.label(text, 11, INFO_TEXT_MAIN))
+	return panel
 
 
 static func apply_info_header_button(button: Button) -> void:

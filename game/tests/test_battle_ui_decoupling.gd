@@ -61,6 +61,7 @@ func _run() -> void:
 	_test_story_and_picker_skin_parity()
 	_test_delayed_screen_skin_extraction()
 	_test_delayed_screen_skin_parity()
+	_test_info_text_skin_extraction()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -350,6 +351,17 @@ func _test_delayed_screen_skin_parity() -> void:
 	_check("皮肤金标：悔棋按钮可用/置灰 modulate",
 		_color_close(BattleStyleClass.UNDO_AVAILABLE_MODULATE, ug.get("available_modulate", []))
 		and _color_close(BattleStyleClass.UNDO_UNAVAILABLE_MODULATE, ug.get("unavailable_modulate", [])))
+
+
+## 信息面板文字色来源守卫（2026-12-27 第 5 批·INFO 浅底化：不再套用局外 UiStyleClass.TEXT_*）。
+func _test_info_text_skin_extraction() -> void:
+	var info_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/info_panel.gd")
+	_check("BattleInfoPanel 文字色经 BattleStyle 浅底深墨 token，不直接套用局外 UiStyleClass.TEXT_*",
+		not info_src.contains("UiStyleClass.TEXT_MAIN") and not info_src.contains("UiStyleClass.TEXT_DIM")
+		and info_src.contains("BattleStyleClass.INFO_TEXT_MAIN")
+		and info_src.contains("BattleStyleClass.INFO_TEXT_DIM")
+		and info_src.contains("BattleStyleClass.info_pill(")
+		and not info_src.contains("UiStyleClass.pill("))
 
 
 ## 延后批次画面（暂停菜单 / 结算页 / 悔棋按钮）的皮肤层解耦守卫。
