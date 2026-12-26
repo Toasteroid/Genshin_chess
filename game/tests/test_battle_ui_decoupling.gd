@@ -117,7 +117,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 42 个清单 key（实际 %d）" % keys.size(), keys.size() == 42)
+	_check("BattleStyle 登记 43 个清单 key（实际 %d）" % keys.size(), keys.size() == 43)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -324,14 +324,36 @@ func _test_story_and_picker_skin_parity() -> void:
 	BattleStyleClass.apply_save_picker_title(picker_title)
 	var picker_hint: Label = Label.new()
 	BattleStyleClass.apply_save_picker_hint(picker_hint)
-	_check("皮肤金标：存档槽位选择遮罩/标题/提示",
-		_color_close(BattleStyleClass.SAVE_PICKER_DIM, pg.get("dim", []))
-		and picker_title.get_theme_font_size("font_size") == int(pg.get("title_font_size", -1))
-		and picker_hint.get_theme_font_size("font_size") == int(pg.get("hint_font_size", -1))
-		and _color_close(picker_hint.get_theme_color("font_color"), pg.get("hint_color", [])))
+	var picker_ok: bool = _color_close(BattleStyleClass.SAVE_PICKER_DIM, pg.get("dim", [])) 		and picker_title.get_theme_font_size("font_size") == int(pg.get("title_font_size", -1)) 		and picker_hint.get_theme_font_size("font_size") == int(pg.get("hint_font_size", -1)) 		and _color_close(picker_hint.get_theme_color("font_color"), pg.get("hint_color", []))
+	var pbtn_spec: Dictionary = pg.get("button", {}) as Dictionary
+	var picker_button: Button = Button.new()
+	BattleStyleClass.apply_save_picker_button(picker_button)
+	picker_ok = picker_ok and picker_button.get_theme_font_size("font_size") == int(pbtn_spec.get("font_size", -1)) 		and _color_close(picker_button.get_theme_color("font_color"), pbtn_spec.get("color", [])) 		and picker_button.get_theme_stylebox("focus") == picker_button.get_theme_stylebox("normal")
+	for kind: String in ["normal", "hover", "pressed"]:
+		var spec: Dictionary = pbtn_spec.get(kind, {}) as Dictionary
+		var st: StyleBox = picker_button.get_theme_stylebox(kind)
+		var full: Dictionary = {
+			"bg": spec.get("bg", []), "border": spec.get("border", []),
+			"border_width": pbtn_spec.get("border_width", -1), "cut": pbtn_spec.get("cut", -1),
+		}
+		picker_ok = picker_ok and _chamfer_matches(st, full) 			and is_equal_approx(st.content_margin_left, float(pbtn_spec.get("pad_x", -1.0))) 			and is_equal_approx(st.content_margin_top, float(pbtn_spec.get("pad_y", -1.0)))
+	var edit_spec: Dictionary = pg.get("edit", {}) as Dictionary
+	var picker_edit: LineEdit = LineEdit.new()
+	BattleStyleClass.apply_save_picker_name_edit(picker_edit)
+	picker_ok = picker_ok and _color_close(picker_edit.get_theme_color("font_color"), edit_spec.get("font_color", [])) 		and _color_close(picker_edit.get_theme_color("font_placeholder_color"), edit_spec.get("placeholder_color", [])) 		and _color_close(picker_edit.get_theme_color("caret_color"), edit_spec.get("caret_color", []))
+	for kind: String in ["normal", "focus"]:
+		var spec: Dictionary = edit_spec.get(kind, {}) as Dictionary
+		var st: StyleBox = picker_edit.get_theme_stylebox(kind)
+		var full: Dictionary = {
+			"bg": spec.get("bg", []), "border": spec.get("border", []),
+			"border_width": edit_spec.get("border_width", -1), "cut": edit_spec.get("cut", -1),
+		}
+		picker_ok = picker_ok and _chamfer_matches(st, full) 			and is_equal_approx(st.content_margin_left, float(edit_spec.get("pad_x", -1.0))) 			and is_equal_approx(st.content_margin_top, float(edit_spec.get("pad_y", -1.0)))
+	_check("皮肤金标：存档槽位选择遮罩/标题/提示 + 槽位与取消按钮/存档名输入框切角淡玻璃", picker_ok)
 	picker_title.free()
 	picker_hint.free()
-
+	picker_button.free()
+	picker_edit.free()
 
 ## 延后批次画面（暂停菜单 / 结算页 / 悔棋按钮）的样式金标对拍（2026-12-27 第 6 步）。
 func _test_delayed_screen_skin_parity() -> void:
@@ -343,12 +365,23 @@ func _test_delayed_screen_skin_parity() -> void:
 	var pg: Dictionary = g.get("pause_menu", {}) as Dictionary
 	var pause_title: Label = Label.new()
 	BattleStyleClass.apply_pause_title(pause_title)
-	_check("皮肤金标：暂停菜单遮罩/标题字号/提示透明度",
-		_color_close(BattleStyleClass.PAUSE_DIM_COLOR, pg.get("dim", []))
-		and _color_close(BattleStyleClass.PAUSE_TOAST_MODULATE_HIDDEN, pg.get("toast_hidden", []))
-		and _color_close(BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE, pg.get("toast_visible", []))
-		and pause_title.get_theme_font_size("font_size") == int(pg.get("title_font_size", -1)))
+	var pause_ok: bool = _color_close(BattleStyleClass.PAUSE_DIM_COLOR, pg.get("dim", [])) 		and _color_close(BattleStyleClass.PAUSE_TOAST_MODULATE_HIDDEN, pg.get("toast_hidden", [])) 		and _color_close(BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE, pg.get("toast_visible", [])) 		and pause_title.get_theme_font_size("font_size") == int(pg.get("title_font_size", -1))
+	var pi_spec: Dictionary = pg.get("item", {}) as Dictionary
+	var pause_item: Button = Button.new()
+	BattleStyleClass.apply_pause_menu_item(pause_item)
+	pause_ok = pause_ok and pause_item.get_theme_stylebox("focus") == pause_item.get_theme_stylebox("normal") 		and _color_close(BattleStyleClass.PAUSE_ITEM_TEXT_COLOR, pi_spec.get("color", [])) 		and BattleStyleClass.PAUSE_ITEM_FONT_SIZE == int(pi_spec.get("font_size", -1))
+	for kind: String in ["normal", "hover", "pressed", "disabled"]:
+		var spec: Dictionary = pi_spec.get(kind, {}) as Dictionary
+		var st: StyleBox = pause_item.get_theme_stylebox(kind)
+		var full: Dictionary = {
+			"bg": spec.get("bg", []), "border": spec.get("border", []),
+			"border_width": pi_spec.get("border_width", -1), "cut": pi_spec.get("cut", -1),
+		}
+		pause_ok = pause_ok and _chamfer_matches(st, full) 			and is_equal_approx(st.content_margin_left, float(pi_spec.get("pad_x", -1.0))) 			and is_equal_approx(st.content_margin_top, float(pi_spec.get("pad_y", -1.0)))
+	_check("皮肤金标：暂停菜单遮罩/标题字号/提示透明度 + 菜单项切角淡玻璃四态", pause_ok)
 	pause_title.free()
+	pause_item.free()
+
 	var rg: Dictionary = g.get("battle_result", {}) as Dictionary
 	var result_title: Label = Label.new()
 	BattleStyleClass.apply_result_title(result_title)
@@ -356,10 +389,27 @@ func _test_delayed_screen_skin_parity() -> void:
 	BattleStyleClass.apply_result_score(result_score)
 	var result_tier: Label = Label.new()
 	BattleStyleClass.apply_result_tier(result_tier)
-	_check("皮肤金标：结算页标题/成绩/评价字号",
-		result_title.get_theme_font_size("font_size") == int(rg.get("title_font_size", -1))
-		and result_score.get_theme_font_size("font_size") == int(rg.get("score_font_size", -1))
-		and result_tier.get_theme_font_size("font_size") == int(rg.get("tier_font_size", -1)))
+	var rpanel: StyleBoxTexture = BattleStyleClass.result_panel_style() as StyleBoxTexture
+	var rpanel_tex: Texture2D = rpanel.texture if rpanel != null else null
+	var rmargins: Dictionary = rg.get("margins", {}) as Dictionary
+	var result_ok: bool = result_title.get_theme_font_size("font_size") == int(rg.get("title_font_size", -1)) 		and result_score.get_theme_font_size("font_size") == int(rg.get("score_font_size", -1)) 		and result_tier.get_theme_font_size("font_size") == int(rg.get("tier_font_size", -1)) 		and _color_close(result_title.get_theme_color("font_color"), rg.get("title_color", [])) 		and _color_close(result_score.get_theme_color("font_color"), rg.get("score_color", [])) 		and _color_close(result_tier.get_theme_color("font_color"), rg.get("tier_color", [])) 		and rpanel != null and rpanel_tex != null 		and rpanel_tex.resource_path == str(rg.get("panel_texture", "")) 		and is_equal_approx(rpanel.content_margin_left, float(rmargins.get("left", -1.0))) 		and is_equal_approx(rpanel.content_margin_top, float(rmargins.get("top", -1.0))) 		and is_equal_approx(rpanel.content_margin_right, float(rmargins.get("right", -1.0))) 		and is_equal_approx(rpanel.content_margin_bottom, float(rmargins.get("bottom", -1.0))) 		and BattleStyleClass.result_card_size().is_equal_approx(Vector2(float((rg.get("card_size", [0, 0]) as Array)[0]), float((rg.get("card_size", [0, 0]) as Array)[1])))
+	var rb_spec: Dictionary = rg.get("button", {}) as Dictionary
+	for role: String in ["secondary", "primary"]:
+		var spec: Dictionary = rb_spec.get(role, {}) as Dictionary
+		var btn: Button = Button.new()
+		BattleStyleClass.apply_result_button(btn, role == "primary")
+		var btn_ok: bool = btn.get_theme_font_size("font_size") == int(rb_spec.get("font_size", -1)) 			and _color_close(btn.get_theme_color("font_color"), spec.get("text", [])) 			and btn.get_theme_stylebox("focus") == btn.get_theme_stylebox("normal")
+		var pairs: Array = [["normal", spec.get("bg", [])], ["hover", spec.get("hover_bg", [])], ["pressed", spec.get("pressed_bg", [])]]
+		for pair: Array in pairs:
+			var st: StyleBox = btn.get_theme_stylebox(str(pair[0]))
+			var full: Dictionary = {
+				"bg": pair[1], "border": spec.get("border", []),
+				"border_width": rb_spec.get("border_width", -1), "cut": rb_spec.get("cut", -1),
+			}
+			btn_ok = btn_ok and _chamfer_matches(st, full) 				and is_equal_approx(st.content_margin_left, float(rb_spec.get("pad_x", -1.0))) 				and is_equal_approx(st.content_margin_top, float(rb_spec.get("pad_y", -1.0)))
+		result_ok = result_ok and btn_ok
+		btn.free()
+	_check("皮肤金标：结算页装饰底板/标题成绩评价字色字号/主次切角按钮三态", result_ok)
 	result_title.free()
 	result_score.free()
 	result_tier.free()
@@ -394,7 +444,8 @@ func _test_delayed_screen_skin_extraction() -> void:
 		pause_src.contains("BattleStyleClass.PAUSE_DIM_COLOR")
 		and pause_src.contains("BattleStyleClass.apply_pause_title(")
 		and pause_src.contains("BattleStyleClass.PAUSE_TOAST_MODULATE_HIDDEN")
-		and pause_src.contains("BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE"))
+		and pause_src.contains("BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE")
+		and pause_src.contains("BattleStyleClass.apply_pause_menu_item("))
 	var result_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/battle_result_layer.gd")
 	_check("BattleResultLayer 不再直接写字号/字色覆盖（皮肤层解耦）",
 		not result_src.contains("Color(") and not result_src.contains("add_theme_font_size_override")
@@ -402,7 +453,9 @@ func _test_delayed_screen_skin_extraction() -> void:
 	_check("BattleResultLayer 的标题/成绩/评价字号经 BattleStyle 工厂",
 		result_src.contains("BattleStyleClass.apply_result_title(")
 		and result_src.contains("BattleStyleClass.apply_result_score(")
-		and result_src.contains("BattleStyleClass.apply_result_tier("))
+		and result_src.contains("BattleStyleClass.apply_result_tier(")
+		and result_src.contains("BattleStyleClass.result_panel_style()")
+		and result_src.contains("BattleStyleClass.apply_result_button("))
 	var undo_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/undo_button.gd")
 	_check("BattleUndoButton 不再直接写 modulate 颜色（皮肤层解耦）",
 		not undo_src.contains("Color(") and not undo_src.contains("add_theme_color_override"))
@@ -435,7 +488,9 @@ func _test_story_and_picker_skin_extraction() -> void:
 	_check("SaveSlotPicker 的遮罩/标题/提示经 BattleStyle token 与工厂",
 		picker_src.contains("BattleStyleClass.SAVE_PICKER_DIM")
 		and picker_src.contains("BattleStyleClass.apply_save_picker_title(")
-		and picker_src.contains("BattleStyleClass.apply_save_picker_hint("))
+		and picker_src.contains("BattleStyleClass.apply_save_picker_hint(")
+		and picker_src.contains("BattleStyleClass.apply_save_picker_button(")
+		and picker_src.contains("BattleStyleClass.apply_save_picker_name_edit("))
 
 
 ## 自绘型 HUD 组件（行动轴 / 横幅 / 波次条 / 技能槽 / 顶栏量表）的样式金标对拍（2026-12-27 第 4 步）。

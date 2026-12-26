@@ -1,5 +1,15 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 16 批·结算页 / 存档槽位选择 / 暂停菜单换皮 + 布局修正）
+
+- 新素材：panel.battle_result（job imy43wwnfa0734e #0，1024×576，晨雪玻璃 16:9 装饰底板 + 淡金霜线）；清单 132 key/162 文件；BattleStyle catalog_keys 43。
+- BattleResultLayer：默认 PanelContainer/Button → result_panel_style 装饰底板（560×315 居中，修 PRESET_CENTER 偏移 bug）+ 深古铜金/深蓝墨字色 + 主次切角按钮（apply_result_button）。
+- SaveSlotPicker：槽位/取消/存档名输入框 → 切角淡玻璃（apply_save_picker_button / apply_save_picker_name_edit）；修标题与存档名行重叠（标题 560,36·800×48；名行 y98；网格 y160；信息 y540）。
+- BattlePauseMenu：菜单项裸白字 → 晨雪玻璃切角五态（apply_pause_menu_item，字号 24 深蓝墨字；禁用项灰蓝淡玻璃）。
+- 金标/测试：skin golden 更新 battle_result/save_slot_picker/pause_menu；decoupling 135（纹理/切角/五态对拍 + 源码守卫）；catalog 37（162/132）；battle_result 29 / pause_menu_save 22 / save_ui_restore 24 / level_clear_rule 45 全绿；重签指纹；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.7s。
+- 实拍：doc/战斗内UI替换_第十六批_{结算页,存档槽位选择,暂停菜单}_vol1妖精村_1920x1080.png；工具 tools/showcase/overlay_ui_shot.gd。详见 DECISIONS 一七二。
+
+
 
 
 ## 2026-12-27 第 15 批（验收材料补齐）

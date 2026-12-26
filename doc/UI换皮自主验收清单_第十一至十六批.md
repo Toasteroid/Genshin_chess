@@ -1,9 +1,9 @@
-# UI 换皮自主验收清单（第 11–14 批）
+# UI 换皮自主验收清单（第 11–16 批）
 
 > 依据用户 2026-12-27 二次授权：用户离开期间由 Agent 自主决策，尽量使用全新定制素材，保持「克制、精美、唯美」与 Galgame 设计规范；**红线：替换任何 UI 层素材不得影响战斗逻辑**；回来后统一验收。
 > 本批所有新素材均由 `game_material.image` 管线整图生成（2 候选自主择优，`selection: auto_under_user_free_hand`），经预乘 Lanczos 导出；未手拼、未裁切旧图、未删除任何旧素材。
 
-## 1. 素材总表（清单 122 → 131 key / 152 → 161 文件；新增 9 key / 9 文件）
+## 1. 素材总表（清单 122 → 132 key / 152 → 162 文件；新增 10 key / 10 文件）
 
 | 批次 | 新 key | 文件 | job / 候选 | 最终尺寸 | 使用处 / 备注 | 回退方式 |
 |---|---|---|---|---|---|---|
@@ -16,15 +16,20 @@
 | 13 | `panel.story_objective` | `assets/ui/button/story_objective_panel.png` | `imy43jr00f76079` #1 | 512×192 | 任务提示面板底板（252×96 整图拉伸） | 替换 `STORY_OBJECTIVE_PANEL_KEY` 指向旧图/新图 |
 | 13 | `panel.story_title_card` | `assets/ui/button/story_title_card.png` | `imy43iygj7ff7a4` #0 | 1024×256 | 开场红框标题卡底板（960×240 整图，保留红色语义） | 替换 `STORY_TITLE_CARD_KEY` |
 | 14 | `dialogue.chat_frame` | `assets/ui/button/dialogue_chat_frame.png` | `imy43qixp4ebf99` #1 | 640×400（九宫格 68） | Galgame 台词框（旧 `button.chat_frame` 保留备用） | 把 `CHAT_FRAME_KEY` 改回 `button.chat_frame` 即可整块回滚 |
+| 16 | `panel.battle_result` | `assets/ui/button/battle_result_panel.png` | `imy43wwnfa0734e` #0 | 1024×576 | 战斗结算页装饰底板（560×315 整图；晨雪玻璃 + 淡金霜线） | 替换 `RESULT_PANEL_KEY` 指向旧样式/新图 |
 
-所有条目已在 `game/data/ui/ui_asset_catalog.json` 登记 `provenance`（job_id / index / approved / source_sha256 / sha256 / processing / refs），并由 `test_ui_asset_catalog.gd`（37 项，161/131）与 `test_battle_ui_decoupling.gd`（135 项）守卫。
+所有条目已在 `game/data/ui/ui_asset_catalog.json` 登记 `provenance`（job_id / index / approved / source_sha256 / sha256 / processing / refs），并由 `test_ui_asset_catalog.gd`（37 项，162/132）与 `test_battle_ui_decoupling.gd`（135 项，BattleStyle 43 key）守卫。
 
 ## 2. 每批改了什么（只看表现层）
 
 - **第 11 批 · 地图战术 UI「苍星霜轨」**（`18fea38d`）：新增 `tactical_overlay_style.gd`（19 色 + 40 几何 + 5 key，缺图安全回退、prewarm 缓存）与 `tactical_overlay_painter.gd`（纯绘制三层线范围/瞄准/探身/选中角括号/格框/命中率牌）；`board_view.gd` / `cover_overlay.gd` / `selection_marker.gd` / `retreat_marker.gd` 迁移；逻辑层与 `aim_line.gd` / `range_outline.gd` / 几何判定零改动。详见 `doc/地图战术UI定制化_设计规范与交接.md`、DECISIONS 一六八。
 - **第 12 批 · 晨雪玻璃回合/胜负横幅 + 行动轴**（`6dae700c`）：`turn_banner.gd` 深色直条 → 晨雪右上切角玻璃横幅 + 两端翼饰（缺图回退）；`battle_style.gd` 行动轴 `order_*` 工厂 → ChamferStyleBox 淡玻璃卡（我方霜蓝 / 敌方绯红 / 当前深金 / 深蓝墨 UID 条）；`turn_order_bar.gd` 零改动。DECISIONS 一六九。
 - **第 13 批 · 任务面板 + 开场标题卡**（`23eb38c8`）：任务面板换宽幅晨雪玻璃装饰底板（深蓝墨字）；完成按钮改切角淡玻璃；开场标题卡换月夜绯红装饰底板（960×240，红色语义通过 `STORY_TITLE_BORDER` token 保留，真实点击测试仍断言红色占优）。DECISIONS 一七〇。
-- **第 14 批 · Galgame 台词框换新**（`db544a8f`）：`CHAT_FRAME_KEY → dialogue.chat_frame`（九宫格 36→68）；说话人深古铜金、正文深蓝墨（新增 `STORY_TEXT_COLOR`）；ADD `STORY_SKIP_*` + `apply_story_skip_button`，SKIP 默认深色按钮 → 晨雪切角小按钮。DECISIONS 一七一。
+- **第 14 批 · Galgame 台词框换新**（`db544a8f`）：`CHAT_FRAME_KEY → dialogue.chat_frame`（九宫格 36→68）；说话人深古铜金、正文深蓝墨（新增 `STORY_TEXT_COLOR`）；新增 `STORY_SKIP_*` + `apply_story_skip_button`，SKIP 默认深色按钮 → 晨雪切角小按钮。DECISIONS 一七一。
+- **第 16 批 · 结算页 / 存档槽位选择 / 暂停菜单**（本批）：
+  · `BattleResultLayer`：默认 `PanelContainer`（灰色默认主题）+ 默认 Godot 按钮 → 新增 `panel.battle_result` 晨雪玻璃 16:9 装饰底板（560×315 居中，内容边距 44/38/44/34）+ 深古铜金标题 / 深蓝墨成绩 / 次级墨蓝评价 + 主按钮「继续」深蓝墨底霜白字、次按钮「重玩」淡玻璃深墨字（均为切角玻璃三态 + focus 共用 normal）。同时修正 `PRESET_CENTER` 在 CanvasLayer 下按 0 尺寸定偏移导致面板从屏幕中心向右下长出的旧问题（显式 0.5 锚点 + ±280/±157.5 偏移）。
+  · `SaveSlotPicker`：默认灰底槽位/取消按钮/输入框 → `apply_save_picker_button`（切角淡玻璃 + 深蓝墨字，槽位与取消共用）与 `apply_save_picker_name_edit`（切角淡玻璃输入框，深蓝墨字/占位/光标），信息行走 hint 样式；并修正旧版标题与「存档名」行、输入框重叠的问题（标题置顶居中 560,36 / 800×48；存档名行 y=98；槽位网格 y=160；信息行 y=540）。
+  · `BattlePauseMenu`：菜单项裸白字（无底图）→ 晨雪玻璃切角按钮（`PAUSE_ITEM_*` + `apply_pause_menu_item`，`MenuBarItem` 内部标签字号 24 / 深蓝墨字 / 取消实时霜晶叠加；normal/hover/pressed/disabled/focus 五态，禁用项「帮助」灰蓝淡玻璃）；条目 id、顺序、点击信号与暂停行为零改动。DECISIONS 一七二。
 
 ## 3. 实拍证据（均在 `doc/`）
 
@@ -34,33 +39,37 @@
 | `战斗内UI替换_第十一批_战术高亮_苍星霜轨_vol1妖精村_1920x1080.png` | 真实章节：阻挡段绯红瞄准线 + 橙色掩体叠层 + 选中括号 |
 | `战斗内UI替换_第十二批_晨雪玻璃横幅_回合_3v3_1920x1080.png` | 普通回合横幅：霜蓝边/霜蓝翼饰/深蓝墨字 |
 | `战斗内UI替换_第十二批_晨雪玻璃横幅_胜利_3v3_1920x1080.png` | 胜负横幅：深金边/金翼饰/深金「胜利」 |
-| `战斗内UI替换_第十二批_晨雪玻璃横幅与行动轴_3v3_1920x1080.png` | 晨雪玻璃横幅 + 新行动轴 + 角色技能面板（**第 15 批已重拍修正翼饰预热带出的旧占位块**） |
+| `战斗内UI替换_第十二批_晨雪玻璃横幅与行动轴_3v3_1920x1080.png` | 晨雪玻璃横幅 + 新行动轴 + 角色技能面板（第 15 批已重拍修正翼饰占位块） |
 | `战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png` | 宽幅晨雪任务面板 + 切角完成按钮 |
 | `战斗内UI替换_第十三批_开场标题卡_vol1妖精村_1920x1080.png` | 月夜绯红装饰标题卡（红色语义保留） |
 | `战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png` | 晨雪玻璃台词框 + 深蓝墨正文 + 深古铜金说话人 + 晨雪 SKIP + 任务面板同屏 |
+| `战斗内UI替换_第十六批_结算页_vol1妖精村_1920x1080.png` | 居中晨雪玻璃结算卡：深古铜金「营救成功」+ 深蓝墨成绩/评价 + 深蓝墨底「继续」/ 淡玻璃「重玩」 |
+| `战斗内UI替换_第十六批_存档槽位选择_vol1妖精村_1920x1080.png` | 暗遮罩上标题居中 + 存档名切角输入框 + 10 个切角淡玻璃槽位 + 底部取消按钮（无重叠） |
+| `战斗内UI替换_第十六批_暂停菜单_vol1妖精村_1920x1080.png` | 暗遮罩 + 暂停标题 + 8 个晨雪玻璃切角菜单项（禁用项灰蓝淡玻璃） |
 
 ## 4. 用户验收步骤（真实入口）
 
 1. 启动游戏 → 进入 vol1 妖精村关卡（或任意有剧情战斗）：观察开场红框标题卡（月夜绯红玻璃、红色描边、文字居中）、剧情任务面板（晨雪宽幅、深蓝墨字、切角「完成」按钮）、台词框（晨雪玻璃、深古铜金说话人、深蓝墨正文）、开发者模式下右上 SKIP（晨雪切角）。
 2. 进入战斗：顶部回合横幅（普通回合蓝翼、大回合金翼、胜利金 / 失败红，停留后淡出；胜利/失败常驻）；左侧行动轴（浅玻璃切角卡、当前金框、已行动压暗、UID 深墨角标）。
 3. 选中我方单位：蓝/黄移动范围（外辉光 + 主色 + 霜白内芯 + 凸角霜花 + 稀疏星屑）；选武器：绿虚线射程；悬停/选中敌人：瞄准线（通段冰蓝 / 阻挡段绯红）+ 起点霜星 + 终点冰晶准星 + 探身冰晶箭头 + 目标红框 + 命中率深蓝墨切角牌；掩体按钮：橙色虚线掩体叠层；选中的四角霜枝括号。
-4. 重复命令（任意时刻可跑，最近一次全量结果：**248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s**）：
+4. 结算/暂停/存档：击败关卡（或按测试路径）看居中结算卡与双按钮；按 ESC 看暂停菜单项与禁用项；暂停里点「保存」看存档槽位选择（槽位/取消/输入框/标题不重叠）；点击槽位与取消仍按原信号工作。
+5. 重复命令（任意时刻可跑，最近一次全量结果：**248 套件 / 10,019 断言 / 0 失败 / WALL 45.7s**）：
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
-   - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117
-   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`
+   - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 29、`test_pause_menu_save.gd` 22、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45
+   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|picker|pause`
 
 ## 5. 红线确认
 
-- **逻辑层零改动**：`aim_line.gd`、`range_outline.gd`、`battle_board_presenter.gd`、`battle_style.gd` 之外的脚本未引入任何战斗规则/状态写入；第 11 批改动仅 UI 层；第 12–14 批仅 `battle_style.gd` / `story_view.gd`（均为表现层）与新增素材。
-- **缺图/旧素材安全**：战术高亮缺图自动回退矢量；横幅缺翼饰只画玻璃条；文案/按钮/对话行为与布局不变；旧 `button.chat_frame` 与旧配色 token 仍可回滚（`CHAT_FRAME_KEY` 一处改回）。
-- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策一六八–一七一。
+- **逻辑层零改动**：`aim_line.gd`、`range_outline.gd`、`battle_board_presenter.gd` 及所有 `scripts/core/`、`scripts/systems/` 未改；第 11 批仅 UI 层；第 12–16 批仅 `battle_style.gd` / `story_view.gd` / `battle_result_layer.gd` / `save_slot_picker.gd` / `pause_menu.gd` 等表现层与新增素材；结算/存档/暂停的按钮信号、槽位编号、item_ids、暂停状态机均不变。
+- **缺图/旧素材安全**：战术高亮缺图自动回退矢量；横幅缺翼饰只画玻璃条；任务/标题/结算/台词底板即使用新 key（旧 key/旧图仍保留可回滚）；对话/标题/结算文案与行为不变。
+- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七二。
 
 ## 6. 已知未验证 / 未做（留待用户决定）
 
-- 4K / 超宽屏：横幅翼饰与文字间距、范围角饰密度、对话九宫格观感未实拍；
+- 4K / 超宽屏：横幅翼饰与文字间距、范围角饰密度、对话九宫格、结算卡/存档页在 16:10/21:9 下观感未实拍（存档槽位与暂停菜单沿用绝对像素定位，超宽屏未专门适配）；
 - 多行长台词在 204px 对话底板内、超长任务文本在装饰面板内的换行留白未逐一实拍；
 - 失败横幅 / 「营救结束」未截图；命中率牌仅单测、未真实悬停敌人截图；
 - 探身箭头在真实触发场景用合成坐标实拍（与真实预览共用入口）；
-- BOSS 血条（HUD 顶部）/ 头顶血条 / 三量表（HP·WILL·弹匣）仍走既有 `HPBar*.png` alpha 掩膜 + `hp_bar.gdshader` 金属框体系，本轮未换；暂停/结算/存档槽为暗色遮罩语言，未换；台词立绘头像框 `button.avatar_frame_inscene` 已是现有晨雪霜环，未换；
+- BOSS 血条（HUD 顶部）/ 头顶血条 / 三量表（HP·WILL·弹匣）仍走既有 `HPBar*.png` alpha 掩膜 + `hp_bar.gdshader` 金属框体系，本轮未换；存档槽位页是暗色遮罩 + 新切角按钮（未另生成整页背景）；台词立绘头像框 `button.avatar_frame_inscene` 已是现有晨雪霜环，未换；
 - 所有新素材待用户回来后**统一验收**（可单件替换/删除；缺图/旧 key 可回退）。

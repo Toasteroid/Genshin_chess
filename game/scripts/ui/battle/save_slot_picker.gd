@@ -38,8 +38,8 @@ func _ready() -> void:
 	title.text = "保存到哪个存档？"
 	BattleStyleClass.apply_save_picker_title(title)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.position = Vector2(760.0, 96.0)
-	title.size = Vector2(400.0, 44.0)
+	title.position = Vector2(560.0, 36.0)
+	title.size = Vector2(800.0, 48.0)
 	add_child(title)
 	_grid = GridContainer.new()
 	_grid.name = "Slots"
@@ -47,12 +47,12 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("h_separation", 16)
 	_grid.add_theme_constant_override("v_separation", 12)
 	# 绝对定位（不用 CENTER 锚点 + 负偏移：那样会容器/命中框对不上，真机点击会点空）
-	_grid.position = Vector2(630.0, 170.0)
+	_grid.position = Vector2(630.0, 160.0)
 	_grid.size = Vector2(660.0, 470.0)
 	add_child(_grid)
 	var name_row: HBoxContainer = HBoxContainer.new()
 	name_row.name = "NameRow"
-	name_row.position = Vector2(630.0, 116.0)
+	name_row.position = Vector2(630.0, 98.0)
 	name_row.add_theme_constant_override("separation", 10)
 	add_child(name_row)
 	name_row.add_child(_make_hint("存档名"))
@@ -61,12 +61,14 @@ func _ready() -> void:
 	_name_edit.custom_minimum_size = Vector2(420.0, 40.0)
 	_name_edit.placeholder_text = "不填就用关卡名"
 	_name_edit.max_length = 24
+	BattleStyleClass.apply_save_picker_name_edit(_name_edit)
 	name_row.add_child(_name_edit)
 	_info = Label.new()
 	_info.name = "Info"
 	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info.position = Vector2(660.0, 960.0)
+	_info.position = Vector2(660.0, 540.0)
 	_info.size = Vector2(600.0, 32.0)
+	BattleStyleClass.apply_save_picker_hint(_info)
 	add_child(_info)
 	var cancel: Button = Button.new()
 	cancel.name = "Cancel"
@@ -80,6 +82,7 @@ func _ready() -> void:
 	cancel.offset_right = 120.0
 	cancel.offset_top = -110.0
 	cancel.offset_bottom = -58.0
+	BattleStyleClass.apply_save_picker_button(cancel)
 	add_child(cancel)
 	cancel.pressed.connect(_on_cancel)
 
@@ -150,6 +153,7 @@ func _rebuild() -> void:
 				custom if not custom.is_empty() else str(row.get("updated_at", "")),
 				("  " + chapter) if not chapter.is_empty() else ""]
 		bar.text = label
+		BattleStyleClass.apply_save_picker_button(bar)
 		bar.pressed.connect(_on_slot_pressed.bind(slot))
 
 

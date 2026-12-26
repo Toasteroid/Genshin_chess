@@ -41,8 +41,18 @@ func build_ui() -> void:
 	_parent.add_child(layer)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "ResultPanel"
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(420, 200)
+	# 2026-12-27 第 16 批：显式用 560×315 卡面居中（原 PRESET_CENTER 在 CanvasLayer 下按 0 尺寸定偏移，面板从屏幕中心向右下长出）
+	var card_size: Vector2 = BattleStyleClass.result_card_size()
+	panel.custom_minimum_size = card_size
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -card_size.x * 0.5
+	panel.offset_top = -card_size.y * 0.5
+	panel.offset_right = card_size.x * 0.5
+	panel.offset_bottom = card_size.y * 0.5
+	panel.add_theme_stylebox_override("panel", BattleStyleClass.result_panel_style())
 	var column: VBoxContainer = VBoxContainer.new()
 	column.name = "Column"
 	column.add_theme_constant_override("separation", 10)
@@ -71,12 +81,14 @@ func build_ui() -> void:
 	retry_button.name = "Retry"
 	retry_button.text = "重玩"
 	retry_button.custom_minimum_size = Vector2(140, 44)
+	BattleStyleClass.apply_result_button(retry_button, false)
 	retry_button.pressed.connect(func() -> void: retry_pressed.emit())
 	buttons.add_child(retry_button)
 	continue_button = Button.new()
 	continue_button.name = "Continue"
 	continue_button.text = "继续"
 	continue_button.custom_minimum_size = Vector2(140, 44)
+	BattleStyleClass.apply_result_button(continue_button, true)
 	continue_button.pressed.connect(func() -> void: continue_pressed.emit())
 	buttons.add_child(continue_button)
 	layer.add_child(panel)

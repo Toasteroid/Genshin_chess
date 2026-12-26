@@ -87,7 +87,7 @@ static func catalog_keys() -> Array[String]:
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
 			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
 			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY, TURN_BANNER_WING_KEY,
-			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY]:
+			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY, RESULT_PANEL_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -789,6 +789,25 @@ const SAVE_PICKER_DIM: Color = Color(0.02, 0.03, 0.05, 0.86)
 const SAVE_PICKER_TITLE_FONT_SIZE: int = 30
 const SAVE_PICKER_HINT_FONT_SIZE: int = 14
 const SAVE_PICKER_HINT_COLOR: Color = Color(0.78, 0.84, 0.9)
+## 2026-12-27 第 16 批：存档槽位/取消按钮/存档名输入框由默认控件 → 晨雪玻璃切角（浅底深墨字）。
+const SAVE_PICKER_BUTTON_FONT_SIZE: int = 16
+const SAVE_PICKER_BUTTON_BG: Color = Color(0.86, 0.94, 1.0, 0.84)
+const SAVE_PICKER_BUTTON_BORDER: Color = Color(0.17, 0.29, 0.39, 0.86)
+const SAVE_PICKER_BUTTON_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.94)
+const SAVE_PICKER_BUTTON_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.95)
+const SAVE_PICKER_BUTTON_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const SAVE_PICKER_BUTTON_CUT: float = 8.0
+const SAVE_PICKER_BUTTON_BORDER_WIDTH: float = 1.2
+const SAVE_PICKER_BUTTON_PAD_X: float = 10.0
+const SAVE_PICKER_BUTTON_PAD_Y: float = 4.0
+const SAVE_PICKER_EDIT_BG: Color = Color(0.86, 0.94, 1.0, 0.86)
+const SAVE_PICKER_EDIT_BORDER: Color = Color(0.17, 0.29, 0.39, 0.78)
+const SAVE_PICKER_EDIT_CUT: float = 6.0
+const SAVE_PICKER_EDIT_BORDER_WIDTH: float = 1.0
+const SAVE_PICKER_EDIT_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const SAVE_PICKER_EDIT_PLACEHOLDER_COLOR: Color = Color(0.22, 0.325, 0.42, 0.72)
+const SAVE_PICKER_EDIT_PAD_X: float = 10.0
+const SAVE_PICKER_EDIT_PAD_Y: float = 6.0
 
 
 static func apply_save_picker_title(label: Label) -> void:
@@ -798,6 +817,36 @@ static func apply_save_picker_title(label: Label) -> void:
 static func apply_save_picker_hint(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", SAVE_PICKER_HINT_FONT_SIZE)
 	label.add_theme_color_override("font_color", SAVE_PICKER_HINT_COLOR)
+
+
+static func apply_save_picker_button(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", SAVE_PICKER_BUTTON_FONT_SIZE)
+	button.add_theme_color_override("font_color", SAVE_PICKER_BUTTON_TEXT_COLOR)
+	button.add_theme_color_override("font_hover_color", SAVE_PICKER_BUTTON_TEXT_COLOR)
+	button.add_theme_color_override("font_pressed_color", SAVE_PICKER_BUTTON_TEXT_COLOR)
+	button.add_theme_color_override("font_focus_color", SAVE_PICKER_BUTTON_TEXT_COLOR)
+	var normal: StyleBox = chamfer_style(SAVE_PICKER_BUTTON_BG, SAVE_PICKER_BUTTON_BORDER,
+		SAVE_PICKER_BUTTON_CUT, SAVE_PICKER_BUTTON_PAD_X, SAVE_PICKER_BUTTON_PAD_Y,
+		SAVE_PICKER_BUTTON_BORDER_WIDTH)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", chamfer_style(SAVE_PICKER_BUTTON_HOVER_BG,
+		SAVE_PICKER_BUTTON_BORDER, SAVE_PICKER_BUTTON_CUT, SAVE_PICKER_BUTTON_PAD_X,
+		SAVE_PICKER_BUTTON_PAD_Y, SAVE_PICKER_BUTTON_BORDER_WIDTH))
+	button.add_theme_stylebox_override("pressed", chamfer_style(SAVE_PICKER_BUTTON_PRESSED_BG,
+		SAVE_PICKER_BUTTON_BORDER, SAVE_PICKER_BUTTON_CUT, SAVE_PICKER_BUTTON_PAD_X,
+		SAVE_PICKER_BUTTON_PAD_Y, SAVE_PICKER_BUTTON_BORDER_WIDTH))
+	button.add_theme_stylebox_override("focus", normal)
+
+
+static func apply_save_picker_name_edit(edit: LineEdit) -> void:
+	edit.add_theme_color_override("font_color", SAVE_PICKER_EDIT_TEXT_COLOR)
+	edit.add_theme_color_override("font_placeholder_color", SAVE_PICKER_EDIT_PLACEHOLDER_COLOR)
+	edit.add_theme_color_override("caret_color", SAVE_PICKER_EDIT_TEXT_COLOR)
+	edit.add_theme_stylebox_override("normal", chamfer_style(SAVE_PICKER_EDIT_BG, SAVE_PICKER_EDIT_BORDER,
+		SAVE_PICKER_EDIT_CUT, SAVE_PICKER_EDIT_PAD_X, SAVE_PICKER_EDIT_PAD_Y, SAVE_PICKER_EDIT_BORDER_WIDTH))
+	edit.add_theme_stylebox_override("focus", chamfer_style(SAVE_PICKER_BUTTON_HOVER_BG,
+		SAVE_PICKER_BUTTON_BORDER, SAVE_PICKER_EDIT_CUT, SAVE_PICKER_EDIT_PAD_X, SAVE_PICKER_EDIT_PAD_Y,
+		SAVE_PICKER_EDIT_BORDER_WIDTH))
 
 
 ## ---- 暂停菜单（BattlePauseMenu）样式（2026-12-27 第 6 步解耦：原值取自该组件）----
@@ -811,22 +860,117 @@ static func apply_pause_title(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", PAUSE_TITLE_FONT_SIZE)
 
 
+## 2026-12-27 第 16 批：暂停菜单项（MenuBarItem）从裸文字/无底 → 晨雪玻璃切角按钮（浅底深蓝墨字）。
+const PAUSE_ITEM_FONT_SIZE: int = 24
+const PAUSE_ITEM_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const PAUSE_ITEM_BG: Color = Color(0.86, 0.94, 1.0, 0.82)
+const PAUSE_ITEM_BORDER: Color = Color(0.17, 0.29, 0.39, 0.82)
+const PAUSE_ITEM_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.94)
+const PAUSE_ITEM_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.94)
+const PAUSE_ITEM_DISABLED_BG: Color = Color(0.62, 0.74, 0.84, 0.55)
+const PAUSE_ITEM_DISABLED_BORDER: Color = Color(0.29, 0.39, 0.48, 0.60)
+const PAUSE_ITEM_CUT: float = 10.0
+const PAUSE_ITEM_BORDER_WIDTH: float = 1.4
+const PAUSE_ITEM_PAD_X: float = 12.0
+const PAUSE_ITEM_PAD_Y: float = 4.0
+
+
+static func apply_pause_menu_item(button: Button) -> void:
+	var normal: StyleBox = chamfer_style(PAUSE_ITEM_BG, PAUSE_ITEM_BORDER, PAUSE_ITEM_CUT,
+		PAUSE_ITEM_PAD_X, PAUSE_ITEM_PAD_Y, PAUSE_ITEM_BORDER_WIDTH)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", chamfer_style(PAUSE_ITEM_HOVER_BG, PAUSE_ITEM_BORDER,
+		PAUSE_ITEM_CUT, PAUSE_ITEM_PAD_X, PAUSE_ITEM_PAD_Y, PAUSE_ITEM_BORDER_WIDTH))
+	button.add_theme_stylebox_override("pressed", chamfer_style(PAUSE_ITEM_PRESSED_BG, PAUSE_ITEM_BORDER,
+		PAUSE_ITEM_CUT, PAUSE_ITEM_PAD_X, PAUSE_ITEM_PAD_Y, PAUSE_ITEM_BORDER_WIDTH))
+	button.add_theme_stylebox_override("disabled", chamfer_style(PAUSE_ITEM_DISABLED_BG,
+		PAUSE_ITEM_DISABLED_BORDER, PAUSE_ITEM_CUT, PAUSE_ITEM_PAD_X, PAUSE_ITEM_PAD_Y,
+		PAUSE_ITEM_BORDER_WIDTH))
+	button.add_theme_stylebox_override("focus", normal)
+
+
 ## ---- 战斗结算页（BattleResultLayer）样式 ----
+## 2026-12-27 第 16 批：默认 PanelContainer/Button → 晨雪玻璃 16:9 装饰底板 + 深蓝墨字 + 切角双按钮。
+const RESULT_PANEL_KEY: String = "panel.battle_result"
 const RESULT_TITLE_FONT_SIZE: int = 26
 const RESULT_SCORE_FONT_SIZE: int = 20
 const RESULT_TIER_FONT_SIZE: int = 18
+const RESULT_TITLE_COLOR: Color = Color(0.42, 0.29, 0.08, 1.0)
+const RESULT_SCORE_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const RESULT_TIER_COLOR: Color = Color(0.18, 0.30, 0.42, 1.0)
+const RESULT_CARD_SIZE: Vector2 = Vector2(560.0, 315.0)
+const RESULT_CARD_MARGIN_X: float = 44.0
+const RESULT_CARD_MARGIN_TOP: float = 38.0
+const RESULT_CARD_MARGIN_BOTTOM: float = 34.0
+const RESULT_BUTTON_FONT_SIZE: int = 18
+const RESULT_BUTTON_CUT: float = 10.0
+const RESULT_BUTTON_BORDER_WIDTH: float = 1.4
+const RESULT_BUTTON_PAD_X: float = 12.0
+const RESULT_BUTTON_PAD_Y: float = 4.0
+const RESULT_BUTTON_PRIMARY_BG: Color = Color(0.082, 0.188, 0.298, 0.96)
+const RESULT_BUTTON_PRIMARY_BORDER: Color = Color(0.86, 0.94, 1.0, 0.90)
+const RESULT_BUTTON_PRIMARY_HOVER_BG: Color = Color(0.12, 0.26, 0.40, 0.98)
+const RESULT_BUTTON_PRIMARY_PRESSED_BG: Color = Color(0.06, 0.14, 0.23, 1.0)
+const RESULT_BUTTON_PRIMARY_TEXT: Color = Color(0.94, 0.98, 1.0, 1.0)
+const RESULT_BUTTON_SECONDARY_BG: Color = Color(0.86, 0.94, 1.0, 0.84)
+const RESULT_BUTTON_SECONDARY_BORDER: Color = Color(0.17, 0.29, 0.39, 0.86)
+const RESULT_BUTTON_SECONDARY_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.94)
+const RESULT_BUTTON_SECONDARY_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.95)
+const RESULT_BUTTON_SECONDARY_TEXT: Color = Color(0.063, 0.169, 0.271, 1.0)
+
+
+static func result_card_size() -> Vector2:
+	return RESULT_CARD_SIZE
+
+
+static func result_panel_style() -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = UiStyleClass.ui_texture(RESULT_PANEL_KEY)
+	style.texture_margin_left = 0.0
+	style.texture_margin_top = 0.0
+	style.texture_margin_right = 0.0
+	style.texture_margin_bottom = 0.0
+	style.content_margin_left = RESULT_CARD_MARGIN_X
+	style.content_margin_right = RESULT_CARD_MARGIN_X
+	style.content_margin_top = RESULT_CARD_MARGIN_TOP
+	style.content_margin_bottom = RESULT_CARD_MARGIN_BOTTOM
+	return style
 
 
 static func apply_result_title(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", RESULT_TITLE_FONT_SIZE)
+	label.add_theme_color_override("font_color", RESULT_TITLE_COLOR)
 
 
 static func apply_result_score(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", RESULT_SCORE_FONT_SIZE)
+	label.add_theme_color_override("font_color", RESULT_SCORE_COLOR)
 
 
 static func apply_result_tier(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", RESULT_TIER_FONT_SIZE)
+	label.add_theme_color_override("font_color", RESULT_TIER_COLOR)
+
+
+static func apply_result_button(button: Button, primary: bool) -> void:
+	var text_color: Color = RESULT_BUTTON_PRIMARY_TEXT if primary else RESULT_BUTTON_SECONDARY_TEXT
+	var border: Color = RESULT_BUTTON_PRIMARY_BORDER if primary else RESULT_BUTTON_SECONDARY_BORDER
+	var normal_bg: Color = RESULT_BUTTON_PRIMARY_BG if primary else RESULT_BUTTON_SECONDARY_BG
+	var hover_bg: Color = RESULT_BUTTON_PRIMARY_HOVER_BG if primary else RESULT_BUTTON_SECONDARY_HOVER_BG
+	var pressed_bg: Color = RESULT_BUTTON_PRIMARY_PRESSED_BG if primary else RESULT_BUTTON_SECONDARY_PRESSED_BG
+	button.add_theme_font_size_override("font_size", RESULT_BUTTON_FONT_SIZE)
+	button.add_theme_color_override("font_color", text_color)
+	button.add_theme_color_override("font_hover_color", text_color)
+	button.add_theme_color_override("font_pressed_color", text_color)
+	button.add_theme_color_override("font_focus_color", text_color)
+	var normal: StyleBox = chamfer_style(normal_bg, border, RESULT_BUTTON_CUT,
+		RESULT_BUTTON_PAD_X, RESULT_BUTTON_PAD_Y, RESULT_BUTTON_BORDER_WIDTH)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", chamfer_style(hover_bg, border, RESULT_BUTTON_CUT,
+		RESULT_BUTTON_PAD_X, RESULT_BUTTON_PAD_Y, RESULT_BUTTON_BORDER_WIDTH))
+	button.add_theme_stylebox_override("pressed", chamfer_style(pressed_bg, border, RESULT_BUTTON_CUT,
+		RESULT_BUTTON_PAD_X, RESULT_BUTTON_PAD_Y, RESULT_BUTTON_BORDER_WIDTH))
+	button.add_theme_stylebox_override("focus", normal)
 
 
 ## ---- 悔棋按钮（BattleUndoButton）可用/置灰 ----

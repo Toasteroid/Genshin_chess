@@ -84,7 +84,13 @@ func _add_item(action_id: String, label: String, enabled: bool = true) -> void:
 	var bar: MenuBarItem = MENU_BAR_SCENE.instantiate() as MenuBarItem
 	bar.name = "Item_" + action_id
 	bar.custom_minimum_size = Vector2(320.0, 56.0)
+	# 2026-12-27 第 16 批：暂停菜单项统一为晨雪玻璃切角按钮（不再裸文字/无底）
+	bar.bar_texture = null
+	bar.frost_overlay = false
+	bar.label_font_size = BattleStyleClass.PAUSE_ITEM_FONT_SIZE
+	bar.label_color = BattleStyleClass.PAUSE_ITEM_TEXT_COLOR
 	_column.add_child(bar)
+	BattleStyleClass.apply_pause_menu_item(bar)
 	bar.setup(label, enabled)
 	bar.pressed.connect(_on_item_pressed.bind(action_id))
 	_item_ids.append(action_id)
