@@ -1,6 +1,7 @@
 extends SceneTree
 ## 大地图正式副本 UI 要求守卫：上方栏与行动轴透明、信息栏默认隐藏且能开关、技能条黑底。
 const Scene = preload("res://scenes/tests/battle_3v3.tscn")
+const SKIN_GOLDEN_PATH: String = "res://tests/fixtures/battle_ui_skin_golden.json"
 var _checks: int = 0
 var _failures: int = 0
 
@@ -40,8 +41,83 @@ func _initialize() -> void:
 	if strip != null:
 		var style = (strip as Panel).get_theme_stylebox("panel")
 		_check("黑底是半透明 StyleBoxFlat", style is StyleBoxFlat and (style as StyleBoxFlat).bg_color.a > 0.3 and (style as StyleBoxFlat).bg_color.a < 0.9)
+	_test_skin_matches_golden(hud)
 	scene.queue_free()
 	_finish()
+
+
+## 2026-12-27 皮肤层解耦对拍：真实场景里的 HUD 节点样式必须与解耦前金标一致。
+func _test_skin_matches_golden(hud) -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	_check("HUD 样式金标可读（%s）" % SKIN_GOLDEN_PATH, raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var golden: Dictionary = raw as Dictionary
+	var toast_spec: Dictionary = golden.get("toast", {}) as Dictionary
+	hud.show_toast("皮肤金标对拍")
+	var toast_style: StyleBoxFlat = hud.toast_panel.get_theme_stylebox("panel") as StyleBoxFlat \
+		if hud.toast_panel != null else null
+	_check("运行时 Toast 样式 = 金标（bg/边/圆角/内边距/字号/字色）",
+		toast_style != null and _style_matches(toast_style, toast_spec)
+		and is_equal_approx(toast_style.content_margin_left, float(toast_spec.get("pad_x", -1.0)))
+		and is_equal_approx(toast_style.content_margin_top, float(toast_spec.get("pad_y", -1.0)))
+		and hud.toast_label.get_theme_font_size("font_size") == int(toast_spec.get("font_size", -1))
+		and _color_close(hud.toast_label.get_theme_color("font_color"), toast_spec.get("font_color", [])))
+	var strip_spec: Dictionary = golden.get("skill_strip", {}) as Dictionary
+	var skill_panel: Control = hud.skill_bar.get_parent() if hud.skill_bar != null else null
+	var strip_node: Panel = skill_panel.get_node_or_null("SkillStripBackground") as Panel \
+		if skill_panel != null else null
+	var strip_style: StyleBoxFlat = strip_node.get_theme_stylebox("panel") as StyleBoxFlat \
+		if strip_node != null else null
+	_check("运行时技能条黑底 = 金标（bg/圆角/无边框）",
+		strip_style != null and _style_matches(strip_style, strip_spec))
+	var toggles: Dictionary = golden.get("toggle", {}) as Dictionary
+	_check("运行时角色技能开关 = 金标",
+		_toggle_matches(hud.character_skill_toggle, toggles.get("character", {}) as Dictionary))
+	_check("运行时 INFO 开关 = 金标",
+		_toggle_matches(hud.info_toggle, toggles.get("info", {}) as Dictionary))
+	var round_spec: Dictionary = golden.get("round_label", {}) as Dictionary
+	_check("运行时 ROUND 标签字号/字色 = 金标",
+		hud.round_label != null
+		and hud.round_label.get_theme_font_size("font_size") == int(round_spec.get("font_size", -1))
+		and _color_close(hud.round_label.get_theme_color("font_color"), round_spec.get("font_color", [])))
+	var cover_spec: Dictionary = golden.get("cover_button", {}) as Dictionary
+	_check("运行时掩体边界按钮字号 = 金标",
+		hud.cover_button != null
+		and hud.cover_button.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1)))
+
+
+func _toggle_matches(button: Button, spec: Dictionary) -> bool:
+	if button == null or spec.is_empty():
+		return false
+	var normal: StyleBoxFlat = button.get_theme_stylebox("normal") as StyleBoxFlat
+	var hover: StyleBoxFlat = button.get_theme_stylebox("hover") as StyleBoxFlat
+	return normal != null and hover != null and _style_matches(normal, spec) \
+		and _color_close(hover.bg_color, spec.get("hover_bg", [])) \
+		and button.get_theme_font_size("font_size") == int(spec.get("font_size", -1)) \
+		and _color_close(button.get_theme_color("font_color"), spec.get("font_color", []))
+
+
+func _style_matches(style: StyleBoxFlat, spec: Dictionary) -> bool:
+	if style == null or not _color_close(style.bg_color, spec.get("bg", [])):
+		return false
+	if spec.has("border") and not _color_close(style.border_color, spec.get("border", [])):
+		return false
+	return int(style.border_width_left) == int(spec.get("border_width", -1)) \
+		and int(style.border_width_top) == int(spec.get("border_width", -1)) \
+		and int(style.corner_radius_top_left) == int(spec.get("radius", -1)) \
+		and int(style.corner_radius_bottom_right) == int(spec.get("radius", -1))
+
+
+func _color_close(color: Color, raw: Variant) -> bool:
+	if not (raw is Array):
+		return false
+	var arr: Array = raw as Array
+	if arr.size() != 3 and arr.size() != 4:
+		return false
+	var alpha: float = float(arr[3]) if arr.size() == 4 else 1.0
+	return absf(color.r - float(arr[0])) < 0.0005 and absf(color.g - float(arr[1])) < 0.0005 \
+		and absf(color.b - float(arr[2])) < 0.0005 and absf(color.a - alpha) < 0.0005
 
 
 func _finish() -> void:

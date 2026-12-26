@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（战斗 HUD 固定层皮肤层解耦第 1 步：BattleHud 样式提取 + HUD 样式金标对拍）
+
+- **皮肤入口**：`battle_style.gd` 扩为战斗 UI「素材 + HUD 固定层样式」唯一入口：新增 HUD 样式 token 与工厂 `hud_toast_style/apply_hud_toast`、`hud_skill_strip_style`、`apply_hud_toggle`、`apply_hud_round_label`、`apply_hud_cover_button`。
+- **BattleHud 迁移**：`battle_hud.gd` 的 7 处 `StyleBoxFlat`、全部内联 `Color(...)`、5 处字号/字色覆盖全部改走 BattleStyle 工厂；删除 `_build_info_panel` 被 `_clear_panel_background` 覆盖的死样式；`setup/build_all/refresh_*` 契约、节点名、位置/尺寸、文本、点击穿透、toast 时长不变。
+- **样式金标对拍**：新增 `game/tests/fixtures/battle_ui_skin_golden.json`（从 HEAD 29b60b9c 采集）；`test_battle_ui_decoupling.gd` 62→**71 项**（皮肤入口边界 + 工厂输出=金标），`test_hud_layout.gd` 15→**22 项**（真实场景运行时样式=金标）；先红后绿（改前 64 项中 2 项红）。补生成第 1 步两个新脚本的 `.gd.uid` 并纳入提交。
+- **门禁**：相关 14 个 HUD 套件全绿；四卷指纹不变（本轮无 data/assets 变更）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **273s PASS**；全量 **247 套件 / 9,879 断言 / 0 失败 / WALL 126.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一四七。
+- **文档**：AGENTS §0.1 / README / BUILD / 快照 README / 交接 §0.5 / 视觉规范草案 §2 阶段说明同步；规范 v0.1 仍待用户审批，未生成任何素材。
+
 ## 2026-12-27（战斗内 UI 素材解耦第 1 步：BattleStyle 唯一入口 + 清单 114/144 + 语义→路径金标对拍 + 视觉规范草案）
 
 - **解耦**：新增 `game/scripts/ui/battle/battle_style.gd`（战斗 UI 素材唯一取图入口，31 个清单 key）+ `UiStyle.ui_asset_path`；`battle_fx` / `boss_health_bars` / `hero_portrait` / `skill_catalog` / `stat_bar_view` / `story_view` / `turn_order_bar` / `undo_button` / `unit_view` 9 个文件的 21 处直接 `res://assets/ui/` 路径全部改走 BattleStyle；`StoryView` 对话底板九宫格边距改读清单（36px）。

@@ -29,7 +29,7 @@
   - 第 1 轮（解耦，已完成）：`BattleStyle` 唯一取图入口 + 清单接线 + 逻辑层移除 UI 素材路径 + 资产解析金标对拍。
   - 第 2 轮（本规范审批）：用户审本草案（§4 建议值、§9 开放点）→ 冻结 v1.0。
   - 第 3 轮（素材生成 + 验收）：按 §5.1 直接素材分组生成/覆盖 → 接入 → 截图/测试/门禁。
-  - 第 4 轮（HUD 固定层皮肤）：按 §5.2 抽战斗皮肤层（颜色/字号/边距/底图/九宫格）并逐组件接线。
+  - 第 4 轮（HUD 固定层皮肤）：按 §5.2 抽战斗皮肤层（颜色/字号/边距/底图/九宫格）并逐组件接线。**2026-12-27 已先完成 BattleHud 自身样式提取**（toast / 技能条黑底 / 角色技能与 INFO 贴边开关 / ROUND 标签 / 掩体按钮 → `BattleStyle` 工厂；`tests/fixtures/battle_ui_skin_golden.json` 样式金标 + 运行时对拍）；InfoPanel / CharacterSkillPanel / TurnOrderBar / TurnBanner / WaveBar 等组件样式仍待做。
 
 ## 3. 硬性视觉规则（风格指纹，生成每一张都必须满足）
 
@@ -152,5 +152,5 @@
 - 用户口径与战场调查：`doc/战斗内UI改造_现状调查与交接.md`
 - 材质与调色板：`doc/UI_Galgame风格基准与苍星冰花设计规范.md` §3–§4、§6
 - 路线按钮与素材集中管理：`doc/选关路线按钮与UI素材集中管理_交接.md`
-- 代码入口：`game/scripts/ui/battle/battle_style.gd`、`game/data/ui/ui_asset_catalog.json`、`game/tests/test_battle_ui_decoupling.gd`、`game/tests/fixtures/battle_ui_asset_golden.json`
+- 代码入口：`game/scripts/ui/battle/battle_style.gd`、`game/data/ui/ui_asset_catalog.json`、`game/tests/test_battle_ui_decoupling.gd`、`game/tests/fixtures/battle_ui_asset_golden.json`、`game/tests/fixtures/battle_ui_skin_golden.json`、`game/tests/test_hud_layout.gd`
 - 1920×1080 基线截图：`doc/战斗内UI现状_3v3_我方回合_1920x1080.png`

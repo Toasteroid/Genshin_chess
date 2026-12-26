@@ -13,6 +13,7 @@ signal cover_toggle_pressed
 ## 不做什么：不认识战斗规则、不改任何逻辑状态、不 await。
 
 const BossHealthBarsClass = preload("res://scripts/ui/battle/boss_health_bars.gd")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const AVATAR_SIDE: float = 172.0
 const VITALS_WIDTH: float = 360.0
 
@@ -106,24 +107,13 @@ func _build_toast() -> void:
 	toast_panel.offset_top = 72.0
 	toast_panel.offset_bottom = 72.0
 	toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.075, 0.10, 0.94)
-	style.border_color = Color(0.84, 0.62, 0.25, 0.95)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 18.0
-	style.content_margin_right = 18.0
-	style.content_margin_top = 8.0
-	style.content_margin_bottom = 8.0
-	toast_panel.add_theme_stylebox_override("panel", style)
 	toast_label = Label.new()
 	toast_label.name = "Text"
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast_label.add_theme_font_size_override("font_size", 17)
-	toast_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.68))
 	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	BattleStyleClass.apply_hud_toast(toast_panel, toast_label)
 	toast_panel.add_child(toast_label)
 	toast_panel.visible = false
 	hud_root.add_child(toast_panel)
@@ -264,8 +254,7 @@ func _build_turn_order_bar() -> void:
 	round_label = Label.new()
 	round_label.name = "RoundLabel"
 	round_label.text = "ROUND %d" % (session.round_number() if session != null else 0)
-	round_label.add_theme_font_size_override("font_size", 13)
-	round_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.95))
+	BattleStyleClass.apply_hud_round_label(round_label)
 	round_label.position = Vector2(12.0, 6.0)
 	round_label.size = Vector2(180.0, 20.0)
 	round_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -303,15 +292,6 @@ func _build_info_panel() -> void:
 	info_panel.anchor_top = 0.0
 	info_panel.anchor_right = 1.0
 	info_panel.anchor_bottom = 1.0
-	var info_style: StyleBoxFlat = StyleBoxFlat.new()
-	info_style.bg_color = Color(0.05, 0.08, 0.11, 0.92)
-	info_style.corner_radius_top_left = 14
-	info_style.corner_radius_top_right = 14
-	info_style.corner_radius_bottom_left = 14
-	info_style.corner_radius_bottom_right = 14
-	info_style.border_color = Color(0.20, 0.30, 0.40, 0.8)
-	info_style.set_border_width_all(1)
-	panel.add_theme_stylebox_override("panel", info_style)
 	# 透明宿主：自己不吃点击（只由内容区 / 卡片接），否则整条右侧竖带都点不进去
 	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	if selection != null:
@@ -379,21 +359,7 @@ func _build_character_skill_panel(on_skill_pressed: Callable) -> void:
 	character_skill_toggle.offset_right = 76.0
 	character_skill_toggle.offset_top = -266.0
 	character_skill_toggle.offset_bottom = -190.0
-	var normal: StyleBoxFlat = StyleBoxFlat.new()
-	normal.bg_color = Color(0.06, 0.09, 0.13, 0.88)
-	normal.corner_radius_top_left = 10
-	normal.corner_radius_top_right = 10
-	normal.corner_radius_bottom_left = 10
-	normal.corner_radius_bottom_right = 10
-	normal.border_color = Color(0.20, 0.42, 0.68, 0.9)
-	for side: String in ["left", "right", "top", "bottom"]:
-		normal["border_width_" + side] = 1
-	character_skill_toggle.add_theme_stylebox_override("normal", normal)
-	var hover: StyleBoxFlat = normal.duplicate()
-	hover.bg_color = Color(0.10, 0.18, 0.28, 0.95)
-	character_skill_toggle.add_theme_stylebox_override("hover", hover)
-	character_skill_toggle.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0))
-	character_skill_toggle.add_theme_font_size_override("font_size", 11)
+	BattleStyleClass.apply_hud_toggle(character_skill_toggle, BattleStyleClass.HUD_TOGGLE_BG)
 	character_skill_toggle.pressed.connect(_on_character_skill_toggle_pressed)
 	hud.add_child(character_skill_toggle)
 
@@ -419,13 +385,7 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	_clear_panel_background(skill_panel)
 	var strip: Panel = Panel.new()
 	strip.name = "SkillStripBackground"
-	var strip_style: StyleBoxFlat = StyleBoxFlat.new()
-	strip_style.bg_color = Color(0.04, 0.06, 0.09, 0.55)
-	strip_style.corner_radius_top_left = 12
-	strip_style.corner_radius_top_right = 12
-	strip_style.corner_radius_bottom_left = 12
-	strip_style.corner_radius_bottom_right = 12
-	strip.add_theme_stylebox_override("panel", strip_style)
+	strip.add_theme_stylebox_override("panel", BattleStyleClass.hud_skill_strip_style())
 	strip.anchor_left = 0.0
 	strip.anchor_top = 0.0
 	strip.anchor_right = 1.0
@@ -468,7 +428,7 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	cover_button.offset_top = 34.0
 	cover_button.offset_right = -18.0
 	cover_button.offset_bottom = 70.0
-	cover_button.add_theme_font_size_override("font_size", 14)
+	BattleStyleClass.apply_hud_cover_button(cover_button)
 	cover_button.pressed.connect(_on_cover_toggle_pressed)
 	skill_panel.add_child(cover_button)
 
@@ -649,21 +609,7 @@ func _build_info_toggle() -> void:
 	info_toggle.offset_right = -8.0
 	info_toggle.offset_top = -36.0
 	info_toggle.offset_bottom = 36.0
-	var normal: StyleBoxFlat = StyleBoxFlat.new()
-	normal.bg_color = Color(0.06, 0.09, 0.13, 0.85)
-	normal.corner_radius_top_left = 10
-	normal.corner_radius_top_right = 10
-	normal.corner_radius_bottom_left = 10
-	normal.corner_radius_bottom_right = 10
-	normal.border_color = Color(0.20, 0.42, 0.68, 0.9)
-	for side: String in ["left", "right", "top", "bottom"]:
-		normal["border_width_" + side] = 1
-	info_toggle.add_theme_stylebox_override("normal", normal)
-	var hover: StyleBoxFlat = normal.duplicate()
-	hover.bg_color = Color(0.10, 0.18, 0.28, 0.95)
-	info_toggle.add_theme_stylebox_override("hover", hover)
-	info_toggle.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0))
-	info_toggle.add_theme_font_size_override("font_size", 11)
+	BattleStyleClass.apply_hud_toggle(info_toggle, BattleStyleClass.HUD_INFO_TOGGLE_BG)
 	info_toggle.pressed.connect(_on_info_toggle_pressed)
 	hud.add_child(info_toggle)
 

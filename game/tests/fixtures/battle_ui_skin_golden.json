@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "_comment": "战斗 HUD 固定层样式金标（2026-12-27 皮肤层解耦前，从 HEAD 29b60b9c 的 scripts/ui/battle/battle_hud.gd 逐项采集）。BattleStyle 的 HUD 样式工厂与真实场景中的 HUD 节点必须与这些数值一致；换皮时属于有意变更，需同步更新本金标并说明。",
+  "toast": {
+    "bg": [
+      0.055,
+      0.075,
+      0.1,
+      0.94
+    ],
+    "border": [
+      0.84,
+      0.62,
+      0.25,
+      0.95
+    ],
+    "border_width": 1,
+    "radius": 8,
+    "pad_x": 18,
+    "pad_y": 8,
+    "font_size": 17,
+    "font_color": [
+      1,
+      0.91,
+      0.68
+    ]
+  },
+  "skill_strip": {
+    "bg": [
+      0.04,
+      0.06,
+      0.09,
+      0.55
+    ],
+    "radius": 12,
+    "border_width": 0
+  },
+  "toggle": {
+    "character": {
+      "bg": [
+        0.06,
+        0.09,
+        0.13,
+        0.88
+      ],
+      "hover_bg": [
+        0.1,
+        0.18,
+        0.28,
+        0.95
+      ],
+      "border": [
+        0.2,
+        0.42,
+        0.68,
+        0.9
+      ],
+      "border_width": 1,
+      "radius": 10,
+      "font_size": 11,
+      "font_color": [
+        0.82,
+        0.9,
+        1
+      ]
+    },
+    "info": {
+      "bg": [
+        0.06,
+        0.09,
+        0.13,
+        0.85
+      ],
+      "hover_bg": [
+        0.1,
+        0.18,
+        0.28,
+        0.95
+      ],
+      "border": [
+        0.2,
+        0.42,
+        0.68,
+        0.9
+      ],
+      "border_width": 1,
+      "radius": 10,
+      "font_size": 11,
+      "font_color": [
+        0.82,
+        0.9,
+        1
+      ]
+    }
+  },
+  "round_label": {
+    "font_size": 13,
+    "font_color": [
+      0.72,
+      0.82,
+      0.95
+    ]
+  },
+  "cover_button": {
+    "font_size": 14
+  }
+}

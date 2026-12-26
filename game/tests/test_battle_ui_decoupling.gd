@@ -15,6 +15,7 @@ const BattleUiDir: String = "res://scripts/ui/battle"
 const CoreDir: String = "res://scripts/core"
 const BattleStylePath: String = "res://scripts/ui/battle/battle_style.gd"
 const GOLDEN_PATH: String = "res://tests/fixtures/battle_ui_asset_golden.json"
+const SKIN_GOLDEN_PATH: String = "res://tests/fixtures/battle_ui_skin_golden.json"
 
 ## 经 BattleStyle 接线的战斗 UI key（27 个既有 + 4 个意图图标 = 31）。
 const WIRED_BATTLE_KEYS: Array[String] = [
@@ -50,6 +51,8 @@ func _run() -> void:
 	_test_catalog_wiring()
 	_test_style_contract()
 	_test_golden_parity()
+	_test_hud_skin_extraction()
+	_test_skin_golden_parity()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -167,6 +170,92 @@ func _test_style_contract() -> void:
 		and float(BattleStyleClass.chat_frame_slice().get("left", 0.0)) == 36.0)
 	_check("护甲/悔棋图标可加载",
 		BattleStyleClass.armor_icon() != null and BattleStyleClass.undo_icon() != null)
+
+
+## HUD 固定层样式金标对拍：BattleStyle 的 HUD 样式工厂输出必须与解耦前的逐项数值一致。
+func _test_skin_golden_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	_check("战斗 HUD 样式金标可读（%s）" % SKIN_GOLDEN_PATH, raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var golden: Dictionary = raw as Dictionary
+	var toast: Dictionary = golden.get("toast", {}) as Dictionary
+	var toast_style: StyleBoxFlat = BattleStyleClass.hud_toast_style()
+	_check("HUD 皮肤：Toast 样式与金标一致（bg/边/圆角/内边距/字号/字色）",
+		toast_style != null and _style_matches(toast_style, toast)
+		and is_equal_approx(toast_style.content_margin_left, float(toast.get("pad_x", -1.0)))
+		and is_equal_approx(toast_style.content_margin_right, float(toast.get("pad_x", -1.0)))
+		and is_equal_approx(toast_style.content_margin_top, float(toast.get("pad_y", -1.0)))
+		and is_equal_approx(toast_style.content_margin_bottom, float(toast.get("pad_y", -1.0)))
+		and BattleStyleClass.HUD_TOAST_FONT_SIZE == int(toast.get("font_size", -1))
+		and _color_close(BattleStyleClass.HUD_TOAST_TEXT, toast.get("font_color", [])))
+	var strip: Dictionary = golden.get("skill_strip", {}) as Dictionary
+	var strip_style: StyleBoxFlat = BattleStyleClass.hud_skill_strip_style()
+	_check("HUD 皮肤：技能条黑底样式与金标一致（bg/圆角/无边框）",
+		strip_style != null and _style_matches(strip_style, strip))
+	var toggles: Dictionary = golden.get("toggle", {}) as Dictionary
+	for kind: String in ["character", "info"]:
+		var spec: Dictionary = toggles.get(kind, {}) as Dictionary
+		var button: Button = Button.new()
+		var normal_bg: Color = BattleStyleClass.HUD_TOGGLE_BG if kind == "character" \
+			else BattleStyleClass.HUD_INFO_TOGGLE_BG
+		BattleStyleClass.apply_hud_toggle(button, normal_bg)
+		var normal: StyleBoxFlat = button.get_theme_stylebox("normal") as StyleBoxFlat
+		var hover: StyleBoxFlat = button.get_theme_stylebox("hover") as StyleBoxFlat
+		_check("HUD 皮肤：%s 贴边开关与金标一致（normal/hover/边/圆角/字号/字色）" % kind,
+			normal != null and hover != null and _style_matches(normal, spec)
+			and _color_close(hover.bg_color, spec.get("hover_bg", []))
+			and button.get_theme_font_size("font_size") == int(spec.get("font_size", -1))
+			and _color_close(button.get_theme_color("font_color"), spec.get("font_color", [])))
+		button.free()
+	var round_spec: Dictionary = golden.get("round_label", {}) as Dictionary
+	var label: Label = Label.new()
+	BattleStyleClass.apply_hud_round_label(label)
+	_check("HUD 皮肤：RoundLabel 字号/字色与金标一致",
+		label.get_theme_font_size("font_size") == int(round_spec.get("font_size", -1))
+		and _color_close(label.get_theme_color("font_color"), round_spec.get("font_color", [])))
+	label.free()
+	var cover_spec: Dictionary = golden.get("cover_button", {}) as Dictionary
+	var cover: Button = Button.new()
+	BattleStyleClass.apply_hud_cover_button(cover)
+	_check("HUD 皮肤：掩体边界按钮字号与金标一致",
+		cover.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1)))
+	cover.free()
+
+
+func _style_matches(style: StyleBoxFlat, spec: Dictionary) -> bool:
+	if style == null or not _color_close(style.bg_color, spec.get("bg", [])):
+		return false
+	if spec.has("border") and not _color_close(style.border_color, spec.get("border", [])):
+		return false
+	return int(style.border_width_left) == int(spec.get("border_width", -1)) \
+		and int(style.border_width_top) == int(spec.get("border_width", -1)) \
+		and int(style.corner_radius_top_left) == int(spec.get("radius", -1)) \
+		and int(style.corner_radius_bottom_right) == int(spec.get("radius", -1))
+
+
+func _color_close(color: Color, raw: Variant) -> bool:
+	if not (raw is Array):
+		return false
+	var arr: Array = raw as Array
+	if arr.size() != 3 and arr.size() != 4:
+		return false
+	var alpha: float = float(arr[3]) if arr.size() == 4 else 1.0
+	return absf(color.r - float(arr[0])) < 0.0005 and absf(color.g - float(arr[1])) < 0.0005 \
+		and absf(color.b - float(arr[2])) < 0.0005 and absf(color.a - alpha) < 0.0005
+
+## HUD 固定层皮肤层解耦（2026-12-27 第 2 步）：BattleHud 不再自己写颜色/字号/StyleBoxFlat，
+## 全走 BattleStyle 的 HUD 样式工厂（换皮时只改皮肤层，不动 BattleHud 结构/行为）。
+func _test_hud_skin_extraction() -> void:
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/battle_hud.gd")
+	_check("BattleHud 不再直接构造 StyleBoxFlat / 颜色 / 字号 / 字色（皮肤层解耦）",
+		not src.contains("StyleBoxFlat.new()") and not src.contains("Color(")
+		and not src.contains("add_theme_font_size_override") and not src.contains("add_theme_color_override"))
+	_check("BattleHud 的 HUD 样式全部经 BattleStyle 工厂（toast / toggle / round label / cover / strip）",
+		src.contains("BattleStyleClass.apply_hud_toast(") and src.contains("BattleStyleClass.apply_hud_toggle(")
+		and src.contains("BattleStyleClass.apply_hud_round_label(")
+		and src.contains("BattleStyleClass.apply_hud_cover_button(")
+		and src.contains("BattleStyleClass.hud_skill_strip_style()"))
 
 
 ## 改前改后对拍：语义 → 路径/贴图/九宫格与解耦前采集的金标逐项一致。

@@ -188,3 +188,83 @@ static func intent_icon_path(icon: StringName) -> String:
 static func intent_icon(icon: StringName) -> Texture2D:
 	var key: String = intent_icon_key(icon)
 	return null if key.is_empty() else UiStyleClass.ui_texture(key)
+
+
+## ---- 战斗 HUD 固定层样式（2026-12-27 皮肤层解耦：从 battle_hud.gd 原值提取，数值逐项保持一致）----
+## 这里只放「外观」：颜色/字号/面板样式。位置、尺寸、行为与数据读取仍归各组件。
+## 换皮时改这里（或按规范把 *_style() 换成 StyleBoxTexture / 清单 key），不动 BattleHud 的结构与刷新契约。
+
+const HUD_TOAST_BG: Color = Color(0.055, 0.075, 0.10, 0.94)
+const HUD_TOAST_BORDER: Color = Color(0.84, 0.62, 0.25, 0.95)
+const HUD_TOAST_RADIUS: int = 8
+const HUD_TOAST_PAD_X: float = 18.0
+const HUD_TOAST_PAD_Y: float = 8.0
+const HUD_TOAST_FONT_SIZE: int = 17
+const HUD_TOAST_TEXT: Color = Color(1.0, 0.91, 0.68)
+
+const HUD_SKILL_STRIP_BG: Color = Color(0.04, 0.06, 0.09, 0.55)
+const HUD_SKILL_STRIP_RADIUS: int = 12
+
+## 角色技能面板开关（原 alpha 0.88）与 INFO 开关（原 alpha 0.85）同款描边/圆角/字号，底色深浅不同。
+const HUD_TOGGLE_BG: Color = Color(0.06, 0.09, 0.13, 0.88)
+const HUD_INFO_TOGGLE_BG: Color = Color(0.06, 0.09, 0.13, 0.85)
+const HUD_TOGGLE_HOVER_BG: Color = Color(0.10, 0.18, 0.28, 0.95)
+const HUD_TOGGLE_BORDER: Color = Color(0.20, 0.42, 0.68, 0.9)
+const HUD_TOGGLE_RADIUS: int = 10
+const HUD_TOGGLE_FONT_COLOR: Color = Color(0.82, 0.90, 1.0)
+const HUD_TOGGLE_FONT_SIZE: int = 11
+
+const HUD_ROUND_LABEL_FONT_SIZE: int = 13
+const HUD_ROUND_LABEL_COLOR: Color = Color(0.72, 0.82, 0.95)
+const HUD_COVER_FONT_SIZE: int = 14
+
+
+static func _hud_flat(bg: Color, border: Color, radius: int, border_width: int) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = bg
+	if border.a > 0.0 and border_width > 0:
+		style.border_color = border
+		style.set_border_width_all(border_width)
+	if radius > 0:
+		style.set_corner_radius_all(radius)
+	return style
+
+
+## 顶部 Toast 面板底 + 文案样式（BattleHud.show_toast 的 toast_panel / toast_label）。
+static func hud_toast_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = _hud_flat(HUD_TOAST_BG, HUD_TOAST_BORDER, HUD_TOAST_RADIUS, 1)
+	style.content_margin_left = HUD_TOAST_PAD_X
+	style.content_margin_right = HUD_TOAST_PAD_X
+	style.content_margin_top = HUD_TOAST_PAD_Y
+	style.content_margin_bottom = HUD_TOAST_PAD_Y
+	return style
+
+
+static func apply_hud_toast(panel: PanelContainer, label: Label) -> void:
+	panel.add_theme_stylebox_override("panel", hud_toast_style())
+	label.add_theme_font_size_override("font_size", HUD_TOAST_FONT_SIZE)
+	label.add_theme_color_override("font_color", HUD_TOAST_TEXT)
+
+
+## 底部技能栏的长条黑底（SkillStripBackground）。
+static func hud_skill_strip_style() -> StyleBoxFlat:
+	return _hud_flat(HUD_SKILL_STRIP_BG, Color.TRANSPARENT, HUD_SKILL_STRIP_RADIUS, 0)
+
+
+## 贴边开关按钮（角色技能 / INFO）：normal + hover + 字色/字号。
+static func apply_hud_toggle(button: Button, normal_bg: Color) -> void:
+	button.add_theme_stylebox_override("normal",
+		_hud_flat(normal_bg, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+	button.add_theme_stylebox_override("hover",
+		_hud_flat(HUD_TOGGLE_HOVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+	button.add_theme_color_override("font_color", HUD_TOGGLE_FONT_COLOR)
+	button.add_theme_font_size_override("font_size", HUD_TOGGLE_FONT_SIZE)
+
+
+static func apply_hud_round_label(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", HUD_ROUND_LABEL_FONT_SIZE)
+	label.add_theme_color_override("font_color", HUD_ROUND_LABEL_COLOR)
+
+
+static func apply_hud_cover_button(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", HUD_COVER_FONT_SIZE)
