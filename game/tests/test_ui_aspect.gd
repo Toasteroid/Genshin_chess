@@ -12,7 +12,11 @@ const PAGES: Array[String] = [
 	"res://scenes/ui/settings.tscn",
 	"res://scenes/ui/level_select.tscn",
 	"res://scenes/ui/codex.tscn",
+	"res://scenes/ui/party_select.tscn",
+	"res://scenes/ui/saves.tscn",
 ]
+## 战斗内 HUD（2026-12-27 解耦轮补齐：此前 PAGES 不含战斗内画面）
+const BATTLE_SCENE: String = "res://scenes/tests/battle_3v3.tscn"
 ## 设计基准（project.godot: canvas_items + expand）
 const BASE: Vector2i = Vector2i(1920, 1080)
 ## 真实窗口尺寸：16:9 / 4:3 / 5:4 / 超宽
@@ -35,6 +39,7 @@ func _run() -> void:
 	_test_stretch_math()
 	_test_background_cover()
 	await _test_pages_fit()
+	await _test_battle_hud_fit()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -146,6 +151,54 @@ func _test_pages_fit() -> void:
 				scene_path.get_file(), size.x, size.y, outside.size(), str(outside.slice(0, 3))],
 				outside.is_empty())
 			viewport.queue_free()
+
+
+# ---------------------------------------------------------------- ④ 战斗内 HUD 不越界
+## 2026-12-27：战斗内 HUD 在 16:9 / 4:3 / 5:4 / 超宽 设计视口下：HUD 建得出来、
+## 可见按钮都在视口内（换皮/改布局前先钉住这条；旧 PAGES 只有局外页面）。
+func _test_battle_hud_fit() -> void:
+	for window_size: Vector2i in WINDOWS:
+		var size: Vector2i = design_viewport(window_size)
+		var viewport: SubViewport = SubViewport.new()
+		viewport.size = size
+		root.add_child(viewport)
+		var battle = load(BATTLE_SCENE).instantiate()
+		viewport.add_child(battle)
+		for _i: int in 4:
+			await process_frame
+		var hud = battle.hud
+		_check("战斗场景在 %d×%d 建出 HUD" % [size.x, size.y], hud != null and hud.host != null)
+		if hud != null and hud.host != null:
+			var outside: Array[String] = []
+			for node: Node in hud.host.find_children("*", "Button", true, false):
+				var button: Button = node as Button
+				if button == null or not button.is_visible_in_tree():
+					continue
+				var rect: Rect2 = button.get_global_rect()
+				if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+					continue
+				if rect.position.x < -2.0 or rect.position.y < -2.0 \
+						or rect.end.x > float(size.x) + 2.0 or rect.end.y > float(size.y) + 2.0:
+					outside.append("%s%s" % [button.name, str(rect)])
+			_check("战斗 HUD 可见按钮在 %d×%d 视口内（越界 %d：%s）" % [
+				size.x, size.y, outside.size(), str(outside.slice(0, 3))],
+				outside.is_empty())
+			var panels: Array = [hud.top_bar, hud.wave_bar, hud.turn_order_bar, hud.skill_panel,
+				hud.round_label, hud.character_skill_toggle, hud.info_toggle, hud.cover_button]
+			var panel_out: Array[String] = []
+			for node_obj: Variant in panels:
+				var ctl: Control = node_obj as Control
+				if ctl == null or not ctl.is_visible_in_tree():
+					continue
+				var rect: Rect2 = ctl.get_global_rect()
+				if rect.position.x < -2.0 or rect.position.y < -2.0 \
+						or rect.end.x > float(size.x) + 2.0 or rect.end.y > float(size.y) + 2.0:
+					panel_out.append("%s%s" % [ctl.name, str(rect)])
+			_check("战斗 HUD 关键面板在 %d×%d 视口内（越界 %d：%s）" % [
+				size.x, size.y, panel_out.size(), str(panel_out.slice(0, 3))],
+				panel_out.is_empty())
+		viewport.queue_free()
+		await process_frame
 
 
 func _check(label: String, condition: bool) -> void:
