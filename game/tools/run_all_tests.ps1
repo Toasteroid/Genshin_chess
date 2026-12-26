@@ -1,9 +1,10 @@
 ﻿param(
-    [int]$Concurrency = 8,
+    [int]$Concurrency = 0,
     [string]$Filter = 'test_*.gd'
 )
 # 并行跑全部 headless 套件（AGENTS §10：禁止用长 timeout 干等）。
-# 串行约 90s，8 路并行约 25-30s（实测见 AGENTS §10.1）。
+# 并发数：默认 0 = 按 CPU 自动（夹在 [8, 24]；本机 24 核 -> 24 路），也可 -Concurrency N 显式指定。
+# 慢套件优先（save 对拍 ~80s、真实点击 ~36s 等先发），让长尾与其余套件重叠，缩短总墙钟。
 $ErrorActionPreference = 'Continue'
 # 单实例锁（2026-12-06 复盘：两个全量并行跑会把机器压到 3 分钟以上，且日志互相覆盖）
 $lockFile = Join-Path $env:TEMP 'genshin_run_all.lock'
@@ -19,14 +20,26 @@ Set-Content -Path $lockFile -Value $PID -Encoding ASCII
 $runDir = Join-Path $env:TEMP ('genshin_suite_' + $PID)
 Remove-Item $runDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $runDir -Force | Out-Null
-$watchdogSeconds = 30
-# 唯一例外：20 局存档对拍（实测 ~62s）。除它之外任何套件超过 30s 都按「卡死/性能问题」处理。
-$heavyBudget = @{ 'test_save_random_parity.gd' = 90; 'test_betegale_click.gd' = 150; 'test_vol3_click_flow.gd' = 60 }
+# 并发拉满后单套件会被 CPU 争用拉长约 5-15%，看门狗预算相应放宽（仍远小于卡死判定）：
+# 除下面三个重套件外，任何套件超过 45s 都按「卡死/性能问题」处理。
+$watchdogSeconds = 45
+# 唯一例外（24 路实测）：20 局存档对拍 ~80s、vol3 真实点击 ~36s、betegale 真实点击 ~16s。
+$heavyBudget = @{ 'test_save_random_parity.gd' = 120; 'test_betegale_click.gd' = 150; 'test_vol3_click_flow.gd' = 90 }
 $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
 $proj = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+if ($Concurrency -le 0) {
+    $Concurrency = [Math]::Min([Math]::Max([Environment]::ProcessorCount, 8), 24)
+}
 $tests = Get-ChildItem (Join-Path $proj 'tests') -Filter $Filter | Select-Object -ExpandProperty Name
+# 长尾优先：按实测耗时从长到短把慢套件排到队首（未列出的套件按字母序跟在后面）。
+$slowFirst = @(
+    'test_save_random_parity.gd', 'test_vol3_click_flow.gd', 'test_story_skip_midcombat.gd',
+    'test_pacing_timing.gd', 'test_move_range_bfs.gd', 'test_betegale_click.gd',
+    'test_story_ending.gd', 'test_story_skip_orders.gd'
+)
 $queue = [System.Collections.Generic.Queue[string]]::new()
-foreach ($t in $tests) { $queue.Enqueue($t) }
+foreach ($s in $slowFirst) { if ($tests -contains $s) { $queue.Enqueue($s) } }
+foreach ($t in $tests) { if ($slowFirst -notcontains $t) { $queue.Enqueue($t) } }
 $running = @{}
 $stuck = @()
 $durations = @{}
