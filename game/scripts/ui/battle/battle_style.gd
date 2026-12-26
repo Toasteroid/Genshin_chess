@@ -84,7 +84,7 @@ static func catalog_keys() -> Array[String]:
 			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY,
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
 			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
-			HUD_BUTTON_COVER_KEY]:
+			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -253,8 +253,20 @@ static func apply_hud_toast(panel: PanelContainer, label: Label) -> void:
 
 
 ## 底部技能栏的长条黑底（SkillStripBackground）。
-static func hud_skill_strip_style() -> StyleBoxFlat:
-	return _hud_flat(HUD_SKILL_STRIP_BG, Color.TRANSPARENT, HUD_SKILL_STRIP_RADIUS, 0)
+## 2026-12-27 第 9 批（大件·装饰条）：底部技能横条底改插件生成三段拉伸装饰条（用户亲自验收）。
+const HUD_SKILL_STRIP_KEY: String = "button.hud_skill_strip"
+const HUD_SKILL_STRIP_MARGIN_X: int = 72
+const HUD_SKILL_STRIP_MARGIN_Y: int = 38
+
+
+static func hud_skill_strip_style() -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = UiStyleClass.ui_texture(HUD_SKILL_STRIP_KEY)
+	style.texture_margin_left = HUD_SKILL_STRIP_MARGIN_X
+	style.texture_margin_right = HUD_SKILL_STRIP_MARGIN_X
+	style.texture_margin_top = HUD_SKILL_STRIP_MARGIN_Y
+	style.texture_margin_bottom = HUD_SKILL_STRIP_MARGIN_Y
+	return style
 
 
 ## 2026-12-27 第 8 批（大件·装饰按钮）：贴边开关 / 掩体按钮改插件生成装饰按钮底板（整图拉伸，用户亲自验收）。

@@ -26,14 +26,11 @@
     ]
   },
   "skill_strip": {
-    "bg": [
-      0.82,
-      0.93,
-      1,
-      0.5
-    ],
-    "radius": 12,
-    "border_width": 0
+    "texture": "res://assets/ui/button/hud_skill_strip.png",
+    "left": 72,
+    "right": 72,
+    "top": 38,
+    "bottom": 38
   },
   "toggle": {
     "character": {

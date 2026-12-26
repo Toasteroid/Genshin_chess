@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 151）、key 数 %d（应 121）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 151 and CatalogClass.keys().size() == 121)
+	_check("清单登记文件数 %d（应 152）、key 数 %d（应 122）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 152 and CatalogClass.keys().size() == 122)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -503,6 +503,23 @@ func _run() -> void:
 				or (src2.get("refs", []) as Array).size() != 3:
 			hud_btn_ok = false
 	_check("HUD 三个装饰按钮：尺寸/整图拉伸 + 用户亲自验收 provenance（skill/info/cover；job/候选/sha256/refs）", hud_btn_ok)
+
+	# 2026-12-27 第 9 批（大件·装饰条，用户亲自把关）：底部技能横条底
+	var strip_entry: Dictionary = CatalogClass.describe("button.hud_skill_strip")
+	var strip_prov: Dictionary = strip_entry.get("provenance", {}) as Dictionary
+	var strip_srcs: Array = strip_prov.get("sources", []) as Array
+	var strip_src: Dictionary = strip_srcs[0] if strip_srcs.size() > 0 else {}
+	var strip_sl: Dictionary = strip_entry.get("nine_slice", {}) as Dictionary
+	var strip_path: String = str(strip_entry.get("path", ""))
+	var strip_tex: Texture2D = UiStyleClass.ui_texture("button.hud_skill_strip")
+	_check("技能横条底装饰条：416×104 三段拉伸（左右 72/上下 38）+ 用户验收 provenance（job/候选/sha256/refs）",
+		FileAccess.file_exists(strip_path) and strip_tex != null and strip_tex.get_size() == Vector2(416, 104)
+		and int(strip_sl.get("left", 0)) == 72 and int(strip_sl.get("right", 0)) == 72
+		and int(strip_sl.get("top", 0)) == 38 and int(strip_sl.get("bottom", 0)) == 38
+		and str(strip_prov.get("selection", "")) == "user_final_acceptance"
+		and str(strip_src.get("job_id", "")) == "imy41rhf0f385e4" and int(strip_src.get("index", -1)) == 1
+		and str(strip_src.get("sha256", "")) == FileAccess.get_sha256(strip_path)
+		and (strip_src.get("refs", []) as Array).size() == 4)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

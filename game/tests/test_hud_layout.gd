@@ -37,10 +37,13 @@ func _initialize() -> void:
 	_check("数值来源段改名为「每一项怎么算」", str(hud.info_panel.SECTION_LABELS[hud.info_panel.SECTION_SOURCES]) == "每一项怎么算")
 	_check("技能栏面板透明", skill_panel != null and skill_panel.get_theme_stylebox("panel") is StyleBoxEmpty)
 	var strip: Node = skill_panel.get_node_or_null("SkillStripBackground") if skill_panel != null else null
-	_check("长条技能区有黑底", strip != null)
+	_check("长条技能区有装饰底板", strip != null)
 	if strip != null:
 		var style = (strip as Panel).get_theme_stylebox("panel")
-		_check("黑底是半透明 StyleBoxFlat", style is StyleBoxFlat and (style as StyleBoxFlat).bg_color.a > 0.3 and (style as StyleBoxFlat).bg_color.a < 0.9)
+		_check("底板是带纹理的装饰 StyleBoxTexture（两端/四边三段拉伸）",
+			style is StyleBoxTexture and (style as StyleBoxTexture).texture != null
+			and (style as StyleBoxTexture).texture_margin_left == 72
+			and (style as StyleBoxTexture).texture_margin_top == 38)
 	_test_skin_matches_golden(hud)
 	scene.queue_free()
 	_finish()
@@ -67,10 +70,13 @@ func _test_skin_matches_golden(hud) -> void:
 	var skill_panel: Control = hud.skill_bar.get_parent() if hud.skill_bar != null else null
 	var strip_node: Panel = skill_panel.get_node_or_null("SkillStripBackground") as Panel \
 		if skill_panel != null else null
-	var strip_style: StyleBoxFlat = strip_node.get_theme_stylebox("panel") as StyleBoxFlat \
+	var strip_style: StyleBoxTexture = strip_node.get_theme_stylebox("panel") as StyleBoxTexture \
 		if strip_node != null else null
-	_check("运行时技能条黑底 = 金标（bg/圆角/无边框）",
-		strip_style != null and _style_matches(strip_style, strip_spec))
+	_check("运行时技能条装饰底板 = 金标（纹理/四边边距）",
+		strip_style != null and strip_style.texture != null
+		and strip_style.texture.resource_path == str(strip_spec.get("texture", ""))
+		and strip_style.texture_margin_left == int(strip_spec.get("left", -1))
+		and strip_style.texture_margin_top == int(strip_spec.get("top", -1)))
 	var toggles: Dictionary = golden.get("toggle", {}) as Dictionary
 	_check("运行时角色技能开关 = 金标",
 		_toggle_matches(hud.character_skill_toggle, toggles.get("character", {}) as Dictionary))

@@ -116,7 +116,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 38 个清单 key（实际 %d）" % keys.size(), keys.size() == 38)
+	_check("BattleStyle 登记 39 个清单 key（实际 %d）" % keys.size(), keys.size() == 39)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -199,9 +199,14 @@ func _test_skin_golden_parity() -> void:
 		and BattleStyleClass.HUD_TOAST_FONT_SIZE == int(toast.get("font_size", -1))
 		and _color_close(BattleStyleClass.HUD_TOAST_TEXT, toast.get("font_color", [])))
 	var strip: Dictionary = golden.get("skill_strip", {}) as Dictionary
-	var strip_style: StyleBoxFlat = BattleStyleClass.hud_skill_strip_style()
-	_check("HUD 皮肤：技能条黑底样式与金标一致（bg/圆角/无边框）",
-		strip_style != null and _style_matches(strip_style, strip))
+	var strip_style: StyleBoxTexture = BattleStyleClass.hud_skill_strip_style()
+	_check("HUD 皮肤：技能条装饰底板与金标一致（纹理/四边三段拉伸边距）",
+		strip_style != null and strip_style.texture != null
+		and strip_style.texture.resource_path == str(strip.get("texture", ""))
+		and strip_style.texture_margin_left == int(strip.get("left", -1))
+		and strip_style.texture_margin_right == int(strip.get("right", -1))
+		and strip_style.texture_margin_top == int(strip.get("top", -1))
+		and strip_style.texture_margin_bottom == int(strip.get("bottom", -1)))
 	var toggles: Dictionary = golden.get("toggle", {}) as Dictionary
 	for pair: Array in [["character", BattleStyleClass.HUD_BUTTON_SKILL], ["info", BattleStyleClass.HUD_BUTTON_INFO]]:
 		var spec: Dictionary = toggles.get(str(pair[0]), {}) as Dictionary

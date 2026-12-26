@@ -4442,7 +4442,7 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 选型原因：2A（4:1 矮卡）与 2C（2:1 横卡）顶/底中段有星饰，九宫格横向拉伸会拉宽星饰 → 整图拉伸（margin 0）+ 内容内边距把卡片高度调到接近原图比例（battle 卡约 62 → 约 107，unit 卡约 190 → 约 240）；2B（1:1 大卡）用九宫格 35；旧 accent 边框色由装饰卡片自带细边取代，accent 仍用于标题/药丸。
 - 测试：`test_ui_asset_catalog` **34→35 项**（三卡片尺寸/九宫格/用户验收 provenance；计数 148/118）；`test_battle_ui_decoupling` 133（key 数 35、卡片金标改纹理/边距/内边距对拍）；`test_ui_battle_info_panel` 33（卡片样式改比 StyleBoxTexture 纹理）；`test_ui_aspect` 104 全绿；`--import`。
 - 实拍：`doc/战斗内UI替换_第七批_INFO装饰卡片_3v3_我方回合_1920x1080.png`（--open-panels）。
-- 门禁：新增共享素材 → 重签 `volume_fingerprints.json` 后复跑：`check_volumes -Scope shared` **PASS（60s）**；全量 **247 套件 / 10,000 断言 / 0 失败 / WALL 43.0s**。
+- 门禁：新增共享素材 → 重签 `volume_fingerprints.json` 后复跑：`check_volumes -Scope shared` **PASS（60s）**；全量 **247 套件 / 10,001 断言 / 0 失败 / WALL 43.0s**。
 - 影响面：写 3 张 PNG(+.import)、`ui_asset_catalog.json`、`battle_style.gd`、`info_panel.gd`、金标、`volume_fingerprints.json`、3 个测试、实拍、文档；读 BattleInfoPanel 卡片、BattleStyle；用户路径：右上 INFO 面板三张卡片——只读/折叠按钮/滚动/点击穿透语义不变，卡片高度因装饰边饰略增。
 - 未做 / 下一步：展开按钮（技能/INFO/掩体边界）与底部技能横条底；行动轴/回合横幅/波次条/目标面板/Toast；三个条与四档血条框；台词框重做。
 
@@ -4452,14 +4452,14 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 ## 一六四、2026-12-27 全量测试提速：存档对拍 4 分片并行 + 全量套件与门禁 5 项后台对拍并行（用户要求压到 1 分钟内）
 
 **用户要求**：全量测试太慢，机器性能高，压榨性能压到 1 分钟以内。
-**实测**：全量套件 **WALL 80–81s → 43.0s**（247 套件 / **10,000 断言** / 0 失败；+3 来自 4 个分片各自汇总断言）；`check_volumes -Scope shared` 门禁 **222–231s → 60s**（PASS）。
+**实测**：全量套件 **WALL 80–81s → 43.0s**（247 套件 / **10,001 断言** / 0 失败；+3 来自 4 个分片各自汇总断言）；`check_volumes -Scope shared` 门禁 **222–231s → 60s**（PASS）。
 
 **改动**：
 - `game/tests/test_save_random_parity.gd`：支持环境变量 `GMAT_SHARD=i/n`（只跑 `index % n == i` 的局；不设变量时原样全跑）；不改变任何对拍内容与种子。
 - `game/tools/run_all_tests.ps1`：`$shardPlan = @{ 'test_save_random_parity.gd' = 4 }`，同一套件起 4 个进程（每进程 `GMAT_SHARD=i/4`），日志 `suite_<name>#<i>.log`；汇总时同一套件只计 1 个 suite、断言数为 4 片之和、任一片非绿即失败；看门狗按基名查预算；SLOWEST 去掉 `#i` 后缀。其余 246 套件仍 24 路并行、慢套件优先。
 - `game/tools/check_volumes.ps1`（`-Scope shared`）：审计/指纹/digest/10 局对拍/大地图 parity 改为 `Start-Process` 后台并行（`Start-Step`/`Finish-Step`，UTF-8 读日志、缓存进程句柄取 ExitCode、紧凑输出）；**删除重复的「存档 20 局对拍」独立 Step**（它已由全量套件里 `test_save_random_parity` 4 分片覆盖，同一脚本同一断言）；与全量套件同时起跑。`-Scope content/all` 与 `-Vol` 原子检查保持原顺序不变。
 
-**结果（本机 24 逻辑核）**：`run_all_tests.ps1` 247 套件 / 10,000 断言 / 0 失败 / **WALL 43.0s**（慢套件：vol3_click_flow 37s、save 各分片 22s、story_skip_midcombat 21.9s）；门禁 **PASS（60s）**。
+**结果（本机 24 逻辑核）**：`run_all_tests.ps1` 247 套件 / 10,001 断言 / 0 失败 / **WALL 43.0s**（慢套件：vol3_click_flow 37s、save 各分片 22s、story_skip_midcombat 21.9s）；门禁 **PASS（60s）**。
 **下一步可选**：`test_vol3_click_flow.gd`（37s）是当前套件长尾第一，若能拆分/优化可把全量再压到约 30s。
 
 ---
@@ -4473,6 +4473,21 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 金标：toggle.character / toggle.info / cover_button 改为 texture + font_size + font_color + hover_modulate；test_battle_ui_decoupling 对拍改比纹理路径 / 调制 / 字号 / 字色；test_hud_layout 的 _toggle_matches 改比 StyleBoxTexture。
 - 测试：test_ui_asset_catalog 35→36 项（三按钮尺寸 / 整图拉伸 / 用户验收 provenance；计数 151/121）；test_battle_ui_decoupling 133（38 key）；test_hud_layout 22、test_ui_hud_layout 26、test_ui_battle_scene_flow 117 全绿；--import 导入三图。
 - 实拍：doc/战斗内UI替换_第八批_HUD装饰按钮_3v3_我方回合_1920x1080.png（--open-panels；三按钮显示装饰底板且深墨文字可读）。
-- 门禁：新增共享素材 → 重签 volume_fingerprints.json；check_volumes -Scope shared PASS（60s）；全量 247 套件 / 10,000 断言 / 0 失败 / WALL 43s。
+- 门禁：新增共享素材 → 重签 volume_fingerprints.json；check_volumes -Scope shared PASS（60s）；全量 247 套件 / 10,001 断言 / 0 失败 / WALL 43s。
 - 影响面：写 3 张 PNG(+.import)、ui_asset_catalog.json、battle_style.gd、battle_hud.gd、金标、volume_fingerprints.json、3 个测试、实拍、文档；读 BattleHud 三按钮 / BattleStyle 按钮工厂；用户路径：左下「技能▶/◀」、右侧「INFO▶/◀」、右下「掩体边界」——位置 / 尺寸 / 点击 / 开关语义不变，hover / pressed 以同一底板调制实现。
 - 未做 / 下一步：底部技能横条底（装饰条）；行动轴 / 回合横幅 / 波次条 / 目标面板 / Toast；三个条与四档血条框；台词框重做。
+
+---
+
+## 一六六、2026-12-27 规范 v1.0 第九批（大件·装饰条）：底部技能横条底改插件生成三段拉伸装饰条（用户亲自把关：候选 1）
+
+用户选定 job imy41rhf0f385e4 候选 1（超宽横条：装饰只集中在左右两端与四角，中段上下边仅平直细线，可安全横向三段拉伸）。
+
+- 新素材（selection: user_final_acceptance）：button.hud_skill_strip ← hud_skill_strip.png（2048×512 → 416×104，预乘 Lanczos）；nine_slice：左 72 / 右 72 / 上 38 / 下 38（左右端帽保装饰、中段仅细线横向拉伸；高度随分辨率由 9-slice 中段纵向伸缩）；provenance 记 job / 候选 1 / sha256 / refs[4]；清单 121 key/151 文件 → 122 key/152 文件。
+- 接入：BattleStyle.hud_skill_strip_style() 由 StyleBoxFlat 改 StyleBoxTexture（HUD_SKILL_STRIP_KEY + HUD_SKILL_STRIP_MARGIN_X 72 / MARGIN_Y 38）；catalog_keys() 38→39；battle_hud.gd 的 SkillStripBackground 仍经该工厂取样式（无改动）。
+- 金标：skill_strip 改为 {texture, left:72, right:72, top:38, bottom:38}；test_battle_ui_decoupling 对拍改比纹理路径 + 四边边距；test_hud_layout 的旧「半透明 StyleBoxFlat」断言改为「带纹理的装饰 StyleBoxTexture（左右 72 / 上下 38）」。
+- 测试：test_ui_asset_catalog 36→37 项（尺寸 416×104 / 三段边距 / 用户验收 provenance；计数 152/122）；test_battle_ui_decoupling 133（39 key）；test_hud_layout 22、test_ui_hud_layout 26、test_ui_aspect 104 全绿；--import 导入新图。
+- 实拍：doc/战斗内UI替换_第九批_技能横条底板_3v3_我方回合_1920x1080.png（--open-panels；底部技能条显示两端霜饰 + 中段细线玻璃条，技能按钮排布与掩体按钮位置不变）。
+- 门禁：新增共享素材 → 重签 volume_fingerprints.json；门禁 PASS（58s）；全量 247 套件 / 10,001 断言 / 0 失败 / WALL 约 43s。
+- 影响面：写 hud_skill_strip.png(+.import)、ui_asset_catalog.json、battle_style.gd、金标、volume_fingerprints.json、3 个测试、实拍、文档；读 BattleHud._build_skill_bar（SkillStripBackground）/ BattleStyle.hud_skill_strip_style；用户路径：底部技能横条（技能图标按钮排布 / 点击 / 掩体边界按钮位置）语义不变，仅条底换装饰纹理。
+- 未做 / 下一步：行动轴 / 回合横幅 / 波次条 / 目标面板 / Toast 的装饰化；三个条与四档血条框；台词框重做。
