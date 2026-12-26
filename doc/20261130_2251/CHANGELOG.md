@@ -1,5 +1,16 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（元素图标补齐：火/雷，5 元素图标齐全）
+
+- 用户报障：选人页火元素角色只有「火」文字、没有图标（如安妮西娅/帕拉萨提）。核对 5 元素（冰/水/风/火/雷）后确认只缺 **火、雷**；用户批准「可以都做了」并选择 **自动审核**。
+- 新素材（game_material 图片管线，Seedream 5.5 原生透明，参考现有冰/水/风 kit 图标统一风格）：`kit.icon.element_fire`（job `imy4p8ty90c95bf` #0，auto 审核通过）、`kit.icon.element_thunder`（job `imy4p8tzf4e2c57` #0，auto 审核通过）；本地裁 alpha 边（>32+pad14）+ 预乘 Lanczos 缩到 128×128（内容最大边 108，与现有图标同构图），入库 `game/assets/ui/kit/ui_icon_element_{fire,thunder}.png` + `.import`（`--import` 生成）。
+- `UiStyle.ELEMENT_ICON_KEYS` 补齐 fire/thunder；选人页名单卡/卷宗、图鉴等所有元素胶囊现在 5 元素全部带图标（元素颜色仍由 `element_color` 着色）。
+- catalog：新增 2 key（**175 key / 205 文件**），登记 provenance（pipeline/model/selection=auto/job/候选 index 0/approved/源 sha256/入库 sha256/裁剪框）；`test_ui_asset_catalog` 40→42 项（5 元素图标齐全 + 火/雷 provenance 与入库 sha256 一致）；`test_party_select_page` 81、`test_codex_page` 48 全绿；四卷指纹 `volume_fingerprints.json` 因 shared 新增 2 张 PNG 重签（shared 一致）。
+- 实拍：`_vendor/glass_evidence/选人调查/修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`（5 图标深/浅底与胶囊条对照）。
+- 全量 `check_volumes.ps1 -Scope shared` PASS：**251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0。
+
+- 其它：随本次 `--import` 一并纳入上一提交新增选人页 7 个脚本的 `.gd.uid` sidecar（Godot 4.7 脚本 uid，与既有 UI 脚本一致）；不涉及逻辑/数据面/状态所有者变化。
+
 ## 2026-12-27（目标轮 7：选人/出击准备页重制实装 + 自由选人接口预留）
 
 - 用户审核通过方案预览 5 项：整体版式完全符合预期 / 复用选关页雪湖背景 / 立绘覆盖名单区 622 宽 + 浅玻璃托板 / 浅玻璃切角配装选择器 + 分段页签替换默认 OptionButton/TabContainer / 新文案与 3 列补空槽；并追加要求：必须留下可自由选人的接口——可以选人时底部提示「自由选人模式」，允许多选，多选时被选中的小人右上角带对勾图标（这一部分可先不实现）。

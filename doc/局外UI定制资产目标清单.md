@@ -423,6 +423,7 @@
 - **数据修复**：`PartyBuilder.default_loadout_of/default_weapon_of` 清理 JSON `null` → 空串（不再产生 `"<null>"` 装备 id）；`test_party_builder` 21→23。
 - **守卫**：`test_party_select_page` 51→81（含真实像素点击卡片/页签、立绘覆盖 622 + 间隙 16、切角选择器/PopupMenu 主题、4 分段页签、自由选人接口全部开关/对勾/上限拒绝/出击拒绝/非法候选/null 空串）；`test_vol3_difficulty_ui` 69、`test_vol3_click_flow` 23（真实点击简报开关）、`test_ui_aspect` 104、`test_dev_items` 15；全量 **251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（指纹一致、未重签）。
 - **实拍**：`_vendor/glass_evidence/选人调查/选人实装_*`（妖精村/高难度/敌情简报/立绘/自由选人模式/配装下拉/4:3/超宽/总览）；方案预览 `选人重构预览_*` 与现状对照保留。详见 `doc/选人页面UI改造_调查与方案预览.md` §6、DECISIONS 一九四。
+- **后续修复（2026-12-27）火/雷元素图标补齐**：`kit.icon.element_fire`（job `imy4p8ty90c95bf` #0）、`kit.icon.element_thunder`（job `imy4p8tzf4e2c57` #0），game_material auto 审核 + 128×128 入库；`UiStyle.ELEMENT_ICON_KEYS` 补齐 5 元素；catalog **175 key / 205 文件**，四卷指纹重签；详见 DECISIONS 一九五。
 
 ## 6. 可选增强包（23 张；不计入 54）
 

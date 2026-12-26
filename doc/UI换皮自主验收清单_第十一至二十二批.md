@@ -165,3 +165,11 @@
 - 全量 `run_all_tests.ps1` **251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、WALL 53.3s）；零新增/改动素材，catalog 173 key/203 文件不变，指纹未重签。
 - 实拍 `_vendor/glass_evidence/选人调查/选人实装_*`（妖精村/高难度/敌情简报/立绘/自由选人模式/配装下拉/4:3/超宽/总览）；方案预览与现状对照保留。文档：`doc/选人页面UI改造_调查与方案预览.md` §6、`doc/局外UI定制资产目标清单.md` §5.19、CHANGELOG/DECISIONS 一九四/STATE_OWNERS 同步。
 - 未做：自由选人真实业务（候选池数据/关卡配置/队伍构建/存档请求）与专属新背景（复用雪湖）；立绘仍仅 3 名角色有原图。
+
+### 8.8 火/雷元素图标补齐（2026-12-27，选人页后续修复）
+
+- 用户报障：火元素角色无图标。核对 5 元素只缺火、雷；用户批准补齐并选自动审核。
+- 素材：game_material 新生成并 auto 审核（job `imy4p8ty90c95bf` 火 / `imy4p8tzf4e2c57` 雷，各 #0，参考现有冰/水/风图标）；本地裁 alpha 边+预乘缩放至 128×128（内容最大边 108）；入库 `ui_icon_element_fire.png` / `ui_icon_element_thunder.png` + `.import`。
+- 代码：`UiStyle.ELEMENT_ICON_KEYS` 补齐 fire/thunder（5 元素图标齐全；选人页/图鉴元素胶囊统一获取）。
+- catalog：175 key / 205 文件（新增 2 key + provenance：selection=auto / job / 源 sha / 入库 sha / 裁剪框）；`test_ui_asset_catalog` 40→42；`volume_fingerprints.json` 重签（shared 新增 PNG）。
+- 验证：全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；实拍 `修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`。

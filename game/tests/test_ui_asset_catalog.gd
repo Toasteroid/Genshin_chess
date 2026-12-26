@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 203，含深色三线迁移与储备线素材）、key 数 %d（应 173）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 203 and CatalogClass.keys().size() == 173)
+	_check("清单登记文件数 %d（应 205，含深色三线迁移与储备线素材 + 补齐火/雷元素图标）、key 数 %d（应 175）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 205 and CatalogClass.keys().size() == 175)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -259,6 +259,48 @@ func _run() -> void:
 		codex_textures_ok = codex_textures_ok and tex != null and tex.get_size() == (spec.get("size") as Vector2)
 	_check("图鉴新素材 5 key / 7 来源：auto 审核、job/候选/路径/sha256 与入库文件一致", codex_prov_ok)
 	_check("图鉴新素材均可通过 UiStyle.ui_texture 取图且尺寸正确（U03/U61b/U62/U63/U56–U58）", codex_textures_ok)
+
+	# 元素图标补齐（2026-12-27）：5 元素（冰/水/风/火/雷）图标齐全；火/雷为 game_material auto 审核新图。
+	var element_specs: Array[Dictionary] = [
+		{"element": "fire", "key": "kit.icon.element_fire", "job": "imy4p8ty90c95bf",
+			"sha": "2e398be7f9c3fb8ec521c32f4730e4f219c56d135aa7d8a6a284a57942eef745",
+			"source_sha": "772153605bbde4e395356ba4738556b1da4a729004e9d5f23dfa3eb51c574489"},
+		{"element": "thunder", "key": "kit.icon.element_thunder", "job": "imy4p8tzf4e2c57",
+			"sha": "b93987768a6eee7988b070b3459c85493d440598b73d31c4c4d64acca2f72f2f",
+			"source_sha": "037efb6edbb2cbda3f73a6ab38b37d2b674a74455d9ff18ad92a0e08fc870080"},
+	]
+	var element_icons_ok: bool = true
+	var element_prov_ok: bool = true
+	for spec: Dictionary in element_specs:
+		var element: String = str(spec.get("element", ""))
+		var key: String = str(spec.get("key", ""))
+		var entry: Dictionary = CatalogClass.describe(key)
+		var prov: Dictionary = entry.get("provenance", {}) as Dictionary
+		var sources: Array = prov.get("sources", []) as Array
+		var expected_path: String = CatalogClass.path(key, "")
+		var source: Dictionary = sources[0] as Dictionary if not sources.is_empty() else {}
+		var hash_value: String = str(source.get("sha256", ""))
+		var icon_prov_ok: bool = str(prov.get("pipeline", "")) == "game_material.image" \
+			and str(prov.get("model", "")) == "doubao-seedream-5-5-261028" \
+			and str(prov.get("selection", "")) == "auto" \
+			and str(source.get("state", "")) == "default" \
+			and str(source.get("job_id", "")) == str(spec.get("job", "")) \
+			and int(source.get("index", -1)) == 0 and bool(source.get("approved", false)) \
+			and str(source.get("path", "")) == expected_path \
+			and str(source.get("source_sha256", "")) == str(spec.get("source_sha", "")) \
+			and not str(source.get("processing", "")).is_empty() \
+			and hash_value == str(spec.get("sha", "")) \
+			and FileAccess.file_exists(expected_path) and FileAccess.get_sha256(expected_path) == hash_value \
+			and not str(source.get("source_sha256", "")).is_empty()
+		element_prov_ok = element_prov_ok and icon_prov_ok
+		var tex: Texture2D = UiStyleClass.ui_texture(key, "")
+		element_icons_ok = element_icons_ok and UiStyleClass.element_icon_key(element) == key \
+			and tex != null and tex.get_size() == Vector2(128, 128)
+	for element: String in ["cryo", "hydro", "anemo", "fire", "thunder"]:
+		element_icons_ok = element_icons_ok and not UiStyleClass.element_icon_key(element).is_empty() \
+			and UiStyleClass.ui_texture(UiStyleClass.element_icon_key(element)) != null
+	_check("元素图标补齐（火/雷）：5 元素全部有 128×128 图标且映射到 kit.icon.element_*", element_icons_ok)
+	_check("火/雷元素图标 provenance：game_material.image / auto / job/候选/源sha/入库sha256 一致", element_prov_ok)
 
 	# Splash 新素材（2026-12-26）：U64 Logo、U65 黑边背景；旧 welcome 背景退役。
 	var splash_specs: Array[Dictionary] = [

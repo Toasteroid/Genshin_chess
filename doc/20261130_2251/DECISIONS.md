@@ -4910,3 +4910,15 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 守卫：`test_party_select_page` 51→81（保留全部旧语义 + 新节点契约 + 真实像素点击卡片/页签 + 自由选人接口 20+ 断言 + null 空串守卫）；`test_party_builder` 21→23；`test_vol3_difficulty_ui` 69（新文案/空槽 1/按钮顺序/深红警告 #6e1b24，保留简报统计与关闭）；`test_vol3_click_flow` 23（真实像素点击简报开/关）；`test_ui_aspect` 104；`test_dev_items` 15。
 - 验证：`run_all_tests.ps1` **251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、WALL 53.3s）；未新增 UI 素材，catalog 173 key/203 文件不变，指纹未重签。实拍 `_vendor/glass_evidence/选人调查/选人实装_*`（含自由选人模式、配装下拉、4:3、超宽、总览）。文档：`doc/选人页面UI改造_调查与方案预览.md` §6 实装记录；CHANGELOG/AGENTS/README/BUILD/STATE_OWNERS/验收清单同步。
 - 未做/边界：自由选人真实业务（候选池数据/关卡配置/队伍构建/存档请求）与专属新背景未做（背景按用户口径复用）；立绘仍仅 3 名角色有原图；未改其它页面。
+
+---
+
+## 一九五、2026-12-27 元素图标补齐（火/雷）：5 元素图标齐全
+
+- 用户报障：选人页火元素角色无图标（只有「火」字）。调查：`UiStyle.ELEMENT_ICON_KEYS` 只登记了 cryo/hydro/anemo，数据里的 5 元素仅缺 fire/thunder；用户批准补齐并选「自动审核」。
+- 生成：`game_material.image` 两个任务（`imy4p8ty90c95bf` 火 / `imy4p8tzf4e2c57` 雷，各 count 1、参考图上传现有 cryo/hydro/anemo 三张图标、Seedream 5.5 2K 原生透明、reviewMode=auto 并 approve index 0）。候选与现有风格一致（白色冰晶玻璃主体 + 珊瑚橙/紫罗兰描边 + 右上四角星）。
+- 入库加工（本地、免费）：裁 alpha bbox（阈值 >32，外扩 14px 保留柔光）→ 预乘 alpha 的 Lanczos 缩放，内容最大边 108px 居中到 128×128（与现有 128×128 图标同构图）；`--num-import` 走 `godot --headless --import` 生成 `.import`。入库文件 sha256：fire `2e398be7…`、thunder `b93987768…`；对应原始生成图 sha256 记录在 catalog provenance 的 `source_sha256`。
+- catalog：新增 `kit.icon.element_fire` / `kit.icon.element_thunder`（175 key / 205 文件），provenance 按自动审核格式登记 selection=auto、job/候选/路径/源 sha/入库 sha/裁剪框/最终内容尺寸；`UiStyle.ELEMENT_ICON_KEYS` 加 fire/thunder（5 元素全部有图标）；其余页面无需改动（统一走 `element_icon_key`）。
+- 守卫：`test_ui_asset_catalog` 40→42（5 元素 128×128 图标齐全 + 火/雷 provenance 与入库 sha256 一致；计数 205/175）；相关 `test_party_select_page` 81、`test_codex_page` 48；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS（四卷指纹一致、shared 因新增 2 张 PNG 重签）。
+- 实拍：`_vendor/glass_evidence/选人调查/修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`（5 图标深/浅底与胶囊条对照）。
+- 边界：未改旧 `button.UI_Icon_Element_*` 兜底图标（仍是旧资源，不用于选人/图鉴）；未做元素图标 7/14px 额外尺寸（沿用 128×128 显示缩放）；随本次 import 纳入上一提交新增 UI 脚本的 7 个 `.gd.uid` sidecar（仓库既有脚本均带 uid）。

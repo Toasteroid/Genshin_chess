@@ -196,7 +196,7 @@ PartySelect (Control 1920×1080)
 | `party_select_empty_slot.gd` | 空槽：方角 + 右上切角虚线轮廓 + 「空位」 |
 | `game/scripts/systems/campaign/party_builder.gd` | `default_loadout_of / default_weapon_of` 清理 JSON `null`：不再把 `str(null)="<null>"` 当装备 id 写入请求/存档（调查项 10 根治） |
 
-未新增任何 UI 素材；`ui_asset_catalog.json`（173 key / 203 文件）、`ui_style.gd`、`chamfer_style_box.gd`、所有 kit 图均未改。旧 `party_select.tscn` 根节点未改。
+选人页本体未新增 UI 素材；当时 `ui_asset_catalog.json`（173 key / 203 文件）、`ui_style.gd`、`chamfer_style_box.gd`、所有 kit 图均未改（随后按用户报障补齐火/雷元素图标，catalog → 175 key / 205 文件，详见 §6.6）。旧 `party_select.tscn` 根节点未改。
 
 ### 6.3 自由选人接口（预留；默认关闭）
 
@@ -244,3 +244,10 @@ const FREE_MODE_HINT_TEXT = "自由选人模式"
 - 未生成“出击准备”专属新背景（用户确认复用雪湖 `kit.background.level_select`）。
 - 立绘仍仅 3 名角色有原图（沃雅妮莎/薇斯纳/奥黛塔）；阿廖莎/马克西姆/安妮西娅/帕拉萨提按现行口径隐藏立绘按钮，不伪造素材。
 - 未改选关/图鉴/存档/设置/战斗页；未新增 Autoload/数据面/状态所有者；无反向依赖（表现层→数据/规则只读）。
+
+### 6.6 后续修复（2026-12-27）：火/雷元素图标补齐
+
+- 用户报障：火元素角色（安妮西娅/帕拉萨提）只有「火」字没有图标。调查 5 元素（冰/水/风/火/雷）只缺 **火、雷**；用户批准「可以都做了」并选择 **自动审核**。
+- `game_material.image` 生成并自动审核通过：`imy4p8ty90c95bf` #0（火）、`imy4p8tzf4e2c57` #0（雷），参考现有 cryo/hydro/anemo 三张 kit 图标；本地裁 alpha 边 + 预乘 Lanczos → 128×128（内容最大边 108，与现有图标同构图）；入库 `ui_icon_element_fire.png` / `ui_icon_element_thunder.png` + `.import`。
+- `UiStyle.ELEMENT_ICON_KEYS` 补齐 fire/thunder，选人页元素胶囊 5 色都有图标；catalog 新增 2 key + provenance（selection=auto / job / 候选 / 源 sha / 入库 sha / 裁剪框）→ **175 key / 205 文件**；`test_ui_asset_catalog` 40→42；`volume_fingerprints.json` 重签（shared 新增 PNG）。
+- 实拍：`_vendor/glass_evidence/选人调查/修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS。

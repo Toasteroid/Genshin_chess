@@ -26,11 +26,13 @@ const ELEMENT_NAMES: Dictionary = {
 	"fire": "火",
 	"thunder": "雷",
 }
-## 图鉴元素图标只登记了冰/水/风；其余元素用同色文字胶囊，不拿旧图标硬凑。
+## 元素图标登记 5 种元素（冰/水/风/火/雷）；2026-12-27 补齐火/雷（game_material 新图）。
 const ELEMENT_ICON_KEYS: Dictionary = {
 	"cryo": "kit.icon.element_cryo",
 	"hydro": "kit.icon.element_hydro",
 	"anemo": "kit.icon.element_anemo",
+	"fire": "kit.icon.element_fire",
+	"thunder": "kit.icon.element_thunder",
 }
 ## 2026-12-24 B 晨雪玻璃套件：文件在 assets/ui/kit 登记，代码只认 kit.* key。
 const KIT_INK: Color = Color("102b45")
