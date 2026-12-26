@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vesna_banner.turn_wing_A.png",
+    "candidate_sha256": "db70cd1eb5a5eb091bbddda6fd8c2dc20c85767958326ceee0e0b8961c3d86ef",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      21,
+      23,
+      2026,
+      488
+    ],
+    "crop_size": [
+      2005,
+      465
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna banner.turn_wing dark migration batch2; job imy4l5lch5a1ae7 #0; candidate A"
+  }
+}

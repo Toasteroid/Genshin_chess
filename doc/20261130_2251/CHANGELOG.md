@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（目标轮 2：第二批 10 类三线素材：台词框/标题卡/4 头像框/3 开关/翼饰）
+
+- 第二批 10 类 ×3 线 =30 张成品（每件 2 候选=60 张，Agent 自选）导出至暂存 `game/data/ui/migration_batch2/{vodyanitsa,vesna,odette}/` + `_meta/`；旧浅色 10 张备份 `_rollback/battle_ui_before_dark_migration_batch2_2026-12-27/`；尺寸沿用旧契约 + 四周透明留边 8px + 最外 1px alpha=0。
+- 台词框初版比例偏宽→v3 强制 1.6:1 重生成（odette 候选 A HTTP 500 失败选用就绪 B）；标题卡保留深绯红 + 线色微冰晶；头像框保持旧四形状；翼饰单侧透明翼。
+- 用户更新 AGENT PLAN key：game_material 切到 AGENT PLAN Base URL，testArk 通过并用于 v3 台词框生成（密钥不落文档/回复）。清单 §7、DECISIONS 一八九；volume_fingerprints 重签；正式 assets/catalog/运行时未改，待整合批。
+
 ## 2026-12-27（目标轮 1：局内战斗 UI 深色三线迁移清单 + 第一批 7 类三线素材）
 
 - 新增迁移清单 `doc/局内战斗UI深色三线迁移清单.md`（已迁移/待迁移 17 类/ token-only / 不迁移：战术高亮与探身线、HP 条、意图技能图标、内容美术等）。

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v3_vesna_dialogue.chat_frame_A.png",
+    "candidate_sha256": "d9d6f6e13d1aa060764438eb6bb6bbc05224af45b7e32f4b8142662f287a47eb",
+    "candidate_size": [
+      1536,
+      960
+    ],
+    "crop_bbox_xyxy": [
+      54,
+      73,
+      1479,
+      888
+    ],
+    "crop_size": [
+      1425,
+      815
+    ],
+    "target_size": [
+      640,
+      400
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      624,
+      384
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna dialogue.chat_frame dark migration batch2; job imy4l7zgj5bbadd #0; candidate A"
+  }
+}

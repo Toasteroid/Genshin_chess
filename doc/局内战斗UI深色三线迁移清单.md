@@ -43,16 +43,16 @@
 
 | # | 组件 | key | 目标尺寸 / 九宫格 | 迁移方式 | 状态 |
 |---|---|---|---|---|---|
-| 8 | Galgame 台词框 | `dialogue.chat_frame` | 640×400，九宫格 68 | 生成三线深色浅烟玻璃台词框，四边中段干净、保留 68 安全边 | ⏳ 待生成 |
-| 9 | 剧情头像框 | `button.avatar_frame_inscene` | 227×227 | 生成三线深色细花边圆形/椭圆头像框（中央透明） | ⏳ 待生成 |
-| 10 | 角色头像框·盾 | `button.avatar_frame_shield` | 256×256 | 生成三线深色细框（顶部圆拱/盾形轮廓，中央透明） | ⏳ 待生成 |
-| 11 | 角色头像框·突击 | `button.avatar_frame_strike` | 256×256 | 生成三线深色细框（顶部菱形/尖冠轮廓，中央透明） | ⏳ 待生成 |
-| 12 | 角色头像框·支援 | `button.avatar_frame_support` | 256×256 | 生成三线深色细框（顶部圆弧/环冠轮廓，中央透明） | ⏳ 待生成 |
-| 13 | 开场标题卡 | `panel.story_title_card` | 1024×256，显示 960×240 | 生成三线深色标题卡：**保留深绯红语义** + 线色花边/冰晶，文字暖白 | ⏳ 待生成 |
-| 14 | HUD 技能面板开关 | `button.hud_skill_toggle` | 256×256（显示约 68×76） | 生成三线深色细花边按钮（2:1 内构图，容文本） | ⏳ 待生成 |
-| 15 | HUD INFO 开关 | `button.hud_info_toggle` | 256×256（显示约 36×56） | 生成三线深色细花边按钮 | ⏳ 待生成 |
-| 16 | HUD 掩体边界开关 | `button.hud_cover_toggle` | 512×128（显示 156×36） | 生成三线深色细花边横向按钮 | ⏳ 待生成 |
-| 17 | 回合/胜负横幅翼饰 | `banner.turn_wing` | 512×128 透明翼饰（左右镜像用） | 生成三线深色纤细翼饰（透明底、无底板） | ⏳ 待生成 |
+| 8 | Galgame 台词框 | `dialogue.chat_frame` | 640×400，九宫格 68 | 生成三线深色浅烟玻璃台词框，四边中段干净、保留 68 安全边 | ✅ 已生成/选定（staging） |
+| 9 | 剧情头像框 | `button.avatar_frame_inscene` | 227×227 | 生成三线深色细花边圆形/椭圆头像框（中央透明） | ✅ 已生成/选定（staging） |
+| 10 | 角色头像框·盾 | `button.avatar_frame_shield` | 256×256 | 生成三线深色细框（顶部圆拱/盾形轮廓，中央透明） | ✅ 已生成/选定（staging） |
+| 11 | 角色头像框·突击 | `button.avatar_frame_strike` | 256×256 | 生成三线深色细框（顶部菱形/尖冠轮廓，中央透明） | ✅ 已生成/选定（staging） |
+| 12 | 角色头像框·支援 | `button.avatar_frame_support` | 256×256 | 生成三线深色细框（顶部圆弧/环冠轮廓，中央透明） | ✅ 已生成/选定（staging） |
+| 13 | 开场标题卡 | `panel.story_title_card` | 1024×256，显示 960×240 | 生成三线深色标题卡：**保留深绯红语义** + 线色花边/冰晶，文字暖白 | ✅ 已生成/选定（staging） |
+| 14 | HUD 技能面板开关 | `button.hud_skill_toggle` | 256×256（显示约 68×76） | 生成三线深色细花边按钮（2:1 内构图，容文本） | ✅ 已生成/选定（staging） |
+| 15 | HUD INFO 开关 | `button.hud_info_toggle` | 256×256（显示约 36×56） | 生成三线深色细花边按钮 | ✅ 已生成/选定（staging） |
+| 16 | HUD 掩体边界开关 | `button.hud_cover_toggle` | 512×128（显示 156×36） | 生成三线深色细花边横向按钮 | ✅ 已生成/选定（staging） |
+| 17 | 回合/胜负横幅翼饰 | `banner.turn_wing` | 512×128 透明翼饰（左右镜像用） | 生成三线深色纤细翼饰（透明底、无底板） | ✅ 已生成/选定（staging） |
 
 ## 3. 样式 token 迁移（不新增美术素材，随第二批/整合批次改代码）
 
@@ -107,3 +107,27 @@
 - **导出**：`ui_glass_export.py` 新增 `--no-mask`（整图面板只裁边 + padding 8px + 预乘 Lanczos 缩放，跳过遮罩；`--out-meta` 写面板导出 meta）。21 张成品：目标尺寸与九宫格沿用旧值（vitals 1024×320、wave 512×128、角色技能 512×512 margin70、info_battle 512×128、info_unit 256×256 margin35、info_preview 512×256、battle_result 1024×576）；全部最外 1px alpha=0、透明留边 8px。
 - **暂存位置（未接入）**：`game/data/ui/migration_batch1/{vodyanitsa,vesna,odette}/`（7 张/线）+ `_meta/<line>/<key>.json` 导出 meta；旧浅色 6 张已备份 `_rollback/battle_ui_before_dark_migration_batch1_2026-12-27/`，**正式 assets 路径已恢复旧浅色素材**，避免出现「深色底 + 旧深墨字」的半接入状态；下一轮整合批次把成品移入正式路径、登记 catalog 并同步改 token/金标/测试。
 - **未做/待办**：第二批 #8–#17（台词框、标题卡、4 个头像框、3 个 HUD 开关、横幅翼饰 × 三线）；第一批的 catalog 登记 / BattleStyle 按线取图 / 深色 token / 测试 / 实拍；全量门禁（待整合后统一跑）。选定三线素材总览：`_vendor/glass_evidence/迁移第一批选定三线素材.png`（本地留档）。
+
+## 7. 第二批（#8–#17 台词/标题/头像框/开关/翼饰 × 三线）完成记录（2026-12-27）
+
+- **生成**：每件 2 候选（count=2）共 30 件；提示词沿用第二批 v2「深色夜色 + 深色渐变花边 + 中深烟色玻璃（约 30–42% 明度、内部干净）+ 少量冰晶 + 克制纤细」。聊天天框初版被生成为 2.2–2.6:1 宽扁条，与 640×400（1.6:1）九宫格不符，追加第三版严格强制「画幅 1536×960、框体占满约 92%×88%、约 1.6:1」后重生成（vody/vesna 通过；odette 第 1 候选 HTTP 500 失败，仅第 2 候选就绪，选用就绪候选）。
+- **说明**：`panel.story_title_card` 保留深绯红/暗酒红语义（暗红烟玻璃），花边为深色并点缀线色微冰晶；头像框保持旧形状（inscene=圆环透明心；shield=菱形底板+四角饰；strike=圆环透明心；support=圆角方框底板+四角饰），框装饰在头像裁剪窗外；`banner.turn_wing` 为单侧（左根右尖、透明底）深色纤细翼饰，运行时左右镜像；HUD INFO 开关按竖向比例生成（目标仍按旧契约 256×256）。
+- **自选结果**（A/B 为各 job 的 img-00/img-01；chat_frame 为 v3 文件）：
+
+| key | 沃雅妮莎 | 薇斯纳 | 奥黛塔 |
+|---|---|---|---|
+| `dialogue.chat_frame` | A · `imy4l7zg5eea30f` #0（v3） | A · `imy4l7zgj5bbadd` #0（v3） | B · `imy4l7zh1425237` #1（v3；A 生成失败） |
+| `button.avatar_frame_inscene` | B · `imy4l500k308996` #1 | B · `imy4l5lay0b174d` #1 | A · `imy4l672gddb885` #0 |
+| `button.avatar_frame_shield` | B · `imy4l500s5f4e56` #1 | A · `imy4l5lb6aec9ce` #0 | A · `imy4l672p2d0fd4` #0 |
+| `button.avatar_frame_strike` | B · `imy4l5010b3a04f` #1 | B · `imy4l5lbcad7511` #1 | B · `imy4l672yd24530` #1 |
+| `button.avatar_frame_support` | B · `imy4l50169ed564` #1 | A · `imy4l5lbjd1ac97` #0 | B · `imy4l6737c3e104` #1 |
+| `panel.story_title_card` | A · `imy4l501b1edaf4` #0 | A · `imy4l5lbpbc5258` #0 | A · `imy4l673c942e8d` #0 |
+| `button.hud_skill_toggle` | B · `imy4l501g63544f` #1 | B · `imy4l5lbyb2f2ab` #1 | A · `imy4l673h6463e1` #0 |
+| `button.hud_info_toggle` | A · `imy4l501mb2fcb4` #0 | B · `imy4l5lc40276e1` #1 | B · `imy4l673m784d64` #1 |
+| `button.hud_cover_toggle` | A · `imy4l501sd81f36` #0 | A · `imy4l5lcb9a060a` #0 | A · `imy4l673q79c343` #0 |
+| `banner.turn_wing` | A · `imy4l501x2624b5` #0 | A · `imy4l5lch5a1ae7` #0 | B · `imy4l673vf57925` #1 |
+
+- **导出**：`ui_glass_export.py --no-mask --padding 8`，30 张成品到暂存 `game/data/ui/migration_batch2/{vodyanitsa,vesna,odette}/`（10 张/线）+ `_meta/<line>/<key>.json`；尺寸沿用契约为 640×400(margin68)、227×227、256×256×3、1024×256、256×256×3、512×128、512×128；全部最外 1px alpha=0、透明留边 8px。旧浅色 10 张备份 `_rollback/battle_ui_before_dark_migration_batch2_2026-12-27/`；正式 assets/catalog/脚本暂未改动（仍保持旧浅色，待整合批次）。
+- **候选/选定留档（本地，不入库）**：`_vendor/glass_evidence/migration_batch2/`（60 张候选）、`迁移第二批候选_<line>.png`、`迁移第二批v3台词框候选.png`、`迁移第二批选定三线素材.png`。
+- **工具/密钥**：用户更新根目录 `API-KEY.txt` 并给出 AGENT PLAN（优先，限额回落默认）；已把 `game_material` 配置切到 AGENT PLAN 的 Ark Base URL 并用 `testArk` 验证通过（不打印明文），第二版台词框 v3 重新生成即通过 AGENT PLAN 完成。
+- **待办**：整合批次（catalog/provenance/按线取图/深色 token/九宫格与实拍/测试/门禁）。

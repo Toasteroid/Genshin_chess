@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vesna_button.avatar_frame_shield_A.png",
+    "candidate_sha256": "895f1861ec36a8d1d058e15b39a5f1384f507415228542fb57f4f2f4e1ff6cea",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      19,
+      14,
+      1006,
+      1010
+    ],
+    "crop_size": [
+      987,
+      996
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna button.avatar_frame_shield dark migration batch2; job imy4l5lb6aec9ce #0; candidate A"
+  }
+}

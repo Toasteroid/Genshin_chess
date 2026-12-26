@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vesna_button.hud_skill_toggle_B.png",
+    "candidate_sha256": "a06270f9ff829fa0e130b7830b227eb15e45f0d81b4a935f112cb3e9ef39d22b",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      247,
+      239,
+      774,
+      775
+    ],
+    "crop_size": [
+      527,
+      536
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna button.hud_skill_toggle dark migration batch2; job imy4l5lbyb2f2ab #1; candidate B"
+  }
+}

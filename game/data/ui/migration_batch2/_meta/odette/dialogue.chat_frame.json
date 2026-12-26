@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v3_odette_dialogue.chat_frame_B.png",
+    "candidate_sha256": "d7baef96358ab0e86b60b65059e02390c89de4e24dc2a4a3efa957eadb5c6163",
+    "candidate_size": [
+      1536,
+      960
+    ],
+    "crop_bbox_xyxy": [
+      55,
+      56,
+      1480,
+      899
+    ],
+    "crop_size": [
+      1425,
+      843
+    ],
+    "target_size": [
+      640,
+      400
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      624,
+      384
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette dialogue.chat_frame dark migration batch2; job imy4l7zh1425237 #1; candidate B"
+  }
+}

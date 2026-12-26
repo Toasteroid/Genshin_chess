@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vodyanitsa_button.avatar_frame_strike_B.png",
+    "candidate_sha256": "5a2ed19f1180d9290611e0e47725782b8d5127e786ca69065414108d2944296f",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      47,
+      73,
+      977,
+      953
+    ],
+    "crop_size": [
+      930,
+      880
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa button.avatar_frame_strike dark migration batch2; job imy4l5010b3a04f #1; candidate B"
+  }
+}

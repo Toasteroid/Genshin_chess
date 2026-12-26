@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "odette_button.avatar_frame_strike_B.png",
+    "candidate_sha256": "f3f30194713bb2bcef8ff72c26a1ec87b7fb9a59e416874abcb277464aba07ac",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      85,
+      88,
+      937,
+      941
+    ],
+    "crop_size": [
+      852,
+      853
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette button.avatar_frame_strike dark migration batch2; job imy4l672yd24530 #1; candidate B"
+  }
+}

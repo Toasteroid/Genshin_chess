@@ -4841,3 +4841,14 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 未做：第二批 10 类 ×3 线素材；catalog 登记与正式路径替换；BattleStyle 按线取图（含新 `panel.wave_bar`）与这些组件的深色 token/金标/测试；实拍与门禁。volume_fingerprints 重签（新增暂存素材）。
 - 影响面：新增 `doc/局内战斗UI深色三线迁移清单.md`、`game/data/ui/migration_batch1/**`、`game/tools/ui_glass_export.py`（--no-mask）、`volume_fingerprints.json`；未改运行时脚本/正式 assets/catalog/测试；逻辑层零改动。
 - 未验证项：本批仅素材制作与清单，未运行测试/未接入，无实拍；全量门禁待整合批执行。
+
+---
+
+## 一八九、2026-12-27 目标轮 2：第二批 10 类局内 UI 三线素材（台词框/标题卡/4 头像框/3 开关/翼饰）
+
+- 生成第二批 10 类 ×3 线（每件 2 候选 =60 张）：`dialogue.chat_frame`、`panel.story_title_card`、`button.avatar_frame_inscene/shield/strike/support`、`button.hud_skill_toggle/info_toggle/cover_toggle`、`banner.turn_wing`。沿用「深色夜色调 + 深色渐变细花边 + 中深烟色玻璃（30–42% 明度、内区干净）+ 4–8 颗小冰晶 + 克制纤细」提示词；标题卡保留深绯红语义并点缀线色微冰晶；头像框沿用旧形状（菱形/方框/圆环/透明心）；翼饰为单侧左根右尖透明底。
+- 台词框初版生成成 2.2–2.6:1 宽扁条，不符 640×400(1.6:1) 九宫格；v3 强制画幅 1536×960、框体占满 ~92%×88% 重新生成；odette 第 1 候选 HTTP 500 失败，仅第 2 候选 ready 并选用。
+- 用户更新根目录 API-KEY.txt 的 AGENT PLAN（优先，限额回落默认）；将 game_material 配置切到 AGENT PLAN Base URL（/api/plan/v3）+ 对应 key，`testArk` 成功（不打印密钥），v3 台词框经 AGENT PLAN 生成成功。
+- 导出：`ui_glass_export.py --no-mask --padding 8` → 30 张成品暂存 `game/data/ui/migration_batch2/{vodyanitsa,vesna,odette}/`（10/线）+ `_meta/`；尺寸沿用契约、最外 1px alpha=0；旧浅色 10 张备份 `_rollback/battle_ui_before_dark_migration_batch2_2026-12-27/`；正式 assets/catalog/脚本未动（待整合批）；候选/选定 sheet 本地留档 `_vendor/glass_evidence/`。
+- 清单 §7 记录候选选择与 job id；volume_fingerprints 重签（新增暂存素材）；未运行测试、未接入、无实拍；全量门禁待整合批。
+- 影响面：新增 `game/data/ui/migration_batch2/**`（30 PNG + 30 meta）、更新迁移清单/DECISIONS/CHANGELOG、重签 fingerprints；未改运行时/正式 assets/catalog/测试；逻辑层零改动。

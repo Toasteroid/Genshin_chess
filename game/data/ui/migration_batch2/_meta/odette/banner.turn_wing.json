@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "odette_banner.turn_wing_B.png",
+    "candidate_sha256": "aa27b837c00ffa6f38708ad6b75fd84bf069453346e1dfcc5f75d7d0c3bcbfb9",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      14,
+      10,
+      2037,
+      502
+    ],
+    "crop_size": [
+      2023,
+      492
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette banner.turn_wing dark migration batch2; job imy4l673vf57925 #1; candidate B"
+  }
+}

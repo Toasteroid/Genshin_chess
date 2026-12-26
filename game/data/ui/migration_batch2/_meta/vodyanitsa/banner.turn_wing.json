@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vodyanitsa_banner.turn_wing_A.png",
+    "candidate_sha256": "6bb3c87c4220755165d6d5b0846ad7c3fe0baac3cbafca81f2fe62af62b8515f",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      7,
+      13,
+      2040,
+      499
+    ],
+    "crop_size": [
+      2033,
+      486
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa banner.turn_wing dark migration batch2; job imy4l501x2624b5 #0; candidate A"
+  }
+}

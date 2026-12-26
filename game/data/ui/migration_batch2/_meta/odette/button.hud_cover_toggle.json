@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "odette_button.hud_cover_toggle_A.png",
+    "candidate_sha256": "e44e3d1b90a6f26fe64293a1fad41b30e1eb9528a69140c74850d41452cf246e",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      16,
+      23,
+      2032,
+      491
+    ],
+    "crop_size": [
+      2016,
+      468
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette button.hud_cover_toggle dark migration batch2; job imy4l673q79c343 #0; candidate A"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vodyanitsa_button.hud_info_toggle_A.png",
+    "candidate_sha256": "bb3a34f0728c12a7522a017f95e13836a7a1d6658e6a5bfe715397c7ed24a30a",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      319,
+      246,
+      707,
+      769
+    ],
+    "crop_size": [
+      388,
+      523
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa button.hud_info_toggle dark migration batch2; job imy4l501mb2fcb4 #0; candidate A"
+  }
+}
