@@ -173,3 +173,11 @@
 - 代码：`UiStyle.ELEMENT_ICON_KEYS` 补齐 fire/thunder（5 元素图标齐全；选人页/图鉴元素胶囊统一获取）。
 - catalog：175 key / 205 文件（新增 2 key + provenance：selection=auto / job / 源 sha / 入库 sha / 裁剪框）；`test_ui_asset_catalog` 40→42；`volume_fingerprints.json` 重签（shared 新增 PNG）。
 - 验证：全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；实拍 `修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`。
+
+### 8.9 草/岩元素后备图标（2026-12-27，7 元素齐全）
+
+- 用户补充草、岩两个缺失元素，「先生成后备着，等出对应角色后直接接入即可」；沿用自动审核。
+- 素材：game_material 生成 `kit.icon.element_grass`（job `imy4pgsor31f8fe` #0）/ `element_rock`（job `imy4pgsovf15a15` #0），参考现有 5 张图标；加工到 128×128（内容最大边 108）入库 + `.import`。
+- 预接入：`UiStyle.ELEMENT_COLORS/ELEMENT_NAMES/ELEMENT_ICON_KEYS` 补齐 grass/rock（草 #8fd36b / 岩 #e3b45f）；未来单位 `element=grass/rock` 自动带名称/颜色/图标。
+- catalog 177 key / 207 文件；`test_ui_asset_catalog` 42 项（7 元素齐全 + 草/岩 provenance）；`volume_fingerprints.json` 重签。
+- 全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 55.9s**；`check_volumes.ps1 -Scope shared` PASS（四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；实拍 `元素图标_七元素_总览.png`。

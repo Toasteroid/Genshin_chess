@@ -18,6 +18,8 @@ const ELEMENT_COLORS: Dictionary = {
 	"anemo": Color("6fe0b0"),
 	"fire": Color("ff8b5e"),
 	"thunder": Color("bd8cff"),
+	"grass": Color("8fd36b"),
+	"rock": Color("e3b45f"),
 }
 const ELEMENT_NAMES: Dictionary = {
 	"cryo": "冰",
@@ -25,14 +27,18 @@ const ELEMENT_NAMES: Dictionary = {
 	"anemo": "风",
 	"fire": "火",
 	"thunder": "雷",
+	"grass": "草",
+	"rock": "岩",
 }
-## 元素图标登记 5 种元素（冰/水/风/火/雷）；2026-12-27 补齐火/雷（game_material 新图）。
+## 元素图标登记 7 种元素（冰/水/风/火/雷/草/岩）；火/雷/草/岩为 2026-12-27 game_material 补齐（草/岩后备）。
 const ELEMENT_ICON_KEYS: Dictionary = {
 	"cryo": "kit.icon.element_cryo",
 	"hydro": "kit.icon.element_hydro",
 	"anemo": "kit.icon.element_anemo",
 	"fire": "kit.icon.element_fire",
 	"thunder": "kit.icon.element_thunder",
+	"grass": "kit.icon.element_grass",
+	"rock": "kit.icon.element_rock",
 }
 ## 2026-12-24 B 晨雪玻璃套件：文件在 assets/ui/kit 登记，代码只认 kit.* key。
 const KIT_INK: Color = Color("102b45")

@@ -4922,3 +4922,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 守卫：`test_ui_asset_catalog` 40→42（5 元素 128×128 图标齐全 + 火/雷 provenance 与入库 sha256 一致；计数 205/175）；相关 `test_party_select_page` 81、`test_codex_page` 48；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS（四卷指纹一致、shared 因新增 2 张 PNG 重签）。
 - 实拍：`_vendor/glass_evidence/选人调查/修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`（5 图标深/浅底与胶囊条对照）。
 - 边界：未改旧 `button.UI_Icon_Element_*` 兜底图标（仍是旧资源，不用于选人/图鉴）；未做元素图标 7/14px 额外尺寸（沿用 128×128 显示缩放）；随本次 import 纳入上一提交新增 UI 脚本的 7 个 `.gd.uid` sidecar（仓库既有脚本均带 uid）。
+
+---
+
+## 一九六、2026-12-27 草/岩元素后备图标（7 元素齐全，预接元素映射）
+
+- 用户补充：还缺「草」「岩」两个元素图标，先生成后备着，等出对应角色后直接接入即可。沿用自动审核与同一风格参考（5 张现有元素图标上传为 refs）。
+- 生成：`imy4pgsor31f8fe` #0（草）/ `imy4pgsovf15a15` #0（岩），Seedream 5.5 2K 原生透明，auto 审核通过；本地裁 alpha 边（>32+pad14）→ 预乘 Lanczos→128×128（内容最大边 108）入库 `ui_icon_element_grass.png` / `ui_icon_element_rock.png` + `.import`。入库 sha256：grass `b72e5111…`、rock `926d0421…`；源图 sha256 记在 catalog `source_sha256`。
+- 预接入：`UiStyle.ELEMENT_COLORS` 加 `grass=#8fd36b`、`rock=#e3b45f`；`ELEMENT_NAMES` 加 `草`/`岩`；`ELEMENT_ICON_KEYS` 加 `grass→kit.icon.element_grass`、`rock→kit.icon.element_rock`。未来单位 JSON 写 `element: grass/rock` 即可自动获得名称/颜色/图标（元素胶囊、图鉴、选人页等统一走 UiStyle）；当前无角色使用，不影响现有页面。
+- catalog：新增 2 key + provenance（selection=auto / job / 候选 0 / 源 sha / 入库 sha / 裁剪框 / processing）→ **177 key / 207 文件**；`test_ui_asset_catalog` 42 项更新计数并覆盖 7 元素齐全 + 草/岩 provenance；`test_party_select_page` 81、`test_codex_page` 48 通过；四卷指纹重签（shared 新增 2 张 PNG）；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 55.9s**；`check_volumes.ps1 -Scope shared` PASS。
+- 证据：`_vendor/glass_evidence/选人调查/元素图标_七元素_总览.png`。未做：暂无草/岩属性角色，未做页面实拍；旧 `button.UI_Icon_Element_Grass/Rock` 旧图标未动、不用于新页面。

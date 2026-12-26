@@ -1,5 +1,14 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（元素图标再补：草/岩后备，7 元素图标齐全并预接映射）
+
+- 用户补充：其实还缺「草」「岩」两个元素图标，先生成后备着；等出对应角色后直接接入即可。沿用上一轮约定的自动审核（auto）与同一套风格参考（冰/水/风/火/雷 5 张图标）。
+- 新素材（game_material 图片管线，Seedream 5.5 原生透明）：`kit.icon.element_grass`（job `imy4pgsor31f8fe` #0，auto 通过）、`kit.icon.element_rock`（job `imy4pgsovf15a15` #0，auto 通过）；本地裁 alpha 边（>32+pad14）+ 预乘 Lanczos 缩到 128×128（内容最大边 108），入库 `ui_icon_element_{grass,rock}.png` + `.import`（`--import` 生成）。
+- `UiStyle`：`ELEMENT_COLORS` 加 grass `#8fd36b` / rock `#e3b45f`，`ELEMENT_NAMES` 加 「草」「岩」，`ELEMENT_ICON_KEYS` 加 grass/rock → 未来角色 JSON 写 `"element":"grass"/"rock"` 即可直接获得名称/颜色/图标，无需再改页面代码。
+- catalog：新增 2 key → **177 key / 207 文件**，provenance（pipeline/model/selection=auto/job/候选 0/源 sha/入库 sha/裁剪框/processing）齐全；`test_ui_asset_catalog` 42 项（计数 207/177；7 元素图标齐全 + 火/雷/草/岩 provenance 与入库 sha256 一致）；`test_party_select_page` 81、`test_codex_page` 48 通过。
+- 四卷指纹 `volume_fingerprints.json` 因 shared 新增 2 张 PNG 重签；全量 `check_volumes.ps1 -Scope shared` PASS：**251 套件 / 10,103 断言 / 0 失败 / WALL 55.9s**；章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0。
+- 证据：`_vendor/glass_evidence/选人调查/元素图标_七元素_总览.png`（7 图标深/浅底与胶囊条对照）。当前没有草/岩属性角色，故无页面实拍；映射/贴图/尺寸/来源由 `test_ui_asset_catalog` 守卫。
+
 ## 2026-12-27（元素图标补齐：火/雷，5 元素图标齐全）
 
 - 用户报障：选人页火元素角色只有「火」文字、没有图标（如安妮西娅/帕拉萨提）。核对 5 元素（冰/水/风/火/雷）后确认只缺 **火、雷**；用户批准「可以都做了」并选择 **自动审核**。

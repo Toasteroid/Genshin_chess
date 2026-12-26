@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 205，含深色三线迁移与储备线素材 + 补齐火/雷元素图标）、key 数 %d（应 175）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 205 and CatalogClass.keys().size() == 175)
+	_check("清单登记文件数 %d（应 207，含深色三线迁移与储备线素材 + 补齐火/雷/草/岩元素图标）、key 数 %d（应 177）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 207 and CatalogClass.keys().size() == 177)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -268,6 +268,12 @@ func _run() -> void:
 		{"element": "thunder", "key": "kit.icon.element_thunder", "job": "imy4p8tzf4e2c57",
 			"sha": "b93987768a6eee7988b070b3459c85493d440598b73d31c4c4d64acca2f72f2f",
 			"source_sha": "037efb6edbb2cbda3f73a6ab38b37d2b674a74455d9ff18ad92a0e08fc870080"},
+		{"element": "grass", "key": "kit.icon.element_grass", "job": "imy4pgsor31f8fe",
+			"sha": "b72e51114d7916374fd224cd614933e012194f245fd1508b1ca304847cc5f611",
+			"source_sha": "7e881a8879d0b60059e8d33bef49e16a5b8bd79499bba08e42b4b153144940d5"},
+		{"element": "rock", "key": "kit.icon.element_rock", "job": "imy4pgsovf15a15",
+			"sha": "926d0421ce23aebd961cc9d784157b3f5e23c52dd8c9041767780b718afa0714",
+			"source_sha": "8d945b9a16901b53c5ed9f402382a2952d08f69905699d7c130a29c34aa42aca"},
 	]
 	var element_icons_ok: bool = true
 	var element_prov_ok: bool = true
@@ -296,11 +302,11 @@ func _run() -> void:
 		var tex: Texture2D = UiStyleClass.ui_texture(key, "")
 		element_icons_ok = element_icons_ok and UiStyleClass.element_icon_key(element) == key \
 			and tex != null and tex.get_size() == Vector2(128, 128)
-	for element: String in ["cryo", "hydro", "anemo", "fire", "thunder"]:
+	for element: String in ["cryo", "hydro", "anemo", "fire", "thunder", "grass", "rock"]:
 		element_icons_ok = element_icons_ok and not UiStyleClass.element_icon_key(element).is_empty() \
 			and UiStyleClass.ui_texture(UiStyleClass.element_icon_key(element)) != null
-	_check("元素图标补齐（火/雷）：5 元素全部有 128×128 图标且映射到 kit.icon.element_*", element_icons_ok)
-	_check("火/雷元素图标 provenance：game_material.image / auto / job/候选/源sha/入库sha256 一致", element_prov_ok)
+	_check("元素图标补齐（火/雷/草/岩）：7 元素全部有 128×128 图标且映射到 kit.icon.element_*", element_icons_ok)
+	_check("火/雷/草/岩元素图标 provenance：game_material.image / auto / job/候选/源sha/入库sha256 一致", element_prov_ok)
 
 	# Splash 新素材（2026-12-26）：U64 Logo、U65 黑边背景；旧 welcome 背景退役。
 	var splash_specs: Array[Dictionary] = [
