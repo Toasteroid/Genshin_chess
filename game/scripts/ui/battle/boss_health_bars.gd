@@ -9,7 +9,7 @@ extends Control
 const UnitViewClass = preload("res://scripts/ui/battle/unit_view.gd")
 const HpBarViewClass = preload("res://scripts/ui/battle/hp_bar_view.gd")
 const HpTextLayoutClass = preload("res://scripts/ui/battle/hp_text_layout.gd")
-const BOSS_FRAME: Texture2D = preload("res://assets/ui/button/HPBar_Boss.png")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 const BOSS_BAR_WIDTH: float = 520.0
 const BOSS_BAR_HEIGHT: float = 22.0
@@ -117,7 +117,7 @@ func refresh() -> void:
 			bar = HpBarViewClass.new()
 			bar.name = "BossBar_%d" % unit.unit_id
 			add_child(bar)
-			bar.setup(BOSS_FRAME, true, Vector2(BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT), BOSS_BAR_FRAME_PX)
+			bar.setup(BattleStyleClass.hp_bar_frame("BOSS"), true, Vector2(BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT), BOSS_BAR_FRAME_PX)
 			_rows[unit.unit_id] = bar
 		var row_y: float = float(index) * ROW_HEIGHT
 		bar.position = Vector2(BOSS_BAR_WIDTH * 0.5, row_y + BOSS_BAR_HEIGHT * 0.5)

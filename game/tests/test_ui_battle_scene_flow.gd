@@ -1,5 +1,6 @@
 extends SceneTree
 const GridPlace = preload("res://tests/support/grid_place.gd")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## 场景级回归：真实点击链路（UI-04b 移动 + UI-06 开火）。
 ##
 ## 为什么必须有这一层：纯函数套件全绿也盖不住「接线断了」——
@@ -155,7 +156,7 @@ func _test_projectile_and_status_wiring(scene) -> void:
 		enemy_view.refresh()
 		_check("敌方阵亡后视图带 pawnisdead 图标（%s）" % str(enemy_view.status_icon_paths()),
 			enemy_view.status_icon_paths().has(
-				UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
+				UnitView.status_icon_path(UnitView.ICON_DEAD)))
 
 	var player_view: UnitView = scene.unit_views.view_of(actor.unit_id)
 	_check("我方单位有棋盘视图", player_view != null)
@@ -164,7 +165,7 @@ func _test_projectile_and_status_wiring(scene) -> void:
 		player_view.refresh()
 		_check("我方倒地后视图带 pawnisdown 图标（%s）" % str(player_view.status_icon_paths()),
 			player_view.status_icon_paths().has(
-				UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED))
+				UnitView.status_icon_path(UnitView.ICON_DOWNED)))
 
 
 ## 用户 2026-11-22 报：我方/敌方全部倒地后，界面看不到 victory / defeat。

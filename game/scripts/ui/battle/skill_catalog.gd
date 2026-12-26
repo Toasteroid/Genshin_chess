@@ -24,7 +24,7 @@ const RELOAD: StringName = &"reload"
 const END_TURN: StringName = &"end_turn"
 const DOOR: StringName = &"door"
 
-const ICON_DIR: String = "res://assets/ui/button/"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 
 class Entry extends RefCounted:
@@ -78,7 +78,7 @@ static func character_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
 		var entry: Entry = Entry.new()
 		entry.id = skill.id
 		entry.label = skill.display_name
-		entry.icon_path = skill.icon if not skill.icon.is_empty() else ICON_DIR + "main_weapon_fire.png"
+		entry.icon_path = skill.icon if not skill.icon.is_empty() else BattleStyleClass.skill_icon_path("main_weapon_fire.png")
 		entry.implemented = true
 		entry.kind = &"character"
 		entry.ap_cost = skill.ap_cost
@@ -98,7 +98,7 @@ static func passive_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
 		var entry: Entry = Entry.new()
 		entry.id = skill.id
 		entry.label = skill.display_name
-		entry.icon_path = skill.icon if not skill.icon.is_empty() else ICON_DIR + "main_weapon_fire.png"
+		entry.icon_path = skill.icon if not skill.icon.is_empty() else BattleStyleClass.skill_icon_path("main_weapon_fire.png")
 		entry.implemented = true
 		entry.kind = &"passive"
 		entry.ap_cost = 0
@@ -114,7 +114,7 @@ static func _make(id: StringName, label: String, icon_file: String, implemented:
 	var entry: Entry = Entry.new()
 	entry.id = id
 	entry.label = label
-	entry.icon_path = ICON_DIR + icon_file
+	entry.icon_path = BattleStyleClass.skill_icon_path(icon_file)
 	entry.implemented = implemented
 	entry.missing_task = missing_task
 	return entry

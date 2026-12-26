@@ -5,6 +5,8 @@ extends SceneTree
 ## 根因：`move_to()` 每次新建 tween 却不 kill 旧的，旧 tween 继续朝**过期目标**跑；
 ## 场景在每次推进后都会对齐一次位置，于是新旧补间互相拉扯 —— 追帧看起来就是瞬移回去。
 
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+
 var _checks: int = 0
 var _failures: int = 0
 var _view: UnitView = null
@@ -80,10 +82,10 @@ func _test_status_icons() -> void:
 	_check("不画黑底（旧的 STATUS_ICON_BACKDROP 已移除）",
 		not ("STATUS_ICON_BACKDROP" in UnitView.new()))
 	_check("四个图标素材都存在",
-		ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD)
-		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED)
-		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_FLEEING)
-		and ResourceLoader.exists(UnitView.STATUS_ICON_DIR + UnitView.ICON_STUN))
+		ResourceLoader.exists(UnitView.status_icon_path(UnitView.ICON_DEAD))
+		and ResourceLoader.exists(UnitView.status_icon_path(UnitView.ICON_DOWNED))
+		and ResourceLoader.exists(UnitView.status_icon_path(UnitView.ICON_FLEEING))
+		and ResourceLoader.exists(UnitView.status_icon_path(UnitView.ICON_STUN)))
 
 	var view: UnitView = UnitView.new()
 	get_root().add_child(view)
@@ -96,9 +98,9 @@ func _test_status_icons() -> void:
 	unit.enter_downed(4)
 	var downed_icons: PackedStringArray = view.status_icon_paths()
 	_check("倒地 -> 显示 pawnisdown", downed_icons.has(
-		UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED))
+		UnitView.status_icon_path(UnitView.ICON_DOWNED)))
 	_check("倒地图标纹理真的加载出来",
-		view.icon_texture(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED) != null)
+		view.icon_texture(UnitView.status_icon_path(UnitView.ICON_DOWNED)) != null)
 
 	# 眩晕：由 Hediff 推导（本项目 Hediff id 约定），不是独立的布尔状态
 	var stun_unit: UnitState = UnitState.new()
@@ -108,7 +110,7 @@ func _test_status_icons() -> void:
 	stun_unit.apply_hediff(HediffDefinition.from_dict({"id": UnitView.STUN_HEDIFF_ID, "duration_turns": 2}))
 	_check("挂上 stun Hediff -> is_stunned", view.is_stunned())
 	_check("眩晕 -> 显示 stun 图标",
-		view.status_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_STUN))
+		view.status_icon_paths().has(UnitView.status_icon_path(UnitView.ICON_STUN)))
 
 	# 阵亡
 	var dead_unit: UnitState = UnitState.new()
@@ -116,19 +118,19 @@ func _test_status_icons() -> void:
 	dead_unit.apply_damage(9999.0)
 	view.configure(dead_unit, Color.WHITE)
 	_check("阵亡 -> 显示 pawnisdead",
-		view.status_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
+		view.status_icon_paths().has(UnitView.status_icon_path(UnitView.ICON_DEAD)))
 	_check("阵亡仍能刷新（不崩）", view.hp_text().contains("/"))
 
 	# ---- ① 阵亡叉打在身上：它**不该**出现在「右上角浮动图标」列表里
 	view.configure(dead_unit, Color.WHITE)
 	_check("阵亡叉不在右上角浮动列表里（它画在身上）",
-		not view.floating_icon_paths().has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DEAD))
+		not view.floating_icon_paths().has(UnitView.status_icon_path(UnitView.ICON_DEAD)))
 
 	# ---- ②③ 右上角图标：落在本格内 + 会动
 	view.configure(unit, Color.WHITE)   # unit 仍是倒地状态
 	var floaters: PackedStringArray = view.floating_icon_paths()
 	_check("倒地 -> 右上角浮动图标含 pawnisdown",
-		floaters.has(UnitView.STATUS_ICON_DIR + UnitView.ICON_DOWNED))
+		floaters.has(UnitView.status_icon_path(UnitView.ICON_DOWNED)))
 	var cell_half: float = UnitView.CELL_SIZE * 0.5
 	var all_inside: bool = true
 	for i: int in floaters.size():
@@ -165,7 +167,7 @@ func _test_status_icons() -> void:
 
 	# 兜底：素材路径不存在时返回 null，但语义路径照旧给出来（_draw 会画自绘符号）
 	_check("不存在的图标 -> 纹理为 null（走自绘兜底）",
-		view.icon_texture(UnitView.STATUS_ICON_DIR + "__nope__.png") == null)
+		view.icon_texture(UnitView.status_icon_path("__nope__.png")) == null)
 	view.queue_free()
 
 

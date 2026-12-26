@@ -8,7 +8,7 @@ extends Control
 ##
 ## 只读外部给的比例/段数，不改任何游戏状态。
 
-const PLATE: Texture2D = preload("res://assets/ui/button/HPBar.png")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const SHADER_PATH: String = "res://shaders/hp_bar.gdshader"
 
 static var _shader: Shader = null
@@ -25,15 +25,16 @@ var _flow: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate: Texture2D = BattleStyleClass.hp_bar_plate()
 	_shadow = TextureRect.new()
-	_shadow.texture = PLATE
+	_shadow.texture = plate
 	_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_shadow.stretch_mode = TextureRect.STRETCH_SCALE
 	_shadow.modulate = Color(0.0, 0.0, 0.0, 0.38)
 	_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shadow)
 	_body = TextureRect.new()
-	_body.texture = PLATE
+	_body.texture = plate
 	_body.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_body.stretch_mode = TextureRect.STRETCH_SCALE
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,7 +42,7 @@ func _ready() -> void:
 		_shader = load(SHADER_PATH) as Shader
 	_mat = ShaderMaterial.new()
 	_mat.shader = _shader
-	_mat.set_shader_parameter("mask_tex", PLATE)
+	_mat.set_shader_parameter("mask_tex", plate)
 	_body.material = _mat
 	add_child(_body)
 	_push_uniforms()

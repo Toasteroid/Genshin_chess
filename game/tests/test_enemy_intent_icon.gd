@@ -8,6 +8,7 @@ extends SceneTree
 ##   · 图标 == 执行器在同一状态下会做的那一手（同源输入）。
 
 const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -73,13 +74,14 @@ func _test_mapping() -> void:
 
 # ---------------------------------------------------------------- ② 贴图
 func _test_textures() -> void:
+	# 取图属于表现层：BattleStyle（唯一入口）持有图标 → 清单 key 的映射；EnemyIntent 只回答语义。
 	for icon: StringName in EnemyIntent.ICONS:
-		var path: String = EnemyIntent.texture_path_of(icon)
+		var path: String = BattleStyleClass.intent_icon_path(icon)
 		_check("图标 %s 有贴图（%s）" % [str(icon), path],
 			not path.is_empty() and ResourceLoader.exists(path))
-		_check("图标 %s 能加载" % str(icon), EnemyIntent.texture_of(icon) != null)
-	_check("非法图标不画错图（路径为空）", EnemyIntent.texture_path_of(&"nope").is_empty())
-	_check("非法图标取贴图返回 null", EnemyIntent.texture_of(&"nope") == null)
+		_check("图标 %s 能加载" % str(icon), BattleStyleClass.intent_icon(icon) != null)
+	_check("非法图标不画错图（路径为空）", BattleStyleClass.intent_icon_path(&"nope").is_empty())
+	_check("非法图标取贴图返回 null", BattleStyleClass.intent_icon(&"nope") == null)
 
 
 # ---------------------------------------------------------------- ③ 第 1 轮：不在行动轴上的按「下一轮首次行动」预判

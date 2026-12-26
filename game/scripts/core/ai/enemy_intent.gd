@@ -15,10 +15,8 @@ const ICON_MOVE: StringName = &"move"
 const ICON_SHOOT: StringName = &"shoot"
 const ICON_WAIT: StringName = &"wait"
 const ICON_OTHER: StringName = &"other"
-const ICON_DIR: String = "res://assets/ui/button/enemy_intent"
 const ICONS: Array[StringName] = [ICON_MOVE, ICON_SHOOT, ICON_WAIT, ICON_OTHER]
-
-static var _textures: Dictionary = {}
+## 注：图标贴图/路径属于表现层，已迁到 scripts/ui/battle/battle_style.gd（本类只回答「下一手是什么图标」）。
 
 
 ## 决策 -> 图标。穷举所有 Kind（新增 Kind 时编译器不会提醒，所以这里用 _ 兜 other，
@@ -35,26 +33,6 @@ static func icon_of(decision: AiDecision) -> StringName:
 			return ICON_WAIT
 		_:
 			return ICON_OTHER
-
-
-## 图标对应的贴图路径（非法图标返回空串，调用方据此跳过绘制，不静默画错图）。
-static func texture_path_of(icon: StringName) -> String:
-	if not ICONS.has(icon):
-		return ""
-	return "%s/%s.png" % [ICON_DIR, String(icon)]
-
-
-static func texture_of(icon: StringName) -> Texture2D:
-	if not ICONS.has(icon):
-		return null
-	var path: String = texture_path_of(icon)
-	if _textures.has(path):
-		return _textures[path] as Texture2D
-	var tex: Texture2D = null
-	if ResourceLoader.exists(path):
-		tex = load(path) as Texture2D
-	_textures[path] = tex
-	return tex
 
 
 ## 这个单位「下一手」会做什么（图标）。拿不到决策时返回空串（调用方不画）。

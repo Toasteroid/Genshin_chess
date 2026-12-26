@@ -1,0 +1,293 @@
+extends SceneTree
+## 战斗内 UI 素材解耦守卫（2026-12-27）：
+##   ① 战斗 UI 组件不得直接拼 res://assets/ui/ 路径（唯一入口 battle_style.gd）；
+##   ② 逻辑层 core/ 不得持有 UI 素材路径/贴图（敌人意图图标的取图搬到表现层）；
+##   ③ 集中清单里的战斗 key 已接线（去 registered_only），敌人意图四个图标 key 已登记；
+##   ④ battle_style 是唯一通过 UiStyle 取图的地方（不自己 load 贴图）；
+##   ⑤ 改前改后对拍：语义 → 路径/贴图/九宫格必须与解耦前金标（fixtures/battle_ui_asset_golden.json）逐项一致。
+## 红证（2026-12-27，改前）：旧代码 9 个战斗 UI 文件直接路径、EnemyIntent 自带 texture_of、
+## 意图图标未登记，本套件 39 项红；改后全绿。
+
+const CatalogClass = preload("res://scripts/ui/ui_asset_catalog.gd")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const EnemyIntentClass = preload("res://scripts/core/ai/enemy_intent.gd")
+const BattleUiDir: String = "res://scripts/ui/battle"
+const CoreDir: String = "res://scripts/core"
+const BattleStylePath: String = "res://scripts/ui/battle/battle_style.gd"
+const GOLDEN_PATH: String = "res://tests/fixtures/battle_ui_asset_golden.json"
+
+## 经 BattleStyle 接线的战斗 UI key（27 个既有 + 4 个意图图标 = 31）。
+const WIRED_BATTLE_KEYS: Array[String] = [
+	"button.HPBar", "button.HPBar_Boss", "button.HPBar_Elite", "button.HPBar_Inscribe",
+	"button.armor", "button.undo", "button.enemy_aim", "button.overwatch",
+	"button.chat_frame", "button.avatar_frame_inscene",
+	"button.avatar_frame_shield", "button.avatar_frame_strike", "button.avatar_frame_support",
+	"button.move", "button.open_door", "button.main_weapon_fire", "button.sub_weapon_fire",
+	"button.melee_fire", "button.squatdown", "button.wait", "button.emergent_medical",
+	"button.reload", "button.endturn",
+	"button.pawnisdead", "button.pawnisdown", "button.pawnisfleeing", "button.stun",
+	"button.enemy_intent_move", "button.enemy_intent_shoot",
+	"button.enemy_intent_wait", "button.enemy_intent_other",
+]
+const INTENT_ICONS: Array[String] = ["move", "shoot", "wait", "other"]
+const SKILL_ICON_FILES: Array[String] = [
+	"move.png", "open_door.png", "overwatch.png", "main_weapon_fire.png", "sub_weapon_fire.png",
+	"melee_fire.png", "squatdown.png", "wait.png", "emergent_medical.png", "reload.png", "endturn.png",
+]
+const STATUS_ICON_FILES: Array[String] = ["pawnisdead.png", "pawnisdown.png", "pawnisfleeing.png", "stun.png"]
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== 战斗内 UI 素材解耦守卫 ===")
+	_test_source_boundaries()
+	_test_catalog_wiring()
+	_test_style_contract()
+	_test_golden_parity()
+	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _test_source_boundaries() -> void:
+	var ui_files: Array[String] = _gd_files(BattleUiDir)
+	_check("扫描到足够多的战斗 UI 脚本（%d 个）" % ui_files.size(), ui_files.size() >= 70)
+	var style_exists: bool = FileAccess.file_exists(BattleStylePath)
+	_check("战斗 UI 素材唯一入口存在：battle_style.gd", style_exists)
+	var ui_offenders: Array[String] = []
+	var ui_scanned: int = 0
+	for path: String in ui_files:
+		if path == BattleStylePath:
+			continue
+		ui_scanned += 1
+		if FileAccess.get_file_as_string(path).contains("res://assets/ui/"):
+			ui_offenders.append(path.get_file())
+	_check("战斗 UI 组件不再直接引用 res://assets/ui/（扫描 %d 个，唯一入口 battle_style.gd；违规 %s）"
+		% [ui_scanned, str(ui_offenders)], ui_offenders.is_empty())
+	var core_files: Array[String] = _gd_files(CoreDir)
+	_check("扫描到足够多的 core 脚本（%d 个）" % core_files.size(), core_files.size() >= 80)
+	var core_offenders: Array[String] = []
+	for path: String in core_files:
+		if FileAccess.get_file_as_string(path).contains("res://assets/ui/"):
+			core_offenders.append(path.get_file())
+	_check("逻辑层 core/ 不再持有 UI 素材路径（违规 %s）" % str(core_offenders), core_offenders.is_empty())
+	var intent_src: String = FileAccess.get_file_as_string("res://scripts/core/ai/enemy_intent.gd")
+	_check("敌人意图逻辑不再自带贴图职责（无 texture_of / texture_path_of / ICON_DIR / _textures）",
+		not intent_src.contains("func texture_of") and not intent_src.contains("func texture_path_of")
+		and not intent_src.contains("const ICON_DIR") and not intent_src.contains("_textures"))
+	if style_exists:
+		var style_src: String = FileAccess.get_file_as_string(BattleStylePath)
+		_check("battle_style.gd 经 UiStyle 取图/取路径（不自己 load 贴图）",
+			style_src.contains("UiStyleClass.ui_texture") and style_src.contains("UiStyleClass.ui_asset_path")
+			and not style_src.contains("load(\"res://assets/"))
+
+
+func _test_catalog_wiring() -> void:
+	CatalogClass.reload()
+	_check("清单可加载（%s）" % str(CatalogClass.load_errors()), CatalogClass.load_errors().is_empty())
+	for key: String in WIRED_BATTLE_KEYS:
+		_check("战斗素材 key %s 已登记且不再是 registered_only" % key,
+			CatalogClass.has_asset(key) and not CatalogClass.tags(key).has("registered_only"))
+	for icon: String in INTENT_ICONS:
+		var key: String = "button.enemy_intent_" + icon
+		_check("%s 已登记并指向 button/enemy_intent/%s.png" % [key, icon],
+			CatalogClass.has_asset(key)
+			and CatalogClass.path(key).ends_with("/assets/ui/button/enemy_intent/%s.png" % icon))
+	_check("尚未接线的战斗小图标仍标 registered_only（button.hints）",
+		CatalogClass.tags("button.hints").has("registered_only"))
+
+
+func _test_style_contract() -> void:
+	var keys: Array[String] = BattleStyleClass.catalog_keys()
+	_check("BattleStyle 登记 31 个清单 key（实际 %d）" % keys.size(), keys.size() == 31)
+	var bad: Array[String] = []
+	for key: String in keys:
+		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
+				or CatalogClass.texture(key) == null:
+			bad.append(key)
+	_check("BattleStyle 的 key 全部已登记、已接线且可加载（坏 %s）" % str(bad), bad.is_empty())
+
+	var hp_ok: bool = BattleStyleClass.hp_bar_frame_key("Normal") == "button.HPBar" \
+		and BattleStyleClass.hp_bar_frame_key("Elite") == "button.HPBar_Elite" \
+		and BattleStyleClass.hp_bar_frame_key("Inscribed") == "button.HPBar_Inscribe" \
+		and BattleStyleClass.hp_bar_frame_key("BOSS") == "button.HPBar_Boss" \
+		and BattleStyleClass.hp_bar_frame_key("Nope") == "" \
+		and BattleStyleClass.hp_bar_frame("BOSS") != null \
+		and BattleStyleClass.hp_bar_frame("Nope") == BattleStyleClass.hp_bar_frame("Normal") \
+		and BattleStyleClass.hp_bar_plate() == BattleStyleClass.hp_bar_frame("Normal")
+	_check("血条四档映射正确；未知位阶回退 Normal；plate 与 Normal 同源", hp_ok)
+
+	var skill_bad: Array[String] = []
+	for file: String in SKILL_ICON_FILES:
+		var skill_path: String = BattleStyleClass.skill_icon_path(file)
+		if skill_path.is_empty() or not ResourceLoader.exists(skill_path):
+			skill_bad.append(file)
+	_check("11 个通用技能图标经 BattleStyle 解析到存在文件（缺 %s）" % str(skill_bad), skill_bad.is_empty())
+	_check("未登记技能图标返回空串（不拼路径）", BattleStyleClass.skill_icon_path("__nope__.png").is_empty())
+
+	var status_bad: Array[String] = []
+	for file: String in STATUS_ICON_FILES:
+		var status_path: String = BattleStyleClass.status_icon_path(file)
+		if status_path.is_empty() or not ResourceLoader.exists(status_path):
+			status_bad.append(file)
+	_check("4 个状态图标经 BattleStyle 解析到存在文件（缺 %s）" % str(status_bad), status_bad.is_empty())
+	_check("词表外状态图标返回空串", BattleStyleClass.status_icon_path("__nope__.png").is_empty())
+
+	var intent_bad: Array[String] = []
+	for icon: StringName in EnemyIntentClass.ICONS:
+		var icon_key: String = BattleStyleClass.intent_icon_key(icon)
+		var icon_path: String = BattleStyleClass.intent_icon_path(icon)
+		if icon_key.is_empty() or icon_path.is_empty() or BattleStyleClass.intent_icon(icon) == null:
+			intent_bad.append(str(icon))
+	_check("EnemyIntent 四个图标语义全部有 BattleStyle key/路径/贴图（坏 %s）" % str(intent_bad), intent_bad.is_empty())
+	_check("非法意图图标：路径空串、贴图 null（不画错图）",
+		BattleStyleClass.intent_icon_path(&"nope").is_empty() and BattleStyleClass.intent_icon(&"nope") == null)
+
+	var avatar_ok: bool = BattleStyleClass.avatar_frame_path("shield").ends_with("/assets/ui/button/avatar_frame_shield.png") \
+		and BattleStyleClass.avatar_frame_path("strike").ends_with("/assets/ui/button/avatar_frame_strike.png") \
+		and BattleStyleClass.avatar_frame_path("support").ends_with("/assets/ui/button/avatar_frame_support.png") \
+		and BattleStyleClass.avatar_frame_path("") == "" and BattleStyleClass.avatar_frame_path("nope") == "" \
+		and BattleStyleClass.avatar_pic_path("Vodyanitsa-support").ends_with("/assets/ui/avatar/avatar_pic/Vodyanitsa-support.png") \
+		and BattleStyleClass.circle_avatar_path("Vodyanitsa-support").ends_with("/assets/ui/avatar/avatar_circle/Vodyanitsa-support.png") \
+		and BattleStyleClass.avatar_pic_path("") == "" and BattleStyleClass.circle_avatar_path("") == ""
+	_check("头像框/大头照/圆形头像路径与旧目录约定一致；空值返回空串", avatar_ok)
+
+	_check("准星：敌 enemy_aim / 我方 overwatch；贴图可加载",
+		BattleStyleClass.aim_path(true).ends_with("/assets/ui/button/enemy_aim.png")
+		and BattleStyleClass.aim_path(false).ends_with("/assets/ui/button/overwatch.png")
+		and BattleStyleClass.aim_texture(true) != null and BattleStyleClass.aim_texture(false) != null)
+	_check("对话底板/剧情头像框贴图可加载；聊天框九宫格 36px 来自清单",
+		BattleStyleClass.chat_frame_texture() != null
+		and BattleStyleClass.story_avatar_frame_texture() != null
+		and float(BattleStyleClass.chat_frame_slice().get("left", 0.0)) == 36.0)
+	_check("护甲/悔棋图标可加载",
+		BattleStyleClass.armor_icon() != null and BattleStyleClass.undo_icon() != null)
+
+
+## 改前改后对拍：语义 → 路径/贴图/九宫格与解耦前采集的金标逐项一致。
+func _test_golden_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_PATH))
+	_check("战斗 UI 素材解析金标可读（%s）" % GOLDEN_PATH, raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var golden: Dictionary = raw as Dictionary
+	var paths: Dictionary = golden.get("paths", {}) as Dictionary
+	_check("金标覆盖 35 项语义→路径（实际 %d）" % paths.size(), paths.size() == 35)
+	var resolved: Dictionary = _resolved_paths()
+	var mismatches: Array[String] = []
+	for semantic: String in paths.keys():
+		var want: String = str(paths[semantic])
+		var got: String = str(resolved.get(semantic, "<missing>"))
+		if got != want:
+			mismatches.append("%s: %s != %s" % [semantic, got, want])
+	_check("改前改后对拍：语义→路径逐项一致（不一致 %s）" % str(mismatches), mismatches.is_empty())
+	var tex_bad: Array[String] = []
+	for semantic: String in paths.keys():
+		var tex: Texture2D = _texture_for_semantic(semantic)
+		if tex == null or tex.resource_path != str(paths[semantic]):
+			tex_bad.append(semantic)
+	_check("改前改后对拍：每个语义取到的贴图资源路径一致（不一致 %s）" % str(tex_bad), tex_bad.is_empty())
+	var slice_want: Dictionary = (golden.get("slice", {}) as Dictionary).get("chat_frame", {}) as Dictionary
+	var slice_got: Dictionary = BattleStyleClass.chat_frame_slice()
+	var slice_ok: bool = true
+	for side: String in ["left", "top", "right", "bottom"]:
+		if float(slice_got.get(side, -1.0)) != float(slice_want.get(side, -2.0)):
+			slice_ok = false
+	_check("改前改后对拍：对话底板九宫格边距一致（36px）", slice_ok)
+
+
+func _resolved_paths() -> Dictionary:
+	var out: Dictionary = {}
+	for rank: String in ["Normal", "Elite", "Inscribed", "BOSS"]:
+		out["hp_bar." + rank] = _texture_path(BattleStyleClass.hp_bar_frame(rank))
+	out["hp_bar.plate"] = _texture_path(BattleStyleClass.hp_bar_plate())
+	out["armor"] = _texture_path(BattleStyleClass.armor_icon())
+	out["undo"] = _texture_path(BattleStyleClass.undo_icon())
+	out["aim.enemy"] = BattleStyleClass.aim_path(true)
+	out["aim.player"] = BattleStyleClass.aim_path(false)
+	out["chat_frame"] = _texture_path(BattleStyleClass.chat_frame_texture())
+	out["story_avatar_frame"] = _texture_path(BattleStyleClass.story_avatar_frame_texture())
+	for role: String in ["shield", "strike", "support"]:
+		out["avatar_frame." + role] = BattleStyleClass.avatar_frame_path(role)
+	for file: String in SKILL_ICON_FILES:
+		var base: String = file.get_basename()
+		out["skill." + base] = BattleStyleClass.skill_icon_path(file)
+	for file: String in STATUS_ICON_FILES:
+		var base: String = file.get_basename()
+		out["status." + base] = BattleStyleClass.status_icon_path(file)
+	for icon: String in INTENT_ICONS:
+		out["intent." + icon] = BattleStyleClass.intent_icon_path(StringName(icon))
+	out["avatar.pic.Vodyanitsa-support"] = BattleStyleClass.avatar_pic_path("Vodyanitsa-support")
+	out["avatar.circle.Vodyanitsa-support"] = BattleStyleClass.circle_avatar_path("Vodyanitsa-support")
+	return out
+
+
+func _texture_for_semantic(semantic: String) -> Texture2D:
+	if semantic.begins_with("hp_bar."):
+		var rank: String = semantic.trim_prefix("hp_bar.")
+		if rank == "plate":
+			return BattleStyleClass.hp_bar_plate()
+		return BattleStyleClass.hp_bar_frame(rank)
+	if semantic == "armor":
+		return BattleStyleClass.armor_icon()
+	if semantic == "undo":
+		return BattleStyleClass.undo_icon()
+	if semantic == "aim.enemy":
+		return BattleStyleClass.aim_texture(true)
+	if semantic == "aim.player":
+		return BattleStyleClass.aim_texture(false)
+	if semantic == "chat_frame":
+		return BattleStyleClass.chat_frame_texture()
+	if semantic == "story_avatar_frame":
+		return BattleStyleClass.story_avatar_frame_texture()
+	if semantic.begins_with("avatar_frame."):
+		return load(BattleStyleClass.avatar_frame_path(semantic.trim_prefix("avatar_frame."))) as Texture2D
+	if semantic.begins_with("skill."):
+		return load(BattleStyleClass.skill_icon_path(semantic.trim_prefix("skill.") + ".png")) as Texture2D
+	if semantic.begins_with("status."):
+		return load(BattleStyleClass.status_icon_path(semantic.trim_prefix("status.") + ".png")) as Texture2D
+	if semantic.begins_with("intent."):
+		return BattleStyleClass.intent_icon(StringName(semantic.trim_prefix("intent.")))
+	if semantic == "avatar.pic.Vodyanitsa-support":
+		return load(BattleStyleClass.avatar_pic_path("Vodyanitsa-support")) as Texture2D
+	if semantic == "avatar.circle.Vodyanitsa-support":
+		return load(BattleStyleClass.circle_avatar_path("Vodyanitsa-support")) as Texture2D
+	return null
+
+
+func _texture_path(tex: Texture2D) -> String:
+	return "" if tex == null else tex.resource_path
+
+
+## 递归列 .gd 文件（排序稳定）。
+func _gd_files(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir: DirAccess = DirAccess.open(dir_path)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var entry: String = dir.get_next()
+	while not entry.is_empty():
+		if dir.current_is_dir():
+			if not entry.begins_with("."):
+				out.append_array(_gd_files(dir_path + "/" + entry))
+		elif entry.ends_with(".gd"):
+			out.append(dir_path + "/" + entry)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	out.sort()
+	return out
+
+
+func _check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		print("  OK   " + label)
+	else:
+		_failures += 1
+		print("  [FAIL] " + label)

@@ -10,6 +10,8 @@ extends SceneTree
 ## （attack/rocket_burst/opportunist）不重复出字，其余技能/近战/区域/反击伤害走 DAMAGE_DEALT 飘字。
 ## A-05：逻辑层不 await；这里也用 tick 手动推进，不等真实帧。
 
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+
 var _checks: int = 0
 var _failures: int = 0
 var _fx: BattleFx = null
@@ -150,12 +152,12 @@ func _test_enemy_aim() -> void:
 
 	# 我方准星用 overwatch 图标（用户指定），敌方用 enemy_aim —— 两者不能混淆
 	_check("敌方准星用 enemy_aim.png", _fx.show_enemy_aim(Vector2.ZERO)
-		and _fx.last_aim_path() == BattleFx.ENEMY_AIM_PATH)
+		and _fx.last_aim_path() == BattleStyleClass.aim_path(true))
 	_check("我方准星用 overwatch.png", _fx.show_player_aim(Vector2.ZERO)
-		and _fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
+		and _fx.last_aim_path() == BattleStyleClass.aim_path(false))
 	_check("棋盘上的准星边长 = 31（48 × 0.65）", is_equal_approx(BattleFx.ENEMY_AIM_SIZE, 31.0))
 	_check("我方准星路径确实指向 overwatch 素材",
-		BattleFx.PLAYER_AIM_PATH.contains("overwatch"))
+		BattleStyleClass.aim_path(false).contains("overwatch"))
 	var player_markers: int = 0
 	for child: Node in _fx.get_children():
 		if child is BattleFx.EnemyAim:

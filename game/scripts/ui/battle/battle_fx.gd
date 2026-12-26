@@ -7,10 +7,9 @@ extends Node2D
 ## 组件目录在 `float_text_components.gd`。**本类不再画任何文字。**
 ## 依据 A-05：逻辑层不 await；本类也不 await —— 准星/弹道用 `tick(delta)` 推进，没有异步链路。
 
-## 敌方开火准星（UI-12-B 第 4 条）：素材是浅白 44×44，必须带暗色阴影才在浅色地形上可见
-const ENEMY_AIM_PATH: String = "res://assets/ui/button/enemy_aim.png"
-## 我方瞄准图标（用户指定）：ui/button/overwatch.png（红色十字准星，36×36）
-const PLAYER_AIM_PATH: String = "res://assets/ui/button/overwatch.png"
+## 准星素材经 BattleStyle 统一取图：敌方 enemy_aim（浅白 44×44，带暗色阴影才在浅色地形上可见）；
+## 我方 overwatch（红色十字准星，36×36，与监视技能图标同一素材）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## 棋盘上的准星显示边长：48 × 0.65 ≈ 31（用户 2026-11-21 要求「长宽都 ×0.65」）。
 ## 注意：这是**棋盘上的表现尺寸**；`overwatch.png` 当技能按钮用时走 SkillSlot 自己的尺寸，不受影响。
 const ENEMY_AIM_SIZE: float = 31.0
@@ -34,12 +33,12 @@ var _last_projectile_path: String = ""
 ## 在我方单位身上显示「被瞄准」准星（敌方开火前调用）。同一时刻只保留一个。
 ## 返回是否真的显示了（素材缺失时返回 false，方便测试与降级）。
 func show_enemy_aim(world_pos: Vector2) -> bool:
-	return _show_aim(world_pos, ENEMY_AIM_PATH)
+	return _show_aim(world_pos, BattleStyleClass.aim_path(true))
 
 
 ## 我方开火时在**敌方**身上显示的准星（与敌方同款，图标用 overwatch）。
 func show_player_aim(world_pos: Vector2) -> bool:
-	return _show_aim(world_pos, PLAYER_AIM_PATH)
+	return _show_aim(world_pos, BattleStyleClass.aim_path(false))
 
 
 ## 最近一次显示的准星图标路径（测试用：验证「我方用 overwatch、敌方用 enemy_aim」）。

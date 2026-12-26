@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "_comment": "战斗内 UI 素材解析金标（2026-12-27 解耦前从 HEAD d8912c53 的旧常量/拼接规则采集）。BattleStyle 必须逐项解析到同一 res:// 路径：语义→key→路径与改前一致。换皮时若改 key/路径必须同步更新本金标并说明。1920×1080 画面基线见 doc/战斗内UI现状_3v3_我方回合_1920x1080.png（解耦轮不改画面，换皮后在用户验收后另存新基线）。",
+  "paths": {
+    "hp_bar.Normal": "res://assets/ui/button/HPBar.png",
+    "hp_bar.Elite": "res://assets/ui/button/HPBar_Elite.png",
+    "hp_bar.Inscribed": "res://assets/ui/button/HPBar_Inscribe.png",
+    "hp_bar.BOSS": "res://assets/ui/button/HPBar_Boss.png",
+    "hp_bar.plate": "res://assets/ui/button/HPBar.png",
+    "armor": "res://assets/ui/button/armor.png",
+    "undo": "res://assets/ui/button/undo.png",
+    "aim.enemy": "res://assets/ui/button/enemy_aim.png",
+    "aim.player": "res://assets/ui/button/overwatch.png",
+    "chat_frame": "res://assets/ui/button/chat_frame.png",
+    "story_avatar_frame": "res://assets/ui/button/avatar_frame_inscene.png",
+    "avatar_frame.shield": "res://assets/ui/button/avatar_frame_shield.png",
+    "avatar_frame.strike": "res://assets/ui/button/avatar_frame_strike.png",
+    "avatar_frame.support": "res://assets/ui/button/avatar_frame_support.png",
+    "skill.move": "res://assets/ui/button/move.png",
+    "skill.open_door": "res://assets/ui/button/open_door.png",
+    "skill.overwatch": "res://assets/ui/button/overwatch.png",
+    "skill.main_weapon_fire": "res://assets/ui/button/main_weapon_fire.png",
+    "skill.sub_weapon_fire": "res://assets/ui/button/sub_weapon_fire.png",
+    "skill.melee_fire": "res://assets/ui/button/melee_fire.png",
+    "skill.squatdown": "res://assets/ui/button/squatdown.png",
+    "skill.wait": "res://assets/ui/button/wait.png",
+    "skill.emergent_medical": "res://assets/ui/button/emergent_medical.png",
+    "skill.reload": "res://assets/ui/button/reload.png",
+    "skill.endturn": "res://assets/ui/button/endturn.png",
+    "status.pawnisdead": "res://assets/ui/button/pawnisdead.png",
+    "status.pawnisdown": "res://assets/ui/button/pawnisdown.png",
+    "status.pawnisfleeing": "res://assets/ui/button/pawnisfleeing.png",
+    "status.stun": "res://assets/ui/button/stun.png",
+    "intent.move": "res://assets/ui/button/enemy_intent/move.png",
+    "intent.shoot": "res://assets/ui/button/enemy_intent/shoot.png",
+    "intent.wait": "res://assets/ui/button/enemy_intent/wait.png",
+    "intent.other": "res://assets/ui/button/enemy_intent/other.png",
+    "avatar.pic.Vodyanitsa-support": "res://assets/ui/avatar/avatar_pic/Vodyanitsa-support.png",
+    "avatar.circle.Vodyanitsa-support": "res://assets/ui/avatar/avatar_circle/Vodyanitsa-support.png"
+  },
+  "slice": {
+    "chat_frame": {
+      "left": 36,
+      "top": 36,
+      "right": 36,
+      "bottom": 36
+    }
+  },
+  "baseline_screenshot": {
+    "path": "doc/战斗内UI现状_3v3_我方回合_1920x1080.png",
+    "note": "解耦轮画面应与改前一致；换皮阶段在用户验收后另存新基线，旧基线保留。"
+  }
+}

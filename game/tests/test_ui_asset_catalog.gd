@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 140）、key 数 %d（应 110）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 140 and CatalogClass.keys().size() == 110)
+	_check("清单登记文件数 %d（应 144）、key 数 %d（应 114）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 144 and CatalogClass.keys().size() == 114)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -124,9 +124,14 @@ func _run() -> void:
 		and UiStyleClass.geo_route_button_style("normal").texture_margin_left == 0.0
 		and UiStyleClass.geo_route_button_style("normal").content_margin_left == 16.0
 		and UiStyleClass.kit_button_style("primary", "normal").texture_margin_left == 46.0)
-	_check("战斗 HUD 的 button 素材已登记但不改引用（registered_only）",
+	_check("战斗 HUD 的 button 素材已接线（经 BattleStyle 取图，不再 registered_only；意图图标 4 key 已登记）",
 		CatalogClass.has_asset("button.chat_frame")
-		and CatalogClass.tags("button.HPBar").has("registered_only")
+		and not CatalogClass.tags("button.HPBar").has("registered_only")
+		and not CatalogClass.tags("button.chat_frame").has("registered_only")
+		and CatalogClass.has_asset("button.enemy_intent_move")
+		and CatalogClass.has_asset("button.enemy_intent_shoot")
+		and CatalogClass.has_asset("button.enemy_intent_wait")
+		and CatalogClass.has_asset("button.enemy_intent_other")
 		and float(CatalogClass.nine_slice("button.chat_frame").get("left", 0.0)) == 36.0)
 
 	# 继续游戏页新素材（U04 / U51–U54 / U30 / U31 / U39–U41）：来源、尺寸、九宫格守卫。

@@ -31,7 +31,7 @@ const CURRENT_BORDER: Color = Color(1.0, 0.85, 0.35, 1.0)
 const BACKDROP: Color = Color(0.06, 0.07, 0.09, 0.72)
 ## 头像裁成头部那一块：取上方 62%（横向满宽 -> 长方形）
 const HEAD_CROP_HEIGHT_RATIO: float = 0.62
-const AVATAR_DIR: String = "res://assets/ui/avatar/avatar_pic/"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _session: BattleSession = null
 var _scenario: BattleScenario = null
@@ -89,7 +89,7 @@ func avatar_texture(unit_id: int) -> Texture2D:
 		return null
 	if _textures.has(avatar):
 		return _textures[avatar] as Texture2D
-	var path: String = AVATAR_DIR + avatar + ".png"
+	var path: String = BattleStyleClass.avatar_pic_path(avatar)
 	var texture: Texture2D = null
 	if ResourceLoader.exists(path):
 		texture = load(path) as Texture2D

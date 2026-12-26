@@ -1,0 +1,190 @@
+extends RefCounted
+## 战斗内 UI 素材的唯一取图入口（2026-12-27 战斗 UI 素材解耦）。
+##
+## 为什么单独一个文件：
+##   - 战斗 UI 组件不再直接拼 res://assets/ui/... 路径；「语义 → 素材」映射只在这里；
+##   - 素材本体仍由集中清单 data/ui/ui_asset_catalog.json 登记（唯一数据面），
+##     这里只按 key 调 UiStyle.ui_texture / ui_asset_path（与局外页面同一口径）；
+##   - 以后换战斗 UI 美术时只动清单（与将来的战斗皮肤层），不动战斗组件/逻辑代码。
+## 依赖方向：ui/battle（表现）→ UiStyle（共享 UI 入口）→ data/ui 清单；
+## 逻辑层 core/ 不再持有任何 UI 素材路径/贴图。
+## 约定：不在词表里的语义返回空串/null（调用方按「缺失即不画/降级」，与旧口径一致）；
+##       key 在词表里但清单缺项/文件丢失由 UiAssetCatalog push_error，不静默。
+
+const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
+
+## 角色头像框（按单位定位 role）。
+const AVATAR_FRAME_KEYS: Dictionary = {
+	"shield": "button.avatar_frame_shield",
+	"strike": "button.avatar_frame_strike",
+	"support": "button.avatar_frame_support",
+}
+## 四档血条框（键必须与 LevelContract.VALID_RANKS / UnitState.rank 实际值一致：Normal / Elite / Inscribed / BOSS）。
+const HP_BAR_FRAME_KEYS: Dictionary = {
+	"Normal": "button.HPBar",
+	"Elite": "button.HPBar_Elite",
+	"Inscribed": "button.HPBar_Inscribe",
+	"BOSS": "button.HPBar_Boss",
+}
+const HP_BAR_PLATE_KEY: String = "button.HPBar"
+const ARMOR_ICON_KEY: String = "button.armor"
+const UNDO_ICON_KEY: String = "button.undo"
+## 准星：敌方开火用 enemy_aim；我方开火/监视用 overwatch（同时是技能图标）。
+const ENEMY_AIM_KEY: String = "button.enemy_aim"
+const PLAYER_AIM_KEY: String = "button.overwatch"
+const CHAT_FRAME_KEY: String = "button.chat_frame"
+const STORY_AVATAR_FRAME_KEY: String = "button.avatar_frame_inscene"
+## 11 个通用技能图标：技能栏条目的图标文件基名 → 清单 key（不自造第二套命名）。
+const SKILL_ICON_KEYS: Dictionary = {
+	"move": "button.move",
+	"open_door": "button.open_door",
+	"overwatch": "button.overwatch",
+	"main_weapon_fire": "button.main_weapon_fire",
+	"sub_weapon_fire": "button.sub_weapon_fire",
+	"melee_fire": "button.melee_fire",
+	"squatdown": "button.squatdown",
+	"wait": "button.wait",
+	"emergent_medical": "button.emergent_medical",
+	"reload": "button.reload",
+	"endturn": "button.endturn",
+}
+## 状态图标（单位右上角/身上的指示器）。
+const STATUS_ICON_KEYS: Dictionary = {
+	"pawnisdead.png": "button.pawnisdead",
+	"pawnisdown.png": "button.pawnisdown",
+	"pawnisfleeing.png": "button.pawnisfleeing",
+	"stun.png": "button.stun",
+}
+## 敌人意图图标（语义名由 core EnemyIntent.ICONS 定义：move / shoot / wait / other）。
+const INTENT_ICON_KEYS: Dictionary = {
+	"move": "button.enemy_intent_move",
+	"shoot": "button.enemy_intent_shoot",
+	"wait": "button.enemy_intent_wait",
+	"other": "button.enemy_intent_other",
+}
+## 角色头像内容素材的目录约定（内容美术，不逐个登记进 UI 清单；归属见 asset_ownership.json）。
+const AVATAR_PIC_DIR: String = "res://assets/ui/avatar/avatar_pic/"
+const AVATAR_CIRCLE_DIR: String = "res://assets/ui/avatar/avatar_circle/"
+
+
+## 本入口用到的全部清单 key（去重排序；守卫与文档用）。
+static func catalog_keys() -> Array[String]:
+	var raw: Array[String] = []
+	for key: Variant in HP_BAR_FRAME_KEYS.values():
+		raw.append(str(key))
+	for key: Variant in AVATAR_FRAME_KEYS.values():
+		raw.append(str(key))
+	for key: Variant in SKILL_ICON_KEYS.values():
+		raw.append(str(key))
+	for key: Variant in STATUS_ICON_KEYS.values():
+		raw.append(str(key))
+	for key: Variant in INTENT_ICON_KEYS.values():
+		raw.append(str(key))
+	for key: String in [HP_BAR_PLATE_KEY, ARMOR_ICON_KEY, UNDO_ICON_KEY,
+			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY]:
+		raw.append(key)
+	raw.sort()
+	var out: Array[String] = []
+	for key: String in raw:
+		if out.is_empty() or out[out.size() - 1] != key:
+			out.append(key)
+	return out
+
+
+## ---- 头像 / 头像框 ----
+
+static func avatar_frame_key(role: String) -> String:
+	return str(AVATAR_FRAME_KEYS.get(role, ""))
+
+
+static func avatar_frame_path(role: String) -> String:
+	var key: String = avatar_frame_key(role)
+	return "" if key.is_empty() else UiStyleClass.ui_asset_path(key)
+
+
+static func avatar_pic_path(avatar_name: String) -> String:
+	return "" if avatar_name.is_empty() else AVATAR_PIC_DIR + avatar_name + ".png"
+
+
+static func circle_avatar_path(avatar_key: String) -> String:
+	return "" if avatar_key.is_empty() else AVATAR_CIRCLE_DIR + avatar_key + ".png"
+
+
+## ---- 血条 / 护甲 / 悔棋 ----
+
+static func hp_bar_frame_key(rank: String) -> String:
+	return str(HP_BAR_FRAME_KEYS.get(rank, ""))
+
+
+## 档位 → 血条贴图；未知位阶回退 Normal（与旧代码 .get(key, Normal) 同口径）。
+static func hp_bar_frame(rank: String) -> Texture2D:
+	var key: String = hp_bar_frame_key(rank)
+	if key.is_empty():
+		key = HP_BAR_PLATE_KEY
+	return UiStyleClass.ui_texture(key)
+
+
+static func hp_bar_plate() -> Texture2D:
+	return UiStyleClass.ui_texture(HP_BAR_PLATE_KEY)
+
+
+static func armor_icon() -> Texture2D:
+	return UiStyleClass.ui_texture(ARMOR_ICON_KEY)
+
+
+static func undo_icon() -> Texture2D:
+	return UiStyleClass.ui_texture(UNDO_ICON_KEY)
+
+
+## ---- 准星 ----
+
+static func aim_path(enemy: bool) -> String:
+	return UiStyleClass.ui_asset_path(ENEMY_AIM_KEY if enemy else PLAYER_AIM_KEY)
+
+
+static func aim_texture(enemy: bool) -> Texture2D:
+	return UiStyleClass.ui_texture(ENEMY_AIM_KEY if enemy else PLAYER_AIM_KEY)
+
+
+## ---- 对话 / 剧情 ----
+
+static func chat_frame_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(CHAT_FRAME_KEY)
+
+
+static func chat_frame_slice() -> Dictionary:
+	return UiStyleClass.ui_slice(CHAT_FRAME_KEY)
+
+
+static func story_avatar_frame_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(STORY_AVATAR_FRAME_KEY)
+
+
+## ---- 技能图标 / 状态图标 / 敌人意图 ----
+
+static func skill_icon_path(icon_file: String) -> String:
+	var key: String = str(SKILL_ICON_KEYS.get(icon_file.get_file().get_basename(), ""))
+	if key.is_empty():
+		push_error("BattleStyle: 未登记的通用技能图标：%s" % icon_file)
+		return ""
+	return UiStyleClass.ui_asset_path(key)
+
+
+## 状态图标路径；不在词表里的文件返回空串（调用方按缺失处理，不在这里拼路径）。
+static func status_icon_path(icon_file: String) -> String:
+	var key: String = str(STATUS_ICON_KEYS.get(icon_file, ""))
+	return "" if key.is_empty() else UiStyleClass.ui_asset_path(key)
+
+
+static func intent_icon_key(icon: StringName) -> String:
+	return str(INTENT_ICON_KEYS.get(String(icon), ""))
+
+
+static func intent_icon_path(icon: StringName) -> String:
+	var key: String = intent_icon_key(icon)
+	return "" if key.is_empty() else UiStyleClass.ui_asset_path(key)
+
+
+static func intent_icon(icon: StringName) -> Texture2D:
+	var key: String = intent_icon_key(icon)
+	return null if key.is_empty() else UiStyleClass.ui_texture(key)

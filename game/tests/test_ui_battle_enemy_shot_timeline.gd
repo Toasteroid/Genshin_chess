@@ -1,5 +1,6 @@
 extends SceneTree
 const GridPlace = preload("res://tests/support/grid_place.gd")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## UI-12-C 验收：敌方开火的**表现时间轴**。
 ##
 ## 用户指定的正确顺序（2026-11-21）：
@@ -208,7 +209,7 @@ func _test_player_shot_sequence() -> void:
 	_check("我方最后把准星与线条收掉（实际 %s）" % str(log),
 		log.size() >= 3 and log[2] == "player_aim_clear")
 	_check("我方准星用的是 overwatch 图标",
-		_scene.fx.last_aim_path() == BattleFx.PLAYER_AIM_PATH)
+		_scene.fx.last_aim_path() == BattleStyleClass.aim_path(false))
 	_check("结束后我方准星已清除", not _scene.fx.has_enemy_aim())
 	_check("结束后开火线条已清除", not _scene.board_view.has_aim_line())
 	_check("结束后我方探身箭头已清除（用户 2026-11-22 报的残留）", not _scene.board_view.has_peek_arrow())

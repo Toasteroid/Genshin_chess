@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **246 套件 / 9,801 断言 ≈ 129s（WALL 128.3s；含章节隔离门禁总 266s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半；Splash/诗篇轮新增 2 套件与真实输入/时间线守卫）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **247 套件 / 9,863 断言 ≈ 130s（WALL 129.5s；含章节隔离门禁总 284s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半；Splash/诗篇轮新增 2 套件与真实输入/时间线守卫；战斗 UI 解耦轮新增 `test_battle_ui_decoupling` 62 项与资产解析金标）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。

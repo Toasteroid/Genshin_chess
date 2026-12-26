@@ -13,9 +13,8 @@ signal objective_completed
 ## 对话期间非左键的鼠标事件（右键拖动/滚轮）：转给相机，不影响对话推进
 signal camera_input(event: InputEvent)
 
-const CHAT_TEXTURE: String = "res://assets/ui/button/chat_frame.png"
-
-const AVATAR_TEXTURE: String = "res://assets/ui/button/avatar_frame_inscene.png"
+## 对话底板/剧情头像框/圆形头像经 BattleStyle 统一取图（素材登记在集中清单里）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const CHAT_HEIGHT_RATIO: float = 0.2
 ## 目标提示：宽度与波次条对齐；高度按文字行数动态增长，不写死。
 const OBJECTIVE_WIDTH: float = 252.0
@@ -26,8 +25,7 @@ const OBJECTIVE_GAP: float = 8.0
 const OBJECTIVE_BUTTON_H: float = 30.0
 const OBJECTIVE_BUTTON_BOTTOM: float = 14.0
 const OBJECTIVE_FONT_SIZE: int = 18
-## 烘培后的圆形头像（tools/bake_story_art.py 生成）
-const CIRCLE_AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
+## 烘培后的圆形头像（tools/bake_story_art.py 生成）路径由 BattleStyle.circle_avatar_path 解析。
 ## 说话人 → 头像键（没有的角色只显示头像框，等美术补）
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 const SPEAKER_ART: Dictionary = {
@@ -112,11 +110,12 @@ func _build_chat() -> void:
 	# 九宫格：493×293 的边框直接拉满 1920 会把角撑变形，必须保留角
 	_chat = NinePatchRect.new()
 	_chat.name = "ChatFrame"
-	_chat.texture = load(CHAT_TEXTURE) as Texture2D
-	_chat.patch_margin_left = 36
-	_chat.patch_margin_right = 36
-	_chat.patch_margin_top = 36
-	_chat.patch_margin_bottom = 36
+	_chat.texture = BattleStyleClass.chat_frame_texture()
+	var chat_slice: Dictionary = BattleStyleClass.chat_frame_slice()
+	_chat.patch_margin_left = int(float(chat_slice.get("left", 0.0)))
+	_chat.patch_margin_right = int(float(chat_slice.get("right", 0.0)))
+	_chat.patch_margin_top = int(float(chat_slice.get("top", 0.0)))
+	_chat.patch_margin_bottom = int(float(chat_slice.get("bottom", 0.0)))
 	_chat.anchor_left = 0.0
 	_chat.anchor_top = 1.0 - CHAT_HEIGHT_RATIO
 	_chat.anchor_right = 1.0
@@ -161,7 +160,7 @@ func _build_chat() -> void:
 
 	_avatar = TextureRect.new()
 	_avatar.name = "AvatarFrame"
-	_avatar.texture = load(AVATAR_TEXTURE) as Texture2D
+	_avatar.texture = BattleStyleClass.story_avatar_frame_texture()
 	_avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_avatar.position = Vector2(16.0, 0.0)
@@ -370,7 +369,7 @@ func _apply_portrait(key: String) -> void:
 		_portrait.texture = null
 		_portrait.visible = false
 		return
-	var circle_path: String = CIRCLE_AVATAR_DIR + key + ".png"
+	var circle_path: String = BattleStyleClass.circle_avatar_path(key)
 	var circle: Texture2D = load(circle_path) as Texture2D if ResourceLoader.exists(circle_path) else null
 	_portrait.texture = circle
 	_portrait.visible = circle != null

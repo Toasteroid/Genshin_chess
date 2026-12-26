@@ -109,6 +109,12 @@ static func ui_slice(key: String) -> Dictionary:
 	return UiAssetCatalogClass.nine_slice(key)
 
 
+## 按 key 取素材路径（需要把路径交给缓存/ResourceLoader 的组件用）；
+## 与 ui_texture 同一清单、同一报错口径（未知 key/state 由清单 push_error 并返回空串）。
+static func ui_asset_path(key: String, state: String = "") -> String:
+	return UiAssetCatalogClass.path(key, state)
+
+
 ## 用清单贴图 + 清单九宫格边距创建 StyleBoxTexture；内容边距由调用方按组件设置。
 static func _stylebox(key: String, state: String = "") -> StyleBoxTexture:
 	var style: StyleBoxTexture = StyleBoxTexture.new()

@@ -1,5 +1,14 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（战斗内 UI 素材解耦第 1 步：BattleStyle 唯一入口 + 清单 114/144 + 语义→路径金标对拍 + 视觉规范草案）
+
+- **解耦**：新增 `game/scripts/ui/battle/battle_style.gd`（战斗 UI 素材唯一取图入口，31 个清单 key）+ `UiStyle.ui_asset_path`；`battle_fx` / `boss_health_bars` / `hero_portrait` / `skill_catalog` / `stat_bar_view` / `story_view` / `turn_order_bar` / `undo_button` / `unit_view` 9 个文件的 21 处直接 `res://assets/ui/` 路径全部改走 BattleStyle；`StoryView` 对话底板九宫格边距改读清单（36px）。
+- **逻辑层清理**：`core/ai/enemy_intent.gd` 删除 `ICON_DIR / texture_path_of / texture_of / _textures`，只保留「决策→图标语义」；取图迁到 `BattleStyle.intent_icon_path/intent_icon`，`core/` 不再出现 `res://assets/ui/`。
+- **清单**：27 个既有战斗 key 去掉 `registered_only`（并更新 usage）；新增 4 个敌人意图图标 key（`button.enemy_intent_{move,shoot,wait,other}`）；`110 key / 140 文件` → **114 key / 144 文件**（仍有 18 个 combat_ui key 为 registered_only）。
+- **对拍与守卫**：新增 `game/tests/fixtures/battle_ui_asset_golden.json`（35 项语义→路径，自 HEAD d8912c53 旧常量采集）+ `game/tests/test_battle_ui_decoupling.gd` **62 项**（静态边界 + 清单接线 + 语义契约 + 改前改后路径/贴图/九宫格对拍；先红后绿：旧代码 43 项中 39 项红）；更新 `test_ui_asset_catalog`（114/144 + 接线断言）、`test_enemy_intent_icon`、`test_ui_battle_fx`、`test_ui_battle_enemy_shot_timeline`、`test_ui_battle_unit_view`、`test_ui_battle_scene_flow` 对取图符号的引用。
+- **门禁**：相关 12 套件全绿；四卷指纹重签（catalog 属全局数据）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **284s PASS**；最终全量 **247 套件 / 9,863 断言 / 0 失败 / WALL 129.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一四六。
+- **文档**：新增 `doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` 草案 v0.1（用户 2026-12-27 口径：延续晨雪玻璃、不斜切/横平竖直、边框纤细唯美可加边缘装饰；首批 HUD 固定层 + 低风险直接素材；自动审核 + 用户最终验收；每项 2 候选最多重试 1 次；旧素材同名覆盖；现有对拍 + 资产解析金标）；更新 AGENTS §0.1 / README / BUILD / 快照 README / 交接文档计数与状态。
+
 ## 2026-12-26（开幕欢迎页：Godot 启动图 + Lunar-Flare Studios Splash + 十四行诗滚动，无 BGM）
 
 - **启动流替换**：删除旧 `welcome.tscn` / `welcome_page.gd` / `welcome.json` / `welcome.ogg` / `welcome_bg.jpg` 与开场 BGM；新流为 `project.godot` boot splash（Godot 官方默认启动图原图 800×600 + keep 适配窗口 + 黑底 + 最短 1500ms）→ `studio_splash.tscn`（U64/U65，2.6s，停留 2.0s，0.45s 后可跳过）→ `opening_poem.tscn`（黑底白字十四行诗 14 对 4+4+4+2，HF-Poet 英文 + 霞鹜文楷中文，42s，SKIP）→ `home.tscn`；首页/关卡 BGM 保留。

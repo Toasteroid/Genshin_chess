@@ -11,7 +11,7 @@ extends Button
 signal undo_pressed()
 
 const SIZE: int = 36
-const ICON_PATH: String = "res://assets/ui/button/undo.png"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const UNAVAILABLE_ALPHA: float = 0.35
 ## 说明文字（悬停提示）
 const TOOLTIP_READY: String = "悔棋：撤销上一步移动（保留当时的 AP）"
@@ -24,7 +24,7 @@ var _icon_texture: Texture2D = null
 func _ready() -> void:
 	custom_minimum_size = Vector2(SIZE, SIZE)
 	if _icon_texture == null:
-		_icon_texture = load(ICON_PATH) as Texture2D
+		_icon_texture = BattleStyleClass.undo_icon()
 	if _icon_texture != null:
 		expand_icon = true
 		# 图标裁到按钮大小（源图可能更大）

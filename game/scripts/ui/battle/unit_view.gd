@@ -15,14 +15,9 @@ const BAR_OFFSET: float = 16.0
 ##   我方 = 绿色渐变 + 滚动流光；敌方 = 红色渐变 + 滚动流光；
 ##   护盾 = 白色，贴在血条右侧、**和血条共享同一段宽度**；
 ##   护甲 = 框**外侧右侧**一个小银盾，里面写护甲点数。
-## 档位取图：普通/我方 HPBar.png；精英 HPBar_Elite.png；铭记 HPBar_Inscribe.png；BOSS HPBar_Boss.png。
+## 档位取图：普通/我方 HPBar；精英 HPBar_Elite；铭记 HPBar_Inscribe；BOSS HPBar_Boss（经 BattleStyle 统一取图）。
 ## 键必须与 LevelContract.VALID_RANKS / UnitState.rank 实际值一致：Normal / Elite / Inscribed / BOSS。
-const HP_FRAME_TEXTURES: Dictionary = {
-	"Normal": preload("res://assets/ui/button/HPBar.png"),
-	"Elite": preload("res://assets/ui/button/HPBar_Elite.png"),
-	"Inscribed": preload("res://assets/ui/button/HPBar_Inscribe.png"),
-	"BOSS": preload("res://assets/ui/button/HPBar_Boss.png"),
-}
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const HP_BAR_WIDTH: float = 44.0
 ## Inscribed 级敌人血条视觉长度长于 Normal/Elite（用户 2026-12-21 口径）。
 const INSCRIBED_BAR_WIDTH: float = 64.0
@@ -33,7 +28,6 @@ const HP_BAR_HEIGHT: float = 8.0
 ## 边框厚度（世界单位）
 const HP_FRAME_PX: float = 1.8
 ## 外置护甲：素材图标 + 静态三色条纹 layer（不流动）+ 金字暗金描边
-const ARMOR_ICON_PATH: String = "res://assets/ui/button/armor.png"
 const ARMOR_ICON_SIZE: float = 20.0
 ## 图标离血条右端的空隙（世界单位）；用户要求「离血条近一些」
 const ARMOR_ICON_GAP: float = 1.5
@@ -52,7 +46,6 @@ const INTENT_ICON_SCALE: float = 1.2
 const INTENT_ICON_GAP: float = 2.0
 ## 图标边缘阴影的偏移半径（像素，世界单位）
 const INTENT_ICON_SHADOW_RADIUS: float = 1.1
-const EnemyIntentClass = preload("res://scripts/core/ai/enemy_intent.gd")
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
@@ -79,7 +72,6 @@ const COUNTDOWN_OUTLINE_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
 const COUNTDOWN_BASELINE_Y: float = -40.0
 const COUNTDOWN_BOX_WIDTH: float = 44.0
 
-const STATUS_ICON_DIR: String = "res://assets/ui/button/"
 const CELL_SIZE: float = 32.0
 ## 右上角图标：13 ≈ 素材 36 的 0.36×。整行**右对齐**贴在本格右上角，
 ## 配合 1.2 的晃幅，最外沿也不会出格（一格 32）。
@@ -491,14 +483,19 @@ func status_icon_paths() -> PackedStringArray:
 	if unit == null:
 		return out
 	if unit.is_dead():
-		out.append(STATUS_ICON_DIR + ICON_DEAD)
+		out.append(status_icon_path(ICON_DEAD))
 	if unit.is_downed():
-		out.append(STATUS_ICON_DIR + ICON_DOWNED)
+		out.append(status_icon_path(ICON_DOWNED))
 	if unit.is_retreating():
-		out.append(STATUS_ICON_DIR + ICON_FLEEING)
+		out.append(status_icon_path(ICON_FLEEING))
 	if is_stunned():
-		out.append(STATUS_ICON_DIR + ICON_STUN)
+		out.append(status_icon_path(ICON_STUN))
 	return out
+
+
+## 状态图标路径经 BattleStyle 统一解析（不在词表里的文件返回空串）。
+static func status_icon_path(icon_file: String) -> String:
+	return BattleStyleClass.status_icon_path(icon_file)
 
 
 ## 是否处于眩晕（由 Hediff 推导，禁止另立布尔状态）。
@@ -626,7 +623,7 @@ func _draw() -> void:
 
 ## 档位取图：玩家和普通敌人用同一张白条，精英/铭记/BOSS 用各自贴图。
 func _hp_frame_texture() -> Texture2D:
-	return HP_FRAME_TEXTURES.get(_hp_frame_key(), HP_FRAME_TEXTURES["Normal"]) as Texture2D
+	return BattleStyleClass.hp_bar_frame(_hp_frame_key())
 
 
 ## 血量比例对应的颜色：我方绿、敌方红；残血偏橙（保留原来的可读性口径）。
@@ -694,7 +691,7 @@ func _hp_frame_key() -> String:
 		return "Normal"
 	if unit.side == UnitState.Side.ENEMY:
 		var rank: String = str(unit.rank)
-		if HP_FRAME_TEXTURES.has(rank):
+		if not BattleStyleClass.hp_bar_frame_key(rank).is_empty():
 			return rank
 	return "Normal"
 
@@ -768,7 +765,7 @@ func intent_icon_fit(tex_size: Vector2, bar_y: float, bar_h: float = HP_BAR_HEIG
 ## 做法：同一张图在 8 个方向各偏移一点画成暗色（重叠部分会被最后那层白色盖住，
 ## 于是只在边缘留下 1px 左右的阴影环），最后画白色本体。
 func _draw_intent_icon(bar_y: float, bar_h: float) -> void:
-	var tex: Texture2D = EnemyIntentClass.texture_of(intent_icon)
+	var tex: Texture2D = BattleStyleClass.intent_icon(intent_icon)
 	if tex == null:
 		return
 	var rect: Rect2 = intent_icon_fit(tex.get_size(), bar_y, bar_h, hp_bar_width())
@@ -816,8 +813,8 @@ func _draw_armor_icon(center: Vector2, armor: int) -> void:
 
 
 static func _armor_icon_texture() -> Texture2D:
-	if _armor_tex == null and ResourceLoader.exists(ARMOR_ICON_PATH):
-		_armor_tex = load(ARMOR_ICON_PATH) as Texture2D
+	if _armor_tex == null:
+		_armor_tex = BattleStyleClass.armor_icon()
 	return _armor_tex
 
 
@@ -892,7 +889,7 @@ func _draw_body_cross() -> void:
 		var body_rect: Rect2 = _pawn.content_rect()
 		center = body_rect.get_center()
 		size = body_rect.size.y * 0.5
-	var texture: Texture2D = icon_texture(STATUS_ICON_DIR + ICON_DEAD)
+	var texture: Texture2D = icon_texture(status_icon_path(ICON_DEAD))
 	if texture != null:
 		var rect: Rect2 = Rect2(center - Vector2(size, size) * 0.5, Vector2(size, size))
 		draw_texture_rect(texture, rect.grow(1.0), false, Color(0.05, 0.05, 0.07, 0.85))

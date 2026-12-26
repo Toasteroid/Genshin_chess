@@ -1,8 +1,30 @@
 # 战斗内 UI 改造：现状调查与交接
 
-> 日期：2026-12-26
-> 状态：**调查完成，尚未开始换皮/改代码**。按用户最新指令，下一工作项是“战斗内界面 UI 改造”；本文是下一对话的入口文档。
+> 日期：2026-12-26（调查）；2026-12-27（解耦第 1 步 + 视觉规范草案）
+> 状态：**调查完成；素材解耦第 1 步已完成；尚未换皮/生图**。按用户最新指令，下一工作项是“战斗内界面 UI 改造”；本文是下一对话的入口文档。**最新进展与用户口径见 §0.5（优先于下文 2026-12-26 调查截点数字）。**
 > 本文结论基于当前代码、`data/ui/ui_asset_catalog.json` 与 `scenes/tests/battle_3v3.tscn` 实跑截图，不沿用 `doc/玩家操控UI.md` / `doc/战斗部分专题/TASKS_BATTLE.md` 的旧实施状态作为事实。旧文档继续作为历史设计来源保留，其中 UI-23、技能栏数量等状态已经过时。
+
+---
+
+## 0.5 2026-12-27 解耦第 1 步与用户口径（**优先于下文 2026-12-26 调查截点数字**）
+
+> 下文 §1/§4.3 中「清单 110 key / 140 文件」「45 个 combat_ui key 全部 registered_only」「战斗 UI 0 处 catalog 取图」「17 个未发现引用」是 2026-12-26 调查截点；本节的数字与状态为当前权威。
+
+**用户 2026-12-27 答复**：① 先出战斗 UI 视觉规范草案 —— 整体延续晨雪玻璃，但**不斜切（横平竖直）**，边框纤细唯美、可有边缘装饰；② 首批 **HUD 固定层 + 低风险直接素材**；③ **自动审核 + 用户最终验收**；④ 每项 **2 候选、失败最多重试 1 次**；⑤ 旧素材**同名覆盖旧文件**；⑥ 等效性验收 = 现有对拍 + 新增战斗 UI 资产解析金标（保留 1920×1080 画面基线截图）。规范草案见 **`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md`**（v0.1，待用户审批；审批前不批量生图）。
+
+**已落地（解耦第 1 步，2026-12-27）**：
+- 新增 `scripts/ui/battle/battle_style.gd`（唯一取图入口；31 个清单 key：4 档血条 + 护甲/悔棋 + 准星 2 + 对话底板/剧情头像框 + 3 职业头像框 + 11 通用技能图标 + 4 状态图标 + 4 敌人意图图标；经 `UiStyle.ui_texture/ui_asset_path` 读集中清单）；新增 `UiStyle.ui_asset_path`。
+- 9 个战斗 UI 文件（battle_fx / boss_health_bars / hero_portrait / skill_catalog / stat_bar_view / story_view / turn_order_bar / undo_button / unit_view）的 21 处 `res://assets/ui/` 直接路径全部改走 BattleStyle；`StoryView` 对话底板九宫格边距改读清单（36px）。
+- `core/ai/enemy_intent.gd` 删除 `ICON_DIR / texture_path_of / texture_of / _textures`（只保留「决策→图标语义」）；`core/` 不再出现 `res://assets/ui/`。
+- 集中清单：27 个既有战斗 key 去掉 `registered_only` 并更新 usage；新增 4 个敌人意图图标 key（`button.enemy_intent_{move,shoot,wait,other}`）；**114 key / 144 文件**；仍有 18 个 combat_ui key 为 `registered_only`（14 个旧元素/区域图标、hints、main_menu_select、select_pawns_frame、bandage_aid）——不要假设「改 catalog key 就换皮」，真正换皮需按规范覆盖文件 + 登记 provenance。
+- 对拍：新增 `tests/fixtures/battle_ui_asset_golden.json`（35 项语义→路径，从改前 HEAD d8912c53 采集）+ `tests/test_battle_ui_decoupling.gd` **62 项**（静态边界 + 清单接线 + BattleStyle 语义契约 + 改前改后路径/贴图/九宫格对拍）；**先红后绿**（旧代码 43 项中 39 项红）。相关 12 套件全绿；`test_ui_asset_catalog` 30 项（114/144）；四卷指纹重签；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes -Scope shared` **284s PASS**；全量 **247 套件 / 9,863 断言 / 0 失败 / WALL 129.5s**。
+- 1920×1080 画面基线沿用 `doc/战斗内UI现状_3v3_我方回合_1920x1080.png`（解耦不改画面）。
+
+**下一步顺序**：
+1. 用户审批 `doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` v0.1（§4 token 建议值、§9 开放点）→ 冻结 v1.0；
+2. 按规范 §5.1 生成/同名覆盖首批直接素材（建议先 11 个通用技能图标一组）：`game_material` 整图生成、自动审核 + 用户最终验收、每项 2 候选/最多重试 1 次、覆盖前备份旧图 + 登记 provenance（job/index/sha256/previous_sha256）、更新 catalog 测试断言；不改 key/路径（金标保持）；
+3. 再抽 HUD 固定层皮肤层（§5.2）并补战斗内 4:3/5:4/超宽守卫（`test_ui_aspect.gd` 目前不含战斗场景）；
+4. 后续解耦批次（不与换皮混做）：`battle_scene.gd` / `battle_intents.gd` 超大模块拆分、UI 编排层（`battle_skill_caster` 等构造 Action 的边界）——需单独先红后绿。
 
 ---
 

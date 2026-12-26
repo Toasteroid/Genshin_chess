@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。",
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。 2026-12-27：战斗 UI 素材解耦——27 个战斗 key 去掉 registered_only（经 scripts/ui/battle/battle_style.gd 统一取图）；新增 4 个敌人意图图标 key（button.enemy_intent_{move,shoot,wait,other}，文件在 assets/ui/button/enemy_intent/）。",
   "source_roots": [
     "res://assets/ui/kit/",
     "res://assets/ui/geo/",
@@ -13,41 +13,37 @@
       "path": "res://assets/ui/button/HPBar.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.HPBar_Boss": {
       "path": "res://assets/ui/button/HPBar_Boss.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.HPBar_Elite": {
       "path": "res://assets/ui/button/HPBar_Elite.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.HPBar_Inscribe": {
       "path": "res://assets/ui/button/HPBar_Inscribe.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.UI_Icon_AreaElectricEnhance": {
       "path": "res://assets/ui/button/UI_Icon_AreaElectricEnhance.png",
@@ -193,51 +189,46 @@
       "path": "res://assets/ui/button/armor.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.avatar_frame_inscene": {
       "path": "res://assets/ui/button/avatar_frame_inscene.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.avatar_frame_shield": {
       "path": "res://assets/ui/button/avatar_frame_shield.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.avatar_frame_strike": {
       "path": "res://assets/ui/button/avatar_frame_strike.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.avatar_frame_support": {
       "path": "res://assets/ui/button/avatar_frame_support.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.bandage_aid": {
       "path": "res://assets/ui/button/bandage_aid.png",
@@ -253,8 +244,7 @@
       "path": "res://assets/ui/button/chat_frame.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": {
         "left": 36,
@@ -262,37 +252,34 @@
         "right": 36,
         "bottom": 36
       },
-      "usage": "战斗对话底板，九宫格 36；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.emergent_medical": {
       "path": "res://assets/ui/button/emergent_medical.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.endturn": {
       "path": "res://assets/ui/button/endturn.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.enemy_aim": {
       "path": "res://assets/ui/button/enemy_aim.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.hints": {
       "path": "res://assets/ui/button/hints.png",
@@ -403,91 +390,82 @@
       "path": "res://assets/ui/button/main_weapon_fire.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.melee_fire": {
       "path": "res://assets/ui/button/melee_fire.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.move": {
       "path": "res://assets/ui/button/move.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.open_door": {
       "path": "res://assets/ui/button/open_door.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.overwatch": {
       "path": "res://assets/ui/button/overwatch.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.pawnisdead": {
       "path": "res://assets/ui/button/pawnisdead.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.pawnisdown": {
       "path": "res://assets/ui/button/pawnisdown.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.pawnisfleeing": {
       "path": "res://assets/ui/button/pawnisfleeing.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.reload": {
       "path": "res://assets/ui/button/reload.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.select_pawns_frame": {
       "path": "res://assets/ui/button/select_pawns_frame.png",
@@ -503,51 +481,46 @@
       "path": "res://assets/ui/button/squatdown.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.stun": {
       "path": "res://assets/ui/button/stun.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.sub_weapon_fire": {
       "path": "res://assets/ui/button/sub_weapon_fire.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.undo": {
       "path": "res://assets/ui/button/undo.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "button.wait": {
       "path": "res://assets/ui/button/wait.png",
       "category": "combat_ui",
       "tags": [
-        "battle_hud",
-        "registered_only"
+        "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 素材；本轮仅登记，引用迁移后续处理"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     },
     "geo.button.danger": {
       "states": {
@@ -1994,6 +1967,42 @@
         ],
         "sha256": "54bf3f11d3e71c76e44f7012c4a8d27ecfd035f63f7c159adc00c182a0c3f932"
       }
+    },
+    "button.enemy_intent_move": {
+      "path": "res://assets/ui/button/enemy_intent/move.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud"
+      ],
+      "nine_slice": null,
+      "usage": "敌人意图图标（下一手：移动）；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+    },
+    "button.enemy_intent_shoot": {
+      "path": "res://assets/ui/button/enemy_intent/shoot.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud"
+      ],
+      "nine_slice": null,
+      "usage": "敌人意图图标（下一手：开火）；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+    },
+    "button.enemy_intent_wait": {
+      "path": "res://assets/ui/button/enemy_intent/wait.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud"
+      ],
+      "nine_slice": null,
+      "usage": "敌人意图图标（下一手：待机）；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+    },
+    "button.enemy_intent_other": {
+      "path": "res://assets/ui/button/enemy_intent/other.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud"
+      ],
+      "nine_slice": null,
+      "usage": "敌人意图图标（下一手：其它）；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
     }
   }
 }

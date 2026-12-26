@@ -14,8 +14,8 @@ extends Control
 ## 框的装饰在裁剪区域之外，因此不会被照片盖住。
 
 const LOGICAL_SIZE: float = 256.0
-const FRAME_DIR: String = "res://assets/ui/button/"
-const PORTRAIT_DIR: String = "res://assets/ui/avatar/avatar_pic/"
+## 头像框（button.avatar_frame_<role>）与大头照路径经 BattleStyle 统一取（见 battle_style.gd）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 ## 每种定位的内窗形状与内缩比例（相对 256 逻辑边长）。
 ## 数值按美术帧的实际留白调，改这里即可，不用动结构。
@@ -43,8 +43,8 @@ func _ready() -> void:
 
 ## 按「定位 + 头像名」配置。素材缺失时安静降级，不崩。
 func configure(role: String, avatar_name: String) -> void:
-	frame_path = "%savatar_frame_%s.png" % [FRAME_DIR, role] if not role.is_empty() else ""
-	portrait_path = "%s%s.png" % [PORTRAIT_DIR, avatar_name] if not avatar_name.is_empty() else ""
+	frame_path = BattleStyleClass.avatar_frame_path(role)
+	portrait_path = BattleStyleClass.avatar_pic_path(avatar_name)
 	var window: Dictionary = WINDOW_BY_ROLE.get(role, WINDOW_BY_ROLE[""])
 	window_shape = str(window["shape"])
 	window_inset = float(window["inset"])
