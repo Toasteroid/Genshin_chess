@@ -199,7 +199,7 @@
 - 新素材 panel.story_objective（imy43jr00f76079 #1，512×192，宽幅晨雪玻璃 + 右上切角 + 四角霜花）、panel.story_title_card（imy43iygj7ff7a4 #0，1024×256，月夜绯红玻璃 + 绯金细线）；清单 130 key / 160 文件；BattleStyle catalog_keys 42。
 - StoryView：任务面板 → StyleBoxTexture 装饰底板（整图拉伸）+ 深蓝墨字；完成按钮 → ChamferStyleBox cut 8 淡玻璃三态；开场标题卡 → StyleBoxTexture 月夜绯红装饰底板（960×240，保留红色语义，title_card_border_color 走 token）。
 - 实拍：doc/战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png、…_开场标题卡_vol1妖精村_1920x1080.png。
-- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.7s。
+- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.8s。
 
 ## 2026-12-27 第 14 批（Galgame 台词框换新 + 字色/SKIP 配套）
 
@@ -207,11 +207,11 @@
 - BattleStyle：CHAT_FRAME_KEY → dialogue.chat_frame；STORY_SPEAKER_COLOR 深古铜金、新增 STORY_TEXT_COLOR 深蓝墨并写入 font_color；STORY_SKIP_* + apply_story_skip_button 切角淡玻璃三态。
 - StoryView：_build_skip 接入 apply_story_skip_button；底板布局与推进行为不变。
 - 实拍：doc/战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png。
-- 守卫：asset golden（路径/九宫格 68）、skin golden（speaker/text/skip）；decoupling 135、catalog 37（161/131）、story_view 23、story_skip_dialogue 8；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.7s。
+- 守卫：asset golden（路径/九宫格 68）、skin golden（speaker/text/skip）；decoupling 135、catalog 37（161/131）、story_view 23、story_skip_dialogue 8；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.8s。
 
 ---
 
-第 11–16 批自主验收材料汇总见 doc/UI换皮自主验收清单_第十一至十六批.md（10 个新素材、11 张实拍、验收步骤与回退方式）。
+第 11–17 批自主验收材料汇总见 doc/UI换皮自主验收清单_第十一至十七批.md（11 个新素材、12 张实拍、验收步骤与回退方式）。
 
 ## 2026-12-27 第 16 批（结算页 / 存档槽位选择 / 暂停菜单换皮 + 布局修正）
 
@@ -220,4 +220,11 @@
 - SaveSlotPicker：槽位/取消/存档名输入框切角淡玻璃；修标题与存档名行重叠（标题 560,36·800×48；名行 y98；网格 y160；信息 y540）。
 - BattlePauseMenu：菜单项裸白字 → 晨雪玻璃切角五态（apply_pause_menu_item，字号 24 深蓝墨字）。
 - 实拍：doc/战斗内UI替换_第十六批_{结算页,存档槽位选择,暂停菜单}_vol1妖精村_1920x1080.png。
-- 守卫：skin golden 更新；decoupling 135、catalog 37（162/132）、battle_result 29、pause_menu_save 22、save_ui_restore 24、level_clear_rule 45；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.7s。
+- 守卫：skin golden 更新；decoupling 135、catalog 37（162/132）、battle_result 29、pause_menu_save 22、save_ui_restore 24、level_clear_rule 45；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.8s。
+
+## 2026-12-27 第 17 批（三量表晨雪底板）
+
+- 新素材 panel.vitals_plate（job imy444wjg5cf006 #1，1024×320，晨雪玻璃横宽幅 + 右上切角 + 四角霜饰）；清单 133 key / 163 文件；BattleStyle catalog_keys 44。
+- VitalsBars：_ready 预热持有底板贴图；_draw 在三条（HP/WILL/弹匣）与数值背后绘制底板（bar_width+18 × size.y+16，缺图省略）；调色板/shader 条本体/数值颜色与行为零改动。
+- 实拍：doc/战斗内UI替换_第十七批_三量表晨雪底板_3v3_1920x1080.png。
+- 守卫：skin golden vitals_bars 加 plate_texture；decoupling 135（底板对拍 + 源码守卫；44 key）、catalog 37（163/133）、vitals 13、hp_bar 43、shield_boss 22、ui_aspect 104；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.8s。

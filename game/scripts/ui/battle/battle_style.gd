@@ -87,7 +87,7 @@ static func catalog_keys() -> Array[String]:
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
 			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
 			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY, TURN_BANNER_WING_KEY,
-			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY, RESULT_PANEL_KEY]:
+			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY, RESULT_PANEL_KEY, VITALS_PLATE_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -987,3 +987,9 @@ const VITALS_AMMO_PAL_A: Color = Color(0.49, 0.59, 0.71)
 const VITALS_AMMO_PAL_B: Color = Color(0.40, 0.50, 0.62)
 const VITALS_TEXT_COLOR: Color = Color(0.90, 0.92, 0.96, 0.98)
 const VITALS_TEXT_OUTLINE: Color = Color(0.05, 0.06, 0.08, 0.85)
+## 2026-12-27 第 17 批：三条量表背后晨雪玻璃窄底板（缺图自动省略）。
+const VITALS_PLATE_KEY: String = "panel.vitals_plate"
+
+
+static func vitals_plate_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(VITALS_PLATE_KEY)

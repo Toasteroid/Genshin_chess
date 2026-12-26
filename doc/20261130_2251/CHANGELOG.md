@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 17 批·三量表晨雪底板）
+
+- 新素材：panel.vitals_plate（job imy444wjg5cf006 #1，1024×320，晨雪玻璃横宽幅 + 右上切角 + 四角霜饰）；清单 133 key/163 文件；BattleStyle catalog_keys 44。
+- BattleStyle：新增 VITALS_PLATE_KEY / vitals_plate_texture()；VitalsBars._ready 预热持有贴图、_draw 先在三条与数值背后画底板（bar_width+18 × size.y+16；缺图省略）；调色板/shader/数值颜色与行为零改动。
+- 金标/测试：skin golden vitals_bars 加 plate_texture；decoupling 135（底板贴图对拍 + 源码守卫；44 key）；catalog 37（163/133）；vitals 13、hp_bar 43、shield_boss 22、ui_aspect 104 全绿；重签指纹；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.8s。
+- 实拍：doc/战斗内UI替换_第十七批_三量表晨雪底板_3v3_1920x1080.png。详见 DECISIONS 一七三。
+
+
 ## 2026-12-27（第 16 批·结算页 / 存档槽位选择 / 暂停菜单换皮 + 布局修正）
 
 - 新素材：panel.battle_result（job imy43wwnfa0734e #0，1024×576，晨雪玻璃 16:9 装饰底板 + 淡金霜线）；清单 132 key/162 文件；BattleStyle catalog_keys 43。

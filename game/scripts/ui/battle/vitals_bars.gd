@@ -35,6 +35,8 @@ var _will_text: String = ""
 var _ammo: int = 0
 var _ammo_cap: int = 0
 var _ammo_infinite: bool = false
+## 2026-12-27 第 17 批：晨雪玻璃窄底板贴图（_ready 预热并持有引用；缺图时省略背景）
+var _plate_texture: Texture2D = null
 
 ## 三条量表（HP / WILL / 弹匣）：都用 StatBarView（HPBar 贴图框 + 同一个 shader）
 var _hp_view = null
@@ -43,6 +45,7 @@ var _ammo_view = null
 
 
 func _ready() -> void:
+	_plate_texture = BattleStyleClass.vitals_plate_texture()
 	_hp_view = _make_bar("HpBar", BattleStyleClass.VITALS_HP_PAL_A, BattleStyleClass.VITALS_HP_PAL_B, BAR_HEIGHT)
 	_will_view = _make_bar("WillBar", BattleStyleClass.VITALS_WILL_PAL_A, BattleStyleClass.VITALS_WILL_PAL_B, BAR_HEIGHT)
 	_ammo_view = _make_bar("AmmoBar", BattleStyleClass.VITALS_AMMO_PAL_A, BattleStyleClass.VITALS_AMMO_PAL_B,
@@ -154,6 +157,9 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	if font == null:
 		return
+	# 2026-12-27 第 17 批：三条量表背后绘制晨雪玻璃窄底板（父节点先画，子节点 StatBarView 叠在其上）
+	if _plate_texture != null:
+		draw_texture_rect(_plate_texture, Rect2(-8.0, -7.0, bar_width + 18.0, size.y + 16.0), false)
 	_draw_hp_value(font, PADDING + BAR_HEIGHT, PADDING + BAR_HEIGHT * 0.5, bar_width)
 	_draw_value(font, PADDING + (BAR_HEIGHT + GAP) + BAR_HEIGHT,
 		PADDING + BAR_HEIGHT + GAP + BAR_HEIGHT * 0.5, _will_text, bar_width)

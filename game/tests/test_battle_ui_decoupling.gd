@@ -117,7 +117,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 43 个清单 key（实际 %d）" % keys.size(), keys.size() == 43)
+	_check("BattleStyle 登记 44 个清单 key（实际 %d）" % keys.size(), keys.size() == 44)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -593,7 +593,9 @@ func _test_draw_widget_skin_parity() -> void:
 		and _color_close(BattleStyleClass.VITALS_AMMO_PAL_A, vg.get("ammo_pal_a", []))
 		and _color_close(BattleStyleClass.VITALS_AMMO_PAL_B, vg.get("ammo_pal_b", []))
 		and _color_close(BattleStyleClass.VITALS_TEXT_COLOR, vg.get("text", []))
-		and _color_close(BattleStyleClass.VITALS_TEXT_OUTLINE, vg.get("text_outline", [])))
+		and _color_close(BattleStyleClass.VITALS_TEXT_OUTLINE, vg.get("text_outline", []))
+		and BattleStyleClass.vitals_plate_texture() != null
+		and BattleStyleClass.vitals_plate_texture().resource_path == str(vg.get("plate_texture", "")))
 
 
 ## 自绘型 HUD 固定层组件（行动轴 / 回合横幅 / 波次条 / 技能槽 / 顶栏量表）的皮肤层解耦守卫。
@@ -644,7 +646,8 @@ func _test_draw_widget_skin_extraction() -> void:
 		and vitals_src.contains("BattleStyleClass.VITALS_AMMO_PAL_A")
 		and vitals_src.contains("BattleStyleClass.VITALS_AMMO_PAL_B")
 		and vitals_src.contains("BattleStyleClass.VITALS_TEXT_COLOR")
-		and vitals_src.contains("BattleStyleClass.VITALS_TEXT_OUTLINE"))
+		and vitals_src.contains("BattleStyleClass.VITALS_TEXT_OUTLINE")
+		and vitals_src.contains("BattleStyleClass.vitals_plate_texture()"))
 
 
 ## 角色技能面板 / 信息面板的样式金标对拍（2026-12-27 第 3 步）。

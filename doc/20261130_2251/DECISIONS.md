@@ -4609,3 +4609,19 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 battle_style.gd / battle_result_layer.gd / save_slot_picker.gd / pause_menu.gd / battle_result_panel.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / overlay_ui_shot.gd / 文档与实拍；读 BattleScene.result_layer（show_result/texts/continue_button/retry_button）、BattleScene.open_pause_menu/open_save_picker、MenuBarItem 内部 Label 属性；用户路径：结算页（重玩/继续点击、显示文案）、暂停菜单（ESC/8 项点击/保存入口/禁用项）、存档槽位选择（10 槽点击/取消/存档名输入/ESC）——行为、信号、槽位与文案不变，仅皮肤与布局修正。
 - 依赖方向：battle_result_layer / save_slot_picker / pause_menu → BattleStyle（result_* / save_picker_* / pause_item_* / chamfer_style）；BattleStyle → UiStyle + chamfer_style_box；无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：超宽屏/4 档宽高比下存档槽位与暂停菜单（绝对像素定位）未实拍；存档槽位页仍是暗遮罩 + 新按钮（未生成整页背景）；失败/未通关结算页（仅重玩按钮）与存在存档数据的槽位文本未截图；新素材 `panel.battle_result` 待用户回后验收。
+
+---
+
+## 一七三、2026-12-27 第 17 批（三量表晨雪底板）：VitalsBars 背后加晨雪玻璃窄底板 + 新素材 panel.vitals_plate
+
+**背景**：第 11–16 批后大部分界面已晨雪玻璃化，但左上角三条量表（HP / WILL / 弹匣）仍直接浮在地图背景上，金属 shader 条缺乏底衬；本批在三条背后加一块晨雪玻璃窄底板（用户授权自主验收）。
+
+- 新素材：panel.vitals_plate ← game/assets/ui/button/vitals_plate.png（job imy444wjg5cf006 候选 1，2048×640 → 1024×320；晨雪玻璃横宽幅 + 右上切角 + 四角极细霜花星饰，中心干净；selection auto_under_user_free_hand）。清单 **132→133 key / 162→163 文件**；BattleStyle.catalog_keys 43→**44**。
+- BattleStyle：新增 VITALS_PLATE_KEY / vitals_plate_texture()；VITALS_* 调色板、文字/描边 token 与 StatBarView shader 条本体零改动（文字仍外置在条右侧地图背景上）。
+- VitalsBars：_ready 预热并持有 _plate_texture（贴图引用持有，防 _draw 首次 load 占位块）；_draw 在条与数值之前先画底板 draw_texture_rect(_plate_texture, Rect2(-8,-7, bar_width+18, size.y+16))（父节点先画 → 三个 StatBarView 子节点叠在底板上；缺图自动省略背景）；布局/比例/段数/文字颜色与文案零改动。
+- 金标/测试：battle_ui_skin_golden.json vitals_bars 新增 plate_texture；test_battle_ui_decoupling 135（vitals 对拍加底板贴图路径、源码守卫加 vitals_plate_texture；style contract 44 key）；test_ui_asset_catalog 37（163/133）；test_ui_vitals_bars 13、test_ui_hp_bar 43、test_ui_shield_boss_bar 22、test_ui_aspect 104 全绿。
+- 实拍：doc/战斗内UI替换_第十七批_三量表晨雪底板_3v3_1920x1080.png（3v3 实景左上：晨雪窄底板 + 三条量表 + 外置数值 + 大头像）。
+- 门禁：重签 volume_fingerprints.json；check_volumes -Scope shared PASS（审计/指纹/digest OK）；全量 **248 套件 / 10,019 断言 / 0 失败 / WALL 45.8s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 battle_style.gd / vitals_bars.gd / vitals_plate.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / 文档与实拍；读 BattleStyle.vitals_plate_texture；用户路径：左上角 HP/WILL/弹匣三条与数值（只读显示，刷新与配置逻辑不变）。
+- 依赖方向：vitals_bars → BattleStyle（VITALS_* token + vitals_plate_texture）→ UiStyle；StatBarView 子节点不变；无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：4 档宽高比下底板随 size 自适应的比例（bar_width+18 × size.y+16）未逐一实拍；HP 亮红数字在浅底右侧地图背景上的观感已截 3v3（未改动其颜色）；BOSS 血条 / 头顶血条仍走既有 alpha 掩膜 + hp_bar.gdshader，本轮未换；新素材 panel.vitals_plate 待用户回后验收。

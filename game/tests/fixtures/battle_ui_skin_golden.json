@@ -506,7 +506,8 @@
       0.06,
       0.08,
       0.85
-    ]
+    ],
+    "plate_texture": "res://assets/ui/button/vitals_plate.png"
   },
   "story_view": {
     "speaker": {
