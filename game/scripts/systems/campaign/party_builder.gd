@@ -72,9 +72,9 @@ func cell_of(config: String) -> Vector2i:
 func default_weapon_of(config: String) -> String:
 	for unit: Dictionary in level.units:
 		if str(unit.get("config", "")) == config:
-			return str(unit.get("main_weapon", ""))
+			return _clean_equipment_value(unit.get("main_weapon", ""))
 	var summary: Dictionary = unit_summary(config)
-	return str(summary.get("weapon_hint", ""))
+	return _clean_equipment_value(summary.get("weapon_hint", ""))
 
 
 ## 单位默认四件套（主武器/副武器/护甲/小道具）。关卡可覆盖主武器。
@@ -90,15 +90,23 @@ func default_loadout_of(config: String) -> Dictionary:
 			equipment = (parsed as Dictionary).get("equipment", {}) as Dictionary
 	var main: String = default_weapon_of(config)
 	if main.is_empty():
-		main = str(equipment.get("main", ""))
+		main = _clean_equipment_value(equipment.get("main", ""))
 	if main.is_empty():
-		main = str(unit_summary(config).get("weapon_hint", ""))
+		main = _clean_equipment_value(unit_summary(config).get("weapon_hint", ""))
 	return {
 		"main": main,
-		"side": str(equipment.get("side", "")),
-		"armor": str(equipment.get("armor", "")),
-		"gear": str(equipment.get("gear", "")),
+		"side": _clean_equipment_value(equipment.get("side", "")),
+		"armor": _clean_equipment_value(equipment.get("armor", "")),
+		"gear": _clean_equipment_value(equipment.get("gear", "")),
 	}
+
+
+## JSON 的 equipment 允许 null（例：阿廖莎 armor/gear 为 null）；统一成空串，避免 str(null) 写出 "<null>"。
+static func _clean_equipment_value(value: Variant) -> String:
+	if value == null:
+		return ""
+	var text: String = str(value)
+	return "" if text == "<null>" else text
 
 
 func unit_summary(config: String, extra: Dictionary = {}) -> Dictionary:

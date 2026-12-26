@@ -350,12 +350,13 @@ func _test_party_select_ui() -> void:
 	_check("vol1 无高难度警告", not page1.has_difficulty_warning() and page1.difficulty_warning_text().is_empty())
 	_check("vol1 无敌情简报按钮/弹层", not page1.has_briefing_button() and page1._briefing_overlay == null and not page1.is_briefing_open())
 	var text1: String = _labels_text(page1)
-	_check("vol1 标题来自关卡数据（妖精村 出击准备）",
-		text1.contains("妖精村 出击准备"))
-	_check("vol1 锁定徽标按人数生成（2 人均已锁定，旧硬编码「两人均已锁定」消失）",
-		text1.contains("2 人均已锁定") and not text1.contains("两人均已锁定"))
-	_check("vol1 状态按队伍人数生成（队伍 2 人，旧硬编码消失）",
-		text1.contains("队伍 2 人") and not text1.contains("贝特佳勒湖战役 出击准备"))
+	_check("vol1 新标题栏：出击准备 + 关卡名/地形来自数据",
+		text1.contains("出击准备") and text1.contains("妖精村") and text1.contains("地形 115 × 90"))
+	_check("vol1 旧提示胶囊已退役（无「人均已锁定」「点小人右上角旋转」）",
+		not text1.contains("人已锁定") and not text1.contains("点小人右上角旋转"))
+	_check("vol1 底栏状态为统一样式且不含旧队伍人数",
+		text1.contains("装备已就绪  可以出击") and not text1.contains("队伍 2 人")
+		and not text1.contains("贝特佳勒湖战役 出击准备"))
 	page1.queue_free()
 	await _frames(2)
 
@@ -371,27 +372,32 @@ func _test_party_select_ui() -> void:
 		and page.difficulty_warning_text() == "在高难度关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备。")
 	if page._warning_label != null:
 		var warn_color: Color = page._warning_label.get_theme_color("font_color")
-		_check("高难度警告是警示红色（r=%.2f g=%.2f b=%.2f）" % [warn_color.r, warn_color.g, warn_color.b],
-			warn_color.r > 0.8 and warn_color.r > warn_color.g and warn_color.r > warn_color.b)
+		_check("高难度警告是警示深红（#6e1b24，浅底可读）", warn_color.is_equal_approx(Color("6e1b24"))
+			and warn_color.r > warn_color.g and warn_color.r > warn_color.b)
 	var text3: String = _labels_text(page)
-	_check("vol3 标题/锁定/状态按数据生成（第一次军事演习·上 出击准备 / 5 人均已锁定 / 队伍 5 人）",
-		text3.contains("第一次军事演习·上 出击准备") and text3.contains("5 人均已锁定")
-		and text3.contains("队伍 5 人"))
-	_check("vol3 5 人补 3 个空槽", _count_empty_slots(page) == 3)
+	_check("vol3 新标题栏：出击准备 + 关卡名/地形来自数据；旧提示胶囊已退役",
+		text3.contains("出击准备") and text3.contains("第一次军事演习·上")
+		and text3.contains("地形 115 × 90") and not text3.contains("人已锁定")
+		and not text3.contains("队伍 5 人"))
+	_check("vol3 3 列补空槽：5 人 → 1 个空槽", _count_empty_slots(page) == 1)
 	_check("vol3 有敌情简报按钮（可见、文字=敌情简报）",
 		page.has_briefing_button() and page._briefing_button.text == "敌情简报" and page._briefing_button.visible)
-	# 排布在现有按钮左侧（且在底栏内）
+	# 排布：底栏右侧按钮组最左（敌情简报 < 切换立绘 < 出击）；选中可看立绘的薇斯纳以显示切换立绘
+	var launch: Button = null
+	for node: Node in page.find_children("*", "Button", true, false):
+		if (node as Button).text == "出击":
+			launch = node as Button
+			break
+	page._select_unit("vesna")
+	await _frames(2)
 	var order_ok: bool = false
-	if page._briefing_button != null and page._briefing_button.get_parent() != null:
-		var row: Node = page._briefing_button.get_parent()
-		var brief_idx: int = page._briefing_button.get_index()
-		var art_idx: int = page._art_button.get_index() if page._art_button != null and page._art_button.get_parent() == row else -1
-		var back_idx: int = -1
-		for child: Node in row.get_children():
-			if child is Button and (child as Button).text == "返回":
-				back_idx = child.get_index()
-		order_ok = art_idx > brief_idx and back_idx > brief_idx
-	_check("敌情简报按钮排在现有按钮左侧", order_ok)
+	if page._briefing_button != null and page._art_button != null and launch != null:
+		var brief_rect: Rect2 = page._briefing_button.get_global_rect()
+		var art_rect: Rect2 = page._art_button.get_global_rect()
+		var launch_rect: Rect2 = launch.get_global_rect()
+		order_ok = page._art_button.visible and brief_rect.end.x <= art_rect.position.x + 1.0 \
+			and art_rect.end.x <= launch_rect.position.x + 1.0
+	_check("敌情简报按钮排在底栏右侧按钮组最左（敌情简报 < 切换立绘 < 出击）", order_ok)
 	_check("敌情简报初始关闭", not page.is_briefing_open())
 	# 点击按钮（真实 pressed 信号）→ 弹层打开 + 文本=自动统计
 	page._briefing_button.pressed.emit()
@@ -414,11 +420,6 @@ func _test_party_select_ui() -> void:
 		await _frames(1)
 		_check("点击关闭 → 弹层收起", not page.is_briefing_open())
 	# 底栏没有溢出：出击按钮完整落在页内
-	var launch: Button = null
-	for node: Node in page.find_children("*", "Button", true, false):
-		if (node as Button).text == "出击":
-			launch = node as Button
-			break
 	if launch != null:
 		await _frames(2)
 		var page_rect: Rect2 = page.get_global_rect()
@@ -431,7 +432,7 @@ func _test_party_select_ui() -> void:
 
 func _count_empty_slots(page: Node) -> int:
 	var count: int = 0
-	for node: Node in page.find_children("*", "PanelContainer", true, false):
+	for node: Node in page.find_children("*", "Control", true, false):
 		if node.has_meta("empty_slot"):
 			count += 1
 	return count

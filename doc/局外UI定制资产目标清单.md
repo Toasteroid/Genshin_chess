@@ -414,6 +414,16 @@
 - **诗篇**：HF-Poet 英文 + 霞鹜文楷中文艺术字，纯白字、纯黑底，14 对 4+4+4+2；用户原文中文第 5 行在逗号处拆为两行并与英文 5–6 行对齐，所有词句与 ■■■■■ 保留；42s 自动上滚、右下 `SKIP >>`、任意输入跳过。
 - **守卫与记录**：`test_splash_flow` 21、`test_opening_poem` 20、`test_ui_aspect` 74（含两新场景）、`test_ui_asset_catalog` 30、`test_architecture` 新禁令；全量 **246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s**，`check_volumes.ps1 -Scope shared` **PASS（266s）**；指纹重签、digest 42/42、flow 71/71；详见 `doc/开幕欢迎页_Splash技术规范与素材清单.md`。
 
+### 5.19 选人/出击准备页：晨雪玻璃 + 右上切角 + 自由选人接口（2026-12-27）
+
+- **用户审核**：先按老规矩提交现状调查与预览脚本 `game/tools/showcase/party_select_preview.gd` + 多状态实拍（待审核）；用户逐项确认版式/复用选关页雪湖背景/立绘覆盖名单区 622 宽/浅玻璃切角选择器 + 分段页签/新文案与 3 列补空槽；并追加口径「把所有圆角矩形改为方角长方形，斜切右上角」与「必须留下可以自由选人的接口（底部提示『自由选人模式』、允许多选、选中卡右上角对勾；可先不实现）」。
+- **页面**：`party_select_page.gd` 重写为整页 `kit.background.level_select` + `geo.sheet` 1728×920 + 左标题栏 + `ScreenFrostFrame`；3 列 196×236 右上切角卡 + 虚线上切角空槽；右侧 `kit.codex_dossier` 685.71×750 卷宗（560×620 内滚区 + kit 滚动条）；配装切角浅玻璃选择器 + 浅玻璃 PopupMenu；4 页签改浅玻璃分段 + 信息片；立绘覆盖名单区 622 宽、大图 574×518；高难度 `kit.warning_strip` + `kit.modal_panel_danger` 900×482；名称优先 `codex.display_name`（沃雅妮莎/薇斯纳）；自绘圆角全部替换为 `ChamferStyleBox` 右上切角。拆出 `party_select_style/widgets/detail/empty_slot/title_rail/footer/art_overlay/briefing_overlay.gd`，页面 775 行。
+- **自由选人接口**：`set_free_selection_available(available, candidates=[], max_select=0, initial_selected=[])` + `is_free_selection_available/is_free_selection_mode/free_selection_candidates/free_selection_max/free_selection_selected/free_selection_hint_text`；默认关闭，候选空回退 `PartyBuilder.selectable`；底部切角提示「自由选人模式」+ 候选人可多选 + 选中卡右上角 `kit.icon.check` 对勾；上限/非法候选 Reject.warn + 底栏文案；自由选人结果与固定名单不一致时 `_build_party_members` 明确拒绝并留痕（真正自由选人队伍构建未接）。
+- **素材**：**零新增**；全部复用 `kit.background.level_select`、`geo.sheet`、`kit.codex_dossier`、`kit.warning_strip`、`kit.modal_panel_danger`、`kit.skill_icon_frame`、`kit.pill`、`kit.divider`、`kit.icon.*`、`geo.button.*`、`kit.scroll_*`、`ScreenFrostFrame` 与既有小人/立绘/技能图。catalog 173 key / 203 文件不变，源码/样式金标/指纹无需重签；未改 `ui_style.gd` / `chamfer_style_box.gd`。
+- **数据修复**：`PartyBuilder.default_loadout_of/default_weapon_of` 清理 JSON `null` → 空串（不再产生 `"<null>"` 装备 id）；`test_party_builder` 21→23。
+- **守卫**：`test_party_select_page` 51→81（含真实像素点击卡片/页签、立绘覆盖 622 + 间隙 16、切角选择器/PopupMenu 主题、4 分段页签、自由选人接口全部开关/对勾/上限拒绝/出击拒绝/非法候选/null 空串）；`test_vol3_difficulty_ui` 69、`test_vol3_click_flow` 23（真实点击简报开关）、`test_ui_aspect` 104、`test_dev_items` 15；全量 **251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（指纹一致、未重签）。
+- **实拍**：`_vendor/glass_evidence/选人调查/选人实装_*`（妖精村/高难度/敌情简报/立绘/自由选人模式/配装下拉/4:3/超宽/总览）；方案预览 `选人重构预览_*` 与现状对照保留。详见 `doc/选人页面UI改造_调查与方案预览.md` §6、DECISIONS 一九四。
+
 ## 6. 可选增强包（23 张；不计入 54）
 
 | 编号 | 资产 | 张数 | 用途 |
@@ -428,9 +438,9 @@
 
 可选合计 23 张；若全部做，**待定制 54 + 23 = 77 张**。加上已完成的 7 张，整套非战斗 UI 图片合计 **84 张**。
 
-## 7. 后续接线影响（选关、存档、设置、图鉴已落地；选人待做）
+## 7. 后续接线影响（选关、存档、设置、图鉴、选人已落地）
 
-> 选关页已于 2026-12-24 按本节原则完成接入（§5.10），存档页见 §5.15，设置页见 §5.16，图鉴页见 §5.17；下面保留对选人页仍适用的接线影响。
+> 选关页已于 2026-12-24 按本节原则完成接入（§5.10），存档页见 §5.15，设置页见 §5.16，图鉴页见 §5.17，选人/出击准备页见 §5.19（2026-12-27，全部五页已落地）；下面保留历史接线说明。
 
 - 资产落地后的接线预计涉及：新共享 `UiKit` 样式入口（扩展现有 `UiStyle`，不要另起平行样式系统）→ 把 `UiStyle.panel_style/pill` 和选关/选人/图鉴/存档/设置中的 `StyleBoxFlat` 替换成 `StyleBoxTexture`；给存档/设置的默认 `Button`/`LineEdit`/`OptionButton`/`ScrollContainer`/`TabContainer` 建统一 `Theme`；把 5 个页面背景改为加载 U01–U05 的 `TextureRect`；保留所有现有 Label/语义/信号。
 - 字体颜色需按 B 晨雪玻璃改为深蓝字（涉及 `UiStyle` 的 `TEXT_MAIN/TEXT_DIM/...` 与各页显式颜色）；高难度/删除保留深红强调。**这是后续的视觉接线，不改战斗逻辑。**

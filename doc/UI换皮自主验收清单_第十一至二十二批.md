@@ -154,3 +154,14 @@
 - 文字恢复标题 18/副文 12、PAD_X=46、基线 41/59（视觉距花边四周约 23–38px，右侧留白充足）；BattleHud 波次条右 -24/底 186、left=-402/top=96，与任务面板保留 10px 间距；4:3 不冲突。
 - 守卫：test_battle_glass 24（378×90 + 文字安全区左≥38/右≤330/上沿≥24/下沿≤66/基线范围）、test_ui_asset_catalog 40（wave_bar 378×90 provenance/mask）、test_ui_hud_layout 26；全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s**；volume_fingerprints 重签。
 - 实拍：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_波次条文字_4x3_1024x768.png`、`波次条放大候选_3线.png`。
+
+### 8.7 选人/出击准备页重制（2026-12-27 目标轮 7；五页全部落地）
+
+- 用户审核：方案预览（`game/tools/showcase/party_select_preview.gd` + `_vendor/glass_evidence/选人调查/选人重构预览_*`）5 项全部通过；追加口径：所有圆角矩形改方角 + 右上切角；必须预留自由选人接口（底部提示「自由选人模式」/允许多选/选中卡右上角对勾；可先不实现）。
+- 实装：`party_select_page.gd`（775 行）重写为雪湖背景 + `geo.sheet` + 左标题栏 + `ScreenFrostFrame`；3 列 196×236 右上切角卡 + 空槽；`kit.codex_dossier` 卷宗 + 560×620 内滚区 + kit 滚动条；切角浅玻璃选择器 + 浅玻璃 PopupMenu；4 分段页签 + 信息片；立绘覆盖 622 宽（间隙 16）+ 574×518 托板；`kit.warning_strip` + `kit.modal_panel_danger` 900×482；拆出 `party_select_style/widgets/detail/empty_slot/title_rail/footer/art_overlay/briefing_overlay.gd` 表现层组件；退役旧深色 `fill_detail`/`_make_weapon_row`/`_build_avatar_fallback` 等死代码。
+- 自由选人接口：`set_free_selection_available` / `is_free_selection_available` / `is_free_selection_mode` / `free_selection_candidates` / `free_selection_max` / `free_selection_selected` / `free_selection_hint_text`；默认关闭；候选空回退 `PartyBuilder.selectable`；上限/非法候选 Reject + HUD 双通道；选中对勾 `FreeSelectCheck`（`kit.icon.check`）；勾选与固定名单不一致时 `_build_party_members` 拒绝并留痕；状态为页面本地表现状态（STATE_OWNERS 已登记）。
+- 数据：`PartyBuilder.default_loadout_of/default_weapon_of` 清理 JSON null → 空串（不再写出 `<null>`）。
+- 测试：`test_party_select_page` 51→81（真实像素点击卡片/页签/自由选人多选、立绘 622 + 间隙 16、切角选择器/PopupMenu 主题、分段页签、null 空串、接口全部守卫）；`test_party_builder` 21→23；`test_vol3_difficulty_ui` 69；`test_vol3_click_flow` 23（真实点击简报开关）；`test_ui_aspect` 104；`test_dev_items` 15。
+- 全量 `run_all_tests.ps1` **251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、WALL 53.3s）；零新增/改动素材，catalog 173 key/203 文件不变，指纹未重签。
+- 实拍 `_vendor/glass_evidence/选人调查/选人实装_*`（妖精村/高难度/敌情简报/立绘/自由选人模式/配装下拉/4:3/超宽/总览）；方案预览与现状对照保留。文档：`doc/选人页面UI改造_调查与方案预览.md` §6、`doc/局外UI定制资产目标清单.md` §5.19、CHANGELOG/DECISIONS 一九四/STATE_OWNERS 同步。
+- 未做：自由选人真实业务（候选池数据/关卡配置/队伍构建/存档请求）与专属新背景（复用雪湖）；立绘仍仅 3 名角色有原图。

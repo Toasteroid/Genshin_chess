@@ -1,5 +1,15 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（目标轮 7：选人/出击准备页重制实装 + 自由选人接口预留）
+
+- 用户审核通过方案预览 5 项：整体版式完全符合预期 / 复用选关页雪湖背景 / 立绘覆盖名单区 622 宽 + 浅玻璃托板 / 浅玻璃切角配装选择器 + 分段页签替换默认 OptionButton/TabContainer / 新文案与 3 列补空槽；并追加要求：必须留下可自由选人的接口——可以选人时底部提示「自由选人模式」，允许多选，多选时被选中的小人右上角带对勾图标（这一部分可先不实现）。
+- 页面：`party_select_page.gd` 重写（775 行；拆出 `party_select_style/detail/widgets/empty_slot/title_rail/footer/art_overlay/briefing_overlay` 表现层组件）。整页雪湖背景 `kit.background.level_select` + `geo.sheet` 1728×920 + 左标题栏 + `ScreenFrostFrame`；名单 3 列 196×236 右上切角卡（空槽 3 列补齐）+ 右侧 `kit.codex_dossier` 685.71×750（内滚区 560×620 + 图鉴同款滚动条）；配装切角浅玻璃选择器 + 浅玻璃 PopupMenu；4 页签改浅玻璃分段页签 + 信息片；立绘覆盖名单区 622 宽（与卷宗间隙 16）、大图 574×518 托板、右侧卷宗不动；高难度警告改 `kit.warning_strip`、简报改 `kit.modal_panel_danger` 900×482；名字优先 `codex.display_name`（沃雅妮莎/薇斯纳）；页面自绘圆角矩形全部改 `ChamferStyleBox` 方角 + 右上切角（用户口径）。
+- 自由选人接口（默认关闭，接口已留）：`set_free_selection_available(available, candidates=[], max_select=0, initial_selected=[])` + `is_free_selection_available()/is_free_selection_mode()/free_selection_candidates()/free_selection_max()/free_selection_selected()/free_selection_hint_text()`；`candidates` 为空回退 `PartyBuilder.selectable`；开启后底部切角提示「自由选人模式」（`FreeModeHintLabel`）、候选人可多选切换、选中卡右上角显示 `kit.icon.check` 对勾（`FreeSelectCheck`，meta `free_selected`）；上限拒绝/非法候选走 `Reject.warn` + 底栏文案双通道；自由选人结果与 `PartyBuilder.selected` 不一致时 `_build_party_members` 明确拒绝并留痕（真正自由选人队伍构建尚未接入）。状态所有者仍为页面本地展示状态，不写 `PartyBuilder.selected`/存档/请求。
+- 数据修复（预览轮调查项）：`PartyBuilder.default_loadout_of/default_weapon_of` 清理 JSON `null` → 空串，不再把 `str(null)="<null>"` 写进请求/存档；`test_party_builder` 21→23。
+- 测试：`test_party_select_page` 51→81（新卡片/切角 Button、空槽 3 列补 1、4 切角选择器 + 浅玻璃 PopupMenu 主题 + 旧 OptionButton 退役、4 分段页签 + 旧 TabContainer 退役 + 信息片、真实像素点击卡片/页签、立绘覆盖 622 + 间隙 16、默认 null 空串、自由选人接口全部开关/多选对勾/上限拒绝/出击拒绝/回退 selectable/非法候选；保留固定名单/默认详情/英文名顺序/无分隔符/旋转/不堆积/出击三步写档与请求/默认关卡来自数据等旧语义）；`test_vol3_difficulty_ui` 69 项（新标题/状态/底栏按钮顺序/空槽 1/警告深红 #6e1b24，保留简报统计/关闭/不溢出）；`test_vol3_click_flow` 23 项（真实像素点击简报打开/关闭）；`test_ui_aspect` 104 项；`test_dev_items` 15、`test_party_builder` 23 全绿。
+- 全量 `run_all_tests.ps1` PASS：**251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、10,101 断言、WALL 53.3s）；未新增/改动 UI 素材，catalog 173 key/203 文件不变，四卷指纹无需重签。
+- 证据：`_vendor/glass_evidence/选人调查/选人实装_*`（妖精村/高难度/敌情简报/立绘/自由选人模式/配装下拉/4:3/超宽/总览）+ 方案预览/现状对照仍保留；预览脚本 `game/tools/showcase/party_select_preview.gd` 保留。详见 `doc/选人页面UI改造_调查与方案预览.md` §6、DECISIONS 一九四。
+
 ## 2026-12-27（目标轮 6：波次条放大 1.5× 治本 + 文字周留白）
 
 - 用户指出上轮仅挪文字治标不治本：波次条 `BAR_SIZE` 252×60→378×90（1.5×），三线重新走 game_material 生成 378×90 透明内区花边框 + 标准遮罩（vody A `imy4na909af3e54`#0 / vesna B `imy4na90ta411bc`#1 / odette B `imy4na913492e47`#1）；旧 252×60 备份 `_rollback/battle_ui_before_wavebar_enlarge_2026-12-27/`；catalog wave_bar 三线尺寸/sha/job/mask 更新（173 key/203 文件不变）。

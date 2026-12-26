@@ -26,6 +26,12 @@ func _initialize() -> void:
 	_check("阿廖莎出生格取自关卡数据（%s）" % str(alyosha_cell), builder.cell_of("alyosha") == alyosha_cell)
 	_check("默认武器取自关卡数据", builder.default_weapon_of("alyosha") == "sniper_01")
 
+	var default_loadout: Dictionary = builder.default_loadout_of("alyosha")
+	_check("JSON null 护甲/小道具规范为空串（不再产生 <null>）",
+		str(default_loadout.get("armor", "?")) == "" and str(default_loadout.get("gear", "?")) == "")
+	_check("默认配装主/副武器仍是真实 id",
+		str(default_loadout.get("main", "")) == "sniper_01" and str(default_loadout.get("side", "")) == "standard_pistol")
+
 	var party: Array = builder.build_party()
 	_check("组装出 2 人队伍", party.size() == 2)
 	_check("队伍带 config/武器/格", party[0]["config"] == "alyosha" and party[0]["main_weapon"] == "sniper_01" and party[0]["cell"] == alyosha_cell)

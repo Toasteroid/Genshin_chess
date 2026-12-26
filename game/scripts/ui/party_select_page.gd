@@ -1,5 +1,16 @@
 extends Control
-## P2 选人界面（妖精村）：左侧 4 列小人（英文名在上、中文名在下，右上角可旋转），右侧显示选中单位详情。
+## 选人/出击准备页（重制版，2026-12-27 用户审核通过）：
+## 晨雪玻璃版式——整页雪湖背景 + geo.sheet 1728×920 书页 + 左标题栏 + ScreenFrostFrame；
+## 名单 3 列右上切角卡 + 右侧图鉴同款 kit.codex_dossier 卷宗（内滚区 560×620 + 自定义滚动条）；
+## 所有原圆角矩形改为方角 + 右上切角（ChamferStyleBox）。
+## 语义保持：固定必出名单（required_units 全锁）、配装四件套、立绘（有原图且非自动加入）、
+## 高难度警告/敌情简报、出击 3 步（组队→写档→发请求）；数据/规则仍归 PartyBuilder / Save / BattleRequest / EnemyBriefing。
+##
+## 自由选人接口（预留，默认关闭；用户 2026-12-27 要求）：
+##   外部（未来关卡数据/逻辑/测试）调用 set_free_selection_available(true, candidates, max_select, initial_selected)
+##   → 底部出现「自由选人模式」提示；候选人卡片可多选切换；被选中的小人右上角显示对勾（kit.icon.check）；
+##   max_select>0 时超出上限拒绝（Reject.warn + HUD 文案，严禁静默失败）。
+##   真正的自由选人队伍构建尚未接入：若勾选结果与 PartyBuilder.selected 不一致，_build_party_members() 拒绝出击并留痕。
 
 const PartyBuilderClass = preload("res://scripts/systems/campaign/party_builder.gd")
 const SaveDataClass = preload("res://scripts/systems/save/save_data.gd")
@@ -7,7 +18,14 @@ const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
+const StyleClass = preload("res://scripts/ui/party_select_style.gd")
 const WidgetsClass = preload("res://scripts/ui/party_select_widgets.gd")
+const DetailClass = preload("res://scripts/ui/party_select_detail.gd")
+const ScreenFrostFrameClass = preload("res://scripts/ui/screen_frost_frame.gd")
+const ArtOverlayClass = preload("res://scripts/ui/party_select_art_overlay.gd")
+const BriefingOverlayClass = preload("res://scripts/ui/party_select_briefing_overlay.gd")
+const TitleRailClass = preload("res://scripts/ui/party_select_title_rail.gd")
+const FooterClass = preload("res://scripts/ui/party_select_footer.gd")
 const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
@@ -25,9 +43,15 @@ const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 var resolved_level_path: String = ""
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
-const PAGE_BG_TOP: Color = Color("0b1219")
-const PAGE_BG_BOTTOM: Color = Color("102028")
-const CARD_BG: Color = Color("141d27")
+
+const FOOTER_BUTTON_HEIGHT: float = StyleClass.FOOTER_BUTTON_H
+## T12 高难度选人提示 / 敌情简报（均由关卡 JSON difficulty=hard 驱动；普通关不存在这些控件）。
+const HARD_WARNING_TEXT: String = "在高难度关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备。"
+const HARD_WARNING_COLOR: Color = StyleClass.KIT_INK_DANGER
+const BRIEFING_TITLE: String = "敌情简报"
+const BRIEFING_SUBTITLE: String = "E N E M Y   B R I E F I N G"
+const FREE_MODE_HINT_TEXT: String = "自由选人模式"
+const ART_GAP: float = StyleClass.ART_GAP
 
 var _builder = PartyBuilderClass.new()
 ## config -> {main, side, armor, gear}（选人界面的真实配装）
@@ -37,30 +61,37 @@ var _detail: VBoxContainer = null
 var _grid: GridContainer = null
 var _selected: String = ""
 var _previews: Dictionary = {}
-## 立绘侧栏（用户 2026-11-25：点「切换立绘」→ 侧栏向左展开 → 淡入立绘）
-var _detail_panel: PanelContainer = null
-## 立绘覆盖层：从侧栏左边界向左展开，盖住左侧选单；右侧不动。
+var _cards: Dictionary = {}
+var _checks: Dictionary = {}
+## 立绘侧栏（用户 2026-11-25：点「切换立绘」→ 覆盖层向左展开盖住名单；右侧卷宗不动）
+var _detail_panel: Control = null
 var _art_overlay: PanelContainer = null
 var _art_texture: TextureRect = null
-var _art_label: Label = null
 var _art_button: Button = null
+var _briefing_component: Control = null
 var _art_expanded: bool = false
-var _art_tween: Tween = null
-const DETAIL_WIDTH: float = 560.0
-## 底栏三个按钮统一高度（出击/返回/切换立绘），避免「出击比别的高一截」把底栏顶出画面。
-const FOOTER_BUTTON_HEIGHT: float = 44.0
-const ART_WIDTH: float = 960.0
-const ART_GAP: float = 8.0
-## T12 高难度选人提示 / 敌情简报（均由关卡 JSON difficulty=hard 驱动；普通关不存在这些控件）。
-const HARD_WARNING_TEXT: String = "在高难度关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备。"
-const HARD_WARNING_COLOR: Color = Color("ff9a8f")
-const BRIEFING_TITLE: String = "敌情简报"
-## 敌情简报（高难度才创建；测试/读回用）：按钮/弹层/文本/数据
+var _sheet_body: Control = null
+var _footer = null
+var _detail_scroll: ScrollContainer = null
+var _detail_bar: VScrollBar = null
+var _detail_bar_bound: bool = false
+var _syncing_scroll: bool = false
+var _launch_button: Button = null
+var _back_button: Button = null
+## T12 敌情简报（高难度才创建；测试/读回用）：按钮/弹层/文本/数据
 var _briefing_button: Button = null
 var _briefing_overlay: Control = null
 var _briefing_label: Label = null
 var _briefing_data: Dictionary = {}
 var _warning_label: Label = null
+var _warning_strip: PanelContainer = null
+## 自由选人接口（默认关闭；接口见文件头注释）
+var _free_selection_available: bool = false
+var _free_candidates: Array[String] = []
+var _free_selected: Array[String] = []
+var _free_max_select: int = 0
+var _free_hint: PanelContainer = null
+var _free_hint_label: Label = null
 
 
 func _ready() -> void:
@@ -73,10 +104,21 @@ func _ready() -> void:
 		_show_fatal("关卡数据有问题：" + "; ".join(_builder.errors))
 		return
 	for config: String in _builder.required_units:
-		_loadouts[config] = _builder.default_loadout_of(config)
+		_loadouts[config] = _clean_loadout(config, _builder.default_loadout_of(config))
 	_build_layout()
 	if not _builder.required_units.is_empty():
-		_select_unit(_builder.required_units[0])
+		_select_unit(str(_builder.required_units[0]))
+
+
+func _clean_loadout(config: String, raw: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for slot: String in ["main", "side", "armor", "gear"]:
+		var value: Variant = raw.get(slot, "")
+		var id: String = "" if value == null else str(value)
+		if id == "<null>":
+			id = ""
+		out[slot] = id
+	return out
 
 
 ## 解析本页要用的关卡（优先级见文件头注释）。解析失败必须报错，不静默（AGENTS §11）。
@@ -95,72 +137,46 @@ func _resolve_level_path() -> String:
 	return ""
 
 
+# ---------------------------------------------------------------- 版式骨架
+
 func _build_background() -> void:
-	var backdrop: GradientTexture2D = GradientTexture2D.new()
-	var gradient: Gradient = Gradient.new()
-	gradient.set_color(0, PAGE_BG_TOP)
-	gradient.set_color(1, PAGE_BG_BOTTOM)
-	backdrop.gradient = gradient
 	var rect: TextureRect = TextureRect.new()
-	rect.texture = backdrop
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.name = "Backdrop"
+	rect.texture = UiStyleClass.ui_texture(StyleClass.BG_KEY)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rect)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _build_layout() -> void:
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
-	add_child(margin)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 18)
-	margin.add_child(column)
-	column.add_child(_make_header())
-	var body: HBoxContainer = HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 24)
-	column.add_child(body)
-	var scroller: ScrollContainer = ScrollContainer.new()
-	scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroller)
-	_grid = GridContainer.new()
-	_grid.columns = 4
-	_grid.add_theme_constant_override("h_separation", 16)
-	_grid.add_theme_constant_override("v_separation", 16)
-	scroller.add_child(_grid)
-	for config: String in _builder.required_units:
-		_add_tile(config)
-	# 补空槽到整行（4 的倍数）：2 人 → 2 个空槽；5 人 → 第二行 3 个空槽
-	var remainder: int = _builder.required_units.size() % _grid.columns
-	if remainder != 0:
-		for slot_index: int in _grid.columns - remainder:
-			_grid.add_child(WidgetsClass.build_empty_slot())
-	_detail_panel = PanelContainer.new()
-	_detail_panel.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
-	_detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_panel.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, Color("2a3a4a"), 18, 20))
-	body.add_child(_detail_panel)
-	# 详情内容自己可滚动：内容再长也不会把底栏（出击按钮）顶出画面（用户 2026-12-13 报障：底部溢出）。
-	var detail_scroller: ScrollContainer = ScrollContainer.new()
-	detail_scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	detail_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_detail_panel.add_child(detail_scroller)
-	_detail = VBoxContainer.new()
-	_detail.add_theme_constant_override("separation", 10)
-	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_scroller.add_child(_detail)
+	var center: CenterContainer = CenterContainer.new()
+	center.name = "PageCenter"
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var sheet: Panel = Panel.new()
+	sheet.name = "Sheet"
+	sheet.custom_minimum_size = StyleClass.SHEET_SIZE
+	sheet.size = StyleClass.SHEET_SIZE
+	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
+	sheet.add_theme_stylebox_override("panel", UiStyleClass.geo_sheet_style())
+	center.add_child(sheet)
+	_sheet_body = Control.new()
+	_sheet_body.name = "SheetBody"
+	_sheet_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_child(_sheet_body)
+	_sheet_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_title_rail()
+	_build_roster()
+	_build_detail_panel()
+	_build_footer()
 	_build_art_overlay()
-	if _is_high_difficulty():
-		_warning_label = UiStyleClass.label(HARD_WARNING_TEXT, 15, HARD_WARNING_COLOR, true)
-		_warning_label.name = "DifficultyWarning"
-		_warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_warning_label.custom_minimum_size = Vector2(0, 24)
-		column.add_child(_warning_label)
-	column.add_child(_make_footer())
+	var frost = ScreenFrostFrameClass.new()
+	frost.name = "FrostFrame"
+	add_child(frost)
+	frost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _is_high_difficulty():
 		_build_briefing_overlay()
 
@@ -169,44 +185,217 @@ func _is_high_difficulty() -> bool:
 	return _builder.level != null and _builder.level.is_high_difficulty()
 
 
-func _make_header() -> Control:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	var text_column: VBoxContainer = VBoxContainer.new()
-	text_column.add_theme_constant_override("separation", 4)
-	var level_title: String = str(_builder.level.title)
-	text_column.add_child(UiStyleClass.label("%s 出击准备" % level_title, 34, UiStyleClass.TEXT_MAIN, true))
-	text_column.add_child(UiStyleClass.label("%s   %d×%d" % [_builder.level.title, _builder.level.grid_size.x, _builder.level.grid_size.y], 14, UiStyleClass.TEXT_DIM))
-	row.add_child(text_column)
-	var fill: Control = Control.new()
-	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(fill)
-	var locked_count: int = _builder.required_units.size()
-	var locked_text: String = "%d 人%s已锁定" % [locked_count, "均" if locked_count > 1 else ""]
-	row.add_child(UiStyleClass.pill(locked_text, Color("2a3a4a")))
-	row.add_child(UiStyleClass.pill("点小人右上角旋转", Color("1b2735"), Color("33475c")))
-	return row
+func _place(parent: Control, node: Control, pos: Vector2, target_size: Vector2) -> Control:
+	parent.add_child(node)
+	node.position = pos
+	node.size = target_size
+	return node
+
+
+func _place_label(parent: Control, text: String, size: int, color: Color, pos: Vector2,
+		target_size: Vector2, serif: bool = false) -> Label:
+	var label: Label = StyleClass.label(text, size, color, serif)
+	_place(parent, label, pos, target_size)
+	return label
+
+
+# ---------------------------------------------------------------- 左标题栏
+
+func _build_title_rail() -> void:
+	var rail = TitleRailClass.new()
+	_sheet_body.add_child(rail)
+	rail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rail.setup(_builder.level, _is_high_difficulty(), HARD_WARNING_TEXT)
+	_warning_label = rail.warning_label()
+	_back_button = rail.back_button()
+	_back_button.pressed.connect(_go_home)
+
+
+func _go_home() -> void:
+	get_tree().change_scene_to_file(HOME_SCENE)
+
+
+# ---------------------------------------------------------------- 出战名单（3 列右上切角卡）
+
+func _build_roster() -> void:
+	var header: Label = _place_label(_sheet_body, "出战名单", 18, StyleClass.KIT_INK,
+		Vector2(StyleClass.CONTENT_X, 50.0), Vector2(180.0, 26.0), true)
+	header.name = "RosterTitle"
+	_place(_sheet_body, StyleClass.rule(StyleClass.ROSTER_WIDTH, 1.0, StyleClass.ink_alpha(0.16)),
+		Vector2(StyleClass.CONTENT_X, 82.0), Vector2(StyleClass.ROSTER_WIDTH, 1.0))
+	_grid = GridContainer.new()
+	_grid.name = "RosterGrid"
+	_grid.columns = StyleClass.GRID_COLS
+	_grid.add_theme_constant_override("h_separation", int(StyleClass.TILE_GAP))
+	_grid.add_theme_constant_override("v_separation", int(StyleClass.TILE_GAP))
+	_grid.position = Vector2(StyleClass.CONTENT_X, StyleClass.GRID_TOP)
+	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet_body.add_child(_grid)
+	for config: String in _builder.required_units:
+		_add_tile(config)
+	var remainder: int = _builder.required_units.size() % StyleClass.GRID_COLS
+	if remainder != 0 and not _builder.required_units.is_empty():
+		for _index: int in StyleClass.GRID_COLS - remainder:
+			_grid.add_child(WidgetsClass.build_empty_slot())
 
 
 func _add_tile(config: String) -> void:
 	var summary: Dictionary = _builder.unit_summary(config)
-	var parts: Dictionary = WidgetsClass.build_tile(summary, config, _select_unit)
+	var parts: Dictionary = WidgetsClass.build_tile(summary, config, _on_card_pressed)
 	_grid.add_child(parts["tile"])
+	_cards[config] = parts["tile"] as Button
 	_previews[config] = parts["preview"]
-	(parts["rotate"] as Button).pressed.connect(func() -> void:
-		(parts["preview"] as Node2D).rotate_next()
-		WidgetsClass.fit_preview(parts["preview"], (parts["preview"] as Node2D).get_parent()))
+	_checks[config] = parts["check"] as Control
+	var rotate: Button = parts["rotate"] as Button
+	if rotate != null:
+		var preview = parts["preview"]
+		rotate.pressed.connect(func() -> void:
+			(preview as Node2D).rotate_next()
+			WidgetsClass.fit_preview(preview, (preview as Node2D).get_parent() as Control))
+
+
+func _on_card_pressed(config: String) -> void:
+	if _free_selection_available:
+		_on_free_card_pressed(config)
+	else:
+		_select_unit(config)
+
+
+func _refresh_card_styles() -> void:
+	for config: String in _cards.keys():
+		var card: Button = _cards[config] as Button
+		var checked: bool = _free_selection_available and _free_selected.has(config)
+		var highlighted: bool = checked if _free_selection_available else config == _selected
+		card.add_theme_stylebox_override("normal", StyleClass.card_style(highlighted))
+		card.add_theme_stylebox_override("hover", StyleClass.card_style(highlighted, not highlighted))
+		card.add_theme_stylebox_override("pressed", StyleClass.card_style(true))
+		card.set_meta("free_selected", checked)
+		var check: Control = _checks.get(config, null) as Control
+		if check != null:
+			check.visible = checked
+
+
+# ---------------------------------------------------------------- 右侧档案卷宗
+
+func _build_detail_panel() -> void:
+	_detail_panel = Control.new()
+	_detail_panel.name = "DetailPanel"
+	_detail_panel.position = Vector2(StyleClass.DETAIL_X, StyleClass.DETAIL_Y)
+	_detail_panel.size = StyleClass.DETAIL_SIZE
+	_detail_panel.custom_minimum_size = StyleClass.DETAIL_SIZE
+	_detail_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet_body.add_child(_detail_panel)
+	var frame: TextureRect = TextureRect.new()
+	frame.name = "DossierFrame"
+	frame.texture = UiStyleClass.ui_texture("kit.codex_dossier")
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_SCALE
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_detail_panel.add_child(frame)
+	frame.position = Vector2.ZERO
+	frame.size = StyleClass.DETAIL_SIZE
+	_detail_scroll = ScrollContainer.new()
+	_detail_scroll.name = "DetailScroll"
+	_detail_scroll.position = StyleClass.DETAIL_CONTENT_POS
+	_detail_scroll.size = StyleClass.DETAIL_CONTENT_SIZE
+	_detail_scroll.custom_minimum_size = StyleClass.DETAIL_CONTENT_SIZE
+	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_detail_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	_detail_scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_detail_panel.add_child(_detail_scroll)
+	_detail = DetailClass.new()
+	_detail_scroll.add_child(_detail)
+	_detail_bar = VScrollBar.new()
+	_detail_bar.name = "DetailScrollBar"
+	_detail_bar.position = StyleClass.DETAIL_BAR_POS
+	_detail_bar.size = StyleClass.DETAIL_BAR_SIZE
+	_detail_bar.custom_minimum_size = StyleClass.DETAIL_BAR_SIZE
+	_detail_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	_detail_bar.modulate = Color(0.55, 0.67, 0.80, 0.95)
+	_detail_bar.add_theme_stylebox_override("scroll", UiStyleClass.kit_scroll_track_style())
+	_detail_bar.add_theme_stylebox_override("scroll_focus", UiStyleClass.kit_scroll_track_style())
+	_detail_bar.add_theme_stylebox_override("grabber", UiStyleClass.kit_scroll_grabber_style("normal"))
+	_detail_bar.add_theme_stylebox_override("grabber_highlight", UiStyleClass.kit_scroll_grabber_style("hover"))
+	_detail_bar.add_theme_stylebox_override("grabber_pressed", UiStyleClass.kit_scroll_grabber_style("pressed"))
+	_detail_bar.value_changed.connect(_on_detail_bar_changed)
+	_detail_panel.add_child(_detail_bar)
+	_schedule_scroll_refresh()
+
+
+func _schedule_scroll_refresh() -> void:
+	if not is_inside_tree():
+		return
+	_deferred_scroll_refresh.call_deferred()
+
+
+func _deferred_scroll_refresh() -> void:
+	await get_tree().process_frame
+	_refresh_detail_scroll()
+
+
+func _bind_detail_scroll() -> void:
+	if _detail_scroll == null or _detail_bar == null or _detail_bar_bound:
+		return
+	var inner: VScrollBar = _detail_scroll.get_v_scroll_bar()
+	if inner != null:
+		inner.value_changed.connect(_on_inner_scroll_changed)
+		_detail_bar_bound = true
+	_refresh_detail_scroll()
+
+
+func _refresh_detail_scroll() -> void:
+	if _detail_scroll == null or _detail_bar == null or _detail == null:
+		return
+	if not _detail_bar_bound:
+		_bind_detail_scroll()
+	var content_h: float = maxf(_detail.get_combined_minimum_size().y, _detail_scroll.size.y)
+	_syncing_scroll = true
+	_detail_bar.min_value = 0.0
+	_detail_bar.max_value = content_h
+	_detail_bar.page = _detail_scroll.size.y
+	_detail_bar.value = clampf(float(_detail_scroll.scroll_vertical), 0.0, maxf(0.0, content_h - _detail_scroll.size.y))
+	_syncing_scroll = false
+
+
+func _on_detail_bar_changed(value: float) -> void:
+	if _syncing_scroll or _detail_scroll == null:
+		return
+	_syncing_scroll = true
+	_detail_scroll.scroll_vertical = int(round(value))
+	_syncing_scroll = false
+
+
+func _on_inner_scroll_changed(value: float) -> void:
+	if _syncing_scroll:
+		return
+	_syncing_scroll = true
+	_detail_bar.value = value
+	_syncing_scroll = false
+
+
+func _fill_detail(reset_scroll: bool = true) -> void:
+	if _selected.is_empty() or _detail == null:
+		return
+	var keep_scroll: int = _detail_scroll.scroll_vertical if _detail_scroll != null else 0
+	var summary: Dictionary = _builder.unit_summary(_selected)
+	var loadout: Dictionary = _loadouts.get(_selected, {}) as Dictionary
+	_detail.setup(summary, _builder, _selected, loadout, _detail.active_tab(), _on_loadout_changed)
+	if _detail_scroll != null:
+		_detail_scroll.scroll_vertical = 0 if reset_scroll else keep_scroll
+	_schedule_scroll_refresh()
 
 
 func _select_unit(config: String) -> void:
 	if config.is_empty():
 		return
-	if config == _selected and _detail.get_child_count() > 0:
+	if config == _selected and _detail != null and _detail.get_child_count() > 0:
 		return   # 重复点同一个单位不重建（避免快速点击时堆积节点）
 	_selected = config
-	_refresh_borders()
-	WidgetsClass.fill_detail(_detail, _builder.unit_summary(config), _builder, config,
-		_on_loadout_changed, true, _loadouts.get(config, {}) as Dictionary)
+	if _detail != null:
+		_detail.set_active_tab("main")
+	_refresh_card_styles()
+	_fill_detail(true)
 	_update_artwork(config)
 
 
@@ -214,83 +403,178 @@ func _on_loadout_changed(config: String, slot: String, id: String) -> void:
 	var loadout: Dictionary = _loadouts.get(config, {}) as Dictionary
 	loadout[slot] = id
 	_loadouts[config] = loadout
-	# 立即重建当前详情，页签属性跟着换
-	_selected = ""
-	_select_unit(config)
+	if _detail != null:
+		_detail.set_active_tab(slot)
+	if config == _selected:
+		_fill_detail(false)
+	else:
+		_selected = config
+		_refresh_card_styles()
+		_fill_detail(true)
+		_update_artwork(config)
 	_refresh_status()
 
 
-func _refresh_borders() -> void:
-	for node: Node in _grid.get_children():
-		if not (node is PanelContainer) or not node.has_meta("unit_config"):
-			continue
-		var tile: PanelContainer = node
-		var config: String = str(tile.get_meta("unit_config", ""))
-		if config.is_empty():
-			continue
-		var summary: Dictionary = _builder.unit_summary(config)
-		var accent: Color = UiStyleClass.element_color(str(summary.get("element", "")))
-		var border: Color = accent if config == _selected else Color("2a3a4a")
-		tile.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, border, 16, 12))
+# ---------------------------------------------------------------- 底栏 + 自由选人接口
 
-
-func _make_footer() -> Control:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	_status = UiStyleClass.label("", 13, UiStyleClass.TEXT_DIM)
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_status)
-	if _is_high_difficulty():
-		_briefing_button = Button.new()
-		_briefing_button.text = "敌情简报"
-		_briefing_button.name = "BriefingButton"
-		_briefing_button.custom_minimum_size = Vector2(120, FOOTER_BUTTON_HEIGHT)
-		_briefing_button.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("1f1416"), Color("b8403a"), 10, 14))
-		_briefing_button.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("2e1b1d"), Color("ff8a82"), 10, 14))
-		_briefing_button.add_theme_color_override("font_color", Color("ffd7d2"))
-		_briefing_button.pressed.connect(_open_briefing)
-		row.add_child(_briefing_button)
-	_art_button = Button.new()
-	_art_button.text = "切换立绘"
-	_art_button.name = "ArtToggle"
-	_art_button.custom_minimum_size = Vector2(120, FOOTER_BUTTON_HEIGHT)
-	_art_button.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
-	_art_button.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), UiStyleClass.ACCENT, 10, 14))
-	_art_button.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
+func _build_footer() -> void:
+	_footer = FooterClass.new()
+	_sheet_body.add_child(_footer)
+	_footer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_footer.setup(_is_high_difficulty())
+	_status = _footer.status_label()
+	_free_hint = _footer.free_hint()
+	_free_hint_label = _footer.free_hint_label()
+	_launch_button = _footer.launch_button()
+	_art_button = _footer.art_button()
+	_briefing_button = _footer.briefing_button()
+	_launch_button.pressed.connect(_on_launch_pressed)
 	_art_button.pressed.connect(_toggle_artwork)
-	row.add_child(_art_button)
-	var back: Button = Button.new()
-	back.text = "返回"
-	back.custom_minimum_size = Vector2(120, FOOTER_BUTTON_HEIGHT)
-	back.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("14202b"), Color("33475c"), 10, 14))
-	back.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("1a2a38"), UiStyleClass.ACCENT, 10, 14))
-	back.add_theme_color_override("font_color", UiStyleClass.TEXT_DIM)
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(HOME_SCENE))
-	row.add_child(back)
-	var launch: Button = Button.new()
-	launch.text = "出击"
-	# 2026-12-13 用户口径：出击按钮偏大、把底栏顶出画面 —— 统一成和返回/切换立绘同一档高度。
-	launch.custom_minimum_size = Vector2(150, FOOTER_BUTTON_HEIGHT)
-	launch.add_theme_stylebox_override("normal", UiStyleClass.panel_style(UiStyleClass.ACCENT, UiStyleClass.ACCENT, 10, 12))
-	launch.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("4a90ff"), Color("7fb4ff"), 10, 12))
-	launch.add_theme_color_override("font_color", Color.WHITE)
-	launch.add_theme_font_size_override("font_size", 18)
-	launch.pressed.connect(_on_launch_pressed)
-	row.add_child(launch)
-	_refresh_status()
-	return row
+	if _briefing_button != null:
+		_briefing_button.pressed.connect(_open_briefing)
 
+
+func set_free_selection_available(available: bool, candidates: Array = [], max_select: int = 0,
+		initial_selected: Array = []) -> void:
+	if not available:
+		_free_selection_available = false
+		_free_candidates.clear()
+		_free_selected.clear()
+		_free_max_select = 0
+		_refresh_free_selection_ui()
+		_refresh_status()
+		return
+	var requested: Array = candidates if not candidates.is_empty() else _builder.selectable
+	var filtered: Array[String] = []
+	for raw: Variant in requested:
+		var cfg: String = str(raw)
+		if not _builder.required_units.has(cfg):
+			Reject.warn("选人", "自由选人候选不在本关名单", cfg)
+			continue
+		if not filtered.has(cfg):
+			filtered.append(cfg)
+	if filtered.is_empty():
+		Reject.warn("选人", "自由选人没有可选角色", "candidates empty")
+		_set_status("自由选人没有可选角色", StyleClass.ERROR_INK)
+		return
+	var source: Array = initial_selected if not initial_selected.is_empty() else filtered
+	var picked: Array[String] = []
+	for raw: Variant in source:
+		var cfg: String = str(raw)
+		if not filtered.has(cfg):
+			Reject.warn("选人", "自由选人初始选中不在候选内", cfg)
+			continue
+		if not picked.has(cfg):
+			picked.append(cfg)
+	_free_max_select = maxi(0, max_select)
+	if _free_max_select > 0 and picked.size() > _free_max_select:
+		Reject.warn("选人", "自由选人初始选择超过上限", "%d/%d" % [picked.size(), _free_max_select])
+		picked.resize(_free_max_select)
+	_free_candidates = filtered
+	_free_selected = picked
+	_free_selection_available = true
+	var view: String = _selected
+	if not filtered.has(view) or not _free_selected.has(view):
+		view = _free_selected[0] if not _free_selected.is_empty() else filtered[0]
+	_refresh_free_selection_ui()
+	if view != _selected:
+		_selected = view
+		if _detail != null:
+			_detail.set_active_tab("main")
+		_refresh_card_styles()
+		_fill_detail(true)
+		_update_artwork(view)
+	else:
+		_refresh_card_styles()
+	_refresh_status()
+
+
+func is_free_selection_available() -> bool:
+	return _free_selection_available
+
+
+func is_free_selection_mode() -> bool:
+	return _free_selection_available
+
+
+func free_selection_candidates() -> Array[String]:
+	return _free_candidates.duplicate()
+
+
+func free_selection_max() -> int:
+	return _free_max_select
+
+
+func free_selection_selected() -> Array[String]:
+	return _free_selected.duplicate()
+
+
+func free_selection_hint_text() -> String:
+	return FREE_MODE_HINT_TEXT
+
+
+func _refresh_free_selection_ui() -> void:
+	if _footer != null:
+		_footer.set_free_mode_visible(_free_selection_available)
+	elif _free_hint != null:
+		_free_hint.visible = _free_selection_available
+	_refresh_card_styles()
+
+
+func _on_free_card_pressed(config: String) -> void:
+	if not _free_candidates.has(config):
+		_select_unit(config)
+		return
+	if _free_selected.has(config):
+		_free_selected.erase(config)
+		_view_after_free_toggle(config)
+		_refresh_free_selection_ui()
+		_refresh_status()
+		return
+	if _free_max_select > 0 and _free_selected.size() >= _free_max_select:
+		Reject.warn("选人", "自由选人已满", "%d/%d" % [_free_selected.size(), _free_max_select])
+		_set_status("自由选人已满：最多可选 %d 人" % _free_max_select, StyleClass.ERROR_INK)
+		_view_after_free_toggle(config)
+		_refresh_free_selection_ui()
+		return
+	_free_selected.append(config)
+	_view_after_free_toggle(config)
+	_refresh_free_selection_ui()
+	_refresh_status()
+
+
+func _view_after_free_toggle(config: String) -> void:
+	if config == _selected and _detail != null and _detail.get_child_count() > 0:
+		return
+	_selected = config
+	if _detail != null:
+		_detail.set_active_tab("main")
+	_fill_detail(true)
+	_update_artwork(config)
+
+
+func _free_selection_matches_builder() -> bool:
+	var builder_selected: Array = _builder.selected
+	if _free_selected.size() != builder_selected.size():
+		return false
+	for config: String in _free_selected:
+		if not builder_selected.has(config):
+			return false
+	return true
+
+
+# ---------------------------------------------------------------- 出击（三步各自独立）
 
 ## 出击 = 三步各自独立（AGENTS §8.6：一个函数不做两件事）：
 ##   ① 组队（纯数据）→ ② 写存档（Save 服务）→ ③ 设置一次性战斗请求 → 切场景。
 func _on_launch_pressed() -> void:
 	var built: Dictionary = _build_party_members()
 	if not bool(built.get("ok", false)):
-		_set_status(str(built.get("reason", "")), Color("ff8a8a"))
+		_set_status(str(built.get("reason", "")), StyleClass.ERROR_INK)
 		return
 	var saved: Dictionary = _write_party_slot(built.get("members", []))
 	if not bool(saved.get("ok", false)):
-		_set_status(str(saved.get("reason", "")), Color("ff8a8a"))
+		_set_status(str(saved.get("reason", "")), StyleClass.ERROR_INK)
 		return
 	_set_battle_request(built.get("party", []))
 	get_tree().change_scene_to_file(BATTLE_SCENE)
@@ -299,6 +583,10 @@ func _on_launch_pressed() -> void:
 ## ① 按当前配装算出队伍（纯数据，不写盘、不发请求）。
 ## 成功 {ok: true, party, members}；失败 {ok: false, reason}。
 func _build_party_members() -> Dictionary:
+	if _free_selection_available and not _free_selection_matches_builder():
+		var why: String = "自由选人逻辑尚未接入，不能按当前勾选出击"
+		Reject.warn("选人", why, "free_selected=%s" % str(_free_selected))
+		return {"ok": false, "reason": why}
 	var party: Array[Dictionary] = _builder.build_party(_loadouts, DevModeClass.is_enabled())
 	if not _builder.errors.is_empty():
 		return {"ok": false, "reason": "不能出击：" + "; ".join(_builder.errors)}
@@ -335,69 +623,40 @@ func _set_battle_request(party: Array) -> void:
 
 
 func _refresh_status() -> void:
-	_set_status("队伍 %d 人   装备已就绪" % _builder.selected.size(), UiStyleClass.TEXT_DIM)
+	_set_status("装备已就绪  可以出击", StyleClass.KIT_INK_DIM)
 
 
 func _set_status(text: String, color: Color) -> void:
-	if _status != null:
+	if _footer != null:
+		_footer.set_status(text, color)
+	elif _status != null:
 		_status.text = text
 		_status.add_theme_color_override("font_color", color)
 
 
 func _show_fatal(message: String) -> void:
-	var column: VBoxContainer = VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_CENTER)
-	add_child(column)
-	column.add_child(UiStyleClass.label(message, 16, Color("ff8a8a")))
+	var panel: PanelContainer = PanelContainer.new()
+	panel.position = Vector2(480.0, 420.0)
+	panel.custom_minimum_size = Vector2(960.0, 0.0)
+	panel.add_theme_stylebox_override("panel",
+		UiStyleClass.kit_full_style("kit.modal_panel_danger", 68.0, 48.0, 68.0, 40.0))
+	add_child(panel)
+	panel.add_child(StyleClass.label(message, 16, StyleClass.KIT_INK_DANGER))
 
 
-## 立绘覆盖层：作为页面顶层子节点，右侧贴住侧栏左边界；展开时只向左长，左侧选单被盖住。
+# ---------------------------------------------------------------- 立绘覆盖层
+
 func _build_art_overlay() -> void:
-	_art_overlay = PanelContainer.new()
-	_art_overlay.name = "ArtOverlay"
-	_art_overlay.visible = false
-	_art_overlay.size = Vector2(0.0, 0.0)
-	var style: StyleBoxFlat = UiStyleClass.panel_style(Color(0.05, 0.08, 0.11, 0.97), Color(0.20, 0.30, 0.40, 0.9), 18, 0)
-	_art_overlay.add_theme_stylebox_override("panel", style)
-	add_child(_art_overlay)
-	_art_texture = TextureRect.new()
-	_art_texture.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art_texture.offset_left = 6.0
-	_art_texture.offset_right = -6.0
-	_art_texture.offset_top = 6.0
-	_art_texture.offset_bottom = -6.0
-	_art_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_art_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_texture.modulate.a = 0.0
-	_art_overlay.add_child(_art_texture)
-	_art_label = UiStyleClass.label("", 14, UiStyleClass.TEXT_DIM)
-	_art_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_art_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_art_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_label.modulate.a = 0.0
-	_art_overlay.add_child(_art_label)
+	_art_overlay = ArtOverlayClass.new()
+	_sheet_body.add_child(_art_overlay)
+	_art_texture = _art_overlay.texture_node()
 
 
-## 右侧贴住侧栏左边界：overlay 的右边界固定 = 侧栏 global 左边界 - 间隙。
-func _art_right_edge() -> float:
-	var page_left: float = get_global_rect().position.x
-	return _detail_panel.get_global_rect().position.x - page_left - ART_GAP
-
-
-func _place_overlay(width: float) -> void:
-	var clamped: float = maxf(width, 0.0)
-	# 宽度接近 0 时直接隐藏：否则 1px 边框会留下一条竖线（收起时闪一下的元凶）
-	_art_overlay.visible = clamped > 2.0
-	if not _art_overlay.visible:
-		_art_overlay.size = Vector2(0.0, 0.0)
-		return
-	var right_edge: float = _art_right_edge()
-	var top: float = _detail_panel.get_global_rect().position.y - get_global_rect().position.y
-	var height: float = _detail_panel.size.y
-	_art_overlay.position = Vector2(right_edge - clamped, top)
-	_art_overlay.size = Vector2(clamped, height)
+func _has_art(config: String) -> bool:
+	var summary: Dictionary = _builder.unit_summary(config)
+	var avatar: String = str(summary.get("avatar", ""))
+	var path: String = "res://assets/ui/avatar/full_pic_in_scenerio/%s.png" % avatar
+	return not avatar.is_empty() and ResourceLoader.exists(path) and not _builder.auto_units.has(config)
 
 
 func _toggle_artwork() -> void:
@@ -410,56 +669,54 @@ func _toggle_artwork() -> void:
 
 
 func _expand_artwork() -> void:
+	if not _has_art(_selected):
+		return
 	_art_expanded = true
-	_art_overlay.modulate.a = 1.0
-	_place_overlay(0.0)
-	_kill_art_tween()
-	_art_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_art_tween.tween_method(_place_overlay, 0.0, ART_WIDTH, 0.28)
-	_art_tween.tween_property(_art_texture, "modulate:a", 1.0, 0.26).set_delay(0.16)
-	_art_tween.tween_property(_art_label, "modulate:a", 1.0, 0.26).set_delay(0.16)
+	_art_overlay.open()
 	if _art_button != null:
 		_art_button.text = "收起立绘"
+	if _footer != null:
+		_footer.layout_buttons()
 
 
-## 收起：即使按钮被隐藏（切到 NPC）也必须能收起，所以不检查按钮可见性。
 func _close_artwork() -> void:
-	if not _art_expanded and not _art_overlay.visible:
+	if not _art_expanded and (_art_overlay == null or not _art_overlay.visible):
 		return
 	_art_expanded = false
-	_kill_art_tween()
-	_art_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_art_tween.tween_property(_art_texture, "modulate:a", 0.0, 0.12)
-	_art_tween.tween_property(_art_label, "modulate:a", 0.0, 0.12)
-	_art_tween.tween_method(_place_overlay, _art_overlay.size.x, 0.0, 0.26).set_delay(0.12)
-	_art_tween.chain().tween_callback(func() -> void: _place_overlay(0.0))
+	_art_overlay.close()
 	if _art_button != null:
 		_art_button.text = "切换立绘"
+	if _footer != null:
+		_footer.layout_buttons()
 
 
-func _kill_art_tween() -> void:
-	if _art_tween != null and _art_tween.is_valid():
-		_art_tween.kill()
 
-## 选中单位的立绘；NPC 没有立绘 → 隐藏切换按钮，并自动收起。
+
 func _update_artwork(config: String) -> void:
 	var summary: Dictionary = _builder.unit_summary(config)
-	var avatar: String = str(summary.get("avatar", ""))
-	var path: String = "res://assets/ui/avatar/full_pic_in_scenerio/%s.png" % avatar
-	var has_art: bool = not avatar.is_empty() and ResourceLoader.exists(path) and not _builder.auto_units.has(config)
-	if _art_button != null:
+	var has_art: bool = _has_art(config)
+	if _footer != null:
+		_footer.set_art_visible(has_art)
+	elif _art_button != null:
 		_art_button.visible = has_art
 	if has_art:
-		_art_texture.texture = _cropped_art(path)
-		_art_label.text = ""
+		var avatar: String = str(summary.get("avatar", ""))
+		var path: String = "res://assets/ui/avatar/full_pic_in_scenerio/%s.png" % avatar
+		var cell: Vector2i = WidgetsClass._cell_of(summary)
+		_art_overlay.set_content(WidgetsClass.unit_display_name(summary, config),
+			StyleClass.spaced(str(summary.get("name_en", ""))),
+			"元素  %s    定位  %s    出生位置  %d, %d" % [
+				UiStyleClass.element_name(str(summary.get("element", ""))), str(summary.get("role", "")),
+				cell.x, cell.y],
+			_cropped_art(path))
 	else:
-		_art_texture.texture = null
-		_art_label.text = ""
+		if _art_overlay != null:
+			_art_overlay.set_content("", "", "", null)
 		if _art_expanded:
 			_close_artwork()
 
 
-## 立绘原图四周有大片透明留白；裁到实际内容，让角色在侧栏里尽量大（用户要求完整显示角色）。
+## 立绘原图四周有大片透明留白；裁到实际内容，让角色在展示板里尽量大（完整显示角色）。
 func _cropped_art(path: String) -> Texture2D:
 	var texture: Texture2D = load(path) as Texture2D
 	if texture == null:
@@ -474,6 +731,11 @@ func _cropped_art(path: String) -> Texture2D:
 	atlas.atlas = texture
 	atlas.region = Rect2(used)
 	return atlas
+
+
+func artwork_visible() -> bool:
+	return _art_expanded and _art_overlay != null and _art_overlay.visible \
+		and _art_overlay.modulate.a > 0.5 and _art_texture != null and _art_texture.texture != null
 
 
 # ---------------------------------------------------------------- T12 敌情简报（仅高难度）
@@ -503,57 +765,11 @@ func briefing_data() -> Dictionary:
 
 
 func _build_briefing_overlay() -> void:
-	_briefing_overlay = Control.new()
-	_briefing_overlay.name = "BriefingOverlay"
-	_briefing_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_briefing_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_briefing_overlay.visible = false
-	_briefing_overlay.z_index = 50
+	_briefing_component = BriefingOverlayClass.new()
+	_briefing_overlay = _briefing_component as Control
 	add_child(_briefing_overlay)
-	var dim: ColorRect = ColorRect.new()
-	dim.name = "Dim"
-	dim.color = Color(0.02, 0.02, 0.03, 0.72)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_briefing_overlay.add_child(dim)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_briefing_overlay.add_child(center)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.name = "BriefingPanel"
-	panel.custom_minimum_size = Vector2(820, 0)
-	var style: StyleBoxFlat = UiStyleClass.panel_style(Color("171316"), Color("a83832"), 16, 26)
-	style.shadow_color = Color(0.75, 0.12, 0.10, 0.42)
-	style.shadow_size = 18
-	panel.add_theme_stylebox_override("panel", style)
-	center.add_child(panel)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
-	panel.add_child(col)
-	col.add_child(UiStyleClass.label(BRIEFING_TITLE, 26, Color("ffd7d2"), true))
-	var rule: ColorRect = ColorRect.new()
-	rule.color = Color("8a2b2b")
-	rule.custom_minimum_size = Vector2(0, 2)
-	col.add_child(rule)
-	_briefing_label = UiStyleClass.label("", 17, UiStyleClass.TEXT_MAIN)
-	_briefing_label.name = "BriefingText"
-	_briefing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_briefing_label.custom_minimum_size = Vector2(760, 0)
-	col.add_child(_briefing_label)
-	var row: HBoxContainer = HBoxContainer.new()
-	col.add_child(row)
-	var fill: Control = Control.new()
-	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(fill)
-	var close: Button = Button.new()
-	close.name = "BriefingClose"
-	close.text = "关闭"
-	close.custom_minimum_size = Vector2(120, 42)
-	close.add_theme_stylebox_override("normal", UiStyleClass.panel_style(Color("2a1b1c"), Color("a83832"), 10, 12))
-	close.add_theme_stylebox_override("hover", UiStyleClass.panel_style(Color("3a2425"), Color("ff8a82"), 10, 12))
-	close.add_theme_color_override("font_color", Color("ffd7d2"))
-	close.pressed.connect(_close_briefing)
-	row.add_child(close)
+	_briefing_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_briefing_label = _briefing_component.label_node()
 
 
 func _open_briefing() -> void:
@@ -566,16 +782,17 @@ func _open_briefing() -> void:
 		var why: String = str(_briefing_data.get("error", "敌情简报生成失败"))
 		push_error("PartySelect: " + why)
 		Reject.warn("选人", "敌情简报生成失败", why)
-		_set_status("敌情简报生成失败：" + why, Color("ff8a8a"))
+		_set_status("敌情简报生成失败：" + why, StyleClass.ERROR_INK)
 		return
 	_briefing_label.text = str(_briefing_data.get("text", ""))
-	_briefing_overlay.visible = true
+	if _briefing_component != null:
+		_briefing_component.open_with(_briefing_label.text)
+	else:
+		_briefing_overlay.visible = true
 
 
 func _close_briefing() -> void:
-	if _briefing_overlay != null:
+	if _briefing_component != null:
+		_briefing_component.close()
+	elif _briefing_overlay != null:
 		_briefing_overlay.visible = false
-
-
-func artwork_visible() -> bool:
-	return _art_expanded and _art_overlay.visible and _art_texture.modulate.a > 0.5

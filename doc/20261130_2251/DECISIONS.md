@@ -4897,3 +4897,16 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 守卫：`test_battle_glass` 24 项（378×90 + 文字安全区左≥38/右≤330/上沿≥24/下沿≤66/基线 39–43 与 ≤61）；`test_ui_asset_catalog` 40 项（wave_bar 尺寸 378×90）；`test_ui_hud_layout` 26 项全绿。全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s**；volume_fingerprints 重签。
 - 实拍：`修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_波次条文字_4x3_1024x768.png`；候选总览 `波次条放大候选_3线.png`。
 - 影响面：3 张 wave_bar 花边框 + 3 张遮罩 + 6 份 meta、catalog、wave_bar.gd、battle_hud.gd、tests/test_battle_glass.gd、tests/test_ui_asset_catalog.gd、fixtures/volume_fingerprints.json、文档；逻辑层/数据层/状态零改动。
+
+
+---
+
+## 一九四、2026-12-27 目标轮 7：选人/出击准备页重制实装 + 自由选人接口预留
+
+- 审核：用户逐项确认方案预览（版式/复用雪湖背景/622 宽立绘盖名单/浅玻璃切角选择器与分段页签/新文案与 3 列空槽）；追加口径：「必须留下可以自由选人的接口，可以选人的时候，底部会加提示『自由选人模式』，允许多选，多选时被选中的小人右上角带对勾图标。这一部分可以先不用实现，但必须把接口留下来。」
+- 实装：`party_select_page.gd` 重写为晨雪玻璃版式（背景 `kit.background.level_select` + `geo.sheet` 1728×920 + 左标题栏 + `ScreenFrostFrame`；3 列 196×236 右上切角卡 + 空槽；`kit.codex_dossier` 卷宗 + 内滚区 560×620；切角选择器 + 浅玻璃 PopupMenu；4 分段页签 + 信息片；立绘 622 宽浅玻璃托板；`kit.warning_strip` + `kit.modal_panel_danger` 900×482）。拆分表现层组件：`party_select_style/widgets/detail/empty_slot/title_rail/footer/art_overlay/briefing_overlay`；页面 775 行，各文件均 <800 行；退役旧 `fill_detail`/`_make_weapon_row`/`_build_avatar_fallback` 等死代码。所有自绘圆角矩形改 `ChamferStyleBox` 方角 + 右上切角（用户口径）。
+- 自由选人接口：页面公开 `set_free_selection_available(available, candidates=[], max_select=0, initial_selected=[])` 与 `is_free_selection_available/is_free_selection_mode/free_selection_candidates/free_selection_max/free_selection_selected/free_selection_hint_text`；`FREE_MODE_HINT_TEXT="自由选人模式"`。默认关闭；候选空回退 `PartyBuilder.selectable`；非法候选/超上限 `Reject.warn` + 底栏文案；开启时底栏显示切角提示、候选人可多选、选中卡右上角 `kit.icon.check` 对勾（`FreeSelectCheck` / meta `free_selected`）；关闭恢复单选查看。真正自由选人队伍构建未接入：勾选与 `PartyBuilder.selected` 不一致时 `_build_party_members` 拒绝并留痕；`_on_launch_pressed` 同步 HUD。接口状态为页面本地表现状态（所有者 PartySelectPage），不写 `PartyBuilder.selected`/存档/请求。
+- 数据修复：`PartyBuilder.default_loadout_of` 对 JSON `null` 统一空串（调查发现旧 `str(null)="<null>"` 会被写进请求/存档；`default_weapon_of` 同步清理）；新增 `_clean_equipment_value`。逻辑层→数据层单向，无反向依赖；状态所有者未变。
+- 守卫：`test_party_select_page` 51→81（保留全部旧语义 + 新节点契约 + 真实像素点击卡片/页签 + 自由选人接口 20+ 断言 + null 空串守卫）；`test_party_builder` 21→23；`test_vol3_difficulty_ui` 69（新文案/空槽 1/按钮顺序/深红警告 #6e1b24，保留简报统计与关闭）；`test_vol3_click_flow` 23（真实像素点击简报开/关）；`test_ui_aspect` 104；`test_dev_items` 15。
+- 验证：`run_all_tests.ps1` **251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、WALL 53.3s）；未新增 UI 素材，catalog 173 key/203 文件不变，指纹未重签。实拍 `_vendor/glass_evidence/选人调查/选人实装_*`（含自由选人模式、配装下拉、4:3、超宽、总览）。文档：`doc/选人页面UI改造_调查与方案预览.md` §6 实装记录；CHANGELOG/AGENTS/README/BUILD/STATE_OWNERS/验收清单同步。
+- 未做/边界：自由选人真实业务（候选池数据/关卡配置/队伍构建/存档请求）与专属新背景未做（背景按用户口径复用）；立绘仍仅 3 名角色有原图；未改其它页面。

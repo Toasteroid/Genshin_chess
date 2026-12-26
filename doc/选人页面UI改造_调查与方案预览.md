@@ -1,7 +1,7 @@
 # 选人页面 UI 改造：现状调查、功能拆解与方案预览（待审核）
 
 > 日期：2026-12-27
-> 状态：**方案预览阶段，待用户审核**。生产场景 `scenes/ui/party_select.tscn` / `scripts/ui/party_select_page.gd` / `party_select_widgets.gd`、素材清单、既有测试**均未改动**；本文件与预览脚本 `game/tools/showcase/party_select_preview.gd` 是本次调查与预演产出。
+> 状态：**用户已审核通过 5 项方案（2026-12-27），生产页面已按本方案重制实装，并预留自由选人接口**（详见文末「六、审核结论与实装记录」；前五章保留方案预览时的调查与预演记录，其中“生产未改动/待审核”为当时状态）。
 > 预览方式：用现有晨雪玻璃 / 星序索引 / 图鉴套件素材，按图鉴、继续游戏、设置、选关页的“整页背景 + geo.sheet 1728×920 + 左标题栏 + ScreenFrostFrame”格式，预演“出击准备”页重构后的最终观感。
 > 风格修订（用户本轮口径）：**所有原圆角矩形改为方角长方形并斜切右上角**（与 geo.sheet / 战斗次级面板的右上切角语言一致）；预览里自绘的卡片、选择器、页签信息片、立绘面板、空槽虚线框、旋转按钮等已全部改为 `ChamferStyleBox` 右上切角；`kit.codex_dossier` / `kit.modal_panel_danger` / `kit.warning_strip` / `kit.pill` 等既有共享素材保持原样。
 
@@ -163,3 +163,84 @@ PartySelect (Control 1920×1080)
 - 高难度/真实点击：`test_vol3_difficulty_ui`（警告/简报/数据化文案）、`test_vol3_click_flow`（真实像素点击敌情简报打开/关闭）、`test_dev_items`（开发者专属物品显隐）。
 - 版式/多分辨率：`test_ui_aspect`（1920×1080 / 1024×768 / 1280×1024 / 2560×1080 页面铺满且可见按钮在视口内）。
 - 素材/解耦：新增样式若抽层，补 `test_battle_ui_decoupling` 同级的页面源码守卫（禁止页面内硬编码配色/旧圆角）；`volume_fingerprints.json` 重签；全量门禁。
+
+
+---
+
+## 六、审核结论与实装记录（2026-12-27）
+
+### 6.1 用户审核结论
+
+用户逐项确认：
+1. 整体方案/版式：**完全符合预期**；
+2. 背景复用选关页雪湖 `kit.background.level_select`：**可以复用**；
+3. 立绘覆盖名单区 622 宽 + 大立绘 + 浅玻璃托板（右侧卷宗不动）：**完全正确**；
+4. 配装选择器与 4 页签改浅玻璃切角按钮 + 分段页签（替换默认 OptionButton/TabContainer）：**完全正确**；
+5. 文案（左栏「返回主页」、去掉顶部提示/计数胶囊、底栏「装备已就绪  可以出击」、标题不再重复关卡名）与 3 列补空槽：**完全正确**。
+
+追加硬性要求（本轮已落接口，默认不启用）：
+> 必须留下可以自由选人的接口。可以选人的时候，底部会加提示「自由选人模式」，允许多选，多选时被选中的小人右上角带对勾图标。这一部分可以先不用实现，但必须把接口留下来。
+
+### 6.2 实装文件（全部表现层；数据/规则/状态所有者未变）
+
+| 文件 | 职责 |
+|---|---|
+| `game/scripts/ui/party_select_page.gd`（775 行） | 页面装配与流程：背景/书页/左栏/名单/卷宗框/立绘覆盖层/高难度简报；选人、配装回调、立绘开关、敌情简报、出击 3 步、自由选人接口与出击守卫 |
+| `party_select_style.gd` | 重制版样式库：版式常量、字体标签助手、所有右上切角方角矩形（`ChamferStyleBox`）工厂、浅玻璃 PopupMenu 主题 |
+| `party_select_widgets.gd` | 名单卡（整卡 Button + 元素胶囊 + 旋转 + 自由选人对勾位 + 小人/英文名/中文名/role）、空槽、配装数据助手（保留旧 API，退役旧深色 `fill_detail`/`_make_weapon_row` 等死代码） |
+| `party_select_detail.gd` | 右侧档案卷宗内容：名字/元素/数值图标/切角选择器 + 浅玻璃 PopupMenu/技能白框行/分段页签 + 信息片/出生位置胶囊 |
+| `party_select_title_rail.gd` | 左标题栏：Kicker/衬线「出击准备」/副题/关卡+地形/高难度 `kit.warning_strip`/返回主页 |
+| `party_select_footer.gd` | 底栏：状态文案 + 自由选人模式提示 + 返回/立绘/敌情简报/出击按钮定位 |
+| `party_select_art_overlay.gd` | 立绘覆盖层：622 宽右上切角浅玻璃面板 + 574×518 立绘托板 + 淡入淡出 |
+| `party_select_briefing_overlay.gd` | 高难度简报弹层：`kit.modal_panel_danger` 900×482 浅色红霜 + BriefingText + 关闭 |
+| `party_select_empty_slot.gd` | 空槽：方角 + 右上切角虚线轮廓 + 「空位」 |
+| `game/scripts/systems/campaign/party_builder.gd` | `default_loadout_of / default_weapon_of` 清理 JSON `null`：不再把 `str(null)="<null>"` 当装备 id 写入请求/存档（调查项 10 根治） |
+
+未新增任何 UI 素材；`ui_asset_catalog.json`（173 key / 203 文件）、`ui_style.gd`、`chamfer_style_box.gd`、所有 kit 图均未改。旧 `party_select.tscn` 根节点未改。
+
+### 6.3 自由选人接口（预留；默认关闭）
+
+```gdscript
+# 页面公开接口（party_select_page.gd）
+func set_free_selection_available(available: bool, candidates: Array = [],
+        max_select: int = 0, initial_selected: Array = []) -> void
+func is_free_selection_available() -> bool
+func is_free_selection_mode() -> bool
+func free_selection_candidates() -> Array[String]
+func free_selection_max() -> int
+func free_selection_selected() -> Array[String]
+func free_selection_hint_text() -> String   # 固定 "自由选人模式"
+const FREE_MODE_HINT_TEXT = "自由选人模式"
+```
+
+行为约定：
+- **默认关闭**：不调用时页面行为与审核通过的固定名单版完全一致。
+- `candidates` 为空时回退 `PartyBuilder.selectable`（本关非自动加入的必出人选，例：妖精村 = `["vodyanitsa"]`）；候选必须在本关名单内，否则 `Reject.warn("选人", "自由选人候选不在本关名单", ...)` 并跳过；全部非法/空候选 → 拒绝开启 + `Reject.warn` + 底栏错误文案，不静默。
+- `initial_selected` 为空默认勾选全部候选人；超过 `max_select` 时记录 `Reject.warn` 并截断到上限。`max_select=0` 表示不限。
+- 开启后：底栏左侧出现切角提示 **「自由选人模式」**（`FreeModeHint`/`FreeModeHintLabel`，状态文案右移避让）；候选人卡片可多选切换（真实点击/信号均可）；被勾选的卡片右上角显示 `kit.icon.check` 对勾徽标（`FreeSelectCheck`，同时卡片 meta `free_selected=true` 并高亮）；当前查看角色可以不是已勾选角色。
+- 超出上限 → 拒绝勾选，控制台 `Reject.warn("选人", "自由选人已满", ...)` + 底栏 `自由选人已满：最多可选 N 人` 双通道，不静默失败；仍会切到该角色查看档案。
+- 关闭 `set_free_selection_available(false)`：隐藏提示、清空候选/已选/上限、隐藏全部对勾，恢复普通单选查看。
+- **真正的自由选人队伍构建尚未接入**：`_build_party_members()` 在自由选人已开启且勾选结果与 `PartyBuilder.selected`（固定必出名单）不一致时，明确返回失败并 `Reject.warn("选人", "自由选人逻辑尚未接入，不能按当前勾选出击", ...)`；`_on_launch_pressed` 同步把原因写到底栏。后续接入时只需让队伍构建消费 `free_selection_selected()` 并放宽此守卫。
+- 状态所有权：候选/已选/上限只是页面本地展示状态（所有者 = `PartySelectPage`），不写 `PartyBuilder.selected`、不落盘、不发战斗请求；登记见 `doc/20261130_2251/STATE_OWNERS.md`。
+
+### 6.4 守卫与验收
+
+- `test_party_select_page.gd` 51 → **81 项**：保留固定名单/默认第一人详情/英文名在中文名前/无「·」「|」文案/旋转顺序/反复切换不堆积/出击 3 步/存档与请求/默认关卡来自数据等旧语义；更新为新契约并新增：切角 Button 整卡、空槽 3 列补 1、4 切角选择器 + 浅玻璃 PopupMenu 主题 + 旧 OptionButton 退役、4 分段页签 + 旧 TabContainer 退役 + 信息片、真实像素点击卡片/页签、立绘覆盖宽 622 + 与卷宗间隙 16、默认 `null` 配装规范空串、自由选人接口全部开关/多选对勾/上限拒绝（Reject + HUD）/出击拒绝/回退 selectable/非法候选拒绝。
+- `test_party_builder.gd` 21 → **23 项**：新增 JSON null 配装规范空串与默认主/副武器 id 守卫（旧 `str(null)` 代码会红）。
+- `test_vol3_difficulty_ui.gd` **69 项**：更新为新标题/地形、旧提示胶囊退役、底栏状态统一、3 列补 1 空槽、底栏按钮顺序（敌情简报 < 切换立绘 < 出击，全局坐标）、警告深红 `#6e1b24`；保留高难度警告文案精确、简报自动统计/排除假人/关闭/底栏不溢出。
+- `test_vol3_click_flow.gd` **23 项**：真实像素点击敌情简报打开/关闭在新页面与弹层上通过。
+- `test_ui_aspect.gd` **104 项**：选人页 1920×1080 / 1024×768 / 1280×1024 / 2560×1080 页面铺满且可见按钮在视口内通过。
+- 全量 `game/tools/run_all_tests.ps1`：**251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared`：**PASS**（章节审计 0 违规、四卷指纹一致、10,101 断言、WALL 53.3s）。素材/指纹未变（未重签）。
+- 实装实拍（本地 `_vendor/glass_evidence/选人调查/`）：
+  - `选人实装_妖精村_1920x1080.png`、`选人实装_高难度_1920x1080.png`、`选人实装_敌情简报_1920x1080.png`、`选人实装_立绘_1920x1080.png`、`选人实装_总览.png`
+  - `选人实装_自由选人模式_1920x1080.png`（真实点击取消一名候选人后：底部提示「自由选人模式」+ 阿廖莎右上角对勾 + 切换查看沃雅妮莎）
+  - `选人实装_配装下拉_1920x1080.png`（真实点击副武器选择器打开的浅玻璃 PopupMenu）
+  - `选人实装_4x3_1024x768.png`、`选人实装_超宽2560x1080.png`
+  - 方案预览与现状对照图仍保留在同一目录（`选人重构预览_*`、`现状_*`、`选人调查_现状总览.png`）。
+
+### 6.5 未做 / 下一步
+
+- 自由选人的**真正业务实现**（候选池数据/关卡配置、自由选人→队伍构建→存档/请求）按用户本轮口径未实现，仅留接口与守卫；外部接入点：`set_free_selection_available(...)` + `free_selection_selected()` + 放宽 `_build_party_members` 守卫。
+- 未生成“出击准备”专属新背景（用户确认复用雪湖 `kit.background.level_select`）。
+- 立绘仍仅 3 名角色有原图（沃雅妮莎/薇斯纳/奥黛塔）；阿廖莎/马克西姆/安妮西娅/帕拉萨提按现行口径隐藏立绘按钮，不伪造素材。
+- 未改选关/图鉴/存档/设置/战斗页；未新增 Autoload/数据面/状态所有者；无反向依赖（表现层→数据/规则只读）。
