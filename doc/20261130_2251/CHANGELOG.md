@@ -1,5 +1,15 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 11 阶段·地图战术 UI 定制化「苍星霜轨」：解耦 + 5 件新素材，用户授权自主验收）
+
+- 新增 doc/地图战术UI定制化_设计规范与交接.md（调查/色板/解耦/素材/验收/D-01…D-11）。
+- 解耦：新增 tactical_overlay_style.gd（唯一皮肤入口、缺图安全回退、prewarm、命中率切角牌）+ tactical_overlay_painter.gd（三层线、霜花角饰、星屑、瞄准线起点/准星、冰晶箭头、霜枝角括号；缺图回退矢量）；board_view/cover_overlay/selection_marker/retreat_marker 迁移；aim_line/range_outline/presenter/逻辑层零改动。
+- 素材（自主择优 auto_under_user_free_hand）：board.corner_star（imy42tuxje976b1 #1）、board.corner_bracket（同 job #0）、board.aim_reticle（imy42uf9xae575b #1）、board.peek_arrow（imy42uvih90d651 #0）、board.sparkle（imy42v6cj57dbb4 #0）；清单 127 key/157 文件。
+- 教训：_draw 内首次 load 贴图会画白色占位块 → 节点 _ready prewarm 修复。
+- 守卫/测试：新增 test_tactical_overlay_style.gd 16 项；test_ui_asset_catalog 37（157/127）；geometry/cover/selection/move_range/scene_flow 全绿；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.5s；指纹重签；ARCH/COMMIT PASS。
+- 实拍：doc/战斗内UI替换_第十一批_战术高亮_苍星霜轨_{3v3,vol1妖精村}_1920x1080.png。详见 DECISIONS 一六八。
+
+
 ## 2026-12-27（规范 v1.0 第十批·次级面板去圆角化：右上切角矩形统一，无新素材）
 
 - 真实章节排查：新增 tools/showcase/chapter_ui_audit.gd + chapter_ui_shot.gd；进 vol1 / vol2 / vol3 真实战斗点开面板并选目标，发现右侧 WaveBar 仍是旧深色纯色底（未随 INFO 卡片替换）、INFO 药丸 r=999 / Hediff 行 r=4 / 标题按钮默认 pressed，角色技能行 r=6 与行内图标按钮、技能槽、悔棋按钮仍是默认 Godot 圆角灰底。

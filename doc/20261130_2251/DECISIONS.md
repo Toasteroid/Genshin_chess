@@ -4514,3 +4514,28 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 battle_style.gd / wave_bar.gd / skill_slot.gd / undo_button.gd / character_skill_panel.gd（仅样式入口调用）/ chamfer_style_box.gd / 金标 / 3 测试 / showcase 工具；读 BattleHud._build_* / WaveBar._draw / InfoPanel._chip_row & hediff 行 / CharacterSkillPanel._build_row / SkillSlot.configure；用户路径：右侧 INFO（药丸 / Hediff 行 / 折叠头）、右上波次条、角色技能面板行与图标按钮、底部技能槽与悔棋、Toast——布局与点击语义不变，仅底板改右上切角玻璃。
 - 依赖方向：ui/chamfer_style_box.gd 为共享 UI 底层（只依赖 StyleBox）；battle_style → chamfer；无反向边、无状态所有者变化。
 - 未做 / 下一步：TurnOrderBar（左上行动轴深色底 / uid 条 / 框 r=8/3）、TurnBanner 回合与胜负横幅、StoryView 任务面板（r14）与标题卡（r4）、台词框重做、BOSS 血条与 hp/will/ammo 三量表、四档血条框。
+
+---
+
+## 一六八、2026-12-27 第 11 阶段·地图战术 UI 定制化「苍星霜轨」（用户二次授权；解耦 + 5 件新素材自主验收）
+
+**授权**（用户离开数小时，回来统一验收）：「对地图的战术部分（角色移动的蓝黄线、标识的绿线和红线、探身射击线、瞄准线等 UI）进行定制化改造……尽量多用全新定制的图片和素材，自主决策……整体风格和其他 UI 保持一致（克制、精美、唯美、Galgame 设计规范）……红线：替换任何 UI 层的东西都不应该影响战斗的逻辑（替换瞄准线素材不能崩盘），因此需要进一步解耦。」新建设计/交接文档：`doc/地图战术UI定制化_设计规范与交接.md`（含调查、色板、决策 D-01…D-11）。
+
+**调查**：`board_view.gd`（纯画布，所有 overlay 颜色/线宽硬编码）→ `RangeOutline`（范围几何）+ `AimLine`（瞄准线；blocked_ranges 与 LoS 等价 R-48）+ `CoverOverlay` + `SelectionMarker` + `RetreatMarker`；`battle_board_presenter.gd` 用只读逻辑入口算好几何推给画布。**几何 / presenter / 逻辑层零改动**。
+
+**解耦**：
+- 新增 `scripts/ui/battle/tactical_overlay_style.gd`（战术高亮层唯一皮肤入口：19 个语义色 token、线宽/虚线/装饰尺寸、5 个素材 key、`overlay_texture` 缺图安全返回 null + 只警告一次、`prewarm()` + 缓存、测试用 texture override、命中率切角玻璃牌；不写 `res://assets/ui/` 字面量）。
+- 新增 `scripts/ui/battle/tactical_overlay_painter.gd`（纯表现绘制：三层线范围描边 + 凸角霜花星饰 + 星屑；瞄准线三层虚线 + 起点霜星/终点准星；探身三层线 + 冰晶箭头；选中四角霜枝角括号；悬停/目标格框；命中率牌；**所有贴图为 null 时回退纯矢量**）。
+- `board_view.gd` / `cover_overlay.gd` / `selection_marker.gd` / `retreat_marker.gd` 改用 skin 入口与 painter（不再出现裸 Color/素材路径）；BoardView 增加 `_ready` prewarm；`aim_line.gd` / `range_outline.gd` / `battle_board_presenter.gd` 与逻辑层未改。
+- **实拍教训**：`_draw` 内首次 `load()` CompressedTexture2D 会以白色占位纹理绘制且不自动重绘（首轮实拍全成实心色块）→ `prewarm()` 在节点 `_ready`（首帧 draw 前）加载并缓存贴图后正常。
+
+**新素材**（`game_material.image`，每件 2 候选、自主择优；`selection: auto_under_user_free_hand`，用户回后统一验收）：`board.corner_star` 256²（job imy42tuxje976b1 #1）、`board.corner_bracket` 256²（同 job #0）、`board.aim_reticle` 512²（imy42uf9xae575b #1）、`board.peek_arrow` 256²（imy42uvih90d651 #0）、`board.sparkle` 128²（imy42v6cj57dbb4 #0）；预乘 Lanczos；清单 **122→127 key / 152→157 文件**；aim_origin 复用 corner_star（原计划 6 件缩为 5 件）。
+
+**视觉**：冷色三层线（外辉光 ×2 → 主彩线 → 霜白内芯 ×0.26 α0.80）；实线范围凸角 11px 霜花（α0.68）+ 稀疏星屑（6px，步长 56，每区域 ≤24，确定性）；虚线射程/候选去掉角饰；瞄准线冰蓝通段/绯红阻挡段 + 起点 28px 霜星 + 终点 48px 冰晶准星；探身箭头 28px 冰晶箭头头；选中四角 18px 霜枝括号；命中率深蓝墨切角玻璃牌 + 霜绿字（复用 ChamferStyleBox）。语义色相保持：蓝/黄=移动两档、绿=可选目标、红=危险/阻挡、青=探身、橙=掩体。
+
+**守卫/测试**：新增 `test_tactical_overlay_style.gd` **16 项**（19 色板 + 40 几何金标对拍；5 素材登记/尺寸/provenance/sha256 与磁盘一致；命中率牌；5 素材 override=null 后叠加层节点状态不变 + 真实 3v3 战斗推进会话/当前单位/几何状态不变；源码边界：无素材路径、无裸 Color、不引用逻辑类、几何函数保留）。`test_ui_asset_catalog` 37（157/127）；`test_battle_ui_decoupling` 134；`test_ui_battle_geometry` 34、`test_cover_overlay` 8、`test_selection_marker_layer` 7、`test_ui_battle_move_range` 33、`test_ui_battle_scene_flow` 117 全绿。
+**门禁**：指纹重签（共享素材新增）；`check_volumes -Scope shared` PASS（约 60s）；全量 **248 套件 / 10,018 断言 / 0 失败 / WALL 45.5s**；ARCH_GUARD / COMMIT_GUARD PASS。
+**实拍**：`doc/战斗内UI替换_第十一批_战术高亮_苍星霜轨_3v3_1920x1080.png`、`doc/战斗内UI替换_第十一批_战术高亮_苍星霜轨_vol1妖精村_1920x1080.png`（真实场景；修改前对照用第十批 vol1/3v3 图）；工具 `tools/showcase/tactical_overlay_shot.gd`。
+**影响面**：写 `tactical_overlay_style.gd` / `tactical_overlay_painter.gd` / board_view / cover_overlay / selection_marker / retreat_marker / 5 PNG(+.import) / 清单 / 金标 / 新测试 / showcase 工具 / 文档；读 presenter.sync_view / set_aim_line / set_peek_arrow_cells / target_intents.show_weapon_range / RangeOutline / AimLine；用户路径：选中单位→移动范围，选武器→绿色射程，选敌方→瞄准线/阻挡红段/准星/探身箭头/目标框，选中→四角括号，掩体开关→橙线，悬停敌人→命中率牌；布局/判定不变。
+**依赖方向**：tactical_overlay_style → UiStyle/Catalog/ChamferStyleBox；painter → style + RangeOutline/AimLine 几何 + AimLine.is_blocked；overlay 节点 → style/painter；无反向边、无环、无状态所有者变化；presenter/逻辑层未改。
+**未验证项**：4K/超宽屏下角饰/准星观感未实拍；探身箭头真实战斗触发场景使用合成坐标实拍（几何/painter 与真实预览共用 set_peek_arrow_cells）；命中率牌仅单测样式、未在真实悬停敌人截图；用户回来统一验收 5 件新素材（可单件替换/删除，缺图自动回退矢量）。

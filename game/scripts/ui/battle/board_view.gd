@@ -2,6 +2,8 @@ class_name BattleBoardView
 extends Node2D
 
 const CoverOverlayClass = preload("res://scripts/ui/battle/cover_overlay.gd")
+const TacticalOverlayStyleClass = preload("res://scripts/ui/battle/tactical_overlay_style.gd")
+const TacticalOverlayPainterClass = preload("res://scripts/ui/battle/tactical_overlay_painter.gd")
 ## 表现层：棋盘高亮层（UI-02 / UI-04）。
 ##
 ## 只画五类东西：
@@ -13,29 +15,9 @@ const CoverOverlayClass = preload("res://scripts/ui/battle/cover_overlay.gd")
 ## **不读逻辑状态**：全部由场景通过 set_* 推过来，它就是个纯画布。
 ## 也不做拾取（拾取在 BoardInteraction + ClickRouter）。
 
-## UI-12-B：地块不再是半透明填充，改成「连通区域外边界的一圈荧光描边」（对齐 XCOM2）。
-const ONE_AP_LINE: Color = Color(0.32, 0.72, 1.0, 0.95)
-const ALL_AP_LINE: Color = Color(1.0, 0.78, 0.25, 0.95)
-## 描边：向区域内缩 3px、凸角圆角半径 6px、线宽 2.5px
-const OUTLINE_INSET: float = 3.0
-## 圆角半径：只作用于凸角（凹角保持尖角，XCOM 也是这样）
-const OUTLINE_RADIUS: float = 8.0
-const OUTLINE_WIDTH: float = 2.5
-## 瞄准虚线
-const AIM_OK_COLOR: Color = Color(0.45, 0.80, 1.0, 0.95)
-const AIM_BLOCKED_COLOR: Color = Color(1.0, 0.30, 0.28, 0.95)
-const AIM_DASH: float = 7.0
-const AIM_GAP: float = 5.0
-const AIM_WIDTH: float = 2.0
-## 撤退区域：红色发光框线（演出指引）
-const EXIT_REGION_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
-const HOVER_LINE: Color = Color(1, 1, 1, 0.55)
-const SELECTED_LINE: Color = Color(1.0, 0.90, 0.30, 0.95)
-const TARGET_LINE: Color = Color(0.95, 0.35, 0.30, 0.95)
-const PEEK_LINE: Color = Color(0.45, 0.95, 1.0, 0.95)
-const LINE_WIDTH: float = 2.0
-const PEEK_WIDTH: float = 3.0
-const PEEK_HEAD: float = 7.0
+## 2026-12-27 第 11 阶段「苍星霜轨」：颜色 / 线宽 / 虚线节奏 / 装饰贴图统一在 tactical_overlay_style.gd；
+## 本文件只保留纯画布状态与绘制分派（几何语义 / 判定等价零改动）。
+
 
 var _one_ap: Array[Vector2i] = []
 var _all_ap: Array[Vector2i] = []
@@ -82,12 +64,14 @@ var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
 ## 命中率必须画在单位层之上（不能和棋盘一起被小人/血条盖住）。
 var _hit_label: Label = null
-const DEST_COLOR: Color = Color(1.0, 0.28, 0.24, 0.98)
-const WEAPON_RANGE_COLOR: Color = Color(0.30, 1.0, 0.42, 0.98)
-## 枭首候选格（敌人尸体）：绿色虚线，和武器射程区分开（更亮、更密）
-const CORPSE_CELLS_COLOR: Color = Color(0.36, 1.0, 0.58, 0.98)
+## 语义色 / 线宽 / 贴图统一在 TacticalOverlayStyle（第 11 阶段·苍星霜轨）。
 ## 掩体边界是独立静态层：只在开关/数据变化时重绘，不跟悬停重绘。
 var _cover_overlay: Node2D = null
+
+
+func _ready() -> void:
+	# 首帧绘制前预热 overlay 贴图（缺图也会在此时记录回退，不影响绘制）
+	TacticalOverlayStyleClass.prewarm()
 
 
 ## 传入可达格（传 null 表示清空）。
@@ -226,11 +210,9 @@ func _ensure_hit_label() -> void:
 	_hit_label.name = "HitChance"
 	_hit_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hit_label.size = Vector2(64, 26)
-	_hit_label.add_theme_font_size_override("font_size", 18)
-	_hit_label.add_theme_color_override("font_color", Color(0.30, 1.0, 0.42, 1.0))
-	_hit_label.add_theme_color_override("font_outline_color", Color(0.03, 0.08, 0.06, 1.0))
-	_hit_label.add_theme_constant_override("outline_size", 4)
+	_hit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hit_label.size = Vector2(68, 28)
+	TacticalOverlayPainterClass.apply_hit_label_style(_hit_label)
 	layer.add_child(_hit_label)
 
 
@@ -239,7 +221,7 @@ func _sync_hit_label() -> void:
 		return
 	var center: Vector2 = get_viewport().get_canvas_transform() * BoardInteraction.cell_center(_hit_chance_cell)
 	# 目标小人 + 血条/血量数字都在格心上方；命中率再抬高一层，避免被身体挡住。
-	_hit_label.position = center + Vector2(-32.0, -88.0)
+	_hit_label.position = center + Vector2(-34.0, -90.0)
 
 
 func _process(_delta: float) -> void:
@@ -338,84 +320,90 @@ func clear_all() -> void:
 
 func _draw() -> void:
 	var cell_size: float = float(BoardInteraction.CELL_SIZE)
-	# UI-12-B：按**连通区域**各画一圈圆角荧光描边（不填充、不合并轮廓）
+	# 2026-12-27 第 11 阶段「苍星霜轨」：几何语义完全不变，只换画法（三层线 + 角饰/星屑；缺图回退矢量）。
+	var base_opts: Dictionary = {
+		"inset": TacticalOverlayStyleClass.OUTLINE_INSET,
+		"radius": TacticalOverlayStyleClass.OUTLINE_RADIUS,
+		"width": TacticalOverlayStyleClass.OUTLINE_WIDTH,
+		"include_holes": false,
+	}
 	for group: Array in RangeOutline.components(_one_ap):
-		RangeOutline.draw_region(self, group, ONE_AP_LINE, cell_size,
-			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
+		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.ONE_AP_ACCENT, cell_size, base_opts)
 	for group: Array in RangeOutline.components(_all_ap):
-		RangeOutline.draw_region(self, group, ALL_AP_LINE, cell_size,
-			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
-	_draw_exit_region(cell_size)
-	_draw_weapon_range(cell_size)
-	_draw_skill_direction(cell_size)
-	_draw_corpse_cells(cell_size)
+		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.ALL_AP_ACCENT, cell_size, base_opts)
+	_draw_exit_region(cell_size, base_opts)
+	_draw_weapon_range(cell_size, base_opts)
+	_draw_skill_direction(cell_size, base_opts)
+	_draw_corpse_cells(cell_size, base_opts)
 	if _destination != BoardInteraction.OUT_OF_BOUNDS:
-		# 与移动范围完全同一套描边参数，只换颜色：不会把相邻格子的靶子盖住
+		var dest_opts: Dictionary = base_opts.duplicate()
+		dest_opts["sparkles"] = false
 		for group: Array in RangeOutline.components([_destination]):
-			RangeOutline.draw_region(self, group, DEST_COLOR, cell_size,
-				OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS)
-	# 瞄准虚线：蓝段正常、与阻挡格重合的段变红
+			TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.DANGER_ACCENT, cell_size, dest_opts)
 	if has_aim_line():
-		AimLine.draw(self,
+		TacticalOverlayPainterClass.draw_aim_line(self,
 			BoardInteraction.cell_center(_aim_from),
 			BoardInteraction.cell_center(_aim_to),
-			_aim_blocked, AIM_OK_COLOR, AIM_BLOCKED_COLOR,
-			AIM_DASH, AIM_GAP, AIM_WIDTH)
+			_aim_blocked,
+			TacticalOverlayStyleClass.AIM_OK_ACCENT,
+			TacticalOverlayStyleClass.AIM_BLOCKED_ACCENT)
 	if _hover != BoardInteraction.OUT_OF_BOUNDS:
-		draw_rect(BoardInteraction.cell_rect(_hover), HOVER_LINE, false, LINE_WIDTH)
-
+		TacticalOverlayPainterClass.draw_cell_frame(self, BoardInteraction.cell_rect(_hover),
+			TacticalOverlayStyleClass.HOVER_ACCENT, TacticalOverlayStyleClass.LINE_WIDTH)
 	if _target != BoardInteraction.OUT_OF_BOUNDS:
-		draw_rect(BoardInteraction.cell_rect(_target), TARGET_LINE, false, LINE_WIDTH)
+		TacticalOverlayPainterClass.draw_cell_frame(self, BoardInteraction.cell_rect(_target),
+			TacticalOverlayStyleClass.TARGET_ACCENT, TacticalOverlayStyleClass.LINE_WIDTH)
 	if _peek_from != BoardInteraction.OUT_OF_BOUNDS and _peek_to != BoardInteraction.OUT_OF_BOUNDS:
 		_draw_peek_arrow(
 			BoardInteraction.cell_center(_peek_from), BoardInteraction.cell_center(_peek_to))
 
 
-
-## 撤退区域：红色发光框线（和移动范围同一套圆角几何，只换颜色）
-func _draw_exit_region(cell_size: float) -> void:
+## 撤退区域：绯晶红三层线（和移动范围同一套圆角几何，宽 ×1.6）。
+func _draw_exit_region(cell_size: float, base_opts: Dictionary) -> void:
 	if _exit_region.is_empty():
 		return
+	var opts: Dictionary = base_opts.duplicate()
+	opts["width"] = float(base_opts.get("width", TacticalOverlayStyleClass.OUTLINE_WIDTH)) * TacticalOverlayStyleClass.EXIT_WIDTH_MULT
+	opts["sparkles"] = false
 	for group: Array in RangeOutline.components(_exit_region):
-		RangeOutline.draw_region(self, group, EXIT_REGION_COLOR, cell_size,
-			OUTLINE_WIDTH * 1.6, OUTLINE_INSET, OUTLINE_RADIUS)
+		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.DANGER_ACCENT, cell_size, opts)
 
 
-## 绿色武器射程：与移动范围同一套圆角几何，但描边改为虚线。
-func _draw_weapon_range(cell_size: float) -> void:
+## 武器射程：翠星绿虚轨（三层虚线 + 角饰）。
+func _draw_weapon_range(cell_size: float, base_opts: Dictionary) -> void:
 	if _weapon_range.is_empty():
 		return
+	var opts: Dictionary = base_opts.duplicate()
+	opts["dashed"] = true
+	opts["dash"] = TacticalOverlayStyleClass.WEAPON_DASH
+	opts["sparkles"] = false
+	opts["ornaments"] = false
 	for group: Array in RangeOutline.components(_weapon_range):
-		RangeOutline.draw_dashed_region(self, group, WEAPON_RANGE_COLOR, cell_size,
-			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false, 8.0)
+		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.WEAPON_RANGE_ACCENT, cell_size, opts)
 
 
-func _draw_skill_direction(cell_size: float) -> void:
+func _draw_skill_direction(cell_size: float, base_opts: Dictionary) -> void:
 	if _skill_direction_cells.is_empty():
 		return
+	var opts: Dictionary = base_opts.duplicate()
+	opts["sparkles"] = false
 	for group: Array in RangeOutline.components(_skill_direction_cells):
-		RangeOutline.draw_region(self, group, Color(0.35, 0.92, 1.0, 0.95), cell_size,
-			OUTLINE_WIDTH, OUTLINE_INSET, OUTLINE_RADIUS, false)
+		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.SKILL_DIRECTION_ACCENT, cell_size, opts)
 
 
-## 枭首候选尸体格：绿色虚线区域（与武器射程的绿虚线同款，但更亮）
-func _draw_corpse_cells(cell_size: float) -> void:
+## 技能候选格（枭首尸体 / 抱起倒地友方）：极光青绿虚轨（更亮、更密）。
+func _draw_corpse_cells(cell_size: float, base_opts: Dictionary) -> void:
 	if _corpse_cells.is_empty():
 		return
+	var opts: Dictionary = base_opts.duplicate()
+	opts["dashed"] = true
+	opts["dash"] = TacticalOverlayStyleClass.CANDIDATE_DASH
+	opts["width"] = float(base_opts.get("width", TacticalOverlayStyleClass.OUTLINE_WIDTH)) * TacticalOverlayStyleClass.CANDIDATE_WIDTH_MULT
+	opts["sparkles"] = false
+	opts["ornaments"] = false
 	for group: Array in RangeOutline.components(_corpse_cells):
-		RangeOutline.draw_dashed_region(self, group, CORPSE_CELLS_COLOR, cell_size,
-			OUTLINE_WIDTH * 1.2, OUTLINE_INSET, OUTLINE_RADIUS, false, 6.0)
+		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.SKILL_CANDIDATE_ACCENT, cell_size, opts)
 
 
 func _draw_peek_arrow(from: Vector2, to: Vector2) -> void:
-	draw_line(from, to, PEEK_LINE, PEEK_WIDTH)
-	var direction: Vector2 = (to - from).normalized()
-	if direction == Vector2.ZERO:
-		return
-	var normal: Vector2 = Vector2(-direction.y, direction.x)
-	var base: Vector2 = to - direction * PEEK_HEAD
-	draw_colored_polygon(PackedVector2Array([
-		to,
-		base + normal * (PEEK_HEAD * 0.6),
-		base - normal * (PEEK_HEAD * 0.6),
-	]), PEEK_LINE)
+	TacticalOverlayPainterClass.draw_peek_arrow(self, from, to, TacticalOverlayStyleClass.PEEK_ACCENT)

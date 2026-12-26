@@ -178,3 +178,10 @@
 - 真实章节排查：vol1/vol2/vol3 真实战斗双面板并存（波次条 + INFO 卡片）、角色技能行、技能槽、悔棋、Toast 全部排查；发现 WaveBar 旧深色底未替换、INFO 药丸 r=999、Hediff 行 r=4、默认 Godot Button 灰底圆角 r=3。
 - 已改：ChamferStyleBox（右上 45° 切角精确几何底板）统一接入 INFO 药丸 / Hediff 行 / 标题按钮 pressed / 波次条（浅玻璃 + 深蓝墨字）/ Toast / 角色技能行 + 图标按钮 / 技能槽 / 悔棋；金标新增 chamfer 段，decoupling 133→134。
 - 仍未做：行动轴（TurnOrderBar）、回合/胜负横幅、任务面板与标题卡、台词框、BOSS 血条与三量表、四档血条框。
+
+## 2026-12-27 第 11 阶段（地图战术 UI 定制化·苍星霜轨）
+
+- 新增 doc/地图战术UI定制化_设计规范与交接.md；新增 tactical_overlay_style.gd（唯一皮肤入口，19 色/40 几何/5 素材 key，缺图安全回退 + prewarm）+ tactical_overlay_painter.gd（三层线/霜花角饰/星屑/瞄准线起点准星/冰晶箭头/霜枝角括号；缺图回退矢量）。
+- board_view / cover_overlay / selection_marker / retreat_marker 迁移；aim_line / range_outline / presenter / 逻辑层零改动。
+- 5 件新素材：board.corner_star / corner_bracket / aim_reticle / peek_arrow / sparkle（game_material.image，自主择优 auto_under_user_free_hand；清单 127 key / 157 文件）；实拍 doc/战斗内UI替换_第十一批_战术高亮_苍星霜轨_{3v3,vol1妖精村}_1920x1080.png。
+- 守卫：test_tactical_overlay_style 16 项；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.5s。
