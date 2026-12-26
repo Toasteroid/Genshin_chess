@@ -30,7 +30,7 @@
 
 **2026-12-27 守卫补齐（宽高比 + 架构）**：`test_ui_aspect.gd` 的 `PAGES` 追加 `party_select`/`saves`，新增 `_test_battle_hud_fit()`（1920×1080 / 4:3 / 5:4 / 超宽四档设计视口：HUD 建出、`hud.host` 可见 Button 与 8 个关键面板都在视口内），74→**104 项**；ARCH_GUARD 新增「systems 不引用 ui」「core/systems 不持有 UI 素材路径（assets/ui）」（10→**12** 项），图鉴头像存在性校验从 `systems/CodexCatalog` 迁到 `ui/CodexRoster.missing_avatar_entries` + `CodexPage` 逐条 `push_error`，`test_codex_page` 46→**48 项**；全量 **247 套件 / 9,969 断言 / 0 失败 / WALL 77.8s**，`check_volumes -Scope shared` **208s PASS**（四卷指纹不变）。
 
-**2026-12-27 第七批（大件·装饰面板：INFO 三张卡片）**：用户逐张选定（job `imy40j5micbf0d1` 候选 1 / `imy40j5mx096a01` 候选 0 / `imy40j5nde98b66` 候选 1）→ 新素材 `button.panel_info_battle/unit/preview`（512×128 / 256×256 / 512×256；nine_slice 0 / 35 / 0；provenance `user_final_acceptance`；清单 **118 key/148 文件**）；`info_card_style(kind)` 改 `StyleBoxTexture`、`info_panel._card(kind)`；金标 `info_panel.card` 改三 kind；`test_ui_asset_catalog` **35 项**、`test_battle_ui_decoupling` 133（35 key）、`test_ui_battle_info_panel` 33、`test_ui_aspect` 104 全绿；重签指纹；实拍 `doc/战斗内UI替换_第七批_INFO装饰卡片_3v3_我方回合_1920x1080.png`；`check_volumes -Scope shared` **60s PASS**；全量 **247 套件 / 10,001 断言 / 0 失败 / WALL 43.0s**。其余大件继续逐件生成 + 用户把关。
+**2026-12-27 第七批（大件·装饰面板：INFO 三张卡片）**：用户逐张选定（job `imy40j5micbf0d1` 候选 1 / `imy40j5mx096a01` 候选 0 / `imy40j5nde98b66` 候选 1）→ 新素材 `button.panel_info_battle/unit/preview`（512×128 / 256×256 / 512×256；nine_slice 0 / 35 / 0；provenance `user_final_acceptance`；清单 **118 key/148 文件**）；`info_card_style(kind)` 改 `StyleBoxTexture`、`info_panel._card(kind)`；金标 `info_panel.card` 改三 kind；`test_ui_asset_catalog` **35 项**、`test_battle_ui_decoupling` 133（35 key）、`test_ui_battle_info_panel` 33、`test_ui_aspect` 104 全绿；重签指纹；实拍 `doc/战斗内UI替换_第七批_INFO装饰卡片_3v3_我方回合_1920x1080.png`；`check_volumes -Scope shared` **60s PASS**；全量 **247 套件 / 10,002 断言 / 0 失败 / WALL 43.0s**。其余大件继续逐件生成 + 用户把关。
 
 **2026-12-27 第六批（大件·装饰面板：角色技能面板底板）**：用户要求「每件单独定制生成、亲自把关」；第 1 件 job `imy402q8q7323a8` 候选 1 经用户选定 → 新素材 `button.panel_character_skill`（512×512、九宫格 70、provenance `user_final_acceptance`；清单 115 key/145 文件）；`character_panel_style()` 改 `StyleBoxTexture`；宿主放大 500×520、内边距 70/70/60/54；金标改纹理/边距；`test_ui_asset_catalog` **34 项**、`test_battle_ui_decoupling` 133（32 key + 文案禁分隔符守卫）、`test_character_skill_panel` 18、`test_ui_aspect` 104 全绿；实拍 `doc/战斗内UI替换_第六批_角色技能面板装饰底_3v3_我方回合_1920x1080.png`；`check_volumes -Scope shared` **226s PASS**；全量 **247 套件 / 9,995 断言 / 0 失败 / WALL 80.1s**。同时按用户指出修复角色技能面板 3 处禁用分隔符「·」（`当前单位 · N 个技能` 改为 `当前单位的角色技能`、`AP · CD`/`%s · %s` 改全角逗号）并新增守卫；重签四卷指纹（新增共享资产）。其余大件（INFO 卡片/展开按钮/底部技能横条/行动轴等）继续逐件生成 + 用户把关。
 
@@ -362,3 +362,10 @@ BattleHUD
 3. 开工前先拍一份当前 `battle_3v3` 我方回合截图（本文截图可作 1920×1080 基线）；改名/移动 UI 节点前先看 `test_ui_structure`、`test_hud_layout`、`test_ui_panel_click_through` 的结构断言。
 4. 任何素材改动必须登记 provenance 并按清单更新 `test_ui_asset_catalog`；先保留旧素材与候选，不删除。
 5. 当前 HEAD 的基线与 Gitee 状态见主交接和 `doc/开幕欢迎页_Splash技术规范与素材清单.md` §9；战斗 UI 改动应单独成提交，提交正文按模板写影响层/影响卷/共享层/基线/未验证项。
+
+## 2026-12-27 第 10 批（次级面板去圆角化）
+
+- 用户口径：右侧栏圆角药丸/圆角矩形「AI 味」→ 统一成局外页面用的右上切角矩形（geo.sheet 语言）。
+- 真实章节排查：vol1/vol2/vol3 真实战斗双面板并存（波次条 + INFO 卡片）、角色技能行、技能槽、悔棋、Toast 全部排查；发现 WaveBar 旧深色底未替换、INFO 药丸 r=999、Hediff 行 r=4、默认 Godot Button 灰底圆角 r=3。
+- 已改：ChamferStyleBox（右上 45° 切角精确几何底板）统一接入 INFO 药丸 / Hediff 行 / 标题按钮 pressed / 波次条（浅玻璃 + 深蓝墨字）/ Toast / 角色技能行 + 图标按钮 / 技能槽 / 悔棋；金标新增 chamfer 段，decoupling 133→134。
+- 仍未做：行动轴（TurnOrderBar）、回合/胜负横幅、任务面板与标题卡、台词框、BOSS 血条与三量表、四档血条框。

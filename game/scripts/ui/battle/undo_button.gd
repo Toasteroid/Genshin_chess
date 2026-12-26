@@ -21,6 +21,7 @@ var _icon_texture: Texture2D = null
 
 
 func _ready() -> void:
+	BattleStyleClass.apply_hud_slot_button(self)
 	custom_minimum_size = Vector2(SIZE, SIZE)
 	if _icon_texture == null:
 		_icon_texture = BattleStyleClass.undo_icon()
@@ -30,7 +31,7 @@ func _ready() -> void:
 		icon = _icon_texture
 		icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		size = Vector2(SIZE, SIZE)
-	flat = true
+	flat = false
 	pressed.connect(_on_pressed)
 	set_availability(false, "还没有走过")
 

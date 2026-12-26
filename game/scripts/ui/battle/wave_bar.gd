@@ -56,8 +56,16 @@ func lines() -> Array[String]:
 func _draw() -> void:
 	if total_waves <= 0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BattleStyleClass.WAVE_BG_COLOR, true)
-	draw_rect(Rect2(Vector2.ZERO, size), BattleStyleClass.WAVE_BORDER_COLOR, false, 1.5)
+	# 2026-12-27 第 10 批：右上切角矩形（对齐局外页面 geo.sheet 的切角语言）+ 淡玻璃 + 深蓝墨字
+	var cut: float = minf(BattleStyleClass.WAVE_CUT, size.y * 0.42)
+	var pts: PackedVector2Array = PackedVector2Array([
+		Vector2(0.0, 0.0), Vector2(size.x - cut, 0.0), Vector2(size.x, cut),
+		Vector2(size.x, size.y), Vector2(0.0, size.y),
+	])
+	draw_colored_polygon(pts, BattleStyleClass.WAVE_BG_COLOR)
+	var outline: PackedVector2Array = PackedVector2Array(pts)
+	outline.append(pts[0])
+	draw_polyline(outline, BattleStyleClass.WAVE_BORDER_COLOR, 1.5, true)
 	var title: String = text()
 	var sub: String = sub_text()
 	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE,

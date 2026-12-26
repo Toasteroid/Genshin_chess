@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第十批·次级面板去圆角化：右上切角矩形统一，无新素材）
+
+- 真实章节排查：新增 tools/showcase/chapter_ui_audit.gd + chapter_ui_shot.gd；进 vol1 / vol2 / vol3 真实战斗点开面板并选目标，发现右侧 WaveBar 仍是旧深色纯色底（未随 INFO 卡片替换）、INFO 药丸 r=999 / Hediff 行 r=4 / 标题按钮默认 pressed，角色技能行 r=6 与行内图标按钮、技能槽、悔棋按钮仍是默认 Godot 圆角灰底。
+- 改动：新增 scripts/ui/chamfer_style_box.gd（右上 45° 切角精确几何底板，淡玻璃 + 深蓝灰细边 + 霜白内线）；BattleStyle.chamfer_style 统一接入 Toast / 角色技能行 / Hediff 行 / INFO 药丸 / 技能槽 / 悔棋 / 角色行图标按钮；apply_info_header_button 补 pressed/focus 空样式；wave_bar 改切角多边形 + 晨雪玻璃 / 深蓝墨字（WAVE_CUT 10）。
+- 金标 / 测试：金标新增 chamfer 段；test_battle_ui_decoupling 133→134、test_hud_layout 22、test_character_skill_panel 18 全绿；实拍 doc/战斗内UI替换_第十批_切角次级面板_{vol1妖精村,vol2贝特佳勒湖,vol3军事演习,3v3}_1920x1080.png + 修改前对照。
+- 门禁：check_volumes -Scope shared PASS；全量 247 套件 / 10,002 断言 / 0 失败 / WALL 46.8s。详见 DECISIONS 一六七。
+
+
 ## 2026-12-27（规范 v1.0 第九批·大件·装饰条：底部技能横条底，用户亲自把关候选 1）
 
 - 素材（用户选定）：button.hud_skill_strip（job imy41rhf0f385e4 候选 1，2048×512 → 416×104；三段拉伸 左右 72 / 上下 38；provenance user_final_acceptance）；清单 122 key/152 文件（原 121/151）。

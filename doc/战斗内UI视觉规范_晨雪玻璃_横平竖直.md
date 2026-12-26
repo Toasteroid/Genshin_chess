@@ -171,3 +171,10 @@
 - 路线按钮与素材集中管理：`doc/选关路线按钮与UI素材集中管理_交接.md`
 - 代码入口：`game/scripts/ui/battle/battle_style.gd`、`game/data/ui/ui_asset_catalog.json`、`game/tests/test_battle_ui_decoupling.gd`、`game/tests/fixtures/battle_ui_asset_golden.json`、`game/tests/fixtures/battle_ui_skin_golden.json`、`game/tests/test_hud_layout.gd`
 - 1920×1080 基线截图：`doc/战斗内UI现状_3v3_我方回合_1920x1080.png`
+
+## 2026-12-27 第 10 批（次级面板去圆角化）
+
+- 用户口径：右侧栏圆角药丸/圆角矩形「AI 味」→ 统一成局外页面用的右上切角矩形（geo.sheet 语言）。
+- 真实章节排查：vol1/vol2/vol3 真实战斗双面板并存（波次条 + INFO 卡片）、角色技能行、技能槽、悔棋、Toast 全部排查；发现 WaveBar 旧深色底未替换、INFO 药丸 r=999、Hediff 行 r=4、默认 Godot Button 灰底圆角 r=3。
+- 已改：ChamferStyleBox（右上 45° 切角精确几何底板）统一接入 INFO 药丸 / Hediff 行 / 标题按钮 pressed / 波次条（浅玻璃 + 深蓝墨字）/ Toast / 角色技能行 + 图标按钮 / 技能槽 / 悔棋；金标新增 chamfer 段，decoupling 133→134。
+- 仍未做：行动轴（TurnOrderBar）、回合/胜负横幅、任务面板与标题卡、台词框、BOSS 血条与三量表、四档血条框。

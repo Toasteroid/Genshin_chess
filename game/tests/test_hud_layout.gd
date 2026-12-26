@@ -58,10 +58,9 @@ func _test_skin_matches_golden(hud) -> void:
 	var golden: Dictionary = raw as Dictionary
 	var toast_spec: Dictionary = golden.get("toast", {}) as Dictionary
 	hud.show_toast("皮肤金标对拍")
-	var toast_style: StyleBoxFlat = hud.toast_panel.get_theme_stylebox("panel") as StyleBoxFlat \
-		if hud.toast_panel != null else null
-	_check("运行时 Toast 样式 = 金标（bg/边/圆角/内边距/字号/字色）",
-		toast_style != null and _style_matches(toast_style, toast_spec)
+	var toast_style: StyleBox = hud.toast_panel.get_theme_stylebox("panel") if hud.toast_panel != null else null
+	_check("运行时 Toast 右上切角底板 = 金标（bg/边/切角/内边距/字号/字色）",
+		_chamfer_matches(toast_style, toast_spec)
 		and is_equal_approx(toast_style.content_margin_left, float(toast_spec.get("pad_x", -1.0)))
 		and is_equal_approx(toast_style.content_margin_top, float(toast_spec.get("pad_y", -1.0)))
 		and hud.toast_label.get_theme_font_size("font_size") == int(toast_spec.get("font_size", -1))
@@ -104,6 +103,16 @@ func _toggle_matches(button: Button, spec: Dictionary) -> bool:
 		and _color_close(hover.modulate_color, spec.get("hover_modulate", [])) \
 		and button.get_theme_font_size("font_size") == int(spec.get("font_size", -1)) \
 		and _color_close(button.get_theme_color("font_color"), spec.get("font_color", []))
+
+
+func _chamfer_matches(style: StyleBox, spec: Dictionary) -> bool:
+	if style == null or style.get_script() == null:
+		return false
+	if str(style.get_script().resource_path) != "res://scripts/ui/chamfer_style_box.gd":
+		return false
+	return _color_close(style.get("bg_color"), spec.get("bg", [])) \
+		and _color_close(style.get("border_color"), spec.get("border", [])) \
+		and is_equal_approx(float(style.get("cut_size")), float(spec.get("cut", -1.0)))
 
 
 func _style_matches(style: StyleBoxFlat, spec: Dictionary) -> bool:

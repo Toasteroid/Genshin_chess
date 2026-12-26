@@ -91,6 +91,7 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 	row.add_child(h)
 
 	var icon_button: Button = Button.new()
+	BattleStyleClass.apply_skill_row_button(icon_button)
 	icon_button.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 	icon_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if ResourceLoader.exists(entry.icon_path):

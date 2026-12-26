@@ -43,11 +43,12 @@ func _run() -> void:
 				and panel_style.texture_margin_left == want_panel.texture_margin_left
 				and panel_style.texture_margin_top == want_panel.texture_margin_top)
 			var row0: PanelContainer = panel.row_of(&"alyosha_aim")
-			var row_style: StyleBoxFlat = row0.get_theme_stylebox("panel") as StyleBoxFlat if row0 != null else null
-			var want_row: StyleBoxFlat = BattleStyleClass.character_row_style()
-			_check("技能行样式来自 BattleStyle 皮肤入口（bg/圆角/内边距一致）",
-				row_style != null and row_style.bg_color.is_equal_approx(want_row.bg_color)
-				and row_style.corner_radius_top_left == want_row.corner_radius_top_left
+			var row_style: StyleBox = row0.get_theme_stylebox("panel") if row0 != null else null
+			var want_row: StyleBox = BattleStyleClass.character_row_style()
+			_check("技能行样式来自 BattleStyle 皮肤入口（右上切角底板 bg/切角/内边距一致）",
+				row_style != null and want_row != null and row_style.get_script() == want_row.get_script()
+				and row_style.get("bg_color") == want_row.get("bg_color")
+				and is_equal_approx(float(row_style.get("cut_size")), float(want_row.get("cut_size")))
 				and is_equal_approx(row_style.content_margin_left, want_row.content_margin_left)
 				and is_equal_approx(row_style.content_margin_top, want_row.content_margin_top))
 			var entries: Array[SkillCatalog.Entry] = panel.visible_entries()

@@ -54,6 +54,7 @@ func _run() -> void:
 	_test_hud_skin_extraction()
 	_test_skin_golden_parity()
 	_test_component_skin_parity()
+	_test_chamfer_controls_parity()
 	_test_hud_component_skin_extraction()
 	_test_draw_widget_skin_extraction()
 	_test_draw_widget_skin_parity()
@@ -189,9 +190,9 @@ func _test_skin_golden_parity() -> void:
 		return
 	var golden: Dictionary = raw as Dictionary
 	var toast: Dictionary = golden.get("toast", {}) as Dictionary
-	var toast_style: StyleBoxFlat = BattleStyleClass.hud_toast_style()
-	_check("HUD 皮肤：Toast 样式与金标一致（bg/边/圆角/内边距/字号/字色）",
-		toast_style != null and _style_matches(toast_style, toast)
+	var toast_style: StyleBox = BattleStyleClass.hud_toast_style()
+	_check("HUD 皮肤：Toast 右上切角底板与金标一致（bg/边/切角/内边距/字号/字色）",
+		_chamfer_matches(toast_style, toast)
 		and is_equal_approx(toast_style.content_margin_left, float(toast.get("pad_x", -1.0)))
 		and is_equal_approx(toast_style.content_margin_right, float(toast.get("pad_x", -1.0)))
 		and is_equal_approx(toast_style.content_margin_top, float(toast.get("pad_y", -1.0)))
@@ -473,11 +474,12 @@ func _test_draw_widget_skin_parity() -> void:
 		and _color_close(BattleStyleClass.BANNER_EDGE_COLOR, bg.get("edge_color", []))
 		and _color_close(BattleStyleClass.BANNER_EDGE_DIM_COLOR, bg.get("edge_dim", [])))
 	var wg: Dictionary = g.get("wave_bar", {}) as Dictionary
-	_check("皮肤金标：波次条 4 色与金标一致",
+	_check("皮肤金标：波次条右上切角 4 色 + 切角尺寸与金标一致",
 		_color_close(BattleStyleClass.WAVE_BG_COLOR, wg.get("bg", []))
 		and _color_close(BattleStyleClass.WAVE_BORDER_COLOR, wg.get("border", []))
 		and _color_close(BattleStyleClass.WAVE_TITLE_COLOR, wg.get("title", []))
-		and _color_close(BattleStyleClass.WAVE_SUB_COLOR, wg.get("sub", [])))
+		and _color_close(BattleStyleClass.WAVE_SUB_COLOR, wg.get("sub", []))
+		and is_equal_approx(BattleStyleClass.WAVE_CUT, float(wg.get("cut", -1.0))))
 	var sg: Dictionary = g.get("skill_slot", {}) as Dictionary
 	_check("皮肤金标：技能槽可用/置灰 modulate 与金标一致",
 		_color_close(BattleStyleClass.SLOT_AVAILABLE_MODULATE, sg.get("available_modulate", []))
@@ -575,9 +577,9 @@ func _test_component_skin_parity() -> void:
 		and cpanel_style.texture_margin_top == int(cpanel_spec.get("margin", -1))
 		and cpanel_style.texture_margin_bottom == int(cpanel_spec.get("margin", -1)))
 	var row_spec: Dictionary = cg.get("row", {}) as Dictionary
-	var row_style: StyleBoxFlat = BattleStyleClass.character_row_style()
-	_check("皮肤金标：角色技能行（bg/圆角/内边距/无边框）",
-		_style_matches(row_style, row_spec)
+	var row_style: StyleBox = BattleStyleClass.character_row_style()
+	_check("皮肤金标：角色技能行（右上切角 bg/边/切角/内边距）",
+		_chamfer_matches(row_style, row_spec)
 		and is_equal_approx(row_style.content_margin_left, float(row_spec.get("pad_x", -1.0)))
 		and is_equal_approx(row_style.content_margin_top, float(row_spec.get("pad_y", -1.0))))
 	var label_checks: Array = [
@@ -650,18 +652,19 @@ func _test_component_skin_parity() -> void:
 		and header.get_theme_stylebox("normal") is StyleBoxEmpty
 		and header.get_theme_stylebox("hover") is StyleBoxEmpty)
 	header.free()
-	var hrow_header: StyleBoxFlat = BattleStyleClass.info_hediff_row_style(true)
-	var hrow_normal: StyleBoxFlat = BattleStyleClass.info_hediff_row_style(false)
+	var hrow_header: StyleBox = BattleStyleClass.info_hediff_row_style(true)
+	var hrow_normal: StyleBox = BattleStyleClass.info_hediff_row_style(false)
 	var hspec_base: Dictionary = {
-		"border_width": 0,
-		"radius": ig.get("hediff_radius", -1),
+		"border": ig.get("hediff_border", []),
+		"border_width": 1.0,
+		"cut": ig.get("hediff_cut", -1),
 	}
 	var hh: Dictionary = hspec_base.duplicate()
 	hh["bg"] = ig.get("hediff_header_bg", [])
 	var hn: Dictionary = hspec_base.duplicate()
 	hn["bg"] = ig.get("hediff_row_bg", [])
-	_check("皮肤金标：Hediff 行样式（表头/正文 bg、圆角、内边距）",
-		_style_matches(hrow_header, hh) and _style_matches(hrow_normal, hn)
+	_check("皮肤金标：Hediff 行右上切角样式（表头/正文 bg、边、切角、内边距）",
+		_chamfer_matches(hrow_header, hh) and _chamfer_matches(hrow_normal, hn)
 		and is_equal_approx(hrow_header.content_margin_left, float(ig.get("hediff_pad_x", -1.0)))
 		and is_equal_approx(hrow_header.content_margin_top, float(ig.get("hediff_pad_y", -1.0))))
 	_check("皮肤金标：Hediff 字色 + 公式字号",
@@ -725,6 +728,76 @@ func _test_hud_component_skin_extraction() -> void:
 		and info_src.contains("BattleStyleClass.apply_info_header_button(")
 		and info_src.contains("BattleStyleClass.info_hediff_row_style(")
 		and info_src.contains("BattleStyleClass.apply_info_formula("))
+
+
+func _chamfer_matches(style: StyleBox, spec: Dictionary) -> bool:
+	if style == null or style.get_script() == null:
+		return false
+	if str(style.get_script().resource_path) != "res://scripts/ui/chamfer_style_box.gd":
+		return false
+	return _color_close(style.get("bg_color"), spec.get("bg", [])) \
+		and _color_close(style.get("border_color"), spec.get("border", [])) \
+		and is_equal_approx(float(style.get("border_width")), float(spec.get("border_width", -1.0))) \
+		and is_equal_approx(float(style.get("cut_size")), float(spec.get("cut", -1.0)))
+
+
+## 2026-12-27 第 10 批：HUD 次级面板/按钮切角底板（INFO 药丸/状态行、技能槽、悔棋、角色行图标按钮）金标对拍。
+func _test_chamfer_controls_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	if not (raw is Dictionary):
+		_check("切角底板金标可读", false)
+		return
+	var golden: Dictionary = raw as Dictionary
+	var ig: Dictionary = golden.get("info_panel", {}) as Dictionary
+	var cc: Dictionary = golden.get("chamfer", {}) as Dictionary
+	var slot_spec: Dictionary = cc.get("slot", {}) as Dictionary
+	var row_icon_spec: Dictionary = cc.get("row_icon", {}) as Dictionary
+	var slot: Button = Button.new()
+	BattleStyleClass.apply_hud_slot_button(slot)
+	var slot_n: StyleBox = slot.get_theme_stylebox("normal")
+	var slot_h: StyleBox = slot.get_theme_stylebox("hover")
+	var slot_p: StyleBox = slot.get_theme_stylebox("pressed")
+	var slot_h_spec: Dictionary = slot_spec.duplicate()
+	slot_h_spec["bg"] = slot_spec.get("hover_bg", [])
+	var slot_p_spec: Dictionary = slot_spec.duplicate()
+	slot_p_spec["bg"] = slot_spec.get("pressed_bg", [])
+	var undo: Button = Button.new()
+	BattleStyleClass.apply_hud_slot_button(undo)
+	var undo_n: StyleBox = undo.get_theme_stylebox("normal")
+	var row_btn: Button = Button.new()
+	BattleStyleClass.apply_skill_row_button(row_btn)
+	var row_h_spec: Dictionary = row_icon_spec.duplicate()
+	row_h_spec["bg"] = row_icon_spec.get("hover_bg", [])
+	var pill: PanelContainer = BattleStyleClass.info_pill("HP 1/1", BattleStyleClass.INFO_CHIP_BG, BattleStyleClass.INFO_CHIP_HP)
+	var pill_style: StyleBox = pill.get_theme_stylebox("panel")
+	var hp_c: Color = BattleStyleClass.INFO_CHIP_HP
+	var chip_spec: Dictionary = {
+		"bg": ig.get("chip_bg", []),
+		"border": [hp_c.r, hp_c.g, hp_c.b, hp_c.a],
+		"border_width": ig.get("chip_border_width", -1.0),
+		"cut": ig.get("chip_cut", -1.0),
+	}
+	var hediff_style: StyleBox = BattleStyleClass.info_hediff_row_style(false)
+	var hediff_spec: Dictionary = {
+		"bg": ig.get("hediff_row_bg", []),
+		"border": ig.get("hediff_border", []),
+		"border_width": 1.0,
+		"cut": ig.get("hediff_cut", -1.0),
+	}
+	_check("HUD 次级面板切角底板：技能槽/悔棋三态 + 角色行图标按钮 + INFO 药丸/Hediff 行（右上切角，非圆角）",
+		_chamfer_matches(slot_n, slot_spec) and _chamfer_matches(slot_h, slot_h_spec)
+		and _chamfer_matches(slot_p, slot_p_spec)
+		and _chamfer_matches(undo_n, slot_spec)
+		and _chamfer_matches(row_btn.get_theme_stylebox("normal"), row_icon_spec)
+		and _chamfer_matches(row_btn.get_theme_stylebox("hover"), row_h_spec)
+		and _chamfer_matches(pill_style, chip_spec)
+		and is_equal_approx(pill_style.content_margin_left, float(ig.get("chip_pad_x", -1.0)))
+		and is_equal_approx(pill_style.content_margin_top, float(ig.get("chip_pad_y", -1.0)))
+		and _chamfer_matches(hediff_style, hediff_spec))
+	slot.free()
+	undo.free()
+	row_btn.free()
+	pill.free()
 
 
 func _style_matches(style: StyleBoxFlat, spec: Dictionary) -> bool:

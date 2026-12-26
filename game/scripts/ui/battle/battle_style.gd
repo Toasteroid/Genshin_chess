@@ -12,6 +12,7 @@ extends RefCounted
 ##       key 在词表里但清单缺项/文件丢失由 UiAssetCatalog push_error，不静默。
 
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
+const ChamferStyleClass = preload("res://scripts/ui/chamfer_style_box.gd")
 
 ## 角色头像框（按单位定位 role）。
 const AVATAR_FRAME_KEYS: Dictionary = {
@@ -200,7 +201,8 @@ static func intent_icon(icon: StringName) -> Texture2D:
 ## 2026-12-27 第 5 批（大件·HUD 浅玻璃）：Toast 与 INFO 面板浅底化（规范 §4 token）。
 const HUD_TOAST_BG: Color = Color(0.85, 0.94, 1.0, 0.80)
 const HUD_TOAST_BORDER: Color = Color(0.17, 0.29, 0.39, 0.95)
-const HUD_TOAST_RADIUS: int = 8
+const HUD_TOAST_CUT: float = 8.0
+const HUD_TOAST_BORDER_WIDTH: float = 1.5
 const HUD_TOAST_PAD_X: float = 18.0
 const HUD_TOAST_PAD_Y: float = 8.0
 const HUD_TOAST_FONT_SIZE: int = 17
@@ -236,14 +238,24 @@ static func _hud_flat(bg: Color, border: Color, radius: int, border_width: int) 
 	return style
 
 
-## 顶部 Toast 面板底 + 文案样式（BattleHud.show_toast 的 toast_panel / toast_label）。
-static func hud_toast_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = _hud_flat(HUD_TOAST_BG, HUD_TOAST_BORDER, HUD_TOAST_RADIUS, 1)
-	style.content_margin_left = HUD_TOAST_PAD_X
-	style.content_margin_right = HUD_TOAST_PAD_X
-	style.content_margin_top = HUD_TOAST_PAD_Y
-	style.content_margin_bottom = HUD_TOAST_PAD_Y
+## 2026-12-27 第 10 批（次级面板去圆角化）：右上切角矩形（精确几何件，对齐局外页面 geo.sheet 的右上 45° 切角）。
+## 淡玻璃填充 + 深蓝灰细边 + 内侧霜白细线；只切右上角。用于 HUD 次级面板/标签/按钮底板。
+static func chamfer_style(bg: Color, border: Color, cut: float, pad_x: float, pad_y: float, border_width: float = 1.2) -> StyleBox:
+	var style: StyleBox = ChamferStyleClass.new()
+	style.set("bg_color", bg)
+	style.set("border_color", border)
+	style.set("border_width", border_width)
+	style.set("cut_size", cut)
+	style.content_margin_left = pad_x
+	style.content_margin_right = pad_x
+	style.content_margin_top = pad_y
+	style.content_margin_bottom = pad_y
 	return style
+
+
+## 顶部 Toast 面板底 + 文案样式（BattleHud.show_toast 的 toast_panel / toast_label）。
+static func hud_toast_style() -> StyleBox:
+	return chamfer_style(HUD_TOAST_BG, HUD_TOAST_BORDER, HUD_TOAST_CUT, HUD_TOAST_PAD_X, HUD_TOAST_PAD_Y, HUD_TOAST_BORDER_WIDTH)
 
 
 static func apply_hud_toast(panel: PanelContainer, label: Label) -> void:
@@ -267,6 +279,35 @@ static func hud_skill_strip_style() -> StyleBoxTexture:
 	style.texture_margin_top = HUD_SKILL_STRIP_MARGIN_Y
 	style.texture_margin_bottom = HUD_SKILL_STRIP_MARGIN_Y
 	return style
+
+
+## ---- HUD 次级按钮（技能槽 / 悔棋 / 角色行图标按钮）：右上切角淡玻璃底板（2026-12-27 第 10 批）----
+const HUD_SLOT_BG: Color = Color(0.86, 0.94, 1.0, 0.78)
+const HUD_SLOT_HOVER_BG: Color = Color(0.93, 0.97, 1.0, 0.90)
+const HUD_SLOT_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.92)
+const HUD_SLOT_BORDER: Color = Color(0.17, 0.29, 0.39, 0.88)
+const HUD_SLOT_CUT: float = 8.0
+const SKILL_ROW_ICON_BG: Color = Color(0.86, 0.94, 1.0, 0.55)
+const SKILL_ROW_ICON_HOVER_BG: Color = Color(0.93, 0.97, 1.0, 0.78)
+const SKILL_ROW_ICON_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.85)
+const SKILL_ROW_ICON_BORDER: Color = Color(0.17, 0.29, 0.39, 0.40)
+const SKILL_ROW_ICON_CUT: float = 7.0
+
+
+static func apply_hud_slot_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", chamfer_style(HUD_SLOT_BG, HUD_SLOT_BORDER, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
+	button.add_theme_stylebox_override("hover", chamfer_style(HUD_SLOT_HOVER_BG, HUD_SLOT_BORDER, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
+	button.add_theme_stylebox_override("pressed", chamfer_style(HUD_SLOT_PRESSED_BG, HUD_SLOT_BORDER, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
+	button.add_theme_stylebox_override("disabled", chamfer_style(Color(HUD_SLOT_BG.r, HUD_SLOT_BG.g, HUD_SLOT_BG.b, 0.42), Color(HUD_SLOT_BORDER.r, HUD_SLOT_BORDER.g, HUD_SLOT_BORDER.b, 0.55), HUD_SLOT_CUT, 4.0, 4.0, 1.0))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_color_override("font_color", HUD_TOGGLE_FONT_COLOR)
+
+
+static func apply_skill_row_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", chamfer_style(SKILL_ROW_ICON_BG, SKILL_ROW_ICON_BORDER, SKILL_ROW_ICON_CUT, 3.0, 3.0, 1.0))
+	button.add_theme_stylebox_override("hover", chamfer_style(SKILL_ROW_ICON_HOVER_BG, SKILL_ROW_ICON_BORDER, SKILL_ROW_ICON_CUT, 3.0, 3.0, 1.0))
+	button.add_theme_stylebox_override("pressed", chamfer_style(SKILL_ROW_ICON_PRESSED_BG, SKILL_ROW_ICON_BORDER, SKILL_ROW_ICON_CUT, 3.0, 3.0, 1.0))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
 ## 2026-12-27 第 8 批（大件·装饰按钮）：贴边开关 / 掩体按钮改插件生成装饰按钮底板（整图拉伸，用户亲自验收）。
@@ -331,6 +372,9 @@ const SKILL_PANEL_BG: Color = Color(0.85, 0.94, 1.0, 0.72)
 const SKILL_PANEL_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
 const SKILL_PANEL_RADIUS: int = 12
 const SKILL_ROW_BG: Color = Color(0.90, 0.96, 1.0, 0.62)
+const SKILL_ROW_BORDER: Color = Color(0.17, 0.29, 0.39, 0.35)
+const SKILL_ROW_BORDER_WIDTH: float = 1.0
+const SKILL_ROW_CUT: float = 6.0
 const SKILL_ROW_RADIUS: int = 6
 const SKILL_ROW_PAD_X: float = 6.0
 const SKILL_ROW_PAD_Y: float = 5.0
@@ -364,13 +408,8 @@ static func character_panel_style() -> StyleBoxTexture:
 	return style
 
 
-static func character_row_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = _hud_flat(SKILL_ROW_BG, Color.TRANSPARENT, SKILL_ROW_RADIUS, 0)
-	style.content_margin_left = SKILL_ROW_PAD_X
-	style.content_margin_right = SKILL_ROW_PAD_X
-	style.content_margin_top = SKILL_ROW_PAD_Y
-	style.content_margin_bottom = SKILL_ROW_PAD_Y
-	return style
+static func character_row_style() -> StyleBox:
+	return chamfer_style(SKILL_ROW_BG, SKILL_ROW_BORDER, SKILL_ROW_CUT, SKILL_ROW_PAD_X, SKILL_ROW_PAD_Y, SKILL_ROW_BORDER_WIDTH)
 
 
 static func _apply_label_style(label: Label, size: int, color: Color) -> void:
@@ -411,6 +450,10 @@ const INFO_TEXT_DIM: Color = Color(0.22, 0.325, 0.42)
 const INFO_CARD_RADIUS: int = 14
 const INFO_CARD_PAD: int = 12
 const INFO_CHIP_BG: Color = Color(0.90, 0.96, 1.0, 0.62)
+const INFO_CHIP_CUT: float = 7.0
+const INFO_CHIP_PAD_X: float = 9.0
+const INFO_CHIP_PAD_Y: float = 3.0
+const INFO_CHIP_BORDER_WIDTH: float = 1.2
 const INFO_BATTLE_INFO_FONT_SIZE: int = 13
 const INFO_BATTLE_INFO_COLOR: Color = Color(0.071, 0.192, 0.302)
 const INFO_ACCENT_CURRENT: Color = Color("2f7bff")
@@ -427,6 +470,8 @@ const INFO_HEADER_COLOR: Color = Color(0.22, 0.325, 0.42)
 const INFO_HEDIFF_HEADER_BG: Color = Color(0.82, 0.93, 1.0, 0.78)
 const INFO_HEDIFF_ROW_BG: Color = Color(0.90, 0.96, 1.0, 0.60)
 const INFO_HEDIFF_RADIUS: int = 4
+const INFO_HEDIFF_CUT: float = 6.0
+const INFO_HEDIFF_BORDER: Color = Color(0.17, 0.29, 0.39, 0.50)
 const INFO_HEDIFF_PAD_X: float = 5.0
 const INFO_HEDIFF_PAD_Y: float = 3.0
 const INFO_HEDIFF_HEADER_NAME_COLOR: Color = Color(0.063, 0.169, 0.271)
@@ -494,7 +539,7 @@ static func info_card_style(kind: StringName) -> StyleBoxTexture:
 ## 2026-12-27 第 5 批：INFO 药丸 chip（浅底 + 深蓝墨字；原 UiStyleClass.pill 文字固定用局外 TEXT_MAIN 浅色）。
 static func info_pill(text: String, background: Color, border: Color) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiStyleClass.panel_style(background, border, 999, 8))
+	panel.add_theme_stylebox_override("panel", chamfer_style(background, border, INFO_CHIP_CUT, INFO_CHIP_PAD_X, INFO_CHIP_PAD_Y, INFO_CHIP_BORDER_WIDTH))
 	panel.add_child(UiStyleClass.label(text, 11, INFO_TEXT_MAIN))
 	return panel
 
@@ -504,17 +549,15 @@ static func apply_info_header_button(button: Button) -> void:
 	button.add_theme_color_override("font_color", INFO_HEADER_COLOR)
 	button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	button.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("hover_pressed", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
-static func info_hediff_row_style(is_header: bool) -> StyleBoxFlat:
-	var style: StyleBoxFlat = _hud_flat(
+static func info_hediff_row_style(is_header: bool) -> StyleBox:
+	return chamfer_style(
 		INFO_HEDIFF_HEADER_BG if is_header else INFO_HEDIFF_ROW_BG,
-		Color.TRANSPARENT, INFO_HEDIFF_RADIUS, 0)
-	style.content_margin_left = INFO_HEDIFF_PAD_X
-	style.content_margin_right = INFO_HEDIFF_PAD_X
-	style.content_margin_top = INFO_HEDIFF_PAD_Y
-	style.content_margin_bottom = INFO_HEDIFF_PAD_Y
-	return style
+		INFO_HEDIFF_BORDER, INFO_HEDIFF_CUT, INFO_HEDIFF_PAD_X, INFO_HEDIFF_PAD_Y, 1.0)
 
 
 static func apply_info_formula(formula: RichTextLabel) -> void:
@@ -572,10 +615,12 @@ const BANNER_EDGE_DIM_COLOR: Color = Color(0.95, 0.80, 0.35, 0.55)
 
 
 ## ---- 波次条（BattleWaveBar）样式 ----
-const WAVE_BG_COLOR: Color = Color(0.05, 0.07, 0.11, 0.72)
-const WAVE_BORDER_COLOR: Color = Color(0.29, 0.55, 0.80, 0.85)
-const WAVE_TITLE_COLOR: Color = Color(0.96, 0.97, 1.0, 1.0)
-const WAVE_SUB_COLOR: Color = Color(0.72, 0.82, 0.92, 1.0)
+## 2026-12-27 第 10 批：波次条改晨雪玻璃右上切角矩形（与 INFO 卡片/局外页切角统一；深蓝墨字）。
+const WAVE_BG_COLOR: Color = Color(0.86, 0.94, 1.0, 0.82)
+const WAVE_BORDER_COLOR: Color = Color(0.17, 0.29, 0.39, 0.90)
+const WAVE_TITLE_COLOR: Color = Color(0.063, 0.169, 0.271)
+const WAVE_SUB_COLOR: Color = Color(0.22, 0.325, 0.42)
+const WAVE_CUT: float = 10.0
 
 
 ## ---- 技能槽（SkillSlot）样式 ----

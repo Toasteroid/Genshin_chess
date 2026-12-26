@@ -42,6 +42,7 @@ func configure(p_entry: SkillCatalog.Entry) -> void:
 	entry_id = p_entry.id
 	entry_label = p_entry.label
 	missing_task = p_entry.missing_task
+	BattleStyleClass.apply_hud_slot_button(self)
 	custom_minimum_size = Vector2(SIZE, SIZE)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tooltip_text = p_entry.label

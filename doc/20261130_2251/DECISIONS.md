@@ -4491,3 +4491,26 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 门禁：新增共享素材 → 重签 volume_fingerprints.json；门禁 PASS（58s）；全量 247 套件 / 10,001 断言 / 0 失败 / WALL 约 43s。
 - 影响面：写 hud_skill_strip.png(+.import)、ui_asset_catalog.json、battle_style.gd、金标、volume_fingerprints.json、3 个测试、实拍、文档；读 BattleHud._build_skill_bar（SkillStripBackground）/ BattleStyle.hud_skill_strip_style；用户路径：底部技能横条（技能图标按钮排布 / 点击 / 掩体边界按钮位置）语义不变，仅条底换装饰纹理。
 - 未做 / 下一步：行动轴 / 回合横幅 / 波次条 / 目标面板 / Toast 的装饰化；三个条与四档血条框；台词框重做。
+
+---
+
+## 一六七、2026-12-27 规范 v1.0 第十批（次级面板去圆角化）：右上切角矩形统一（精确几何件，无新素材）
+
+用户口径：右侧栏仍有「圆角矩形的 AI 味」（截图高亮 INFO 数值药丸），参照 Galgame UI 设计原则统一成局外页面用的右上切角矩形；并要求到真实章节战斗里点开检查其它次级面板与右侧多面板是否也没替换。
+
+**真实章节排查**（新增 `tools/showcase/chapter_ui_audit.gd` + `chapter_ui_shot.gd`）：进 vol1 妖精村 / vol2 贝特佳勒湖 / vol3 军事演习的真实 battle.tscn，跳过开场剧情到玩家回合、点开 INFO / 角色技能 / 掩体按钮、选敌方目标，审计 HUD 子树全部 StyleBoxFlat：
+- 右侧双面板：WaveBar（vol1/vol3 可见，与 INFO 卡片同时显示）仍是旧深色圆角纯色底（自绘 draw_rect），完全没随 INFO 卡片替换；INFO 药丸 r=999 ×5、Hediff 行 r=4、INFO 标题按钮残留默认 Button pressed r=3。
+- 其它次级面板同样中招：BattleToast r=8；角色技能行 r=6，行内图标按钮是默认 Godot Button 圆角灰底 r=3；底部技能槽（SkillSlot）与悔棋按钮也是默认 Button 圆角灰底 r=3（UndoButton flat=true 平时不显底板）。
+
+**改动**（一个契约：HUD 次级面板 / 标签 / 按钮统一改用「右上切角矩形」）：
+- 新增 `scripts/ui/chamfer_style_box.gd`（extends StyleBox；右上 45° 切角精确几何件，淡玻璃填充 + 深蓝灰细边 + 内侧霜白细线；无新 PNG、无新清单 key，清单保持 122 key）。
+- BattleStyle：`chamfer_style(bg, border, cut, pad_x, pad_y, border_width)`；`hud_toast_style` / `character_row_style` / `info_hediff_row_style` 由 StyleBoxFlat 改切角；`info_pill` 由 `UiStyle.panel_style(…,999,8)` 改切角（cut 7、内边距 9/3）；`apply_info_header_button` 补 pressed / hover_pressed / focus 空样式。
+- `wave_bar.gd` `_draw`：draw_rect → 右上切角多边形 + 描边；BattleStyle WAVE_* 改晨雪玻璃 / 深蓝墨字，新增 WAVE_CUT 10。
+- 新增 `apply_hud_slot_button`（技能槽 / 悔棋三态切角底板，cut 8，禁 focus 环）→ SkillSlot.configure、BattleUndoButton._ready（同时 flat=false）；新增 `apply_skill_row_button`（角色行图标按钮切角，cut 7）。
+- 金标新增 chamfer 段（slot / row_icon），更新 toast（cut 8 + border_width 1.5）、character_panel.row（切角 6 + 边）、info_panel（hediff_cut 6 + hediff_border + chip 切角字段）、wave_bar（新 4 色 + cut 10）。
+- 测试：test_battle_ui_decoupling 133→**134** 项（Toast / 行 / Hediff 改 `_chamfer_matches`，波次条加 cut，新增 `_test_chamfer_controls_parity` 守卫切角底板且非圆角）；test_hud_layout 22（运行时 Toast 切角）；test_character_skill_panel 18（行切角）。
+- 实拍：`doc/战斗内UI替换_第十批_切角次级面板_vol3军事演习_1920x1080.png`（波次条浅玻璃切角 + INFO 药丸切角 + 双面板并存）、`…_vol2贝特佳勒湖…png`（角色技能行 / 图标按钮切角 + 底部技能槽切角）、`…_vol1妖精村…png`、`…_3v3…png`；修改前对照 `doc/战斗内UI替换_第十批_修改前_vol3军事演习_1920x1080.png`。
+- 门禁：check_volumes -Scope shared PASS（约 60s；指纹无需重签——无共享素材/清单变更）；全量 247 套件 / **10,002 断言** / 0 失败 / WALL 46.8s；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 battle_style.gd / wave_bar.gd / skill_slot.gd / undo_button.gd / character_skill_panel.gd（仅样式入口调用）/ chamfer_style_box.gd / 金标 / 3 测试 / showcase 工具；读 BattleHud._build_* / WaveBar._draw / InfoPanel._chip_row & hediff 行 / CharacterSkillPanel._build_row / SkillSlot.configure；用户路径：右侧 INFO（药丸 / Hediff 行 / 折叠头）、右上波次条、角色技能面板行与图标按钮、底部技能槽与悔棋、Toast——布局与点击语义不变，仅底板改右上切角玻璃。
+- 依赖方向：ui/chamfer_style_box.gd 为共享 UI 底层（只依赖 StyleBox）；battle_style → chamfer；无反向边、无状态所有者变化。
+- 未做 / 下一步：TurnOrderBar（左上行动轴深色底 / uid 条 / 框 r=8/3）、TurnBanner 回合与胜负横幅、StoryView 任务面板（r14）与标题卡（r4）、台词框重做、BOSS 血条与 hp/will/ammo 三量表、四档血条框。
