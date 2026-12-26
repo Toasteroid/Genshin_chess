@@ -9,6 +9,8 @@ signal cancelled
 
 const MENU_BAR_SCENE: PackedScene = preload("res://scenes/ui/menu_bar.tscn")
 const SLOT_COUNT: int = 10
+## 遮罩/标题/提示字号与字色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _grid: GridContainer = null
 var _info: Label = null
@@ -28,13 +30,13 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.05, 0.86)
+	dim.color = BattleStyleClass.SAVE_PICKER_DIM
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	var title: Label = Label.new()
 	title.text = "保存到哪个存档？"
-	title.add_theme_font_size_override("font_size", 30)
+	BattleStyleClass.apply_save_picker_title(title)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.position = Vector2(760.0, 96.0)
 	title.size = Vector2(400.0, 44.0)
@@ -105,8 +107,7 @@ func name_edit() -> LineEdit:
 func _make_hint(text: String) -> Label:
 	var label: Label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 14)
-	label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
+	BattleStyleClass.apply_save_picker_hint(label)
 	return label
 
 

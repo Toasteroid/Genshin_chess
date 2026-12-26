@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认 8 路并行；当前 **247 套件 / 9,922 断言 ≈ 125s（WALL 125.1s；含章节隔离门禁总 276s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半；Splash/诗篇轮新增 2 套件与真实输入/时间线守卫；战斗 UI 解耦轮新增 `test_battle_ui_decoupling` 111 项与资产解析/样式金标）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先；当前 **247 套件 / 9,937 断言 ≈ 80s（WALL 79.2s；含章节隔离门禁总 230s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半；Splash/诗篇轮新增 2 套件与真实输入/时间线守卫；战斗 UI 解耦轮新增 `test_battle_ui_decoupling` 121 项与资产解析/样式金标）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。
@@ -296,7 +296,7 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
 | 单套件 `-s res://tests/x.gd`（纯逻辑，≤40 项） | **1.2s** | 30s |
 | 单套件（实例化真场景，如 scene_flow / pacing） | 3–8s | 45s |
 | 全量套件**串行**循环（50+ 套） | ~90s | 150s（后台） |
-| 全量套件**并行**（`game/tools/run_all_tests.ps1`，默认 8 路） | **~90s** | 180s |
+| 全量套件**并行**（`game/tools/run_all_tests.ps1`，默认按 CPU 自动（本机 24 路）+ 慢套件优先） | **~80s**（8 路 ~125s / 16 路 104s） | 180s |
 | `--import` | **6.1s** | 60s |
 | 冒烟 `--quit-after 60` | **0.8s** | 30s |
 | 起游戏 + 截图（MCP） | 6–12s | 40s |
@@ -307,7 +307,7 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
 2. **前台 timeout ≤ 实测 × 2**，且**绝对不超过 90s**；超过 90s 的任务必须 `run_in_background`。
 3. **后台任务用轮询**：`job_output` 的 `wait` 超时 ≤ 实测 × 2（全量套件用 120s，禁止 240s+）。
 4. **批前报预算、批后报实际**：回复里写「本批预计 90s，实际 78s」。
-   全量回归**一律用并行脚本** `game/tools/run_all_tests.ps1`（8 路约 90s），不要再串行干等更久。
+   全量回归**一律用并行脚本** `game/tools/run_all_tests.ps1`（默认按 CPU 自动，本机 24 路约 80s；8 路约 125s），不要再串行干等更久。
 5. **禁止把"未知"当借口**：时长未知就先跑一个最小样本（1 套件 / 1 次 smoke）。
 6. 失败排查同理：先用**单套件**复现（1–8s），不要一上来跑全量。
 

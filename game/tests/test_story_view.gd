@@ -1,5 +1,8 @@
 extends SceneTree
 ## 剧本表现层守卫（headless Control）：台词显隐、推进、SKIP、要求提示、剧情背景。
+## 2026-12-27：皮肤层解耦——真实 StoryView 的目标面板/完成按钮/标题卡实际样式来自 BattleStyle。
+
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -17,6 +20,27 @@ func _run() -> void:
 	_check("初始不忙", not view.is_busy())
 	_check("初始没有目标提示", not view.has_objective())
 	_check("初始没有剧情背景", not view.has_background())
+	var objective_style: StyleBoxFlat = view._objective_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var want_objective: StyleBoxFlat = BattleStyleClass.story_objective_panel_style()
+	_check("目标提示面板实际样式来自 BattleStyle 皮肤入口（bg/边/阴影/圆角）",
+		objective_style != null and objective_style.bg_color.is_equal_approx(want_objective.bg_color)
+		and objective_style.border_color.is_equal_approx(want_objective.border_color)
+		and objective_style.shadow_color.is_equal_approx(want_objective.shadow_color)
+		and objective_style.shadow_size == want_objective.shadow_size
+		and objective_style.corner_radius_top_left == want_objective.corner_radius_top_left)
+	var done_style: StyleBoxFlat = view._objective_done.get_theme_stylebox("normal") as StyleBoxFlat
+	var want_done: StyleBoxFlat = BattleStyleClass.story_objective_button_style("normal")
+	_check("「完成」按钮实际样式来自 BattleStyle 皮肤入口（bg/边/内边距）",
+		done_style != null and done_style.bg_color.is_equal_approx(want_done.bg_color)
+		and done_style.border_color.is_equal_approx(want_done.border_color)
+		and is_equal_approx(done_style.content_margin_left, want_done.content_margin_left))
+	var title_style: StyleBoxFlat = view._title_card_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var want_title: StyleBoxFlat = BattleStyleClass.story_title_card_style()
+	_check("开场标题卡实际样式来自 BattleStyle 皮肤入口（bg/红边/阴影）",
+		title_style != null and title_style.bg_color.is_equal_approx(want_title.bg_color)
+		and title_style.border_color.is_equal_approx(want_title.border_color)
+		and title_style.shadow_color.is_equal_approx(want_title.shadow_color)
+		and title_style.shadow_size == want_title.shadow_size)
 
 	var advanced: Array = []
 	var busy_log: Array = []

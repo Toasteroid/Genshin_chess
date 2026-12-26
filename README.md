@@ -42,7 +42,7 @@ RimWorld 的信息密度 + X-COM 的操作节奏，配一套自研的「行动�
 
 ```bash
 # 1) 用 Godot 打开 game/ 目录，F5 运行（主场景：studio_splash.tscn；启动流：Godot 启动图 → 工作室 Splash → 开场诗 → 主页）
-# 2) 全量回归：并行 8 路，唯一允许的全量入口
+# 2) 全量回归：默认按 CPU 自动并发 + 慢套件优先，唯一允许的全量入口
 powershell -NoProfile -File game/tools/run_all_tests.ps1
 
 # 单个套件（tests/test_*.gd 每个都是独立套件）
@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**247 套件 / 9,922 断言 / 0 失败 / 约 125 秒**（8 路并行，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **276s PASS**）。
+当前基线：**247 套件 / 9,937 断言 / 0 失败 / 约 80 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **230s PASS**）。
 
 ## 目录结构
 
@@ -77,7 +77,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 | [BUILD.md](BUILD.md) | **项目结构地图**（依赖树 / 公用与各章私有 / 战斗主链路 / 新增内容改哪里，图在 `doc/build/`） |
 | [AGENTS.md](AGENTS.md) | **工程硬性约定**（分层、回归纪律、内容工业化、测试预算、§15 禁止平行系统、§16 血泪教训、§0.3 素材生图管线不可擅改） |
 | [doc/开幕欢迎页_Splash技术规范与素材清单.md](doc/开幕欢迎页_Splash技术规范与素材清单.md) | **当前交接**（2026-12-26）：Splash 行业规范调研、Godot 启动图设置、Lunar-Flare Studios 第二张、十四行诗开场滚动、无 BGM/旧 welcome 退役、U64/U65 素材与门禁 |
-| [doc/战斗内UI改造_现状调查与交接.md](doc/战斗内UI改造_现状调查与交接.md) | **战斗内 UI 交接**（2026-12-26 调查 / 2026-12-27 解耦第 1–4 步）：七类划分、深浅耦合清单、可直接替换素材与尺寸契约、`BattleStyle` 唯一取图/样式入口、27+4 个战斗 key 接线与资产解析金标、BattleHud + CharacterSkillPanel + InfoPanel + 自绘型 HUD 组件样式金标对拍、下一步分批计划与守卫 |
+| [doc/战斗内UI改造_现状调查与交接.md](doc/战斗内UI改造_现状调查与交接.md) | **战斗内 UI 交接**（2026-12-26 调查 / 2026-12-27 解耦第 1–5 步）：七类划分、深浅耦合清单、可直接替换素材与尺寸契约、`BattleStyle` 唯一取图/样式入口、27+4 个战斗 key 接线与资产解析金标、BattleHud + CharacterSkillPanel + InfoPanel + 自绘型 HUD 组件 + StoryView/SaveSlotPicker 样式金标对拍、下一步分批计划与守卫 |
 | [doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) | **战斗内 UI 视觉规范草案 v0.1**（2026-12-27）：晨雪玻璃 + 横平竖直 + 纤细边框/边缘装饰、token、首批直接素材与 HUD 固定层规格、生成/审核/同名覆盖/验收流程（待用户审批） |
 | [doc/设置页UI改造_功能拆解与素材清单.md](doc/设置页UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：设置页左书脊 + 4×2 斜向瀑布按钮（复用路线 AI 整图）、U05 背景 job/来源、按钮统一思源宋体 28px、真实点击/视觉守卫与验证 |
 | [doc/继续游戏UI改造_功能拆解与素材清单.md](doc/继续游戏UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：继续游戏页 UI 落地、11 张新 AI 素材的 job/来源、50 槽与「03 / 50」、真实点击/视觉守卫与验证 |
@@ -115,6 +115,8 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 
 ## 最近更新
 
+- **2026-12-27 战斗 UI 皮肤层解耦（第 5 步）**：`battle_style.gd` 追加剧本表现层段（说话人/正文/目标提示面板与「完成」三态按钮/开场标题卡的红框·遮罩·阴影/标签字号字色）与存档槽位选择段（遮罩/标题/提示）；`story_view.gd`、`save_slot_picker.gd` 的 3 处 `StyleBoxFlat` 与全部内联颜色/字号/字色覆盖改走 BattleStyle（删除 `_soft_button_box` 与 `OBJECTIVE_FONT_SIZE`，高度测量改读 `STORY_OBJECTIVE_FONT_SIZE`；删除恒等 modulate；回退改 `Color.TRANSPARENT`）；样式金标增加 `story_view`/`save_slot_picker`；`test_battle_ui_decoupling` **121 项**、`test_story_view` **23 项**、`test_pause_menu_save` **19 项**（真实场景实际样式=工厂）；先红后绿（改前 115 项中 4 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **230s PASS**；全量 **247 套件 / 9,937 断言 / 0 失败 / WALL 79.2s**。详见 DECISIONS 一五〇。
+- **2026-12-27 全量测试并发默认按 CPU 自动（本机 24 路）+ 慢套件优先**：`run_all_tests.ps1` 的 `-Concurrency` 默认 8→0（自动 `min(max(CPU,8),24)`），慢套件优先队列（save 对拍等 8 个先发），看门狗预算普通 30→45s、save 对拍 90→120s、vol3 点击 60→90s；实测 WALL **125.1s（8 路）→ 104s（16 路）→ 96s（24 路无优先）→ 79.4s（24 路 + 慢套件优先）**；门禁 **276s → 230s**。详见 DECISIONS 一五一。
 - **2026-12-27 战斗 HUD 皮肤层解耦（第 4 步）**：`battle_style.gd` 追加 5 段样式：行动轴（`order_backdrop_style/order_uid_strip_style/order_portrait_tint/order_frame_style` + 颜色/圆角 token）、回合/胜负横幅 6 色、波次条 4 色、技能槽可用/置灰 modulate 与 armed 三角/锁定字色辅助函数、顶栏量表三条调色板/文字/描边；`turn_order_bar.gd`、`turn_banner.gd`、`wave_bar.gd`、`skill_slot.gd`、`vitals_bars.gd` 改走 BattleStyle（删除 VitalsBars 两个死颜色常量）；`test_ui_battle_turn_order_bar` 改引用 BattleStyle token；样式金标增加 5 段，`test_battle_ui_decoupling` 93→**111 项**（先红后绿：改前 103 项中 10 项红）；无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **276s PASS**；全量 **247 套件 / 9,922 断言 / 0 失败 / WALL 125.1s**。详见 DECISIONS 一四九。
 - **2026-12-27 战斗 HUD 皮肤层解耦（第 3 步）**：`battle_style.gd` 追加角色技能面板段（`character_panel_style/character_row_style` + 6 个 label 工厂 + 禁用 modulate）与信息面板段（`info_card_style/apply_info_header_button/info_hediff_row_style/apply_info_formula` + 色板/字号/BBCode 颜色串）；`character_skill_panel.gd`、`info_panel.gd` 的 StyleBoxFlat / 内联颜色 / 字号字色覆盖全部改走工厂，删除停用自绘时代 16 个死样式常量，公式 BBCode 输出逐字一致；样式金标 `battle_ui_skin_golden.json` 增加 `character_panel`/`info_panel`；`test_battle_ui_decoupling` 71→**93 项**、`test_character_skill_panel` 16→**18 项**、`test_ui_battle_info_panel` 32→**33 项**（真实场景面板/卡片实际样式=工厂）；先红后绿（改前 75 项中 4 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **277s PASS**；全量 **247 套件 / 9,904 断言 / 0 失败 / WALL 126.4s**。详见 DECISIONS 一四八。
 - **2026-12-27 战斗 HUD 皮肤层解耦（第 2 步）**：`battle_style.gd` 扩为战斗 UI「素材 + HUD 固定层样式」唯一入口（toast/技能条黑底/角色技能与 INFO 贴边开关/ROUND 标签/掩体按钮的 token 与工厂）；`battle_hud.gd` 的 7 处 `StyleBoxFlat`、全部内联 `Color(...)`、5 处字号/字色覆盖改走工厂，并删除被 `_clear_panel_background` 覆盖的死样式（对外契约/节点名/位置/文本不变）；新增 `tests/fixtures/battle_ui_skin_golden.json` 样式金标 + `test_battle_ui_decoupling` 62→**71 项** + `test_hud_layout` 15→**22 项**（真实场景运行时样式对拍；先红后绿：改前 64 项中 2 项红）；补生成第 1 步两个新脚本的 `.gd.uid`。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **273s PASS**；全量 **247 套件 / 9,879 断言 / 0 失败 / WALL 126.5s**。详见 DECISIONS 一四七。

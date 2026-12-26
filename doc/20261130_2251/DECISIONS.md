@@ -4193,3 +4193,35 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **验证**：相关套件全绿（turn_order_bar 23 / turn_banner 22 / vitals_bars 13 / skill_aim_toggle 39 / skill_aim_target 13 / hud_layout 22 / ui_hud_layout 26 / ui_structure 35 / scene_flow 117 / skill_wiring 16 / character_skill_panel 18 / info_panel 33 等）；无 data/assets 变更 → 四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **276s PASS**；全量 **247 套件 / 9,922 断言 / 0 失败 / WALL 125.1s**（ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0）。
 - **影响面**：写 `battle_style.gd` / `turn_order_bar.gd` / `turn_banner.gd` / `wave_bar.gd` / `skill_slot.gd` / `vitals_bars.gd`；读 HUD 行动轴/回合胜负横幅/波次条/技能槽/顶栏量表与测试；用户路径 战斗内行动轴（底/边框/UID 条/当前光环）、回合与胜负横幅、右上波次条、底部技能槽（置灰/armed 绿三角/锁定字）、左上三条量表与数值——外观数值逐项与改前一致。
 - **未做 / 下一步**：HUD 固定层剩余样式：StoryView（8 处 StyleBoxFlat + 16 色，含对话/标题卡/任务面板/SKIP 按钮）、HeroPortrait（窗口形状动态 StyleBoxFlat，属几何）、SaveSlotPicker（G 类，2 色）；C 类 UnitView（37 色）与 B 类 board_view/overlay（15 色）等属后续「只改画法、不改规则等价」批次；战斗内 4:3/5:4/超宽守卫待补；视觉规范 v0.1 待用户审批，未生成素材。
+
+---
+
+## 一五〇、2026-12-27 战斗 UI 皮肤层解耦（第 4 步）：剧本表现层 StoryView 与战斗内存档槽位选择 SaveSlotPicker 样式提取
+
+**背景**：一四七–一四九 已抽 BattleHud / CharacterSkillPanel / InfoPanel 与 5 个自绘 HUD 组件；战斗内剩余的带样式组件还有剧本表现层（对话外的目标提示面板、完成按钮、开场标题卡、说话人/正文标签）与战斗内存档槽位选择（遮罩/标题/提示）。本轮收进 BattleStyle，数值逐项保持改前值；另按用户 2026-12-27 要求把全量测试默认并发改为按 CPU 自动 + 慢套件优先（见一五一）。
+
+**落地决策**：
+- `battle_style.gd` 追加两段：
+  - 剧本表现层：说话人/正文/目标提示/完成按钮/开场标题卡的色板与字号（`STORY_SPEAKER_*`、`STORY_TEXT_FONT_SIZE`、`STORY_OBJECTIVE_*`、`STORY_OBJECTIVE_BUTTON_*`、`STORY_TITLE_*`）+ 工厂 `apply_story_speaker_label / apply_story_text_label / story_objective_panel_style / apply_story_objective_label / story_objective_button_style(kind) / apply_story_objective_button / story_title_card_style / apply_story_title_label`。
+  - 存档槽位选择：`SAVE_PICKER_DIM / TITLE_FONT_SIZE / HINT_FONT_SIZE / HINT_COLOR` + `apply_save_picker_title / apply_save_picker_hint`。
+- `story_view.gd`：3 处 StyleBoxFlat（目标面板、完成按钮 normal/hover/pressed、标题卡）+ 全部内联颜色/字号/字色覆盖改走 BattleStyle；删除 `_soft_button_box` 与 `OBJECTIVE_FONT_SIZE` 常量（高度测量改读 `BattleStyleClass.STORY_OBJECTIVE_FONT_SIZE`）；删除冗余的 `_objective_panel.modulate = Color(1,1,1,1.0)`（默认值）；`title_card_border_color()` 的两处回退改 `Color.TRANSPARENT`；`_soft_button_box` 的 focus 共用 normal 语义保留。布局/文本/信号/显示隐藏逻辑不变。
+- `save_slot_picker.gd`：遮罩颜色、标题字号、提示字号/字色改走 BattleStyle；槽位数/命名/写盘/取消逻辑不变。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 `story_view` / `save_slot_picker` 两段；`test_battle_ui_decoupling.gd` 111→**121 项**（+10：4 条皮肤入口守卫 + 6 条工厂/金标对拍，含 shadow_color/shadow_size、按钮三态、focus 共用 normal）；`test_story_view.gd` 20→**23 项**（真实 StoryView 的目标面板/完成按钮/标题卡实际样式 = BattleStyle 工厂）；`test_pause_menu_save.gd` 17→**19 项**（真实槽位选择遮罩/标题 = BattleStyle token）。**先红后绿**：改前 115 项中 4 项红，改后 121 项全绿。
+- **验证**：相关套件全绿（story_view 23 / objective_prompt 11 / story_avatars 22 / vol3_training_mechanics 30 / ui_hud_layout 26 / hud_layout 22 / pause_menu_save 19 / ui_battle_scene_flow 117 / decoupling 121）；无 data/assets 变更 → 四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；全量 **247 套件 / 9,937 断言 / 0 失败**（并发优化后 WALL 79.4s；门禁结果见一五一）。
+- **影响面**：写 `battle_style.gd` / `story_view.gd` / `save_slot_picker.gd`；读 剧本表现层（对话、目标提示、开场标题卡）与 ESC 菜单保存槽位选择及对应测试；用户路径 推进剧情（说话人/正文/目标提示/完成按钮/开场标题卡）、ESC → 保存 → 槽位选择——外观数值逐项与改前一致。
+- **未做 / 下一步**：剩余样式面：`HeroPortrait` 窗口形状（动态 StyleBoxFlat，属几何）、`pause_menu.gd`（遮罩/标题字号）、B 类 `board_view`/overlay（约 15 处颜色）、C 类 `unit_view`（约 37 处颜色）等棋盘/单位表现；战斗内 4:3/5:4/超宽守卫待补；视觉规范 v0.1 待用户审批，未生成素材。
+
+---
+
+## 一五一、2026-12-27 全量测试并发默认按 CPU 自动（本机 24 路）+ 慢套件优先
+
+**背景**：用户要求「对于目前的test，您可能需要增加并发数，缩短时间，把电脑的性能尽量利用上」。原 `run_all_tests.ps1` 默认 8 路；本机 24 逻辑核。实测：8 路 WALL 125.1s；16 路 104s；24 路 96s；加入慢套件优先后 24 路 **WALL 79.2–79.4s**（恰好等于最慢套件 `test_save_random_parity` 的 ~79s，长尾被完全重叠）。`check_volumes -Scope shared` 门禁 **276s → 230s**；全量 247 套件 / 9,937 断言 / 0 失败。
+
+**落地决策**：
+- `run_all_tests.ps1` 的 `-Concurrency` 默认值 `8 → 0`（0 = 自动）：`min(max(ProcessorCount, 8), 24)`，本机 24 核 → 24 路；仍可用 `-Concurrency N` 显式覆盖。单实例锁保留（禁止两个全量并行）。
+- **慢套件优先**：队列先入 `test_save_random_parity / test_vol3_click_flow / test_story_skip_midcombat / test_pacing_timing / test_move_range_bfs / test_betegale_click / test_story_ending / test_story_skip_orders`，其余按字母序跟随；让 ~80s 的存档对拍在 t=0 起跑并与全部其余套件重叠。
+- 看门狗预算随并发上调（CPU 争用拉长约 5–15%）：普通套件 30s → 45s；heavy：`test_save_random_parity` 90→120s、`test_vol3_click_flow` 60→90s、`test_betegale_click` 150s 不变。卡死判定仍由预算兜底。
+- 与既有隔离兼容：测试存档走 `user://saves_headless_<pid>`，24 路并行无互相覆盖（既有修复保证）；单实例锁仍禁止两个全量并跑。
+- ⚠️ 编码：`run_all_tests.ps1` 含中文注释且由 Windows PowerShell 5.1 执行，**必须保留 UTF-8 BOM**（本轮编辑曾丢失 BOM 导致 5.1 解析失败；已恢复并写入本记录）。
+- **验证**：`powershell -NoProfile -File game/tools/run_all_tests.ps1`（默认）→ 247 套件 / 9,937 断言 / 0 失败 / WALL **79.4s**（SLOWEST=test_save_random_parity 79.4s；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0）；`check_volumes.ps1 -Scope shared` **230s PASS**（WALL 79.2s；四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11）。同轮还实测 16 路 104s、24 路（无慢套件优先）96s 作为对照。
+- **影响面**：只改 `game/tools/run_all_tests.ps1` 与文档基线；不改任何测试脚本/断言；8 路仍可通过 `-Concurrency 8` 复现旧墙钟。

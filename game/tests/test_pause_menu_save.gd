@@ -7,6 +7,7 @@ extends SceneTree
 const Scene = preload("res://scenes/tests/battle_3v3.tscn")
 const SaveServiceClass = preload("res://scripts/systems/save/save_service.gd")
 const SaveStoreClass = preload("res://scripts/systems/save/save_store.gd")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -73,6 +74,18 @@ func _run() -> void:
 	await _frames(1)
 	var picker = scene.get_node_or_null("PauseLayer/SaveSlotPicker")
 	_check("保存后有槽位选择（%d 个槽）" % picker.slot_count(), picker != null and picker.slot_count() == 10)
+	# 2026-12-27 皮肤层接入：槽位选择遮罩与标题样式来自 BattleStyle（值由样式金标兜底）
+	var picker_dim: Color = Color.WHITE
+	for node: Node in picker.find_children("*", "ColorRect", true, false):
+		picker_dim = (node as ColorRect).color
+		break
+	_check("槽位选择遮罩样式来自 BattleStyle 皮肤入口", picker_dim.is_equal_approx(BattleStyleClass.SAVE_PICKER_DIM))
+	var picker_title_size: int = -1
+	for node: Node in picker.find_children("*", "Label", true, false):
+		var lbl: Label = node as Label
+		if lbl != null and lbl.text == "保存到哪个存档？":
+			picker_title_size = lbl.get_theme_font_size("font_size")
+	_check("槽位选择标题字号来自 BattleStyle 皮肤入口", picker_title_size == BattleStyleClass.SAVE_PICKER_TITLE_FONT_SIZE)
 	var slot2: Button = picker.slot_button(2)
 	_check("2 号槽按钮存在且可点（%s）" % (slot2.text if slot2 != null else "null"),
 		slot2 != null and not slot2.disabled and slot2.text.contains("存档 02"))

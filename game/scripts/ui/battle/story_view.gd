@@ -24,7 +24,6 @@ const OBJECTIVE_PAD_TOP: float = 14.0
 const OBJECTIVE_GAP: float = 8.0
 const OBJECTIVE_BUTTON_H: float = 30.0
 const OBJECTIVE_BUTTON_BOTTOM: float = 14.0
-const OBJECTIVE_FONT_SIZE: int = 18
 ## 烘培后的圆形头像（tools/bake_story_art.py 生成）路径由 BattleStyle.circle_avatar_path 解析。
 ## 说话人 → 头像键（没有的角色只显示头像框，等美术补）
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
@@ -131,8 +130,7 @@ func _build_chat() -> void:
 	_speaker = Label.new()
 	_speaker.name = "Speaker"
 	_speaker.position = Vector2(180.0, 18.0)
-	_speaker.add_theme_font_size_override("font_size", 22)
-	_speaker.modulate = Color(1.0, 0.88, 0.62)
+	BattleStyleClass.apply_story_speaker_label(_speaker)
 	_chat.add_child(_speaker)
 
 	_text = Label.new()
@@ -146,7 +144,7 @@ func _build_chat() -> void:
 	_text.offset_top = 66.0
 	_text.offset_bottom = -20.0
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.add_theme_font_size_override("font_size", 20)
+	BattleStyleClass.apply_story_text_label(_text)
 	_chat.add_child(_text)
 
 	_portrait = TextureRect.new()
@@ -174,14 +172,7 @@ func _build_objective() -> void:
 	# 面板主体随内容动态变化，按钮自然被包在蓝色边框里面。
 	_objective_panel = Panel.new()
 	_objective_panel.name = "ObjectivePanel"
-	var panel_style: StyleBoxFlat = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.035, 0.09, 0.16, 0.93)
-	panel_style.border_color = Color(0.30, 0.66, 0.98, 0.98)
-	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(14)
-	panel_style.shadow_color = Color(0.12, 0.42, 0.86, 0.20)
-	panel_style.shadow_size = 8
-	_objective_panel.add_theme_stylebox_override("panel", panel_style)
+	_objective_panel.add_theme_stylebox_override("panel", BattleStyleClass.story_objective_panel_style())
 	_objective_panel.anchor_left = 1.0
 	_objective_panel.anchor_top = 0.0
 	_objective_panel.anchor_right = 1.0
@@ -191,7 +182,6 @@ func _build_objective() -> void:
 	_objective_panel.offset_right = -24.0
 	_objective_panel.offset_top = OBJECTIVE_TOP
 	_objective_panel.offset_bottom = OBJECTIVE_TOP + 96.0
-	_objective_panel.modulate = Color(1, 1, 1, 1.0)
 	_objective_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_objective_panel)
 
@@ -205,8 +195,7 @@ func _build_objective() -> void:
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_objective.add_theme_font_size_override("font_size", OBJECTIVE_FONT_SIZE)
-	_objective.add_theme_color_override("font_color", Color.WHITE)
+	BattleStyleClass.apply_story_objective_label(_objective)
 	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objective_panel.add_child(_objective)
 
@@ -222,30 +211,9 @@ func _build_objective() -> void:
 	_objective_done.offset_right = -12.0
 	_objective_done.offset_bottom = -OBJECTIVE_BUTTON_BOTTOM
 	_objective_done.focus_mode = Control.FOCUS_NONE
-	_objective_done.add_theme_font_size_override("font_size", 16)
-	_objective_done.add_theme_color_override("font_color", Color.WHITE)
-	var normal: StyleBoxFlat = _soft_button_box(Color(0.10, 0.22, 0.36, 0.88), Color(0.42, 0.72, 0.98, 0.9))
-	var hover: StyleBoxFlat = _soft_button_box(Color(0.16, 0.33, 0.52, 0.95), Color(0.56, 0.84, 1.0, 1.0))
-	var pressed: StyleBoxFlat = _soft_button_box(Color(0.08, 0.18, 0.30, 0.98), Color(0.36, 0.62, 0.88, 1.0))
-	_objective_done.add_theme_stylebox_override("normal", normal)
-	_objective_done.add_theme_stylebox_override("hover", hover)
-	_objective_done.add_theme_stylebox_override("pressed", pressed)
-	_objective_done.add_theme_stylebox_override("focus", normal)
+	BattleStyleClass.apply_story_objective_button(_objective_done)
 	_objective_done.pressed.connect(_on_objective_done_pressed)
 	_objective_panel.add_child(_objective_done)
-
-
-func _soft_button_box(bg: Color, border: Color) -> StyleBoxFlat:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = bg
-	box.border_color = border
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(10)
-	box.content_margin_left = 10.0
-	box.content_margin_right = 10.0
-	box.content_margin_top = 4.0
-	box.content_margin_bottom = 4.0
-	return box
 
 
 func _build_skip() -> void:
@@ -273,7 +241,7 @@ func _build_title_card() -> void:
 	add_child(_title_card)
 	var backdrop: ColorRect = ColorRect.new()
 	backdrop.name = "Backdrop"
-	backdrop.color = Color(0.015, 0.008, 0.008, 0.90)
+	backdrop.color = BattleStyleClass.STORY_TITLE_BACKDROP
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_title_card.add_child(backdrop)
@@ -288,14 +256,7 @@ func _build_title_card() -> void:
 	_title_card_panel.offset_right = 470.0
 	_title_card_panel.offset_bottom = 130.0
 	_title_card_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.06, 0.012, 0.012, 0.97)
-	box.border_color = Color(0.86, 0.12, 0.10, 1.0)
-	box.set_border_width_all(4)
-	box.set_corner_radius_all(4)
-	box.shadow_color = Color(0.85, 0.08, 0.05, 0.48)
-	box.shadow_size = 24
-	_title_card_panel.add_theme_stylebox_override("panel", box)
+	_title_card_panel.add_theme_stylebox_override("panel", BattleStyleClass.story_title_card_style())
 	_title_card.add_child(_title_card_panel)
 	_title_card_label = Label.new()
 	_title_card_label.name = "TitleCardText"
@@ -307,8 +268,7 @@ func _build_title_card() -> void:
 	_title_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title_card_label.add_theme_font_size_override("font_size", 30)
-	_title_card_label.add_theme_color_override("font_color", Color(0.97, 0.92, 0.88, 1.0))
+	BattleStyleClass.apply_story_title_label(_title_card_label)
 	_title_card_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_card_panel.add_child(_title_card_label)
 	_title_card.visible = false
@@ -347,9 +307,9 @@ func title_card_text() -> String:
 
 func title_card_border_color() -> Color:
 	if _title_card_panel == null:
-		return Color(0, 0, 0, 0)
+		return Color.TRANSPARENT
 	var box: StyleBoxFlat = _title_card_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	return box.border_color if box != null else Color(0, 0, 0, 0)
+	return box.border_color if box != null else Color.TRANSPARENT
 
 
 ## portrait_key 可显式指定（say.portrait）；缺省按说话人表查；没有对应图的角色只显示框。
@@ -448,7 +408,7 @@ func _layout_objective(text: String, manual_done: bool = false) -> void:
 	var text_h: float = 22.0
 	if font != null and not text.is_empty():
 		text_h = font.get_multiline_string_size(
-			text, HORIZONTAL_ALIGNMENT_CENTER, inner_width, OBJECTIVE_FONT_SIZE).y
+			text, HORIZONTAL_ALIGNMENT_CENTER, inner_width, BattleStyleClass.STORY_OBJECTIVE_FONT_SIZE).y
 	var panel_h: float = 0.0
 	if manual_done:
 		panel_h = OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_GAP + OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM

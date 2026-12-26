@@ -180,7 +180,7 @@ powershell -NoProfile -File game/tools/check_volumes.ps1 -Scope content -Vol vol
 powershell -NoProfile -File game/tools/check_volumes.ps1 -Scope all
 powershell -NoProfile -File game/tools/check_volumes.ps1 -Scope shared   # = 全卷 digest + flow + 层套件
 
-# 2) 全量回归（并行 8 路，唯一允许的全量入口）
+# 2) 全量回归（默认按 CPU 自动并发 + 慢套件优先，唯一允许的全量入口）
 powershell -NoProfile -File game/tools/run_all_tests.ps1
 
 # 3) 文档完整性

@@ -1,5 +1,19 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（全量测试并发默认按 CPU 自动（24 路）+ 慢套件优先）
+
+- **工具**：`game/tools/run_all_tests.ps1` 的 `-Concurrency` 默认 8 → 0（自动 = `min(max(CPU,8),24)`，本机 24 路），新增慢套件优先队列（save 对拍等 8 个慢套件先发）；看门狗预算普通 30→45s、save 对拍 90→120s、vol3 点击 60→90s；恢复 UTF-8 BOM（PowerShell 5.1 解析中文注释必需）。
+- **实测**：WALL **125.1s（8 路）→ 104s（16 路）→ 96s（24 路无优先）→ 79.4s（24 路 + 慢套件优先）** = 最慢套件 save 对拍的时长；门禁 `check_volumes -Scope shared` **276s → 230s**。全量 **247 套件 / 9,937 断言 / 0 失败**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0；四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11。
+- **文档**：AGENTS §0.1/§10、README、BUILD、DEVELOPMENT、快照 README、STATE_OWNERS、UI 资产盘点清单、DECISIONS 一五一同步。
+
+## 2026-12-27（战斗 UI 皮肤层解耦第 5 步：StoryView + SaveSlotPicker 样式提取 + 样式金标扩展）
+
+- **皮肤入口**：`battle_style.gd` 追加剧本表现层段（说话人/正文/目标提示/完成按钮/开场标题卡的色板与字号 + `story_objective_panel_style / story_objective_button_style(kind) / apply_story_objective_button / apply_story_objective_label / apply_story_speaker_label / apply_story_text_label / story_title_card_style / apply_story_title_label`）与存档槽位选择段（`SAVE_PICKER_DIM / TITLE_FONT_SIZE / HINT_FONT_SIZE / HINT_COLOR` + 两个 label 工厂）。
+- **组件迁移**：`story_view.gd` 的 3 处 StyleBoxFlat 与全部内联颜色/字号/字色覆盖改走 BattleStyle（删除 `_soft_button_box` 与 `OBJECTIVE_FONT_SIZE`，高度测量改读 `STORY_OBJECTIVE_FONT_SIZE`；删除恒等 modulate；回退改 `Color.TRANSPARENT`）；`save_slot_picker.gd` 的遮罩/标题/提示改走 BattleStyle；文本/布局/信号/显示隐藏不变。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 `story_view` / `save_slot_picker`；`test_battle_ui_decoupling.gd` 111→**121 项**、`test_story_view.gd` 20→**23 项**、`test_pause_menu_save.gd` 17→**19 项**（真实 StoryView / 槽位选择实际样式 = BattleStyle）；先红后绿（改前 115 项中 4 项红）。
+- **门禁**：相关 9 套件全绿；四卷指纹不变（无 data/assets 变更）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；全量 **247 套件 / 9,937 断言 / 0 失败**（并发优化后 WALL 79.2s）；`check_volumes.ps1 -Scope shared` **230s PASS**。详见 DECISIONS 一五〇。
+- **文档**：AGENTS §0.1 / README / BUILD / 快照 README / 交接 §0.5 / 视觉规范草案 §2 同步；规范 v0.1 仍待审批，未生成素材。
+
 ## 2026-12-27（战斗 HUD 固定层皮肤层解耦第 3 步：自绘型组件 TurnOrderBar / TurnBanner / WaveBar / SkillSlot / VitalsBars 样式提取）
 
 - **皮肤入口**：`battle_style.gd` 追加 5 段：行动轴（`order_backdrop_style / order_uid_strip_style / order_portrait_tint / order_frame_style` + 颜色/圆角 token）、回合/胜负横幅 6 色、波次条 4 色、技能槽可用/置灰 modulate 与 armed 三角/锁定字色辅助函数、顶栏量表三条调色板/文字/描边。

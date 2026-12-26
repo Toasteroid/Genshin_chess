@@ -479,6 +479,128 @@ static func slot_lock_text(breathe: float) -> Color:
 	return Color(0.65, 1.0, 0.72, 0.85 + 0.15 * breathe)
 
 
+## ---- 剧本表现层（StoryView）样式（2026-12-27 第 5 步解耦：原值取自该组件）----
+const STORY_SPEAKER_FONT_SIZE: int = 22
+const STORY_SPEAKER_COLOR: Color = Color(1.0, 0.88, 0.62)
+const STORY_TEXT_FONT_SIZE: int = 20
+const STORY_OBJECTIVE_FONT_SIZE: int = 18
+const STORY_OBJECTIVE_BG: Color = Color(0.035, 0.09, 0.16, 0.93)
+const STORY_OBJECTIVE_BORDER: Color = Color(0.30, 0.66, 0.98, 0.98)
+const STORY_OBJECTIVE_BORDER_WIDTH: int = 2
+const STORY_OBJECTIVE_RADIUS: int = 14
+const STORY_OBJECTIVE_SHADOW: Color = Color(0.12, 0.42, 0.86, 0.20)
+const STORY_OBJECTIVE_SHADOW_SIZE: int = 8
+const STORY_OBJECTIVE_TEXT_COLOR: Color = Color.WHITE
+const STORY_OBJECTIVE_DONE_FONT_SIZE: int = 16
+const STORY_OBJECTIVE_BUTTON_NORMAL_BG: Color = Color(0.10, 0.22, 0.36, 0.88)
+const STORY_OBJECTIVE_BUTTON_NORMAL_BORDER: Color = Color(0.42, 0.72, 0.98, 0.9)
+const STORY_OBJECTIVE_BUTTON_HOVER_BG: Color = Color(0.16, 0.33, 0.52, 0.95)
+const STORY_OBJECTIVE_BUTTON_HOVER_BORDER: Color = Color(0.56, 0.84, 1.0, 1.0)
+const STORY_OBJECTIVE_BUTTON_PRESSED_BG: Color = Color(0.08, 0.18, 0.30, 0.98)
+const STORY_OBJECTIVE_BUTTON_PRESSED_BORDER: Color = Color(0.36, 0.62, 0.88, 1.0)
+const STORY_OBJECTIVE_BUTTON_BORDER_WIDTH: int = 1
+const STORY_OBJECTIVE_BUTTON_RADIUS: int = 10
+const STORY_OBJECTIVE_BUTTON_PAD_X: float = 10.0
+const STORY_OBJECTIVE_BUTTON_PAD_Y: float = 4.0
+const STORY_TITLE_BACKDROP: Color = Color(0.015, 0.008, 0.008, 0.90)
+const STORY_TITLE_BG: Color = Color(0.06, 0.012, 0.012, 0.97)
+const STORY_TITLE_BORDER: Color = Color(0.86, 0.12, 0.10, 1.0)
+const STORY_TITLE_BORDER_WIDTH: int = 4
+const STORY_TITLE_RADIUS: int = 4
+const STORY_TITLE_SHADOW: Color = Color(0.85, 0.08, 0.05, 0.48)
+const STORY_TITLE_SHADOW_SIZE: int = 24
+const STORY_TITLE_FONT_SIZE: int = 30
+const STORY_TITLE_TEXT_COLOR: Color = Color(0.97, 0.92, 0.88, 1.0)
+
+
+static func apply_story_speaker_label(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", STORY_SPEAKER_FONT_SIZE)
+	label.modulate = STORY_SPEAKER_COLOR
+
+
+static func apply_story_text_label(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", STORY_TEXT_FONT_SIZE)
+
+
+static func story_objective_panel_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = STORY_OBJECTIVE_BG
+	style.border_color = STORY_OBJECTIVE_BORDER
+	style.set_border_width_all(STORY_OBJECTIVE_BORDER_WIDTH)
+	style.set_corner_radius_all(STORY_OBJECTIVE_RADIUS)
+	style.shadow_color = STORY_OBJECTIVE_SHADOW
+	style.shadow_size = STORY_OBJECTIVE_SHADOW_SIZE
+	return style
+
+
+static func apply_story_objective_label(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", STORY_OBJECTIVE_FONT_SIZE)
+	label.add_theme_color_override("font_color", STORY_OBJECTIVE_TEXT_COLOR)
+
+
+static func story_objective_button_style(kind: String) -> StyleBoxFlat:
+	var bg: Color = STORY_OBJECTIVE_BUTTON_NORMAL_BG
+	var border: Color = STORY_OBJECTIVE_BUTTON_NORMAL_BORDER
+	if kind == "hover":
+		bg = STORY_OBJECTIVE_BUTTON_HOVER_BG
+		border = STORY_OBJECTIVE_BUTTON_HOVER_BORDER
+	elif kind == "pressed":
+		bg = STORY_OBJECTIVE_BUTTON_PRESSED_BG
+		border = STORY_OBJECTIVE_BUTTON_PRESSED_BORDER
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	box.set_border_width_all(STORY_OBJECTIVE_BUTTON_BORDER_WIDTH)
+	box.set_corner_radius_all(STORY_OBJECTIVE_BUTTON_RADIUS)
+	box.content_margin_left = STORY_OBJECTIVE_BUTTON_PAD_X
+	box.content_margin_right = STORY_OBJECTIVE_BUTTON_PAD_X
+	box.content_margin_top = STORY_OBJECTIVE_BUTTON_PAD_Y
+	box.content_margin_bottom = STORY_OBJECTIVE_BUTTON_PAD_Y
+	return box
+
+
+static func apply_story_objective_button(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", STORY_OBJECTIVE_DONE_FONT_SIZE)
+	button.add_theme_color_override("font_color", STORY_OBJECTIVE_TEXT_COLOR)
+	var normal: StyleBoxFlat = story_objective_button_style("normal")
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", story_objective_button_style("hover"))
+	button.add_theme_stylebox_override("pressed", story_objective_button_style("pressed"))
+	button.add_theme_stylebox_override("focus", normal)
+
+
+static func story_title_card_style() -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = STORY_TITLE_BG
+	box.border_color = STORY_TITLE_BORDER
+	box.set_border_width_all(STORY_TITLE_BORDER_WIDTH)
+	box.set_corner_radius_all(STORY_TITLE_RADIUS)
+	box.shadow_color = STORY_TITLE_SHADOW
+	box.shadow_size = STORY_TITLE_SHADOW_SIZE
+	return box
+
+
+static func apply_story_title_label(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", STORY_TITLE_FONT_SIZE)
+	label.add_theme_color_override("font_color", STORY_TITLE_TEXT_COLOR)
+
+
+## ---- 战斗内存档槽位选择（SaveSlotPicker）样式 ----
+const SAVE_PICKER_DIM: Color = Color(0.02, 0.03, 0.05, 0.86)
+const SAVE_PICKER_TITLE_FONT_SIZE: int = 30
+const SAVE_PICKER_HINT_FONT_SIZE: int = 14
+const SAVE_PICKER_HINT_COLOR: Color = Color(0.78, 0.84, 0.9)
+
+
+static func apply_save_picker_title(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", SAVE_PICKER_TITLE_FONT_SIZE)
+
+
+static func apply_save_picker_hint(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", SAVE_PICKER_HINT_FONT_SIZE)
+	label.add_theme_color_override("font_color", SAVE_PICKER_HINT_COLOR)
+
+
 ## ---- 顶栏量表（VitalsBars）样式 ----
 const VITALS_HP_PAL_A: Color = Color(0.50, 0.66, 0.50)
 const VITALS_HP_PAL_B: Color = Color(0.43, 0.58, 0.44)

@@ -57,6 +57,8 @@ func _run() -> void:
 	_test_hud_component_skin_extraction()
 	_test_draw_widget_skin_extraction()
 	_test_draw_widget_skin_parity()
+	_test_story_and_picker_skin_extraction()
+	_test_story_and_picker_skin_parity()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -225,6 +227,117 @@ func _test_skin_golden_parity() -> void:
 	_check("HUD 皮肤：掩体边界按钮字号与金标一致",
 		cover.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1)))
 	cover.free()
+
+
+## 剧本表现层 / 存档槽位选择的样式金标对拍（2026-12-27 第 5 步）。
+func _test_story_and_picker_skin_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	_check("剧本/存档槽位组件皮肤金标可读", raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var g: Dictionary = raw as Dictionary
+	var sg: Dictionary = g.get("story_view", {}) as Dictionary
+	var speaker: Label = Label.new()
+	BattleStyleClass.apply_story_speaker_label(speaker)
+	var speaker_spec: Dictionary = sg.get("speaker", {}) as Dictionary
+	var text_label: Label = Label.new()
+	BattleStyleClass.apply_story_text_label(text_label)
+	var text_spec: Dictionary = sg.get("text", {}) as Dictionary
+	_check("皮肤金标：剧本文本说话人（字号/modulate）与正文（字号）",
+		speaker.get_theme_font_size("font_size") == int(speaker_spec.get("font_size", -1))
+		and _color_close(speaker.modulate, speaker_spec.get("modulate", []))
+		and text_label.get_theme_font_size("font_size") == int(text_spec.get("font_size", -1)))
+	speaker.free()
+	text_label.free()
+	var panel_spec: Dictionary = sg.get("objective_panel", {}) as Dictionary
+	var panel_style: StyleBoxFlat = BattleStyleClass.story_objective_panel_style()
+	var panel_full: Dictionary = {
+		"bg": panel_spec.get("bg", []), "border": panel_spec.get("border", []),
+		"border_width": panel_spec.get("border_width", -1), "radius": panel_spec.get("radius", -1),
+	}
+	_check("皮肤金标：目标提示面板（bg/边/圆角/阴影颜色与大小）",
+		_style_matches(panel_style, panel_full)
+		and panel_style.shadow_color.is_equal_approx(_parse_color(panel_spec.get("shadow", [])))
+		and panel_style.shadow_size == int(panel_spec.get("shadow_size", -1)))
+	var obj_spec: Dictionary = sg.get("objective", {}) as Dictionary
+	var objective_label: Label = Label.new()
+	BattleStyleClass.apply_story_objective_label(objective_label)
+	var btn_spec: Dictionary = sg.get("objective_button", {}) as Dictionary
+	var button: Button = Button.new()
+	BattleStyleClass.apply_story_objective_button(button)
+	var btn_ok: bool = button.get_theme_font_size("font_size") == int(btn_spec.get("font_size", -1)) \
+		and _color_close(button.get_theme_color("font_color"), btn_spec.get("color", [])) \
+		and button.get_theme_stylebox("focus") == button.get_theme_stylebox("normal")
+	for kind: String in ["normal", "hover", "pressed"]:
+		var spec: Dictionary = btn_spec.get(kind, {}) as Dictionary
+		var st: StyleBoxFlat = button.get_theme_stylebox(kind) as StyleBoxFlat
+		var full: Dictionary = {
+			"bg": spec.get("bg", []), "border": spec.get("border", []),
+			"border_width": btn_spec.get("border_width", -1), "radius": btn_spec.get("radius", -1),
+		}
+		btn_ok = btn_ok and st != null and _style_matches(st, full) \
+			and is_equal_approx(st.content_margin_left, float(btn_spec.get("pad_x", -1.0))) \
+			and is_equal_approx(st.content_margin_top, float(btn_spec.get("pad_y", -1.0)))
+	_check("皮肤金标：目标提示文字与完成按钮（字号/字色/三态样式/focus 共用 normal）",
+		objective_label.get_theme_font_size("font_size") == int(obj_spec.get("font_size", -1))
+		and _color_close(objective_label.get_theme_color("font_color"), obj_spec.get("color", []))
+		and btn_ok)
+	objective_label.free()
+	button.free()
+	var title_spec: Dictionary = sg.get("title", {}) as Dictionary
+	var title_style: StyleBoxFlat = BattleStyleClass.story_title_card_style()
+	var title_full: Dictionary = {
+		"bg": title_spec.get("bg", []), "border": title_spec.get("border", []),
+		"border_width": title_spec.get("border_width", -1), "radius": title_spec.get("radius", -1),
+	}
+	var title_label: Label = Label.new()
+	BattleStyleClass.apply_story_title_label(title_label)
+	_check("皮肤金标：开场标题卡（遮罩/底/边/圆角/阴影/字号/字色）",
+		_style_matches(title_style, title_full)
+		and title_style.shadow_color.is_equal_approx(_parse_color(title_spec.get("shadow", [])))
+		and title_style.shadow_size == int(title_spec.get("shadow_size", -1))
+		and _color_close(BattleStyleClass.STORY_TITLE_BACKDROP, title_spec.get("backdrop", []))
+		and title_label.get_theme_font_size("font_size") == int(title_spec.get("font_size", -1))
+		and _color_close(title_label.get_theme_color("font_color"), title_spec.get("color", [])))
+	title_label.free()
+	var pg: Dictionary = g.get("save_slot_picker", {}) as Dictionary
+	var picker_title: Label = Label.new()
+	BattleStyleClass.apply_save_picker_title(picker_title)
+	var picker_hint: Label = Label.new()
+	BattleStyleClass.apply_save_picker_hint(picker_hint)
+	_check("皮肤金标：存档槽位选择遮罩/标题/提示",
+		_color_close(BattleStyleClass.SAVE_PICKER_DIM, pg.get("dim", []))
+		and picker_title.get_theme_font_size("font_size") == int(pg.get("title_font_size", -1))
+		and picker_hint.get_theme_font_size("font_size") == int(pg.get("hint_font_size", -1))
+		and _color_close(picker_hint.get_theme_color("font_color"), pg.get("hint_color", [])))
+	picker_title.free()
+	picker_hint.free()
+
+
+## 剧本表现层（StoryView）与战斗内存档槽位选择（SaveSlotPicker）的皮肤层解耦守卫。
+func _test_story_and_picker_skin_extraction() -> void:
+	var story_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/story_view.gd")
+	_check("StoryView 不再直接构造 StyleBoxFlat / 颜色 / 字号 / 字色覆盖（皮肤层解耦）",
+		not story_src.contains("StyleBoxFlat.new()") and not story_src.contains("Color(")
+		and not story_src.contains("add_theme_font_size_override")
+		and not story_src.contains("add_theme_color_override"))
+	_check("StoryView 的目标面板/完成按钮/标题卡/说话人/正文样式经 BattleStyle 工厂与 token",
+		story_src.contains("BattleStyleClass.story_objective_panel_style()")
+		and story_src.contains("BattleStyleClass.apply_story_objective_label(")
+		and story_src.contains("BattleStyleClass.apply_story_objective_button(")
+		and story_src.contains("BattleStyleClass.apply_story_speaker_label(")
+		and story_src.contains("BattleStyleClass.apply_story_text_label(")
+		and story_src.contains("BattleStyleClass.apply_story_title_label(")
+		and story_src.contains("BattleStyleClass.story_title_card_style()")
+		and story_src.contains("BattleStyleClass.STORY_TITLE_BACKDROP"))
+	var picker_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/save_slot_picker.gd")
+	_check("SaveSlotPicker 不再直接写颜色 / 字号 / 字色覆盖（皮肤层解耦）",
+		not picker_src.contains("Color(") and not picker_src.contains("add_theme_font_size_override")
+		and not picker_src.contains("add_theme_color_override"))
+	_check("SaveSlotPicker 的遮罩/标题/提示经 BattleStyle token 与工厂",
+		picker_src.contains("BattleStyleClass.SAVE_PICKER_DIM")
+		and picker_src.contains("BattleStyleClass.apply_save_picker_title(")
+		and picker_src.contains("BattleStyleClass.apply_save_picker_hint("))
 
 
 ## 自绘型 HUD 组件（行动轴 / 横幅 / 波次条 / 技能槽 / 顶栏量表）的样式金标对拍（2026-12-27 第 4 步）。
