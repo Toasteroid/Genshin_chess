@@ -4686,3 +4686,16 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 `tools/showcase/overlay_ui_shot.gd`（新增两模式+假存档源）/ `scripts/ui/battle/save_slot_picker.gd`（槽位按钮加 clip_text/ellipsis 两属性）/ `tests/test_pause_menu_save.gd` / 实拍与文档；读 SaveSlotPicker._rebuild / slot_button；用户路径：存档槽位选择（长存档名显示省略号、点击/信号/槽位不变）；未通关结算页显示（行为/文案不变）。
 - 依赖方向：测试/实拍工具 → SaveSlotPicker；无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：存档槽位页/暂停菜单在超宽屏下的绝对像素布局仍未适配；未通关结算页在真实失败流程（真实战斗打输）未跑，仅走 `show_result(1, objectives)` 真实表现入口；BOSS 顶栏血条单独画面仍未实拍。
+
+---
+
+## 一七八、2026-12-27 第 22 批（BOSS 顶栏血条实拍）：真实场景探针 + 新 shader 观感确认
+
+**背景**：第 18 批未验证项含「BOSS 顶栏血条未单独截图（与头顶/量表共用同一 shader）」；本批补一张真实场景探针实拍。
+
+- 新增实拍工具 `tools/showcase/boss_bar_shot.gd`：走真实 `battle_anisya_slam_ui.tscn`；按现有 `test_ui_shield_boss_bar` 的探针方式注入 2 个测试单位——Normal 级带盾兵（HP 9/9 + 盾 3/3，落点选玩家起始格附近空位）与 BOSS（HP 30/30 + 盾 8/8）；调用 `hud.boss_bars.refresh()` 后截屏。输出日志：`PROBE shield_view=true shield_text=9/9 3/3 boss_bars=[912]`（顶栏只显示 BOSS，棋盘头顶不画 BOSS 条）。
+- 实拍 `doc/战斗内UI替换_第二十二批_BOSS顶栏与护盾血条_测试场景_1920x1080.png`：屏幕上方居中 520×22 BOSS 条——霜白细框、红色 HP 段（30/30）+ 冰银蓝护盾段（8/8）、下方红/银灰数字与深色描边清晰；与第 18 批晨雪玻璃 shader 一致。
+- 结论：无需改代码/素材；第 18 批该未验证项关闭（真实游戏数据目前无 BOSS 单位，实拍使用真实场景 + 测试探针，与 `test_ui_shield_boss_bar` 同一路径）。
+- 门禁沿用最近一次全量 **248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s**（本批仅新增实拍工具/截图/文档，不改运行时代码，无指纹变化）。
+- 影响面：写 `tools/showcase/boss_bar_shot.gd` / 实拍 PNG / 文档；读 `BattleScene.hud.boss_bars`、`grid.place_unit/get_cell_of/get_occupant/is_inside`、`unit_views.spawn_unit/view_of`（均为测试/展示既有入口）；用户路径不变。
+- 未验证项：BOSS 多条叠加（>1 只 BOSS 的向下排布）未截图（现有内容无 BOSS）；带盾兵头顶血条的屏幕截图因探针落点可能在相机视野外未单独裁切（文字 `9/9 3/3` 由 PROBE 日志 + `test_ui_shield_boss_bar` 22 项守卫）；低血量/破盾/分段空槽组合仍未实拍。

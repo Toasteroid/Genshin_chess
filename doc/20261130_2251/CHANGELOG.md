@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 22 批·BOSS 顶栏血条实拍）
+
+- 新增 tools/showcase/boss_bar_shot.gd：真实 battle_anisya_slam_ui.tscn + 探针注入带盾 Normal 与 BOSS，验证 BossHealthBars 只显示 BOSS（boss_bars=[912]）、PROBE 日志 shield_text=9/9 3/3。
+- 实拍 doc/战斗内UI替换_第二十二批_BOSS顶栏与护盾血条_测试场景_1920x1080.png：霜白细框 + 红色 HP 段 + 冰银蓝护盾段 + 红/银数字清晰；无需改代码。详见 DECISIONS 一七八。
+
+
 ## 2026-12-27（第 21 批·有数据存档槽位溢出修复 + 未通关结算/有数据槽位实拍）
 
 - overlay_ui_shot 新增 result_fail / picker_filled（假存档源 3 条数据）；实拍未通关结算页与有数据槽位页。

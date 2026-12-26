@@ -1,4 +1,4 @@
-# UI 换皮自主验收清单（第 11–21 批）
+# UI 换皮自主验收清单（第 11–22 批）
 
 > 依据用户 2026-12-27 二次授权：用户离开期间由 Agent 自主决策，尽量使用全新定制素材，保持「克制、精美、唯美」与 Galgame 设计规范；**红线：替换任何 UI 层素材不得影响战斗逻辑**；回来后统一验收。
 > 本批所有新素材均由 `game_material.image` 管线整图生成（2 候选自主择优，`selection: auto_under_user_free_hand`），经预乘 Lanczos 导出；未手拼、未裁切旧图、未删除任何旧素材。
@@ -36,6 +36,7 @@
 - **第 19 批 · 布局修正回归守卫**：`test_battle_result` +1（真实 ResultPanel 卡面 560×315 且中心 == 视口中心，旧 PRESET_CENTER 会红）、`test_pause_menu_save` +1（标题/NameRow/Slots/Info 四行不重叠；抓出 `_grid` 框 470 高压 Info 行 → 收紧为 348）；全量 10,021 断言。DECISIONS 一七五。
 - **第 20 批 · 长文本压力实拍**（本批）：真实场景任务目标 3 行自动增高无遮挡、长台词一行排下；`story_ui_shot.gd` 新增 `--objective/--speaker/--line`；无代码/素材改动。DECISIONS 一七六。
 - **第 21 批 · 有数据存档槽位溢出修复 + 未通关结算/有数据槽位实拍**（本批）：补拍未通关结算页（仅居中「重玩」）与有数据存档槽位页；发现长存档名撑宽 GridContainer 列 → 槽位按钮加 `clip_text + OVERRUN_TRIM_ELLIPSIS`（长名显示省略号、两列仍等宽、网格 660 内）；`test_pause_menu_save` 23→24（裁切省略 + Slots 宽 ≤660 守卫）。DECISIONS 一七七。
+- **第 22 批 · BOSS 顶栏血条实拍**（本批）：新增 `boss_bar_shot.gd`（真实 battle_anisya_slam_ui.tscn + 探针带盾 Normal / BOSS）——顶栏仅显示 BOSS（`boss_bars=[912]`）、霜白细框 + 红色 HP 段 + 冰银蓝护盾段 + 红/银数字清晰；无代码/素材改动。DECISIONS 一七八。
 
 ## 3. 实拍证据（均在 `doc/`）
 
@@ -57,6 +58,7 @@
 | `战斗内UI替换_第二十批_长文本任务与台词_vol1妖精村_1920x1080.png` | 长文本压力：任务目标 3 行自动增高（角饰/完成按钮无遮挡）+ 长台词在晨雪玻璃台词框内正常排布 |
 | `战斗内UI替换_第二十一批_未通关结算页_vol1妖精村_1920x1080.png` | 未通关结算页：深古铜金「营救结束」+ 成绩「救出 1 名幸存者（通关需 3 名）」+ 居中单按钮「重玩」 |
 | `战斗内UI替换_第二十一批_有数据存档槽位_vol1妖精村_1920x1080.png` | 有数据存档槽位：三条已存数据 + 7 空槽，长存档名/长章节名省略号裁切不溢出、两列等宽 |
+| `战斗内UI替换_第二十二批_BOSS顶栏与护盾血条_测试场景_1920x1080.png` | BOSS 顶栏血条（真实场景探针）：霜白细框、红色 HP 段 + 冰银蓝护盾段、红/银数字 `30/30 8/8`；棋盘头顶不重复画 BOSS 条 |
 
 ## 4. 用户验收步骤（真实入口）
 
@@ -68,13 +70,13 @@
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
    - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 24（含槽位页四行不重叠 + 长名裁切省略断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
-   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|result_fail|picker|picker_filled|pause`；`tactical_overlay_shot.gd --mode=3v3 --minimal`；`story_ui_shot.gd --mode=objective --objective=<长文本> --line=<长文本>`
+   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|result_fail|picker|picker_filled|pause`；`boss_bar_shot.gd`；`tactical_overlay_shot.gd --mode=3v3 --minimal`；`story_ui_shot.gd --mode=objective --objective=<长文本> --line=<长文本>`
 
 ## 5. 红线确认
 
 - **逻辑层零改动**：`aim_line.gd`、`range_outline.gd`、`battle_board_presenter.gd` 及所有 `scripts/core/`、`scripts/systems/` 未改；第 11 批仅 UI 层；第 12–18 批仅 `battle_style.gd` / `story_view.gd` / `battle_result_layer.gd` / `save_slot_picker.gd` / `pause_menu.gd` / `vitals_bars.gd` / `shaders/hp_bar.gdshader` 等表现层与新增素材；结算/存档/暂停的按钮信号、槽位编号、item_ids、暂停状态机均不变。
 - **缺图/旧素材安全**：战术高亮缺图自动回退矢量；横幅缺翼饰只画玻璃条；任务/标题/结算/台词底板即使用新 key（旧 key/旧图仍保留可回滚）；对话/标题/结算文案与行为不变。
-- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七七。
+- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七八。
 
 ## 6. 已知未验证 / 未做（留待用户决定）
 

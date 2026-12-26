@@ -275,3 +275,8 @@
 - overlay_ui_shot 新增 result_fail / picker_filled（假存档源 3 条数据）；实拍未通关结算页（仅居中「重玩」）与有数据存档槽位页。
 - 长存档名撑宽 GridContainer 列 → save_slot_picker 槽位按钮加 clip_text + OVERRUN_TRIM_ELLIPSIS（长名省略、两列等宽、网格 660 内）；实拍复测通过。
 - 守卫：test_pause_menu_save 24（裁切省略 + Slots 宽 ≤660）；全量 248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s。
+
+## 2026-12-27 第 22 批（BOSS 顶栏血条实拍）
+
+- 新增 tools/showcase/boss_bar_shot.gd：真实 battle_anisya_slam_ui.tscn + 探针带盾 Normal / BOSS；PROBE 日志 shield_text=9/9 3/3、boss_bars=[912]（顶栏仅 BOSS，棋盘头顶不重复）。
+- 实拍 doc/战斗内UI替换_第二十二批_BOSS顶栏与护盾血条_测试场景_1920x1080.png：霜白细框 + 红色 HP 段 + 冰银蓝护盾段 + 红/银数字清晰；无代码/素材改动。
