@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 163）、key 数 %d（应 133）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 163 and CatalogClass.keys().size() == 133)
+	_check("清单登记文件数 %d（应 164）、key 数 %d（应 134）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 164 and CatalogClass.keys().size() == 134)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")

@@ -28,3 +28,12 @@ node game/tools/tests/test_editor_godot_e2e.mjs   # 真导出 → Godot 全链�
 node game/tools/sync/sync_editor_assets.mjs
 godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 ```
+
+## avatar_head_crop.py（2026-12-27）
+
+头像头部自动裁切：YOLOv11n 头部检测 + YuNet 多尺度人脸兜底 + cascade/alpha 兜底 → 统一构图的 `avatar_pic`（头部落在行动轴顶部 62% 内）与 `avatar_circle`（贴脸圆头像）512/256 输出，并写入 `game/data/ui/avatar_heads.json`。
+
+- 预览：`D:\Python\python.exe game/tools/avatar_head_crop.py`
+- 应用：`D:\Python\python.exe game/tools/avatar_head_crop.py --apply`
+- 需要系统 Python 的 `opencv-python`、`onnxruntime`、`numpy`、`Pillow`；模型缓存在 `_vendor/avatar_head_models/`（自动下载并校验 SHA256，不入库）。
+- 详见 `doc/头像自动裁切_头部检测方案与记录.md`。

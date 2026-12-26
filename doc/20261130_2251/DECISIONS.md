@@ -4699,3 +4699,32 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 门禁沿用最近一次全量 **248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s**（本批仅新增实拍工具/截图/文档，不改运行时代码，无指纹变化）。
 - 影响面：写 `tools/showcase/boss_bar_shot.gd` / 实拍 PNG / 文档；读 `BattleScene.hud.boss_bars`、`grid.place_unit/get_cell_of/get_occupant/is_inside`、`unit_views.spawn_unit/view_of`（均为测试/展示既有入口）；用户路径不变。
 - 未验证项：BOSS 多条叠加（>1 只 BOSS 的向下排布）未截图（现有内容无 BOSS）；带盾兵头顶血条的屏幕截图因探针落点可能在相机视野外未单独裁切（文字 `9/9 3/3` 由 PROBE 日志 + `test_ui_shield_boss_bar` 22 项守卫）；低血量/破盾/分段空槽组合仍未实拍。
+
+---
+
+## 一七九、2026-12-27 边缘问题 (1)（头像自动裁切：头部检测算法 + 43 张头像重裁 + 守卫）
+
+**背景**：用户报障部分敌人、NPC、角色头像截图歪斜/切头（图鉴、行动轴及一切应用截图均有），要求写算法识别头部位置并固化文档。旧方案为「从立绘固定顶部裁 680×680」，对宽幅立绘/持枪举过头/持盾/半遮面敌人必然错裁（如 `fatui_mutant` 裁到枪管、`fatui_towerguard` 切帽檐、`Linnea-support` 半张脸、`fatui_ghost` 圆头像只剩小头盔）。
+
+- **调研与文档**：新增 `doc/头像自动裁切_头部检测方案与记录.md`（行业智能裁切/人脸检测/动漫头检测/无脸兜底方案 + 来源 URL + 本项目算法/构图/元数据/用法/结果/局限）。
+- **算法（`game/tools/avatar_head_crop.py`）**：主检测动漫头部 YOLOv11n（`Library-Mutsumi/anime_head_detection` v2.0_n_yv11，10.4MB ONNX，HF/镜像自动下载+SHA256；阈值 0.50）→ YuNet 真实人脸多尺度（640/900/1280 + 头部上半区先验，外扩为头部框；修复单尺度把 arsonist 发光枪口误判为脸的事故）→ YOLO 低阈值（0.30）→ lbpcascade_animeface → alpha 轮廓兜底（开运算去武器取最大连通域顶部）；全失败非零退出。检测输入用原图 RGB（忽略 alpha），修复透明区合成导致 ghost 漏检/裁到徽记。
+- **统一构图**：`avatar_pic` 头部 top=10%、height=48%、width≤58%、cx=50%，保证完整落在行动轴顶部 62% 裁切（`TurnOrderBar.HEAD_CROP_HEIGHT_RATIO=0.62`）且 HeroPortrait 圆/方/菱形内窗可见；`avatar_circle` 头部 cy=49%、height=60%、width≤64%，更贴脸且四角透明。预乘 alpha Lanczos 缩放、越界透明补边、4× 超采样圆蒙版。
+- **产物**：重裁 19 张 avatar_pic + 24 张 avatar_circle（保留原尺寸契约：8 张 pic 与 6 张 circle 为 256，其余 512）；`yolo_head` 17 张（conf 0.61–0.92）、`yunet_face_expand` 2 张（arsonist 0.63 / mutant 0.85）、alpha 兜底 0 张；新增 `game/data/ui/avatar_heads.json`（43 条：source/method/confidence/head_bbox/crop_rect/output_head/size + 构图常量与模型 SHA256）；旧头像备份 `_vendor/avatar_before_head_crop/`（gitignored）；对比 sheet `doc/头像自动裁切_修正前后对比.png`；实拍 `doc/头像自动裁切_行动轴与HUD实拍_3v3_1920x1080.png`。
+- **守卫**：新增 `test_avatar_head_crop.gd` 12 项（元数据/43 输出齐全、pic 文件与尺寸、源立绘存在、头部居中/纵向构图/完整在行动轴 62% 内、方法白名单、circle 尺寸/四角透明中心不透明/头部安全区、行动轴常量与元数据一致）。既有相关套件全绿：story_avatars 22、vol3_assets 52、unit_pawns 36、turn_order_bar 23、hero_portrait 59（保留 256 契约）、codex_page 48、story_spawn_npc 7。
+- **门禁**：`--import` 重新导入头像；重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS；全量 250 套件 / 10,040 断言 / 0 失败 / WALL 50.9s；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 `tools/avatar_head_crop.py` / `data/ui/avatar_heads.json` / `assets/ui/avatar/{avatar_pic,avatar_circle}/*.png`（43 张内容替换，路径/文件名/用途不变）/ `tests/test_avatar_head_crop.gd` / 文档与实拍；读：HeroPortrait、TurnOrderBar、CodexRoster/CodexStage、StoryView、PartySelectWidgets（均按原路径读取，仅显示内容改善）；用户路径：战斗 HUD 头像、行动轴头像、图鉴圆形头像与立绘索引、剧情/选人圆头像。
+- 依赖方向：工具离线 → 头像资源 + data JSON；游戏运行时无新增依赖边、无逻辑层改动、无状态所有者变化。
+- 未验证项：4K/超宽屏下头像显示未单独截图；模型缓存不随仓库分发（首次运行需联网下载或手动放入 `_vendor/avatar_head_models/`）；新角色/敌人加入时需补映射并重跑预览；头像仅修内容裁切，未改旧 `bake_story_art.py`。
+
+## 一八〇、2026-12-27 边缘问题 (2)（敌人技能统一默认图标 `kit.icon.enemy_skill_default`）
+
+**背景**：用户要求「敌人技能目前的图标是空的，可以给敌人做一个统一的默认图标，也就是所有敌人的所有技能都使用这个图标」。敌人 12 个技能中多数无 `icon`，少数有旧 icon（`fatui_mutant_spring_rocket` / `fatui_blizzard_artillery` 等），图鉴技能条 `SkillIcon` 为空。
+
+- **素材**：`game_material.image` job `imy4gi6y0fd2720`（1024×1024 透明 RGBA，2 候选）；选中 index 1（霜白/冰蓝带角盾徽 + 深绯红八芒霜花，38px 可辨）并 approved；预乘 alpha Lanczos → 256×256 `game/assets/ui/kit/ui_icon_enemy_skill_default.png`（SHA256 `f820daa5455b7cb9cc56afd275fcf6a1e0bb6b33827f19220ba42a5611e585c8`）；清单新增 key `kit.icon.enemy_skill_default`（category icon；tags shared/out_of_battle/kit/enemy/reusable/ai_generated；provenance job/index/sha256/source_sha256/processing）→ 134 key / 164 文件。
+- **接入**：`CodexDossier.set_unit` 依据 `summary.codex.tab == "enemies"` 记录敌人上下文，`_build_skills` 传 `enemy_default_icon`；`CodexSkillRow.setup(skill, expanded, enemy_default_icon=false)`，`_build_icon` 在敌人时强制使用 `UiStyleClass.ui_texture("kit.icon.enemy_skill_default")`（覆盖技能 JSON 旧 icon），非敌人仍按原图标逻辑；新增 `icon_texture()` / `uses_enemy_default_icon()` 读取口。玩家侧技能栏/角色面板/敌人 AI 零改动。
+- **守卫**：新增 `test_enemy_default_skill_icon.gd` 6 项（清单 key 可取图/256×256/四角透明中心不透明；图鉴 12 条敌人技能行全部默认图标；旧 icon 被覆盖；真实 CodexDossier 三个敌人 8 行均默认图标；角色技能条不误用默认图标）。`test_codex_page` 48、`test_ui_asset_catalog` 37（134/164）全绿。
+- **实拍**：`doc/敌人技能默认图标_图鉴敌人页_1920x1080.png`（图鉴·敌人·愚人众第七近卫军塔卫，3 个技能条统一图标）；说明文档 `doc/敌人技能默认图标_说明.md`（prompt/候选/来源/接入/守卫/回滚）。
+- **门禁**：`--import`；重签指纹；`check_volumes -Scope shared` PASS；全量 250 套件 / 10,040 断言 / 0 失败 / WALL 50.9s；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 `assets/ui/kit/ui_icon_enemy_skill_default.png`(+import) / `data/ui/ui_asset_catalog.json` / `scripts/ui/codex_skill_row.gd` / `scripts/ui/codex_dossier.gd` / `tests/test_enemy_default_skill_icon.gd` / `tests/test_ui_asset_catalog.gd` / 文档与实拍；读：CodexPage/CodexDossier/CodexSkillRow；用户路径：图鉴敌人页技能条图标（角色/NPC 不变）；无战斗逻辑改动。
+- 依赖方向：UI 层（CodexDossier/CodexSkillRow）→ UiStyle/UiAssetCatalog → 贴图；无反向边、无环、无状态所有者变化。
+- 未验证项：默认图标在 4K/超宽屏下的 38px 缩放观感未单独截图；未为每个敌人技能单独出图（按用户要求统一 1 个）；备选候选 index 0 未入库。

@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（边缘问题修复轮：头像头部自动裁切 + 敌人技能统一默认图标；问题 (3) 补充开放性方案）
+
+- 头像自动裁切：新增 game/tools/avatar_head_crop.py（YOLOv11n 动漫头检测 + YuNet 多尺度人脸兜底 + cascade/alpha 兜底；模型 SHA256 固定、自动下载到 _vendor/avatar_head_models）；重裁 19 avatar_pic + 24 avatar_circle（保留 256/512 尺寸契约；pic 头部 top10%/h48% 保证落入行动轴顶部 62%，circle 头部 h60% 更贴脸）；新增 data/ui/avatar_heads.json、tests/test_avatar_head_crop.gd 12 项、doc/头像自动裁切_头部检测方案与记录.md、对比图与 3v3 实拍；修复 YuNet 把发光枪口当脸、ghost 透明区合成漏检两处误裁。
+- 敌人技能统一默认图标：新增 kit.icon.enemy_skill_default（game_material job imy4gi6y0fd2720 #1，1024→256，清单 134 key/164 文件）；CodexSkillRow/CodexDossier 对敌人 tab 强制使用默认图标（覆盖旧 icon，角色/NPC 不变）；新增 tests/test_enemy_default_skill_icon.gd 6 项、图鉴敌人页实拍、doc/敌人技能默认图标_说明.md。
+- 问题 (3) 开放性方案：doc/UI色块过渡与场景融合_行业调研与解决方案.md 追加 §7（路线 A/B/C + 5 个待用户拍板问题）；本轮不实施。
+- 门禁：重签 volume_fingerprints.json；全量 250 套件 / 10,040 断言 / 0 失败 / WALL 50.9s；ARCH_GUARD / COMMIT_GUARD PASS。详见 DECISIONS 一七九 / 一八〇。
+
+
 ## 2026-12-27（调研·UI 色块过渡与场景融合：行业方案与下一轮解决方案文档）
 
 - 新增 doc/UI色块过渡与场景融合_行业调研与解决方案.md：用户实拍量化取证（面板亮度 0.80–0.92 / 可见 alpha 0.99–1.00 / 冷蓝白 197–231° vs 地图 0.33 / 29°）+ 行业方案（Apple Liquid Glass / HIG Materials、Windows Acrylic/Mica、Chrome soft-edge fade、imgix gradient scrim、WCAG 2.2 SC 1.4.11、M3 dynamic color、Godot screen-reading shader）+ 「晨雪雾化玻璃」三层表面系统提案与下一轮 P0–P4 计划/验收指标。

@@ -20,6 +20,7 @@ const SCROLLBAR_POS: Vector2 = Vector2(618.0, 106.0)
 const SCROLLBAR_SIZE: Vector2 = Vector2(24.0, 562.0)
 
 var _summary: Dictionary = {}
+var _use_enemy_skill_icon: bool = false
 var _expanded_skill_id: String = ""
 var _serif: Font = null
 var _sans: Font = null
@@ -75,6 +76,8 @@ func _ready() -> void:
 
 func set_unit(summary: Dictionary, expanded_skill_id: String = "") -> void:
 	_summary = summary
+	var codex_block: Dictionary = summary.get("codex", {}) as Dictionary
+	_use_enemy_skill_icon = str(codex_block.get("tab", "")) == "enemies"
 	_expanded_skill_id = expanded_skill_id
 	if _content == null:
 		_ready()
@@ -237,7 +240,7 @@ func _build_skills() -> void:
 		var skill: Dictionary = raw_skill as Dictionary
 		var skill_id: String = str(skill.get("id", ""))
 		var row: CodexSkillRow = CodexSkillRowClass.new()
-		row.setup(skill, skill_id == _expanded_skill_id)
+		row.setup(skill, skill_id == _expanded_skill_id, _use_enemy_skill_icon)
 		row.toggle_requested.connect(_on_row_toggle_requested)
 		_content.add_child(row)
 		_rows[skill_id] = row

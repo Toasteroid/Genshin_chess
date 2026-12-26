@@ -17,9 +17,12 @@ const TEXT_POS: Vector2 = Vector2(110.0, 34.0)
 const TEXT_SIZE: Vector2 = Vector2(365.0, 92.0)
 const ARROW_SIZE: float = 26.0
 const ARROW_POS: Vector2 = Vector2(ROW_WIDTH - 70.0, (ROW_HEIGHT - ARROW_SIZE) * 0.5)
+## 敌人技能统一默认图标（2026-12-27 用户要求：所有敌人的所有技能都用这一个图标）。
+const ENEMY_SKILL_ICON_KEY: String = "kit.icon.enemy_skill_default"
 
 var _skill: Dictionary = {}
 var _expanded: bool = false
+var _enemy_default_icon: bool = false
 var _serif: Font = null
 var _sans: Font = null
 var _strip: Control = null
@@ -43,9 +46,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func setup(skill: Dictionary, expanded: bool) -> void:
+func setup(skill: Dictionary, expanded: bool, enemy_default_icon: bool = false) -> void:
 	_skill = skill
 	_expanded = expanded
+	_enemy_default_icon = enemy_default_icon
 	name = "SkillRow_" + str(skill.get("id", ""))
 	_build_strip()
 	if expanded:
@@ -81,6 +85,14 @@ func description_label() -> Label:
 	return _description
 
 
+func icon_texture() -> Texture2D:
+	return _icon.texture if _icon != null else null
+
+
+func uses_enemy_default_icon() -> bool:
+	return _enemy_default_icon
+
+
 func drawer_node() -> PanelContainer:
 	return _drawer
 
@@ -113,11 +125,18 @@ func _build_icon() -> void:
 	_strip.add_child(_icon_frame)
 	_icon_frame.position = ICON_FRAME_POS
 	_icon_frame.size = ICON_FRAME_SIZE
-	var icon_path: String = str(_skill.get("icon", ""))
-	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+	var icon_tex: Texture2D = null
+	if _enemy_default_icon:
+		# 所有敌人所有技能统一默认图标（即使技能 JSON 里带旧 icon 也覆盖）。
+		icon_tex = UiStyleClass.ui_texture(ENEMY_SKILL_ICON_KEY)
+	else:
+		var icon_path: String = str(_skill.get("icon", ""))
+		if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+			icon_tex = load(icon_path) as Texture2D
+	if icon_tex != null:
 		_icon = TextureRect.new()
 		_icon.name = "SkillIcon"
-		_icon.texture = load(icon_path) as Texture2D
+		_icon.texture = icon_tex
 		_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

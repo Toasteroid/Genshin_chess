@@ -66,7 +66,7 @@
 2. 进入战斗：顶部回合横幅（普通回合蓝翼、大回合金翼、胜利金 / 失败红，停留后淡出；胜利/失败常驻）；左侧行动轴（浅玻璃切角卡、当前金框、已行动压暗、UID 深墨角标）。
 3. 选中我方单位：蓝/黄移动范围（外辉光 + 主色 + 霜白内芯 + 凸角霜花 + 稀疏星屑）；选武器：绿虚线射程；悬停/选中敌人：瞄准线（通段冰蓝 / 阻挡段绯红）+ 起点霜星 + 终点冰晶准星 + 探身冰晶箭头 + 目标红框 + 命中率深蓝墨切角牌；掩体按钮：橙色虚线掩体叠层；选中的四角霜枝括号。
 4. 结算/暂停/存档：击败关卡（或按测试路径）看居中结算卡与双按钮；按 ESC 看暂停菜单项与禁用项；暂停里点「保存」看存档槽位选择（槽位/取消/输入框/标题不重叠）；点击槽位与取消仍按原信号工作。
-5. 重复命令（任意时刻可跑，最近一次全量结果：**248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s**）：
+5. 重复命令（任意时刻可跑，最近一次全量结果：**250 套件 / 10,040 断言 / 0 失败 / WALL 50.9s**）：
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
    - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 24（含槽位页四行不重叠 + 长名裁切省略断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
@@ -86,3 +86,9 @@
 - 探身箭头在真实触发场景用合成坐标实拍（与真实预览共用入口）；
 - BOSS 血条（HUD 顶部）/ 头顶血条与三量表条本体仍走既有 `HPBar*.png` alpha 掩膜 + `hp_bar.gdshader` 体系：第 17 批加三量表晨雪底板，第 18 批把 shader 质感改为晨雪玻璃（霜白细框/深蓝墨损失/冰银蓝护盾）；BOSS 顶栏条未单独截图；存档槽位页是暗色遮罩 + 新切角按钮（未另生成整页背景）；台词立绘头像框 `button.avatar_frame_inscene` 已是现有晨雪霜环，未换；
 - 所有新素材待用户回来后**统一验收**（可单件替换/删除；缺图/旧 key 可回退）。
+
+## 8. 边缘问题修复轮补充验收（2026-12-27，不在第 11–22 批内）
+
+- **头像自动裁切（DECISIONS 一七九）**：重裁 19 张 avatar_pic + 24 张 avatar_circle（头部检测算法；旧头像备份 `_vendor/avatar_before_head_crop/`）；对比图 `doc/头像自动裁切_修正前后对比.png`，实拍 `doc/头像自动裁切_行动轴与HUD实拍_3v3_1920x1080.png`；新增 `test_avatar_head_crop` 12 项。
+- **敌人技能统一默认图标（DECISIONS 一八〇）**：`kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ 清单 **134 key / 164 文件**；图鉴敌人页实拍 `doc/敌人技能默认图标_图鉴敌人页_1920x1080.png`；新增 `test_enemy_default_skill_icon` 6 项。
+- **问题 (3) 开放性方案**：`doc/UI色块过渡与场景融合_行业调研与解决方案.md` §7（路线 A/B/C + 5 个待决问题），下一轮实施。
