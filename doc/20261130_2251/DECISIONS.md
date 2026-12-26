@@ -4280,3 +4280,21 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - `doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` 升为 **v1.0**（标题/§1 批准记录/§2 第 2 轮完成/§4 已批准/§7 守卫注记/§9 改为开放点确认记录）。
 - 规范冻结后开始首批生成：11 个通用技能图标（move / open_door / overwatch / main_weapon_fire / sub_weapon_fire / melee_fire / squatdown / wait / emergent_medical / reload / endturn），每项 2 候选、失败最多重试 1 次，自动审核 + 用户最终验收，同名覆盖旧文件（备份到 `_rollback/battle_ui_<date>/`、`previous_sha256` 记入 provenance），不改 key/路径。
 - **影响面**：只改规范与文档；首批生成通过 `game_material` image 模块（禁止手拼/旧素材拼贴）；生成候选先贴用户验收，未验收不覆盖入库。
+
+---
+
+## 一五五、2026-12-27 规范 v1.0 首批：11 个通用技能图标生成 + 同名覆盖入库（用户最终验收推荐候选）
+
+**背景**：一五四 冻结规范 v1.0 并确定首批「先 11 个通用技能图标一组 → 看效果再继续」。本轮按规范 §5.1/§6 走 `game_material` image 管线（原生透明 Alpha，Seedream 5.5，1024×1024，每项 2 候选、自动审核 + 用户最终验收），再按 36×36 契约预乘 Lanczos 缩放、同名覆盖并登记 provenance。
+
+**落地决策**：
+- 11 个 job（每项 2 候选 = 22 张，reviewMode=auto，参考图 button_primary_normal.png + ice_frost_corner.png 仅作材质参考）：move `imy3y3nhta1c825`#0、open_door `imy3y4gfh4c9540`#0、overwatch `imy3y4tlc366ebe`#1、main_weapon_fire `imy3y56r75dc035`#1、sub_weapon_fire `imy3y5gm9edb44c`#1、melee_fire `imy3y5wp16f9cf9`#1、squatdown `imy3y69vcec87ef`#1、wait `imy3y6n02fbd62a`#0、emergent_medical `imy3y6zx39777da`#1、reload `imy3y79rjf549ff`#0、endturn `imy3y7q4w719bff`#0。22 张全部 ready、无失败（未触发重试）；真实透明 RGBA（四角 alpha=0，透明占比 68–94%）、无文字/水印/底板；自动审核通过。
+- 用户答复「全部采纳推荐候选并入库」：11 项按推荐候选入库；其余候选保留在原 job（approved=false），不删除。
+- **入库处理**（Python/Pillow，仅导出尺寸处理；无手拼/旧素材拼贴）：旧图备份到 `_rollback/battle_ui_2026-12-27/`（gitignored 本地留档；sha256 记入 provenance.previous_sha256）；1024×1024 → 36×36 `alpha_premultiplied_lanczos_resize`；同名覆盖 `game/assets/ui/button/<name>.png`（11 个旧 sha256 → 新 sha256 均已记录）。
+- **catalog/provenance**：`ui_asset_catalog.json` 11 个 key 各增 `provenance`（pipeline game_material.image / model doubao-seedream-5-5-261028 / selection user_final_acceptance / sources[{state:default, path, job_id, index, approved, file, source_size[1024,1024], final_size[36,36], source_sha256, sha256, previous_sha256, processing, refs[2]}]）；`_comment` 追加首批记录；key/路径/文件数（114 key / 144 文件）不变。
+- **测试**：`test_ui_asset_catalog.gd` 30→**31 项**（11 图标 36×36 实际贴图 + provenance 齐全 + 当前文件 sha256 一致 + refs=2）；`test_battle_ui_decoupling` 121（语义→路径金标不变）、`test_hud_layout` 22、`test_ui_hud_layout` 26、`test_overwatch_scene` 32、`test_ui_battle_fx` 68 全绿；`--import` 重导入 11 张（`.import` sidecar 无变化）。
+- **指纹**：11 张共享素材变化 → 四卷指纹全部变化，按流程 `volume_fingerprint.gd -- save res://tests/fixtures/volume_fingerprints.json` 重签（4 个哈希更新）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变。
+- **实拍验收**：新增 `game/tools/showcase/battle_ui_shot.gd`（真窗口 1920×1080：battle_3v3 真实 `_advance_until_player_turn` 后截 root viewport）→ `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`（1920×1080；与改前基线 `doc/战斗内UI现状_3v3_我方回合_1920x1080.png` 对照：布局/单位/行动轴一致，底部技能栏图标换新）。
+- **门禁**：`check_volumes.ps1 -Scope shared` **PASS（221s）**；全量 **247 套件 / 9,970 断言 / 0 失败 / WALL 78.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。
+- **影响面**：写 11 张 button PNG、`ui_asset_catalog.json`、`volume_fingerprints.json`、`test_ui_asset_catalog.gd`，新增 `battle_ui_shot.gd`(+uid) 与实拍截图；读 SkillCatalog/SkillSlot/BattleStyle/Fx 等所有经 BattleStyle 取图处（路径/key 不变）；用户路径 底部技能栏图标（move/open_door/overwatch/main/sub/melee/squatdown/wait/emergent_medical/reload/endturn）与棋盘我方准星（overwatch）——语义/点击不变。
+- **未做 / 下一步**：其余直接素材批次（四档血条框、职业头像框、对话底板、剧情头像框、敌人意图 4 图标 128×128、准星/状态/护甲/悔棋）；HUD 皮肤层新素材与 `pause_menu`/`HeroPortrait`/B/C 类样式解耦；实拍基线随下一批次继续更新。

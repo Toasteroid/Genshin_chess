@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 首批：11 个通用技能图标生成 + 同名覆盖入库 + 实拍验收）
+
+- **素材**：11 个通用技能图标（move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）走 game_material image 管线（11 job × 2 候选 = 22 张，原生透明、自动审核、用户最终验收推荐候选）；1024×1024 → 36×36 预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 登记 11 key provenance（job/index/前后 sha256/refs）。
+- **测试/指纹**：`test_ui_asset_catalog` 30→**31 项**（11 图标 36×36 + provenance）；`--import` 重导入；共享素材变化 → 四卷指纹重签（`volume_fingerprints.json` 4 哈希）；digest/flow/存档/大地图对拍不变。
+- **实拍**：新增 `game/tools/showcase/battle_ui_shot.gd`（真窗口 1920×1080 实拍）→ `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`；与基线 `doc/战斗内UI现状_3v3_我方回合_1920x1080.png` 对照布局一致、技能栏图标换新。
+- **门禁**：`check_volumes -Scope shared` **PASS（221s）**；全量 **247 套件 / 9,970 断言 / 0 失败 / WALL 78.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一五五。
+
 ## 2026-12-27（战斗内 UI 视觉规范冻结 v1.0 + 首批素材开始生成）
 
 - **规范**：`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` v0.1→**v1.0**：§4 建议 Token 数值用户答复「可以」；§9 七点经提问工具确认（字体沿用宋体 SemiBold/思源黑体；技能图标深蓝墨线稿+极淡冰蓝填色；血条细框+两端极小霜花；聊天框/头像框四角细霜花+四边双层线（霜白+深蓝灰）；敌人意图统一 128×128 透明方图；首批先 11 个技能图标；立即冻结 v1.0 并开始生成）。

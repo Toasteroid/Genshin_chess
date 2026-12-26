@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。 2026-12-27：战斗 UI 素材解耦——27 个战斗 key 去掉 registered_only（经 scripts/ui/battle/battle_style.gd 统一取图）；新增 4 个敌人意图图标 key（button.enemy_intent_{move,shoot,wait,other}，文件在 assets/ui/button/enemy_intent/）。",
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。 2026-12-27：战斗 UI 素材解耦——27 个战斗 key 去掉 registered_only（经 scripts/ui/battle/battle_style.gd 统一取图）；新增 4 个敌人意图图标 key（button.enemy_intent_{move,shoot,wait,other}，文件在 assets/ui/button/enemy_intent/）。 2026-12-27：规范 v1.0 冻结后首批 11 个通用技能图标（button.move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）走 game_material image 管线同名覆盖（深蓝墨线稿+极淡冰蓝填色；每项 2 候选、自动审核+用户最终验收推荐候选；1024×1024 原生透明 RGBA → 预乘 Lanczos 缩到 36×36；旧图备份 _rollback/battle_ui_2026-12-27 并记入 provenance.previous_sha256）。",
   "source_roots": [
     "res://assets/ui/kit/",
     "res://assets/ui/geo/",
@@ -261,7 +261,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/emergent_medical.png",
+            "job_id": "imy3y6zx39777da",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "6374c2c37b0d165cdae01241e5e0f3aa84b3443cc216d1e40e729be6938a668e",
+            "sha256": "7178e6918997a976d1ebc088668fd24509a83bf8decea92508153bb0fe90c962",
+            "previous_sha256": "9b24303fa1b75debdbba8977e408611498a03930ab8bdb944b6121680c18a860",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-bd6a.png",
+              "refs/ice_frost_corner-4271.png"
+            ]
+          }
+        ]
+      }
     },
     "button.endturn": {
       "path": "res://assets/ui/button/endturn.png",
@@ -270,7 +301,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/endturn.png",
+            "job_id": "imy3y7q4w719bff",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "b2046cee57b55dbd6e0c809aa0c94128010f9398f005d9b8071a38b7ae7edabc",
+            "sha256": "3ac5f9ebb46669fad02bd6e92e038a3d995f9ac674000f64cbca6eef86b9ba43",
+            "previous_sha256": "b14f715eec8040c45b36a9a21c5c0a6647facf7edcc4486e69e630f56c940574",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-ac9b.png",
+              "refs/ice_frost_corner-774b.png"
+            ]
+          }
+        ]
+      }
     },
     "button.enemy_aim": {
       "path": "res://assets/ui/button/enemy_aim.png",
@@ -393,7 +455,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/main_weapon_fire.png",
+            "job_id": "imy3y56r75dc035",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "2ffdc752e592a94878a09c54a799eda583a61d4b9dffa91bd62610b353b5bb03",
+            "sha256": "29fb29643274effb4a5f1fc81483ee93d5cc2cb75f1dbb7cc41808d2fbe5e52e",
+            "previous_sha256": "2b795517ec254d87b0d177596352fd33a864c811c1561ccce41cc1d74c313f80",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-4907.png",
+              "refs/ice_frost_corner-88b2.png"
+            ]
+          }
+        ]
+      }
     },
     "button.melee_fire": {
       "path": "res://assets/ui/button/melee_fire.png",
@@ -402,7 +495,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/melee_fire.png",
+            "job_id": "imy3y5wp16f9cf9",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "47a6609086666a6128b44a274a85733f897d5f6ee306b5940e5e64eb947f6f69",
+            "sha256": "24aad0b6efbed02317e93b2f3fa067f8467f68ea22e52171f6e415ac997ab840",
+            "previous_sha256": "fce449d33f9cd7f54a1ad046e69e6d49ad51d1e334c6509dd47cf6b5c97668c2",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-b3c4.png",
+              "refs/ice_frost_corner-183c.png"
+            ]
+          }
+        ]
+      }
     },
     "button.move": {
       "path": "res://assets/ui/button/move.png",
@@ -411,7 +535,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/move.png",
+            "job_id": "imy3y3nhta1c825",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "4a0f578bb25547a348a5ef9a9c5eb4ddb8b70215a60ed42ae2af14165996b363",
+            "sha256": "f7ac80c04ef0d996aa9c4f86f2f71f905c8311494cc97fa5166252289dfc8203",
+            "previous_sha256": "6e90250b248e77be9f139022260b8cda662bef7f322d28c9c0d33f825f493b01",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-a69d.png",
+              "refs/ice_frost_corner-70ab.png"
+            ]
+          }
+        ]
+      }
     },
     "button.open_door": {
       "path": "res://assets/ui/button/open_door.png",
@@ -420,7 +575,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/open_door.png",
+            "job_id": "imy3y4gfh4c9540",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "06195e2d1d7e4feedc9cbb94b8366912cd8d22ead9217819d44848cc723df7b4",
+            "sha256": "3e228ac190f4c23e0260a70661b564b6068534e22a59eb2978967aa396606938",
+            "previous_sha256": "64d6f86da48116061851425e9360da1a5c9b7a83679ba97bd0025ff066a395db",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-57d0.png",
+              "refs/ice_frost_corner-62af.png"
+            ]
+          }
+        ]
+      }
     },
     "button.overwatch": {
       "path": "res://assets/ui/button/overwatch.png",
@@ -429,7 +615,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/overwatch.png",
+            "job_id": "imy3y4tlc366ebe",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "1f9a606fac67f9516cb1b6b37356ff263036fadc6691f9a7da9790d4b93c38c6",
+            "sha256": "35927378137bd3c162405853343ac4362db5d4287850f817f56855a2f720c8e5",
+            "previous_sha256": "a3d6011491644a44221aa1e645305e1a5b64b73d698e32ed389e251fd63ff94f",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-e735.png",
+              "refs/ice_frost_corner-e77f.png"
+            ]
+          }
+        ]
+      }
     },
     "button.pawnisdead": {
       "path": "res://assets/ui/button/pawnisdead.png",
@@ -465,7 +682,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/reload.png",
+            "job_id": "imy3y79rjf549ff",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "03b70bc4527f4cd9520cad481f852c7b92a013a041a68cbc07586818e9ce3979",
+            "sha256": "5e05678393c7a8473127c730e4f1581f12656b42ad33dde1eb4e7eafa1578a4b",
+            "previous_sha256": "b247ba7c74d6d323d5eaba4dcf0deb3b8bfd9218a57245588d105d1cb58dcc71",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-5795.png",
+              "refs/ice_frost_corner-e884.png"
+            ]
+          }
+        ]
+      }
     },
     "button.select_pawns_frame": {
       "path": "res://assets/ui/button/select_pawns_frame.png",
@@ -484,7 +732,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/squatdown.png",
+            "job_id": "imy3y69vcec87ef",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "32f9a3b0503df401022c459cf131a54301c7dccfbad866a3b793af1eaa3cbc64",
+            "sha256": "eb760884d2c616c72093eed2d854add108c382b5ddd8abe3bb6b04f93f3c9734",
+            "previous_sha256": "9f062282f4cc11517601b23e421a830a3e8918bcf9773540d414a2a623483551",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-f2b1.png",
+              "refs/ice_frost_corner-bf57.png"
+            ]
+          }
+        ]
+      }
     },
     "button.stun": {
       "path": "res://assets/ui/button/stun.png",
@@ -502,7 +781,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/sub_weapon_fire.png",
+            "job_id": "imy3y5gm9edb44c",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "5a6d2a9e85fd28e1b21b034271a203710f2c5cddc01ebcb6cc8e05c5619f8c8d",
+            "sha256": "9d17b74cdad24e2008390ea623e498290283c4131f9e9462561857ac88493f89",
+            "previous_sha256": "19938016e7b8cf7d2561dd1ad75c6c66f7706114f727c749b2c4ebb9b512d667",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-4400.png",
+              "refs/ice_frost_corner-4618.png"
+            ]
+          }
+        ]
+      }
     },
     "button.undo": {
       "path": "res://assets/ui/button/undo.png",
@@ -520,7 +830,38 @@
         "battle_hud"
       ],
       "nine_slice": null,
-      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）"
+      "usage": "战斗 UI 素材；经 scripts/ui/battle/battle_style.gd 统一取图（2026-12-27 解耦接入）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/wait.png",
+            "job_id": "imy3y6n02fbd62a",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "69681a8862eb47e3a3a7257dabf4e02526298101f04d6466893ae56291d8ccc9",
+            "sha256": "4037fe481b18bbf29600c4d5d36036ae0207cb9b14eee230079cebbb48726e16",
+            "previous_sha256": "09950cb13bfd79a96f688b4a2ebfa61aba8f7bfdb09cf23e0caace9cab01b25b",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/button_primary_normal-f41c.png",
+              "refs/ice_frost_corner-4f78.png"
+            ]
+          }
+        ]
+      }
     },
     "geo.button.danger": {
       "states": {
@@ -1391,10 +1732,10 @@
         "ai_generated"
       ],
       "nine_slice": {
-        "left": 48.0,
-        "top": 16.0,
-        "right": 48.0,
-        "bottom": 16.0
+        "left": 48,
+        "top": 16,
+        "right": 48,
+        "bottom": 16
       },
       "usage": "继续游戏页搜索框与行内改名输入框的普通/聚焦态，512x80，九宫格 48/16，中间均匀可横向拉伸。",
       "provenance": {
@@ -1455,10 +1796,10 @@
         "ai_generated"
       ],
       "nine_slice": {
-        "left": 0.0,
-        "top": 12.0,
-        "right": 0.0,
-        "bottom": 12.0
+        "left": 0,
+        "top": 12,
+        "right": 0,
+        "bottom": 12
       },
       "usage": "继续游戏页右侧检索 ledger 的细滚动条轨道（U38），24x96 透明 RGBA，安静细玻璃轨。",
       "provenance": {
@@ -1504,10 +1845,10 @@
         "ai_generated"
       ],
       "nine_slice": {
-        "left": 0.0,
-        "top": 16.0,
-        "right": 0.0,
-        "bottom": 16.0
+        "left": 0,
+        "top": 16,
+        "right": 0,
+        "bottom": 16
       },
       "usage": "继续游戏页右侧检索 ledger 的滚动条滑块三态（U39-U41），24x64 透明 RGBA，细长冰玻璃滑钮。",
       "provenance": {

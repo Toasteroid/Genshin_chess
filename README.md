@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**247 套件 / 9,969 断言 / 0 失败 / 约 78 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **208s PASS**）。
+当前基线：**247 套件 / 9,970 断言 / 0 失败 / 约 78 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **221s PASS**）。
 
 ## 目录结构
 
@@ -111,10 +111,11 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 - 对话进行中存档，读档会从**本章开头**重播台词（单位 / 回合状态精确还原）。
 - 剧本仍是手写 JSON，编辑器侧没有时间轴；精确续到具体台词未做。
 
-**下一步**：**战斗内界面 UI 改造**。素材解耦第 1 步已完成（2026-12-27：`BattleStyle` 唯一取图入口、27+4 个战斗 key 接入集中清单、逻辑层 `EnemyIntent` 不再持有 UI 素材路径、语义→路径资产解析金标对拍；见 [`doc/战斗内UI改造_现状调查与交接.md`](doc/战斗内UI改造_现状调查与交接.md)）。**[`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md`](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) 已冻结 v1.0**（2026-12-27：§4 Token 数值通过、§9 七点经提问工具确认）：正在按规范用 `game_material` 生成/同名覆盖首批素材——**先 11 个通用技能图标一组 → 看效果再继续**（自动审核 + 用户最终验收；每项 2 候选、失败最多重试 1 次；同名覆盖旧文件并留备份/provenance），再继续其余直接素材并抽 HUD 皮肤层。局外选人页换皮、选关路线按钮 active/focus 按用户指示后置。其余长期项：第三关（防御 / 生存型）内容与选关流程图扩展；剧本时间轴编辑；精确续到具体台词；音效补全。
+**下一步**：**战斗内界面 UI 改造**。素材解耦第 1 步已完成（2026-12-27：`BattleStyle` 唯一取图入口、27+4 个战斗 key 接入集中清单、逻辑层 `EnemyIntent` 不再持有 UI 素材路径、语义→路径资产解析金标对拍；见 [`doc/战斗内UI改造_现状调查与交接.md`](doc/战斗内UI改造_现状调查与交接.md)）。**[`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md`](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) 已冻结 v1.0**（2026-12-27：§4 Token 数值通过、§9 七点经提问工具确认）：**首批 11 个通用技能图标已按规范生成并同名覆盖入库**（用户最终验收推荐候选；实拍见 `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`）；下一步等用户看效果后继续其余直接素材批次（四档血条框、职业头像框、对话底板、剧情头像框、敌人意图 128×128、准星/状态/护甲/悔棋）并抽 HUD 皮肤层。局外选人页换皮、选关路线按钮 active/focus 按用户指示后置。其余长期项：第三关（防御 / 生存型）内容与选关流程图扩展；剧本时间轴编辑；精确续到具体台词；音效补全。
 
 ## 最近更新
 
+- **2026-12-27 规范 v1.0 首批：11 个通用技能图标入库**：move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn 走 `game_material` image 管线（每项 2 候选、自动审核 + 用户最终验收推荐候选、原生透明 RGBA）；1024×1024 → 36×36 预乘 Lanczos 同名覆盖（旧图备份 `_rollback/battle_ui_2026-12-27/`）；catalog 11 key 登记 provenance（job/index/前后 sha256/refs）；`test_ui_asset_catalog` **31 项**；`--import` 重导入 + 四卷指纹重签；digest/flow/存档/大地图对拍不变；实拍 `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`（新增 `game/tools/showcase/battle_ui_shot.gd`）；`check_volumes -Scope shared` **221s PASS**；全量 **247 套件 / 9,970 断言 / 0 失败 / WALL 78.5s**。详见 DECISIONS 一五五。
 - **2026-12-27 战斗内 UI 视觉规范冻结 v1.0**：用户通过 §4 建议 Token 数值（「可以」）并经提问工具确认 §9 七点——字体沿用思源宋体 SemiBold/思源黑体；11 个通用技能图标（move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）用深蓝墨线稿 + 极淡冰蓝填色；血条框细框 + 两端极小霜花（中段不装饰）；聊天框/头像框四角细霜花 + 四边双层线（霜白 + 深蓝灰）；敌人意图 4 图标统一 128×128 透明方图；首批先 11 个技能图标一组，立即开始生成。详见 DECISIONS 一五四。
 - **2026-12-27 宽高比守卫补齐**：`test_ui_aspect.gd` 的 `PAGES` 追加 `party_select` / `saves`，并新增战斗内 HUD 4 档设计视口守卫（1920×1080 / 4:3 1920×1440 / 5:4 1920×1536 / 超宽 2560×1080）：HUD 建出、`hud.host` 可见 Button 与关键面板都在视口内；74→**104 项**全绿。只改测试，不动生产代码。详见 DECISIONS 一五三。
 - **2026-12-27 逻辑层不再持有 UI 素材路径**：`ARCH_GUARD` 新增「systems 不引用 ui」「core/systems 不持有 UI 素材路径（assets/ui）」两条检查（10→**12** 项）；图鉴头像存在性校验从 `systems/CodexCatalog` 迁到 `ui/CodexRoster.missing_avatar_entries` + `CodexPage` 逐条 `push_error`（缺图不静默）；`test_codex_page` 46→**48 项**；先红后绿（旧代码 12 项中 1 项红）。详见 DECISIONS 一五二。

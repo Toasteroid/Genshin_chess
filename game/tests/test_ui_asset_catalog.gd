@@ -310,6 +310,47 @@ func _run() -> void:
 		and boot_tex != null and boot_tex.get_size() == Vector2(800, 600)
 		and str(ProjectSettings.get_setting("application/boot_splash/image", "")) == boot_path)
 
+	# 2026-12-27 首批 11 个通用技能图标：规范 v1.0 下 game_material 整图生成 + 用户最终验收 + 同名覆盖
+	var skill_icons: Array[String] = [
+		"move", "open_door", "overwatch", "main_weapon_fire", "sub_weapon_fire",
+		"melee_fire", "squatdown", "wait", "emergent_medical", "reload", "endturn",
+	]
+	var icons_ok: bool = true
+	var icon_problems: Array[String] = []
+	for icon: String in skill_icons:
+		var icon_key: String = "button." + icon
+		var icon_entry: Dictionary = CatalogClass.describe(icon_key)
+		var icon_path: String = str(icon_entry.get("path", ""))
+		var icon_prov: Dictionary = icon_entry.get("provenance", {}) as Dictionary
+		var icon_sources: Array = icon_prov.get("sources", []) as Array
+		var icon_src: Dictionary = icon_sources[0] if icon_sources.size() > 0 else {}
+		var icon_tex: Texture2D = UiStyleClass.ui_texture(icon_key)
+		var icon_file_ok: bool = FileAccess.file_exists(icon_path) and icon_tex != null \
+			and icon_tex.get_size() == Vector2(36, 36)
+		var icon_final_size: Array = icon_src.get("final_size", []) as Array
+		var icon_prov_ok: bool = str(icon_prov.get("pipeline", "")) == "game_material.image" \
+			and str(icon_prov.get("model", "")) == "doubao-seedream-5-5-261028" \
+			and str(icon_prov.get("selection", "")) == "user_final_acceptance" \
+			and icon_sources.size() == 1 \
+			and str(icon_src.get("state", "")) == "default" \
+			and str(icon_src.get("path", "")) == icon_path \
+			and not str(icon_src.get("job_id", "")).is_empty() \
+			and int(icon_src.get("index", -1)) >= 0 \
+			and bool(icon_src.get("approved", false)) \
+			and icon_final_size.size() == 2 and int(icon_final_size[0]) == 36 and int(icon_final_size[1]) == 36 \
+			and str(icon_src.get("processing", "")) == "alpha_premultiplied_lanczos_resize" \
+			and not str(icon_src.get("previous_sha256", "")).is_empty() \
+			and not str(icon_src.get("source_sha256", "")).is_empty() \
+			and str(icon_src.get("sha256", "")) == FileAccess.get_sha256(icon_path) \
+			and (icon_src.get("refs", []) as Array).size() == 2
+		if not icon_file_ok:
+			icon_problems.append(icon + ":文件/36×36")
+		if not icon_prov_ok:
+			icon_problems.append(icon + ":provenance")
+		icons_ok = icons_ok and icon_file_ok and icon_prov_ok
+	_check("首批 11 个通用技能图标：36×36 透明方图 + provenance 齐全（job/候选/前后 sha256/预乘缩放/材质参考）%s" % str(icon_problems),
+		icons_ok and icon_problems.is_empty())
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
