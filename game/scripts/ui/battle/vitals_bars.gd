@@ -12,22 +12,14 @@ extends Control
 ## 量表的 A/B 对比色（和血条同口径：低对比、避免高饱和）
 const StatBarViewClass = preload("res://scripts/ui/battle/stat_bar_view.gd")
 const HpTextLayoutClass = preload("res://scripts/ui/battle/hp_text_layout.gd")
-const HP_PAL_A: Color = Color(0.50, 0.66, 0.50)
-const HP_PAL_B: Color = Color(0.43, 0.58, 0.44)
-const WILL_PAL_A: Color = Color(0.72, 0.62, 0.31)
-const WILL_PAL_B: Color = Color(0.63, 0.54, 0.27)
-## 弹匣用冷色（蓝钢）：和 HP 绿、WILL 琥珀、边框银都分得开
-const AMMO_PAL_A: Color = Color(0.49, 0.59, 0.71)
-const AMMO_PAL_B: Color = Color(0.40, 0.50, 0.62)
+## A/B 对比色与文字/描边颜色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## 条高（HUD 比例下比棋盘点位条粗，边框才看得出来）
 const BAR_HEIGHT: float = 20.0
 const AMMO_HEIGHT: float = 12.0
 const FRAME_PX: float = 2.4
 ## 弹匣条更矮，边框也要按比例收细，否则整个条会被银色吞掉
 const AMMO_FRAME_PX: float = 1.6
-const BACK_COLOR: Color = Color(0.10, 0.11, 0.13, 0.92)
-const BORDER_COLOR: Color = Color(0.55, 0.58, 0.64, 0.85)
-const TEXT_COLOR: Color = Color(0.90, 0.92, 0.96, 0.98)
 const GAP: float = 8.0
 const PADDING: float = 3.0
 ## 右侧数值区宽度（文字外置，避免压在条上看不清）
@@ -51,9 +43,10 @@ var _ammo_view = null
 
 
 func _ready() -> void:
-	_hp_view = _make_bar("HpBar", HP_PAL_A, HP_PAL_B, BAR_HEIGHT)
-	_will_view = _make_bar("WillBar", WILL_PAL_A, WILL_PAL_B, BAR_HEIGHT)
-	_ammo_view = _make_bar("AmmoBar", AMMO_PAL_A, AMMO_PAL_B, AMMO_HEIGHT, AMMO_FRAME_PX)
+	_hp_view = _make_bar("HpBar", BattleStyleClass.VITALS_HP_PAL_A, BattleStyleClass.VITALS_HP_PAL_B, BAR_HEIGHT)
+	_will_view = _make_bar("WillBar", BattleStyleClass.VITALS_WILL_PAL_A, BattleStyleClass.VITALS_WILL_PAL_B, BAR_HEIGHT)
+	_ammo_view = _make_bar("AmmoBar", BattleStyleClass.VITALS_AMMO_PAL_A, BattleStyleClass.VITALS_AMMO_PAL_B,
+		AMMO_HEIGHT, AMMO_FRAME_PX)
 	_layout_bars()
 
 
@@ -87,7 +80,7 @@ func configure(unit: UnitState) -> void:
 		_hp_ratio = 0.0
 		_will_ratio = 0.0
 		_hp_text = "-"
-		_hp_parts = [{"id": "hp", "text": "-", "color": TEXT_COLOR}]
+		_hp_parts = [{"id": "hp", "text": "-", "color": BattleStyleClass.VITALS_TEXT_COLOR}]
 		_will_text = "-"
 		_push_bars()
 		queue_redraw()
@@ -178,9 +171,9 @@ func _draw_hp_value(font: Font, text_left: float, center_y: float, bar_width: fl
 		var label: String = str(part.get("text", ""))
 		var pos: Vector2 = Vector2(x, baseline)
 		draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 3,
-			Color(0.05, 0.06, 0.08, 0.85))
+			BattleStyleClass.VITALS_TEXT_OUTLINE)
 		draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-			part.get("color", TEXT_COLOR))
+			part.get("color", BattleStyleClass.VITALS_TEXT_COLOR))
 		x += font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 		x += HpTextLayoutClass.DEFAULT_GAP
 
@@ -192,8 +185,8 @@ func _draw_value(font: Font, text_left: float, center_y: float, label: String,
 	var baseline: float = center_y + (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) * 0.5
 	var pos: Vector2 = Vector2(PADDING + bar_width + 8.0, baseline)
 	draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 3,
-		Color(0.05, 0.06, 0.08, 0.85))
-	draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_COLOR)
+		BattleStyleClass.VITALS_TEXT_OUTLINE)
+	draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BattleStyleClass.VITALS_TEXT_COLOR)
 
 
 ## 面板尺寸变化时重排三条（HUD 会按分辨率改大小）。

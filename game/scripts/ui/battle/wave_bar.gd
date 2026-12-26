@@ -8,10 +8,8 @@ const BAR_SIZE: Vector2 = Vector2(252.0, 60.0)
 const PAD: float = 10.0
 const TITLE_SIZE: int = 18
 const SUB_SIZE: int = 12
-const BG_COLOR: Color = Color(0.05, 0.07, 0.11, 0.72)
-const BORDER_COLOR: Color = Color(0.29, 0.55, 0.80, 0.85)
-const TITLE_COLOR: Color = Color(0.96, 0.97, 1.0, 1.0)
-const SUB_COLOR: Color = Color(0.72, 0.82, 0.92, 1.0)
+## 颜色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 var _font: Font = ThemeDB.fallback_font
 
 var current_wave: int = 0
@@ -58,9 +56,11 @@ func lines() -> Array[String]:
 func _draw() -> void:
 	if total_waves <= 0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BG_COLOR, true)
-	draw_rect(Rect2(Vector2.ZERO, size), BORDER_COLOR, false, 1.5)
+	draw_rect(Rect2(Vector2.ZERO, size), BattleStyleClass.WAVE_BG_COLOR, true)
+	draw_rect(Rect2(Vector2.ZERO, size), BattleStyleClass.WAVE_BORDER_COLOR, false, 1.5)
 	var title: String = text()
 	var sub: String = sub_text()
-	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, TITLE_COLOR)
-	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE + 4.0 + SUB_SIZE), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, SUB_SIZE, SUB_COLOR)
+	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE,
+		BattleStyleClass.WAVE_TITLE_COLOR)
+	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE + 4.0 + SUB_SIZE), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, SUB_SIZE,
+		BattleStyleClass.WAVE_SUB_COLOR)

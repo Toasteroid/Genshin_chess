@@ -29,7 +29,7 @@
   - 第 1 轮（解耦，已完成）：`BattleStyle` 唯一取图入口 + 清单接线 + 逻辑层移除 UI 素材路径 + 资产解析金标对拍。
   - 第 2 轮（本规范审批）：用户审本草案（§4 建议值、§9 开放点）→ 冻结 v1.0。
   - 第 3 轮（素材生成 + 验收）：按 §5.1 直接素材分组生成/覆盖 → 接入 → 截图/测试/门禁。
-  - 第 4 轮（HUD 固定层皮肤）：按 §5.2 抽战斗皮肤层（颜色/字号/边距/底图/九宫格）并逐组件接线。**2026-12-27 已完成 BattleHud、CharacterSkillPanel、InfoPanel 的样式提取**（toast / 技能条黑底 / 贴边开关 / ROUND 标签 / 掩体按钮 / 角色技能面板与技能行 / 信息面板卡片·芯片·Hediff 表·标题按钮·公式 → `BattleStyle` 工厂；`tests/fixtures/battle_ui_skin_golden.json` 样式金标 + 运行时对拍）；TurnOrderBar / TurnBanner / WaveBar / SkillSlot / HeroPortrait / VitalsBars / StoryView 等组件样式仍待做。
+  - 第 4 轮（HUD 固定层皮肤）：按 §5.2 抽战斗皮肤层（颜色/字号/边距/底图/九宫格）并逐组件接线。**2026-12-27 已完成 BattleHud、CharacterSkillPanel、InfoPanel 与自绘型组件（TurnOrderBar、TurnBanner、WaveBar、SkillSlot、VitalsBars）的样式提取**（toast / 技能条黑底 / 贴边开关 / ROUND 标签 / 掩体按钮 / 角色技能面板与技能行 / 信息面板卡片·芯片·Hediff 表·标题按钮·公式 / 行动轴 / 横幅 / 波次条 / 技能槽 / 顶栏量表 → `BattleStyle` token 与工厂；`tests/fixtures/battle_ui_skin_golden.json` 样式金标 + 运行时/工厂对拍）；HeroPortrait（窗口形状）、StoryView（对话/标题卡/任务面板/SKIP）、SaveSlotPicker 等组件样式仍待做。
 
 ## 3. 硬性视觉规则（风格指纹，生成每一张都必须满足）
 

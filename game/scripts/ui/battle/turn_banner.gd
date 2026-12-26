@@ -21,11 +21,8 @@ const FONT_SIZE_TURN: int = 24
 ## 胜负横幅比回合横幅更醒目，而且**常驻不淡出**（用户 2026-11-22：全倒地后界面看不到结果）
 const FONT_SIZE_RESULT: int = 44
 const RESULT_BAND_HEIGHT: float = 84.0
-const RESULT_COLOR_VICTORY: Color = Color(0.99, 0.85, 0.35, 1.0)
-const RESULT_COLOR_DEFEAT: Color = Color(0.95, 0.35, 0.30, 1.0)
-const TEXT_COLOR: Color = Color(0.99, 0.94, 0.78, 1.0)
-const BAND_COLOR: Color = Color(0.06, 0.07, 0.10, 0.78)
-const EDGE_COLOR: Color = Color(0.95, 0.80, 0.35, 0.85)
+## 颜色（底/线/字色/胜负色）统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _text: String = ""
 var _font_size: int = FONT_SIZE_TURN
@@ -37,7 +34,7 @@ var _is_round: bool = false
 var _persist: bool = false
 ## 当前是不是「胜负横幅」（决定画多大、用什么颜色）
 var _result_band: bool = false
-var _result_color: Color = RESULT_COLOR_VICTORY
+var _result_color: Color = BattleStyleClass.BANNER_RESULT_VICTORY
 
 
 ## 大回合开始。
@@ -58,10 +55,10 @@ func show_result(over_text: String) -> void:
 	_result_band = true
 	if over_text == "rescue":
 		# 救援关由结算页交代成绩，横幅只报「营救结束」—— 绝不许把救满的人打成"失败"
-		_result_color = RESULT_COLOR_VICTORY
+		_result_color = BattleStyleClass.BANNER_RESULT_VICTORY
 		_show("营救结束", FONT_SIZE_RESULT, true)
 		return
-	_result_color = RESULT_COLOR_VICTORY if victory else RESULT_COLOR_DEFEAT
+	_result_color = BattleStyleClass.BANNER_RESULT_VICTORY if victory else BattleStyleClass.BANNER_RESULT_DEFEAT
 	_show("胜利" if victory else "失败", FONT_SIZE_RESULT, true)
 
 
@@ -149,9 +146,9 @@ func _draw() -> void:
 	# 胜负横幅放在更靠中间的位置，避免被顶部提示行抢眼
 	var band_y: float = size.y * (0.34 if _result_band else 0.16)
 	var band: Rect2 = Rect2((size.x - band_width) * 0.5, band_y, band_width, band_height)
-	draw_rect(band, BAND_COLOR)
+	draw_rect(band, BattleStyleClass.BANNER_BAND_COLOR)
 	# 上下两条细线：大回合用金色实线，单位回合用弱一点的线；胜负用结果色
-	var edge: Color = EDGE_COLOR if _is_round else Color(EDGE_COLOR.r, EDGE_COLOR.g, EDGE_COLOR.b, 0.55)
+	var edge: Color = BattleStyleClass.BANNER_EDGE_COLOR if _is_round else BattleStyleClass.BANNER_EDGE_DIM_COLOR
 	if _result_band:
 		edge = _result_color
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 2.0)), edge)
@@ -161,5 +158,5 @@ func _draw() -> void:
 	var origin: Vector2 = Vector2(
 		band.position.x + (band.size.x - measure.x) * 0.5,
 		band.position.y + band.size.y * 0.5 + _font_size * 0.36)
-	var text_color: Color = _result_color if _result_band else TEXT_COLOR
+	var text_color: Color = _result_color if _result_band else BattleStyleClass.BANNER_TEXT_COLOR
 	draw_string(font, origin, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size, text_color)

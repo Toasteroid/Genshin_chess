@@ -55,6 +55,8 @@ func _run() -> void:
 	_test_skin_golden_parity()
 	_test_component_skin_parity()
 	_test_hud_component_skin_extraction()
+	_test_draw_widget_skin_extraction()
+	_test_draw_widget_skin_parity()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -223,6 +225,133 @@ func _test_skin_golden_parity() -> void:
 	_check("HUD 皮肤：掩体边界按钮字号与金标一致",
 		cover.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1)))
 	cover.free()
+
+
+## 自绘型 HUD 组件（行动轴 / 横幅 / 波次条 / 技能槽 / 顶栏量表）的样式金标对拍（2026-12-27 第 4 步）。
+func _test_draw_widget_skin_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	_check("绘制型组件皮肤金标可读", raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var g: Dictionary = raw as Dictionary
+	var og: Dictionary = g.get("turn_order_bar", {}) as Dictionary
+	var backdrop_1: StyleBoxFlat = BattleStyleClass.order_backdrop_style(1.0)
+	var backdrop_half: StyleBoxFlat = BattleStyleClass.order_backdrop_style(0.5)
+	var strip_1: StyleBoxFlat = BattleStyleClass.order_uid_strip_style(1.0)
+	var strip_half: StyleBoxFlat = BattleStyleClass.order_uid_strip_style(0.5)
+	var frame: StyleBoxFlat = BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 3, false)
+	var frame_filled: StyleBoxFlat = BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 2, true)
+	var backdrop_a: float = float((og.get("backdrop", [0, 0, 0, -1]) as Array)[3])
+	var strip_a: float = float((og.get("uid_strip_bg", [0, 0, 0, -1]) as Array)[3])
+	_check("皮肤金标：行动轴底/UID 条/画框（含 dim 乘算、圆角、filled 语义）",
+		backdrop_1 != null and _color_close(backdrop_1.bg_color, og.get("backdrop", []))
+		and backdrop_1.corner_radius_top_left == int(og.get("frame_radius", -1))
+		and backdrop_half != null and absf(backdrop_half.bg_color.a - backdrop_a * 0.5) < 0.0005
+		and strip_1 != null and _color_close(strip_1.bg_color, og.get("uid_strip_bg", []))
+		and strip_1.corner_radius_top_left == int(og.get("uid_strip_radius", -1))
+		and strip_half != null and absf(strip_half.bg_color.a - strip_a * 0.5) < 0.0005
+		and frame != null and not frame.draw_center and frame.border_width_left == 3
+		and _color_close(frame.border_color, og.get("current_border", []))
+		and frame.corner_radius_top_left == int(og.get("frame_radius", -1))
+		and frame_filled != null and frame_filled.draw_center
+		and _color_close(frame_filled.bg_color, og.get("current_border", [])))
+	_check("皮肤金标：行动轴阵营/当前/UID 色与头像 dim 透明",
+		_color_close(BattleStyleClass.ORDER_ALLY_BORDER, og.get("ally_border", []))
+		and _color_close(BattleStyleClass.ORDER_ENEMY_BORDER, og.get("enemy_border", []))
+		and _color_close(BattleStyleClass.ORDER_CURRENT_BORDER, og.get("current_border", []))
+		and _color_close(BattleStyleClass.ORDER_UID_COLOR, og.get("uid_color", []))
+		and _color_close(BattleStyleClass.ORDER_UID_SHADOW, og.get("uid_shadow", []))
+		and _color_close(BattleStyleClass.order_portrait_tint(0.42), [1.0, 1.0, 1.0, 0.42]))
+	var bg: Dictionary = g.get("turn_banner", {}) as Dictionary
+	_check("皮肤金标：回合/胜负横幅 6 色与金标一致",
+		_color_close(BattleStyleClass.BANNER_RESULT_VICTORY, bg.get("result_victory", []))
+		and _color_close(BattleStyleClass.BANNER_RESULT_DEFEAT, bg.get("result_defeat", []))
+		and _color_close(BattleStyleClass.BANNER_TEXT_COLOR, bg.get("text_color", []))
+		and _color_close(BattleStyleClass.BANNER_BAND_COLOR, bg.get("band_color", []))
+		and _color_close(BattleStyleClass.BANNER_EDGE_COLOR, bg.get("edge_color", []))
+		and _color_close(BattleStyleClass.BANNER_EDGE_DIM_COLOR, bg.get("edge_dim", [])))
+	var wg: Dictionary = g.get("wave_bar", {}) as Dictionary
+	_check("皮肤金标：波次条 4 色与金标一致",
+		_color_close(BattleStyleClass.WAVE_BG_COLOR, wg.get("bg", []))
+		and _color_close(BattleStyleClass.WAVE_BORDER_COLOR, wg.get("border", []))
+		and _color_close(BattleStyleClass.WAVE_TITLE_COLOR, wg.get("title", []))
+		and _color_close(BattleStyleClass.WAVE_SUB_COLOR, wg.get("sub", [])))
+	var sg: Dictionary = g.get("skill_slot", {}) as Dictionary
+	_check("皮肤金标：技能槽可用/置灰 modulate 与金标一致",
+		_color_close(BattleStyleClass.SLOT_AVAILABLE_MODULATE, sg.get("available_modulate", []))
+		and _color_close(BattleStyleClass.SLOT_UNAVAILABLE_MODULATE, sg.get("unavailable_modulate", [])))
+	_check("皮肤金标：技能槽 armed 三角/锁定（breathe=0/1 端点）与金标一致",
+		_color_close(BattleStyleClass.slot_armed_glow(0.0), sg.get("armed_glow_b0", []))
+		and _color_close(BattleStyleClass.slot_armed_glow(1.0), sg.get("armed_glow_b1", []))
+		and _color_close(BattleStyleClass.slot_armed_mid(0.0), sg.get("armed_mid_b0", []))
+		and _color_close(BattleStyleClass.slot_armed_mid(1.0), sg.get("armed_mid_b1", []))
+		and _color_close(BattleStyleClass.slot_armed_triangle(0.0), sg.get("armed_triangle_b0", []))
+		and _color_close(BattleStyleClass.slot_armed_triangle(1.0), sg.get("armed_triangle_b1", []))
+		and _color_close(BattleStyleClass.slot_lock_shadow(0.0), sg.get("lock_shadow_b0", []))
+		and _color_close(BattleStyleClass.slot_lock_shadow(1.0), sg.get("lock_shadow_b1", []))
+		and _color_close(BattleStyleClass.slot_lock_text(0.0), sg.get("lock_text_b0", []))
+		and _color_close(BattleStyleClass.slot_lock_text(1.0), sg.get("lock_text_b1", [])))
+	var vg: Dictionary = g.get("vitals_bars", {}) as Dictionary
+	_check("皮肤金标：顶栏量表三条调色板/文字/描边与金标一致",
+		_color_close(BattleStyleClass.VITALS_HP_PAL_A, vg.get("hp_pal_a", []))
+		and _color_close(BattleStyleClass.VITALS_HP_PAL_B, vg.get("hp_pal_b", []))
+		and _color_close(BattleStyleClass.VITALS_WILL_PAL_A, vg.get("will_pal_a", []))
+		and _color_close(BattleStyleClass.VITALS_WILL_PAL_B, vg.get("will_pal_b", []))
+		and _color_close(BattleStyleClass.VITALS_AMMO_PAL_A, vg.get("ammo_pal_a", []))
+		and _color_close(BattleStyleClass.VITALS_AMMO_PAL_B, vg.get("ammo_pal_b", []))
+		and _color_close(BattleStyleClass.VITALS_TEXT_COLOR, vg.get("text", []))
+		and _color_close(BattleStyleClass.VITALS_TEXT_OUTLINE, vg.get("text_outline", [])))
+
+
+## 自绘型 HUD 固定层组件（行动轴 / 回合横幅 / 波次条 / 技能槽 / 顶栏量表）的皮肤层解耦守卫。
+func _test_draw_widget_skin_extraction() -> void:
+	var order_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/turn_order_bar.gd")
+	_check("TurnOrderBar 不再直接构造 StyleBoxFlat / 颜色（皮肤层解耦）",
+		not order_src.contains("StyleBoxFlat.new()") and not order_src.contains("Color("))
+	_check("TurnOrderBar 的底/UID 条/边框样式经 BattleStyle 工厂与 token",
+		order_src.contains("BattleStyleClass.order_backdrop_style(")
+		and order_src.contains("BattleStyleClass.order_uid_strip_style(")
+		and order_src.contains("BattleStyleClass.order_frame_style(")
+		and order_src.contains("BattleStyleClass.ORDER_ALLY_BORDER")
+		and order_src.contains("BattleStyleClass.ORDER_ENEMY_BORDER")
+		and order_src.contains("BattleStyleClass.ORDER_CURRENT_BORDER"))
+	var banner_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/turn_banner.gd")
+	_check("TurnBanner 不再直接写颜色（皮肤层解耦）", not banner_src.contains("Color("))
+	_check("TurnBanner 的底/线/字色/胜负色经 BattleStyle token",
+		banner_src.contains("BattleStyleClass.BANNER_BAND_COLOR")
+		and banner_src.contains("BattleStyleClass.BANNER_EDGE_COLOR")
+		and banner_src.contains("BattleStyleClass.BANNER_EDGE_DIM_COLOR")
+		and banner_src.contains("BattleStyleClass.BANNER_TEXT_COLOR")
+		and banner_src.contains("BattleStyleClass.BANNER_RESULT_VICTORY")
+		and banner_src.contains("BattleStyleClass.BANNER_RESULT_DEFEAT"))
+	var wave_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/wave_bar.gd")
+	_check("WaveBar 不再直接写颜色（皮肤层解耦）", not wave_src.contains("Color("))
+	_check("WaveBar 的底/边/标题/副文字色经 BattleStyle token",
+		wave_src.contains("BattleStyleClass.WAVE_BG_COLOR")
+		and wave_src.contains("BattleStyleClass.WAVE_BORDER_COLOR")
+		and wave_src.contains("BattleStyleClass.WAVE_TITLE_COLOR")
+		and wave_src.contains("BattleStyleClass.WAVE_SUB_COLOR"))
+	var slot_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/skill_slot.gd")
+	_check("SkillSlot 不再直接写颜色（皮肤层解耦）", not slot_src.contains("Color("))
+	_check("SkillSlot 的可用/置灰与 armed 三角/锁定字色经 BattleStyle 工厂与 token",
+		slot_src.contains("BattleStyleClass.SLOT_AVAILABLE_MODULATE")
+		and slot_src.contains("BattleStyleClass.SLOT_UNAVAILABLE_MODULATE")
+		and slot_src.contains("BattleStyleClass.slot_armed_glow(")
+		and slot_src.contains("BattleStyleClass.slot_armed_mid(")
+		and slot_src.contains("BattleStyleClass.slot_armed_triangle(")
+		and slot_src.contains("BattleStyleClass.slot_lock_shadow(")
+		and slot_src.contains("BattleStyleClass.slot_lock_text("))
+	var vitals_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/vitals_bars.gd")
+	_check("VitalsBars 不再直接写颜色（皮肤层解耦）", not vitals_src.contains("Color("))
+	_check("VitalsBars 的三条调色板/文字/描边经 BattleStyle token（死的底/边常量已删）",
+		vitals_src.contains("BattleStyleClass.VITALS_HP_PAL_A")
+		and vitals_src.contains("BattleStyleClass.VITALS_HP_PAL_B")
+		and vitals_src.contains("BattleStyleClass.VITALS_WILL_PAL_A")
+		and vitals_src.contains("BattleStyleClass.VITALS_WILL_PAL_B")
+		and vitals_src.contains("BattleStyleClass.VITALS_AMMO_PAL_A")
+		and vitals_src.contains("BattleStyleClass.VITALS_AMMO_PAL_B")
+		and vitals_src.contains("BattleStyleClass.VITALS_TEXT_COLOR")
+		and vitals_src.contains("BattleStyleClass.VITALS_TEXT_OUTLINE"))
 
 
 ## 角色技能面板 / 信息面板的样式金标对拍（2026-12-27 第 3 步）。

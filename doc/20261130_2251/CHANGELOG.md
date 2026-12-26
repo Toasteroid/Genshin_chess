@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（战斗 HUD 固定层皮肤层解耦第 3 步：自绘型组件 TurnOrderBar / TurnBanner / WaveBar / SkillSlot / VitalsBars 样式提取）
+
+- **皮肤入口**：`battle_style.gd` 追加 5 段：行动轴（`order_backdrop_style / order_uid_strip_style / order_portrait_tint / order_frame_style` + 颜色/圆角 token）、回合/胜负横幅 6 色、波次条 4 色、技能槽可用/置灰 modulate 与 armed 三角/锁定字色辅助函数、顶栏量表三条调色板/文字/描边。
+- **组件迁移**：`turn_order_bar.gd`（4 处 StyleBoxFlat + 颜色 + dim 透明 → 工厂/token；移除 `_make_frame`）、`turn_banner.gd`、`wave_bar.gd`、`skill_slot.gd`、`vitals_bars.gd` 改走 BattleStyle；删除 VitalsBars 两个未使用死颜色常量；绘制顺序/几何/时间轴/文本/信号不变；`test_ui_battle_turn_order_bar` 的边框断言改引用 BattleStyle token。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 5 段；`test_battle_ui_decoupling.gd` 93→**111 项**（10 条皮肤入口边界 + 8 条工厂/金标对拍，含 dim 乘算、breathe 0/1 端点）；先红后绿（改前 103 项中 10 项红）。
+- **门禁**：相关 12 套件全绿；四卷指纹不变（无 data/assets 变更）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **276s PASS**；全量 **247 套件 / 9,922 断言 / 0 失败 / WALL 125.1s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一四九。
+- **文档**：AGENTS §0.1 / README / BUILD / 快照 README / 交接 §0.5 / 视觉规范草案 §2 同步；规范 v0.1 仍待审批，未生成素材。
+
 ## 2026-12-27（战斗 HUD 固定层皮肤层解耦第 2 步：CharacterSkillPanel + InfoPanel 样式提取 + 金标扩展）
 
 - **皮肤入口**：`battle_style.gd` 追加角色技能面板段（`character_panel_style / character_row_style / apply_character_panel_title|hint|empty / apply_skill_row_name|meta|desc` + 禁用 modulate 常量）与信息面板段（`info_card_style(border) / apply_info_header_button / info_hediff_row_style(is_header) / apply_info_formula` + 色板/字号/BBCode 颜色串 token）。

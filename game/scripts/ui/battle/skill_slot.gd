@@ -13,6 +13,8 @@ signal skill_pressed(id: StringName)
 
 ## 图标边长（用户 2026-11-21：36 偏小，放大 40% → 50）
 const SIZE: int = 50
+## 可用/置灰透明度与 armed 三角/锁定字色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var entry_id: StringName = &""
 var entry_label: String = ""
@@ -55,7 +57,7 @@ func set_availability(visible_flag: bool, available: bool, reason: String) -> vo
 	visible = visible_flag
 	_available = available
 	_unavailable_reason = reason
-	modulate = Color(1, 1, 1, 1.0) if available else Color(1, 1, 1, 0.35)
+	modulate = BattleStyleClass.SLOT_AVAILABLE_MODULATE if available else BattleStyleClass.SLOT_UNAVAILABLE_MODULATE
 	if not available and not reason.is_empty():
 		tooltip_text = "%s\n%s" % [entry_label, reason]
 	else:
@@ -129,14 +131,14 @@ func _draw() -> void:
 		Vector2(cx - TRIANGLE_HALF_W * 1.9, points[1].y - 3.0),
 		Vector2(cx + TRIANGLE_HALF_W * 1.9, points[1].y - 3.0),
 	])
-	draw_colored_polygon(glow, Color(0.35, 1.0, 0.45, 0.16 * breathe))
+	draw_colored_polygon(glow, BattleStyleClass.slot_armed_glow(breathe))
 	var mid: PackedVector2Array = PackedVector2Array([
 		points[0],
 		Vector2(cx - TRIANGLE_HALF_W * 1.35, points[1].y - 1.0),
 		Vector2(cx + TRIANGLE_HALF_W * 1.35, points[1].y - 1.0),
 	])
-	draw_colored_polygon(mid, Color(0.45, 1.0, 0.55, 0.38 * breathe))
-	draw_colored_polygon(points, Color(0.62, 1.0, 0.70, 0.75 + 0.25 * breathe))
+	draw_colored_polygon(mid, BattleStyleClass.slot_armed_mid(breathe))
+	draw_colored_polygon(points, BattleStyleClass.slot_armed_triangle(breathe))
 	var label: String = armed_label_text()
 	if label.is_empty():
 		return
@@ -146,10 +148,10 @@ func _draw() -> void:
 		return
 	var font_size: int = 9
 	var text_y: float = points[1].y - 2.0
-	var shadow: Color = Color(0.0, 0.10, 0.02, 0.85 * breathe)
+	var shadow: Color = BattleStyleClass.slot_lock_shadow(breathe)
 	draw_string(font, Vector2(0.0, text_y + 1.0), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, shadow)
 	draw_string(font, Vector2(0.0, text_y), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size,
-		Color(0.65, 1.0, 0.72, 0.85 + 0.15 * breathe))
+		BattleStyleClass.slot_lock_text(breathe))
 
 
 ## 点击**一定**发出去：能不能用由 intents 用实时状态判定（单一判定者，A-45）。

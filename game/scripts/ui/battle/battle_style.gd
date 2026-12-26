@@ -395,3 +395,96 @@ static func info_hediff_row_style(is_header: bool) -> StyleBoxFlat:
 
 static func apply_info_formula(formula: RichTextLabel) -> void:
 	formula.add_theme_font_size_override("normal_font_size", INFO_FORMULA_FONT_SIZE)
+
+
+## ---- 行动轴（TurnOrderBar）样式（2026-12-27 第 4 步解耦：原值取自该组件）----
+const ORDER_BACKDROP: Color = Color(0.06, 0.07, 0.09, 0.72)
+const ORDER_ALLY_BORDER: Color = Color(0.36, 0.72, 1.0, 0.95)
+const ORDER_ENEMY_BORDER: Color = Color(0.78, 0.26, 0.26, 0.95)
+const ORDER_CURRENT_BORDER: Color = Color(1.0, 0.85, 0.35, 1.0)
+const ORDER_UID_COLOR: Color = Color(0.96, 0.96, 0.98, 1.0)
+const ORDER_UID_SHADOW: Color = Color(0.05, 0.05, 0.08, 0.9)
+const ORDER_UID_STRIP_BG: Color = Color(0.04, 0.05, 0.07, 0.62)
+const ORDER_UID_STRIP_RADIUS: int = 3
+const ORDER_FRAME_RADIUS: int = 8
+
+
+static func order_backdrop_style(dim: float) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(ORDER_BACKDROP.r, ORDER_BACKDROP.g, ORDER_BACKDROP.b, ORDER_BACKDROP.a * dim)
+	style.set_corner_radius_all(ORDER_FRAME_RADIUS)
+	return style
+
+
+static func order_uid_strip_style(dim: float) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(ORDER_UID_STRIP_BG.r, ORDER_UID_STRIP_BG.g, ORDER_UID_STRIP_BG.b, ORDER_UID_STRIP_BG.a * dim)
+	style.set_corner_radius_all(ORDER_UID_STRIP_RADIUS)
+	return style
+
+
+static func order_portrait_tint(dim: float) -> Color:
+	return Color(1.0, 1.0, 1.0, dim)
+
+
+static func order_frame_style(color: Color, width: int, filled: bool) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(0, 0, 0, 0) if not filled else color
+	box.draw_center = filled
+	box.set_border_width_all(width)
+	box.border_color = color
+	box.set_corner_radius_all(ORDER_FRAME_RADIUS)
+	return box
+
+
+## ---- 回合/胜负横幅（BattleTurnBanner）样式 ----
+const BANNER_RESULT_VICTORY: Color = Color(0.99, 0.85, 0.35, 1.0)
+const BANNER_RESULT_DEFEAT: Color = Color(0.95, 0.35, 0.30, 1.0)
+const BANNER_TEXT_COLOR: Color = Color(0.99, 0.94, 0.78, 1.0)
+const BANNER_BAND_COLOR: Color = Color(0.06, 0.07, 0.10, 0.78)
+const BANNER_EDGE_COLOR: Color = Color(0.95, 0.80, 0.35, 0.85)
+## 单位回合用的弱化线（改前由 EDGE_COLOR 换 alpha=0.55）。
+const BANNER_EDGE_DIM_COLOR: Color = Color(0.95, 0.80, 0.35, 0.55)
+
+
+## ---- 波次条（BattleWaveBar）样式 ----
+const WAVE_BG_COLOR: Color = Color(0.05, 0.07, 0.11, 0.72)
+const WAVE_BORDER_COLOR: Color = Color(0.29, 0.55, 0.80, 0.85)
+const WAVE_TITLE_COLOR: Color = Color(0.96, 0.97, 1.0, 1.0)
+const WAVE_SUB_COLOR: Color = Color(0.72, 0.82, 0.92, 1.0)
+
+
+## ---- 技能槽（SkillSlot）样式 ----
+const SLOT_AVAILABLE_MODULATE: Color = Color(1, 1, 1, 1.0)
+const SLOT_UNAVAILABLE_MODULATE: Color = Color(1, 1, 1, 0.35)
+
+
+static func slot_armed_glow(breathe: float) -> Color:
+	return Color(0.35, 1.0, 0.45, 0.16 * breathe)
+
+
+static func slot_armed_mid(breathe: float) -> Color:
+	return Color(0.45, 1.0, 0.55, 0.38 * breathe)
+
+
+static func slot_armed_triangle(breathe: float) -> Color:
+	return Color(0.62, 1.0, 0.70, 0.75 + 0.25 * breathe)
+
+
+static func slot_lock_shadow(breathe: float) -> Color:
+	return Color(0.0, 0.10, 0.02, 0.85 * breathe)
+
+
+static func slot_lock_text(breathe: float) -> Color:
+	return Color(0.65, 1.0, 0.72, 0.85 + 0.15 * breathe)
+
+
+## ---- 顶栏量表（VitalsBars）样式 ----
+const VITALS_HP_PAL_A: Color = Color(0.50, 0.66, 0.50)
+const VITALS_HP_PAL_B: Color = Color(0.43, 0.58, 0.44)
+const VITALS_WILL_PAL_A: Color = Color(0.72, 0.62, 0.31)
+const VITALS_WILL_PAL_B: Color = Color(0.63, 0.54, 0.27)
+const VITALS_AMMO_PAL_A: Color = Color(0.49, 0.59, 0.71)
+const VITALS_AMMO_PAL_B: Color = Color(0.40, 0.50, 0.62)
+const VITALS_TEXT_COLOR: Color = Color(0.90, 0.92, 0.96, 0.98)
+const VITALS_TEXT_OUTLINE: Color = Color(0.05, 0.06, 0.08, 0.85)

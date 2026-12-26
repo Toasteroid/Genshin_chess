@@ -10,6 +10,7 @@ extends SceneTree
 ## 最关键的一条：**渲染顺序必须等于 `TurnManager.action_axis()`**（顺序所有权在 TurnManager）。
 
 const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -67,9 +68,9 @@ func _test_sides(bar: TurnOrderBar, session: BattleSession, scenario: BattleScen
 	_check("我方单位取到", ally != null)
 	_check("敌方单位取到", foe != null)
 	if ally != null:
-		_check("我方边框是蓝色", bar.border_color_for(ally.unit_id) == TurnOrderBar.ALLY_BORDER)
+		_check("我方边框是蓝色", bar.border_color_for(ally.unit_id) == BattleStyleClass.ORDER_ALLY_BORDER)
 	if foe != null:
-		_check("敌方边框是暗红色", bar.border_color_for(foe.unit_id) == TurnOrderBar.ENEMY_BORDER)
+		_check("敌方边框是暗红色", bar.border_color_for(foe.unit_id) == BattleStyleClass.ORDER_ENEMY_BORDER)
 		_check("敌方也在行动轴上（用户要求）",
 			_has_unit(bar.entries(), foe.unit_id))
 	if ally != null:

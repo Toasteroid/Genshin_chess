@@ -17,21 +17,13 @@ const ENTRY_GAP: float = 9.0
 const CURRENT_SCALE: float = 1.12
 const CURRENT_SHIFT: float = 10.0
 const PADDING: float = 10.0
-const CORNER_RADIUS: int = 8
 const BORDER_WIDTH: int = 2
 const UID_SIZE: int = 13
 const UID_RIGHT_MARGIN: float = 8.0
-const UID_COLOR: Color = Color(0.96, 0.96, 0.98, 1.0)
-const UID_SHADOW: Color = Color(0.05, 0.05, 0.08, 0.9)
-## 阵营边框：我方蓝、敌方暗红
-const ALLY_BORDER: Color = Color(0.36, 0.72, 1.0, 0.95)
-const ENEMY_BORDER: Color = Color(0.78, 0.26, 0.26, 0.95)
-## 当前行动者：金色描边 + 光晕
-const CURRENT_BORDER: Color = Color(1.0, 0.85, 0.35, 1.0)
-const BACKDROP: Color = Color(0.06, 0.07, 0.09, 0.72)
+## 颜色/底/画框样式（阵营边框、当前行动者金色、UID 条、圆角）统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## 头像裁成头部那一块：取上方 62%（横向满宽 -> 长方形）
 const HEAD_CROP_HEIGHT_RATIO: float = 0.62
-const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _session: BattleSession = null
 var _scenario: BattleScenario = null
@@ -77,7 +69,7 @@ func portrait_src_rect(texture: Texture2D) -> Rect2:
 
 ## 某个条目应该用的边框色（测试用：验证阵营区分）。
 func border_color_for(unit_id: int) -> Color:
-	return ALLY_BORDER if _side_of(unit_id) == UnitState.Side.PLAYER else ENEMY_BORDER
+	return BattleStyleClass.ORDER_ALLY_BORDER if _side_of(unit_id) == UnitState.Side.PLAYER else BattleStyleClass.ORDER_ENEMY_BORDER
 
 
 ## 头像纹理（按 `BattleScenario.avatar_of()`；缺失返回 null 并安静降级）。
@@ -138,52 +130,40 @@ func _draw_entry(font: Font, rect: Rect2, entry: Dictionary, is_current: bool) -
 	var unit_id: int = int(entry["unit_id"])
 	# 当前行动者先画一圈光晕（粗描边 + 低透明度）
 	if is_current:
-		draw_style_box(_make_frame(CURRENT_BORDER, 6, false), rect.grow(4.0))
-		draw_style_box(_make_frame(CURRENT_BORDER, 3, false), rect.grow(1.5))
+		draw_style_box(BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 6, false),
+			rect.grow(4.0))
+		draw_style_box(BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 3, false),
+			rect.grow(1.5))
 	# 本回合已经行动过的：整体压暗（行动轴显示的是本回合完整顺序）
 	var acted: bool = bool(entry.get("acted", false))
 	var dim: float = 0.42 if acted else 1.0
 	# 底：半透明暗色，保证头像与文字都读得清
-	var backdrop: StyleBoxFlat = StyleBoxFlat.new()
-	backdrop.bg_color = Color(BACKDROP.r, BACKDROP.g, BACKDROP.b, BACKDROP.a * dim)
-	backdrop.set_corner_radius_all(CORNER_RADIUS)
-	draw_style_box(backdrop, rect)
+	draw_style_box(BattleStyleClass.order_backdrop_style(dim), rect)
 	# 头像：只画头部那一块（长方形）
 	var texture: Texture2D = avatar_texture(unit_id)
 	if texture != null:
 		# 必须用 region 版本按「头部那一块」裁剪；draw_texture_rect 会把整张立绘压进小框，
 		# 脸就被横向压扁了（用户 2026-12-06 截图报障）
 		draw_texture_rect_region(texture, rect.grow(-1.0), portrait_src_rect(texture),
-			Color(1.0, 1.0, 1.0, dim))
+			BattleStyleClass.order_portrait_tint(dim))
 	# 边框：我方蓝 / 敌方暗红；当前行动者为金色
-	var border: Color = CURRENT_BORDER if is_current else border_color_for(unit_id)
+	var border: Color = BattleStyleClass.ORDER_CURRENT_BORDER if is_current else border_color_for(unit_id)
 	border.a *= dim
-	draw_style_box(_make_frame(border, BORDER_WIDTH, false), rect)
+	draw_style_box(BattleStyleClass.order_frame_style(border, BORDER_WIDTH, false), rect)
 	# 右侧 UID（对应星铁的行动值位置）：先铺一条暗色底衬，浅色头像上也读得清
 	var text: String = uid_text(unit_id)
 	var text_width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE).x
 	var strip_width: float = text_width + 12.0
-	var strip: StyleBoxFlat = StyleBoxFlat.new()
-	strip.bg_color = Color(0.04, 0.05, 0.07, 0.62 * dim)
-	strip.set_corner_radius_all(3)
-	draw_style_box(strip, Rect2(
+	draw_style_box(BattleStyleClass.order_uid_strip_style(dim), Rect2(
 		rect.position.x + rect.size.x - strip_width - 3.0,
 		rect.position.y + rect.size.y * 0.5 - UID_SIZE * 0.75,
 		strip_width, UID_SIZE * 1.5))
 	var origin: Vector2 = Vector2(
 		rect.position.x + rect.size.x - text_width - UID_RIGHT_MARGIN,
 		rect.position.y + rect.size.y * 0.5 + UID_SIZE * 0.36)
-	draw_string(font, origin + Vector2(1.0, 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE, UID_SHADOW)
-	var text_color: Color = UID_COLOR
+	draw_string(font, origin + Vector2(1.0, 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE,
+		BattleStyleClass.ORDER_UID_SHADOW)
+	var text_color: Color = BattleStyleClass.ORDER_UID_COLOR
 	text_color.a *= dim
 	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UID_SIZE, text_color)
 
-
-func _make_frame(color: Color, width: int, filled: bool) -> StyleBoxFlat:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0, 0, 0, 0) if not filled else color
-	box.draw_center = filled
-	box.set_border_width_all(width)
-	box.border_color = color
-	box.set_corner_radius_all(CORNER_RADIUS)
-	return box
