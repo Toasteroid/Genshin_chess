@@ -5,6 +5,7 @@ extends SceneTree
 ##   ③ 真实入口：救满最高档 -> 自动结算 + 出结算页；点「继续」-> 剧本 flag；点「重玩」-> 选人请求。
 
 const Scene = preload("res://scenes/tests/battle_3v3.tscn")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 var _checks: int = 0
 var _failures: int = 0
 
@@ -63,6 +64,10 @@ func _test_layer() -> void:
 	var layer: BattleResultLayer = BattleResultLayer.new()
 	layer.setup(host)
 	layer.build_ui()
+	_check("结算页标题/成绩/评价字号来自 BattleStyle 皮肤入口",
+		layer.title_label.get_theme_font_size("font_size") == BattleStyleClass.RESULT_TITLE_FONT_SIZE
+		and layer.score_label.get_theme_font_size("font_size") == BattleStyleClass.RESULT_SCORE_FONT_SIZE
+		and layer.tier_label.get_theme_font_size("font_size") == BattleStyleClass.RESULT_TIER_FONT_SIZE)
 	layer.show_result(2, objectives)
 	var texts: Dictionary = layer.texts()
 	_check("未通关标题（%s）" % str(texts["title"]), str(texts["title"]) == "营救结束")

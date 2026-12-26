@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（战斗 UI 皮肤层解耦第 6 步收尾：暂停菜单 / 结算页 / 悔棋按钮样式提取 + 皮肤层边界定稿）
+
+- **皮肤入口**：`battle_style.gd` 追加暂停菜单（`PAUSE_DIM_COLOR / PAUSE_TITLE_FONT_SIZE / PAUSE_TOAST_MODULATE_HIDDEN|VISIBLE` + `apply_pause_title`）、结算页（`RESULT_TITLE/SCORE/TIER_FONT_SIZE` + `apply_result_title/score/tier`）、悔棋按钮（`UNDO_AVAILABLE_MODULATE / UNDO_UNAVAILABLE_MODULATE`）三段。
+- **组件迁移**：`pause_menu.gd`（遮罩/标题/提示透明度）、`battle_result_layer.gd`（标题/成绩/评价字号）、`undo_button.gd`（可用/置灰 modulate，删除 `UNAVAILABLE_ALPHA`）改走 BattleStyle；交互/信号/文案/档位语义不变。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 `pause_menu` / `battle_result` / `undo_button`；`test_battle_ui_decoupling` 121→**131 项**、`test_pause_menu_save` 19→**22 项**、`test_battle_result` 28→**29 项**、`test_ui_battle_undo` 34→**35 项**（真实组件实际样式 = BattleStyle）；先红后绿（改前 127 项中 6 项红）。
+- **边界定稿**：剩余原始 `Color(` 均为语义/战术色、`HeroPortrait` 几何遮罩或 C 类单位表现（不在规范 §2 范围）；结算/重试/暂停/存档的玻璃面板与按钮皮肤属延后批次素材。
+- **门禁**：相关套件全绿；四卷指纹不变（无 data/assets 变更）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **212s PASS**；全量 **247 套件 / 9,986 断言 / 0 失败 / WALL 74.4s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一五六。
+
 ## 2026-12-27（规范 v1.0 首批：11 个通用技能图标生成 + 同名覆盖入库 + 实拍验收）
 
 - **素材**：11 个通用技能图标（move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）走 game_material image 管线（11 job × 2 候选 = 22 张，原生透明、自动审核、用户最终验收推荐候选）；1024×1024 → 36×36 预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 登记 11 key provenance（job/index/前后 sha256/refs）。

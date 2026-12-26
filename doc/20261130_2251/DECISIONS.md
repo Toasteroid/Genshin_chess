@@ -4298,3 +4298,23 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **门禁**：`check_volumes.ps1 -Scope shared` **PASS（221s）**；全量 **247 套件 / 9,970 断言 / 0 失败 / WALL 78.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。
 - **影响面**：写 11 张 button PNG、`ui_asset_catalog.json`、`volume_fingerprints.json`、`test_ui_asset_catalog.gd`，新增 `battle_ui_shot.gd`(+uid) 与实拍截图；读 SkillCatalog/SkillSlot/BattleStyle/Fx 等所有经 BattleStyle 取图处（路径/key 不变）；用户路径 底部技能栏图标（move/open_door/overwatch/main/sub/melee/squatdown/wait/emergent_medical/reload/endturn）与棋盘我方准星（overwatch）——语义/点击不变。
 - **未做 / 下一步**：其余直接素材批次（四档血条框、职业头像框、对话底板、剧情头像框、敌人意图 4 图标 128×128、准星/状态/护甲/悔棋）；HUD 皮肤层新素材与 `pause_menu`/`HeroPortrait`/B/C 类样式解耦；实拍基线随下一批次继续更新。
+
+---
+
+## 一五六、2026-12-27 战斗 UI 皮肤层解耦（第 6 步，收尾）：BattlePauseMenu / BattleResultLayer / BattleUndoButton 样式提取 + 皮肤层边界定稿
+
+**背景**：规范 v1.0 把「暂停菜单 / 结算 / 失败重试 / 存档」列为延后批次，皮肤层解耦还差暂停菜单、结算页与悔棋按钮的少量内联样式；本轮收进 BattleStyle，并逐类核对剩余原始颜色，明确其属于语义色/战术色/几何填充/C 类单位表现（不在规范 §2 范围）。
+
+**落地决策**：
+- `battle_style.gd` 追加 3 段：
+  - 暂停菜单：`PAUSE_DIM_COLOR (0.02,0.03,0.05,0.82)` / `PAUSE_TITLE_FONT_SIZE=34` / `PAUSE_TOAST_MODULATE_HIDDEN (1,1,1,0)` / `PAUSE_TOAST_MODULATE_VISIBLE (1,1,1,1)` + `apply_pause_title(label)`；
+  - 结算页：`RESULT_TITLE_FONT_SIZE=26 / RESULT_SCORE_FONT_SIZE=20 / RESULT_TIER_FONT_SIZE=18` + `apply_result_title/score/tier(label)`；
+  - 悔棋按钮：`UNDO_AVAILABLE_MODULATE (1,1,1,1)` / `UNDO_UNAVAILABLE_MODULATE (1,1,1,0.35)`。
+- `pause_menu.gd`：遮罩色、标题字号、提示 modulate（隐藏/显示）改走 BattleStyle；菜单项/顺序/信号/暂停语义不变。
+- `battle_result_layer.gd`：标题/成绩/评价 3 处字号改走工厂；文案/按钮可见性/唯一判定不变。
+- `undo_button.gd`：可用/置灰 modulate 改走 token，删除 `UNAVAILABLE_ALPHA`（值并入 `UNDO_UNAVAILABLE_MODULATE.a=0.35`）；不用 `disabled`、点击必回调/留原因语义不变。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 `pause_menu / battle_result / undo_button` 三段；`test_battle_ui_decoupling.gd` 121→**131 项**（6 条皮肤入口守卫 + 4 条金标/工厂对拍）；`test_pause_menu_save.gd` 19→**22 项**（真实暂停菜单遮罩/标题/提示透明度 = BattleStyle）、`test_battle_result.gd` 28→**29 项**（结算页三处字号 = BattleStyle 常量）、`test_ui_battle_undo.gd` 34→**35 项**（可用/置灰 modulate = token）。**先红后绿**：改前 127 项中 6 项红。
+- **皮肤层边界（收尾口径）**：战斗内「UI 屏 + HUD 固定层 + 自绘 HUD 组件 + 剧情表现层」的 skin 面已全部收进 `BattleStyle`（`battle_hud / character_skill_panel / info_panel / turn_order_bar / turn_banner / wave_bar / skill_slot / vitals_bars / story_view / save_slot_picker / pause_menu / battle_result_layer / undo_button`）。全仓 `scripts/ui/battle` 剩余 `Color(` 逐类核对：① 语义/战术色（HP 红绿银、护盾银、伤害/护盾/治疗/格挡飘字色、棋盘范围/瞄准/掩体/预警/选中等高对比色、HUD/战场文字色）——规范 §4 明示「不改」；② `hero_portrait.gd` 的窗口形状 `StyleBoxFlat` 与白色填充属几何遮罩（非皮肤色）；③ C 类单位表现（`unit_view.gd` / `corpse_view` / `retreat_marker` / `story_beacon` / `pawn_sprite`）与小特效（`battle_fx` 阴影 / `hp_bar_view` / `stat_bar_view` 阴影）——规范 §2 明确「不是 UI 皮、不在本规范范围」，仅在后续「只改画法、不改规则等价」批次按需处理。`battle_result_layer.gd / battle_retry_flow.gd` 仍是默认主题控件（玻璃面板/统一按钮皮肤属延后批次素材，待后续生图批次）。
+- **验证**：相关套件全绿（decoupling 131 / pause_menu_save 22 / battle_result 29 / ui_battle_undo 35 等）；无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **212s PASS**；全量 **247 套件 / 9,986 断言 / 0 失败 / WALL 74.4s**。
+- **影响面**：写 `battle_style.gd` / `pause_menu.gd` / `battle_result_layer.gd` / `undo_button.gd` / 金标 / 4 个测试；用户路径 ESC 暂停菜单（遮罩/标题/提示透明度）、营救结算页（标题/成绩/评价字号）、悔棋按钮可用态/置灰态 —— 外观数值逐项与改前一致。
+- **未做 / 下一步**：规范 v1.0 首批 11 技能图标已入库（一五五，用户 2026-12-27「通过了，请继续」）；第二批素材（四档血条框/职业头像框/对话底板/剧情头像框/敌人意图 128×128/准星/状态/护甲/悔棋）待用户选择后生成；结算/重试/暂停/存档的「玻璃面板 + 统一按钮皮肤」需等对应素材批次。

@@ -12,7 +12,6 @@ signal undo_pressed()
 
 const SIZE: int = 36
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
-const UNAVAILABLE_ALPHA: float = 0.35
 ## 说明文字（悬停提示）
 const TOOLTIP_READY: String = "悔棋：撤销上一步移动（保留当时的 AP）"
 
@@ -40,7 +39,7 @@ func _ready() -> void:
 func set_availability(available: bool, reason: String = "") -> void:
 	_available = available
 	_unavailable_reason = reason
-	modulate = Color(1, 1, 1, 1) if available else Color(1, 1, 1, UNAVAILABLE_ALPHA)
+	modulate = BattleStyleClass.UNDO_AVAILABLE_MODULATE if available else BattleStyleClass.UNDO_UNAVAILABLE_MODULATE
 	tooltip_text = TOOLTIP_READY if available else ("悔棋不可用：%s" % reason)
 
 

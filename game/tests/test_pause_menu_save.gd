@@ -51,6 +51,22 @@ func _run() -> void:
 	scene.open_pause_menu()
 	await _frames(1)
 	_check("ESC 打开菜单并暂停整棵树", menu.visible and paused)
+	# 2026-12-27 皮肤层接入：暂停菜单遮罩/标题/提示透明度来自 BattleStyle
+	var pause_dim: Color = Color.WHITE
+	for node: Node in menu.find_children("*", "ColorRect", true, false):
+		pause_dim = (node as ColorRect).color
+		break
+	_check("暂停菜单遮罩样式来自 BattleStyle 皮肤入口", pause_dim.is_equal_approx(BattleStyleClass.PAUSE_DIM_COLOR))
+	var pause_title_size: int = -1
+	for node: Node in menu.find_children("*", "Label", true, false):
+		var pause_lbl: Label = node as Label
+		if pause_lbl != null and pause_lbl.text == "暂停":
+			pause_title_size = pause_lbl.get_theme_font_size("font_size")
+	_check("暂停菜单标题字号来自 BattleStyle 皮肤入口", pause_title_size == BattleStyleClass.PAUSE_TITLE_FONT_SIZE)
+	menu.show_toast("验收提示")
+	var pause_toast: Label = menu.get_node_or_null("Toast") as Label
+	_check("暂停菜单提示透明度来自 BattleStyle 皮肤入口",
+		pause_toast != null and pause_toast.modulate.is_equal_approx(BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE))
 	# ② 菜单项
 	var ids: Array = menu.item_ids()
 	_check("菜单项含「返回游戏 / 保存」（%s）" % str(ids),

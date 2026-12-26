@@ -31,7 +31,7 @@
   - 第 1 轮（解耦，已完成）：`BattleStyle` 唯一取图入口 + 清单接线 + 逻辑层移除 UI 素材路径 + 资产解析金标对拍。
   - 第 2 轮（本规范审批，**2026-12-27 已完成**）：用户通过 §4 建议 Token 数值并确认 §9 七点 → **冻结 v1.0**。
   - 第 3 轮（素材生成 + 验收）：按 §5.1 直接素材分组生成/覆盖 → 接入 → 截图/测试/门禁。
-  - 第 4 轮（HUD 固定层皮肤）：按 §5.2 抽战斗皮肤层（颜色/字号/边距/底图/九宫格）并逐组件接线。**2026-12-27 已完成 BattleHud、CharacterSkillPanel、InfoPanel、自绘型组件（TurnOrderBar、TurnBanner、WaveBar、SkillSlot、VitalsBars）与 StoryView、SaveSlotPicker 的样式提取**（toast / 技能条黑底 / 贴边开关 / ROUND 标签 / 掩体按钮 / 角色技能面板与技能行 / 信息面板卡片·芯片·Hediff 表·标题按钮·公式 / 行动轴 / 横幅 / 波次条 / 技能槽 / 顶栏量表 / 目标提示·完成按钮·开场标题卡·说话人正文 / 存档槽位选择遮罩·标题·提示 → `BattleStyle` token 与工厂；`tests/fixtures/battle_ui_skin_golden.json` 样式金标 + 运行时/工厂对拍）；HeroPortrait（窗口形状）、PauseMenu（遮罩/标题）、B 类棋盘高亮与 C 类单位表现等样式仍待做。
+  - 第 4 轮（HUD 固定层皮肤）：按 §5.2 抽战斗皮肤层（颜色/字号/边距/底图/九宫格）并逐组件接线。**2026-12-27 已完成 BattleHud、CharacterSkillPanel、InfoPanel、自绘型组件（TurnOrderBar、TurnBanner、WaveBar、SkillSlot、VitalsBars）与 StoryView、SaveSlotPicker 的样式提取**（toast / 技能条黑底 / 贴边开关 / ROUND 标签 / 掩体按钮 / 角色技能面板与技能行 / 信息面板卡片·芯片·Hediff 表·标题按钮·公式 / 行动轴 / 横幅 / 波次条 / 技能槽 / 顶栏量表 / 目标提示·完成按钮·开场标题卡·说话人正文 / 存档槽位选择遮罩·标题·提示 → `BattleStyle` token 与工厂；`tests/fixtures/battle_ui_skin_golden.json` 样式金标 + 运行时/工厂对拍）；**2026-12-27 第 6 步收尾**：PauseMenu（遮罩/标题/提示透明度）、BattleResultLayer（标题/成绩/评价字号）、BattleUndoButton（可用/置灰 modulate）已提取到 `BattleStyle`（`test_battle_ui_decoupling` 131 项）；皮肤层边界定稿——剩余原始 `Color(` 均为语义/战术色、HeroPortrait 几何遮罩或 C 类单位表现（不在本规范 §2 范围）。
 
 ## 3. 硬性视觉规则（风格指纹，生成每一张都必须满足）
 

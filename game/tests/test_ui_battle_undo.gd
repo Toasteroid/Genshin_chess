@@ -4,6 +4,7 @@ extends SceneTree
 ##   2) 场景判定：走完后**还有 AP** 才能悔棋；走完就结束回合则不能
 
 const SCENE_PATH: String = "res://scenes/tests/battle_3v3.tscn"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -114,6 +115,8 @@ func _run() -> void:
 	_check("走完后还有 AP -> 可以悔棋", scene.can_undo())
 	_check("悔棋按钮此时可用（%s）" % scene.undo_button.unavailable_reason(),
 		scene.undo_button.is_available())
+	_check("悔棋按钮可用态 modulate 来自 BattleStyle 皮肤入口",
+		scene.undo_button.modulate.is_equal_approx(BattleStyleClass.UNDO_AVAILABLE_MODULATE))
 
 	# 悔棋 -> 回到原格 + AP 还原
 	scene._try_undo()
@@ -147,6 +150,8 @@ func _run() -> void:
 		_check("走完就结束回合 -> 不能悔棋", not scene.can_undo())
 		_check("按钮不可用且给了原因（%s）" % scene.undo_button.unavailable_reason(),
 			not scene.undo_button.is_available() and not scene.undo_button.unavailable_reason().is_empty())
+		_check("悔棋按钮置灰态 modulate 来自 BattleStyle 皮肤入口",
+			scene.undo_button.modulate.is_equal_approx(BattleStyleClass.UNDO_UNAVAILABLE_MODULATE))
 	_finish()
 
 

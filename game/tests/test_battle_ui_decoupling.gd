@@ -59,6 +59,8 @@ func _run() -> void:
 	_test_draw_widget_skin_parity()
 	_test_story_and_picker_skin_extraction()
 	_test_story_and_picker_skin_parity()
+	_test_delayed_screen_skin_extraction()
+	_test_delayed_screen_skin_parity()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -312,6 +314,69 @@ func _test_story_and_picker_skin_parity() -> void:
 		and _color_close(picker_hint.get_theme_color("font_color"), pg.get("hint_color", [])))
 	picker_title.free()
 	picker_hint.free()
+
+
+## 延后批次画面（暂停菜单 / 结算页 / 悔棋按钮）的样式金标对拍（2026-12-27 第 6 步）。
+func _test_delayed_screen_skin_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	_check("延后批次画面皮肤金标可读", raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var g: Dictionary = raw as Dictionary
+	var pg: Dictionary = g.get("pause_menu", {}) as Dictionary
+	var pause_title: Label = Label.new()
+	BattleStyleClass.apply_pause_title(pause_title)
+	_check("皮肤金标：暂停菜单遮罩/标题字号/提示透明度",
+		_color_close(BattleStyleClass.PAUSE_DIM_COLOR, pg.get("dim", []))
+		and _color_close(BattleStyleClass.PAUSE_TOAST_MODULATE_HIDDEN, pg.get("toast_hidden", []))
+		and _color_close(BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE, pg.get("toast_visible", []))
+		and pause_title.get_theme_font_size("font_size") == int(pg.get("title_font_size", -1)))
+	pause_title.free()
+	var rg: Dictionary = g.get("battle_result", {}) as Dictionary
+	var result_title: Label = Label.new()
+	BattleStyleClass.apply_result_title(result_title)
+	var result_score: Label = Label.new()
+	BattleStyleClass.apply_result_score(result_score)
+	var result_tier: Label = Label.new()
+	BattleStyleClass.apply_result_tier(result_tier)
+	_check("皮肤金标：结算页标题/成绩/评价字号",
+		result_title.get_theme_font_size("font_size") == int(rg.get("title_font_size", -1))
+		and result_score.get_theme_font_size("font_size") == int(rg.get("score_font_size", -1))
+		and result_tier.get_theme_font_size("font_size") == int(rg.get("tier_font_size", -1)))
+	result_title.free()
+	result_score.free()
+	result_tier.free()
+	var ug: Dictionary = g.get("undo_button", {}) as Dictionary
+	_check("皮肤金标：悔棋按钮可用/置灰 modulate",
+		_color_close(BattleStyleClass.UNDO_AVAILABLE_MODULATE, ug.get("available_modulate", []))
+		and _color_close(BattleStyleClass.UNDO_UNAVAILABLE_MODULATE, ug.get("unavailable_modulate", [])))
+
+
+## 延后批次画面（暂停菜单 / 结算页 / 悔棋按钮）的皮肤层解耦守卫。
+func _test_delayed_screen_skin_extraction() -> void:
+	var pause_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/pause_menu.gd")
+	_check("BattlePauseMenu 不再直接写颜色 / 字号覆盖（皮肤层解耦）",
+		not pause_src.contains("Color(") and not pause_src.contains("add_theme_font_size_override")
+		and not pause_src.contains("add_theme_color_override"))
+	_check("BattlePauseMenu 的遮罩/标题/提示透明度经 BattleStyle token 与工厂",
+		pause_src.contains("BattleStyleClass.PAUSE_DIM_COLOR")
+		and pause_src.contains("BattleStyleClass.apply_pause_title(")
+		and pause_src.contains("BattleStyleClass.PAUSE_TOAST_MODULATE_HIDDEN")
+		and pause_src.contains("BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE"))
+	var result_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/battle_result_layer.gd")
+	_check("BattleResultLayer 不再直接写字号/字色覆盖（皮肤层解耦）",
+		not result_src.contains("Color(") and not result_src.contains("add_theme_font_size_override")
+		and not result_src.contains("add_theme_color_override"))
+	_check("BattleResultLayer 的标题/成绩/评价字号经 BattleStyle 工厂",
+		result_src.contains("BattleStyleClass.apply_result_title(")
+		and result_src.contains("BattleStyleClass.apply_result_score(")
+		and result_src.contains("BattleStyleClass.apply_result_tier("))
+	var undo_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/undo_button.gd")
+	_check("BattleUndoButton 不再直接写 modulate 颜色（皮肤层解耦）",
+		not undo_src.contains("Color(") and not undo_src.contains("add_theme_color_override"))
+	_check("BattleUndoButton 的可用/置灰 modulate 经 BattleStyle token",
+		undo_src.contains("BattleStyleClass.UNDO_AVAILABLE_MODULATE")
+		and undo_src.contains("BattleStyleClass.UNDO_UNAVAILABLE_MODULATE"))
 
 
 ## 剧本表现层（StoryView）与战斗内存档槽位选择（SaveSlotPicker）的皮肤层解耦守卫。

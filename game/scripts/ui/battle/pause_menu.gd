@@ -13,6 +13,8 @@ const MENU_BAR_SCENE: PackedScene = preload("res://scenes/ui/menu_bar.tscn")
 const HOME_CONFIG: String = "res://data/ui/home.json"
 ## 主页菜单里「继续游戏」在关卡内没有意义，换成「返回游戏」；「保存」是新加的
 const SKIP_HOME_IDS: Array[String] = ["continue"]
+## 遮罩/标题字号/提示透明度统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _column: VBoxContainer = null
 var _toast: Label = null
@@ -33,13 +35,13 @@ func _ready() -> void:
 
 func _build() -> void:
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.05, 0.82)
+	dim.color = BattleStyleClass.PAUSE_DIM_COLOR
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	var title: Label = Label.new()
 	title.text = "暂停"
-	title.add_theme_font_size_override("font_size", 34)
+	BattleStyleClass.apply_pause_title(title)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	title.position = Vector2(-80.0, 120.0)
@@ -58,7 +60,7 @@ func _build() -> void:
 	_toast.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_toast.position = Vector2(-200.0, -120.0)
 	_toast.size = Vector2(400.0, 32.0)
-	_toast.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	_toast.modulate = BattleStyleClass.PAUSE_TOAST_MODULATE_HIDDEN
 	add_child(_toast)
 	_build_items()
 
@@ -101,7 +103,7 @@ func show_toast(text: String) -> void:
 	if _toast == null:
 		return
 	_toast.text = text
-	_toast.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	_toast.modulate = BattleStyleClass.PAUSE_TOAST_MODULATE_VISIBLE
 
 
 func _on_item_pressed(action_id: String) -> void:

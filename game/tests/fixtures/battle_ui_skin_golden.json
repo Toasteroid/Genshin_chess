@@ -652,5 +652,45 @@
       0.84,
       0.9
     ]
+  },
+  "pause_menu": {
+    "dim": [
+      0.02,
+      0.03,
+      0.05,
+      0.82
+    ],
+    "title_font_size": 34,
+    "toast_hidden": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "toast_visible": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "battle_result": {
+    "title_font_size": 26,
+    "score_font_size": 20,
+    "tier_font_size": 18
+  },
+  "undo_button": {
+    "available_modulate": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "unavailable_modulate": [
+      1,
+      1,
+      1,
+      0.35
+    ]
   }
 }

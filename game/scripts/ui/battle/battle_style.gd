@@ -601,6 +601,40 @@ static func apply_save_picker_hint(label: Label) -> void:
 	label.add_theme_color_override("font_color", SAVE_PICKER_HINT_COLOR)
 
 
+## ---- 暂停菜单（BattlePauseMenu）样式（2026-12-27 第 6 步解耦：原值取自该组件）----
+const PAUSE_DIM_COLOR: Color = Color(0.02, 0.03, 0.05, 0.82)
+const PAUSE_TITLE_FONT_SIZE: int = 34
+const PAUSE_TOAST_MODULATE_HIDDEN: Color = Color(1.0, 1.0, 1.0, 0.0)
+const PAUSE_TOAST_MODULATE_VISIBLE: Color = Color(1.0, 1.0, 1.0, 1.0)
+
+
+static func apply_pause_title(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", PAUSE_TITLE_FONT_SIZE)
+
+
+## ---- 战斗结算页（BattleResultLayer）样式 ----
+const RESULT_TITLE_FONT_SIZE: int = 26
+const RESULT_SCORE_FONT_SIZE: int = 20
+const RESULT_TIER_FONT_SIZE: int = 18
+
+
+static func apply_result_title(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", RESULT_TITLE_FONT_SIZE)
+
+
+static func apply_result_score(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", RESULT_SCORE_FONT_SIZE)
+
+
+static func apply_result_tier(label: Label) -> void:
+	label.add_theme_font_size_override("font_size", RESULT_TIER_FONT_SIZE)
+
+
+## ---- 悔棋按钮（BattleUndoButton）可用/置灰 ----
+const UNDO_AVAILABLE_MODULATE: Color = Color(1, 1, 1, 1)
+const UNDO_UNAVAILABLE_MODULATE: Color = Color(1, 1, 1, 0.35)
+
+
 ## ---- 顶栏量表（VitalsBars）样式 ----
 const VITALS_HP_PAL_A: Color = Color(0.50, 0.66, 0.50)
 const VITALS_HP_PAL_B: Color = Color(0.43, 0.58, 0.44)

@@ -30,6 +30,8 @@
 
 **2026-12-27 守卫补齐（宽高比 + 架构）**：`test_ui_aspect.gd` 的 `PAGES` 追加 `party_select`/`saves`，新增 `_test_battle_hud_fit()`（1920×1080 / 4:3 / 5:4 / 超宽四档设计视口：HUD 建出、`hud.host` 可见 Button 与 8 个关键面板都在视口内），74→**104 项**；ARCH_GUARD 新增「systems 不引用 ui」「core/systems 不持有 UI 素材路径（assets/ui）」（10→**12** 项），图鉴头像存在性校验从 `systems/CodexCatalog` 迁到 `ui/CodexRoster.missing_avatar_entries` + `CodexPage` 逐条 `push_error`，`test_codex_page` 46→**48 项**；全量 **247 套件 / 9,969 断言 / 0 失败 / WALL 77.8s**，`check_volumes -Scope shared` **208s PASS**（四卷指纹不变）。
 
+**2026-12-27 皮肤层解耦第 6 步收尾**：`BattlePauseMenu`（遮罩/标题/提示透明度）、`BattleResultLayer`（标题/成绩/评价字号）、`BattleUndoButton`（可用/置灰 modulate）样式收进 `BattleStyle`；样式金标增加 `pause_menu / battle_result / undo_button`；`test_battle_ui_decoupling` 121→**131 项**、`test_pause_menu_save` 22、`test_battle_result` 29、`test_ui_battle_undo` 35；先红后绿（改前 127 项中 6 项红）。皮肤层边界定稿：剩余原始 `Color(` 均为语义/战术色、HeroPortrait 几何遮罩或 C 类单位表现（不在规范 §2 范围）。全量 **247 套件 / 9,986 断言 / 0 失败 / WALL 74.4s**；`check_volumes -Scope shared` **212s PASS**。
+
 **2026-12-27 首批 11 个通用技能图标已入库**：move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn 走 `game_material` image 管线（每项 2 候选、自动审核 + 用户最终验收推荐候选；1024→36 预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 11 key provenance）；`test_ui_asset_catalog` **31 项**；四卷指纹重签；实拍 `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`（新增 `game/tools/showcase/battle_ui_shot.gd`）；全量 **247 套件 / 9,970 断言 / 0 失败 / WALL 78.5s**；`check_volumes -Scope shared` **221s PASS**。下一步等用户看效果后继续其余直接素材批次。
 
 **2026-12-27 规范冻结 v1.0**：用户答复 §4 建议 Token 数值「可以」；§9 七点经提问工具确认（字体沿用思源宋体 SemiBold/思源黑体；技能图标深蓝墨线稿+极淡冰蓝填色；血条细框+两端极小霜花；聊天框/头像框四角细霜花+四边双层线；意图图标统一 128×128 透明方图；首批先 11 个技能图标；立即开始生成）。规范升为 v1.0，首批 11 个通用技能图标开始走 `game_material` 生成。

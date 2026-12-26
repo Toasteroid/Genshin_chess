@@ -7,6 +7,9 @@ extends RefCounted
 ##   · 本模块 = 成绩与去留（救出多少 / 达到哪一档 / 重玩还是继续）。
 ## 数值与档位全部来自 MissionObjectives（关卡 JSON 的 objectives），这里只渲染。
 
+## 标题/成绩/评价字号统一在 BattleStyle（2026-12-27 皮肤层解耦）。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+
 signal retry_pressed
 signal continue_pressed
 
@@ -47,17 +50,17 @@ func build_ui() -> void:
 	title_label = Label.new()
 	title_label.name = "Title"
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 26)
+	BattleStyleClass.apply_result_title(title_label)
 	column.add_child(title_label)
 	score_label = Label.new()
 	score_label.name = "Score"
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	score_label.add_theme_font_size_override("font_size", 20)
+	BattleStyleClass.apply_result_score(score_label)
 	column.add_child(score_label)
 	tier_label = Label.new()
 	tier_label.name = "Tier"
 	tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tier_label.add_theme_font_size_override("font_size", 18)
+	BattleStyleClass.apply_result_tier(tier_label)
 	column.add_child(tier_label)
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.name = "Buttons"
