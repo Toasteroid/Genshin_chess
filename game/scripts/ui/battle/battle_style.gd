@@ -273,6 +273,16 @@ const HUD_SKILL_STRIP_MARGIN_X: int = 72
 const HUD_SKILL_STRIP_MARGIN_Y: int = 38
 
 
+## 2026-12-27：技能条/任务面板新花边包线整图 + 玻璃遮罩（BattleGlass 模块用；旧白底素材备份 _rollback/）。
+const HUD_SKILL_STRIP_GLASSMASK_PATH: String = "res://data/ui/glass_masks/hud_skill_strip_glassmask.png"
+const STORY_OBJECTIVE_PANEL_GLASSMASK_PATH: String = "res://data/ui/glass_masks/story_objective_panel_glassmask.png"
+
+static func hud_skill_strip_glass_textures() -> Array:
+	return [UiStyleClass.ui_texture(HUD_SKILL_STRIP_KEY), load(HUD_SKILL_STRIP_GLASSMASK_PATH) as Texture2D]
+
+static func story_objective_panel_glass_textures() -> Array:
+	return [UiStyleClass.ui_texture(STORY_OBJECTIVE_PANEL_KEY), load(STORY_OBJECTIVE_PANEL_GLASSMASK_PATH) as Texture2D]
+
 static func hud_skill_strip_style() -> StyleBoxTexture:
 	var style: StyleBoxTexture = StyleBoxTexture.new()
 	style.texture = UiStyleClass.ui_texture(HUD_SKILL_STRIP_KEY)

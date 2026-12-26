@@ -507,21 +507,42 @@ func _run() -> void:
 	_check("HUD 三个装饰按钮：尺寸/整图拉伸 + 用户亲自验收 provenance（skill/info/cover；job/候选/sha256/refs）", hud_btn_ok)
 
 	# 2026-12-27 第 9 批（大件·装饰条，用户亲自把关）：底部技能横条底
+	# 2026-12-27 新方案：技能条底板改为 1904×92 固定整图（花边包线整图 + 透明内部 + BattleGlass 玻璃层）
 	var strip_entry: Dictionary = CatalogClass.describe("button.hud_skill_strip")
 	var strip_prov: Dictionary = strip_entry.get("provenance", {}) as Dictionary
 	var strip_srcs: Array = strip_prov.get("sources", []) as Array
 	var strip_src: Dictionary = strip_srcs[0] if strip_srcs.size() > 0 else {}
-	var strip_sl: Dictionary = strip_entry.get("nine_slice", {}) as Dictionary
 	var strip_path: String = str(strip_entry.get("path", ""))
 	var strip_tex: Texture2D = UiStyleClass.ui_texture("button.hud_skill_strip")
-	_check("技能横条底装饰条：416×104 三段拉伸（左右 72/上下 38）+ 用户验收 provenance（job/候选/sha256/refs）",
-		FileAccess.file_exists(strip_path) and strip_tex != null and strip_tex.get_size() == Vector2(416, 104)
-		and int(strip_sl.get("left", 0)) == 72 and int(strip_sl.get("right", 0)) == 72
-		and int(strip_sl.get("top", 0)) == 38 and int(strip_sl.get("bottom", 0)) == 38
+	var strip_mask_path: String = "res://data/ui/glass_masks/hud_skill_strip_glassmask.png"
+	var strip_mask_tex: Texture2D = load(strip_mask_path) as Texture2D
+	_check("技能横条底板（新方案）：1904×92 固定整图不九宫格 + 花边透明内部 + 遮罩 + 用户验收 provenance（job/候选/sha256/refs=0）",
+		FileAccess.file_exists(strip_path) and strip_tex != null and strip_tex.get_size() == Vector2(1904, 92)
+		and strip_entry.get("nine_slice", null) == null
+		and strip_mask_tex != null and strip_mask_tex.get_size() == Vector2(1904, 92)
 		and str(strip_prov.get("selection", "")) == "user_final_acceptance"
-		and str(strip_src.get("job_id", "")) == "imy41rhf0f385e4" and int(strip_src.get("index", -1)) == 1
+		and str(strip_src.get("job_id", "")) == "imy4ic5xw458d50" and int(strip_src.get("index", -1)) == 0
 		and str(strip_src.get("sha256", "")) == FileAccess.get_sha256(strip_path)
-		and (strip_src.get("refs", []) as Array).size() == 4)
+		and str(strip_src.get("mask_sha256", "")) == FileAccess.get_sha256(strip_mask_path)
+		and (strip_src.get("refs", []) as Array).size() == 0)
+	# 任务面板：252×140 固定整图 + 遮罩 + 用户验收 provenance
+	var obj_entry: Dictionary = CatalogClass.describe("panel.story_objective")
+	var obj_prov: Dictionary = obj_entry.get("provenance", {}) as Dictionary
+	var obj_srcs: Array = obj_prov.get("sources", []) as Array
+	var obj_src: Dictionary = obj_srcs[0] if obj_srcs.size() > 0 else {}
+	var obj_path: String = str(obj_entry.get("path", ""))
+	var obj_tex: Texture2D = UiStyleClass.ui_texture("panel.story_objective")
+	var obj_mask_path: String = "res://data/ui/glass_masks/story_objective_panel_glassmask.png"
+	var obj_mask_tex: Texture2D = load(obj_mask_path) as Texture2D
+	_check("任务面板底板（新方案）：252×140 固定整图 + 花边透明内部 + 遮罩 + 用户验收 provenance（job/候选/sha256/refs=0）",
+		FileAccess.file_exists(obj_path) and obj_tex != null and obj_tex.get_size() == Vector2(252, 140)
+		and obj_entry.get("nine_slice", null) == null
+		and obj_mask_tex != null and obj_mask_tex.get_size() == Vector2(252, 140)
+		and str(obj_prov.get("selection", "")) == "user_final_acceptance"
+		and str(obj_src.get("job_id", "")) == "imy4icbl5197786" and int(obj_src.get("index", -1)) == 1
+		and str(obj_src.get("sha256", "")) == FileAccess.get_sha256(obj_path)
+		and str(obj_src.get("mask_sha256", "")) == FileAccess.get_sha256(obj_mask_path)
+		and (obj_src.get("refs", []) as Array).size() == 0)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

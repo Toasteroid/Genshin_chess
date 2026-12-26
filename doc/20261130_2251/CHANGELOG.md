@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（局内玻璃试点落地：技能条 + 任务面板，候选 A+A + BattleGlass 模块）
+
+- 用户提问选定技能条 A（`imy4ic5xw458d50` #0）与任务面板 A（`imy4icbl5197786` #1）；`ui_glass_export.py` 裁 bbox+预乘缩放导出 1904×92 / 252×140 覆盖旧素材（旧件已备份 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`），遮罩/meta 入 `data/ui/glass_masks/`；catalog 更新 user_final_acceptance provenance（清单仍 134 key/164 文件）。
+- 新增 `battle_glass.gdshader` + `battle_glass.gd`（BackBufferCopy + 真背景模糊 + SDF 折射/高光 + 花边 StyleBox 叠层）；`battle_hud.gd`/`story_view.gd` 接入；任务面板高度固定 140（`test_objective_prompt` 同步）；`ui_glass_mask.py` 支持贴边（1px 虚拟外圈）。
+- 新增 `test_battle_glass` 12 项；`test_ui_asset_catalog` 38 项；实拍 3 张（特训 1920×1080、3v3、超宽 2560×1080）；全量 251 套件 / 10,054 断言 / 0 失败 / WALL 51.8s。其余局内部件待逐批迁移，性能/超宽专用整图待后续。详见 DECISIONS 一八四。
+
 ## 2026-12-27（局内玻璃方向修正：长方形花边包线 + Apple 式凸起模糊；调研/原型/首批候选）
 
 - 用户澄清“不规则”= 长方形框架外沿缠绕花边 + 少量冰晶、内部全透明；经两轮提问确认素材形态（按组件固定尺寸整图；技能条 4:1 画布裁透明边缩 1904×92）、玻璃区域（矩形内扣花边像素）、试点（技能条+任务面板）、任务面板固定高度 140。

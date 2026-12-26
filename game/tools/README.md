@@ -40,9 +40,10 @@ godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- comp
 
 ## ui_glass_mask.py / ui_glass_mask_selftest.py（2026-12-27）
 
-局内「长方形花边包线」玻璃素材的离线处理：反向泛洪判定包线内区（含 1–2px 断点自动补全与失败显式报错）+ 欧氏距离变换 SDF，输出 `*_glassmask.png`（R=轮廓覆盖率、G=SDF 编码、B=补全带）与 meta JSON。配合 `doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md` 的 `BattleGlass` 模块使用。
+局内「长方形花边包线」玻璃素材的离线处理：反向泛洪判定包线内区（含 1–2px 断点自动补全；四周虚拟 1px 透明外圈，包线可贴画布边缘；闭合失败/旧不透明底板显式报错）+ 欧氏距离变换 SDF，输出 `*_glassmask.png`（R=轮廓覆盖率、G=SDF 编码、B=补全带）与 meta JSON。配合 `doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md` 的 `BattleGlass` 模块使用。
 
 - 生成遮罩：`D:\Python\python.exe game/tools/ui_glass_mask.py <border.png> --out <mask.png> --meta <meta.json> [--preview preview.png] [--threshold 16] [--close-max 3] [--sdf-range 32]`
 - 自测：`D:\Python\python.exe game/tools/ui_glass_mask_selftest.py`（8 项：闭合框 / 微缝环 / 1.6px 断口补全 / 宽断口显式失败 / 旧实心底板 / 贴边失败 / SDF 符号等）
 - 依赖系统 Python 的 `Pillow`、`numpy`、`scipy`；不触碰运行时，不改素材像素本身（只读素材、写遮罩与元数据）。
-- 规则：包线不能贴画布边缘；中心必须被围住；内部全透明（旧不透明素材会被识别为“无内部”而拒绝）；导出到最终显示尺寸后重新跑一次遮罩（不要缩放遮罩）。
+- 规则：中心必须被围住；内部全透明（旧不透明素材会被识别为“无内部”而拒绝）；导出到最终显示尺寸后重新跑一次遮罩（不要缩放遮罩）；遮罩/meta 放在 `game/data/ui/glass_masks/`（不放进 `assets/ui` 美术目录，避免“所有 PNG 必须登记目录”守卫冲突）。
+- 导出（候选 → 裁透明边 + 预乘 Alpha Lanczos 缩放 + 遮罩/meta 一条命令）：`D:\Python\python.exe game/tools/ui_glass_export.py <candidate.png> --size 1904x92 --out-border <final.png> --out-mask game/data/ui/glass_masks/<name>_glassmask.png --out-meta game/data/ui/glass_masks/<key>.json`

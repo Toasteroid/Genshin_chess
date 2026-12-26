@@ -1,5 +1,5 @@
 extends SceneTree
-## 目标提示：与波次条同宽、晨雪玻璃装饰底板随内容增高、深蓝墨字、完成按钮可点击。
+## 目标提示：与波次条同宽、2026-12-27 花边包线整图固定高度 140（不再随内容增高）、深蓝墨字、完成按钮可点击。
 
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
@@ -32,8 +32,8 @@ func _run() -> void:
 	view.show_objective("点按阿廖莎，随后点按主武器开火按钮", true)
 	await _frames(2)
 	var long_rect: Rect2 = view.get_node("ObjectivePanel").get_global_rect()
-	_check("长文本使蓝框向下增高（%.0f -> %.0f）" % [short_h, long_rect.size.y],
-		long_rect.size.y > short_h)
+	_check("短/长文本面板高度均固定 140（花边整图最大高度，%.0f -> %.0f）" % [short_h, long_rect.size.y],
+		is_equal_approx(short_h, 140.0) and is_equal_approx(long_rect.size.y, 140.0))
 	var label: Label = view.get_node("ObjectivePanel/Objective") as Label
 	_check("目标文字为晨雪深蓝墨色（浅玻璃底可读）",
 		label.get_theme_color("font_color").is_equal_approx(BattleStyleClass.STORY_OBJECTIVE_TEXT_COLOR))

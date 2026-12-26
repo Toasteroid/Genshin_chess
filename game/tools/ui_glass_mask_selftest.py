@@ -96,15 +96,13 @@ def main() -> int:
     data_filled = G.analyze_alpha(filled, threshold=16, close_max=0)
     _check("旧不透明底板：内部透明面积=0（不会假装是花边素材）", int(data_filled["interior"].sum()) == 0, fails)
 
-    # 5) 包线贴画布边缘：显式失败
-    edge = _draw_scalloped_ring()
-    edge[0, :] = 1.0
-    failed_edge = False
-    try:
-        G.analyze_alpha(edge, threshold=16, close_max=0)
-    except SystemExit:
-        failed_edge = True
-    _check("包线贴画布边缘：显式失败", failed_edge, fails)
+    # 5) 包线贴画布边缘：靠虚拟 1px 外圈透明边仍可正确判定（导出裁到 bbox 后包线会贴边）
+    edge = _draw_rect_frame()
+    edge[0, :] = 0.0
+    edge[20, :] = 255.0 / 255.0   # 矩形框上边延伸贴到画布顶部
+    data_edge = G.analyze_alpha(edge, threshold=16, close_max=0)
+    cy, cx = edge.shape[0] // 2, edge.shape[1] // 2
+    _check("包线贴画布边缘：虚拟外圈下仍能围住中心", bool(data_edge["silhouette"][cy, cx]) and bool(data_edge["interior"][cy, cx]), fails)
 
     print("SELFTEST %d checks, %d failed" % (8, len(fails)))
     return 1 if fails else 0

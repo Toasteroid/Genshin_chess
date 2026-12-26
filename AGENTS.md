@@ -9,7 +9,7 @@
 
 ### 0.1 并行跑测试：全量回归 ≈ 8 秒，禁止串行干等
 
-- **唯一入口**：`game/tools/run_all_tests.ps1`（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先；当前 **250 套件 / 10,041 断言 ≈ 55s（WALL 54.5s；含章节隔离门禁总 60s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半；Splash/诗篇轮新增 2 套件与真实输入/时间线守卫；战斗 UI 解耦轮新增 `test_battle_ui_decoupling` 135 项与资产解析/样式金标；`test_ui_aspect` 104 项（含选人/存档页与战斗内 HUD 4 档宽高比）；头像头部自动裁切轮新增 `test_avatar_head_crop` 13 项与 `test_enemy_default_skill_icon` 6 项（敌人默认图标，清单 134 key/164 文件）；苍星霜轨轮新增 `test_tactical_overlay_style` 16 项（色板/几何金标、5 素材 provenance、缺图回退真实战斗不崩、源码边界）与战术高亮皮肤金标）。
+- **唯一入口**：`game/tools/run_all_tests.ps1`（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先；当前 **251 套件 / 10,054 断言 ≈ 52s（WALL 51.8s；含章节隔离门禁总 60s；含 ARCH_GUARD / COMMIT_GUARD；`test_betegale_click` 是真实点击验收，已进 heavy budget = 150）**，其中 20 局存档对拍约占一半；Splash/诗篇轮新增 2 套件与真实输入/时间线守卫；战斗 UI 解耦轮新增 `test_battle_ui_decoupling` 135 项与资产解析/样式金标；`test_ui_aspect` 104 项（含选人/存档页与战斗内 HUD 4 档宽高比）；头像头部自动裁切轮新增 `test_avatar_head_crop` 13 项与 `test_enemy_default_skill_icon` 6 项（敌人默认图标，清单 134 key/164 文件）；局内玻璃试点新增 `test_battle_glass` 12 项（花边包线整图/遮罩 SDF、真实场景 BackBufferCopy+玻璃材质、任务面板固定 140；`test_ui_asset_catalog` 38 项）苍星霜轨轮新增 `test_tactical_overlay_style` 16 项（色板/几何金标、5 素材 provenance、缺图回退真实战斗不崩、源码边界）与战术高亮皮肤金标）。
 - **禁止**再写 `foreach ($f in $tests) { & $godot ... }` 这类串行循环跑全量（那是 ~95s 的纯干等）。
 - 前台 timeout **≤ 实测 × 2 且 ≤ 90s**；超过 90s 的任务必须后台跑 + 轮询（≤ 实测 × 2）。
 - 排查顺序固定：**单套件复现（1–8s）→ 相关套件（≤30s）→ 全量并行（≈90s）**，不要一上来跑全量。

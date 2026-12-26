@@ -14,6 +14,7 @@ signal cover_toggle_pressed
 
 const BossHealthBarsClass = preload("res://scripts/ui/battle/boss_health_bars.gd")
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 const AVATAR_SIDE: float = 172.0
 const VITALS_WIDTH: float = 360.0
 
@@ -397,6 +398,11 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	strip.offset_bottom = -4.0
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	skill_panel.add_child(strip)
+	# 2026-12-27：长方形花边包线整图（内部透明）+ BattleGlass 真背景模糊/凸起层（旧白底已备份）
+	var strip_glass_tex: Array = BattleStyleClass.hud_skill_strip_glass_textures()
+	var strip_glass = BattleGlassClass.attach(strip, strip_glass_tex[0] as Texture2D, strip_glass_tex[1] as Texture2D, "hud")
+	if strip_glass == null:
+		push_warning("BattleHud: 技能条玻璃层创建失败（保留花边底板，无背景模糊）")
 	skill_bar = SkillBar.new()
 	skill_bar.name = "SkillButtons"
 	skill_panel.add_child(skill_bar)

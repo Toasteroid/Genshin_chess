@@ -60,16 +60,17 @@ def fail(msg: str, code: int = 2) -> "NoReturn":
 
 def analyze_alpha(alpha: np.ndarray, threshold: int, close_max: int):
     """反向泛洪 + 断点补全。返回 dict（silhouette/interior/outside/repaired/rounds）。"""
+    h0, w0 = alpha.shape
+    # 虚拟外圈 1px 透明边：即使包线贴到素材画布边缘，外部泛洪也能从虚拟外侧绕行；
+    # 分析完成后裁回原尺寸（输出几何与素材一一对应）。
+    alpha = np.pad(alpha, 1, mode="constant", constant_values=0.0)
     h, w = alpha.shape
     barrier = alpha > (threshold / 255.0)
     if not barrier.any():
         fail("alpha 阈值 %d 下没有包线像素（全透明？）" % threshold)
-    # 包线不能碰到画布边缘，否则外部泛洪无法绕到另一侧；要求素材留透明边。
-    if barrier[0, :].any() or barrier[-1, :].any() or barrier[:, 0].any() or barrier[:, -1].any():
-        fail("包线贴到了画布边缘，缺少透明留白；请让素材四周至少留 1px 透明边")
 
     chosen = None
-    center = (h // 2, w // 2)
+    center = (1 + h0 // 2, 1 + w0 // 2)
     for rounds in range(0, close_max + 1):
         barrier_d = ndimage.binary_dilation(barrier, structure=np.ones((3, 3), dtype=bool), iterations=rounds) if rounds > 0 else barrier.copy()
         # 4 邻域连通域；只从画面边缘的非包线像素启动（反向泛洪的向量化等价形式）
@@ -101,14 +102,15 @@ def analyze_alpha(alpha: np.ndarray, threshold: int, close_max: int):
             main_interior = (labels == main_id) if main_id > 0 else interior
         silhouette = barrier_d | main_interior
         repaired = barrier_d & ~barrier
+        inner = (slice(1, 1 + h0), slice(1, 1 + w0))
         chosen = {
             "rounds": rounds,
-            "barrier": barrier,
-            "barrier_closed": barrier_d,
-            "interior": main_interior,
-            "outside": ~silhouette,
-            "silhouette": silhouette,
-            "repaired": repaired,
+            "barrier": barrier[inner],
+            "barrier_closed": barrier_d[inner],
+            "interior": main_interior[inner],
+            "outside": (~silhouette)[inner],
+            "silhouette": silhouette[inner],
+            "repaired": repaired[inner],
             "all_enclosed_px": int(interior.sum()),
         }
         break

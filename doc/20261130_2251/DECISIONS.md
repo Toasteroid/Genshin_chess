@@ -4768,3 +4768,18 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **首批候选**（待用户选定，未接入页面）：job `imy4ic5xw458d50`（技能条 2048×512，A 13.96:1 / B 5.99:1）与 `imy4icbl5197786`（任务面板 1024×1024，A 2.06:1 / B 2.23:1）；4 张均内部全透明、中心 alpha=0、`ui_glass_mask.py` 一次通过（rounds=0）。候选图与审阅图存 `doc/玻璃候选_*.png`，SHA256 记入方案文档 §4.1。旧素材仅复制备份到 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`（未删除/未替换）。
 - **未做/未验证**：候选选定、导出、模块 `BattleGlass` 实现与接入、任务面板固定高度改造、四档宽高比实拍、性能/帧率实测、旧素材退役与 catalog/指纹更新；这些等用户选定候选后再做。
 - 影响面：新增 `game/tools/ui_glass_mask.py`、`game/tools/ui_glass_mask_selftest.py`、`doc/局内玻璃材质_...md`、`doc/玻璃候选_*.png`、`doc/局内玻璃方案原型_*.png`；`game/tools/README.md` 追加说明。运行时/资源/测试计数/指纹均未变。
+
+---
+
+## 一八四、2026-12-27 局内玻璃试点落地：技能条 + 任务面板（候选 A+A）+ BattleGlass 模块
+
+用户经两轮 `ask_user_question` 选定：技能条底板 **A**（job `imy4ic5xw458d50` #0，crop `[159,193,1890,317]` → 1904×92）、任务面板 **A**（job `imy4icbl5197786` #1，crop `[89,310,932,719]` → 252×140）。
+
+- **素材导出/入库**：新增 `game/tools/ui_glass_export.py`（裁 alpha bbox → 预乘 Alpha Lanczos 缩放 → 调 `ui_glass_mask.py` 生成遮罩/meta）；`ui_glass_mask.py` 增加 1px 虚拟透明外圈（导出裁到 bbox 后包线贴边仍可反向泛洪；selftest 同步更新仍 8 项全过）。旧 `hud_skill_strip.png` / `story_objective_panel.png` 已备份 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`（不删）；新整图覆盖原路径；遮罩/meta 放 `game/data/ui/glass_masks/`（不放 assets/ui，避免美术目录 PNG 必须登记守卫）。两条目 catalog provenance 更新为 `user_final_acceptance`（job/候选 index/crop/final_size/source+final+mask sha256/previous_sha256/refs=[]），清单仍 134 key/164 文件。
+- **模块**：新增 `game/shaders/battle_glass.gdshader` + `game/scripts/ui/battle/battle_glass.gd`（`BattleGlass.attach(owner, border_tex, mask_tex, kind, overrides)`）：在 owner 内自动插入 `BackBufferCopy(VIEWPORT)` + 玻璃背景 `ColorRect`（`show_behind_parent`、鼠标穿透），真实 13-tap 屏幕模糊 + SDF 梯度折射/色散 + 内沿高光；`border_overlay=0` 时花边由原 StyleBoxTexture 画在最上层，自绘组件可用 `border_overlay=1`；缺 shader/mask 时 push_error 返回 null（不静默）。`battle_style.gd` 增 `hud_skill_strip_glass_textures()` / `story_objective_panel_glass_textures()`（原样式函数/金标不变，作兜底）。
+- **接入**：`battle_hud.gd` 技能条 `SkillStripBackground` 保留原花边 StyleBox + attach 玻璃层；`story_view.gd` 任务面板保留原花边 StyleBox + attach 玻璃层，新增 `OBJECTIVE_HEIGHT=140`、`_layout_objective` 固定高度（不再随文字行数增长；短文本与长文本+完成按钮均 140）。逻辑层零引用、无状态/信号/输入改动；仅有表现层新依赖边（battle_hud/story_view → battle_glass → shader/贴图）。
+- **测试**：新增 `test_battle_glass.gd` 12 项（整图/遮罩尺寸与内部透明、meta 契约、SDF/R 符号、模块参数覆盖、真实 3v3 场景技能条/任务面板的 BackBufferCopy 顺序+ShaderMaterial+不挡鼠标、任务面板短/长文本固定 140、文字/按钮子控件无材质）；`test_ui_asset_catalog` 37→38 项（新方案 strip/objective provenance+遮罩）；`test_objective_prompt` 改验证固定 140（旧断言“长文本增高”按用户新决定作废）。相关套件 story_view 23、ui_hud_layout 26、ui_aspect 104、battle_ui_decoupling 135、ui_battle_scene_flow 117 全绿。
+- **实拍**：`doc/局内玻璃材质_调研/实装_特训_技能条与任务面板_1920x1080.png`、`实装_3v3_技能条_1920x1080.png`、`实装_特训_超宽2560x1080.png`；展示脚本 `tools/showcase/battle_glass_shot.gd`。
+- **门禁**：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS；全量 **251 套件 / 10,054 断言 / 0 失败 / WALL 51.8s**。
+- **未验证/后续**：GL 帧率/GPU 未实测（每个玻璃面板各一个全屏 BackBufferCopy + 13-tap）；超宽 2560 技能条暂用 9-slice 中段拉伸（1.34×），如需“每档宽高比单独整图”再生成一张 2560 宽专用；其余局内白底件（生命/意志底板、波次条、回合横幅、角色技能面板、INFO 卡片、各类按钮等）尚未迁移，按同一管线逐批做；固定 140 下极长任务文本换行/溢出未专项测；4 档宽高比只跑了自动化与超宽实拍，未逐档截全图。
+- 影响面：写 `game/assets/ui/button/{hud_skill_strip,story_objective_panel}.png`、`game/data/ui/glass_masks/*`、`game/data/ui/ui_asset_catalog.json`、`game/scripts/ui/battle/{battle_glass.gd,battle_hud.gd,battle_style.gd,story_view.gd}`、`game/shaders/battle_glass.gdshader`、`game/tools/{ui_glass_export.py,ui_glass_mask.py,ui_glass_mask_selftest.py,README.md}`、`game/tools/showcase/battle_glass_shot.gd`、`game/tests/{test_battle_glass.gd,test_ui_asset_catalog.gd,test_objective_prompt.gd}`、`game/tests/fixtures/volume_fingerprints.json`、文档与实拍；读：BattleHud/StoryView/既有样式测试；用户路径：战斗底部技能条、剧情/战斗右上任务面板。

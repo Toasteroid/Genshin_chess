@@ -3116,13 +3116,8 @@
         "hud_strip",
         "ai_generated"
       ],
-      "nine_slice": {
-        "left": 72,
-        "top": 38,
-        "right": 72,
-        "bottom": 38
-      },
-      "usage": "战斗 HUD 底部技能横条底装饰条（三段拉伸：左右端边 72 / 上下 38 @416×104；装饰集中在两端与四角，中段上下边平直细线；2026-12-27 第 9 批·用户亲自验收候选 1）",
+      "nine_slice": null,
+      "usage": "战斗 HUD 底部技能横条底板（2026-12-27 新方案：1904×92 固定整图，长方形细框 + 缠绕冰藤花边/少量冰晶、内部全透明；运行时由 BattleGlass 模块套真背景模糊/凸起折射，花边由 StyleBoxTexture 整图铺在最上层；1920 设计宽度，供 16:9/4:3/5:4；超宽 2560 按 9-slice 中段拉伸暂用）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3131,27 +3126,32 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/hud_skill_strip.png",
-            "job_id": "imy41rhf0f385e4",
-            "index": 1,
+            "job_id": "imy4ic5xw458d50",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               2048,
               512
             ],
-            "final_size": [
-              416,
-              104
+            "crop_bbox_xyxy": [
+              159,
+              193,
+              1890,
+              317
             ],
-            "source_sha256": "9e8bf5b8de8bbdc16c883b03170b13484cda1d91a14a7684d63c664195790064",
-            "sha256": "6310e9e6631570f5e32ba0d93c864883600b52ec9e13dc0dae8b0bd4fc85b053",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/ui_skill_icon_frame-5d21.png",
-              "refs/ui_header_plate-1578.png",
-              "refs/panel_character_skill-0271.png",
-              "refs/hud_cover_toggle-f111.png"
-            ]
+            "final_size": [
+              1904,
+              92
+            ],
+            "source_sha256": "5b7cd9fac5b3c2192240f173d502b4be3831507fa380d7e4cbdeb935b1a3eec8",
+            "sha256": "38d19b33271f03b741ac27b6ebe29ab42fed4f4ecf535b485c2de0630b3dff13",
+            "previous_sha256": "6310e9e6631570f5e32ba0d93c864883600b52ec9e13dc0dae8b0bd4fc85b053",
+            "processing": "crop_alpha_bbox+alpha_premultiplied_lanczos_resize",
+            "mask_path": "res://data/ui/glass_masks/hud_skill_strip_glassmask.png",
+            "mask_sha256": "3fd3f10bdc6ec497968e95c587554f8825371418808614ef8bc52b0066521436",
+            "mask_meta": "res://data/ui/glass_masks/button.hud_skill_strip.json",
+            "refs": []
           }
         ]
       }
@@ -3411,34 +3411,41 @@
         "ai_generated"
       ],
       "nine_slice": null,
-      "usage": "剧本任务提示面板底板（宽幅晨雪玻璃 + 右上切角 + 四角霜花星饰；512×192 整图拉伸到 252×96 面板；2026-12-27 第 13 批·自主验收待用户确认）",
+      "usage": "剧本任务提示面板底板（2026-12-27 新方案：252×140 固定整图，长方形细框 + 缠绕冰藤花边/四角冰晶、内部全透明；运行时由 BattleGlass 模块套真背景模糊/凸起折射；面板高度固定 140，不再随文字行数增长）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
-        "selection": "auto_under_user_free_hand",
+        "selection": "user_final_acceptance",
         "sources": [
           {
             "state": "default",
             "path": "res://assets/ui/button/story_objective_panel.png",
-            "job_id": "imy43jr00f76079",
+            "job_id": "imy4icbl5197786",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
             "source_size": [
-              2048,
-              768
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              89,
+              310,
+              932,
+              719
             ],
             "final_size": [
-              512,
-              192
+              252,
+              140
             ],
-            "source_sha256": "da3b2be3b618385bf870ca91c131fa05d2e098a167692110be6577c05ff4a2b5",
-            "sha256": "6e1b7578a453ed261a5bcd317ec67d78cf1db9789450b469bf23ce0b58656a69",
-            "processing": "alpha_premultiplied_lanczos_resize",
-            "refs": [
-              "refs/panel_character_skill-0271.png",
-              "refs/ui_skill_icon_frame-5d21.png"
-            ]
+            "source_sha256": "1fd4870340ccf56bc17a9932f6d7dfcba52527e63a64084ae4c9921355afef4f",
+            "sha256": "b4722a38b708d2924c5c48e5ae0384c9d69dcaf7396502568825caaf594a8d0b",
+            "previous_sha256": "6e1b7578a453ed261a5bcd317ec67d78cf1db9789450b469bf23ce0b58656a69",
+            "processing": "crop_alpha_bbox+alpha_premultiplied_lanczos_resize",
+            "mask_path": "res://data/ui/glass_masks/story_objective_panel_glassmask.png",
+            "mask_sha256": "0050542d0ba191e6513dd15c9034c79b1a8ec9a57fc64f11fa070a90e12e0fbb",
+            "mask_meta": "res://data/ui/glass_masks/panel.story_objective.json",
+            "refs": []
           }
         ]
       }

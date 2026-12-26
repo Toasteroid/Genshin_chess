@@ -15,9 +15,11 @@ signal camera_input(event: InputEvent)
 
 ## 对话底板/剧情头像框/圆形头像经 BattleStyle 统一取图（素材登记在集中清单里）。
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 const CHAT_HEIGHT_RATIO: float = 0.2
-## 目标提示：宽度与波次条对齐；高度按文字行数动态增长，不写死。
+## 目标提示：宽度与波次条对齐；2026-12-27 新花边整图定为最大高度 140（不再按文字行数动态增长）。
 const OBJECTIVE_WIDTH: float = 252.0
+const OBJECTIVE_HEIGHT: float = 140.0
 const OBJECTIVE_TOP: float = 196.0
 const OBJECTIVE_PAD_X: float = 14.0
 const OBJECTIVE_PAD_TOP: float = 14.0
@@ -181,9 +183,14 @@ func _build_objective() -> void:
 	_objective_panel.offset_left = -276.0
 	_objective_panel.offset_right = -24.0
 	_objective_panel.offset_top = OBJECTIVE_TOP
-	_objective_panel.offset_bottom = OBJECTIVE_TOP + 96.0
+	_objective_panel.offset_bottom = OBJECTIVE_TOP + OBJECTIVE_HEIGHT
 	_objective_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_objective_panel)
+	# 2026-12-27：长方形花边包线整图（内部透明）+ BattleGlass 真背景模糊/凸起层
+	var glass_tex: Array = BattleStyleClass.story_objective_panel_glass_textures()
+	var glass_bd = BattleGlassClass.attach(_objective_panel, glass_tex[0] as Texture2D, glass_tex[1] as Texture2D, "card")
+	if glass_bd == null:
+		push_warning("StoryView: 任务面板玻璃层创建失败（保留花边底板，无背景模糊）")
 
 	_objective = Label.new()
 	_objective.name = "Objective"
@@ -401,26 +408,16 @@ func _apply_objective_text() -> void:
 
 
 ## 按文字实际行数算高度：蓝框随内容向下延伸，文字顶部留出 PAD_TOP。
-func _layout_objective(text: String, manual_done: bool = false) -> void:
-	var font: Font = _objective.get_theme_font("font")
-	if font == null:
-		font = ThemeDB.fallback_font
-	var inner_width: float = OBJECTIVE_WIDTH - 2.0 * OBJECTIVE_PAD_X
-	var text_h: float = 22.0
-	if font != null and not text.is_empty():
-		text_h = font.get_multiline_string_size(
-			text, HORIZONTAL_ALIGNMENT_CENTER, inner_width, BattleStyleClass.STORY_OBJECTIVE_FONT_SIZE).y
-	var panel_h: float = 0.0
+func _layout_objective(_text: String, manual_done: bool = false) -> void:
+	# 2026-12-27：任务面板使用固定 252×140 花边整图与玻璃层；高度不再按文字行数增长。
+	# 文本仍自动换行；有「完成」按钮时文字底部让出按钮区，否则用满内高。
+	_objective_panel.offset_top = OBJECTIVE_TOP
+	_objective_panel.offset_bottom = OBJECTIVE_TOP + OBJECTIVE_HEIGHT
+	_objective.offset_top = OBJECTIVE_PAD_TOP
 	if manual_done:
-		panel_h = OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_GAP + OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM
 		_objective.offset_bottom = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP)
 	else:
-		panel_h = OBJECTIVE_PAD_TOP + text_h + OBJECTIVE_PAD_TOP
 		_objective.offset_bottom = -OBJECTIVE_PAD_TOP
-	panel_h = maxf(panel_h, 72.0)
-	_objective_panel.offset_top = OBJECTIVE_TOP
-	_objective_panel.offset_bottom = OBJECTIVE_TOP + panel_h
-	_objective.offset_top = OBJECTIVE_PAD_TOP
 
 
 ## 救援关的任务栏实时计数：已救 X + 三档阈值（达成打勾）。

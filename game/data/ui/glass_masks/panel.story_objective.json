@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source": "story_objective_panel.png",
+  "source_sha256": "b4722a38b708d2924c5c48e5ae0384c9d69dcaf7396502568825caaf594a8d0b",
+  "source_size": [
+    252,
+    140
+  ],
+  "mask": "story_objective_panel_glassmask.png",
+  "mask_sha256": "0050542d0ba191e6513dd15c9034c79b1a8ec9a57fc64f11fa070a90e12e0fbb",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "interior_px": 27410,
+  "silhouette_px": 32529,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "warnings": [],
+  "elapsed_ms": 8,
+  "export": {
+    "candidate_file": "候选_任务面板_A.png",
+    "candidate_sha256": "1fd4870340ccf56bc17a9932f6d7dfcba52527e63a64084ae4c9921355afef4f",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      89,
+      310,
+      932,
+      719
+    ],
+    "crop_size": [
+      843,
+      409
+    ],
+    "target_size": [
+      252,
+      140
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "job imy4icbl5197786 #1 (img-01), user selected"
+  }
+}
