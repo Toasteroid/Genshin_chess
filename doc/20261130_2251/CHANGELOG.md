@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第二批：意图 ×4 统一 128×128 + 状态 ×4 + 敌方准星 + 悔棋 入库）
+
+- **素材**：10 个透明方图图标（enemy_intent move/shoot/wait/other → 128×128；pawnisdead/pawnisdown/pawnisfleeing/stun、enemy_aim、undo → 36×36）走 game_material image 管线（10 job × 2 候选 = 20 张，原生透明、自动审核、用户最终验收推荐候选）；预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 10 key provenance。
+- **语义**：阵亡=红 X/墨线、倒地=微金叹号、逃跑=深红叹号、眩晕=四芒星+旋转弧线（旧为 "STUN" 字母，无文字化）、敌方准星=通体深红（与我方蓝色准星区分，保持 36×36 文件 + 显示边长 31）、悔棋=回转箭头透明方图（无深色圆底）。
+- **测试/指纹**：`test_ui_asset_catalog` 31→**32 项**；`test_enemy_intent_icon` 48→**52 项**（四类意图图标统一 128×128）；`--import` 重导入；四卷指纹重签；digest/flow/存档/大地图对拍不变。
+- **实拍**：`battle_ui_shot.gd` 增加 `--with-intent`；`doc/战斗内UI替换_第二批图标_3v3_我方回合_1920x1080.png`（底部技能栏悔棋图标已换新）。
+- **门禁**：`check_volumes -Scope shared` **217s PASS**；全量 **247 套件 / 9,991 断言 / 0 失败 / WALL 78.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一五七。
+
 ## 2026-12-27（战斗 UI 皮肤层解耦第 6 步收尾：暂停菜单 / 结算页 / 悔棋按钮样式提取 + 皮肤层边界定稿）
 
 - **皮肤入口**：`battle_style.gd` 追加暂停菜单（`PAUSE_DIM_COLOR / PAUSE_TITLE_FONT_SIZE / PAUSE_TOAST_MODULATE_HIDDEN|VISIBLE` + `apply_pause_title`）、结算页（`RESULT_TITLE/SCORE/TIER_FONT_SIZE` + `apply_result_title/score/tier`）、悔棋按钮（`UNDO_AVAILABLE_MODULATE / UNDO_UNAVAILABLE_MODULATE`）三段。

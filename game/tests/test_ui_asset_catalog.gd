@@ -351,6 +351,49 @@ func _run() -> void:
 	_check("首批 11 个通用技能图标：36×36 透明方图 + provenance 齐全（job/候选/前后 sha256/预乘缩放/材质参考）%s" % str(icon_problems),
 		icons_ok and icon_problems.is_empty())
 
+	# 2026-12-27 第二批 10 个透明方图图标（意图统一 128×128；状态/敌方准星/悔棋 36×36）
+	var batch2_icons: Dictionary = {
+		"button.enemy_intent_move": 128, "button.enemy_intent_shoot": 128,
+		"button.enemy_intent_wait": 128, "button.enemy_intent_other": 128,
+		"button.enemy_aim": 36, "button.pawnisdead": 36, "button.pawnisdown": 36,
+		"button.pawnisfleeing": 36, "button.stun": 36, "button.undo": 36,
+	}
+	var batch2_ok: bool = true
+	var batch2_problems: Array[String] = []
+	for b2_key: String in batch2_icons:
+		var b2_entry: Dictionary = CatalogClass.describe(b2_key)
+		var b2_path: String = str(b2_entry.get("path", ""))
+		var b2_prov: Dictionary = b2_entry.get("provenance", {}) as Dictionary
+		var b2_sources: Array = b2_prov.get("sources", []) as Array
+		var b2_src: Dictionary = b2_sources[0] if b2_sources.size() > 0 else {}
+		var b2_tex: Texture2D = UiStyleClass.ui_texture(b2_key)
+		var b2_expected: int = int(batch2_icons[b2_key])
+		var b2_fs: Array = b2_src.get("final_size", []) as Array
+		var b2_item_ok: bool = FileAccess.file_exists(b2_path) and b2_tex != null \
+			and b2_tex.get_size() == Vector2(b2_expected, b2_expected)
+		var b2_pv_ok: bool = str(b2_prov.get("pipeline", "")) == "game_material.image" \
+			and str(b2_prov.get("model", "")) == "doubao-seedream-5-5-261028" \
+			and str(b2_prov.get("selection", "")) == "user_final_acceptance" \
+			and b2_sources.size() == 1 \
+			and str(b2_src.get("state", "")) == "default" \
+			and str(b2_src.get("path", "")) == b2_path \
+			and not str(b2_src.get("job_id", "")).is_empty() \
+			and int(b2_src.get("index", -1)) >= 0 \
+			and bool(b2_src.get("approved", false)) \
+			and b2_fs.size() == 2 and int(b2_fs[0]) == b2_expected and int(b2_fs[1]) == b2_expected \
+			and str(b2_src.get("processing", "")) == "alpha_premultiplied_lanczos_resize" \
+			and not str(b2_src.get("previous_sha256", "")).is_empty() \
+			and not str(b2_src.get("source_sha256", "")).is_empty() \
+			and str(b2_src.get("sha256", "")) == FileAccess.get_sha256(b2_path) \
+			and (b2_src.get("refs", []) as Array).size() == 2
+		if not b2_item_ok:
+			batch2_problems.append(b2_key + ":文件/尺寸")
+		if not b2_pv_ok:
+			batch2_problems.append(b2_key + ":provenance")
+		batch2_ok = batch2_ok and b2_item_ok and b2_pv_ok
+	_check("第二批 10 个透明方图图标：意图统一 128×128、状态/准星/悔棋 36×36 + provenance 齐全 %s" % str(batch2_problems),
+		batch2_ok and batch2_problems.is_empty())
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

@@ -4318,3 +4318,21 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **验证**：相关套件全绿（decoupling 131 / pause_menu_save 22 / battle_result 29 / ui_battle_undo 35 等）；无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **212s PASS**；全量 **247 套件 / 9,986 断言 / 0 失败 / WALL 74.4s**。
 - **影响面**：写 `battle_style.gd` / `pause_menu.gd` / `battle_result_layer.gd` / `undo_button.gd` / 金标 / 4 个测试；用户路径 ESC 暂停菜单（遮罩/标题/提示透明度）、营救结算页（标题/成绩/评价字号）、悔棋按钮可用态/置灰态 —— 外观数值逐项与改前一致。
 - **未做 / 下一步**：规范 v1.0 首批 11 技能图标已入库（一五五，用户 2026-12-27「通过了，请继续」）；第二批素材（四档血条框/职业头像框/对话底板/剧情头像框/敌人意图 128×128/准星/状态/护甲/悔棋）待用户选择后生成；结算/重试/暂停/存档的「玻璃面板 + 统一按钮皮肤」需等对应素材批次。
+
+---
+
+## 一五七、2026-12-27 规范 v1.0 第二批：敌人意图 ×4（统一 128×128）+ 状态 ×4 + 敌方准星 + 悔棋 共 10 个透明方图图标生成与同名覆盖入库
+
+**背景**：用户 2026-12-27 看首批实拍后答复「我认为可以，通过了。请您继续。」按规范 §5.1 直接素材里「无几何契约风险」的透明方图组先做第二批；四档血条框（白色蒙版条体走 hp_bar.gdshader）、职业/剧情头像框（窗口形状）、对话底板（九宫格 36px）、护甲（alpha 剪影 + 银条纹蒙版）均另立专门画法批次（见一五六边界定稿）。
+
+**落地决策**：
+- 10 个 job（每项 2 候选 = 20 张，reviewMode=auto，参考图 button_primary_normal.png + ice_frost_corner.png 材质参考）：intent_move `imy3yu5m66e3ddf`#0、intent_shoot `imy3yu5mo22f5f0`#1、intent_wait `imy3yu5n9974635`#0、intent_other `imy3yu5o44679e2`#1、enemy_aim `imy3yu5pe993ed7`#1、pawnisdead `imy3yu9yyc76ccb`#1、pawnisdown `imy3yu9zq8fbcf5`#0、pawnisfleeing `imy3yua0959ad28`#0、stun `imy3yua10846f1e`#1、undo `imy3yua1l1274f9`#0。20 张全部 ready、无失败（未触发重试）；真实透明 RGBA、无文字/水印/底板；自动审核通过，用户答复「全部采纳推荐候选并入库」。
+- **契约**：意图 ×4 统一 **128×128** 透明方图（§9 第 6 点；旧 85×67/70×70/38×53/128×128；按原比例缩放进固定槽，`intent_icon_fit` 不改）；状态 ×4、敌方准星、悔棋均 **36×36** 透明方图（`enemy_aim` 现文件 36×36，规范表格「44×44」为笔误，按实际契约 36×36 + `BattleFx.ENEMY_AIM_SIZE=31` 不改；旧悔棋的深色圆底不再保留）；无文字（旧 stun 的「STUN」字母改为四芒星 + 旋转弧线）。
+- **语义色保留**：阵亡=X（深红填 #8E2A34 + 深蓝墨线 #102B45）、倒地=黄叹号（#F4E5B1 微金）、逃跑=深红叹号、眩晕=月银白四芒星（#C7D8E8～#E8F2FA）+ 墨线、敌方准星=通体深红描边（与我方蓝色 overwatch 准星区分）、意图/悔棋=深蓝墨线 + 极淡冰蓝填色。
+- **入库处理**：旧 10 张备份到 `_rollback/battle_ui_2026-12-27/`（含 `enemy_intent_*.png`；sha256 记入 previous_sha256）；1024×1024 → 128×128（意图 ×4）/ 36×36（其余 6 张）`alpha_premultiplied_lanczos_resize`；同名覆盖；catalog 10 key 登记 provenance（同首批结构，refs[2]）；`_comment` 追加第二批记录；key/路径/文件数（114 key / 144 文件）不变。
+- **测试**：`test_ui_asset_catalog.gd` 31→**32 项**（第二批 10 key 契约尺寸 + provenance 齐全）；`test_enemy_intent_icon.gd` 48→**52 项**（四类意图图标统一 128×128 透明方图，真实走 `BattleStyle.intent_icon`）；`test_battle_ui_decoupling` 131（路径金标不变）、`test_ui_battle_fx` 68、`test_ui_hp_bar` 43、`test_ui_battle_undo` 35 全绿；`--import` 重导入 10 张。
+- **指纹**：10 张共享素材变化 → 四卷指纹重签（4 个哈希）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变。
+- **实拍**：`battle_ui_shot.gd` 增加可选 `--with-intent`（真实 `_refresh_enemy_intent_icons()`）；`doc/战斗内UI替换_第二批图标_3v3_我方回合_1920x1080.png`（1920×1080，底部技能栏最右悔棋图标已换新；意图图标在敌方回合出现，由 `test_enemy_intent_icon` 52 项覆盖）。
+- **门禁**：`check_volumes.ps1 -Scope shared` **PASS（217s）**；全量 **247 套件 / 9,991 断言 / 0 失败 / WALL 78.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。
+- **影响面**：写 10 张 button PNG（含 `enemy_intent/*.png`）、`ui_asset_catalog.json`、`volume_fingerprints.json`、`test_ui_asset_catalog.gd`、`test_enemy_intent_icon.gd`、`battle_ui_shot.gd`、新增实拍 PNG、文档；读 BattleStyle.intent_icon / aim_texture / status_icon_path / armor / undo 与 UnitView 绘制路径；用户路径：敌人头顶意图图标（9.6px 槽）、阵亡叉（身上）、倒地/逃跑/眩晕角标（13px）、敌方开火准星（31px）、技能栏悔棋按钮（36px）——路径/key/交互不变。
+- **未做 / 下一步**：四档血条框、职业头像框 ×3、对话底板、剧情头像框、护甲（蒙版/窗口/九宫格契约，另立画法方案后生成）；HUD 大件（头像框/三个条/行动轴/左右展开面板与按钮/底部技能横条/台词框）按用户 2026-12-27「接着把界面的大件给做了，允许自由行动」继续推进；实拍基线随批次更新。

@@ -80,6 +80,12 @@ func _test_textures() -> void:
 		_check("图标 %s 有贴图（%s）" % [str(icon), path],
 			not path.is_empty() and ResourceLoader.exists(path))
 		_check("图标 %s 能加载" % str(icon), BattleStyleClass.intent_icon(icon) != null)
+	# 2026-12-27 第二批：四类意图图标统一 128×128 透明方图（§9 开放点确认；按原比例缩放进固定槽）
+	for icon: StringName in EnemyIntent.ICONS:
+		var intent_tex: Texture2D = BattleStyleClass.intent_icon(icon)
+		_check("意图图标 %s 统一 128×128 透明方图（实际 %s）" % [
+			str(icon), str(intent_tex.get_size()) if intent_tex != null else "无贴图"],
+			intent_tex != null and intent_tex.get_size() == Vector2(128, 128))
 	_check("非法图标不画错图（路径为空）", BattleStyleClass.intent_icon_path(&"nope").is_empty())
 	_check("非法图标取贴图返回 null", BattleStyleClass.intent_icon(&"nope") == null)
 
