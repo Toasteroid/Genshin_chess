@@ -4744,3 +4744,12 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 `tools/avatar_head_crop.py`（候选选择 + MANUAL_OVERRIDES + meta 字段）/ `assets/ui/avatar/{avatar_pic,avatar_circle}/{fatui_ghost,fatui_mutant}.png` / `data/ui/avatar_heads.json` / `tests/test_avatar_head_crop.gd` / 文档与实拍；读：CodexRoster/CodexStage 等按原路径读取；用户路径：图鉴圆形索引、图鉴/剧情圆头像、战斗 HUD/行动轴（ghost/mutant 仅图鉴与战斗敌方头像）。
 - 依赖方向：离线工具 → 头像资源 + 元数据；运行时无新依赖边、无逻辑改动。
 - 未验证项：4K/超宽屏下圆头像显示；mutant 为人工复核覆盖（非自动检测），若未来有新装甲类角色仍需人工复核或更强模型；模型缓存不入库。
+
+---
+
+## 一八二、2026-12-27 圆头像构图放大（用户反馈幽灵像截到肩膀、异变者截歪）
+
+- 用户反馈首轮回修后幽灵“截到了肩膀上”、异变者“截歪了”。对照 512 圆图与 38px 图鉴索引 tokens：头部偏小、毛领/肩部与枪身占比过大，小尺寸下读不出“头”。
+- 调整 `tools/avatar_head_crop.py`：`CIRCLE_COMPOSITION = {center_x:0.50, head_center_y:0.49, head_height:0.68, head_width_max:0.66}`（原 0.60/0.64，头部线性放大 ~13%）；ghost 仍取最上 YOLO 候选（头盔）、mutant 仍用人工复核覆盖 `[825,370,260,340]`；`avatar_pic` 构图不变。
+- 重跑 `--apply`：24 张 `avatar_circle` 全部重裁（ghost/mutant + 其余 22 张内容变化；19 张 pic 不变）；复检全部 circle 头部 cx≈0.50、top≈0.15/bottom≈0.83，圆内安全区通过；图鉴敌人页重拍 2 张，底部圆形索引 ghost/mutant 头部更清晰。
+- 守卫：`test_avatar_head_crop` 13 项全绿（安全区/尺寸/人工覆盖 reviewed+note/行动轴 62%）；指纹重签；全量 **250 套件 / 10,041 断言 / 0 失败 / WALL 54.5s**；`check_volumes -Scope shared` PASS。

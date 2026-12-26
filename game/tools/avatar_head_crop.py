@@ -64,7 +64,7 @@ def pic_size(key):
 def circle_size(key):
     return int(CIRCLE_SIZE_OVERRIDES.get(key, OUT_SIZE))
 COMPOSITION = {"center_x": 0.50, "head_top": 0.10, "head_height": 0.48, "head_width_max": 0.58, "action_axis_crop_ratio": 0.62}
-CIRCLE_COMPOSITION = {"center_x": 0.50, "head_center_y": 0.49, "head_height": 0.60, "head_width_max": 0.64}
+CIRCLE_COMPOSITION = {"center_x": 0.50, "head_center_y": 0.49, "head_height": 0.68, "head_width_max": 0.66}
 
 MODELS = {
     "head_yolo": {

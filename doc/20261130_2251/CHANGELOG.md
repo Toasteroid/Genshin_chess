@@ -1,5 +1,9 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（圆头像构图放大：head 60%→68% / width≤66%）
+
+- 用户反馈幽灵圆头像像截到肩膀、异变者截歪：`CIRCLE_COMPOSITION` 头部放大到 68% / 宽≤66%，重裁 24 张 avatar_circle（pic 不变）；ghost 保持最上 YOLO 候选、mutant 保持人工复核覆盖；图鉴敌人页实拍重拍；`test_avatar_head_crop` 13 项；全量 250 套件 / 10,041 断言 / 0 失败 / WALL 54.5s；详见 DECISIONS 一八二。
+
 ## 2026-12-27（头像裁切回修：ghost 取最上候选 + mutant 人工复核覆盖）
 
 - 用户附图指出图鉴圆形头像 fatui_ghost/fatui_mutant 仍偏斜/切头：ghost 的 YOLO 头盔(0.611)与毛领(0.615)按最大置信误选毛领 → 改为按头部中心 y 最靠上选取；修复 ghost 构图（pic top=0.11/bot=0.54，circle cx=0.48/cy=0.47）并覆盖 Vesna/houndtrainer 多候选。
