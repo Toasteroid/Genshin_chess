@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（目标轮 4：大面积局内面板/对话框动态玻璃）
+
+- 8 类×3 线=24 张透明内区花边框重新走 game_material（用户确认选中空透明候选）；固定 4 类带遮罩（角色技能面板 500×520、结算底板 560×315、三量表 286×90、波次条 252×60），响应式 4 类（INFO 三卡、台词框）用解析圆角遮罩；catalog 173 key/203 文件更新 provenance（+mask/tags dynamic_glass）；旧 baked 24 张备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`。
+- BattleGlass shader/模块新增 rect_mode 解析圆角 SDF；角色技能面板、结算底板（ResultGlassHost）、INFO 三卡（holder 包装）、三量表（VitalsGlassHost）、波次条、台词框（保持全宽九宫格）接入动态模糊；标题卡/横幅/开关/头像框/小图标不纳入。
+- `test_battle_glass` 23 项、`test_ui_asset_catalog` 40 项；全量 **251 套件 / 10,067 断言 / 0 失败 / WALL 58s**；实拍 `_vendor/glass_evidence/实装_动态玻璃_*` 与选定总览 `动态玻璃花边选定三线素材.png`。详见 DECISIONS 一九一 / 清单 §9。
+
 ## 2026-12-27（目标轮 3：局内战斗 UI 深色三线迁移全量整合）
 
 - 两批 51 张三线素材迁入正式 assets 路径；catalog 173 key/203 文件（17 基础 key 深色 provenance + `panel.wave_bar` 新 key + 34 变体 key）；旧浅色 16 张备份 `_rollback/`。

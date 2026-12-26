@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vodyanitsa_button.panel_info_preview_B.png",
+    "candidate_sha256": "9dabdef7ba62be160b6dc9b7d3b1ceb65f1ebbc7780abec9809915d916bf392d",
+    "candidate_size": [
+      1536,
+      768
+    ],
+    "crop_bbox_xyxy": [
+      36,
+      31,
+      1494,
+      738
+    ],
+    "crop_size": [
+      1458,
+      707
+    ],
+    "target_size": [
+      512,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=button.panel_info_preview job=imy4m5hio049ee4 idx=1 selection=user_delegated_self_judge"
+  }
+}

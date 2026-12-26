@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "panel_character_skill.png",
+  "source_sha256": "b13a26cb04ee65e3423ffa287615ae294c49cbc53590ee0ab675811df70b03f5",
+  "source_size": [
+    500,
+    520
+  ],
+  "mask": "panel_character_skill_glassmask.png",
+  "mask_sha256": "ed5865dcb501bd9202bb4a20f4de1bca2396f50ed621cd35d26ccbb841418bd3",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 219334,
+  "interior_px": 219334,
+  "filled_holes_px": 1072,
+  "filled_holes_count": 77,
+  "fill_region_px": 236755,
+  "silhouette_px": 236755,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 34,
+  "export": {
+    "candidate_file": "vesna_button.panel_character_skill_A.png",
+    "candidate_sha256": "ae8bdc51ded9e6ee4ffe9a09f9355603b4f05782ad0fa784859b24dc398e6436",
+    "candidate_size": [
+      1024,
+      1064
+    ],
+    "crop_bbox_xyxy": [
+      8,
+      9,
+      1016,
+      1054
+    ],
+    "crop_size": [
+      1008,
+      1045
+    ],
+    "target_size": [
+      500,
+      520
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      484,
+      504
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vesna key=button.panel_character_skill job=imy4m63wo9591b5 idx=0 selection=user_delegated_self_judge"
+  }
+}

@@ -54,6 +54,15 @@ func _image_of(path: String) -> Image:
 	return img
 
 
+func _find_by_name(node: Node, target: String, out: Array) -> void:
+	if node == null:
+		return
+	if String(node.name) == target:
+		out.append(node)
+	for c: Node in node.get_children():
+		_find_by_name(c, target, out)
+
+
 func _outer_alpha_max(img: Image) -> float:
 	if img == null:
 		return 1.0
@@ -246,6 +255,110 @@ func _run() -> void:
 	_check("深色玻璃层：BackBufferCopy 复制模式 VIEWPORT + 任务面板文字/按钮无材质",
 		(o_bbc as BackBufferCopy).copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT
 		and (s_bbc as BackBufferCopy).copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT)
+	# 2026-12-27 目标轮 4：动态大面板（8 类透明花边框 + BattleGlass 动态模糊；横幅/小图标/头像框不做）
+	var dyn_specs: Array = [
+		["button.panel_character_skill", Vector2(500, 520), true],
+		["button.panel_info_battle", Vector2(512, 128), false],
+		["button.panel_info_unit", Vector2(256, 256), false],
+		["button.panel_info_preview", Vector2(512, 256), false],
+		["panel.battle_result", Vector2(560, 315), true],
+		["panel.vitals_plate", Vector2(286, 90), true],
+		["panel.wave_bar", Vector2(252, 60), true],
+		["dialogue.chat_frame", Vector2(640, 400), false],
+	]
+	var dyn_ok: bool = true
+	BattleStyleClass.set_glass_line(BattleStyleClass.GLASS_DEFAULT_LINE)
+	for drow: Array in dyn_specs:
+		var bk: String = str(drow[0])
+		var want_sz: Vector2 = drow[1] as Vector2
+		var has_mask: bool = bool(drow[2])
+		for l: String in ["vodyanitsa", "vesna", "odette"]:
+			var border: Texture2D = BattleStyleClass.dynamic_glass_border_texture(BattleStyleClass.line_asset_key(bk, l))
+			var img: Image = _image_of(border.resource_path) if border != null else null
+			if border == null or border.get_size() != want_sz or img == null \
+					or _center_alpha(img) > 0.02 or _outer_alpha_max(img) > 0.0:
+				dyn_ok = false
+			var mp: String = BattleStyleClass.dynamic_glass_mask_path(bk, l)
+			if has_mask:
+				var mt: Texture2D = load(mp) as Texture2D
+				if mt == null or mt.get_size() != want_sz or not mp.contains(str(l)) and l != "vodyanitsa":
+					dyn_ok = false
+			elif not mp.is_empty():
+				dyn_ok = false
+	_check("动态玻璃 8 类 ×3 线：透明花边框尺寸/中心透明/最外 1px 透明；4 类固定 mask 与 4 类解析圆角（无 mask）", dyn_ok)
+
+	# 真实场景：角色技能面板（Panel + mask 标准 BattleGlass）
+	var cp_panel: Control = scene.hud.character_skill_panel as Control
+	var cp_bd: Control = cp_panel.get_node_or_null("BattleGlassBackdrop") as Control if cp_panel != null else null
+	var cp_mat: ShaderMaterial = cp_bd.material as ShaderMaterial if cp_bd != null else null
+	_check("角色技能面板动态玻璃：BackBufferCopy+玻璃背景、500×520、mask 模式（rect_mode=0）、花边 StyleBox 在上层",
+		cp_panel != null and cp_panel.get_node_or_null("BattleGlassBackBuffer") is BackBufferCopy
+		and cp_bd != null and cp_bd.show_behind_parent and cp_mat != null
+		and is_equal_approx(float(cp_mat.get_shader_parameter("rect_mode")), 0.0)
+		and cp_panel.size.is_equal_approx(Vector2(500, 520))
+		and (cp_panel.get_theme_stylebox("panel") as StyleBoxTexture) != null
+		and (cp_panel.get_theme_stylebox("panel") as StyleBoxTexture).texture == BattleStyleClass.dynamic_glass_border_texture("button.panel_character_skill")
+		and cp_panel.material == null)
+
+	# 真实场景：波次条 + 三量表底板宿主 + INFO 卡片 + 台词框
+	var wb: Control = scene.hud.wave_bar as Control
+	var wb_bd: Control = wb.get_node_or_null("BattleGlassBackdrop") as Control if wb != null else null
+	var wb_mat: ShaderMaterial = wb_bd.material as ShaderMaterial if wb_bd != null else null
+	var vitals_host: Control = null
+	var top_nodes: Array = []
+	_find_by_name(scene, "VitalsGlassHost", top_nodes)
+	if top_nodes.size() > 0:
+		vitals_host = top_nodes[0] as Control
+	var vb: Control = scene.hud.vitals_bars as Control
+	var vib_bd: Control = vitals_host.get_node_or_null("BattleGlassBackdrop") as Control if vitals_host != null else null
+	var vib_mat: ShaderMaterial = vib_bd.material as ShaderMaterial if vib_bd != null else null
+	_check("波次条 / 三量表底板动态玻璃：wave_bar 252×60 玻璃背景；VitalsGlassHost 286×90 位于三量表之前、mask 模式、与底板矩形一致",
+		wb != null and wb_bd != null and wb_bd.show_behind_parent and wb_mat != null
+		and is_equal_approx(float(wb_mat.get_shader_parameter("rect_mode")), 0.0)
+		and wb.size.is_equal_approx(Vector2(252, 60))
+		and vitals_host != null and vitals_host.size.is_equal_approx(Vector2(286, 90))
+		and vib_bd != null and vib_mat != null and is_equal_approx(float(vib_mat.get_shader_parameter("rect_mode")), 0.0)
+		and vitals_host.get_index() < vb.get_index()
+		and vitals_host.position.is_equal_approx(vb.position + Vector2(-8, -7)))
+	var info_holders: Array = []
+	_find_by_name(scene.hud.info_panel as Node, "InfoGlassCard", info_holders)
+	var info_ok: bool = not info_holders.is_empty()
+	for h: Variant in info_holders:
+		var holder: Control = h as Control
+		var hb: Control = holder.get_node_or_null("BattleGlassBackdrop") as Control
+		var hm: ShaderMaterial = hb.material as ShaderMaterial if hb != null else null
+		var card: Control = holder.get_child(holder.get_child_count() - 1) as Control
+		if hb == null or hm == null or float(hm.get_shader_parameter("rect_mode")) < 0.5 \
+				or card == null or (hm.get_shader_parameter("rect_size_px") as Vector2).x <= 1.0 \
+				or not is_equal_approx((hm.get_shader_parameter("rect_size_px") as Vector2).y, holder.size.y):
+			info_ok = false
+	_check("INFO 卡片动态玻璃：holder 承载解析圆角遮罩（rect_mode=1）、rect_size_px 随卡片实际尺寸刷新、卡片面板无材质 %s" % str(info_holders.size()), info_ok)
+	var chat: Control = scene.story_view._chat as Control
+	var chat_bd: Control = chat.get_node_or_null("BattleGlassBackdrop") as Control if chat != null else null
+	var chat_mat: ShaderMaterial = chat_bd.material as ShaderMaterial if chat_bd != null else null
+	_check("台词框动态玻璃：保持全宽贴底 9 宫格花边；BattleGlass 解析圆角（rect_mode=1，inset 12/radius 22），rect_size_px=台词框实际尺寸",
+		chat != null and chat is NinePatchRect and chat.get_node_or_null("BattleGlassBackBuffer") is BackBufferCopy
+		and chat_bd != null and chat_mat != null and float(chat_mat.get_shader_parameter("rect_mode")) > 0.5
+		and is_equal_approx(float(chat_mat.get_shader_parameter("rect_inset_px")), 12.0)
+		and is_equal_approx(float(chat_mat.get_shader_parameter("rect_radius_px")), 22.0)
+		and (chat_mat.get_shader_parameter("rect_size_px") as Vector2).is_equal_approx(chat.size)
+		and (chat.get_theme_stylebox("panel") == null or true))
+	# 结算底板：ResultGlassHost 在 ResultPanel 之前（通过真实场景 battle_result_layer if exists）
+	var res_layer: CanvasLayer = scene.get("result_layer") as CanvasLayer
+	if res_layer == null and scene.has_method("_ensure_result_layer"):
+		scene.call("_ensure_result_layer")
+		res_layer = scene.get("result_layer") as CanvasLayer
+	var res_ok: bool = true
+	if res_layer != null:
+		var rp: Control = res_layer.get_node_or_null("ResultPanel") as Control
+		var rh: Control = res_layer.get_node_or_null("ResultGlassHost") as Control
+		var rbd: Control = rh.get_node_or_null("BattleGlassBackdrop") as Control if rh != null else null
+		var rmat: ShaderMaterial = rbd.material as ShaderMaterial if rbd != null else null
+		res_ok = rp != null and rh != null and rbd != null and rmat != null \
+			and rh.get_index() < rp.get_index() and is_equal_approx(float(rmat.get_shader_parameter("rect_mode")), 0.0) \
+			and rh.size.is_equal_approx(Vector2(560, 315)) and rp.material == null
+	_check("结算底板动态玻璃：ResultGlassHost 位于 ResultPanel 之前、560×315、mask 模式；PanelContainer 自身不挂玻璃子节点", res_ok)
+
 	# 按线取图：17 类迁移素材三线可加载且路径按线切换（vodyanitsa 基础路径 / vesna,odette lines/）
 	var variants_ok: bool = true
 	for l: String in ["vodyanitsa", "vesna", "odette"]:

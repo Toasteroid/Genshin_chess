@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "source": "battle_result_panel.png",
+  "source_sha256": "ac5c0af21055b3698c76e26c0368be7bbf153e1417eda873f0fbf2ba0c597025",
+  "source_size": [
+    560,
+    315
+  ],
+  "mask": "battle_result_panel_glassmask.png",
+  "mask_sha256": "67e123b594bfb3bb72d161f4598f1f45044a38fd2bba489067dbda2c7327ed1b",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 1,
+  "close_max": 3,
+  "repaired_px": 8040,
+  "main_interior_px": 130467,
+  "interior_px": 130467,
+  "filled_holes_px": 1082,
+  "filled_holes_count": 72,
+  "fill_region_px": 152420,
+  "silhouette_px": 152420,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [
+    "包线存在细小断点：3x3 膨胀 1 轮补全 8040 px"
+  ],
+  "elapsed_ms": 30,
+  "export": {
+    "candidate_file": "vodyanitsa_panel.battle_result_B.png",
+    "candidate_sha256": "fd6d9113139aa0e958f8ac6ea301f08dadb3f9194ff921016c9255870f888ea2",
+    "candidate_size": [
+      1536,
+      864
+    ],
+    "crop_bbox_xyxy": [
+      67,
+      62,
+      1469,
+      791
+    ],
+    "crop_size": [
+      1402,
+      729
+    ],
+    "target_size": [
+      560,
+      315
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      544,
+      299
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=panel.battle_result job=imy4m5hit899180 idx=1 selection=user_delegated_self_judge"
+  }
+}

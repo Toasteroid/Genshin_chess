@@ -4864,3 +4864,15 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 实拍（`_vendor/glass_evidence/实装_三线迁移_*`，本地留档）：特训 1920×1080/2560×1080/1024×768、3v3 面板、暂停、结算、存档槽位、开场标题卡、对话与任务、总览；波次条白块已修复并复拍确认。
 - 未做/未验证：GL 性能未测；vesna/odette 无真实关卡未实拍（按线取图由 test_battle_glass 17 项检查覆盖）；整图烟玻璃为不透明 baked（非动态 BattleGlass）；5:4 未单独截图（自动化通过）；按线 token（非素材）主要取默认线配色，UI 文本均近白、三线通用。
 - 影响面：18 个正式 assets PNG（active 17 + 变体 34 + 导入 sidecar）、catalog、`battle_style.gd`、`wave_bar.gd`、`tests/test_ui_asset_catalog.gd`、`tests/test_battle_glass.gd`、`tests/test_battle_ui_decoupling.gd`、`tests/fixtures/{battle_ui_skin_golden,volume_fingerprints}.json`、文档；逻辑层/数据层/状态所有者零改动。
+
+---
+
+## 一九一、2026-12-27 目标轮 4：大面积局内面板/对话框改动态玻璃（透明花边框 + BattleGlass）
+
+- 用户口径：大面积组件（不含横幅）与对话框需要半透明+模糊，复用底边技能栏方法；较小图标/胶囊/小方框不用。user 明确范围：角色技能面板、INFO 三卡、结算底板、台词框 + 三量表底板 + 波次条；开场标题卡不做；台词框保持全宽贴底布局（动态圆角内区遮罩）。
+- 素材：8 类×3 线=24 张透明内区花边框重新走 `game_material`（每件 2 候选自选，用户确认选中空透明的；中心 alpha=0、最外 1px alpha=0、留边 8px）；固定 4 类（角色技能面板 500×520 九宫格 70、结算底板 560×315、三量表 286×90、波次条 252×60）带 `ui_glass_export` 遮罩；响应式 4 类（INFO 三卡 512×128/256×256 九宫格 35/512×256、台词框 640×400 九宫格 68）用解析圆角遮罩（no-mask）。旧 baked 24 张备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`。
+- catalog：173 key/203 文件不变；8 类×3 线 provenance 更新（新 job/候选/尺寸/sha、previous_sha256、processing、glass_dynamic、固定类 mask_path/sha/meta、tags dynamic_glass）。
+- 代码：`battle_glass.gdshader` 新增 rect_mode 解析圆角 SDF（rect_size_px/inset/radius）+ 模块占位 mask/尺寸同步；`BattleStyle.dynamic_glass_*` 按线取花边+遮罩/参数；`CharacterSkillPanel`/`BattleResultLayer`(ResultGlassHost 先于面板)/`BattleInfoPanel`(InfoGlassCard holder)/`BattleHud`(VitalsGlassHost 先于三量表)+`VitalsBars.plate_rect_for`/`WaveBar`/`StoryView._chat` 接入；PanelContainer 不自挂子节点。
+- 守卫：`test_battle_glass` 17→23 项（8 类×3 线透明边框/留边/固定 mask vs 解析圆角；真实场景角色面板/WaveBar/VitalsGlassHost/INFO holder/台词框/结算宿主）；`test_ui_asset_catalog` 40 项同步 8 类尺寸/provenance/mask 检查；全量 **251 套件 / 10,067 断言 / 0 失败 / WALL 58s**；实拍 `_vendor/glass_evidence/实装_动态玻璃_*`（特训 1920/2560/1024、3v3 面板、结算、对话与任务、总览）。
+- 未验证：GL 性能未测；vesna/odette 无真实关卡未实拍（自动化覆盖）；标题卡/横幅/开关/头像框/小图标按口径保持 baked；解析圆角为近似内区，参数可后续微调。
+- 影响面：24 张花边框 + 12 张遮罩 + 导出/遮罩 meta、catalog、shader、battle_glass.gd、battle_style.gd、character_skill_panel.gd、battle_result_layer.gd、info_panel.gd、battle_hud.gd、vitals_bars.gd、wave_bar.gd、story_view.gd、tests/{test_battle_glass,test_ui_asset_catalog}.gd、fixtures/volume_fingerprints.json、文档；逻辑层/数据层/状态所有者零改动。

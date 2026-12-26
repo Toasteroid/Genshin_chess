@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "odette_button.panel_info_unit_A.png",
+    "candidate_sha256": "9ec8ca920476a403cc651d93e8ceef3d69ff197ab802b028ca1965ff84091dbc",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      78,
+      83,
+      947,
+      939
+    ],
+    "crop_size": [
+      869,
+      856
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=odette key=button.panel_info_unit job=imy4m6p0h042552 idx=0 selection=user_delegated_self_judge"
+  }
+}

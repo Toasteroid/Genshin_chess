@@ -15,6 +15,7 @@ signal cover_toggle_pressed
 const BossHealthBarsClass = preload("res://scripts/ui/battle/boss_health_bars.gd")
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
+const VitalsBarsClass = preload("res://scripts/ui/battle/vitals_bars.gd")
 const AVATAR_SIDE: float = 172.0
 const VITALS_WIDTH: float = 360.0
 
@@ -145,7 +146,17 @@ func _build_top_bar() -> void:
 	vitals_bars.position = Vector2(12.0 + avatar_side - 14.0, 34.0)
 	vitals_bars.size = Vector2(VITALS_WIDTH, 74.0)
 	vitals_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# **渲染顺序**：双条先加、头像后加 —— 后加的兄弟在上层，
+	# 2026-12-27 动态大面板：三量表底板玻璃宿主（位于底板矩形，先于 VitalsBars 绘制 => 玻璃垫在花边/血条下方）
+	var vitals_plate_rect: Rect2 = VitalsBarsClass.plate_rect_for(vitals_bars.size)
+	var vitals_glass_host: Control = Control.new()
+	vitals_glass_host.name = "VitalsGlassHost"
+	vitals_glass_host.position = vitals_bars.position + vitals_plate_rect.position
+	vitals_glass_host.size = vitals_plate_rect.size
+	vitals_glass_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vitals_gt: Array = BattleStyleClass.dynamic_glass_textures("panel.vitals_plate")
+	BattleGlassClass.attach(vitals_glass_host, vitals_gt[0] as Texture2D, vitals_gt[1] as Texture2D, "hud", BattleStyleClass.dynamic_glass_overrides("panel.vitals_plate", "hud"))
+	top_bar.add_child(vitals_glass_host)
+	# **渲染顺序**：玻璃宿主/双条先加、头像后加 —— 后加的兄弟在上层，
 	# 于是双条左端真的被头像框挡住（不是画在框上面）。
 	top_bar.add_child(vitals_bars)
 	top_bar.add_child(hero_portrait)

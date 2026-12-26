@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "battle_result_panel.png",
+  "source_sha256": "4f1e874bfda48722704ab52b009ced0f557fc74e00aa91b3eb56c7c4cb7380c8",
+  "source_size": [
+    560,
+    315
+  ],
+  "mask": "battle_result_panel_glassmask.png",
+  "mask_sha256": "789bcaf47f3d3d63f3e17fe85626a0870b091333655622f802f72f8f9e9cfe28",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 136711,
+  "interior_px": 136711,
+  "filled_holes_px": 3276,
+  "filled_holes_count": 115,
+  "fill_region_px": 154587,
+  "silhouette_px": 154587,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 25,
+  "export": {
+    "candidate_file": "odette_panel.battle_result_B.png",
+    "candidate_sha256": "743d3ab3197ab3c8239204683387eb660b5a40861db7773afcd5b64b76e4a6a2",
+    "candidate_size": [
+      1536,
+      864
+    ],
+    "crop_bbox_xyxy": [
+      33,
+      35,
+      1503,
+      828
+    ],
+    "crop_size": [
+      1470,
+      793
+    ],
+    "target_size": [
+      560,
+      315
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      544,
+      299
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=odette key=panel.battle_result job=imy4m6p0raf1ce3 idx=1 selection=user_delegated_self_judge"
+  }
+}

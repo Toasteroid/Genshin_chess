@@ -58,22 +58,37 @@ static func make_material(border_tex: Texture2D, mask_tex: Texture2D, kind: Stri
 	var sh: Shader = _ensure_shader()
 	if sh == null:
 		return null
-	if mask_tex == null:
+	var p: Dictionary = params_for(kind, overrides)
+	var rect_mode: float = float(p.get("rect_mode", 0.0))
+	if rect_mode < 0.5 and mask_tex == null:
 		push_error("BattleGlass: mask_tex 为空（缺 *_glassmask.png）")
 		return null
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = sh
-	var p: Dictionary = params_for(kind, overrides)
 	mat.set_shader_parameter("border_tex", border_tex)
-	mat.set_shader_parameter("mask_tex", mask_tex)
+	mat.set_shader_parameter("mask_tex", mask_tex if mask_tex != null else _placeholder_mask())
 	mat.set_shader_parameter("sdf_range_px", float(p.get("sdf_range_px", 32.0)))
-	var msz: Vector2 = mask_tex.get_size()
+	var msz: Vector2 = mask_tex.get_size() if mask_tex != null else Vector2(1.0, 1.0)
 	mat.set_shader_parameter("mask_texel_size", Vector2(1.0 / maxf(1.0, msz.x), 1.0 / maxf(1.0, msz.y)))
+	mat.set_shader_parameter("rect_mode", rect_mode)
+	mat.set_shader_parameter("rect_size_px", p.get("rect_size_px", Vector2(100.0, 100.0)))
+	mat.set_shader_parameter("rect_inset_px", float(p.get("rect_inset_px", 10.0)))
+	mat.set_shader_parameter("rect_radius_px", float(p.get("rect_radius_px", 18.0)))
 	mat.set_shader_parameter("tint_color", p.get("tint_color", Color(0.90, 0.885, 0.85, 1.0)))
 	for key: String in ["tint_strength", "glass_floor", "dimming", "blur_px", "lens_px", "bevel_px",
 			"rim_width_px", "spec_strength", "inner_glow", "opacity", "border_overlay"]:
 		mat.set_shader_parameter(key, float(p.get(key, 0.0)))
 	return mat
+
+
+static var _placeholder_mask_tex: Texture2D = null
+static func _placeholder_mask() -> Texture2D:
+	## rect_mode 解析遮罩不需要 mask 贴图；shader 的 sampler2D 仍需绑定一个占位纹理。
+	if _placeholder_mask_tex == null:
+		var img: Image = Image.create(1, 1, false, Image.FORMAT_RGB8)
+		img.fill(Color(1.0, 1.0, 1.0, 1.0))
+		_placeholder_mask_tex = ImageTexture.create_from_image(img)
+	return _placeholder_mask_tex
 
 
 ## 在 owner（Panel/PanelContainer/自绘 Control）的绘制顺序里、其自身背景之下，插入：
@@ -133,3 +148,10 @@ static func _sync_backdrop(owner: Control, bd: ColorRect) -> void:
 	if sz.x <= 1.0 or sz.y <= 1.0:
 		sz = Vector2(1920.0, 1080.0)
 	mat.set_shader_parameter("screen_pixel_size", Vector2(1.0 / sz.x, 1.0 / sz.y))
+	if float(mat.get_shader_parameter("rect_mode")) > 0.5:
+		var rsz: Vector2 = owner.size
+		if rsz.x <= 1.0 or rsz.y <= 1.0:
+			rsz = bd.size
+		if rsz.x > 1.0 and rsz.y > 1.0:
+			mat.set_shader_parameter("rect_size_px", rsz)
+			mat.set_shader_parameter("mask_texel_size", Vector2(1.0 / rsz.x, 1.0 / rsz.y))

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vesna_dialogue.chat_frame_A.png",
+    "candidate_sha256": "8dfcaee945ff75e4bd489d28f02443bac4ade10758bb4493443d42f17755d122",
+    "candidate_size": [
+      1536,
+      960
+    ],
+    "crop_bbox_xyxy": [
+      9,
+      13,
+      1528,
+      947
+    ],
+    "crop_size": [
+      1519,
+      934
+    ],
+    "target_size": [
+      640,
+      400
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      624,
+      384
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vesna key=dialogue.chat_frame job=imy4m63xp9ec917 idx=0 selection=user_delegated_self_judge"
+  }
+}

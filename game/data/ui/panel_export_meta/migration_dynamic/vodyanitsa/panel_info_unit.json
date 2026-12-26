@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "regen_vodyanitsa_button.panel_info_unit_A.png",
+    "candidate_sha256": "9e9007028785db3215e4e03032106dfd59b7ae872eec1b27252dd19a1b774c28",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      40,
+      45,
+      978,
+      982
+    ],
+    "crop_size": [
+      938,
+      937
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=button.panel_info_unit job=imy4mafbke29495 idx=0 selection=user_delegated_self_judge"
+  }
+}

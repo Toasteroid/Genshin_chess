@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "panel_character_skill.png",
+  "source_sha256": "4d9c376eab9befbedd1798912444230f0e8c243f9a19c5f6a582a25ac13d5d87",
+  "source_size": [
+    500,
+    520
+  ],
+  "mask": "panel_character_skill_glassmask.png",
+  "mask_sha256": "049aff8b4aaecdcc3862ba769fc391bbac9bd91c55b973e01542a30c0157dd3c",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 195609,
+  "interior_px": 195609,
+  "filled_holes_px": 4829,
+  "filled_holes_count": 119,
+  "fill_region_px": 220319,
+  "silhouette_px": 220319,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 37,
+  "export": {
+    "candidate_file": "regen_odette_button.panel_character_skill_A.png",
+    "candidate_sha256": "5dfdffd5373d08a19bee8623d84f0171e74af6c2f2a8c2ee31ae78c26ff05a3f",
+    "candidate_size": [
+      1024,
+      1064
+    ],
+    "crop_bbox_xyxy": [
+      14,
+      14,
+      1011,
+      1043
+    ],
+    "crop_size": [
+      997,
+      1029
+    ],
+    "target_size": [
+      500,
+      520
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      484,
+      504
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=odette key=button.panel_character_skill job=imy4mafd8f996e5 idx=0 selection=user_delegated_self_judge"
+  }
+}

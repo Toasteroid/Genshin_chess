@@ -26,6 +26,12 @@ const PADDING: float = 3.0
 const TEXT_WIDTH: float = 86.0
 const FONT_SIZE: int = 12
 
+
+## 三量表底板显示矩形（相对 VitalsBars 本地；BattleHud 的玻璃宿主与自绘边框共用同一几何）。
+static func plate_rect_for(bar_size: Vector2) -> Rect2:
+	var bar_width: float = maxf(0.0, bar_size.x - PADDING * 2.0 - TEXT_WIDTH)
+	return Rect2(-8.0, -7.0, bar_width + 18.0, bar_size.y + 16.0)
+
 var _hp_ratio: float = 1.0
 var _will_ratio: float = 1.0
 var _hp_text: String = ""
@@ -159,7 +165,7 @@ func _draw() -> void:
 		return
 	# 2026-12-27 第 17 批：三条量表背后绘制晨雪玻璃窄底板（父节点先画，子节点 StatBarView 叠在其上）
 	if _plate_texture != null:
-		draw_texture_rect(_plate_texture, Rect2(-8.0, -7.0, bar_width + 18.0, size.y + 16.0), false)
+		draw_texture_rect(_plate_texture, plate_rect_for(size), false)
 	_draw_hp_value(font, PADDING + BAR_HEIGHT, PADDING + BAR_HEIGHT * 0.5, bar_width)
 	_draw_value(font, PADDING + (BAR_HEIGHT + GAP) + BAR_HEIGHT,
 		PADDING + BAR_HEIGHT + GAP + BAR_HEIGHT * 0.5, _will_text, bar_width)

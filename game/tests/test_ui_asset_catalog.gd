@@ -443,14 +443,15 @@ func _run() -> void:
 	var cp_slice: Dictionary = cp_entry.get("nine_slice", {}) as Dictionary
 	var cp_path: String = str(cp_entry.get("path", ""))
 	var cp_tex: Texture2D = UiStyleClass.ui_texture("button.panel_character_skill")
-	_check("角色技能面板装饰底板（深色三线迁移后）：512×512 九宫格 70 + 自主审核 provenance（job/候选/sha256/refs=0/留边 8px）",
-		FileAccess.file_exists(cp_path) and cp_tex != null and cp_tex.get_size() == Vector2(512, 512)
+	_check("角色技能面板动态玻璃花边框（500×520 九宫格 70 + 自主审核 provenance + 玻璃遮罩）",
+		FileAccess.file_exists(cp_path) and cp_tex != null and cp_tex.get_size() == Vector2(500, 520)
 		and int(cp_slice.get("left", 0)) == 70 and int(cp_slice.get("right", 0)) == 70
 		and int(cp_slice.get("top", 0)) == 70 and int(cp_slice.get("bottom", 0)) == 70
 		and str(cp_prov.get("pipeline", "")) == "game_material.image"
 		and str(cp_prov.get("selection", "")) == "user_delegated_self_judge"
 		and cp_sources.size() == 1
-		and str(cp_src.get("job_id", "")) == "imy4kyvdy55c75f" and int(cp_src.get("index", -1)) == 0
+		and str(cp_src.get("job_id", "")) == "imy4m5hi57760b0" and int(cp_src.get("index", -1)) == 0
+		and str(cp_src.get("glass_dynamic", "")) == "mask" and not str(cp_src.get("mask_path", "")).is_empty()
 		and bool(cp_src.get("approved", false))
 		and int(cp_src.get("padding_px", -1)) == 8
 		and str(cp_src.get("sha256", "")) == FileAccess.get_sha256(cp_path)
@@ -459,9 +460,9 @@ func _run() -> void:
 	# 2026-12-27 第 7 批（大件·装饰面板，用户亲自把关）：INFO 三张装饰卡片
 	var info_cards_ok: bool = true
 	var info_card_specs: Array = [
-		["button.panel_info_battle", Vector2(512, 128), 0, "imy4ky7fd1e85d2", 0],
-		["button.panel_info_unit", Vector2(256, 256), 35, "imy4kyvfd27b150", 0],
-		["button.panel_info_preview", Vector2(512, 256), 0, "imy4kyvfx2f4aed", 0],
+		["button.panel_info_battle", Vector2(512, 128), 0, "imy4m5hibab6fdd", 0],
+		["button.panel_info_unit", Vector2(256, 256), 35, "imy4mafbke29495", 0],
+		["button.panel_info_preview", Vector2(512, 256), 0, "imy4m5hio049ee4", 1],
 	]
 	for spec_row: Array in info_card_specs:
 		var key: String = str(spec_row[0])
@@ -480,9 +481,10 @@ func _run() -> void:
 				or str(src.get("job_id", "")) != str(spec_row[3]) or int(src.get("index", -1)) != int(spec_row[4]) \
 				or int(src.get("padding_px", -1)) != 8 \
 				or str(src.get("sha256", "")) != FileAccess.get_sha256(p) \
-				or (src.get("refs", []) as Array).size() != 0:
+				or (src.get("refs", []) as Array).size() != 0 \
+				or str(src.get("glass_dynamic", "")) != "analytic_rect":
 			info_cards_ok = false
-	_check("INFO 三张装饰卡片（深色三线迁移后）：尺寸/九宫格 + 自主审核 provenance（battle/unit/preview；job/候选/sha256/refs=0/留边 8px）", info_cards_ok)
+	_check("INFO 三张动态玻璃花边卡（解析圆角遮罩）：尺寸/九宫格 + 自主审核 provenance（battle/unit/preview；job/候选/sha256/refs=0/留边 8px）", info_cards_ok)
 
 	# 2026-12-27 第 8 批（大件·装饰按钮，用户亲自把关）：HUD 三个装饰按钮
 	var hud_btn_ok: bool = true
@@ -551,10 +553,10 @@ func _run() -> void:
 		and (obj_src.get("refs", []) as Array).size() == 0)
 	# 2026-12-27 目标轮 3：局内战斗 UI 深色三线迁移（第一批 7 + 第二批 10 =17 类 ×3 线）
 	var mig_specs: Array = [
-		["panel.vitals_plate", Vector2(1024, 320), 0], ["panel.wave_bar", Vector2(512, 128), 0],
-		["button.panel_character_skill", Vector2(512, 512), 70], ["button.panel_info_battle", Vector2(512, 128), 0],
+		["panel.vitals_plate", Vector2(286, 90), 0], ["panel.wave_bar", Vector2(252, 60), 0],
+		["button.panel_character_skill", Vector2(500, 520), 70], ["button.panel_info_battle", Vector2(512, 128), 0],
 		["button.panel_info_unit", Vector2(256, 256), 35], ["button.panel_info_preview", Vector2(512, 256), 0],
-		["panel.battle_result", Vector2(1024, 576), 0], ["dialogue.chat_frame", Vector2(640, 400), 68],
+		["panel.battle_result", Vector2(560, 315), 0], ["dialogue.chat_frame", Vector2(640, 400), 68],
 		["panel.story_title_card", Vector2(1024, 256), 0], ["button.avatar_frame_inscene", Vector2(227, 227), 0],
 		["button.avatar_frame_shield", Vector2(256, 256), 0], ["button.avatar_frame_strike", Vector2(256, 256), 0],
 		["button.avatar_frame_support", Vector2(256, 256), 0], ["button.hud_skill_toggle", Vector2(256, 256), 0],
@@ -594,10 +596,20 @@ func _run() -> void:
 				and str(src.get("glass_line", "")) == line
 			if line != "vodyanitsa":
 				ok_row = ok_row and bool(src.get("reserved_for_line", false))
-			elif base_key == "panel.wave_bar":
-				ok_row = ok_row and not src.has("previous_sha256")
 			else:
 				ok_row = ok_row and not str(src.get("previous_sha256", "")).is_empty()
+			# 2026-12-27 目标轮 4：8 类动态玻璃花边框（4 固定 mask + 4 解析圆角）；其余 9 类保持浅烟 baked
+			if base_key in ["button.panel_character_skill", "button.panel_info_battle", "button.panel_info_unit",
+					"button.panel_info_preview", "panel.battle_result", "panel.vitals_plate", "panel.wave_bar",
+					"dialogue.chat_frame"]:
+				var want_dyn: String = "analytic_rect" if base_key in ["button.panel_info_battle", "button.panel_info_unit",
+					"button.panel_info_preview", "dialogue.chat_frame"] else "mask"
+				ok_row = ok_row and str(src.get("glass_dynamic", "")) == want_dyn
+				if want_dyn == "mask":
+					var mp: String = str(src.get("mask_path", ""))
+					ok_row = ok_row and mp.begins_with("res://data/ui/glass_masks/") and FileAccess.file_exists(mp) 						and str(src.get("mask_sha256", "")) == FileAccess.get_sha256(mp) 						and FileAccess.file_exists(str(src.get("mask_meta", "")))
+				else:
+					ok_row = ok_row and not src.has("mask_path")
 			if not ok_row:
 				mig_bad.append(key)
 				mig_ok = false

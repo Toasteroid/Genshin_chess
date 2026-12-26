@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "panel_character_skill.png",
+  "source_sha256": "1a8ff6285b622d0b0de658b860be6a0cea687077e76a9912f2473f1ea199d13e",
+  "source_size": [
+    500,
+    520
+  ],
+  "mask": "panel_character_skill_glassmask.png",
+  "mask_sha256": "163d5f3f2b365dedc70a2aabd584319eb2b99ba1f19a7552523956852d9d2aa0",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 211754,
+  "interior_px": 211754,
+  "filled_holes_px": 4401,
+  "filled_holes_count": 69,
+  "fill_region_px": 235305,
+  "silhouette_px": 235305,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 37,
+  "export": {
+    "candidate_file": "vodyanitsa_button.panel_character_skill_A.png",
+    "candidate_sha256": "dd813e8b5554b7a940e5b88f62044882df7dcb3a8c79d4b70e0b485ab23b43df",
+    "candidate_size": [
+      1024,
+      1064
+    ],
+    "crop_bbox_xyxy": [
+      15,
+      14,
+      1011,
+      1050
+    ],
+    "crop_size": [
+      996,
+      1036
+    ],
+    "target_size": [
+      500,
+      520
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      484,
+      504
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=button.panel_character_skill job=imy4m5hi57760b0 idx=0 selection=user_delegated_self_judge"
+  }
+}

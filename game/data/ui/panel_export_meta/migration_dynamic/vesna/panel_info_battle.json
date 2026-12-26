@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vesna_button.panel_info_battle_B.png",
+    "candidate_sha256": "1401060f60ed8cd720d4f3dfaabe43e19b7f2dccf093dcd2e5a27f67c622ce30",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      18,
+      14,
+      2030,
+      498
+    ],
+    "crop_size": [
+      2012,
+      484
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vesna key=button.panel_info_battle job=imy4m63wwaf072d idx=1 selection=user_delegated_self_judge"
+  }
+}

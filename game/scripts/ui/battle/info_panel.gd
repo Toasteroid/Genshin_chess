@@ -1,5 +1,6 @@
 class_name BattleInfoPanel
 extends Control
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 ## 表现层：右方信息辅助栏（UI-10）。
 ##
 ## 依据《玩家操控UI.md》1.3：显示「当前操控角色」与「当前选中敌人」两块，
@@ -37,6 +38,8 @@ var _collapsed: Dictionary = {
 }
 ## 每个可点分段的标题区域（用于点击展开/收起），由 _draw() 填充
 var _header_hits: Array = []
+## 2026-12-27 动态大面板：每张卡片用 holder 承载玻璃背景（PanelContainer 是容器，不能直接塞背景子节点）。
+var _card_holders: Dictionary = {}
 
 
 func configure(scenario: BattleScenario) -> void:
@@ -250,6 +253,7 @@ func _refresh_ui() -> void:
 	for child: Node in _root.get_children():
 		_root.remove_child(child)
 		child.queue_free()
+	_card_holders.clear()
 	_build_battle_info_card()
 	_build_unit_card(_current, false)
 	_build_unit_card(_target, true)
@@ -310,10 +314,42 @@ func content_global_rect() -> Rect2:
 
 
 func _card(kind: StringName) -> PanelContainer:
+	var holder: Control = Control.new()
+	holder.name = "InfoGlassCard"
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var card: PanelContainer = PanelContainer.new()
+	card.name = "Card"
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", BattleStyleClass.info_card_style(kind))
+	holder.add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sync_card_holder_min(holder, card)
+	card.minimum_size_changed.connect(_sync_card_holder_min.bind(holder, card))
+	card.resized.connect(_sync_card_holder_min.bind(holder, card))
+	_card_holders[card] = holder
+	var base_key: String = str(BattleStyleClass.INFO_CARD_TEXTURE_BATTLE_KEY)
+	if kind == BattleStyleClass.INFO_CARD_UNIT:
+		base_key = str(BattleStyleClass.INFO_CARD_TEXTURE_UNIT_KEY)
+	elif kind == BattleStyleClass.INFO_CARD_PREVIEW:
+		base_key = str(BattleStyleClass.INFO_CARD_TEXTURE_PREVIEW_KEY)
+	BattleGlassClass.attach(holder, BattleStyleClass.dynamic_glass_border_texture(base_key), null, "card",
+		BattleStyleClass.dynamic_glass_overrides(base_key, "card", {"rect_inset_px": 10.0, "rect_radius_px": 18.0}))
 	return card
+
+
+func _sync_card_holder_min(holder: Control, card: PanelContainer) -> void:
+	if holder == null or not is_instance_valid(holder) or card == null or not is_instance_valid(card):
+		return
+	holder.custom_minimum_size = card.get_combined_minimum_size()
+
+
+func _add_card(card: PanelContainer) -> void:
+	var holder: Variant = _card_holders.get(card)
+	if holder is Control:
+		_root.add_child(holder as Control)
+	else:
+		_root.add_child(card)
 
 
 func _chip_row(texts: Array[String], colors: Array[Color]) -> Control:
@@ -335,7 +371,7 @@ func _build_battle_info_card() -> void:
 		BattleStyleClass.INFO_BATTLE_INFO_COLOR, true))
 	for line: String in _battle_info:
 		body.add_child(UiStyleClass.label(line, 12, BattleStyleClass.INFO_TEXT_DIM))
-	_root.add_child(card)
+	_add_card(card)
 
 
 func _build_unit_card(unit: UnitState, is_target: bool) -> void:
@@ -369,7 +405,7 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 		if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
 			body.add_child(UiStyleClass.label("武器特效：连击（命中后可额外追击 1 次，0 AP）", 11,
 				BattleStyleClass.INFO_HIGHLIGHT))
-	_root.add_child(card)
+	_add_card(card)
 
 
 func _add_section(body: VBoxContainer, section: String, lines_body: PackedStringArray) -> void:
@@ -459,7 +495,7 @@ func _build_preview_card() -> void:
 		_last_formula = ""
 		for line: String in _preview.describe():
 			body.add_child(UiStyleClass.label(line, 12, BattleStyleClass.INFO_ERROR))
-		_root.add_child(card)
+		_add_card(card)
 		return
 	_last_formula = _formula_bbcode()
 	var formula: RichTextLabel = RichTextLabel.new()
@@ -472,7 +508,7 @@ func _build_preview_card() -> void:
 	for line: String in _preview.describe():
 		body.add_child(UiStyleClass.label(line, 11, BattleStyleClass.INFO_TEXT_DIM))
 	_add_section(body, SECTION_SOURCES, _preview.sources_lines())
-	_root.add_child(card)
+	_add_card(card)
 
 
 func _formula_bbcode() -> String:

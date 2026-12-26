@@ -17,6 +17,12 @@ uniform float sdf_range_px = 32.0;
 uniform vec2 mask_texel_size = vec2(0.001, 0.001);
 uniform vec2 screen_pixel_size = vec2(0.00052083, 0.00092593);
 uniform float border_overlay = 0.0; // 0=花边由上层 StyleBox 画（Panel 组件）；1=本 shader 叠加花边（自绘组件）
+// 2026-12-27 动态大面板：rect_mode=1 时用解析圆角矩形 SDF（像素单位，随控件尺寸实时更新），
+// 供响应式/九宫格面板（INFO 卡片、台词框）复用同一套玻璃/模糊/镜片效果，不依赖固定尺寸 mask 贴图。
+uniform float rect_mode = 0.0;
+uniform vec2 rect_size_px = vec2(100.0, 100.0);
+uniform float rect_inset_px = 10.0;
+uniform float rect_radius_px = 18.0; // 0=花边由上层 StyleBox 画（Panel 组件）；1=本 shader 叠加花边（自绘组件）
 
 uniform vec4 tint_color : source_color = vec4(0.90, 0.88, 0.84, 1.0);
 uniform float tint_strength = 0.26;
@@ -32,6 +38,18 @@ uniform float opacity = 1.0;
 
 float decode_sdf(vec4 m) {
 	return (m.g * 2.0 - 1.0) * sdf_range_px;
+}
+
+float sdf_at(vec2 uv) {
+	if (rect_mode > 0.5) {
+		vec2 half = max(vec2(1.0), rect_size_px * 0.5 - vec2(rect_inset_px));
+		float r = min(rect_radius_px, min(half.x, half.y));
+		vec2 p = (uv - vec2(0.5)) * rect_size_px;
+		vec2 q = abs(p) - (half - vec2(r));
+		float sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+		return -sd;
+	}
+	return decode_sdf(texture(mask_tex, uv));
 }
 
 vec3 blur_screen(vec2 uv) {
@@ -53,16 +71,15 @@ vec3 blur_screen(vec2 uv) {
 }
 
 void fragment() {
-	vec4 m = texture(mask_tex, UV);
-	float sdf = decode_sdf(m);
+	float sdf = sdf_at(UV);
 	float inside = smoothstep(-0.75, 0.75, sdf) * opacity;
 	if (inside <= 0.002 && border_overlay < 0.5) {
 		discard;
 	}
-	float sdf_r = decode_sdf(texture(mask_tex, UV + vec2(mask_texel_size.x, 0.0)));
-	float sdf_l = decode_sdf(texture(mask_tex, UV - vec2(mask_texel_size.x, 0.0)));
-	float sdf_d = decode_sdf(texture(mask_tex, UV + vec2(0.0, mask_texel_size.y)));
-	float sdf_u = decode_sdf(texture(mask_tex, UV - vec2(0.0, mask_texel_size.y)));
+	float sdf_r = sdf_at(UV + vec2(mask_texel_size.x, 0.0));
+	float sdf_l = sdf_at(UV - vec2(mask_texel_size.x, 0.0));
+	float sdf_d = sdf_at(UV + vec2(0.0, mask_texel_size.y));
+	float sdf_u = sdf_at(UV - vec2(0.0, mask_texel_size.y));
 	vec2 grad = vec2(sdf_r - sdf_l, sdf_d - sdf_u) * 0.5;
 	vec2 n_in = normalize(grad + vec2(1e-5));
 	float depth = clamp(sdf, 0.0, bevel_px);

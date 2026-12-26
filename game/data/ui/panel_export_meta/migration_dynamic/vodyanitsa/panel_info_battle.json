@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vodyanitsa_button.panel_info_battle_A.png",
+    "candidate_sha256": "2e8b8f02b19ce4983b5dbe54c36e91ae7662c58b73d3df80e0e421749045ac2c",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      20,
+      19,
+      2028,
+      492
+    ],
+    "crop_size": [
+      2008,
+      473
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=button.panel_info_battle job=imy4m5hibab6fdd idx=0 selection=user_delegated_self_judge"
+  }
+}

@@ -399,6 +399,53 @@ static func glass_text_secondary() -> Color:
 	return glass_palette().get("text_secondary", Color(0.78, 0.847, 0.91, 1.0))
 
 
+## 2026-12-27 动态大面板：透明花边框 + BattleGlass 动态模糊（固定尺寸用 mask；响应式/九宫格用 rect_mode 解析圆角）。
+## 有独立遮罩的 4 类（与技能条/任务面板同法）；其余 4 类（INFO 三卡/台词框）由 shader 解析圆角遮罩，不绑固定 mask。
+const DYNAMIC_GLASS_MASKS: Dictionary = {
+	"button.panel_character_skill": "panel_character_skill_glassmask.png",
+	"panel.battle_result": "battle_result_panel_glassmask.png",
+	"panel.vitals_plate": "vitals_plate_glassmask.png",
+	"panel.wave_bar": "wave_bar_glassmask.png",
+}
+
+
+static func dynamic_glass_border_texture(base_key: String) -> Texture2D:
+	return UiStyleClass.ui_texture(line_asset_key(base_key))
+
+
+static func dynamic_glass_mask_path(base_key: String, line: String = "") -> String:
+	var fname: String = str(DYNAMIC_GLASS_MASKS.get(base_key, ""))
+	if fname.is_empty():
+		return ""
+	var l: String = line if GLASS_LINE_ASSETS.has(line) else _glass_line
+	var prefix: String = "" if l == GLASS_DEFAULT_LINE else "lines/" + l + "/"
+	return "res://data/ui/glass_masks/" + prefix + fname
+
+
+static func dynamic_glass_mask_texture(base_key: String, line: String = "") -> Texture2D:
+	var path: String = dynamic_glass_mask_path(base_key, line)
+	if path.is_empty():
+		return null
+	return load(path) as Texture2D
+
+
+static func dynamic_glass_textures(base_key: String, line: String = "") -> Array:
+	return [dynamic_glass_border_texture(line_asset_key(base_key, line)), dynamic_glass_mask_texture(base_key, line)]
+
+
+## 传给 BattleGlass 的动态面板覆盖参数：固定 mask 类直接用 glass_overrides；
+## 响应式类（INFO 卡片/台词框）追加 rect_mode=1 解析圆角遮罩（inset/radius 可按组件覆盖）。
+static func dynamic_glass_overrides(base_key: String, kind: String = "hud", extra: Dictionary = {}) -> Dictionary:
+	var out: Dictionary = glass_overrides(kind)
+	if not DYNAMIC_GLASS_MASKS.has(base_key):
+		out["rect_mode"] = 1.0
+		out["rect_inset_px"] = float(extra.get("rect_inset_px", 10.0))
+		out["rect_radius_px"] = float(extra.get("rect_radius_px", 18.0))
+	for k: Variant in extra.keys():
+		out[str(k)] = extra[k]
+	return out
+
+
 static func hud_skill_strip_glass_textures(line: String = "") -> Array:
 	return [UiStyleClass.ui_texture(skill_strip_key_for_line(line)), load(skill_strip_mask_path(line)) as Texture2D]
 

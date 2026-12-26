@@ -131,6 +131,12 @@ func _build_chat() -> void:
 	_chat.mouse_filter = Control.MOUSE_FILTER_STOP
 	_chat.gui_input.connect(_on_chat_gui_input)
 	add_child(_chat)
+	# 2026-12-27 动态大面板：台词框透明花边(9宫格) + 运行时解析圆角遮罩 BattleGlass（保持全宽贴底布局；尺寸随分辨率刷新）
+	var chat_gt: Array = BattleStyleClass.dynamic_glass_textures("dialogue.chat_frame")
+	var chat_glass: ColorRect = BattleGlassClass.attach(_chat, chat_gt[0] as Texture2D, null, "hud",
+		BattleStyleClass.dynamic_glass_overrides("dialogue.chat_frame", "hud", {"rect_inset_px": 12.0, "rect_radius_px": 22.0}))
+	if chat_glass == null:
+		push_error("StoryView: 台词框 BattleGlass 动态背景创建失败（保留花边/文字，玻璃层缺失）")
 
 	_speaker = Label.new()
 	_speaker.name = "Speaker"

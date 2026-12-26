@@ -9,6 +9,7 @@ extends RefCounted
 
 ## 标题/成绩/评价字号统一在 BattleStyle（2026-12-27 皮肤层解耦）。
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 
 signal retry_pressed
 signal continue_pressed
@@ -91,6 +92,21 @@ func build_ui() -> void:
 	BattleStyleClass.apply_result_button(continue_button, true)
 	continue_button.pressed.connect(func() -> void: continue_pressed.emit())
 	buttons.add_child(continue_button)
+	# 2026-12-27 动态大面板：结算底板玻璃宿主（加在 PanelContainer 之前 => 玻璃垫在透明花边下方；容器自身不挂子节点）
+	var glass_host: Control = Control.new()
+	glass_host.name = "ResultGlassHost"
+	glass_host.anchor_left = 0.5
+	glass_host.anchor_top = 0.5
+	glass_host.anchor_right = 0.5
+	glass_host.anchor_bottom = 0.5
+	glass_host.offset_left = -card_size.x * 0.5
+	glass_host.offset_top = -card_size.y * 0.5
+	glass_host.offset_right = card_size.x * 0.5
+	glass_host.offset_bottom = card_size.y * 0.5
+	glass_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var result_gt: Array = BattleStyleClass.dynamic_glass_textures("panel.battle_result")
+	BattleGlassClass.attach(glass_host, result_gt[0] as Texture2D, result_gt[1] as Texture2D, "card", BattleStyleClass.dynamic_glass_overrides("panel.battle_result", "card"))
+	layer.add_child(glass_host)
 	layer.add_child(panel)
 	layer.visible = false
 

@@ -141,3 +141,24 @@
 - **金标/测试**：更新 `battle_ui_skin_golden.json`（toast/toggle/round_label/cover/character_panel/info_panel/turn_order_bar/turn_banner/wave_bar/story_view/save_slot_picker/pause_menu/battle_result；slot 已在上一轮）；`test_ui_asset_catalog` 38→**40 项**（173/203 计数 + 迁移 17 类三线检查）；`test_battle_glass` 16→**17 项**；`test_battle_ui_decoupling` 135 项（key 数 45）；`test_hud_layout` 22 等同步。**全量门禁 PASS：251 套件 / 10,061 断言 / 0 失败 / WALL 54.1s**；`volume_fingerprints.json` 重签。
 - **实拍（本地留档 `_vendor/glass_evidence/`）**：`实装_三线迁移_特训_1920x1080.png`（三量表/波次条/SKIP/INFO/技能/掩体/任务面板/技能条全部深色）、`实装_三线迁移_特训_超宽2560x1080.png`、`实装_三线迁移_特训_4x3_1024x768.png`、`实装_三线迁移_3v3面板_1920x1080.png`（角色技能面板/三张 INFO 卡/行动轴/横幅/己方头像框）、`实装_三线迁移_暂停菜单.png`、`实装_三线迁移_结算页.png`、`实装_三线迁移_存档槽位.png`、`实装_三线迁移_开场标题卡.png`、`实装_三线迁移_对话与任务.png`、`实装_三线迁移_总览.png`。
 - **仍未做/说明**：GL 帧率/GPU 未实测；薇斯纳/奥黛塔线暂无真实关卡，仅 catalog/按线路径/自动化检查（未实拍）；生成整图为不透明烟玻璃内填（非动态 BattleGlass；技能条/任务面板仍 BattleGlass）；超宽/4:3 自动化套件通过且已实拍；1280×1024(5:4) 未单独截图。
+
+## 9. 动态玻璃填充（目标轮 4：大面积组件 + 台词框，透明花边框 + BattleGlass 动态模糊）
+
+**用户确认口径**：大面积组件（不含横幅）与对话框改为半透明 + 模糊，直接复用底部技能栏方法；较小图标/胶囊/小方框不做。用户确认范围 = 角色技能面板、INFO 三卡（战斗信息/单位/开火预判）、结算页底板、Galgame 台词框、再加上三量表底板与波次条；开场标题卡不做；保持台词框全宽贴底布局（玻璃用按实际尺寸的圆角内区遮罩，不改布局）。
+
+- **新增素材**：8 类 ×3 线 =24 张透明内区花边框（全部重新走 `game_material` image 管线，每件 2 候选由我按“克制纤细”自选，用户确认“要选中空透明的”；内部中心 alpha=0、最外 1px alpha=0、四周留边 8px）：
+  - 固定 mask（与技能条/任务面板同法，`ui_glass_export.py` 生成遮罩）：`button.panel_character_skill` 500×520（九宫格 70）、`panel.battle_result` 560×315、`panel.vitals_plate` 286×90、`panel.wave_bar` 252×60；
+  - 解析圆角遮罩（`--no-mask`，运行时按控件实际尺寸在 shader 计算圆角矩形 SDF，不绑固定 mask）：`button.panel_info_battle` 512×128、`button.panel_info_unit` 256×256（九宫格 35）、`button.panel_info_preview` 512×256、`dialogue.chat_frame` 640×400（九宫格 68，保持全宽贴底，inset 12 / radius 22）。
+  - 基础 8 路径覆盖 + 16 变体（`button/lines/{vesna,odette}/`）；遮罩放 `data/ui/glass_masks/`（基础 4 + `lines/` 12 张 + 对应 meta，键名沿用 `button.panel_character_skill.json` 等）；导出 meta 归档 `data/ui/panel_export_meta/migration_dynamic/<line>/`；旧浅烟 baked 24 张备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`（backup.json 记录 previous sha）。选定总览 `_vendor/glass_evidence/动态玻璃花边选定三线素材.png`，候选总览 `动态玻璃花边候选_{vodyanitsa,vesna,odette}.png`。
+- **catalog**：8 类 ×3 线 provenance 更新为动态玻璃（新 job/候选/尺寸/sha、`previous_sha256` 指向旧 baked、`processing: ...+glassmask` 或 `...(no_mask)`、`glass_dynamic: mask|analytic_rect`、`mask_path/mask_sha256/mask_meta`、tags `dynamic_glass/migration_dynamic`）；key/文件数仍 **173 / 203**（遮罩不计入清单登记文件数）。
+- **BattleGlass 扩展**：`battle_glass.gdshader` 新增 `rect_mode / rect_size_px / rect_inset_px / rect_radius_px`——`rect_mode=1` 用解析圆角矩形 SDF（像素单位，随控件尺寸刷新），复用同一套背景模糊/边缘折射/内沿高光；`BattleGlass.make_material/attach` 在 rect_mode 下允许 `mask_tex=null`（绑定 1×1 占位纹理），`_sync_backdrop` 随 owner 尺寸更新 `rect_size_px/mask_texel_size`；固定 mask 类路径不变。
+- **组件接入（全部表现层）**：
+  - `CharacterSkillPanel`：Panel 直接 `BattleGlass.attach`（mask 500×520，StyleBox 透明花边在上层）；
+  - `BattleResultLayer`：新增 `ResultGlassHost`（560×315，Center 锚点与面板重合，加在 `ResultPanel` 之前；PanelContainer 自身不挂玻璃子节点）；
+  - `BattleInfoPanel._card`：PanelContainer 外包 `InfoGlassCard` holder（`_sync_card_holder_min` 同步高度），holder 挂解析圆角玻璃（inset 10 / radius 18），`_add_card` 负责入树；
+  - `VitalsBars`：新增 `plate_rect_for(size)`（286×90, offset -8,-7）；`BattleHud` 在三量表前插入 `VitalsGlassHost`（同一矩形，先绘制），VitalsBars `_draw` 画透明花边框；
+  - `WaveBar`：`_ready` 加载花边框并 `attach` mask 玻璃（252×60），`_draw` 画花边框；
+  - `StoryView._build_chat`：NinePatchRect 台词框直接 `attach` 解析圆角玻璃（inset 12 / radius 22），9 宫格花边仍由 NinePatchRect 绘制；保持全宽贴底与九宫格布局。
+- **守卫/测试**：`test_ui_asset_catalog`（40 项，更新 8 类尺寸/provenance/mask 并新增 `glass_dynamic` + mask 存在/sha/meta 检查；`panel.wave_bar` 现在也要求 previous_sha256）；`test_battle_glass` 17→**23 项**（新增：8 类×3 线透明花边框尺寸/中心透明/最外 1px 透明/4 固定 mask 与 4 解析圆角无 mask；真实场景角色技能面板/WaveBar/VitalsGlassHost/INFO holder/台词框/结算玻璃宿主检查）；相关套件 `test_character_skill_panel` 18、`test_ui_battle_info_panel` 33、`test_battle_result` 30、`test_ui_vitals_bars` 13、`test_story_view` 23、`test_ui_aspect` 104、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_turn_banner` 22 全绿。**全量门禁 251 套件 / 10,067 断言 / 0 失败 / WALL 58s**；volume_fingerprints 重签。
+- **实拍（`_vendor/glass_evidence/实装_动态玻璃_*`）**：特训 1920×1080 / 超宽 2560×1080 / 4:3 1024×768（三量表、波次条、开关、目标、技能条）、3v3 面板 1920×1080（角色技能面板/INFO 三卡/行动轴/横幅/头像框）、结算页、对话与任务、总览；可见大面积组件内部已随背景实时模糊，台词框仍全宽贴底。
+- **未验证/说明**：GL 帧率/GPU 未实测（动态玻璃组件数量增加：角色面板/INFO 最多 2 卡/结算/台词框/三量表/波次条/技能条/任务面板）；薇斯纳/奥黛塔线暂无真实关卡，动态玻璃与按线花边框仅自动化检查覆盖、未实拍；开场标题卡/回合与胜负横幅/翼饰/HUD 三开关/头像框/小图标胶囊按口径保持 baked；INFO/台词框圆角解析遮罩为近似内区（inset/radius 可后续微调），当前实拍未见玻璃越出花边。

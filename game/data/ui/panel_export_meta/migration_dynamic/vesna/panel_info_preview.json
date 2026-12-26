@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vesna_button.panel_info_preview_A.png",
+    "candidate_sha256": "2a5b4d701e69e27c8b81bf32580229aab906eb1b6150ce8512d418f0feb222d9",
+    "candidate_size": [
+      1536,
+      768
+    ],
+    "crop_bbox_xyxy": [
+      24,
+      23,
+      1512,
+      746
+    ],
+    "crop_size": [
+      1488,
+      723
+    ],
+    "target_size": [
+      512,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vesna key=button.panel_info_preview job=imy4m63x67ba4b6 idx=0 selection=user_delegated_self_judge"
+  }
+}

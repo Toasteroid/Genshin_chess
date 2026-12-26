@@ -2836,7 +2836,9 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 70,
@@ -2844,7 +2846,7 @@
         "right": 70,
         "bottom": 70
       },
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×512，九宫格 margin 70，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_character_skill.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，500×520，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -2853,35 +2855,39 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_character_skill.png",
-            "job_id": "imy4kyvdy55c75f",
+            "job_id": "imy4m5hi57760b0",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
             "source_size": [
               1024,
-              1024
+              1064
             ],
             "crop_bbox_xyxy": [
-              99,
-              108,
-              923,
-              915
+              15,
+              14,
+              1011,
+              1050
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              496,
-              496
+              484,
+              504
             ],
             "final_size": [
-              512,
-              512
+              500,
+              520
             ],
-            "source_sha256": "233938fd51c05295efa1985064329c999df40dfe23583f62a77e22289bcf4bf3",
-            "sha256": "c09302d022cb41104c39877ad4d33474945e0cee8fec8096640ef79765d72f51",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "dd813e8b5554b7a940e5b88f62044882df7dcb3a8c79d4b70e0b485ab23b43df",
+            "sha256": "1a8ff6285b622d0b0de658b860be6a0cea687077e76a9912f2473f1ea199d13e",
+            "previous_sha256": "c09302d022cb41104c39877ad4d33474945e0cee8fec8096640ef79765d72f51",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "be22adbf03bd0166249d0d28835084b633ce2e184445bc92e53586a6c4814ea8"
+            "glass_dynamic": "mask",
+            "mask_path": "res://data/ui/glass_masks/panel_character_skill_glassmask.png",
+            "mask_sha256": "163d5f3f2b365dedc70a2aabd584319eb2b99ba1f19a7552523956852d9d2aa0",
+            "mask_meta": "res://data/ui/glass_masks/button.panel_character_skill.json"
           }
         ]
       }
@@ -2895,7 +2901,9 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -2903,7 +2911,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×128，九宫格 margin 0，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_info_battle.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，512×128，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -2912,7 +2920,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_info_battle.png",
-            "job_id": "imy4ky7fd1e85d2",
+            "job_id": "imy4m5hibab6fdd",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -2921,10 +2929,10 @@
               512
             ],
             "crop_bbox_xyxy": [
-              4,
-              10,
-              2044,
-              502
+              20,
+              19,
+              2028,
+              492
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -2935,12 +2943,13 @@
               512,
               128
             ],
-            "source_sha256": "1068e1259a563b1c3479259ae2dacadd62326f554a33a1258064f51468520f43",
-            "sha256": "f09d3bd0dd6622362ed2ae39721d87871ea7bb5c814743f5a1a7da39ec5f6786",
+            "source_sha256": "2e8b8f02b19ce4983b5dbe54c36e91ae7662c58b73d3df80e0e421749045ac2c",
+            "sha256": "359c6d00fa923dbc5e145a12b14fa3b30d7a44815a21c9b82f899bf16bcfef09",
+            "previous_sha256": "f09d3bd0dd6622362ed2ae39721d87871ea7bb5c814743f5a1a7da39ec5f6786",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "4ee38092208940abdebc716ad602e443424764cc5837a99e30a0b064f50d0985"
+            "glass_dynamic": "analytic_rect"
           }
         ]
       }
@@ -2954,7 +2963,9 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 35,
@@ -2962,7 +2973,7 @@
         "right": 35,
         "bottom": 35
       },
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，256×256，九宫格 margin 35，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_info_unit.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，256×256，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -2971,7 +2982,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_info_unit.png",
-            "job_id": "imy4kyvfd27b150",
+            "job_id": "imy4mafbke29495",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -2980,10 +2991,10 @@
               1024
             ],
             "crop_bbox_xyxy": [
-              63,
-              66,
-              954,
-              957
+              40,
+              45,
+              978,
+              982
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -2994,12 +3005,13 @@
               256,
               256
             ],
-            "source_sha256": "f5933fac89b71e6d3166f5d8636ebe66aca7ccd4d9e5fb165470fbd83155b75f",
-            "sha256": "9f8246538dce47773224e92fb6431329ac4cd052fa5352a9825c362c91c1a06c",
+            "source_sha256": "9e9007028785db3215e4e03032106dfd59b7ae872eec1b27252dd19a1b774c28",
+            "sha256": "f8aa4bfcab5d00c63286fbf2f75df3a38c0e1f80c3e9728e287648c51df12782",
+            "previous_sha256": "9f8246538dce47773224e92fb6431329ac4cd052fa5352a9825c362c91c1a06c",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "63003e8a2b120dee3d06851c382d99696ac6399965ae73e24d77271a07c82068"
+            "glass_dynamic": "analytic_rect"
           }
         ]
       }
@@ -3013,7 +3025,9 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -3021,7 +3035,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×256，九宫格 margin 0，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 button.panel_info_preview.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，512×256，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3030,19 +3044,19 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/panel_info_preview.png",
-            "job_id": "imy4kyvfx2f4aed",
-            "index": 0,
+            "job_id": "imy4m5hio049ee4",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               1536,
               768
             ],
             "crop_bbox_xyxy": [
-              26,
-              22,
-              1502,
-              739
+              36,
+              31,
+              1494,
+              738
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -3053,12 +3067,13 @@
               512,
               256
             ],
-            "source_sha256": "509b0ac1762b0267d7da22b51926586c6c30a0438aafc88018cf26f5544b28f6",
-            "sha256": "0f7acdad5889c2f8babb1e59585b10c45d5c426bb73383e238ec95b9cd0fd39e",
+            "source_sha256": "9dabdef7ba62be160b6dc9b7d3b1ceb65f1ebbc7780abec9809915d916bf392d",
+            "sha256": "1516d95c48937996e9e7091600273cecf8f060d06bf279c34ca95e0161ffd15f",
+            "previous_sha256": "0f7acdad5889c2f8babb1e59585b10c45d5c426bb73383e238ec95b9cd0fd39e",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "f9922726f0469618de6ac216084886080e1484787b3128c7100862a9564f1fae"
+            "glass_dynamic": "analytic_rect"
           }
         ]
       }
@@ -3675,7 +3690,9 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch2"
+        "migration_batch2",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 68,
@@ -3683,7 +3700,7 @@
         "right": 68,
         "bottom": 68
       },
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，640×400，九宫格 margin 68，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 dialogue.chat_frame.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，640×400，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3692,7 +3709,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/dialogue_chat_frame.png",
-            "job_id": "imy4l7zg5eea30f",
+            "job_id": "imy4m5hj740eddd",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -3701,10 +3718,10 @@
               960
             ],
             "crop_bbox_xyxy": [
-              37,
-              49,
-              1494,
-              908
+              99,
+              111,
+              1437,
+              848
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -3715,12 +3732,13 @@
               640,
               400
             ],
-            "source_sha256": "6e563bea6483b53adb625ed4ef21e303be6ad567cf1826d63b768ac4c655f62f",
-            "sha256": "d3eb75eb24ad0a0aae5ceb547ab6a87e9df94169347fe9baa010bd014229d24c",
+            "source_sha256": "cf428d9c17159ad05d2228053179311b5ea79ac6d8d30313432c43d2abb2f6f7",
+            "sha256": "4158a7cb4f2776c1933b1b4024c64dbb672429fd6614592c874a7ffcdc8b3621",
+            "previous_sha256": "d3eb75eb24ad0a0aae5ceb547ab6a87e9df94169347fe9baa010bd014229d24c",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "1c709deb70a83520ebb85d198688d802e21a591198c17bc3b789e0e81440d052"
+            "glass_dynamic": "analytic_rect"
           }
         ]
       }
@@ -3734,10 +3752,12 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": null,
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，1024×576，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.battle_result.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，560×315，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3746,7 +3766,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/battle_result_panel.png",
-            "job_id": "imy4l0x1m4eb789",
+            "job_id": "imy4m5hit899180",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
@@ -3755,26 +3775,30 @@
               864
             ],
             "crop_bbox_xyxy": [
-              20,
-              24,
-              1515,
-              840
+              67,
+              62,
+              1469,
+              791
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              1008,
-              560
+              544,
+              299
             ],
             "final_size": [
-              1024,
-              576
+              560,
+              315
             ],
-            "source_sha256": "252e99d2ff61806271536c9e09e0df09ad44e08de6c57ac084932837644ca4e7",
-            "sha256": "34157d4e9ca647c898aec2f96b13b75b28f2d8da94615566b32c91c401bb8d1a",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "fd6d9113139aa0e958f8ac6ea301f08dadb3f9194ff921016c9255870f888ea2",
+            "sha256": "ac5c0af21055b3698c76e26c0368be7bbf153e1417eda873f0fbf2ba0c597025",
+            "previous_sha256": "34157d4e9ca647c898aec2f96b13b75b28f2d8da94615566b32c91c401bb8d1a",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "2921ac9e7b231286688c82dcb04b349097b6139a56d812b510b701db1c170492"
+            "glass_dynamic": "mask",
+            "mask_path": "res://data/ui/glass_masks/battle_result_panel_glassmask.png",
+            "mask_sha256": "67e123b594bfb3bb72d161f4598f1f45044a38fd2bba489067dbda2c7327ed1b",
+            "mask_meta": "res://data/ui/glass_masks/panel.battle_result.json"
           }
         ]
       }
@@ -3788,10 +3812,12 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": null,
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，1024×320，整图，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.vitals_plate.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，286×90，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3800,35 +3826,39 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/vitals_plate.png",
-            "job_id": "imy4ky7eyc57274",
-            "index": 1,
+            "job_id": "imy4m5hiy82d11e",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1792,
               560
             ],
             "crop_bbox_xyxy": [
-              11,
-              11,
-              1779,
-              550
+              42,
+              39,
+              1753,
+              521
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              1008,
-              304
+              270,
+              74
             ],
             "final_size": [
-              1024,
-              320
+              286,
+              90
             ],
-            "source_sha256": "665847803447f779a7831d14d7e82e5e8eb18ba8fe5338f6c4d991daed56bed0",
-            "sha256": "457e215214e195a223c3a9fead746b59aa705e4b91b49f072e79f9ddce2d9f15",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "e25bb3da16aa40d62b97002b31d1b0434e977680b049a438f68808510073a287",
+            "sha256": "3ec31fa7d9707c790be8199e14661ac75114c00e06969e3ae2328d90518ec8a4",
+            "previous_sha256": "457e215214e195a223c3a9fead746b59aa705e4b91b49f072e79f9ddce2d9f15",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vodyanitsa",
-            "previous_sha256": "eb90c2c056ff05773fbccdac22885b30dfce105e35fcd64b82756f480691b71a"
+            "glass_dynamic": "mask",
+            "mask_path": "res://data/ui/glass_masks/vitals_plate_glassmask.png",
+            "mask_sha256": "52276308ff36602c5310e7f91de979dd8cdfc2adf5d85e702ade8663268c0fb2",
+            "mask_meta": "res://data/ui/glass_masks/panel.vitals_plate.json"
           }
         ]
       }
@@ -4116,10 +4146,12 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": null,
-      "usage": "薇斯纳线·暗林苔绿 储备素材（1024×320，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，286×90，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4128,35 +4160,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/vitals_plate.png",
-            "job_id": "imy4kze5c6b9745",
-            "index": 1,
+            "job_id": "imy4m63xgbd84bb",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1792,
               560
             ],
             "crop_bbox_xyxy": [
-              15,
-              10,
-              1777,
-              548
+              11,
+              14,
+              1779,
+              547
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              1008,
-              304
+              270,
+              74
             ],
             "final_size": [
-              1024,
-              320
+              286,
+              90
             ],
-            "source_sha256": "95fac8a9398db557bb27122f1da931d10e74cce63dad0c29ca1c53d6013e089d",
-            "sha256": "cd7359b50d78941d9bdd86f93102fe2771af72a48adef4bf36c22c9835e55514",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "64079d074740e76c77ca415a59c157daf07ff953d5f8113688a9d0917b766b80",
+            "sha256": "7928114a6bba99f784a731992cfdd429e0de47607f5d7aabde637c3592b6dc9f",
+            "previous_sha256": "cd7359b50d78941d9bdd86f93102fe2771af72a48adef4bf36c22c9835e55514",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vesna",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/vesna/vitals_plate_glassmask.png",
+            "mask_sha256": "8b16eee31ed008b81646dbf94dc2b8cda9a97da7605c0ca5cb1871bb8bc5b4cf",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/panel.vitals_plate.vesna.json"
           }
         ]
       }
@@ -4171,10 +4208,12 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": null,
-      "usage": "奥黛塔线·暮紫星轨 储备素材（1024×320，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，286×90，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4183,7 +4222,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/vitals_plate.png",
-            "job_id": "imy4kzvj8d027bd",
+            "job_id": "imy4m6p0we389e7",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -4192,26 +4231,31 @@
               560
             ],
             "crop_bbox_xyxy": [
-              18,
-              14,
-              1771,
-              542
+              12,
+              12,
+              1779,
+              550
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              1008,
-              304
+              270,
+              74
             ],
             "final_size": [
-              1024,
-              320
+              286,
+              90
             ],
-            "source_sha256": "feb9b062d00ebdc59c7fb22a5850dc35c0804511b8584534b5ef14b8eab6972b",
-            "sha256": "ea4e9e02acae51580e95a7648eea95100f8de7a45dfbea436b6988ee6f1fb939",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "a6f7659bb595f43113f89f7d2a62537eabf733a2d8625c57b4d8c16815e13e35",
+            "sha256": "b4ad54514c53c508800c7ccbcab1a0634808129f8a602149a0c1c041b4c1ff04",
+            "previous_sha256": "ea4e9e02acae51580e95a7648eea95100f8de7a45dfbea436b6988ee6f1fb939",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "odette",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/odette/vitals_plate_glassmask.png",
+            "mask_sha256": "9fbea47f0e6750039492397ddb793c35b571dc643668099086e36d967efa2e34",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/panel.vitals_plate.odette.json"
           }
         ]
       }
@@ -4225,7 +4269,9 @@
         "ai_generated",
         "dark_glass",
         "line_vodyanitsa",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4233,7 +4279,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "局内战斗UI深色三线素材（沃雅妮莎线·夜渊霜蓝，512×128，九宫格 margin 0，四周透明留边 8px，浅烟玻璃 + 克制纤细深色花边；旧浅色已备份 _rollback/；薇斯纳/奥黛塔变体见 panel.wave_bar.vesna/.odette）",
+      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，252×60，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4242,34 +4288,39 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/wave_bar.png",
-            "job_id": "imy4kyvca59a1ca",
+            "job_id": "imy4m5hj35779c0",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
             "source_size": [
-              2048,
-              512
+              2016,
+              480
             ],
             "crop_bbox_xyxy": [
-              16,
-              12,
-              2031,
-              500
+              10,
+              9,
+              2004,
+              471
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              496,
-              112
+              236,
+              44
             ],
             "final_size": [
-              512,
-              128
+              252,
+              60
             ],
-            "source_sha256": "f83577a26275bc84dc52114f1f964c30027a6fdba8459529d3f1cfd426724cdd",
-            "sha256": "02996d82f56c360d99c534fb16cffa24d75c5a50d77cc5bb8cf3be3c776ad96f",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "de29e60877eac853fb0aa1b9602350536b3a0895e9e4d4c83cdeb79e69f90bb4",
+            "sha256": "12869912032b27557be10a389672b4446d976a26040757043c3b01da51060815",
+            "previous_sha256": "02996d82f56c360d99c534fb16cffa24d75c5a50d77cc5bb8cf3be3c776ad96f",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
-            "glass_line": "vodyanitsa"
+            "glass_line": "vodyanitsa",
+            "glass_dynamic": "mask",
+            "mask_path": "res://data/ui/glass_masks/wave_bar_glassmask.png",
+            "mask_sha256": "669feb39b79c20ab407f668c86f14c12468f8e9986e8d5f590da63294148ed65",
+            "mask_meta": "res://data/ui/glass_masks/panel.wave_bar.json"
           }
         ]
       }
@@ -4284,7 +4335,9 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4292,7 +4345,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "薇斯纳线·暗林苔绿 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，252×60，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4301,35 +4354,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/wave_bar.png",
-            "job_id": "imy4kze5p9a5b8f",
+            "job_id": "imy4m63xl5737f0",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
             "source_size": [
-              2048,
-              512
+              2016,
+              480
             ],
             "crop_bbox_xyxy": [
-              12,
-              11,
-              2038,
-              500
+              8,
+              4,
+              2008,
+              472
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              496,
-              112
+              236,
+              44
             ],
             "final_size": [
-              512,
-              128
+              252,
+              60
             ],
-            "source_sha256": "a48c1b5456445eceaede02a0c5d599b603f7071723c90a52503dbb0bb8a55820",
-            "sha256": "68c1f9058b9702a8f337d014402db81a5c628aebe63d82f241913ea7835eecd6",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "33fb2b7078c7ed8f0dfdce70a6f3b5d7793d72e9f547bfb84f5b044c47bf8161",
+            "sha256": "4e060d240d9d30018f52167e4661775f2380484c92344eb9aa47ad4113efeabe",
+            "previous_sha256": "68c1f9058b9702a8f337d014402db81a5c628aebe63d82f241913ea7835eecd6",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vesna",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/vesna/wave_bar_glassmask.png",
+            "mask_sha256": "33b9f004ce5366a74671ddd7d816fb21c1ac418d9aae51cd5953128c915895bc",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/panel.wave_bar.vesna.json"
           }
         ]
       }
@@ -4344,7 +4402,9 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4352,7 +4412,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "奥黛塔线·暮紫星轨 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，252×60，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4361,35 +4421,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/wave_bar.png",
-            "job_id": "imy4kzvkyef71e1",
-            "index": 0,
+            "job_id": "imy4m6p108b6e5d",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
-              2048,
-              512
+              2016,
+              480
             ],
             "crop_bbox_xyxy": [
+              32,
               21,
-              18,
-              2026,
-              493
+              1980,
+              464
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              496,
-              112
+              236,
+              44
             ],
             "final_size": [
-              512,
-              128
+              252,
+              60
             ],
-            "source_sha256": "043191b734005b4ec972073873f152dc5159d41c98175cc01739b0c7c4e3e620",
-            "sha256": "0bd73da75347580034463c642f5d0c26922e70c7d07e3725eff9193c5d3189c9",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "216d657ebe554cfc35c2235a2d0b6c26115149a539c79f6b35e3acb4bf53d758",
+            "sha256": "f4f0aed849bbd4d8d97cc76353b5ac6eb07695064d31092d5b531259a670c54e",
+            "previous_sha256": "0bd73da75347580034463c642f5d0c26922e70c7d07e3725eff9193c5d3189c9",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "odette",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/odette/wave_bar_glassmask.png",
+            "mask_sha256": "c32bff12060a03d967950253a5a836847e7a0d2449b9e6281500acbaee13fa53",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/panel.wave_bar.odette.json"
           }
         ]
       }
@@ -4404,7 +4469,9 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 70,
@@ -4412,7 +4479,7 @@
         "right": 70,
         "bottom": 70
       },
-      "usage": "薇斯纳线·暗林苔绿 储备素材（512×512，九宫格 margin 70，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，500×520，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4421,35 +4488,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/panel_character_skill.png",
-            "job_id": "imy4kze5xdd1fad",
-            "index": 1,
+            "job_id": "imy4m63wo9591b5",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1024,
-              1024
+              1064
             ],
             "crop_bbox_xyxy": [
-              109,
-              111,
-              914,
-              913
+              8,
+              9,
+              1016,
+              1054
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              496,
-              496
+              484,
+              504
             ],
             "final_size": [
-              512,
-              512
+              500,
+              520
             ],
-            "source_sha256": "61d03d848bc2a67903b86b46c103bcf5880424f43df0f47831c980d188962e09",
-            "sha256": "27050a6a6a5c3e8f47e0bb8ea5cd778ee6a19fcce42a5fdb793aa466721115e3",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "ae8bdc51ded9e6ee4ffe9a09f9355603b4f05782ad0fa784859b24dc398e6436",
+            "sha256": "b13a26cb04ee65e3423ffa287615ae294c49cbc53590ee0ab675811df70b03f5",
+            "previous_sha256": "27050a6a6a5c3e8f47e0bb8ea5cd778ee6a19fcce42a5fdb793aa466721115e3",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vesna",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/vesna/panel_character_skill_glassmask.png",
+            "mask_sha256": "ed5865dcb501bd9202bb4a20f4de1bca2396f50ed621cd35d26ccbb841418bd3",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/button.panel_character_skill.vesna.json"
           }
         ]
       }
@@ -4464,7 +4536,9 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 70,
@@ -4472,7 +4546,7 @@
         "right": 70,
         "bottom": 70
       },
-      "usage": "奥黛塔线·暮紫星轨 储备素材（512×512，九宫格 margin 70，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，500×520，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4481,35 +4555,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/panel_character_skill.png",
-            "job_id": "imy4kzvmlb1b107",
+            "job_id": "imy4mafd8f996e5",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
             "source_size": [
               1024,
-              1024
+              1064
             ],
             "crop_bbox_xyxy": [
-              57,
-              66,
-              967,
-              957
+              14,
+              14,
+              1011,
+              1043
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              496,
-              496
+              484,
+              504
             ],
             "final_size": [
-              512,
-              512
+              500,
+              520
             ],
-            "source_sha256": "d5055dcec493571f8549ecb5e32f61be993e8e06035812de44df73ffaeca19fd",
-            "sha256": "29aae610d57c0a0d3c551053d1ce1a8832f7b25ff75f9729dad3f726d5f88727",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "5dfdffd5373d08a19bee8623d84f0171e74af6c2f2a8c2ee31ae78c26ff05a3f",
+            "sha256": "4d9c376eab9befbedd1798912444230f0e8c243f9a19c5f6a582a25ac13d5d87",
+            "previous_sha256": "29aae610d57c0a0d3c551053d1ce1a8832f7b25ff75f9729dad3f726d5f88727",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "odette",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/odette/panel_character_skill_glassmask.png",
+            "mask_sha256": "049aff8b4aaecdcc3862ba769fc391bbac9bd91c55b973e01542a30c0157dd3c",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/button.panel_character_skill.odette.json"
           }
         ]
       }
@@ -4524,7 +4603,9 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4532,7 +4613,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "薇斯纳线·暗林苔绿 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，512×128，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4541,7 +4622,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/panel_info_battle.png",
-            "job_id": "imy4kze64d0cc07",
+            "job_id": "imy4m63wwaf072d",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
@@ -4550,10 +4631,10 @@
               512
             ],
             "crop_bbox_xyxy": [
-              8,
-              12,
-              2042,
-              500
+              18,
+              14,
+              2030,
+              498
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -4564,11 +4645,13 @@
               512,
               128
             ],
-            "source_sha256": "56f668c22e7e8c88b17585b59d3b6bb3f716e53dfd78908b9b3ef51fc5f4fa2f",
-            "sha256": "65ba195edd4a0f4e49f02e2c34402e0ee8a410eb33292ac0217bbdcc51283a50",
+            "source_sha256": "1401060f60ed8cd720d4f3dfaabe43e19b7f2dccf093dcd2e5a27f67c622ce30",
+            "sha256": "f842063043d20b9145ac6c8b36a052955f1f88ee9fbae399ace93ae9825d74f6",
+            "previous_sha256": "65ba195edd4a0f4e49f02e2c34402e0ee8a410eb33292ac0217bbdcc51283a50",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vesna",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -4584,7 +4667,9 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4592,7 +4677,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "奥黛塔线·暮紫星轨 储备素材（512×128，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，512×128，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4601,19 +4686,19 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/panel_info_battle.png",
-            "job_id": "imy4kzvofd6aa86",
-            "index": 0,
+            "job_id": "imy4mafev434502",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               2048,
               512
             ],
             "crop_bbox_xyxy": [
-              13,
-              18,
-              2033,
-              496
+              8,
+              12,
+              2043,
+              501
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -4624,11 +4709,13 @@
               512,
               128
             ],
-            "source_sha256": "50a9e6c2f2beb704b028bb4baccf8128b6e191aec8ab2acd41e63dad0fe3b997",
-            "sha256": "4ae257058a4edd01255742ac04620dd92014f79fc82ccf2d13eb7910fda3c6b1",
+            "source_sha256": "655695aa677f048ac251642fe9990fc4110837fb51e5f8ab9f50e5ab5dc9f880",
+            "sha256": "1c44777865364ad96a6c7b90307f9050c6aeac46d2e4a5b37fa33c72d24d10e7",
+            "previous_sha256": "4ae257058a4edd01255742ac04620dd92014f79fc82ccf2d13eb7910fda3c6b1",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "odette",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -4644,7 +4731,9 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 35,
@@ -4652,7 +4741,7 @@
         "right": 35,
         "bottom": 35
       },
-      "usage": "薇斯纳线·暗林苔绿 储备素材（256×256，九宫格 margin 35，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，256×256，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4661,19 +4750,19 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/panel_info_unit.png",
-            "job_id": "imy4kze6b15867a",
-            "index": 0,
+            "job_id": "imy4m63x1f1fe3e",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               1024,
               1024
             ],
             "crop_bbox_xyxy": [
-              51,
-              59,
-              976,
-              965
+              29,
+              29,
+              994,
+              994
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -4684,11 +4773,13 @@
               256,
               256
             ],
-            "source_sha256": "c61886d675af638c747634f3e053fb2ae076d76c88b35d5e1126060e4f5fcca3",
-            "sha256": "18311efdf2a4d965bfd9500f51176feee64aeb6966fccc00beab44773b7faec1",
+            "source_sha256": "7136bd5e5548c80cb5f069673b417488eaea1e692f19d9b28c32fe6543ae53f6",
+            "sha256": "f53055be892ce57054999775753c5d329219d26604369057a9c7e307bfc6c1b4",
+            "previous_sha256": "18311efdf2a4d965bfd9500f51176feee64aeb6966fccc00beab44773b7faec1",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vesna",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -4704,7 +4795,9 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 35,
@@ -4712,7 +4805,7 @@
         "right": 35,
         "bottom": 35
       },
-      "usage": "奥黛塔线·暮紫星轨 储备素材（256×256，九宫格 margin 35，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，256×256，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4721,7 +4814,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/panel_info_unit.png",
-            "job_id": "imy4kzvq809a96e",
+            "job_id": "imy4m6p0h042552",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -4730,10 +4823,10 @@
               1024
             ],
             "crop_bbox_xyxy": [
-              122,
-              125,
-              902,
-              898
+              78,
+              83,
+              947,
+              939
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -4744,11 +4837,13 @@
               256,
               256
             ],
-            "source_sha256": "2b87ed2a0063044171431e8de06f82794a1000c14f87029bc13cadfb6230aef6",
-            "sha256": "869d399396a13bd553186109484369074f27c3cda35cf0121b1aec74051e4cc9",
+            "source_sha256": "9ec8ca920476a403cc651d93e8ceef3d69ff197ab802b028ca1965ff84091dbc",
+            "sha256": "93ed56e07889c501a43dace0331fe422f47f7cb5f00aa0c832badd694baa6296",
+            "previous_sha256": "869d399396a13bd553186109484369074f27c3cda35cf0121b1aec74051e4cc9",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "odette",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -4764,7 +4859,9 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4772,7 +4869,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "薇斯纳线·暗林苔绿 储备素材（512×256，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，512×256，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4781,7 +4878,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/panel_info_preview.png",
-            "job_id": "imy4kze6hc86047",
+            "job_id": "imy4m63x67ba4b6",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -4790,10 +4887,10 @@
               768
             ],
             "crop_bbox_xyxy": [
-              16,
-              19,
-              1513,
-              753
+              24,
+              23,
+              1512,
+              746
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -4804,11 +4901,13 @@
               512,
               256
             ],
-            "source_sha256": "90206d47a43e4240416bd7bfc66dc5d126170b1f08d0d5adf1b5bc8fde91414e",
-            "sha256": "4734d5e30fa7d1b73fcdc1cbac5ead760bc2e4a6a4158924555a9857a46a231d",
+            "source_sha256": "2a5b4d701e69e27c8b81bf32580229aab906eb1b6150ce8512d418f0feb222d9",
+            "sha256": "3a88d91f442a1c6d0a13c2f9f9720accdb72951594958de1659317905ea6ec2b",
+            "previous_sha256": "4734d5e30fa7d1b73fcdc1cbac5ead760bc2e4a6a4158924555a9857a46a231d",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vesna",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -4824,7 +4923,9 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 0,
@@ -4832,7 +4933,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "奥黛塔线·暮紫星轨 储备素材（512×256，九宫格 margin 0，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，512×256，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4841,19 +4942,19 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/panel_info_preview.png",
-            "job_id": "imy4kzvro7a8614",
-            "index": 1,
+            "job_id": "imy4m6p0m7333c7",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1536,
               768
             ],
             "crop_bbox_xyxy": [
-              33,
-              38,
-              1502,
-              730
+              18,
+              15,
+              1515,
+              753
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -4864,11 +4965,13 @@
               512,
               256
             ],
-            "source_sha256": "893e6e3a4986bb56c2a0eb723da90f3451f15eb5aa198bc945f0d84cebcac929",
-            "sha256": "4af7f10b3af5d05cccc11d2b86b39228c68570bd31bb97c2b5bd33a2be5dbb40",
+            "source_sha256": "f34d19672846c9cd1054bfba06466be8f31d2ca28739343021a525ab259d5ab4",
+            "sha256": "2cd2889e6828c0a4e2e41bd6cdd31a11fbde6964ff16e5c4cf70997af3a1e783",
+            "previous_sha256": "4af7f10b3af5d05cccc11d2b86b39228c68570bd31bb97c2b5bd33a2be5dbb40",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "odette",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -4884,10 +4987,12 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": null,
-      "usage": "薇斯纳线·暗林苔绿 储备素材（1024×576，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，560×315，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4896,35 +5001,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/battle_result_panel.png",
-            "job_id": "imy4l0x1w7df4c7",
-            "index": 1,
+            "job_id": "imy4m63xa0cfeaa",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1536,
               864
             ],
             "crop_bbox_xyxy": [
-              42,
-              49,
-              1488,
-              815
+              30,
+              29,
+              1501,
+              831
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              1008,
-              560
+              544,
+              299
             ],
             "final_size": [
-              1024,
-              576
+              560,
+              315
             ],
-            "source_sha256": "72de5c4c2ee29f59349e2bcc90633b64aee0124baf0bfe4e1260f31389372ed6",
-            "sha256": "bdd6183aaf52594d7c4de72e654fe834c2969213b95037a53d868ea7a1b9e180",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "34eae58b2b64c16ede51eb60efbc55e8c6ad0e19ab68678dfcbf27dbcab62943",
+            "sha256": "d372d0e2825704e0543865724c451dcbadb0929c54097579c0bd5dd691ea449c",
+            "previous_sha256": "bdd6183aaf52594d7c4de72e654fe834c2969213b95037a53d868ea7a1b9e180",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vesna",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/vesna/battle_result_panel_glassmask.png",
+            "mask_sha256": "4036d4fc469d7bdd729c00d1dbe862a33a55a7cf377f1fdb7f40266a7ffc7994",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/panel.battle_result.vesna.json"
           }
         ]
       }
@@ -4939,10 +5049,12 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch1"
+        "migration_batch1",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": null,
-      "usage": "奥黛塔线·暮紫星轨 储备素材（1024×576，整图，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，560×315，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4951,35 +5063,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/battle_result_panel.png",
-            "job_id": "imy4l0x2436f12c",
-            "index": 0,
+            "job_id": "imy4m6p0raf1ce3",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               1536,
               864
             ],
             "crop_bbox_xyxy": [
-              37,
-              36,
-              1494,
-              827
+              33,
+              35,
+              1503,
+              828
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              1008,
-              560
+              544,
+              299
             ],
             "final_size": [
-              1024,
-              576
+              560,
+              315
             ],
-            "source_sha256": "bf88004c220d90f971f493326ce22e0293a8c9ecb76df8a54b3d5ca608b06390",
-            "sha256": "637e8541a9a478c4c15b4e8da538e364650ef4af80d75b7a617e129a07cc5450",
-            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
+            "source_sha256": "743d3ab3197ab3c8239204683387eb660b5a40861db7773afcd5b64b76e4a6a2",
+            "sha256": "4f1e874bfda48722704ab52b009ced0f557fc74e00aa91b3eb56c7c4cb7380c8",
+            "previous_sha256": "637e8541a9a478c4c15b4e8da538e364650ef4af80d75b7a617e129a07cc5450",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "odette",
-            "reserved_for_line": true
+            "glass_dynamic": "mask",
+            "reserved_for_line": true,
+            "mask_path": "res://data/ui/glass_masks/lines/odette/battle_result_panel_glassmask.png",
+            "mask_sha256": "789bcaf47f3d3d63f3e17fe85626a0870b091333655622f802f72f8f9e9cfe28",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/panel.battle_result.odette.json"
           }
         ]
       }
@@ -4995,7 +5112,9 @@
         "dark_glass",
         "line_vesna",
         "reserved_line",
-        "migration_batch2"
+        "migration_batch2",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 68,
@@ -5003,7 +5122,7 @@
         "right": 68,
         "bottom": 68
       },
-      "usage": "薇斯纳线·暗林苔绿 储备素材（640×400，九宫格 margin 68，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，640×400，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -5012,7 +5131,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/dialogue_chat_frame.png",
-            "job_id": "imy4l7zgj5bbadd",
+            "job_id": "imy4m63xp9ec917",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -5021,10 +5140,10 @@
               960
             ],
             "crop_bbox_xyxy": [
-              54,
-              73,
-              1479,
-              888
+              9,
+              13,
+              1528,
+              947
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -5035,11 +5154,13 @@
               640,
               400
             ],
-            "source_sha256": "d9d6f6e13d1aa060764438eb6bb6bbc05224af45b7e32f4b8142662f287a47eb",
-            "sha256": "d1adaf7abc80150206b336d5cf7394c847361723efb4d5fe7b470d91cbc72609",
+            "source_sha256": "8dfcaee945ff75e4bd489d28f02443bac4ade10758bb4493443d42f17755d122",
+            "sha256": "3716dce15a7f915ce9646a092b5daae59752531df14a4f27f1ef192d0d20750b",
+            "previous_sha256": "d1adaf7abc80150206b336d5cf7394c847361723efb4d5fe7b470d91cbc72609",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "vesna",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]
@@ -5056,7 +5177,9 @@
         "dark_glass",
         "line_odette",
         "reserved_line",
-        "migration_batch2"
+        "migration_batch2",
+        "dynamic_glass",
+        "migration_dynamic"
       ],
       "nine_slice": {
         "left": 68,
@@ -5064,7 +5187,7 @@
         "right": 68,
         "bottom": 68
       },
-      "usage": "奥黛塔线·暮紫星轨 储备素材（640×400，九宫格 margin 68，透明留边 8px，浅烟玻璃+深色花边）；工程内单独存放，做到该线时按 campaign 节点 line 自动切换。",
+      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，640×400，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 运行时圆角矩形遮罩 BattleGlass（响应式/九宫格） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -5073,19 +5196,19 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/dialogue_chat_frame.png",
-            "job_id": "imy4l7zh1425237",
-            "index": 1,
+            "job_id": "imy4m6p156fb869",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1536,
               960
             ],
             "crop_bbox_xyxy": [
-              55,
-              56,
-              1480,
-              899
+              13,
+              15,
+              1517,
+              946
             ],
             "padding_px": 8,
             "inner_frame_size": [
@@ -5096,11 +5219,13 @@
               640,
               400
             ],
-            "source_sha256": "d7baef96358ab0e86b60b65059e02390c89de4e24dc2a4a3efa957eadb5c6163",
-            "sha256": "91a71cb3ee3baeba803865ccf2056752d65bb13dfb06f57d0d838ddc09b19da0",
+            "source_sha256": "0a8e2eadc61c096e2f74f062284a2b720d0151c71201ea54ad38151c0c53ddc1",
+            "sha256": "38149873a95edeeff85543881c9938f03349328fb5cb3987c4562086fd8703f0",
+            "previous_sha256": "91a71cb3ee3baeba803865ccf2056752d65bb13dfb06f57d0d838ddc09b19da0",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize(no_mask)",
             "refs": [],
             "glass_line": "odette",
+            "glass_dynamic": "analytic_rect",
             "reserved_for_line": true
           }
         ]

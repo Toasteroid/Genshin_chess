@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "wave_bar.png",
+  "source_sha256": "12869912032b27557be10a389672b4446d976a26040757043c3b01da51060815",
+  "source_size": [
+    252,
+    60
+  ],
+  "mask": "wave_bar_glassmask.png",
+  "mask_sha256": "669feb39b79c20ab407f668c86f14c12468f8e9986e8d5f590da63294148ed65",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 7380,
+  "interior_px": 7380,
+  "filled_holes_px": 43,
+  "filled_holes_count": 16,
+  "fill_region_px": 9019,
+  "silhouette_px": 9019,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 3,
+  "export": {
+    "candidate_file": "vodyanitsa_panel.wave_bar_A.png",
+    "candidate_sha256": "de29e60877eac853fb0aa1b9602350536b3a0895e9e4d4c83cdeb79e69f90bb4",
+    "candidate_size": [
+      2016,
+      480
+    ],
+    "crop_bbox_xyxy": [
+      10,
+      9,
+      2004,
+      471
+    ],
+    "crop_size": [
+      1994,
+      462
+    ],
+    "target_size": [
+      252,
+      60
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      236,
+      44
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=panel.wave_bar job=imy4m5hj35779c0 idx=0 selection=user_delegated_self_judge"
+  }
+}

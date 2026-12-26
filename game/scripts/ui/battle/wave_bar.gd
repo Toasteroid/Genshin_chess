@@ -10,9 +10,11 @@ const TITLE_SIZE: int = 18
 const SUB_SIZE: int = 12
 ## 颜色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 var _font: Font = ThemeDB.fallback_font
 ## 预热持有：避免 _draw 首次 load 贴图时渲染占位白块（与 TurnBanner 翼饰同口径）。
 var _plate_texture: Texture2D = null
+var _glass_backdrop: ColorRect = null
 
 var current_wave: int = 0
 var total_waves: int = 0
@@ -25,6 +27,9 @@ func _ready() -> void:
 	custom_minimum_size = BAR_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_plate_texture = BattleStyleClass.wave_bar_texture()
+	if _plate_texture != null and _glass_backdrop == null:
+		var gt: Array = BattleStyleClass.dynamic_glass_textures("panel.wave_bar")
+		_glass_backdrop = BattleGlassClass.attach(self, gt[0] as Texture2D, gt[1] as Texture2D, "hud", BattleStyleClass.dynamic_glass_overrides("panel.wave_bar", "hud"))
 	queue_redraw()
 
 

@@ -8,6 +8,7 @@ signal skill_pressed(id: StringName)
 const ROW_MIN_WIDTH: float = 360.0
 const ICON_SIZE: float = 46.0
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 
 var _rows: Dictionary = {}
 var _buttons: Dictionary = {}
@@ -15,6 +16,7 @@ var _entries: Array[SkillCatalog.Entry] = []
 var _body: VBoxContainer = null
 var _title: Label = null
 var _hint: Label = null
+var _glass_backdrop: ColorRect = null
 
 
 func _ready() -> void:
@@ -25,6 +27,10 @@ func _build_shell() -> void:
 	if _body != null:
 		return
 	add_theme_stylebox_override("panel", BattleStyleClass.character_panel_style())
+	# 2026-12-27 动态大面板：透明花边 + BattleGlass 动态模糊（与底部技能条同法；固定 500×520 与 mask 1:1）
+	if _glass_backdrop == null:
+		var gt: Array = BattleStyleClass.dynamic_glass_textures("button.panel_character_skill")
+		_glass_backdrop = BattleGlassClass.attach(self, gt[0] as Texture2D, gt[1] as Texture2D, "card", BattleStyleClass.dynamic_glass_overrides("button.panel_character_skill", "card"))
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# 2026-12-27 第 6 批：装饰面板九宫格边饰带 35px → 内容再内缩（左右 34 保持 ROW_MIN_WIDTH 360 可容），文字落在玻璃内区

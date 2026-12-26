@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "vodyanitsa_dialogue.chat_frame_A.png",
+    "candidate_sha256": "cf428d9c17159ad05d2228053179311b5ea79ac6d8d30313432c43d2abb2f6f7",
+    "candidate_size": [
+      1536,
+      960
+    ],
+    "crop_bbox_xyxy": [
+      99,
+      111,
+      1437,
+      848
+    ],
+    "crop_size": [
+      1338,
+      737
+    ],
+    "target_size": [
+      640,
+      400
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      624,
+      384
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=vodyanitsa key=dialogue.chat_frame job=imy4m5hj740eddd idx=0 selection=user_delegated_self_judge"
+  }
+}

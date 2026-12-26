@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "regen_odette_button.panel_info_battle_B.png",
+    "candidate_sha256": "655695aa677f048ac251642fe9990fc4110837fb51e5f8ab9f50e5ab5dc9f880",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      8,
+      12,
+      2043,
+      501
+    ],
+    "crop_size": [
+      2035,
+      489
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "dynamic glass lace border line=odette key=button.panel_info_battle job=imy4mafev434502 idx=1 selection=user_delegated_self_judge"
+  }
+}
