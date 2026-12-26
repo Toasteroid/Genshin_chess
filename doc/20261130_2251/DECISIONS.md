@@ -4876,3 +4876,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 守卫：`test_battle_glass` 17→23 项（8 类×3 线透明边框/留边/固定 mask vs 解析圆角；真实场景角色面板/WaveBar/VitalsGlassHost/INFO holder/台词框/结算宿主）；`test_ui_asset_catalog` 40 项同步 8 类尺寸/provenance/mask 检查；全量 **251 套件 / 10,067 断言 / 0 失败 / WALL 58s**；实拍 `_vendor/glass_evidence/实装_动态玻璃_*`（特训 1920/2560/1024、3v3 面板、结算、对话与任务、总览）。
 - 未验证：GL 性能未测；vesna/odette 无真实关卡未实拍（自动化覆盖）；标题卡/横幅/开关/头像框/小图标按口径保持 baked；解析圆角为近似内区，参数可后续微调。
 - 影响面：24 张花边框 + 12 张遮罩 + 导出/遮罩 meta、catalog、shader、battle_glass.gd、battle_style.gd、character_skill_panel.gd、battle_result_layer.gd、info_panel.gd、battle_hud.gd、vitals_bars.gd、wave_bar.gd、story_view.gd、tests/{test_battle_glass,test_ui_asset_catalog}.gd、fixtures/volume_fingerprints.json、文档；逻辑层/数据层/状态所有者零改动。
+
+---
+
+## 一九二、2026-12-27 目标轮 5：波次条文字安全区 + 退役旧 CorpseView（阵亡下层多余叉）
+
+- 报障 1：右上波次提示器文字与生成花边框叠在一起。根因：`wave_bar.gd` 文字仍用浅烟几何底时代的 `PAD=10`、标题 18/副文 12，未适配新花边框内沿。修复：按 mask 安全区（SDF≥5 约 x18..233 / y16..44）改 `PAD_X=24`、`TITLE_BASELINE=30`、`SUB_BASELINE=42`、`TITLE_SIZE=17`、`SUB_SIZE=11`；`_draw` 用常量；守卫加入 `test_battle_glass`（24 项）。
+- 报障 2：敌人死亡时身上多一个下层叉（用户指认为旧代码/资源残留）。根因：UnitView 阵亡分支已画「压暗躯体+身上红叉」，旧 CorpseView 表现层仍画暗块+cell 中心红叉。修复：删除 `corpse_view.gd`（+uid）、`BattleScene.corpse_view` 成员/创建/两处 sync；保留 `CorpseField/session.corpses` 逻辑数据与所有规则；阵亡标记只由 UnitView 画一次。守卫更新 `test_selection_marker_layer`（8 项：无 CorpseView 节点/脚本 + force_death 后 corpses 留尸且 UnitView 保留）。
+- 实拍：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_阵亡单叉_1920x1080.png`。
+- 验证：相关套件 battle_glass 24 / selection_marker_layer 8 / battle_scene_model 52 / level_clear_rule 45 / control_corpses 23 / headhunt_corpse_target 7 / ui_battle_scene_flow 117 全绿；全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；volume_fingerprints 重签。
+- 影响面：scripts/ui/battle/{wave_bar,battle_scene,corpse_view 删除,battle_unit_views 注释}.gd、tests/{test_battle_glass,test_selection_marker_layer}.gd、fixtures/volume_fingerprints.json、文档；仅表现层与测试，逻辑层/数据层/状态所有者零改动。

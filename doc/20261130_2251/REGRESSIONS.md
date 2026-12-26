@@ -526,3 +526,12 @@
 - **引入**：`a579f982`（关卡描述由单行 `subtitle` 改为多行 `description`）暴露了 `_rebuild_chapter_body` 既有的“先入树、后设尺寸”写法；单行截断时最小高度不随宽度膨胀，所以此前未出现。
 - **修复**：先把 `row.position` / `row.size` 设好，再 `scroll_content.add_child(row)`（让 PanelContainer 以 900 宽入树，最小高度从一开始就按正确换行宽度计算）；不新增数据面/不改滚动逻辑。
 - **守卫**：`game/tests/test_level_select_diagonal_scroll.gd` 原有“切回沃雅妮莎线”断言加入“三卡仍为 900×268”；修复后该套件 **32/32** 通过（未增加断言总数）。验证：`test_level_select_diagonal_scroll` 32、`test_level_select_page` 13、`test_ui_asset_catalog` 17、`test_volume_fingerprints` 23 全绿；`volume_fingerprints`/digest/battle_flow_10 不变；临时探针与截图已清理。
+
+## 十八、2026-12-27 局内 UI 两处用户报障：波次条文字压花边 / 阵亡多出下层叉
+
+- **现象**（用户报障 + 截图）：① 右上角波次提示器（第 N 波/本波人数）文字与生成花边框叠在一起，标题压住左侧/上方花边；② 敌人阵亡时身上有两个红叉，下方那个叉（连同其下暗色方块）是多余旧表现层残留。
+- **根因**：① 目标轮 4 给波次条换成生成透明花边框后，`wave_bar.gd` 文字仍沿用浅烟几何底时代的 `PAD=10`、标题 18/副文 12，未按新花边框内沿安全区重新排版（遮罩 SDF≥5 内沿约 x18..233 / y16..44）；② UnitView 阵亡分支已按 RimWorld 口径画「压暗躯体 + 身上红叉」，但旧 `CorpseView`（`corpse_view.gd`：暗块 + cell 中心红叉，z=8）仍在场景中叠画，形成第二个下层叉/黑块。
+- **修复**：① `wave_bar.gd` 文字改用 `PAD_X=24`、`TITLE_BASELINE=30`、`SUB_BASELINE=42`、`TITLE_SIZE=17`、`SUB_SIZE=11`（落在花边安全区内；缺图回退几何底同样生效）；② 退役旧 `CorpseView` 表现层：删除 `corpse_view.gd`（含 .uid），移除 `BattleScene.corpse_view` 成员/创建/两处 sync；`session.corpses`（CorpseField 逻辑数据）与 `sync_deaths`、枭首/与海为敌/AI 走位规则保留；阵亡标记只由 UnitView 画一次。
+- **守卫**：`test_battle_glass` 23→24 项（波次条文字安全区：左≥20、右≤232、标题上沿≥14.5、副文下沿≤46、基线范围；旧 PAD/字号会红）；`test_selection_marker_layer` 7→8 项（无 CorpseView 节点/成员/脚本；真实场景单位 force_death 后 session.corpses 留尸、UnitView 保留且 unit.is_dead）。相关套件 battle_scene_model 52 / level_clear_rule 45 / control_corpses 23 / headhunt_corpse_target 7 / ui_battle_scene_flow 117 全绿；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。
+- **实拍**：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_阵亡单叉_1920x1080.png`。
+- **教训**：换生成花边框后要按新 mask 安全区重新校文字安全区（不能沿用旧几何底 PAD）；同一视觉语义（阵亡标记）只允许一个表现出口，新出口上线时必须同提交退役旧表现层。

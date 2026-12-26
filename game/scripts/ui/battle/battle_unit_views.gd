@@ -181,8 +181,8 @@ func sync_gone(scenario: BattleScenario) -> void:
 	if scenario == null:
 		return
 	for unit: UnitState in scenario.units:
-		# **只收撤离**。死亡单位的小人必须留着（_draw 的 is_dead 分支画「压暗的躯体 + 打叉」），
-		# CorpseView 只是补充尸体标记 —— 2026-12-13 我第一次修过头，把小人也收掉了（用户报障）。
+		# **只收撤离**。死亡单位的小人必须留着（_draw 的 is_dead 分支画「压暗的躯体 + 打叉」；
+		# 旧 CorpseView 已退役，阵亡标记只此一处）—— 2026-12-13 我第一次修过头，把小人也收掉了（用户报障）。
 		if not unit.is_retreating():
 			continue
 		if grid.has_unit(unit.unit_id):

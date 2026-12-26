@@ -255,6 +255,25 @@ func _run() -> void:
 	_check("深色玻璃层：BackBufferCopy 复制模式 VIEWPORT + 任务面板文字/按钮无材质",
 		(o_bbc as BackBufferCopy).copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT
 		and (s_bbc as BackBufferCopy).copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT)
+	# 2026-12-27 目标轮 5：波次条文字收进生成花边框的内沿安全区（旧 PAD=10 会压花边）
+	var w_font: Font = ThemeDB.fallback_font
+	var wb_ctrl: Control = scene.hud.wave_bar as Control
+	var w_text_ok: bool = false
+	if w_font != null and wb_ctrl != null:
+		var w_title_w: float = w_font.get_string_size("第 0 波，共 3 波", HORIZONTAL_ALIGNMENT_LEFT, -1, int(wb_ctrl.get("TITLE_SIZE"))).x
+		var w_sub_w: float = w_font.get_string_size("本波 0 人，全场 0 人", HORIZONTAL_ALIGNMENT_LEFT, -1, int(wb_ctrl.get("SUB_SIZE"))).x
+		var w_left: float = float(wb_ctrl.get("PAD_X"))
+		# 视觉字形包围盒近似（CJK 字形上沿≈基线-0.85×字号、下沿≈基线+0.25×字号；不含字体行距）
+		var w_ts: int = int(wb_ctrl.get("TITLE_SIZE"))
+		var w_ss: int = int(wb_ctrl.get("SUB_SIZE"))
+		var w_top: float = float(wb_ctrl.get("TITLE_BASELINE")) - float(w_ts) * 0.85
+		var w_bottom: float = float(wb_ctrl.get("SUB_BASELINE")) + float(w_ss) * 0.25
+		w_text_ok = w_left >= 20.0 and w_left + maxf(w_title_w, w_sub_w) <= 232.0 \
+			and w_top >= 14.5 and w_bottom <= 46.0 \
+			and float(wb_ctrl.get("TITLE_BASELINE")) >= 28.0 and float(wb_ctrl.get("TITLE_BASELINE")) <= 31.0 \
+			and float(wb_ctrl.get("SUB_BASELINE")) > float(wb_ctrl.get("TITLE_BASELINE")) and float(wb_ctrl.get("SUB_BASELINE")) <= 44.0
+	_check("波次条文字安全区：标题/副文在花边框内沿安全区内（左≥20、右≤232、标题上沿≥14.5、副文下沿≤46），不压花边", w_text_ok)
+
 	# 2026-12-27 目标轮 4：动态大面板（8 类透明花边框 + BattleGlass 动态模糊；横幅/小图标/头像框不做）
 	var dyn_specs: Array = [
 		["button.panel_character_skill", Vector2(500, 520), true],

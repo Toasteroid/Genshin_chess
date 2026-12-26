@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（目标轮 5：波次条文字压花边 + 阵亡下层多余叉）
+
+- `wave_bar.gd`：文字收进生成花边框内沿安全区（PAD_X=24、标题基线 30/字号 17、副文基线 42/字号 11；旧 PAD=10/18/12 会压花边）；`test_battle_glass` 24 项。
+- 退役旧 `CorpseView`（删除 corpse_view.gd、BattleScene 成员/创建/sync）：阵亡只由 UnitView 画「压暗躯体 + 身上红叉」，不再多出下层暗块/叉；`session.corpses` 逻辑保留；`test_selection_marker_layer` 8 项。
+- 全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；实拍 `_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_阵亡单叉_1920x1080.png`。详见 DECISIONS 一九二 / 清单 §10。
+
 ## 2026-12-27（目标轮 4：大面积局内面板/对话框动态玻璃）
 
 - 8 类×3 线=24 张透明内区花边框重新走 game_material（用户确认选中空透明候选）；固定 4 类带遮罩（角色技能面板 500×520、结算底板 560×315、三量表 286×90、波次条 252×60），响应式 4 类（INFO 三卡、台词框）用解析圆角遮罩；catalog 173 key/203 文件更新 provenance（+mask/tags dynamic_glass）；旧 baked 24 张备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`。

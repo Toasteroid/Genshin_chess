@@ -29,8 +29,33 @@ func _run() -> void:
 		_check("BoardView 绘制顺序在 UnitViewLayer 之前（%d < %d）" % [
 			scene.board_view.get_index(), scene.unit_layer.get_index()],
 			scene.board_view.get_index() < scene.unit_layer.get_index())
-	# 层级契约（用户 2026-12-05 / 2026-12-06）：小人 < 尸体（意图线已删，不再占一层）
-	_check("层级契约：小人 < 尸体", _layer_order_ok(scene))
+	# 2026-12-27 目标轮 5：旧 CorpseView 表现层退役（UnitView 已在阵亡小人身上画红叉）
+	_check("旧 CorpseView 表现层已退役：场景无 CorpseView 节点/成员，corpse_view.gd 已删除",
+		scene.get("corpse_view") == null and scene.get_node_or_null("CorpseView") == null
+		and not ResourceLoader.exists("res://scripts/ui/battle/corpse_view.gd"))
+	# 敌人阵亡：尸体逻辑照常入 session.corpses；小人视图保留（身上红叉）；不再多出下层 CorpseView 叉/黑块
+	var dead_ok: bool = false
+	if scene.scenario != null and scene.session != null and scene.unit_views != null:
+		var pick: UnitState = null
+		for cand: UnitState in scene.scenario.units:
+			if cand != null and not cand.is_dead() and cand.side == UnitState.Side.ENEMY:
+				pick = cand
+				break
+		if pick == null:
+			for cand: UnitState in scene.scenario.units:
+				if cand != null and not cand.is_dead():
+					pick = cand
+					break
+		if pick != null:
+			pick.force_death()
+			scene.session.sync_deaths()
+			scene.unit_views.refresh(pick.unit_id)
+			scene.unit_views.sync_dead_views(scene.scenario)
+			await _frames(2)
+			var view: UnitView = scene.unit_views.views.get(pick.unit_id, null)
+			dead_ok = scene.get_node_or_null("CorpseView") == null and scene.session.corpses.count() >= 1 \
+				and view != null and is_instance_valid(view) and view.unit != null and view.unit.is_dead()
+	_check("单位阵亡：session.corpses 留尸、UnitView 小人保留并画身上红叉、无额外下层 CorpseView 叉/黑块", dead_ok)
 	scene._set_selection_marker(Vector2i(48, 45))
 	await _frames(1)
 	_check("设置选中格不报错", scene.selection_marker != null)
@@ -40,13 +65,6 @@ func _run() -> void:
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
-
-## 小人 < 尸体：尸体（红叉）必须压在小人上面，否则倒地的单位会盖住叉子。
-## 意图线系统已按用户口径删除，不再有「意图层」这一档。
-func _layer_order_ok(scene) -> bool:
-	if scene.unit_layer == null or scene.corpse_view == null:
-		return false
-	return scene.unit_layer.z_index < scene.corpse_view.z_index
 
 
 func _frames(n: int) -> void:

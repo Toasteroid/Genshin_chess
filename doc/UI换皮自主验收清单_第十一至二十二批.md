@@ -66,7 +66,7 @@
 2. 进入战斗：顶部回合横幅（普通回合蓝翼、大回合金翼、胜利金 / 失败红，停留后淡出；胜利/失败常驻）；左侧行动轴（浅玻璃切角卡、当前金框、已行动压暗、UID 深墨角标）。
 3. 选中我方单位：蓝/黄移动范围（外辉光 + 主色 + 霜白内芯 + 凸角霜花 + 稀疏星屑）；选武器：绿虚线射程；悬停/选中敌人：瞄准线（通段冰蓝 / 阻挡段绯红）+ 起点霜星 + 终点冰晶准星 + 探身冰晶箭头 + 目标红框 + 命中率深蓝墨切角牌；掩体按钮：橙色虚线掩体叠层；选中的四角霜枝括号。
 4. 结算/暂停/存档：击败关卡（或按测试路径）看居中结算卡与双按钮；按 ESC 看暂停菜单项与禁用项；暂停里点「保存」看存档槽位选择（槽位/取消/输入框/标题不重叠）；点击槽位与取消仍按原信号工作。
-5. 重复命令（任意时刻可跑，最近一次全量结果：**251 套件 / 10,067 断言 / 0 失败 / WALL 58s**）：
+5. 重复命令（任意时刻可跑，最近一次全量结果：**251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**）：
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
    - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 24（含槽位页四行不重叠 + 长名裁切省略断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
@@ -98,14 +98,14 @@
 - ghost：YOLO 多候选改按头部中心 y 最靠上（选中头盔而非毛领）；mutant：检测器全部失败/误检 → 人工复核覆盖 [825,370,260,340]（method manual_override_reviewed + reviewed/note 入库）。
 - 重跑 19 pic + 24 circle（仅 ghost/mutant 4 张变化）；全量输出 YOLO 复检除 mutant 人工覆盖外头部均居中；test_avatar_head_crop 13 项。
 - 新实拍：doc/头像裁切回修_图鉴敌人_fatui_ghost_1920x1080.png、doc/头像裁切回修_图鉴敌人_fatui_mutant_1920x1080.png；对比 sheet doc/头像自动裁切_修正前后对比.png 已更新。
-- 门禁：251 套件 / 10,067 断言 / 0 失败 / WALL 58s。详见 DECISIONS 一八一。
+- 门禁：251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。详见 DECISIONS 一八一。
 
 ### 8.2 局内玻璃试点（花边包线 + Apple 式凸起模糊；技能条 + 任务面板，2026-12-27）
 
 - 用户两轮提问确认：长方形框 + 缠绕花边/少量冰晶、内部全透明；固定尺寸整图；技能条 4:1 大画布细长条裁透明边缩 1904×92；任务面板 252×140 且运行时固定高度 140；候选 A+A 经用户选定。
 - 已接入：技能条/任务面板保留花边 StyleBox + `BattleGlass` 玻璃背景（BackBufferCopy + 13-tap 真背景模糊 + SDF 折射/内沿高光）；旧白底素材备份 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`；遮罩/meta 在 `game/data/ui/glass_masks/`。
 - 实拍：`doc/局内玻璃材质_调研/实装_特训_技能条与任务面板_1920x1080.png`、`实装_3v3_技能条_1920x1080.png`、`实装_特训_超宽2560x1080.png`；调研/方案 `doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md`。
-- 测试：`test_battle_glass` 12、`test_ui_asset_catalog` 38、`test_objective_prompt` 11、`test_story_view` 23、`test_ui_hud_layout` 26、`test_ui_aspect` 104、`test_battle_ui_decoupling` 135、`test_ui_battle_scene_flow` 117；全量 251 套件 / 10,067 断言 / 0 失败 / WALL 58s。
+- 测试：`test_battle_glass` 12、`test_ui_asset_catalog` 38、`test_objective_prompt` 11、`test_story_view` 23、`test_ui_hud_layout` 26、`test_ui_aspect` 104、`test_battle_ui_decoupling` 135、`test_ui_battle_scene_flow` 117；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。
 - 待办：其余局内白底件迁移、GL 性能实测、超宽 2560 专用技能条整图、4 档宽高比逐档实拍。详见 DECISIONS 一八四。
 
 ### 8.3 深色玻璃接入（沃雅妮莎线已接入；薇斯纳/奥黛塔线储备，2026-12-27）
@@ -114,7 +114,7 @@
 - 接入：技能条固定 1024×160 不拉伸（图标行 946×50 居中、预留约 5 个额外技能位、悔棋 50×50、掩体边界移右下角）；任务面板 252×140 固定高度、文字/按钮距花边内沿 ≥10px 安全区、长文本自动缩字号；两件均深色花边 + 深色玻璃 + 星白文字；素材四周透明留边 8px、最外 1px alpha=0。
 - 储备：`assets/ui/button/lines/{vesna,odette}/` + `data/ui/glass_masks/lines/`，catalog 新增 4 key（138 key/168 文件）；`BattleStyle` 已有三线映射与 `BattleScene` 按 campaign 节点 line 切换（现三关均 vodyanitsa）。
 - 旧浅色试点备份 `_rollback/battle_ui_before_dark_glass_2026-12-27/`；实拍本地留档 `_vendor/glass_evidence/实装_深色_*`（1920×1080 特训/3v3、超宽 2560×1080、4:3 1024×768、长文本+完成按钮）。
-- 测试：`test_battle_glass` 16、`test_ui_asset_catalog` 39、`test_battle_ui_decoupling` 135、`test_story_view` 23、`test_objective_prompt` 11、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_undo` 35；全量 251 套件 / 10,067 断言 / 0 失败 / WALL 58s。
+- 测试：`test_battle_glass` 16、`test_ui_asset_catalog` 39、`test_battle_ui_decoupling` 135、`test_story_view` 23、`test_objective_prompt` 11、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_undo` 35；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。
 - 待办：其余局内浅色件逐批迁移并同步做三线素材；GL 性能实测；薇斯纳/奥黛塔线真实关卡接入与实拍；长文本缩到 11px 的可读性验收。详见 DECISIONS 一八六。
 
 ### 8.3.1 第二轮修正（浅烟玻璃 + 边缘补洞，2026-12-27）
@@ -129,7 +129,7 @@
 - 17 类素材（第一批 7 面板/卡片 + 第二批 10 台词/标题/头像框/开关/翼饰）×3 线 =51 张全部迁入正式路径；catalog 173 key/203 文件（16 覆盖项含 previous_sha、`panel.wave_bar` 新 key、34 变体 key `reserved_for_line`）。
 - `BattleStyle.line_asset_key` 接入全部 17 类访问器；`wave_bar.gd` 使用生成底板（`_ready` 预热修复白块）；HUD/角色技能面板/INFO/行动轴/回合胜负横幅/波次/剧本文本/标题/SKIP/存档槽位/暂停/结算全量深色 token；文字星白 + 深墨描影。
 - 不迁移（底层公用）：`board.*` 战术高亮 5 件与黄蓝红绿边界/探身线、HP 条/BOSS 条及 shader、意图/状态/技能/准星/护甲/悔棋图标、内容美术、旧 chat_frame。
-- 测试：`test_ui_asset_catalog` 40、`test_battle_glass` 17、`test_battle_ui_decoupling` 135、`test_hud_layout` 22 等；全量 **251 套件 / 10,067 断言 / 0 失败 / WALL 58s**；volume_fingerprints 重签。
+- 测试：`test_ui_asset_catalog` 40、`test_battle_glass` 17、`test_battle_ui_decoupling` 135、`test_hud_layout` 22 等；全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；volume_fingerprints 重签。
 - 实拍本地留档 `_vendor/glass_evidence/实装_三线迁移_*`：特训 1920×1080 / 超宽 2560×1080 / 4:3 1024×768、3v3 面板、暂停、结算、存档槽位、开场标题卡、对话与任务、总览；波次条白块经预热修复并复拍确认。
 - 未验证：GL 性能未测；薇斯纳/奥黛塔无真实关卡（按线取图由 17 项检查覆盖）；5:4 未单独截图（自动化 `test_ui_aspect` 104 项通过）。
 
@@ -138,6 +138,12 @@
 - 口径：大面积组件（不含横幅）与对话框半透明+模糊，复用底边技能栏方法；小图标/胶囊/小方框不做。范围：角色技能面板、INFO 三卡、结算底板、台词框 + 三量表底板 + 波次条；开场标题卡不做；台词框保持全宽贴底九宫格。
 - 素材：8 类×3 线=24 张透明内区花边框重新走 game_material（中空透明候选；中心/最外 1px alpha=0、留边 8px）；固定 4 类带 `ui_glass_export` 遮罩（角色技能面板 500×520 九宫格 70、结算底板 560×315、三量表 286×90、波次条 252×60）；INFO 三卡与台词框用运行时解析圆角遮罩（`rect_mode=1`，inset/radius 10/18 与 12/22）。
 - 接入：BattleGlass shader/模块扩展解析圆角 SDF；CharacterSkillPanel、BattleResultLayer(ResultGlassHost 在面板之前)、BattleInfoPanel(InfoGlassCard holder)、BattleHud(VitalsGlassHost 在三量表之前)+VitalsBars.plate_rect_for、WaveBar、StoryView._chat 全部接入；PanelContainer 不自挂子节点；旧 baked 24 张备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`。
-- 守卫：`test_battle_glass` 23 项、`test_ui_asset_catalog` 40 项、相关面板/INFO/结算/三量表/剧情/宽高比/布局套件全绿；全量 **251 套件 / 10,067 断言 / 0 失败 / WALL 58s**；volume_fingerprints 重签。
+- 守卫：`test_battle_glass` 23 项、`test_ui_asset_catalog` 40 项、相关面板/INFO/结算/三量表/剧情/宽高比/布局套件全绿；全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；volume_fingerprints 重签。
 - 实拍本地留档 `_vendor/glass_evidence/实装_动态玻璃_*`：特训 1920×1080/2560×1080/1024×768、3v3 面板、结算页、对话与任务、总览；`动态玻璃花边候选_*.png`、`动态玻璃花边选定三线素材.png`。
 - 未验证：GL 性能未测；薇斯纳/奥黛塔无真实关卡未实拍（自动化覆盖）；解析圆角为近似内区可后续微调；标题卡/横幅/开关/头像框/小图标按口径保持 baked。
+
+### 8.6 目标轮 5 两处修复（波次条文字安全区 / 退役旧 CorpseView）
+
+- 波次条：`wave_bar.gd` 文字改 PAD_X=24、标题基线 30/字号 17、副文基线 42/字号 11，落在生成花边框内沿安全区（mask SDF≥5 约 x18..233/y16..44）；`test_battle_glass` 24 项（旧 PAD=10/18/12 会红）；特写 `_vendor/glass_evidence/修复_波次条文字_特写.png`。
+- 阵亡多余下层叉：删除旧 `corpse_view.gd`（暗块+cell 中心红叉）与 `BattleScene.corpse_view` 成员/创建/sync；阵亡只由 UnitView 画「压暗躯体+身上红叉」；`session.corpses` 逻辑数据与规则保留；`test_selection_marker_layer` 8 项；实拍 `_vendor/glass_evidence/修复_阵亡单叉_1920x1080.png`。
+- 全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；volume_fingerprints 重签；相关套件 battle_scene_model 52、level_clear_rule 45、control_corpses 23、headhunt_corpse_target 7、ui_battle_scene_flow 117 全绿。

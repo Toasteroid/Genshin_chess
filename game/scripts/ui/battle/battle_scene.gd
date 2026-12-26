@@ -83,8 +83,6 @@ var board_view: BattleBoardView = null
 var map_view: MapView = null
 ## 靶子被打掉后的表现响应者（擦贴图/清家具标记）
 var target_presenter: TargetPresenter = null
-## 尸体表现层（红叉）
-var corpse_view: CorpseView = null
 ## 技能特效层（Spine / 帧回退）
 var effect_layer: SkillEffectLayer = null
 ## 冬之凯风：每回合最多判定一次
@@ -562,12 +560,9 @@ func _ready() -> void:
 	effect_layer.z_index = 10
 	# 入场特效：薇斯纳【起飞】等（被动入场时播一次）
 	play_spawn_effects.call_deferred()
-	# 尸体：只读 session.corpses，场景每帧同步一次（死亡→留尸，撤场不留）
-	corpse_view = CorpseView.new()
-	corpse_view.name = "CorpseView"
-	# 尸体（暗块 + 红叉）必须压在小人上面：用户 2026-12-05「尸体的叉子跑到小人下面了」
-	corpse_view.z_index = 8
-	add_child(corpse_view)
+	# 2026-12-27 目标轮 5：旧 CorpseView 表现层（暗块+红叉）退役 —— 阵亡叉已由 UnitView 直接画在小人身上，
+	# 再叠一层会在尸体脚下多出一个叉/黑块（用户报障「下面的那个叉是多的，旧代码/资源残留」）。
+	# 尸体逻辑数据仍在 session.corpses（枭首/与海为敌/敌军走位等规则照旧）。
 	# 靶子被打掉：表现层单独一个响应者（TargetPresenter），场景只接线
 	target_presenter = TargetPresenter.new()
 	target_presenter.setup(map_view, grid, Callable(self, "_sync_view"))
@@ -1475,8 +1470,6 @@ func _refresh_after_transaction_restore(removed_unit_ids: Array = []) -> void:
 			if unit != null:
 				unit_views.refresh(unit.unit_id)
 		unit_views.sync_dead_views(scenario)
-	if corpse_view != null and session != null:
-		corpse_view.sync_from(session.corpses)
 	var current: UnitState = session.current_unit() if session != null else null
 	if hud != null:
 		if current != null:
@@ -1666,8 +1659,6 @@ func _process(delta: float) -> void:
 		# 任何死法都要留尸（战死 / 强杀 force_death / 剧本处决）：
 		# 事件驱动的同步会漏掉「不经过事件」的死法，这里每帧幂等收口（内部按 unit_id 去重）
 		session.sync_deaths()
-	if corpse_view != null and session != null:
-		corpse_view.sync_from(session.corpses)
 	if unit_views != null and scenario != null:
 		# 尸体不显示血条：不依赖事件刷新，每帧按状态收口（幂等）
 		unit_views.sync_dead_views(scenario)

@@ -5,9 +5,12 @@ extends Control
 ## 本组件不读状态、不算规则、不 await（A-39 / §8.1：表现层只被调用）。
 
 const BAR_SIZE: Vector2 = Vector2(252.0, 60.0)
-const PAD: float = 10.0
-const TITLE_SIZE: int = 18
-const SUB_SIZE: int = 12
+## 2026-12-27 目标轮 5：生成花边框内沿安全区（mask SDF≥5 约 x18..233 / y16..44），文字由旧 PAD=10 收进安全区，避免压花边。
+const PAD_X: float = 24.0
+const TITLE_BASELINE: float = 30.0
+const SUB_BASELINE: float = 42.0
+const TITLE_SIZE: int = 17
+const SUB_SIZE: int = 11
 ## 颜色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
@@ -81,7 +84,7 @@ func _draw() -> void:
 		draw_polyline(outline, BattleStyleClass.WAVE_BORDER_COLOR, 1.5, true)
 	var title: String = text()
 	var sub: String = sub_text()
-	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE,
+	draw_string(_font, Vector2(PAD_X, TITLE_BASELINE), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE,
 		BattleStyleClass.WAVE_TITLE_COLOR)
-	draw_string(_font, Vector2(PAD, PAD + TITLE_SIZE + 4.0 + SUB_SIZE), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, SUB_SIZE,
+	draw_string(_font, Vector2(PAD_X, SUB_BASELINE), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, SUB_SIZE,
 		BattleStyleClass.WAVE_SUB_COLOR)
