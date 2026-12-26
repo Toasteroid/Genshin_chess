@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（局内玻璃方向修正：长方形花边包线 + Apple 式凸起模糊；调研/原型/首批候选）
+
+- 用户澄清“不规则”= 长方形框架外沿缠绕花边 + 少量冰晶、内部全透明；经两轮提问确认素材形态（按组件固定尺寸整图；技能条 4:1 画布裁透明边缩 1904×92）、玻璃区域（矩形内扣花边像素）、试点（技能条+任务面板）、任务面板固定高度 140。
+- 第一版降 alpha+染色方案已回退留档 `_vendor/wip_glass_tint_approach/`；新增 `tools/ui_glass_mask.py`（反向泛洪+补断点+SDF，自测 8 项全过）与调研方案文档（含 Apple HIG/WWDC、web.dev、Godot、SDF 玻璃、反向泛洪来源）。
+- 合成花边 + SDF shader 原型在 Godot 4.7.2 跑通（真背景模糊+折射+内沿高光）；技能条/任务面板各 2 候选（job `imy4ic5xw458d50`/`imy4icbl5197786`）已生成并验证内部透明、遮罩一次通过；候选图待用户选定后才接入；旧素材已备份 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`。运行时/资源/测试/指纹未变。详见 DECISIONS 一八三。
+
 ## 2026-12-27（圆头像构图放大：head 60%→68% / width≤66%）
 
 - 用户反馈幽灵圆头像像截到肩膀、异变者截歪：`CIRCLE_COMPOSITION` 头部放大到 68% / 宽≤66%，重裁 24 张 avatar_circle（pic 不变）；ghost 保持最上 YOLO 候选、mutant 保持人工复核覆盖；图鉴敌人页实拍重拍；`test_avatar_head_crop` 13 项；全量 250 套件 / 10,041 断言 / 0 失败 / WALL 54.5s；详见 DECISIONS 一八二。

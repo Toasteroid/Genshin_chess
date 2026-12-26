@@ -4753,3 +4753,18 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 调整 `tools/avatar_head_crop.py`：`CIRCLE_COMPOSITION = {center_x:0.50, head_center_y:0.49, head_height:0.68, head_width_max:0.66}`（原 0.60/0.64，头部线性放大 ~13%）；ghost 仍取最上 YOLO 候选（头盔）、mutant 仍用人工复核覆盖 `[825,370,260,340]`；`avatar_pic` 构图不变。
 - 重跑 `--apply`：24 张 `avatar_circle` 全部重裁（ghost/mutant + 其余 22 张内容变化；19 张 pic 不变）；复检全部 circle 头部 cx≈0.50、top≈0.15/bottom≈0.83，圆内安全区通过；图鉴敌人页重拍 2 张，底部圆形索引 ghost/mutant 头部更清晰。
 - 守卫：`test_avatar_head_crop` 13 项全绿（安全区/尺寸/人工覆盖 reviewed+note/行动轴 62%）；指纹重签；全量 **250 套件 / 10,041 断言 / 0 失败 / WALL 54.5s**；`check_volumes -Scope shared` PASS。
+
+---
+
+## 一八三、2026-12-27 局内玻璃材质方向修正：长方形花边包线 + Apple 式凸起模糊（调研/原型/首批候选）
+
+**用户澄清**：此前“花边不规则”被我误读为“整块面板是不规则闭合轮廓”。实际为：**长方形框架沿袭现有 UI 组件长宽**，外沿额外缠绕一圈纤细不规则的藤蔓/花边并点缀少量冰晶，**内部 100% 透明**；运行时用 Apple Liquid Glass 式背景模糊/凸起折射。用户指出根因是未先用提问工具确认意图。
+
+- **提问确认**（`ask_user_question` 两轮）：① 素材形态＝**按组件固定尺寸整图**（每组件/每档宽高比一张；技能条 20.7:1 超模型画幅 → 采用 **2048×512 画布画细长条+上下透明留白，导出裁透明边缩放到 1904×92**）；② 玻璃区域＝**长方形内侧矩形扣除缠绕进框内的花边/冰晶像素**；③ 试点＝**技能条底板 + 任务面板**（2 候选，附候选图，通过后才接入；旧素材先备份）；④ 任务面板动态高度 → **生成一张最大高度 252×140，运行时面板高度固定/限制在 140**。
+- **旧方案处置**：第一版“运行时给白底纹理降 alpha + 主题染色”的半透明补丁被用户否定，已整体回退；补丁与脚本留档 `_vendor/wip_glass_tint_approach/`，主工作树未接入任何 WIP 玻璃改动。
+- **内区判定算法**（`game/tools/ui_glass_mask.py`，含 `ui_glass_mask_selftest.py` 8 项全过）：alpha 阈值 16 → 从四边反向泛洪（4 邻域连通域）→ 3×3 膨胀最多 3 轮补 1–2px 断点 → 只保留含中心的内部连通域 → 轮廓做欧氏距离变换得 SDF（内正外负）；输出 `*_glassmask.png`（R=轮廓覆盖率 / G=SDF 编码 / B=补全带）与 meta；宽断口/贴边/旧不透明底板显式报错。依据反向泛洪公开做法 + SDF 玻璃开源实现（见方案文档参考链接）。
+- **调研固化**：`doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md`（反向泛洪、SDF、Apple HIG Materials、WWDC25 Lensing、CSS backdrop-filter、Godot BackBufferCopy/SCREEN_TEXTURE、模块设计与迁移计划）。
+- **原型验证**：合成 768×384 花边 + 遮罩，Godot 4.7.2 `BackBufferCopy + hint_screen_texture` 13-tap 模糊 + SDF 梯度折射/色散 + 内沿高光 + 花边叠加，1920×1080 跑通（截图 `doc/局内玻璃材质_调研/原型_SDF凸起模糊与背景折射.png`；内区判定图 `doc/局内玻璃材质_调研/原型_花边包线与内区判定.png`；临时 shader/脚本存档 `_vendor/glass_v2_proto/`）。坑：canvas_item 无 `SCREEN_PIXEL_SIZE`，需 uniform 传视口尺寸。
+- **首批候选**（待用户选定，未接入页面）：job `imy4ic5xw458d50`（技能条 2048×512，A 13.96:1 / B 5.99:1）与 `imy4icbl5197786`（任务面板 1024×1024，A 2.06:1 / B 2.23:1）；4 张均内部全透明、中心 alpha=0、`ui_glass_mask.py` 一次通过（rounds=0）。候选图与审阅图存 `doc/玻璃候选_*.png`，SHA256 记入方案文档 §4.1。旧素材仅复制备份到 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`（未删除/未替换）。
+- **未做/未验证**：候选选定、导出、模块 `BattleGlass` 实现与接入、任务面板固定高度改造、四档宽高比实拍、性能/帧率实测、旧素材退役与 catalog/指纹更新；这些等用户选定候选后再做。
+- 影响面：新增 `game/tools/ui_glass_mask.py`、`game/tools/ui_glass_mask_selftest.py`、`doc/局内玻璃材质_...md`、`doc/玻璃候选_*.png`、`doc/局内玻璃方案原型_*.png`；`game/tools/README.md` 追加说明。运行时/资源/测试计数/指纹均未变。

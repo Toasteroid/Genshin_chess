@@ -37,3 +37,12 @@ godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- comp
 - 应用：`D:\Python\python.exe game/tools/avatar_head_crop.py --apply`
 - 需要系统 Python 的 `opencv-python`、`onnxruntime`、`numpy`、`Pillow`；模型缓存在 `_vendor/avatar_head_models/`（自动下载并校验 SHA256，不入库）。
 - 详见 `doc/头像自动裁切_头部检测方案与记录.md`。
+
+## ui_glass_mask.py / ui_glass_mask_selftest.py（2026-12-27）
+
+局内「长方形花边包线」玻璃素材的离线处理：反向泛洪判定包线内区（含 1–2px 断点自动补全与失败显式报错）+ 欧氏距离变换 SDF，输出 `*_glassmask.png`（R=轮廓覆盖率、G=SDF 编码、B=补全带）与 meta JSON。配合 `doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md` 的 `BattleGlass` 模块使用。
+
+- 生成遮罩：`D:\Python\python.exe game/tools/ui_glass_mask.py <border.png> --out <mask.png> --meta <meta.json> [--preview preview.png] [--threshold 16] [--close-max 3] [--sdf-range 32]`
+- 自测：`D:\Python\python.exe game/tools/ui_glass_mask_selftest.py`（8 项：闭合框 / 微缝环 / 1.6px 断口补全 / 宽断口显式失败 / 旧实心底板 / 贴边失败 / SDF 符号等）
+- 依赖系统 Python 的 `Pillow`、`numpy`、`scipy`；不触碰运行时，不改素材像素本身（只读素材、写遮罩与元数据）。
+- 规则：包线不能贴画布边缘；中心必须被围住；内部全透明（旧不透明素材会被识别为“无内部”而拒绝）；导出到最终显示尺寸后重新跑一次遮罩（不要缩放遮罩）。
