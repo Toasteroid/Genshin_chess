@@ -7,6 +7,7 @@ signal skill_pressed(id: StringName)
 
 const ROW_MIN_WIDTH: float = 360.0
 const ICON_SIZE: float = 46.0
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _rows: Dictionary = {}
 var _buttons: Dictionary = {}
@@ -23,7 +24,7 @@ func _ready() -> void:
 func _build_shell() -> void:
 	if _body != null:
 		return
-	add_theme_stylebox_override("panel", _panel_style())
+	add_theme_stylebox_override("panel", BattleStyleClass.character_panel_style())
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 12)
@@ -36,12 +37,10 @@ func _build_shell() -> void:
 	margin.add_child(root)
 	_title = Label.new()
 	_title.text = "角色技能"
-	_title.add_theme_font_size_override("font_size", 16)
-	_title.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0))
+	BattleStyleClass.apply_character_panel_title(_title)
 	root.add_child(_title)
 	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 11)
-	_hint.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
+	BattleStyleClass.apply_character_panel_hint(_hint)
 	root.add_child(_hint)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -70,8 +69,7 @@ func refresh(actor: UnitState, entries: Array[SkillCatalog.Entry],
 	if _entries.is_empty():
 		var empty: Label = Label.new()
 		empty.text = "该角色没有角色技能"
-		empty.add_theme_font_size_override("font_size", 12)
-		empty.add_theme_color_override("font_color", Color(0.65, 0.70, 0.78))
+		BattleStyleClass.apply_character_panel_empty(empty)
 		_body.add_child(empty)
 		return
 	for entry: SkillCatalog.Entry in _entries:
@@ -85,7 +83,7 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 		main_weapon: WeaponState, side_weapon: WeaponState,
 		allies: Array, door_adjacent: bool, door_open: bool) -> PanelContainer:
 	var row: PanelContainer = PanelContainer.new()
-	row.add_theme_stylebox_override("panel", _row_style())
+	row.add_theme_stylebox_override("panel", BattleStyleClass.character_row_style())
 	row.custom_minimum_size = Vector2(ROW_MIN_WIDTH, 0)
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -108,16 +106,14 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 	h.add_child(text)
 	var name_label: Label = Label.new()
 	name_label.text = entry.label
-	name_label.add_theme_font_size_override("font_size", 14)
-	name_label.add_theme_color_override("font_color", Color(0.90, 0.94, 1.0))
+	BattleStyleClass.apply_skill_row_name(name_label)
 	text.add_child(name_label)
 	var skill: CharacterSkill = entry.character_skill
 	var meta: Label = Label.new()
 	var meta_text: String = ""
 	if skill != null:
 		meta_text = "AP %d · CD %d" % [skill.ap_cost, skill.cd]
-	meta.add_theme_font_size_override("font_size", 11)
-	meta.add_theme_color_override("font_color", Color(0.60, 0.72, 0.85))
+	BattleStyleClass.apply_skill_row_meta(meta)
 	text.add_child(meta)
 	var is_passive: bool = entry.kind == &"passive"
 	var state: Dictionary = {"enabled": false, "reason": ""}
@@ -139,14 +135,13 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 	else:
 		meta.text = meta_text
 	if not enabled and not is_passive:
-		icon_button.modulate = Color(1, 1, 1, 0.38)
-		name_label.modulate = Color(1, 1, 1, 0.62)
+		icon_button.modulate = BattleStyleClass.SKILL_ROW_DISABLED_ICON_MODULATE
+		name_label.modulate = BattleStyleClass.SKILL_ROW_DISABLED_NAME_MODULATE
 	var desc: Label = Label.new()
 	desc.text = skill.description if skill != null else ""
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(280.0, 0)
-	desc.add_theme_font_size_override("font_size", 11)
-	desc.add_theme_color_override("font_color", Color(0.72, 0.78, 0.86))
+	BattleStyleClass.apply_skill_row_desc(desc)
 	text.add_child(desc)
 	if skill != null and not skill.quote.is_empty():
 		desc.tooltip_text = skill.quote
@@ -171,28 +166,3 @@ func button_of(id: StringName) -> Button:
 func visible_entries() -> Array[SkillCatalog.Entry]:
 	return _entries.duplicate()
 
-
-func _panel_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.08, 0.11, 0.94)
-	style.corner_radius_top_left = 12
-	style.corner_radius_top_right = 12
-	style.corner_radius_bottom_left = 12
-	style.corner_radius_bottom_right = 12
-	style.border_color = Color(0.20, 0.42, 0.68, 0.9)
-	style.set_border_width_all(1)
-	return style
-
-
-func _row_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.12, 0.16, 0.88)
-	style.corner_radius_top_left = 6
-	style.corner_radius_top_right = 6
-	style.corner_radius_bottom_left = 6
-	style.corner_radius_bottom_right = 6
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 5
-	style.content_margin_bottom = 5
-	return style

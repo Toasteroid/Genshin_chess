@@ -268,3 +268,130 @@ static func apply_hud_round_label(label: Label) -> void:
 
 static func apply_hud_cover_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", HUD_COVER_FONT_SIZE)
+
+
+## ---- 角色技能面板（CharacterSkillPanel）样式（2026-12-27 第 3 步解耦：原值取自该组件）----
+const SKILL_PANEL_BG: Color = Color(0.05, 0.08, 0.11, 0.94)
+const SKILL_PANEL_BORDER: Color = Color(0.20, 0.42, 0.68, 0.9)
+const SKILL_PANEL_RADIUS: int = 12
+const SKILL_ROW_BG: Color = Color(0.08, 0.12, 0.16, 0.88)
+const SKILL_ROW_RADIUS: int = 6
+const SKILL_ROW_PAD_X: float = 6.0
+const SKILL_ROW_PAD_Y: float = 5.0
+const SKILL_PANEL_TITLE_FONT_SIZE: int = 16
+const SKILL_PANEL_TITLE_COLOR: Color = Color(0.82, 0.90, 1.0)
+const SKILL_PANEL_HINT_FONT_SIZE: int = 11
+const SKILL_PANEL_HINT_COLOR: Color = Color(0.55, 0.65, 0.75)
+const SKILL_PANEL_EMPTY_FONT_SIZE: int = 12
+const SKILL_PANEL_EMPTY_COLOR: Color = Color(0.65, 0.70, 0.78)
+const SKILL_ROW_NAME_FONT_SIZE: int = 14
+const SKILL_ROW_NAME_COLOR: Color = Color(0.90, 0.94, 1.0)
+const SKILL_ROW_META_FONT_SIZE: int = 11
+const SKILL_ROW_META_COLOR: Color = Color(0.60, 0.72, 0.85)
+const SKILL_ROW_DESC_FONT_SIZE: int = 11
+const SKILL_ROW_DESC_COLOR: Color = Color(0.72, 0.78, 0.86)
+const SKILL_ROW_DISABLED_ICON_MODULATE: Color = Color(1, 1, 1, 0.38)
+const SKILL_ROW_DISABLED_NAME_MODULATE: Color = Color(1, 1, 1, 0.62)
+
+
+static func character_panel_style() -> StyleBoxFlat:
+	return _hud_flat(SKILL_PANEL_BG, SKILL_PANEL_BORDER, SKILL_PANEL_RADIUS, 1)
+
+
+static func character_row_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = _hud_flat(SKILL_ROW_BG, Color.TRANSPARENT, SKILL_ROW_RADIUS, 0)
+	style.content_margin_left = SKILL_ROW_PAD_X
+	style.content_margin_right = SKILL_ROW_PAD_X
+	style.content_margin_top = SKILL_ROW_PAD_Y
+	style.content_margin_bottom = SKILL_ROW_PAD_Y
+	return style
+
+
+static func _apply_label_style(label: Label, size: int, color: Color) -> void:
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+
+
+static func apply_character_panel_title(label: Label) -> void:
+	_apply_label_style(label, SKILL_PANEL_TITLE_FONT_SIZE, SKILL_PANEL_TITLE_COLOR)
+
+
+static func apply_character_panel_hint(label: Label) -> void:
+	_apply_label_style(label, SKILL_PANEL_HINT_FONT_SIZE, SKILL_PANEL_HINT_COLOR)
+
+
+static func apply_character_panel_empty(label: Label) -> void:
+	_apply_label_style(label, SKILL_PANEL_EMPTY_FONT_SIZE, SKILL_PANEL_EMPTY_COLOR)
+
+
+static func apply_skill_row_name(label: Label) -> void:
+	_apply_label_style(label, SKILL_ROW_NAME_FONT_SIZE, SKILL_ROW_NAME_COLOR)
+
+
+static func apply_skill_row_meta(label: Label) -> void:
+	_apply_label_style(label, SKILL_ROW_META_FONT_SIZE, SKILL_ROW_META_COLOR)
+
+
+static func apply_skill_row_desc(label: Label) -> void:
+	_apply_label_style(label, SKILL_ROW_DESC_FONT_SIZE, SKILL_ROW_DESC_COLOR)
+
+
+## ---- 信息面板（BattleInfoPanel）卡片式样式（2026-12-27 第 3 步解耦：原值取自该组件）----
+const INFO_CARD_BG: Color = Color(0.11, 0.15, 0.20)
+const INFO_CARD_BORDER: Color = Color(0.18, 0.24, 0.31)
+const INFO_CARD_RADIUS: int = 14
+const INFO_CARD_PAD: int = 12
+const INFO_CHIP_BG: Color = Color(0.07, 0.10, 0.14)
+const INFO_BATTLE_INFO_FONT_SIZE: int = 13
+const INFO_BATTLE_INFO_COLOR: Color = Color(0.78, 0.85, 0.93)
+const INFO_ACCENT_CURRENT: Color = Color("73b8ff")
+const INFO_ACCENT_TARGET: Color = Color("ff9d6f")
+const INFO_HIGHLIGHT: Color = Color("ffd479")
+const INFO_ERROR: Color = Color("ff8a8a")
+const INFO_CHIP_HP: Color = Color("6fe0b0")
+const INFO_CHIP_WILL: Color = Color("ffd479")
+const INFO_CHIP_AP: Color = Color("73b8ff")
+const INFO_CHIP_EVADE: Color = Color("ff9d6f")
+const INFO_CHIP_ARMOR: Color = Color("b9c4d4")
+const INFO_HEADER_FONT_SIZE: int = 12
+const INFO_HEADER_COLOR: Color = Color(0.68, 0.76, 0.86)
+const INFO_HEDIFF_HEADER_BG: Color = Color(0.08, 0.12, 0.17, 0.96)
+const INFO_HEDIFF_ROW_BG: Color = Color(0.07, 0.10, 0.14, 0.82)
+const INFO_HEDIFF_RADIUS: int = 4
+const INFO_HEDIFF_PAD_X: float = 5.0
+const INFO_HEDIFF_PAD_Y: float = 3.0
+const INFO_HEDIFF_HEADER_NAME_COLOR: Color = Color(0.82, 0.90, 1.0)
+const INFO_HEDIFF_DURATION_COLOR: Color = Color(0.55, 0.78, 0.95)
+const INFO_FORMULA_FONT_SIZE: int = 12
+## 公式 BBCode 里的颜色串（必须与改前字符串逐字一致）。
+const INFO_BB_HIT: String = "#73b8ff"
+const INFO_BB_RANGE: String = "#6fe0b0"
+const INFO_BB_EVADE: String = "#ff9d6f"
+const INFO_BB_DAMAGE: String = "#ffd479"
+const INFO_BB_EQ: String = "#8c96a8"
+
+
+static func info_card_style(border: Color) -> StyleBoxFlat:
+	return UiStyleClass.panel_style(INFO_CARD_BG, border, INFO_CARD_RADIUS, INFO_CARD_PAD)
+
+
+static func apply_info_header_button(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", INFO_HEADER_FONT_SIZE)
+	button.add_theme_color_override("font_color", INFO_HEADER_COLOR)
+	button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+
+
+static func info_hediff_row_style(is_header: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = _hud_flat(
+		INFO_HEDIFF_HEADER_BG if is_header else INFO_HEDIFF_ROW_BG,
+		Color.TRANSPARENT, INFO_HEDIFF_RADIUS, 0)
+	style.content_margin_left = INFO_HEDIFF_PAD_X
+	style.content_margin_right = INFO_HEDIFF_PAD_X
+	style.content_margin_top = INFO_HEDIFF_PAD_Y
+	style.content_margin_bottom = INFO_HEDIFF_PAD_Y
+	return style
+
+
+static func apply_info_formula(formula: RichTextLabel) -> void:
+	formula.add_theme_font_size_override("normal_font_size", INFO_FORMULA_FONT_SIZE)

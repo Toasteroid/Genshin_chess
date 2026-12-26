@@ -103,5 +103,175 @@
   },
   "cover_button": {
     "font_size": 14
+  },
+  "character_panel": {
+    "panel": {
+      "bg": [
+        0.05,
+        0.08,
+        0.11,
+        0.94
+      ],
+      "border": [
+        0.2,
+        0.42,
+        0.68,
+        0.9
+      ],
+      "border_width": 1,
+      "radius": 12
+    },
+    "row": {
+      "bg": [
+        0.08,
+        0.12,
+        0.16,
+        0.88
+      ],
+      "border_width": 0,
+      "radius": 6,
+      "pad_x": 6,
+      "pad_y": 5
+    },
+    "title": {
+      "font_size": 16,
+      "color": [
+        0.82,
+        0.9,
+        1
+      ]
+    },
+    "hint": {
+      "font_size": 11,
+      "color": [
+        0.55,
+        0.65,
+        0.75
+      ]
+    },
+    "empty": {
+      "font_size": 12,
+      "color": [
+        0.65,
+        0.7,
+        0.78
+      ]
+    },
+    "name": {
+      "font_size": 14,
+      "color": [
+        0.9,
+        0.94,
+        1
+      ]
+    },
+    "meta": {
+      "font_size": 11,
+      "color": [
+        0.6,
+        0.72,
+        0.85
+      ]
+    },
+    "desc": {
+      "font_size": 11,
+      "color": [
+        0.72,
+        0.78,
+        0.86
+      ]
+    },
+    "disabled_icon_modulate": [
+      1,
+      1,
+      1,
+      0.38
+    ],
+    "disabled_name_modulate": [
+      1,
+      1,
+      1,
+      0.62
+    ]
+  },
+  "info_panel": {
+    "card": {
+      "bg": [
+        0.11,
+        0.15,
+        0.2
+      ],
+      "border_width": 1,
+      "radius": 14,
+      "pad": 12
+    },
+    "card_border": [
+      0.18,
+      0.24,
+      0.31
+    ],
+    "chip_bg": [
+      0.07,
+      0.1,
+      0.14
+    ],
+    "battle_info": {
+      "font_size": 13,
+      "color": [
+        0.78,
+        0.85,
+        0.93
+      ]
+    },
+    "accent_current": "#73b8ff",
+    "accent_target": "#ff9d6f",
+    "highlight": "#ffd479",
+    "error": "#ff8a8a",
+    "chip_hp": "#6fe0b0",
+    "chip_will": "#ffd479",
+    "chip_ap": "#73b8ff",
+    "chip_evade": "#ff9d6f",
+    "chip_armor": "#b9c4d4",
+    "header": {
+      "font_size": 12,
+      "color": [
+        0.68,
+        0.76,
+        0.86
+      ]
+    },
+    "hediff_header_bg": [
+      0.08,
+      0.12,
+      0.17,
+      0.96
+    ],
+    "hediff_row_bg": [
+      0.07,
+      0.1,
+      0.14,
+      0.82
+    ],
+    "hediff_radius": 4,
+    "hediff_pad_x": 5,
+    "hediff_pad_y": 3,
+    "hediff_header_name_color": [
+      0.82,
+      0.9,
+      1
+    ],
+    "hediff_duration_color": [
+      0.55,
+      0.78,
+      0.95
+    ],
+    "formula_font_size": 12,
+    "bb": {
+      "hit": "#73b8ff",
+      "range": "#6fe0b0",
+      "evade": "#ff9d6f",
+      "damage": "#ffd479",
+      "eq": "#8c96a8"
+    }
   }
 }

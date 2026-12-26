@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（战斗 HUD 固定层皮肤层解耦第 2 步：CharacterSkillPanel + InfoPanel 样式提取 + 金标扩展）
+
+- **皮肤入口**：`battle_style.gd` 追加角色技能面板段（`character_panel_style / character_row_style / apply_character_panel_title|hint|empty / apply_skill_row_name|meta|desc` + 禁用 modulate 常量）与信息面板段（`info_card_style(border) / apply_info_header_button / info_hediff_row_style(is_header) / apply_info_formula` + 色板/字号/BBCode 颜色串 token）。
+- **组件迁移**：`character_skill_panel.gd` 的 StyleBoxFlat / 颜色 / 字号 / 字色覆盖全部走工厂并删除 `_panel_style()/_row_style()`；`info_panel.gd` 的卡片、Hediff 行、全部内联颜色、标题按钮与公式样式全部走工厂，删除停用自绘时代 16 个死样式常量；公式 BBCode 输出逐字一致；交互/数据/刷新契约不变。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 `character_panel` / `info_panel`；`test_battle_ui_decoupling.gd` 71→**93 项**，`test_character_skill_panel.gd` 16→**18 项**，`test_ui_battle_info_panel.gd` 32→**33 项**；先红后绿（改前 75 项中 4 项红）。
+- **门禁**：相关 14 套件全绿；四卷指纹不变（无 data/assets 变更）；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **277s PASS**；全量 **247 套件 / 9,904 断言 / 0 失败 / WALL 126.4s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一四八。
+- **文档**：AGENTS §0.1 / README / BUILD / 快照 README / 交接 §0.5 / 视觉规范草案 §2 同步；规范 v0.1 仍待审批，未生成素材。
+
 ## 2026-12-27（战斗 HUD 固定层皮肤层解耦第 1 步：BattleHud 样式提取 + HUD 样式金标对拍）
 
 - **皮肤入口**：`battle_style.gd` 扩为战斗 UI「素材 + HUD 固定层样式」唯一入口：新增 HUD 样式 token 与工厂 `hud_toast_style/apply_hud_toast`、`hud_skill_strip_style`、`apply_hud_toggle`、`apply_hud_round_label`、`apply_hud_cover_button`。

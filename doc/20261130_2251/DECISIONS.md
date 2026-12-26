@@ -4164,3 +4164,18 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **验证**：相关 HUD 套件全绿（`test_hud_layout` 22 / `test_ui_hud_layout` 26 / `test_ui_structure` 35 / `test_invalid_fire_toast` 8 / `test_ui_panel_click_through` 11 / `test_ui_scroll_guard` 8 / `test_ui_battle_scene_flow` 117 / `test_ui_battle_skill_wiring` 16 / `test_ui_battle_info_panel` 32 / `test_character_skill_panel` 16 / `test_ui_battle_turn_order_bar` 23 / `test_ui_battle_turn_banner` 22 / `test_ui_battle_hero_portrait` 59 / `test_ui_vitals_bars` 13）；无 data/assets 变更 → 四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **273s PASS**；全量 **247 套件 / 9,879 断言 / 0 失败 / WALL 126.5s**（ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0）。补生成第 1 步两个新脚本的 `.gd.uid`（`--import`；此前 818/820 有 sidecar）。
 - **影响面**：写 `battle_style.gd`（HUD 样式段）/ `battle_hud.gd`；读 BattleHud、HUD 相关测试与后续换皮入口；用户路径 战斗内 HUD（Toast / 技能条黑底 / 角色技能开关 / INFO 开关 / ROUND 标签 / 掩体按钮）外观逐项与改前一致。无反向依赖/环；状态所有者不变。
 - **未做 / 下一步**：HUD 固定层其余组件样式（InfoPanel / CharacterSkillPanel / TurnOrderBar / TurnBanner / WaveBar / SkillSlot / HeroPortrait / VitalsBars 等的 `StyleBoxFlat` / `_draw()` 颜色）留待后续批次；战斗内 4:3/5:4/超宽守卫待补；视觉规范 v0.1 仍待用户审批，未生成任何素材。
+
+---
+
+## 一四八、2026-12-27 战斗 HUD 固定层皮肤层解耦（第 2 步）：CharacterSkillPanel + InfoPanel 样式提取到 BattleStyle
+
+**背景**：一四七 已抽 BattleHud 自身样式；HUD 固定层还剩左下角色技能面板与右侧信息面板（卡片式 UI）两处内联样式/颜色。按「换皮只改皮肤入口」原则继续把它们的样式收进 BattleStyle，数值逐项保持改前值，并删除停用自绘时代残留的死样式常量。
+
+**落地决策**：
+- `battle_style.gd` 追加：角色技能面板段（`character_panel_style / character_row_style / apply_character_panel_title|hint|empty / apply_skill_row_name|meta|desc` + 禁用 modulate 常量）与信息面板段（`info_card_style(border) / apply_info_header_button / info_hediff_row_style(is_header) / apply_info_formula` + 色板、字号、BBCode 颜色串 token）。
+- `character_skill_panel.gd`：2 处 StyleBoxFlat、11 处 Color(...)、6 处字号覆盖、6 处字色覆盖全部改走 BattleStyle；删除 `_panel_style()/_row_style()`。点击/信号/刷新/行构建顺序不变。
+- `info_panel.gd`：卡片 StyleBoxFlat、Hediff 行 StyleBoxFlat、全部内联颜色（卡片/标题/芯片/连击/高亮/错误/BBCode 颜色串）、可折叠标题按钮的字号/字色/透明底、公式 RichTextLabel 字号全部改走 BattleStyle；删除停用自绘时期留下的 16 个未使用样式常量（PADDING / LINE_HEIGHT / TITLE_SIZE / TEXT_SIZE / HEADER_SIZE / 8 个 Color）；公式 BBCode 输出与改前逐字一致；数据/文本/点击语义不变。
+- **金标对拍**：`battle_ui_skin_golden.json` 增加 `character_panel` / `info_panel` 两段（原值取自改前组件）；`test_battle_ui_decoupling.gd` 71→**93 项**（+22：组件皮肤入口守卫 4 + 组件工厂输出与金标逐项一致 / BBCode 颜色串 / 禁用 modulate）；`test_character_skill_panel.gd` 16→**18 项**（真实场景面板/行实际样式=BattleStyle 工厂）；`test_ui_battle_info_panel.gd` 32→**33 项**（真实场景当前角色卡片实际样式=BattleStyle 工厂）。**先红后绿**：改前 75 项中 4 项红（两组件仍直接构造 StyleBoxFlat/Color/字号覆盖），改后 93 项全绿。
+- **验证**：相关 14 套件全绿（hud_layout 22 / ui_hud_layout 26 / ui_structure 35 / invalid_fire_toast 8 / panel_click_through 11 / scroll_guard 8 / scene_flow 117 / skill_wiring 16 / info_panel 33 / character_skill_panel 18 / turn_order_bar 23 / turn_banner 22 / hero_portrait 59 / vitals_bars 13）；无 data/assets 变更 → 四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **277s PASS**；全量 **247 套件 / 9,904 断言 / 0 失败 / WALL 126.4s**（ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0）。
+- **影响面**：写 `battle_style.gd` / `character_skill_panel.gd` / `info_panel.gd`；读 HUD 左下角色技能面板与右侧信息面板及测试；用户路径 打开角色技能面板（标题/提示/空态/技能行/禁用置灰）、右侧 INFO 信息栏（卡片/芯片/分段标题/Hediff 表/开火预判公式）——外观数值逐项与改前一致。
+- **未做 / 下一步**：HUD 固定层其余组件（TurnOrderBar 4 处 draw-StyleBox/颜色、TurnBanner、WaveBar、SkillSlot、HeroPortrait 窗口形状、VitalsBars、StoryView 8 处等）样式仍待后续批次；战斗内 4:3/5:4/超宽守卫待补；视觉规范 v0.1 待用户审批，未生成素材。

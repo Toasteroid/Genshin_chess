@@ -22,10 +22,12 @@
 
 **2026-12-27 第 2 步（HUD 固定层皮肤层解耦，BattleHud）**：`battle_style.gd` 扩为「素材 + HUD 固定层样式」唯一入口（HUD 样式 token + `hud_toast_style/apply_hud_toast`、`hud_skill_strip_style`、`apply_hud_toggle`、`apply_hud_round_label`、`apply_hud_cover_button`）；`battle_hud.gd` 的 7 处 `StyleBoxFlat`、全部内联 `Color(...)`、5 处字号/字色覆盖改走工厂，并删除被 `_clear_panel_background` 覆盖的死样式；对外契约/节点/位置/文本不变。新增 `tests/fixtures/battle_ui_skin_golden.json`（样式金标）+ `test_battle_ui_decoupling` **71 项**（+9）+ `test_hud_layout` **22 项**（+7，真实场景运行时样式对拍）；先红后绿（改前 64 项中 2 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes -Scope shared` **273s PASS**；全量 **247 套件 / 9,879 断言 / 0 失败 / WALL 126.5s**。其余 HUD 组件（InfoPanel / CharacterSkillPanel / TurnOrderBar / TurnBanner / WaveBar / SkillSlot / HeroPortrait / VitalsBars 等）的样式仍留待后续批次。
 
+**2026-12-27 第 3 步（CharacterSkillPanel + InfoPanel 样式提取）**：`battle_style.gd` 追加角色技能面板与信息面板的样式段与工厂；`character_skill_panel.gd`、`info_panel.gd` 的 StyleBoxFlat / 内联颜色 / 字号字色覆盖 / 公式样式全部改走工厂，并删除停用自绘时代 16 个死样式常量；`battle_ui_skin_golden.json` 增加 `character_panel`/`info_panel`；`test_battle_ui_decoupling` 75→**93 项**、`test_character_skill_panel` 16→**18 项**、`test_ui_battle_info_panel` 32→**33 项**（真实场景面板/卡片实际样式 = 工厂）；先红后绿（改前 75 项中 4 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes -Scope shared` **277s PASS**；全量 **247 套件 / 9,904 断言 / 0 失败 / WALL 126.4s**。其余 HUD 组件（TurnOrderBar / TurnBanner / WaveBar / SkillSlot / HeroPortrait / VitalsBars / StoryView 等）的样式仍待后续批次。
+
 **下一步顺序**：
 1. 用户审批 `doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` v0.1（§4 token 建议值、§9 开放点）→ 冻结 v1.0；
 2. 按规范 §5.1 生成/同名覆盖首批直接素材（建议先 11 个通用技能图标一组）：`game_material` 整图生成、自动审核 + 用户最终验收、每项 2 候选/最多重试 1 次、覆盖前备份旧图 + 登记 provenance（job/index/sha256/previous_sha256）、更新 catalog 测试断言；不改 key/路径（金标保持）；
-3. 再抽 HUD 固定层皮肤层（§5.2；BattleHud 自身样式已于 2026-12-27 完成，其余组件继续）并补战斗内 4:3/5:4/超宽守卫（`test_ui_aspect.gd` 目前不含战斗场景）；
+3. 再抽 HUD 固定层皮肤层（§5.2；BattleHud / CharacterSkillPanel / InfoPanel 已于 2026-12-27 完成，其余组件继续）并补战斗内 4:3/5:4/超宽守卫（`test_ui_aspect.gd` 目前不含战斗场景）；
 4. 后续解耦批次（不与换皮混做）：`battle_scene.gd` / `battle_intents.gd` 超大模块拆分、UI 编排层（`battle_skill_caster` 等构造 Action 的边界）——需单独先红后绿。
 
 ---

@@ -1,5 +1,8 @@
 extends SceneTree
 ## 左下角角色技能面板：3 个阿廖莎技能、描述、点击信号、底部栏移除。
+## 2026-12-27：皮肤层解耦——面板/行实际样式必须来自 BattleStyle（改前改后一致由样式金标对拍兜底）。
+
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -32,6 +35,21 @@ func _run() -> void:
 		_check("场景建出角色技能面板", panel != null)
 		_check("场景建出左侧技能按钮", scene.hud.character_skill_toggle != null)
 		if panel != null:
+			var panel_style: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
+			var want_panel: StyleBoxFlat = BattleStyleClass.character_panel_style()
+			_check("面板底样式来自 BattleStyle 皮肤入口（bg/边/圆角/边框一致）",
+				panel_style != null and panel_style.bg_color.is_equal_approx(want_panel.bg_color)
+				and panel_style.border_color.is_equal_approx(want_panel.border_color)
+				and panel_style.corner_radius_top_left == want_panel.corner_radius_top_left
+				and panel_style.border_width_left == want_panel.border_width_left)
+			var row0: PanelContainer = panel.row_of(&"alyosha_aim")
+			var row_style: StyleBoxFlat = row0.get_theme_stylebox("panel") as StyleBoxFlat if row0 != null else null
+			var want_row: StyleBoxFlat = BattleStyleClass.character_row_style()
+			_check("技能行样式来自 BattleStyle 皮肤入口（bg/圆角/内边距一致）",
+				row_style != null and row_style.bg_color.is_equal_approx(want_row.bg_color)
+				and row_style.corner_radius_top_left == want_row.corner_radius_top_left
+				and is_equal_approx(row_style.content_margin_left, want_row.content_margin_left)
+				and is_equal_approx(row_style.content_margin_top, want_row.content_margin_top))
 			var entries: Array[SkillCatalog.Entry] = panel.visible_entries()
 			_check("面板有 3 个角色技能（%d）" % entries.size(), entries.size() == 3)
 			var ids: Array[StringName] = []

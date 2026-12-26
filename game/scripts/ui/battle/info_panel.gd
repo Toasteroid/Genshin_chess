@@ -9,24 +9,6 @@ extends Control
 ## 只读：UnitState 与 AttackPreview 都由场景推过来，本类不改任何战斗状态（A-17）。
 ## 文本用 `lines()` 统一产出，`_draw()` 逐行画 —— 这样布局与内容都能被 headless 断言。
 
-const PADDING: float = 12.0
-const LINE_HEIGHT: float = 18.0
-const TITLE_SIZE: int = 15
-const TEXT_SIZE: int = 13
-const HEADER_SIZE: int = 14
-const TITLE_COLOR: Color = Color(0.95, 0.93, 0.82, 1.0)
-const TEXT_COLOR: Color = Color(0.86, 0.89, 0.94, 1.0)
-const DIM_COLOR: Color = Color(0.62, 0.66, 0.72, 1.0)
-const HP_COLOR: Color = Color(0.35, 0.80, 0.40)
-const WILL_COLOR: Color = Color(0.95, 0.80, 0.30)
-const BACK_COLOR: Color = Color(0.10, 0.11, 0.13, 0.9)
-## 公式分色（用户 2026-11-25：公式先列总式，每一项用不同颜色，底下拉出怎么算）
-const FORMULA_HIT: Color = Color(0.45, 0.72, 1.0)
-const FORMULA_RANGE: Color = Color(0.43, 0.88, 0.70)
-const FORMULA_EVADE: Color = Color(1.0, 0.62, 0.44)
-const FORMULA_DAMAGE: Color = Color(1.0, 0.83, 0.47)
-const FORMULA_EQ: Color = Color(0.55, 0.60, 0.68)
-
 ## 可折叠的分段（默认全部收缩）
 const SECTION_WEAPON: String = "weapon"
 const SECTION_EQUIP: String = "equipment"
@@ -250,8 +232,7 @@ func _section_of(line: String) -> String:
 # ---------------------------------------------------------------- 卡片式 UI
 
 const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
-const CARD_BG: Color = Color(0.11, 0.15, 0.20)
-const CARD_BORDER: Color = Color(0.18, 0.24, 0.31)
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _root: VBoxContainer = null
 var _scroll: ScrollContainer = null
@@ -331,7 +312,7 @@ func content_global_rect() -> Rect2:
 func _card(border: Color) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiStyleClass.panel_style(CARD_BG, border, 14, 12))
+	card.add_theme_stylebox_override("panel", BattleStyleClass.info_card_style(border))
 	return card
 
 
@@ -339,18 +320,19 @@ func _chip_row(texts: Array[String], colors: Array[Color]) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	for index: int in texts.size():
-		row.add_child(UiStyleClass.pill(texts[index], Color(0.07, 0.10, 0.14), colors[index]))
+		row.add_child(UiStyleClass.pill(texts[index], BattleStyleClass.INFO_CHIP_BG, colors[index]))
 	return row
 
 
 func _build_battle_info_card() -> void:
 	if _battle_info.is_empty():
 		return
-	var card: PanelContainer = _card(CARD_BORDER)
+	var card: PanelContainer = _card(BattleStyleClass.INFO_CARD_BORDER)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 4)
 	card.add_child(body)
-	body.add_child(UiStyleClass.label("战斗信息", 13, Color(0.78, 0.85, 0.93), true))
+	body.add_child(UiStyleClass.label("战斗信息", BattleStyleClass.INFO_BATTLE_INFO_FONT_SIZE,
+		BattleStyleClass.INFO_BATTLE_INFO_COLOR, true))
 	for line: String in _battle_info:
 		body.add_child(UiStyleClass.label(line, 12, UiStyleClass.TEXT_DIM))
 	_root.add_child(card)
@@ -359,7 +341,7 @@ func _build_battle_info_card() -> void:
 func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 	if unit == null:
 		return
-	var accent: Color = Color("ff9d6f") if is_target else Color("73b8ff")
+	var accent: Color = BattleStyleClass.INFO_ACCENT_TARGET if is_target else BattleStyleClass.INFO_ACCENT_CURRENT
 	var card: PanelContainer = _card(accent)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
@@ -372,18 +354,21 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 		 "AP %d" % unit.get_ap(),
 		 "闪避 %.0f%%" % (unit.attributes.get_final(AttributeSet.DEF) / 40.0 * 100.0),
 		 "护甲 %.0f" % unit.attributes.get_final(AttributeSet.ARMOR)],
-		[Color("6fe0b0"), Color("ffd479"), Color("73b8ff"), Color("ff9d6f"), Color("b9c4d4")]))
+		[BattleStyleClass.INFO_CHIP_HP, BattleStyleClass.INFO_CHIP_WILL, BattleStyleClass.INFO_CHIP_AP,
+		 BattleStyleClass.INFO_CHIP_EVADE, BattleStyleClass.INFO_CHIP_ARMOR]))
 	if not is_target:
 		var combos: int = unit.pending_combo_shots()
 		if combos > 0:
-			body.add_child(UiStyleClass.label("连击：可额外追击 %d 次（0 AP）" % combos, 11, Color("ffd479")))
+			body.add_child(UiStyleClass.label("连击：可额外追击 %d 次（0 AP）" % combos, 11,
+				BattleStyleClass.INFO_HIGHLIGHT))
 	_add_section(body, SECTION_WEAPON, _weapon_lines(unit))
 	_add_section(body, SECTION_EQUIP, _equipment_lines(unit))
 	_add_hediff_table(body, unit)
 	if _scenario != null:
 		var main_weapon: WeaponState = _scenario.main_weapon_of(unit.unit_id)
 		if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
-			body.add_child(UiStyleClass.label("武器特效：连击（命中后可额外追击 1 次，0 AP）", 11, Color("ffd479")))
+			body.add_child(UiStyleClass.label("武器特效：连击（命中后可额外追击 1 次，0 AP）", 11,
+				BattleStyleClass.INFO_HIGHLIGHT))
 	_root.add_child(card)
 
 
@@ -394,10 +379,7 @@ func _add_section(body: VBoxContainer, section: String, lines_body: PackedString
 	var header: Button = Button.new()
 	header.text = "%s %s（%d）" % ["▸" if collapsed else "▾", str(SECTION_LABELS[section]), lines_body.size()]
 	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	header.add_theme_font_size_override("font_size", 12)
-	header.add_theme_color_override("font_color", Color(0.68, 0.76, 0.86))
-	header.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	header.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	BattleStyleClass.apply_info_header_button(header)
 	header.pressed.connect(func() -> void: toggle_section(section))
 	body.add_child(header)
 	if collapsed:
@@ -415,10 +397,7 @@ func _add_hediff_table(body: VBoxContainer, unit: UnitState) -> void:
 	var header: Button = Button.new()
 	header.text = "%s %s（%d）" % ["▸" if collapsed else "▾", str(SECTION_LABELS[SECTION_HEDIFF]), hediffs.size()]
 	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	header.add_theme_font_size_override("font_size", 12)
-	header.add_theme_color_override("font_color", Color(0.68, 0.76, 0.86))
-	header.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	header.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	BattleStyleClass.apply_info_header_button(header)
 	header.pressed.connect(func() -> void: toggle_section(SECTION_HEDIFF))
 	body.add_child(header)
 	if collapsed:
@@ -442,17 +421,7 @@ func _add_hediff_table(body: VBoxContainer, unit: UnitState) -> void:
 
 func _hediff_row(name_text: String, effect_text: String, duration_text: String, is_header: bool) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.12, 0.17, 0.96) if is_header else Color(0.07, 0.10, 0.14, 0.82)
-	style.corner_radius_top_left = 4
-	style.corner_radius_top_right = 4
-	style.corner_radius_bottom_left = 4
-	style.corner_radius_bottom_right = 4
-	style.content_margin_left = 5
-	style.content_margin_right = 5
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", BattleStyleClass.info_hediff_row_style(is_header))
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 2)
 	panel.add_child(body)
@@ -460,19 +429,19 @@ func _hediff_row(name_text: String, effect_text: String, duration_text: String, 
 	top_row.add_theme_constant_override("separation", 6)
 	body.add_child(top_row)
 	var name_label: Label = UiStyleClass.label(name_text, 11,
-		Color(0.82, 0.90, 1.0) if is_header else UiStyleClass.TEXT_MAIN)
+		BattleStyleClass.INFO_HEDIFF_HEADER_NAME_COLOR if is_header else UiStyleClass.TEXT_MAIN)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_row.add_child(name_label)
 	var duration_label: Label = UiStyleClass.label(duration_text, 11,
-		Color(0.68, 0.76, 0.86) if is_header else Color(0.55, 0.78, 0.95))
+		BattleStyleClass.INFO_HEADER_COLOR if is_header else BattleStyleClass.INFO_HEDIFF_DURATION_COLOR)
 	duration_label.custom_minimum_size = Vector2(92, 0)
 	duration_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	duration_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_row.add_child(duration_label)
 	# 效果单独一行，保证长描述能换行，不被第三列挤掉。
 	var effect_label: Label = UiStyleClass.label(effect_text, 10,
-		Color(0.68, 0.76, 0.86) if is_header else UiStyleClass.TEXT_DIM)
+		BattleStyleClass.INFO_HEADER_COLOR if is_header else UiStyleClass.TEXT_DIM)
 	effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(effect_label)
 	return panel
@@ -481,15 +450,15 @@ func _hediff_row(name_text: String, effect_text: String, duration_text: String, 
 func _build_preview_card() -> void:
 	if _preview == null:
 		return
-	var card: PanelContainer = _card(Color("ffd479"))
+	var card: PanelContainer = _card(BattleStyleClass.INFO_HIGHLIGHT)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	card.add_child(body)
-	body.add_child(UiStyleClass.label("开火预判", 12, Color("ffd479"), true))
+	body.add_child(UiStyleClass.label("开火预判", 12, BattleStyleClass.INFO_HIGHLIGHT, true))
 	if not _preview.legal:
 		_last_formula = ""
 		for line: String in _preview.describe():
-			body.add_child(UiStyleClass.label(line, 12, Color("ff8a8a")))
+			body.add_child(UiStyleClass.label(line, 12, BattleStyleClass.INFO_ERROR))
 		_root.add_child(card)
 		return
 	_last_formula = _formula_bbcode()
@@ -498,7 +467,7 @@ func _build_preview_card() -> void:
 	formula.fit_content = true
 	formula.scroll_active = false
 	formula.text = _last_formula
-	formula.add_theme_font_size_override("normal_font_size", 12)
+	BattleStyleClass.apply_info_formula(formula)
 	body.add_child(formula)
 	for line: String in _preview.describe():
 		body.add_child(UiStyleClass.label(line, 11, UiStyleClass.TEXT_DIM))
@@ -507,13 +476,13 @@ func _build_preview_card() -> void:
 
 
 func _formula_bbcode() -> String:
-	var hit: String = "[color=#73b8ff]命中率[/color]"
-	var dist: String = "[color=#6fe0b0]距离系数[/color]"
-	var evade: String = "[color=#ff9d6f]闪避[/color]"
-	var damage: String = "[color=#ffd479]伤害[/color]"
-	var eq: String = "[color=#8c96a8]=[/color]"
+	var hit: String = "[color=%s]命中率[/color]" % BattleStyleClass.INFO_BB_HIT
+	var dist: String = "[color=%s]距离系数[/color]" % BattleStyleClass.INFO_BB_RANGE
+	var evade: String = "[color=%s]闪避[/color]" % BattleStyleClass.INFO_BB_EVADE
+	var damage: String = "[color=%s]伤害[/color]" % BattleStyleClass.INFO_BB_DAMAGE
+	var eq: String = "[color=%s]=[/color]" % BattleStyleClass.INFO_BB_EQ
 	var rows: PackedStringArray = []
 	rows.append("%s %s %s × (1 − %s)" % [hit, eq, dist, evade])
-	rows.append("    %s × (1 − %.0f%%) = [color=#73b8ff]%.1f%%[/color]" % ["%.3f" % _preview.range_multiplier, _preview.evasion * 100.0, _preview.hit_chance * 100.0])
-	rows.append("%s %s 每发 %.1f × %d 发 %s [color=#ffd479]%.1f[/color]（护甲 %.1f）" % [damage, eq, _preview.damage_per_hit, _preview.shots, eq, _preview.damage_per_hit * _preview.shots, _preview.armor_snapshot])
+	rows.append("    %s × (1 − %.0f%%) = [color=%s]%.1f%%[/color]" % ["%.3f" % _preview.range_multiplier, _preview.evasion * 100.0, BattleStyleClass.INFO_BB_HIT, _preview.hit_chance * 100.0])
+	rows.append("%s %s 每发 %.1f × %d 发 %s [color=%s]%.1f[/color]（护甲 %.1f）" % [damage, eq, _preview.damage_per_hit, _preview.shots, eq, BattleStyleClass.INFO_BB_DAMAGE, _preview.damage_per_hit * _preview.shots, _preview.armor_snapshot])
 	return "\n".join(rows)

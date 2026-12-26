@@ -53,6 +53,8 @@ func _run() -> void:
 	_test_golden_parity()
 	_test_hud_skin_extraction()
 	_test_skin_golden_parity()
+	_test_component_skin_parity()
+	_test_hud_component_skin_extraction()
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -221,6 +223,167 @@ func _test_skin_golden_parity() -> void:
 	_check("HUD 皮肤：掩体边界按钮字号与金标一致",
 		cover.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1)))
 	cover.free()
+
+
+## 角色技能面板 / 信息面板的样式金标对拍（2026-12-27 第 3 步）。
+func _test_component_skin_parity() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKIN_GOLDEN_PATH))
+	_check("组件皮肤金标可读（%s）" % SKIN_GOLDEN_PATH, raw is Dictionary)
+	if not (raw is Dictionary):
+		return
+	var golden: Dictionary = raw as Dictionary
+	var cg: Dictionary = golden.get("character_panel", {}) as Dictionary
+	_check("皮肤金标：角色技能面板底（bg/边/圆角）",
+		_style_matches(BattleStyleClass.character_panel_style(), cg.get("panel", {}) as Dictionary))
+	var row_spec: Dictionary = cg.get("row", {}) as Dictionary
+	var row_style: StyleBoxFlat = BattleStyleClass.character_row_style()
+	_check("皮肤金标：角色技能行（bg/圆角/内边距/无边框）",
+		_style_matches(row_style, row_spec)
+		and is_equal_approx(row_style.content_margin_left, float(row_spec.get("pad_x", -1.0)))
+		and is_equal_approx(row_style.content_margin_top, float(row_spec.get("pad_y", -1.0))))
+	var label_checks: Array = [
+		["标题", "title", "apply_character_panel_title"],
+		["提示", "hint", "apply_character_panel_hint"],
+		["空状态", "empty", "apply_character_panel_empty"],
+		["技能名", "name", "apply_skill_row_name"],
+		["元信息", "meta", "apply_skill_row_meta"],
+		["描述", "desc", "apply_skill_row_desc"],
+	]
+	for spec_pair: Array in label_checks:
+		var label: Label = Label.new()
+		match str(spec_pair[2]):
+			"apply_character_panel_title":
+				BattleStyleClass.apply_character_panel_title(label)
+			"apply_character_panel_hint":
+				BattleStyleClass.apply_character_panel_hint(label)
+			"apply_character_panel_empty":
+				BattleStyleClass.apply_character_panel_empty(label)
+			"apply_skill_row_name":
+				BattleStyleClass.apply_skill_row_name(label)
+			"apply_skill_row_meta":
+				BattleStyleClass.apply_skill_row_meta(label)
+			"apply_skill_row_desc":
+				BattleStyleClass.apply_skill_row_desc(label)
+		_check("皮肤金标：角色面板%s字号/字色" % str(spec_pair[0]),
+			_label_matches(label, cg.get(str(spec_pair[1]), {}) as Dictionary))
+		label.free()
+	_check("皮肤金标：技能行禁用透明度",
+		_color_close(BattleStyleClass.SKILL_ROW_DISABLED_ICON_MODULATE, cg.get("disabled_icon_modulate", []))
+		and _color_close(BattleStyleClass.SKILL_ROW_DISABLED_NAME_MODULATE, cg.get("disabled_name_modulate", [])))
+
+	var ig: Dictionary = golden.get("info_panel", {}) as Dictionary
+	var card_spec: Dictionary = ig.get("card", {}) as Dictionary
+	var card_border_raw: Variant = ig.get("card_border", [])
+	var card_border: Color = _parse_color(card_border_raw)
+	var card_style: StyleBoxFlat = BattleStyleClass.info_card_style(card_border)
+	var card_with_border: Dictionary = {
+		"bg": card_spec.get("bg", []),
+		"border": card_border_raw,
+		"border_width": card_spec.get("border_width", -1),
+		"radius": card_spec.get("radius", -1),
+	}
+	_check("皮肤金标：信息面板卡片（bg/边/圆角/内边距）",
+		_style_matches(card_style, card_with_border)
+		and is_equal_approx(card_style.content_margin_left, float(card_spec.get("pad", -1.0))))
+	_check("皮肤金标：信息面板色板（chip/accent/highlight/error/芯片）",
+		_color_close(BattleStyleClass.INFO_CHIP_BG, ig.get("chip_bg", []))
+		and _hex_close(BattleStyleClass.INFO_ACCENT_CURRENT, ig.get("accent_current", ""))
+		and _hex_close(BattleStyleClass.INFO_ACCENT_TARGET, ig.get("accent_target", ""))
+		and _hex_close(BattleStyleClass.INFO_HIGHLIGHT, ig.get("highlight", ""))
+		and _hex_close(BattleStyleClass.INFO_ERROR, ig.get("error", ""))
+		and _hex_close(BattleStyleClass.INFO_CHIP_HP, ig.get("chip_hp", ""))
+		and _hex_close(BattleStyleClass.INFO_CHIP_WILL, ig.get("chip_will", ""))
+		and _hex_close(BattleStyleClass.INFO_CHIP_AP, ig.get("chip_ap", ""))
+		and _hex_close(BattleStyleClass.INFO_CHIP_EVADE, ig.get("chip_evade", ""))
+		and _hex_close(BattleStyleClass.INFO_CHIP_ARMOR, ig.get("chip_armor", "")))
+	var bi_spec: Dictionary = ig.get("battle_info", {}) as Dictionary
+	_check("皮肤金标：战斗信息标题字号/字色",
+		BattleStyleClass.INFO_BATTLE_INFO_FONT_SIZE == int(bi_spec.get("font_size", -1))
+		and _color_close(BattleStyleClass.INFO_BATTLE_INFO_COLOR, bi_spec.get("color", [])))
+	var header_spec: Dictionary = ig.get("header", {}) as Dictionary
+	var header: Button = Button.new()
+	BattleStyleClass.apply_info_header_button(header)
+	_check("皮肤金标：可折叠标题按钮（字号/字色/透明底）",
+		header.get_theme_font_size("font_size") == int(header_spec.get("font_size", -1))
+		and _color_close(header.get_theme_color("font_color"), header_spec.get("color", []))
+		and header.get_theme_stylebox("normal") is StyleBoxEmpty
+		and header.get_theme_stylebox("hover") is StyleBoxEmpty)
+	header.free()
+	var hrow_header: StyleBoxFlat = BattleStyleClass.info_hediff_row_style(true)
+	var hrow_normal: StyleBoxFlat = BattleStyleClass.info_hediff_row_style(false)
+	var hspec_base: Dictionary = {
+		"border_width": 0,
+		"radius": ig.get("hediff_radius", -1),
+	}
+	var hh: Dictionary = hspec_base.duplicate()
+	hh["bg"] = ig.get("hediff_header_bg", [])
+	var hn: Dictionary = hspec_base.duplicate()
+	hn["bg"] = ig.get("hediff_row_bg", [])
+	_check("皮肤金标：Hediff 行样式（表头/正文 bg、圆角、内边距）",
+		_style_matches(hrow_header, hh) and _style_matches(hrow_normal, hn)
+		and is_equal_approx(hrow_header.content_margin_left, float(ig.get("hediff_pad_x", -1.0)))
+		and is_equal_approx(hrow_header.content_margin_top, float(ig.get("hediff_pad_y", -1.0))))
+	_check("皮肤金标：Hediff 字色 + 公式字号",
+		_color_close(BattleStyleClass.INFO_HEDIFF_HEADER_NAME_COLOR, ig.get("hediff_header_name_color", []))
+		and _color_close(BattleStyleClass.INFO_HEDIFF_DURATION_COLOR, ig.get("hediff_duration_color", []))
+		and BattleStyleClass.INFO_FORMULA_FONT_SIZE == int(ig.get("formula_font_size", -1)))
+	var formula: RichTextLabel = RichTextLabel.new()
+	BattleStyleClass.apply_info_formula(formula)
+	_check("皮肤金标：公式 RichTextLabel normal_font_size",
+		formula.get_theme_font_size("normal_font_size") == int(ig.get("formula_font_size", -1)))
+	formula.free()
+	var bb: Dictionary = ig.get("bb", {}) as Dictionary
+	_check("皮肤金标：公式 BBCode 颜色串逐字一致",
+		BattleStyleClass.INFO_BB_HIT == str(bb.get("hit", "")) and BattleStyleClass.INFO_BB_RANGE == str(bb.get("range", ""))
+		and BattleStyleClass.INFO_BB_EVADE == str(bb.get("evade", "")) and BattleStyleClass.INFO_BB_DAMAGE == str(bb.get("damage", ""))
+		and BattleStyleClass.INFO_BB_EQ == str(bb.get("eq", "")))
+
+
+func _label_matches(label: Label, spec: Dictionary) -> bool:
+	return label.get_theme_font_size("font_size") == int(spec.get("font_size", -1)) \
+		and _color_close(label.get_theme_color("font_color"), spec.get("color", []))
+
+
+func _parse_color(raw: Variant) -> Color:
+	if raw is Array and (raw as Array).size() >= 3:
+		var arr: Array = raw as Array
+		var a: float = float(arr[3]) if arr.size() == 4 else 1.0
+		return Color(float(arr[0]), float(arr[1]), float(arr[2]), a)
+	if raw is String:
+		return Color(str(raw))
+	return Color.BLACK
+
+
+func _hex_close(color: Color, raw: Variant) -> bool:
+	if not (raw is String) or str(raw).is_empty():
+		return false
+	return color.is_equal_approx(Color(str(raw)))
+
+
+## HUD 固定层其余组件（CharacterSkillPanel / InfoPanel）的皮肤层解耦守卫。
+func _test_hud_component_skin_extraction() -> void:
+	var panel_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/character_skill_panel.gd")
+	_check("CharacterSkillPanel 不再直接构造 StyleBoxFlat / 颜色 / 字号 / 字色（皮肤层解耦）",
+		not panel_src.contains("StyleBoxFlat.new()") and not panel_src.contains("Color(")
+		and not panel_src.contains("add_theme_font_size_override") and not panel_src.contains("add_theme_color_override"))
+	_check("CharacterSkillPanel 的样式全部经 BattleStyle 工厂",
+		panel_src.contains("BattleStyleClass.character_panel_style()")
+		and panel_src.contains("BattleStyleClass.character_row_style()")
+		and panel_src.contains("BattleStyleClass.apply_character_panel_title(")
+		and panel_src.contains("BattleStyleClass.apply_character_panel_hint(")
+		and panel_src.contains("BattleStyleClass.apply_character_panel_empty(")
+		and panel_src.contains("BattleStyleClass.apply_skill_row_name(")
+		and panel_src.contains("BattleStyleClass.apply_skill_row_meta(")
+		and panel_src.contains("BattleStyleClass.apply_skill_row_desc("))
+	var info_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/info_panel.gd")
+	_check("InfoPanel 不再直接构造 StyleBoxFlat / 颜色 / 字号 / 字色（皮肤层解耦）",
+		not info_src.contains("StyleBoxFlat.new()") and not info_src.contains("Color(")
+		and not info_src.contains("add_theme_font_size_override") and not info_src.contains("add_theme_color_override"))
+	_check("InfoPanel 的卡片/标题按钮/状态行/公式样式全部经 BattleStyle 工厂",
+		info_src.contains("BattleStyleClass.info_card_style(")
+		and info_src.contains("BattleStyleClass.apply_info_header_button(")
+		and info_src.contains("BattleStyleClass.info_hediff_row_style(")
+		and info_src.contains("BattleStyleClass.apply_info_formula("))
 
 
 func _style_matches(style: StyleBoxFlat, spec: Dictionary) -> bool:

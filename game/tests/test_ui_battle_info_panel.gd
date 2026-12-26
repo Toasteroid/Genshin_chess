@@ -5,6 +5,7 @@ extends SceneTree
 ## 选中敌人时额外显示开火预判。
 
 const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3_arena.json"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -80,6 +81,15 @@ func _test_current(panel: BattleInfoPanel, scenario: BattleScenario, ally: UnitS
 	_check("WILL 写成 当前/上限（用真实满值）",
 		text.contains("WILL %d/%d" % [int(round(ally.get_will())), int(round(ally.get_will_max()))]))
 	_check("显示 AP", text.contains("AP %d" % ally.get_ap()))
+	# 2026-12-27 皮肤层接入：卡片实际样式来自 BattleStyle（值由样式金标对拍兜底）
+	var card_ok: bool = false
+	for node: Node in panel.find_children("*", "PanelContainer", true, false):
+		var st: StyleBoxFlat = (node as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+		if st != null and st.bg_color.is_equal_approx(BattleStyleClass.INFO_CARD_BG) \
+				and st.border_color.is_equal_approx(BattleStyleClass.INFO_ACCENT_CURRENT) \
+				and st.corner_radius_top_left == BattleStyleClass.INFO_CARD_RADIUS:
+			card_ok = true
+	_check("当前角色卡片样式来自 BattleStyle 皮肤入口（bg/当前角色描边/圆角）", card_ok)
 
 
 func _test_sections(panel: BattleInfoPanel) -> void:
