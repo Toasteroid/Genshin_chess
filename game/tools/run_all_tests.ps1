@@ -25,6 +25,8 @@ New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 $watchdogSeconds = 45
 # 唯一例外（24 路实测）：20 局存档对拍 ~80s、vol3 真实点击 ~36s、betegale 真实点击 ~16s。
 $heavyBudget = @{ 'test_save_random_parity.gd' = 120; 'test_betegale_click.gd' = 150; 'test_vol3_click_flow.gd' = 90 }
+# 2026-12-27 提速：把最慢套件按环境变量 GMAT_SHARD=i/n 分片并行（同一套件多进程，断言累计不变）。
+$shardPlan = @{ 'test_save_random_parity.gd' = 4 }
 $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
 $proj = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if ($Concurrency -le 0) {
@@ -47,9 +49,15 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 while ($queue.Count -gt 0 -or $running.Count -gt 0) {
     while ($running.Count -lt $Concurrency -and $queue.Count -gt 0) {
         $name = $queue.Dequeue()
-        $outFile = Join-Path $runDir ('suite_' + $name + '.log')
-        $p = Start-Process -FilePath $godot -ArgumentList @('--headless', '--path', $proj, '-s', ('res://tests/' + $name)) -NoNewWindow -PassThru -RedirectStandardOutput $outFile -RedirectStandardError ($outFile + '.err')
-        $running[$name] = @{ proc = $p; out = $outFile; started = (Get-Date) }
+        $shardTotal = if ($shardPlan.ContainsKey($name)) { [int]$shardPlan[$name] } else { 1 }
+        for ($si = 0; $si -lt $shardTotal; $si++) {
+            $key = if ($shardTotal -gt 1) { $name + '#' + $si } else { $name }
+            $outFile = Join-Path $runDir ('suite_' + $key + '.log')
+            if ($shardTotal -gt 1) { $env:GMAT_SHARD = ('' + $si + '/' + $shardTotal) } elseif (Test-Path Env:GMAT_SHARD) { Remove-Item Env:GMAT_SHARD -ErrorAction SilentlyContinue }
+            $p = Start-Process -FilePath $godot -ArgumentList @('--headless', '--path', $proj, '-s', ('res://tests/' + $name)) -NoNewWindow -PassThru -RedirectStandardOutput $outFile -RedirectStandardError ($outFile + '.err')
+            if ($shardTotal -gt 1) { Remove-Item Env:GMAT_SHARD -ErrorAction SilentlyContinue }
+            $running[$key] = @{ proc = $p; out = $outFile; started = (Get-Date); base = $name }
+        }
     }
     Start-Sleep -Milliseconds 100
     foreach ($name in @($running.Keys)) {
@@ -59,7 +67,8 @@ while ($queue.Count -gt 0 -or $running.Count -gt 0) {
             continue
         }
         # 看门狗：单套件超时 = 卡住了，杀掉并明确报出来（不要整轮无限等）
-        $budget = if ($heavyBudget.ContainsKey($name)) { $heavyBudget[$name] } else { $watchdogSeconds }
+        $baseName = $running[$name].base
+        $budget = if ($heavyBudget.ContainsKey($baseName)) { $heavyBudget[$baseName] } else { $watchdogSeconds }
         $age = ((Get-Date) - $running[$name].started).TotalSeconds
         if ($age -gt $budget) {
             Write-Output ("WATCHDOG: " + $name + " 超过预算 " + $budget + "s（实测 " + [int]$age + "s），已强杀 —— 卡死或性能问题")
@@ -73,33 +82,37 @@ $sw.Stop()
 $total = 0; $suites = 0; $fails = @()
 foreach ($t in $tests) {
     $suites += 1
-    $outFile = Join-Path $runDir ('suite_' + $t + '.log')
-    $out = if (Test-Path $outFile) { [System.IO.File]::ReadAllText($outFile) } else { '' }
-    $errFile = $outFile + '.err'
-    $errText = if (Test-Path $errFile) { [System.IO.File]::ReadAllText($errFile) } else { '' }
-    # summary line: last 'digits ... digits' line. Cast to [string] so a missing line never throws:
-    # (2026-12-14) [regex]::Match(null,...) threw, $summary kept the PREVIOUS suite's Success=true,
-    # so a parse-broken suite was counted green. Reset $summary each loop (false-green guard).
-    $line = [string](($out -split "`n" | Where-Object { $_ -match '\d+\s+\D+\s+\d+' } | Select-Object -Last 1))
-    $summary = $null
-    $summary = [regex]::Match($line, '(\d+)\s+\D+\s+(\d+)')
-    if ($summary.Success) { $total += [int]$summary.Groups[1].Value }
-    $bad = @($out -split "`n" | Where-Object { $_ -match '\[FAIL\]|Parse Error|SCRIPT ERROR' })
-    # stderr (.err) is where Godot prints load failures: catch Parse Error / Failed to load script there
-    $loadBad = @($errText -split "`n" | Where-Object { $_ -match 'Parse Error|Failed to load script' })
-    if ($loadBad.Count -gt 0) { $bad = @($bad) + @($loadBad) }
+    $shardTotal = if ($shardPlan.ContainsKey($t)) { [int]$shardPlan[$t] } else { 1 }
+    $bad = @()
+    $checksSum = 0
+    $summaryOk = $true
+    $detailLine = ''
+    for ($si = 0; $si -lt $shardTotal; $si++) {
+        $key = if ($shardTotal -gt 1) { $t + '#' + $si } else { $t }
+        $outFile = Join-Path $runDir ('suite_' + $key + '.log')
+        $out = if (Test-Path $outFile) { [System.IO.File]::ReadAllText($outFile) } else { '' }
+        $errFile = $outFile + '.err'
+        $errText = if (Test-Path $errFile) { [System.IO.File]::ReadAllText($errFile) } else { '' }
+        $line = [string](($out -split "`n" | Where-Object { $_ -match '\d+\s+\D+\s+\d+' } | Select-Object -Last 1))
+        $summary = $null
+        $summary = [regex]::Match($line, '(\d+)\s+\D+\s+(\d+)')
+        if ($summary.Success) {
+            $c = [int]$summary.Groups[1].Value
+            $f = [int]$summary.Groups[2].Value
+            $checksSum += $c
+            if ($f -ne 0 -or $c -le 0) { $summaryOk = $false }
+        } else { $summaryOk = $false }
+        $detailLine = $line
+        $bad += @($out -split "`n" | Where-Object { $_ -match '\[FAIL\]|Parse Error|SCRIPT ERROR' })
+        $loadBad = @($errText -split "`n" | Where-Object { $_ -match 'Parse Error|Failed to load script' })
+        if ($loadBad.Count -gt 0) { $bad = @($bad) + @($loadBad) }
+    }
+    $total += $checksSum
     if ($bad.Count -gt 0) { $fails += ($t + ': ' + ($bad -join ' | ')) }
-    # False-green guard (2026-12-13, hit for real): a suite whose script fails to parse still
-    # exits 0 and prints '0 checks, 0 failures' -- so a suite must have run at least one assertion.
-    # ASCII only here on purpose: this file is UTF-8+BOM and CJK text must never enter this block.
-    $checksRan = -1
-    if ($summary.Success) { $checksRan = [int]$summary.Groups[1].Value }
-    $zeroChecks = ($checksRan -le 0)
-    $notGreen = ((-not ($summary.Success -and [int]$summary.Groups[2].Value -eq 0)) -or $zeroChecks)
-    if ($notGreen) {
-        $detail = $line
-        if ($zeroChecks) { $detail = 'NO ASSERTIONS RAN (parse error / not executed): ' + $line }
-        $fails += ($t + ': NOT GREEN -> ' + $detail)
+    if (-not $summaryOk) {
+        $detail2 = $detailLine
+        if ($checksSum -le 0) { $detail2 = 'NO ASSERTIONS RAN (parse error / not executed): ' + $detailLine }
+        $fails += ($t + ': NOT GREEN -> ' + $detail2)
     }
 }
 if ($stuck.Count -gt 0) { $fails += ('WATCHDOG 被强杀：' + ($stuck -join ', ')) }
@@ -142,7 +155,7 @@ if ($nodeExe) {
 # 慢套件可视化：任何 >=10s 的套件都列出来，性能问题有数据可看（不静默）
 $slowestItems = @()
 foreach ($kv in ($durations.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5)) {
-    $shortName = $kv.Key -replace '\.gd$', ''
+    $shortName = (($kv.Key -replace '#\d+$', '') -replace '\.gd$', '')
     $slowestItems += ($shortName + ':' + $kv.Value + 's')
 }
 $slowList = @($durations.GetEnumerator() | Where-Object { $_.Value -ge 10 } | Sort-Object Value -Descending)

@@ -28,19 +28,39 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## 分片（2026-12-27 提速）：run_all_tests 可通过环境变量 GMAT_SHARD=i/n 并行分片本套件，
+## 每片只跑 index % n == i 的局；不设变量时与原来完全一致（n=1 全跑）。
+func _shard_config() -> Dictionary:
+	var raw: String = OS.get_environment("GMAT_SHARD")
+	if raw.is_empty():
+		return {"index": 0, "count": 1}
+	var parts: PackedStringArray = raw.split("/")
+	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return {"index": 0, "count": 1}
+	var count: int = maxi(1, int(parts[1]))
+	return {"index": clampi(int(parts[0]), 0, count - 1), "count": count}
+
+
 func _run() -> void:
-	print("=== 存档对拍 ×%d（妖精村 随机进度） ===" % ITERATIONS)
+	var shard: Dictionary = _shard_config()
+	var shard_index: int = int(shard["index"])
+	var shard_count: int = int(shard["count"])
+	print("=== 存档对拍 ×%d（妖精村 随机进度；分片 %d/%d） ===" % [ITERATIONS, shard_index + 1, shard_count])
 	var dir: String = "%s_%d" % [TEST_DIR_BASE, OS.get_process_id()]
 	var passes: int = 0
+	var rounds: int = 0
 	var report: Array[String] = []
 	for index: int in ITERATIONS:
+		if index % shard_count != shard_index:
+			continue
+		rounds += 1
 		_rng.seed = 20261206 + index
 		var diffs: Array[String] = await _one_round(index, dir)
 		if diffs.is_empty():
 			passes += 1
 		else:
 			report.append("第 %d 局：%s" % [index + 1, "; ".join(diffs)])
-	_check("20 局全部逐项一致（%d/%d）" % [passes, ITERATIONS], passes == ITERATIONS)
+	_check("分片 %d/%d：%d 局全部逐项一致（%d/%d）" % [shard_index + 1, shard_count, rounds, passes, rounds], passes == rounds)
 	if not report.is_empty():
 		print("---- 不一致明细 ----")
 		for line: String in report:

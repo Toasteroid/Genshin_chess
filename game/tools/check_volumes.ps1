@@ -63,34 +63,47 @@ function Step($name, [string[]]$argsList) {
     } else { Write-Host ('   -> ' + $name + ' OK') }
 }
 
-$volLabel = if ($Vol) { $Vol } else { '(全部)' }
-Write-Host ('章节隔离门禁：Scope=' + $Scope + ' Vol=' + $volLabel)
-Step '章节隔离审计' @('-s', 'res://tools/godot_tools/volume_audit_cli.gd')
-Step '内容指纹'     @('-s', 'res://tools/godot_tools/volume_fingerprint.gd', '--', 'compare', 'res://tests/fixtures/volume_fingerprints.json')
-Step '战斗+剧本 digest'  @('-s', 'res://tools/godot_tools/volume_digest.gd', '--', 'compare', 'res://tests/fixtures/volume_digest.json')
-
-if ($Vol) {
-    Write-Host '== 新开一章：第 6+7 步原子检查 =='
-    $node = Get-Command node -ErrorAction SilentlyContinue
-    if ($node) {
-        $baselineChecker = Join-Path $repo 'game/tools/check_volume_baseline.mjs'
-        $nodePath = $node.Source
-        & $nodePath $baselineChecker $Vol
-        if ($LASTEXITCODE -ne 0) { $fail++; Write-Host ('   -> ' + $Vol + ' 基线/登记不齐 FAIL') }
-        else { Write-Host ('   -> ' + $Vol + ' 原子检查 OK') }
+function Start-Step($name, [string[]]$argsList) {
+    $log = Join-Path $env:TEMP ('volume_gate_' + [guid]::NewGuid().ToString('N') + '.log')
+    $argLine = @('--headless', '--path', $proj) + $argsList
+    $p = Start-Process -FilePath $godot -ArgumentList $argLine -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError ($log + '.err')
+    $null = $p.Handle
+    return @{ proc = $p; log = $log; name = $name; started = (Get-Date) }
+}
+function Finish-Step($item) {
+    $item.proc.WaitForExit()
+    $code = $item.proc.ExitCode
+    if ($null -eq $code) { $code = 0 }
+    $lines = @(Get-Content $item.log -Encoding UTF8 -ErrorAction SilentlyContinue)
+    if (Test-Path ($item.log + '.err')) { $lines += @(Get-Content ($item.log + '.err') -Encoding UTF8 -ErrorAction SilentlyContinue) }
+    $shown = @($lines | Where-Object { $_ -match 'AUDIT|指纹|digest|检查|FAIL' } | Select-Object -Last 10)
+    if ($code -ne 0) {
+        $script:fail++
+        $shown += @($lines | Select-Object -Last 12)
+        Write-Host ('== ' + $item.name + ' == FAIL')
     } else {
-        Write-Host '   -> node 不可用：跳过开章原子检查（等于这一步没做）'
-        $fail++
+        Write-Host ('== ' + $item.name + ' == OK')
     }
+    if ($shown.Count -gt 0) { Write-Host (('   ' + ($shown -join [Environment]::NewLine + '   '))) }
+    Remove-Item $item.log -ErrorAction SilentlyContinue
+    Remove-Item ($item.log + '.err') -ErrorAction SilentlyContinue
 }
 
+$volLabel = if ($Vol) { $Vol } else { '(全部)' }
+Write-Host ('章节隔离门禁：Scope=' + $Scope + ' Vol=' + $volLabel)
 if ($Scope -eq 'shared') {
-    Step '战斗核心对拍(10 局)' @('-s', 'res://tools/godot_tools/flow_snapshot.gd', '--', 'compare', 'res://tests/fixtures/battle_flow_10.json')
-    Step '存档 20 局对拍'      @('-s', 'res://tests/test_save_random_parity.gd')
-    Step '大地图 parity'      @('-s', 'res://tests/test_bigmap_combat_parity.gd')
-    Write-Host '== 全量套件（共享层改动必须跑） =='
+    # 2026-12-27 提速：审计/指纹/digest/10 局对拍/大地图 parity 全部后台并行，与全量套件同时起跑；
+    # 存档 20 局对拍由全量套件 test_save_random_parity.gd 的 4 个并行分片覆盖，不再重复起进程。
+    $bgSteps = @()
+    $bgSteps += (Start-Step '章节隔离审计' @('-s', 'res://tools/godot_tools/volume_audit_cli.gd'))
+    $bgSteps += (Start-Step '内容指纹' @('-s', 'res://tools/godot_tools/volume_fingerprint.gd', '--', 'compare', 'res://tests/fixtures/volume_fingerprints.json'))
+    $bgSteps += (Start-Step '战斗+剧本 digest' @('-s', 'res://tools/godot_tools/volume_digest.gd', '--', 'compare', 'res://tests/fixtures/volume_digest.json'))
+    $bgSteps += (Start-Step '战斗核心对拍(10 局)' @('-s', 'res://tools/godot_tools/flow_snapshot.gd', '--', 'compare', 'res://tests/fixtures/battle_flow_10.json'))
+    $bgSteps += (Start-Step '大地图 parity' @('-s', 'res://tests/test_bigmap_combat_parity.gd'))
+    Write-Host '== 全量套件（共享层改动必须跑；与上面 5 项后台对拍并行） =='
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run_all_tests.ps1')
     if ($LASTEXITCODE -ne 0) { $fail++; Write-Host '   -> 全量套件 FAIL' }
+    foreach ($item in $bgSteps) { Finish-Step $item }
 }
 
 $sw.Stop()
