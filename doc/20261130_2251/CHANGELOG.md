@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（战斗内 UI 视觉规范冻结 v1.0 + 首批素材开始生成）
+
+- **规范**：`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` v0.1→**v1.0**：§4 建议 Token 数值用户答复「可以」；§9 七点经提问工具确认（字体沿用宋体 SemiBold/思源黑体；技能图标深蓝墨线稿+极淡冰蓝填色；血条细框+两端极小霜花；聊天框/头像框四角细霜花+四边双层线（霜白+深蓝灰）；敌人意图统一 128×128 透明方图；首批先 11 个技能图标；立即冻结 v1.0 并开始生成）。
+- **下一步**：首批 11 个通用技能图标（move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）走 `game_material` image 管线，每项 2 候选、失败最多重试 1 次、自动审核+用户最终验收、同名覆盖（备份+provenance）。详见 DECISIONS 一五四。
+- **文档**：README / 快照 README / 交接 §0.5 / 选关交接 / UI 资产盘点同步；生成候选经用户最终验收前不改任何游戏代码/资产。
+
 ## 2026-12-27（宽高比守卫补齐：选人/存档页 + 战斗内 HUD 四档设计视口）
 
 - **测试**：`test_ui_aspect.gd` PAGES 追加 `party_select.tscn`、`saves.tscn`；新增 `_test_battle_hud_fit()` 在 1920×1080 / 1920×1440（4:3）/ 1920×1536（5:4）/ 2560×1080（超宽）四档设计视口里实例化 `battle_3v3.tscn`，断言 HUD 建出、`hud.host` 可见 Button 与关键面板都在视口内；74→**104 项**全绿。

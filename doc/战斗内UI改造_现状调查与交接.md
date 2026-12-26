@@ -30,9 +30,11 @@
 
 **2026-12-27 守卫补齐（宽高比 + 架构）**：`test_ui_aspect.gd` 的 `PAGES` 追加 `party_select`/`saves`，新增 `_test_battle_hud_fit()`（1920×1080 / 4:3 / 5:4 / 超宽四档设计视口：HUD 建出、`hud.host` 可见 Button 与 8 个关键面板都在视口内），74→**104 项**；ARCH_GUARD 新增「systems 不引用 ui」「core/systems 不持有 UI 素材路径（assets/ui）」（10→**12** 项），图鉴头像存在性校验从 `systems/CodexCatalog` 迁到 `ui/CodexRoster.missing_avatar_entries` + `CodexPage` 逐条 `push_error`，`test_codex_page` 46→**48 项**；全量 **247 套件 / 9,969 断言 / 0 失败 / WALL 77.8s**，`check_volumes -Scope shared` **208s PASS**（四卷指纹不变）。
 
+**2026-12-27 规范冻结 v1.0**：用户答复 §4 建议 Token 数值「可以」；§9 七点经提问工具确认（字体沿用思源宋体 SemiBold/思源黑体；技能图标深蓝墨线稿+极淡冰蓝填色；血条细框+两端极小霜花；聊天框/头像框四角细霜花+四边双层线；意图图标统一 128×128 透明方图；首批先 11 个技能图标；立即开始生成）。规范升为 v1.0，首批 11 个通用技能图标开始走 `game_material` 生成。
+
 **下一步顺序**：
-1. 用户审批 `doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md` v0.1（§4 token 建议值、§9 开放点）→ 冻结 v1.0；
-2. 按规范 §5.1 生成/同名覆盖首批直接素材（建议先 11 个通用技能图标一组）：`game_material` 整图生成、自动审核 + 用户最终验收、每项 2 候选/最多重试 1 次、覆盖前备份旧图 + 登记 provenance（job/index/sha256/previous_sha256）、更新 catalog 测试断言；不改 key/路径（金标保持）；
+1. ~~用户审批规范 v0.1~~ → **2026-12-27 已完成：规范冻结 v1.0**（§4 Token 数值「可以」+ §9 七点经提问工具确认；见 DECISIONS 一五四）；
+2. 按规范 §5.1 生成/同名覆盖首批直接素材（**已确定：先 11 个通用技能图标一组 → 看效果再继续**）：`game_material` 整图生成、自动审核 + 用户最终验收、每项 2 候选/最多重试 1 次、覆盖前备份旧图 + 登记 provenance（job/index/sha256/previous_sha256）、更新 catalog 测试断言；不改 key/路径（金标保持）；
 3. 再抽 HUD 固定层皮肤层（§5.2；BattleHud / CharacterSkillPanel / InfoPanel / TurnOrderBar / TurnBanner / WaveBar / SkillSlot / VitalsBars / StoryView / SaveSlotPicker 已于 2026-12-27 完成，其余组件继续）；**战斗内 4:3/5:4/超宽守卫已于 2026-12-27 补齐**（`test_ui_aspect` 104 项：party_select/saves 页面 + 战斗内 HUD 4 档设计视口）（`test_ui_aspect.gd` 目前不含战斗场景）；
 4. 后续解耦批次（不与换皮混做）：`battle_scene.gd` / `battle_intents.gd` 超大模块拆分、UI 编排层（`battle_skill_caster` 等构造 Action 的边界）——需单独先红后绿。
 

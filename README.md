@@ -78,7 +78,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 | [AGENTS.md](AGENTS.md) | **工程硬性约定**（分层、回归纪律、内容工业化、测试预算、§15 禁止平行系统、§16 血泪教训、§0.3 素材生图管线不可擅改） |
 | [doc/开幕欢迎页_Splash技术规范与素材清单.md](doc/开幕欢迎页_Splash技术规范与素材清单.md) | **当前交接**（2026-12-26）：Splash 行业规范调研、Godot 启动图设置、Lunar-Flare Studios 第二张、十四行诗开场滚动、无 BGM/旧 welcome 退役、U64/U65 素材与门禁 |
 | [doc/战斗内UI改造_现状调查与交接.md](doc/战斗内UI改造_现状调查与交接.md) | **战斗内 UI 交接**（2026-12-26 调查 / 2026-12-27 解耦第 1–5 步 + 宽高比守卫）：七类划分、深浅耦合清单、可直接替换素材与尺寸契约、`BattleStyle` 唯一取图/样式入口、27+4 个战斗 key 接线与资产解析金标、BattleHud + CharacterSkillPanel + InfoPanel + 自绘型 HUD 组件 + StoryView/SaveSlotPicker 样式金标对拍、战斗内 HUD/选人/存档 4 档宽高比守卫、下一步分批计划与守卫 |
-| [doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) | **战斗内 UI 视觉规范草案 v0.1**（2026-12-27）：晨雪玻璃 + 横平竖直 + 纤细边框/边缘装饰、token、首批直接素材与 HUD 固定层规格、生成/审核/同名覆盖/验收流程（待用户审批） |
+| [doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) | **战斗内 UI 视觉规范 v1.0**（2026-12-27 已批准冻结）：晨雪玻璃 + 横平竖直 + 纤细边框/边缘装饰、§4 Token 已批准、§9 七点已确认（字体/技能图标画法/血条霜饰/聊天框·头像框霜饰/意图画布 128×128/首批先 11 技能图标/立即开始）、首批直接素材与 HUD 固定层规格、生成/审核/同名覆盖/验收流程 |
 | [doc/设置页UI改造_功能拆解与素材清单.md](doc/设置页UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：设置页左书脊 + 4×2 斜向瀑布按钮（复用路线 AI 整图）、U05 背景 job/来源、按钮统一思源宋体 28px、真实点击/视觉守卫与验证 |
 | [doc/继续游戏UI改造_功能拆解与素材清单.md](doc/继续游戏UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：继续游戏页 UI 落地、11 张新 AI 素材的 job/来源、50 槽与「03 / 50」、真实点击/视觉守卫与验证 |
 | [doc/选关路线按钮与UI素材集中管理_交接.md](doc/选关路线按钮与UI素材集中管理_交接.md) | 路线按钮 AI 整图 normal/hover、UI 素材集中清单；设置页已复用其按钮 |
@@ -111,10 +111,11 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 - 对话进行中存档，读档会从**本章开头**重播台词（单位 / 回合状态精确还原）。
 - 剧本仍是手写 JSON，编辑器侧没有时间轴；精确续到具体台词未做。
 
-**下一步**：**战斗内界面 UI 改造**。素材解耦第 1 步已完成（2026-12-27：`BattleStyle` 唯一取图入口、27+4 个战斗 key 接入集中清单、逻辑层 `EnemyIntent` 不再持有 UI 素材路径、语义→路径资产解析金标对拍；见 [`doc/战斗内UI改造_现状调查与交接.md`](doc/战斗内UI改造_现状调查与交接.md)）。**现在等用户审批 [`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md`](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) 草案 v0.1**：确认后按规范用 `game_material` 生成/同名覆盖首批素材（HUD 固定层 + 低风险直接素材；自动审核 + 用户最终验收；每项 2 候选、失败最多重试 1 次），再抽 HUD 皮肤层。局外选人页换皮、选关路线按钮 active/focus 按用户指示后置。其余长期项：第三关（防御 / 生存型）内容与选关流程图扩展；剧本时间轴编辑；精确续到具体台词；音效补全。
+**下一步**：**战斗内界面 UI 改造**。素材解耦第 1 步已完成（2026-12-27：`BattleStyle` 唯一取图入口、27+4 个战斗 key 接入集中清单、逻辑层 `EnemyIntent` 不再持有 UI 素材路径、语义→路径资产解析金标对拍；见 [`doc/战斗内UI改造_现状调查与交接.md`](doc/战斗内UI改造_现状调查与交接.md)）。**[`doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md`](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) 已冻结 v1.0**（2026-12-27：§4 Token 数值通过、§9 七点经提问工具确认）：正在按规范用 `game_material` 生成/同名覆盖首批素材——**先 11 个通用技能图标一组 → 看效果再继续**（自动审核 + 用户最终验收；每项 2 候选、失败最多重试 1 次；同名覆盖旧文件并留备份/provenance），再继续其余直接素材并抽 HUD 皮肤层。局外选人页换皮、选关路线按钮 active/focus 按用户指示后置。其余长期项：第三关（防御 / 生存型）内容与选关流程图扩展；剧本时间轴编辑；精确续到具体台词；音效补全。
 
 ## 最近更新
 
+- **2026-12-27 战斗内 UI 视觉规范冻结 v1.0**：用户通过 §4 建议 Token 数值（「可以」）并经提问工具确认 §9 七点——字体沿用思源宋体 SemiBold/思源黑体；11 个通用技能图标（move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）用深蓝墨线稿 + 极淡冰蓝填色；血条框细框 + 两端极小霜花（中段不装饰）；聊天框/头像框四角细霜花 + 四边双层线（霜白 + 深蓝灰）；敌人意图 4 图标统一 128×128 透明方图；首批先 11 个技能图标一组，立即开始生成。详见 DECISIONS 一五四。
 - **2026-12-27 宽高比守卫补齐**：`test_ui_aspect.gd` 的 `PAGES` 追加 `party_select` / `saves`，并新增战斗内 HUD 4 档设计视口守卫（1920×1080 / 4:3 1920×1440 / 5:4 1920×1536 / 超宽 2560×1080）：HUD 建出、`hud.host` 可见 Button 与关键面板都在视口内；74→**104 项**全绿。只改测试，不动生产代码。详见 DECISIONS 一五三。
 - **2026-12-27 逻辑层不再持有 UI 素材路径**：`ARCH_GUARD` 新增「systems 不引用 ui」「core/systems 不持有 UI 素材路径（assets/ui）」两条检查（10→**12** 项）；图鉴头像存在性校验从 `systems/CodexCatalog` 迁到 `ui/CodexRoster.missing_avatar_entries` + `CodexPage` 逐条 `push_error`（缺图不静默）；`test_codex_page` 46→**48 项**；先红后绿（旧代码 12 项中 1 项红）。详见 DECISIONS 一五二。
 - **2026-12-27 战斗 UI 皮肤层解耦（第 5 步）**：`battle_style.gd` 追加剧本表现层段（说话人/正文/目标提示面板与「完成」三态按钮/开场标题卡的红框·遮罩·阴影/标签字号字色）与存档槽位选择段（遮罩/标题/提示）；`story_view.gd`、`save_slot_picker.gd` 的 3 处 `StyleBoxFlat` 与全部内联颜色/字号/字色覆盖改走 BattleStyle（删除 `_soft_button_box` 与 `OBJECTIVE_FONT_SIZE`，高度测量改读 `STORY_OBJECTIVE_FONT_SIZE`；删除恒等 modulate；回退改 `Color.TRANSPARENT`）；样式金标增加 `story_view`/`save_slot_picker`；`test_battle_ui_decoupling` **121 项**、`test_story_view` **23 项**、`test_pause_menu_save` **19 项**（真实场景实际样式=工厂）；先红后绿（改前 115 项中 4 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **230s PASS**；全量 **247 套件 / 9,937 断言 / 0 失败 / WALL 79.2s**。详见 DECISIONS 一五〇。
