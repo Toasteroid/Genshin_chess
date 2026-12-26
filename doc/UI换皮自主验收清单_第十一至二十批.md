@@ -1,4 +1,4 @@
-# UI 换皮自主验收清单（第 11–18 批）
+# UI 换皮自主验收清单（第 11–20 批）
 
 > 依据用户 2026-12-27 二次授权：用户离开期间由 Agent 自主决策，尽量使用全新定制素材，保持「克制、精美、唯美」与 Galgame 设计规范；**红线：替换任何 UI 层素材不得影响战斗逻辑**；回来后统一验收。
 > 本批所有新素材均由 `game_material.image` 管线整图生成（2 候选自主择优，`selection: auto_under_user_free_hand`），经预乘 Lanczos 导出；未手拼、未裁切旧图、未删除任何旧素材。
@@ -33,6 +33,8 @@
   · `BattlePauseMenu`：菜单项裸白字（无底图）→ 晨雪玻璃切角按钮（`PAUSE_ITEM_*` + `apply_pause_menu_item`，`MenuBarItem` 内部标签字号 24 / 深蓝墨字 / 取消实时霜晶叠加；normal/hover/pressed/disabled/focus 五态，禁用项「帮助」灰蓝淡玻璃）；条目 id、顺序、点击信号与暂停行为零改动。DECISIONS 一七二。
 - **第 17 批 · 三量表晨雪底板**（本批）：`VitalsBars` 在三条量表（HP/WILL/弹匣）与右侧数值背后绘制 `panel.vitals_plate` 晨雪玻璃窄底板（`_ready` 预热持有贴图；`_draw` 先画底板，StatBarView 子节点叠其上；缺图省略）；调色板、shader 条本体、数值颜色/位置、比例/段数逻辑零改动。DECISIONS 一七三。
 - **第 18 批 · 血条 shader 晨雪玻璃轻量化改版**（本批）：`shaders/hp_bar.gdshader` 旧银色金属框/斜向高光/近黑损失区/灰护盾 → 霜白细框 + 深蓝灰外沿 + 深蓝墨损失区与空槽 + 冰银蓝护盾 + 霜绿/霜绯阵营色，填充/高光/内阴影/噪声收敛；uniform、六段口径、进度/护盾/分段/宽度/动画与逻辑零改动。无新素材（清单仍 133 key / 163 文件）。DECISIONS 一七四。
+- **第 19 批 · 布局修正回归守卫**：`test_battle_result` +1（真实 ResultPanel 卡面 560×315 且中心 == 视口中心，旧 PRESET_CENTER 会红）、`test_pause_menu_save` +1（标题/NameRow/Slots/Info 四行不重叠；抓出 `_grid` 框 470 高压 Info 行 → 收紧为 348）；全量 10,021 断言。DECISIONS 一七五。
+- **第 20 批 · 长文本压力实拍**（本批）：真实场景任务目标 3 行自动增高无遮挡、长台词一行排下；`story_ui_shot.gd` 新增 `--objective/--speaker/--line`；无代码/素材改动。DECISIONS 一七六。
 
 ## 3. 实拍证据（均在 `doc/`）
 
@@ -51,6 +53,7 @@
 | `战斗内UI替换_第十六批_暂停菜单_vol1妖精村_1920x1080.png` | 暗遮罩 + 暂停标题 + 8 个晨雪玻璃切角菜单项（禁用项灰蓝淡玻璃） |
 | `战斗内UI替换_第十七批_三量表晨雪底板_3v3_1920x1080.png` | 左上三条量表背后的晨雪玻璃窄底板（右上切角 + 角饰），三条与数值清晰叠在底板上 |
 | `战斗内UI替换_第十八批_晨雪玻璃血条_3v3_1920x1080.png` | 晨雪玻璃血条 shader：头顶血条 + 三量表条本体（霜白细框、柔和填充、深蓝墨损失/空槽） |
+| `战斗内UI替换_第二十批_长文本任务与台词_vol1妖精村_1920x1080.png` | 长文本压力：任务目标 3 行自动增高（角饰/完成按钮无遮挡）+ 长台词在晨雪玻璃台词框内正常排布 |
 
 ## 4. 用户验收步骤（真实入口）
 
@@ -62,18 +65,18 @@
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
    - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 23（含槽位页四行不重叠断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
-   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|picker|pause`；`tactical_overlay_shot.gd --mode=3v3 --minimal`
+   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|picker|pause`；`tactical_overlay_shot.gd --mode=3v3 --minimal`；`story_ui_shot.gd --mode=objective --objective=<长文本> --line=<长文本>`
 
 ## 5. 红线确认
 
 - **逻辑层零改动**：`aim_line.gd`、`range_outline.gd`、`battle_board_presenter.gd` 及所有 `scripts/core/`、`scripts/systems/` 未改；第 11 批仅 UI 层；第 12–18 批仅 `battle_style.gd` / `story_view.gd` / `battle_result_layer.gd` / `save_slot_picker.gd` / `pause_menu.gd` / `vitals_bars.gd` / `shaders/hp_bar.gdshader` 等表现层与新增素材；结算/存档/暂停的按钮信号、槽位编号、item_ids、暂停状态机均不变。
 - **缺图/旧素材安全**：战术高亮缺图自动回退矢量；横幅缺翼饰只画玻璃条；任务/标题/结算/台词底板即使用新 key（旧 key/旧图仍保留可回滚）；对话/标题/结算文案与行为不变。
-- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七四。
+- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七六。
 
 ## 6. 已知未验证 / 未做（留待用户决定）
 
 - 4K / 超宽屏：横幅翼饰与文字间距、范围角饰密度、对话九宫格、结算卡/存档页在 16:10/21:9 下观感未实拍（存档槽位与暂停菜单沿用绝对像素定位，超宽屏未专门适配）；
-- 多行长台词在 204px 对话底板内、超长任务文本在装饰面板内的换行留白未逐一实拍；
+- 多行长台词/超长任务文本已在 1920×1080 实拍（第 20 批，目标 3 行自动增高、长台词一行排下）；>4 行超长台词未实拍；
 - 失败横幅 / 「营救结束」未截图；命中率牌仅单测、未真实悬停敌人截图；
 - 探身箭头在真实触发场景用合成坐标实拍（与真实预览共用入口）；
 - BOSS 血条（HUD 顶部）/ 头顶血条与三量表条本体仍走既有 `HPBar*.png` alpha 掩膜 + `hp_bar.gdshader` 体系：第 17 批加三量表晨雪底板，第 18 批把 shader 质感改为晨雪玻璃（霜白细框/深蓝墨损失/冰银蓝护盾）；BOSS 顶栏条未单独截图；存档槽位页是暗色遮罩 + 新切角按钮（未另生成整页背景）；台词立绘头像框 `button.avatar_frame_inscene` 已是现有晨雪霜环，未换；

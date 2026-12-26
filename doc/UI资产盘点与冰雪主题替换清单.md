@@ -264,3 +264,8 @@
 - 测试守卫：test_ui_hp_bar 更新为 FRAME_FROST/FRAME_EDGE/LOST 深蓝墨（43 项），vitals 13、shield_boss 22、bandage 41、hero_portrait 59 全绿。
 - 实拍：doc/战斗内UI替换_第十八批_晨雪玻璃血条_3v3_1920x1080.png。
 - 全量 248 套件 / 10,019 断言 / 0 失败 / WALL 46.2s。
+
+## 2026-12-27 第 20 批（长文本压力实拍）
+
+- story_ui_shot.gd 新增 --objective/--speaker/--line 参数；实拍 doc/战斗内UI替换_第二十批_长文本任务与台词_vol1妖精村_1920x1080.png：任务目标 3 行自动增高（角饰与完成按钮无遮挡）、长台词一行排下；无需改代码。
+- 第 13/14 批对应「多行文本未实拍」项在 1920×1080 下关闭（>4 行台词与超宽屏仍未实拍）。

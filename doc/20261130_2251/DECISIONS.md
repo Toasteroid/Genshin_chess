@@ -4657,3 +4657,17 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 `tests/test_battle_result.gd` / `tests/test_pause_menu_save.gd` / `save_slot_picker.gd`（仅 `_grid.size` 高度 470→348，实际子按钮布局/点击/信号/槽位不变）/ 文档；读 `BattleResultLayer.layer/ResultPanel`、`SaveSlotPicker.NameRow/Slots/Info`；用户路径：结算卡居中显示、存档槽位选择四行不重叠且 Info 行不再被网格框覆盖。
 - 依赖方向：测试 → BattleResultLayer / SaveSlotPicker / BattleStyle；无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：无新素材；断言按 headless 视口跑（center=960,960），实机 1920×1080 由第 16 批实拍佐证；超宽屏下 picker 绝对像素布局仍未适配（与第 16 批未验证项一致）。
+
+---
+
+## 一七六、2026-12-27 第 20 批（长文本压力实拍）：任务面板 3 行自动增高与台词长句换行验证
+
+**背景**：第 13/14 批未验证项包含「多行长台词在 204px 对话底板内、超长任务文本在装饰面板内的换行留白与角饰避让未逐一实拍」；本批做真实场景长文本实拍检查。
+
+- `tools/showcase/story_ui_shot.gd` 增加实拍参数 `--objective=<text> --speaker=<name> --line=<text>`（默认值保持原第 13 批行为）。
+- 实拍 `doc/战斗内UI替换_第二十批_长文本任务与台词_vol1妖精村_1920x1080.png`（真实 battle.tscn + StoryView.show_line/show_objective）：
+  · 任务目标「先点击阿廖莎，再点按主武器开火按钮，随后移动到掩体后方并确认开火方向」在 252 宽面板内自动换 3 行，面板向下增高，文字深蓝墨清晰、四角霜饰与「完成」切角按钮无遮挡/无溢出；
+  · 台词「……先把脚站稳，再谈别的。记住：开火前先看清掩体方向与射界，不要把后背留给敌人，也不要让同伴独自冲在前面。」在 1872 宽 × 204 高晨雪玻璃台词框内一行排下，深蓝墨正文/深古铜金说话人/右下角饰均正常。
+- 结论：无需改代码/素材；第 13/14 批该未验证项关闭（仅 1920×1080；超宽屏与 4K 仍未实拍）。门禁沿用最近一次全量 **248 套件 / 10,021 断言 / 0 失败 / WALL 46.2s**（本批仅工具参数与实拍/文档，不改运行时代码）。
+- 影响面：写 `tools/showcase/story_ui_shot.gd`（仅新增实拍参数）/ 实拍 PNG / 文档；读 StoryView.show_line/show_objective；用户路径不变。
+- 未验证项：4K/超宽屏、21:9 下任务面板与台词框的观感；多行超长台词（>4 行）未实拍；存档槽位/暂停菜单绝对像素布局仍未适配超宽屏。
