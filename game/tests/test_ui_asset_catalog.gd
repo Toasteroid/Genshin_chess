@@ -394,6 +394,44 @@ func _run() -> void:
 	_check("第二批 10 个透明方图图标：意图统一 128×128、状态/准星/悔棋 36×36 + provenance 齐全 %s" % str(batch2_problems),
 		batch2_ok and batch2_problems.is_empty())
 
+	# 2026-12-27 第三批（大件·头像框）：用户离开授权自由行动 → 代理自动审核选优，用户回归后可复核
+	var frame_icons: Dictionary = {
+		"button.avatar_frame_shield": 256, "button.avatar_frame_support": 256,
+		"button.avatar_frame_strike": 256, "button.avatar_frame_inscene": 227,
+	}
+	var frames_ok: bool = true
+	var frame_problems: Array[String] = []
+	for frame_key: String in frame_icons:
+		var frame_entry: Dictionary = CatalogClass.describe(frame_key)
+		var frame_path: String = str(frame_entry.get("path", ""))
+		var frame_prov: Dictionary = frame_entry.get("provenance", {}) as Dictionary
+		var frame_sources: Array = frame_prov.get("sources", []) as Array
+		var frame_src: Dictionary = frame_sources[0] if frame_sources.size() > 0 else {}
+		var frame_tex: Texture2D = UiStyleClass.ui_texture(frame_key)
+		var frame_expected: int = int(frame_icons[frame_key])
+		var frame_fs: Array = frame_src.get("final_size", []) as Array
+		var frame_item_ok: bool = FileAccess.file_exists(frame_path) and frame_tex != null \
+			and frame_tex.get_size() == Vector2(frame_expected, frame_expected)
+		var frame_pv_ok: bool = str(frame_prov.get("pipeline", "")) == "game_material.image" \
+			and str(frame_prov.get("model", "")) == "doubao-seedream-5-5-261028" \
+			and str(frame_prov.get("selection", "")) == "auto_under_user_free_hand" \
+			and frame_sources.size() == 1 \
+			and str(frame_src.get("path", "")) == frame_path \
+			and not str(frame_src.get("job_id", "")).is_empty() \
+			and bool(frame_src.get("approved", false)) \
+			and frame_fs.size() == 2 and int(frame_fs[0]) == frame_expected and int(frame_fs[1]) == frame_expected \
+			and str(frame_src.get("processing", "")) == "alpha_premultiplied_lanczos_resize" \
+			and not str(frame_src.get("previous_sha256", "")).is_empty() \
+			and str(frame_src.get("sha256", "")) == FileAccess.get_sha256(frame_path) \
+			and (frame_src.get("refs", []) as Array).size() == 2
+		if not frame_item_ok:
+			frame_problems.append(frame_key + ":文件/尺寸")
+		if not frame_pv_ok:
+			frame_problems.append(frame_key + ":provenance")
+		frames_ok = frames_ok and frame_item_ok and frame_pv_ok
+	_check("第三批头像框 ×4：256/256/256/227 契约尺寸 + provenance 齐全 %s" % str(frame_problems),
+		frames_ok and frame_problems.is_empty())
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

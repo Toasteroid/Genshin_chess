@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第三批·大件：职业头像框 ×3 + 剧情头像框 入库）
+
+- **素材**：4 个晨雪玻璃头像框（shield 菱形 256×256 / support 方框 256×256 / strike 圆环 256×256 / inscene 透明圆窗 227×227）走 game_material image 管线（4 job × 2 候选；用户离开授权自由行动 → 代理自动审核选优 `selection: auto_under_user_free_hand`，用户回归后可复核）；预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 4 key provenance；内窗/窗口形状/显示逻辑不变（inscene 必须透明圆心——c1 合格）。
+- **未入库**：chat_frame 首次 1024×608 被拒（面积不足），重试 1280×768 画成 2.7:1 横幅与 493×293 契约不符 → 按重试预算停止，保留旧图与候选（job `imy3zcsetefaa45`）。
+- **测试/指纹**：`test_ui_asset_catalog` 32→**33 项**（头像框契约尺寸 + provenance）；`test_ui_battle_hero_portrait` 59、`test_story_view` 23、`test_battle_ui_decoupling` 131；四卷指纹重签。
+- **实拍**：`doc/战斗内UI替换_第三批头像框_3v3_我方回合_1920x1080.png`（左上 HeroPortrait 新框）。
+- **门禁**：`check_volumes -Scope shared` **231s PASS**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 81.1s**。详见 DECISIONS 一五八。
+
 ## 2026-12-27（规范 v1.0 第二批：意图 ×4 统一 128×128 + 状态 ×4 + 敌方准星 + 悔棋 入库）
 
 - **素材**：10 个透明方图图标（enemy_intent move/shoot/wait/other → 128×128；pawnisdead/pawnisdown/pawnisfleeing/stun、enemy_aim、undo → 36×36）走 game_material image 管线（10 job × 2 候选 = 20 张，原生透明、自动审核、用户最终验收推荐候选）；预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 10 key provenance。

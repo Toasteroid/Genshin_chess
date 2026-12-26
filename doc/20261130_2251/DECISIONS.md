@@ -4336,3 +4336,22 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **门禁**：`check_volumes.ps1 -Scope shared` **PASS（217s）**；全量 **247 套件 / 9,991 断言 / 0 失败 / WALL 78.5s**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。
 - **影响面**：写 10 张 button PNG（含 `enemy_intent/*.png`）、`ui_asset_catalog.json`、`volume_fingerprints.json`、`test_ui_asset_catalog.gd`、`test_enemy_intent_icon.gd`、`battle_ui_shot.gd`、新增实拍 PNG、文档；读 BattleStyle.intent_icon / aim_texture / status_icon_path / armor / undo 与 UnitView 绘制路径；用户路径：敌人头顶意图图标（9.6px 槽）、阵亡叉（身上）、倒地/逃跑/眩晕角标（13px）、敌方开火准星（31px）、技能栏悔棋按钮（36px）——路径/key/交互不变。
 - **未做 / 下一步**：四档血条框、职业头像框 ×3、对话底板、剧情头像框、护甲（蒙版/窗口/九宫格契约，另立画法方案后生成）；HUD 大件（头像框/三个条/行动轴/左右展开面板与按钮/底部技能横条/台词框）按用户 2026-12-27「接着把界面的大件给做了，允许自由行动」继续推进；实拍基线随批次更新。
+
+---
+
+## 一五八、2026-12-27 规范 v1.0 第三批（大件·头像框）：职业头像框 ×3（菱形/方框/圆环）+ 剧情头像框（透明圆窗）生成并同名覆盖入库（用户离开授权自由行动 → 代理自动审核选优，回归后可复核）
+
+**背景**：用户 2026-12-27「您把目前的工作做完后，还可以接着把界面的大件给做了（上方的头像框，三个条，行动轴，左右侧展开界面和展开按钮，底部技能横条，台词框，底部头像框等等）。我需要先离开一会，允许您自由行动。」——大件第一批先做「头像框」组（上方头像框 = 职业头像框 ×3；台词/底部头像框 = 剧情头像框）。
+
+**落地决策**：
+- 4 个 job × 2 候选（1024×1024 原生透明 RGBA，reviewMode=auto，参考图 ui_skill_icon_frame.png + ice_frost_corner.png 材质参考）：avatar_frame_shield `imy3zcscmd32a93`#0、avatar_frame_support `imy3zcsd8fab12d`#1、avatar_frame_strike `imy3zcsdqe9b507`#1、avatar_frame_inscene `imy3zcse6e57b09`#1。
+- **契约校验（自动审核时逐项做）**：HeroPortrait 画法是「先画框（下层）→ 再把大头照裁剪成内窗形状画在上层」，故 shield/support 框心可不透明；strike 为圆环（心透明）不影响；**inscene 框画在立绘之上（StoryView），必须真透明圆心**——径向 alpha 检测 c0 圆心=1.00 不合格、c1 圆心=0.00 合格 → 选 c1；strike/inscene 可见环带分别落在 r 0.82–0.94 / 0.82–0.96（内窗 0.82）✓。
+- 入库：旧 4 张备份 `_rollback/battle_ui_2026-12-27/`；1024×1024 → 256×256（3 框）/ 227×227（剧情框）`alpha_premultiplied_lanczos_resize`；同名覆盖；`WINDOW_BY_ROLE` / inset / StoryView 显示 150×150 / 九宫格等契约全部不变；未选候选保留原 job。
+- provenance：4 key 登记（selection = `auto_under_user_free_hand`，其余字段同前：job/index/approved/source_size/final_size/source_sha256/sha256/previous_sha256/processing/refs[2]）；`_comment` 追加第三批记录；key/路径/文件数（114/144）不变。
+- **chat_frame 未入库**：第一次 1024×608 被生图服务拒绝（面积 < 921600）；重试 1280×768 得到 2 候选，但模型画成居中 2.7:1 横幅（上下大片透明），与 493×293（1.68:1）+ 九宫格 36px 契约不符 → 按「失败最多重试 1 次」停止，保留旧图与候选（job `imy3zcsetefaa45`），待后续换提示词或用户决定。
+- 测试：`test_ui_asset_catalog` 32→**33 项**（头像框 ×4 契约尺寸 + provenance 齐全）；`test_ui_battle_hero_portrait` 59、`test_story_view` 23、`test_battle_ui_decoupling` 131 全绿；`--import` 重导入 4 张。
+- 指纹：4 张共享素材变化 → 四卷指纹重签；digest/flow/存档/大地图对拍不变。
+- 实拍：`doc/战斗内UI替换_第三批头像框_3v3_我方回合_1920x1080.png`（1920×1080：左上 HeroPortrait 已换新方框，立绘裁剪/位置不变；其余大件待后续批次）。
+- 门禁：`check_volumes -Scope shared` **PASS（231s）**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 81.1s**。
+- 影响面：写 4 张 button PNG、catalog、volume_fingerprints、test_ui_asset_catalog、实拍 PNG、文档；读 HeroPortrait（BattleStyle.avatar_frame_path / avatar_pic_path）与 StoryView（BattleStyle.story_avatar_frame_texture）；用户路径：左上当前角色头像框（按定位 shield/support/strike）、剧情对话左侧头像框——裁剪/内窗/位置/点击不变。
+- 未做 / 下一步：三个条（HP/WILL/弹匣）、行动轴、左右侧展开面板与展开按钮、底部技能横条、台词框（chat_frame 待重做）、护甲/HPBar 蒙版类；继续按用户「大件」清单推进。

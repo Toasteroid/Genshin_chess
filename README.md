@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**247 套件 / 9,991 断言 / 0 失败 / 约 78 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **217s PASS**）。
+当前基线：**247 套件 / 9,992 断言 / 0 失败 / 约 81 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **231s PASS**）。
 
 ## 目录结构
 
@@ -115,6 +115,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 
 ## 最近更新
 
+- **2026-12-27 规范 v1.0 第三批·大件（头像框）**：职业头像框 ×3（shield 菱形 / support 方框 / strike 圆环 256×256）+ 剧情头像框（透明圆窗 227×227）走 `game_material` image 管线（用户离开授权自由行动 → 代理自动审核选优 `selection: auto_under_user_free_hand`，回归后可复核）；预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 4 key provenance；`test_ui_asset_catalog` **33 项**；`test_ui_battle_hero_portrait` 59、`test_story_view` 23；四卷指纹重签；实拍 `doc/战斗内UI替换_第三批头像框_3v3_我方回合_1920x1080.png`（左上 HeroPortrait 新框）；chat_frame 候选 2.7:1 与 493×293 契约不符未入库（旧图保留）；`check_volumes -Scope shared` **231s PASS**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 81.1s**。详见 DECISIONS 一五八。
 - **2026-12-27 规范 v1.0 第二批：意图 ×4（统一 128×128）+ 状态 ×4 + 敌方准星 + 悔棋入库**：10 个透明方图图标走 `game_material` image 管线（每项 2 候选、自动审核 + 用户最终验收推荐候选）；预乘 Lanczos 同名覆盖（意图 128×128；状态/准星/悔棋 36×36）；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 10 key provenance；阵亡=红 X、倒地=微金叹号、逃跑=深红叹号、眩晕=四芒星+旋转弧线（无文字）、敌方准星=通体深红、悔棋=回转箭头；`test_ui_asset_catalog` **32 项**、`test_enemy_intent_icon` **52 项**（意图统一 128×128）；四卷指纹重签；实拍 `doc/战斗内UI替换_第二批图标_3v3_我方回合_1920x1080.png`；`check_volumes -Scope shared` **217s PASS**；全量 **247 套件 / 9,991 断言 / 0 失败 / WALL 78.5s**。详见 DECISIONS 一五七。
 - **2026-12-27 战斗 UI 皮肤层解耦第 6 步（收尾）**：`battle_style.gd` 追加暂停菜单（遮罩/标题字号/提示透明度）、结算页（标题/成绩/评价字号）、悔棋按钮（可用/置灰 modulate）三段；`pause_menu.gd`、`battle_result_layer.gd`、`undo_button.gd` 改走 BattleStyle（删除 `UNAVAILABLE_ALPHA`）；样式金标增加 `pause_menu`/`battle_result`/`undo_button`；`test_battle_ui_decoupling` **131 项**、`test_pause_menu_save` **22 项**、`test_battle_result` **29 项**、`test_ui_battle_undo` **35 项**；先红后绿（改前 127 项中 6 项红）。皮肤层边界定稿：剩余原始 `Color(` 均为语义/战术色、`HeroPortrait` 几何遮罩或 C 类单位表现（不在规范 §2 范围）。无 data/assets 变更 → 四卷指纹不变；`check_volumes.ps1 -Scope shared` **212s PASS**；全量 **247 套件 / 9,986 断言 / 0 失败 / WALL 74.4s**。详见 DECISIONS 一五六。
 - **2026-12-27 规范 v1.0 首批：11 个通用技能图标入库**：move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn 走 `game_material` image 管线（每项 2 候选、自动审核 + 用户最终验收推荐候选、原生透明 RGBA）；1024×1024 → 36×36 预乘 Lanczos 同名覆盖（旧图备份 `_rollback/battle_ui_2026-12-27/`）；catalog 11 key 登记 provenance（job/index/前后 sha256/refs）；`test_ui_asset_catalog` **31 项**；`--import` 重导入 + 四卷指纹重签；digest/flow/存档/大地图对拍不变；实拍 `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`（新增 `game/tools/showcase/battle_ui_shot.gd`）；`check_volumes -Scope shared` **221s PASS**；全量 **247 套件 / 9,970 断言 / 0 失败 / WALL 78.5s**。详见 DECISIONS 一五五。

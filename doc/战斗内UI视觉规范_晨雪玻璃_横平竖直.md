@@ -78,14 +78,16 @@
 > **2026-12-27 首批结果**：11 个通用技能图标已按本规范生成并同名覆盖入库（每项 2 候选、自动审核 + 用户最终验收推荐候选；job/候选/前后 sha256 见 catalog provenance 与 DECISIONS 一五五）；实拍对照 `doc/战斗内UI替换_首批技能图标_3v3_我方回合_1920x1080.png`（改前基线 `doc/战斗内UI现状_3v3_我方回合_1920x1080.png`）。
 >
 > **2026-12-27 第二批结果**：10 个透明方图图标已按本规范生成并同名覆盖入库（敌人意图 ×4 统一 128×128；状态 ×4、敌方准星、悔棋 36×36；用户最终验收推荐候选；job/候选/前后 sha256 见 catalog provenance 与 DECISIONS 一五七）；实拍 `doc/战斗内UI替换_第二批图标_3v3_我方回合_1920x1080.png`；其余素材（四档血条框/职业头像框/对话底板/剧情头像框/护甲）待后续批次。
+>
+> **2026-12-27 第三批（大件·头像框）结果**：职业头像框 ×3（shield 菱形 / support 方框 / strike 圆环 256×256）+ 剧情头像框（透明圆窗 227×227）已换新（用户离开授权自由行动 → 代理自动审核选优 `auto_under_user_free_hand`，回归后可复核；job/候选/前后 sha256 见 catalog provenance 与 DECISIONS 一五八）；实拍 `doc/战斗内UI替换_第三批头像框_3v3_我方回合_1920x1080.png`。chat_frame 候选比例 2.7:1 与 493×293 契约不符，旧图保留、待重做；三个条/行动轴/左右展开面板与按钮/底部技能横条待后续批次。
 
 | 组 | key / 文件 | 现行尺寸 | 状态 | 覆盖时必须保持 |
 |---|---|---|---|---|
 | 通用技能图标 ×11 | `button.move` … `button.endturn`（`assets/ui/button/{move,open_door,overwatch,main_weapon_fire,sub_weapon_fire,melee_fire,squatdown,wait,emergent_medical,reload,endturn}.png`） | 36×36 | 单态（技能槽另有置灰/冷却/armed 叠层） | 透明方图 1:1；轮廓清晰；`overwatch.png` 双用（技能图标 + 我方准星），需两端一起验收 |
 | 四档血条框 | `button.HPBar` / `HPBar_Elite` / `HPBar_Inscribe` / `HPBar_Boss`（`HPBar.png` 256×24 / `HPBar_Elite.png` 320×48 / `HPBar_Inscribe.png` 510×48 / `HPBar_Boss.png` 160×44） | 见表 | 单态 | **白色条体**（由 `hp_bar.gdshader` 染色/流光），不可烘颜色；同改头顶血条/顶栏量表/BOSS 顶栏三处渲染 |
-| 职业头像框 ×3 | `button.avatar_frame_shield` / `_strike` / `_support` | 256×256 | 单态 | 内窗形状与 inset：shield=菱形 0.10、support=方框 0.10、strike=圆环 0.09；中央可透视；装饰在裁剪区外；不改 `WINDOW_BY_ROLE` |
+| 职业头像框 ×3 | `button.avatar_frame_shield` / `_strike` / `_support` | 256×256 | 单态（**2026-12-27 第三批已换新**：菱形/圆环/方框晨雪玻璃框） | 内窗形状与 inset：shield=菱形 0.10、support=方框 0.10、strike=圆环 0.09；中央可透视；装饰在裁剪区外；不改 `WINDOW_BY_ROLE` |
 | 对话底板 | `button.chat_frame`（`chat_frame.png`） | 493×293，九宫格 36px（来自清单） | 单态 | 九宫格安全区 36px（改边距需同步清单 + 金标）；中央大面积透明/半透明；横平竖直 |
-| 剧情头像框 | `button.avatar_frame_inscene`（227×227） | 227×227 | 单态 | 中央透明圆窗，圆形边框位置不变（StoryView 显示 150×150） |
+| 剧情头像框 | `button.avatar_frame_inscene`（227×227） | 227×227 | 单态（**2026-12-27 第三批已换新**：透明圆窗圆环） | 中央透明圆窗（已校验圆心 alpha=0），圆形边框位置不变（StoryView 显示 150×150） |
 | 敌人意图图标 ×4 | `button.enemy_intent_{move,shoot,wait,other}`（`assets/ui/button/enemy_intent/*.png`） | **128×128**（2026-12-27 第二批统一；原 85×67/70×70/38×53/128×128） | 单态 | 透明方图、无底板；仅四类：移动/开火/待机/其它；按原比例缩放进固定槽（条高×1.2），不拉伸 |
 | 准星 ×2 | `button.enemy_aim`（enemy_aim.png）/ `button.overwatch`（overwatch.png，与技能图标同文件） | 36×36 / 36×36（enemy_aim 现文件 36×36，规范原写 44×44 为笔误，按实际契约不变） | 单态 | 敌方准星需带暗色阴影（浅色地形可见）；我方准星 = overwatch；棋盘显示边长 31（`BattleFx.ENEMY_AIM_SIZE` 不变） |
 | 状态图标 ×4 | `button.pawnisdead` / `pawnisdown` / `pawnisfleeing` / `stun` | 36×36 | 单态 | 透明方图；阵亡叉打在身上（尺寸 1.9×半径），其余右上角（13px、本格内、晃动）；语义与语义色不变（阵亡=红 X、倒地=微金叹号、逃跑=深红叹号、眩晕=月银四芒星+旋转弧线，无文字） |
