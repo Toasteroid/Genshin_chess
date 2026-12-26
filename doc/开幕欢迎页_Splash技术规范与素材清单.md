@@ -193,13 +193,13 @@
 
 ### 7.1 本轮单套件结果
 
-- `test_splash_flow.gd`：**21 项 / 0 失败**（主场景、boot splash 设置、旧 welcome 退役、无 BGM、真实按键提前/延后跳过、自动 2.0s 进入诗篇）。
+- `test_splash_flow.gd`：**21 项 / 0 失败**（主场景、boot splash 设置、旧 welcome 退役、无 BGM、真实按键提前/延后跳过、自动 2.6s 进入诗篇）。
 - `test_opening_poem.gd`：**20 项 / 0 失败**（14 对/4 诗节、字体、白字黑底、时间缩放验证自动滚动、SKIP 真实点击）。
 - `test_ui_asset_catalog.gd`：**30 项 / 0 失败**（110 key / 140 文件、新素材 provenance、黑边带、Godot 启动图原图、旧 welcome 退役）。
 - `test_ui_aspect.gd`：**74 项 / 0 失败**（含 studio_splash、opening_poem 四档视口）。
 - `test_architecture.mjs`：**10 项 / 0 失败**（新增 welcome 回退禁令后仍 PASS）。
 - `test_volume_fingerprints.gd`：**23 项 / 0 失败**；`volume_digest` **42/42 一致**；`test_content_pipeline` **19 项 / 0 失败**。
-- 文档完整性 `test_doc_integrity.mjs`：**35 项 / 0 失败**（新增本规范与两张实装截图后重跑）。
+- 文档完整性 `test_doc_integrity.mjs`：**36 项 / 0 失败**（新增本规范与两张实装截图后重跑；战斗内 UI 调查文档加入 README 后再次重跑）。
 
 ### 7.2 全量/门禁
 

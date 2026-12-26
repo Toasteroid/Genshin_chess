@@ -2,7 +2,9 @@
 
 > **给新对话的第一句话**：先读 `AGENTS.md`（尤其 **§0.3 素材生图管线不可擅改**），再读这份交接；不要重新凭印象设计按钮，不要手拼，不要擅自换生成管线。
 >
-> **当前一句话状态（2026-12-26 更新）**：选关页三条路线按钮已替换为 `game_material` 图片管线生成并通过人工审核的 **normal / hover 整图**（active 尚未生成）；UI 素材集中清单与共享 UI 迁移的代码已落地；**继续游戏（存档）页、设置页、图鉴页与开幕首页（Godot 启动图 → Lunar-Flare Studios Splash → 十四行诗滚动）已完成改版**（分别见 `doc/继续游戏UI改造_功能拆解与素材清单.md`、`doc/设置页UI改造_功能拆解与素材清单.md`、`doc/图鉴UI改造_功能拆解与素材清单.md`、`doc/开幕欢迎页_Splash技术规范与素材清单.md`）。全量门禁与最新计数见 §6（**246 套件 / 9,801 断言 / WALL 128.3s**，`check_volumes` **PASS 266s**，开幕轮最新记录）；当前未替换的局外页面只剩**选人页**；反向 normal 候选留在原 job 中未入库。旧欢迎页（welcome.tscn 等）已从启动流退役，但 `ice_skip_ornate` 按钮素材仍保留在素材库。
+> **当前一句话状态（2026-12-26 更新）**：选关页三条路线按钮已替换为 `game_material` 图片管线生成并通过人工审核的 **normal / hover 整图**（active 尚未生成）；UI 素材集中清单与共享 UI 迁移的代码已落地；**继续游戏（存档）页、设置页、图鉴页与开幕首页（Godot 启动图 → Lunar-Flare Studios Splash → 十四行诗滚动）已完成改版**（分别见 `doc/继续游戏UI改造_功能拆解与素材清单.md`、`doc/设置页UI改造_功能拆解与素材清单.md`、`doc/图鉴UI改造_功能拆解与素材清单.md`、`doc/开幕欢迎页_Splash技术规范与素材清单.md`）。全量门禁与最新计数见 §6（**246 套件 / 9,801 断言 / WALL 128.3s**，`check_volumes` **PASS 266s**，开幕轮最新记录）；当前未替换的局外页面只剩**选人页**（按最新指令后置）；反向 normal 候选留在原 job 中未入库。旧欢迎页（welcome.tscn 等）已从启动流退役，但 `ice_skip_ornate` 按钮素材仍保留在素材库。
+>
+> **下一步（用户最新指令，2026-12-26）：开始改造战斗内 UI。** 战斗内现状调查、七类划分、深浅耦合和可直接替换素材边界已写入 **`doc/战斗内UI改造_现状调查与交接.md`**；下一对话先读该文档 §0/§4/§6。旧口径“战斗 HUD 明确不在本轮范围/不要迁移”已失效。
 >
 > 注：本文件下方部分段落是上一轮（路线按钮轮）的截点记录；存档页状态、素材计数与测试计数以本顶部说明和 `doc/继续游戏UI改造_功能拆解与素材清单.md` 为准。
 
@@ -70,14 +72,14 @@
 | 欢迎页 | **已定制**（P0 已完成）；本轮迁移到 key 取图 | SKIP 装饰按钮（`ice_skip_ornate`）、开场背景（`welcome_bg.jpg`，本轮登记为 `ui.background.welcome`）、字体/标题/字幕沿用既有；背景图文件本身没改 |
 | 主页 | **已定制**（P0 + 字体 + 四周结霜画框）；本轮迁移到 key 取图 | 6 个菜单底图（`ice_home_menu_ornate`）、开发者模式复选框（`ice_check_on/off`）、结霜角饰/霜花带/纹章（`ice_frost_corner/garland`、`ice_star_flower_emblem`）、背景 `index_bg`；本轮去掉场景内贴图 ext_resource |
 | 选关页 | **多轮定制完成**；本轮路线按钮换成 AI 整图 normal/hover | 已做：晨雪玻璃套件/斜向平行四边形面板/斜轨滚动/超滚/斜向滚动条/贴边结霜/斜分隔线/路线切换/空路线；本轮：**normal、hover 已替换；active、focus 待生成**；旧 `route_tab_*` 已全部退出；页内其他 UI 继续走 kit/geo |
-| 选人页 | **未替换**（仍是原简易绘制） | 仍用 `StyleBoxFlat` 卡片/按钮/面板与其他旧控件；目标 54 张核心包中的选人专属资产未接线；仍是后续 B 晨雪玻璃页面 |
+| 选人页 | **未替换**（仍是原简易绘制；按最新指令后置） | 仍用 `StyleBoxFlat` 卡片/按钮/面板与其他旧控件；目标 54 张核心包中的选人专属资产未接线；仍是后续 B 晨雪玻璃页面 |
 | 图鉴页 | **已完成**（2026-12-26；动态档案 + 正面矩形结构） | U03 背景 + U61b 舞台框 + U62 卷宗框 + U63 技能条 + U56–U58 头像索引三态 + 共享结霜；数据只来自单位 JSON 的 `codex` 块；旧斜框/旧 UI 停用；详见 `doc/图鉴UI改造_功能拆解与素材清单.md` |
 | 存档页 | **已完成**（2026-12-25；三栏斜向档案簿） | U04 背景 + U51–U54 槽位 + U30/U31 输入 + U38–U41 滚动条；50 槽全量 5×10、左书脊「03 / 50」、检索/排序/行内改名/删除、四边结霜；详见 `doc/继续游戏UI改造_功能拆解与素材清单.md` |
 | 设置页 | **已完成**（2026-12-25；左书脊 + 4×2 斜向瀑布按钮） | 复用 `geo.route_button` normal/hover；U05 `kit.background.settings`；书页/共享结霜；7 档 + 返回主页；`DisplaySettings` 链路、提示/返回语义不变；详见 `doc/设置页UI改造_功能拆解与素材清单.md` |
-| 战斗 HUD / 战斗 UI | **不在本轮范围**（本轮只登记素材） | 战斗脚本直接引用 `assets/ui/button/`，本轮不动；清单中 `registered_only`；不要在下一对话顺手迁移 |
+| 战斗 HUD / 战斗 UI | **下一步优先（用户 2026-12-26 最新指令）；此前“不在范围”作废** | 现状：`battle.tscn` 只留空壳，`BattleHud`/各组件代码建 UI；战斗 UI 不通过 catalog 取图，45 个 `combat_ui` key 仍为 `registered_only`。调查结论、七类、深浅耦合、可直接替换素材清单见 `doc/战斗内UI改造_现状调查与交接.md`；不要在风格/审核模式未确认前批量生图 |
 | UI 素材集中管理 | **已迁移；存档、设置、图鉴、开幕 Splash/诗篇轮已完成，剩余选人页接线** | 清单 + `UiAssetCatalog` + `UiStyle` 新入口已建立；home/选关/存档/设置/图鉴/开幕页/共享结霜已迁移（旧 welcome 页退役）；当前清单 110 key / 140 文件。剩下：选人页，以及路线按钮 active/focus |
 
-**未替换素材的页面**（下一轮若要继续做“局外 UI 全面换皮”，从这些页面开始）：**选人页**。存档页与设置页已于 2026-12-25 完成，图鉴页与开幕 Splash/诗篇已于 2026-12-26 完成。选关页内部尚未替换的只有 **路线按钮 active/focus 两个 AI 状态**（以及可选的焦点样式优化）；战斗 HUD 明确不在。
+**未替换素材的页面**：**选人页**（按最新指令后置，不抢占战斗 UI）。存档页与设置页已于 2026-12-25 完成，图鉴页与开幕 Splash/诗篇已于 2026-12-26 完成。选关页内部尚未替换的只有 **路线按钮 active/focus 两个 AI 状态**（以及可选的焦点样式优化），同样后置。**战斗内 UI 已由用户最新指令列为下一步**，其现状、耦合与替换边界见 `doc/战斗内UI改造_现状调查与交接.md`。
 
 ## 4. 生图方法（新对话必须沿用）
 
@@ -131,18 +133,18 @@
   - 已跑过并通过：`test_level_select_page` 13、`test_ui_aspect` 61、`test_home_dev_mode` 15、`test_home_continue` 8、`test_vol3_difficulty_ui` 69、`test_level_select_diagonal_scroll` 32、`test_ui_asset_catalog` 24（设置页轮更新）、`test_settings_page` 18（真实点击档位与返回主页）；存档页轮另：`test_saves_page` 22、`test_saves_manage` 33、`test_save_service` 22、`test_pause_menu_save` 17、`test_save_ui_restore` 24、`test_save_continue` 4。
   - **全量门禁** `game\tools\check_volumes.ps1 -Scope shared`：路线按钮轮记录为 PASS（224s）；存档页轮 PASS（255s）；设置页轮 PASS（230s）；图鉴轮 PASS（254s）；**开幕 Splash/诗篇轮最新记录 PASS（266s）**：章节隔离审计 0、内容指纹 4/4、digest 42/42、战斗核心对拍 71/71、存档 20 局对拍 20/20、大地图 parity 11/11；全量 **246 套件 / 9,801 断言 / 0 失败 / WALL 128.3s**；ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0。开幕轮四卷指纹已重签、digest/flow 保持不变；详见 `doc/开幕欢迎页_Splash技术规范与素材清单.md`。
     - 新增 `data/ui/ui_asset_catalog.json` 会改变全局 shared data 指纹，本轮已按标准流程用 `volume_fingerprint.gd -- save res://tests/fixtures/volume_fingerprints.json` 重签基线（`volume_fingerprints.json` 4 个哈希更新）；新对话再改 data/ui 或共享资产后需同样重签并复跑门禁。
-  - 文档完整性 `node game/tools/tests/test_doc_integrity.mjs`：**35/35**（2026-12-26 开幕 Splash/诗篇轮后；若再改文档标题/计数，重跑）。
+  - 文档完整性 `node game/tools/tests/test_doc_integrity.mjs`：**36/36**（2026-12-26 战斗内 UI 调查文档加入 README 后重跑；若再改文档标题/计数，重跑）。
 - 实拍临时截图与临时探针 `game/tests/_capture_route_buttons_tmp.gd` 已全部清理；交接时 `%TEMP%` 已清掉截图/预览目录、测试运行日志、旧 `genshin_suite_*` 运行目录等共 559 项（约 296.5 MB）；保留 `image-jobs`、`gmm_galgame_ui_refs` 和生成脚本/job 元数据、`API-KEY.txt`、`_rollback/` 等有用资产。战斗核心 10 局对拍（`flow_snapshot.gd -- compare`）71/71 通过。
 - 本轮的 `home_frame.gd` 曾因在子类重复声明 `const UiStyleClass` 导致 `Parse Error: member already exists in parent class`；`test_ui_aspect` 等当时仍打印“失败 0”但实际场景加载失败——已删除重复 const；新对话要养成检查 **stderr/Parse Error**，不能只看退出码或“0 失败”。
 
 ## 7. 下一步（按顺序）
 
-1. **active**：按 §4 生成 active 整图（人工审核、先停等）；通过后入库、更新 catalog/provenance/sha256/test、页面选中态从 `hover` 换成 `active`；此时再考虑 focus（可保留 `geo.focus_ring` 或另生成）。
-2. **验证收尾**：重跑相关单套件 → 全量门禁；更新 `AGENTS.md §0.1`、`README.md`、`BUILD.md` 的套件/断言/时间数字（本轮新增 `test_ui_asset_catalog` 17 项；`test_level_select_diagonal_scroll` 改后 32 项），更新 `DECISIONS/CHANGELOG` 本轮记录；重跑 doc integrity。
-3. **文档收尾**：更新 `doc/Galgame式UI排布研究与选关页重排方向.md`（新增“4 次迭代：AI 整图按钮 + 集中素材清单”，并给旧 `route_tab`/手拼描述加“已被取代”标记）、`doc/局外UI定制资产目标清单.md`（§5.14 路线按钮状态与 target 页未做清单）、`doc/UI资产盘点与冰雪主题替换清单.md` 的当前进度；若源文档与 handoff 冲突，以最新交接和实际代码为准，但要把旧结论标明废弃。
-4. **素材集中管理收尾**：决定是否保留 `home.json`/`welcome.json`/`typography.json` 里不再读取的旧路径字段（当前已改名为 key 字段且旧字段删除，保持单一面）；补“子类 duplicate const / 直接路径”的静态测试不如先跑全量；如要增加来源守卫覆盖面，保持 `test_ui_asset_catalog.gd` 的 sha256 校验。
-5. **选人页**：后续按 `doc/局外UI定制资产目标清单.md` 的剩余核心包推进；生图继续走 `game_material` 管线与审核，不手拼；存档页、设置页、图鉴页均已完成，可复用 `kit.input` / `kit.scroll_*` / `U05` / `kit.codex_*` 与共享结霜。
-6. 若用户要“反方向按钮”：再启用 normal 反向候选并为它补 hover/active；否则不要动它。
+1. **战斗内 UI 改造（最新用户指令，当前第一优先）**：先读 `doc/战斗内UI改造_现状调查与交接.md`。本轮调查完成，尚未改战斗内代码、尚未生成战斗 UI 新图。开工前先确认用户三件事：战斗内风格方向、首批范围（建议先 HUD 固定层 + 低风险图标/框体）、生图审核模式与预算。不要未经确认调用 `game_material` 批量生成。
+2. **战斗 UI 第一批建议**：按调查文档 §4.3 的尺寸/契约，先接入 11 个通用技能图标、4 档血条、3 个职业头像框、聊天框/剧情头像框、4 个敌人意图图标、准星/状态图标；同时把战斗 UI 从“直接路径”迁到唯一的战斗皮肤入口并补 catalog/provenance 与测试。新插画继续走 `game_material` 整图管线；不得手拼/裁切旧图当新素材；旧图与候选先保留。
+3. **战斗 UI 第二批建议**：抽 `BattleHud`/`SkillSlot`/`InfoPanel`/`TurnOrderBar` 等硬编码 `StyleBoxFlat`/`_draw()` 到战斗皮肤层；保留输入、目标、预判、行动轴、剧情/存档等行为契约；按调查文档 §5 跑守卫并补战斗内 4:3/5:4/超宽守卫。
+4. **后置项（不抢占战斗 UI）**：选人页（原 B 晨雪玻璃换皮）、路线按钮 `active`/`focus`、反向 normal 候选。待战斗内 UI 收口后再按用户指示回到局外；选人页继续走 `doc/局外UI定制资产目标清单.md` 与 `game_material`。
+5. **每次收口**：相关单套件 → 全量 `run_all_tests.ps1` → `check_volumes.ps1 -Scope shared`（改共享数据/素材时重签指纹）→ `test_doc_integrity.mjs` → 更新 `AGENTS.md §0.1`、`README.md`、`BUILD.md`、`DECISIONS/CHANGELOG` 与主交接；一组一张提交，提交正文按模板写影响层/影响卷/共享层/基线/未验证项。
+6. **历史遗留清理（非当前优先）**：`home.json`/`welcome.json`/`typography.json` 旧路径字段已在既往轮处理；若用户要“反方向按钮”再启用 normal 反向候选并补 hover/active；否则不要动它。
 
 ## 8. 禁止/易踩点（给新对话）
 
