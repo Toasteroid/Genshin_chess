@@ -4355,3 +4355,22 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 门禁：`check_volumes -Scope shared` **PASS（231s）**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 81.1s**。
 - 影响面：写 4 张 button PNG、catalog、volume_fingerprints、test_ui_asset_catalog、实拍 PNG、文档；读 HeroPortrait（BattleStyle.avatar_frame_path / avatar_pic_path）与 StoryView（BattleStyle.story_avatar_frame_texture）；用户路径：左上当前角色头像框（按定位 shield/support/strike）、剧情对话左侧头像框——裁剪/内窗/位置/点击不变。
 - 未做 / 下一步：三个条（HP/WILL/弹匣）、行动轴、左右侧展开面板与展开按钮、底部技能横条、台词框（chat_frame 待重做）、护甲/HPBar 蒙版类；继续按用户「大件」清单推进。
+
+---
+
+## 一五九、2026-12-27 规范 v1.0 第四批（大件·HUD 浅玻璃）：展开按钮 ×2 + 掩体按钮 + 底部技能条底 + 角色技能面板 改浅底深蓝墨（规范 §4 Token；代理按用户授权自由行动）
+
+**背景**：用户 2026-12-27 离开授权自由行动，要求继续做「大件」。本批先把 HUD 的「展开按钮 + 掩体按钮 + 底部技能横条条底 + 角色技能面板」按规范 §4 晨雪玻璃 token 浅底化（仍为 StyleBoxFlat；纹理/霜饰待后续素材批次）。
+
+**落地决策**：
+- `battle_style.gd` token 改值（形状/字号/结构不变）：
+  - 按钮：HUD_TOGGLE_BG (0.85,0.94,1.0,0.62)、HUD_INFO_TOGGLE_BG (0.85,0.94,1.0,0.58)、新增 HUD_COVER_BG (0.85,0.94,1.0,0.58)、HUD_TOGGLE_HOVER_BG (0.90,0.96,1.0,0.80)、HUD_TOGGLE_BORDER (0.17,0.29,0.39,0.9 = #2B4A63)、HUD_TOGGLE_FONT_COLOR (0.063,0.169,0.271 = #102B45)；`apply_hud_cover_button` 由「只设字号」改为 normal/hover/pressed 三态浅玻璃 + 深蓝墨字色（字号 14 不变）。
+  - 条底：HUD_SKILL_STRIP_BG (0.82,0.93,1.0,0.50)（圆角 12、无边框不变）。
+  - 角色技能面板：SKILL_PANEL_BG (0.85,0.94,1.0,0.72)、SKILL_PANEL_BORDER #2B4A63、SKILL_ROW_BG (0.90,0.96,1.0,0.62)；文字 SKILL_PANEL_TITLE #102B45 / HINT & EMPTY #38536B / ROW_NAME #102B45 / ROW_META #38536B / ROW_DESC #12314D（字号不变）。
+- 金标：`battle_ui_skin_golden.json` 更新 `skill_strip` / `toggle` / `cover_button` / `character_panel` 四段（形状字段不变，颜色与新增 cover 字段更新）。
+- 测试：`test_battle_ui_decoupling` 131（金标对拍全部通过）、`test_character_skill_panel` 18、`test_hud_layout` 22、`test_ui_hud_layout` 26、`test_ui_battle_scene_flow` 117 全绿。
+- 实拍：`battle_ui_shot.gd` 新增 `--open-panels`（真实入口 `_on_character_skill_toggle_pressed()` + `info_toggle.pressed.emit()`）→ `doc/战斗内UI替换_第四批_HUD浅玻璃_3v3_我方回合_1920x1080.png`（浅玻璃条底/按钮/角色技能面板 + 深蓝墨字；放大检查文字对比正常）；INFO 面板卡片与信息文字本批未改（仍深底，待下一批与 info panel 一起浅底化）。
+- **先红后绿说明**：本批属换皮（token 改值 + 金标同步），无新增行为断言；由金标对拍 + 相关套件 + 实拍对照验证，未改任何交互语义。
+- 门禁：`check_volumes -Scope shared` **PASS（210s）**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 71.5s**；ARCH/COMMIT PASS、SMOKE_EXIT=0。
+- 影响面：写 `battle_style.gd`（token 值 + cover 工厂）、`battle_ui_skin_golden.json`、`battle_ui_shot.gd`、实拍 PNG、文档；无 data/assets 变更（四卷指纹不变）；用户路径：左下「技能▶/◀」、右侧「INFO▶/◀」、右下「掩体边界」、底部技能条底、左下角色技能面板——位置/尺寸/点击/开关/只读语义不变。
+- 未做/下一步：INFO 面板浅底化（含 accent/chip 色适配）、行动轴/回合横幅/波次条/目标面板/Toast 浅玻璃、三个条（HP/WILL/弹匣 shader 框体）与四档血条框蒙版、台词框重做、HUD 玻璃纹理（九宫格/霜饰）与按钮皮肤贴图化。

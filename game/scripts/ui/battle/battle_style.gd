@@ -202,16 +202,18 @@ const HUD_TOAST_PAD_Y: float = 8.0
 const HUD_TOAST_FONT_SIZE: int = 17
 const HUD_TOAST_TEXT: Color = Color(1.0, 0.91, 0.68)
 
-const HUD_SKILL_STRIP_BG: Color = Color(0.04, 0.06, 0.09, 0.55)
+## 2026-12-27 第 4 批（大件·HUD 浅玻璃）：条底/开关/面板按规范 §4 冰白玻璃 token 浅底化（深蓝墨文字）。
+const HUD_SKILL_STRIP_BG: Color = Color(0.82, 0.93, 1.0, 0.50)
 const HUD_SKILL_STRIP_RADIUS: int = 12
 
 ## 角色技能面板开关（原 alpha 0.88）与 INFO 开关（原 alpha 0.85）同款描边/圆角/字号，底色深浅不同。
-const HUD_TOGGLE_BG: Color = Color(0.06, 0.09, 0.13, 0.88)
-const HUD_INFO_TOGGLE_BG: Color = Color(0.06, 0.09, 0.13, 0.85)
-const HUD_TOGGLE_HOVER_BG: Color = Color(0.10, 0.18, 0.28, 0.95)
-const HUD_TOGGLE_BORDER: Color = Color(0.20, 0.42, 0.68, 0.9)
+const HUD_TOGGLE_BG: Color = Color(0.85, 0.94, 1.0, 0.62)
+const HUD_INFO_TOGGLE_BG: Color = Color(0.85, 0.94, 1.0, 0.58)
+const HUD_COVER_BG: Color = Color(0.85, 0.94, 1.0, 0.58)
+const HUD_TOGGLE_HOVER_BG: Color = Color(0.90, 0.96, 1.0, 0.80)
+const HUD_TOGGLE_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
 const HUD_TOGGLE_RADIUS: int = 10
-const HUD_TOGGLE_FONT_COLOR: Color = Color(0.82, 0.90, 1.0)
+const HUD_TOGGLE_FONT_COLOR: Color = Color(0.063, 0.169, 0.271)
 const HUD_TOGGLE_FONT_SIZE: int = 11
 
 const HUD_ROUND_LABEL_FONT_SIZE: int = 13
@@ -267,29 +269,36 @@ static func apply_hud_round_label(label: Label) -> void:
 
 
 static func apply_hud_cover_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal",
+		_hud_flat(HUD_COVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+	button.add_theme_stylebox_override("hover",
+		_hud_flat(HUD_TOGGLE_HOVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+	button.add_theme_stylebox_override("pressed",
+		_hud_flat(HUD_TOGGLE_HOVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+	button.add_theme_color_override("font_color", HUD_TOGGLE_FONT_COLOR)
 	button.add_theme_font_size_override("font_size", HUD_COVER_FONT_SIZE)
 
 
 ## ---- 角色技能面板（CharacterSkillPanel）样式（2026-12-27 第 3 步解耦：原值取自该组件）----
-const SKILL_PANEL_BG: Color = Color(0.05, 0.08, 0.11, 0.94)
-const SKILL_PANEL_BORDER: Color = Color(0.20, 0.42, 0.68, 0.9)
+const SKILL_PANEL_BG: Color = Color(0.85, 0.94, 1.0, 0.72)
+const SKILL_PANEL_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
 const SKILL_PANEL_RADIUS: int = 12
-const SKILL_ROW_BG: Color = Color(0.08, 0.12, 0.16, 0.88)
+const SKILL_ROW_BG: Color = Color(0.90, 0.96, 1.0, 0.62)
 const SKILL_ROW_RADIUS: int = 6
 const SKILL_ROW_PAD_X: float = 6.0
 const SKILL_ROW_PAD_Y: float = 5.0
 const SKILL_PANEL_TITLE_FONT_SIZE: int = 16
-const SKILL_PANEL_TITLE_COLOR: Color = Color(0.82, 0.90, 1.0)
+const SKILL_PANEL_TITLE_COLOR: Color = Color(0.063, 0.169, 0.271)
 const SKILL_PANEL_HINT_FONT_SIZE: int = 11
-const SKILL_PANEL_HINT_COLOR: Color = Color(0.55, 0.65, 0.75)
+const SKILL_PANEL_HINT_COLOR: Color = Color(0.22, 0.325, 0.42)
 const SKILL_PANEL_EMPTY_FONT_SIZE: int = 12
-const SKILL_PANEL_EMPTY_COLOR: Color = Color(0.65, 0.70, 0.78)
+const SKILL_PANEL_EMPTY_COLOR: Color = Color(0.22, 0.325, 0.42)
 const SKILL_ROW_NAME_FONT_SIZE: int = 14
-const SKILL_ROW_NAME_COLOR: Color = Color(0.90, 0.94, 1.0)
+const SKILL_ROW_NAME_COLOR: Color = Color(0.063, 0.169, 0.271)
 const SKILL_ROW_META_FONT_SIZE: int = 11
-const SKILL_ROW_META_COLOR: Color = Color(0.60, 0.72, 0.85)
+const SKILL_ROW_META_COLOR: Color = Color(0.22, 0.325, 0.42)
 const SKILL_ROW_DESC_FONT_SIZE: int = 11
-const SKILL_ROW_DESC_COLOR: Color = Color(0.72, 0.78, 0.86)
+const SKILL_ROW_DESC_COLOR: Color = Color(0.071, 0.192, 0.302)
 const SKILL_ROW_DISABLED_ICON_MODULATE: Color = Color(1, 1, 1, 0.38)
 const SKILL_ROW_DISABLED_NAME_MODULATE: Color = Color(1, 1, 1, 0.62)
 

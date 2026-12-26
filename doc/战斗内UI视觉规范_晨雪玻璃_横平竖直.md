@@ -110,6 +110,8 @@
 | 对话/任务/标题卡（延后批次） | `story_view.gd`（StyleBoxFlat；chat_frame 已接） | 正交细框红/蓝玻璃 | `title_card/title_card_hide`、任务面板主文案+进度后缀、`.say` 信号契约 |
 | 结算/重试/暂停/存档（延后批次） | `battle_result_layer.gd` 等（默认控件） | 正交玻璃面板 + 统一按钮皮肤 | 唯一判定/档位来自 MissionObjectives；ESC/暂停/10 槽/信号契约 |
 
+> **2026-12-27 第四批（大件·HUD 浅玻璃）**：左下「技能」、右侧「INFO」、右下「掩体边界」按钮 + 底部技能条底 + 角色技能面板已按 §4 token 浅底化（冰白玻璃底 + 深蓝墨字；仍 StyleBoxFlat，纹理/霜饰待后续素材批次；金标更新 skill_strip/toggle/cover_button/character_panel；实拍 `doc/战斗内UI替换_第四批_HUD浅玻璃_3v3_我方回合_1920x1080.png`）。INFO 面板卡片/信息文字、行动轴、回合横幅、波次条、目标面板、Toast、三个条与四档血条框、台词框待后续。
+>
 > 口径：HUD 固定层第 4 轮才抽皮肤层；**本轮先只做 §5.1 直接素材**与规范审批，避免一次改太多面。
 
 ## 6. 生成、审核、入库、回滚流程（强制）

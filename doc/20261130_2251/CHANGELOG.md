@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第四批·大件·HUD 浅玻璃：展开按钮 ×2 + 掩体按钮 + 底部技能条底 + 角色技能面板）
+
+- **token 浅底化**：`battle_style.gd` 按 §4 冰白玻璃/深蓝墨 token 改值（形状/字号/结构不变）——HUD_TOGGLE_BG/INFO_TOGGLE_BG/HUD_COVER_BG 浅玻璃、hover 更亮、边框 #2B4A63、字色 #102B45；`apply_hud_cover_button` 增加 normal/hover/pressed 三态浅玻璃 + 深蓝墨字；HUD_SKILL_STRIP_BG (0.82,0.93,1.0,0.50)；角色技能面板 bg/border/row 浅玻璃 + 标题/提示/空态/行名/元信息/描述文字改深蓝墨系。
+- **金标**：`battle_ui_skin_golden.json` 更新 `skill_strip` / `toggle` / `cover_button` / `character_panel` 四段。
+- **测试**：`test_battle_ui_decoupling` 131、`test_character_skill_panel` 18、`test_hud_layout` 22、`test_ui_hud_layout` 26、`test_ui_battle_scene_flow` 117 全绿；无 data/assets 变更 → 四卷指纹不变。
+- **实拍**：`battle_ui_shot.gd` 增加 `--open-panels`（真实入口打开角色技能面板 + INFO）；`doc/战斗内UI替换_第四批_HUD浅玻璃_3v3_我方回合_1920x1080.png`。
+- **门禁**：`check_volumes -Scope shared` **210s PASS**；全量 **247 套件 / 9,992 断言 / 0 失败 / WALL 71.5s**。详见 DECISIONS 一五九。
+
 ## 2026-12-27（规范 v1.0 第三批·大件：职业头像框 ×3 + 剧情头像框 入库）
 
 - **素材**：4 个晨雪玻璃头像框（shield 菱形 256×256 / support 方框 256×256 / strike 圆环 256×256 / inscene 透明圆窗 227×227）走 game_material image 管线（4 job × 2 候选；用户离开授权自由行动 → 代理自动审核选优 `selection: auto_under_user_free_hand`，用户回归后可复核）；预乘 Lanczos 同名覆盖；旧图备份 `_rollback/battle_ui_2026-12-27/`；catalog 4 key provenance；内窗/窗口形状/显示逻辑不变（inscene 必须透明圆心——c1 合格）。
