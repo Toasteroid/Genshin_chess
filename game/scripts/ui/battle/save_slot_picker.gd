@@ -48,7 +48,7 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("v_separation", 12)
 	# 绝对定位（不用 CENTER 锚点 + 负偏移：那样会容器/命中框对不上，真机点击会点空）
 	_grid.position = Vector2(630.0, 160.0)
-	_grid.size = Vector2(660.0, 470.0)
+	_grid.size = Vector2(660.0, 348.0)  # 5 行 × 60 + 4 × 12 = 348；旧 470 会让网格框压到下方 Info 行
 	add_child(_grid)
 	var name_row: HBoxContainer = HBoxContainer.new()
 	name_row.name = "NameRow"

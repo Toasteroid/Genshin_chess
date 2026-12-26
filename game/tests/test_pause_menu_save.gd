@@ -102,6 +102,26 @@ func _run() -> void:
 		if lbl != null and lbl.text == "保存到哪个存档？":
 			picker_title_size = lbl.get_theme_font_size("font_size")
 	_check("槽位选择标题字号来自 BattleStyle 皮肤入口", picker_title_size == BattleStyleClass.SAVE_PICKER_TITLE_FONT_SIZE)
+	# 2026-12-27 第 19 批：标题 / 存档名行 / 槽位网格 / 信息行互不重叠（旧版标题压住存档名输入框）
+	var p_title: Label = null
+	for node: Node in picker.find_children("*", "Label", true, false):
+		var lbl: Label = node as Label
+		if lbl != null and lbl.text == "保存到哪个存档？":
+			p_title = lbl
+			break
+	var p_row: Control = picker.get_node_or_null("NameRow") as Control
+	var p_grid: Control = picker.get_node_or_null("Slots") as Control
+	var p_info: Control = picker.get_node_or_null("Info") as Control
+	var p_ok: bool = p_title != null and p_row != null and p_grid != null and p_info != null
+	var p_msg: String = ""
+	if p_ok:
+		var tr: Rect2 = p_title.get_global_rect()
+		var rr: Rect2 = p_row.get_global_rect()
+		var gr: Rect2 = p_grid.get_global_rect()
+		var ir: Rect2 = p_info.get_global_rect()
+		p_msg = "title[%.0f..%.0f] row[%.0f..%.0f] grid[%.0f..%.0f] info[%.0f..%.0f]" % [tr.position.y, tr.end.y, rr.position.y, rr.end.y, gr.position.y, gr.end.y, ir.position.y, ir.end.y]
+		p_ok = tr.end.y <= rr.position.y and rr.end.y <= gr.position.y and gr.end.y <= ir.position.y and tr.position.y >= 0.0 and ir.end.y <= picker.size.y
+	_check("槽位选择标题/存档名/槽位网格/信息行互不重叠（%s）" % p_msg, p_ok)
 	var slot2: Button = picker.slot_button(2)
 	_check("2 号槽按钮存在且可点（%s）" % (slot2.text if slot2 != null else "null"),
 		slot2 != null and not slot2.disabled and slot2.text.contains("存档 02"))

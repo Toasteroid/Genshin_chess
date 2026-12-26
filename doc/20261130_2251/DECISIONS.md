@@ -4644,3 +4644,16 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 `shaders/hp_bar.gdshader` / `tests/test_ui_hp_bar.gd` / `tests/fixtures/volume_fingerprints.json`（重签）/ 文档与实拍；读 shader 的组件：HpBarView（UnitView 头顶血条、BossHealthBars 顶栏 BOSS 条）、StatBarView（VitalsBars 三条）；用户路径：所有血条/量表/护盾/弹匣显示（只读渲染；进度、护盾、分段、宽度、动画速度与逻辑不变）。
 - 依赖方向：HpBarView / StatBarView → shader 资源；无脚本 API 变化、无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：BOSS 顶栏血条未实拍（与头顶/量表共用同一 shader，由 test_ui_shield_boss_bar 22 项行为守卫）；低血量/破盾/分段空槽组合的观感仅由 3v3 首屏实拍（满血/满弹匣/无盾）；不同分辨率下细框抗锯齿观感未逐一截图；无新素材待验收（本轮为 shader 调色）。
+
+---
+
+## 一七五、2026-12-27 第 19 批（布局修正的回归守卫 + 槽位网格框收紧）
+
+**背景**：第 16 批修复了「结算卡从屏幕中心向右下长出」与「存档槽位标题压住存档名输入框」两处布局缺陷，但当时只有样式金标与实拍，没有布局断言（§9.1 / §14.4 要求的守卫缺失）；本批补断言，并借断言发现 `_grid` 控件框（470 高）压到 Info 行的残留问题。
+
+- `test_battle_result._test_layer`（改 async，+1 项 → **30 项**）：真实 `BattleResultLayer` 构建后 `show_result(2, …)`，取 `ResultPanel.get_global_rect()` 断言 `panel` 的 panel 样式是 `StyleBoxTexture`、卡面 == `BattleStyleClass.result_card_size()`（560×315）且中心 == 视口中心（±1px）。旧代码（`PRESET_CENTER` + 0 偏移）卡面中心会偏移 (+280,+157.5) → 该断言在旧代码上红。实测 center=(960,960) == viewport_center=(960,960)，size=(560,315)。
+- `test_pause_menu_save`（+1 项 → **23 项**）：真实打开存档槽位选择后取 `保存到哪个存档？` 标题 / `NameRow` / `Slots` / `Info` 的 `get_global_rect()`，断言 `title.end.y ≤ row.y`、`row.end.y ≤ grid.y`、`grid.end.y ≤ info.y` 且都在 picker 内。首跑抓到 `grid` 框 160..630 压住 info 540..572（旧 `_grid.size = 660×470`；实际 5 行内容仅 348 高）→ 修 `save_slot_picker.gd` `_grid.size = Vector2(660, 348)`（160..508），断言转绿。
+- 测试：`test_battle_result` 30、`test_pause_menu_save` 23、`test_save_ui_restore` 24 全绿；全量 **248 套件 / 10,021 断言 / 0 失败 / WALL 46.2s**；`check_volumes -Scope shared` PASS（审计/指纹/digest OK；无素材/内容数据变更，指纹不变）；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 `tests/test_battle_result.gd` / `tests/test_pause_menu_save.gd` / `save_slot_picker.gd`（仅 `_grid.size` 高度 470→348，实际子按钮布局/点击/信号/槽位不变）/ 文档；读 `BattleResultLayer.layer/ResultPanel`、`SaveSlotPicker.NameRow/Slots/Info`；用户路径：结算卡居中显示、存档槽位选择四行不重叠且 Info 行不再被网格框覆盖。
+- 依赖方向：测试 → BattleResultLayer / SaveSlotPicker / BattleStyle；无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：无新素材；断言按 headless 视口跑（center=960,960），实机 1920×1080 由第 16 批实拍佐证；超宽屏下 picker 绝对像素布局仍未适配（与第 16 批未验证项一致）。

@@ -17,7 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	print("=== 战斗结算页（救援成绩 / 重玩 / 继续）===")
 	_test_objectives()
-	_test_layer()
+	await _test_layer()
 	await _test_scene_entry()
 	_quit()
 
@@ -70,6 +70,18 @@ func _test_layer() -> void:
 		and layer.tier_label.get_theme_font_size("font_size") == BattleStyleClass.RESULT_TIER_FONT_SIZE)
 	layer.show_result(2, objectives)
 	var texts: Dictionary = layer.texts()
+	# 2026-12-27 第 19 批：结算卡必须真正居中（旧 PRESET_CENTER 在 CanvasLayer 下从中心向右下长出）
+	await _frames(2)
+	var panel: PanelContainer = layer.layer.get_node_or_null("ResultPanel") as PanelContainer
+	var viewport_rect: Rect2 = get_root().get_visible_rect()
+	var panel_rect: Rect2 = panel.get_global_rect() if panel != null else Rect2()
+	var panel_center: Vector2 = panel_rect.position + panel_rect.size * 0.5
+	var viewport_center: Vector2 = viewport_rect.size * 0.5
+	_check("结算卡居中屏幕且卡面 560×315（center=%s viewport_center=%s size=%s）" % [str(panel_center), str(viewport_center), str(panel_rect.size)],
+		panel != null and panel.get_theme_stylebox("panel") is StyleBoxTexture
+		and absf(panel_center.x - viewport_center.x) <= 1.0
+		and absf(panel_center.y - viewport_center.y) <= 1.0
+		and panel_rect.size.is_equal_approx(BattleStyleClass.result_card_size()))
 	_check("未通关标题（%s）" % str(texts["title"]), str(texts["title"]) == "营救结束")
 	_check("成绩文案写明要求（%s）" % str(texts["score"]),
 		str(texts["score"]).contains("救出 2") and str(texts["score"]).contains("3"))

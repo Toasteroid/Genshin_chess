@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 19 批·布局修正回归守卫 + 槽位网格框收紧）
+
+- test_battle_result +1（30 项）：真实 ResultPanel 卡面 560×315 且中心 == 视口中心（旧 PRESET_CENTER 偏移会红）。
+- test_pause_menu_save +1（23 项）：标题/NameRow/Slots/Info 四行互不重叠；断言抓到 _grid 框 470 高压 Info 行 → save_slot_picker._grid.size 470→348（内容实高 348），转绿。
+- 全量 248 套件 / 10,021 断言 / 0 失败 / WALL 46.2s；指纹不变；ARCH_GUARD / COMMIT_GUARD PASS。详见 DECISIONS 一七五。
+
+
 ## 2026-12-27（第 18 批·血条 shader 晨雪玻璃轻量化改版）
 
 - hp_bar.gdshader：银色金属框 → 霜白细框 + 深蓝灰外沿；损失区/弹匣空槽近黑 → 深蓝墨玻璃；护盾 → 冰银蓝；阵营色 → 霜绿/霜绯；填充/高光/内阴影/噪声收敛；uniform、六段口径与行为零改动。
