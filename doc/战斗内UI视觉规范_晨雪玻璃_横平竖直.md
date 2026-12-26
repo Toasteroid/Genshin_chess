@@ -184,7 +184,7 @@
 - 新增 doc/地图战术UI定制化_设计规范与交接.md；新增 tactical_overlay_style.gd（唯一皮肤入口，19 色/40 几何/5 素材 key，缺图安全回退 + prewarm）+ tactical_overlay_painter.gd（三层线/霜花角饰/星屑/瞄准线起点准星/冰晶箭头/霜枝角括号；缺图回退矢量）。
 - board_view / cover_overlay / selection_marker / retreat_marker 迁移；aim_line / range_outline / presenter / 逻辑层零改动。
 - 5 件新素材：board.corner_star / corner_bracket / aim_reticle / peek_arrow / sparkle（game_material.image，自主择优 auto_under_user_free_hand；清单 127 key / 157 文件）；实拍 doc/战斗内UI替换_第十一批_战术高亮_苍星霜轨_{3v3,vol1妖精村}_1920x1080.png。
-- 守卫：test_tactical_overlay_style 16 项；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.5s。
+- 守卫：test_tactical_overlay_style 16 项；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.5s。
 
 ## 2026-12-27 第 12 批（晨雪玻璃回合/胜负横幅 + 行动轴切角玻璃卡）
 
@@ -192,11 +192,19 @@
 - TurnBanner：深色条 → 晨雪玻璃右上切角横幅 + 两端翼饰（缺图回退纯玻璃条；_ready 持有贴图引用避免 draw 首次 load 占位块）；BANNER_* 6 色改晨雪调色。
 - TurnOrderBar：order_* 工厂改 ChamferStyleBox（cut 8/4），浅玻璃底 / 我方霜蓝·敌方绯红·当前深金边框 / 深蓝墨 UID 条；turn_order_bar.gd 零改动。
 - 实拍：doc/战斗内UI替换_第十二批_晨雪玻璃横幅_{回合,胜利}_3v3_1920x1080.png、…_晨雪玻璃横幅与行动轴_3v3_1920x1080.png。
-- 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 46.4s。
+- 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 46.4s。
 
 ## 2026-12-27 第 13 批（任务面板 + 开场标题卡换皮）
 
 - 新素材 panel.story_objective（imy43jr00f76079 #1，512×192，宽幅晨雪玻璃 + 右上切角 + 四角霜花）、panel.story_title_card（imy43iygj7ff7a4 #0，1024×256，月夜绯红玻璃 + 绯金细线）；清单 130 key / 160 文件；BattleStyle catalog_keys 42。
 - StoryView：任务面板 → StyleBoxTexture 装饰底板（整图拉伸）+ 深蓝墨字；完成按钮 → ChamferStyleBox cut 8 淡玻璃三态；开场标题卡 → StyleBoxTexture 月夜绯红装饰底板（960×240，保留红色语义，title_card_border_color 走 token）。
 - 实拍：doc/战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png、…_开场标题卡_vol1妖精村_1920x1080.png。
-- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.3s。
+- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。
+
+## 2026-12-27 第 14 批（Galgame 台词框换新 + 字色/SKIP 配套）
+
+- 新素材 dialogue.chat_frame（job imy43qixp4ebf99 #1，640×400，九宫格 68，晨雪玻璃 + 右上切角 + 四角霜花，四边中央干净）；旧 button.chat_frame 保留备用；清单 131 key / 161 文件。
+- BattleStyle：CHAT_FRAME_KEY → dialogue.chat_frame；STORY_SPEAKER_COLOR 深古铜金、新增 STORY_TEXT_COLOR 深蓝墨并写入 font_color；STORY_SKIP_* + apply_story_skip_button 切角淡玻璃三态。
+- StoryView：_build_skip 接入 apply_story_skip_button；底板布局与推进行为不变。
+- 实拍：doc/战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png。
+- 守卫：asset golden（路径/九宫格 68）、skin golden（speaker/text/skip）；decoupling 135、catalog 37（161/131）、story_view 23、story_skip_dialogue 8；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。

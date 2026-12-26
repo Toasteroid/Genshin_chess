@@ -512,13 +512,20 @@
     "speaker": {
       "font_size": 22,
       "modulate": [
-        1,
-        0.88,
-        0.62
+        0.42,
+        0.29,
+        0.08,
+        1
       ]
     },
     "text": {
-      "font_size": 20
+      "font_size": 20,
+      "color": [
+        0.063,
+        0.169,
+        0.271,
+        1
+      ]
     },
     "objective_panel": {
       "texture": "res://assets/ui/button/story_objective_panel.png"
@@ -608,6 +615,61 @@
         0.86,
         1
       ]
+    },
+    "skip": {
+      "font_size": 16,
+      "color": [
+        0.063,
+        0.169,
+        0.271,
+        1
+      ],
+      "border_width": 1.2,
+      "cut": 8,
+      "pad_x": 8,
+      "pad_y": 2,
+      "normal": {
+        "bg": [
+          0.86,
+          0.94,
+          1,
+          0.74
+        ],
+        "border": [
+          0.17,
+          0.29,
+          0.39,
+          0.78
+        ]
+      },
+      "hover": {
+        "bg": [
+          0.94,
+          0.98,
+          1,
+          0.9
+        ],
+        "border": [
+          0.17,
+          0.29,
+          0.39,
+          0.78
+        ]
+      },
+      "pressed": {
+        "bg": [
+          0.78,
+          0.9,
+          1,
+          0.92
+        ],
+        "border": [
+          0.17,
+          0.29,
+          0.39,
+          0.78
+        ]
+      }
     }
   },
   "save_slot_picker": {

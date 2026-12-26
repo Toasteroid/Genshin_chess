@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 160）、key 数 %d（应 130）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 160 and CatalogClass.keys().size() == 130)
+	_check("清单登记文件数 %d（应 161）、key 数 %d（应 131）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 161 and CatalogClass.keys().size() == 131)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -132,7 +132,9 @@ func _run() -> void:
 		and CatalogClass.has_asset("button.enemy_intent_shoot")
 		and CatalogClass.has_asset("button.enemy_intent_wait")
 		and CatalogClass.has_asset("button.enemy_intent_other")
-		and float(CatalogClass.nine_slice("button.chat_frame").get("left", 0.0)) == 36.0)
+		and float(CatalogClass.nine_slice("button.chat_frame").get("left", 0.0)) == 36.0
+		and CatalogClass.has_asset("dialogue.chat_frame")
+		and float(CatalogClass.nine_slice("dialogue.chat_frame").get("left", 0.0)) == 68.0)
 
 	# 继续游戏页新素材（U04 / U51–U54 / U30 / U31 / U39–U41）：来源、尺寸、九宫格守卫。
 	var saves_keys: Array[String] = [

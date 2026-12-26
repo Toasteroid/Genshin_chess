@@ -33,7 +33,8 @@ const UNDO_ICON_KEY: String = "button.undo"
 ## 准星：敌方开火用 enemy_aim；我方开火/监视用 overwatch（同时是技能图标）。
 const ENEMY_AIM_KEY: String = "button.enemy_aim"
 const PLAYER_AIM_KEY: String = "button.overwatch"
-const CHAT_FRAME_KEY: String = "button.chat_frame"
+## 2026-12-27 第 14 批台词框换新：晨雪玻璃新底板（旧 button.chat_frame 保留在清单中备用）
+const CHAT_FRAME_KEY: String = "dialogue.chat_frame"
 const STORY_AVATAR_FRAME_KEY: String = "button.avatar_frame_inscene"
 ## 11 个通用技能图标：技能栏条目的图标文件基名 → 清单 key（不自造第二套命名）。
 const SKILL_ICON_KEYS: Dictionary = {
@@ -661,8 +662,9 @@ static func slot_lock_text(breathe: float) -> Color:
 
 ## ---- 剧本表现层（StoryView）样式（2026-12-27 第 5 步解耦：原值取自该组件）----
 const STORY_SPEAKER_FONT_SIZE: int = 22
-const STORY_SPEAKER_COLOR: Color = Color(1.0, 0.88, 0.62)
+const STORY_SPEAKER_COLOR: Color = Color(0.42, 0.29, 0.08, 1.0)
 const STORY_TEXT_FONT_SIZE: int = 20
+const STORY_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
 const STORY_OBJECTIVE_FONT_SIZE: int = 18
 ## 2026-12-27 第 13 批（任务面板 / 开场标题卡换皮）：
 ## 目标面板 → 宽幅晨雪玻璃切角装饰底板（插件整图拉伸 512×192）；完成按钮 → 切角玻璃；
@@ -694,6 +696,7 @@ static func apply_story_speaker_label(label: Label) -> void:
 
 static func apply_story_text_label(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", STORY_TEXT_FONT_SIZE)
+	label.add_theme_color_override("font_color", STORY_TEXT_COLOR)
 
 
 static func story_objective_panel_style() -> StyleBoxTexture:
@@ -750,6 +753,35 @@ static func story_title_card_style() -> StyleBoxTexture:
 static func apply_story_title_label(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", STORY_TITLE_FONT_SIZE)
 	label.add_theme_color_override("font_color", STORY_TITLE_TEXT_COLOR)
+
+
+## ---- 剧情 SKIP 按钮（2026-12-27 第 14 批：深色默认按钮 → 晨雪玻璃切角小按钮）----
+const STORY_SKIP_FONT_SIZE: int = 16
+const STORY_SKIP_BG: Color = Color(0.86, 0.94, 1.0, 0.74)
+const STORY_SKIP_BORDER: Color = Color(0.17, 0.29, 0.39, 0.78)
+const STORY_SKIP_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.90)
+const STORY_SKIP_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.92)
+const STORY_SKIP_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const STORY_SKIP_CUT: float = 8.0
+const STORY_SKIP_BORDER_WIDTH: float = 1.2
+const STORY_SKIP_PAD_X: float = 8.0
+const STORY_SKIP_PAD_Y: float = 2.0
+
+
+static func apply_story_skip_button(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", STORY_SKIP_FONT_SIZE)
+	button.add_theme_color_override("font_color", STORY_SKIP_TEXT_COLOR)
+	button.add_theme_color_override("font_hover_color", STORY_SKIP_TEXT_COLOR)
+	button.add_theme_color_override("font_pressed_color", STORY_SKIP_TEXT_COLOR)
+	button.add_theme_color_override("font_focus_color", STORY_SKIP_TEXT_COLOR)
+	var normal: StyleBox = chamfer_style(STORY_SKIP_BG, STORY_SKIP_BORDER, STORY_SKIP_CUT,
+		STORY_SKIP_PAD_X, STORY_SKIP_PAD_Y, STORY_SKIP_BORDER_WIDTH)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", chamfer_style(STORY_SKIP_HOVER_BG, STORY_SKIP_BORDER,
+		STORY_SKIP_CUT, STORY_SKIP_PAD_X, STORY_SKIP_PAD_Y, STORY_SKIP_BORDER_WIDTH))
+	button.add_theme_stylebox_override("pressed", chamfer_style(STORY_SKIP_PRESSED_BG, STORY_SKIP_BORDER,
+		STORY_SKIP_CUT, STORY_SKIP_PAD_X, STORY_SKIP_PAD_Y, STORY_SKIP_BORDER_WIDTH))
+	button.add_theme_stylebox_override("focus", normal)
 
 
 ## ---- 战斗内存档槽位选择（SaveSlotPicker）样式 ----

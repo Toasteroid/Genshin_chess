@@ -226,6 +226,7 @@ func _build_skip() -> void:
 	_skip.offset_right = -24.0
 	_skip.offset_top = 18.0
 	_skip.offset_bottom = 56.0
+	BattleStyleClass.apply_story_skip_button(_skip)
 	_skip.pressed.connect(skip)
 	_skip.visible = false   # 默认隐藏：只有开发者模式才出现（见 refresh_skip_visibility）
 	add_child(_skip)

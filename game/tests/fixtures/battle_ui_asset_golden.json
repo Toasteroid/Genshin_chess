@@ -11,7 +11,7 @@
     "undo": "res://assets/ui/button/undo.png",
     "aim.enemy": "res://assets/ui/button/enemy_aim.png",
     "aim.player": "res://assets/ui/button/overwatch.png",
-    "chat_frame": "res://assets/ui/button/chat_frame.png",
+    "chat_frame": "res://assets/ui/button/dialogue_chat_frame.png",
     "story_avatar_frame": "res://assets/ui/button/avatar_frame_inscene.png",
     "avatar_frame.shield": "res://assets/ui/button/avatar_frame_shield.png",
     "avatar_frame.strike": "res://assets/ui/button/avatar_frame_strike.png",
@@ -40,10 +40,10 @@
   },
   "slice": {
     "chat_frame": {
-      "left": 36,
-      "top": 36,
-      "right": 36,
-      "bottom": 36
+      "left": 68,
+      "top": 68,
+      "right": 68,
+      "bottom": 68
     }
   },
   "baseline_screenshot": {

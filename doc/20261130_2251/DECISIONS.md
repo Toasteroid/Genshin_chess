@@ -4576,3 +4576,19 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 battle_style.gd / story_view.gd / story_objective_panel.png(+.import) / story_title_card.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / test_story_view.gd / test_objective_prompt.gd / story_ui_shot.gd / 文档与实拍；读 StoryView._build_objective / _build_title_card / title_card_border_color；用户路径：剧本任务提示（含手动「完成」按钮）、开场标题卡（红色语义、busy/点击不关闭、剧本 wait 控制停留）——行为与布局不变，仅底板/按钮/字色换皮。
 - 依赖方向：story_view → BattleStyle（story_objective_panel_style / apply_story_objective_* / story_title_card_style / apply_story_title_label / STORY_TITLE_BACKDROP / STORY_TITLE_BORDER）；BattleStyle → UiStyle + chamfer_style_box；无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：超长任务文本（多行）在装饰面板内的换行留白与角饰避让未逐一实拍；hud 其它旧元素（台词框/剧情头像框、BOSS 血条、三量表、四档血条框、暂停/结算/存档选择）尚未换皮；新素材待用户回后统一验收。
+
+---
+
+## 一七一、2026-12-27 第 14 批（台词框换新 + 台词/说话人/SKIP 配套）：晨雪玻璃九宫格新底板（保留旧底板备用）
+
+**背景**：战斗内大部分面板已统一晨雪玻璃，但 Galgame 对话台词框仍是旧亮蓝渐变底板（button.chat_frame，解耦时沿用旧图），台词正文默认白字、说话人金色、SKIP 为默认深色按钮；本批一起换皮（用户授权自主验收）。
+
+- 新素材：dialogue.chat_frame ← game/assets/ui/button/dialogue_chat_frame.png（job imy43qixp4ebf99 候选 1，2048×1280 → 640×400；晨雪玻璃 + 右上/右下切角 + 四角霜花星饰，**四边中央与中心干净**以便九宫格拉伸；九宫格 68px；selection auto_under_user_free_hand）。第一次生成（job imy43pvrh521ea2）四边中央有星饰会被九宫格横向拉花，弃用并重写提示词重生成（保留在管线 job 记录，不采用）。清单 **130→131 key / 160→161 文件**；旧 button.chat_frame 保留在清单与磁盘（未删，备用/可回滚）。
+- BattleStyle：CHAT_FRAME_KEY 由 button.chat_frame → dialogue.chat_frame（九宫格边距 36→68，随清单）；STORY_SPEAKER_COLOR 金色 (1,0.88,0.62) → 深古铜金 (0.42,0.29,0.08)（浅玻璃底可读）；新增 STORY_TEXT_COLOR 深蓝墨 (0.063,0.169,0.271) 并在 apply_story_text_label 写 font_color（原白字在浅底不可读）；新增 SKIP token（STORY_SKIP_*：切角 8 / 边 1.2 / 淡玻璃三态 / 深蓝墨字）与 apply_story_skip_button。
+- StoryView：_build_skip 调 BattleStyleClass.apply_story_skip_button(_skip)（默认深色按钮 → 晨雪切角小按钮；文本/行为/显隐不变）；对话底板/头像框布局、九宫格用法、文本读取与推进逻辑零改动。
+- 金标/测试：battle_ui_asset_golden.json paths.chat_frame → 新路径、slice.chat_frame 36→68；battle_ui_skin_golden.json story_view.speaker/text 更新并新增 skip；test_battle_ui_decoupling 134→**135**（九宫格 68、说话人/正文色对拍、新增 SKIP 切角三态与 focus 对拍、源码守卫含 apply_story_skip_button）；test_ui_asset_catalog 37（161/131；保留旧 button.chat_frame 36 校验 + 新增 dialogue.chat_frame 68 校验）；test_story_view 23、test_story_skip_dialogue 8、test_vol3_training_mechanics 30、test_ui_battle_scene_flow 117、test_objective_prompt 11 全绿。
+- 实拍：doc/战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png（真实 battle.tscn + StoryView.show_line/show_objective；晨雪玻璃台词框 + 深蓝墨正文 + 深古铜金说话人 + 晨雪 SKIP + 任务面板同屏）。
+- 门禁：重签 volume_fingerprints.json；check_volumes -Scope shared PASS（审计/指纹/digest OK）；全量 **248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 battle_style.gd / story_view.gd / dialogue_chat_frame.png(+.import) / ui_asset_catalog.json / battle_ui_asset_golden.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / 文档与实拍；读 BattleStyle.chat_frame_texture / chat_frame_slice / story_avatar_frame_texture / apply_story_text_label / apply_story_speaker_label；StoryView._build_chat / _build_skip → 用户路径：剧情对话（Galgame 台词框、说话人名、正文、SKIP 按钮显隐与点击）行为/布局/文本不变，仅皮肤与字色换新。
+- 依赖方向：story_view → BattleStyle（chat_frame_* / apply_story_* / STORY_SKIP_* / STORY_TITLE_* / story_*_style）；BattleStyle → UiStyle + chamfer_style_box；无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：长台词（多行）在 204px 对话底板内的换行/滚动留白未逐一实拍；不同宽高比（4 档）下 68px 九宫格的缩放观感未实拍；新素材 dialogue.chat_frame 待用户回后验收（旧 button.chat_frame 可随时切回）；BOSS 血条/三量表/四档血条框、暂停/结算/存档槽等仍未换皮。

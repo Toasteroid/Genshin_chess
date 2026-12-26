@@ -203,7 +203,7 @@
 
 ## 8. 工程纪律速记（本次已恢复）
 
-- **测试**：唯一全量入口 `game/tools/run_all_tests.ps1`（默认按 CPU 自动并发 + 慢套件优先，当前 248 套件 / 10,018 断言，约 43s；门禁 PASS 60s）；先单套件（1–8s）→ 相关套件（≤30s）→ 全量；超过 90s 后台跑 + 轮询 ≤ 120s。
+- **测试**：唯一全量入口 `game/tools/run_all_tests.ps1`（默认按 CPU 自动并发 + 慢套件优先，当前 248 套件 / 10,019 断言，约 43s；门禁 PASS 60s）；先单套件（1–8s）→ 相关套件（≤30s）→ 全量；超过 90s 后台跑 + 轮询 ≤ 120s。
 - **先红后绿**：bug 修复先有失败断言；纯视觉改动（如本次换图）用**同尺寸截图对照**作为证据链。
 - **一个 commit 一个契约**：功能、共享组件/语义、资产替换不混在一起；改共享状态/组件要单独提交 + 守卫。
 - **容器归属**：重建/清空只删自己创建的子节点，保留外部挂件。
@@ -225,11 +225,19 @@
 - TurnBanner：深色条 → 晨雪玻璃右上切角横幅 + 两端翼饰（缺图回退纯玻璃条；_ready 持有贴图引用避免 draw 首次 load 占位块）；BANNER_* 6 色改晨雪调色。
 - TurnOrderBar：order_* 工厂改 ChamferStyleBox（cut 8/4），浅玻璃底 / 我方霜蓝·敌方绯红·当前深金边框 / 深蓝墨 UID 条；turn_order_bar.gd 零改动。
 - 实拍：doc/战斗内UI替换_第十二批_晨雪玻璃横幅_{回合,胜利}_3v3_1920x1080.png、…_晨雪玻璃横幅与行动轴_3v3_1920x1080.png。
-- 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.3s。
+- 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。
 
 ## 2026-12-27 第 13 批（任务面板 + 开场标题卡换皮）
 
 - 新素材 panel.story_objective（imy43jr00f76079 #1，512×192，宽幅晨雪玻璃 + 右上切角 + 四角霜花）、panel.story_title_card（imy43iygj7ff7a4 #0，1024×256，月夜绯红玻璃 + 绯金细线）；清单 130 key / 160 文件；BattleStyle catalog_keys 42。
 - StoryView：任务面板 → StyleBoxTexture 装饰底板（整图拉伸）+ 深蓝墨字；完成按钮 → ChamferStyleBox cut 8 淡玻璃三态；开场标题卡 → StyleBoxTexture 月夜绯红装饰底板（960×240，保留红色语义，title_card_border_color 走 token）。
 - 实拍：doc/战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png、…_开场标题卡_vol1妖精村_1920x1080.png。
-- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.3s。
+- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。
+
+## 2026-12-27 第 14 批（Galgame 台词框换新 + 字色/SKIP 配套）
+
+- 新素材 dialogue.chat_frame（job imy43qixp4ebf99 #1，640×400，九宫格 68，晨雪玻璃 + 右上切角 + 四角霜花，四边中央干净）；旧 button.chat_frame 保留备用；清单 131 key / 161 文件。
+- BattleStyle：CHAT_FRAME_KEY → dialogue.chat_frame；STORY_SPEAKER_COLOR 深古铜金、新增 STORY_TEXT_COLOR 深蓝墨并写入 font_color；STORY_SKIP_* + apply_story_skip_button 切角淡玻璃三态。
+- StoryView：_build_skip 接入 apply_story_skip_button；底板布局与推进行为不变。
+- 实拍：doc/战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png。
+- 守卫：asset golden（路径/九宫格 68）、skin golden（speaker/text/skip）；decoupling 135、catalog 37（161/131）、story_view 23、story_skip_dialogue 8；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。

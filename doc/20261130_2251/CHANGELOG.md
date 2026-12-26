@@ -1,5 +1,14 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 14 批·Galgame 台词框换新 + 对话字色/SKIP 配套）
+
+- 新素材：dialogue.chat_frame（job imy43qixp4ebf99 #1，640×400，九宫格 68，晨雪玻璃 + 右上切角 + 四角霜花，四边中央干净）；旧 button.chat_frame 保留备用；清单 131 key/161 文件。
+- BattleStyle：CHAT_FRAME_KEY → dialogue.chat_frame；说话人深古铜金 / 正文深蓝墨（新增 STORY_TEXT_COLOR 并写 font_color）；新增 STORY_SKIP_* 与 apply_story_skip_button（切角淡玻璃三态）。
+- StoryView：_build_skip 接入 apply_story_skip_button；对话底板/头像框布局与推进行为零改动。
+- 金标/测试：asset golden 路径与九宫格 68；skin golden speaker/text/skip；decoupling 135（新增 SKIP 对拍/色值/九宫格 68）、catalog 37（161/131）、story_view 23、story_skip_dialogue 8、training 30、scene_flow 117 全绿；重签指纹；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。
+- 实拍：doc/战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png。详见 DECISIONS 一七一。
+
+
 ## 2026-12-27（第 13 批·任务面板 + 开场标题卡换皮：晨雪宽幅装饰底板 / 切角完成按钮 / 月夜绯红标题卡）
 
 - 新素材：panel.story_objective（job imy43jr00f76079 #1，512×192）、panel.story_title_card（imy43iygj7ff7a4 #0，1024×256）；auto_under_user_free_hand；清单 130 key/160 文件；BattleStyle catalog_keys 42。

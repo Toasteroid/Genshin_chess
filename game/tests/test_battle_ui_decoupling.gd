@@ -174,10 +174,10 @@ func _test_style_contract() -> void:
 		BattleStyleClass.aim_path(true).ends_with("/assets/ui/button/enemy_aim.png")
 		and BattleStyleClass.aim_path(false).ends_with("/assets/ui/button/overwatch.png")
 		and BattleStyleClass.aim_texture(true) != null and BattleStyleClass.aim_texture(false) != null)
-	_check("对话底板/剧情头像框贴图可加载；聊天框九宫格 36px 来自清单",
+	_check("对话底板/剧情头像框贴图可加载；聊天框九宫格 68px 来自清单",
 		BattleStyleClass.chat_frame_texture() != null
 		and BattleStyleClass.story_avatar_frame_texture() != null
-		and float(BattleStyleClass.chat_frame_slice().get("left", 0.0)) == 36.0)
+		and float(BattleStyleClass.chat_frame_slice().get("left", 0.0)) == 68.0)
 	_check("护甲/悔棋图标可加载",
 		BattleStyleClass.armor_icon() != null and BattleStyleClass.undo_icon() != null)
 
@@ -255,10 +255,11 @@ func _test_story_and_picker_skin_parity() -> void:
 	var text_label: Label = Label.new()
 	BattleStyleClass.apply_story_text_label(text_label)
 	var text_spec: Dictionary = sg.get("text", {}) as Dictionary
-	_check("皮肤金标：剧本文本说话人（字号/modulate）与正文（字号）",
+	_check("皮肤金标：剧本文本说话人（字号/modulate）与正文（字号/深蓝墨色）",
 		speaker.get_theme_font_size("font_size") == int(speaker_spec.get("font_size", -1))
 		and _color_close(speaker.modulate, speaker_spec.get("modulate", []))
-		and text_label.get_theme_font_size("font_size") == int(text_spec.get("font_size", -1)))
+		and text_label.get_theme_font_size("font_size") == int(text_spec.get("font_size", -1))
+		and _color_close(text_label.get_theme_color("font_color"), text_spec.get("color", [])))
 	speaker.free()
 	text_label.free()
 	var panel_spec: Dictionary = sg.get("objective_panel", {}) as Dictionary
@@ -304,6 +305,20 @@ func _test_story_and_picker_skin_parity() -> void:
 		and title_label.get_theme_font_size("font_size") == int(title_spec.get("font_size", -1))
 		and _color_close(title_label.get_theme_color("font_color"), title_spec.get("color", [])))
 	title_label.free()
+	var skip_spec: Dictionary = sg.get("skip", {}) as Dictionary
+	var skip_button: Button = Button.new()
+	BattleStyleClass.apply_story_skip_button(skip_button)
+	var skip_ok: bool = skip_button.get_theme_font_size("font_size") == int(skip_spec.get("font_size", -1)) 		and _color_close(skip_button.get_theme_color("font_color"), skip_spec.get("color", [])) 		and skip_button.get_theme_stylebox("focus") == skip_button.get_theme_stylebox("normal")
+	for kind: String in ["normal", "hover", "pressed"]:
+		var spec: Dictionary = skip_spec.get(kind, {}) as Dictionary
+		var st: StyleBox = skip_button.get_theme_stylebox(kind)
+		var full: Dictionary = {
+			"bg": spec.get("bg", []), "border": spec.get("border", []),
+			"border_width": skip_spec.get("border_width", -1), "cut": skip_spec.get("cut", -1),
+		}
+		skip_ok = skip_ok and _chamfer_matches(st, full) 			and is_equal_approx(st.content_margin_left, float(skip_spec.get("pad_x", -1.0))) 			and is_equal_approx(st.content_margin_top, float(skip_spec.get("pad_y", -1.0)))
+	_check("皮肤金标：剧情 SKIP 按钮（字号/字色/切角淡玻璃三态/focus 共用 normal）", skip_ok)
+	skip_button.free()
 	var pg: Dictionary = g.get("save_slot_picker", {}) as Dictionary
 	var picker_title: Label = Label.new()
 	BattleStyleClass.apply_save_picker_title(picker_title)
@@ -411,7 +426,8 @@ func _test_story_and_picker_skin_extraction() -> void:
 		and story_src.contains("BattleStyleClass.apply_story_text_label(")
 		and story_src.contains("BattleStyleClass.apply_story_title_label(")
 		and story_src.contains("BattleStyleClass.story_title_card_style()")
-		and story_src.contains("BattleStyleClass.STORY_TITLE_BACKDROP"))
+		and story_src.contains("BattleStyleClass.STORY_TITLE_BACKDROP")
+		and story_src.contains("BattleStyleClass.apply_story_skip_button("))
 	var picker_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/save_slot_picker.gd")
 	_check("SaveSlotPicker 不再直接写颜色 / 字号 / 字色覆盖（皮肤层解耦）",
 		not picker_src.contains("Color(") and not picker_src.contains("add_theme_font_size_override")
@@ -882,7 +898,7 @@ func _test_golden_parity() -> void:
 	for side: String in ["left", "top", "right", "bottom"]:
 		if float(slice_got.get(side, -1.0)) != float(slice_want.get(side, -2.0)):
 			slice_ok = false
-	_check("改前改后对拍：对话底板九宫格边距一致（36px）", slice_ok)
+	_check("改前改后对拍：对话底板九宫格边距一致（68px）", slice_ok)
 
 
 func _resolved_paths() -> Dictionary:
