@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vesna_wave_bar_A.png",
+    "candidate_sha256": "a48c1b5456445eceaede02a0c5d599b603f7071723c90a52503dbb0bb8a55820",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      12,
+      11,
+      2038,
+      500
+    ],
+    "crop_size": [
+      2026,
+      489
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna wave_bar dark migration batch1; job imy4kze5p9a5b8f #0; version v2 candidate A"
+  }
+}

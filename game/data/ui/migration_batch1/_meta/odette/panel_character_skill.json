@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_odette_panel_character_skill_A.png",
+    "candidate_sha256": "d5055dcec493571f8549ecb5e32f61be993e8e06035812de44df73ffaeca19fd",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      57,
+      66,
+      967,
+      957
+    ],
+    "crop_size": [
+      910,
+      891
+    ],
+    "target_size": [
+      512,
+      512
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      496
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette panel_character_skill dark migration batch1; job imy4kzvmlb1b107 #0; version v2 candidate A"
+  }
+}

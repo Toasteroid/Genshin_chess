@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v3_vodyanitsa_battle_result_B.png",
+    "candidate_sha256": "252e99d2ff61806271536c9e09e0df09ad44e08de6c57ac084932837644ca4e7",
+    "candidate_size": [
+      1536,
+      864
+    ],
+    "crop_bbox_xyxy": [
+      20,
+      24,
+      1515,
+      840
+    ],
+    "crop_size": [
+      1495,
+      816
+    ],
+    "target_size": [
+      1024,
+      576
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      560
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa battle_result dark migration batch1; job imy4l0x1m4eb789 #1; version v3 candidate B"
+  }
+}

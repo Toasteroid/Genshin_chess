@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vodyanitsa_panel_character_skill_A.png",
+    "candidate_sha256": "233938fd51c05295efa1985064329c999df40dfe23583f62a77e22289bcf4bf3",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      99,
+      108,
+      923,
+      915
+    ],
+    "crop_size": [
+      824,
+      807
+    ],
+    "target_size": [
+      512,
+      512
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      496
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa panel_character_skill dark migration batch1; job imy4kyvdy55c75f #0; version v2 candidate A"
+  }
+}

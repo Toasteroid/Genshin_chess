@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vodyanitsa_vitals_plate_B.png",
+    "candidate_sha256": "665847803447f779a7831d14d7e82e5e8eb18ba8fe5338f6c4d991daed56bed0",
+    "candidate_size": [
+      1792,
+      560
+    ],
+    "crop_bbox_xyxy": [
+      11,
+      11,
+      1779,
+      550
+    ],
+    "crop_size": [
+      1768,
+      539
+    ],
+    "target_size": [
+      1024,
+      320
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      304
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa vitals_plate dark migration batch1; job imy4ky7eyc57274 #1; version v2 candidate B"
+  }
+}

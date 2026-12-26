@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_odette_info_preview_B.png",
+    "candidate_sha256": "893e6e3a4986bb56c2a0eb723da90f3451f15eb5aa198bc945f0d84cebcac929",
+    "candidate_size": [
+      1536,
+      768
+    ],
+    "crop_bbox_xyxy": [
+      33,
+      38,
+      1502,
+      730
+    ],
+    "crop_size": [
+      1469,
+      692
+    ],
+    "target_size": [
+      512,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette info_preview dark migration batch1; job imy4kzvro7a8614 #1; version v2 candidate B"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vesna_vitals_plate_B.png",
+    "candidate_sha256": "95fac8a9398db557bb27122f1da931d10e74cce63dad0c29ca1c53d6013e089d",
+    "candidate_size": [
+      1792,
+      560
+    ],
+    "crop_bbox_xyxy": [
+      15,
+      10,
+      1777,
+      548
+    ],
+    "crop_size": [
+      1762,
+      538
+    ],
+    "target_size": [
+      1024,
+      320
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      304
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna vitals_plate dark migration batch1; job imy4kze5c6b9745 #1; version v2 candidate B"
+  }
+}

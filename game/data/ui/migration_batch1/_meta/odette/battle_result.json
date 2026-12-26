@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v3_odette_battle_result_A.png",
+    "candidate_sha256": "bf88004c220d90f971f493326ce22e0293a8c9ecb76df8a54b3d5ca608b06390",
+    "candidate_size": [
+      1536,
+      864
+    ],
+    "crop_bbox_xyxy": [
+      37,
+      36,
+      1494,
+      827
+    ],
+    "crop_size": [
+      1457,
+      791
+    ],
+    "target_size": [
+      1024,
+      576
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      560
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette battle_result dark migration batch1; job imy4l0x2436f12c #0; version v3 candidate A"
+  }
+}

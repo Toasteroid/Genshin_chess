@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_odette_info_unit_A.png",
+    "candidate_sha256": "2b87ed2a0063044171431e8de06f82794a1000c14f87029bc13cadfb6230aef6",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      122,
+      125,
+      902,
+      898
+    ],
+    "crop_size": [
+      780,
+      773
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      240,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette info_unit dark migration batch1; job imy4kzvq809a96e #0; version v2 candidate A"
+  }
+}

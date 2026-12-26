@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v3_vesna_battle_result_B.png",
+    "candidate_sha256": "72de5c4c2ee29f59349e2bcc90633b64aee0124baf0bfe4e1260f31389372ed6",
+    "candidate_size": [
+      1536,
+      864
+    ],
+    "crop_bbox_xyxy": [
+      42,
+      49,
+      1488,
+      815
+    ],
+    "crop_size": [
+      1446,
+      766
+    ],
+    "target_size": [
+      1024,
+      576
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      560
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna battle_result dark migration batch1; job imy4l0x1w7df4c7 #1; version v3 candidate B"
+  }
+}

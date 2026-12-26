@@ -1,0 +1,109 @@
+# 局内战斗 UI 深色三线迁移清单（2026-12-27，目标轮）
+
+> 目标：把**局内战斗 UI** 剩余浅色素材全部迁移为「按角色线换色 + 深色协调 + 花边纤细克制」的三线素材（沃雅妮莎=夜渊霜蓝 / 薇斯纳=暗林苔绿 / 奥黛塔=暮紫星轨）。
+> 红线：只改表现层/素材，不碰战斗逻辑、状态所有者与数据面；以下“不迁移”项是底层公用的战斗语义素材，用户明确要求保留。
+
+## 0. 三条角色线色板（沿用 §9/§11）
+
+| 线 | 花边/高光/暗部/点睛 | 浅烟玻璃 tint | 文本 |
+|---|---|---|---|
+| 沃雅妮莎 · 夜渊霜蓝 | `#B9D3E8` / `#43647F` / `#F4FBFF` / `#7FD4FF`（冰晶 `#C8F2EF`） | `#406B8F` | 星白 `#F4FBFF` |
+| 薇斯纳 · 暗林苔绿 | `#A9C9B4` / `#4F6F5B` / `#E6F4EA` / `#6FE0B0`（冰晶 `#C8F2EF`） | `#3D6B57` | `#EAF5EE` |
+| 奥黛塔 · 暮紫星轨 | `#B8A8E0` / `#5E4E8A` / `#EFE9FF` / `#C78BFF`（冰晶 `#BAC9FF`） | `#5C4A80` | `#F3EFFF` |
+
+- 配色原则：**深色渐变花边 + 浅烟玻璃内填（更轻、更浅、更透明）+ 星白文字/深墨描影**；不得回到近黑不透明内填。
+- 造型原则（用户本轮指示）：**克制、纤细**。花边只做最外一圈细藤/细线，少量小冰晶（每件约 4–8 颗）；不要厚重雕花、大面积冰晶、夸张羽翼或粗倒角；四边中段保持干净留白。
+- 底边共用语义色（危险红、阵营红/蓝、黄蓝红绿边界线等）不在本次迁移内。
+
+## 1. 已经迁移（深色 + 三线就绪）
+
+| 项 | key / 文件 | 状态 |
+|---|---|---|
+| 技能条底板（BattleGlass 透明花边 + 补洞遮罩 + 浅烟玻璃） | `button.hud_skill_strip` + `.vesna/.odette` | ✅ 已接入（默认沃雅妮莎；两线储备） |
+| 任务面板（同上；固定 140、自动缩字号） | `panel.story_objective` + `.vesna/.odette` | ✅ 已接入 |
+| 技能槽 / 悔棋 / 任务「完成」按钮三态、任务正文/按钮文字与描影 | BattleStyle `chamfer.slot` / `story_view.objective_button` / `apply_*` | ✅ 深色 token（随线） |
+
+## 2. 待迁移美术素材（每条线各 1 套 → 共 17 类 × 3 线 = 51 张）
+
+> 命名/存放约定：现行沃雅妮莎用原 key 路径（覆盖前先备份旧浅色素材到 `_rollback/`）；薇斯纳/奥黛塔用 `game/assets/ui/button/lines/{vesna,odette}/<原名>.png` 与对应 catalog 变体 key（`<key>.vesna/.odette`）。新增 key 同规则（基础路径 + 两线变体）。九宫格边距沿用旧值；整图/九宫格均按目标尺寸导出并留透明安全边 8px（接入时重测实际绘制边距）。每件 2 候选由 Agent 按“克制纤细”自选（用户授权自行判断），provenance 记录候选、job、裁切与 sha；旧浅色素材保留回滚。
+
+### 2.1 HUD 面板/卡片（第一批）
+
+| # | 组件 | key | 目标尺寸 / 九宫格 | 迁移方式 | 状态 |
+|---|---|---|---|---|---|
+| 1 | 左上三量表底板（HP/WILL/弹匣后） | `panel.vitals_plate` | 1024×320 整图缩放（显示约 312×74） | 生成三线浅烟玻璃细花边整图 | ⏳ 待生成 |
+| 2 | 右上波次条（新增底板素材） | `panel.wave_bar`（新） | 512×128 整图（显示 252×60；替换自绘切角底） | 生成三线深色浅烟玻璃切角/细花边条；文字 token 深色化 | ⏳ 待生成 |
+| 3 | 左下角色技能面板 | `button.panel_character_skill` | 512×512，九宫格边距 70 | 生成三线深色浅烟玻璃面板（四角细花边，中段干净可拉伸） | ⏳ 待生成 |
+| 4 | 右侧 INFO：战斗信息卡 | `button.panel_info_battle` | 512×128 整图 | 生成三线深色浅烟玻璃卡片 | ⏳ 待生成 |
+| 5 | 右侧 INFO：单位卡 | `button.panel_info_unit` | 256×256，九宫格边距 35 | 生成三线深色浅烟玻璃卡片 | ⏳ 待生成 |
+| 6 | 右侧 INFO：开火预判卡 | `button.panel_info_preview` | 512×256 整图 | 生成三线深色浅烟玻璃卡片 | ⏳ 待生成 |
+| 7 | 结算页底板 | `panel.battle_result` | 1024×576，显示 560×315 | 生成三线深色浅烟玻璃细花边底板 | ⏳ 待生成 |
+
+### 2.2 剧情/头像框/横幅/按钮（后续批）
+
+| # | 组件 | key | 目标尺寸 / 九宫格 | 迁移方式 | 状态 |
+|---|---|---|---|---|---|
+| 8 | Galgame 台词框 | `dialogue.chat_frame` | 640×400，九宫格 68 | 生成三线深色浅烟玻璃台词框，四边中段干净、保留 68 安全边 | ⏳ 待生成 |
+| 9 | 剧情头像框 | `button.avatar_frame_inscene` | 227×227 | 生成三线深色细花边圆形/椭圆头像框（中央透明） | ⏳ 待生成 |
+| 10 | 角色头像框·盾 | `button.avatar_frame_shield` | 256×256 | 生成三线深色细框（顶部圆拱/盾形轮廓，中央透明） | ⏳ 待生成 |
+| 11 | 角色头像框·突击 | `button.avatar_frame_strike` | 256×256 | 生成三线深色细框（顶部菱形/尖冠轮廓，中央透明） | ⏳ 待生成 |
+| 12 | 角色头像框·支援 | `button.avatar_frame_support` | 256×256 | 生成三线深色细框（顶部圆弧/环冠轮廓，中央透明） | ⏳ 待生成 |
+| 13 | 开场标题卡 | `panel.story_title_card` | 1024×256，显示 960×240 | 生成三线深色标题卡：**保留深绯红语义** + 线色花边/冰晶，文字暖白 | ⏳ 待生成 |
+| 14 | HUD 技能面板开关 | `button.hud_skill_toggle` | 256×256（显示约 68×76） | 生成三线深色细花边按钮（2:1 内构图，容文本） | ⏳ 待生成 |
+| 15 | HUD INFO 开关 | `button.hud_info_toggle` | 256×256（显示约 36×56） | 生成三线深色细花边按钮 | ⏳ 待生成 |
+| 16 | HUD 掩体边界开关 | `button.hud_cover_toggle` | 512×128（显示 156×36） | 生成三线深色细花边横向按钮 | ⏳ 待生成 |
+| 17 | 回合/胜负横幅翼饰 | `banner.turn_wing` | 512×128 透明翼饰（左右镜像用） | 生成三线深色纤细翼饰（透明底、无底板） | ⏳ 待生成 |
+
+## 3. 样式 token 迁移（不新增美术素材，随第二批/整合批次改代码）
+
+| 组件 | 现状（浅色） | 迁移为（按线） |
+|---|---|---|
+| HUD 顶部 Toast、回合数标签、行动轴（TurnOrderBar） | 深蓝墨字/浅玻璃切角框/浅底高亮 | 星白/月银字、深色切角底+线色边、当前行动者线色高亮 |
+| 回合/胜负横幅条（TurnBanner） | 浅玻璃切角条 + 深蓝墨字；胜负色暖红/金 | 深色切角条 + 线色描边、星白字；胜/负保持暖金/绯红语义 |
+| 波次条文字 | 深蓝墨字/淡蓝字 | 星白/月银（与 `panel.wave_bar` 配套） |
+| INFO 面板：药丸/标题按钮/状态行/公式字体 | 浅玻璃切角/Pill、深墨字 | 深色切角/Pill、线色边、星白/月银字；滚动条保留共用 |
+| 角色技能面板标题/提示/空态/行名/行元信息/行描述 | 深古铜金/深蓝墨/灰字 | 星白/月银/线色点睛；行底深色切角 |
+| 暂停菜单标题/菜单项（PauseMenu） | 白字/浅玻璃切角五态 | 星白字/深色切角五态、线色描边/高光 |
+| 存档槽位选择（SaveSlotPicker 标题/提示/按钮/输入框） | 浅玻璃切角、深墨字 | 深色切角/Pill、星白字、线色焦点边；与结算同批 |
+| 结算页文字/主次按钮、失败重试浮层（RetryFlow） | 深古铜金/深蓝墨字/浅玻璃按钮 | 星白/微暖金标题、月银正文、深色按钮三态、线色描边 |
+| 剧情：说话人名/正文、SKIP 按钮 | 深古铜金/深蓝墨、浅玻璃切角 SKIP | 线色星白/月银、深色 SKIP 三态；保留危险红仅作提示语义 |
+| 技能槽/悔棋/任务按钮 | 已改深色 token | ✅（已随线） |
+| 波次/进度条自身颜色（如使用） | 以 BattleStyle 现有 token 为准 | 按线色/星白调整，保留语义色 |
+
+## 4. 明确不迁移（底层公用 / 共享战斗语义 / 内容）
+
+| 类别 | 具体资产/代码 | 原因 |
+|---|---|---|
+| 战术高亮与瞄准线 | `board.corner_star`、`board.corner_bracket`、`board.aim_reticle`、`board.peek_arrow`、`board.sparkle`；`tactical_overlay_style.gd` 的黄/蓝/红/绿边界线、探身箭头/射击线、范围框、掩体/AoE 警示 | 用户明确：底层共用战斗语义，不迁移 |
+| 单位头顶血条/护盾条/位阶血条/BOSS 顶栏 | `button.HPBar` / `HPBar_Elite` / `HPBar_Inscribe` / `HPBar_Boss`、`hp_bar.gdshader`、BossHealthBars | 共享战斗反馈语义（红血/银盾/位阶），按线换色会误导 |
+| 战斗图标 | 11 个技能/行动图标（move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）、状态图标（dead/down/fleeing/stun）、敌人意图 4 图标、`button.armor`、`button.undo`（仅图标）、`button.enemy_aim` / `button.overwatch`（准星语义） | 共享战斗语义图标，不随角色线换色 |
+| 元素/区域强化图标等 registered_only 旧图标 | `button.UI_Icon_*` | 图鉴/通用图标，非局内玻璃件 |
+| 角色内容美术 | 头像大头照/圆头像/小人/立绘/敌方立绘、故事背景、章节 CG | 内容美术（P3），不在通用 UI 迁移 |
+| 旧素材/闲置 | 旧 `button.chat_frame`（493×293 备用）、未引用旧按钮 | 保留回滚，不迁移 |
+| 逻辑/数据/状态 | core/systems/data 任何文件 | 红线：换皮不影响战斗逻辑 |
+
+## 5. 验收与守卫（整合批次执行）
+
+- 每件素材：三线齐备、catalog provenance（job/候选/裁切/尺寸/sha/旧 sha）、旧浅色备份到 `_rollback/battle_ui_before_dark_<批>_*`；沿用的金标/测试同步（skin golden、decoupling、catalog、ui_aspect、hud_layout 等）。
+- 真实入口实拍（1920×1080 + 超宽 2560×1080 + 4:3 1024×768）：训练/3v3、INFO 面板、角色技能面板、对话/标题卡/任务、暂停/存档槽位/结算、HUD 开关与横幅；检查文字不压花边、花边四周留边、填充更浅透明、无漏填。
+- **方案说明**：已接入的技能条/任务面板保持「透明花边 + BattleGlass 动态模糊」；其余剩余组件按现有 9-slice/整图框架与工期，采用**整图浅烟玻璃 + 深色花边**（生成图自带填色，不做动态 BattleGlass）；颜色按三线 palette 统一（深色花边、中深烟玻璃、浅色高光/少量冰晶）。若后续希望把这些面板也改成 BattleGlass 动态模糊，可再单列批次。
+- **用户授权**：本轮用户明确“可以自行判断，原则就是选择较为克制纤细的”，因此候选由 Agent 自选并在 provenance 记 `selection: user_delegated_self_judge`（仍保留 A/B 全部候选与 job 记录供回溯）。
+
+---
+## 6. 第一批（#1–#7 面板/卡片 × 三线）完成记录（2026-12-27）
+
+- **候选生成**：第一版提示词过浅（白/淡彩玻璃、浅色花边），全部弃用并记入本地留档；第二版改为「深色夜色系 + 深色渐变花边 + 中深烟色玻璃（约 30%–42% 明度，干净无场景）+ 克制纤细」后重新生成；结算页第三版追加严格 16:9 画幅。每件仍生成 2 候选（count=2），候选图与 sheet 本地留档 `_vendor/glass_evidence/migration_batch1/`、`迁移第一批v2候选_<line>.png`、`迁移第一批v3结算候选.png`。
+- **自选结果**（按克制纤细 + 内填 30%–42% 明度 + 内区干净 + 画幅匹配；A/B 为各 job 的 img-00/img-01）：
+
+| key | 沃雅妮莎 | 薇斯纳 | 奥黛塔 |
+|---|---|---|---|
+| `panel.vitals_plate` | B · job `imy4ky7eyc57274` #1 | B · `imy4kze5c6b9745` #1 | A · `imy4kzvj8d027bd` #0 |
+| `panel.wave_bar`（新） | A · `imy4kyvca59a1ca` #0 | A · `imy4kze5p9a5b8f` #0 | A · `imy4kzvkyef71e1` #0 |
+| `button.panel_character_skill` | A · `imy4kyvdy55c75f` #0 | B · `imy4kze5xdd1fad` #1 | A · `imy4kzvmlb1b107` #0 |
+| `button.panel_info_battle` | A · `imy4ky7fd1e85d2` #0 | B · `imy4kze64d0cc07` #1 | A · `imy4kzvofd6aa86` #0 |
+| `button.panel_info_unit` | A · `imy4kyvfd27b150` #0 | A · `imy4kze6b15867a` #0 | A · `imy4kzvq809a96e` #0 |
+| `button.panel_info_preview` | A · `imy4kyvfx2f4aed` #0 | A · `imy4kze6hc86047` #0 | B · `imy4kzvro7a8614` #1 |
+| `panel.battle_result` | B · `imy4l0x1m4eb789` #1（v3） | B · `imy4l0x1w7df4c7` #1（v3） | A · `imy4l0x2436f12c` #0（v3） |
+- **导出**：`ui_glass_export.py` 新增 `--no-mask`（整图面板只裁边 + padding 8px + 预乘 Lanczos 缩放，跳过遮罩；`--out-meta` 写面板导出 meta）。21 张成品：目标尺寸与九宫格沿用旧值（vitals 1024×320、wave 512×128、角色技能 512×512 margin70、info_battle 512×128、info_unit 256×256 margin35、info_preview 512×256、battle_result 1024×576）；全部最外 1px alpha=0、透明留边 8px。
+- **暂存位置（未接入）**：`game/data/ui/migration_batch1/{vodyanitsa,vesna,odette}/`（7 张/线）+ `_meta/<line>/<key>.json` 导出 meta；旧浅色 6 张已备份 `_rollback/battle_ui_before_dark_migration_batch1_2026-12-27/`，**正式 assets 路径已恢复旧浅色素材**，避免出现「深色底 + 旧深墨字」的半接入状态；下一轮整合批次把成品移入正式路径、登记 catalog 并同步改 token/金标/测试。
+- **未做/待办**：第二批 #8–#17（台词框、标题卡、4 个头像框、3 个 HUD 开关、横幅翼饰 × 三线）；第一批的 catalog 登记 / BattleStyle 按线取图 / 深色 token / 测试 / 实拍；全量门禁（待整合后统一跑）。选定三线素材总览：`_vendor/glass_evidence/迁移第一批选定三线素材.png`（本地留档）。

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_odette_vitals_plate_A.png",
+    "candidate_sha256": "feb9b062d00ebdc59c7fb22a5850dc35c0804511b8584534b5ef14b8eab6972b",
+    "candidate_size": [
+      1792,
+      560
+    ],
+    "crop_bbox_xyxy": [
+      18,
+      14,
+      1771,
+      542
+    ],
+    "crop_size": [
+      1753,
+      528
+    ],
+    "target_size": [
+      1024,
+      320
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      304
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette vitals_plate dark migration batch1; job imy4kzvj8d027bd #0; version v2 candidate A"
+  }
+}

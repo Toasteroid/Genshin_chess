@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vesna_panel_character_skill_B.png",
+    "candidate_sha256": "61d03d848bc2a67903b86b46c103bcf5880424f43df0f47831c980d188962e09",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      109,
+      111,
+      914,
+      913
+    ],
+    "crop_size": [
+      805,
+      802
+    ],
+    "target_size": [
+      512,
+      512
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      496
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna panel_character_skill dark migration batch1; job imy4kze5xdd1fad #1; version v2 candidate B"
+  }
+}

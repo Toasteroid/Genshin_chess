@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vesna_info_battle_B.png",
+    "candidate_sha256": "56f668c22e7e8c88b17585b59d3b6bb3f716e53dfd78908b9b3ef51fc5f4fa2f",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      8,
+      12,
+      2042,
+      500
+    ],
+    "crop_size": [
+      2034,
+      488
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vesna info_battle dark migration batch1; job imy4kze64d0cc07 #1; version v2 candidate B"
+  }
+}

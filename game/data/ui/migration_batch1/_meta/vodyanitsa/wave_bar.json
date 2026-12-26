@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vodyanitsa_wave_bar_A.png",
+    "candidate_sha256": "f83577a26275bc84dc52114f1f964c30027a6fdba8459529d3f1cfd426724cdd",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      16,
+      12,
+      2031,
+      500
+    ],
+    "crop_size": [
+      2015,
+      488
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa wave_bar dark migration batch1; job imy4kyvca59a1ca #0; version v2 candidate A"
+  }
+}

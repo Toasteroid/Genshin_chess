@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_vodyanitsa_info_preview_A.png",
+    "candidate_sha256": "509b0ac1762b0267d7da22b51926586c6c30a0438aafc88018cf26f5544b28f6",
+    "candidate_size": [
+      1536,
+      768
+    ],
+    "crop_bbox_xyxy": [
+      26,
+      22,
+      1502,
+      739
+    ],
+    "crop_size": [
+      1476,
+      717
+    ],
+    "target_size": [
+      512,
+      256
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      240
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "vodyanitsa info_preview dark migration batch1; job imy4kyvfx2f4aed #0; version v2 candidate A"
+  }
+}

@@ -4829,3 +4829,15 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **实拍（本地留档 `_vendor/glass_evidence/`）**：`实装_浅烟玻璃_特训_1920x1080.png`、`实装_浅烟玻璃_3v3_1920x1080.png`、`实装_浅烟玻璃_任务面板_完成按钮.png`；放大检查技能条左端与任务面板：填充到达花边镂空带内沿无空洞，长文本+完成按钮不重叠/不压边。
 - **未验证/后续**：全量门禁待跑（含章节隔离/对拍/ARCH_GUARD）；GL 性能未测；其他浅色组件未迁移；薇斯纳/奥黛塔线仍储备未实拍；浅烟玻璃的明度/透明度是否合意待用户实拍确认。
 - 影响面：`tools/ui_glass_mask.py`、`ui_glass_mask_selftest.py`、`tools/README.md`、6 张遮罩/meta 与 catalog `mask_sha256`、`scripts/ui/battle/battle_style.gd`（GLASS_PALETTES/按钮与槽位三态/文字描影）、`tests/test_battle_glass.gd`、`tests/fixtures/battle_ui_skin_golden.json`、`volume_fingerprints.json`、方案 §11 等文档。逻辑层/数据层/状态所有者零改动。
+
+---
+
+## 一八八、2026-12-27 目标轮 1：局内战斗 UI 深色三线迁移清单 + 第一批 7 类面板三线素材
+
+- 用户目标：开始迁移其他全部局内战斗 UI 素材；黄蓝红绿边界线/探身射击线等底层公用战斗素材不迁移；列迁移清单并做出三条角色线对应素材；可自行判断，原则“克制纤细”。
+- 清单：新增 `doc/局内战斗UI深色三线迁移清单.md`——已迁移 3 项；待迁移 17 类美术素材（第一批 7 类面板/卡片，第二批 10 类台词/头像框/开关/翼饰）；token-only 迁移清单（HUD Toast/回合标签/行动轴/横幅条/INFO pills/角色面板文字/暂停/存档/结算/重试/台词文字/SKIP 等）；明确不迁移（5 个 `board.*` 战术高亮 + `tactical_overlay_style` 边界/探身线、HP 条/BOSS 条与 shader、意图/状态/技能/准星/护甲/悔棋图标、内容美术、旧 chat_frame）。
+- 素材（第一批 7 类 ×3 线 =21 张）：`vitals_plate`、新 `panel.wave_bar`、`panel_character_skill`、`panel_info_battle/unit/preview`、`panel_battle_result`。每件 2 候选由 Agent 自选（用户授权；provenance 将记 `user_delegated_self_judge`）；第一版提示词偏白/浅被弃用，第二版「深色夜色 + 深色花边 + 中深烟玻璃 30–42% 明度 + 内部干净 + 克制纤细」通过，结算页第三版强制 16:9。全部 2 候选与 job id 记入清单 §6；候选中止在 `_vendor/glass_evidence/migration_batch1/`（本地留档，不入库）。
+- 导出：`ui_glass_export.py` 增 `--no-mask`（整图面板只裁边 + padding8 + 预乘缩放，写面板导出 meta）；21 张成品导出到暂存 `game/data/ui/migration_batch1/{vodyanitsa,vesna,odette}/` + `_meta/`；最外 1px alpha=0；尺寸/九宫格沿用旧契约。旧浅色 6 张备份 `_rollback/battle_ui_before_dark_migration_batch1_2026-12-27/`，正式 assets 路径已恢复旧素材（避免半接入导致不可读）。
+- 未做：第二批 10 类 ×3 线素材；catalog 登记与正式路径替换；BattleStyle 按线取图（含新 `panel.wave_bar`）与这些组件的深色 token/金标/测试；实拍与门禁。volume_fingerprints 重签（新增暂存素材）。
+- 影响面：新增 `doc/局内战斗UI深色三线迁移清单.md`、`game/data/ui/migration_batch1/**`、`game/tools/ui_glass_export.py`（--no-mask）、`volume_fingerprints.json`；未改运行时脚本/正式 assets/catalog/测试；逻辑层零改动。
+- 未验证项：本批仅素材制作与清单，未运行测试/未接入，无实拍；全量门禁待整合批执行。

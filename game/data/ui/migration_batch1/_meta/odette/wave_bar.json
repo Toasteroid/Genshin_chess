@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "filled_panel_or_frame",
+  "export": {
+    "candidate_file": "v2_odette_wave_bar_A.png",
+    "candidate_sha256": "043191b734005b4ec972073873f152dc5159d41c98175cc01739b0c7c4e3e620",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      21,
+      18,
+      2026,
+      493
+    ],
+    "crop_size": [
+      2005,
+      475
+    ],
+    "target_size": [
+      512,
+      128
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      496,
+      112
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "odette wave_bar dark migration batch1; job imy4kzvkyef71e1 #0; version v2 candidate A"
+  }
+}

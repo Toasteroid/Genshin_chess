@@ -65,8 +65,9 @@ def main(argv=None) -> int:
     ap.add_argument("candidate", type=Path)
     ap.add_argument("--size", required=True, help="目标尺寸 WxH，例如 1904x92 / 252x140")
     ap.add_argument("--out-border", type=Path, required=True)
-    ap.add_argument("--out-mask", type=Path, required=True)
-    ap.add_argument("--out-meta", type=Path, required=True)
+    ap.add_argument("--out-mask", type=Path, default=None, help="镂空花边遮罩输出；--no-mask 时可省略")
+    ap.add_argument("--out-meta", type=Path, default=None, help="meta 输出；--no-mask 时写面板导出 meta")
+    ap.add_argument("--no-mask", action="store_true", help="整图面板/头像框/按钮/翼饰（已含填充或非闭合花边）：跳过遮罩生成，仅裁边+留边+预乘缩放")
     ap.add_argument("--preview", type=Path, default=None)
     ap.add_argument("--padding", type=int, default=8, help="素材画布四周透明留边（px），默认 8；必须 >0（§8 硬规则）")
     ap.add_argument("--alpha-threshold", type=int, default=16)
@@ -74,6 +75,9 @@ def main(argv=None) -> int:
     ap.add_argument("--sdf-range", type=float, default=32.0)
     ap.add_argument("--source-note", default="")
     args = ap.parse_args(argv)
+    if not args.no_mask and (args.out_mask is None or args.out_meta is None):
+        print("[ui_glass_export][FAIL] 未指定 --no-mask 时必须提供 --out-mask 与 --out-meta", file=sys.stderr)
+        return 2
 
     if not args.candidate.exists():
         print("[ui_glass_export][FAIL] 候选不存在：%s" % args.candidate, file=sys.stderr)
@@ -110,17 +114,7 @@ def main(argv=None) -> int:
     args.out_border.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(canvas, "RGBA").save(args.out_border)
 
-    # 对最终尺寸的包线图生成遮罩/meta（SDF 单位=最终像素；不要在缩放后的遮罩上再用）
-    rc = MaskTool.main([
-        str(args.out_border), "--out", str(args.out_mask), "--meta", str(args.out_meta),
-        "--threshold", str(args.alpha_threshold), "--close-max", str(args.close_max),
-        "--sdf-range", str(args.sdf_range),
-    ] + (["--preview", str(args.preview)] if args.preview else []))
-    if rc != 0:
-        return rc
-    meta_path = args.out_meta
-    meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    meta["export"] = {
+    export_meta = {
         "candidate_file": args.candidate.name,
         "candidate_sha256": MaskTool.sha256_file(args.candidate),
         "candidate_size": list(src_im.size),
@@ -132,6 +126,25 @@ def main(argv=None) -> int:
         "resize": "alpha_premultiplied_lanczos",
         "source_note": args.source_note,
     }
+    if args.no_mask:
+        if args.out_meta is not None:
+            args.out_meta.parent.mkdir(parents=True, exist_ok=True)
+            args.out_meta.write_text(json.dumps({"schema_version": 1, "mode": "filled_panel_or_frame", "export": export_meta}, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("[ui_glass_export] OK(no-mask) %s -> %s (%dx%d, pad=%d, inner=%dx%d), crop=%s" % (
+            args.candidate.name, args.out_border.name, tw, th, pad, inner_w, inner_h, crop_rect))
+        return 0
+
+    # 对最终尺寸的包线图生成遮罩/meta（SDF 单位=最终像素；不要在缩放后的遮罩上再用）
+    rc = MaskTool.main([
+        str(args.out_border), "--out", str(args.out_mask), "--meta", str(args.out_meta),
+        "--threshold", str(args.alpha_threshold), "--close-max", str(args.close_max),
+        "--sdf-range", str(args.sdf_range),
+    ] + (["--preview", str(args.preview)] if args.preview else []))
+    if rc != 0:
+        return rc
+    meta_path = args.out_meta
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["export"] = export_meta
     meta_path.parent.mkdir(parents=True, exist_ok=True)
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print("[ui_glass_export] OK %s -> %s (%dx%d, pad=%d, inner=%dx%d), crop=%s, mask=%s" % (
