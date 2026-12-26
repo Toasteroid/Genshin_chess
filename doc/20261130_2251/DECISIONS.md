@@ -4557,3 +4557,22 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 battle_style.gd / turn_banner.gd / turn_wing.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / tactical_overlay_shot.gd（--banner 实拍参数）/ 文档与实拍；读 BattleHud._build_turn_banner → TurnBanner.show_round/show_turn/show_result/tick/_draw；BattleHud._build_turn_order_bar → TurnOrderBar._draw_entry / border_color_for；用户路径：大回合/单位回合/胜负横幅、左侧行动轴顺序卡（点击/顺序/行动值语义不变）。
 - 依赖方向：turn_banner → BattleStyle（token + chamfer_style + turn_banner_wing）；turn_order_bar → BattleStyle（order_* 工厂 + token）；BattleStyle → UiStyle/chamfer_style_box；无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：超宽屏（band_width=0.52×屏宽）下翼饰与文字间距未实拍；失败横幅与「营救结束」未截图；新素材 `banner.turn_wing` 待用户回来统一验收（可单件替换/删除，缺图自动省略翼饰）。
+
+---
+
+## 一七〇、2026-12-27 第 13 批（任务面板 / 开场标题卡换皮）：晨雪玻璃宽幅任务底板 + 切角完成按钮 + 月夜绯红装饰标题卡
+
+**背景**：StoryView 的右上任务提示面板（深蓝圆角框 + 白字 + 蓝边）与开场红框标题卡仍是旧纯色 StyleBoxFlat；本批换成插件整图装饰底板并统一晨雪/月夜玻璃语言（用户授权自主验收）。
+
+- 新素材（`game_material.image`，2 候选自主择优，selection auto_under_user_free_hand）：
+  · `panel.story_objective` ← `game/assets/ui/button/story_objective_panel.png`（job imy43jr00f76079 候选 1，2048×768 → 512×192；晨雪玻璃宽幅面板 + 右上切角 + 四角霜花星饰 + 干净中心；整图拉伸到 252×96）。
+  · `panel.story_title_card` ← `game/assets/ui/button/story_title_card.png`（job imy43iygj7ff7a4 候选 0，2048×512 → 1024×256；月夜绯红玻璃 + 绯金细线 + 四角霜花星饰 + 干净中心；整图拉伸到 960×240）。
+  · 清单 **128→130 key / 158→160 文件**；BattleStyle.catalog_keys 40→**42**。
+- **任务提示面板**：`story_objective_panel_style()` 由 StyleBoxFlat（bg 深蓝 / 蓝边 2 / 圆角 14 / 阴影 8）改 StyleBoxTexture（`panel.story_objective`，四边 texture_margin=0 整图拉伸）；文字白 → 晨雪深蓝墨 `STORY_OBJECTIVE_TEXT_COLOR (0.063,0.169,0.271)`；完成按钮 `story_objective_button_style` 由 StyleBoxFlat（圆角 10）改 ChamferStyleBox（cut 8，淡玻璃三态：normal/hover/pressed + 深蓝灰边 1.2 + 深蓝墨字全部状态；focus 仍共用 normal）；`apply_story_objective_button` 补 hover/pressed/focus 字色。
+- **开场标题卡**：`story_title_card_style()` 由 StyleBoxFlat（深红底/红边 4/圆角 4/红光晕 24）改 StyleBoxTexture（`panel.story_title_card`，整图拉伸）；面板偏移由 940×260 改 **960×240**（严格 4:1 对齐素材）；`STORY_TITLE_BACKDROP` α0.90→0.84；`STORY_TITLE_BORDER` 保留红色语义（0.72,0.14,0.12,1.0）；字色 (0.98,0.93,0.86)；`title_card_border_color()` 改为返回 `BattleStyleClass.STORY_TITLE_BORDER`（原读 StyleBoxFlat border_color；真实点击测试仍断言「红色描边且红色占优」）。
+- 金标/测试：golden `story_view` 更新 objective_panel（texture）/objective（深蓝墨）/objective_button（chamfer cut 8 + 三态淡玻璃）/title（texture/backdrop/border/color）；`test_battle_ui_decoupling` 对应三块对拍改纹理 / 切角 / 色值（仍 **134 项**）；style contract 42 key；`test_ui_asset_catalog` 37（160/130）；`test_story_view` 23、`test_objective_prompt` 11（「目标文字为白色」→「晨雪深蓝墨色」）、`test_vol3_training_mechanics` 30、`test_ui_battle_scene_flow` 117 全绿。
+- 实拍：`doc/战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png`、`doc/战斗内UI替换_第十三批_开场标题卡_vol1妖精村_1920x1080.png`；工具 `tools/showcase/story_ui_shot.gd`（真实 battle.tscn + StoryView 真实入口 show_objective/show_line/show_title_card）。
+- 门禁：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS（审计/指纹/digest OK）；全量 **248 套件 / 10,018 断言 / 0 失败 / WALL 45.3s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 battle_style.gd / story_view.gd / story_objective_panel.png(+.import) / story_title_card.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / test_story_view.gd / test_objective_prompt.gd / story_ui_shot.gd / 文档与实拍；读 StoryView._build_objective / _build_title_card / title_card_border_color；用户路径：剧本任务提示（含手动「完成」按钮）、开场标题卡（红色语义、busy/点击不关闭、剧本 wait 控制停留）——行为与布局不变，仅底板/按钮/字色换皮。
+- 依赖方向：story_view → BattleStyle（story_objective_panel_style / apply_story_objective_* / story_title_card_style / apply_story_title_label / STORY_TITLE_BACKDROP / STORY_TITLE_BORDER）；BattleStyle → UiStyle + chamfer_style_box；无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：超长任务文本（多行）在装饰面板内的换行留白与角饰避让未逐一实拍；hud 其它旧元素（台词框/剧情头像框、BOSS 血条、三量表、四档血条框、暂停/结算/存档选择）尚未换皮；新素材待用户回后统一验收。

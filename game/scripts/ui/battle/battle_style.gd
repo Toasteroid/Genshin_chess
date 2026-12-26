@@ -85,7 +85,8 @@ static func catalog_keys() -> Array[String]:
 			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY,
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
 			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
-			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY, TURN_BANNER_WING_KEY]:
+			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY, TURN_BANNER_WING_KEY,
+			STORY_OBJECTIVE_PANEL_KEY, STORY_TITLE_CARD_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -663,33 +664,27 @@ const STORY_SPEAKER_FONT_SIZE: int = 22
 const STORY_SPEAKER_COLOR: Color = Color(1.0, 0.88, 0.62)
 const STORY_TEXT_FONT_SIZE: int = 20
 const STORY_OBJECTIVE_FONT_SIZE: int = 18
-const STORY_OBJECTIVE_BG: Color = Color(0.035, 0.09, 0.16, 0.93)
-const STORY_OBJECTIVE_BORDER: Color = Color(0.30, 0.66, 0.98, 0.98)
-const STORY_OBJECTIVE_BORDER_WIDTH: int = 2
-const STORY_OBJECTIVE_RADIUS: int = 14
-const STORY_OBJECTIVE_SHADOW: Color = Color(0.12, 0.42, 0.86, 0.20)
-const STORY_OBJECTIVE_SHADOW_SIZE: int = 8
-const STORY_OBJECTIVE_TEXT_COLOR: Color = Color.WHITE
+## 2026-12-27 第 13 批（任务面板 / 开场标题卡换皮）：
+## 目标面板 → 宽幅晨雪玻璃切角装饰底板（插件整图拉伸 512×192）；完成按钮 → 切角玻璃；
+## 开场红框 → 月夜绯红玻璃装饰标题卡（1024×256 整图，保留红色语义）。缺图由 UiStyle 报错，不回退旧样式。
+const STORY_OBJECTIVE_PANEL_KEY: String = "panel.story_objective"
+const STORY_TITLE_CARD_KEY: String = "panel.story_title_card"
+const STORY_OBJECTIVE_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
 const STORY_OBJECTIVE_DONE_FONT_SIZE: int = 16
-const STORY_OBJECTIVE_BUTTON_NORMAL_BG: Color = Color(0.10, 0.22, 0.36, 0.88)
-const STORY_OBJECTIVE_BUTTON_NORMAL_BORDER: Color = Color(0.42, 0.72, 0.98, 0.9)
-const STORY_OBJECTIVE_BUTTON_HOVER_BG: Color = Color(0.16, 0.33, 0.52, 0.95)
-const STORY_OBJECTIVE_BUTTON_HOVER_BORDER: Color = Color(0.56, 0.84, 1.0, 1.0)
-const STORY_OBJECTIVE_BUTTON_PRESSED_BG: Color = Color(0.08, 0.18, 0.30, 0.98)
-const STORY_OBJECTIVE_BUTTON_PRESSED_BORDER: Color = Color(0.36, 0.62, 0.88, 1.0)
-const STORY_OBJECTIVE_BUTTON_BORDER_WIDTH: int = 1
-const STORY_OBJECTIVE_BUTTON_RADIUS: int = 10
+const STORY_OBJECTIVE_BUTTON_NORMAL_BG: Color = Color(0.86, 0.94, 1.0, 0.74)
+const STORY_OBJECTIVE_BUTTON_NORMAL_BORDER: Color = Color(0.17, 0.29, 0.39, 0.85)
+const STORY_OBJECTIVE_BUTTON_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.90)
+const STORY_OBJECTIVE_BUTTON_HOVER_BORDER: Color = Color(0.17, 0.29, 0.39, 0.98)
+const STORY_OBJECTIVE_BUTTON_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.92)
+const STORY_OBJECTIVE_BUTTON_PRESSED_BORDER: Color = Color(0.17, 0.29, 0.39, 1.0)
+const STORY_OBJECTIVE_BUTTON_BORDER_WIDTH: float = 1.2
+const STORY_OBJECTIVE_BUTTON_CUT: float = 8.0
 const STORY_OBJECTIVE_BUTTON_PAD_X: float = 10.0
 const STORY_OBJECTIVE_BUTTON_PAD_Y: float = 4.0
-const STORY_TITLE_BACKDROP: Color = Color(0.015, 0.008, 0.008, 0.90)
-const STORY_TITLE_BG: Color = Color(0.06, 0.012, 0.012, 0.97)
-const STORY_TITLE_BORDER: Color = Color(0.86, 0.12, 0.10, 1.0)
-const STORY_TITLE_BORDER_WIDTH: int = 4
-const STORY_TITLE_RADIUS: int = 4
-const STORY_TITLE_SHADOW: Color = Color(0.85, 0.08, 0.05, 0.48)
-const STORY_TITLE_SHADOW_SIZE: int = 24
+const STORY_TITLE_BACKDROP: Color = Color(0.02, 0.014, 0.018, 0.84)
+const STORY_TITLE_BORDER: Color = Color(0.72, 0.14, 0.12, 1.0)
 const STORY_TITLE_FONT_SIZE: int = 30
-const STORY_TITLE_TEXT_COLOR: Color = Color(0.97, 0.92, 0.88, 1.0)
+const STORY_TITLE_TEXT_COLOR: Color = Color(0.98, 0.93, 0.86, 1.0)
 
 
 static func apply_story_speaker_label(label: Label) -> void:
@@ -701,14 +696,13 @@ static func apply_story_text_label(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", STORY_TEXT_FONT_SIZE)
 
 
-static func story_objective_panel_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = STORY_OBJECTIVE_BG
-	style.border_color = STORY_OBJECTIVE_BORDER
-	style.set_border_width_all(STORY_OBJECTIVE_BORDER_WIDTH)
-	style.set_corner_radius_all(STORY_OBJECTIVE_RADIUS)
-	style.shadow_color = STORY_OBJECTIVE_SHADOW
-	style.shadow_size = STORY_OBJECTIVE_SHADOW_SIZE
+static func story_objective_panel_style() -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = UiStyleClass.ui_texture(STORY_OBJECTIVE_PANEL_KEY)
+	style.texture_margin_left = 0.0
+	style.texture_margin_top = 0.0
+	style.texture_margin_right = 0.0
+	style.texture_margin_bottom = 0.0
 	return style
 
 
@@ -717,7 +711,7 @@ static func apply_story_objective_label(label: Label) -> void:
 	label.add_theme_color_override("font_color", STORY_OBJECTIVE_TEXT_COLOR)
 
 
-static func story_objective_button_style(kind: String) -> StyleBoxFlat:
+static func story_objective_button_style(kind: String) -> StyleBox:
 	var bg: Color = STORY_OBJECTIVE_BUTTON_NORMAL_BG
 	var border: Color = STORY_OBJECTIVE_BUTTON_NORMAL_BORDER
 	if kind == "hover":
@@ -726,37 +720,31 @@ static func story_objective_button_style(kind: String) -> StyleBoxFlat:
 	elif kind == "pressed":
 		bg = STORY_OBJECTIVE_BUTTON_PRESSED_BG
 		border = STORY_OBJECTIVE_BUTTON_PRESSED_BORDER
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = bg
-	box.border_color = border
-	box.set_border_width_all(STORY_OBJECTIVE_BUTTON_BORDER_WIDTH)
-	box.set_corner_radius_all(STORY_OBJECTIVE_BUTTON_RADIUS)
-	box.content_margin_left = STORY_OBJECTIVE_BUTTON_PAD_X
-	box.content_margin_right = STORY_OBJECTIVE_BUTTON_PAD_X
-	box.content_margin_top = STORY_OBJECTIVE_BUTTON_PAD_Y
-	box.content_margin_bottom = STORY_OBJECTIVE_BUTTON_PAD_Y
-	return box
+	return chamfer_style(bg, border, STORY_OBJECTIVE_BUTTON_CUT,
+		STORY_OBJECTIVE_BUTTON_PAD_X, STORY_OBJECTIVE_BUTTON_PAD_Y, STORY_OBJECTIVE_BUTTON_BORDER_WIDTH)
 
 
 static func apply_story_objective_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", STORY_OBJECTIVE_DONE_FONT_SIZE)
 	button.add_theme_color_override("font_color", STORY_OBJECTIVE_TEXT_COLOR)
-	var normal: StyleBoxFlat = story_objective_button_style("normal")
+	button.add_theme_color_override("font_hover_color", STORY_OBJECTIVE_TEXT_COLOR)
+	button.add_theme_color_override("font_pressed_color", STORY_OBJECTIVE_TEXT_COLOR)
+	button.add_theme_color_override("font_focus_color", STORY_OBJECTIVE_TEXT_COLOR)
+	var normal: StyleBox = story_objective_button_style("normal")
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", story_objective_button_style("hover"))
 	button.add_theme_stylebox_override("pressed", story_objective_button_style("pressed"))
 	button.add_theme_stylebox_override("focus", normal)
 
 
-static func story_title_card_style() -> StyleBoxFlat:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = STORY_TITLE_BG
-	box.border_color = STORY_TITLE_BORDER
-	box.set_border_width_all(STORY_TITLE_BORDER_WIDTH)
-	box.set_corner_radius_all(STORY_TITLE_RADIUS)
-	box.shadow_color = STORY_TITLE_SHADOW
-	box.shadow_size = STORY_TITLE_SHADOW_SIZE
-	return box
+static func story_title_card_style() -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = UiStyleClass.ui_texture(STORY_TITLE_CARD_KEY)
+	style.texture_margin_left = 0.0
+	style.texture_margin_top = 0.0
+	style.texture_margin_right = 0.0
+	style.texture_margin_bottom = 0.0
+	return style
 
 
 static func apply_story_title_label(label: Label) -> void:

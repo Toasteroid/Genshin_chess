@@ -1,5 +1,7 @@
 extends SceneTree
-## 目标提示：与波次条同宽、蓝框随内容增高、白字、完成按钮可点击。
+## 目标提示：与波次条同宽、晨雪玻璃装饰底板随内容增高、深蓝墨字、完成按钮可点击。
+
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -33,7 +35,8 @@ func _run() -> void:
 	_check("长文本使蓝框向下增高（%.0f -> %.0f）" % [short_h, long_rect.size.y],
 		long_rect.size.y > short_h)
 	var label: Label = view.get_node("ObjectivePanel/Objective") as Label
-	_check("目标文字为白色", label.get_theme_color("font_color") == Color.WHITE)
+	_check("目标文字为晨雪深蓝墨色（浅玻璃底可读）",
+		label.get_theme_color("font_color").is_equal_approx(BattleStyleClass.STORY_OBJECTIVE_TEXT_COLOR))
 	_check("文字顶部留出间距（%.0f）" % (label.get_global_rect().position.y - long_rect.position.y),
 		label.get_global_rect().position.y - long_rect.position.y >= 12.0)
 	var level: Dictionary = ConfigLoader.read_json("res://data/maps/fairy_village_01.json")

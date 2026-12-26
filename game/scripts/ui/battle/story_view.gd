@@ -251,10 +251,10 @@ func _build_title_card() -> void:
 	_title_card_panel.anchor_top = 0.5
 	_title_card_panel.anchor_right = 0.5
 	_title_card_panel.anchor_bottom = 0.5
-	_title_card_panel.offset_left = -470.0
-	_title_card_panel.offset_top = -130.0
-	_title_card_panel.offset_right = 470.0
-	_title_card_panel.offset_bottom = 130.0
+	_title_card_panel.offset_left = -480.0
+	_title_card_panel.offset_top = -120.0
+	_title_card_panel.offset_right = 480.0
+	_title_card_panel.offset_bottom = 120.0
 	_title_card_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_card_panel.add_theme_stylebox_override("panel", BattleStyleClass.story_title_card_style())
 	_title_card.add_child(_title_card_panel)
@@ -308,8 +308,8 @@ func title_card_text() -> String:
 func title_card_border_color() -> Color:
 	if _title_card_panel == null:
 		return Color.TRANSPARENT
-	var box: StyleBoxFlat = _title_card_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	return box.border_color if box != null else Color.TRANSPARENT
+	# 2026-12-27 第 13 批：标题卡改装饰纹理底板（月夜绯红玻璃），边缘红色语义仍走 BattleStyle token
+	return BattleStyleClass.STORY_TITLE_BORDER
 
 
 ## portrait_key 可显式指定（say.portrait）；缺省按说话人表查；没有对应图的角色只显示框。

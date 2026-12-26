@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 13 批·任务面板 + 开场标题卡换皮：晨雪宽幅装饰底板 / 切角完成按钮 / 月夜绯红标题卡）
+
+- 新素材：panel.story_objective（job imy43jr00f76079 #1，512×192）、panel.story_title_card（imy43iygj7ff7a4 #0，1024×256）；auto_under_user_free_hand；清单 130 key/160 文件；BattleStyle catalog_keys 42。
+- StoryView：任务面板改 StyleBoxTexture 宽幅晨雪玻璃装饰底板（深蓝墨字）；完成按钮改 ChamferStyleBox（cut 8，淡玻璃三态 + 深蓝墨字）；开场标题卡改 StyleBoxTexture 月夜绯红装饰底板（960×240，保留红色语义，title_card_border_color 走 STORY_TITLE_BORDER token）。
+- 金标/测试：golden story_view 更新；decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11、vol3_training_mechanics 30、scene_flow 117 全绿；重签指纹；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.3s。
+- 实拍：doc/战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png、…_开场标题卡_vol1妖精村_1920x1080.png；工具 tools/showcase/story_ui_shot.gd。详见 DECISIONS 一七〇。
+
+
 ## 2026-12-27（第 12 批·晨雪玻璃回合/胜负横幅 + 行动轴切角玻璃卡）
 
 - 新素材：banner.turn_wing（job imy43abjs023e9a #0，512×128，透明霜枝星轨；auto_under_user_free_hand）；清单 128 key/158 文件；BattleStyle catalog_keys 40。

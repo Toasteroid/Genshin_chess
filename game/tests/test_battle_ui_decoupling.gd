@@ -117,7 +117,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 40 个清单 key（实际 %d）" % keys.size(), keys.size() == 40)
+	_check("BattleStyle 登记 42 个清单 key（实际 %d）" % keys.size(), keys.size() == 42)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -262,52 +262,44 @@ func _test_story_and_picker_skin_parity() -> void:
 	speaker.free()
 	text_label.free()
 	var panel_spec: Dictionary = sg.get("objective_panel", {}) as Dictionary
-	var panel_style: StyleBoxFlat = BattleStyleClass.story_objective_panel_style()
-	var panel_full: Dictionary = {
-		"bg": panel_spec.get("bg", []), "border": panel_spec.get("border", []),
-		"border_width": panel_spec.get("border_width", -1), "radius": panel_spec.get("radius", -1),
-	}
-	_check("皮肤金标：目标提示面板（bg/边/圆角/阴影颜色与大小）",
-		_style_matches(panel_style, panel_full)
-		and panel_style.shadow_color.is_equal_approx(_parse_color(panel_spec.get("shadow", [])))
-		and panel_style.shadow_size == int(panel_spec.get("shadow_size", -1)))
+	var panel_style: StyleBoxTexture = BattleStyleClass.story_objective_panel_style() as StyleBoxTexture
+	var panel_tex: Texture2D = panel_style.texture if panel_style != null else null
+	_check("皮肤金标：目标提示面板（装饰底板纹理 + 整图拉伸无边距）",
+		panel_style != null and panel_tex != null
+		and panel_tex.resource_path == str(panel_spec.get("texture", ""))
+		and panel_style.texture_margin_left == 0.0 and panel_style.texture_margin_top == 0.0
+		and panel_style.texture_margin_right == 0.0 and panel_style.texture_margin_bottom == 0.0)
 	var obj_spec: Dictionary = sg.get("objective", {}) as Dictionary
 	var objective_label: Label = Label.new()
 	BattleStyleClass.apply_story_objective_label(objective_label)
 	var btn_spec: Dictionary = sg.get("objective_button", {}) as Dictionary
 	var button: Button = Button.new()
 	BattleStyleClass.apply_story_objective_button(button)
-	var btn_ok: bool = button.get_theme_font_size("font_size") == int(btn_spec.get("font_size", -1)) \
-		and _color_close(button.get_theme_color("font_color"), btn_spec.get("color", [])) \
-		and button.get_theme_stylebox("focus") == button.get_theme_stylebox("normal")
+	var btn_ok: bool = button.get_theme_font_size("font_size") == int(btn_spec.get("font_size", -1)) 		and _color_close(button.get_theme_color("font_color"), btn_spec.get("color", [])) 		and button.get_theme_stylebox("focus") == button.get_theme_stylebox("normal")
 	for kind: String in ["normal", "hover", "pressed"]:
 		var spec: Dictionary = btn_spec.get(kind, {}) as Dictionary
-		var st: StyleBoxFlat = button.get_theme_stylebox(kind) as StyleBoxFlat
+		var st: StyleBox = button.get_theme_stylebox(kind)
 		var full: Dictionary = {
 			"bg": spec.get("bg", []), "border": spec.get("border", []),
-			"border_width": btn_spec.get("border_width", -1), "radius": btn_spec.get("radius", -1),
+			"border_width": btn_spec.get("border_width", -1), "cut": btn_spec.get("cut", -1),
 		}
-		btn_ok = btn_ok and st != null and _style_matches(st, full) \
-			and is_equal_approx(st.content_margin_left, float(btn_spec.get("pad_x", -1.0))) \
-			and is_equal_approx(st.content_margin_top, float(btn_spec.get("pad_y", -1.0)))
-	_check("皮肤金标：目标提示文字与完成按钮（字号/字色/三态样式/focus 共用 normal）",
+		btn_ok = btn_ok and _chamfer_matches(st, full) 			and is_equal_approx(st.content_margin_left, float(btn_spec.get("pad_x", -1.0))) 			and is_equal_approx(st.content_margin_top, float(btn_spec.get("pad_y", -1.0)))
+	_check("皮肤金标：目标提示文字与完成按钮（字号/字色/切角三态样式/focus 共用 normal）",
 		objective_label.get_theme_font_size("font_size") == int(obj_spec.get("font_size", -1))
 		and _color_close(objective_label.get_theme_color("font_color"), obj_spec.get("color", []))
 		and btn_ok)
 	objective_label.free()
 	button.free()
 	var title_spec: Dictionary = sg.get("title", {}) as Dictionary
-	var title_style: StyleBoxFlat = BattleStyleClass.story_title_card_style()
-	var title_full: Dictionary = {
-		"bg": title_spec.get("bg", []), "border": title_spec.get("border", []),
-		"border_width": title_spec.get("border_width", -1), "radius": title_spec.get("radius", -1),
-	}
+	var title_style: StyleBoxTexture = BattleStyleClass.story_title_card_style() as StyleBoxTexture
+	var title_tex: Texture2D = title_style.texture if title_style != null else null
 	var title_label: Label = Label.new()
 	BattleStyleClass.apply_story_title_label(title_label)
-	_check("皮肤金标：开场标题卡（遮罩/底/边/圆角/阴影/字号/字色）",
-		_style_matches(title_style, title_full)
-		and title_style.shadow_color.is_equal_approx(_parse_color(title_spec.get("shadow", [])))
-		and title_style.shadow_size == int(title_spec.get("shadow_size", -1))
+	_check("皮肤金标：开场标题卡（月夜绯红装饰底板纹理/遮挡/红色语义/字号/字色）",
+		title_style != null and title_tex != null
+		and title_tex.resource_path == str(title_spec.get("texture", ""))
+		and title_style.texture_margin_left == 0.0 and title_style.texture_margin_top == 0.0
+		and _color_close(BattleStyleClass.STORY_TITLE_BORDER, title_spec.get("border", []))
 		and _color_close(BattleStyleClass.STORY_TITLE_BACKDROP, title_spec.get("backdrop", []))
 		and title_label.get_theme_font_size("font_size") == int(title_spec.get("font_size", -1))
 		and _color_close(title_label.get_theme_color("font_color"), title_spec.get("color", [])))

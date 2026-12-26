@@ -193,3 +193,10 @@
 - TurnOrderBar：order_* 工厂改 ChamferStyleBox（cut 8/4），浅玻璃底 / 我方霜蓝·敌方绯红·当前深金边框 / 深蓝墨 UID 条；turn_order_bar.gd 零改动。
 - 实拍：doc/战斗内UI替换_第十二批_晨雪玻璃横幅_{回合,胜利}_3v3_1920x1080.png、…_晨雪玻璃横幅与行动轴_3v3_1920x1080.png。
 - 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 46.4s。
+
+## 2026-12-27 第 13 批（任务面板 + 开场标题卡换皮）
+
+- 新素材 panel.story_objective（imy43jr00f76079 #1，512×192，宽幅晨雪玻璃 + 右上切角 + 四角霜花）、panel.story_title_card（imy43iygj7ff7a4 #0，1024×256，月夜绯红玻璃 + 绯金细线）；清单 130 key / 160 文件；BattleStyle catalog_keys 42。
+- StoryView：任务面板 → StyleBoxTexture 装饰底板（整图拉伸）+ 深蓝墨字；完成按钮 → ChamferStyleBox cut 8 淡玻璃三态；开场标题卡 → StyleBoxTexture 月夜绯红装饰底板（960×240，保留红色语义，title_card_border_color 走 token）。
+- 实拍：doc/战斗内UI替换_第十三批_任务面板_vol1妖精村_1920x1080.png、…_开场标题卡_vol1妖精村_1920x1080.png。
+- 守卫：decoupling 134、catalog 37（160/130）、story_view 23、objective_prompt 11；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.3s。
