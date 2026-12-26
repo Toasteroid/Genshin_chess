@@ -388,32 +388,34 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	var strip: Panel = Panel.new()
 	strip.name = "SkillStripBackground"
 	strip.add_theme_stylebox_override("panel", BattleStyleClass.hud_skill_strip_style())
-	strip.anchor_left = 0.0
-	strip.anchor_top = 0.0
-	strip.anchor_right = 1.0
+	# 2026-12-27：固定 1024×160 不随分辨率拉伸（花边异形件不拉伸）；底部居中、四周透明留边 8px。
+	strip.anchor_left = 0.5
+	strip.anchor_top = 1.0
+	strip.anchor_right = 0.5
 	strip.anchor_bottom = 1.0
-	strip.offset_left = 8.0
-	strip.offset_top = 28.0
-	strip.offset_right = -8.0
+	strip.offset_left = -512.0
+	strip.offset_top = -164.0
+	strip.offset_right = 512.0
 	strip.offset_bottom = -4.0
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	skill_panel.add_child(strip)
 	# 2026-12-27：长方形花边包线整图（内部透明）+ BattleGlass 真背景模糊/凸起层（旧白底已备份）
 	var strip_glass_tex: Array = BattleStyleClass.hud_skill_strip_glass_textures()
-	var strip_glass = BattleGlassClass.attach(strip, strip_glass_tex[0] as Texture2D, strip_glass_tex[1] as Texture2D, "hud")
+	var strip_glass = BattleGlassClass.attach(strip, strip_glass_tex[0] as Texture2D, strip_glass_tex[1] as Texture2D, "hud", BattleStyleClass.glass_overrides("hud"))
 	if strip_glass == null:
 		push_warning("BattleHud: 技能条玻璃层创建失败（保留花边底板，无背景模糊）")
 	skill_bar = SkillBar.new()
 	skill_bar.name = "SkillButtons"
 	skill_panel.add_child(skill_bar)
-	skill_bar.anchor_left = 0.0
-	skill_bar.anchor_top = 0.0
-	skill_bar.anchor_right = 1.0
+	# 技能图标行固定在花边内容安全区（946×50 居中；可装当前 11 槽+悔棋 50×50，并预留约 5 个额外技能图标位）。
+	skill_bar.anchor_left = 0.5
+	skill_bar.anchor_top = 1.0
+	skill_bar.anchor_right = 0.5
 	skill_bar.anchor_bottom = 1.0
-	skill_bar.offset_left = 12.0
-	skill_bar.offset_top = 34.0
-	skill_bar.offset_right = -12.0
-	skill_bar.offset_bottom = -8.0
+	skill_bar.offset_left = -473.0
+	skill_bar.offset_top = -109.0
+	skill_bar.offset_right = 473.0
+	skill_bar.offset_bottom = -59.0
 	if on_skill_pressed.is_valid():
 		skill_bar.skill_pressed.connect(on_skill_pressed)
 	undo_button = BattleUndoButton.new()
@@ -427,14 +429,15 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	cover_button.toggle_mode = true
 	cover_button.focus_mode = Control.FOCUS_NONE
 	cover_button.tooltip_text = "开/关掩体边界：橙色虚线=半掩体，橙色实线=全掩体"
+	# 2026-12-27：掩体边界按钮移出技能条，独立放置在屏幕右下角。
 	cover_button.anchor_left = 1.0
-	cover_button.anchor_top = 0.0
+	cover_button.anchor_top = 1.0
 	cover_button.anchor_right = 1.0
-	cover_button.anchor_bottom = 0.0
-	cover_button.offset_left = -174.0
-	cover_button.offset_top = 34.0
-	cover_button.offset_right = -18.0
-	cover_button.offset_bottom = 70.0
+	cover_button.anchor_bottom = 1.0
+	cover_button.offset_left = -172.0
+	cover_button.offset_top = -52.0
+	cover_button.offset_right = -16.0
+	cover_button.offset_bottom = -16.0
 	BattleStyleClass.apply_hud_cover_button(cover_button)
 	cover_button.pressed.connect(_on_cover_toggle_pressed)
 	skill_panel.add_child(cover_button)

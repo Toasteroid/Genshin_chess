@@ -1,5 +1,19 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第二轮反馈：浅烟玻璃 + 遮罩补洞消除边缘漏填）
+
+- 用户反馈：内部填充太深；边缘有明显未填充部位；要求更轻更浅更透明提高容错、改进填充算法并联网调研固化文档；全量测试暂缓。
+- `ui_glass_mask.py`：`binary_fill_holes` 补洞（封闭镂空小孔并入填充），R/SDF 基于补洞轮廓；B=`repaired ∪ filled_holes`；meta 增补洞字段；自测 8→10 项全过；6 张遮罩重导（补洞 59–99 处 / 395–4349px），catalog mask_sha256 同步；文档 §11 记 SciPy/OpenCV/火山引擎/Apple Liquid Glass 依据。
+- `BattleStyle` 三线浅烟玻璃：tint 提亮、`tint_strength 0.32 / glass_floor 0.18(+卡面 0.03) / dimming 0.02`（有效着色约 44%，旧 78%；约 64% 背景可见）；槽位/按钮三态提亮降 alpha 并更新金标；星白文字加深墨描影。
+- `test_battle_glass` 16 项更新全绿；相关 8 套件 258 项 0 失败；volume_fingerprints 重签；全量未重跑（上轮 251/10,059/0/55.9s）。实拍 `_vendor/glass_evidence/实装_浅烟玻璃_*`。详见 DECISIONS 一八七。
+
+## 2026-12-27（深色玻璃接入：沃雅妮莎线技能条/任务面板 + 两线储备 + 布局修正）
+
+- 按用户指示先接入沃雅妮莎线（夜渊霜蓝）深色技能条 A + 任务面板 A；薇斯纳（暗林苔绿 B+B）与奥黛塔（暮紫星轨 A+B）4 件单独存 `assets/ui/button/lines/{vesna,odette}/` + `data/ui/glass_masks/lines/` 并登记 catalog（138 key/168 文件）；旧浅色试点备份 `_rollback/battle_ui_before_dark_glass_2026-12-27/`。
+- `ui_glass_export.py --padding 8` 默认强制四周透明留边（最外 1px alpha=0），`ui_glass_mask.py` 增贴边告警；6 件遮罩 rounds=0/prepared 0/无警告。
+- 代码：`BattleStyle` 三线深色 token/映射与按线取图；`BattleScene` 按 campaign 节点 line 选择；技能条固定 1024×160 不拉伸、图标行 946×50 居中（预留约 5 个额外技能位）、悔棋 50×50、掩体边界移右下角；任务面板 140 固定高度 + 文字/按钮安全区 + 长文本自动缩字号（照白字/深色按钮）；`fit_story_objective_label`。
+- `battle_ui_skin_golden.json` 更新；`test_battle_glass` 16、`test_ui_asset_catalog` 39、hud_layout/undo 测试同步；实拍本地留档 `_vendor/glass_evidence/实装_深色_*`；全量 251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s。详见 DECISIONS 一八六。
+
 ## 2026-12-27（深色花边按角色线选色：三线 12 候选 + 用户选定）
 
 - 用户经提问选择：按角色线换色、全面深色协调——沃雅妮莎线夜渊霜蓝 / 薇斯纳线暗林苔绿 / 奥黛塔线暮紫星轨。

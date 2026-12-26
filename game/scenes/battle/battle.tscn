@@ -79,7 +79,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -124.0
+offset_top = -164.0
 
 [node name="Hint" type="Label" parent="BattleHUD/SkillBar" unique_id=1171537429]
 layout_mode = 0

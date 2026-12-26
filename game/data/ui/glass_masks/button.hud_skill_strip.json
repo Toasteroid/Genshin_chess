@@ -1,51 +1,61 @@
 {
   "schema_version": 1,
   "source": "hud_skill_strip.png",
-  "source_sha256": "38d19b33271f03b741ac27b6ebe29ab42fed4f4ecf535b485c2de0630b3dff13",
+  "source_sha256": "6744e2d584c5de3db0c25540a427d8b4728322d7cf9d50b6d4767f583a25637b",
   "source_size": [
-    1904,
-    92
+    1024,
+    160
   ],
   "mask": "hud_skill_strip_glassmask.png",
-  "mask_sha256": "3fd3f10bdc6ec497968e95c587554f8825371418808614ef8bc52b0066521436",
+  "mask_sha256": "c834c5ff62977effd71ac54d3f130eda4536ff4e25c084ebccfd50a900ec3a97",
   "channels": {
     "R": "silhouette_coverage",
     "G": "sdf_encoded",
-    "B": "repaired_gap_px"
+    "B": "repaired_gap_and_filled_hole_px"
   },
   "alpha_threshold": 16,
   "close_iterations_used": 0,
   "close_max": 3,
   "repaired_px": 0,
-  "interior_px": 100972,
-  "silhouette_px": 133909,
+  "main_interior_px": 94846,
+  "interior_px": 94846,
+  "filled_holes_px": 2160,
+  "filled_holes_count": 59,
+  "fill_region_px": 116746,
+  "silhouette_px": 116746,
   "interior_alpha_opaque_ratio": 0.0,
   "sdf_range_px": 32.0,
   "center_inside": true,
+  "touches_canvas_edge": false,
   "warnings": [],
-  "elapsed_ms": 25,
+  "elapsed_ms": 28,
   "export": {
-    "candidate_file": "候选_技能条_A.png",
-    "candidate_sha256": "5b7cd9fac5b3c2192240f173d502b4be3831507fa380d7e4cbdeb935b1a3eec8",
+    "candidate_file": "vodyanitsa_skill_A.png",
+    "candidate_sha256": "ed731ab451c1be9d88fa88b3279e2b23817a54934fb2dff8a7da4ac2e38a39df",
     "candidate_size": [
       2048,
       512
     ],
     "crop_bbox_xyxy": [
-      159,
-      193,
-      1890,
-      317
+      91,
+      142,
+      1957,
+      369
     ],
     "crop_size": [
-      1731,
-      124
+      1866,
+      227
     ],
     "target_size": [
-      1904,
-      92
+      1024,
+      160
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      144
     ],
     "resize": "alpha_premultiplied_lanczos",
-    "source_note": "job imy4ic5xw458d50 #0 (img-00), user selected"
+    "source_note": "job imy4jekrac03458 #0 (img-00), wodyanitsa line, user selected dark A; mask v2 hole-fill"
   }
 }

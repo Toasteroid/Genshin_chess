@@ -269,23 +269,135 @@ static func apply_hud_toast(panel: PanelContainer, label: Label) -> void:
 ## 底部技能栏的长条黑底（SkillStripBackground）。
 ## 2026-12-27 第 9 批（大件·装饰条）：底部技能横条底改插件生成三段拉伸装饰条（用户亲自验收）。
 const HUD_SKILL_STRIP_KEY: String = "button.hud_skill_strip"
-const HUD_SKILL_STRIP_MARGIN_X: int = 72
-const HUD_SKILL_STRIP_MARGIN_Y: int = 38
+const HUD_SKILL_STRIP_MARGIN_X: int = 0
+const HUD_SKILL_STRIP_MARGIN_Y: int = 0
 
 
-## 2026-12-27：技能条/任务面板新花边包线整图 + 玻璃遮罩（BattleGlass 模块用；旧白底素材备份 _rollback/）。
-const HUD_SKILL_STRIP_GLASSMASK_PATH: String = "res://data/ui/glass_masks/hud_skill_strip_glassmask.png"
-const STORY_OBJECTIVE_PANEL_GLASSMASK_PATH: String = "res://data/ui/glass_masks/story_objective_panel_glassmask.png"
+## 2026-12-27 深色玻璃：按角色线换色（三套深色渐变；默认 vodyanitsa=夜渊霜蓝；vesna=暗林苔绿；odette=暮紫星轨）。
+## 素材与遮罩分线存放；当前三关均属 vodyanitsa，薇斯纳/奥黛塔线素材为储备，后续按 campaign.json 节点 line 直接切换。
+const GLASS_DEFAULT_LINE: String = "vodyanitsa"
+const GLASS_LINE_ORDER: Array[String] = ["vodyanitsa", "vesna", "odette"]
+const GLASS_LINE_ASSETS: Dictionary = {
+	"vodyanitsa": {
+		"skill_key": "button.hud_skill_strip", "objective_key": "panel.story_objective",
+		"skill_mask": "res://data/ui/glass_masks/hud_skill_strip_glassmask.png",
+		"objective_mask": "res://data/ui/glass_masks/story_objective_panel_glassmask.png",
+		"label": "夜渊霜蓝",
+	},
+	"vesna": {
+		"skill_key": "button.hud_skill_strip.vesna", "objective_key": "panel.story_objective.vesna",
+		"skill_mask": "res://data/ui/glass_masks/lines/vesna/hud_skill_strip_glassmask.png",
+		"objective_mask": "res://data/ui/glass_masks/lines/vesna/story_objective_panel_glassmask.png",
+		"label": "暗林苔绿",
+	},
+	"odette": {
+		"skill_key": "button.hud_skill_strip.odette", "objective_key": "panel.story_objective.odette",
+		"skill_mask": "res://data/ui/glass_masks/lines/odette/hud_skill_strip_glassmask.png",
+		"objective_mask": "res://data/ui/glass_masks/lines/odette/story_objective_panel_glassmask.png",
+		"label": "暮紫星轨",
+	},
+}
+## 2026-12-27 第二轮（用户反馈）：内部填充改为更轻、更浅、透明度更高的烟玻璃；
+## 降低 tint_strength / glass_floor / dimming，提高 tint 明度（三条线同步），配合补洞算法提升容错。
+const GLASS_PALETTES: Dictionary = {
+	"vodyanitsa": {
+		"text": Color(0.957, 0.984, 1.0, 1.0), "text_secondary": Color(0.78, 0.847, 0.91, 1.0), "accent": Color(0.498, 0.831, 1.0, 1.0),
+		"tint": Color(0.25, 0.42, 0.56, 1.0), "tint_strength": 0.32, "glass_floor": 0.18, "dimming": 0.02,
+		"spec_strength": 0.50, "inner_glow": 0.025, "blur_px": 11.0,
+		"slot_bg": Color(0.14, 0.26, 0.36, 0.55), "slot_hover": Color(0.19, 0.33, 0.44, 0.68),
+		"slot_pressed": Color(0.09, 0.19, 0.28, 0.78), "slot_border": Color(0.76, 0.86, 0.94, 0.86),
+		"btn_bg": Color(0.10, 0.21, 0.31, 0.66), "btn_hover": Color(0.16, 0.30, 0.42, 0.80),
+		"btn_pressed": Color(0.06, 0.15, 0.23, 0.88), "btn_border": Color(0.80, 0.89, 0.96, 0.90),
+		"btn_hover_border": Color(0.498, 0.831, 1.0, 0.95), "btn_pressed_border": Color(0.80, 0.89, 0.96, 0.98),
+	},
+	"vesna": {
+		"text": Color(0.918, 0.961, 0.933, 1.0), "text_secondary": Color(0.749, 0.847, 0.784, 1.0), "accent": Color(0.435, 0.878, 0.69, 1.0),
+		"tint": Color(0.24, 0.42, 0.34, 1.0), "tint_strength": 0.32, "glass_floor": 0.18, "dimming": 0.02,
+		"spec_strength": 0.50, "inner_glow": 0.025, "blur_px": 11.0,
+		"slot_bg": Color(0.13, 0.26, 0.20, 0.55), "slot_hover": Color(0.18, 0.33, 0.26, 0.68),
+		"slot_pressed": Color(0.08, 0.18, 0.13, 0.78), "slot_border": Color(0.76, 0.87, 0.80, 0.86),
+		"btn_bg": Color(0.09, 0.20, 0.15, 0.66), "btn_hover": Color(0.14, 0.29, 0.22, 0.80),
+		"btn_pressed": Color(0.05, 0.14, 0.10, 0.88), "btn_border": Color(0.80, 0.89, 0.83, 0.90),
+		"btn_hover_border": Color(0.435, 0.878, 0.69, 0.95), "btn_pressed_border": Color(0.80, 0.89, 0.83, 0.98),
+	},
+	"odette": {
+		"text": Color(0.953, 0.937, 1.0, 1.0), "text_secondary": Color(0.824, 0.784, 0.941, 1.0), "accent": Color(0.78, 0.545, 1.0, 1.0),
+		"tint": Color(0.36, 0.29, 0.50, 1.0), "tint_strength": 0.32, "glass_floor": 0.18, "dimming": 0.02,
+		"spec_strength": 0.50, "inner_glow": 0.025, "blur_px": 11.0,
+		"slot_bg": Color(0.20, 0.15, 0.31, 0.55), "slot_hover": Color(0.27, 0.21, 0.40, 0.68),
+		"slot_pressed": Color(0.13, 0.10, 0.22, 0.78), "slot_border": Color(0.79, 0.73, 0.91, 0.86),
+		"btn_bg": Color(0.16, 0.12, 0.26, 0.66), "btn_hover": Color(0.23, 0.18, 0.35, 0.80),
+		"btn_pressed": Color(0.10, 0.075, 0.18, 0.88), "btn_border": Color(0.82, 0.77, 0.93, 0.90),
+		"btn_hover_border": Color(0.78, 0.545, 1.0, 0.95), "btn_pressed_border": Color(0.82, 0.77, 0.93, 0.98),
+	},
+}
+static var _glass_line: String = GLASS_DEFAULT_LINE
 
-static func hud_skill_strip_glass_textures() -> Array:
-	return [UiStyleClass.ui_texture(HUD_SKILL_STRIP_KEY), load(HUD_SKILL_STRIP_GLASSMASK_PATH) as Texture2D]
 
-static func story_objective_panel_glass_textures() -> Array:
-	return [UiStyleClass.ui_texture(STORY_OBJECTIVE_PANEL_KEY), load(STORY_OBJECTIVE_PANEL_GLASSMASK_PATH) as Texture2D]
+static func glass_line() -> String:
+	return _glass_line
+
+
+static func set_glass_line(line: String) -> void:
+	_glass_line = line if GLASS_LINE_ASSETS.has(line) else GLASS_DEFAULT_LINE
+
+
+static func glass_palette(line: String = "") -> Dictionary:
+	var key: String = line if GLASS_PALETTES.has(line) else _glass_line
+	return GLASS_PALETTES.get(key, GLASS_PALETTES[GLASS_DEFAULT_LINE]) as Dictionary
+
+
+static func glass_line_asset(line: String, field: String) -> String:
+	var key: String = line if GLASS_LINE_ASSETS.has(line) else _glass_line
+	return str((GLASS_LINE_ASSETS.get(key, GLASS_LINE_ASSETS[GLASS_DEFAULT_LINE]) as Dictionary).get(field, ""))
+
+
+static func skill_strip_key_for_line(line: String = "") -> String:
+	return glass_line_asset(line, "skill_key")
+
+
+static func objective_panel_key_for_line(line: String = "") -> String:
+	return glass_line_asset(line, "objective_key")
+
+
+static func skill_strip_mask_path(line: String = "") -> String:
+	return glass_line_asset(line, "skill_mask")
+
+
+static func objective_panel_mask_path(line: String = "") -> String:
+	return glass_line_asset(line, "objective_mask")
+
+
+## 传给 BattleGlass 的深色覆盖参数（按当前线）。
+static func glass_overrides(kind: String = "hud") -> Dictionary:
+	var pal: Dictionary = glass_palette()
+	var floor_value: float = float(pal.get("glass_floor", 0.18)) + (0.03 if kind == "card" else 0.0)
+	return {
+		"tint_color": pal.get("tint", Color(0.043, 0.11, 0.18, 1.0)),
+		"tint_strength": float(pal.get("tint_strength", 0.60)),
+		"glass_floor": floor_value,
+		"dimming": float(pal.get("dimming", 0.14)),
+		"spec_strength": float(pal.get("spec_strength", 0.55)),
+		"inner_glow": float(pal.get("inner_glow", 0.045)),
+		"blur_px": float(pal.get("blur_px", 10.0)),
+	}
+
+
+static func glass_text_color() -> Color:
+	return glass_palette().get("text", Color(0.957, 0.984, 1.0, 1.0))
+
+
+static func hud_skill_strip_glass_textures(line: String = "") -> Array:
+	return [UiStyleClass.ui_texture(skill_strip_key_for_line(line)), load(skill_strip_mask_path(line)) as Texture2D]
+
+
+static func story_objective_panel_glass_textures(line: String = "") -> Array:
+	return [UiStyleClass.ui_texture(objective_panel_key_for_line(line)), load(objective_panel_mask_path(line)) as Texture2D]
+
 
 static func hud_skill_strip_style() -> StyleBoxTexture:
 	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = UiStyleClass.ui_texture(HUD_SKILL_STRIP_KEY)
+	style.texture = UiStyleClass.ui_texture(skill_strip_key_for_line())
 	style.texture_margin_left = HUD_SKILL_STRIP_MARGIN_X
 	style.texture_margin_right = HUD_SKILL_STRIP_MARGIN_X
 	style.texture_margin_top = HUD_SKILL_STRIP_MARGIN_Y
@@ -307,12 +419,18 @@ const SKILL_ROW_ICON_CUT: float = 7.0
 
 
 static func apply_hud_slot_button(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", chamfer_style(HUD_SLOT_BG, HUD_SLOT_BORDER, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
-	button.add_theme_stylebox_override("hover", chamfer_style(HUD_SLOT_HOVER_BG, HUD_SLOT_BORDER, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
-	button.add_theme_stylebox_override("pressed", chamfer_style(HUD_SLOT_PRESSED_BG, HUD_SLOT_BORDER, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
-	button.add_theme_stylebox_override("disabled", chamfer_style(Color(HUD_SLOT_BG.r, HUD_SLOT_BG.g, HUD_SLOT_BG.b, 0.42), Color(HUD_SLOT_BORDER.r, HUD_SLOT_BORDER.g, HUD_SLOT_BORDER.b, 0.55), HUD_SLOT_CUT, 4.0, 4.0, 1.0))
+	# 2026-12-27 深色玻璃：技能槽/悔棋等 slot 按钮跟随当前角色线深色 token（保持原切角几何与 4/4 内边距）。
+	var pal: Dictionary = glass_palette()
+	var bg: Color = pal.get("slot_bg", Color(0.075, 0.17, 0.26, 0.68))
+	var hover: Color = pal.get("slot_hover", Color(0.12, 0.26, 0.38, 0.82))
+	var pressed: Color = pal.get("slot_pressed", Color(0.04, 0.11, 0.18, 0.88))
+	var border: Color = pal.get("slot_border", Color(0.62, 0.76, 0.88, 0.82))
+	button.add_theme_stylebox_override("normal", chamfer_style(bg, border, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
+	button.add_theme_stylebox_override("hover", chamfer_style(hover, border, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
+	button.add_theme_stylebox_override("pressed", chamfer_style(pressed, border, HUD_SLOT_CUT, 4.0, 4.0, 1.2))
+	button.add_theme_stylebox_override("disabled", chamfer_style(Color(bg.r, bg.g, bg.b, 0.42), Color(border.r, border.g, border.b, 0.55), HUD_SLOT_CUT, 4.0, 4.0, 1.0))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color", HUD_TOGGLE_FONT_COLOR)
+	button.add_theme_color_override("font_color", glass_text_color())
 
 
 static func apply_skill_row_button(button: Button) -> void:
@@ -681,14 +799,17 @@ const STORY_OBJECTIVE_FONT_SIZE: int = 18
 ## 开场红框 → 月夜绯红玻璃装饰标题卡（1024×256 整图，保留红色语义）。缺图由 UiStyle 报错，不回退旧样式。
 const STORY_OBJECTIVE_PANEL_KEY: String = "panel.story_objective"
 const STORY_TITLE_CARD_KEY: String = "panel.story_title_card"
-const STORY_OBJECTIVE_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+## 深色玻璃（默认沃雅妮莎线夜渊霜蓝）：正文星白；按线取色见 apply_story_objective_label / glass_palette()。
+const STORY_OBJECTIVE_TEXT_COLOR: Color = Color(0.957, 0.984, 1.0, 1.0)
+## 浅色/半透明烟玻璃上的星白字加一层深墨描影，保证地形亮部也能读清。
+const GLASS_TEXT_SHADOW_COLOR: Color = Color(0.015, 0.035, 0.06, 0.80)
 const STORY_OBJECTIVE_DONE_FONT_SIZE: int = 16
-const STORY_OBJECTIVE_BUTTON_NORMAL_BG: Color = Color(0.86, 0.94, 1.0, 0.74)
-const STORY_OBJECTIVE_BUTTON_NORMAL_BORDER: Color = Color(0.17, 0.29, 0.39, 0.85)
-const STORY_OBJECTIVE_BUTTON_HOVER_BG: Color = Color(0.94, 0.98, 1.0, 0.90)
-const STORY_OBJECTIVE_BUTTON_HOVER_BORDER: Color = Color(0.17, 0.29, 0.39, 0.98)
-const STORY_OBJECTIVE_BUTTON_PRESSED_BG: Color = Color(0.78, 0.90, 1.0, 0.92)
-const STORY_OBJECTIVE_BUTTON_PRESSED_BORDER: Color = Color(0.17, 0.29, 0.39, 1.0)
+const STORY_OBJECTIVE_BUTTON_NORMAL_BG: Color = Color(0.10, 0.21, 0.31, 0.66)
+const STORY_OBJECTIVE_BUTTON_NORMAL_BORDER: Color = Color(0.80, 0.89, 0.96, 0.90)
+const STORY_OBJECTIVE_BUTTON_HOVER_BG: Color = Color(0.16, 0.30, 0.42, 0.80)
+const STORY_OBJECTIVE_BUTTON_HOVER_BORDER: Color = Color(0.498, 0.831, 1.0, 0.95)
+const STORY_OBJECTIVE_BUTTON_PRESSED_BG: Color = Color(0.06, 0.15, 0.23, 0.88)
+const STORY_OBJECTIVE_BUTTON_PRESSED_BORDER: Color = Color(0.80, 0.89, 0.96, 0.98)
 const STORY_OBJECTIVE_BUTTON_BORDER_WIDTH: float = 1.2
 const STORY_OBJECTIVE_BUTTON_CUT: float = 8.0
 const STORY_OBJECTIVE_BUTTON_PAD_X: float = 10.0
@@ -711,7 +832,7 @@ static func apply_story_text_label(label: Label) -> void:
 
 static func story_objective_panel_style() -> StyleBoxTexture:
 	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = UiStyleClass.ui_texture(STORY_OBJECTIVE_PANEL_KEY)
+	style.texture = UiStyleClass.ui_texture(objective_panel_key_for_line())
 	style.texture_margin_left = 0.0
 	style.texture_margin_top = 0.0
 	style.texture_margin_right = 0.0
@@ -721,28 +842,55 @@ static func story_objective_panel_style() -> StyleBoxTexture:
 
 static func apply_story_objective_label(label: Label) -> void:
 	label.add_theme_font_size_override("font_size", STORY_OBJECTIVE_FONT_SIZE)
-	label.add_theme_color_override("font_color", STORY_OBJECTIVE_TEXT_COLOR)
+	label.add_theme_color_override("font_color", glass_text_color())
+	label.add_theme_color_override("font_shadow_color", GLASS_TEXT_SHADOW_COLOR)
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_constant_override("shadow_outline_size", 3)
+
+
+## 2026-12-27：固定 140 面板 + 文字安全区下，按可用高度自动收缩任务正文（18→11px），
+## 避免长文本压到花边/「完成」按钮；普通短文本保持 18px。
+static func fit_story_objective_label(label: Label, text: String, inner_width: float, max_height: float) -> void:
+	var font: Font = label.get_theme_font("font") if label != null else null
+	if font == null:
+		font = ThemeDB.fallback_font
+	if font == null or text.is_empty():
+		return
+	var chosen: int = 11
+	for size: int in range(STORY_OBJECTIVE_FONT_SIZE, 10, -1):
+		var need: float = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, maxf(1.0, inner_width), size).y
+		if need <= max_height:
+			chosen = size
+			break
+	label.add_theme_font_size_override("font_size", chosen)
 
 
 static func story_objective_button_style(kind: String) -> StyleBox:
-	var bg: Color = STORY_OBJECTIVE_BUTTON_NORMAL_BG
-	var border: Color = STORY_OBJECTIVE_BUTTON_NORMAL_BORDER
+	var pal: Dictionary = glass_palette()
+	var bg: Color = pal.get("btn_bg", STORY_OBJECTIVE_BUTTON_NORMAL_BG)
+	var border: Color = pal.get("btn_border", STORY_OBJECTIVE_BUTTON_NORMAL_BORDER)
 	if kind == "hover":
-		bg = STORY_OBJECTIVE_BUTTON_HOVER_BG
-		border = STORY_OBJECTIVE_BUTTON_HOVER_BORDER
+		bg = pal.get("btn_hover", STORY_OBJECTIVE_BUTTON_HOVER_BG)
+		border = pal.get("btn_hover_border", STORY_OBJECTIVE_BUTTON_HOVER_BORDER)
 	elif kind == "pressed":
-		bg = STORY_OBJECTIVE_BUTTON_PRESSED_BG
-		border = STORY_OBJECTIVE_BUTTON_PRESSED_BORDER
+		bg = pal.get("btn_pressed", STORY_OBJECTIVE_BUTTON_PRESSED_BG)
+		border = pal.get("btn_pressed_border", STORY_OBJECTIVE_BUTTON_PRESSED_BORDER)
 	return chamfer_style(bg, border, STORY_OBJECTIVE_BUTTON_CUT,
 		STORY_OBJECTIVE_BUTTON_PAD_X, STORY_OBJECTIVE_BUTTON_PAD_Y, STORY_OBJECTIVE_BUTTON_BORDER_WIDTH)
 
 
 static func apply_story_objective_button(button: Button) -> void:
+	var txt: Color = glass_text_color()
 	button.add_theme_font_size_override("font_size", STORY_OBJECTIVE_DONE_FONT_SIZE)
-	button.add_theme_color_override("font_color", STORY_OBJECTIVE_TEXT_COLOR)
-	button.add_theme_color_override("font_hover_color", STORY_OBJECTIVE_TEXT_COLOR)
-	button.add_theme_color_override("font_pressed_color", STORY_OBJECTIVE_TEXT_COLOR)
-	button.add_theme_color_override("font_focus_color", STORY_OBJECTIVE_TEXT_COLOR)
+	button.add_theme_color_override("font_color", txt)
+	button.add_theme_color_override("font_hover_color", txt)
+	button.add_theme_color_override("font_pressed_color", txt)
+	button.add_theme_color_override("font_focus_color", txt)
+	button.add_theme_color_override("font_shadow_color", GLASS_TEXT_SHADOW_COLOR)
+	button.add_theme_constant_override("shadow_offset_x", 1)
+	button.add_theme_constant_override("shadow_offset_y", 1)
+	button.add_theme_constant_override("shadow_outline_size", 2)
 	var normal: StyleBox = story_objective_button_style("normal")
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", story_objective_button_style("hover"))

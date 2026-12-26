@@ -2,7 +2,7 @@ class_name BattleUndoButton
 extends Button
 ## 表现层：悔棋按钮（UI，用户 2026-11-21 要求）。
 ##
-## 图标：`assets/ui/button/undo.png`，**显示 36×36**（用户指定）。
+## 图标：`assets/ui/button/undo.png`；2026-12-27 用户指正：按钮宽高与其它技能按钮一致（50×50）。
 ##
 ## 纪律与 `SkillSlot` 一致（A-27）：**不用 `disabled`**，
 ## 因为禁用按钮不发光、也发不出 `pressed`；这里用「视觉置灰 + 内部可用标志」，
@@ -10,7 +10,7 @@ extends Button
 
 signal undo_pressed()
 
-const SIZE: int = 36
+const SIZE: int = 50
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## 说明文字（悬停提示）
 const TOOLTIP_READY: String = "悔棋：撤销上一步移动（保留当时的 AP）"

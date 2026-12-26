@@ -68,6 +68,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out-mask", type=Path, required=True)
     ap.add_argument("--out-meta", type=Path, required=True)
     ap.add_argument("--preview", type=Path, default=None)
+    ap.add_argument("--padding", type=int, default=8, help="素材画布四周透明留边（px），默认 8；必须 >0（§8 硬规则）")
     ap.add_argument("--alpha-threshold", type=int, default=16)
     ap.add_argument("--close-max", type=int, default=3)
     ap.add_argument("--sdf-range", type=float, default=32.0)
@@ -91,9 +92,23 @@ def main(argv=None) -> int:
         return 2
     x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
     crop_rect = (x0, y0, x1, y1)
-    fitted = premultiplied_lanczos_resize(rgba, tw, th, crop_rect)
+    pad = int(args.padding)
+    if pad <= 0:
+        print("[ui_glass_export][FAIL] --padding 必须 > 0（花边素材四周必须透明留空，见方案 §8）", file=sys.stderr)
+        return 2
+    if tw <= pad * 2 or th <= pad * 2:
+        print("[ui_glass_export][FAIL] 目标尺寸 %dx%d 小于四周留边 %dpx" % (tw, th, pad), file=sys.stderr)
+        return 2
+    inner_w, inner_h = tw - pad * 2, th - pad * 2
+    fitted = premultiplied_lanczos_resize(rgba, inner_w, inner_h, crop_rect)
+    canvas = np.zeros((th, tw, 4), dtype=np.uint8)
+    canvas[pad:pad + inner_h, pad:pad + inner_w, :] = fitted
+    # 机械守卫：最外 1px 四边必须全透明
+    if int(canvas[0, :, 3].max()) > 0 or int(canvas[-1, :, 3].max()) > 0 or int(canvas[:, 0, 3].max()) > 0 or int(canvas[:, -1, 3].max()) > 0:
+        print("[ui_glass_export][FAIL] 导出结果最外 1px 存在非透明像素（违反 §8 留边规则）", file=sys.stderr)
+        return 2
     args.out_border.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(fitted, "RGBA").save(args.out_border)
+    Image.fromarray(canvas, "RGBA").save(args.out_border)
 
     # 对最终尺寸的包线图生成遮罩/meta（SDF 单位=最终像素；不要在缩放后的遮罩上再用）
     rc = MaskTool.main([
@@ -112,13 +127,15 @@ def main(argv=None) -> int:
         "crop_bbox_xyxy": list(crop_rect),
         "crop_size": [x1 - x0, y1 - y0],
         "target_size": [tw, th],
+        "padding_px": pad,
+        "inner_frame_size": [inner_w, inner_h],
         "resize": "alpha_premultiplied_lanczos",
         "source_note": args.source_note,
     }
     meta_path.parent.mkdir(parents=True, exist_ok=True)
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("[ui_glass_export] OK %s -> %s (%dx%d), crop=%s, mask=%s" % (
-        args.candidate.name, args.out_border.name, tw, th, crop_rect, args.out_mask.name))
+    print("[ui_glass_export] OK %s -> %s (%dx%d, pad=%d, inner=%dx%d), crop=%s, mask=%s" % (
+        args.candidate.name, args.out_border.name, tw, th, pad, inner_w, inner_h, crop_rect, args.out_mask.name))
     return 0
 
 

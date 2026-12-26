@@ -4799,3 +4799,33 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **实做（同轮）**：已生成三线各 2 候选（12 张，技能条 2048×512 / 任务面板 1024×1024，job 见方案 §9.7）；12 张内部透明、不触边、遮罩 `rounds=0` 全过；用户选定：沃雅妮莎 A+A、薇斯纳 B+B、奥黛塔 A+B。**技能条目标画布由 1024×120 调整为 1024×160**（花边框 1008×144，8px 透明留边；为不拉伸候选比例并满足“高度加宽/图标留空”）。
 - 下一批（尚未做）：`ui_glass_export.py --padding 8` 导出 6 张深色素材与遮罩、`ui_glass_mask.py` 贴边告警、按角色线选图（campaign 节点 line）+ 深色文字/按钮/槽位 token、技能条固定 1024×160 不拉伸、`BattleUndoButton.SIZE=50`、掩体边界移右下角、任务面板文字安全区、catalog/金标/测试/实拍/门禁。
 - 影响面：仅追加文档与 DECISIONS/CHANGELOG；未改运行时/资源/测试/指纹。
+
+---
+
+## 一八六、2026-12-27 深色玻璃接入：沃雅妮莎线（技能条 + 任务面板）+ 薇斯纳/奥黛塔线储备 + 布局修正
+
+用户指示：先接入沃雅妮莎线素材；薇斯纳/奥黛塔素材单独存储并落在工程文档，以后做到对应线可直接接上；其他部件迁移时同步做另两线素材。
+
+- **素材导出/入库**：`ui_glass_export.py` 新增 `--padding`（默认 8、禁止 0；裁 bbox → 内框 1008×144 / 236×124 → 放目标画布 1024×160 / 252×140 → 断言最外 1px 全透明）；`ui_glass_mask.py` 增 `touches_canvas_edge` 告警。6 件全部 `rounds=0 / repaired=0 / warnings=[]`；沃雅妮莎两件覆盖默认路径（`assets/ui/button/hud_skill_strip.png` 1024×160、`story_objective_panel.png` 252×140），薇斯纳/奥黛塔四件存 `assets/ui/button/lines/{vesna,odette}/`；遮罩/meta 存 `data/ui/glass_masks/` 及 `lines/`。旧浅色试点素材与遮罩/meta 备份 `_rollback/battle_ui_before_dark_glass_2026-12-27/`。catalog 默认两 key 更新为深色 provenance（`previous_sha256` 指浅色试点），新增 `button.hud_skill_strip.vesna/.odette`、`panel.story_objective.vesna/.odette`（`reserved_for_line=true`），清单 **134→138 key / 164→168 文件**。
+- **按线换色**：`battle_style.gd` 增 `GLASS_LINE_ASSETS`（三线 key/遮罩/label）、`GLASS_PALETTES`（三线深色 token：文字/槽位/按钮/玻璃 tint）、`glass_line()/set_glass_line()`、按键/遮罩查询、`glass_overrides(kind)`、`glass_text_color()`；`battle_scene.gd` 在 `_ready` 按 `campaign.json` 节点 `line` 设置（当前三关均 `vodyanitsa` → 夜渊霜蓝；未知/测试回落默认）。`hud_skill_strip_style` / `story_objective_panel_style` / 玻璃贴图访问器均按当前线取图（默认 key 即沃雅妮莎，变体 key 供储备线自动接入）；`apply_story_objective_label/button`、`apply_hud_slot_button` 改用当前线深色 token；新增 `fit_story_objective_label()`（固定 140 + 安全区下按可用高度自动缩字号 18→11px，防长文本压花边/完成按钮）。
+- **布局/§8 修正**：技能条固定 **1024×160** 不拉伸（锚点 0.5/1、offset ±512 / -164..-4；`battle.tscn` SkillBar 宿主 124→164）；技能行固定 **946×50** 居中（当前 11 槽+悔棋 50×50=666px，预留约 5 个额外槽位）；`BattleUndoButton.SIZE` 36→**50**；掩体边界按钮移出技能条、锚定屏幕右下角（右/下 16px）；任务面板保持 140 固定高度，`OBJECTIVE_PAD_X=32 / PAD_TOP=28 / 按钮 26 高、下/右边距 34/32、宽 68`，无按钮文字底边距 34，文字/按钮距花边内沿 ≥10px。
+- **金标/测试**：`battle_ui_skin_golden.json` 更新（skill_strip 边距 0；objective 字色星白；objective_button/ chamfer.slot 深色三态）；`test_battle_glass` 12→**16 项**（三线素材/留边/映射、固定条/图标行/悔棋 50/掩体右下/任务面板安全区+深色文字）；`test_ui_asset_catalog` 38→**39 项**（138 key/168 文件 + 4 储备线 key）；`test_hud_layout`、`test_ui_battle_undo` 断言同步；相关套件全绿（`test_battle_ui_decoupling` 135、`test_story_view` 23、`test_objective_prompt` 11、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_undo` 35）。
+- **实拍（本地留档 `_vendor/glass_evidence/`）**：特训 1920×1080、3v3 1920×1080、超宽 2560×1080、4:3 1024×768、长文本+完成按钮；深色技能条固定居中、图标不压边；任务面板星白文字/深色按钮不压花边；其他浅色组件（生命/意志、波次条、回合横幅、INFO、SKIP/INFO/技能/掩体等）留待后续批次。
+- **门禁**：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS；全量 **251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s**。
+- **未验证/后续**：GL 帧率/GPU 未实测；薇斯纳/奥黛塔线暂无真实关卡（仅素材/映射/测试守卫）；长文本自动缩到 11px 的可读性待用户验收；1280×1024（5:4）未单独截图（自动化通过）；其他局内件迁移时同步做三线素材。
+- 影响面：写 `assets/ui/button/{hud_skill_strip,story_objective_panel}.png`、`assets/ui/button/lines/{vesna,odette}/*`、`data/ui/glass_masks/*`（含 lines）、`data/ui/ui_asset_catalog.json`、`scripts/ui/battle/{battle_scene,battle_hud,battle_style,story_view,undo_button}.gd`、`scenes/battle/battle.tscn`（仅 SkillBar offset_top）、`tools/{ui_glass_export.py,ui_glass_mask.py,README.md}`、`tests/{test_battle_glass,test_ui_asset_catalog,test_hud_layout,test_ui_battle_undo}.gd`、`tests/fixtures/{battle_ui_skin_golden,volume_fingerprints}.json`、文档与本地实拍；用户路径：战斗底部技能条/悔棋/掩体边界、右上任务面板。依赖方向：表现层单向（battle_scene → BattleStyle 静态配色；battle_hud/story_view → BattleStyle + BattleGlass → shader/贴图/遮罩）；逻辑层/数据层零引用、无状态所有者变化。
+
+---
+
+## 一八七、2026-12-27 第二轮：浅烟玻璃（更轻/更浅/更透明）+ 遮罩补洞（消除边缘漏填）
+
+用户反馈：内部填充色太深，要显著轻/浅；填充方案在边缘有明显未填充部分，深色不透明填充下很明显；要求改进填充算法（可联网搜索并固化文档），并用更轻/更浅/更透明的填充提高容错；先不用忙着跑全量测试。
+
+- **根因**：旧 `ui_glass_mask.py` 的 `silhouette = barrier_closed ∪ main_interior` 只含中心连通透明区；花边镂空带里被藤蔓/冰晶围住但不与中心连通的透明小孔（openwork pockets）被当外部 → R=0/SDF<0 → 边缘漏填；填充越深越明显。6 张素材漏掉 59–99 处 / 395–4349 px。
+- **算法（调研固化）**：新增 `filled_silhouette = scipy.ndimage.binary_fill_holes(silhouette0)`（从边界泛洪，到不了的封闭孔全部并入），`filled_holes = filled_silhouette & ~silhouette0`（8 连通计数）；R/SDF 基于补洞后轮廓；B=`repaired ∪ filled_holes`；meta 增 `main_interior_px / filled_holes_px / filled_holes_count / fill_region_px`，`channels.B = repaired_gap_and_filled_hole_px`；保留 3×3 膨胀补断点（close_max）。依据：SciPy `binary_fill_holes` 文档、OpenCV 外泛洪/轮廓填充通行做法、火山引擎轮廓缺口填补文、Apple Liquid Glass/WWDC25 材质透光思路（见方案 §11.2）。`ui_glass_mask_selftest.py` 8→10 项（新增封闭镂空孔 2 项），10/10 通过。
+- **素材**：6 张最终素材重导（素材 PNG 字节不变；遮罩/meta 更新；`rounds=0/repaired=0/warnings=[]`）；补洞统计：水系技能条 59 处/2160px、水系任务面板 93/810、薇斯纳技能条 99/3571、薇斯纳任务面板 75/395、奥黛塔技能条 82/4349、奥黛塔任务面板 60/735；catalog 6 条 provenance 的 `mask_sha256` 同步。
+- **浅烟玻璃**：`BattleStyle.GLASS_PALETTES` 三线同步——tint 提亮（水 `#406B8F` / 薇 `#3D6B57` / 奥 `#5C4A80`），`tint_strength .60→.32`、`glass_floor .44→.18`（卡面 +.03）、`dimming .14→.02`、`blur 10→11`、`spec .55→.50`、`inner_glow .045→.025`；有效 tint 覆盖（hud）≈77.6%→**44.2%**（约 64% 背景可见，旧约 22%）；`chamfer.slot` 与 `story_view.objective_button` 三态提亮/降 alpha 同步入金标；星白文字加深墨描影 `GLASS_TEXT_SHADOW_COLOR (#04090F, α0.80)`（正文 outline 3 / 按钮 outline 2）。
+- **守卫/验证**：`test_battle_glass` 16 项更新并全绿（meta 补洞字段/轮廓>内部/channels.B；三线浅色阈值：tint 明度 0.2–0.55、`tint_strength` 0.2–0.4、`glass_floor` 0.08–0.24、二者之和 ≤0.6、`dimming` ≤0.05；文字描影 α≥0.5）；相关 8 套件（glass 16、catalog 39、decoupling 135、story_view 23、objective_prompt 11、ui_hud_layout 26、hud_layout 22、ui_battle_undo 35）= **258 项 0 失败**；`volume_fingerprints.json` 重签；**全量门禁未重跑（遵从用户“先不用忙着跑全量测试”；上轮基线 251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s）**。
+- **实拍（本地留档 `_vendor/glass_evidence/`）**：`实装_浅烟玻璃_特训_1920x1080.png`、`实装_浅烟玻璃_3v3_1920x1080.png`、`实装_浅烟玻璃_任务面板_完成按钮.png`；放大检查技能条左端与任务面板：填充到达花边镂空带内沿无空洞，长文本+完成按钮不重叠/不压边。
+- **未验证/后续**：全量门禁待跑（含章节隔离/对拍/ARCH_GUARD）；GL 性能未测；其他浅色组件未迁移；薇斯纳/奥黛塔线仍储备未实拍；浅烟玻璃的明度/透明度是否合意待用户实拍确认。
+- 影响面：`tools/ui_glass_mask.py`、`ui_glass_mask_selftest.py`、`tools/README.md`、6 张遮罩/meta 与 catalog `mask_sha256`、`scripts/ui/battle/battle_style.gd`（GLASS_PALETTES/按钮与槽位三态/文字描影）、`tests/test_battle_glass.gd`、`tests/fixtures/battle_ui_skin_golden.json`、`volume_fingerprints.json`、方案 §11 等文档。逻辑层/数据层/状态所有者零改动。

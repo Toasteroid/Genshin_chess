@@ -40,10 +40,11 @@ func _initialize() -> void:
 	_check("长条技能区有装饰底板", strip != null)
 	if strip != null:
 		var style = (strip as Panel).get_theme_stylebox("panel")
-		_check("底板是带纹理的装饰 StyleBoxTexture（两端/四边三段拉伸）",
+		_check("底板是带纹理的装饰 StyleBoxTexture（深色固定整图 1024×160，无九宫格边距）",
 			style is StyleBoxTexture and (style as StyleBoxTexture).texture != null
-			and (style as StyleBoxTexture).texture_margin_left == 72
-			and (style as StyleBoxTexture).texture_margin_top == 38)
+			and (style as StyleBoxTexture).texture.get_size() == Vector2(1024, 160)
+			and (style as StyleBoxTexture).texture_margin_left == 0.0
+			and (style as StyleBoxTexture).texture_margin_top == 0.0)
 	_test_skin_matches_golden(hud)
 	scene.queue_free()
 	_finish()

@@ -3114,10 +3114,12 @@
       "tags": [
         "battle_hud",
         "hud_strip",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa"
       ],
       "nine_slice": null,
-      "usage": "战斗 HUD 底部技能横条底板（2026-12-27 新方案：1904×92 固定整图，长方形细框 + 缠绕冰藤花边/少量冰晶、内部全透明；运行时由 BattleGlass 模块套真背景模糊/凸起折射，花边由 StyleBoxTexture 整图铺在最上层；1920 设计宽度，供 16:9/4:3/5:4；超宽 2560 按 9-slice 中段拉伸暂用）",
+      "usage": "战斗 HUD 底部技能条底板（2026-12-27 深色玻璃·沃雅妮莎线夜渊霜蓝：1024×160 固定整图不拉伸、四周透明留边 8px、花边框 1008×144；内部全透明由 BattleGlass 套深色背景模糊/凸起；花边由 StyleBoxTexture 整图叠最上层）。薇斯纳/奥黛塔线储备在 lines/ 子目录与对应 key。",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3126,7 +3128,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/hud_skill_strip.png",
-            "job_id": "imy4ic5xw458d50",
+            "job_id": "imy4jekrac03458",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -3135,22 +3137,28 @@
               512
             ],
             "crop_bbox_xyxy": [
-              159,
-              193,
-              1890,
-              317
+              91,
+              142,
+              1957,
+              369
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              144
             ],
             "final_size": [
-              1904,
-              92
+              1024,
+              160
             ],
-            "source_sha256": "5b7cd9fac5b3c2192240f173d502b4be3831507fa380d7e4cbdeb935b1a3eec8",
-            "sha256": "38d19b33271f03b741ac27b6ebe29ab42fed4f4ecf535b485c2de0630b3dff13",
-            "previous_sha256": "6310e9e6631570f5e32ba0d93c864883600b52ec9e13dc0dae8b0bd4fc85b053",
-            "processing": "crop_alpha_bbox+alpha_premultiplied_lanczos_resize",
+            "source_sha256": "ed731ab451c1be9d88fa88b3279e2b23817a54934fb2dff8a7da4ac2e38a39df",
+            "sha256": "6744e2d584c5de3db0c25540a427d8b4728322d7cf9d50b6d4767f583a25637b",
+            "previous_sha256": "38d19b33271f03b741ac27b6ebe29ab42fed4f4ecf535b485c2de0630b3dff13",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "mask_path": "res://data/ui/glass_masks/hud_skill_strip_glassmask.png",
-            "mask_sha256": "3fd3f10bdc6ec497968e95c587554f8825371418808614ef8bc52b0066521436",
+            "mask_sha256": "c834c5ff62977effd71ac54d3f130eda4536ff4e25c084ebccfd50a900ec3a97",
             "mask_meta": "res://data/ui/glass_masks/button.hud_skill_strip.json",
+            "glass_line": "vodyanitsa",
             "refs": []
           }
         ]
@@ -3408,10 +3416,12 @@
       "tags": [
         "battle_hud",
         "story",
-        "ai_generated"
+        "ai_generated",
+        "dark_glass",
+        "line_vodyanitsa"
       ],
       "nine_slice": null,
-      "usage": "剧本任务提示面板底板（2026-12-27 新方案：252×140 固定整图，长方形细框 + 缠绕冰藤花边/四角冰晶、内部全透明；运行时由 BattleGlass 模块套真背景模糊/凸起折射；面板高度固定 140，不再随文字行数增长）",
+      "usage": "剧本任务提示面板底板（2026-12-27 深色玻璃·沃雅妮莎线夜渊霜蓝：252×140 固定整图、四周透明留边 8px、花边框 236×124；运行时 BattleGlass 深色背景模糊/凸起，文字星白、完成按钮深色，面板高度固定 140）。薇斯纳/奥黛塔线储备在 lines/ 子目录与对应 key。",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -3420,31 +3430,37 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/story_objective_panel.png",
-            "job_id": "imy4icbl5197786",
-            "index": 1,
+            "job_id": "imy4jekrh3a43a3",
+            "index": 0,
             "approved": true,
-            "file": "out/img-01.png",
+            "file": "out/img-00.png",
             "source_size": [
               1024,
               1024
             ],
             "crop_bbox_xyxy": [
-              89,
-              310,
-              932,
-              719
+              102,
+              294,
+              921,
+              732
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              236,
+              124
             ],
             "final_size": [
               252,
               140
             ],
-            "source_sha256": "1fd4870340ccf56bc17a9932f6d7dfcba52527e63a64084ae4c9921355afef4f",
-            "sha256": "b4722a38b708d2924c5c48e5ae0384c9d69dcaf7396502568825caaf594a8d0b",
-            "previous_sha256": "6e1b7578a453ed261a5bcd317ec67d78cf1db9789450b469bf23ce0b58656a69",
-            "processing": "crop_alpha_bbox+alpha_premultiplied_lanczos_resize",
+            "source_sha256": "83a28e628a4cbd0776a8cffe19d516abd529f1cd301f96f17356b3ded5abf772",
+            "sha256": "a9de9085eed355e3b55af25176276049cec1a2f2d3ba08de7e473727ec36116e",
+            "previous_sha256": "b4722a38b708d2924c5c48e5ae0384c9d69dcaf7396502568825caaf594a8d0b",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "mask_path": "res://data/ui/glass_masks/story_objective_panel_glassmask.png",
-            "mask_sha256": "0050542d0ba191e6513dd15c9034c79b1a8ec9a57fc64f11fa070a90e12e0fbb",
+            "mask_sha256": "a2da0aa84e0c2879b640cdff7416b02b66897eb58ecbf2f06b217d4589b4ed2b",
             "mask_meta": "res://data/ui/glass_masks/panel.story_objective.json",
+            "glass_line": "vodyanitsa",
             "refs": []
           }
         ]
@@ -3657,6 +3673,238 @@
             "sha256": "f820daa5455b7cb9cc56afd275fcf6a1e0bb6b33827f19220ba42a5611e585c8",
             "processing": "alpha_premultiplied_lanczos_resize",
             "refs": []
+          }
+        ]
+      }
+    },
+    "button.hud_skill_strip.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/hud_skill_strip.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_strip",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备技能条底板（1024×160 固定整图、透明留边 8px、花边框 1008×144；深色玻璃同沃雅妮莎线规格）；工程内单独存放（res://assets/ui/button/lines/vesna/hud_skill_strip.png），剧本做到 vesna 线时按 campaign.json 节点 line 自动切换接入。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/hud_skill_strip.png",
+            "job_id": "imy4jekrn820f6f",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              96,
+              128,
+              1947,
+              378
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              144
+            ],
+            "final_size": [
+              1024,
+              160
+            ],
+            "source_sha256": "2682838228e71ded9d7c7cd01f42b43867ac75becb8394c4168c3c64080decf7",
+            "sha256": "da6d48714b03234c6de525f6517d9b61076fc3d1fd472807fa1a3932adf1c73f",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
+            "mask_path": "res://data/ui/glass_masks/lines/vesna/hud_skill_strip_glassmask.png",
+            "mask_sha256": "9c003c32080a7ad1ef06a2e560273543c2962bd03a89133fd1239ded3f2c9c95",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/button.hud_skill_strip.vesna.json",
+            "glass_line": "vesna",
+            "refs": [],
+            "reserved_for_line": true,
+            "job": "imy4jekrn820f6f"
+          }
+        ]
+      }
+    },
+    "button.hud_skill_strip.odette": {
+      "path": "res://assets/ui/button/lines/odette/hud_skill_strip.png",
+      "category": "button",
+      "tags": [
+        "battle_hud",
+        "hud_strip",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备技能条底板（1024×160 固定整图、透明留边 8px、花边框 1008×144；深色玻璃同沃雅妮莎线规格）；工程内单独存放（res://assets/ui/button/lines/odette/hud_skill_strip.png），剧本做到 odette 线时按 campaign.json 节点 line 自动切换接入。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/hud_skill_strip.png",
+            "job_id": "imy4jekrv9df7fd",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "crop_bbox_xyxy": [
+              130,
+              126,
+              1916,
+              388
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              1008,
+              144
+            ],
+            "final_size": [
+              1024,
+              160
+            ],
+            "source_sha256": "de1e0703432e25c14522a26919b1036a8589a62c6042ad00baea0782ead85e7e",
+            "sha256": "9ef791bf319029b89c4224f15e1ab0ed55a8bb558a8f4f62a2c4cd19c98a111a",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
+            "mask_path": "res://data/ui/glass_masks/lines/odette/hud_skill_strip_glassmask.png",
+            "mask_sha256": "a251aff43dfbdaaafc5423d9cac42c683658e8a50597bcca626d491cd85052a2",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/button.hud_skill_strip.odette.json",
+            "glass_line": "odette",
+            "refs": [],
+            "reserved_for_line": true,
+            "job": "imy4jekrv9df7fd"
+          }
+        ]
+      }
+    },
+    "panel.story_objective.vesna": {
+      "path": "res://assets/ui/button/lines/vesna/story_objective_panel.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "story",
+        "ai_generated",
+        "dark_glass",
+        "line_vesna",
+        "reserved_line"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳线·暗林苔绿 储备任务面板底板（252×140 固定整图、透明留边 8px、花边框 236×124；深色玻璃同沃雅妮莎线规格）；工程内单独存放（res://assets/ui/button/lines/vesna/story_objective_panel.png），剧本做到 vesna 线时按 campaign.json 节点 line 自动切换接入。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/vesna/story_objective_panel.png",
+            "job_id": "imy4jekrr16df12",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              107,
+              304,
+              919,
+              719
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              236,
+              124
+            ],
+            "final_size": [
+              252,
+              140
+            ],
+            "source_sha256": "8cdcf62673320f39a542d8aac43cd8162e37c8f86076903f0a1830d718135715",
+            "sha256": "96678a911c9574aab4f189b9c5895e896c04832c3bad92610e9c3bf3b5a423d8",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
+            "mask_path": "res://data/ui/glass_masks/lines/vesna/story_objective_panel_glassmask.png",
+            "mask_sha256": "32762aea12164c8aeb65cc610b2c7a55322d17b1c83a3408980427396eb7921c",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/panel.story_objective.vesna.json",
+            "glass_line": "vesna",
+            "refs": [],
+            "reserved_for_line": true,
+            "job": "imy4jekrr16df12"
+          }
+        ]
+      }
+    },
+    "panel.story_objective.odette": {
+      "path": "res://assets/ui/button/lines/odette/story_objective_panel.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "story",
+        "ai_generated",
+        "dark_glass",
+        "line_odette",
+        "reserved_line"
+      ],
+      "nine_slice": null,
+      "usage": "奥黛塔线·暮紫星轨 储备任务面板底板（252×140 固定整图、透明留边 8px、花边框 236×124；深色玻璃同沃雅妮莎线规格）；工程内单独存放（res://assets/ui/button/lines/odette/story_objective_panel.png），剧本做到 odette 线时按 campaign.json 节点 line 自动切换接入。",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/lines/odette/story_objective_panel.png",
+            "job_id": "imy4jekrz3df9c7",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "crop_bbox_xyxy": [
+              100,
+              279,
+              920,
+              732
+            ],
+            "padding_px": 8,
+            "inner_frame_size": [
+              236,
+              124
+            ],
+            "final_size": [
+              252,
+              140
+            ],
+            "source_sha256": "7edb32a9a8cdc9e148af049062a0814fd3008aa494ce380dff6661d04c6e5393",
+            "sha256": "ba701557a0c96307acaa6888e8e734de710cfcd7d221f7fbaebe401957787d37",
+            "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
+            "mask_path": "res://data/ui/glass_masks/lines/odette/story_objective_panel_glassmask.png",
+            "mask_sha256": "8d45d4eab2ae81ad8cefd6972ace2a29c06525c98ed2c70d39a729e867ea1ce6",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/panel.story_objective.odette.json",
+            "glass_line": "odette",
+            "refs": [],
+            "reserved_for_line": true,
+            "job": "imy4jekrz3df9c7"
           }
         ]
       }

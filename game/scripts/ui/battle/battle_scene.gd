@@ -19,6 +19,7 @@ const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
 const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
 const AreaWarningLayerClass = preload("res://scripts/ui/battle/area_warning_layer.gd")
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
@@ -364,6 +365,25 @@ func _check_volume_scope() -> bool:
 	return false
 
 
+## 当前关卡所属角色线（campaign.json 节点 line）；找不到/未登记回落 vodyanitsa。
+func _glass_line_for_level(id: String) -> String:
+	if id.is_empty():
+		return BattleStyleClass.GLASS_DEFAULT_LINE
+	var data: Variant = ConfigLoader.read_json("res://data/campaign/campaign.json")
+	if not (data is Dictionary):
+		return BattleStyleClass.GLASS_DEFAULT_LINE
+	for node: Variant in ((data as Dictionary).get("nodes", []) as Array):
+		if not (node is Dictionary):
+			continue
+		if str((node as Dictionary).get("id", "")) != id:
+			continue
+		var line: String = str((node as Dictionary).get("line", ""))
+		if BattleStyleClass.GLASS_LINE_ORDER.has(line):
+			return line
+		break
+	return BattleStyleClass.GLASS_DEFAULT_LINE
+
+
 func _ready() -> void:
 	# 内容管线入口：所有地图/单位/技能/AI profile 先过统一校验。
 	var content_errors: Array[String] = ContentValidatorClass.validate_all()
@@ -389,6 +409,8 @@ func _ready() -> void:
 	if level_id.is_empty() and map_path.is_empty() and scenario_path.is_empty():
 		push_error("BattleScene: 未提供关卡（level_id / map_path / scenario_path）——禁止回退到测试场景")
 		return
+	# 2026-12-27 深色玻璃按角色线换色：旧三关均属 vodyanitsa（夜渊霜蓝）；薇斯纳/奥黛塔线素材已储备，节点出现即自动切换。
+	BattleStyleClass.set_glass_line(_glass_line_for_level(level_id))
 	# 进关卡 = 音乐重置（用户 2026-12-06 报障：首页 BGM 延续到关卡里，关卡曲不播）。
 	# 开局 CG 必须静音；具体曲目由剧本的 bgm 动作（CG 结束后）决定。
 	_ensure_bgm_player()

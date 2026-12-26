@@ -76,6 +76,22 @@ def main() -> int:
     data_ring = G.analyze_alpha(_draw_scalloped_ring(), threshold=16, close_max=3)
     _check("扇贝细环：微缝经 <=3 轮补全后中心被围住", data_ring["rounds"] <= 3 and int(data_ring["interior"].sum()) > 0, fails)
 
+    # 1c) 封闭镂空孔（openwork pocket）：旧算法把包线带内、不与中心连通的透明小孔当外部 → 边缘漏填；
+    #     新算法用 binary_fill_holes 补洞：小孔不进 center interior，但进 filled_silhouette（R/SDF 覆盖）。
+    im_p = Image.new("L", (220, 130), 0)
+    dp = ImageDraw.Draw(im_p)
+    dp.rectangle([20, 20, 199, 109], fill=255)
+    dp.rectangle([36, 36, 183, 93], fill=0)      # 中心透明内部
+    dp.rectangle([100, 24, 109, 31], fill=0)     # 包线带内封闭小孔（与外/中心都不连通）
+    alpha_p = np.asarray(im_p, dtype=np.float32) / 255.0
+    data_p = G.analyze_alpha(alpha_p, threshold=16, close_max=0)
+    sdf_p = G.build_sdf(data_p["silhouette"])
+    _check("封闭镂空孔：不计入中心透明内部（interior=false）", not bool(data_p["interior"][27, 105]), fails)
+    _check("封闭镂空孔：补洞后进入填充轮廓（R/SDF 覆盖、filled_holes_px>0，边缘不漏填）",
+           bool(data_p["filled_holes"][27, 105]) and bool(data_p["silhouette"][27, 105])
+           and float(sdf_p[27, 105]) > 0.0 and int(data_p["filled_holes_px"]) >= 48
+           and int(data_p["filled_holes_count"]) >= 1, fails)
+
     # 2) 1px 细小断口：靠 3x3 膨胀补全（反向泛洪 + 断点补全）
     alpha_gap = _draw_scalloped_ring(gap_px=1.6)
     data_gap = G.analyze_alpha(alpha_gap, threshold=16, close_max=3)
@@ -104,7 +120,7 @@ def main() -> int:
     cy, cx = edge.shape[0] // 2, edge.shape[1] // 2
     _check("包线贴画布边缘：虚拟外圈下仍能围住中心", bool(data_edge["silhouette"][cy, cx]) and bool(data_edge["interior"][cy, cx]), fails)
 
-    print("SELFTEST %d checks, %d failed" % (8, len(fails)))
+    print("SELFTEST %d checks, %d failed" % (10, len(fails)))
     return 1 if fails else 0
 
 

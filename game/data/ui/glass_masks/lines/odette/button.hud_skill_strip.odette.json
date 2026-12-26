@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "hud_skill_strip.png",
+  "source_sha256": "9ef791bf319029b89c4224f15e1ab0ed55a8bb558a8f4f62a2c4cd19c98a111a",
+  "source_size": [
+    1024,
+    160
+  ],
+  "mask": "hud_skill_strip_glassmask.png",
+  "mask_sha256": "a251aff43dfbdaaafc5423d9cac42c683658e8a50597bcca626d491cd85052a2",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 113581,
+  "interior_px": 113581,
+  "filled_holes_px": 4349,
+  "filled_holes_count": 82,
+  "fill_region_px": 135073,
+  "silhouette_px": 135073,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 27,
+  "export": {
+    "candidate_file": "odette_skill_A.png",
+    "candidate_sha256": "de1e0703432e25c14522a26919b1036a8589a62c6042ad00baea0782ead85e7e",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      130,
+      126,
+      1916,
+      388
+    ],
+    "crop_size": [
+      1786,
+      262
+    ],
+    "target_size": [
+      1024,
+      160
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      144
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "job imy4jekrv9df7fd #0 (img-00), odette line reserved, user selected dark A; mask v2 hole-fill"
+  }
+}

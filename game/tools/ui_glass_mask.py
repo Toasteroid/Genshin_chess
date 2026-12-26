@@ -13,16 +13,20 @@
      能到达画面边缘的是外部，到达不了且不是包线的就是被包线围住的内部；
   3) 细小断点自动补全：对包线做 3x3 膨胀（默认最多 2 轮）封住 1–2px 的生成缺口，
      每轮都重新反向泛洪直到面板中心被围住；仍不能被围住 → 报错退出（禁止静默失败）；
-  4) 轮廓（内部 ∪ 补全后的包线）做欧氏距离变换得到有符号距离场 SDF：
+  5) 轮廓（内部 ∪ 补全后的包线）做欧氏距离变换得到有符号距离场 SDF：
      内部为正、外部为负（像素单位，按 sdf_range 编码到 8 位）。
      SDF 梯度给 shader 做“凸起”折射/镜片方向，SDF 等值线做内沿高光。
-  5) 旧的不透明素材（内部 alpha 很高）会给出 warning，提示它不属于“包线素材”。
+     【2026-12-27 第二轮改进】旧算法只把「中心连通的透明内部 ∪ 包线」当轮廓，花边镂空带里
+     被藤蔓/冰晶围住但不与中心连通的透明小孔（openwork pockets）被当外部 → 边缘漏填；
+     现在用 scipy.ndimage.binary_fill_holes 对轮廓补洞（从边界泛洪，到不了的封闭孔全部并入
+     填充区域），SDF/R 均基于补洞后的轮廓。B 通道 = 断点补全 ∪ 封闭镂空填充（审计用）。
+  6) 旧的不透明素材（内部 alpha 很高）会给出 warning，提示它不属于“包线素材”。
 
 输出 *_glassmask.png（RGB）：
   R = 轮廓内部覆盖率（1=玻璃应填充区域，含包线下方；0=外部）
   G = 有符号距离场编码：value = 0.5 + 0.5 * clamp(sdf / sdf_range, -1, 1)
       shader 解码：sdf = (G * 2.0 - 1.0) * sdf_range（单位：像素，正=内部）
-  B = 补全像素标记（1=因断点补全而纳入轮廓的像素；用于审计/调试）
+  B = 补全像素标记（1=断点膨胀补全 ∪ 封闭镂空孔填充；用于审计/调试）
 
 用法：
   python game/tools/ui_glass_mask.py <border.png> --out <mask.png> [--meta out.json]
@@ -100,7 +104,16 @@ def analyze_alpha(alpha: np.ndarray, threshold: int, close_max: int):
             ids, counts = np.unique(labels[interior], return_counts=True)
             main_id = int(ids[np.argmax(counts)]) if ids.size else 0
             main_interior = (labels == main_id) if main_id > 0 else interior
-        silhouette = barrier_d | main_interior
+        silhouette0 = barrier_d | main_interior
+        # 2026-12-27 改进（用户报「边缘有没填满的部分」）：花边镂空带里有大量被藤蔓/冰晶围住、
+        # 但不与中心连通的透明小孔（openwork pockets）。旧算法只把「中心连通的内部 ∪ 包线」当轮廓，
+        # 这些封闭小孔被当成外部 → 玻璃填充在边缘留下明显空洞。这里做「补洞」：
+        # 以 silhouette0 为边界，凡是不能从画布边缘（含虚拟外圈）4/8 连通到达的非轮廓像素都并入填充；
+        # 等价于 scipy.ndimage.binary_fill_holes：从外圈泛洪 → 到不了的就是被围住的孔。
+        filled_silhouette = ndimage.binary_fill_holes(silhouette0)
+        filled_holes = filled_silhouette & ~silhouette0
+        hole_labels, hole_count = ndimage.label(filled_holes, structure=np.ones((3, 3), dtype=bool))
+        silhouette = filled_silhouette
         repaired = barrier_d & ~barrier
         inner = (slice(1, 1 + h0), slice(1, 1 + w0))
         chosen = {
@@ -111,6 +124,9 @@ def analyze_alpha(alpha: np.ndarray, threshold: int, close_max: int):
             "outside": (~silhouette)[inner],
             "silhouette": silhouette[inner],
             "repaired": repaired[inner],
+            "filled_holes": filled_holes[inner],
+            "filled_holes_px": int(filled_holes[inner].sum()),
+            "filled_holes_count": int(hole_count),
             "all_enclosed_px": int(interior.sum()),
         }
         break
@@ -153,6 +169,8 @@ def make_preview(rgba: np.ndarray, data: dict, sdf: np.ndarray) -> np.ndarray:
     prev = np.where(lines[..., None], np.array([235.0, 245.0, 255.0], dtype=np.float32), prev)
     rep = data["repaired"][..., None]
     prev = np.where(rep, np.array([255.0, 90.0, 70.0], dtype=np.float32), prev)
+    fh = data["filled_holes"][..., None]
+    prev = np.where(fh, prev * 0.45 + np.array([255.0, 220.0, 80.0], dtype=np.float32) * 0.55, prev)
     prev = prev * (1.0 - border_a) + border_rgb * border_a
     return np.clip(prev, 0, 255).astype(np.uint8)
 
@@ -191,9 +209,14 @@ def main(argv=None) -> int:
         warnings.append("interior alpha 不透明占比 %.1f%%：这不像“内部全透明”的花边素材，疑似旧不透明素材" % (opaque_ratio * 100.0))
     if bool(data["barrier"][h // 2, w // 2]):
         warnings.append("面板中心落在包线(不透明像素)上：素材可能不是“外圈细包线 + 透明内部”，或内部被填实")
+    touches_edge = bool(alpha[0, :].max() > (args.threshold / 255.0) or alpha[-1, :].max() > (args.threshold / 255.0)
+                        or alpha[:, 0].max() > (args.threshold / 255.0) or alpha[:, -1].max() > (args.threshold / 255.0))
+    if touches_edge:
+        warnings.append("花边触及素材画布边缘：违反 §8 透明留边规则（导出必须留 padding>=8px）")
     if data["rounds"] > 0:
         warnings.append("包线存在细小断点：3x3 膨胀 %d 轮补全 %d px" % (data["rounds"], repaired_px))
-    mask = encode_mask(data["silhouette"], sdf, data["repaired"], args.sdf_range)
+    hole_band = data["repaired"] | data["filled_holes"]
+    mask = encode_mask(data["silhouette"], sdf, hole_band, args.sdf_range)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(mask, "RGB").save(args.out)
     if args.preview is not None:
@@ -206,24 +229,29 @@ def main(argv=None) -> int:
         "source_size": [w, h],
         "mask": args.out.name,
         "mask_sha256": sha256_file(args.out),
-        "channels": {"R": "silhouette_coverage", "G": "sdf_encoded", "B": "repaired_gap_px"},
+        "channels": {"R": "silhouette_coverage", "G": "sdf_encoded", "B": "repaired_gap_and_filled_hole_px"},
         "alpha_threshold": args.threshold,
         "close_iterations_used": data["rounds"],
         "close_max": args.close_max,
         "repaired_px": repaired_px,
+        "main_interior_px": interior_px,
         "interior_px": interior_px,
+        "filled_holes_px": int(data["filled_holes_px"]),
+        "filled_holes_count": int(data["filled_holes_count"]),
+        "fill_region_px": silhouette_px,
         "silhouette_px": silhouette_px,
         "interior_alpha_opaque_ratio": round(opaque_ratio, 4),
         "sdf_range_px": args.sdf_range,
         "center_inside": True,
+        "touches_canvas_edge": touches_edge,
         "warnings": warnings,
         "elapsed_ms": int((time.time() - t0) * 1000),
     }
     if args.meta is not None:
         args.meta.parent.mkdir(parents=True, exist_ok=True)
         args.meta.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("[ui_glass_mask] OK %dx%d silhouette=%d interior=%d repaired=%d rounds=%d in %dms%s" % (
-        w, h, silhouette_px, interior_px, repaired_px, data["rounds"], meta["elapsed_ms"],
+    print("[ui_glass_mask] OK %dx%d silhouette=%d interior=%d repaired=%d holes=%d/%dpx rounds=%d in %dms%s" % (
+        w, h, silhouette_px, interior_px, repaired_px, int(data["filled_holes_count"]), int(data["filled_holes_px"]), data["rounds"], meta["elapsed_ms"],
         ("; WARN: " + " | ".join(warnings)) if warnings else ""))
     return 0
 

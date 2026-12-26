@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "story_objective_panel.png",
+  "source_sha256": "96678a911c9574aab4f189b9c5895e896c04832c3bad92610e9c3bf3b5a423d8",
+  "source_size": [
+    252,
+    140
+  ],
+  "mask": "story_objective_panel_glassmask.png",
+  "mask_sha256": "32762aea12164c8aeb65cc610b2c7a55322d17b1c83a3408980427396eb7921c",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 18867,
+  "interior_px": 18867,
+  "filled_holes_px": 395,
+  "filled_holes_count": 75,
+  "fill_region_px": 25972,
+  "silhouette_px": 25972,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 7,
+  "export": {
+    "candidate_file": "vesna_obj_B.png",
+    "candidate_sha256": "8cdcf62673320f39a542d8aac43cd8162e37c8f86076903f0a1830d718135715",
+    "candidate_size": [
+      1024,
+      1024
+    ],
+    "crop_bbox_xyxy": [
+      107,
+      304,
+      919,
+      719
+    ],
+    "crop_size": [
+      812,
+      415
+    ],
+    "target_size": [
+      252,
+      140
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      236,
+      124
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "job imy4jekrr16df12 #1 (img-01), vesna line reserved, user selected dark B; mask v2 hole-fill"
+  }
+}

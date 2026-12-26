@@ -1,51 +1,61 @@
 {
   "schema_version": 1,
   "source": "story_objective_panel.png",
-  "source_sha256": "b4722a38b708d2924c5c48e5ae0384c9d69dcaf7396502568825caaf594a8d0b",
+  "source_sha256": "a9de9085eed355e3b55af25176276049cec1a2f2d3ba08de7e473727ec36116e",
   "source_size": [
     252,
     140
   ],
   "mask": "story_objective_panel_glassmask.png",
-  "mask_sha256": "0050542d0ba191e6513dd15c9034c79b1a8ec9a57fc64f11fa070a90e12e0fbb",
+  "mask_sha256": "a2da0aa84e0c2879b640cdff7416b02b66897eb58ecbf2f06b217d4589b4ed2b",
   "channels": {
     "R": "silhouette_coverage",
     "G": "sdf_encoded",
-    "B": "repaired_gap_px"
+    "B": "repaired_gap_and_filled_hole_px"
   },
   "alpha_threshold": 16,
   "close_iterations_used": 0,
   "close_max": 3,
   "repaired_px": 0,
-  "interior_px": 27410,
-  "silhouette_px": 32529,
+  "main_interior_px": 18321,
+  "interior_px": 18321,
+  "filled_holes_px": 810,
+  "filled_holes_count": 93,
+  "fill_region_px": 25910,
+  "silhouette_px": 25910,
   "interior_alpha_opaque_ratio": 0.0,
   "sdf_range_px": 32.0,
   "center_inside": true,
+  "touches_canvas_edge": false,
   "warnings": [],
   "elapsed_ms": 8,
   "export": {
-    "candidate_file": "候选_任务面板_A.png",
-    "candidate_sha256": "1fd4870340ccf56bc17a9932f6d7dfcba52527e63a64084ae4c9921355afef4f",
+    "candidate_file": "vodyanitsa_obj_A.png",
+    "candidate_sha256": "83a28e628a4cbd0776a8cffe19d516abd529f1cd301f96f17356b3ded5abf772",
     "candidate_size": [
       1024,
       1024
     ],
     "crop_bbox_xyxy": [
-      89,
-      310,
-      932,
-      719
+      102,
+      294,
+      921,
+      732
     ],
     "crop_size": [
-      843,
-      409
+      819,
+      438
     ],
     "target_size": [
       252,
       140
     ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      236,
+      124
+    ],
     "resize": "alpha_premultiplied_lanczos",
-    "source_note": "job imy4icbl5197786 #1 (img-01), user selected"
+    "source_note": "job imy4jekrh3a43a3 #0 (img-00), wodyanitsa line, user selected dark A; mask v2 hole-fill"
   }
 }

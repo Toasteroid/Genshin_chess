@@ -21,11 +21,14 @@ const CHAT_HEIGHT_RATIO: float = 0.2
 const OBJECTIVE_WIDTH: float = 252.0
 const OBJECTIVE_HEIGHT: float = 140.0
 const OBJECTIVE_TOP: float = 196.0
-const OBJECTIVE_PAD_X: float = 14.0
-const OBJECTIVE_PAD_TOP: float = 14.0
-const OBJECTIVE_GAP: float = 8.0
-const OBJECTIVE_BUTTON_H: float = 30.0
-const OBJECTIVE_BUTTON_BOTTOM: float = 14.0
+## 2026-12-27 §8 内容安全区：任务面板花边框内沿再内缩 ≥10px（深色花边 asset 透明留边 8px）。
+const OBJECTIVE_PAD_X: float = 32.0
+const OBJECTIVE_PAD_TOP: float = 28.0
+const OBJECTIVE_GAP: float = 4.0
+const OBJECTIVE_BUTTON_H: float = 26.0
+const OBJECTIVE_BUTTON_BOTTOM: float = 34.0
+const OBJECTIVE_BUTTON_WIDTH: float = 68.0
+const OBJECTIVE_BUTTON_RIGHT: float = 32.0
 ## 烘培后的圆形头像（tools/bake_story_art.py 生成）路径由 BattleStyle.circle_avatar_path 解析。
 ## 说话人 → 头像键（没有的角色只显示头像框，等美术补）
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
@@ -188,7 +191,7 @@ func _build_objective() -> void:
 	add_child(_objective_panel)
 	# 2026-12-27：长方形花边包线整图（内部透明）+ BattleGlass 真背景模糊/凸起层
 	var glass_tex: Array = BattleStyleClass.story_objective_panel_glass_textures()
-	var glass_bd = BattleGlassClass.attach(_objective_panel, glass_tex[0] as Texture2D, glass_tex[1] as Texture2D, "card")
+	var glass_bd = BattleGlassClass.attach(_objective_panel, glass_tex[0] as Texture2D, glass_tex[1] as Texture2D, "card", BattleStyleClass.glass_overrides("card"))
 	if glass_bd == null:
 		push_warning("StoryView: 任务面板玻璃层创建失败（保留花边底板，无背景模糊）")
 
@@ -213,9 +216,9 @@ func _build_objective() -> void:
 	_objective_done.anchor_top = 1.0
 	_objective_done.anchor_right = 1.0
 	_objective_done.anchor_bottom = 1.0
-	_objective_done.offset_left = -78.0
+	_objective_done.offset_left = -(OBJECTIVE_BUTTON_RIGHT + OBJECTIVE_BUTTON_WIDTH)
 	_objective_done.offset_top = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM)
-	_objective_done.offset_right = -12.0
+	_objective_done.offset_right = -OBJECTIVE_BUTTON_RIGHT
 	_objective_done.offset_bottom = -OBJECTIVE_BUTTON_BOTTOM
 	_objective_done.focus_mode = Control.FOCUS_NONE
 	BattleStyleClass.apply_story_objective_button(_objective_done)
@@ -401,6 +404,8 @@ func _apply_objective_text() -> void:
 		text = _objective_suffix if text.is_empty() else "%s（%s）" % [text, _objective_suffix]
 	_objective.text = text
 	var visible_now: bool = not text.is_empty()
+	var avail_h: float = OBJECTIVE_HEIGHT - OBJECTIVE_PAD_TOP - (OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP if _manual_done else 34.0)
+	BattleStyleClass.fit_story_objective_label(_objective, text, OBJECTIVE_WIDTH - 2.0 * OBJECTIVE_PAD_X, avail_h)
 	_layout_objective(text, _manual_done)
 	_objective_panel.visible = visible_now
 	# 「完成」只给“玩家主观判断完成”的任务加；普通 objective_set 不显示按钮。
@@ -417,7 +422,7 @@ func _layout_objective(_text: String, manual_done: bool = false) -> void:
 	if manual_done:
 		_objective.offset_bottom = -(OBJECTIVE_BUTTON_H + OBJECTIVE_BUTTON_BOTTOM + OBJECTIVE_GAP)
 	else:
-		_objective.offset_bottom = -OBJECTIVE_PAD_TOP
+		_objective.offset_bottom = -34.0
 
 
 ## 救援关的任务栏实时计数：已救 X + 三档阈值（达成打勾）。

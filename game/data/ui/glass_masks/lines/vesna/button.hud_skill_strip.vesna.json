@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "hud_skill_strip.png",
+  "source_sha256": "da6d48714b03234c6de525f6517d9b61076fc3d1fd472807fa1a3932adf1c73f",
+  "source_size": [
+    1024,
+    160
+  ],
+  "mask": "hud_skill_strip_glassmask.png",
+  "mask_sha256": "9c003c32080a7ad1ef06a2e560273543c2962bd03a89133fd1239ded3f2c9c95",
+  "channels": {
+    "R": "silhouette_coverage",
+    "G": "sdf_encoded",
+    "B": "repaired_gap_and_filled_hole_px"
+  },
+  "alpha_threshold": 16,
+  "close_iterations_used": 0,
+  "close_max": 3,
+  "repaired_px": 0,
+  "main_interior_px": 90708,
+  "interior_px": 90708,
+  "filled_holes_px": 3571,
+  "filled_holes_count": 99,
+  "fill_region_px": 114464,
+  "silhouette_px": 114464,
+  "interior_alpha_opaque_ratio": 0.0,
+  "sdf_range_px": 32.0,
+  "center_inside": true,
+  "touches_canvas_edge": false,
+  "warnings": [],
+  "elapsed_ms": 30,
+  "export": {
+    "candidate_file": "vesna_skill_B.png",
+    "candidate_sha256": "2682838228e71ded9d7c7cd01f42b43867ac75becb8394c4168c3c64080decf7",
+    "candidate_size": [
+      2048,
+      512
+    ],
+    "crop_bbox_xyxy": [
+      96,
+      128,
+      1947,
+      378
+    ],
+    "crop_size": [
+      1851,
+      250
+    ],
+    "target_size": [
+      1024,
+      160
+    ],
+    "padding_px": 8,
+    "inner_frame_size": [
+      1008,
+      144
+    ],
+    "resize": "alpha_premultiplied_lanczos",
+    "source_note": "job imy4jekrn820f6f #1 (img-01), vesna line reserved, user selected dark B; mask v2 hole-fill"
+  }
+}

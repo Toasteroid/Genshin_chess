@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 164）、key 数 %d（应 134）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 164 and CatalogClass.keys().size() == 134)
+	_check("清单登记文件数 %d（应 168，含 4 张储备线素材）、key 数 %d（应 138）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 168 and CatalogClass.keys().size() == 138)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -516,12 +516,13 @@ func _run() -> void:
 	var strip_tex: Texture2D = UiStyleClass.ui_texture("button.hud_skill_strip")
 	var strip_mask_path: String = "res://data/ui/glass_masks/hud_skill_strip_glassmask.png"
 	var strip_mask_tex: Texture2D = load(strip_mask_path) as Texture2D
-	_check("技能横条底板（新方案）：1904×92 固定整图不九宫格 + 花边透明内部 + 遮罩 + 用户验收 provenance（job/候选/sha256/refs=0）",
-		FileAccess.file_exists(strip_path) and strip_tex != null and strip_tex.get_size() == Vector2(1904, 92)
+	_check("技能横条底板（深色玻璃·沃雅妮莎线）：1024×160 固定整图不拉伸 + 8px 透明留边 + 花边框 1008×144 + 遮罩 + provenance（job imy4jekrac03458 #0 / refs=0）",
+		FileAccess.file_exists(strip_path) and strip_tex != null and strip_tex.get_size() == Vector2(1024, 160)
 		and strip_entry.get("nine_slice", null) == null
-		and strip_mask_tex != null and strip_mask_tex.get_size() == Vector2(1904, 92)
+		and strip_mask_tex != null and strip_mask_tex.get_size() == Vector2(1024, 160)
 		and str(strip_prov.get("selection", "")) == "user_final_acceptance"
-		and str(strip_src.get("job_id", "")) == "imy4ic5xw458d50" and int(strip_src.get("index", -1)) == 0
+		and str(strip_src.get("job_id", "")) == "imy4jekrac03458" and int(strip_src.get("index", -1)) == 0
+		and int(strip_src.get("padding_px", -1)) == 8
 		and str(strip_src.get("sha256", "")) == FileAccess.get_sha256(strip_path)
 		and str(strip_src.get("mask_sha256", "")) == FileAccess.get_sha256(strip_mask_path)
 		and (strip_src.get("refs", []) as Array).size() == 0)
@@ -534,15 +535,42 @@ func _run() -> void:
 	var obj_tex: Texture2D = UiStyleClass.ui_texture("panel.story_objective")
 	var obj_mask_path: String = "res://data/ui/glass_masks/story_objective_panel_glassmask.png"
 	var obj_mask_tex: Texture2D = load(obj_mask_path) as Texture2D
-	_check("任务面板底板（新方案）：252×140 固定整图 + 花边透明内部 + 遮罩 + 用户验收 provenance（job/候选/sha256/refs=0）",
+	_check("任务面板底板（深色玻璃·沃雅妮莎线）：252×140 固定整图 + 8px 透明留边 + 花边框 236×124 + 遮罩 + provenance（job imy4jekrh3a43a3 #0 / refs=0）",
 		FileAccess.file_exists(obj_path) and obj_tex != null and obj_tex.get_size() == Vector2(252, 140)
 		and obj_entry.get("nine_slice", null) == null
 		and obj_mask_tex != null and obj_mask_tex.get_size() == Vector2(252, 140)
 		and str(obj_prov.get("selection", "")) == "user_final_acceptance"
-		and str(obj_src.get("job_id", "")) == "imy4icbl5197786" and int(obj_src.get("index", -1)) == 1
+		and str(obj_src.get("job_id", "")) == "imy4jekrh3a43a3" and int(obj_src.get("index", -1)) == 0
+		and int(obj_src.get("padding_px", -1)) == 8
 		and str(obj_src.get("sha256", "")) == FileAccess.get_sha256(obj_path)
 		and str(obj_src.get("mask_sha256", "")) == FileAccess.get_sha256(obj_mask_path)
 		and (obj_src.get("refs", []) as Array).size() == 0)
+	# 另外两条角色线的储备素材（工程内单独存放，文档登记；做到对应线时直接接上）
+	var variant_specs: Array = [
+		["button.hud_skill_strip.vesna", Vector2(1024, 160), "imy4jekrn820f6f", 1, "res://data/ui/glass_masks/lines/vesna/hud_skill_strip_glassmask.png"],
+		["button.hud_skill_strip.odette", Vector2(1024, 160), "imy4jekrv9df7fd", 0, "res://data/ui/glass_masks/lines/odette/hud_skill_strip_glassmask.png"],
+		["panel.story_objective.vesna", Vector2(252, 140), "imy4jekrr16df12", 1, "res://data/ui/glass_masks/lines/vesna/story_objective_panel_glassmask.png"],
+		["panel.story_objective.odette", Vector2(252, 140), "imy4jekrz3df9c7", 1, "res://data/ui/glass_masks/lines/odette/story_objective_panel_glassmask.png"],
+	]
+	var variants_ok: bool = true
+	for vs: Array in variant_specs:
+		var ve: Dictionary = CatalogClass.describe(str(vs[0]))
+		var vp: Dictionary = ve.get("provenance", {}) as Dictionary
+		var vss: Array = vp.get("sources", []) as Array
+		var vsrc: Dictionary = vss[0] if vss.size() > 0 else {}
+		var vpath: String = str(ve.get("path", ""))
+		var vtex: Texture2D = UiStyleClass.ui_texture(str(vs[0]))
+		var vmask: Texture2D = load(str(vs[4])) as Texture2D
+		if not (FileAccess.file_exists(vpath) and vtex != null and vtex.get_size() == (vs[1] as Vector2)
+				and ve.get("nine_slice", null) == null and vmask != null and vmask.get_size() == (vs[1] as Vector2)
+				and int(vsrc.get("padding_px", -1)) == 8
+				and str(vsrc.get("job_id", "")) == str(vs[2]) and int(vsrc.get("index", -1)) == int(vs[3])
+				and str(vsrc.get("sha256", "")) == FileAccess.get_sha256(vpath)
+				and str(vsrc.get("mask_sha256", "")) == FileAccess.get_sha256(str(vs[4]))
+				and bool(vsrc.get("reserved_for_line", false)) and (vsrc.get("refs", []) as Array).size() == 0):
+			variants_ok = false
+			break
+	_check("薇斯纳/奥黛塔线储备素材：4 个 key 全部登记 + 整图尺寸/遮罩/8px 留边/provenance/refs=0（line 储备）", variants_ok)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

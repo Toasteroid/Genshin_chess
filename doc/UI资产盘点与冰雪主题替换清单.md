@@ -203,7 +203,7 @@
 
 ## 8. 工程纪律速记（本次已恢复）
 
-- **测试**：唯一全量入口 `game/tools/run_all_tests.ps1`（默认按 CPU 自动并发 + 慢套件优先，当前 251 套件 / 10,054 断言，约 52s；门禁 PASS 60s）；先单套件（1–8s）→ 相关套件（≤30s）→ 全量；超过 90s 后台跑 + 轮询 ≤ 120s。
+- **测试**：唯一全量入口 `game/tools/run_all_tests.ps1`（默认按 CPU 自动并发 + 慢套件优先，当前 251 套件 / 10,059 断言，约 56s；门禁 PASS 60s）；先单套件（1–8s）→ 相关套件（≤30s）→ 全量；超过 90s 后台跑 + 轮询 ≤ 120s。
 - **先红后绿**：bug 修复先有失败断言；纯视觉改动（如本次换图）用**同尺寸截图对照**作为证据链。
 - **一个 commit 一个契约**：功能、共享组件/语义、资产替换不混在一起；改共享状态/组件要单独提交 + 守卫。
 - **容器归属**：重建/清空只删自己创建的子节点，保留外部挂件。
@@ -284,6 +284,15 @@
 ## 2026-12-27 边缘问题修复轮（头像自动裁切 + 敌人技能统一默认图标 + 问题(3) 开放方案）
 
 - 头像：19 avatar_pic + 24 avatar_circle 按头部检测算法重裁（`game/tools/avatar_head_crop.py`；`data/ui/avatar_heads.json`；旧备份 `_vendor/avatar_before_head_crop/`），见 `doc/头像自动裁切_头部检测方案与记录.md`。
-- 敌人技能：清单新增 `kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ **134 key / 164 文件**；图鉴敌人 12 个技能统一默认图标，见 `doc/敌人技能默认图标_说明.md`。
+- 敌人技能：清单新增 `kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ **138 key / 168 文件**；图鉴敌人 12 个技能统一默认图标，见 `doc/敌人技能默认图标_说明.md`。
 - 问题 (3) 开放方案见 `doc/UI色块过渡与场景融合_行业调研与解决方案.md` §7（下一轮实施）。
-- 全量 251 套件 / 10,054 断言 / 0 失败 / WALL 51.8s。
+- 全量 251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s。
+
+### 深色玻璃分批（2026-12-27 追加）
+
+- 用户选定「按角色线换色 + 全面深色协调」：沃雅妮莎线=夜渊霜蓝、薇斯纳线=暗林苔绿、奥黛塔线=暮紫星轨。
+- 已接入沃雅妮莎线：`button.hud_skill_strip`（1024×160 固定整图、8px 透明留边、深色花边 + BattleGlass 深色背景模糊）、`panel.story_objective`（252×140、8px 留边、固定高度 140、星白文字/深色按钮，长文本自动缩字号避让花边）。旧浅色试点素材备份 `_rollback/battle_ui_before_dark_glass_2026-12-27/`。
+- 已储备：`button.hud_skill_strip.vesna/odette` 与 `panel.story_objective.vesna/odette`（工程 `assets/ui/button/lines/{vesna,odette}/` + `data/ui/glass_masks/lines/`；catalog 138 key/168 文件）；后续做到对应线自动切换，其他部件迁移时同步做三线素材。
+- 布局修正：技能条固定 1024×160 不拉伸（居中、预留约 5 个额外技能图标位）、技能行 946×50、悔棋 50×50、掩体边界移屏幕右下角；所有花边素材导出强制 `--padding 8` 并断言最外 1px alpha=0。
+
+- **第二轮修正（2026-12-27）**：`ui_glass_mask.py` 用 `binary_fill_holes` 补掉花边镂空带内封闭透明小孔（6 张素材补洞 59–99 处 / 395–4349px，边缘不再漏填）；玻璃内部改浅烟玻璃（`tint_strength 0.32 / glass_floor 0.18 / dimming 0.02`，约 64% 背景可见）；星白文字加深墨描影。相关 8 套件 258 项全绿；全量暂缓重跑。详见方案 §11 与 DECISIONS 一八七。

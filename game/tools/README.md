@@ -46,4 +46,5 @@ godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- comp
 - 自测：`D:\Python\python.exe game/tools/ui_glass_mask_selftest.py`（8 项：闭合框 / 微缝环 / 1.6px 断口补全 / 宽断口显式失败 / 旧实心底板 / 贴边失败 / SDF 符号等）
 - 依赖系统 Python 的 `Pillow`、`numpy`、`scipy`；不触碰运行时，不改素材像素本身（只读素材、写遮罩与元数据）。
 - 规则：中心必须被围住；内部全透明（旧不透明素材会被识别为“无内部”而拒绝）；导出到最终显示尺寸后重新跑一次遮罩（不要缩放遮罩）；遮罩/meta 放在 `game/data/ui/glass_masks/`（不放进 `assets/ui` 美术目录，避免“所有 PNG 必须登记目录”守卫冲突）。
-- 导出（候选 → 裁透明边 + 预乘 Alpha Lanczos 缩放 + 遮罩/meta 一条命令）：`D:\Python\python.exe game/tools/ui_glass_export.py <candidate.png> --size 1904x92 --out-border <final.png> --out-mask game/data/ui/glass_masks/<name>_glassmask.png --out-meta game/data/ui/glass_masks/<key>.json`
+- 导出（候选 → 裁透明边 + **四周透明留边 --padding 8（默认，禁止 0）** + 预乘 Alpha Lanczos 缩放 + 遮罩/meta 一条命令）：`D:\Python\python.exe game/tools/ui_glass_export.py <candidate.png> --size 1024x160 --out-border <final.png> --out-mask game/data/ui/glass_masks/<name>_glassmask.png --out-meta game/data/ui/glass_masks/<key>.json`。`ui_glass_mask.py` 对触及画布边缘的包线写入 `touches_canvas_edge` 与 warnings（违反 §8 留边规则）；储备角色线素材放 `assets/ui/button/lines/<line>/` 与 `data/ui/glass_masks/lines/<line>/`。
+- 填充透明度：深色花边内部使用 BattleStyle 的浅烟玻璃 token（`GLASS_PALETTES`：tint_strength 0.32 / glass_floor 0.18 / dimming 0.02，卡面 glass_floor +0.03；有效着色约 44% vs 旧 78%，约 64% 背景可见），并给星白文字加深墨描影；三线同步。

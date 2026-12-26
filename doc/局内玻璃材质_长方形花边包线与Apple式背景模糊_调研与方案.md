@@ -301,4 +301,96 @@
   - 薇斯纳线（暗林苔绿）：**技能条 B + 任务面板 B**；
   - 奥黛塔线（暮紫星轨）：**技能条 A + 任务面板 B**。
 - **尺寸修正说明**：原 §9.6 目标暂写 1024×120；实际候选裁边宽高比约 6.6–8.0:1，为遵守 §8「不拉伸异形件」并同时满足用户「高度加宽、图标上下留空」，固定技能条画布调整为 **1024×160**（8px 透明留边 → 花边框 1008×144；50px 图标行上下各留 55px）。已用提问工具向用户确认 1024×160（截至提交时 120s 超时未答，暂按推荐的 **1024×160** 执行；若用户要更矮/更宽会再调整）。
-- **下一步（尚未做的代码/素材接入）**：`ui_glass_export.py` 增加 `--padding 8` 并导出 6 张深色素材（目标路径按角色线 key）；`ui_glass_mask.py` 加贴边告警；`BattleStyle` 增加 line→palette 表 + 深色文字/按钮/槽位 token + 按关卡的 `campaign.json` 节点 `line` 选图；技能条固定 1024×160 不拉伸（`battle.tscn` SkillBar 宿主高度 164/168）、`BattleUndoButton.SIZE=50`、掩体边界移右下角；任务面板 252×140 内缩 8px + 文字安全区；更新 catalog/金标/测试/实拍与全量门禁。
+- **后续落实记录**：下列接入项已在 §10 完成（沃雅妮莎线已接入；另两线素材/映射已储备）；原始计划保留如下：`ui_glass_export.py` 增加 `--padding 8` 并导出 6 张深色素材（目标路径按角色线 key）；`ui_glass_mask.py` 加贴边告警；`BattleStyle` 增加 line→palette 表 + 深色文字/按钮/槽位 token + 按关卡的 `campaign.json` 节点 `line` 选图；技能条固定 1024×160 不拉伸（`battle.tscn` SkillBar 宿主高度 164/168）、`BattleUndoButton.SIZE=50`、掩体边界移右下角；任务面板 252×140 内缩 8px + 文字安全区；更新 catalog/金标/测试/实拍与全量门禁。
+
+## 10. 深色玻璃接入记录（2026-12-27：沃雅妮莎线已接入；薇斯纳/奥黛塔线储备）
+
+**范围**：用户指示先接入沃雅妮莎线（夜渊霜蓝）的深色技能条 + 任务面板；薇斯纳线（暗林苔绿）与奥黛塔线（暮紫星轨）素材**单独存储、文档登记、映射就绪**，以后做到对应线关卡时可直接接上。其他局内部件以后迁移时，也要同步做另两条线的素材。
+
+### 10.1 素材导出与存放
+
+| 角色线 | 组件 | 候选 | 最终素材（工程路径） | 画布 / 花边框 / 留边 | 遮罩 + meta | catalog key |
+|---|---|---|---|---|---|---|
+| 沃雅妮莎（现行） | 技能条 | job `imy4jekrac03458` #0（A） | `game/assets/ui/button/hud_skill_strip.png` | 1024×160 / 1008×144 / 8px | `data/ui/glass_masks/hud_skill_strip_glassmask.png` + `button.hud_skill_strip.json` | `button.hud_skill_strip` |
+| 沃雅妮莎（现行） | 任务面板 | job `imy4jekrh3a43a3` #0（A） | `game/assets/ui/button/story_objective_panel.png` | 252×140 / 236×124 / 8px | `data/ui/glass_masks/story_objective_panel_glassmask.png` + `panel.story_objective.json` | `panel.story_objective` |
+| 薇斯纳（储备） | 技能条 | job `imy4jekrn820f6f` #1（B） | `game/assets/ui/button/lines/vesna/hud_skill_strip.png` | 1024×160 / 1008×144 / 8px | `data/ui/glass_masks/lines/vesna/hud_skill_strip_glassmask.png` + `button.hud_skill_strip.vesna.json` | `button.hud_skill_strip.vesna` |
+| 薇斯纳（储备） | 任务面板 | job `imy4jekrr16df12` #1（B） | `game/assets/ui/button/lines/vesna/story_objective_panel.png` | 252×140 / 236×124 / 8px | `data/ui/glass_masks/lines/vesna/story_objective_panel_glassmask.png` + `panel.story_objective.vesna.json` | `panel.story_objective.vesna` |
+| 奥黛塔（储备） | 技能条 | job `imy4jekrv9df7fd` #0（A） | `game/assets/ui/button/lines/odette/hud_skill_strip.png` | 1024×160 / 1008×144 / 8px | `data/ui/glass_masks/lines/odette/hud_skill_strip_glassmask.png` + `button.hud_skill_strip.odette.json` | `button.hud_skill_strip.odette` |
+| 奥黛塔（储备） | 任务面板 | job `imy4jekrz3df9c7` #1（B） | `game/assets/ui/button/lines/odette/story_objective_panel.png` | 252×140 / 236×124 / 8px | `data/ui/glass_masks/lines/odette/story_objective_panel_glassmask.png` + `panel.story_objective.odette.json` | `panel.story_objective.odette` |
+
+- 导出工具：`ui_glass_export.py --padding 8`（默认 8，禁止 0；裁 alpha bbox 后预乘 Alpha Lanczos 缩放到内框并放进目标画布，自动断言最外 1px 四边全透明）；`ui_glass_mask.py` 新增 `touches_canvas_edge` 告警字段（违反 §8 时写入 meta/警告）。6 张素材全部 `rounds=0 / repaired=0 / touches_canvas_edge=false / warnings=[]`、中心 alpha=0。
+- 旧浅色试点素材备份：`_rollback/battle_ui_before_dark_glass_2026-12-27/`（含旧 `hud_skill_strip.png` 1904×92、`story_objective_panel.png` 252×140、旧遮罩/meta 与 `backup.json`；更早晨雪白底在 `_rollback/battle_ui_before_liquid_glass_2026-12-27/`）。
+- catalog：默认两 key 更新为沃雅妮莎深色 provenance（`previous_sha256` 指向浅色试点；job/候选/crop/padding/inner/final_size/source+final+mask sha/refs=[]/selection=user_final_acceptance）；新增 4 个储备线 key（`reserved_for_line=true`、line 字段）；清单 **134→138 key / 164→168 文件**。
+
+### 10.2 代码改动（只表现层；逻辑层零改动）
+
+- `battle_style.gd`：新增 `GLASS_LINE_ASSETS`（三线 key/遮罩/label）与 `GLASS_PALETTES`（三线深色 token：text/text_secondary/accent/tint/tint_strength/glass_floor/dimming/slot/btn 色）；`glass_line()/set_glass_line()`、`*_key_for_line() / *_mask_path()`、`glass_overrides(kind)`、`glass_text_color()`；`hud_skill_strip_style()` / `story_objective_panel_style()` / `glass_textures()` 按当前线取图（默认 `vodyanitsa`，未知/测试回落默认）；`hud_skill_strip_style` 边距改 0（固定整图）；`apply_story_objective_label/button`、`apply_hud_slot_button` 改用当前线深色 token；新增 `fit_story_objective_label()` 在固定 140 + 安全区内按可用高度自动收缩正文（18→11px，避免长文本压花边/按钮）。
+- `battle_scene.gd`：`_ready` 顶部按 `campaign.json` 节点 `line` 调用 `BattleStyleClass.set_glass_line(_glass_line_for_level(level_id))`；当前三关均为 `vodyanitsa` → 夜渊霜蓝；以后加入 `vesna/odette` 节点自动切到储备素材。
+- `battle_hud.gd`：技能条底板改为固定 **1024×160**（锚点 0.5/1.0，offset ±512 / -164..-4，不随分辨率拉伸）；玻璃层传 `glass_overrides("hud")`；技能图标行固定在安全区 **946×50**（offset ±473 / -109..-59，居中；当前 11 槽+悔棋 50×50=666px，预留约 5 个额外技能位）；掩体边界按钮移出技能条、锚定屏幕右下角（右/下边距 16px，156×36）；`battle.tscn` SkillBar 宿主高度 124→164。
+- `story_view.gd`：任务面板保持 252×140 固定高度；文字/完成按钮内缩到花边内沿安全区（`OBJECTIVE_PAD_X=32`、`OBJECTIVE_PAD_TOP=28`、按钮 26 高 / 下边距 34 / 右边距 32、宽 68；无按钮时文字底边距 34；`fit_story_objective_label` 自动收缩）；玻璃层传 `glass_overrides("card")`；完成按钮/文字深色 token。
+- `undo_button.gd`：`SIZE` 36→**50**（与 SkillSlot 50×50 一致）；样式继续走 `apply_hud_slot_button`（现为深色切角槽）。
+- 其他未迁移件（生命/意志底板、波次条、回合横幅、角色技能面板、INFO 卡片、SKIP/INFO/技能/掩体/完成等按钮仍为旧浅色样式；掩体按钮已移右下角但样式未深色化）继续留待后续批次；后续每件迁移时同步准备三线素材（用户要求）。
+
+### 10.3 守卫/实拍/门禁
+
+- `test_battle_glass.gd` 12→**16 项**：三线整图/遮罩尺寸、最外 1px alpha=0、meta（rounds/repaired/touches/padding/SDF/interior）、按线 key 映射与配色表、深色材质参数、真实场景技能条固定 1024×160 + 图标行 946×50 + 玻璃层 + BackBufferCopy、悔棋 50×50 深色槽、掩体右下角且不与技能条相交、任务面板固定 140 + 星白文字安全区 + 深色完成按钮。
+- `test_ui_asset_catalog` 38→**39 项**：清单 138 key/168 文件；默认两 key 深色 provenance + 8px 留边；4 个储备线 key 路径/尺寸/遮罩/留边/provenance/`reserved_for_line`。
+- 同步更新：`battle_ui_skin_golden.json`（skill_strip 边距 0、objective 文字星白、objective_button 深色三态、chamfer.slot 深色三态）；`test_hud_layout`（技能条固定 1024×160 无九宫格边距）；`test_ui_battle_undo`（50×50）；`test_ui_asset_catalog` 计数。相关套件：`test_battle_glass` 16、`test_ui_asset_catalog` 39、`test_battle_ui_decoupling` 135、`test_story_view` 23、`test_objective_prompt` 11、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_ui_battle_undo` 35 全绿。
+- 实拍（本地留档 `_vendor/glass_evidence/`，按“真机截图不入库”）：`实装_深色_特训_1920x1080.png`、`实装_深色_3v3_1920x1080.png`、`实装_深色_特训_超宽2560x1080.png`、`实装_深色_特训_4x3_1024x768.png`；另验证长文本+完成按钮（自动缩字号，文字不压花边/按钮）。
+- 门禁：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS；全量 **251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s**。
+- 未验证/后续：GL 性能/GPU 未实测（每玻璃面板仍各一个全屏 BackBufferCopy + 13-tap）；仅技能条/任务面板接入深色，其余局内件仍浅色（后续逐批迁移并同步做三线素材）；薇斯纳/奥黛塔线尚未有关卡，映射/素材就绪但未在真实关卡实拍（当前三关全 vodyanitsa）；极长任务文本自动缩字号到 11px 的可读性未由用户验收；4 档宽高比已实拍 1920×1080 / 2560×1080 / 1024×768，1280×1024(5:4) 未单独截图（自动化套件通过）。
+
+## 11. 第二轮：边缘漏填补洞算法 + 浅烟玻璃（用户反馈 2026-12-27）
+
+用户反馈：① 内部填充色太深，要显著更轻、更浅；② 填充方案在边缘有明显未填充部位，在深色不透明填充下很明显；要求改进填充算法（可联网搜索并固化文档），并用更轻/更浅/更透明的填充提高容错。§10 的深色 token 与 mask 结果以本节为准。
+
+### 11.1 边缘漏填的根因
+
+- 旧算法（§8/§10）：反向泛洪从画布四边找外部；`interior` 只保留**与中心连通**的透明区；`silhouette = barrier_d ∪ main_interior`；SDF 只由这个轮廓计算。
+- 花边是镂空 openwork：缠绕藤蔓/冰晶与框架之间围出大量**封闭透明小孔**（既不通中心也不通外面）。它们既不在 `main_interior` 也不在 `barrier_d`，于是被当成外部（R=0 / SDF<0）→ 玻璃填充在靠近花边的边缘留下明显空洞；填充越深越不透明，空洞越显眼。
+- 第二轮统计：6 张最终素材中，被漏掉的封闭小孔 59–99 处/张，面积 395–4349 px（如水系技能条 59 处 / 2160 px，水系任务面板 93 处 / 810 px，奥黛塔技能条 82 处 / 4349 px）。
+
+### 11.2 联网调研与算法选择（已固化）
+
+- **SciPy `ndimage.binary_fill_holes`**（https://docs.scipy.org/doc/scipy-1.11.2/reference/generated/scipy.ndimage.binary_fill_holes.html）：对二值对象从边界泛洪，所有“到不了边界”的孔洞都补入对象——正好对应“封闭镂空小孔”。同参考中的 `binary_fill_holes(input, structure)` 与 `binary_closing` 组合是标准形态学补洞做法。
+- **OpenCV 轮廓/泛洪补洞**（`floodFill`/`findContours`+`drawContours`）：工业上同样用“外部泛洪 + 不可达为孔 / 外轮廓填充”来填内部孔洞，和 §8 反向泛洪是同一原理，只是旧实现只取了「中心连通内部」而漏掉四周封闭孔。
+- **火山引擎《如何用Python检测带缺口的图像轮廓并填补缺口？》**（https://www.volcengine.com/article/1654470）：强调先把轮廓缺口闭合（形态学膨胀/闭运算）再做内外点判定；对应本项目保留的 `close_max` 3×3 膨胀补断点（1–2px 生成缺口）。
+- **Apple Liquid Glass（WWDC25 session 219）/ Materials 思路**：材料层应是“透光 + 取背景色 + 轻量调色”，深色模式也不是用重色涂满；越浅/越透明的填充对边缘误差越宽容（少量漏填不会形成明显黑边/黑块），与用户判断一致。
+- 结论：**轮廓先闭合断点 → 反向泛洪得到主内部 → 以「主内部 ∪ 闭合包线」为初版轮廓 → `binary_fill_holes` 把全部封闭镂空小孔并入 → 在新轮廓上重算 SDF/R**。不引入手绘轮廓/手工拼装（仍只处理管线生成的整图）。
+
+### 11.3 实现与结果
+
+- `game/tools/ui_glass_mask.py`：新增 `filled_silhouette = ndimage.binary_fill_holes(silhouette0)`、`filled_holes = filled_silhouette & ~silhouette0`、8 连通孔洞计数；R=补洞后轮廓覆盖率，G=补洞后轮廓的 SDF；B=`repaired ∪ filled_holes`（审计带）；预览图用黄色高亮补洞。
+- meta 新字段：`main_interior_px`（=旧 `interior_px`，中心连通透明区）、`filled_holes_px`、`filled_holes_count`、`fill_region_px`（= `silhouette_px`）；`channels.B = repaired_gap_and_filled_hole_px`；`interior_px` 保留旧语义（用于内部透明占比与最小面积校验）。
+- `ui_glass_mask_selftest.py`：8→**10 项**（新增合成“包线带内封闭镂空孔”自测：不计入 center interior、但补洞后进入 R/SDF 且 `filled_holes_px ≥ 48`、`filled_holes_count ≥ 1`）；10/10 通过。
+- 6 张最终素材重新导出（素材 PNG 字节不变；遮罩/meta 更新）：全部 `rounds=0 / repaired=0 / warnings=[] / touches_canvas_edge=false`；补洞统计：
+
+| 素材 | 补洞处数 | 补洞面积 px | 新轮廓 `silhouette_px` | 中心内部 `interior_px` |
+|---|---|---|---|---|
+| 沃雅妮莎技能条 `hud_skill_strip.png` | 59 | 2160 | 116746 | 94846 |
+| 沃雅妮莎任务面板 `story_objective_panel.png` | 93 | 810 | 25910 | 18321 |
+| 薇斯纳技能条 `lines/vesna/hud_skill_strip.png` | 99 | 3571 | 114464 | 90708 |
+| 薇斯纳任务面板 `lines/vesna/story_objective_panel.png` | 75 | 395 | 25972 | 18867 |
+| 奥黛塔技能条 `lines/odette/hud_skill_strip.png` | 82 | 4349 | 135073 | 113581 |
+| 奥黛塔任务面板 `lines/odette/story_objective_panel.png` | 60 | 735 | 25234 | 18352 |
+
+  *注：新轮廓 = 主内部 ∪ 闭合包线 ∪ 封闭镂空孔；`interior_px` 仍只统计中心连通透明区（旧语义），`silhouette_px` = `interior_px` + 包线/补断点 + `filled_holes_px`。补洞只增加填充覆盖，不改变素材 PNG 与透明内部。
+
+### 11.4 浅烟玻璃（更轻、更浅、更透明）
+
+- `BattleStyle.GLASS_PALETTES` 三线同步调整（降低着色占比 + 提高 tint 明度）：
+
+| token | 旧（§10） | 新（§11） |
+|---|---|---|
+| tint（沃雅妮莎） | `#0B1C2E` (0.043,0.11,0.18) | `#406B8F` (0.25,0.42,0.56) |
+| tint（薇斯纳） | `#0E1D17` (0.055,0.114,0.09) | `#3D6B57` (0.24,0.42,0.34) |
+| tint（奥黛塔） | `#1A132B` (0.102,0.075,0.17) | `#5C4A80` (0.36,0.29,0.50) |
+| tint_strength / glass_floor / dimming | 0.60–0.62 / 0.44–0.46 (+卡面 0.04) / 0.14 | **0.32 / 0.18 (+卡面 0.03) / 0.02** |
+| spec_strength / inner_glow / blur_px | 0.55 / 0.045 / 10 | 0.50 / 0.025 / 11 |
+| 有效 tint 覆盖（hud） | ≈ 1-(1-0.60)(1-0.44) = 77.6% | **≈ 1-(1-0.32)(1-0.18) = 44.2%**（卡面 46.3%） |
+
+- 即约 **64% 的模糊地图背景可见**（旧约 22%），颜色显著偏浅偏灰蓝；同时把技能槽/完成按钮三态底色与边框一并提亮、降 alpha（`chamfer.slot` / `story_view.objective_button` 金标同步）。
+- 星白文字增加深墨描影（`GLASS_TEXT_SHADOW_COLOR = #04090F, α0.80`，任务正文 1px 偏移 / outline 3；完成按钮 outline 2），保证浅色/半透明玻璃与地形亮部上的可读性。
+- 新增守卫：`test_battle_glass` 16 项保持全绿，断言三线 tint 明度 0.2–0.55、`tint_strength` 0.2–0.4、`glass_floor` 0.08–0.24、`tint_strength+glass_floor ≤0.6`、`dimming ≤0.05`、`filled_holes_px>0`、`filled_holes_count>0`、`silhouette_px>interior_px`、`channels.B` 契约、文字描影 α≥0.5。相关 8 套件（glass 16 / catalog 39 / decoupling 135 / story_view 23 / objective_prompt 11 / ui_hud_layout 26 / hud_layout 22 / ui_battle_undo 35）**258 项 0 失败**。
+- 实拍（本地留档 `_vendor/glass_evidence/`）：`实装_浅烟玻璃_特训_1920x1080.png`、`实装_浅烟玻璃_3v3_1920x1080.png`、`实装_浅烟玻璃_任务面板_完成按钮.png`；放大检查技能条左端/任务面板：填充已到达花边镂空带内沿，无空洞；任务长文本+完成按钮不重叠、不压花边。
+- **未做/待办**：按用户“先不用忙着跑全量测试”，本轮只跑了相关 8 套件 258 项；**全量门禁未重跑**（上轮全量 251 套件 / 10,059 断言 / 0 失败 / WALL 55.9s 为深色接入批次的基线），`volume_fingerprints.json` 已按本轮文件重签；GL 性能/GPU 未实测；其他浅色组件仍待迁移；薇斯纳/奥黛塔线仍为储备（未实拍）。

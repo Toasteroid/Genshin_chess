@@ -83,8 +83,8 @@ func _run() -> void:
 	get_root().add_child(scene)
 	await process_frame
 	_check("场景建了悔棋按钮", scene.undo_button != null)
-	_check("按钮尺寸是 36×36（%s）" % str(scene.undo_button.custom_minimum_size),
-		scene.undo_button.custom_minimum_size == Vector2(36, 36))
+	_check("按钮尺寸是 50×50，与技能按钮一致（%s）" % str(scene.undo_button.custom_minimum_size),
+		scene.undo_button.custom_minimum_size == Vector2(50, 50))
 	_check("开局没有移动过 -> 不能悔棋", not scene.can_undo())
 
 	# 悔棋按钮的存在性先验（技能栏重建会把它带走的老 bug）
