@@ -52,7 +52,7 @@ godot --headless --path game -s res://tests/test_save_mid_battle.gd
 godot --headless --path game --quit-after 60
 ```
 
-当前基线：**247 套件 / 9,937 断言 / 0 失败 / 约 80 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **230s PASS**）。
+当前基线：**247 套件 / 9,969 断言 / 0 失败 / 约 78 秒**（默认按 CPU 自动并发（本机 24 路）+ 慢套件优先，含 ARCH_GUARD 与 20 局存档对拍；`check_volumes.ps1 -Scope shared` 全门禁 **208s PASS**）。
 
 ## 目录结构
 
@@ -77,7 +77,7 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 | [BUILD.md](BUILD.md) | **项目结构地图**（依赖树 / 公用与各章私有 / 战斗主链路 / 新增内容改哪里，图在 `doc/build/`） |
 | [AGENTS.md](AGENTS.md) | **工程硬性约定**（分层、回归纪律、内容工业化、测试预算、§15 禁止平行系统、§16 血泪教训、§0.3 素材生图管线不可擅改） |
 | [doc/开幕欢迎页_Splash技术规范与素材清单.md](doc/开幕欢迎页_Splash技术规范与素材清单.md) | **当前交接**（2026-12-26）：Splash 行业规范调研、Godot 启动图设置、Lunar-Flare Studios 第二张、十四行诗开场滚动、无 BGM/旧 welcome 退役、U64/U65 素材与门禁 |
-| [doc/战斗内UI改造_现状调查与交接.md](doc/战斗内UI改造_现状调查与交接.md) | **战斗内 UI 交接**（2026-12-26 调查 / 2026-12-27 解耦第 1–5 步）：七类划分、深浅耦合清单、可直接替换素材与尺寸契约、`BattleStyle` 唯一取图/样式入口、27+4 个战斗 key 接线与资产解析金标、BattleHud + CharacterSkillPanel + InfoPanel + 自绘型 HUD 组件 + StoryView/SaveSlotPicker 样式金标对拍、下一步分批计划与守卫 |
+| [doc/战斗内UI改造_现状调查与交接.md](doc/战斗内UI改造_现状调查与交接.md) | **战斗内 UI 交接**（2026-12-26 调查 / 2026-12-27 解耦第 1–5 步 + 宽高比守卫）：七类划分、深浅耦合清单、可直接替换素材与尺寸契约、`BattleStyle` 唯一取图/样式入口、27+4 个战斗 key 接线与资产解析金标、BattleHud + CharacterSkillPanel + InfoPanel + 自绘型 HUD 组件 + StoryView/SaveSlotPicker 样式金标对拍、战斗内 HUD/选人/存档 4 档宽高比守卫、下一步分批计划与守卫 |
 | [doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md](doc/战斗内UI视觉规范_晨雪玻璃_横平竖直.md) | **战斗内 UI 视觉规范草案 v0.1**（2026-12-27）：晨雪玻璃 + 横平竖直 + 纤细边框/边缘装饰、token、首批直接素材与 HUD 固定层规格、生成/审核/同名覆盖/验收流程（待用户审批） |
 | [doc/设置页UI改造_功能拆解与素材清单.md](doc/设置页UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：设置页左书脊 + 4×2 斜向瀑布按钮（复用路线 AI 整图）、U05 背景 job/来源、按钮统一思源宋体 28px、真实点击/视觉守卫与验证 |
 | [doc/继续游戏UI改造_功能拆解与素材清单.md](doc/继续游戏UI改造_功能拆解与素材清单.md) | 上一轮交接（2026-12-25）：继续游戏页 UI 落地、11 张新 AI 素材的 job/来源、50 槽与「03 / 50」、真实点击/视觉守卫与验证 |
@@ -115,6 +115,8 @@ cosplay_appreal/ textures/ musics/ fonts/ backgrounds/   外部美术/音频源�
 
 ## 最近更新
 
+- **2026-12-27 宽高比守卫补齐**：`test_ui_aspect.gd` 的 `PAGES` 追加 `party_select` / `saves`，并新增战斗内 HUD 4 档设计视口守卫（1920×1080 / 4:3 1920×1440 / 5:4 1920×1536 / 超宽 2560×1080）：HUD 建出、`hud.host` 可见 Button 与关键面板都在视口内；74→**104 项**全绿。只改测试，不动生产代码。详见 DECISIONS 一五三。
+- **2026-12-27 逻辑层不再持有 UI 素材路径**：`ARCH_GUARD` 新增「systems 不引用 ui」「core/systems 不持有 UI 素材路径（assets/ui）」两条检查（10→**12** 项）；图鉴头像存在性校验从 `systems/CodexCatalog` 迁到 `ui/CodexRoster.missing_avatar_entries` + `CodexPage` 逐条 `push_error`（缺图不静默）；`test_codex_page` 46→**48 项**；先红后绿（旧代码 12 项中 1 项红）。详见 DECISIONS 一五二。
 - **2026-12-27 战斗 UI 皮肤层解耦（第 5 步）**：`battle_style.gd` 追加剧本表现层段（说话人/正文/目标提示面板与「完成」三态按钮/开场标题卡的红框·遮罩·阴影/标签字号字色）与存档槽位选择段（遮罩/标题/提示）；`story_view.gd`、`save_slot_picker.gd` 的 3 处 `StyleBoxFlat` 与全部内联颜色/字号/字色覆盖改走 BattleStyle（删除 `_soft_button_box` 与 `OBJECTIVE_FONT_SIZE`，高度测量改读 `STORY_OBJECTIVE_FONT_SIZE`；删除恒等 modulate；回退改 `Color.TRANSPARENT`）；样式金标增加 `story_view`/`save_slot_picker`；`test_battle_ui_decoupling` **121 项**、`test_story_view` **23 项**、`test_pause_menu_save` **19 项**（真实场景实际样式=工厂）；先红后绿（改前 115 项中 4 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **230s PASS**；全量 **247 套件 / 9,937 断言 / 0 失败 / WALL 79.2s**。详见 DECISIONS 一五〇。
 - **2026-12-27 全量测试并发默认按 CPU 自动（本机 24 路）+ 慢套件优先**：`run_all_tests.ps1` 的 `-Concurrency` 默认 8→0（自动 `min(max(CPU,8),24)`），慢套件优先队列（save 对拍等 8 个先发），看门狗预算普通 30→45s、save 对拍 90→120s、vol3 点击 60→90s；实测 WALL **125.1s（8 路）→ 104s（16 路）→ 96s（24 路无优先）→ 79.4s（24 路 + 慢套件优先）**；门禁 **276s → 230s**。详见 DECISIONS 一五一。
 - **2026-12-27 战斗 HUD 皮肤层解耦（第 4 步）**：`battle_style.gd` 追加 5 段样式：行动轴（`order_backdrop_style/order_uid_strip_style/order_portrait_tint/order_frame_style` + 颜色/圆角 token）、回合/胜负横幅 6 色、波次条 4 色、技能槽可用/置灰 modulate 与 armed 三角/锁定字色辅助函数、顶栏量表三条调色板/文字/描边；`turn_order_bar.gd`、`turn_banner.gd`、`wave_bar.gd`、`skill_slot.gd`、`vitals_bars.gd` 改走 BattleStyle（删除 VitalsBars 两个死颜色常量）；`test_ui_battle_turn_order_bar` 改引用 BattleStyle token；样式金标增加 5 段，`test_battle_ui_decoupling` 93→**111 项**（先红后绿：改前 103 项中 10 项红）；无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes.ps1 -Scope shared` **276s PASS**；全量 **247 套件 / 9,922 断言 / 0 失败 / WALL 125.1s**。详见 DECISIONS 一四九。

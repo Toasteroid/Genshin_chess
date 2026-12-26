@@ -51,6 +51,18 @@ func _ready() -> void:
 	call_deferred("_style_scrollbar")
 
 
+## 头像文件存在性校验（2026-12-27 从逻辑层 CodexCatalog 迁来：头像目录是 UI 资产约定）。
+## 返回缺失/空 avatar 的条目说明（空数组 = 全部存在）；由 CodexPage 在加载时逐条 push_error，避免静默缺图。
+static func missing_avatar_entries(tabs: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for tab: String in ["characters", "npcs", "enemies"]:
+		for summary: Dictionary in (tabs.get(tab, []) as Array):
+			var avatar_key: String = str(summary.get("avatar", ""))
+			if avatar_key.is_empty() or not ResourceLoader.exists(AVATAR_DIR + avatar_key + ".png"):
+				out.append("%s（avatar=%s）" % [str(summary.get("id", "")), avatar_key])
+	return out
+
+
 func set_entries(entries: Array[Dictionary], selected_id: String) -> void:
 	_entries = entries.duplicate()
 	_selected_id = selected_id

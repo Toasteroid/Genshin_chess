@@ -62,6 +62,25 @@ for (const file of coreFiles) {
 }
 check('core 不引用 ui', coreUi === 0);
 
+// 1b) systems 不得引用 ui（AGENTS §8.1：逻辑层不得引用表现层）
+const uiPattern = Array.from(uiClasses).join('|');
+let systemsUi = 0;
+for (const file of systemFiles) {
+  const text = stripComments(read(file));
+  const hitPath = /res:\/\/scripts\/ui\//.test(text) || /res:\/\/scenes\/ui\//.test(text);
+  const hitClass = uiPattern.length > 0 && new RegExp('\\b(' + uiPattern + ')\\b').test(text);
+  if (hitPath || hitClass) { systemsUi++; console.log('  反向边：' + rel(file) + ' -> ui'); }
+}
+check('systems 不引用 ui', systemsUi === 0);
+
+// 1c) 逻辑层不得持有 UI 素材路径（AGENTS §8.1 + 战斗 UI 解耦：core/systems 不出现 res://assets/ui/）
+let uiAssetRefs = 0;
+for (const file of [...coreFiles, ...systemFiles]) {
+  const text = stripComments(read(file));
+  if (/res:\/\/assets\/ui\//.test(text)) { uiAssetRefs++; console.log('  UI 素材路径：' + rel(file)); }
+}
+check('core/systems 不持有 UI 素材路径（assets/ui）', uiAssetRefs === 0);
+
 // 2) systems 不得引用 core（路径或 core class_name）
 let systemsCore = 0;
 for (const file of systemFiles) {

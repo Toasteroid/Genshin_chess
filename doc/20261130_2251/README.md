@@ -1,6 +1,6 @@
 # 当前阶段快照（2026-12-06 更新）
 
-> 注：本快照里的 **214 套件 / 8,600 断言** 是历史数字；当前基线是 **247 套件 / 9,937 断言**（见根 `README.md` / `AGENTS.md`）。继续游戏页与设置页已于 2026-12-25 改版，图鉴页已于 2026-12-26 改为单位 JSON `codex` 块驱动的只读档案页；开幕欢迎页同日改为 Godot 启动图 → Lunar-Flare Studios Splash → 十四行诗开场滚动 → 主页，全程无 BGM，旧 welcome 页与 welcome.ogg 退役。2026-12-27：战斗内 UI 素材解耦第 1 步完成（`BattleStyle` 唯一取图入口 + 集中清单 114 key / 144 文件 + 逻辑层移除 UI 素材路径 + 35 项语义→路径金标对拍）；同日晚第 2–5 步完成 BattleHud / CharacterSkillPanel / InfoPanel、自绘型组件（TurnOrderBar、TurnBanner、WaveBar、SkillSlot、VitalsBars）与 StoryView / SaveSlotPicker 的样式提取（`BattleStyle` 样式工厂 + `battle_ui_skin_golden.json` 样式金标对拍）；全量测试默认并发改为按 CPU 自动（24 路）+ 慢套件优先（WALL ~80s）；战斗内 UI 视觉规范草案 v0.1 已出，待用户审批。
+> 注：本快照里的 **214 套件 / 8,600 断言** 是历史数字；当前基线是 **247 套件 / 9,969 断言**（见根 `README.md` / `AGENTS.md`）。继续游戏页与设置页已于 2026-12-25 改版，图鉴页已于 2026-12-26 改为单位 JSON `codex` 块驱动的只读档案页；开幕欢迎页同日改为 Godot 启动图 → Lunar-Flare Studios Splash → 十四行诗开场滚动 → 主页，全程无 BGM，旧 welcome 页与 welcome.ogg 退役。2026-12-27：战斗内 UI 素材解耦第 1 步完成（`BattleStyle` 唯一取图入口 + 集中清单 114 key / 144 文件 + 逻辑层移除 UI 素材路径 + 35 项语义→路径金标对拍）；同日晚第 2–5 步完成 BattleHud / CharacterSkillPanel / InfoPanel、自绘型组件（TurnOrderBar、TurnBanner、WaveBar、SkillSlot、VitalsBars）与 StoryView / SaveSlotPicker 的样式提取（`BattleStyle` 样式工厂 + `battle_ui_skin_golden.json` 样式金标对拍）；全量测试默认并发改为按 CPU 自动（24 路）+ 慢套件优先（WALL ~78s）；ARCH_GUARD 新增 systems→ui 与 assets/ui 两条检查（CodexCatalog 头像校验迁 UI）；`test_ui_aspect` 补 party_select/saves 页面 + 战斗内 HUD 4 档宽高比守卫（104 项）；战斗内 UI 视觉规范草案 v0.1 已出，待用户审批。
 
 ## 〇、本章（第二关 / 2026-12-13）加的一条硬索引
 

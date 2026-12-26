@@ -40,6 +40,17 @@ func _run() -> void:
 			if not _find_summary(entries, id).is_empty():
 				placeholder_hits.append(id)
 	_check("占位/技术单位不进图鉴（异常 %s）" % str(placeholder_hits), placeholder_hits.is_empty())
+	# 2026-12-27：头像存在性校验从逻辑层 CodexCatalog 迁到表现层（CodexRoster.missing_avatar_entries）
+	var real_missing: Array[String] = CodexRoster.missing_avatar_entries(tabs)
+	_check("图鉴全部单位头像存在（缺失 %s）" % str(real_missing), real_missing.is_empty())
+	var broken_tabs: Dictionary = {
+		"characters": [{"id": "fake_missing", "avatar": "没有这张图_xyz"}, {"id": "fake_empty", "avatar": ""}],
+		"npcs": [],
+		"enemies": [],
+	}
+	var missing: Array[String] = CodexRoster.missing_avatar_entries(broken_tabs)
+	_check("头像缺失/空 avatar 会被 CodexRoster 报出（%s）" % str(missing),
+		missing.size() == 2 and missing[0].contains("fake_missing") and missing[1].contains("fake_empty"))
 
 	# 数据面来源：每个条目都能回到单位 JSON，且技能已展开为字典，长字段原样带入。
 	var data_ok: bool = true

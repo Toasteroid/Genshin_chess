@@ -4225,3 +4225,38 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - ⚠️ 编码：`run_all_tests.ps1` 含中文注释且由 Windows PowerShell 5.1 执行，**必须保留 UTF-8 BOM**（本轮编辑曾丢失 BOM 导致 5.1 解析失败；已恢复并写入本记录）。
 - **验证**：`powershell -NoProfile -File game/tools/run_all_tests.ps1`（默认）→ 247 套件 / 9,937 断言 / 0 失败 / WALL **79.4s**（SLOWEST=test_save_random_parity 79.4s；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0）；`check_volumes.ps1 -Scope shared` **230s PASS**（WALL 79.2s；四卷指纹不变、digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11）。同轮还实测 16 路 104s、24 路（无慢套件优先）96s 作为对照。
 - **影响面**：只改 `game/tools/run_all_tests.ps1` 与文档基线；不改任何测试脚本/断言；8 路仍可通过 `-Concurrency 8` 复现旧墙钟。
+
+---
+
+## 一五二、2026-12-27 逻辑层不再持有 UI 素材路径：图鉴头像校验迁到表现层 + ARCH_GUARD 新增「systems 不引用 ui」「core/systems 不含 res://assets/ui/」
+
+**背景**：AGENTS §8.1 规定 core/systems 不得出现对 scripts/ui 的任何引用；战斗 UI 解耦第 1 步已清掉 `core/ai/enemy_intent.gd` 的贴图职责；全仓扫描发现最后一处逻辑层持有 UI 素材路径的是 `systems/campaign/codex_catalog.gd` 的 `AVATAR_DIR = res://assets/ui/avatar/avatar_circle/`（用于图鉴加载时校验头像存在）。ARCH_GUARD 原来只有「core 不引用 ui」「systems 不引用 core」「shared 零出边」，没有覆盖 systems→ui 与 UI 素材路径。
+
+**落地决策**：
+- `tools/tests/test_architecture.mjs` 新增两条检查（检查数 10→**12**）：
+  - `systems 不引用 ui`：扫描 `scripts/systems` 的 `res://scripts/ui/`、`res://scenes/ui/` 与 ui 层 class_name；当前 0 命中。
+  - `core/systems 不持有 UI 素材路径（assets/ui）`：扫描 `scripts/core` + `scripts/systems` 的 `res://assets/ui/`；当前 0 命中。
+- `systems/campaign/codex_catalog.gd`：删除 `AVATAR_DIR` 常量与头像存在性校验，加注释说明头像校验归表现层；其余 codex 装配/排序/错误日志不变。
+- `ui/codex_roster.gd`：新增 `static func missing_avatar_entries(tabs) -> Array[String]`（沿用本组件 `AVATAR_DIR`，遍历 characters/npcs/enemies，空 avatar 或文件不存在都记入）。
+- `ui/codex_page.gd`：`_ready` 加载 `_tabs` 后立即调用 `CodexRoster.missing_avatar_entries(_tabs)`，逐条 `push_error("CodexPage: 单位头像缺失或文件不存在：...")` —— 保持「缺图不静默」且报错时机与原来一致（打开图鉴页即报）。
+- **测试**：`test_codex_page.gd` 46→**48 项**（真实数据头像全在；假 tabs 的缺失/空 avatar 会被 `CodexRoster.missing_avatar_entries` 报出）。**先红后绿**：先加 ARCH_GUARD 两条检查，旧代码 12 项中 1 项红（`UI 素材路径：scripts/systems/campaign/codex_catalog.gd`），迁移后 12 项全绿。
+- **依赖方向**：逻辑层不再知道任何 UI 素材路径；图鉴页 → CodexCatalog（读数据）+ CodexRoster（UI 资源约定）；无新增反向边、无环；状态所有者不变（纯校验迁移）。
+- **未做 / 下一步**：`ui/codex_stage.gd`、`ui/codex_roster.gd`、`ui/party_select_widgets.gd` 仍各自持有 avatar_circle 路径常量（同层 UI 重复，属可选收口）；战斗内 B/C 类表现样式与 `pause_menu`/`HeroPortrait` 尚未抽；视觉规范 v0.1 待用户审批。
+
+---
+
+## 一五三、2026-12-27 宽高比守卫补齐：局外 `party_select`/`saves` 页面 + 战斗内 HUD 4 档设计视口
+
+**背景**：`test_ui_aspect.gd`（4:3 / 5:4 / 超宽守卫）此前只覆盖 studio_splash / opening_poem / home / settings / level_select / codex 六个局外页面；换皮/改 HUD 前战斗内画面与选人/存档页没有宽高比越界守卫（2026-12-26 调查已列为待办）。
+
+**落地决策**：
+- `PAGES` 追加 `res://scenes/ui/party_select.tscn`、`res://scenes/ui/saves.tscn`：每个页面 × 4 档窗口（1920×1080 / 1024×768 / 1280×1024 / 2560×1080）验「可加载 + 铺满设计视口 + 可见按钮都在视口内」（+18 项）。
+- 新增 `_test_battle_hud_fit()`：每档窗口建一个 `SubViewport`（设计视口 1920×1080 / 1920×1440 / 1920×1536 / 2560×1080）实例化 `scenes/tests/battle_3v3.tscn`，4 帧后断言：
+  - HUD 建出（`battle.hud != null and hud.host != null`）；
+  - `hud.host` 子树内**可见 Button** 的 global rect 都在视口内（±2px）；
+  - 关键面板（top_bar / wave_bar / turn_order_bar / skill_panel / round_label / character_skill_toggle / info_toggle / cover_button）同在视口内（跳过隐藏项）。
+  每档 3 项 × 4 = +12 项。
+- `test_ui_aspect.gd` 74→**104 项**，全绿（4 档下越界均为 0）。
+- **说明**：`BattleHud` 是 RefCounted（`hud.host` 才是节点子树）；首版直接对 hud 调 `find_children` 触发 SCRIPT ERROR，而脚本汇总仍显示 0 失败（函数被中止）——已改为 `hud.host.find_children` 并确认运行输出无 SCRIPT ERROR，全量门禁（会捕获 SCRIPT ERROR）通过。
+- **影响面**：只改 `tests/test_ui_aspect.gd`；不改生产代码/数据/资产；依赖方向无变化。
+- **未做 / 下一步**：战斗内具体控件位置随宽高比变化的「布局满意度」（如行动轴与波次条是否相撞）未断言；1920×1080 实拍基线截图重采待换皮阶段；视觉规范 v0.1 待审批。

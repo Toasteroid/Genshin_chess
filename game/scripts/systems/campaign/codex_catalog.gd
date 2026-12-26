@@ -4,8 +4,9 @@ extends RefCounted
 ## 扫描 data/units，只有带 codex 块的单位进入图鉴；技能由 ContentRegistry 展开。
 ## 不再读取 data/codex/codex.json / npc_docs.json（旧静态清单已退役）。
 
+## 头像文件存在性校验属表现层资源约定（AVATAR_DIR 在 UI 层）；2026-12-27 起由
+## CodexRoster.missing_avatar_entries / CodexPage 负责，逻辑层不再出现 res://assets/ui/ 路径。
 const UNITS_DIR: String = "res://data/units/"
-const AVATAR_DIR: String = "res://assets/ui/avatar/avatar_circle/"
 const TABS: Array[String] = ["characters", "npcs", "enemies"]
 const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 
@@ -59,10 +60,6 @@ static func _append_unit(tabs: Dictionary, raw: Dictionary, path: String) -> voi
 	if str(summary.get("name_en", "")).strip_edges().is_empty():
 		push_error("CodexCatalog: 单位缺少 name_en，请在 %s 里补上（id=%s）" % [path, id])
 		summary["name_en"] = id
-	var avatar_key: String = str(summary.get("avatar", ""))
-	if avatar_key.is_empty() or not ResourceLoader.exists(AVATAR_DIR + avatar_key + ".png"):
-		push_error("CodexCatalog: 单位头像缺失或文件不存在（id=%s，avatar=%s，目录=%s）"
-			% [id, avatar_key, AVATAR_DIR])
 	(tabs[tab] as Array).append(summary)
 
 

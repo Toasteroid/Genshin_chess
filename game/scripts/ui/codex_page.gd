@@ -113,6 +113,8 @@ func _ready() -> void:
 	_serif = load(SERIF_FONT_PATH) as Font
 	_sans = load(SANS_FONT_PATH) as Font
 	_tabs = CodexCatalogClass.load_tabs()
+	for missing: String in CodexRoster.missing_avatar_entries(_tabs):
+		push_error("CodexPage: 单位头像缺失或文件不存在：%s（目录=%s）" % [missing, CodexRoster.AVATAR_DIR])
 	_by_id.clear()
 	for tab: String in TAB_ORDER:
 		for summary: Dictionary in (_tabs.get(tab, []) as Array):

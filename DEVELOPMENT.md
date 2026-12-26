@@ -134,7 +134,7 @@
      覆盖 **10 个内容族**：units / skills / weapons / hediffs / ai / target_profiles / **equipments** / **reactions** / maps / story。
      内容族只在一处登记：`systems/assembly/content_families.gd`（审计/指纹/校验器/运行时查表/V9 白名单全部由它派生）。
    - `ContentValidator`：上面 10 个内容族每个文件必须显式 `volume`（缺失 = 错误，不默认 shared）。
-   - `tools/tests/test_architecture.mjs`（node）：依赖方向（core 不引 ui、systems 不引 core、shared 零出边）+
+   - `tools/tests/test_architecture.mjs`（node）：依赖方向（core 不引 ui、systems 不引 core / 不引 ui、core/systems 不持有 UI 素材路径 assets/ui、shared 零出边）+
      **共享层禁章/关卡字面量**（`volN` / 关卡 id）+ 改动过的逻辑文件必须有测试引用。
      **2026-12-07 起并入全量门禁**：`run_all_tests.ps1` 会输出 `ARCH_GUARD=PASS|FAIL`，
      以前它只在文档里"存在"，没人自动跑（等于没有）。

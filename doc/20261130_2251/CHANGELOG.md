@@ -1,5 +1,16 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（宽高比守卫补齐：选人/存档页 + 战斗内 HUD 四档设计视口）
+
+- **测试**：`test_ui_aspect.gd` PAGES 追加 `party_select.tscn`、`saves.tscn`；新增 `_test_battle_hud_fit()` 在 1920×1080 / 1920×1440（4:3）/ 1920×1536（5:4）/ 2560×1080（超宽）四档设计视口里实例化 `battle_3v3.tscn`，断言 HUD 建出、`hud.host` 可见 Button 与关键面板都在视口内；74→**104 项**全绿。
+- **门禁**：无生产代码/数据/资产变更 → 四卷指纹不变；全量 **247 套件 / 9,969 断言 / 0 失败 / WALL 77.8s**；`check_volumes -Scope shared` **208s PASS**；ARCH_GUARD / COMMIT_GUARD PASS、SMOKE_EXIT=0。详见 DECISIONS 一五三。
+
+## 2026-12-27（逻辑层不再持有 UI 素材路径：图鉴头像校验迁到 UI + ARCH_GUARD 两条新检查）
+
+- **架构守卫**：`test_architecture.mjs` 新增「systems 不引用 ui」与「core/systems 不持有 UI 素材路径（assets/ui）」两条检查（10→**12** 项）；先红后绿（旧代码 `codex_catalog.gd` 命中 assets/ui）。
+- **迁移**：`systems/campaign/codex_catalog.gd` 删除 `AVATAR_DIR` 与头像存在性校验；`ui/codex_roster.gd` 新增 `missing_avatar_entries(tabs)`；`ui/codex_page.gd` 加载后逐条 `push_error`（缺图不静默）；`test_codex_page` 46→**48 项**。
+- **门禁**：`test_architecture` 12/12；`test_codex_page` 48/48；四卷指纹不变；全量 **247 套件 / 9,969 断言 / 0 失败 / WALL 77.8s**；`check_volumes -Scope shared` **208s PASS**。详见 DECISIONS 一五二。
+
 ## 2026-12-27（全量测试并发默认按 CPU 自动（24 路）+ 慢套件优先）
 
 - **工具**：`game/tools/run_all_tests.ps1` 的 `-Concurrency` 默认 8 → 0（自动 = `min(max(CPU,8),24)`，本机 24 路），新增慢套件优先队列（save 对拍等 8 个慢套件先发）；看门狗预算普通 30→45s、save 对拍 90→120s、vol3 点击 60→90s；恢复 UTF-8 BOM（PowerShell 5.1 解析中文注释必需）。
