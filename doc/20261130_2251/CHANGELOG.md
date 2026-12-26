@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（调研·UI 色块过渡与场景融合：行业方案与下一轮解决方案文档）
+
+- 新增 doc/UI色块过渡与场景融合_行业调研与解决方案.md：用户实拍量化取证（面板亮度 0.80–0.92 / 可见 alpha 0.99–1.00 / 冷蓝白 197–231° vs 地图 0.33 / 29°）+ 行业方案（Apple Liquid Glass / HIG Materials、Windows Acrylic/Mica、Chrome soft-edge fade、imgix gradient scrim、WCAG 2.2 SC 1.4.11、M3 dynamic color、Godot screen-reading shader）+ 「晨雪雾化玻璃」三层表面系统提案与下一轮 P0–P4 计划/验收指标。
+- 本轮仅调研与文档，不改运行时代码/素材。详见该文档。
+
+
 ## 2026-12-27（第 22 批·BOSS 顶栏血条实拍）
 
 - 新增 tools/showcase/boss_bar_shot.gd：真实 battle_anisya_slam_ui.tscn + 探针注入带盾 Normal 与 BOSS，验证 BossHealthBars 只显示 BOSS（boss_bars=[912]）、PROBE 日志 shield_text=9/9 3/3。

@@ -251,3 +251,7 @@
 
 - 新增 tools/showcase/boss_bar_shot.gd：真实 battle_anisya_slam_ui.tscn + 探针带盾 Normal / BOSS；PROBE 日志 shield_text=9/9 3/3、boss_bars=[912]（顶栏仅 BOSS，棋盘头顶不重复）。
 - 实拍 doc/战斗内UI替换_第二十二批_BOSS顶栏与护盾血条_测试场景_1920x1080.png：霜白细框 + 红色 HP 段 + 冰银蓝护盾段 + 红/银数字清晰；无代码/素材改动。
+
+---
+
+下一轮目标：UI 色块过渡与场景融合（行业调研 + 「晨雪雾化玻璃」三层表面系统提案）见 doc/UI色块过渡与场景融合_行业调研与解决方案.md。
