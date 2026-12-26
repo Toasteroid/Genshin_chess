@@ -4390,3 +4390,33 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 门禁：`check_volumes -Scope shared` **PASS（228s）**；全量 **247 套件 / 9,993 断言 / 0 失败 / WALL 79.9s**；ARCH/COMMIT PASS、SMOKE_EXIT=0。
 - 影响面：写 `battle_style.gd`（token + info_pill）、`info_panel.gd`（文字色来源 + chip）、`battle_ui_skin_golden.json`、`test_battle_ui_decoupling.gd`、实拍 PNG、文档；无 data/assets 变更（四卷指纹不变）；用户路径：INFO 面板（战斗信息/当前角色/选中目标/开火预判/状态行）与顶部 Toast——布局/点击穿透/只读/自动淡出不变。
 - 未做 / 下一步：按用户新指示用 `game_material` 逐件生成「周边缠绕装饰的细边」晨雪玻璃面板（角色技能面板/INFO 卡片/展开按钮/底部技能横条等，九宫格或整图），替换当前纯 StyleBoxFlat 浅底；行动轴/回合横幅/波次条/目标面板；三个条与四档血条框；台词框重做。
+
+---
+
+## 一六一、2026-12-27 规范 v1.0 第六批（大件·装饰面板）：角色技能面板底板改插件生成九宫格装饰面板（用户亲自把关：候选 1）
+
+**背景**：用户指示「浅玻璃面板偏素，可通过插件生成带有周边缠绕装饰的细边面板，每一件单独定制生成；这部分我需要自己把关」。第 1 件「角色技能面板」生成 2 候选（job `imy402q8q7323a8`，参考 ui_skill_icon_frame.png + ui_header_plate.png 材质），用户选定**候选 1**。
+
+**落地决策**：
+- 新增素材：`button.panel_character_skill` → `res://assets/ui/button/panel_character_skill.png`（1024×1024 生成图 → 预乘 Lanczos 缩到 **512×512**；晨雪玻璃 + 周边缠绕霜花卷草细边 + 中央留白；provenance：job `imy402q8q7323a8` index 1、approved、selection `user_final_acceptance`、source/final sha256、processing `alpha_premultiplied_lanczos_resize`、refs[2]、new_asset）；清单登记 **114 key/144 文件 → 115 key/145 文件**。
+- **九宫格接入**：`character_panel_style()` 由 StyleBoxFlat 改为 `StyleBoxTexture`（texture = 新图；texture_margin 四边 **70**）；`CHARACTER_PANEL_TEXTURE_KEY / _MARGIN` 常量入 `catalog_keys()`；金标 `character_panel.panel` 改为 `{texture, margin: 70}`；`test_battle_ui_decoupling` 对拍改为纹理路径 + 四边边距。
+- **布局适配**：装饰带 70px 若按原宿主 428×450 会把文字挤进装饰区（试过 140 边距/256 缩图两版均不可用：文字落在透明边/装饰上或装饰过细不可见）→ 最终**宿主放大到 500×520**（`battle_hud.gd` offsets 84..584 / -690..-170），`character_skill_panel.gd` 内边距改 70/70/60/54（内容宽 360 = ROW_MIN_WIDTH）；面板位置/展开开关/行点击语义不变。
+- 测试：`test_ui_asset_catalog` **34 项**（新增：装饰底板 512×512 九宫格 70 + 用户亲自验收 provenance；计数 145/115）；`test_battle_ui_decoupling` 132（key 数 31→32，金标对拍改纹理/边距）、`test_character_skill_panel` 18（面板样式改比 StyleBoxTexture 纹理/边距）、`test_ui_aspect` 104 全绿；`--import` 重导入。
+- 实拍：`doc/战斗内UI替换_第六批_角色技能面板装饰底_3v3_我方回合_1920x1080.png`（--open-panels；放大核对：四角霜花/缠绕卷须清晰、文字在玻璃内区深墨可读）。
+- 门禁：`check_volumes -Scope shared` **PASS（226s）**；全量 **247 套件 / 9,994 断言 / 0 失败 / WALL 80.1s**；ARCH/COMMIT PASS、SMOKE_EXIT=0。
+- 影响面：写 `panel_character_skill.png`(+.import)、`ui_asset_catalog.json`、`battle_style.gd`、`character_skill_panel.gd`、`battle_hud.gd`、金标、`test_ui_asset_catalog.gd`、`test_battle_ui_decoupling.gd`、`test_character_skill_panel.gd`、实拍 PNG、文档；读 CharacterSkillPanel / BattleHud；用户路径：左下角色技能面板（展开按钮/面板位置/行点击/只读展示）——位置略放大（500×520），开关/点击语义不变。
+- 未做 / 下一步：其余大件按「每件单独生成 + 用户亲自把关」继续：INFO 三张卡片、展开按钮（技能/INFO/掩体）、底部技能横条、行动轴/回合横幅/波次条/目标面板、Toast；三个条与四档血条框；台词框重做。
+
+---
+
+## 一六二、2026-12-27 UI 文案禁用分隔符「·」「|」修复：角色技能面板 3 处 + 守卫（用户 2026-12-27 指出）
+
+**背景**：用户指出「UI 面板上严禁出现『·』和『|』这两个分隔符。当前单位 · X 个技能同样是违例（人物名字里的 · 不算）」（沿自局外 UI 改造口径：界面文案不使用「·」「|」分隔符、不写可由画面推导的重复计数）。
+
+**落地决策**：
+- `character_skill_panel.gd` 3 处改文案：① 提示 `"当前单位 · %d 个技能"` → `"当前单位的角色技能"`（同时去掉废话计数）；② 行元信息 `"AP %d · CD %d"` → `"AP %d，CD %d"`（全角逗号）；③ 原因拼接 `"%s · %s"` → `"%s，%s"`。
+- 守卫：`test_battle_ui_decoupling` 新增检查（脚本内不得含「·」与「· 」、不得含「 个技能」、必须为合规文案），132→**133 项**。
+- 全量扫描：`scripts/ui` 递归 + `data/ui` 仅剩人物名（story_view 罗马音映射表）与注释/内部键拼接（`"|".join` 等非界面文案）含「|」，无其他界面文案违例。
+- 指纹：新增 `panel_character_skill.png` 改变了共享资产 → 首次门禁 `test_volume_fingerprints` 报 4 项红（预期），按流程重签 `volume_fingerprints.json` 后复跑。
+- 门禁：`check_volumes -Scope shared` **PASS（226s）**；全量 **247 套件 / 9,995 断言 / 0 失败 / WALL 80.1s**。
+- 影响面：写 `character_skill_panel.gd`、`test_battle_ui_decoupling.gd`、`volume_fingerprints.json`、文档；用户路径：左下角色技能面板提示/行元信息/原因文案（语义不变，仅去掉禁用分隔符与计数）。

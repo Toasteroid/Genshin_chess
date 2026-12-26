@@ -116,7 +116,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 31 个清单 key（实际 %d）" % keys.size(), keys.size() == 31)
+	_check("BattleStyle 登记 32 个清单 key（实际 %d）" % keys.size(), keys.size() == 32)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -362,6 +362,10 @@ func _test_info_text_skin_extraction() -> void:
 		and info_src.contains("BattleStyleClass.INFO_TEXT_DIM")
 		and info_src.contains("BattleStyleClass.info_pill(")
 		and not info_src.contains("UiStyleClass.pill("))
+	var panel_src: String = FileAccess.get_file_as_string("res://scripts/ui/battle/character_skill_panel.gd")
+	_check("BattleCharacterSkillPanel 文案不使用禁用分隔符「·」「|」与废话计数",
+		not panel_src.contains("·") and not panel_src.contains("· ")
+		and not panel_src.contains(" 个技能") and panel_src.contains("当前单位的角色技能") and panel_src.contains("AP %d，CD %d"))
 
 
 ## 延后批次画面（暂停菜单 / 结算页 / 悔棋按钮）的皮肤层解耦守卫。
@@ -552,8 +556,16 @@ func _test_component_skin_parity() -> void:
 		return
 	var golden: Dictionary = raw as Dictionary
 	var cg: Dictionary = golden.get("character_panel", {}) as Dictionary
-	_check("皮肤金标：角色技能面板底（bg/边/圆角）",
-		_style_matches(BattleStyleClass.character_panel_style(), cg.get("panel", {}) as Dictionary))
+	var cpanel_style: StyleBoxTexture = BattleStyleClass.character_panel_style() as StyleBoxTexture
+	var cpanel_spec: Dictionary = cg.get("panel", {}) as Dictionary
+	var cpanel_tex: Texture2D = cpanel_style.texture if cpanel_style != null else null
+	_check("皮肤金标：角色技能面板底（九宫格装饰面板纹理/边距）",
+		cpanel_style != null and cpanel_tex != null
+		and cpanel_tex.resource_path == str(cpanel_spec.get("texture", ""))
+		and cpanel_style.texture_margin_left == int(cpanel_spec.get("margin", -1))
+		and cpanel_style.texture_margin_right == int(cpanel_spec.get("margin", -1))
+		and cpanel_style.texture_margin_top == int(cpanel_spec.get("margin", -1))
+		and cpanel_style.texture_margin_bottom == int(cpanel_spec.get("margin", -1)))
 	var row_spec: Dictionary = cg.get("row", {}) as Dictionary
 	var row_style: StyleBoxFlat = BattleStyleClass.character_row_style()
 	_check("皮肤金标：角色技能行（bg/圆角/内边距/无边框）",

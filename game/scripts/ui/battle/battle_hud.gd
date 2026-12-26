@@ -335,9 +335,10 @@ func _build_character_skill_panel(on_skill_pressed: Callable) -> void:
 	character_skill_host.anchor_top = 1.0
 	character_skill_host.anchor_right = 0.0
 	character_skill_host.anchor_bottom = 1.0
+	# 2026-12-27 第 6 批：装饰面板九宫格边饰带 70px → 宿主放大到 500×520（内区 360 宽 = ROW_MIN_WIDTH）
 	character_skill_host.offset_left = 84.0
-	character_skill_host.offset_right = 512.0
-	character_skill_host.offset_top = -620.0
+	character_skill_host.offset_right = 584.0
+	character_skill_host.offset_top = -690.0
 	character_skill_host.offset_bottom = -170.0
 	character_skill_host.visible = false
 	hud.add_child(character_skill_host)

@@ -131,20 +131,8 @@
   },
   "character_panel": {
     "panel": {
-      "bg": [
-        0.85,
-        0.94,
-        1,
-        0.72
-      ],
-      "border": [
-        0.17,
-        0.29,
-        0.39,
-        0.9
-      ],
-      "border_width": 1,
-      "radius": 12
+      "texture": "res://assets/ui/button/panel_character_skill.png",
+      "margin": 70
     },
     "row": {
       "bg": [

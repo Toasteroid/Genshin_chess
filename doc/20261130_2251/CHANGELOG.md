@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第六批·大件·装饰面板：角色技能面板底板，用户亲自把关候选 1）
+
+- **素材**：新增 `button.panel_character_skill`（`panel_character_skill.png`）：`game_material` job `imy402q8q7323a8` 候选 1（用户亲自选定），1024×1024 → 预乘 Lanczos 512×512；晨雪玻璃 + 周边缠绕霜花卷草细边 + 中央留白；清单 **115 key / 145 文件**（原 114/144）；provenance `selection: user_final_acceptance`。
+- **接入**：`BattleStyle.character_panel_style()` 改 `StyleBoxTexture`（九宫格 70）；`catalog_keys()` 32 key；金标 `character_panel.panel` 改纹理/边距；角色技能面板宿主放大 500×520（`battle_hud.gd`）、内边距 70/70/60/54（`character_skill_panel.gd`，内容宽 360 = ROW_MIN_WIDTH），开关/点击语义不变。
+- **测试**：`test_ui_asset_catalog` **34 项**（新素材 512×512/九宫格 70/provenance）；`test_battle_ui_decoupling` 132（key 数 32、金标纹理/边距对拍）；`test_character_skill_panel` 18（面板样式改比 StyleBoxTexture）；`test_ui_aspect` 104 全绿；`--import`。
+- **实拍**：`doc/战斗内UI替换_第六批_角色技能面板装饰底_3v3_我方回合_1920x1080.png`（放大核对：霜花/卷须清晰、文字在玻璃内区深墨可读）。
+- **门禁**：`check_volumes -Scope shared` **226s PASS**；全量 **247 套件 / 9,994 断言 / 0 失败 / WALL 80.1s**。详见 DECISIONS 一六一。
+
 ## 2026-12-27（规范 v1.0 第五批·大件·HUD 浅玻璃：INFO 面板 + Toast 浅底化 + 药丸文字深墨）
 
 - **token 浅底化**：`battle_style.gd` INFO 卡片/药丸/文字/hediff 条/强调与语义色按浅底适配（accent_current #2f7bff、target #c2571f、highlight #8a6a12、error #a8323d、chip_hp #1f7a55、chip_will #8a6a12、chip_ap #2f7bff、chip_evade #b4501f、chip_armor #38536b；BB 串同步）；Toast 浅玻璃 + 深蓝墨字。

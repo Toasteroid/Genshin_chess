@@ -81,7 +81,8 @@ static func catalog_keys() -> Array[String]:
 	for key: Variant in INTENT_ICON_KEYS.values():
 		raw.append(str(key))
 	for key: String in [HP_BAR_PLATE_KEY, ARMOR_ICON_KEY, UNDO_ICON_KEY,
-			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY]:
+			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY,
+			CHARACTER_PANEL_TEXTURE_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -281,6 +282,9 @@ static func apply_hud_cover_button(button: Button) -> void:
 
 
 ## ---- 角色技能面板（CharacterSkillPanel）样式（2026-12-27 第 3 步解耦：原值取自该组件）----
+## 2026-12-27 第 6 批（大件·装饰面板）：角色技能面板底板改九宫格纹理（用户亲自验收的插件产物）。
+const CHARACTER_PANEL_TEXTURE_KEY: String = "button.panel_character_skill"
+const CHARACTER_PANEL_TEXTURE_MARGIN: int = 70
 const SKILL_PANEL_BG: Color = Color(0.85, 0.94, 1.0, 0.72)
 const SKILL_PANEL_BORDER: Color = Color(0.17, 0.29, 0.39, 0.9)
 const SKILL_PANEL_RADIUS: int = 12
@@ -304,8 +308,18 @@ const SKILL_ROW_DISABLED_ICON_MODULATE: Color = Color(1, 1, 1, 0.38)
 const SKILL_ROW_DISABLED_NAME_MODULATE: Color = Color(1, 1, 1, 0.62)
 
 
-static func character_panel_style() -> StyleBoxFlat:
-	return _hud_flat(SKILL_PANEL_BG, SKILL_PANEL_BORDER, SKILL_PANEL_RADIUS, 1)
+static func character_panel_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(CHARACTER_PANEL_TEXTURE_KEY)
+
+
+static func character_panel_style() -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = character_panel_texture()
+	style.texture_margin_left = CHARACTER_PANEL_TEXTURE_MARGIN
+	style.texture_margin_right = CHARACTER_PANEL_TEXTURE_MARGIN
+	style.texture_margin_top = CHARACTER_PANEL_TEXTURE_MARGIN
+	style.texture_margin_bottom = CHARACTER_PANEL_TEXTURE_MARGIN
+	return style
 
 
 static func character_row_style() -> StyleBoxFlat:

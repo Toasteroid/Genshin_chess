@@ -35,13 +35,13 @@ func _run() -> void:
 		_check("场景建出角色技能面板", panel != null)
 		_check("场景建出左侧技能按钮", scene.hud.character_skill_toggle != null)
 		if panel != null:
-			var panel_style: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
-			var want_panel: StyleBoxFlat = BattleStyleClass.character_panel_style()
-			_check("面板底样式来自 BattleStyle 皮肤入口（bg/边/圆角/边框一致）",
-				panel_style != null and panel_style.bg_color.is_equal_approx(want_panel.bg_color)
-				and panel_style.border_color.is_equal_approx(want_panel.border_color)
-				and panel_style.corner_radius_top_left == want_panel.corner_radius_top_left
-				and panel_style.border_width_left == want_panel.border_width_left)
+			var panel_style: StyleBoxTexture = panel.get_theme_stylebox("panel") as StyleBoxTexture
+			var want_panel: StyleBoxTexture = BattleStyleClass.character_panel_style()
+			_check("面板底样式来自 BattleStyle 皮肤入口（九宫格装饰面板纹理/边距一致）",
+				panel_style != null and want_panel != null and panel_style.texture != null
+				and panel_style.texture == want_panel.texture
+				and panel_style.texture_margin_left == want_panel.texture_margin_left
+				and panel_style.texture_margin_top == want_panel.texture_margin_top)
 			var row0: PanelContainer = panel.row_of(&"alyosha_aim")
 			var row_style: StyleBoxFlat = row0.get_theme_stylebox("panel") as StyleBoxFlat if row0 != null else null
 			var want_row: StyleBoxFlat = BattleStyleClass.character_row_style()

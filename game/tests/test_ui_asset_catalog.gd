@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 144）、key 数 %d（应 114）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 144 and CatalogClass.keys().size() == 114)
+	_check("清单登记文件数 %d（应 145）、key 数 %d（应 115）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 145 and CatalogClass.keys().size() == 115)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -431,6 +431,26 @@ func _run() -> void:
 		frames_ok = frames_ok and frame_item_ok and frame_pv_ok
 	_check("第三批头像框 ×4：256/256/256/227 契约尺寸 + provenance 齐全 %s" % str(frame_problems),
 		frames_ok and frame_problems.is_empty())
+
+	# 2026-12-27 第 6 批（大件·装饰面板，用户亲自把关）：角色技能面板九宫格底板
+	var cp_entry: Dictionary = CatalogClass.describe("button.panel_character_skill")
+	var cp_prov: Dictionary = cp_entry.get("provenance", {}) as Dictionary
+	var cp_sources: Array = cp_prov.get("sources", []) as Array
+	var cp_src: Dictionary = cp_sources[0] if cp_sources.size() > 0 else {}
+	var cp_slice: Dictionary = cp_entry.get("nine_slice", {}) as Dictionary
+	var cp_path: String = str(cp_entry.get("path", ""))
+	var cp_tex: Texture2D = UiStyleClass.ui_texture("button.panel_character_skill")
+	_check("角色技能面板装饰底板：512×512 九宫格 70 + 用户亲自验收 provenance（job/候选/sha256/refs）",
+		FileAccess.file_exists(cp_path) and cp_tex != null and cp_tex.get_size() == Vector2(512, 512)
+		and int(cp_slice.get("left", 0)) == 70 and int(cp_slice.get("right", 0)) == 70
+		and int(cp_slice.get("top", 0)) == 70 and int(cp_slice.get("bottom", 0)) == 70
+		and str(cp_prov.get("pipeline", "")) == "game_material.image"
+		and str(cp_prov.get("selection", "")) == "user_final_acceptance"
+		and cp_sources.size() == 1
+		and str(cp_src.get("job_id", "")) == "imy402q8q7323a8" and int(cp_src.get("index", -1)) == 1
+		and bool(cp_src.get("approved", false))
+		and str(cp_src.get("sha256", "")) == FileAccess.get_sha256(cp_path)
+		and (cp_src.get("refs", []) as Array).size() == 2)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

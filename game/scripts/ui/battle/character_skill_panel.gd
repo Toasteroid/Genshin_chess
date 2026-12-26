@@ -27,10 +27,11 @@ func _build_shell() -> void:
 	add_theme_stylebox_override("panel", BattleStyleClass.character_panel_style())
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	# 2026-12-27 第 6 批：装饰面板九宫格边饰带 35px → 内容再内缩（左右 34 保持 ROW_MIN_WIDTH 360 可容），文字落在玻璃内区
+	margin.add_theme_constant_override("margin_left", 70)
+	margin.add_theme_constant_override("margin_right", 70)
+	margin.add_theme_constant_override("margin_top", 60)
+	margin.add_theme_constant_override("margin_bottom", 54)
 	add_child(margin)
 	var root: VBoxContainer = VBoxContainer.new()
 	root.add_theme_constant_override("separation", 6)
@@ -65,7 +66,7 @@ func refresh(actor: UnitState, entries: Array[SkillCatalog.Entry],
 	if actor == null:
 		_hint.text = "没有可操作单位"
 		return
-	_hint.text = "当前单位 · %d 个技能" % _entries.size()
+	_hint.text = "当前单位的角色技能"
 	if _entries.is_empty():
 		var empty: Label = Label.new()
 		empty.text = "该角色没有角色技能"
@@ -112,7 +113,7 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 	var meta: Label = Label.new()
 	var meta_text: String = ""
 	if skill != null:
-		meta_text = "AP %d · CD %d" % [skill.ap_cost, skill.cd]
+		meta_text = "AP %d，CD %d" % [skill.ap_cost, skill.cd]
 	BattleStyleClass.apply_skill_row_meta(meta)
 	text.add_child(meta)
 	var is_passive: bool = entry.kind == &"passive"
@@ -131,7 +132,7 @@ func _build_row(entry: SkillCatalog.Entry, actor: UnitState,
 	var enabled: bool = bool(state.get("enabled", false))
 	var reason: String = str(state.get("reason", ""))
 	if not reason.is_empty():
-		meta.text = "%s · %s" % [meta_text, reason]
+		meta.text = "%s，%s" % [meta_text, reason]
 	else:
 		meta.text = meta_text
 	if not enabled and not is_passive:

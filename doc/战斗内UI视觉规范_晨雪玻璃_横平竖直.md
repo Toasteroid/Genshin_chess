@@ -110,6 +110,8 @@
 | 对话/任务/标题卡（延后批次） | `story_view.gd`（StyleBoxFlat；chat_frame 已接） | 正交细框红/蓝玻璃 | `title_card/title_card_hide`、任务面板主文案+进度后缀、`.say` 信号契约 |
 | 结算/重试/暂停/存档（延后批次） | `battle_result_layer.gd` 等（默认控件） | 正交玻璃面板 + 统一按钮皮肤 | 唯一判定/档位来自 MissionObjectives；ESC/暂停/10 槽/信号契约 |
 
+> **2026-12-27 第六批（大件·装饰面板，用户亲自把关）**：第 1 件角色技能面板底板由 `game_material` 单独生成（job `imy402q8q7323a8`，参考 ui_skill_icon_frame/ui_header_plate），用户选定候选 1 → 新素材 `button.panel_character_skill`（512×512、九宫格 70、清单 115 key/145 文件）；`character_panel_style()` 改 `StyleBoxTexture`；宿主 500×520、内边距 70/70/60/54；金标改纹理/边距；实拍 `doc/战斗内UI替换_第六批_角色技能面板装饰底_3v3_我方回合_1920x1080.png`。其余大件按「每件单独生成 + 用户亲自把关」继续。
+>
 > **2026-12-27 第五批（大件·HUD 浅玻璃：INFO + Toast）**：INFO 卡片/药丸/文字/hediff 行与 Toast 按 §4 token 浅底化（强调/语义色浅底适配）；info_panel.gd 改用 `INFO_TEXT_MAIN/INFO_TEXT_DIM` + `BattleStyleClass.info_pill`；金标更新 `toast`/`info_panel`；`test_battle_ui_decoupling` 132 项；实拍 `doc/战斗内UI替换_第五批_INFO与Toast浅玻璃_3v3_我方回合_1920x1080.png`。**用户 2026-12-27 新指示**：纯浅玻璃 StyleBoxFlat 偏素 → 用 `game_material` 插件逐件生成「周边缠绕装饰的细边」晨雪玻璃面板并替换（角色技能面板/INFO 卡片/展开按钮/底部技能横条等；九宫格或整图，装饰带与可拉伸区分离）。
 >
 > **2026-12-27 第四批（大件·HUD 浅玻璃）**：左下「技能」、右侧「INFO」、右下「掩体边界」按钮 + 底部技能条底 + 角色技能面板已按 §4 token 浅底化（冰白玻璃底 + 深蓝墨字；仍 StyleBoxFlat，纹理/霜饰待后续素材批次；金标更新 skill_strip/toggle/cover_button/character_panel；实拍 `doc/战斗内UI替换_第四批_HUD浅玻璃_3v3_我方回合_1920x1080.png`）。INFO 面板卡片/信息文字、行动轴、回合横幅、波次条、目标面板、Toast、三个条与四档血条框、台词框待后续。
