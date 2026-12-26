@@ -20,6 +20,7 @@ func _run() -> void:
 	var with_cover: bool = false
 	var minimal: bool = false
 	var hide_marker: bool = false
+	var banner_kind: String = ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -35,6 +36,8 @@ func _run() -> void:
 			minimal = true
 		elif arg == "--hide-marker":
 			hide_marker = true
+		elif arg.begins_with("--banner="):
+			banner_kind = arg.substr(9)
 	var scene
 	if mode == "chapter":
 		scene = load("res://scenes/battle/battle.tscn").instantiate()
@@ -66,6 +69,20 @@ func _run() -> void:
 		quit(1)
 		return
 	var from_cell: Vector2i = scene.grid.get_cell_of(actor.unit_id)
+	# 可选：展示回合/胜负横幅（停掉 _process 固定淡入后状态，仅用于实拍）
+	if not banner_kind.is_empty() and scene.turn_banner != null:
+		scene.turn_banner.set_process(false)
+		match banner_kind:
+			"round":
+				scene.turn_banner.show_round(2)
+			"victory":
+				scene.turn_banner.show_result("victory")
+			"defeat":
+				scene.turn_banner.show_result("defeat")
+			_:
+				scene.turn_banner.show_turn("Linnea", UnitState.Side.PLAYER)
+		scene.turn_banner.modulate.a = 1.0
+		scene.turn_banner.queue_redraw()
 	# 1) 单位选中态：蓝/黄移动范围 + 选中四角（真实 presenter 同步）
 	scene.selection.mode = SelectionState.Mode.UNIT
 	scene.selection.selected_unit_id = actor.unit_id

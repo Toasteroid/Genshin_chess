@@ -4539,3 +4539,21 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 **影响面**：写 `tactical_overlay_style.gd` / `tactical_overlay_painter.gd` / board_view / cover_overlay / selection_marker / retreat_marker / 5 PNG(+.import) / 清单 / 金标 / 新测试 / showcase 工具 / 文档；读 presenter.sync_view / set_aim_line / set_peek_arrow_cells / target_intents.show_weapon_range / RangeOutline / AimLine；用户路径：选中单位→移动范围，选武器→绿色射程，选敌方→瞄准线/阻挡红段/准星/探身箭头/目标框，选中→四角括号，掩体开关→橙线，悬停敌人→命中率牌；布局/判定不变。
 **依赖方向**：tactical_overlay_style → UiStyle/Catalog/ChamferStyleBox；painter → style + RangeOutline/AimLine 几何 + AimLine.is_blocked；overlay 节点 → style/painter；无反向边、无环、无状态所有者变化；presenter/逻辑层未改。
 **未验证项**：4K/超宽屏下角饰/准星观感未实拍；探身箭头真实战斗触发场景使用合成坐标实拍（几何/painter 与真实预览共用 set_peek_arrow_cells）；命中率牌仅单测样式、未在真实悬停敌人截图；用户回来统一验收 5 件新素材（可单件替换/删除，缺图自动回退矢量）。
+
+---
+
+## 一六九、2026-12-27 第 12 批（晨雪玻璃横幅 + 行动轴切角玻璃卡）：TurnBanner / TurnOrderBar 去旧深色圆角 + 新素材 banner.turn_wing
+
+**背景**：第 10/11 批后战斗 HUD 仍有两处旧深色：回合/胜负横幅（深蓝黑直条 + 金字）与左侧行动轴（深色圆角卡片 + 圆角框）。本批统一成晨雪玻璃 + 右上切角语言，仍保持用户授权自主验收口径。
+
+- 新素材：`banner.turn_wing` ← `game/assets/ui/banner/turn_wing.png`（job imy43abjs023e9a 候选 0，2048×1024 → 512×128；透明底霜枝星轨 + 六角霜花，左端素材右端镜像；预乘 Lanczos；selection auto_under_user_free_hand；refs 2 张晨雪玻璃参考）；清单 **127→128 key / 157→158 文件**；BattleStyle.catalog_keys 39→**40**。
+- **TurnBanner**：深色直条 → 晨雪玻璃右上切角横幅（ChamferStyleBox：BANNER_BAND_COLOR 浅冰白 α0.86 / BANNER_CUT 14 / BANNER_BORDER_WIDTH 1.6；边色＝大回合深金 / 普通回合霜蓝 / 胜利深金 / 失败绯红；字色＝深蓝墨 / 胜利深金 / 失败绯红；移除旧上下两条 draw_rect 线，统一走切角框）；两端贴 `turn_banner_wing()`（modulate 边色 α0.82；band 宽度 < 翼饰×2+文字+36 时自动省略翼饰）；`_ready` 预加载并**持有引用** `_wing_texture`；缺图只画玻璃条。
+- **实拍教训（补充）**：只在 `_ready` 调一次访问器不持有引用时，ResourceLoader 会把无引用贴图释放，`_draw` 再 load → 仍画成纯色占位块；改为成员变量持有后正常（与第 11 批 prewarm 教训同源）。
+- **BattleStyle**：BANNER_* 6 色改晨雪调色（结果胜利 [0.62,0.45,0.10,1] / 失败 [0.66,0.18,0.22,1] / 文字深蓝墨 / 底浅冰白 0.86 / 边深金 0.72,0.53,0.14,0.95 / 弱化边霜蓝 0.22,0.50,0.72,0.78）；新增 TURN_BANNER_WING_KEY / BANNER_CUT / BANNER_BORDER_WIDTH / BANNER_WING_TINT_ALPHA / turn_banner_wing()。
+- **TurnOrderBar**：`order_backdrop_style` / `order_uid_strip_style` / `order_frame_style` 由 StyleBoxFlat（radius 8/3）改 ChamferStyleBox（cut 8/4，show_frost=false）；ORDER_BACKDROP 浅玻璃 α0.78、阵营边框我方霜蓝深 / 敌方绯红 / 当前深金、UID 条深蓝墨底 α0.82 + 浅字；dim 乘算 alpha 保持；`turn_order_bar.gd` **零改动**（仍经 BattleStyle 工厂与 token）。
+- 金标/测试：golden turn_order_bar 改切角字段（frame_cut 8 / uid_strip_cut 4 / 新 6 色）；turn_banner 改新 6 色 + wing_key/wing_texture；`test_battle_ui_decoupling` 行动轴/横幅对拍块改用 `_chamfer_matches` + dim 半透明对拍 + 翼饰贴图检查（仍 **134 项**）；style contract 40 key；`test_ui_asset_catalog` 37（158/128）；`test_ui_battle_turn_order_bar` 23、`test_ui_battle_scene_flow` 117、`test_ui_hud_layout` 26、`test_hud_layout` 22、`test_tactical_overlay_style` 16 全绿。
+- 实拍：`doc/战斗内UI替换_第十二批_晨雪玻璃横幅_回合_3v3_1920x1080.png`（普通回合：霜蓝边 + 两端霜蓝翼饰 + 深蓝墨字）、`doc/战斗内UI替换_第十二批_晨雪玻璃横幅_胜利_3v3_1920x1080.png`（胜利：深金边/字 + 金翼饰）、`doc/战斗内UI替换_第十二批_晨雪玻璃横幅与行动轴_3v3_1920x1080.png`（HUD 面板 + 新行动轴）。
+- 门禁：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS（审计/指纹/digest OK）；全量 **248 套件 / 10,018 断言 / 0 失败 / WALL 46.4s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 battle_style.gd / turn_banner.gd / turn_wing.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / tactical_overlay_shot.gd（--banner 实拍参数）/ 文档与实拍；读 BattleHud._build_turn_banner → TurnBanner.show_round/show_turn/show_result/tick/_draw；BattleHud._build_turn_order_bar → TurnOrderBar._draw_entry / border_color_for；用户路径：大回合/单位回合/胜负横幅、左侧行动轴顺序卡（点击/顺序/行动值语义不变）。
+- 依赖方向：turn_banner → BattleStyle（token + chamfer_style + turn_banner_wing）；turn_order_bar → BattleStyle（order_* 工厂 + token）；BattleStyle → UiStyle/chamfer_style_box；无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：超宽屏（band_width=0.52×屏宽）下翼饰与文字间距未实拍；失败横幅与「营救结束」未截图；新素材 `banner.turn_wing` 待用户回来统一验收（可单件替换/删除，缺图自动省略翼饰）。

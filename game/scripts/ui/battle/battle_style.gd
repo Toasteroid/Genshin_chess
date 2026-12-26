@@ -85,7 +85,7 @@ static func catalog_keys() -> Array[String]:
 			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY,
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
 			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
-			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY]:
+			HUD_BUTTON_COVER_KEY, HUD_SKILL_STRIP_KEY, TURN_BANNER_WING_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -565,28 +565,31 @@ static func apply_info_formula(formula: RichTextLabel) -> void:
 
 
 ## ---- 行动轴（TurnOrderBar）样式（2026-12-27 第 4 步解耦：原值取自该组件）----
-const ORDER_BACKDROP: Color = Color(0.06, 0.07, 0.09, 0.72)
-const ORDER_ALLY_BORDER: Color = Color(0.36, 0.72, 1.0, 0.95)
-const ORDER_ENEMY_BORDER: Color = Color(0.78, 0.26, 0.26, 0.95)
-const ORDER_CURRENT_BORDER: Color = Color(1.0, 0.85, 0.35, 1.0)
-const ORDER_UID_COLOR: Color = Color(0.96, 0.96, 0.98, 1.0)
-const ORDER_UID_SHADOW: Color = Color(0.05, 0.05, 0.08, 0.9)
-const ORDER_UID_STRIP_BG: Color = Color(0.04, 0.05, 0.07, 0.62)
-const ORDER_UID_STRIP_RADIUS: int = 3
-const ORDER_FRAME_RADIUS: int = 8
+## 2026-12-27 第 12 批（晨雪玻璃行动轴）：深色圆角卡片 → 浅玻璃右上切角卡 + 切角画框 / 深蓝墨 UID 角标。
+const ORDER_BACKDROP: Color = Color(0.86, 0.94, 1.0, 0.78)
+const ORDER_ALLY_BORDER: Color = Color(0.18, 0.44, 0.82, 0.95)
+const ORDER_ENEMY_BORDER: Color = Color(0.72, 0.22, 0.26, 0.95)
+const ORDER_CURRENT_BORDER: Color = Color(0.72, 0.53, 0.14, 1.0)
+const ORDER_UID_COLOR: Color = Color(0.95, 0.98, 1.0, 1.0)
+const ORDER_UID_SHADOW: Color = Color(0.03, 0.07, 0.11, 0.9)
+const ORDER_UID_STRIP_BG: Color = Color(0.063, 0.169, 0.271, 0.82)
+const ORDER_UID_STRIP_CUT: float = 4.0
+const ORDER_FRAME_CUT: float = 8.0
 
 
-static func order_backdrop_style(dim: float) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(ORDER_BACKDROP.r, ORDER_BACKDROP.g, ORDER_BACKDROP.b, ORDER_BACKDROP.a * dim)
-	style.set_corner_radius_all(ORDER_FRAME_RADIUS)
+static func order_backdrop_style(dim: float) -> StyleBox:
+	var bg: Color = ORDER_BACKDROP
+	bg.a *= dim
+	var style: StyleBox = chamfer_style(bg, Color(0, 0, 0, 0), ORDER_FRAME_CUT, 0.0, 0.0, 0.0)
+	style.set("show_frost", false)
 	return style
 
 
-static func order_uid_strip_style(dim: float) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(ORDER_UID_STRIP_BG.r, ORDER_UID_STRIP_BG.g, ORDER_UID_STRIP_BG.b, ORDER_UID_STRIP_BG.a * dim)
-	style.set_corner_radius_all(ORDER_UID_STRIP_RADIUS)
+static func order_uid_strip_style(dim: float) -> StyleBox:
+	var bg: Color = ORDER_UID_STRIP_BG
+	bg.a *= dim
+	var style: StyleBox = chamfer_style(bg, Color(0, 0, 0, 0), ORDER_UID_STRIP_CUT, 0.0, 0.0, 0.0)
+	style.set("show_frost", false)
 	return style
 
 
@@ -594,24 +597,31 @@ static func order_portrait_tint(dim: float) -> Color:
 	return Color(1.0, 1.0, 1.0, dim)
 
 
-static func order_frame_style(color: Color, width: int, filled: bool) -> StyleBoxFlat:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0, 0, 0, 0) if not filled else color
-	box.draw_center = filled
-	box.set_border_width_all(width)
-	box.border_color = color
-	box.set_corner_radius_all(ORDER_FRAME_RADIUS)
-	return box
+static func order_frame_style(color: Color, width: int, filled: bool) -> StyleBox:
+	var bg: Color = color if filled else Color(0, 0, 0, 0)
+	var style: StyleBox = chamfer_style(bg, color, ORDER_FRAME_CUT, 0.0, 0.0, float(width))
+	style.set("show_frost", false)
+	return style
 
 
 ## ---- 回合/胜负横幅（BattleTurnBanner）样式 ----
-const BANNER_RESULT_VICTORY: Color = Color(0.99, 0.85, 0.35, 1.0)
-const BANNER_RESULT_DEFEAT: Color = Color(0.95, 0.35, 0.30, 1.0)
-const BANNER_TEXT_COLOR: Color = Color(0.99, 0.94, 0.78, 1.0)
-const BANNER_BAND_COLOR: Color = Color(0.06, 0.07, 0.10, 0.78)
-const BANNER_EDGE_COLOR: Color = Color(0.95, 0.80, 0.35, 0.85)
-## 单位回合用的弱化线（改前由 EDGE_COLOR 换 alpha=0.55）。
-const BANNER_EDGE_DIM_COLOR: Color = Color(0.95, 0.80, 0.35, 0.55)
+## 2026-12-27 第 12 批（晨雪玻璃横幅）：浅冰白半透明切角玻璃条 + 两端霜枝星轨饰（插件整图）。
+## 深蓝墨字 / 深金（大回合·胜利）/ 霜蓝（普通回合）/ 绯红（失败）；缺图只画玻璃条（安全回退）。
+const TURN_BANNER_WING_KEY: String = "banner.turn_wing"
+const BANNER_RESULT_VICTORY: Color = Color(0.62, 0.45, 0.10, 1.0)
+const BANNER_RESULT_DEFEAT: Color = Color(0.66, 0.18, 0.22, 1.0)
+const BANNER_TEXT_COLOR: Color = Color(0.063, 0.169, 0.271, 1.0)
+const BANNER_BAND_COLOR: Color = Color(0.86, 0.94, 1.0, 0.86)
+const BANNER_EDGE_COLOR: Color = Color(0.72, 0.53, 0.14, 0.95)
+## 单位回合用的弱化线（霜蓝）。
+const BANNER_EDGE_DIM_COLOR: Color = Color(0.22, 0.50, 0.72, 0.78)
+const BANNER_CUT: float = 14.0
+const BANNER_BORDER_WIDTH: float = 1.6
+const BANNER_WING_TINT_ALPHA: float = 0.82
+
+
+static func turn_banner_wing() -> Texture2D:
+	return UiStyleClass.ui_texture(TURN_BANNER_WING_KEY)
 
 
 ## ---- 波次条（BattleWaveBar）样式 ----

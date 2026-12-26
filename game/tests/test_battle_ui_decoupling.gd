@@ -117,7 +117,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 39 个清单 key（实际 %d）" % keys.size(), keys.size() == 39)
+	_check("BattleStyle 登记 40 个清单 key（实际 %d）" % keys.size(), keys.size() == 40)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -438,26 +438,49 @@ func _test_draw_widget_skin_parity() -> void:
 		return
 	var g: Dictionary = raw as Dictionary
 	var og: Dictionary = g.get("turn_order_bar", {}) as Dictionary
-	var backdrop_1: StyleBoxFlat = BattleStyleClass.order_backdrop_style(1.0)
-	var backdrop_half: StyleBoxFlat = BattleStyleClass.order_backdrop_style(0.5)
-	var strip_1: StyleBoxFlat = BattleStyleClass.order_uid_strip_style(1.0)
-	var strip_half: StyleBoxFlat = BattleStyleClass.order_uid_strip_style(0.5)
-	var frame: StyleBoxFlat = BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 3, false)
-	var frame_filled: StyleBoxFlat = BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 2, true)
+	var backdrop_1: StyleBox = BattleStyleClass.order_backdrop_style(1.0)
+	var backdrop_half: StyleBox = BattleStyleClass.order_backdrop_style(0.5)
+	var strip_1: StyleBox = BattleStyleClass.order_uid_strip_style(1.0)
+	var strip_half: StyleBox = BattleStyleClass.order_uid_strip_style(0.5)
+	var frame: StyleBox = BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 3, false)
+	var frame_filled: StyleBox = BattleStyleClass.order_frame_style(BattleStyleClass.ORDER_CURRENT_BORDER, 2, true)
+	var backdrop_spec: Dictionary = {
+		"bg": og.get("backdrop", []), "border": [0.0, 0.0, 0.0, 0.0], "border_width": 0.0,
+		"cut": og.get("frame_cut", -1.0),
+	}
+	var strip_spec: Dictionary = {
+		"bg": og.get("uid_strip_bg", []), "border": [0.0, 0.0, 0.0, 0.0], "border_width": 0.0,
+		"cut": og.get("uid_strip_cut", -1.0),
+	}
+	var frame_spec: Dictionary = {
+		"bg": [0.0, 0.0, 0.0, 0.0], "border": og.get("current_border", []), "border_width": 3.0,
+		"cut": og.get("frame_cut", -1.0),
+	}
+	var filled_spec: Dictionary = {
+		"bg": og.get("current_border", []), "border": og.get("current_border", []), "border_width": 2.0,
+		"cut": og.get("frame_cut", -1.0),
+	}
 	var backdrop_a: float = float((og.get("backdrop", [0, 0, 0, -1]) as Array)[3])
 	var strip_a: float = float((og.get("uid_strip_bg", [0, 0, 0, -1]) as Array)[3])
-	_check("皮肤金标：行动轴底/UID 条/画框（含 dim 乘算、圆角、filled 语义）",
-		backdrop_1 != null and _color_close(backdrop_1.bg_color, og.get("backdrop", []))
-		and backdrop_1.corner_radius_top_left == int(og.get("frame_radius", -1))
-		and backdrop_half != null and absf(backdrop_half.bg_color.a - backdrop_a * 0.5) < 0.0005
-		and strip_1 != null and _color_close(strip_1.bg_color, og.get("uid_strip_bg", []))
-		and strip_1.corner_radius_top_left == int(og.get("uid_strip_radius", -1))
-		and strip_half != null and absf(strip_half.bg_color.a - strip_a * 0.5) < 0.0005
-		and frame != null and not frame.draw_center and frame.border_width_left == 3
-		and _color_close(frame.border_color, og.get("current_border", []))
-		and frame.corner_radius_top_left == int(og.get("frame_radius", -1))
-		and frame_filled != null and frame_filled.draw_center
-		and _color_close(frame_filled.bg_color, og.get("current_border", [])))
+	var backdrop_half_spec: Dictionary = backdrop_spec.duplicate()
+	var backdrop_half_bg: Array = (og.get("backdrop", []) as Array).duplicate()
+	if backdrop_half_bg.size() == 4:
+		backdrop_half_bg[3] = backdrop_a * 0.5
+	backdrop_half_spec["bg"] = backdrop_half_bg
+	var strip_half_spec: Dictionary = strip_spec.duplicate()
+	var strip_half_bg: Array = (og.get("uid_strip_bg", []) as Array).duplicate()
+	if strip_half_bg.size() == 4:
+		strip_half_bg[3] = strip_a * 0.5
+	strip_half_spec["bg"] = strip_half_bg
+	_check("皮肤金标：行动轴切角玻璃底 / UID 条 / 画框（含 dim 乘算、切角、filled 语义）",
+		_chamfer_matches(backdrop_1, backdrop_spec)
+		and _chamfer_matches(backdrop_half, backdrop_half_spec)
+		and absf(float(backdrop_half.get("bg_color").a) - backdrop_a * 0.5) < 0.0005
+		and _chamfer_matches(strip_1, strip_spec)
+		and _chamfer_matches(strip_half, strip_half_spec)
+		and absf(float(strip_half.get("bg_color").a) - strip_a * 0.5) < 0.0005
+		and _chamfer_matches(frame, frame_spec)
+		and _chamfer_matches(frame_filled, filled_spec))
 	_check("皮肤金标：行动轴阵营/当前/UID 色与头像 dim 透明",
 		_color_close(BattleStyleClass.ORDER_ALLY_BORDER, og.get("ally_border", []))
 		and _color_close(BattleStyleClass.ORDER_ENEMY_BORDER, og.get("enemy_border", []))
@@ -466,13 +489,16 @@ func _test_draw_widget_skin_parity() -> void:
 		and _color_close(BattleStyleClass.ORDER_UID_SHADOW, og.get("uid_shadow", []))
 		and _color_close(BattleStyleClass.order_portrait_tint(0.42), [1.0, 1.0, 1.0, 0.42]))
 	var bg: Dictionary = g.get("turn_banner", {}) as Dictionary
-	_check("皮肤金标：回合/胜负横幅 6 色与金标一致",
+	_check("皮肤金标：回合/胜负横幅 6 色 + 霜枝翼饰与金标一致",
 		_color_close(BattleStyleClass.BANNER_RESULT_VICTORY, bg.get("result_victory", []))
 		and _color_close(BattleStyleClass.BANNER_RESULT_DEFEAT, bg.get("result_defeat", []))
 		and _color_close(BattleStyleClass.BANNER_TEXT_COLOR, bg.get("text_color", []))
 		and _color_close(BattleStyleClass.BANNER_BAND_COLOR, bg.get("band_color", []))
 		and _color_close(BattleStyleClass.BANNER_EDGE_COLOR, bg.get("edge_color", []))
-		and _color_close(BattleStyleClass.BANNER_EDGE_DIM_COLOR, bg.get("edge_dim", [])))
+		and _color_close(BattleStyleClass.BANNER_EDGE_DIM_COLOR, bg.get("edge_dim", []))
+		and str(BattleStyleClass.TURN_BANNER_WING_KEY) == str(bg.get("wing_key", ""))
+		and BattleStyleClass.turn_banner_wing() != null
+		and BattleStyleClass.turn_banner_wing().resource_path == str(bg.get("wing_texture", "")))
 	var wg: Dictionary = g.get("wave_bar", {}) as Dictionary
 	_check("皮肤金标：波次条右上切角 4 色 + 切角尺寸与金标一致",
 		_color_close(BattleStyleClass.WAVE_BG_COLOR, wg.get("bg", []))

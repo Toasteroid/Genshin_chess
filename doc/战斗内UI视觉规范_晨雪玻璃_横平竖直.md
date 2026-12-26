@@ -185,3 +185,11 @@
 - board_view / cover_overlay / selection_marker / retreat_marker 迁移；aim_line / range_outline / presenter / 逻辑层零改动。
 - 5 件新素材：board.corner_star / corner_bracket / aim_reticle / peek_arrow / sparkle（game_material.image，自主择优 auto_under_user_free_hand；清单 127 key / 157 文件）；实拍 doc/战斗内UI替换_第十一批_战术高亮_苍星霜轨_{3v3,vol1妖精村}_1920x1080.png。
 - 守卫：test_tactical_overlay_style 16 项；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 45.5s。
+
+## 2026-12-27 第 12 批（晨雪玻璃回合/胜负横幅 + 行动轴切角玻璃卡）
+
+- 新素材 banner.turn_wing（job imy43abjs023e9a #0，512×128，透明霜枝星轨；auto_under_user_free_hand）；清单 128 key / 158 文件；BattleStyle catalog_keys 40。
+- TurnBanner：深色条 → 晨雪玻璃右上切角横幅 + 两端翼饰（缺图回退纯玻璃条；_ready 持有贴图引用避免 draw 首次 load 占位块）；BANNER_* 6 色改晨雪调色。
+- TurnOrderBar：order_* 工厂改 ChamferStyleBox（cut 8/4），浅玻璃底 / 我方霜蓝·敌方绯红·当前深金边框 / 深蓝墨 UID 条；turn_order_bar.gd 零改动。
+- 实拍：doc/战斗内UI替换_第十二批_晨雪玻璃横幅_{回合,胜利}_3v3_1920x1080.png、…_晨雪玻璃横幅与行动轴_3v3_1920x1080.png。
+- 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 46.4s。

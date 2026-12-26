@@ -35,6 +35,13 @@ var _persist: bool = false
 ## 当前是不是「胜负横幅」（决定画多大、用什么颜色）
 var _result_band: bool = false
 var _result_color: Color = BattleStyleClass.BANNER_RESULT_VICTORY
+## 预热并持有引用：_draw 内首次 load 会画成纯色占位块（2026-12-27 第 12 批实拍教训）
+var _wing_texture: Texture2D = null
+
+
+func _ready() -> void:
+	# 首帧绘制前预热并**持有引用**横幅翼饰贴图：_draw 内首次 load 会以纯色占位块绘制一次且不自动重绘
+	_wing_texture = BattleStyleClass.turn_banner_wing()
 
 
 ## 大回合开始。
@@ -143,18 +150,29 @@ func _draw() -> void:
 		return
 	var band_width: float = maxf(220.0, size.x * BAND_WIDTH_RATIO)
 	var band_height: float = RESULT_BAND_HEIGHT if _result_band else BAND_HEIGHT
-	# 胜负横幅放在更靠中间的位置，避免被顶部提示行抢眼
 	var band_y: float = size.y * (0.34 if _result_band else 0.16)
 	var band: Rect2 = Rect2((size.x - band_width) * 0.5, band_y, band_width, band_height)
-	draw_rect(band, BattleStyleClass.BANNER_BAND_COLOR)
-	# 上下两条细线：大回合用金色实线，单位回合用弱一点的线；胜负用结果色
 	var edge: Color = BattleStyleClass.BANNER_EDGE_COLOR if _is_round else BattleStyleClass.BANNER_EDGE_DIM_COLOR
 	if _result_band:
 		edge = _result_color
-	draw_rect(Rect2(band.position, Vector2(band.size.x, 2.0)), edge)
-	draw_rect(Rect2(Vector2(band.position.x, band.position.y + band.size.y - 2.0),
-		Vector2(band.size.x, 2.0)), edge)
+	# 2026-12-27 第 12 批：晨雪玻璃右上切角横幅（与 HUD 次级面板同语言）+ 两端霜枝星轨饰（缺图回退纯玻璃条）
+	var band_style: StyleBox = BattleStyleClass.chamfer_style(
+		BattleStyleClass.BANNER_BAND_COLOR, edge, BattleStyleClass.BANNER_CUT,
+		0.0, 0.0, BattleStyleClass.BANNER_BORDER_WIDTH)
+	draw_style_box(band_style, band)
 	var measure: Vector2 = font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size)
+	var wing: Texture2D = _wing_texture if _wing_texture != null else BattleStyleClass.turn_banner_wing()
+	if wing != null:
+		var wing_h: float = band_height - 10.0
+		var aspect: float = float(wing.get_width()) / maxf(1.0, float(wing.get_height()))
+		var wing_w: float = wing_h * aspect
+		if band_width >= wing_w * 2.0 + measure.x + 36.0:
+			var wing_tint: Color = edge
+			wing_tint.a = BattleStyleClass.BANNER_WING_TINT_ALPHA
+			draw_texture_rect(wing, Rect2(band.position.x + 6.0, band.position.y + 5.0, wing_w, wing_h), false, wing_tint)
+			draw_set_transform(Vector2(band.end.x - 6.0, band.position.y + 5.0), 0.0, Vector2(-1.0, 1.0))
+			draw_texture_rect(wing, Rect2(0.0, 0.0, wing_w, wing_h), false, wing_tint)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var origin: Vector2 = Vector2(
 		band.position.x + (band.size.x - measure.x) * 0.5,
 		band.position.y + band.size.y * 0.5 + _font_size * 0.36)

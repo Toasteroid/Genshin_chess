@@ -218,3 +218,11 @@
 - 章节与隔离：`DEVELOPMENT.md`、`doc/20261130_2251/ARCHITECTURE.md`、`STATE_OWNERS.md`、`data/content/asset_ownership.json`、`systems/assembly/volume_audit.gd`、`volume_scope.gd`、`volume_fingerprint.gd`、`content_families.gd`。
 - UI 现状：`game/scenes/ui/*.tscn`、`game/scripts/ui/*.gd`、`game/scripts/ui/battle/{story_view,hero_portrait,battle_hud,turn_banner,wave_bar,turn_order_bar,battle_result_layer,pause_menu}.gd`、`game/data/ui/*.json`、`doc/欢迎页与首页.md`、`doc/玩家操控UI.md`。
 - 三卷内容：`doc/关卡说明/第一次军事演习-上/任务清单.md`、`doc/关卡说明/第一次军事演习-上/手测清单.md`、`doc/关卡说明/贝特佳勒湖战役/START_STEPS.md`、`campaign.json`、`content_manifest.json`、`test_vol3_*`。
+
+## 2026-12-27 第 12 批（晨雪玻璃回合/胜负横幅 + 行动轴切角玻璃卡）
+
+- 新素材 banner.turn_wing（job imy43abjs023e9a #0，512×128，透明霜枝星轨；auto_under_user_free_hand）；清单 128 key / 158 文件；BattleStyle catalog_keys 40。
+- TurnBanner：深色条 → 晨雪玻璃右上切角横幅 + 两端翼饰（缺图回退纯玻璃条；_ready 持有贴图引用避免 draw 首次 load 占位块）；BANNER_* 6 色改晨雪调色。
+- TurnOrderBar：order_* 工厂改 ChamferStyleBox（cut 8/4），浅玻璃底 / 我方霜蓝·敌方绯红·当前深金边框 / 深蓝墨 UID 条；turn_order_bar.gd 零改动。
+- 实拍：doc/战斗内UI替换_第十二批_晨雪玻璃横幅_{回合,胜利}_3v3_1920x1080.png、…_晨雪玻璃横幅与行动轴_3v3_1920x1080.png。
+- 守卫：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 46.4s。

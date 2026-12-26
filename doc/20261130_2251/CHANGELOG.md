@@ -1,5 +1,14 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 12 批·晨雪玻璃回合/胜负横幅 + 行动轴切角玻璃卡）
+
+- 新素材：banner.turn_wing（job imy43abjs023e9a #0，512×128，透明霜枝星轨；auto_under_user_free_hand）；清单 128 key/158 文件；BattleStyle catalog_keys 40。
+- TurnBanner：深色条 → 晨雪玻璃右上切角横幅 + 两端翼饰（缺图回退纯玻璃条）；BANNER_* 6 色改晨雪调色；_ready 持有 _wing_texture（draw 内首次 load 占位块教训）。
+- TurnOrderBar：order_* 工厂改 ChamferStyleBox（cut 8/4），浅玻璃底/阵营深色边框/深蓝墨 UID 条；turn_order_bar.gd 零改动。
+- 金标/测试：decoupling 134（切角+dim+翼饰对拍）、catalog 37（158/128）、turn_order_bar 23、scene_flow 117、hud_layout 22/26、tactical 16 全绿；重签指纹；全量 248 套件 / 10,018 断言 / 0 失败 / WALL 46.4s。
+- 实拍：doc/战斗内UI替换_第十二批_晨雪玻璃横幅_{回合,胜利}_3v3_1920x1080.png、…_晨雪玻璃横幅与行动轴_3v3_1920x1080.png。详见 DECISIONS 一六九。
+
+
 ## 2026-12-27（第 11 阶段·地图战术 UI 定制化「苍星霜轨」：解耦 + 5 件新素材，用户授权自主验收）
 
 - 新增 doc/地图战术UI定制化_设计规范与交接.md（调查/色板/解耦/素材/验收/D-01…D-11）。
