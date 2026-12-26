@@ -82,14 +82,21 @@ func _test_current(panel: BattleInfoPanel, scenario: BattleScenario, ally: UnitS
 		text.contains("WILL %d/%d" % [int(round(ally.get_will())), int(round(ally.get_will_max()))]))
 	_check("显示 AP", text.contains("AP %d" % ally.get_ap()))
 	# 2026-12-27 皮肤层接入：卡片实际样式来自 BattleStyle（值由样式金标对拍兜底）
-	var card_ok: bool = false
+	var seen_battle: bool = false
+	var seen_unit: bool = false
 	for node: Node in panel.find_children("*", "PanelContainer", true, false):
-		var st: StyleBoxFlat = (node as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
-		if st != null and st.bg_color.is_equal_approx(BattleStyleClass.INFO_CARD_BG) \
-				and st.border_color.is_equal_approx(BattleStyleClass.INFO_ACCENT_CURRENT) \
-				and st.corner_radius_top_left == BattleStyleClass.INFO_CARD_RADIUS:
-			card_ok = true
-	_check("当前角色卡片样式来自 BattleStyle 皮肤入口（bg/当前角色描边/圆角）", card_ok)
+		var st: StyleBoxTexture = (node as PanelContainer).get_theme_stylebox("panel") as StyleBoxTexture
+		if st == null or st.texture == null:
+			continue
+		var tex_path: String = st.texture.resource_path
+		if tex_path.ends_with("panel_info_battle.png"):
+			seen_battle = true
+		elif tex_path.ends_with("panel_info_unit.png"):
+			seen_unit = true
+	var battle_st: StyleBoxTexture = BattleStyleClass.info_card_style(BattleStyleClass.INFO_CARD_BATTLE)
+	var battle_ok: bool = battle_st != null and battle_st.texture != null \
+		and battle_st.texture.resource_path.ends_with("panel_info_battle.png")
+	_check("卡片样式来自 BattleStyle 装饰卡片入口（battle/unit 纹理）", seen_unit and (seen_battle or battle_ok))
 
 
 func _test_sections(panel: BattleInfoPanel) -> void:

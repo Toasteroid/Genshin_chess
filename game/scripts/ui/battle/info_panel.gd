@@ -309,10 +309,10 @@ func content_global_rect() -> Rect2:
 	return get_global_rect()
 
 
-func _card(border: Color) -> PanelContainer:
+func _card(kind: StringName) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", BattleStyleClass.info_card_style(border))
+	card.add_theme_stylebox_override("panel", BattleStyleClass.info_card_style(kind))
 	return card
 
 
@@ -327,7 +327,7 @@ func _chip_row(texts: Array[String], colors: Array[Color]) -> Control:
 func _build_battle_info_card() -> void:
 	if _battle_info.is_empty():
 		return
-	var card: PanelContainer = _card(BattleStyleClass.INFO_CARD_BORDER)
+	var card: PanelContainer = _card(BattleStyleClass.INFO_CARD_BATTLE)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 4)
 	card.add_child(body)
@@ -342,7 +342,7 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 	if unit == null:
 		return
 	var accent: Color = BattleStyleClass.INFO_ACCENT_TARGET if is_target else BattleStyleClass.INFO_ACCENT_CURRENT
-	var card: PanelContainer = _card(accent)
+	var card: PanelContainer = _card(BattleStyleClass.INFO_CARD_UNIT)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	card.add_child(body)
@@ -450,7 +450,7 @@ func _hediff_row(name_text: String, effect_text: String, duration_text: String, 
 func _build_preview_card() -> void:
 	if _preview == null:
 		return
-	var card: PanelContainer = _card(BattleStyleClass.INFO_HIGHLIGHT)
+	var card: PanelContainer = _card(BattleStyleClass.INFO_CARD_PREVIEW)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	card.add_child(body)

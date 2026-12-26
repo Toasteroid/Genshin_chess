@@ -82,7 +82,8 @@ static func catalog_keys() -> Array[String]:
 		raw.append(str(key))
 	for key: String in [HP_BAR_PLATE_KEY, ARMOR_ICON_KEY, UNDO_ICON_KEY,
 			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY,
-			CHARACTER_PANEL_TEXTURE_KEY]:
+			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
+			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -398,8 +399,55 @@ const INFO_BB_DAMAGE: String = "#8a6a12"
 const INFO_BB_EQ: String = "#38536b"
 
 
-static func info_card_style(border: Color) -> StyleBoxFlat:
-	return UiStyleClass.panel_style(INFO_CARD_BG, border, INFO_CARD_RADIUS, INFO_CARD_PAD)
+## 2026-12-27 第 7 批（大件·装饰面板）：INFO 三张卡片改插件生成九宫格/整图纹理（用户亲自验收）。
+const INFO_CARD_BATTLE: StringName = &"battle"
+const INFO_CARD_UNIT: StringName = &"unit"
+const INFO_CARD_PREVIEW: StringName = &"preview"
+const INFO_CARD_TEXTURE_BATTLE_KEY: String = "button.panel_info_battle"
+const INFO_CARD_TEXTURE_UNIT_KEY: String = "button.panel_info_unit"
+const INFO_CARD_TEXTURE_PREVIEW_KEY: String = "button.panel_info_preview"
+const INFO_CARD_MARGIN_BATTLE: int = 0
+const INFO_CARD_MARGIN_UNIT: int = 35
+const INFO_CARD_MARGIN_PREVIEW: int = 0
+const INFO_CARD_PAD_BATTLE: Vector4 = Vector4(56.0, 36.0, 28.0, 34.0)
+const INFO_CARD_PAD_UNIT: Vector4 = Vector4(36.0, 38.0, 36.0, 36.0)
+const INFO_CARD_PAD_PREVIEW: Vector4 = Vector4(44.0, 30.0, 26.0, 26.0)
+
+
+static func info_card_texture_key(kind: StringName) -> String:
+	match kind:
+		INFO_CARD_BATTLE:
+			return INFO_CARD_TEXTURE_BATTLE_KEY
+		INFO_CARD_PREVIEW:
+			return INFO_CARD_TEXTURE_PREVIEW_KEY
+		_:
+			return INFO_CARD_TEXTURE_UNIT_KEY
+
+
+static func info_card_texture(kind: StringName) -> Texture2D:
+	return UiStyleClass.ui_texture(info_card_texture_key(kind))
+
+
+static func info_card_style(kind: StringName) -> StyleBoxTexture:
+	var margin: int = INFO_CARD_MARGIN_UNIT
+	var pad: Vector4 = INFO_CARD_PAD_UNIT
+	if kind == INFO_CARD_BATTLE:
+		margin = INFO_CARD_MARGIN_BATTLE
+		pad = INFO_CARD_PAD_BATTLE
+	elif kind == INFO_CARD_PREVIEW:
+		margin = INFO_CARD_MARGIN_PREVIEW
+		pad = INFO_CARD_PAD_PREVIEW
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = info_card_texture(kind)
+	style.texture_margin_left = margin
+	style.texture_margin_right = margin
+	style.texture_margin_top = margin
+	style.texture_margin_bottom = margin
+	style.content_margin_left = pad.x
+	style.content_margin_top = pad.y
+	style.content_margin_right = pad.z
+	style.content_margin_bottom = pad.w
+	return style
 
 
 ## 2026-12-27 第 5 批：INFO 药丸 chip（浅底 + 深蓝墨字；原 UiStyleClass.pill 文字固定用局外 TEXT_MAIN 浅色）。

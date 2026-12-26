@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。 2026-12-27：战斗 UI 素材解耦——27 个战斗 key 去掉 registered_only（经 scripts/ui/battle/battle_style.gd 统一取图）；新增 4 个敌人意图图标 key（button.enemy_intent_{move,shoot,wait,other}，文件在 assets/ui/button/enemy_intent/）。 2026-12-27：规范 v1.0 冻结后首批 11 个通用技能图标（button.move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）走 game_material image 管线同名覆盖（深蓝墨线稿+极淡冰蓝填色；每项 2 候选、自动审核+用户最终验收推荐候选；1024×1024 原生透明 RGBA → 预乘 Lanczos 缩到 36×36；旧图备份 _rollback/battle_ui_2026-12-27 并记入 provenance.previous_sha256）。 2026-12-27 第二批 10 个透明方图图标（button.enemy_intent_move/shoot/wait/other 统一 128×128；button.enemy_aim / button.pawnisdead / button.pawnisdown / button.pawnisfleeing / button.stun / button.undo 均 36×36）走 game_material image 管线同名覆盖（深蓝墨线稿 #102B45 + 极淡冰蓝填色；状态/敌方准星保留红/黄/银语义色；每项 2 候选、自动审核+用户最终验收推荐候选；1024×1024 原生透明 RGBA → 预乘 Lanczos 缩到 128×128/36×36；旧图备份 _rollback/battle_ui_2026-12-27 并记入 provenance.previous_sha256）。enemy_aim 文件契约按实际保持 36×36（显示边长 31 不变）。 2026-12-27 第三批（大件·头像框）：4 个晨雪玻璃头像框（button.avatar_frame_shield 256×256 菱形、button.avatar_frame_support 256×256 方框、button.avatar_frame_strike 256×256 圆环、button.avatar_frame_inscene 227×227 透明圆窗剧情头像框）走 game_material image 管线同名覆盖（用户 2026-12-27 离开前「接着把界面的大件给做了，允许自由行动」→ 代理自动审核选优 + 用户回归后可复核；1024×1024 → 预乘 Lanczos 缩到 256/227；旧图备份 _rollback/battle_ui_2026-12-27；内窗/窗口形状/显示逻辑不变）。chat_frame 候选比例 2.7:1 与 493×293（1.68:1）契约不符，暂不入库（旧图保留，job imy3zcsetefaa45 候选留档）。 2026-12-27 第 6 批（大件·装饰面板，用户亲自把关）：新增 button.panel_character_skill（res://assets/ui/button/panel_character_skill.png，1024×1024，九宫格 140，角色技能面板底板，晨雪玻璃 + 周边缠绕霜花卷草细边，job imy402q8q7323a8 候选 1 经用户验收）；清单 key/文件数 114/144 → 115/145。",
+  "_comment": "UI 素材清单唯一真相：新增素材必须先在这里登记（键名/路径/状态/九宫格/复用标签）；页面只通过 UiStyle.ui_texture(key, state) 或 UiStyle 的样式入口取图。文件本轮保留原目录，后续可整体迁移。覆盖 assets/ui/kit、assets/ui/geo、assets/ui/button 全部 PNG，以及 assets/ui 根目录的四张局外页面背景/叠图；战斗 HUD 素材本轮仅登记、不改引用。 2026-12-25：插画性 UI 素材必须走 game_material 图片管线整图生成；新增/修改此类素材必须在 provenance 里登记 job_id、通过候选 index 与 sha256，由 test_ui_asset_catalog.gd 守卫（详见 AGENTS.md §0.3）。 2026-12-25：继续游戏页新增 kit.background.saves / kit.save_slot / kit.input / kit.scroll_track / kit.scroll_grabber，全部登记 game_material job id、候选 index、来源与最终 sha256。 2026-12-25：设置页新增 kit.background.settings（U05，job imy368uhla1a093 #1）；按钮复用 geo.route_button normal/hover。 2026-12-26：图鉴页 5 个 key / 7 张 Codex 素材（kit.background.codex、kit.codex_stage、kit.codex_dossier、kit.codex_skill_row、kit.codex_token 三态）登记 job/候选/sha256。 2026-12-26：Splash 轮退役 ui.background.welcome；新增 ui.splash.studio_logo（U64）与 ui.background.studio_splash（U65），全部登记 job/候选/sha256。 2026-12-26：首屏改为自定义 boot_splash/image=godot_default_splash.png（官方 default splash 原图，keep 适配窗口、min 1500ms）；新增 key ui.splash.godot_boot。 2026-12-27：战斗 UI 素材解耦——27 个战斗 key 去掉 registered_only（经 scripts/ui/battle/battle_style.gd 统一取图）；新增 4 个敌人意图图标 key（button.enemy_intent_{move,shoot,wait,other}，文件在 assets/ui/button/enemy_intent/）。 2026-12-27：规范 v1.0 冻结后首批 11 个通用技能图标（button.move/open_door/overwatch/main_weapon_fire/sub_weapon_fire/melee_fire/squatdown/wait/emergent_medical/reload/endturn）走 game_material image 管线同名覆盖（深蓝墨线稿+极淡冰蓝填色；每项 2 候选、自动审核+用户最终验收推荐候选；1024×1024 原生透明 RGBA → 预乘 Lanczos 缩到 36×36；旧图备份 _rollback/battle_ui_2026-12-27 并记入 provenance.previous_sha256）。 2026-12-27 第二批 10 个透明方图图标（button.enemy_intent_move/shoot/wait/other 统一 128×128；button.enemy_aim / button.pawnisdead / button.pawnisdown / button.pawnisfleeing / button.stun / button.undo 均 36×36）走 game_material image 管线同名覆盖（深蓝墨线稿 #102B45 + 极淡冰蓝填色；状态/敌方准星保留红/黄/银语义色；每项 2 候选、自动审核+用户最终验收推荐候选；1024×1024 原生透明 RGBA → 预乘 Lanczos 缩到 128×128/36×36；旧图备份 _rollback/battle_ui_2026-12-27 并记入 provenance.previous_sha256）。enemy_aim 文件契约按实际保持 36×36（显示边长 31 不变）。 2026-12-27 第三批（大件·头像框）：4 个晨雪玻璃头像框（button.avatar_frame_shield 256×256 菱形、button.avatar_frame_support 256×256 方框、button.avatar_frame_strike 256×256 圆环、button.avatar_frame_inscene 227×227 透明圆窗剧情头像框）走 game_material image 管线同名覆盖（用户 2026-12-27 离开前「接着把界面的大件给做了，允许自由行动」→ 代理自动审核选优 + 用户回归后可复核；1024×1024 → 预乘 Lanczos 缩到 256/227；旧图备份 _rollback/battle_ui_2026-12-27；内窗/窗口形状/显示逻辑不变）。chat_frame 候选比例 2.7:1 与 493×293（1.68:1）契约不符，暂不入库（旧图保留，job imy3zcsetefaa45 候选留档）。 2026-12-27 第 6 批（大件·装饰面板，用户亲自把关）：新增 button.panel_character_skill（res://assets/ui/button/panel_character_skill.png，1024×1024，九宫格 140，角色技能面板底板，晨雪玻璃 + 周边缠绕霜花卷草细边，job imy402q8q7323a8 候选 1 经用户验收）；清单 key/文件数 114/144 → 115/145。 2026-12-27 第 7 批（大件·装饰面板，用户亲自把关）：新增 button.panel_info_battle / button.panel_info_unit / button.panel_info_preview（panel_info_battle.png 512×128 九宫格 0、panel_info_unit.png 256×256 九宫格 35、panel_info_preview.png 512×256 九宫格 0；job imy40j5micbf0d1 候选 1 / imy40j5mx096a01 候选 0 / imy40j5nde98b66 候选 1 经用户验收）；清单 key/文件数 115/145 → 118/148。",
   "source_roots": [
     "res://assets/ui/kit/",
     "res://assets/ui/geo/",
@@ -2821,6 +2821,147 @@
             "refs": [
               "refs/ui_skill_icon_frame-0272.png",
               "refs/ui_header_plate-493e.png"
+            ]
+          }
+        ]
+      }
+    },
+    "button.panel_info_battle": {
+      "path": "res://assets/ui/button/panel_info_battle.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "战斗 HUD「战斗信息」矮宽装饰卡片底板（九宫格 0 整图拉伸；512×128 @4:1；2026-12-27 第 7 批·用户亲自验收候选 1）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/panel_info_battle.png",
+            "job_id": "imy40j5micbf0d1",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              512
+            ],
+            "final_size": [
+              512,
+              128
+            ],
+            "source_sha256": "cd4b0fcf1519a2d42271696ec055c50af1a7d26f1f4d1b1a6f3a43100bc45a9b",
+            "sha256": "4ee38092208940abdebc716ad602e443424764cc5837a99e30a0b064f50d0985",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/ui_skill_icon_frame-2262.png",
+              "refs/ui_header_plate-6e6f.png",
+              "refs/panel_character_skill-ddc3.png"
+            ]
+          }
+        ]
+      }
+    },
+    "button.panel_info_unit": {
+      "path": "res://assets/ui/button/panel_info_unit.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated"
+      ],
+      "nine_slice": {
+        "left": 35,
+        "top": 35,
+        "right": 35,
+        "bottom": 35
+      },
+      "usage": "战斗 HUD「当前角色/选中目标」装饰卡片底板（九宫格 35 @256px；2026-12-27 第 7 批·用户亲自验收候选 0）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/panel_info_unit.png",
+            "job_id": "imy40j5mx096a01",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              1024,
+              1024
+            ],
+            "final_size": [
+              256,
+              256
+            ],
+            "source_sha256": "ac564a4fe669d69dc1768505e8b42fee89a5ada7aa6fa80382245aa035dd2458",
+            "sha256": "63003e8a2b120dee3d06851c382d99696ac6399965ae73e24d77271a07c82068",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/ui_skill_icon_frame-793e.png",
+              "refs/ui_header_plate-1c6d.png",
+              "refs/panel_character_skill-361d.png"
+            ]
+          }
+        ]
+      }
+    },
+    "button.panel_info_preview": {
+      "path": "res://assets/ui/button/panel_info_preview.png",
+      "category": "panel",
+      "tags": [
+        "battle_hud",
+        "hud_panel",
+        "ai_generated"
+      ],
+      "nine_slice": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "usage": "战斗 HUD「开火预判」横向装饰卡片底板（九宫格 0 整图拉伸；512×256 @2:1；2026-12-27 第 7 批·用户亲自验收候选 1）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "user_final_acceptance",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/panel_info_preview.png",
+            "job_id": "imy40j5nde98b66",
+            "index": 1,
+            "approved": true,
+            "file": "out/img-01.png",
+            "source_size": [
+              2048,
+              1024
+            ],
+            "final_size": [
+              512,
+              256
+            ],
+            "source_sha256": "830f2350f72eb420644bf37b405c10a82aa29d10b9f9d89023f218d779b8a048",
+            "sha256": "f9922726f0469618de6ac216084886080e1484787b3128c7100862a9564f1fae",
+            "processing": "alpha_premultiplied_lanczos_resize",
+            "refs": [
+              "refs/ui_skill_icon_frame-081c.png",
+              "refs/ui_header_plate-b3fc.png",
+              "refs/panel_character_skill-b2ef.png"
             ]
           }
         ]

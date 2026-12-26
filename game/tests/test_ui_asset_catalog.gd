@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 145）、key 数 %d（应 115）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 145 and CatalogClass.keys().size() == 115)
+	_check("清单登记文件数 %d（应 148）、key 数 %d（应 118）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 148 and CatalogClass.keys().size() == 118)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -451,6 +451,33 @@ func _run() -> void:
 		and bool(cp_src.get("approved", false))
 		and str(cp_src.get("sha256", "")) == FileAccess.get_sha256(cp_path)
 		and (cp_src.get("refs", []) as Array).size() == 2)
+
+	# 2026-12-27 第 7 批（大件·装饰面板，用户亲自把关）：INFO 三张装饰卡片
+	var info_cards_ok: bool = true
+	var info_card_specs: Array = [
+		["button.panel_info_battle", Vector2(512, 128), 0, "imy40j5micbf0d1", 1],
+		["button.panel_info_unit", Vector2(256, 256), 35, "imy40j5mx096a01", 0],
+		["button.panel_info_preview", Vector2(512, 256), 0, "imy40j5nde98b66", 1],
+	]
+	for spec_row: Array in info_card_specs:
+		var key: String = str(spec_row[0])
+		var entry: Dictionary = CatalogClass.describe(key)
+		var prov: Dictionary = entry.get("provenance", {}) as Dictionary
+		var srcs: Array = prov.get("sources", []) as Array
+		var src: Dictionary = srcs[0] if srcs.size() > 0 else {}
+		var sl: Dictionary = entry.get("nine_slice", {}) as Dictionary
+		var p: String = str(entry.get("path", ""))
+		var t: Texture2D = UiStyleClass.ui_texture(key)
+		var want_size: Vector2 = spec_row[1] as Vector2
+		var want_margin: int = int(spec_row[2])
+		if not FileAccess.file_exists(p) or t == null or t.get_size() != want_size \
+				or int(sl.get("left", -1)) != want_margin or int(sl.get("top", -1)) != want_margin \
+				or str(prov.get("selection", "")) != "user_final_acceptance" \
+				or str(src.get("job_id", "")) != str(spec_row[3]) or int(src.get("index", -1)) != int(spec_row[4]) \
+				or str(src.get("sha256", "")) != FileAccess.get_sha256(p) \
+				or (src.get("refs", []) as Array).size() != 3:
+			info_cards_ok = false
+	_check("INFO 三张装饰卡片：尺寸/九宫格 + 用户亲自验收 provenance（battle/unit/preview；job/候选/sha256/refs）", info_cards_ok)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

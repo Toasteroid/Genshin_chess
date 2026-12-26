@@ -4420,3 +4420,44 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 指纹：新增 `panel_character_skill.png` 改变了共享资产 → 首次门禁 `test_volume_fingerprints` 报 4 项红（预期），按流程重签 `volume_fingerprints.json` 后复跑。
 - 门禁：`check_volumes -Scope shared` **PASS（226s）**；全量 **247 套件 / 9,995 断言 / 0 失败 / WALL 80.1s**。
 - 影响面：写 `character_skill_panel.gd`、`test_battle_ui_decoupling.gd`、`volume_fingerprints.json`、文档；用户路径：左下角色技能面板提示/行元信息/原因文案（语义不变，仅去掉禁用分隔符与计数）。
+
+---
+
+## 一六三（进行中）、2026-12-27 规范 v1.0 第七批（大件·装饰面板）：INFO 三张卡片候选已由用户选定，待接入
+
+**用户亲自把关结果（2026-12-27）**：三张 INFO 卡片分别单独生成（job 与候选如下，待 approved），**待接入 BattleStyle.info_card_style → StyleBoxTexture**：
+- 2A「战斗信息」矮宽卡片：job `imy40j5micbf0d1`（2048×512，4:1），用户选 **候选 1**（out/img-01.png）。
+- 2B「当前角色 / 选中目标」大卡片：job `imy40j5mx096a01`（1024×1024），用户选 **候选 0**（out/img-00.png）。
+- 2C「开火预判」横向卡片：job `imy40j5nde98b66`（2048×1024，2:1），用户选 **候选 1**（out/img-01.png）。
+- 共同参考：ui_skill_icon_frame.png、ui_header_plate.png、已验收的 panel_character_skill.png。
+
+**接入注意事项（下轮执行）**：
+- INFO 卡片宽约 400–430、高随内容（实测 战斗信息卡 ≈ 62px、当前角色卡 ≈ 190px、开火预判卡在预判时出现）；生成图宽高比分别为 4:1 / 1:1 / 2:1：方形 1024 图（2B）在 2.1:1 卡片上九宫格会把左右中段饰物纵向压扁；4:1 与 2:1 图（2A/2C）顶/底中段有星饰，九宫格横向拉伸会拉宽星饰。
+- 待评估方案：① 2A/2C 用整图拉伸（StyleBoxTexture margin=0，或保持卡片宽高比≈原图，如 2A 卡片 405×101）；② 2B 用九宫格（margin 70 @512）或整图拉伸；③ 布局不溢出（INFO 在右上，4 档宽高比 test_ui_aspect 104 项须绿）；④ 原 accent 边框色由生成边框取代，标题/药丸 accent 保留；⑤ 同步 catalog 3 个新 key（文件 145→148、key 115→118）、provenance（selection user_final_acceptance、job/候选/sha256/refs）、golden info_panel.card 改纹理、decoupling/test_ui_battle_info_panel 适配、重签指纹 + 全量门禁 + 实拍。
+
+
+**落地决策（2026-12-27 完成）**：
+- 新增素材（用户选定）：`button.panel_info_battle` ← `panel_info_battle.png`（job `imy40j5micbf0d1` 候选 1，2048×512 → 512×128，整图拉伸 nine_slice 0）；`button.panel_info_unit` ← `panel_info_unit.png`（job `imy40j5mx096a01` 候选 0，1024² → 256²，九宫格 35）；`button.panel_info_preview` ← `panel_info_preview.png`（job `imy40j5nde98b66` 候选 1，2048×1024 → 512×256，整图拉伸 nine_slice 0）；provenance 均 `selection: user_final_acceptance`、sha256、source/final 尺寸、refs[3]；清单 **115 key/145 文件 → 118 key/148 文件**。
+- 接入：`info_card_style(kind: StringName) -> StyleBoxTexture`（`INFO_CARD_BATTLE/UNIT/PREVIEW` + `INFO_CARD_TEXTURE_*_KEY` + `INFO_CARD_MARGIN_*` + `INFO_CARD_PAD_*` 内容内边距 battle 56/36/28/34、unit 36/38/36/36、preview 44/30/26/26）；`catalog_keys()` 32→35；`info_panel._card(kind)` 三处调用改传 kind；金标 `info_panel.card` 改为三 kind 的 {texture, margin, left, top, right, bottom}。
+- 选型原因：2A（4:1 矮卡）与 2C（2:1 横卡）顶/底中段有星饰，九宫格横向拉伸会拉宽星饰 → 整图拉伸（margin 0）+ 内容内边距把卡片高度调到接近原图比例（battle 卡约 62 → 约 107，unit 卡约 190 → 约 240）；2B（1:1 大卡）用九宫格 35；旧 accent 边框色由装饰卡片自带细边取代，accent 仍用于标题/药丸。
+- 测试：`test_ui_asset_catalog` **34→35 项**（三卡片尺寸/九宫格/用户验收 provenance；计数 148/118）；`test_battle_ui_decoupling` 133（key 数 35、卡片金标改纹理/边距/内边距对拍）；`test_ui_battle_info_panel` 33（卡片样式改比 StyleBoxTexture 纹理）；`test_ui_aspect` 104 全绿；`--import`。
+- 实拍：`doc/战斗内UI替换_第七批_INFO装饰卡片_3v3_我方回合_1920x1080.png`（--open-panels）。
+- 门禁：新增共享素材 → 重签 `volume_fingerprints.json` 后复跑：`check_volumes -Scope shared` **PASS（60s）**；全量 **247 套件 / 9,999 断言 / 0 失败 / WALL 43.0s**。
+- 影响面：写 3 张 PNG(+.import)、`ui_asset_catalog.json`、`battle_style.gd`、`info_panel.gd`、金标、`volume_fingerprints.json`、3 个测试、实拍、文档；读 BattleInfoPanel 卡片、BattleStyle；用户路径：右上 INFO 面板三张卡片——只读/折叠按钮/滚动/点击穿透语义不变，卡片高度因装饰边饰略增。
+- 未做 / 下一步：展开按钮（技能/INFO/掩体边界）与底部技能横条底；行动轴/回合横幅/波次条/目标面板/Toast；三个条与四档血条框；台词框重做。
+
+
+---
+
+## 一六四、2026-12-27 全量测试提速：存档对拍 4 分片并行 + 全量套件与门禁 5 项后台对拍并行（用户要求压到 1 分钟内）
+
+**用户要求**：全量测试太慢，机器性能高，压榨性能压到 1 分钟以内。
+**实测**：全量套件 **WALL 80–81s → 43.0s**（247 套件 / **9,999 断言** / 0 失败；+3 来自 4 个分片各自汇总断言）；`check_volumes -Scope shared` 门禁 **222–231s → 60s**（PASS）。
+
+**改动**：
+- `game/tests/test_save_random_parity.gd`：支持环境变量 `GMAT_SHARD=i/n`（只跑 `index % n == i` 的局；不设变量时原样全跑）；不改变任何对拍内容与种子。
+- `game/tools/run_all_tests.ps1`：`$shardPlan = @{ 'test_save_random_parity.gd' = 4 }`，同一套件起 4 个进程（每进程 `GMAT_SHARD=i/4`），日志 `suite_<name>#<i>.log`；汇总时同一套件只计 1 个 suite、断言数为 4 片之和、任一片非绿即失败；看门狗按基名查预算；SLOWEST 去掉 `#i` 后缀。其余 246 套件仍 24 路并行、慢套件优先。
+- `game/tools/check_volumes.ps1`（`-Scope shared`）：审计/指纹/digest/10 局对拍/大地图 parity 改为 `Start-Process` 后台并行（`Start-Step`/`Finish-Step`，UTF-8 读日志、缓存进程句柄取 ExitCode、紧凑输出）；**删除重复的「存档 20 局对拍」独立 Step**（它已由全量套件里 `test_save_random_parity` 4 分片覆盖，同一脚本同一断言）；与全量套件同时起跑。`-Scope content/all` 与 `-Vol` 原子检查保持原顺序不变。
+
+**结果（本机 24 逻辑核）**：`run_all_tests.ps1` 247 套件 / 9,999 断言 / 0 失败 / **WALL 43.0s**（慢套件：vol3_click_flow 37s、save 各分片 22s、story_skip_midcombat 21.9s）；门禁 **PASS（60s）**。
+**下一步可选**：`test_vol3_click_flow.gd`（37s）是当前套件长尾第一，若能拆分/优化可把全量再压到约 30s。

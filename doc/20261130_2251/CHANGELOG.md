@@ -1,5 +1,19 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（全量测试提速：存档对拍 4 分片 + 门禁 5 项后台对拍并行）
+
+- **用户要求**：全量测试压到 1 分钟内。**结果**：全量套件 **WALL 80–81s → 43.0s**（247 套件 / **9,999 断言** / 0 失败）；`check_volumes -Scope shared` **222–231s → 60s PASS**。
+- **改动**：`test_save_random_parity.gd` 支持 `GMAT_SHARD=i/n` 分片；`run_all_tests.ps1` 对存档对拍起 4 个并行分片（同一 suite 计数、断言数=4 片之和、任一片非绿即失败）；`check_volumes.ps1` 把审计/指纹/digest/10 局对拍/大地图 parity 全部后台并行并与全量套件同时起跑，删除重复的独立存档对拍 Step（已由套件分片覆盖）。`-Scope content/all` 与 `-Vol` 不变。
+- **下一杠杆**：`test_vol3_click_flow.gd`（37s）是当前套件长尾第一。详见 DECISIONS 一六四。
+
+## 2026-12-27（规范 v1.0 第七批·大件·装饰面板：INFO 三张卡片，用户逐张把关）
+
+- **素材（用户选定）**：`button.panel_info_battle`（job `imy40j5micbf0d1` 候选 1；512×128；nine_slice 0 整图拉伸）、`button.panel_info_unit`（job `imy40j5mx096a01` 候选 0；256×256；九宫格 35）、`button.panel_info_preview`（job `imy40j5nde98b66` 候选 1；512×256；nine_slice 0）；provenance `user_final_acceptance`；清单 **118 key / 148 文件**（原 115/145）。
+- **接入**：`info_card_style(kind)` 改 `StyleBoxTexture`（`INFO_CARD_BATTLE/UNIT/PREVIEW`，内容内边距 battle 56/36/28/34、unit 36/38/36/36、preview 44/30/26/26）；`info_panel._card(kind)`；`catalog_keys()` 32→35；金标 `info_panel.card` 改为三 kind 纹理/边距/内边距。
+- **测试**：`test_ui_asset_catalog` **35 项**、`test_battle_ui_decoupling` 133、`test_ui_battle_info_panel` 33、`test_ui_aspect` 104 全绿；`--import`。
+- **实拍**：`doc/战斗内UI替换_第七批_INFO装饰卡片_3v3_我方回合_1920x1080.png`。
+- **门禁**：重签指纹后 `check_volumes -Scope shared` **60s PASS**；全量 **247 套件 / 9,999 断言 / 0 失败 / WALL 43.0s**。详见 DECISIONS 一六三。
+
 ## 2026-12-27（规范 v1.0 第六批·大件·装饰面板：角色技能面板底板，用户亲自把关候选 1）
 
 - **素材**：新增 `button.panel_character_skill`（`panel_character_skill.png`）：`game_material` job `imy402q8q7323a8` 候选 1（用户亲自选定），1024×1024 → 预乘 Lanczos 512×512；晨雪玻璃 + 周边缠绕霜花卷草细边 + 中央留白；清单 **115 key / 145 文件**（原 114/144）；provenance `selection: user_final_acceptance`。

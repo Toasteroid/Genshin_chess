@@ -116,7 +116,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 32 个清单 key（实际 %d）" % keys.size(), keys.size() == 32)
+	_check("BattleStyle 登记 35 个清单 key（实际 %d）" % keys.size(), keys.size() == 35)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -604,18 +604,20 @@ func _test_component_skin_parity() -> void:
 
 	var ig: Dictionary = golden.get("info_panel", {}) as Dictionary
 	var card_spec: Dictionary = ig.get("card", {}) as Dictionary
-	var card_border_raw: Variant = ig.get("card_border", [])
-	var card_border: Color = _parse_color(card_border_raw)
-	var card_style: StyleBoxFlat = BattleStyleClass.info_card_style(card_border)
-	var card_with_border: Dictionary = {
-		"bg": card_spec.get("bg", []),
-		"border": card_border_raw,
-		"border_width": card_spec.get("border_width", -1),
-		"radius": card_spec.get("radius", -1),
-	}
-	_check("皮肤金标：信息面板卡片（bg/边/圆角/内边距）",
-		_style_matches(card_style, card_with_border)
-		and is_equal_approx(card_style.content_margin_left, float(card_spec.get("pad", -1.0))))
+	var card_ok: bool = true
+	for kind: StringName in [BattleStyleClass.INFO_CARD_BATTLE, BattleStyleClass.INFO_CARD_UNIT, BattleStyleClass.INFO_CARD_PREVIEW]:
+		var want: Dictionary = card_spec.get(str(kind), {}) as Dictionary
+		var st: StyleBoxTexture = BattleStyleClass.info_card_style(kind)
+		var tex: Texture2D = st.texture if st != null else null
+		if tex == null or tex.resource_path != str(want.get("texture", "")) \
+				or st.texture_margin_left != int(want.get("margin", -1)) \
+				or st.texture_margin_top != int(want.get("margin", -1)) \
+				or not is_equal_approx(st.content_margin_left, float(want.get("left", -1.0))) \
+				or not is_equal_approx(st.content_margin_top, float(want.get("top", -1.0))) \
+				or not is_equal_approx(st.content_margin_right, float(want.get("right", -1.0))) \
+				or not is_equal_approx(st.content_margin_bottom, float(want.get("bottom", -1.0))):
+			card_ok = false
+	_check("皮肤金标：信息面板三张装饰卡片（battle/unit/preview 纹理 + 边距 + 内边距）", card_ok)
 	_check("皮肤金标：信息面板色板（chip/accent/highlight/error/芯片）",
 		_color_close(BattleStyleClass.INFO_CHIP_BG, ig.get("chip_bg", []))
 		and _hex_close(BattleStyleClass.INFO_ACCENT_CURRENT, ig.get("accent_current", ""))
