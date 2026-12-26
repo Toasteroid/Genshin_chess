@@ -168,3 +168,12 @@
 - **波次条文字压花边**：`wave_bar.gd` 旧文字位置 `PAD=10`、标题 18、副文 12 是浅烟几何底时代的值，套到生成花边框上会压住左/上花边。按 `wave_bar` 遮罩内沿安全区（SDF≥5 约 x18..233 / y16..44）收进：`PAD_X=24`、`TITLE_BASELINE=30`、`SUB_BASELINE=42`、`TITLE_SIZE=17`、`SUB_SIZE=11`；`_draw` 文字起点改用上述常量，缺图回退切角纯色底同样生效。实拍特写 `_vendor/glass_evidence/修复_波次条文字_特写.png` 确认文字完全落在花边内。
 - **阵亡多余下层叉（旧代码/资源残留）**：`UnitView._draw` 的阵亡分支已经按 RimWorld 口径「压暗躯体 + 红叉直接打在身上」绘制；旧 `CorpseView` 表现层（`corpse_view.gd`：暗色方块 + cell 中心红叉，z=8）仍叠在下面，形成第二个叉/黑块。本轮**退役旧 CorpseView 表现层**：删除 `game/scripts/ui/battle/corpse_view.gd`（含 .uid）、`BattleScene.corpse_view` 成员/创建/两处 sync 调用；`session.corpses`（CorpseField 逻辑数据）与 `sync_deaths`、枭首/与海为敌/AI 走位等规则完全保留。阵亡标记现在只由 UnitView 画一次；实拍 `_vendor/glass_evidence/修复_阵亡单叉_1920x1080.png` 确认只剩身上单叉、无下方暗块/叉。
 - **守卫**：`test_battle_glass` 23→**24 项**（新增波次条文字安全区：左≥20、右≤232、标题上沿≥14.5、副文下沿≤46、基线范围；旧 PAD=10/字号 18/12 会红）；`test_selection_marker_layer` 7→**8 项**（旧 CorpseView 退役断言 + 真实场景单位 `force_death` 后 session.corpses 留尸、UnitView 保留且 unit.is_dead、无 CorpseView 节点/脚本）；相关套件 `test_battle_scene_model` 52、`test_level_clear_rule` 45、`test_control_corpses` 23、`test_headhunt_corpse_target` 7、`test_ui_battle_scene_flow` 117 全绿。**全量门禁 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；volume_fingerprints 重签。
+
+## 11. 目标轮 6：波次条放大 1.5×（治本：增大控件与花边框，让文字四周留白）
+
+- **用户反馈**：目标轮 5 只把文字挪进花边安全区是治标不治本；应把波次条等比例拉大，让文字离四周更远、从容放下。
+- **素材**：波次条 1.5× 放大——`BAR_SIZE` 252×60 → **378×90**；三线重新走 `game_material` 生成 378×90 透明内区花边框（每线 2 候选自选，选中中空透明：vodyanitsa A `imy4na909af3e54` #0、vesna B `imy4na90ta411bc` #1、odette B `imy4na913492e47` #1；生成 2016×480 → 导出 378×90 + 标准遮罩，留边 8px、中心/最外 1px alpha=0）。旧 252×60 花边框/遮罩/meta 备份 `_rollback/battle_ui_before_wavebar_enlarge_2026-12-27/`；候选总览 `_vendor/glass_evidence/波次条放大候选_3线.png`。
+- **catalog**：`panel.wave_bar` / `.vesna` / `.odette` 更新尺寸 378×90、新 job/候选 sha、previous_sha256、mask_sha256；key/文件数仍 173/203。
+- **文字与布局**：`wave_bar.gd` 按新花边安全区（SDF≥5 约 x15..360 / y15..74）重排：`PAD_X=46`、标题 18 / 基线 41、副文 12 / 基线 59（视觉字形约 y25.7..62，距花边外沿上下约 23–28px、左侧约 38px，右侧留白充足）；`BattleHud._build_wave_bar` 保持右 -24 / 底 186（与任务面板 10px 间距不变），向左上扩展：left=-402、top=96、right=-24、bottom=186；`test_ui_hud_layout` 不重叠/上下分开/右对齐全绿。
+- **守卫**：`test_battle_glass`（24 项）波次条尺寸 378×90、文字安全区阈值更新（左≥38、右≤330、标题上沿≥24、副文下沿≤66、基线 39–43/≤61）；`test_ui_asset_catalog`（40 项）`panel.wave_bar` 尺寸 378×90 同步。**全量门禁 251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s**；volume_fingerprints 重签。
+- **实拍**：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_波次条文字_4x3_1024x768.png`（放大后文字四周留白从容、不压花边；4:3 下也不与任务面板/屏边冲突）。

@@ -268,11 +268,12 @@ func _run() -> void:
 		var w_ss: int = int(wb_ctrl.get("SUB_SIZE"))
 		var w_top: float = float(wb_ctrl.get("TITLE_BASELINE")) - float(w_ts) * 0.85
 		var w_bottom: float = float(wb_ctrl.get("SUB_BASELINE")) + float(w_ss) * 0.25
-		w_text_ok = w_left >= 20.0 and w_left + maxf(w_title_w, w_sub_w) <= 232.0 \
-			and w_top >= 14.5 and w_bottom <= 46.0 \
-			and float(wb_ctrl.get("TITLE_BASELINE")) >= 28.0 and float(wb_ctrl.get("TITLE_BASELINE")) <= 31.0 \
-			and float(wb_ctrl.get("SUB_BASELINE")) > float(wb_ctrl.get("TITLE_BASELINE")) and float(wb_ctrl.get("SUB_BASELINE")) <= 44.0
-	_check("波次条文字安全区：标题/副文在花边框内沿安全区内（左≥20、右≤232、标题上沿≥14.5、副文下沿≤46），不压花边", w_text_ok)
+		w_text_ok = w_left >= 38.0 and w_left + maxf(w_title_w, w_sub_w) <= 330.0 \
+			and w_top >= 24.0 and w_bottom <= 66.0 \
+			and float(wb_ctrl.get("TITLE_BASELINE")) >= 39.0 and float(wb_ctrl.get("TITLE_BASELINE")) <= 43.0 \
+			and float(wb_ctrl.get("SUB_BASELINE")) > float(wb_ctrl.get("TITLE_BASELINE")) and float(wb_ctrl.get("SUB_BASELINE")) <= 61.0 \
+			and is_equal_approx(wb_ctrl.size.x, 378.0) and is_equal_approx(wb_ctrl.size.y, 90.0)
+	_check("波次条文字安全区：378×90 放大后标题/副文四周留白从容（左≥38、右≤330、标题上沿≥24、副文下沿≤66），不压花边", w_text_ok)
 
 	# 2026-12-27 目标轮 4：动态大面板（8 类透明花边框 + BattleGlass 动态模糊；横幅/小图标/头像框不做）
 	var dyn_specs: Array = [
@@ -282,7 +283,7 @@ func _run() -> void:
 		["button.panel_info_preview", Vector2(512, 256), false],
 		["panel.battle_result", Vector2(560, 315), true],
 		["panel.vitals_plate", Vector2(286, 90), true],
-		["panel.wave_bar", Vector2(252, 60), true],
+		["panel.wave_bar", Vector2(378, 90), true],
 		["dialogue.chat_frame", Vector2(640, 400), false],
 	]
 	var dyn_ok: bool = true
@@ -331,10 +332,10 @@ func _run() -> void:
 	var vb: Control = scene.hud.vitals_bars as Control
 	var vib_bd: Control = vitals_host.get_node_or_null("BattleGlassBackdrop") as Control if vitals_host != null else null
 	var vib_mat: ShaderMaterial = vib_bd.material as ShaderMaterial if vib_bd != null else null
-	_check("波次条 / 三量表底板动态玻璃：wave_bar 252×60 玻璃背景；VitalsGlassHost 286×90 位于三量表之前、mask 模式、与底板矩形一致",
+	_check("波次条 / 三量表底板动态玻璃：wave_bar 378×90 玻璃背景；VitalsGlassHost 286×90 位于三量表之前、mask 模式、与底板矩形一致",
 		wb != null and wb_bd != null and wb_bd.show_behind_parent and wb_mat != null
 		and is_equal_approx(float(wb_mat.get_shader_parameter("rect_mode")), 0.0)
-		and wb.size.is_equal_approx(Vector2(252, 60))
+		and wb.size.is_equal_approx(Vector2(378, 90))
 		and vitals_host != null and vitals_host.size.is_equal_approx(Vector2(286, 90))
 		and vib_bd != null and vib_mat != null and is_equal_approx(float(vib_mat.get_shader_parameter("rect_mode")), 0.0)
 		and vitals_host.get_index() < vb.get_index()

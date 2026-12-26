@@ -286,7 +286,7 @@
 - 头像：19 avatar_pic + 24 avatar_circle 按头部检测算法重裁（`game/tools/avatar_head_crop.py`；`data/ui/avatar_heads.json`；旧备份 `_vendor/avatar_before_head_crop/`），见 `doc/头像自动裁切_头部检测方案与记录.md`。
 - 敌人技能：清单新增 `kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ **173 key / 203 文件**；图鉴敌人 12 个技能统一默认图标，见 `doc/敌人技能默认图标_说明.md`。
 - 问题 (3) 开放方案见 `doc/UI色块过渡与场景融合_行业调研与解决方案.md` §7（下一轮实施）。
-- 全量 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。
+- 全量 251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s。
 
 ### 深色玻璃分批（2026-12-27 追加）
 
@@ -302,4 +302,4 @@
 - 8 类局内大面板/对话框（角色技能面板、INFO 三卡、结算底板、三量表底板、波次条、Galgame 台词框）改为透明内区花边框 + BattleGlass 动态模糊（三线共 24 张花边框 + 12 张固定遮罩，清单 key/文件数仍 173/203）；catalog provenance 更新 `glass_dynamic: mask|analytic_rect`、`mask_path/mask_sha256/mask_meta`。
 - 固定 4 类用遮罩；INFO 三卡/台词框用解析圆角遮罩（shader `rect_mode=1`，随控件尺寸刷新）；台词框保持全宽贴底九宫格布局。
 - 不纳入：开场标题卡（横幅类）、回合/胜负横幅与翼饰、HUD 三开关、角色/剧情头像框、小图标/胶囊/按钮（按口径保持 baked/几何）。
-- 备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`；守卫 `test_battle_glass` 23 / `test_ui_asset_catalog` 40；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。
+- 备份 `_rollback/battle_ui_before_dynamic_glass_2026-12-27/`；守卫 `test_battle_glass` 23 / `test_ui_asset_catalog` 40；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s。

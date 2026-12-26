@@ -213,8 +213,9 @@ func _build_wave_bar() -> void:
 	wave_bar.anchor_right = 1.0
 	# 右边缘与剧情目标条统一为 -24，目标条放在其下方（y196 起）
 	wave_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wave_bar.offset_left = -276.0
-	wave_bar.offset_top = 126.0
+	# 2026-12-27 目标轮 6：波次条放大到 378×90（1.5×）；保持右下角与任务面板的 10px 间距（底边仍 186），向上/向左扩展
+	wave_bar.offset_left = -24.0 - BattleWaveBar.BAR_SIZE.x
+	wave_bar.offset_top = 186.0 - BattleWaveBar.BAR_SIZE.y
 	wave_bar.offset_right = -24.0
 	wave_bar.offset_bottom = 186.0
 	wave_bar.visible = false

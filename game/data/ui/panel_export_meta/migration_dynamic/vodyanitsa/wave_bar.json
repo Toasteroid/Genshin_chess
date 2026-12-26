@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "source": "wave_bar.png",
-  "source_sha256": "12869912032b27557be10a389672b4446d976a26040757043c3b01da51060815",
+  "source_sha256": "59af11a6816d0486f1f1079666a9109eb4d94ef7eb8d8040d727a6d81a4dfe09",
   "source_size": [
-    252,
-    60
+    378,
+    90
   ],
   "mask": "wave_bar_glassmask.png",
-  "mask_sha256": "669feb39b79c20ab407f668c86f14c12468f8e9986e8d5f590da63294148ed65",
+  "mask_sha256": "a2a7719d6baf9389c41b27cfe9524f8f8a35461cbed708b055c93206d63891ea",
   "channels": {
     "R": "silhouette_coverage",
     "G": "sdf_encoded",
@@ -17,45 +17,45 @@
   "close_iterations_used": 0,
   "close_max": 3,
   "repaired_px": 0,
-  "main_interior_px": 7380,
-  "interior_px": 7380,
-  "filled_holes_px": 43,
-  "filled_holes_count": 16,
-  "fill_region_px": 9019,
-  "silhouette_px": 9019,
+  "main_interior_px": 21934,
+  "interior_px": 21934,
+  "filled_holes_px": 178,
+  "filled_holes_count": 38,
+  "fill_region_px": 24926,
+  "silhouette_px": 24926,
   "interior_alpha_opaque_ratio": 0.0,
   "sdf_range_px": 32.0,
   "center_inside": true,
   "touches_canvas_edge": false,
   "warnings": [],
-  "elapsed_ms": 3,
+  "elapsed_ms": 6,
   "export": {
-    "candidate_file": "vodyanitsa_panel.wave_bar_A.png",
-    "candidate_sha256": "de29e60877eac853fb0aa1b9602350536b3a0895e9e4d4c83cdeb79e69f90bb4",
+    "candidate_file": "vodyanitsa_A.png",
+    "candidate_sha256": "42e7bba8c9fa6462bd1c5918db6492a5b060cd6fc12e137a5eb5ca69630c8eec",
     "candidate_size": [
       2016,
       480
     ],
     "crop_bbox_xyxy": [
-      10,
-      9,
-      2004,
-      471
+      24,
+      23,
+      1994,
+      457
     ],
     "crop_size": [
-      1994,
-      462
+      1970,
+      434
     ],
     "target_size": [
-      252,
-      60
+      378,
+      90
     ],
     "padding_px": 8,
     "inner_frame_size": [
-      236,
-      44
+      362,
+      74
     ],
     "resize": "alpha_premultiplied_lanczos",
-    "source_note": "dynamic glass lace border line=vodyanitsa key=panel.wave_bar job=imy4m5hj35779c0 idx=0 selection=user_delegated_self_judge"
+    "source_note": "wavebar378 dynamic glass lace border line=vodyanitsa job=imy4na909af3e54 idx=0 selection=user_delegated_self_judge"
   }
 }

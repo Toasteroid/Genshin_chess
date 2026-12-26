@@ -4,13 +4,14 @@ extends Control
 ## 只显示「第 N / M 波 · 本波剩几个 · 全场剩几个」——数字由 BattleScene 从 WaveDirector/WaveSpawner 推入，
 ## 本组件不读状态、不算规则、不 await（A-39 / §8.1：表现层只被调用）。
 
-const BAR_SIZE: Vector2 = Vector2(252.0, 60.0)
+## 2026-12-27 目标轮 6：用户反馈「波次条等比例拉大，文字离四周远一些」——1.5×（378×90），生成花边框/遮罩同步放大，文字安全区按新 mask 重新排。
+const BAR_SIZE: Vector2 = Vector2(378.0, 90.0)
 ## 2026-12-27 目标轮 5：生成花边框内沿安全区（mask SDF≥5 约 x18..233 / y16..44），文字由旧 PAD=10 收进安全区，避免压花边。
-const PAD_X: float = 24.0
-const TITLE_BASELINE: float = 30.0
-const SUB_BASELINE: float = 42.0
-const TITLE_SIZE: int = 17
-const SUB_SIZE: int = 11
+const PAD_X: float = 46.0
+const TITLE_BASELINE: float = 41.0
+const SUB_BASELINE: float = 59.0
+const TITLE_SIZE: int = 18
+const SUB_SIZE: int = 12
 ## 颜色统一在 BattleStyle（2026-12-27 皮肤层解耦）。
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")

@@ -4886,3 +4886,14 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 实拍：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_阵亡单叉_1920x1080.png`。
 - 验证：相关套件 battle_glass 24 / selection_marker_layer 8 / battle_scene_model 52 / level_clear_rule 45 / control_corpses 23 / headhunt_corpse_target 7 / ui_battle_scene_flow 117 全绿；全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s**；volume_fingerprints 重签。
 - 影响面：scripts/ui/battle/{wave_bar,battle_scene,corpse_view 删除,battle_unit_views 注释}.gd、tests/{test_battle_glass,test_selection_marker_layer}.gd、fixtures/volume_fingerprints.json、文档；仅表现层与测试，逻辑层/数据层/状态所有者零改动。
+
+---
+
+## 一九三、2026-12-27 目标轮 6：波次条放大 1.5×（378×90）+ 文字周留白（治本修复）
+
+- 用户指出目标轮 5 仅挪文字/缩字号治标不治本；用户口径：波次条等比例拉大，文字离四周远一些。
+- 控件：`BattleWaveBar.BAR_SIZE` 252×60 → 378×90（1.5×）。三线重新走 `game_material` 生成 378×90 透明内区花边框（每线 2 候选选中空透明：vody A imy4na909af3e54#0 / vesna B imy4na90ta411bc#1 / odette B imy4na913492e47#1），导出 378×90 + 标准遮罩（留边 8、中心/最外 1px alpha=0）；旧 252×60 三线花边/遮罩/meta 备份 `_rollback/battle_ui_before_wavebar_enlarge_2026-12-27/`；catalog `panel.wave_bar` 三线尺寸/sha/job/mask 更新（173 key/203 文件不变）。
+- 布局：`wave_bar.gd` 文字按新安全区（约 x15..360/y15..74）重排：PAD_X=46、标题 18/基线 41、副文 12/基线 59；`BattleHud` 保持右 -24/底 186（与任务面板 10px 间距），left=-402/top=96/right=-24/bottom=186。
+- 守卫：`test_battle_glass` 24 项（378×90 + 文字安全区左≥38/右≤330/上沿≥24/下沿≤66/基线 39–43 与 ≤61）；`test_ui_asset_catalog` 40 项（wave_bar 尺寸 378×90）；`test_ui_hud_layout` 26 项全绿。全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s**；volume_fingerprints 重签。
+- 实拍：`修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_波次条文字_4x3_1024x768.png`；候选总览 `波次条放大候选_3线.png`。
+- 影响面：3 张 wave_bar 花边框 + 3 张遮罩 + 6 份 meta、catalog、wave_bar.gd、battle_hud.gd、tests/test_battle_glass.gd、tests/test_ui_asset_catalog.gd、fixtures/volume_fingerprints.json、文档；逻辑层/数据层/状态零改动。

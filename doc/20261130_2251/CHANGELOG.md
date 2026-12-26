@@ -1,5 +1,11 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（目标轮 6：波次条放大 1.5× 治本 + 文字周留白）
+
+- 用户指出上轮仅挪文字治标不治本：波次条 `BAR_SIZE` 252×60→378×90（1.5×），三线重新走 game_material 生成 378×90 透明内区花边框 + 标准遮罩（vody A `imy4na909af3e54`#0 / vesna B `imy4na90ta411bc`#1 / odette B `imy4na913492e47`#1）；旧 252×60 备份 `_rollback/battle_ui_before_wavebar_enlarge_2026-12-27/`；catalog wave_bar 三线尺寸/sha/job/mask 更新（173 key/203 文件不变）。
+- 文字恢复 18/12、`PAD_X=46`、基线 41/59；BattleHud 波次条右 -24/底 186 不变、向左上扩展（left=-402/top=96），与任务面板保留 10px 间距。
+- `test_battle_glass` 24 项（378×90 + 文字安全区）、`test_ui_asset_catalog` 40 项、`test_ui_hud_layout` 26 项全绿；全量 **251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s**；实拍 `修复_波次条文字_特写.png`、`_1920x1080.png`、`_4x3_1024x768.png`。详见 DECISIONS 一九三 / REGRESSIONS 十九 / 清单 §11。
+
 ## 2026-12-27（目标轮 5：波次条文字压花边 + 阵亡下层多余叉）
 
 - `wave_bar.gd`：文字收进生成花边框内沿安全区（PAD_X=24、标题基线 30/字号 17、副文基线 42/字号 11；旧 PAD=10/18/12 会压花边）；`test_battle_glass` 24 项。

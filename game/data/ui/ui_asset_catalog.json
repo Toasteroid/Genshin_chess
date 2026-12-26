@@ -4279,7 +4279,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "局内战斗UI动态玻璃花边框（沃雅妮莎线·夜渊霜蓝，252×60，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
+      "usage": "局内战斗UI动态玻璃波次条花边框（378×90，放大 1.5× 让文字四周留白从容；三线：vodyanitsa，四周透明留边 8px，内部 100% 透明，仅外沿克制纤细深色花边，供标准遮罩 BattleGlass 叠在下方；旧 252×60 已备份 _rollback/battle_ui_before_wavebar_enlarge_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4288,7 +4288,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/wave_bar.png",
-            "job_id": "imy4m5hj35779c0",
+            "job_id": "imy4na909af3e54",
             "index": 0,
             "approved": true,
             "file": "out/img-00.png",
@@ -4297,29 +4297,29 @@
               480
             ],
             "crop_bbox_xyxy": [
-              10,
-              9,
-              2004,
-              471
+              24,
+              23,
+              1994,
+              457
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              236,
-              44
+              362,
+              74
             ],
             "final_size": [
-              252,
-              60
+              378,
+              90
             ],
-            "source_sha256": "de29e60877eac853fb0aa1b9602350536b3a0895e9e4d4c83cdeb79e69f90bb4",
-            "sha256": "12869912032b27557be10a389672b4446d976a26040757043c3b01da51060815",
-            "previous_sha256": "02996d82f56c360d99c534fb16cffa24d75c5a50d77cc5bb8cf3be3c776ad96f",
+            "source_sha256": "42e7bba8c9fa6462bd1c5918db6492a5b060cd6fc12e137a5eb5ca69630c8eec",
+            "sha256": "59af11a6816d0486f1f1079666a9109eb4d94ef7eb8d8040d727a6d81a4dfe09",
+            "previous_sha256": "12869912032b27557be10a389672b4446d976a26040757043c3b01da51060815",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vodyanitsa",
             "glass_dynamic": "mask",
             "mask_path": "res://data/ui/glass_masks/wave_bar_glassmask.png",
-            "mask_sha256": "669feb39b79c20ab407f668c86f14c12468f8e9986e8d5f590da63294148ed65",
+            "mask_sha256": "a2a7719d6baf9389c41b27cfe9524f8f8a35461cbed708b055c93206d63891ea",
             "mask_meta": "res://data/ui/glass_masks/panel.wave_bar.json"
           }
         ]
@@ -4345,7 +4345,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "局内战斗UI动态玻璃花边框（薇斯纳线·暗林苔绿，252×60，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
+      "usage": "局内战斗UI动态玻璃波次条花边框（378×90，放大 1.5× 让文字四周留白从容；三线：vesna，四周透明留边 8px，内部 100% 透明，仅外沿克制纤细深色花边，供标准遮罩 BattleGlass 叠在下方；旧 252×60 已备份 _rollback/battle_ui_before_wavebar_enlarge_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4354,40 +4354,40 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/vesna/wave_bar.png",
-            "job_id": "imy4m63xl5737f0",
-            "index": 0,
+            "job_id": "imy4na90ta411bc",
+            "index": 1,
             "approved": true,
-            "file": "out/img-00.png",
+            "file": "out/img-01.png",
             "source_size": [
               2016,
               480
             ],
             "crop_bbox_xyxy": [
-              8,
-              4,
-              2008,
-              472
+              14,
+              14,
+              2003,
+              468
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              236,
-              44
+              362,
+              74
             ],
             "final_size": [
-              252,
-              60
+              378,
+              90
             ],
-            "source_sha256": "33fb2b7078c7ed8f0dfdce70a6f3b5d7793d72e9f547bfb84f5b044c47bf8161",
-            "sha256": "4e060d240d9d30018f52167e4661775f2380484c92344eb9aa47ad4113efeabe",
-            "previous_sha256": "68c1f9058b9702a8f337d014402db81a5c628aebe63d82f241913ea7835eecd6",
+            "source_sha256": "e38f55ffb507583f370f1f18b61513d82f5928d85612b03b9b2c7cf454c54e03",
+            "sha256": "05b8f480cc73ed5e0177cb89ce14525ff6e8903eb490003ad7624404d68ea5f5",
+            "previous_sha256": "4e060d240d9d30018f52167e4661775f2380484c92344eb9aa47ad4113efeabe",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "vesna",
             "glass_dynamic": "mask",
-            "reserved_for_line": true,
             "mask_path": "res://data/ui/glass_masks/lines/vesna/wave_bar_glassmask.png",
-            "mask_sha256": "33b9f004ce5366a74671ddd7d816fb21c1ac418d9aae51cd5953128c915895bc",
-            "mask_meta": "res://data/ui/glass_masks/lines/vesna/panel.wave_bar.vesna.json"
+            "mask_sha256": "8576a475ef4871e679bc0ce6655a463fa18542bfcee516340b694c0198bcc881",
+            "mask_meta": "res://data/ui/glass_masks/lines/vesna/panel.wave_bar.vesna.json",
+            "reserved_for_line": true
           }
         ]
       }
@@ -4412,7 +4412,7 @@
         "right": 0,
         "bottom": 0
       },
-      "usage": "局内战斗UI动态玻璃花边框（奥黛塔线·暮紫星轨，252×60，四周透明留边 8px，仅外沿克制纤细深色花边，内部 100% 透明，供 标准遮罩 BattleGlass（与技能条/任务面板同法） 叠在下方；旧浅烟 baked 已备份 _rollback/battle_ui_before_dynamic_glass_2026-12-27/）",
+      "usage": "局内战斗UI动态玻璃波次条花边框（378×90，放大 1.5× 让文字四周留白从容；三线：odette，四周透明留边 8px，内部 100% 透明，仅外沿克制纤细深色花边，供标准遮罩 BattleGlass 叠在下方；旧 252×60 已备份 _rollback/battle_ui_before_wavebar_enlarge_2026-12-27/）",
       "provenance": {
         "pipeline": "game_material.image",
         "model": "doubao-seedream-5-5-261028",
@@ -4421,7 +4421,7 @@
           {
             "state": "default",
             "path": "res://assets/ui/button/lines/odette/wave_bar.png",
-            "job_id": "imy4m6p108b6e5d",
+            "job_id": "imy4na913492e47",
             "index": 1,
             "approved": true,
             "file": "out/img-01.png",
@@ -4430,31 +4430,31 @@
               480
             ],
             "crop_bbox_xyxy": [
-              32,
+              36,
               21,
-              1980,
-              464
+              1988,
+              426
             ],
             "padding_px": 8,
             "inner_frame_size": [
-              236,
-              44
+              362,
+              74
             ],
             "final_size": [
-              252,
-              60
+              378,
+              90
             ],
-            "source_sha256": "216d657ebe554cfc35c2235a2d0b6c26115149a539c79f6b35e3acb4bf53d758",
-            "sha256": "f4f0aed849bbd4d8d97cc76353b5ac6eb07695064d31092d5b531259a670c54e",
-            "previous_sha256": "0bd73da75347580034463c642f5d0c26922e70c7d07e3725eff9193c5d3189c9",
+            "source_sha256": "94aba9837a211ef48452a55f136cddbdd8a238cbcd6ed165593a4862c5405bb3",
+            "sha256": "2d56dce716c516e1ab637bd3c086e36e3dc6918fbca0c2c4a844a12720a41f5d",
+            "previous_sha256": "f4f0aed849bbd4d8d97cc76353b5ac6eb07695064d31092d5b531259a670c54e",
             "processing": "crop_alpha_bbox+padding8+alpha_premultiplied_lanczos_resize+glassmask",
             "refs": [],
             "glass_line": "odette",
             "glass_dynamic": "mask",
-            "reserved_for_line": true,
             "mask_path": "res://data/ui/glass_masks/lines/odette/wave_bar_glassmask.png",
-            "mask_sha256": "c32bff12060a03d967950253a5a836847e7a0d2449b9e6281500acbaee13fa53",
-            "mask_meta": "res://data/ui/glass_masks/lines/odette/panel.wave_bar.odette.json"
+            "mask_sha256": "8ceb82bf6c7c9a6e6f7498d33810c0a2b8dbc42de63913abc16dbb1119346722",
+            "mask_meta": "res://data/ui/glass_masks/lines/odette/panel.wave_bar.odette.json",
+            "reserved_for_line": true
           }
         ]
       }

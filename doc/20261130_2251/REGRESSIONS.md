@@ -535,3 +535,12 @@
 - **守卫**：`test_battle_glass` 23→24 项（波次条文字安全区：左≥20、右≤232、标题上沿≥14.5、副文下沿≤46、基线范围；旧 PAD/字号会红）；`test_selection_marker_layer` 7→8 项（无 CorpseView 节点/成员/脚本；真实场景单位 force_death 后 session.corpses 留尸、UnitView 保留且 unit.is_dead）。相关套件 battle_scene_model 52 / level_clear_rule 45 / control_corpses 23 / headhunt_corpse_target 7 / ui_battle_scene_flow 117 全绿；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 55.1s。
 - **实拍**：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_阵亡单叉_1920x1080.png`。
 - **教训**：换生成花边框后要按新 mask 安全区重新校文字安全区（不能沿用旧几何底 PAD）；同一视觉语义（阵亡标记）只允许一个表现出口，新出口上线时必须同提交退役旧表现层。
+
+## 十九、2026-12-27 波次条文字压花边（治标不治本 → 放大 1.5× 治本）
+
+- **现象 / 反馈**：目标轮 5 把文字挪进花边安全区并略缩字号后，用户反馈「治标不治本」，要求把波次条等比例拉大，让文字离四周更远、从容放下。
+- **根因**：旧波次条 252×60 的生成花边内沿高度仅约 28–30px，两行字（17+11 + 行距）在保持可读字号时无论怎么挪都贴边；问题在容器/素材比例，不在文字坐标。
+- **修复**：波次条整体 1.5× → **378×90**；三线重新走 `game_material` 生成 378×90 透明内区花边框 + 标准遮罩（vody A `imy4na909af3e54` #0、vesna B `imy4na90ta411bc` #1、odette B `imy4na913492e47` #1），旧 252×60 备份 `_rollback/battle_ui_before_wavebar_enlarge_2026-12-27/`；`wave_bar.gd` 字号恢复 18/12，`PAD_X=46`、基线 41/59；`BattleHud` 波次条右 -24/底 186 不变、向左上扩展（left=-402/top=96），与任务面板保留 10px 间距。
+- **守卫**：`test_battle_glass` 24 项（378×90 + 文字安全区左≥38/右≤330/上沿≥24/下沿≤66/基线范围；旧 252×60 或旧 24/30/42 字号会红）；`test_ui_asset_catalog` 40 项（wave_bar 378×90 provenance/mask）；`test_ui_hud_layout` 26 项（波次/任务面板不重叠、上下分开、右对齐）；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s。
+- **实拍**：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_波次条文字_4x3_1024x768.png`。
+- **教训**：文字压边先判断是「容器/素材比例不足」还是「坐标不准」；两行字所需安全区不足时应放大容器并重生成配套素材，而不是只缩字/挪坐标。

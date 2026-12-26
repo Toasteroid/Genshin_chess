@@ -553,7 +553,7 @@ func _run() -> void:
 		and (obj_src.get("refs", []) as Array).size() == 0)
 	# 2026-12-27 目标轮 3：局内战斗 UI 深色三线迁移（第一批 7 + 第二批 10 =17 类 ×3 线）
 	var mig_specs: Array = [
-		["panel.vitals_plate", Vector2(286, 90), 0], ["panel.wave_bar", Vector2(252, 60), 0],
+		["panel.vitals_plate", Vector2(286, 90), 0], ["panel.wave_bar", Vector2(378, 90), 0],
 		["button.panel_character_skill", Vector2(500, 520), 70], ["button.panel_info_battle", Vector2(512, 128), 0],
 		["button.panel_info_unit", Vector2(256, 256), 35], ["button.panel_info_preview", Vector2(512, 256), 0],
 		["panel.battle_result", Vector2(560, 315), 0], ["dialogue.chat_frame", Vector2(640, 400), 68],

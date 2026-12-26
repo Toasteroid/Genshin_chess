@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "source": "wave_bar.png",
-  "source_sha256": "4e060d240d9d30018f52167e4661775f2380484c92344eb9aa47ad4113efeabe",
+  "source_sha256": "05b8f480cc73ed5e0177cb89ce14525ff6e8903eb490003ad7624404d68ea5f5",
   "source_size": [
-    252,
-    60
+    378,
+    90
   ],
   "mask": "wave_bar_glassmask.png",
-  "mask_sha256": "33b9f004ce5366a74671ddd7d816fb21c1ac418d9aae51cd5953128c915895bc",
+  "mask_sha256": "8576a475ef4871e679bc0ce6655a463fa18542bfcee516340b694c0198bcc881",
   "channels": {
     "R": "silhouette_coverage",
     "G": "sdf_encoded",
@@ -17,45 +17,45 @@
   "close_iterations_used": 0,
   "close_max": 3,
   "repaired_px": 0,
-  "main_interior_px": 8871,
-  "interior_px": 8871,
-  "filled_holes_px": 5,
-  "filled_holes_count": 4,
-  "fill_region_px": 9939,
-  "silhouette_px": 9939,
+  "main_interior_px": 21429,
+  "interior_px": 21429,
+  "filled_holes_px": 167,
+  "filled_holes_count": 38,
+  "fill_region_px": 25127,
+  "silhouette_px": 25127,
   "interior_alpha_opaque_ratio": 0.0,
   "sdf_range_px": 32.0,
   "center_inside": true,
   "touches_canvas_edge": false,
   "warnings": [],
-  "elapsed_ms": 2,
+  "elapsed_ms": 10,
   "export": {
-    "candidate_file": "vesna_panel.wave_bar_A.png",
-    "candidate_sha256": "33fb2b7078c7ed8f0dfdce70a6f3b5d7793d72e9f547bfb84f5b044c47bf8161",
+    "candidate_file": "vesna_B.png",
+    "candidate_sha256": "e38f55ffb507583f370f1f18b61513d82f5928d85612b03b9b2c7cf454c54e03",
     "candidate_size": [
       2016,
       480
     ],
     "crop_bbox_xyxy": [
-      8,
-      4,
-      2008,
-      472
-    ],
-    "crop_size": [
-      2000,
+      14,
+      14,
+      2003,
       468
     ],
+    "crop_size": [
+      1989,
+      454
+    ],
     "target_size": [
-      252,
-      60
+      378,
+      90
     ],
     "padding_px": 8,
     "inner_frame_size": [
-      236,
-      44
+      362,
+      74
     ],
     "resize": "alpha_premultiplied_lanczos",
-    "source_note": "dynamic glass lace border line=vesna key=panel.wave_bar job=imy4m63xl5737f0 idx=0 selection=user_delegated_self_judge"
+    "source_note": "wavebar378 dynamic glass lace border line=vesna job=imy4na90ta411bc idx=1 selection=user_delegated_self_judge"
   }
 }
