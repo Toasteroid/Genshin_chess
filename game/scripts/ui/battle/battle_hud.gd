@@ -360,7 +360,7 @@ func _build_character_skill_panel(on_skill_pressed: Callable) -> void:
 	character_skill_toggle.offset_right = 76.0
 	character_skill_toggle.offset_top = -266.0
 	character_skill_toggle.offset_bottom = -190.0
-	BattleStyleClass.apply_hud_toggle(character_skill_toggle, BattleStyleClass.HUD_TOGGLE_BG)
+	BattleStyleClass.apply_hud_toggle(character_skill_toggle, BattleStyleClass.HUD_BUTTON_SKILL)
 	character_skill_toggle.pressed.connect(_on_character_skill_toggle_pressed)
 	hud.add_child(character_skill_toggle)
 
@@ -610,7 +610,7 @@ func _build_info_toggle() -> void:
 	info_toggle.offset_right = -8.0
 	info_toggle.offset_top = -36.0
 	info_toggle.offset_bottom = 36.0
-	BattleStyleClass.apply_hud_toggle(info_toggle, BattleStyleClass.HUD_INFO_TOGGLE_BG)
+	BattleStyleClass.apply_hud_toggle(info_toggle, BattleStyleClass.HUD_BUTTON_INFO)
 	info_toggle.pressed.connect(_on_info_toggle_pressed)
 	hud.add_child(info_toggle)
 

@@ -83,7 +83,8 @@ static func catalog_keys() -> Array[String]:
 	for key: String in [HP_BAR_PLATE_KEY, ARMOR_ICON_KEY, UNDO_ICON_KEY,
 			ENEMY_AIM_KEY, PLAYER_AIM_KEY, CHAT_FRAME_KEY, STORY_AVATAR_FRAME_KEY,
 			CHARACTER_PANEL_TEXTURE_KEY, INFO_CARD_TEXTURE_BATTLE_KEY,
-			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY]:
+			INFO_CARD_TEXTURE_UNIT_KEY, INFO_CARD_TEXTURE_PREVIEW_KEY, HUD_BUTTON_SKILL_KEY, HUD_BUTTON_INFO_KEY,
+			HUD_BUTTON_COVER_KEY]:
 		raw.append(key)
 	raw.sort()
 	var out: Array[String] = []
@@ -256,12 +257,43 @@ static func hud_skill_strip_style() -> StyleBoxFlat:
 	return _hud_flat(HUD_SKILL_STRIP_BG, Color.TRANSPARENT, HUD_SKILL_STRIP_RADIUS, 0)
 
 
-## 贴边开关按钮（角色技能 / INFO）：normal + hover + 字色/字号。
-static func apply_hud_toggle(button: Button, normal_bg: Color) -> void:
-	button.add_theme_stylebox_override("normal",
-		_hud_flat(normal_bg, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
-	button.add_theme_stylebox_override("hover",
-		_hud_flat(HUD_TOGGLE_HOVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+## 2026-12-27 第 8 批（大件·装饰按钮）：贴边开关 / 掩体按钮改插件生成装饰按钮底板（整图拉伸，用户亲自验收）。
+const HUD_BUTTON_SKILL: StringName = &"skill"
+const HUD_BUTTON_INFO: StringName = &"info"
+const HUD_BUTTON_COVER: StringName = &"cover"
+const HUD_BUTTON_SKILL_KEY: String = "button.hud_skill_toggle"
+const HUD_BUTTON_INFO_KEY: String = "button.hud_info_toggle"
+const HUD_BUTTON_COVER_KEY: String = "button.hud_cover_toggle"
+const HUD_BUTTON_HOVER_MODULATE: Color = Color(1.10, 1.14, 1.20, 1.0)
+const HUD_BUTTON_PRESSED_MODULATE: Color = Color(0.90, 0.93, 0.97, 1.0)
+
+
+static func hud_button_texture_key(kind: StringName) -> String:
+	match kind:
+		HUD_BUTTON_SKILL:
+			return HUD_BUTTON_SKILL_KEY
+		HUD_BUTTON_COVER:
+			return HUD_BUTTON_COVER_KEY
+		_:
+			return HUD_BUTTON_INFO_KEY
+
+
+static func hud_button_texture(kind: StringName) -> Texture2D:
+	return UiStyleClass.ui_texture(hud_button_texture_key(kind))
+
+
+static func hud_button_style(kind: StringName, modulate: Color) -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = hud_button_texture(kind)
+	style.modulate_color = modulate
+	return style
+
+
+## 贴边开关按钮（角色技能 / INFO）：normal + hover + pressed + 字色/字号。
+static func apply_hud_toggle(button: Button, kind: StringName) -> void:
+	button.add_theme_stylebox_override("normal", hud_button_style(kind, Color.WHITE))
+	button.add_theme_stylebox_override("hover", hud_button_style(kind, HUD_BUTTON_HOVER_MODULATE))
+	button.add_theme_stylebox_override("pressed", hud_button_style(kind, HUD_BUTTON_PRESSED_MODULATE))
 	button.add_theme_color_override("font_color", HUD_TOGGLE_FONT_COLOR)
 	button.add_theme_font_size_override("font_size", HUD_TOGGLE_FONT_SIZE)
 
@@ -272,12 +304,9 @@ static func apply_hud_round_label(label: Label) -> void:
 
 
 static func apply_hud_cover_button(button: Button) -> void:
-	button.add_theme_stylebox_override("normal",
-		_hud_flat(HUD_COVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
-	button.add_theme_stylebox_override("hover",
-		_hud_flat(HUD_TOGGLE_HOVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
-	button.add_theme_stylebox_override("pressed",
-		_hud_flat(HUD_TOGGLE_HOVER_BG, HUD_TOGGLE_BORDER, HUD_TOGGLE_RADIUS, 1))
+	button.add_theme_stylebox_override("normal", hud_button_style(HUD_BUTTON_COVER, Color.WHITE))
+	button.add_theme_stylebox_override("hover", hud_button_style(HUD_BUTTON_COVER, HUD_BUTTON_HOVER_MODULATE))
+	button.add_theme_stylebox_override("pressed", hud_button_style(HUD_BUTTON_COVER, HUD_BUTTON_PRESSED_MODULATE))
 	button.add_theme_color_override("font_color", HUD_TOGGLE_FONT_COLOR)
 	button.add_theme_font_size_override("font_size", HUD_COVER_FONT_SIZE)
 

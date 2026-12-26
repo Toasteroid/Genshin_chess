@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 148）、key 数 %d（应 118）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 148 and CatalogClass.keys().size() == 118)
+	_check("清单登记文件数 %d（应 151）、key 数 %d（应 121）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 151 and CatalogClass.keys().size() == 121)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -478,6 +478,31 @@ func _run() -> void:
 				or (src.get("refs", []) as Array).size() != 3:
 			info_cards_ok = false
 	_check("INFO 三张装饰卡片：尺寸/九宫格 + 用户亲自验收 provenance（battle/unit/preview；job/候选/sha256/refs）", info_cards_ok)
+
+	# 2026-12-27 第 8 批（大件·装饰按钮，用户亲自把关）：HUD 三个装饰按钮
+	var hud_btn_ok: bool = true
+	var hud_btn_specs: Array = [
+		["button.hud_skill_toggle", Vector2(256, 256), "imy41ebjn61efed", 0],
+		["button.hud_info_toggle", Vector2(256, 256), "imy41ebki022743", 1],
+		["button.hud_cover_toggle", Vector2(512, 128), "imy41eblbd98259", 1],
+	]
+	for spec_row2: Array in hud_btn_specs:
+		var key2: String = str(spec_row2[0])
+		var entry2: Dictionary = CatalogClass.describe(key2)
+		var prov2: Dictionary = entry2.get("provenance", {}) as Dictionary
+		var srcs2: Array = prov2.get("sources", []) as Array
+		var src2: Dictionary = srcs2[0] if srcs2.size() > 0 else {}
+		var sl2: Dictionary = entry2.get("nine_slice", {}) as Dictionary
+		var p2: String = str(entry2.get("path", ""))
+		var t2: Texture2D = UiStyleClass.ui_texture(key2)
+		if not FileAccess.file_exists(p2) or t2 == null or t2.get_size() != (spec_row2[1] as Vector2) \
+				or int(sl2.get("left", -1)) != 0 or int(sl2.get("top", -1)) != 0 \
+				or str(prov2.get("selection", "")) != "user_final_acceptance" \
+				or str(src2.get("job_id", "")) != str(spec_row2[2]) or int(src2.get("index", -1)) != int(spec_row2[3]) \
+				or str(src2.get("sha256", "")) != FileAccess.get_sha256(p2) \
+				or (src2.get("refs", []) as Array).size() != 3:
+			hud_btn_ok = false
+	_check("HUD 三个装饰按钮：尺寸/整图拉伸 + 用户亲自验收 provenance（skill/info/cover；job/候选/sha256/refs）", hud_btn_ok)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

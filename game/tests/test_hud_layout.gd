@@ -90,10 +90,12 @@ func _test_skin_matches_golden(hud) -> void:
 func _toggle_matches(button: Button, spec: Dictionary) -> bool:
 	if button == null or spec.is_empty():
 		return false
-	var normal: StyleBoxFlat = button.get_theme_stylebox("normal") as StyleBoxFlat
-	var hover: StyleBoxFlat = button.get_theme_stylebox("hover") as StyleBoxFlat
-	return normal != null and hover != null and _style_matches(normal, spec) \
-		and _color_close(hover.bg_color, spec.get("hover_bg", [])) \
+	var normal: StyleBoxTexture = button.get_theme_stylebox("normal") as StyleBoxTexture
+	var hover: StyleBoxTexture = button.get_theme_stylebox("hover") as StyleBoxTexture
+	if normal == null or hover == null or normal.texture == null or hover.texture != normal.texture:
+		return false
+	return normal.texture.resource_path == str(spec.get("texture", "")) \
+		and _color_close(hover.modulate_color, spec.get("hover_modulate", [])) \
 		and button.get_theme_font_size("font_size") == int(spec.get("font_size", -1)) \
 		and _color_close(button.get_theme_color("font_color"), spec.get("font_color", []))
 

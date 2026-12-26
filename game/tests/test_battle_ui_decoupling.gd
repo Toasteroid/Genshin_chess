@@ -116,7 +116,7 @@ func _test_catalog_wiring() -> void:
 
 func _test_style_contract() -> void:
 	var keys: Array[String] = BattleStyleClass.catalog_keys()
-	_check("BattleStyle 登记 35 个清单 key（实际 %d）" % keys.size(), keys.size() == 35)
+	_check("BattleStyle 登记 38 个清单 key（实际 %d）" % keys.size(), keys.size() == 38)
 	var bad: Array[String] = []
 	for key: String in keys:
 		if not CatalogClass.has_asset(key) or CatalogClass.tags(key).has("registered_only") \
@@ -203,17 +203,16 @@ func _test_skin_golden_parity() -> void:
 	_check("HUD 皮肤：技能条黑底样式与金标一致（bg/圆角/无边框）",
 		strip_style != null and _style_matches(strip_style, strip))
 	var toggles: Dictionary = golden.get("toggle", {}) as Dictionary
-	for kind: String in ["character", "info"]:
-		var spec: Dictionary = toggles.get(kind, {}) as Dictionary
+	for pair: Array in [["character", BattleStyleClass.HUD_BUTTON_SKILL], ["info", BattleStyleClass.HUD_BUTTON_INFO]]:
+		var spec: Dictionary = toggles.get(str(pair[0]), {}) as Dictionary
 		var button: Button = Button.new()
-		var normal_bg: Color = BattleStyleClass.HUD_TOGGLE_BG if kind == "character" \
-			else BattleStyleClass.HUD_INFO_TOGGLE_BG
-		BattleStyleClass.apply_hud_toggle(button, normal_bg)
-		var normal: StyleBoxFlat = button.get_theme_stylebox("normal") as StyleBoxFlat
-		var hover: StyleBoxFlat = button.get_theme_stylebox("hover") as StyleBoxFlat
-		_check("HUD 皮肤：%s 贴边开关与金标一致（normal/hover/边/圆角/字号/字色）" % kind,
-			normal != null and hover != null and _style_matches(normal, spec)
-			and _color_close(hover.bg_color, spec.get("hover_bg", []))
+		BattleStyleClass.apply_hud_toggle(button, pair[1] as StringName)
+		var normal: StyleBoxTexture = button.get_theme_stylebox("normal") as StyleBoxTexture
+		var hover: StyleBoxTexture = button.get_theme_stylebox("hover") as StyleBoxTexture
+		_check("HUD 皮肤：%s 贴边开关与金标一致（装饰底板纹理/hover 调制/字号/字色）" % str(pair[0]),
+			normal != null and hover != null and normal.texture != null and hover.texture == normal.texture
+			and normal.texture.resource_path == str(spec.get("texture", ""))
+			and _color_close(hover.modulate_color, spec.get("hover_modulate", []))
 			and button.get_theme_font_size("font_size") == int(spec.get("font_size", -1))
 			and _color_close(button.get_theme_color("font_color"), spec.get("font_color", [])))
 		button.free()
@@ -227,8 +226,12 @@ func _test_skin_golden_parity() -> void:
 	var cover_spec: Dictionary = golden.get("cover_button", {}) as Dictionary
 	var cover: Button = Button.new()
 	BattleStyleClass.apply_hud_cover_button(cover)
-	_check("HUD 皮肤：掩体边界按钮字号与金标一致",
-		cover.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1)))
+	var cover_normal: StyleBoxTexture = cover.get_theme_stylebox("normal") as StyleBoxTexture
+	_check("HUD 皮肤：掩体边界按钮与金标一致（装饰底板纹理/字号/字色）",
+		cover_normal != null and cover_normal.texture != null
+		and cover_normal.texture.resource_path == str(cover_spec.get("texture", ""))
+		and cover.get_theme_font_size("font_size") == int(cover_spec.get("font_size", -1))
+		and _color_close(cover.get_theme_color("font_color"), cover_spec.get("font_color", [])))
 	cover.free()
 
 

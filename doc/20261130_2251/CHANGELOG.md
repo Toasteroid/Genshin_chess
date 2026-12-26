@@ -1,8 +1,16 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（规范 v1.0 第八批·大件·装饰按钮：技能 / INFO 展开按钮 + 掩体边界按钮，用户逐件把关）
+
+- 素材（用户逐件选定）：button.hud_skill_toggle（job imy41ebjn61efed 候选 0，256×256）、button.hud_info_toggle（job imy41ebki022743 候选 1，256×256）、button.hud_cover_toggle（job imy41eblbd98259 候选 1，512×128）；整图拉伸；provenance user_final_acceptance；清单 121 key / 151 文件（原 118/148）。
+- 接入：apply_hud_toggle(button, kind) / apply_hud_cover_button 改 StyleBoxTexture 三态（hover / pressed 用调制）；字色 #102B45、字号 11/14；catalog_keys() 35→38；金标 toggle / cover_button 改纹理+调制+字号/字色。
+- 测试：test_ui_asset_catalog 36 项、test_battle_ui_decoupling 133、test_hud_layout 22、test_ui_hud_layout 26、test_ui_battle_scene_flow 117 全绿；重签指纹。
+- 实拍：doc/战斗内UI替换_第八批_HUD装饰按钮_3v3_我方回合_1920x1080.png。
+- 门禁：check_volumes -Scope shared PASS（60s）；全量 247 套件 / 10,000 断言 / 0 失败 / WALL 43s。详见 DECISIONS 一六五。
+
 ## 2026-12-27（全量测试提速：存档对拍 4 分片 + 门禁 5 项后台对拍并行）
 
-- **用户要求**：全量测试压到 1 分钟内。**结果**：全量套件 **WALL 80–81s → 43.0s**（247 套件 / **9,999 断言** / 0 失败）；`check_volumes -Scope shared` **222–231s → 60s PASS**。
+- **用户要求**：全量测试压到 1 分钟内。**结果**：全量套件 **WALL 80–81s → 43.0s**（247 套件 / **10,000 断言** / 0 失败）；`check_volumes -Scope shared` **222–231s → 60s PASS**。
 - **改动**：`test_save_random_parity.gd` 支持 `GMAT_SHARD=i/n` 分片；`run_all_tests.ps1` 对存档对拍起 4 个并行分片（同一 suite 计数、断言数=4 片之和、任一片非绿即失败）；`check_volumes.ps1` 把审计/指纹/digest/10 局对拍/大地图 parity 全部后台并行并与全量套件同时起跑，删除重复的独立存档对拍 Step（已由套件分片覆盖）。`-Scope content/all` 与 `-Vol` 不变。
 - **下一杠杆**：`test_vol3_click_flow.gd`（37s）是当前套件长尾第一。详见 DECISIONS 一六四。
 
@@ -12,7 +20,7 @@
 - **接入**：`info_card_style(kind)` 改 `StyleBoxTexture`（`INFO_CARD_BATTLE/UNIT/PREVIEW`，内容内边距 battle 56/36/28/34、unit 36/38/36/36、preview 44/30/26/26）；`info_panel._card(kind)`；`catalog_keys()` 32→35；金标 `info_panel.card` 改为三 kind 纹理/边距/内边距。
 - **测试**：`test_ui_asset_catalog` **35 项**、`test_battle_ui_decoupling` 133、`test_ui_battle_info_panel` 33、`test_ui_aspect` 104 全绿；`--import`。
 - **实拍**：`doc/战斗内UI替换_第七批_INFO装饰卡片_3v3_我方回合_1920x1080.png`。
-- **门禁**：重签指纹后 `check_volumes -Scope shared` **60s PASS**；全量 **247 套件 / 9,999 断言 / 0 失败 / WALL 43.0s**。详见 DECISIONS 一六三。
+- **门禁**：重签指纹后 `check_volumes -Scope shared` **60s PASS**；全量 **247 套件 / 10,000 断言 / 0 失败 / WALL 43.0s**。详见 DECISIONS 一六三。
 
 ## 2026-12-27（规范 v1.0 第六批·大件·装饰面板：角色技能面板底板，用户亲自把关候选 1）
 
