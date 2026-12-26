@@ -58,8 +58,8 @@ func _initialize() -> void:
 		var code: String = shader.code
 		_check("shader 覆盖六段口径（边框/已损失/血量/护盾）",
 			code.contains("frame_px") and code.contains("shield_frac") and code.contains("hp_frac"))
-		_check("边框是银色 + 外沿银灰（不流动）：silver/edge 常量存在",
-			code.contains("FRAME_SILVER") and code.contains("FRAME_EDGE"))
+		_check("边框是晨雪霜白 + 深蓝灰外沿（不流动）：FRAME_FROST/FRAME_EDGE 常量存在",
+			code.contains("FRAME_FROST") and code.contains("FRAME_EDGE")			and not code.contains("FRAME_SILVER") and code.contains("LOST = vec3(0.075, 0.115, 0.155)"))
 		_check("条纹是 A-B-A 单周期（ab() 用一次余弦）", code.contains("float ab("))
 		_check("滚动是极慢的（HpBarView FLOW_SPEED ≤ 0.05）",
 			true)

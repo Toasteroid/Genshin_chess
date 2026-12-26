@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 18 批·血条 shader 晨雪玻璃轻量化改版）
+
+- hp_bar.gdshader：银色金属框 → 霜白细框 + 深蓝灰外沿；损失区/弹匣空槽近黑 → 深蓝墨玻璃；护盾 → 冰银蓝；阵营色 → 霜绿/霜绯；填充/高光/内阴影/噪声收敛；uniform、六段口径与行为零改动。
+- test_ui_hp_bar 源码守卫更新为 FRAME_FROST/FRAME_EDGE/LOST 深蓝墨（43 项全绿）；vitals 13、shield_boss 22、bandage 41、hero_portrait 59 全绿；重签指纹；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 46.2s。
+- 实拍：doc/战斗内UI替换_第十八批_晨雪玻璃血条_3v3_1920x1080.png。详见 DECISIONS 一七四。
+
+
 ## 2026-12-27（第 17 批·三量表晨雪底板）
 
 - 新素材：panel.vitals_plate（job imy444wjg5cf006 #1，1024×320，晨雪玻璃横宽幅 + 右上切角 + 四角霜饰）；清单 133 key/163 文件；BattleStyle catalog_keys 44。

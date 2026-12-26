@@ -4625,3 +4625,22 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 battle_style.gd / vitals_bars.gd / vitals_plate.png(+.import) / ui_asset_catalog.json / battle_ui_skin_golden.json / volume_fingerprints.json / test_battle_ui_decoupling.gd / test_ui_asset_catalog.gd / 文档与实拍；读 BattleStyle.vitals_plate_texture；用户路径：左上角 HP/WILL/弹匣三条与数值（只读显示，刷新与配置逻辑不变）。
 - 依赖方向：vitals_bars → BattleStyle（VITALS_* token + vitals_plate_texture）→ UiStyle；StatBarView 子节点不变；无反向边、无环、无状态所有者变化；逻辑层零改动。
 - 未验证项：4 档宽高比下底板随 size 自适应的比例（bar_width+18 × size.y+16）未逐一实拍；HP 亮红数字在浅底右侧地图背景上的观感已截 3v3（未改动其颜色）；BOSS 血条 / 头顶血条仍走既有 alpha 掩膜 + hp_bar.gdshader，本轮未换；新素材 panel.vitals_plate 待用户回后验收。
+
+---
+
+## 一七四、2026-12-27 第 18 批（血条 shader 晨雪玻璃轻量化改版）：hp_bar.gdshader 旧金属质感 → 霜白细框 + 深蓝墨损失区 + 冰银蓝护盾
+
+**背景**：第 17 批给三量表加了晨雪底板，但条本体仍走 2026-12-05 的「银色金属框 + 斜向高光 + 近黑损失区 + 灰护盾」旧 shader 质感，与晨雪玻璃语言不统一。本批只改 `hp_bar.gdshader` 配色与明暗公式（uniform / 几何 / 六段口径 / 逻辑零改动），同时影响头顶血条、三量表、BOSS 顶栏血条（用户授权自主验收）。
+
+- shader 改动（`game/shaders/hp_bar.gdshader`，无新素材、无新 key；清单保持 133 key / 163 文件）：
+  · 边框：`FRAME_SILVER` 金属渐变 + 0.06 斜向高光 → `FRAME_FROST (0.93,0.97,1.0)` 霜白细框（上亮下稍暗 1.06→0.88 + 极轻斜光 0.025 + 细噪声 ×0.6）+ `FRAME_EDGE (0.20,0.32,0.44)` 深蓝灰外沿细线 + 内沿霜白提亮 ×0.35。
+  · 已损失 / 弹匣空槽：`LOST (0.17,0.17,0.18)` 近黑 → `(0.075,0.115,0.155)` 深蓝墨玻璃，接缝阴影 (0.035,0.06,0.09)；空槽纵向明暗 1.05→0.94。
+  · 护盾：灰 (0.78,0.80,0.84)/(0.65,0.67,0.72) → 冰银蓝 (0.86,0.92,0.98)/(0.72,0.81,0.90)。
+  · 阵营色：OWN 霜绿 (0.56,0.73,0.62)/(0.46,0.63,0.53)，FOE 霜绯 (0.83,0.65,0.65)/(0.72,0.54,0.55)（保留我方绿 / 敌方绯语义）；HUD 量表仍走 palA/palB token（VITALS_* 未改）。
+  · 填充：纵向明暗 1.10→1.06 / 0.86→0.90、顶部玻璃高光 0.10→0.13、前沿亮边改霜白 (0.95,0.97,1.0) 宽 0.40；内区顶部阴影 0.70→0.84、底部霜白唇线 0.10→0.12；噪声幅度收紧（fine 0.035→0.025、grain 0.07→0.05）。
+- 测试：`test_ui_hp_bar` 源码守卫由「FRAME_SILVER + FRAME_EDGE」改为「FRAME_FROST + FRAME_EDGE + 不含 FRAME_SILVER + LOST 深蓝墨值」；其余断言不变（43 项全绿）。uniform 名（mask_tex/bar_px/frame_px/hp_frac/shield_frac/team/flow/palA/palB/use_palette/segments/seg_filled/seg_gap_px）与六段绘制逻辑、进度/护盾/分段/宽度行为零改动；`test_ui_vitals_bars` 13、`test_ui_shield_boss_bar` 22、`test_ui_battle_bandage` 41、`test_ui_battle_hero_portrait` 59 全绿。
+- 实拍：`doc/战斗内UI替换_第十八批_晨雪玻璃血条_3v3_1920x1080.png`（3v3 实景：头顶血条 + 三量表条本体 + 晨雪窄底板；霜白框、深蓝墨损失/空槽、柔和填充）。
+- 门禁：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS（审计/指纹/digest OK）；全量 **248 套件 / 10,019 断言 / 0 失败 / WALL 46.2s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 `shaders/hp_bar.gdshader` / `tests/test_ui_hp_bar.gd` / `tests/fixtures/volume_fingerprints.json`（重签）/ 文档与实拍；读 shader 的组件：HpBarView（UnitView 头顶血条、BossHealthBars 顶栏 BOSS 条）、StatBarView（VitalsBars 三条）；用户路径：所有血条/量表/护盾/弹匣显示（只读渲染；进度、护盾、分段、宽度、动画速度与逻辑不变）。
+- 依赖方向：HpBarView / StatBarView → shader 资源；无脚本 API 变化、无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：BOSS 顶栏血条未实拍（与头顶/量表共用同一 shader，由 test_ui_shield_boss_bar 22 项行为守卫）；低血量/破盾/分段空槽组合的观感仅由 3v3 首屏实拍（满血/满弹匣/无盾）；不同分辨率下细框抗锯齿观感未逐一截图；无新素材待验收（本轮为 shader 调色）。
