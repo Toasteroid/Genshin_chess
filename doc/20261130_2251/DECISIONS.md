@@ -4783,3 +4783,19 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **门禁**：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS；全量 **251 套件 / 10,054 断言 / 0 失败 / WALL 51.8s**。
 - **未验证/后续**：GL 帧率/GPU 未实测（每个玻璃面板各一个全屏 BackBufferCopy + 13-tap）；超宽 2560 技能条暂用 9-slice 中段拉伸（1.34×），如需“每档宽高比单独整图”再生成一张 2560 宽专用；其余局内白底件（生命/意志底板、波次条、回合横幅、角色技能面板、INFO 卡片、各类按钮等）尚未迁移，按同一管线逐批做；固定 140 下极长任务文本换行/溢出未专项测；4 档宽高比只跑了自动化与超宽实拍，未逐档截全图。
 - 影响面：写 `game/assets/ui/button/{hud_skill_strip,story_objective_panel}.png`、`game/data/ui/glass_masks/*`、`game/data/ui/ui_asset_catalog.json`、`game/scripts/ui/battle/{battle_glass.gd,battle_hud.gd,battle_style.gd,story_view.gd}`、`game/shaders/battle_glass.gdshader`、`game/tools/{ui_glass_export.py,ui_glass_mask.py,ui_glass_mask_selftest.py,README.md}`、`game/tools/showcase/battle_glass_shot.gd`、`game/tests/{test_battle_glass.gd,test_ui_asset_catalog.gd,test_objective_prompt.gd}`、`game/tests/fixtures/volume_fingerprints.json`、文档与实拍；读：BattleHud/StoryView/既有样式测试；用户路径：战斗底部技能条、剧情/战斗右上任务面板。
+
+---
+
+## 一八五、2026-12-27 深色系花边配色调研与候选（追加方案文档 §8/§9，待用户选择）
+
+用户要求：尝试另一种风格的花边素材（长方形框 + 纤细缠绕花边 + 少量冰晶不变），颜色改深色/渐变深色系；先查项目文档、再联网调研并结合剧本主题，最后用提问工具让用户选择；可追加在现有文档末尾。
+
+- **已追加**：`doc/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md` §8「硬规则：花边素材四周留空 + 内容不压边」——固化用户指正：素材最外 1px 四边 alpha≈0、导出默认内缩 padding≥8px、内容在花边内沿再内缩 ≥10px 的安全区、不拉伸异形件、测试/导出工具机械守卫；§9「深色系花边配色调研与候选」。
+- **文档依据**：`UI_Galgame风格基准与苍星冰花设计规范.md` §4.3/§4.4（夜渊/深霜/苍青/星白/月银/苍紫/霜薄荷/微金 + 月夜玻璃）；`campaign.json`（亥珀玻瑞亚黄金城/妖精村/贝特佳勒湖金血/第一次妖精联军军演/三条角色线色）；`战斗内UI视觉规范` v1.0 冻结（浅玻璃+深墨字；深色化需同步修订文字/金标）。
+- **联网调研**：Apple HIG Dark Mode（base/elevated、深底不用深字、对比与 Reduce Transparency）；game palette（近黑海军蓝/炭灰/深紫优于纯黑；60-30-10；单一信号色）；Nodlume（底 6–12% 明度、表面亮一档、正文≥90%、强调 55–70% 且保留色相）；Colorus 暗焰鎏金。结论：深色带色相的近黑 + 低饱和金属/月银花边 + 少量冰晶；正文改浅色，对比 ≥4.5:1（候选 12.6–17.1）。
+- **5 套候选**（色板示意图 `_vendor/glass_evidence/dark_palette_options.png`，仅调研留档不入库）：A 夜渊霜蓝（推荐）；B 玄铁冷银（军演最百搭）；C 玄夜鎏金（黄金城/金血）；D 暮紫星夜（奥黛塔线）；E 暗林苔绿（妖精村/薇斯纳线）。
+- **待用户选择**（提问工具）：① 主色系 A–E；② 深色化范围：全面深色（深花边+深玻璃+浅字）vs 只深花边+浅玻璃深字 vs 按章节/角色线换色。选定后再按 §8 规则重新生成深色候选（技能条固定宽度 1024×120 预留 ~5 个额外图标位、不拉伸；目标画布内缩 8px；任务面板内缩 8px + 文字安全区；悔棋 50×50、掩体边界移右下角），并出候选供用户过目。
+- **用户选择（提问工具自定义答复，2026-12-27）**：主色系按角色线换色——沃雅妮莎线 → **夜渊霜蓝**；薇斯纳线 → **暗林苔绿**；奥黛塔线 → **暮紫星轨**（暮紫星夜同色系）；深色化范围 → **全面深色协调**（深色渐变花边 + 深色玻璃内部 + 浅色文字/图标，按线切换）。玄夜鎏金未选、保留备用。
+- **实做（同轮）**：已生成三线各 2 候选（12 张，技能条 2048×512 / 任务面板 1024×1024，job 见方案 §9.7）；12 张内部透明、不触边、遮罩 `rounds=0` 全过；用户选定：沃雅妮莎 A+A、薇斯纳 B+B、奥黛塔 A+B。**技能条目标画布由 1024×120 调整为 1024×160**（花边框 1008×144，8px 透明留边；为不拉伸候选比例并满足“高度加宽/图标留空”）。
+- 下一批（尚未做）：`ui_glass_export.py --padding 8` 导出 6 张深色素材与遮罩、`ui_glass_mask.py` 贴边告警、按角色线选图（campaign 节点 line）+ 深色文字/按钮/槽位 token、技能条固定 1024×160 不拉伸、`BattleUndoButton.SIZE=50`、掩体边界移右下角、任务面板文字安全区、catalog/金标/测试/实拍/门禁。
+- 影响面：仅追加文档与 DECISIONS/CHANGELOG；未改运行时/资源/测试/指纹。
