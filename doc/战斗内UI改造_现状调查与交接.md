@@ -399,3 +399,7 @@ BattleHUD
 - StoryView：_build_skip 接入 apply_story_skip_button；底板布局与推进行为不变。
 - 实拍：doc/战斗内UI替换_第十四批_晨雪玻璃台词框_vol1妖精村_1920x1080.png。
 - 守卫：asset golden（路径/九宫格 68）、skin golden（speaker/text/skip）；decoupling 135、catalog 37（161/131）、story_view 23、story_skip_dialogue 8；全量 248 套件 / 10,019 断言 / 0 失败 / WALL 45.2s。
+
+---
+
+第 11–14 批自主验收材料汇总见 doc/UI换皮自主验收清单_第十一至十四批.md（9 个新素材、8 张实拍、验收步骤与回退方式）。
