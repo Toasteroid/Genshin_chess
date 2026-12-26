@@ -1,4 +1,4 @@
-# UI 换皮自主验收清单（第 11–20 批）
+# UI 换皮自主验收清单（第 11–21 批）
 
 > 依据用户 2026-12-27 二次授权：用户离开期间由 Agent 自主决策，尽量使用全新定制素材，保持「克制、精美、唯美」与 Galgame 设计规范；**红线：替换任何 UI 层素材不得影响战斗逻辑**；回来后统一验收。
 > 本批所有新素材均由 `game_material.image` 管线整图生成（2 候选自主择优，`selection: auto_under_user_free_hand`），经预乘 Lanczos 导出；未手拼、未裁切旧图、未删除任何旧素材。
@@ -35,6 +35,7 @@
 - **第 18 批 · 血条 shader 晨雪玻璃轻量化改版**（本批）：`shaders/hp_bar.gdshader` 旧银色金属框/斜向高光/近黑损失区/灰护盾 → 霜白细框 + 深蓝灰外沿 + 深蓝墨损失区与空槽 + 冰银蓝护盾 + 霜绿/霜绯阵营色，填充/高光/内阴影/噪声收敛；uniform、六段口径、进度/护盾/分段/宽度/动画与逻辑零改动。无新素材（清单仍 133 key / 163 文件）。DECISIONS 一七四。
 - **第 19 批 · 布局修正回归守卫**：`test_battle_result` +1（真实 ResultPanel 卡面 560×315 且中心 == 视口中心，旧 PRESET_CENTER 会红）、`test_pause_menu_save` +1（标题/NameRow/Slots/Info 四行不重叠；抓出 `_grid` 框 470 高压 Info 行 → 收紧为 348）；全量 10,021 断言。DECISIONS 一七五。
 - **第 20 批 · 长文本压力实拍**（本批）：真实场景任务目标 3 行自动增高无遮挡、长台词一行排下；`story_ui_shot.gd` 新增 `--objective/--speaker/--line`；无代码/素材改动。DECISIONS 一七六。
+- **第 21 批 · 有数据存档槽位溢出修复 + 未通关结算/有数据槽位实拍**（本批）：补拍未通关结算页（仅居中「重玩」）与有数据存档槽位页；发现长存档名撑宽 GridContainer 列 → 槽位按钮加 `clip_text + OVERRUN_TRIM_ELLIPSIS`（长名显示省略号、两列仍等宽、网格 660 内）；`test_pause_menu_save` 23→24（裁切省略 + Slots 宽 ≤660 守卫）。DECISIONS 一七七。
 
 ## 3. 实拍证据（均在 `doc/`）
 
@@ -54,6 +55,8 @@
 | `战斗内UI替换_第十七批_三量表晨雪底板_3v3_1920x1080.png` | 左上三条量表背后的晨雪玻璃窄底板（右上切角 + 角饰），三条与数值清晰叠在底板上 |
 | `战斗内UI替换_第十八批_晨雪玻璃血条_3v3_1920x1080.png` | 晨雪玻璃血条 shader：头顶血条 + 三量表条本体（霜白细框、柔和填充、深蓝墨损失/空槽） |
 | `战斗内UI替换_第二十批_长文本任务与台词_vol1妖精村_1920x1080.png` | 长文本压力：任务目标 3 行自动增高（角饰/完成按钮无遮挡）+ 长台词在晨雪玻璃台词框内正常排布 |
+| `战斗内UI替换_第二十一批_未通关结算页_vol1妖精村_1920x1080.png` | 未通关结算页：深古铜金「营救结束」+ 成绩「救出 1 名幸存者（通关需 3 名）」+ 居中单按钮「重玩」 |
+| `战斗内UI替换_第二十一批_有数据存档槽位_vol1妖精村_1920x1080.png` | 有数据存档槽位：三条已存数据 + 7 空槽，长存档名/长章节名省略号裁切不溢出、两列等宽 |
 
 ## 4. 用户验收步骤（真实入口）
 
@@ -61,23 +64,23 @@
 2. 进入战斗：顶部回合横幅（普通回合蓝翼、大回合金翼、胜利金 / 失败红，停留后淡出；胜利/失败常驻）；左侧行动轴（浅玻璃切角卡、当前金框、已行动压暗、UID 深墨角标）。
 3. 选中我方单位：蓝/黄移动范围（外辉光 + 主色 + 霜白内芯 + 凸角霜花 + 稀疏星屑）；选武器：绿虚线射程；悬停/选中敌人：瞄准线（通段冰蓝 / 阻挡段绯红）+ 起点霜星 + 终点冰晶准星 + 探身冰晶箭头 + 目标红框 + 命中率深蓝墨切角牌；掩体按钮：橙色虚线掩体叠层；选中的四角霜枝括号。
 4. 结算/暂停/存档：击败关卡（或按测试路径）看居中结算卡与双按钮；按 ESC 看暂停菜单项与禁用项；暂停里点「保存」看存档槽位选择（槽位/取消/输入框/标题不重叠）；点击槽位与取消仍按原信号工作。
-5. 重复命令（任意时刻可跑，最近一次全量结果：**248 套件 / 10,021 断言 / 0 失败 / WALL 46.2s**）：
+5. 重复命令（任意时刻可跑，最近一次全量结果：**248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s**）：
    - `game/tools/run_all_tests.ps1`（全量并行）
    - `game/tools/check_volumes.ps1 -Scope shared`（章节隔离门禁，含指纹/审计/ARCH_GUARD/COMMIT_GUARD）
-   - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 23（含槽位页四行不重叠断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
-   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|picker|pause`；`tactical_overlay_shot.gd --mode=3v3 --minimal`；`story_ui_shot.gd --mode=objective --objective=<长文本> --line=<长文本>`
+   - 单套件：`test_tactical_overlay_style.gd` 16、`test_battle_ui_decoupling.gd` 135、`test_ui_asset_catalog.gd` 37、`test_story_view.gd` 23、`test_objective_prompt.gd` 11、`test_story_skip_dialogue.gd` 8、`test_ui_battle_turn_order_bar.gd` 23、`test_ui_battle_scene_flow.gd` 117、`test_battle_result.gd` 30（含结算卡居中布局断言）、`test_pause_menu_save.gd` 24（含槽位页四行不重叠 + 长名裁切省略断言）、`test_save_ui_restore.gd` 24、`test_level_clear_rule.gd` 45、`test_ui_vitals_bars.gd` 13
+   - 实拍复现：`godot --path game --resolution 1920x1080 -s res://tools/showcase/tactical_overlay_shot.gd -- --mode=chapter --level=fairy_village_01 --with-cover --out=<abs.png>`；`battle_ui_shot.gd --open-panels`；`story_ui_shot.gd --mode=objective|title`；`tactical_overlay_shot.gd --mode=3v3 --minimal --banner=turn|victory`；`overlay_ui_shot.gd --mode=result|result_fail|picker|picker_filled|pause`；`tactical_overlay_shot.gd --mode=3v3 --minimal`；`story_ui_shot.gd --mode=objective --objective=<长文本> --line=<长文本>`
 
 ## 5. 红线确认
 
 - **逻辑层零改动**：`aim_line.gd`、`range_outline.gd`、`battle_board_presenter.gd` 及所有 `scripts/core/`、`scripts/systems/` 未改；第 11 批仅 UI 层；第 12–18 批仅 `battle_style.gd` / `story_view.gd` / `battle_result_layer.gd` / `save_slot_picker.gd` / `pause_menu.gd` / `vitals_bars.gd` / `shaders/hp_bar.gdshader` 等表现层与新增素材；结算/存档/暂停的按钮信号、槽位编号、item_ids、暂停状态机均不变。
 - **缺图/旧素材安全**：战术高亮缺图自动回退矢量；横幅缺翼饰只画玻璃条；任务/标题/结算/台词底板即使用新 key（旧 key/旧图仍保留可回滚）；对话/标题/结算文案与行为不变。
-- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七六。
+- **已敲定结论未推翻**：`DECISIONS.md` 既有条目保持；新增决策 一六八–一七七。
 
 ## 6. 已知未验证 / 未做（留待用户决定）
 
 - 4K / 超宽屏：横幅翼饰与文字间距、范围角饰密度、对话九宫格、结算卡/存档页在 16:10/21:9 下观感未实拍（存档槽位与暂停菜单沿用绝对像素定位，超宽屏未专门适配）；
 - 多行长台词/超长任务文本已在 1920×1080 实拍（第 20 批，目标 3 行自动增高、长台词一行排下）；>4 行超长台词未实拍；
-- 失败横幅 / 「营救结束」未截图；命中率牌仅单测、未真实悬停敌人截图；
+- 失败横幅未截图；未通关结算页已实拍（第 21 批，走 show_result(1,…) 真实表现入口，未跑真实打输流程）；命中率牌仅单测、未真实悬停敌人截图；
 - 探身箭头在真实触发场景用合成坐标实拍（与真实预览共用入口）；
 - BOSS 血条（HUD 顶部）/ 头顶血条与三量表条本体仍走既有 `HPBar*.png` alpha 掩膜 + `hp_bar.gdshader` 体系：第 17 批加三量表晨雪底板，第 18 批把 shader 质感改为晨雪玻璃（霜白细框/深蓝墨损失/冰银蓝护盾）；BOSS 顶栏条未单独截图；存档槽位页是暗色遮罩 + 新切角按钮（未另生成整页背景）；台词立绘头像框 `button.avatar_frame_inscene` 已是现有晨雪霜环，未换；
 - 所有新素材待用户回来后**统一验收**（可单件替换/删除；缺图/旧 key 可回退）。

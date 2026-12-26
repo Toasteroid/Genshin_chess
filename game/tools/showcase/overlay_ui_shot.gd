@@ -1,7 +1,16 @@
 extends SceneTree
-## 第 16 批实拍：结算页（新底板 + 双切角按钮）、存档槽位选择（切角槽位/取消/存档名输入框）、暂停菜单。
+## 第 16/21 批实拍：结算页（通关/未通关）、存档槽位选择（空/有数据）、暂停菜单。
 ## 用法：godot --path game --resolution 1920x1080 -s res://tools/showcase/overlay_ui_shot.gd -- \
-##   --mode=result|picker|pause --level=fairy_village_01 --out=<abs.png>
+##   --mode=result|result_fail|picker|picker_filled|pause --level=fairy_village_01 --out=<abs.png>
+
+## 实拍用假存档源（仅 list_slots；不读写任何真实存档目录）。
+class FilledStore:
+	func list_slots() -> Array:
+		return [
+			{"slot": 1, "name": "决战前夜", "updated_at": "2026-12-27 10:20", "chapter": "妖精村的黄昏"},
+			{"slot": 3, "name": "", "updated_at": "2026-12-26 22:05", "chapter": "贝特佳勒湖战役"},
+			{"slot": 7, "name": "长名字测试：第一次军事演习之前夜", "updated_at": "2026-12-25 18:40", "chapter": "第一次军事演习：上"},
+		]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -30,7 +39,7 @@ func _run() -> void:
 	await _frames(12)
 	if scene.story_view != null:
 		scene.story_view.visible = false
-	if mode == "result":
+	if mode == "result" or mode == "result_fail":
 		var level: Dictionary = ConfigLoader.read_json("res://data/maps/%s.json" % level_id)
 		var objectives: Dictionary = MissionObjectives.from_level(level)
 		if objectives.is_empty():
@@ -40,12 +49,24 @@ func _run() -> void:
 					{"rescued": 9, "label": "完美"}]},
 			})
 		scene.result_layer.build_ui()
-		scene.result_layer.show_result(7, objectives)
+		scene.result_layer.show_result(7 if mode == "result" else 1, objectives)
 		await _frames(4)
 	elif mode == "picker":
 		scene.open_pause_menu()
 		await _frames(2)
 		scene.open_save_picker()
+		await _frames(4)
+	elif mode == "picker_filled":
+		scene.open_pause_menu()
+		await _frames(2)
+		scene.open_save_picker()
+		await _frames(2)
+		var picker: SaveSlotPicker = scene.get_node_or_null("PauseLayer/SaveSlotPicker") as SaveSlotPicker
+		if picker == null:
+			print("NO_SAVE_PICKER")
+			quit(1)
+			return
+		picker.open(FilledStore.new(), "妖精村的黄昏 · 第一章")
 		await _frames(4)
 	else:
 		scene.open_pause_menu()

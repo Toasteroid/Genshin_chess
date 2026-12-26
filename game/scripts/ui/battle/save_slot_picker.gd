@@ -143,6 +143,9 @@ func _rebuild() -> void:
 		bar.name = "Slot%02d" % slot
 		bar.custom_minimum_size = Vector2(300.0, 60.0)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# 2026-12-27 第 21 批：长存档名/长章节名裁切省略，避免撑宽 GridContainer 列把右列顶出网格
+		bar.clip_text = true
+		bar.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_grid.add_child(bar)
 		var row: Dictionary = _rows_by_slot.get(slot, {})
 		var label: String = "存档 %02d（空）" % slot

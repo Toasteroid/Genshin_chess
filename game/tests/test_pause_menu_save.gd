@@ -123,6 +123,11 @@ func _run() -> void:
 		p_ok = tr.end.y <= rr.position.y and rr.end.y <= gr.position.y and gr.end.y <= ir.position.y and tr.position.y >= 0.0 and ir.end.y <= picker.size.y
 	_check("槽位选择标题/存档名/槽位网格/信息行互不重叠（%s）" % p_msg, p_ok)
 	var slot2: Button = picker.slot_button(2)
+	var slots_ctrl: Control = picker.get_node_or_null("Slots") as Control
+	_check("槽位按钮裁切省略长存档名（clip_text/ellipsis，不撑宽网格列）",
+		slot2 != null and slot2.clip_text
+		and slot2.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS
+		and slots_ctrl != null and slots_ctrl.size.x <= 660.0)
 	_check("2 号槽按钮存在且可点（%s）" % (slot2.text if slot2 != null else "null"),
 		slot2 != null and not slot2.disabled and slot2.text.contains("存档 02"))
 	picker.name_edit().text = "决战前夜"

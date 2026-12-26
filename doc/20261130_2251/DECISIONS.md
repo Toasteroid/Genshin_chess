@@ -4671,3 +4671,18 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 结论：无需改代码/素材；第 13/14 批该未验证项关闭（仅 1920×1080；超宽屏与 4K 仍未实拍）。门禁沿用最近一次全量 **248 套件 / 10,021 断言 / 0 失败 / WALL 46.2s**（本批仅工具参数与实拍/文档，不改运行时代码）。
 - 影响面：写 `tools/showcase/story_ui_shot.gd`（仅新增实拍参数）/ 实拍 PNG / 文档；读 StoryView.show_line/show_objective；用户路径不变。
 - 未验证项：4K/超宽屏、21:9 下任务面板与台词框的观感；多行超长台词（>4 行）未实拍；存档槽位/暂停菜单绝对像素布局仍未适配超宽屏。
+
+---
+
+## 一七七、2026-12-27 第 21 批（有数据存档槽位溢出修复 + 未通关结算/有数据槽位实拍）：长存档名裁切省略
+
+**背景**：第 16/19 批未验证项含「失败/未通关结算页（仅重玩按钮）与存在存档数据的槽位文本未截图」；本批补拍并发现长存档名/长章节名会撑宽 GridContainer 列，把右列顶出网格。
+
+- 实拍工具 `overlay_ui_shot.gd` 新增 `--mode=result_fail|picker_filled`：`result_fail` 走 `show_result(1, objectives)`（未通关，仅重玩）；`picker_filled` 走真实流程 `open_pause_menu → open_save_picker` 后用内置假存档源 FilledStore（含 3 条存档：普通名、无自定义名用时间戳、超长名+长章节）重填槽位（不读写任何真实存档目录）。
+- 实拍发现并修复：**长存档名按钮撑宽列**——`SaveSlotPicker` 槽位 `Button` 未设裁切，长文本把 `min size` 撑大 → GridContainer 第一列变宽、右列越出 660 网格（截图 `…第二十一批_有数据存档槽位…png` 首拍）。修复：`bar.clip_text = true` + `bar.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS`（超长显示「存档 07 长名字测试：第一次军事演习之…」，两列仍 322 等宽、网格 660 内）；实拍复测通过。
+- 守卫：`test_pause_menu_save` 23→**24 项**，新增断言「槽位按钮裁切省略长存档名（clip_text/ellipsis，不撑宽网格列）」并校验 `Slots` 宽度 ≤ 660（旧代码 clip_text=false → 会红）。
+- 实拍：`doc/战斗内UI替换_第二十一批_未通关结算页_vol1妖精村_1920x1080.png`（未通关：标题「营救结束」深古铜金、成绩「救出 1 名幸存者（通关需 3 名）」、评价「—」、仅居中「重玩」）；`doc/战斗内UI替换_第二十一批_有数据存档槽位_vol1妖精村_1920x1080.png`（三条已存数据 + 7 空槽，长名省略不溢出）。
+- 测试/门禁：`test_pause_menu_save` 24、`test_save_ui_restore` 24、`test_battle_result` 30 全绿；`check_volumes -Scope shared` PASS（无素材/内容变更，指纹不变）；全量 **248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 `tools/showcase/overlay_ui_shot.gd`（新增两模式+假存档源）/ `scripts/ui/battle/save_slot_picker.gd`（槽位按钮加 clip_text/ellipsis 两属性）/ `tests/test_pause_menu_save.gd` / 实拍与文档；读 SaveSlotPicker._rebuild / slot_button；用户路径：存档槽位选择（长存档名显示省略号、点击/信号/槽位不变）；未通关结算页显示（行为/文案不变）。
+- 依赖方向：测试/实拍工具 → SaveSlotPicker；无反向边、无环、无状态所有者变化；逻辑层零改动。
+- 未验证项：存档槽位页/暂停菜单在超宽屏下的绝对像素布局仍未适配；未通关结算页在真实失败流程（真实战斗打输）未跑，仅走 `show_result(1, objectives)` 真实表现入口；BOSS 顶栏血条单独画面仍未实拍。

@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（第 21 批·有数据存档槽位溢出修复 + 未通关结算/有数据槽位实拍）
+
+- overlay_ui_shot 新增 result_fail / picker_filled（假存档源 3 条数据）；实拍未通关结算页与有数据槽位页。
+- 发现长存档名撑宽 GridContainer 列 → save_slot_picker 槽位按钮加 clip_text + text_overrun_behavior=OVERRUN_TRIM_ELLIPSIS；实拍复测两列等宽、长名省略。
+- test_pause_menu_save 23→24（长名裁切省略 + Slots 宽 ≤660 守卫）；全量 248 套件 / 10,022 断言 / 0 失败 / WALL 46.8s。详见 DECISIONS 一七七。
+
+
 ## 2026-12-27（第 20 批·长文本压力实拍）
 
 - story_ui_shot 新增 --objective/--speaker/--line 实拍参数；实拍 doc/战斗内UI替换_第二十批_长文本任务与台词_vol1妖精村_1920x1080.png。
