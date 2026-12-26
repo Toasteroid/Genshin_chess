@@ -9,8 +9,10 @@
 算法（详见 doc/头像自动裁切_头部检测方案与记录.md）：
   1) 主检测：YOLOv11n 动漫头部检测模型（Library-Mutsumi/anime_head_detection v2.0_n_yv11，ONNX）
      输出完整头部框（含头发/帽子/头盔，类别 head）。
-  2) 兜底：OpenCV YuNet 人脸检测（opencv_zoo face_detection_yunet_2023mar.onnx）
-     用于半写实画风/模型漏检的面部；由人脸框按固定比例外扩成头部框。
+  2) 兜底：OpenCV YuNet 人脸多尺度（640/900/1280 + 上半区先验，外扩成头部框）；
+     用于半写实画风/模型漏检的面部。
+  2.5) 人工复核覆盖（最后手段）：仅当全部检测器失败/误检时，在 MANUAL_OVERRIDES 登记
+     源图头部框 + 复核备注（当前仅 fatui_mutant：装甲恶魔头盔 + 举枪，检测器均误检）。
   3) 再兜底：lbpcascade_animeface Haar 级联（动漫正脸）→ 外扩成头部框（YuNet 采用 640/900/1280 多尺度 + 头部先验，避免枪口/反光被误判为脸）。
   4) 最后兜底：alpha 轮廓形态学开运算 + 最大连通域顶部（无脸头盔/机甲等）。
   任何一步失败都会打印原因并以非零码退出，不静默使用错误裁切。
@@ -126,6 +128,17 @@ CIRCLE_SOURCES = {
     "fatui_blizzard_artillery": "pic", "fatui_ghost": "pic",
     "fatui_guerrilla": "pic", "fatui_line_infantry": "pic",
     "fatui_mutant": "pic", "fatui_towerguard": "pic",
+}
+
+# 人工复核覆盖（最后手段，仅当所有检测器都失败/误检时使用；必须记录 bbox 来源与复核备注）。
+# fatui_mutant（变异体）：红色恶魔头盔 + 举过头的巨型枪管——YOLOv11n（n/s 两档）、YuNet 多尺度、
+# lbpcascade 与 alpha 轮廓都会漏检或误检（YuNet 把右侧毛领当脸；YOLO 无输出；alpha 顶部是枪口）。
+# 2026-12-27 重新按源图 1792×2400 目视复核：头部（含头冠/双角与下颌）约 x825..1085, y370..710。
+MANUAL_OVERRIDES = {
+    "enemy/fatui_mutant.png": {
+        "bbox": [825.0, 370.0, 260.0, 340.0],
+        "note": "人工目视复核：YOLO(n/s)/YuNet/级联/alpha 均误检（枪管/毛领），按源图 1792×2400 标注头盔含角与下颌范围",
+    },
 }
 
 
@@ -296,12 +309,18 @@ class HeadDetector:
         cx = float(bxs.min() + bxs.max()) * 0.5
         return [cx - hw * 0.5, float(top), hw, hh, 0.0]
 
-    def detect_head(self, path):
+    def detect_head(self, path, override=None):
         img, rgb, alpha = self.load_rgb(path)
-        candidates = []
+        if override is not None:
+            info = {"bbox": [round(float(v), 1) for v in override["bbox"]], "confidence": 0.0,
+                    "method": "manual_override_reviewed", "box_kind": "head",
+                    "reviewed": True, "note": str(override.get("note", ""))}
+            return info, img
         yolo = self.yolo_heads(rgb, 0.50)
         if yolo:
-            d = max(yolo, key=lambda v: (v[4], -v[1]))
+            # 取「最靠上」的头部候选（同分看置信度）：ghost 的毛领与头盔都拿到 0.61，取最上=头盔；
+            # Vesna 的两个候选（头部 vs 下方装饰）取最上=头部；houndtrainer 取人类而非猎犬。
+            d = min(yolo, key=lambda v: (v[1] + v[3] * 0.5, -v[4]))
             return self._tag(d, "yolo_head", "head"), img
         yolo_low = self.yolo_heads(rgb, 0.30)
         yunet = self.yunet_faces(rgb, 0.50)
@@ -310,7 +329,7 @@ class HeadDetector:
             head = face_to_head(f)
             return self._tag(head, "yunet_face_expand", "face"), img
         if yolo_low:
-            d = max(yolo_low, key=lambda v: (v[4], -v[1]))
+            d = min(yolo_low, key=lambda v: (v[1] + v[3] * 0.5, -v[4]))
             return self._tag(d, "yolo_head_low_conf", "head"), img
         anime = self.anime_faces(rgb)
         if anime:
@@ -498,7 +517,7 @@ def main():
     meta = {
         "schema_version": 1,
         "generated_by": "game/tools/avatar_head_crop.py",
-        "algorithm": "YOLOv11n head detector (anime_head_detection v2.0_n_yv11) -> YuNet face fallback -> lbpcascade_animeface -> alpha silhouette",
+        "algorithm": "YOLOv11n head detector (anime_head_detection v2.0_n_yv11; topmost head candidate) -> YuNet multi-scale face fallback -> lbpcascade_animeface -> alpha silhouette -> reviewed manual override (fatui_mutant only)",
         "composition": COMPOSITION,
         "circle_composition": CIRCLE_COMPOSITION,
         "output_size": [OUT_SIZE, OUT_SIZE],
@@ -510,7 +529,7 @@ def main():
         src = os.path.join(SRC_DIR, rel)
         if not os.path.exists(src):
             raise RuntimeError("源立绘不存在：%s" % src)
-        info, img = det.detect_head(src)
+        info, img = det.detect_head(src, MANUAL_OVERRIDES.get(rel))
         crop = crop_rect_for_head(info["bbox"])
         size = pic_size(key)
         out_img = premult_resize(crop_source(img, crop), size)
@@ -524,6 +543,9 @@ def main():
             "output_head": output_head_norm(crop, info["bbox"]),
             "size": [size, size],
         }
+        if info.get("reviewed"):
+            meta["outputs"]["avatar_pic/%s.png" % key]["reviewed"] = True
+            meta["outputs"]["avatar_pic/%s.png" % key]["note"] = info.get("note", "")
     for key, rel in CIRCLE_SOURCES.items():
         rel_path = PIC_SOURCES[key] if rel == "pic" else rel
         if rel_path in pic_detections:
@@ -532,7 +554,7 @@ def main():
             src = os.path.join(SRC_DIR, rel_path)
             if not os.path.exists(src):
                 raise RuntimeError("源立绘不存在：%s" % src)
-            info, img = det.detect_head(src)
+            info, img = det.detect_head(src, MANUAL_OVERRIDES.get(rel_path))
         crop = circle_crop_rect_for_head(info["bbox"])
         csize = circle_size(key)
         circle = apply_circle(premult_resize(crop_source(img, crop), csize))
@@ -544,6 +566,9 @@ def main():
             "output_head": output_head_norm(crop, info["bbox"]),
             "size": [csize, csize], "circle": True,
         }
+        if info.get("reviewed"):
+            meta["outputs"]["avatar_circle/%s.png" % key]["reviewed"] = True
+            meta["outputs"]["avatar_circle/%s.png" % key]["note"] = info.get("note", "")
         outputs["circles"][key] = circle
     # 校验构图
     problems = []

@@ -4728,3 +4728,19 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 影响面：写 `assets/ui/kit/ui_icon_enemy_skill_default.png`(+import) / `data/ui/ui_asset_catalog.json` / `scripts/ui/codex_skill_row.gd` / `scripts/ui/codex_dossier.gd` / `tests/test_enemy_default_skill_icon.gd` / `tests/test_ui_asset_catalog.gd` / 文档与实拍；读：CodexPage/CodexDossier/CodexSkillRow；用户路径：图鉴敌人页技能条图标（角色/NPC 不变）；无战斗逻辑改动。
 - 依赖方向：UI 层（CodexDossier/CodexSkillRow）→ UiStyle/UiAssetCatalog → 贴图；无反向边、无环、无状态所有者变化。
 - 未验证项：默认图标在 4K/超宽屏下的 38px 缩放观感未单独截图；未为每个敌人技能单独出图（按用户要求统一 1 个）；备选候选 index 0 未入库。
+
+---
+
+## 一八一、2026-12-27 头像裁切回修（用户附图：图鉴圆形头像仍偏）——ghost 取最上候选 + mutant 人工复核覆盖
+
+**现象**：用户发来两张图鉴圆形头像截图（`fatui_ghost`、`fatui_mutant`），仍明显偏斜/切头：ghost 头盔偏右上、毛领居中；mutant 头部偏左下、枪管占主导。复核确认这是第 179 条首轮裁切的两处遗漏，其余 17 个角色/敌人 + 8 个 NPC 输出经检测器复检均正常。
+
+- **根因（ghost）**：YOLOv11n 在 ghost 源图给出两个候选：头盔（822,141,252,298，conf 0.611）与毛领（672,308,247,303，conf 0.615）；首轮按「最大置信度」选中毛领 → 头盔偏右。修复：YOLO 候选改为按**头部中心 y 最靠上**排序（同 y 看置信度）——头盔/人类优先于毛领/猎犬/下方装饰；同时覆盖 Vesna（头部 vs 下方装饰）与 houndtrainer（人类 vs 猎犬）。修复后 ghost 圆头像头部居中（输出复检 cx=0.48、pic top=0.11/bottom=0.54、circle cy=0.47）。
+- **根因（mutant）**：检测器全部失败/误检——YOLOv11n（n 与 s 两档模型）无输出；YuNet 多尺度把右侧毛领当脸（conf 0.85，偏右约 230px）；lbpcascade 无输出；alpha 轮廓顶部是枪口；即使裁到头部区域 YOLO 也只给 0.26 误框。修复：新增 `MANUAL_OVERRIDES` 人工目视复核（最后手段）：按源图 1792×2400 标注头盔含头冠双角与下颌 `[825,370,260,340]`，`method=manual_override_reviewed`、`reviewed=true`、`note` 入库（avatar_pic 与 avatar_circle 均继承）；并在工具文档/头注释写明仅在所有检测器失败时使用、必须记录复核备注，任务清单/测试守卫审计。
+- **范围与复检**：重跑工具（19 pic + 24 circle；仅 ghost/mutant 的 4 张 PNG 内容变化）；对全部 43 个输出再跑 YOLO 检测器审计：19 个 avatar_pic 中除 mutant（人工覆盖，检测器无输出）外 cx 0.44–0.52、顶部/底部符合构图；24 个 avatar_circle 除 mutant 外 cx 0.44–0.52、cy 0.46–0.52（安全区内）；无其他偏斜。
+- **守卫**：`test_avatar_head_crop` 12→**13 项**：白名单加入 `manual_override_reviewed`，新增断言「人工复核覆盖均带 reviewed/note 且必须覆盖 mutant 的 pic/circle」（缺备注或误删覆盖会红）。相关套件 story_avatars 22、vol3_assets 52、hero_portrait 59、codex_page 48、enemy_default_skill_icon 6 全绿。
+- **实拍/产物**：`doc/头像自动裁切_修正前后对比.png` 更新；新增 `doc/头像裁切回修_图鉴敌人_fatui_ghost_1920x1080.png`、`doc/头像裁切回修_图鉴敌人_fatui_mutant_1920x1080.png`（图鉴敌人页含底部圆形索引，新圆头像居中）；`data/ui/avatar_heads.json` 含 mutant 的 reviewed/note 与 ghost 新 bbox。
+- **门禁**：重签 `volume_fingerprints.json`；`check_volumes -Scope shared` PASS；全量 **250 套件 / 10,041 断言 / 0 失败 / WALL 57.4s**；ARCH_GUARD / COMMIT_GUARD PASS。
+- 影响面：写 `tools/avatar_head_crop.py`（候选选择 + MANUAL_OVERRIDES + meta 字段）/ `assets/ui/avatar/{avatar_pic,avatar_circle}/{fatui_ghost,fatui_mutant}.png` / `data/ui/avatar_heads.json` / `tests/test_avatar_head_crop.gd` / 文档与实拍；读：CodexRoster/CodexStage 等按原路径读取；用户路径：图鉴圆形索引、图鉴/剧情圆头像、战斗 HUD/行动轴（ghost/mutant 仅图鉴与战斗敌方头像）。
+- 依赖方向：离线工具 → 头像资源 + 元数据；运行时无新依赖边、无逻辑改动。
+- 未验证项：4K/超宽屏下圆头像显示；mutant 为人工复核覆盖（非自动检测），若未来有新装甲类角色仍需人工复核或更强模型；模型缓存不入库。

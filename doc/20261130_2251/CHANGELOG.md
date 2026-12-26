@@ -1,5 +1,12 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（头像裁切回修：ghost 取最上候选 + mutant 人工复核覆盖）
+
+- 用户附图指出图鉴圆形头像 fatui_ghost/fatui_mutant 仍偏斜/切头：ghost 的 YOLO 头盔(0.611)与毛领(0.615)按最大置信误选毛领 → 改为按头部中心 y 最靠上选取；修复 ghost 构图（pic top=0.11/bot=0.54，circle cx=0.48/cy=0.47）并覆盖 Vesna/houndtrainer 多候选。
+- mutant：YOLO n/s、YuNet、lbpcascade、alpha 全部失败/误检（YuNet 把毛领当脸，alpha 顶部为枪口）；新增 MANUAL_OVERRIDES 人工目视复核（源图 1792×2400 标注 [825,370,260,340]，method=manual_override_reviewed + reviewed/note 入库）作为最后手段。
+- 重裁 19 pic + 24 circle（仅 ghost/mutant 4 张变化）；全量输出 YOLO 复检除 mutant 人工覆盖外头部均居中；test_avatar_head_crop 12→13（人工覆盖 reviewed/note 守卫）；新增图鉴敌人实拍 2 张；重签指纹；全量 250 套件 / 10,041 断言 / 0 失败 / WALL 57.4s。详见 DECISIONS 一八一。
+
+
 ## 2026-12-27（边缘问题修复轮：头像头部自动裁切 + 敌人技能统一默认图标；问题 (3) 补充开放性方案）
 
 - 头像自动裁切：新增 game/tools/avatar_head_crop.py（YOLOv11n 动漫头检测 + YuNet 多尺度人脸兜底 + cascade/alpha 兜底；模型 SHA256 固定、自动下载到 _vendor/avatar_head_models）；重裁 19 avatar_pic + 24 avatar_circle（保留 256/512 尺寸契约；pic 头部 top10%/h48% 保证落入行动轴顶部 62%，circle 头部 h60% 更贴脸）；新增 data/ui/avatar_heads.json、tests/test_avatar_head_crop.gd 12 项、doc/头像自动裁切_头部检测方案与记录.md、对比图与 3v3 实拍；修复 YuNet 把发光枪口当脸、ghost 透明区合成漏检两处误裁。

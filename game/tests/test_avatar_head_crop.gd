@@ -24,7 +24,7 @@ const REQUIRED_CIRCLE_KEYS: Array[String] = [
 	"fatui_7thguard_arsonist", "fatui_7thguard_captain", "fatui_blizzard_artillery",
 	"fatui_ghost", "fatui_guerrilla", "fatui_line_infantry", "fatui_mutant", "fatui_towerguard",
 ]
-const ALLOWED_METHODS: Array[String] = ["yolo_head", "yunet_face_expand", "yolo_head_low_conf", "anime_cascade_expand", "alpha_silhouette"]
+const ALLOWED_METHODS: Array[String] = ["yolo_head", "yunet_face_expand", "yolo_head_low_conf", "anime_cascade_expand", "alpha_silhouette", "manual_override_reviewed"]
 const ACTION_AXIS_CROP_RATIO: float = 0.62
 
 var _checks: int = 0
@@ -100,6 +100,19 @@ func _run() -> void:
 	_check("avatar_pic 头部纵向构图统一（顶 4–14%%、底 48–62%%；异常 %s）" % str(bad_vert), bad_vert.is_empty())
 	_check("avatar_pic 头部完整落在行动轴顶部 62%% 裁切内（异常 %s）" % str(bad_axis), bad_axis.is_empty())
 	_check("全部使用白名单检测方法（异常 %s）" % str(bad_method), bad_method.is_empty())
+
+	# 人工复核覆盖（MANUAL_OVERRIDES）：只允许作为最后手段，必须带 reviewed=true 与非空复核备注
+	var override_bad: Array[String] = []
+	var override_keys: Array[String] = []
+	for name: String in outputs.keys():
+		var entry: Dictionary = outputs[name] as Dictionary
+		if str(entry.get("method", "")) != "manual_override_reviewed":
+			continue
+		override_keys.append(name)
+		if entry.get("reviewed", false) != true or str(entry.get("note", "")).strip_edges().is_empty():
+			override_bad.append(name)
+	_check("人工复核覆盖均带 reviewed/note（%s；异常 %s）" % [str(override_keys), str(override_bad)],
+		override_bad.is_empty() and override_keys.has("avatar_pic/fatui_mutant.png") and override_keys.has("avatar_circle/fatui_mutant.png"))
 
 	var bad_circle: Array[String] = []
 	var bad_circle_alpha: Array[String] = []
