@@ -4941,3 +4941,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 交接：`doc/战斗内UI改造_现状调查与交接.md` 新增 **§0.0 交接结论（2026-12-27 收尾）：已完成 UI 部分**（局外 7 页 + 局内战斗 UI + 7 元素图标 + 自由选人接口 + 清理说明 + 下一会话非 UI 清单），状态行更新；`doc/20261130_2251/README.md` 顶部交接块/数字/下一步更新。UI 文档同步：`UI_Galgame风格基准与苍星冰花设计规范.md`、`UI资产盘点与冰雪主题替换清单.md`、`局外UI定制资产目标清单.md`、`选关路线按钮与UI素材集中管理_交接.md`、`UI换皮自主验收清单_第十一至二十二批.md`（§11 收尾总结）、`选人页面UI改造_调查与方案预览.md`（修正 selectable 表述、移除失效截图链接并注明清理）；根 `README.md`（Gitee 首页）重写文档表/当前状态/最近更新，计数更新为 251 套件 / 10,103 断言、177 key / 207 文件。
 - 清理（只清生成物，不碰资产）：`doc/` 下全部测试/预览截图 70 个 tracked PNG 删除；6 个 UI 文档移除失效的 `![](*.png)` 嵌入/链接并替换为文字说明（全仓 Markdown 图片链接断链 0）；`_vendor/glass_evidence/`（301）、`_vendor/avatar_head_preview/`（44）、`_vendor/preview_*.png`（5）删除；`game/tests/_tmp_codex_preview_v7.gd(+.uid)`、`game/tools/tests/_editor_*.png(+.import)`、`game/tools/**/__pycache__/`、`recover_preview2.js` 删除；纳入 `game/tools/showcase/party_select_preview.gd.uid`。保留：`game/assets/`、`backgrounds/`、`textures/`、`cosplay_appreal/`、`_vendor` 源/参考资产（originals/inventory_pack/avatar_head_models/furniture_originals/wall_atlas/vodyanitsa_originals/原型代码）、`_rollback/` 备份、用户未跟踪素材；未动 `game/project.godot` 等用户改动。
 - 验证：无生产代码/数据/素材改动；`check_volumes.ps1 -Scope shared` PASS（251 套件 / 10,103 断言 / 0 失败 / WALL ~55s；章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；Markdown 图片断链 0。
+
+---
+
+## 一九八、2026-12-27 收尾 2：Gitee 首页 README 重写并推送
+
+- 用户口径：Gitee 首页文档长期没有更新，变化太大，直接基于当前项目情况重写；授权推送到 Gitee。
+- 重写原则：首页面向外部读者，只写当前可验证事实，不沿用旧「两章已通 / 下一步 UI 改造 / 旧截图」；结构改为 当前进度 / 特色 / 游戏内容 / UI 与美术 / 快速开始 / 目录结构 / 文档导航 / 已知限制 / 后续非 UI 方向 / 工程约定 / 素材与许可。
+- 事实口径（实测/现行文档）：3 个可玩关卡（妖精村、贝特佳勒湖战役、第一次军事演习·上）均在沃雅妮莎线，另有薇斯纳线/奥黛塔线两条路线框架；6 名可操作角色、24 份单位定义、43 技能、19 武器、3 护具/小道具、19 Hediff、6 份地图；251 测试脚本 / 约 290 GDScript / 24 场景；251 套件 / 10,103 断言；UI 部分全部完成（局外 7 页 + 局内战斗 UI + 7 元素图标）；素材清单 177 key / 207 文件；自由选人默认关闭仅接口；截图不入库。
+- 链接：README 内全部本地 Markdown 链接校验存在（0 断链）；历史文档中失效的 doc/*.png 截图引用不再保留。
+- 提交/推送：README 与 CHANGELOG/DECISIONS 同提交；`git push origin master` 将本地累积提交同步到 Gitee（用户本地未提交素材/project.godot 不推）。
