@@ -181,3 +181,15 @@
 - 预接入：`UiStyle.ELEMENT_COLORS/ELEMENT_NAMES/ELEMENT_ICON_KEYS` 补齐 grass/rock（草 #8fd36b / 岩 #e3b45f）；未来单位 `element=grass/rock` 自动带名称/颜色/图标。
 - catalog 177 key / 207 文件；`test_ui_asset_catalog` 42 项（7 元素齐全 + 草/岩 provenance）；`volume_fingerprints.json` 重签。
 - 全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 55.9s**；`check_volumes.ps1 -Scope shared` PASS（四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；实拍 `元素图标_七元素_总览.png`。
+
+---
+
+## 十一、收尾：已完成 UI 部分（2026-12-27）
+
+- **结论**：UI 部分全部完成，下一会话不再做 UI 换皮/补图（除用户另行点名的新需求）。局外 7 页（欢迎/Splash/诗篇、主页、选关、继续游戏、设置、图鉴、选人/出击准备）全部按晨雪玻璃/星序索引/对角切角体系改版；局内战斗 UI 完成皮肤解耦、深色三线迁移（17 类×3 线=51 张）、动态玻璃（8 类×3 线=24 张）、波次条 1.5× + 文字安全区、阵亡单叉修复。
+- **最后一个页面（选人/出击准备，2026-12-27）**：`party_select_page.gd` 重写为整页 `kit.background.level_select` + `geo.sheet` 1728×920 + 左标题栏 + `ScreenFrostFrame`；3 列 196×236 右上切角卡 + 空槽；右侧 `kit.codex_dossier` 卷宗（560×620 内滚区 + kit 滚动条）；切角选择器 + 浅玻璃 PopupMenu；4 分段页签 + 信息片；立绘覆盖名单区 622 宽（间隙 16）；高难度 `kit.warning_strip` + `kit.modal_panel_danger`；**自由选人接口预留（默认关闭）**：`set_free_selection_available(...)`、底部「自由选人模式」提示、多选、选中卡右上角 `kit.icon.check` 对勾、上限 Reject/HUD 双通道、未接队伍构建时出击明确拒绝；明细见 `doc/选人页面UI改造_调查与方案预览.md` §6 / DECISIONS 一九四。
+- **元素图标（2026-12-27）**：7 种齐全（冰/水/风/火/雷/草/岩）。火/雷（DECISIONS 一九五）与草/岩后备（一九六）均走 `game_material.image` 自动审核；草/岩已在 `UiStyle.ELEMENT_COLORS/ELEMENT_NAMES/ELEMENT_ICON_KEYS` 预接（草 #8fd36b / 岩 #e3b45f），出对应角色写 `element=grass/rock` 即用。
+- **当前基线**：全量 **251 套件 / 10,103 断言 / 0 失败 / WALL ~56s**；`check_volumes.ps1 -Scope shared` PASS（章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；素材清单 **177 key / 207 文件**，`test_ui_asset_catalog` 42 项；`test_party_select_page` 81、`test_party_builder` 23、`test_vol3_difficulty_ui` 69、`test_vol3_click_flow` 23、`test_ui_aspect` 104、`test_battle_glass` 24、`test_ui_battle_decoupling` 135、`test_dev_items` 15。
+- **收尾清理**：按仓库「真机截图不入库」约定删除 `doc/` 下全部测试/预览截图（70 个 tracked PNG）、`_vendor/glass_evidence/`、`_vendor/avatar_head_preview/`、`_vendor/preview_*.png`、临时探针 `game/tests/_tmp_codex_preview_v7.gd`、`__pycache__`、`game/tools/tests/_editor_*.png` 与 `recover_preview2.js`；`game/assets/` 正式资产、`backgrounds/`、`textures/` 等外部素材源、`_vendor` 源/参考资产与 `_rollback` 备份未动。
+- **文档**：`doc/战斗内UI改造_现状调查与交接.md` §0.0（交接结论）、`doc/20261130_2251/README.md`、`doc/UI_Galgame风格基准与苍星冰花设计规范.md`、`doc/UI资产盘点与冰雪主题替换清单.md`、`doc/局外UI定制资产目标清单.md`、根 `README.md` 全部同步；历史文档中失效的截图链接已移除或改为文字说明（全仓库 Markdown 图片链接断链 0）。
+- **下一会话（非 UI）**：第三关（防御/生存型）内容与选关流程图扩展；剧本时间轴编辑；读档精确到台词；音效/BGM 补全；自由选人真实业务（候选池/关卡配置/队伍构建/存档请求，接口已留，默认关闭）。

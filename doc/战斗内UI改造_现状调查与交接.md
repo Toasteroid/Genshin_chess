@@ -1,12 +1,37 @@
 # 战斗内 UI 改造：现状调查与交接
 
-> 日期：2026-12-26（调查）；2026-12-27（解耦第 1 步 + 视觉规范草案）
-> 状态：**调查完成；素材解耦第 1 步已完成；尚未换皮/生图**。按用户最新指令，下一工作项是“战斗内界面 UI 改造”；本文是下一对话的入口文档。**最新进展与用户口径见 §0.5（优先于下文 2026-12-26 调查截点数字）。**
+> 日期：2026-12-26（调查）；2026-12-27（解耦 → 换皮/三线/动态玻璃 → 收尾）
+> 状态：**已完成 UI 部分（2026-12-27 收尾）**。局外 7 页（欢迎/主页/选关/继续游戏/设置/图鉴/选人）与局内战斗 UI（深色三线迁移、动态玻璃、波次条/阵亡修复）均已落地；元素图标 7 种（冰/水/风/火/雷/草/岩）齐全；当前全量 **251 套件 / 10,103 断言 / 0 失败 / WALL ~56s**，素材清单 **177 key / 207 文件**。本文仍是下一会话的入口文档：先读 §0.0 收尾结论，§0.5 及以下是历史过程记录（数字为当时截点）。
+> 截图说明：本文提到的 `doc/战斗内UI*.png` 实拍与候选截图已按仓库约定清理（真机截图不入库），仅保留文字记录与守卫。
 > 本文结论基于当前代码、`data/ui/ui_asset_catalog.json` 与 `scenes/tests/battle_3v3.tscn` 实跑截图，不沿用 `doc/玩家操控UI.md` / `doc/战斗部分专题/TASKS_BATTLE.md` 的旧实施状态作为事实。旧文档继续作为历史设计来源保留，其中 UI-23、技能栏数量等状态已经过时。
 
 ---
 
-## 0.5 2026-12-27 解耦第 1 步与用户口径（**优先于下文 2026-12-26 调查截点数字**）
+## 0.0 交接结论（2026-12-27 收尾）：已完成 UI 部分
+
+> **结论：UI 部分全部完成，下一会话不再做 UI 换皮/补图。**（除用户另行点名的新需求；草/岩元素图标已作为后备预接）
+
+**局外页面（全部晨雪玻璃 + 各页签名版式）**
+- 验收/启动流：Godot 启动图 → Lunar-Flare Studios Splash → 十四行诗开场滚动 → 主页（无 BGM；旧 welcome 退役）。
+- 主页：A「雪中手记」斜式布局 + 四周结霜；开发者模式复选框。
+- 选关：星序索引书页（§5.10–5.14）；继续游戏：三栏斜向档案簿 50 槽（§5.15）；设置：左书脊 + 4×2 斜向瀑布（§5.16）；图鉴：只读档案页（§5.17）；开幕 Splash/诗篇（§5.18）。
+- **选人/出击准备（最后一个页面，2026-12-27 实装）**：整页 `kit.background.level_select` + `geo.sheet` 1728×920 + 左标题栏 + `ScreenFrostFrame`；3 列 196×236 **右上切角**名单卡 + 空槽；右侧 `kit.codex_dossier` 卷宗 + 560×620 内滚区 + kit 滚动条；切角浅玻璃选择器 + 浅玻璃 PopupMenu；4 分段页签 + 信息片；立绘覆盖名单区 622 宽（间隙 16）；高难度 `kit.warning_strip` + `kit.modal_panel_danger` 900×482；**自由选人接口已预留（默认关闭）**：`set_free_selection_available(...)` + 底部「自由选人模式」提示 + 多选 + 选中卡右上角对勾 + 上限 Reject/HUD 双留痕 + 未接队伍构建时 `_build_party_members` 拒绝；详见 `doc/选人页面UI改造_调查与方案预览.md` §6 与 DECISIONS 一九四。
+- **元素图标（2026-12-27）**：补齐 **7 种**（冰/水/风/火/雷/草/岩）；火/雷（DECISIONS 一九五）与草/岩后备（DECISIONS 一九六，预接 `ELEMENT_COLORS/ELEMENT_NAMES/ELEMENT_ICON_KEYS`，出角色写 `element=grass/rock` 即用）；全部 `game_material.image` 自动审核，128×128 入库 + provenance。
+
+**局内战斗 UI（2026-12-27 完成）**
+- 解耦：`BattleStyle` 唯一取图/样式入口 + `battle_ui_skin_golden.json` / `battle_ui_asset_golden.json` 金标；`core/systems` 不引用 ui、不持 UI 素材路径（ARCH_GUARD）。
+- 皮肤：17 类×3 线（沃雅妮莎/薇斯纳/奥黛塔）= 51 张深色三线素材接入（按线取图）；8 类×3 线=24 张透明内区花边框 + `BattleGlass` 动态玻璃；波次条放大 1.5×（378×90）+ 文字安全区；阵亡改由 UnitView 画单一红叉（旧 CorpseView 退役）。
+- 守卫：`test_battle_glass` 24、`test_ui_asset_catalog` 42、`test_battle_ui_decoupling` 135、`test_ui_aspect` 104、`test_selection_marker_layer` 8 等；`check_volumes.ps1 -Scope shared` 全绿（四卷指纹一致、章节审计 0 违规）。
+
+**收尾整理（2026-12-27）**
+- 交接与 UI 文档已同步（本页、`doc/20261130_2251/README.md`、`doc/UI_Galgame风格基准与苍星冰花设计规范.md`、`doc/UI资产盘点与冰雪主题替换清单.md`、`doc/局外UI定制资产目标清单.md`、`doc/UI换皮自主验收清单_第十一至二十二批.md`、根 `README.md`）。
+- 按仓库「真机截图不入库」约定清理：`doc/` 下全部测试/预览截图、`_vendor/glass_evidence/`、`_vendor/avatar_head_preview/`、`_vendor/preview_*.png`、临时探针/缓存/编辑器测试截图已删除；保留 `game/assets/` 等正式资产、`_vendor/originals` / `inventory_pack` / `avatar_head_models` / `furniture_originals` / `wall_atlas` 等源/参考资产与 `_rollback/` 备份。
+
+**下一会话（非 UI 部分）**：第三关（防御/生存型）内容与选关流程图扩展；剧本时间轴编辑；读档精确到具体台词；音效/BGM 补全；自由选人真实业务（候选池/关卡配置/自由选人→队伍构建→存档/请求）——接口与守卫已留，需要时接入。
+
+---
+
+## 0.5 2026-12-27 解耦第 1 步与用户口径（**历史截点：优先于下文 2026-12-26 调查数字，但当前状态以 §0.0 为准**）
 
 > 下文 §1/§4.3 中「清单 110 key / 140 文件」「45 个 combat_ui key 全部 registered_only」「战斗 UI 0 处 catalog 取图」「17 个未发现引用」是 2026-12-26 调查截点；本节的数字与状态为当前权威。
 
@@ -18,7 +43,7 @@
 - `core/ai/enemy_intent.gd` 删除 `ICON_DIR / texture_path_of / texture_of / _textures`（只保留「决策→图标语义」）；`core/` 不再出现 `res://assets/ui/`。
 - 集中清单：27 个既有战斗 key 去掉 `registered_only` 并更新 usage；新增 4 个敌人意图图标 key（`button.enemy_intent_{move,shoot,wait,other}`）；**114 key / 144 文件**；仍有 18 个 combat_ui key 为 `registered_only`（14 个旧元素/区域图标、hints、main_menu_select、select_pawns_frame、bandage_aid）——不要假设「改 catalog key 就换皮」，真正换皮需按规范覆盖文件 + 登记 provenance。
 - 对拍：新增 `tests/fixtures/battle_ui_asset_golden.json`（35 项语义→路径，从改前 HEAD d8912c53 采集）+ `tests/test_battle_ui_decoupling.gd` **62 项**（静态边界 + 清单接线 + BattleStyle 语义契约 + 改前改后路径/贴图/九宫格对拍）；**先红后绿**（旧代码 43 项中 39 项红）。相关 12 套件全绿；`test_ui_asset_catalog` 30 项（114/144）；四卷指纹重签；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes -Scope shared` **284s PASS**；全量 **248 套件 / 9,863 断言 / 0 失败 / WALL 129.5s**。
-- 1920×1080 画面基线沿用 `doc/战斗内UI现状_3v3_我方回合_1920x1080.png`（解耦不改画面）。
+- 1920×1080 画面基线截图已按仓库约定清理（真机截图不入库；解耦不改画面，由测试与金标守卫）。
 
 **2026-12-27 第 2 步（HUD 固定层皮肤层解耦，BattleHud）**：`battle_style.gd` 扩为「素材 + HUD 固定层样式」唯一入口（HUD 样式 token + `hud_toast_style/apply_hud_toast`、`hud_skill_strip_style`、`apply_hud_toggle`、`apply_hud_round_label`、`apply_hud_cover_button`）；`battle_hud.gd` 的 7 处 `StyleBoxFlat`、全部内联 `Color(...)`、5 处字号/字色覆盖改走工厂，并删除被 `_clear_panel_background` 覆盖的死样式；对外契约/节点/位置/文本不变。新增 `tests/fixtures/battle_ui_skin_golden.json`（样式金标）+ `test_battle_ui_decoupling` **71 项**（+9）+ `test_hud_layout` **22 项**（+7，真实场景运行时样式对拍）；先红后绿（改前 64 项中 2 项红）。无 data/assets 变更 → 四卷指纹不变；digest 42/42、flow 71/71、存档 20/20、大地图 parity 11/11 不变；`check_volumes -Scope shared` **273s PASS**；全量 **248 套件 / 9,879 断言 / 0 失败 / WALL 126.5s**。其余 HUD 组件（InfoPanel / CharacterSkillPanel / TurnOrderBar / TurnBanner / WaveBar / SkillSlot / HeroPortrait / VitalsBars 等）的样式仍留待后续批次。
 
@@ -95,8 +120,6 @@
 4. 只把“代码实际会读到”的路径计为已用；动态拼路径（如 `avatar_frame_<role>.png`）和通过数据 `icon` 字段读到的文件都计入。
 
 ### 2.2 当前战斗画面（我方回合，1920×1080）
-
-![战斗内 UI 现状：battle_3v3 我方回合](战斗内UI现状_3v3_我方回合_1920x1080.png)
 
 这是当前 3v3 测试场景的真实画面，不是设计稿。可见：
 

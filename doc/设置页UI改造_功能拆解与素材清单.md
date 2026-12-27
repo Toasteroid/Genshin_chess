@@ -4,10 +4,7 @@
 > 状态：**已实装并通过最终门禁**（见 §七；旧方案审核图保留作过程记录）。
 > 范围：主页「设置」进入的设置页；只改视觉、布局和交互呈现，不改分辨率档位数据、默认档位、`DisplaySettings` 应用链路与状态所有权。
 > 回滚点：设置页动工前已提交 git commit **`421afd1c`**（继续游戏页三栏档案簿那一轮；不包含本轮设置页改动）。
-> 实装预览：`doc/设置页UI改造_实装预览.png`（1920×1080 实际引擎渲染，当前档 1920×1080；sha256 `3bd399a988df9ec7b27609dd3137c58b94b1ee42e770f7378e3b4972d359ed53`）。
-> 历史方案图：`doc/设置页UI改造_方案预览.png`（斜向排布审核轮：U01 临时占位、按钮字体当时暂用无衬线；最终以实装预览为准）。
-
-![设置页实装预览](设置页UI改造_实装预览.png)
+> 实装预览与历史方案图已按仓库「真机截图不入库」约定清理，不在仓库内保存（实装以 `settings_page.gd` 与 `test_settings_page` 守卫为准）。
 
 ---
 
@@ -70,8 +67,6 @@
 | `game/data/ui/ui_asset_catalog.json` | 新增 `kit.background.settings`；`geo.route_button` 补 `settings` 标签/用途；计数 102→**103 key**、130→**131 文件** |
 | `game/tests/test_settings_page.gd` | 新 18 项守卫（详见 §五） |
 | `game/tests/test_ui_asset_catalog.gd` | U05 provenance/sha256/尺寸与 route button `settings` 标签守卫；22→**24 项**通过 |
-| `doc/设置页UI改造_方案预览.png` | 斜向排布审核图，保留作过程记录 |
-| `doc/设置页UI改造_实装预览.png` | 最终真实渲染预览 |
 | 本文件 + README / BUILD / AGENTS / 目标清单 / 盘点 / 交接 / CHANGELOG / DECISIONS | 同步计数、状态与决策 |
 
 ---
@@ -111,7 +106,7 @@
 9. **真实鼠标点击返回主页**（不使用假回调）后真的切到 `home.tscn`。
 
 - 测试会先备份 `user://display.cfg` 原始字节与窗口尺寸，结束后恢复，避免污染玩家预置；U05 候选、页面预置等由后续检查独立验证。
-- 面板/按钮/字体/文案/背景的真实引擎渲染已核对：`doc/设置页UI改造_实装预览.png`（1920×1080，当前档 1920×1080）。
+- 面板/按钮/字体/文案/背景的真实引擎渲染已核对（1920×1080，当前档 1920×1080；截图按仓库约定清理，不入库）。
 - `test_ui_aspect` 四档视口守卫 61 项通过，继续覆盖 settings 页。
 - `test_ui_asset_catalog` 24 项通过（含 U05 provenance/sha256/尺寸；route button `settings` 标签）。
 - 保存/路线按钮的既有测试不因本页改动而改变；没有新增/删除存档数据面与触发者。

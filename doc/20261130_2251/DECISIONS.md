@@ -4932,3 +4932,12 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - 预接入：`UiStyle.ELEMENT_COLORS` 加 `grass=#8fd36b`、`rock=#e3b45f`；`ELEMENT_NAMES` 加 `草`/`岩`；`ELEMENT_ICON_KEYS` 加 `grass→kit.icon.element_grass`、`rock→kit.icon.element_rock`。未来单位 JSON 写 `element: grass/rock` 即可自动获得名称/颜色/图标（元素胶囊、图鉴、选人页等统一走 UiStyle）；当前无角色使用，不影响现有页面。
 - catalog：新增 2 key + provenance（selection=auto / job / 候选 0 / 源 sha / 入库 sha / 裁剪框 / processing）→ **177 key / 207 文件**；`test_ui_asset_catalog` 42 项更新计数并覆盖 7 元素齐全 + 草/岩 provenance；`test_party_select_page` 81、`test_codex_page` 48 通过；四卷指纹重签（shared 新增 2 张 PNG）；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 55.9s**；`check_volumes.ps1 -Scope shared` PASS。
 - 证据：`_vendor/glass_evidence/选人调查/元素图标_七元素_总览.png`。未做：暂无草/岩属性角色，未做页面实拍；旧 `button.UI_Icon_Element_Grass/Rock` 旧图标未动、不用于新页面。
+
+---
+
+## 一九七、2026-12-27 收尾：已完成 UI 部分 · 交接/UI 文档同步 · 清理测试截图
+
+- 用户收尾指示：新会话开始前更新好交接文档，注明「已完成 UI 部分」，随后更新 UI 文档，清除目录中生成的垃圾文件（如测试截图，注意不要误清资产），并更新 Gitee 首页 README。
+- 交接：`doc/战斗内UI改造_现状调查与交接.md` 新增 **§0.0 交接结论（2026-12-27 收尾）：已完成 UI 部分**（局外 7 页 + 局内战斗 UI + 7 元素图标 + 自由选人接口 + 清理说明 + 下一会话非 UI 清单），状态行更新；`doc/20261130_2251/README.md` 顶部交接块/数字/下一步更新。UI 文档同步：`UI_Galgame风格基准与苍星冰花设计规范.md`、`UI资产盘点与冰雪主题替换清单.md`、`局外UI定制资产目标清单.md`、`选关路线按钮与UI素材集中管理_交接.md`、`UI换皮自主验收清单_第十一至二十二批.md`（§11 收尾总结）、`选人页面UI改造_调查与方案预览.md`（修正 selectable 表述、移除失效截图链接并注明清理）；根 `README.md`（Gitee 首页）重写文档表/当前状态/最近更新，计数更新为 251 套件 / 10,103 断言、177 key / 207 文件。
+- 清理（只清生成物，不碰资产）：`doc/` 下全部测试/预览截图 70 个 tracked PNG 删除；6 个 UI 文档移除失效的 `![](*.png)` 嵌入/链接并替换为文字说明（全仓 Markdown 图片链接断链 0）；`_vendor/glass_evidence/`（301）、`_vendor/avatar_head_preview/`（44）、`_vendor/preview_*.png`（5）删除；`game/tests/_tmp_codex_preview_v7.gd(+.uid)`、`game/tools/tests/_editor_*.png(+.import)`、`game/tools/**/__pycache__/`、`recover_preview2.js` 删除；纳入 `game/tools/showcase/party_select_preview.gd.uid`。保留：`game/assets/`、`backgrounds/`、`textures/`、`cosplay_appreal/`、`_vendor` 源/参考资产（originals/inventory_pack/avatar_head_models/furniture_originals/wall_atlas/vodyanitsa_originals/原型代码）、`_rollback/` 备份、用户未跟踪素材；未动 `game/project.godot` 等用户改动。
+- 验证：无生产代码/数据/素材改动；`check_volumes.ps1 -Scope shared` PASS（251 套件 / 10,103 断言 / 0 失败 / WALL ~55s；章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；Markdown 图片断链 0。

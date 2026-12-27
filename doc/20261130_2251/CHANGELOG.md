@@ -1,5 +1,13 @@
 > 完整逐条记录见 `doc/文档历史/20281129_2227_详细/CHANGELOG.md`。
 
+## 2026-12-27（收尾：已完成 UI 部分 · 交接/文档同步 · 清理测试截图）
+
+- **交接结论：已完成 UI 部分。** 局外 7 页（欢迎/Splash/诗篇、主页、选关、继续游戏、设置、图鉴、选人/出击准备）与局内战斗 UI（解耦 + 深色三线迁移 + 动态玻璃 + 波次条 1.5×/阵亡单叉）全部落地；元素图标 7 种齐全（冰/水/风/火/雷 + 草/岩后备预接映射）；选人页自由选人接口预留（默认关闭）。下一会话按非 UI 清单继续。
+- 交接/文档：`doc/战斗内UI改造_现状调查与交接.md` 新增 §0.0 交接结论并更新状态；`doc/20261130_2251/README.md` 顶部交接块与 §二/§六 更新；`doc/UI_Galgame风格基准与苍星冰花设计规范.md`、`doc/UI资产盘点与冰雪主题替换清单.md`、`doc/局外UI定制资产目标清单.md`、`doc/选关路线按钮与UI素材集中管理_交接.md`、`doc/UI换皮自主验收清单_第十一至二十二批.md`（新增 §11 收尾总结）、`doc/选人页面UI改造_调查与方案预览.md` 同步；根 `README.md`（Gitee 首页）重写「文档 / 当前状态 / 最近更新」，更新测试与素材计数（251 套件 / 10,103 断言、177 key / 207 文件）。
+- 清理（按「真机截图不入库」，只清生成物，不碰资产）：删除 `doc/` 下全部测试/预览截图（70 个 tracked PNG），移除 6 个 UI 文档里的失效截图嵌入/链接（全仓库 Markdown 图片链接断链 0，改为文字记录）；删除 `_vendor/glass_evidence/`（301 文件）、`_vendor/avatar_head_preview/`（44 文件）、`_vendor/preview_*.png`（5）；删除临时探针 `game/tests/_tmp_codex_preview_v7.gd(+.uid)`、`game/tools/tests/_editor_*.png(+.import)`、`game/tools/**/__pycache__/`、根 `recover_preview2.js`。**保留**：`game/assets/` 正式资产、`backgrounds/` / `textures/` / `cosplay_appreal/` 等外部素材源、`_vendor/originals` / `inventory_pack` / `avatar_head_models` / `furniture_originals` / `wall_atlas` / `vodyanitsa_originals` / 原型代码、`_rollback/` 备份、用户未跟踪素材与脚本。
+- 其它：纳入 `game/tools/showcase/party_select_preview.gd.uid`（预览脚本 uid sidecar）。本轮无生产逻辑/数据/素材变更；四卷指纹与 catalog 不变。
+- 验证：`check_volumes.ps1 -Scope shared` PASS（251 套件 / 10,103 断言 / 0 失败；章节审计 0 违规、四卷指纹一致、ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0）；`doc/` 与 `_vendor` 清理后 `game/assets` 等正式资产未被改动。详见 DECISIONS 一九七。
+
 ## 2026-12-27（元素图标再补：草/岩后备，7 元素图标齐全并预接映射）
 
 - 用户补充：其实还缺「草」「岩」两个元素图标，先生成后备着；等出对应角色后直接接入即可。沿用上一轮约定的自动审核（auto）与同一套风格参考（冰/水/风/火/雷 5 张图标）。

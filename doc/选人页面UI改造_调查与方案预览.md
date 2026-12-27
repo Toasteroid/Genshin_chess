@@ -3,27 +3,24 @@
 > 日期：2026-12-27
 > 状态：**用户已审核通过 5 项方案（2026-12-27），生产页面已按本方案重制实装，并预留自由选人接口**（详见文末「六、审核结论与实装记录」；前五章保留方案预览时的调查与预演记录，其中“生产未改动/待审核”为当时状态）。
 > 预览方式：用现有晨雪玻璃 / 星序索引 / 图鉴套件素材，按图鉴、继续游戏、设置、选关页的“整页背景 + geo.sheet 1728×920 + 左标题栏 + ScreenFrostFrame”格式，预演“出击准备”页重构后的最终观感。
+> 截图说明：仓库按「真机截图不入库」约定清理了本地 `_vendor/glass_evidence/` 与 `doc/` 下的测试截图；文中原预览/实拍链接已改为文字记录，实装以代码与守卫测试为准。
 > 风格修订（用户本轮口径）：**所有原圆角矩形改为方角长方形并斜切右上角**（与 geo.sheet / 战斗次级面板的右上切角语言一致）；预览里自绘的卡片、选择器、页签信息片、立绘面板、空槽虚线框、旋转按钮等已全部改为 `ChamferStyleBox` 右上切角；`kit.codex_dossier` / `kit.modal_panel_danger` / `kit.warning_strip` / `kit.pill` 等既有共享素材保持原样。
 
 ## 预览（重构后预演，1920×1080）
 
 主预览：妖精村普通关（2 人已锁定 + 1 空位；右侧角色卷宗 + 配装/技能/页签；整套右上切角矩形）
 
-![选人重构预览 妖精村](../_vendor/glass_evidence/选人调查/选人重构预览_妖精村_1920x1080.png)
-
 四态总览：普通关 / 高难度（警告 + 敌情简报按钮）/ 敌情简报弹窗 / 立绘预览
 
-![选人重构预览 总览](../_vendor/glass_evidence/选人调查/选人重构预览_总览.png)
+补充状态（截图按仓库约定清理，仅保留文字记录）：
+- 高难度：第一次军事演习·上（5 人 + 警告条 + 敌情简报）
+- 敌情简报弹窗（light modal_panel_danger）
+- 立绘预览（覆盖名单区，右侧卷宗不动）
+- 4:3 1024×768 / 超宽 2560×1080
 
-补充状态：
-- [高难度：第一次军事演习·上（5 人 + 警告条 + 敌情简报）](../_vendor/glass_evidence/选人调查/选人重构预览_高难度_1920x1080.png)
-- [敌情简报弹窗（light modal_panel_danger）](../_vendor/glass_evidence/选人调查/选人重构预览_敌情简报_1920x1080.png)
-- [立绘预览（覆盖名单区，右侧卷宗不动）](../_vendor/glass_evidence/选人调查/选人重构预览_立绘_1920x1080.png)
-- [4:3 1024×768](../_vendor/glass_evidence/选人调查/选人重构预览_4x3_1024x768.png) / [超宽 2560×1080](../_vendor/glass_evidence/选人调查/选人重构预览_超宽2560x1080.png)
-
-现状对照（改造前，供对比）：
-- [现状总览](../_vendor/glass_evidence/选人调查/选人调查_现状总览.png)
-- [现状_妖精村_1920×1080](../_vendor/glass_evidence/选人调查/现状_妖精村_1920x1080.png)、[现状_高难度](../_vendor/glass_evidence/选人调查/现状_高难度_1920x1080.png)、[现状_敌情简报](../_vendor/glass_evidence/选人调查/现状_敌情简报_1920x1080.png)、[现状_立绘](../_vendor/glass_evidence/选人调查/现状_立绘_1920x1080.png)、[现状_4:3](../_vendor/glass_evidence/选人调查/现状_妖精村_4x3_1024x768.png)、[现状_超宽](../_vendor/glass_evidence/选人调查/现状_妖精村_超宽2560x1080.png)
+现状对照（改造前，供对比；截图已按仓库约定清理）：
+- 现状总览
+- 现状_妖精村_1920×1080、现状_高难度、现状_敌情简报、现状_立绘、现状_4:3、现状_超宽
 
 预览脚本（仅预览；可交互操作卡片选择、旋转、配装下拉、页签、立绘、敌情简报）：
 
@@ -115,7 +112,7 @@ PartySelect (Control 1920×1080)
 - **卷宗**：名称用 `display_name`（≤10 字 30 衬线，否则 24）；英文名 letterspace 9；元素 `kit.pill`；7 项数值沿用图鉴卷宗同款（`kit.icon.stat_*` 15px + 9px 标签 + 16px 数值，4 列网格）；`kit.divider` 分隔；装备区四个右上切角浅玻璃选择器（真实 PopupMenu 浅玻璃列表；主武器/副武器/护甲/小道具选项与 `DevMode` 可见性口径不变）；技能区保留全部描述（`kit.skill_icon_frame` 48×48 + 实际技能图标 36 + 衬线名 16 + 主动/被动/CD/AP `kit.pill` + 12px 描述自动换行）；**用“浅玻璃分段页签 + 信息片”替代默认 TabContainer**（4 项：主武器/副武器/护甲/小道具，选中深墨 + GEO_ACCENT 下划线，信息片显示 `weapon_info_text/equipment_info_text`，右上切角）；底部「出生位置」+「可配装 / 系统自动加入（锁图标）」胶囊；内容超出 620 时按图鉴同款滚动条滚动。
 - **高难度**：左标题栏 `kit.warning_strip`（高难度提醒标题 + 数据化 HARD_WARNING_TEXT 自动换行），底栏「敌情简报」geo danger + 警告图标；弹层 `kit.modal_panel_danger` 浅色红霜语言与其它页统一。
 - **文案调整（相对旧页，可在审核时否决）**：标题不再在副题重复关卡名（左栏独立关卡名/地形）；去掉顶部两枚操作提示/推导胶囊；返回按钮改「返回主页」置左栏底部（与其它重制页一致）；底部状态改为「装备已就绪  可以出击」（无「·」「|」、无队伍人数重复）；未使用「空位」之外的新推导统计；「空位」保留（旧用户 2026-11-25 要求补满整行）。
-- **保留的业务语义**：必出名单/锁定名单不变；不提供自由换人（当前所有关卡 selectable 为空，预览不伪造该功能）；配装默认值与 dev_only 可见性来自既有数据/DevMode；出击仍走 3 步（组队→写档→请求）；立绘仅非 auto 且有 `full_pic_in_scenerio/<avatar>.png` 的角色显示（自动隐藏按钮并收起）；高难度判定仍由 `LevelContract.difficulty=hard` 驱动；敌情简报文本仍由 `EnemyBriefing.build(level)` 生成。
+- **保留的业务语义**：必出名单/锁定名单不变；不提供自由换人（当前固定名单全锁；`PartyBuilder.selectable` 为本关非自动加入的必出人选，自由选人接口默认关闭，预览不伪造该功能）；配装默认值与 dev_only 可见性来自既有数据/DevMode；出击仍走 3 步（组队→写档→请求）；立绘仅非 auto 且有 `full_pic_in_scenerio/<avatar>.png` 的角色显示（自动隐藏按钮并收起）；高难度判定仍由 `LevelContract.difficulty=hard` 驱动；敌情简报文本仍由 `EnemyBriefing.build(level)` 生成。
 
 ---
 
@@ -232,11 +229,7 @@ const FREE_MODE_HINT_TEXT = "自由选人模式"
 - `test_ui_aspect.gd` **104 项**：选人页 1920×1080 / 1024×768 / 1280×1024 / 2560×1080 页面铺满且可见按钮在视口内通过。
 - 全量 `game/tools/run_all_tests.ps1`：**251 套件 / 10,101 断言 / 0 失败 / WALL 56s**；`check_volumes.ps1 -Scope shared`：**PASS**（章节审计 0 违规、四卷指纹一致、10,101 断言、WALL 53.3s）。素材/指纹未变（未重签）。
 - 实装实拍（本地 `_vendor/glass_evidence/选人调查/`）：
-  - `选人实装_妖精村_1920x1080.png`、`选人实装_高难度_1920x1080.png`、`选人实装_敌情简报_1920x1080.png`、`选人实装_立绘_1920x1080.png`、`选人实装_总览.png`
-  - `选人实装_自由选人模式_1920x1080.png`（真实点击取消一名候选人后：底部提示「自由选人模式」+ 阿廖莎右上角对勾 + 切换查看沃雅妮莎）
-  - `选人实装_配装下拉_1920x1080.png`（真实点击副武器选择器打开的浅玻璃 PopupMenu）
-  - `选人实装_4x3_1024x768.png`、`选人实装_超宽2560x1080.png`
-  - 方案预览与现状对照图仍保留在同一目录（`选人重构预览_*`、`现状_*`、`选人调查_现状总览.png`）。
+  - 实装/预览/现状截图已按仓库约定清理（真机截图不入库）；本地留档已清除。
 
 ### 6.5 未做 / 下一步
 
@@ -250,5 +243,5 @@ const FREE_MODE_HINT_TEXT = "自由选人模式"
 - 用户报障：火元素角色（安妮西娅/帕拉萨提）只有「火」字没有图标。调查 5 元素（冰/水/风/火/雷）只缺 **火、雷**；用户批准「可以都做了」并选择 **自动审核**。
 - `game_material.image` 生成并自动审核通过：`imy4p8ty90c95bf` #0（火）、`imy4p8tzf4e2c57` #0（雷），参考现有 cryo/hydro/anemo 三张 kit 图标；本地裁 alpha 边 + 预乘 Lanczos → 128×128（内容最大边 108，与现有图标同构图）；入库 `ui_icon_element_fire.png` / `ui_icon_element_thunder.png` + `.import`。
 - `UiStyle.ELEMENT_ICON_KEYS` 补齐 fire/thunder，选人页元素胶囊 5 色都有图标；catalog 新增 2 key + provenance（selection=auto / job / 候选 / 源 sha / 入库 sha / 裁剪框）→ **175 key / 205 文件**；`test_ui_asset_catalog` 40→42；`volume_fingerprints.json` 重签（shared 新增 PNG）。
-- 实拍：`_vendor/glass_evidence/选人调查/修复_火雷元素图标_1920x1080.png`、`元素图标_补齐总览.png`；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS。
-- 追加（同日晚些）：用户指出还缺「草」「岩」，先做后备图标。生成 `kit.icon.element_grass`（job `imy4pgsor31f8fe` #0）与 `kit.icon.element_rock`（job `imy4pgsovf15a15` #0），auto 审核；`UiStyle` 预接 `ELEMENT_COLORS/ELEMENT_NAMES/ELEMENT_ICON_KEYS`（草 #8fd36b / 岩 #e3b45f），以后角色 JSON 写 `element=grass/rock` 即直接显示；catalog **177 key / 207 文件**，7 元素图标齐全；实拍 `元素图标_七元素_总览.png`（当前无草/岩角色，未做页面实拍）；四卷指纹重签，全量 251 套件 / 10,103 断言 / 0 失败。
+- 实拍：火/雷元素图标已实拍核对（截图按约定清理，不入库）；全量 **251 套件 / 10,103 断言 / 0 失败 / WALL 56.9s**；`check_volumes.ps1 -Scope shared` PASS。
+- 追加（同日晚些）：用户指出还缺「草」「岩」，先做后备图标。生成 `kit.icon.element_grass`（job `imy4pgsor31f8fe` #0）与 `kit.icon.element_rock`（job `imy4pgsovf15a15` #0），auto 审核；`UiStyle` 预接 `ELEMENT_COLORS/ELEMENT_NAMES/ELEMENT_ICON_KEYS`（草 #8fd36b / 岩 #e3b45f），以后角色 JSON 写 `element=grass/rock` 即直接显示；catalog **177 key / 207 文件**，7 元素图标齐全；图标对照已核对（当前无草/岩角色，未做页面实拍；截图按约定清理不入库）；四卷指纹重签，全量 251 套件 / 10,103 断言 / 0 失败。
