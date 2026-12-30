@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>测试调度台</title>
+<link rel="icon" type="image/svg+xml" href="/assets/dashboard-icon.svg">
+<link rel="alternate icon" href="/favicon.ico">
 <link rel="stylesheet" href="/assets/dashboard.css">
 </head>
 <body>
@@ -30,6 +32,8 @@
       <div class="meta-item"><span class="meta-label">Elapsed</span><span id="elapsed" class="meta-value">0.0s</span></div>
     </div>
     <div class="top-actions">
+      <button id="startBtn" class="btn gold" type="button">开始测试</button>
+      <span id="startHint" class="start-hint" role="status" aria-live="polite"></span>
       <span id="connState" class="conn" role="status" aria-live="polite"><i></i><span id="connText">连接中</span></span>
       <select id="historySelect" aria-label="历史运行记录"><option value="live">实时运行</option></select>
       <button id="liveBtn" class="btn ghost" type="button" hidden>回到实时</button>

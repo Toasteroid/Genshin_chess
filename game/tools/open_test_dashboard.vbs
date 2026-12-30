@@ -1,4 +1,4 @@
-' 无控制台隐藏启动测试调度台托盘后端
+' Hidden launcher for Genshin Chess test scheduler tray backend (ASCII + CRLF)
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
 toolsDir = fso.GetParentFolderName(WScript.ScriptFullName)

@@ -26,6 +26,7 @@
   var liveAlerts = [];
   var alertsDismissedSeq = 0;
   var notifiedAlertSeqs = {};
+  var startRequestInFlight = false;
 
   function cleanText(value) {
     return String(value === undefined || value === null ? '' : value)
@@ -99,6 +100,7 @@
     var map = {
       running: '运行中', passed: '全部通过', failed: '存在失败', error: '异常',
       waiting: '等待中', pending: '待执行', skipped: '已跳过', timeout: '超时',
+      idle: '等待开始', starting: '正在启动',
     };
     return map[status] || status || '未知';
   }
@@ -396,12 +398,100 @@
     render();
   }
 
+  function setStartHint(text, isError) {
+    var node = $('startHint');
+    if (!node) return;
+    node.textContent = cleanText(text || '');
+    node.className = 'start-hint' + (isError ? ' error' : '');
+  }
+
+  function renderStartButton(s) {
+    var btn = $('startBtn');
+    if (!btn) return;
+    if (isArchived()) { btn.hidden = true; return; }
+    btn.hidden = false;
+    var status = s && s.status ? s.status : 'idle';
+    if (startRequestInFlight) {
+      btn.disabled = true;
+      btn.textContent = '正在启动…';
+      return;
+    }
+    if (status === 'running' || status === 'starting') {
+      btn.disabled = true;
+      btn.textContent = status === 'starting' ? '正在启动…' : '测试运行中';
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = (status === 'passed' || status === 'failed' || status === 'error') ? '重新运行' : '开始测试';
+  }
+
+  function waitForRestart() {
+    var deadline = Date.now() + 20000;
+    function retry() {
+      if (Date.now() > deadline) {
+        startRequestInFlight = false;
+        setStartHint('重启超时，请重新打开工具或刷新页面。', true);
+        scheduleRender();
+        return;
+      }
+      setTimeout(probe, 350);
+    }
+    function probe() {
+      fetch('/api/health', { cache: 'no-store' }).then(function (res) { return res.json(); }).then(function (data) {
+        if (data && data.ok) { window.location.reload(); return; }
+        retry();
+      }).catch(retry);
+    }
+    setTimeout(probe, 400);
+  }
+
+  function startRun() {
+    if (startRequestInFlight) return;
+    var s = liveState || {};
+    if (s.status === 'running' || s.status === 'starting') return;
+    startRequestInFlight = true;
+    setStartHint('正在启动测试…');
+    scheduleRender();
+    fetch('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, data: data || {} }; });
+      })
+      .then(function (result) {
+        var data = result.data || {};
+        if (data.redirectUrl) {
+          setStartHint('检测到已有测试正在运行，正在打开已有看板…');
+          window.location.href = data.redirectUrl;
+          return;
+        }
+        if (data.restarting) {
+          setStartHint('调度器正在重启，准备重新运行…');
+          waitForRestart();
+          return;
+        }
+        if (result.ok && data.ok) {
+          startRequestInFlight = false;
+          setStartHint(data.alreadyRunning ? '测试正在运行。' : (data.started ? '已开始测试。' : ''));
+          fetchStateOnce().then(function () { scheduleRender(); });
+          scheduleRender();
+          return;
+        }
+        startRequestInFlight = false;
+        setStartHint(data.error || '开始测试失败，请稍后重试。', true);
+        scheduleRender();
+      })
+      .catch(function () {
+        startRequestInFlight = false;
+        setStartHint('无法连接调度器，请确认后台仍在运行。', true);
+        scheduleRender();
+      });
+  }
+
   function renderHeader(s) {
     var status = s.status || 'running';
     var badge = $('runStatus');
     var statusTextNode = $('runStatusText');
     if (badge) {
-      var cls = status === 'passed' ? 'passed' : status === 'failed' || status === 'error' ? 'failed' : 'running';
+      var cls = status === 'passed' ? 'passed' : status === 'failed' || status === 'error' ? 'failed' : (status === 'idle' ? 'idle' : 'running');
       badge.className = 'badge status-' + cls;
       if (statusTextNode) statusTextNode.textContent = isArchived() ? '历史回看，' + statusText(status) : statusText(status);
     }
@@ -514,12 +604,12 @@
     var elapsed = status === 'running' ? Math.max(0, (Date.now() - (Number(s.startedAt) || Date.now())) / 1000) : Number(s.totalSeconds || s.wallSeconds || 0);
     var wall = s.summary && s.summary.wall !== undefined ? s.summary.wall : s.wallSeconds;
     setText('elapsedValue', fmtElapsed(elapsed));
-    setText('totalWall', status === 'running' ? '—' : fmtDuration(wall));
+    setText('totalWall', status === 'running' || status === 'idle' ? '—' : fmtDuration(wall));
     setText('etaValue', status === 'running' ? fmtDuration(s.etaSeconds) : '—');
     var active = s.concurrency && s.concurrency.active !== undefined ? s.concurrency.active : p.tasks.filter(function (t) { return t.status === 'running'; }).length;
     var target = s.concurrency && s.concurrency.target !== undefined ? s.concurrency.target : 0;
     var runningSuites = p.suites.filter(function (x) { return x.status === 'running'; }).length;
-    var sub = '并发 ' + active + '/' + target + '，运行中套件 ' + runningSuites + '，' + (s.archived ? '历史运行' : status === 'running' ? '实时调度中' : '运行已结束');
+    var sub = '并发 ' + active + '/' + target + '，运行中套件 ' + runningSuites + '，' + (s.archived ? '历史运行' : status === 'running' ? '实时调度中' : status === 'idle' ? '等待手动开始测试' : '运行已结束');
     if (isArchived()) sub = '历史回看，' + statusText(status) + '，并发目标 ' + target;
     setText('progressSub', sub);
 
@@ -532,11 +622,11 @@
     var totalShards = p.suites.reduce(function (acc, x) { return acc + (Number(x.shards) || 0); }, 0);
 
     setKpi('kpiSuites', p.doneSuites, '/' + p.totalSuites, 'gold');
-    setText('kpiSuitesMeta', status === 'running' ? '已完成 ' + p.doneSuites + ' / ' + p.totalSuites + '，等待 ' + (p.totalSuites - p.doneSuites) : '全部完成，共 ' + p.totalSuites + ' 套件');
+    setText('kpiSuitesMeta', status === 'running' ? '已完成 ' + p.doneSuites + ' / ' + p.totalSuites + '，等待 ' + (p.totalSuites - p.doneSuites) : status === 'idle' ? '尚未开始，共 ' + p.totalSuites + ' 套件' : '全部完成，共 ' + p.totalSuites + ' 套件');
     setKpi('kpiFail', failCount, '', failCount > 0 ? 'red' : 'green');
     setText('kpiFailMeta', failCount > 0 ? '套件失败信息 + 守门 + 看门狗' : '当前无失败条目');
     setKpi('kpiChecks', checks, '', '');
-    setText('kpiChecksMeta', status === 'running' ? '已汇总（完成套件）' : '断言总数已汇总');
+    setText('kpiChecksMeta', status === 'running' ? '已汇总（完成套件）' : status === 'idle' ? '尚未开始测试' : '断言总数已汇总');
     setKpi('kpiSlow', slowCount, '', slowCount > 0 ? 'warn' : '');
     setText('kpiSlowMeta', slowList.length ? '最慢 ' + slowList[0].name + ' ' + slowList[0].seconds + 's' : 'watchdog 有迹可循');
     var concurrency = s.concurrency || {};
@@ -553,7 +643,7 @@
     setKpi('kpiMem', memPct.toFixed(1), '%', memPct >= 80 ? 'warn' : 'frost');
     setText('kpiMemMeta', '空闲内存 ' + (load.memFreeGb !== undefined ? load.memFreeGb : '—') + ' GB');
     setKpi('kpiEta', status === 'running' ? fmtDuration(s.etaSeconds) : '—', '', 'frost');
-    setText('kpiEtaMeta', status === 'running' ? '按当前目标并发 ' + target : '运行结束，已归档');
+    setText('kpiEtaMeta', status === 'running' ? '按当前目标并发 ' + target : status === 'idle' ? '尚未开始测试' : '运行结束，已归档');
     setText('loadCpu', cpuPct.toFixed(1) + '%');
     setText('loadMem', memPct.toFixed(1) + '%');
     setText('loadFree', (load.memFreeGb !== undefined ? load.memFreeGb : '—') + ' GB');
@@ -715,7 +805,7 @@
     setText('workersCount', running.length + ' 个活动任务，并发目标 ' + target);
     grid.textContent = '';
     if (running.length === 0) {
-      var hintText = s.status === 'running' ? '当前没有运行中的任务（调度器可能在采样或收尾）…' : '当前没有运行中的任务。';
+      var hintText = s.status === 'running' ? '当前没有运行中的任务（调度器可能在采样或收尾）…' : s.status === 'idle' ? '尚未开始测试，点击右上角“开始测试”启动。' : '当前没有运行中的任务。';
       grid.appendChild(el('div', 'worker-empty', hintText));
       return;
     }
@@ -1143,6 +1233,7 @@
     var s = currentState();
     if (!s) return;
     renderHeader(s);
+    renderStartButton(s);
     renderAlerts(s);
     renderOverview(s);
     renderGuards(s);
@@ -1159,6 +1250,8 @@
         else viewHistory(select.value);
       });
     }
+    var startBtn = $('startBtn');
+    if (startBtn) startBtn.addEventListener('click', startRun);
     var liveBtn = $('liveBtn');
     if (liveBtn) liveBtn.addEventListener('click', goLive);
     var archivedLiveBtn = $('archivedLiveBtn');

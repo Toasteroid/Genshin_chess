@@ -5,6 +5,7 @@ import path from 'node:path';
 const STATIC_FILES = {
   '/assets/dashboard.css': { file: 'test_dashboard.css', type: 'text/css; charset=utf-8' },
   '/assets/dashboard.js': { file: 'test_dashboard.js', type: 'text/javascript; charset=utf-8' },
+  '/assets/dashboard-icon.svg': { file: 'test_dashboard_icon.svg', type: 'image/svg+xml' },
 };
 const FONT_FILES = {
   '/fonts/SourceHanSansCN.otf': { file: 'SourceHanSansCN-Regular.otf', type: 'font/otf' },
@@ -86,6 +87,7 @@ export async function startDashboardServer(options) {
     onHistoryRun,
     onLogs,
     onCpuCapChange,
+    onStart,
     onShutdown,
   } = options;
   const serverCfg = config.server || {};
@@ -184,6 +186,27 @@ export async function startDashboardServer(options) {
       }
       return;
     }
+    if (pathname === '/api/start' && req.method === 'POST') {
+      if (typeof onStart !== 'function') {
+        sendJson(res, 503, { ok: false, error: 'start control unavailable' });
+        return;
+      }
+      try {
+        await readRequestBody(req, 4096);
+      } catch (error) {
+        if (error && error.code === 'BODY_TOO_LARGE') sendJson(res, 413, { ok: false, error: 'request body too large' });
+        else sendJson(res, 400, { ok: false, error: String(error && error.message ? error.message : error) });
+        return;
+      }
+      try {
+        const result = await Promise.resolve(onStart());
+        if (result && result.ok) sendJson(res, 200, result);
+        else sendJson(res, 409, result || { ok: false, error: 'cannot start' });
+      } catch (error) {
+        sendJson(res, 500, { ok: false, error: String(error && error.message ? error.message : error) });
+      }
+      return;
+    }
     if (pathname === '/api/shutdown' && req.method === 'POST') {
       if (typeof onShutdown !== 'function') {
         sendJson(res, 503, { ok: false, error: 'shutdown control unavailable' });
@@ -237,8 +260,18 @@ export async function startDashboardServer(options) {
       return;
     }
     if (pathname === '/favicon.ico') {
-      res.writeHead(204);
-      res.end();
+      try {
+        const bytes = fs.readFileSync(path.join(toolsDir, 'test_dashboard_icon.ico'));
+        res.writeHead(200, {
+          'Content-Type': 'image/x-icon',
+          'Cache-Control': 'public, max-age=3600',
+          'Content-Length': bytes.length,
+        });
+        res.end(bytes);
+      } catch {
+        res.writeHead(204);
+        res.end();
+      }
       return;
     }
     if (pathname === '/api/instance') {
@@ -247,7 +280,7 @@ export async function startDashboardServer(options) {
         ok: true,
         pid: process.pid,
         runId: state.runId || null,
-        state: state.status === 'running' ? 'running' : (state.status ? 'finished' : 'starting'),
+        state: state.status === 'running' ? 'running' : state.status === 'idle' ? 'idle' : (state.status ? 'finished' : 'starting'),
         status: state.status || 'starting',
         port: actualPort,
         url: 'http://' + bindHost + ':' + actualPort + '/',

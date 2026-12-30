@@ -1,2 +1,8 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Launcher scripts must keep CRLF on checkout (WSH VBS + Windows PowerShell 5.1 + cmd)
+tools/open_test_dashboard.vbs text eol=crlf
+tools/open_test_dashboard.cmd text eol=crlf
+tools/test_scheduler_tray.ps1 text eol=crlf
+tools/test_dashboard_icon.ico binary

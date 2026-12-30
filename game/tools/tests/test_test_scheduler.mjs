@@ -228,6 +228,8 @@ function testP254Helpers() {
   const vbsPath = path.join(toolsDir, 'open_test_dashboard.vbs');
   const tray = fs.existsSync(trayPath) ? fs.readFileSync(trayPath, 'utf8') : '';
   const vbs = fs.existsSync(vbsPath) ? fs.readFileSync(vbsPath, 'utf8') : '';
+  const cmdPath = path.join(toolsDir, 'open_test_dashboard.cmd');
+  const cmd = fs.existsSync(cmdPath) ? fs.readFileSync(cmdPath, 'utf8') : '';
   check('dashboard has alert banner & alerts list & notify button', html.includes('id="alertBanner"') && html.includes('id="alertsList"') && html.includes('id="notifyBtn"'));
   check('dashboard JS handles alert SSE & browser notification', js.includes("addEventListener('alert'") && js.includes('function handleLiveAlert') && js.includes('function notifyBrowser') && js.includes('function renderAlerts'));
   check('dashboard JS contains no static pipe separator', !js.includes(' ' + String.fromCharCode(124) + ' '));
@@ -235,6 +237,14 @@ function testP254Helpers() {
   check('tray/VBS files exist and contain no middle-dot separator', Boolean(tray) && Boolean(vbs) && !tray.includes(dot) && !vbs.includes(dot));
   check('tray script hides node process & supports tray notifications & shutdown', tray.includes('NotifyIcon') && tray.includes('WindowStyle Hidden') && tray.includes('ShowBalloonTip') && tray.includes('/api/shutdown') && tray.includes('/api/instance'));
   check('VBS launches PowerShell hidden without console', vbs.includes('powershell.exe') && vbs.includes('-WindowStyle Hidden') && vbs.includes('sh.Run cmd, 0, False'));
+  check('VBS is ASCII + CRLF for WSH compatibility', !/[^\x00-\x7F]/.test(vbs) && !/(^|[^\r])\n/.test(vbs));
+  check('dashboard exposes manual start button & start API handler', html.includes('id="startBtn"') && js.includes('/api/start') && js.includes('startBtn'));
+  check('launcher cmd redirects to hidden VBS (no console node)', cmd.includes('open_test_dashboard.vbs') && !/node\s+tools/.test(cmd));
+  check('tray script has single-instance mutex & auto-attaches existing backend with tray', tray.includes('Mutex') && tray.includes('idle_run.json') && tray.includes('tray icon ready'));
+  const icoPath = path.join(toolsDir, 'test_dashboard_icon.ico');
+  const icoHead = fs.existsSync(icoPath) ? fs.readFileSync(icoPath).subarray(0, 4) : Buffer.alloc(0);
+  check('dashboard crest icon assets exist & favicon linked', html.includes('dashboard-icon.svg') && fs.existsSync(path.join(toolsDir, 'test_dashboard_icon.svg')) && icoHead.equals(Buffer.from([0, 0, 1, 0])));
+  check('tray uses dashboard icon asset and exposes start-test menu', tray.includes('test_dashboard_icon.ico') && tray.includes('Invoke-StartTest') && tray.includes('Add_Opening') && tray.includes("'开始测试'"));
 }
 
 function testP254FatalIntegration() {
@@ -353,6 +363,197 @@ async function testP254KeepAliveDiscovery() {
   }
 }
 
+function testP254VbsRealLaunch() {
+  console.log('=== P2.5.4 VBS real entry launch ===');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gmat_p254_vbs_'));
+  const marker = path.join(tmp, 'dummy_tray_ran.txt');
+  const dummy = "Set-Content -Path '" + marker.replace(/'/g, "''") + "' -Value 'dummy tray ran' -Encoding ASCII\r\n";
+  try {
+    fs.writeFileSync(path.join(tmp, 'test_scheduler_tray.ps1'), dummy, 'ascii');
+    fs.copyFileSync(path.join(toolsDir, 'open_test_dashboard.vbs'), path.join(tmp, 'open_test_dashboard.vbs'));
+    const result = spawnSync('cscript.exe', ['//nologo', path.join(tmp, 'open_test_dashboard.vbs')], {
+      cwd: tmp,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+    const rawOut = String(result.stdout || '') + String(result.stderr || '');
+    const cleanExit = result.status === 0 && !result.error && !/Microsoft VBScript|Windows Script Host/i.test(rawOut);
+    let ran = false;
+    if (cleanExit) {
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline) {
+        if (fs.existsSync(marker)) { ran = true; break; }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+      }
+    }
+    check('VBS executes under WSH without script error (cscript exit=' + String(result.status) + ')', cleanExit);
+    check('VBS really launches tray PowerShell script (marker written)', ran && fs.readFileSync(marker, 'utf8').includes('dummy tray ran'));
+  } finally {
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+async function testP255IdleManualStart() {
+  console.log('=== P2.5.5 idle dashboard, manual start & rerun ===');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gmat_p255_idle_'));
+  const scheduler = path.join(toolsDir, 'test_scheduler.mjs');
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const child = spawn(process.execPath, [scheduler, '--idle', '--keep-alive', '--filter', 'test_ai_behavior_metrics.gd', '--workers', '1', '--port', '0', '--no-lock', '--data-dir', tmp], {
+    cwd: gameDir,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let out = '';
+  child.stdout.on('data', (chunk) => { out += String(chunk); });
+  child.stderr.on('data', (chunk) => { out += String(chunk); });
+  let newPid = null;
+  try {
+    let instance = null;
+    let idleSeen = false;
+    for (let i = 0; i < 40; i += 1) {
+      await sleep(250);
+      const idlePath = path.join(tmp, 'idle_run.json');
+      if (!fs.existsSync(idlePath)) {
+        if (child.exitCode !== null) break;
+        continue;
+      }
+      try {
+        const run = lib.normalizeActiveRun(fs.readFileSync(idlePath, 'utf8'));
+        if (!run) continue;
+        idleSeen = true;
+        const res = await httpJson(run.url + 'api/instance');
+        if (res.status === 200 && res.data && res.data.ok) { instance = res.data; break; }
+      } catch { /* retry */ }
+      if (child.exitCode !== null) break;
+    }
+    check('idle mode writes idle_run.json & serves instance without running tests', idleSeen && Boolean(instance) && instance.state === 'idle');
+    check('idle mode writes no active_run before manual start', !fs.existsSync(path.join(tmp, 'active_run.json')));
+    if (instance) {
+      const baseUrl = instance.url;
+      const state0 = await httpJson(baseUrl + 'api/state');
+      check('idle snapshot status=idle with planned suites', state0.status === 200 && state0.data && state0.data.status === 'idle' && state0.data.progress && state0.data.progress.totalSuites > 0);
+      const svgResp = await fetch(baseUrl + 'assets/dashboard-icon.svg');
+      const svgText = await svgResp.text();
+      const icoResp = await fetch(baseUrl + 'favicon.ico');
+      const icoBuf = Buffer.from(await icoResp.arrayBuffer());
+      check('dashboard serves crest icon SVG and favicon ICO', svgResp.status === 200 && svgText.includes('<svg') && icoResp.status === 200 && icoBuf.length > 1000 && icoBuf.subarray(0, 4).equals(Buffer.from([0, 0, 1, 0])));
+      const started = await httpJson(baseUrl + 'api/start', 'POST');
+      check('POST /api/start starts manual run', started.status === 200 && started.data && started.data.ok === true && started.data.started === true);
+      let activeSeen = false;
+      let finished = false;
+      for (let i = 0; i < 80; i += 1) {
+        await sleep(250);
+        const activePath = path.join(tmp, 'active_run.json');
+        if (fs.existsSync(activePath)) {
+          try {
+            const ar = JSON.parse(fs.readFileSync(activePath, 'utf8'));
+            if (ar.pid === child.pid) activeSeen = true;
+          } catch { /* retry */ }
+        }
+        const res = await httpJson(baseUrl + 'api/instance');
+        if (res.status === 200 && res.data && res.data.state === 'finished') { finished = true; break; }
+        if (child.exitCode !== null) break;
+      }
+      check('manual start writes active_run for running scheduler', activeSeen);
+      check('idle_run.json removed after manual start', !fs.existsSync(path.join(tmp, 'idle_run.json')));
+      check('manual run finishes while keep-alive stays alive', finished && child.exitCode === null);
+      const again = await httpJson(baseUrl + 'api/start', 'POST');
+      check('POST /api/start after finish triggers rerun handoff', again.status === 200 && again.data && again.data.ok === true && again.data.restarting === true);
+      const oldExit = await new Promise((resolve) => {
+        if (child.exitCode !== null) { resolve(child.exitCode); return; }
+        const timer = setTimeout(() => resolve('timeout'), 8000);
+        child.once('exit', (code) => { clearTimeout(timer); resolve(code); });
+      });
+      check('finished scheduler exits cleanly for rerun handoff', oldExit === 0);
+      let newInstance = null;
+      for (let i = 0; i < 80; i += 1) {
+        await sleep(250);
+        try {
+          const res = await httpJson(baseUrl + 'api/instance');
+          if (res.status === 200 && res.data && res.data.ok && res.data.pid !== child.pid) { newInstance = res.data; break; }
+        } catch { /* retry */ }
+      }
+      check('rerun spawns a new scheduler on the same URL', Boolean(newInstance) && newInstance.pid !== child.pid);
+      if (newInstance) {
+        newPid = newInstance.pid;
+        await httpJson(baseUrl + 'api/shutdown', 'POST');
+      }
+    }
+  } finally {
+    if (child.exitCode === null) { try { child.kill(); } catch { /* ignore */ } }
+    if (newPid) { try { process.kill(newPid); } catch { /* ignore */ } }
+    await sleep(300);
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+async function testP255TrayAttachIdle() {
+  console.log('=== P2.5.5 tray attaches existing idle backend with tray icon ===');
+  const ps51 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  if (!fs.existsSync(ps51)) {
+    check('tray attach test skipped: Windows PowerShell 5.1 present', true);
+    return;
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gmat_p255_tray_'));
+  const scheduler = path.join(toolsDir, 'test_scheduler.mjs');
+  const trayScript = path.join(toolsDir, 'test_scheduler_tray.ps1');
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const killTree = (pid) => { try { spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* ignore */ } };
+  const child = spawn(process.execPath, [scheduler, '--idle', '--keep-alive', '--filter', 'test_ai_behavior_metrics.gd', '--workers', '1', '--port', '0', '--no-lock', '--data-dir', tmp], {
+    cwd: gameDir,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let schedOut = '';
+  child.stdout.on('data', (chunk) => { schedOut += String(chunk); });
+  child.stderr.on('data', (chunk) => { schedOut += String(chunk); });
+  let trayChild = null;
+  try {
+    let idle = null;
+    for (let i = 0; i < 40; i += 1) {
+      await sleep(250);
+      const idlePath = path.join(tmp, 'idle_run.json');
+      if (fs.existsSync(idlePath)) {
+        try { idle = lib.normalizeActiveRun(fs.readFileSync(idlePath, 'utf8')); } catch { idle = null; }
+        if (idle) break;
+      }
+      if (child.exitCode !== null) break;
+    }
+    check('idle backend ready for tray attach', Boolean(idle));
+    if (!idle) return;
+    trayChild = spawn(ps51, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', trayScript, '-NoBrowser'], {
+      cwd: gameDir,
+      env: Object.assign({}, process.env, { GMAT_SCHEDULER_DATA_DIR: tmp }),
+      stdio: 'ignore',
+    });
+    let trayLog = '';
+    let trayReady = false;
+    for (let i = 0; i < 60; i += 1) {
+      await sleep(250);
+      try { trayLog = fs.readFileSync(path.join(tmp, 'tray.log'), 'utf8'); } catch { trayLog = ''; }
+      if (trayLog.includes('attach existing kind=idle') && trayLog.includes('tray icon ready') && trayLog.includes('attach=True')) { trayReady = true; break; }
+      if (trayChild.exitCode !== null) break;
+    }
+    check('tray attaches existing idle backend and stays alive (exit=' + String(trayChild.exitCode) + ')', trayReady && trayChild.exitCode === null);
+    check('tray attach mode does not auto-start tests', !fs.existsSync(path.join(tmp, 'active_run.json')) && fs.existsSync(path.join(tmp, 'idle_run.json')));
+    check('tray loaded the dashboard crest icon asset', trayLog.includes('source=test_dashboard_icon.ico'));
+    const baseUrl = idle.url;
+    const inst = await httpJson(baseUrl + 'api/instance');
+    check('attached idle backend reports idle state', inst.status === 200 && inst.data && inst.data.state === 'idle');
+    await httpJson(baseUrl + 'api/shutdown', 'POST');
+    const deadline = Date.now() + 12000;
+    while (Date.now() < deadline) {
+      if (trayChild.exitCode !== null && child.exitCode !== null) break;
+      await sleep(250);
+    }
+    check('tray and idle backend exit after shutdown', trayChild.exitCode !== null && child.exitCode !== null);
+    check('tray attach leaves no active_run/idle_run', !fs.existsSync(path.join(tmp, 'active_run.json')) && !fs.existsSync(path.join(tmp, 'idle_run.json')));
+  } finally {
+    if (trayChild && trayChild.exitCode === null) { try { killTree(trayChild.pid); } catch { /* ignore */ } }
+    if (child.exitCode === null) { try { killTree(child.pid); } catch { /* ignore */ } }
+    await sleep(300);
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
 async function main() {
   console.log('=== P2.5 test scheduler self-tests ===');
   testDiscovery();
@@ -365,7 +566,10 @@ async function main() {
   testSmokeIntegration();
   testP254Helpers();
   testP254FatalIntegration();
+  testP254VbsRealLaunch();
   await testP254KeepAliveDiscovery();
+  await testP255IdleManualStart();
+  await testP255TrayAttachIdle();
   console.log('');
   console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
   process.exitCode = failures > 0 ? 1 : 0;

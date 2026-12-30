@@ -72,6 +72,7 @@ function parseArgs(argv) {
     cpuCap: null,
     open: false,
     keepAlive: false,
+    idle: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -80,6 +81,7 @@ function parseArgs(argv) {
     else if (arg === '--no-ui') opts.noUi = true;
     else if (arg === '--open') opts.open = true;
     else if (arg === '--keep-alive') opts.keepAlive = true;
+    else if (arg === '--idle') opts.idle = true;
     else if (arg === '--no-history') opts.noHistory = true;
     else if (arg === '--no-lock') opts.noLock = true;
     else if (arg.startsWith('--filter=')) opts.filter = arg.slice('--filter='.length);
@@ -115,6 +117,7 @@ function printHelp() {
   console.log('  --lock-file <path>   override lock file path');
   console.log('  --linger-ms <n>      keep UI server alive after run for inspection');
   console.log('  --keep-alive         keep backend server alive after run (tray mode; requires UI)');
+  console.log('  --idle               start only the dashboard and wait for manual start (requires UI)');
 }
 
 function pullGitInfo() {
@@ -368,14 +371,18 @@ async function main() {
     }
     opts.cpuCap = normalized;
   }
+  if (opts.idle && opts.noUi) {
+    console.error('[scheduler] --idle requires the dashboard UI (cannot combine with --no-ui)');
+    return 2;
+  }
   const godotPath = process.env.GMAT_GODOT || config.godot;
   const tests = lib.discoverTestFiles(testsDir, opts.filter);
-  const lock = acquireLock(opts);
-  if (lock.conflict) {
+  let lock = opts.idle ? { release() {}, path: null, conflict: false, error: null } : acquireLock(opts);
+  if (!opts.idle && lock.conflict) {
     console.log('ALREADY_RUNNING pid=' + lock.pid + '（不并发跑全量；等它结束或先结束它）');
     return 2;
   }
-  if (lock.error) {
+  if (!opts.idle && lock.error) {
     console.error('[scheduler] lock error: ' + lock.error);
     return 1;
   }
@@ -390,7 +397,7 @@ async function main() {
   });
   const gitInfo = pullGitInfo();
   const runId = makeRunId();
-  const startedAt = Date.now();
+  let startedAt = Date.now();
   const cpus = os.cpus();
   const cpuCount = Math.max(1, cpus.length);
   const wcfg = config.workers || {};
@@ -459,7 +466,7 @@ async function main() {
     };
   }
   const phases = [
-    { id: 'tests', label: '测试套件', status: 'running' },
+    { id: 'tests', label: '测试套件', status: opts.idle ? 'pending' : 'running' },
     { id: 'arch', label: 'ARCH_GUARD', status: 'pending' },
     { id: 'fresh', label: 'FRESH_GUARD', status: 'pending' },
     { id: 'commit', label: 'COMMIT_GUARD', status: 'pending' },
@@ -469,9 +476,9 @@ async function main() {
     schema_version: 1,
     schedulerVersion: VERSION,
     runId,
-    startedAt,
+    startedAt: opts.idle ? null : startedAt,
     finishedAt: null,
-    status: 'running',
+    status: opts.idle ? 'idle' : 'running',
     projectDir,
     git: gitInfo,
     command: {
@@ -597,14 +604,19 @@ async function main() {
   let dashboard = null;
   const runtimeDataDir = historyStore.enabled ? historyStore.dataDir : null;
   const activeRunPath = runtimeDataDir ? path.join(runtimeDataDir, 'active_run.json') : null;
+  const idleRunPath = runtimeDataDir ? path.join(runtimeDataDir, 'idle_run.json') : null;
   const alertsLogPath = runtimeDataDir ? path.join(runtimeDataDir, 'alerts.jsonl') : null;
   const lastAlertPath = runtimeDataDir ? path.join(runtimeDataDir, 'last_alert.json') : null;
   const alerts = [];
   let alertSeq = 0;
   let shuttingDown = false;
+  let respawning = false;
+  let idleStartResolve = null;
+  let activeCount = 0;
   const stallSilenceSeconds = Math.max(1, Number(config.stall_silence_seconds) || lib.DEFAULT_STALL_SILENCE_SECONDS);
 
   function writeActiveRun(runStateName) {
+    if (shuttingDown || respawning) return;
     if (!runtimeDataDir || !dashboard) return;
     try {
       fs.mkdirSync(runtimeDataDir, { recursive: true });
@@ -641,6 +653,34 @@ async function main() {
       if (fs.existsSync(activeRunPath)) {
         const raw = JSON.parse(fs.readFileSync(activeRunPath, 'utf8'));
         if (Number(raw && raw.pid) === process.pid) fs.unlinkSync(activeRunPath);
+      }
+    } catch { /* ignore */ }
+  }
+
+  function writeIdleRun() {
+    if (!idleRunPath || !dashboard) return;
+    if (shuttingDown || respawning) return;
+    try {
+      fs.mkdirSync(runtimeDataDir, { recursive: true });
+      const payload = {
+        schema_version: 1,
+        pid: process.pid,
+        runId,
+        port: dashboard.port,
+        url: dashboard.url,
+        state: 'idle',
+        startedAt: Date.now(),
+      };
+      fs.writeFileSync(idleRunPath, JSON.stringify(payload));
+    } catch { /* discovery is best-effort */ }
+  }
+
+  function removeIdleRun() {
+    if (!idleRunPath) return;
+    try {
+      if (fs.existsSync(idleRunPath)) {
+        const raw = JSON.parse(fs.readFileSync(idleRunPath, 'utf8'));
+        if (Number(raw && raw.pid) === process.pid) fs.unlinkSync(idleRunPath);
       }
     } catch { /* ignore */ }
   }
@@ -755,10 +795,20 @@ async function main() {
         onHistoryRun: historyRunForServer,
         onLogs: logsForServer,
         onCpuCapChange: (percent) => applyCpuCapChange(percent, 'dashboard', true),
+        onStart: () => handleStartRequest(),
         onShutdown: () => { handleShutdown(0); },
       });
       console.log('[scheduler] dashboard: ' + dashboard.url);
-      writeActiveRun('running');
+      if (opts.idle) {
+        state.status = 'idle';
+        state.startedAt = null;
+        phases[0].status = 'pending';
+        writeIdleRun();
+        publish(true);
+        console.log('[scheduler] idle: waiting for manual start');
+      } else {
+        writeActiveRun('running');
+      }
       if (opts.open) {
         const opened = openBrowser(dashboard.url);
         if (!opened) console.log('[scheduler] WARN could not open default browser; open ' + dashboard.url + ' manually');
@@ -776,11 +826,95 @@ async function main() {
       killProcessTree(child);
     }
     removeActiveRun();
+    removeIdleRun();
     setTimeout(async () => {
       try { if (dashboard) await dashboard.close(); } catch { /* ignore */ }
       lock.release();
       process.exit(code);
     }, 80);
+  }
+
+  function readLiveActiveRun() {
+    if (!activeRunPath) return null;
+    try {
+      if (!fs.existsSync(activeRunPath)) return null;
+      const info = JSON.parse(fs.readFileSync(activeRunPath, 'utf8'));
+      if (!info || !info.pid || !info.url) return null;
+      const pid = Number(info.pid);
+      if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return null;
+      try { process.kill(pid, 0); } catch { return null; }
+      return info;
+    } catch {
+      return null;
+    }
+  }
+
+  function buildRestartArgs(port) {
+    const src = process.argv.slice(2);
+    const out = [];
+    for (let i = 0; i < src.length; i += 1) {
+      const arg = src[i];
+      if (arg === '--idle' || arg === '--open' || arg === '--keep-alive') continue;
+      if (arg === '--port') { i += 1; continue; }
+      if (arg.startsWith('--port=')) continue;
+      out.push(arg);
+    }
+    out.push('--port', String(port), '--keep-alive');
+    return out;
+  }
+
+  async function handleStartRequest() {
+    if (shuttingDown || respawning) return { ok: false, error: '调度器正在退出' };
+    if (state.status === 'running') return { ok: true, running: true, alreadyRunning: true };
+    if (state.status === 'idle') {
+      const existing = readLiveActiveRun();
+      if (existing) return { ok: true, attached: true, redirectUrl: existing.url };
+      const got = acquireLock(opts);
+      if (got.conflict) {
+        const live = readLiveActiveRun();
+        if (live) return { ok: true, attached: true, redirectUrl: live.url };
+        return { ok: false, error: '已有测试正在运行（pid ' + got.pid + '）' };
+      }
+      if (got.error) return { ok: false, error: '无法获取单实例锁：' + got.error };
+      lock = got;
+      startedAt = Date.now();
+      state.startedAt = startedAt;
+      state.status = 'running';
+      phases[0].status = 'running';
+      removeIdleRun();
+      writeActiveRun('running');
+      publish(true);
+      if (idleStartResolve) {
+        const resolve = idleStartResolve;
+        idleStartResolve = null;
+        resolve();
+      }
+      return { ok: true, started: true, url: dashboard ? dashboard.url : null };
+    }
+    if (state.status === 'passed' || state.status === 'failed' || state.status === 'error') {
+      if (!dashboard) return { ok: false, error: '重跑需要 Dashboard 服务' };
+      respawning = true;
+      removeIdleRun();
+      const url = dashboard.url;
+      const port = dashboard.port;
+      const args = buildRestartArgs(port);
+      const schedulerPath = process.argv[1];
+      const cwd = process.cwd();
+      setTimeout(async () => {
+        try { await dashboard.close(); } catch { /* ignore */ }
+        try { lock.release(); } catch { /* ignore */ }
+        try {
+          const child = spawn(process.execPath, [schedulerPath].concat(args), { cwd, detached: true, stdio: 'ignore', windowsHide: true });
+          child.on('error', () => {});
+          child.unref();
+        } catch (error) {
+          console.error('[scheduler] restart failed: ' + String(error && error.message ? error.message : error));
+        }
+        process.exit(0);
+      }, 50);
+      return { ok: true, restarting: true, url };
+    }
+    return { ok: false, error: '当前状态不支持开始测试：' + String(state.status) };
   }
   const handleSignal = () => { handleShutdown(130); };
   process.once('SIGINT', handleSignal);
@@ -864,11 +998,11 @@ async function main() {
     refreshLiveFailures();
   }
 
-  let activeCount = 0;
   let testWaveWall = 0;
   let checksTotal = 0;
+  let runStarted = false;
   const taskDurations = {};
-  const testWaveStart = Date.now();
+  let testWaveStart = 0;
   const runningTasks = new Map();
   let pendingTasks = plan.tasks.slice();
   if (plan.tasks.length === 0) {
@@ -1172,6 +1306,7 @@ async function main() {
   }
 
   function pump() {
+    if (!runStarted) return;
     const limit = capEnabled() ? (cpuCapHolding ? 0 : Math.min(targetWorkers, cpuCapAllowed)) : targetWorkers;
     while (runningTasks.size < limit && pendingTasks.length > 0) {
       const next = pendingTasks.shift();
@@ -1188,6 +1323,16 @@ async function main() {
     if (waveResolve) waveResolve();
   }
 
+  if (opts.idle) {
+    if (!dashboard) {
+      console.error('[scheduler] idle mode requires the dashboard server');
+      return 1;
+    }
+    publish(true);
+    await new Promise((resolve) => { idleStartResolve = resolve; });
+  }
+  runStarted = true;
+  testWaveStart = Date.now();
   const wavePromise = new Promise((resolve) => { waveResolve = resolve; });
   let loadInterval = null;
   if (plan.tasks.length > 0) {
@@ -1421,6 +1566,7 @@ async function main() {
   }
   const exitCode = failMessages.length > 0 || smokeRes.exit !== 0 ? 1 : 0;
   if (opts.keepAlive && dashboard) {
+    try { lock.release(); } catch { /* ignore */ }
     if (opts.open === false) console.log('[scheduler] keep-alive: dashboard available at ' + dashboard.url);
     else console.log('[scheduler] keep-alive: dashboard available until stopped at ' + dashboard.url);
     return exitCode;

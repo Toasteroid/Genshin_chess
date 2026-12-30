@@ -1018,3 +1018,17 @@
   - 依赖方向：ui/battle（表现）→ core/UnitState 只读 boss_bar_style 字符串 + data/ui 样式表；core/ 无反向引用 UI；无新增状态所有者（BOSS 条进度由 UnitState HP/护盾经 UnitView.hp_bar_fractions 派生）。
 - **守卫**：tests/test_vol5_vesna_boss_bar_ui.gd（25 项，真实 BattleScene 注入真实 Vesna_alter 单位）：数据面/style validate/Cambria/颜色；真实 BOSS 顶栏专属 frame view 接管且不复用默认 HpBarView；外框 2100×400 等比 900×171.43 宽高比误差 <0.0005；透明窗 alpha=0 / 蝴蝶翅膀实心；bar_rect 对准透明窗（520 基准等比缩放）；蒙版遮罩（BossFillMasked 子节点 show_behind_parent / window_mask_tex 双尖窗口遮罩 / bar_uv 对齐 / 内芯中心 alpha=255、bar_rect 上角与两端尖角外 alpha=0 不溢出）；HP 金在左 + 护盾银灰在右分段矩形与样式颜色；数字 42/42 7/7 金/银/黑边/字号 52/Cambria/居中；受伤+护盾变化实时更新与蒙版进度同步；破盾单段居中；击杀整块消失并清理；无 boss_bar_style 的普通 BOSS 回退默认（红/银/字号 16）。相关：test_ui_asset_catalog 44/0（2100×400 provenance/透明窗）、test_battle_ui_decoupling 135/0、test_ui_shield_boss_bar 22/0、test_ui_hp_bar 43/0。
 - **门禁**：全量并行 **SUITES=336 · TOTAL=11578 · FAILSUITES=0 · WALL=111.9s**（新增 test_vol5_vesna_boss_bar_ui 25 项 + UI 清单 44 项）；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS；SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.7s，重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS；test_vol5_full_click_flow 8/0（900 宽专属 BOSS 血条 + 蒙版全流程通过）。
+
+## 七十八、测试调度台一键启动失败、托盘缺失、打开即全量跑与运行中打不开（2026-12-31 用户报障）
+
+- **现象**：双击桌面快捷方式“测试调度台”无看板、无托盘、隐藏后端未启动；旧 .cmd 路径会出黑框；已有测试运行时再次打开打不开；工具一打开就自动跑全量测试，不能在空闲看板里手动开始。
+- **根因**：
+  1. open_test_dashboard.vbs（b3638d53 引入）为 UTF-8 无 BOM + LF + 首行 17 个汉字注释；WSH 按 ANSI/CP936 读时行首错位，第 2 行 Set fso 被吞，cscript/wscript 报“缺少对象 fso”（行 3）并弹模态错误框；托盘脚本从未启动（真实数据目录无 tray.log）。
+  2. 托盘脚本发现 active_run 时只打开浏览器后 exit 0，不创建 NotifyIcon；后端由 CLI/run_all_tests.ps1 启动或托盘曾退出时永远无托盘；Windows 11 新图标默认收在 ^ 溢出区。
+  3. 调度器启动即自动跑全量并占单实例锁；测试运行时再次打开会撞锁或起第二个失败；没有空闲看板和手动开始入口。
+  4. writeActiveRun 在 shutdown 的 80ms 收尾窗口仍可被采样定时器写回，留下过期 active_run。
+  5. open_test_dashboard.cmd 仍直接前台运行 node，产生黑框。
+- **修复**（P2.5.5）：VBS 改 ASCII+CRLF；.cmd 转调 VBS；调度器新增 --idle 空闲看板（idle_run.json，不写 active_run、不占锁）、POST /api/start 手动开始、finished 后同端口重跑交接、keep-alive 结束释放锁、shuttingDown/respawning 期间禁写 active_run/idle_run；Dashboard 新增开始测试/重新运行按钮与 idle 渲染；托盘新增命名互斥、attach 已有后端仍创建托盘并常驻、idle_run 发现、宽限退出、启动气泡、看板同款星形徽记图标（test_dashboard_icon.ico/svg 同时作为网页 favicon）与完整右键菜单（打开测试看板/开始测试/重新运行全部测试/退出后台）。
+- **守卫**：node tools/tests/test_test_scheduler.mjs（122/0）新增 VBS 真实 WSH 启动（旧 VBS 因缺 fso 报错且 marker 不生成 → 红；新 VBS exit 0 且 marker 生成 → 绿）、VBS ASCII+CRLF 静态断言、idle 不自动跑/手动开始/重跑交接、/api/start 与 icon/favicon 路由、托盘互斥与挂接已有空闲后端并加载看板图标集成测试；Dashboard 静态断言开始按钮与 /api/start。真实入口：桌面快捷方式（wscript → VBS → 隐藏 PS → node --idle，无 wscript 弹窗、窗口句柄 0、tray icon ready source=test_dashboard_icon.ico、/api/start running）；已有测试运行时再次走 VBS 只挂接原实例（同 pid、单 scheduler、单托盘）；Edge headless 真实点击开始测试 → 运行中禁用 → 全部通过 → 重新运行新 pid 启动；截图 P2.5.5_测试调度台手动开始前.png 与 P2.5.5_测试调度台手动开始.png。
+- **复盘**：P2.5.4 只对 VBS 做静态字符串检查，未走真实 WScript 入口，违反 §14.4 真实入口断言与 §9.8 完成定义；托盘挂接路径也只测了 exit 0 没断言托盘存在，违反 §0.2 表现层断言。今后启动器/托盘改动必须带真实入口集成测试（VBS 真实执行、托盘进程与日志、窗口句柄、/api 调用）。
+- **门禁**：调度器自测 122/0；node tools/tests/test_doc_integrity.mjs 39/0；全量 run_all_tests.ps1 结果：SUITES=341 · TOTAL=11684 · FAILSUITES=0 · WALL=108.8s；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS，SMOKE_EXIT=0（首次全量因机器高负载触发 test_vol5_full_click_flow 240s 看门狗，空载复跑全绿）。

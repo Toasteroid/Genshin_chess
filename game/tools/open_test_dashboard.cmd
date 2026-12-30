@@ -1,7 +1,4 @@
 @echo off
 setlocal
-title Genshin Chess Test Scheduler
-cd /d "%~dp0.."
-node tools\test_scheduler.mjs --open %*
-if errorlevel 1 pause
+wscript.exe //nologo "%~dp0open_test_dashboard.vbs"
 endlocal
