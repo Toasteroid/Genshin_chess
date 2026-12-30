@@ -281,6 +281,19 @@
 
 **退出标准**：技能 CD 不再原地空过；远距离/掩体路径不再因友军/特例折返；近似等分不再来回横跳；真实地图体检指标改善；存档/悔棋/对拍/性能全绿。
 
+### 阶段 P2.5 — 自动分片/智能并行测试调度器 + 实时测试看板（用户 2026-12-31 追加，测试基础设施）
+
+**目标**：在进入 P3 前升级测试门禁基础设施：用 Node 调度器作为唯一实现（run_all_tests.ps1 改为薄包装并保留原参数/输出契约/守卫/smoke），按系统当前负载自动确定并发数、自动识别支持 GMAT_SHARD 的套件并按历史/配置决定分片数（LPT 长尾优先），同时提供本地 HTTP+SSE 实时看板（项目一致暗色金/霜蓝中文风格 → 实时进度/ETA/负载/worker/守卫/套件表/失败日志/历史运行）。不改游戏逻辑、内容、资产、测试断言与基线；不改其它测试脚本的分片实现。
+
+**实施步骤**（详见 [P2.5_智能并行测试调度器与实时看板_修改思路.md](../AI升级执行文档/P2.5_智能并行测试调度器与实时看板_修改思路.md)）：
+1. 新增 game/tools/test_scheduler_lib.mjs（纯函数：发现/过滤/分片决策/LPT 计划/CPU+内存自适应/日志解析/分片聚合/摘要格式化）与 test_scheduler_config.json（workers 阈值、watchdog/heavy_budgets、slow_first/fallback、sharding、server、godot 路径）。
+2. 新增 game/tools/test_scheduler.mjs：调度循环、单实例锁、子进程与 watchdog、实时 SSE/HTTP 服务、历史运行本地持久化、守卫/smoke 与输出契约。
+3. 新增 test_dashboard.html/css/js：中文、暗色玻璃+金/霜蓝强调、项目字体、进度/ETA/负载曲线/worker/守卫/套件表/详情日志抽屉/历史运行回看；无第三方依赖/CDN。
+4. run_all_tests.ps1 改为薄包装调用调度器（保留 -Concurrency/-Filter、原契约输出与退出码）。
+5. 新增 game/tools/tests/test_test_scheduler.mjs 自测；单套件包装回归；带 UI 端点与截图视觉验收（并做 design_review）；全量套件通过新调度器复跑绿。
+
+**退出标准**：Node 自测全过；run_all_tests.ps1 薄包装单套件与全量均输出旧契约且全量 339/11673/0、ARCH/FRESH/COMMIT/SMOKE 全过；实时看板可访问且视觉/交互验收通过；自动分片与自适应并发日志可追溯；只改 game/tools 与文档、仓库无运行产物、不改游戏/测试/基线。
+
 ### 阶段 P3 — 小队协调器 + 角色分配 + 协同原语（四维核心落地）
 
 **目标**：让每个兵种按数据扮演定位、跨队换角色、同队协同，并退役旧风格模块/旧小队意图，成为唯一 AI 数据面。

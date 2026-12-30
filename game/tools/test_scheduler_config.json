@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "godot": "D:\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64_console.exe",
+  "workers": {
+    "min": 4,
+    "max": 24,
+    "startup_sample_ms": 500,
+    "sample_interval_ms": 1000,
+    "memory_high_water": 0.88,
+    "memory_low_water": 0.8,
+    "cpu_idle_threshold": 0.65,
+    "cpu_saturated_threshold": 0.95,
+    "external_reserve_cores": 0.75,
+    "startup_external_factor": 0.8,
+    "sample_history_limit": 60
+  },
+  "watchdog_seconds": 45,
+  "heavy_budgets": {
+    "test_save_random_parity.gd": 120,
+    "test_betegale_click.gd": 150,
+    "test_vol3_click_flow.gd": 90,
+    "test_vol5_full_click_flow.gd": 240
+  },
+  "slow_first": [
+    "test_vol5_full_click_flow.gd",
+    "test_save_random_parity.gd",
+    "test_vol3_click_flow.gd",
+    "test_story_skip_midcombat.gd",
+    "test_pacing_timing.gd",
+    "test_move_range_bfs.gd",
+    "test_betegale_click.gd",
+    "test_story_ending.gd",
+    "test_story_skip_orders.gd"
+  ],
+  "default_estimate_seconds": 12,
+  "fallback_seconds": {
+    "test_save_random_parity.gd": 120,
+    "test_vol3_click_flow.gd": 40,
+    "test_story_skip_midcombat.gd": 18,
+    "test_pacing_timing.gd": 16,
+    "test_move_range_bfs.gd": 14,
+    "test_betegale_click.gd": 18,
+    "test_story_ending.gd": 16,
+    "test_story_skip_orders.gd": 15,
+    "test_ai_ghost_commissar.gd": 12,
+    "test_combat_soak.gd": 12,
+    "test_overwatch_single_trigger.gd": 12,
+    "test_volume_fingerprints.gd": 12,
+    "test_vol4_click_flow.gd": 12,
+    "test_enemy_controlled_skills_ui.gd": 12,
+    "test_ui_battle_scene_flow.gd": 15,
+    "test_vol5_full_click_flow.gd": 110
+  },
+  "sharding": {
+    "target_seconds": 10,
+    "default_max_shards": 4,
+    "min_estimated_seconds": 8,
+    "known_max_shards": {
+      "test_save_random_parity.gd": 4
+    },
+    "require_marker": "GMAT_SHARD",
+    "exclude": []
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "port_scan": 20,
+    "state_throttle_ms": 150,
+    "heartbeat_ms": 15000
+  },
+  "history": {
+    "max_runs": 40,
+    "max_failure_log_bytes": 200000
+  }
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测试调度台</title>
+<link rel="stylesheet" href="/assets/dashboard.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 2.8 19.2 12.8 29.2 16 19.2 19.2 16 29.2 12.8 19.2 2.8 16 12.8 12.8Z"/>
+          <path d="M16 7.5 17.5 14.5 24.5 16 17.5 17.5 16 24.5 14.5 17.5 7.5 16 14.5 14.5Z" opacity=".55"/>
+          <circle cx="16" cy="16" r="2.1" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="eyebrow">GENSHIN CHESS，TEST ORCHESTRATION</div>
+        <h1>测试调度台</h1>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span id="runStatus" class="badge status-running" role="status" aria-live="polite"><i class="dot"></i><span id="runStatusText">连接中</span></span>
+      <div class="meta-item"><span class="meta-label">Commit</span><span id="metaCommit" class="meta-value mono">—</span></div>
+      <div class="meta-item"><span class="meta-label">Branch</span><span id="metaBranch" class="meta-value mono">—</span></div>
+      <div class="meta-item"><span class="meta-label">Started</span><span id="metaStarted" class="meta-value">—</span></div>
+      <div class="meta-item"><span class="meta-label">Elapsed</span><span id="elapsed" class="meta-value">0.0s</span></div>
+    </div>
+    <div class="top-actions">
+      <span id="connState" class="conn" role="status" aria-live="polite"><i></i><span id="connText">连接中</span></span>
+      <select id="historySelect" aria-label="历史运行记录"><option value="live">实时运行</option></select>
+      <button id="liveBtn" class="btn ghost" type="button" hidden>回到实时</button>
+    </div>
+  </header>
+
+  <div id="archivedBanner" class="archived-banner" hidden>
+    <span id="archivedText">历史回看，只读</span>
+    <button id="archivedLiveBtn" class="btn ghost" type="button">回到实时</button>
+  </div>
+
+  <main>
+    <section class="overview-grid" aria-label="运行概览">
+      <article class="panel progress-panel">
+        <div id="progressRing" class="progress-ring" aria-hidden="true">
+          <div class="progress-ring-inner">
+            <div class="progress-pct"><span id="progressPct">0</span><small>%</small></div>
+            <div class="progress-label">DONE</div>
+          </div>
+        </div>
+        <div class="progress-info">
+          <div class="progress-main"><strong id="doneSuites">0</strong> / <span id="totalSuites">0</span> 套件</div>
+          <div id="progressSub" class="progress-sub">等待调度器状态…</div>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><i></i></div>
+          <div class="progress-stats">
+            <span>已用 <b id="elapsedValue">0.0s</b></span>
+            <span class="accent">剩余 <b id="etaValue">—</b></span>
+            <span>任务 <b id="doneTasks">0</b> / <b id="totalTasks">0</b></span>
+            <span>总耗时 <b id="totalWall">—</b></span>
+          </div>
+        </div>
+      </article>
+
+      <div class="kpi-grid" aria-label="关键指标">
+        <div class="kpi"><div class="kpi-label">套件进度</div><div id="kpiSuites" class="kpi-value gold">0<small>/0</small></div><div id="kpiSuitesMeta" class="kpi-meta">等待开始</div></div>
+        <div class="kpi"><div class="kpi-label">失败条目</div><div id="kpiFail" class="kpi-value green">0</div><div id="kpiFailMeta" class="kpi-meta">全部通过时保持清爽</div></div>
+        <div class="kpi"><div class="kpi-label">断言总数</div><div id="kpiChecks" class="kpi-value">0</div><div id="kpiChecksMeta" class="kpi-meta">测试完成后汇总</div></div>
+        <div class="kpi"><div class="kpi-label">慢套件 ≥10s</div><div id="kpiSlow" class="kpi-value warn">0</div><div id="kpiSlowMeta" class="kpi-meta">watchdog 有迹可循</div></div>
+        <div class="kpi"><div class="kpi-label">并发 Active / Target</div><div id="kpiWorkers" class="kpi-value frost">0<small>/0</small></div><div id="kpiWorkersMeta" class="kpi-meta">自适应并发</div></div>
+        <div class="kpi"><div class="kpi-label">任务进度</div><div id="kpiTasks" class="kpi-value">0<small>/0</small></div><div id="kpiTasksMeta" class="kpi-meta">按分片拆分</div></div>
+        <div class="kpi"><div class="kpi-label">CPU 负载</div><div id="kpiCpu" class="kpi-value">0<small>%</small></div><div id="kpiCpuMeta" class="kpi-meta">采样中</div></div>
+        <div class="kpi"><div class="kpi-label">内存使用</div><div id="kpiMem" class="kpi-value">0<small>%</small></div><div id="kpiMemMeta" class="kpi-meta">空闲 —</div></div>
+        <div class="kpi"><div class="kpi-label">预计剩余</div><div id="kpiEta" class="kpi-value frost">—</div><div id="kpiEtaMeta" class="kpi-meta">基于历史与当前队列</div></div>
+      </div>
+
+      <article class="panel load-panel">
+        <div class="load-top">
+          <div>
+            <div class="load-title">系统负载，自适应并发</div>
+            <div id="loadReason" class="load-reason">等待采样…</div>
+          </div>
+          <span id="adaptiveChip" class="adaptive-chip">AUTO</span>
+        </div>
+        <div class="load-canvas-wrap"><canvas id="loadCanvas" width="640" height="216"></canvas></div>
+        <div class="load-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#f4d27a"></span>CPU</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#7fc4ff"></span>内存</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#8fe0b8"></span>并发目标</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(244,210,122,.28)"></span>采样阈值 100%</span>
+        </div>
+        <div class="load-metrics">
+          <span>CPU <b id="loadCpu">—</b></span>
+          <span>内存 <b id="loadMem">—</b></span>
+          <span>空闲内存 <b id="loadFree">—</b></span>
+          <span>采样点 <b id="loadSamples">0</b></span>
+          <span>自动分片 <b id="loadShards">0</b></span>
+        </div>
+      </article>
+    </section>
+
+    <section id="guardStrip" class="guard-strip" aria-label="守卫状态">
+      <div class="guard-card pending" data-guard="arch">
+        <div class="guard-icon">A</div>
+        <div class="guard-text"><div class="guard-name">ARCH_GUARD</div><div id="guard-arch-status" class="guard-status">pending</div><div id="guard-arch-summary" class="guard-summary">依赖方向 / 平行系统</div></div>
+      </div>
+      <div class="guard-card pending" data-guard="fresh">
+        <div class="guard-icon">F</div>
+        <div class="guard-text"><div class="guard-name">FRESH_GUARD</div><div id="guard-fresh-status" class="guard-status">pending</div><div id="guard-fresh-summary" class="guard-summary">生成物新鲜度</div></div>
+      </div>
+      <div class="guard-card pending" data-guard="commit">
+        <div class="guard-icon">C</div>
+        <div class="guard-text"><div class="guard-name">COMMIT_GUARD</div><div id="guard-commit-status" class="guard-status">pending</div><div id="guard-commit-summary" class="guard-summary">提交守则自检</div></div>
+      </div>
+      <div class="guard-card pending" data-guard="smoke">
+        <div class="guard-icon">S</div>
+        <div class="guard-text"><div class="guard-name">SMOKE</div><div id="guard-smoke-status" class="guard-status">pending</div><div id="guard-smoke-summary" class="guard-summary">SMOKE_EXIT</div></div>
+      </div>
+    </section>
+
+    <section class="panel workers-panel" aria-label="运行中的任务">
+      <div class="panel-head">
+        <h2 class="panel-title">运行中 <small>ACTIVE WORKERS</small></h2>
+        <span id="workersCount" class="panel-sub">0 个活动任务</span>
+      </div>
+      <div id="workersGrid" class="workers-grid"><div class="worker-empty">当前没有运行中的任务。</div></div>
+    </section>
+
+    <section class="panel suites-panel" aria-label="套件列表">
+      <div class="panel-head">
+        <h2 class="panel-title">套件明细 <small>SUITES</small></h2>
+        <span id="suiteCount" class="row-count">0 个套件</span>
+      </div>
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><input id="suiteSearch" type="search" placeholder="搜索套件名…" autocomplete="off" aria-label="搜索套件"></div>
+          <div id="filterChips" class="chips" role="group" aria-label="状态筛选">
+            <button class="chip active" type="button" data-filter="all">全部<span class="num" id="chipAll">0</span></button>
+            <button class="chip" type="button" data-filter="running">运行中<span class="num" id="chipRunning">0</span></button>
+            <button class="chip" type="button" data-filter="failed">失败<span class="num" id="chipFailed">0</span></button>
+            <button class="chip" type="button" data-filter="passed">通过<span class="num" id="chipPassed">0</span></button>
+            <button class="chip" type="button" data-filter="slow">≥10s<span class="num" id="chipSlow">0</span></button>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <label class="row-count" for="suiteSort">排序</label>
+          <select id="suiteSort" aria-label="排序方式">
+            <option value="default">默认（失败/运行优先）</option>
+            <option value="duration">耗时降序</option>
+            <option value="checks">断言降序</option>
+            <option value="fails">失败数降序</option>
+            <option value="name">名称</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="suite-table">
+          <thead>
+            <tr>
+              <th>状态</th>
+              <th>套件</th>
+              <th class="num">分片</th>
+              <th class="num">耗时</th>
+              <th class="num">断言</th>
+              <th class="num">失败</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="suiteBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-group">
+      <span>实时服务：<code id="footerUrl">—</code></span>
+      <span>历史目录：<code id="footerDataDir">—</code></span>
+    </div>
+    <div class="foot-group">
+      <span>调度器 <code id="footerVersion">—</code></span>
+      <span>更新于 <code id="footerUpdated">—</code></span>
+      <span>Genshin Chess，内部测试基础设施</span>
+    </div>
+  </footer>
+</div>
+
+<div id="drawerWrap" hidden>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawerTitle" class="drawer-title">套件详情</h2>
+        <div id="drawerSub" class="drawer-sub">—</div>
+      </div>
+      <button id="drawerClose" class="drawer-close" type="button" aria-label="关闭详情">×</button>
+    </div>
+    <div class="drawer-body">
+      <div id="drawerBadges" class="drawer-badges"></div>
+      <div>
+        <div class="drawer-section-title">套件信息</div>
+        <div id="drawerKv" class="kv-grid"></div>
+      </div>
+      <div id="drawerFailureSection" hidden>
+        <div class="drawer-section-title">失败原因</div>
+        <ul id="drawerFailures" class="fail-list"></ul>
+      </div>
+      <div>
+        <div class="drawer-section-title">分片与日志</div>
+        <div id="drawerShardTabs" class="shard-tabs"></div>
+        <div class="log-box"><pre id="drawerLog"></pre></div>
+        <p id="drawerLogHint" class="log-hint"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="/assets/dashboard.js" defer></script>
+</body>
+</html>

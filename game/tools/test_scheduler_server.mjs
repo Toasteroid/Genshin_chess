@@ -1,0 +1,337 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const STATIC_FILES = {
+  '/assets/dashboard.css': { file: 'test_dashboard.css', type: 'text/css; charset=utf-8' },
+  '/assets/dashboard.js': { file: 'test_dashboard.js', type: 'text/javascript; charset=utf-8' },
+};
+const FONT_FILES = {
+  '/fonts/SourceHanSansCN.otf': { file: 'SourceHanSansCN-Regular.otf', type: 'font/otf' },
+  '/fonts/SourceHanSerifCN.otf': { file: 'SourceHanSerifCN-SemiBold.otf', type: 'font/otf' },
+  '/fonts/BebasNeue.ttf': { file: 'BebasNeue-Regular.ttf', type: 'font/ttf' },
+  '/fonts/cambria.ttc': { file: 'cambria.ttc', type: 'font/collection' },
+};
+const MIME_JSON = 'application/json; charset=utf-8';
+
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    'Content-Type': MIME_JSON,
+    'Cache-Control': 'no-store',
+    'Content-Length': Buffer.byteLength(body),
+  });
+  res.end(body);
+}
+
+function sendText(res, status, text, contentType = 'text/plain; charset=utf-8') {
+  res.writeHead(status, { 'Content-Type': contentType, 'Cache-Control': 'no-store' });
+  res.end(text);
+}
+
+function sendSse(res, event, payload) {
+  try {
+    res.write('event: ' + event + '\n');
+    res.write('data: ' + JSON.stringify(payload) + '\n\n');
+  } catch {
+    // client disconnected; caller cleans up
+  }
+}
+
+function listenOnce(server, port, host) {
+  return new Promise((resolve, reject) => {
+    const onError = (error) => {
+      server.removeListener('listening', onListening);
+      reject(error);
+    };
+    const onListening = () => {
+      server.removeListener('error', onError);
+      resolve();
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port, host);
+  });
+}
+
+export async function startDashboardServer(options) {
+  const {
+    projectDir,
+    toolsDir,
+    config = {},
+    port,
+    host,
+    stateRef,
+    onHistoryList,
+    onHistoryRun,
+    onLogs,
+  } = options;
+  const serverCfg = config.server || {};
+  const bindHost = host || serverCfg.host || '127.0.0.1';
+  const requestedPort = port !== undefined && port !== null ? Number(port) : Number(serverCfg.port) || 8787;
+  const scan = Math.max(0, Number(serverCfg.port_scan) || 20);
+  const stateThrottleMs = Math.max(30, Number(serverCfg.state_throttle_ms) || 150);
+  const heartbeatMs = Math.max(5000, Number(serverCfg.heartbeat_ms) || 15000);
+
+  const clients = new Set();
+  let actualPort = requestedPort;
+  let stateTimer = null;
+  let lastStateSentAt = 0;
+  let pendingState = stateRef.state;
+  let heartbeatTimer = null;
+  let closing = false;
+
+  const fontsDir = path.join(projectDir, 'assets', 'fonts');
+  const pagePath = path.join(toolsDir, 'test_dashboard.html');
+
+  function currentState() {
+    return stateRef.state || {};
+  }
+
+  function flushState() {
+    if (stateTimer) {
+      clearTimeout(stateTimer);
+      stateTimer = null;
+    }
+    const payload = pendingState || currentState();
+    lastStateSentAt = Date.now();
+    if (clients.size === 0) return;
+    for (const res of clients) sendSse(res, 'state', payload);
+  }
+
+  function scheduleState(state, immediate = false) {
+    stateRef.state = state;
+    pendingState = state;
+    if (clients.size === 0) return;
+    const wait = immediate ? 0 : Math.max(0, stateThrottleMs - (Date.now() - lastStateSentAt));
+    if (wait <= 0) flushState();
+    else if (!stateTimer) stateTimer = setTimeout(flushState, wait);
+  }
+
+  function broadcastLog(payload) {
+    if (clients.size === 0) return;
+    for (const res of clients) sendSse(res, 'log', payload);
+  }
+
+  function broadcastSnapshot() {
+    const snapshot = currentState();
+    for (const res of clients) sendSse(res, 'snapshot', snapshot);
+  }
+
+  async function handleRequest(req, res) {
+    let url;
+    try {
+      url = new URL(req.url, 'http://' + bindHost + ':' + actualPort);
+    } catch {
+      sendText(res, 400, 'bad request');
+      return;
+    }
+    const pathname = decodeURIComponent(url.pathname);
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      sendText(res, 405, 'method not allowed');
+      return;
+    }
+    if (pathname === '/' || pathname === '/index.html') {
+      try {
+        const html = fs.readFileSync(pagePath, 'utf8');
+        sendText(res, 200, html, 'text/html; charset=utf-8');
+      } catch {
+        sendText(res, 500, 'dashboard page missing');
+      }
+      return;
+    }
+    if (STATIC_FILES[pathname]) {
+      try {
+        const text = fs.readFileSync(path.join(toolsDir, STATIC_FILES[pathname].file), 'utf8');
+        sendText(res, 200, text, STATIC_FILES[pathname].type);
+      } catch {
+        sendText(res, 404, 'asset missing');
+      }
+      return;
+    }
+    if (FONT_FILES[pathname]) {
+      try {
+        const bytes = fs.readFileSync(path.join(fontsDir, FONT_FILES[pathname].file));
+        res.writeHead(200, {
+          'Content-Type': FONT_FILES[pathname].type,
+          'Cache-Control': 'public, max-age=3600',
+          'Content-Length': bytes.length,
+        });
+        res.end(bytes);
+      } catch {
+        sendText(res, 404, 'font missing');
+      }
+      return;
+    }
+    if (pathname === '/favicon.ico') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    if (pathname === '/api/health') {
+      const state = currentState();
+      sendJson(res, 200, {
+        ok: true,
+        status: state.status || 'starting',
+        runId: state.runId || null,
+        port: actualPort,
+        clients: clients.size,
+        now: Date.now(),
+      });
+      return;
+    }
+    if (pathname === '/api/state') {
+      sendJson(res, 200, currentState());
+      return;
+    }
+    if (pathname === '/api/stream') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.write('retry: 1500\n\n');
+      sendSse(res, 'snapshot', currentState());
+      clients.add(res);
+      req.on('close', () => {
+        clients.delete(res);
+      });
+      return;
+    }
+    if (pathname === '/api/history') {
+      try {
+        const runs = onHistoryList ? await Promise.resolve(onHistoryList()) : [];
+        sendJson(res, 200, { runs: runs || [] });
+      } catch (error) {
+        sendJson(res, 500, { error: String(error && error.message ? error.message : error) });
+      }
+      return;
+    }
+    if (pathname.startsWith('/api/history/')) {
+      const runId = pathname.slice('/api/history/'.length);
+      if (!/^[A-Za-z0-9._-]+$/.test(runId)) {
+        sendJson(res, 400, { error: 'invalid run id' });
+        return;
+      }
+      try {
+        const run = onHistoryRun ? await Promise.resolve(onHistoryRun(runId)) : null;
+        if (!run) sendJson(res, 404, { error: 'run not found' });
+        else sendJson(res, 200, run);
+      } catch (error) {
+        sendJson(res, 500, { error: String(error && error.message ? error.message : error) });
+      }
+      return;
+    }
+    if (pathname === '/api/logs') {
+      const taskId = url.searchParams.get('task') || '';
+      const runId = url.searchParams.get('run') || 'current';
+      if (!taskId) {
+        sendJson(res, 400, { error: 'missing task' });
+        return;
+      }
+      try {
+        const payload = onLogs ? await Promise.resolve(onLogs(runId, taskId)) : null;
+        if (!payload) {
+          sendJson(res, 404, { error: 'log not found', taskId, run: runId });
+          return;
+        }
+        if (typeof payload === 'string') {
+          const lines = payload.split(/\r?\n/);
+          sendJson(res, 200, { taskId, run: runId, text: payload, lines });
+        } else {
+          sendJson(res, 200, {
+            taskId,
+            run: runId,
+            text: payload.text || (Array.isArray(payload.lines) ? payload.lines.join('\n') : ''),
+            lines: Array.isArray(payload.lines) ? payload.lines : String(payload.text || '').split(/\r?\n/),
+          });
+        }
+      } catch (error) {
+        sendJson(res, 500, { error: String(error && error.message ? error.message : error) });
+      }
+      return;
+    }
+    sendText(res, 404, 'not found');
+  }
+
+  const server = http.createServer((req, res) => {
+    Promise.resolve(handleRequest(req, res)).catch((error) => {
+      try {
+        sendJson(res, 500, { error: String(error && error.message ? error.message : error) });
+      } catch {
+        // ignore
+      }
+    });
+  });
+
+  let lastError = null;
+  const startPort = requestedPort === 0 ? 0 : Math.max(0, requestedPort);
+  const attempts = requestedPort === 0 ? 1 : scan + 1;
+  for (let i = 0; i < attempts; i += 1) {
+    const candidate = requestedPort === 0 ? 0 : startPort + i;
+    try {
+      await listenOnce(server, candidate, bindHost);
+      const address = server.address();
+      actualPort = typeof address === 'object' && address ? address.port : candidate;
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      if (error && error.code === 'EADDRINUSE' && i < attempts - 1) continue;
+      throw error;
+    }
+  }
+  if (lastError) throw lastError;
+
+  heartbeatTimer = setInterval(() => {
+    for (const res of clients) {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        clients.delete(res);
+      }
+    }
+  }, heartbeatMs);
+  if (heartbeatTimer.unref) heartbeatTimer.unref();
+
+  return {
+    port: actualPort,
+    host: bindHost,
+    url: 'http://' + bindHost + ':' + actualPort + '/',
+    updateState: scheduleState,
+    broadcastLog,
+    broadcastSnapshot,
+    flushState,
+    clientsCount: () => clients.size,
+    async close() {
+      if (closing) return;
+      closing = true;
+      if (stateTimer) clearTimeout(stateTimer);
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      for (const res of clients) {
+        try {
+          res.end();
+        } catch {
+          // ignore
+        }
+      }
+      clients.clear();
+      await new Promise((resolve) => {
+        try {
+          server.close(() => resolve());
+        } catch {
+          resolve();
+        }
+        if (server.closeAllConnections) {
+          try {
+            server.closeAllConnections();
+          } catch {
+            // ignore
+          }
+        }
+        setTimeout(resolve, 500);
+      });
+    },
+  };
+}
