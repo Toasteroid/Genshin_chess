@@ -13,6 +13,20 @@ const projectDir = path.resolve(toolsDir, '..');
 const testsDir = path.join(projectDir, 'tests');
 const VERSION = '1.0.0';
 
+function killProcessTree(child) {
+  if (!child) return;
+  try {
+    if (process.platform === 'win32' && child.pid) {
+      const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+      if (killer && killer.on) killer.on('error', () => { try { child.kill(); } catch { /* ignore */ } });
+      return;
+    }
+    child.kill('SIGKILL');
+  } catch {
+    try { child.kill(); } catch { /* ignore */ }
+  }
+}
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -57,6 +71,7 @@ function parseArgs(argv) {
     lingerMs: 0,
     cpuCap: null,
     open: false,
+    keepAlive: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -64,6 +79,7 @@ function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--no-ui') opts.noUi = true;
     else if (arg === '--open') opts.open = true;
+    else if (arg === '--keep-alive') opts.keepAlive = true;
     else if (arg === '--no-history') opts.noHistory = true;
     else if (arg === '--no-lock') opts.noLock = true;
     else if (arg.startsWith('--filter=')) opts.filter = arg.slice('--filter='.length);
@@ -98,6 +114,7 @@ function printHelp() {
   console.log('  --no-lock            disable single-instance lock');
   console.log('  --lock-file <path>   override lock file path');
   console.log('  --linger-ms <n>      keep UI server alive after run for inspection');
+  console.log('  --keep-alive         keep backend server alive after run (tray mode; requires UI)');
 }
 
 function pullGitInfo() {
@@ -517,6 +534,7 @@ async function main() {
     tasks: [],
     suites: [],
     failures: [],
+    alerts: [],
     summary: null,
     slowest: '',
     slowOver10: [],
@@ -577,6 +595,80 @@ async function main() {
   const taskChildProcesses = new Set();
   const stateRef = { state };
   let dashboard = null;
+  const runtimeDataDir = historyStore.enabled ? historyStore.dataDir : null;
+  const activeRunPath = runtimeDataDir ? path.join(runtimeDataDir, 'active_run.json') : null;
+  const alertsLogPath = runtimeDataDir ? path.join(runtimeDataDir, 'alerts.jsonl') : null;
+  const lastAlertPath = runtimeDataDir ? path.join(runtimeDataDir, 'last_alert.json') : null;
+  const alerts = [];
+  let alertSeq = 0;
+  let shuttingDown = false;
+  const stallSilenceSeconds = Math.max(1, Number(config.stall_silence_seconds) || lib.DEFAULT_STALL_SILENCE_SECONDS);
+
+  function writeActiveRun(runStateName) {
+    if (!runtimeDataDir || !dashboard) return;
+    try {
+      fs.mkdirSync(runtimeDataDir, { recursive: true });
+      const finished = runStateName !== 'running';
+      const payload = {
+        schema_version: 1,
+        pid: process.pid,
+        runId,
+        port: dashboard.port,
+        url: dashboard.url,
+        state: runStateName,
+        status: state.status || null,
+        startedAt,
+        finishedAt: finished ? (state.finishedAt || Date.now()) : null,
+        updatedAt: Date.now(),
+        alertsCount: alerts.length,
+        progress: {
+          doneSuites: state.progress.doneSuites,
+          totalSuites: state.progress.totalSuites,
+          doneTasks: state.progress.doneTasks,
+          totalTasks: state.progress.totalTasks,
+        },
+        wallSeconds: state.wallSeconds || 0,
+        etaSeconds: state.etaSeconds === null || state.etaSeconds === undefined ? null : state.etaSeconds,
+        summary: state.summary || null,
+      };
+      fs.writeFileSync(activeRunPath, JSON.stringify(payload));
+    } catch { /* discovery is best-effort */ }
+  }
+
+  function removeActiveRun() {
+    if (!activeRunPath) return;
+    try {
+      if (fs.existsSync(activeRunPath)) {
+        const raw = JSON.parse(fs.readFileSync(activeRunPath, 'utf8'));
+        if (Number(raw && raw.pid) === process.pid) fs.unlinkSync(activeRunPath);
+      }
+    } catch { /* ignore */ }
+  }
+
+  function emitAlert(input) {
+    alertSeq += 1;
+    const alert = lib.makeAlert(Object.assign({
+      seq: alertSeq,
+      id: 'a' + alertSeq,
+      time: Date.now(),
+      runId,
+    }, input || {}));
+    alerts.push(alert);
+    if (alerts.length > 200) alerts.shift();
+    state.alerts = alerts.slice();
+    if (alertsLogPath) {
+      try {
+        fs.mkdirSync(runtimeDataDir, { recursive: true });
+        fs.appendFileSync(alertsLogPath, JSON.stringify(alert) + '\n');
+        if (lastAlertPath) fs.writeFileSync(lastAlertPath, JSON.stringify(alert));
+      } catch { /* alert persistence is best-effort */ }
+    }
+    console.log('ALERT[' + alert.level + '] ' + alert.kind + ' ' + alert.suite + ' ' + alert.message);
+    if (dashboard) {
+      try { dashboard.broadcastAlert(alert); } catch { /* ignore */ }
+    }
+    return alert;
+  }
   const historyListForServer = () => historyStore.list();
   const historyRunForServer = (id) => historyStore.get(id);
   const logsForServer = (runIdArg, taskId) => {
@@ -663,8 +755,10 @@ async function main() {
         onHistoryRun: historyRunForServer,
         onLogs: logsForServer,
         onCpuCapChange: (percent) => applyCpuCapChange(percent, 'dashboard', true),
+        onShutdown: () => { handleShutdown(0); },
       });
       console.log('[scheduler] dashboard: ' + dashboard.url);
+      writeActiveRun('running');
       if (opts.open) {
         const opened = openBrowser(dashboard.url);
         if (!opened) console.log('[scheduler] WARN could not open default browser; open ' + dashboard.url + ' manually');
@@ -675,17 +769,20 @@ async function main() {
     }
   }
 
-  const handleSignal = () => {
+  function handleShutdown(code = 0) {
+    if (shuttingDown) return;
+    shuttingDown = true;
     for (const child of taskChildProcesses) {
-      try { child.kill(); } catch { /* ignore */ }
+      killProcessTree(child);
     }
-    const finish = async () => {
+    removeActiveRun();
+    setTimeout(async () => {
       try { if (dashboard) await dashboard.close(); } catch { /* ignore */ }
       lock.release();
-      process.exit(130);
-    };
-    finish();
-  };
+      process.exit(code);
+    }, 80);
+  }
+  const handleSignal = () => { handleShutdown(130); };
   process.once('SIGINT', handleSignal);
   process.once('SIGTERM', handleSignal);
 
@@ -779,6 +876,42 @@ async function main() {
     pendingTasks = [];
   }
 
+  function taskShardLabel(meta) {
+    return meta.shardTotal > 1 ? String(meta.shardIndex + 1) + '/' + String(meta.shardTotal) : '';
+  }
+
+  function recentLogLines(meta) {
+    const ring = taskLogs.get(meta.id) || [];
+    return ring.slice(-12);
+  }
+
+  function scheduleSilenceAlert(entry, meta) {
+    if (entry.silenceTimer) {
+      clearTimeout(entry.silenceTimer);
+      entry.silenceTimer = null;
+    }
+    if (entry.finished || entry.fatalAbort) return;
+    entry.silenceTimer = setTimeout(() => {
+      entry.silenceTimer = null;
+      if (entry.finished || entry.fatalAbort || entry.silenceWarned) return;
+      entry.silenceWarned = true;
+      const elapsedMs = Math.max(0, Date.now() - entry.startedAt);
+      const ts = taskStateById.get(meta.id);
+      emitAlert({
+        suite: meta.suite,
+        shard: taskShardLabel(meta),
+        level: 'warning',
+        kind: 'stalled',
+        title: '输出静默',
+        message: meta.suite + ' 已 ' + Math.round(elapsedMs / 1000) + 's 无新输出（静默预警 ' + stallSilenceSeconds + 's，硬预算 ' + entry.hardBudgetSeconds + 's）',
+        detail: ts ? ts.lastLogLine : '',
+        elapsedMs,
+        pid: entry.child && entry.child.pid ? entry.child.pid : null,
+        logTail: recentLogLines(meta),
+      });
+    }, stallSilenceSeconds * 1000);
+  }
+
   function appendTaskLine(entry, meta, ts, streamName, line) {
     const text = String(line);
     let ring = taskLogs.get(meta.id);
@@ -789,6 +922,29 @@ async function main() {
     ring.push(text);
     if (ring.length > 500) ring.shift();
     if (text.length > 0) ts.lastLogLine = text.slice(0, 240);
+    entry.lastOutputAt = Date.now();
+    if (entry.silenceWarned) entry.silenceWarned = false;
+    scheduleSilenceAlert(entry, meta);
+    const fatalKind = lib.detectFatalErrorLine(text);
+    if (fatalKind && !entry.finished && !entry.fatalAbort) {
+      entry.fatalAbort = true;
+      entry.fatalKind = fatalKind;
+      entry.fatalLine = text.slice(0, 500);
+      emitAlert({
+        suite: meta.suite,
+        shard: taskShardLabel(meta),
+        level: 'fatal',
+        kind: 'fatal_error',
+        title: '脚本或解析错误，已立即终止',
+        message: meta.suite + ' 出现 ' + fatalKind + '，已立即终止（未等待看门狗）',
+        detail: text.slice(0, 500),
+        elapsedMs: Math.max(0, Date.now() - entry.startedAt),
+        pid: entry.child && entry.child.pid ? entry.child.pid : null,
+        logTail: ring.slice(-12),
+      });
+      console.log('FATAL_ABORT: ' + meta.id + ' (' + fatalKind + ') ' + text.trim().slice(0, 200));
+      killProcessTree(entry.child);
+    }
     if (dashboard) {
       dashboard.broadcastLog({
         taskId: meta.id,
@@ -824,6 +980,8 @@ async function main() {
     if (entry.finished) return;
     entry.finished = true;
     if (entry.watchdogTimer) clearTimeout(entry.watchdogTimer);
+    if (entry.warnTimer) clearTimeout(entry.warnTimer);
+    if (entry.silenceTimer) clearTimeout(entry.silenceTimer);
     if (entry.stdoutHandler) entry.stdoutHandler.flush();
     if (entry.stderrHandler) entry.stderrHandler.flush();
     const ts = taskStateById.get(meta.id);
@@ -837,6 +995,11 @@ async function main() {
       parsed.summaryOk = false;
       parsed.badLines.push('WATCHDOG');
     }
+    if (entry.fatalAbort) {
+      parsed.summaryOk = false;
+      const mark = 'FATAL_ABORT: ' + String(entry.fatalKind || 'fatal') + ' ' + String(entry.fatalLine || '');
+      if (!parsed.badLines.includes(mark)) parsed.badLines.push(mark);
+    }
     const result = {
       meta,
       stdout: entry.stdout,
@@ -849,6 +1012,8 @@ async function main() {
       exitCode: code === null || code === undefined ? null : code,
       signal: signal || null,
       spawnError: spawnError || null,
+      fatalAbort: Boolean(entry.fatalAbort),
+      fatalKind: entry.fatalKind || null,
     };
     taskResults.set(meta.id, result);
     ts.status = entry.stuck ? 'timeout' : (code === 0 && parsed.summaryOk ? 'passed' : 'failed');
@@ -866,6 +1031,21 @@ async function main() {
     state.progress.doneTasks += 1;
     finishSuiteIfReady(meta.suite);
     publish(false);
+    if (ts.status === 'failed' && !entry.stuck && !entry.fatalAbort) {
+      const detail = parsed.badLines.length > 0 ? parsed.badLines[0] : (parsed.rawLine || String(result.spawnError || ''));
+      emitAlert({
+        suite: meta.suite,
+        shard: taskShardLabel(meta),
+        level: 'error',
+        kind: 'suite_failed',
+        title: '测试失败',
+        message: meta.suite + ' 未通过（' + lib.round1(duration) + 's，退出码 ' + String(result.exitCode) + '）',
+        detail,
+        elapsedMs: Math.round(duration * 1000),
+        pid: entry.child && entry.child.pid ? entry.child.pid : null,
+        logTail: recentLogLines(meta),
+      });
+    }
     pump();
     if (runningTasks.size === 0 && pendingTasks.length === 0) finishWave();
   }
@@ -880,9 +1060,27 @@ async function main() {
       stuck: false,
       finished: false,
       watchdogTimer: null,
+      warnTimer: null,
+      silenceTimer: null,
+      warnSeconds: 0,
+      historySeconds: 0,
+      hardBudgetSeconds: 0,
+      lastOutputAt: Date.now(),
+      slowWarned: false,
+      silenceWarned: false,
+      fatalAbort: false,
+      fatalKind: '',
+      fatalLine: '',
       stdoutHandler: null,
       stderrHandler: null,
     };
+    const budgetSeconds = Number(meta.watchdogSeconds) || Number(config.watchdog_seconds) || 45;
+    const rawHistorySeconds = Number(lib.estimateSuiteSeconds(meta.suite, config, historyStore.bySuite));
+    const historySeconds = Number.isFinite(rawHistorySeconds) && rawHistorySeconds > 0 ? rawHistorySeconds : 0;
+    const warnSeconds = lib.computeWarnSeconds({ hardSeconds: budgetSeconds, historySeconds });
+    entry.hardBudgetSeconds = budgetSeconds;
+    entry.historySeconds = historySeconds;
+    entry.warnSeconds = warnSeconds;
     ts.status = 'running';
     ts.startedAt = entry.startedAt;
     ts.finishedAt = null;
@@ -931,13 +1129,43 @@ async function main() {
       taskChildProcesses.delete(child);
       finishTask(meta, entry, code, signal, null);
     });
-    const budgetSeconds = Number(meta.watchdogSeconds) || Number(config.watchdog_seconds) || 45;
+    entry.warnTimer = setTimeout(() => {
+      if (entry.finished || entry.slowWarned) return;
+      entry.slowWarned = true;
+      const elapsedMs = Math.max(0, Date.now() - entry.startedAt);
+      emitAlert({
+        suite: meta.suite,
+        shard: taskShardLabel(meta),
+        level: 'warning',
+        kind: 'slow',
+        title: '运行偏慢',
+        message: meta.suite + ' 已运行 ' + Math.round(elapsedMs / 1000) + 's，超过预警线 ' + warnSeconds + 's（硬预算 ' + budgetSeconds + 's，历史估算 ' + lib.round1(historySeconds) + 's）',
+        detail: ts.lastLogLine || '',
+        elapsedMs,
+        pid: child.pid || null,
+        logTail: recentLogLines(meta),
+      });
+    }, Math.max(250, warnSeconds * 1000));
+    scheduleSilenceAlert(entry, meta);
     entry.watchdogTimer = setTimeout(() => {
       if (entry.finished) return;
       entry.stuck = true;
       ts.stuck = true;
-      console.log('WATCHDOG: ' + meta.id + ' 超过预算 ' + budgetSeconds + 's（实测 ' + Math.round((Date.now() - entry.startedAt) / 1000) + 's），已强杀 —— 卡死或性能问题');
-      try { child.kill(); } catch { /* ignore */ }
+      const elapsedMs = Math.max(0, Date.now() - entry.startedAt);
+      emitAlert({
+        suite: meta.suite,
+        shard: taskShardLabel(meta),
+        level: 'error',
+        kind: 'watchdog',
+        title: '超过硬预算，已强制终止',
+        message: meta.suite + ' 超过硬预算 ' + budgetSeconds + 's（实测 ' + Math.round(elapsedMs / 1000) + 's），已强杀，可能卡死或性能异常',
+        detail: ts.lastLogLine || '',
+        elapsedMs,
+        pid: child.pid || null,
+        logTail: recentLogLines(meta),
+      });
+      console.log('WATCHDOG: ' + meta.id + ' 超过预算 ' + budgetSeconds + 's（实测 ' + Math.round(elapsedMs / 1000) + 's），已强杀 —— 卡死或性能问题');
+      killProcessTree(child);
     }, budgetSeconds * 1000);
     ts.startedAt = entry.startedAt;
     publish(false);
@@ -1031,6 +1259,7 @@ async function main() {
           if (ts) ts.durationSeconds = lib.round1((Date.now() - entry.startedAt) / 1000);
         }
         publish(false);
+        writeActiveRun('running');
         pump();
       } catch {
         // keep scheduler alive even if a load sample fails
@@ -1154,6 +1383,7 @@ async function main() {
   }
   historyStore.save(state, suiteDurations, failureLogs);
   publish(true);
+  writeActiveRun('finished');
   if (dashboard) dashboard.flushState();
 
   // stdout contract, same order as legacy runner
@@ -1190,6 +1420,12 @@ async function main() {
     await sleep(opts.lingerMs);
   }
   const exitCode = failMessages.length > 0 || smokeRes.exit !== 0 ? 1 : 0;
+  if (opts.keepAlive && dashboard) {
+    if (opts.open === false) console.log('[scheduler] keep-alive: dashboard available at ' + dashboard.url);
+    else console.log('[scheduler] keep-alive: dashboard available until stopped at ' + dashboard.url);
+    return exitCode;
+  }
+  removeActiveRun();
   try { if (dashboard) await dashboard.close(); } catch { /* ignore */ }
   lock.release();
   return exitCode;

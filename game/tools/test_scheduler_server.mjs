@@ -86,6 +86,7 @@ export async function startDashboardServer(options) {
     onHistoryRun,
     onLogs,
     onCpuCapChange,
+    onShutdown,
   } = options;
   const serverCfg = config.server || {};
   const bindHost = host || serverCfg.host || '127.0.0.1';
@@ -127,6 +128,11 @@ export async function startDashboardServer(options) {
     const wait = immediate ? 0 : Math.max(0, stateThrottleMs - (Date.now() - lastStateSentAt));
     if (wait <= 0) flushState();
     else if (!stateTimer) stateTimer = setTimeout(flushState, wait);
+  }
+
+  function broadcastAlert(payload) {
+    if (clients.size === 0) return;
+    for (const res of clients) sendSse(res, 'alert', payload);
   }
 
   function broadcastLog(payload) {
@@ -178,6 +184,22 @@ export async function startDashboardServer(options) {
       }
       return;
     }
+    if (pathname === '/api/shutdown' && req.method === 'POST') {
+      if (typeof onShutdown !== 'function') {
+        sendJson(res, 503, { ok: false, error: 'shutdown control unavailable' });
+        return;
+      }
+      try {
+        await readRequestBody(req, 4096);
+      } catch (error) {
+        if (error && error.code === 'BODY_TOO_LARGE') sendJson(res, 413, { ok: false, error: 'request body too large' });
+        else sendJson(res, 400, { ok: false, error: String(error && error.message ? error.message : error) });
+        return;
+      }
+      sendJson(res, 200, { ok: true });
+      setImmediate(() => { try { Promise.resolve(onShutdown()).catch(() => {}); } catch { /* ignore */ } });
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       sendText(res, 405, 'method not allowed');
       return;
@@ -217,6 +239,29 @@ export async function startDashboardServer(options) {
     if (pathname === '/favicon.ico') {
       res.writeHead(204);
       res.end();
+      return;
+    }
+    if (pathname === '/api/instance') {
+      const state = currentState();
+      sendJson(res, 200, {
+        ok: true,
+        pid: process.pid,
+        runId: state.runId || null,
+        state: state.status === 'running' ? 'running' : (state.status ? 'finished' : 'starting'),
+        status: state.status || 'starting',
+        port: actualPort,
+        url: 'http://' + bindHost + ':' + actualPort + '/',
+        startedAt: state.startedAt || null,
+        finishedAt: state.finishedAt || null,
+        alertsCount: Array.isArray(state.alerts) ? state.alerts.length : 0,
+        clients: clients.size,
+        now: Date.now(),
+      });
+      return;
+    }
+    if (pathname === '/api/alerts') {
+      const state = currentState();
+      sendJson(res, 200, { alerts: Array.isArray(state.alerts) ? state.alerts : [] });
       return;
     }
     if (pathname === '/api/health') {
@@ -351,6 +396,7 @@ export async function startDashboardServer(options) {
     host: bindHost,
     url: 'http://' + bindHost + ':' + actualPort + '/',
     updateState: scheduleState,
+    broadcastAlert,
     broadcastLog,
     broadcastSnapshot,
     flushState,

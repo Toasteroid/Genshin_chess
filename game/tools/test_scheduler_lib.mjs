@@ -366,3 +366,94 @@ export function slowList(durations) {
     .sort((a, b) => (b[1] - a[1]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     .map(([name, value]) => ({ name, seconds: round1(value) }));
 }
+
+// ---------------------------------------------------------------- P2.5.4 异常即时警报 / 发现
+
+export const DEFAULT_STALL_SILENCE_SECONDS = 12;
+
+const FATAL_ERROR_PATTERNS = [
+  { kind: 'parse_error', re: /\bParse Error:/ },
+  { kind: 'compile_error', re: /\bCompile Error:/ },
+  { kind: 'script_load', re: /Failed to load script\b/ },
+  { kind: 'dependency_compile', re: /Failed to compile depended scripts\b/ },
+  { kind: 'test_resource_load', re: /Failed loading resource:\s*res:\/\/tests\/[^\s]+\.gd\b/ },
+];
+
+export function detectFatalErrorLine(line) {
+  const text = String(line === undefined || line === null ? '' : line);
+  for (const item of FATAL_ERROR_PATTERNS) {
+    if (item.re.test(text)) return item.kind;
+  }
+  return null;
+}
+
+export function computeWarnSeconds({ hardSeconds, historySeconds }) {
+  const hard = Math.max(1, Number(hardSeconds) || WATCHDOG_DEFAULT_SECONDS);
+  const raw = Number(historySeconds);
+  const hist = Number.isFinite(raw) && raw > 0 ? raw : 0;
+  if (hist > 0) {
+    return round1(Math.min(hard * 0.85, Math.max(hard * 0.5, hist * 1.35 + 3)));
+  }
+  return round1(hard * 0.6);
+}
+
+export function makeAlert(input = {}) {
+  const seq = Math.max(0, Math.floor(Number(input.seq) || 0));
+  const level = ['warning', 'error', 'fatal'].includes(input.level) ? input.level : 'warning';
+  const logTail = Array.isArray(input.logTail)
+    ? input.logTail.slice(-12).map((line) => String(line).slice(0, 500))
+    : [];
+  return {
+    seq,
+    id: String(input.id || ('a' + seq)),
+    time: Number(input.time) || Date.now(),
+    runId: input.runId ? String(input.runId) : '',
+    suite: input.suite ? String(input.suite) : '',
+    shard: input.shard === undefined || input.shard === null ? '' : String(input.shard),
+    level,
+    kind: String(input.kind || 'alert'),
+    title: String(input.title || ''),
+    message: String(input.message || ''),
+    detail: String(input.detail || ''),
+    elapsedMs: Math.max(0, Math.round(Number(input.elapsedMs) || 0)),
+    pid: input.pid === undefined || input.pid === null ? null : Number(input.pid),
+    logTail,
+  };
+}
+
+export function normalizeActiveRun(raw) {
+  let data = raw;
+  if (typeof raw === 'string') {
+    try { data = JSON.parse(raw); } catch { return null; }
+  }
+  if (!data || typeof data !== 'object') return null;
+  const pid = Number(data.pid);
+  const port = Number(data.port);
+  const url = String(data.url || '');
+  if (!Number.isFinite(pid) || pid <= 0) return null;
+  if (!Number.isFinite(port) || port <= 0) return null;
+  if (!/^http:\/\/127\.0\.0\.1:\d+\/$/.test(url)) return null;
+  const state = String(data.state || '');
+  if (!['running', 'finished', 'idle'].includes(state)) return null;
+  return {
+    schema_version: 1,
+    pid,
+    runId: String(data.runId || ''),
+    port,
+    url,
+    state,
+    status: data.status ? String(data.status) : null,
+    startedAt: Number(data.startedAt) || null,
+    finishedAt: data.finishedAt ? Number(data.finishedAt) : null,
+    updatedAt: Number(data.updatedAt) || null,
+    alertsCount: Math.max(0, Number(data.alertsCount) || 0),
+    summary: data.summary && typeof data.summary === 'object' ? data.summary : null,
+  };
+}
+
+export function shouldAttachToRun({ instance, pidAlive, reachable }) {
+  if (!instance) return false;
+  if (!pidAlive) return false;
+  if (!reachable) return false;
+  return true;
+}

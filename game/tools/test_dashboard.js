@@ -23,6 +23,9 @@
   var capPostTimer = null;
   var capPostError = null;
   var capErrorTimer = null;
+  var liveAlerts = [];
+  var alertsDismissedSeq = 0;
+  var notifiedAlertSeqs = {};
 
   function cleanText(value) {
     return String(value === undefined || value === null ? '' : value)
@@ -137,14 +140,104 @@
 
   function updateStateFromServer(snapshot) {
     if (!snapshot || typeof snapshot !== 'object') return;
+    var incomingRunId = snapshot.runId ? String(snapshot.runId) : '';
+    if (incomingRunId && liveRunId && incomingRunId !== liveRunId) resetLiveAlerts();
     liveState = snapshot;
-    if (snapshot.runId) liveRunId = snapshot.runId;
+    if (incomingRunId) liveRunId = snapshot.runId;
+    if (Array.isArray(snapshot.alerts)) setLiveAlerts(snapshot.alerts);
     if (!isArchived()) {
       viewState = liveState;
       scheduleRender();
     }
     if (snapshot.status && snapshot.status !== 'running') {
       scheduleHistoryRefresh();
+    }
+  }
+
+  function resetLiveAlerts() {
+    liveAlerts = [];
+    alertsDismissedSeq = 0;
+    notifiedAlertSeqs = {};
+  }
+
+  function setLiveAlerts(list) {
+    var merged = liveAlerts.slice();
+    for (var i = 0; i < list.length; i += 1) {
+      var a = list[i];
+      if (!a || typeof a !== 'object') continue;
+      var seq = Number(a.seq) || 0;
+      var exists = false;
+      for (var j = 0; j < merged.length; j += 1) {
+        if ((Number(merged[j].seq) || 0) === seq && String(merged[j].id || '') === String(a.id || '')) { exists = true; break; }
+      }
+      if (!exists) merged.push(a);
+    }
+    merged.sort(function (x, y) { return (Number(x.seq) || 0) - (Number(y.seq) || 0); });
+    if (merged.length > 200) merged = merged.slice(merged.length - 200);
+    liveAlerts = merged;
+    if (liveState) liveState.alerts = liveAlerts.slice();
+  }
+
+  function mergeLiveAlert(alert) {
+    if (!alert || typeof alert !== 'object') return;
+    var seq = Number(alert.seq) || 0;
+    for (var i = 0; i < liveAlerts.length; i += 1) {
+      if ((Number(liveAlerts[i].seq) || 0) === seq) return;
+    }
+    liveAlerts.push(alert);
+    liveAlerts.sort(function (x, y) { return (Number(x.seq) || 0) - (Number(y.seq) || 0); });
+    if (liveAlerts.length > 200) liveAlerts.shift();
+    if (liveState) liveState.alerts = liveAlerts.slice();
+  }
+
+  function alertsForState(s) {
+    if (!s) return [];
+    if (!isArchived()) return liveAlerts.slice();
+    return Array.isArray(s.alerts) ? s.alerts.slice() : [];
+  }
+
+  function alertLevelText(level) {
+    if (level === 'fatal') return '致命';
+    if (level === 'error') return '错误';
+    if (level === 'warning') return '预警';
+    return '提醒';
+  }
+
+  function handleLiveAlert(alert) {
+    mergeLiveAlert(alert);
+    scheduleRender();
+    notifyBrowser(alert);
+  }
+
+  function notifyBrowser(alert) {
+    if (!alert || archivedRunId) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    var seq = Number(alert.seq) || 0;
+    if (notifiedAlertSeqs[seq]) return;
+    notifiedAlertSeqs[seq] = true;
+    try {
+      var n = new Notification(String(alert.title || '测试调度台警报'), {
+        body: String(alert.message || ''),
+        tag: 'gmat-alert-' + String(alert.id || seq),
+      });
+      n.onclick = function () { try { window.focus(); n.close(); } catch (err) { /* ignore */ } };
+    } catch (err) { /* browser may block notifications */ }
+  }
+
+  function updateNotifyButton() {
+    var btn = $('notifyBtn');
+    if (!btn) return;
+    if (typeof Notification === 'undefined') { btn.hidden = true; return; }
+    btn.hidden = false;
+    if (Notification.permission === 'granted') {
+      btn.textContent = cleanText('桌面通知已开启');
+      btn.disabled = true;
+    } else if (Notification.permission === 'denied') {
+      btn.textContent = cleanText('桌面通知被拒绝');
+      btn.disabled = true;
+    } else {
+      btn.textContent = cleanText('开启桌面通知');
+      btn.disabled = false;
     }
   }
 
@@ -195,6 +288,9 @@
     });
     eventSource.addEventListener('log', function (event) {
       try { handleLiveLog(JSON.parse(event.data)); } catch (err) { /* ignore */ }
+    });
+    eventSource.addEventListener('alert', function (event) {
+      try { handleLiveAlert(JSON.parse(event.data)); } catch (err) { /* ignore */ }
     });
     eventSource.onopen = function () {
       stopPolling();
@@ -964,10 +1060,90 @@
     }
   }
 
+  function renderAlertBanner(s) {
+    var banner = $('alertBanner');
+    if (!banner) return;
+    if (isArchived()) { banner.hidden = true; return; }
+    var list = alertsForState(s);
+    var latest = null;
+    for (var i = list.length - 1; i >= 0; i -= 1) {
+      var a = list[i];
+      if (!a) continue;
+      if (a.level === 'fatal' || a.level === 'error') { latest = a; break; }
+      if (!latest && a.level === 'warning') latest = a;
+    }
+    if (!latest || (Number(latest.seq) || 0) <= alertsDismissedSeq) { banner.hidden = true; return; }
+    banner.hidden = false;
+    var warnOnly = latest.level !== 'fatal' && latest.level !== 'error';
+    banner.className = 'alert-banner' + (warnOnly ? ' warning' : '');
+    setText('alertBannerLevel', alertLevelText(latest.level));
+    setText('alertBannerTitle', latest.title || latest.kind || '异常警报');
+    var meta = [];
+    if (latest.suite) meta.push(latest.suite + (latest.shard ? ' #' + latest.shard : ''));
+    if (latest.elapsedMs) meta.push('已运行 ' + fmtDuration(Number(latest.elapsedMs) / 1000));
+    meta.push(fmtClock(latest.time));
+    setText('alertBannerText', (meta.length ? meta.join('，') + '，' : '') + String(latest.message || latest.detail || ''));
+  }
+
+  function renderAlerts(s) {
+    renderAlertBanner(s);
+    var list = alertsForState(s);
+    var sorted = list.slice().sort(function (a, b) { return (Number(b.seq) || 0) - (Number(a.seq) || 0); });
+    var countNode = $('alertsCount');
+    if (countNode) {
+      countNode.textContent = String(sorted.length);
+      countNode.className = 'alerts-count' + (sorted.length === 0 ? ' zero' : '');
+    }
+    var wrap = $('alertsList');
+    if (!wrap) return;
+    wrap.textContent = '';
+    if (sorted.length === 0) {
+      var empty = el('div', 'alerts-empty', '暂无异常警报，测试运行保持平稳。');
+      empty.id = 'alertsEmpty';
+      wrap.appendChild(empty);
+      return;
+    }
+    var limit = Math.min(sorted.length, 60);
+    for (var i = 0; i < limit; i += 1) {
+      var a = sorted[i] || {};
+      var level = String(a.level || 'warning');
+      var item = el('div', 'alert-item level-' + level);
+      var head = el('div', 'alert-item-head');
+      head.appendChild(el('span', 'alert-level', alertLevelText(level)));
+      head.appendChild(el('strong', 'alert-title', a.title || a.kind || '警报'));
+      var metaParts = [];
+      if (a.suite) metaParts.push(String(a.suite) + (a.shard ? ' #' + String(a.shard) : ''));
+      if (a.elapsedMs) metaParts.push('已运行 ' + fmtDuration(Number(a.elapsedMs) / 1000));
+      metaParts.push(fmtClock(a.time));
+      head.appendChild(el('span', 'alert-meta', metaParts.join('，')));
+      item.appendChild(head);
+      item.appendChild(el('p', 'alert-item-message', a.message || ''));
+      var detailLines = [];
+      if (a.detail) detailLines.push('详情：' + String(a.detail));
+      if (Array.isArray(a.logTail) && a.logTail.length) {
+        detailLines.push('最后日志：');
+        for (var k = 0; k < a.logTail.length; k += 1) detailLines.push(String(a.logTail[k]));
+      }
+      if (detailLines.length > 0) {
+        var det = document.createElement('details');
+        det.className = 'alert-item-detail';
+        var sum = document.createElement('summary');
+        sum.textContent = '查看详情与最后日志';
+        det.appendChild(sum);
+        var pre = document.createElement('pre');
+        pre.textContent = cleanText(detailLines.join('\n'));
+        det.appendChild(pre);
+        item.appendChild(det);
+      }
+      wrap.appendChild(item);
+    }
+  }
+
   function render() {
     var s = currentState();
     if (!s) return;
     renderHeader(s);
+    renderAlerts(s);
     renderOverview(s);
     renderGuards(s);
     renderWorkers(s);
@@ -1065,6 +1241,24 @@
         ensureDrawerLog();
       });
     }
+    var bannerDismiss = $('alertBannerDismiss');
+    if (bannerDismiss) {
+      bannerDismiss.addEventListener('click', function () {
+        if (liveAlerts.length) alertsDismissedSeq = Number(liveAlerts[liveAlerts.length - 1].seq) || 0;
+        scheduleRender();
+      });
+    }
+    var notifyBtn = $('notifyBtn');
+    if (notifyBtn) {
+      notifyBtn.addEventListener('click', function () {
+        if (typeof Notification === 'undefined') return;
+        try {
+          var result = Notification.requestPermission(function () { updateNotifyButton(); });
+          if (result && typeof result.then === 'function') result.then(updateNotifyButton);
+        } catch (err) { /* ignore */ }
+        updateNotifyButton();
+      });
+    }
     var closeBtn = $('drawerClose');
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     var backdrop = $('drawerBackdrop');
@@ -1077,6 +1271,7 @@
 
   function init() {
     bindEvents();
+    updateNotifyButton();
     setConnection('', '连接中');
     var params = new URLSearchParams(location.search || '');
     var noStream = params.get('noStream') === '1';

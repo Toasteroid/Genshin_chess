@@ -41,7 +41,33 @@
     <button id="archivedLiveBtn" class="btn ghost" type="button">回到实时</button>
   </div>
 
+  <div id="alertBanner" class="alert-banner" role="alert" aria-live="assertive" hidden>
+    <div class="alert-banner-main">
+      <span id="alertBannerLevel" class="alert-level-badge">警报</span>
+      <strong id="alertBannerTitle"></strong>
+      <span id="alertBannerText" class="alert-banner-text"></span>
+    </div>
+    <div class="alert-banner-actions">
+      <button id="alertBannerDismiss" class="btn ghost" type="button">知道了</button>
+    </div>
+  </div>
+
   <main>
+    <section id="alertsPanel" class="panel alerts-panel" aria-label="异常警报">
+      <div class="alerts-head">
+        <div class="alerts-head-title">
+          <h2 class="panel-title">异常警报</h2>
+          <span id="alertsCount" class="alerts-count">0</span>
+        </div>
+        <div class="alerts-head-actions">
+          <span class="alerts-hint">致命错误立即终止并告警，慢或静默先预警，到硬预算才终止。</span>
+          <button id="notifyBtn" class="btn ghost" type="button" hidden>开启桌面通知</button>
+        </div>
+      </div>
+      <div id="alertsList" class="alerts-list">
+        <div id="alertsEmpty" class="alerts-empty">暂无异常警报，测试运行保持平稳。</div>
+      </div>
+    </section>
     <section class="overview-grid" aria-label="运行概览">
       <article class="panel progress-panel">
         <div id="progressRing" class="progress-ring" aria-hidden="true">

@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
+import http from 'node:http';
 import * as lib from '../test_scheduler_lib.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -203,7 +204,156 @@ function testSmokeIntegration() {
   check('stdout contains SLOWEST/SLOW_OVER_10s lines', out.includes('SLOWEST=') && out.includes('SLOW_OVER_10s='));
 }
 
-function main() {
+
+function testP254Helpers() {
+  console.log('=== P2.5.4 alert & discovery helpers ===');
+  check('fatal parse error detected', lib.detectFatalErrorLine('SCRIPT ERROR: Parse Error: boom') === 'parse_error');
+  check('runtime script error not treated as fatal compile/load error', lib.detectFatalErrorLine('SCRIPT ERROR: Invalid call') === null);
+  check('fatal load script detected', lib.detectFatalErrorLine('ERROR: Failed to load script "res://tests/x.gd"') === 'script_load');
+  check('normal log line not fatal', lib.detectFatalErrorLine('OK   normal test line') === null);
+  check('warn threshold with history', lib.computeWarnSeconds({ hardSeconds: 240, historySeconds: 110 }) === 151.5);
+  check('warn threshold without history (60%)', lib.computeWarnSeconds({ hardSeconds: 45, historySeconds: 0 }) === 27);
+  const alert = lib.makeAlert({ seq: 3, runId: 'r1', suite: 'x.gd', level: 'fatal', kind: 'fatal_error', title: 't', message: 'm', elapsedMs: 12.6, logTail: ['a', 'b'] });
+  check('alert normalized fields', alert.seq === 3 && alert.level === 'fatal' && alert.elapsedMs === 13 && alert.logTail.length === 2 && alert.id === 'a3');
+  check('alert level validation fallback', lib.makeAlert({ level: 'bogus' }).level === 'warning');
+  const active = lib.normalizeActiveRun(JSON.stringify({ pid: 123, port: 8787, url: 'http://127.0.0.1:8787/', runId: 'r1', state: 'running', extra: 1 }));
+  check('active run valid', active && active.pid === 123 && active.port === 8787 && active.state === 'running');
+  check('active run rejects bad url', lib.normalizeActiveRun({ pid: 1, port: 1, url: 'http://example.com/', state: 'running' }) === null);
+  check('attach requires pid & reachable', lib.shouldAttachToRun({ instance: active, pidAlive: true, reachable: true }) === true
+    && lib.shouldAttachToRun({ instance: active, pidAlive: false, reachable: true }) === false
+    && lib.shouldAttachToRun({ instance: active, pidAlive: true, reachable: false }) === false);
+  const html = fs.readFileSync(path.join(toolsDir, 'test_dashboard.html'), 'utf8');
+  const js = fs.readFileSync(path.join(toolsDir, 'test_dashboard.js'), 'utf8');
+  const trayPath = path.join(toolsDir, 'test_scheduler_tray.ps1');
+  const vbsPath = path.join(toolsDir, 'open_test_dashboard.vbs');
+  const tray = fs.existsSync(trayPath) ? fs.readFileSync(trayPath, 'utf8') : '';
+  const vbs = fs.existsSync(vbsPath) ? fs.readFileSync(vbsPath, 'utf8') : '';
+  check('dashboard has alert banner & alerts list & notify button', html.includes('id="alertBanner"') && html.includes('id="alertsList"') && html.includes('id="notifyBtn"'));
+  check('dashboard JS handles alert SSE & browser notification', js.includes("addEventListener('alert'") && js.includes('function handleLiveAlert') && js.includes('function notifyBrowser') && js.includes('function renderAlerts'));
+  check('dashboard JS contains no static pipe separator', !js.includes(' ' + String.fromCharCode(124) + ' '));
+  const dot = String.fromCharCode(183);
+  check('tray/VBS files exist and contain no middle-dot separator', Boolean(tray) && Boolean(vbs) && !tray.includes(dot) && !vbs.includes(dot));
+  check('tray script hides node process & supports tray notifications & shutdown', tray.includes('NotifyIcon') && tray.includes('WindowStyle Hidden') && tray.includes('ShowBalloonTip') && tray.includes('/api/shutdown') && tray.includes('/api/instance'));
+  check('VBS launches PowerShell hidden without console', vbs.includes('powershell.exe') && vbs.includes('-WindowStyle Hidden') && vbs.includes('sh.Run cmd, 0, False'));
+}
+
+function testP254FatalIntegration() {
+  console.log('=== P2.5.4 fatal error immediate abort & alert integration ===');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gmat_p254_fatal_'));
+  const fakeName = 'test__p254_fatal_fake.gd';
+  const fakePath = path.join(gameDir, 'tests', fakeName);
+  const scheduler = path.join(toolsDir, 'test_scheduler.mjs');
+  try {
+    const lines = ['extends SceneTree', 'func _initialize() -> void:', '	print("SCRIPT ERROR: Parse Error: p254 fake fatal")', '	# intentionally no quit'];
+    fs.writeFileSync(fakePath, lines.join('\n') + '\n', 'utf8');
+    const started = Date.now();
+    const result = spawnSync(process.execPath, [scheduler, '--filter', fakeName, '--workers', '1', '--port', '0', '--data-dir', tmp, '--no-lock'], {
+      cwd: gameDir,
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    const wall = (Date.now() - started) / 1000;
+    const out = String(result.stdout || '') + String(result.stderr || '');
+    check('scheduler exits nonzero for fatal test', result.status !== 0);
+    check('fatal abort does not wait 45s watchdog (wall=' + lib.round1(wall) + 's)', wall < 20);
+    check('stdout contains fatal alert line', out.includes('ALERT[fatal]') && out.includes('fatal_error'));
+    const alertsFile = path.join(tmp, 'alerts.jsonl');
+    let alerts = [];
+    try {
+      alerts = fs.readFileSync(alertsFile, 'utf8').split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+    } catch { alerts = []; }
+    const fatal = alerts.find((a) => a.kind === 'fatal_error');
+    check('alerts.jsonl records fatal alert', Boolean(fatal) && fatal.level === 'fatal' && fatal.suite === fakeName && fatal.elapsedMs < 5000);
+    check('last_alert.json records latest alert', fs.existsSync(path.join(tmp, 'last_alert.json')));
+    check('active_run.json cleaned after normal exit', !fs.existsSync(path.join(tmp, 'active_run.json')));
+  } finally {
+    try { if (fs.existsSync(fakePath)) fs.unlinkSync(fakePath); } catch { /* ignore */ }
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+function httpJson(url, method = 'GET') {
+  return new Promise((resolve, reject) => {
+    const req = http.request(url, { method, timeout: 2000 }, (res) => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { text += chunk; });
+      res.on('end', () => {
+        try { resolve({ status: res.statusCode, data: text ? JSON.parse(text) : null }); }
+        catch (error) { reject(error); }
+      });
+    });
+    req.on('timeout', () => { req.destroy(new Error('timeout')); });
+    req.on('error', reject);
+    if (method !== 'GET') req.write('{}');
+    req.end();
+  });
+}
+
+async function testP254KeepAliveDiscovery() {
+  console.log('=== P2.5.4 keep-alive instance discovery & alert endpoints ===');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gmat_p254_keep_'));
+  const scheduler = path.join(toolsDir, 'test_scheduler.mjs');
+  const child = spawn(process.execPath, [scheduler, '--filter', 'test_ai_behavior_metrics.gd', '--workers', '1', '--port', '0', '--keep-alive', '--no-lock', '--data-dir', tmp], {
+    cwd: gameDir,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let out = '';
+  child.stdout.on('data', (chunk) => { out += String(chunk); });
+  child.stderr.on('data', (chunk) => { out += String(chunk); });
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  try {
+    let active = null;
+    let instance = null;
+    for (let i = 0; i < 120; i += 1) {
+      await sleep(250);
+      const activePath = path.join(tmp, 'active_run.json');
+      if (!fs.existsSync(activePath)) continue;
+      try {
+        const raw = fs.readFileSync(activePath, 'utf8');
+        active = lib.normalizeActiveRun(raw);
+        if (!active) continue;
+        const res = await httpJson(active.url + 'api/instance');
+        if (res.status === 200 && res.data && res.data.ok) { instance = res.data; break; }
+      } catch { /* retry */ }
+      if (child.exitCode !== null) break;
+    }
+    check('active_run.json discoverable while backend alive', Boolean(active));
+    check('instance endpoint reports same pid/url', Boolean(instance) && instance.pid === child.pid && instance.url === (active && active.url));
+    check('instance endpoint reports running/finished state', Boolean(instance) && ['running', 'finished'].includes(instance.state));
+    if (instance) {
+      let finished = false;
+      for (let w = 0; w < 120; w += 1) {
+        try {
+          const instRes = await httpJson(instance.url + 'api/instance');
+          if (instRes.status === 200 && instRes.data && instRes.data.state === 'finished') { finished = true; break; }
+        } catch { /* retry */ }
+        await sleep(250);
+      }
+      check('keep-alive backend stays alive after run finishes', finished);
+      const stateRes = await httpJson(instance.url + 'api/state');
+      check('state endpoint includes alerts array', stateRes.status === 200 && Array.isArray(stateRes.data && stateRes.data.alerts));
+      const alertsRes = await httpJson(instance.url + 'api/alerts');
+      check('alerts endpoint returns array', alertsRes.status === 200 && Array.isArray(alertsRes.data && alertsRes.data.alerts));
+      const shutdown = await httpJson(instance.url + 'api/shutdown', 'POST');
+      check('shutdown endpoint acknowledges', shutdown.status === 200 && shutdown.data && shutdown.data.ok === true);
+    }
+    const exitCode = await new Promise((resolve) => {
+      if (child.exitCode !== null) { resolve(child.exitCode); return; }
+      const timer = setTimeout(() => resolve('timeout'), 8000);
+      child.once('exit', (code) => { clearTimeout(timer); resolve(code); });
+    });
+    check('keep-alive backend stops cleanly on shutdown (exit=' + String(exitCode) + ')', exitCode === 0);
+    check('active_run.json removed after shutdown', !fs.existsSync(path.join(tmp, 'active_run.json')));
+    check('keep-alive stdout contract still complete', out.includes('SUITES=1') && out.includes('FAILSUITES=0'));
+  } finally {
+    if (child.exitCode === null) { try { child.kill(); } catch { /* ignore */ } }
+    await sleep(200);
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+async function main() {
   console.log('=== P2.5 test scheduler self-tests ===');
   testDiscovery();
   testShardingAndPlan();
@@ -213,9 +363,12 @@ function main() {
   testDashboardTextPolicy();
   testCpuCapCliRejectsInvalid();
   testSmokeIntegration();
+  testP254Helpers();
+  testP254FatalIntegration();
+  await testP254KeepAliveDiscovery();
   console.log('');
   console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');
   process.exitCode = failures > 0 ? 1 : 0;
 }
 
-main();
+main().catch((error) => { console.error(error); process.exitCode = 1; });

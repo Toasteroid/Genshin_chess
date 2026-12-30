@@ -79,5 +79,6 @@
   "history": {
     "max_runs": 40,
     "max_failure_log_bytes": 200000
-  }
+  },
+  "stall_silence_seconds": 12
 }
