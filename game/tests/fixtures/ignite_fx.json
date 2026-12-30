@@ -1,0 +1,46 @@
+{
+  "volume": "shared",
+  "id": "ignite_fx",
+  "_comment": "测试专用：纵火狂正前方 3 格燃烧特效（命中单位挂小人 / 未命中或空地播地块）；不是生产关卡。",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "vesna",
+      "side": "PLAYER",
+      "cell": [
+        6,
+        5
+      ],
+      "main_weapon": "sniper_01"
+    },
+    {
+      "unit_id": 2,
+      "config": "vesna",
+      "side": "PLAYER",
+      "cell": [
+        8,
+        5
+      ],
+      "main_weapon": "sniper_01"
+    },
+    {
+      "unit_id": 11,
+      "config": "fatui_7thguard_arsonist",
+      "side": "ENEMY",
+      "cell": [
+        5,
+        5
+      ],
+      "main_weapon": "fatui_rifle"
+    }
+  ]
+}

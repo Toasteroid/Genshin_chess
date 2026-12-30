@@ -224,7 +224,7 @@ func _test_block_events_all_armor_actions() -> void:
 	var ac: UnitState = sc_area.unit_by_id(1)
 	var at: UnitState = sc_area.unit_by_id(2)
 	_high_armor(at)
-	ac.set_area_strike(Vector2i(10, 5), [Vector2i(10, 5)], 12, "test_area")
+	ac.add_area_strike(Vector2i(10, 5), [Vector2i(10, 5)], 12, "test_area")
 	var ae: Array = []
 	var area: AreaStrikeAction = AreaStrikeAction.new(ac, sc_area.units, sc_area.grid, ae, _balance)
 	area.step()

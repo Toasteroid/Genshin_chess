@@ -50,9 +50,11 @@ func _test_diagonal_scroll() -> void:
 	for node: Node in page.find_children("*", "PanelContainer", true, false):
 		if node.has_meta("level_id"):
 			cards.append(node as Control)
-	_check("三个关卡面板（数据驱动）", cards.size() == 3)
-	var panels_have_style: bool = cards.size() == 3
-	var panels_same_size: bool = cards.size() == 3
+	# 面板数量完全数据驱动：campaign.json 沃雅妮莎线有几个节点就有几块（2026-12-29 加入 vol5 后为 5）。
+	var expected: int = page._levels.size()
+	_check("关卡面板数 = 本线关卡数（%d；数据驱动）" % expected, expected >= 4 and cards.size() == expected)
+	var panels_have_style: bool = cards.size() == expected
+	var panels_same_size: bool = cards.size() == expected
 	for card: Control in cards:
 		var style: StyleBoxTexture = card.get_theme_stylebox("panel") as StyleBoxTexture
 		if style == null or style.texture == null \
@@ -61,23 +63,29 @@ func _test_diagonal_scroll() -> void:
 		if absf(card.size.x - 900.0) > 1.0 or absf(card.size.y - 268.0) > 1.0:
 			panels_same_size = false
 	_check("面板均使用斜向面板皮", panels_have_style)
-	_check("三块面板等大且为 900×268（%s）" % (str(cards[0].size) if cards.size() > 0 else "<无>"),
+	_check("四块面板等大且为 900×268（%s）" % (str(cards[0].size) if cards.size() > 0 else "<无>"),
 		panels_same_size)
-	var stagger_dy: float = cards[1].position.y - cards[0].position.y if cards.size() == 3 else 0.0
-	var stagger_dx: float = cards[1].position.x - cards[0].position.x if cards.size() == 3 else 0.0
+	var stagger_dy: float = cards[1].position.y - cards[0].position.y if cards.size() == expected else 0.0
+	var stagger_dx: float = cards[1].position.x - cards[0].position.x if cards.size() == expected else 0.0
 	var rail_slope: float = scroller.slope
 	_check("面板沿斜轨错位（dx=%.1f dy=%.1f slope=%.3f）" % [stagger_dx, stagger_dy, rail_slope],
-		cards.size() == 3 and stagger_dy > 200.0 and stagger_dx < -20.0
+		cards.size() == expected and stagger_dy > 200.0 and stagger_dx < -20.0
 		and absf(-stagger_dx / stagger_dy - rail_slope) < 0.01)
 
-	# 初始：三关都至少露出标题区域（行首都落在视口内），但内容高度略大于视口。
+	# 四关：前三块面板初始在视口内；第 4 块（vol4）通过斜向滚动到达，内容总高大于视口。
 	var normal_max: float = scroller.normal_max()
-	var all_titles_reachable: bool = cards.size() == 3
-	for card: Control in cards:
-		if card.position.y >= scroller.size.y:
-			all_titles_reachable = false
-	_check("初始三关都显示，但内容略高于视口（normal_max=%.1f）" % normal_max,
-		all_titles_reachable and normal_max > 20.0 and normal_max <= 140.0)
+	var first_three_visible: bool = cards.size() == expected
+	for i: int in mini(3, cards.size()):
+		if cards[i].position.y >= scroller.size.y:
+			first_three_visible = false
+	# 第 4 关起（vol4 / vol5）都在内容内、靠斜向滚动到达。
+	var rest_in_content: bool = cards.size() == expected and cards.size() > 3
+	for i: int in range(3, cards.size()):
+		if cards[i].position.y >= page.scroll_content.size.y:
+			rest_in_content = false
+	_check("前三关初始可见；其余关卡在内容内、可滚动到达（normal_max=%.1f）" % normal_max,
+		first_three_visible and rest_in_content
+		and normal_max > 200.0 and normal_max <= 260.0 * float(expected - 1))
 
 	# 斜向滚动条的轨道和 handle 都是斜的。
 	var track: PackedVector2Array = bar.track_points()
@@ -263,14 +271,16 @@ func _test_route_tabs_and_divider() -> void:
 	progress_value = page.find_child("ProgressValue", true, false) as Label
 	# 切回时重建 PanelContainer；带自动换行的描述若在 0 宽时入树会把行高撑成数千像素
 	# （用户 2026-12-25 报障），所以必须同时断言切回后三张卡仍是 900×268。
-	var cards_back_size_ok: bool = cards_back.size() == 3
+	var expected: int = page._levels.size()
+	var cards_back_size_ok: bool = cards_back.size() == expected
 	for card: Control in cards_back:
 		if absf(card.size.x - 900.0) > 1.0 or absf(card.size.y - 268.0) > 1.0:
 			cards_back_size_ok = false
-	_check("切回沃雅妮莎线：三关恢复、卡高仍 900×268、滚动条恢复、进度 00 / 03",
-		cards_back.size() == 3 and cards_back_size_ok
+	var progress_expected: String = "00 / %02d" % expected
+	_check("切回沃雅妮莎线：%d 关恢复、卡高仍 900×268、滚动条恢复、进度 %s" % [expected, progress_expected],
+		cards_back.size() == expected and cards_back_size_ok
 		and page.scroll_area != null and page.scrollbar != null
-		and progress_value != null and progress_value.text == "00 / 03")
+		and progress_value != null and progress_value.text == progress_expected)
 
 	page.queue_free()
 	await _frames(3)

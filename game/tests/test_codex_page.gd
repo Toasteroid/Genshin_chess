@@ -22,7 +22,14 @@ func _run() -> void:
 	var enemies: Array = tabs.get("enemies", []) as Array
 	_check("角色条目 2（%d）" % characters.size(), characters.size() == 2)
 	_check("NPC 条目 8（%d）" % npcs.size(), npcs.size() == 8)
-	_check("敌人条目 8（%d）" % enemies.size(), enemies.size() == 8)
+	_check("敌人条目 17（%d）" % enemies.size(), enemies.size() == 17)
+	var vol5_enemies: Array[String] = ["fatui_psychics", "fatui_psychics_marshal", "fatui_commander", "fatui_commissar",
+		"fatui_meteorology", "fatui_houndtrainer", "fatui_husky", "fatui_biochemicals", "Vesna_alter"]
+	var vol5_missing: Array[String] = []
+	for eid: String in vol5_enemies:
+		if _find_summary(enemies, eid).is_empty():
+			vol5_missing.append(eid)
+	_check("第五章 9 个敌人全部进入图鉴（缺 %s）" % str(vol5_missing), vol5_missing.is_empty())
 	_check("旧 data/codex 清单与文档 NPC 清单已退役",
 		not FileAccess.file_exists("res://data/codex/codex.json")
 		and not FileAccess.file_exists("res://data/codex/npc_docs.json")

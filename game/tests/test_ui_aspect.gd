@@ -139,13 +139,20 @@ func _test_pages_fit() -> void:
 			_check("%s 在 %d×%d 铺满（%s）" % [scene_path.get_file(), size.x, size.y, str(page_size)],
 				page_size.x >= float(size.x) - 2.0 and page_size.y >= float(size.y) - 2.0)
 			var outside: Array[String] = []
+			# 选关页是斜向滚动列表（4 关超过一屏）：按钮允许在视口下方，但必须横向在页内、纵向在滚动内容内（可滚到）。
+			var scroll_content: Control = null
+			if scene_path.ends_with("level_select.tscn"):
+				scroll_content = page.get("scroll_content") as Control
 			for node: Node in page.find_children("*", "Button", true, false):
 				var button: Button = node as Button
 				if button == null or not button.is_visible_in_tree():
 					continue
 				var rect: Rect2 = button.get_global_rect()
+				var limit_y: float = float(size.y) + 2.0
+				if scroll_content != null:
+					limit_y = scroll_content.get_global_rect().end.y + 2.0
 				if rect.position.x < -2.0 or rect.position.y < -2.0 \
-						or rect.end.x > float(size.x) + 2.0 or rect.end.y > float(size.y) + 2.0:
+						or rect.end.x > float(size.x) + 2.0 or rect.end.y > limit_y:
 					outside.append("%s%s" % [button.name, str(rect)])
 			_check("%s 在 %d×%d 的按钮都在视口内（越界 %d：%s）" % [
 				scene_path.get_file(), size.x, size.y, outside.size(), str(outside.slice(0, 3))],

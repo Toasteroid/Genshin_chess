@@ -24,7 +24,7 @@ New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 # 除下面三个重套件外，任何套件超过 45s 都按「卡死/性能问题」处理。
 $watchdogSeconds = 45
 # 唯一例外（24 路实测）：20 局存档对拍 ~80s、vol3 真实点击 ~36s、betegale 真实点击 ~16s。
-$heavyBudget = @{ 'test_save_random_parity.gd' = 120; 'test_betegale_click.gd' = 150; 'test_vol3_click_flow.gd' = 90 }
+$heavyBudget = @{ 'test_save_random_parity.gd' = 120; 'test_betegale_click.gd' = 150; 'test_vol3_click_flow.gd' = 90; 'test_vol5_full_click_flow.gd' = 240 }
 # 2026-12-27 提速：把最慢套件按环境变量 GMAT_SHARD=i/n 分片并行（同一套件多进程，断言累计不变）。
 $shardPlan = @{ 'test_save_random_parity.gd' = 4 }
 $godot = 'D:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
@@ -35,7 +35,7 @@ if ($Concurrency -le 0) {
 $tests = Get-ChildItem (Join-Path $proj 'tests') -Filter $Filter | Select-Object -ExpandProperty Name
 # 长尾优先：按实测耗时从长到短把慢套件排到队首（未列出的套件按字母序跟在后面）。
 $slowFirst = @(
-    'test_save_random_parity.gd', 'test_vol3_click_flow.gd', 'test_story_skip_midcombat.gd',
+    'test_vol5_full_click_flow.gd', 'test_save_random_parity.gd', 'test_vol3_click_flow.gd', 'test_story_skip_midcombat.gd',
     'test_pacing_timing.gd', 'test_move_range_bfs.gd', 'test_betegale_click.gd',
     'test_story_ending.gd', 'test_story_skip_orders.gd'
 )
@@ -137,6 +137,23 @@ if ($nodeExe) {
     }
 } else {
     Write-Output 'ARCH_GUARD=SKIPPED(node not found: shared-layer chapter-literal / dependency guard did NOT run)'
+}
+# Generated-artifact freshness guard (node): editor_assets.json / unit_roster.json / map_editor.html
+# must equal what their generators recompute right now (2026-12-31, REGRESSIONS 43: stale asset_index).
+# ASCII-only on purpose: keep this gate block CJK-free (same reason as the ARCH_GUARD block above).
+if ($nodeExe) {
+    $freshScript = Join-Path $proj 'tools/tests/test_generated_data_fresh.mjs'
+    $freshOut = & $nodePath $freshScript 2>&1
+    $freshExit = $LASTEXITCODE
+    if ($freshExit -eq 0) {
+        Write-Output 'FRESH_GUARD=PASS'
+    } else {
+        Write-Output 'FRESH_GUARD=FAIL'
+        $freshOut | Where-Object { $_ -match 'FAIL' } | ForEach-Object { Write-Output ('  ' + $_) }
+        $fails += ('test_generated_data_fresh.mjs: ' + [string]($freshOut | Select-Object -Last 1))
+    }
+} else {
+    Write-Output 'FRESH_GUARD=SKIPPED(node not found: generated-artifact freshness guard did NOT run)'
 }
 # Commit-message guard self-test (DEVELOPMENT.md 10/12): required fields + baseline must never be committed alone.
 if ($nodeExe) {

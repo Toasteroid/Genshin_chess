@@ -2,7 +2,8 @@ extends SceneTree
 ## 头像自动裁切守卫（2026-12-27 用户报障：部分敌人/NPC/角色头像裁歪、切头；图鉴/行动轴/一切应用）。
 ## 数据面：game/data/ui/avatar_heads.json（由 game/tools/avatar_head_crop.py 生成，含检测方法与归一化头部框）。
 ## 断言：
-##   ① 元数据完整：19 avatar_pic + 24 avatar_circle，源立绘存在，检测方法在白名单；
+##   ① 元数据完整：23 avatar_pic + 25 avatar_circle，源立绘存在，检测方法在白名单；
+##      （vol4 补：3 名新民兵 Jeremia/Semion/Yevgeniya + 假人/靶子头像键 Alyosha / Alyosha-strike）
 ##   ② avatar_pic 头部构图：水平居中（cx 0.44–0.56）、顶部 4–14%、底部 48–62%、宽 ≤0.62，
 ##      且完整落在行动轴顶部 62% 头部裁切（TurnOrderBar.HEAD_CROP_HEIGHT_RATIO）内；
 ##   ③ avatar_circle：文件尺寸符合契约、四角透明/中心不透明、头部落在圆内安全区。
@@ -11,16 +12,16 @@ const META_PATH: String = "res://data/ui/avatar_heads.json"
 const PIC_DIR: String = "res://assets/ui/avatar/avatar_pic/"
 const CIRCLE_DIR: String = "res://assets/ui/avatar/avatar_circle/"
 const REQUIRED_PIC_KEYS: Array[String] = [
-	"Alyosha-strike", "Anisya", "Layla-shield", "Linnea-support", "Maxim",
-	"Nicole-shield", "Prasatige-shield", "Sandrone-strike", "Vesna-strike",
-	"Visage-strike", "Vodyanitsa-support",
+	"Alyosha", "Alyosha-strike", "Anisya", "Jeremia", "Layla-shield", "Linnea-support", "Maxim",
+	"Nicole-shield", "Prasatige-shield", "Sandrone-strike", "Semion", "Vesna-strike", "Vesna_Alter",
+	"Visage-strike", "Vodyanitsa-support", "Yevgeniya",
 	"fatui_7thguard_arsonist", "fatui_7thguard_captain", "fatui_blizzard_artillery",
 	"fatui_ghost", "fatui_guerrilla", "fatui_line_infantry", "fatui_mutant", "fatui_towerguard",
 ]
 const REQUIRED_CIRCLE_KEYS: Array[String] = [
-	"Alyosha", "Anisya", "Jeremia", "Maxim", "Prasatige", "Semion", "Visage", "Yevgeniya",
+	"Alyosha", "Alyosha-strike", "Anisya", "Jeremia", "Maxim", "Prasatige", "Semion", "Visage", "Yevgeniya",
 	"Layla-shield", "Linnea-support", "Nicole-shield", "Prasatige-shield",
-	"Sandrone-strike", "Vesna-strike", "Visage-strike", "Vodyanitsa-support",
+	"Sandrone-strike", "Vesna-strike", "Vesna_Alter", "Visage-strike", "Vodyanitsa-support",
 	"fatui_7thguard_arsonist", "fatui_7thguard_captain", "fatui_blizzard_artillery",
 	"fatui_ghost", "fatui_guerrilla", "fatui_line_infantry", "fatui_mutant", "fatui_towerguard",
 ]
@@ -42,8 +43,10 @@ func _run() -> void:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
 		if parsed is Dictionary:
 			meta = parsed as Dictionary
-	_check("元数据存在、schema_version=1、43 个输出（19 pic + 24 circle）",
-		meta.get("schema_version", 0) == 1 and (meta.get("outputs", {}) as Dictionary).size() == 43)
+	_check("元数据存在、schema_version=1、64 个输出（31 pic + 33 circle；含第五章 7 个新敌人头像与 BOSS 薇斯纳 Alter）",
+		meta.get("schema_version", 0) == 1 and (meta.get("outputs", {}) as Dictionary).size() == 64
+		and outputs_has_pic(meta, "fatui_commander") and outputs_has_pic(meta, "fatui_psychics")
+		and outputs_has_pic(meta, "fatui_husky") and outputs_has_pic(meta, "Vesna_Alter"))
 	var outputs: Dictionary = meta.get("outputs", {}) as Dictionary
 	var missing_keys: Array[String] = []
 	for key: String in REQUIRED_PIC_KEYS:
@@ -52,7 +55,7 @@ func _run() -> void:
 	for key: String in REQUIRED_CIRCLE_KEYS:
 		if not outputs.has("avatar_circle/%s.png" % key):
 			missing_keys.append("circle:" + key)
-	_check("19 个 avatar_pic 与 24 个 avatar_circle 输出均有元数据（缺 %s）" % str(missing_keys), missing_keys.is_empty())
+	_check("23 个 avatar_pic 与 25 个 avatar_circle 输出均有元数据（缺 %s）" % str(missing_keys), missing_keys.is_empty())
 
 	var bad_pic: Array[String] = []
 	var bad_size_pic: Array[String] = []
@@ -73,7 +76,7 @@ func _run() -> void:
 		var src: String = str(entry.get("source", ""))
 		if not src.begins_with("res://") or not ResourceLoader.exists(src):
 			bad_missing_src.append(key + ":" + src)
-	_check("19 个 avatar_pic 文件存在且尺寸与元数据一致（异常 %s）" % str(bad_size_pic), bad_pic.is_empty() and bad_size_pic.is_empty())
+	_check("23 个 avatar_pic 文件存在且尺寸与元数据一致（异常 %s）" % str(bad_size_pic), bad_pic.is_empty() and bad_size_pic.is_empty())
 	_check("avatar_pic 源立绘全部存在（异常 %s）" % str(bad_missing_src), bad_missing_src.is_empty())
 
 	var bad_cx: Array[String] = []
@@ -145,7 +148,7 @@ func _run() -> void:
 		var bottom: float = float(oh.get("y", -1.0)) + float(oh.get("h", 0.0))
 		if not (cx >= 0.44 and cx <= 0.56 and top >= 0.06 and bottom <= 0.92):
 			bad_circle_head.append("%s:cx=%.2f,top=%.2f,bottom=%.2f" % [key, cx, top, bottom])
-	_check("24 个 avatar_circle 文件存在且为 256/512 正方形（异常 %s）" % str(bad_circle), bad_circle.is_empty())
+	_check("25 个 avatar_circle 文件存在且为 256/512 正方形（异常 %s）" % str(bad_circle), bad_circle.is_empty())
 	_check("avatar_circle 四角透明、中心不透明（异常 %s）" % str(bad_circle_alpha), bad_circle_alpha.is_empty())
 	_check("avatar_circle 头部落在圆内安全区（cx 0.44–0.56、0.06≤top、bottom≤0.92；异常 %s）" % str(bad_circle_head), bad_circle_head.is_empty())
 
@@ -161,6 +164,10 @@ func _run() -> void:
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+func outputs_has_pic(meta: Dictionary, key: String) -> bool:
+	return (meta.get("outputs", {}) as Dictionary).has("avatar_pic/%s.png" % key)
 
 
 func _check(label: String, ok: bool) -> void:

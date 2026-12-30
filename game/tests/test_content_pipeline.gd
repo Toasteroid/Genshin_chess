@@ -21,7 +21,14 @@ func _initialize() -> void:
 	_check("Registry 解析单位配置", not config.is_empty() and str(config.get("id", "")) == "alyosha")
 	_check("单位配置带 schema_version", int(config.get("schema_version", 0)) >= 1)
 	_check("单位配置带 ai_profile", str(config.get("ai_profile", "")) == "default")
-	_check("阿廖莎被授予监视反应", (config.get("reactions", []) as Array).has("overwatch"))
+	# 用户 2026-12-30 第 2 轮 bug 1：监视改由「配备任意远程武器」自动授予（data/reactions/overwatch.json
+	# requires_ranged_weapon），角色 JSON 不再重复写 reactions:["overwatch"]（旧数据写的会被视为平行数据面）。
+	var wreg_mon: WeaponRegistry = WeaponRegistry.new()
+	wreg_mon.load_all()
+	var alyosha_main: WeaponDefinition = wreg_mon.get_definition(str((config.get("equipment", {}) as Dictionary).get("main", "")))
+	_check("阿廖莎装备远程主武器且角色 JSON 不再重复声明 overwatch 反应（改由武器自动授予）",
+		alyosha_main != null and not alyosha_main.is_melee()
+		and not (config.get("reactions", []) as Array).has("overwatch"))
 	var skill_ids: Array = config.get("skills", []) as Array
 	_check("单位技能已拆成独立 ID", not skill_ids.is_empty() and skill_ids[0] is String)
 	var skill_data: Dictionary = registry.load_skill(str(skill_ids[0]))

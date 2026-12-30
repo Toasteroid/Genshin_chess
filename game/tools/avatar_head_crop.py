@@ -91,8 +91,15 @@ MODELS = {
 
 # avatar_pic 输出名 -> 源立绘（相对 full_pic_in_scenerio）
 PIC_SOURCES = {
+    # 假人（training_dummy / vol4_training_dummy*）与 alyosha / fae_survivor 单位配置用的是 "Alyosha"；
+    # vol1/vol2 地图内联条目与旧名用 "Alyosha-strike"（同一个源立绘：阿廖莎）。
+    "Alyosha": "npc/npc_Alyosha_Lindbeck_V.png",
     "Alyosha-strike": "npc/npc_Alyosha_Lindbeck_V.png",
     "Anisya": "npc/npc_Anisya_Gorbunov_IV.png",
+    # vol4 三名新民兵（Jeremia / Semion / Yevgeniya）：HUD 大头像 + 行动轴横版头像使用 avatar_pic。
+    "Jeremia": "npc/npc_Jeremia_Chernienko_IV.png",
+    "Semion": "npc/npc_Semion_Eghove_XIII.png",
+    "Yevgeniya": "npc/npc_Yevgeniya_Shalaev_IX.png",
     "Layla-shield": "Layla-shield.png",
     "Linnea-support": "Linnea-support.png",
     "Maxim": "npc/npc_Maxim_Kozyrev_X.png",
@@ -110,10 +117,23 @@ PIC_SOURCES = {
     "fatui_line_infantry": "enemy/fatui_line_infantry.png",
     "fatui_mutant": "enemy/fatui_mutant.png",
     "fatui_towerguard": "enemy/fatui_towerguard.png",
+    # vol5 新敌人（用户 2026-12-30：(3) 图鉴缺新敌人条目）：从各自立绘自动裁头 → avatar_pic / avatar_circle
+    "fatui_biochemicals": "enemy/fatui_biochemicals.png",
+    "fatui_commander": "enemy/fatui_commander.png",
+    "fatui_commissar": "enemy/fatui_commissar.png",
+    "fatui_houndtrainer": "enemy/fatui_houndtrainer.png",
+    "fatui_meteorology": "enemy/fatui_meteorology.png",
+    "fatui_psychics": "enemy/fatui_psychics.png",
+    # 战犬哈士奇（用户 2026-12-30 审核通过 game_material job imy9np4w74601fb → enemy/fatui_husky.png）
+    "fatui_husky": "enemy/fatui_husky.png",
+    # 薇斯纳 Alter（BOSS，用户 2026-12-30 审核通过 game_material job imy9ou28ab52803 头肩像 → enemy/Vesna_Alter_head.png，已去绿幕残色）
+    "Vesna_Alter": "enemy/Vesna_Alter_head.png",
 }
 # avatar_circle 输出名 -> 源（"pic" 表示由新 avatar_pic 烘培；否则为 NPC 立绘相对路径）
 CIRCLE_SOURCES = {
     "Alyosha": "npc/npc_Alyosha_Lindbeck_V.png",
+    # 旧键 Alyosha-strike（vol1/vol2 地图内联条目）同样补齐圆头像，保证两种头像都有配置。
+    "Alyosha-strike": "pic",
     "Anisya": "npc/npc_Anisya_Gorbunov_IV.png",
     "Jeremia": "npc/npc_Jeremia_Chernienko_IV.png",
     "Maxim": "npc/npc_Maxim_Kozyrev_X.png",
@@ -128,6 +148,10 @@ CIRCLE_SOURCES = {
     "fatui_blizzard_artillery": "pic", "fatui_ghost": "pic",
     "fatui_guerrilla": "pic", "fatui_line_infantry": "pic",
     "fatui_mutant": "pic", "fatui_towerguard": "pic",
+    "fatui_biochemicals": "pic", "fatui_commander": "pic", "fatui_commissar": "pic",
+    "fatui_houndtrainer": "pic", "fatui_meteorology": "pic", "fatui_psychics": "pic",
+    "fatui_husky": "pic",
+    "Vesna_Alter": "pic",
 }
 
 # 人工复核覆盖（最后手段，仅当所有检测器都失败/误检时使用；必须记录 bbox 来源与复核备注）。

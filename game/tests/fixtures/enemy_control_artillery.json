@@ -1,0 +1,81 @@
+{
+  "volume": "shared",
+  "id": "enemy_control_artillery",
+  "_comment": "测试专用：受控暴风雪炮手真实点击【燃烧羽翼】：绿圈候选只含敌方单位（不含友军/空格），点选后登记 21 格延迟轰炸区。",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "fatui_blizzard_artillery",
+      "cell": [
+        3,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 300
+      }
+    },
+    {
+      "unit_id": 2,
+      "side": "PLAYER",
+      "config": "vodyanitsa",
+      "cell": [
+        2,
+        3
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 250
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        8,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 10
+      }
+    },
+    {
+      "unit_id": 12,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        8,
+        6
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 9
+      }
+    },
+    {
+      "unit_id": 13,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        10,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 8
+      }
+    }
+  ]
+}

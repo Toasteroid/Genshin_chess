@@ -70,6 +70,46 @@ func _test_pattern() -> void:
 	_check("四角不在区域内", not cells.has(Vector2i(3, 3)) and not cells.has(Vector2i(7, 7))
 		and not cells.has(Vector2i(3, 7)) and not cells.has(Vector2i(7, 3)))
 	_check("中心与边中点在区域内", cells.has(Vector2i(5, 5)) and cells.has(Vector2i(5, 3)) and cells.has(Vector2i(7, 5)))
+	# 翔风剑行列带（模块清单 §3.3）：纯几何，行/列的选择策略在调用方
+	var band: Array = AreaStrikeFormula.band_cells(6, 4, [1], [4])
+	_check("行列带：第 1 行(6) + 第 4 列(4) − 交叉 1 = 9 格（实际 %d）" % band.size(), band.size() == 9)
+	_check("行列带含交叉格、行首与列尾", band.has(Vector2i(4, 1)) and band.has(Vector2i(0, 1)) and band.has(Vector2i(4, 3)))
+	_check("行列带不含其它格（(0,0) 不在）", not band.has(Vector2i(0, 0)))
+	_check("越界的行/列被忽略", AreaStrikeFormula.band_cells(6, 4, [99], [99]).is_empty())
+	# 翔风剑的行列选择策略（§3.3）：随机 50% + 不连续 3 行/列 + 确定性
+	var sel: Dictionary = AreaStrikeFormula.sword_band_selection(12, 10, 20261231)
+	var sel_rows: Array = sel.get("rows", []) as Array
+	var sel_cols: Array = sel.get("cols", []) as Array
+	_check("行列选择非空（rows=%d cols=%d）" % [sel_rows.size(), sel_cols.size()],
+		sel_rows.size() >= 1 and sel_cols.size() >= 1)
+	var no_three: bool = true
+	for seq: Array in [sel_rows, sel_cols]:
+		for index: int in range(2, seq.size()):
+			if int(seq[index]) == int(seq[index - 1]) + 1 and int(seq[index - 1]) == int(seq[index - 2]) + 1:
+				no_three = false
+	_check("没有连续 3 行 / 3 列被同时选中", no_three)
+	_check("同 seed 结果一致（确定性）",
+		str(AreaStrikeFormula.sword_band_selection(12, 10, 20261231)) == str(sel))
+	_check("选中的行/列都落在图内",
+		sel_rows.all(func(r: Variant) -> bool: return int(r) >= 0 and int(r) < 10)
+		and sel_cols.all(func(c: Variant) -> bool: return int(c) >= 0 and int(c) < 12))
+	_check("选出的行列交给 band_cells 得到非空格子集",
+		AreaStrikeFormula.band_cells(12, 10, sel_rows, sel_cols).size() > 0)
+	# 偏差打击 / 刀光（§3.3）：以 origin→target 为轴 ±45° 两条射线
+	var rays: Array = AreaStrikeFormula.slash_ray_cells(Vector2i(5, 5), Vector2i(9, 5), 3)
+	_check("刀光 = 两个落弹区，各 3 格", rays.size() == 2
+		and (rays[0] as Array).size() == 3 and (rays[1] as Array).size() == 3)
+	_check("朝东的目标 → 两条 45° 射线是东北与东南：%s / %s" % [str(rays[0]), str(rays[1])],
+		(rays[0] as Array).has(Vector2i(6, 4)) and (rays[0] as Array).has(Vector2i(7, 3))
+		and (rays[1] as Array).has(Vector2i(6, 6)) and (rays[1] as Array).has(Vector2i(7, 7)))
+	_check("length<=0 或 origin==target → 没有射线",
+		AreaStrikeFormula.slash_ray_cells(Vector2i(5, 5), Vector2i(9, 5), 0).is_empty()
+		and AreaStrikeFormula.slash_ray_cells(Vector2i(5, 5), Vector2i(5, 5), 3).is_empty())
+	# 视差轰炸（§3.3）：两个 9×9 去四角 = 77 格 × 2
+	var par: Array = AreaStrikeFormula.parallax_zones(Vector2i(6, 6), Vector2i(10, 10))
+	_check("视差 = 两个 9×9 去四角（各 77 格，实际 %d / %d）" % [(par[0] as Array).size(), (par[1] as Array).size()],
+		par.size() == 2 and (par[0] as Array).size() == 77 and (par[1] as Array).size() == 77)
+	_check("视差四角被去掉（(2,2) 不在第一区）", not (par[0] as Array).has(Vector2i(2, 2)))
 
 
 func _test_formula() -> void:
@@ -88,20 +128,20 @@ func _test_pending_state_and_serialization() -> void:
 	var caster: UnitState = _unit(4, UnitState.Side.ENEMY)
 	_check("初始没有待落弹", not caster.has_area_strike())
 	var cells: Array[Vector2i] = AreaStrikeFormula.cells_for(Vector2i(3, 3), 2, true)
-	caster.set_area_strike(Vector2i(3, 3), cells, 12, "burning_wings")
+	caster.add_area_strike(Vector2i(3, 3), cells, 12, "burning_wings")
 	_check("登记后 has_area_strike = true", caster.has_area_strike())
-	var strike: Dictionary = caster.area_strike()
+	var strike: Dictionary = caster.area_strikes()[0]
 	_check("状态含 21 格 / 12 伤害 / label", (strike.get("cells", []) as Array).size() == 21
 		and int(strike.get("damage", 0)) == 12 and str(strike.get("label", "")) == "burning_wings")
 	var data: Dictionary = caster.to_dict()
-	_check("存档含 area_strike 段", data.get("area_strike", {}) is Dictionary and not (data.get("area_strike", {}) as Dictionary).is_empty())
+	_check("存档含 area_strikes 列表段（1 条）", data.get("area_strikes", []) is Array and (data.get("area_strikes", []) as Array).size() == 1)
 	var restored: UnitState = UnitState.new()
 	restored.load_from_dict(data, Callable())
-	var rs: Dictionary = restored.area_strike()
+	var rs: Dictionary = restored.area_strikes()[0]
 	_check("读档后仍是 21 格 Vector2i + 中心 + 伤害",
 		(rs.get("cells", []) as Array).size() == 21 and (rs.get("cells", []) as Array)[0] is Vector2i
 		and (rs.get("center", Vector2i(-1, -1)) as Vector2i) == Vector2i(3, 3) and int(rs.get("damage", 0)) == 12)
-	caster.clear_area_strike()
+	caster.clear_area_strikes()
 	_check("清除后 has_area_strike = false", not caster.has_area_strike())
 
 
@@ -121,7 +161,7 @@ func _test_action_hits_all_and_spares_untargetable() -> void:
 	ghost.apply_hediff(HediffDefinition.from_dict({"id": "t4_veil", "max_stacks": 1, "duration_turns": 99,
 		"advance_on_turn": false, "untargetable": true}))
 	var cells: Array[Vector2i] = AreaStrikeFormula.cells_for(Vector2i(5, 5), 2, true)
-	caster.set_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
+	caster.add_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
 	var events: Array = []
 	var action: AreaStrikeAction = AreaStrikeAction.new(caster, [caster, ally, player, outside, ghost], grid, events, _balance)
 	action.step()
@@ -146,11 +186,11 @@ func _test_action_hits_all_and_spares_untargetable() -> void:
 func _test_death_cancels() -> void:
 	var caster: UnitState = _unit(20, UnitState.Side.ENEMY)
 	var cells: Array[Vector2i] = AreaStrikeFormula.cells_for(Vector2i(5, 5), 2, true)
-	caster.set_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
+	caster.add_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
 	caster.apply_damage(999.0)
 	_check("炮手死亡 → 待落弹被取消（预警一起消失）", not caster.has_area_strike() and caster.is_dead())
 	var retreat: UnitState = _unit(21, UnitState.Side.ENEMY)
-	retreat.set_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
+	retreat.add_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
 	retreat.begin_retreat()
 	_check("炮手离场/撤退 → 待落弹被取消", not retreat.has_area_strike())
 
@@ -172,7 +212,7 @@ func _test_session_turn_start_executes() -> void:
 	var victim: UnitState = scenario.unit_by_id(2)
 	var hp_before: int = victim.get_hp()
 	var cells: Array[Vector2i] = AreaStrikeFormula.cells_for(Vector2i(2, 2), 2, true)
-	caster.set_area_strike(Vector2i(2, 2), cells, 12, "burning_wings")
+	caster.add_area_strike(Vector2i(2, 2), cells, 12, "burning_wings")
 	session.advance()
 	var events: Array = session.drain_events()
 	var saw_area: bool = false
@@ -187,12 +227,12 @@ func _test_session_turn_start_executes() -> void:
 func _test_warning_layer() -> void:
 	var caster: UnitState = _unit(30, UnitState.Side.ENEMY)
 	var cells: Array[Vector2i] = AreaStrikeFormula.cells_for(Vector2i(5, 5), 2, true)
-	caster.set_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
+	caster.add_area_strike(Vector2i(5, 5), cells, 12, "burning_wings")
 	var layer: AreaWarningLayer = AreaWarningLayer.new()
 	layer.setup([caster])
 	layer.refresh()
 	_check("预警层显示 21 格", layer.warning_cells().size() == 21 and layer.is_showing())
-	caster.clear_area_strike()
+	caster.clear_area_strikes()
 	layer.refresh()
 	_check("炮手死亡/取消后预警层清空", layer.warning_cells().is_empty() and not layer.is_showing())
 	layer.free()

@@ -579,8 +579,9 @@ func _test_waves_and_manifest() -> void:
 	var graph: CampaignGraph = CampaignGraph.new()
 	_check("campaign 图加载成功（%s）" % str(graph.errors), graph.load_from_file("res://data/campaign/campaign.json"))
 	var vol3_node: Dictionary = graph.node_of("fairy_village_trainground")
-	_check("campaign 节点：requires=[betegale_lake_01] / next=[] / volume vol3",
-		vol3_node.get("requires", []) == ["betegale_lake_01"] and (vol3_node.get("next", []) as Array).is_empty()
+	_check("campaign 节点：requires=[betegale_lake_01] / next=[fairy_village_trainground_2]（vol4 续接） / volume vol3",
+		vol3_node.get("requires", []) == ["betegale_lake_01"]
+		and (vol3_node.get("next", []) as Array) == ["fairy_village_trainground_2"]
 		and str(vol3_node.get("level_path", "")) == MAP_PATH)
 	var vol2_node: Dictionary = graph.node_of("betegale_lake_01")
 	_check("vol2 后续节点由 Graph 自动推导为 vol3（%s）" % str(vol2_node.get("next", [])),

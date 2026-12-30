@@ -237,10 +237,10 @@ func _test_area_strike_cast() -> void:
 	grid.place_unit(2, Vector2i(5, 8))
 	caster.begin_turn(2)
 	var events: Array = []
-	var action = cls.new(caster, Vector2i(5, 8), grid, [caster, player], events, ApEconomy.fixed_cost(2, true), "fatui_artillery_burning_wings", 12, 2, 0)
+	var action = cls.new(caster, [Vector2i(5, 8)], grid, [caster, player], events, ApEconomy.fixed_cost(2, true), "fatui_artillery_burning_wings", 12, 2, 0)
 	action.skill_id = &"fatui_artillery_burning_wings"
 	action.step()
-	var strike: Dictionary = caster.area_strike()
+	var strike: Dictionary = caster.area_strikes()[0]
 	_check("燃烧羽翼：设置 21 格预警区域 / 12 伤害 / 无 CD；AP 2 → 0",
 		caster.has_area_strike() and (strike.get("cells", []) as Array).size() == 21
 		and int(strike.get("damage", 0)) == 12 and str(strike.get("label", "")) == "fatui_artillery_burning_wings"
@@ -254,7 +254,7 @@ func _test_area_strike_cast() -> void:
 	grid2.place_unit(12, Vector2i(5, 8))
 	caster2.begin_turn(2)
 	var empty_ev: Array = []
-	var bad = cls.new(caster2, Vector2i(3, 3), grid2, [caster2, player2], empty_ev, ApEconomy.fixed_cost(2, true), "fatui_artillery_burning_wings", 12, 2, 0)
+	var bad = cls.new(caster2, [Vector2i(3, 3)], grid2, [caster2, player2], empty_ev, ApEconomy.fixed_cost(2, true), "fatui_artillery_burning_wings", 12, 2, 0)
 	bad.step()
 	_check("燃烧羽翼：非我方单位格作为中心被拒（%s）且不扣 AP" % bad.rejected_reason,
 		bad.rejected_reason == "no_target_center" and caster2.get_ap() == 2 and not caster2.has_area_strike())

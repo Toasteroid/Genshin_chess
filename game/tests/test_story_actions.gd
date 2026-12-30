@@ -85,8 +85,8 @@ func _run() -> void:
 	# 宿主动作表：bgm 走端口信号；缺参数 / 未知动作都要拒绝并留下 Reject 证据
 	Reject.clear()
 	var bgm_specs: Array = []
-	port.bgm_requested.connect(func(path: String, random_paths: Array) -> void:
-		bgm_specs.append({"path": path, "random": random_paths}))
+	port.bgm_requested.connect(func(path: String, random_paths: Array, loop: bool) -> void:
+		bgm_specs.append({"path": path, "random": random_paths, "loop": loop}))
 	var parent: Node2D = Node2D.new()
 	get_root().add_child(parent)
 	var host: BattleStoryHost = BattleStoryHost.new()
@@ -97,6 +97,7 @@ func _run() -> void:
 			{"op": "move_unit", "unit": 7, "cell": [8, 7]},
 			{"op": "remove_unit", "unit": 7},
 			{"op": "bgm", "path": "res://assets/bgm/x.ogg"},
+			{"op": "bgm", "path": "res://assets/bgm/y.ogg", "loop": false},
 			{"op": "bgm"},
 			{"op": "chapter_done"},
 		]}]},
@@ -108,11 +109,14 @@ func _run() -> void:
 		scenario.unit_by_id(7).is_gone() and not scenario.grid.has_unit(7))
 	_check("bgm 走端口发信号（%s）" % str(bgm_specs),
 		bgm_specs.size() >= 1 and str((bgm_specs[0] as Dictionary).get("path", "")) == "res://assets/bgm/x.ogg")
+	_check("bgm 默认 loop=true；数据写 loop:false 时信号带 loop=false（%s）" % str(bgm_specs),
+		bgm_specs.size() >= 2 and bool((bgm_specs[0] as Dictionary).get("loop", false))
+		and not bool((bgm_specs[1] as Dictionary).get("loop", true)))
 	# AGENTS §8.2：跨系统事件用具名参数，不用「没有字段约定」的 Dictionary 打包
 	var bgm_signals: Array = port.get_signal_list().filter(
 		func(item: Dictionary) -> bool: return str(item.get("name", "")) == "bgm_requested")
-	_check("bgm_requested 是具名参数（path, random_paths）",
-		bgm_signals.size() == 1 and (bgm_signals[0].get("args", []) as Array).size() == 2)
+	_check("bgm_requested 是具名参数（path, random_paths, loop）",
+		bgm_signals.size() == 1 and (bgm_signals[0].get("args", []) as Array).size() == 3)
 	_check("bgm 缺 path/random 被拒并留痕（Reject 有记录）", Reject.contains("bgm"))
 	host.tick(0.1)
 	host.tick(0.1)

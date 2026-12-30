@@ -81,6 +81,20 @@ func _test_player() -> void:
 	var empty: Dictionary = player.play_spec({})
 	_check("没写 path/random 会被拒绝（%s）" % str(empty["reason"]),
 		not bool(empty["ok"]) and str(empty["reason"]).contains("path"))
+	# 一次性曲目（loop=false，仅 MV 段数据声明）：不循环、每次重新起播、不吃 same_list 短路
+	var once1: Dictionary = player.play(VILLAGE, false)
+	_check("loop=false 播放：is_looping=false 且 ogg.loop=false",
+		bool(once1["ok"]) and not player.is_looping() and ogg != null and not ogg.loop)
+	var once2: Dictionary = player.play(VILLAGE, false)
+	_check("loop=false 同一首再次请求会重新起播（reason=%s）" % str(once2.get("reason", "")),
+		bool(once2["ok"]) and str(once2.get("reason", "")) != "already_playing")
+	var once_spec1: Dictionary = player.play_spec({"random": FIGHTS, "loop": false})
+	var once_spec2: Dictionary = player.play_spec({"random": FIGHTS, "loop": false})
+	_check("play_spec loop=false 不吃 same_list 短路（reason=%s）" % str(once_spec2.get("reason", "")),
+		bool(once_spec1["ok"]) and bool(once_spec2["ok"]) and str(once_spec2.get("reason", "")) != "same_list")
+	var back_loop: Dictionary = player.play(VILLAGE)
+	_check("默认播放恢复循环（loop=true）",
+		bool(back_loop["ok"]) and player.is_looping() and ogg != null and ogg.loop)
 	player.queue_free()
 	await _frames(2)
 

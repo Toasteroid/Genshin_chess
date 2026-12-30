@@ -48,7 +48,7 @@ func _test_table_shape(table: Dictionary) -> void:
 	_eq("cell_px", int(table.get("cell_px", 0)), 32)
 	_eq("anchor", str(table.get("anchor", "")), "top_left")
 	var rules: Array = table.get("rules", [])
-	_eq("规则条数", rules.size(), 20)   # 12 + 水域三条 + 门 + 碎石 + 污渍 + 靶子（2026-11-29）
+	_eq("规则条数", rules.size(), 21)   # 12 + 水域三条 + 门 + 碎石 + 污渍 + 靶子（2026-11-29）+ void 镂空地形格（2026-12-31）
 	var ids: Array[String] = []
 	for rule: Variant in rules:
 		ids.append(str((rule as Dictionary).get("id", "")))
@@ -57,9 +57,9 @@ func _test_table_shape(table: Dictionary) -> void:
 
 
 func _test_coverage(table: Dictionary, assets: Array) -> void:
-	_eq("素材总数（tiles+furniture+wall+plant）", assets.size(), 343)   # +1: 整图家具 target.png（2026-11-28）
+	_eq("素材总数（tiles+furniture+wall+plant）", assets.size(), 344)   # +1: 整图家具 target.png（2026-11-28）+1: void.png（2026-12-31）
 	var report: Dictionary = AssetDeclarations.audit(table, assets)
-	_eq("已声明", (report["declared"] as Array).size(), 337)   # 330 + 6 张烘焙门图标（2026-11-24）+ target.png
+	_eq("已声明", (report["declared"] as Array).size(), 338)   # 330 + 6 张烘焙门图标（2026-11-24）+ target.png + void.png
 	_eq("未声明", (report["unmatched"] as Array).size(), 0)
 	_eq("被排除", (report["excluded"] as Array).size(), 6)
 	_eq("尺寸/占格不自洽", (report["errors"] as Array).size(), 0)
@@ -67,7 +67,7 @@ func _test_coverage(table: Dictionary, assets: Array) -> void:
 		print("  未声明样例：", (report["unmatched"] as Array).slice(0, 5))
 	if not (report["errors"] as Array).is_empty():
 		print("  不自洽样例：", (report["errors"] as Array).slice(0, 5))
-	_eq("tiles 已声明", _count_prefix(report["declared"], "res://assets/tiles/"), 35)
+	_eq("tiles 已声明", _count_prefix(report["declared"], "res://assets/tiles/"), 36)
 	_eq("furniture 已声明（切块后 113 块）", _count_prefix(report["declared"], "res://assets/ui/furniture/"), 113)
 	_eq("wall 已声明", _count_prefix(report["declared"], "res://assets/ui/wall/"), 134)   # 128 + 6 张 door_*.png
 	_eq("plant 已声明", _count_prefix(report["declared"], "res://assets/ui/plant/"), 55)
@@ -80,6 +80,8 @@ func _test_spot_checks(table: Dictionary, sizes: Dictionary) -> void:
 	_expect(table, sizes, "res://assets/tiles/gravel.png", "ground", "OPEN", 1, 1)
 	_expect(table, sizes, "res://assets/tiles/roughhewnrock.png", "ground", "OPEN", 1, 1)
 	_expect(table, sizes, "res://assets/tiles/roughstone.png", "ground", "OPEN", 1, 1)
+	# 镂空地形格（用户 2026-12-31）：透明地形贴图，语义是 BLOCKER（不可通行/挡视线/无掩体）
+	_expect(table, sizes, "res://assets/tiles/void.png", "ground", "BLOCKER", 1, 1)
 	# 家具 = 半身掩体；已切成 32×32 小块（每块 1×1），原物件的整体尺寸记在 sliced_objects
 	_expect(table, sizes, "res://assets/ui/furniture/tableshort_back.png", "half_cover", "PASSABLE_COVER", 1, 1)
 	_expect(table, sizes, "res://assets/ui/furniture/tablelong_back_r0c0.png", "half_cover", "PASSABLE_COVER", 1, 1)

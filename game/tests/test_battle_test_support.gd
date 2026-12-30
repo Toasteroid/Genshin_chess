@@ -58,6 +58,15 @@ func _initialize() -> void:
 	_check("pathfinder 为 null 时也能落格", null_safe)
 	_check("null 情况下 stale_cells 返回空", GridPlace.stale_cells(grid, null).is_empty())
 
+	# ⑦ 新不变量（2026-12-30 第 2 轮 bug 4 根因修复）：绕过辅助直接改棋盘后，
+	#    A* 缓存虽然会暂时过期（守卫仍能抓到），但**任何固体查询都会自动 refresh 自愈**
+	#    （旧代码：只能靠手动 sync，忘记就 BFS/A* 双真相 → 黄区格不可执行）。
+	var stale_raw: Array[Vector2i] = GridPlace.stale_cells(grid, pathfinder)
+	_check("绕过辅助直接落格（u1 @ (1,1)）后缓存守卫仍抓到 1 格过期（实际 %s）" % str(stale_raw),
+		stale_raw.size() == 1 and stale_raw[0] == Vector2i(1, 1))
+	_check("新不变量：固体查询自动刷新自愈（is_cell_solid(1,1)=%s 且 stale=0）" % str(pathfinder.is_cell_solid(Vector2i(1, 1))),
+		pathfinder.is_cell_solid(Vector2i(1, 1)) and GridPlace.stale_cells(grid, pathfinder).is_empty())
+
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 

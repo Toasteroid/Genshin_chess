@@ -31,6 +31,7 @@ func _initialize() -> void:
 	var bad_grass: Array[String] = []
 	var bad_tree: Array[String] = []
 	var bad_debris: Array[String] = []
+	var bad_void: Array[String] = []
 	for entry: Dictionary in assets:
 		var hint: String = str(entry.get("layer_hint", ""))
 		if not VALID_HINTS.has(hint):
@@ -41,9 +42,14 @@ func _initialize() -> void:
 			bad_paths.append(path)
 		var size: Array = entry.get("size", [0, 0])
 		var kind: String = str(entry.get("kind", ""))
-		# 水面三张按用户口径是 DEEP_WATER（深水/海洋不可通行），其余地表 OPEN
-		if hint == "ground" and (int(size[0]) != 32 or (kind != "OPEN" and kind != "DEEP_WATER")):
+		# 地基层允许的语义只有三种：OPEN（可走）/ DEEP_WATER（水面，不可走不挡视线）/
+		# BLOCKER（镂空地形格：不可通行 + 挡视线 + 无掩体；用户 2026-12-31）。
+		# 规则按 kind 说话、不点名具体文件；「BLOCKER 必须是无地基（全透明贴图）」另有一条通用断言。
+		var ground_kind_ok: bool = kind == "OPEN" or kind == "DEEP_WATER" or kind == "BLOCKER"
+		if hint == "ground" and (int(size[0]) != 32 or not ground_kind_ok):
 			bad_ground.append(path.get_file())
+		if hint == "ground" and kind == "BLOCKER" and not _all_transparent(path):
+			bad_void.append(path.get_file())
 		if hint == "grass" and (int(size[0]) != 32 or kind != "OPEN"):
 			bad_grass.append(path.get_file())
 		if hint == "tree" and (int(size[0]) != 64 or kind != "IMPASSABLE_COVER"):
@@ -52,7 +58,8 @@ func _initialize() -> void:
 			bad_debris.append(path.get_file())
 	_check("所有 layer_hint 合法（非法：%s）" % str(bad_hints), bad_hints.is_empty())
 	_check("所有素材路径都存在（缺 %d）" % bad_paths.size(), bad_paths.is_empty())
-	_check("地基层：35 张，32×32，OPEN 或 DEEP_WATER（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 35 and bad_ground.is_empty())
+	_check("地基层：36 张，32×32，OPEN / DEEP_WATER / BLOCKER（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 36 and bad_ground.is_empty())
+	_check("地基层的 BLOCKER 都是镂空格（全透明贴图；异常 %s）" % str(bad_void), bad_void.is_empty())
 	_check("草层：32×32，OPEN（异常 %s）" % str(bad_grass), int(by_hint.get("grass", 0)) > 0 and bad_grass.is_empty())
 	_check("树层：64×64，全身掩体（异常 %s）" % str(bad_tree), int(by_hint.get("tree", 0)) > 0 and bad_tree.is_empty())
 	_check("碎石：3 张，32×32（异常 %s）" % str(bad_debris), int(by_hint.get("debris", 0)) == 3 and bad_debris.is_empty())
@@ -69,7 +76,7 @@ func _initialize() -> void:
 		var colors: Dictionary = JSON.parse_string(cf.get_as_text())
 		cf.close()
 		var table: Dictionary = colors.get("colors", {})
-		_check("颜色表覆盖全部 35 张地基层（实际 %d）" % table.size(), table.size() == 35)
+		_check("颜色表覆盖全部 36 张地基层（实际 %d）" % table.size(), table.size() == 36)
 		var bad_rgb: int = 0
 		for key: String in table.keys():
 			var rgb: Array = table[key]
@@ -79,6 +86,21 @@ func _initialize() -> void:
 	else:
 		_check("颜色表存在", false)
 	_finish()
+
+
+## 镂空地形格的口径：BLOCKER 地表格 = 无地基 → 贴图必须全透明（alpha 全 0）。
+func _all_transparent(res_path: String) -> bool:
+	var abs_path: String = ProjectSettings.globalize_path(res_path)
+	if not FileAccess.file_exists(abs_path):
+		return false
+	var image: Image = Image.load_from_file(abs_path)
+	if image == null:
+		return false
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			if image.get_pixel(x, y).a > 0.0:
+				return false
+	return true
 
 
 func _finish() -> void:

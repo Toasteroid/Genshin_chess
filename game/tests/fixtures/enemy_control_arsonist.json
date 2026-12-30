@@ -1,0 +1,84 @@
+{
+  "volume": "shared",
+  "id": "enemy_control_arsonist",
+  "_comment": "测试专用：受控纵火者真实点击【纵火狂】方向模式（绿虚线方向候选、点远处格归一化方向、正前方 3 格燃烧）。",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "fatui_7thguard_arsonist",
+      "cell": [
+        3,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 300
+      }
+    },
+    {
+      "unit_id": 2,
+      "side": "PLAYER",
+      "config": "vodyanitsa",
+      "cell": [
+        2,
+        3
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 250
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        4,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 10,
+        "DEF": 0
+      }
+    },
+    {
+      "unit_id": 12,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        5,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 9,
+        "DEF": 0
+      }
+    },
+    {
+      "unit_id": 13,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        5,
+        3
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 8,
+        "DEF": 0
+      }
+    }
+  ]
+}

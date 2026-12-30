@@ -1,0 +1,55 @@
+{
+  "volume": "shared",
+  "id": "enemy_control_ghost",
+  "_comment": "测试专用：受控幽灵真实点击【藏匿】（AP2/1、结束回合、CD4、挂幽灵隐现）。",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "fatui_ghost",
+      "cell": [
+        3,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 300
+      }
+    },
+    {
+      "unit_id": 2,
+      "side": "PLAYER",
+      "config": "vodyanitsa",
+      "cell": [
+        2,
+        3
+      ],
+      "main_weapon": "burst_rifle",
+      "level1_override": {
+        "MOTIVE": 250
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        8,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 10
+      }
+    }
+  ]
+}

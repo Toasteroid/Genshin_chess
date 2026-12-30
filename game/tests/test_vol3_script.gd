@@ -222,9 +222,9 @@ func _test_dialogue_coverage() -> void:
 	_check("对话/旁白规模（say %d / narrate %d，共 ≥150 条）" % [say_count, narrate_count],
 		say_count + narrate_count >= 150 and say_count >= 90 and narrate_count >= 30)
 	# 主要说话人都有（带全名以匹配头像表；旁白/众人无头像）
-	_check("说话人：薇斯纳/沃雅妮莎/阿廖莎/马克西姆·科兹耶夫十世/安妮西娅·戈布诺夫五世/帕拉萨提·诺维亚六世/众人/薇斯纳&安妮西娅",
+	_check("说话人：薇斯纳/沃雅妮莎/阿廖莎/马克西姆·科兹耶夫十世/安妮西娅·戈布诺夫四世/帕拉萨提·诺维亚六世/众人/薇斯纳&安妮西娅",
 		speakers.has("薇斯纳") and speakers.has("沃雅妮莎") and speakers.has("阿廖莎")
-		and speakers.has("马克西姆·科兹耶夫十世") and speakers.has("安妮西娅·戈布诺夫五世")
+		and speakers.has("马克西姆·科兹耶夫十世") and speakers.has("安妮西娅·戈布诺夫四世")
 		and speakers.has("帕拉萨提·诺维亚六世") and speakers.has("众人") and speakers.has("薇斯纳&安妮西娅"))
 	_check("「不需要头像」说话人已去掉括号备注（无 speaker 含「（」）",
 		not speakers.has("众人（众人不需要头像）") and not speakers.has("薇斯纳&安妮西娅（不需要头像）")

@@ -95,8 +95,10 @@ func _test_chain_catches_deep_reference() -> void:
 			"needle": "bandage", "label": "小道具(gear)"},
 		{"unit": "vesna", "owners": {"units": {"vesna": "shared"}, "equipments": {"armor_light_01": "vol2"}},
 			"needle": "armor_light_01", "label": "护甲(armor)"},
-		{"unit": "vesna", "owners": {"units": {"vesna": "shared"}, "reactions": {"overwatch": "vol2"}},
-			"needle": "overwatch", "label": "反应"},
+		# 监视已改为「任意远程武器自动授予」（bug 1），不再由角色 JSON 的 reactions 引用；
+		# 这里改用显式列出 reactions 的角色（马克西姆：opportunist 借机攻击）验证引用链仍能抓到反应归属。
+		{"unit": "maxim", "owners": {"units": {"maxim": "shared"}, "reactions": {"opportunist": "vol2"}},
+			"needle": "opportunist", "label": "反应"},
 		{"unit": "alyosha", "owners": {"units": {"alyosha": "shared"}, "hediffs": {"alyosha_aim": "vol2"}},
 			"needle": "alyosha_aim", "label": "技能→Hediff"},
 	]

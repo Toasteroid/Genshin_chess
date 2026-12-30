@@ -3,6 +3,11 @@ extends SceneTree
 ## 记录事件序列/AI 决策/终态/SHA256，逐章存基线。
 ##   godot --headless --path game -s res://tools/godot_tools/volume_digest.gd -- save    res://tests/fixtures/volume_digest.json
 ##   godot --headless --path game -s res://tools/godot_tools/volume_digest.gd -- compare res://tests/fixtures/volume_digest.json
+##   godot --headless --path game -s res://tools/godot_tools/volume_digest.gd -- compare res://tests/fixtures/volume_digest.json vol5
+##   godot --headless --path game -s res://tools/godot_tools/volume_digest.gd -- compare res://tests/fixtures/volume_digest.json vol5@1
+##     ↑ 第三个参数起是**卷过滤**（AGENTS §10：改哪卷验哪卷，不要每次跑满 5 卷）；
+##       `卷@seed序号` 再细到单个 seed（大卷单 seed ≈ 85s，三个 seed 可并行 —— 见 tools/run_digest.ps1）。
+##       全量（不写卷名）= 全卷门禁，提交前跑；单卷 / 单 seed = 开发期快检。
 ##
 ## 覆盖边界（写清，不许假装覆盖）：本工具**不跑剧本演出**（对话/镜头/运镜），
 ## 演出与观感由每章手测清单兜底（DEVELOPMENT.md §8）。
@@ -16,20 +21,45 @@ const MAX_STEPS: int = 4000
 
 var _checks: int = 0
 var _failures: int = 0
+## 卷过滤表：volume -> Array[int]（该卷只跑哪些 seed 序号；没有条目 = 该卷全跑）
+var _seed_filter: Dictionary = {}
+## 关卡过滤表：volume -> Array[String]（该卷只跑哪些关卡；没有条目 = 全跑）
+var _level_filter: Dictionary = {}
 
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var mode: String = args[0] if args.size() > 0 else "compare"
 	var path: String = args[1] if args.size() > 1 else DEFAULT_PATH
-	var current: Dictionary = _record_all()
+	var only: PackedStringArray = PackedStringArray()
+	for index: int in range(2, args.size()):
+		var token: String = args[index]
+		var parts: PackedStringArray = token.split("@")
+		# token 形式：卷@seed / 卷/关卡@seed（越拆越细 → 更多进程并行，墙钟更短，AGENTS §10.2-7）
+		var head: String = parts[0]
+		var volume_name: String = head.split("/")[0]
+		if not only.has(volume_name):
+			only.append(volume_name)
+		if head.contains("/"):
+			var picked_levels: Array = _level_filter.get(volume_name, []) as Array
+			var level_token: String = head.split("/")[1]
+			if not picked_levels.has(level_token):
+				picked_levels.append(level_token)
+			_level_filter[volume_name] = picked_levels
+		if parts.size() > 1:
+			var picked: Array = _seed_filter.get(volume_name, []) as Array
+			picked.append(int(parts[1]))
+			_seed_filter[volume_name] = picked
+	if only.size() > 0:
+		print("digest 卷过滤：只跑 %s" % ", ".join(only))
+	var current: Dictionary = _record_all(only)
 	if mode == "save":
 		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 		file.store_string(JSON.stringify(current, "  "))
 		file.close()
 		print("digest 基线已保存：%s（%d 卷）" % [path, (current.get("volumes", {}) as Dictionary).size()])
 	elif mode == "compare":
-		_compare(current, path)
+		_compare(current, path, only)
 	else:
 		_fail("未知模式：" + mode)
 	print("")
@@ -37,27 +67,35 @@ func _initialize() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
-func _record_all() -> Dictionary:
+func _record_all(only: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var manifest: Dictionary = ConfigLoader.read_json("res://data/content_manifest.json")
 	var volumes: Dictionary = manifest.get("volumes", {}) as Dictionary
 	var out: Dictionary = {}
 	for volume: String in volumes:
 		if volume == "shared":
 			continue
+		if only.size() > 0 and not only.has(volume):
+			continue
 		var entry: Dictionary = volumes[volume] as Dictionary
 		var levels: Dictionary = {}
+		var seeds: Array = _seed_filter.get(volume, []) as Array
+		var wanted_levels: Array = _level_filter.get(volume, []) as Array
 		for level_id: Variant in (entry.get("levels", []) as Array):
-			levels[str(level_id)] = _record_level(str(level_id))
+			if wanted_levels.size() > 0 and not wanted_levels.has(str(level_id)):
+				continue
+			levels[str(level_id)] = _record_level(str(level_id), seeds)
 		out[volume] = levels
 	return {"schema_version": 1, "volumes": out}
 
 
-func _record_level(level_id: String) -> Dictionary:
+func _record_level(level_id: String, seed_indexes: Array = []) -> Dictionary:
 	var path: String = "res://data/maps/%s.json" % level_id
 	var level_data: Dictionary = ContentRegistry.load_level_json(path)
 	var base: Dictionary = _roster_data(level_data)
 	var games: Array = []
 	for index: int in SEEDS:
+		if seed_indexes.size() > 0 and not seed_indexes.has(index):
+			continue
 		var data: Dictionary = base.duplicate(true)
 		var seed_value: int = 20261206 + index * 131
 		data["seed"] = seed_value
@@ -165,7 +203,7 @@ func _sha(parts: Array[String]) -> String:
 	return ctx.finish().hex_encode()
 
 
-func _compare(current: Dictionary, path: String) -> void:
+func _compare(current: Dictionary, path: String, only: PackedStringArray = PackedStringArray()) -> void:
 	if not FileAccess.file_exists(path):
 		_fail("基线不存在：%s（先跑 save）" % path)
 		return
@@ -185,21 +223,32 @@ func _compare(current: Dictionary, path: String) -> void:
 			if not want.has(level_id):
 				_fail("%s/%s 不在基线里" % [volume, level_id])
 				continue
-			_compare_level(volume, level_id, got[level_id] as Dictionary, want[level_id] as Dictionary)
+			_compare_level(volume, level_id, got[level_id] as Dictionary, want[level_id] as Dictionary,
+				_seed_filter.has(volume) or _level_filter.has(volume))
 	for volume: String in expected:
 		if not current_volumes.has(volume):
+			if only.size() > 0 and not only.has(volume):
+				continue
 			_fail("基线多出卷：%s" % volume)
 
 
-func _compare_level(volume: String, level_id: String, got: Dictionary, want: Dictionary) -> void:
+func _compare_level(volume: String, level_id: String, got: Dictionary, want: Dictionary, subset: bool = false) -> void:
 	var current_games: Array = got.get("games", []) as Array
 	var expected_games: Array = want.get("games", []) as Array
-	if current_games.size() != expected_games.size():
+	if not subset and current_games.size() != expected_games.size():
 		_fail("%s/%s 对局数变化（%d vs %d）" % [volume, level_id, current_games.size(), expected_games.size()])
 		return
 	for index: int in current_games.size():
 		var a: Dictionary = current_games[index] as Dictionary
-		var b: Dictionary = expected_games[index] as Dictionary
+		# 按 seed 值配对（不是按数组下标）：卷/seed 过滤跑出来的子集也能正确对拍。
+		var b: Dictionary = {}
+		for candidate: Variant in expected_games:
+			if int((candidate as Dictionary).get("seed", 0)) == int(a.get("seed", 0)):
+				b = candidate as Dictionary
+				break
+		if b.is_empty():
+			_fail("%s/%s seed %d 不在基线里" % [volume, level_id, int(a.get("seed", 0))])
+			continue
 		var same: bool = str(a.get("digest", "")) == str(b.get("digest", ""))
 		_checks += 1
 		if same:

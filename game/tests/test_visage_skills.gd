@@ -1,5 +1,10 @@
 extends SceneTree
 ## 维萨戈【枭首】/【颅具链枷】+ 技能图标 + 加冕易伤回合刷新守卫。
+## 2026-12-27：补充段数口径（基础 1 段 + 每层持有头颅 +1 段）与 3 技能演出（每段连接特效完整循环 1 遍、逐段顺序播放）。
+
+const BattleScenePack = preload("res://scenes/battle/battle.tscn")
+const ApEconomy = preload("res://scripts/core/ap_economy.gd")
+const LEVEL_ID: String = "fairy_village_trainground_2"
 
 var _checks: int = 0
 var _failures: int = 0
@@ -96,6 +101,19 @@ func _initialize() -> void:
 		Vector2i(6, 4), flail_scenario.grid, flail_scenario, flail_selection, MoveRange.new(), Callable())
 	_check("链枷：隔一格不可选（%s）" % two_away.pick, two_away.pick == ClickRouter.Pick.CLEAR)
 
+	# 段数口径：基础 1 段；每有 1 层「持有头颅」额外 +1 段
+	var seg_caster: UnitState = flail_scenario.unit_by_id(1)
+	var seg_e2: UnitState = flail_scenario.unit_by_id(2)
+	var seg_e3: UnitState = flail_scenario.unit_by_id(3)
+	var flail0: FlailAction = FlailAction.new(seg_caster, seg_e2, flail_scenario.units, balance, [], ApEconomy.free_action())
+	flail0.step()
+	_check("颅具链枷基础段数 = 1（0 层持有头颅，实际 %d）" % flail0.segments, flail0.segments == 1)
+	seg_caster.apply_hediff(head_def)
+	var flail1: FlailAction = FlailAction.new(seg_caster, seg_e3, flail_scenario.units, balance, [], ApEconomy.free_action())
+	flail1.step()
+	_check("1 层持有头颅 → 段数 2（实际 %d，且消耗后归零）" % flail1.segments,
+		flail1.segments == 2 and seg_caster.hediff_stacks("visage_head") == 0)
+
 	# 技能特效映射（spine 资源未导入时回退为告警，不崩溃、不静默）
 	var effects: Dictionary = ConfigLoader.read_json("res://data/skill_effects.json")
 	_check("特效映射存在（vodyanitsa_charm）", not (effects.get("vodyanitsa_charm", {}) as Dictionary).is_empty())
@@ -105,6 +123,22 @@ func _initialize() -> void:
 	await process_frame
 	_check("已映射的 visage_splitter 可播放（T11）", layer.play("visage_splitter", Vector2i(2, 2)))
 	_check("没有映射的技能不崩溃（返回 false）", not layer.play("not_mapped_skill", Vector2i(2, 2)))
+	# 3 技能特效：14 帧@16fps 完整循环 1 遍（0.875s），连接节点 loop=true
+	var flail_effect: Dictionary = effects.get("visage_flail", {}) as Dictionary
+	var flail_frames: Dictionary = flail_effect.get("frames", {}) as Dictionary
+	_check("visage_flail 特效配置：14 帧@16fps 一个完整循环 0.875s 且 loop=true（fps=%s duration=%s loop=%s）" % [
+		str(flail_frames.get("fps", "")), str(flail_frames.get("duration", "")), str(flail_frames.get("loop", ""))],
+		is_equal_approx(float(flail_frames.get("fps", 0.0)), 16.0)
+		and absf(float(flail_frames.get("duration", 0.0)) - 0.875) < 0.001 and bool(flail_frames.get("loop", false)))
+	var flail_link: Node2D = layer.play_link("visage_flail", Vector2(100, 100), Vector2(140, 100))
+	await process_frame
+	_check("颅具链枷连接节点：14 帧、AnimatedSprite 循环播放（loop=true）",
+		flail_link is AnimatedSprite2D
+		and (flail_link as AnimatedSprite2D).sprite_frames.get_frame_count("default") == 14
+		and (flail_link as AnimatedSprite2D).sprite_frames.get_animation_loop("default"))
+	await create_timer(0.95).timeout
+	_check("连接特效在一个完整循环（0.875s）后自动回收（已释放=%s）" % str(not is_instance_valid(flail_link)),
+		not is_instance_valid(flail_link))
 	layer.queue_free()
 	await process_frame
 
@@ -132,9 +166,79 @@ func _initialize() -> void:
 	_check("控制体死亡后名单剔除", caster.controlled_ids().is_empty())
 	_check("加冕易伤被移除", not caster.has_hediff("control_crown"))
 
+	await _test_flail_fx_sequential()
+
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## 真实场景（vol4 维萨戈章）：3 段颅具链枷 → 3 次连接特效按段顺序播放，每段完整循环 1 遍。
+func _test_flail_fx_sequential() -> void:
+	var battle = BattleScenePack.instantiate()
+	battle.level_id = LEVEL_ID
+	battle.pacing_enabled = true
+	battle.enemy_aim_seconds = 0.0
+	battle.auto_advance = false
+	battle.result_navigation_enabled = false
+	battle.level_exit_enabled = false
+	get_root().add_child(battle)
+	for _i: int in 12:
+		await process_frame
+	for _s: int in 3:
+		battle.story_runner.skip_chapter()
+		for _f: int in 8:
+			await process_frame
+	_check("真实场景到达维萨戈章 vol4_4_visage（%s）" % battle.story_runner.current_chapter(),
+		battle.story_runner.current_chapter() == "vol4_4_visage")
+	if battle.story_runner.current_chapter() != "vol4_4_visage":
+		battle.queue_free()
+		await process_frame
+		return
+	var visage: UnitState = battle.scenario.unit_by_id(3)
+	var target: UnitState = battle.scenario.unit_by_id(104)
+	var head_def: HediffDefinition = battle.hediff_registry.get_definition("visage_head")
+	visage.apply_hediff_stacks(head_def, 2)
+	# 只保留本次颅具链枷产生的事件，避免剧情/回合事件干扰特效计数
+	battle.session.drain_events()
+	var flail: FlailAction = FlailAction.new(visage, target, battle.session.units, battle.balance,
+		battle.session.event_sink(), ApEconomy.free_action())
+	flail.step()
+	_check("真实场景颅具链枷：2 层持有头颅 → 3 段（实际 %d）" % flail.segments, flail.segments == 3)
+	var log_base: int = battle.presentation_log.size()
+	battle.presenter.play_events()
+	await create_timer(0.22).timeout
+	var link_logs: Array[String] = []
+	for entry: String in battle.presentation_log.slice(log_base):
+		if entry == "fx_event:link:visage_flail":
+			link_logs.append(entry)
+	_check("第 1 段开始播放：0.22s 时仅创建 1 个连接特效（日志 %d 条）" % link_logs.size(), link_logs.size() == 1)
+	var live_links: int = 0
+	for child: Node in battle.effect_layer.get_children():
+		if child.has_meta("fx_effect") and str(child.get_meta("fx_effect")) == "visage_flail":
+			live_links += 1
+	_check("同一时刻只存在 1 个连接节点（实际 %d，不叠放）" % live_links, live_links == 1)
+	await create_timer(0.35).timeout
+	var count_mid: int = 0
+	for entry2: String in battle.presentation_log.slice(log_base):
+		if entry2 == "fx_event:link:visage_flail":
+			count_mid += 1
+	_check("0.57s 时第 1 段尚未播完（一个完整循环 0.875s）→ 仍只有 1 次（实际 %d）" % count_mid, count_mid == 1)
+	await create_timer(0.55).timeout
+	var count_after2: int = 0
+	for entry3: String in battle.presentation_log.slice(log_base):
+		if entry3 == "fx_event:link:visage_flail":
+			count_after2 += 1
+	_check("约 1.12s 时第 2 段已开始（实际 %d 次）" % count_after2, count_after2 == 2)
+	await create_timer(0.95).timeout
+	var count_after3: int = 0
+	for entry4: String in battle.presentation_log.slice(log_base):
+		if entry4 == "fx_event:link:visage_flail":
+			count_after3 += 1
+	_check("约 2.07s 时 3 段全部播放过（实际 %d 次，每段循环 1 遍）" % count_after3, count_after3 == 3)
+	battle.queue_free()
+	for _w: int in 3:
+		await process_frame
 
 
 func _check(label: String, ok: bool) -> void:

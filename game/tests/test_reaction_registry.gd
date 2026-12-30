@@ -62,19 +62,25 @@ func _test_grants() -> void:
 	_check("角色配置授予了监视", registry.can_use(shooter, bow, &"overwatch"))
 	_check("granted_ids 含 overwatch", registry.granted_ids(shooter, bow).has(&"overwatch"))
 
+	# 用户 2026-12-30 第 2 轮 bug 1：监视的激活条件 = 配备任意远程武器（数据面 requires_ranged_weapon）。
+	# 不再依赖角色 JSON 手写 reactions:["overwatch"] —— 装备弓箭的单位都授予。
 	var no_reaction: UnitState = world["plain"] as UnitState
-	_check("没有 reactions 的单位不能用监视", not registry.can_use(no_reaction, bow, &"overwatch"))
-	_check("没有 reactions 的单位不产出模块", registry.build_for(no_reaction, bow).is_empty())
+	_check("没有 reactions 的单位只要装备远程武器（弓）就能用监视",
+		registry.can_use(no_reaction, bow, &"overwatch"))
+	_check("没有 reactions 的单位装备远程武器也产出监视模块",
+		not registry.build_for(no_reaction, bow).is_empty())
 
-	# 武器单独授予（A-04 的「装备」那一半）：单位没有配置、武器有
+	# 近战武器（即使单位/武器配置写了 overwatch）不授予监视
 	var via_weapon: UnitState = world["plain"] as UnitState
-	var weapon_def: WeaponDefinition = WeaponDefinition.new()
-	weapon_def.id = "test_gun"
-	weapon_def.reactions = ["overwatch"]
-	var weapon_state: WeaponState = WeaponState.new()
-	weapon_state.definition = weapon_def
-	_check("武器也能授予反应（配置 + 装备取并集）",
-		registry.can_use(via_weapon, weapon_state, &"overwatch"))
+	var melee_def: WeaponDefinition = WeaponDefinition.new()
+	melee_def.id = "test_sword"
+	melee_def.kind = WeaponDefinition.Kind.MELEE
+	melee_def.reactions = ["overwatch"]
+	var melee_state: WeaponState = WeaponState.new()
+	melee_state.definition = melee_def
+	_check("近战武器不能触发监视（requires_ranged_weapon 门禁）",
+		not registry.can_use(via_weapon, melee_state, &"overwatch"))
+	_check("近战武器不产出监视模块", registry.build_for(via_weapon, melee_state).is_empty())
 
 
 # ---------------------------------------------------------------- ③ 条件闸门

@@ -1,0 +1,68 @@
+{
+  "volume": "shared",
+  "id": "grenade_ui_click",
+  "_comment": "测试专用：毒气弹/燃烧弹真实点击、候选格、3×3 Hediff 与持续/地块特效；不是生产关卡。",
+  "grid_size": [
+    16,
+    10
+  ],
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "vesna",
+      "side": "PLAYER",
+      "cell": [
+        3,
+        5
+      ],
+      "main_weapon": "sniper_01",
+      "gear": "poison_gas_bomb"
+    },
+    {
+      "unit_id": 2,
+      "config": "vesna",
+      "side": "PLAYER",
+      "cell": [
+        3,
+        3
+      ],
+      "main_weapon": "sniper_01",
+      "gear": "incendiary_bomb"
+    },
+    {
+      "unit_id": 11,
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "cell": [
+        7,
+        5
+      ],
+      "main_weapon": "fatui_rifle"
+    },
+    {
+      "unit_id": 12,
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "cell": [
+        8,
+        6
+      ],
+      "main_weapon": "fatui_rifle"
+    },
+    {
+      "unit_id": 13,
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "cell": [
+        9,
+        2
+      ],
+      "main_weapon": "fatui_rifle"
+    }
+  ]
+}

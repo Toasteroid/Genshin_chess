@@ -217,7 +217,7 @@ func _test_area_strike_shield_events() -> void:
 	])
 	var pras: UnitState = s.unit_by_id(1)
 	var art: UnitState = s.unit_by_id(2)
-	art.set_area_strike(Vector2i(4, 5), [Vector2i(4, 5)], 12, "fatui_artillery_burning_wings")
+	art.add_area_strike(Vector2i(4, 5), [Vector2i(4, 5)], 12, "fatui_artillery_burning_wings")
 	var events: Array = []
 	var area: AreaStrikeAction = AreaStrikeAction.new(art, s.units, s.grid, events, _balance)
 	area.step()

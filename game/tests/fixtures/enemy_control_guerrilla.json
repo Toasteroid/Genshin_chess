@@ -1,0 +1,42 @@
+{
+  "volume": "shared",
+  "id": "enemy_control_guerrilla",
+  "_comment": "测试专用：受控游击兵真实点击【精确瞄准·I】（AP0、不结束回合、CD5、挂精准瞄准）。",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "fatui_guerrilla",
+      "cell": [
+        3,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 300
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        8,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 10
+      }
+    }
+  ]
+}

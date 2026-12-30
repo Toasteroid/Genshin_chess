@@ -36,10 +36,31 @@ func _test_layout_and_click() -> void:
 	var by_id: Dictionary = {}
 	for card: Node in cards:
 		by_id[str(card.get_meta("level_id"))] = card
-	_check("后续节点数自动读 Graph：vol1=1 / vol2=1 / vol3=0",
+	_check("后续节点数自动读 Graph：vol1=1 / vol2=1 / vol3=1（vol4）/ vol4=1（vol5）/ vol5=0（终点；三张分地图已删）",
 		_has_text(by_id.get("fairy_village_01"), "后续 1 个节点")
 		and _has_text(by_id.get("betegale_lake_01"), "后续 1 个节点")
-		and _has_text(by_id.get("fairy_village_trainground"), "后续 0 个节点"))
+		and _has_text(by_id.get("fairy_village_trainground"), "后续 1 个节点")
+		and _has_text(by_id.get("fairy_village_trainground_2"), "后续 1 个节点")
+		and _has_text(by_id.get("winter_palace_01"), "后续 0 个节点"))
+
+	# 用户 2026-12-31：epic（史诗级）= 金色序号/标题 + 「史诗级」标记（数据源 LevelContract.difficulty）
+	var epic_row: Node = by_id.get("winter_palace_01")
+	_check("vol5 行 meta：difficulty=epic / epic=true / high_difficulty=true",
+		epic_row != null and str(epic_row.get_meta("difficulty", "")) == "epic"
+		and bool(epic_row.get_meta("epic", false)) and bool(epic_row.get_meta("high_difficulty", false)))
+	_check("vol5 行有「史诗级」标记（不是「高难度」）",
+		epic_row != null and _has_text(epic_row, "史诗级") and not _has_text(epic_row, "高难度"))
+	var normal_row: Node = by_id.get("fairy_village_01")
+	_check("普通关行 meta：difficulty=normal / epic=false",
+		normal_row != null and str(normal_row.get_meta("difficulty", "")) == "normal"
+		and not bool(normal_row.get_meta("epic", false)))
+	var epic_title: Label = epic_row.find_child("LevelTitle", true, false) as Label if epic_row != null else null
+	var normal_title: Label = normal_row.find_child("LevelTitle", true, false) as Label if normal_row != null else null
+	_check("vol5 标题金色（#8a6210），普通关标题不是金色",
+		epic_title != null and epic_title.get_theme_color("font_color") == Color("8a6210")
+		and normal_title != null and normal_title.get_theme_color("font_color") != Color("8a6210"))
+	var epic_index: Label = epic_row.find_child("IndexLabel", true, false) as Label if epic_row != null else null
+	_check("vol5 序号金色（#8a6210）", epic_index != null and epic_index.get_theme_color("font_color") == Color("8a6210"))
 
 	# 高度必须统一（用户 2026-12-13：两张卡高度不一样）
 	var heights: Array[float] = []

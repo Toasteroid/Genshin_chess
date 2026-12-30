@@ -19,7 +19,11 @@ func _run() -> void:
 		"维萨戈·彼得罗夫三世": "Visage",
 		"帕拉萨提·诺维亚六世": "Prasatige",
 		"马克西姆·科兹耶夫十世": "Maxim",
-		"安妮西娅·戈布诺夫五世": "Anisya",
+		"安妮西娅·戈布诺夫四世": "Anisya",
+		# vol5 全称（用户 2026-12-31）：薇斯纳·丝翠维莎 / 阿廖莎·林德贝克五世 / 巴格拉米扬元帅全名
+		"薇斯纳·丝翠维莎": "Vesna_Alter",
+		"阿廖莎·林德贝克五世": "Alyosha",
+		"伊万·赫里斯托福罗维奇·巴格拉米扬元帅": "fatui_psychics_marshal",
 	}
 	for speaker: String in expected.keys():
 		var key: String = str(expected[speaker])

@@ -1,0 +1,71 @@
+{
+  "volume": "shared",
+  "id": "charm_towerguard_bash",
+  "_comment": "测试专用：沃雅妮莎真实心控塔卫 → 塔卫成为我方当前行动单位 → 真实点击塔卫三个技能（含盾击绿圈与击退）。",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "vodyanitsa",
+      "cell": [
+        2,
+        5
+      ],
+      "main_weapon": "burst_rifle",
+      "armor": "armor_light_01",
+      "gear": "bandage",
+      "level1_override": {
+        "MOTIVE": 200
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "fatui_towerguard",
+      "cell": [
+        5,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 150,
+        "WILL": 0
+      }
+    },
+    {
+      "unit_id": 12,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        6,
+        5
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 10
+      }
+    },
+    {
+      "unit_id": 13,
+      "side": "ENEMY",
+      "config": "fatui_line_infantry",
+      "cell": [
+        5,
+        8
+      ],
+      "main_weapon": "fatui_rifle",
+      "level1_override": {
+        "MOTIVE": 5
+      }
+    }
+  ]
+}

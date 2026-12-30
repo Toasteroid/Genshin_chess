@@ -77,8 +77,8 @@ const state0 = await evaluate('window.__editor.state()');
 check('共 9 个分类页签（实际 ' + state0.tabs.length + '）', state0.tabs.length === 9);
 check('分类顺序为 地面 植被 树 碎石 墙 门 栅栏 污渍 家具',
   state0.tabs.map((t) => t.label).join(',') === '地面,植被,树,碎石,墙,门,栅栏,污渍,家具');
-check('素材总数 499（实际 ' + state0.total + '）', state0.total === 499);
-check('地面 35 件', state0.tabs[0].count === 35);
+check('素材总数 500（实际 ' + state0.total + '）', state0.total === 500);
+check('地面 36 件（含镂空地形格 void）', state0.tabs[0].count === 36);
 check('墙 128 件（门已拆出）', state0.tabs[4].count === 128);
 check('栅栏 176 件', state0.tabs[6].count === 176);
 check('门 6 件', state0.tabs[5].count === 6);
@@ -386,7 +386,7 @@ check('右键点（不拖动）删除家具（' + rightClickDelete.before + ' �
 
 // ---------------- 出生格与单位关联 ----------------
 const rosterInfo = await evaluate('window.__editor.roster.length');
-check('名册有 11 个单位（7 名角色 + 4 个占位敌人）', rosterInfo === 11);
+check('名册有 37 个单位（data/units 全量）', rosterInfo === 37);
 
 const spawnTest = await evaluate([
   '(function () {',
@@ -451,7 +451,7 @@ check('导入后出生格恢复（' + imported.spawns + '）', imported.spawns =
 const rosterMeta = await evaluate('({ source: window.__editor.rosterSource(), count: window.__editor.roster.length, text: document.getElementById("rosterSource").textContent })');
 check('名册来源是 live 或 baked（实际 ' + rosterMeta.source + '）', rosterMeta.source === 'live' || rosterMeta.source === 'baked');
 check('界面明确了名册来源（' + rosterMeta.text + '）', String(rosterMeta.text).indexOf('名册来源') >= 0);
-check('名册 11 个单位', rosterMeta.count === 11);
+check('名册 37 个单位', rosterMeta.count === 37);
 
 const reloaded = await evaluate('window.__editor.reloadRoster()');
 check('点「重新读取名册」不报错（返回 ' + reloaded + '）', reloaded === true || reloaded === false);
@@ -538,11 +538,13 @@ const tabSwitch = await evaluate([
   '  return { ally: ally, elite: elite, inscribed: inscribed };',
   '})()',
 ].join('\n'));
-check('我方页签 6 人（含薇斯纳/沃雅妮莎）', tabSwitch.ally.length === 6
+check('我方页签 17 人（含薇斯纳/沃雅妮莎）', tabSwitch.ally.length === 17
   && tabSwitch.ally.includes('vesna') && tabSwitch.ally.includes('vodyanitsa'));
-check('敌方 Elite 页签 2 人', tabSwitch.elite.length === 2
+check('敌方 Elite 页签 8 人', tabSwitch.elite.length === 8
   && tabSwitch.elite.includes('fatui_7thguard_captain') && tabSwitch.elite.includes('fatui_7thguard_arsonist'));
-check('敌方 Inscribed 页签为空', tabSwitch.inscribed.length === 0);
+check('敌方 Inscribed 页签 3 人（元帅/政委/指挥官）', tabSwitch.inscribed.length === 3
+  && tabSwitch.inscribed.includes('fatui_psychics_marshal') && tabSwitch.inscribed.includes('fatui_commissar')
+  && tabSwitch.inscribed.includes('fatui_commander'));
 
 // ---------------- 多格家具分片绘制（不是每片拉伸到整件尺寸） ----------------
 const pieceRects = await evaluate([

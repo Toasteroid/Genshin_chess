@@ -134,8 +134,15 @@ func _test_assets_and_config() -> void:
 				str((raw as Dictionary).get("text", "")),
 				str((raw as Dictionary).get("text_prefix", "")),
 				str((raw as Dictionary).get("tag", ""))]] = true
-	_check("规则覆盖 区域爆炸/火箭/翔坠落击/分裂人/颅具链枷/以牙还牙",
-		rule_keys.has("AREA_STRIKE|||") and rule_keys.has("ACTION|rocket_burst||")
+	# AREA_STRIKE 规则自 vol5 起按技能 id 分条（不再一条通配全部）：
+	# 翔风剑整行整列有几千格、视差 154 格 → 各自抽稀（max_cells），不能共用一条无差别爆炸规则。
+	_check("规则覆盖 区域爆炸（按技能分条）/火箭/翔坠落击/分裂人/颅具链枷/以牙还牙",
+		rule_keys.has("AREA_STRIKE|fatui_artillery_burning_wings||")
+		and rule_keys.has("AREA_STRIKE|fatui_meteorology_fire_support||")
+		and rule_keys.has("AREA_STRIKE|vesna_alter_wind_sword||")
+		and rule_keys.has("AREA_STRIKE|vesna_alter_parallax||")
+		and rule_keys.has("AREA_STRIKE|vesna_alter_slash||")
+		and rule_keys.has("ACTION|rocket_burst||")
 		and rule_keys.has("ACTION|slam_hit||") and rule_keys.has("TARGET_DESTROYED|||anisya_slam")
 		and rule_keys.has("DAMAGE||splitter:|") and rule_keys.has("DAMAGE||flail:|")
 		and rule_keys.has("DAMAGE|retaliate||"))

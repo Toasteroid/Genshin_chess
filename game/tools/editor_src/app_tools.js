@@ -108,8 +108,10 @@
       : EditorCore.rotateItem(item, rotation);
   }
 
+  // 门的唯一判据 = 声明表的 door 字段（清单里物化的 item.door）。
+  // 旧实现用 kind==='OPEN' 当代理；声明把门改成 IMPASSABLE_COVER + door:true 后就是错的（REGRESSIONS 四十三）。
   function isDoorItem(item) {
-    return !!item && item.layer === 'walls' && item.kind === 'OPEN';
+    return !!item && item.layer === 'walls' && item.door === true;
   }
 
   // 门只看四邻有没有墙/门（不看材质系列），决定横/竖。

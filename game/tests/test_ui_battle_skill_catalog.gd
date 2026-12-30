@@ -80,7 +80,12 @@ func _test_weapon_rules() -> void:
 	var ow_empty: Dictionary = SkillCatalog.availability(SkillCatalog.OVERWATCH, unit, empty_bow, null)
 	_check("没弹药时监视置灰", not ow_empty["enabled"])
 	var ow_melee: Dictionary = SkillCatalog.availability(SkillCatalog.OVERWATCH, unit, sword, null)
-	_check("近战武器不能开监视（按钮隐藏）", ow_melee["visible"] == false)
+	# 用户 2026-12-30 第 2 轮 bug 1：没有远程武器 → 监视按钮保留（visible）但置灰，悬停文案固定
+	_check("双近战武器：监视按钮保留但置灰，文案=「监视不可用：该角色未装备远程武器」",
+		ow_melee["visible"] == true and ow_melee["enabled"] == false
+		and str(ow_melee["reason"]) == "监视不可用：该角色未装备远程武器")
+	var ow_side: Dictionary = SkillCatalog.availability(SkillCatalog.OVERWATCH, unit, sword, bow)
+	_check("主武器近战 + 副武器远程：监视可用（用副武器）", ow_side["visible"] and ow_side["enabled"])
 
 
 func _test_ap_rules() -> void:

@@ -113,6 +113,38 @@ for (const file of coreFiles) {
 if (coreLines > 5000) warnings.push('core 总行数超 5000：' + coreLines + ' 行');
 console.log('  core 总行数：' + coreLines);
 
+// 4b) UI 粒度告警（>400 行，只告警不阻塞）—— 审计 A2：原来只有 core 有行数口径，UI 大文件是检查盲区。
+const uiBig = [];
+for (const file of walk(path.join(gameDir, 'scripts', 'ui'), '.gd')) {
+  const lines = lineCount(file);
+  if (lines > 400) uiBig.push(rel(file) + '（' + lines + ' 行）');
+}
+for (const item of uiBig) warnings.push('ui 单文件超 400 行：' + item);
+console.log('  ui 超 400 行文件：' + uiBig.length + ' 个');
+
+// 4c) §8.6 800 行红线（硬检查）：scripts/ 下任何脚本超 800 行都必须登记在豁免清单（技术债台账），
+//     新出现的超红线文件直接红 —— 免得「先堆起来再说」。已登记的两项见 全面体检与技术债清单.md A1/A2。
+const LINE_WAIVERS = [
+  'scripts/core/unit_state.gd',     // A1 1680 行：待拆（延迟区域轰炸 + 序列化先拆）
+  'scripts/ui/battle/battle_scene.gd', // A2 1745 行：装配器 + 转发壳，待评估拆分
+  // 第 5 轮首次清点出来的超红线文件（技术债台账；新出现的超红线文件会直接红）
+  'scripts/testing/full_flow_click_driver.gd', // 1245 行：真实点击驱动（测试基础设施）
+  'scripts/ui/battle/battle_intents.gd',       // 1121 行：玩家意图翻译
+  'scripts/ui/battle/battle_style.gd',         // 1223 行：样式常量表
+  'scripts/ui/battle/unit_view.gd',            // 1123 行：单位视图
+  'scripts/core/battle_session.gd',            // 805 行（2026-12-31 +25）：行动轴白名单 is_on_turn_axis / prune 日志；待拆
+  'scripts/ui/level_select_page.gd',           // 807 行：选关页
+  'scripts/ui/party_select_page.gd',           // 973 行：选人页
+];
+const overRedLine = [];
+for (const file of walk(path.join(gameDir, 'scripts'), '.gd')) {
+  const lines = lineCount(file);
+  const rp = rel(file);
+  if (lines > 800 && !LINE_WAIVERS.includes(rp)) overRedLine.push(rp + '（' + lines + ' 行）');
+}
+check('§8.6 红线：超 800 行的脚本只有已登记豁免的 2 个（未登记 ' + overRedLine.length + '）', overRedLine.length === 0);
+if (overRedLine.length) console.log('  未登记的超红线文件：' + overRedLine.join(', '));
+
 // 5) 新文件必须有测试：以 baseline 提交为界，core/systems/shared 的新增/修改文件必须被 tests/*.gd 提到
 const baselinePath = path.join(here, 'architecture_baseline.txt');
 const baseline = fs.existsSync(baselinePath) ? read(baselinePath).trim() : '';
@@ -255,6 +287,18 @@ const BANNED_SURFACES = [
     hit: (text) => /data\/codex\/(codex|npc_docs)\.json/.test(stripComments(text)),
   },
   {
+    label: '视频播放层唯一：只有 story_video_player.gd 可以使用 VideoStreamPlayer（剧本 video 动作唯一出口）',
+    hint: '剧本 {op:"video"} → StoryActionPort.video_requested → BattleScene._on_story_video → StoryVideoPlayer；其它脚本禁止自建播放器',
+    files: walk(path.join(gameDir, 'scripts'), '.gd').filter((file) => path.basename(file) !== 'story_video_player.gd'),
+    hit: (text) => /VideoStreamPlayer/.test(stripComments(text)),
+  },
+  {
+    label: '剧本 video 动作的 UI 信号只允许 StoryActionPort 声明（不得另加视频触发面）',
+    hint: '唯一触发：StoryActions."video" → BattleStoryHost._act_video → StoryActionPort.video_requested',
+    files: walk(path.join(gameDir, 'scripts'), '.gd').filter((file) => path.basename(file) !== 'story_action_port.gd'),
+    hit: (text) => /signal\s+video_requested/.test(stripComments(text)),
+  },
+  {
     label: '开幕 Splash 不得回退旧 welcome 页面与 welcome BGM',
     hint: '启动流唯一路径：Godot boot splash → studio_splash.tscn → home.tscn；旧 welcome.* 已退役',
     files: walk(path.join(gameDir, 'scripts'), '.gd').concat([path.join(gameDir, 'project.godot')]),
@@ -317,6 +361,28 @@ check('反应定义有构造器且被动反应有单位声明（builder ' + buil
   missingBuilders.length === 0 && orphanPassives.length === 0);
 if (missingBuilders.length || orphanPassives.length) console.log('  缺构造器：' + missingBuilders.join(',') + ' / 孤儿被动：' + orphanPassives.join(','));
 
+// 10b) 反应模块的受控扩展点（AGENTS §15.2 superset rule）：
+//      counter_fire 的 params.trigger 只允许已实现模式（"action" = 对手方每完成一个主动行动就反击；
+//      "damaged" = 自己挨打后反击）。写错字符串会静默退回默认行为 → 必须在 CI 红。
+//      damaged 模式的插入点必须是 DAMAGE_DEALT（否则数据与模块口径打架）。
+const COUNTER_TRIGGERS = new Set(['action', 'damaged']);
+const badTriggers = [];
+for (const file of reactionFiles) {
+  try {
+    const data = JSON.parse(read(path.join(reactionDir, file)));
+    const params = data.params || {};
+    if (params.trigger !== undefined) {
+      const trigger = String(params.trigger);
+      if (!COUNTER_TRIGGERS.has(trigger)) badTriggers.push(file + ':' + trigger);
+      else if (trigger === 'damaged' && !(data.points || []).map(String).includes('DAMAGE_DEALT')) {
+        badTriggers.push(file + ':points-missing-DAMAGE_DEALT');
+      }
+    }
+  } catch (error) { /* 非法 JSON 由内容校验器报错 */ }
+}
+check('反应 params.trigger 只允许已实现模式（' + [...COUNTER_TRIGGERS].join('/') + '）', badTriggers.length === 0);
+if (badTriggers.length) console.log('  未知/不一致 trigger：' + badTriggers.join(', '));
+
 // 11) 初始 Hediff 数据面：关卡 units/waves[].units 条目的 start_hediffs，以及 effect=start_hediff 的被动技能，
 //     必须指向存在的 data/hediffs/<id>.json（且 id 匹配）—— 拼错名会在装配期静默丢效果，必须在 CI 红。
 const hediffIds = new Set();
@@ -355,6 +421,120 @@ for (const file of walk(path.join(gameDir, 'data', 'skills'), '.json')) {
 }
 check('初始 Hediff 引用都存在（start_hediffs / start_hediff；坏引用 ' + badStartHediffs.length + '）', badStartHediffs.length === 0);
 if (badStartHediffs.length) console.log('  坏引用：' + badStartHediffs.join(', '));
+
+// 11b) 在场光环数据面（§3.9 / 第 14 轮）：effect=aura 的被动技能，aura_hediff 必须指向存在的 data/hediffs/<id>.json。
+//     光环 = 「Hediff + AuraField.sync」：拼错 id 时 AuraField 只会 push_warning 并跳过，光环静默失效 —— 必须在 CI 红。
+const badAuras = [];
+for (const file of walk(path.join(gameDir, 'data', 'skills'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    if (String(data.effect || '') !== 'aura') continue;
+    const hid = String(data.aura_hediff || '');
+    if (!hid || !hediffIds.has(hid)) badAuras.push(rel(file) + ':' + (hid || '(空)'));
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+check('在场光环引用都存在（effect=aura 的 aura_hediff；坏引用 ' + badAuras.length + '）', badAuras.length === 0);
+if (badAuras.length) console.log('  坏引用：' + badAuras.join(', '));
+
+// 11c) 多目标数据面（§3.13 / 第 17 轮）：targets == allies|hostiles 的技能必须写 max_targets >= 1；
+//      effect == ally_buff（HediffAlliesAction 挂 hediff）还必须带有效 hediff —— 漏写会让「3 名友方」静默变成 1 名。
+//      （第 19 轮起 effect == area_strike 的多落点技能也走同一套 allies/hostiles + max_targets，但它挂的是落弹区不是 hediff，
+//        所以 hediff 只在 ally_buff 上强制；落弹形状由 11e 守。）
+const badAllies = [];
+for (const file of walk(path.join(gameDir, 'data', 'skills'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    if (!['allies', 'hostiles'].includes(String(data.targets || ''))) continue;
+    const mt = Number(data.max_targets || 0);
+    const hid = String(data.hediff || '');
+    const needsHediff = String(data.effect || '') === 'ally_buff';
+    if (!(mt >= 1) || (needsHediff && (!hid || !hediffIds.has(hid)))) badAllies.push(rel(file) + ':max_targets=' + String(data.max_targets) + ',hediff=' + (hid || '(空)'));
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+check('多目标技能（allies/hostiles）都写了 max_targets，ally_buff 还带有效 hediff（坏 ' + badAllies.length + '）', badAllies.length === 0);
+if (badAllies.length) console.log('  坏技能：' + badAllies.join(', '));
+
+// 11e) 延迟区域轰炸数据面（第 19 轮 / 火力支援）：effect == area_strike 的技能必须写 radius >= 0 与 damage > 0，
+//      skip_corners 只允许布尔（漏写/写字符串会让 3×3 变成 5×5 去四角 21 格 —— 落弹形状静默错位，必须在 CI 红）。
+const badAreaShape = [];
+for (const file of walk(path.join(gameDir, 'data', 'skills'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    if (String(data.effect || '') !== 'area_strike') continue;
+    const radius = Number(data.radius);
+    const damage = Number(data.damage);
+    const hasSkip = Object.prototype.hasOwnProperty.call(data, 'skip_corners');
+    if (!(radius >= 0) || !(damage > 0) || (hasSkip && typeof data.skip_corners !== 'boolean')) {
+      badAreaShape.push(rel(file) + ':radius=' + String(data.radius) + ',damage=' + String(data.damage) + ',skip=' + String(data.skip_corners));
+    }
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+check('区域轰炸技能都写了 radius/damage，skip_corners 只允许布尔（坏 ' + badAreaShape.length + '）', badAreaShape.length === 0);
+if (badAreaShape.length) console.log('  坏技能：' + badAreaShape.join(', '));
+
+// 11f) 多格 / 特殊部位 BOSS 数据面（ARCHITECTURE.md §9.2，预留接口的守护）：
+//      unit JSON 的 footprint.cells 必须含锚点 [0,0]；parts[].cells 不许含锚点、不许越出 footprint（有写 footprint 时）、
+//      id 唯一且非空、0 < hp <= hp_max —— 这些写错会静默把「部位」变成「整只」或重叠，必须在 CI 红。
+const isCell = (c) => Array.isArray(c) && c.length === 2 && Number.isFinite(Number(c[0])) && Number.isFinite(Number(c[1]));
+const badParts = [];
+for (const file of walk(path.join(gameDir, 'data', 'units'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    const hasFootprint = data.footprint !== undefined;
+    let footprintCells = null;
+    if (hasFootprint) {
+      const fc = (data.footprint || {}).cells;
+      if (!Array.isArray(fc) || !fc.every(isCell) || !fc.some((c) => Number(c[0]) === 0 && Number(c[1]) === 0)) {
+        badParts.push(rel(file) + ':footprint.cells 必须是以 [0,0] 为锚点的二元数组');
+      } else {
+        footprintCells = new Set(fc.map((c) => String(c[0]) + ',' + String(c[1])));
+      }
+    }
+    const parts = data.parts;
+    if (parts === undefined) continue;
+    if (!Array.isArray(parts) || parts.length === 0) { badParts.push(rel(file) + ':parts 必须是非空数组'); continue; }
+    const ids = new Set();
+    for (const p of parts) {
+      const id = String((p || {}).id || '');
+      if (!id || ids.has(id)) { badParts.push(rel(file) + ':parts id 重复或为空(' + id + ')'); continue; }
+      ids.add(id);
+      const cs = p.cells;
+      if (!Array.isArray(cs) || cs.length === 0 || !cs.every(isCell)) { badParts.push(rel(file) + ':' + id + ' cells 非法'); continue; }
+      for (const c of cs) {
+        if (Number(c[0]) === 0 && Number(c[1]) === 0) badParts.push(rel(file) + ':' + id + ' 部位占了锚点 [0,0]');
+        if (footprintCells && !footprintCells.has(String(c[0]) + ',' + String(c[1]))) {
+          badParts.push(rel(file) + ':' + id + ' 的格 [' + c[0] + ',' + c[1] + '] 不在 footprint 里');
+        }
+      }
+      const hp = Number(p.hp); const hpMax = Number(p.hp_max);
+      if (!(hp > 0) || !(hpMax >= hp)) badParts.push(rel(file) + ':' + id + ' hp/hp_max 非法(' + p.hp + '/' + p.hp_max + ')');
+    }
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+check('多格/部位数据面：footprint 含锚点、parts 不与锚点或 footprint 冲突（坏 ' + badParts.length + '）', badParts.length === 0);
+if (badParts.length) console.log('  坏单位：' + badParts.join(', '));
+
+// 11d) HIT_TAKEN（被命中率修正，第 20 轮）只允许由 Hediff / 装备给：单位数据（level1/level2）里不许写它。
+//      写进单位数据 = 造出第二个「命中率」数据面（§15 平行系统），必须红。
+const badHitTaken = [];
+for (const file of walk(path.join(gameDir, 'data', 'units'), '.json')) {
+  if (path.basename(file).startsWith('_')) continue;
+  try {
+    const data = JSON.parse(read(file));
+    for (const block of ['level1', 'level2', 'level3']) {
+      const obj = data[block];
+      if (obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, 'HIT_TAKEN')) {
+        badHitTaken.push(rel(file) + ':' + block);
+      }
+    }
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+check('单位数据里没有 HIT_TAKEN（只能由 Hediff/装备给；坏 ' + badHitTaken.length + '）', badHitTaken.length === 0);
+if (badHitTaken.length) console.log('  坏单位：' + badHitTaken.join(', '));
 
 // 12) 资源/脚本 UID 必须唯一：复制素材目录时连 .import 一起复制会把原文件 UID 带过来，
 //     Godot 编辑器控制台会刷 "UID duplicate detected"（2026-12-21 用户报障：Semion/Alyosha、Vesna/Anisya）。

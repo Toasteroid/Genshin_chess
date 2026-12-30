@@ -155,10 +155,14 @@ func _test_ownership() -> void:
 	_check("shared 声明 res://assets/ui/char_skill_assets/（共享技能特效素材）",
 		shared.has("res://assets/ui/char_skill_assets/"))
 	for name: String in BGM:
-		_check("vol3 声明 %s.ogg" % name, vol3.has("res://assets/audio/%s.ogg" % name))
+		# 2026-12-27 vol4 起三首 BGM 归 shared（vol3 / vol4 共用同一批音频；vol3 仍引用它们）
+		_check("shared 声明 %s.ogg（三首 BGM 迁 shared，vol3/vol4 共用）" % name,
+			shared.has("res://assets/audio/%s.ogg" % name) and not vol3.has("res://assets/audio/%s.ogg" % name))
 	_check("vol3 声明 settle_1.jpg / settle_2.jpg",
 		vol3.has("res://assets/ui/story/settle_1.jpg") and vol3.has("res://assets/ui/story/settle_2.jpg"))
 	_check("Vodyanitsa_novel.png 仍是 shared（T10）", shared.has("res://assets/ui/story/Vodyanitsa_novel.png"))
-	_check("vol1/vol2 未被动过（vol1 仍仅 Fairy_Village_1 / vol2 仍 4 项）",
+	# 2026-12-30：Vesna_2.png 被 vol5 剧本引用 → 迁 shared（vol2 3 项），vol1 仍仅 Fairy_Village_1
+	_check("vol1/vol2 归属：vol1 仍仅 Fairy_Village_1 / vol2 3 项（Vesna_2.png 已迁 shared）",
 		((table.get("volumes", {}) as Dictionary).get("vol1", []) as Array).size() == 1
-		and ((table.get("volumes", {}) as Dictionary).get("vol2", []) as Array).size() == 4)
+		and ((table.get("volumes", {}) as Dictionary).get("vol2", []) as Array).size() == 3
+		and shared.has("res://assets/ui/story/Vesna_2.png"))

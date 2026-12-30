@@ -275,7 +275,8 @@ func _test_level_select_red_card() -> void:
 	for node: Node in page.find_children("*", "PanelContainer", true, false):
 		if node.has_meta("level_id"):
 			cards.append(node)
-	_check("关卡卡数量 = 3（数据驱动）", cards.size() == 3)
+	_check("关卡卡数量 = 本线关卡数（%d；数据驱动，vol5 加入沃雅妮莎线）" % page._levels.size(),
+		cards.size() == page._levels.size() and cards.size() >= 4)
 	var hard_card: Control = null
 	var normal_card: Control = null
 	for card: Control in cards:

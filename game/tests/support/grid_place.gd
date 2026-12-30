@@ -49,6 +49,9 @@ static func stale_cells(grid: GridState, pathfinder: BattlePathfinder) -> Array[
 			var terrain_solid: bool = not grid.is_terrain_walkable(cell)
 			var occupant: int = grid.get_occupant(cell)
 			var should_be_solid: bool = terrain_solid or occupant != -1
-			if pathfinder.is_cell_solid(cell) != should_be_solid:
+			# 用 A* 缓存值（cached_solid，不触发自动刷新）对拍，守卫才有牙齿：
+			# bug 4 修复后 is_cell_solid/solid/find_path 每次都会 refresh 自愈，
+			# 若这里直接调 is_cell_solid 就永远测不出「缓存与棋盘不一致」。
+			if pathfinder.cached_solid(cell) != should_be_solid:
 				out.append(cell)
 	return out
