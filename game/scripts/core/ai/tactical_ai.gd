@@ -1,6 +1,7 @@
 class_name TacticalAi
 extends RefCounted
 const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
+const PathQuery = preload("res://scripts/core/ai/ai_path_query.gd")
 ## 逻辑层：v2 战术 AI（用户 2026-12-05 口径）。
 ##
 ##   · 近战单位：主动往敌人脸上冲，贴到武器射程内就砍。
@@ -122,7 +123,7 @@ static func decide(
 
 	# 6) 没得打：显形中的幽灵优先逃跑拉开距离；否则监视/结束回合
 	if revealed_flee:
-		var flee_fallback: AiDecision = _flee_decision(actor_cell, pathfinder, grid, targets, speed, "ghost_flee", leash)
+		var flee_fallback: AiDecision = _flee_decision(actor, actor_cell, pathfinder, grid, targets, speed, "ghost_flee", leash)
 		if flee_fallback != null:
 			return flee_fallback
 	return _fallback(actor, weapon, "nothing_to_do")
@@ -179,11 +180,11 @@ static func _authority_era_move(actor: UnitState, actor_cell: Vector2i, weapon: 
 ## 显形逃跑：可达格中选离最近敌方最远的格；必须比原地更远才移；按格数/行优先打破平局。
 ## leash > 0：显形拉绳上限（切比雪夫距离，移动口径），逃跑落点不得越界；
 ## 若当前已在拉绳外，只能选择不再远离的落点（先往我方靠）。
-static func _flee_decision(actor_cell: Vector2i, pathfinder: BattlePathfinder, grid: GridState,
+static func _flee_decision(actor: UnitState, actor_cell: Vector2i, pathfinder: BattlePathfinder, grid: GridState,
 		targets: Array, speed: int, reason: String, leash: int = 0) -> AiDecision:
 	if grid == null or targets.is_empty() or speed <= 0:
 		return null
-	var slots: Array = TacticalPosition.gather(null, actor_cell, pathfinder, grid, speed)
+	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
 	if slots.size() <= 1:
 		return null
 	var stay_leash: int = _nearest_enemy_chebyshev(actor_cell, targets, grid)
@@ -350,7 +351,7 @@ static func _door_aware_route(actor: UnitState, grid: GridState, pathfinder: Bat
 				continue
 			if side != actor_cell and grid.get_occupant(side) >= 0:
 				continue
-			var path: Array[Vector2i] = pathfinder.find_path_through_doors(actor_cell, side)
+			var path: Array[Vector2i] = PathQuery.find_path(pathfinder, actor_cell, side, actor.side, actor.is_flying(), true)
 			if path.is_empty():
 				continue
 			if best_path.is_empty() or path.size() < best_path.size():

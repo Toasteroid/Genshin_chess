@@ -1,6 +1,7 @@
 class_name AiDriver
 extends RefCounted
 const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
+const WeaponChoice = preload("res://scripts/core/ai/ai_weapon_choice.gd")
 ## 逻辑层：把 AiDecision 翻译成具体的 BattleAction，并交给 BattleSession.submit()。
 ##
 ## 边界（必须守住）：
@@ -47,26 +48,19 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 
 	var grid: GridState = scenario.grid
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
-	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
-	# P3：近战副武器选择数据化替代 ai_style=melee if：tactical charge_pull 高且带近战副武器才切
-	if weapon != null and weapon.definition != null and not weapon.definition.is_melee():
-		var tactical_values: Dictionary = {}
-		if scenario.has_method("tactical_of"):
-			tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
-		var behaviors: Variant = tactical_values.get("behaviors", {})
-		var charge_pull: float = float((behaviors as Dictionary).get("charge_pull", 0.0)) if behaviors is Dictionary else 0.0
-		if charge_pull >= 0.65:
-			var melee_side: WeaponState = scenario.side_weapon_of(actor.unit_id)
-			if melee_side != null and melee_side.definition != null and melee_side.definition.is_melee():
-				weapon = melee_side
 	var targets: Array = hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
-
 	var allies: Array = allies_of(actor, scenario)
 	var active_weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
 	if active_weights == null:
 		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
 		active_weights = weights
+	var tactical_values: Dictionary = {}
+	if scenario.has_method("tactical_of"):
+		tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
+	# P2.1：主/副武器统一效用选择（移除 charge_pull 近战副武器特例）
+	var weapon: WeaponState = WeaponChoice.choose(scenario, actor, actor_cell, targets, grid,
+		cell_kind_of, balance, active_weights, tactical_values)
 	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
 	var decision: AiDecision = null
 	var cycle_decision: bool = false

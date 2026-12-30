@@ -9,8 +9,8 @@ const SOURCE_ENTRY: String = "entry_override"
 const SOURCE_LABELS: Array[String] = [SOURCE_SYSTEM, SOURCE_PROFILE, SOURCE_UNIT, SOURCE_ENTRY]
 
 const TOP_FIELDS: Array[String] = ["tags", "role_fit", "behaviors", "threat_priority", "enabled_primitives"]
-const BEHAVIOR_KEYS: Array[String] = ["prefer_band", "charge_pull", "flank_affinity", "anchor_affinity", "self_preservation", "protect_priority"]
-const SCALAR_BEHAVIOR_KEYS: Array[String] = ["charge_pull", "flank_affinity", "anchor_affinity", "self_preservation", "protect_priority"]
+const BEHAVIOR_KEYS: Array[String] = ["prefer_band", "charge_pull", "flank_affinity", "anchor_affinity", "self_preservation", "protect_priority", "melee_bias"]
+const SCALAR_BEHAVIOR_KEYS: Array[String] = ["charge_pull", "flank_affinity", "anchor_affinity", "self_preservation", "protect_priority", "melee_bias"]
 
 const THREAT_PRIORITY_DEFAULT: float = 0.5
 const THREAT_PRIORITY_MIN: float = 0.0
@@ -39,6 +39,7 @@ static func system_defaults() -> Dictionary:
 			"anchor_affinity": 0.0,
 			"self_preservation": 0.0,
 			"protect_priority": 0.0,
+			"melee_bias": 0.0,
 		},
 		"threat_priority": THREAT_PRIORITY_DEFAULT,
 		"enabled_primitives": {},
@@ -54,6 +55,7 @@ static func system_sources() -> Dictionary:
 		"behaviors.anchor_affinity": SOURCE_SYSTEM,
 		"behaviors.self_preservation": SOURCE_SYSTEM,
 		"behaviors.protect_priority": SOURCE_SYSTEM,
+		"behaviors.melee_bias": SOURCE_SYSTEM,
 		"threat_priority": SOURCE_SYSTEM,
 	}
 

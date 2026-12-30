@@ -49,5 +49,7 @@
   "crossfire_bonus": 3,
   "threat_priority_bonus": 3,
   "flank_target_bonus": 3,
-  "flank_bonus": 4
+  "flank_bonus": 4,
+  "_melee_bias_comment": "P2.1：近战武器偏好权重（tactical.behaviors.melee_bias × 本值；默认 18）",
+  "melee_bias_bonus": 18
 }

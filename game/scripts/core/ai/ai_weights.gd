@@ -61,6 +61,9 @@ var melee_reach_bonus: float = 6.0
 ## 近战每差 1 格的扣分（驱动主动冲脸）。
 var charge_pull: float = 4.0
 
+## P2.1：近战武器偏好权重（tactical.behaviors.melee_bias × 本值，加到近战武器期望收益上）
+var melee_bias_bonus: float = 18.0
+
 ## 威胁图：拿不到敌人武器时的默认射程（格）。
 var danger_default_reach: int = 12
 ## 威胁权重参考值：权重 = clamp(武器 attack / 本值, 0.5, 2.0)，重火力更吓人。
@@ -124,6 +127,7 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.fire_bonus = float(data.get("fire_bonus", weights.fire_bonus))
 	weights.melee_reach_bonus = float(data.get("melee_reach_bonus", weights.melee_reach_bonus))
 	weights.charge_pull = float(data.get("charge_pull", weights.charge_pull))
+	weights.melee_bias_bonus = float(data.get("melee_bias_bonus", weights.melee_bias_bonus))
 	weights.danger_default_reach = int(data.get("danger_default_reach", weights.danger_default_reach))
 	weights.threat_attack_ref = float(data.get("threat_attack_ref", weights.threat_attack_ref))
 	weights.threat_radius = int(data.get("threat_radius", weights.threat_radius))
@@ -181,6 +185,7 @@ func to_dict() -> Dictionary:
 		"fire_bonus": fire_bonus,
 		"melee_reach_bonus": melee_reach_bonus,
 		"charge_pull": charge_pull,
+		"melee_bias_bonus": melee_bias_bonus,
 		"danger_default_reach": danger_default_reach,
 		"threat_attack_ref": threat_attack_ref,
 		"threat_radius": threat_radius,

@@ -125,7 +125,7 @@ func _run() -> void:
 		is_equal_approx(float(((values.get("enabled_primitives", {}) as Dictionary)).get("Kite", 1.0)), 0.0)
 		and is_equal_approx(float(((values.get("enabled_primitives", {}) as Dictionary)).get("SelfPreserve", 0.0)), 1.5)
 		and str(sources.get("enabled_primitives.Kite", "")) == "entry_override")
-	_check("每个叶子都有 source 且 sources 与 values 叶子数一致（13）", _leaf_count(values) == sources.size() and sources.size() == 13)
+	_check("每个叶子都有 source 且 sources 与 values 叶子数一致（14，含 P2.1 melee_bias）", _leaf_count(values) == sources.size() and sources.size() == 14)
 	var deep_a: Dictionary = ResolverClass.resolve(unit_layer, profile_layer, entry_layer, _roles)
 	var deep_a_values: Dictionary = deep_a.get("values", {}) as Dictionary
 	(deep_a_values["tags"] as Array).append("MUTATED")

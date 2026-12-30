@@ -1,6 +1,7 @@
 class_name TacticalPosition
 extends RefCounted
 const Considerations = preload("res://scripts/core/ai/ai_tactical_considerations.gd")
+const PathQuery = preload("res://scripts/core/ai/ai_path_query.gd")
 ## 逻辑层：v2 战术站位评估器（只读，不建 Action、不改状态）。
 ##
 ## 目标函数（用户 2026-12-05 口径）：
@@ -74,6 +75,8 @@ static func gather(actor: UnitState, actor_cell: Vector2i, pathfinder: BattlePat
 	if max_steps < 0 or actor_cell.x < 0 or not grid.is_inside(actor_cell):
 		return out
 	var flying: bool = actor != null and actor.is_flying()
+	# P2.1：同阵营可穿不可停留（与玩家点击/ BattlePathfinder pass_side 同一口径）
+	var pass_side: int = actor.side if actor != null else -1
 	var start: Slot = Slot.new()
 	start.cell = actor_cell
 	start.steps = 0
@@ -91,12 +94,12 @@ static func gather(actor: UnitState, actor_cell: Vector2i, pathfinder: BattlePat
 			var next: Vector2i = cell + dir
 			if visited.has(next) or not grid.is_inside(next):
 				continue
-			if not _walkable(next, grid, pathfinder, flying):
+			if not _walkable(next, grid, pathfinder, flying, pass_side):
 				continue
 			if dir.x != 0 and dir.y != 0:
 				# 与 AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES 一致：两条正交边也要能走
-				if not _walkable(Vector2i(cell.x + dir.x, cell.y), grid, pathfinder, flying) \
-						or not _walkable(Vector2i(cell.x, cell.y + dir.y), grid, pathfinder, flying):
+				if not _walkable(Vector2i(cell.x + dir.x, cell.y), grid, pathfinder, flying, pass_side) \
+						or not _walkable(Vector2i(cell.x, cell.y + dir.y), grid, pathfinder, flying, pass_side):
 					continue
 			var parent: Slot = visited[cell]
 			var slot: Slot = Slot.new()
@@ -105,30 +108,20 @@ static func gather(actor: UnitState, actor_cell: Vector2i, pathfinder: BattlePat
 			slot.path = parent.path.duplicate()
 			slot.path.append(next)
 			visited[next] = slot
-			# 飞行单位「穿人不穿墙」：可以穿过被占格继续扩散，但不能落在被占格上。
-			# MoveRange 对飞行单位只忽略地形、仍排除任何占用格（ignore_units 分支的
-			# get_occupant(cell) >= 0 → continue）—— 这里若把被占格也当落点，AI 会选中它，
-			# 点击时 MoveRange.is_reachable 为假 → 决策翻译失败（vol5 全流程 round 36 的真实阻塞）。
-			var dest_blocked: bool = flying and next != actor_cell and grid.get_occupant(next) >= 0
+			# 任何被占格（同阵营友军/敌军/尸体）都可作为途经扩散点（同阵营与飞行可穿过），
+			# 但不能作为落点：MoveRange 的落点永远排除有占用的格，否则执行时 place_unit 失败
+			# 或与点击语义冲突（vol5 全流程 round 36 的真实阻塞）。
+			var dest_blocked: bool = next != actor_cell and grid.get_occupant(next) >= 0
 			if not dest_blocked:
 				out.append(slot)
 			frontier.append(next)
 	return out
 
 
-## 该格能不能踩（门按可通行算）。
+## 该格能不能穿越（门按可开=可过；同阵营可穿、敌军/地形阻挡；飞行穿人不穿墙）。
 static func _walkable(cell: Vector2i, grid: GridState, pathfinder: BattlePathfinder,
-		flying: bool) -> bool:
-	if not grid.is_inside(cell):
-		return false
-	if grid.is_door(cell):
-		# 闭合门=可开=可过；门格上有单位时照样挡住（除非飞行）
-		return flying or grid.get_occupant(cell) < 0
-	if pathfinder.is_terrain_solid(cell):
-		return false
-	if flying:
-		return true
-	return grid.get_occupant(cell) < 0
+		flying: bool, pass_side: int = -1) -> bool:
+	return PathQuery.can_traverse(pathfinder, grid, cell, pass_side, flying)
 
 
 ## 防护价值：每个能打到我的敌人扣暴露分；半掩体补回；挡视线的敌人给奖励。
@@ -258,7 +251,7 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 					continue
 				covered_count += 1
 				var bonuses: Dictionary = Considerations.target_bonuses(ctx, target, protect_units)
-				var score: float = AiTargetScorer.score_of(preview, target, weights)                     + Considerations.target_bonus_total(bonuses)
+				var score: float = AiTargetScorer.score_of(preview, target, weights) + Considerations.target_bonus_total(bonuses)
 				if score > best or (is_equal_approx(score, best) and slot.target_id >= 0
 						and target.unit_id < slot.target_id):
 					best = score
