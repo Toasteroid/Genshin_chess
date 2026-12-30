@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/battle/battle.tscn" id="1_battle"]
+
+[node name="BattleScene" instance=ExtResource("1_battle")]
+scenario_path = "res://tests/fixtures/p4_readability_ui.json"
+map_path = "res://data/maps/fairy_village_01.json"

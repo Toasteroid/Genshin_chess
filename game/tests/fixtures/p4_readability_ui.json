@@ -1,0 +1,88 @@
+{
+  "volume": "shared",
+  "id": "p4_readability_ui",
+  "_comment": "测试专用：P4 多编队可读性验收（炮兵被护卫、护卫、集火与多角色短标签）；不是生产关卡。",
+  "grid_size": [
+    115,
+    90
+  ],
+  "seed": 20261219,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "maxim",
+      "side": "PLAYER",
+      "cell": [
+        48,
+        45
+      ]
+    },
+    {
+      "unit_id": 2,
+      "config": "alyosha",
+      "side": "PLAYER",
+      "cell": [
+        49,
+        45
+      ]
+    },
+    {
+      "unit_id": 3,
+      "config": "fatui_blizzard_artillery",
+      "side": "ENEMY",
+      "cell": [
+        46,
+        46
+      ]
+    },
+    {
+      "unit_id": 4,
+      "config": "fatui_7thguard_arsonist",
+      "side": "ENEMY",
+      "cell": [
+        48,
+        46
+      ]
+    },
+    {
+      "unit_id": 5,
+      "config": "fatui_towerguard",
+      "side": "ENEMY",
+      "cell": [
+        50,
+        46
+      ]
+    },
+    {
+      "unit_id": 6,
+      "config": "fatui_7thguard_captain",
+      "side": "ENEMY",
+      "cell": [
+        47,
+        47
+      ]
+    },
+    {
+      "unit_id": 7,
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "cell": [
+        45,
+        47
+      ]
+    },
+    {
+      "unit_id": 8,
+      "config": "fatui_mutant",
+      "side": "ENEMY",
+      "cell": [
+        43,
+        47
+      ]
+    }
+  ],
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  }
+}

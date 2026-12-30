@@ -2,6 +2,7 @@ extends SceneTree
 ## P4.3 可读性实拍：真实战斗场景（马克西姆撬棍测试场景，玩家与敌人相邻，镜头正对）下截取
 ##   --mode=detail  头顶角色短标签 + 悬停敌人详情（评分明细展开）
 ##   --mode=log     AI 日志调试面板（真实 AiDriver 日志入口写入条目并展开首条评分明细）
+##   --mode=multi   多编队真实场景（炮兵被护卫 + 护卫 + 集火目标）：截取多角色头顶短标签与炮兵详情（评分明细展开）
 ## 用法（非 headless；建议用临时 APPDATA 隔离存档）：
 ##   godot --path game --resolution 1920x1080 -s res://tools/showcase/p4_intent_shot.gd -- --mode=detail --out=<绝对路径.png>
 
@@ -18,8 +19,9 @@ func _run() -> void:
 		elif arg.begins_with("--mode="):
 			mode = arg.substr(7)
 	if out_path.is_empty():
-		out_path = "D:/Genshin_chess/AI升级执行文档/P4_意图预告_%s.png" % mode
-	var scene = load("res://scenes/tests/battle_maxim_crowbar_ui.tscn").instantiate()
+		out_path = "D:/Genshin_chess/AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png" if mode == "multi" else "D:/Genshin_chess/AI升级执行文档/P4_意图预告_%s.png" % mode
+	var scene_path: String = "res://scenes/tests/battle_p4_readability_ui.tscn" if mode == "multi" else "res://scenes/tests/battle_maxim_crowbar_ui.tscn"
+	var scene = load(scene_path).instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.auto_advance = false
@@ -31,21 +33,32 @@ func _run() -> void:
 	await _frames(6)
 	if scene.story_view != null:
 		scene.story_view.visible = false
+	if mode == "multi":
+		await create_timer(1.0).timeout
 	scene._refresh_enemy_intent_icons()
 	await _frames(4)
 	scene._ensure_intent_detail_panel()
 	scene._ensure_ai_debug_panel()
 	var enemy_uid: int = -1
 	var enemy_cell: Vector2i = Vector2i(-1, -1)
+	var preferred_uid: int = -1
 	for unit: UnitState in scene.scenario.units:
 		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
 			continue
 		var snap: Dictionary = scene.intent_presenter.intent_of(unit.unit_id)
-		if not snap.is_empty() and not (snap.get("score_items", []) as Array).is_empty():
+		if snap.is_empty() or (snap.get("score_items", []) as Array).is_empty():
+			continue
+		if mode == "multi" and bool(snap.get("is_protected_hvt", false)):
+			preferred_uid = unit.unit_id
 			enemy_uid = unit.unit_id
 			enemy_cell = scene.scenario.grid.get_cell_of(unit.unit_id)
 			break
-	if mode == "detail":
+		if enemy_uid < 0:
+			enemy_uid = unit.unit_id
+			enemy_cell = scene.scenario.grid.get_cell_of(unit.unit_id)
+	if preferred_uid >= 0:
+		enemy_uid = preferred_uid
+	if mode == "detail" or mode == "multi":
 		scene.selection.set_hover(enemy_cell)
 		scene._sync_enemy_intent_detail()
 		await _frames(3)
