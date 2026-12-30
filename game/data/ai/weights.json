@@ -50,6 +50,21 @@
   "threat_priority_bonus": 3,
   "flank_target_bonus": 3,
   "flank_bonus": 4,
-  "_melee_bias_comment": "P2.1：近战武器偏好权重（tactical.behaviors.melee_bias × 本值；默认 18）",
-  "melee_bias_bonus": 18
+  "_melee_bias_comment": "P2.1：主/副武器数据化选择。近战武器最终分 = 当前格期望收益 + tactical.behaviors.melee_bias × melee_bias_bonus；并列优先主武器。",
+  "melee_bias_bonus": 18,
+  "_candidate_comment": "P2.2：统一动作候选评分权重。所有自由候选（技能/攻击/移动/开门/换弹/监视/逃跑/接敌/蹲伏）统一打分排序；技能分 = max(原地,最佳落点) + skill_candidate_bonus + 类型奖励。END_TURN 仅穷尽候选或 AP 不足。",
+  "skill_candidate_bonus": 10,
+  "skill_heal_bonus": 8,
+  "skill_summon_bonus": 10,
+  "skill_buff_bonus": 6,
+  "skill_control_bonus": 6,
+  "skill_attack_bonus": 5,
+  "skill_shield_bonus": 4,
+  "skill_other_bonus": 4,
+  "reload_candidate_bonus": 30,
+  "overwatch_candidate_bonus": 8,
+  "flee_candidate_bonus": 9.5,
+  "approach_candidate_bonus": 12,
+  "open_door_candidate_bonus": 0,
+  "crouch_candidate_bonus": 2
 }

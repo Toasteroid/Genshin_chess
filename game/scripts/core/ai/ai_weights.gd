@@ -61,9 +61,6 @@ var melee_reach_bonus: float = 6.0
 ## 近战每差 1 格的扣分（驱动主动冲脸）。
 var charge_pull: float = 4.0
 
-## P2.1：近战武器偏好权重（tactical.behaviors.melee_bias × 本值，加到近战武器期望收益上）
-var melee_bias_bonus: float = 18.0
-
 ## 威胁图：拿不到敌人武器时的默认射程（格）。
 var danger_default_reach: int = 12
 ## 威胁权重参考值：权重 = clamp(武器 attack / 本值, 0.5, 2.0)，重火力更吓人。
@@ -105,6 +102,27 @@ var ally_spacing_radius: int = 0
 var ally_spacing_penalty: float = 0.0
 ## 塔卫：站到目标后侧（把目标推向其他我方单位）的加分
 var flank_bonus: float = 4.0
+## P2.1：近战武器偏好权重（tactical.behaviors.melee_bias × 本值，加到近战武器期望收益上）
+var melee_bias_bonus: float = 18.0
+
+# ---------------------------------------------------------------- P2.2 统一动作候选评分
+## 技能候选相对最高站位/攻击分的固定加分（默认让技能保持较高优先级；统一评分，可由数据调整）
+var skill_candidate_bonus: float = 10.0
+var skill_heal_bonus: float = 8.0
+var skill_summon_bonus: float = 10.0
+var skill_buff_bonus: float = 6.0
+var skill_control_bonus: float = 6.0
+var skill_attack_bonus: float = 5.0
+var skill_shield_bonus: float = 4.0
+var skill_other_bonus: float = 4.0
+## 兜底候选基础分（统一与攻击/移动/技能比较，不是优先级硬编码）
+var reload_candidate_bonus: float = 30.0
+var overwatch_candidate_bonus: float = 8.0
+var flee_candidate_bonus: float = 9.5
+var approach_candidate_bonus: float = 12.0
+var open_door_candidate_bonus: float = 0.0
+var crouch_candidate_bonus: float = 2.0
+
 
 static func from_dict(data: Dictionary) -> AiWeights:
 	var weights: AiWeights = AiWeights.new()
@@ -127,7 +145,6 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.fire_bonus = float(data.get("fire_bonus", weights.fire_bonus))
 	weights.melee_reach_bonus = float(data.get("melee_reach_bonus", weights.melee_reach_bonus))
 	weights.charge_pull = float(data.get("charge_pull", weights.charge_pull))
-	weights.melee_bias_bonus = float(data.get("melee_bias_bonus", weights.melee_bias_bonus))
 	weights.danger_default_reach = int(data.get("danger_default_reach", weights.danger_default_reach))
 	weights.threat_attack_ref = float(data.get("threat_attack_ref", weights.threat_attack_ref))
 	weights.threat_radius = int(data.get("threat_radius", weights.threat_radius))
@@ -148,6 +165,21 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.ally_spacing_radius = int(data.get("ally_spacing_radius", weights.ally_spacing_radius))
 	weights.ally_spacing_penalty = float(data.get("ally_spacing_penalty", weights.ally_spacing_penalty))
 	weights.flank_bonus = float(data.get("flank_bonus", weights.flank_bonus))
+	weights.melee_bias_bonus = float(data.get("melee_bias_bonus", weights.melee_bias_bonus))
+	weights.skill_candidate_bonus = float(data.get("skill_candidate_bonus", weights.skill_candidate_bonus))
+	weights.skill_heal_bonus = float(data.get("skill_heal_bonus", weights.skill_heal_bonus))
+	weights.skill_summon_bonus = float(data.get("skill_summon_bonus", weights.skill_summon_bonus))
+	weights.skill_buff_bonus = float(data.get("skill_buff_bonus", weights.skill_buff_bonus))
+	weights.skill_control_bonus = float(data.get("skill_control_bonus", weights.skill_control_bonus))
+	weights.skill_attack_bonus = float(data.get("skill_attack_bonus", weights.skill_attack_bonus))
+	weights.skill_shield_bonus = float(data.get("skill_shield_bonus", weights.skill_shield_bonus))
+	weights.skill_other_bonus = float(data.get("skill_other_bonus", weights.skill_other_bonus))
+	weights.reload_candidate_bonus = float(data.get("reload_candidate_bonus", weights.reload_candidate_bonus))
+	weights.overwatch_candidate_bonus = float(data.get("overwatch_candidate_bonus", weights.overwatch_candidate_bonus))
+	weights.flee_candidate_bonus = float(data.get("flee_candidate_bonus", weights.flee_candidate_bonus))
+	weights.approach_candidate_bonus = float(data.get("approach_candidate_bonus", weights.approach_candidate_bonus))
+	weights.open_door_candidate_bonus = float(data.get("open_door_candidate_bonus", weights.open_door_candidate_bonus))
+	weights.crouch_candidate_bonus = float(data.get("crouch_candidate_bonus", weights.crouch_candidate_bonus))
 	var heal: Dictionary = data.get("heal", {}) as Dictionary
 	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
 	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
@@ -185,7 +217,6 @@ func to_dict() -> Dictionary:
 		"fire_bonus": fire_bonus,
 		"melee_reach_bonus": melee_reach_bonus,
 		"charge_pull": charge_pull,
-		"melee_bias_bonus": melee_bias_bonus,
 		"danger_default_reach": danger_default_reach,
 		"threat_attack_ref": threat_attack_ref,
 		"threat_radius": threat_radius,
@@ -206,6 +237,21 @@ func to_dict() -> Dictionary:
 		"ally_spacing_radius": ally_spacing_radius,
 		"ally_spacing_penalty": ally_spacing_penalty,
 		"flank_bonus": flank_bonus,
+		"melee_bias_bonus": melee_bias_bonus,
+		"skill_candidate_bonus": skill_candidate_bonus,
+		"skill_heal_bonus": skill_heal_bonus,
+		"skill_summon_bonus": skill_summon_bonus,
+		"skill_buff_bonus": skill_buff_bonus,
+		"skill_control_bonus": skill_control_bonus,
+		"skill_attack_bonus": skill_attack_bonus,
+		"skill_shield_bonus": skill_shield_bonus,
+		"skill_other_bonus": skill_other_bonus,
+		"reload_candidate_bonus": reload_candidate_bonus,
+		"overwatch_candidate_bonus": overwatch_candidate_bonus,
+		"flee_candidate_bonus": flee_candidate_bonus,
+		"approach_candidate_bonus": approach_candidate_bonus,
+		"open_door_candidate_bonus": open_door_candidate_bonus,
+		"crouch_candidate_bonus": crouch_candidate_bonus,
 		"heal": {
 			"self_hp_ratio_below": heal_self_below,
 			"ally_hp_ratio_below": heal_ally_below,

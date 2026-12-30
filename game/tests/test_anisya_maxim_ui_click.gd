@@ -217,7 +217,12 @@ func _test_maxim_crowbar() -> void:
 		var candidates: Array = scene.board_view.skill_candidate_cells()
 		_check("高亮正交相邻敌人格 (49,45)", candidates.has(Vector2i(49, 45)))
 		scene.intents.on_click(Vector2i(49, 45))
-		await _frames(24)
+		# P2.2：敌方 AI 更积极（技能后接攻击）；攻击演出用真实计时器等待（headless 帧很快），
+		# 冷却在整轮推进结束后写入，因此按真实时间等待冷却落盘（上限 2.5s），不改断言语义。
+		var waited: float = 0.0
+		while waited < 2.5 and actor.get_skill_cd(&"maxim_crowbar") != 2:
+			await create_timer(0.05).timeout
+			waited += 0.05
 		_check("撬棍打击冷却 2（%d）" % actor.get_skill_cd(&"maxim_crowbar"), actor.get_skill_cd(&"maxim_crowbar") == 2)
 		_check("敌人受伤（HP %d → %d）" % [hp_before, enemy.get_hp()], enemy.get_hp() == hp_before - 4)
 		var saw_push: bool = false

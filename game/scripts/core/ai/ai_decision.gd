@@ -8,7 +8,7 @@ extends RefCounted
 
 ## OPEN_DOOR（v2 新增，追加在末尾以免打乱既有取值）：
 ##   路径上的闭合门必须先单独开（0 AP、不结束回合），再继续走 —— 门是通道不是障碍。
-enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN, OPEN_DOOR, SKILL_AREA, SKILL_BASH, SKILL_ROCKET, SKILL_SHIELD, SKILL_CONTROL, SKILL_STORM, SKILL_MELEE_BURST, SKILL_ALLY_BUFF, SKILL_SUMMON }
+enum Kind { END_TURN, ATTACK, COMBO, MOVE, OVERWATCH, RELOAD, HEAL, SKILL_AIM, SKILL_DEFENSE, SKILL_BURN, OPEN_DOOR, SKILL_AREA, SKILL_BASH, SKILL_ROCKET, SKILL_SHIELD, SKILL_CONTROL, SKILL_STORM, SKILL_MELEE_BURST, SKILL_ALLY_BUFF, SKILL_SUMMON, CROUCH }
 
 var kind: int = Kind.END_TURN
 ## ATTACK 时的目标
@@ -28,6 +28,8 @@ var skill_target_ids: Array[int] = []
 var direction: Vector2i = Vector2i.ZERO
 ## P3：评分项分解（角色/指令/原语/协同；用于解释与测试）
 var breakdown: Dictionary = {}
+## P2.2/P2.3：本次决策需要跨 AP 保持的后续计划（移动→下一手攻击等）；空字典=无
+var planned_action: Dictionary = {}
 
 
 static func make(p_kind: int, p_reason: String = "") -> AiDecision:
@@ -59,6 +61,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.SKILL_MELEE_BURST: return "SKILL_MELEE_BURST"
 		Kind.SKILL_SUMMON: return "SKILL_SUMMON"
 		Kind.SKILL_ALLY_BUFF: return "SKILL_ALLY_BUFF"
+		Kind.CROUCH: return "CROUCH"
 	return "UNKNOWN"
 
 

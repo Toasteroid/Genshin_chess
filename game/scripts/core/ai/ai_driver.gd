@@ -58,7 +58,7 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var tactical_values: Dictionary = {}
 	if scenario.has_method("tactical_of"):
 		tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
-	# P2.1：主/副武器统一效用选择（移除 charge_pull 近战副武器特例）
+	# P2.1：主/副武器统一效用选择（移除 ai_style/charge_pull 近战副武器特例）
 	var weapon: WeaponState = WeaponChoice.choose(scenario, actor, actor_cell, targets, grid,
 		cell_kind_of, balance, active_weights, tactical_values)
 	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
@@ -118,6 +118,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = AiSkillActions.submit_summon(session, scenario, actor, decision)
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
+		AiDecision.Kind.CROUCH:
+			last_submitted = _submit_crouch(session, scenario, actor)
 	if cycle_decision and last_submitted:
 		actor.advance_action_cycle()
 	return decision
@@ -313,6 +315,21 @@ static func allies_of(actor: UnitState, scenario: BattleScenario) -> Array:
 			continue
 		out.append(unit)
 	return out
+
+
+## P2.2：蹲伏/防守（核心层直接构造 CrouchAction：读 scenario.hediff_lookup，不依赖界面层）。
+func _submit_crouch(session: BattleSession, scenario: BattleScenario, actor: UnitState) -> bool:
+	if scenario == null or not scenario.hediff_lookup.is_valid():
+		push_error("AiDriver: 蹲伏被拒（u%d）：scenario.hediff_lookup 不可用" % actor.unit_id)
+		return false
+	var main_weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	var hediff_id: String = CrouchAction.hediff_id_for(main_weapon)
+	var definition: Variant = scenario.hediff_lookup.call(hediff_id)
+	if not (definition is HediffDefinition):
+		push_error("AiDriver: 蹲伏被拒（u%d）：找不到蹲伏定义 %s" % [actor.unit_id, hediff_id])
+		return false
+	var action: CrouchAction = CrouchAction.new(actor, definition as HediffDefinition, session.event_sink())
+	return session.submit(action)
 
 
 ## T-108：用绷带（自己或队友）。数值 / 次数 / AP 全部来自装备数据。
