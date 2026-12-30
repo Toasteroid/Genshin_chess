@@ -989,11 +989,32 @@
 
 ## 七十六、决战 BOSS/传送站位按地标调整（2026-12-30 用户反馈：传送位置太靠上直接贴薇斯纳脸）
 
-- **现象/需求**：决战开场传送把我方传到广场正中心（y25/26）直接贴到薇斯纳脸上；用户指定按地图地标排位（均在中侧正中间 x=62）：
-  - 薇斯纳：与最上一排蜡烛齐平（蜡烛 x60/64,y18）→ **（62,18）**；
-  - 灵能兵元帅：与上数第二排蜡烛齐平（蜡烛 x60/64,y24）→ **（62,24）**；
+- **现象/需求**：决战开场传送把我方传到广场正中心（y25/26）直接贴到薇斯纳脸上；用户指定按地图地标排位（2026-12-30 追加：两位 BOSS 整体往右挪一格才对称 → 对称轴 x=63）：
+  - 薇斯纳：与最上一排蜡烛齐平（蜡烛 x60/64,y18）→ **（63,18）**；
+  - 灵能兵元帅：与上数第二排蜡烛齐平（蜡烛 x60/64,y24）→ **（63,24）**；
   - 被传送的我方：中侧下方、与两个象棋桌（x53/x71,y38）大致齐平（允许差两行）→ **两排 y37/y38、列 x59/61/63/65**。
-- **修复**：game/tools/mapgen/winter_palace.mjs：第 6 波 BOSS 出生格改为 marshal [62,24] / Vesna [62,18]；vol5_5_boss 的 psionic_teleport dest_cells 改为 [[59,37],[61,37],[63,37],[65,37],[59,38],[61,38],[63,38],[65,38]]、anchor [62,38]；镜头1 focus cells [[55,18],[69,26]]（中心 (62,22)，框住两排蜡烛的 BOSS）；台词后新增镜头2 focus cells [[55,26],[69,36]]（中心 (62,31)，框住元帅 y24 与我方 y37/38）；重新生成 data/maps/winter_palace_01.json 与生成物。
-- **守卫**：tests/test_vol5_psionic_teleport.gd（39 项，更新）：第 6 波 BOSS 坐标 = (62,24)/(62,18) 且与 map.json 蜡烛行 18/24 对齐；传送 dest_cells 行 37/38 与象棋桌行 38 差 ≤2 且居中 x55..69、anchor (62,38)；步骤顺序含镜头1/镜头2 中心 (62,22)/(62,31)；真实 StoryHost 演出 7 名区域外我方落点在 y36..40、u1 不动、BOSS 不被传送；真实 BattleScene 传送后 actor→(61,37) 且 move_range 自愈；落点回退最近 anchor(62,38) 空格 (62,38)；失败路径不静默。test_vol5_boss_end_staging.gd 35 项仍绿。
+- **修复**：game/tools/mapgen/winter_palace.mjs：第 6 波 BOSS 出生格改为 marshal [63,24] / Vesna [63,18]；vol5_5_boss 的 psionic_teleport dest_cells 改为 [[59,37],[61,37],[63,37],[65,37],[59,38],[61,38],[63,38],[65,38]]、anchor [62,38]；镜头1 focus cells [[56,18],[70,26]]（中心 (63,22)，框住两排蜡烛的 BOSS）；台词后新增镜头2 focus cells [[56,26],[70,36]]（中心 (63,31)，框住元帅 y24 与我方 y37/38）；重新生成 data/maps/winter_palace_01.json 与生成物。
+- **守卫**：tests/test_vol5_psionic_teleport.gd（39 项，更新）：第 6 波 BOSS 坐标 = (63,24)/(63,18) 且与 map.json 蜡烛行 18/24 对齐；传送 dest_cells 行 37/38 与象棋桌行 38 差 ≤2 且居中 x55..69、anchor (62,38)；步骤顺序含镜头1/镜头2 中心 (63,22)/(63,31)；真实 StoryHost 演出 7 名区域外我方落点在 y36..40、u1 不动、BOSS 不被传送；真实 BattleScene 传送后 actor→(61,37) 且 move_range 自愈；落点回退最近 anchor(62,38) 空格 (62,38)；失败路径不静默。test_vol5_boss_end_staging.gd 35 项仍绿。
 
-- **本轮（位置调整）门禁**：全量并行 **SUITES=335 · TOTAL=11551 · FAILSUITES=0 · WALL=105.6s**；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS；SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.0s，重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS；test_vol5_full_click_flow 8/0（新站位全流程通过）。
+- **本轮（位置调整，x63 追加前）门禁**：全量并行 **SUITES=335 · TOTAL=11551 · FAILSUITES=0 · WALL=105.6s**；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS；SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.0s，重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS；test_vol5_full_click_flow 8/0（新站位全流程通过）。
+## 七十七、薇斯纳 Alter 专属 BOSS 血条/数字 UI（每个 BOSS 各自专属；2026-12-30 用户口径）
+
+- **需求**：每一个 BOSS 级单位都有自己专属的血条与数字 UI。薇斯纳 Alter 的口径：
+  - 血条外框：黑色带金色点缀的外框，黑金混合的优美纤细曲线缠绕；中间是笔直纤细的长条，两端收成尖；两侧尖端各有一只完整黑色蝴蝶装饰，翅膀上有金色纹路。
+  - 血条填充：HP 金色；护盾银灰色；填充条两端随外框收尖，且不得超出血条边缘（需要蒙版遮罩把边框露出来）。
+  - 数字：HP 金色黑边、护盾银色黑边；BOSS 数字较大（最终 52 号，默认条 16），使用 Cambria Math，居中在血条下方。
+  - 用户确认口径：整图一次生成、不做循环节/拼接；蝴蝶为完整黑蝶覆盖/停在尖端；缠绕曲线参考路线按钮的飘逸大回环（改黑金配色）；填充区两端随外框收尖。
+- **两轮视觉反馈与修正**：
+  1. 首版按 520×99.05 显示、贴图 2688×512 直缩；用户反馈「画质被压糊/压成像素」→ 预乘 alpha Lanczos 高质量缩到 1050×200 并加测试。
+  2. 用户截图实测「BOSS 血条占地面积太小、显得小气」：要求把当前红框等比例放大到蓝框大小（截图红框 520 逻辑宽、蓝框约 899 逻辑宽 → 放大到 900 宽，比例 900/520≈1.731，高度 171.43，字号 30→52、描边 6→10、间距 14→24、基线 78→135、行距 8→14）；同时要求「放大后填充物不能超过血条边缘，需要蒙版遮罩把边框露出来」。
+  - 最终：显示 900×171.43（5.25:1，贴图 2100×400，约 2.33× 逻辑宽度，1920/2730 分辨率都锐利）；新增 shaders/boss_bar_fill.gdshader 蒙版：初次用外框贴图自身 alpha 做 window_mask，但放大后用户截图指出两端尖角处填充按笔直矩形溢出边框（透明背景被误当窗口）→ 改为独立双尖窗口形状遮罩 data/ui/boss_bar_masks/vesna_alter_window.png（2100×400，从外框生成图的绿幕内芯按列填充成实心双尖窗口；shader 用 window_mask_tex 把填充裁在窗口内，窗口外一律 discard）；填充由 show_behind_parent=true 的 BossFillMasked 子节点先画，BossBarFrameView._draw 再把整图外框盖最上层，边框必然露出；顶栏 Control 仍 520 宽居中，专属 frame view 以 visual_width=900 居中向两侧展开（x 偏移 -190），数字仍以顶栏中心居中。
+- **生成与返工记录**：
+  - 先试做「端头蝴蝶盖 + 中段无缝循环节」两张素材，用户判定样式跑偏（不是双尖细长条）；已从工程删除且未入库（job imya0qftga6476c / imya0rql6c82001 仅留工具侧记录）。
+  - 整图 2688×512（5.25:1）方案：job imya0zpye372871（内芯不透明，弃用留档）→ job imya116b537ffcb（内芯 #00FF00 绿幕；背景自带透明导致工具自动抠像跳过）→ 入库前本地绿幕抠像 + despill 抠空内芯；最终入库文件为 2100×400（预乘 alpha Lanczos 缩图，sha256 6b511dc5…dc5a2c，UI 清单 provenance：source_size 2688×512 / final_size 2100×400 / processing = green_screen_chroma_key_local + alpha_premultiplied_lanczos_resize）。
+- **实现**：
+  - 资产：game/assets/ui/button/vesna_boss_bar_frame.png（2100×400，5.25:1，透明内芯窗），UI 清单 key button.vesna_boss_bar_frame（job imya116b537ffcb #0 / approved / source_sha256 → 入库 sha256 一致）。
+  - 数据面：game/data/ui/boss_bar_styles.json（BOSS 专属样式表，一个 BOSS 一个 style id；vesna_alter：frame_width 900 / reference_width 520 / bar_rect 520 基准 / font_size 52 / text_outline_size 10 / text_gap 24 / text_baseline 135 / row_gap 14）；data/units/Vesna_alter.json 声明 boss_bar_style = vesna_alter；UnitState.setup 读入 boss_bar_style()（只存字符串，逻辑层不依赖 UI）。
+  - 表现层：BossBarStyles（加载/校验/按单位取样式，缺失报错并回退默认）；BossBarFrameView（render_plan 共用；子节点 ColorRect + boss_bar_fill.gdshader 用 frame_tex.alpha 做 window_mask 绘制已损失暗底 / HP 金 / 护盾银灰，show_behind_parent 先画；父层 _draw 再把整图外框等比盖最上；不拉伸不拼接）；BossHealthBars 按单位样式创建专属 frame view 或旧默认 HpBarView（未配置样式的 BOSS 保持原红/银字号 16 行为），专属条按 style.frame_width 居中展开；数字用 HpTextLayout.parts_for(unit, hp_color, shield_color) 传金/银，Cambria Math 52 号、黑边 10、基线 135、行高 185.43；BattleStyle.boss_bar_texture(key) 统一经 UI 清单取图。
+  - 依赖方向：ui/battle（表现）→ core/UnitState 只读 boss_bar_style 字符串 + data/ui 样式表；core/ 无反向引用 UI；无新增状态所有者（BOSS 条进度由 UnitState HP/护盾经 UnitView.hp_bar_fractions 派生）。
+- **守卫**：tests/test_vol5_vesna_boss_bar_ui.gd（25 项，真实 BattleScene 注入真实 Vesna_alter 单位）：数据面/style validate/Cambria/颜色；真实 BOSS 顶栏专属 frame view 接管且不复用默认 HpBarView；外框 2100×400 等比 900×171.43 宽高比误差 <0.0005；透明窗 alpha=0 / 蝴蝶翅膀实心；bar_rect 对准透明窗（520 基准等比缩放）；蒙版遮罩（BossFillMasked 子节点 show_behind_parent / window_mask_tex 双尖窗口遮罩 / bar_uv 对齐 / 内芯中心 alpha=255、bar_rect 上角与两端尖角外 alpha=0 不溢出）；HP 金在左 + 护盾银灰在右分段矩形与样式颜色；数字 42/42 7/7 金/银/黑边/字号 52/Cambria/居中；受伤+护盾变化实时更新与蒙版进度同步；破盾单段居中；击杀整块消失并清理；无 boss_bar_style 的普通 BOSS 回退默认（红/银/字号 16）。相关：test_ui_asset_catalog 44/0（2100×400 provenance/透明窗）、test_battle_ui_decoupling 135/0、test_ui_shield_boss_bar 22/0、test_ui_hp_bar 43/0。
+- **门禁**：全量并行 **SUITES=336 · TOTAL=11578 · FAILSUITES=0 · WALL=111.9s**（新增 test_vol5_vesna_boss_bar_ui 25 项 + UI 清单 44 项）；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS；SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.7s，重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS；test_vol5_full_click_flow 8/0（900 宽专属 BOSS 血条 + 蒙版全流程通过）。

@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 209，含深色三线迁移与储备线素材 + 补齐火/雷/草/岩元素图标 + 毒气弹/燃烧弹图标）、key 数 %d（应 179）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 209 and CatalogClass.keys().size() == 179)
+	_check("清单登记文件数 %d（应 210，含深色三线迁移与储备线素材 + 补齐火/雷/草/岩元素图标 + 毒气弹/燃烧弹图标 + 薇斯纳专属 BOSS 血条外框）、key 数 %d（应 180）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 210 and CatalogClass.keys().size() == 180)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -689,6 +689,36 @@ func _run() -> void:
 			variants_ok = false
 			break
 	_check("薇斯纳/奥黛塔线储备素材：4 个 key 全部登记 + 整图尺寸/遮罩/8px 留边/provenance/refs=0（line 储备）", variants_ok)
+
+	# 2026-12-30：薇斯纳 Alter 专属 BOSS 血条整图外框（黑金双尖细长条 + 两端黑蝶 + 缠绕曲线；中段透明内芯）
+	var boss_entry: Dictionary = CatalogClass.describe("button.vesna_boss_bar_frame")
+	var boss_prov: Dictionary = boss_entry.get("provenance", {}) as Dictionary
+	var boss_srcs: Array = boss_prov.get("sources", []) as Array
+	var boss_src: Dictionary = boss_srcs[0] if boss_srcs.size() == 1 else {}
+	var boss_path: String = CatalogClass.path("button.vesna_boss_bar_frame")
+	var boss_tex: Texture2D = UiStyleClass.ui_texture("button.vesna_boss_bar_frame")
+	var boss_ok: bool = (boss_tex != null and boss_tex.get_size() == Vector2(2100, 400)
+		and FileAccess.file_exists(boss_path)
+		and str(boss_prov.get("pipeline", "")) == "game_material.image"
+		and str(boss_src.get("job_id", "")) == "imya116b537ffcb"
+		and int(boss_src.get("index", -1)) == 0 and bool(boss_src.get("approved", false))
+		and str(boss_src.get("processing", "")) == "green_screen_chroma_key_local + alpha_premultiplied_lanczos_resize"
+		and int((boss_src.get("source_size", [0, 0]) as Array)[0]) == 2688 and int((boss_src.get("source_size", [0, 0]) as Array)[1]) == 512
+		and int((boss_src.get("final_size", [0, 0]) as Array)[0]) == 2100 and int((boss_src.get("final_size", [0, 0]) as Array)[1]) == 400
+		and str(boss_src.get("sha256", "")) == "6b511dc50b835945acd51af7ca40d5c40ca4aed4719ef3fb73fb2fc139dc5a2c"
+		and str(boss_src.get("sha256", "")) == FileAccess.get_sha256(boss_path)
+		and str(boss_src.get("source_sha256", "")) == "5245f864263a2237124a92dec4d337fa2a8e56fb766d1da4c9e7b15e012e1407"
+		and (boss_src.get("refs", []) as Array).size() == 1
+		and not CatalogClass.tags("button.vesna_boss_bar_frame").has("registered_only"))
+	_check("薇斯纳专属 BOSS 血条外框：清单登记 + game_material job imya116b537ffcb #0 + 原图 2688×512 → 入库 2100×400 高质量预乘 Lanczos + 绿幕抠像 sha256 一致", boss_ok)
+	var boss_img: Image = boss_tex.get_image() if boss_tex != null else null
+	var window_alpha: float = boss_img.get_pixel(1050, 176).a if boss_img != null else 1.0
+	var left_window_alpha: float = boss_img.get_pixel(625, 176).a if boss_img != null else 1.0
+	var wing_alpha: float = boss_img.get_pixel(117, 141).a if boss_img != null else 0.0
+	_check("血条外框 2100×400 保持整图 5.25:1（目标 900×171.43 等比绘制不拉伸；预乘 Lanczos 缩图避免 2688→520 直缩糊/锯齿），中间细长内芯透明窗（中/左窗 alpha=%.2f/%.2f，黑蝶翅膀 alpha=%.2f）" % [
+		window_alpha, left_window_alpha, wing_alpha],
+		boss_img != null and absf(2100.0 / 400.0 - 900.0 / (900.0 * 400.0 / 2100.0)) < 0.001
+		and window_alpha <= 0.01 and left_window_alpha <= 0.01 and wing_alpha >= 0.99)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

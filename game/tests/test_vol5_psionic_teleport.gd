@@ -126,9 +126,9 @@ func _test_script_and_asset(level: Dictionary) -> void:
 		and post_focus_idx > last_say_idx and unit_dead_idx > post_focus_idx)
 	var pre_focus_cells: Array = (steps[focus_idx] as Dictionary).get("cells", []) as Array
 	var post_focus_cells: Array = (steps[post_focus_idx] as Dictionary).get("cells", []) as Array
-	_check("镜头1对准 BOSS 两排蜡烛（cells=%s → 中心 (62,22)）/ 台词后镜头2转回战场（cells=%s → 中心 (62,31)）" % [
+	_check("镜头1对准 BOSS 两排蜡烛（cells=%s → 中心 (63,22)）/ 台词后镜头2转回战场（cells=%s → 中心 (63,31)）" % [
 		str(pre_focus_cells), str(post_focus_cells)],
-		_focus_center(pre_focus_cells) == Vector2i(62, 22) and _focus_center(post_focus_cells) == Vector2i(62, 31))
+		_focus_center(pre_focus_cells) == Vector2i(63, 22) and _focus_center(post_focus_cells) == Vector2i(63, 31))
 	var v_area: Array = vortex.get("area", []) as Array
 	var t_area: Array = teleport.get("area", []) as Array
 	var t_dest_area: Array = teleport.get("dest_area", []) as Array
@@ -162,9 +162,9 @@ func _test_script_and_asset(level: Dictionary) -> void:
 			candle_rows[py] = true
 		elif item == "furniture:chesstable":
 			chess_cells.append(Vector2i(px, py))
-	_check("BOSS 站位按地标：薇斯纳=%s = 中侧正中间(62)+最上一排蜡烛 y18（蜡烛行=%s）；元帅=%s = x62+上数第二排蜡烛 y24" % [
+	_check("BOSS 站位按地标：薇斯纳=%s = 中侧正中间 x63（用户确认对称轴）+最上一排蜡烛 y18（蜡烛行=%s）；元帅=%s = x63+上数第二排蜡烛 y24" % [
 		str(vesna_cell), str(candle_rows.keys()), str(marshal_cell)],
-		vesna_cell == Vector2i(62, 18) and marshal_cell == Vector2i(62, 24)
+		vesna_cell == Vector2i(63, 18) and marshal_cell == Vector2i(63, 24)
 		and candle_rows.has(18) and candle_rows.has(24))
 	var chess_row: int = 38
 	var dest_rows_ok: bool = t_dest_cells.size() == 8
@@ -216,8 +216,8 @@ func _make_real_world(level: Dictionary, center_inside_uid: int) -> Dictionary:
 			cell = [61, 27]   # 已在中央区域内的我方（不应出现漩涡，也不应被传送）
 		units.append({"unit_id": int(u.get("unit_id", 0)), "config": str(u.get("config", "")),
 			"side": "PLAYER", "cell": cell})
-	units.append({"unit_id": 101, "config": "fatui_psychics_marshal", "side": "ENEMY", "cell": [62, 24]})
-	units.append({"unit_id": 102, "config": "Vesna_alter", "side": "ENEMY", "cell": [62, 18]})
+	units.append({"unit_id": 101, "config": "fatui_psychics_marshal", "side": "ENEMY", "cell": [63, 24]})
+	units.append({"unit_id": 102, "config": "Vesna_alter", "side": "ENEMY", "cell": [63, 18]})
 	var s: BattleScenario = BattleScenario.from_dict({"id": "psionic_teleport_stage", "grid_size": [150, 50], "seed": 7, "units": units}, balance, weapons)
 	if s == null or s.has_errors():
 		return {"errors": s.errors if s != null else ["null"]}
@@ -372,7 +372,7 @@ func _test_real_story_flow(level: Dictionary) -> void:
 	_check("② 落点采用剧本优先格 dest_cells（命中 %d/7）" % used_preferred, used_preferred == 7)
 	_check("② 已经在中央区域的 u1 没有被传送（%s -> %s）" % [str(u1_start), str(grid.get_cell_of(1))],
 		grid.get_cell_of(1) == u1_start)
-	var bosses_stay: bool = grid.get_cell_of(101) == Vector2i(62, 24) and grid.get_cell_of(102) == Vector2i(62, 18)
+	var bosses_stay: bool = grid.get_cell_of(101) == Vector2i(63, 24) and grid.get_cell_of(102) == Vector2i(63, 18)
 	_check("② 敌方（元帅 101 / 薇斯纳 102）不被传送（%s / %s）" % [str(grid.get_cell_of(101)), str(grid.get_cell_of(102))],
 		bosses_stay)
 	var party_rows_ok: bool = true
@@ -395,8 +395,8 @@ func _test_real_story_flow(level: Dictionary) -> void:
 	_check("② 小人视图立即贴到新格心（%s）/ 传送到广场中心后全部面向 north（%s）" % [str(views_ok), str(facing_ok)],
 		views_ok and facing_ok)
 	_check("② 传送后灵能漩涡清空（剩余 %d）" % vortex_after_teleport, vortex_after_teleport == 0)
-	var center_want: Vector2 = BoardInteraction.cell_center(Vector2i(62, 22))
-	_check("② 镜头对准 BOSS 站位区域（相机位置=%s，目标≈%s 中心 (62,22)）" % [str(camera_node.global_position), str(center_want)],
+	var center_want: Vector2 = BoardInteraction.cell_center(Vector2i(63, 22))
+	_check("② 镜头对准 BOSS 站位区域（相机位置=%s，目标≈%s 中心 (63,22)）" % [str(camera_node.global_position), str(center_want)],
 		camera_node.global_position.distance_to(center_want) <= 48.0)
 	var unreached_warn: bool = false
 	for line: String in logs:
