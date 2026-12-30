@@ -23697,7 +23697,7 @@
           "faction": "enemy",
           "config": "fatui_psychics_marshal",
           "cell": [
-            62,
+            63,
             24
           ],
           "main_weapon": "",
@@ -23711,7 +23711,7 @@
           "faction": "enemy",
           "config": "Vesna_alter",
           "cell": [
-            62,
+            63,
             18
           ],
           "main_weapon": "",
@@ -24470,11 +24470,11 @@
             "mode": "focus",
             "cells": [
               [
-                55,
+                56,
                 18
               ],
               [
-                69,
+                70,
                 26
               ]
             ]
@@ -24559,11 +24559,11 @@
             "mode": "focus",
             "cells": [
               [
-                55,
+                56,
                 26
               ],
               [
-                69,
+                70,
                 36
               ]
             ]

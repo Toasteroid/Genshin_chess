@@ -101,7 +101,8 @@ const playerCells = new Set(players.map((p) => I(p.cell[0], p.cell[1])));
 //   西战区 A2：x 6..48 等分 2 带 → 第 1 波 x 6..27（22 列）/ 第 2 波 x 28..48（21 列）；（x 1..5 是我方出生区，不能开局就踩在带里）
 //   东战区 A5：x 75..143 等分 3 带 → 第 3 波 x 121..143 / 第 4 波 x 98..120 / 第 5 波 x 75..97（各 23 列）；（x 144..149 是我方出生区）
 // 决战（第 6 波）：前 5 波清空后刷 薇斯纳 Alter + 巴格拉米扬元帅（wave_cleared 5，坐标在中央广场）：
-// 用户 2026-12-30 位置口径（地图中侧正中间 x=62）：薇斯纳与最上一排蜡烛齐平（y=18），元帅与上数第二排蜡烛齐平（y=24）。
+// 用户 2026-12-30 位置口径：薇斯纳与最上一排蜡烛齐平（y=18），元帅与上数第二排蜡烛齐平（y=24）；
+// 同日追加：两位 BOSS 整体往右偏一格才对称为 x=63（(63,18)/(63,24)）。
 const REGION_BANDS = {
   1: { x0: 6, x1: 27, y0: 26, y1: 48, units: A2_IDS },
   2: { x0: 28, x1: 48, y0: 26, y1: 48, units: A2_IDS },
@@ -175,8 +176,8 @@ const waveDefs = WAVE_SPECS.map((spec) => {
 // 第 6 波（决战）：元帅 / 薇斯纳 Alter 用**固定 unit_id**（101 / 102）—— 后续剧本演出动作
 // （阿廖莎之死章：把薇斯纳逼退到地图最上边缘、元帅与薇斯纳从地图上方消失）按 id 引用这两个单位。
 waveDefs.push({ id: 6, trigger: { type: 'wave_cleared', wave: 5 }, units: [
-  // 用户 2026-12-30：薇斯纳 = 中侧正中间 x62 + 最上一排蜡烛 y18；元帅 = 中侧正中间 x62 + 上数第二排蜡烛 y24
-  ['fatui_psychics_marshal', 62, 24, 101], ['Vesna_alter', 62, 18, 102],
+  // 用户 2026-12-30：薇斯纳 = 中侧正中间 x63 + 最上一排蜡烛 y18；元帅 = 中侧正中间 x63 + 上数第二排蜡烛 y24
+  ['fatui_psychics_marshal', 63, 24, 101], ['Vesna_alter', 63, 18, 102],
 ] });
 const WAVES = waveDefs.map((w) => ({ id: w.id, trigger: w.trigger, units: w.units.map(([cfg, x, y, uid]) => {
   const info = unitInfo(cfg);
@@ -328,19 +329,19 @@ const script = { version: 1, retry: 'chapter', idle_units: [], chapters: [
     //     ② 等 1.2s 让玩家看清 → ③ 这些人被传送到广场中央下方（psionic_teleport；优先站 dest_cells、不足按离 anchor 最近补；
     //     落点必须在中央区域内、可走、未被占/道具）→ 镜头对准 BOSS 站位。方便接下来的 BOSS 战。
     //   · 用户 2026-12-30 位置口径（中央广场地标，见 map.json 家具道具）：
-    //       薇斯纳   = 中侧正中间 x62，与最上一排蜡烛齐平 y18（蜡烛 x60/64,y18）
-    //       巴格拉米扬元帅 = 中侧正中间 x62，与上数第二排蜡烛齐平 y24（蜡烛 x60/64,y24）
+    //       薇斯纳   = 中侧正中间 x63（用户确认对称轴），与最上一排蜡烛齐平 y18（蜡烛 x60/64,y18）
+    //       巴格拉米扬元帅 = 中侧正中间 x63，与上数第二排蜡烛齐平 y24（蜡烛 x60/64,y24）
     //       被传送的我方 = 中侧下方、与两个象棋桌（x53/x71,y38）大致齐平（差 ≤2 行）→ 两排 y37/y38，居中 x59..65（列 59/61/63/65）
-    //     镜头：传送后先对准 BOSS（中心 (62,22)，覆盖 y18/24 两排），台词后转回战场（中心 (62,31)，同时框住元帅 y24 与我方 y37/38）。
+    //     镜头：传送后先对准 BOSS（中心 (63,22)，覆盖 y18/24 两排），台词后转回战场（中心 (63,31)，同时框住元帅 y24 与我方 y37/38）。
     steps: [
       { op: 'psionic_vortex', area: [50, 0, 25, 50], side: 'PLAYER', effect: 'psionic_vortex' },
       { wait: { type: 'time', seconds: 1.2 } },
       { op: 'psionic_teleport', area: [50, 0, 25, 50], dest_area: [51, 1, 23, 48], side: 'PLAYER',
         dest_cells: [[59, 37], [61, 37], [63, 37], [65, 37], [59, 38], [61, 38], [63, 38], [65, 38]],
         anchor: [62, 38], face: 'north' },
-      { op: 'camera', mode: 'focus', cells: [[55, 18], [69, 26]] },
+      { op: 'camera', mode: 'focus', cells: [[56, 18], [70, 26]] },
       ...storySteps(150, 165),
-      { op: 'camera', mode: 'focus', cells: [[55, 26], [69, 36]] },
+      { op: 'camera', mode: 'focus', cells: [[56, 26], [70, 36]] },
       { wait: { type: 'unit_dead', config: 'fatui_psychics_marshal' } },
       { op: 'camera', mode: 'follow', unit: 101 },
       { op: 'move_unit', unit: 101, cell: [62, 1], stage_pose: true },

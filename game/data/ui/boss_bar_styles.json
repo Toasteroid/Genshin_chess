@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "_comment": "BOSS 专属血条/数字 UI 的唯一数据面（用户 2026-12-30）：每个 BOSS 单位在 data/units/<id>.json 用 boss_bar_style 指定自己的 style id；未指定或未登记的 BOSS 走默认位阶条。外框为 game_material 整图生成（不再用循环节/拼接），按固定宽高比整图等比绘制、不拉伸；frame_width = 顶栏显示宽度（用户 2026-12-30 实测后要求等比例放大到蓝框约 900 逻辑宽），reference_width = bar_rect 坐标系基准 520 宽，bar_rect/字号等按需缩放；中间透明内芯由渲染层垫入 HP/护盾填充；window_mask_path 是内芯窗口形状遮罩（从外框生成图的绿幕内芯提取，按列填充成实心双尖窗口；shader 用该蒙版把填充裁在窗口内，放大后填充也绝不超出血条边缘/盖住边框），外框再覆盖最上层。每个新 BOSS 新增一个 style 条目 + 对应整图外框素材即可拥有专属 UI。",
+  "styles": {
+    "vesna_alter": {
+      "frame_texture_key": "button.vesna_boss_bar_frame",
+      "window_mask_path": "res://data/ui/boss_bar_masks/vesna_alter_window.png",
+      "frame_width": 900,
+      "reference_width": 520,
+      "fallback_frame_height": 171.43,
+      "bar_rect": {
+        "x": 65,
+        "y": 38.7,
+        "w": 391.9,
+        "h": 10.2
+      },
+      "hp_fill": [
+        "#F9E08C",
+        "#C1922E"
+      ],
+      "shield_fill": [
+        "#F0F2F5",
+        "#9FA6B1"
+      ],
+      "lost_fill": [
+        "#0B0A08",
+        "#050505"
+      ],
+      "hp_text_color": "#F4D27A",
+      "shield_text_color": "#DDE1E7",
+      "text_outline_color": "#050505",
+      "font_path": "res://assets/fonts/cambria.ttc",
+      "font_size": 52,
+      "text_outline_size": 10,
+      "text_gap": 24,
+      "text_baseline": 135,
+      "row_gap": 14
+    }
+  }
+}

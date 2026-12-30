@@ -1863,6 +1863,7 @@
       "role": "strike",
       "avatar": "Vesna_Alter",
       "rank": "BOSS",
+      "boss_bar_style": "vesna_alter",
       "weapon_hint": "fatui_inscribed_lasergun",
       "level1": {
         "HP": 42,

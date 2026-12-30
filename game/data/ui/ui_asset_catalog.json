@@ -9,6 +9,47 @@
     "res://assets/ui/splash/"
   ],
   "assets": {
+    "button.vesna_boss_bar_frame": {
+      "path": "res://assets/ui/button/vesna_boss_bar_frame.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "ai_generated",
+        "shared"
+      ],
+      "nine_slice": null,
+      "usage": "薇斯纳 Alter 专属 BOSS 血条整图外框（黑金双尖细长条 + 两端黑蝶金纹 + 飘逸黑金缠绕曲线；中间透明内芯供 HP 金/护盾银填充；2100×400 高质量贴图由 BossBarStyles/BattleStyle 按 900×171.43 等比整图居中绘制，不拉伸不拼接）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/vesna_boss_bar_frame.png",
+            "job_id": "imya116b537ffcb",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2688,
+              512
+            ],
+            "final_size": [
+              2100,
+              400
+            ],
+            "source_sha256": "5245f864263a2237124a92dec4d337fa2a8e56fb766d1da4c9e7b15e012e1407",
+            "sha256": "6b511dc50b835945acd51af7ca40d5c40ca4aed4719ef3fb73fb2fc139dc5a2c",
+            "processing": "green_screen_chroma_key_local + alpha_premultiplied_lanczos_resize",
+            "note": "生成图 2688×512 中间内芯为 #00FF00 绿幕；入库前本地绿幕抠像 + despill，再以预乘 alpha 的 Lanczos 高质量缩到 2100×400（仍 5.25:1）。显示宽度按用户实测放大到 900 逻辑像素（原 520），贴图约 2.33× 逻辑宽度，1920/2730 分辨率下都保持锐利，避免 2688→520 或低分辨率放大导致的糊/锯齿",
+            "refs": [
+              "ref1_frame_greenwindow.png"
+            ]
+          }
+        ]
+      }
+    },
     "button.HPBar": {
       "path": "res://assets/ui/button/HPBar.png",
       "category": "combat_ui",
