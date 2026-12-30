@@ -564,6 +564,157 @@ const duplicateUidGroups = [...uidByValue.entries()].filter(([, files]) => files
 check('资源/脚本 UID 无重复（扫描 ' + uidScanned + ' 个 UID，重复组 ' + duplicateUidGroups.length + '）', duplicateUidGroups.length === 0);
 for (const [uid, files] of duplicateUidGroups.slice(0, 20)) console.log('  UID 重复：' + uid + ' -> ' + files.join(', '));
 
+// 13) P5 AI 专属机械守卫（零豁免）：
+//     a) scripts/core/ai 禁止单位 config_id / 单位名 / 数字 unit_id 分支字面量；
+//     b) scripts/ 与 data/ 禁止旧 AI 风格/小队意图字段与旧模块文件；
+//     c) 敌方单位 tactical 块必须存在且合法（roles/tags/behaviors/threat_priority 白名单与值域）。
+const aiDir = path.join(gameDir, 'scripts', 'core', 'ai');
+const aiFiles = walk(aiDir, '.gd');
+const unitDir = path.join(gameDir, 'data', 'units');
+const unitFiles = walk(unitDir, '.json');
+const unitIds = [];
+const unitNames = [];
+for (const file of unitFiles) {
+  try {
+    const data = JSON.parse(read(file));
+    if (typeof data.id === 'string' && data.id.length > 0) unitIds.push(data.id);
+    if (typeof data.name === 'string' && data.name.length >= 2) unitNames.push(data.name);
+  } catch (error) { /* 损坏由内容校验器报 */ }
+}
+const rolesJson = JSON.parse(read(path.join(gameDir, 'data', 'ai', 'roles.json')));
+const aiRoleIds = new Set(Object.keys(rolesJson.roles || {}));
+const aiTags = new Set(rolesJson.tags || []);
+const aiBehaviorKeys = ['prefer_band', 'charge_pull', 'flank_affinity', 'anchor_affinity', 'self_preservation', 'protect_priority', 'melee_bias'];
+const aiTopFields = new Set(['tags', 'role_fit', 'behaviors', 'threat_priority', 'enabled_primitives']);
+
+// 纯函数：供真实扫描与合成自检共用（先红后绿的守卫自测）。
+function scanAiUnitLiterals(source, ids, names) {
+  const hits = [];
+  const code = stripComments(source);
+  for (const id of ids) {
+    if (!id || id.length < 2) continue;
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(?<![A-Za-z0-9_])' + escaped + '(?![A-Za-z0-9_])');
+    if (re.test(code)) hits.push('单位 id 字面量 ' + id);
+  }
+  for (const name of names) {
+    if (!name || name.length < 2) continue;
+    if (code.includes(name)) hits.push('单位名字面量 ' + name);
+  }
+  return hits;
+}
+function scanAiBranchLiterals(source) {
+  const hits = [];
+  const code = stripComments(source);
+  const patterns = [
+    [/\bconfig_id\s*(?:==|!=|===|!==)\s*["']/, 'config_id 字符串比较'],
+    [/\bconfig_id\s+(?:in|not\s+in)\s*\[/, 'config_id 列表分支'],
+    [/\bunit_id\s*(?:==|!=|===|!==)\s*-?\d+/, 'unit_id 数字比较'],
+    [/\bunit_id\s+(?:in|not\s+in)\s*\[[^\]]*\d/, 'unit_id 数字列表分支'],
+  ];
+  for (const [re, label] of patterns) if (re.test(code)) hits.push(label);
+  return hits;
+}
+function scanOldAiTerms(text) {
+  const hits = [];
+  for (const token of ['ai_style', 'AiStyleRegistry', 'AiSquadIntent', 'AiSquadPlanner', 'squad_intent_enabled']) {
+    if (text.includes(token)) hits.push(token);
+  }
+  return hits;
+}
+function tacticErrors(file, data) {
+  const errs = [];
+  const enemy = String(data.side_hint || '').toLowerCase() === 'enemy';
+  const t = data.tactical;
+  if (enemy && (t === null || typeof t !== 'object' || Array.isArray(t) || Object.keys(t).length === 0)) {
+    errs.push(file + ': 敌方缺少 tactical 块');
+    return errs;
+  }
+  if (t === undefined || t === null) return errs;
+  if (typeof t !== 'object' || Array.isArray(t)) { errs.push(file + ': tactical 必须是对象'); return errs; }
+  for (const key of Object.keys(t)) if (!aiTopFields.has(key)) errs.push(file + ': tactical 未知字段 ' + key);
+  if (t.tags !== undefined) {
+    if (!Array.isArray(t.tags)) errs.push(file + ': tags 必须是数组');
+    else {
+      const seen = new Set();
+      for (const tag of t.tags) {
+        if (typeof tag !== 'string' || !aiTags.has(tag)) errs.push(file + ': tags 含未知标签 ' + String(tag));
+        else if (seen.has(tag)) errs.push(file + ': tags 重复 ' + tag);
+        seen.add(tag);
+      }
+    }
+  }
+  if (t.role_fit !== undefined) {
+    if (typeof t.role_fit !== 'object' || Array.isArray(t.role_fit)) errs.push(file + ': role_fit 必须是对象');
+    else for (const [role, value] of Object.entries(t.role_fit)) {
+      if (!aiRoleIds.has(role)) errs.push(file + ': role_fit 含未知角色 ' + role);
+      if (typeof value !== 'number' || value < 0 || value > 1) errs.push(file + ': role_fit.' + role + ' 越界');
+    }
+  }
+  if (t.behaviors !== undefined) {
+    if (typeof t.behaviors !== 'object' || Array.isArray(t.behaviors)) errs.push(file + ': behaviors 必须是对象');
+    else for (const [key, value] of Object.entries(t.behaviors)) {
+      if (!aiBehaviorKeys.includes(key)) { errs.push(file + ': behaviors 未知键 ' + key); continue; }
+      if (key === 'prefer_band') {
+        const okBand = Array.isArray(value) && (value.length === 0 || (value.length === 2 && value.every((n) => typeof n === 'number' && n >= 0 && n <= 1) && value[0] < value[1]));
+        if (!okBand) errs.push(file + ': behaviors.prefer_band 非法');
+      } else if (typeof value !== 'number' || value < 0 || value > 1) errs.push(file + ': behaviors.' + key + ' 越界');
+    }
+  }
+  if (t.threat_priority !== undefined && (typeof t.threat_priority !== 'number' || t.threat_priority < 0 || t.threat_priority > 1)) {
+    errs.push(file + ': threat_priority 越界');
+  }
+  return errs;
+}
+
+const aiUnitHits = [];
+const aiBranchHits = [];
+for (const file of aiFiles) {
+  const text = read(file);
+  for (const hit of scanAiUnitLiterals(text, unitIds, unitNames)) aiUnitHits.push(rel(file) + ': ' + hit);
+  for (const hit of scanAiBranchLiterals(text)) aiBranchHits.push(rel(file) + ': ' + hit);
+}
+const allAiLiteralHits = aiUnitHits.concat(aiBranchHits);
+check('ARCH AI：scripts/core/ai 无单位 config_id/单位名/数字 unit_id 分支字面量（零豁免，命中 ' + allAiLiteralHits.length + '）', allAiLiteralHits.length === 0);
+if (allAiLiteralHits.length) for (const hit of allAiLiteralHits.slice(0, 20)) console.log('  AI 字面量违规：' + hit);
+
+const oldAiHits = [];
+const oldAiFiles = [];
+const oldTermTokens = ['ai_style', 'AiStyleRegistry', 'AiSquadIntent', 'AiSquadPlanner', 'squad_intent_enabled'];
+for (const dir of [path.join(gameDir, 'scripts'), path.join(gameDir, 'data')]) {
+  for (const suffix of ['.gd', '.json']) {
+    for (const file of walk(dir, suffix)) {
+      const text = read(file);
+      for (const token of oldTermTokens) if (text.includes(token)) oldAiHits.push(rel(file) + ': ' + token);
+    }
+  }
+}
+for (const file of aiFiles) {
+  const base = path.basename(file).toLowerCase();
+  if (base.includes('style') || base.includes('squad_intent') || base.includes('squad_planner')) oldAiFiles.push(rel(file));
+}
+const oldAiAll = oldAiHits.concat(oldAiFiles);
+check('ARCH AI：scripts/data 无旧 AI 风格/小队意图字段与旧模块文件（零豁免，命中 ' + oldAiAll.length + '）', oldAiAll.length === 0);
+if (oldAiAll.length) for (const hit of oldAiAll.slice(0, 20)) console.log('  AI 旧面残留：' + hit);
+
+const tacticBad = [];
+for (const file of unitFiles) {
+  let data;
+  try { data = JSON.parse(read(file)); } catch (error) { continue; }
+  const errs = tacticErrors(rel(file), data);
+  for (const e of errs) tacticBad.push(e);
+}
+check('ARCH AI：敌方单位 tactical 块存在且合法（roles/tags/behaviors/threat_priority，坏 ' + tacticBad.length + '）', tacticBad.length === 0);
+if (tacticBad.length) for (const e of tacticBad.slice(0, 20)) console.log('  tactical 违规：' + e);
+
+// 合成自检：守卫必须能抓到人为违规（避免规则写成空检查）。
+const synthUnitHits = scanAiUnitLiterals('const BAD = "fatui_blizzard_artillery"\nvar x = Vesna_alter\n', unitIds, unitNames);
+const synthBranchHits = scanAiBranchLiterals('if actor.unit_id == 101:\n\tif config_id == "fatui_x":\n');
+const synthOldHits = scanOldAiTerms('var ai_style = "melee"\nvar x = AiStyleRegistry.new()\n');
+check('ARCH AI 自检：合成单位字面量必被抓到（' + synthUnitHits.length + '）', synthUnitHits.length >= 2);
+check('ARCH AI 自检：合成 unit_id/config_id 分支必被抓到（' + synthBranchHits.length + '）', synthBranchHits.length >= 2);
+check('ARCH AI 自检：合成旧面字段必被抓到（' + synthOldHits.length + '）', synthOldHits.length >= 2);
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');
