@@ -3,6 +3,7 @@ extends RefCounted
 const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 const WeaponChoice = preload("res://scripts/core/ai/ai_weapon_choice.gd")
 const Track = preload("res://scripts/core/ai/ai_commitment_tracker.gd")
+const Explainer = preload("res://scripts/core/ai/ai_decision_explainer.gd")
 ## 逻辑层：把 AiDecision 翻译成具体的 BattleAction，并交给 BattleSession.submit()。
 ##
 ## 边界（必须守住）：
@@ -67,11 +68,11 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
 	var decision: AiDecision = null
 	var cycle_decision: bool = false
+	var plan: Dictionary = squad_plan_of(session, scenario, actor)
 	if not actor.action_cycle.is_empty():
 		decision = _fixed_cycle_decision(session, scenario, actor, actor_cell, grid, targets)
 		cycle_decision = decision != null
 	if decision == null:
-		var plan: Dictionary = squad_plan_of(session, scenario, actor)
 		decision = AiBrain.decide(
 			actor, actor_cell, weapon, pathfinder, targets, grid,
 			cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
@@ -79,6 +80,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			Coord.multipliers_of_plan(plan),
 			path_field_of(session, scenario, actor, targets, pathfinder), scenario
 		)
+	if decision != null:
+		Explainer.enrich(decision, Coord.role_id_of(plan, actor.unit_id), str(plan.get("directive", "")))
 
 	last_submitted = false
 	match decision.kind:
@@ -191,19 +194,19 @@ func _is_skill_kind(kind: int) -> bool:
 	return false
 
 
-## P2.3：AI 决策日志初步（结构化一行；P4 再接入更完整解释/展示）。
+## P4.1：AI 决策日志（写入 BattleScenario.ai_decision_log 并输出 [AI] 控制台结构化行）。
 func _log_ai_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
 		decision: AiDecision) -> void:
 	if session == null or scenario == null or actor == null or decision == null:
 		return
-	var plan: Dictionary = squad_plan_of(session, scenario, actor)
-	var role_id: String = Coord.role_id_of(plan, actor.unit_id)
-	var directive: String = str(plan.get("directive", ""))
-	var provider: String = str(decision.breakdown.get("candidate_provider", ""))
-	print("[AI] r%d u%d role=%s directive=%s %s target=%d dest=%s score=%.1f provider=%s reason=%s planned=%s" % [
-		session.round_number(), actor.unit_id, role_id, directive, AiDecision.kind_name(decision.kind),
-		decision.target_unit_id, str(decision.dest_cell), decision.score, provider, decision.reason,
-		str(not decision.planned_action.is_empty())])
+	if scenario.ai_decision_log == null:
+		scenario.ai_decision_log = AiDecisionLog.new()
+	var entry: Dictionary = scenario.ai_decision_log.append_decision(
+		decision, maxi(0, session.round_number()), actor.unit_id, last_submitted)
+	if entry.is_empty():
+		push_error("AiDriver: 写入 AI 决策日志失败（u%d）" % actor.unit_id)
+		return
+	print(str(entry.get("label", "")))
 
 
 ## 路线距离场（本大回合 + 本阵营缓存）：站位打分靠它把「离敌人多远」换算成沿真实路线的距离。

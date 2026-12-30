@@ -3,6 +3,7 @@ extends RefCounted
 const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 const Planner = preload("res://scripts/core/ai/ai_action_planner.gd")
 const Tracker = preload("res://scripts/core/ai/ai_commitment_tracker.gd")
+const Explainer = preload("res://scripts/core/ai/ai_decision_explainer.gd")
 ## 逻辑层：v2 战术 AI 决策入口（P2.2 起统一委托 AiActionPlanner 候选评分）。
 ##
 ## 硬边界（不参与自由候选竞争）：
@@ -102,6 +103,25 @@ static func decide(
 		push_error("TacticalAi: AiActionPlanner 未返回决策（u%d）" % actor.unit_id)
 		return AiDecision.make(AiDecision.Kind.END_TURN, "planner_error")
 	decision.planned_action = result.get("planned_action", {}) as Dictionary
+	decision.role_id = role_id
+	decision.directive_id = directive
+	if decision.reason_code.is_empty():
+		decision.reason_code = decision.reason if not decision.reason.is_empty() else AiDecision.kind_name(decision.kind).to_lower()
+	var kept: Dictionary = {"target": false, "position": false, "plan": false}
+	var bonus_target_id: int = int(commitment_bonus.get("target_unit_id", -1))
+	if bonus_target_id >= 0:
+		if decision.target_unit_id == bonus_target_id \
+				or int(decision.planned_action.get("target_unit_id", -1)) == bonus_target_id \
+				or float(decision.breakdown.get("target_commit", 0.0)) > 0.0001:
+			kept["target"] = true
+	if float(commitment_bonus.get("position_bonus", 0.0)) > 0.0001 \
+			and float(decision.breakdown.get("commitment_position_bonus", 0.0)) > 0.0001:
+		kept["position"] = true
+	if float(commitment_bonus.get("plan_bonus", 0.0)) > 0.0001 \
+			and float(decision.breakdown.get("commitment_plan_bonus", 0.0)) > 0.0001:
+		kept["plan"] = true
+	decision.commitment_kept = kept
+	Explainer.enrich(decision, role_id, directive)
 	return decision
 
 

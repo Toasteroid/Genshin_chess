@@ -106,9 +106,14 @@ static func plan(ctx: Dictionary) -> Dictionary:
 	# AP=0 也允许 0 AP 技能（如精确瞄准）参与候选，其余候选由 AP>=1 守卫（与原「技能先于 AP 检查」口径一致）。
 	var skill_decision: AiDecision = SkillPicker.pick(actor, actor_cell, weapon, targets, allies, grid, skills, weights, scenario)
 	if skill_decision != null:
-		var skill_score: float = base_slot + _w(weights, "skill_candidate_bonus", 10.0) + _skill_kind_bonus(weights, skill_decision.kind)
+		var skill_base_bonus: float = _w(weights, "skill_candidate_bonus", 10.0)
+		var skill_bonus_kind: float = _skill_kind_bonus(weights, skill_decision.kind)
+		var skill_score: float = base_slot + skill_base_bonus + skill_bonus_kind
 		var sc: Candidate = Candidate.from_decision("skill", skill_decision, skill_score, skill_decision.reason)
 		sc.cost_ap = 1
+		sc.breakdown["skill_base"] = base_slot
+		sc.breakdown["skill_candidate_bonus"] = skill_base_bonus
+		sc.breakdown["skill_kind_bonus"] = skill_bonus_kind
 		candidates.append(sc)
 
 	# ---------------- 攻击候选（原地开火）
@@ -150,18 +155,24 @@ static func plan(ctx: Dictionary) -> Dictionary:
 	# ---------------- 换弹候选（空弹匣；1 AP）
 	var reload_decision: AiDecision = _reload_decision(actor, weapon)
 	if reload_decision != null:
-		var rc: Candidate = Candidate.from_decision("reload", reload_decision, _w(weights, "reload_candidate_bonus", 30.0))
+		var reload_score: float = _w(weights, "reload_candidate_bonus", 30.0)
+		var rc: Candidate = Candidate.from_decision("reload", reload_decision, reload_score)
 		rc.cost_ap = 1
+		rc.breakdown["reload_candidate_bonus"] = reload_score
 		candidates.append(rc)
 
 	# ---------------- 监视候选（与 _submit_overwatch 同源：反应注册表远程武器可用性）
 	if _can_overwatch(actor, scenario, weapon):
 		var ow: AiDecision = AiDecision.make(AiDecision.Kind.OVERWATCH, "hold_position")
 		var covered: int = 0 if stay == null else stay.covered
-		var ow_score: float = _w(weights, "overwatch_candidate_bonus", 8.0) + maxf(0.0, float(covered)) * weights.overwatch_cover_bonus
+		var ow_base_bonus: float = _w(weights, "overwatch_candidate_bonus", 8.0)
+		var ow_cover_bonus: float = maxf(0.0, float(covered)) * weights.overwatch_cover_bonus
+		var ow_score: float = ow_base_bonus + ow_cover_bonus
 		var oc: Candidate = Candidate.from_decision("overwatch", ow, ow_score)
 		oc.cost_ap = actor.get_ap()
 		oc.ends_turn = true
+		oc.breakdown["overwatch_candidate_bonus"] = ow_base_bonus
+		oc.breakdown["overwatch_covered"] = ow_cover_bonus
 		oc.breakdown["covered"] = covered
 		candidates.append(oc)
 
@@ -169,8 +180,10 @@ static func plan(ctx: Dictionary) -> Dictionary:
 	if revealed_flee and speed > 0 and actor.get_ap() >= 1:
 		var flee_decision: AiDecision = _flee_decision(actor, actor_cell, pathfinder, grid, targets, speed, "ghost_flee", leash)
 		if flee_decision != null:
-			var fc: Candidate = Candidate.from_decision("flee", flee_decision, _w(weights, "flee_candidate_bonus", 9.5))
+			var flee_score: float = _w(weights, "flee_candidate_bonus", 9.5)
+			var fc: Candidate = Candidate.from_decision("flee", flee_decision, flee_score)
 			fc.cost_ap = 1
+			fc.breakdown["flee_candidate_bonus"] = flee_score
 			candidates.append(fc)
 
 	# ---------------- 接敌候选（门可穿越最短路；原地打不到时的兜底移动）
@@ -179,11 +192,14 @@ static func plan(ctx: Dictionary) -> Dictionary:
 		if route_decision != null:
 			var is_door: bool = route_decision.kind == AiDecision.Kind.OPEN_DOOR
 			var provider2: String = "open_door" if is_door else "approach"
-			var approach_score: float = _w(weights, "approach_candidate_bonus", 12.0)
-			if is_door:
-				approach_score += _w(weights, "open_door_candidate_bonus", 0.0)
+			var approach_base: float = _w(weights, "approach_candidate_bonus", 12.0)
+			var open_door_bonus: float = _w(weights, "open_door_candidate_bonus", 0.0) if is_door else 0.0
+			var approach_score: float = approach_base + open_door_bonus
 			var apc: Candidate = Candidate.from_decision(provider2, route_decision, approach_score)
 			apc.cost_ap = 0 if is_door else 1
+			apc.breakdown["approach_candidate_bonus"] = approach_base
+			if is_door:
+				apc.breakdown["open_door_candidate_bonus"] = open_door_bonus
 			candidates.append(apc)
 
 	# ---------------- 蹲伏/防守候选（核心层构造 CrouchAction；低价值兜底，不依赖 ui）
@@ -194,9 +210,11 @@ static func plan(ctx: Dictionary) -> Dictionary:
 			var def: Variant = scenario.hediff_lookup.call(hediff_id)
 			if def is HediffDefinition:
 				var crouch_decision: AiDecision = AiDecision.make(AiDecision.Kind.CROUCH, "defensive_crouch")
-				var cc: Candidate = Candidate.from_decision("crouch", crouch_decision, _w(weights, "crouch_candidate_bonus", 2.0))
+				var crouch_score: float = _w(weights, "crouch_candidate_bonus", 2.0)
+				var cc: Candidate = Candidate.from_decision("crouch", crouch_decision, crouch_score)
 				cc.cost_ap = actor.get_ap()
 				cc.ends_turn = true
+				cc.breakdown["crouch_candidate_bonus"] = crouch_score
 				cc.breakdown["hediff_id"] = hediff_id
 				candidates.append(cc)
 

@@ -30,6 +30,14 @@ var direction: Vector2i = Vector2i.ZERO
 var breakdown: Dictionary = {}
 ## P2.2/P2.3：本次决策需要跨 AP 保持的后续计划（移动→下一手攻击等）；空字典=无
 var planned_action: Dictionary = {}
+## P4.1：可读解释字段（不破坏既有 kind/reason/breakdown/planned_action）
+var role_id: String = ""
+var directive_id: String = ""
+var reason_code: String = ""
+## 主要得分项：[{key,label,value,value_text}]
+var score_breakdown: Array[Dictionary] = []
+## 承诺保持：{target,position,plan}
+var commitment_kept: Dictionary = {"target": false, "position": false, "plan": false}
 
 
 static func make(p_kind: int, p_reason: String = "") -> AiDecision:

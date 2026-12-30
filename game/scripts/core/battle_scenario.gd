@@ -63,6 +63,8 @@ var _extraction: Array[Vector2i] = []
 var _script_idle_ids: Array[int] = []
 var _ai_profile_ids: Dictionary = {}
 var ai_state: AiTacticalState = AiTacticalState.new()
+## P4.1：AI 决策诊断环形缓冲（每场战斗独立；唯一写入入口 AiDriver；不进快照/悔棋/存档）
+var ai_decision_log: AiDecisionLog = AiDecisionLog.new()
 var _ai_tactics: AiTacticalStore = AiTacticalStore.new()
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
 var hediff_lookup: Callable = Callable()
