@@ -63,7 +63,8 @@ var _extraction: Array[Vector2i] = []
 var _script_idle_ids: Array[int] = []
 var _ai_profile_ids: Dictionary = {}
 var _ai_style_ids: Dictionary = {}
-var _ai_weights: Dictionary = {}
+var ai_state: AiTacticalState = AiTacticalState.new()
+var _ai_tactics: AiTacticalStore = AiTacticalStore.new()
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
 var hediff_lookup: Callable = Callable()
 ## 地形贴图名查询（cell -> 地形名；BattleScene 装配时注入 MapData.terrain_name_at）。
@@ -351,27 +352,12 @@ func held_weapon_of(unit_id: int) -> WeaponState:
 
 ## 单位的 AI profile；缺省回落 default。返回 null 表示配置缺失（调用方需留痕）。
 func ai_weights_of(unit_id: int) -> AiWeights:
-	if _ai_weights.has(unit_id):
-		return _ai_weights[unit_id] as AiWeights
-	var profile_id: String = str(_ai_profile_ids.get(unit_id, "default"))
-	var data: Dictionary = ContentRegistryClass.load_ai_profile(profile_id)
-	if data.is_empty():
-		return null
-	var weights: AiWeights = AiWeights.from_dict(data)
-	_ai_weights[unit_id] = weights
-	return weights
+	return _ai_tactics.ai_weights_of(unit_id, _ai_profile_ids)
 
 
 ## 该单位使用的 AI 风格模块 id：单位数据 ai_style 优先，其次 AI profile 的 style。
-## 空字符串表示「按武器自动匹配」（近战/远程模块各自的 matches）。
 func ai_style_of(unit_id: int) -> StringName:
-	var explicit: StringName = StringName(str(_ai_style_ids.get(unit_id, &"")))
-	if explicit != &"":
-		return explicit
-	var weights: AiWeights = ai_weights_of(unit_id)
-	if weights == null:
-		return &""
-	return weights.style
+	return _ai_tactics.ai_style_of(unit_id, _ai_style_ids, _ai_profile_ids)
 
 
 ## 唯一回收入口（用户 2026-12-31 bug 1+3）：从 units 数组移除单位 + 清所有按 unit_id 索引的派生表 + grid。
@@ -385,7 +371,16 @@ func discard_unit(unit_id: int) -> bool:
 	for table: Dictionary in [_by_id, _unit_configs, _main_weapons, _side_weapons, _ai_profile_ids, _ai_style_ids, _pending_start_hediffs, _patrols, _spawn_cells]:
 		table.erase(unit_id)
 	if grid != null and grid.has_unit(unit_id): grid.remove_unit(unit_id)
+	_ai_tactics.forget_unit(unit_id, ai_state, units)
 	return removed
+
+
+func tactical_of(unit_id: int) -> Dictionary:
+	return _ai_tactics.tactical_of(unit_id)
+
+
+func sync_tactical_provenance() -> void:
+	_ai_tactics.sync_provenance(ai_state, units)
 
 
 ## 该单位是否阻挡别人通行：倒地 / 死亡 / 已撤离都不阻挡（R-16）。
@@ -560,6 +555,8 @@ func _build(data: Dictionary) -> void:
 	if _registry == null:
 		errors.append("WeaponRegistry 未提供")
 		return
+	ai_state.clear()
+	_ai_tactics.prepare(errors)
 
 	# T-109：装备表（护具折算 / 特殊装备授权）。缺表不致命，但要记进 errors。
 	_equipment = EquipmentRegistry.new()
@@ -668,6 +665,7 @@ func _apply_units(entries: Array) -> void:
 		var entry_style: String = ScenarioReaderClass.as_id(entry.get("ai_style", ""))
 		_ai_style_ids[unit_id] = entry_style if not entry_style.is_empty() \
 			else str(config.get("ai_style", ""))
+		_ai_tactics.resolve_unit_from_config(unit_id, config_name, config, entry, str(_ai_profile_ids[unit_id]), errors)
 
 		var unit: UnitState = UnitState.new()
 		_unit_configs[unit_id] = config
@@ -750,6 +748,7 @@ func _apply_units(entries: Array) -> void:
 
 		units.append(unit)
 		_by_id[unit_id] = unit
+		ai_state.set_tactical_provenance(unit_id, _ai_tactics.sources_of(unit_id))
 		if _script_idle_ids.has(unit_id):
 			unit.set_scripted_idle(true)
 		# 关卡级技能限制在装配期就解析一次：白名单里写了不存在的技能必须**现在**报错，

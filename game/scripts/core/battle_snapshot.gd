@@ -25,6 +25,9 @@ static func capture(scenario, grid, director, spawner, chapter_id: String, sessi
 	var targets: Dictionary = {}
 	if scenario.targets != null:
 		targets = scenario.targets.to_snapshot()
+	var ai_snapshot: Dictionary = {}
+	if scenario != null and scenario.get("ai_state") != null:
+		ai_snapshot = scenario.ai_state.to_dict()
 	return {
 		"chapter": chapter_id,
 		"units": units,
@@ -36,6 +39,8 @@ static func capture(scenario, grid, director, spawner, chapter_id: String, sessi
 		# 回合态（AP / 大回合数 / 行动轴）：make_session 会用 begin_round 重刷，
 		# 所以回填要在 session 建好之后单独走 restore_turn_state
 		"turn": session.to_turn_snapshot() if session != null and session.has_method("to_turn_snapshot") else {},
+		# P1：AI 持久状态骨架（旧快照缺此字段 = 空状态，不报错）
+		"ai_state": ai_snapshot,
 	}
 
 
@@ -103,6 +108,19 @@ static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hedif
 		director.restore_snapshot(waves["director"] as Dictionary)
 	if spawner != null and waves.has("spawner"):
 		spawner.restore_snapshot(waves["spawner"] as Dictionary)
+	if scenario != null and scenario.get("ai_state") != null:
+		var raw_ai: Variant = snapshot.get("ai_state", null)
+		if raw_ai is Dictionary and not (raw_ai as Dictionary).is_empty():
+			if not scenario.ai_state.load_from_dict(raw_ai):
+				errors.append("ai_state 恢复失败")
+				scenario.ai_state.clear()
+		elif raw_ai == null or (raw_ai is Dictionary and (raw_ai as Dictionary).is_empty()):
+			scenario.ai_state.clear()
+		else:
+			errors.append("ai_state 格式非法")
+			scenario.ai_state.clear()
+		if scenario.has_method("sync_tactical_provenance"):
+			scenario.sync_tactical_provenance()
 	return errors
 
 

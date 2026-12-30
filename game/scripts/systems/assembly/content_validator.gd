@@ -5,6 +5,9 @@ extends RefCounted
 const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
 const Registry = preload("res://scripts/systems/assembly/content_registry.gd")
 const ContentFamilies = preload("res://scripts/systems/assembly/content_families.gd")
+const AiRoleRegistryClass = preload("res://scripts/systems/ai/ai_role_registry.gd")
+const AiDirectiveRegistryClass = preload("res://scripts/systems/ai/ai_directive_registry.gd")
+const AiTacticalResolverClass = preload("res://scripts/systems/ai/ai_tactical_resolver.gd")
 
 
 static func validate_all() -> Array[String]:
@@ -14,6 +17,7 @@ static func validate_all() -> Array[String]:
 	_validate_skills(errors)
 	_validate_maps(errors)
 	_validate_ai_profiles(errors)
+	_validate_ai_tactics(errors)
 	_validate_hediffs(errors)
 	_validate_target_profiles(errors)
 	_validate_volumes(errors)
@@ -189,6 +193,115 @@ static func _validate_maps(errors: Array[String]) -> void:
 					errors.append("地图结束条件错误（%s）：%s" % [path, message])
 		name = dir.get_next()
 	dir.list_dir_end()
+
+
+## P1：角色/指令注册表、profile/unit/map 条目的 tactical 数据与覆盖校验。
+## 所有错误都必须进入 errors（未知字段/越界覆盖/未声明覆盖/原语越权一律报错，不静默）。
+static func _validate_ai_tactics(errors: Array[String]) -> void:
+	var roles: AiRoleRegistry = AiRoleRegistryClass.new()
+	if not roles.load_default():
+		for message: String in roles.errors:
+			errors.append("AI roles 校验失败：%s" % message)
+		return
+	var directives: AiDirectiveRegistry = AiDirectiveRegistryClass.new()
+	if not directives.load_default(roles):
+		for message: String in directives.errors:
+			errors.append("AI directives 校验失败：%s" % message)
+	_validate_profile_tactics(errors, roles)
+	_validate_unit_tactics(errors, roles)
+	_validate_map_tactics(errors, roles)
+
+
+static func _validate_profile_tactics(errors: Array[String], roles: AiRoleRegistry) -> void:
+	for name: String in _sorted_json_files("res://data/ai/profiles"):
+		var data: Dictionary = ConfigLoader.read_json("res://data/ai/profiles/" + name)
+		if data.is_empty() or not data.has("tactical"):
+			continue
+		var layer_errors: Array[String] = AiTacticalResolverClass.validate_layer(data["tactical"], "profile_default(%s)" % name, roles)
+		for message: String in layer_errors:
+			errors.append("AI profile tactical 错误（%s）：%s" % [name, message])
+
+
+static func _validate_unit_tactics(errors: Array[String], roles: AiRoleRegistry) -> void:
+	for name: String in _sorted_json_files("res://data/units"):
+		var config: Dictionary = ConfigLoader.read_json("res://data/units/" + name)
+		if config.is_empty():
+			continue
+		var profile_id: String = str(config.get("ai_profile", "default"))
+		var profile_tactical: Variant = _profile_tactical(profile_id)
+		var resolved: Dictionary = AiTacticalResolverClass.resolve(
+			config.get("tactical", null), profile_tactical, null, roles)
+		if not bool(resolved.get("ok", false)):
+			for message: Variant in (resolved.get("errors", []) as Array):
+				errors.append("单位 tactical 错误（%s）：%s" % [name, str(message)])
+
+
+static func _validate_map_tactics(errors: Array[String], roles: AiRoleRegistry) -> void:
+	for name: String in _sorted_json_files("res://data/maps"):
+		var data: Dictionary = ConfigLoader.read_json("res://data/maps/" + name)
+		if data.is_empty():
+			continue
+		var groups: Array = []
+		var raw_units: Variant = data.get("units", null)
+		if raw_units is Array:
+			groups.append({"label": "units", "entries": raw_units})
+		var raw_waves: Variant = data.get("waves", null)
+		if raw_waves is Array:
+			for wave_index: int in (raw_waves as Array).size():
+				var wave: Variant = (raw_waves as Array)[wave_index]
+				if wave is Dictionary and (wave as Dictionary).get("units", null) is Array:
+					groups.append({"label": "waves[%d].units" % wave_index, "entries": (wave as Dictionary)["units"]})
+		for group: Variant in groups:
+			var group_dict: Dictionary = group as Dictionary
+			var entries: Array = group_dict["entries"] as Array
+			for entry_index: int in entries.size():
+				var raw_entry: Variant = entries[entry_index]
+				if not (raw_entry is Dictionary):
+					continue
+				var entry: Dictionary = raw_entry as Dictionary
+				if not entry.has("tactical"):
+					continue
+				var config_id: String = str(entry.get("config", ""))
+				if config_id.is_empty():
+					continue
+				var config_path: String = "res://data/units/%s.json" % config_id
+				if not FileAccess.file_exists(config_path):
+					continue
+				var config: Dictionary = ConfigLoader.read_json(config_path)
+				if config.is_empty():
+					continue
+				var profile_id: String = str(config.get("ai_profile", "default"))
+				var resolved: Dictionary = AiTacticalResolverClass.resolve(
+					config.get("tactical", null), _profile_tactical(profile_id), entry["tactical"], roles)
+				if not bool(resolved.get("ok", false)):
+					for message: Variant in (resolved.get("errors", []) as Array):
+						errors.append("关卡 tactical 覆盖错误（%s %s[%d] config=%s）：%s" % [
+							name, str(group_dict["label"]), entry_index, config_id, str(message)])
+
+
+static func _profile_tactical(profile_id: String) -> Variant:
+	if profile_id.is_empty() or not FileAccess.file_exists(Registry.ai_profile_path(profile_id)):
+		return null
+	var data: Dictionary = ConfigLoader.read_json(Registry.ai_profile_path(profile_id))
+	if data.is_empty():
+		return null
+	return data.get("tactical", null)
+
+
+static func _sorted_json_files(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir: DirAccess = DirAccess.open(dir_path)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if name.ends_with(".json") and not name.begins_with("_"):
+			out.append(name)
+		name = dir.get_next()
+	dir.list_dir_end()
+	out.sort()
+	return out
 
 
 static func _validate_ai_profiles(errors: Array[String]) -> void:

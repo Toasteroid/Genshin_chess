@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "directives": {
+    "PUSH": {
+      "display_name": "压上",
+      "slot_demands": {"vanguard": 1, "fire_support": 1, "flanker": 1, "anchor": 1},
+      "weight_mul": {"approach": 1.6, "guard": 0.8, "fire": 1.1},
+      "rules": [{"priority": 10, "when": {"enemies_visible_min": 1, "outnumbered": false}}]
+    },
+    "HOLD": {
+      "display_name": "固守",
+      "slot_demands": {"anchor": 2, "fire_support": 1, "protector": 1},
+      "weight_mul": {"approach": 0.6, "guard": 1.5, "fire": 1.0},
+      "rules": [{"priority": 50, "when": {"outnumbered": true}}]
+    },
+    "FOCUS": {
+      "display_name": "集火",
+      "slot_demands": {"fire_support": 1, "flanker": 1, "vanguard": 1},
+      "weight_mul": {"focus": 1.5, "fire": 1.2},
+      "rules": [{"priority": 30, "when": {"enemies_visible_min": 1}}]
+    },
+    "FLANK": {
+      "display_name": "侧翼包抄",
+      "slot_demands": {"flanker": 2, "fire_support": 1, "vanguard": 1},
+      "weight_mul": {"flank": 1.6, "approach": 1.1},
+      "rules": [{"priority": 40, "when": {"enemies_visible_min": 1}}]
+    },
+    "ESCORT": {
+      "display_name": "护送",
+      "slot_demands": {"protector": 1, "vanguard": 1, "anchor": 1, "fire_support": 1},
+      "weight_mul": {"protect": 1.8, "guard": 1.2, "approach": 0.8},
+      "rules": [{"priority": 80, "when": {"has_fragile_high_value": true}}]
+    },
+    "RETREAT": {
+      "display_name": "撤退",
+      "slot_demands": {"anchor": 1, "fire_support": 1},
+      "weight_mul": {"guard": 1.4, "approach": 0.4},
+      "rules": [{"priority": 100, "when": {"hp_ratio_below": 0.3}}]
+    },
+    "BOSS_PHASE": {
+      "display_name": "BOSS 阶段",
+      "slot_demands": {"anchor": 1, "fire_support": 1, "flanker": 1, "protector": 1},
+      "weight_mul": {"guard": 1.1, "protect": 1.2},
+      "rules": [{"priority": 0, "when": {"mission_tags_any": ["boss_phase"]}}]
+    }
+  }
+}

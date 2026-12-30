@@ -17,6 +17,7 @@ static func capture(scenario, session, wave_director = null, wave_spawner = null
 		"targets": {},
 		"session": {},
 		"waves": {},
+		"ai_state": {},
 	}
 	if scenario == null or session == null:
 		return snap
@@ -42,6 +43,8 @@ static func capture(scenario, session, wave_director = null, wave_spawner = null
 		(snap["waves"] as Dictionary)["director"] = wave_director.to_snapshot()
 	if wave_spawner != null and wave_spawner.has_method("to_snapshot"):
 		(snap["waves"] as Dictionary)["spawner"] = wave_spawner.to_snapshot()
+	if scenario.get("ai_state") != null:
+		snap["ai_state"] = scenario.ai_state.to_dict()
 	return snap
 
 
@@ -133,7 +136,22 @@ static func restore(snapshot: Dictionary, scenario, session, pathfinder = null,
 			and waves.get("spawner", null) is Dictionary:
 		wave_spawner.restore_snapshot(waves["spawner"] as Dictionary)
 
-	# 8) 寻路拓扑重建（GridState 已整体恢复）。
+	# 8) P1：AI 持久状态骨架恢复（旧快照缺 ai_state = 空状态）。
+	if scenario.get("ai_state") != null:
+		var raw_ai: Variant = snapshot.get("ai_state", null)
+		if raw_ai is Dictionary and not (raw_ai as Dictionary).is_empty():
+			if not scenario.ai_state.load_from_dict(raw_ai):
+				(report["errors"] as Array).append("ai_state_restore_failed")
+				scenario.ai_state.clear()
+		elif raw_ai == null or (raw_ai is Dictionary and (raw_ai as Dictionary).is_empty()):
+			scenario.ai_state.clear()
+		else:
+			(report["errors"] as Array).append("ai_state_invalid")
+			scenario.ai_state.clear()
+		if scenario.has_method("sync_tactical_provenance"):
+			scenario.sync_tactical_provenance()
+
+	# 9) 寻路拓扑重建（GridState 已整体恢复）。
 	if pathfinder != null and pathfinder.has_method("rebuild"):
 		pathfinder.rebuild()
 	return report

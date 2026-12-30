@@ -9,6 +9,7 @@
       "title": "战斗公式 / 寻路 / AI",
       "paths": [
         "scripts/systems/combat/",
+        "scripts/systems/ai/",
         "scripts/core/ai/"
       ],
       "suites": [

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "tags": ["ranged", "melee", "artillery", "fragile_high_value", "leader", "support", "control", "ghost", "beast", "scripted_idle"],
+  "primitives": {
+    "Kite": "保持射程带并风筝/拉开",
+    "Charge": "冲锋/贴脸",
+    "Flank": "绕侧/侧翼路线与射击角",
+    "Anchor": "原地/关键格/掩体固守",
+    "Screen": "站到威胁与高价值目标之间遮挡",
+    "Protect": "优先攻击威胁高价值目标的敌人",
+    "FocusFire": "集火小队目标",
+    "Deny": "监视/封锁入口与路径",
+    "SelfPreserve": "残血/被贴脸/暴露时自保后撤",
+    "CoverShare": "不占队友掩体/不挡队友路线",
+    "Crossfire": "交叉火力/相互掩护"
+  },
+  "roles": {
+    "anchor": {
+      "display_name": "锚点",
+      "icon": "wait",
+      "slot_priority": 20,
+      "summary": "固守关键格/掩体，少移动，监视与火力封锁",
+      "enabled_primitives": ["Anchor", "Deny", "CoverShare", "FocusFire"],
+      "default_weights": {"anchor_affinity": 1.0, "self_preservation": 0.4, "flank_affinity": 0.0}
+    },
+    "vanguard": {
+      "display_name": "先锋",
+      "icon": "move",
+      "slot_priority": 10,
+      "summary": "冲锋/贴脸，保护高价值时优先顶前",
+      "enabled_primitives": ["Charge", "Flank", "FocusFire", "CoverShare", "Crossfire"],
+      "default_weights": {"charge_pull": 0.8, "self_preservation": 0.3, "flank_affinity": 0.2}
+    },
+    "fire_support": {
+      "display_name": "火力支援",
+      "icon": "shoot",
+      "slot_priority": 30,
+      "summary": "中距射界/掩体/交叉火力/监视",
+      "enabled_primitives": ["FocusFire", "Deny", "CoverShare", "Crossfire"],
+      "default_weights": {"anchor_affinity": 0.4, "flank_affinity": 0.1, "self_preservation": 0.4}
+    },
+    "flanker": {
+      "display_name": "侧翼",
+      "icon": "move",
+      "slot_priority": 40,
+      "summary": "高机动、绕侧路线、优先打暴露/后排",
+      "enabled_primitives": ["Flank", "Charge", "FocusFire", "SelfPreserve"],
+      "default_weights": {"flank_affinity": 0.9, "charge_pull": 0.3, "self_preservation": 0.5}
+    },
+    "artillery": {
+      "display_name": "炮兵",
+      "icon": "shoot",
+      "slot_priority": 50,
+      "summary": "远距离射程带/自保/被贴脸脱战",
+      "enabled_primitives": ["Kite", "SelfPreserve", "FocusFire", "Deny"],
+      "default_weights": {"self_preservation": 0.9, "flank_affinity": 0.0, "anchor_affinity": 0.1}
+    },
+    "protector": {
+      "display_name": "护卫",
+      "icon": "wait",
+      "slot_priority": 60,
+      "summary": "高价值目标存活时前侧遮挡/监视/优先攻击威胁源",
+      "enabled_primitives": ["Screen", "Protect", "Deny", "FocusFire", "CoverShare"],
+      "default_weights": {"protect_priority": 0.9, "self_preservation": 0.3, "anchor_affinity": 0.4}
+    }
+  }
+}
