@@ -544,3 +544,456 @@
 - **守卫**：`test_battle_glass` 24 项（378×90 + 文字安全区左≥38/右≤330/上沿≥24/下沿≤66/基线范围；旧 252×60 或旧 24/30/42 字号会红）；`test_ui_asset_catalog` 40 项（wave_bar 378×90 provenance/mask）；`test_ui_hud_layout` 26 项（波次/任务面板不重叠、上下分开、右对齐）；全量 251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s。
 - **实拍**：`_vendor/glass_evidence/修复_波次条文字_特写.png`、`修复_波次条文字_1920x1080.png`、`修复_波次条文字_4x3_1024x768.png`。
 - **教训**：文字压边先判断是「容器/素材比例不足」还是「坐标不准」；两行字所需安全区不足时应放大容器并重生成配套素材，而不是只缩字/挪坐标。
+
+## 二十、2026-12-27 vol4 结尾 MV 返工：开场剪影编排两次不符 / 转场粗糙 / 渲染全黑两处 / 结尾字幕口径
+
+- **现象 / 反馈**：(1) 首版开场「所有剪影一窝蜂涌上来」；追问后第二版仍是平面放大 + 整体推进；用户明确「从远处一个黑点逐渐放大，然后走向镜头」「每个人物剪影交替淡入，站定，走向镜头（每个人物有自己的时间轴）」；(2) 过场「过于粗制滥造」，要求可先生成「拉帷幕再打开」的序列帧（用插件）；(3) 首轮完整录制 t≥68.5s 起分镜 4/5 与结尾全部黑屏（抽帧亮度 1/0）；(4) 结尾字幕口径改为两屏：Welcome to / Snezhnaya → 淡出 → Lunar-Flare Studios / Presents；(5) 复核后要求剪影数量×1、同屏 2→4。
+- **根因**：(a) 未在动手前把「剪影各自时间轴 + 透视由远及近」问到具体参数，且首版用平面缩放/一窝蜂布局；(b) 转场只用纯程序噪声/条纹，未走已跑通的 game_material 生图管线，且无缓动/阴影等细节；(c) MvShot 把贴图 slot 的 modulate 初始化为 Color(0.01,0.01,0.012,1)，之后在 set_time 里只改 modulate.a → 贴图 RGB 被压到 0.01（近黑）；MvEnding 把黑底 ColorRect 做成子节点，子节点绘制在父节点 _draw 之上把标题盖住；(d) 结尾文字未按用户口径分屏。
+- **修复**：先联网调研并落 doc/关卡说明/第一次军事演习-下/MV镜头与转场方法调研.md；开场改透视相机模型（D_FAR=20 → D_NEAR=1.15；身高=H_NEAR/d；地平线 470；每侧 16 车道；淡入 0.45→站定 0.55→走位 4.0；大气透视暗红→纯黑；32 人、间隔 0.34s、同屏约 4）；转场改生成素材（帘幕 imy5foglk3fca5d / 火焰 imy5fogm2903116 / 圣光 imy5fogmkde94fd / 故障 imy5fogn03b824f，各选 img-00、留 img-01）+ 重写 compose.gdshader（缓动 q=p²(3-2p)、软阴影、真实素材叠加）；修 modulate（改为 Color(1,1,1,alpha) 并整体赋值）与 ending（黑底改在 _draw 内 draw_rect）；结尾两屏字幕按口径重排。
+- **守卫 / 证据**：调试录制支持 --mv-from/--mv-to 秒参数；分段调试录制抽帧（开场 12 格 / 6 处转场 8 格 / 结尾 12 格）与最终完整录制抽帧；手测清单 MV 条目 + 调研文档 §四可验证指标。
+- **教训**：用户说「没明白必须先问」时，必须用提问工具把镜头/时间轴/构图问成可执行参数；美术质感优先回到已跑通管线；Godot 两处表现陷阱——modulate 只改 alpha 会保留暗 RGB；父节点 _draw 在子节点之下。
+
+- **补记（方案 B）**：分镜 1/4/5 旧 MvShot 对 10.13s 素材做循环（周期 9.233s，每次叠化回第 0 帧）→ 用户报「视频重复播放 + 结束时跳回开头，致命硬伤」。根因：分镜时长 16~20s > 单段素材时长，工具用循环掩盖素材不足。修复（用户选定方案 B）：5 个分镜全部改为分镜图 + 程序化微动，删除视频帧序列；不再有循环/跳变。守卫：MV 工具不再包含任何视频播放/循环节点；`vol4_mv.gd` 只允许 opening / image / ending 三种段。
+
+- **补记（屏闪，2026-12-27 用户报障）**：用户报「最后一个分镜，和结尾报幕的时候，会出现一个屏闪」。工具排查（逐帧亮度分析 + 抽帧）：① 结尾：`kind 5` 把空 B 视口（Godot 空 SubViewport 默认清屏色＝灰 0.3）在黑屏末段混入，103.9–104.2s 出现 7 帧灰屏闪；② 最后一个分镜入口的 `kind 2 火焰` 转场：阈值只随 uv.y → 整条横向火线 4–6 帧内刷亮全屏（平均亮度 +33）＝屏闪感；③ 故障转场白色闪线造成 67.7s 单帧尖峰。修复：kind 5 纯 A→黑、两个 SubViewport 加纯黑 BlackBase；火焰改斜向+噪声前缘并减半火焰亮度增益；闪线减半。抽帧复核：火焰段平均亮度 85.8→92.6→101.8 平滑；黑屏后保持黑无灰闪。
+
+## 二十一、2026-12-27 vol4 掷网在角色面板点不动：底部技能栏出现同 id 的「授予条目」把角色面板条目遮住（技能未实现）
+
+- **现象**：新增的 `test_vol4_click_flow.gd` 真实点击车尔尼角色面板【掷网】按钮时被拒：`[拒绝] 技能:jeremia_net：技能未实现`，表现为按钮灰掉/不可用。
+- **根因**：`BattleScenario.character_skills_of` 为「每场 N 次」的角色技能写了计数登记 `grant_skill(id, {"uses_per_battle": N, "kind": "character"})`；`SkillCatalog.granted_entries()` 不过滤 `kind=character` 的登记，于是底部技能栏也生成了一个同 id 的授予条目（`character_skill=null`、`kind=character`）。`BattleHud.entry_of_skill()` 先查底部技能栏 → 命中这个空壳条目 → `availability_of` 走 character 分支判定 `character_skill == null` → 返回「技能未实现」。同一能力出现两份 UI 数据面（底部栏 + 角色面板），真实点击才暴露。
+- **修复**：`SkillCatalog.granted_entries()` 跳过 `grant.kind == "character"` 的条目（它只是 `UnitState._skill_uses` 的计数账本，不是底部栏技能）；角色技能只由 `character_entries()`/`passive_entries()` 进角色面板。底部技能栏恢复只有通用 11 项 + 装备授予技能。
+- **守卫**：`test_vol4_click_flow.gd` 26 项：先断言「掷网只在角色技能面板（底部技能栏无同 id 条目）」，再真实点击技能按钮 + 点假人 → 假人获得【被困网中】、账本 ACTION net、次数 3→2、对白推进到下一章；同时覆盖选人页敌情简报真实点击、按章假人生成/回收、尾声 video 动作 → 显式跳过 → 写 flag → level_clear。
+- **教训**：同一个技能一旦同时被两个 UI 表面索引（即使一个只是空壳），`entry_of_skill` 的查找顺序就会让真实点击先命中错的表面；计数账本不应生成 UI 条目。
+
+## 二十二、2026-12-27 vol4 三名新民兵头像 / 行动轴横版头像缺失；假人/靶子头像配置缺失
+
+- **现象**（用户）：车尔尼 / 西蒙 / 萨拉头像缺失（HUD 左上大头像空白）；行动轴（ROUND 1）u1/u2/u4 横版头像空白（u3 维萨戈、u5 薇斯纳正常）；假人（Alyosha）与靶子/旧键（Alyosha-strike）头像配置缺失。
+- **根因**：vol4 新增 3 名角色单位配置的 avatar 为 Jeremia/Semion/Yevgeniya，但 `tools/avatar_head_crop.py` 的 `PIC_SOURCES` 只给 Circle 配了这三个 NPC 源图、没配 avatar_pic → `avatar_pic/{Jeremia,Semion,Yevgeniya}.png` 不存在；假人单位配置用 avatar `Alyosha`（只有 circle，没有 pic），旧键 `Alyosha-strike` 只有 pic 没有 circle。HeroPortrait 与 TurnOrderBar 都读 `avatar_pic`，缺图即空白。
+- **修复**：`avatar_head_crop.py` 的 `PIC_SOURCES` 增补 Jeremia/Semion/Yevgeniya/Alyosha（源自 `full_pic_in_scenerio/npc/npc_*.png`）、`CIRCLE_SOURCES` 增补 Alyosha-strike；重跑 `--apply` 生成 23 pic + 25 circle（仅新增 4 pic + 1 circle，19+24 张旧头像字节不变），更新 `data/ui/avatar_heads.json`（48 条输出）与 `test_avatar_head_crop.gd` 期望（23/25/48）。
+- **守卫**：新增 `test_vol4_avatars.gd`（14 项）：配置/资产/元数据/工具配置源检查 + 真实场景断言 HUD 大头像开场已加载（Jeremia）、行动轴 5 条横版头像纹理非空、5 人逐个 configure 有图、假人 101 的 avatar Alyosha 可取图。
+
+## 二十三、2026-12-27 vol4 特训假人与角色站在一起看不清 → 假人移到训练场左半侧；假人反击加射程/视线门控
+
+- **现象**（用户）：假人配置没问题，但和角色放在一起看不出来；要求把假人放在训练场左半侧。
+- **修复**：生成器把按章假人位置从 x=29..32 移到训练场左半侧 x=19（101 (19,76) / 102 (19,80) / 103 (19,74) / 104 (19,75) / 105 (19,82)），我方仍在 x≈30 右侧入口一线；更新 `test_vol4_map_level`（49 项，含「5 个按章假人全部 x≤20 且在训练场范围内」）与真实点击流程（车尔尼两段真实走位到假人身旁，走空 2 AP 自动结束回合后下一回合掷网）。
+- **连带**：假人远离后 `CounterFireModule` 原先在每步行动都会构造超射程的 AttackAction（在统一开火链里被拒 out_of_range）；现在 `can_trigger` 按训练步枪射程（欧氏 8 格）与 LoS 先判，不在射程/视线内不开火。
+
+## 二十四、2026-12-27 vol4 西蒙要求：把假人打死后要求不通过（等待词 UNIT_DIED 写错）
+
+- **现象**（用户）：击杀假人 102 后应立刻判定当前要求通过，实际卡在要求处。
+- **根因**：生成器 `REQUIREMENT_WAITS[41]` 写了 `kind: 'UNIT_DIED'`，但 `BattleEvent.kind_name()` 对外事件词是 **"DIED"**（`UNIT_DIED` 是枚举名）→ event_count 永不命中；全剧本只有这一条等待用错词。
+- **修复**：生成器改 `kind: 'DIED'`；`test_vol4_map_level` 增加「西蒙要求用 DIED unit=102 count=1 且全剧本无 UNIT_DIED」+ 新增 `test_vol4_semion_requirement.gd`（11 项真实入口：真实点击【翔闪】+ 统一开火链击杀假人 102 → 要求立刻通过 → 真实点击后续对白进入 vol4_4_visage）。
+
+## 二十五、2026-12-27 vol4 三名新民兵技能没有绿色判定框（可施放敌人高亮）与技能特效
+
+- **现象**（用户）：三个民兵技能没有绿色判定框、没有技能特效；车尔尼的网没有特效素材，其他两个（西蒙的翔闪、萨拉的飞镖=来去无踪）在 `assets/ui/char_skill_assets` 里已有素材。
+- **根因**：① `BattleBoardPresenter._skill_candidate_cells_for_selection` 只给正交/尸体/倒地/敌我都可等特例算了绿色候选格，没有给「普通敌方单体目标技能」（分裂人/颅具链枷/掷网/劫越/来去无踪）通用的候选敌人高亮；② `data/skill_effects.json` 没有 jeremia_net / semion_blink / yevgeniya_vanishing 条目（`SkillEffectLayer.play` 找不到映射）。
+- **修复**：① 新增 `_enemy_skill_target_cells_for_selection()`（SKILL_TARGET 且非正交/非尸体/非倒地/非敌我都可时，按 ClickRouter 同口径的射程高亮可攻击敌人格），并入 `_skill_candidate_cells_for_selection`；② 用 game_material image 管线生成透明底掷网特效（job `imy5jpv45cbc687` keyed img-00 → `assets/ui/char_skill_assets/npc_Jeremia_Chernienko_IV/net_fx.png`），`skill_effects.json` 增 `jeremia_net`（image）、`semion_blink`（Semion_skill3/flying 6 帧）、`yevgeniya_vanishing`（Yevgeniya_skill3 10 帧）。
+- **守卫**：`test_vol4_skills_ui.gd`（13 项：特效映射/素材帧数、萨拉真实点击【劫越】/【来去无踪】绿色候选含假人 105 格、真实施放【来去无踪】后假人 20→16 且 presentation_log 含 skill_fx:yevgeniya_vanishing）；`test_vol4_click_flow` 增加掷网绿色判定框含 (19,76) 与 skill_fx:jeremia_net；`test_vol4_semion_requirement` 含 skill_fx:semion_blink。
+
+## 二十六、2026-12-27 MV 段 BGM 不应循环
+
+- **现象**（用户）：仅在 MV 里面 BGM 不用循环播放。
+- **根因**：`BgmPlayer` 对所有 BGM 强制循环，剧本 bgm 动作没有 loop 字段。
+- **修复**：`BgmPlayer.play_spec/play` 支持 `loop`（默认 true；false 时显式关闭 ogg/mp3 的 loop、播完清空当前曲目且不吃 same_list 短路）；`StoryActionPort.bgm_requested(path, random_paths, loop)`（具名参数 + 测试同步改 3 参数断言）、`BattleStoryWiring.bgm_spec(path, random_paths, loop)`、`BattleScene._on_story_bgm(path, random_paths, loop)`；vol4 尾声仅 `metal_and_steel` 一步写 `loop: false`（生成器数据，其他 BGM 默认循环不变）。
+- **守卫**：`test_bgm` 56 项（loop=false 不循环/is_looping false/再次请求不 already_playing/不吃 same_list/默认恢复循环）；`test_story_actions`（信号 3 参数 + loop:false 透传）；`test_vol4_map_level`（尾声仅 1 条 bgm loop:false）；`test_vol4_click_flow`（尾声 bgm_player current=metal_and_steel 且 is_looping=false）。
+
+## 二十七、2026-12-27 MV 结束后闪回最后一张 CG（settle_4）再切选关
+
+- **现象**（用户）：MV 结束会先闪过一张 CG 再迅速退到选关界面，要求别再闪出来。
+- **根因**：`BattleScene._on_story_video` 在视频 finished 回调里立刻 `queue_free` 播放层；随后 StoryRunner 才执行 wait flag → level_clear → 剧本完结 → 切选关，中间 1–2 帧露出 StoryView 的最后背景 settle_4.jpg。
+- **修复**：视频结束/跳过不再立即释放播放层，而是 `_hold_video_cover(layer)`：`StoryVideoPlayer.hold_cover()` 隐藏播放器画面、保留全屏黑底并继续吃掉输入；黑幕随 `change_scene_to_file` 切场景一起销毁（无切场场景/未来视频后有剧情时 2.0s 兜底释放 `_release_video_cover`）；`has_video_cover()` 供测试。
+- **守卫**：`test_vol4_click_flow` 逐帧真实点击到「level_cleared_recorded 翻真的那一帧」，断言 `has_video_cover()=true` 且 `story_view.has_background()=true`（CG 确实在背后被盖住）。旧代码此时播放层已被释放 → 红。
+
+## 二十八、2026-12-27 敌人意图图标 / 蛛网覆盖层全部变成白色方块；掷网一次性大网且风格不对
+
+- **现象**（用户）：所有敌人的意图图标都变成白方块（没有意图图标的敌人也显示空方块）；【被困网中】的网太大、完全不对、一闪而过；截图里假人头顶左侧与身下各有一个纯白矩形。
+- **复现**：Movie Maker 录真场景 `res://tools/vol4_mv/_tmp_repro.tscn`（vol4 第二章，直接给 101 挂 stuck_in_net 并 set_intent_icon(&"shoot")）→ 抽帧：十字准星与蛛网位置都是纯白矩形。
+- **根因**：(a) `UnitView._draw_intent_icon` 与旧 `_draw_hediff_overlays` 在 `_draw()` 内同步 `load()` CompressedTexture2D：Godot 4 首帧 GPU 上传未完成，会先画成纯白矩形；若之后没有再次 queue_redraw 就会一直白着（先在 _draw 外预加载同一张图再录，准星即正常显示——已对照证实）。(b) `EnemyIntentPresenter` 没有排除 `scripted_idle` 训练假人：不占行动轴、不行动的单位仍被算意图并画图。(c) 旧 `stuck_in_net.png`（生图渔网）视觉不像简笔画蛛网，且真正的网是一次性 net_fx 大贴图（jeremia_net），不是跟随 hediff 的持续覆盖。
+- **修复**：`UnitView` 新增 `_prewarm_draw_textures()`，在 `configure/refresh/set_intent_icon` 预加载 `_intent_tex`、`_hediff_tex_cache`、阵亡叉/状态图标 `_icon_cache`、护甲图标/条纹/字体；`_draw` 只读缓存、绝不再 load。`EnemyIntentPresenter` 对 `scripted_idle` 直接清空并跳过。hediff 新增数据字段 `overlay_style: "spider_web"`（stuck_in_net overlay_scale=1.25，移除 overlay_texture；删旧 `assets/ui/fx/stuck_in_net.png`）；`UnitView._draw_spider_web` 纯矢量画 8 根辐射丝 + 3 圈带下垂的环丝（白线 + 暗描边，覆盖目标身上，hediff 解除即消失）；`jeremia_net` 改为 `skip_cast: true` 并删除一次性大网 `net_fx.png`；TURN_START 刷新回合开始者视图，保证解网后覆盖层立刻消失；asset_ownership vol4 去掉旧网图。
+- **守卫**：`test_enemy_intent_icon` 52；`test_vol4_click_flow` 36（假人 101 `enemy_intent_icon_of==&""` 且 view.intent_icon 为空；掷网命中后 overlays 含 style=spider_web 且不出现 skill_fx:jeremia_net）；`test_vol4_skills_ui` 13（jeremia_net skip_cast + stuck_in_net overlay_style=spider_web 且无 overlay_texture）；实机渲染抽帧对照（修复前白矩形 → 修复后准星 + 蛛网）。
+
+## 二十九、2026-12-27 西蒙特训假人不攻击（翔闪瞬移/被动闪避无法发挥）
+
+- **现象**（用户）：西蒙训练里假人不会攻击了。修复后真实点击验证：假人 3 发必中，西蒙 HP 10→8 + 翔闪免伤瞬移 1 次（合计=3 发）。
+- **根因**：`training_counter` 是 passive 反应，登记逻辑只在 `BattleScenario.make_session` 的初始 units 循环里；剧本动作 `spawn_unit`（以及 WaveSpawner 波次刷怪）只调 `scenario.spawn_unit` + 加进 session，从未登记被动反应 → 假人没有 CounterFireModule。既有 `test_vol4_skills` 用初始 units 装配，因此没有覆盖剧本生成路径。
+- **修复**：`BattleScenario.register_passive_reactions(session, unit)` 作为唯一入口；`make_session` 初始循环、`StoryActionPort.spawn_unit`、`WaveSpawner._on_wave_requested` 三处都调用。训练假人配置本身已是 guaranteed_hit / 3 发×1 点，无需改命中率。
+- **守卫**：`test_vol4_semion_requirement` 13（跳过两章到西蒙章 → 断言 102 已登记 counter_fire → 真实点击【翔闪】后扣血 + 翔闪免伤瞬移次数 == 3，且击杀假人后立刻推进 vol4_4_visage）。
+
+## 三十、2026-12-27 vol4 开战前未交还操作权（只有萨拉能动）
+
+- **现象**（用户）：最后训练的是萨拉，到了战斗环节唯一能动的仍然只有萨拉。
+- **根因**：`vol4_6_prebattle` 剧本步骤只有 bgm + 对话 + battle_start，漏了 `control_units [1..5]`；白名单停在 vol4_5_yevgeniya 的 [4]。
+- **修复**：`tools/mapgen/vol4_trainground.mjs` 的 vol4_6_prebattle 在 battle_start 前加 `{ op:'control_units', units:[1,2,3,4,5] }`（与 vol3 一致），重生成地图。
+- **守卫**：`test_vol4_map_level` 49（vol4_6_prebattle 的 control_units=[1..5] 且位于 battle_start 之前）；`test_vol4_click_flow` 36（真实跳过章节到尾声后 session.controlled_units==[1..5] 且 1..5 均可操作）。
+
+## 三十一、2026-12-27 MV 字幕底版铺在字下 + 结束字幕被洗白且压进视频
+
+- **现象**（用户）：字幕的底版应在文字本身上（汉字/字幕所占区域变成底版颜色），而不是在下面铺一层；结束字幕纯白看不到大理石纹，也应像台词一样用视频外挂方式。
+- **根因**：旧 `bake_subtitle_cards.py` 把底版当 1600×230 横幅铺在字下（`build_band`）；旧 `bake_ending_cards.py` 对本来偏亮的大理石源（均值 227/213/201）做 `arr*1.06+10` 且高光又加 78 → 字面中心 (255,255,254) 洗白；结尾卡当时合成在 `vol4_mv.ogv` 里，720p Theora 再压一遍纹理更难辨。
+- **修复**：字幕改为字形遮罩填充底版（`base_slice` gamma 提亮 + 竖向明暗；暖色外发光/投影/深描边/5 层暗青铜挤出/内缘高光；涂黑条保留；无任何背景带）并重烘 10 张；结尾卡改为高对比大理石纹 `(arr-186)*2.35+196`、内缘高光仅 26，重烘到运行时 `res://assets/video/ending/card1.png/card2.png`；OGV 结尾段自 104.252s 用 ffmpeg drawbox 剪成纯黑（libtheora q3；验证 106.5s 帧均值 1.0、20s 帧均值 125.4）；新增 `MvEndingOverlay` + 剧本 video 动作 `ending:{start,fade_in,fade_out,cards:[{texture,in,out}]}`（card1 105.352–111.552 / card2 113.052–121.152，淡入 0.9 / 淡出 0.7，与旧 MV 结尾段逐帧一致），`StoryVideoPlayer.play(..., ending)`、signal video_requested 改 5 参数；`mv_ending.gd` 工具场景只画黑；预览更新为 `MV台词字幕预览.png` / `MV台词字幕特效预览.png` / `MV结尾字幕卡预览.png`。
+- **守卫**：`test_vol4_mv_subtitles` 23（字幕卡上下边/四角透明、字形底纹色差像素与亮度标准差、时间轴/overlay/shader）；新增 `test_vol4_mv_ending.gd` 20（ending 数据、1920×1080 卡、大理石均值/饱和度/暗纹/标准差阈值、overlay 时间轴边界、真实尾声捕获 ending）；`test_vol4_click_flow` 36（捕获 ending start=104.252 与 2 张卡）；`test_vol4_map_level` 49。
+
+## 三十二、2026-12-27 维萨戈/萨拉被迫打西蒙的 100% 三连发假人；假人命中链误用必中覆盖
+
+- **现象**（用户）：西蒙的假人、维萨戈的假人、萨拉的假人是三个东西；西蒙的三连发命中率 100% 的假人不该让其他两人去打（否则完全打不过）；维萨戈和萨拉的假人命中率都是 1%；且西蒙假人是 SHOOT=100%，要走防御闪避链，不是 guaranteed_hit。另：维萨戈的 6 血假人与 20 血假人竖着紧邻叠放，观感极差，需要横向分开。
+- **根因**：① 维萨戈章 104 假人复用了西蒙的 vol4_training_dummy_attack（带 training_counter）；② CounterFireModule 在代码里硬编码 target_profile_override = guaranteed_hit + 固定 damage，直接跳过命中/闪避/护甲链，且西蒙假人配置 SHOOT 只有 0.5；③ 萨拉章 105 复用通用 passive 假人 + 地图 override（burst_rifle/standard_pistol、HP20、SHOOT0.01），没有独立配置；④ 103(19,74) 与 104(19,75) 同列竖邻放置。
+- **修复**（按用户逐项确认口径）：拆为三套独立 unit 配置：102 vol4_training_dummy_attack（HP20 / SHOOT=1.0 / training_rifle / reactions=[training_counter]）；104 vol4_training_dummy_visage（HP20 / SHOOT=0.01 / 不反击 reactions=[]，只作为【颅具链枷】目标）；105 vol4_training_dummy_sara（HP20 / SHOOT=0.01 / main=burst_rifle / side=standard_pistol / 不反击 reactions=[]，剧本第 88 行 force_miss 开火一次）；103 保持通用被动 vol4_training_dummy（HP6 无武器无反应）。CounterFireModule 去掉 guaranteed_hit 与 damage 固定覆盖，只保留每次 AttackAction 的 shots=1 限制；命中走 AttackResolver 正常链（SHOOT × 标准距离曲线 × 目标防御/闪避/掩体链，可 MISS），伤害走 training_rifle 正常伤害链（attack=1；对面三人 SHOOT_DIM/ARMOR=0 → 每发命中 1 点）；training_counter.json 参数只保留 shots=3；training_rifle 注释同步。地图生成器把维萨戈章 103 放 (20,74)（右侧靠近维萨戈 (30,74)，先分裂人打它）、104 放 (17,74)（左侧，后颅具链枷打它），同排横向相差 3 格，x≤20（用户二次纠正左右顺序后修正），并移除 105 的地图 override（数据回到单位配置），重生成地图。
+- **守卫**：test_vol4_skills 73 项（三套配置独立/属性断言；CounterFire build_actions 3 个 AttackAction 且不含 guaranteed_hit/damage 覆盖；preview 命中率 = 1.0×(1-闪避)<100% 且伤害 1.0；旧 guaranteed_hit 对照为 100%；真实会话 ACTION_END/MOVE_END 各产生 3 条 SHOT 事件且扣血=命中数）；test_vol4_semion_requirement 13 项（真实点击翔闪后 3 条 SHOT 事件、命中/未命中/扣血/闪避瞬移闭环）；test_vol4_map_level 53 项（章节生成配置/落位/横向分开/三套 id 与 SHOOT 值）；新增 test_vol4_training_dummies.gd 13 项（真实章节跳过验证 102/103/104/105 的 config/SHOOT/落位/反击归属）；test_vol4_avatars/briefing_codex_nav 同步覆盖新配置。全量：SUITES=264 / TOTAL=10463 / FAILSUITES=0 / WALL=63.4s。
+
+## 三十三、2026-12-27 维萨戈【颅具链枷】多段演出特效叠放/只播一遍、帧动画被截断
+
+- **现象**（用户核对）：确认 3 技能段数是否为基础 1 段 + 每层「持有头颅」+1 段；并指出演出特效应是「每有 1 段，特效循环播放 1 遍」。
+- **核查**：段数逻辑本身正确（FlailAction.step：segments = 1 + caster.hediff_stacks("visage_head")；HediffInstance.reapply 每次 +1 层（上限 9）；HeadhuntAction 每次枭首 +1 层；既有 test_visage_skills 已验 2 层→3 段）。问题出在演出层：FlailAction 在同一批事件里逐段发 N 条 DAMAGE_DEALT(text="flail:i")；BattlePresenter.play_events 在同一帧把 N 条全部消费 → effect rule 同时 spawn N 个 play_link 节点（同位置同旋转，完全重叠，看起来只播了一次）；且 play_link 写死 loop=false、duration=0.8s 小于 14 帧@16fps=0.875s（最后一帧被截断），缺少逐段等待。
+- **修复**：skill_effects.json 的 visage_flail.frames 改为 loop=true、duration=0.875（14 帧@16fps 一个完整循环）；SkillEffectLayer.play_link 读取 frames.loop（不再写死 false）并在 duration 后回收（恰好一个完整循环）；BattleScene 新增 pacing 字段 flail_segment_fx_seconds=0.875；BattlePresenter 在 DAMAGE_DEALT 且 text 前缀为 flail: 且 pacing_enabled 时，每段之后 await 一个完整循环时长，使第 i+1 段在第 i 段完整播完后才开始（pacing_enabled=false 的快进/测试模式不等待，只逐事件生成节点）。
+- **守卫**：test_visage_skills 41 项（新增：0 层→基础 1 段、1 层→2 段且消耗归零、2 层→3 段；visage_flail 配置 fps16/duration0.875/loop true；play_link 节点 14 帧 loop=true 且 0.875s 后自动回收；真实 vol4 维萨戈章 2 层头颅→3 段：0.22s 仅 1 条 link 日志且同时只有 1 个连接节点、0.57s 仍 1 条、约 1.12s 第 2 段、约 2.07s 3 段全部播过）；test_vol3_effects 81/0。全量并行 SUITES=264 / TOTAL=10475 / FAILSUITES=0 / WALL=58.7s。
+
+## 三十四、2026-12-27 萨拉【劫越】成功后查看模式仍显示副武器可用（未按手持槽位动态偷取）
+
+- **现象**（用户）：先对假人 105 使用【劫越】（战报确认成功：偷走了 standard_pistol（槽位 side，成功率 0.66）），再点开查看模式，假人 105 仍显示主武器与副武器齐全（副武器 2/2 弹药、6 格射程）；假人现在手中拿的是主武器，应该偷副武器并显示失窃。
+- **根因**：① RobAction._stealable_weapons() 成功时确实把目标副武器 WeaponState.disabled=true（战利品/战报正确），但 BattleInfoPanel._weapon_lines() 与武器特效行完全不检查 disabled，仍按可用弹药/射程渲染，所以实际已失窃却看起来两把齐全；② 偷取规则固定只偷 side，未按目标「当前手持槽位」选另一把（若无正式手持状态，未来目标手持副武器时会偷错）。
+- **修复**（按用户 2026-12-27 逐项确认）：① 新增正式状态 UnitState.held_weapon_slot（默认 main；仅 main/side；序列化进 to_dict()/load_from_dict()，随 BattleTransaction 快照/回滚、存档、对拍一起保持）；② WeaponState 新增装配期槽位元数据 slot（BattleScenario 创建主/副武器实例时写入 main/side）；③ 唯一正常写入口 UnitState.note_weapon_fired(weapon) 由 CombatFireService.resolve_unit() / resolve_prop() 在真实开火成功（未被拒绝）后调用，覆盖 AttackAction / 监视 / 借机 / 靶场等全部开火入口，记录「最近一次开火实际使用的武器」为手持槽位（用户确认玩家与敌人 AI 同规则，为后期双持 AI 预留）；④ RobAction 按 held_weapon_slot 偷另一槽：目标手持主武器→偷副武器；目标手持副武器→偷主武器；loot 槽位写真实的 main/side；⑤ InfoPanel 对被偷武器显示「副武器：冬契军制式手枪（已失窃，该武器不可用）」（查看模式与普通单位卡共用 _weapon_lines；不显示可用弹药/射程；主武器被偷时也不显示连击特效）。
+- **守卫**：新增 test_rob_held_weapon.gd 11 项（默认 main；真实副/主武器 AttackAction 开火更新 held；BattleTransaction 回滚；敌人用副武器开火后劫越偷主武器且 loot 槽位 main；INFO 失窃行不显示弹药/射程）；新增 test_rob_inspect_ui.gd 13 项（真实点击萨拉劫越假人 105 成功（rob_ok）→ 推进对白/假人脚本开火 → 真实点击【查看单位】点击假人 → 查看模式 INFO lines 与实际渲染 Label 断言副武器已失窃无弹药/射程、主武器正常）；相关套件 test_vol4_skills 73 / test_vol4_skills_ui 13 / test_unit_inspect_mode 29 / test_ui_battle_info_panel 33 / test_combat_regressions_1221 25 / test_followup_ghost_leash_block 22 全绿。全量并行 SUITES=266 / TOTAL=10499 / FAILSUITES=0 / WALL=62.8s，ARCH_GUARD/COMMIT_GUARD PASS、SMOKE_EXIT=0；volume 指纹/摘要基线已重签。
+
+## 三十五、2026-12-27 副武器无法换弹（手持带弹药副武器时没有换弹选项）
+
+- **现象**（用户）：当前单位手持（最近一次开火使用）带弹药的副武器时，技能栏没有【换弹】选项，也无法给副武器换弹；旧逻辑只看主武器（主武器为近战/无限弹药主武器时换弹直接隐藏）。
+- **根因**：SkillCatalog.availability(RELOAD) 只检查并返回 main_weapon；BattleIntents.try_reload() 与 on_skill_pressed(RELOAD) 的 SkillCommit.build_reload 都只传 scenario.main_weapon_of()；虽然 ReloadAction 本身支持任意 WeaponState，但副武器从未被传入。
+- **修复**：换弹对象统一为「当前手持武器」——UnitState.held_weapon_slot（最近一次真实开火使用的武器，已登记）；BattleScenario.held_weapon_of(unit_id) 按 held slot 返回主/副武器；SkillCatalog 新增 _held_weapon(unit, main, side) 供 RELOAD 可用性判定；BattleIntents.try_reload()（R 键）与技能栏【换弹】按钮（build_reload）都用 held_weapon_of；无武器时按手持槽位提示没有主武器/副武器；AP 1、不结束回合等既有规则不变。
+- **守卫**：新增 test_reload_held_weapon.gd 11 项（真实选人请求把车尔尼主武器=单手剑、副武器=制式手枪；真实点击【副武器射击】→ 两次点击假人开火后 held=side、副武器 1/2、AP=1；技能栏【换弹】出现且可用；真实点击【换弹】后副武器 2/2、ACTION reload=1；满弹匣后按钮可见但置灰「弹匣是满的」；开火前手持主武器时换弹隐藏）。相关套件 test_action_costs 41 / test_ui_battle_info_panel 33 / test_vol4_skills 73 / test_replay 全绿。
+
+## 三十六、2026-12-27 多格射程近战武器在距离不为 1 但处于射程内时被误拦（开火不成立）
+
+- **现象**（用户）：多格射程近战武器（数据中 fatui_inscribed_lance / sword / reaper 等 kind=melee、max_range=2）在距离 2 格（射程内）攻击时，HUD 显示「开火不成立：射程不足（近战 2 格，当前 2 格）」，被错误拦截。
+- **根因**：AttackResolver._prepare() 近战分支写死 distance > 1 才 out_of_range，完全忽略 WeaponDefinition.max_range；同时 InfoPanel._weapon_lines() 把近战射程文案写死「近战 1 格」（AttackPreview 已按 max_range 显示）。
+- **修复**：AttackResolver 近战距离仍用切比雪夫，但超距判定改为 chain.distance > maxi(1, definition.max_range)；InfoPanel 近战射程显示改为「近战 %d 格」% weapon.definition.max_range；AI 近战风格原本已用 max_range，未改。
+- **守卫**：新增 test_melee_multi_range.gd 13 项（长柄数据 max_range=2；AttackResolver.preview_volley 距离 2 合法、距离 3 才 out_of_range；AttackPreview 距离 2 合法且武器说明含「近战 2 格」；InfoPanel 显示「近战 2 格」不再写死 1 格；真实选人给车尔尼装备长柄主武器站到距假人 101 两格，真实点击【近战】→ 两次点击假人开火 → 被受理并产生 SHOT 事件）。旧套件 test_attack_resolver（剑 max_range=1 距离 2 仍拒绝）77、test_ui_battle_attack_preview 66 全绿。
+
+## 三十七、2026-12-27 重放CG没声音（以及外挂字幕/结尾报幕复用核对）
+
+- **现象**（用户）：新做的第四章通关后「重放CG」没有声音；并提醒中间与结尾字幕都是外挂层，需确认复用（尤其结尾报幕）。
+- **根因**：vol4_mv.ogv 文件本身只有 Theora 视频轨、没有音频轨（ffprobe 仅 stream index=0 codec_type=video）；MV 声音来自剧本 vol4_8_epilogue 中紧邻 video 的 bgm 步骤：res://assets/audio/metal_and_steel.ogg loop=false。初版重放只把 video 步骤的 path/subtitles/ending 交给 StoryVideoPlayer，没有同时启动这条 BGM；另外原 StoryVideoPlayer 只有任意键/鼠标跳过，没有可见 SKIP 按钮。
+- **修复**：① StoryVideoLookup.find_video_step 除 path/skippable/subtitles/ending 外，同时返回同一章 video 之前最近一个 bgm 步骤（原始配置）；② 选关页重放时用同一全局 BgmPlayer.play_spec(bgm 配置, loop=false) 起播，并在 StoryVideoPlayer.finished（播完/跳过/失败）时停止 BGM、释放播放器并回到选关页；③ StoryVideoPlayer.play 增加可选 show_skip_button（默认 false，战斗内原 MV 行为不变），重放CG 传 true 显示可见的「SKIP ▶▶」按钮（request_skip）；④ 重放仍复用原外挂字幕 subtitles（10 条 → MvSubtitleOverlay）与结尾报幕 ending（start=104.252 / 2 张卡 → MvEndingOverlay，含 card1/card2 时间轴），未另存任何视频/字幕/结尾数据；⑤ 按钮显示条件数据驱动：关卡卡已通关且其剧本含 video 步骤（不写死关卡 id，通过 ARCH_GUARD 共享层字面量检查）。
+- **守卫**：test_vol4_replay_cg.gd 15 项（vol4 未通关不显示、通关后第四章卡显示 92×30 小按钮「重放CG」、其他卡无、lookup 返回 video+10 字幕+2 结尾卡+bgm metal_and_steel loop=false、MvSubtitleOverlay 时间点 20s 第1条/100s 第10条/104.3s 无、MvEndingOverlay 时间点 104.0s 未激活/106.4s 卡1/118s 卡2、重放带可见 SKIP ▶▶、真实点击重放用同一数据、BgmPlayer 历史包含 metal_and_steel 且结束后已停止、恢复原选关页、路线切换与重启读档后仍显示）。test_story_video 7、test_level_select_page 13、test_vol4_mv_subtitles / test_vol4_mv_ending 全绿；ARCH_GUARD PASS。
+
+## 三十八、纵火狂命中未读取防御/闪避（2026-12-28 用户报）
+
+- **现象**（用户）：「纵火狂的喷火实际上，底层逻辑是用喷火枪进行一次远程射击，所以需要过防御和闪避的。」原 IgniteAction 命中率写死 `CombatHitChance.ranged_hit_chance(shoot, distance, 4, 1.0)`，在正前方 3 格（自由射程 4 内）恒为 100%，目标 DEF/掩体/最终闪避/飞行与攻击方命中乘数都不参与，导致未命中分支永远走不到。
+- **根因**：纵火狂作为远程技能自行拼了一份不完整的命中公式（只取距离曲线、闪避系数固定 1.0），与 AttackResolver 的真实远程射击链（`ranged_hit_breakdown`）分叉；违反了「同一公式唯一真相 / 禁止平行系统」的精神。
+- **修复**：在 `AttackResolver` 抽出共享 `ranged_hit_breakdown()`（圆/距离曲线 × (1 - 总闪避)，含 DEF、掩体、最终闪避、飞行惩罚、命中方 shot_chance_multiplier；`_prepare` 改用它）；`IgniteAction` 逐目标调用同一函数（不再固定 1.0），生产 `ai_skill_actions.submit_burn` 传 `session.balance`，旧燃烧数值与其余规则不变。
+- **守卫**：`test_ignite_fx.gd` 重写为 11 项（命中率 <1 且目标 DEF+20 后进一步下降、确定性种子 u1 命中/u2 未命中、命中→旧燃烧+挂身特效且该格不铺地块、未命中未带燃烧的单位格与空地播地块燃烧、未命中已带旧燃烧→挂身不铺地块）；`test_attack_resolver` 77、`test_ui_battle_attack_preview` 66、`test_enemy_skills` 19、`test_vol3_effects` 81、`test_t8_enemies` 111、`test_combat_regressions_1221` 25、`test_ai_style` 20 全绿；全量回归见 CHANGELOG。
+
+## 三十九、单位状态特效过大/图标风格不一/伴尔共沦选择数字缺失（2026-12-28 用户反馈）
+
+- **现象**（用户）：实战截图中燃烧/中毒特效把整个小人包住（"太浮夸"），希望燃烧只用 1 个小火苗、中毒只用 2 个小绿泡泡；燃烧弹/毒气弹图标与现有白线图标风格不一致；【伴尔共沦】选择敌人缺少头顶蓝白渐变艺术字 1/2/3，且无目标再点技能/第 4 个目标/取消重编号/再次点击施放等交互不符合口径。
+- **根因**：① 单位 FX 直接使用了 256 图 × 0.38/0.36 的大环/大团素材，未按「状态挂在人身上只需小标识」设计；图标沿用了彩色生成图，未对照现有按钮的白线线稿风格；② 【伴尔共沦】的多目标选择只有 pending_targets 模型，没有数字表现层；再次点技能无目标时落入 else 重新进入选择模式，满 3 人时 toggle 静默忽略第 4 个，缺少拒绝留痕与提示。
+- **修复**：① 新生成 `fx_small_flame.png` / `fx_small_bubbles.png`（game_material image，自动审核）并重新配置 skill_effects scale 0.14/0.16 与小循环动画，地块燃烧不变，旧大图保留备用；② 重生成白线图标 36×36（job imy79xqm7968cdb / imy79xqmid0f839，自动审核）并更新 catalog provenance；③ UnitView 新增头顶 `SelectionNumber` Label（蓝#4FA8FF→白、Cambria Math 22、无描边、无弹出动画，位于血条上方）；BattleScene 从 pending_targets 派生顺序数字；BattleIntents 第 4 个拒绝并 HUD/Reject「最多选择 3 名敌人」；BattleSkillCaster 无目标再点时 HUD/Reject「无效技能：未选择目标」并保持选择模式；取消保持顺序自动回退，施放清空。
+- **守卫**：`test_small_fx_style.gd` 8 项（小图路径/scale≤0.2/旧图保留、地块不变、图标 36×36 透明底且不透明像素≥95% 冷白且 0 彩色）；`test_vodyanitsa_charm_ui.gd` 16 项真实点击（无目标提示、1/2/3、第 4 个拒绝、取消自动回退、再次选中、再次点击施放并清空、字体/字号/渐变/无描边/位置/无 Tween）；`test_grenade_ui` 13、`test_ignite_fx` 11、`test_grenades` 32、`test_ui_asset_catalog` 42、`test_ui_battle_decoupling` 135、`test_character_skills` 等全绿。
+
+## 四十、受控敌人无法施放主动技能（如塔卫盾击）——敌方技能未适配玩家操作（2026-12-28 用户报障）
+
+- **现象**（用户）：「沃雅妮莎控制塔卫后，无法施放【钢铁般的至冬人】（盾击）。这说明在给敌人做技能的时候，没有做好敌人被我方控制的技能适配（也就是绿圈）。」要求为所有敌人排查并依次做真实点击测试。
+- **根因**：① 心控后 `UnitState.set_controlled_by` 把单位 side 改成 PLAYER，玩家侧 `BattleSkillCaster.cast_character_skill` 却只有玩家角色技能分支；敌方主动技能的 effect（defense_buff/self_shield/burning/shield_bash/rocket_burst/area_strike）没有接入施放分支，也没有进入 SKILL_TARGET/SKILL_DIRECTION，因此没有绿圈候选，直接落到「技能机制未实现」；② `fatui_7thguard_defense` / `fatui_guerrilla_aim` 的 effect 为空 → `implemented=false`，不出现在角色技能面板；③ 敌方技能 Action 虽然本身是 side-relative（`target.side != caster.side`），但玩家技能流程没有把 `skill.ends_turn` 兑现，队长的防御强化/纵火者的纵火狂（AP1、end_turn=true）在 AP2 时还剩 1 AP 不会切人；④ 火箭需要视线，但通用绿圈/点击没有「需要视线」过滤。—— 本质违反了「规则复用 / 同一目标合法性口径」：AI 有执行链，玩家操作没有接同一批 Action。
+- **修复**：复用既有 `ShieldBashAction/RocketBurstAction/AreaStrikeCastAction/DefenseBuffAction/SelfShieldAction/HediffSelfAction/IgniteAction`（不新增 Action、不改命中/伤害公式）；`BattleSkillCaster` 接入全部 effect 分支与方向统一入口 `cast_direction_skill`，self_hediff 统一用 `AiSkillActions.skill_cost` 按技能数据扣费；`BattleIntents` 注册盾击/火箭/燃烧羽翼目标处理，方向点击改走统一入口；`SelectionState.pending_skill_requires_los` 同时驱动绿圈候选（`BattleBoardPresenter`）和点击（`ClickRouter`）按 `CombatTargeting.can_be_targeted` 过滤；`apply_character_skill` 在 `ends_turn` 且花费了 AP 后仍有剩余 AP 时通过 `player_source.request_end_turn` 结束当前单位回合（对所有角色技能统一生效）；`fatui_7thguard_defense` / `fatui_guerrilla_aim` 补 effect 并在 `CharacterSkill.KNOWN_EFFECTS` 增 `defense_buff`；`AiSkillPicker.nearest_ally` 公开供 UI 与 AI 共用。
+- **守卫**：新增 `tests/test_enemy_controlled_skills_ui.gd` 18 项 + 7 夹具：真实【伴尔共沦】心控塔卫→轮到塔卫→真实点击如流星/如磐石/钢铁般的至冬人（绿圈只标正交相邻敌人 (6,5)，点击后击退、CD3、退出选择）；其余异变者/幽灵/游击兵/队长/纵火者/炮手全部真实点击技能图标与绿圈（含队长只 buff 当前同阵营最近一人、纵火者点远处格归一化方向命中正前 3 格、燃烧羽翼 21 格延迟区）；全量结果见 CHANGELOG。
+
+## 四十一、角色背向时武器露在最外侧（2026-12-28 用户报障）
+
+- **现象**（用户）：「角色背向的时候，武器会露在最外侧，而不是最内侧。」
+- **根因**：背向武器放最内层（被身体挡住）被做成`pawn.weapon_below_dirs: ["north"]` 的逐单位选配数据；只有 9 个玩家角色配置写了它，敌人与小人的最小 pawn 配置（body/head/apparel）没有该键，`PawnSprite.weapon_below()` 返回 false，`active_layers`/`draw_into` 就把武器排在最外层（画在本体之后）。本质是「朝向决定的通用绘制规则」被错误地交给私用数据且默认为否。
+- **修复**：`PawnSprite.weapon_below()` 在 `_layers` 不存在 `weapon_below_dirs` 键时默认 `_facing == "north"`；数据显式给出时仍按列表覆盖（支持 `[]` 取消）。`active_layers`/`draw_into` 保持唯一读取入口，不逐个敌人补 JSON；另 `draw_into` 只在 `has_weapon()` 时记录 weapon 层（无武器单位的 `last_drawn_layers` 不再误含 weapon，既有 test_enemy_pawns 的 body→apparel→head 断言继续成立）。
+- **守卫**：新增 `test_pawn_back_weapon_default.gd` 10 项：无数据默认北向 `weapon_below=true` 且第 0 层、南/东/西最外层；显式 `[]`/`["north"]` 覆盖；遍历 `data/units` 所有带 pawn 配置的缺省单位（含线列军、队长等敌人）；真实线列军 `draw_into` 北向武器先画、南向最后画。
+
+## 四十二、线列军 / 第七近卫军队长在远处原地折返打转（2026-12-28 用户报障）
+
+- **现象**（用户）：「部分基础敌人（愚人众线列军、愚人众第七近卫军队长）在离我方角色很远的时候，会原地折返打转。」
+- **复现**：真实 `fairy_village_01`（115×90）地图，玩家 (110,85)，线列军 (6,5)、队长 (12,8)：两者在 R6 起每回合在 `door_route`/`kite` 间交替，前进 4 格又退回 4 格，12 回合仍卡在 (43..48,18..26)。
+- **根因**：① `AiPathField.build` 的生产调用（`AiDriver.path_field_of`、`full_flow_click_driver._path_field`）硬编码 `max_steps=80`；真实地图路线 111 步，远处目标超出上限变成 UNREACHABLE → `route_distance` 返回 0 → `TacticalPosition.evaluate` 退回切比雪夫直线距离，得到「朝墙角/死路冲」的错误梯度；② `AiPathField._passable` 把**所有单位占位**当障碍，施法者自己脚下格/友军格永远 UNREACHABLE、移动后场内出现空洞；路线场与直线 fallback、`_door_aware_route` 三者评分打架，形成前进/后退循环。
+- **修复**：① 生产构建 `max_steps=0`（全图 BFS，保留显式正数给小图单测）；② `AiPathField` 只按地形/门判定（门=可过、飞行忽略地形），忽略单位占位；③ `AiEvalContext.route_distance` 对有场但不可达返回 -1；④ `TacticalPosition` 盲区且 `ctx.field != null` 时 band/approach 只信路线距离，UNREACHABLE 不再退回直线距离；`full_flow_click_driver` 与生产 AI 同口径。
+- **守卫**：新增 `test_ai_far_route_no_loop.gd` 6 项（显式 80 步场不可达 / 0 全图场可达且 >80；占位单位格也有路线值；真实地图 12 回合线列军/队长无回访折返且路线距离明显缩短）；既有 `test_ai_path_field`、`test_ai_fairy_door_gradient`、`test_ai_breach`、`test_tactical_ai` 等回归。
+
+## 四十三、asset_index.json 与声明表长期不同步（2026-12-31 用户指出；工程纪律事故）
+
+- **现象**（用户）：「asset_index.json 本轮之前就与声明表不同步——请您重读 AGENTS 文档，您目前的修复方式就是补丁摞补丁，是明文违反工程纪律的。请您挖出根因，从根本上修复。」
+  本轮加 `void` 地形格时，`sync_map_assets.gd` 整表重扫会把门图标的 `kind` 从 `OPEN` 改成 `IMPASSABLE_COVER`、`category` 改成 `full_cover`，并让编辑器「门」页签的 6 张门掉进「墙」页签；当时的处置是**只手改 asset_index.json 追加一条 void 条目**（拒绝重扫）——这是补丁摞补丁，且直接把过期产物固化下来。
+- **根因（四层叠加，缺一层都不会发生）**：
+  1. **生成器截断了单一真相**：`AssetDeclarations.resolve()` 正确返回了 `door`（还有 `cells_w/h`/`overflow`），但 `tools/sync/sync_map_assets.gd::_emit` 只物化 `path/size/category/kind/layer_hint` 五个字段 —— 生成出来的 `asset_index.json` **天生表达不了「哪些墙图是门」**。
+  2. **下游只能靠猜（平行第二真相，违反 §15）**：编辑器（`tools/sync/sync_editor_assets.mjs` 拆页签、`tools/editor_src/app_tools.js::isDoorItem`）拿 `kind === 'OPEN'` 当「门」的判据。它在旧声明（门=OPEN/decor）下碰巧成立。
+  3. **声明改了、索引没重生成（引入 commit：`1d665ce6`，2026-11-27；被 `25ff7b9f` 等后续声明改动叠加）**：`1d665ce6` 把门声明改成 `IMPASSABLE_COVER + door:true`，但 `asset_index.json` 最后一次重生成是更早的 `92f06e33` → 之后**永远过期**。重扫会按 (2) 的代理把门从「门」页签弄没，于是「过期索引」变成承重结构，没人敢重扫 —— 漂移被冻结。同类：`sync_editor_roster.mjs` 读的 `data/battles/skirmish_3v3_arena.json` 早已迁到 `data/maps/`，脚本 ENOENT 抛错 → `unit_roster.json` 停在 13 个单位（实际 37），编辑器名册页签全过期（DOM 验收 185 项里 3 项红，长期没被全量门禁覆盖）。
+  4. **没有新鲜度守卫**：没有任何断言要求「生成物 == 按当前源重算的结果」或「门的判据必须是声明的 door」。`test_asset_declarations` 只审声明↔素材、`test_map_assets` 只做弱断言（数量/尺寸），`test_architecture` 也不管产物 → 漂移零告警（违反 §15.4 新面必须自带机械守卫）。
+- **修复（根本治理，不是补丁）**：
+  1. 索引构造抽成**唯一实现** `tools/sync/asset_index_builder.gd`（生成器与守卫共用；放 tools/ 是因为它要扫 `res://assets/ui/…`，ARCH_GUARD 1c 禁 core/systems 持有 UI 素材路径）；`sync_map_assets.gd` 只剩写文件；
+  2. 构造器**完整物化声明语义**（新增 `door` / `cells_w` / `cells_h` / `overflow`），同时删掉旧的「`void.png` 特判」式断言（`test_map_assets` 改成通用规则：地基层 kind ∈ {OPEN, DEEP_WATER, BLOCKER}，且 BLOCKER 地表格必须全透明）；
+  3. 编辑器退役 `kind==='OPEN'` 代理（§15.3 同一提交）：`sync_editor_assets.mjs` 按 `entry.door` 拆分「墙/门」页签并把 `door` 写进清单；`app_tools.js::isDoorItem` 只认 `item.door === true`；重建 `map_editor.html`；
+  4. 整表重生成：`sync_map_assets.gd`（347 条 / 36 色）→ `sync_editor_assets.mjs`（墙 128 / 门 6 / 总 500）→ `build_map_editor.mjs`；`sync_editor_roster.mjs` 修路径 + 重生成（37 单位）→ 重建后 DOM 验收 185/185 绿；
+  5. 新守卫 `tests/test_asset_index_fresh.gd`（8 项）：① `asset_index.json` / `tile_colors.json` **逐字节等于** `AssetIndexBuilder.build()` 当前重算结果；② door=true 的正好是 6 张 `door_*.png` 且 kind=IMPASSABLE_COVER；③ 编辑器「门」页签 6 件全带 door=true、「墙」页签 128 件无门。**先红后绿**：加守卫时实际输出 4/8 红（index/colors 文本不等、door=true 0 条、门页签缺 door 字段），修后 8/8 绿。
+- **引入/责任**：根因引入 `1d665ce6`（声明改门语义未重生成产物、下游以 kind 代理）；冻结被 `25ff7b9f` 之后的历次改动沿用；本轮 Agent 的「只手改 asset_index 追加 void」是**新增一次违规**（§8.6 禁止在已有流程上打特判补丁；§15.4 新面必须自带守卫；§9.1 先红后绿）。
+- **守卫**：`test_asset_index_fresh.gd`（新鲜度逐字节 + 门语义）；`test_map_assets.gd`（地基层 kind 通用规则 + 镂空=全透明）；`tools/tests/test_map_editor_dom.mjs`（185 项，含门页签 6 / 墙 128 / 名册 37 / 素材 500 与地面 36）。
+- **闭环（同日晚补完——上一版把 `editor_assets.json` / `unit_roster.json` 的新鲜度守卫写成「后续」被用户指出「做东西做一半」）**：
+  - 三个 `.mjs` 生成器都改成「**导出纯构造 + CLI 壳**」：`sync_editor_assets.mjs::buildEditorAssets` / `sync_editor_roster.mjs::buildRoster` / `build_map_editor.mjs::buildEditorHtml`（`tools/sync/is_main.mjs` 判直接运行；CLI 重新生成后产物**逐字节不变**）；
+  - 新守卫 `tools/tests/test_generated_data_fresh.mjs`（3 项）：`data/mapgen/editor_assets.json`、`data/mapgen/unit_roster.json`、`tools/map_editor.html` **逐字节等于生成器当前重算结果**（与 `tests/test_asset_index_fresh.gd` 同一套路，共用同一份构造实现）；
+  - **接进全量门禁**：`run_all_tests.ps1` 在 ARCH_GUARD 之后跑它并输出 `FRESH_GUARD=PASS/FAIL`（失败计入 FAILSUITES；门禁块保持 ASCII-only）；
+  - **先红后绿**：分别对三份产物追加 1 个空格 → 守卫各自只红对应那一项（3/3 分别 exit=1）→ 还原 → `检查 3 项，失败 0 项`（exit=0）。
+  - 至此 `asset_index.json / tile_colors.json`（GDScript 守卫）与 `editor_assets.json / unit_roster.json / map_editor.html`（node 守卫）**全部**有自动新鲜度门禁；`tools/tests/test_map_editor_dom.mjs` 185/185 复跑绿。
+  - **过程事故（同一轮内，已修）**：① 编辑工具改 `run_all_tests.ps1` 时把文件头 UTF-8 BOM 去掉了 → `powershell`（5.1）按 ANSI 解码中文注释导致语法错误（该文件注释里早就写着这个风险）；修复 = 用 node 按 `git cat-file blob HEAD:` 的原始字节（带 BOM）重写并重新插入守卫块；② 这次「按 HEAD 重写」顺手丢了一条**未提交**的 `$heavyBudget`（vol5 全流程 240s 预算）→ run5 里 `test_vol5_full_click_flow.gd` 被 45s 看门狗强杀（证据：run3 日志里同一套件跑了 97.1s 未被杀）；按证据补回（同时加入 `$slowFirst` 队首）→ run6 全绿。教训：**从 HEAD 恢复文件前先看工作树 diff，别把未提交改动一起抹掉**。
+
+## 四十四、技能主/被动错判（2026-12-30 用户报障）
+
+- **现象**（用户）：角色技能主动/被动有误，部分被动技能被错判成主动（选人页角色档案技能行）。
+- **根因**：`party_select_detail.gd::_make_skill_row` 用 `cd == "PASSIVE"` 判被动；而技能 JSON 的唯一真相是 `kind`（active/passive）——16 个 kind=passive 的技能 cd 是 0 或缺失（anisya_chainsaw / jeremia_slip / maxim_opportunist / prasatige_bloodline·retaliate·wings / semion_focus·vicissitude / yevgeniya_evade / fatui_* 等）→ 全显示成「主动 CD 0 AP 0」。
+- **修复**：改读 `kind`（单一真相）；被动行不再显示 CD / AP 胶囊。
+- **守卫**：新增 `tests/test_skill_active_passive_label.gd`：遍历 data/skills 全部 62 条构建真实技能行 → 主动 42 / 被动 20 全部标签一致；点名 6 个曾错判的 cd=0 被动技能。
+
+## 四十五、图鉴缺 9 个新敌人 + 敌情简报超链接缺失（2026-12-30 用户报障）
+
+- **现象**（用户）：敌情简报里新增敌人没有下划线超链接；新增敌人条目图鉴缺失；要求图鉴「自动读取数据」。
+- **根因**：图鉴（CodexCatalog）与简报超链接（CodexCatalog.has_entry）本来就是自动读 `data/units/*.json` 的 `codex` 块（旧静态 codex.json 早已退役）——缺的是 9 个第五章敌人没有 codex 块：Vesna_alter / fatui_biochemicals / fatui_commander / fatui_commissar / fatui_houndtrainer / fatui_husky / fatui_meteorology / fatui_psychics / fatui_psychics_marshal；连带它们的头像（avatar_pic/avatar_circle）与立绘（fatui_husky 缺 `full_pic_in_scenerio/enemy/fatui_husky.png`）也没做。
+- **修复**：① 9 个单位 JSON 补 `codex: {tab:"enemies", order:9..17}`；② `avatar_head_crop.py` 的 PIC_SOURCES/CIRCLE_SOURCES 补 6 个有立绘的敌人并 `--apply`（OUTPUTS pics=29 circles=31 problems=0，`--import` 补 .import）；③ husky 立绘用 game_material 生成候选（job imy9np4w74601fb，人工审核）→ 用户 2026-12-30 审核通过 → 入库 `full_pic_in_scenerio/enemy/fatui_husky.png`（1792×2400 RGBA，沿用其他敌人立绘规格）→ `avatar_head_crop.py` 加 `fatui_husky` 再 `--apply`（pics 30 / circles 32）→ `--import`；`test_avatar_head_crop` 输出数 48→60→62。
+- **守卫**：新增 `tests/test_enemy_codex_coverage.gd`（所有 side_hint=enemy 的单位必须有 codex 块：tab=enemies / order 唯一 / name+name_en+pressure 齐备 / 头像存在 / CodexCatalog.has_entry 为真）；`test_codex_page.gd` 敌人条目 8→17 + 第五章 9 敌全在册断言。
+
+## 四十六、「伴尔共沦」先点开火再点技能：点敌人显示命中率而不是心控数字（2026-12-30 用户报障，非回归）
+
+- **现象**（用户）：先点开火，再点伴尔共沦，点敌人脚底绿框出现 X% 命中率 UI，不是心控的选择数字。
+- **根因**：开火瞄准态（`BattleTargetIntents.armed`）与技能选择态（`SelectionState.SKILL_TARGET`）没有互斥：`on_skill_pressed` 进入角色技能选择时没有 `disarm()`，瞄准绿框/命中率预览继续挂着抢显示。
+- **修复**：`battle_intents.on_skill_pressed` 进角色技能前 `target_intents.disarm()`（治疗/投掷授予技能同样）；开火三槽（主/近战/副）先 `_cancel_skill_selection_before_aim()` 清掉正在进行的技能选择。
+- **守卫**：新增 `tests/test_aim_skill_exclusive.gd` 真实点击 8 项：开火→点伴尔共沦→瞄准态已取消→点敌人 → pending=[11]、头顶数字 1、HUD「已选 1/3 名敌人」→ 心控选择中再点开火 → 技能选择被清、瞄准态生效、数字隐藏。
+
+## 四十七、薇斯纳【翔风剑】闪退 + 每道横纵剑气一道灵剑（2026-12-30 用户报障）
+
+- **现象**（用户）：BOSS 施放全屏横纵剑气时 `BattleUnitViews.sync_positions: Out of bounds get index '28' (on base: 'Dictionary')` @ battle_unit_views.gd:81 ← unit_view.gd:284 move_along_path；且特效缺失：每道横纵剑气应对应一道灵剑（横：左→右；纵：上→下）。
+- **根因**：`sync_positions()` 遍历 `views.keys()` 快照，循环内 `await view.move_along_path(...)`；等待期间其它单位离场会导致 `views.erase` → 恢复后 `views[unit_id]` 直接下标 → Key 越界报错、协程中断（落弹时大面积伤亡触发）。特效侧：落弹走 `play_area` 抽稀 12 格各播 jianqi.png，不是每道剑气一条飞行。
+- **修复**：① `views[unit_id]` → `views.get(unit_id, null)`（`_unit_id_of_view` 同样）；② skill_effects.json：`vesna_alter_wind_sword` 事件规则改 `line_sweep`，`vesna_alter_wind_sword_area` 改 `line` 配置（新素材 `Vesna_Alter/skill4/lingjian.png`，game_material job imy9nfybo39062a 用户 2026-12-30 审核通过；640×142 透明底，剑尖朝右）；③ `SkillEffectLayer.play_lines`：由 cells 反推完整行/列，每条线一把灵剑从行首→行尾（rotation 0）/列首→列尾（rotation 90°）飞行+淡出；`BattleFxDirector` 加 `line_sweep` 分支。
+- **守卫**：新增 `tests/test_unit_views_sync_guard.gd`（先红后绿：换回 `views[unit_id]` 同报 `Out of bounds get index '12'`；修后 6/6 绿）；新增 `tests/test_wind_sword_lines_fx.gd` 10 项（规则/素材/5 把灵剑 = 3 横 + 2 纵、起点终点方向、自动清理）。
+
+## 四十八、第五章刷怪区重切 + 带内刷怪 + 清光连刷 + 区域边框提示（2026-12-30 用户报障：bug 6）
+
+- **现象**（用户）：地图彻底不刷怪；应更均匀切分刷怪区域；走入刷怪区立刻在该区域内刷出一批；这批清光后若有人提前走入下一带则立刻刷下一批。
+- **根因**：旧触发带只有 3 列宽（x8..10/x20..22/x130..132/x116..118/x102..104）且敌人刷在带前方 10~20 格固定点、棋盘上无任何提示；玩家 3 回合没踩进 3 列宽的带 → 一波没刷。各波 region_entered 触发器互相独立 → 提前站进下一带会直接刷（不等前一波）→ 不符合顺序连刷口径。
+- **修复**（用户提问答复：战区等宽竖带 + 带内空格刷怪 + 要提示）：
+  ① 带 = 各战区等宽竖带：A2 x6..27 / x28..48（22/21 列）；A5 x121..143 / x98..120 / x75..97（各 23 列）；我方出生区（x1..5 / x144..149）不入带（不会开局误触发）；
+  ② `winter_palace.mjs` 每波只写敌人成分，落点在触发带内按槽位自动挑（带内可达/非阻挡/无家具/非出生格）；
+  ③ 触发带加 `after_wave`（2..5 波 = 前一波）：WaveDirector/LvContract 校验，清空后才可触发 —— 提前进带不刷、上一波一清空已站在带里就立刻连刷；
+  ④ 提示：`BoardView.set_spawn_regions` 画淡色虚线边框（`_draw_spawn_regions`）；BattleScene 每帧同步「待刷且与当前可控名单相关」的带（`_pending_spawn_regions` / `_sync_spawn_region_hints`），刷出即消失。
+- **守卫**：新增 `tests/test_vol5_spawn_regions.gd` 10 项（开局提示 2 带；走进第 1 带立刻刷且全在带内、第 1 带提示消失；未清时提前进第 2 带不刷；清光第 1 波立刻连刷第 2 波且全在带内；A2 完提示 0；可控名单切 A5 → 提示 3 带 x121..143/98..120/75..97）；`test_vol5_mapgen` 更新为 62 项（等宽带 + 带内落点 + after_wave 链）；`test_vol5_phase_whitelist` 加 after_wave 链 5 项（27）。
+
+## 四十九、薇斯纳 Alter（BOSS）专属素材：立绘 / 头肩像 / 战场插画 / 小人黑金皮肤（2026-12-30 用户要求）
+
+- **背景**（用户）：Boss 一直借用玩家薇斯纳的 Vesna-strike 头像/立绘、小人也是玩家薇斯纳同一套；要求单独画立绘 + 大头照（Boss 头像 + 行动轴头像），并做「黑金配色」小人皮肤，**只对 Vesna_alter 生效、不影响己方小人**。
+- **用户口径（提问工具确认）**：立绘 = 透明底人物版（并另出一张带战场背景的插画）；头肩像单独生成（绿幕→抠像→裁 avatar_pic/avatar_circle），且**面部朝右**（与立绘朝左相反）；头像新键 **Vesna_Alter**；小人 = 用 game_material **上传原贴图作参考图重新生成黑金版三方向贴图**（衣物 + 头发各 3 方向，仅调整衣物与配色）；全程人工审核。
+- **素材来源（game_material，人工审核；用户 2026-12-30 全部「通过」）**：
+  - 立绘 job imy9ou27j44069c（ref=用户参考图 Vesna-Alter_1）→ assets/ui/avatar/full_pic_in_scenerio/enemy/Vesna_Alter.png（裁内容框等比缩进 1792×2400 透明画布）
+  - 战场插画 job imy9ou27w221af2 → assets/ui/story/Vesna_Alter_keyart.png（2464×1840）
+  - 头肩像 job imy9ou28ab52803（首版白衣不合格 → 加立绘为图二、改提示词「面部朝右 + 黑色立领军装」单张重跑 index 0）→ 去绿幕：强绿主导像素（g−max(r,b)>30）清零、轻微绿溢压 g=max(r,b) 去绿边、低透明(<24)与孤立残点清零（剩余绿主导像素 0）→ enemy/Vesna_Alter_head.png（1928×2028）→ avatar_head_crop.py（PIC_SOURCES/CIRCLE_SOURCES 加 Vesna_Alter，yolo_head conf 0.84）→ avatar_pic/Vesna_Alter.png + avatar_circle/Vesna_Alter.png（512×512；输出 62→64）
+  - 小人黑金 6 张：衣物 imy9ou5isb25813 / imy9ou5jc3fb5c4 / imy9ou5jv96d010（正/侧/背）、头发 imy9ou5j3f8a012 / imy9ou5jmdc3251 / imy9ou5k6b72c91（正/侧/背）；上传原 256×256 图层作 ref + 提示词「保持构图/轮廓/位置不变，仅调整衣物与配色」→ 裁内容框按原图层 bbox 位置/大小缩回 256×256 → pawns/game_char_body/vesna_alter_Female_{south,east,north}.png + pawns/game_char_hair/vesna_alter_{south,east,north}.png
+- **接入**：Vesna_alter.json：avatar → Vesna_Alter；pawn.apparel/hair → vesna_alter_Female / vesna_alter（玩家 vesna.json 未动：Vesna-strike / vesna_Female / vesna）；story_view.gd SPEAKER_ART「薇斯纳·丝翠维莎」→ Vesna_Alter（简称「薇斯纳」仍 Vesna-strike）；重跑 winter_palace.mjs（决战波次 Vesna_alter 条目 avatar→Vesna_Alter）、sync_editor_roster.mjs、build_map_editor.mjs、--import；重签指纹与 vol5 digest。
+- **守卫**：新增 tests/test_vesna_alter_assets.gd 11 项（Vesna_alter.avatar / 玩家 vesna 不变；三件套 ResourceLoader 可加载；avatar_heads 有 Vesna_Alter 条目且 source=enemy/Vesna_Alter_head.png；pawn 指向黑金新图、玩家原图不变；6 张黑金图层存在、玩家原贴图仍在；SPEAKER_ART 两键分别 Vesna_Alter / Vesna-strike；图鉴 enemies 与 vol5 第 6 波条目 avatar=Vesna_Alter）；test_avatar_head_crop 64 输出 + REQUIRED 含 Vesna_Alter；test_story_avatars 映射更新（28 项）。
+- **回正（2026-12-30 用户截图报障）**：图鉴「模型」里黑金小人歪了一点。根因：黑金图层按「bbox 居中」烘回 256 画布——头发（正面）整体偏右 4.5px 且小 9%、衣物（背面）偏左约 20px/偏上 10px（AI 重绘轮廓与原图层 bbox 不完全同形，bbox 中心 ≠ 躯干/头部轴线）。修复：改用原图层 alpha 轮廓配准——每层搜索 (scale k, dx, dy) 最大化二值 IoU（结果 0.954~0.987；头发正面 k=1.09 dx=-4；6 层质心与原图层偏差 ≤ 0.8px）重烘 → --import → 重签指纹。守卫：test_vesna_alter_assets 第 12 项「黑金 6 层与原图层轮廓对齐」：质心 ≤2px / bbox 中心 ≤3px / IoU ≥0.90（旧烘法会红：头发正面质心差 4.5px、衣物背面差 20px）。
+
+## 五十、图鉴：工程兵缺【百折不挠的至冬人】+ Vesna Alter 刀光技能正名【偏差打击】（2026-12-30 用户报障）
+
+- **现象**（用户）：① 图鉴里愚人众工程兵少了一个技能【百折不挠的至冬人】（怀疑没实现/没接入）；② 薇斯纳 Alter 的技能「两道 45° 刀光」正名是【偏差打击】。
+- **事实核查**：① 该被动**已实现**——数据面 data/reactions/fatui_tenacious_winter.json（module=counter_fire、params.trigger=damaged、passive=true），单位 fatui_meteorology 的 reactions 列表登记、战斗开始自动注册，test_vol5_tenacious_winter.gd 22 项覆盖（受伤后近战反击）。缺的是**图鉴展示**：CodexCatalog 只读 data/skills 的 skills 列表，被动反应不在其中 → 图鉴少一行；且反应 label 误写「百折不挠的冬人」（规范为「至冬人」，spec 新增敌人单位（小型）.md 第 177 行）。
+- **修复**：① CodexCatalog._reaction_skill_rows：把单位 reactions 里 **passive=true 的常驻被动反应** + 反应 JSON 的 label/description 合成一条被动技能行（kind=passive、无 CD/AP；同名技能已存在则跳过 —— 马克西姆【借机攻击】= 被动技能 maxim_opportunist + 反应 opportunist，图鉴只显示一次；「监视」这类需主动开启的反应 passive=false 不并入 → 沃雅妮莎/薇斯纳等角色图鉴行数不变）；② data/reactions 4 条反应补 description（overwatch / opportunist / training_counter / fatui_tenacious_winter），fatui_tenacious_winter.label → 百折不挠的至冬人；全仓「百折不挠的冬人」一并更正；③ codex_skill_row：被动技能行（含反应行）不再显示 AP 胶囊（原来只藏了 CD，AP 0 仍显示）；④ vesna_alter_slash.name「两道 45° 刀光」→「偏差打击」。
+- **守卫**：新增 tests/test_codex_reaction_skills.gd 9 项（全部反应有 label+description；工程兵反应名=百折不挠的至冬人；规则：被动反应并入 / 同名跳过 / 非被动不并入 / 图鉴技能名不重复；沃雅妮莎仍 3 条；工程兵 3 条 = 信息支援 / 火力支援 / 百折不挠的至冬人 + description 含「近战」「立刻」；反应技能条 UI 显示「被动」无 CD/AP 胶囊；主动条（偏差打击）显示主动+CD/AP；vesna_alter_slash 名字=偏差打击且图鉴无「刀光」旧名）。旧代码会红：工程兵只有 2 条、反应行缺失。test_codex_page 49 项 / 28 项简报 / 2 项主被动标签 / 4 项图鉴覆盖均通过。
+
+## 五十一、第五章：刷怪纵向排布 + 中央广场方块左移对称（2026-12-30 用户优化）
+
+- **用户两条优化**：① 同波敌人原先横着刷出（与我方推进方向平行），应垂直于推进方向**纵向刷出**，此后每一波都如此；② 中央广场左侧两个浅色方块挤占了通道深色地块（左深色列 x59 被占）导致左右不对称 —— 两个左方块整体向左移，含上面的扶手椅/贴花。
+- **用户提问确认口径**：落点 x 取「带中线附近最近可站格」（A2 带 1≈x16 / 带 2≈x38；A5 三带≈x132/109/86）；y 按带内「可达行」均分；左方块左移 1 格（x54..59→53..58，2×2 灯台 56..57→55..56，空出 x59 还原为通道 pavedtile）；**6 张扶手椅全部保持原位**（(53,14)/(53,22)/(53,32) 与 (71,14)/(71,22)/(71,32)，方块左移后左两张正好落在左方块左列，与右侧对称）。
+- **修复**：
+  - ① winter_palace.mjs bandSpawnCells：把该带「有可站格的行」当一列，按槽位中心 (k+0.5)*n/count 均匀取行 → 每人落该行离带中线最近的可站格；人多行少时（A5 带内可达区只有走廊 y35..41 七行、第 3 波 9 人；y26..33 / y43..48 的东区房间被墙隔开不可达）同一行就近并排（每行 ≤2 人）。生成落点：波1 y29/35/40/46 @x16；波2 y29/35/40/46 @x38；波3 y35..41（38、41 行各 2 人）@x131..133；波4 y35..41 一人一行 @x108/109；波5 y36..41 @x86；波6 决战不变。
+  - ② 真源 game/tools/mapgen/maps/winter_palace_01.map.json：terrain y10..15 & y22..27 共 12 行：x53=flagstone、x59=pavedtile（其余不动）；walls 2×2 灯台 (56..57,12..13)/(56..57,24..25) → (55..56,12..13)/(55..56,24..25)；块上贴花随块左移 1 格：debris 54,12→53,12 / 57,14→56,14 / 58,26→57,26；filth 53,10→52,10 / 59,15→58,15。重跑 winter_palace.mjs 合并 data/maps/winter_palace_01.json；build_map_editor.mjs 重建 map_editor.html；sync_editor_roster.mjs。
+- **守卫**：test_vol5_mapgen 62→70 项：新增「广场方块左移后左右对称（方块 53..58 ↔ 66..71、通道 59..65 完整）」、「四块 2×2 石灯台（左 55..56 / 右 68..69，旧位 x57 无残留）」、「广场 6 张扶手椅位置不变」、每波「纵向排布：x 跨度 ≤2、每行 ≤2 人、N 人占 M 行」。旧数据会红（方块 54..59、x59 被占；波次全员 y=37 同一行、x 跨度 17）。行为守卫 test_vol5_spawn_regions 10 项、test_vol5_click_flow 18 项、test_vol5_phase_whitelist 27 项通过。
+- **门禁**：重签卷指纹与 vol5 digest；全量 run13：SUITES=320 · TOTAL=11320 · FAILSUITES=0 · WALL=111s（ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD = PASS，SMOKE_EXIT=0）；run_digest -Volumes vol5 通过。
+
+## 五十二、白名单下被己方心控的敌人不上行动轴（2026-12-30 用户报障：bug 1）
+
+- **现象**：vol5 分章白名单（A2 = control_units [1..4] / A5 = [5..8]）生效后，沃雅妮莎【伴尔共沦】把敌人心控成己方友军，但它不出现在行动轴上。
+- **根因**：玩家心控把敌人 side 翻成 PLAYER（UnitState.set_controlled_by），而 TurnManager 的白名单判定（_is_whitelist_excluded / _can_hold_turn_slot / prune_axis_excluded）只按 side == PLAYER + axis_whitelist.call(id) 过滤 —— 被心控的敌人不在 control_units 列表里，被误当成「白名单外的原我方单位」摘掉；BattleSession.is_player_controlled 同理返回 false（走到它的回合会被 BattlePresenter 当白名单外自动跳过）。白名单本意只约束原本我方单位。
+- **修复**：UnitState 新增 original_side()（= _side_before_control 若 >=0 否则 side）；TurnManager 三处判定与 BattleSession.is_on_turn_axis / is_player_controlled 都改为只对「original_side == PLAYER 的原我方」套白名单；被玩家心控的敌人（side=PLAYER / original_side=ENEMY）直接上轴且归玩家操作。心控到期还原 side 后 original_side 回到 ENEMY，继续作为普通敌人上轴。
+- **守卫**：tests/test_vol5_charmed_units.gd（18 项，新增）：TurnManager 白名单 [1,2] 下心控 e9 出现在 action_axis_display、原我方白名单外 u3 仍不在轴；真实 BattleScenario+BattleSession：is_player_controlled(9)=true、is_on_turn_axis(9)=true、行动轴显示含 9；心控到期恢复。旧代码：e9 被白名单排除、is_player_controlled=false。
+
+## 五十三、心控敌人导致 A2 波次永不清空、卡在 A2 无法推进 A5（2026-12-30 用户报障：bug 2）
+
+- **现象**：A2 章沃雅妮莎心控敌人后，waves 1/2 永远清不掉，剧本 wait wave_cleared 1/2 不满足，战斗卡在 A2、无法推进到 A5。
+- **根因**：WaveSpawner.tick / alive_in_wave 的存活判定 = unit != null && 未死 && 未撤离 && grid.has_unit(unit_id)，没有排除「被玩家心控成我方（side 翻成 PLAYER）」的波次单位 —— 它永远算「这一波还有敌人活着」，notify_wave_cleared 永不触发。
+- **修复**：WaveSpawner.tick 与 alive_in_wave 的存活判定加 unit.side == UnitState.Side.ENEMY（心控成我方的敌人不再阻塞波次清空）。波次刷怪 / 后续 chapter_done / control_units A5 链路照常推进。
+- **守卫**：tests/test_vol5_charmed_units.gd：WaveDirector 2 波（wave2 由 wave_cleared 1 触发）→ wave1 刷 2 敌；a 心控、b 阵亡 → alive_in_wave(1)==0 且 wave2 自动刷出（旧代码 alive=1、wave2 永不触发）。
+
+## 五十四、右半区（A5）门贴图错误显示成墙（2026-12-30 用户报障：bug 3）
+
+- **现象**：A5 的 12 扇门显示为墙（door_wallplanks.png），实际应为 door_doorsimple.png；用户确认全部门（含西区 A2 竖门 (7,28)）统一 door_doorsimple.png。
+- **根因**：地图真源 tools/mapgen/maps/winter_palace_01.map.json 的墙调色板把门格指到了 door_wallplanks.png（调色板 idx 11）。门格声明（asset_declarations.json 的 door_* 规则 = IMPASSABLE_COVER + door=true）本身正确，MapView 按调色板路径取门精灵，所以是数据面错贴图。
+- **修复**：palette.walls 加入 res://assets/ui/wall/door_doorsimple.png（并移除未再引用的 door_wallplanks 条目、walls 层重编号）；13 扇门格（A5 x=80/93/107/121/135/146 × y=34/42 + 西区 (7,28)）全部指向 doorsimple；door_rotations 仍只保留西区竖门 "4207": 1。重跑 winter_palace.mjs、build_map_editor.mjs、sync_editor_roster.mjs。
+- **守卫**：test_vol5_mapgen 70→76 项（新增 6 项）：调色板含 doorsimple 且无 wallplanks；13 扇门格全部指向 doorsimple；全图无其它 door_* 贴图残留；door_rotations；door_doorsimple 声明 kind=IMPASSABLE_COVER / door=true；test_generated_data_fresh 3 项绿。
+
+## 五十五、副武器弹药耗尽时无法换弹（2026-12-30 用户报障：bug 4）
+
+- **现象**：副武器打空后偶发（实际是「最后一次开火不是副武器」时必现）换弹选项置灰「弹匣是满的」或只换主武器，副武器永远补不上弹。
+- **根因**：换弹目标只看 UnitState.held_weapon_slot（最近一次开火槽位）：SkillCatalog.availability(RELOAD) 与 BattleIntents 点击分支（SkillCommit.build_reload(actor, scenario.held_weapon_of(...))）都只认手持槽。副武器打空后无法再开火 → 槽位切不回 side；若手持停在满弹匣主武器 → 永远「弹匣是满的」。且点击走 build_reload / R 键走 try_reload 两套判定。
+- **修复**：SkillCatalog 新增唯一口径 is_reloadable / reload_target（依次 当前手持 → 主武器 → 副武器，取第一把「可换弹且需要换弹」）；availability(RELOAD) 与新 try_reload 同口径；BATTLE 技能栏 RELOAD 点击改为调用 try_reload()（与 R 键同一入口）；两把都空时先换手持/主武器，下一发换另一把。手持近战且其他槽满弹时维持旧口径「这把武器不需要换弹」（隐藏）。
+- **守卫**：tests/test_reload_held_weapon.gd 11→15 项（真实选人请求 + 真实点击）：副武器 0 发 + 手持满弹主武器 → 换弹可用且真实点击把副武器补满（AP 2→1）；两把都空 → 第一发换主武器、第二发仍可换副武器并补满。旧代码前者置灰「弹匣是满的」、点击无效果。
+
+## 五十六、主武器为远程武器的角色【监视】被拒 reaction_not_granted（2026-12-30 用户报障：bug 5）
+
+- **现象**：vol5 A5 西蒙（主武器 burst_rifle，远程）开监视被拒：[战报] ACTION:u7:rejected:reaction_not_granted；其余远程角色正常。
+- **根因**：监视授予 = ReactionRegistry.granted_ids(unit.reactions + weapon.reactions)，OverwatchModule 执行前用 registry.can_use(unit, weapon, overwatch) 拒绝。审计所有玩家单位：alyosha/layla/linnea/nicole/vesna/vodyanitsa 都配了 "reactions": ["overwatch"]，只有 semion.json 漏配（数据遗漏）。
+- **修复**：game/data/units/semion.json 补 "reactions": ["overwatch"]；sync_editor_roster 重算（unit_roster.json 含 reactions）。
+- **守卫**：tests/test_overwatch_grants.gd（6 项，新增）：遍历 data/units 里所有 side_hint=player 且主武器非近战的非训练假人角色，用真实 WeaponRegistry + ReactionRegistry.can_use 断言都授予 overwatch（当前 7 名：alyosha/layla/linnea/nicole/vesna/vodyanitsa/semion）；semion 单独断言（旧数据 false）。
+
+## 五十七、幽灵乱跑不会开枪 / 政委放完技能不冲锋（2026-12-30 用户报障：bug 6）
+
+- **现象**：① 幽灵被显形后只会到处跑、不开枪；② 政委开局扔完技能后按远程主武器卡射程射击，不会按 spec 的近战冲锋，且远距离就扔【冷峻无情的至冬人】。
+- **根因**：① TacticalAi.decide 的 3.5 段在「风格 flee_when_revealed 且不可被攻击（显形）」时**先逃跑再判定开火**并直接 return flee —— 显形幽灵永远走不到评估/开火分支（旧注释口径「显形先逃」）。② 政委是 spec 明确的近战冲锋单位（征服加速 + 贴脸 longsword），但 ai_profile=default → 风格解析成 ranged，用主武器 heavysmg 评估；AiDriver 永远只拿 scenario.main_weapon_of 当决策/攻击武器，没有「melee 风格单位用近战副武器」的能力；【冷峻无情的至冬人】无近身条件，远距离也会被选。
+- **修复**：① TacticalAi：显形只收紧走位（leash 仍生效），照常评估站位「能打就打」，只有完全没有进攻选项时（step 6 前）才退而 _flee_decision；② 通用能力（数据驱动，无单位 id 硬编码）：AiDriver 对 ai_style=melee 且主武器非近战、副武器是近战的单位，决策与攻击统一使用近战副武器；ai_skill_picker 对 targets=hostiles 的 ally_buff（对敌 buff）按技能数据 ai_near_range 门控最近敌人距离。数据：fatui_commissar.json ai_style=melee；fatui_commissar_cold_winter.json ai_near_range=4。
+- **守卫**：tests/test_ai_ghost_commissar.gd（7 项，新增）：隐形幽灵正常 ATTACK；显形且每回合被贴身追逼的幽灵 ATTACK 41 次 / 旧代码 0 次（只有 MOVE）；政委 ATTACK 距离全部 ≤ 长刀射程（1~2 格，旧代码远程射程）；冷峻无情的至冬人 29 次全部在 ≤4 格施放、远距离 0 次（旧代码远距离就扔）。
+
+## 五十八、战犬训练员召唤的哈士奇不进行动条（2026-12-30 用户报障：bug 7）
+
+- **现象**：第 5 波战犬训练员【释放战犬】在左右各召唤 1 条哈士奇，小人出现在场上但行动条里永远没有它们。
+- **根因**：SummonAction.step 只调 scenario.spawn_unit（进棋盘/单位表），没有像 WaveSpawner._on_wave_requested 那样做运行时入场登记：session.turn_manager.add_unit_late（下回合占轴、当回合 AP=0）+ session.units.append + scenario.register_passive_reactions。
+- **修复**：SummonAction 增加可选 session 参数（ai_skill_actions.submit_summon 传入），召唤成功后执行与波次刷怪同一套登记。
+- **守卫**：tests/test_vol5_hound_summon.gd 10→14 项：哈士奇在 TurnManager 单位表与 session.units；下一个大回合 action_axis_display 含两条哈士奇、AP 刷新为 2（旧代码行动轴 [3,4,1,2] → 只有 [1,2]，两条哈士奇缺失）。
+
+## 五十九、2AP 黄区边缘格点击移动静默失败（2026-12-30 用户报障：bug 8）
+
+- **现象**：点击黄区（2AP 冲刺）最边缘某几格移动，小人不动、AP 不扣、HUD 与控制台都没有任何反应。
+- **根因**：try_move 在 MoveCommit 返回 null 时只 console Reject.warn（玩家不可见）；而提交后的 MoveAction 若第一步 _pay_move_cost 失败（冲刺 Cost requires_full_ap=true 要求满 2 AP，边界情况下实际只剩 1 AP）会 abort 成 no_ap —— try_move 完全没检查 action.status / rejected_reason，直接丢弃 = 静默失败（违反 §11）。
+- **修复**：try_move 先校验后提交：构造 action 前用 ApEconomy.can_purchase 校验真实路径代价，不足/构造失败（路径为空或 >2×SPEED）都 Reject.warn + HUD 文案 + 重算移动范围并清选择；await 推进后若 action 仍 ABORTED 或 rejected_reason 非空，同样 Reject + HUD + 重算。不再存在「点了没反应」的路径。
+- **守卫**：tests/test_ui_battle_move_fail.gd（6 项，真实场景真实点击，新增）：真实选人进入车尔尼训练章，取 2AP 移动范围里冲刺档最远边缘格 (37,76)（7 步 / SPEED 6），把 AP 置 1 后真实点击该格 → Reject.recent 含「移动：AP 不足…」、HUD 显示「AP 不足：冲刺需要满 2 AP」、小人不动 AP 不扣、旧黄区已清空（旧代码：全部无痕迹静默）。
+
+## 六十、薇斯纳 Alter【翔风剑】预警/特效缺失 + 多出一个 5 格落弹区（2026-12-30 用户报障：bug 9）
+
+- **现象**：决战中薇斯纳 Alter 的横纵全屏灵剑（翔风剑）落弹击倒两人，但既看不到预警格也没有灵剑飞行特效。
+- **根因**：AreaStrikeCastAction.step 对显式形状（explicit_zones：翔风剑剑带 / 视差 9×9 / 48° 刀光）注册完后**又跑了 centers+radius 旧路径**（AI 决策总会带 aim 格当 centers）：每次翔风剑施放都多登记一个 aim 格周围 radius=1 的 5 格落弹区 → 落弹发出两条 AREA_STRIKE 事件：第一条 5040 格（line_sweep 灵剑 ✔），第二条 5 格推不出完整行列 → SkillEffectLayer lines_fail / BattleFxDirector lines_fail 警告（即用户看到的「特效缺失」来源之一；二次伤害 + 重复结算）。同时真实路径探针（full_flow bot 打完整 vol5）确认 5040 格剑带的 line_sweep 灵剑与红色箭头预警在修复后能真实建出（88 条灵剑 + 5040 格红格）。
+- **修复**：AreaStrikeCastAction 仅在 explicit_zones 为空时才走 centers+radius 循环（显式形状与旧路径互斥）。
+- **守卫**：tests/test_area_strike_explicit_zones.gd 3→4 项（显式形状 + centers 同时给出只登记 1 个形状区；旧代码 2 个含 5 格区）；tests/test_vol5_wind_sword_scene.gd（10 项，新增真实 BattleScene + fixture 关卡）：BOSS 固定循环第 1 手翔风剑 → pending 只有 1 个 5040 格剑带区、预警层 showing + 5040 格 + 红/箭头样式、下回合落弹建出 88 条 line_sweep 灵剑、presentation_log 记 fx_event:line_sweep:vesna_alter_wind_sword_area、无 lines_fail 警告。
+
+## 六十一、巴格拉米扬元帅未死 BOSS 战就结束 + 「把薇斯纳逼退到地图最上边缘」演出缺失（2026-12-30 用户报障：bug 10）
+
+- **现象**：决战章巴格拉米扬元帅还活着战斗就结束（2 回合后剧本 enemies_leave 自动撤军）；用户要求的「阿廖莎把薇斯纳逼退到地图最上边缘」演出完全不存在。
+- **根因**：vol5_5_boss 剧本按旧口径写死 wait event_count ROUND_START count 2 → enemies_leave；剧本 wait 词表没有「某单位阵亡」触发；vol5_6_after 只在 (62,44) spawn 阿廖莎后直接播对白；没有按固定 id 引用 BOSS 单位的手段（wave 单位都自动分配 unit_id）。
+- **修复**（用户 2026-12-30 提问确认：① 必须击杀元帅才结束；② 元帅 HP 归零后，元帅与薇斯纳从地图上方消失，其他人走向地图中侧下方消失；③ 阿廖莎 (62,44) 生成 → 走到薇斯纳旁 → 把薇斯纳逐格逼退到地图最上边缘 y≈1、阿廖莎跟随 → 镜头跟随 → 继续原文对白 172 行起）：
+  - 新增剧本 wait 触发词 unit_dead（config 参数）：ScriptDefinition.TRIGGERS、StoryRunner._wait_satisfied、ScriptWorld.unit_dead 基类 + StoryWorldAdapter 实现（遍历 scenario.units 找 config_id 匹配且 is_dead）、story_digest WalkWorld 桩、ARCH_GUARD 检查 9 自动覆盖；
+  - winter_palace.mjs：第 6 波元帅/薇斯纳带固定 unit_id 101/102；vol5_5_boss = 对白 150-165 → wait unit_dead(fatui_psychics_marshal) → chapter_done（删除 enemies_leave 与 ROUND_START×2）；vol5_6_after = 168-170 旁白 → spawn 阿廖莎 unit_id 103 @ (62,44) → move 103→(62,30) → 等 1.6s → camera follow 102 → move 102→(62,1) → move 103→(62,2) → 等 3.0s → remove_unit 102/101（recycle=true 消失，无 >> 标记）→ camera stop → 对白 172-188；vol5_7_epilogue = 我方 8 人 move_unit 到 (62,45)/中侧下方一排 → 等 1.4s → remove_unit×8 → objective_clear → level_clear（退场与 level_clear 之间不夹 wait，避免先跑战斗推进因 players_active==0 判负）；重跑 winter_palace.mjs，重签卷指纹与 digest，重建 map_editor/roster。
+- **守卫**：tests/test_vol5_boss_end_staging.gd（20 项，新增）：剧本校验接受 unit_dead；vol5_5_boss 等 unit_dead(fatui_psychics_marshal) 且无 enemies_leave/ROUND_START 旧等待；vol5_6_after 顺序断言（阿廖莎 id/格、先走到旁 → 薇斯纳到 (62,1) → 阿廖莎跟到 (62,2) → remove 102/101 → 才出现 172 行对白）；卷尾小队 8 人 y≥45 走位 + 退场 + 与 level_clear 之间无 wait；第 6 波固定 unit_id 101/102；StoryWorldAdapter.unit_dead 真实场景：元帅活着等待不满足、HP 归零后满足且章节完成（旧剧本无 unit_dead 词表、无此等待）。
+- **备注**：原「2 回合撤军」列在上一轮 REGRESSIONS（第 57 轮口径）；本轮按用户明确要求改口径并同步 第五章模块清单与复用边界.md / 手测清单.md。
+
+- **本轮门禁（2026-12-30 bug 1~10 修复，全量复跑）**：SUITES=326 · TOTAL=11402 · FAILSUITES=0 · WALL=114.6s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD = PASS；SMOKE_EXIT=0。vol5 digest compare PASS（10.6s）；卷指纹已重签；生成物新鲜度 3/3；check_volumes content vol5 PASS。修复清单见 doc/关卡说明/复仇者们/第五章10个bug修复记录_20261230.md。
+
+## 六十二、监视激活条件改为「任意远程武器」+ 双近战置灰悬停文案（2026-12-30 第 2 轮用户报障：bug 1）
+
+- **现象**：用户口径变更：监视不再由角色 JSON 手写 reactions 决定，而是**配备任意远程武器即可监视**（主/副任一远程）；优先远程主武器，主武器近战则用远程副武器；两者皆非远程 → 监视按钮保留但置灰，鼠标悬停信息必须是「监视不可用：该角色未装备远程武器」。
+- **根因**：旧模型 = 单位 reactions ∪ 武器 reactions（A-04），每个角色 JSON 手写 overwatch；主武器近战的角色（安妮西娅 sword_01+standard_pistol、马克西姆同）即使副武器是手枪也用不了监视；SkillCatalog 对无远程主武器直接返回 visible=false 隐藏按钮；文案是「没有远程主武器」。
+- **修复**：data/reactions/overwatch.json 加 requires_ranged_weapon=true（数据面唯一）；ReactionDefinition 解析；ReactionRegistry.granted_ids 对 requires_ranged_weapon 定义在 weapon 是远程时自动授予（显式 reactions 里要求远程的定义在近战武器下不授予）；新增唯一武器口径 ReactionRegistry.pick_ranged_weapon（主→副），SkillCatalog.overwatch_weapon 委托它，availability(OVERWATCH) 返回 visible=true/enabled=false/「监视不可用：该角色未装备远程武器」；BattleIntents 点击用同一把枪并 Reject+HUD；SkillSlot 当 reason 以技能名开头时 tooltip 直接用整句；AiDriver._submit_overwatch 同口径；清理 8 份玩家单位 JSON 里的 overwatch（不再保留平行数据面）。
+- **守卫**：tests/test_overwatch_grants.gd 重写为 8 项（真实玩家单位数据：所有带远程武器角色（9 名）授予、双近战不授予、主近战+副远程用副武器、可见但置灰且 reason/tooltip 精确等于文案）；test_ui_battle_skill_catalog 改 2 项（双近战可见但置灰+文案；主近战+副远程可用）；test_reaction_registry「无 reactions 有弓→授予、近战写 overwatch 也不授予」；test_content_pipeline 改「角色 JSON 不再写 overwatch，由远程武器自动授予」。
+
+## 六十三、黄区格不可执行：MoveRange(BFS) 与 A* 双真相（2026-12-30 第 2 轮用户报障：bug 4）
+
+- **现象**：[拒绝] 移动：行动构造失败（路径 13 步 / SPEED 6 / AP 2）：u8 -> (108, 37) —— 该格明明在黄区（MoveRange 说可达），点击却失败。
+- **根因**：两套固体判定不同步。MoveRange 的 BFS 每格现算 pathfinder.solid()（按 UnitState 当前状态：死亡/倒地/撤离不挡路）；A* 网格的固体只在 rebuild/sync_cell/grid 脏格时更新。敌人死亡、我方倒地/心控改阵营只改 UnitState，不标棋盘脏格 → A* 仍把尸体当 solid：BFS 认为 12 步可达、A* 绕路 13 步（>2×SPEED 判 impossible → MoveCommit.build 返回 null）或无路。
+- **修复**：BattlePathfinder 新增 refresh()（唯一刷新入口：消费 GridState 脏格 + 重算 _occupied_cells 占用表里所有格的固体，状态类变化无需标脏格也同步 A*），find_path/is_cell_solid/MoveRange.compute 都先 refresh；固体公式收口 _compute_solid_reason_for；find_path/steps_between/is_reachable/find_path_through_doors 加 pass_side（见 bug 7）；MoveRange 加 pass_side 且统一走 solid_for；BattleIntents.try_move / 说明分支、BattleBoardPresenter.recompute_move_range、full_flow_click_driver 同步传 side；A* 与 BFS 同规则同数据。
+- **守卫**：tests/test_move_single_truth.gd（24 项，新增，真实 BattleScenario+make_pathfinder+MoveRange+MoveCommit）：军击杀（force_death，不 sync）后 A* 立刻穿尸体、尸体格不可落点、远格黄区 6 步可达；倒地（enter_downed）同；**MoveRange 每个可达格 steps_of == find_path 步数，且 MoveCommit.build 一定成功、代价 ap/ends_turn 与 MoveRange 分档一致**（旧代码：A* 空路径/绕路 → 红）。
+
+## 六十四、友军挡住移动路线回归（2026-12-30 第 2 轮用户报障：bug 7）
+
+- **现象**：友军站在路线上会挡住移动（BFS/A* 都把活单位当固体 → 绕路或到不了）。
+- **根因**：occupant_blocks 对所有活单位一律阻挡，没有阵营区分；用户预期友军可穿过但不可停留。
+- **修复**：BattlePathfinder 新增 set_unit_side_lookup（BattleScenario.make_pathfinder 注入 unit_id→side）与 solid_for(cell, pass_side, ignore_units)：同阵营活单位可穿过，敌军/地形仍挡路，目标格（含友军格）不可作为落点；find_path(..., pass_side) 临时解除同阵营占用固体（不解除 to_cell），默认 pass_side=-1 维持旧口径不误伤其它调用方；MoveRange.compute(pass_side) 与 presenter 同步；AI 寻路（tactical_ai door_route 等调用 find_path_through_doors）后续随 AI 讨论调整（本轮不改敌人 AI 决策）。
+- **守卫**：tests/test_move_single_truth.gd：1 格宽走廊友军在中间 → 远格可达 6 步、路径经过友军格、友军格不可落点、停在友军格的 find_path 为空、默认口径仍阻挡（对照）；敌军挡路不可达；全部可达格与 A* 步数/MoveCommit 一致。
+
+## 六十五、哈士奇侧视图异常巨大（2026-12-30 第 2 轮用户报障：bug 5）
+
+- **现象**：召唤的哈士奇侧视图（east）异常巨大。
+- **根因**：PawnSprite.canvas_rect 按「整体内容高 = 1.6 格」定缩放，侧视宽度上限沿用人类侧视的 SIDE_MAX_WIDTH_CELLS=3（本意是头发/披风）；哈士奇素材三视图比例差极大（正面 42×107 细长、侧面 121×82 短宽，128 画布）→ 侧视按高 1.6 格被放大成 ~2.36 格宽，且转身时正/侧大小不一致（正面被宽 1 格钳制）。
+- **修复**：通用规则（无单位 id）：只有人形分层小人（除 body 外有 head/apparel/hair/headgear 层）走侧视 3 格上限；只有 body 的单层动物三视图共用**同一画布世界尺度**（三朝向宽≤1 格/高≤1.6 格最紧者）——哈士奇正/背/侧统一 1.06 格画布（正面高 0.88 格、侧面 1.00×0.68 格），转身不变大变小；数据可用 pawn.max_width_cells / side_max_width_cells 覆盖。
+- **守卫**：tests/test_husky_pawn_scale.gd（5 项，新增）：真实 fatui_husky.json pawn → 侧视内容宽≤1 格、高≤1.62、正/背/侧统一尺度、正面高≤1.1 格（小狗尺寸）；人形分层幽灵侧视仍走 3 格上限不被误伤（旧代码侧视 ~2.36 格宽 + 尺度不一致 → 红）。
+
+## 六十六、工程兵【火力支援】只出现 1 个轰炸区而非 2 个（2026-12-30 第 2 轮用户报障：bug 6）
+
+- **现象**：工程兵火力支援同时标定 2 名我方作战人员，却只出现 1 个 3×3 轰炸区。
+- **根因**：AiSkillPicker._pick_area_centers 每选一个中心就把落在它 3×3 内的其它目标标 covered 跳过（防重叠合并）→ 两名目标相邻时第二个目标被吞掉；与技能口径「以 3 名我方作战人员为中心，各自标定 3×3 轰炸区」矛盾。
+- **修复**：_pick_area_centers 改为最多选 max_targets 个**不同目标**（不按覆盖去重；按 3×3 内目标数→血量和→确定性坐标挑），每个目标各一个落弹区，重叠也各自登记/结算。
+- **守卫**：tests/test_vol5_fire_support_zones.gd（5 项，新增）：真实技能 JSON + 紧挨 2/3 目标 → 选中 2/3 个中心；真实 AI 工程兵施放 → 2 个落弹区各 9 格；AreaWarningLayer 画出 2 个区共 18 格（旧代码只有 1 个区 → 红）。
+
+## 六十七、薇斯纳 Alter 行动循环整体错位一回合（第一回合暴风瞬移、翔风剑第 2 回合才放）（2026-12-30 第 2 轮用户报障：bug 8）
+
+- **现象**：决战第一回合薇斯纳直接放成别的技能（暴风把全场瞬移推走，看起来像瞬移击倒），第 2 回合才放翔风剑（全屏打击），整条循环错位一回合。
+- **根因**：AiDriver._fixed_cycle_decision 用 (session.round_number() - 1) % 4 取 action_cycle —— 用**全局大回合号**计数；BOSS 在第 6 波晚入场（或上一波多打几回合），首手落在循环中段（例如 round-1 % 4 == 3 → 暴风），之后才轮到 index 0 翔风剑。
+- **修复**：UnitState 新增 action_cycle_cursor（成功施放一次固定循环技能 +1，从 0 开始；advance_action_cycle 由 AiDriver.submit_one 在 cycle_decision && last_submitted 时调用，AP 不够的 END_TURN 不算）；_fixed_cycle_decision 用 cursor % size；to_dict/load_from_dict 仅对带 action_cycle 的单位持久化 cursor（普通单位形状不变）。
+- **守卫**：tests/test_vol5_boss_cycle_cursor.gd（8 项，新增）：真实场景先走 2 个大回合（round=3）再让 BOSS 晚入场 → 4 手严格 wind_sword→parallax→slash→storm（首手在大回合 4；旧代码首手 = index 3 暴风 → 红）；cursor 存档往返还原、普通单位不写该键；原 test_vol5_boss_cycle 8 项仍绿。
+
+## 六十八、元帅被击杀后显示尸体 + 未走到上边缘消失（2026-12-30 第 2 轮用户报障：bug 9）
+
+- **现象**：元帅被击杀后屏幕上留着尸体（压暗躯体+叉）；用户要求不显示尸体，小人立刻以【平常移动速度】（不是瞬移）移动到地图中部上边缘消失。
+- **根因**：UnitView 对 is_dead 永远画尸体；剧本 vol5_5_boss 在 unit_dead 后直接 chapter_done，没有元帅走位消失演出；原 vol5_6_after 里 remove_unit 101 是直接消失；port.move_unit 逻辑立即落格 + 0.10s 固定动画（且同步器每帧会抢位置），没有「视觉先走完再落格/可按 wait 等待」的能力。
+- **修复**：数据面 unit JSON death_visual="stand"（元帅）→ UnitState 解析，UnitView 对 dead 且 stand（或演出姿态）画站立小人、不画尸体/叉/血条/状态图标（新增 draws_corpse() 断言用）；StoryActionPort 新增通用 stage_walk：真实寻路路径、**普通移动速度**（host.move_seconds 每格，视图先走、走完才 grid.place_unit 逻辑落格；sync_positions/move_view 跳过 stage_walking 视图，避免抢位瞬移；pacing_enabled=false 测试里立即落格），支持相对锚点/朝向锁定/站立姿态；host.move_unit 带 stage 字段走 stage_walk；camera follow 改用视图当前位置换算格（走位中镜头跟得上）；StoryRunner wait cell_reached 支持 relative_to+offset 并用 unit_cell 兜底（死亡但仍登记在 grid 的走位单位也能判到达；unit_at 语义不变）；winter_palace.mjs vol5_5_boss = wait unit_dead → camera follow 101 → move_unit 101→(62,1) stage_pose → wait cell_reached 101 (62,1) → remove_unit 101(recycle) → camera stop。
+- **守卫**：tests/test_vol5_boss_end_staging.gd 重写为 33 项（剧本结构 + 真实 StoryHost/Port/BattleUnitViews/UnitView/真实 winter_palace 地图）：元帅死亡瞬间 draws_corpse=false（旧代码 true）；走位中 stage_pose=true 且 corpse_ever_drawn=false；走位多帧中途位置（非瞬移）、逻辑格仍留在原地；路径终点=上边缘 (62,1) 后才消失（removed；旧代码无 stage_walk/直接瞬移或留尸体）。
+
+## 六十九、终章阿廖莎/薇斯纳 Alter 演出（2026-12-30 第 2 轮用户报障：bug 10）
+
+- **现象**：用户要求：(1) 阿廖莎出现后移动到薇斯纳 Alter 小人的正下方 2 格；(2) 阿廖莎背对镜头、薇斯纳 Alter 正对镜头，两个人一起后退到地图中部上方边缘，不消失；(3) 播放台词，台词播放完之后切到 CG 部分。旧实现是阿廖莎走到硬编码 (62,30)、薇斯纳到 (62,1)、阿廖莎到 (62,2)，然后 remove_unit 102/101 消失。
+- **根因**：剧本只能写绝对格（薇斯纳战中是动态位置）、没有朝向锁定走位、旧演出把两人移除了。
+- **修复**：stage_walk 支持 relative_to+offset（目标格按锚点实时算，被占/越界就近螺旋找空格）与 face+keep_facing（走位不自动转向：薇斯纳 face=south 正对镜头朝北后退、阿廖莎 face=north 背对镜头前进）；winter_palace.mjs vol5_6_after = 旁白 168-170 → spawn 阿廖莎 103@(62,44) → move 103 relative_to 102 offset [0,2] → wait cell_reached relative → camera focus → move 102→(62,1) face south keep_facing + move 103→(62,3) face north keep_facing（同时开始）→ 等两人 cell_reached → **不 remove_unit** → 原文对白 172-188（182 行 set_background Vesna_Alyosha.png 切 CG）。
+- **守卫**：test_vol5_boss_end_staging.gd（33 项，含真实演出）：薇斯纳真实位置偏离中线 (63,29) → 阿廖莎走到 (63,31)（动态相对，旧硬编码会错）；相对走位普通速度逐格；两人同帧都在走、走位中逻辑格留在原地、视图中途位置；朝向 north/south 且走位中保持锁定；一起到 (62,1)/(62,3)；到顶后不消失、台词期间站位与视图保持；就位后播放台词（首句非空）且 CG 背景在就位后才可见（arrived 前 bg=false）；章节跑完两人仍 not gone。
+
+- **本轮门禁（2026-12-30 第 2 轮 bug 1/4/5/6/7/8/9/10 修复；敌人 AI bug 2/3 按用户要求暂缓，待讨论）**：SUITES=330 · TOTAL=11463 · FAILSUITES=0 · WALL=118.9s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD = PASS；SMOKE_EXIT=0；vol5 digest compare PASS（3 分片 ok=6，WALL=11.6s）；卷指纹已重签；生成物新鲜度 3/3；test_doc_integrity 39；check_volumes -Scope content -Vol vol5 PASS。修复清单见 doc/关卡说明/复仇者们/第五章第2轮bug修复记录_20261230.md。
+
+## 七十、悔棋回滚后再次踏入刷怪区不刷怪（2026-12-31 用户报障：bug 1）
+
+- **现象**：踏入刷怪区（触发当前波刷出）的一步按悔棋退回后，再次进入刷怪区，怪不刷出来了。
+- **根因**：BattleTransaction.restore 只从 scenario.units 数组删掉「快照之后新增的单位」，没有清理按 unit_id 索引的派生表（scenario._by_id / _main_weapons / _side_weapons / _unit_configs / _ai_* / _patrols）以及 TurnManager._units / session.units / 反应模块；下一次刷波按 max(units)+1 重新分配 id 时撞上陈旧 _by_id 记录 → scenario.spawn_unit 报「unit_id 重复」→ WaveSpawner 生成失败、director 不 mark_spawned → 之后每次 tick 重试都撞同一个 id，永远刷不出来。BattleSnapshot.apply（重试/读档）同样直接删数组，同类陈旧记录。
+- **修复**：BattleScenario.discard_unit（唯一回收入口：从 units 数组移除 + 清全部 unit_id 索引表 + grid.remove_unit）；BattleSession.unregister_reactions_of(unit_id)；BattleTransaction.restore 改走 discard_unit 并同步 turn_manager.remove_unit / session.units.erase / unregister_reactions_of；BattleSnapshot.apply 用 discard_unit；WaveSpawner._on_wave_requested 半波失败时回滚本波已生成单位（不留半波/不重复 id）。
+- **守卫**：tests/test_battle_undo_wave_region.gd（13 项，新增，真实 BattleScene 冬宫地图 + 真实像素点击 + 真实悔棋按钮）：u2 真实点击走进 A2 刷怪区 1 带 (6,38) → 波 1 刷出 ids[9..12]；点真实悔棋按钮 → 退回 (2,38) 且波 1 的 scenario.unit_by_id/武器/grid/turn_manager/session.units/视图全部无残留、spawned=[]；再次真实点击走进 (6,38) → 波 1 重新刷出 4 名 [9..12]、零错误（旧代码：unit_id 重复、spawned 永远空）。
+
+## 七十一、偏差打击应贯穿全屏 + 剑气以速度飞出 + 翔风剑/偏差打击特效太快（2026-12-31 用户报障：bug 2）
+
+- **现象**：偏差打击两条 45° 刀光只有 3 格短光；剑气特效原地闪一下（0.8s）没有飞出过程；翔风剑/偏差打击特效都太快看不清。
+- **根因**：StrikeShapePolicy 的 slash 分支把 skill.radius=3 当射线长度（AreaStrikeFormula.slash_ray_cells 只生成 1..3 格）；vesna_alter_slash_area 配的是 image+animate 0.8s，事件规则 primitive=area → play_area 抽稀格原地同时播图；vesna_alter_wind_sword_area.line 固定 duration=0.55s，150 格横剑 0.55 秒跨全图。
+- **修复**：StrikeShapePolicy slash 用地图尺寸 max(w,h)+2 当射线长度（贯穿到地图边缘；未改 AreaStrikeFormula 纯几何）；skill JSON 描述同步。新增 SkillEffectLayer.play_rays + BattleFxDirector 的 ray_sweep primitive：AREA_STRIKE(vesna_alter_slash) 每个射线区一枚 jianqi_diag 剑气，从 Boss 格心沿射线方向以 cells_per_second=24 匀速飞到最远格（min_duration 1.2s，末尾淡出），日志 fx_event:ray_sweep；vesna_alter_slash_area 改为 ray 配置。翔风剑 line_sweep 改按格数算速度：line.cells_per_second=30 / min_duration=0.8 / fade=0.35（150 格横剑约 5s、50 格纵剑约 1.67s）。
+- **守卫**：tests/test_vesna_slash_fx.gd（14 项，新增）：真实技能 JSON + 150×50 网格 → 偏差打击两条射线各 [21,28] 格贯穿到地图边界、从 Boss 相邻格起连续有序（旧代码各 3 格）；事件规则 ray_sweep；play_rays 起飞点=Boss 格心、朝向=射线方向、0.35s 时飞到 28.8%（匀速飞出）、时长 1.2s；翔风剑 150 格≈5.00s / 50 格≈1.67s，100 格横剑 0.5s 只飞到 <30%（旧 0.55s 已走完 90%+）；真实 BattleFxDirector 收到 AREA_STRIKE 建出 ray_sweep 节点+日志。test_strike_shape_policy（7）与 test_wind_sword_lines_fx（11）同步更新。
+
+## 七十二、阿廖莎小人显示成愚人众线列军（2026-12-31 用户报障：bug 3）
+
+- **现象**：终章演出阿廖莎的小人贴图变成了愚人众线列军（用户先触发了 bug 1 刷怪区悔棋，之后流程错乱）。
+- **根因**：与 bug 1 同源：回滚/快照残留旧单位记录与旧视图。固定 unit_id=103 的剧本单位入场时：scenario.unit_by_id(103) 可能命中陈旧记录，且 views[103] 仍是旧线列军视图；BattleUnitViews.spawn_unit 见 views.has(id) 直接 return 复用旧视图；固定 id 撞车时新单位装配报「unit_id 重复」/旧记录与旧视图被 stage_walk 当阿廖莎驱动 → 阿廖莎显示为线列军。
+- **修复**：StoryActionPort.spawn_unit 对同固定 id 的已离场/阵亡旧单位先彻底回收（turn_manager.remove_unit / session.units.erase / unregister_reactions_of / discard_corpse / unit_views.despawn / scenario.discard_unit）再装配新单位；BattleUnitViews.spawn_unit 对同 id 但 unit 不同的陈旧视图 queue_free 后重建（只换视图，不动 grid 上的新单位）；BattleScenario.discard_unit 清所有按 unit_id 索引的表。
+- **守卫**：tests/test_alyosha_spawn_identity.gd（10 项，新增）：预置已阵亡 fatui_line_infantry u103 + 旧线列军视图 → 真实 port.spawn_unit 阿廖莎 103：装配记录只剩 1 个 u103 且 config=alyosha、主武器 sniper_01、视图 body=preset/bodies/naked_male（不是 fatui_line_infantry）、旧视图已释放、session.units 与 turn_manager 的 u103 都是阿廖莎；另测视图层同 id 陈旧视图替换防御。tests/test_vol5_boss_end_staging.gd 新增真实演出断言（阿廖莎视图 unit/config/pawn 素材正确，35 项）。
+
+## 七十三、镜头跟随一顿一顿（2026-12-31 用户报障：bug 4）
+
+- **现象**：演出镜头跟随单位时不平滑，一格一顿。
+- **根因**：CameraController.follow_unit 把 provider 返回值强制当 Vector2i（格子坐标），镜头目标每 32px 跳一格；StoryActionPort.follow_unit 还把视图位置 BoardInteraction.cell_of 成格子；同时 UnitView.move_along_path 逐格 await 补间，格间有断帧。
+- **修复**：CameraController._process 支持 provider 返回 Vector2 连续世界坐标（兼容旧 Vector2i 格子坐标），平滑改为帧率无关指数平滑 1-exp(-FOLLOW_SPEED*dt)；StoryActionPort.follow_unit 直接返回 view.position（没有视图回落格心）；UnitView.move_along_path 新增 continuous 参数（一个 Tween 串起所有路径点，逐格间无 await 断帧），stage_walk 使用 continuous=true。
+- **守卫**：tests/test_camera_follow_smooth.gd（5 项，新增）：连续 Vector2 目标以 240px/s 移动 140 帧 → 相机每帧都有位移（0 停滞帧）、帧位移 3.84~4.00px（比值 1.04 无格子台阶）、位置连续小数；30fps 与 120fps 1 秒后位置差 0.00px（帧率无关）；旧 Vector2i 格子 provider 兼容收敛到格心。tests/test_vol5_boss_end_staging.gd 新增真实演出断言：follow provider 返回 Vector2 且与小人视图位置一致、相机逐帧移动 81 帧（35 项）。
+
+- **本轮（第 3 轮）门禁**：全量并行 **SUITES=334 · TOTAL=11509 · FAILSUITES=0 · WALL=115.2s**（新增 4 套件 42 项 + 更新 3 套件 +4 项）；ARCH_GUARD=PASS · FRESH_GUARD=PASS · COMMIT_GUARD=PASS · SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.3s，技能/特效/相机改动后重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS。
+
+## 七十四、薇斯纳 Alter【暴风】把自己也推走了（2026-12-31 用户报障：暴风施放时自己不会位移，免疫自己的技能）
+
+- **现象**：薇斯纳 Alter 施放【暴风】时，自己也被向下强制位移 9~12 格。
+- **根因**：StormAction.step 遍历 units 时只过滤 is_active()，没有排除施放者自己。
+- **修复**：StormAction.step 跳过 unit.unit_id == caster.unit_id（施放者免疫自己的技能）；pushed_units / moved_total 只统计被推的其他人；data/skills/vesna_alter_storm.json 描述/注释改为「除自己以外的所有单位…施放者免疫自己的技能」。
+- **守卫**：tests/test_vol5_storm.gd（19 项，更新）：纯逻辑 BOSS 留在 (2,2) 不动、其余 3 人（含友方/敌对）各被推 9~12 格、pushed_units==3 且 moved_total==其他人和；真实 AI 流程 BOSS 始终留在起始格 (2,2)。旧代码 4 项红（BOSS dy=12 被推到 (2,14)、pushed_units=4、真实流程 BOSS 被推到 (2,23)）。
+
+## 七十五、决战开场舞台描述被当台词播 + 接入灵能漩涡与传送中央区域（2026-12-31 用户报障）
+
+- **现象**：剧本 150-151 行【特效：地图上展开一个巨大的灵能法阵，随后屏幕渐渐黑屏……与一众妖精士兵正面相对的，则是第七近卫军最强大的灵能士兵：伊万·赫里斯托福罗维奇·巴格拉米扬元帅，与薇斯纳·丝翠维莎。】作为旁白文本出现在游戏里；用户要求那只是舞台描述不是台词，实际演出改为：所有没有进入地图中央区域的人脚下出现灵能漩涡（game_material 生成贴图），随后这些人被传送到中央区域准备 BOSS 战。
+- **根因**：game/tools/mapgen/winter_palace.mjs 的 storySteps 只识别单行【背景：】/【音乐：】/【角色】：，其它【…】一律转成 narrate；跨行的描述被拆成两条旁白；且没有对应的传送演出动作与传送逻辑。
+- **修复**：① mapgen 新增 isStageDirectionStart：括号【…】舞台描述块（含跨行）整块跳过，不进入游戏文本；vol5_5_boss 开头改为真实脚本动作：psionic_vortex(area [50,0,25,50], side PLAYER, effect psionic_vortex) → wait time 1.2s → psionic_teleport(area, dest_area [51,1,23,48], dest_cells 8 个广场中心优先格, anchor [62,25], face north) → camera focus 中央广场 → 原 155-165 行对白。② StoryActions.ALL/SCENE_HANDLED 与 StorySkipPlanner 登记（psionic_vortex = DROP 纯表现；psionic_teleport = REPLAY 世界副作用）。③ BattleStoryHost 新增两个动作处理 + 章节开始/重开时清漩涡。④ StoryActionPort.psionic_vortex / psionic_teleport：区域外 side 方非离场单位（sort unit_id）；dest_cells 优先、不足从 dest_area 按离 anchor 曼哈顿距离补空格（必须可走/未被占/非道具）；落格失败回滚；传送后视图立即贴新格心并面向 north；传送完成清漩涡。⑤ BattleUnitViews.teleport_unit；新表现层 scripts/ui/battle/psionic_vortex_layer.gd（挂 MapRoot z=4，在区域预警 z3 之上/单位层 z7 之下；读 skill_effects.json 的 psionic_vortex：image.scale 0.035、rotation_deg_per_second 150、scale_amplitude 0.05、0.18s 淡入）；BattleScene 创建并 bind_story_fx。⑥ 贴图走 game_material image 管线：job imy9yv3d66ff453（reviewMode auto，1 张，自动审核通过；2048×1366 原生透明底）→ game/assets/ui/char_skill_assets/shared/psionic_vortex.png（+ .import）；data/skill_effects.json 新增 psionic_vortex 条目并登记 job id。
+- **守卫**：tests/test_vol5_psionic_teleport.gd（35 项，新增；真实冬季宫殿地图 + 真实 StoryRunner/BattleStoryHost/StoryActionPort/BattleUnitViews/Camera/PsionicVortexLayer）：vol5_5_boss 无「灵能法阵/特效：/与一众妖精士兵正面相对/…元帅」文本（0 条）；步骤顺序 漩涡(0)→等待 1.2s(1)→传送(2)→镜头(3)→对白(6)；参数/StoryActions/SkipPlanner/效果配置/贴图 2048×1366/import sidecar/job id 校验。真实演出：8 名我方中 u1 预先放在中央 (61,27) → 仅区域外 7 人脚下出现漩涡（count=7、位置=各自原格心、贴图=psionic_vortex、alpha 可见、fx_kind 元数据、等待期内 7 人仍在原格）；传送后 7 人全部在中央区域内互不重叠且命中 7 个优先格、u1 不动、敌方 101/102 不动、7 个视图贴新格心且面向 north、漩涡清空、相机对准 (62,26)；日志无「动作未实现/失败」；dest_cells 为空回退最近空格（u2→(62,25)）；落点不足返回 ok=false + 可读原因且所有单位原格不动。旧代码：150-151 行作为 narrate 命中 2 条且无 psionic 动作 → 红。
+
+- **全流程抓到的同源缺陷（已一并修）**：真实 BattleScene 里剧本改格位后场景的交互态没刷新——① 灵能传送后 battle.move_range.origin 仍是传送前旧格（全流程 bot 日志：actor u7@(61,26) 但 mr.origin=(90,35) → 点合法新落点被拒「移动落点不在 MoveRange 内」）；② 尾声普通剧本 move_unit 移动 actor 后同样残留旧 origin（actor u7@(61,46) 但 mr.origin=(57,24)）。修复：StoryActionPort 新增具名信号 units_teleported(moved)（传送成功发出）；BattleScene 连接 _on_story_units_teleported：清悔棋记录（BattleUndoController.clear，旧快照不能跨传送悔棋）→ 刷新视图 → 当前玩家回合则重选 actor/重算 MoveRange/刷技能栏·顶栏·信息栏·悔棋按钮/同步棋盘与 HUD（否则清空 move_range）；另在 _process 的 story_host.tick 之后加 _refresh_stale_move_range：推进器停着且选择模式为 UNIT 时，若 move_range.origin 与当前 actor 实际格不一致就按实际格重算并同步棋盘（幂等自愈，覆盖所有剧本 move_unit/stage_walk/传送；靶场瞄准/探身预览进行中不抢刷新，避免 _sync_view 清掉预览线——test_target_peek_preview_click 抓到并已守卫）。真实场景守卫（test_vol5_psionic_teleport 第 ④ 节，9 项）：真实 BattleScene 进 A2 战斗（actor u2@(2,38) / move_range.origin=(2,38)）→ 真实 story_port 漩涡 8 人贴图（MapRoot 下 z=4 < 单位层 z=7）→ 真实传送 8 人进中央 → move_range.origin 变 (61,25)==新格、视图贴格心且 facing=north、选中/棋盘范围同步、悔棋记录清空、漩涡清空；再走普通 story_port.move_unit(actor,(62,30)) → 2 帧后 move_range.origin 自愈到 (62,30)（旧代码停在 (61,25)）。
+
+- **本轮（第 4 轮）门禁**：全量并行 **SUITES=335 · TOTAL=11547 · FAILSUITES=0 · WALL=111.9s**（新增 test_vol5_psionic_teleport 35 项 + test_vol5_storm 19 项）；ARCH_GUARD=PASS · FRESH_GUARD=PASS · COMMIT_GUARD=PASS · SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.3s，重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS；test_vol5_full_click_flow 8/0（v0→序章→6 波→灵能传送→BOSS→阿廖莎/薇斯纳演出→尾声→level_clear）。
+
+## 七十六、决战 BOSS/传送站位按地标调整（2026-12-30 用户反馈：传送位置太靠上直接贴薇斯纳脸）
+
+- **现象/需求**：决战开场传送把我方传到广场正中心（y25/26）直接贴到薇斯纳脸上；用户指定按地图地标排位（均在中侧正中间 x=62）：
+  - 薇斯纳：与最上一排蜡烛齐平（蜡烛 x60/64,y18）→ **（62,18）**；
+  - 灵能兵元帅：与上数第二排蜡烛齐平（蜡烛 x60/64,y24）→ **（62,24）**；
+  - 被传送的我方：中侧下方、与两个象棋桌（x53/x71,y38）大致齐平（允许差两行）→ **两排 y37/y38、列 x59/61/63/65**。
+- **修复**：game/tools/mapgen/winter_palace.mjs：第 6 波 BOSS 出生格改为 marshal [62,24] / Vesna [62,18]；vol5_5_boss 的 psionic_teleport dest_cells 改为 [[59,37],[61,37],[63,37],[65,37],[59,38],[61,38],[63,38],[65,38]]、anchor [62,38]；镜头1 focus cells [[55,18],[69,26]]（中心 (62,22)，框住两排蜡烛的 BOSS）；台词后新增镜头2 focus cells [[55,26],[69,36]]（中心 (62,31)，框住元帅 y24 与我方 y37/38）；重新生成 data/maps/winter_palace_01.json 与生成物。
+- **守卫**：tests/test_vol5_psionic_teleport.gd（39 项，更新）：第 6 波 BOSS 坐标 = (62,24)/(62,18) 且与 map.json 蜡烛行 18/24 对齐；传送 dest_cells 行 37/38 与象棋桌行 38 差 ≤2 且居中 x55..69、anchor (62,38)；步骤顺序含镜头1/镜头2 中心 (62,22)/(62,31)；真实 StoryHost 演出 7 名区域外我方落点在 y36..40、u1 不动、BOSS 不被传送；真实 BattleScene 传送后 actor→(61,37) 且 move_range 自愈；落点回退最近 anchor(62,38) 空格 (62,38)；失败路径不静默。test_vol5_boss_end_staging.gd 35 项仍绿。
+
+- **本轮（位置调整）门禁**：全量并行 **SUITES=335 · TOTAL=11551 · FAILSUITES=0 · WALL=105.6s**；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS；SMOKE_EXIT=0；vol5 digest compare PASS（ok=6 ×3 seed，11.0s，重签）；卷指纹重签；生成物新鲜度 3/3；test_doc_integrity 39/0；check_volumes -Scope content -Vol vol5 PASS；test_vol5_full_click_flow 8/0（新站位全流程通过）。

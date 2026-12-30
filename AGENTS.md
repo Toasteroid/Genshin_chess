@@ -300,6 +300,8 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
 | `--import` | **6.1s** | 60s |
 | 冒烟 `--quit-after 60` | **0.8s** | 30s |
 | 起游戏 + 截图（MCP） | 6–12s | 40s |
+| 每章 digest 对拍（`game/tools/run_digest.ps1`，卷/关卡×seed 并行 24 进程） | **~130s**，临界路径 = `vol5/winter_palace_01` 单 seed **97s**（2791 步）；最轻分片 `vol5/vol5_open@0` 8.5s（**串行单卷 254s / 全卷串行 ~300s，禁用**） | 后台 + 60s 一窗轮询，**不许递增等待** |
+| 每章卷指纹 `volume_fingerprint.gd` compare / save | **2s** | 30s |
 
 ### 10.2 规则
 
@@ -310,6 +312,7 @@ Godot 项目根目录为 `Genshin_Chess/game/`。
    全量回归**一律用并行脚本** `game/tools/run_all_tests.ps1`（默认按 CPU 自动，本机 24 路约 80s；8 路约 125s），不要再串行干等更久。
 5. **禁止把"未知"当借口**：时长未知就先跑一个最小样本（1 套件 / 1 次 smoke）。
 6. 失败排查同理：先用**单套件**复现（1–8s），不要一上来跑全量。
+7. **长任务先拆并行，不是加等待**（2026-12-29 用户纠正）：某条门禁超过 90s 时，先量出**单分片**耗时（例：digest 全卷 300s = vol5 单卷 254s = 3 个 seed × 85s），把分片拆到进程级并行（`run_digest.ps1` 按 `卷@seed` 起 15 个进程 → ~110s），再给 timeout；**禁止**用「再等 300s / 再等 240s」把超时往上堆。分片要能单独验（`-Volumes vol5`），改哪卷验哪卷。
 
 ---
 
@@ -886,6 +889,7 @@ tools/run_all_tests.ps1                    # 全量
 | 小人身上的**一过性文字** | 三处各画各的：`BattleFx._spawn`+DamagePopup（飘字）/ `UnitView` 的 OVERWATCH 计时 / `RetreatMarker`（留痕，仍在原地） | **`FloatTextLayer`（层）+ `FloatTextComponents`（组件目录，11 个组件）**：唯一入口 on_event / on_miss / on_overwatch；常态文字仍归 `UnitView._draw` | `test_float_text_layer` + ARCH_GUARD 禁令表（handle_event/spawn_miss/DamagePopup、show_overwatch_callout/_callout_left） |
 | 剧本 wait 触发词表 | 校验器与运行时各抄一份 wait 分支 | **`ScriptDefinition.TRIGGERS` + `StoryRunner._wait_satisfied` 分支**（单一词表） | ARCH_GUARD 检查 9（TRIGGERS ↔ 分支一致，先红后绿） |
 | 被动反应（借机攻击） | 无 | **`InterruptContext.Point.MOVE_TILE_PRE` + `data/reactions/opportunist.json`（passive=true）+ `OpportunistModule`**；`BattleScenario.make_session` 按 passive 自动登记 | `test_maxim_skills` + ARCH_GUARD 检查 10（反应 module 有构造器、被动反应有单位声明，先红后绿） |
+| 反应触发模式（受击反击） | 无（不新建第二个反击模块类） | **`CounterFireModule` 的 `params.trigger`（`action` 缺省 / `damaged` = 只认 `DAMAGE_DEALT` 且 subject=自己）+ `data/reactions/fatui_tenacious_winter.json`** | ARCH_GUARD 检查 10b（trigger 白名单 + `damaged` 必须声明 `DAMAGE_DEALT`，先红后绿）+ `test_vol5_tenacious_winter` |
 | 初始 Hediff（军事演习等） | 无（原 Hediff 只能技能/装备临时挂） | **关卡/波次单位条目 `start_hediffs` → `BattleScenario._apply_start_hediffs_for`（make_session 初始 / spawn_unit 波次）**；被动 `effect:start_hediff`（幽灵）只读 `data/hediffs/<id>.json` | ARCH_GUARD 检查 11（start_hediffs / start_hediff 引用必须存在，先红后绿）+ `test_t8_enemies` |
 | 训练假人 / 脚本待机单位（scripted_idle） | 无（原仅用于行动轴/巡逻） | **关卡 `script.idle_units` → `BattleScenario._apply_units` 标 `UnitState.set_scripted_idle(true)`**（按章 spawn 的训练假人也按 id 标）；`TurnManager` 与 `BattleSession.clear_context()`（enemies_alive）统一读该标记；敌情简报（T12）必须同源排除 | `test_vol3_map_level`（清场/行动轴，56 项）+ T12 简报守卫 |
 | 开场红框/标题卡 | 无 | **剧本动作 `title_card` / `title_card_hide` → `BattleStoryHost` → `StoryView.show_title_card/hide_title_card`**（停留 5 秒由剧本 `wait time` 驱动，文本只来自剧本） | `test_story_action_registry` + `test_story_skip_planner` + `test_vol3_script` + `test_vol3_training_mechanics` |

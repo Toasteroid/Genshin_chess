@@ -301,3 +301,73 @@ node game/tools/tests/test_doc_integrity.mjs                   # 文档完整性
 `run_all_tests.ps1` 的正常输出形如：`ARCH_GUARD=PASS` / `COMMIT_GUARD=PASS` / `SUITES=198 TOTAL=6913 FAILSUITES=0 WALL=86s` / `SMOKE_EXIT=0`。
 
 新增依赖必须在提交说明里写方向；反向边一律回退。
+
+
+## 9. 多格单位 / 多格 BOSS / 特殊部位 BOSS —— 接口契约（2026-12-29 用户指令，**预留、尚未实现**）
+
+> 用户已定的未来开发方向：**多格我方单位、多格敌方单位、多格 BOSS、具有特殊部位的 BOSS**（多格 BOSS 的部分格子是特殊部位，瞄准并伤害这些格子会触发 BOSS 的效果）。
+> 本章只写**接口契约**（数据面 / 各所有者 / 调用口 / 不变量），不写实现。实现时按 §15.2 superset 规则落在现有模型上，**不许另起平行系统**。
+> 当前代码是「1 单位 = 1 格」（`GridState.get_cell_of(unit_id) -> Vector2i`、`get_occupant(cell) -> int`），下面每条都是它到多格的**唯一扩展点**。
+
+### 9.1 术语与不变量
+
+- **footprint（占格集合）**：单位占据的 `Array[Vector2i]`；1×1 单位 = `[get_cell_of(id)]`（现有语义的退化情形）。
+- **anchor（锚点）**：footprint 里的一格，**保持 `GridState.get_cell_of(unit_id)` 的返回值语义 = 锚点**（所有「单位站哪儿」的老调用点先继续可用）。
+- **part（部位）**：BOSS 专属，`{id, cells（相对锚点的偏移数组）, hp, hp_max, effects}`；**parts 的 cells ∪ 本体格 = footprint，且互不重叠**。
+- 不变量：① 同格只能有一个占用（§14 登记行继续成立：多格也要保证 footprint 之间不重叠）；② footprint 任何一格 `get_occupant(cell)` 都返回该 unit_id；③ 锚点必须在 footprint 内；④ 部位伤害只经 `UnitState` 写入口。
+
+### 9.2 数据面（unit JSON，新增、缺省即 1×1）
+
+```json
+"footprint": {"cells": [[0,0],[1,0],[0,1],[1,1]]},          // 相对锚点；缺省 [[0,0]]
+"parts": [{"id": "core", "cells": [[1,1]], "hp": 40, "hp_max": 40,
+           "on_damaged": [{"effect": "…", "params": {…}}]}]
+```
+
+- 属于 §12.3「单位私用内容」：**只声明数据**，效果走公用效果表（与 `skill_effects` / `reactions` 同思路，别在 BOSS 脚本里写公式）。
+- **ARCH_GUARD 11f 已落（第 21 轮）**：`footprint.cells` 必须含锚点 `[0,0]`；`parts[].cells` 不许占锚点、不许越出 footprint；`id` 唯一非空；`0 < hp <= hp_max`（先红后绿：探针坏 3 项 → 删探针后 19 项 0 失败）。
+
+### 9.3 各所有者的接口（全部是**现有类上的新增方法**，不新建类）
+
+| 所有者 | 现在（1×1） | 新增接口（多格） | 不变量 / 备注 |
+|---|---|---|---|
+| `GridState` | `get_cell_of(id)->Vector2i`、`get_occupant(cell)->int`、`place_unit(id, cell)`、`remove_unit(id)`、`is_walkable_for(cell, mover, cb)` | `get_cells_of(id) -> Array[Vector2i]`（1×1 返回 `[get_cell_of(id)]`）、`set_footprint(id, cells)`、`place_unit(id, cell, cells = []) -> bool`（落位失败返回 false，§14） | `get_cell_of` 仍是**锚点**；`get_occupant` 对 footprint 任意格都返回 unit_id；`is_walkable_for` 用「mover 若多格」的占用口径（先按 mover 当前 footprint 平移判定） |
+| `UnitState` | `_hp / _shield / apply_damage(amount)`、`to_dict/load_from_dict` | **已落（第 24 轮）**：`_setup_parts(config)` 读 `parts[]`、**`part_at_offset(offset: Vector2i) -> Dictionary`**（口径 = 命中格 − 锚点；无部位 {}）、`parts_state() -> Array`（真实快照）。**待做**：`part_hp(part_id)`、`apply_part_damage(part_id, amount) -> DamageOutcome`、`footprint_cells()`、部位 hp 进 `UnitSerializer` | **唯一写入口**：部位伤害 → 部位 hp（`UnitState` 里存，随 `to_dict` 存档 → **序列化字段加进 `UnitSerializer`**）；部位 hp 归零的效果走 9.4；本体 HP 扣到 0 的既有规则不变 |
+| `CombatTarget` | 目标 = 单位（整只） | **已落（第 19/24 轮）**：`hit_cell` / `part_id` 只读字段；`for_unit(p_unit, p_override, p_hit_cell, p_anchor_cell)` 给 anchor + hit_cell 时用 `part_at_offset(hit_cell − anchor)` 解析 part_id；老签名（<=2 个可选参）保持可用 | 一个目标 = (单位, 命中格)；**不是第二套开火链**：仍进 `AttackResolver` |
+| `AttackResolver` | 吃 `defender_cell = get_cell_of(defender)` 算 LoS/掩体/命中 | **已落**：aim_cell / ShotResult.part_id（第 22 轮）、aim_cell 作为 LoS/掩体/距离的防守方格（第 23 轮，x<0 仍用 defender_cell）；**待做**：伤害转 `apply_part_damage`（部位 hp 归集） | 掩体等规则不改（格子口径已支持任意格）；`preview_volley` 同签名扩展，UI 只读 |
+| `AreaStrikeCastAction / AreaStrikeAction / AreaStrikeFormula` | 以「中心格」的 3×3 / 5×5 去角 | **已天然多格**：`cells_for` 已按格工作；**已落（第 20 轮）**：`AreaStrikeAction` 命中判定 = `area ∩ get_cells_of(unit_id) ≠ ∅` | 一次落弹对同一单位只结算一次（按单位循环结算，多格不重复扣血）；守卫 `test_area_strike_footprint` |
+| `EnemyIntentPresenter` / `TacticalPosition` / `ai_skill_picker` | 距离 = 锚点到锚点 | 距离改为「footprint 间最小格距」；`_pick_area_centers` 的覆盖计数用 footprint∩area | 只读；不改 AI 决策形状 |
+| `UnitView` / `BattleUnitViews` | 视图 = 单格位置 | 视图按 footprint 画（`pawn_layers` 逐格或整体），部位高亮 = 逐格叠加层；`FloatTextLayer` 飘字锚点可给到 **格** 而不是单位 | 表现层只读 `footprint_cells()/parts_state()`，不写状态 |
+| `BattleTransaction`（悔棋） | 按所有者入口捕获 | **已落（第 27 轮）**：`grid.duplicate_state()` 带 `footprints`（非 1×1 才写）、`unit.to_dict()` 带 `parts`（有部位才写）→ 快照/回滚自动覆盖 footprint + 部位 hp | 拆分后仍走所有者入口 |
+
+### 9.4 部位受损触发的 BOSS 效果
+
+- 数据在 `parts[].on_damaged`（与 `data/skill_effects.json` 的 `_event_rules` 同构：`event → effect + params`）；触发点**唯一** = `UnitState.apply_part_damage`（部位 HP 变化处），走 `BattleEvent` 广播（`PART_DAMAGED` / `PART_DESTROYED` 两个新 kind），表现层只读事件。
+- 不新增 `BossDamageFormula`；部位伤害仍是 `AttackResolver` 的伤害链结果。
+
+### 9.5 与 `unit_state.gd` 拆分（A1）的关系
+
+- 拆 `unit_state.gd` 时，**优先、且只优先**按本章需要把 "占地/命中格/部位" 相关的字段与函数成组抽出（候选 facet：`UnitFootprintState`（footprint + parts hp）、`UnitControlState`、`UnitDownedState`），每个 facet 由 `UnitState` 持有、保留同名委托；**与本章无关的小函数不再为凑行数而搬**（§8.6 的目的是职责，不是数字）。
+- 拆完的验收不变：定向套件 → 全量（295 套件）→ digest 全卷对拍 PASS。
+
+
+### 9.6 落地状态（截至 2026-12-29 第 28 轮；接口已留好，**按用户指令到此停手**）
+
+落在这几条里的「接口」都是**1×1 退化 + 命中链唯一**的形态，不含多格玩法实现（多格行走、AI、表现逐格绘制、on_damaged 触发见「未落」）：
+
+| 已落 | 位置 | 守卫 |
+|---|---|---|
+| `get_cells_of / set_footprint / place_unit_cells / remove_unit(清整组)` + `_footprints` | GridState | test_unit_footprint_interface 40 项 |
+| `footprints` 进 to_dict / load_from_dict / duplicate_state（非 1×1 才写 → 存档形状不变） | GridState | 同上 |
+| `hit_cell / part_id` 只读字段；`for_unit(…, p_hit_cell, p_anchor_cell)` | CombatTarget | test_unit_footprint_interface |
+| `parts[]` 读入（相对锚点偏移）、`part_at_offset`、`parts_state`、`apply_part_damage`、部位 hp 进 to_dict（有部位才写 `parts`） | UnitState | 同上 |
+| `aim_cell`（x>=0 时当防守方格算 LoS/掩体/距离）+ `ShotResult.part_id` | AttackResolver | 既有 297 套件 |
+| 区域轰炸命中 = `area ∩ get_cells_of(unit_id) ≠ ∅`（同一单位每区只结算一次） | AreaStrikeAction | test_area_strike_footprint 3 项 |
+| `PART_DAMAGED / PART_DESTROYED` 两个 BattleEvent.Kind（追加在末尾，老枚举值不变） | BattleEvent | test_unit_footprint_interface |
+| `footprint / parts` 数据面机械守卫 | ARCH_GUARD 11f（19 项） | 先红后绿 |
+
+**未落（留给实现阶段，不是接口缺口）**：
+1. 多格行走与占用的玩法规则（穿过 footprint、相对位移、门/掩体按 footprint 算）；
+2. `UnitView` / `BattleUnitViews` / `FloatTextLayer` 逐格绘制与格子锚点（只读接口已备：`get_cells_of` / `parts_state`）；
+3. `parts[].on_damaged` 效果触发与 `PART_DAMAGED / PART_DESTROYED` 的发射点（词表已在；事件由持有事件队列的动作层发，UnitState 不持队列）；
+4. AI 距离/覆盖的 footprint 口径（`TacticalPosition` / `ai_skill_picker` 仍按锚点）。
