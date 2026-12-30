@@ -119,7 +119,7 @@
 
 ### 2.1 安装记录
 
-- 插件：`dsh-ui-ux-pro-max`（★9，已验证；基于开源 ui-ux-pro-max-skill 优化：67 种设计风格、161 个调色板、57 组字体搭配、99 条 UX 规范、25 种图表类型、22 个技术栈；提供 `design_recommend` / `design_review` / `design_search`，离线可用、中文优先、零网络依赖）。
+- 插件：`dsh-ui-ux-pro-max`（v1.5.1，★9，已验证；基于开源 ui-ux-pro-max-skill 优化：89 种设计风格、194 个调色板、74 组字体搭配、141 条 UX 规范、25 种图表类型、22 个技术栈；提供 `design_recommend` / `design_review` / `design_search`，离线可用、中文优先、零网络依赖）。
 - 安装命令（本机 desktop profile）：`dsh plugin --profile desktop add github:ChenYiming-aaa/dsh-ui-ux-pro-max`
 - 验证：`~/.dsh/profiles/desktop/package.json` 已出现 `dsh-ui-ux-pro-max` 依赖并加入 `dsh.profile.bundles`；本会话已能调用 `design_recommend` / `design_search` / `design_review` 三个工具并返回结果。
 
