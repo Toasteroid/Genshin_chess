@@ -1,8 +1,13 @@
 extends SceneTree
+const Registry = preload("res://scripts/systems/assembly/content_registry.gd")
+const ConfigLoader = preload("res://scripts/shared/config_loader.gd")
+const PROBE_FIXTURE: String = "res://tests/fixtures/ai_new_enemy_probe.json"
+const PROBE_UNIT_ID: String = "ai_probe_warden"
 ## P4.3 可读性实拍：真实战斗场景（马克西姆撬棍测试场景，玩家与敌人相邻，镜头正对）下截取
 ##   --mode=detail  头顶角色短标签 + 悬停敌人详情（评分明细展开）
 ##   --mode=log     AI 日志调试面板（真实 AiDriver 日志入口写入条目并展开首条评分明细）
 ##   --mode=multi   多编队真实场景（炮兵被护卫 + 护卫 + 集火目标）：截取多角色头顶短标签与炮兵详情（评分明细展开）
+##   --mode=probe   P5 新敌人接入样例：测试注入 ai_probe_warden（仅数据），真实 BattleScene 截取新护卫与既有炮兵标签/详情
 ## 用法（非 headless；建议用临时 APPDATA 隔离存档）：
 ##   godot --path game --resolution 1920x1080 -s res://tools/showcase/p4_intent_shot.gd -- --mode=detail --out=<绝对路径.png>
 
@@ -19,9 +24,23 @@ func _run() -> void:
 		elif arg.begins_with("--mode="):
 			mode = arg.substr(7)
 	if out_path.is_empty():
-		out_path = "D:/Genshin_chess/AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png" if mode == "multi" else "D:/Genshin_chess/AI升级执行文档/P4_意图预告_%s.png" % mode
-	var scene_path: String = "res://scenes/tests/battle_p4_readability_ui.tscn" if mode == "multi" else "res://scenes/tests/battle_maxim_crowbar_ui.tscn"
-	var scene = load(scene_path).instantiate()
+		if mode == "multi":
+			out_path = "D:/Genshin_chess/AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png"
+		elif mode == "probe":
+			out_path = "D:/Genshin_chess/AI升级执行文档/P5_新敌人接入样例.png"
+		else:
+			out_path = "D:/Genshin_chess/AI升级执行文档/P4_意图预告_%s.png" % mode
+	var scene = null
+	if mode == "probe":
+		var fixture: Dictionary = ConfigLoader.read_json(PROBE_FIXTURE)
+		Registry.register_unit_override_for_test(fixture.get("probe_unit", {}) as Dictionary)
+		scene = load("res://scenes/battle/battle.tscn").instantiate()
+		scene.scenario_path = PROBE_FIXTURE
+		scene.map_path = "res://data/maps/fairy_village_01.json"
+		scene.volume_owners_override = {"units": {PROBE_UNIT_ID: "shared"}}
+	else:
+		var scene_path: String = "res://scenes/tests/battle_p4_readability_ui.tscn" if mode == "multi" else "res://scenes/tests/battle_maxim_crowbar_ui.tscn"
+		scene = load(scene_path).instantiate()
 	scene.pacing_enabled = false
 	scene.enemy_aim_seconds = 0.0
 	scene.auto_advance = false
@@ -33,7 +52,7 @@ func _run() -> void:
 	await _frames(6)
 	if scene.story_view != null:
 		scene.story_view.visible = false
-	if mode == "multi":
+	if mode == "multi" or mode == "probe":
 		await create_timer(1.0).timeout
 	scene._refresh_enemy_intent_icons()
 	await _frames(4)
@@ -48,6 +67,11 @@ func _run() -> void:
 		var snap: Dictionary = scene.intent_presenter.intent_of(unit.unit_id)
 		if snap.is_empty() or (snap.get("score_items", []) as Array).is_empty():
 			continue
+		if mode == "probe" and bool(snap.get("is_protector", false)):
+			preferred_uid = unit.unit_id
+			enemy_uid = unit.unit_id
+			enemy_cell = scene.scenario.grid.get_cell_of(unit.unit_id)
+			break
 		if mode == "multi" and bool(snap.get("is_protected_hvt", false)):
 			preferred_uid = unit.unit_id
 			enemy_uid = unit.unit_id
@@ -58,7 +82,7 @@ func _run() -> void:
 			enemy_cell = scene.scenario.grid.get_cell_of(unit.unit_id)
 	if preferred_uid >= 0:
 		enemy_uid = preferred_uid
-	if mode == "detail" or mode == "multi":
+	if mode == "detail" or mode == "multi" or mode == "probe":
 		scene.selection.set_hover(enemy_cell)
 		scene._sync_enemy_intent_detail()
 		await _frames(3)
@@ -86,6 +110,8 @@ func _run() -> void:
 	var err: int = img.save_png(out_path)
 	print("SHOT ", out_path, " size=", img.get_size(), " err=", err)
 	scene.queue_free()
+	if mode == "probe":
+		Registry.clear_unit_overrides_for_test()
 	await _frames(2)
 	quit(0 if err == OK else 1)
 

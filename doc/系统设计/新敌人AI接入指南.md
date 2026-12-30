@@ -124,3 +124,12 @@ tests/fixtures/ai_new_enemy_probe.json 演示了零生产脚本接入：
 - P5 修改思路与结果：[P5_新敌人零特例接入与收尾_修改思路.md](../../AI升级执行文档/P5_新敌人零特例接入与收尾_修改思路.md)
 - P1 数据层与 P3 协同原语：[P1_数据层与持久状态骨架_修改思路.md](../AI升级执行文档/P1_数据层与持久状态骨架_修改思路.md)、[P3_小队协调器与协同原语_修改思路.md](../AI升级执行文档/P3_小队协调器与协同原语_修改思路.md)
 - 手测清单：[手测清单.md](../关卡说明/复仇者们/手测清单.md)
+
+
+## 10. P5 落地验证记录（2026-12-31）
+
+- 探针测试 tests/test_ai_new_enemy_onboarding.gd：29/0（合法 fixture 校验 0 错、真实场景自动 protector/炮兵被护卫/护卫对象与详情、真实回合提交合法决策、非法角色/behavior/缺 tactical/缺 volume 反向报错、玩家不强制 tactical、注入可清理）。
+- ContentValidator：test_content_pipeline 19/0，validate_all() 仍全绿；敌方缺 tactical 强制报错文案已生效。
+- ARCH_GUARD：node tools/tests/test_architecture.mjs 25/0（AI 规则零豁免；合成违规自检 + 临时违规文件先红后绿）；scripts/data 旧 AI 术语命中 0。
+- 真实场景样例截图：[P5_新敌人接入样例.png](../AI升级执行文档/P5_新敌人接入样例.png)（--mode=probe；新敌人「护卫」保护既有炮兵「炮兵 被护卫」，详情/评分展开；已视觉复核）。
+- 完整终验：SUITES=351 / TOTAL=11936 / FAILSUITES=0（WALL 149.1s）；ARCH/FRESH/COMMIT=PASS；SMOKE_EXIT=0；调度器 122/0；文档完整性 39/0；P0 复跑与基线逐项一致（fairy/winter/vol4）；battle_flow_10 71/0；volume_digest 15/15 PASS；基线不重签。详见 [P5 修改思路与结果](../AI升级执行文档/P5_新敌人零特例接入与收尾_修改思路.md)。

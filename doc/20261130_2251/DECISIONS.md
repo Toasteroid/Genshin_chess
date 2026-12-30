@@ -4965,3 +4965,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **P4 证据收口**：新增多编队真实夹具/场景（仅测试用，shared 真实配置）+ test_ai_p4_evidence 38/0；补目标死亡口径、HVT 阵亡角色切换、preview_decision 对 submit_one 直接对拍（普通敌人与 BOSS 固定循环，逐字段一致且预览无副作用）；实拍 [P4_多编队_炮兵被护卫与护卫.png](../AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png)。
 - **改动边界**：欠账清零不改 AI 行为、数值与内容；清理 ai_driver 注释与 3 个旧 AI 测试里的旧术语（ai_style/AiSquadPlanner/squad_intent_enabled），政委测试断言改为 melee_bias；charge_pull 仍用于射程带/先锋亲和权重，保留；无旧 AI 模块文件残留。
 - **门禁**：全量 350 套件 / 11907 断言 / 0 失败（WALL 158.1s），ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0、volume_fingerprints 通过，基线不重签。
+
+
+## 二〇〇、敌人 AI 方案一 P5 收尾：新敌人零特例接入固化与机械守卫（2026-12-31）
+
+- **P5 完成，方案一 P0–P5 全部收口**：P5.1 2ead2f7b、P5.2 fc2664bc、P5.3 文档收口=本提交。详见 [P5 修改思路与结果](../../AI升级执行文档/P5_新敌人零特例接入与收尾_修改思路.md) 与 [新敌人AI接入指南](../系统设计/新敌人AI接入指南.md)。
+- **新敌人只靠数据**：tests/fixtures/ai_new_enemy_probe.json 内联新敌人 probe_unit（id=ai_probe_warden，复用既有 fatui_rifle/fatui_pistol/fatui_7thguard_defense/美术，仅新 tactical：role_fit protector=1.0、tags ranged/leader、behaviors protect_priority=0.9）与真实 BattleScene 场景；ContentRegistry 新增仅测试/工具用 override 钩子（生产为空，不写 data/units/清单/存档）；onboarding 测试 29/0 证明 ContentValidator 接受、协调器自动分配 protector 并保护既有炮兵、真实回合提交合法动作、非法数据全部报错。
+- **tactical 强制口径（用户确认）**：只强制敌方单位（side_hint=enemy）必须存在且非空 tactical 块并合法；玩家角色不强制（当前 15 个玩家角色无 tactical），已有 tactical 仍校验。
+- **ARCH_GUARD 零豁免**：scripts/core/ai 禁止单位 config_id/单位名/数字 unit_id 分支字面量与 config_id 字符串/列表分支；scripts/data 禁止 ai_style/AiStyleRegistry/AiSquadIntent/AiSquadPlanner/squad_intent_enabled 与旧模块文件；敌方 tactical 结构与 role_fit/tags/behaviors 引用/值域机械校验；三条合成自检 + 临时违规探针先红后绿；ARCH 检查项 19→25。
+- **样例与终验**：p4_intent_shot.gd 新增 --mode=probe，实拍 [P5_新敌人接入样例.png](../../AI升级执行文档/P5_新敌人接入样例.png) 并视觉复核（新护卫护卫既有炮兵、详情/评分展开）；全量 351 套件 / 11936 断言 / 0 失败（WALL 149.1s），ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；调度器 122/0；文档完整性 39/0；P0 复跑 P5_P0体检_复跑.json 与 P2 改造后/vol4 报告逐项一致；battle_flow_10 71/0；volume_digest 15/15 PASS（55.3s）；volume_fingerprints 通过；无生产 AI 行为/数值/内容改动，基线不重签。
+- **历史文档口径**：保留历史记录原貌；当前指南与现行文档只写当前可用模型；P6（HTN/阶段计划层等）不在方案一范围。

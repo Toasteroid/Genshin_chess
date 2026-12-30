@@ -1048,3 +1048,16 @@
 - **守卫**：test_ai_protection_metrics 15/0、test_ai_p4_evidence 38/0、test_ai_readability 55/0、test_ai_intent_ui 29/0、test_ai_ghost_commissar 7/0、test_ai_behavior_metrics 15/0；当前 fairy/winter 报告与 P2 改造后逐项一致；P3 对比报告落盘 AI升级执行文档。
 - **本轮门禁**：SUITES=350 · TOTAL=11907 · FAILSUITES=0 · WALL=158.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0、volume_fingerprints 通过、基线未变。
 - **说明**：本轮不改 AI 行为/数值/内容；P5 新敌人接入指南与 ARCH_GUARD 专属规则仍未开始，不属本轮范围。
+
+
+## 八十、P5 收尾：新敌人零特例接入流程固化与机械守卫（2026-12-31）
+
+- **现象/欠账**：方案一 P5 未开始：没有新敌人接入指南与 onboarding 夹具；ContentValidator 对敌方缺 tactical 会回退默认值而不报错；ARCH_GUARD 没有 AI 专属规则（不能机械阻止在 scripts/core/ai 写单位字面量/旧风格面）；样例证据与 P5 终验缺失。
+- **根因**：P1–P4 完成了统一数据面/协调器/可读性，但“新增敌人只改数据”的流程只靠文档约定，缺可复制的指南、可运行探针、注入隔离与机械守卫；校验器在迁移期为兼容旧单位未强制 tactical 存在。
+- **修复**：
+  - 2ead2f7b：新增新敌人AI接入指南；ContentValidator 新增 validate_unit_fixture 并强制敌方 tactical 存在/非空/合法（玩家不强制）；ContentRegistry 新增仅测试注入钩子（register/clear/has_override_for_test，默认空、不写盘、不泄漏）；新增 ai_new_enemy_probe.json 夹具 + test_ai_new_enemy_onboarding（29/0，先红后绿）。
+  - fc2664bc：ARCH_GUARD 新增 6 项 AI 检查（单位字面量/数字 unit_id 分支、旧面字段与旧模块、敌方 tactical 结构/引用/值域、三条合成自检），零豁免；临时违规探针先红（命中 2、FAIL）后删（25/0）。
+  - 本提交：p4_intent_shot.gd --mode=probe 实拍 P5_新敌人接入样例.png 并视觉复核；P5 文档/计划/STATE_OWNERS/指南/手测清单/DECISIONS/CHANGELOG/AI_V2_MEASUREMENTS 回填。
+- **守卫**：test_ai_new_enemy_onboarding 29/0、test_content_pipeline 19/0、test_ai_tactics_data 44/0、test_ai_role_assignment 15/0、test_ai_coordination 14/0、test_ai_p4_evidence 38/0、ARCH_GUARD 25/0（含合成自检）、scripts/data/tests 旧面 grep 0。
+- **本轮门禁**：SUITES=351 · TOTAL=11936 · FAILSUITES=0 · WALL=149.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；P0 复跑 P5_P0体检_复跑.json 与 P2 改造后/vol4 报告逐项一致；battle_flow_10 71/0、volume_digest 15/15 PASS（55.3s）、volume_fingerprints 通过、基线不重签。
+- **说明**：新敌人探针为测试夹具 + 仅测试注入（用户确认不新增生产 data/units、不改内容/基线）；正式接入按指南放入 data/units 并走校验/内容审计；历史文档保留原貌；P6 不在方案一范围。

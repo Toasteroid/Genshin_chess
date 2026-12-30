@@ -2440,3 +2440,12 @@
   - 文档与台账：P0/P1/P2/P3/P4 文档状态/提交号/调度器 122/0 口径修正；DECISIONS 一九九、REGRESSIONS 七十九、AI_V2_MEASUREMENTS §6 回填；手测清单补多编队与目标死亡口径步骤；STATE_OWNERS 无新增游戏状态（诊断 helper 为离线工具）。
 - **终验**：SUITES=350 · TOTAL=11907 · FAILSUITES=0 · WALL=158.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0、volume_fingerprints 通过，基线不重签。
 - **文档**：AI升级执行文档/P4前欠账清零_修改思路.md、P0 §6.7、P3 §7.6、P4 §8。
+
+
+## 2026-12-31 敌人 AI 方案一 P5 收尾：新敌人零特例接入指南与机械守卫
+
+- **P5.1（2ead2f7b）**：新增 doc/系统设计/新敌人AI接入指南.md；ContentValidator.validate_unit_fixture + 敌方 tactical 强制（缺/空/非法角色/behavior/标签/权重全部报错，玩家不强制）；ContentRegistry 仅测试用单位注入钩子（register/clear/has_override_for_test，默认空，不写 data/units/清单/存档）；新增 tests/fixtures/ai_new_enemy_probe.json（内联新敌人 ai_probe_warden，仅数据 + 既有武器/技能/美术）与 test_ai_new_enemy_onboarding.gd（29/0，先红后绿：真实场景自动 protector/保护既有炮兵/详情与标签/真实回合提交动作/反向非法数据/清理不泄漏）。
+- **P5.2（fc2664bc）**：ARCH_GUARD AI 专属机械守卫（19→25 项，零豁免）：core/ai 禁单位 config_id/名/数字 unit_id 分支字面量；scripts/data 禁旧 AI 面；敌方 tactical 结构/角色/标签/行为/值域机械校验；三条合成自检；临时违规探针先红（FAIL）后删（25/0）。旧面 grep scripts/data/tests 0。
+- **P5.3（本提交）**：p4_intent_shot.gd 新增 --mode=probe，实拍 AI升级执行文档/P5_新敌人接入样例.png 并视觉复核（新敌人「护卫」保护既有炮兵「炮兵 被护卫」、详情/评分展开）；文档/计划/STATE_OWNERS/指南/手测清单/DECISIONS/REGRESSIONS/AI_V2_MEASUREMENTS 回填。
+- **终验**：SUITES=351 · TOTAL=11936 · FAILSUITES=0 · WALL=149.1s；ARCH/FRESH/COMMIT=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；P0 复跑 P5_P0体检_复跑.json 与 P2 改造后/vol4 报告逐项一致（fairy 117/4/105、winter 305/7/265、vol4 633/62/472；vol4 protection available=true、HVT=fatui_blizzard_artillery、near_ratio=0.061、avg_distance=16.755）；battle_flow_10 71/0；volume_digest 15/15 PASS（55.3s）；volume_fingerprints 通过；无生产 AI 行为/数值/内容改动，基线不重签。
+- **文档**：AI升级执行文档/P5_新敌人零特例接入与收尾_修改思路.md、doc/系统设计/新敌人AI接入指南.md；方案一 P0–P5 全部完成；P6（HTN/阶段计划层）不在方案一范围。

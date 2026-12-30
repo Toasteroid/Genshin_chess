@@ -442,6 +442,13 @@
 - 新敌人 onboarding 只需数据改动（fixture 测试证明）；
 - 全文档/门禁全绿；旧体系完全退役，单一 AI 数据面+状态所有者清晰。
 
+**P5 执行结果（2026-12-31，已完成；主线程单跑，无子代理）**：
+- 提交：P5.1 2ead2f7b（接入指南 + 探针夹具 + onboarding 测试 29/0 + ContentValidator 敌方 tactical 强制 + ContentRegistry 仅测试注入钩子）、P5.2 fc2664bc（ARCH_GUARD AI 专属守卫 19→25 项，零豁免，先红后绿实测）、P5.3 本提交（样例截图 + 完整终验 + 文档与台账）。
+- 新敌人接入指南：[新敌人AI接入指南.md](新敌人AI接入指南.md)；探针：tests/fixtures/ai_new_enemy_probe.json + tests/test_ai_new_enemy_onboarding.gd（新敌人 ai_probe_warden 仅数据：复用既有武器/技能/美术，tactical 仅数据；真实 BattleScene 自动分配 protector、保护既有炮兵、真实回合提交合法动作；非法角色/behavior/缺 tactical/缺 volume 均报错）。
+- 机械守卫：scripts/core/ai 零单位字面量/数字 unit_id 分支；scripts/data 零旧 AI 面；敌方 tactical 必须存在且合法；合成自检 + 临时违规探针 FAIL→删除 PASS；历史文档按用户确认保留原貌。
+- 样例截图：[P5_新敌人接入样例.png](../AI升级执行文档/P5_新敌人接入样例.png)（真实场景新敌人「护卫」与既有炮兵「炮兵 被护卫」、详情/评分展开，已视觉复核）。
+- 终验：全量 351 套件 / 11936 断言 / 0 失败（WALL 149.1s），ARCH_GUARD（25/0）/ FRESH_GUARD / COMMIT_GUARD=PASS，SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；P0 体检复跑与 P2 改造后 / vol4 报告逐项一致；battle_flow_10 compare 71/0；volume_digest 并行 15/15 PASS（55.3s）；volume_fingerprints 通过；无生产 AI 行为/数值/内容改动，基线不重签。详见 [P5 修改思路与结果](../AI升级执行文档/P5_新敌人零特例接入与收尾_修改思路.md)。
+
 ---
 
 ## 3. 四维验收映射（每阶段如何证明）
@@ -451,7 +458,7 @@
 | (1) 风格可辨 | test_ai_tactical_style（多兵种行为差异）、test_ai_weapon_choice、新角色/原语单测；旧 test_ai_style 等价替换 | 真实地图观察/截图：线列军守掩体、炮兵拉远、哈士奇冲锋、塔卫绕侧/固守、纵火狂架枪；玩家看角色提示能说出定位 |
 | (2) 跨队换角色 | test_ai_role_assignment（同单位不同编队分配不同角色；高价值目标出现/死亡后槽位重分配）；确定性/无随机平局 | 同一兵种分别放入两组编队（有/无脆弱炮手、缺/不缺前排）实测角色/站位/行为随编队变化 |
 | (3) 小队协同 | test_ai_coordination（集火/保护炮手/侧翼/掩体/监视/不挡路）、test_ai_squad_directives、test_ai_commitment（防乱逛） | 真实战斗观察保护者顶在炮手前/侧、集火、交叉火力、绕侧；体检工具指标改善 |
-| (4) 新敌人零特例 | test_ai_new_enemy_onboarding（仅数据 JSON）；ContentValidator 校验；ARCH_GUARD 禁止 per-unit 分支；旧风格模块已删除 | 按指南只加 JSON 即可上阵；review diff 无生产脚本特例改动 |
+| (4) 新敌人零特例 | test_ai_new_enemy_onboarding（29/0，仅数据夹具 + 真实场景 + 反向非法数据）；ContentValidator 敌方 tactical 强制（test_content_pipeline 19/0）；ARCH_GUARD 零豁免（25/0，含合成自检与临时违规先红后绿）；旧风格模块已删除（scripts/data 零旧面） | 按 [新敌人AI接入指南](新敌人AI接入指南.md) 只加 JSON 即可上阵；样例实拍 [P5_新敌人接入样例.png](../AI升级执行文档/P5_新敌人接入样例.png)；review diff 无生产脚本特例改动 |
 
 ---
 

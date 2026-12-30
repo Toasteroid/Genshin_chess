@@ -102,3 +102,26 @@
 - test_ai_readability 55/0、test_ai_intent_ui 29/0、test_enemy_intent_icon 52/0、test_ai_p4_evidence 38/0（多编队：炮兵被护卫/护卫/5 角色/详情/评分折叠/目标死亡口径/角色切换/preview 对 submit_one 直接对拍普通与 BOSS 固定循环）。
 - 实拍（1920x1080，非 headless，临时 APPDATA）：[P4_意图预告_头顶标签与详情.png](../../AI升级执行文档/P4_意图预告_头顶标签与详情.png)、[P4_AI决策日志面板.png](../../AI升级执行文档/P4_AI决策日志面板.png)、[P4_多编队_炮兵被护卫与护卫.png](../../AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png)。
 - 全量：SUITES=350 / TOTAL=11907 / FAILSUITES=0 / WALL=158.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0；volume_fingerprints 通过；基线不重签。
+
+
+## 7. P5 收尾验收：新敌人零特例接入与机械守卫（2026-12-31）
+
+### 7.1 新敌人 onboarding 证据
+
+- 夹具 tests/fixtures/ai_new_enemy_probe.json（内联新敌人 ai_probe_warden，仅测试注入）：test_ai_new_enemy_onboarding 29/0——合法数据 0 错误、真实 BattleScene 中协调器自动分配 protector（短标签「护卫」）并保护既有炮兵（artillery，「炮兵 被护卫」），同时出现锚点/火力支援/先锋；真实回合 preview/submit_one 成功提交合法动作；非法角色/behavior/缺 tactical/空 tactical/缺 pressure/缺 volume 均报错；玩家缺 tactical 不报错；清理后无覆盖泄漏。
+- ContentValidator：test_content_pipeline 19/0；ARCH_GUARD：25/0（含 3 条合成自检；临时违规探针 FAIL→删除 PASS）。
+- 样例截图：[P5_新敌人接入样例.png](../../AI升级执行文档/P5_新敌人接入样例.png)（真实 BattleScene + 仅测试注入；新敌方「护卫」与既有炮兵「炮兵 被护卫」；详情显示角色：护卫、指令：护送、护卫对象愚人众暴风雪炮手 (u4)、集火目标阿廖莎 林德贝克五世 (u2)、评分 70.6 与 3 条评分项；已视觉复核）。
+
+### 7.2 P0 体检复跑（seed=20261206，repro=true）
+
+- 报告：[P5_P0体检_复跑.json](../../AI升级执行文档/P5_P0体检_复跑.json)。
+- fairy_village_01：steps=117、rounds=4、enemy_decisions=105；与 P2_P0体检_改造后.json 的 ok/steps/decision_digest/final_digest/protection 逐项一致。
+- winter_palace_01：steps=305、rounds=7、enemy_decisions=265；与 P2 改造后逐项一致。
+- fairy_village_trainground_2：steps=633、rounds=62、enemy_decisions=472；与欠账清零 vol4 报告逐项一致；protection.available=true、hvt_config_ids=[fatui_blizzard_artillery]、hvt_present_decisions=282、ally_decisions_while_hvt=261、ally_near_hvt_ratio=0.061、ally_avg_distance_to_hvt=16.755。
+- 结论：P5 未改变 AI 行为/数值/内容；无效往返/空过/保护指标无回退；确定性两遍一致。
+
+### 7.3 终验门禁
+
+- 全量：SUITES=351 / TOTAL=11936 / FAILSUITES=0 / WALL=149.1s；ARCH_GUARD（25/0）/ FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0。
+- 基线：battle_flow_10 compare 71/0；volume_digest 并行 15/15 PASS（55.3s）；volume_fingerprints 通过；不重签。
+- 方案一 P0–P5 全部完成；P6（HTN/阶段计划层等）按原共识不在方案一范围。
