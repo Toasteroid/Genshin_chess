@@ -118,12 +118,43 @@ static func pressure_error(data: Dictionary) -> String:
 	return ""
 
 
+## P5：通用单位数据校验（正式 data/units 与测试夹具共用；只读，不写盘）。
+## 覆盖：pressure / id 与文件名 / schema_version / level1 / ai_profile / 武器与技能 / volume / tactical 强制与合法性。
+static func validate_unit_fixture(file_name: String, data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	if data.is_empty():
+		errors.append("单位配置无法解析：" + file_name)
+		return errors
+	_validate_unit_data(file_name, data, errors)
+	var path: String = "res://data/units/" + file_name
+	var volume: String = str(data.get("volume", ""))
+	if volume.is_empty():
+		errors.append(missing_volume_hint(path))
+	elif not known_volumes().has(volume):
+		errors.append("内容 volume 未在 manifest 登记：%s -> %s" % [path, volume])
+	var roles: AiRoleRegistry = AiRoleRegistryClass.new()
+	if not roles.load_default():
+		for message: String in roles.errors:
+			errors.append("AI roles 校验失败：%s" % message)
+		return errors
+	_validate_unit_tactics_data(file_name, data, errors, roles)
+	return errors
+
+
 static func _validate_unit(file_name: String, errors: Array[String]) -> void:
 	var path: String = "res://data/units/" + file_name
 	var data: Dictionary = ConfigLoader.read_json(path)
 	if data.is_empty():
 		errors.append("单位配置无法解析：" + path)
 		return
+	_validate_unit_data(file_name, data, errors)
+
+
+## 单位内容规则（不含 volume 与 tactical；这两项由调用方分别校验）。
+static func _validate_unit_data(file_name: String, data: Dictionary, errors: Array[String]) -> void:
+	var path: String = "res://data/units/" + file_name
+	if not (data.get("level1", {}) is Dictionary):
+		errors.append("单位缺 level1：" + path)
 	var pressure_problem: String = pressure_error(data)
 	if not pressure_problem.is_empty():
 		errors.append("单位 %s：%s" % [file_name, pressure_problem])
@@ -132,8 +163,6 @@ static func _validate_unit(file_name: String, errors: Array[String]) -> void:
 		errors.append("单位 id 与文件名不一致：%s / %s" % [unit_id, file_name])
 	if int(data.get("schema_version", 0)) < 1:
 		errors.append("单位缺 schema_version：" + path)
-	if not (data.get("level1", {}) is Dictionary):
-		errors.append("单位缺 level1：" + path)
 	var profile_id: String = str(data.get("ai_profile", "default"))
 	if not FileAccess.file_exists(Registry.ai_profile_path(profile_id)):
 		errors.append("单位 AI profile 不存在：%s -> %s" % [path, profile_id])
@@ -227,14 +256,22 @@ static func _validate_unit_tactics(errors: Array[String], roles: AiRoleRegistry)
 		var config: Dictionary = ConfigLoader.read_json("res://data/units/" + name)
 		if config.is_empty():
 			continue
-		var profile_id: String = str(config.get("ai_profile", "default"))
-		var profile_tactical: Variant = _profile_tactical(profile_id)
-		var resolved: Dictionary = AiTacticalResolverClass.resolve(
-			config.get("tactical", null), profile_tactical, null, roles)
-		if not bool(resolved.get("ok", false)):
-			for message: Variant in (resolved.get("errors", []) as Array):
-				errors.append("单位 tactical 错误（%s）：%s" % [name, str(message)])
+		_validate_unit_tactics_data(name, config, errors, roles)
 
+
+## P5：敌方单位必须存在且非空 tactical 块（行为差异只能来自数据/角色/原语）；玩家角色不强制。
+## 所有单位（含玩家）只要提供 tactical（或 profile 提供 tactical）均按既有解析器校验合法性。
+static func _validate_unit_tactics_data(file_name: String, config: Dictionary, errors: Array[String], roles: AiRoleRegistry) -> void:
+	var side_hint: String = str(config.get("side_hint", "")).to_lower()
+	var raw_tactical: Variant = config.get("tactical", null)
+	if side_hint == "enemy" and (not (raw_tactical is Dictionary) or (raw_tactical as Dictionary).is_empty()):
+		errors.append("敌方单位缺少 tactical 块（P5 强制，行为差异只能来自数据/角色/原语）：%s" % file_name)
+	var profile_id: String = str(config.get("ai_profile", "default"))
+	var profile_tactical: Variant = _profile_tactical(profile_id)
+	var resolved: Dictionary = AiTacticalResolverClass.resolve(raw_tactical, profile_tactical, null, roles)
+	if not bool(resolved.get("ok", false)):
+		for message: Variant in (resolved.get("errors", []) as Array):
+			errors.append("单位 tactical 错误（%s）：%s" % [file_name, str(message)])
 
 static func _validate_map_tactics(errors: Array[String], roles: AiRoleRegistry) -> void:
 	for name: String in _sorted_json_files("res://data/maps"):

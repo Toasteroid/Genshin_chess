@@ -61,7 +61,35 @@ static func expand_skills(config: Dictionary) -> Dictionary:
 	return out
 
 
+## 仅测试/工具用：虚拟单位配置覆盖（生产流程永不注册，为空时行为与原来完全一致）。
+## 用途：P5 onboarding 夹具在不写入 data/units、不进内容清单的前提下被真实场景加载与校验。
+static var _unit_overrides_for_test: Dictionary = {}
+
+
+static func register_unit_override_for_test(config: Dictionary) -> bool:
+	var config_id: String = str(config.get("id", ""))
+	if config_id.is_empty():
+		push_error("ContentRegistry: register_unit_override_for_test 缺 id，拒绝注册")
+		return false
+	_unit_overrides_for_test[config_id] = config.duplicate(true)
+	_volume_cache.erase("units:" + config_id)
+	return true
+
+
+static func clear_unit_overrides_for_test() -> void:
+	for config_id: Variant in _unit_overrides_for_test.keys():
+		_volume_cache.erase("units:" + str(config_id))
+	_unit_overrides_for_test.clear()
+
+
+static func has_unit_override_for_test(config_id: String) -> bool:
+	return _unit_overrides_for_test.has(config_id)
+
+
 static func load_unit_config(config_id: String) -> Dictionary:
+	if _unit_overrides_for_test.has(config_id):
+		var override: Dictionary = (_unit_overrides_for_test[config_id] as Dictionary).duplicate(true)
+		return Migration.migrate_unit(override, "override://units/%s" % config_id)
 	var path: String = unit_path(config_id)
 	var data: Dictionary = ConfigLoader.read_json(path)
 	if data.is_empty():
@@ -92,6 +120,8 @@ static var _volume_cache: Dictionary = {}
 static func volume_of(kind: String, id: String) -> String:
 	if id.is_empty() or not VOLUME_DIRS.has(kind):
 		return ""
+	if kind == "units" and _unit_overrides_for_test.has(id):
+		return str((_unit_overrides_for_test[id] as Dictionary).get("volume", ""))
 	var key: String = kind + ":" + id
 	if _volume_cache.has(key):
 		return str(_volume_cache[key])

@@ -1,0 +1,155 @@
+{
+  "volume": "shared",
+  "id": "ai_new_enemy_probe",
+  "_comment": "P5 测试夹具：新敌人 ai_probe_warden（probe_unit 内联配置，仅测试注入）+ 真实 BattleScene 场景；不写入生产 data/units，不进内容清单。",
+  "probe_unit": {
+    "volume": "shared",
+    "_comment": "P5 测试夹具：新敌人只靠数据接入（复用既有 fatui_rifle/fatui_pistol 与 fatui_7thguard_defense，不新增生产脚本/美术）；不是生产单位。",
+    "id": "ai_probe_warden",
+    "name": "接入探针卫队长",
+    "side_hint": "enemy",
+    "role": "shield",
+    "avatar": "fatui_7thguard_captain",
+    "rank": "Elite",
+    "weapon_hint": "fatui_rifle",
+    "level1": {
+      "HP": 9,
+      "SPEED": 4,
+      "SHOOT": 0.65,
+      "STRIKE": 0.65,
+      "WILL": 0,
+      "MOTIVE": 85
+    },
+    "level2": {
+      "DEF": 7,
+      "SHOOT_DIM": 0,
+      "STRIKE_DIM": 0,
+      "ARMOR": 0,
+      "SHIELD": 0,
+      "DMGMUL": 0,
+      "DMGPLUS": 0
+    },
+    "level3": {
+      "shield_skill_cap": 0,
+      "shield_charges": 0,
+      "is_cryo_awake": false
+    },
+    "equipment": {
+      "main": "fatui_rifle",
+      "side": "fatui_pistol",
+      "armor": null,
+      "gear": null
+    },
+    "skills": [
+      "fatui_7thguard_defense"
+    ],
+    "pawn": {
+      "body": "res://assets/ui/pawns/enemy/done/fatui_7thguard_captain_body",
+      "head": "res://assets/ui/pawns/enemy/done/fatui_7thguard_captain_head",
+      "apparel": "res://assets/ui/pawns/enemy/done/fatui_7thguard_captain_apparel",
+      "tints": {
+        "body": "#F1D9C6"
+      }
+    },
+    "schema_version": 1,
+    "pressure": "保护高价值目标",
+    "ai_profile": "default",
+    "name_en": "Onboarding Probe Warden",
+    "tactical": {
+      "tags": [
+        "ranged",
+        "leader"
+      ],
+      "role_fit": {
+        "protector": 1,
+        "anchor": 0.3
+      },
+      "behaviors": {
+        "prefer_band": [
+          0.35,
+          0.95
+        ],
+        "charge_pull": 0.2,
+        "flank_affinity": 0.15,
+        "anchor_affinity": 0.45,
+        "self_preservation": 0.35,
+        "protect_priority": 0.9
+      },
+      "threat_priority": 0.65
+    }
+  },
+  "grid_size": [
+    115,
+    90
+  ],
+  "seed": 20261219,
+  "units": [
+    {
+      "unit_id": 1,
+      "config": "maxim",
+      "side": "PLAYER",
+      "cell": [
+        48,
+        45
+      ]
+    },
+    {
+      "unit_id": 2,
+      "config": "alyosha",
+      "side": "PLAYER",
+      "cell": [
+        49,
+        45
+      ]
+    },
+    {
+      "unit_id": 3,
+      "config": "ai_probe_warden",
+      "side": "ENEMY",
+      "cell": [
+        46,
+        46
+      ]
+    },
+    {
+      "unit_id": 4,
+      "config": "fatui_blizzard_artillery",
+      "side": "ENEMY",
+      "cell": [
+        44,
+        47
+      ]
+    },
+    {
+      "unit_id": 5,
+      "config": "fatui_towerguard",
+      "side": "ENEMY",
+      "cell": [
+        48,
+        47
+      ]
+    },
+    {
+      "unit_id": 6,
+      "config": "fatui_line_infantry",
+      "side": "ENEMY",
+      "cell": [
+        42,
+        47
+      ]
+    },
+    {
+      "unit_id": 7,
+      "config": "fatui_mutant",
+      "side": "ENEMY",
+      "cell": [
+        50,
+        47
+      ]
+    }
+  ],
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  }
+}
