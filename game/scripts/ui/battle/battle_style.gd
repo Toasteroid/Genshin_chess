@@ -134,6 +134,14 @@ static func hp_bar_plate() -> Texture2D:
 	return UiStyleClass.ui_texture(HP_BAR_PLATE_KEY)
 
 
+## BOSS 专属血条外框：key 由 data/ui/boss_bar_styles.json 逐 BOSS 指定（不进通用位阶词表）。
+## 缺失/空 key 返回 null（调用方记录并降级，不静默）。
+static func boss_bar_texture(key: String) -> Texture2D:
+	if key.is_empty():
+		return null
+	return UiStyleClass.ui_texture(key)
+
+
 static func armor_icon() -> Texture2D:
 	return UiStyleClass.ui_texture(ARMOR_ICON_KEY)
 

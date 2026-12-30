@@ -18,21 +18,22 @@ static func format_number(value: float) -> String:
 
 
 ## 分段：第一段永远是 HP；只有当前护盾 > 0 时才追加护盾段（破盾后不显示，血量自动居中）。
-static func parts_for(unit: UnitState) -> Array[Dictionary]:
+## hp_color / shield_color 缺省 = 通用红/银灰；BOSS 专属样式可传入自己的数字颜色（金/银等）。
+static func parts_for(unit: UnitState, hp_color: Color = HP_TEXT_COLOR, shield_color: Color = SHIELD_TEXT_COLOR) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	if unit == null:
 		return parts
 	parts.append({
 		"id": "hp",
 		"text": "%d/%d" % [unit.get_hp(), unit.get_max_hp()],
-		"color": HP_TEXT_COLOR,
+		"color": hp_color,
 	})
 	var shield: float = unit.get_shield()
 	if shield > 0.0:
 		parts.append({
 			"id": "shield",
 			"text": "%s/%s" % [format_number(shield), format_number(unit.shield_display_max())],
-			"color": SHIELD_TEXT_COLOR,
+			"color": shield_color,
 		})
 	return parts
 

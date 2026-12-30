@@ -84,6 +84,8 @@ var config_id: String = ""
 ## 阵亡表现（数据面）："corpse"（默认：压暗躯体 + 叉）| "stand"（不显示尸体：小人保持站立姿态，
 ## 由剧本接管走位/消失 —— 用户 2026-12-30 第 2 轮 bug 9：元帅被击杀后不应显示尸体）。
 var _death_visual: String = "corpse"
+## BOSS 专属血条 UI 样式 id（单位配置 boss_bar_style；表现层 BossHealthBars 读，逻辑层不依赖）。
+var _boss_bar_style: String = ""
 ## BOSS 固定行动循环（模块清单 §3.12，用户已敲定）：按回合序号取动作的技能 id 表（空 = 不做循环，走自由 AI）。
 ## 数据来自 unit JSON 的 `action_cycle` 数组；**只读**（AI 的固定循环策略按 action_cycle_cursor % size 取表项）。
 var action_cycle: Array[String] = []
@@ -96,6 +98,11 @@ var action_cycle_cursor: int = 0
 ## 阵亡表现："stand" = 死亡时不画尸体（UnitView 画站立小人；剧本走位接管）。
 func death_visual() -> String:
 	return _death_visual
+
+
+## 该 BOSS 专属血条/数字 UI 的样式 id（单位配置 boss_bar_style；空 = 默认位阶条）。
+func boss_bar_style() -> String:
+	return _boss_bar_style
 
 
 ## 配置里的阵营名（"PLAYER" / "ENEMY"）→ Side 枚举；未知返回 -1（调用方负责报错，禁止静默降级）。
@@ -734,6 +741,7 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 		add_shield_skill_cap(shield_cap_value)
 	_setup_parts(config)
 	_death_visual = str(config.get("death_visual", "corpse"))
+	_boss_bar_style = str(config.get("boss_bar_style", ""))
 	action_cycle.clear()
 	for raw_cycle_id: Variant in (config.get("action_cycle", []) as Array):
 		var cycle_id: String = str(raw_cycle_id)

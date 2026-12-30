@@ -382,7 +382,7 @@
       "winter_palace_01": {
         "games": [
           {
-            "digest": "cc33449fde245fed03efadcb902badacc042c330adde7ad47351e6d86b1b34dd",
+            "digest": "f3eef766d0c8bd70f73eb8b980bb0e34835f5f7a72897cbc94c8b6fa5cbf4d7a",
             "flow_count": 566,
             "over": true,
             "rounds": 6,
@@ -390,15 +390,15 @@
             "steps": 191
           },
           {
-            "digest": "59f75f03adb52370f040212a78eefa86a06b29bdc1efac6a98e99607a7426ece",
-            "flow_count": 602,
+            "digest": "75b9289cdeb2da57f71822af379c010a389904dd05cf746b4d24770c658b9b1c",
+            "flow_count": 601,
             "over": true,
             "rounds": 6,
             "seed": 20261337,
             "steps": 202
           },
           {
-            "digest": "58bdc3641ba3ab792757380680653bc39ed3353304dc5d8673e0d7ea1243c972",
+            "digest": "7414f29cd6c2e3e50ae54e28525abc8107e200965460c549fef891250ae64691",
             "flow_count": 581,
             "over": true,
             "rounds": 6,
@@ -460,7 +460,7 @@
               "steps": 20
             }
           ],
-          "digest": "3503fe804f2cfeacbb9fc179bf9076e54193e7d7d6938398bce034fa46056aef",
+          "digest": "91f2b1e8d9bee644c4a0dcfe6cb7a94868ef6170d86eecce3dfe2dd686cf7a22",
           "log_size": 195,
           "stuck": false,
           "ticks": 37
