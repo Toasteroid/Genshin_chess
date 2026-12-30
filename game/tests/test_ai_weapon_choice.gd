@@ -1,5 +1,5 @@
 extends SceneTree
-## P2.1 守卫：主/副武器数据化选择（删除 ai_style/charge_pull 近战副武器特例；melee_bias 权重生效）。
+## P2.1 守卫：主/副武器数据化选择（melee_bias 权重生效，无旧风格开关/近战副武器特例）。
 ## 运行：godot --headless --path game -s res://tests/test_ai_weapon_choice.gd
 
 const AiDriverClass = preload("res://scripts/core/ai/ai_driver.gd")

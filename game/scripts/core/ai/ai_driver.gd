@@ -147,7 +147,7 @@ func _build_decision(session: BattleSession, scenario: BattleScenario, actor: Un
 	var tactical_values: Dictionary = {}
 	if scenario.has_method("tactical_of"):
 		tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
-	# P2.1：主/副武器统一效用选择（移除 ai_style/charge_pull 近战副武器特例）
+	# P2.1：主/副武器统一效用选择（melee_bias 权重驱动，无风格开关/单位特例）
 	var weapon: WeaponState = WeaponChoice.choose(scenario, actor, actor_cell, targets, grid,
 		cell_kind_of, balance, active_weights, tactical_values)
 	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
@@ -334,7 +334,7 @@ func squad_plan_of(session: BattleSession, scenario: BattleScenario, actor: Unit
 	var round_number: int = session.round_number() if session != null else int(scenario.ai_state.round)
 	return Coord.ensure_plan(scenario, scenario.grid, actor.side, round_number, balance)
 
-## 战略层：指令 -> 权重乘数（来自协调器计划；无需旧 squad_intent_enabled 开关）。
+## 战略层：指令 -> 权重乘数（来自协调器计划；指令/角色由协调器数据驱动统一决定）。
 func intent_multipliers_of(session: BattleSession, scenario: BattleScenario,
 		actor: UnitState, p_plan: Dictionary = {}) -> Dictionary:
 	var plan: Dictionary = p_plan if not p_plan.is_empty() else squad_plan_of(session, scenario, actor)

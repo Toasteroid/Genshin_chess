@@ -11,6 +11,7 @@ const ContentRegistry = preload("res://scripts/systems/assembly/content_registry
 const HediffRegistryClass = preload("res://scripts/systems/combat/hediff_registry.gd")
 const CellKindClass = preload("res://scripts/shared/cell_kind.gd")
 const MetricsClass = preload("res://tools/ai_audit/ai_behavior_metrics.gd")
+const ProtectionClass = preload("res://tools/ai_audit/ai_protection_metrics.gd")
 const DEFAULT_LEVELS: Array[String] = ["fairy_village_01", "winter_palace_01"]
 const DEFAULT_SEED: int = 20261206
 const DEFAULT_MAX_STEPS: int = 4000
@@ -142,7 +143,7 @@ func _simulate_level(level_id: String, seed_value: int, max_steps: int) -> Dicti
 	var grid: GridState = scenario.grid
 	var initial_enemy_units: int = _enemy_unit_count(scenario)
 	var env: Dictionary = _grid_environment(grid)
-	var hvt_configs: Array[String] = _hvt_config_ids(scenario)
+	var hvt_configs: Array[String] = ProtectionClass.hvt_config_ids(scenario)
 	var unit_counts: Dictionary = {}
 	for unit: UnitState in scenario.units:
 		if unit.side == UnitState.Side.ENEMY:
@@ -156,9 +157,7 @@ func _simulate_level(level_id: String, seed_value: int, max_steps: int) -> Dicti
 	var last_moves: Dictionary = {}
 	var visited_by_unit: Dictionary = {}
 	var decision_lines: Array[String] = []
-	var protection: Dictionary = {"available": not hvt_configs.is_empty(), "hvt_config_ids": hvt_configs, "hvt_present_decisions": 0, "ally_decisions_while_hvt": 0, "ally_near_hvt_count": 0, "ally_hvt_distance_sum": 0.0}
-	if hvt_configs.is_empty():
-		protection["reason"] = "no fragile_high_value tactical tags in current roster (placeholder until P1/P3)"
+	var protection: Dictionary = ProtectionClass.new_protection(hvt_configs)
 	var steps: int = 0
 	var round_number: int = 0
 	while not session.is_over() and steps < max_steps:
@@ -215,13 +214,7 @@ func _simulate_level(level_id: String, seed_value: int, max_steps: int) -> Dicti
 	for cfg_key: Variant in by_config.keys():
 		_finalize_stats(by_config[cfg_key] as Dictionary)
 	by_config = _sorted_dict(by_config)
-	if int(protection.get("ally_decisions_while_hvt", 0)) > 0:
-		protection["ally_near_hvt_ratio"] = MetricsClass.round3(float(protection.get("ally_near_hvt_count", 0)) / float(protection.get("ally_decisions_while_hvt", 1)))
-		protection["ally_avg_distance_to_hvt"] = MetricsClass.round3(float(protection.get("ally_hvt_distance_sum", 0.0)) / float(protection.get("ally_decisions_while_hvt", 1)))
-	else:
-		protection["ally_near_hvt_ratio"] = 0.0
-		protection["ally_avg_distance_to_hvt"] = 0.0
-	protection.erase("ally_hvt_distance_sum")
+	ProtectionClass.finalize_protection(protection)
 	return {
 		"ok": ok,
 		"error": error,
@@ -316,18 +309,7 @@ func _record_enemy_decision(scenario: BattleScenario, session: BattleSession, ac
 			last_moves[actor.unit_id] = {"from": from_cell, "to": to_cell, "round": round_number}
 			if MetricsClass.is_cover_adjacent(to_cell, Callable(grid, "cell_kind_at")):
 				_bump(stats, "cover_moves"); _bump(overall, "cover_moves")
-	if not hvt_configs.is_empty():
-		var alive_hvt: Array[UnitState] = _alive_hvt_units(scenario, hvt_configs)
-		if not alive_hvt.is_empty():
-			_bump(protection, "hvt_present_decisions")
-			var is_hvt: bool = hvt_configs.has(actor.config_id)
-			if not is_hvt:
-				_bump(protection, "ally_decisions_while_hvt")
-				var dist: int = _nearest_unit_distance(actor_cell, alive_hvt, scenario)
-				if dist >= 0:
-					_bump_float(protection, "ally_hvt_distance_sum", float(dist))
-					if dist <= 4:
-						_bump(protection, "ally_near_hvt_count")
+	ProtectionClass.record_enemy_decision(protection, scenario, actor, actor_cell, hvt_configs)
 
 
 func _new_stats(unit_count: int) -> Dictionary:
@@ -422,50 +404,6 @@ func _nearest_hostile_distance(actor: UnitState, scenario: BattleScenario) -> in
 		if best < 0 or dist < best:
 			best = dist
 	return best
-
-
-func _nearest_unit_distance(origin: Vector2i, units: Array[UnitState], scenario: BattleScenario) -> int:
-	var best: int = -1
-	for unit: UnitState in units:
-		var cell: Vector2i = scenario.grid.get_cell_of(unit.unit_id)
-		if cell.x < 0:
-			continue
-		var dist: int = maxi(absi(cell.x - origin.x), absi(cell.y - origin.y))
-		if best < 0 or dist < best:
-			best = dist
-	return best
-
-
-func _hvt_config_ids(scenario: BattleScenario) -> Array[String]:
-	var found: Dictionary = {}
-	for unit: UnitState in scenario.units:
-		if unit.side != UnitState.Side.ENEMY or found.has(unit.config_id):
-			continue
-		var cfg_path: String = "res://data/units/%s.json" % unit.config_id
-		if not FileAccess.file_exists(cfg_path):
-			continue
-		var cfg: Dictionary = ConfigLoader.read_json(cfg_path)
-		var tactical: Variant = cfg.get("tactical", null)
-		if not (tactical is Dictionary):
-			continue
-		var tags: Variant = (tactical as Dictionary).get("tags", [])
-		if tags is Array and (tags as Array).has("fragile_high_value"):
-			found[unit.config_id] = true
-	var out: Array[String] = []
-	for key: Variant in found.keys():
-		out.append(str(key))
-	out.sort()
-	return out
-
-
-func _alive_hvt_units(scenario: BattleScenario, hvt_configs: Array[String]) -> Array[UnitState]:
-	var out: Array[UnitState] = []
-	for unit: UnitState in scenario.units:
-		if unit.side != UnitState.Side.ENEMY or unit.is_gone() or unit.is_dead():
-			continue
-		if hvt_configs.has(unit.config_id):
-			out.append(unit)
-	return out
 
 
 func _roster_data(level: Dictionary) -> Dictionary:

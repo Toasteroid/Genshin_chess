@@ -1,5 +1,5 @@
 extends SceneTree
-## P3：协调器集火目标选择语义（从旧 AiSquadPlanner 等价迁移，不降级）。
+## P3：协调器集火目标选择语义（等价迁移口径，不降级；由协调器统一决策）。
 
 const UnitState = preload("res://scripts/core/unit_state.gd")
 const GridState = preload("res://scripts/core/grid_state.gd")

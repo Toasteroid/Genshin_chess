@@ -4,7 +4,7 @@ extends SceneTree
 ##    现口径：显形只收紧走位（leash），照常「能打就打」，没得打才逃；隐形时正常开火。
 ##  · 政委：spec 写明是近战冲锋单位（主武器 heavysmg 却是远程）——
 ##    旧代码按默认远程风格卡射程射击、且远距离就扔【冷峻无情的至冬人】；
-##    现口径：ai_style=melee 时 AI 用副武器 longsword 评估/攻击（冲锋贴身近战），
+##    现口径：tactical.behaviors.melee_bias 高（数据驱动，无风格开关）→ AI 用副武器 longsword 评估/攻击（冲锋贴身近战），
 ##    【冷峻无情的至冬人】带 ai_near_range=4，只在近身接敌后施放。
 
 const AiDriverClass = preload("res://scripts/core/ai/ai_driver.gd")
@@ -136,7 +136,8 @@ func _test_commissar_melee_charge() -> void:
 	var driver: AiDriver = made[2]
 	var commissar: UnitState = s.unit_by_id(1)
 	var player: UnitState = s.unit_by_id(10)
-	_check("政委近战取向来自 tactical 数据（charge_pull≥0.65，不再靠 ai_style）", float(((s.tactical_of(commissar.unit_id).get("values", {}) as Dictionary).get("behaviors", {}) as Dictionary).get("charge_pull", 0.0)) >= 0.65)
+	var commissar_behaviors: Dictionary = (s.tactical_of(commissar.unit_id).get("values", {}) as Dictionary).get("behaviors", {}) as Dictionary
+	_check("政委近战取向来自 tactical 数据（melee_bias≥0.65，无风格开关）", float(commissar_behaviors.get("melee_bias", 0.0)) >= 0.65)
 	var longsword: WeaponDefinition = _weapons.get_definition("longsword")
 	var melee_reach: int = maxi(1, longsword.max_range) if longsword != null else 1
 	var attacked_distances: Array[int] = []
