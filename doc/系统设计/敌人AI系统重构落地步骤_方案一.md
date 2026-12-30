@@ -281,6 +281,13 @@
 
 **退出标准**：技能 CD 不再原地空过；远距离/掩体路径不再因友军/特例折返；近似等分不再来回横跳；真实地图体检指标改善；存档/悔棋/对拍/性能全绿。
 
+**P2 实施结果（2026-12-31，已完成；主线程单跑，无子代理）**：
+- P2.1：新增 `AiPathQuery`、`AiWeaponChoice`（数据化主/副武器 + `melee_bias`/`melee_bias_bonus`），`TacticalPosition` 同阵营可穿不可停留，删除 `charge_pull >= 0.65` 特例；守卫 `test_ai_path_allies` 14/0、`test_ai_weapon_choice` 14/0，既有 AI 路径/门/远路套件全绿。
+- P2.2：新增 `AiActionCandidate`、`AiActionPlanner`，技能/攻击/移动/开门/换弹/监视/逃跑/接敌/蹲伏统一打分排序；硬边界（BOSS cycle、0 AP COMBO、权威时代 move-only、scripted_idle）保持；0 AP 技能（精确瞄准）保留；`CROUCH` 由核心层构造 `CrouchAction`；`test_ai_no_idle` 10/0、`test_ai_macro_action` 12/0；更新 `test_enemy_skills` 19/0、`test_anisya_maxim_ui_click` 39/0（真实时间等待冷却落盘）。
+- P2.3：`AiTacticalState.commitments` 三槽 + 兼容读档/prune/确定性序列化；`AiCommitmentTracker` 纯逻辑；目标/站位/计划承诺接入评分与提交后记录；`[AI]` 决策日志初步；`test_ai_commitment` 35/0。
+- P0 体检（seed 20261206，fairy_village_01/winter_palace_01，reproducible=true）：fairy consecutive_backtracks 1→0、revisit_ratio 0.006→0.000、decisions 192→105；winter consecutive_backtracks 10→2、revisit_ratio 0.045→0.026、end_turns_with_ap 3→1（剩余 1 为既有权威时代 move-only 硬边界）、attacks 0→18、skills 32→52；详见 [P2 修改思路与结果](../AI升级执行文档/P2_反乱逛反空窗寻路统一与承诺_修改思路.md)。
+- 基线重签：volume_fingerprints / volume_digest / battle_flow_10 在验证后重签；全量 346 套件 / 11769 断言 / 0 失败，ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0。
+
 ### 阶段 P2.5 — 自动分片/智能并行测试调度器 + 实时测试看板（用户 2026-12-31 追加，测试基础设施）
 
 **目标**：在进入 P3 前升级测试门禁基础设施：用 Node 调度器作为唯一实现（run_all_tests.ps1 改为薄包装并保留原参数/输出契约/守卫/smoke），按系统当前负载自动确定并发数、自动识别支持 GMAT_SHARD 的套件并按历史/配置决定分片数（LPT 长尾优先），同时提供本地 HTTP+SSE 实时看板（项目一致暗色金/霜蓝中文风格 → 实时进度/ETA/负载/worker/守卫/套件表/失败日志/历史运行）。不改游戏逻辑、内容、资产、测试断言与基线；不改其它测试脚本的分片实现。

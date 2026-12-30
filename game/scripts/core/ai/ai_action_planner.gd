@@ -46,6 +46,14 @@ static func plan(ctx: Dictionary) -> Dictionary:
 	var role_id: String = str(ctx.get("role_id", ""))
 	var directive: String = str(ctx.get("directive", ""))
 	var primitives: Dictionary = ctx.get("primitives", {}) as Dictionary
+	# P2.3：承诺加成（由调用方通过 ctx.commitment_bonus 传入，planner 自身不写状态）
+	var commitment_bonus: Dictionary = ctx.get("commitment_bonus", {}) as Dictionary
+	var bonus_target_id: int = int(commitment_bonus.get("target_unit_id", -1))
+	var bonus_target_value: float = float(commitment_bonus.get("target_bonus", 0.0))
+	var bonus_cell: Vector2i = commitment_bonus.get("position_cell", Vector2i(-1, -1)) if commitment_bonus.get("position_cell", null) is Vector2i else Vector2i(-1, -1)
+	var bonus_position_value: float = float(commitment_bonus.get("position_bonus", 0.0))
+	var bonus_plan_value: float = float(commitment_bonus.get("plan_bonus", 0.0))
+	var planned_hint: Dictionary = ctx.get("planned_hint", {}) as Dictionary
 
 	var candidates: Array = []
 	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
@@ -65,8 +73,26 @@ static func plan(ctx: Dictionary) -> Dictionary:
 		var eval_ctx: EvalCtx = EvalCtx.make(
 			actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights,
 			danger, intent_mult, field, allies, tactical, squad_plan, role_id, directive, primitives, scenario)
+		eval_ctx.target_commit_id = bonus_target_id
+		eval_ctx.target_commit_bonus = bonus_target_value
 		evaluated = Position.evaluate(slots, eval_ctx)
 		if not evaluated.is_empty():
+			# P2.3：站位/锚点承诺加成在选最优前注入，避免 A→B→A 抖动（只加在承诺格上）
+			if bonus_position_value > 0.0001 and bonus_cell.x >= 0 and bonus_cell.y >= 0:
+				var committed_index: int = -1
+				for i: int in evaluated.size():
+					var es: TacticalPosition.Slot = evaluated[i] as TacticalPosition.Slot
+					if es != null and es.cell == bonus_cell:
+						es.total += bonus_position_value
+						es.breakdown["commitment_position_bonus"] = bonus_position_value
+						committed_index = i
+						break
+				if committed_index > 0:
+					var committed_slot: TacticalPosition.Slot = evaluated[committed_index] as TacticalPosition.Slot
+					var prior_best: TacticalPosition.Slot = evaluated[0] as TacticalPosition.Slot
+					if committed_slot != null and prior_best != null and committed_slot.total > prior_best.total:
+						evaluated[committed_index] = prior_best
+						evaluated[0] = committed_slot
 			stay = Position.stay_slot(evaluated, actor_cell)
 			best = evaluated[0] as TacticalPosition.Slot
 
@@ -174,6 +200,14 @@ static func plan(ctx: Dictionary) -> Dictionary:
 				cc.breakdown["hediff_id"] = hediff_id
 				candidates.append(cc)
 
+	# P2.3：计划承诺加分（匹配上一 AP 留下的计划时才加；不匹配不加，交由后续决策清计划）
+	if bonus_plan_value > 0.0001 and not planned_hint.is_empty():
+		for raw_c: Variant in candidates:
+			var pc = raw_c
+			if pc != null and pc.decision != null and _matches_plan(pc.decision, planned_hint):
+				pc.score += bonus_plan_value
+				pc.breakdown["commitment_plan_bonus"] = bonus_plan_value
+
 	if candidates.is_empty():
 		var end_reason: String = "no_ap" if actor.get_ap() < 1 else "no_candidates"
 		var end_decision: AiDecision = AiDecision.make(AiDecision.Kind.END_TURN, end_reason)
@@ -235,6 +269,20 @@ static func _skill_kind_bonus(weights: AiWeights, kind: int) -> float:
 			return _w(weights, "skill_attack_bonus", 5.0)
 		AiDecision.Kind.SKILL_SHIELD: return _w(weights, "skill_shield_bonus", 4.0)
 	return _w(weights, "skill_other_bonus", 4.0)
+
+
+static func _matches_plan(decision: AiDecision, planned_hint: Dictionary) -> bool:
+	if planned_hint.is_empty() or decision == null:
+		return false
+	if planned_hint.has("kind") and int(planned_hint.get("kind", -1)) != decision.kind:
+		return false
+	var pt: int = int(planned_hint.get("target_unit_id", -1))
+	if pt >= 0 and decision.target_unit_id == pt:
+		return true
+	var pd: Variant = planned_hint.get("dest_cell", null)
+	if pd is Vector2i and decision.dest_cell == (pd as Vector2i):
+		return true
+	return false
 
 
 static func _can_overwatch(actor: UnitState, scenario: BattleScenario, weapon: WeaponState) -> bool:

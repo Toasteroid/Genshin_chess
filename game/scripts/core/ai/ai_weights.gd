@@ -123,6 +123,16 @@ var approach_candidate_bonus: float = 12.0
 var open_door_candidate_bonus: float = 0.0
 var crouch_candidate_bonus: float = 2.0
 
+# ---------------------------------------------------------------- P2.3 承诺与滞后
+## 保持已承诺目标的加分；新目标原始分必须超过「旧分 + switch_threshold」才算明显更好。
+var target_commit_bonus: float = 6.0
+var target_switch_threshold: float = 4.0
+## 保持已承诺站位/锚点的加分；切换阈值同理。
+var position_commit_bonus: float = 3.0
+var position_switch_threshold: float = 2.0
+## 跨 AP 计划保持加分与承诺 TTL（回合数，current_round <= expires_round 有效）。
+var plan_commit_bonus: float = 3.0
+var commitment_ttl_rounds: int = 3
 
 static func from_dict(data: Dictionary) -> AiWeights:
 	var weights: AiWeights = AiWeights.new()
@@ -180,6 +190,12 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.approach_candidate_bonus = float(data.get("approach_candidate_bonus", weights.approach_candidate_bonus))
 	weights.open_door_candidate_bonus = float(data.get("open_door_candidate_bonus", weights.open_door_candidate_bonus))
 	weights.crouch_candidate_bonus = float(data.get("crouch_candidate_bonus", weights.crouch_candidate_bonus))
+	weights.target_commit_bonus = float(data.get("target_commit_bonus", weights.target_commit_bonus))
+	weights.target_switch_threshold = float(data.get("target_switch_threshold", weights.target_switch_threshold))
+	weights.position_commit_bonus = float(data.get("position_commit_bonus", weights.position_commit_bonus))
+	weights.position_switch_threshold = float(data.get("position_switch_threshold", weights.position_switch_threshold))
+	weights.plan_commit_bonus = float(data.get("plan_commit_bonus", weights.plan_commit_bonus))
+	weights.commitment_ttl_rounds = int(data.get("commitment_ttl_rounds", weights.commitment_ttl_rounds))
 	var heal: Dictionary = data.get("heal", {}) as Dictionary
 	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
 	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
@@ -252,6 +268,12 @@ func to_dict() -> Dictionary:
 		"approach_candidate_bonus": approach_candidate_bonus,
 		"open_door_candidate_bonus": open_door_candidate_bonus,
 		"crouch_candidate_bonus": crouch_candidate_bonus,
+		"target_commit_bonus": target_commit_bonus,
+		"target_switch_threshold": target_switch_threshold,
+		"position_commit_bonus": position_commit_bonus,
+		"position_switch_threshold": position_switch_threshold,
+		"plan_commit_bonus": plan_commit_bonus,
+		"commitment_ttl_rounds": commitment_ttl_rounds,
 		"heal": {
 			"self_hp_ratio_below": heal_self_below,
 			"ally_hp_ratio_below": heal_ally_below,

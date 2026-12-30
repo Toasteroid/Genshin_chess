@@ -251,7 +251,10 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 					continue
 				covered_count += 1
 				var bonuses: Dictionary = Considerations.target_bonuses(ctx, target, protect_units)
-				var score: float = AiTargetScorer.score_of(preview, target, weights) + Considerations.target_bonus_total(bonuses)
+				var commit_bonus: float = 0.0
+				if ctx.target_commit_id == target.unit_id and ctx.target_commit_bonus > 0.0:
+					commit_bonus = ctx.target_commit_bonus
+				var score: float = AiTargetScorer.score_of(preview, target, weights) + Considerations.target_bonus_total(bonuses) + commit_bonus
 				if score > best or (is_equal_approx(score, best) and slot.target_id >= 0
 						and target.unit_id < slot.target_id):
 					best = score
@@ -260,6 +263,7 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 					breakdown["target_protect"] = float(bonuses.get("protect", 0.0))
 					breakdown["target_flank"] = float(bonuses.get("flank", 0.0))
 					breakdown["target_threat"] = float(bonuses.get("threat", 0.0))
+					breakdown["target_commit"] = commit_bonus
 			slot.dpr = best
 			slot.covered = covered_count
 		var fire: float = (weights.fire_bonus if slot.dpr > 0.0 else 0.0) * m_fire

@@ -1,1 +1,471 @@
-{"schema_version":1,"volumes":{"vol1":{"fairy_village_01":{"games":[{"digest":"83c668a859f1f4032ea611df1c49b959dd30fdfaf94aabada2390ced4300e048","flow_count":704,"over":true,"rounds":12,"seed":20261206,"steps":303},{"digest":"842ee4f8799366f9ce97c770874599dee92577a26eeeaaf413b41085ea2de25f","flow_count":526,"over":true,"rounds":9,"seed":20261337,"steps":236},{"digest":"9f4ac41a39f3f89775393e62a7c2e3abeb75259e3b6e5cf05f3c821784b5c827","flow_count":685,"over":true,"rounds":12,"seed":20261468,"steps":301}],"scenario":"res://data/maps/fairy_village_01.json","seeds":3,"story":{"chapters":[{"id":"tutorial_1","skip_derived":0,"skip_dropped":32,"skip_replayed":1,"steps":36},{"id":"tutorial_2","skip_derived":0,"skip_dropped":17,"skip_replayed":2,"steps":23},{"id":"tutorial_3","skip_derived":0,"skip_dropped":24,"skip_replayed":3,"steps":31},{"id":"wave_1","skip_derived":1,"skip_dropped":13,"skip_replayed":2,"steps":18},{"id":"wave_2","skip_derived":1,"skip_dropped":11,"skip_replayed":2,"steps":14},{"id":"wave_3","skip_derived":0,"skip_dropped":15,"skip_replayed":3,"steps":22}],"digest":"c2f7002d66f3cc43a621f359fc5e5ef624593c331264a94a3b6b4944220a4ee3","log_size":165,"stuck":false,"ticks":31}}},"vol2":{"betegale_lake_01":{"games":[{"digest":"dc95540fadecb7b65c7e44d811bd6f3775e2515317486486022898d9442505de","flow_count":3080,"over":true,"rounds":200,"seed":20261206,"steps":334},{"digest":"cd4754e3ba67a81c6101e4e74f6d25b07af0e8adde774f2fa03b6629d6834cad","flow_count":2055,"over":true,"rounds":14,"seed":20261337,"steps":138},{"digest":"51a1cfd759638dac640d5996ecf3138e66aaea59e019102657936b3ab7eba1dc","flow_count":1914,"over":true,"rounds":12,"seed":20261468,"steps":130}],"scenario":"res://data/maps/betegale_lake_01.json","seeds":3,"story":{"chapters":[{"id":"betegale_1_diary","skip_derived":0,"skip_dropped":13,"skip_replayed":1,"steps":14},{"id":"betegale_2_memory","skip_derived":0,"skip_dropped":6,"skip_replayed":1,"steps":7},{"id":"betegale_3_shore","skip_derived":0,"skip_dropped":4,"skip_replayed":1,"steps":5},{"id":"betegale_4_soldier","skip_derived":0,"skip_dropped":7,"skip_replayed":1,"steps":9},{"id":"betegale_5_rescue","skip_derived":0,"skip_dropped":3,"skip_replayed":3,"steps":7},{"id":"betegale_6_carry_dead","skip_derived":0,"skip_dropped":5,"skip_replayed":1,"steps":6},{"id":"betegale_7_village","skip_derived":0,"skip_dropped":18,"skip_replayed":1,"steps":19},{"id":"betegale_8_lesson","skip_derived":0,"skip_dropped":32,"skip_replayed":1,"steps":33},{"id":"betegale_9_vesna","skip_derived":0,"skip_dropped":17,"skip_replayed":2,"steps":19}],"digest":"bd1c8448c7af110e63e7828498347482d0c78c2d17d92695d14cb7a845fae4be","log_size":134,"stuck":false,"ticks":1}}},"vol3":{"fairy_village_trainground":{"games":[{"digest":"d394c416385950ba05fedb8e637ddfb2fb740622fa788a237328c91e66189863","flow_count":4539,"over":true,"rounds":200,"seed":20261206,"steps":1283},{"digest":"70789505fee8bc1bdbe21882eff9e0826ae148f6d5264869b9bda9382f6f4971","flow_count":1287,"over":true,"rounds":16,"seed":20261337,"steps":440},{"digest":"4843179724695c5224306f514aee0efc29a38c20bd72378eeb4cae52bb3f86cf","flow_count":5567,"over":true,"rounds":200,"seed":20261468,"steps":1430}],"scenario":"res://data/maps/fairy_village_trainground.json","seeds":3,"story":{"chapters":[{"id":"vol3_1_prelude","skip_derived":0,"skip_dropped":67,"skip_replayed":1,"steps":69},{"id":"vol3_2_anisya","skip_derived":0,"skip_dropped":40,"skip_replayed":4,"steps":47},{"id":"vol3_3_alyosha","skip_derived":0,"skip_dropped":32,"skip_replayed":12,"steps":49},{"id":"vol3_4_maxim","skip_derived":0,"skip_dropped":27,"skip_replayed":4,"steps":33},{"id":"vol3_5_prasatige","skip_derived":0,"skip_dropped":31,"skip_replayed":20,"steps":54},{"id":"vol3_6_prebattle","skip_derived":0,"skip_dropped":7,"skip_replayed":4,"steps":11},{"id":"vol3_7_battle","skip_derived":3,"skip_dropped":3,"skip_replayed":1,"steps":7},{"id":"vol3_8_epilogue","skip_derived":0,"skip_dropped":13,"skip_replayed":2,"steps":15}],"digest":"b22d035eb420c52e5b88b8162beb40b838316ff39a4be8fbe51b7be97daead3e","log_size":302,"stuck":false,"ticks":72}}},"vol4":{"fairy_village_trainground_2":{"games":[{"digest":"6c21379d69cfa00c624db16c3b4c36b2b0b0221cc60516e348d04f7532c24e5c","flow_count":1847,"over":true,"rounds":25,"seed":20261206,"steps":673},{"digest":"63f234ff2d412400247e94d0e207c185fcd0bb72ba7d2405764e7ba8faa21168","flow_count":2730,"over":true,"rounds":43,"seed":20261337,"steps":997},{"digest":"65182a857d5277027ebae3d5bd2a0c29964c2ae9cd8efe2cb4ef6d782ac4cbf4","flow_count":1656,"over":true,"rounds":22,"seed":20261468,"steps":596}],"scenario":"res://data/maps/fairy_village_trainground_2.json","seeds":3,"story":{"chapters":[{"id":"vol4_1_prelude","skip_derived":0,"skip_dropped":12,"skip_replayed":2,"steps":14},{"id":"vol4_2_jeremia","skip_derived":0,"skip_dropped":10,"skip_replayed":4,"steps":16},{"id":"vol4_3_semion","skip_derived":0,"skip_dropped":18,"skip_replayed":4,"steps":24},{"id":"vol4_4_visage","skip_derived":0,"skip_dropped":21,"skip_replayed":6,"steps":33},{"id":"vol4_5_yevgeniya","skip_derived":0,"skip_dropped":23,"skip_replayed":4,"steps":32},{"id":"vol4_6_prebattle","skip_derived":0,"skip_dropped":12,"skip_replayed":3,"steps":15},{"id":"vol4_7_battle","skip_derived":3,"skip_dropped":3,"skip_replayed":1,"steps":7},{"id":"vol4_8_epilogue","skip_derived":0,"skip_dropped":25,"skip_replayed":3,"steps":29}],"digest":"739e5d6fbf8bf84260e5751b82df67a95593754c8e8d0a24b8edb060085afacd","log_size":187,"stuck":false,"ticks":22}}},"vol5":{"winter_palace_01":{"games":[{"digest":"b84224ddfc8c8aac3ad551f585130617015e1069d78fd03f05636ba7ff418bfb","flow_count":338,"over":true,"rounds":3,"seed":20261206,"steps":121},{"digest":"0d3d41b7230634bbdc0ef36d6f7b53afa78339834face9c0edeaf0978afbf8c2","flow_count":339,"over":true,"rounds":3,"seed":20261337,"steps":121},{"digest":"833c95c39f22362df7e6ea9e2a144ac66b6cbd8f73659dd160a59da4ae67f1c3","flow_count":336,"over":true,"rounds":3,"seed":20261468,"steps":121}],"scenario":"res://data/maps/winter_palace_01.json","seeds":3,"story":{"chapters":[{"id":"vol5_1_prelude","skip_derived":0,"skip_dropped":64,"skip_replayed":3,"steps":67},{"id":"vol5_2_a2","skip_derived":2,"skip_dropped":9,"skip_replayed":3,"steps":14},{"id":"vol5_3_a5","skip_derived":3,"skip_dropped":9,"skip_replayed":2,"steps":14},{"id":"vol5_4_merge","skip_derived":0,"skip_dropped":11,"skip_replayed":1,"steps":12},{"id":"vol5_5_boss","skip_derived":0,"skip_dropped":18,"skip_replayed":4,"steps":25},{"id":"vol5_6_after","skip_derived":0,"skip_dropped":23,"skip_replayed":4,"steps":30},{"id":"vol5_7_epilogue","skip_derived":0,"skip_dropped":2,"skip_replayed":17,"steps":20}],"digest":"91f2b1e8d9bee644c4a0dcfe6cb7a94868ef6170d86eecce3dfe2dd686cf7a22","log_size":195,"stuck":false,"ticks":37}}}}}
+{
+  "schema_version": 1,
+  "volumes": {
+    "vol1": {
+      "fairy_village_01": {
+        "scenario": "res://data/maps/fairy_village_01.json",
+        "seeds": 3,
+        "games": [
+          {
+            "digest": "49a956d6c09eec88e287cb1c9b7db3114fae6095a9711deecf3341fe2bb431f6",
+            "flow_count": 468,
+            "over": true,
+            "rounds": 8,
+            "seed": 20261206,
+            "steps": 197
+          },
+          {
+            "digest": "337e8d1ca6edf3ddcb8dc7a487274f1c37908153e213b6a83bf1af6cb2fb2ef8",
+            "flow_count": 420,
+            "over": true,
+            "rounds": 7,
+            "seed": 20261337,
+            "steps": 183
+          },
+          {
+            "digest": "7afe2ca2b9ebc97ab0b2afc3735b12acdcff627f2bd4dfc0208919ad5d957c96",
+            "flow_count": 420,
+            "over": true,
+            "rounds": 7,
+            "seed": 20261468,
+            "steps": 183
+          }
+        ],
+        "story": {
+          "chapters": [
+            {
+              "id": "tutorial_1",
+              "skip_derived": 0,
+              "skip_dropped": 32,
+              "skip_replayed": 1,
+              "steps": 36
+            },
+            {
+              "id": "tutorial_2",
+              "skip_derived": 0,
+              "skip_dropped": 17,
+              "skip_replayed": 2,
+              "steps": 23
+            },
+            {
+              "id": "tutorial_3",
+              "skip_derived": 0,
+              "skip_dropped": 24,
+              "skip_replayed": 3,
+              "steps": 31
+            },
+            {
+              "id": "wave_1",
+              "skip_derived": 1,
+              "skip_dropped": 13,
+              "skip_replayed": 2,
+              "steps": 18
+            },
+            {
+              "id": "wave_2",
+              "skip_derived": 1,
+              "skip_dropped": 11,
+              "skip_replayed": 2,
+              "steps": 14
+            },
+            {
+              "id": "wave_3",
+              "skip_derived": 0,
+              "skip_dropped": 15,
+              "skip_replayed": 3,
+              "steps": 22
+            }
+          ],
+          "digest": "c2f7002d66f3cc43a621f359fc5e5ef624593c331264a94a3b6b4944220a4ee3",
+          "log_size": 165,
+          "stuck": false,
+          "ticks": 31
+        }
+      }
+    },
+    "vol2": {
+      "betegale_lake_01": {
+        "scenario": "res://data/maps/betegale_lake_01.json",
+        "seeds": 3,
+        "games": [
+          {
+            "digest": "62d3713715ed5be0e0517adadae6c79ae09b249b7dd08aad37c5bfd6700610ab",
+            "flow_count": 2048,
+            "over": true,
+            "rounds": 14,
+            "seed": 20261206,
+            "steps": 133
+          },
+          {
+            "digest": "cb28e5e20325a8dfb79224b74aa0445dae3fc88151db023582f5e01cbbf2d1f6",
+            "flow_count": 1522,
+            "over": true,
+            "rounds": 9,
+            "seed": 20261337,
+            "steps": 100
+          },
+          {
+            "digest": "cb28e5e20325a8dfb79224b74aa0445dae3fc88151db023582f5e01cbbf2d1f6",
+            "flow_count": 1522,
+            "over": true,
+            "rounds": 9,
+            "seed": 20261468,
+            "steps": 100
+          }
+        ],
+        "story": {
+          "chapters": [
+            {
+              "id": "betegale_1_diary",
+              "skip_derived": 0,
+              "skip_dropped": 13,
+              "skip_replayed": 1,
+              "steps": 14
+            },
+            {
+              "id": "betegale_2_memory",
+              "skip_derived": 0,
+              "skip_dropped": 6,
+              "skip_replayed": 1,
+              "steps": 7
+            },
+            {
+              "id": "betegale_3_shore",
+              "skip_derived": 0,
+              "skip_dropped": 4,
+              "skip_replayed": 1,
+              "steps": 5
+            },
+            {
+              "id": "betegale_4_soldier",
+              "skip_derived": 0,
+              "skip_dropped": 7,
+              "skip_replayed": 1,
+              "steps": 9
+            },
+            {
+              "id": "betegale_5_rescue",
+              "skip_derived": 0,
+              "skip_dropped": 3,
+              "skip_replayed": 3,
+              "steps": 7
+            },
+            {
+              "id": "betegale_6_carry_dead",
+              "skip_derived": 0,
+              "skip_dropped": 5,
+              "skip_replayed": 1,
+              "steps": 6
+            },
+            {
+              "id": "betegale_7_village",
+              "skip_derived": 0,
+              "skip_dropped": 18,
+              "skip_replayed": 1,
+              "steps": 19
+            },
+            {
+              "id": "betegale_8_lesson",
+              "skip_derived": 0,
+              "skip_dropped": 32,
+              "skip_replayed": 1,
+              "steps": 33
+            },
+            {
+              "id": "betegale_9_vesna",
+              "skip_derived": 0,
+              "skip_dropped": 17,
+              "skip_replayed": 2,
+              "steps": 19
+            }
+          ],
+          "digest": "bd1c8448c7af110e63e7828498347482d0c78c2d17d92695d14cb7a845fae4be",
+          "log_size": 134,
+          "stuck": false,
+          "ticks": 1
+        }
+      }
+    },
+    "vol3": {
+      "fairy_village_trainground": {
+        "scenario": "res://data/maps/fairy_village_trainground.json",
+        "seeds": 3,
+        "games": [
+          {
+            "digest": "7813140453052918606371d47616955da8adec91f3dde7157d278de2bfa5e666",
+            "flow_count": 4430,
+            "over": true,
+            "rounds": 200,
+            "seed": 20261206,
+            "steps": 1260
+          },
+          {
+            "digest": "c9cebdedd27d58ad4bf2f6538a309737563d1312ab2c3ab98c5daed76ee8b80d",
+            "flow_count": 1000,
+            "over": true,
+            "rounds": 11,
+            "seed": 20261337,
+            "steps": 331
+          },
+          {
+            "digest": "7cc30495cc5bc80af84b09610bd7966522abd348fec4c5e8b924f5fed938ccd1",
+            "flow_count": 1048,
+            "over": true,
+            "rounds": 10,
+            "seed": 20261468,
+            "steps": 346
+          }
+        ],
+        "story": {
+          "chapters": [
+            {
+              "id": "vol3_1_prelude",
+              "skip_derived": 0,
+              "skip_dropped": 67,
+              "skip_replayed": 1,
+              "steps": 69
+            },
+            {
+              "id": "vol3_2_anisya",
+              "skip_derived": 0,
+              "skip_dropped": 40,
+              "skip_replayed": 4,
+              "steps": 47
+            },
+            {
+              "id": "vol3_3_alyosha",
+              "skip_derived": 0,
+              "skip_dropped": 32,
+              "skip_replayed": 12,
+              "steps": 49
+            },
+            {
+              "id": "vol3_4_maxim",
+              "skip_derived": 0,
+              "skip_dropped": 27,
+              "skip_replayed": 4,
+              "steps": 33
+            },
+            {
+              "id": "vol3_5_prasatige",
+              "skip_derived": 0,
+              "skip_dropped": 31,
+              "skip_replayed": 20,
+              "steps": 54
+            },
+            {
+              "id": "vol3_6_prebattle",
+              "skip_derived": 0,
+              "skip_dropped": 7,
+              "skip_replayed": 4,
+              "steps": 11
+            },
+            {
+              "id": "vol3_7_battle",
+              "skip_derived": 3,
+              "skip_dropped": 3,
+              "skip_replayed": 1,
+              "steps": 7
+            },
+            {
+              "id": "vol3_8_epilogue",
+              "skip_derived": 0,
+              "skip_dropped": 13,
+              "skip_replayed": 2,
+              "steps": 15
+            }
+          ],
+          "digest": "b22d035eb420c52e5b88b8162beb40b838316ff39a4be8fbe51b7be97daead3e",
+          "log_size": 302,
+          "stuck": false,
+          "ticks": 72
+        }
+      }
+    },
+    "vol4": {
+      "fairy_village_trainground_2": {
+        "scenario": "res://data/maps/fairy_village_trainground_2.json",
+        "seeds": 3,
+        "games": [
+          {
+            "digest": "886dcee9d2f02abaf887d7b0ec9ce4685917058446a4f5c56ee39ce7699c1a35",
+            "flow_count": 1130,
+            "over": true,
+            "rounds": 15,
+            "seed": 20261206,
+            "steps": 385
+          },
+          {
+            "digest": "2d8f5979e013d6da202784d294149e23096880135f0fa20932477aa038b2e8cf",
+            "flow_count": 1214,
+            "over": true,
+            "rounds": 15,
+            "seed": 20261337,
+            "steps": 410
+          },
+          {
+            "digest": "9e1996ab82ee1a8ef628237408358064dd3e69d7716cb48cbd1b41af30506e53",
+            "flow_count": 1502,
+            "over": true,
+            "rounds": 21,
+            "seed": 20261468,
+            "steps": 513
+          }
+        ],
+        "story": {
+          "chapters": [
+            {
+              "id": "vol4_1_prelude",
+              "skip_derived": 0,
+              "skip_dropped": 12,
+              "skip_replayed": 2,
+              "steps": 14
+            },
+            {
+              "id": "vol4_2_jeremia",
+              "skip_derived": 0,
+              "skip_dropped": 10,
+              "skip_replayed": 4,
+              "steps": 16
+            },
+            {
+              "id": "vol4_3_semion",
+              "skip_derived": 0,
+              "skip_dropped": 18,
+              "skip_replayed": 4,
+              "steps": 24
+            },
+            {
+              "id": "vol4_4_visage",
+              "skip_derived": 0,
+              "skip_dropped": 21,
+              "skip_replayed": 6,
+              "steps": 33
+            },
+            {
+              "id": "vol4_5_yevgeniya",
+              "skip_derived": 0,
+              "skip_dropped": 23,
+              "skip_replayed": 4,
+              "steps": 32
+            },
+            {
+              "id": "vol4_6_prebattle",
+              "skip_derived": 0,
+              "skip_dropped": 12,
+              "skip_replayed": 3,
+              "steps": 15
+            },
+            {
+              "id": "vol4_7_battle",
+              "skip_derived": 3,
+              "skip_dropped": 3,
+              "skip_replayed": 1,
+              "steps": 7
+            },
+            {
+              "id": "vol4_8_epilogue",
+              "skip_derived": 0,
+              "skip_dropped": 25,
+              "skip_replayed": 3,
+              "steps": 29
+            }
+          ],
+          "digest": "739e5d6fbf8bf84260e5751b82df67a95593754c8e8d0a24b8edb060085afacd",
+          "log_size": 187,
+          "stuck": false,
+          "ticks": 22
+        }
+      }
+    },
+    "vol5": {
+      "winter_palace_01": {
+        "scenario": "res://data/maps/winter_palace_01.json",
+        "seeds": 3,
+        "games": [
+          {
+            "digest": "8d9a757a723993b5d7b764491f98df0800b74f3a451bdd0b179a0dc5d06cf79c",
+            "flow_count": 402,
+            "over": true,
+            "rounds": 4,
+            "seed": 20261206,
+            "steps": 136
+          },
+          {
+            "digest": "2d7ab1b54e4133355f7aaa9895a4bf9edfd742941d91462c2fb981bae7118a21",
+            "flow_count": 508,
+            "over": true,
+            "rounds": 5,
+            "seed": 20261337,
+            "steps": 163
+          },
+          {
+            "digest": "b79e870d8c96cc4b1bfbf1c968f8e57d63b652d2f10c780e6ab8c50c3308401e",
+            "flow_count": 512,
+            "over": true,
+            "rounds": 5,
+            "seed": 20261468,
+            "steps": 163
+          }
+        ],
+        "story": {
+          "chapters": [
+            {
+              "id": "vol5_1_prelude",
+              "skip_derived": 0,
+              "skip_dropped": 64,
+              "skip_replayed": 3,
+              "steps": 67
+            },
+            {
+              "id": "vol5_2_a2",
+              "skip_derived": 2,
+              "skip_dropped": 9,
+              "skip_replayed": 3,
+              "steps": 14
+            },
+            {
+              "id": "vol5_3_a5",
+              "skip_derived": 3,
+              "skip_dropped": 9,
+              "skip_replayed": 2,
+              "steps": 14
+            },
+            {
+              "id": "vol5_4_merge",
+              "skip_derived": 0,
+              "skip_dropped": 11,
+              "skip_replayed": 1,
+              "steps": 12
+            },
+            {
+              "id": "vol5_5_boss",
+              "skip_derived": 0,
+              "skip_dropped": 18,
+              "skip_replayed": 4,
+              "steps": 25
+            },
+            {
+              "id": "vol5_6_after",
+              "skip_derived": 0,
+              "skip_dropped": 23,
+              "skip_replayed": 4,
+              "steps": 30
+            },
+            {
+              "id": "vol5_7_epilogue",
+              "skip_derived": 0,
+              "skip_dropped": 2,
+              "skip_replayed": 17,
+              "steps": 20
+            }
+          ],
+          "digest": "91f2b1e8d9bee644c4a0dcfe6cb7a94868ef6170d86eecce3dfe2dd686cf7a22",
+          "log_size": 195,
+          "stuck": false,
+          "ticks": 37
+        }
+      }
+    }
+  }
+}

@@ -40,6 +40,8 @@ static func ensure_plan(scenario, grid, side: int, round_number: int, balance = 
     var fragile_ids: Array = fragile_ids_of(scenario, side)
     var signature: String = plan_signature(round_number, side, ids, enemy_ids, fragile_ids)
     var state = scenario.get("ai_state")
+    if state != null and int(state.round) != round_number:
+        state.round = round_number
     if state != null:
         var existing: Dictionary = state.squad_plan_of(side)
         if not existing.is_empty() and str(existing.get("sync_signature", "")) == signature:

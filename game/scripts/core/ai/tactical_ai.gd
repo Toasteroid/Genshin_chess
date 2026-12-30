@@ -2,6 +2,7 @@ class_name TacticalAi
 extends RefCounted
 const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 const Planner = preload("res://scripts/core/ai/ai_action_planner.gd")
+const Tracker = preload("res://scripts/core/ai/ai_commitment_tracker.gd")
 ## 逻辑层：v2 战术 AI 决策入口（P2.2 起统一委托 AiActionPlanner 候选评分）。
 ##
 ## 硬边界（不参与自由候选竞争）：
@@ -56,12 +57,44 @@ static func decide(
 		var raw_p: Variant = pmap.get(actor.unit_id, pmap.get(str(actor.unit_id), null))
 		if raw_p is Dictionary:
 			primitives = raw_p as Dictionary
+	# P2.3：读取承诺（只读；写回由 AiDriver 在提交成功后统一执行，preview 与执行读取同一份状态）
+	var commitment_bonus: Dictionary = {
+		"target_unit_id": -1, "target_bonus": 0.0,
+		"position_cell": Vector2i(-1, -1), "position_bonus": 0.0, "plan_bonus": 0.0,
+	}
+	var planned_hint: Dictionary = {}
+	if scenario != null and scenario.get("ai_state") != null:
+		var state: AiTacticalState = scenario.ai_state
+		var round_number: int = int(state.round)
+		var params: Dictionary = Tracker.params_from_weights(weights)
+		var valid_ids: Array = []
+		for raw_t: Variant in targets:
+			var t: UnitState = raw_t as UnitState
+			if t != null and t.is_active() and t.can_be_targeted():
+				valid_ids.append(t.unit_id)
+		var entry: Dictionary = state.commitment_of(actor.unit_id)
+		var tslot: Variant = entry.get("target", null)
+		if tslot is Dictionary and int((tslot as Dictionary).get("expires_round", -1)) >= round_number:
+			var tid: int = int((tslot as Dictionary).get("target_id", -1))
+			if valid_ids.has(tid):
+				commitment_bonus["target_unit_id"] = tid
+				commitment_bonus["target_bonus"] = float(params.get("target_commit_bonus", 0.0))
+		var pslot: Variant = entry.get("position", null)
+		if pslot is Dictionary and int((pslot as Dictionary).get("expires_round", -1)) >= round_number:
+			var cell_raw: Variant = (pslot as Dictionary).get("cell", null)
+			if cell_raw is Array and (cell_raw as Array).size() == 2:
+				commitment_bonus["position_cell"] = Vector2i(int((cell_raw as Array)[0]), int((cell_raw as Array)[1]))
+				commitment_bonus["position_bonus"] = float(params.get("position_commit_bonus", 0.0))
+		planned_hint = Tracker.get_plan(state, actor.unit_id, round_number)
+		if not planned_hint.is_empty():
+			commitment_bonus["plan_bonus"] = float(params.get("plan_commit_bonus", 0.0))
 	var ctx: Dictionary = {
 		"actor": actor, "actor_cell": actor_cell, "weapon": weapon, "pathfinder": pathfinder,
 		"targets": targets, "allies": allies, "grid": grid, "cell_kind_of": cell_kind_of,
 		"balance": balance, "weights": weights, "skills": skills, "squad_plan": plan,
 		"danger": danger, "intent_mult": intent_mult, "field": field, "scenario": scenario,
 		"tactical": tactical, "role_id": role_id, "directive": directive, "primitives": primitives,
+		"commitment_bonus": commitment_bonus, "planned_hint": planned_hint,
 	}
 	var result: Dictionary = Planner.plan(ctx)
 	var decision: AiDecision = result.get("decision", null) as AiDecision

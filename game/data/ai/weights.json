@@ -66,5 +66,12 @@
   "flee_candidate_bonus": 9.5,
   "approach_candidate_bonus": 12,
   "open_door_candidate_bonus": 0,
-  "crouch_candidate_bonus": 2
+  "crouch_candidate_bonus": 2,
+  "_commitment_comment": "P2.3：承诺与滞后。目标/站位承诺给保持加分，切换阈值决定明显更好才换；计划承诺跨 AP 保持；TTL 内有效（round <= expires_round）。",
+  "target_commit_bonus": 6,
+  "target_switch_threshold": 4,
+  "position_commit_bonus": 3,
+  "position_switch_threshold": 2,
+  "plan_commit_bonus": 3,
+  "commitment_ttl_rounds": 3
 }

@@ -2,6 +2,7 @@ class_name AiDriver
 extends RefCounted
 const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 const WeaponChoice = preload("res://scripts/core/ai/ai_weapon_choice.gd")
+const Track = preload("res://scripts/core/ai/ai_commitment_tracker.gd")
 ## 逻辑层：把 AiDecision 翻译成具体的 BattleAction，并交给 BattleSession.submit()。
 ##
 ## 边界（必须守住）：
@@ -45,6 +46,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var actor: UnitState = session.current_unit()
 	if actor == null:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "no_actor")
+	if scenario.get("ai_state") != null:
+		scenario.ai_state.round = maxi(0, session.round_number())
 
 	var grid: GridState = scenario.grid
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
@@ -120,9 +123,87 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
 		AiDecision.Kind.CROUCH:
 			last_submitted = _submit_crouch(session, scenario, actor)
+	if not cycle_decision:
+		_record_commitments(session, scenario, actor, decision, targets, active_weights)
+	_log_ai_decision(session, scenario, actor, decision)
 	if cycle_decision and last_submitted:
 		actor.advance_action_cycle()
 	return decision
+
+
+## P2.3：提交成功后更新承诺（目标/站位/跨 AP 计划）；只写 scenario.ai_state.commitments。
+func _record_commitments(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		decision: AiDecision, targets: Array, active_weights: AiWeights) -> void:
+	if session == null or scenario == null or scenario.get("ai_state") == null or actor == null or decision == null:
+		return
+	var state: AiTacticalState = scenario.ai_state
+	var round_number: int = maxi(0, session.round_number())
+	var params: Dictionary = Track.params_from_weights(active_weights)
+	var active_ids: Array = []
+	for raw_u: Variant in scenario.units:
+		var u: UnitState = raw_u as UnitState
+		if u != null and not u.is_dead() and not u.is_gone():
+			active_ids.append(u.unit_id)
+	var valid_target_ids: Array = []
+	for raw_t: Variant in targets:
+		var t: UnitState = raw_t as UnitState
+		if t != null and t.is_active() and t.can_be_targeted():
+			valid_target_ids.append(t.unit_id)
+	Track.release_invalid_target(state, actor.unit_id, round_number, valid_target_ids)
+	Track.prune(state, active_ids, round_number)
+	if not last_submitted:
+		if decision.kind == AiDecision.Kind.END_TURN:
+			Track.clear_plan(state, actor.unit_id)
+		return
+	# 目标承诺：攻击/连击的技能目标或「移动后计划攻击」的目标
+	var chosen_target: int = -1
+	if decision.kind == AiDecision.Kind.ATTACK or decision.kind == AiDecision.Kind.COMBO:
+		chosen_target = decision.target_unit_id
+	elif not decision.planned_action.is_empty():
+		chosen_target = int(decision.planned_action.get("target_unit_id", -1))
+	elif _is_skill_kind(decision.kind) and decision.target_unit_id >= 0:
+		chosen_target = decision.target_unit_id
+	if chosen_target >= 0 and valid_target_ids.has(chosen_target):
+		Track.record_target(state, actor.unit_id, chosen_target, decision.score, round_number, valid_target_ids, params)
+	# 站位承诺：移动后的落点 / 原地开火或施放技能所在格
+	var pos_cell: Vector2i = Vector2i(-1, -1)
+	if decision.kind == AiDecision.Kind.MOVE and decision.dest_cell.x >= 0:
+		pos_cell = decision.dest_cell
+	elif decision.kind == AiDecision.Kind.ATTACK or decision.kind == AiDecision.Kind.COMBO or _is_skill_kind(decision.kind):
+		pos_cell = scenario.grid.get_cell_of(actor.unit_id)
+	if pos_cell.x >= 0 and pos_cell.y >= 0:
+		Track.record_position(state, actor.unit_id, pos_cell, decision.score, round_number, params)
+	# 计划承诺：跨 AP 保持；没有新计划则清除（消费/放弃）
+	if not decision.planned_action.is_empty():
+		Track.set_plan(state, actor.unit_id, decision.planned_action, round_number, params)
+	else:
+		Track.clear_plan(state, actor.unit_id)
+
+
+func _is_skill_kind(kind: int) -> bool:
+	match kind:
+		AiDecision.Kind.SKILL_AIM, AiDecision.Kind.SKILL_DEFENSE, AiDecision.Kind.SKILL_BURN, \
+		AiDecision.Kind.SKILL_AREA, AiDecision.Kind.SKILL_BASH, AiDecision.Kind.SKILL_ROCKET, \
+		AiDecision.Kind.SKILL_SHIELD, AiDecision.Kind.SKILL_CONTROL, AiDecision.Kind.SKILL_STORM, \
+		AiDecision.Kind.SKILL_MELEE_BURST, AiDecision.Kind.SKILL_ALLY_BUFF, AiDecision.Kind.SKILL_SUMMON, \
+		AiDecision.Kind.HEAL:
+			return true
+	return false
+
+
+## P2.3：AI 决策日志初步（结构化一行；P4 再接入更完整解释/展示）。
+func _log_ai_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		decision: AiDecision) -> void:
+	if session == null or scenario == null or actor == null or decision == null:
+		return
+	var plan: Dictionary = squad_plan_of(session, scenario, actor)
+	var role_id: String = Coord.role_id_of(plan, actor.unit_id)
+	var directive: String = str(plan.get("directive", ""))
+	var provider: String = str(decision.breakdown.get("candidate_provider", ""))
+	print("[AI] r%d u%d role=%s directive=%s %s target=%d dest=%s score=%.1f provider=%s reason=%s planned=%s" % [
+		session.round_number(), actor.unit_id, role_id, directive, AiDecision.kind_name(decision.kind),
+		decision.target_unit_id, str(decision.dest_cell), decision.score, provider, decision.reason,
+		str(not decision.planned_action.is_empty())])
 
 
 ## 路线距离场（本大回合 + 本阵营缓存）：站位打分靠它把「离敌人多远」换算成沿真实路线的距离。

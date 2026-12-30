@@ -16,6 +16,9 @@ var squads: Dictionary = {}
 var units: Dictionary = {}
 ## unit_id(int) -> {field_path: source_layer}
 var tactical_provenance: Dictionary = {}
+## P2.3：unit_id(int) -> {target, position, plan} 承诺槽（结构见 AiCommitmentTracker；旧数据缺字段=空）
+var commitments: Dictionary = {}
+const COMMITMENT_SLOTS: Array[String] = ["target", "position", "plan"]
 
 
 func clear() -> void:
@@ -24,6 +27,7 @@ func clear() -> void:
 	squads.clear()
 	units.clear()
 	tactical_provenance.clear()
+	commitments.clear()
 
 
 func set_tactical_provenance(unit_id: int, sources: Dictionary) -> bool:
@@ -43,6 +47,67 @@ func tactical_provenance_of(unit_id: int) -> Dictionary:
 	if raw is Dictionary:
 		return (raw as Dictionary).duplicate(true)
 	return {}
+
+
+func commitment_of(unit_id: int) -> Dictionary:
+	var raw: Variant = commitments.get(unit_id, null)
+	if raw is Dictionary:
+		return (raw as Dictionary).duplicate(true)
+	return {}
+
+
+func set_commitment(unit_id: int, data: Dictionary) -> bool:
+	if unit_id < 0:
+		push_error("AiTacticalState: 非法 unit_id %d（commitments）" % unit_id)
+		return false
+	var normalized: Variant = _normalize_commitment(data, "commitments[%d]" % unit_id)
+	if normalized == null:
+		return false
+	if (normalized as Dictionary).is_empty():
+		commitments.erase(unit_id)
+	else:
+		commitments[unit_id] = normalized
+	return true
+
+
+func clear_commitment(unit_id: int) -> void:
+	commitments.erase(unit_id)
+
+
+func clear_commitments() -> void:
+	commitments.clear()
+
+
+## 清理无效单位与过期承诺槽；返回移除的单位/槽计数（只删本所有者数据）。
+func prune_commitments(valid_unit_ids: Array, current_round: int) -> int:
+	var valid: Dictionary = {}
+	for raw: Variant in valid_unit_ids:
+		if _is_int_like(raw):
+			valid[int(raw)] = true
+	var removed: int = 0
+	for key: Variant in commitments.keys():
+		if not valid.has(int(key)):
+			commitments.erase(key)
+			removed += 1
+			continue
+		var raw_c: Variant = commitments[key]
+		if not (raw_c is Dictionary):
+			commitments.erase(key)
+			removed += 1
+			continue
+		var entry: Dictionary = (raw_c as Dictionary).duplicate(true)
+		for slot: String in COMMITMENT_SLOTS:
+			if not entry.has(slot):
+				continue
+			var slot_data: Variant = entry[slot]
+			if not (slot_data is Dictionary) or int((slot_data as Dictionary).get("expires_round", -1)) < current_round:
+				entry.erase(slot)
+				removed += 1
+		if entry.is_empty():
+			commitments.erase(key)
+		else:
+			commitments[key] = entry
+	return removed
 
 
 func set_squad_plan(side: int, plan: Dictionary) -> void:
@@ -81,6 +146,10 @@ func prune(valid_unit_ids: Array) -> void:
 	for key: Variant in prov_keys:
 		if not valid.has(int(key)):
 			tactical_provenance.erase(key)
+	var commit_keys: Array = commitments.keys()
+	for key: Variant in commit_keys:
+		if not valid.has(int(key)):
+			commitments.erase(key)
 	for side_key: Variant in squads.keys():
 		var plan: Variant = squads[side_key]
 		if plan is Dictionary:
@@ -124,6 +193,7 @@ func to_dict() -> Dictionary:
 		"squads": _sorted_int_key_dict(squads),
 		"units": _sorted_int_key_dict(units),
 		"tactical_provenance": _sorted_int_key_dict(tactical_provenance),
+		"commitments": _sorted_int_key_dict(commitments),
 	}
 
 
@@ -143,6 +213,11 @@ func load_from_dict(raw: Variant) -> bool:
 	var raw_prov: Variant = data.get("tactical_provenance", null)
 	if not (raw_squads is Dictionary) or not (raw_units is Dictionary) or not (raw_prov is Dictionary):
 		push_error("AiTacticalState.load_from_dict: squads/units/tactical_provenance 必须是对象")
+		return false
+	# P2.3：commitments 为可选新增字段；旧快照/读档缺该键 = 空承诺（向后兼容）
+	var raw_commit: Variant = data.get("commitments", {})
+	if not (raw_commit is Dictionary):
+		push_error("AiTacticalState.load_from_dict: commitments 必须是对象")
 		return false
 	var new_squads: Dictionary = {}
 	for key: Variant in (raw_squads as Dictionary).keys():
@@ -181,13 +256,161 @@ func load_from_dict(raw: Variant) -> bool:
 			push_error("AiTacticalState.load_from_dict: tactical_provenance[%s] 含非法来源标签" % str(key))
 			return false
 		new_prov[prov_key] = sources
+	var new_commit: Dictionary = {}
+	for key: Variant in (raw_commit as Dictionary).keys():
+		var commit_key: int = _parse_int_key(key)
+		if commit_key < 0:
+			push_error("AiTacticalState.load_from_dict: commitments 含非法 unit_id 键：%s" % str(key))
+			return false
+		var norm_c: Variant = _normalize_commitment((raw_commit as Dictionary)[key], "commitments[%d]" % commit_key)
+		if norm_c == null:
+			return false
+		if not (norm_c as Dictionary).is_empty():
+			new_commit[commit_key] = norm_c
 	# 校验通过后才提交，失败时保持原状态不变
 	schema_version = SCHEMA_VERSION
 	round = int(data["round"])
 	squads = new_squads
 	units = new_units
 	tactical_provenance = new_prov
+	commitments = new_commit
 	return true
+
+
+static func _normalize_commitment(raw: Variant, label: String) -> Variant:
+	if not (raw is Dictionary):
+		push_error("AiTacticalState: %s 必须是对象" % label)
+		return null
+	var data: Dictionary = raw as Dictionary
+	var out: Dictionary = {}
+	for key: Variant in data.keys():
+		var slot: String = str(key)
+		if not COMMITMENT_SLOTS.has(slot):
+			push_error("AiTacticalState: %s 含未知承诺槽 %s" % [label, slot])
+			return null
+		var value: Variant = data[key]
+		if not (value is Dictionary):
+			push_error("AiTacticalState: %s.%s 必须是对象" % [label, slot])
+			return null
+		if (value as Dictionary).is_empty():
+			continue
+		var normalized_slot: Variant = null
+		if slot == "target":
+			normalized_slot = _normalize_target_commitment(value as Dictionary, label + ".target")
+		elif slot == "position":
+			normalized_slot = _normalize_position_commitment(value as Dictionary, label + ".position")
+		else:
+			normalized_slot = _normalize_plan_commitment(value as Dictionary, label + ".plan")
+		if normalized_slot == null:
+			return null
+		out[slot] = normalized_slot
+	return out
+
+
+static func _cell_pair(value: Variant, label: String) -> Variant:
+	if value is Vector2i:
+		return [((value as Vector2i).x), ((value as Vector2i).y)]
+	if value is Array and (value as Array).size() == 2 and _is_int_like((value as Array)[0]) and _is_int_like((value as Array)[1]):
+		return [int((value as Array)[0]), int((value as Array)[1])]
+	push_error("AiTacticalState: %s 必须是 [x,y] 整数组或 Vector2i" % label)
+	return null
+
+
+static func _commit_int(d: Dictionary, key: String, label: String) -> Variant:
+	if not d.has(key) or not _is_int_like(d[key]):
+		push_error("AiTacticalState: %s.%s 必须是整数" % [label, key])
+		return null
+	return int(d[key])
+
+
+static func _commit_float(d: Dictionary, key: String, label: String) -> Variant:
+	if not d.has(key) or not Schema.is_number(d[key]):
+		push_error("AiTacticalState: %s.%s 必须是有限数值" % [label, key])
+		return null
+	return float(d[key])
+
+
+static func _check_keys(d: Dictionary, allowed: Array[String], label: String) -> bool:
+	for key: Variant in d.keys():
+		if not allowed.has(str(key)):
+			push_error("AiTacticalState: %s 含未知字段 %s" % [label, str(key)])
+			return false
+	return true
+
+
+static func _normalize_target_commitment(d: Dictionary, label: String) -> Variant:
+	if not _check_keys(d, ["target_id", "score", "round", "expires_round"], label):
+		return null
+	var tid: Variant = _commit_int(d, "target_id", label)
+	var score: Variant = _commit_float(d, "score", label)
+	var rnd: Variant = _commit_int(d, "round", label)
+	var exp: Variant = _commit_int(d, "expires_round", label)
+	if tid == null or score == null or rnd == null or exp == null:
+		return null
+	if int(tid) < 0 or int(rnd) < 0 or int(exp) < 0:
+		push_error("AiTacticalState: %s 的 target_id/round/expires_round 不能为负" % label)
+		return null
+	return {"target_id": int(tid), "score": float(score), "round": int(rnd), "expires_round": int(exp)}
+
+
+static func _normalize_position_commitment(d: Dictionary, label: String) -> Variant:
+	if not _check_keys(d, ["cell", "score", "round", "expires_round"], label):
+		return null
+	var cell_v: Variant = _cell_pair(d.get("cell", null), label + ".cell")
+	var score: Variant = _commit_float(d, "score", label)
+	var rnd: Variant = _commit_int(d, "round", label)
+	var exp: Variant = _commit_int(d, "expires_round", label)
+	if cell_v == null or score == null or rnd == null or exp == null:
+		return null
+	if int((cell_v as Array)[0]) < 0 or int((cell_v as Array)[1]) < 0 or int(rnd) < 0 or int(exp) < 0:
+		push_error("AiTacticalState: %s 的 cell/round/expires_round 非法" % label)
+		return null
+	return {"cell": [int((cell_v as Array)[0]), int((cell_v as Array)[1])], "score": float(score), "round": int(rnd), "expires_round": int(exp)}
+
+
+static func _normalize_plan_commitment(d: Dictionary, label: String) -> Variant:
+	var allowed: Array[String] = ["kind", "provider", "target_unit_id", "dest_cell", "skill_id", "skill_target_ids", "direction", "score", "round", "expires_round"]
+	if not _check_keys(d, allowed, label):
+		return null
+	var kind_v: Variant = _commit_int(d, "kind", label)
+	var target_v: Variant = _commit_int(d, "target_unit_id", label)
+	var score_v: Variant = _commit_float(d, "score", label)
+	var rnd_v: Variant = _commit_int(d, "round", label)
+	var exp_v: Variant = _commit_int(d, "expires_round", label)
+	var dest_v: Variant = _cell_pair(d.get("dest_cell", null), label + ".dest_cell")
+	var dir_v: Variant = _cell_pair(d.get("direction", null), label + ".direction")
+	if kind_v == null or target_v == null or score_v == null or rnd_v == null or exp_v == null or dest_v == null or dir_v == null:
+		return null
+	if not d.has("provider") or not (d["provider"] is String):
+		push_error("AiTacticalState: %s.provider 必须是字符串" % label)
+		return null
+	if not d.has("skill_id") or not (d["skill_id"] is String or d["skill_id"] is StringName):
+		push_error("AiTacticalState: %s.skill_id 必须是字符串" % label)
+		return null
+	var raw_ids: Variant = d.get("skill_target_ids", null)
+	if not (raw_ids is Array):
+		push_error("AiTacticalState: %s.skill_target_ids 必须是数组" % label)
+		return null
+	var ids: Array = []
+	for raw: Variant in (raw_ids as Array):
+		if not _is_int_like(raw):
+			push_error("AiTacticalState: %s.skill_target_ids 只能包含整数" % label)
+			return null
+		ids.append(int(raw))
+	return {
+		"kind": int(kind_v),
+		"provider": str(d["provider"]),
+		"target_unit_id": int(target_v),
+		"dest_cell": [int((dest_v as Array)[0]), int((dest_v as Array)[1])],
+		"skill_id": str(d["skill_id"]),
+		"skill_target_ids": ids,
+		"direction": [int((dir_v as Array)[0]), int((dir_v as Array)[1])],
+		"score": float(score_v),
+		"round": int(rnd_v),
+		"expires_round": int(exp_v),
+	}
+
+
 
 
 ## 确定性缓存签名：与输入数组顺序无关（内部排序去重）。

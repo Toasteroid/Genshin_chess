@@ -23,6 +23,9 @@ var role_id: String = ""
 var directive: String = ""
 var primitives: Dictionary = {}
 var scenario: Object = null
+## P2.3：目标承诺（只读；由 AiActionPlanner 从承诺上下文写入，评目标时加给已承诺目标）
+var target_commit_id: int = -1
+var target_commit_bonus: float = 0.0
 
 
 static func make(
