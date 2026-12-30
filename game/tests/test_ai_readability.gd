@@ -7,6 +7,7 @@ const LogClass = preload("res://scripts/core/ai/ai_decision_log.gd")
 const CoordClass = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 const AiWeightsClass = preload("res://scripts/core/ai/ai_weights.gd")
 const TrackerClass = preload("res://scripts/core/ai/ai_commitment_tracker.gd")
+const EnemyIntentClass = preload("res://scripts/core/ai/enemy_intent.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -29,6 +30,8 @@ func _initialize() -> void:
 	_test_log_ring_and_determinism()
 	_test_real_decision_metadata()
 	_test_driver_log()
+	_test_preview_roles_and_snapshot()
+	_test_driver_preview_consistency()
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -214,3 +217,100 @@ func _test_driver_log() -> void:
 	_check("日志条目包含回合/单位/角色/指令/动作/评分", int(e.get("round", -1)) == session.round_number() and int(e.get("unit_id", -1)) == 1 and str(e.get("role_id", "")) == "artillery" and str(e.get("action", "")) == "OVERWATCH" and is_equal_approx(float(e.get("score", 0.0)), 8.0))
 	_check("日志条目评分项含监视相关中文标签", (e.get("score_items", []) as Array).size() >= 1 and str(((e.get("score_items", []) as Array)[0] as Dictionary).get("label", "")) != "")
 	_check("日志条目 label 为 [AI] 且不含点号与竖线", str(e.get("label", "")).begins_with("[AI]") and not _has_forbidden(str(e.get("label", ""))))
+
+
+func _test_preview_roles_and_snapshot() -> void:
+	var actor_a: UnitState = UnitState.new()
+	actor_a.setup(3, UnitState.Side.ENEMY, {"level1": {"HP": 30, "MOTIVE": 100.0, "WILL": 40.0, "SHOOT": 0.6, "STRIKE": 0.6, "SPEED": 4}, "level2": {"DEF": 3, "ARMOR": 0, "SHOOT_DIM": 0.0, "STRIKE_DIM": 0.0}})
+	var d: AiDecision = AiDecision.make(AiDecision.Kind.ATTACK, "tactical_fire")
+	d.target_unit_id = 10
+	d.score = 44.0
+	d.breakdown = {"dpr": 12.0, "fire": 25.0, "target_focus": 6.0}
+	Explainer.enrich(d, "artillery", "HOLD")
+	var plan: Dictionary = {"roles": {3: "artillery", 4: "protector", 5: "anchor"}, "directive": "HOLD", "protect_target_ids": [3], "focus_target_id": 10}
+	var snap: Dictionary = EnemyIntentClass.preview_of_decision(d, actor_a, plan, null)
+	_check("炮兵被护卫短标签：炮兵 被护卫", str(snap.get("short_label", "")) == "炮兵 被护卫" and bool(snap.get("is_protected_hvt", false)))
+	_check("快照角色/指令中文名与协同标记", str(snap.get("role_display", "")) == "炮兵" and str(snap.get("directive_display", "")) == "固守" and bool(snap.get("is_focus_target", false)) and int(snap.get("focus_target_id", -1)) == 10)
+	_check("快照动作/原因/评分项/图标", str(snap.get("action_name", "")) == "ATTACK" and snap.get("icon", &"") == &"shoot" and str(snap.get("action_text", "")) == "开火攻击" and not str(snap.get("reason_text", "")).is_empty() and not (snap.get("score_items", []) as Array).is_empty())
+	_check("快照不含点号与竖线", not _has_forbidden(JSON.stringify(snap)))
+	var actor_p: UnitState = UnitState.new()
+	actor_p.setup(4, UnitState.Side.ENEMY, {"level1": {"HP": 30, "MOTIVE": 100.0, "WILL": 40.0, "SHOOT": 0.6, "STRIKE": 0.6, "SPEED": 4}, "level2": {"DEF": 3, "ARMOR": 0, "SHOOT_DIM": 0.0, "STRIKE_DIM": 0.0}})
+	var d2: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, "tactical_move")
+	d2.dest_cell = Vector2i(4, 5)
+	d2.path = [Vector2i(4, 4), Vector2i(4, 5)] as Array[Vector2i]
+	Explainer.enrich(d2, "protector", "HOLD")
+	var snap2: Dictionary = EnemyIntentClass.preview_of_decision(d2, actor_p, plan, null)
+	_check("护卫短标签为 护卫 且 is_protector=true", str(snap2.get("short_label", "")) == "护卫" and bool(snap2.get("is_protector", false)) and not bool(snap2.get("is_protected_hvt", false)))
+	_check("移动快照带落点与路径长度", snap2.get("dest_cell", Vector2i(-1, -1)) == Vector2i(4, 5) and (snap2.get("path", []) as Array).size() == 2)
+	_check("空决策返回空快照不崩溃", EnemyIntentClass.preview_of_decision(null, actor_a, plan, null).is_empty())
+
+
+func _test_driver_preview_consistency() -> void:
+	var s: BattleScenario = _make_scenario()
+	if s == null:
+		_check("预览一致性场景装配", false)
+		return
+	# 使用更远距离确保政委按 melee_bias 选近战副武器 longsword（主武器 heavysmg 不在射程内）
+	var units: Array = [
+		{"unit_id": 1, "config": "fatui_commissar", "side": "ENEMY", "cell": [3, 8]},
+		{"unit_id": 10, "config": "vodyanitsa", "side": "PLAYER", "cell": [28, 8], "level1_override": {"HP": 999}},
+	]
+	var far: BattleScenario = BattleScenario.from_dict({"id": "preview_far", "grid_size": [32, 18], "seed": 7, "units": units}, _balance, _weapons)
+	if far == null or far.has_errors():
+		_check("预览远距离场景装配", false)
+		return
+	far.hediff_lookup = Callable(_hediffs, "get_definition")
+	var session: BattleSession = far.make_session()
+	var actor: UnitState = far.unit_by_id(1)
+	actor.set_ap(2)
+	var driver: AiDriver = AiDriver.new(_balance, _weights)
+	var pathfinder: BattlePathfinder = far.make_pathfinder()
+	var commit_before: Dictionary = far.ai_state.commitment_of(actor.unit_id)
+	var log_before: int = far.ai_decision_log.size()
+	var target_cell_before: Vector2i = far.grid.get_cell_of(actor.unit_id)
+	var built: Dictionary = driver.preview_decision(session, far, actor, pathfinder)
+	_check("preview_decision 成功并选择数据化副武器 longsword（实际 %s）" % str((built.get("weapon", null) as WeaponState).definition.id if built.get("weapon", null) != null else "null"),
+		bool(built.get("ok", false)) and built.get("weapon", null) is WeaponState and (built.get("weapon", null) as WeaponState).definition.id == &"longsword")
+	var decision: AiDecision = built.get("decision", null) as AiDecision
+	_check("预览决策带角色/指令/评分项", decision != null and not decision.role_id.is_empty() and not decision.directive_id.is_empty() and not decision.score_breakdown.is_empty())
+	_check("预览不写日志、不写承诺、不改 AP 与位置", far.ai_decision_log.size() == log_before and far.ai_state.commitment_of(actor.unit_id) == commit_before and actor.get_ap() == 2 and far.grid.get_cell_of(actor.unit_id) == target_cell_before)
+	var snap: Dictionary = EnemyIntentClass.preview_of_decision(decision, actor, built.get("plan", {}) as Dictionary, far)
+	_check("预览快照与决策同源（icon=%s, action=%s）" % [str(snap.get("icon", "")), str(snap.get("action_name", ""))], not snap.is_empty() and str(snap.get("short_label", "")) != "" and str(snap.get("action_text", "")) == Explainer.action_text(decision))
+	var built2: Dictionary = driver.preview_decision(session, far, actor, pathfinder)
+	var d2: AiDecision = built2.get("decision", null) as AiDecision
+	_check("同一状态两次预览决策一致（确定性）", decision != null and d2 != null and decision.kind == d2.kind and decision.target_unit_id == d2.target_unit_id and decision.dest_cell == d2.dest_cell and decision.role_id == d2.role_id and decision.directive_id == d2.directive_id and is_equal_approx(decision.score, d2.score))
+	# 固定循环预览：走 action_cycle 的面积技能（支持 area_strike 的单位），不回落自由 AI
+	var boss_units: Array = [
+		{"unit_id": 1, "config": "fatui_meteorology", "side": "ENEMY", "cell": [3, 8]},
+		{"unit_id": 10, "config": "vodyanitsa", "side": "PLAYER", "cell": [8, 8], "level1_override": {"HP": 999}},
+	]
+	var boss_scenario: BattleScenario = BattleScenario.from_dict({"id": "preview_boss_cycle", "grid_size": [16, 14], "seed": 5, "units": boss_units}, _balance, _weapons)
+	var boss_dec: AiDecision = null
+	var legacy_decision: AiDecision = null
+	if boss_scenario != null and not boss_scenario.has_errors():
+		boss_scenario.hediff_lookup = Callable(_hediffs, "get_definition")
+		var boss_session: BattleSession = boss_scenario.make_session()
+		var boss_actor: UnitState = boss_scenario.unit_by_id(1)
+		boss_actor.action_cycle = ["fatui_meteorology_fire_support"]
+		boss_actor.action_cycle_cursor = 0
+		boss_actor.set_ap(_balance.ap_max)
+		var boss_driver: AiDriver = AiDriver.new(_balance, _weights)
+		var boss_pathfinder: BattlePathfinder = boss_scenario.make_pathfinder()
+		var boss_built: Dictionary = boss_driver.preview_decision(boss_session, boss_scenario, boss_actor, boss_pathfinder)
+		boss_dec = boss_built.get("decision", null) as AiDecision
+		_check("固定循环预览命中 action_cycle 技能（实际 %s/%s）" % [AiDecision.kind_name(boss_dec.kind) if boss_dec != null else "null", str(boss_dec.skill_id) if boss_dec != null else ""],
+			bool(boss_built.get("ok", false)) and boss_dec != null and boss_dec.kind == AiDecision.Kind.SKILL_AREA and boss_dec.skill_id == &"fatui_meteorology_fire_support")
+		# 预览输入与执行输入同源：preview_inputs 提供 weapon 与 fixed_cycle_decision
+		var boss_inputs: Dictionary = boss_driver.preview_inputs(boss_session, boss_scenario, boss_actor, boss_pathfinder)
+		_check("preview_inputs 带武器选择与固定循环决策", boss_inputs.has("weapon") and boss_inputs.get("weapon", null) is WeaponState and boss_inputs.get("fixed_cycle_decision", null) is AiDecision)
+		legacy_decision = EnemyIntentClass.decide_next(boss_actor, boss_scenario, boss_session, boss_pathfinder, _balance, boss_inputs)
+		_check("EnemyIntent.decide_next 使用同一武器与固定循环决策", legacy_decision != null and boss_dec != null and legacy_decision.kind == boss_dec.kind and legacy_decision.skill_id == boss_dec.skill_id)
+	else:
+		_check("固定循环预览场景装配", false)
+	# core 不反向依赖 ui
+	var src_ok: bool = true
+	for path: String in ["res://scripts/core/ai/enemy_intent.gd", "res://scripts/core/ai/ai_decision_explainer.gd", "res://scripts/core/ai/ai_decision_log.gd"]:
+		var src: String = FileAccess.get_file_as_string(path)
+		if src.contains("scripts/ui") or src.contains("battle_hud"):
+			src_ok = false
+	_check("core/ai 解释/日志/意图源码不引用 ui", src_ok)

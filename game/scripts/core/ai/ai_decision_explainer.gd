@@ -103,7 +103,7 @@ static func role_display_name(role_id: String) -> String:
 		return ""
 	_ensure_tables()
 	if _role_names.has(role_id):
-		return str(_role_names[role_id])
+		return sanitize_for_ui(str(_role_names[role_id]))
 	_warn_once("role:" + role_id, "未知角色 id：%s，回落显示 id" % role_id)
 	return role_id
 
@@ -113,7 +113,7 @@ static func directive_display_name(directive_id: String) -> String:
 		return ""
 	_ensure_tables()
 	if _directive_names.has(directive_id):
-		return str(_directive_names[directive_id])
+		return sanitize_for_ui(str(_directive_names[directive_id]))
 	_warn_once("directive:" + directive_id, "未知指令 id：%s，回落显示 id" % directive_id)
 	return directive_id
 
@@ -126,6 +126,11 @@ static func is_skill_kind(kind: int) -> bool:
 		AiDecision.Kind.SKILL_MELEE_BURST, AiDecision.Kind.SKILL_ALLY_BUFF, AiDecision.Kind.SKILL_SUMMON:
 			return true
 	return false
+
+
+## 面向玩家/新 UI 的文本净化：数据里的点号与竖线替换为中文标点/空格，避免出现在新界面文案中。
+static func sanitize_for_ui(text: String) -> String:
+	return text.replace("·", " ").replace("|", "，")
 
 
 static func signed_text(value: float, decimals: int = 1) -> String:
@@ -167,7 +172,7 @@ static func action_text(decision: AiDecision) -> String:
 				var label: String = decision.skill_label
 				if label.is_empty():
 					label = "技能"
-				return "施放技能：" + label
+				return "施放技能：" + sanitize_for_ui(label)
 	return "执行行动"
 
 
@@ -195,7 +200,7 @@ static func reason_text(decision: AiDecision) -> String:
 	if decision.kind == AiDecision.Kind.END_TURN:
 		return "没有可执行的候选行动"
 	if not decision.reason.is_empty():
-		return decision.reason
+		return sanitize_for_ui(decision.reason)
 	return action_text(decision)
 
 
@@ -295,8 +300,8 @@ static func reason_text_from_code(code: String, fallback: String = "") -> String
 	if SKILL_REASONS.has(code) or code.begins_with("skill:"):
 		return "技能收益高于其它候选"
 	if not fallback.is_empty():
-		return fallback
-	return code
+		return sanitize_for_ui(fallback)
+	return sanitize_for_ui(code)
 
 
 ## UI 详情可用基础行（不含单位显示名；UI 可自行补充名称与折叠评分项）。

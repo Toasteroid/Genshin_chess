@@ -50,38 +50,16 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	if scenario.get("ai_state") != null:
 		scenario.ai_state.round = maxi(0, session.round_number())
 
-	var grid: GridState = scenario.grid
-	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
-	var targets: Array = hostiles_of(actor, scenario)
-	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
-	var allies: Array = allies_of(actor, scenario)
-	var active_weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
-	if active_weights == null:
-		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
-		active_weights = weights
-	var tactical_values: Dictionary = {}
-	if scenario.has_method("tactical_of"):
-		tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
-	# P2.1：主/副武器统一效用选择（移除 ai_style/charge_pull 近战副武器特例）
-	var weapon: WeaponState = WeaponChoice.choose(scenario, actor, actor_cell, targets, grid,
-		cell_kind_of, balance, active_weights, tactical_values)
-	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
-	var decision: AiDecision = null
-	var cycle_decision: bool = false
-	var plan: Dictionary = squad_plan_of(session, scenario, actor)
-	if not actor.action_cycle.is_empty():
-		decision = _fixed_cycle_decision(session, scenario, actor, actor_cell, grid, targets)
-		cycle_decision = decision != null
+	var built: Dictionary = _build_decision(session, scenario, actor, pathfinder)
+	if not bool(built.get("ok", false)):
+		return AiDecision.make(AiDecision.Kind.END_TURN, str(built.get("error", "invalid_context")))
+	var decision: AiDecision = built.get("decision", null) as AiDecision
 	if decision == null:
-		decision = AiBrain.decide(
-			actor, actor_cell, weapon, pathfinder, targets, grid,
-			cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
-			plan, danger_map_of(session, scenario, actor, targets, cell_kind_of),
-			Coord.multipliers_of_plan(plan),
-			path_field_of(session, scenario, actor, targets, pathfinder), scenario
-		)
-	if decision != null:
-		Explainer.enrich(decision, Coord.role_id_of(plan, actor.unit_id), str(plan.get("directive", "")))
+		return AiDecision.make(AiDecision.Kind.END_TURN, "invalid_context")
+	var weapon: WeaponState = built.get("weapon", null) as WeaponState
+	var targets: Array = built.get("targets", []) as Array
+	var active_weights: AiWeights = built.get("active_weights", null) as AiWeights
+	var cycle_decision: bool = bool(built.get("cycle_decision", false))
 
 	last_submitted = false
 	match decision.kind:
@@ -132,6 +110,74 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	if cycle_decision and last_submitted:
 		actor.advance_action_cycle()
 	return decision
+
+
+## P4.2：意图预告专用只读决策（与 submit_one 共用 _build_decision；不提交、不写承诺、不写日志、不改 actor AP/状态）。
+## 注：沿用既有只读计划缓存/威胁图/路线场缓存；小队计划缓存与 round 同步与既有 preview_inputs 相同。
+func preview_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		pathfinder: BattlePathfinder) -> Dictionary:
+	if session == null or scenario == null or actor == null or pathfinder == null:
+		return {"ok": false, "error": "invalid_context", "decision": null, "weapon": null, "plan": {}, "inputs": {}}
+	if not actor.is_active():
+		return {"ok": false, "error": "inactive", "decision": null, "weapon": null, "plan": {}, "inputs": {}}
+	var grid: GridState = scenario.grid
+	if grid == null or not grid.has_unit(actor.unit_id):
+		return {"ok": false, "error": "invalid_context", "decision": null, "weapon": null, "plan": {}, "inputs": {}}
+	return _build_decision(session, scenario, actor, pathfinder)
+
+
+## 与 submit_one / preview_decision 共用的决策构建路径（选武器 → BOSS 固定循环优先 → 小队/威胁/路线 → AiBrain → 元数据补齐）。
+func _build_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		pathfinder: BattlePathfinder) -> Dictionary:
+	if session == null or scenario == null or actor == null or pathfinder == null:
+		return {"ok": false, "error": "invalid_context", "decision": null, "weapon": null, "plan": {}, "inputs": {}}
+	var grid: GridState = scenario.grid
+	if grid == null:
+		return {"ok": false, "error": "invalid_context", "decision": null, "weapon": null, "plan": {}, "inputs": {}}
+	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	if actor_cell.x < 0:
+		return {"ok": false, "error": "invalid_context", "decision": null, "weapon": null, "plan": {}, "inputs": {}}
+	var targets: Array = hostiles_of(actor, scenario)
+	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
+	var allies: Array = allies_of(actor, scenario)
+	var active_weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
+	if active_weights == null:
+		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
+		active_weights = weights
+	var tactical_values: Dictionary = {}
+	if scenario.has_method("tactical_of"):
+		tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
+	# P2.1：主/副武器统一效用选择（移除 ai_style/charge_pull 近战副武器特例）
+	var weapon: WeaponState = WeaponChoice.choose(scenario, actor, actor_cell, targets, grid,
+		cell_kind_of, balance, active_weights, tactical_values)
+	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
+	var decision: AiDecision = null
+	var cycle_decision: bool = false
+	var plan: Dictionary = squad_plan_of(session, scenario, actor)
+	if not actor.action_cycle.is_empty():
+		decision = _fixed_cycle_decision(session, scenario, actor, actor_cell, grid, targets)
+		cycle_decision = decision != null
+	var danger: AiDangerMap = danger_map_of(session, scenario, actor, targets, cell_kind_of)
+	var field: AiPathField = path_field_of(session, scenario, actor, targets, pathfinder)
+	var intent_mult: Dictionary = Coord.multipliers_of_plan(plan)
+	if decision == null:
+		decision = AiBrain.decide(
+			actor, actor_cell, weapon, pathfinder, targets, grid,
+			cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
+			plan, danger, intent_mult, field, scenario
+		)
+	if decision != null:
+		Explainer.enrich(decision, Coord.role_id_of(plan, actor.unit_id), str(plan.get("directive", "")))
+	var inputs: Dictionary = {
+		"targets": targets, "allies": allies, "danger": danger, "field": field,
+		"squad_plan": plan, "intent_mult": intent_mult, "weapon": weapon,
+	}
+	return {
+		"ok": decision != null, "decision": decision, "weapon": weapon, "plan": plan,
+		"cycle_decision": cycle_decision, "targets": targets, "allies": allies,
+		"active_weights": active_weights, "inputs": inputs,
+		"error": "" if decision != null else "invalid_context",
+	}
 
 
 ## P2.3：提交成功后更新承诺（目标/站位/跨 AP 计划）；只写 scenario.ai_state.commitments。
@@ -308,6 +354,18 @@ func preview_inputs(session: BattleSession, scenario: BattleScenario, actor: Uni
 	var targets: Array = hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 	var plan: Dictionary = squad_plan_of(session, scenario, actor)
+	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	var active_weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
+	if active_weights == null:
+		active_weights = weights
+	var tactical_values: Dictionary = {}
+	if scenario.has_method("tactical_of"):
+		tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
+	var weapon: WeaponState = WeaponChoice.choose(scenario, actor, actor_cell, targets, grid,
+		cell_kind_of, balance, active_weights, tactical_values)
+	var fixed_decision: AiDecision = null
+	if not actor.action_cycle.is_empty():
+		fixed_decision = _fixed_cycle_decision(session, scenario, actor, actor_cell, grid, targets)
 	return {
 		"targets": targets,
 		"allies": allies_of(actor, scenario),
@@ -315,6 +373,8 @@ func preview_inputs(session: BattleSession, scenario: BattleScenario, actor: Uni
 		"field": path_field_of(session, scenario, actor, targets, pathfinder),
 		"squad_plan": plan,
 		"intent_mult": Coord.multipliers_of_plan(plan),
+		"weapon": weapon,
+		"fixed_cycle_decision": fixed_decision,
 	}
 
 

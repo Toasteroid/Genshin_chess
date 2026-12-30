@@ -53,6 +53,14 @@ const INTENT_ICON_SCALE: float = 1.2
 const INTENT_ICON_GAP: float = 2.0
 ## 图标边缘阴影的偏移半径（像素，世界单位）
 const INTENT_ICON_SHADOW_RADIUS: float = 1.1
+## P4.2：敌人意图头顶短标签（角色/被护卫），复用项目字体，无新素材
+const INTENT_BADGE_FONT_SIZE: int = 10
+const INTENT_BADGE_COLOR: Color = Color(0.98, 0.83, 0.30, 1.0)
+const INTENT_BADGE_OUTLINE_COLOR: Color = Color(0.04, 0.05, 0.07, 0.96)
+const INTENT_BADGE_OUTLINE_SIZE: int = 4
+const INTENT_BADGE_WIDTH: float = 128.0
+const INTENT_BADGE_HEIGHT: float = 16.0
+const INTENT_BADGE_GAP_Y: float = 22.0
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
@@ -116,6 +124,8 @@ var _target: Vector2 = Vector2.ZERO
 var _icon_cache: Dictionary = {}
 ## 意图图标纹理缓存：必须在 _draw 之外预加载（在 _draw 里 load 的 CompressedTexture2D 首帧会被画成白块）
 var _intent_tex: Texture2D = null
+var intent_badge_text: String = ""
+var _intent_badge_label: Label = null
 ## Hediff 覆盖贴图缓存（同上：_draw 里只读缓存，不在绘制中 load）
 var _hediff_tex_cache: Dictionary = {}
 ## 右上角图标的**晃动相位**（每帧推进；没有图标时不重绘）
@@ -214,6 +224,52 @@ func set_intent_icon(icon: StringName) -> void:
 	# 在 _draw 之外取贴图：绘制中 load 会先画一帧白色方块
 	_intent_tex = BattleStyleClass.intent_icon(icon) if not icon.is_empty() else null
 	queue_redraw()
+
+
+## P4.2：敌人意图头顶短标签（只改表现；写入入口 = set_intent_badge；空串 = 收起）。
+func set_intent_badge(text: String) -> void:
+	if intent_badge_text == text:
+		return
+	intent_badge_text = text
+	if text.is_empty():
+		if _intent_badge_label != null and is_instance_valid(_intent_badge_label):
+			_intent_badge_label.visible = false
+		return
+	var label: Label = intent_badge_label()
+	label.text = text
+	label.position = Vector2(-INTENT_BADGE_WIDTH * 0.5, _bar_offset_y() - INTENT_BADGE_GAP_Y - INTENT_BADGE_HEIGHT)
+	label.size = Vector2(INTENT_BADGE_WIDTH, INTENT_BADGE_HEIGHT)
+	label.visible = true
+
+
+func intent_badge_label() -> Label:
+	if _intent_badge_label != null and is_instance_valid(_intent_badge_label):
+		return _intent_badge_label
+	var label: Label = Label.new()
+	label.name = "IntentBadge"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = false
+	label.add_theme_font_size_override("font_size", INTENT_BADGE_FONT_SIZE)
+	label.add_theme_color_override("font_color", INTENT_BADGE_COLOR)
+	label.add_theme_color_override("font_outline_color", INTENT_BADGE_OUTLINE_COLOR)
+	label.add_theme_constant_override("outline_size", INTENT_BADGE_OUTLINE_SIZE)
+	add_child(label)
+	label.visible = false
+	_intent_badge_label = label
+	return label
+
+
+func intent_badge_style() -> Dictionary:
+	return {
+		"font_size": INTENT_BADGE_FONT_SIZE,
+		"color": INTENT_BADGE_COLOR,
+		"outline_color": INTENT_BADGE_OUTLINE_COLOR,
+		"outline_size": INTENT_BADGE_OUTLINE_SIZE,
+		"width": INTENT_BADGE_WIDTH,
+		"height": INTENT_BADGE_HEIGHT,
+	}
 
 
 ## 意图图标的外框（纯函数，血条左侧、边长 = 血条高 × ICON_SCALE，测试直接断言位置）。

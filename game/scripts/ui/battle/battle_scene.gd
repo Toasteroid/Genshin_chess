@@ -6,6 +6,8 @@ const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_presenter.gd")
+const EnemyIntentDetailPanelClass = preload("res://scripts/ui/battle/enemy_intent_detail_panel.gd")
+const AiDebugLogPanelClass = preload("res://scripts/ui/battle/ai_debug_log_panel.gd")
 const InspectModeClass = preload("res://scripts/ui/battle/battle_inspect_mode.gd")
 const BattleFxDirectorClass = preload("res://scripts/ui/battle/battle_fx_director.gd")
 const BattleCameraDirectorClass = preload("res://scripts/ui/battle/battle_camera_director.gd")
@@ -1222,6 +1224,9 @@ func _on_story_scene_change(path: String) -> void:
 ## ---------------- 敌人意图图标（模块：enemy_intent_presenter.gd） ----------------
 ## 只显示「下一手」，生命周期见该模块文件头；这里是场景侧的转发壳（测试/表现层照旧用这些名字）。
 var intent_presenter: EnemyIntentPresenter = null
+## P4.2：敌人定位与意图详情面板 / AI 决策日志调试面板（表现层只读；由场景装配到 BattleHUD）
+var enemy_intent_detail: EnemyIntentDetailPanel = null
+var ai_debug_panel: AiDebugLogPanel = null
 
 
 func _ensure_intent_presenter() -> EnemyIntentPresenter:
@@ -1235,11 +1240,13 @@ func _ensure_intent_presenter() -> EnemyIntentPresenter:
 ## 大回合开始：给所有能行动的敌人各算一个「下一手」图标。
 func _refresh_enemy_intent_icons() -> void:
 	_ensure_intent_presenter().refresh_all()
+	_invalidate_intent_detail(-1)
 
 
 ## 重算一个敌人的「下一手」图标并推给视图。
 func _update_enemy_intent_icon(unit_id: int) -> void:
 	_ensure_intent_presenter().update(unit_id)
+	_invalidate_intent_detail(unit_id)
 
 
 ## 每 0.5 秒补一次缺的图标（波次新刷出来的敌人也能立刻看到预判）。
@@ -1250,6 +1257,7 @@ func _ensure_enemy_intent_icons() -> void:
 ## 清掉一个敌人的意图图标（回合结束 / 死亡 / 离场 / 算不出来）。
 func _clear_enemy_intent_icon(unit_id: int) -> void:
 	_ensure_intent_presenter().clear(unit_id)
+	_invalidate_intent_detail(unit_id)
 
 
 ## 只读查询（测试 / 调试用）：这个单位现在的图标；空串 = 没有。
@@ -1260,6 +1268,89 @@ func enemy_intent_icon_of(unit_id: int) -> StringName:
 ## 意图图标的输入（和 AiDriver 同一批；测试也用它算期望值）。
 func _preview_inputs_of(unit: UnitState) -> Dictionary:
 	return _ensure_intent_presenter().preview_inputs_of(unit)
+
+
+## P4.2：只读查询该敌人的意图预告快照（深拷贝；无则 {}）。
+func enemy_intent_of(unit_id: int) -> Dictionary:
+	return _ensure_intent_presenter().intent_of(unit_id)
+
+
+func _invalidate_intent_detail(unit_id: int) -> void:
+	if enemy_intent_detail == null or not enemy_intent_detail.visible:
+		return
+	if unit_id < 0 or enemy_intent_detail.current_unit_id() == unit_id:
+		enemy_intent_detail.hide_panel()
+
+
+func _ensure_intent_detail_panel() -> void:
+	if enemy_intent_detail != null or intent_presenter == null:
+		return
+	var hud_root: Node = get_node_or_null(^"BattleHUD")
+	if hud_root == null:
+		return
+	enemy_intent_detail = EnemyIntentDetailPanelClass.new()
+	enemy_intent_detail.setup(self, intent_presenter)
+	hud_root.add_child(enemy_intent_detail)
+	enemy_intent_detail.visible = false
+
+
+## P4.2：悬停/查看选中敌人时同步只读详情（快照只在回合开始/敌人行动时更新，不在此重算）。
+func _sync_enemy_intent_detail() -> void:
+	if enemy_intent_detail == null or intent_presenter == null or selection == null:
+		return
+	if scenario == null or grid == null:
+		return
+	var desired_id: int = -1
+	var pinned: bool = false
+	if is_inspect_mode_active() and inspect_mode != null:
+		var iid: int = inspect_mode.inspected_unit_id()
+		if iid >= 0:
+			desired_id = iid
+			pinned = true
+	if desired_id < 0:
+		var hc: Vector2i = selection.hover_cell
+		if hc.x >= 0 and grid.is_inside(hc):
+			var occ: int = grid.get_occupant(hc)
+			if occ >= 0:
+				desired_id = occ
+	if desired_id >= 0:
+		var unit: UnitState = scenario.unit_by_id(desired_id)
+		if unit == null or unit.side != UnitState.Side.ENEMY or not unit.is_active() \
+				or unit.is_scripted_idle():
+			desired_id = -1
+	if desired_id >= 0:
+		if not enemy_intent_detail.visible or enemy_intent_detail.current_unit_id() != desired_id:
+			enemy_intent_detail.show_for_unit(desired_id, pinned)
+	else:
+		if enemy_intent_detail.visible:
+			enemy_intent_detail.hide_panel()
+
+
+func _ensure_ai_debug_panel() -> void:
+	if ai_debug_panel != null:
+		return
+	var hud_root: Node = get_node_or_null(^"BattleHUD")
+	if hud_root == null:
+		return
+	ai_debug_panel = AiDebugLogPanelClass.new()
+	ai_debug_panel.setup(self)
+	ai_debug_panel.closed.connect(_on_ai_debug_panel_closed)
+	hud_root.add_child(ai_debug_panel)
+	ai_debug_panel.visible = false
+
+
+func _on_ai_log_toggle_pressed() -> void:
+	_ensure_ai_debug_panel()
+	if ai_debug_panel == null:
+		return
+	ai_debug_panel.toggle()
+	if hud != null:
+		hud.set_ai_log_open(ai_debug_panel.visible)
+
+
+func _on_ai_debug_panel_closed() -> void:
+	if hud != null:
+		hud.set_ai_log_open(false)
 
 
 ## 玩家意图（点击 / 技能 / 结束回合 / 悔棋）：实现在 battle_intents.gd（TECH-01）。
@@ -1878,6 +1969,10 @@ func _process(delta: float) -> void:
 	_sync_spawn_region_hints()
 	if intent_presenter != null:
 		intent_presenter.tick()
+		_ensure_intent_detail_panel()
+		_sync_enemy_intent_detail()
+	if ai_debug_panel != null:
+		ai_debug_panel.tick()
 	if story_host != null:
 		story_host.tick(delta)
 	_refresh_stale_move_range()
@@ -2071,6 +2166,8 @@ func _adopt_hud() -> void:
 	inspect_mode.setup(self)
 	if hud.inspect_button != null:
 		hud.inspect_toggle_pressed.connect(_on_inspect_toggle_pressed)
+	if hud.ai_log_button != null:
+		hud.ai_log_toggle_pressed.connect(_on_ai_log_toggle_pressed)
 	hud.character_skill_toggled.connect(_on_character_skill_toggled)
 	hero_portrait = hud.hero_portrait
 	vitals_bars = hud.vitals_bars

@@ -3,6 +3,7 @@ extends RefCounted
 
 signal cover_toggle_pressed
 signal inspect_toggle_pressed
+signal ai_log_toggle_pressed
 ## 左侧角色技能面板开/关变化（查看模式据此填入被查看单位的只读技能）
 signal character_skill_toggled(open: bool)
 ## 表现层：把 BattleHUD 的四个边栏建起来、并按当前局面刷新。
@@ -56,6 +57,8 @@ var cover_button: Button = null
 ## 查看单位：右下「掩体边界」正上方的开关按钮 + 屏幕边缘细线框
 var inspect_button: Button = null
 var inspect_frame: Control = null
+## P4.2：AI 决策日志调试面板开关按钮（右下，查看单位按钮上方）
+var ai_log_button: Button = null
 ## 查看模式激活时抑制常规角色技能面板刷新（避免把被查看单位技能覆盖成当前行动角色）
 var inspect_mode_active: bool = false
 ## 顶部 RimWorld 式提醒：非法开火时显示原因，几秒后自动淡出。
@@ -544,6 +547,24 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	BattleStyleClass.apply_hud_cover_button(inspect_button)
 	inspect_button.pressed.connect(_on_inspect_toggle_pressed)
 	skill_panel.add_child(inspect_button)
+	# P4.2：AI 决策日志调试面板开关（与查看单位按钮同款、同宽同高、位于其正上方 4px）
+	ai_log_button = Button.new()
+	ai_log_button.name = "AILogToggle"
+	ai_log_button.text = "AI 日志"
+	ai_log_button.toggle_mode = true
+	ai_log_button.focus_mode = Control.FOCUS_NONE
+	ai_log_button.tooltip_text = "打开或关闭 AI 决策日志（只读）"
+	ai_log_button.anchor_left = 1.0
+	ai_log_button.anchor_top = 1.0
+	ai_log_button.anchor_right = 1.0
+	ai_log_button.anchor_bottom = 1.0
+	ai_log_button.offset_left = -172.0
+	ai_log_button.offset_top = -132.0
+	ai_log_button.offset_right = -16.0
+	ai_log_button.offset_bottom = -96.0
+	BattleStyleClass.apply_hud_cover_button(ai_log_button)
+	ai_log_button.pressed.connect(_on_ai_log_toggle_pressed)
+	skill_panel.add_child(ai_log_button)
 
 
 func _on_cover_toggle_pressed() -> void:
@@ -552,6 +573,15 @@ func _on_cover_toggle_pressed() -> void:
 
 func _on_inspect_toggle_pressed() -> void:
 	inspect_toggle_pressed.emit()
+
+
+func _on_ai_log_toggle_pressed() -> void:
+	ai_log_toggle_pressed.emit()
+
+
+func set_ai_log_open(open: bool) -> void:
+	if ai_log_button != null:
+		ai_log_button.button_pressed = open
 
 
 func set_inspect_checked(value: bool) -> void:
