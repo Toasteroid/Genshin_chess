@@ -57,5 +57,29 @@
   },
   "schema_version": 1,
   "ai_profile": "default",
-  "pressure": "指挥光环"
+  "pressure": "指挥光环",
+  "tactical": {
+    "tags": [
+      "melee",
+      "ranged",
+      "leader"
+    ],
+    "role_fit": {
+      "vanguard": 0.8,
+      "fire_support": 0.5,
+      "anchor": 0.45
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.85
+      ],
+      "charge_pull": 0.55,
+      "flank_affinity": 0.25,
+      "anchor_affinity": 0.4,
+      "self_preservation": 0.35,
+      "protect_priority": 0.35
+    },
+    "threat_priority": 0.8
+  }
 }

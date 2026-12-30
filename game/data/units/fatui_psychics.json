@@ -55,5 +55,28 @@
   },
   "schema_version": 1,
   "ai_profile": "default",
-  "pressure": "心控"
+  "pressure": "心控",
+  "tactical": {
+    "tags": [
+      "ranged",
+      "control"
+    ],
+    "role_fit": {
+      "fire_support": 0.75,
+      "anchor": 0.35,
+      "flanker": 0.3
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0,
+      "flank_affinity": 0.3,
+      "anchor_affinity": 0.35,
+      "self_preservation": 0.45,
+      "protect_priority": 0.1
+    },
+    "threat_priority": 0.75
+  }
 }

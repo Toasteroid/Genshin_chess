@@ -54,5 +54,28 @@
   "schema_version": 1,
   "pressure": "防御强化",
   "ai_profile": "default",
-  "name_en": "7th Guard Captain"
+  "name_en": "7th Guard Captain",
+  "tactical": {
+    "tags": [
+      "ranged",
+      "leader"
+    ],
+    "role_fit": {
+      "fire_support": 0.6,
+      "anchor": 0.5,
+      "vanguard": 0.3
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0.2,
+      "flank_affinity": 0.15,
+      "anchor_affinity": 0.45,
+      "self_preservation": 0.35,
+      "protect_priority": 0.2
+    },
+    "threat_priority": 0.65
+  }
 }

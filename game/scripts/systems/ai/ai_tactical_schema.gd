@@ -25,7 +25,7 @@ const PREFER_BAND_MIN: float = 0.0
 const PREFER_BAND_MAX: float = 1.0
 
 const DIRECTIVE_WEIGHT_KEYS: Array[String] = ["approach", "guard", "fire", "focus", "flank", "protect", "anchor", "retreat"]
-const DIRECTIVE_CONDITION_KEYS: Array[String] = ["enemies_visible_min", "outnumbered", "has_fragile_high_value", "hp_ratio_below", "mission_tags_any"]
+const DIRECTIVE_CONDITION_KEYS: Array[String] = ["enemies_visible_min", "outnumbered", "has_fragile_high_value", "hp_ratio_below", "mission_tags_any", "squad_flankers_min", "squad_supports_min"]
 
 
 static func system_defaults() -> Dictionary:

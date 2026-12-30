@@ -58,5 +58,27 @@
   },
   "schema_version": 1,
   "pressure": "火力标定",
-  "ai_profile": "default"
+  "ai_profile": "default",
+  "tactical": {
+    "tags": [
+      "ranged",
+      "support"
+    ],
+    "role_fit": {
+      "fire_support": 0.8,
+      "anchor": 0.25
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0,
+      "flank_affinity": 0.1,
+      "anchor_affinity": 0.3,
+      "self_preservation": 0.45,
+      "protect_priority": 0.1
+    },
+    "threat_priority": 0.65
+  }
 }

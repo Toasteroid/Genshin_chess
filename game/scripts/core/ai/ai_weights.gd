@@ -76,8 +76,16 @@ var unseen_bonus: float = 2.0
 ## 走位的绝对门槛：新落点至少要比原地高这么多分才值得动。
 var min_improvement: float = 0.5
 
-## 编队集火：命中本回合集火目标时的目标选择加分（AiSquadPlanner）。
+## 编队集火：命中本回合集火目标时的目标选择加分（小队协调器黑板）。
 var focus_bonus: float = 6.0
+## P3 协同原语权重（角色/指令/原语统一从数据读取）
+var screen_bonus: float = 6.0
+var protect_threat_bonus: float = 6.0
+var anchor_bonus: float = 5.0
+var cover_share_penalty: float = 2.0
+var crossfire_bonus: float = 3.0
+var threat_priority_bonus: float = 3.0
+var flank_target_bonus: float = 3.0
 
 ## 战略层行为树开关：打开后 AiDriver 每回合先选一个整波意图（PUSH/HOLD），
 ## 以权重乘数形式作用于站位打分；默认关（"只在需要时"）。
@@ -135,6 +143,13 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.min_improvement = float(data.get("min_improvement", weights.min_improvement))
 	weights.style = StringName(str(data.get("style", weights.style)))
 	weights.focus_bonus = float(data.get("focus_bonus", weights.focus_bonus))
+	weights.screen_bonus = float(data.get("screen_bonus", weights.screen_bonus))
+	weights.protect_threat_bonus = float(data.get("protect_threat_bonus", weights.protect_threat_bonus))
+	weights.anchor_bonus = float(data.get("anchor_bonus", weights.anchor_bonus))
+	weights.cover_share_penalty = float(data.get("cover_share_penalty", weights.cover_share_penalty))
+	weights.crossfire_bonus = float(data.get("crossfire_bonus", weights.crossfire_bonus))
+	weights.threat_priority_bonus = float(data.get("threat_priority_bonus", weights.threat_priority_bonus))
+	weights.flank_target_bonus = float(data.get("flank_target_bonus", weights.flank_target_bonus))
 	weights.squad_intent_enabled = bool(data.get("squad_intent_enabled", weights.squad_intent_enabled))
 	weights.flee_distance = int(data.get("flee_distance", weights.flee_distance))
 	weights.flee_per_tile = float(data.get("flee_per_tile", weights.flee_per_tile))

@@ -183,9 +183,9 @@ func _validate_when(did: String, index: int, when: Dictionary) -> void:
 			errors.append("directives.%s.rules[%d].when 未知条件：%s" % [did, index, cond_key])
 			continue
 		match cond_key:
-			"enemies_visible_min":
+			"enemies_visible_min", "squad_flankers_min", "squad_supports_min":
 				if not Schema.is_int_like(value) or int(value) < 0:
-					errors.append("directives.%s.rules[%d].when.enemies_visible_min 必须是 int >=0" % [did, index])
+					errors.append("directives.%s.rules[%d].when.%s 必须是 int >=0" % [did, index, cond_key])
 			"outnumbered", "has_fragile_high_value":
 				if typeof(value) != TYPE_BOOL:
 					errors.append("directives.%s.rules[%d].when.%s 必须是 bool" % [did, index, cond_key])

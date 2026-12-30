@@ -16,7 +16,7 @@
   "level1": {
     "HP": 4,
     "SPEED": 8,
-    "SHOOT": 0.0,
+    "SHOOT": 0,
     "STRIKE": 0.7,
     "WILL": 0,
     "MOTIVE": 195
@@ -48,5 +48,27 @@
   },
   "schema_version": 1,
   "ai_profile": "default",
-  "pressure": "战犬"
+  "pressure": "战犬",
+  "tactical": {
+    "tags": [
+      "melee",
+      "beast"
+    ],
+    "role_fit": {
+      "vanguard": 0.9,
+      "flanker": 0.35
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.05,
+        0.3
+      ],
+      "charge_pull": 0.95,
+      "flank_affinity": 0.35,
+      "anchor_affinity": 0,
+      "self_preservation": 0.2,
+      "protect_priority": 0
+    },
+    "threat_priority": 0.4
+  }
 }

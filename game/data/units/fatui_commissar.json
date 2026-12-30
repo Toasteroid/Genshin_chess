@@ -58,5 +58,28 @@
   "schema_version": 1,
   "ai_profile": "default",
   "pressure": "意志压制",
-  "ai_style": "melee"
+  "ai_style": "melee",
+  "tactical": {
+    "tags": [
+      "melee",
+      "leader"
+    ],
+    "role_fit": {
+      "vanguard": 0.9,
+      "fire_support": 0.2,
+      "flanker": 0.2
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.15,
+        0.55
+      ],
+      "charge_pull": 0.9,
+      "flank_affinity": 0.25,
+      "anchor_affinity": 0.1,
+      "self_preservation": 0.25,
+      "protect_priority": 0.1
+    },
+    "threat_priority": 0.75
+  }
 }

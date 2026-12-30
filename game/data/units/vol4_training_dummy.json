@@ -52,5 +52,12 @@
       "body": "#E8DCD0"
     }
   },
-  "schema_version": 1
+  "schema_version": 1,
+  "tactical": {
+    "tags": [
+      "scripted_idle"
+    ],
+    "role_fit": {},
+    "threat_priority": 0
+  }
 }

@@ -59,5 +59,29 @@
   "ai_profile": "default",
   "pressure": "心控",
   "death_visual": "stand",
-  "_death_visual_comment": "用户 2026-12-30 第 2 轮 bug 9：元帅被击杀后不显示尸体，小人立刻以平常移动速度走到地图中部上边缘消失（vol5_6 剧本 stage_walk + remove_unit）。"
+  "_death_visual_comment": "用户 2026-12-30 第 2 轮 bug 9：元帅被击杀后不显示尸体，小人立刻以平常移动速度走到地图中部上边缘消失（vol5_6 剧本 stage_walk + remove_unit）。",
+  "tactical": {
+    "tags": [
+      "ranged",
+      "control",
+      "leader"
+    ],
+    "role_fit": {
+      "fire_support": 0.7,
+      "vanguard": 0.5,
+      "anchor": 0.5
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0.35,
+      "flank_affinity": 0.2,
+      "anchor_affinity": 0.45,
+      "self_preservation": 0.5,
+      "protect_priority": 0.3
+    },
+    "threat_priority": 0.9
+  }
 }

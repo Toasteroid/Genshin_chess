@@ -54,5 +54,26 @@
   "schema_version": 1,
   "pressure": "区域封锁",
   "ai_profile": "default",
-  "name_en": "7th Guard Arsonist"
+  "name_en": "7th Guard Arsonist",
+  "tactical": {
+    "tags": [
+      "ranged"
+    ],
+    "role_fit": {
+      "fire_support": 0.7,
+      "anchor": 0.45
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0.1,
+      "flank_affinity": 0.1,
+      "anchor_affinity": 0.5,
+      "self_preservation": 0.3,
+      "protect_priority": 0.15
+    },
+    "threat_priority": 0.65
+  }
 }

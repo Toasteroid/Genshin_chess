@@ -12,7 +12,7 @@
   "level1": {
     "HP": 20,
     "SPEED": 3,
-    "SHOOT": 1.0,
+    "SHOOT": 1,
     "STRIKE": 0.3,
     "WILL": 40,
     "MOTIVE": 10
@@ -54,5 +54,12 @@
       "body": "#E8DCD0"
     }
   },
-  "schema_version": 1
+  "schema_version": 1,
+  "tactical": {
+    "tags": [
+      "scripted_idle"
+    ],
+    "role_fit": {},
+    "threat_priority": 0
+  }
 }

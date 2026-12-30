@@ -10,52 +10,47 @@
   "safe_from_enemy": 8,
   "travel_penalty": 0.5,
   "reposition_margin": 0.15,
-
   "_band_comment": "远程射程带：band_low_ratio 定义「过近区」起点（射程的比例），站在 [lo, max_range] 内越靠外分越高；超出射程按格扣 too_far_penalty，进入过近区按格扣 too_close_penalty。",
   "band_low_ratio": 0.35,
   "band_bonus": 4,
   "too_close_penalty": 3,
   "too_far_penalty": 3,
-
   "_fire_comment": "能开火本身就值钱：站在任何能打到人的位置额外加分，否则 AI 会躲在打不到人的房间里（真机 2026-12-05：钻进屋子后一直监视）。",
   "fire_bonus": 25,
-
   "_approach_comment": "始终存在一点「向最近敌人靠近」的梯度，用来在完全打不到时脱出死角；必须小于射程带权重，不能破坏卡边缘。",
   "approach_scale": 0.3,
-
   "_overwatch_comment": "监视：敌人处于监视时威胁放大（overwatch_threat_mult）；我方站位覆盖更多敌人时给 overwatch_cover_bonus。",
   "overwatch_threat_mult": 1.6,
   "overwatch_cover_bonus": 0.6,
-
   "_melee_comment": "近战：贴到武器射程内给 melee_reach_bonus，没贴到时按剩余格数扣 charge_pull（主动冲脸）。",
   "melee_reach_bonus": 6,
   "charge_pull": 4,
-
   "_danger_comment": "威胁图：拿不到敌人武器时的默认射程；威胁权重 = clamp(attack/threat_attack_ref, 0.5, 2.0)。",
   "danger_default_reach": 12,
   "threat_attack_ref": 8,
-
   "_guard_comment": "防护：threat_radius 格内、能打到我的敌人每个扣 exposure_penalty；有半掩体补回 cover_scale 的一半；完全打不到（挡视线）再加 unseen_bonus。只做并列裁决，不许盖过 DPR。",
   "threat_radius": 10,
   "exposure_penalty": 2.5,
   "unseen_bonus": 2,
-
   "_move_comment": "走位门槛：新落点必须比原地高出 max(min_improvement, 原地分×reposition_margin) 才值得走，避免来回横跳。",
   "min_improvement": 0.5,
-
   "_squad_intent_comment": "战略层行为树开关（默认关）：只在需要「整波统一意图」的关卡打开。",
   "squad_intent_enabled": false,
-
   "_focus_comment": "编队集火：命中「本回合集火目标」的目标选择加分（见 AiSquadPlanner）。",
   "focus_bonus": 6,
-
   "_style_comment": "AI 战斗风格模块 id（ranged/melee/...；空 = 按武器自动匹配）。特殊单位可写自己的模块 id。",
   "style": "",
-
   "_heal_comment": "T-108 AI 治疗口径：自己低于 self_hp_ratio_below 就地给自己包扎；自己健康时才救「自己救不了（没绷带或已用完）」且低于 ally_hp_ratio_below 的 ally_radius 格内队友。",
   "heal": {
     "self_hp_ratio_below": 0.5,
     "ally_hp_ratio_below": 0.5,
     "ally_radius": 8
-  }
+  },
+  "screen_bonus": 6,
+  "protect_threat_bonus": 6,
+  "anchor_bonus": 5,
+  "cover_share_penalty": 2,
+  "crossfire_bonus": 3,
+  "threat_priority_bonus": 3,
+  "flank_target_bonus": 3
 }

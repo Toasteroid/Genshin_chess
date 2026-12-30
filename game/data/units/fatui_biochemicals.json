@@ -56,5 +56,26 @@
   },
   "schema_version": 1,
   "ai_profile": "default",
-  "pressure": "毒气"
+  "pressure": "毒气",
+  "tactical": {
+    "tags": [
+      "ranged"
+    ],
+    "role_fit": {
+      "fire_support": 0.8,
+      "anchor": 0.3
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0,
+      "flank_affinity": 0.1,
+      "anchor_affinity": 0.3,
+      "self_preservation": 0.4,
+      "protect_priority": 0.1
+    },
+    "threat_priority": 0.5
+  }
 }

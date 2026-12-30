@@ -53,5 +53,26 @@
     }
   },
   "schema_version": 1,
-  "ai_profile": "fatui_mutant"
+  "ai_profile": "fatui_mutant",
+  "tactical": {
+    "tags": [
+      "ranged"
+    ],
+    "role_fit": {
+      "vanguard": 0.55,
+      "fire_support": 0.5
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.3,
+        0.9
+      ],
+      "charge_pull": 0.35,
+      "flank_affinity": 0.2,
+      "anchor_affinity": 0.2,
+      "self_preservation": 0.65,
+      "protect_priority": 0.1
+    },
+    "threat_priority": 0.5
+  }
 }

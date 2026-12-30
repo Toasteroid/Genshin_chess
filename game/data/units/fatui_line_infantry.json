@@ -52,5 +52,27 @@
   "schema_version": 1,
   "pressure": "正面齐射",
   "ai_profile": "default",
-  "name_en": "Fatui Line Infantry"
+  "name_en": "Fatui Line Infantry",
+  "tactical": {
+    "tags": [
+      "ranged"
+    ],
+    "role_fit": {
+      "fire_support": 0.8,
+      "anchor": 0.5,
+      "flanker": 0.2
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        0.95
+      ],
+      "charge_pull": 0.1,
+      "flank_affinity": 0.15,
+      "anchor_affinity": 0.55,
+      "self_preservation": 0.35,
+      "protect_priority": 0.2
+    },
+    "threat_priority": 0.5
+  }
 }

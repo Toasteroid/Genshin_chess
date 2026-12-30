@@ -182,7 +182,7 @@ func _run() -> void:
 		print("    ContentValidator errors: " + str(errors.slice(0, 5)))
 	_check("ContentValidator.validate_all() 当前仓库 0 错误", errors.is_empty())
 
-	# BattleScenario 集成：现有单位（无 tactical）走系统默认 + 来源写入 ai_state
+	# BattleScenario 集成：P3 迁移后敌方单位带有 tactical（来源 unit_json），并写入 ai_state provenance
 	var balance: CombatBalance = CombatBalance.load_from()
 	var registry: WeaponRegistry = WeaponRegistry.new()
 	registry.load_all()
@@ -190,26 +190,26 @@ func _run() -> void:
 		"id": "p1_tactical_test", "grid_size": [10, 10], "seed": 1,
 		"units": [{"unit_id": 1, "side": "ENEMY", "config": "fatui_line_infantry", "cell": [2, 2]}],
 	}, balance, registry)
-	_check("现有单位（无 tactical）场景装配无错", not scenario.has_errors())
+	_check("已迁移敌方单位场景装配无错", not scenario.has_errors())
 	var tactical: Dictionary = scenario.tactical_of(1)
-	var default_values: Dictionary = SchemaClass.system_defaults()
-	_check("现有单位 tactical_of 返回系统默认值", tactical.get("values", {}) == default_values)
+	var tactical_values: Dictionary = tactical.get("values", {}) as Dictionary
 	var tsources: Dictionary = tactical.get("sources", {}) as Dictionary
-	var all_system_source: bool = true
-	for source_value: Variant in tsources.values():
-		if str(source_value) != "system_default":
-			all_system_source = false
-	_check("现有单位 sources 全部为 system_default 且与 ai_state.provenance 一致",
-		tsources.size() == 8 and all_system_source
-		and scenario.ai_state.tactical_provenance_of(1) == tsources)
+	var role_fit: Dictionary = tactical_values.get("role_fit", {}) as Dictionary
+	_check("迁移单位 tactical_of 返回 unit_json 数据（fire_support=%.2f / ranged tag）" % float(role_fit.get("fire_support", 0.0)),
+		absf(float(role_fit.get("fire_support", 0.0)) - 0.8) < 0.001
+		and (tactical_values.get("tags", []) as Array).has("ranged")
+		and str(tsources.get("role_fit.fire_support", "")) == "unit_json")
+	_check("迁移单位 provenance 与 ai_state 一致（非空来源）",
+		not tsources.is_empty() and scenario.ai_state.tactical_provenance_of(1) == tsources)
+	# entry 只能覆盖 unit_json 显式声明的字段：line_infantry 未声明 enabled_primitives，覆盖必须被拒绝
 	var bad_scenario: BattleScenario = BattleScenario.from_dict({
 		"id": "p1_tactical_bad", "grid_size": [10, 10], "seed": 1,
 		"units": [{"unit_id": 1, "side": "ENEMY", "config": "fatui_line_infantry", "cell": [2, 2],
-			"tactical": {"threat_priority": 0.2}}],
+			"tactical": {"enabled_primitives": {"FocusFire": 1.0}}}],
 	}, balance, registry)
 	var has_declared_error: bool = false
 	for message: String in bad_scenario.errors:
-		if message.contains("tactical") and message.contains("threat_priority"):
+		if message.contains("tactical") and message.contains("enabled_primitives"):
 			has_declared_error = true
 	_check("BattleScenario 拒绝未声明 entry 覆盖并记入 errors（不静默）", bad_scenario.has_errors() and has_declared_error)
 

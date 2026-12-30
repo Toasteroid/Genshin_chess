@@ -54,5 +54,28 @@
     }
   },
   "schema_version": 1,
-  "ai_profile": "fatui_ghost"
+  "ai_profile": "fatui_ghost",
+  "tactical": {
+    "tags": [
+      "ranged",
+      "ghost"
+    ],
+    "role_fit": {
+      "flanker": 0.85,
+      "artillery": 0.3,
+      "fire_support": 0.2
+    },
+    "behaviors": {
+      "prefer_band": [
+        0.35,
+        1
+      ],
+      "charge_pull": 0,
+      "flank_affinity": 0.7,
+      "anchor_affinity": 0,
+      "self_preservation": 0.9,
+      "protect_priority": 0
+    },
+    "threat_priority": 0.6
+  }
 }
