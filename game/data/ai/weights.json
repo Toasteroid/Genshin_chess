@@ -34,12 +34,8 @@
   "unseen_bonus": 2,
   "_move_comment": "走位门槛：新落点必须比原地高出 max(min_improvement, 原地分×reposition_margin) 才值得走，避免来回横跳。",
   "min_improvement": 0.5,
-  "_squad_intent_comment": "战略层行为树开关（默认关）：只在需要「整波统一意图」的关卡打开。",
-  "squad_intent_enabled": false,
-  "_focus_comment": "编队集火：命中「本回合集火目标」的目标选择加分（见 AiSquadPlanner）。",
+  "_focus_comment": "编队集火：命中「本回合集火目标」的目标选择加分（见 AiSquadCoordinator / AiTacticalConsiderations）。",
   "focus_bonus": 6,
-  "_style_comment": "AI 战斗风格模块 id（ranged/melee/...；空 = 按武器自动匹配）。特殊单位可写自己的模块 id。",
-  "style": "",
   "_heal_comment": "T-108 AI 治疗口径：自己低于 self_hp_ratio_below 就地给自己包扎；自己健康时才救「自己救不了（没绷带或已用完）」且低于 ally_hp_ratio_below 的 ally_radius 格内队友。",
   "heal": {
     "self_hp_ratio_below": 0.5,
@@ -52,5 +48,6 @@
   "cover_share_penalty": 2,
   "crossfire_bonus": 3,
   "threat_priority_bonus": 3,
-  "flank_target_bonus": 3
+  "flank_target_bonus": 3,
+  "flank_bonus": 4
 }

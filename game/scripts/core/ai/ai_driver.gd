@@ -1,5 +1,6 @@
 class_name AiDriver
 extends RefCounted
+const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 ## 逻辑层：把 AiDecision 翻译成具体的 BattleAction，并交给 BattleSession.submit()。
 ##
 ## 边界（必须守住）：
@@ -29,9 +30,6 @@ var _field_side: int = -1
 var _danger_round: int = -1
 var _danger_side: int = -1
 ## 战略层意图乘数（按 回合+阵营 缓存；默认空 = 不改行为）
-var _intent_mult: Dictionary = {}
-var _intent_round: int = -1
-var _intent_side: int = -1
 
 
 func _init(p_balance: CombatBalance, p_weights: AiWeights = null) -> void:
@@ -50,14 +48,17 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var grid: GridState = scenario.grid
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
-	# 用户 2026-12-30 bug 6（政委）：ai_style = melee 的单位（政委是近战冲锋单位，主武器却是远程 heavysmg、
-	# 副武器是近战 longsword）——AI 决策与攻击统一改用它手上的近战副武器，否则按远程主武器卡射程、
-	# 永远不会冲锋近战。纯数据驱动：只对显式 ai_style=melee 且带近战副武器的单位生效。
-	if scenario.ai_style_of(actor.unit_id) == &"melee" and weapon != null and weapon.definition != null \
-			and not weapon.definition.is_melee():
-		var melee_side: WeaponState = scenario.side_weapon_of(actor.unit_id)
-		if melee_side != null and melee_side.definition != null and melee_side.definition.is_melee():
-			weapon = melee_side
+	# P3：近战副武器选择数据化替代 ai_style=melee if：tactical charge_pull 高且带近战副武器才切
+	if weapon != null and weapon.definition != null and not weapon.definition.is_melee():
+		var tactical_values: Dictionary = {}
+		if scenario.has_method("tactical_of"):
+			tactical_values = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
+		var behaviors: Variant = tactical_values.get("behaviors", {})
+		var charge_pull: float = float((behaviors as Dictionary).get("charge_pull", 0.0)) if behaviors is Dictionary else 0.0
+		if charge_pull >= 0.65:
+			var melee_side: WeaponState = scenario.side_weapon_of(actor.unit_id)
+			if melee_side != null and melee_side.definition != null and melee_side.definition.is_melee():
+				weapon = melee_side
 	var targets: Array = hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 
@@ -66,20 +67,19 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	if active_weights == null:
 		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
 		active_weights = weights
-	# BOSS 固定行动循环（模块清单 §3.12，用户敲定）：action_cycle 非空 = 不做自由决策，
-	# 按「自己已成功施放的循环次数」action_cycle_cursor % 循环长度 取本次技能（用户 2026-12-30 第 2 轮 bug 8：
-	# 旧代码用 (全局大回合序号-1)%size → BOSS 晚入场时整条循环错位一回合）；取不到才回落自由 AI。
+	# BOSS 固定行动循环：action_cycle 非空优先，保持游标/技能循环语义（P3 硬边界，不受角色/评分影响）
 	var decision: AiDecision = null
 	var cycle_decision: bool = false
 	if not actor.action_cycle.is_empty():
 		decision = _fixed_cycle_decision(session, scenario, actor, actor_cell, grid, targets)
 		cycle_decision = decision != null
 	if decision == null:
+		var plan: Dictionary = squad_plan_of(session, scenario, actor)
 		decision = AiBrain.decide(
 			actor, actor_cell, weapon, pathfinder, targets, grid,
 			cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
-			scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of),
-			intent_multipliers_of(session, scenario, actor),
+			plan, danger_map_of(session, scenario, actor, targets, cell_kind_of),
+			Coord.multipliers_of_plan(plan),
 			path_field_of(session, scenario, actor, targets, pathfinder), scenario
 		)
 
@@ -124,7 +124,6 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = AiSkillActions.submit_summon(session, scenario, actor, decision)
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
-	# 固定循环游标只在「这一手真的提交成功」后前进（AP 不够返回的 END_TURN 不算）
 	if cycle_decision and last_submitted:
 		actor.advance_action_cycle()
 	return decision
@@ -202,22 +201,18 @@ func path_field_of(session: BattleSession, scenario: BattleScenario, actor: Unit
 	return _field
 
 
-## 战略层：本回合整波的意图 -> 权重乘数（AiWeights.squad_intent_enabled 打开才生效）。
-func intent_multipliers_of(session: BattleSession, scenario: BattleScenario,
-		actor: UnitState) -> Dictionary:
-	var weights: AiWeights = scenario.ai_weights_of(actor.unit_id)
-	if weights == null or not weights.squad_intent_enabled:
+## P3：本回合小队计划（协调器统一入口；同一 round/side 复用缓存）。
+func squad_plan_of(session: BattleSession, scenario: BattleScenario, actor: UnitState) -> Dictionary:
+	if scenario == null or scenario.grid == null or actor == null:
 		return {}
-	var round_number: int = session.round_number() if session != null else -1
-	if _intent_round == round_number and _intent_side == actor.side:
-		return _intent_mult
-	var situation: AiSquadIntent.Situation = AiSquadIntent.situation_of(
-		scenario, scenario.grid, actor.side)
-	var intent: int = AiSquadIntent.select(situation)
-	_intent_mult = AiSquadIntent.weight_multipliers(intent)
-	_intent_round = round_number
-	_intent_side = actor.side
-	return _intent_mult
+	var round_number: int = session.round_number() if session != null else int(scenario.ai_state.round)
+	return Coord.ensure_plan(scenario, scenario.grid, actor.side, round_number, balance)
+
+## 战略层：指令 -> 权重乘数（来自协调器计划；无需旧 squad_intent_enabled 开关）。
+func intent_multipliers_of(session: BattleSession, scenario: BattleScenario,
+		actor: UnitState, p_plan: Dictionary = {}) -> Dictionary:
+	var plan: Dictionary = p_plan if not p_plan.is_empty() else squad_plan_of(session, scenario, actor)
+	return Coord.multipliers_of_plan(plan)
 
 
 ## 意图公示专用：返回与 submit_one() **完全同一批**输入（目标/友军/威胁图/路线场/战略乘数）。
@@ -232,12 +227,14 @@ func preview_inputs(session: BattleSession, scenario: BattleScenario, actor: Uni
 		return {}
 	var targets: Array = hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
+	var plan: Dictionary = squad_plan_of(session, scenario, actor)
 	return {
 		"targets": targets,
 		"allies": allies_of(actor, scenario),
 		"danger": danger_map_of(session, scenario, actor, targets, cell_kind_of),
 		"field": path_field_of(session, scenario, actor, targets, pathfinder),
-		"intent_mult": intent_multipliers_of(session, scenario, actor),
+		"squad_plan": plan,
+		"intent_mult": Coord.multipliers_of_plan(plan),
 	}
 
 

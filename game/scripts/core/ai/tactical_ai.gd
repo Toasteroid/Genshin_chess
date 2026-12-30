@@ -1,5 +1,6 @@
 class_name TacticalAi
 extends RefCounted
+const Coord = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 ## 逻辑层：v2 战术 AI（用户 2026-12-05 口径）。
 ##
 ##   · 近战单位：主动往敌人脸上冲，贴到武器射程内就砍。
@@ -30,7 +31,7 @@ static func decide(
 	weights: AiWeights,
 	allies: Array = [],
 	skills: Array = [],
-	style_id: StringName = &"",
+	squad_plan: Dictionary = {},
 	danger: AiDangerMap = null,
 	intent_mult: Dictionary = {},
 	field: AiPathField = null,
@@ -39,10 +40,9 @@ static func decide(
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
 		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
 
-	# 【威权时代】（vol5 元帅被动）：HP 掉血换来的额外回合，AP 只能用于移动 ——
-	# 只产出 MOVE（或 END_TURN），且优先「有 LoS 的掩体后阵位、看到自己的我方单位最少」。
+	# 【威权时代】（vol5 元帅被动）：HP 掉血换来的额外回合，AP 只能用于移动 —— 保持既有规则。
 	if actor.is_move_only_turn():
-		return _authority_era_move(actor, actor_cell, weapon, pathfinder, targets, grid, cell_kind_of, weights, style_id)
+		return _authority_era_move(actor, actor_cell, weapon, pathfinder, targets, grid, cell_kind_of, weights)
 
 	# 0) 欠一次连击（0 AP）：必须先打掉，否则回合结束就作废了
 	if actor.has_combo_shot() and weapon != null:
@@ -51,7 +51,7 @@ static func decide(
 		if combo != null:
 			return combo
 
-	# 1) 技能（治疗 / 敌方主动技能）；放不出来就继续走位
+	# 1) 技能（治疗 / 敌方主动技能）；放不出来就继续走位（BOSS 固定循环在 AiDriver 先行处理）
 	var skill: AiDecision = AiSkillPicker.pick(
 		actor, actor_cell, weapon, targets, allies, grid, skills, weights, scenario)
 	if skill != null:
@@ -65,17 +65,24 @@ static func decide(
 	if reload != null:
 		return reload
 
-	# 3) 风格模块：远程（卡射程边缘）/ 近战（冲脸）/ 未来特殊单位自己的模块
-	var style: GDScript = AiStyleRegistry.resolve(style_id, actor, weapon)
+	# 3) P3：数据驱动 tactical / 小队计划 / 角色 / 原语（不再解析旧风格模块）
+	var tactical: Dictionary = {}
+	if scenario != null and scenario.has_method("tactical_of"):
+		tactical = scenario.tactical_of(actor.unit_id).get("values", {}) as Dictionary
+	var plan: Dictionary = squad_plan if squad_plan is Dictionary else {}
+	var role_id: String = Coord.role_id_of(plan, actor.unit_id)
+	var directive: String = str(plan.get("directive", ""))
+	var primitives: Dictionary = {}
+	if plan.get("primitives", {}) is Dictionary:
+		var pmap: Dictionary = plan.get("primitives", {}) as Dictionary
+		var raw_p: Variant = pmap.get(actor.unit_id, pmap.get(str(actor.unit_id), null))
+		if raw_p is Dictionary:
+			primitives = raw_p as Dictionary
+	var tags: Array = tactical.get("tags", []) as Array
 	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
 
-	# 3.5) 阶段策略（如幽灵）：失去不可被攻击状态时先逃跑拉开距离，再考虑开火/监视。
-	# 显形期间同时受 AI profile 的 flee_leash_distance 约束（幽灵=6）：逃跑/走位都不跑到我方
-	# 最近单位 6 格（切比雪夫，移动口径）之外；不在代码里写死单位 id，只读 profile。
-	# 用户 2026-12-30 bug 6：旧逻辑在「被显形」时**先逃跑再判定开火**（return flee）→ 幽灵被显形后只会乱跑、
-	# 永不开枪。现口径：显形只收紧走位（leash 仍然生效），照常走「评估站位 → 能打就打」；
-	# 只有完全没有进攻选项时才退而逃跑（见下方 step 6 前的 revealed_flee 分支）。
-	var revealed_flee: bool = style.flee_when_revealed() and not actor.is_untargetable()
+	# 显形幽灵：只收紧走位 / 兜底逃跑；leash 仍从 profile 权重读取；照常参与开火评估。
+	var revealed_flee: bool = tags.has("ghost") and not actor.is_untargetable()
 	var leash: int = 0
 	if revealed_flee:
 		leash = maxi(weights.flee_leash_distance, 0) if weights != null else 0
@@ -87,35 +94,35 @@ static func decide(
 	if slots.is_empty():
 		return _fallback(actor, weapon, "no_slots")
 	var evaluated: Array = TacticalPosition.evaluate(slots, AiEvalContext.make(
-		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights, style, danger,
-		intent_mult, field, allies))
+		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance, weights,
+		danger, intent_mult, field, allies, tactical, plan, role_id, directive, primitives, scenario))
 	if evaluated.is_empty():
 		return _fallback(actor, weapon, "no_eval")
 	var stay: TacticalPosition.Slot = TacticalPosition.stay_slot(evaluated, actor_cell)
 	var best: TacticalPosition.Slot = evaluated[0] as TacticalPosition.Slot
 
 	# 4) 走位门槛：新落点必须明显好过原地，否则原地打
-	var move: AiDecision = _move_decision(actor, weapon, grid, stay, best, weights, style)
+	var move: AiDecision = _move_decision(actor, weapon, grid, stay, best, weights, role_id, directive)
 	if move != null:
 		return move
 
-	# 4.5) 贪心扫描扫不到出路时（典型：人在屋里、屋里没有任何能开火的格子），
-	# 沿「门可穿越最短路」朝最近敌人走一段 —— 门先单独开，路径按预算夹取。
-	if (stay == null or stay.target_id < 0) and style.allow_door_route():
+	# 4.5) 贪心扫描扫不到出路时：沿「门可穿越最短路」朝最近敌人走一段 —— 保持既有兜底。
+	if stay == null or stay.target_id < 0:
 		var route: AiDecision = _door_aware_route(actor, grid, pathfinder, targets, speed, weights)
 		if route != null:
 			return route
 
-	# 5) 原地开火（DPR 最高目标）
+	# 5) 原地开火（DPR 最高目标 + 协同目标加分）
 	if stay != null and stay.target_id >= 0:
 		var attack: AiDecision = AiDecision.make(AiDecision.Kind.ATTACK, "tactical_fire")
 		attack.target_unit_id = stay.target_id
 		attack.score = stay.total
+		attack.breakdown = stay.breakdown.duplicate(true)
 		return attack
 
-	# 6) 没得打：显形中的单位（幽灵）优先逃跑拉开距离；否则监视/结束回合
+	# 6) 没得打：显形中的幽灵优先逃跑拉开距离；否则监视/结束回合
 	if revealed_flee:
-		var flee_fallback: AiDecision = _flee_decision(actor_cell, pathfinder, grid, targets, speed, style, leash)
+		var flee_fallback: AiDecision = _flee_decision(actor_cell, pathfinder, grid, targets, speed, "ghost_flee", leash)
 		if flee_fallback != null:
 			return flee_fallback
 	return _fallback(actor, weapon, "nothing_to_do")
@@ -129,7 +136,7 @@ static func decide(
 ## 并要求该格至少有一个我方单位可见（sees > 0， 「具有 LoS」）。
 static func _authority_era_move(actor: UnitState, actor_cell: Vector2i, weapon: WeaponState,
 		pathfinder: BattlePathfinder, targets: Array, grid: GridState, cell_kind_of: Callable,
-		weights: AiWeights, style_id: StringName) -> AiDecision:
+		weights: AiWeights) -> AiDecision:
 	var speed: int = maxi(0, actor.attributes.get_final_int(AttributeSet.SPEED))
 	var slots: Array = TacticalPosition.gather(actor, actor_cell, pathfinder, grid, speed)
 	if slots.is_empty():
@@ -173,7 +180,7 @@ static func _authority_era_move(actor: UnitState, actor_cell: Vector2i, weapon: 
 ## leash > 0：显形拉绳上限（切比雪夫距离，移动口径），逃跑落点不得越界；
 ## 若当前已在拉绳外，只能选择不再远离的落点（先往我方靠）。
 static func _flee_decision(actor_cell: Vector2i, pathfinder: BattlePathfinder, grid: GridState,
-		targets: Array, speed: int, style: GDScript, leash: int = 0) -> AiDecision:
+		targets: Array, speed: int, reason: String, leash: int = 0) -> AiDecision:
 	if grid == null or targets.is_empty() or speed <= 0:
 		return null
 	var slots: Array = TacticalPosition.gather(null, actor_cell, pathfinder, grid, speed)
@@ -206,7 +213,7 @@ static func _flee_decision(actor_cell: Vector2i, pathfinder: BattlePathfinder, g
 	var clipped: Array[Vector2i] = TacticalPosition.clip_before_closed_door(best.path, grid)
 	if clipped.is_empty():
 		return null
-	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, style.move_reason())
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, reason)
 	decision.path = clipped
 	decision.dest_cell = clipped[clipped.size() - 1]
 	decision.score = float(best_dist)
@@ -283,7 +290,7 @@ static func _apply_leash_to_slots(slots: Array, actor_cell: Vector2i, targets: A
 ## 门处理：路径上第一扇闭合门 → 相邻就开（OPEN_DOOR），否则只走到门前一格。
 static func _move_decision(actor: UnitState, weapon: WeaponState, grid: GridState,
 		stay: TacticalPosition.Slot, best: TacticalPosition.Slot, weights: AiWeights,
-		style: GDScript) -> AiDecision:
+		role_id: String = "", directive: String = "") -> AiDecision:
 	if best == null or best.cell == Vector2i(-1, -1):
 		return null
 	if stay != null and best.cell == stay.cell:
@@ -310,10 +317,11 @@ static func _move_decision(actor: UnitState, weapon: WeaponState, grid: GridStat
 			open.score = best.total
 			return open
 		return null
-	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, style.move_reason())
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, "tactical_move")
 	decision.path = clipped
 	decision.dest_cell = clipped[clipped.size() - 1]
 	decision.score = best.total
+	decision.breakdown = best.breakdown.duplicate(true)
 	return decision
 
 

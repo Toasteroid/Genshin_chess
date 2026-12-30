@@ -2,7 +2,6 @@
   "volume": "shared",
   "id": "fatui_towerguard",
   "_comment": "塔卫：先开 0 AP 增益，向阵型猛冲；贴近后优先盾击远程单位（绕到其后方往我方阵型里推）。",
-  "style": "towerguard",
   "hp_damage": 0.5,
   "shield_damage": 0.2,
   "lethal": 10,

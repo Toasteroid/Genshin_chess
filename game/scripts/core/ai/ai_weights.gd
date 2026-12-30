@@ -87,10 +87,6 @@ var crossfire_bonus: float = 3.0
 var threat_priority_bonus: float = 3.0
 var flank_target_bonus: float = 3.0
 
-## 战略层行为树开关：打开后 AiDriver 每回合先选一个整波意图（PUSH/HOLD），
-## 以权重乘数形式作用于站位打分；默认关（"只在需要时"）。
-var squad_intent_enabled: bool = false
-
 # ---------------------------------------------------------------- 特殊风格可选权重（默认 0 = 关闭，不影响既有 AI）
 
 ## 逃跑/保持距离类风格（炮手/幽灵）：希望的与我方最近距离（格，0=关闭）
@@ -105,14 +101,7 @@ var ally_spacing_radius: int = 0
 ## 超过 ally_spacing_radius 后每格的扣分
 var ally_spacing_penalty: float = 0.0
 ## 塔卫：站到目标后侧（把目标推向其他我方单位）的加分
-var flank_bonus: float = 0.0
-
-# ---------------------------------------------------------------- 风格模块
-
-## AI 战斗风格模块 id（对应 AI 模块的 id()；空 = 按武器自动匹配）。
-## 例：ranged / melee；以后特殊单位可以写自己的模块 id。
-var style: StringName = &""
-
+var flank_bonus: float = 4.0
 
 static func from_dict(data: Dictionary) -> AiWeights:
 	var weights: AiWeights = AiWeights.new()
@@ -141,7 +130,6 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.exposure_penalty = float(data.get("exposure_penalty", weights.exposure_penalty))
 	weights.unseen_bonus = float(data.get("unseen_bonus", weights.unseen_bonus))
 	weights.min_improvement = float(data.get("min_improvement", weights.min_improvement))
-	weights.style = StringName(str(data.get("style", weights.style)))
 	weights.focus_bonus = float(data.get("focus_bonus", weights.focus_bonus))
 	weights.screen_bonus = float(data.get("screen_bonus", weights.screen_bonus))
 	weights.protect_threat_bonus = float(data.get("protect_threat_bonus", weights.protect_threat_bonus))
@@ -150,7 +138,6 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.crossfire_bonus = float(data.get("crossfire_bonus", weights.crossfire_bonus))
 	weights.threat_priority_bonus = float(data.get("threat_priority_bonus", weights.threat_priority_bonus))
 	weights.flank_target_bonus = float(data.get("flank_target_bonus", weights.flank_target_bonus))
-	weights.squad_intent_enabled = bool(data.get("squad_intent_enabled", weights.squad_intent_enabled))
 	weights.flee_distance = int(data.get("flee_distance", weights.flee_distance))
 	weights.flee_per_tile = float(data.get("flee_per_tile", weights.flee_per_tile))
 	weights.flee_leash_distance = int(data.get("flee_leash_distance", weights.flee_leash_distance))
@@ -200,9 +187,14 @@ func to_dict() -> Dictionary:
 		"exposure_penalty": exposure_penalty,
 		"unseen_bonus": unseen_bonus,
 		"min_improvement": min_improvement,
-		"style": str(style),
 		"focus_bonus": focus_bonus,
-		"squad_intent_enabled": squad_intent_enabled,
+		"screen_bonus": screen_bonus,
+		"protect_threat_bonus": protect_threat_bonus,
+		"anchor_bonus": anchor_bonus,
+		"cover_share_penalty": cover_share_penalty,
+		"crossfire_bonus": crossfire_bonus,
+		"threat_priority_bonus": threat_priority_bonus,
+		"flank_target_bonus": flank_target_bonus,
 		"flee_distance": flee_distance,
 		"flee_per_tile": flee_per_tile,
 		"flee_leash_distance": flee_leash_distance,

@@ -1,5 +1,6 @@
 class_name TacticalPosition
 extends RefCounted
+const Considerations = preload("res://scripts/core/ai/ai_tactical_considerations.gd")
 ## 逻辑层：v2 战术站位评估器（只读，不建 Action、不改状态）。
 ##
 ## 目标函数（用户 2026-12-05 口径）：
@@ -45,22 +46,23 @@ class Slot extends RefCounted:
 	var total: float = 0.0
 	## 廉价启发式分（只用于挑 finalist）
 	var rank: float = 0.0
+	## P3：评分项分解（角色/指令/原语可解释）
+	var breakdown: Dictionary = {}
 
 
-## 武器对应的风格角色（兼容入口；真实站位逻辑在各 AI 风格模块里）。
+## P3：按武器形态给出兼容的角色提示（真实站位逻辑在 AiTacticalConsiderations）。
 static func role_of(weapon: WeaponState) -> int:
-	return Role.MELEE if AiStyleRegistry.style_id_of(&"", null, weapon) == &"melee" else Role.RANGED
+	if weapon != null and weapon.definition != null and weapon.definition.is_melee():
+		return Role.MELEE
+	return Role.RANGED
 
 
-## 该格的站位价值：交给 AI 风格模块（远程=射程带，近战=冲脸距离，特殊单位=自己的模块）。
+## 单格站位价值（兼容入口）：使用 tactical/指令数据驱动，不再解析旧风格模块。
 static func band_value(cell: Vector2i, targets: Array, grid: GridState, weapon: WeaponState,
-		weights: AiWeights, style: GDScript = null) -> float:
-	var module: GDScript = style
-	if module == null:
-		module = AiStyleRegistry.resolve(weights.style if weights != null else &"", null, weapon)
-	if module == null:
-		return 0.0
-	return module.band_value(cell, targets, grid, weapon, weights)
+		weights: AiWeights, tactical: Dictionary = {}, intent_mult: Dictionary = {}) -> float:
+	var ctx: AiEvalContext = AiEvalContext.make(null, cell, weapon, targets, grid, Callable(), null, weights,
+		null, intent_mult, null, [], tactical, {}, "", "", {}, null)
+	return Considerations.band_value(ctx, cell, 0, false)
 
 
 ## ≤max_steps 步内可达的格子（含起点，起点 steps=0、path 为空）。
@@ -176,33 +178,37 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 	var m_approach: float = float(intent_mult.get("approach", 1.0))
 	var m_overwatch: float = float(intent_mult.get("overwatch", 1.0))
 	var m_fire: float = float(intent_mult.get("fire", 1.0))
-	var module: GDScript = ctx.resolved_style()
-	# 「盲区」判定：这一回合**任何可达格都打不到人**（典型：被关在屋子里）。
-	# 只有在这种局面下才把距离换成路线距离 —— 有视线时射程带/站位口径保持原样，
-	# 不会因为「绕墙更远」把正常交火节奏改慢。
-	var blind: bool = false
+	var plan: Dictionary = ctx.squad_plan if ctx.squad_plan is Dictionary else {}
+	var protect_units: Array = ctx.protect_units()
+	var tactical_tags: Array = []
+	var charge_behavior: float = 0.0
+	if ctx.tactical is Dictionary:
+		tactical_tags = (ctx.tactical as Dictionary).get("tags", []) as Array
+		var b: Variant = (ctx.tactical as Dictionary).get("behaviors", {})
+		if b is Dictionary:
+			charge_behavior = float((b as Dictionary).get("charge_pull", 0.0))
+	var is_melee: bool = weapon != null and weapon.definition != null and weapon.definition.is_melee()
+	var band_uses_los: bool = not (is_melee or charge_behavior >= 0.65 or tactical_tags.has("ghost")
+		or tactical_tags.has("artillery") or tactical_tags.has("melee") or ctx.role_id == "artillery")
+	# 「盲区」判定：这一回合任何可达格都打不到人（典型：被关在屋子里）。
+	var blind: bool = true
 	for raw: Variant in slots:
 		var probe: Slot = raw as Slot
 		if not engaging_targets(probe.cell, targets, weapon, grid, cell_kind_of).is_empty():
 			blind = false
 			break
-		blind = true
 	for raw: Variant in slots:
 		var slot: Slot = raw as Slot
 		slot.route_steps = ctx.route_distance(slot.cell)
-		# 射程带只在「这一格真的打得到」时才有意义：隔着墙算出来的带值会把 AI
-		# 骗到离敌人最近的墙角去（用户 2026-12-05 报的「先在屋里绕一圈」）。
-		# 常规局面（有视线）：**完全按原来的口径**算 band，一秒都不改交火节奏。
-		# 盲区（整个回合谁都打不到）：远程的射程带没有意义 -> 0，交给 approach 的路线距离；
-		# 近战仍然要冲，只是改用路线距离（隔着墙也要朝门走）。
-		if blind and module.band_uses_los():
+		if blind and band_uses_los:
 			slot.band = 0.0
 		elif blind:
-			# 有路线场但不可达(-1)不得退回直线距离（否则朝墙角冲）；无场时才允许样式内兜底。
-			slot.band = 0.0 if ctx.field != null and slot.route_steps < 0 else module.band_value(
-				slot.cell, targets, grid, weapon, weights, maxi(slot.route_steps, 0))
+			slot.band = 0.0 if ctx.field != null and slot.route_steps < 0 else Considerations.band_value(
+				ctx, slot.cell, maxi(slot.route_steps, 0), true)
 		else:
-			slot.band = module.band_value(slot.cell, targets, grid, weapon, weights)
+			slot.band = Considerations.band_value(ctx, slot.cell, 0, false)
+		slot.band = (slot.band + Considerations.anchor_value(ctx, slot.cell, slot.steps)
+			+ Considerations.flank_value(ctx, slot.cell)) * m_band
 		slot.rank = slot.band - weights.travel_penalty * float(slot.steps)
 	# 确定性排序：rank 降序 → y → x（禁止随机平局，AGENTS §3.4）
 	slots.sort_custom(func(a: Slot, b: Slot) -> bool:
@@ -211,10 +217,7 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		if a.cell.y != b.cell.y:
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
-	# 原地必须**永远**参与评估：它是「不走」的基准，漏掉它会被误判成「没有更好位置」
-	# 编队集火：全队共用一个「本回合打谁」的目标（确定性纯函数）
-	var focus: AiSquadPlanner.Assignment = AiSquadPlanner.focus_target(
-		actor, actor_cell, weapon, targets, grid, cell_kind_of, balance)
+	# 原地必须永远参与评估
 	var finalists: Array = []
 	var stay: Slot = null
 	for raw: Variant in slots:
@@ -233,17 +236,14 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		finalists.append(slot)
 	for raw: Variant in finalists:
 		var slot: Slot = raw as Slot
-		# 有威胁图就查表（带上敌人射程，且一次算好）；没有就退回逐格判定（老行为，测试用）
 		slot.guard = (danger.value_at(slot.cell) if danger != null
 			else guard_value(slot.cell, targets, grid, cell_kind_of, weights)) * m_guard
 		slot.dpr = 0.0
 		slot.target_id = -1
+		var breakdown: Dictionary = {}
 		if weapon != null:
 			var best: float = 0.0
 			var covered_count: int = 0
-			# 先按射程粗筛：preview_volley 是完整弹道链（视线/掩体/命中，单次约 2ms），
-			# 而「格子×目标」里绝大多数根本不在射程内。真机实测 213 次预判 0 次在射程内，
-			# 全在白白计算 —— 这就是「敌人一行动就卡一下」的主因。
 			for raw_target: Variant in _cheap_reachable_targets(slot.cell, targets, weapon, grid):
 				var target: UnitState = raw_target as UnitState
 				if target == null or not target.can_be_targeted():
@@ -257,33 +257,50 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 				if not preview.legal:
 					continue
 				covered_count += 1
-				var score: float = AiTargetScorer.score_of(preview, target, weights)
-				# 集火目标加分 + 风格模块的目标偏好（特殊单位可以从这里改目标观）
-				score += AiSquadPlanner.target_bonus(target.unit_id, focus, weights)
-				if module != null:
-					score += module.target_bonus(preview, target, weights)
-				# 同分确定性：unit_id 小者优先
+				var bonuses: Dictionary = Considerations.target_bonuses(ctx, target, protect_units)
+				var score: float = AiTargetScorer.score_of(preview, target, weights)                     + Considerations.target_bonus_total(bonuses)
 				if score > best or (is_equal_approx(score, best) and slot.target_id >= 0
 						and target.unit_id < slot.target_id):
 					best = score
 					slot.target_id = target.unit_id
+					breakdown["target_focus"] = float(bonuses.get("focus", 0.0))
+					breakdown["target_protect"] = float(bonuses.get("protect", 0.0))
+					breakdown["target_flank"] = float(bonuses.get("flank", 0.0))
+					breakdown["target_threat"] = float(bonuses.get("threat", 0.0))
 			slot.dpr = best
 			slot.covered = covered_count
 		var fire: float = (weights.fire_bonus if slot.dpr > 0.0 else 0.0) * m_fire
-		# 监视价值：这一格能盯住的敌人越多，落地监视越划算（反应射击也进站位分）
 		var overwatch: float = weights.overwatch_cover_bonus * float(slot.covered) * m_overwatch
-		# 「靠近敌人」只在**这一格根本打不到人**时才算：否则会破坏射程带的「卡边缘」。
-		# 距离用路线距离（屋里的梯度指向门，而不是指向最近的墙）。
 		var approach: float = 0.0
 		if slot.dpr <= 0.0:
-			# 盲区有场时只信路线距离（不可达 -1 当 0，不退回直线）；无场/非盲区沿用直线口径。
-			var nearest: int = maxi(slot.route_steps, 0) if (blind and ctx.field != null) \
-				else _nearest_distance(slot.cell, targets, grid)
+			var nearest: int = maxi(slot.route_steps, 0) if (blind and ctx.field != null)                 else _nearest_distance(slot.cell, targets, grid)
 			if nearest > 0 and nearest < (1 << 30):
 				approach = -weights.approach_scale * float(nearest) * m_approach
 		var spacing: float = spacing_value(slot.cell, ctx.allies, actor, grid, weights)
-		slot.total = slot.dpr + slot.band * m_band + slot.guard + fire + overwatch + approach + spacing \
-			- weights.travel_penalty * float(slot.steps)
+		var screen: float = Considerations.screen_value(ctx, slot.cell, protect_units)
+		var cover_share: float = Considerations.cover_share_value(ctx, slot.cell)
+		var crossfire: float = 0.0
+		if weapon != null and slot.target_id >= 0:
+			for raw_t: Variant in targets:
+				var eng: UnitState = raw_t as UnitState
+				if eng != null and eng.unit_id == slot.target_id:
+					crossfire = Considerations.crossfire_value(ctx, slot.cell, eng)
+					break
+		slot.total = slot.dpr + slot.band + slot.guard + fire + overwatch + approach + spacing             + screen + cover_share + crossfire - weights.travel_penalty * float(slot.steps)
+		breakdown["dpr"] = slot.dpr
+		breakdown["band"] = slot.band
+		breakdown["guard"] = slot.guard
+		breakdown["fire"] = fire
+		breakdown["overwatch"] = overwatch
+		breakdown["approach"] = approach
+		breakdown["spacing"] = spacing
+		breakdown["screen"] = screen
+		breakdown["cover_share"] = cover_share
+		breakdown["crossfire"] = crossfire
+		breakdown["travel"] = -weights.travel_penalty * float(slot.steps)
+		breakdown["role"] = ctx.role_id
+		breakdown["directive"] = ctx.directive
+		slot.breakdown = breakdown
 	finalists.sort_custom(func(a: Slot, b: Slot) -> bool:
 		if not is_equal_approx(a.total, b.total):
 			return a.total > b.total
@@ -293,6 +310,7 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 			return a.cell.y < b.cell.y
 		return a.cell.x < b.cell.x)
 	return finalists
+
 
 ## 特殊风格：与最近友军的距离惩罚（ally_spacing_radius<=0 时关闭，既有 AI 配置全为 0 → 0 分）。
 static func spacing_value(cell: Vector2i, allies: Array, actor: UnitState, grid: GridState,

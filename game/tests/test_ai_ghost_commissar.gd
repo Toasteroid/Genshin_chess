@@ -136,7 +136,7 @@ func _test_commissar_melee_charge() -> void:
 	var driver: AiDriver = made[2]
 	var commissar: UnitState = s.unit_by_id(1)
 	var player: UnitState = s.unit_by_id(10)
-	_check("政委 ai_style = melee（数据驱动）", s.ai_style_of(commissar.unit_id) == &"melee")
+	_check("政委近战取向来自 tactical 数据（charge_pull≥0.65，不再靠 ai_style）", float(((s.tactical_of(commissar.unit_id).get("values", {}) as Dictionary).get("behaviors", {}) as Dictionary).get("charge_pull", 0.0)) >= 0.65)
 	var longsword: WeaponDefinition = _weapons.get_definition("longsword")
 	var melee_reach: int = maxi(1, longsword.max_range) if longsword != null else 1
 	var attacked_distances: Array[int] = []

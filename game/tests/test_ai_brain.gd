@@ -278,7 +278,7 @@ func _test_reposition() -> void:
 		actor, Vector2i(3, 4), sniper, finder, targets, grid, kind_of, _balance, _weights)
 	_check("决策 = MOVE（先走位再打）", decision.kind == AiDecision.Kind.MOVE)
 	_check("决策原因标明是走位（%s）" % decision.reason,
-		decision.reason == "kite" or decision.reason == "charge")
+		decision.reason == "tactical_move")
 	_check("带上了路径与落点", not decision.path.is_empty() and decision.dest_cell.x >= 0)
 
 	# ---- ② 只剩 1 AP：可以只走位（下回合再打），但绝不许规划付不起的路

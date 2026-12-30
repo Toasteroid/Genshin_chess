@@ -62,7 +62,6 @@ var _extraction: Array[Vector2i] = []
 ## 剧本待机单位 id（script.idle_units）：装配期读入，单位建好后统一打标
 var _script_idle_ids: Array[int] = []
 var _ai_profile_ids: Dictionary = {}
-var _ai_style_ids: Dictionary = {}
 var ai_state: AiTacticalState = AiTacticalState.new()
 var _ai_tactics: AiTacticalStore = AiTacticalStore.new()
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
@@ -355,10 +354,6 @@ func ai_weights_of(unit_id: int) -> AiWeights:
 	return _ai_tactics.ai_weights_of(unit_id, _ai_profile_ids)
 
 
-## 该单位使用的 AI 风格模块 id：单位数据 ai_style 优先，其次 AI profile 的 style。
-func ai_style_of(unit_id: int) -> StringName:
-	return _ai_tactics.ai_style_of(unit_id, _ai_style_ids, _ai_profile_ids)
-
 
 ## 唯一回收入口（用户 2026-12-31 bug 1+3）：从 units 数组移除单位 + 清所有按 unit_id 索引的派生表 + grid。
 ## 只删 units 数组会留下 _by_id 等陈旧同 id 记录 → 刷波「unit_id 重复」/ 固定 id 剧本单位（阿廖莎 103）被旧记录冒名。
@@ -368,9 +363,8 @@ func discard_unit(unit_id: int) -> bool:
 		if (units[i] as UnitState).unit_id == unit_id:
 			units.remove_at(i)
 			removed = true
-	for table: Dictionary in [_by_id, _unit_configs, _main_weapons, _side_weapons, _ai_profile_ids, _ai_style_ids, _pending_start_hediffs, _patrols, _spawn_cells]:
+	for table: Dictionary in [_by_id, _unit_configs, _main_weapons, _side_weapons, _ai_profile_ids, _pending_start_hediffs, _patrols, _spawn_cells]:
 		table.erase(unit_id)
-	if grid != null and grid.has_unit(unit_id): grid.remove_unit(unit_id)
 	_ai_tactics.forget_unit(unit_id, ai_state, units)
 	return removed
 
@@ -660,11 +654,6 @@ func _apply_units(entries: Array) -> void:
 			continue
 		ScenarioReaderClass.apply_level1_override(config, entry.get("level1_override", {}))
 		_ai_profile_ids[unit_id] = str(config.get("ai_profile", "default"))
-		# 关卡条目里的 ai_style 优先（同一份单位配置在不同关卡可以有不同风格），
-		# 其次才是单位配置自己的 ai_style。
-		var entry_style: String = ScenarioReaderClass.as_id(entry.get("ai_style", ""))
-		_ai_style_ids[unit_id] = entry_style if not entry_style.is_empty() \
-			else str(config.get("ai_style", ""))
 		_ai_tactics.resolve_unit_from_config(unit_id, config_name, config, entry, str(_ai_profile_ids[unit_id]), errors)
 
 		var unit: UnitState = UnitState.new()

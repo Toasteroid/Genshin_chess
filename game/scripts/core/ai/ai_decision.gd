@@ -26,6 +26,8 @@ var skill_id: StringName = &""
 var skill_label: String = ""
 var skill_target_ids: Array[int] = []
 var direction: Vector2i = Vector2i.ZERO
+## P3：评分项分解（角色/指令/原语/协同；用于解释与测试）
+var breakdown: Dictionary = {}
 
 
 static func make(p_kind: int, p_reason: String = "") -> AiDecision:

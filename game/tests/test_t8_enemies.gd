@@ -30,10 +30,6 @@ const P_AREA_CAST = "res://scripts/core/area_strike_cast_action.gd"
 const P_BASH = "res://scripts/core/shield_bash_action.gd"
 const P_ROCKET = "res://scripts/core/rocket_burst_action.gd"
 const P_SHIELD = "res://scripts/core/self_shield_action.gd"
-const P_STYLE_ART = "res://scripts/core/ai/styles/ai_style_artillery.gd"
-const P_STYLE_TOWER = "res://scripts/core/ai/styles/ai_style_towerguard.gd"
-const P_STYLE_GHOST = "res://scripts/core/ai/styles/ai_style_ghost.gd"
-const P_STYLE_MUTANT = "res://scripts/core/ai/styles/ai_style_mutant.gd"
 
 var _checks: int = 0
 var _failures: int = 0
@@ -111,7 +107,7 @@ func _with_hediff_lookup(s: BattleScenario) -> BattleScenario:
 func _test_files() -> void:
 	for id: String in ["fatui_blizzard_artillery", "fatui_towerguard", "fatui_mutant", "fatui_ghost"]:
 		_check("单位文件 %s.json" % id, FileAccess.file_exists("res://data/units/%s.json" % id))
-	for path: String in [P_AREA_CAST, P_BASH, P_ROCKET, P_SHIELD, P_STYLE_ART, P_STYLE_TOWER, P_STYLE_GHOST, P_STYLE_MUTANT]:
+	for path: String in [P_AREA_CAST, P_BASH, P_ROCKET, P_SHIELD]:
 		_check("实现文件存在 %s" % path.get_file(), FileAccess.file_exists(ProjectSettings.globalize_path(path)))
 	# Hediff 索引包含所需项
 	var index_text: String = FileAccess.get_file_as_string("res://data/hediffs/_index.json")
@@ -153,9 +149,9 @@ func _test_data_and_profiles() -> void:
 			s.main_weapon_of(1) != null and s.main_weapon_of(1).definition.id == "fatui_rifle"
 			and s.side_weapon_of(1) != null and s.side_weapon_of(1).definition.id == "fatui_pistol")
 		var profile: Dictionary = ContentRegistryClass.load_ai_profile(str(s._ai_profile_ids.get(1, "")))
-		_check("%s AI 有独立 profile+style" % id, not profile.is_empty() and not str(profile.get("style", "")).is_empty())
-		var style: String = str(s.ai_style_of(1))
-		_check("%s AI style 已加载（%s）" % [id, style], style != "" and AiStyleRegistry.by_id(StringName(style)) != null)
+		var tactical_data: Dictionary = s.tactical_of(1).get("values", {}) as Dictionary
+		_check("%s AI 有独立 profile + tactical 数据" % id,
+			not profile.is_empty() and not tactical_data.is_empty() and not (tactical_data.get("role_fit", {}) as Dictionary).is_empty())
 		var skills: Array = s.character_skills_of(1)
 		var implemented: bool = true
 		for raw: Variant in skills:
@@ -482,7 +478,7 @@ func _test_ai_decisions() -> void:
 		var dec: AiDecision = AiBrain.decide(art.unit_by_id(1), art.grid.get_cell_of(1), art.main_weapon_of(1),
 			pf, [art.unit_by_id(3), art.unit_by_id(4)], art.grid, Callable(art.grid, "cell_kind_at"),
 			_balance, art.ai_weights_of(1), [art.unit_by_id(2)], art.character_skills_of(1),
-			art.ai_style_of(1), null, {}, null, art)
+			{}, null, {}, null, art)
 		_check("炮手在安全站位：AI 决策 SKILL_AREA（实际 %s）" % AiDecision.kind_name(dec.kind),
 			AiDecision.kind_name(dec.kind) == "SKILL_AREA")
 		_check("炮手选中心 (3,3)（覆盖 2 人、同数行优先 y→x；实际 %s）" % str(dec.dest_cell),
@@ -503,14 +499,14 @@ func _test_ai_decisions() -> void:
 		var targets: Array = [tower_sc.unit_by_id(2), tower_sc.unit_by_id(3)]
 		var d1: AiDecision = AiBrain.decide(tower, tower_sc.grid.get_cell_of(1), tower_sc.main_weapon_of(1),
 			pf2, targets, tower_sc.grid, Callable(tower_sc.grid, "cell_kind_at"), _balance,
-			tower_sc.ai_weights_of(1), [], tower_sc.character_skills_of(1), tower_sc.ai_style_of(1), null, {}, null, tower_sc)
+			tower_sc.ai_weights_of(1), [], tower_sc.character_skills_of(1), {}, null, {}, null, tower_sc)
 		_check("塔卫先放 0 AP 增益（实际 %s / %s）" % [AiDecision.kind_name(d1.kind), str(d1.skill_id)],
 			AiDecision.kind_name(d1.kind) == "SKILL_AIM" and str(d1.skill_id).begins_with("fatui_towerguard_"))
 		tower.apply_hediff(_hediffs.get_definition("towerguard_mobility"))
 		tower.apply_hediff(_hediffs.get_definition("towerguard_bulwark"))
 		var d2: AiDecision = AiBrain.decide(tower, tower_sc.grid.get_cell_of(1), tower_sc.main_weapon_of(1),
 			pf2, targets, tower_sc.grid, Callable(tower_sc.grid, "cell_kind_at"), _balance,
-			tower_sc.ai_weights_of(1), [], tower_sc.character_skills_of(1), tower_sc.ai_style_of(1), null, {}, null, tower_sc)
+			tower_sc.ai_weights_of(1), [], tower_sc.character_skills_of(1), {}, null, {}, null, tower_sc)
 		_check("塔卫增益后盾击：优先远程目标 alyosha（u2，实际 target=%d / %s）" % [d2.target_unit_id, AiDecision.kind_name(d2.kind)],
 			AiDecision.kind_name(d2.kind) == "SKILL_BASH" and d2.target_unit_id == 2
 			and str(d2.skill_id) == "fatui_towerguard_steel_bash")
@@ -528,13 +524,13 @@ func _test_ai_decisions() -> void:
 		var m_targets: Array = [mut_sc.unit_by_id(2)]
 		var m1: AiDecision = AiBrain.decide(mutant, mut_sc.grid.get_cell_of(1), mut_sc.main_weapon_of(1),
 			pf3, m_targets, mut_sc.grid, Callable(mut_sc.grid, "cell_kind_at"), _balance,
-			mut_sc.ai_weights_of(1), [], mut_sc.character_skills_of(1), mut_sc.ai_style_of(1), null, {}, null, mut_sc)
+			mut_sc.ai_weights_of(1), [], mut_sc.character_skills_of(1), {}, null, {}, null, mut_sc)
 		_check("异变者先龟裂皮肤（护盾 1<10；实际 %s / %s）" % [AiDecision.kind_name(m1.kind), str(m1.skill_id)],
 			AiDecision.kind_name(m1.kind) == "SKILL_SHIELD" and str(m1.skill_id) == "fatui_mutant_cracked_skin")
 		mutant.set_skill_cd(&"fatui_mutant_cracked_skin", 1)
 		var m2: AiDecision = AiBrain.decide(mutant, mut_sc.grid.get_cell_of(1), mut_sc.main_weapon_of(1),
 			pf3, m_targets, mut_sc.grid, Callable(mut_sc.grid, "cell_kind_at"), _balance,
-			mut_sc.ai_weights_of(1), [], mut_sc.character_skills_of(1), mut_sc.ai_style_of(1), null, {}, null, mut_sc)
+			mut_sc.ai_weights_of(1), [], mut_sc.character_skills_of(1), {}, null, {}, null, mut_sc)
 		_check("异变者射程 16 内有我方 → SKILL_ROCKET 目标 u2（实际 %s / target=%d）" % [AiDecision.kind_name(m2.kind), m2.target_unit_id],
 			AiDecision.kind_name(m2.kind) == "SKILL_ROCKET" and m2.target_unit_id == 2
 			and str(m2.skill_id) == "fatui_mutant_spring_rocket")
@@ -552,19 +548,19 @@ func _test_ai_decisions() -> void:
 		var g_targets: Array = [ghost_sc.unit_by_id(2)]
 		var g0: AiDecision = AiBrain.decide(ghost, ghost_sc.grid.get_cell_of(1), ghost_sc.main_weapon_of(1),
 			pf4, g_targets, ghost_sc.grid, Callable(ghost_sc.grid, "cell_kind_at"), _balance,
-			ghost_sc.ai_weights_of(1), [], ghost_sc.character_skills_of(1), ghost_sc.ai_style_of(1), null, {}, null, ghost_sc)
+			ghost_sc.ai_weights_of(1), [], ghost_sc.character_skills_of(1), {}, null, {}, null, ghost_sc)
 		_check("幽灵隐现中不会用藏匿（实际 %s）" % AiDecision.kind_name(g0.kind),
 			not (AiDecision.kind_name(g0.kind) == "SKILL_AIM" and str(g0.skill_id) == "fatui_ghost_hide"))
 		ghost.remove_hediff("ghost_veil")
 		var g1: AiDecision = AiBrain.decide(ghost, ghost_sc.grid.get_cell_of(1), ghost_sc.main_weapon_of(1),
 			pf4, g_targets, ghost_sc.grid, Callable(ghost_sc.grid, "cell_kind_at"), _balance,
-			ghost_sc.ai_weights_of(1), [], ghost_sc.character_skills_of(1), ghost_sc.ai_style_of(1), null, {}, null, ghost_sc)
+			ghost_sc.ai_weights_of(1), [], ghost_sc.character_skills_of(1), {}, null, {}, null, ghost_sc)
 		_check("幽灵显形且距离 5 安全、CD 就绪 → SKILL_AIM 藏匿（实际 %s / %s）" % [AiDecision.kind_name(g1.kind), str(g1.skill_id)],
 			AiDecision.kind_name(g1.kind) == "SKILL_AIM" and str(g1.skill_id) == "fatui_ghost_hide")
 		ghost_sc.grid.place_unit(2, Vector2i(11, 10))
 		var g2: AiDecision = AiBrain.decide(ghost, ghost_sc.grid.get_cell_of(1), ghost_sc.main_weapon_of(1),
 			pf4, g_targets, ghost_sc.grid, Callable(ghost_sc.grid, "cell_kind_at"), _balance,
-			ghost_sc.ai_weights_of(1), [], ghost_sc.character_skills_of(1), ghost_sc.ai_style_of(1), null, {}, null, ghost_sc)
+			ghost_sc.ai_weights_of(1), [], ghost_sc.character_skills_of(1), {}, null, {}, null, ghost_sc)
 		_check("幽灵被贴身（8 格内）不浪费藏匿，先逃跑（实际 %s）" % AiDecision.kind_name(g2.kind),
 			AiDecision.kind_name(g2.kind) == "MOVE")
 

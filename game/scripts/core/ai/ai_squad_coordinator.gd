@@ -24,23 +24,32 @@ static func ensure_plan(scenario, grid, side: int, round_number: int, balance = 
     if not directives.load_default(roles):
         push_error("AiSquadCoordinator: 指令注册表加载失败：%s" % str(directives.errors))
         return {}
-    var context: Dictionary = build_context(scenario, grid, side, mission_tags)
     var units: Array = squad_units_of(scenario, side)
     var ids: Array = []
     for unit: UnitState in units:
         ids.append(unit.unit_id)
-    var signature: String = plan_signature(round_number, side, ids, context)
+    var enemy_ids: Array = []
+    for raw_enemy: Variant in scenario.units:
+        var enemy: UnitState = raw_enemy as UnitState
+        if enemy == null or enemy.side == side or enemy.is_dead() or enemy.is_gone() or enemy.is_retreating():
+            continue
+        if enemy.is_scripted_idle():
+            continue
+        enemy_ids.append(enemy.unit_id)
+    enemy_ids.sort()
+    var fragile_ids: Array = fragile_ids_of(scenario, side)
+    var signature: String = plan_signature(round_number, side, ids, enemy_ids, fragile_ids)
     var state = scenario.get("ai_state")
     if state != null:
         var existing: Dictionary = state.squad_plan_of(side)
         if not existing.is_empty() and str(existing.get("sync_signature", "")) == signature:
             return existing
+    var context: Dictionary = build_context(scenario, grid, side, mission_tags)
     var selection: Dictionary = select_directive(context, directives, fixed_directive)
     var directive_id: String = str(selection.get("directive", "PUSH"))
     var directive: Dictionary = directives.directive(directive_id)
     var assigned: Dictionary = assign_roles(units, directive, context, roles, scenario)
     var focus: Dictionary = focus_target(scenario, grid, side, units, context, balance)
-    var protect_ids: Array = fragile_ids_of(scenario, side)
     var anchor_cells: Dictionary = {}
     var roles_map: Dictionary = assigned.get("roles", {}) as Dictionary
     for unit: UnitState in units:
@@ -58,13 +67,14 @@ static func ensure_plan(scenario, grid, side: int, round_number: int, balance = 
         "directive_display": str(directive.get("display_name", directive_id)),
         "directive_reason": str(selection.get("reason", "")),
         "directive_source": str(selection.get("source", "rule")),
+        "weight_mul": (directive.get("weight_mul", {}) as Dictionary).duplicate(true),
         "slot_demands": assigned.get("slot_demands", {}) as Dictionary,
         "roles": roles_map,
         "role_reasons": assigned.get("reasons", {}) as Dictionary,
         "primitives": assigned.get("primitives", {}) as Dictionary,
         "focus_target_id": int(focus.get("target_id", -1)),
         "focus_reason": str(focus.get("reason", "none")),
-        "protect_target_ids": protect_ids,
+        "protect_target_ids": fragile_ids.duplicate(),
         "flank_target_id": flank_target_id,
         "anchor_cells": anchor_cells,
         "context": context.duplicate(true),
@@ -153,7 +163,6 @@ static func build_context(scenario, grid, side: int, mission_tags: Array = []) -
     var enemies: Array = []
     var total_hp: float = 0.0
     var total_max_hp: float = 0.0
-    var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
     var fragile: Array = []
     var flankers: int = 0
     var supports: int = 0
@@ -176,18 +185,19 @@ static func build_context(scenario, grid, side: int, mission_tags: Array = []) -
         if unit.is_scripted_idle():
             continue
         enemies.append(unit)
+    var max_reach: int = 1
+    for entry_weapon: Dictionary in cells:
+        var w: WeaponState = entry_weapon["weapon"] as WeaponState
+        if w != null and w.definition != null:
+            max_reach = maxi(max_reach, maxi(1, w.definition.max_range))
     var visible: int = 0
     for enemy: UnitState in enemies:
         var ec: Vector2i = grid.get_cell_of(enemy.unit_id)
         if ec.x < 0:
             continue
-        for entry: Dictionary in cells:
-            var sc: Vector2i = entry["cell"] as Vector2i
-            var weapon: WeaponState = entry["weapon"] as WeaponState
-            var reach: int = 1 << 30
-            if weapon != null and weapon.definition != null:
-                reach = maxi(1, weapon.definition.max_range)
-            if BoardMetrics.chebyshev(sc, ec) <= reach and CombatTargeting.can_be_targeted(ec, sc, cell_kind_of):
+        for entry_cell: Dictionary in cells:
+            var sc: Vector2i = entry_cell["cell"] as Vector2i
+            if BoardMetrics.chebyshev(sc, ec) <= max_reach:
                 visible += 1
                 break
     var hp_ratio: float = 1.0 if total_max_hp <= 0.0 else clampf(total_hp / total_max_hp, 0.0, 1.0)
@@ -206,15 +216,16 @@ static func build_context(scenario, grid, side: int, mission_tags: Array = []) -
     }
 
 
-static func plan_signature(round_number: int, side: int, squad_ids: Array, context: Dictionary) -> String:
+static func plan_signature(round_number: int, side: int, squad_ids: Array, enemy_ids: Array, fragile_ids: Array) -> String:
     var ids: Array = squad_ids.duplicate()
     ids.sort()
+    var eids: Array = enemy_ids.duplicate()
+    eids.sort()
+    var fids: Array = fragile_ids.duplicate()
+    fids.sort()
     var ctx: HashingContext = HashingContext.new()
     ctx.start(HashingContext.HASH_SHA256)
-    var text: String = "round=%d|side=%d|squad=%s|enemies=%d|visible=%d|outnumbered=%s|hvt=%s|hp=%d|tags=%s" % [
-        round_number, side, str(ids), int(context.get("enemy_count", 0)), int(context.get("enemies_visible", 0)),
-        str(bool(context.get("outnumbered", false))), str(bool(context.get("has_fragile_high_value", false))),
-        int(round(float(context.get("hp_ratio", 1.0)) * 100.0)), str(context.get("mission_tags", []))]
+    var text: String = "round=%d|side=%d|squad=%s|enemies=%s|fragile=%s" % [round_number, side, str(ids), str(eids), str(fids)]
     ctx.update(text.to_utf8_buffer())
     return ctx.finish().hex_encode()
 
@@ -464,6 +475,20 @@ static func _better_tiebreak(candidate: Dictionary, current: Dictionary, actor_c
     if d_new != d_old:
         return d_new < d_old
     return int(candidate.get("target_id", -1)) < int(current.get("target_id", -1))
+
+
+## 从计划里的 weight_mul 生成评分乘数（缺失键 1.0）。
+static func multipliers_of_plan(plan: Dictionary) -> Dictionary:
+    var raw: Variant = plan.get("weight_mul", {})
+    var out: Dictionary = {
+        "approach": 1.0, "guard": 1.0, "fire": 1.0, "focus": 1.0, "flank": 1.0,
+        "protect": 1.0, "anchor": 1.0, "retreat": 1.0, "overwatch": 1.0, "band": 1.0,
+    }
+    if raw is Dictionary:
+        for key: Variant in (raw as Dictionary).keys():
+            out[str(key)] = float((raw as Dictionary)[key])
+    out["overwatch"] = float(out.get("guard", 1.0))
+    return out
 
 
 ## 指令权重乘数（缺失键 1.0）：供 TacticalPosition/Considerations 使用。

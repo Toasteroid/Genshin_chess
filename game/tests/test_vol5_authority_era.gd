@@ -185,13 +185,13 @@ func _test_ai_move_only() -> void:
 	var kind_of: Callable = Callable(grid, "cell_kind_at")
 	marshal.set_move_only_turn(true)
 	var decision: AiDecision = AiBrain.decide(marshal, grid.get_cell_of(2), weapon, pf, [anisya], grid,
-		kind_of, _balance, weights, [], [], &"", null, {}, null, s)
+		kind_of, _balance, weights, [], [], {}, null, {}, null, s)
 	_check("威权时代回合：AI 只给 MOVE（kind=%s reason=%s）" % [AiDecision.kind_name(decision.kind), decision.reason],
 		decision.kind == AiDecision.Kind.MOVE and decision.reason == "authority_era_cover")
 	_check("落点不是原地、路径非空（dest=%s steps=%d）" % [str(decision.dest_cell), decision.path.size()],
 		not decision.path.is_empty() and decision.dest_cell != grid.get_cell_of(2))
 	marshal.set_move_only_turn(false)
 	var normal: AiDecision = AiBrain.decide(marshal, grid.get_cell_of(2), weapon, pf, [anisya], grid,
-		kind_of, _balance, weights, [], [], &"", null, {}, null, s)
+		kind_of, _balance, weights, [], [], {}, null, {}, null, s)
 	_check("关闭 move_only 后不再是 authority_era 决策（%s）" % AiDecision.kind_name(normal.kind),
 		normal.reason != "authority_era_cover")

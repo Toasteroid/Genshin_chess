@@ -59,7 +59,7 @@ func _run(label: String, weapon_id: String, must_enter: bool) -> void:
 			var decision: AiDecision = TacticalAi.decide(
 				actor, grid.get_cell_of(actor.unit_id), weapon, finder, [enemy], grid,
 				Callable(grid, "cell_kind_at"), _balance, AiWeights.load_from(),
-				[], [], &"", null, {}, field)
+				[], [], {}, null, {}, field)
 			if decision == null:
 				break
 			if decision.kind == AiDecision.Kind.MOVE:

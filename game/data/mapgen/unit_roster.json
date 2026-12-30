@@ -649,6 +649,13 @@
         }
       },
       "schema_version": 1,
+      "tactical": {
+        "tags": [
+          "scripted_idle"
+        ],
+        "role_fit": {},
+        "threat_priority": 0
+      },
       "config": "training_dummy",
       "side": "PLAYER",
       "main_weapon": "",
@@ -710,6 +717,13 @@
         }
       },
       "schema_version": 1,
+      "tactical": {
+        "tags": [
+          "scripted_idle"
+        ],
+        "role_fit": {},
+        "threat_priority": 0
+      },
       "config": "vol4_training_dummy",
       "side": "PLAYER",
       "main_weapon": "",
@@ -773,6 +787,13 @@
         }
       },
       "schema_version": 1,
+      "tactical": {
+        "tags": [
+          "scripted_idle"
+        ],
+        "role_fit": {},
+        "threat_priority": 0
+      },
       "config": "vol4_training_dummy_attack",
       "side": "PLAYER",
       "main_weapon": "training_rifle",
@@ -834,6 +855,13 @@
         }
       },
       "schema_version": 1,
+      "tactical": {
+        "tags": [
+          "scripted_idle"
+        ],
+        "role_fit": {},
+        "threat_priority": 0
+      },
       "config": "vol4_training_dummy_sara",
       "side": "PLAYER",
       "main_weapon": "burst_rifle",
@@ -895,6 +923,13 @@
         }
       },
       "schema_version": 1,
+      "tactical": {
+        "tags": [
+          "scripted_idle"
+        ],
+        "role_fit": {},
+        "threat_priority": 0
+      },
       "config": "vol4_training_dummy_visage",
       "side": "PLAYER",
       "main_weapon": "training_rifle",
@@ -1660,6 +1695,30 @@
       "pressure": "心控",
       "death_visual": "stand",
       "_death_visual_comment": "用户 2026-12-30 第 2 轮 bug 9：元帅被击杀后不显示尸体，小人立刻以平常移动速度走到地图中部上边缘消失（vol5_6 剧本 stage_walk + remove_unit）。",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "control",
+          "leader"
+        ],
+        "role_fit": {
+          "fire_support": 0.7,
+          "vanguard": 0.5,
+          "anchor": 0.5
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0.35,
+          "flank_affinity": 0.2,
+          "anchor_affinity": 0.45,
+          "self_preservation": 0.5,
+          "protect_priority": 0.3
+        },
+        "threat_priority": 0.9
+      },
       "config": "fatui_psychics_marshal",
       "side": "ENEMY",
       "main_weapon": "Chosen_DisruptorRifle",
@@ -1723,6 +1782,29 @@
       "pressure": "防御强化",
       "ai_profile": "default",
       "name_en": "7th Guard Captain",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "leader"
+        ],
+        "role_fit": {
+          "fire_support": 0.6,
+          "anchor": 0.5,
+          "vanguard": 0.3
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0.2,
+          "flank_affinity": 0.15,
+          "anchor_affinity": 0.45,
+          "self_preservation": 0.35,
+          "protect_priority": 0.2
+        },
+        "threat_priority": 0.65
+      },
       "config": "fatui_7thguard_captain",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -1786,6 +1868,27 @@
       "pressure": "区域封锁",
       "ai_profile": "default",
       "name_en": "7th Guard Arsonist",
+      "tactical": {
+        "tags": [
+          "ranged"
+        ],
+        "role_fit": {
+          "fire_support": 0.7,
+          "anchor": 0.45
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0.1,
+          "flank_affinity": 0.1,
+          "anchor_affinity": 0.5,
+          "self_preservation": 0.3,
+          "protect_priority": 0.15
+        },
+        "threat_priority": 0.65
+      },
       "config": "fatui_7thguard_arsonist",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -1843,6 +1946,28 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "战犬",
+      "tactical": {
+        "tags": [
+          "melee",
+          "beast"
+        ],
+        "role_fit": {
+          "vanguard": 0.9,
+          "flanker": 0.35
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.05,
+            0.3
+          ],
+          "charge_pull": 0.95,
+          "flank_affinity": 0.35,
+          "anchor_affinity": 0,
+          "self_preservation": 0.2,
+          "protect_priority": 0
+        },
+        "threat_priority": 0.4
+      },
       "config": "fatui_husky",
       "side": "ENEMY",
       "main_weapon": "husky_bite",
@@ -1915,6 +2040,30 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "全屏压制",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "leader",
+          "control"
+        ],
+        "role_fit": {
+          "anchor": 0.7,
+          "fire_support": 0.6,
+          "vanguard": 0.4
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.4,
+            0.95
+          ],
+          "charge_pull": 0.2,
+          "flank_affinity": 0.2,
+          "anchor_affinity": 0.65,
+          "self_preservation": 0.55,
+          "protect_priority": 0.2
+        },
+        "threat_priority": 1
+      },
       "config": "Vesna_alter",
       "side": "ENEMY",
       "main_weapon": "fatui_inscribed_lasergun",
@@ -1977,6 +2126,27 @@
       },
       "schema_version": 1,
       "ai_profile": "fatui_mutant",
+      "tactical": {
+        "tags": [
+          "ranged"
+        ],
+        "role_fit": {
+          "vanguard": 0.55,
+          "fire_support": 0.5
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.3,
+            0.9
+          ],
+          "charge_pull": 0.35,
+          "flank_affinity": 0.2,
+          "anchor_affinity": 0.2,
+          "self_preservation": 0.65,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.5
+      },
       "config": "fatui_mutant",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2040,6 +2210,29 @@
       },
       "schema_version": 1,
       "ai_profile": "fatui_ghost",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "ghost"
+        ],
+        "role_fit": {
+          "flanker": 0.85,
+          "artillery": 0.3,
+          "fire_support": 0.2
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            1
+          ],
+          "charge_pull": 0,
+          "flank_affinity": 0.7,
+          "anchor_affinity": 0,
+          "self_preservation": 0.9,
+          "protect_priority": 0
+        },
+        "threat_priority": 0.6
+      },
       "config": "fatui_ghost",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2101,6 +2294,29 @@
       },
       "schema_version": 1,
       "ai_profile": "fatui_blizzard_artillery",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "artillery",
+          "fragile_high_value"
+        ],
+        "role_fit": {
+          "artillery": 1,
+          "fire_support": 0.2
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.65,
+            1
+          ],
+          "charge_pull": 0,
+          "flank_affinity": 0,
+          "anchor_affinity": 0.1,
+          "self_preservation": 0.9,
+          "protect_priority": 0.05
+        },
+        "threat_priority": 0.8
+      },
       "config": "fatui_blizzard_artillery",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2164,6 +2380,29 @@
       },
       "schema_version": 1,
       "ai_profile": "fatui_towerguard",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "melee"
+        ],
+        "role_fit": {
+          "anchor": 0.85,
+          "flanker": 0.6,
+          "vanguard": 0.4
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.85
+          ],
+          "charge_pull": 0.85,
+          "flank_affinity": 0.65,
+          "anchor_affinity": 0.9,
+          "self_preservation": 0.3,
+          "protect_priority": 0.2
+        },
+        "threat_priority": 0.65
+      },
       "config": "fatui_towerguard",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2231,6 +2470,28 @@
       "schema_version": 1,
       "pressure": "火力标定",
       "ai_profile": "default",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "support"
+        ],
+        "role_fit": {
+          "fire_support": 0.8,
+          "anchor": 0.25
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0,
+          "flank_affinity": 0.1,
+          "anchor_affinity": 0.3,
+          "self_preservation": 0.45,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.65
+      },
       "config": "fatui_meteorology",
       "side": "ENEMY",
       "main_weapon": "sword_01",
@@ -2295,6 +2556,29 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "心控",
+      "tactical": {
+        "tags": [
+          "ranged",
+          "control"
+        ],
+        "role_fit": {
+          "fire_support": 0.75,
+          "anchor": 0.35,
+          "flanker": 0.3
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0,
+          "flank_affinity": 0.3,
+          "anchor_affinity": 0.35,
+          "self_preservation": 0.45,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.75
+      },
       "config": "fatui_psychics",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2360,6 +2644,27 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "毒气",
+      "tactical": {
+        "tags": [
+          "ranged"
+        ],
+        "role_fit": {
+          "fire_support": 0.8,
+          "anchor": 0.3
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0,
+          "flank_affinity": 0.1,
+          "anchor_affinity": 0.3,
+          "self_preservation": 0.4,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.5
+      },
       "config": "fatui_biochemicals",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2421,6 +2726,28 @@
       "pressure": "正面齐射",
       "ai_profile": "default",
       "name_en": "Fatui Line Infantry",
+      "tactical": {
+        "tags": [
+          "ranged"
+        ],
+        "role_fit": {
+          "fire_support": 0.8,
+          "anchor": 0.5,
+          "flanker": 0.2
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.95
+          ],
+          "charge_pull": 0.1,
+          "flank_affinity": 0.15,
+          "anchor_affinity": 0.55,
+          "self_preservation": 0.35,
+          "protect_priority": 0.2
+        },
+        "threat_priority": 0.5
+      },
       "config": "fatui_line_infantry",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2484,6 +2811,28 @@
       "pressure": "精确瞄准",
       "ai_profile": "default",
       "name_en": "Fatui Guerrilla",
+      "tactical": {
+        "tags": [
+          "ranged"
+        ],
+        "role_fit": {
+          "flanker": 0.75,
+          "fire_support": 0.45,
+          "vanguard": 0.2
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.9
+          ],
+          "charge_pull": 0.2,
+          "flank_affinity": 0.7,
+          "anchor_affinity": 0.15,
+          "self_preservation": 0.45,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.55
+      },
       "config": "fatui_guerrilla",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2548,6 +2897,27 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "战犬",
+      "tactical": {
+        "tags": [
+          "ranged"
+        ],
+        "role_fit": {
+          "fire_support": 0.8,
+          "anchor": 0.3
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.9
+          ],
+          "charge_pull": 0.1,
+          "flank_affinity": 0.1,
+          "anchor_affinity": 0.35,
+          "self_preservation": 0.4,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.55
+      },
       "config": "fatui_houndtrainer",
       "side": "ENEMY",
       "main_weapon": "fatui_rifle",
@@ -2614,7 +2984,29 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "意志压制",
-      "ai_style": "melee",
+      "tactical": {
+        "tags": [
+          "melee",
+          "leader"
+        ],
+        "role_fit": {
+          "vanguard": 0.9,
+          "fire_support": 0.2,
+          "flanker": 0.2
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.15,
+            0.55
+          ],
+          "charge_pull": 0.9,
+          "flank_affinity": 0.25,
+          "anchor_affinity": 0.1,
+          "self_preservation": 0.25,
+          "protect_priority": 0.1
+        },
+        "threat_priority": 0.75
+      },
       "config": "fatui_commissar",
       "side": "ENEMY",
       "main_weapon": "heavysmg",
@@ -2681,6 +3073,30 @@
       "schema_version": 1,
       "ai_profile": "default",
       "pressure": "指挥光环",
+      "tactical": {
+        "tags": [
+          "melee",
+          "ranged",
+          "leader"
+        ],
+        "role_fit": {
+          "vanguard": 0.8,
+          "fire_support": 0.5,
+          "anchor": 0.45
+        },
+        "behaviors": {
+          "prefer_band": [
+            0.35,
+            0.85
+          ],
+          "charge_pull": 0.55,
+          "flank_affinity": 0.25,
+          "anchor_affinity": 0.4,
+          "self_preservation": 0.35,
+          "protect_priority": 0.35
+        },
+        "threat_priority": 0.8
+      },
       "config": "fatui_commander",
       "side": "ENEMY",
       "main_weapon": "heavysmg",

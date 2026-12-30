@@ -148,7 +148,7 @@ func _test_hold_fallback() -> void:
 	var finder: BattlePathfinder = _pathfinder(grid)
 	var decision: AiDecision = AiBrain.decide(
 		hero, Vector2i(5, 7), _weapon("bow_01"), finder, [], grid,
-		Callable(grid, "cell_kind_at"), _balance, _weights, [], [], &"", null)
+		Callable(grid, "cell_kind_at"), _balance, _weights, [], [], {}, null)
 	_check("没有目标时仍然落地监视（%s）" % AiDecision.kind_name(decision.kind),
 		decision.kind == AiDecision.Kind.OVERWATCH)
 

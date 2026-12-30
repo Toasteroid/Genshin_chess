@@ -369,6 +369,8 @@
 
 **退出标准**：四维中的 (1)(2)(3) 在真实战斗可观察；旧风格/旧小队意图/旧字段完全退役；全量套件+digest+对拍+性能绿；体检指标（风格差异、保护/集火、往返率/空过率）明显改善。
 
+**P3 执行结果（2026-12-31，已完成）**：P3-A 数据迁移+协调器/原语库骨架提交 11d4e9c3；P3-B/C 接入评分/决策、退役旧 styles/AiStyleRegistry/AiSquadIntent/AiSquadPlanner/ai_style/squad_intent_enabled 与旧测试，新增角色分配/指令/协同/集火语义/tactical 风格 5 个测试（共 66 项）；六角色/七指令/11 原语进入数据与评分，BOSS 固定循环与 scripted_idle 硬边界保持。重签 volume_fingerprints（6 卷）、volume_digest（15 局全变、story 不变，15 分片并行复核 PASS，WALL 60.1s）、battle_flow_10（71/0）；vol5 全流程直跑 97.5s 通过。最终全量 341 套件 / 11684 断言 / 0 失败 / WALL 103.8s，ARCH/FRESH/COMMIT/SMOKE 全绿；P0 体检指标未单独做前后对比（test_ai_behavior_metrics 在全量通过）。详见 [P3 修改思路与结果](<../../AI升级执行文档/P3_小队协调器与协同原语_修改思路.md>)。
+
 ### 阶段 P4 — 可读性与意图预告（让玩家真正感知到 AI 在做什么）
 
 **目标**：把系统内部的角色/指令/协同/承诺变成玩家可读信息，提高四维「可感知」。

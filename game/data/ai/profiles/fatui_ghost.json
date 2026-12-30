@@ -2,7 +2,6 @@
   "volume": "shared",
   "id": "fatui_ghost",
   "_comment": "幽灵：避免近战、尽量与我方保持距离；显形后逃跑，CD 好且不在我方 8 格内时第一时间藏匿。",
-  "style": "ghost",
   "hp_damage": 0.8,
   "shield_damage": 0.3,
   "lethal": 12,

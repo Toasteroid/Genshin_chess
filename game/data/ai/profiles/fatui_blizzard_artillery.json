@@ -2,7 +2,6 @@
   "volume": "shared",
   "id": "fatui_blizzard_artillery",
   "_comment": "暴风雪炮手：远离我方单位、靠近友军找掩护；不冲锋；技能无 CD 就绪即放。",
-  "style": "artillery",
   "hp_damage": 0.2,
   "shield_damage": 0.1,
   "lethal": 2,

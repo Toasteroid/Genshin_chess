@@ -15,6 +15,7 @@ extends SceneTree
 ## 逻辑层（BattleSession / AiDriver）自身不含这个循环。
 
 const SCENARIO_PATH: String = "res://data/maps/skirmish_3v3.json"
+const LevelClearRuleClass = preload("res://scripts/shared/level_clear_rule.gd")
 const MAX_STEPS: int = 4000
 const MAX_ROUNDS: int = 40
 
@@ -32,6 +33,8 @@ func _initialize() -> void:
 	var scenario: BattleScenario = BattleScenario.from_json(SCENARIO_PATH, balance, registry)
 	_check("场景装配无错：%s" % str(scenario.errors), not scenario.has_errors())
 	var session: BattleSession = scenario.make_session()
+	var level_json: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCENARIO_PATH))
+	session.set_clear(LevelClearRuleClass.from_level(level_json as Dictionary))
 	var finder: BattlePathfinder = scenario.make_pathfinder()
 	var driver: AiDriver = AiDriver.new(balance, AiWeights.load_from())
 	_check("会话 / 寻路 / AI 都已就绪", session != null and finder.is_ready() and driver != null)

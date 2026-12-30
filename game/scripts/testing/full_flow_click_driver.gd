@@ -8,6 +8,7 @@ extends CanvasLayer
 
 signal finished(ok: bool)
 
+const CoordP3 = preload("res://scripts/core/ai/ai_squad_coordinator.gd")
 const LAYER: int = 200
 
 var battle: Node = null
@@ -269,11 +270,14 @@ func _player_decision(actor: UnitState) -> AiDecision:
 		_danger = AiDangerMap.build(actor, targets, battle.grid, kind_of, weights,
 			Callable(battle.scenario, "main_weapon_of"), round_number)
 		_danger_round = round_number
+	var plan: Dictionary = CoordP3.ensure_plan(
+		battle.scenario, battle.grid, actor.side, round_number, battle.balance)
 	var decision: AiDecision = AiBrain.decide(
 		actor, _actor_cell(actor.unit_id), battle.scenario.main_weapon_of(actor.unit_id),
 		battle.pathfinder, targets, battle.grid, kind_of,
 		battle.balance, weights, allies, battle.scenario.character_skills_of(actor.unit_id),
-		battle.scenario.ai_style_of(actor.unit_id), _danger, {}, _path_field(actor, targets, kind_of))
+		plan, _danger, CoordP3.multipliers_of_plan(plan), _path_field(actor, targets, kind_of),
+		battle.scenario)
 	# 测试驱动补丁：AI 选了「监视」但该单位没有被授予 overwatch 反应（角色 reactions + 武器 reactions 都不含）→
 	# 点击后 OverwatchAction 会 rejected:reaction_not_granted（无状态变化 → bot FAIL）。
 	# 像玩家一样改为结束回合（vol5 全流程：A5 的 jeremia 拿测试步枪、无 overwatch 授权，round 43 踩到）。

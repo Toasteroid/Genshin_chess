@@ -100,7 +100,7 @@ func _test_ghost_flee_leash() -> void:
 	var decision: AiDecision = TacticalAi.decide(
 		ghost, ghost_cell, sc.main_weapon_of(1), pf, targets, sc.grid,
 		Callable(sc.grid, "cell_kind_at"), _balance, sc.ai_weights_of(1),
-		[], [], sc.ai_style_of(1), null, {}, null, sc)
+		[], [], {}, null, {}, null, sc)
 	_check("幽灵显形且技能不可用：先逃跑 MOVE（实际 %s）" % AiDecision.kind_name(decision.kind),
 		decision.kind == AiDecision.Kind.MOVE)
 	var dest: Vector2i = decision.dest_cell
@@ -113,7 +113,7 @@ func _test_ghost_flee_leash() -> void:
 	var outside_dec: AiDecision = TacticalAi.decide(
 		ghost, Vector2i(15, 10), sc.main_weapon_of(1), pf, targets, sc.grid,
 		Callable(sc.grid, "cell_kind_at"), _balance, sc.ai_weights_of(1),
-		[], [], sc.ai_style_of(1), null, {}, null, sc)
+		[], [], {}, null, {}, null, sc)
 	var outside_dest: Vector2i = outside_dec.dest_cell
 	_check("已在 6 格外（距离 10）时只允许靠近：MOVE 落点 %s 切比雪夫 %d < 10" % [
 		str(outside_dest), BoardMetrics.chebyshev(outside_dest, player_cell)],

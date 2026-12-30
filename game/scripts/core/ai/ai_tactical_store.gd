@@ -35,16 +35,6 @@ func ai_weights_of(unit_id: int, profile_ids: Dictionary) -> AiWeights:
 	return weights
 
 
-func ai_style_of(unit_id: int, style_ids: Dictionary, profile_ids: Dictionary) -> StringName:
-	var explicit: StringName = StringName(str(style_ids.get(unit_id, &"")))
-	if explicit != &"":
-		return explicit
-	var weights: AiWeights = ai_weights_of(unit_id, profile_ids)
-	if weights == null:
-		return &""
-	return weights.style
-
-
 func resolve_unit_from_config(unit_id: int, config_name: String, config: Dictionary, entry: Dictionary,
 		profile_id: String, errors: Array[String]) -> void:
 	var profile_data: Dictionary = ContentRegistryClass.load_ai_profile(profile_id)

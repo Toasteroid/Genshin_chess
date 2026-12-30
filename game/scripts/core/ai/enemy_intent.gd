@@ -63,7 +63,7 @@ static func decide_next(actor: UnitState, scenario: BattleScenario, session: Bat
 		actor, grid.get_cell_of(actor.unit_id), scenario.main_weapon_of(actor.unit_id),
 		pathfinder, p_inputs.get("targets", []), grid,
 		Callable(grid, "cell_kind_at"), balance, weights, p_inputs.get("allies", []),
-		scenario.character_skills_of(actor.unit_id), scenario.ai_style_of(actor.unit_id),
+		scenario.character_skills_of(actor.unit_id), p_inputs.get("squad_plan", {}),
 		p_inputs.get("danger", null) as AiDangerMap,
 		p_inputs.get("intent_mult", {}),
 		p_inputs.get("field", null) as AiPathField, scenario)

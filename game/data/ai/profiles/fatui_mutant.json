@@ -2,7 +2,6 @@
   "volume": "shared",
   "id": "fatui_mutant",
   "_comment": "异变者：普通远程 AI；每回合先龟裂皮肤（CD1），射程 16 内有我方单位就立刻用明媚的春光（每场 1 次）。",
-  "style": "mutant",
   "hp_damage": 1,
   "shield_damage": 0.35,
   "lethal": 30,

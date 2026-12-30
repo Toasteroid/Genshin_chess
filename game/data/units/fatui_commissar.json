@@ -58,7 +58,6 @@
   "schema_version": 1,
   "ai_profile": "default",
   "pressure": "意志压制",
-  "ai_style": "melee",
   "tactical": {
     "tags": [
       "melee",

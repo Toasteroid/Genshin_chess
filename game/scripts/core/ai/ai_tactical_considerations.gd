@@ -80,9 +80,11 @@ static func band_value(ctx, cell: Vector2i, route_steps: int = 0, blind: bool = 
         nearest = route_steps if route_steps > 0 else _nearest_chebyshev(cell, ctx.targets, ctx.grid)
         if nearest >= (1 << 30):
             return 0.0
-        if nearest <= reach:
+        # 高冲锋行为（如塔卫盾击位）以近身接触为目标，而不是停在远程武器射程边缘
+        var reach_eff: int = 1 if charge >= 0.65 else reach
+        if nearest <= reach_eff:
             return weights.melee_reach_bonus * (0.6 + charge * 0.8) * _mult(ctx, "approach")
-        return -weights.charge_pull * (0.4 + charge) * float(nearest - reach) * _mult(ctx, "approach")
+        return -weights.charge_pull * (0.4 + charge) * float(nearest - reach_eff) * _mult(ctx, "approach")
     # 远程/支援：prefer_band + 过近/过远 + 自保风筝
     if blind and route_steps > 0:
         nearest = route_steps
@@ -173,6 +175,13 @@ static func flank_value(ctx, cell: Vector2i) -> float:
         return 0.0
     var tc: Vector2i = ctx.grid.get_cell_of(target.unit_id)
     if tc.x < 0:
+        return 0.0
+    # 已贴身时不再追侧翼站位分：避免近战单位绕着目标转圈而放弃攻击
+    if BoardMetrics.chebyshev(ctx.actor_cell, tc) <= 1:
+        return 0.0
+    var charge_behavior: float = _behavior(ctx, "charge_pull")
+    var max_flank_dist: int = 1 if charge_behavior >= 0.65 else 4
+    if BoardMetrics.chebyshev(cell, tc) > max_flank_dist:
         return 0.0
     var v_new: Vector2i = cell - tc
     var v_actor: Vector2i = ctx.actor_cell - tc
