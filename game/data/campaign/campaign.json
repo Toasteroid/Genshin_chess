@@ -60,6 +60,36 @@
         "betegale_lake_01"
       ],
       "volume": "vol3"
+    },
+    {
+      "id": "fairy_village_trainground_2",
+      "line": "vodyanitsa",
+      "title": "第一次军事演习·下",
+      "description": "A5 特勤队接过 A2 预备队的枪。没有胜利是理所应当的，没有胜利是不需要付出代价的——如果一定要有人走向地狱，那就是我们。",
+      "level_path": "res://data/maps/fairy_village_trainground_2.json",
+      "pos": [
+        3,
+        0
+      ],
+      "requires": [
+        "fairy_village_trainground"
+      ],
+      "volume": "vol4"
+    },
+    {
+      "id": "winter_palace_01",
+      "line": "vodyanitsa",
+      "title": "复仇者们",
+      "description": "A2 预备队自西侧小门潜入，A5 特勤队强攻冬宫正门。两支队伍在中央广场汇合，而等待他们的是愚人众的灵能士兵与换上第七近卫军制服的薇斯纳。",
+      "level_path": "res://data/maps/winter_palace_01.json",
+      "pos": [
+        4,
+        0
+      ],
+      "requires": [
+        "fairy_village_trainground_2"
+      ],
+      "volume": "vol5"
     }
   ]
 }

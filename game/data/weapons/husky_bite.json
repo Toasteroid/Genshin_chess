@@ -1,0 +1,18 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 哈士奇【咬合】：近战 1 格、2 点普通伤害（命中率来自单位 STRIKE 0.70）。无武器贴图（动物不画武器层）。",
+  "id": "husky_bite",
+  "sprite": "",
+  "name": "咬合",
+  "kind": "melee",
+  "attack": 2,
+  "def_pen": 0.0,
+  "armor_pierce_rate": 0.00,
+  "armor_pierce_sum": 0,
+  "max_range": 1,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "",
+  "effects": []
+}

@@ -1,5 +1,5 @@
 {
-  "_comment": "编辑器素材清单（由 tools/sync_editor_assets.mjs 生成，勿手改）。每个页签一个类别。",
+  "_comment": "编辑器素材清单（由 tools/sync/sync_editor_assets.mjs 生成，勿手改）。每个页签一个类别。",
   "version": 1,
   "cell_px": 32,
   "kind_labels": {
@@ -22,6 +22,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -38,6 +39,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -54,6 +56,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -70,6 +73,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -86,6 +90,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -102,6 +107,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -118,6 +124,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -134,6 +141,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -150,6 +158,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -166,6 +175,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -182,6 +192,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -198,6 +209,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -214,6 +226,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -230,6 +243,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -246,6 +260,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -262,6 +277,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -278,6 +294,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -294,6 +311,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -310,6 +328,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -326,6 +345,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "DEEP_WATER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -342,6 +362,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -358,6 +379,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -374,6 +396,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -390,6 +413,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -406,6 +430,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -422,6 +447,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -438,6 +464,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -454,6 +481,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -470,6 +498,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -486,6 +515,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -502,6 +532,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -518,6 +549,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -529,11 +561,29 @@
           ]
         },
         {
+          "id": "res://assets/tiles/void.png",
+          "label": "void",
+          "dir": "tiles",
+          "layer": "terrain",
+          "kind": "BLOCKER",
+          "door": false,
+          "w": 1,
+          "h": 1,
+          "pieces": [
+            {
+              "file": "assets/tiles/void.png",
+              "col": 0,
+              "row": 0
+            }
+          ]
+        },
+        {
           "id": "res://assets/tiles/waterdeepramp.png",
           "label": "waterdeepramp",
           "dir": "tiles",
           "layer": "terrain",
           "kind": "DEEP_WATER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -550,6 +600,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -566,6 +617,7 @@
           "dir": "tiles",
           "layer": "terrain",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -590,6 +642,7 @@
           "dir": "agave",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -606,6 +659,7 @@
           "dir": "ambrosia",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -622,6 +676,7 @@
           "dir": "ambrosiaimmature",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -638,6 +693,7 @@
           "dir": "ambrosia_leafless",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -654,6 +710,7 @@
           "dir": "astragalus",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -670,6 +727,7 @@
           "dir": "astragalus",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -686,6 +744,7 @@
           "dir": "astragalus",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -702,6 +761,7 @@
           "dir": "bush",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -718,6 +778,7 @@
           "dir": "bush_leafless",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -734,6 +795,7 @@
           "dir": "cornimmature",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -750,6 +812,7 @@
           "dir": "cornplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -766,6 +829,7 @@
           "dir": "cottonimmature",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -782,6 +846,7 @@
           "dir": "cottonplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -798,6 +863,7 @@
           "dir": "dandelion",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -814,6 +880,7 @@
           "dir": "dandelion",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -830,6 +897,7 @@
           "dir": "dandelion",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -846,6 +914,7 @@
           "dir": "daylily",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -862,6 +931,7 @@
           "dir": "devilstrand",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -878,6 +948,7 @@
           "dir": "grass",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -894,6 +965,7 @@
           "dir": "grass_leafless",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -910,6 +982,7 @@
           "dir": "haygrass",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -926,6 +999,7 @@
           "dir": "healroot",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -942,6 +1016,7 @@
           "dir": "hopsplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -958,6 +1033,7 @@
           "dir": "moss",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -974,6 +1050,7 @@
           "dir": "moss",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -990,6 +1067,7 @@
           "dir": "moss_leafless",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1006,6 +1084,7 @@
           "dir": "moss_leafless",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1022,6 +1101,7 @@
           "dir": "pincushioncactus",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1038,6 +1118,7 @@
           "dir": "plant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1054,6 +1135,7 @@
           "dir": "potatoplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1070,6 +1152,7 @@
           "dir": "psychoidplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1086,6 +1169,7 @@
           "dir": "raspberryimmature",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1102,6 +1186,7 @@
           "dir": "raspberryplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1118,6 +1203,7 @@
           "dir": "riceplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1134,6 +1220,7 @@
           "dir": "rose",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1150,6 +1237,7 @@
           "dir": "saguarocactus",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1166,6 +1254,7 @@
           "dir": "saguarocactus_leafless",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1182,6 +1271,7 @@
           "dir": "plant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1198,6 +1288,7 @@
           "dir": "smokeleafplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1214,6 +1305,7 @@
           "dir": "strawberryimmature",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1230,6 +1322,7 @@
           "dir": "strawberryplant",
           "layer": "grass",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1254,6 +1347,7 @@
           "dir": "burnedtree",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1274,6 +1368,7 @@
           "dir": "burnedtree",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1294,6 +1389,7 @@
           "dir": "treebirch",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1314,6 +1410,7 @@
           "dir": "treebirch_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1334,6 +1431,7 @@
           "dir": "treececropia",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1354,6 +1452,7 @@
           "dir": "treeoak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1374,6 +1473,7 @@
           "dir": "treeoak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1394,6 +1494,7 @@
           "dir": "treeoak_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1414,6 +1515,7 @@
           "dir": "treeoak_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1434,6 +1536,7 @@
           "dir": "treepine",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1454,6 +1557,7 @@
           "dir": "treepoplar",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1474,6 +1578,7 @@
           "dir": "treepoplar_leafless",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1494,6 +1599,7 @@
           "dir": "treeteak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1514,6 +1620,7 @@
           "dir": "treeteak",
           "layer": "trees",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1542,6 +1649,7 @@
           "dir": "debris",
           "layer": "debris",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1558,6 +1666,7 @@
           "dir": "debris",
           "layer": "debris",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1574,6 +1683,7 @@
           "dir": "debris",
           "layer": "debris",
           "kind": "OPEN",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1598,6 +1708,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1614,6 +1725,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1630,6 +1742,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1646,6 +1759,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1662,6 +1776,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1678,6 +1793,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1694,6 +1810,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1710,6 +1827,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1726,6 +1844,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1742,6 +1861,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1758,6 +1878,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1774,6 +1895,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1790,6 +1912,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1806,6 +1929,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1822,6 +1946,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1838,6 +1963,7 @@
           "dir": "compactedmachinery_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1854,6 +1980,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1870,6 +1997,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1886,6 +2014,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1902,6 +2031,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1918,6 +2048,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1934,6 +2065,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1950,6 +2082,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1966,6 +2099,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1982,6 +2116,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -1998,6 +2133,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2014,6 +2150,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2030,6 +2167,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2046,6 +2184,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2062,6 +2201,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2078,6 +2218,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2094,6 +2235,7 @@
           "dir": "rockflecked_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2110,6 +2252,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2126,6 +2269,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2142,6 +2286,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2158,6 +2303,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2174,6 +2320,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2190,6 +2337,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2206,6 +2354,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2222,6 +2371,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2238,6 +2388,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2254,6 +2405,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2270,6 +2422,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2286,6 +2439,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2302,6 +2456,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2318,6 +2473,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2334,6 +2490,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2350,6 +2507,7 @@
           "dir": "rockflecked_atlas_m",
           "layer": "walls",
           "kind": "BLOCKER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2366,6 +2524,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2382,6 +2541,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2398,6 +2558,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2414,6 +2575,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2430,6 +2592,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2446,6 +2609,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2462,6 +2626,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2478,6 +2643,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2494,6 +2660,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2510,6 +2677,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2526,6 +2694,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2542,6 +2711,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2558,6 +2728,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2574,6 +2745,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2590,6 +2762,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2606,6 +2779,7 @@
           "dir": "rock_atlas",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2622,6 +2796,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2638,6 +2813,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2654,6 +2830,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2670,6 +2847,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2686,6 +2864,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2702,6 +2881,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2718,6 +2898,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2734,6 +2915,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2750,6 +2932,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2766,6 +2949,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2782,6 +2966,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2798,6 +2983,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2814,6 +3000,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2830,6 +3017,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2846,6 +3034,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2862,6 +3051,7 @@
           "dir": "sandbags_atlas",
           "layer": "walls",
           "kind": "PASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2878,6 +3068,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2894,6 +3085,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2910,6 +3102,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2926,6 +3119,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2942,6 +3136,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2958,6 +3153,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2974,6 +3170,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -2990,6 +3187,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3006,6 +3204,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3022,6 +3221,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3038,6 +3238,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3054,6 +3255,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3070,6 +3272,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3086,6 +3289,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3102,6 +3306,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3118,6 +3323,7 @@
           "dir": "wall_atlas_bricks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3134,6 +3340,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3150,6 +3357,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3166,6 +3374,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3182,6 +3391,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3198,6 +3408,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3214,6 +3425,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3230,6 +3442,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3246,6 +3459,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3262,6 +3476,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3278,6 +3493,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3294,6 +3510,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3310,6 +3527,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3326,6 +3544,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3342,6 +3561,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3358,6 +3578,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3374,6 +3595,7 @@
           "dir": "wall_atlas_planks",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3390,6 +3612,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3406,6 +3629,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3422,6 +3646,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3438,6 +3663,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3454,6 +3680,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3470,6 +3697,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3486,6 +3714,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3502,6 +3731,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3518,6 +3748,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3534,6 +3765,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3550,6 +3782,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3566,6 +3799,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3582,6 +3816,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3598,6 +3833,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3614,6 +3850,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3630,6 +3867,7 @@
           "dir": "wall_atlas_smooth",
           "layer": "walls",
           "kind": "IMPASSABLE_COVER",
+          "door": false,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3645,7 +3883,7 @@
     {
       "id": "door",
       "label": "门",
-      "hint": "门与门牌图标（装饰，不挡路）",
+      "hint": "门与门牌图标（0 AP 开关；关闭时全身掩体、不可通行）",
       "layer": "walls",
       "items": [
         {
@@ -3653,7 +3891,8 @@
           "label": "door_autodoor",
           "dir": "wall",
           "layer": "walls",
-          "kind": "OPEN",
+          "kind": "IMPASSABLE_COVER",
+          "door": true,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3669,7 +3908,8 @@
           "label": "door_doorsimple",
           "dir": "wall",
           "layer": "walls",
-          "kind": "OPEN",
+          "kind": "IMPASSABLE_COVER",
+          "door": true,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3685,7 +3925,8 @@
           "label": "door_sandbags",
           "dir": "wall",
           "layer": "walls",
-          "kind": "OPEN",
+          "kind": "IMPASSABLE_COVER",
+          "door": true,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3701,7 +3942,8 @@
           "label": "door_wallbricks",
           "dir": "wall",
           "layer": "walls",
-          "kind": "OPEN",
+          "kind": "IMPASSABLE_COVER",
+          "door": true,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3717,7 +3959,8 @@
           "label": "door_wallplanks",
           "dir": "wall",
           "layer": "walls",
-          "kind": "OPEN",
+          "kind": "IMPASSABLE_COVER",
+          "door": true,
           "w": 1,
           "h": 1,
           "pieces": [
@@ -3733,7 +3976,8 @@
           "label": "door_wallsmooth",
           "dir": "wall",
           "layer": "walls",
-          "kind": "OPEN",
+          "kind": "IMPASSABLE_COVER",
+          "door": true,
           "w": 1,
           "h": 1,
           "pieces": [

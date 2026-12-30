@@ -1,0 +1,14 @@
+{
+  "volume": "shared",
+  "id": "fear",
+  "name": "恐惧",
+  "max_stacks": 1,
+  "duration_turns": 1,
+  "flat_per_stack": {},
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "vol5 政委（Inscribed）【冷峻无情的至冬人】：使 1 名敌人获得【恐惧】—— 自身的下一个自己回合开始时不受控制四处乱跑，持续 1 回合后解除。纯标记 hediff（无属性变化）；乱跑行为由 TurnStart 的恐惧动作执行（见模块清单 §3.7）。",
+  "description": "下一个自己回合开始不受控制四处乱跑，1 回合后解除",
+  "schema_version": 1
+}

@@ -34,6 +34,39 @@
     }
   },
   "outputs": {
+    "avatar_pic/Alyosha.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Alyosha_Lindbeck_V.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.915,
+      "head_bbox": [
+        632.5,
+        146.9,
+        528.7,
+        514.0
+      ],
+      "crop_rect": [
+        361,
+        40,
+        1071,
+        1071
+      ],
+      "output_head": {
+        "x": 0.2535,
+        "y": 0.0998,
+        "w": 0.4937,
+        "h": 0.4799,
+        "cx": 0.5003,
+        "cy": 0.3398
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
     "avatar_pic/Alyosha-strike.png": {
       "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Alyosha_Lindbeck_V.png",
       "source_size": [
@@ -98,6 +131,105 @@
       "size": [
         256,
         256
+      ]
+    },
+    "avatar_pic/Jeremia.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Jeremia_Chernienko_IV.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.873,
+      "head_bbox": [
+        655.2,
+        89.4,
+        465.4,
+        394.1
+      ],
+      "crop_rect": [
+        477,
+        7,
+        821,
+        821
+      ],
+      "output_head": {
+        "x": 0.2171,
+        "y": 0.1004,
+        "w": 0.5669,
+        "h": 0.48,
+        "cx": 0.5005,
+        "cy": 0.3404
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/Semion.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Semion_Eghove_XIII.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.903,
+      "head_bbox": [
+        690.1,
+        76.1,
+        369.4,
+        430.8
+      ],
+      "crop_rect": [
+        426,
+        -14,
+        898,
+        898
+      ],
+      "output_head": {
+        "x": 0.2941,
+        "y": 0.1003,
+        "w": 0.4114,
+        "h": 0.4797,
+        "cx": 0.4998,
+        "cy": 0.3402
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/Yevgeniya.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Yevgeniya_Shalaev_IX.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.894,
+      "head_bbox": [
+        688.5,
+        104.2,
+        414.5,
+        417.4
+      ],
+      "crop_rect": [
+        461,
+        17,
+        870,
+        870
+      ],
+      "output_head": {
+        "x": 0.2615,
+        "y": 0.1002,
+        "w": 0.4764,
+        "h": 0.4798,
+        "cx": 0.4997,
+        "cy": 0.3401
+      },
+      "size": [
+        512,
+        512
       ]
     },
     "avatar_pic/Layla-shield.png": {
@@ -663,7 +795,305 @@
         512
       ]
     },
+    "avatar_pic/fatui_biochemicals.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_biochemicals.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.686,
+      "head_bbox": [
+        791.1,
+        116.0,
+        337.9,
+        302.0
+      ],
+      "crop_rect": [
+        645,
+        53,
+        629,
+        629
+      ],
+      "output_head": {
+        "x": 0.2323,
+        "y": 0.1002,
+        "w": 0.5372,
+        "h": 0.4801,
+        "cx": 0.5009,
+        "cy": 0.3402
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/fatui_commander.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_commander.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.833,
+      "head_bbox": [
+        747.8,
+        329.0,
+        304.7,
+        265.7
+      ],
+      "crop_rect": [
+        623,
+        274,
+        554,
+        554
+      ],
+      "output_head": {
+        "x": 0.2253,
+        "y": 0.0993,
+        "w": 0.55,
+        "h": 0.4796,
+        "cx": 0.5003,
+        "cy": 0.3391
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/fatui_commissar.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_commissar.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.858,
+      "head_bbox": [
+        777.4,
+        250.6,
+        307.7,
+        380.3
+      ],
+      "crop_rect": [
+        535,
+        171,
+        792,
+        792
+      ],
+      "output_head": {
+        "x": 0.3061,
+        "y": 0.1005,
+        "w": 0.3885,
+        "h": 0.4802,
+        "cx": 0.5003,
+        "cy": 0.3406
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/fatui_houndtrainer.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_houndtrainer.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.892,
+      "head_bbox": [
+        731.4,
+        103.1,
+        278.7,
+        297.0
+      ],
+      "crop_rect": [
+        561,
+        41,
+        619,
+        619
+      ],
+      "output_head": {
+        "x": 0.2753,
+        "y": 0.1003,
+        "w": 0.4502,
+        "h": 0.4798,
+        "cx": 0.5004,
+        "cy": 0.3402
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/fatui_meteorology.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_meteorology.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.832,
+      "head_bbox": [
+        1037.1,
+        115.5,
+        336.7,
+        286.4
+      ],
+      "crop_rect": [
+        907,
+        56,
+        597,
+        597
+      ],
+      "output_head": {
+        "x": 0.2179,
+        "y": 0.0997,
+        "w": 0.564,
+        "h": 0.4797,
+        "cx": 0.4999,
+        "cy": 0.3395
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/fatui_psychics.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_psychics.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.798,
+      "head_bbox": [
+        803.4,
+        370.6,
+        286.4,
+        325.5
+      ],
+      "crop_rect": [
+        608,
+        303,
+        678,
+        678
+      ],
+      "output_head": {
+        "x": 0.2882,
+        "y": 0.0997,
+        "w": 0.4224,
+        "h": 0.4801,
+        "cx": 0.4994,
+        "cy": 0.3397
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/fatui_husky.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_husky.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.886,
+      "head_bbox": [
+        105.1,
+        2.1,
+        840.4,
+        970.1
+      ],
+      "crop_rect": [
+        -485,
+        -200,
+        2021,
+        2021
+      ],
+      "output_head": {
+        "x": 0.292,
+        "y": 0.1,
+        "w": 0.4158,
+        "h": 0.48,
+        "cx": 0.4999,
+        "cy": 0.34
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
+    "avatar_pic/Vesna_Alter.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/Vesna_Alter_head.png",
+      "source_size": [
+        1928,
+        2028
+      ],
+      "method": "yolo_head",
+      "confidence": 0.842,
+      "head_bbox": [
+        568.8,
+        24.1,
+        1220.9,
+        1193.6
+      ],
+      "crop_rect": [
+        -64,
+        -225,
+        2487,
+        2487
+      ],
+      "output_head": {
+        "x": 0.2544,
+        "y": 0.1002,
+        "w": 0.4909,
+        "h": 0.4799,
+        "cx": 0.4999,
+        "cy": 0.3401
+      },
+      "size": [
+        512,
+        512
+      ]
+    },
     "avatar_circle/Alyosha.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Alyosha_Lindbeck_V.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.915,
+      "head_bbox": [
+        632.5,
+        146.9,
+        528.7,
+        514.0
+      ],
+      "crop_rect": [
+        496,
+        11,
+        801,
+        801
+      ],
+      "output_head": {
+        "x": 0.1704,
+        "y": 0.1697,
+        "w": 0.66,
+        "h": 0.6417,
+        "cx": 0.5004,
+        "cy": 0.4905
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/Alyosha-strike.png": {
       "source": "res://assets/ui/avatar/full_pic_in_scenerio/npc/npc_Alyosha_Lindbeck_V.png",
       "source_size": [
         1792,
@@ -1474,6 +1904,278 @@
         "h": 0.6804,
         "cx": 0.5012,
         "cy": 0.4909
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_biochemicals.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_biochemicals.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.686,
+      "head_bbox": [
+        791.1,
+        116.0,
+        337.9,
+        302.0
+      ],
+      "crop_rect": [
+        704,
+        16,
+        512,
+        512
+      ],
+      "output_head": {
+        "x": 0.1701,
+        "y": 0.1953,
+        "w": 0.66,
+        "h": 0.5898,
+        "cx": 0.5001,
+        "cy": 0.4902
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_commander.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_commander.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.833,
+      "head_bbox": [
+        747.8,
+        329.0,
+        304.7,
+        265.7
+      ],
+      "crop_rect": [
+        669,
+        236,
+        462,
+        462
+      ],
+      "output_head": {
+        "x": 0.1706,
+        "y": 0.2013,
+        "w": 0.6595,
+        "h": 0.5751,
+        "cx": 0.5003,
+        "cy": 0.4889
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_commissar.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_commissar.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.858,
+      "head_bbox": [
+        777.4,
+        250.6,
+        307.7,
+        380.3
+      ],
+      "crop_rect": [
+        652,
+        167,
+        559,
+        559
+      ],
+      "output_head": {
+        "x": 0.2243,
+        "y": 0.1496,
+        "w": 0.5504,
+        "h": 0.6803,
+        "cx": 0.4996,
+        "cy": 0.4897
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_houndtrainer.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_houndtrainer.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.892,
+      "head_bbox": [
+        731.4,
+        103.1,
+        278.7,
+        297.0
+      ],
+      "crop_rect": [
+        652,
+        38,
+        437,
+        437
+      ],
+      "output_head": {
+        "x": 0.1817,
+        "y": 0.149,
+        "w": 0.6378,
+        "h": 0.6796,
+        "cx": 0.5006,
+        "cy": 0.4888
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_meteorology.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_meteorology.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.832,
+      "head_bbox": [
+        1037.1,
+        115.5,
+        336.7,
+        286.4
+      ],
+      "crop_rect": [
+        950,
+        9,
+        510,
+        510
+      ],
+      "output_head": {
+        "x": 0.1708,
+        "y": 0.2088,
+        "w": 0.6602,
+        "h": 0.5616,
+        "cx": 0.5009,
+        "cy": 0.4896
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_psychics.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_psychics.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.798,
+      "head_bbox": [
+        803.4,
+        370.6,
+        286.4,
+        325.5
+      ],
+      "crop_rect": [
+        707,
+        299,
+        479,
+        479
+      ],
+      "output_head": {
+        "x": 0.2013,
+        "y": 0.1495,
+        "w": 0.5979,
+        "h": 0.6795,
+        "cx": 0.5002,
+        "cy": 0.4892
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/fatui_husky.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_husky.png",
+      "source_size": [
+        1792,
+        2400
+      ],
+      "method": "yolo_head",
+      "confidence": 0.886,
+      "head_bbox": [
+        105.1,
+        2.1,
+        840.4,
+        970.1
+      ],
+      "crop_rect": [
+        -188,
+        -212,
+        1427,
+        1427
+      ],
+      "output_head": {
+        "x": 0.2054,
+        "y": 0.15,
+        "w": 0.5889,
+        "h": 0.6798,
+        "cx": 0.4999,
+        "cy": 0.4899
+      },
+      "size": [
+        512,
+        512
+      ],
+      "circle": true
+    },
+    "avatar_circle/Vesna_Alter.png": {
+      "source": "res://assets/ui/avatar/full_pic_in_scenerio/enemy/Vesna_Alter_head.png",
+      "source_size": [
+        1928,
+        2028
+      ],
+      "method": "yolo_head",
+      "confidence": 0.842,
+      "head_bbox": [
+        568.8,
+        24.1,
+        1220.9,
+        1193.6
+      ],
+      "crop_rect": [
+        254,
+        -286,
+        1850,
+        1850
+      ],
+      "output_head": {
+        "x": 0.1702,
+        "y": 0.1676,
+        "w": 0.6599,
+        "h": 0.6452,
+        "cx": 0.5001,
+        "cy": 0.4902
       },
       "size": [
         512,

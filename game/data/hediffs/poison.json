@@ -1,0 +1,15 @@
+{
+  "volume": "vol5",
+  "id": "poison",
+  "name": "中毒",
+  "max_stacks": 1,
+  "duration_turns": 2,
+  "tick_damage": 2,
+  "tick_ignores_defense": true,
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "vol5 生化兵【喷洒毒气】：自身回合开始前失去 2 点 HP，持续 2 回合；与中毒·I/II/III 同一族（名字「·」前 = 中毒 → 新的顶掉旧的）。",
+  "description": "自身回合开始前受到 2 点真实伤害，持续 2 回合。",
+  "schema_version": 1
+}

@@ -1,0 +1,19 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 政委【教条】（新增敌人单位（小型）.md 第 67 行 + 模块清单 §3.13）：指定场上 3 名友方单位，3 回合内造成伤害 +2、受到伤害 -1。CD6，立刻结束自身回合。走 §3.13 的 targets=allies 扩展点。",
+  "id": "fatui_commissar_dogma",
+  "name": "教条",
+  "kind": "active",
+  "cd": 6,
+  "ap": 2,
+  "end_turn": true,
+  "targets": "allies",
+  "max_targets": 3,
+  "range": "",
+  "effect": "ally_buff",
+  "hediff": "commissar_dogma",
+  "icon": "",
+  "description": "指定场上的 3 名友方单位，使其在 3 回合内造成的伤害固定增加 2，受到的伤害固定减少 1。CD6，立刻结束自身的回合。",
+  "quote": "",
+  "schema_version": 1
+}

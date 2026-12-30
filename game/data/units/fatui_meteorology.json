@@ -1,0 +1,62 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众工程兵（doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。主武器 gladius 按用户口径复用 sword_01（近战 max_range=1），【百折不挠的至冬人】= data/reactions/fatui_tenacious_winter.json（被动常驻，复用 CounterFireModule）。头像 avatar_pic/avatar_circle 待头像管线生成（缺图时行动轴安静降级）。",
+  "id": "fatui_meteorology",
+  "codex": {
+    "tab": "enemies",
+    "order": 13
+  },
+  "name": "愚人众工程兵",
+  "name_en": "Fatui Engineer",
+  "side_hint": "enemy",
+  "role": "support",
+  "avatar": "fatui_meteorology",
+  "rank": "Elite",
+  "weapon_hint": "sword_01",
+  "level1": {
+    "HP": 4,
+    "SPEED": 4,
+    "SHOOT": 0.45,
+    "STRIKE": 0.45,
+    "WILL": 0,
+    "MOTIVE": 82
+  },
+  "level2": {
+    "DEF": 3,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 8,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "sword_01",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_meteorology_info_support",
+    "fatui_meteorology_fire_support"
+  ],
+  "reactions": [
+    "fatui_tenacious_winter"
+  ],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_meteorology_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_meteorology_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_meteorology_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "pressure": "火力标定",
+  "ai_profile": "default"
+}

@@ -107,11 +107,13 @@
     "skip_cast": true
   },
   "visage_flail": {
+    "_comment": "颅具链枷：每段连接特效 = 14 帧@16fps 完整循环 1 遍（0.875s）；段数由 FlailAction 逐段发 DAMAGE 事件（flail:1..N），BattlePresenter 按段等待一个循环，使每段完整播放 1 遍。",
     "frames": {
       "dir": "res://assets/ui/char_skill_assets/npc_Visage_Petrov_III/Visage_skill3",
       "fps": 16,
-      "duration": 0.8,
-      "scale": 1
+      "duration": 0.875,
+      "scale": 1,
+      "loop": true
     },
     "skip_cast": true,
     "link": {
@@ -143,11 +145,105 @@
       "lateral_offset": 8
     }
   },
+  "burning": {
+    "_comment": "Hediff 持续期挂在单位身上的小火焰特效（纵火狂旧【燃烧】/ 燃烧弹【燃烧·III】共用）；用户 2026-12-28 口径：只要 1 个小火苗，不再用大环包围。由 BattleFxDirector.sync_status_effects 按 Hediff 生命周期维护；game_material 生成 + Godot 内小循环动画；旧 fx_burn_unit.png 保留但不再使用",
+    "hediff_persistent": true,
+    "persistent": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/shared/fx_small_flame.png",
+        "scale": 0.14
+      },
+      "animate": {
+        "duration": 0.7,
+        "scale_amplitude": 0.12,
+        "position_amplitude": 0,
+        "rotation_amplitude_deg": 4,
+        "alpha_min": 0.88,
+        "alpha_max": 1
+      }
+    }
+  },
+  "burning_iii": {
+    "_comment": "Hediff 持续期挂在单位身上的小火焰特效（燃烧弹【燃烧·III】）",
+    "hediff_persistent": true,
+    "persistent": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/shared/fx_small_flame.png",
+        "scale": 0.14
+      },
+      "animate": {
+        "duration": 0.7,
+        "scale_amplitude": 0.12,
+        "position_amplitude": 0,
+        "rotation_amplitude_deg": 4,
+        "alpha_min": 0.88,
+        "alpha_max": 1
+      }
+    }
+  },
+  "poison_iii": {
+    "_comment": "Hediff 持续期挂在单位身上的两个小绿泡泡特效（毒气弹【中毒·III】）；用户 2026-12-28 口径：只要两个小绿泡泡，不再用大团毒雾。game_material 生成 + Godot 内小循环动画；旧 fx_poison_unit.png 保留但不再使用",
+    "hediff_persistent": true,
+    "persistent": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/shared/fx_small_bubbles.png",
+        "scale": 0.16
+      },
+      "animate": {
+        "duration": 1.4,
+        "scale_amplitude": 0.08,
+        "position_amplitude": 0,
+        "rotation_amplitude_deg": 3,
+        "alpha_min": 0.75,
+        "alpha_max": 1
+      }
+    }
+  },
+  "burn_ground_fx": {
+    "_comment": "地块燃烧特效：燃烧弹 3×3 空地格 / 纵火狂正前方未挂单位特效的格；单图 + 一次动画，约 1.2 秒后消失（纯视觉）",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/shared/fx_burn_ground.png",
+      "scale": 0.16
+    },
+    "animate": {
+      "duration": 1.2,
+      "scale_amplitude": 0.1,
+      "position_amplitude": 3,
+      "rotation_amplitude_deg": 3,
+      "alpha_min": 0,
+      "alpha_max": 1
+    }
+  },
   "_event_rules": [
     {
       "kind": "AREA_STRIKE",
+      "text": "fatui_artillery_burning_wings",
       "effect": "fatui_artillery_burning_wings",
       "primitive": "area"
+    },
+    {
+      "kind": "AREA_STRIKE",
+      "text": "fatui_meteorology_fire_support",
+      "effect": "fatui_artillery_burning_wings",
+      "primitive": "area"
+    },
+    {
+      "kind": "AREA_STRIKE",
+      "text": "vesna_alter_parallax",
+      "effect": "vesna_alter_parallax_area",
+      "primitive": "area"
+    },
+    {
+      "kind": "AREA_STRIKE",
+      "text": "vesna_alter_wind_sword",
+      "effect": "vesna_alter_wind_sword_area",
+      "primitive": "line_sweep"
+    },
+    {
+      "kind": "AREA_STRIKE",
+      "text": "vesna_alter_slash",
+      "effect": "vesna_alter_slash_area",
+      "primitive": "ray_sweep"
     },
     {
       "kind": "ACTION",
@@ -190,6 +286,244 @@
       "effect": "prasatige_retaliate",
       "primitive": "projectile",
       "at": "other_unit"
+    },
+    {
+      "kind": "ACTION",
+      "text": "skill:ignite",
+      "effect": "burn_ground_fx",
+      "primitive": "area"
+    },
+    {
+      "kind": "ACTION",
+      "text": "skill:incendiary_bomb",
+      "effect": "burn_ground_fx",
+      "primitive": "area"
+    },
+    {
+      "kind": "ACTION",
+      "text": "military_law_execute",
+      "effect": "fatui_commander_military_law",
+      "primitive": "play",
+      "at": "other_unit"
     }
-  ]
+  ],
+  "semion_blink": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Semion_Eghove_XIII/Semion_skill3/flying",
+      "fps": 12,
+      "duration": 0.5,
+      "scale": 1.2
+    }
+  },
+  "yevgeniya_vanishing": {
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/npc_Yevgeniya_Shalaev_IX/Yevgeniya_skill3",
+      "fps": 16,
+      "duration": 0.55,
+      "scale": 0.28
+    }
+  },
+  "jeremia_net": {
+    "_comment": "掷网不再播放一次性大网贴图：命中后由【被困网中】hediff 的 overlay_style=spider_web 持续画简笔画蜘蛛网直到解网（见 data/hediffs/stuck_in_net.json 与 UnitView._draw_spider_web）；这里显式 skip_cast 表示「施放瞬间无一次性特效」",
+    "skip_cast": true
+  },
+  "vesna_alter_wind_sword": {
+    "_comment": "vol5 BOSS【翔风剑】施放：青绿色剑气（game_material 生成 job imy8tbe71448d55，绿幕抠像 → Vesna_Alter/skill1/jianqi.png）",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/Vesna_Alter/skill1/jianqi.png",
+      "scale": 0.5
+    },
+    "animate": {
+      "duration": 0.9,
+      "scale_amplitude": 0.08,
+      "position_amplitude": 0,
+      "rotation_amplitude_deg": 0,
+      "alpha_min": 0.8,
+      "alpha_max": 1
+    },
+    "warning_style": {
+      "tint": "red",
+      "arrows": true
+    }
+  },
+  "vesna_alter_wind_sword_area": {
+    "_comment": "vol5 BOSS【翔风剑】落弹（用户 2026-12-30 口径 + 2026-12-31 bug 2「太快看不清」）：每一道横向剑气 = 一条灵剑从行首飞到行尾（左→右）；每一道纵向剑气 = 一条从列首飞到列尾（上→下）。灵剑素材 = game_material job imy9nfybo39062a（用户 2026-12-30 审核通过）→ Vesna_Alter/skill4/lingjian.png（640×142 透明底，剑尖朝右）。primitive=line_sweep：由 cells 反推完整行/列，每条线一个灵剑节点，不再抽稀 max_cells。速度改为按格数计算：cells_per_second=30（150 格横剑约 5s、50 格纵剑约 1.7s，肉眼可看清飞行过程）。",
+    "line": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/Vesna_Alter/skill4/lingjian.png",
+        "scale": 0.55
+      },
+      "fade": 0.35,
+      "vertical_rotation_deg": 90,
+      "cells_per_second": 30,
+      "min_duration": 0.8
+    }
+  },
+  "vesna_alter_parallax": {
+    "_comment": "vol5 BOSS【视差】施放：预警层负责红色 layer 标识（warning_red.png），施放瞬间不再播一次性特效",
+    "skip_cast": true,
+    "warning_style": {
+      "tint": "red"
+    }
+  },
+  "vesna_alter_parallax_area": {
+    "_comment": "vol5 BOSS【视差】落弹爆炸：复用 blizzard 爆炸帧（Vesna_Alter/skill2/explosion 34 帧），两个 9×9 共 154 格 → 抽稀到 max_cells",
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/Vesna_Alter/skill2/explosion",
+      "fps": 16,
+      "duration": 1,
+      "scale": 0.16
+    },
+    "max_cells": 16
+  },
+  "vesna_alter_slash": {
+    "_comment": "vol5 BOSS【偏差打击】施放：斜向青绿色剑气（game_material 生成 job imy8tc6b3fd563c → Vesna_Alter/skill3/jianqi_diag.png）",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/Vesna_Alter/skill3/jianqi_diag.png",
+      "scale": 0.5
+    },
+    "animate": {
+      "duration": 0.8,
+      "scale_amplitude": 0.08,
+      "position_amplitude": 0,
+      "rotation_amplitude_deg": 0,
+      "alpha_min": 0.8,
+      "alpha_max": 1
+    },
+    "warning_style": {
+      "tint": "red"
+    }
+  },
+  "vesna_alter_slash_area": {
+    "_comment": "vol5 BOSS【偏差打击】落弹（用户 2026-12-31 bug 2）：两条 45° 刀光贯穿全屏；剑气特效以一定速度从 Boss 沿射线飞到地图边缘（primitive=ray_sweep；cells 已按离 Boss 由近到远排序）。素材 = Vesna_Alter/skill3/jianqi_diag.png。",
+    "ray": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/Vesna_Alter/skill3/jianqi_diag.png",
+        "scale": 0.7
+      },
+      "cells_per_second": 24,
+      "min_duration": 1.2,
+      "fade": 0.35,
+      "rotation_offset_deg": 0
+    }
+  },
+  "vesna_alter_storm": {
+    "_comment": "vol5 BOSS【暴风】施放：全屏向下的白色与青绿色线段（game_material 生成 job imy8tdwzle8b8e8 → Vesna_Alter/skill4/storm_lines.png）",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/Vesna_Alter/skill4/storm_lines.png",
+      "scale": 0.5
+    },
+    "animate": {
+      "duration": 1,
+      "scale_amplitude": 0.05,
+      "position_amplitude": 0,
+      "rotation_amplitude_deg": 0,
+      "alpha_min": 0.7,
+      "alpha_max": 1
+    }
+  },
+  "vesna_alter_warning_red": {
+    "_comment": "vol5 BOSS 预警层的半透明红色 layer 标识（game_material 生成 job imy8tcr2u870119 → Vesna_Alter/skill2/warning_red.png）",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/Vesna_Alter/skill2/warning_red.png",
+      "scale": 0.5
+    }
+  },
+  "fatui_commander_military_law": {
+    "_comment": "vol5 指挥官【军法】：一柄巨大的红黑色指挥剑从天而降（game_material 生成 job imy8temsx8df4f2 → fatui_commander/judgment_sword.png）；事件规则 ACTION text=military_law_execute 在目标格播放",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/fatui_commander/judgment_sword.png",
+      "scale": 0.5
+    },
+    "animate": {
+      "duration": 1,
+      "scale_amplitude": 0,
+      "position_amplitude": 0,
+      "rotation_amplitude_deg": 0,
+      "alpha_min": 0.85,
+      "alpha_max": 1
+    }
+  },
+  "fatui_psychics_mind_end": {
+    "_comment": "vol5 灵能士兵【心灵的终结】：灵能控制帧（fatui_psychics/control 7 帧，文档指定目录）",
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/fatui_psychics/control",
+      "fps": 12,
+      "duration": 0.7,
+      "scale": 1
+    }
+  },
+  "fatui_psychics_mind_end_i": {
+    "_comment": "vol5 巴格拉米扬元帅【心灵的终结·I】：与心灵的终结共用 control 帧（文档指定目录）",
+    "frames": {
+      "dir": "res://assets/ui/char_skill_assets/fatui_psychics/control",
+      "fps": 12,
+      "duration": 0.7,
+      "scale": 1
+    }
+  },
+  "fatui_commander_authority": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "fatui_commissar_cold_winter": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "fatui_commissar_conquest": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "fatui_commissar_dogma": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "fatui_houndtrainer_release": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "fatui_meteorology_info_support": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "fatui_meteorology_fire_support": {
+    "_comment": "文档未要求施放特效 → 显式 skip_cast（不打印「没有特效映射」警告）",
+    "skip_cast": true
+  },
+  "poison": {
+    "_comment": "vol5 生化兵【喷洒毒气】的【中毒】持续期 = 两个小绿泡泡（与中毒·III 同款，共享 fx_small_bubbles.png）；由 BattleFxDirector.sync_status_effects 按 Hediff 生命周期维护",
+    "hediff_persistent": true,
+    "persistent": {
+      "image": {
+        "path": "res://assets/ui/char_skill_assets/shared/fx_small_bubbles.png",
+        "scale": 0.16
+      },
+      "animate": {
+        "duration": 1.4,
+        "scale_amplitude": 0.08,
+        "position_amplitude": 0,
+        "rotation_amplitude_deg": 3,
+        "alpha_min": 0.75,
+        "alpha_max": 1
+      }
+    }
+  },
+  "fatui_biochemicals_gas": {
+    "_comment": "喷洒毒气：施放本身无一次性特效（文档只写了「接入特效：中毒」= Hediff 持续表现）；显式 skip_cast 不打印「没有特效映射」警告",
+    "skip_cast": true
+  },
+  "psionic_vortex": {
+    "_comment": "用户 2026-12-31：决战开场灵能传送前摆放在脚底的灵能漩涡贴图（game_material image job imy9yv3d66ff453，自动审核通过；2048×1366 原生透明底）。由 PsionicVortexLayer 读取：scale 0.035 ≈ 72×48px 贴地（棋盘格 32px），rotation_deg_per_second 自转、scale_amplitude 呼吸缩放、duration 淡入。",
+    "image": {
+      "path": "res://assets/ui/char_skill_assets/shared/psionic_vortex.png",
+      "scale": 0.035
+    },
+    "animate": {
+      "duration": 0.18,
+      "rotation_deg_per_second": 150,
+      "scale_amplitude": 0.05,
+      "alpha_min": 0.75,
+      "alpha_max": 1
+    }
+  }
 }

@@ -3,6 +3,8 @@
   "ids": [
     "armor_light_01",
     "bandage",
-    "dev_armor"
+    "dev_armor",
+    "incendiary_bomb",
+    "poison_gas_bomb"
   ]
 }

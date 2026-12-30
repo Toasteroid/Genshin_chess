@@ -7,6 +7,14 @@
   "_kinds": "OPEN / PASSABLE_COVER / IMPASSABLE_COVER / BLOCKER，见 scripts/shared/cell_kind.gd",
   "rules": [
     {
+      "id": "void_terrain",
+      "match": "res://assets/tiles/void.png",
+      "category": "ground",
+      "kind": "BLOCKER",
+      "footprint": "auto",
+      "_why": "用户 2026-12-31：镂空（无地基/不可通行）= 透明地形格 void，kind=BLOCKER（不可通行 + 挡视线 + 无掩体）。必须排在 ground 通用规则之前。"
+    },
+    {
       "id": "wall_lava",
       "match": "res://assets/ui/wall/rockflecked_atlas_m/*.png",
       "category": "lava_wall",

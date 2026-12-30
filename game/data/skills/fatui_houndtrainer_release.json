@@ -1,0 +1,20 @@
+{
+  "volume": "vol5",
+  "id": "fatui_houndtrainer_release",
+  "name": "释放战犬",
+  "kind": "active",
+  "cd": 0,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "max_targets": 1,
+  "range": "self",
+  "effect": "summon",
+  "summon_config": "fatui_husky",
+  "summon_offsets": [[-1, 0], [1, 0]],
+  "uses_per_battle": 1,
+  "icon": "",
+  "description": "入场施放，仅限一次：在自身正左 / 正右两格各施放 1 条哈士奇（4 HP / 1 DEF / 195 MOTIVE / 8 SPEED，近战【咬合】0.70 命中 2 伤害）。",
+  "quote": "",
+  "schema_version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "volume": "vol5",
+  "id": "fatui_biochemicals_gas",
+  "name": "喷洒毒气",
+  "kind": "active",
+  "cd": 3,
+  "ap": 1,
+  "end_turn": true,
+  "targets": "line_forward",
+  "range": 3,
+  "icon": "",
+  "effect": "burning",
+  "hediff": "poison",
+  "description": "对正前方 3 格内所有人员（不分敌我）喷洒毒气：命中者获得【中毒】（自身回合开始前失去 2 点 HP，持续 2 回合，与中毒·I/II/III 同族相顶）。CD3，立刻结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

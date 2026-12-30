@@ -1,0 +1,59 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众灵能士兵（doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。技能/被动随对应公用机制落地后补齐（当前 skills 为空 = 只有属性/武器/反应）；头像 avatar_pic/avatar_circle 待头像管线生成。",
+  "id": "fatui_psychics",
+  "codex": {
+    "tab": "enemies",
+    "order": 9
+  },
+  "name": "愚人众灵能士兵",
+  "name_en": "Fatui Psychic",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "fatui_psychics",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "level1": {
+    "HP": 8,
+    "SPEED": 3,
+    "SHOOT": 0.6,
+    "STRIKE": 0.55,
+    "WILL": 46,
+    "MOTIVE": 84
+  },
+  "level2": {
+    "DEF": 2,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 5,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_psychics_mind_end"
+  ],
+  "reactions": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_psychics_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_psychics_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_psychics_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "default",
+  "pressure": "心控"
+}

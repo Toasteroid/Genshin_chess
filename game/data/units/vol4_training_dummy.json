@@ -1,0 +1,56 @@
+{
+  "volume": "vol4",
+  "_comment": "vol4 训练假人（本章私有）：UnitState + scripted_idle；不占行动轴 / 不计胜负 / 不计敌情简报（由关卡 script.idle_units 标记）。",
+  "id": "vol4_training_dummy",
+  "name": "训练假人",
+  "name_en": "Vol4 Training Dummy",
+  "side_hint": "player",
+  "role": "support",
+  "avatar": "Alyosha",
+  "element": "anemo",
+  "rank": "Normal",
+  "level1": {
+    "HP": 6,
+    "SPEED": 3,
+    "SHOOT": 0.5,
+    "STRIKE": 0.3,
+    "WILL": 40,
+    "MOTIVE": 10
+  },
+  "level2": {
+    "DEF": 0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 0
+  },
+  "skills": [],
+  "reactions": [],
+  "equipment": {
+    "main": null,
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "ai_profile": "default",
+  "pressure": "训练假人",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/curly",
+    "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "tints": {
+      "hair": "#8C7A66",
+      "apparel": "#5E5A54",
+      "head": "#E8DCD0",
+      "body": "#E8DCD0"
+    }
+  },
+  "schema_version": 1
+}

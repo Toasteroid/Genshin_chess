@@ -1,0 +1,13 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 巴格拉米扬元帅【一心三用】（doc/关卡说明/复仇者们/新增敌人单位（大型）.md 第 27 行）。被动：一次普通射击同时攻击 targets 个我方单位。数据面 = 这里的 targets；读取者 = PassiveSkills(multi_shot) → UnitState.multi_shot_targets()。",
+  "id": "fatui_marshal_multi_shot",
+  "name": "一心三用",
+  "kind": "passive",
+  "effect": "multi_shot",
+  "targets": 3,
+  "icon": "",
+  "description": "被动：普通射击同时攻击我方 3 个单位。",
+  "quote": "",
+  "schema_version": 1
+}

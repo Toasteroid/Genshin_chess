@@ -1,0 +1,80 @@
+{
+  "volume": "shared",
+  "_comment": "手动测试场：薇斯纳（黑矛/黑爪/轻甲/燃烧弹） + 沃雅妮莎（连发步枪/黑爪/轻甲/毒气弹） 对 幽灵 + 塔卫 + 第七近卫军队长。独立测试场景 scenes/tests/battle_vesna_vodyanitsa_duel.tscn。玩家 MOTIVE 仅在本测试场用 level1_override 调高，确保两人先手便于测小道具与武器；敌人保持原配置。",
+  "id": "duel_vesna_vodyanitsa",
+  "clear": {
+    "type": "annihilation",
+    "gate": "story_start"
+  },
+  "grid_size": [
+    16,
+    10
+  ],
+  "seed": 20261228,
+  "cells": [],
+  "units": [
+    {
+      "unit_id": 1,
+      "side": "PLAYER",
+      "config": "vesna",
+      "cell": [
+        5,
+        5
+      ],
+      "main_weapon": "Chosen_Darklance",
+      "side_weapon": "Chosen_Darkclaw",
+      "armor": "armor_light_01",
+      "gear": "incendiary_bomb",
+      "level1_override": {
+        "MOTIVE": 170
+      }
+    },
+    {
+      "unit_id": 2,
+      "side": "PLAYER",
+      "config": "vodyanitsa",
+      "cell": [
+        5,
+        3
+      ],
+      "main_weapon": "burst_rifle",
+      "side_weapon": "Chosen_Darkclaw",
+      "armor": "armor_light_01",
+      "gear": "poison_gas_bomb",
+      "level1_override": {
+        "MOTIVE": 160
+      }
+    },
+    {
+      "unit_id": 11,
+      "side": "ENEMY",
+      "config": "fatui_ghost",
+      "cell": [
+        6,
+        5
+      ],
+      "main_weapon": "fatui_rifle"
+    },
+    {
+      "unit_id": 12,
+      "side": "ENEMY",
+      "config": "fatui_towerguard",
+      "cell": [
+        11,
+        4
+      ],
+      "main_weapon": "fatui_rifle"
+    },
+    {
+      "unit_id": 13,
+      "side": "ENEMY",
+      "config": "fatui_7thguard_captain",
+      "cell": [
+        10,
+        5
+      ],
+      "main_weapon": "fatui_rifle"
+    }
+  ],
+  "schema_version": 1
+}

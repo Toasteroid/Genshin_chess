@@ -73,12 +73,10 @@
     "gear": "bandage"
   },
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
-  "reactions": [
-    "overwatch"
-  ],
   "schema_version": 1,
   "pressure": "远程支援",
   "ai_profile": "default",
   "skills": [],
-  "name_en": "Nicole"
+  "name_en": "Nicole",
+  "reactions": []
 }

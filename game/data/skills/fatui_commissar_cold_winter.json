@@ -1,0 +1,19 @@
+{
+  "volume": "vol5",
+  "id": "fatui_commissar_cold_winter",
+  "name": "冷峻无情的至冬人",
+  "kind": "active",
+  "cd": 6,
+  "ap": 2,
+  "end_turn": true,
+  "targets": "hostiles",
+  "max_targets": 1,
+  "range": "",
+  "effect": "ally_buff",
+  "hediff": "fear",
+  "icon": "",
+  "description": "使 1 名敌人获得【恐惧】：自身的下一个自己回合开始时不受控制四处乱跑，持续 1 回合后解除。CD6，立刻结束自身的回合。",
+  "quote": "",
+  "schema_version": 1,
+  "ai_near_range": 4
+}

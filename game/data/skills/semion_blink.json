@@ -7,6 +7,9 @@
   "ap": 0,
   "icon": "res://assets/ui/char_skill_assets/npc_Semion_Eghove_XIII/skill3.png",
   "description": "可以起飞，持续时间无限。期间西蒙可以-20%的命中率惩罚发动远程攻击，但自身失去掩体保护。起飞期间西蒙受到伤害时，有50%的概率无视伤害并瞬移至直线距离4格内的随机一个位置。瞬移时从自身正上/下/左/右四个方向随机选取，距离从1/2/3/4格内随机选取。",
-  "effect": "",
-  "schema_version": 1
+  "effect": "blink",
+  "schema_version": 1,
+  "hediff": "semion_blink",
+  "targets": "self",
+  "range": "self"
 }

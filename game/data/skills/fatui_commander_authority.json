@@ -1,0 +1,22 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众指挥官【权能法度】（新增敌人单位（小型）.md 第 34 行 + 模块清单 §3.5）：近战攻击造成 3 连击，无视近战武器原本的连击次数。CD2，立刻结束自身回合。复用 AttackAction 的开火链，只多一个 burst_override。",
+  "id": "fatui_commander_authority",
+  "name": "权能法度",
+  "kind": "active",
+  "cd": 2,
+  "ap": [
+    1,
+    2
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": 1,
+  "effect": "melee_burst",
+  "burst": 3,
+  "max_targets": 1,
+  "icon": "",
+  "description": "近战攻击造成 3 连击，无视近战武器原本的连击次数。CD2，立刻结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

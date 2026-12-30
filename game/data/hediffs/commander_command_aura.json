@@ -1,0 +1,19 @@
+{
+  "volume": "shared",
+  "id": "commander_command_aura",
+  "name": "指挥光环",
+  "max_stacks": 1,
+  "duration_turns": 2,
+  "percent_per_stack": {
+    "SHOOT": 0.2
+  },
+  "flat_per_stack": {
+    "SPEED": 1
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "vol5 指挥官【指挥】：在场时所有友方命中率 +20%、速度 +1。由 core/aura_field.gd 每回合开始同步（在场即生效、离场即移除）；duration 2 只是「不因过期掉线」的余量，真正的开关是 AuraField。",
+  "description": "命中率 +20%，速度 +1（指挥光环）",
+  "schema_version": 1
+}

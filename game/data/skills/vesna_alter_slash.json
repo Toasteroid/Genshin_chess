@@ -1,0 +1,21 @@
+{
+  "volume": "vol5",
+  "id": "vesna_alter_slash",
+  "name": "偏差打击",
+  "kind": "active",
+  "cd": 0,
+  "ap": 2,
+  "end_turn": true,
+  "targets": "single",
+  "max_targets": 1,
+  "range": "unlimited",
+  "effect": "area_strike",
+  "strike_shape": "slash",
+  "radius": 3,
+  "damage": 12,
+  "icon": "",
+  "description": "以 Boss↔目标连线为轴，顺/逆时针各转 45° 的两道刀光（贯穿全屏、向前无限延伸直到地图边缘；剑气沿两条射线飞出）；施放者下个自己回合开始时对区内人员造成 12 点必中伤害。",
+  "quote": "",
+  "schema_version": 1,
+  "_shape_comment": "strike_shape=slash：几何由 StrikeShapePolicy 用地图尺寸生成全屏射线（不再使用 radius 作为长度）；radius 字段保留兼容旧数据。"
+}

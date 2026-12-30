@@ -19,6 +19,10 @@
     "fatui_inscribed_sword.json",
     "fatui_inscribed_sword2.json",
     "standard_pistol.json",
-    "dev_rifle.json"
+    "dev_rifle.json",
+    "training_rifle.json",
+    "heavysmg.json",
+    "longsword.json",
+    "husky_bite.json"
   ]
 }

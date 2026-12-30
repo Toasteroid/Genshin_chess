@@ -1,0 +1,18 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众政委【征服】（新增敌人单位（小型）.md 第 69 行 + 模块清单 §3.9）：自身 SPEED +8 持续 3 回合。纯数据：self_hediff + AP0 + 不结束回合。",
+  "id": "fatui_commissar_conquest",
+  "name": "征服",
+  "kind": "active",
+  "cd": 6,
+  "ap": 0,
+  "end_turn": false,
+  "targets": "self",
+  "range": "",
+  "effect": "self_hediff",
+  "hediff": "commissar_conquest",
+  "icon": "",
+  "description": "自身的 SPEED 在 3 回合内爆发式增加 8 点。CD6，AP0，不结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

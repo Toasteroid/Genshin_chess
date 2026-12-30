@@ -402,6 +402,78 @@
         ]
       }
     },
+    "button.incendiary_bomb": {
+      "path": "res://assets/ui/button/incendiary_bomb.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud"
+      ],
+      "nine_slice": null,
+      "usage": "燃烧弹小道具/技能图标（36×36；白线风格、透明底；grants.icon 直接引用）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/incendiary_bomb.png",
+            "job_id": "imy79xqmid0f839",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              2048
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "770e0cfe44f2dcce30fbaaf9a56725acfe22b82507b1a99a3e5427aaa0e87ddf",
+            "sha256": "b9ddade75f74b216b4b65fc4c8e953423362fa836c9e0f379d10104788974f99",
+            "processing": "black_bg_luminance_alpha_crop_antialiased_downscale_36",
+            "refs": []
+          }
+        ]
+      }
+    },
+    "button.poison_gas_bomb": {
+      "path": "res://assets/ui/button/poison_gas_bomb.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud"
+      ],
+      "nine_slice": null,
+      "usage": "毒气弹小道具/技能图标（36×36；白线风格、透明底；grants.icon 直接引用）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/poison_gas_bomb.png",
+            "job_id": "imy79xqm7968cdb",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2048,
+              2048
+            ],
+            "final_size": [
+              36,
+              36
+            ],
+            "source_sha256": "ab720cfeddb01ad99776b9e98d2265d98aa9c877c0460a5d89f8ae0e24891542",
+            "sha256": "dfae30c70a24fc61b08f1b070eb6346fb6575893aad00cb2d1f8a554ee6652cf",
+            "processing": "black_bg_luminance_alpha_crop_antialiased_downscale_36",
+            "refs": []
+          }
+        ]
+      }
+    },
     "button.bandage_aid": {
       "path": "res://assets/ui/button/bandage_aid.png",
       "category": "combat_ui",

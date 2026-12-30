@@ -38,7 +38,8 @@
     "loss_on_damaged": 1,
     "loss_on_downed": 15,
     "loss_on_death_extra": 15,
-    "witness_range": 15
+    "witness_range": 15,
+    "controlled_hit_penalty_per_will": 0.01
   },
 
   "ap": {

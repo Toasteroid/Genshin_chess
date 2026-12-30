@@ -1,0 +1,14 @@
+{
+  "volume": "vol5",
+  "id": "fatui_biochemicals_filter",
+  "name": "滤毒罐",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "effect": "immune_hediff_family",
+  "immune_families": ["中毒"],
+  "icon": "",
+  "description": "被动：自身免疫【中毒】族伤害。",
+  "quote": "",
+  "schema_version": 1
+}

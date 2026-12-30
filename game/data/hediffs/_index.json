@@ -2,6 +2,8 @@
   "_comment": "Hediff 定义索引。每个条目一个文件，便于单个 Hediff 独立调平衡。",
   "files": [
     "burning.json",
+    "burning_iii.json",
+    "poison_iii.json",
     "crouch_shield.json",
     "crouch_other.json",
     "fatui_aim.json",
@@ -19,6 +21,14 @@
     "ghost_ethereal.json",
     "ghost_veil.json",
     "towerguard_mobility.json",
-    "towerguard_bulwark.json"
+    "commissar_conquest.json",
+    "commander_command_aura.json",
+    "commissar_dogma.json",
+    "info_mark.json",
+    "fear.json",
+    "poison.json",
+    "towerguard_bulwark.json",
+    "stuck_in_net.json",
+    "semion_blink.json"
   ]
 }

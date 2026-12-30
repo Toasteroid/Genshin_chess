@@ -1,0 +1,18 @@
+{
+  "volume": "vol5",
+  "_comment": "长剑，相比普通的单手剑攻击距离更远。",
+  "id": "longsword",
+  "sprite": "res://assets/equipment/weaponmelee/longsword",
+  "name": "长剑",
+  "kind": "melee",
+  "attack": 8,
+  "def_pen": 0.0,
+  "armor_pierce_rate": 0.05,
+  "armor_pierce_sum": 1,
+  "max_range": 2,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "",
+  "effects": []
+}

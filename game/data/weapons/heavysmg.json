@@ -1,0 +1,18 @@
+{
+  "volume": "vol5",
+  "_comment": "重型冲锋枪，具有连发能力，相比连发步枪增强了火力，但牺牲了一定的稳定性。",
+  "id": "heavysmg",
+  "sprite": "res://assets/equipment/weaponranged/heavysmg",
+  "name": "重型冲锋枪",
+  "kind": "ranged",
+  "attack": 3,
+  "def_pen": 0.05,
+  "armor_pierce_rate": 0.03,
+  "armor_pierce_sum": 1,
+  "max_range": 8,
+  "ammo_cap": 9,
+  "burst": 3,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/bullet_small.png",
+  "effects": []
+}

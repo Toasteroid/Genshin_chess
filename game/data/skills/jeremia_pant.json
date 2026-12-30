@@ -7,6 +7,9 @@
   "ap": 0,
   "icon": "res://assets/ui/char_skill_assets/npc_Jeremia_Chernienko_IV/skill2.png",
   "description": "AP等于1时发动。立刻让自身AP回满（回复到2）。每2回合可以使用一次。",
-  "effect": "",
-  "schema_version": 1
+  "effect": "ap_refill",
+  "schema_version": 1,
+  "require_ap": 1,
+  "targets": "self",
+  "range": "self"
 }

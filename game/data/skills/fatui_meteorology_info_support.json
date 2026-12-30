@@ -1,0 +1,19 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众工程兵【信息支援】（新增敌人单位（小型）.md 第 173 行）：为我方 3 名作战人员附加【标记】（被命中率 +15%，3 回合，蹲伏解除）。CD6，立刻结束自身回合。数据面 = targets=hostiles + max_targets（与教条的 allies 同一族，共用 HediffAlliesAction）。",
+  "id": "fatui_meteorology_info_support",
+  "name": "信息支援",
+  "kind": "active",
+  "cd": 6,
+  "ap": 2,
+  "end_turn": true,
+  "targets": "hostiles",
+  "max_targets": 3,
+  "range": "",
+  "effect": "ally_buff",
+  "hediff": "info_mark",
+  "icon": "",
+  "description": "为我方 3 名作战人员附加标记：被命中率 +15%。标记持续 3 回合，蹲伏可以立刻解除标记。CD6，立刻结束自身的回合。",
+  "quote": "",
+  "schema_version": 1
+}

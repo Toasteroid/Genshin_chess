@@ -1,0 +1,18 @@
+{
+  "_comment": "vol4 西蒙专属会攻击训练假人的被动反击：对手方每完成一个主动行动后立刻三连击（3 次 AttackAction，每次 1 发，统一开火链）。命中率不再强制必中：走假人 SHOOT × 标准距离曲线 × 目标防御/闪避链（西蒙的 45% 最终闪避、掩体、翔闪免伤都可能让这一发 MISS）；伤害走武器正常伤害链（training_rifle attack=1，对面三人 SHOOT_DIM/ARMOR=0 时每发 1 点）。触发点 = ACTION_END（技能/换弹/蹲伏…）/ MOVE_END（移动）/ SHOT_RESOLVED（攻击动作每个 AttackAction 一次，连射只算一次）；等待与结束回合不发这些点，不触发。只挂在西蒙专属假人 vol4_training_dummy_attack（SHOOT=1.0）上；维萨戈/萨拉的假人不注册此反应（用户 2026-12-27 确认）。",
+  "volume": "vol4",
+  "id": "training_counter",
+  "module": "counter_fire",
+  "label": "训练假人反击",
+  "points": [
+    "ACTION_END",
+    "MOVE_END",
+    "SHOT_RESOLVED"
+  ],
+  "ap_policy": "NONE",
+  "passive": true,
+  "params": {
+    "shots": 3
+  },
+  "description": "受到伤害时立刻对伤害来源进行一次反击。"
+}

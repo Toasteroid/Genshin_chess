@@ -1,0 +1,16 @@
+{
+  "volume": "shared",
+  "id": "info_mark",
+  "name": "标记",
+  "max_stacks": 1,
+  "duration_turns": 3,
+  "flat_per_stack": {
+    "HIT_TAKEN": 0.15
+  },
+  "cleared_by_crouch": true,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "vol5 工程兵【信息支援】施加的【标记】：被命中率 +15%（HIT_TAKEN +0.15，第 20 轮新增属性面，AttackResolver 命中链 ×(1+HIT_TAKEN)），持续 3 回合，蹲伏立刻解除。第 19 轮曾误用 SHOOT_DIM（那是减伤），已退役。",
+  "description": "被命中率 +15%（3 回合，蹲伏解除）",
+  "schema_version": 1
+}

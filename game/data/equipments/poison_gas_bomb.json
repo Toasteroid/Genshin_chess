@@ -1,0 +1,20 @@
+{
+  "volume": "shared",
+  "_comment": "毒气弹：远程小道具（slot=gear）。投掷落点 3×3 内所有单位（不分敌我，含投掷者）获得【中毒·III】；1 AP、不结束回合、每场 1 次。射程/范围/Hediff 全部数据驱动（ThrowItemAction 只按 kind=throw 分发）。",
+  "id": "poison_gas_bomb",
+  "slot": "gear",
+  "label": "毒气弹",
+  "grants": {
+    "skill": "poison_gas_bomb",
+    "kind": "throw",
+    "label": "毒气弹",
+    "icon": "res://assets/ui/button/poison_gas_bomb.png",
+    "hediff": "poison_iii",
+    "range": 8,
+    "area_radius": 1,
+    "uses_per_battle": 1,
+    "ap_cost": 1,
+    "ends_turn": false,
+    "description": "投掷毒气弹（射程：欧氏 8 格，圆与地块重叠即可）。落点 3×3 内所有单位（不分敌我）获得【中毒·III】：持续 3 回合，回合开始前受 2 点真实伤害，护盾与护甲均为 0 时改为 4 点。"
+  }
+}

@@ -7,7 +7,10 @@
   "ap": 0,
   "icon": "res://assets/ui/char_skill_assets/npc_Semion_Eghove_XIII/skill1.png",
   "description": "移动距离-2，主动性（决定每回合内出手次序）-35，但获得45%的近战和远程最终闪避率。",
-  "effect": "",
+  "effect": "vicissitude",
   "schema_version": 1,
-  "ap_max": 0
+  "ap_max": 0,
+  "final_evasion_bonus": 0.45,
+  "speed_delta": -2,
+  "motive_delta": -35
 }

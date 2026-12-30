@@ -1,0 +1,52 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 哈士奇（战犬训练员【释放战犬】的召唤物，doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。小人素材来自 textures/things/pawn/animal/husky（只有 body 层：front/back/side，用户 2026-12-29 提供）。头像 avatar_pic/avatar_circle 待头像管线生成（缺图时行动轴安静降级）。",
+  "id": "fatui_husky",
+  "codex": {
+    "tab": "enemies",
+    "order": 15
+  },
+  "name": "哈士奇",
+  "name_en": "Husky",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "fatui_husky",
+  "rank": "Normal",
+  "weapon_hint": "husky_bite",
+  "level1": {
+    "HP": 4,
+    "SPEED": 8,
+    "SHOOT": 0.0,
+    "STRIKE": 0.7,
+    "WILL": 0,
+    "MOTIVE": 195
+  },
+  "level2": {
+    "DEF": 1,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "husky_bite",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "skills": [],
+  "reactions": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/husky_body"
+  },
+  "schema_version": 1,
+  "ai_profile": "default",
+  "pressure": "战犬"
+}

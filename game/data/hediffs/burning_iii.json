@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "burning_iii",
+  "name": "燃烧·III",
+  "max_stacks": 1,
+  "duration_turns": 3,
+  "tick_damage": 2,
+  "tick_damage_alt": 4,
+  "tick_damage_alt_if": "has_guard",
+  "tick_ignores_defense": true,
+  "cleared_by_crouch": true,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "燃烧弹：每回合开始前 2 点真实伤害；若护盾或护甲任一不为 0 则改为 4 点。3 回合；燃烧族（燃烧 / 燃烧·III）新的顶掉旧的，所有燃烧都可被蹲伏清除。",
+  "description": "每回合开始前受到 2 点真实伤害；若护盾或护甲任一不为 0 则改为 4 点。持续 3 回合；蹲伏立即扑灭。",
+  "schema_version": 1
+}

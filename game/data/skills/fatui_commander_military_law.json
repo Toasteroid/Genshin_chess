@@ -1,0 +1,13 @@
+{
+  "volume": "vol5",
+  "id": "fatui_commander_military_law",
+  "name": "军法",
+  "kind": "passive",
+  "cd": 0,
+  "ap": 0,
+  "effect": "military_law",
+  "icon": "",
+  "description": "被动：立刻处决被心控的友方单位（造成等同于其当前生命值的真实伤害）。",
+  "quote": "",
+  "schema_version": 1
+}

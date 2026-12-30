@@ -1,0 +1,17 @@
+{
+  "volume": "shared",
+  "id": "semion_blink",
+  "name": "翔闪",
+  "max_stacks": 1,
+  "duration_turns": 999,
+  "advance_on_turn": false,
+  "shot_chance_multiplier": 0.8,
+  "blink_on_damage_chance": 0.5,
+  "blink_on_damage_range": 4,
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "西蒙【翔闪】飞行期间：远程最终命中率×0.8；受到伤害时 50% 免伤并由 BattleSession 瞬移到正交 4 方向 1~4 格内随机合法空格（无合法落点仍免伤不移动）。飞行状态本身由 UnitState.set_flying(-1) 负责（飞行不吃掩体）。",
+  "description": "远程最终命中率×0.8；受击 50% 免伤并瞬移 1~4 格",
+  "schema_version": 1
+}

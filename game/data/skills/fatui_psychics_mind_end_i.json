@@ -1,0 +1,26 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 巴格拉米扬元帅【心灵的终结·I】（新增敌人单位（大型）.md 第 29 行）。与灵能士兵的【心灵的终结】共用同一份 ControlAction，只差基础概率（100% vs 90%）。",
+  "id": "fatui_psychics_mind_end_i",
+  "name": "心灵的终结·I",
+  "kind": "active",
+  "cd": 7,
+  "ap": [
+    1,
+    2
+  ],
+  "end_turn": true,
+  "targets": "single",
+  "range": "infinite",
+  "effect": "control",
+  "chance_base": 1.0,
+  "will_penalty": 0.01,
+  "duration_turns": 1,
+  "heal_to_full": false,
+  "max_targets": 1,
+  "icon": "",
+  "effect_asset": "res://assets/ui/char_skill_assets/fatui_psychics/control",
+  "description": "以 100% 的基础概率控制我方任意 1 名单位（优先持有远程主武器者）：目标每 1 点 WILL 降低 1% 成功率；有控制免疫（意志如钢）则无效化；控制持续 1 回合。CD7，立刻结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

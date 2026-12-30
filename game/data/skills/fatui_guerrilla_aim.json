@@ -8,6 +8,7 @@
   "end_turn": false,
   "targets": "self",
   "range": "self",
+  "effect": "self_hediff",
   "icon": "",
   "hediff": "fatui_aim",
   "description": "使自身从当前回合起，远程命中率提高 20%，持续 2 回合。",

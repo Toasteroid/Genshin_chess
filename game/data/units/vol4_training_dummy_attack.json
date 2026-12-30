@@ -1,0 +1,58 @@
+{
+  "volume": "vol4",
+  "_comment": "vol4 西蒙专属会攻击训练假人：HP20；每次西蒙主动行动/移动/攻击后立刻三连击（3 次 AttackAction、每次 1 发）；SHOOT=1.0（远程命中率 100%），走标准命中/防御闪避链（不再 guaranteed_hit）；伤害走 training_rifle 正常伤害链（attack=1）。只用于 vol4_3_semion 的 102 号假人。",
+  "id": "vol4_training_dummy_attack",
+  "name": "训练假人",
+  "name_en": "Vol4 Semion Counter-fire Dummy",
+  "side_hint": "player",
+  "role": "support",
+  "avatar": "Alyosha",
+  "element": "anemo",
+  "rank": "Normal",
+  "level1": {
+    "HP": 20,
+    "SPEED": 3,
+    "SHOOT": 1.0,
+    "STRIKE": 0.3,
+    "WILL": 40,
+    "MOTIVE": 10
+  },
+  "level2": {
+    "DEF": 0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 0
+  },
+  "skills": [],
+  "reactions": [
+    "training_counter"
+  ],
+  "equipment": {
+    "main": "training_rifle",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "ai_profile": "default",
+  "pressure": "训练假人",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/curly",
+    "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "tints": {
+      "hair": "#8C7A66",
+      "apparel": "#5E5A54",
+      "head": "#E8DCD0",
+      "body": "#E8DCD0"
+    }
+  },
+  "schema_version": 1
+}

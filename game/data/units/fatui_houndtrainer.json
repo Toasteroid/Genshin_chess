@@ -1,0 +1,59 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众战犬训练员（doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。技能/被动随对应公用机制落地后补齐（当前 skills 为空 = 只有属性/武器/反应）；头像 avatar_pic/avatar_circle 待头像管线生成。",
+  "id": "fatui_houndtrainer",
+  "codex": {
+    "tab": "enemies",
+    "order": 14
+  },
+  "name": "愚人众战犬训练员",
+  "name_en": "Fatui Hound Trainer",
+  "side_hint": "enemy",
+  "role": "support",
+  "avatar": "fatui_houndtrainer",
+  "rank": "Elite",
+  "weapon_hint": "fatui_rifle",
+  "level1": {
+    "HP": 3,
+    "SPEED": 5,
+    "SHOOT": 0.6,
+    "STRIKE": 0.6,
+    "WILL": 0,
+    "MOTIVE": 155
+  },
+  "level2": {
+    "DEF": 1,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 3,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_rifle",
+    "side": "fatui_pistol",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_houndtrainer_release"
+  ],
+  "reactions": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_houndtrainer_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_houndtrainer_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_houndtrainer_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "default",
+  "pressure": "战犬"
+}

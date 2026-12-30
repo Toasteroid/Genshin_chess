@@ -9,6 +9,7 @@
   "end_turn": true,
   "targets": "self_and_nearest",
   "range": "unlimited",
+  "effect": "defense_buff",
   "icon": "",
   "hediff": "fatui_defense",
   "description": "使自身和直线距离最近的 1 名单位防御力提高 2，持续 3 回合。",

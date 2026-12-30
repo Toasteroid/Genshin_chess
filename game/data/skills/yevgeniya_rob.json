@@ -10,7 +10,9 @@
   ],
   "icon": "res://assets/ui/char_skill_assets/npc_Yevgeniya_Shalaev_IX/skill1.png",
   "description": "相邻于敌人时可以发动。从敌人身上偷走一件武器（必须是敌人当前未持有的）。战斗结束后且萨拉幸存，它将作为战利品。技能不造成伤害。成功率等同于近战命中率，成功发动技能后敌人当前未持有的随机1件武器不可用，战斗结束后萨拉若存活，则变为己方战利品。",
-  "effect": "",
+  "effect": "rob",
   "schema_version": 1,
-  "end_turn": true
+  "end_turn": true,
+  "targets": "single",
+  "range": "1"
 }

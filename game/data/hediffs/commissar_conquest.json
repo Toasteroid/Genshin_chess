@@ -1,0 +1,16 @@
+{
+  "volume": "shared",
+  "id": "commissar_conquest",
+  "name": "征服",
+  "max_stacks": 1,
+  "duration_turns": 3,
+  "flat_per_stack": {
+    "SPEED": 8
+  },
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": false,
+  "_comment": "vol5 政委【征服】：SPEED +8，持续 3 回合。纯 Hediff 数据（不新建 buff 系统，模块清单 §3.9）。",
+  "description": "SPEED +8（持续 3 回合）",
+  "schema_version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 巴格拉米扬元帅【威权时代】（doc/关卡说明/复仇者们/新增敌人单位（大型）.md 第 32 行）。被动：自身 HP 每次下降时，立刻在本次其他单位行动后获得自己的 1 个回合，且该回合的 2 点 AP 全部用于移动（不能用于其他任何操作）。数据面 = 这里的 ap / 被动 effect；读取者 = PassiveSkills(authority_era) → UnitState（HP 下降计数、move_only 回合标记）→ BattleSession（额外回合调度）+ TacticalAi（只许移动的站位决策）。",
+  "id": "fatui_marshal_authority_era",
+  "name": "威权时代",
+  "kind": "passive",
+  "effect": "authority_era",
+  "ap": 2,
+  "icon": "",
+  "description": "被动：自身 HP 每次下降时，立刻在本次其他单位行动后获得自己的 1 个回合；该回合的 2 点 AP 全部用于移动，不能用于其他任何操作。优先寻找我方最少单位数量、有视线的掩体后阵位。",
+  "quote": "",
+  "schema_version": 1
+}

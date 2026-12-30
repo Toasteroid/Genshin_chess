@@ -1,0 +1,61 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众指挥官（doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。技能/被动随对应公用机制落地后补齐（当前 skills 为空 = 只有属性/武器/反应）；头像 avatar_pic/avatar_circle 待头像管线生成。",
+  "id": "fatui_commander",
+  "codex": {
+    "tab": "enemies",
+    "order": 11
+  },
+  "name": "愚人众指挥官",
+  "name_en": "Fatui Commander",
+  "side_hint": "enemy",
+  "role": "support",
+  "avatar": "fatui_commander",
+  "rank": "Inscribed",
+  "weapon_hint": "heavysmg",
+  "level1": {
+    "HP": 19,
+    "SPEED": 4,
+    "SHOOT": 0.58,
+    "STRIKE": 0.63,
+    "WILL": 92,
+    "MOTIVE": 164
+  },
+  "level2": {
+    "DEF": 7,
+    "SHOOT_DIM": 0.1,
+    "STRIKE_DIM": 0.1,
+    "ARMOR": 1,
+    "SHIELD": 5,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "heavysmg",
+    "side": "longsword",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_commander_authority",
+    "fatui_commander_command",
+    "fatui_commander_military_law"
+  ],
+  "reactions": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_commander_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_commander_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_commander_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "default",
+  "pressure": "指挥光环"
+}

@@ -71,6 +71,28 @@
       "unlocks_from": [
         "vol2"
       ]
+    },
+    "vol4": {
+      "title": "第一次军事演习·下",
+      "levels": [
+        "fairy_village_trainground_2"
+      ],
+      "story_files": [],
+      "checklist": "doc/关卡说明/第一次军事演习-下/手测清单.md",
+      "unlocks_from": [
+        "vol3"
+      ]
+    },
+    "vol5": {
+      "title": "复仇者们",
+      "levels": [
+        "winter_palace_01"
+      ],
+      "story_files": [],
+      "checklist": "doc/关卡说明/复仇者们/手测清单.md",
+      "unlocks_from": [
+        "vol4"
+      ]
     }
   }
 }

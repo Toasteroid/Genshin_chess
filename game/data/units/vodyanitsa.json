@@ -91,9 +91,6 @@
     "gear": "bandage"
   },
   "_reaction_comment": "T-103：该角色拥有的回合外行动 id（data/reactions/*.json）。武器定义也有同名字段，两者取并集。",
-  "reactions": [
-    "overwatch"
-  ],
   "_balance_comment": "2026-11-25 用户按平衡性 + 人设调整后的属性（以 doc/人物技能/ 文档为准），旧的占位值已废弃。",
   "element": "hydro",
   "skills": [
@@ -105,5 +102,6 @@
   "name_en": "Vodyanitsa",
   "schema_version": 1,
   "pressure": "控制支援",
-  "ai_profile": "default"
+  "ai_profile": "default",
+  "reactions": []
 }

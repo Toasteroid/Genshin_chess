@@ -1,0 +1,56 @@
+{
+  "volume": "vol4",
+  "_comment": "vol4 维萨戈专属 20 血假人（104 号）：SHOOT=0.01（远程命中率 1%）；不注册反击反应（用户 2026-12-27 确认：不反击，只作为【颅具链枷】目标）；保留训练用步枪数据。与 6 血被动假人 103 横向分开摆放。",
+  "id": "vol4_training_dummy_visage",
+  "name": "训练假人",
+  "name_en": "Vol4 Visage Training Dummy",
+  "side_hint": "player",
+  "role": "support",
+  "avatar": "Alyosha",
+  "element": "anemo",
+  "rank": "Normal",
+  "level1": {
+    "HP": 20,
+    "SPEED": 3,
+    "SHOOT": 0.01,
+    "STRIKE": 0.3,
+    "WILL": 40,
+    "MOTIVE": 10
+  },
+  "level2": {
+    "DEF": 0,
+    "SHOOT_DIM": 0,
+    "STRIKE_DIM": 0,
+    "ARMOR": 0,
+    "SHIELD": 0,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_cap": 0
+  },
+  "skills": [],
+  "reactions": [],
+  "equipment": {
+    "main": "training_rifle",
+    "side": null,
+    "armor": null,
+    "gear": null
+  },
+  "ai_profile": "default",
+  "pressure": "训练假人",
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_male",
+    "head": "res://assets/ui/pawns/preset/heads/male/male_average_pointy",
+    "hair": "res://assets/ui/pawns/preset/hairs/curly",
+    "apparel": "res://assets/ui/pawns/preset/apparel/shirtbasic/shirtbasic_male",
+    "headgear": "res://assets/ui/pawns/preset/apparel/advancedhelmet/advancedhelmet",
+    "tints": {
+      "hair": "#8C7A66",
+      "apparel": "#5E5A54",
+      "head": "#E8DCD0",
+      "body": "#E8DCD0"
+    }
+  },
+  "schema_version": 1
+}

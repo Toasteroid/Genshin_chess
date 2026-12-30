@@ -1,0 +1,66 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 BOSS 薇斯纳 Alter（第七近卫军制服）—— doc/关卡说明/复仇者们/新增敌人单位（大型）.md 第 42–83 行。已落地：【暴风】；未落地（后续批次）：【翔风剑】【视差】【偏差打击】+ BOSS 的 4 回合固定行动循环（见模块清单 §3.12）。小人与头像暂借 Vesna 资源，专用美术待 game_material 管线生成。",
+  "id": "Vesna_alter",
+  "codex": {
+    "tab": "enemies",
+    "order": 17
+  },
+  "name": "薇斯纳 Alter",
+  "name_en": "Vesna Alter",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "Vesna_Alter",
+  "rank": "BOSS",
+  "weapon_hint": "fatui_inscribed_lasergun",
+  "level1": {
+    "HP": 42,
+    "SPEED": 14,
+    "SHOOT": 0.85,
+    "STRIKE": 0.85,
+    "WILL": 999,
+    "MOTIVE": 164
+  },
+  "level2": {
+    "DEF": 8,
+    "SHOOT_DIM": 0.15,
+    "STRIKE_DIM": 0.15,
+    "ARMOR": 1,
+    "SHIELD": 7,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "fatui_inscribed_lasergun",
+    "side": "fatui_inscribed_sword",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "vesna_alter_storm",
+    "vesna_alter_wind_sword",
+    "vesna_alter_parallax",
+    "vesna_alter_slash"
+  ],
+  "action_cycle": [
+    "vesna_alter_wind_sword",
+    "vesna_alter_parallax",
+    "vesna_alter_slash",
+    "vesna_alter_storm"
+  ],
+  "reactions": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/preset/bodies/naked_female",
+    "head": "res://assets/ui/pawns/preset/heads/female/female_average_normal",
+    "apparel": "res://assets/ui/pawns/game_char_body/vesna_alter_Female",
+    "hair": "res://assets/ui/pawns/game_char_hair/vesna_alter"
+  },
+  "schema_version": 1,
+  "ai_profile": "default",
+  "pressure": "全屏压制"
+}

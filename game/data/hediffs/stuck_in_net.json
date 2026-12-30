@@ -1,0 +1,19 @@
+{
+  "volume": "shared",
+  "id": "stuck_in_net",
+  "name": "被困网中",
+  "max_stacks": 1,
+  "duration_turns": 1,
+  "advance_on_turn": false,
+  "immobilize": true,
+  "final_evasion_multiplier": 0.5,
+  "lose_turn_to_remove": true,
+  "cleared_by_crouch": false,
+  "grants_crouch": false,
+  "is_debuff": true,
+  "_comment": "车尔尼【掷网】：无法主动移动；最终总闪避率×0.5（含最终闪避加成、clamp 之后相乘）；拥有者下一个自身回合开始时整回合用于解网（TurnStartAction 把 AP 压到 0 并移除本 Hediff）。",
+  "description": "无法移动；最终闪避率减半；下一个自身回合整回合用于解开渔网",
+  "schema_version": 1,
+  "overlay_style": "spider_web",
+  "overlay_scale": 1.25
+}

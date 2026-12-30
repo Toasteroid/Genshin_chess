@@ -1,0 +1,24 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 BOSS 薇斯纳 Alter【暴风】（新增敌人单位（大型）.md 第 78 行 + 模块清单 §3.4）：对场上除自己以外的所有单位向地图正下方强制失衡位移 9~12 格，不造成伤害。施放者免疫自己的技能；结束自身回合。位移复用 Displacement + ImbalanceField（不另写击退）。",
+  "id": "vesna_alter_storm",
+  "name": "暴风",
+  "kind": "active",
+  "cd": 0,
+  "ap": [
+    2
+  ],
+  "end_turn": true,
+  "targets": "all",
+  "range": "infinite",
+  "effect": "storm",
+  "direction": "down",
+  "min_steps": 9,
+  "max_steps": 12,
+  "max_targets": 0,
+  "icon": "",
+  "effect_asset": "res://assets/ui/char_skill_assets/Vesna_Alter/skill4",
+  "description": "对场上除自己以外的所有单位向地图正下方强制失衡位移 9~12 格，不造成伤害。施放者免疫自己的技能。结束自身回合。",
+  "quote": "",
+  "schema_version": 1
+}

@@ -61,5 +61,6 @@
   },
   "schema_version": 1,
   "pressure": "远程闪避",
-  "ai_profile": "default"
+  "ai_profile": "default",
+  "reactions": []
 }

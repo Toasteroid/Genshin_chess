@@ -1,0 +1,18 @@
+{
+  "volume": "vol4",
+  "_comment": "vol4 训练假人武器（西蒙反击假人使用）：无限弹匣（ammo_cap 0 = 无限；每次开火 1 发）、attack=1。命中与伤害全部走统一正常链路：命中率 = 假人 SHOOT × 标准距离曲线 × 目标防御/闪避链；伤害经目标护甲/减伤后结算（对面三人 SHOOT_DIM/ARMOR=0 时为每发 1 点）。",
+  "id": "training_rifle",
+  "sprite": "res://assets/equipment/weaponranged/survivalrifle",
+  "name": "训练用步枪",
+  "kind": "ranged",
+  "attack": 1,
+  "def_pen": 0,
+  "armor_pierce_rate": 0,
+  "armor_pierce_sum": 0,
+  "max_range": 8,
+  "ammo_cap": 0,
+  "burst": 1,
+  "accuracy_profile": [],
+  "projectile": "res://assets/projectile/bullet_small.png",
+  "effects": []
+}

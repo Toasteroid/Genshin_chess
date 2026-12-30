@@ -1,0 +1,20 @@
+{
+  "volume": "vol5",
+  "id": "vesna_alter_parallax",
+  "name": "视差轰炸",
+  "kind": "active",
+  "cd": 0,
+  "ap": 2,
+  "end_turn": true,
+  "targets": "single",
+  "max_targets": 1,
+  "range": "unlimited",
+  "effect": "area_strike",
+  "strike_shape": "parallax",
+  "radius": 4,
+  "damage": 12,
+  "icon": "",
+  "description": "两个 9×9（去四角）轰炸区；施放者下个自己回合开始时对区内人员造成 12 点必中伤害。",
+  "quote": "",
+  "schema_version": 1
+}

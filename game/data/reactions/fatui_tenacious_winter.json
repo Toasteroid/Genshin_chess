@@ -1,0 +1,17 @@
+{
+  "_comment": "vol5 愚人众工程兵（fatui_meteorology）【百折不挠的至冬人】：受到伤害后若伤害来源处于自身近战范围内，立刻进行一次近战攻击。复用现有 CounterFireModule（module=counter_fire + params.trigger=damaged）：插入点只有 DAMAGE_DEALT（subject=自己、actor=伤害来源），范围/视线/命中/伤害全部与统一开火链同口径（AttackAction → CombatFireService → AttackResolver），0 AP、不耗弹药、同一条攻击只反击一次。",
+  "volume": "vol5",
+  "id": "fatui_tenacious_winter",
+  "module": "counter_fire",
+  "label": "百折不挠的至冬人",
+  "points": [
+    "DAMAGE_DEALT"
+  ],
+  "ap_policy": "NONE",
+  "passive": true,
+  "params": {
+    "trigger": "damaged",
+    "shots": 1
+  },
+  "description": "受到伤害后若来源处于自身近战范围内，立刻进行一次近战攻击。"
+}

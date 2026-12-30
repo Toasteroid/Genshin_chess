@@ -1,0 +1,63 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 伊万·赫里斯托福罗维奇·巴格拉米扬元帅（doc/关卡说明/复仇者们/新增敌人单位（大型）.md 第 1–38 行）—— 本作第一个 Inscribed 级敌人。已落地：属性/武器/【一心三用】（被动数据面）/【心灵的终结·I】；未落地（后续批次）：【威权时代】（掉血后额外移动回合）、【有限自卫】（HP 0 撤到地图边缘）。小人与头像暂用灵能士兵资源，专用美术待 game_material 管线生成。",
+  "id": "fatui_psychics_marshal",
+  "codex": {
+    "tab": "enemies",
+    "order": 10
+  },
+  "name": "巴格拉米扬元帅",
+  "name_en": "Marshal Bagramyan",
+  "side_hint": "enemy",
+  "role": "strike",
+  "avatar": "fatui_psychics",
+  "rank": "Inscribed",
+  "weapon_hint": "Chosen_DisruptorRifle",
+  "level1": {
+    "HP": 22,
+    "SPEED": 3,
+    "SHOOT": 0.7,
+    "STRIKE": 0.65,
+    "WILL": 274,
+    "MOTIVE": 91
+  },
+  "level2": {
+    "DEF": 2,
+    "SHOOT_DIM": 0.1,
+    "STRIKE_DIM": 0.1,
+    "ARMOR": 1,
+    "SHIELD": 7,
+    "DMGMUL": 0,
+    "DMGPLUS": 0
+  },
+  "level3": {
+    "shield_skill_cap": 0,
+    "shield_charges": 0,
+    "is_cryo_awake": false
+  },
+  "equipment": {
+    "main": "Chosen_DisruptorRifle",
+    "side": "fatui_inscribed_lance",
+    "armor": null,
+    "gear": null
+  },
+  "skills": [
+    "fatui_marshal_multi_shot",
+    "fatui_marshal_authority_era",
+    "fatui_psychics_mind_end_i"
+  ],
+  "reactions": [],
+  "pawn": {
+    "body": "res://assets/ui/pawns/enemy/done/fatui_psychics_body",
+    "head": "res://assets/ui/pawns/enemy/done/fatui_psychics_head",
+    "apparel": "res://assets/ui/pawns/enemy/done/fatui_psychics_apparel",
+    "tints": {
+      "body": "#F1D9C6"
+    }
+  },
+  "schema_version": 1,
+  "ai_profile": "default",
+  "pressure": "心控",
+  "death_visual": "stand",
+  "_death_visual_comment": "用户 2026-12-30 第 2 轮 bug 9：元帅被击杀后不显示尸体，小人立刻以平常移动速度走到地图中部上边缘消失（vol5_6 剧本 stage_walk + remove_unit）。"
+}

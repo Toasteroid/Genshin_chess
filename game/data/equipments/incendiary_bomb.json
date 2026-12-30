@@ -1,0 +1,20 @@
+{
+  "volume": "shared",
+  "_comment": "燃烧弹：远程小道具（slot=gear）。投掷落点 3×3 内所有单位（不分敌我，含投掷者）获得【燃烧·III】；1 AP、不结束回合、每场 1 次。空地格播一次地块燃烧特效。射程/范围/Hediff 全部数据驱动（ThrowItemAction 只按 kind=throw 分发）。",
+  "id": "incendiary_bomb",
+  "slot": "gear",
+  "label": "燃烧弹",
+  "grants": {
+    "skill": "incendiary_bomb",
+    "kind": "throw",
+    "label": "燃烧弹",
+    "icon": "res://assets/ui/button/incendiary_bomb.png",
+    "hediff": "burning_iii",
+    "range": 8,
+    "area_radius": 1,
+    "uses_per_battle": 1,
+    "ap_cost": 1,
+    "ends_turn": false,
+    "description": "投掷燃烧弹（射程：欧氏 8 格，圆与地块重叠即可）。落点 3×3 内所有单位（不分敌我）获得【燃烧·III】：持续 3 回合，回合开始前受 2 点真实伤害，护盾或护甲任一不为 0 时改为 4 点；蹲伏可立刻扑灭。"
+  }
+}

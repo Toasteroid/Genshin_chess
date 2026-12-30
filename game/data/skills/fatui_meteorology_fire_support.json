@@ -1,0 +1,21 @@
+{
+  "volume": "vol5",
+  "_comment": "vol5 愚人众工程兵【火力支援】（新增敌人单位（小型）.md 第 175 行）：以 3 名我方（玩家方）作战人员为中心，各自标定 3×3 轰炸区（同燃烧羽翼的落弹样式）；施放者下一个自己回合开始时，对所有轰炸区内的人员造成 12 点必中伤害（可被护甲、护盾、减伤抵挡）。CD6，立刻结束自身回合。数据面 = effect=area_strike + targets=hostiles + max_targets=3 + radius=1 + skip_corners=false（3×3 实心）。",
+  "id": "fatui_meteorology_fire_support",
+  "name": "火力支援",
+  "kind": "active",
+  "cd": 6,
+  "ap": 2,
+  "end_turn": true,
+  "targets": "hostiles",
+  "max_targets": 3,
+  "range": "",
+  "effect": "area_strike",
+  "radius": 1,
+  "skip_corners": false,
+  "damage": 12,
+  "icon": "",
+  "description": "以 3 名我方作战人员为中心，各自标定 3×3 轰炸区；自身下一个回合开始时，对所有轰炸区内的人员造成 12 点必中伤害（可被护甲、护盾、减伤抵挡）。CD6，立刻结束自身的回合。",
+  "quote": "",
+  "schema_version": 1
+}
