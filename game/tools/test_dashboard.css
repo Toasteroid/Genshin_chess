@@ -282,6 +282,26 @@ main { display: flex; flex-direction: column; gap: 16px; }
 .load-title { font-family: var(--font-display); font-size: 17px; color: var(--gold-bright); letter-spacing: 1px; }
 .load-reason { margin-top: 2px; font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
 .load-reason b { color: var(--frost); font-weight: 500; }
+.cap-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; padding: 8px 10px; border: 1px solid rgba(244, 210, 122, 0.14); border-radius: 10px; background: rgba(6, 11, 16, 0.55); }
+.cap-label { font-size: 11px; letter-spacing: 1px; color: var(--muted); white-space: nowrap; }
+#cpuCapSlider { -webkit-appearance: none; appearance: none; flex: 1; min-width: 130px; width: auto; height: 18px; margin: 0; padding: 0; border: none; background: transparent; cursor: pointer; }
+#cpuCapSlider::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, rgba(244, 210, 122, 0.26), rgba(127, 196, 255, 0.22)); }
+#cpuCapSlider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--gold-bright); border: 1px solid #4a3713; box-shadow: 0 0 10px rgba(244, 210, 122, 0.45); cursor: pointer; }
+#cpuCapSlider::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, rgba(244, 210, 122, 0.26), rgba(127, 196, 255, 0.22)); }
+#cpuCapSlider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold-bright); border: 1px solid #4a3713; box-shadow: 0 0 10px rgba(244, 210, 122, 0.45); cursor: pointer; }
+#cpuCapSlider:disabled { opacity: 0.45; cursor: not-allowed; }
+#cpuCapSlider:focus-visible { outline: 2px solid var(--frost); outline-offset: 3px; }
+.cap-readout { display: flex; align-items: center; gap: 6px; margin-left: auto; white-space: nowrap; }
+.cap-value { font-family: var(--font-num); font-size: 22px; line-height: 1; color: var(--gold-bright); letter-spacing: 0.6px; font-variant-numeric: tabular-nums; }
+.cap-state { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 99px; border: 1px solid rgba(244, 210, 122, 0.22); font-size: 10.5px; color: var(--muted); }
+.cap-state.disabled { color: var(--dim); border-color: rgba(244, 210, 122, 0.14); }
+.cap-state.open { color: var(--green); border-color: rgba(143, 224, 184, 0.35); background: rgba(143, 224, 184, 0.06); }
+.cap-state.holding { color: var(--red); border-color: rgba(255, 123, 123, 0.45); background: rgba(255, 123, 123, 0.08); }
+.cap-state.recovering, .cap-state.ramping { color: var(--warn); border-color: rgba(255, 176, 122, 0.42); background: rgba(255, 176, 122, 0.06); }
+.cap-state.pending { color: var(--frost); border-color: rgba(127, 196, 255, 0.35); }
+.cap-state.archived { color: var(--frost); border-color: rgba(127, 196, 255, 0.28); }
+.cap-state.error { color: var(--red); border-color: rgba(255, 123, 123, 0.45); }
+.cap-hint { font-size: 10.5px; color: var(--dim); line-height: 1.45; margin: 0 0 8px; }
 .load-canvas-wrap { position: relative; flex: 1; min-height: 92px; border-radius: 10px; overflow: hidden; background: rgba(6, 11, 16, 0.7); border: 1px solid rgba(127, 196, 255, 0.12); }
 #loadCanvas { display: block; width: 100%; height: 108px; }
 .load-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: var(--muted); }

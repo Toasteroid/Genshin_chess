@@ -19,6 +19,10 @@
   var logCache = new Map();
   var lastFocus = null;
   var historyRefreshTimer = null;
+  var capPendingValue = null;
+  var capPostTimer = null;
+  var capPostError = null;
+  var capErrorTimer = null;
 
   function cleanText(value) {
     return String(value === undefined || value === null ? '' : value)
@@ -101,6 +105,8 @@
       startup: '启动采样', startup_load: '启动外部负载预留', steady: '负载平稳',
       cpu_underutilized: 'CPU 有余量，上调并发', cpu_saturated: 'CPU 接近饱和，保持并发',
       memory_high: '内存高压，降档', memory_pressure: '内存偏紧，降档', fixed: '固定并发',
+      cpu_cap_hold: '达到 CPU 上限，停止派发新任务', cpu_cap_recovered: '低于滞回阈值，解除暂停',
+      cpu_cap_ramp: '低于滞回阈值，逐步恢复并发', cpu_cap_steady: 'CPU 上限生效，保持派发窗口',
     };
     return map[reason] || reason || '—';
   }
@@ -115,10 +121,10 @@
 
   function scheduleRender() {
     if (renderTimer) return;
-    renderTimer = requestAnimationFrame(function () {
+    renderTimer = setTimeout(function () {
       renderTimer = null;
       render();
-    });
+    }, 60);
   }
 
   function currentState() {
@@ -250,8 +256,16 @@
     select.value = desired;
   }
 
+  function resetCapPending() {
+    if (capPostTimer) { clearTimeout(capPostTimer); capPostTimer = null; }
+    if (capErrorTimer) { clearTimeout(capErrorTimer); capErrorTimer = null; }
+    capPendingValue = null;
+    capPostError = null;
+  }
+
   function viewHistory(runId) {
     if (!runId || runId === 'live') { goLive(); return; }
+    resetCapPending();
     fetch('/api/history/' + encodeURIComponent(runId), { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('run ' + res.status); return res.json(); })
       .then(function (data) {
@@ -277,6 +291,7 @@
     selectedSuite = null;
     selectedTaskId = null;
     drawerLogTaskKey = null;
+    resetCapPending();
     logCache.clear();
     closeDrawer();
     viewState = liveState;
@@ -328,6 +343,59 @@
     var doneTasks = Number(progress.doneTasks);
     if (!Number.isFinite(doneTasks)) doneTasks = tasks.filter(function (x) { return x.status === 'passed' || x.status === 'failed' || x.status === 'timeout'; }).length;
     return { totalSuites: totalSuites, doneSuites: doneSuites, totalTasks: totalTasks, doneTasks: doneTasks, suites: suites, tasks: tasks };
+  }
+
+  function capStateLabel(state) {
+    var map = {
+      disabled: '不限制', open: '上限生效', holding: '超限，暂停派发', recovering: '恢复中',
+      ramping: '恢复中，逐步加并发', pending: '保存中…', archived: '历史快照，只读', error: '设置失败',
+    };
+    return map[state] || '上限生效';
+  }
+
+  function updateCapDisplay(percent, state) {
+    setText('cpuCapValue', percent + '%');
+    var badge = $('cpuCapState');
+    if (badge) {
+      badge.textContent = capStateLabel(state);
+      badge.className = 'cap-state ' + (state || 'open');
+    }
+  }
+
+  function postCpuCap(value) {
+    if (isArchived()) return;
+    var targetValue = Math.round(Number(value) || 100);
+    fetch('/api/cpu-cap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ percent: targetValue }),
+    })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (result) {
+        if (!result.ok || !result.data || !result.data.ok) {
+          throw new Error(result.data && result.data.error ? result.data.error : 'rejected');
+        }
+        capPostError = null;
+        if (capErrorTimer) { clearTimeout(capErrorTimer); capErrorTimer = null; }
+        capPendingValue = null;
+        fetchStateOnce();
+        scheduleRender();
+      })
+      .catch(function (error) {
+        capPostError = String(error && error.message ? error.message : error);
+        capPendingValue = null;
+        if (capErrorTimer) clearTimeout(capErrorTimer);
+        capErrorTimer = setTimeout(function () {
+          capErrorTimer = null;
+          capPostError = null;
+          scheduleRender();
+        }, 3600);
+        updateCapDisplay(targetValue, 'error');
+        fetchStateOnce();
+        scheduleRender();
+      });
   }
 
   function renderOverview(s) {
@@ -396,8 +464,25 @@
     setText('loadSamples', Array.isArray(load.samples) ? load.samples.length : 0);
     setText('loadShards', shardableCount + ' 套 / ' + totalShards + ' 片');
     setText('loadReason', '并发目标 ' + target + '，活跃 ' + active + '，' + reasonText(concurrency.reason) + '（' + (concurrency.reason || '—') + '）');
+    var cap = s.cpuCap || { percent: 100, enabled: false, holding: false, state: 'disabled', source: 'default' };
+    var capPercent = Number.isFinite(Number(cap.percent)) ? Number(cap.percent) : 100;
+    var capSlider = $('cpuCapSlider');
+    var archived = isArchived();
+    if (capSlider) {
+      capSlider.disabled = archived;
+      if (archived || (capPendingValue === null && document.activeElement !== capSlider)) {
+        capSlider.value = String(capPercent);
+      }
+    }
+    var shownCapPercent = archived ? capPercent : (capPendingValue !== null ? capPendingValue : capPercent);
+    var capBadgeState = archived ? 'archived' : (capPendingValue !== null ? 'pending' : (capPostError ? 'error' : (cap.state || (cap.enabled ? 'open' : 'disabled'))));
+    updateCapDisplay(shownCapPercent, capBadgeState);
+    setText('loadCapAllowed', cap.enabled ? String(cap.allowedWorkers !== undefined && cap.allowedWorkers !== null ? cap.allowedWorkers : '—') : '不限制');
     var chip = $('adaptiveChip');
-    if (chip) chip.textContent = (concurrency.mode === 'fixed' ? 'FIXED，' : 'AUTO，') + target;
+    if (chip) {
+      if (cap.enabled) chip.textContent = '上限 ' + capPercent + '%，目标 ' + target;
+      else chip.textContent = (concurrency.mode === 'fixed' ? 'FIXED ' : 'AUTO ') + target;
+    }
     drawSparkline(s);
   }
 
@@ -481,6 +566,19 @@
     drawLine('memUsedPct', 'rgba(127, 196, 255, 0.86)', 1.6, false);
     drawLine('busyPct', 'rgba(249, 224, 140, 0.95)', 1.8, false);
     drawLine('target', 'rgba(143, 224, 184, 0.75)', 1.3, true);
+    var capData = s.cpuCap || {};
+    if (capData.enabled && Number.isFinite(Number(capData.percent))) {
+      var capY = yOf(Number(capData.percent));
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 123, 123, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, capY);
+      ctx.lineTo(width - padR, capY);
+      ctx.stroke();
+      ctx.restore();
+    }
     // endpoint dots
     for (var k = 0; k < 2; k += 1) {
       var key = k === 0 ? 'busyPct' : 'memUsedPct';
@@ -909,6 +1007,28 @@
       sort.addEventListener('change', function () {
         currentSort = sort.value || 'default';
         scheduleRender();
+      });
+    }
+    var capSlider = $('cpuCapSlider');
+    if (capSlider) {
+      capSlider.addEventListener('input', function () {
+        var v = Math.max(50, Math.min(100, Math.round(Number(capSlider.value) || 100)));
+        capPendingValue = v;
+        capPostError = null;
+        updateCapDisplay(v, 'pending');
+        if (capPostTimer) clearTimeout(capPostTimer);
+        capPostTimer = setTimeout(function () { capPostTimer = null; postCpuCap(v); }, 180);
+      });
+      capSlider.addEventListener('change', function () {
+        var v = Math.max(50, Math.min(100, Math.round(Number(capSlider.value) || 100)));
+        if (capPendingValue !== null) {
+          capPendingValue = v;
+          if (capPostTimer) { clearTimeout(capPostTimer); capPostTimer = null; }
+          postCpuCap(v);
+        }
+      });
+      capSlider.addEventListener('blur', function () {
+        if (capPendingValue === null) scheduleRender();
       });
     }
     var body = $('suiteBody');

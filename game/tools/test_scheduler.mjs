@@ -32,6 +32,7 @@ function parseArgs(argv) {
     noLock: false,
     lockFile: null,
     lingerMs: 0,
+    cpuCap: null,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -52,6 +53,8 @@ function parseArgs(argv) {
     else if (arg === '--lock-file') { i += 1; opts.lockFile = argv[i] || null; }
     else if (arg.startsWith('--linger-ms=')) opts.lingerMs = Math.max(0, Number(arg.slice('--linger-ms='.length)) || 0);
     else if (arg === '--linger-ms') { i += 1; opts.lingerMs = Math.max(0, Number(argv[i]) || 0); }
+    else if (arg.startsWith('--cpu-cap=')) opts.cpuCap = arg.slice('--cpu-cap='.length);
+    else if (arg === '--cpu-cap') { i += 1; opts.cpuCap = argv[i] === undefined ? '' : argv[i]; }
   }
   return opts;
 }
@@ -63,8 +66,9 @@ function printHelp() {
   console.log('  --workers <n>        fixed concurrency (0/omitted = auto by load)');
   console.log('  --port <n>           dashboard port (default 8787; 0 = ephemeral)');
   console.log('  --no-ui              disable built-in HTTP/SSE dashboard');
-  console.log('  --no-history         do not read/write local history');
-  console.log('  --data-dir <dir>     history data directory');
+  console.log('  --cpu-cap <percent>  CPU usage cap 50..100 (100 = unlimited; overrides saved setting)');
+  console.log('  --no-history         do not read/write local history or local settings');
+  console.log('  --data-dir <dir>     history/settings data directory');
   console.log('  --no-lock            disable single-instance lock');
   console.log('  --lock-file <path>   override lock file path');
   console.log('  --linger-ms <n>      keep UI server alive after run for inspection');
@@ -133,6 +137,42 @@ function makeRunId() {
   return String(Date.now()) + '-' + process.pid;
 }
 
+function createSettingsStore(opts) {
+  const enabled = !opts.noHistory;
+  const dataDir = opts.dataDir || defaultDataDir();
+  const file = path.join(dataDir, 'settings.json');
+  let cpuCapPercent = null;
+  if (enabled) {
+    try {
+      if (fs.existsSync(file)) {
+        const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+        const value = lib.normalizeCpuCapPercent(raw && raw.cpu_cap_percent);
+        if (value !== null) cpuCapPercent = value;
+      }
+    } catch {
+      cpuCapPercent = null;
+    }
+  }
+  return {
+    enabled,
+    file,
+    getCpuCapPercent() { return cpuCapPercent; },
+    setCpuCapPercent(percent) {
+      const value = lib.normalizeCpuCapPercent(percent);
+      if (value === null) return false;
+      cpuCapPercent = value;
+      if (!enabled) return true;
+      try {
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(file, JSON.stringify({ schema_version: 1, cpu_cap_percent: value, updated_at: nowStamp() }, null, 2) + '\n');
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
 function createHistoryStore(opts, config) {
   const enabled = !opts.noHistory;
   const dataDir = opts.dataDir || defaultDataDir();
@@ -178,6 +218,7 @@ function createHistoryStore(opts, config) {
       failureCount: Array.isArray(run.failures) ? run.failures.length : 0,
       git: run.git || {},
       command: run.command || {},
+      cpuCap: run.cpuCap || null,
       suiteDurations: run.suiteDurations || {},
     };
   }
@@ -273,6 +314,17 @@ async function main() {
     return 0;
   }
   const config = lib.loadConfig(projectDir);
+  const capCfg = config.cpu_cap || {};
+  const capMin = Math.max(1, Number(capCfg.min_percent) || lib.CPU_CAP_MIN);
+  const capMax = Math.max(capMin, Number(capCfg.max_percent) || lib.CPU_CAP_MAX);
+  if (opts.cpuCap !== null && opts.cpuCap !== undefined) {
+    const normalized = lib.normalizeCpuCapPercent(opts.cpuCap, capMin, capMax);
+    if (normalized === null) {
+      console.error('[scheduler] invalid --cpu-cap: ' + opts.cpuCap + ' (expected integer ' + capMin + '..' + capMax + ')');
+      return 2;
+    }
+    opts.cpuCap = normalized;
+  }
   const godotPath = process.env.GMAT_GODOT || config.godot;
   const tests = lib.discoverTestFiles(testsDir, opts.filter);
   const lock = acquireLock(opts);
@@ -286,6 +338,7 @@ async function main() {
   }
 
   const historyStore = createHistoryStore(opts, config);
+  const settingsStore = createSettingsStore(opts);
   const plan = lib.buildPlan({
     tests,
     testsDir,
@@ -327,6 +380,29 @@ async function main() {
     });
     currentReason = 'startup_load';
   }
+  const capDefault = lib.normalizeCpuCapPercent(capCfg.default_percent, capMin, capMax);
+  const capHysteresis = Math.max(0, Number(capCfg.hysteresis_pct) || 5);
+  const capRampWorkers = Math.max(1, Number(capCfg.ramp_workers) || 2);
+  let capPercent = 100;
+  let capSource = 'default';
+  if (opts.cpuCap !== null && opts.cpuCap !== undefined) {
+    capPercent = opts.cpuCap;
+    capSource = 'cli';
+  } else {
+    const persistedCap = lib.normalizeCpuCapPercent(settingsStore.getCpuCapPercent(), capMin, capMax);
+    if (persistedCap !== null) {
+      capPercent = persistedCap;
+      capSource = 'persisted';
+    } else {
+      capPercent = capDefault === null ? lib.CPU_CAP_DEFAULT : capDefault;
+      capSource = 'default';
+    }
+  }
+  let cpuCapHolding = false;
+  let cpuCapAllowed = lib.initialCapAllowed({ baseTarget: targetWorkers, capPercent });
+  let cpuCapState = capPercent < 100 ? 'open' : 'disabled';
+  let cpuCapReason = '';
+  function capEnabled() { return capPercent < 100; }
 
   const shardPlans = {};
   for (const [suite, choice] of Object.entries(plan.shardPlans)) {
@@ -358,6 +434,7 @@ async function main() {
     command: {
       filter: opts.filter,
       workers: fixedWorkers > 0 ? fixedWorkers : 'auto',
+      cpuCap: capPercent,
       shards: shardPlans,
     },
     wallSeconds: 0,
@@ -370,12 +447,30 @@ async function main() {
       totalTasks: plan.tasks.length,
     },
     concurrency: {
-      target: targetWorkers,
+      target: capEnabled() ? Math.min(targetWorkers, cpuCapAllowed) : targetWorkers,
       active: 0,
       min: minWorkers,
       max: maxWorkers,
       mode: fixedWorkers > 0 ? 'fixed' : 'auto',
-      reason: currentReason,
+      reason: capEnabled() ? 'cpu_cap_steady' : currentReason,
+      baseTarget: targetWorkers,
+      baseReason: currentReason,
+    },
+    cpuCap: {
+      percent: capPercent,
+      enabled: capEnabled(),
+      source: capSource,
+      minPercent: capMin,
+      maxPercent: capMax,
+      step: lib.CPU_CAP_STEP,
+      hysteresisPct: capHysteresis,
+      rampWorkers: capRampWorkers,
+      holding: cpuCapHolding,
+      allowedWorkers: capEnabled() ? Math.min(cpuCapAllowed, targetWorkers) : targetWorkers,
+      state: capEnabled() ? 'open' : 'disabled',
+      resumeThresholdPct: capEnabled() ? Math.max(0, capPercent - capHysteresis) : null,
+      baseTarget: targetWorkers,
+      baseReason: currentReason,
     },
     load: {
       cpuCount,
@@ -479,6 +574,56 @@ async function main() {
     return { text: '', note: 'no retained log for this task in history' };
   };
 
+  function applyCpuCapChange(percent, source = 'dashboard', persist = true) {
+    const normalized = lib.normalizeCpuCapPercent(percent, capMin, capMax);
+    if (normalized === null) {
+      return { ok: false, error: 'CPU cap must be an integer between ' + capMin + ' and ' + capMax };
+    }
+    const wasEnabled = capEnabled();
+    const previous = capPercent;
+    capPercent = normalized;
+    if (source) capSource = source;
+    if (!capEnabled()) {
+      cpuCapHolding = false;
+      cpuCapAllowed = targetWorkers;
+      cpuCapState = 'disabled';
+      cpuCapReason = '';
+    } else {
+      const latest = state.load.samples.length ? state.load.samples[state.load.samples.length - 1] : null;
+      const latestBusy = latest && Number.isFinite(Number(latest.busyPct)) ? Number(latest.busyPct) : (Number(state.load.busyPct) || 0);
+      const resume = Math.max(0, capPercent - capHysteresis);
+      cpuCapAllowed = Math.max(1, Math.min(targetWorkers, cpuCapAllowed));
+      if (!wasEnabled) {
+        cpuCapAllowed = lib.initialCapAllowed({ baseTarget: targetWorkers, capPercent });
+        cpuCapHolding = latestBusy >= capPercent;
+        cpuCapState = cpuCapHolding ? 'holding' : 'open';
+        cpuCapReason = cpuCapHolding ? 'cpu_cap_hold' : 'cpu_cap_steady';
+      } else if (latestBusy >= capPercent) {
+        cpuCapHolding = true;
+        cpuCapState = 'holding';
+        cpuCapReason = 'cpu_cap_hold';
+      } else if (cpuCapHolding) {
+        if (latestBusy <= resume) {
+          cpuCapHolding = false;
+          cpuCapState = 'recovering';
+          cpuCapReason = 'cpu_cap_recovered';
+          cpuCapAllowed = Math.max(1, Math.min(targetWorkers, activeCount > 0 ? activeCount : capRampWorkers));
+        } else {
+          cpuCapState = 'holding';
+          cpuCapReason = 'cpu_cap_hold';
+        }
+      } else {
+        cpuCapState = 'open';
+        cpuCapReason = 'cpu_cap_steady';
+      }
+    }
+    let persisted = false;
+    if (persist) persisted = settingsStore.setCpuCapPercent(capPercent);
+    publish(true);
+    pump();
+    return { ok: true, previousPercent: previous, persisted, cpuCap: state.cpuCap };
+  }
+
   if (!opts.noUi) {
     try {
       dashboard = await startDashboardServer({
@@ -490,6 +635,7 @@ async function main() {
         onHistoryList: historyListForServer,
         onHistoryRun: historyRunForServer,
         onLogs: logsForServer,
+        onCpuCapChange: (percent) => applyCpuCapChange(percent, 'dashboard', true),
       });
       console.log('[scheduler] dashboard: ' + dashboard.url);
     } catch (error) {
@@ -512,10 +658,42 @@ async function main() {
   process.once('SIGINT', handleSignal);
   process.once('SIGTERM', handleSignal);
 
-  function publish(immediate = false) {
+  function effectiveTarget() {
+    if (!capEnabled()) return targetWorkers;
+    return Math.max(0, Math.min(targetWorkers, cpuCapAllowed));
+  }
+
+  function activeReason() {
+    if (capEnabled()) return cpuCapHolding ? 'cpu_cap_hold' : (cpuCapReason || 'cpu_cap_steady');
+    return currentReason;
+  }
+
+  function syncConcurrency() {
     state.concurrency.active = activeCount;
-    state.concurrency.target = targetWorkers;
-    state.concurrency.reason = currentReason;
+    state.concurrency.target = effectiveTarget();
+    state.concurrency.reason = activeReason();
+    state.concurrency.baseTarget = targetWorkers;
+    state.concurrency.baseReason = currentReason;
+    state.cpuCap = {
+      percent: capPercent,
+      enabled: capEnabled(),
+      source: capSource,
+      minPercent: capMin,
+      maxPercent: capMax,
+      step: lib.CPU_CAP_STEP,
+      hysteresisPct: capHysteresis,
+      rampWorkers: capRampWorkers,
+      holding: cpuCapHolding,
+      allowedWorkers: capEnabled() ? Math.min(cpuCapAllowed, targetWorkers) : targetWorkers,
+      state: capEnabled() ? (cpuCapHolding ? 'holding' : (cpuCapState || 'open')) : 'disabled',
+      resumeThresholdPct: capEnabled() ? Math.max(0, capPercent - capHysteresis) : null,
+      baseTarget: targetWorkers,
+      baseReason: currentReason,
+    };
+  }
+
+  function publish(immediate = false) {
+    syncConcurrency();
     if (dashboard) dashboard.updateState(state, immediate);
   }
 
@@ -735,16 +913,12 @@ async function main() {
   }
 
   function pump() {
-    while (runningTasks.size < targetWorkers && pendingTasks.length > 0) {
+    const limit = capEnabled() ? (cpuCapHolding ? 0 : Math.min(targetWorkers, cpuCapAllowed)) : targetWorkers;
+    while (runningTasks.size < limit && pendingTasks.length > 0) {
       const next = pendingTasks.shift();
       startTask(next);
     }
-    state.concurrency.active = runningTasks.size;
-    state.concurrency.target = targetWorkers;
-    state.concurrency.reason = currentReason;
-    if (runningTasks.size === 0 && pendingTasks.length === 0 && plan.tasks.length === 0) {
-      // handled below
-    }
+    syncConcurrency();
   }
 
   let waveFinished = false;
@@ -780,15 +954,35 @@ async function main() {
         } else {
           currentReason = 'fixed';
         }
+        if (capEnabled()) {
+          cpuCapAllowed = Math.max(1, Math.min(targetWorkers, cpuCapAllowed));
+          const capStep = lib.stepCpuCap({
+            capPercent,
+            baseTarget: targetWorkers,
+            runningWorkers: runningTasks.size,
+            allowedWorkers: cpuCapAllowed,
+            holding: cpuCapHolding,
+            busyPercent: busyPct * 100,
+            hysteresisPct: capHysteresis,
+            rampWorkers: capRampWorkers,
+          });
+          cpuCapHolding = capStep.holding;
+          cpuCapAllowed = Math.max(1, Math.min(targetWorkers, capStep.allowedWorkers));
+          cpuCapState = capStep.state;
+          cpuCapReason = capStep.reason;
+        }
         const memFreeGb = Math.round((os.freemem() / 1073741824) * 10) / 10;
         const sampleEntry = {
           t: now,
           busyPct: Math.round(busyPct * 1000) / 10,
           memUsedPct: Math.round(memUsedPct * 1000) / 10,
           memFreeGb,
-          target: targetWorkers,
+          target: effectiveTarget(),
           active: runningTasks.size,
-          reason: currentReason,
+          reason: activeReason(),
+          capPercent: capEnabled() ? capPercent : null,
+          capHolding: capEnabled() ? cpuCapHolding : false,
+          capAllowed: capEnabled() ? Math.min(cpuCapAllowed, targetWorkers) : targetWorkers,
         };
         state.load.samples.push(sampleEntry);
         if (state.load.samples.length > sampleLimit) state.load.samples.shift();
@@ -799,7 +993,7 @@ async function main() {
         state.etaSeconds = Math.round(lib.estimateEtaSeconds({
           pending: pendingTasks,
           running: Array.from(runningTasks.values()).map((entry) => ({ estimateSeconds: entry.meta.estimateSeconds, startedAt: entry.startedAt })),
-          targetWorkers,
+          targetWorkers: Math.max(1, effectiveTarget()),
         }));
         for (const entry of runningTasks.values()) {
           const ts = taskStateById.get(entry.meta.id);
@@ -900,9 +1094,8 @@ async function main() {
   };
   state.slowest = slowest;
   state.slowOver10 = slowOver10;
-  state.concurrency.active = 0;
-  state.concurrency.target = targetWorkers;
-  state.concurrency.reason = currentReason;
+  activeCount = 0;
+  syncConcurrency();
 
   // suiteDurations for future estimation (sum of task durations per suite)
   const suiteDurations = {};

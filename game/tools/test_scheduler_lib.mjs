@@ -269,6 +269,70 @@ export function aggregateShards(suite, shardResults = []) {
   return { checks, fails, summaryOk, detailLine, badLines, stuck, messages };
 }
 
+export const CPU_CAP_MIN = 50;
+export const CPU_CAP_MAX = 100;
+export const CPU_CAP_STEP = 5;
+export const CPU_CAP_DEFAULT = 100;
+
+export function normalizeCpuCapPercent(value, min = CPU_CAP_MIN, max = CPU_CAP_MAX) {
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'boolean') return null;
+  const text = String(value).trim();
+  if (!/^\d+$/.test(text)) return null;
+  const num = Number(text);
+  if (!Number.isInteger(num) || num < min || num > max) return null;
+  return num;
+}
+
+export function initialCapAllowed({ baseTarget, capPercent }) {
+  const base = Math.max(1, Math.round(Number(baseTarget) || 1));
+  const cap = Number(capPercent);
+  if (!(cap < 100)) return base;
+  const scaled = Math.round((base * Math.max(0, cap)) / 100);
+  return clamp(scaled, 1, base);
+}
+
+export function stepCpuCap({
+  capPercent,
+  baseTarget,
+  runningWorkers = 0,
+  allowedWorkers,
+  holding = false,
+  busyPercent = 0,
+  hysteresisPct = 5,
+  rampWorkers = 2,
+}) {
+  const base = Math.max(1, Math.round(Number(baseTarget) || 1));
+  const cap = Number(capPercent);
+  if (!(cap < 100)) {
+    return { enabled: false, holding: false, allowedWorkers: base, state: 'disabled', reason: '' };
+  }
+  const busy = clamp(Number(busyPercent) || 0, 0, 100);
+  const resume = Math.max(0, cap - Math.max(0, Number(hysteresisPct) || 0));
+  const step = Math.max(1, Math.round(Number(rampWorkers) || 1));
+  let allowed = clamp(Math.round(Number.isFinite(Number(allowedWorkers)) ? Number(allowedWorkers) : base), 1, base);
+  let hold = Boolean(holding);
+  if (hold) {
+    if (busy > resume) {
+      return { enabled: true, holding: true, allowedWorkers: allowed, state: 'holding', reason: 'cpu_cap_hold', resumeThresholdPct: resume };
+    }
+    let nextAllowed;
+    if (Number(runningWorkers) > 0) nextAllowed = clamp(Math.round(Number(runningWorkers)), 1, base);
+    else nextAllowed = Math.min(base, Math.max(1, step));
+    return { enabled: true, holding: false, allowedWorkers: nextAllowed, state: 'recovering', reason: 'cpu_cap_recovered', resumeThresholdPct: resume };
+  }
+  if (busy >= cap) {
+    return { enabled: true, holding: true, allowedWorkers: allowed, state: 'holding', reason: 'cpu_cap_hold', resumeThresholdPct: resume };
+  }
+  if (busy <= resume) {
+    if (allowed < base) {
+      return { enabled: true, holding: false, allowedWorkers: Math.min(base, allowed + step), state: 'ramping', reason: 'cpu_cap_ramp', resumeThresholdPct: resume };
+    }
+    return { enabled: true, holding: false, allowedWorkers: allowed, state: 'open', reason: 'cpu_cap_steady', resumeThresholdPct: resume };
+  }
+  return { enabled: true, holding: false, allowedWorkers: allowed, state: 'open', reason: 'cpu_cap_steady', resumeThresholdPct: resume };
+}
+
 export function estimateEtaSeconds({ pending = [], running = [], targetWorkers = 1 }) {
   const remPending = pending.reduce((acc, task) => acc + (Number(task.estimateSeconds) || 0), 0);
   const now = Date.now();

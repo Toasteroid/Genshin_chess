@@ -131,6 +131,32 @@ function testParsing() {
   check('estimateEtaSeconds = pending/target', Math.abs(eta - 5) < 0.001);
 }
 
+function testCpuCap() {
+  console.log('=== CPU cap controller ===');
+  check('normalize accepts 50/80/100 & strings', lib.normalizeCpuCapPercent(50) === 50 && lib.normalizeCpuCapPercent('80') === 80 && lib.normalizeCpuCapPercent(100) === 100);
+  check('normalize rejects out of range/decimal/text/empty', lib.normalizeCpuCapPercent(49) === null && lib.normalizeCpuCapPercent(101) === null && lib.normalizeCpuCapPercent('80.5') === null && lib.normalizeCpuCapPercent('abc') === null && lib.normalizeCpuCapPercent('') === null);
+  check('initial allowed 24 workers at 80/75/70/100%', lib.initialCapAllowed({ baseTarget: 24, capPercent: 80 }) === 19 && lib.initialCapAllowed({ baseTarget: 24, capPercent: 75 }) === 18 && lib.initialCapAllowed({ baseTarget: 24, capPercent: 70 }) === 17 && lib.initialCapAllowed({ baseTarget: 24, capPercent: 100 }) === 24);
+  check('initial allowed clamps min 1', lib.initialCapAllowed({ baseTarget: 1, capPercent: 50 }) === 1);
+  const disabled = lib.stepCpuCap({ capPercent: 100, baseTarget: 24, allowedWorkers: 10, holding: true, busyPercent: 99 });
+  check('cap 100 disables cap & returns base target', disabled.enabled === false && disabled.holding === false && disabled.allowedWorkers === 24 && disabled.state === 'disabled');
+  const ramp = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 19, allowedWorkers: 19, holding: false, busyPercent: 70, rampWorkers: 2 });
+  check('below resume threshold ramps +2', ramp.allowedWorkers === 21 && ramp.state === 'ramping' && ramp.reason === 'cpu_cap_ramp' && ramp.holding === false);
+  const hold = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 19, allowedWorkers: 19, holding: false, busyPercent: 80, rampWorkers: 2 });
+  check('at/above cap holds & stops dispatch', hold.holding === true && hold.allowedWorkers === 19 && hold.state === 'holding' && hold.reason === 'cpu_cap_hold');
+  const holdStay = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 19, allowedWorkers: 19, holding: true, busyPercent: 76, rampWorkers: 2 });
+  check('holding stays while busy above resume threshold', holdStay.holding === true && holdStay.reason === 'cpu_cap_hold');
+  const recover = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 12, allowedWorkers: 19, holding: true, busyPercent: 75, rampWorkers: 2 });
+  check('hysteresis resume resets allowed to running workers', recover.holding === false && recover.allowedWorkers === 12 && recover.state === 'recovering' && recover.reason === 'cpu_cap_recovered');
+  const recoverZero = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 0, allowedWorkers: 19, holding: true, busyPercent: 70, rampWorkers: 2 });
+  check('resume with zero running starts from ramp step', recoverZero.holding === false && recoverZero.allowedWorkers === 2 && recoverZero.reason === 'cpu_cap_recovered');
+  const band = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 19, allowedWorkers: 19, holding: false, busyPercent: 77, rampWorkers: 2 });
+  check('busy in hysteresis band keeps allowed & steady', band.allowedWorkers === 19 && band.state === 'open' && band.reason === 'cpu_cap_steady');
+  const toBase = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 23, allowedWorkers: 23, holding: false, busyPercent: 70, rampWorkers: 2 });
+  check('ramp clamps to base target', toBase.allowedWorkers === 24 && toBase.reason === 'cpu_cap_ramp');
+  const atBase = lib.stepCpuCap({ capPercent: 80, baseTarget: 24, runningWorkers: 24, allowedWorkers: 24, holding: false, busyPercent: 60, rampWorkers: 2 });
+  check('at base target below threshold stays steady', atBase.allowedWorkers === 24 && atBase.state === 'open' && atBase.reason === 'cpu_cap_steady');
+}
+
 function testDashboardTextPolicy() {
   console.log('=== dashboard text separator policy ===');
   const policyFiles = ['test_dashboard.html', 'test_dashboard.css', 'test_dashboard.js'];
@@ -147,6 +173,19 @@ function testDashboardTextPolicy() {
   const js = fs.readFileSync(path.join(toolsDir, 'test_dashboard.js'), 'utf8');
   check('dashboard JS has no spaced pipe separator in user text', !js.includes(' ' + pipe + ' '));
   check('dashboard JS sanitizes dynamic text (cleanText)', js.includes('function cleanText') && js.includes('String.fromCharCode(183)') && js.includes("split('|').join('，')"));
+  check('dashboard exposes CPU cap slider & API hook', html.includes('id="cpuCapSlider"') && js.includes('/api/cpu-cap') && js.includes('function postCpuCap'));
+}
+
+function testCpuCapCliRejectsInvalid() {
+  console.log('=== CPU cap CLI validation ===');
+  const scheduler = path.join(toolsDir, 'test_scheduler.mjs');
+  const result = spawnSync(process.execPath, [scheduler, '--cpu-cap', '49', '--no-ui', '--no-history', '--no-lock'], {
+    cwd: gameDir,
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  const out = String((result.stderr || '') + (result.stdout || ''));
+  check('invalid --cpu-cap exits nonzero with clear error', result.status !== 0 && out.includes('invalid --cpu-cap'));
 }
 
 function testSmokeIntegration() {
@@ -170,7 +209,9 @@ function main() {
   testShardingAndPlan();
   testAdaptive();
   testParsing();
+  testCpuCap();
   testDashboardTextPolicy();
+  testCpuCapCliRejectsInvalid();
   testSmokeIntegration();
   console.log('');
   console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项');

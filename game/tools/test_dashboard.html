@@ -83,11 +83,18 @@
           </div>
           <span id="adaptiveChip" class="adaptive-chip">AUTO</span>
         </div>
+        <div class="cap-control">
+          <label class="cap-label" for="cpuCapSlider">CPU 占用上限</label>
+          <input id="cpuCapSlider" type="range" min="50" max="100" step="5" value="100" aria-label="CPU 占用上限百分比">
+          <div class="cap-readout"><span id="cpuCapValue" class="cap-value">100%</span><span id="cpuCapState" class="cap-state disabled">不限制</span></div>
+        </div>
+        <div class="cap-hint">拖动滑块设置 CPU 占用上限。达到上限后只停止派发新任务，不会中断正在运行的测试。100% 表示不限制。</div>
         <div class="load-canvas-wrap"><canvas id="loadCanvas" width="640" height="216"></canvas></div>
         <div class="load-legend">
           <span class="legend-item"><span class="legend-swatch" style="background:#f4d27a"></span>CPU</span>
           <span class="legend-item"><span class="legend-swatch" style="background:#7fc4ff"></span>内存</span>
           <span class="legend-item"><span class="legend-swatch" style="background:#8fe0b8"></span>并发目标</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#ff7b7b"></span>CPU 上限</span>
           <span class="legend-item"><span class="legend-swatch" style="background:rgba(244,210,122,.28)"></span>采样阈值 100%</span>
         </div>
         <div class="load-metrics">
@@ -96,6 +103,7 @@
           <span>空闲内存 <b id="loadFree">—</b></span>
           <span>采样点 <b id="loadSamples">0</b></span>
           <span>自动分片 <b id="loadShards">0</b></span>
+          <span>上限允许 <b id="loadCapAllowed">不限制</b></span>
         </div>
       </article>
     </section>

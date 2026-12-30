@@ -14,6 +14,14 @@
     "startup_external_factor": 0.8,
     "sample_history_limit": 60
   },
+  "cpu_cap": {
+    "default_percent": 100,
+    "min_percent": 50,
+    "max_percent": 100,
+    "step": 5,
+    "hysteresis_pct": 5,
+    "ramp_workers": 2
+  },
   "watchdog_seconds": 45,
   "heavy_budgets": {
     "test_save_random_parity.gd": 120,

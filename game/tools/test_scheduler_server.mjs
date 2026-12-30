@@ -29,6 +29,26 @@ function sendText(res, status, text, contentType = 'text/plain; charset=utf-8') 
   res.end(text);
 }
 
+function readRequestBody(req, limit = 4096) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        const error = new Error('request body too large');
+        error.code = 'BODY_TOO_LARGE';
+        reject(error);
+        try { req.destroy(); } catch { /* ignore */ }
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
 function sendSse(res, event, payload) {
   try {
     res.write('event: ' + event + '\n');
@@ -65,6 +85,7 @@ export async function startDashboardServer(options) {
     onHistoryList,
     onHistoryRun,
     onLogs,
+    onCpuCapChange,
   } = options;
   const serverCfg = config.server || {};
   const bindHost = host || serverCfg.host || '127.0.0.1';
@@ -127,6 +148,36 @@ export async function startDashboardServer(options) {
       return;
     }
     const pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/api/cpu-cap' && req.method === 'POST') {
+      if (typeof onCpuCapChange !== 'function') {
+        sendJson(res, 503, { ok: false, error: 'cpu cap control unavailable' });
+        return;
+      }
+      let raw = '';
+      try {
+        raw = await readRequestBody(req, 4096);
+      } catch (error) {
+        if (error && error.code === 'BODY_TOO_LARGE') sendJson(res, 413, { ok: false, error: 'request body too large' });
+        else sendJson(res, 400, { ok: false, error: String(error && error.message ? error.message : error) });
+        return;
+      }
+      let parsed;
+      try {
+        parsed = raw ? JSON.parse(raw) : {};
+      } catch {
+        sendJson(res, 400, { ok: false, error: 'invalid json' });
+        return;
+      }
+      const percent = parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, 'percent') ? parsed.percent : parsed;
+      try {
+        const result = await Promise.resolve(onCpuCapChange(percent));
+        if (result && result.ok) sendJson(res, 200, result);
+        else sendJson(res, 400, result || { ok: false, error: 'invalid CPU cap' });
+      } catch (error) {
+        sendJson(res, 500, { ok: false, error: String(error && error.message ? error.message : error) });
+      }
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       sendText(res, 405, 'method not allowed');
       return;
