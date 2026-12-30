@@ -21,6 +21,29 @@ function nowStamp() {
   return new Date().toISOString();
 }
 
+function openBrowser(url) {
+  try {
+    let command;
+    let args;
+    if (process.platform === 'win32') {
+      command = 'cmd';
+      args = ['/c', 'start', '', url];
+    } else if (process.platform === 'darwin') {
+      command = 'open';
+      args = [url];
+    } else {
+      command = 'xdg-open';
+      args = [url];
+    }
+    const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true });
+    child.on('error', () => {});
+    child.unref();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function parseArgs(argv) {
   const opts = {
     filter: 'test_*.gd',
@@ -33,12 +56,14 @@ function parseArgs(argv) {
     lockFile: null,
     lingerMs: 0,
     cpuCap: null,
+    open: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--no-ui') opts.noUi = true;
+    else if (arg === '--open') opts.open = true;
     else if (arg === '--no-history') opts.noHistory = true;
     else if (arg === '--no-lock') opts.noLock = true;
     else if (arg.startsWith('--filter=')) opts.filter = arg.slice('--filter='.length);
@@ -66,6 +91,7 @@ function printHelp() {
   console.log('  --workers <n>        fixed concurrency (0/omitted = auto by load)');
   console.log('  --port <n>           dashboard port (default 8787; 0 = ephemeral)');
   console.log('  --no-ui              disable built-in HTTP/SSE dashboard');
+  console.log('  --open               open the dashboard URL in the default browser when UI is ready');
   console.log('  --cpu-cap <percent>  CPU usage cap 50..100 (100 = unlimited; overrides saved setting)');
   console.log('  --no-history         do not read/write local history or local settings');
   console.log('  --data-dir <dir>     history/settings data directory');
@@ -624,6 +650,7 @@ async function main() {
     return { ok: true, previousPercent: previous, persisted, cpuCap: state.cpuCap };
   }
 
+  if (opts.open && opts.noUi) console.log('[scheduler] WARN --open ignored because --no-ui is set');
   if (!opts.noUi) {
     try {
       dashboard = await startDashboardServer({
@@ -638,6 +665,10 @@ async function main() {
         onCpuCapChange: (percent) => applyCpuCapChange(percent, 'dashboard', true),
       });
       console.log('[scheduler] dashboard: ' + dashboard.url);
+      if (opts.open) {
+        const opened = openBrowser(dashboard.url);
+        if (!opened) console.log('[scheduler] WARN could not open default browser; open ' + dashboard.url + ' manually');
+      }
     } catch (error) {
       console.log('[scheduler] WARN dashboard disabled: ' + String(error && error.message ? error.message : error));
       dashboard = null;
