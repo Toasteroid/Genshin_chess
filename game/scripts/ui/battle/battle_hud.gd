@@ -574,10 +574,8 @@ func _on_cover_toggle_pressed() -> void:
 func _on_inspect_toggle_pressed() -> void:
 	inspect_toggle_pressed.emit()
 
-
 func _on_ai_log_toggle_pressed() -> void:
 	ai_log_toggle_pressed.emit()
-
 
 func set_ai_log_open(open: bool) -> void:
 	if ai_log_button != null:

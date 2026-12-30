@@ -35,7 +35,7 @@ func _init() -> void:
 	anchor_right = 1.0
 	anchor_top = 0.0
 	anchor_bottom = 0.0
-	offset_left = -392.0
+	offset_left = -424.0
 	offset_right = -24.0
 	offset_top = 96.0
 	offset_bottom = 200.0
@@ -59,7 +59,7 @@ func _label(text: String, color: Color, size: int = 13) -> Label:
 	var label: Label = Label.new()
 	label.text = Explainer.sanitize_for_ui(text)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	return label
@@ -238,6 +238,12 @@ func toggle_score_expanded() -> void:
 
 
 func _fit_height() -> void:
+	_apply_fit_height.call_deferred()
+
+
+func _apply_fit_height() -> void:
+	if not visible:
+		return
 	offset_bottom = offset_top + maxf(60.0, get_combined_minimum_size().y)
 
 

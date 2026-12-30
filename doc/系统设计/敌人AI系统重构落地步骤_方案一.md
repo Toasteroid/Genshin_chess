@@ -402,6 +402,11 @@
 
 **退出标准**：玩家不看代码即可从头顶/提示/意图读出每个敌人的定位与下一步；日志可逐条解释；preview 与执行一致；无新增隐藏信息。
 
+**P4 执行结果（2026-12-31，已完成；主线程单跑，无子代理）**：
+- P4.1（4e69e1e6）：AiDecision 追加角色/指令/原因码/评分项/承诺保持字段；新增 AiDecisionExplainer 与 AiDecisionLog 环形缓冲（BattleScenario 唯一所有者，AiDriver 唯一写入），中文角色/指令/动作/原因与评分项集中解释，[AI] 日志同源；test_ai_readability 扩展至 55 项。
+- P4.2（62be00e2）：AiDriver preview_decision 与 submit_one 共用决策构建（含武器选择与 BOSS 固定循环，预览无副作用）；EnemyIntent Preview 扩展角色/指令/目标/保护 HVT/集火/落点/路径/评分项/承诺；EnemyIntentPresenter 保持大回合开始快照并在玩家回合内不重算；UnitView 头顶短标签（无新美术）、EnemyIntentDetailPanel 悬停/查看选中详情、HUD AI 日志按钮与 AiDebugLogPanel 可开关调试面板；评分明细默认收起可展开，新 UI 文案无点号竖线；test_ai_intent_ui 29 项。
+- P4.3：真实场景截图已实拍并视觉复核（[P4 详情截图](../AI升级执行文档/P4_意图预告_头顶标签与详情.png)、[P4 日志面板截图](../AI升级执行文档/P4_AI决策日志面板.png)），截图工具 game/tools/showcase/p4_intent_shot.gd；STATE_OWNERS 与手测清单更新。
+- 终验：全量 348 套件 / 11853 断言 / 0 失败（WALL 170.2s），ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；P4 不改变 AI 执行行为，volume_fingerprints 不变、battle_flow_10 compare 71/0、volume_digest 并行 compare 15/15 PASS（64.0s），无需重签基线。详见 [P4 修改思路与结果](../AI升级执行文档/P4_可读性与意图预告_修改思路.md)。
 ### 阶段 P5 — 新敌人零特例接入流程固化 + 收尾验收
 
 **目标**：把维度 (4) 变成可复制流程与机械守卫，完成迁移收尾与全量验收。

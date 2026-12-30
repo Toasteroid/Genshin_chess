@@ -61,6 +61,8 @@ const INTENT_BADGE_OUTLINE_SIZE: int = 4
 const INTENT_BADGE_WIDTH: float = 128.0
 const INTENT_BADGE_HEIGHT: float = 16.0
 const INTENT_BADGE_GAP_Y: float = 22.0
+const INTENT_BADGE_FONT_PATH: String = "res://assets/fonts/SourceHanSansCN-Regular.otf"
+static var _intent_badge_font: Font = null
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
@@ -214,6 +216,13 @@ func _prewarm_draw_textures() -> void:
 	_armor_icon_texture()
 	_armor_striped_texture()
 	_armor_number_font()
+	intent_badge_font()
+
+
+static func intent_badge_font() -> Font:
+	if _intent_badge_font == null:
+		_intent_badge_font = load(INTENT_BADGE_FONT_PATH) as Font
+	return _intent_badge_font
 
 
 ## 敌人意图图标（只改表现；数据由场景算好推过来）。空串 = 收起。
@@ -251,6 +260,9 @@ func intent_badge_label() -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.clip_text = false
+	var badge_font: Font = intent_badge_font()
+	if badge_font != null:
+		label.add_theme_font_override("font", badge_font)
 	label.add_theme_font_size_override("font_size", INTENT_BADGE_FONT_SIZE)
 	label.add_theme_color_override("font_color", INTENT_BADGE_COLOR)
 	label.add_theme_color_override("font_outline_color", INTENT_BADGE_OUTLINE_COLOR)

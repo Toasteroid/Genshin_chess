@@ -1298,6 +1298,10 @@ func _ensure_intent_detail_panel() -> void:
 func _sync_enemy_intent_detail() -> void:
 	if enemy_intent_detail == null or intent_presenter == null or selection == null:
 		return
+	if ai_debug_panel != null and ai_debug_panel.visible:
+		if enemy_intent_detail.visible:
+			enemy_intent_detail.hide_panel()
+		return
 	if scenario == null or grid == null:
 		return
 	var desired_id: int = -1
