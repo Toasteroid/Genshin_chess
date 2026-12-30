@@ -1032,3 +1032,19 @@
 - **守卫**：node tools/tests/test_test_scheduler.mjs（122/0）新增 VBS 真实 WSH 启动（旧 VBS 因缺 fso 报错且 marker 不生成 → 红；新 VBS exit 0 且 marker 生成 → 绿）、VBS ASCII+CRLF 静态断言、idle 不自动跑/手动开始/重跑交接、/api/start 与 icon/favicon 路由、托盘互斥与挂接已有空闲后端并加载看板图标集成测试；Dashboard 静态断言开始按钮与 /api/start。真实入口：桌面快捷方式（wscript → VBS → 隐藏 PS → node --idle，无 wscript 弹窗、窗口句柄 0、tray icon ready source=test_dashboard_icon.ico、/api/start running）；已有测试运行时再次走 VBS 只挂接原实例（同 pid、单 scheduler、单托盘）；Edge headless 真实点击开始测试 → 运行中禁用 → 全部通过 → 重新运行新 pid 启动；截图 P2.5.5_测试调度台手动开始前.png 与 P2.5.5_测试调度台手动开始.png。
 - **复盘**：P2.5.4 只对 VBS 做静态字符串检查，未走真实 WScript 入口，违反 §14.4 真实入口断言与 §9.8 完成定义；托盘挂接路径也只测了 exit 0 没断言托盘存在，违反 §0.2 表现层断言。今后启动器/托盘改动必须带真实入口集成测试（VBS 真实执行、托盘进程与日志、窗口句柄、/api 调用）。
 - **门禁**：调度器自测 122/0；node tools/tests/test_doc_integrity.mjs 39/0；全量 run_all_tests.ps1 结果：SUITES=341 · TOTAL=11684 · FAILSUITES=0 · WALL=108.8s；ARCH_GUARD/FRESH_GUARD/COMMIT_GUARD=PASS，SMOKE_EXIT=0（首次全量因机器高负载触发 test_vol5_full_click_flow 240s 看门狗，空载复跑全绿）。
+
+
+## 七十九、敌人 AI bug 2/3（反乱逛/空窗/寻路）闭环与 P4 前欠账清零（2026-12-31）
+
+- **现象**：此前 2026-12-30 轮按用户要求暂缓的敌人 AI bug 2/3（原地乱逛/连续回折/重复到访、射界/CD/无好站位时 END_TURN 空过、寻路两套真相）尚未在 REGRESSIONS 回填闭环；P4 截止前还留下保护/HVT 指标占位、P3 前后体检未单独重跑、P4 多编队截图与 preview/submit 直接对拍/目标死亡口径/角色切换覆盖不足。
+- **根因**：旧风格/小队意图各自维护寻路、评分、站位与开关，没有统一承诺与角色协同（P2/P3 已统一）；P0 样本 fairy_village_01 / winter_palace_01 名单无 fragile_high_value 单位，保护指标一直是占位；P4 只截了单敌人详情/日志场景且缺直接 submit 对拍。
+- **修复与闭环**：
+  - P2.1 533b20c8 统一寻路查询与主副武器数据化（melee_bias）；P2.2 dead4e01 统一动作候选评分与不空窗兜底；P2.3 ee21cbb7 承诺与滞后、AI 决策日志与基线重签。
+  - P3-A 11d4e9c3 敌兵 tactical 数据迁移与协调器/原语骨架；P3-B/C 61f73707 协调器/角色/原语接线与旧风格/旧小队意图退役。
+  - P4 4e69e1e6 / 62be00e2 / 2f351840 决策解释与环形日志、意图预告快照/头顶短标签/详情与调试面板、截图与终验。
+  - 欠账清零 175d6424：保护指标抽为 tools/ai_audit/ai_protection_metrics.gd 并追加 test_ai_protection_metrics 15/0、真实 vol4 训练关补测（available=true 等）与 P3 pre-P3 98c2c083 对当前 HEAD 严格前后对比报告；清理旧术语注释与过期 charge_pull 断言。
+  - 欠账清零 39688163：多编队真实场景 test_ai_p4_evidence 38/0（炮兵被护卫/护卫/详情/评分折叠/目标死亡口径/角色切换/preview 对 submit_one 直接对拍）+ 多编队实拍 [P4_多编队_炮兵被护卫与护卫.png](../AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png)。
+  - 文档与项目级台账收口=本提交（P0/P1/P2/P3/P4 文档状态/提交号/调度器口径、DECISIONS/CHANGELOG/AI_V2_MEASUREMENTS、手测清单）。
+- **守卫**：test_ai_protection_metrics 15/0、test_ai_p4_evidence 38/0、test_ai_readability 55/0、test_ai_intent_ui 29/0、test_ai_ghost_commissar 7/0、test_ai_behavior_metrics 15/0；当前 fairy/winter 报告与 P2 改造后逐项一致；P3 对比报告落盘 AI升级执行文档。
+- **本轮门禁**：SUITES=350 · TOTAL=11907 · FAILSUITES=0 · WALL=158.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0、volume_fingerprints 通过、基线未变。
+- **说明**：本轮不改 AI 行为/数值/内容；P5 新敌人接入指南与 ARCH_GUARD 专属规则仍未开始，不属本轮范围。

@@ -68,3 +68,37 @@
 
 见 `doc/20261130_2251/DECISIONS.md` §二十（HTN 优先、GOAP 次之、学习型仅离线冻结，
 以及五条硬前提与落地顺序）。`DECISIONS` §十九 记录了战略层 BT 的启用条件。
+
+
+## 6. 方案一 P0–P4 度量与 P4 前欠账清零（2026-12-31）
+
+> 工具：tools/ai_audit/ai_behavior_report.gd（离线只读，seed=20261206，repro=true），保护指标由 tools/ai_audit/ai_protection_metrics.gd 统一计算。以下为方案一各口径实测，不重签既有基线。
+
+### 6.1 P0 保护/HVT 指标（vol4 训练关真实测量）
+
+- 工具收口：保护指标 helper 抽出后，当前 fairy_village_01 / winter_palace_01 报告与 P2_P0体检_改造后.json 的 ok / steps / decision_digest / final_digest / protection 逐项一致，证明抽取不改变报告口径。
+- 真实 vol4 训练关 fairy_village_trainground_2（[P0_保护指标体检_vol4训练关.json](../../AI升级执行文档/P0_保护指标体检_vol4训练关.json)）：steps=633、rounds=62、enemy_units=16、enemy_decisions=472；protection.available=true、hvt_config_ids=[fatui_blizzard_artillery]、hvt_present_decisions=282、ally_decisions_while_hvt=261、ally_near_hvt_count=16、ally_near_hvt_ratio=0.061、ally_avg_distance_to_hvt=16.755。
+- 夹具守卫：test_ai_protection_metrics 15/0（真实配置：HVT 识别、HVT 自身不计友军、近卫≤4 与距离和、finalize 比例/均值、阵亡后不累计、无 HVT 名单保留原因）。
+- 说明：fairy_village_01 / winter_palace_01 名单本身无 HVT，保护指标在两关保持 available=false；不伪造标签。
+
+### 6.2 P3 前后对比（pre-P3 98c2c083 临时 worktree 对当前 HEAD）
+
+| 关卡 | 指标 | pre-P3 | 当前 HEAD |
+|---|---|---|---|
+| fairy_village_01 | steps / rounds / enemy_decisions | 217 / 7 / 192 | 117 / 4 / 105 |
+| fairy_village_01 | 连续回折 / revisit_ratio / 空过 | 0 / 0.0 / 0 | 0 / 0.0 / 0 |
+| fairy_village_01 | attacks / skills | 22 / 13 | 9 / 7（更早结束） |
+| winter_palace_01 | steps / rounds / enemy_decisions | 161 / 3 / 138 | 305 / 7 / 265 |
+| winter_palace_01 | 连续回折 / revisit_ratio | 7 / 0.054 | 2 / 0.026 |
+| winter_palace_01 | end_turns / end_turns_with_ap | 2 / 2 | 1 / 1 |
+| winter_palace_01 | attacks / skills | 0 / 25 | 18 / 52 |
+| winter_palace_01 | cover_adjacent_ratio / avg_nearest_enemy_distance | 0.739 / 25.507 | 0.655 / 29.415 |
+
+- 口径限制：pre-P3 → 当前 HEAD 差异包含 P3 与随后完成的 P2（P4 与欠账清零不改变 AI 行为）；P2 单独增量见 P2_P0体检_改造前/后（fairy：连续回折 1→0、revisit 0.006→0.0、steps 214→117；winter：连续回折 10→2、cross_round 1→2、revisit 0.045→0.026、end_turns_with_ap 3→1、steps 239→305）。两关 protect 指标仍 unavailable。
+- 结论：冬宫反乱逛（连续回折/重复到访）与空过（end_turns_with_ap）明确改善，攻击与技能使用更充分；并非全部指标单调（战斗更长、平均最近距离略升，fairy 因更早结束绝对次数下降），不夸大为全面改善。
+
+### 6.3 P4 证据与终验
+
+- test_ai_readability 55/0、test_ai_intent_ui 29/0、test_enemy_intent_icon 52/0、test_ai_p4_evidence 38/0（多编队：炮兵被护卫/护卫/5 角色/详情/评分折叠/目标死亡口径/角色切换/preview 对 submit_one 直接对拍普通与 BOSS 固定循环）。
+- 实拍（1920x1080，非 headless，临时 APPDATA）：[P4_意图预告_头顶标签与详情.png](../../AI升级执行文档/P4_意图预告_头顶标签与详情.png)、[P4_AI决策日志面板.png](../../AI升级执行文档/P4_AI决策日志面板.png)、[P4_多编队_炮兵被护卫与护卫.png](../../AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png)。
+- 全量：SUITES=350 / TOTAL=11907 / FAILSUITES=0 / WALL=158.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0；volume_fingerprints 通过；基线不重签。

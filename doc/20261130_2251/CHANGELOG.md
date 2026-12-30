@@ -2427,3 +2427,16 @@
 - **补记（背向武器层级 + 远处 AI 折返两处根因修复，2026-12-28 用户报障）**：① 武器：`pawn_sprite.gd` 的 `weapon_below()` 在单位数据未提供 `weapon_below_dirs` 时默认 `_facing == "north"`（背向一律最内层，先画武器再画身体），显式数据（含 `[]`）仍可覆盖；修复敌人/新角色漏配该键时武器露在最外层；另 `draw_into` 仅在 `has_weapon()` 时记录 weapon 层（无武器单位不再误报绘制顺序）。② AI：`ai_driver.gd` 与 `full_flow_click_driver.gd` 的路线距离场从 `80` 步截断改为 `0`（全图 BFS）；`ai_path_field.gd` 的 `_passable` 不再把单位占位算作障碍（只按地形/门，飞行忽略地形），避免施法者脚下/移动后出现 UNREACHABLE 空洞；`ai_eval_context.gd` 的 `route_distance` 对「有场但不可达」返回 -1；`tactical_position.gd` 盲区且在距离场存在时 band/approach 只信路线距离，不再退回会直冲墙角的直线距离。测试新增 `test_pawn_back_weapon_default.gd` 10 项、`test_ai_far_route_no_loop.gd` 6 项（真实 115×90 妖精村地图、路线 111 步）；文档同步。全量结果见后续记录。
 
 - **本轮全量回归（2026-12-28，背向武器层级 + 远处 AI 折返根因修复）**：`SUITES=278 / TOTAL=10670 / FAILSUITES=0 / WALL=53.6s`，`ARCH_GUARD=PASS`、`COMMIT_GUARD=PASS`、`SMOKE_EXIT=0`；volume 指纹/摘要基线已重签并通过；文档完整性 39/0、架构守卫 12/0（告警 6，无新增告警）。
+
+
+## 2026-12-31 敌人 AI 方案一 P0–P4 落地与 P4 前欠账清零
+
+- **方案一 P0–P4 完成**：P0 行为基线与护栏、P1 tactical 数据层与 AI 持久状态骨架、P2 反乱逛/反空窗/寻路统一与承诺（533b20c8、dead4e01、ee21cbb7）、P3 小队协调器/角色协同/旧风格退役（11d4e9c3、61f73707）、P4 决策解释/环形日志/真实场景意图预告与可读 UI（4e69e1e6、62be00e2、2f351840）。P5 未开始。
+- **P4 前欠账清零（175d6424、39688163、文档收口=本提交）**：
+  - 保护/HVT 指标：tools/ai_audit/ai_protection_metrics.gd 共享 helper + test_ai_protection_metrics 15/0；真实 vol4 训练关 fairy_village_trainground_2 补测 available=true、HVT=fatui_blizzard_artillery、hvt_present_decisions=282、ally_decisions_while_hvt=261、ally_near_hvt_ratio=0.061、ally_avg_distance_to_hvt=16.755；报告工具输出与 P2 改造后逐项一致。
+  - P3 严格前后对比：pre-P3 98c2c083 临时 worktree 对当前 HEAD 同 seed=20261206/同关（fairy_village_01、winter_palace_01）；fairy steps 217→117、decisions 192→105；winter 连续回折 7→2、revisit_ratio 0.054→0.026、end_turns_with_ap 2→1、attacks 0→18、skills 25→52（覆盖 P3+P2，P4 不改行为；非全部指标单调，详见 P3 §7.6）。
+  - P4 证据：多编队真实夹具/场景 + test_ai_p4_evidence 38/0（炮兵被护卫/护卫/5 种角色、详情与评分折叠、玩家回合内目标阵亡快照不变、下一回合重算更新、HVT 阵亡后护卫角色切换、preview_decision 对 submit_one 逐字段一致/预览无副作用）；新增多编队实拍 AI升级执行文档/P4_多编队_炮兵被护卫与护卫.png 并视觉复核；补齐原马克西姆详情/日志截图。
+  - 旧术语清理：scripts/data/tests 中不再出现 ai_style/AiStyleRegistry/AiSquadIntent/AiSquadPlanner/squad_intent_enabled；test_ai_ghost_commissar 政委近战断言改为 melee_bias（charge_pull 保留作射程带/先锋亲和权重）；无生产 AI 行为/数值改动。
+  - 文档与台账：P0/P1/P2/P3/P4 文档状态/提交号/调度器 122/0 口径修正；DECISIONS 一九九、REGRESSIONS 七十九、AI_V2_MEASUREMENTS §6 回填；手测清单补多编队与目标死亡口径步骤；STATE_OWNERS 无新增游戏状态（诊断 helper 为离线工具）。
+- **终验**：SUITES=350 · TOTAL=11907 · FAILSUITES=0 · WALL=158.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；battle_flow_10 compare 71/0、volume_fingerprints 通过，基线不重签。
+- **文档**：AI升级执行文档/P4前欠账清零_修改思路.md、P0 §6.7、P3 §7.6、P4 §8。
