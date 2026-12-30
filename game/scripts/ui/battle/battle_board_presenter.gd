@@ -11,6 +11,8 @@ extends RefCounted
 
 const SkillGeometryClass = preload("res://scripts/core/skill_geometry.gd")
 const SlamStrikeActionClass = preload("res://scripts/core/slam_strike_action.gd")
+const ThrowItemActionClass = preload("res://scripts/core/throw_item_action.gd")
+const TargetingClass = preload("res://scripts/systems/combat/targeting.gd")
 
 var host: Node2D = null
 var board_view: BattleBoardView = null
@@ -42,7 +44,7 @@ func recompute_move_range(unit: UnitState) -> MoveRange:
 	var speed: int = unit.attributes.get_final_int(AttributeSet.SPEED)
 	return MoveRange.compute(
 		pathfinder, grid.get_cell_of(unit.unit_id), speed, unit.get_ap(),
-		unit.is_flying(), grid)
+		unit.is_flying(), grid, unit.side)
 
 
 ## 把选中 / 范围 / 瞄准线一次性刷到棋盘上。
@@ -78,11 +80,25 @@ func _skill_candidate_cells_for_selection() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	out.append_array(_corpse_cells_for_selection())
 	out.append_array(_carry_cells_for_selection())
+	out.append_array(_enemy_skill_target_cells_for_selection())
 	out.append_array(_orth_enemy_cells_for_selection())
 	out.append_array(_taunt_cells_for_selection())
 	out.append_array(_endpoint_cells_for_selection())
 	out.append_array(_slam_landing_cells_for_selection())
+	out.append_array(_gear_target_cells_for_selection())
 	return out
+
+
+## 投掷小道具候选落点（绿色虚线）：与动作层共用 ThrowItemAction.target_cells（几何唯一来源）。
+func _gear_target_cells_for_selection() -> Array[Vector2i]:
+	if selection == null or grid == null:
+		return []
+	if selection.mode != SelectionState.Mode.GEAR_TARGET:
+		return []
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return []
+	return ThrowItemActionClass.target_cells(origin, float(selection.pending_skill_radius), grid)
 
 
 ## 翔坠落点候选格（绿色虚线）：与动作层共用 SlamStrikeAction.landing_cells（几何唯一来源）
@@ -107,6 +123,42 @@ func _endpoint_cells_for_selection() -> Array[Vector2i]:
 	if origin == BoardInteraction.OUT_OF_BOUNDS:
 		return []
 	return SkillGeometryClass.endpoint_cells(origin, float(maxi(1, selection.pending_skill_range)), grid)
+
+
+## 角色技能选目标（通用）：绿虚线高亮「射程内可被施放技能的敌人」。
+## 分裂人 / 颅具链枷 / 掷网 / 劫越 / 来去无踪等目标为敌方单位、且未设置特殊标志的技能走这里
+## （正交/尸体/倒地/敌我都可的技能由各自分支负责，避免重叠）。射程口径与 ClickRouter 一致：
+## 默认切比雪夫距离 ≤ pending_skill_range；pending_skill_range < 0 = 不限。
+func _enemy_skill_target_cells_for_selection() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if scenario == null or selection == null or grid == null:
+		return out
+	if selection.mode != SelectionState.Mode.SKILL_TARGET:
+		return out
+	if selection.pending_skill_allow_corpse or selection.pending_skill_allow_downed \
+			or selection.pending_skill_allow_ally or selection.pending_skill_orthogonal:
+		return out
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return out
+	var reach: int = selection.pending_skill_range
+	for unit: UnitState in scenario.units:
+		if unit == null or not SelectionState.can_attack(unit):
+			continue
+		var cell: Vector2i = grid.get_cell_of(unit.unit_id)
+		if cell.x < 0:
+			continue
+		if reach >= 0:
+			if selection.pending_skill_euclidean:
+				if BoardMetrics.euclidean_tiles(origin, cell) > reach:
+					continue
+			elif BoardMetrics.chebyshev(origin, cell) > reach:
+				continue
+		if selection.pending_skill_requires_los \
+				and not TargetingClass.can_be_targeted(origin, cell, Callable(grid, "cell_kind_at")):
+			continue
+		out.append(cell)
+	return out
 
 
 ## 撬棍打击：正交相邻 4 格内的敌人候选格

@@ -38,6 +38,8 @@ var _collapsed: Dictionary = {
 }
 ## 每个可点分段的标题区域（用于点击展开/收起），由 _draw() 填充
 var _header_hits: Array = []
+## 查看单位模式：非空时右侧 INFO 只显示被查看单位的只读卡片（由 set_inspect 设置/清空）
+var _inspect_unit: UnitState = null
 ## 2026-12-27 动态大面板：每张卡片用 holder 承载玻璃背景（PanelContainer 是容器，不能直接塞背景子节点）。
 var _card_holders: Dictionary = {}
 
@@ -59,6 +61,16 @@ func set_target(unit: UnitState) -> void:
 	if unit == null:
 		_preview = null
 	_refresh_ui()
+
+
+## 查看单位模式：把 INFO 临时切换为只读展示被查看单位（传 null 清除覆盖，恢复当前角色/选中目标）。
+func set_inspect(unit: UnitState) -> void:
+	_inspect_unit = unit
+	_refresh_ui()
+
+
+func inspect_unit() -> UnitState:
+	return _inspect_unit
 
 
 ## 开火预判（选中敌人时由场景传入）。
@@ -88,6 +100,10 @@ func set_battle_info(info: PackedStringArray) -> void:
 
 func lines() -> PackedStringArray:
 	var out: PackedStringArray = []
+	if _inspect_unit != null:
+		out.append("查看单位")
+		_append_unit_block(out, _inspect_unit)
+		return out
 	if not _battle_info.is_empty():
 		out.append("战斗信息")
 		for line: String in _battle_info:
@@ -116,6 +132,8 @@ func lines() -> PackedStringArray:
 
 
 func title_text() -> String:
+	if _inspect_unit != null:
+		return _display_name(_inspect_unit)
 	if _current == null:
 		return ""
 	return _display_name(_current)
@@ -131,7 +149,7 @@ func _append_unit_block(out: PackedStringArray, unit: UnitState) -> void:
 		unit.attributes.get_final(AttributeSet.ARMOR)])
 	_append_section(out, SECTION_WEAPON, _weapon_lines(unit))
 	var main_weapon: WeaponState = _scenario.main_weapon_of(unit.unit_id) if _scenario != null else null
-	if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
+	if main_weapon != null and not main_weapon.disabled and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
 		out.append("  武器特效：连击（命中后可额外追击 1 次，0 AP）")
 	_append_section(out, SECTION_EQUIP, _equipment_lines(unit))
 	# 文本版保留给 lines()/测试；实际卡片由 _add_hediff_table 画表格。
@@ -158,8 +176,12 @@ func _weapon_lines(unit: UnitState) -> PackedStringArray:
 		if weapon == null or weapon.definition == null:
 			out.append("%s：%s" % [label, weapon_id])
 			continue
+		# 被【劫越】偷走后本场禁用（用户 2026-12-27 确认显示口径）：标注已失窃，不显示可用弹药/射程。
+		if weapon.disabled:
+			out.append("%s：%s（已失窃，该武器不可用）" % [label, weapon.definition.display_name])
+			continue
 		var ammo_text: String = "∞" if weapon.has_infinite_ammo() else "%d/%d" % [weapon.ammo, weapon.definition.ammo_cap]
-		var range_text: String = "近战 1 格" if weapon.definition.is_melee() else "%d 格" % weapon.definition.max_range
+		var range_text: String = "近战 %d 格" % weapon.definition.max_range if weapon.definition.is_melee() else "%d 格" % weapon.definition.max_range
 		out.append("%s：%s（%s，弹药 %s）" % [label, weapon.definition.display_name, range_text, ammo_text])
 	return out
 
@@ -254,10 +276,14 @@ func _refresh_ui() -> void:
 		_root.remove_child(child)
 		child.queue_free()
 	_card_holders.clear()
-	_build_battle_info_card()
-	_build_unit_card(_current, false)
-	_build_unit_card(_target, true)
-	_build_preview_card()
+	if _inspect_unit != null:
+		# 查看单位模式：只读展示被查看单位（不叠当前角色/选中目标/开火预判，避免冒充操作目标）
+		_build_unit_card(_inspect_unit, false, "查看单位")
+	else:
+		_build_battle_info_card()
+		_build_unit_card(_current, false)
+		_build_unit_card(_target, true)
+		_build_preview_card()
 	_fit_scroll_to_content()
 	# 卡片刚重建，最小尺寸要到本帧末尾才稳定 —— 再贴一次
 	_fit_scroll_to_content.call_deferred()
@@ -374,7 +400,7 @@ func _build_battle_info_card() -> void:
 	_add_card(card)
 
 
-func _build_unit_card(unit: UnitState, is_target: bool) -> void:
+func _build_unit_card(unit: UnitState, is_target: bool, heading: String = "") -> void:
 	if unit == null:
 		return
 	var accent: Color = BattleStyleClass.INFO_ACCENT_TARGET if is_target else BattleStyleClass.INFO_ACCENT_CURRENT
@@ -382,7 +408,8 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 	var body: VBoxContainer = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	card.add_child(body)
-	body.add_child(UiStyleClass.label("选中目标" if is_target else "当前角色", 12, accent, true))
+	var heading_text: String = heading if not heading.is_empty() else ("选中目标" if is_target else "当前角色")
+	body.add_child(UiStyleClass.label(heading_text, 12, accent, true))
 	body.add_child(UiStyleClass.label(_display_name(unit), 18, BattleStyleClass.INFO_TEXT_MAIN, true))
 	body.add_child(_chip_row(
 		["HP %d/%d" % [unit.get_hp(), unit.get_max_hp()],
@@ -402,7 +429,7 @@ func _build_unit_card(unit: UnitState, is_target: bool) -> void:
 	_add_hediff_table(body, unit)
 	if _scenario != null:
 		var main_weapon: WeaponState = _scenario.main_weapon_of(unit.unit_id)
-		if main_weapon != null and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
+		if main_weapon != null and not main_weapon.disabled and main_weapon.definition != null and main_weapon.definition.has_effect("combo"):
 			body.add_child(UiStyleClass.label("武器特效：连击（命中后可额外追击 1 次，0 AP）", 11,
 				BattleStyleClass.INFO_HIGHLIGHT))
 	_add_card(card)

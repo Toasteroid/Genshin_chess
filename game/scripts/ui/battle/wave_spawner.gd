@@ -53,7 +53,10 @@ func tick(current_turn: int = 1) -> void:
 		var alive: bool = false
 		for unit_id: int in _wave_units[wave_id]:
 			var unit: UnitState = scenario.unit_by_id(unit_id)
-			if unit != null and not unit.is_dead() and not unit.is_retreating() and grid.has_unit(unit_id):
+			# 被玩家心控的敌人 side 变 PLAYER（成为我方），不再算「这一波还有敌人存活」——
+			# 否则波次永远清不掉，章节 wait wave_cleared 卡死（用户 2026-12-30 bug 2）。
+			if unit != null and unit.side == UnitState.Side.ENEMY \
+					and not unit.is_dead() and not unit.is_retreating() and grid.has_unit(unit_id):
 				alive = true
 				break
 		if not alive:
@@ -99,7 +102,7 @@ func alive_in_wave(wave_id: int) -> int:
 	var alive: int = 0
 	for unit_id: int in ids:
 		var unit: UnitState = scenario.unit_by_id(unit_id)
-		if unit != null and not unit.is_dead() and not unit.is_retreating():
+		if unit != null and unit.side == UnitState.Side.ENEMY and not unit.is_dead() and not unit.is_retreating():
 			alive += 1
 	return alive
 
@@ -160,6 +163,17 @@ func _on_wave_requested(wave_id: int, units: Array) -> void:
 	for plan: Dictionary in planned:
 		var unit: UnitState = scenario.spawn_unit(plan["entry"] as Dictionary, plan["cell"] as Vector2i)
 		if unit == null:
+			# 半波失败回滚：本波已生成的单位全部回收，避免残留半波 + 下次重试重复/重复 id
+			for done_id: int in ids:
+				var done_unit: UnitState = scenario.unit_by_id(done_id)
+				if session != null:
+					if session.turn_manager != null:
+						session.turn_manager.remove_unit(done_id)
+					if done_unit != null:
+						session.units.erase(done_unit)
+					if session.has_method("unregister_reactions_of"):
+						session.unregister_reactions_of(done_id)
+				scenario.discard_unit(done_id)
 			_fail(wave_id, "单位装配失败：" + ", ".join(scenario.errors))
 			return
 		ids.append(unit.unit_id)
@@ -167,6 +181,8 @@ func _on_wave_requested(wave_id: int, units: Array) -> void:
 			session.turn_manager.add_unit_late(unit)
 			if not session.units.has(unit):
 				session.units.append(unit)
+			# 波次刷出的敌人同样登记被动常驻反应（唯一入口：BattleScenario.register_passive_reactions）
+			scenario.register_passive_reactions(session, unit)
 	_wave_units[wave_id] = ids
 	director.mark_spawned(wave_id)
 	if on_units_changed.is_valid():

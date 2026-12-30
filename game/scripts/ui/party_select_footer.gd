@@ -13,6 +13,7 @@ var _free_hint_label: Label = null
 var _launch: Button = null
 var _art: Button = null
 var _briefing: Button = null
+var _preset: Button = null
 
 
 func _init() -> void:
@@ -43,6 +44,10 @@ func setup(high_difficulty: bool) -> void:
 		_briefing = _make_geo_button("BriefingButton", "敌情简报",
 			Vector2(128.0, StyleClass.FOOTER_BUTTON_H), "danger", 14)
 		UiStyleClass.apply_geo_button_icon(_briefing, "kit.icon.warning", 16)
+	# 每单位装备套组预设：与「切换立绘 / 敌情简报」同一排、同一类 secondary 按钮
+	_preset = _make_geo_button("PresetButton", "保存预设",
+		Vector2(112.0, StyleClass.FOOTER_BUTTON_H), "secondary", 14)
+	_preset.tooltip_text = "保存当前选中单位的四件套配装为全局预设（再次保存会覆盖旧预设）"
 	layout_buttons()
 	layout_status()
 
@@ -92,6 +97,10 @@ func briefing_button() -> Button:
 	return _briefing
 
 
+func preset_button() -> Button:
+	return _preset
+
+
 func set_status(text: String, color: Color) -> void:
 	if _status == null:
 		return
@@ -124,6 +133,10 @@ func layout_buttons() -> void:
 	if _briefing != null:
 		x -= _briefing.custom_minimum_size.x
 		_briefing.position = Vector2(x, StyleClass.FOOTER_Y)
+		x -= 12.0
+	if _preset != null:
+		x -= _preset.custom_minimum_size.x
+		_preset.position = Vector2(x, StyleClass.FOOTER_Y)
 		x -= 12.0
 
 

@@ -10,6 +10,8 @@ const TITLE: String = "出击准备"
 const SUBTITLE: String = "S O R T I E   R O S T E R"
 const LEVEL_CAPTION: String = "出击关卡"
 const WARNING_TITLE: String = "高难度提醒"
+const EPIC_WARNING_TITLE: String = "史诗级提醒"
+const EPIC_INK: Color = Color("8a6210")
 
 var _warning_label: Label = null
 var _warning_strip: PanelContainer = null
@@ -47,7 +49,8 @@ func setup(level, high_difficulty: bool, warning_text: String) -> void:
 	_place(StyleClass.label("地形 %d × %d" % [grid.x, grid.y], 13, StyleClass.KIT_INK_DIM),
 		Vector2(StyleClass.LEFT_X, cap_y + 76.0), Vector2(270.0, 18.0))
 	if high_difficulty:
-		_build_warning_strip(Vector2(StyleClass.LEFT_X, cap_y + 112.0), 270.0, warning_text)
+		var epic: bool = level != null and level.has_method("is_epic") and level.is_epic()
+		_build_warning_strip(Vector2(StyleClass.LEFT_X, cap_y + 112.0), 270.0, warning_text, epic)
 	_back_button = Button.new()
 	_back_button.name = "BackToHome"
 	_back_button.text = "返回主页"
@@ -68,7 +71,7 @@ func _place(node: Control, pos: Vector2, target_size: Vector2) -> void:
 	node.size = target_size
 
 
-func _build_warning_strip(pos: Vector2, width: float, warning_text: String) -> void:
+func _build_warning_strip(pos: Vector2, width: float, warning_text: String, epic: bool = false) -> void:
 	_warning_strip = PanelContainer.new()
 	_warning_strip.name = "DifficultyWarningStrip"
 	_warning_strip.add_theme_stylebox_override("panel",
@@ -87,7 +90,7 @@ func _build_warning_strip(pos: Vector2, width: float, warning_text: String) -> v
 	icon.custom_minimum_size = Vector2(20.0, 20.0)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.modulate = StyleClass.KIT_INK_DANGER
+	icon.modulate = EPIC_INK if epic else StyleClass.KIT_INK_DANGER
 	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
@@ -96,8 +99,9 @@ func _build_warning_strip(pos: Vector2, width: float, warning_text: String) -> v
 	col.add_theme_constant_override("separation", 2)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(col)
-	col.add_child(StyleClass.label(WARNING_TITLE, 13, StyleClass.KIT_INK_DANGER))
-	_warning_label = StyleClass.label(warning_text, 12, StyleClass.KIT_INK_DANGER)
+	var warning_ink: Color = EPIC_INK if epic else StyleClass.KIT_INK_DANGER
+	col.add_child(StyleClass.label(EPIC_WARNING_TITLE if epic else WARNING_TITLE, 13, warning_ink))
+	_warning_label = StyleClass.label(warning_text, 12, warning_ink)
 	_warning_label.name = "DifficultyWarning"
 	_warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_warning_label.custom_minimum_size = Vector2(width - 36.0 - 28.0, 0.0)

@@ -69,11 +69,18 @@ func ap_max_delta() -> int:
 	return definition.ap_max_delta * stacks
 
 
-## 本回合开始时应造成的扣血（每层累积）。
+## 本回合开始时应造成的扣血（每层累积，基础值；不读条件）。
 func tick_damage() -> int:
 	if definition == null:
 		return 0
 	return definition.tick_damage * stacks
+
+
+## 按当前护盾/护甲条件取本回合扣血（真实伤害仍由 settle_hediff_at 走 apply_direct_hp_loss）。
+func tick_damage_for(shield: float, armor: float) -> int:
+	if definition == null:
+		return 0
+	return definition.tick_damage_for(stacks, shield, armor)
 
 
 func tick_ignores_defense() -> bool:

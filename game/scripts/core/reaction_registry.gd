@@ -12,6 +12,7 @@ extends RefCounted
 
 const DEFAULT_DIR: String = "res://data/reactions/"
 const OpportunistModuleClass = preload("res://scripts/core/opportunist_module.gd")
+const CounterFireModuleClass = preload("res://scripts/core/counter_fire_module.gd")
 
 ## id -> ReactionDefinition
 var _definitions: Dictionary = {}
@@ -45,6 +46,7 @@ func setup(
 	_kind_builders = {
 		&"overwatch": Callable(self, "_build_overwatch"),
 		&"opportunist": Callable(self, "_build_opportunist"),
+		&"counter_fire": Callable(self, "_build_counter_fire"),
 	}
 	return self
 
@@ -87,8 +89,13 @@ func ids() -> Array:
 
 
 ## 某个单位 + 某把武器共同授予的反应 id（去重、保序）。
+## 用户 2026-12-30 第 2 轮 bug 1（监视口径）：监视的激活条件 = 配备任意远程武器（主武器或副武器任一远程）。
+## 数据面 = ReactionDefinition.requires_ranged_weapon（overwatch.json = true）：
+##   · 需要远程武器的定义：只要 weapon 是远程武器就自动授予（不看单位 reactions，避免各角色 JSON 重复/漏配）；
+##   · 单位/武器显式列出的 reactions 里，若定义要求远程武器而 weapon 不是远程 → 不授予。
 func granted_ids(unit: UnitState, weapon: WeaponState) -> Array[StringName]:
 	var out: Array[StringName] = []
+	var ranged_ok: bool = _is_ranged_weapon(weapon)
 	var candidates: Array = []
 	if unit != null:
 		candidates.append_array(unit.reaction_ids())
@@ -96,9 +103,34 @@ func granted_ids(unit: UnitState, weapon: WeaponState) -> Array[StringName]:
 		candidates.append_array(weapon.definition.reactions)
 	for raw: Variant in candidates:
 		var id: StringName = StringName(str(raw))
-		if not out.has(id):
-			out.append(id)
+		if out.has(id):
+			continue
+		var def: ReactionDefinition = definition(id)
+		if def != null and def.requires_ranged_weapon and not ranged_ok:
+			continue
+		out.append(id)
+	if ranged_ok:
+		for raw_key: Variant in _definitions.keys():
+			var id2: StringName = StringName(str(raw_key))
+			var def2: ReactionDefinition = _definitions[raw_key] as ReactionDefinition
+			if def2 != null and def2.requires_ranged_weapon and not out.has(id2):
+				out.append(id2)
 	return out
+
+
+## 该武器是否属于「远程武器」（有定义的远程类型；近战武器不算）。
+static func _is_ranged_weapon(weapon: WeaponState) -> bool:
+	return weapon != null and weapon.definition != null and not weapon.definition.is_melee()
+
+
+## 监视使用的武器（唯一口径，bug 1）：远程主武器优先；主武器近战/为空 → 远程副武器；
+## 两者都不是远程 → null（监视不可用）。UI（SkillCatalog）与 AI 都走这一处。
+static func pick_ranged_weapon(main_weapon: WeaponState, side_weapon: WeaponState) -> WeaponState:
+	if _is_ranged_weapon(main_weapon):
+		return main_weapon
+	if _is_ranged_weapon(side_weapon):
+		return side_weapon
+	return null
 
 
 ## 单位 + 武器是否被授予了某条反应（未授予 -> 技能置灰并说明原因，A-27）。
@@ -142,6 +174,17 @@ func build(id: StringName, unit: UnitState, weapon: WeaponState) -> ReactionModu
 func _build_overwatch(found: ReactionDefinition, unit: UnitState, weapon: WeaponState) -> ReactionModule:
 	var module: OverwatchModule = OverwatchModule.new(unit, weapon, grid, balance, rng, unit_lookup, events)
 	module.priority = 10
+	module.reaction_points_override = found.points
+	module.ap_policy_override = found.ap_policy
+	module.definition_label = found.label
+	return module
+
+
+## 训练假人反击（vol4）：被动常驻反应，监听 ACTION_END / MOVE_END；对手方每行动一次就三连击（统一开火链）。
+func _build_counter_fire(found: ReactionDefinition, unit: UnitState, weapon: WeaponState) -> ReactionModule:
+	var module: CounterFireModule = CounterFireModuleClass.new(unit, weapon, grid, balance, rng, unit_lookup, events)
+	module.configure(found.params)
+	module.priority = 30
 	module.reaction_points_override = found.points
 	module.ap_policy_override = found.ap_policy
 	module.definition_label = found.label

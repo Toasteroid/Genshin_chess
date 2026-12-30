@@ -58,3 +58,9 @@ static func ranged_hit_chance(
 ## 近战最终命中率。STRIKE 是固定百分比，不随距离变化。
 static func melee_hit_chance(strike: float, evasion_multiplier: float) -> float:
 	return clampf(strike, 0.0, 1.0) * evasion_multiplier
+
+
+## 被敌方心控（心灵的终结）的命中惩罚：**每 1 点 WILL 降低 per_will 命中率**（绝对百分点）。
+## 返回要减掉的百分点（钳制由调用方做）。参数来自数据面 CombatBalance.controlled_hit_penalty_per_will。
+static func controlled_penalty(will: float, per_will: float) -> float:
+	return maxf(0.0, will * per_will)

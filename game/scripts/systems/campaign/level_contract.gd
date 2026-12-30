@@ -5,10 +5,11 @@ extends RefCounted
 
 const VALID_SOURCES: Array[String] = ["party", "fixed"]
 const VALID_RANKS: Array[String] = ["Normal", "Elite", "Inscribed", "BOSS"]
-const VALID_TRIGGERS: Array[String] = ["flow_start", "start", "wave_cleared", "turn"]
-## 难度标记（关卡 JSON 顶层字段 difficulty；normal=普通、hard=高难度）。
+const VALID_TRIGGERS: Array[String] = ["flow_start", "start", "wave_cleared", "turn", "region_entered"]
+## 难度标记（关卡 JSON 顶层字段 difficulty；normal=普通、hard=高难度、epic=史诗级（金色））。
 ## 高难度驱动：选关红卡/发光、选人警告、敌情简报按钮（T12）；BGM 区分由高难度关卡自己的剧本 bgm 数据声明。
-const VALID_DIFFICULTIES: Array[String] = ["normal", "hard"]
+## epic 由用户 2026-12-31 确认新增：与 hard 同属「高难度」（is_high_difficulty 为真），另给金色样式 + 史诗标记。
+const VALID_DIFFICULTIES: Array[String] = ["normal", "hard", "epic"]
 
 var id: String = ""
 var title: String = ""
@@ -220,10 +221,23 @@ func is_valid() -> bool:
 
 
 func is_high_difficulty() -> bool:
-	return difficulty == "hard"
+	return difficulty == "hard" or difficulty == "epic"
+
+
+## 史诗级（金色）：只有 epic 档位（用户 2026-12-31）。
+func is_epic() -> bool:
+	return difficulty == "epic"
 
 
 ## 只读文件难度（选关页用；走同一套契约解析/校验，不另立第二份 difficulty 口径）。
+## 返回 "normal" / "hard" / "epic"（文件坏了按 normal，且 load_from_file 已经 push_error）。
+static func difficulty_file(path: String) -> String:
+	var contract: LevelContract = LevelContract.new()
+	if not contract.load_from_file(path):
+		return "normal"
+	return contract.difficulty
+
+
 static func is_high_difficulty_file(path: String) -> bool:
 	var contract: LevelContract = LevelContract.new()
 	if not contract.load_from_file(path):
@@ -243,7 +257,7 @@ func _validate() -> void:
 	if not VALID_SOURCES.has(player_units_source):
 		errors.append("玩家单位来源非法：%s（应为 party / fixed）" % player_units_source)
 	if not VALID_DIFFICULTIES.has(difficulty):
-		errors.append("难度标记非法：%s（应为 normal / hard）" % difficulty)
+		errors.append("难度标记非法：%s（应为 normal / hard / epic）" % difficulty)
 	var seen_ids: Dictionary = {}
 	for unit: Dictionary in units:
 		var unit_id: int = int(unit.get("unit_id", 0))
@@ -276,8 +290,29 @@ func _validate() -> void:
 		elif wave_ids.has(wave_id):
 			errors.append("重复的波次 id：%d" % wave_id)
 		wave_ids[wave_id] = true
-		if not VALID_TRIGGERS.has(str(wave.get("trigger_type", ""))):
-			errors.append("波次 %d 的触发方式非法：%s" % [wave_id, wave.get("trigger_type", "")])
+		var trigger_type: String = str(wave.get("trigger_type", ""))
+		if not VALID_TRIGGERS.has(trigger_type):
+			errors.append("波次 %d 的触发方式非法：%s" % [wave_id, trigger_type])
+		if trigger_type == "region_entered":
+			var trigger: Dictionary = wave.get("trigger", {}) as Dictionary
+			var cells_raw: Variant = trigger.get("cells", null)
+			if not (cells_raw is Array) or (cells_raw as Array).is_empty():
+				errors.append("波次 %d 的 region_entered 缺少 cells（非空的 [x,y] 列表）" % wave_id)
+			elif cells_raw is Array:
+				for raw_cell: Variant in (cells_raw as Array):
+					if not (raw_cell is Array) or (raw_cell as Array).size() != 2:
+						errors.append("波次 %d 的 region_entered.cells 有非法格：%s" % [wave_id, str(raw_cell)])
+						break
+					if not _cell_inside(Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1]))):
+						errors.append("波次 %d 的 region_entered.cells 越界：%s" % [wave_id, str(raw_cell)])
+						break
+			var units_raw: Variant = trigger.get("units", [])
+			if not (units_raw is Array):
+				errors.append("波次 %d 的 region_entered.units 必须是数组（空 = 任意我方单位）" % wave_id)
+			# after_wave（可选，用户 2026-12-30）：必须等该波清空后才允许本波触发（提前进带不刷）
+			var after_raw: Variant = trigger.get("after_wave", 0)
+			if int(after_raw) > 0 and (not wave_ids.has(int(after_raw)) or int(after_raw) == wave_id):
+				errors.append("波次 %d 的 region_entered.after_wave 引用了不存在/自身的波次：%s" % [wave_id, str(after_raw)])
 		var wave_units: Array = wave.get("units", [])
 		if wave_units.is_empty():
 			errors.append("波次 %d 没有单位" % wave_id)

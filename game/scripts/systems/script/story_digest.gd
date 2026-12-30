@@ -48,6 +48,11 @@ class WalkWorld extends "res://scripts/systems/script/script_world.gd":
 		return not _gate()
 	func unit_at(_unit_id: int, _cell: Vector2i, _radius: int = 0) -> bool:
 		return _gate()
+	## 桩：相对锚点（bug 10 阿廖莎相对薇斯纳 cell_reached）必须给有效锚点格，
+	## 否则 StoryRunner 在调用 unit_at 之前就因锚点 (-1,-1) 直接返回 false → 剧本永远走不完。
+	## 单位位置本身不参与 digest（unit_at 由 _gate 统一放行）。
+	func unit_cell(_unit_id: int) -> Vector2i:
+		return Vector2i.ZERO
 	func unit_alive(_unit_id: int) -> bool:
 		return _gate()
 	func alive_count(_side: int) -> int:
@@ -69,6 +74,8 @@ class WalkWorld extends "res://scripts/systems/script/script_world.gd":
 	func event_count(_filters: Dictionary) -> int:
 		var want: int = maxi(int(_wait().get("count", 1)), 0)
 		return want if _gate() else maxi(want - 1, 0)
+	func unit_dead(_config_id: String) -> bool:
+		return _gate()
 	func ap_spent(_unit_id: int) -> int:
 		return 99 if _gate() else 0
 	func weapon_fired(_unit_id: int, _slot: String) -> bool:

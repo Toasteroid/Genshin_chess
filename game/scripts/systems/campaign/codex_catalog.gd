@@ -7,6 +7,7 @@ extends RefCounted
 ## 头像文件存在性校验属表现层资源约定（AVATAR_DIR 在 UI 层）；2026-12-27 起由
 ## CodexRoster.missing_avatar_entries / CodexPage 负责，逻辑层不再出现 res://assets/ui/ 路径。
 const UNITS_DIR: String = "res://data/units/"
+const REACTIONS_DIR: String = "res://data/reactions/"
 const TABS: Array[String] = ["characters", "npcs", "enemies"]
 const ContentRegistryClass = preload("res://scripts/systems/assembly/content_registry.gd")
 
@@ -60,7 +61,77 @@ static func _append_unit(tabs: Dictionary, raw: Dictionary, path: String) -> voi
 	if str(summary.get("name_en", "")).strip_edges().is_empty():
 		push_error("CodexCatalog: 单位缺少 name_en，请在 %s 里补上（id=%s）" % [path, id])
 		summary["name_en"] = id
+	# 常驻被动反应（data/reactions/<id>.json，passive=true）也并入图鉴技能列表 —— 图鉴唯一数据面是单位 JSON：
+	# 单位 reactions 列表 + 反应 JSON 的 label/description 合成一条被动技能行（kind=passive，无 CD/AP）。
+	# 用户 2026-12-30：愚人众工程兵【百折不挠的至冬人】在图鉴里看不到（它实现为被动反应，不在 data/skills）。
+	# 规则：只并 passive 反应（「监视」这类要主动开启的反应不是被动技能）；单位已有同名技能行则不重复
+	# （如马克西姆【借机攻击】= 被动技能 maxim_opportunist + 反应 opportunist，图鉴只显示一次）。
+	var existing_names: Dictionary = {}
+	for sk_raw: Variant in (summary.get("skills", []) as Array):
+		if sk_raw is Dictionary:
+			existing_names[str((sk_raw as Dictionary).get("name", "")).strip_edges()] = true
+	var reaction_rows: Array = _reaction_skill_rows(raw.get("reactions", null), existing_names)
+	if not reaction_rows.is_empty():
+		var merged_skills: Array = (summary.get("skills", []) as Array).duplicate()
+		merged_skills.append_array(reaction_rows)
+		summary["skills"] = merged_skills
 	(tabs[tab] as Array).append(summary)
+
+
+## 单位的 reactions 列表 → 图鉴技能行（只收 passive=true 的常驻被动反应；读不到反应配置要报错，禁止静默缺失）。
+static func _reaction_skill_rows(raw_reactions: Variant, existing_names: Dictionary) -> Array:
+	var rows: Array = []
+	if not (raw_reactions is Array):
+		return rows
+	for raw_id: Variant in (raw_reactions as Array):
+		var reaction_id: String = str(raw_id)
+		if reaction_id.is_empty():
+			continue
+		var path: String = REACTIONS_DIR + reaction_id + ".json"
+		var data: Variant = _read_json(path)
+		if not (data is Dictionary):
+			push_error("CodexCatalog: 反应配置缺失或非法：%s" % path)
+			continue
+		var reaction: Dictionary = data as Dictionary
+		if not bool(reaction.get("passive", false)):
+			continue
+		var label: String = str(reaction.get("label", reaction_id))
+		if label.strip_edges().is_empty():
+			label = reaction_id
+		if existing_names.has(label.strip_edges()):
+			continue
+		rows.append({
+			"id": reaction_id,
+			"name": label,
+			"kind": "passive",
+			"cd": 0,
+			"ap": 0,
+			"icon": "",
+			"description": str(reaction.get("description", "")),
+			"quote": "",
+			"is_reaction": true,
+		})
+	return rows
+
+
+## 某单位 config/id 是否有图鉴条目（敌情简报把敌人名字做成超链接前的判定）。
+## 只读判定：缺失/无 codex 块/非法 tab 一律 false（不报错，因为有些单位本来就不进图鉴）。
+static func has_entry(unit_id: String) -> bool:
+	if unit_id.is_empty():
+		return false
+	var path: String = UNITS_DIR + unit_id + ".json"
+	if not FileAccess.file_exists(path):
+		return false
+	var raw: Variant = _read_json(path)
+	if not (raw is Dictionary):
+		return false
+	var unit: Dictionary = raw as Dictionary
+	var codex: Variant = unit.get("codex", null)
+	if not (codex is Dictionary):
+		return false
+	if str(unit.get("id", "")) != unit_id:
+		return false
+	return TABS.has(str((codex as Dictionary).get("tab", "")))
 
 
 static func _sort_entries(a: Dictionary, b: Dictionary) -> bool:

@@ -6,6 +6,7 @@ const StoryBeaconClass = preload("res://scripts/ui/battle/story_beacon.gd")
 const StoryEscortClass = preload("res://scripts/ui/battle/story_escort_controller.gd")
 const BgmPlayerClass = preload("res://scripts/ui/audio/bgm_player.gd")
 const EnemyIntentPresenterClass = preload("res://scripts/ui/battle/enemy_intent_presenter.gd")
+const InspectModeClass = preload("res://scripts/ui/battle/battle_inspect_mode.gd")
 const BattleFxDirectorClass = preload("res://scripts/ui/battle/battle_fx_director.gd")
 const BattleCameraDirectorClass = preload("res://scripts/ui/battle/battle_camera_director.gd")
 const BattleWavePresenterClass = preload("res://scripts/ui/battle/battle_wave_presenter.gd")
@@ -81,6 +82,14 @@ var props_plant: TileMapLayer = null
 var board_view: BattleBoardView = null
 ## 大地图渲染层（MapRoot/MapView）；靶子被打掉时擦它的贴图
 var map_view: MapView = null
+## 最近一次装载的大地图数据（terrain_name_at 给脚底抹油等规则注入查询）。
+var _map_data: MapData = null
+## 剧本视频层（video 动作的唯一播放器实例；播完/跳过释放）。
+var _story_video: StoryVideoPlayer = null
+## 视频结束后保留的黑幕（防止 MV 结束到切选关之间闪回最后一张 CG；用户 2026-12-27 报障）。
+var _video_cover: StoryVideoPlayer = null
+## 黑幕兜底保留时长（秒）：正常路径场景切换会连同黑幕一起释放；无切场（测试）/未来视频后有剧情时到期释放。
+const VIDEO_END_COVER_SECONDS: float = 2.0
 ## 靶子被打掉后的表现响应者（擦贴图/清家具标记）
 var target_presenter: TargetPresenter = null
 ## 技能特效层（Spine / 帧回退）
@@ -110,6 +119,8 @@ var extraction_cells: Array[Vector2i] = []
 var water_overlay: WaterOverlay = null
 ## 延迟区域轰炸的预警层（只读 UnitState.area_strike()；无 pending 时什么都不画）
 var area_warning = null
+## 灵能漩涡层（剧本演出：决战开场传送前摇，用户 2026-12-31；挂在 MapRoot 下 z=4 在单位脚下）
+var vortex_layer: PsionicVortexLayer = null
 ## 关卡目标档位（救援关；空 = 本关没有成绩结算，行为不变）
 var objectives: Dictionary = {}
 ## 结束条件的唯一判据（关卡 JSON 的 clear 段 → LevelClearRule）
@@ -208,6 +219,9 @@ var enemy_aim_line_delay: float = 0.5
 var player_shot_seconds: float = 1.6
 ## T-106：逐发飘字之间的间隔（三连发依次跳出来）。pacing_enabled=false 时不等待。
 var shot_popup_seconds: float = 0.12
+## 维萨戈【颅具链枷】每段连接特效的完整循环时长（14 帧@16fps = 0.875s）：
+## 每段播放完一个完整循环后再播下一段；pacing_enabled=false 时不等待。
+var flail_segment_fx_seconds: float = 0.875
 ## 监视开火的表现时长（用户 2026-11-24 指定 6 步，缺一不可）：
 ## 准星/瞄准线/OVERWATCH 出现后停留多久（`overwatch_aim_seconds`），以及线比准星晚多少出现。
 var overwatch_aim_seconds: float = 1.0
@@ -238,6 +252,8 @@ var unit_views: BattleUnitViews = null
 var board: BattleBoardPresenter = null
 var presenter: BattlePresenter = null
 var intents: BattleIntents = null
+## 查看单位模式（只读）控制器：状态唯一所有者；BattleHud / BattleIntents 只通过场景转发
+var inspect_mode = null
 var undo: BattleUndoController = null
 ## 大地图相机（P5）：缩放 0.5~2.0 / 拖动 / 边界限制 / 跟随我方当前单位
 var camera_controller: BattleCameraController = null
@@ -290,6 +306,7 @@ func _build_bigmap_grid() -> GridState:
 	if map_data == null or not map_data.is_clean():
 		push_error("BattleScene: 地图数据有误 %s" % map_path)
 		return null
+	_map_data = map_data
 	# 旧的内置手绘层收起（不删除：回滚/对比时还在）
 	for layer: TileMapLayer in [terrain, props_wall, props_furniture, props_plant]:
 		if layer != null:
@@ -494,6 +511,8 @@ func _ready() -> void:
 		push_error("BattleScene: 部队装配失败 %s" % str(scenario.errors if scenario != null else "null"))
 		return
 	scenario.hediff_lookup = Callable(hediff_registry, "get_definition")
+	if _map_data != null:
+		scenario.terrain_lookup = Callable(_map_data, "terrain_name_at")
 	# 选人界面的主/副/护甲/小道具覆盖（关卡默认只提供基础）
 	for member_raw: Dictionary in _pending_party:
 		# 开发者模式关闭时：旧存档/旧请求里的开发者专属装备回退为默认装备（留痕，不静默）
@@ -553,6 +572,15 @@ func _ready() -> void:
 		push_error("BattleScene: 缺少 MapRoot，区域预警层挂不上去")
 		add_child(area_warning)
 	area_warning.setup(scenario.units)
+	# 剧本表现层：灵能漩涡（在 MapRoot 下 z=4，区域预警 z=3 之上、单位层 z=7 之下 → 贴在小人脚下）
+	vortex_layer = PsionicVortexLayer.new()
+	vortex_layer.name = "PsionicVortexLayer"
+	if map_root_node != null:
+		map_root_node.add_child(vortex_layer)
+		vortex_layer.z_index = 4
+	else:
+		add_child(vortex_layer)
+		vortex_layer.z_index = 4
 	# 技能特效层：表现层自己读 data/skill_effects.json（逻辑层不感知）
 	effect_layer = SkillEffectLayer.new()
 	effect_layer.name = "SkillEffectLayer"
@@ -578,6 +606,8 @@ func _ready() -> void:
 	if not level_waves.is_empty():
 		wave_director = WaveDirector.new()
 		if wave_director.setup_from_waves(level_waves):
+			# region_entered 波次的位置查询：与剧本 region_entered 共用同一个实现（任意我方单位 / 指定单位）
+			wave_director.region_probe = Callable(self, "any_unit_on_cells")
 			wave_spawner = WaveSpawner.new()
 			if wave_spawner.setup(wave_director, scenario, grid, session):
 				wave_spawner.on_units_changed = Callable(self, "_on_wave_units_changed")
@@ -641,6 +671,8 @@ func _ready() -> void:
 		story_host.on_chapter_abort = Callable(self, "abort_cinematic")
 		story_host.port.wave_force_clear_requested.connect(_on_story_wave_force_clear)
 		story_host.port.scripted_shots_requested.connect(_on_story_scripted_shots)
+		story_host.port.video_requested.connect(_on_story_video)
+		story_host.port.units_teleported.connect(_on_story_units_teleported)
 	intents.on_reloaded = Callable(self, "_on_reloaded")
 	_sync_view()
 	# 读档是从暂停菜单跳过来的（ESC -> 读取存档）：树还停着的话，推进链整条冻住，
@@ -669,6 +701,8 @@ func _ready() -> void:
 	# 否则波次 spawn 的维萨戈/帕拉萨提只有逻辑单位、没有 UnitView。
 	if story_port != null:
 		story_port.bind_views(unit_views, camera_controller)
+		if vortex_layer != null:
+			story_port.bind_story_fx(vortex_layer)
 	# 剧本端口现在可以拿到单位视图与相机了（此前建端口时它们还不存在）
 
 	# ⑧ 推进到我方第一个可操作回合（`auto_advance=false` 时留给测试手动驱动）
@@ -686,6 +720,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# ESC：关卡内菜单（等同主页菜单 + 保存）。放在最前面，对话/演出期间也能呼出。
 	_ensure_pause_menu()
+	# 查看单位模式：Esc 先退出查看模式（不打开暂停菜单）
+	if is_inspect_mode_active() and event.is_action_pressed("ui_cancel"):
+		inspect_mode.exit()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if is_save_picker_open():
 			close_save_picker()
@@ -714,6 +753,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_F:
 		if story_host != null:
 			story_host.press_interact()
+		return
+	# 查看单位模式（只读）：棋盘左键只做查看；滚轮/右键拖拽仍由 camera_controller 自己处理；
+	# 其余键鼠事件一律不进入意图层（不移动/不攻击/不改正常选择/不结束回合/不换弹）。
+	if is_inspect_mode_active():
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
+				and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			_inspect_unit_at_screen((event as InputEventMouseButton).position)
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and (event as InputEventKey).pressed:
+			get_viewport().set_input_as_handled()
 		return
 	# 地图点击/悬停：意图层负责世界坐标 → 格子 → ClickRouter
 	if intents != null and camera != null:
@@ -767,9 +816,10 @@ func _start_story(level_data: Dictionary, start_chapter: String = "") -> void:
 
 
 ## 剧本换 BGM：交给 BgmPlayer（找不到文件由它报控制台 + HUD，不静默）。
-func _on_story_bgm(path: String, random_paths: Array) -> void:
+## loop=false（仅 MV 段数据声明）：只播一遍，不循环。
+func _on_story_bgm(path: String, random_paths: Array, loop: bool = true) -> void:
 	var player: BgmPlayer = _ensure_bgm_player()
-	var result: Dictionary = player.play_spec(BattleStoryWiringClass.bgm_spec(path, random_paths))
+	var result: Dictionary = player.play_spec(BattleStoryWiringClass.bgm_spec(path, random_paths, loop))
 	if not bool(result["ok"]):
 		push_warning("BattleScene: bgm 播放失败（%s）" % str(result.get("reason", "")))
 		if hud != null:
@@ -781,6 +831,58 @@ func _on_story_bgm(path: String, random_paths: Array) -> void:
 ## 行动是 0 AP 免费行动，不占假人回合；全部打完（含反击结算）后写 flag 让剧本继续。
 func _on_story_scripted_shots(shots: Array, flag: String) -> void:
 	_run_story_scripted_shots(shots, flag)
+
+
+## 剧本视频（结尾 MV）：全屏 Ogg Theora 播放，播完/跳过/失败都写 flag 让剧本继续。
+## subtitles = [{from,to,cn,en}]：中英双语台词条按视频开始时刻同步叠加（不烘进视频）。
+## ending = {start, fade_in, fade_out, cards:[{texture,in,out}]}：结尾报幕外挂层（同样不压进视频）。
+func _on_story_video(path: String, skippable: bool, flag: String, subtitles: Array = [], ending: Dictionary = {}) -> void:
+	if _story_video != null and is_instance_valid(_story_video):
+		push_error("BattleScene: 已有视频在播放，拒绝重叠：%s" % path)
+		Reject.warn("剧本", "已有视频在播放", path)
+		return
+	var layer: StoryVideoPlayer = StoryVideoPlayer.new()
+	layer.name = "StoryVideoLayer"
+	add_child(layer)
+	_story_video = layer
+	layer.finished.connect(func(_skipped: bool) -> void:
+		if story_host != null and story_host.adapter != null and not flag.is_empty():
+			story_host.adapter.set_flag(flag)
+		_hold_video_cover(layer))
+	_print_video_result(path, layer.play(path, skippable, subtitles, ending))
+
+
+func _print_video_result(path: String, ok: bool) -> void:
+	if not ok:
+		_set_hud("视频无法播放：%s" % path)
+
+
+## 视频播完/跳过：不立即释放播放层，转为黑幕继续盖住剧本背景（最后一张 CG 不再闪回）。
+## 剧本 level_clear → 切选关通常在同一帧/下一帧发生，黑幕随场景一起销毁；
+## 若没有切场（测试 / 未来视频后还有剧情），VIDEO_END_COVER_SECONDS 后自动释放。
+func _hold_video_cover(layer: StoryVideoPlayer) -> void:
+	if not is_instance_valid(layer):
+		return
+	layer.hold_cover()
+	if _video_cover != null and _video_cover != layer and is_instance_valid(_video_cover):
+		_video_cover.queue_free()
+	_video_cover = layer
+	if _story_video == layer:
+		_story_video = null
+	var timer: SceneTreeTimer = get_tree().create_timer(VIDEO_END_COVER_SECONDS)
+	timer.timeout.connect(_release_video_cover.bind(layer))
+
+
+func _release_video_cover(layer: StoryVideoPlayer) -> void:
+	if _video_cover == layer:
+		_video_cover = null
+	if is_instance_valid(layer) and layer.is_inside_tree():
+		layer.queue_free()
+
+
+## 测试/诊断：视频结束后的黑幕是否仍盖在剧本之上（防 CG 闪回守卫）。
+func has_video_cover() -> bool:
+	return _video_cover != null and is_instance_valid(_video_cover) and _video_cover.is_cover_held()
 
 
 func _run_story_scripted_shots(shots: Array, flag: String) -> void:
@@ -803,9 +905,12 @@ func _run_story_scripted_shots(shots: Array, flag: String) -> void:
 			Reject.warn("剧本", "scripted_shot 射击者没有主武器", "u%d" % attacker.unit_id)
 			_set_hud("训练射击失败：没有武器")
 			return
+		var force_miss: bool = bool(shot.get("force_miss", false))
 		var profile: Dictionary = {
-			"kind": "unit", "guaranteed_hit": true,
-			"damage": float(shot.get("damage", 1.0)), "shots": 1,
+			"kind": "unit", "guaranteed_hit": not force_miss,
+			"force_miss": force_miss,
+			"damage": float(shot.get("damage", 1.0)),
+			"shots": maxi(1, int(shot.get("shots", 1))),
 		}
 		var action: AttackAction = AttackAction.new(
 			attacker, defender, weapon,
@@ -858,6 +963,69 @@ func _story_battle_start() -> void:
 	_set_hud("号角响起：敌人来了！")
 
 
+## 可走范围自愈（用户 2026-12-31）：剧本动作（灵能传送 / move_unit / stage_walk）改了当前我方单位的格位后，
+## 如果 move_range.origin 还停在旧格（没经过 _on_story_units_teleported 的普通剧本移动、或传送前遗留下来的），
+## 每帧幂等地按 actor 实际格重算并同步棋盘 —— 否则玩家点合法新落点会被拒（全流程 bot 在 round41/round42 抓到）。
+## 只在玩家 UNIT 选择模式且推进器停着时做，避免覆盖技能瞄准/翔坠落点等特殊选择模式。
+func _refresh_stale_move_range() -> void:
+	if session == null or scenario == null or grid == null or session.is_over() or input_locked:
+		return
+	if driver != null and driver.is_running():
+		return
+	if selection == null or selection.mode != SelectionState.Mode.UNIT:
+		return
+	# 靶场瞄准/探身预览进行中不抢刷新（_sync_view 会重设瞄准线把预览清掉 —— test_target_peek_preview_click 抓到）
+	if intents != null and intents.target_intents != null:
+		var ti: BattleTargetIntents = intents.target_intents
+		if not ti.armed_slot.is_empty() or ti.aimed_target_cell != BoardInteraction.OUT_OF_BOUNDS:
+			return
+	var actor: UnitState = session.current_unit()
+	if actor == null or actor.side != UnitState.Side.PLAYER or actor.is_gone():
+		return
+	var cell: Vector2i = grid.get_cell_of(actor.unit_id)
+	if cell.x < 0 or cell.y < 0:
+		return
+	if move_range == null or move_range.origin != cell:
+		_recompute_move_range(actor)
+		_sync_view()
+
+
+## 剧本灵能传送完成（用户 2026-12-31）：格位/视图已由 StoryActionPort 改完，这里把「轮到玩家」的
+## 交互态同步到新位置——选中 actor、重算可走范围、刷新棋盘提示/技能栏/信息栏/顶栏/悔棋记录。
+## 漏了这一步：move_range.origin 仍是传送前的旧格 → 玩家点合法新落点被拒（全流程 bot 在 round41 抓到）。
+func _on_story_units_teleported(_moved: Array) -> void:
+	if session == null or scenario == null or grid == null:
+		return
+	if undo != null:
+		undo.clear()
+	if unit_views != null:
+		for unit: UnitState in scenario.units:
+			if unit != null:
+				unit_views.refresh(unit.unit_id)
+	var actor: UnitState = session.current_unit()
+	var player_turn: bool = actor != null and actor.side == UnitState.Side.PLAYER \
+		and not actor.is_gone() and not session.is_over() and not input_locked
+	if player_turn and selection != null and board != null:
+		selection.pick_unit(actor)
+		_recompute_move_range(actor)
+		_refresh_skill_bar(actor)
+		_refresh_top_bar(actor)
+		_refresh_info_panel()
+		_refresh_undo_button()
+		_sync_view()
+		_set_hud("我方 u%d 的回合，AP %d，速度 %d（灵能传送后已更新站位）" % [
+			actor.unit_id, actor.get_ap(), actor.attributes.get_final_int(AttributeSet.SPEED)])
+	else:
+		if player_turn:
+			_recompute_move_range(actor)
+		else:
+			move_range = null
+		_sync_view()
+	_refresh_turn_order_bar()
+	if hud != null and hud.boss_bars != null:
+		hud.boss_bars.refresh()
+
+
 ## 剧本全部跑完：临时交回「清空波次 = 胜利」的常规判定
 func _on_story_finished() -> void:
 	if story_beacon != null:
@@ -869,6 +1037,11 @@ func _on_story_finished() -> void:
 		BattleStoryWiringClass.enable_victory(session, _story_flow_gate)
 	# level_clear = 本关通过：记进度 + 结算退出（用户报障 2026-12-13：播到「——完——」后卡住出不去）
 	if story_runner != null and story_runner.level_cleared:
+		# 剧本宣布通关 = 战斗以胜利收束（仍走会话的唯一状态出口）：尾声演出可能已让我方退场
+		#（players_active=0；vol5 bug 10 尾声小队走向地图中侧下方消失）——不在这里结束的话，
+		# 下一轮 advance 会先命中「我方全灭」判负 / 或者停在空回合等 inactive 单位（bot 实测卡死）。
+		if session != null and not session.is_over():
+			session.force_over("victory")
 		_complete_level_and_exit()
 
 
@@ -1135,6 +1308,8 @@ func _on_story_wave_force_clear(wave_id: int) -> void:
 	_ensure_cinematic().force_wave_clear(wave_id, wave_spawner)
 
 
+
+
 ## 演出编排：把剧本给的「原语序列」交给 CinematicRunner 顺序执行（异步，不阻塞主线程）。
 func _run_cinematic(sequence_id: String, steps: Array) -> void:
 	await _ensure_cinematic().run(sequence_id, steps)
@@ -1215,7 +1390,14 @@ func _on_skill_pressed(id: StringName) -> void: intents.on_skill_pressed(id)
 func _request_end_turn() -> void: intents.request_end_turn()
 
 
-func _on_undo_pressed() -> void: undo.on_undo_pressed()
+func _on_undo_pressed() -> void:
+	# 查看单位模式只读：悔棋同样不得执行（与结束回合/技能一致，双通道留痕）
+	if is_inspect_mode_active():
+		Reject.warn("查看模式", "查看模式下只读，不能执行悔棋")
+		if hud != null:
+			hud.set_hud("查看单位：只读查看中（Esc 或再点「查看单位」退出后继续操作）")
+		return
+	undo.on_undo_pressed()
 
 
 func can_undo() -> bool: return undo.can_undo()
@@ -1395,7 +1577,10 @@ func retreat_marker_count() -> int: return unit_views.marker_count()
 func _remove_retreat_marker_at(cell: Vector2i) -> void: unit_views.remove_marker_at(cell)
 
 
-func _sync_gone_units() -> void: unit_views.sync_gone(scenario)
+func _sync_gone_units() -> void:
+	# 召唤 / 波次新生成的单位先补视图，再清离场单位（两者都幂等）
+	unit_views.sync_new_units(scenario)
+	unit_views.sync_gone(scenario)
 
 
 ## 位置同步 / 单视图走位：实现在 battle_unit_views.gd（会 await 补间，调用方必须 await）。
@@ -1450,6 +1635,12 @@ func _exit_tree() -> void:
 func _move_view(unit_id: int) -> void: await unit_views.move_view(unit_id)
 
 
+## 传送型移动后重建寻路缓存（翔闪 / 来去无踪）：AStarGrid2D 的占用是缓存的。
+func _rebuild_pathfinder() -> void:
+	if pathfinder != null and pathfinder.is_ready():
+		pathfinder.rebuild()
+
+
 func _refresh_view(unit_id: int) -> void:
 	unit_views.refresh(unit_id)
 	if hud != null and hud.boss_bars != null:
@@ -1462,6 +1653,7 @@ func _refresh_after_transaction_restore(removed_unit_ids: Array = []) -> void:
 		for raw_id: Variant in removed_unit_ids:
 			unit_views.despawn(int(raw_id))
 		if scenario != null:
+			unit_views.sync_new_units(scenario)
 			unit_views.sync_gone(scenario)
 			unit_views.sync_carry(scenario)
 	await _sync_unit_positions()
@@ -1493,6 +1685,19 @@ func _sync_view() -> void:
 	if board == null:
 		return
 	board.sync_view(move_range)
+	_sync_selection_numbers()
+
+
+## 多目标技能（伴尔共沦）头顶顺序数字：派生自 SelectionState.pending_targets（唯一真相，不另存数字状态）。
+## 取消某个已选目标后 pending_targets 保持点击顺序且自动前移，所以后面数字自然回退。
+func _sync_selection_numbers() -> void:
+	if unit_views == null or selection == null:
+		return
+	var numbers: Dictionary = {}
+	if selection.mode == SelectionState.Mode.SKILL_TARGET:
+		for i: int in selection.pending_targets.size():
+			numbers[int(selection.pending_targets[i])] = i + 1
+	unit_views.set_selection_numbers(numbers)
 
 
 func _cell_of_unit(unit_id: int) -> Vector2i: return unit_views.cell_of(unit_id)
@@ -1670,10 +1875,12 @@ func _process(delta: float) -> void:
 	_maybe_clear_saved_battle()
 	_maybe_show_retry()
 	_sync_story_destination()
+	_sync_spawn_region_hints()
 	if intent_presenter != null:
 		intent_presenter.tick()
 	if story_host != null:
 		story_host.tick(delta)
+	_refresh_stale_move_range()
 	# 用户口径：有对话框时隐藏技能栏，没有对话框再显示
 	if hud != null and story_view != null:
 		hud.set_skill_bar_visible(not story_view.is_busy())
@@ -1682,6 +1889,57 @@ func _process(delta: float) -> void:
 		wave_spawner.tick(session.round_number())
 		session.set_pending_spawns(wave_director.remaining_wave_count())
 		_refresh_wave_hud()
+
+
+## 刷怪区提示（用户 2026-12-30，bug 6）：待刷的 region_entered 波次的触发带，在棋盘上画淡色虚线边框；
+## 走进带里 → 该波立刻刷出 → 这一带从「待刷」列表消失（提示随之消失）。
+## 只显示「当前能被触发」的带：带指定的单位列表为空（任意我方）或与当前可控我方有交集（分章白名单口径同源）。
+var _spawn_region_sig: String = ""
+
+func _pending_spawn_regions() -> Array:
+	var out: Array = []
+	if wave_director == null or session == null:
+		return out
+	for raw_wave: Variant in wave_director.waves:
+		var wave: Dictionary = raw_wave as Dictionary
+		if str(wave.get("trigger_type", "")) != "region_entered":
+			continue
+		var wave_id: int = int(wave.get("id", 0))
+		if wave_director.spawned.has(wave_id):
+			continue
+		var trigger: Dictionary = wave.get("trigger", {}) as Dictionary
+		var ids: Array = trigger.get("units", []) as Array
+		var relevant: bool = ids.is_empty()
+		if not relevant:
+			for raw_id: Variant in ids:
+				if session.is_on_turn_axis(int(raw_id)):
+					relevant = true
+					break
+		if not relevant:
+			continue
+		var cells: Array = []
+		for raw_cell: Variant in (trigger.get("cells", []) as Array):
+			if raw_cell is Array and (raw_cell as Array).size() == 2:
+				cells.append(Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1])))
+		if not cells.is_empty():
+			out.append(cells)
+	return out
+
+
+func _sync_spawn_region_hints() -> void:
+	if board_view == null:
+		return
+	var regions: Array = _pending_spawn_regions()
+	var sig_parts: PackedStringArray = []
+	for raw_cells: Variant in regions:
+		var cells_any: Array = raw_cells as Array
+		var head: Variant = cells_any[0] if not cells_any.is_empty() else Vector2i(-1, -1)
+		sig_parts.append(str(cells_any.size()) + ":" + str(head))
+	var sig: String = "|".join(sig_parts)
+	if sig == _spawn_region_sig:
+		return
+	_spawn_region_sig = sig
+	board_view.set_spawn_regions(regions)
 
 
 ## 剧情目标格：cell_reached 且落点是可站空地时，棋盘画红色发光圆角框线。
@@ -1809,6 +2067,11 @@ func _adopt_hud() -> void:
 	hud.board_view = board_view
 	if hud.cover_button != null:
 		hud.cover_toggle_pressed.connect(_toggle_cover_overlay)
+	inspect_mode = InspectModeClass.new()
+	inspect_mode.setup(self)
+	if hud.inspect_button != null:
+		hud.inspect_toggle_pressed.connect(_on_inspect_toggle_pressed)
+	hud.character_skill_toggled.connect(_on_character_skill_toggled)
 	hero_portrait = hud.hero_portrait
 	vitals_bars = hud.vitals_bars
 	top_bar = hud.top_bar
@@ -1819,6 +2082,34 @@ func _adopt_hud() -> void:
 	undo_button = hud.undo_button
 	fx = hud.fx
 	float_text = hud.float_text
+
+
+## ---------------- 查看单位模式（只读，控制器：battle_inspect_mode.gd） ----------------
+
+func is_inspect_mode_active() -> bool:
+	return inspect_mode != null and inspect_mode.is_active()
+
+
+func _on_inspect_toggle_pressed() -> void:
+	if inspect_mode != null:
+		inspect_mode.toggle()
+
+
+func _on_character_skill_toggled(open: bool) -> void:
+	if inspect_mode != null:
+		inspect_mode.on_character_skill_toggled(open)
+
+
+## 意图层直接调用 on_click 时也走查看语义（与鼠标路径一致）
+func inspect_mode_inspect_cell(cell: Vector2i) -> bool:
+	return bool(inspect_mode.inspect_cell(cell)) if inspect_mode != null else false
+
+
+func _inspect_unit_at_screen(screen_pos: Vector2) -> bool:
+	if inspect_mode == null or camera == null:
+		return false
+	var world: Vector2 = BoardInteraction.screen_to_world(screen_pos, camera.get_canvas_transform())
+	return bool(inspect_mode.inspect_cell(BoardInteraction.cell_of(world)))
 
 
 ## 开/关掩体边界：数据只在打开时从 GridState 现读，显示层不改变逻辑状态。

@@ -14,6 +14,12 @@ var condition: Variant = null
 ## 常驻被动反应：战斗开始时就注册（无需玩家开启，如马克西姆【借机攻击】）；
 ## 非被动的反应（如监视）由对应行动开启后才注册。
 var passive: bool = false
+## 模块参数（数据驱动；不同 module 自解释，如 training_counter 的 shots/damage）。
+var params: Dictionary = {}
+## 「需要装备任意远程武器才能使用」：监视（用户 2026-12-30 第 2 轮 bug 1）——
+## 授予条件 = 单位 reactions ∪ 武器 reactions ∪（本标记且当前武器是远程武器）。
+## 数据面只此一处：不再要求每个角色 JSON 重复写 overwatch。
+var requires_ranged_weapon: bool = false
 
 
 static func from_dict(data: Dictionary) -> ReactionDefinition:
@@ -25,6 +31,8 @@ static func from_dict(data: Dictionary) -> ReactionDefinition:
 	out.ap_policy = ap_policy_from_name(str(data.get("ap_policy", "NONE")))
 	out.condition = data.get("condition", null)
 	out.passive = bool(data.get("passive", false))
+	out.requires_ranged_weapon = bool(data.get("requires_ranged_weapon", false))
+	out.params = (data.get("params", {}) as Dictionary).duplicate(true) if data.get("params", {}) is Dictionary else {}
 	return out
 
 

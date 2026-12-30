@@ -24,6 +24,8 @@ var will_loss_damaged: int = 1
 var will_loss_downed: int = 15
 var will_loss_death_extra: int = 15
 var will_witness_range: int = 15
+## 被敌方心控（心灵的终结）时每 1 点 WILL 降低的命中率（百分点）
+var controlled_hit_penalty_per_will: float = 0.01
 
 var ap_max: int = 2
 
@@ -57,6 +59,7 @@ static func from_dict(data: Dictionary) -> CombatBalance:
 	balance.will_loss_downed = int(will.get("loss_on_downed", 15))
 	balance.will_loss_death_extra = int(will.get("loss_on_death_extra", 15))
 	balance.will_witness_range = int(will.get("witness_range", 15))
+	balance.controlled_hit_penalty_per_will = float(will.get("controlled_hit_penalty_per_will", 0.01))
 
 	var ap: Dictionary = data.get("ap", {}) as Dictionary
 	balance.ap_max = int(ap.get("max", 2))

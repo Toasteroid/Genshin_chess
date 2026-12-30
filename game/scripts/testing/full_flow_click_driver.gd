@@ -200,7 +200,18 @@ func _combat_bot(step: Dictionary) -> bool:
 		for attempt: int in 3:
 			performed = await _perform(actor, decision)
 			if not performed:
-				break
+				# 世界已经变了（落点被占 / 玩家侧 MoveRange 过期 / 决策是在旧状态上算的）：
+				# 像玩家那样重新规划再点一次（vol5 全流程 round 106：决策后 (80,38) 被占 → 点不出来）
+				_log("  第 %d 次决策翻译不了（重新规划）：%s" % [attempt + 1, decision.label()])
+				decision = _player_decision(actor)
+				var gsl: Array = TacticalPosition.gather(actor, _actor_cell(actor.unit_id), battle.pathfinder, battle.grid, int(actor.attributes.get_final(AttributeSet.SPEED)))
+				var hd: bool = false
+				for gg in gsl:
+					if gg.cell == decision.dest_cell:
+						hd = true
+				_log("    replan: decision=%s reason=%s gather_has_dest=%s slots=%d" % [decision.label(), decision.reason, str(hd), gsl.size()])
+				await _frames(2)
+				continue
 			await _wait_settled()
 			after = _state_signature()
 			if after != before:
@@ -213,6 +224,12 @@ func _combat_bot(step: Dictionary) -> bool:
 			_log("combat_bot FAIL 无法把决策翻译成点击：%s" % decision.label())
 			_dump_rejects()
 			return false
+		if after == before and battle.session.is_over():
+			# 点击期间战斗被剧情收尾（vol5 决战：回合等待到点 → 剧本 enemies_leave → victory）：
+			# 这不是「点了没反应」，循环顶部下一拍会按 DONE 正常收束。
+			_log("combat_bot DONE over=%s round=%d actions=%d（点击期间战斗结束：%s）" % [
+				battle.session.over_text(), battle.session.round_number(), actions, decision.label()])
+			return true
 		if after == before and decision.kind != AiDecision.Kind.END_TURN:
 			_log("combat_bot FAIL 点击没有产生状态变化：%s（HUD：%s）" % [
 				decision.label(), battle.hud_label.text.split("\n")[0] if battle.hud_label != null else "-"])
@@ -228,6 +245,12 @@ func _combat_bot(step: Dictionary) -> bool:
 
 ## 玩家侧决策：直接用 v2 战术 AI（与敌人同一套），不做任何假敌人。
 func _player_decision(actor: UnitState) -> AiDecision:
+	# 用户 2026-12-31：第 1..5 波改成 region_entered（走进刷怪区才刷）。
+	# 场上没有可打敌人、且还有属于本单位的 region_entered 波次没刷时，
+	# 像玩家一样朝「最近的触发带」走过去（真实点击 MOVE），否则只会空转结束回合 → stalemate。
+	var advance: AiDecision = _region_advance_decision(actor)
+	if advance != null:
+		return advance
 	var targets: Array = []
 	var allies: Array = []
 	for unit: UnitState in battle.scenario.units:
@@ -246,11 +269,107 @@ func _player_decision(actor: UnitState) -> AiDecision:
 		_danger = AiDangerMap.build(actor, targets, battle.grid, kind_of, weights,
 			Callable(battle.scenario, "main_weapon_of"), round_number)
 		_danger_round = round_number
-	return AiBrain.decide(
+	var decision: AiDecision = AiBrain.decide(
 		actor, _actor_cell(actor.unit_id), battle.scenario.main_weapon_of(actor.unit_id),
 		battle.pathfinder, targets, battle.grid, kind_of,
 		battle.balance, weights, allies, battle.scenario.character_skills_of(actor.unit_id),
 		battle.scenario.ai_style_of(actor.unit_id), _danger, {}, _path_field(actor, targets, kind_of))
+	# 测试驱动补丁：AI 选了「监视」但该单位没有被授予 overwatch 反应（角色 reactions + 武器 reactions 都不含）→
+	# 点击后 OverwatchAction 会 rejected:reaction_not_granted（无状态变化 → bot FAIL）。
+	# 像玩家一样改为结束回合（vol5 全流程：A5 的 jeremia 拿测试步枪、无 overwatch 授权，round 43 踩到）。
+	if decision.kind == AiDecision.Kind.OVERWATCH and not _overwatch_granted(actor):
+		return AiDecision.make(AiDecision.Kind.END_TURN, "no_overwatch_reaction")
+	return decision
+
+
+## 该单位现在有没有被授予 overwatch 反应（与 OverwatchAction 同一判据：ReactionRegistry.can_use）。
+func _overwatch_granted(actor: UnitState) -> bool:
+	if battle == null or battle.scenario == null:
+		return false
+	var registry: ReactionRegistry = battle.scenario.reaction_registry()
+	var weapon: WeaponState = battle.scenario.main_weapon_of(actor.unit_id)
+	if registry == null:
+		return false
+	return registry.can_use(actor, weapon, &"overwatch")
+
+
+## region_entered 波次的「推进」决策（仅测试驱动用）：朝最近的触发带落点走一步。
+## 返回 null = 不接管（有敌人 / 没有相关波次 / 已经在带里 / 走不到更近的格子）。
+func _region_advance_decision(actor: UnitState) -> AiDecision:
+	if battle == null or battle.wave_director == null or battle.move_range == null or battle.session == null:
+		return null
+	if battle.grid == null or battle.pathfinder == null:
+		return null
+	for unit: UnitState in battle.session.units:
+		if unit.side != actor.side and unit.is_active():
+			return null
+	var targets: Array[Vector2i] = []
+	for wave: Dictionary in battle.wave_director.waves:
+		var wave_id: int = int(wave.get("id", 0))
+		if battle.wave_director.spawned.has(wave_id):
+			continue
+		if str(wave.get("trigger_type", "")) != "region_entered":
+			continue
+		var trigger: Dictionary = wave.get("trigger", {}) as Dictionary
+		var unit_ids: Array = trigger.get("units", []) as Array
+		if not unit_ids.is_empty():
+			# JSON 里的单元 id 是浮点：必须按 int 比（Array.has(int) 对 [1.0] 返回 false）
+			var allowed: bool = false
+			for raw_uid: Variant in unit_ids:
+				if int(raw_uid) == actor.unit_id:
+					allowed = true
+					break
+			if not allowed:
+				continue
+		for raw: Variant in trigger.get("cells", []) as Array:
+			if raw is Array and (raw as Array).size() == 2:
+				targets.append(Vector2i(int((raw as Array)[0]), int((raw as Array)[1])))
+	if targets.is_empty():
+		return null
+	var here: Vector2i = _actor_cell(actor.unit_id)
+	if targets.has(here):
+		return null
+	var nearest_here: int = 1 << 30
+	for t: Vector2i in targets:
+		nearest_here = mini(nearest_here, maxi(absi(t.x - here.x), absi(t.y - here.y)))
+	# 候选落点必须满足 MoveCommit.build 的硬条件（距离 ≤ 2×SPEED + 付得起 AP）——
+	# 只用 move_range.is_reachable 不够：MoveRange 的 BFS 步数与 find_path 的真实路径长度
+	# 在拐角/门附近可能不一致（2026-12-31 全流程：13 步 → MoveCommit 返回 null → 点击被拒 → 选中被清空）。
+	var speed: int = int(actor.attributes.get_final(AttributeSet.SPEED))
+	var ap: int = actor.get_ap()
+	var max_steps: int = maxi(1, speed) * 2
+	var best_cell: Vector2i = Vector2i(-1, -1)
+	var best_path: Array[Vector2i] = []
+	var best_dist: int = 1 << 30
+	var best_steps: int = 1 << 30
+	for cell: Vector2i in battle.move_range.cells():
+		if cell == here:
+			continue
+		var dist: int = 1 << 30
+		for t2: Vector2i in targets:
+			dist = mini(dist, maxi(absi(t2.x - cell.x), absi(t2.y - cell.y)))
+		if dist > nearest_here:
+			continue
+		var steps: int = battle.move_range.steps_of(cell)
+		if dist > best_dist or (dist == best_dist and steps >= best_steps):
+			continue
+		var candidate_path: Array[Vector2i] = battle.pathfinder.find_path(here, cell, actor.is_flying(), actor.side)
+		if candidate_path.is_empty() or candidate_path.size() > max_steps:
+			continue
+		var cost: int = ApEconomy.move_cost(candidate_path.size(), speed).ap
+		if cost > ap:
+			continue
+		best_dist = dist
+		best_steps = steps
+		best_cell = cell
+		best_path = candidate_path
+	if best_cell.x < 0 or best_path.is_empty():
+		return null
+	var decision: AiDecision = AiDecision.make(AiDecision.Kind.MOVE, "story:advance_to_region_trigger")
+	decision.dest_cell = best_cell
+	decision.path = best_path
+	decision.score = 1.0
+	return decision
 
 
 ## 把决策翻译成真实点击。返回 false = 这个决策点不出来（必须显式失败，不许静默）。
@@ -308,7 +427,38 @@ func _perform_move(actor: UnitState, decision: AiDecision) -> bool:
 			dest = cell
 			break
 	if dest == BoardInteraction.OUT_OF_BOUNDS:
-		_log("移动落点不在 MoveRange 内（AP=%d）：%s" % [actor.get_ap(), str(decision.dest_cell)])
+		# 诊断（第 53 轮全流程卡点）：把 MoveRange 的来源/新鲜度一并打出来 ——
+		# origin != actor 当前格 = 范围是别的单位/上一个回合算的（没重算）；mr=null 同理定位。
+		var mr: MoveRange = battle.move_range
+		_log("移动落点不在 MoveRange 内（AP=%d）：%s | actor u%d@%s | mr=%s origin=%s ap=%s speed=%s | 步数=%d" % [
+			actor.get_ap(), str(decision.dest_cell), actor.unit_id, str(_actor_cell(actor.unit_id)),
+			"null" if mr == null else "obj", str(mr.origin) if mr != null else "-",
+			str(mr.ap) if mr != null else "-", str(mr.speed) if mr != null else "-",
+			decision.path.size()])
+		var pf: BattlePathfinder = battle.pathfinder
+		for raw_cell: Variant in decision.path:
+			var c: Vector2i = raw_cell as Vector2i
+			_log("   格 %s walk=%s occ=%s door=%s door_open=%s pf.solid=%s pf.terrain=%s pf.occ_solid=%s" % [
+				str(c), str(battle.grid.is_terrain_walkable(c)), str(battle.grid.get_occupant(c)),
+				str(battle.grid.is_door(c)), str(battle.grid.is_door_open(c)) if battle.grid.is_door(c) else "-",
+				str(pf.solid(c)) if pf != null else "-", str(pf.is_terrain_solid(c)) if pf != null else "-",
+				str(pf.is_occupant_solid(c)) if pf != null else "-"])
+		# 起点周围的 8 邻格也打一遍（对角步要两条正交边都通）
+		var ac: Vector2i = _actor_cell(actor.unit_id)
+		for d: Vector2i in [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1)]:
+			var c2: Vector2i = ac + d
+			_log("   邻 %s walk=%s occ=%s door=%s pf.solid=%s pf.terrain=%s" % [
+				str(c2), str(battle.grid.is_terrain_walkable(c2)), str(battle.grid.get_occupant(c2)),
+				str(battle.grid.is_door(c2)), str(pf.solid(c2)) if pf != null else "-",
+				str(pf.is_terrain_solid(c2)) if pf != null else "-"])
+		var fresh: MoveRange = MoveRange.compute(battle.pathfinder, ac, int(actor.attributes.get_final(AttributeSet.SPEED)), actor.get_ap(), actor.is_flying(), battle.grid, actor.side)
+		_log("   诊断: fresh.is_reachable(%s)=%s | flying=%s | mr.origin=%s" % [str(decision.dest_cell), str(fresh.is_reachable(decision.dest_cell)), str(actor.is_flying()), str(mr.origin) if mr != null else "-"])
+		var gslots: Array = TacticalPosition.gather(actor, ac, battle.pathfinder, battle.grid, int(actor.attributes.get_final(AttributeSet.SPEED)))
+		var has_dest: bool = false
+		for gs in gslots:
+			if gs.cell == decision.dest_cell:
+				has_dest = true
+		_log("   诊断2 gather now: has_dest=%s slots=%d actor.cell=%s dest=%s" % [str(has_dest), gslots.size(), str(ac), str(decision.dest_cell)])
 		return false
 	_log("移动点击 -> %s（规划 %s，%d 步）" % [str(dest), str(decision.dest_cell), decision.path.size()])
 	await _click_world(dest)
@@ -740,7 +890,8 @@ func _walk_to(step: Dictionary) -> bool:
 			await _click_skill_button("end_turn")
 			await _wait_settled()
 			continue
-		var path: Array[Vector2i] = battle.pathfinder.find_path_through_doors(cell, target)
+		var walker: UnitState = _actor(unit_id)
+		var path: Array[Vector2i] = battle.pathfinder.find_path_through_doors(cell, target, walker.side if walker != null else -1)
 		if path.is_empty():
 			_log("walk_to FAIL 无路：%s -> %s" % [str(cell), str(target)])
 			return false
@@ -831,7 +982,7 @@ func _follow_step_toward(leader_cell: Vector2i, follower_cell: Vector2i) -> Vect
 	var follower_unit: UnitState = _actor(1)
 	if battle.pathfinder != null and follower_unit != null:
 		var path: Array[Vector2i] = battle.pathfinder.find_path(
-			follower_cell, leader_cell, follower_unit.is_flying())
+			follower_cell, leader_cell, follower_unit.is_flying(), follower_unit.side)
 		if not path.is_empty() and path[0] != follower_cell:
 			return path[0]
 	# 允许“距离不增加”的横向/纵向格：leader 在对角时，单轴一步的切比雪夫距离不变。
@@ -949,7 +1100,7 @@ func _path_field(actor: UnitState, targets: Array, kind_of: Callable) -> AiPathF
 	var round_number: int = battle.session.round_number()
 	if _field != null and _field_round == round_number:
 		return _field
-	_field = AiPathField.build(battle.grid, battle.pathfinder, targets, 80, actor.is_flying())
+	_field = AiPathField.build(battle.grid, battle.pathfinder, targets, 0, actor.is_flying())
 	_field_round = round_number
 	return _field
 

@@ -103,7 +103,13 @@ static func gather(actor: UnitState, actor_cell: Vector2i, pathfinder: BattlePat
 			slot.path = parent.path.duplicate()
 			slot.path.append(next)
 			visited[next] = slot
-			out.append(slot)
+			# 飞行单位「穿人不穿墙」：可以穿过被占格继续扩散，但不能落在被占格上。
+			# MoveRange 对飞行单位只忽略地形、仍排除任何占用格（ignore_units 分支的
+			# get_occupant(cell) >= 0 → continue）—— 这里若把被占格也当落点，AI 会选中它，
+			# 点击时 MoveRange.is_reachable 为假 → 决策翻译失败（vol5 全流程 round 36 的真实阻塞）。
+			var dest_blocked: bool = flying and next != actor_cell and grid.get_occupant(next) >= 0
+			if not dest_blocked:
+				out.append(slot)
 			frontier.append(next)
 	return out
 
@@ -192,8 +198,9 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		if blind and module.band_uses_los():
 			slot.band = 0.0
 		elif blind:
-			slot.band = module.band_value(slot.cell, targets, grid, weapon, weights,
-				slot.route_steps)
+			# 有路线场但不可达(-1)不得退回直线距离（否则朝墙角冲）；无场时才允许样式内兜底。
+			slot.band = 0.0 if ctx.field != null and slot.route_steps < 0 else module.band_value(
+				slot.cell, targets, grid, weapon, weights, maxi(slot.route_steps, 0))
 		else:
 			slot.band = module.band_value(slot.cell, targets, grid, weapon, weights)
 		slot.rank = slot.band - weights.travel_penalty * float(slot.steps)
@@ -269,11 +276,10 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		# 距离用路线距离（屋里的梯度指向门，而不是指向最近的墙）。
 		var approach: float = 0.0
 		if slot.dpr <= 0.0:
-			# 盲区用路线距离（梯度指向门）；有视线时保持原来的直线距离口径
-			var nearest: int = slot.route_steps if blind and slot.route_steps > 0 else 0
-			if nearest <= 0:
-				nearest = _nearest_distance(slot.cell, targets, grid)
-			if nearest < (1 << 30):
+			# 盲区有场时只信路线距离（不可达 -1 当 0，不退回直线）；无场/非盲区沿用直线口径。
+			var nearest: int = maxi(slot.route_steps, 0) if (blind and ctx.field != null) \
+				else _nearest_distance(slot.cell, targets, grid)
+			if nearest > 0 and nearest < (1 << 30):
 				approach = -weights.approach_scale * float(nearest) * m_approach
 		var spacing: float = spacing_value(slot.cell, ctx.allies, actor, grid, weights)
 		slot.total = slot.dpr + slot.band * m_band + slot.guard + fire + overwatch + approach + spacing \
@@ -397,4 +403,9 @@ static func clip_before_closed_door(path: Array[Vector2i], grid: GridState) -> A
 		if grid.is_door(cell) and not grid.is_door_open(cell):
 			break
 		out.append(cell)
+	# 截断后的落点必须是**可落脚**的格：飞行单位的 gather 路径可以穿过被占格（穿人不穿墙），
+	# 若截断点正好落在被占格上，点它会被 MoveRange 排除占用格 → 决策翻译失败（vol5 全流程 round 106）。
+	# 从末尾把占用的格剪掉（不能落在别人头上）。
+	while not out.is_empty() and grid.get_occupant(out[out.size() - 1]) >= 0:
+		out.pop_back()
 	return out

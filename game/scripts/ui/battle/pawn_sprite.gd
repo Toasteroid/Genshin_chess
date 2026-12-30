@@ -116,13 +116,16 @@ func setup(p_layers: Dictionary) -> void:
 		_layer_order = valid if valid.size() > 0 else LAYER_ORDER
 
 
-## 有没有可画的小人：**通用身体 + 通用头部**必需，角色层可以缺。
+## 有没有可画的小人：**通用身体**必需；配了 head 层就要有图（角色层可以缺）。
+## 动物/单层小人（vol5 哈士奇）只配 body 层，没有 head 也能画。
 func has_sprite() -> bool:
-	if load_texture(layer_path("head")) == null:
+	var head_configured: bool = _layers.has("head")
+	if head_configured and load_texture(layer_path("head")) == null:
 		return false
 	if _show_body:
 		return load_texture(layer_path("body")) != null
-	return true
+	# 不画通用裸体层（角色衣物自带四肢）：必须有 head 层，否则什么都没得画
+	return head_configured
 
 
 ## 是否绘制通用裸体层（默认 true；角色衣物自带四肢时可在单位 JSON 里写 "show_body": false）
@@ -216,14 +219,65 @@ func canvas_rect() -> Rect2:
 	var content: Rect2 = _content_frac_bounds()
 	if content.size.x <= 0.0 or content.size.y <= 0.0:
 		return Rect2()
-	# 两条约束取更紧的一条：宽度不超过 1 格、高度不超过 1.6 格
+	# 两条约束取更紧的一条：宽度不超过上限、高度不超过 1.6 格
 	var by_height: float = (HEIGHT_CELLS * CELL) / content.size.y
-	var max_w_cells: float = SIDE_MAX_WIDTH_CELLS if _facing == "east" else MAX_WIDTH_CELLS
+	var max_w_cells: float = _max_width_cells_for_facing()
 	var by_width: float = (max_w_cells * CELL) / content.size.x
 	var world: float = minf(by_height, by_width)
+	# 单层动物（如 vol5 哈士奇）：三视图美术比例差很大（正面 42×107 细长、侧面 121×82 短宽），
+	# 按各自朝向分别定缩放会让「转身时忽大忽小 / 侧视巨大」。改为**全朝向统一画布尺度**：
+	# 取三个朝向的所有约束里最紧的一个，转身只换图不改大小（用户 2026-12-30 第 2 轮 bug 5）。
+	if not _is_humanoid_layers():
+		world = _uniform_body_only_world(world)
 	return Rect2(
 		Vector2(-world * 0.5, FEET_OFFSET_Y - body_bottom_frac * world),
 		Vector2(world, world))
+
+
+## 当前朝向的宽度上限（格）。用户 2026-12-30 第 2 轮 bug 5：哈士奇侧视图异常巨大 ——
+## 侧视上限 SIDE_MAX_WIDTH_CELLS=3 只适用于「人形分层小人」（有 head/apparel/hair/headgear 层，
+## 侧视主要由头发/披风撑宽）；只配 body 层的单层动物（哈士奇）前后左右统一按 MAX_WIDTH_CELLS（1 格）限宽，
+## 否则短而宽的侧视图会按「高 1.6 格」被放大成 2~3 格宽。数据可用 pawn.max_width_cells / side_max_width_cells 覆盖。
+func _max_width_cells_for_facing() -> float:
+	var custom: float = float(_layers.get("max_width_cells", 0.0))
+	if custom > 0.0:
+		return custom
+	if _facing == "east":
+		var side_custom: float = float(_layers.get("side_max_width_cells", 0.0))
+		if side_custom > 0.0:
+			return side_custom
+		if _is_humanoid_layers():
+			return SIDE_MAX_WIDTH_CELLS
+	return MAX_WIDTH_CELLS
+
+
+## 单层（仅 body）小人：在 south/north/east 三个朝向下取统一画布世界尺寸（px）——所有朝向的
+## 宽 ≤ MAX_WIDTH_CELLS（或数据覆盖 max_width_cells）、高 ≤ HEIGHT_CELLS 同时成立里最紧的那个；
+## 三视图共用同一尺度，转身不忽大忽小。facing 临时切换后恢复。
+func _uniform_body_only_world(fallback_world: float) -> float:
+	var saved_facing: String = _facing
+	var world: float = fallback_world
+	var max_w_cells: float = float(_layers.get("max_width_cells", 0.0))
+	if max_w_cells <= 0.0:
+		max_w_cells = MAX_WIDTH_CELLS
+	for facing: String in ["south", "north", "east"]:
+		_facing = facing
+		var bounds: Rect2 = _content_frac_bounds()
+		if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
+			continue
+		var by_height: float = (HEIGHT_CELLS * CELL) / bounds.size.y
+		var by_width: float = (max_w_cells * CELL) / bounds.size.x
+		world = minf(world, minf(by_height, by_width))
+	_facing = saved_facing
+	return world
+
+
+## 是否人形分层小人（除 body 外还有 head / apparel / hair / headgear 任一非空图层）。
+func _is_humanoid_layers() -> bool:
+	for layer: String in ["head", "apparel", "hair", "headgear"]:
+		if not str(_layers.get(layer, "")).is_empty():
+			return true
+	return false
 
 
 ## 所有层在画布里的「并集占比」（0~1，含各层自己的偏移与头部放大）。
@@ -340,11 +394,16 @@ func weapon_rotation() -> float:
 
 
 ## 本朝向武器是否画在**最下层**（背面向镜头时被身体挡住，用户 2026-11-24 要求）。
-## 数据：`pawn.weapon_below_dirs`，例如 ["north"]。
+## 默认规则：**任何小人背向（north）一律把武器放最内层**，不再依赖每个单位单独配数据——
+## 敌人/后续新角色的 pawn 数据只有 body/head/apparel 路径，漏配 `weapon_below_dirs` 时
+## 曾导致背对镜头武器仍画在最外层。
+## 数据 `pawn.weapon_below_dirs` 仍可显式覆盖（如 ["north", ...] 或 [] 取消）。
 func weapon_below() -> bool:
-	var raw: Variant = _layers.get("weapon_below_dirs", [])
+	if not _layers.has("weapon_below_dirs"):
+		return _facing == "north"
+	var raw: Variant = _layers.get("weapon_below_dirs")
 	if not (raw is Array):
-		return false
+		return _facing == "north"
 	return (raw as Array).has(_facing)
 
 
@@ -500,7 +559,8 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 	# 背面向镜头时武器在身体后面（用户 2026-11-24）：先画武器，再画身体
 	if weapon_below():
 		_draw_weapon(canvas_item, tint)
-		last_drawn_layers.append(WEAPON_LAYER)
+		if has_weapon():
+			last_drawn_layers.append(WEAPON_LAYER)
 	for layer: String in active_layers():
 		if layer == WEAPON_LAYER:
 			continue   # 武器由 _draw_weapon 单独画（顺序见 weapon_below）
@@ -519,7 +579,8 @@ func draw_into(canvas_item: CanvasItem, tint: Color = Color.WHITE) -> void:
 	# 正面/侧面：武器压在小人之上（背面已在循环前画过）
 	if not weapon_below():
 		_draw_weapon(canvas_item, tint)
-		last_drawn_layers.append(WEAPON_LAYER)
+		if has_weapon():
+			last_drawn_layers.append(WEAPON_LAYER)
 	if _mirrored:
 		canvas_item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

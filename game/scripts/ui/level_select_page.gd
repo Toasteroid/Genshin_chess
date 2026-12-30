@@ -16,8 +16,13 @@ const LevelSelectSlantPanelClass = preload("res://scripts/ui/level_select_slant_
 const LevelSelectRouteTabClass = preload("res://scripts/ui/level_select_route_tab.gd")
 const LevelSelectSlantDividerClass = preload("res://scripts/ui/level_select_slant_divider.gd")
 const ScreenFrostFrameClass = preload("res://scripts/ui/screen_frost_frame.gd")
+const StoryVideoLookupClass = preload("res://scripts/systems/campaign/story_video_lookup.gd")
+const StoryVideoPlayerClass = preload("res://scripts/ui/battle/story_video_player.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
+## 通关后若该关卡的剧本含 video 步骤（如第四章结局 MV），在关卡卡上显示小按钮「重放CG」；
+## 不在代码里写死关卡 id（ARCH_GUARD：共享层无章/关卡字面量），完全由关卡数据与存档进度决定。
+const REPLAY_CG_BUTTON_SIZE: Vector2 = Vector2(92.0, 30.0)
 const PARTY_SCENE: String = "res://scenes/ui/party_select.tscn"
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
@@ -63,6 +68,8 @@ const GEO_INK: Color = Color("102b45")
 const GEO_INK_DIM: Color = Color("38536b")
 const GEO_INK_FAINT: Color = Color("526a7d")
 const GEO_INK_DANGER: Color = Color("6e1b24")
+## 史诗级（epic）：金色序号/标题/标记（用户 2026-12-31；无新增美术，只用既有字体色）
+const GEO_INK_EPIC: Color = Color("8a6210")
 const GEO_DONE: Color = Color("296f57")
 
 var _graph = CampaignGraphClass.new()
@@ -71,6 +78,13 @@ var _active_line_id: String = ""
 var _progress: CampaignProgress = null
 ## 关卡 id → 「进入关卡 / 再次挑战」按钮（只读查询用：测试断言玩家看得到的状态）
 var card_buttons: Dictionary = {}
+## vol4 通关后第四章卡上的「重放CG」小按钮（未通关/其他线路时为 null；测试只读）
+var replay_cg_button: Button = null
+## 最近一次点击「重放CG」送入播放器的数据（path/skippable/subtitles/ending；诊断与测试读回）
+var last_replay_cg_step: Dictionary = {}
+## MV 播放结束/跳过后回到本页的计数（测试断言「播完回到原页面」）
+var replay_cg_finished_count: int = 0
+var _replay_cg_player: StoryVideoPlayer = null
 var _serif_font: Font = null
 var _header_actions: HBoxContainer = null
 var _progress_value_label: Label = null
@@ -408,6 +422,7 @@ func _rebuild_chapter_body() -> void:
 	scrollbar = null
 	scroll_content = null
 	card_buttons.clear()
+	replay_cg_button = null
 
 	var active_levels: Array = _levels_in_line(_active_line_id)
 	if active_levels.is_empty():
@@ -512,7 +527,9 @@ func _make_level_row(node: Dictionary, display_index: int) -> Control:
 	var line_id: String = str(node.get("line", ""))
 	var line_color: Color = _graph.line_color(line_id)
 	var level_path: String = str(node.get("level_path", ""))
-	var high: bool = LevelContractClass.is_high_difficulty_file(level_path)
+	var difficulty: String = LevelContractClass.difficulty_file(level_path)
+	var epic: bool = difficulty == "epic"
+	var high: bool = difficulty == "hard" or difficulty == "epic"
 	var level_id: String = str(node.get("id", ""))
 	var cleared: bool = _progress != null and _progress.is_cleared(level_id)
 	# 解锁判据只有一份：战役图（campaign.json 的 requires + 已通关集合）。
@@ -529,7 +546,8 @@ func _make_level_row(node: Dictionary, display_index: int) -> Control:
 	row.set_meta("level_id", level_id)
 	row.set_meta("line_id", line_id)
 	row.set_meta("high_difficulty", high)
-	row.set_meta("difficulty", "hard" if high else "normal")
+	row.set_meta("epic", epic)
+	row.set_meta("difficulty", difficulty)
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
 	if unlocked:
@@ -548,7 +566,7 @@ func _make_level_row(node: Dictionary, display_index: int) -> Control:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
 
-	var index_color: Color = _index_color(high, cleared, unlocked)
+	var index_color: Color = _index_color(high, cleared, unlocked, epic)
 	var index_label: Label = _serif_label("%02d" % [display_index + 1], 54, index_color)
 	index_label.name = "IndexLabel"
 	index_label.custom_minimum_size.x = INDEX_WIDTH
@@ -567,7 +585,7 @@ func _make_level_row(node: Dictionary, display_index: int) -> Control:
 	line.add_child(content)
 
 	var title: Label = _serif_label(
-		str(node.get("title", "未命名关卡")), 32, GEO_INK_DANGER if high else GEO_INK)
+		str(node.get("title", "未命名关卡")), 32, GEO_INK_EPIC if epic else (GEO_INK_DANGER if high else GEO_INK))
 	title.name = "LevelTitle"
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -586,7 +604,9 @@ func _make_level_row(node: Dictionary, display_index: int) -> Control:
 	meta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(meta)
 	meta.add_child(_make_route_tag(line_id, line_color))
-	if high:
+	if epic:
+		meta.add_child(_make_inline_status("kit.icon.warning", "史诗级", GEO_INK_EPIC))
+	elif high:
 		meta.add_child(_make_inline_status("kit.icon.warning", "高难度", GEO_INK_DANGER))
 	if cleared:
 		meta.add_child(_make_inline_status("kit.icon.check", "已通关", GEO_DONE))
@@ -608,11 +628,75 @@ func _make_level_row(node: Dictionary, display_index: int) -> Control:
 	UiStyleClass.apply_geo_button(enter, _button_kind(high, cleared))
 	enter.pressed.connect(func() -> void: enter_level(node))
 	line.add_child(enter)
+	# 通关后：在「再次挑战」旁显示不起眼的小按钮「重放CG」（用户 2026-12-27 需求）。
+	# 条件 = 存档进度 cleared + 关卡剧本数据里存在 video 步骤（重放CG 数据源）；未通关/无视频不显示。
+	if cleared:
+		var replay_step: Dictionary = StoryVideoLookupClass.find_video_step(level_path)
+		if not replay_step.is_empty():
+			line.add_child(_gap_x(8.0))
+			var replay: Button = Button.new()
+			replay.name = "ReplayCg"
+			replay.text = "重放CG"
+			replay.tooltip_text = "重放本关结局CG（可跳过）"
+			replay.custom_minimum_size = REPLAY_CG_BUTTON_SIZE
+			replay.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			UiStyleClass.apply_geo_button(replay, "secondary")
+			replay.add_theme_font_size_override("font_size", 12)
+			replay.pressed.connect(_on_replay_cg_pressed.bind(level_path))
+			line.add_child(replay)
+			replay_cg_button = replay
 
 	# 读模型：关卡 id → 进入按钮（测试断言「玩家看到的按钮是不是锁着」，不靠猜层级）
 	card_buttons[level_id] = enter
 	_ignore_decor_mouse(row)
 	return row
+
+
+## 关卡卡上的「重放CG」：读取该关剧本里的同一份 video 步骤（path/skippable/subtitles/ending/bgm），
+## 全屏从头播放；StoryVideoPlayer 负责跳过与结束通知，finished 后释放播放层并回到本选关页。
+func _on_replay_cg_pressed(level_path: String) -> void:
+	if _replay_cg_player != null and is_instance_valid(_replay_cg_player):
+		return
+	var step: Dictionary = StoryVideoLookupClass.find_video_step(level_path)
+	if step.is_empty():
+		push_error("LevelSelect: 找不到结局视频步骤（%s）" % level_path)
+		Reject.warn("重放CG", "找不到结局视频配置", level_path)
+		return
+	last_replay_cg_step = step.duplicate(true)
+	# vol4 结局 MV 无内嵌音轨：声音来自同一章紧邻 video 的 bgm 步骤（loop=false）。重放复用同一份 BGM 配置，
+	# 否则重放CG会静音（用户 2026-12-27 报障）。BGM 与视频同时起播，播完/跳过后一起停止。
+	var bgm_step: Dictionary = step.get("bgm", {}) as Dictionary
+	if not bgm_step.is_empty():
+		var bgm_player: BgmPlayer = BgmPlayerClass.acquire(get_tree())
+		if bgm_player != null:
+			var spec: Dictionary = bgm_step.duplicate(true)
+			spec.erase("op")
+			var bgm_result: Dictionary = bgm_player.play_spec(spec)
+			if not bool(bgm_result.get("ok", false)):
+				push_error("LevelSelect: 重放CG 背景音乐播放失败（%s）" % str(bgm_result.get("reason", "")))
+				Reject.warn("重放CG", "背景音乐播放失败", str(bgm_result.get("reason", "")))
+	_replay_cg_player = StoryVideoPlayerClass.new()
+	_replay_cg_player.name = "ReplayCgPlayer"
+	add_child(_replay_cg_player)
+	_replay_cg_player.finished.connect(_on_replay_cg_finished)
+	_replay_cg_player.play(
+		str(step.get("path", "")),
+		bool(step.get("skippable", true)),
+		step.get("subtitles", []) as Array,
+		step.get("ending", {}) as Dictionary,
+		true)
+
+
+func _on_replay_cg_finished(_skipped: bool) -> void:
+	if _replay_cg_player != null and is_instance_valid(_replay_cg_player):
+		_replay_cg_player.queue_free()
+	_replay_cg_player = null
+	# 重放结束/跳过：MV BGM 一起停（选关页本身保持静音）；loop=false 自然会结束，提前跳过必须在这里收掉。
+	var bgm_player: BgmPlayer = BgmPlayerClass.acquire(get_tree())
+	if bgm_player != null:
+		bgm_player.stop()
+	replay_cg_finished_count += 1
+
 
 
 func _make_route_tag(line_id: String, line_color: Color) -> HBoxContainer:
@@ -652,7 +736,9 @@ func _button_kind(high: bool, cleared: bool) -> String:
 	return "primary"
 
 
-func _index_color(high: bool, cleared: bool, unlocked: bool) -> Color:
+func _index_color(high: bool, cleared: bool, unlocked: bool, epic: bool = false) -> Color:
+	if epic:
+		return GEO_INK_EPIC
 	if high:
 		return GEO_INK_DANGER
 	if cleared or unlocked:

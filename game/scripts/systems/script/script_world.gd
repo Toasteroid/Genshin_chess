@@ -12,6 +12,10 @@ extends RefCounted
 func unit_at(_unit_id: int, _cell: Vector2i, _radius: int = 0) -> bool:
 	return false
 
+## 某单位当前所在格（不存在/已离场返回 (-1,-1)）。剧本 wait cell_reached 支持相对锚点单位坐标。
+func unit_cell(_unit_id: int) -> Vector2i:
+	return Vector2i(-1, -1)
+
 ## 单位死活（离场的单位按死处理）。
 func unit_alive(_unit_id: int) -> bool:
 	return false
@@ -47,6 +51,11 @@ func kill_count(_side: int) -> int:
 ## "ACTION" / "DAMAGE" / "EVACUATED"）、unit、other、text、text_prefix、tag。
 func event_count(_filters: Dictionary) -> int:
 	return 0
+
+
+## 某单位配置（config id）是否存在已阵亡的单位（unit_dead 等待用；vol5 决战等元帅阵亡）。
+func unit_dead(_config_id: String) -> bool:
+	return false
 
 
 ## 本回合某单位已用 AP（ap_spent_at_least 触发用）。

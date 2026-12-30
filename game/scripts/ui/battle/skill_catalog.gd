@@ -84,6 +84,8 @@ static func character_entries(skills: Array[CharacterSkill]) -> Array[Entry]:
 		entry.ap_cost = skill.ap_cost
 		entry.ends_turn = skill.ends_turn
 		entry.character_skill = skill
+		# 每场次数（如掷网 3 次）：按钮灰掉与「技能已耗尽」文案由 availability_of 现读 UnitState 判定
+		entry.uses_max = skill.uses_per_battle
 		out.append(entry)
 	return out
 
@@ -145,6 +147,11 @@ static func granted_entries(unit: UnitState, registry: EquipmentRegistry) -> Arr
 	var grants: Dictionary = unit.skill_grants()
 	for raw_id: Variant in grants.keys():
 		var grant: Dictionary = grants[raw_id] as Dictionary
+		# 角色技能的「每场次数」登记（BattleScenario 写入 kind=character）只是 UnitState._skill_uses 的计数账本，
+		# 不生成底部技能栏槽位：角色技能只由 character_entries() 进左下角角色技能面板。
+		# 若在此生成同 id 的授予条目（character_skill 为空），hud.entry_of_skill 会先命中它 → availability_of 判「技能未实现」。
+		if str(grant.get("kind", "")) == "character":
+			continue
 		var entry: Entry = Entry.new()
 		entry.id = StringName(str(raw_id))
 		entry.label = str(grant.get("label", entry.id))
@@ -194,6 +201,8 @@ static func availability_of(
 		var cd: int = unit.get_skill_cd(skill.id)
 		if cd > 0:
 			return _state(true, false, "冷却中（%d 回合）" % cd)
+		if skill.require_ap >= 0 and unit.get_ap() != skill.require_ap:
+			return _state(true, false, "AP 必须恰好为 %d（当前 %d）" % [skill.require_ap, unit.get_ap()])
 		if not ApEconomy.can_purchase(unit.get_ap(), ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn)):
 			return _state(true, false, "AP 不足（需要 %d）" % skill.ap_cost)
 		return _state(true, true, "")
@@ -205,6 +214,11 @@ static func availability_of(
 				if deny.is_empty():
 					deny = "血量已满"
 				return _state(true, false, deny)
+			if unit.get_ap() < entry.ap_cost:
+				return _state(true, false, "AP 不足")
+			return _state(true, true, "")
+		&"throw":
+			# 投掷小道具：次数在上方已统一判定；这里只校验 AP（射程/落点由选格模式与动作层判）
 			if unit.get_ap() < entry.ap_cost:
 				return _state(true, false, "AP 不足")
 			return _state(true, true, "")
@@ -239,12 +253,14 @@ static func availability(
 		MOVE:
 			return _state(true, ap > 0, "" if ap > 0 else "AP 不足")
 		OVERWATCH:
-			if main_weapon == null or main_weapon.definition == null \
-					or main_weapon.definition.is_melee():
-				return _state(false, false, "没有远程主武器")
+			# 用户 2026-12-30 第 2 轮 bug 1（监视口径）：任意远程武器（主/副任一）即可监视；
+			# 优先远程主武器，主武器近战则用远程副武器；两者都不是远程 → 按钮保留但置灰。
+			var ow_weapon: WeaponState = overwatch_weapon(main_weapon, side_weapon)
+			if ow_weapon == null:
+				return _state(true, false, "监视不可用：该角色未装备远程武器")
 			if ap < 1:
 				return _state(true, false, "AP 不足")
-			if main_weapon.available_shots() <= 0:
+			if ow_weapon.available_shots() <= 0:
 				return _state(true, false, "没有弹药")
 			return _state(true, true, "")
 		MAIN_FIRE:
@@ -266,13 +282,17 @@ static func availability(
 		WAIT:
 			return _state(true, true, "")
 		RELOAD:
-			if main_weapon == null or main_weapon.definition == null \
-					or main_weapon.definition.is_melee() \
-					or main_weapon.has_infinite_ammo():
+			# 换弹目标（用户 2026-12-30 bug 4）：优先当前手持武器，其次主/副武器里「需要换弹」的那把。
+			# 旧逻辑只认最近一次开火的槽位 → 副武器打空后若最后开火的是主武器，换弹永远指向满弹夹的主武器。
+			var held: WeaponState = _held_weapon(unit, main_weapon, side_weapon)
+			var target: WeaponState = reload_target(unit, main_weapon, side_weapon)
+			# 没有需要换弹的武器时：手持本身就是可换弹武器 → 可见但置灰「弹匣是满的」；
+			# 手持近战/无限弹药（且其他槽都满弹）→ 维持旧口径「这把武器不需要换弹」（技能栏隐藏该槽）。
+			if not is_reloadable(held) and target == null:
 				return _state(false, false, "这把武器不需要换弹")
 			if ap < 1:
 				return _state(true, false, "AP 不足")
-			if not main_weapon.needs_reload():
+			if target == null:
 				return _state(true, false, "弹匣是满的")
 			return _state(true, true, "")
 		SUB_FIRE:
@@ -313,6 +333,39 @@ static func _any_healable_target(unit: UnitState, allies: Array) -> bool:
 		if ally.get_hp() < ally.get_max_hp():
 			return true
 	return false
+
+
+## 这把武器是否是远程武器（有定义且不是近战）。
+static func is_ranged_weapon(weapon: WeaponState) -> bool:
+	return weapon != null and weapon.definition != null and not weapon.definition.is_melee()
+
+
+## 监视使用的武器（用户 2026-12-30 第 2 轮 bug 1）：委托核心唯一口径 ReactionRegistry.pick_ranged_weapon。
+static func overwatch_weapon(main_weapon: WeaponState, side_weapon: WeaponState) -> WeaponState:
+	return ReactionRegistry.pick_ranged_weapon(main_weapon, side_weapon)
+
+
+## 这把武器是否属于「可换弹」类型（有弹匣的远程武器）。
+static func is_reloadable(weapon: WeaponState) -> bool:
+	return weapon != null and weapon.definition != null \
+		and not weapon.definition.is_melee() and not weapon.has_infinite_ammo()
+
+
+## 换弹目标（唯一口径，用户 2026-12-30 bug 4）：依次看 当前手持 → 主武器 → 副武器，取第一把「可换弹且需要换弹」的；
+## 都不需要换弹返回 null（调用方按「弹匣是满的」处理）。
+static func reload_target(unit: UnitState, main_weapon: WeaponState, side_weapon: WeaponState) -> WeaponState:
+	var held: WeaponState = _held_weapon(unit, main_weapon, side_weapon)
+	for candidate: WeaponState in [held, main_weapon, side_weapon]:
+		if is_reloadable(candidate) and candidate.needs_reload():
+			return candidate
+	return null
+
+
+## 当前手持武器：按 UnitState.held_weapon_slot 取主/副武器（与 BattleScenario.held_weapon_of 同一规则）。
+static func _held_weapon(unit: UnitState, main_weapon: WeaponState, side_weapon: WeaponState) -> WeaponState:
+	if unit != null and unit.held_weapon_slot() == UnitState.HELD_SLOT_SIDE:
+		return side_weapon
+	return main_weapon
 
 
 ## 主/副武器里的那把手持近战（没有则 null）。

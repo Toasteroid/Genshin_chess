@@ -14,7 +14,7 @@ extends RefCounted
 ##   点其他/取消 → NONE
 
 
-enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT, SKILL_LANDING }
+enum Mode { NONE, UNIT, ATTACK_TARGET, MOVE_TARGET, HEAL_TARGET, SKILL_TARGET, SKILL_DIRECTION, SKILL_ENDPOINT, SKILL_LANDING, GEAR_TARGET }
 
 var mode: int = Mode.NONE
 ## 当前被操作的我方单位；NONE 时为 -1
@@ -43,6 +43,8 @@ var pending_skill_orthogonal: bool = false
 var pending_skill_euclidean: bool = false
 ## 翔坠等待落点：以半径（圆与格相交）决定绿色虚线候选格
 var pending_skill_radius: float = 0.0
+## 需要视线的远程目标技能（如明媚的春光）：绿色虚线候选与点击都过滤无视线目标
+var pending_skill_requires_los: bool = false
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -123,6 +125,7 @@ func begin_skill_direction(caster_unit_id: int, skill_id: StringName, range_tile
 	target_unit_id = -1
 	pending_skill_id = skill_id
 	pending_skill_range = maxi(1, range_tiles)
+	pending_skill_requires_los = false
 	mode = Mode.SKILL_DIRECTION
 
 
@@ -130,7 +133,8 @@ func begin_skill_direction(caster_unit_id: int, skill_id: StringName, range_tile
 func begin_skill_target(
 	caster_unit_id: int, skill_id: StringName, range_tiles: int = -1,
 	max_targets: int = 1, allow_corpse: bool = false, allow_downed: bool = false,
-	allow_ally: bool = false, orthogonal: bool = false, euclidean: bool = false
+	allow_ally: bool = false, orthogonal: bool = false, euclidean: bool = false,
+	requires_los: bool = false
 ) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
@@ -143,6 +147,7 @@ func begin_skill_target(
 	pending_skill_allow_ally = allow_ally
 	pending_skill_orthogonal = orthogonal
 	pending_skill_euclidean = euclidean
+	pending_skill_requires_los = requires_los
 	mode = Mode.SKILL_TARGET
 
 
@@ -158,7 +163,27 @@ func begin_skill_endpoint(caster_unit_id: int, skill_id: StringName, range_tiles
 	pending_skill_allow_ally = false
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
+	pending_skill_requires_los = false
 	mode = Mode.SKILL_ENDPOINT
+
+
+## 进入「装备授予的投掷小道具选落点」：射程（欧氏半径）由装备 grants 数据给出；
+## 落点合法性由 ThrowItemAction 统一判定（候选高亮与动作同源）。
+func begin_gear_target(caster_unit_id: int, skill_id: StringName, range_tiles: float = 8.0) -> void:
+	selected_unit_id = caster_unit_id
+	target_unit_id = -1
+	pending_skill_id = skill_id
+	pending_skill_range = -1
+	pending_skill_max_targets = 1
+	pending_targets.clear()
+	pending_skill_allow_corpse = false
+	pending_skill_allow_downed = false
+	pending_skill_allow_ally = false
+	pending_skill_orthogonal = false
+	pending_skill_euclidean = false
+	pending_skill_requires_los = false
+	pending_skill_radius = maxf(0.0, range_tiles)
+	mode = Mode.GEAR_TARGET
 
 
 ## 进入「翔坠落点选择」：必须选格，不可取消（右键/Esc 被拒绝）
@@ -174,6 +199,7 @@ func begin_skill_landing(caster_unit_id: int, skill_id: StringName, radius: floa
 	pending_skill_allow_ally = false
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
+	pending_skill_requires_los = false
 	mode = Mode.SKILL_LANDING
 
 
@@ -201,6 +227,7 @@ func clear() -> void:
 	pending_skill_allow_ally = false
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
+	pending_skill_requires_los = false
 	pending_skill_radius = 0.0
 	weapon_slot = "main"
 
@@ -246,4 +273,6 @@ func mode_name() -> String:
 			return "SKILL_ENDPOINT"
 		Mode.SKILL_LANDING:
 			return "SKILL_LANDING"
+		Mode.GEAR_TARGET:
+			return "GEAR_TARGET"
 	return "UNKNOWN(%d)" % mode

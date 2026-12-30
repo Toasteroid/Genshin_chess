@@ -27,6 +27,7 @@ const _POLICY: Dictionary = {
 	"battle_start": Policy.REPLAY,
 	"refill_ammo": Policy.REPLAY,
 	"move_unit": Policy.REPLAY,
+	"psionic_teleport": Policy.REPLAY,  # 世界副作用：不在中央区域的我方传送到广场中心（BOSS 战前站位）
 	"scene_change": Policy.REPLAY,      # 跳过最后一章也不能把"进下一阶段"吞掉
 	"bgm": Policy.REPLAY,               # 音乐是幂等状态：跳过章节后也必须和当前阶段一致
 	# 通关也要补跑：level_clear 是**进度副作用**（记存档 + 解锁 + 回选关），不是表现。
@@ -52,6 +53,8 @@ const _POLICY: Dictionary = {
 	"title_card": Policy.DROP,          # 开场红框：纯表现（跳过时丢弃）
 	"title_card_hide": Policy.DROP,
 	"scripted_shot": Policy.DROP,       # 训练假人脚本射击：纯训练演示，不补跑
+	"video": Policy.DROP,              # 结尾 MV：纯表现（跳过章节不补播；flag 的等待在跳过时不需要满足）
+	"psionic_vortex": Policy.DROP,      # 灵能漩涡贴图：纯表现（跳过章节不播）
 }
 
 

@@ -72,6 +72,17 @@ func step() -> InterruptContext:
 			var ap_delta: int = unit.hediff_ap_max_delta()
 			if ap_delta != 0 and balance != null:
 				unit.apply_turn_ap_cap(maxi(0, balance.ap_max + ap_delta))
+			# 网困：整回合用于解开渔网（本回合 AP 压到 0），随后移除 Hediff
+			var spent_turn_ids: Array[String] = unit.consume_turn_skip_hediffs()
+			if not spent_turn_ids.is_empty():
+				unit.apply_turn_ap_cap(0)
+				unit.set_ap(0)
+				result.turn_spent = true
+				_emit(BattleEvent.Kind.ACTION_PERFORMED, unit.unit_id, -1, 0.0,
+					"turn_spent:" + ",".join(spent_turn_ids))
+			# 脚底抹油：上一大回合结束触发的 SPEED+5 在本回合生效（回合结束由 TurnEndAction 收掉）
+			if unit.is_slip_active() and not unit.attributes.has_modifier("passive:jeremia_slip_speed"):
+				unit.attributes.set_modifier("passive:jeremia_slip_speed", {AttributeSet.SPEED: 5.0}, {}, {})
 		if not _overwatch_cleared:
 			_overwatch_cleared = true
 			if not unit.is_downed():

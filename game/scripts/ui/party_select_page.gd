@@ -30,8 +30,13 @@ const LevelPickClass = preload("res://scripts/systems/session/level_pick.gd")
 const CampaignGraphClass = preload("res://scripts/systems/campaign/campaign_graph.gd")
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 const EnemyBriefingClass = preload("res://scripts/systems/campaign/enemy_briefing.gd")
+const LoadoutPresetStoreClass = preload("res://scripts/systems/campaign/loadout_preset_store.gd")
+const CodexNavClass = preload("res://scripts/ui/codex_nav.gd")
+const CodexCatalogClass = preload("res://scripts/systems/campaign/codex_catalog.gd")
 
 const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
+const CODEX_SCENE: String = "res://scenes/ui/codex.tscn"
+const PARTY_SELECT_SCENE: String = "res://scenes/ui/party_select.tscn"
 
 ## 关卡从哪来（AGENTS §12.2：生产代码不许写死具体地图）：
 ##   ① level_path_override（编辑器/调试显式指定）
@@ -43,10 +48,14 @@ const CAMPAIGN_PATH: String = "res://data/campaign/campaign.json"
 var resolved_level_path: String = ""
 const HOME_SCENE: String = "res://scenes/ui/home.tscn"
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
+## 从敌情简报跳图鉴再返回时的一次性状态快照（仅内存；不落盘）
+var _return_snapshot: Dictionary = {}
 
 const FOOTER_BUTTON_HEIGHT: float = StyleClass.FOOTER_BUTTON_H
 ## T12 高难度选人提示 / 敌情简报（均由关卡 JSON difficulty=hard 驱动；普通关不存在这些控件）。
 const HARD_WARNING_TEXT: String = "在高难度关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备。"
+## 史诗级（epic，用户 2026-12-31）：比高难度更强的一档提示文案
+const EPIC_WARNING_TEXT: String = "在史诗级关卡中，请务必根据敌情简报选择合适的人员，并为人员配齐装备；每一步都可能决定成败。"
 const HARD_WARNING_COLOR: Color = StyleClass.KIT_INK_DANGER
 const BRIEFING_TITLE: String = "敌情简报"
 const BRIEFING_SUBTITLE: String = "E N E M Y   B R I E F I N G"
@@ -56,6 +65,10 @@ const ART_GAP: float = StyleClass.ART_GAP
 var _builder = PartyBuilderClass.new()
 ## config -> {main, side, armor, gear}（选人界面的真实配装）
 var _loadouts: Dictionary = {}
+## 装备套组预设（每单位全局一份；进入本页时作为初始配装）
+var _preset_store = LoadoutPresetStoreClass.new()
+var _presets: Dictionary = {}
+var _preset_button: Button = null
 var _status: Label = null
 var _detail: VBoxContainer = null
 var _grid: GridContainer = null
@@ -103,22 +116,94 @@ func _ready() -> void:
 	if not _builder.prepare_from_file(resolved_level_path):
 		_show_fatal("关卡数据有问题：" + "; ".join(_builder.errors))
 		return
+	_presets = _preset_store.load_all()
 	for config: String in _builder.required_units:
-		_loadouts[config] = _clean_loadout(config, _builder.default_loadout_of(config))
+		_loadouts[config] = _initial_loadout_for(config)
+	_return_snapshot = CodexNavClass.take_party_snapshot()
+	if not _return_snapshot.is_empty():
+		_apply_snapshot_loadouts(_return_snapshot)
 	_build_layout()
 	if not _builder.required_units.is_empty():
 		_select_unit(str(_builder.required_units[0]))
+	if not _return_snapshot.is_empty():
+		_restore_snapshot_view(_return_snapshot)
 
 
 func _clean_loadout(config: String, raw: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
-	for slot: String in ["main", "side", "armor", "gear"]:
-		var value: Variant = raw.get(slot, "")
-		var id: String = "" if value == null else str(value)
-		if id == "<null>":
-			id = ""
-		out[slot] = id
-	return out
+	return LoadoutPresetStoreClass.clean_loadout(raw)
+
+
+## 初始配装：该单位有合法全局预设就用预设，否则用单位/关卡默认。
+## 预设条目过期/含开发者专属装备/文件被手改坏 → 明确告警并回退默认（不静默、不让坏预设卡死出击）。
+func _initial_loadout_for(config: String) -> Dictionary:
+	var fallback: Dictionary = _clean_loadout(config, _builder.default_loadout_of(config))
+	var raw: Variant = _presets.get(config, null)
+	if not (raw is Dictionary):
+		return fallback
+	var picked: Dictionary = _clean_loadout(config, raw as Dictionary)
+	if not _loadout_allowed(picked):
+		var why: String = "单位 %s 的装备预设无效或含已不可用条目（%s），回退默认配装" % [config, str(picked)]
+		push_warning("PartySelect: " + why)
+		Reject.warn("选人", "装备预设无效，已回退默认配装", why)
+		return fallback
+	return picked
+
+
+## 从敌情简报跳图鉴再返回：还原跳转前的四件套配装（关卡必须一致；非法条目告警并保留当前有效配装）。
+func _apply_snapshot_loadouts(snapshot: Dictionary) -> void:
+	var snap_level: String = str(snapshot.get("level_path", ""))
+	if not snap_level.is_empty() and snap_level != resolved_level_path:
+		var mismatch: String = "敌情简报返回的关卡（%s）与当前关卡（%s）不一致，未还原配装" % [snap_level, resolved_level_path]
+		push_warning("PartySelect: " + mismatch)
+		Reject.warn("选人", "返回状态不匹配", mismatch)
+		return
+	var raw_map: Variant = snapshot.get("loadouts", null)
+	if not (raw_map is Dictionary):
+		return
+	for config: String in _builder.required_units:
+		var raw: Variant = (raw_map as Dictionary).get(config, null)
+		if not (raw is Dictionary):
+			continue
+		var cleaned: Dictionary = _clean_loadout(config, raw as Dictionary)
+		if _loadout_allowed(cleaned):
+			_loadouts[config] = cleaned
+		else:
+			push_warning("PartySelect: 返回快照里单位 %s 的配装无效，保留有效配装" % config)
+
+
+## 从敌情简报跳图鉴再返回：还原选中单位/详情页签/立绘展开/自由选人状态，并自动重新打开敌情简报。
+func _restore_snapshot_view(snapshot: Dictionary) -> void:
+	var selected: String = str(snapshot.get("selected", ""))
+	if not selected.is_empty() and _builder.required_units.has(selected):
+		_selected = ""
+		_select_unit(selected)
+		if _detail != null:
+			_detail.set_active_tab(str(snapshot.get("detail_tab", "main")))
+			_fill_detail(true)
+	if bool(snapshot.get("art_expanded", false)) and not _art_expanded and _has_art(_selected):
+		_expand_artwork()
+	if bool(snapshot.get("free_available", false)):
+		set_free_selection_available(true, snapshot.get("free_candidates", []),
+			int(snapshot.get("free_max_select", 0)), snapshot.get("free_selected", []))
+	if bool(snapshot.get("briefing_open", true)):
+		_open_briefing()
+
+
+## 预设/当前配装是否合法（主武器必须在可用武器表内；副武器/护甲/小道具允许空）。
+func _loadout_allowed(loadout: Dictionary) -> bool:
+	var weapons: Array[String] = WidgetsClass.weapon_ids()
+	if not weapons.has(str(loadout.get("main", ""))):
+		return false
+	var side: String = str(loadout.get("side", ""))
+	if not side.is_empty() and not weapons.has(side):
+		return false
+	var armor: String = str(loadout.get("armor", ""))
+	if not armor.is_empty() and not WidgetsClass.equipment_ids("armor").has(armor):
+		return false
+	var gear: String = str(loadout.get("gear", ""))
+	if not gear.is_empty() and not WidgetsClass.equipment_ids("gear").has(gear):
+		return false
+	return true
 
 
 ## 解析本页要用的关卡（优先级见文件头注释）。解析失败必须报错，不静默（AGENTS §11）。
@@ -185,6 +270,15 @@ func _is_high_difficulty() -> bool:
 	return _builder.level != null and _builder.level.is_high_difficulty()
 
 
+func _is_epic() -> bool:
+	return _builder.level != null and _builder.level.is_epic()
+
+
+## 选人警告文案：epic 用史诗级文案，hard 用高难度文案（数据源都是 LevelContract.difficulty）
+func _warning_text() -> String:
+	return EPIC_WARNING_TEXT if _is_epic() else HARD_WARNING_TEXT
+
+
 func _place(parent: Control, node: Control, pos: Vector2, target_size: Vector2) -> Control:
 	parent.add_child(node)
 	node.position = pos
@@ -205,7 +299,7 @@ func _build_title_rail() -> void:
 	var rail = TitleRailClass.new()
 	_sheet_body.add_child(rail)
 	rail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rail.setup(_builder.level, _is_high_difficulty(), HARD_WARNING_TEXT)
+	rail.setup(_builder.level, _is_high_difficulty(), _warning_text())
 	_warning_label = rail.warning_label()
 	_back_button = rail.back_button()
 	_back_button.pressed.connect(_go_home)
@@ -399,6 +493,32 @@ func _select_unit(config: String) -> void:
 	_update_artwork(config)
 
 
+## 保存当前选中单位的四件套配装为全局预设（覆盖旧预设；写盘失败/HUD 双通道留痕）。
+func _on_save_preset_pressed() -> void:
+	if _selected.is_empty():
+		var why_none: String = "没有选中单位，无法保存预设"
+		Reject.warn("选人", why_none)
+		_set_status("保存预设失败：" + why_none, StyleClass.ERROR_INK)
+		return
+	var config: String = _selected
+	var loadout: Dictionary = _clean_loadout(config, _loadouts.get(config, {}) as Dictionary)
+	if not _loadout_allowed(loadout):
+		var why_bad: String = "当前配装不合法（缺主武器或含不可用装备），未保存"
+		Reject.warn("选人", "保存预设失败", why_bad)
+		_set_status("保存预设失败：" + why_bad, StyleClass.ERROR_INK)
+		return
+	var result: Dictionary = _preset_store.save_preset(config, loadout)
+	if not bool(result.get("ok", false)):
+		var why: String = str(result.get("reason", "未知错误"))
+		Reject.warn("选人", "保存装备预设失败", why)
+		_set_status("保存预设失败：" + why, StyleClass.ERROR_INK)
+		return
+	_presets[config] = loadout.duplicate(true)
+	var display: String = WidgetsClass.unit_display_name(_builder.unit_summary(config), config)
+	print("[选人] 已保存 %s（%s）的装备预设：%s" % [display, config, str(loadout)])
+	_set_status("已保存 %s 的装备预设" % display, StyleClass.KIT_INK)
+
+
 func _on_loadout_changed(config: String, slot: String, id: String) -> void:
 	var loadout: Dictionary = _loadouts.get(config, {}) as Dictionary
 	loadout[slot] = id
@@ -428,10 +548,13 @@ func _build_footer() -> void:
 	_launch_button = _footer.launch_button()
 	_art_button = _footer.art_button()
 	_briefing_button = _footer.briefing_button()
+	_preset_button = _footer.preset_button()
 	_launch_button.pressed.connect(_on_launch_pressed)
 	_art_button.pressed.connect(_toggle_artwork)
 	if _briefing_button != null:
 		_briefing_button.pressed.connect(_open_briefing)
+	if _preset_button != null:
+		_preset_button.pressed.connect(_on_save_preset_pressed)
 
 
 func set_free_selection_available(available: bool, candidates: Array = [], max_select: int = 0,
@@ -752,6 +875,19 @@ func has_briefing_button() -> bool:
 	return _briefing_button != null and _briefing_button.visible
 
 
+func preset_button() -> Button:
+	return _preset_button
+
+
+## 测试/诊断用：本页使用的预设存储（含隔离路径）
+func preset_store():
+	return _preset_store
+
+
+func loadout_of(config: String) -> Dictionary:
+	return _clean_loadout(config, _loadouts.get(config, {}) as Dictionary)
+
+
 func is_briefing_open() -> bool:
 	return _briefing_overlay != null and _briefing_overlay.visible
 
@@ -770,6 +906,7 @@ func _build_briefing_overlay() -> void:
 	add_child(_briefing_overlay)
 	_briefing_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_briefing_label = _briefing_component.label_node()
+	_briefing_component.enemy_link_pressed.connect(_on_briefing_enemy_link_pressed)
 
 
 func _open_briefing() -> void:
@@ -786,9 +923,58 @@ func _open_briefing() -> void:
 		return
 	_briefing_label.text = str(_briefing_data.get("text", ""))
 	if _briefing_component != null:
-		_briefing_component.open_with(_briefing_label.text)
+		var entries: Array = _briefing_data.get("entries", []) as Array
+		var clickable: Dictionary = {}
+		for raw_entry: Variant in entries:
+			if not (raw_entry is Dictionary):
+				continue
+			var cfg: String = str((raw_entry as Dictionary).get("config", ""))
+			if not cfg.is_empty() and CodexCatalogClass.has_entry(cfg):
+				clickable[cfg] = true
+		_briefing_component.open_with(_briefing_label.text, entries, clickable)
 	else:
 		_briefing_overlay.visible = true
+
+
+## 简报里的敌人超链接：保存选人页状态并切到图鉴对应条目；返回时由 _ready 还原。
+func _on_briefing_enemy_link_pressed(unit_config: String) -> void:
+	if unit_config.is_empty():
+		return
+	if not CodexCatalogClass.has_entry(unit_config):
+		var why: String = "图鉴中没有该敌人的条目：%s" % unit_config
+		push_warning("PartySelect: " + why)
+		Reject.warn("选人", "无法打开图鉴", why)
+		_set_status(why, StyleClass.ERROR_INK)
+		return
+	var snapshot: Dictionary = _build_return_snapshot()
+	CodexNavClass.begin_from_briefing(unit_config, snapshot, PARTY_SELECT_SCENE)
+	var err: Error = get_tree().change_scene_to_file(CODEX_SCENE)
+	if err != OK:
+		CodexNavClass.clear()
+		var fail_text: String = "打开图鉴失败：%s" % error_string(err)
+		push_error("PartySelect: " + fail_text)
+		Reject.warn("选人", "打开图鉴失败", fail_text)
+		_set_status(fail_text, StyleClass.ERROR_INK)
+
+
+## 返回快照：关卡 + 全部配装 + 选中单位 + 详情页签 + 立绘/自由选人状态（简报返回后自动重开简报）。
+func _build_return_snapshot() -> Dictionary:
+	return {
+		"level_path": resolved_level_path,
+		"loadouts": _loadouts.duplicate(true),
+		"selected": _selected,
+		"detail_tab": _detail.active_tab() if _detail != null else "main",
+		"art_expanded": _art_expanded,
+		"free_available": _free_selection_available,
+		"free_candidates": _free_candidates.duplicate(),
+		"free_selected": _free_selected.duplicate(),
+		"free_max_select": _free_max_select,
+		"briefing_open": true,
+	}
+
+
+func briefing_overlay():
+	return _briefing_component
 
 
 func _close_briefing() -> void:

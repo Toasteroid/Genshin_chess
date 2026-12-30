@@ -36,6 +36,9 @@ const ARMOR: String = "ARMOR"
 const SHIELD: String = "SHIELD"
 const DMGMUL: String = "DMGMUL"
 const DMGPLUS: String = "DMGPLUS"
+## 被命中率修正（vol5【标记】等）：加算百分比，+0.15 = 被命中率 +15%。只在 AttackResolver 的命中链消费，
+## 不进 LEVEL2_NAMES（单位数据里不写它，只由 Hediff / 装备给）。
+const HIT_TAKEN: String = "HIT_TAKEN"
 
 const LEVEL1_NAMES: Array[String] = [HP, SPEED, SHOOT, STRIKE, WILL, MOTIVE]
 const LEVEL2_NAMES: Array[String] = [DEF, SHOOT_DIM, STRIKE_DIM, ARMOR, SHIELD, DMGMUL, DMGPLUS]

@@ -34,6 +34,28 @@ var _aim_blocked: Array[Vector2] = []
 var _destination: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 ## 撤退区域（演出用）：红色发光框线，把区域外边界圈出来
 var _exit_region: Array[Vector2i] = []
+## 刷怪区提示（用户 2026-12-30，bug 6）：待刷的 region_entered 波次触发带（每条带一组格子）——
+## 进入前画淡色虚线边框，踩进去刷出该波后由场景把这一带从列表里去掉。只影响绘制，纯只读。
+var _spawn_regions: Array = []
+
+
+func set_spawn_regions(regions: Array) -> void:
+	_spawn_regions = regions.duplicate()
+	queue_redraw()
+
+
+func spawn_region_count() -> int:
+	return _spawn_regions.size()
+
+
+func spawn_region_cells(index: int = 0) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if index < 0 or index >= _spawn_regions.size():
+		return out
+	for raw: Variant in (_spawn_regions[index] as Array):
+		if raw is Vector2i:
+			out.append(raw as Vector2i)
+	return out
 
 
 ## 撤退区域：传空数组 = 隐藏。只影响绘制。
@@ -332,6 +354,7 @@ func _draw() -> void:
 	for group: Array in RangeOutline.components(_all_ap):
 		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.ALL_AP_ACCENT, cell_size, base_opts)
 	_draw_exit_region(cell_size, base_opts)
+	_draw_spawn_regions(cell_size, base_opts)
 	_draw_weapon_range(cell_size, base_opts)
 	_draw_skill_direction(cell_size, base_opts)
 	_draw_corpse_cells(cell_size, base_opts)
@@ -367,6 +390,28 @@ func _draw_exit_region(cell_size: float, base_opts: Dictionary) -> void:
 	opts["sparkles"] = false
 	for group: Array in RangeOutline.components(_exit_region):
 		TacticalOverlayPainterClass.draw_range(self, group, TacticalOverlayStyleClass.DANGER_ACCENT, cell_size, opts)
+
+
+## 刷怪区（待刷波次的触发带）：淡色虚线边框（比武器射程更淡，仅作「往这走会刷怪」的提示）。
+func _draw_spawn_regions(cell_size: float, base_opts: Dictionary) -> void:
+	if _spawn_regions.is_empty():
+		return
+	var opts: Dictionary = base_opts.duplicate()
+	opts["dashed"] = true
+	opts["dash"] = TacticalOverlayStyleClass.WEAPON_DASH
+	opts["sparkles"] = false
+	opts["ornaments"] = false
+	var accent: Color = TacticalOverlayStyleClass.ONE_AP_ACCENT
+	accent.a *= 0.55
+	for raw_cells: Variant in _spawn_regions:
+		var cells: Array[Vector2i] = []
+		for raw_cell: Variant in (raw_cells as Array):
+			if raw_cell is Vector2i:
+				cells.append(raw_cell as Vector2i)
+		if cells.is_empty():
+			continue
+		for group: Array in RangeOutline.components(cells):
+			TacticalOverlayPainterClass.draw_range(self, group, accent, cell_size, opts)
 
 
 ## 武器射程：翠星绿虚轨（三层虚线 + 角饰）。

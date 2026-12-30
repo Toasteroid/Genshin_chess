@@ -49,14 +49,42 @@ func cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 				Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
 				hud.set_hud("技能数据有误：%s" % skill.hediff)
 				return
-			var action: HediffSelfAction = HediffSelfAction.new(actor, definition, session.event_sink())
-			apply_character_skill(actor, skill, action)
+			var action: HediffSelfAction = HediffSelfAction.new(
+				actor, definition, session.event_sink(), AiSkillActions.skill_cost(actor, skill))
+			await apply_character_skill(actor, skill, action)
+		"defense_buff":
+			cast_defense_buff(actor, skill)
+		"self_shield":
+			cast_self_shield(actor, skill)
+		"burning":
+			var burn_reach: int = maxi(1, int(skill.range_tiles.to_int()))
+			selection.begin_skill_direction(actor.unit_id, skill.id, burn_reach)
+			hud.set_hud("选择方向：点正上/正下/正左/正右 1~%d 格（纵火狂正前方 %d 格，不分敌我），右键/Esc 取消" % [burn_reach, burn_reach])
+			host._sync_view()
+		"area_strike":
+			selection.begin_skill_target(actor.unit_id, skill.id, -1, 1)
+			hud.set_hud("选择燃烧羽翼中心：点一名绿色虚线内的敌人（以其所在格为中心，5×5 去四角），右键/Esc 取消")
+			host._sync_view()
+		"rocket_burst":
+			var rocket_reach: int = maxi(1, int(skill.range_tiles.to_int()))
+			selection.begin_skill_target(actor.unit_id, skill.id, rocket_reach, 1, false, false, false, false, false, true)
+			hud.set_hud("选择 %d 格内、有视线的敌人（明媚的春光，每场 1 次），右键/Esc 取消" % rocket_reach)
+			host._sync_view()
+		"shield_bash":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, false, false, false, true, false)
+			hud.set_hud("选择正交相邻的敌人（盾击），右键/Esc 取消")
+			host._sync_view()
 		"splitter":
 			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1)
 			hud.set_hud("选择分裂人的目标（近战 1 格），右键/Esc 取消")
 			host._sync_view()
 		"control":
-			if selection.mode == SelectionState.Mode.SKILL_TARGET 					and selection.pending_skill_id == skill.id and not selection.pending_targets.is_empty():
+			if selection.mode == SelectionState.Mode.SKILL_TARGET and selection.pending_skill_id == skill.id:
+				if selection.pending_targets.is_empty():
+					Reject.warn("技能:%s" % str(skill.id), "无效技能：未选择目标")
+					hud.set_hud("无效技能：未选择目标")
+					host._sync_view()
+					return
 				cast_control(actor, skill, selection.pending_targets.duplicate())
 			else:
 				selection.begin_skill_target(actor.unit_id, skill.id, -1, skill.max_targets)
@@ -92,6 +120,20 @@ func cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 			host._sync_view()
 		"carry":
 			cast_carry(actor, skill)
+		"net":
+			cast_net(actor, skill)
+		"ap_refill":
+			cast_ap_refill(actor, skill)
+		"blink":
+			cast_blink(actor, skill)
+		"rob":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1)
+			hud.set_hud("选择相邻的敌人（劫越），右键/Esc 取消")
+			host._sync_view()
+		"vanishing":
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1)
+			hud.set_hud("选择相邻的敌人（来去无踪），右键/Esc 取消")
+			host._sync_view()
 		_:
 			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
 			hud.set_hud("技能机制未实现：%s" % skill.effect)
@@ -109,19 +151,27 @@ func cast_control(actor: UnitState, skill: CharacterSkill, target_ids: Array) ->
 		hud.set_hud("没有可控制的目标")
 		host._clear_selection()
 		return
-	var servant: HediffDefinition = hediff_registry.get_definition("control_servant") if hediff_registry != null else null
-	var crown: HediffDefinition = hediff_registry.get_definition("control_crown") if hediff_registry != null else null
-	var action: ControlAction = ControlAction.new(actor, targets, balance, session.rng, servant, crown, session.event_sink())
+	# 心控的数值与附带 Hediff 全部来自技能 JSON（同一份 ControlAction 服务伴尔共沦 / 心灵的终结）：
+	#   servant_hediff / crown_hediff（伴尔共沦才有）+ chance_base / will_penalty / duration_turns / heal_to_full
+	var servant: HediffDefinition = _skill_hediff(skill, "servant_hediff")
+	var crown: HediffDefinition = _skill_hediff(skill, "crown_hediff")
+	var action: ControlAction = ControlAction.new(
+		actor, targets, balance, session.rng, servant, crown, session.event_sink(), null, skill.raw,
+		scenario.units if scenario != null else [])
 	await apply_character_skill(actor, skill, action)
+
+
+## 技能 JSON 里点名的 Hediff（缺省 / 找不到都返回 null，不静默猜）。
+func _skill_hediff(skill: CharacterSkill, key: String) -> HediffDefinition:
+	var hediff_id: String = str(skill.raw.get(key, ""))
+	if hediff_id.is_empty() or hediff_registry == null:
+		return null
+	return hediff_registry.get_definition(hediff_id)
 
 
 ## 地形战术：方向确定的瞬间射出冰块
 func cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) -> void:
-	var unit_dir: Vector2i = Vector2i.ZERO
-	if direction.x != 0:
-		unit_dir = Vector2i(signi(direction.x), 0)
-	elif direction.y != 0:
-		unit_dir = Vector2i(0, signi(direction.y))
+	var unit_dir: Vector2i = cardinal_direction(direction)
 	# 小人先转向发射方向，再让蓝色块从枪口方向飞出去。
 	if host.unit_views != null:
 		host.unit_views.face_toward_cell(actor.unit_id,
@@ -130,6 +180,138 @@ func cast_terrain(actor: UnitState, skill: CharacterSkill, direction: Vector2i) 
 		actor, unit_dir, scenario.grid, session.units, session.rng, session.event_sink(),
 		null, skill.max_tiles)
 	await apply_character_skill(actor, skill, action, Vector2i(-1, -1), unit_dir)
+
+
+## 方向型技能统一入口：按 effect 分发（地形战术 / 纵火狂），不再在意图层写死某一个技能。
+func cast_direction_skill(actor: UnitState, skill: CharacterSkill, direction: Vector2i) -> void:
+	if actor == null or skill == null:
+		Reject.warn("技能", "没有施法者或技能", str(skill.id if skill != null else &""))
+		return
+	match skill.effect:
+		"terrain_tactic":
+			cast_terrain(actor, skill, direction)
+		"burning":
+			cast_burning(actor, skill, direction)
+		_:
+			Reject.warn("技能", "方向技能机制未实现：%s" % skill.effect, str(skill.id))
+			hud.set_hud("技能机制未实现：%s" % skill.effect)
+			host._clear_selection()
+
+
+## 正交四方向归一化（远处格也映射成同一方向单位向量）。
+static func cardinal_direction(direction: Vector2i) -> Vector2i:
+	if direction.x != 0:
+		return Vector2i(signi(direction.x), 0)
+	if direction.y != 0:
+		return Vector2i(0, signi(direction.y))
+	return Vector2i.ZERO
+
+
+## 纵火狂（受控/我方操作）：喷火枪一次远程射击，正前方 3 格不分敌我；命中率、燃烧全部走现有 Action。
+func cast_burning(actor: UnitState, skill: CharacterSkill, direction: Vector2i) -> void:
+	if actor == null or skill == null or scenario == null or grid == null:
+		Reject.warn("技能", "没有施法者或棋盘", str(skill.id if skill != null else &""))
+		return
+	var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff) if hediff_registry != null else null
+	if definition == null:
+		Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+		hud.set_hud("技能数据有误：%s" % skill.hediff)
+		host._clear_selection()
+		return
+	var unit_dir: Vector2i = cardinal_direction(direction)
+	if unit_dir == Vector2i.ZERO:
+		Reject.warn("技能", "没有有效方向", str(skill.id))
+		hud.set_hud("请选择正上/正下/正左/正右方向")
+		host._clear_selection()
+		return
+	if host.unit_views != null:
+		host.unit_views.face_toward_cell(actor.unit_id, grid.get_cell_of(actor.unit_id) + unit_dir)
+	var action: IgniteAction = IgniteAction.new(
+		actor, grid, scenario.units, unit_dir, definition, AiSkillActions.skill_cost(actor, skill),
+		session.rng, session.event_sink(), skill.id, skill.cd, balance)
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(actor.unit_id), unit_dir)
+
+
+## 防御强化·I（受控队长/我方操作）：自身 + 直线距离最近的 1 名同阵营单位（与 AI 共用 nearest_ally 规则）。
+func cast_defense_buff(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or skill == null or scenario == null or grid == null:
+		Reject.warn("技能", "没有施法者或棋盘", str(skill.id if skill != null else &""))
+		return
+	var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff) if hediff_registry != null else null
+	if definition == null:
+		Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+		hud.set_hud("技能数据有误：%s" % skill.hediff)
+		return
+	var targets: Array[UnitState] = [actor]
+	var nearest: UnitState = AiSkillPicker.nearest_ally(actor, scenario.units, grid)
+	if nearest != null and nearest != actor:
+		targets.append(nearest)
+	var action: DefenseBuffAction = DefenseBuffAction.new(
+		actor, targets, definition, AiSkillActions.skill_cost(actor, skill),
+		session.event_sink(), skill.id, skill.cd)
+	await apply_character_skill(actor, skill, action)
+
+
+## 龟裂皮肤（受控异变者/我方操作）：立刻获得技能数据里的 SHIELD（受技能盾上限 10 限制）。
+func cast_self_shield(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or skill == null:
+		Reject.warn("技能", "没有施法者", str(skill.id if skill != null else &""))
+		return
+	if skill.shield <= 0.0:
+		Reject.warn("技能", "护盾数值无效", str(skill.id))
+		hud.set_hud("技能数据有误：护盾数值为 0")
+		return
+	var action: SelfShieldAction = SelfShieldAction.new(
+		actor, skill.shield, AiSkillActions.skill_cost(actor, skill),
+		session.event_sink(), skill.id, skill.cd)
+	await apply_character_skill(actor, skill, action)
+
+
+## 钢铁般的至冬人（受控塔卫/我方操作）：目标已选；正交相邻、击退 6 格、迷茫，全部由 Action 再校验。
+func cast_shield_bash(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null or scenario == null or grid == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff) if hediff_registry != null else null
+	if definition == null:
+		Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+		hud.set_hud("技能数据有误：%s" % skill.hediff)
+		host._clear_selection()
+		return
+	var action: ShieldBashAction = ShieldBashAction.new(
+		actor, target, grid, definition, scenario.units, AiSkillActions.skill_cost(actor, skill),
+		session.event_sink(), skill.id, skill.cd)
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
+
+
+## 明媚的春光（受控异变者/我方操作）：目标已选；射程/视线/每场次数由 RocketBurstAction 再校验。
+func cast_rocket_burst(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null or scenario == null or grid == null or balance == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var action: RocketBurstAction = RocketBurstAction.new(
+		actor, target, grid, maxi(1, int(skill.range_tiles.to_int())), maxi(1, skill.shots),
+		float(skill.damage), balance, session.rng, session.event_sink(),
+		AiSkillActions.skill_cost(actor, skill), skill.id, skill.cd)
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
+
+
+## 延迟区域轰炸（受控炮手/我方操作）：目标已选；以目标所在格为中心登记预告区（形状来自技能数据：
+## radius + skip_corners），下个自己回合开始前落弹。
+func cast_area_strike(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null or scenario == null or grid == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var center: Vector2i = grid.get_cell_of(target.unit_id)
+	var action: AreaStrikeCastAction = AreaStrikeCastAction.new(
+		actor, [center], grid, scenario.units, session.event_sink(),
+		AiSkillActions.skill_cost(actor, skill), str(skill.id), skill.damage,
+		maxi(1, int(round(skill.radius))), skill.cd, skill.skip_corners)
+	action.skill_id = skill.id
+	await apply_character_skill(actor, skill, action, center)
 
 
 ## 翔坠：立刻进入飞行蓄力；下个自己回合开始时由玩家在绿色虚线落点里选择落点（SlamStrikeAction）
@@ -330,6 +512,92 @@ func cast_carry_target(actor: UnitState, skill: CharacterSkill, target: UnitStat
 		host.sync_carry_views()
 
 
+## 掷网（车尔尼）：进入目标选择（射程 = 主武器射程；单手剑=1 格，换远程则随武器）
+func cast_net(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or skill == null:
+		Reject.warn("技能", "没有施法者", str(skill.id if skill != null else &""))
+		return
+	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id) if scenario != null else null
+	if weapon == null or weapon.definition == null:
+		Reject.warn("技能", "掷网需要主武器射程", str(skill.id))
+		hud.set_hud("掷网需要主武器射程")
+		return
+	var range_tiles: int = maxi(1, int(ceil(float(weapon.definition.max_range))))
+	selection.begin_skill_target(actor.unit_id, skill.id, range_tiles, 1)
+	hud.set_hud("选择主武器射程（%d 格）内的一名敌人（掷网），右键/Esc 取消" % range_tiles)
+	host._sync_view()
+
+
+## 掷网：目标已选，构造动作（必定命中 → 挂【被困网中】；成功才扣每场次数）
+func cast_net_target(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff) if hediff_registry != null else null
+	if definition == null:
+		Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+		hud.set_hud("技能数据有误：%s" % skill.hediff)
+		host._clear_selection()
+		return
+	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id) if scenario != null else null
+	var range_tiles: float = float(weapon.definition.max_range) if weapon != null and weapon.definition != null else 1.0
+	var action: NetThrowAction = NetThrowAction.new(
+		actor, target, grid, range_tiles, definition, session.event_sink(),
+		AiSkillActions.skill_cost(actor, skill), skill.id)
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
+
+
+## 大喘气（车尔尼）：AP 恰为 1 时回到 2；0 AP
+func cast_ap_refill(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or skill == null:
+		Reject.warn("技能", "没有施法者", str(skill.id if skill != null else &""))
+		return
+	var action: ApRefillAction = ApRefillAction.new(
+		actor, skill.require_ap if skill.require_ap >= 0 else 1, 2, session.event_sink(), skill.id)
+	await apply_character_skill(actor, skill, action)
+
+
+## 翔闪（西蒙）：起飞（持续无限）+ 挂【翔闪】Hediff；0 AP
+func cast_blink(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or skill == null:
+		Reject.warn("技能", "没有施法者", str(skill.id if skill != null else &""))
+		return
+	var definition: HediffDefinition = hediff_registry.get_definition(skill.hediff) if hediff_registry != null else null
+	if definition == null:
+		Reject.warn("技能", "Hediff 不存在：%s" % skill.hediff, str(skill.id))
+		hud.set_hud("技能数据有误：%s" % skill.hediff)
+		return
+	var action: BlinkTakeoffAction = BlinkTakeoffAction.new(actor, definition, session.event_sink(), skill.id)
+	await apply_character_skill(actor, skill, action)
+
+
+## 劫越（萨拉）：目标已选，构造动作（近战命中率成败；成功偷走未持有武器并禁用）
+func cast_rob(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var action: RobAction = RobAction.new(
+		actor, target, scenario, grid, balance, session.rng, session.event_sink(),
+		AiSkillActions.skill_cost(actor, skill), skill.id)
+	action.loot_callback = Callable(session, "record_loot")
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id))
+
+
+## 来去无踪（萨拉）：目标已选，构造动作（4 点必中固定伤害 + 远离目标跳到最远合法格）
+func cast_vanishing(actor: UnitState, skill: CharacterSkill, target: UnitState) -> void:
+	if actor == null or target == null:
+		Reject.warn("技能", "目标失效", str(skill.id if skill != null else &""))
+		host._clear_selection()
+		return
+	var action: VanishingAction = VanishingAction.new(
+		actor, target, grid, balance, session.event_sink(),
+		ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn), skill.id,
+		float(skill.damage if skill.damage > 0 else 4), maxi(1, skill.step_distance if skill.step_distance > 0 else 4))
+	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id), grid.get_cell_of(target.unit_id) - grid.get_cell_of(actor.unit_id))
+
+
 ## 提交角色技能动作 + 推进 + 冷却 + 反馈
 func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: BattleAction,
 		effect_cell: Vector2i = Vector2i(-1, -1), effect_direction: Vector2i = Vector2i.ZERO) -> void:
@@ -339,6 +607,7 @@ func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: Batt
 	var cell: Vector2i = effect_cell
 	if cell.x < 0:
 		cell = grid.get_cell_of(actor.unit_id)
+	var ap_before: int = actor.get_ap()
 	host.play_skill_effect(str(skill.id), cell, effect_direction, actor.unit_id)
 	# 来源标记：session.submit 看到它会发一条 SKILL_USED（飘字层 →「技能：【…】」）
 	action.skill_id = skill.id
@@ -346,6 +615,15 @@ func apply_character_skill(actor: UnitState, skill: CharacterSkill, action: Batt
 	host._clear_selection()
 	hud.set_hud("施放：%s" % skill.display_name)
 	await host._advance_until_player_turn()
+	# 技能数据 end_turn=true：若动作已经花了 AP 但仍有余 AP（如 AP1 的防御强化/纵火狂），
+	# 由玩家来源正式请求结束该单位回合，再由唯一推进入口切到下一个我方单位。
+	# 动作被拒（未花 AP）时不结束回合；AP 已归零时单位回合动作自己会结束，不重复请求。
+	if skill.ends_turn and actor.get_ap() < ap_before and actor.get_ap() > 0 \
+			and session.current_unit() != null and session.current_unit().unit_id == actor.unit_id \
+			and host.input_unit_id == actor.unit_id:
+		player_source.request_end_turn(actor.unit_id)
+		host._clear_selection()
+		await host._advance_until_player_turn()
 	if skill.cd > 0:
 		actor.set_skill_cd(skill.id, skill.cd)
 	# 技能刚用完就刷新，按钮/面板立即变灰，不等下一回合。

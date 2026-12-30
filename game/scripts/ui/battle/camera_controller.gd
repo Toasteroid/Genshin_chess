@@ -95,8 +95,9 @@ func pan_by(delta: Vector2) -> void:
 	_clamp_position()
 
 
-## 跟随某个单位（演出用）：每帧把镜头平滑推向它所在格的格子中心。
-## provider 是 Callable() -> Vector2i（返回单位当前格）；镜头被夹在棋盘内，不会越界。
+## 跟随某个单位/点（演出用）：每帧把镜头平滑推向目标。
+## provider 可返回 Vector2（世界坐标，连续平滑——演出走位时直接给视图位置，user 2026-12-31 bug 4）
+## 或 Vector2i（格子坐标，兼容旧调用方）；镜头被夹在棋盘内，不会越界。
 func follow_unit(provider: Callable) -> void:
 	_follow = provider
 
@@ -113,11 +114,20 @@ func is_following() -> bool:
 func _process(delta: float) -> void:
 	if not _follow.is_valid() or camera == null:
 		return
-	var cell: Vector2i = _follow.call() as Vector2i
-	var target: Vector2 = Vector2(cell.x * CELL_SIZE + CELL_SIZE * 0.5,
-		cell.y * CELL_SIZE + CELL_SIZE * 0.5)
-	var weight: float = clampf(delta * FOLLOW_SPEED, 0.0, 1.0)
-	camera.global_position = camera.global_position.lerp(target, weight)
+	var raw: Variant = _follow.call()
+	var target: Vector2
+	if raw is Vector2:
+		# 连续世界坐标（演出走位视图实时位置）：目标逐帧连续移动，镜头不再跟着「格子中心」一跳一跳
+		target = raw as Vector2
+	elif raw is Vector2i:
+		var cell: Vector2i = raw as Vector2i
+		target = Vector2(cell.x * CELL_SIZE + CELL_SIZE * 0.5,
+			cell.y * CELL_SIZE + CELL_SIZE * 0.5)
+	else:
+		return
+	# 指数平滑（帧率无关）：每帧都朝连续目标推进，速度随时间常数 FOLLOW_SPEED 收敛
+	var weight: float = 1.0 - exp(-FOLLOW_SPEED * maxf(0.0, delta))
+	camera.global_position = camera.global_position.lerp(target, clampf(weight, 0.0, 1.0))
 	_clamp_position()
 
 

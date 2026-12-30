@@ -26,6 +26,14 @@ var _doors: Dictionary = {}
 var _door_closed_kinds: Dictionary = {}
 ## Vector2i -> true：家具 footprint。占格用于「出生点不能刷在家具里」，不等于不可通行。
 var _prop_cells: Dictionary = {}
+## 多格预留（ARCHITECTURE.md §9）：unit_id -> Array[Vector2i]（占格集合）。
+## 1×1 单位由 place_unit 记成 [cell]；没有条目时 get_cells_of 按 [_unit_cells[id]] 退化。
+## 多格落位入口（place_unit_cells）与占用写入尚未实现 —— 只留数据口，见 §9.3。
+var _footprints: Dictionary = {}
+## 占位/地形变更的脏格（审计后第 51 轮）：非 MoveAction 的位移（盾击/暴风的 Displacement、恐惧/嘲讽的强制移动）
+## 直接 grid.remove_unit / place_unit —— 不通知任何寻路器。这里把改过的格记下来，
+## BattlePathfinder 在 find_path 前惰性 flush，避免 A* 固体过期（旧格「已空仍 solid」/新格「被占仍可走」）。
+var _dirty_cells: Dictionary = {}
 
 ## 门开合状态变化（唯一所有者是 GridState；MapView / HUD 只订阅）
 signal door_state_changed(cell: Vector2i, is_open: bool)
@@ -46,6 +54,19 @@ func set_grid_size(size: Vector2i) -> void:
 
 func is_inside(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.y >= 0 and cell.x < _grid_size.x and cell.y < _grid_size.y
+
+
+func _mark_dirty(cell: Vector2i) -> void:
+	_dirty_cells[cell] = true
+
+
+## 取走「自上次取走以来改过占用/地形的格」（消费式；寻路器在查询前调用它刷新自己的 A* 固体）。
+func take_dirty_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for raw: Variant in _dirty_cells.keys():
+		out.append(raw as Vector2i)
+	_dirty_cells.clear()
+	return out
 
 
 # ---------------------------------------------------------------- 格子类型
@@ -125,6 +146,7 @@ func set_cell_kind(cell: Vector2i, kind: int) -> void:
 		_cell_kinds.erase(cell)
 	else:
 		_cell_kinds[cell] = kind
+	_mark_dirty(cell)
 
 
 ## 该格地形是否可以站人（不考虑单位占用）。
@@ -164,6 +186,42 @@ func has_unit(unit_id: int) -> bool:
 	return _unit_cells.has(unit_id)
 
 
+## 多格预留（ARCHITECTURE.md §9.2）：单位占据的格子集合（只读副本）。
+## 1×1 单位 = [get_cell_of(unit_id)]（现有语义的退化情形）；不在场 → 空数组。
+func get_cells_of(unit_id: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if not _unit_cells.has(unit_id):
+		return out
+	var ranged: Array = _footprints.get(unit_id, []) as Array
+	if ranged.is_empty():
+		out.append(_unit_cells[unit_id] as Vector2i)
+		return out
+	for raw: Variant in ranged:
+		if raw is Vector2i:
+			out.append(raw)
+	return out
+
+
+## 多格预留（ARCHITECTURE.md §9.1）：登记单位的占格集合。锚点必须在集合内、格子必须在图内。
+## 注意：本入口只登记 footprint；**多格的占用写入（_occupants 逐格登记）留给 place_unit_cells**（尚未实现）。
+## 返回 false = 没登记（调用方负责报错，与 place_unit 同风格）。
+func set_footprint(unit_id: int, cells: Array) -> bool:
+	if not _unit_cells.has(unit_id):
+		return false
+	var anchor: Vector2i = _unit_cells[unit_id] as Vector2i
+	var out: Array[Vector2i] = []
+	for raw: Variant in cells:
+		if not (raw is Vector2i) or not is_inside(raw):
+			return false
+		out.append(raw)
+	if out.is_empty() or not out.has(anchor):
+		return false
+	_footprints[unit_id] = out
+	for cell2: Vector2i in out:
+		_mark_dirty(cell2)
+	return true
+
+
 ## 把一个单位放到某格。先清掉它原来的位置，并检查目标格是否被其他单位占用。
 func place_unit(unit_id: int, cell: Vector2i) -> bool:
 	if not is_inside(cell) or not is_terrain_walkable(cell):
@@ -174,6 +232,31 @@ func place_unit(unit_id: int, cell: Vector2i) -> bool:
 	remove_unit(unit_id)
 	_occupants[cell] = unit_id
 	_unit_cells[unit_id] = cell
+	_footprints[unit_id] = [cell]   # 1×1：占格集合的退化情形（ARCHITECTURE.md §9）
+	_mark_dirty(cell)
+	return true
+
+
+## 多格预留（ARCHITECTURE.md §9.3）：把单位放到一个占格集合（footprint）上 —— 逐格登记占用、锚点写 _unit_cells。
+## 校验：每格在图内且可走、不与非自己的单位重叠、anchor 必须在 cells 里。失败返回 false（调用方负责报错，与 place_unit 同风格）。
+func place_unit_cells(unit_id: int, cells: Array, anchor: Vector2i) -> bool:
+	var wanted: Array[Vector2i] = []
+	for raw: Variant in cells:
+		if not (raw is Vector2i) or not is_inside(raw) or not is_terrain_walkable(raw):
+			return false
+		var existing: int = get_occupant(raw)
+		if existing != -1 and existing != unit_id:
+			return false
+		wanted.append(raw)
+	if wanted.is_empty() or not wanted.has(anchor):
+		return false
+	remove_unit(unit_id)
+	for cell: Vector2i in wanted:
+		_occupants[cell] = unit_id
+	_unit_cells[unit_id] = anchor
+	_footprints[unit_id] = wanted
+	for cell2: Vector2i in wanted:
+		_mark_dirty(cell2)
 	return true
 
 
@@ -183,8 +266,17 @@ func remove_unit(unit_id: int) -> void:
 		return
 	var cell: Vector2i = _unit_cells[unit_id] as Vector2i
 	_unit_cells.erase(unit_id)
+	# 多格预留（ARCHITECTURE.md §9）：footprint 的每一格都要腾出来（1×1 时就是 cell 自己）
+	var ranged: Array = _footprints.get(unit_id, []) as Array
+	if _footprints.has(unit_id):
+		_footprints.erase(unit_id)
+	for raw: Variant in ranged:
+		if raw is Vector2i and _occupants.has(raw) and int(_occupants[raw]) == unit_id:
+			_occupants.erase(raw)
+			_mark_dirty(raw as Vector2i)
 	if _occupants.has(cell) and int(_occupants[cell]) == unit_id:
 		_occupants.erase(cell)
+	_mark_dirty(cell)
 
 
 ## 目标格能否被 mover 走入：地形可走 + 没有任何「阻挡中的」单位。
@@ -220,13 +312,28 @@ func to_dict() -> Dictionary:
 		var cell: Vector2i = _unit_cells[unit_id] as Vector2i
 		units.append({"unit_id": unit_id, "cell": [cell.x, cell.y]})
 
-	return {
+	# 多格预留（ARCHITECTURE.md §9）：只有非 1×1 的 footprint 才写（1×1 默认形状不变 → 现有存档/对拍不受影响）
+	var footprints: Array = []
+	for unit_id: int in _footprints.keys():
+		var ranged: Array = _footprints[unit_id] as Array
+		if ranged.size() <= 1:
+			continue
+		var cells_out: Array = []
+		for raw: Variant in ranged:
+			if raw is Vector2i:
+				cells_out.append([raw.x, raw.y])
+		footprints.append({"unit_id": unit_id, "cells": cells_out})
+
+	var out: Dictionary = {
 		"grid_size": [_grid_size.x, _grid_size.y],
 		"cells": cells,
 		"props": prop_cells,
 		"doors": doors,
 		"units": units,
 	}
+	if not footprints.is_empty():
+		out["footprints"] = footprints
+	return out
 
 
 func load_from_dict(data: Dictionary) -> bool:
@@ -241,6 +348,7 @@ func load_from_dict(data: Dictionary) -> bool:
 	_door_closed_kinds.clear()
 	_occupants.clear()
 	_unit_cells.clear()
+	_footprints.clear()
 
 	for entry: Dictionary in (data.get("cells", []) as Array):
 		var coords: Array = entry["cell"] as Array
@@ -263,6 +371,16 @@ func load_from_dict(data: Dictionary) -> bool:
 		var unit_id: int = int(entry["unit_id"])
 		_unit_cells[unit_id] = cell
 		_occupants[cell] = unit_id
+
+	# 多格预留（ARCHITECTURE.md §9）：footprints 段可选（1×1 网格没有这一段）
+	for entry: Dictionary in (data.get("footprints", []) as Array):
+		var fid: int = int(entry.get("unit_id", -1))
+		var foot_cells: Array[Vector2i] = []
+		for raw_cell: Variant in (entry.get("cells", []) as Array):
+			if raw_cell is Array and (raw_cell as Array).size() == 2:
+				foot_cells.append(Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1])))
+		if fid >= 0 and not foot_cells.is_empty():
+			_footprints[fid] = foot_cells
 
 	return true
 

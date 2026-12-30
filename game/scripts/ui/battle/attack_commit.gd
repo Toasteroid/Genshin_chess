@@ -23,7 +23,8 @@ static func build(
 	rng: DeterministicRng,
 	events: Array,
 	on_damage: Callable = Callable(),
-	p_cost: ApEconomy.Cost = null
+	p_cost: ApEconomy.Cost = null,
+	candidates: Array = []
 ) -> AttackAction:
 	if attacker == null or defender == null or weapon == null \
 			or grid == null or balance == null or rng == null:
@@ -39,6 +40,11 @@ static func build(
 	)
 	if on_damage.is_valid():
 		attack.on_damage = on_damage
+	# 【一心三用】：攻击者带这个被动时再挑 N-1 个额外目标（挑目标唯一入口 = AttackAction.select_multi_targets）。
+	# 普通单位 multi_shot_targets()=1 → 返回空数组，行为与以前完全一致。
+	attack.extra_targets = AttackAction.select_multi_targets(
+		attacker, defender, weapon, grid.get_cell_of(attacker.unit_id), grid, balance,
+		Callable(AttackPreview, "defender_exposed"), candidates)
 	return attack
 
 

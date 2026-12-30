@@ -15,6 +15,10 @@ const ALL: Array[String] = [
 	"control_units",
 	"lead_unit", "refill_ammo", "input_lock", "cine", "wave_force_clear",
 	"title_card", "title_card_hide", "scripted_shot",
+	# vol5 决战开场（用户 2026-12-31）：不在中央区域的人脚下灵能漩涡 → 传送到中央区域（BOSS 战前）
+	"psionic_vortex", "psionic_teleport",
+	# vol4：结尾 MV 视频（预渲染 Ogg Theora，全屏可跳过；播完/跳过写 flag 让剧本继续）
+	"video",
 	# 内部动作：重试本章 / 本章被跳过时由 runner 发出，场景据此回滚本章副作用
 	"chapter_restart",
 ]
@@ -25,7 +29,8 @@ const SCENE_HANDLED: Array[String] = [
 	"battle_start", "spawn_unit", "move_unit", "lead_unit", "remove_unit", "camera", "beacon",
 	"input_lock", "cine", "wave_force_clear", "refill_ammo", "enemies_leave", "spawn_targets", "remove_targets",
 	"control_units",
-	"scene_change", "bgm", "title_card", "title_card_hide", "scripted_shot",
+	"scene_change", "bgm", "title_card", "title_card_hide", "scripted_shot", "video",
+	"psionic_vortex", "psionic_teleport",
 ]
 
 ## 由 runner 自己处理（不发给场景）

@@ -2,6 +2,9 @@ class_name BattleHud
 extends RefCounted
 
 signal cover_toggle_pressed
+signal inspect_toggle_pressed
+## 左侧角色技能面板开/关变化（查看模式据此填入被查看单位的只读技能）
+signal character_skill_toggled(open: bool)
 ## 表现层：把 BattleHUD 的四个边栏建起来、并按当前局面刷新。
 ##
 ## 为什么单独一个模块（TECH-01）：这些代码**与具体地图/关卡无关**，任何一张新地图都原样复用；
@@ -15,6 +18,7 @@ signal cover_toggle_pressed
 const BossHealthBarsClass = preload("res://scripts/ui/battle/boss_health_bars.gd")
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
+const UnitInspectFrameClass = preload("res://scripts/ui/battle/unit_inspect_frame.gd")
 const VitalsBarsClass = preload("res://scripts/ui/battle/vitals_bars.gd")
 const AVATAR_SIDE: float = 172.0
 const VITALS_WIDTH: float = 360.0
@@ -49,6 +53,11 @@ var _character_skill_open: bool = false
 var wave_bar: BattleWaveBar = null
 var undo_button: BattleUndoButton = null
 var cover_button: Button = null
+## 查看单位：右下「掩体边界」正上方的开关按钮 + 屏幕边缘细线框
+var inspect_button: Button = null
+var inspect_frame: Control = null
+## 查看模式激活时抑制常规角色技能面板刷新（避免把被查看单位技能覆盖成当前行动角色）
+var inspect_mode_active: bool = false
 ## 顶部 RimWorld 式提醒：非法开火时显示原因，几秒后自动淡出。
 var toast_panel: PanelContainer = null
 var toast_label: Label = null
@@ -90,6 +99,7 @@ func build_all(on_skill_pressed: Callable, on_undo_pressed: Callable) -> void:
 	_build_turn_banner()
 	_build_skill_bar(on_skill_pressed, on_undo_pressed)
 	_build_character_skill_panel(on_skill_pressed)
+	_build_inspect_frame()
 	_build_toast()
 
 
@@ -384,6 +394,69 @@ func _on_character_skill_toggle_pressed() -> void:
 		character_skill_host.visible = _character_skill_open
 	if character_skill_toggle != null:
 		character_skill_toggle.text = "技能 ◀" if _character_skill_open else "技能 ▶"
+	character_skill_toggled.emit(_character_skill_open)
+
+
+func is_character_skill_open() -> bool:
+	return _character_skill_open
+
+
+func set_character_skill_open(open: bool) -> void:
+	_character_skill_open = open
+	if character_skill_host != null:
+		character_skill_host.visible = open
+	if character_skill_toggle != null:
+		character_skill_toggle.text = "技能 ◀" if open else "技能 ▶"
+
+
+func is_info_panel_visible() -> bool:
+	return info_panel_host != null and info_panel_host.visible
+
+
+func set_info_panel_visible(visible_now: bool) -> void:
+	if info_panel_host == null:
+		return
+	info_panel_host.visible = visible_now
+	if info_toggle != null:
+		info_toggle.text = "INFO ▶" if visible_now else "INFO ◀"
+
+
+## 查看单位：右侧 INFO 自动弹出并显示被查看单位的只读状态。
+func show_inspect_unit(unit: UnitState) -> void:
+	if info_panel == null or scenario == null or unit == null:
+		return
+	info_panel.configure(scenario)
+	info_panel.set_inspect(unit)
+	set_info_panel_visible(true)
+
+
+## 查看单位：左下技能面板只读展示被查看单位的技能（角色技能 + 被动，与常规面板同源）。
+func show_inspect_skills(unit: UnitState) -> void:
+	if character_skill_panel == null or scenario == null or unit == null:
+		return
+	var character_entries: Array[SkillCatalog.Entry] = SkillCatalog.character_entries(
+		scenario.character_skills_of(unit.unit_id))
+	character_entries.append_array(SkillCatalog.passive_entries(
+		scenario.character_skills_of(unit.unit_id)))
+	character_skill_panel.show_inspect(unit, character_entries, scenario.name_of(unit.unit_id))
+
+
+func show_inspect_skill_placeholder() -> void:
+	if character_skill_panel != null:
+		character_skill_panel.show_inspect_placeholder()
+
+
+## 退出查看模式：清 INFO 覆盖并恢复进入前的可见性/技能面板开关与当前角色内容。
+func leave_inspect_mode(info_was_visible: bool, skill_was_open: bool) -> void:
+	inspect_mode_active = false
+	if info_panel != null:
+		info_panel.set_inspect(null)
+	refresh_info_panel()
+	set_info_panel_visible(info_was_visible)
+	var current: UnitState = session.current_unit() if session != null else null
+	if host != null and host.has_method("_refresh_skill_bar"):
+		host.call("_refresh_skill_bar", current)
+	set_character_skill_open(skill_was_open)
 
 
 ## 技能栏 + 悔棋按钮：挂在 BattleHUD/SkillBar 这个 Panel 下（节点由 .tscn 提供）。
@@ -453,10 +526,65 @@ func _build_skill_bar(on_skill_pressed: Callable, on_undo_pressed: Callable) -> 
 	BattleStyleClass.apply_hud_cover_button(cover_button)
 	cover_button.pressed.connect(_on_cover_toggle_pressed)
 	skill_panel.add_child(cover_button)
+	# 2026-12-27：查看单位按钮放在「掩体边界」正上方（同款右锚点/同宽/同高，间距 4px）
+	inspect_button = Button.new()
+	inspect_button.name = "InspectToggle"
+	inspect_button.text = "查看单位"
+	inspect_button.toggle_mode = true
+	inspect_button.focus_mode = Control.FOCUS_NONE
+	inspect_button.tooltip_text = "查看单位：进入只读查看模式（点击任意单位查看状态与技能；再点一次或按 Esc 退出）"
+	inspect_button.anchor_left = 1.0
+	inspect_button.anchor_top = 1.0
+	inspect_button.anchor_right = 1.0
+	inspect_button.anchor_bottom = 1.0
+	inspect_button.offset_left = -172.0
+	inspect_button.offset_top = -92.0
+	inspect_button.offset_right = -16.0
+	inspect_button.offset_bottom = -56.0
+	BattleStyleClass.apply_hud_cover_button(inspect_button)
+	inspect_button.pressed.connect(_on_inspect_toggle_pressed)
+	skill_panel.add_child(inspect_button)
 
 
 func _on_cover_toggle_pressed() -> void:
 	cover_toggle_pressed.emit()
+
+
+func _on_inspect_toggle_pressed() -> void:
+	inspect_toggle_pressed.emit()
+
+
+func set_inspect_checked(value: bool) -> void:
+	if inspect_button != null:
+		inspect_button.button_pressed = value
+		inspect_button.text = "查看单位：开" if value else "查看单位"
+
+
+func is_inspect_mode_active() -> bool:
+	return inspect_mode_active
+
+
+## 查看单位模式绑定 HUD 表现：按钮状态 + 屏幕边缘细线框（不碰逻辑状态）。
+func set_inspect_active(active: bool) -> void:
+	inspect_mode_active = active
+	set_inspect_checked(active)
+	if inspect_frame != null:
+		if inspect_frame.has_method("set_active"):
+			inspect_frame.call("set_active", active)
+		else:
+			inspect_frame.visible = active
+
+
+func _build_inspect_frame() -> void:
+	var hud_root: Node = host.get_node_or_null(^"BattleHUD")
+	if hud_root == null:
+		return
+	inspect_frame = UnitInspectFrameClass.new()
+	inspect_frame.name = "InspectFrame"
+	inspect_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(inspect_frame)
+	inspect_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inspect_frame.visible = false
 
 
 func set_cover_checked(value: bool) -> void:
@@ -558,7 +686,7 @@ func refresh_skill_bar(actor: UnitState, door_adjacent: bool = false, door_open:
 	# 其实帕拉萨提的三个技能都是 passive。
 	character_entries.append_array(SkillCatalog.passive_entries(
 		scenario.character_skills_of(actor.unit_id)))
-	if character_skill_panel != null:
+	if character_skill_panel != null and not inspect_mode_active:
 		character_skill_panel.refresh(actor, character_entries, main_weapon, side_weapon,
 			scenario.units, door_adjacent, door_open)
 

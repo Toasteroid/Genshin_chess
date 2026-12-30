@@ -23,11 +23,16 @@ static func resolve_unit(
 	balance: CombatBalance,
 	rng: DeterministicRng,
 	allow_combo: bool = true,
-	target_profile_override: Dictionary = {}
+	target_profile_override: Dictionary = {},
+	burst_override: int = 0
 ) -> AttackResolver.VolleyResult:
 	var result: AttackResolver.VolleyResult = AttackResolver.resolve_volley(
 		attacker, defender, weapon, attacker_cell, defender_cell,
-		defender_is_exposed, cell_kind_of, balance, rng, allow_combo, target_profile_override)
+		defender_is_exposed, cell_kind_of, balance, rng, allow_combo, target_profile_override,
+		burst_override)
+	# 真实开火成功（未被拒绝）：记录「最近一次开火使用的武器」为攻击者当前手持槽位（用户 2026-12-27）。
+	if result != null and result.rejected_reason.is_empty() and attacker != null:
+		attacker.note_weapon_fired(weapon)
 	# 「下 1 次攻击总闪避率 +N」：这一次攻击已按加成结算 → 消耗（无论命中/被闪避）
 	if result != null and result.rejected_reason.is_empty() and defender != null \
 			and defender.evasion_next_attack_bonus() > 0.0:
@@ -117,6 +122,8 @@ static func resolve_prop(
 		cell_kind_of, _balance, DeterministicRng.new(0), false)
 	if not result.rejected_reason.is_empty():
 		return {"ok": false, "reason": result.rejected_reason, "fired": false, "destroyed_now": false}
+	# 靶场开火同样算「开火使用武器」：同步当前手持槽位（用户 2026-12-27）。
+	attacker.note_weapon_fired(weapon)
 	attacker.spend_ap(cost)
 	# 靶场同样算一次开火：飞行（居高临下）在这里也必须扣次数。
 	if attacker.is_flying():

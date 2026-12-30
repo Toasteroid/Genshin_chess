@@ -66,6 +66,9 @@ var _ai_style_ids: Dictionary = {}
 var _ai_weights: Dictionary = {}
 ## 敌方技能动作取 HediffDefinition（场景装配时注入；逻辑层不引用 UI）
 var hediff_lookup: Callable = Callable()
+## 地形贴图名查询（cell -> 地形名；BattleScene 装配时注入 MapData.terrain_name_at）。
+## 只读查询，供脚底抹油（浅水/沙地）这类地形规则使用；缺失时不判定（并会在装配时留日志）。
+var terrain_lookup: Callable = Callable()
 ## 关卡/波次条目上的 start_hediffs（如军事演习）：装配时先记下，等 hediff_lookup 可用再挂。
 var _pending_start_hediffs: Dictionary = {}
 var _roles: Dictionary = {}
@@ -324,6 +327,28 @@ func side_weapon_of(unit_id: int) -> WeaponState:
 	return _side_weapons.get(unit_id, null) as WeaponState
 
 
+## 近战武器（【权能法度】等「近战攻击」技能用的那一把）：副武器是近战 → 副武器；
+## 否则主武器是近战 → 主武器；都不是 → null。**这是唯一一处近战武器挑选规则**。
+func melee_weapon_of(unit_id: int) -> WeaponState:
+	var side: WeaponState = side_weapon_of(unit_id)
+	if side != null and side.definition != null and side.definition.is_melee():
+		return side
+	var main: WeaponState = main_weapon_of(unit_id)
+	if main != null and main.definition != null and main.definition.is_melee():
+		return main
+	return null
+
+
+## 当前手持武器（按 UnitState.held_weapon_slot 选择主/副武器）：换弹等「对当前手持武器」的操作统一走这里。
+func held_weapon_of(unit_id: int) -> WeaponState:
+	var unit: UnitState = unit_by_id(unit_id)
+	if unit == null:
+		return null
+	if unit.held_weapon_slot() == UnitState.HELD_SLOT_SIDE:
+		return side_weapon_of(unit_id)
+	return main_weapon_of(unit_id)
+
+
 ## 单位的 AI profile；缺省回落 default。返回 null 表示配置缺失（调用方需留痕）。
 func ai_weights_of(unit_id: int) -> AiWeights:
 	if _ai_weights.has(unit_id):
@@ -349,6 +374,20 @@ func ai_style_of(unit_id: int) -> StringName:
 	return weights.style
 
 
+## 唯一回收入口（用户 2026-12-31 bug 1+3）：从 units 数组移除单位 + 清所有按 unit_id 索引的派生表 + grid。
+## 只删 units 数组会留下 _by_id 等陈旧同 id 记录 → 刷波「unit_id 重复」/ 固定 id 剧本单位（阿廖莎 103）被旧记录冒名。
+func discard_unit(unit_id: int) -> bool:
+	var removed: bool = false
+	for i: int in range(units.size() - 1, -1, -1):
+		if (units[i] as UnitState).unit_id == unit_id:
+			units.remove_at(i)
+			removed = true
+	for table: Dictionary in [_by_id, _unit_configs, _main_weapons, _side_weapons, _ai_profile_ids, _ai_style_ids, _pending_start_hediffs, _patrols, _spawn_cells]:
+		table.erase(unit_id)
+	if grid != null and grid.has_unit(unit_id): grid.remove_unit(unit_id)
+	return removed
+
+
 ## 该单位是否阻挡别人通行：倒地 / 死亡 / 已撤离都不阻挡（R-16）。
 func occupant_blocks() -> Callable:
 	return func(unit_id: int) -> bool:
@@ -367,6 +406,8 @@ func make_session() -> BattleSession:
 			_apply_start_hediffs_for(unit)
 	var session: BattleSession = BattleSession.new()
 	session.setup(grid, units, _balance, DeterministicRng.new(_seed))
+	session.terrain_name_of = terrain_lookup
+	session.hediff_lookup = hediff_lookup
 	session.targets = targets
 	session.begin()
 	# 装饰性巡逻驱动：跟 session 一起建（不依赖场景），有路线才真的会走。
@@ -377,20 +418,27 @@ func make_session() -> BattleSession:
 	if not _reactions.load_all():
 		for reaction_error: String in _reactions.errors:
 			errors.append("反应注册：" + reaction_error)
-	# 被动常驻反应（reaction JSON passive=true，如马克西姆【借机攻击】）：开局自动登记；
-	# 非被动的（如监视）仍必须由对应行动开启后才注册。
+	# 被动常驻反应（reaction JSON passive=true，如马克西姆【借机攻击】/vol4 假人【训练反击】）：
+	# 开局自动登记；非被动的（如监视）仍必须由对应行动开启后才注册。
 	for unit: UnitState in units:
-		if unit == null:
-			continue
-		var main_weapon: WeaponState = main_weapon_of(unit.unit_id)
-		for reaction_id: StringName in _reactions.granted_ids(unit, main_weapon):
-			var definition: ReactionDefinition = _reactions.definition(reaction_id)
-			if definition == null or not definition.passive:
-				continue
-			var module: ReactionModule = _reactions.build(reaction_id, unit, main_weapon)
-			if module != null:
-				session.register_reaction(module)
+		register_passive_reactions(session, unit)
 	return session
+
+
+## 把某个单位的被动常驻反应登记进会话（唯一入口）。
+## 初始装配（make_session）、剧本 spawn_unit、波次刷怪（WaveSpawner）都必须走这里：
+## 只调 scenario.spawn_unit 不会登记反应——vol4 剧本生成的假人因此不会反击（2026-12-27 根因）。
+func register_passive_reactions(session: BattleSession, unit: UnitState) -> void:
+	if session == null or unit == null or _reactions == null:
+		return
+	var main_weapon: WeaponState = main_weapon_of(unit.unit_id)
+	for reaction_id: StringName in _reactions.granted_ids(unit, main_weapon):
+		var definition: ReactionDefinition = _reactions.definition(reaction_id)
+		if definition == null or not definition.passive:
+			continue
+		var module: ReactionModule = _reactions.build(reaction_id, unit, main_weapon)
+		if module != null:
+			session.register_reaction(module)
 
 
 ## 反应注册表。make_session() 之后可用；未建时返回 null，调用方必须显式处理（不许静默降级）。
@@ -448,6 +496,7 @@ func apply_player_loadout(config_id: String, main_id: String, side_id: String,
 		if not main_id.is_empty():
 			var main_state: WeaponState = _make_weapon(main_id, unit.unit_id)
 			if main_state != null:
+				main_state.slot = WeaponState.SLOT_MAIN
 				_main_weapons[unit.unit_id] = main_state
 				if main_state.definition != null and not main_state.definition.sprite.is_empty():
 					unit.set_pawn_weapon(main_state.definition.sprite)
@@ -456,6 +505,7 @@ func apply_player_loadout(config_id: String, main_id: String, side_id: String,
 		if not side_id.is_empty():
 			var side_state: WeaponState = _make_weapon(side_id, unit.unit_id)
 			if side_state != null:
+				side_state.slot = WeaponState.SLOT_SIDE
 				_side_weapons[unit.unit_id] = side_state
 		else:
 			_side_weapons.erase(unit.unit_id)
@@ -471,6 +521,8 @@ func equipment_registry() -> EquipmentRegistry:
 func make_pathfinder() -> BattlePathfinder:
 	var finder: BattlePathfinder = BattlePathfinder.new()
 	finder.setup(grid, occupant_blocks())
+	# 友军可穿过（bug 7）：寻路需要知道占用格阵营；规则仍由 BattlePathfinder 统一持有
+	finder.set_unit_side_lookup(func(unit_id: int) -> int: return unit_by_id(unit_id).side if unit_by_id(unit_id) != null else -1)
 	return finder
 
 
@@ -577,14 +629,13 @@ func _apply_cells(entries: Array) -> void:
 		errors.append(message)
 	for entry: Dictionary in parsed["cells"]:
 		var cell: Vector2i = entry["cell"]
-		var kind: int = _cell_kind_from_name(str(entry["kind_name"]))
+		var kind: int = CellKind.from_name(str(entry["kind_name"]).strip_edges().to_upper())
 		if kind < 0:
 			errors.append("未知的格子类型：%s" % str(entry["kind_name"]))
-			continue
-		if not grid.is_inside(cell):
+		elif not grid.is_inside(cell):
 			errors.append("cells 越界：%s" % str(cell))
-			continue
-		grid.set_cell_kind(cell, kind)
+		else:
+			grid.set_cell_kind(cell, kind)
 
 
 func _apply_units(entries: Array) -> void:
@@ -596,7 +647,7 @@ func _apply_units(entries: Array) -> void:
 			errors.append("unit_id 重复：%d" % unit_id)
 			continue
 
-		var side: int = _side_from_name(str(entry.get("side", "PLAYER")))
+		var side: int = UnitState.side_from_name(str(entry.get("side", "PLAYER")))
 		if side < 0:
 			errors.append("未知阵营：%s" % str(entry.get("side", "")))
 			continue
@@ -665,6 +716,7 @@ func _apply_units(entries: Array) -> void:
 		if not main_id.is_empty():
 			var main_state: WeaponState = _make_weapon(main_id, unit_id)
 			if main_state != null:
+				main_state.slot = WeaponState.SLOT_MAIN
 				_main_weapons[unit_id] = main_state
 				# 表现层：小人手上拿哪把（数据来自武器定义，不写在单位配置里）
 				if main_state.definition != null and not main_state.definition.sprite.is_empty():
@@ -672,6 +724,7 @@ func _apply_units(entries: Array) -> void:
 		if not side_id.is_empty():
 			var side_state: WeaponState = _make_weapon(side_id, unit_id)
 			if side_state != null:
+				side_state.slot = WeaponState.SLOT_SIDE
 				_side_weapons[unit_id] = side_state
 
 		# 展示用元数据（进 JSON，不硬编码进 UI）：定位决定头像框，头像决定大头照。
@@ -743,17 +796,4 @@ func _make_weapon(weapon_id: String, unit_id: int) -> WeaponState:
 	return _registry.create_state(weapon_id)
 
 
-func _cell_kind_from_name(name: String) -> int:
-	match name.strip_edges().to_upper():
-		"OPEN": return CellKind.Type.OPEN
-		"PASSABLE_COVER": return CellKind.Type.PASSABLE_COVER
-		"IMPASSABLE_COVER": return CellKind.Type.IMPASSABLE_COVER
-		"BLOCKER": return CellKind.Type.BLOCKER
-	return -1
 
-
-func _side_from_name(name: String) -> int:
-	match name.strip_edges().to_upper():
-		"PLAYER": return UnitState.Side.PLAYER
-		"ENEMY": return UnitState.Side.ENEMY
-	return -1

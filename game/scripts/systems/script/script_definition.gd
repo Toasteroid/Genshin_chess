@@ -11,7 +11,7 @@ extends RefCounted
 const TRIGGERS: Array[String] = [
 	"chapter_start", "time", "cell_reached", "interact", "press_key", "wave_cleared",
 	"kill_count", "targets_remaining", "flag", "weapon_fired", "aim_armed", "ap_spent_at_least", "level_start",
-	"moved", "reloaded", "region_entered", "event_count",
+	"moved", "reloaded", "region_entered", "event_count", "unit_dead",
 ]
 ## 动作词表**只有一份**：StoryActions.ALL（AGENTS §15.5 判例表「剧本动作词表」）
 const ACTIONS: Array[String] = StoryActions.ALL

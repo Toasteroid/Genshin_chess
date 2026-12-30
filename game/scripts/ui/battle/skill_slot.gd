@@ -60,7 +60,8 @@ func set_availability(visible_flag: bool, available: bool, reason: String) -> vo
 	_unavailable_reason = reason
 	modulate = BattleStyleClass.SLOT_AVAILABLE_MODULATE if available else BattleStyleClass.SLOT_UNAVAILABLE_MODULATE
 	if not available and not reason.is_empty():
-		tooltip_text = "%s\n%s" % [entry_label, reason]
+		# reason 已自带「<技能名>不可用：…」时直接用整句（用户口径：监视置灰时悬停信息 = 「监视不可用：该角色未装备远程武器」）
+		tooltip_text = reason if reason.begins_with(entry_label) else "%s\n%s" % [entry_label, reason]
 	else:
 		tooltip_text = entry_label
 

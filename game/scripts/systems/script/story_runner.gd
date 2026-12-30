@@ -222,7 +222,28 @@ func _wait_satisfied() -> bool:
 		"level_start":
 			return true
 		"cell_reached":
-			return world.unit_at(int(_waiting.get("unit", 0)), _cell_of(_waiting), int(_waiting.get("radius", 0)))
+			var reached_cell: Vector2i = _cell_of(_waiting)
+			# 相对锚点（用户 2026-12-30 第 2 轮 bug 10）：阿廖莎要走到「薇斯纳正下方 2 格」——
+			# 薇斯纳的战中位置是动态的，剧本写不出绝对格；用 relative_to + offset 由世界接口现取锚点格。
+			if _waiting.has("relative_to"):
+				var anchor_cell: Vector2i = world.unit_cell(int(_waiting.get("relative_to", 0)))
+				if anchor_cell.x < 0 or anchor_cell.y < 0:
+					return false
+				var off: Variant = _waiting.get("offset", [0, 0])
+				var off_cell: Vector2i = Vector2i.ZERO
+				if off is Array and (off as Array).size() == 2:
+					off_cell = Vector2i(int((off as Array)[0]), int((off as Array)[1]))
+				reached_cell = anchor_cell + off_cell
+			var wait_unit: int = int(_waiting.get("unit", 0))
+			if world.unit_at(wait_unit, reached_cell, int(_waiting.get("radius", 0))):
+				return true
+			# 死亡但在棋盘上走位的单位（bug 9 元帅 death_visual=stand）：unit_at 把死亡视为不在场，
+			# 这里用逻辑格补判（unit_cell 对「死亡但仍登记在 grid」的单位返回其格；已撤场返回 (-1,-1)）。
+			var cell_now: Vector2i = world.unit_cell(wait_unit)
+			if cell_now.x < 0 or cell_now.y < 0:
+				return false
+			var radius: int = int(_waiting.get("radius", 0))
+			return maxi(absi(cell_now.x - reached_cell.x), absi(cell_now.y - reached_cell.y)) <= radius
 		"interact":
 			return world.interact_pressed(int(_waiting.get("unit", 0)), str(_waiting.get("target", "")), str(_waiting.get("key", "F")))
 		"press_key":
@@ -240,6 +261,9 @@ func _wait_satisfied() -> bool:
 			return world.flag(str(_waiting.get("name", "")))
 		"event_count":
 			return world.event_count(_waiting) >= int(_waiting.get("count", 1))
+		"unit_dead":
+			# 等某个配置的敌方单位阵亡（vol5 决战：必须击杀巴格拉米扬元帅才进入下一章，用户 2026-12-30 bug 10）
+			return world.unit_dead(str(_waiting.get("config", "")))
 		"weapon_fired":
 			var unit_id: int = int(_waiting.get("unit", 0))
 			var slot: String = str(_waiting.get("slot", "main"))

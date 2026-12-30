@@ -122,7 +122,11 @@ func blocks_input() -> bool:
 	return view != null and view.is_busy()
 
 
-## SKIP（2026-12-06 回滚版）：语义回到最开始 = 跳到下一个章节节点。
+## SKIP（开发者模式）：
+##   · 正在等待「第 N 波清空」时：**只跳这一波**（撤场 + 标记清空），下一波按正常 wave_cleared 链入场，
+##     章节不结束；再按一次 SKIP 才跳下一波（vol4 把三波 wait 写在同一个 chapter，
+##     直接 runner.skip_chapter() 会把整场战斗连同后续波次一起跳掉）；
+##   · 其余章节：仍是跳到下一个章节节点（StoryRunner.skip_chapter）。
 ## 唯一的门槛：必须勾选开发者模式（主页右下角）；未勾选时按钮根本不显示，
 ## 这里再挡一次，防止别的入口绕过按钮（拒绝要留痕，AGENTS §11）。
 func skip() -> void:
@@ -132,6 +136,17 @@ func skip() -> void:
 		Reject.warn("SKIP", "跳过章节需要开发者模式", "主页右下角勾选「开发者模式」")
 		_say("跳过章节需要开发者模式（主页右下角勾选）")
 		return
+	var wait: Dictionary = runner.current_wait()
+	if str(wait.get("type", "")) == "wave_cleared" and port != null:
+		var wave_id: int = int(wait.get("wave", 0))
+		if wave_id > 0:
+			var result: Dictionary = port.force_wave_clear(wave_id)
+			if bool(result.get("ok", false)):
+				print("[SKIP] %s：跳过第 %d 波（只跳这一波，下一波按正常 wave_cleared 链入场）" % [runner.current_chapter(), wave_id])
+				return
+			Reject.warn("SKIP", "跳过波次失败：%s" % str(result.get("reason", "")), "wave=%d" % wave_id)
+			_say("跳过波次失败")
+			return
 	runner.skip_chapter()
 
 
@@ -153,6 +168,9 @@ func press_interact() -> void:
 
 
 func _on_chapter_started(chapter_id: String) -> void:
+	# 上一章可能留下演出表现（如灵能漩涡）；换章先收干净（幂等）
+	if port != null:
+		port.clear_story_fx()
 	adapter.reset_chapter()
 	_say("章节：%s" % chapter_id)
 
@@ -186,6 +204,9 @@ func _build_handlers() -> void:
 		"title_card": _act_title_card,
 		"title_card_hide": _act_title_card_hide,
 		"scripted_shot": _act_scripted_shot,
+		"video": _act_video,
+		"psionic_vortex": _act_psionic_vortex,
+		"psionic_teleport": _act_psionic_teleport,
 	}
 
 
@@ -259,6 +280,77 @@ func _act_title_card_hide(_action: Dictionary) -> void:
 	view.hide_title_card()
 
 
+## 灵能漩涡（用户 2026-12-31 决战开场）：不在中央区域的我方脚下出现灵能漩涡贴图（纯表现，不阻塞）。
+func _act_psionic_vortex(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("psionic_vortex", "没有执行端口")
+		return
+	var area: Rect2i = _rect_of(action.get("area", null))
+	if area.size.x <= 0 or area.size.y <= 0:
+		_fail_action("psionic_vortex", "缺少合法 area [x,y,w,h]")
+		return
+	var side: int = UnitState.side_from_name(str(action.get("side", "PLAYER")))
+	if side < 0:
+		_fail_action("psionic_vortex", "未知阵营：%s" % str(action.get("side", "")))
+		return
+	var result: Dictionary = port.psionic_vortex(area, side, str(action.get("effect", "psionic_vortex")))
+	if not bool(result.get("ok", false)):
+		_fail_or_warn(action, "psionic_vortex", str(result.get("reason", "")))
+		return
+	_say("[剧本] 灵能漩涡：%d 人脚下出现（贴图 %d）" % [int(result.get("count", 0)), int(result.get("shown", 0))])
+
+
+## 灵能传送（用户 2026-12-31 决战开场）：把不在中央区域的我方传送到广场中心空地，准备 BOSS 战。
+func _act_psionic_teleport(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("psionic_teleport", "没有执行端口")
+		return
+	var area: Rect2i = _rect_of(action.get("area", null))
+	if area.size.x <= 0 or area.size.y <= 0:
+		_fail_action("psionic_teleport", "缺少合法 area [x,y,w,h]")
+		return
+	var dest_area: Rect2i = _rect_of(action.get("dest_area", null))
+	if dest_area.size.x <= 0 or dest_area.size.y <= 0:
+		dest_area = area
+	var side: int = UnitState.side_from_name(str(action.get("side", "PLAYER")))
+	if side < 0:
+		_fail_action("psionic_teleport", "未知阵营：%s" % str(action.get("side", "")))
+		return
+	var dest_cells: Array = action.get("dest_cells", []) as Array if action.get("dest_cells", []) is Array else []
+	var anchor: Vector2i = _cell_of(action.get("anchor", []))
+	var result: Dictionary = port.psionic_teleport(area, dest_area, dest_cells, anchor, side, str(action.get("face", "")))
+	if not bool(result.get("ok", false)):
+		_fail_action("psionic_teleport", str(result.get("reason", "")))
+		return
+	_say("[剧本] 灵能传送：%d 人 → 广场中心" % int(result.get("count", 0)))
+
+
+## 剧本矩形参数 [x, y, w, h] → Rect2i；非法返回空矩形（调用方报错）。
+func _rect_of(raw: Variant) -> Rect2i:
+	if raw is Array and (raw as Array).size() == 4:
+		var arr: Array = raw as Array
+		var w: int = int(arr[2])
+		var h: int = int(arr[3])
+		if w > 0 and h > 0:
+			return Rect2i(int(arr[0]), int(arr[1]), w, h)
+	return Rect2i(0, 0, 0, 0)
+
+
+## 剧本视频（结尾 MV）：交给场景的唯一视频播放层；播完/跳过由场景写 flag。
+func _act_video(action: Dictionary) -> void:
+	if port == null:
+		_fail_action("video", "没有执行端口")
+		return
+	var path: String = str(action.get("path", ""))
+	var skippable: bool = bool(action.get("skippable", true))
+	var flag: String = str(action.get("flag", ""))
+	var subtitles: Array = action.get("subtitles", []) as Array if action.get("subtitles", []) is Array else []
+	var ending: Dictionary = action.get("ending", {}) as Dictionary if action.get("ending", {}) is Dictionary else {}
+	var result: Dictionary = port.play_video(path, skippable, flag, subtitles, ending)
+	if not bool(result.get("ok", false)):
+		_fail_action("video", str(result.get("reason", "")))
+
+
 ## 剧本驱动的一次性射击（训练假人）：交给场景用统一开火链执行。
 func _act_scripted_shot(action: Dictionary) -> void:
 	if port == null:
@@ -272,6 +364,8 @@ func _act_scripted_shot(action: Dictionary) -> void:
 
 
 func _act_chapter_restart(_action: Dictionary) -> void:
+	if port != null:
+		port.clear_story_fx()
 	view.hide_all()
 	# 章节被跳过/重试：把演出收干净（取消 + 解锁 + 清撤退区域）
 	if on_chapter_abort.is_valid():
@@ -304,7 +398,17 @@ func _act_move_unit(action: Dictionary) -> void:
 	if port == null:
 		_fail_action("move_unit", "没有执行端口")
 		return
-	var result: Dictionary = port.move_unit(int(action.get("unit", -1)), _cell_of(action.get("cell", [])))
+	var unit_id: int = int(action.get("unit", -1))
+	# 演出走位（bug 9/10）：带 these 任一可选字段 → 走 stage_walk（相对锚点/朝向锁定/普通速度视觉先行）
+	var stage_opts: Dictionary = {}
+	for key: String in ["relative_to", "offset", "face", "keep_facing", "paced", "stage_pose"]:
+		if action.has(key):
+			stage_opts[key] = action[key]
+	var result: Dictionary
+	if stage_opts.is_empty():
+		result = port.move_unit(unit_id, _cell_of(action.get("cell", [])))
+	else:
+		result = port.stage_walk(unit_id, _cell_of(action.get("cell", [])), stage_opts)
 	if not bool(result["ok"]):
 		_fail_action("move_unit", str(result["reason"]))
 

@@ -9,6 +9,7 @@ const CodexCatalogClass = preload("res://scripts/systems/campaign/codex_catalog.
 const CodexStageClass = preload("res://scripts/ui/codex_stage.gd")
 const CodexDossierClass = preload("res://scripts/ui/codex_dossier.gd")
 const CodexRosterClass = preload("res://scripts/ui/codex_roster.gd")
+const CodexNavClass = preload("res://scripts/ui/codex_nav.gd")
 const SERIF_FONT_PATH: String = "res://assets/fonts/SourceHanSerifCN-SemiBold.otf"
 const SANS_FONT_PATH: String = "res://assets/fonts/SourceHanSansCN-Regular.otf"
 
@@ -99,6 +100,8 @@ var _mode_buttons: Dictionary = {}
 var _mode_labels: Dictionary = {}
 var _mode_active_line: ColorRect = null
 var _back_button: Button = null
+## 从敌情简报跳转而来时才创建：在「返回主页」正上方（同款 geo secondary 按钮）
+var _briefing_back_button: Button = null
 var _hint_label: Label = null
 var _stage: CodexStage = null
 var _dossier: CodexDossier = null
@@ -122,6 +125,7 @@ func _ready() -> void:
 	_build_background()
 	_build_layout()
 	_switch_tab("characters")
+	_open_requested_entry()
 
 
 func _build_background() -> void:
@@ -229,8 +233,25 @@ func _build_title_rail() -> void:
 	_back_button.add_theme_font_size_override("font_size", 14)
 	_back_button.pressed.connect(_on_back_pressed)
 	_title_rail.add_child(_back_button)
+	var hint_y: float = 782.0
+	if CodexNavClass.has_briefing_return():
+		# 从敌情简报跳转进入：在「返回主页」上方多一个同款按钮（直接由主页进入则没有）
+		_briefing_back_button = Button.new()
+		_briefing_back_button.name = "BriefingBackButton"
+		_briefing_back_button.text = "返回敌情简报"
+		_briefing_back_button.position = Vector2(LEFT_X, 772.0)
+		_briefing_back_button.size = Vector2(176.0, 40.0)
+		_briefing_back_button.focus_mode = Control.FOCUS_NONE
+		_briefing_back_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		UiStyleClass.apply_geo_button(_briefing_back_button, "secondary")
+		UiStyleClass.apply_geo_button_icon(_briefing_back_button, "kit.icon.back", 16)
+		_briefing_back_button.add_theme_font_size_override("font_size", 14)
+		_briefing_back_button.tooltip_text = "返回敌情简报（回到选人页并重新打开敌情简报）"
+		_briefing_back_button.pressed.connect(_on_briefing_back_pressed)
+		_title_rail.add_child(_briefing_back_button)
+		hint_y = 734.0
 	_hint_label = _label(_title_rail, "", 12, UiStyleClass.KIT_INK_DANGER,
-		Vector2(LEFT_X, 782.0), Vector2(320.0, 18.0))
+		Vector2(LEFT_X, hint_y), Vector2(320.0, 18.0))
 	_hint_label.name = "HintLabel"
 	_hint_label.clip_text = true
 	_hint_label.visible = false
@@ -355,7 +376,41 @@ func _on_mode_pressed(mode: String) -> void:
 	_clear_hint()
 
 
+## 请求定位的图鉴条目（由敌情简报敌人名字超链接传入）：按条目所在页签切换并选中。
+func _open_requested_entry() -> void:
+	var target_id: String = CodexNavClass.take_target_unit()
+	if target_id.is_empty():
+		return
+	var summary: Variant = _by_id.get(target_id, null)
+	if not (summary is Dictionary):
+		push_warning("CodexPage: 请求打开的图鉴条目不存在：%s" % target_id)
+		_show_hint("图鉴中暂无该条目")
+		return
+	var codex_data: Dictionary = (summary as Dictionary).get("codex", {}) as Dictionary
+	var target_tab: String = str(codex_data.get("tab", ""))
+	if not target_tab.is_empty() and target_tab != _current_tab:
+		_switch_tab(target_tab)
+	_on_roster_unit_selected(target_id)
+	_clear_hint()
+
+
+func _on_briefing_back_pressed() -> void:
+	if not CodexNavClass.has_briefing_return():
+		var missing: String = "没有可返回的敌情简报上下文"
+		push_warning("CodexPage: " + missing)
+		_show_hint("无法返回敌情简报，请从选人页重新进入")
+		return
+	var target: String = CodexNavClass.party_scene_path()
+	var error: int = get_tree().change_scene_to_file(target)
+	if error != OK:
+		var reason: String = "返回敌情简报失败：%s" % target
+		push_error("CodexPage: " + reason)
+		_show_hint("无法返回敌情简报，请重试")
+
+
 func _on_back_pressed() -> void:
+	# 走「返回主页」就是放弃本次简报返回上下文：清掉交接快照，避免主页进图鉴时误显示返回按钮
+	CodexNavClass.clear()
 	var error: int = get_tree().change_scene_to_file(HOME_SCENE)
 	if error != OK:
 		var reason: String = "返回主页失败：%s" % HOME_SCENE
@@ -537,6 +592,11 @@ func mode_label(mode: String) -> Label:
 
 func back_button() -> Button:
 	return _back_button
+
+
+## 仅当从敌情简报跳转进入时存在（否则为 null）
+func briefing_back_button() -> Button:
+	return _briefing_back_button
 
 
 func base_frost_node() -> Control:

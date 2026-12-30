@@ -30,6 +30,8 @@ var _pool_signature: String = ""
 var pending_spec: Dictionary = {}
 var _tween: Tween = null
 var _warn: Callable = Callable()
+## 当前曲目是否循环（默认 true；剧本 bgm 可写 loop:false —— 仅 MV 用，播完即止，不重播）
+var _looping: bool = true
 
 
 ## 取全局唯一的播放器（挂在 SceneTree.root 下，所以换场景不会重建/重播）。
@@ -54,6 +56,7 @@ func _ready() -> void:
 	_rng.randomize()
 	_player = AudioStreamPlayer.new()
 	_player.name = "BgmStream"
+	_player.finished.connect(_on_player_finished)
 	add_child(_player)
 	if not pending_spec.is_empty():
 		var queued: Dictionary = pending_spec
@@ -66,9 +69,10 @@ func bind_warn(callable: Callable) -> void:
 	_warn = callable
 
 
-## spec = {"path": "res://…"} 或 {"random": ["fight_1.ogg", …]}。
+## spec = {"path": "res://…"} 或 {"random": ["fight_1.ogg", …]}；可选 "loop": false（只播一遍，不循环）。
 ## 返回 {ok: bool, path: String, reason: String}；随机到坏文件时换下一个可用的。
 func play_spec(spec: Dictionary) -> Dictionary:
+	var loop: bool = bool(spec.get("loop", true))
 	var pool: Array[String] = []
 	var random_list: Variant = spec.get("random", [])
 	if random_list is Array and not (random_list as Array).is_empty():
@@ -89,13 +93,14 @@ func play_spec(spec: Dictionary) -> Dictionary:
 	var sorted_pool: Array[String] = pool.duplicate()
 	sorted_pool.sort()
 	var signature: String = "\n".join(sorted_pool)
-	if signature == _pool_signature and _player != null and _player.playing and not _current.is_empty():
+	# 一次性曲目（loop=false，如 MV 的 BGM）每次都要重新起播：即使清单签名相同也不走 same_list。
+	if loop and signature == _pool_signature and _player != null and _player.playing and not _current.is_empty():
 		return {"ok": true, "path": _current, "reason": "same_list"}
 	var chosen: String = pool[_rng.randi_range(0, pool.size() - 1)]
-	var result: Dictionary = play(chosen)
+	var result: Dictionary = play(chosen, loop)
 	if not bool(result["ok"]) and pool.size() > 1:
 		for candidate: String in pool:
-			var retry: Dictionary = play(candidate)
+			var retry: Dictionary = play(candidate, loop)
 			if bool(retry["ok"]):
 				_pool_signature = signature
 				return retry
@@ -104,21 +109,23 @@ func play_spec(spec: Dictionary) -> Dictionary:
 	return result
 
 
-## 播放一首；同一首正在播 = 不重播。返回 {ok, path, reason}。
-func play(path: String) -> Dictionary:
+## 播放一首；同一首正在播 = 不重播（loop=true 时）。返回 {ok, path, reason}。
+## loop=false：只播一遍（AudioStreamPlayer.finished 后清空当前曲目，不重播）；默认 true。
+func play(path: String, loop: bool = true) -> Dictionary:
 	if _player == null:
 		return _refuse("播放器未就绪：%s" % path)
 	var full: String = _resolve(path)
 	if full.is_empty():
 		return _refuse("bgm 路径为空")
-	if full == _current and _player.playing:
+	if loop and full == _current and _player.playing:
 		return {"ok": true, "path": full, "reason": "already_playing"}
 	if not ResourceLoader.exists(full):
 		return _refuse("找不到音频：%s" % full)
 	var stream: AudioStream = load(full) as AudioStream
 	if stream == null:
 		return _refuse("音频加载失败：%s" % full)
-	_apply_loop(stream)
+	_apply_loop(stream, loop)
+	_looping = loop
 	_current = full
 	_pool_signature = ""
 	_history.append(full)
@@ -160,17 +167,32 @@ func is_playing() -> bool:
 	return _player != null and _player.playing
 
 
+## 当前曲目是否循环（诊断/测试用）。
+func is_looping() -> bool:
+	return _looping
+
+
 # ---------------------------------------------------------------- 内部
 
-## BGM 必须循环：ogg/mp3 在导入资源上暴露 loop 属性，wav 不循环（由作者保证）
-func _apply_loop(stream: AudioStream) -> void:
+## BGM 默认循环（ogg/mp3 暴露 loop 属性；wav 不循环由作者保证）。
+## loop=false 时显式关闭循环：用于 MV 段「只播一遍、不循环」（用户 2026-12-27 口径：仅在 MV 里面 BGM 不循环）。
+func _apply_loop(stream: AudioStream, loop: bool = true) -> void:
 	var ogg: AudioStreamOggVorbis = stream as AudioStreamOggVorbis
 	if ogg != null:
-		ogg.loop = true
+		ogg.loop = loop
 		return
 	var mp3: AudioStreamMP3 = stream as AudioStreamMP3
 	if mp3 != null:
-		mp3.loop = true
+		mp3.loop = loop
+
+
+## 一次性曲目播完：清空当前曲目（不重播、也不需要再 fade）。
+func _on_player_finished() -> void:
+	if _looping:
+		return
+	_current = ""
+	_pool_signature = ""
+	_kill_tween()
 
 
 func _resolve(path: String) -> String:

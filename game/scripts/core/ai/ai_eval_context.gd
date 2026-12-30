@@ -62,12 +62,15 @@ static func make(
 	return context
 
 
-## 某格到最近敌人的路线距离；没有距离场时返回 0（调用方据此退回直线口径）。
+## 某格到最近敌人的路线距离。
+## · 没有距离场（field == null）→ 0：调用方沿用旧的直线口径；
+## · 有距离场但该格不可达 → -1（明确区分「真的不可达」与「距离为 0 的目标格」），
+##   调用方不得再退回直线距离，否则会与路线梯度打架（远处敌人折返的根因之一）。
 func route_distance(cell: Vector2i) -> int:
 	if field == null:
 		return 0
 	var value: int = field.value_at(cell)
-	return 0 if value >= AiPathField.UNREACHABLE else value
+	return -1 if value >= AiPathField.UNREACHABLE else value
 
 
 ## 解析出风格模块（没指定就按数据/武器自动匹配）。

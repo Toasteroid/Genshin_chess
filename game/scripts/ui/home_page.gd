@@ -8,6 +8,7 @@ const UiStyleClass = preload("res://scripts/ui/ui_style.gd")
 const MENU_BAR_SCENE: PackedScene = preload("res://scenes/ui/menu_bar.tscn")
 const BattleRequestClass = preload("res://scripts/systems/session/battle_request.gd")
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
+const CodexNavClass = preload("res://scripts/ui/codex_nav.gd")
 
 @onready var _background: TextureRect = %Background
 @onready var _title_en: Label = %TitleEn
@@ -150,6 +151,8 @@ func _on_menu_pressed(action_id: String) -> void:
 		"settings":
 			_open_scene(String(_config.get("settings_scene", "")))
 		"codex":
+			# 主页直接进图鉴：清空可能残留的「返回敌情简报」导航上下文（不显示该按钮）
+			CodexNavClass.clear()
 			_open_scene(String(_config.get("codex_scene", "")))
 		"quit":
 			get_tree().quit()

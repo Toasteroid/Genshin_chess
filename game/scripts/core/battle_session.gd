@@ -23,6 +23,7 @@ extends RefCounted
 const RevealRuleClass = preload("res://scripts/core/reveal_rule.gd")
 const AreaStrikeActionClass = preload("res://scripts/core/area_strike_action.gd")
 const TauntMoveActionClass = preload("res://scripts/core/taunt_move_action.gd")
+const FearMoveActionClass = preload("res://scripts/core/fear_move_action.gd")
 
 enum State { IDLE, WAITING_INPUT, BATTLE_OVER }
 enum Phase { NEED_TURN_START, NEED_UNIT_TURN, NEED_TURN_END }
@@ -34,12 +35,19 @@ const MAX_ROUNDS: int = 200
 
 var grid: GridState
 var units: Array = []
+## Hediff 定义查询（光环同步等需要；BattleScenario.make_session 注入）
+var hediff_lookup: Callable = Callable()
 var turn_manager: TurnManager
 var director: BattleDirector
 var rng: DeterministicRng
 var balance: CombatBalance
 ## 靶标（可破坏道具）只读引用：由 BattleScenario.make_session 注入；技能动作（翔坠/大风车）可打靶标。
 var targets: TargetState = null
+## 地形贴图名查询（cell -> 地形名）：由 BattleScenario.terrain_lookup 注入；脚底抹油用（缺失则不判定）。
+var terrain_name_of: Callable = Callable()
+## 本场战斗已偷到的战利品（劫越）：[{thief_id, thief_config, unit_id, unit_config, weapon_id}]。
+## 只记本场、不写盘；背包/存档接口留待未来（见 InventoryBridge）。
+var loot_items: Array[Dictionary] = []
 
 var _events: Array = []
 ## 已 drain 事件的历史账本（只追加；不存档）：剧本 event_count 触发器读取。
@@ -47,6 +55,8 @@ var _event_history: Array = []
 var _phase: int = Phase.NEED_TURN_START
 var _current_unit: UnitState = null
 var _unit_turn: UnitTurnAction = null
+## 【威权时代】额外回合调度（vol5 元帅被动）：状态所有者是 core/authority_era_turn.gd
+var _authority_era: AuthorityEraTurn = AuthorityEraTurn.new()
 var _over: bool = false
 var _over_text: String = ""
 ## 尚未刷出的敌人数（波次系统上报）。>0 时不算胜利，见 _check_battle_over()
@@ -79,6 +89,7 @@ func setup(
 
 	turn_manager = TurnManager.new()
 	turn_manager.setup(typed, balance, rng)
+	turn_manager.axis_whitelist = Callable(self, "is_on_turn_axis")
 
 	director = BattleDirector.new()
 	_phase = Phase.NEED_TURN_START
@@ -88,6 +99,7 @@ func setup(
 	_reaction_keys.clear()
 	_over = false
 	_over_text = ""
+	_ensure_damage_hooks()
 
 
 ## 死亡 → 尸体同步（撤场/剧本离场不算死亡，不会留尸）
@@ -177,6 +189,7 @@ func _unit_of(unit_id: int) -> UnitState:
 
 
 func begin() -> void:
+	_ensure_damage_hooks()
 	turn_manager.begin_round()
 	_events.append(BattleEvent.make(
 		BattleEvent.Kind.ROUND_START, -1, -1, float(turn_manager.round_number())
@@ -193,6 +206,7 @@ func advance() -> int:
 	var guard: int = 0
 	while true:
 		guard += 1
+		_ensure_damage_hooks()
 		_sync_corpses()
 		_sync_control_auras()
 		_refresh_reveals()
@@ -215,9 +229,18 @@ func advance() -> int:
 				# 要拖到下一次操作、且 drain 会把事件清掉导致永不触发。
 				if _queue_retaliations():
 					continue
+				# 【威权时代】（vol5 元帅被动）：额外回合先收尾，再按「HP 掉过血」立刻插队。
+				if _authority_era.finish_if_done(self):
+					continue
+				if _authority_era.begin_if_pending(self):
+					continue
 				return State.WAITING_INPUT
+			if _authority_era.finish_if_done(self):
+				continue
 			continue
 
+		if _authority_era.begin_if_pending(self):
+			continue
 		if not _push_next_phase_action():
 			if turn_manager.is_round_over():
 				_start_new_round()
@@ -227,10 +250,20 @@ func advance() -> int:
 	return State.IDLE
 
 
+func is_extra_turn_active() -> bool:
+	return _authority_era.active
+
+
+
 ## 玩家 / AI 提交一个行动。
 func submit(action: BattleAction) -> bool:
 	if _over or _unit_turn == null or _unit_turn.is_finished():
 		return false
+	# 【威权时代】额外回合：AP 只能用于移动（不能开火 / 放技能 / 解渔网 / 任何其他操作）
+	if _current_unit != null and _current_unit.is_move_only_turn() and not (action is MoveAction):
+		push_warning("BattleSession: 威权时代额外回合的 AP 只能用于移动 → 拒绝 %s" % action.label())
+		return false
+	_ensure_damage_hooks()
 	# 「任何单位使用技能」的唯一留痕点：玩家点击与 AI 决策都从 submit 进来，不按阵营/单位分叉。
 	# 只认 action.skill_id（内置动作 结束回合/待机/开门/蹲伏/监视 没有 skill_id → 不飘）。
 	if action.skill_id != &"":
@@ -296,6 +329,25 @@ func _reaction_key(module: InterruptSource) -> String:
 	if owner == null or id.is_empty():
 		return ""
 	return "u%d|%s" % [owner.unit_id, id]
+
+
+## 移除某个单位的全部反应模块（事务回滚/快照回收该单位时调用；写入口仍只有本类）。
+func unregister_reactions_of(unit_id: int) -> int:
+	var removed_count: int = 0
+	for i: int in range(_modules.size() - 1, -1, -1):
+		var module: InterruptSource = _modules[i] as InterruptSource
+		var reaction: ReactionModule = module as ReactionModule
+		var owner: UnitState = reaction.owner_unit() if reaction != null else null
+		if owner == null or owner.unit_id != unit_id:
+			continue
+		var key: String = _reaction_key(module)
+		if not key.is_empty() and _reaction_keys.get(key, null) == module:
+			_reaction_keys.erase(key)
+		_modules.remove_at(i)
+		if director != null:
+			director.unregister_source(module)
+		removed_count += 1
+	return removed_count
 
 
 ## 只读查询（装配校验 / 测试 / 诊断）：当前登记的反应模块。
@@ -468,6 +520,8 @@ func _push_next_phase_action() -> bool:
 			_current_unit = turn_manager.get_unit(unit_id)
 			if _current_unit == null:
 				return false
+			# 在场光环（指挥等）：每个回合开始同步一遍 —— 源死了/离场了，光环在这一刻摘掉
+			AuraField.sync(units, hediff_lookup, _events)
 			director.push(TurnStartAction.new(
 				_current_unit, balance, rng, turn_manager, _events
 			))
@@ -479,6 +533,9 @@ func _push_next_phase_action() -> bool:
 			# 嘲讽强制移动（马克西姆【竖中指】）：目标下个自己回合开始前移动到马克西姆周围
 			if _current_unit.has_taunt():
 				director.push(TauntMoveActionClass.new(_current_unit, units, grid, _events))
+			# 恐惧（vol5 政委【冷峻无情的至冬人】）：目标自己的下一个回合开始前不受控四处乱跑（4 格内随机空格）
+			if _current_unit.has_hediff(FearMoveActionClass.FEAR_ID):
+				director.push(FearMoveActionClass.new(_current_unit, units, grid, _events, rng))
 			_phase = Phase.NEED_UNIT_TURN
 			return true
 
@@ -491,7 +548,16 @@ func _push_next_phase_action() -> bool:
 			return true
 
 		Phase.NEED_TURN_END:
-			director.push(TurnEndAction.new(_current_unit, turn_manager, _events))
+			# 心控时长（愚人众【心灵的终结】：控制 1 回合）：被控单位自己的回合结束时倒计时，
+			# 到期自动解除并留下战报（不静默）。无限持续的控制（伴尔共沦）不受影响。
+			if _current_unit != null:
+				var controller_id: int = _current_unit.controller_id()
+				if _current_unit.tick_control_turn():
+					_events.append(BattleEvent.make(
+						BattleEvent.Kind.ACTION_PERFORMED, controller_id, _current_unit.unit_id,
+						0.0, "control:expired"))
+			director.push(TurnEndAction.new(_current_unit, turn_manager, _events,
+				Callable(grid, "get_cell_of"), terrain_name_of))
 			_phase = Phase.NEED_TURN_START
 			_current_unit = null
 			_unit_turn = null
@@ -518,6 +584,84 @@ func _start_new_round() -> void:
 	_phase = Phase.NEED_TURN_START
 
 
+## 受伤规避钩子：给每个单位装上「翔闪」这类由会话裁判的受伤规避（幂等）。
+## 唯一安装点：本方法（setup/begin/submit/advance 每次进入都会补齐新入场的单位）。
+func _ensure_damage_hooks() -> void:
+	for unit: UnitState in units:
+		if unit != null and not unit.has_damage_avoid_hook():
+			unit.set_damage_avoid_hook(Callable(self, "try_blink_on_damage").bind(unit))
+
+
+## 受伤规避（翔闪飞行）：50% 免伤并瞬移。返回 true = 本次伤害被完全免掉。
+## 唯一调用点：UnitState.apply_damage / apply_direct_hp_loss → _damage_avoid_hook。
+func try_blink_on_damage(unit: UnitState) -> bool:
+	if unit == null or not unit.is_active() or grid == null or rng == null:
+		return false
+	var chance: float = unit.blink_on_damage_chance()
+	if chance <= 0.0:
+		return false
+	if not rng.roll_chance(chance):
+		return false
+	_blink_teleport(unit)
+	return true
+
+
+## 瞬移：正交 4 方向 × 距离 1..max 里的「空格且可站立」候选随机挑一个（传送，不看路径）。
+## 没有合法落点：仍免伤、不移动，并留日志（不是静默）。
+func _blink_teleport(unit: UnitState) -> void:
+	var max_distance: int = unit.blink_on_damage_range()
+	var from_cell: Vector2i = grid.get_cell_of(unit.unit_id)
+	var candidates: Array[Vector2i] = []
+	if max_distance > 0 and from_cell.x >= 0:
+		for direction: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			for step_index: int in range(1, max_distance + 1):
+				var cell: Vector2i = from_cell + direction * step_index
+				if not grid.is_inside(cell):
+					continue
+				if not grid.is_terrain_walkable(cell):
+					continue
+				if grid.get_occupant(cell) >= 0:
+					continue
+				if grid.is_prop(cell):
+					continue
+				if grid.is_door(cell) and not grid.is_door_open(cell):
+					continue
+				candidates.append(cell)
+	if candidates.is_empty():
+		push_warning("[翔闪] u%d 免伤触发但附近没有合法落点：仍免伤、不移动" % unit.unit_id)
+		_events.append(BattleEvent.make(BattleEvent.Kind.ACTION_PERFORMED, unit.unit_id, -1, 0.0,
+			"blink_no_cell", [], "semion_blink"))
+		return
+	var pick: Vector2i = candidates[rng.roll_int(0, candidates.size() - 1)]
+	grid.remove_unit(unit.unit_id)
+	if not grid.place_unit(unit.unit_id, pick):
+		push_error("[翔闪] u%d 瞬移落格失败 %s，已回到原位" % [unit.unit_id, str(pick)])
+		grid.place_unit(unit.unit_id, from_cell)
+		return
+	_events.append(BattleEvent.make(BattleEvent.Kind.MOVED, unit.unit_id, -1, 0.0, "blink",
+		[pick.x, pick.y], "semion_blink"))
+	print("[战报] 翔闪：u%d 免伤并瞬移 %s -> %s" % [unit.unit_id, str(from_cell), str(pick)])
+
+
+## 记录一件战利品（劫越）：只记本场；未来的背包/存档持久化走 InventoryBridge（唯一入口）。
+## 唯一写入点：RobAction.loot_callback → 这里；其它脚本不得改 loot_items。
+func record_loot(entry: Dictionary) -> void:
+	loot_items.append(entry.duplicate(true))
+	print("[战报] 战利品登记：%s（偷窃者 u%d / %s）" % [
+		str(entry.get("weapon_id", "")), int(entry.get("thief_id", -1)), str(entry.get("thief_config", ""))])
+
+
+## 战斗结束时的战利品结算口径：偷窃者仍存活（未死亡/未撤离/未离场）才成立。
+func surviving_loot() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in loot_items:
+		var thief: UnitState = _unit_of(int(entry.get("thief_id", -1)))
+		if thief == null or thief.is_gone() or thief.is_retreating():
+			continue
+		out.append(entry.duplicate(true))
+	return out
+
+
 ## 玩家当前可操作的我方单位白名单（空 = 全部可操作）。
 ## 特训章只允许操作被特训的民兵；表现层（BattlePresenter）对不在白名单的我方单位自动结束回合。
 var controlled_units: Array[int] = []
@@ -529,9 +673,42 @@ func set_controlled_units(ids: Array) -> void:
 		var unit_id: int = int(raw)
 		if not controlled_units.has(unit_id):
 			controlled_units.append(unit_id)
+	# 白名单变更当回合生效：不在白名单里的我方单位立刻从剩余行动轴摘掉（TurnManager 是行动轴所有者）
+	if turn_manager != null:
+		var removed: Array = turn_manager.prune_axis_excluded()
+		if not removed.is_empty():
+			print("[行动轴] 白名单变更：摘掉 %d 个不可操作的我方单位 %s" % [removed.size(), str(removed)])
+
+
+## 行动轴白名单判定（用户 2026-12-31：白名单外我方单位不进行动轴，全局统一）。
+## 与 is_player_controlled 的差别：这里**不**排除被敌方心控的我方单位 ——
+## 被心控的我方单位仍要占行动轴（它的回合结束才会走心控倒计时 tick_control_turn）。
+func is_on_turn_axis(unit_id: int) -> bool:
+	# 被玩家心控的敌人（side 翻成 PLAYER、original_side 仍是 ENEMY）：白名单只列原本我方单位 →
+	# 它不受白名单限制，直接算「在轴上」（用户 2026-12-30 bug 1；TurnManager 侧还有 original_side 前置判定）。
+	for raw: Variant in units:
+		var unit: UnitState = raw as UnitState
+		if unit != null and unit.unit_id == unit_id and unit.side == UnitState.Side.PLAYER \
+				and unit.original_side() != UnitState.Side.PLAYER:
+			return true
+	if controlled_units.is_empty():
+		return true
+	return controlled_units.has(unit_id)
 
 
 func is_player_controlled(unit_id: int) -> bool:
+	for raw: Variant in units:
+		var unit: UnitState = raw as UnitState
+		if unit == null or unit.unit_id != unit_id:
+			continue
+		# 被敌方心控的我方单位由 AI 代打，玩家不能操作它（无论白名单是否为空）
+		if unit.is_enemy_controlled():
+			return false
+		# 被玩家心控的敌人：side 已翻成 PLAYER，但 control_units 白名单只列原本我方单位 ——
+		# 它现在是玩家友军，应归玩家操作（用户 2026-12-30 bug 1）
+		if unit.original_side() != UnitState.Side.PLAYER:
+			return true
+		break
 	if controlled_units.is_empty():
 		return true
 	return controlled_units.has(unit_id)

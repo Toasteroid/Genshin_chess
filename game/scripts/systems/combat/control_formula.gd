@@ -6,8 +6,18 @@ extends RefCounted
 ##   初始 115% 基础命中率，敌人每 1 点意志降低 1%；
 ##   不可控制 BOSS 与位阶 Inscribed 的敌人（Normal/Elite 可以）。
 
-static func success_chance(target_will: float) -> float:
-	return clampf(1.15 - maxf(0.0, target_will) * 0.01, 0.0, 1.0)
+## 默认值 = 沃雅妮莎【伴尔共沦】口径（115% 基础 - 每点意志 1%）。
+## 敌方【心灵的终结】/【心灵的终结·I】用同一公式，只把基础概率换成 90% / 100%（技能 JSON 的 chance_base）。
+const DEFAULT_BASE: float = 1.15
+const DEFAULT_WILL_PENALTY: float = 0.01
+
+
+static func success_chance(
+	target_will: float,
+	base: float = DEFAULT_BASE,
+	will_penalty: float = DEFAULT_WILL_PENALTY
+) -> float:
+	return clampf(base - maxf(0.0, target_will) * maxf(0.0, will_penalty), 0.0, 1.0)
 
 
 ## 位阶门槛：非 BOSS / 非 Inscribed

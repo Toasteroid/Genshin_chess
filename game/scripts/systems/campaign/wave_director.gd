@@ -8,7 +8,11 @@ extends RefCounted
 ##   director.drain_ready()            → 取走「触发条件已满足、尚未刷出」的波次
 ##   director.mark_spawned(id)         → 刷完后登记
 ## 触发类型：flow_start（进入战斗流程后，见 mark_flow_started）/ start（开局立即）
-##           / wave_cleared（前一波清空）/ turn（第 N 回合开始）。
+##           / wave_cleared（前一波清空）/ turn（第 N 回合开始）
+##           / region_entered（有单位踏进指定格集合 —— 用户 2026-12-31 受控扩展）。
+## region_entered 的数据形状与剧本 wait region_entered 同形：
+##   {"type":"region_entered", "cells":[[x,y],...], "units":[unit_id,...]}（units 空 = 任意我方单位）。
+## 位置查询由战斗侧注入 `region_probe`（Callable(units, cells) -> bool），本类仍然只做状态机。
 
 signal wave_spawn_requested(wave_id: int, units: Array)
 signal all_waves_cleared()
@@ -17,6 +21,7 @@ const TRIGGER_FLOW_START: String = "flow_start"
 const TRIGGER_START: String = "start"
 const TRIGGER_WAVE_CLEARED: String = "wave_cleared"
 const TRIGGER_TURN: String = "turn"
+const TRIGGER_REGION_ENTERED: String = "region_entered"
 
 var waves: Array[Dictionary] = []
 var errors: Array[String] = []
@@ -25,6 +30,9 @@ var cleared: Array[int] = []
 var _started: bool = false
 ## 战斗流程是否已开始（进入第一个我方回合时由战斗场景置真；flow_start 波次等它）
 var _flow_started: bool = false
+## region_entered 的位置查询：Callable(units: Array, cells: Array) -> bool（空 units = 任意我方单位）。
+## 与剧本 StoryWorldAdapter.region_entered 同一语义、同一个实现（BattleScene.any_unit_on_cells）。
+var region_probe: Callable = Callable()
 
 
 func setup_from_contract(contract) -> bool:
@@ -172,6 +180,16 @@ func _trigger_met(wave: Dictionary, current_turn: int) -> bool:
 		TRIGGER_TURN:
 			var at: int = int((wave.get("trigger", {}) as Dictionary).get("at", 1))
 			return current_turn >= at
+		TRIGGER_REGION_ENTERED:
+			if not region_probe.is_valid():
+				return false
+			var trigger: Dictionary = wave.get("trigger", {}) as Dictionary
+			# after_wave（用户 2026-12-30，bug 6）：本波必须等 after_wave 那一波**清空**后才能触发
+			# —— 「提前走进下一带」不刷；上一波一清空，已经站在带里的人立刻触发下一波（当前位置判定）。
+			var after_wave: int = int(trigger.get("after_wave", 0))
+			if after_wave > 0 and not cleared.has(after_wave):
+				return false
+			return bool(region_probe.call(trigger.get("units", []) as Array, trigger.get("cells", []) as Array))
 		_:
 			return false
 
@@ -186,10 +204,25 @@ func _validate() -> void:
 			errors.append("重复的波次 id：%d" % wave_id)
 		ids[wave_id] = true
 		var trigger_type: String = str(wave.get("trigger_type", ""))
-		if not [TRIGGER_FLOW_START, TRIGGER_START, TRIGGER_WAVE_CLEARED, TRIGGER_TURN].has(trigger_type):
+		if not [TRIGGER_FLOW_START, TRIGGER_START, TRIGGER_WAVE_CLEARED, TRIGGER_TURN, TRIGGER_REGION_ENTERED].has(trigger_type):
 			errors.append("波次 %d 的触发类型非法：%s" % [wave_id, trigger_type])
 		elif trigger_type == TRIGGER_WAVE_CLEARED and not ids.has(int((wave.get("trigger", {}) as Dictionary).get("wave", -1))):
 			errors.append("波次 %d 引用了不存在的前置波次" % wave_id)
+		elif trigger_type == TRIGGER_REGION_ENTERED:
+			var region_trigger: Dictionary = wave.get("trigger", {}) as Dictionary
+			var region_cells: Variant = region_trigger.get("cells", null)
+			if not (region_cells is Array) or (region_cells as Array).is_empty():
+				errors.append("波次 %d 的 region_entered 缺少 cells" % wave_id)
+			elif region_cells is Array:
+				for raw_cell: Variant in (region_cells as Array):
+					if not (raw_cell is Array) or (raw_cell as Array).size() != 2:
+						errors.append("波次 %d 的 region_entered.cells 有非法格：%s" % [wave_id, str(raw_cell)])
+						break
+			if not (region_trigger.get("units", []) is Array):
+				errors.append("波次 %d 的 region_entered.units 必须是数组" % wave_id)
+			var after_raw: Variant = region_trigger.get("after_wave", 0)
+			if int(after_raw) > 0 and (not ids.has(int(after_raw)) or int(after_raw) == wave_id):
+				errors.append("波次 %d 的 region_entered.after_wave 引用了不存在/自身的波次：%s" % [wave_id, str(after_raw)])
 		if int(wave.get("id", 0)) <= 0:
 			continue
 	# 第二遍：wave_cleared 只能引用**定义顺序在前**的波次（防止环形依赖）

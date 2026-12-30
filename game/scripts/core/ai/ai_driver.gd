@@ -50,6 +50,14 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var grid: GridState = scenario.grid
 	var actor_cell: Vector2i = grid.get_cell_of(actor.unit_id)
 	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	# 用户 2026-12-30 bug 6（政委）：ai_style = melee 的单位（政委是近战冲锋单位，主武器却是远程 heavysmg、
+	# 副武器是近战 longsword）——AI 决策与攻击统一改用它手上的近战副武器，否则按远程主武器卡射程、
+	# 永远不会冲锋近战。纯数据驱动：只对显式 ai_style=melee 且带近战副武器的单位生效。
+	if scenario.ai_style_of(actor.unit_id) == &"melee" and weapon != null and weapon.definition != null \
+			and not weapon.definition.is_melee():
+		var melee_side: WeaponState = scenario.side_weapon_of(actor.unit_id)
+		if melee_side != null and melee_side.definition != null and melee_side.definition.is_melee():
+			weapon = melee_side
 	var targets: Array = hostiles_of(actor, scenario)
 	var cell_kind_of: Callable = Callable(grid, "cell_kind_at")
 
@@ -58,13 +66,22 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	if active_weights == null:
 		push_error("AiDriver: 单位 %d 的 AI profile 缺失，回落到默认权重" % actor.unit_id)
 		active_weights = weights
-	var decision: AiDecision = AiBrain.decide(
-		actor, actor_cell, weapon, pathfinder, targets, grid,
-		cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
-		scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of),
-		intent_multipliers_of(session, scenario, actor),
-		path_field_of(session, scenario, actor, targets, pathfinder), scenario
-	)
+	# BOSS 固定行动循环（模块清单 §3.12，用户敲定）：action_cycle 非空 = 不做自由决策，
+	# 按「自己已成功施放的循环次数」action_cycle_cursor % 循环长度 取本次技能（用户 2026-12-30 第 2 轮 bug 8：
+	# 旧代码用 (全局大回合序号-1)%size → BOSS 晚入场时整条循环错位一回合）；取不到才回落自由 AI。
+	var decision: AiDecision = null
+	var cycle_decision: bool = false
+	if not actor.action_cycle.is_empty():
+		decision = _fixed_cycle_decision(session, scenario, actor, actor_cell, grid, targets)
+		cycle_decision = decision != null
+	if decision == null:
+		decision = AiBrain.decide(
+			actor, actor_cell, weapon, pathfinder, targets, grid,
+			cell_kind_of, balance, active_weights, allies, scenario.character_skills_of(actor.unit_id),
+			scenario.ai_style_of(actor.unit_id), danger_map_of(session, scenario, actor, targets, cell_kind_of),
+			intent_multipliers_of(session, scenario, actor),
+			path_field_of(session, scenario, actor, targets, pathfinder), scenario
+		)
 
 	last_submitted = false
 	match decision.kind:
@@ -95,19 +112,91 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = AiSkillActions.submit_rocket(session, scenario, actor, decision)
 		AiDecision.Kind.SKILL_SHIELD:
 			last_submitted = AiSkillActions.submit_shield(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_CONTROL:
+			last_submitted = AiSkillActions.submit_control(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_STORM:
+			last_submitted = AiSkillActions.submit_storm(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_MELEE_BURST:
+			last_submitted = AiSkillActions.submit_melee_burst(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_ALLY_BUFF:
+			last_submitted = AiSkillActions.submit_ally_buff(session, scenario, actor, decision)
+		AiDecision.Kind.SKILL_SUMMON:
+			last_submitted = AiSkillActions.submit_summon(session, scenario, actor, decision)
 		AiDecision.Kind.OPEN_DOOR:
 			last_submitted = _submit_open_door(session, scenario, actor, decision, pathfinder)
+	# 固定循环游标只在「这一手真的提交成功」后前进（AP 不够返回的 END_TURN 不算）
+	if cycle_decision and last_submitted:
+		actor.advance_action_cycle()
 	return decision
 
 
 ## 路线距离场（本大回合 + 本阵营缓存）：站位打分靠它把「离敌人多远」换算成沿真实路线的距离。
+## BOSS 固定行动循环（模块清单 §3.12）：按 (大回合序号 - 1) % 长度 取技能 → 构造与自由 AI 同款的 AiDecision。
+## 提交仍走 submit_one 里同一个 match（没有第二套执行路径）；取不到技能/当前形态不支持 → null（回落自由 AI，并 push_warning 留痕）。
+func _fixed_cycle_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
+		actor_cell: Vector2i, grid: GridState, targets: Array) -> AiDecision:
+	var size: int = actor.action_cycle.size()
+	if size <= 0:
+		return null
+	# 按单位自己的循环游标（从 0 开始），不看全局大回合号（bug 8）
+	var index: int = maxi(0, actor.action_cycle_cursor) % size
+	var skill_id: String = actor.action_cycle[index]
+	var skill: CharacterSkill = null
+	for raw: Variant in scenario.character_skills_of(actor.unit_id):
+		var candidate: CharacterSkill = raw as CharacterSkill
+		if candidate != null and str(candidate.id) == skill_id:
+			skill = candidate
+			break
+	if skill == null:
+		push_warning("[AI] u%d 的行动循环第 %d 项 %s 找不到技能定义" % [actor.unit_id, index, skill_id])
+		return null
+	# 付不起这一手 = 这一回合结束（技能 ap=2 会把 AP 用光 → 下一次调用返回 END_TURN，回合序号自然前进）。
+	# 这条不回落自由 AI：固定循环的 BOSS 不做自由决策。
+	if not ApEconomy.can_purchase(actor.get_ap(), AiSkillActions.skill_cost(actor, skill)):
+		return AiDecision.make(AiDecision.Kind.END_TURN, "fixed_cycle_no_ap")
+	match skill.effect:
+		"area_strike":
+			var area: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_AREA, "fixed_cycle")
+			area.skill_id = skill.id
+			area.skill_label = skill.display_name
+			# 形状技能（strike_shape 非空）由 AiSkillActions 用 StrikeShapePolicy 生成 explicit zones；
+			# 这里给一个合法 aim（最近的活跃敌对单位所在格），无目标 → 回落自由 AI。
+			var aim: Vector2i = Vector2i(-1, -1)
+			var best_dist: int = 1 << 30
+			for raw_target: Variant in targets:
+				var target: UnitState = raw_target as UnitState
+				if target == null or not target.is_active():
+					continue
+				var cell: Vector2i = grid.get_cell_of(target.unit_id)
+				if cell.x < 0:
+					continue
+				var dist: int = BoardMetrics.chebyshev(actor_cell, cell)
+				if dist < best_dist:
+					best_dist = dist
+					aim = cell
+			if aim.x < 0:
+				return null
+			area.dest_cell = aim
+			return area
+		"storm":
+			var storm: AiDecision = AiDecision.make(AiDecision.Kind.SKILL_STORM, "fixed_cycle")
+			storm.skill_id = skill.id
+			storm.skill_label = skill.display_name
+			return storm
+	push_warning("[AI] u%d 的固定循环技能 %s（effect=%s）当前形态尚不支持，回落自由 AI" % [
+		actor.unit_id, skill_id, str(skill.effect)])
+	return null
+
+
 func path_field_of(session: BattleSession, scenario: BattleScenario, actor: UnitState,
 		targets: Array, pathfinder: BattlePathfinder) -> AiPathField:
 	var round_number: int = session.round_number() if session != null else -1
 	if _field != null and _field_round == round_number and _field_side == actor.side:
 		return _field
 	var flying: bool = actor.is_flying()
-	_field = AiPathField.build(scenario.grid, pathfinder, targets, 80, flying)
+	# 0 = 不设步数上限：大图（如 fairy_village_01 路径 >80 步）远处目标也必须拿到路线距离，
+	# 否则 route_distance 退化为 0 后会与 _door_aware_route 形成两套相反梯度，远处敌人来回折返。
+	_field = AiPathField.build(scenario.grid, pathfinder, targets, 0, flying)
 	_field_round = round_number
 	_field_side = actor.side
 	return _field
@@ -215,6 +304,10 @@ func _submit_attack(
 		balance, session.rng, session.event_sink()
 	)
 	attack.on_damage = session.broadcast_damage_will
+	# 【一心三用】：AI 这边同样只调 select_multi_targets 挑额外目标（不另写一份挑目标逻辑）。
+	attack.extra_targets = AttackAction.select_multi_targets(
+		actor, target, weapon, grid.get_cell_of(actor.unit_id), grid, balance,
+		func(u: UnitState) -> bool: return u.is_on_overwatch(), scenario.units)
 	return session.submit(attack)
 
 
@@ -330,13 +423,15 @@ func _submit_overwatch(
 	actor: UnitState,
 	weapon: WeaponState
 ) -> bool:
-	# AI 只能监视「被配置授予 overwatch」的单位；否则会反复提交一个必然被拒的动作，
-	# 表现成敌人站在自己回合里不动（愚人众线列军没有 reactions）。
+	# 监视使用哪把枪（bug 1 唯一口径）：远程主武器优先，否则远程副武器；都没有远程武器 → 不能监视。
+	# 任何装备远程武器的单位都可监视（不再依赖角色 JSON 写 reactions）。
 	var registry: ReactionRegistry = scenario.reaction_registry() if scenario != null else null
-	if registry == null or not registry.can_use(actor, weapon, &"overwatch"):
+	var ow_weapon: WeaponState = ReactionRegistry.pick_ranged_weapon(
+		scenario.main_weapon_of(actor.unit_id), scenario.side_weapon_of(actor.unit_id)) if scenario != null else weapon
+	if registry == null or ow_weapon == null or not registry.can_use(actor, ow_weapon, &"overwatch"):
 		return false
 	var action: BattleAction = OverwatchModule.OverwatchAction.new(
-		actor, weapon, scenario.grid, balance, session.rng,
+		actor, ow_weapon, scenario.grid, balance, session.rng,
 		scenario.lookup(), session.register_reaction, session.event_sink(),
 		scenario.reaction_registry()
 	)

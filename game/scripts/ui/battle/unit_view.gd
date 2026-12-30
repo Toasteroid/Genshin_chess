@@ -41,6 +41,13 @@ const ARMOR_TEXT_OUTLINE: Color = Color(0.36, 0.26, 0.06)
 const ARMOR_FONT_PATH: String = "res://assets/fonts/cambria.ttc"
 const HpBarViewClass = preload("res://scripts/ui/battle/hp_bar_view.gd")
 const HpTextLayoutClass = preload("res://scripts/ui/battle/hp_text_layout.gd")
+const TextStyleClass = preload("res://scripts/ui/text_style.gd")
+## 多目标技能（伴尔共沦）选中敌人的头顶顺序数字：蓝→白渐变、Cambria Math、字号 22（血条字 10、倒计时 18）。
+## 数值口径来自用户 2026-12-28 确认；与倒地倒计时共用同一份 Cambria Math 系统字体。
+const SELECTION_NUMBER_FONT_SIZE: int = 22
+const SELECTION_NUMBER_COLOR_TOP: Color = Color(0.31, 0.66, 1.0, 1.0)
+const SELECTION_NUMBER_COLOR_BOTTOM: Color = Color(1.0, 1.0, 1.0, 1.0)
+const SELECTION_NUMBER_RECT: Rect2 = Rect2(-30.0, -64.0, 60.0, 28.0)
 ## 敌人意图图标：贴在血条外侧左端，边长 = 血条高 × 1.2（用户 2026-12-06 口径）
 const INTENT_ICON_SCALE: float = 1.2
 const INTENT_ICON_GAP: float = 2.0
@@ -107,6 +114,10 @@ var _tween: Tween = null
 var _target: Vector2 = Vector2.ZERO
 ## 状态图标纹理缓存（同一张图只 load 一次；缺失记 null，_draw 里走自绘兜底）
 var _icon_cache: Dictionary = {}
+## 意图图标纹理缓存：必须在 _draw 之外预加载（在 _draw 里 load 的 CompressedTexture2D 首帧会被画成白块）
+var _intent_tex: Texture2D = null
+## Hediff 覆盖贴图缓存（同上：_draw 里只读缓存，不在绘制中 load）
+var _hediff_tex_cache: Dictionary = {}
 ## 右上角图标的**晃动相位**（每帧推进；没有图标时不重绘）
 var _icon_phase: float = 0.0
 ## 血条流光相位（0..1 循环；_draw 里按帧推进）
@@ -122,6 +133,13 @@ static var _armor_striped: Texture2D = null
 static var _armor_font: Font = null
 ## UI-17：分层小人（单位配置里没有 `pawn` 段时为空，退回自绘圆点）
 var _pawn: PawnSprite = null
+## 演出走位（用户 2026-12-30 第 2 轮 bug 9/10）：剧本阶段走位专用表现开关。
+##   _staging_pose：把已阵亡单位按站立小人画（不画尸体/叉/血条/状态图标）；
+##   _lock_facing：走位时不自动转向（薇斯纳正对镜头后退 = 朝南锁朝向往北走；阿廖莎背对镜头朝北走）；
+##   _stage_walking：剧本走位补间进行中（BattleUnitViews.sync_positions 必须跳过，避免抢走位置/瞬移）。
+var _staging_pose: bool = false
+var _lock_facing: bool = false
+var _stage_walking: bool = false
 
 ## ---- 监视（回合外技能）的表现（用户 2026-11-24 指定，缺一不可）----
 ## ① 待机时**脚底一圈蓝圈**（不是身体外面套环）；
@@ -138,11 +156,15 @@ func configure(p_unit: UnitState, p_color: Color) -> void:
 	side_color = p_color
 	_target = position
 	_pawn = null
+	_staging_pose = false
+	_lock_facing = false
+	_stage_walking = false
 	if unit != null and not unit.pawn_layers().is_empty():
 		var sprite: PawnSprite = PawnSprite.new()
 		sprite.setup(unit.pawn_layers())
 		if sprite.has_sprite():
 			_pawn = sprite
+	_prewarm_draw_textures()
 	queue_redraw()
 
 
@@ -157,7 +179,31 @@ func muzzle_position() -> Vector2:
 func refresh() -> void:
 	if unit != null and unit.is_dead():
 		hide_health_bar()
+	_prewarm_draw_textures()
 	queue_redraw()
+
+
+## 预加载所有 _draw 会用到的贴图（必须在 _draw 之外调用）：
+## Godot 4 在 _draw() 内首次 load() CompressedTexture2D 时，GPU 上传尚未完成，首帧会画成纯白矩形；
+## 若之后没有再次重绘，就会一直白着（意图图标 / 蛛网旧贴图 / 阵亡叉都踩过）。
+func _prewarm_draw_textures() -> void:
+	_intent_tex = null
+	if not intent_icon.is_empty():
+		_intent_tex = BattleStyleClass.intent_icon(intent_icon)
+	_hediff_tex_cache.clear()
+	if unit != null:
+		for overlay: Dictionary in unit.hediff_overlays():
+			var path: String = str(overlay.get("texture", ""))
+			if path.is_empty() or _hediff_tex_cache.has(path):
+				continue
+			_hediff_tex_cache[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	# 阵亡叉 / 右上角状态图标 / 护甲图标与字体：都提前进缓存，_draw 只读缓存
+	icon_texture(status_icon_path(ICON_DEAD))
+	for path: String in floating_icon_paths():
+		icon_texture(path)
+	_armor_icon_texture()
+	_armor_striped_texture()
+	_armor_number_font()
 
 
 ## 敌人意图图标（只改表现；数据由场景算好推过来）。空串 = 收起。
@@ -165,6 +211,8 @@ func set_intent_icon(icon: StringName) -> void:
 	if intent_icon == icon:
 		return
 	intent_icon = icon
+	# 在 _draw 之外取贴图：绘制中 load 会先画一帧白色方块
+	_intent_tex = BattleStyleClass.intent_icon(icon) if not icon.is_empty() else null
 	queue_redraw()
 
 
@@ -203,7 +251,7 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_target = target
-	if _pawn != null:
+	if _pawn != null and not _lock_facing:
 		var before: String = _pawn.facing()
 		var mirrored_before: bool = _pawn.is_mirrored()
 		_pawn.advance_facing(target - position)
@@ -219,7 +267,9 @@ func move_to(target: Vector2, duration: float = 0.12) -> void:
 
 ## 沿真实寻路路径逐格移动：每格耗时相同，总时长正比于格数。
 ## 不是把起点和终点拉一条直线；路径由 BattlePathfinder 给出。
-func move_along_path(path: Array[Vector2i], seconds_per_tile: float = 0.12) -> void:
+## continuous=true（用户 2026-12-31 bug 4）：整条路径用一个 Tween 串起所有路径点，逐格之间没有 await 断帧，
+## 镜头跟随视图位置时不会一格一顿；演出走位（stage_walk）用这个模式。默认 false 保持旧的逐格 await 行为。
+func move_along_path(path: Array[Vector2i], seconds_per_tile: float = 0.12, continuous: bool = false) -> void:
 	if path.is_empty():
 		return
 	if _tween != null and _tween.is_valid():
@@ -231,11 +281,32 @@ func move_along_path(path: Array[Vector2i], seconds_per_tile: float = 0.12) -> v
 	# 已经走过的那几格不能重放 —— 否则每段多格走位的最后一格都会把小人拉回起点重走一遍
 	# （2026-12-06 真机：敌人走完之后往回弹，意图线在弹回来的路上全乱了）。
 	var start_index: int = _nearest_cell_index(path)
+	if continuous:
+		var chain: Tween = create_tween()
+		var moved_any: bool = false
+		for index2: int in range(start_index, path.size()):
+			var target2: Vector2 = BoardInteraction.cell_center(path[index2])
+			if moved_any and position.is_equal_approx(target2):
+				continue
+			chain.tween_property(self, "position", target2, duration).set_trans(Tween.TRANS_LINEAR)
+			moved_any = true
+		if not moved_any:
+			return
+		if _pawn != null and not _lock_facing:
+			var dir: Vector2 = final_target - position
+			var before2: String = _pawn.facing()
+			var mirrored_before2: bool = _pawn.is_mirrored()
+			_pawn.advance_facing(dir)
+			if _pawn.facing() != before2 or _pawn.is_mirrored() != mirrored_before2:
+				queue_redraw()
+		_tween = chain
+		await chain.finished
+		return
 	for index: int in range(start_index, path.size()):
 		var target: Vector2 = BoardInteraction.cell_center(path[index])
 		if position.is_equal_approx(target):
 			continue
-		if _pawn != null:
+		if _pawn != null and not _lock_facing:
 			var before: String = _pawn.facing()
 			var mirrored_before: bool = _pawn.is_mirrored()
 			_pawn.advance_facing(target - position)
@@ -360,6 +431,9 @@ func _place_carried() -> void:
 var _last_countdown_text: String = ""
 ## 上一次的「不可被攻击」状态：状态变化必须主动重绘（半透明虚化 ↔ 实体）。
 var _last_untargetable: bool = false
+## 多目标技能选择顺序数字（0 = 不显示）；表现只读，写入入口 = set_selection_number
+var _selection_number: int = 0
+var _selection_number_label: Label = null
 
 
 func _process(delta: float) -> void:
@@ -415,6 +489,61 @@ func countdown_style() -> Dictionary:
 		"font_size": COUNTDOWN_FONT_SIZE,
 		"baseline_y": COUNTDOWN_BASELINE_Y,
 		"font_names": COUNTDOWN_FONT_NAMES,
+	}
+
+
+## 多目标技能：头顶蓝色→白色渐变顺序数字（1..N，由 BattleScene._sync_selection_numbers 根据 pending_targets 顺序写入）。
+func selection_number() -> int:
+	return _selection_number
+
+
+func selection_number_text() -> String:
+	return str(_selection_number) if _selection_number > 0 else ""
+
+
+func selection_number_label() -> Label:
+	if _selection_number_label != null and is_instance_valid(_selection_number_label):
+		return _selection_number_label
+	var label: Label = Label.new()
+	label.name = "SelectionNumber"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = SELECTION_NUMBER_RECT.position
+	label.size = SELECTION_NUMBER_RECT.size
+	label.add_theme_font_override("font", countdown_font())
+	label.add_theme_font_size_override("font_size", SELECTION_NUMBER_FONT_SIZE)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.material = TextStyleClass.make_gradient_material(SELECTION_NUMBER_COLOR_TOP, SELECTION_NUMBER_COLOR_BOTTOM)
+	add_child(label)
+	TextStyleClass.bind_line_height(label)
+	label.visible = false
+	_selection_number_label = label
+	return label
+
+
+## 唯一写入入口：0 隐藏；1..N 直接显示（用户确认无弹出动画、无描边）。
+func set_selection_number(value: int) -> void:
+	var number: int = maxi(0, value)
+	_selection_number = number
+	if number <= 0:
+		if _selection_number_label != null and is_instance_valid(_selection_number_label):
+			_selection_number_label.visible = false
+		return
+	var label: Label = selection_number_label()
+	label.text = str(number)
+	label.visible = true
+
+
+## 样式契约（测试用）：字体/字号/渐变色/位置，与绘制实现同源。
+func selection_number_style() -> Dictionary:
+	return {
+		"font_size": SELECTION_NUMBER_FONT_SIZE,
+		"font_names": COUNTDOWN_FONT_NAMES,
+		"color_top": SELECTION_NUMBER_COLOR_TOP,
+		"color_bottom": SELECTION_NUMBER_COLOR_BOTTOM,
+		"rect": SELECTION_NUMBER_RECT,
+		"outline_size": 0,
 	}
 
 
@@ -514,6 +643,53 @@ func icon_texture(path: String) -> Texture2D:
 	return texture
 
 
+## 剧本演出表现开关（唯一写入者是 StoryActionPort.stage_walk；别的脚本不直接调用）。
+func set_stage_pose(enabled: bool) -> void:
+	if _staging_pose == enabled:
+		return
+	_staging_pose = enabled
+	if enabled and _hp_bar != null:
+		_hp_bar.visible = false
+	queue_redraw()
+
+
+func is_staging_pose() -> bool:
+	return _staging_pose
+
+
+## 某层当前朝向的素材路径（测试/诊断用；没有分层小人返回空串）。
+func pawn_layer_path(layer: String) -> String:
+	return _pawn.layer_path(layer) if _pawn != null else ""
+
+
+## 现在会不会画成「尸体」（压暗躯体+叉）：dead 且数据不是 death_visual="stand" 且未开演出站立姿态。
+func draws_corpse() -> bool:
+	return unit != null and unit.is_dead() and not _staging_pose and unit.death_visual() != "stand"
+
+
+## 指定演出朝向并锁定（走位时不自动转向）；direction = south/north/east/west。
+func set_stage_facing(direction: String, lock: bool = true) -> void:
+	_lock_facing = lock
+	if _pawn != null:
+		var before: String = _pawn.facing() + ("|w" if _pawn.is_mirrored() else "|e")
+		_pawn.set_facing(direction)
+		var after: String = _pawn.facing() + ("|w" if _pawn.is_mirrored() else "|e")
+		if before != after:
+			queue_redraw()
+
+
+func is_facing_locked() -> bool:
+	return _lock_facing
+
+
+func set_stage_walking(value: bool) -> void:
+	_stage_walking = value
+
+
+func is_stage_walking() -> bool:
+	return _stage_walking
+
+
 ## 是否正在播走位补间。
 func is_moving() -> bool:
 	return _tween != null and _tween.is_valid() and _tween.is_running()
@@ -561,6 +737,17 @@ func _draw() -> void:
 		# 被抱着：只画人，不画血条/名字/状态图标
 		_draw_carried_body()
 		return
+	if unit.is_dead() and (_staging_pose or unit.death_visual() == "stand"):
+		# 用户 2026-12-30 第 2 轮 bug 9：数据 death_visual="stand"（元帅）—— 不显示尸体/叉/血条；
+		# 小人保持站立外观，由剧本 stage_walk 走位并 remove_unit 消失。
+		if _hp_bar != null:
+			_hp_bar.visible = false
+		if _has_pawn():
+			_pawn.draw_into(self, Color(1.0, 1.0, 1.0, 1.0))
+		else:
+			draw_circle(Vector2.ZERO, RADIUS, side_color)
+			draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, side_color.lightened(0.45), 2.0)
+		return
 	if unit.is_dead():
 		# 阵亡：先画一个**暗掉的躯体**，再把叉**直接打在身上**（RimWorld 口径，用户 2026-11-23 要求）。
 		# 早先是「旁边一个黑底徽章」，看起来像给别的单位挂了个牌子。
@@ -594,6 +781,9 @@ func _draw() -> void:
 			body = Color(0.4, 0.4, 0.45, 0.6)
 		draw_circle(Vector2.ZERO, RADIUS, body)
 		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, body.lightened(0.45), 2.0)
+
+	# Hediff 覆盖贴图（如【被困网中】的摊开的网）：数据来自 HediffDefinition.overlay_texture
+	_draw_hediff_overlays()
 
 	if unit.is_downed() or unit.is_retreating():
 		# 倒地/撤离不显示血条：子节点不会因为父节点 _draw 提前 return 而自动隐藏
@@ -765,7 +955,7 @@ func intent_icon_fit(tex_size: Vector2, bar_y: float, bar_h: float = HP_BAR_HEIG
 ## 做法：同一张图在 8 个方向各偏移一点画成暗色（重叠部分会被最后那层白色盖住，
 ## 于是只在边缘留下 1px 左右的阴影环），最后画白色本体。
 func _draw_intent_icon(bar_y: float, bar_h: float) -> void:
-	var tex: Texture2D = BattleStyleClass.intent_icon(intent_icon)
+	var tex: Texture2D = _intent_tex
 	if tex == null:
 		return
 	var rect: Rect2 = intent_icon_fit(tex.get_size(), bar_y, bar_h, hp_bar_width())
@@ -852,6 +1042,69 @@ static func _armor_number_font() -> Font:
 
 
 ## 脚底蓝圈：压扁的椭圆环，画在身体之前（= 站在圈里）。
+## Hediff 覆盖表现（数据驱动，持续到 hediff 解除）：
+##   · overlay_style == "spider_web" → 简笔画蜘蛛网（纯矢量几何，白线 + 暗描边，覆盖目标身上）
+##   · 否则 overlay_texture → 预加载的贴图（_hediff_tex_cache，_draw 里绝不 load）
+func _draw_hediff_overlays() -> void:
+	if unit == null:
+		return
+	for overlay: Dictionary in unit.hediff_overlays():
+		var style: String = str(overlay.get("style", ""))
+		var scale: float = float(overlay.get("scale", 1.0))
+		var side_len: float = RADIUS * 2.6 * scale
+		if style == "spider_web":
+			_draw_spider_web(side_len)
+			continue
+		var path: String = str(overlay.get("texture", ""))
+		if path.is_empty():
+			continue
+		var texture: Texture2D = _hediff_tex_cache.get(path, null) as Texture2D
+		if texture == null:
+			continue
+		# 按贴图原始宽高比缩放进「side_len × side_len」方框（不拉伸变形）
+		var tex_size: Vector2 = Vector2(float(texture.get_width()), float(texture.get_height()))
+		if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+			continue
+		var fit: float = side_len / maxf(tex_size.x, tex_size.y)
+		var size: Vector2 = tex_size * fit
+		draw_texture_rect(texture, Rect2(-size * 0.5, size), false)
+
+
+## 简笔画蜘蛛网（【被困网中】的持续覆盖层）：8 根辐射丝 + 3 圈带下垂的环丝。
+## 直接几何绘制、不依赖贴图：随 hediff 存在而显示、解除即消失；暗色描边 + 亮白线，覆盖在小人身上。
+func _draw_spider_web(side_len: float) -> void:
+	var center: Vector2 = Vector2(0.0, -2.0)
+	var radius: float = clampf(side_len * 0.5, 9.0, 26.0)
+	const SPOKES: int = 8
+	const RAY_JITTER: Array[float] = [1.0, 0.94, 1.02, 0.91, 1.0, 0.95, 1.03, 0.9]
+	const RING_SCALES: Array[float] = [0.36, 0.63, 0.9]
+	var line_color: Color = Color(0.93, 0.96, 1.0, 0.95)
+	var edge_color: Color = Color(0.04, 0.05, 0.07, 0.86)
+	var base_angle: float = -PI * 0.5 + 0.12
+	var tips: Array[Vector2] = []
+	for i: int in SPOKES:
+		var ang: float = base_angle + TAU * float(i) / float(SPOKES)
+		tips.append(center + Vector2(cos(ang), sin(ang) * 0.94) * radius * RAY_JITTER[i])
+	for pass_index: int in 2:
+		var col: Color = edge_color if pass_index == 0 else line_color
+		var width: float = 2.6 if pass_index == 0 else 1.3
+		for tip: Vector2 in tips:
+			draw_line(center, tip, col, width, true)
+	for k: float in RING_SCALES:
+		var ring: Array[Vector2] = []
+		for i: int in SPOKES:
+			ring.append(center.lerp(tips[i], k))
+		for pass_index: int in 2:
+			var col: Color = edge_color if pass_index == 0 else line_color
+			var width: float = 2.2 if pass_index == 0 else 1.1
+			for i: int in SPOKES:
+				var a: Vector2 = ring[i]
+				var b: Vector2 = ring[(i + 1) % SPOKES]
+				# 环丝边中点向中心收一点：简笔画蜘蛛网的下垂弧
+				var sag: Vector2 = ((a + b) * 0.5).lerp(center, 0.16)
+				draw_polyline(PackedVector2Array([a, sag, b]), col, width, true)
+
+
 func _draw_overwatch_ring() -> void:
 	var foot_y: float = 6.0
 	if _has_pawn():
@@ -889,7 +1142,7 @@ func _draw_body_cross() -> void:
 		var body_rect: Rect2 = _pawn.content_rect()
 		center = body_rect.get_center()
 		size = body_rect.size.y * 0.5
-	var texture: Texture2D = icon_texture(status_icon_path(ICON_DEAD))
+	var texture: Texture2D = _icon_cache.get(status_icon_path(ICON_DEAD), null) as Texture2D
 	if texture != null:
 		var rect: Rect2 = Rect2(center - Vector2(size, size) * 0.5, Vector2(size, size))
 		draw_texture_rect(texture, rect.grow(1.0), false, Color(0.05, 0.05, 0.07, 0.85))
@@ -913,7 +1166,7 @@ func _draw_floating_icons() -> void:
 	for index: int in paths.size():
 		var path: String = paths[index]
 		var rect: Rect2 = status_icon_rect(index)
-		var texture: Texture2D = icon_texture(path)
+		var texture: Texture2D = _icon_cache.get(path, null) as Texture2D
 		if texture != null:
 			draw_texture_rect(texture, rect, false)
 		else:

@@ -163,9 +163,10 @@ func _build_text() -> void:
 	_name_label.custom_minimum_size.y = 24.0
 	_name_label.name = "SkillName"
 	_title_row.add_child(_pill(_kind_label(_skill)))
+	# 被动行（含反应）：不显示 CD / AP 胶囊（用户 2026-12-30：被动技能没有 CD/AP 概念）
 	if not _skill_is_passive(_skill):
 		_title_row.add_child(_pill("CD " + _number_text(_skill.get("cd", "0"))))
-	_title_row.add_child(_pill(_ap_text(_skill.get("ap", 0))))
+		_title_row.add_child(_pill(_ap_text(_skill.get("ap", 0))))
 	_description = _label_in_container(_content, str(_skill.get("description", "")), 12,
 		UiStyleClass.KIT_INK_DIM)
 	_description.name = "SkillDescription"

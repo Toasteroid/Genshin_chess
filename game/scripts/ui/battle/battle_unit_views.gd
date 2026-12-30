@@ -50,13 +50,33 @@ func spawn_all(scenario: BattleScenario) -> void:
 
 ## 单个单位视图（波次运行中生成时用；重复调用同一 id 不重复建）。
 func spawn_unit(unit: UnitState) -> void:
-	if unit == null or unit_layer == null or views.has(unit.unit_id) or not grid.has_unit(unit.unit_id):
+	if unit == null or unit_layer == null or not grid.has_unit(unit.unit_id):
 		return
+	if views.has(unit.unit_id):
+		var existing: UnitView = views.get(unit.unit_id, null) as UnitView
+		if existing != null and is_instance_valid(existing) and existing.unit == unit:
+			return
+		# 陈旧视图（旧快照/旧 id 的另一单位）：不能直接 return，否则新单位会沿用旧贴图
+		# （用户 2026-12-31 bug 3：阿廖莎被旧线列军视图冒名）。只换视图，不动 grid 上的新单位。
+		if existing != null and is_instance_valid(existing):
+			existing.queue_free()
+		views.erase(unit.unit_id)
 	var view: UnitView = UnitView.new()
 	view.configure(unit, player_color if unit.side == UnitState.Side.PLAYER else enemy_color)
 	view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit.unit_id)))
 	unit_layer.add_child(view)
 	views[unit.unit_id] = view
+
+
+## 把场景里**还没有视图**的单位补上（波次 / 剧本 / 召唤动作新生成的单位共用；已存在的 id 不重复建）。
+## 与 spawn_unit 同为幂等 —— 表现层每次推进后调一次就够。
+func sync_new_units(p_scenario: BattleScenario = null) -> void:
+	var src: BattleScenario = p_scenario if p_scenario != null else scenario
+	if src == null or unit_layer == null:
+		return
+	for unit: UnitState in src.units:
+		if unit != null and not views.has(unit.unit_id):
+			spawn_unit(unit)
 
 
 ## 把「逻辑位置」同步到视图。**会 await 走位补间**，所以调用方必须 await 它。
@@ -67,12 +87,19 @@ func spawn_unit(unit: UnitState) -> void:
 ## 造成「先准星+虚线+飘字，最后小人瞬移过去」——就是用户 2026-11-21 报的那个 bug。
 func sync_positions() -> void:
 	for unit_id: int in views.keys():
-		var view: UnitView = views[unit_id]
+		# **必须用 get 而不是直接 views[unit_id]**：本循环里会 await 走位补间（move_along_path），
+		# 等待期间其它单位可能离场/被移除（views.erase）——快照里的 key 到恢复时可能已经不在字典里。
+		# 直接下标会报 Key 不存在（2026-12-30 实机：薇斯纳【翔风剑】落弹时 u28 被移除 → 崩在 sync_positions）。
+		var view: UnitView = views.get(unit_id, null)
 		if view == null or not is_instance_valid(view) or not grid.has_unit(unit_id):
 			continue
 		# 被抱着的单位：位置归抱人者（每帧贴在武器锚点上），同步绝不能碰他 ——
 		# 否则会把被抱者拖向自己的格子（用户 2026-12-06 报：放下后回到原本的位置）。
 		if view.is_carried():
+			continue
+		# 剧本演出走位进行中（StoryActionPort.stage_walk）：位置/落格由演出接管，
+		# 每帧同步绝不能把它拽回逻辑格（否则开演瞬间瞬移回原位/直接弹到终点）。
+		if view.is_stage_walking():
 			continue
 		var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 		var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
@@ -103,7 +130,7 @@ func sync_positions() -> void:
 ## 走位动画播完才继续推进 —— 否则会出现「准星先出现在目标格、小人还在原地、然后瞬移并扣血」。
 func move_view(unit_id: int) -> void:
 	var view: UnitView = views.get(unit_id, null)
-	if view == null or view.is_carried():
+	if view == null or view.is_carried() or view.is_stage_walking():
 		return
 	var target: Vector2 = BoardInteraction.cell_center(grid.get_cell_of(unit_id))
 	var unit: UnitState = scenario.unit_by_id(unit_id) if scenario != null else null
@@ -122,6 +149,17 @@ func move_view(unit_id: int) -> void:
 	if view.target_position() == target and view.position.is_equal_approx(target):
 		return
 	await view.move_to(target, host.move_seconds)
+
+
+## 剧本瞬移（灵能传送，用户 2026-12-31）：停掉补间/走位标志，把小人对齐到新格心。
+## 位置唯一所有者仍是 GridState（StoryActionPort.psionic_teleport 已先改完格）；这里只让视图立刻跟上（无走位动画）。
+func teleport_unit(unit_id: int) -> void:
+	var view: UnitView = views.get(unit_id, null)
+	if view == null or not is_instance_valid(view) or grid == null or not grid.has_unit(unit_id):
+		return
+	view.set_stage_walking(false)
+	view.stop_motion()
+	view.snap_to(BoardInteraction.cell_center(grid.get_cell_of(unit_id)))
 
 
 ## 敌人意图图标：转给对应小人的视图（数据由场景算好；空串 = 收起）。
@@ -228,7 +266,7 @@ func sync_carry(scenario: BattleScenario) -> void:
 ## 视图 → unit_id 反查（释放后要知道归位的是谁）
 func _unit_id_of_view(view: UnitView) -> int:
 	for unit_id: int in views.keys():
-		if views[unit_id] == view:
+		if views.get(unit_id, null) == view:
 			return unit_id
 	return -1
 
@@ -297,6 +335,15 @@ func face_toward_cell(unit_id: int, cell: Vector2i) -> void:
 
 func view_of(unit_id: int) -> UnitView:
 	return views.get(unit_id, null) as UnitView
+
+
+## 多目标技能选择顺序数字：numbers = {unit_id: 1..N}；未列出的单位清 0（隐藏）。
+func set_selection_numbers(numbers: Dictionary) -> void:
+	for raw_uid: Variant in views.keys():
+		var uid: int = int(raw_uid)
+		var view: UnitView = views[raw_uid] as UnitView
+		if view != null and is_instance_valid(view):
+			view.set_selection_number(int(numbers.get(uid, 0)))
 
 
 ## 单位世界坐标（飘字用）。单位不在棋盘上时返回屏幕外，避免飘字乱飞。

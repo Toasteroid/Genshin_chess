@@ -9,13 +9,22 @@ const TRAINING_PROFILE_PATH: String = "res://data/combat/target_profiles/trainin
 var unit: UnitState = null
 var target_state: TargetState = null
 var cell: Vector2i = Vector2i(-1, -1)
+## 多格 / 特殊部位预留（ARCHITECTURE.md §9.3）：命中格与部位 id。
+## 一个目标 = (单位, 命中格)；hit_cell 缺省 (-1,-1) = 用 cell（锚点）；part_id 为空 = 整只单位。
+var hit_cell: Vector2i = Vector2i(-1, -1)
+var part_id: String = ""
 var profile: Dictionary = {}
 var max_hp: int = 0
 
 
-static func for_unit(p_unit: UnitState, p_profile_override: Dictionary = {}) -> CombatTarget:
+static func for_unit(p_unit: UnitState, p_profile_override: Dictionary = {},
+		p_hit_cell: Vector2i = Vector2i(-1, -1), p_anchor_cell: Vector2i = Vector2i(-1, -1)) -> CombatTarget:
 	var target: CombatTarget = CombatTarget.new()
 	target.unit = p_unit
+	target.hit_cell = p_hit_cell
+	# 部位解析：命中格 − 锚点 = 相对偏移（UnitState 只认相对偏移，见 ARCHITECTURE.md §9.2）。
+	if p_unit != null and p_hit_cell.x >= 0 and p_anchor_cell.x >= 0:
+		target.part_id = str(p_unit.part_at_offset(p_hit_cell - p_anchor_cell).get("id", ""))
 	target.profile = {"kind": "unit", "guaranteed_hit": false, "can_peek": true}
 	for key: Variant in p_profile_override.keys():
 		target.profile[key] = p_profile_override[key]
@@ -59,6 +68,16 @@ func is_flying() -> bool:
 
 func evasion_next_attack_bonus() -> float:
 	return unit.evasion_next_attack_bonus() if unit != null else 0.0
+
+
+## 常驻最终闪避 + 近距离最终闪避（沧桑 / 腾挪）；一次性加成仍走 evasion_next_attack_bonus。
+func evasion_bonus_vs_distance(distance_tiles: float) -> float:
+	return unit.evasion_bonus_vs_distance(distance_tiles) if unit != null else 0.0
+
+
+## 最终闪避率乘数（网困 = 0.5）。
+func final_evasion_multiplier() -> float:
+	return unit.final_evasion_multiplier() if unit != null else 1.0
 
 
 func get_shield() -> float:

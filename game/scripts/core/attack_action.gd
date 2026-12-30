@@ -23,6 +23,12 @@ var cost: ApEconomy.Cost
 var allow_combo: bool
 ## 目标 profile 覆盖（通用策略扩展点；训练假人脚本射击用 guaranteed_hit+damage+shots，空 = 普通单位）
 var target_profile_override: Dictionary = {}
+## 【权能法度】：这一次开火临时用别的连击数（>0 时覆盖武器自己的 burst；0 = 照武器数据）。
+## 只影响这一次行动，不改武器数据、不留状态。
+var burst_override: int = 0
+## 【一心三用】：主目标之外还要各打一遍的额外目标（元素 = {"unit","cell","exposed"}）。
+## 由 AttackAction.select_multi_targets() 统一挑（唯一挑目标的地方），空 = 普通单目标开火。
+var extra_targets: Array = []
 var events: Array
 ## 造成伤害后的回调（编排层用它在结算后广播士气损失），可为空
 var on_damage: Callable
@@ -80,7 +86,7 @@ func step() -> InterruptContext:
 		result = CombatFireServiceClass.resolve_unit(
 			attacker, defender, weapon,
 			attacker_cell, defender_cell, defender_is_exposed,
-			cell_kind_of, balance, rng, allow_combo, target_profile_override
+			cell_kind_of, balance, rng, allow_combo, target_profile_override, burst_override
 		)
 
 		if not result.rejected_reason.is_empty():
@@ -96,6 +102,8 @@ func step() -> InterruptContext:
 		attacker.remove_hediff("vesna_winter_wind")
 		_log_report()
 		_emit_events()
+		# 【一心三用】：额外目标与主目标同一个原子步（不开放独立插队点），逐发仍走 CombatFireService/AttackResolver。
+		_resolve_extras()
 		# R-10：命中且武器带连击特效、且还剩弹药 -> 欠一次免费射击（状态归 UnitState）
 		if result.combo_available:
 			attacker.grant_combo_shot()
@@ -142,30 +150,106 @@ func _log_report() -> void:
 
 
 func _emit_events() -> void:
-	if events == null:
+	_emit_events_for(defender, result)
+
+
+## 一次齐射的事件出口（主目标与额外目标共用，禁止各写一遍）。
+func _emit_events_for(target: UnitState, volley: AttackResolver.VolleyResult) -> void:
+	if events == null or target == null or volley == null:
 		return
 	events.append(BattleEvent.make(
-		BattleEvent.Kind.ACTION_PERFORMED, attacker.unit_id, defender.unit_id, 0.0, "attack"
+		BattleEvent.Kind.ACTION_PERFORMED, attacker.unit_id, target.unit_id, 0.0, "attack"
 	))
-	if result.any_hit:
+	if volley.any_hit:
 		events.append(BattleEvent.make(
-			BattleEvent.Kind.DAMAGE_DEALT, attacker.unit_id, defender.unit_id,
-			float(result.total_hp_damage), "attack"
+			BattleEvent.Kind.DAMAGE_DEALT, attacker.unit_id, target.unit_id,
+			float(volley.total_hp_damage), "attack"
 		))
 	# T-106：每发子弹一条事件，表现层据此逐发跳字（-4 / MISS / -6 依次出现）
-	VolleyEvents.emit(result, attacker, defender, events)
-	if result.armor_pierced > 0.0:
+	VolleyEvents.emit(volley, attacker, target, events)
+	if volley.armor_pierced > 0.0:
 		events.append(BattleEvent.make(
-			BattleEvent.Kind.ARMOR_PIERCED, defender.unit_id, attacker.unit_id, result.armor_pierced
+			BattleEvent.Kind.ARMOR_PIERCED, target.unit_id, attacker.unit_id, volley.armor_pierced
 		))
-	if result.defender_downed:
-		events.append(BattleEvent.make(BattleEvent.Kind.UNIT_DOWNED, defender.unit_id))
-	if result.defender_died:
-		events.append(BattleEvent.make(BattleEvent.Kind.UNIT_DIED, defender.unit_id))
+	if volley.defender_downed:
+		events.append(BattleEvent.make(BattleEvent.Kind.UNIT_DOWNED, target.unit_id))
+	if volley.defender_died:
+		events.append(BattleEvent.make(BattleEvent.Kind.UNIT_DIED, target.unit_id))
 
-	# 受伤事件（整次开火至多算一次），交给编排层广播士气
-	if on_damage.is_valid() and result.total_hp_damage > 0:
-		on_damage.call(defender)
+	# 受伤事件（每个目标至多算一次），交给编排层广播士气
+	if on_damage.is_valid() and volley.total_hp_damage > 0:
+		on_damage.call(target)
+
+
+## 【一心三用】：额外目标逐个走同一条开火链（CombatFireService → AttackResolver），
+## 不另写命中/伤害；已经被打掉或不再合法的目标直接跳过（不静默：记一行日志）。
+func _resolve_extras() -> void:
+	if extra_targets.is_empty():
+		return
+	for raw: Variant in extra_targets:
+		var entry: Dictionary = raw as Dictionary
+		var target: UnitState = entry.get("unit") as UnitState
+		if target == null or not target.is_active():
+			print("[一心三用] 跳过额外目标（已不在场）：%s" % str(entry.get("unit_id", "?")))
+			continue
+		var extra: AttackResolver.VolleyResult = CombatFireServiceClass.resolve_unit(
+			attacker, target, weapon, attacker_cell, entry.get("cell", defender_cell) as Vector2i,
+			bool(entry.get("exposed", false)), cell_kind_of, balance, rng, false, {})
+		if not extra.rejected_reason.is_empty():
+			print("[一心三用] 跳过额外目标 u%d：%s" % [target.unit_id, extra.rejected_reason])
+			continue
+		if verbose:
+			for line: String in VolleyReport.format_volley(extra.chain, extra, attacker, target):
+				print(line)
+		_emit_events_for(target, extra)
+
+
+## 【一心三用】挑额外目标的**唯一**地方：攻击者的 multi_shot_targets() - 1 个，
+## 只挑合法（AttackResolver.preview_volley.legal = 射程/LoS/掩体链）的，按距离升序、同距 unit_id 升序。
+## 命中/合法性一律问 AttackResolver，这里不算任何公式。
+static func select_multi_targets(
+	attacker: UnitState,
+	primary: UnitState,
+	weapon: WeaponState,
+	attacker_cell: Vector2i,
+	grid: GridState,
+	balance: CombatBalance,
+	exposed_of: Callable,
+	candidates: Array
+) -> Array:
+	var out: Array = []
+	if attacker == null or grid == null or balance == null or weapon == null or candidates.is_empty():
+		return out
+	var want: int = attacker.multi_shot_targets() - 1
+	if want <= 0:
+		return out
+	var pool: Array = []
+	for raw: Variant in candidates:
+		var cand: UnitState = raw as UnitState
+		if cand == null or cand == attacker or cand == primary:
+			continue
+		if not cand.is_active() or not cand.can_be_targeted():
+			continue
+		var cell: Vector2i = grid.get_cell_of(cand.unit_id)
+		if cell.x < 0:
+			continue
+		var exposed: bool = bool(exposed_of.call(cand)) if exposed_of.is_valid() else false
+		var preview: AttackResolver.VolleyPreview = AttackResolver.preview_volley(
+			attacker, cand, weapon, attacker_cell, cell, exposed,
+			Callable(grid, "cell_kind_at"), balance)
+		if not preview.legal:
+			continue
+		pool.append({"unit": cand, "unit_id": cand.unit_id, "cell": cell, "exposed": exposed,
+			"distance": preview.distance})
+	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da: int = int(a.get("distance", 0))
+		var db: int = int(b.get("distance", 0))
+		if da != db:
+			return da < db
+		return int(a.get("unit_id", 0)) < int(b.get("unit_id", 0)))
+	for i: int in mini(want, pool.size()):
+		out.append(pool[i])
+	return out
 
 
 func _reject(reason: String) -> void:

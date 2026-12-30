@@ -86,8 +86,13 @@ static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hedif
 	while index >= 0:
 		var unit: UnitState = scenario.units[index]
 		if not wanted.has(unit.unit_id):
-			grid.remove_unit(unit.unit_id)
-			scenario.units.remove_at(index)
+			# 走唯一回收入口：连同 scenario._by_id / 武器 / 配置等派生表一起清掉
+			# （只删 units 数组会留下陈旧 id 记录 → 后续刷波「unit_id 重复」/ 固定 id 单位被旧记录冒名）
+			if scenario.has_method("discard_unit"):
+				scenario.discard_unit(unit.unit_id)
+			else:
+				grid.remove_unit(unit.unit_id)
+				scenario.units.remove_at(index)
 		index -= 1
 	if scenario.targets != null:
 		var target_snap: Variant = snapshot.get("targets", {})

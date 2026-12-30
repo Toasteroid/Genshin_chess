@@ -17,6 +17,11 @@ extends RefCounted
 enum Side { PLAYER, ENEMY }
 
 
+## 手持武器槽位（2026-12-27 用户确认）：默认主武器；"最近一次开火实际使用的武器" 更新它。
+const HELD_SLOT_MAIN: String = "main"
+const HELD_SLOT_SIDE: String = "side"
+
+
 const UnitConfigReaderClass = preload("res://scripts/systems/assembly/unit_config_reader.gd")
 
 
@@ -28,6 +33,8 @@ class DamageOutcome extends RefCounted:
 	var hp_after: int = 0
 	var became_downed: bool = false
 	var died: bool = false
+	## 本次伤害被「免伤 + 瞬移」（翔闪）完全规避
+	var avoided: bool = false
 
 
 var unit_id: int = -1
@@ -53,6 +60,17 @@ var _left_battle: bool = false
 var _skill_cd: Dictionary = {}
 ## 心控：被谁控制（-1 = 未控制）。被控期间 side 变为 PLAYER、由玩家操作。
 var _controlled_by: int = -1
+## 控制方阵营（Side.PLAYER / Side.ENEMY）与剩余控制回合数（0 = 无限持续）
+var _control_controller_side: int = Side.PLAYER
+var _control_turns_left: int = 0
+## 【一心三用】一次普通射击同时打的目标数（1 = 普通单位；数据面：被动技能 JSON 的 targets）
+var _multi_shot_targets: int = 1
+## 【指挥】等「在场光环」：本单元自己发出的光环 Hediff id（被动 effect=aura 写进来；空 = 不发）
+var _aura_hediff_id: String = ""
+## 由 AuraField 挂在本单元身上的光环 Hediff id（光环源消失时按这份名单摘掉）
+var _aura_hediff_ids: Array[String] = []
+## 被控前的原阵营（解除控制时还原；-1 = 未被控）
+var _side_before_control: int = -1
 ## 自己控制的单位 id 列表（沃雅妮莎的加冕/与海为敌用）
 var _controlled_ids: Array[int] = []
 ## 加冕易伤 Hediff 定义（由 ControlAction 注入，回合开始重算层数用）
@@ -63,8 +81,38 @@ var rank: String = "Normal"
 var element: String = ""
 ## 来自单位配置 id（重试时判断是否已入场，避免重复 spawn）
 var config_id: String = ""
+## 阵亡表现（数据面）："corpse"（默认：压暗躯体 + 叉）| "stand"（不显示尸体：小人保持站立姿态，
+## 由剧本接管走位/消失 —— 用户 2026-12-30 第 2 轮 bug 9：元帅被击杀后不应显示尸体）。
+var _death_visual: String = "corpse"
+## BOSS 固定行动循环（模块清单 §3.12，用户已敲定）：按回合序号取动作的技能 id 表（空 = 不做循环，走自由 AI）。
+## 数据来自 unit JSON 的 `action_cycle` 数组；**只读**（AI 的固定循环策略按 action_cycle_cursor % size 取表项）。
+var action_cycle: Array[String] = []
+## 固定行动循环游标：自己**成功施放**了几次循环技能（从 0 开始，每个循环技能 +1）。
+## 用户 2026-12-30 第 2 轮 bug 8：旧代码用 (session.round_number()-1)%size —— 全局大回合序号错位
+## （BOSS 晚入场/上一波拖了几回合时，第一回合放成别的技能、翔风剑被推到第 2 回合）。
+var action_cycle_cursor: int = 0
+
+
+## 阵亡表现："stand" = 死亡时不画尸体（UnitView 画站立小人；剧本走位接管）。
+func death_visual() -> String:
+	return _death_visual
+
+
+## 配置里的阵营名（"PLAYER" / "ENEMY"）→ Side 枚举；未知返回 -1（调用方负责报错，禁止静默降级）。
+static func side_from_name(name: String) -> int:
+	match name.strip_edges().to_upper():
+		"PLAYER": return Side.PLAYER
+		"ENEMY": return Side.ENEMY
+	return -1
+
+
+## 固定循环：一手循环技能成功施放后游标 +1（AiDriver.submit_one 唯一调用点）。
+func advance_action_cycle() -> void:
+	action_cycle_cursor += 1
 ## 被动技能标记（wings/control_immune/retaliate/bloodline/winter_wind…）
 var _passives: Array[String] = []
+## 免疫的 Hediff 族（vol5 生化兵【滤毒罐】：免疫「中毒」族伤害）—— 族名 = HediffDefinition.family_key()（名字里「·」前那段）
+var _immune_families: Array[String] = []
 ## 飞行状态：shots = 剩余可开火次数（-1 = 整场；<=0 落地）
 var _flying: bool = false
 var _flying_shots: int = -1
@@ -72,30 +120,43 @@ var _flying_shots: int = -1
 var _scripted_idle: bool = false
 var _on_overwatch: bool = false
 ## 抱人关系（唯一所有者 = 本类）：抱着谁 / 被谁抱着 / 被抱起前站的那格（保底归位用）
-var _carrying_id: int = -1
-var _carried_by_id: int = -1
-var _carried_from_cell: Vector2i = Vector2i(-1, -1)
+var _carry: UnitCarryState = UnitCarryState.new()
 ## 幸存者死亡倒计时（剩余大回合数；-1 = 不是幸存者）。数据来自关卡 units 条目的 dying_in，
 ## 按**大回合**递减（幸存者不排行动轴，用不了"自己的回合"那套）。
-var _survivor_turns_left: int = -1
-## 延迟区域轰炸的待落弹状态（见 set_area_strike / area_strike）：
+var _survivor: UnitSurvivorState = UnitSurvivorState.new()
+## 延迟区域轰炸的待落弹状态（列表，见 add_area_strike / area_strikes）：
 ##   {center: Vector2i, cells: Array[Vector2i], damage: int, label: String}
 ## 拥有者 = 施法者自己；它的下一个自己回合开始前由 AreaStrikeAction 结算并清除；
 ## 死亡/撤退/离场/倒地时立即清除（预警一起消失）。
-var _area_strike: Dictionary = {}
+var _pending_strikes: UnitPendingStrikes = UnitPendingStrikes.new()
 ## 延迟单体攻击（安妮西娅【翔坠】）：
 ##   {radius: float, damage: int, label: String}
 ## 拥有者 = 施法者自己；下一个自己回合开始时由玩家选择落点，SlamStrikeAction 结算并清除。
-var _delayed_strike: Dictionary = {}
 ## 嘲讽标记（马克西姆【竖中指】）：{source_id: int, label: String}
 ## 拥有者 = 被嘲讽者；自己的下一个回合开始前由 TauntMoveAction 强制移动到 source 周围并清除。
 var _taunt: Dictionary = {}
 ## 「下 1 次攻击总闪避率 +N」：由竖中指成功授予；下一次成为单位攻击目标时消耗（无论命中/闪避）。
 var _evasion_next_attack_bonus: float = 0.0
 var _imbalance_loss_per_tile: int = 0
+## 常驻「最终闪避率」加成（沧桑 +0.45；每次受击都生效、不消耗）。
+var _static_evasion_bonus: float = 0.0
+## 近距离「最终闪避率」加成（腾挪）：{radius: float, bonus: float}；直线距离 < radius 的敌人攻击时生效。
+var _near_evasion: Dictionary = {}
+## 专注：倍率表（第 1/2/3+ 次命中）与「对每个目标已命中次数」。
+var _focus_multipliers: Array[float] = []
+var _focus_hits: Dictionary = {}
+## 脚底抹油：本回合结束站在浅水/沙地 → 下一大回合必定最先行动且该回合 SPEED+5。
+var _slip_ready: bool = false
+var _slip_active: bool = false
+var _slip_terrain_prefixes: Array[String] = []
+## 受伤规避回调（BattleSession 安装；翔闪飞行期间 50% 免伤 + 瞬移）。无回调 = 不免伤。
+var _damage_avoid_hook: Callable = Callable()
 
 var _main_weapon_id: String = ""
 var _side_weapon_id: String = ""
+## 当前手持槽位（main / side）：默认 main；唯一正常写入口是 note_weapon_fired（由 CombatFireService 在真实开火成功后调用）。
+## 序列化进 to_dict()/load_from_dict()，随 BattleTransaction 快照/回滚、存档与对拍一起保持。
+var _held_weapon_slot: String = HELD_SLOT_MAIN
 var _armor_id: String = ""
 ## UI-17：棋盘小人的图层路径（来自单位配置的 `pawn` 段；空 = 没有分层素材）
 var _pawn_layers: Dictionary = {}
@@ -191,6 +252,54 @@ func passives() -> Array[String]:
 	return _passives.duplicate()
 
 
+## 免疫某族 Hediff 的持续伤害（数据：被动 immune_hediff_family.immune_families）。
+func add_immune_family(family_key: String) -> void:
+	var key: String = family_key.strip_edges()
+	if not key.is_empty() and not _immune_families.has(key):
+		_immune_families.append(key)
+
+
+## 该族 Hediff 的持续伤害是否被免疫（settle_hediff_at 读）。
+func is_immune_to_family(family_key: String) -> bool:
+	return _immune_families.has(family_key)
+
+
+func immune_families() -> Array[String]:
+	return _immune_families.duplicate()
+
+
+# ---------------------------------------------------------------- 【威权时代】（vol5 元帅被动）
+## 待兑现的「HP 下降 → 额外回合」次数（每次 HP 下降 +1，BattleSession 每次消费 1 个）。
+var _authority_era_turns: int = 0
+## 本回合是否处于【威权时代】额外回合（AP 只能用于移动）。
+var _move_only_turn: bool = false
+
+
+func authority_era_turns() -> int:
+	return _authority_era_turns
+
+
+func consume_authority_era_turn() -> void:
+	_authority_era_turns = maxi(0, _authority_era_turns - 1)
+
+
+func is_move_only_turn() -> bool:
+	return _move_only_turn
+
+
+func set_move_only_turn(value: bool) -> void:
+	_move_only_turn = value
+
+
+## HP 下降记账（唯一触发点：apply_damage / apply_direct_hp_loss；只对拥有 authority_era 被动的在场敌人）。
+func _note_hp_drop_authority_era() -> void:
+	if side != Side.ENEMY or not has_passive("authority_era"):
+		return
+	if _is_dead or _is_retreating or _left_battle or _hp <= 0:
+		return
+	_authority_era_turns += 1
+
+
 ## 进入飞行：shots = 可开火次数（-1 = 整场）
 func set_flying(shots: int = -1) -> void:
 	_flying = true
@@ -227,14 +336,88 @@ func flying_shots_left() -> int:
 	return _flying_shots
 
 
-## 心控：目标被 caster 控制。side 直接变成 PLAYER（玩家手动操作），直到死亡。
-func set_controlled_by(caster_unit_id: int) -> void:
+## 心控：目标被 caster 控制。
+## controller_side = 控制方的阵营：PLAYER（沃雅妮莎/伴尔共沦）→ 目标 side 变 PLAYER，玩家手动操作；
+## ENEMY（愚人众【心灵的终结】）→ 目标仍属我方但由 AI 代打（玩家不能操作它）。
+## turns > 0 = 持续到被控单位自己的第 turns 个回合结束（0 = 无限持续，直到死亡/与海为敌）。
+func set_controlled_by(caster_unit_id: int, controller_side: int = Side.PLAYER, turns: int = 0) -> void:
+	if _controlled_by < 0:
+		_side_before_control = side
 	_controlled_by = caster_unit_id
-	side = Side.PLAYER
+	_control_controller_side = controller_side
+	_control_turns_left = maxi(0, turns)
+	if controller_side == Side.PLAYER:
+		side = Side.PLAYER
 
 
+## 解除心控。**不还原阵营**：与海为敌（自杀）依赖「被控单位死亡时仍属玩家侧」不算敌人击杀
+##（test_control_corpses 守卫）；阵营还原只发生在有限时长控制**到期**（tick_control_turn）时。
 func clear_controlled() -> void:
 	_controlled_by = -1
+	_control_turns_left = 0
+	_control_controller_side = Side.PLAYER
+
+
+## 被敌方心控（玩家不能操作它；表现层按 AI 代打处理）
+func is_enemy_controlled() -> bool:
+	return _controlled_by >= 0 and _control_controller_side == Side.ENEMY
+
+
+## 心控前的原阵营（未被心控时 = 当前 side）：用于区分「原本就是我方的单位」与
+## 「被玩家心控后 side 变成 PLAYER 的敌人」——行动轴白名单只约束原本我方的单位（用户 2026-12-30 bug 1）。
+func original_side() -> int:
+	return _side_before_control if _side_before_control >= 0 else side
+
+
+## 剩余控制回合数（0 = 无限持续 / 未被控）
+func control_turns_left() -> int:
+	return _control_turns_left
+
+
+## 【一心三用】：一次普通射击同时打的目标数（被动技能 JSON 的 targets 写进来；默认 1）。
+func set_multi_shot_targets(count: int) -> void:
+	_multi_shot_targets = maxi(1, count)
+
+
+func multi_shot_targets() -> int:
+	return _multi_shot_targets
+
+
+## 【指挥】光环源：本单元发出的光环 Hediff id（空 = 不发光环）。
+func set_aura_hediff_id(id: String) -> void:
+	_aura_hediff_id = id
+
+
+func aura_hediff_id() -> String:
+	return _aura_hediff_id
+
+
+## 本单元身上由光环系统挂上的 Hediff id（唯一写入者是 AuraField）。
+func aura_hediff_ids() -> Array[String]:
+	return _aura_hediff_ids
+
+
+func note_aura_hediff(id: String) -> void:
+	if not id.is_empty() and not _aura_hediff_ids.has(id):
+		_aura_hediff_ids.append(id)
+
+
+func forget_aura_hediff(id: String) -> void:
+	_aura_hediff_ids.erase(id)
+
+
+## 被控单位自己的回合结束：有限时长控制倒计时。返回 true = 本次到期并已解除控制。
+func tick_control_turn() -> bool:
+	if _controlled_by < 0 or _control_turns_left <= 0:
+		return false
+	_control_turns_left -= 1
+	if _control_turns_left > 0:
+		return false
+	clear_controlled()
+	if _side_before_control >= 0:
+		side = _side_before_control
+		_side_before_control = -1
+	return true
 
 
 func is_controlled() -> bool:
@@ -314,41 +497,41 @@ func set_scripted_idle(idle: bool) -> void:
 # ---------------------------------------------------------------- 抱人关系（CarryAction 唯一写入口）
 
 func set_carrying(id: int) -> void:
-	_carrying_id = id
+	_carry.set_carrying(id)
 
 
 func carrying_id() -> int:
-	return _carrying_id
+	return _carry.carrying_id()
 
 
 func is_carrying() -> bool:
-	return _carrying_id >= 0
+	return _carry.is_carrying()
 
 
 func set_carried_by(id: int) -> void:
-	_carried_by_id = id
+	_carry.set_carried_by(id)
 
 
 func carried_by_id() -> int:
-	return _carried_by_id
+	return _carry.carried_by_id()
 
 
 func is_carried() -> bool:
-	return _carried_by_id >= 0
+	return _carry.is_carried()
 
 
 func set_carried_from_cell(cell: Vector2i) -> void:
-	_carried_from_cell = cell
+	_carry.set_carried_from_cell(cell)
 
 
 func carried_from_cell() -> Vector2i:
-	return _carried_from_cell
+	return _carry.carried_from_cell()
 
 
 # ---------------------------------------------------------------- 幸存者计时（第二关救援）
 
 func set_survivor_turns_left(turns: int) -> void:
-	_survivor_turns_left = turns
+	_survivor.set_turns(turns)
 	# 倒地计时与幸存者计时是**同一个数**（展示层只读 death_countdown()）。
 	# 两份不同步会出现「头上写 8、实际 5 回合后死」这种骗人的数字。
 	if _is_downed and not _is_dead:
@@ -356,21 +539,21 @@ func set_survivor_turns_left(turns: int) -> void:
 
 
 func survivor_turns_left() -> int:
-	return _survivor_turns_left
+	return _survivor.turns_left()
 
 
 func is_survivor() -> bool:
-	return _survivor_turns_left >= 0
+	return _survivor.is_survivor()
 
 
 ## 一个大回合过去：递减倒计时。返回 true = 这一回合死了（留尸体）。
 func tick_survivor() -> bool:
-	if _survivor_turns_left < 0 or is_gone():
+	if not _survivor.is_survivor() or is_gone():
 		return false
-	_survivor_turns_left = maxi(0, _survivor_turns_left - 1)
-	# 同步倒地计时（唯一真相仍是 _survivor_turns_left，倒地计时只是它的镜像）
-	_downed_turns_left = _survivor_turns_left
-	if _survivor_turns_left > 0:
+	var left: int = _survivor.count_down()
+	# 同步倒地计时（唯一真相仍是幸存者计时，倒地计时只是它的镜像）
+	_downed_turns_left = left
+	if left > 0:
 		return false
 	force_death()
 	return true
@@ -454,6 +637,38 @@ func side_weapon_id() -> String:
 	return _side_weapon_id
 
 
+## 当前手持武器槽位（main / side），只读查询。
+func held_weapon_slot() -> String:
+	return _held_weapon_slot
+
+
+## 显式设置手持槽位（走查/测试/快照恢复）；只接受 main / side（兼容旧 UI 命名 secondary）。
+func set_held_weapon_slot(slot: String) -> void:
+	if slot == HELD_SLOT_SIDE or slot == "secondary":
+		_held_weapon_slot = HELD_SLOT_SIDE
+	elif slot == HELD_SLOT_MAIN:
+		_held_weapon_slot = HELD_SLOT_MAIN
+	else:
+		push_warning("UnitState.set_held_weapon_slot: 非法槽位 %s（u%d），保持 %s" % [
+			slot, unit_id, _held_weapon_slot])
+
+
+## 真实开火成功后由 CombatFireService 调用：把「最近一次开火使用的武器」记为当前手持槽位。
+## weapon.slot 由装配期写入（main/side）；测试中手工创建的 WeaponState 没有 slot 时按武器 id 与装备槽比对回退。
+func note_weapon_fired(weapon: WeaponState) -> void:
+	if weapon == null:
+		return
+	var slot: String = weapon.slot
+	if slot != HELD_SLOT_MAIN and slot != HELD_SLOT_SIDE and weapon.definition != null:
+		var wid: String = str(weapon.definition.id)
+		var matches_main: bool = _main_weapon_id == wid
+		var matches_side: bool = _side_weapon_id == wid
+		if matches_main != matches_side:
+			slot = HELD_SLOT_MAIN if matches_main else HELD_SLOT_SIDE
+	if slot == HELD_SLOT_MAIN or slot == HELD_SLOT_SIDE:
+		_held_weapon_slot = slot
+
+
 func armor_id() -> String:
 	return _armor_id
 
@@ -517,6 +732,40 @@ func setup(p_unit_id: int, p_side: int, config: Dictionary) -> void:
 	var shield_cap_value: float = float((setup["level3"] as Dictionary).get("shield_cap", 0.0))
 	if shield_cap_value > 0.0:
 		add_shield_skill_cap(shield_cap_value)
+	_setup_parts(config)
+	_death_visual = str(config.get("death_visual", "corpse"))
+	action_cycle.clear()
+	for raw_cycle_id: Variant in (config.get("action_cycle", []) as Array):
+		var cycle_id: String = str(raw_cycle_id)
+		if not cycle_id.is_empty():
+			action_cycle.append(cycle_id)
+
+
+## 多格 / 特殊部位 BOSS 预留（ARCHITECTURE.md §9.2）：读 unit JSON 的 parts[]（cells 是相对锚点的偏移）。
+## 没有 parts 字段 = 1×1 无部位（现有一切单位都是这样）。数据面在生产内容里尚未启用。
+func _setup_parts(config: Dictionary) -> void:
+	_parts.clear()
+	var raw_parts: Variant = config.get("parts", null)
+	if not (raw_parts is Array):
+		return
+	for raw: Variant in (raw_parts as Array):
+		if not (raw is Dictionary):
+			continue
+		var p: Dictionary = raw as Dictionary
+		var part_id: String = str(p.get("id", ""))
+		if part_id.is_empty():
+			push_error("UnitState._setup_parts: 部位缺 id（%s）" % str(p))
+			continue
+		var cells: Array[Vector2i] = []
+		for raw_cell: Variant in (p.get("cells", []) as Array):
+			if raw_cell is Array and (raw_cell as Array).size() == 2:
+				cells.append(Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1])))
+		if cells.is_empty():
+			push_error("UnitState._setup_parts: 部位 %s 没有格" % part_id)
+			continue
+		var part_hp_max: int = int(p.get("hp_max", p.get("hp", 0)))
+		var part_hp: int = int(p.get("hp", part_hp_max))
+		_parts.append({"id": part_id, "cells": cells, "hp": part_hp, "hp_max": part_hp_max})
 
 
 func _apply_attribute_section(section: Dictionary) -> void:
@@ -680,6 +929,8 @@ func apply_damage(amount: float) -> DamageOutcome:
 	outcome.hp_after = _hp
 	if not is_active() or amount <= 0.0 or is_untargetable():
 		return outcome
+	if _try_avoid_damage(outcome):
+		return outcome
 	var fixed_incoming: int = incoming_damage_fixed()
 	if fixed_incoming > 0:
 		amount = minf(amount, float(fixed_incoming))
@@ -699,6 +950,7 @@ func apply_damage(amount: float) -> DamageOutcome:
 	_hp = maxi(0, _hp - hp_loss)
 	outcome.hp_damage = hp_loss
 	outcome.hp_after = _hp
+	_note_hp_drop_authority_era()
 
 	if _hp <= 0:
 		_handle_zero_hp(outcome)
@@ -712,12 +964,15 @@ func apply_direct_hp_loss(amount: int) -> DamageOutcome:
 	outcome.hp_after = _hp
 	if not is_active() or amount <= 0 or is_untargetable():
 		return outcome
+	if _try_avoid_damage(outcome):
+		return outcome
 	var fixed_incoming: int = incoming_damage_fixed()
 	if fixed_incoming > 0:
 		amount = mini(amount, fixed_incoming)
 	_hp = maxi(0, _hp - amount)
 	outcome.hp_damage = amount
 	outcome.hp_after = _hp
+	_note_hp_drop_authority_era()
 	if _hp <= 0:
 		_handle_zero_hp(outcome)
 	return outcome
@@ -761,8 +1016,8 @@ func get_downed_turns_left() -> int:
 func death_countdown() -> int:
 	if _is_dead or _left_battle or _is_retreating:
 		return -1
-	if _survivor_turns_left >= 0:
-		return _survivor_turns_left
+	if _survivor.is_survivor():
+		return _survivor.turns_left()
 	if _is_downed:
 		return _downed_turns_left
 	return -1
@@ -881,29 +1136,91 @@ func set_shield(value: float) -> void:
 # ---------------------------------------------------------------- 延迟区域轰炸（待落弹）
 
 ## 唯一写入口：施法动作把「下回合开始时落弹」的区域登记到施法者自己身上。
+## 一个施放者可以同时挂 N 个落弹区（火力支援 = 3 个 3×3），每个区各自有中心 / 格 / 伤害 / label。
 ## cells 只接受 Vector2i（越界格子由施法方按 GridState 过滤）；非法数据 push_error 并拒绝。
-func set_area_strike(p_center: Vector2i, p_cells: Array, p_damage: int, p_label: String = "") -> void:
+func add_area_strike(p_center: Vector2i, p_cells: Array, p_damage: int, p_label: String = "") -> void:
 	var cells: Array = []
 	for raw: Variant in p_cells:
 		if raw is Vector2i:
 			cells.append(raw)
 	if cells.is_empty() or p_damage <= 0:
-		push_error("UnitState.set_area_strike: 非法打击数据（cells=%d damage=%d）" % [cells.size(), p_damage])
+		push_error("UnitState.add_area_strike: 非法打击数据（cells=%d damage=%d）" % [cells.size(), p_damage])
 		return
-	_area_strike = {"center": p_center, "cells": cells, "damage": p_damage, "label": p_label}
+	_pending_strikes.add(p_center, cells, p_damage, p_label)
 
 
 func has_area_strike() -> bool:
-	return not _area_strike.is_empty()
+	return not _pending_strikes.is_empty()
 
 
-## 只读副本（表现层/测试/执行动作都读这一份）。
-func area_strike() -> Dictionary:
-	return _area_strike.duplicate(true)
+## 只读副本（表现层/测试/执行动作都读这一份）：按登记顺序返回每个落弹区。
+func area_strikes() -> Array:
+	return _pending_strikes.zones()
 
 
-func clear_area_strike() -> void:
-	_area_strike.clear()
+func clear_area_strikes() -> void:
+	_pending_strikes.clear()
+
+
+## 多格 / 特殊部位预留（ARCHITECTURE.md §9.2）：部位数据（相对锚点的偏移 + 部位 hp）。无部位 = 空。
+var _parts: Array = []
+
+
+## 多格 / 特殊部位预留（ARCHITECTURE.md §9.2/§9.3）：命中格相对锚点的偏移是否落在某个部位上。
+## 返回部位状态只读副本（id / cells / hp / hp_max）；不在任何部位上 → {}（= 整只单位）。
+func part_at_offset(offset: Vector2i) -> Dictionary:
+	for raw: Variant in _parts:
+		var part: Dictionary = raw as Dictionary
+		if (part.get("cells", []) as Array).has(offset):
+			return part.duplicate(true)
+	return {}
+
+
+## 多格 / 特殊部位预留（ARCHITECTURE.md §9.3）：部位血量快照（只读副本）。1×1 无部位 → 空数组。
+func parts_state() -> Array:
+	return _parts.duplicate(true)
+
+
+## 多格 / 特殊部位预留（ARCHITECTURE.md §9.3）：对部位造成伤害 —— **只改部位 hp，不碰本体 HP / 护盾**（归集规则待 §9.4 数据面）。
+## 返回实际扣掉的部位 hp（0 = 没有这个部位 / 伤害 <= 0 / 已空）。PART_DAMAGED / PART_DESTROYED 事件随 §9.4 一起接。
+func apply_part_damage(part_id: String, amount: float) -> int:
+	if amount <= 0.0:
+		return 0
+	for raw: Variant in _parts:
+		var part: Dictionary = raw as Dictionary
+		if str(part.get("id", "")) != part_id:
+			continue
+		var before: int = int(part.get("hp", 0))
+		var after: int = maxi(0, before - int(round(amount)))
+		part["hp"] = after
+		return before - after
+	return 0
+
+
+## 存档用：部位只存 id + hp（cells / hp_max 来自单位配置，随 setup 重建）。
+func _parts_save_list() -> Array:
+	var out: Array = []
+	for raw: Variant in _parts:
+		var part: Dictionary = raw as Dictionary
+		out.append({"id": str(part.get("id", "")), "hp": int(part.get("hp", 0))})
+	return out
+
+
+## 读档：把存档里的部位 hp 按 id 写回（找不到的 id 忽略）。
+func _restore_parts_from_save(data: Dictionary) -> void:
+	var saved: Variant = data.get("parts", null)
+	if not (saved is Array) or _parts.is_empty():
+		return
+	for raw: Variant in (saved as Array):
+		if not (raw is Dictionary):
+			continue
+		var saved_part: Dictionary = raw as Dictionary
+		var sid: String = str(saved_part.get("id", ""))
+		for raw_part: Variant in _parts:
+			var part: Dictionary = raw_part as Dictionary
+			if str(part.get("id", "")) != sid:
+				continue
+			part["hp"] = clampi(int(saved_part.get("hp", part.get("hp", 0))), 0, int(part.get("hp_max", 0)))
 
 
 ## 延迟单体攻击（翔坠）：登记/读取/清除。
@@ -911,19 +1228,19 @@ func set_delayed_strike(p_radius: float, p_damage: int, p_label: String = "") ->
 	if p_radius <= 0.0 or p_damage <= 0:
 		push_error("UnitState.set_delayed_strike: 非法数据（radius=%.2f damage=%d）" % [p_radius, p_damage])
 		return
-	_delayed_strike = {"radius": p_radius, "damage": p_damage, "label": p_label}
+	_pending_strikes.set_delayed(p_radius, p_damage, p_label)
 
 
 func has_delayed_strike() -> bool:
-	return not _delayed_strike.is_empty()
+	return _pending_strikes.has_delayed()
 
 
 func delayed_strike() -> Dictionary:
-	return _delayed_strike.duplicate(true)
+	return _pending_strikes.delayed()
 
 
 func clear_delayed_strike() -> void:
-	_delayed_strike.clear()
+	_pending_strikes.clear_delayed()
 
 
 ## 嘲讽标记：被谁（source_id）在什么技能（label）下嘲讽。
@@ -968,12 +1285,201 @@ func consume_next_attack_evasion() -> float:
 	return bonus
 
 
-## 死亡/倒地/撤退/离场时统一清掉所有待结算状态（待落弹/延迟单体/嘲讽/闪避加成）。
+## 常驻最终闪避加成（沧桑 +0.45）：每次受击都生效、不消耗。
+func set_static_evasion_bonus(bonus: float) -> void:
+	_static_evasion_bonus = maxf(0.0, bonus)
+
+
+func static_evasion_bonus() -> float:
+	return _static_evasion_bonus
+
+
+## 近距离最终闪避（腾挪）：直线距离 < radius 的敌人攻击时额外 +bonus。
+func set_near_evasion(radius: float, bonus: float) -> void:
+	if radius <= 0.0 or bonus <= 0.0:
+		_near_evasion.clear()
+		return
+	_near_evasion = {"radius": radius, "bonus": bonus}
+
+
+func evasion_bonus_vs_distance(distance_tiles: float) -> float:
+	var total: float = _static_evasion_bonus
+	if not _near_evasion.is_empty() and distance_tiles < float(_near_evasion.get("radius", 0.0)):
+		total += float(_near_evasion.get("bonus", 0.0))
+	return total
+
+
+## 专注：配置倍率表 / 查询对某目标「这一次命中」的倍率 / 记录一次命中。
+func configure_focus(multipliers: Array) -> void:
+	_focus_multipliers.clear()
+	for raw: Variant in multipliers:
+		_focus_multipliers.append(maxf(1.0, float(raw)))
+
+
+func has_focus() -> bool:
+	return not _focus_multipliers.is_empty()
+
+
+func focus_multiplier_for(target_id: int) -> float:
+	if _focus_multipliers.is_empty():
+		return 1.0
+	var hits: int = int(_focus_hits.get(str(target_id), _focus_hits.get(target_id, 0)))
+	var index: int = mini(hits, _focus_multipliers.size() - 1)
+	return _focus_multipliers[index]
+
+
+func record_focus_hit(target_id: int) -> void:
+	if _focus_multipliers.is_empty():
+		return
+	var key: String = str(target_id)
+	_focus_hits[key] = int(_focus_hits.get(key, 0)) + 1
+
+
+## 脚底抹油：地形前缀配置 / 回合结束标记 / 下一大回合激活。
+func configure_slip(prefixes: Array) -> void:
+	_slip_terrain_prefixes.clear()
+	for raw: Variant in prefixes:
+		_slip_terrain_prefixes.append(str(raw))
+
+
+func has_slip_passive() -> bool:
+	return not _slip_terrain_prefixes.is_empty()
+
+
+func slip_matches_terrain(terrain_name: String) -> bool:
+	if terrain_name.is_empty():
+		return false
+	for prefix: String in _slip_terrain_prefixes:
+		if not prefix.is_empty() and terrain_name.begins_with(prefix):
+			return true
+	return false
+
+
+func mark_slip_ready() -> void:
+	_slip_ready = true
+
+
+func is_slip_ready() -> bool:
+	return _slip_ready
+
+
+## 大回合开始时调用（TurnManager.begin_round）：ready → active。
+func consume_slip_ready() -> bool:
+	if not _slip_ready:
+		return false
+	_slip_ready = false
+	_slip_active = true
+	return true
+
+
+func is_slip_active() -> bool:
+	return _slip_active
+
+
+func end_slip_turn() -> void:
+	_slip_active = false
+	attributes.remove_modifier("passive:jeremia_slip_speed")
+
+
+## Hediff 派生的通用规则查询 ------------------------------------------------
+
+## 网困等：持有 immobilize 的 Hediff 时不能主动移动。
+func is_immobilized() -> bool:
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null and hediff.definition.immobilize:
+			return true
+	return false
+
+
+## 最终闪避率乘数（网困 0.5；无则为 1.0）：多个 Hediff 连乘。
+func final_evasion_multiplier() -> float:
+	var factor: float = 1.0
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null:
+			factor *= hediff.definition.final_evasion_multiplier
+	return maxf(0.0, factor)
+
+
+## 攻击方最终命中率乘数（翔闪飞行 0.8；无则为 1.0）：多个 Hediff 连乘。
+func shot_chance_multiplier() -> float:
+	var factor: float = 1.0
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null:
+			factor *= hediff.definition.shot_chance_multiplier
+	return maxf(0.0, factor)
+
+
+func blink_on_damage_chance() -> float:
+	var chance: float = 0.0
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null:
+			chance = maxf(chance, hediff.definition.blink_on_damage_chance)
+	return clampf(chance, 0.0, 1.0)
+
+
+func blink_on_damage_range() -> int:
+	var max_range: int = 0
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition != null and hediff.definition.blink_on_damage_chance > 0.0:
+			max_range = maxi(max_range, hediff.definition.blink_on_damage_range)
+	return max_range
+
+
+## 拥有者回合开始：找出「要花整回合解开」的 Hediff（网困），移除它们并返回 id 列表。
+## 唯一调用点：TurnStartAction（回合开始把本回合 AP 压到 0）。
+func consume_turn_skip_hediffs() -> Array[String]:
+	var removed: Array[String] = []
+	for hediff: HediffInstance in _hediffs.duplicate():
+		if hediff.definition != null and hediff.definition.lose_turn_to_remove:
+			removed.append(hediff.definition.id)
+			_remove_hediff(hediff)
+	return removed
+
+
+## Hediff 覆盖表现（表现层只读）：[{id, texture, style, scale}]；数据来自 HediffDefinition.overlay_texture / overlay_style。
+func hediff_overlays() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for hediff: HediffInstance in _hediffs:
+		if hediff.definition == null:
+			continue
+		if hediff.definition.overlay_texture.is_empty() and hediff.definition.overlay_style.is_empty():
+			continue
+		out.append({"id": hediff.definition.id, "texture": hediff.definition.overlay_texture,
+			"style": hediff.definition.overlay_style, "scale": hediff.definition.overlay_scale})
+	return out
+
+
+## 受伤规避回调安装（唯一安装点：BattleSession._ensure_damage_hooks）。
+func set_damage_avoid_hook(hook: Callable) -> void:
+	_damage_avoid_hook = hook
+
+
+func has_damage_avoid_hook() -> bool:
+	return _damage_avoid_hook.is_valid()
+
+
+## 受伤规避（翔闪）：回调由 BattleSession 安装；返回 true 表示这一次伤害已被完全规避。
+func _try_avoid_damage(outcome: DamageOutcome) -> bool:
+	if not _damage_avoid_hook.is_valid():
+		return false
+	if bool(_damage_avoid_hook.call()):
+		outcome.avoided = true
+		return true
+	return false
+
+
+## 死亡/倒地/撤退/离场时统一清掉所有待结算状态（待落弹/延迟单体/嘲讽/闪避加成/脚底抹油）。
 func _clear_pending_states() -> void:
-	_area_strike.clear()
-	_delayed_strike.clear()
+	_pending_strikes.clear()
+	_pending_strikes.clear_delayed()
 	_taunt.clear()
+	_authority_era_turns = 0
+	_move_only_turn = false
 	_evasion_next_attack_bonus = 0.0
+	if _slip_active:
+		_slip_active = false
+		attributes.remove_modifier("passive:jeremia_slip_speed")
+	_slip_ready = false
 
 
 # ---------------------------------------------------------------- 监视 / 蹲伏
@@ -1002,12 +1508,22 @@ func clear_hediffs_by_crouch() -> Array[String]:
 # ---------------------------------------------------------------- Hediff
 
 ## 施加或刷新一个 Hediff（B5：叠满只刷新持续时间）。
+## 同名不同后缀的 Hediff 属于同一族（燃烧 / 燃烧·III）：新的顶掉旧的（用户 2026-12-28 口径）。
 func apply_hediff(definition: HediffDefinition) -> HediffInstance:
 	for hediff: HediffInstance in _hediffs:
 		if hediff.definition.id == definition.id:
 			hediff.reapply()
 			_sync_hediff_modifier(hediff)
 			return hediff
+	var new_family: String = definition.family_key()
+	if not new_family.is_empty():
+		var replaced: Array[HediffInstance] = []
+		for hediff: HediffInstance in _hediffs:
+			if hediff.definition != null and hediff.definition.id != definition.id \
+					and hediff.definition.family_key() == new_family:
+				replaced.append(hediff)
+		for old: HediffInstance in replaced:
+			_remove_hediff(old)
 
 	var new_hediff: HediffInstance = HediffInstance.new(definition)
 	new_hediff.source_id = "hediff:%s:%d" % [definition.id, unit_id]
@@ -1067,7 +1583,11 @@ func settle_hediff_at(index: int) -> int:
 	if index < 0 or index >= _hediffs.size():
 		return 0
 	var hediff: HediffInstance = _hediffs[index]
-	var damage: int = hediff.tick_damage()
+	# 条件扣血按结算当下的护盾 / 护甲判断（真实伤害仍直接扣 HP，不消耗盾/甲）。
+	var damage: int = hediff.tick_damage_for(get_shield(), attributes.get_final(AttributeSet.ARMOR))
+	# 免疫族（vol5 生化兵【滤毒罐】：免疫「中毒」族伤害）→ 持续伤害记 0，Hediff 本身照常计时/到期
+	if damage > 0 and hediff.definition != null and is_immune_to_family(hediff.definition.family_key()):
+		damage = 0
 	var dealt: int = 0
 	if damage > 0 and is_active():
 		dealt = apply_direct_hp_loss(damage).hp_damage
@@ -1120,167 +1640,19 @@ func restore_skill_cds(table: Dictionary) -> void:
 
 
 func to_dict() -> Dictionary:
-	var hediffs: Array = []
-	for hediff: HediffInstance in _hediffs:
-		hediffs.append(hediff.to_dict())
-	return {
-		"unit_id": unit_id,
-		"side": side,
-		"attributes": attributes.to_dict(),
-		"hp": _hp,
-		"ap": _ap,
-		"will": _will,
-		"shield": _shield,
-		"shield_skill_caps": _shield_skill_caps.duplicate(),
-		"hediffs": hediffs,
-		"is_downed": _is_downed,
-		"downed_turns_left": _downed_turns_left,
-		"is_retreating": _is_retreating,
-		"is_dead": _is_dead,
-		"on_overwatch": _on_overwatch,
-		"main_weapon": _main_weapon_id,
-		"side_weapon": _side_weapon_id,
-		"armor": _armor_id,
-		"armor_pierced": _armor_pierced,
-		"pending_combo_shots": _pending_combo_shots,
-		"gear": _gear_id,
-		"skill_uses": _skill_uses.duplicate(true),
-		"rank": rank,
-		"element": element,
-		"passives": _passives.duplicate(),
-		"skill_cd": _skill_cd.duplicate(true),
-		"flying": _flying,
-		"flying_shots": _flying_shots,
-		"scripted_idle": _scripted_idle,
-		"carrying": _carrying_id,
-		"carried_by": _carried_by_id,
-		"carried_from_cell": [_carried_from_cell.x, _carried_from_cell.y],
-		"survivor_turns_left": _survivor_turns_left,
-		"left_battle": _left_battle,
-		"controlled_by": _controlled_by,
-		"controlled_ids": _controlled_ids.duplicate(),
-		"area_strike": _area_strike_to_dict(),
-		"delayed_strike": _delayed_strike.duplicate(true),
-		"taunt": _taunt.duplicate(true),
-		"evasion_next_attack_bonus": _evasion_next_attack_bonus,
-		"imbalance_loss_per_tile": _imbalance_loss_per_tile,
-	}
-
-
-## 待落弹状态 → JSON 友好结构（Vector2i 拆成 [x,y]）。
-func _area_strike_to_dict() -> Dictionary:
-	if _area_strike.is_empty():
-		return {}
-	var cells: Array = []
-	for raw: Variant in (_area_strike.get("cells", []) as Array):
-		if raw is Vector2i:
-			cells.append([raw.x, raw.y])
-	var center: Vector2i = _area_strike.get("center", Vector2i.ZERO)
-	return {
-		"center": [center.x, center.y],
-		"cells": cells,
-		"damage": int(_area_strike.get("damage", 0)),
-		"label": str(_area_strike.get("label", "")),
-	}
+	var out: Dictionary = UnitSerializer.to_dict(self)
+	# 多格 / 特殊部位预留（ARCHITECTURE.md §9.3）：部位 hp 随存档走；**没有部位的单位不写这个键**（现有存档/to_dict 形状不变）
+	if not _parts.is_empty():
+		out["parts"] = _parts_save_list()
+	# 固定行动循环游标：只有带 action_cycle 的单位（BOSS）才写，普通单位 to_dict 形状不变
+	if not action_cycle.is_empty() or action_cycle_cursor != 0:
+		out["action_cycle_cursor"] = action_cycle_cursor
+	return out
 
 
 ## definition_lookup 接受 hediff_id 返回 HediffDefinition（由配置表提供）。
 func load_from_dict(data: Dictionary, definition_lookup: Callable) -> bool:
-	unit_id = int(data.get("unit_id", -1))
-	side = int(data.get("side", Side.PLAYER))
-	attributes.load_from_dict(data.get("attributes", {}) as Dictionary)
-	_hp = int(data.get("hp", 0))
-	_ap = int(data.get("ap", 0))
-	_will = float(data.get("will", 0.0))
-	_shield = float(data.get("shield", 0.0))
-
-	_shield_skill_caps.clear()
-	for cap: Variant in (data.get("shield_skill_caps", []) as Array):
-		_shield_skill_caps.append(float(cap))
-
-	_hediffs.clear()
-	for entry: Dictionary in (data.get("hediffs", []) as Array):
-		var definition: HediffDefinition = definition_lookup.call(str(entry.get("id", ""))) as HediffDefinition
-		if definition == null:
-			continue
-		var hediff: HediffInstance = HediffInstance.new(
-			definition,
-			int(entry.get("stacks", 1)),
-			int(entry.get("remaining_turns", 1))
-		)
-		hediff.source_id = str(entry.get("source_id", ""))
-		_hediffs.append(hediff)
-		_sync_hediff_modifier(hediff)
-
-	_is_downed = bool(data.get("is_downed", false))
-	_downed_turns_left = int(data.get("downed_turns_left", 0))
-	_is_retreating = bool(data.get("is_retreating", false))
-	_is_dead = bool(data.get("is_dead", false))
-	_on_overwatch = bool(data.get("on_overwatch", false))
-	_main_weapon_id = str(data.get("main_weapon", ""))
-	_side_weapon_id = str(data.get("side_weapon", ""))
-	_armor_id = str(data.get("armor", ""))
-	_armor_pierced = float(data.get("armor_pierced", 0.0))
-	_pending_combo_shots = maxi(0, int(data.get("pending_combo_shots", 0)))
-	_gear_id = str(data.get("gear", ""))
-	# JSON 里整数会读成 float：技能次数/CD 是计数器，回填时必须还原成 int，
-	# 否则「存前 int / 读回 float」会让逐项对拍永远差一格（2026-12-06 存档对拍实验抓到）。
-	_skill_uses = _restore_int_fields(data.get("skill_uses", {}) as Dictionary,
-		["uses_left", "uses_max"])
-	rank = str(data.get("rank", "Normal"))
-	element = str(data.get("element", ""))
-	_passives.clear()
-	for passive: Variant in (data.get("passives", []) as Array):
-		_passives.append(str(passive))
-	restore_skill_cds(data.get("skill_cd", {}) as Dictionary)
-	_flying = bool(data.get("flying", false))
-	_flying_shots = int(data.get("flying_shots", -1))
-	_scripted_idle = bool(data.get("scripted_idle", false))
-	_survivor_turns_left = int(data.get("survivor_turns_left", -1))
-	_carrying_id = int(data.get("carrying", -1))
-	_carried_by_id = int(data.get("carried_by", -1))
-	_carried_from_cell = Vector2i(-1, -1)
-	var carried_from_raw: Variant = data.get("carried_from_cell", null)
-	if carried_from_raw is Array and (carried_from_raw as Array).size() == 2:
-		_carried_from_cell = Vector2i(
-			int((carried_from_raw as Array)[0]), int((carried_from_raw as Array)[1]))
-	_left_battle = bool(data.get("left_battle", false))
-	_controlled_by = int(data.get("controlled_by", -1))
-	_controlled_ids.clear()
-	for id: Variant in (data.get("controlled_ids", []) as Array):
-		_controlled_ids.append(int(id))
-	_area_strike.clear()
-	var strike_raw: Variant = data.get("area_strike", {})
-	if strike_raw is Dictionary and not (strike_raw as Dictionary).is_empty():
-		var strike_dict: Dictionary = strike_raw as Dictionary
-		var strike_cells: Array = []
-		for raw_cell: Variant in (strike_dict.get("cells", []) as Array):
-			if raw_cell is Array and (raw_cell as Array).size() == 2:
-				strike_cells.append(Vector2i(int((raw_cell as Array)[0]), int((raw_cell as Array)[1])))
-		var center_raw: Variant = strike_dict.get("center", [0, 0])
-		var center: Vector2i = Vector2i.ZERO
-		if center_raw is Array and (center_raw as Array).size() == 2:
-			center = Vector2i(int((center_raw as Array)[0]), int((center_raw as Array)[1]))
-		var strike_damage: int = int(strike_dict.get("damage", 0))
-		if not strike_cells.is_empty() and strike_damage > 0:
-			_area_strike = {"center": center, "cells": strike_cells, "damage": strike_damage,
-				"label": str(strike_dict.get("label", ""))}
-	_delayed_strike.clear()
-	var delayed_raw: Variant = data.get("delayed_strike", {})
-	if delayed_raw is Dictionary and not (delayed_raw as Dictionary).is_empty():
-		var delayed_dict: Dictionary = delayed_raw as Dictionary
-		if float(delayed_dict.get("radius", 0.0)) > 0.0 and int(delayed_dict.get("damage", 0)) > 0:
-			_delayed_strike = {"radius": float(delayed_dict.get("radius", 0.0)),
-				"damage": int(delayed_dict.get("damage", 0)), "label": str(delayed_dict.get("label", ""))}
-	_taunt.clear()
-	var taunt_raw: Variant = data.get("taunt", {})
-	if taunt_raw is Dictionary and not (taunt_raw as Dictionary).is_empty():
-		var taunt_dict: Dictionary = taunt_raw as Dictionary
-		_taunt = {"source_id": int(taunt_dict.get("source_id", -1)), "label": str(taunt_dict.get("label", ""))}
-	_evasion_next_attack_bonus = maxf(0.0, float(data.get("evasion_next_attack_bonus", 0.0)))
-	_imbalance_loss_per_tile = maxi(0, int(data.get("imbalance_loss_per_tile", 0)))
-	if _is_dead or _is_retreating or _left_battle or _is_downed:
-		_clear_pending_states()
-	if _armor_pierced > 0.0:
-		attributes.set_modifier("armor_pierce", {AttributeSet.ARMOR: -_armor_pierced}, {}, {})
-	return true
+	var ok: bool = UnitSerializer.load_from_dict(self, data, definition_lookup)
+	_restore_parts_from_save(data)
+	action_cycle_cursor = maxi(0, int(data.get("action_cycle_cursor", 0)))
+	return ok

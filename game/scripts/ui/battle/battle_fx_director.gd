@@ -13,6 +13,8 @@ var loop_effects: Dictionary = {}
 var status_effects: Dictionary = {}
 ## uid -> 被嘲讽时持续循环的节点（数据：unit.taunt().label → skill_effects 的 persistent_taunt）
 var taunt_effects: Dictionary = {}
+## "uid:hediff_id" -> Hediff 持续期间挂在单位身上的循环特效（数据：skill_effects 条目的 hediff_persistent）
+var hediff_effects: Dictionary = {}
 ## uid -> {node, expires_ms, skill_id}（大风车等「移动期间循环」的临时循环）
 var travel_effects: Dictionary = {}
 
@@ -188,6 +190,39 @@ func sync_status_effects() -> void:
 			_effect_layer.stop_loop(status_effects[key])
 			status_effects.erase(key)
 
+	# Hediff 持续状态特效（中毒·III / 燃烧·III / 旧燃烧）：Hediff 存在期间循环播放并跟随小人，
+	# 移除后（到期 / 蹲伏 / 同族被新 Hediff 顶掉）在下一次 sync 自动收掉。数据在 skill_effects.json。
+	var alive_hediff: Dictionary = {}
+	for unit: UnitState in _scenario.units:
+		if unit == null or not unit.is_active():
+			continue
+		var cell: Vector2i = _grid.get_cell_of(unit.unit_id)
+		if cell.x < 0:
+			continue
+		for raw_hediff: Variant in unit.get_hediffs():
+			var hediff: HediffInstance = raw_hediff as HediffInstance
+			if hediff == null or hediff.definition == null:
+				continue
+			var hid: String = str(hediff.definition.id)
+			var effect: Dictionary = _effect_layer.effect_of(hid)
+			if effect.is_empty() or not bool(effect.get("hediff_persistent", false)):
+				continue
+			var key: String = "%d:%s" % [unit.unit_id, hid]
+			var node: Node = hediff_effects.get(key, null)
+			if node == null or not is_instance_valid(node):
+				node = _effect_layer.spawn_persistent(hid, _visual_pos(unit.unit_id, cell))
+				if node != null:
+					node.set_meta("fx_effect", hid)
+					node.set_meta("fx_kind", "hediff")
+					hediff_effects[key] = node
+			if node != null and is_instance_valid(node):
+				node.global_position = _visual_pos(unit.unit_id, cell)
+				alive_hediff[key] = node
+	for key: String in hediff_effects.keys():
+		if not alive_hediff.has(key):
+			_effect_layer.stop_loop(hediff_effects[key])
+			hediff_effects.erase(key)
+
 	var now: int = Time.get_ticks_msec()
 	for uid: int in travel_effects.keys():
 		var entry: Dictionary = travel_effects[uid] as Dictionary
@@ -280,6 +315,29 @@ func _apply_event_rule(rule: Dictionary, event: BattleEvent) -> void:
 				_warn_once("area_fail:" + effect_id, "区域爆炸特效没有创建（%s）" % effect_id)
 				return
 			_log_fx("fx_event:area:%s:%d" % [effect_id, made])
+		"line_sweep":
+			# 翔风剑：cells = 若干整行 + 整列 → 每行/每列一条直线灵剑（横：左→右；纵：上→下）
+			var line_cells: Array = event.cells
+			if line_cells.is_empty():
+				_warn_once("lines_empty:" + effect_id, "AREA_STRIKE 事件没有 cells（%s）" % effect_id)
+				return
+			var made_lines: int = _effect_layer.play_lines(effect_id, line_cells)
+			if made_lines <= 0:
+				_warn_once("lines_fail:" + effect_id, "直线特效没有创建（%s）" % effect_id)
+				return
+			_log_fx("fx_event:line_sweep:%s:%d" % [effect_id, made_lines])
+		"ray_sweep":
+			# 偏差打击（bug 2）：cells = 一条从 Boss 向外排序的 45° 射线格 → 一枚剑气从 Boss 沿射线飞出
+			var ray_cells: Array = event.cells
+			if ray_cells.is_empty():
+				_warn_once("rays_empty:" + effect_id, "AREA_STRIKE 事件没有 cells（%s）" % effect_id)
+				return
+			var ray_origin: Vector2i = _grid.get_cell_of(event.unit_id) if _grid != null else Vector2i(-1, -1)
+			var made_rays: int = _effect_layer.play_rays(effect_id, ray_cells, ray_origin)
+			if made_rays <= 0:
+				_warn_once("rays_fail:" + effect_id, "射线特效没有创建（%s）" % effect_id)
+				return
+			_log_fx("fx_event:ray_sweep:%s:%d" % [effect_id, made_rays])
 		"projectile":
 			var ends: Array = _rule_ends(event, at)
 			if ends.size() < 2:

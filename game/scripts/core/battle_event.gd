@@ -38,6 +38,9 @@ enum Kind {
 	AREA_STRIKE,
 	SHIELD_DAMAGED,
 	ARMOR_BLOCKED,
+	# 多格 / 特殊部位 BOSS 预留（ARCHITECTURE.md §9.4）：部位受损 / 部位被打空。追加在末尾，老枚举值不变。
+	PART_DAMAGED,
+	PART_DESTROYED,
 }
 
 
@@ -107,6 +110,8 @@ static func kind_name(p_kind: int) -> String:
 		Kind.AREA_STRIKE: return "AREA_STRIKE"
 		Kind.SHIELD_DAMAGED: return "SHIELD_DAMAGED"
 		Kind.ARMOR_BLOCKED: return "BLOCK"
+		Kind.PART_DAMAGED: return "PART_DAMAGED"
+		Kind.PART_DESTROYED: return "PART_DESTROYED"
 		_: return "UNKNOWN"
 
 

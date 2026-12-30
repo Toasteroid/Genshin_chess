@@ -250,6 +250,8 @@ func play_events() -> void:
 				if hud.turn_banner != null and started != null:
 					hud.turn_banner.show_turn(scenario.name_of(event.unit_id), started.side)
 				if started != null:
+					# 回合开始会移回合类 hediff（如【被困网中】整回合解网）：刷新视图让覆盖层随 hediff 一起消失
+					host._refresh_view(started.unit_id)
 					# 我方行动完之后，镜头先停 1 秒再切到下一个人（用户 2026-12-06）
 					host._focus_camera_on_turn(started, host.camera_delay_for_next_turn())
 					host.note_turn_end_side(-1)
@@ -284,6 +286,9 @@ func play_events() -> void:
 				# （真机 2026-12-05 截图：虚线起点不在敌人脚下）。
 				# 关键：等走位动画播完，再处理同一批里的后续事件
 				await host._move_view(event.unit_id)
+				# 传送型移动（翔闪 / 来去无踪）：寻路缓存按新位置整体重建（AStar 占用是缓存的）
+				if event.text == "blink" or event.text == "vanishing":
+					host._rebuild_pathfinder()
 				# 走位动画结束：移动期间循环的特效（大风车）收掉。
 				host._fx_stop_travel_loop(event.unit_id)
 				# 动画结束后格子才是最终格，此时按新格子重算意图（走位期间那条计划已经清掉）
@@ -353,6 +358,11 @@ func play_events() -> void:
 						and host._pending_enemy_target >= 0 \
 						and affected == host._pending_enemy_target:
 					host._pending_enemy_hit = true
+				# 颅具链枷：每段连接特效完整循环 1 遍后再播下一段（flail:1..N 逐段事件）。
+				# 不等待会把 N 个连接节点在同一帧叠在一起，看起来只播了一次（2026-12-27 用户报障）。
+				if event.kind == BattleEvent.Kind.DAMAGE_DEALT and event.text.begins_with("flail:") \
+						and host.pacing_enabled and host.flail_segment_fx_seconds > 0.0:
+					await host.get_tree().create_timer(host.flail_segment_fx_seconds).timeout
 
 
 

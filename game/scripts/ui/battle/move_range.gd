@@ -41,13 +41,16 @@ var _tiers: Dictionary = {}   # Vector2i -> Tier
 
 ## 算一次移动范围。pathfinder 未就绪时返回空范围（不抛异常）。
 ## `scanned_cells` 语义（T-222 起）：BFS **访问过的格数（含起点）**，只作诊断。
+## pass_side >= 0：同阵营单位（友军）可穿过、不可停留（用户 2026-12-30 第 2 轮 bug 7）；
+## 与 BattlePathfinder.find_path(..., pass_side) 走同一个固体公式（单一真相）。
 static func compute(
 	pathfinder: BattlePathfinder,
 	from_cell: Vector2i,
 	p_speed: int,
 	p_ap: int,
 	ignore_units: bool = false,
-	grid: GridState = null
+	grid: GridState = null,
+	pass_side: int = -1
 ) -> MoveRange:
 	var out: MoveRange = MoveRange.new()
 	out.origin = from_cell
@@ -55,6 +58,8 @@ static func compute(
 	out.ap = p_ap
 	if pathfinder == null or not pathfinder.is_ready():
 		return out
+	# 先把固体刷到最新（GridState 脏格 + 占用单位状态：死亡/倒地/撤离/心控），与 A* 同一真相
+	pathfinder.refresh()
 	var size: Vector2i = pathfinder.grid_size()
 	if from_cell.x < 0 or from_cell.y < 0 or from_cell.x >= size.x or from_cell.y >= size.y:
 		return out
@@ -80,17 +85,15 @@ static func compute(
 				continue
 			if visited.has(next):
 				continue
-			var blocked: bool = pathfinder.is_terrain_solid(next) if ignore_units else pathfinder.solid(next)
+			var blocked: bool = pathfinder.solid_for(next, pass_side, ignore_units)
 			if blocked:
 				continue
 			if dir.x != 0 and dir.y != 0:
 				# 与 AStar 的 ONLY_IF_NO_OBSTACLES 一致：两侧正交格都要能走
 				var side_x: Vector2i = Vector2i(cell.x + dir.x, cell.y)
 				var side_y: Vector2i = Vector2i(cell.x, cell.y + dir.y)
-				if ignore_units:
-					if pathfinder.is_terrain_solid(side_x) or pathfinder.is_terrain_solid(side_y):
-						continue
-				elif pathfinder.solid(side_x) or pathfinder.solid(side_y):
+				if pathfinder.solid_for(side_x, pass_side, ignore_units) \
+						or pathfinder.solid_for(side_y, pass_side, ignore_units):
 					continue
 			visited[next] = steps + 1
 			out.scanned_cells += 1
@@ -101,7 +104,11 @@ static func compute(
 		var steps: int = int(visited[cell])
 		if steps <= 0:
 			continue
-		if ignore_units and grid != null and grid.get_occupant(cell) >= 0:
+		# 着陆点必须是「没人站的格」：倒地/死亡单位不阻挡**通行**（R-16，BFS 已经过它继续走），
+		# 但「点在站了单位（哪怕已死）的格上」在点击语义里永远不是移动（ClickRouter：活人=选中/瞄准，
+		# 死者=CLEAR），所以可达集合不能把这种格列为落点。
+		# （2026-12-31 vol5 全流程：AI 计划落到尸体格 (125,35) → 真实点击被判 CLEAR → 选中被清空 → move_range=null → 卡死）
+		if grid != null and grid.get_occupant(cell) >= 0:
 			continue
 		var cost: ApEconomy.Cost = ApEconomy.move_cost(steps, p_speed)
 		if not ApEconomy.can_purchase(p_ap, cost):

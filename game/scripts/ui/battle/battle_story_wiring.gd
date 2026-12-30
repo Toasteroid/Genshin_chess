@@ -22,9 +22,11 @@ static func scene_change_check(path: String) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
-## 剧本换 BGM 的播放规格：random_paths 非空 = 随机清单，否则按 path 播。
-static func bgm_spec(path: String, random_paths: Array) -> Dictionary:
-	return {"random": random_paths} if not random_paths.is_empty() else {"path": path}
+## 剧本换 BGM 的播放规格：random_paths 非空 = 随机清单，否则按 path 播；loop=false = 只播一遍（MV 段）。
+static func bgm_spec(path: String, random_paths: Array, loop: bool = true) -> Dictionary:
+	var spec: Dictionary = {"random": random_paths} if not random_paths.is_empty() else {"path": path}
+	spec["loop"] = loop
+	return spec
 
 
 ## 剧本跑完：临时交回「清空波次 = 胜利」的常规判定。
@@ -40,7 +42,7 @@ static func enable_victory(session: BattleSession, flow_gate: bool) -> bool:
 
 
 ## 建端口 + 启动宿主。hooks 需提供：
-##   scene_change(path) / bgm(path, random_paths) / beacon(cell, active) / lead(...)
+##   scene_change(path) / bgm(path, random_paths, loop) / beacon(cell, active) / lead(...)
 ##   ammo_refilled(unit_id) / camera_input(event) / finished()
 ## 返回 {port, host}；失败时 host 为 null 且已 push_error（不静默）。
 static func start(level_data: Dictionary, session: BattleSession, scenario: BattleScenario,

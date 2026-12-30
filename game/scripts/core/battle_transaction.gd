@@ -60,12 +60,25 @@ static func restore(snapshot: Dictionary, scenario, session, pathfinder = null,
 		wanted[int(entry.get("unit_id", -1))] = true
 
 	# 1) 快照之后新增的单位（如波次刷新/剧本生成）整体移出场景；表现层按 removed_unit_ids 清理视图。
-	for index: int in range(scenario.units.size() - 1, -1, -1):
+	#    必须走「整条单位记录回收」：scenario.discard_unit 清掉 _by_id/武器表等 + session 的单位表/行动轴/反应源，
+	#    否则下一波按 max_id+1 重新分配 id 时会撞上陈旧 _by_id → 报「unit_id 重复」永远刷不出来
+	#    （用户 2026-12-31 bug 1），固定 id 的剧本单位也会被旧记录/旧视图冒名（bug 3）。
+	var removed_ids: Array = report["removed_unit_ids"] as Array
+	var index: int = scenario.units.size() - 1
+	while index >= 0:
 		var unit: UnitState = scenario.units[index] as UnitState
 		if unit == null or not wanted.has(unit.unit_id):
 			if unit != null:
-				(report["removed_unit_ids"] as Array).append(unit.unit_id)
-			scenario.units.remove_at(index)
+				var removed_id: int = unit.unit_id
+				removed_ids.append(removed_id)
+				if session != null:
+					if session.turn_manager != null:
+						session.turn_manager.remove_unit(removed_id)
+					session.units.erase(unit)
+					if session.has_method("unregister_reactions_of"):
+						session.unregister_reactions_of(removed_id)
+				scenario.discard_unit(removed_id)
+		index -= 1
 
 	# 2) 网格整体恢复（占用/地形/门/家具）——由 GridState 所有者入口写回。
 	var grid_snapshot: Variant = snapshot.get("grid", null)

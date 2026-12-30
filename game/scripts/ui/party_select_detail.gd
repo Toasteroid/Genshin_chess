@@ -364,12 +364,15 @@ func _make_skill_row(skill: Dictionary) -> Control:
 	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(title_row)
 	title_row.add_child(StyleClass.label(str(skill.get("name", "")), 16, StyleClass.KIT_INK, true))
-	var cd_value: String = str(skill.get("cd", "PASSIVE"))
-	var passive: bool = cd_value.to_upper() == "PASSIVE"
+	# 主/被动唯一真相 = 技能 JSON 的 kind（用户 2026-12-30 报障：被动技能被错判成主动）。
+	# 旧代码用 cd == "PASSIVE" 猜 —— 但 16 个 kind=passive 的技能 cd 是 0 或缺失
+	# （anisya_chainsaw / jeremia_slip / maxim_opportunist / prasatige_* / semion_vicissitude 等）→ 全被显示成「主动 CD 0」。
+	var passive: bool = str(skill.get("kind", "active")) == "passive"
+	var cd_value: String = str(skill.get("cd", ""))
 	title_row.add_child(UiStyleClass.kit_pill("被动" if passive else "主动", Color.WHITE))
 	if not passive:
 		title_row.add_child(UiStyleClass.kit_pill("CD " + cd_value, Color(0.90, 0.95, 1.0)))
-	title_row.add_child(UiStyleClass.kit_pill(WidgetsClass.ap_text(skill.get("ap", 0)), Color.WHITE))
+		title_row.add_child(UiStyleClass.kit_pill(WidgetsClass.ap_text(skill.get("ap", 0)), Color.WHITE))
 	var desc: Label = StyleClass.label(str(skill.get("description", "")), 12, StyleClass.KIT_INK_DIM)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(430.0, 0.0)

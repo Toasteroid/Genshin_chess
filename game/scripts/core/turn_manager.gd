@@ -25,6 +25,8 @@ class TurnResult extends RefCounted:
 	var died: bool = false
 	var forced_retreat: bool = false
 	var skipped: bool = false
+	## 本回合整回合用于解网（网困）：AP 被压到 0
+	var turn_spent: bool = false
 
 
 var _units: Array[UnitState] = []
@@ -36,6 +38,11 @@ var _rng: DeterministicRng
 var _log: Array[String] = []
 ## 已经通过 wait() 预约了「结束时挪到轴末」而不是出轴
 var _pending_wait: bool = false
+## 行动轴白名单判定（Callable(unit_id) -> bool）。缺省 = 不做过滤（全部上轴）。
+## 用户 2026-12-31：我方单位若不在 `BattleSession.controlled_units` 白名单内，**不进行动轴**
+## （以前是「上轴后由 BattlePresenter 自动跳过」，现在把判定上移到行动轴这个唯一来源）。
+## 由 BattleSession 注入（指向 `is_on_turn_axis`），TurnManager 不自己持有白名单。
+var axis_whitelist: Callable = Callable()
 ## 本回合已结束行动的单位（冬之凯风判定用；等待不记录由调用方保证）
 var _recent_units: Array[UnitState] = []
 ## 本大回合的**完整顺序**（行动轴显示用；_order 只保留还没行动的）
@@ -75,10 +82,28 @@ func action_axis_display() -> Array[int]:
 		var unit: UnitState = get_unit(unit_id)
 		if unit == null or unit.is_gone():
 			continue
+		if _is_whitelist_excluded(unit):
+			continue
 		out.append(unit_id)
 	for raw2: int in _order:
+		var axis_unit: UnitState = get_unit(int(raw2))
+		if axis_unit != null and _is_whitelist_excluded(axis_unit):
+			continue
 		out.append(int(raw2))
 	return out
+
+
+## 行动轴白名单判定（玩家单位且不在白名单里 = 不上轴）。
+## 白名单变更（特训章切章 / vol5 A2↔A5 切换）时，本回合的轴里可能还留着上一阶段的可操作单位：
+## 判定显示与 resolve_current 都把它们当「不在轴上的单位」处理，避免它们占着行动轴条目。
+func _is_whitelist_excluded(unit: UnitState) -> bool:
+	# 只约束「原本就是我方」的单位：被玩家心控的敌人（side 变 PLAYER，original_side = ENEMY）
+	# 不受白名单约束，仍要出现在行动轴上（用户 2026-12-30 bug 1）。
+	if axis_whitelist.is_valid() and unit.side == UnitState.Side.PLAYER \
+			and unit.original_side() == UnitState.Side.PLAYER \
+			and not bool(axis_whitelist.call(unit.unit_id)):
+		return true
+	return false
 
 
 func current_id() -> int:
@@ -147,7 +172,39 @@ func all_units() -> Array[UnitState]:
 ## 能在行动轴上排队的单位：未死亡、未离场、未撤离、不是剧本待机 NPC（倒地者仍然占槽位）。
 ## is_gone() 覆盖「死亡」与「离场」两种：绕过 remove_unit 的路径也不该把离场单位排回轴上。
 func _can_hold_turn_slot(unit: UnitState) -> bool:
-	return not unit.is_gone() and not unit.is_retreating() and not unit.is_scripted_idle()
+	if unit.is_gone() or unit.is_retreating() or unit.is_scripted_idle():
+		return false
+	# 玩家不可操作（剧本 control_units 白名单外）的我方单位不占行动轴（用户 2026-12-31，全局统一）
+	# 被玩家心控的敌人（original_side = ENEMY）不受白名单约束（用户 2026-12-30 bug 1）
+	if unit.side == UnitState.Side.PLAYER and unit.original_side() == UnitState.Side.PLAYER \
+			and axis_whitelist.is_valid() and not bool(axis_whitelist.call(unit.unit_id)):
+		return false
+	return true
+
+
+## 白名单变更后把「已经不在白名单里的我方单位」从本大回合剩余行动轴里摘掉（当回合生效）。
+## 当前正在行动的单位（_order[0]）不动：摘它会打断正在进行的回合。
+## 返回被摘掉的 unit_id 列表（调用方/测试用）。
+func prune_axis_excluded() -> Array[int]:
+	var removed: Array[int] = []
+	if not axis_whitelist.is_valid():
+		return removed
+	for index: int in range(_order.size() - 1, 0, -1):
+		var unit_id: int = _order[index]
+		var unit: UnitState = get_unit(unit_id)
+		if unit == null or unit.side != UnitState.Side.PLAYER:
+			continue
+		if unit.original_side() != UnitState.Side.PLAYER:
+			continue   # 被玩家心控的敌人不在白名单管理范围（bug 1）
+		if bool(axis_whitelist.call(unit_id)):
+			continue
+		_order.remove_at(index)
+		removed.append(unit_id)
+	for index2: int in range(_round_axis.size() - 1, -1, -1):
+		var axis_id: int = _round_axis[index2]
+		if removed.has(axis_id):
+			_round_axis.remove_at(index2)
+	return removed
 
 
 # ---------------------------------------------------------------- 大回合
@@ -175,9 +232,13 @@ func begin_round() -> void:
 	for unit: UnitState in _units:
 		if not _can_hold_turn_slot(unit):
 			continue
+		var motive: float = unit.attributes.get_final(AttributeSet.MOTIVE)
+		# 脚底抹油：本大回合必定最先行动（排在所有正常动机之前；同为触发者仍按 MOTIVE 排）
+		if unit.is_slip_ready():
+			motive += 1000000.0
 		entries.append(TurnOrder.make_entry(
 			unit.unit_id,
-			unit.attributes.get_final(AttributeSet.MOTIVE),
+			motive,
 			unit.side == UnitState.Side.PLAYER,
 			unit
 		))
@@ -185,6 +246,10 @@ func begin_round() -> void:
 	for entry: Dictionary in entries:
 		_order.append(int(entry[TurnOrder.FIELD_UNIT_ID]))
 	_round_axis = _order.duplicate()
+	# 脚底抹油：ready → active（本回合 SPEED+5 由 TurnStartAction 挂上、TurnEndAction 收掉）
+	for unit: UnitState in _units:
+		if unit.is_slip_ready():
+			unit.consume_slip_ready()
 
 	# 技能冷却在每个大回合开始时 -1（每个单位每回合行动一次，与 AP 刷新同口径）
 	for unit: UnitState in _units:
@@ -214,6 +279,11 @@ func resolve_current() -> int:
 		if unit == null or unit.is_dead() or unit.is_retreating():
 			_order.pop_front()
 			continue
+		# 白名单外的我方单位（本回合中途被摘掉白名单）：跳过它，不占行动轴
+		if _is_whitelist_excluded(unit):
+			_order.pop_front()
+			_round_axis.erase(unit.unit_id)
+			continue
 		return unit.unit_id
 	return -1
 
@@ -225,6 +295,9 @@ func end_turn() -> void:
 
 	if _pending_wait:
 		_pending_wait = false
+		var waiting_unit: UnitState = current_unit()
+		if waiting_unit != null:
+			waiting_unit.end_slip_turn()
 		var waiting_id: int = _order.pop_front()
 		_order.append(waiting_id)
 		_log.append("u%d waited, axis=%s" % [waiting_id, str(_order)])
@@ -233,6 +306,7 @@ func end_turn() -> void:
 	var unit: UnitState = current_unit()
 	if unit != null:
 		unit.set_ap(0)
+		unit.end_slip_turn()
 		# 注意：这里**不清** on_overwatch。
 		# 监视必须跨过自己的回合、一直保持到敌人回合结束；
 		# 它的清除时机是「自己下一次回合开始」或「触发开火」。
@@ -277,6 +351,7 @@ func remove_unit(unit_id: int) -> void:
 	_remove_from_axis(unit_id)
 	for index: int in range(_units.size() - 1, -1, -1):
 		if _units[index].unit_id == unit_id:
+			_units[index].end_slip_turn()
 			_units.remove_at(index)
 
 

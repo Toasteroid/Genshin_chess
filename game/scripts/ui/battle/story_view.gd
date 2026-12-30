@@ -34,12 +34,21 @@ const OBJECTIVE_BUTTON_RIGHT: float = 32.0
 const DevModeClass = preload("res://scripts/core/dev_mode.gd")
 const SPEAKER_ART: Dictionary = {
 	"沃雅妮莎": "Vodyanitsa-support",
-	"薇斯纳": "Vesna-strike",
+	"薇斯纳": "Vesna-strike",             # vol1–vol4 剧本里的简称（已能解析，不动旧数据）
+	"薇斯纳·丝翠维莎": "Vesna_Alter",       # vol5 全称（剧本原文）：BOSS 专用头像键（玩家薇斯纳仍 Vesna-strike）
 	"阿廖莎": "Alyosha",
+	"阿廖莎·林德贝克五世": "Alyosha",        # vol5 全称（units name）
 	"维萨戈·彼得罗夫三世": "Visage",
 	"帕拉萨提·诺维亚六世": "Prasatige",
 	"马克西姆·科兹耶夫十世": "Maxim",
-	"安妮西娅·戈布诺夫五世": "Anisya",
+	# 全称唯一真相 = data/units/anisya.json 的 name「安妮西娅·戈布诺夫四世」（旧「五世」已改）
+	"安妮西娅·戈布诺夫四世": "Anisya",
+	# vol4 A5 特勤队
+	"耶利米亚·车尔尼四世": "Jeremia",
+	"西蒙·爱格霍夫十三世": "Semion",
+	"叶甫格尼雅·萨拉耶夫九世": "Yevgeniya",
+	# vol5 决战章：剧本原文全名（圆形头像由 game_material 管线补）
+	"伊万·赫里斯托福罗维奇·巴格拉米扬元帅": "fatui_psychics_marshal",
 }
 
 var _background: TextureRect = null

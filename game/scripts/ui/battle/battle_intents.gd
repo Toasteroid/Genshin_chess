@@ -104,9 +104,15 @@ func _build_skill_effect_handlers() -> void:
 		"splitter": {"handler": _cast_splitter_skill, "needs_target": true},
 		"flail": {"handler": _cast_flail_skill, "needs_target": true},
 		"control": {"handler": _cast_control_skill, "needs_target": true},
+		"shield_bash": {"handler": _cast_shield_bash_skill, "needs_target": true},
+		"rocket_burst": {"handler": _cast_rocket_burst_skill, "needs_target": true},
+		"area_strike": {"handler": _cast_area_strike_skill, "needs_target": true},
 		"carry": {"handler": _cast_carry_skill, "needs_target": true},
 		"crowbar": {"handler": _cast_crowbar_skill, "needs_target": true},
 		"middle_finger": {"handler": _cast_middle_finger_skill, "needs_target": true},
+		"net": {"handler": _cast_net_skill, "needs_target": true},
+		"rob": {"handler": _cast_rob_skill, "needs_target": true},
+		"vanishing": {"handler": _cast_vanishing_skill, "needs_target": true},
 	}
 
 
@@ -142,16 +148,60 @@ func _cast_middle_finger_skill(caster: UnitState, chosen: CharacterSkill, _cell:
 	skill_caster.cast_middle_finger(caster, chosen, target)
 
 
+func _cast_net_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_net_target(caster, chosen, target)
+
+
+func _cast_rob_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_rob(caster, chosen, target)
+
+
+func _cast_vanishing_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_vanishing(caster, chosen, target)
+
+
 func _cast_control_skill(_caster: UnitState, _chosen: CharacterSkill, _cell: Vector2i,
 		target: UnitState) -> void:
+	var was_selected: bool = selection.pending_targets.has(target.unit_id)
+	var before: int = selection.pending_targets.size()
 	var count: int = selection.toggle_skill_target(target.unit_id)
+	# 已选满时再点未选中的第 4 个敌人：拒绝并提示，不改变已选（用户 2026-12-28 确认）
+	if not was_selected and count == before and selection.pending_skill_max_targets > 0 \
+			and selection.pending_targets.size() >= selection.pending_skill_max_targets:
+		var msg: String = "最多选择 %d 名敌人" % selection.pending_skill_max_targets
+		hud.set_hud(msg)
+		Reject.warn("技能", msg, "target=u%d" % target.unit_id)
+		host._sync_view()
+		return
 	hud.set_hud("已选 %d/%d 名敌人：再次点技能确认，右键取消" % [count, selection.pending_skill_max_targets])
 	host._sync_view()
+
+
+## 受控敌方技能的选目标处理：与玩家技能走同一套注册表 + 同一套 Action，不新增第二入口。
+func _cast_shield_bash_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_shield_bash(caster, chosen, target)
+
+
+func _cast_rocket_burst_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_rocket_burst(caster, chosen, target)
+
+
+func _cast_area_strike_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
+		target: UnitState) -> void:
+	skill_caster.cast_area_strike(caster, chosen, target)
 
 
 ## 处理「技能选目标」的一次落点。尸体格（枭首）没有目标单位，单独走分支。
 ## 抽成公开方法：既能被 on_input 调用，也能被测试直接驱动。
 func handle_skill_target(cell: Vector2i, unit_id: int) -> void:
+	if _inspect_only_active():
+		_reject_inspect("技能目标")
+		return
 	var caster: UnitState = scenario.unit_by_id(selection.selected_unit_id) if scenario != null else null
 	if caster == null:
 		caster = session.current_unit()
@@ -177,7 +227,24 @@ func handle_skill_target(cell: Vector2i, unit_id: int) -> void:
 	(handler as Callable).call(caster, chosen, cell, target)
 
 
+## 查看单位模式（只读）：所有战斗操作入口的统一闸门（棋盘点击走查看，不触发移动/攻击/选择）。
+func _inspect_only_active() -> bool:
+	return host != null and host.has_method("is_inspect_mode_active") and host.is_inspect_mode_active()
+
+
+func _reject_inspect(scope: String) -> bool:
+	if not _inspect_only_active():
+		return false
+	Reject.warn("查看模式", "查看模式下只读，不能执行战斗操作（%s）" % scope)
+	if hud != null:
+		hud.set_hud("查看单位：只读查看中（Esc 或再点「查看单位」退出后继续操作）")
+	return true
+
+
 func on_input(event: InputEvent, camera: Camera2D) -> void:
+	# 查看单位模式：面板/棋盘输入由 BattleScene 的查看分支处理；直接调用意图层也不得执行战斗动作
+	if _inspect_only_active():
+		return
 	# 演出输入锁：玩家的键鼠输入一律不生效（AI/剧本推进不经过这里）
 	if host != null and host.input_locked:
 		# 演出期间玩家只能看着，但**拦下必须留痕**（AGENTS §11）：
@@ -267,6 +334,11 @@ func _reject_battle_over() -> void:
 
 ## secondary=true（Shift+点击）= 用副武器开火（1 AP，不结束回合）
 func on_click(cell: Vector2i, secondary: bool = false) -> void:
+	# 查看单位模式：点击格只做查看（直接调用意图层也走同一语义）
+	if _inspect_only_active():
+		if host.has_method("inspect_mode_inspect_cell"):
+			host.call("inspect_mode_inspect_cell", cell)
+		return
 	if _locked("点击"):
 		return
 	# 直接调用（测试/程序入口）也要过开火演出门禁：与鼠标点击是同一条语义。
@@ -363,7 +435,7 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 				host._clear_selection()
 				return
 			var caster_cell: Vector2i = scenario.grid.get_cell_of(direction_actor.unit_id)
-			skill_caster.cast_terrain(direction_actor, chosen_dir, cell - caster_cell)
+			skill_caster.cast_direction_skill(direction_actor, chosen_dir, cell - caster_cell)
 		ClickRouter.Pick.SKILL_ENDPOINT:
 			var end_actor: UnitState = session.current_unit()
 			var chosen_end: CharacterSkill = _character_skill_of(end_actor, selection.pending_skill_id)
@@ -375,6 +447,9 @@ func on_click(cell: Vector2i, secondary: bool = false) -> void:
 			skill_caster.cast_slam_land(session.current_unit(), cell)
 		ClickRouter.Pick.SKILL_TARGET:
 			handle_skill_target(cell, result.unit_id)
+			return
+		ClickRouter.Pick.GEAR_TARGET:
+			cast_gear_throw(session.current_unit(), selection.pending_skill_id, cell)
 			return
 		ClickRouter.Pick.INTERACT:
 			if result.interactable == "target":
@@ -416,9 +491,9 @@ func _explain_blocked_cell(cell: Vector2i) -> void:
 		Reject.warn("移动", "超出本次移动范围", "u%d -> %s" % [actor.unit_id, str(cell)])
 		hud.set_hud("这一格走不到：太远了（超出本次移动范围）")
 		return
-	if pathfinder.find_path(from_cell, cell).is_empty():
+	if pathfinder.find_path(from_cell, cell, actor.is_flying(), actor.side).is_empty():
 		# 闭门感知：把门临时当作可通行，看是不是「开门就能到」
-		if not pathfinder.find_path_through_doors(from_cell, cell).is_empty():
+		if not pathfinder.find_path_through_doors(from_cell, cell, actor.side).is_empty():
 			Reject.warn("移动", "目标被关闭的门挡住", "u%d -> %s" % [actor.unit_id, str(cell)])
 			hud.set_hud("要先开门：走到门旁点「开门」，再往那边走")
 			return
@@ -484,6 +559,8 @@ func reset_clicked_actor() -> void:
 
 
 func request_end_turn() -> void:
+	if _reject_inspect("结束回合"):
+		return
 	if _locked("结束回合"):
 		return
 	if selection != null and selection.mode == SelectionState.Mode.SKILL_LANDING:
@@ -515,6 +592,8 @@ func request_end_turn() -> void:
 # ---------------------------------------------------------------- 技能栏分发（UI-08）
 
 func on_skill_pressed(id: StringName) -> void:
+	if _reject_inspect("技能 %s" % str(id)):
+		return
 	if _locked("技能"):
 		return
 	if selection != null and selection.mode == SelectionState.Mode.SKILL_LANDING:
@@ -548,6 +627,10 @@ func on_skill_pressed(id: StringName) -> void:
 	# 角色技能优先分发（id 来自单位配置的 skills）
 	var character_skill: CharacterSkill = _character_skill_of(actor, id)
 	if character_skill != null:
+		# 开火瞄准态与技能选择态互斥（用户 2026-12-30 报障：先点「开火」再点「伴尔共沦」，
+		# 瞄准态还挂着 → 点敌人显示的是 X% 命中率而不是心控数字）。
+		# 进入任何技能选择之前先把瞄准态取消（绿框/绿三角/命中率预览一起收）。
+		target_intents.disarm()
 		skill_caster.cast_character_skill(actor, character_skill)
 		return
 	match id:
@@ -558,22 +641,34 @@ func on_skill_pressed(id: StringName) -> void:
 		SkillCatalog.WAIT:
 			do_wait()
 		SkillCatalog.RELOAD:
-			do_skill_action(SkillCommit.build_reload(
-				actor, scenario.main_weapon_of(actor.unit_id), session.event_sink()))
+			# 换弹：点击技能栏与 R 键走同一入口（try_reload → SkillCatalog.reload_target 选目标武器），
+			# 避免出现两套「换哪把武器」的判定（用户 2026-12-30 bug 4）。
+			try_reload()
 		SkillCatalog.OVERWATCH:
+			# 监视用哪把枪（用户 2026-12-30 第 2 轮 bug 1）：远程主武器优先，否则远程副武器；
+			# 都没有远程武器 → Reject + HUD 明说（按钮置灰的同一条文案）。
+			var ow_weapon: WeaponState = SkillCatalog.overwatch_weapon(
+				scenario.main_weapon_of(actor.unit_id), scenario.side_weapon_of(actor.unit_id))
+			if ow_weapon == null:
+				Reject.warn("技能:overwatch", "监视不可用：该角色未装备远程武器", "u%d" % actor.unit_id)
+				hud.set_hud("监视不可用：该角色未装备远程武器")
+				return
 			do_skill_action(SkillCommit.build_overwatch(
-				actor, scenario.main_weapon_of(actor.unit_id), grid, balance,
+				actor, ow_weapon, grid, balance,
 				session.rng, scenario.lookup(), session.register_reaction, session.event_sink(),
 				scenario.reaction_registry()))
 		SkillCatalog.MAIN_FIRE:
 			# 用户 2026-12-06 口径：点一次 = 显示射程 + 绿三角；再点一次 = 取消。
+			_cancel_skill_selection_before_aim()
 			target_intents.switch_weapon_visual(actor, "main")
 			hud.refresh_top_bar(actor, "main")
 			target_intents.arm_fire(actor, "main", on_aim_armed)
 		SkillCatalog.MELEE_FIRE:
+			_cancel_skill_selection_before_aim()
 			target_intents.arm_fire(actor, "melee", on_aim_armed)
 		SkillCatalog.SUB_FIRE:
 			# 副武器射击：1 AP、不结束回合（R-27 / UI-22）
+			_cancel_skill_selection_before_aim()
 			target_intents.switch_weapon_visual(actor, "secondary")
 			hud.refresh_top_bar(actor, "secondary")
 			target_intents.arm_fire(actor, "secondary", on_aim_armed)
@@ -588,11 +683,28 @@ func on_skill_pressed(id: StringName) -> void:
 			# 装备授予的技能（T-108）：按 **kind** 分发，不按技能 id 写死（A-04）
 			var kind: StringName = granted_kind_of(id)
 			if kind == &"heal":
+				target_intents.disarm()
 				begin_heal_target(actor, id)
+			elif kind == &"throw":
+				target_intents.disarm()
+				begin_gear_throw_target(actor, id)
 			elif kind != &"":
 				push_warning("[Innertest] 授予技能 %s 的种类 %s 还没有接线" % [id, kind])
 			else:
 				push_warning("[Innertest] 技能 %s 未接线" % id)
+
+
+## 反向互斥：进入开火瞄准态之前，若正停在某个技能选择模式（心控/方向/终点/落点/投掷/治疗），
+## 先把选择态清掉（selection.clear 会连 pending_targets / 候选格一起收）。
+func _cancel_skill_selection_before_aim() -> void:
+	if selection == null or host == null:
+		return
+	match selection.mode:
+		SelectionState.Mode.SKILL_TARGET, SelectionState.Mode.SKILL_DIRECTION, 		SelectionState.Mode.SKILL_ENDPOINT, SelectionState.Mode.SKILL_LANDING, \
+		SelectionState.Mode.GEAR_TARGET, SelectionState.Mode.HEAL_TARGET:
+			host._clear_selection()
+		_:
+			pass
 
 
 ## 现算「这个技能此刻能不能点」，并在不能时给出玩家可见的解释（A-45）。
@@ -614,7 +726,10 @@ func _skill_is_usable_now(id: StringName, actor: UnitState) -> bool:
 	if bool(state.get("enabled", false)):
 		return true
 	var reason: String = str(state.get("reason", ""))
-	hud.set_hud("%s：%s" % [entry.label, reason if not reason.is_empty() else "当前不可用"])
+	# 文案已经自带「<技能名>不可用：…」（如「监视不可用：该角色未装备远程武器」）时不再重复前缀
+	var hud_line: String = reason if (not reason.is_empty() and reason.begins_with(entry.label)) \
+		else "%s：%s" % [entry.label, reason if not reason.is_empty() else "当前不可用"]
+	hud.set_hud(hud_line)
 	Reject.warn("技能:%s" % str(id), reason if not reason.is_empty() else "当前不可用")
 	return false
 
@@ -703,6 +818,96 @@ func _heal_reason_text(reason: String) -> String:
 	return reason
 
 
+## 投掷类授予技能（装备 grants.kind = "throw"）：进入选落点模式。
+## 射程 / 范围 / Hediff 全部来自装备数据（不按道具名写死）。
+func begin_gear_throw_target(actor: UnitState, id: StringName) -> void:
+	if actor == null:
+		Reject.warn("投掷:%s" % str(id), "没有投掷者")
+		return
+	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
+	var grant: Dictionary = actor.skill_grants().get(id, {}) as Dictionary
+	var label: String = entry.label if entry != null else str(grant.get("label", str(id)))
+	if str(grant.get("kind", "")) != "throw":
+		Reject.warn("投掷:%s" % str(id), "技能不是投掷类", "kind=%s" % str(grant.get("kind", "")))
+		hud.set_hud("%s：技能数据有误" % label)
+		return
+	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(
+		int(grant.get("ap_cost", 1)), bool(grant.get("ends_turn", false)))
+	if actor.skill_uses_left(id) <= 0:
+		Reject.warn("投掷:%s" % str(id), "技能已耗尽：不可用")
+		hud.set_hud("%s：技能已耗尽：不可用" % label)
+		return
+	if not ApEconomy.can_purchase(actor.get_ap(), cost):
+		Reject.warn("投掷:%s" % str(id), "AP 不足（需要 %d）" % cost.ap)
+		hud.set_hud("%s：AP 不足（需要 %d）" % [label, cost.ap])
+		return
+	var hediff_id: String = str(grant.get("hediff", ""))
+	if hediff_registry == null or hediff_registry.get_definition(hediff_id) == null:
+		Reject.warn("投掷:%s" % str(id), "Hediff 不存在：%s" % hediff_id)
+		hud.set_hud("%s：技能数据有误（%s）" % [label, hediff_id])
+		return
+	var range_tiles: float = float(grant.get("range", 8.0))
+	var origin: Vector2i = grid.get_cell_of(actor.unit_id)
+	if origin.x < 0 or ThrowItemAction.target_cells(origin, range_tiles, grid).is_empty():
+		Reject.warn("投掷:%s" % str(id), "当前没有可投掷的落点", "origin=%s range=%.1f" % [str(origin), range_tiles])
+		hud.set_hud("%s：当前没有可投掷的落点" % label)
+		return
+	selection.begin_gear_target(actor.unit_id, id, range_tiles)
+	host.move_range = null
+	hud.set_hud("%s：点一个绿色虚线内的可站立地块投掷（3×3 范围不分敌我）" % label)
+	host._sync_view()
+	print("[Innertest] 进入投掷落点选择：%s（u%d，射程 %.0f 格，3×3）" % [str(id), actor.unit_id, range_tiles])
+
+
+## 对指定落点投掷（玩家点击 / 直接调用）。合法性全部由 ThrowItemAction.reject_reason() 判定。
+func cast_gear_throw(actor: UnitState, id: StringName, target_cell: Vector2i) -> void:
+	if actor == null:
+		Reject.warn("投掷:%s" % str(id), "没有投掷者")
+		return
+	var entry: SkillCatalog.Entry = hud.skill_bar.entry_of(id) if hud != null and hud.skill_bar != null else null
+	var grant: Dictionary = actor.skill_grants().get(id, {}) as Dictionary
+	var label: String = entry.label if entry != null else str(grant.get("label", str(id)))
+	var hediff_id: String = str(grant.get("hediff", ""))
+	var definition: HediffDefinition = hediff_registry.get_definition(hediff_id) if hediff_registry != null else null
+	if str(grant.get("kind", "")) != "throw" or definition == null:
+		Reject.warn("投掷:%s" % str(id), "技能数据有误", "hediff=%s" % hediff_id)
+		hud.set_hud("%s：技能数据有误" % label)
+		return
+	var cost: ApEconomy.Cost = ApEconomy.fixed_cost(
+		int(grant.get("ap_cost", 1)), bool(grant.get("ends_turn", false)))
+	var range_tiles: float = float(grant.get("range", 8.0))
+	var area_radius: int = int(grant.get("area_radius", 1))
+	var action: ThrowItemAction = ThrowItemAction.new(
+		actor, target_cell, scenario.units, grid, definition, id, cost,
+		session.event_sink(), range_tiles, area_radius)
+	var reason: String = action.reject_reason()
+	if not reason.is_empty():
+		var text: String = _gear_throw_reason_text(reason)
+		hud.set_hud("用不了 %s：%s" % [label, text])
+		Reject.warn("投掷:%s" % str(id), text, "raw=%s target=%s" % [reason, str(target_cell)])
+		return
+	do_skill_action(action)
+
+
+func _gear_throw_reason_text(reason: String) -> String:
+	match reason:
+		"no_uses_left":
+			return "技能已耗尽：不可用"
+		"no_ap":
+			return "AP 不足"
+		"target_not_standable":
+			return "不能投墙或障碍格，请选择可站立/空格/已占用单位格"
+		"target_out_of_range":
+			return "超出投掷距离（欧氏 8 格）"
+		"target_out_of_bounds":
+			return "目标格在地图外"
+		"thrower_inactive":
+			return "单位无法行动"
+		"no_hediff":
+			return "道具数据有误：缺少 Hediff"
+	return reason
+
+
 ## 把玩家提交的技能行动交给 session，然后推到我方下一个回合。
 func do_skill_action(action: BattleAction) -> void:
 	if action == null:
@@ -786,11 +991,25 @@ func try_reload() -> void:
 	if actor == null or actor.side != UnitState.Side.PLAYER:
 		Reject.warn("换弹", "当前不是我方回合", "")
 		return
-	var weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	# 换弹目标（用户 2026-12-30 bug 4）：与 SkillCatalog.availability 同一口径（reload_target）——
+	# 依次 当前手持 → 主武器 → 副武器，取第一把「可换弹且需要换弹」的；副武器打空后不再因最后开火的是主武器而换不了弹。
+	var main_weapon: WeaponState = scenario.main_weapon_of(actor.unit_id)
+	var side_weapon: WeaponState = scenario.side_weapon_of(actor.unit_id)
+	var held_weapon: WeaponState = SkillCatalog._held_weapon(actor, main_weapon, side_weapon)
+	var weapon: WeaponState = SkillCatalog.reload_target(actor, main_weapon, side_weapon)
 	if weapon == null:
-		Reject.warn("换弹", "没有主武器", "u%d" % actor.unit_id)
-		hud.set_hud("没有主武器，不能换弹")
-		return
+		if not SkillCatalog.is_reloadable(held_weapon) and not SkillCatalog.is_reloadable(main_weapon) \
+				and not SkillCatalog.is_reloadable(side_weapon):
+			Reject.warn("换弹", "这把武器不需要换弹", "u%d" % actor.unit_id)
+			hud.set_hud("这把武器不需要换弹")
+			return
+		if not SkillCatalog.is_reloadable(held_weapon):
+			# 手持近战/无限弹药，且两把带弹匣的武器都是满弹匣：无需换弹（与 availability 同口径）
+			Reject.warn("换弹", "副武器/主武器弹匣都是满的", "u%d" % actor.unit_id)
+			hud.set_hud("弹夹是满的，无需换弹")
+			return
+		# 弹匣都是满的：沿用「无需换弹」路径（ReloadAction 会拒绝 no_reload_needed，下方按教学口径照常放行）
+		weapon = held_weapon
 	var action: ReloadAction = ReloadAction.new(actor, weapon, session.event_sink())
 	player_source.push_action(action)
 	await host._advance_until_player_turn()
@@ -857,7 +1076,8 @@ func try_attack(enemy: UnitState, weapon: WeaponState, cost: ApEconomy.Cost = nu
 	else:
 		attack = AttackCommit.build(
 			actor, enemy, weapon, grid, balance,
-			session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost)
+			session.rng, session.event_sink(), Callable(session, "broadcast_damage_will"), cost,
+			session.units)
 	if attack == null:
 		Reject.warn("攻击", "行动构造失败（AttackCommit 返回 null）")
 		host._clear_selection()
@@ -924,10 +1144,26 @@ func try_move(cell: Vector2i) -> void:
 		host._clear_selection()
 		return
 	var from_cell: Vector2i = grid.get_cell_of(actor.unit_id)
-	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell, actor.is_flying())
+	# 与 MoveRange 同一口径（bug 7）：友军可穿过但不可停留；飞行穿人不穿墙
+	var path: Array[Vector2i] = pathfinder.find_path(from_cell, cell, actor.is_flying(), actor.side)
 	var action: MoveAction = MoveCommit.build(actor, path, grid, pathfinder)
 	if action == null:
-		Reject.warn("移动", "行动构造失败（MoveCommit 返回 null）")
+		# 用户 2026-12-30 bug 8：黄区最边缘的格子点了没反应（静默）。
+		# MoveCommit 返回 null = 路径为空或预估代价 impossible（>2×SPEED）；必须 HUD + 日志双通道，并重算移动范围。
+		var speed_now: int = actor.attributes.get_final_int(AttributeSet.SPEED)
+		var steps_now: int = maxi(0, path.size())
+		Reject.warn("移动", "行动构造失败（路径 %d 步 / SPEED %d / AP %d）" % [steps_now, speed_now, actor.get_ap()],
+			"u%d -> %s" % [actor.unit_id, str(cell)])
+		hud.set_hud("这一格走不到（%s）" % ("路径为空（被挡住）" if steps_now <= 0 else "超出 %d 倍速度上限" % 2))
+		host._recompute_move_range(actor)
+		host._clear_selection()
+		return
+	# 先校验后提交（§3.4）：真实路径代价付不起时（例：冲刺需要满 AP=2，只剩 1 AP）绝不静默丢弃
+	if action.ap_cost != null and not ApEconomy.can_purchase(actor.get_ap(), action.ap_cost):
+		Reject.warn("移动", "AP 不足（需要满 %d AP 冲刺 / 当前 AP %d）" % [ApEconomy.FULL_AP, actor.get_ap()],
+			"u%d -> %s（%d 步）" % [actor.unit_id, str(cell), path.size()])
+		hud.set_hud("AP 不足：冲刺需要满 2 AP 才能发起（先休息/结束回合，或改走蓝区）")
+		host._recompute_move_range(actor)
 		host._clear_selection()
 		return
 	# 移动即取消瞄准（绿框/三角跟着收；否则会把「走位范围」和「射程」画在一起）
@@ -940,7 +1176,14 @@ func try_move(cell: Vector2i) -> void:
 	var distance: int = maxi(0, path.size() - 1)
 	var move_cost: ApEconomy.Cost = ApEconomy.move_cost(distance, int(actor.attributes.get_final(AttributeSet.SPEED)))
 	await host._advance_until_player_turn()
-	if on_moved.is_valid() and action.status != BattleAction.Status.ABORTED:
+	if action.status == BattleAction.Status.ABORTED or not action.rejected_reason.is_empty():
+		# 提交后被拒（例：中途被拦截/落格失败）：必须留痕，不能让点击静默消失
+		Reject.warn("移动", "移动作废：%s" % ("no_ap" if action.rejected_reason.is_empty() else action.rejected_reason),
+			"u%d -> %s" % [actor.unit_id, str(cell)])
+		hud.set_hud("移动没有生效（%s）" % ("AP 不足" if action.rejected_reason.is_empty() else action.rejected_reason))
+		host._recompute_move_range(actor)
+		return
+	if on_moved.is_valid():
 		# 用「移动前的代价」上报，而不是 AP 差值（回合可能在移动后刷新 AP，差分会算成 0）
 		var spent: int = ApEconomy.FULL_AP if move_cost.consumes_all else move_cost.ap
 		on_moved.call(actor.unit_id, spent)

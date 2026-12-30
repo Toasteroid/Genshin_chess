@@ -41,7 +41,8 @@ func refresh_all() -> void:
 	if _scenario == null:
 		return
 	for unit: UnitState in _scenario.units:
-		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
+		# scripted_idle（训练假人/剧情待机单位）不占行动轴、不会行动：没有意图图标，直接不显示
+		if unit.side != UnitState.Side.ENEMY or not unit.is_active() or unit.is_scripted_idle():
 			continue
 		update(unit.unit_id)
 
@@ -53,7 +54,8 @@ func update(unit_id: int) -> void:
 	if _scenario == null:
 		return
 	var unit: UnitState = _scenario.unit_by_id(unit_id)
-	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY:
+	if unit == null or not unit.is_active() or unit.side != UnitState.Side.ENEMY \
+			or unit.is_scripted_idle():
 		clear(unit_id)
 		return
 	var inputs: Dictionary = preview_inputs_of(unit)
@@ -83,7 +85,7 @@ func ensure_missing() -> void:
 	if _scenario == null or _session == null:
 		return
 	for unit: UnitState in _scenario.units:
-		if unit.side != UnitState.Side.ENEMY or not unit.is_active():
+		if unit.side != UnitState.Side.ENEMY or not unit.is_active() or unit.is_scripted_idle():
 			continue
 		if icons.has(unit.unit_id):
 			continue

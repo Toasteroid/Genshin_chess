@@ -95,10 +95,10 @@ func cast(unit_id: int, skill_id: StringName, target_ids: Array,
 			if targets.is_empty():
 				push_error("演出施法：control 技能没有目标 %s" % str(skill_id))
 				return false
-			var servant: HediffDefinition = _scenario.hediff_lookup.call("control_servant") as HediffDefinition
-			var crown: HediffDefinition = _scenario.hediff_lookup.call("control_crown") as HediffDefinition
-			action = ControlAction.new(actor, targets, _balance, _session.rng, servant, crown,
-				_session.event_sink())
+			# Hediff 与概率/时长全部来自技能 JSON（唯一数据面，与 battle_skill_caster 同源）
+			action = ControlAction.new(actor, targets, _balance, _session.rng,
+				_skill_hediff(skill, "servant_hediff"), _skill_hediff(skill, "crown_hediff"),
+				_session.event_sink(), null, skill.raw, _session.units)
 		"sea_suicide":
 			var suicide: SeaSuicideAction = SeaSuicideAction.new(
 				actor, &"vodyanitsa_charm", "control_crown", _session.event_sink())
@@ -177,11 +177,18 @@ func cast(unit_id: int, skill_id: StringName, target_ids: Array,
 				retry_targets.append(unit2)
 		if retry_targets.is_empty():
 			return true
-		var servant_retry: HediffDefinition = _scenario.hediff_lookup.call("control_servant") as HediffDefinition
-		var crown_retry: HediffDefinition = _scenario.hediff_lookup.call("control_crown") as HediffDefinition
-		action = ControlAction.new(actor, retry_targets, _balance, _session.rng, servant_retry, crown_retry,
-			_session.event_sink())
+		action = ControlAction.new(actor, retry_targets, _balance, _session.rng,
+			_skill_hediff(skill, "servant_hediff"), _skill_hediff(skill, "crown_hediff"),
+			_session.event_sink(), null, skill.raw, _session.units)
 	return true
+
+
+## 技能 JSON 里点名的 Hediff（缺省 / 找不到返回 null，不静默猜）。
+func _skill_hediff(skill: CharacterSkill, key: String) -> HediffDefinition:
+	var hediff_id: String = str(skill.raw.get(key, ""))
+	if hediff_id.is_empty():
+		return null
+	return _scenario.hediff_lookup.call(hediff_id) as HediffDefinition
 
 
 ## 一帧（可 await 的等待，避免模块直接抓 SceneTree）

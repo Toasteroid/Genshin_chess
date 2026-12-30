@@ -214,10 +214,18 @@ static func equipment_info_text(id: String) -> String:
 			lines.append("%s：%s" % [section, str(values)])
 	var grants: Dictionary = data.get("grants", {}) as Dictionary
 	if not grants.is_empty():
-		lines.append("技能：%s    治疗 %s    次数 %s    消耗 %s AP" % [
-			str(grants.get("label", grants.get("skill", ""))),
-			str(grants.get("amount", "-")), str(grants.get("uses_per_battle", "-")),
-			str(grants.get("ap_cost", "-"))])
+		if str(grants.get("kind", "")) == "heal":
+			lines.append("技能：%s    治疗 %s    次数 %s    消耗 %s AP" % [
+				str(grants.get("label", grants.get("skill", ""))),
+				str(grants.get("amount", "-")), str(grants.get("uses_per_battle", "-")),
+				str(grants.get("ap_cost", "-"))])
+		else:
+			lines.append("技能：%s    次数 %s    消耗 %s AP" % [
+				str(grants.get("label", grants.get("skill", ""))),
+				str(grants.get("uses_per_battle", "-")), str(grants.get("ap_cost", "-"))])
+			var desc: String = str(grants.get("description", ""))
+			if not desc.is_empty():
+				lines.append(desc)
 	return "\n".join(lines)
 
 

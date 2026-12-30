@@ -42,6 +42,10 @@ class ShotResult extends RefCounted:
 	var shield_broken: bool = false
 	## 这一发命中但伤害被守方护甲完全吸收（BLOCK 飘字；不扣盾/HP）
 	var armor_blocked: bool = false
+	## 这一发被守方「免伤规避」完全吃掉（翔闪飞行 50%：UnitState.DamageOutcome.avoided）
+	var avoided: bool = false
+	## 多格 / 特殊部位预留（ARCHITECTURE.md §9.3）：这一发瞄准的部位 id（空 = 整只单位）
+	var part_id: String = ""
 
 
 class VolleyResult extends RefCounted:
@@ -105,6 +109,43 @@ class VolleyChain extends RefCounted:
 	var defense_dim: float = 0.0
 
 
+## 近战命中率（供【劫越】这类「成功率 = 近战命中率、但不造成伤害」的技能复用同一条公式链）。
+## 与 _prepare 的近战口径一致：掩体不加成、吃目标全部最终闪避（含网困×0.5）。
+static func melee_hit_chance_vs(
+	attacker: UnitState,
+	defender: CombatTarget,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	balance: CombatBalance
+) -> float:
+	var straight_distance: float = BoardMetrics.euclidean_tiles(attacker_cell, defender_cell)
+	var evasion_bonus_total: float = defender.evasion_next_attack_bonus() + defender.evasion_bonus_vs_distance(straight_distance)
+	var evasion_total: float = CombatEvasion.total_evasion(
+		defender.attributes_proxy().get_final(AttributeSet.DEF),
+		0.0,
+		0.0,
+		balance.defense_softness,
+		balance.evasion_min,
+		balance.evasion_max,
+		evasion_bonus_total
+	)
+	var evasion_scale: float = defender.final_evasion_multiplier()
+	if not is_equal_approx(evasion_scale, 1.0):
+		evasion_total = clampf(evasion_total * evasion_scale, balance.evasion_min, balance.evasion_max)
+	return _apply_control_penalty(attacker, clampf(CombatHitChance.melee_hit_chance(
+		attacker.attributes.get_final(AttributeSet.STRIKE), 1.0 - evasion_total), 0.0, 1.0), balance)
+
+
+## 被敌方心控（心灵的终结）的命中惩罚唯一出口：每 1 点 WILL 降低 controlled_hit_penalty_per_will。
+## 只有 is_enemy_controlled() 才罚 —— 玩家控制敌人（伴尔共沦）不受影响（vol2 平衡不变）。
+static func _apply_control_penalty(attacker: UnitState, chance: float, balance: CombatBalance) -> float:
+	if attacker == null or balance == null or not attacker.is_enemy_controlled():
+		return chance
+	var penalty: float = CombatHitChance.controlled_penalty(
+		attacker.attributes.get_final(AttributeSet.WILL), balance.controlled_hit_penalty_per_will)
+	return clampf(chance - penalty, 0.0, 1.0)
+
+
 ## 一次开火的预判结果。不消耗随机数、不消耗弹药、不修改任何状态。
 class VolleyPreview extends RefCounted:
 	var legal: bool = false
@@ -160,11 +201,16 @@ static func resolve_volley(
 	balance: CombatBalance,
 	rng: DeterministicRng,
 	allow_combo: bool,
-	target_profile_override: Dictionary = {}
+	target_profile_override: Dictionary = {},
+	burst_override: int = 0,
+	aim_cell: Vector2i = Vector2i(-1, -1)
 ) -> VolleyResult:
+	# 多格预留（ARCHITECTURE.md §9.3）：给了 aim_cell 就用它当「防守方格」算 LoS/掩体/距离（1×1 时 = defender_cell）。
+	var use_cell: Vector2i = aim_cell if aim_cell.x >= 0 else defender_cell
 	return _resolve_target(
-		attacker, CombatTargetClass.for_unit(defender, target_profile_override), weapon,
-		attacker_cell, defender_cell, defender_is_exposed, cell_kind_of, balance, rng, allow_combo)
+		attacker, CombatTargetClass.for_unit(defender, target_profile_override, aim_cell), weapon,
+		attacker_cell, use_cell, defender_is_exposed, cell_kind_of, balance, rng, allow_combo,
+		burst_override)
 
 
 ## 统一目标结算：UnitState / TargetState 都由 CombatTarget 适配。
@@ -178,11 +224,12 @@ static func resolve_target(
 	cell_kind_of: Callable,
 	balance: CombatBalance,
 	rng: DeterministicRng,
-	allow_combo: bool
+	allow_combo: bool,
+	burst_override: int = 0
 ) -> VolleyResult:
 	return _resolve_target(
 		attacker, defender, weapon, attacker_cell, defender_cell,
-		defender_is_exposed, cell_kind_of, balance, rng, allow_combo)
+		defender_is_exposed, cell_kind_of, balance, rng, allow_combo, burst_override)
 
 
 static func _resolve_target(
@@ -195,14 +242,15 @@ static func _resolve_target(
 	cell_kind_of: Callable,
 	balance: CombatBalance,
 	rng: DeterministicRng,
-	allow_combo: bool
+	allow_combo: bool,
+	burst_override: int = 0
 ) -> VolleyResult:
 	var result: VolleyResult = VolleyResult.new()
 
 	var chain: VolleyChain = _prepare(
 		attacker, defender, weapon,
 		attacker_cell, defender_cell, defender_is_exposed,
-		cell_kind_of, balance
+		cell_kind_of, balance, burst_override
 	)
 	result.chain = chain
 	if not chain.legal:
@@ -222,6 +270,7 @@ static func _resolve_target(
 		shot.hit_chance = chain.shot_chance
 		shot.evasion = 1.0 - chain.evasion_multiplier
 		shot.range_multiplier = chain.range_multiplier
+		shot.part_id = defender.part_id   # 部位预留：命中格落在部位上才有值（1×1 恒空）
 
 		shot.hit = rng.roll_chance(chain.shot_chance)
 		shot.roll = rng.last_roll
@@ -234,9 +283,15 @@ static func _resolve_target(
 					pending_pierce += definition.armor_pierce_sum
 
 			shot.damage = chain.damage_per_hit
+			# 专注：对同一目标第 1/2/3+ 次「命中」按档位放大（每发命中即计次，向上取整）
+			if attacker.has_focus() and defender.is_unit() and defender.unit != null:
+				var focus_mult: float = attacker.focus_multiplier_for(defender.unit.unit_id)
+				if not is_equal_approx(focus_mult, 1.0):
+					shot.damage = ceilf(shot.damage * focus_mult)
 
 			var before_shield: float = defender.get_shield()
 			var outcome: UnitState.DamageOutcome = defender.apply_damage(shot.damage)
+			shot.avoided = outcome.avoided
 			shot.shield_before = before_shield
 			shot.shield_after = outcome.shield_after
 			shot.shield_damage = maxf(0.0, before_shield - outcome.shield_after)
@@ -253,6 +308,8 @@ static func _resolve_target(
 					DownedTimer.enter_downed_with_roll(defender.unit, rng, balance)
 			if outcome.died:
 				result.defender_died = true
+			if attacker.has_focus() and defender.is_unit() and defender.unit != null:
+				attacker.record_focus_hit(defender.unit.unit_id)
 		result.shots.append(shot)
 
 	# ---- 弹药
@@ -297,11 +354,13 @@ static func preview_volley(
 	defender_cell: Vector2i,
 	defender_is_exposed: bool,
 	cell_kind_of: Callable,
-	balance: CombatBalance
+	balance: CombatBalance,
+	aim_cell: Vector2i = Vector2i(-1, -1)
 ) -> VolleyPreview:
+	var use_cell: Vector2i = aim_cell if aim_cell.x >= 0 else defender_cell
 	return preview_target(
-		attacker, CombatTargetClass.for_unit(defender), weapon,
-		attacker_cell, defender_cell, defender_is_exposed,
+		attacker, CombatTargetClass.for_unit(defender, {}, aim_cell), weapon,
+		attacker_cell, use_cell, defender_is_exposed,
 		cell_kind_of, balance)
 
 
@@ -332,6 +391,11 @@ static func preview_target(
 	preview.evasion = 1.0 - chain.evasion_multiplier
 	preview.range_multiplier = chain.range_multiplier
 	preview.damage_per_hit = chain.damage_per_hit
+	# 专注：预判按「这一次命中」的档位给出伤害（与 resolve 的逐发口径一致）
+	if attacker.has_focus() and defender.is_unit() and defender.unit != null:
+		var focus_mult_preview: float = attacker.focus_multiplier_for(defender.unit.unit_id)
+		if not is_equal_approx(focus_mult_preview, 1.0):
+			preview.damage_per_hit = ceilf(preview.damage_per_hit * focus_mult_preview)
 	preview.armor_snapshot = chain.armor_snapshot
 	preview.attacker_cell = chain.attacker_cell
 	preview.defender_cell = chain.defender_cell
@@ -350,6 +414,68 @@ static func preview_target(
 	return preview
 
 
+## 远程射击命中拆解（唯一公式）：距离曲线 × (1 - 总闪避) × 飞行惩罚 × 攻击方命中乘数。
+## 供 AttackResolver._prepare 与纵火狂等「本质是一次远程射击」的技能共用，避免两套闪避/掩体公式。
+## 参数里的 attacker_cell/defender_cell 已经过探身判定位置解析（调用方负责）；不改任何状态。
+static func ranged_hit_breakdown(
+	attacker: UnitState,
+	defender: CombatTarget,
+	attacker_cell: Vector2i,
+	defender_cell: Vector2i,
+	defender_is_exposed: bool,
+	cell_kind_of: Callable,
+	balance: CombatBalance,
+	def_pen: float = 0.0,
+	accuracy_profile: Array = []
+) -> Dictionary:
+	var cover_bonus: float = 0.0
+	var cover_cell: Vector2i = Vector2i(-1, -1)
+	var cover_kind: int = 0
+	if balance == null:
+		balance = CombatBalance.load_from()
+	var cover: Dictionary = CombatTargeting.best_cover(attacker_cell, defender_cell, cell_kind_of)
+	cover_cell = cover["cell"] as Vector2i
+	cover_kind = int(cover["kind"])
+	cover_bonus = CombatTargeting.cover_bonus(
+		attacker_cell, defender_cell, cell_kind_of, defender_is_exposed,
+		balance.cover_full, balance.cover_half)
+	if attacker.is_flying() or defender.is_flying():
+		cover_bonus = 0.0
+		cover_cell = Vector2i(-1, -1)
+		cover_kind = 0
+	var distance: int = BoardMetrics.euclidean_tiles(attacker_cell, defender_cell)
+	var defense_value: float = defender.attributes_proxy().get_final(AttributeSet.DEF)
+	var evasion_bonus_total: float = defender.evasion_next_attack_bonus() \
+		+ defender.evasion_bonus_vs_distance(float(distance))
+	var evasion_total: float = CombatEvasion.total_evasion(
+		defense_value, cover_bonus, def_pen, balance.defense_softness,
+		balance.evasion_min, balance.evasion_max, evasion_bonus_total)
+	var evasion_scale: float = defender.final_evasion_multiplier()
+	if not is_equal_approx(evasion_scale, 1.0):
+		evasion_total = clampf(evasion_total * evasion_scale, balance.evasion_min, balance.evasion_max)
+	var evasion_multiplier: float = 1.0 - evasion_total
+	var range_multiplier: float = CombatHitChance.range_multiplier_with_profile(
+		accuracy_profile, attacker.attributes.get_final(AttributeSet.SHOOT),
+		distance, balance.free_range)
+	var chance: float = clampf(range_multiplier * evasion_multiplier, 0.0, 1.0)
+	if defender.is_flying() and not attacker.is_flying():
+		chance = clampf(chance * 0.5, 0.0, 1.0)
+	var hit_multiplier: float = attacker.shot_chance_multiplier()
+	if not is_equal_approx(hit_multiplier, 1.0):
+		chance = clampf(chance * hit_multiplier, 0.0, 1.0)
+	chance = _apply_control_penalty(attacker, chance, balance)
+	return {
+		"cover_cell": cover_cell,
+		"cover_kind": cover_kind,
+		"cover_bonus": cover_bonus,
+		"defense_value": defense_value,
+		"def_pen": def_pen,
+		"evasion_multiplier": evasion_multiplier,
+		"range_multiplier": range_multiplier,
+		"shot_chance": chance,
+	}
+
+
 ## 合法性判定 + 命中链 + 伤害端。resolve_volley 与 preview_volley 的唯一真相。
 static func _prepare(
 	attacker: UnitState,
@@ -359,7 +485,8 @@ static func _prepare(
 	defender_cell: Vector2i,
 	defender_is_exposed: bool,
 	cell_kind_of: Callable,
-	balance: CombatBalance
+	balance: CombatBalance,
+	burst_override: int = 0
 ) -> VolleyChain:
 	var chain: VolleyChain = VolleyChain.new()
 
@@ -399,8 +526,9 @@ static func _prepare(
 			return chain
 
 	if chain.is_melee:
+		# 近战距离用切比雪夫；射程用武器自己的 max_range（多格近战武器如长柄/大剑 = 2，不再写死 1；2026-12-27 用户报障）
 		chain.distance = BoardMetrics.chebyshev(attacker_cell, defender_cell)
-		if chain.distance > 1:
+		if chain.distance > maxi(1, definition.max_range):
 			chain.reject_reason = "out_of_range"
 			return chain
 	else:
@@ -409,10 +537,13 @@ static func _prepare(
 			chain.reject_reason = "out_of_range"
 			return chain
 
+	if weapon.disabled:
+		chain.reject_reason = "weapon_disabled"
+		return chain
 	if weapon.available_shots() <= 0:
 		chain.reject_reason = "no_ammo"
 		return chain
-	chain.shots = weapon.available_shots()
+	chain.shots = weapon.available_shots(burst_override)
 	if defender.profile.has("shots"):
 		chain.shots = mini(chain.shots, maxi(1, int(defender.profile.get("shots", 1))))
 
@@ -429,58 +560,57 @@ static func _prepare(
 		chain.legal = true
 		return chain
 
-	# ---- 命中侧
-	# 近战不看掩体（Rimworld 口径）：掩体加成恒为 0。
-	chain.cover_bonus = 0.0
-	if not chain.is_melee:
-		# UI-11：记下「是哪一格掩体」提供的加成
-		var cover: Dictionary = CombatTargeting.best_cover(
-			attacker_cell, defender_cell, cell_kind_of)
-		chain.cover_cell = cover["cell"]
-		chain.cover_kind = int(cover["kind"])
-		chain.cover_bonus = CombatTargeting.cover_bonus(
-			attacker_cell, defender_cell, cell_kind_of, defender_is_exposed,
-			balance.cover_full, balance.cover_half
-		)
-	# 飞行：攻击方无视掩体；防守方在飞行中不受掩体保护
-	if attacker.is_flying() or defender.is_flying():
-		chain.cover_bonus = 0.0
-		chain.cover_cell = Vector2i(-1, -1)
-		chain.cover_kind = 0
-	# UI-11：抄下参与计算的原值（只读，不改公式）
-	chain.defense_value = defender.attributes_proxy().get_final(AttributeSet.DEF)
-	chain.def_pen = definition.def_pen
+	# ---- 命中侧：近战/远程共用同一份闪避来源；远程走 ranged_hit_breakdown（与纵火狂等远程技能同一公式）
 	chain.defense_softness = balance.defense_softness
 	chain.shoot_value = attacker.attributes.get_final(AttributeSet.SHOOT)
 	chain.free_range = balance.free_range
-	chain.evasion_multiplier = CombatEvasion.evasion_multiplier(
-		defender.attributes_proxy().get_final(AttributeSet.DEF),
-		chain.cover_bonus,
-		definition.def_pen,
-		balance.defense_softness,
-		balance.evasion_min,
-		balance.evasion_max,
-		defender.evasion_next_attack_bonus()
-	)
 	if chain.is_melee:
+		chain.cover_bonus = 0.0
+		chain.defense_value = defender.attributes_proxy().get_final(AttributeSet.DEF)
+		chain.def_pen = definition.def_pen
+		var straight_distance_melee: float = BoardMetrics.euclidean_tiles(attacker_cell, defender_cell)
+		var evasion_bonus_melee: float = defender.evasion_next_attack_bonus() \
+			+ defender.evasion_bonus_vs_distance(straight_distance_melee)
+		var evasion_total_melee: float = CombatEvasion.total_evasion(
+			defender.attributes_proxy().get_final(AttributeSet.DEF),
+			0.0, definition.def_pen, balance.defense_softness,
+			balance.evasion_min, balance.evasion_max, evasion_bonus_melee)
+		var evasion_scale_melee: float = defender.final_evasion_multiplier()
+		if not is_equal_approx(evasion_scale_melee, 1.0):
+			evasion_total_melee = clampf(evasion_total_melee * evasion_scale_melee,
+				balance.evasion_min, balance.evasion_max)
+		chain.evasion_multiplier = 1.0 - evasion_total_melee
+		chain.range_multiplier = 1.0
 		chain.shot_chance = CombatHitChance.melee_hit_chance(
 			attacker.attributes.get_final(AttributeSet.STRIKE), chain.evasion_multiplier)
+		if defender.is_flying() and not attacker.is_flying():
+			chain.shot_chance = clampf(chain.shot_chance * 0.5, 0.0, 1.0)
+		chain.shot_chance = _apply_control_penalty(attacker, chain.shot_chance, balance)
 	else:
-		chain.range_multiplier = CombatHitChance.range_multiplier_with_profile(
-			definition.accuracy_profile,
-			attacker.attributes.get_final(AttributeSet.SHOOT),
-			chain.distance,
-			balance.free_range
-		)
-		chain.shot_chance = clampf(chain.range_multiplier * chain.evasion_multiplier, 0.0, 1.0)
+		var hit: Dictionary = ranged_hit_breakdown(
+			attacker, defender, attacker_cell, defender_cell, defender_is_exposed,
+			cell_kind_of, balance, definition.def_pen, definition.accuracy_profile)
+		chain.cover_cell = hit["cover_cell"] as Vector2i
+		chain.cover_kind = int(hit["cover_kind"])
+		chain.cover_bonus = float(hit["cover_bonus"])
+		chain.defense_value = float(hit["defense_value"])
+		chain.def_pen = float(hit["def_pen"])
+		chain.evasion_multiplier = float(hit["evasion_multiplier"])
+		chain.range_multiplier = float(hit["range_multiplier"])
+		chain.shot_chance = float(hit["shot_chance"])
 
-	# 地面单位打飞行目标：最终命中率 -50%（近战/远程都算）
-	if defender.is_flying() and not attacker.is_flying():
-		chain.shot_chance = clampf(chain.shot_chance * 0.5, 0.0, 1.0)
+	# 目标身上的「被命中率」修正（vol5【标记】等）：HIT_TAKEN 是加算百分比，+0.15 = 被命中率 +15%
+	var hit_taken: float = defender.attributes_proxy().get_final(AttributeSet.HIT_TAKEN)
+	if not is_equal_approx(hit_taken, 0.0):
+		chain.shot_chance = clampf(chain.shot_chance * (1.0 + hit_taken), 0.0, 1.0)
 
 	# 开发者测试武器「最终必中」：无视距离衰减/闪避/掩体/飞行惩罚（合法性/弹药仍在上面校验）
 	if definition.guaranteed_hit:
 		chain.shot_chance = 1.0
+
+	# 训练假人「必不中」策略（剧本演示闪避用）：仍走完整结算链，只是命中率压到 0（必然 MISS/闪避）
+	if bool(defender.profile.get("force_miss", false)):
+		chain.shot_chance = 0.0
 
 	# ---- 护甲快照：整次开火共用同一份
 	chain.armor_snapshot = maxf(0.0, defender.get_armor())

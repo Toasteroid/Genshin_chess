@@ -56,6 +56,11 @@ func on_undo_pressed() -> void:
 	try_undo()
 
 
+## 清空悔棋记录（剧本传送等整场位移后调用：旧快照的格位/单位状态已失效，不能跨传送悔棋）。
+func clear() -> void:
+	record = {}
+
+
 func can_undo() -> bool:
 	if record.is_empty() or session == null:
 		return false

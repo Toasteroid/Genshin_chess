@@ -14,6 +14,8 @@ extends RefCounted
 
 ## 没算到的格（超出 max_steps 或不可达）
 const UNREACHABLE: int = 1 << 30
+## max_steps <= 0 = 不设步数上限，BFS 覆盖整张地图的可达区域。
+## 生产调用方传 0；显式正数仍按上限截断（小图单测用）。
 
 const DIRS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
@@ -32,7 +34,10 @@ static func build(grid: GridState, pathfinder: BattlePathfinder, targets: Array,
 	var field: AiPathField = AiPathField.new()
 	if grid == null or targets.is_empty():
 		return field
-	field._max_steps = max_steps
+	var limit: int = max_steps
+	if limit <= 0:
+		limit = maxi(1, grid.get_grid_size().x * grid.get_grid_size().y)
+	field._max_steps = limit
 	var frontier: Array[Vector2i] = []
 	for raw: Variant in targets:
 		var target: UnitState = raw as UnitState
@@ -51,7 +56,7 @@ static func build(grid: GridState, pathfinder: BattlePathfinder, targets: Array,
 		var cell: Vector2i = frontier[head]
 		head += 1
 		var steps: int = int(field._distances[cell])
-		if steps >= max_steps:
+		if steps >= limit:
 			continue
 		for dir: Vector2i in DIRS:
 			var next: Vector2i = cell + dir
@@ -69,18 +74,20 @@ static func build(grid: GridState, pathfinder: BattlePathfinder, targets: Array,
 	return field
 
 
-## 门按「可以打开、可以过」算（开门 0 AP）；其它格子按地形/占位判断。
+## 门按「可以打开、可以过」算（开门 0 AP）；其它格子**只看地形，不看单位占位**。
+## 为什么不能把占位算进来：本场是路线**梯度**（给走位打分用），不是实际移动路径。
+## 把单位当障碍会让施法者自己脚下格永远 UNREACHABLE、移动后又出现空洞——
+## 评分里「不可达格」与「可达但更远格」互相竞争，就会原地折返。
+## 实际落点是否被占由 TacticalPosition.gather / BattlePathfinder 负责。
 static func _passable(cell: Vector2i, grid: GridState, pathfinder: BattlePathfinder,
 		flying: bool) -> bool:
 	if grid.is_door(cell):
-		return grid.get_occupant(cell) < 0
+		return true
 	if flying:
-		return grid.get_occupant(cell) < 0
+		return true
 	if pathfinder != null and pathfinder.is_ready() and pathfinder.is_terrain_solid(cell):
 		return false
-	if not grid.is_terrain_walkable(cell):
-		return false
-	return grid.get_occupant(cell) < 0
+	return grid.is_terrain_walkable(cell)
 
 
 ## 某格到最近目标的路线距离（格数）。UNREACHABLE = 算不到。

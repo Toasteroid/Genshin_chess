@@ -89,6 +89,17 @@ func note_reload(unit_id: int) -> void:
 
 # ---------------------------------------------------------------- ScriptWorld
 
+## 单位当前格（剧本 wait cell_reached 的相对锚点：如「阿廖莎走到薇斯纳正下方 2 格」）。
+## 说明：死亡单位只要仍在棋盘格上（vol5 元帅 death_visual=stand 走位）也返回其格；
+## 已撤场/回收（grid 不再登记）返回 (-1,-1)。
+func unit_cell(unit_id: int) -> Vector2i:
+	if grid == null or not grid.has_unit(unit_id):
+		return Vector2i(-1, -1)
+	if _unit(unit_id) == null:
+		return Vector2i(-1, -1)
+	return grid.get_cell_of(unit_id)
+
+
 func unit_at(unit_id: int, cell: Vector2i, radius: int = 0) -> bool:
 	if grid == null:
 		return false
@@ -168,6 +179,16 @@ func _event_matches(event: BattleEvent, filters: Dictionary) -> bool:
 	if filters.has("tag") and event.tag != str(filters["tag"]):
 		return false
 	return true
+
+
+## 某个单位配置是否有已阵亡单位（unit_dead 等待；vol5 决战：必须击杀巴格拉米扬元帅才进入下一章）。
+func unit_dead(config_id: String) -> bool:
+	if scenario == null or config_id.is_empty():
+		return false
+	for unit: UnitState in scenario.units:
+		if unit != null and unit.config_id == config_id and unit.is_dead():
+			return true
+	return false
 
 
 func ap_spent(unit_id: int) -> int:

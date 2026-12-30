@@ -28,6 +28,8 @@ var seed: int = 0
 var palette: Dictionary = {}
 ## layer -> Array（每行是 [count, value] 对）
 var layers: Dictionary = {}
+## terrain 层解码缓存（terrain_name_at 用；只读，不参与存档）
+var _terrain_decoded: PackedInt32Array = PackedInt32Array()
 var options: Dictionary = {}
 ## 家具/门等道具（编辑器导出）：{item, layer, x, y, tint?, flip_x?, flip_y?, pieces:[{file,col,row}]}
 var props: Array = []
@@ -139,6 +141,25 @@ func decode_layer(layer_name: String) -> PackedInt32Array:
 func palette_of(layer_name: String) -> Array:
 	var names: Variant = palette.get(layer_name, [])
 	return names if names is Array else []
+
+
+## 某格的地形贴图名（terrain 层；越界/空格返回空串）。
+## 只读查询：脚底抹油（浅水/沙地）这类「按地形判断」的规则统一走这里。
+func terrain_name_at(cell: Vector2i) -> String:
+	if _terrain_decoded.is_empty():
+		_terrain_decoded = decode_layer("terrain")
+	if width <= 0 or height <= 0 or _terrain_decoded.is_empty():
+		return ""
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return ""
+	var index: int = cell.y * width + cell.x
+	if index < 0 or index >= _terrain_decoded.size():
+		return ""
+	var value: int = _terrain_decoded[index]
+	var names: Array = palette_of("terrain")
+	if value < 0 or value >= names.size():
+		return ""
+	return str(names[value])
 
 
 func has_layer(layer_name: String) -> bool:
