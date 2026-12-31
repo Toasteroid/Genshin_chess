@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildMapAssetUsage } from './map_asset_usage.mjs';
 import { discoverFollowBackend } from './dashboard_discovery.mjs';
+import { createAiDashboardStore } from './ai_dashboard_store.mjs';
 
 const STATIC_FILES = {
   '/assets/dashboard.css': { file: 'test_dashboard.css', type: 'text/css; charset=utf-8' },
@@ -10,6 +11,8 @@ const STATIC_FILES = {
   '/assets/dashboard-icon.svg': { file: 'test_dashboard_icon.svg', type: 'image/svg+xml' },
   '/assets/map-assets.css': { file: 'map_assets_dashboard.css', type: 'text/css; charset=utf-8' },
   '/assets/map-assets.js': { file: 'map_assets_dashboard.js', type: 'text/javascript; charset=utf-8' },
+  '/assets/ai-dashboard.css': { file: 'ai_dashboard.css', type: 'text/css; charset=utf-8' },
+  '/assets/ai-dashboard.js': { file: 'ai_dashboard.js', type: 'text/javascript; charset=utf-8' },
 };
 const MAP_ASSET_WATCH_DIRS = [
   'data/maps', 'data/campaign', 'assets/tiles', 'assets/ui/plant', 'assets/ui/debris',
@@ -101,6 +104,7 @@ export async function startDashboardServer(options) {
     discoveryPollMs,
     selfPid: selfPidOption,
     healthCheck: healthCheckOption,
+    aiStore: aiStoreOption,
   } = options;
   const serverCfg = config.server || {};
   const bindHost = host || serverCfg.host || '127.0.0.1';
@@ -117,6 +121,12 @@ export async function startDashboardServer(options) {
   let heartbeatTimer = null;
   let closing = false;
   const assetClients = new Set();
+  const aiClients = new Set();
+  const aiStore = aiStoreOption || createAiDashboardStore({
+    dataDir,
+    maxBattles: serverCfg.ai_max_battles,
+    maxEvents: serverCfg.ai_max_events,
+  });
   let latestAssets = null;
   let latestAssetPaths = new Set();
   let assetError = null;
@@ -134,6 +144,12 @@ export async function startDashboardServer(options) {
   function broadcastMapAssets() {
     if (!latestAssets) return;
     for (const res of assetClients) sendSse(res, 'map_assets', latestAssets);
+  }
+
+  function broadcastAi(eventName, payload) {
+    for (const res of aiClients) {
+      try { sendSse(res, eventName, payload); } catch { aiClients.delete(res); }
+    }
   }
 
   function refreshMapAssets() {
@@ -351,7 +367,7 @@ export async function startDashboardServer(options) {
       setImmediate(() => { try { Promise.resolve(onShutdown()).catch(() => {}); } catch { /* ignore */ } });
       return;
     }
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !(pathname === '/api/ai/event' && req.method === 'POST')) {
       sendText(res, 405, 'method not allowed');
       return;
     }
@@ -447,6 +463,108 @@ export async function startDashboardServer(options) {
       } catch {
         sendJson(res, 404, { error: 'map asset unreadable' });
       }
+      return;
+    }
+    if (pathname === '/api/ai/health') {
+      const state = aiStore.getState();
+      sendJson(res, 200, {
+        ok: true,
+        service: 'ai-dashboard',
+        currentBattleId: state.currentBattleId,
+        liveBattleId: state.liveBattleId,
+        battles: state.battles.length,
+        now: Date.now(),
+      });
+      return;
+    }
+    if (pathname === '/api/ai/state') {
+      sendJson(res, 200, aiStore.getState());
+      return;
+    }
+    if (pathname === '/api/ai/battles') {
+      sendJson(res, 200, { ok: true, battles: aiStore.listBattles() });
+      return;
+    }
+    if (pathname.startsWith('/api/ai/battles/')) {
+      const battleId = pathname.slice('/api/ai/battles/'.length);
+      if (!/^[A-Za-z0-9._-]{1,120}$/.test(battleId)) {
+        sendJson(res, 400, { ok: false, code: 'invalid_battle_id', error: 'invalid battle id' });
+        return;
+      }
+      const battle = aiStore.getBattle(battleId);
+      if (!battle) sendJson(res, 404, { ok: false, code: 'battle_not_found', error: 'battle not found' });
+      else sendJson(res, 200, { ok: true, battle });
+      return;
+    }
+    if (pathname === '/api/ai/stream') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.write('retry: 1500\n\n');
+      sendSse(res, 'ai_snapshot', aiStore.getState());
+      aiClients.add(res);
+      req.on('close', () => { aiClients.delete(res); });
+      return;
+    }
+    if (pathname === '/api/ai/event') {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, code: 'method_not_allowed', error: 'POST required' });
+        return;
+      }
+      let rawText = '';
+      try {
+        rawText = await readRequestBody(req, 512 * 1024);
+      } catch (error) {
+        if (error && error.code === 'BODY_TOO_LARGE') sendJson(res, 413, { ok: false, code: 'body_too_large', error: 'request body too large' });
+        else sendJson(res, 400, { ok: false, code: 'body_read_failed', error: String(error && error.message ? error.message : error) });
+        return;
+      }
+      let rawEvent = null;
+      try {
+        rawEvent = JSON.parse(rawText);
+      } catch {
+        sendJson(res, 400, { ok: false, code: 'invalid_json', error: 'invalid json' });
+        return;
+      }
+      let result;
+      try {
+        result = aiStore.ingest(rawEvent);
+      } catch (error) {
+        sendJson(res, 500, { ok: false, code: 'ingest_failed', error: String(error && error.message ? error.message : error) });
+        return;
+      }
+      if (!result || !result.ok) {
+        const code = result && result.code ? result.code : 'ingest_failed';
+        let status = 400;
+        if (code === 'event_limit') status = 413;
+        else if (code === 'battle_not_found' || code === 'action_not_found') status = 409;
+        sendJson(res, status, { ok: false, code, error: (result && result.error) || 'invalid ai event' });
+        return;
+      }
+      if (result.type === 'battle_start') {
+        const state = aiStore.getState();
+        broadcastAi('ai_battle', { battle: result.battle, currentBattleId: state.currentBattleId, liveBattleId: state.liveBattleId });
+      } else if (result.type === 'battle_end') {
+        broadcastAi('ai_battle_end', {
+          battleId: result.battleId,
+          endedAt: result.battle ? result.battle.endedAt : null,
+          result: result.battle ? result.battle.result : '',
+        });
+      } else {
+        broadcastAi('ai_event', { battleId: result.battleId, entry: result.entry, updated: Boolean(result.updated) });
+      }
+      sendJson(res, 200, {
+        ok: true,
+        type: result.type,
+        battleId: result.battleId,
+        entryId: result.entry ? result.entry.id : null,
+        created: Boolean(result.created),
+        updated: Boolean(result.updated),
+        persisted: Boolean(result.persisted),
+      });
       return;
     }
     if (pathname === '/api/discover') {
@@ -617,6 +735,13 @@ export async function startDashboardServer(options) {
         assetClients.delete(res);
       }
     }
+    for (const res of aiClients) {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        aiClients.delete(res);
+      }
+    }
   }, heartbeatMs);
   if (heartbeatTimer.unref) heartbeatTimer.unref();
   refreshMapAssets();
@@ -634,6 +759,7 @@ export async function startDashboardServer(options) {
     flushState,
     discover: refreshDiscovery,
     followBackend: () => followBackend,
+    aiStore,
     clientsCount: () => clients.size,
     async close() {
       if (closing) return;
@@ -642,6 +768,10 @@ export async function startDashboardServer(options) {
       if (assetRefreshTimer) clearTimeout(assetRefreshTimer);
       if (discoveryTimer) { clearInterval(discoveryTimer); discoveryTimer = null; }
       if (heartbeatTimer) clearInterval(heartbeatTimer);
+      for (const res of aiClients) {
+        try { res.end(); } catch { /* ignore */ }
+      }
+      aiClients.clear();
       for (const watcher of assetWatchers) {
         try { watcher.close(); } catch { /* ignore */ }
       }

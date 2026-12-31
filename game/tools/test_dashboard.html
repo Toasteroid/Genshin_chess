@@ -8,6 +8,7 @@
 <link rel="alternate icon" href="/favicon.ico">
 <link rel="stylesheet" href="/assets/dashboard.css">
 <link rel="stylesheet" href="/assets/map-assets.css">
+<link rel="stylesheet" href="/assets/ai-dashboard.css">
 </head>
 <body>
 <div class="app">
@@ -36,6 +37,7 @@
       <nav class="view-switch" aria-label="看板视图" role="tablist">
         <button id="viewTabTest" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="testView" data-view="test">测试调度</button>
         <button id="viewTabAssets" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="assetsView" data-view="assets">地图素材</button>
+        <button id="viewTabAi" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="aiView" data-view="ai">敌人AI</button>
       </nav>
       <button id="startBtn" class="btn gold" type="button" data-test-only>开始测试</button>
       <span id="startHint" class="start-hint" role="status" aria-live="polite" data-test-only></span>
@@ -315,7 +317,95 @@
     <p class="assets-foot">数据源：<code>game/tools/map_asset_usage.mjs</code>（RLE 图层 + 家具 pieces），文件变更通过 SSE 推送；缩略图按 <code>res://</code> 路径只读服务。</p>
   </main>
 
-  <footer data-test-only>
+  <main id="aiView" class="view-panel ai-view" role="tabpanel" aria-labelledby="viewTabAi" hidden>
+  <section class="panel ai-toolbar" aria-label="敌人AI工具栏">
+    <div class="ai-toolbar-row">
+      <div class="ai-toolbar-title">
+        <span class="ai-live-pill" id="aiLivePill"><i></i><span id="aiLiveText">连接中</span></span>
+        <strong id="aiBattleTitle">暂无场次</strong>
+        <span id="aiBattleMeta" class="ai-muted"></span>
+      </div>
+      <div class="ai-toolbar-controls">
+        <label class="ai-select-label">场次
+          <select id="aiBattleSelect" aria-label="选择战斗场次"><option value="live">实时场次</option></select>
+        </label>
+        <label class="ai-select-label">回合
+          <select id="aiRoundFilter" aria-label="按回合筛选"><option value="all">全部回合</option></select>
+        </label>
+        <label class="ai-select-label">阵营
+          <select id="aiSideFilter" aria-label="按阵营或类型筛选">
+            <option value="all">全部</option>
+            <option value="enemy_ai">敌方AI</option>
+            <option value="player">玩家</option>
+            <option value="other">敌方其他</option>
+          </select>
+        </label>
+        <label class="ai-check"><input type="checkbox" id="aiFollowCheck" checked> 跟随最新</label>
+        <button id="aiBackLiveBtn" class="btn ghost btn-sm" type="button" hidden>回到实时</button>
+        <button id="aiRefreshBtn" class="btn ghost btn-sm" type="button">刷新</button>
+      </div>
+    </div>
+    <div id="aiToolbarHint" class="ai-muted ai-hint">实时接收 Godot 传来的敌方 AI 决策与玩家行动，展示自然语言解释、程序语言评分与只读示意棋盘。</div>
+    <div id="aiError" class="ai-error" hidden></div>
+  </section>
+  <div class="ai-grid">
+    <section class="panel ai-timeline-panel" aria-label="行动时间线">
+      <div class="ai-panel-head"><h2>行动时间线</h2><span id="aiTimelineCount" class="ai-muted">0 步</span></div>
+      <div id="aiTimeline" class="ai-timeline"></div>
+    </section>
+    <section class="ai-detail-stack">
+      <div class="panel ai-detail-panel">
+        <div class="ai-panel-head">
+          <h2 id="aiDetailTitle" class="ai-detail-title">选择一步查看解释</h2>
+          <div id="aiDetailBadges" class="ai-badges"></div>
+        </div>
+        <div id="aiDetailEmpty" class="ai-empty">暂无行动记录，运行战斗后自动出现</div>
+        <div id="aiDetailBody" hidden>
+          <div class="ai-block">
+            <div class="ai-block-title">自然语言解释</div>
+            <div id="aiNatural" class="ai-natural"></div>
+          </div>
+          <div class="ai-block">
+            <div class="ai-block-title">程序语言解释（公式、权重、候选评分）</div>
+            <pre id="aiProgram" class="ai-program"></pre>
+          </div>
+        </div>
+      </div>
+      <div class="ai-lower-grid">
+        <div class="panel ai-board-panel">
+          <div class="ai-panel-head"><h2>示意棋盘（只读）</h2><label class="ai-check"><input type="checkbox" id="aiFullMapCheck"> 全图</label></div>
+          <div class="ai-board-wrap"><canvas id="aiBoardCanvas" width="700" height="440" aria-label="只读示意棋盘"></canvas></div>
+          <div class="ai-legend">
+            <span><i class="ai-swatch" style="background:#101a24"></i>空地</span>
+            <span><i class="ai-swatch" style="background:#1d3b4d"></i>可通行掩体</span>
+            <span><i class="ai-swatch" style="background:#2a3441"></i>不可通行掩体</span>
+            <span><i class="ai-swatch" style="background:#3a4656"></i>阻挡</span>
+            <span><i class="ai-swatch" style="background:#0d2f4a"></i>深水</span>
+            <span><i class="ai-swatch" style="background:#3b2f1e;border-color:#d69e2e"></i>关闭的门</span>
+            <span><i class="ai-swatch" style="background:#1e3a35;border-color:#38b2ac"></i>打开的门</span>
+            <span><i class="ai-swatch" style="background:#ff7b7b;border-radius:50%"></i>敌方单位</span>
+            <span><i class="ai-swatch" style="background:#7fc4ff;border-radius:50%"></i>玩家单位</span>
+          </div>
+          <div id="aiBoardHint" class="ai-muted ai-hint">点击棋盘上的单位，可定位该单位最近一步行动。</div>
+        </div>
+        <div class="ai-side-stack">
+          <div class="panel ai-side-panel" id="aiCandidatesPanel" hidden>
+            <div class="ai-panel-head"><h2>候选排名</h2><span id="aiGapText" class="ai-muted"></span></div>
+            <div id="aiCandidates"></div>
+          </div>
+          <div class="panel ai-side-panel" id="aiWeightsPanel" hidden>
+            <details id="aiWeightsDetails"><summary>生效权重与指令倍率</summary><pre id="aiWeights" class="ai-program small"></pre></details>
+          </div>
+          <div class="panel ai-side-panel">
+            <details id="aiRawDetails"><summary>原始 JSON</summary><pre id="aiRawJson" class="ai-program small"></pre></details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer data-test-only>
     <div class="foot-group">
       <span>实时服务：<code id="footerUrl">—</code></span>
       <span>历史目录：<code id="footerDataDir">—</code></span>
@@ -360,5 +450,6 @@
 
 <script src="/assets/dashboard.js" defer></script>
 <script src="/assets/map-assets.js" defer></script>
+<script src="/assets/ai-dashboard.js" defer></script>
 </body>
 </html>

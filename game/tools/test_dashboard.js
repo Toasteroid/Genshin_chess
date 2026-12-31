@@ -1321,19 +1321,24 @@
   function viewFromLocation() {
     var params = new URLSearchParams(location.search || '');
     var view = params.get('view');
-    if (view === 'assets' || view === 'test') return view;
-    if ((location.hash || '') === '#assets') return 'assets';
+    if (view === 'assets' || view === 'ai' || view === 'test') return view;
+    var hash = location.hash || '';
+    if (hash === '#assets') return 'assets';
+    if (hash === '#ai') return 'ai';
     return 'test';
   }
 
   function applyView(view, opts) {
-    var next = view === 'assets' ? 'assets' : 'test';
+    var next = view === 'assets' ? 'assets' : (view === 'ai' ? 'ai' : 'test');
     currentView = next;
     var testView = $('testView');
     var assetsView = $('assetsView');
+    var aiView = $('aiView');
     if (testView) testView.hidden = next !== 'test';
     if (assetsView) assetsView.hidden = next !== 'assets';
+    if (aiView) aiView.hidden = next !== 'ai';
     document.body.classList.toggle('view-assets', next === 'assets');
+    document.body.classList.toggle('view-ai', next === 'ai');
     var tabs = document.querySelectorAll('.view-tab');
     for (var i = 0; i < tabs.length; i += 1) {
       var isOn = tabs[i].dataset.view === next;
@@ -1342,13 +1347,14 @@
       tabs[i].tabIndex = isOn ? 0 : -1;
     }
     var title = $('pageTitle');
-    if (title) title.textContent = next === 'assets' ? '地图素材看板' : '测试调度台';
-    document.title = next === 'assets' ? '地图素材看板' : '测试调度台';
+    var viewTitle = next === 'assets' ? '地图素材看板' : (next === 'ai' ? '敌人AI看板' : '测试调度台');
+    if (title) title.textContent = viewTitle;
+    document.title = viewTitle;
     if (!opts || !opts.skipHistory) {
       try {
         var url = new URL(location.href);
         url.searchParams.delete('view');
-        url.hash = next === 'assets' ? 'assets' : '';
+        url.hash = next === 'assets' ? 'assets' : (next === 'ai' ? 'ai' : '');
         history.replaceState(null, '', url.pathname + url.search + url.hash);
       } catch (err) { /* ignore */ }
     }
