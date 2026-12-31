@@ -132,6 +132,69 @@ func unit_memory_of(unit_id: int) -> Dictionary:
 	return {}
 
 
+## 2026-12-31 反抖动：记录一个最近落点（存于 units[unit_id].recent_cells，随快照/存档/悔棋走）。
+## 条目格式 [x, y, round]；同格去重并刷新回合；只保留最新 limit 个。非法入参显式报错不写状态。
+func append_recent_cell(unit_id: int, cell: Vector2i, round_number: int, limit: int = 4) -> bool:
+	if unit_id < 0 or cell.x < 0 or cell.y < 0 or round_number < 0 or limit <= 0:
+		push_error("AiTacticalState.append_recent_cell: 非法参数 unit=%d cell=%s round=%d limit=%d" % [unit_id, str(cell), round_number, limit])
+		return false
+	var mem: Dictionary = unit_memory_of(unit_id)
+	var raw: Variant = mem.get("recent_cells", [])
+	if not (raw is Array):
+		push_error("AiTacticalState.append_recent_cell: recent_cells 不是数组（unit=%d）" % unit_id)
+		return false
+	var list: Array = []
+	for entry: Variant in (raw as Array):
+		var parsed: Array = _parse_recent_entry(entry)
+		if parsed.is_empty():
+			continue
+		if int(parsed[0]) == cell.x and int(parsed[1]) == cell.y:
+			continue
+		list.append(parsed)
+	list.append([cell.x, cell.y, round_number])
+	while list.size() > limit:
+		list.pop_front()
+	mem["recent_cells"] = list
+	set_unit_memory(unit_id, mem)
+	return true
+
+
+## 读取窗口内的最近落点（去重，返回非当前格也包含）；无记忆返回空数组。
+func recent_cells_of(unit_id: int, current_round: int, window_rounds: int = 3) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var mem: Dictionary = unit_memory_of(unit_id)
+	var raw: Variant = mem.get("recent_cells", [])
+	if not (raw is Array):
+		return out
+	var min_round: int = maxi(0, current_round - maxi(0, window_rounds))
+	for entry: Variant in (raw as Array):
+		var parsed: Array = _parse_recent_entry(entry)
+		if parsed.is_empty():
+			continue
+		if int(parsed[2]) < min_round:
+			continue
+		var cell: Vector2i = Vector2i(int(parsed[0]), int(parsed[1]))
+		if not out.has(cell):
+			out.append(cell)
+	return out
+
+
+func _parse_recent_entry(raw: Variant) -> Array:
+	if not (raw is Array):
+		return []
+	var arr: Array = raw as Array
+	if arr.size() < 2 or arr.size() > 3:
+		return []
+	if not _is_int_like(arr[0]) or not _is_int_like(arr[1]):
+		return []
+	var x: int = int(arr[0])
+	var y: int = int(arr[1])
+	var r: int = int(arr[2]) if arr.size() == 3 and _is_int_like(arr[2]) else 0
+	if x < 0 or y < 0 or r < 0:
+		return []
+	return [x, y, r]
+
+
 ## 剪掉不在 valid_unit_ids 的单位及已知引用字段；未知字段保留（P2/P3 扩展字段不丢）。
 func prune(valid_unit_ids: Array) -> void:
 	var valid: Dictionary = {}

@@ -183,6 +183,22 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 	var is_melee: bool = weapon != null and weapon.definition != null and weapon.definition.is_melee()
 	var band_uses_los: bool = not (is_melee or charge_behavior >= 0.65 or tactical_tags.has("ghost")
 		or tactical_tags.has("artillery") or tactical_tags.has("melee") or ctx.role_id == "artillery")
+	# 2026-12-31 反抖动：近期落点高惩罚。强制例外：除原地外没有任何新鲜落点（被围/无路可走）时不施加。
+	var revisit_lookup: Dictionary = {}
+	var apply_revisit: bool = ctx.revisit_cell_penalty > 0.0001 and not ctx.recent_cells.is_empty()
+	if apply_revisit:
+		for rc: Vector2i in ctx.recent_cells:
+			if rc != actor_cell:
+				revisit_lookup[rc] = true
+		apply_revisit = not revisit_lookup.is_empty()
+		if apply_revisit:
+			var has_fresh: bool = false
+			for raw_probe: Variant in slots:
+				var probe_slot: Slot = raw_probe as Slot
+				if probe_slot != null and probe_slot.cell != actor_cell and not revisit_lookup.has(probe_slot.cell):
+					has_fresh = true
+					break
+			apply_revisit = has_fresh
 	# 「盲区」判定：这一回合任何可达格都打不到人（典型：被关在屋子里）。
 	var blind: bool = true
 	for raw: Variant in slots:
@@ -283,7 +299,10 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 				if eng != null and eng.unit_id == slot.target_id:
 					crossfire = Considerations.crossfire_value(ctx, slot.cell, eng)
 					break
-		slot.total = slot.dpr + slot.band + slot.guard + fire + overwatch + approach + spacing             + screen + cover_share + crossfire - weights.travel_penalty * float(slot.steps)
+		var revisit_penalty: float = 0.0
+		if apply_revisit and slot.cell != actor_cell and revisit_lookup.has(slot.cell):
+			revisit_penalty = ctx.revisit_cell_penalty
+		slot.total = slot.dpr + slot.band + slot.guard + fire + overwatch + approach + spacing             + screen + cover_share + crossfire - weights.travel_penalty * float(slot.steps) - revisit_penalty
 		breakdown["dpr"] = slot.dpr
 		breakdown["band"] = slot.band
 		breakdown["guard"] = slot.guard
@@ -295,6 +314,8 @@ static func evaluate(slots: Array, ctx: AiEvalContext) -> Array:
 		breakdown["cover_share"] = cover_share
 		breakdown["crossfire"] = crossfire
 		breakdown["travel"] = -weights.travel_penalty * float(slot.steps)
+		if revisit_penalty > 0.0001:
+			breakdown["revisit_penalty"] = -revisit_penalty
 		breakdown["role"] = ctx.role_id
 		breakdown["directive"] = ctx.directive
 		slot.breakdown = breakdown

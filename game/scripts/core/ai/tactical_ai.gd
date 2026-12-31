@@ -69,9 +69,12 @@ static func decide(
 		"position_cell": Vector2i(-1, -1), "position_bonus": 0.0, "plan_bonus": 0.0,
 	}
 	var planned_hint: Dictionary = {}
+	var recent_cells: Array[Vector2i] = []
 	if scenario != null and scenario.get("ai_state") != null:
 		var state: AiTacticalState = scenario.ai_state
 		var round_number: int = int(state.round)
+		var window_rounds: int = maxi(0, weights.revisit_window_rounds) if weights != null else 3
+		recent_cells = state.recent_cells_of(actor.unit_id, round_number, window_rounds)
 		var params: Dictionary = Tracker.params_from_weights(weights)
 		var valid_ids: Array = []
 		for raw_t: Variant in targets:
@@ -101,6 +104,7 @@ static func decide(
 		"danger": danger, "intent_mult": intent_mult, "field": field, "scenario": scenario,
 		"tactical": tactical, "role_id": role_id, "directive": directive, "primitives": primitives,
 		"commitment_bonus": commitment_bonus, "planned_hint": planned_hint,
+		"recent_cells": recent_cells,
 	}
 	var result: Dictionary = Planner.plan(ctx)
 	var decision: AiDecision = result.get("decision", null) as AiDecision

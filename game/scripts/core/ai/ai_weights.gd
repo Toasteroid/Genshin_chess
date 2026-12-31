@@ -134,6 +134,14 @@ var position_switch_threshold: float = 2.0
 var plan_commit_bonus: float = 3.0
 var commitment_ttl_rounds: int = 3
 
+# ---------------------------------------------------------------- 2026-12-31 反抖动：近期落点惩罚
+## 候选落点是最近走过/站过的格子时扣的高额分（不硬禁止；撤退/无目标接敌/无其他路时走强制例外）。
+var revisit_cell_penalty: float = 80.0
+## 近期落点记忆回看窗口（回合数，含当前回合；round >= current_round - window 有效）。
+var revisit_window_rounds: int = 3
+## 每单位最多记忆多少个最近落点（去重、保留最新）。
+var revisit_memory_limit: int = 4
+
 static func from_dict(data: Dictionary) -> AiWeights:
 	var weights: AiWeights = AiWeights.new()
 	weights.hp_damage = float(data.get("hp_damage", weights.hp_damage))
@@ -196,6 +204,9 @@ static func from_dict(data: Dictionary) -> AiWeights:
 	weights.position_switch_threshold = float(data.get("position_switch_threshold", weights.position_switch_threshold))
 	weights.plan_commit_bonus = float(data.get("plan_commit_bonus", weights.plan_commit_bonus))
 	weights.commitment_ttl_rounds = int(data.get("commitment_ttl_rounds", weights.commitment_ttl_rounds))
+	weights.revisit_cell_penalty = float(data.get("revisit_cell_penalty", weights.revisit_cell_penalty))
+	weights.revisit_window_rounds = int(data.get("revisit_window_rounds", weights.revisit_window_rounds))
+	weights.revisit_memory_limit = int(data.get("revisit_memory_limit", weights.revisit_memory_limit))
 	var heal: Dictionary = data.get("heal", {}) as Dictionary
 	weights.heal_self_below = float(heal.get("self_hp_ratio_below", weights.heal_self_below))
 	weights.heal_ally_below = float(heal.get("ally_hp_ratio_below", weights.heal_ally_below))
@@ -274,6 +285,9 @@ func to_dict() -> Dictionary:
 		"position_switch_threshold": position_switch_threshold,
 		"plan_commit_bonus": plan_commit_bonus,
 		"commitment_ttl_rounds": commitment_ttl_rounds,
+		"revisit_cell_penalty": revisit_cell_penalty,
+		"revisit_window_rounds": revisit_window_rounds,
+		"revisit_memory_limit": revisit_memory_limit,
 		"heal": {
 			"self_hp_ratio_below": heal_self_below,
 			"ally_hp_ratio_below": heal_ally_below,

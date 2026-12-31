@@ -75,6 +75,12 @@ static func plan(ctx: Dictionary) -> Dictionary:
 			danger, intent_mult, field, allies, tactical, squad_plan, role_id, directive, primitives, scenario)
 		eval_ctx.target_commit_id = bonus_target_id
 		eval_ctx.target_commit_bonus = bonus_target_value
+		var recent_raw: Variant = ctx.get("recent_cells", [])
+		if recent_raw is Array:
+			for rc: Variant in (recent_raw as Array):
+				if rc is Vector2i:
+					eval_ctx.recent_cells.append(rc as Vector2i)
+		eval_ctx.revisit_cell_penalty = _w(weights, "revisit_cell_penalty", 80.0)
 		evaluated = Position.evaluate(slots, eval_ctx)
 		if not evaluated.is_empty():
 			# P2.3：站位/锚点承诺加成在选最优前注入，避免 A→B→A 抖动（只加在承诺格上）

@@ -73,5 +73,9 @@
   "position_commit_bonus": 3,
   "position_switch_threshold": 2,
   "plan_commit_bonus": 3,
-  "commitment_ttl_rounds": 3
+  "commitment_ttl_rounds": 3,
+  "_revisit_comment": "2026-12-31 反抖动：落点命中最近走过/站过的格子时扣很高分，减少两 AP 间来回移动；撤退/接敌/无其他落点属于强制例外（不施加或另有候选）。",
+  "revisit_cell_penalty": 80,
+  "revisit_window_rounds": 3,
+  "revisit_memory_limit": 4
 }

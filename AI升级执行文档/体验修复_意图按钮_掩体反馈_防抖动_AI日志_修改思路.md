@@ -60,3 +60,12 @@
 - 数据面扩展：`AiDecisionLog` 条目新增可选只读字段 `actor_cell / path / candidates / skill_label`（`append_decision` 从 decision 填充；旧写入方缺省为空；非法 candidates 显式拒绝）；`AiDriver._log_ai_decision` 记录提交前行动格。未新增第二份日志状态。
 - 资源登记：`panel.ai_log_background`（手动选择 job `imyaxms13f64900` #0）与 `panel.ai_log_title_fill`（自动审核 job `imyay5pdg1d232a` #0）入 `ui_asset_catalog.json` + provenance + sha256；`test_ui_asset_catalog` 47/0（清单 212 文件/182 key）；`volume_fingerprints` 重签（新增 shared UI 资产/清单）。
 - 守卫：`test_ai_intent_ui` 55/0（全屏覆盖视口、背景/标题蒙版、空态、时间轴中文摘要、详情、2 候选、小棋盘绑定、实时追加第 2 条、回看旧条目、ESC 关闭、与意图浮框互斥）；新增 `test_ai_log_overlay.gd` 12/0（真实规划候选含 4 个写入日志、actor_cell/path/candidates 落盘、深拷贝隔离、旧条目兼容、非法 candidates 拒绝、确定性）；回归 test_ai_readability 55/0、test_ai_dashboard_telemetry 51/0、test_ui_asset_catalog 47/0、test_volume_fingerprints 25/0；实拍 `tools/showcase/p4_intent_shot.gd --mode=log` 输出 1920×1080 已目检。
+### 2026-12-31 · D AI 反抖动（本提交）
+
+- 用户口径：对 AI 兜圈/抖动/来回移动给**很高惩罚**，但保留强制例外（撤退、目标失效、无路可走可回访）；不硬禁止。
+- 权重（`data/ai/weights.json` + `AiWeights`）：`revisit_cell_penalty=80`、`revisit_window_rounds=3`、`revisit_memory_limit=4`，带`_revisit_comment`；缺字段回退内置默认。
+- 状态所有权：复用 `BattleScenario.ai_state.units[unit_id].recent_cells`（`AiTacticalState.append_recent_cell / recent_cells_of`，条目 `[x,y,round]`，去重+上限+回合窗口，随快照/存档/悔棋）；不新建第二份状态。`AiDriver._record_commitments` 仅在实际提交成功后记录出发格与落点（`cycle_decision` 不记录）；preview/intent 不写记忆。
+- 评分：`TacticalAi` 读取窗口内最近落点传入 planner；`AiEvalContext` 携带 `recent_cells / revisit_cell_penalty`；`TacticalPosition.evaluate` 在入选 finalists 前对非原地且命中最近落点的候选扣 `revisit_cell_penalty`，breakdown 记 `revisit_penalty`。强制例外：可达范围内除原地外没有任何新鲜落点时不施加；ghost 显形逃跑候选与无目标接敌 fallback 候选独立生成，不受此扣分阻断。
+- 守卫：新增 `test_ai_anti_jitter.gd` 20/0（权重/往返/缺省、记忆去重/上限/窗口/快照往返/非法入参、真实场景无惩罚选 (7,5) vs 惩罚后改选 (7,6)、关罚可复现、全可达格均在记忆时强制例外与无惩罚一致）。
+- 基线：weights.json 属于 shared 内容 → `volume_fingerprints` 全卷重签；AI 行为改变 → `battle_flow_10.json` 与 `volume_digest.json` 重签（逐项说明：决策序列变化来自高惩罚减少旧落点回选；不是规则/公式错误）。
+- 回归：test_ai_commitment 35/0、test_ai_tactical_state 36/0、test_ai_brain 49/0、test_tactical_ai 14/0、test_battle_ai_3v3 13/0、test_ai_tactics_data 44/0、test_ai_no_idle 10/0、test_ai_far_route_no_loop 6/0、test_ai_behavior_metrics 15/0、test_ai_protection_metrics 15/0、test_ai_coordination 14/0、test_ai_squad_directives 16/0、test_ai_role_assignment 15/0、test_ai_breach 11/0、test_ai_macro_action 12/0、test_ai_door_exit 5/0、test_volume_fingerprints 25/0。

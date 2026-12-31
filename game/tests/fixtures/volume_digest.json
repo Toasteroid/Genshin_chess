@@ -3,8 +3,6 @@
   "volumes": {
     "vol1": {
       "fairy_village_01": {
-        "scenario": "res://data/maps/fairy_village_01.json",
-        "seeds": 3,
         "games": [
           {
             "digest": "49a956d6c09eec88e287cb1c9b7db3114fae6095a9711deecf3341fe2bb431f6",
@@ -31,6 +29,8 @@
             "steps": 183
           }
         ],
+        "scenario": "res://data/maps/fairy_village_01.json",
+        "seeds": 3,
         "story": {
           "chapters": [
             {
@@ -85,8 +85,6 @@
     },
     "vol2": {
       "betegale_lake_01": {
-        "scenario": "res://data/maps/betegale_lake_01.json",
-        "seeds": 3,
         "games": [
           {
             "digest": "62d3713715ed5be0e0517adadae6c79ae09b249b7dd08aad37c5bfd6700610ab",
@@ -113,6 +111,8 @@
             "steps": 100
           }
         ],
+        "scenario": "res://data/maps/betegale_lake_01.json",
+        "seeds": 3,
         "story": {
           "chapters": [
             {
@@ -188,16 +188,14 @@
     },
     "vol3": {
       "fairy_village_trainground": {
-        "scenario": "res://data/maps/fairy_village_trainground.json",
-        "seeds": 3,
         "games": [
           {
-            "digest": "7813140453052918606371d47616955da8adec91f3dde7157d278de2bfa5e666",
-            "flow_count": 4430,
+            "digest": "6d9fb0bbedacea59eb9a36fefc9fee59faf80926dffc65f4da7fb276c617d0cc",
+            "flow_count": 3837,
             "over": true,
             "rounds": 200,
             "seed": 20261206,
-            "steps": 1260
+            "steps": 1054
           },
           {
             "digest": "c9cebdedd27d58ad4bf2f6538a309737563d1312ab2c3ab98c5daed76ee8b80d",
@@ -208,14 +206,16 @@
             "steps": 331
           },
           {
-            "digest": "7cc30495cc5bc80af84b09610bd7966522abd348fec4c5e8b924f5fed938ccd1",
-            "flow_count": 1048,
+            "digest": "78593481f6d850a77ceb999963c67c6528f5e064a45c07edf4bd546e739fc456",
+            "flow_count": 4675,
             "over": true,
-            "rounds": 10,
+            "rounds": 197,
             "seed": 20261468,
-            "steps": 346
+            "steps": 1219
           }
         ],
+        "scenario": "res://data/maps/fairy_village_trainground.json",
+        "seeds": 3,
         "story": {
           "chapters": [
             {
@@ -284,8 +284,6 @@
     },
     "vol4": {
       "fairy_village_trainground_2": {
-        "scenario": "res://data/maps/fairy_village_trainground_2.json",
-        "seeds": 3,
         "games": [
           {
             "digest": "886dcee9d2f02abaf887d7b0ec9ce4685917058446a4f5c56ee39ce7699c1a35",
@@ -296,7 +294,7 @@
             "steps": 385
           },
           {
-            "digest": "2d8f5979e013d6da202784d294149e23096880135f0fa20932477aa038b2e8cf",
+            "digest": "3e3692d8a19807391e404aa990e277adcedbc21555ea51cf85a1d2e204d15199",
             "flow_count": 1214,
             "over": true,
             "rounds": 15,
@@ -312,6 +310,8 @@
             "steps": 513
           }
         ],
+        "scenario": "res://data/maps/fairy_village_trainground_2.json",
+        "seeds": 3,
         "story": {
           "chapters": [
             {
@@ -380,34 +380,34 @@
     },
     "vol5": {
       "winter_palace_01": {
-        "scenario": "res://data/maps/winter_palace_01.json",
-        "seeds": 3,
         "games": [
           {
-            "digest": "8d9a757a723993b5d7b764491f98df0800b74f3a451bdd0b179a0dc5d06cf79c",
-            "flow_count": 402,
+            "digest": "8f0ab876b1ca38870be490bcf2a6782544094091a27815aa6fef6fcab9d8e781",
+            "flow_count": 413,
             "over": true,
             "rounds": 4,
             "seed": 20261206,
             "steps": 136
           },
           {
-            "digest": "2d7ab1b54e4133355f7aaa9895a4bf9edfd742941d91462c2fb981bae7118a21",
-            "flow_count": 508,
+            "digest": "529cbd7c707f2a1515388a3cf279fce2b208fcd57f5a3d17430db5ebc2712b57",
+            "flow_count": 414,
             "over": true,
-            "rounds": 5,
+            "rounds": 4,
             "seed": 20261337,
-            "steps": 163
+            "steps": 136
           },
           {
-            "digest": "b79e870d8c96cc4b1bfbf1c968f8e57d63b652d2f10c780e6ab8c50c3308401e",
-            "flow_count": 512,
+            "digest": "8af8a08cd43860dae7784685baccfb9b4859ded84c4b883bb4a7c52dbbd537f6",
+            "flow_count": 508,
             "over": true,
             "rounds": 5,
             "seed": 20261468,
             "steps": 163
           }
         ],
+        "scenario": "res://data/maps/winter_palace_01.json",
+        "seeds": 3,
         "story": {
           "chapters": [
             {

@@ -106,7 +106,7 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 		AiDecision.Kind.CROUCH:
 			last_submitted = _submit_crouch(session, scenario, actor)
 	if not cycle_decision:
-		_record_commitments(session, scenario, actor, decision, targets, active_weights)
+		_record_commitments(session, scenario, actor, decision, targets, active_weights, origin_cell)
 	var action_seq: int = session.last_action_seq() if (last_submitted and session.has_method("last_action_seq")) else -1
 	_log_ai_decision(session, scenario, actor, decision, action_seq, origin_cell)
 	if cycle_decision and last_submitted:
@@ -191,7 +191,8 @@ func _build_decision(session: BattleSession, scenario: BattleScenario, actor: Un
 
 ## P2.3：提交成功后更新承诺（目标/站位/跨 AP 计划）；只写 scenario.ai_state.commitments。
 func _record_commitments(session: BattleSession, scenario: BattleScenario, actor: UnitState,
-		decision: AiDecision, targets: Array, active_weights: AiWeights) -> void:
+		decision: AiDecision, targets: Array, active_weights: AiWeights,
+		origin_cell: Vector2i = Vector2i(-1, -1)) -> void:
 	if session == null or scenario == null or scenario.get("ai_state") == null or actor == null or decision == null:
 		return
 	var state: AiTacticalState = scenario.ai_state
@@ -209,6 +210,18 @@ func _record_commitments(session: BattleSession, scenario: BattleScenario, actor
 			valid_target_ids.append(t.unit_id)
 	Track.release_invalid_target(state, actor.unit_id, round_number, valid_target_ids)
 	Track.prune(state, active_ids, round_number)
+	# 2026-12-31 反抖动：成功提交后记录最近落点（出发格 + 落点；存 AiTacticalState.units，随快照/存档/悔棋走）。
+	if last_submitted:
+		var mem_limit: int = maxi(1, active_weights.revisit_memory_limit) if active_weights != null else 4
+		if origin_cell.x >= 0 and origin_cell.y >= 0:
+			state.append_recent_cell(actor.unit_id, origin_cell, round_number, mem_limit)
+		var landed: Vector2i = Vector2i(-1, -1)
+		if decision.kind == AiDecision.Kind.MOVE and decision.dest_cell.x >= 0:
+			landed = decision.dest_cell
+		elif scenario.grid != null and scenario.grid.has_unit(actor.unit_id):
+			landed = scenario.grid.get_cell_of(actor.unit_id)
+		if landed.x >= 0 and landed.y >= 0:
+			state.append_recent_cell(actor.unit_id, landed, round_number, mem_limit)
 	if not last_submitted:
 		if decision.kind == AiDecision.Kind.END_TURN:
 			Track.clear_plan(state, actor.unit_id)
