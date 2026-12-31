@@ -48,3 +48,6 @@
 
 
 - 2027-01-01 第五轮：D 抄旧 alpha 并填实 Picket 尖桩内部孔洞（12 块，4–10px@32）；黑方孔消失；alpha 边签名 1000 对仍 0；审核 `final_materials/zoom/zoom_D_v6_filled.jpg`；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第六轮：D 完全抄旧 alpha（不填孔/不改孔，48 张 alpha 与旧图逐像素一致）；审核 `final_materials/zoom/zoom_D_v7_exactalpha.jpg`；零新增 API（累 40，余 104）。
