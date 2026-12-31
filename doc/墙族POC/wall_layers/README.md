@@ -9,7 +9,7 @@
 | A | bricks / planks / smooth（3） | 三套 alpha 逐块 IoU=1.000；共用一套 | 实际邻接 2255 对 mismatch=0 | 只换 outer（brick/plank/smooth），共享 top/side/trim | 本地通过 |
 | B | compactedmachinery / rock / rockflecked / rockflecked_m（4） | 共用 rock alpha（组内 0.9996–1.000） | 实际邻接 62 对 mismatch=0（横向 E/W 分量共识规范化） | 只换 outer（metal/rock/fleck/moss），共享 top/side/trim | 本地通过（地图仅使用前 2 型） |
 | C | sandbags（1） | 独立 alpha | 实际邻接 51 对（全竖）mismatch=0（B 模板裁剪 + N/S 共识；**临时**） | outer=沙袋占位；top/side/trim 共享 | 本地 POC（面模板待人工审） |
-| 门 | 6 张（3 套几何；地图实际只用 `door_doorsimple` 97 次） | 3 组 alpha 分组（wall/simple/sandbags）；单张 overlay 无边签名 | 无（单张 overlay） | 分块 v1 + 占位；outer 按门，side 框/门洞，top/trim | 本地 POC（占位已出，待看） |
+| 门 | **只用 `door_doorsimple`**（97 次）；其他 5 门不再使用（用户 2027-01-01 确认） | 单张 overlay；无 autotile 边签名 | 无 | 分块 v1 + 占位已出 | 本地 POC；最终只做 doorsimple 材质 |
 | 栅栏 | 11 种（8 套几何；地图实际只用 `Solidfence` 636、`Picket_Planks` 464、`Brickfence_short` 6） | 3 型独立 alpha；**自定分块 v1**（用户已同意） | 实际邻接 1000 对 mismatch=0 | 占位 outer/side/top/trim；接缝 0.05/0.14 | 本地 POC（占位已出，待看 A~D） |
 
 ## 目录约定
@@ -24,3 +24,9 @@
 - 材质接缝：同材质实际邻接的边界像素 MAD（A 4.67/14.23；B 0.18/0.34）；无旧 RGB 硬边带、无整圈边框覆盖。
 - 实际地图 crop 对旧 32 目检；`*_metrics.json`。
 - A 的 E/W 首段 side 1→2px 规范化；B 的横向 E/W 分量共识规范化——这些是**结构规范化**，写入 `face_id`，不依赖旧图颜色。
+
+
+## 最终材质阶段
+
+- 清单与预算见 [final_materials/README.md](final_materials/README.md)、[material_manifest.json](final_materials/material_manifest.json)。
+- 当前状态：**PLAN ONLY**；没有调用 API；重置卡未动。待用户确认范围/候选数/是否先 pilot 后再执行。

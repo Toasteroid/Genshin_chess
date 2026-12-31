@@ -1,0 +1,88 @@
+# 墙/栅栏/门 最终材质清单 v1（PLAN ONLY；未调用 API；重置卡未动）
+
+> 日期：2027-01-01
+> 前提：A/B/C/D/门 的几何、分块、边签名、占位均已本地通过；只生成**无形状材质片**，几何/对接/alpha/trim 全部本地固定。
+> 依据：用户“门只用 door_simple，其他不会用；材质图可以多要一些；各种材质都可以搞，不会浪费”。
+
+## 1. 范围（只算地图实际用到）
+
+| 类别 | 已上场 | 资产格数 |
+|---|---|---:|
+| 墙 A 组 | bricks 1230、planks 967、smooth 87 | 3 型 ×16 |
+| 墙 B 组 | compactedmachinery 60、rock 27（rockflecked/_m 未上场） | 2 型 ×16 |
+| 墙 C 组 | sandbags 65 | 1 型 ×16 |
+| 栅栏 D 组 | Solidfence 636、Picket_Planks 464、Brickfence_short 6 | 3 型 ×16 |
+| 门 | **只用 door_doorsimple** 97；其余 5 门不再使用 | 1 |
+
+- **重置卡口径（墙+栅栏 16 块/型）**：6×16 + 3×16 = **144 张**；门 1 张不在该口径内（另算）。
+- 备选料（未上场 B 的 fleck/moss、替换/混搭变体）单列为 optional；不占用必需项。
+
+## 2. 材质清单（16 必需 + 9 可选）
+
+| # | 材质 id | 层 | 用于 | 候选 | 优先级 |
+|---|---|---|---|---|---:|
+| 1 | `top_stone` | top | A+B 顶面（共享） | 3 | P0 |
+| 2 | `side_stone` | side | A+B 第三材质（外侧/内侧立面+上缘；共享） | 3 | P0 |
+| 3 | `outer_brick` | outer | A bricks | 3 | P0 |
+| 4 | `outer_plank` | outer | A planks | 3 | P0 |
+| 5 | `outer_smooth` | outer | A smooth | 2 | P1 |
+| 6 | `outer_rock` | outer | B rock | 3 | P0 |
+| 7 | `outer_metal` | outer | B compactedmachinery | 3 | P0 |
+| 8 | `sandbag` | outer/top/side | C sandbags（三层共用，单面近似） | 3 | P0 |
+| 9 | `fence_solid` | outer | D Solidfence | 2 | P1 |
+| 10 | `fence_picket` | outer | D Picket_Planks | 3 | P0 |
+| 11 | `fence_brick` | outer | D Brickfence_short | 2 | P1 |
+| 12 | `fence_frame` | side | D 柱+横档（共享） | 2 | P0 |
+| 13 | `fence_cap` | top | D 压顶 + 门压顶（共享） | 2 | P0 |
+| 14 | `door_panel` | outer | door_doorsimple 门板 | 3 | P0 |
+| 15 | `door_frame` | side | door_doorsimple 门框 | 2 | P1 |
+| 16 | `trim` | trim | 全部组的边线/缝线（共享） | 2 | P0 |
+| 17 | `outer_fleck` | outer | B rockflecked（未上场，备选） | 2 | P2 |
+| 18 | `outer_moss` | outer | B rockflecked_m（未上场，备选） | 2 | P2 |
+| 19 | `outer_brick_cold` | outer | 冷蓝灰砖变体 | 2 | P2 |
+| 20 | `outer_plank_dark` | outer | 深色木板变体 | 2 | P2 |
+| 21 | `outer_rock_dark` | outer | 深色岩面变体 | 2 | P2 |
+| 22 | `sandbag_light` | outer/top/side | 浅色沙袋变体 | 2 | P2 |
+| 23 | `door_panel_iron` | outer | 铁质门板变体 | 2 | P2 |
+| 24 | `fence_picket_dark` | outer | 深色尖桩变体 | 2 | P2 |
+| 25 | `fence_solid_wood` | outer | 木纹实心板变体 | 2 | P2 |
+
+完整 prompt 摘要/映射/预算：`material_manifest.json`。
+
+## 3. 映射（每个 geometry 组只换材质，不改形状）
+
+| 组 | top | side | outer | trim |
+|---|---|---|---|---|
+| A bricks/planks/smooth | top_stone | side_stone | outer_brick / outer_plank / outer_smooth | trim |
+| B compactedmachinery/rock | top_stone | side_stone | outer_metal / outer_rock（+optional fleck/moss） | trim |
+| C sandbags | sandbag | sandbag | sandbag | trim |
+| D fences | fence_cap | fence_frame | fence_solid / fence_picket / fence_brick | trim |
+| door_doorsimple | fence_cap | door_frame | door_panel | trim |
+
+## 4. API 预算（重置卡 144 张口径）
+
+| 项 | 候选/调用 | 说明 |
+|---|---:|---|
+| 必需 16 料 | **41** | 9 个 P0 各 3 候选 + 6 个 P1/P0 各 2 + trim 2 |
+| 可选 9 料 | 18 | 未上场 B 2 + 变体 7，各 2 |
+| 备用重试 | 8 | 仅当候选不达标/接口失败时用 |
+| **合计上限** | **67** | 占 144 的 **46.5%**；剩余 **77 张** |
+| 若跳过全部可选 | 49 | 占 144 的 34%；剩余 95 |
+
+- 每张 1024×1024 master → 本地缩 256 runtime；**候选多出**是选择空间，不是浪费：材质不带形状，分组/墙型调整只需重映射；未选候选保留备用。
+- 每张必须过：四方连续（wrap 边差 ≤4/255，可本地轻修）、无墙/门/场景/边框/文字/大面积方向阴影、风格/低饱和/晨雪冷调、2×2 平铺目检；再进 material seam/地图 crop 验证。
+- 生成方式：MiniMax-H3-Image edits，带 **1–2 张已验收风格参考**（如 B5 家具/ P2 植被或 v3 砖墙 raw；只取画风/笔触/配色，不取内容）+ 材质 prompt。**整图材质片**，不是手拼；本地只做裁切/平铺/映射（用户已确认的“几何母版+换材质”路线）。
+- 零容错关系：几何/对接/alpha/边签名已固定，材质不会导致“拼不上”；候选未选/换料不会破坏墙形；预算余量 77 张。
+
+## 5. 建议执行顺序（需用户批准后才会调用 API）
+
+1. **Pilot（6 张）**：`top_stone`、`outer_brick`、`outer_plank`、`outer_rock`、`sandbag`、`door_panel` 各 1 候选 → 本地 wrap/配色/2×2 平铺 + 用户看风格；
+2. 通过后：P0 补齐候选（27 张内已含 pilot）→ P1（其余必需料）→ 可选备选；
+3. 每料选定 1 张 → 填 256 映射 → 跑 A/B/C/D/门最终 tiles + 实际地图 crop + 边签名/材质接缝；
+4. 全部本地验收后再谈接入与重置卡收尾。
+
+## 6. 待确认
+
+- [ ] 清单范围：必需 16 + 可选 9 是否都做？还是先只做必需 16（41 张）？
+- [ ] 候选数：P0 3 / P1 2 / 可选 2 是否合适？
+- [ ] 是否先跑 6 张 pilot 审风格，再继续剩余？

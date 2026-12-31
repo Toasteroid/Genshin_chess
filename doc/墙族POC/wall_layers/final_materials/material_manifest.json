@@ -1,0 +1,391 @@
+{
+  "schema": "wall_materials_plan_v1",
+  "date": "2027-01-01",
+  "status": "PLAN ONLY — no API calls made; reset card untouched; pending user approval",
+  "summary": {
+    "used_assets": {
+      "walls": {
+        "wall_atlas_bricks": 1230,
+        "wall_atlas_planks": 967,
+        "wall_atlas_smooth": 87,
+        "compactedmachinery_atlas": 60,
+        "rock_atlas": 27,
+        "sandbags_atlas": 65
+      },
+      "fences": {
+        "Solidfence": 636,
+        "Picket_Planks": 464,
+        "Brickfence_short": 6
+      },
+      "doors": {
+        "door_doorsimple": 97
+      }
+    },
+    "used_wall_types": 6,
+    "used_fence_types": 3,
+    "used_door_types": 1,
+    "reset_quota_tiles_walls_fences": 144,
+    "door_simple_not_in_quota": 1,
+    "material_slots_required": 16,
+    "material_slots_optional": 9,
+    "candidate_calls_required": 41,
+    "candidate_calls_optional": 18,
+    "candidate_calls_total": 59,
+    "planned_reserve_calls": 8,
+    "planned_calls_ceiling": 67,
+    "quota_usage_ratio": 0.465,
+    "quota_spare_calls": 77
+  },
+  "materials": [
+    {
+      "id": "top_stone",
+      "layer": "top",
+      "used_by": "A 墙（bricks/planks/smooth）+ B 墙（compactedmachinery/rock）上表面",
+      "shared": "A+B 共享",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "冷灰石顶面：浅灰/冷灰石纹、薄雪/霜白、水彩晕染+细线；平光；四方连续"
+    },
+    {
+      "id": "side_stone",
+      "layer": "side",
+      "used_by": "A+B 墙的第三材质（外侧/内侧立面 + 上缘细条）",
+      "shared": "A+B 共享",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "浅冷灰石立面/檐口石：竖向细凿痕、薄霜；比 top 亮一档；平光；四方连续"
+    },
+    {
+      "id": "outer_brick",
+      "layer": "outer",
+      "used_by": "A bricks 主面（砖面）",
+      "shared": "A 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米白/灰白砖：砖缝深蓝灰细线、砖块分缝、水彩裂纹/霜；平光；四方连续"
+    },
+    {
+      "id": "outer_plank",
+      "layer": "outer",
+      "used_by": "A planks 主面（木板面）",
+      "shared": "A 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "灰褐木板：竖向/横向木板、木纹、深色板缝、薄霜；平光；四方连续"
+    },
+    {
+      "id": "outer_smooth",
+      "layer": "outer",
+      "used_by": "A smooth 主面（光面墙）",
+      "shared": "A 独有",
+      "candidates": 2,
+      "priority": "P1",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米白灰泥/石灰墙：细腻颗粒、细裂纹、薄霜；低对比；平光；四方连续"
+    },
+    {
+      "id": "outer_rock",
+      "layer": "outer",
+      "used_by": "B rock 主面（岩面）",
+      "shared": "B 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "冷灰/雪白岩面：块面裂纹、凿痕、薄雪；平光；四方连续"
+    },
+    {
+      "id": "outer_metal",
+      "layer": "outer",
+      "used_by": "B compactedmachinery 主面（压实机械/金属）",
+      "shared": "B 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深古铜/暗铁板：铆钉、板缝、铜绿/霜；低饱和；平光；四方连续"
+    },
+    {
+      "id": "outer_fleck",
+      "layer": "outer",
+      "used_by": "B rockflecked（地图未上场，备选）",
+      "shared": "B 未上场",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "冷灰岩+白霜/浅色斑点；与 rock 同族"
+    },
+    {
+      "id": "outer_moss",
+      "layer": "outer",
+      "used_by": "B rockflecked_m（地图未上场，备选）",
+      "shared": "B 未上场",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "冷灰岩+暗绿苔/赭石斑；与 rock 同族"
+    },
+    {
+      "id": "sandbag",
+      "layer": "outer/top/side",
+      "used_by": "C sandbags（整条单面材质近似；三层共用此料）",
+      "shared": "C 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米黄/土黄麻布沙袋：编织纹、袋缝、鼓包明暗、薄霜；平光；四方连续"
+    },
+    {
+      "id": "fence_solid",
+      "layer": "outer",
+      "used_by": "D Solidfence 主面（实心板）",
+      "shared": "D 独有",
+      "candidates": 2,
+      "priority": "P1",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米白/浅灰实心板：细木纹/抹灰、板缝、薄霜；与 Solidfence 匹配；四方连续"
+    },
+    {
+      "id": "fence_picket",
+      "layer": "outer",
+      "used_by": "D Picket_Planks 主面（木尖桩）",
+      "shared": "D 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米白/灰褐木尖桩：竖向木纹、细裂纹、薄霜；板条纵向；四方连续"
+    },
+    {
+      "id": "fence_brick",
+      "layer": "outer",
+      "used_by": "D Brickfence_short 主面（砖）",
+      "shared": "D 独有",
+      "candidates": 2,
+      "priority": "P1",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米白砖：小尺度砖缝、深蓝灰细线、水彩；与 fence 尺度匹配；四方连续"
+    },
+    {
+      "id": "fence_frame",
+      "layer": "side",
+      "used_by": "D 栅栏的柱 + 横档/框架",
+      "shared": "D 共享",
+      "candidates": 2,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "灰褐木/深铁柱与横档：细木纹/锻铁、关节、薄霜；比 outer 暗；四方连续"
+    },
+    {
+      "id": "fence_cap",
+      "layer": "top",
+      "used_by": "D 栅栏压顶 + door_doorsimple 顶部压顶（共用）",
+      "shared": "D+门 共享",
+      "candidates": 2,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "浅石灰/薄雪压顶：细颗粒、薄雪、水彩；亮于 side；四方连续"
+    },
+    {
+      "id": "door_panel",
+      "layer": "outer",
+      "used_by": "door_doorsimple 门板（地图只用此门）",
+      "shared": "门 独有",
+      "candidates": 3,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "米白/象牙金属门板：双门分缝、细板缝、少量铆钉、薄霜；不要锁孔/把手/文字；平光；四方连续"
+    },
+    {
+      "id": "door_frame",
+      "layer": "side",
+      "used_by": "door_doorsimple 门框",
+      "shared": "门 独有",
+      "candidates": 2,
+      "priority": "P1",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深蓝灰铁框/门套：锻铁、细线、轻霜；平光；四方连续"
+    },
+    {
+      "id": "trim",
+      "layer": "trim",
+      "used_by": "A/B/C/D/门 的边线/缝线（全部共用）",
+      "shared": "全部共享",
+      "candidates": 2,
+      "priority": "P0",
+      "optional": false,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深蓝灰墨线/勾线材质：极细颗粒、可平铺；用作 1px@32 描边；不要粗线/文字"
+    },
+    {
+      "id": "outer_brick_cold",
+      "layer": "outer",
+      "used_by": "备选：冷蓝灰砖（可用于 A bricks 或门/栅栏砖变体）",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "冷蓝灰砖：雪霜感；与 outer_brick 同族，供替换/混搭"
+    },
+    {
+      "id": "outer_plank_dark",
+      "layer": "outer",
+      "used_by": "备选：深色木板",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深胡桃木板：木纹、深缝、薄霜；备用"
+    },
+    {
+      "id": "outer_rock_dark",
+      "layer": "outer",
+      "used_by": "备选：深色岩面",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深灰岩面：裂纹、暗部；与 outer_rock 同族；备用"
+    },
+    {
+      "id": "sandbag_light",
+      "layer": "outer/top/side",
+      "used_by": "备选：浅色沙袋",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "浅米色麻布沙袋；备用（C 变体）"
+    },
+    {
+      "id": "door_panel_iron",
+      "layer": "outer",
+      "used_by": "备选：铁质/深色门板（doorsimple 变体）",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深色锻铁门板：板缝、铆钉、霜；备用"
+    },
+    {
+      "id": "fence_picket_dark",
+      "layer": "outer",
+      "used_by": "备选：深色尖桩",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "深胡桃/深灰木尖桩；备用"
+    },
+    {
+      "id": "fence_solid_wood",
+      "layer": "outer",
+      "used_by": "备选：木纹实心板",
+      "shared": "备选",
+      "candidates": 2,
+      "priority": "P2",
+      "optional": true,
+      "size": "1024x1024 master → 256 runtime (periodic)",
+      "style": "日系奇幻手绘水彩+细线；低饱和晨雪冷调；平光；四方连续无缝",
+      "prompt_brief": "浅木纹实心板；备用"
+    }
+  ],
+  "mapping": {
+    "A_walls": {
+      "top": "top_stone",
+      "side": "side_stone",
+      "outer": {
+        "bricks": "outer_brick",
+        "planks": "outer_plank",
+        "smooth": "outer_smooth"
+      },
+      "trim": "trim"
+    },
+    "B_walls": {
+      "top": "top_stone",
+      "side": "side_stone",
+      "outer": {
+        "compactedmachinery": "outer_metal",
+        "rock": "outer_rock",
+        "rockflecked(optional)": "outer_fleck",
+        "rockflecked_m(optional)": "outer_moss"
+      },
+      "trim": "trim"
+    },
+    "C_sandbags": {
+      "top": "sandbag",
+      "side": "sandbag",
+      "outer": "sandbag",
+      "trim": "trim"
+    },
+    "D_fences": {
+      "outer": {
+        "Solidfence": "fence_solid",
+        "Picket_Planks": "fence_picket",
+        "Brickfence_short": "fence_brick"
+      },
+      "side": "fence_frame",
+      "top": "fence_cap",
+      "trim": "trim"
+    },
+    "door_doorsimple": {
+      "outer": "door_panel",
+      "side": "door_frame",
+      "top": "fence_cap",
+      "trim": "trim"
+    }
+  },
+  "validation": {
+    "sheet": "1024 seamless; wrap edge MAD target <= 4/255 after optional local wrap fix; no text/border/frame/scene; palette within style (DeltaE mean <= 12); candidates reviewed on 2x2 tile sheet",
+    "geometry": "material remap only; masks/edge signatures/trim unchanged; A/B/C/D local checks already pass; final tiles re-run alpha/edge/material seam/map crop",
+    "zero": "geometry/docking never depends on material; a rejected candidate is selection, not asset failure; keep quota margin"
+  }
+}
