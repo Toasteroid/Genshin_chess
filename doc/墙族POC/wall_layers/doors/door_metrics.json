@@ -1,0 +1,26 @@
+{
+  "doors": [
+    "door_autodoor",
+    "door_doorsimple",
+    "door_sandbags",
+    "door_wallbricks",
+    "door_wallplanks",
+    "door_wallsmooth"
+  ],
+  "used": "door_doorsimple (97)",
+  "groups": {
+    "doors_wall": [
+      "door_wallbricks",
+      "door_wallplanks",
+      "door_wallsmooth"
+    ],
+    "doors_simple": [
+      "door_autodoor",
+      "door_doorsimple"
+    ],
+    "doors_sandbags": [
+      "door_sandbags"
+    ]
+  },
+  "note": "door blocking v1: outer=main panels/wall infill; side=frame or door slab; top=top 2px rim; trim=outline/boundary; void; single-tile overlays (no edge signature)"
+}
