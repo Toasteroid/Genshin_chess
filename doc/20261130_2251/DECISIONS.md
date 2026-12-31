@@ -5077,3 +5077,11 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 ### B7 返工 2 张（2026-12-31，用户圈出）
 
 - `tablesmithingfueled S`：v1 大玻璃/发光槽 → v2 深木+铁件+铁砧工具+旧铁炉门/炉火（图2=N 定稿画风参考）；`tablesculpting E`：v1 黑框+空白 → 清理旧黑边参考后重出，白石台侧面+石块木料工具；对比板见 `b7/rework/review_rework_compare.jpg`；用户批准后替换 runtime/master；返工率 2/42；全量 360/12,279/0（8 路 WALL 178.3s）。
+
+
+## 二一二、2026-12-31 B9 污渍 filth 10 个接入：品红幕 + 原地 256 替换 + MapHdLod
+
+- **背景**：B9 最后 10 个非墙已上场素材；filth 只出现在 winter_palace_01（vol5）。
+- **取舍**：bile 绿色/灰烬中性，绿幕会误抠 → 用**品红幕 #FF00FF** + 品红抠像；filth 是低对比半透明贴花，生成时锁旧构图/低对比；未上场 filth 不替换。
+- **接入**：原地覆盖旧 64/128 → 256（备份 `assets_map_rollback/filth/`）；母版 `assets_map_master/b9/`；`b9_manifest.json`；`MapView` filth 层由 MapHdLod 自动 256/0.125；`filth` 声明不变；`editor_assets` 重生成；`volume_fingerprints` 仅 vol5 变。
+- **结果**：10/10；`test_filth_hd` 21/0；全量 361/12,300/0（8 路 WALL 178.1s）；非墙族 138/138 完成。

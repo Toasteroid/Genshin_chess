@@ -1,0 +1,92 @@
+[
+  {
+    "object": "asha",
+    "path": "ash/asha.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad42906d2cebda9d1da137fe88e9",
+    "revised_prompt": "The blurry dark gray and charcoal-black ash stain decal with scattered specks in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor asset over <Subject 2>. <Subject 1> is partially preserved; its exact composition, shape, distribution, placement, footprint, low-contrast tonal range, and semi-transparent decal quality remain unchanged, while its blurry texture is refined into crisp hand-painted watercolor details. <Subject 2> is fully preserved. Within the original boundaries of <Subject 1>, the blurry edges and soft gradients are resolved into delicate, irregular watercolor brushstrokes, fine paper grain, subtle pigment pooling, and tiny charred granules and ash flecks. The rendering maintains a muted, low-saturation charcoal and ash-gray palette with soft, translucent washes that allow <Subject 2> to show through naturally, free of any cast shadows, hard opaque edges, or extraneous elements.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\asha_raw.png"
+  },
+  {
+    "object": "ashb",
+    "path": "ash/ashb.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad4b180a9450268c27971982f424",
+    "revised_prompt": "The scattered dark gray and charcoal-black ash stain decal with blurred edges in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor texture asset over <Subject 2>. <Subject 1> is partially preserved; its exact composition, silhouette shapes, spatial distribution, placement, footprint, low-contrast tone, and semi-transparent decal quality remain unchanged, while its blurry resolution changes to crisp, finely detailed hand-painted watercolor textures. <Subject 2> is fully preserved. Within the exact boundaries of <Subject 1>, the redrawn decal features delicate Japanese fantasy hand-painted watercolor brushwork, fine granular pigment deposits, tiny charred soot particles, subtle paper-fleck variations, and organic feathered edge details that create soft, low-contrast tonal layering without becoming opaque or highly saturated. No extra objects, cast shadows, ground planes, borders, text, or photorealistic 3D effects are added.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\ashb_raw.png"
+  },
+  {
+    "object": "ashc",
+    "path": "ash/ashc.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad559901df8d594039ec326d1e1e",
+    "revised_prompt": "The cluster of dark gray and charcoal-black ash smudges, specks, and charred granules in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor decal asset over <Subject 2>. <Subject 1> is partially preserved; its exact composition, shapes, spatial distribution, positions, footprint, low contrast, and semi-transparent decal quality remain, while its blurry low-resolution texture changes to a crisp, finely detailed hand-painted watercolor finish. <Subject 2> is fully preserved. Within the exact boundaries and placement of <Subject 1>, the redrawn decals feature delicate hand-painted watercolor brushwork, subtle paper-grain textures, fine scattered paper-fleck details, and softly feathered edges. Layered translucent washes of muted dark gray, soot, and charcoal black create gentle internal tonal variations and soft, low-contrast depth without becoming opaque or highly saturated. The entire asset maintains a clean, flat, shadowless chroma-key presentation with no extra objects, ground elements, cast shadows, or borders.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\ashc_raw.png"
+  },
+  {
+    "object": "rubblea",
+    "path": "rubblerock/rubblea.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad5ea0f0b05783faf6a4866e107b",
+    "revised_prompt": "The six blurry grayish-beige stone-like decal spots in <Picture 1> are <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> refined into a high-definition Japanese fantasy hand-painted watercolor decal asset against <Subject 2>. <Subject 1> is partially preserved; its exact composition, shapes, positions, distribution, footprint, and low-contrast semi-transparent decal quality remain unchanged, while its blurry texture is upgraded to crisp hand-painted watercolor details. <Subject 2> is fully preserved. Within the exact boundaries of <Subject 1>, the surface features delicate Japanese fantasy hand-painted watercolor brushwork, fine granular pigment textures, tiny scattered paper flecks, subtle organic edge variations, and soft internal tonal layering in muted light-gray and beige-gray hues. These added details maintain a flat, low-contrast, semi-transparent overlay appearance without becoming opaque or highly saturated, and with no cast shadows, ground plane, extra objects, borders, or text.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\rubblea_raw.png"
+  },
+  {
+    "object": "slagbitsa",
+    "path": "rubblebuilding/slagbitsa.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad686dc5d3199ab09a4dd5ce5fcd",
+    "revised_prompt": "The cluster of eight dark gray-brown irregular scoria stain shapes in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor decal asset over <Subject 2>. <Subject 1> is partially preserved; its exact composition, silhouette boundaries, spatial distribution, placement, and low-contrast semi-transparent decal quality remain unchanged, while its blurry low-resolution texture changes to a crisp, finely detailed hand-painted watercolor finish. <Subject 2> is fully preserved. Within the exact footprint of <Subject 1>, each of the eight irregular slag fragments features delicate Japanese fantasy watercolor brushwork with subtle internal tonal variations in muted slate-gray, dusty charcoal, and earthy brownish-gray, avoiding any oversaturation or opaque heaviness. Fine granular pigment textures, tiny mineral speckles, and organic paper-scrap edges softly feather along the perimeters of <Subject 1>, maintaining a gentle, low-contrast semi-transparent wash that blends cleanly against <Subject 2> without casting any shadows or introducing extraneous elements.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\slagbitsa_raw.png"
+  },
+  {
+    "object": "sandbagsa",
+    "path": "rubblesandbags/sandbagsa.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad7259fde529b2fb1f1a1f301c8f",
+    "revised_prompt": "The four blurry, low-resolution beige and earthy-yellow cylindrical sandbag fragments arranged across the frame in <Picture 1> are <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor decal asset with refined granular texture and subtle tonal layering against <Subject 2>. <Subject 1> is partially preserved; its exact composition, shapes, positions, orientations, distribution, footprint, muted earthy palette, and low-contrast semi-transparent decal quality remain unchanged, while its blurry, pixelated surface changes to crisp, high-definition hand-painted watercolor detail. <Subject 2> is fully preserved. Within the exact boundaries of each fragment of <Subject 1>, the blurred edges and indistinct surfaces are replaced by delicate hand-painted watercolor brushstrokes, fine pigment granulation, subtle paper-fleck textures, and softly feathered, slightly irregular organic edges that suggest weathered burlap fabric and spilling coarse sand. Subtle, low-contrast washes of warm beige, ochre, and dusty brown create gentle internal depth and crease-like folds along the cylindrical forms without becoming opaque, highly saturated, or three-dimensional. The entire asset maintains a flat, semi-transparent decal appearance free of cast shadows, glowing effects, or extra surrounding debris against <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\sandbagsa_raw.png"
+  },
+  {
+    "object": "bilea",
+    "path": "corpsebile/bilea.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad7cb284639434867aa8da8e4b13",
+    "revised_prompt": "The blurry dark greenish-brown and muted purple decal shape with scattered darker blotches in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor stain decal against <Subject 2>. <Subject 1> is partially preserved; its exact composition, outer silhouette, internal blotch distribution, placement, low contrast, and semi-transparent decal quality remain, while its blurry surface texture changes to crisp hand-painted watercolor details. <Subject 2> is fully preserved. Within the exact footprint of <Subject 1>, the stain features delicate hand-painted watercolor washes in desaturated dark olive-brown and muted ink-green tones, adding subtle granulation, fine pigment pooling at the edges of the internal blotches, tiny organic paper-fleck textures, and soft feathered wet-on-wet transitions that maintain a low-contrast, semi-transparent appearance without becoming opaque or highly saturated.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\bilea_raw.png"
+  },
+  {
+    "object": "bileb",
+    "path": "corpsebile/bileb.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad86550b44c0fc6fb7593f5be66b",
+    "revised_prompt": "The blurry dark purple-brown stain decal in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor corpse bile and filth decal on <Subject 2>. <Subject 1> is partially preserved; its exact composition, silhouette, internal blotch distribution, placement, low contrast, and semi-transparent decal feel remain, while its blurry appearance changes to a sharp hand-painted watercolor texture. <Subject 2> is fully preserved. Within the exact boundaries of <Subject 1>, the stain features muted dark greenish-brown and ink-green semi-transparent washes with delicate hand-painted watercolor edges, subtle pigment granulation, fine paper-fleck textures, and soft tonal layering that preserves its low-contrast translucency against <Subject 2> without adding any extra objects, shadows, or borders.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\bileb_raw.png"
+  },
+  {
+    "object": "bilec",
+    "path": "corpsebile/bilec.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad8f769e5f8b8817c38df41b92a3",
+    "revised_prompt": "The blurred dark purple-black decal shape in <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor corpse bile and filth stain decal over <Subject 2>. <Subject 1> is partially preserved; its exact composition, overall silhouette, internal blotch distribution, placement, footprint, and low-contrast semi-transparent decal quality remain, while its blurry surface texture changes to a detailed hand-painted watercolor finish. <Subject 2> is fully preserved. Within the exact boundaries of <Subject 1>, the stain is rendered in muted dark greenish-brown and ink-green tones with low contrast and desaturated transparency, allowing the underlying <Subject 2> to show through softly without becoming opaque or overly saturated. Fine hand-painted watercolor brushwork, subtle pigment granulation, tiny scattered paper flecks, delicate organic edge feathering, and layered translucent washes define the internal dark cores and softer outer halos of <Subject 1>, maintaining a clean chroma-key cutout appearance free of cast shadows, extra objects, or realistic photographic textures.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\bilec_raw.png"
+  },
+  {
+    "object": "liquidfuela",
+    "path": "liquidfuel/liquidfuela.png",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785ad9918910b2c30051f1d0b7206e5",
+    "revised_prompt": "The central dark magenta-purple irregular blotch shape with four corner-like lobes and faint inner shading in <Picture 1> is <Subject 1>. The solid bright magenta background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor fuel or liquid stain decal over <Subject 2>. <Subject 1> is partially preserved; its exact outer contour, placement, scale, and low-contrast semi-transparent decal structure remain unchanged, while its blurry flat digital surface changes into a detailed hand-painted watercolor texture. <Subject 2> is fully preserved. Within the exact boundary of <Subject 1>, the stain features muted dark brown, earthy ochre, and desaturated sepia tones blended with soft watercolor washes, subtle paper grain, delicate pigment granulation, and slightly darker organic pooling along the edges and existing internal tonal zones. The outer perimeter of <Subject 1> retains a soft, slightly feathered watercolor bleed that transitions cleanly against <Subject 2> without casting any drop shadows, ground planes, or extra objects.",
+    "file": "doc\\家具波_样张\\minimax\\b9\\raw\\liquidfuela_raw.png"
+  }
+]

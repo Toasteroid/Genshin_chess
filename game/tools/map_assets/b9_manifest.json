@@ -1,0 +1,155 @@
+{
+  "_comment": "B9 污渍 filth 10 个已上场贴花（MiniMax-H3-Image edits；品红幕抠像；master 1024，runtime 256；旧 64/128 备份在 assets_map_rollback/filth/；仅替换 B9 上场的 10 个，未上场 spatter/grainy/poolsoft/rubbleslag 保持旧图）",
+  "assets": [
+    {
+      "object": "asha",
+      "group": "ash",
+      "old": "assets_map_rollback/filth/ash/asha.png",
+      "master": "assets_map_master/b9/ash/asha_master.png",
+      "runtime": "assets/filth/ash/asha.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "ashb",
+      "group": "ash",
+      "old": "assets_map_rollback/filth/ash/ashb.png",
+      "master": "assets_map_master/b9/ash/ashb_master.png",
+      "runtime": "assets/filth/ash/ashb.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "ashc",
+      "group": "ash",
+      "old": "assets_map_rollback/filth/ash/ashc.png",
+      "master": "assets_map_master/b9/ash/ashc_master.png",
+      "runtime": "assets/filth/ash/ashc.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "rubblea",
+      "group": "rubblerock",
+      "old": "assets_map_rollback/filth/rubblerock/rubblea.png",
+      "master": "assets_map_master/b9/rubblerock/rubblea_master.png",
+      "runtime": "assets/filth/rubblerock/rubblea.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "slagbitsa",
+      "group": "rubblebuilding",
+      "old": "assets_map_rollback/filth/rubblebuilding/slagbitsa.png",
+      "master": "assets_map_master/b9/rubblebuilding/slagbitsa_master.png",
+      "runtime": "assets/filth/rubblebuilding/slagbitsa.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "sandbagsa",
+      "group": "rubblesandbags",
+      "old": "assets_map_rollback/filth/rubblesandbags/sandbagsa.png",
+      "master": "assets_map_master/b9/rubblesandbags/sandbagsa_master.png",
+      "runtime": "assets/filth/rubblesandbags/sandbagsa.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "bilea",
+      "group": "corpsebile",
+      "old": "assets_map_rollback/filth/corpsebile/bilea.png",
+      "master": "assets_map_master/b9/corpsebile/bilea_master.png",
+      "runtime": "assets/filth/corpsebile/bilea.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "bileb",
+      "group": "corpsebile",
+      "old": "assets_map_rollback/filth/corpsebile/bileb.png",
+      "master": "assets_map_master/b9/corpsebile/bileb_master.png",
+      "runtime": "assets/filth/corpsebile/bileb.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "bilec",
+      "group": "corpsebile",
+      "old": "assets_map_rollback/filth/corpsebile/bilec.png",
+      "master": "assets_map_master/b9/corpsebile/bilec_master.png",
+      "runtime": "assets/filth/corpsebile/bilec.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "liquidfuela",
+      "group": "liquidfuel",
+      "old": "assets_map_rollback/filth/liquidfuel/liquidfuela.png",
+      "master": "assets_map_master/b9/liquidfuel/liquidfuela_master.png",
+      "runtime": "assets/filth/liquidfuel/liquidfuela.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}

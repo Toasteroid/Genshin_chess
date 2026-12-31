@@ -2581,3 +2581,12 @@
 - v2：每张 2 参考（清理后旧布局 + 已定稿 N 画风/材质）；smith S 改深木/铁箍/铁砧工具/炉门，去玻璃；sculpt E 去黑框、白石台+石块木料工具沿竖向分布；各 1 次成功（2 次调用）；对比板 `b7/rework/review_rework_compare.jpg`；用户“可以，没问题了。接入吧！”。
 - 已替换 runtime/master/manifest 注释/`b7/keyed`（v1 归档 `v1_*.png`）、重建 `review_b7_1.jpg`；返工率 2/42 = 4.8%。
 - 全量：**360 套件 / 12,279 断言 / 0 失败 / WALL 178.3s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。旧夹具适配：`test_e2e_export` 家具片数 5→3（HD 整件）；`test_new_furniture_render` 改 `furniture:legacy_billiardstable` 守旧整图回退。
+
+
+## 2026-12-31 B9 污渍 filth 10 个 HD 接入（收尾；非墙族 138/138 完成）
+
+- **用户口径**：B7 完成后“开工剩余还没有替换的 filth”；B9 是最后 10 个非墙族已上场素材。
+- **生成**：MiniMax-H3-Image edits 10 次（asha/ashb/ashc、rubblea、slagbitsa、sandbagsa、bilea/bileb/bilec、liquidfuela），全部 attempt 1、无重试；旧 64/128 放大 1024 合成**品红幕 #FF00FF**（bile 绿色/灰烬中性，绿幕会误抠）；prompt 保持旧构图/低对比半透明贴花 + 手绘水彩颗粒；本地品红抠像；1024²。
+- **接入**：旧 64/128 备份 `assets_map_rollback/filth/`；运行时**原路径替换**为 256×256；母版 `assets_map_master/b9/` 10 张（1024）；`tools/map_assets/b9_manifest.json`；地图 JSON 不变；`MapView` filth 层经 `MapHdLod` → tile_size 256 / scale 0.125 / mipmap；声明 `filth` 规则不变（decor/OPEN/1×1）；`editor_assets` 污渍页签 18 件重生成（10 个 256 + 8 个未上场旧 64/128）；`asset_index` 不含 filth 不变；`volume_fingerprints` 仅 **vol5** 变（filth 只被 winter_palace_01 引用）重签。
+- **测试**：新增 `test_filth_hd.gd` 21/0；`test_map_view` 34/0、`test_vol5_mapgen` 76/0、`test_map_assets` 20/0、`test_asset_declarations` 205/0、`test_volume_fingerprints` 25/0、`test_generated_data_fresh` 3/0、`test_doc_integrity` 39/0；**全量 361 套件 / 12,300 断言 / 0 失败 / WALL 178.1s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。
+- **收尾**：非墙族已上场素材 **138/138 全部完成**；P1 墙/栅栏/门 73 个仍暂缓；未上场 filth（spatter/grainy/poolsoft/rubbleslag）保持旧图。
