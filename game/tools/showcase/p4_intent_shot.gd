@@ -83,11 +83,10 @@ func _run() -> void:
 	if preferred_uid >= 0:
 		enemy_uid = preferred_uid
 	if mode == "detail" or mode == "multi" or mode == "probe":
-		scene.selection.set_hover(enemy_cell)
-		scene._sync_enemy_intent_detail()
-		await _frames(3)
 		if scene.enemy_intent_detail != null and enemy_uid >= 0:
-			scene.enemy_intent_detail.show_for_unit(enemy_uid, true)
+			if not scene.enemy_intent_detail.visible or scene.enemy_intent_detail.current_unit_id() != enemy_uid:
+				scene.toggle_enemy_intent_panel(enemy_uid)
+			await _frames(3)
 			if not scene.enemy_intent_detail.is_score_expanded():
 				scene.enemy_intent_detail.toggle_score_expanded()
 		await _frames(4)

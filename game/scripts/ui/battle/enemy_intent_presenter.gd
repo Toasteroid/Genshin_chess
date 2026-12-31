@@ -90,7 +90,6 @@ func update(unit_id: int) -> void:
 	icons[unit_id] = icon
 	if _unit_views != null:
 		_unit_views.set_intent_icon(unit_id, icon)
-		_unit_views.set_intent_badge(unit_id, short_label)
 
 
 ## 补全：场上任何能行动的敌人都应该有图标（波次刷出来的新敌人也能立刻看到预判）。
@@ -122,7 +121,6 @@ func clear(unit_id: int) -> void:
 	intents.erase(unit_id)
 	if _unit_views != null:
 		_unit_views.set_intent_icon(unit_id, &"")
-		_unit_views.set_intent_badge(unit_id, "")
 
 
 ## 这个单位在不在本大回合的行动轴上（不在 = 本回合不会行动，不该有图标）。

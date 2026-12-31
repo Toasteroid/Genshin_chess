@@ -1,18 +1,31 @@
 class_name EnemyIntentDetailPanel
-extends PanelContainer
-## P4.2：敌人定位与意图详情面板（表现层，只读；悬停或查看选中敌人时显示）。
-## 数据来源：EnemyIntentPresenter.intent_of(unit_id) 的大回合开始快照；
-## 玩家回合内不重算。评分明细默认收起，点击按钮展开。全部文案不含点号与竖线。
+extends Control
+## 2026-12-31：敌人定位与意图详情浮框（表现层，只读）。
+## 入口：点击敌人血条右侧的白色三角按钮展开；再次点击同一按钮收起（不再悬停自动弹出）。
+## 外观：复用台词框同款半透明花边框（dialogue.chat_frame）+ BattleGlass 动态模糊；可拖动并固定在拖到的位置。
+## 数据来源：EnemyIntentPresenter.intent_of(unit_id) 的大回合开始快照；全部文案不含点号与竖线。
 
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 const Explainer = preload("res://scripts/core/ai/ai_decision_explainer.gd")
 const ACCENT: Color = Color(0.98, 0.83, 0.30, 1.0)
+const PANEL_WIDTH: float = 360.0
+const SCREEN_MARGIN: float = 12.0
+const FRAME_MARGIN_X: float = 26.0
+const FRAME_MARGIN_Y: float = 22.0
+const FRAME_KEY: String = "dialogue.chat_frame"
 
 var _host: Node = null
 var _presenter: EnemyIntentPresenter = null
 var _unit_id: int = -1
 var _pinned: bool = false
 var _score_expanded: bool = false
+var _dragging: bool = false
+var _user_positioned: bool = false
+var _frame: NinePatchRect = null
+var _margin: MarginContainer = null
+var _content: VBoxContainer = null
+var _glass_backdrop: ColorRect = null
 
 var title_label: Label = null
 var role_label: Label = null
@@ -30,86 +43,96 @@ func _init() -> void:
 	name = "EnemyIntentDetail"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", _make_style())
-	anchor_left = 1.0
-	anchor_right = 1.0
-	anchor_top = 0.0
-	anchor_bottom = 0.0
-	offset_left = -424.0
-	offset_right = -24.0
-	offset_top = 96.0
-	offset_bottom = 200.0
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
+	custom_minimum_size = Vector2(PANEL_WIDTH, 0.0)
+	size = Vector2(PANEL_WIDTH, 180.0)
 	_build_ui()
 
 
-func _make_style() -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.13, 0.20, 0.94)
-	sb.border_color = Color(0.76, 0.87, 0.95, 0.80)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 12.0
-	sb.content_margin_right = 12.0
-	sb.content_margin_top = 10.0
-	sb.content_margin_bottom = 10.0
-	return sb
+func _chat_frame_texture() -> Texture2D:
+	return BattleStyleClass.chat_frame_texture()
 
 
-func _label(text: String, color: Color, size: int = 13) -> Label:
-	var label: Label = Label.new()
-	label.text = Explainer.sanitize_for_ui(text)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", color)
-	return label
+func _chat_frame_slice() -> Dictionary:
+	return BattleStyleClass.chat_frame_slice()
 
 
 func _build_ui() -> void:
-	var margin: MarginContainer = MarginContainer.new()
-	margin.name = "Margin"
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
-	add_child(margin)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.name = "Content"
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 6)
-	margin.add_child(box)
-	title_label = _label("敌方意图", ACCENT, 15)
-	box.add_child(title_label)
-	role_label = _label("", BattleStyleClass.glass_text_color())
-	box.add_child(role_label)
-	next_label = _label("", BattleStyleClass.glass_text_color())
-	box.add_child(next_label)
-	reason_label = _label("", BattleStyleClass.glass_text_secondary(), 12)
-	box.add_child(reason_label)
-	collab_label = _label("", BattleStyleClass.glass_text_secondary(), 12)
-	box.add_child(collab_label)
-	empty_label = _label("暂无意图预告", BattleStyleClass.glass_text_secondary(), 12)
-	box.add_child(empty_label)
-	score_label = _label("", BattleStyleClass.glass_text_color())
-	box.add_child(score_label)
+	# 复用台词框半透明花边框（九宫格）+ BattleGlass 动态模糊；不自造新边框。
+	_glass_backdrop = BattleGlassClass.attach(self,
+		BattleStyleClass.dynamic_glass_border_texture(FRAME_KEY), null, "card",
+		BattleStyleClass.dynamic_glass_overrides(FRAME_KEY, "card",
+			{"rect_inset_px": 12.0, "rect_radius_px": 22.0}))
+	if _glass_backdrop == null:
+		push_warning("EnemyIntentDetailPanel: 花边框玻璃背景创建失败（保留九宫格花边与文字）")
+	_frame = NinePatchRect.new()
+	_frame.name = "FlowerFrame"
+	_frame.texture = _chat_frame_texture()
+	var slice: Dictionary = _chat_frame_slice()
+	_frame.patch_margin_left = int(float(slice.get("left", 0.0)))
+	_frame.patch_margin_right = int(float(slice.get("right", 0.0)))
+	_frame.patch_margin_top = int(float(slice.get("top", 0.0)))
+	_frame.patch_margin_bottom = int(float(slice.get("bottom", 0.0)))
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_frame)
+	_margin = MarginContainer.new()
+	_margin.name = "Margin"
+	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_margin.add_theme_constant_override("margin_left", int(FRAME_MARGIN_X))
+	_margin.add_theme_constant_override("margin_right", int(FRAME_MARGIN_X))
+	_margin.add_theme_constant_override("margin_top", int(FRAME_MARGIN_Y))
+	_margin.add_theme_constant_override("margin_bottom", int(FRAME_MARGIN_Y))
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin)
+	_content = VBoxContainer.new()
+	_content.name = "Content"
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_theme_constant_override("separation", 6)
+	_margin.add_child(_content)
+	title_label = _label("敌人定位", ACCENT, 14, true)
+	_content.add_child(title_label)
+	role_label = _label("", BattleStyleClass.glass_text_color(), 13, true)
+	_content.add_child(role_label)
+	next_label = _label("", BattleStyleClass.glass_text_color(), 13, true)
+	_content.add_child(next_label)
+	reason_label = _label("", BattleStyleClass.glass_text_secondary(), 12, true)
+	_content.add_child(reason_label)
+	collab_label = _label("", BattleStyleClass.glass_text_secondary(), 12, true)
+	_content.add_child(collab_label)
+	empty_label = _label("暂无意图预告", BattleStyleClass.glass_text_secondary(), 12, false)
+	_content.add_child(empty_label)
+	score_label = _label("", BattleStyleClass.glass_text_color(), 13, false)
+	_content.add_child(score_label)
 	score_toggle = Button.new()
 	score_toggle.name = "ScoreToggle"
 	score_toggle.text = "展开评分明细"
 	score_toggle.focus_mode = Control.FOCUS_NONE
 	score_toggle.mouse_filter = Control.MOUSE_FILTER_STOP
+	score_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	score_toggle.add_theme_font_size_override("font_size", 12)
 	score_toggle.add_theme_color_override("font_color", ACCENT)
 	score_toggle.pressed.connect(toggle_score_expanded)
-	box.add_child(score_toggle)
+	_content.add_child(score_toggle)
 	score_items_box = VBoxContainer.new()
 	score_items_box.name = "ScoreItems"
 	score_items_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	score_items_box.add_theme_constant_override("separation", 2)
 	score_items_box.visible = false
-	box.add_child(score_items_box)
-	commitment_label = _label("", BattleStyleClass.glass_text_secondary(), 12)
-	box.add_child(commitment_label)
+	_content.add_child(score_items_box)
+	commitment_label = _label("", BattleStyleClass.glass_text_secondary(), 12, true)
+	_content.add_child(commitment_label)
+
+
+func _label(text: String, color: Color, font_size: int = 13, wrap: bool = false) -> Label:
+	var label: Label = Label.new()
+	label.text = Explainer.sanitize_for_ui(text)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
 
 
 func setup(host: Node, presenter: EnemyIntentPresenter) -> void:
@@ -129,7 +152,19 @@ func is_score_expanded() -> bool:
 	return _score_expanded
 
 
-func _unit_label(uid: int) -> String:
+func is_dragging() -> bool:
+	return _dragging
+
+
+func is_user_positioned() -> bool:
+	return _user_positioned
+
+
+func reset_position_memory() -> void:
+	_user_positioned = false
+
+
+func _unit_name(uid: int) -> String:
 	if uid < 0:
 		return "无"
 	var nm: String = ""
@@ -137,10 +172,27 @@ func _unit_label(uid: int) -> String:
 		nm = str(_host.scenario.name_of(uid))
 	if nm.is_empty():
 		return "单位 u%d" % uid
-	return "%s (u%d)" % [Explainer.sanitize_for_ui(nm), uid]
+	return Explainer.sanitize_for_ui(nm)
 
 
-func show_for_unit(unit_id: int, pinned: bool = false) -> void:
+func _unit_label(uid: int) -> String:
+	if uid < 0:
+		return "无"
+	return "%s (u%d)" % [_unit_name(uid), uid]
+
+
+func _locate_text(uid: int) -> String:
+	var name_text: String = _unit_name(uid)
+	var cell: Vector2i = Vector2i(-1, -1)
+	if _host != null and _host.get("grid") != null:
+		var g: GridState = _host.grid as GridState
+		if g != null and g.has_unit(uid):
+			cell = g.get_cell_of(uid)
+	var pos_text: String = "位置 (%d,%d)" % [cell.x, cell.y] if cell.x >= 0 else "位置未知"
+	return "敌人定位：%s（u%d）  %s" % [name_text, uid, pos_text]
+
+
+func show_for_unit(unit_id: int, pinned: bool = true, anchor_rect: Rect2 = Rect2()) -> void:
 	if _presenter == null:
 		return
 	var same_unit: bool = visible and _unit_id == unit_id
@@ -148,6 +200,7 @@ func show_for_unit(unit_id: int, pinned: bool = false) -> void:
 	_pinned = pinned
 	if not same_unit:
 		_score_expanded = false
+	title_label.text = Explainer.sanitize_for_ui(_locate_text(unit_id))
 	var snap: Dictionary = _presenter.intent_of(unit_id)
 	if snap.is_empty():
 		role_label.text = ""
@@ -159,11 +212,13 @@ func show_for_unit(unit_id: int, pinned: bool = false) -> void:
 		empty_label.visible = true
 		score_toggle.visible = false
 		score_items_box.visible = false
-		for ch: Node in score_items_box.get_children():
-			score_items_box.remove_child(ch)
-			ch.queue_free()
+		_clear_score_items()
 		visible = true
-		_fit_height()
+		_fit_size()
+		if anchor_rect.size.x > 0.0 and anchor_rect.size.y > 0.0:
+			place_near(anchor_rect)
+		else:
+			_clamp_to_screen()
 		return
 	empty_label.visible = false
 	score_toggle.visible = true
@@ -201,13 +256,11 @@ func show_for_unit(unit_id: int, pinned: bool = false) -> void:
 	score_label.text = "评分：%.1f" % float(snap.get("score", 0.0))
 	var items: Array = snap.get("score_items", []) as Array
 	score_toggle.visible = not items.is_empty()
-	for child: Node in score_items_box.get_children():
-		score_items_box.remove_child(child)
-		child.queue_free()
+	_clear_score_items()
 	for raw_item: Variant in items:
 		var it: Dictionary = raw_item as Dictionary
 		var line: String = "%s %s" % [str(it.get("label", "")), str(it.get("value_text", ""))]
-		score_items_box.add_child(_label(line, BattleStyleClass.glass_text_secondary(), 12))
+		score_items_box.add_child(_label(line, BattleStyleClass.glass_text_secondary(), 12, false))
 	score_items_box.visible = _score_expanded and not items.is_empty()
 	score_toggle.text = "收起评分明细" if _score_expanded else "展开评分明细"
 	var kept: Dictionary = snap.get("commitment_kept", {}) as Dictionary
@@ -221,7 +274,23 @@ func show_for_unit(unit_id: int, pinned: bool = false) -> void:
 	commitment_label.text = Explainer.sanitize_for_ui(("承诺：" + "、".join(kept_parts)) if not kept_parts.is_empty() else "")
 	commitment_label.visible = not kept_parts.is_empty()
 	visible = true
-	_fit_height()
+	_fit_size()
+	if anchor_rect.size.x > 0.0 and anchor_rect.size.y > 0.0:
+		place_near(anchor_rect)
+	else:
+		_clamp_to_screen()
+
+
+func refresh_current() -> void:
+	if not visible or _unit_id < 0:
+		return
+	show_for_unit(_unit_id, true)
+
+
+func _clear_score_items() -> void:
+	for child: Node in score_items_box.get_children():
+		score_items_box.remove_child(child)
+		child.queue_free()
 
 
 func toggle_score_expanded() -> void:
@@ -234,17 +303,77 @@ func toggle_score_expanded() -> void:
 	_score_expanded = not _score_expanded
 	score_items_box.visible = _score_expanded
 	score_toggle.text = "收起评分明细" if _score_expanded else "展开评分明细"
-	_fit_height()
+	_fit_size()
 
 
-func _fit_height() -> void:
-	_apply_fit_height.call_deferred()
+## 首次展开时放在三角按钮右侧；用户拖动过以后位置固定（只做屏幕内夹取）。
+func place_near(button_rect: Rect2) -> void:
+	if _user_positioned:
+		_clamp_to_screen()
+		return
+	var vp: Vector2 = _viewport_size()
+	var x: float = button_rect.end.x + 10.0
+	var y: float = button_rect.get_center().y - size.y * 0.30
+	position = Vector2(
+		clampf(x, SCREEN_MARGIN, maxf(SCREEN_MARGIN, vp.x - size.x - SCREEN_MARGIN)),
+		clampf(y, SCREEN_MARGIN, maxf(SCREEN_MARGIN, vp.y - size.y - SCREEN_MARGIN)))
 
 
-func _apply_fit_height() -> void:
+func apply_drag_delta(delta: Vector2) -> void:
+	if delta == Vector2.ZERO:
+		return
+	position += delta
+	_user_positioned = true
+	_clamp_to_screen()
+
+
+func _viewport_size() -> Vector2:
+	if is_inside_tree():
+		var vp: Vector2 = get_viewport_rect().size
+		if vp.x > 1.0 and vp.y > 1.0:
+			return vp
+	return Vector2(1920.0, 1080.0)
+
+
+func _clamp_to_screen() -> void:
+	var vp: Vector2 = _viewport_size()
+	position.x = clampf(position.x, SCREEN_MARGIN, maxf(SCREEN_MARGIN, vp.x - size.x - SCREEN_MARGIN))
+	position.y = clampf(position.y, SCREEN_MARGIN, maxf(SCREEN_MARGIN, vp.y - size.y - SCREEN_MARGIN))
+
+
+func _fit_size() -> void:
+	size.x = PANEL_WIDTH
+	_apply_fit_size.call_deferred()
+
+
+func _apply_fit_size() -> void:
 	if not visible:
 		return
-	offset_bottom = offset_top + maxf(60.0, get_combined_minimum_size().y)
+	var need_h: float = 0.0
+	if _margin != null:
+		need_h = _margin.get_combined_minimum_size().y
+	size.y = maxf(120.0, ceilf(need_h))
+	_clamp_to_screen()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_dragging = true
+			accept_event()
+
+
+func _input(event: InputEvent) -> void:
+	if not _dragging:
+		return
+	if event is InputEventMouseMotion:
+		apply_drag_delta((event as InputEventMouseMotion).relative)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+			_dragging = false
 
 
 func hide_panel() -> void:
@@ -254,3 +383,4 @@ func hide_panel() -> void:
 	_unit_id = -1
 	_pinned = false
 	_score_expanded = false
+	_dragging = false

@@ -53,16 +53,12 @@ const INTENT_ICON_SCALE: float = 1.2
 const INTENT_ICON_GAP: float = 2.0
 ## 图标边缘阴影的偏移半径（像素，世界单位）
 const INTENT_ICON_SHADOW_RADIUS: float = 1.1
-## P4.2：敌人意图头顶短标签（角色/被护卫），复用项目字体，无新素材
-const INTENT_BADGE_FONT_SIZE: int = 10
-const INTENT_BADGE_COLOR: Color = Color(0.98, 0.83, 0.30, 1.0)
-const INTENT_BADGE_OUTLINE_COLOR: Color = Color(0.04, 0.05, 0.07, 0.96)
-const INTENT_BADGE_OUTLINE_SIZE: int = 4
-const INTENT_BADGE_WIDTH: float = 128.0
-const INTENT_BADGE_HEIGHT: float = 16.0
-const INTENT_BADGE_GAP_Y: float = 22.0
-const INTENT_BADGE_FONT_PATH: String = "res://assets/fonts/SourceHanSansCN-Regular.otf"
-static var _intent_badge_font: Font = null
+## 敌人意图展开按钮（2026-12-31）：血条外侧右端，白色黑边的尖三角。
+## 向右 = 面板收起；向左 = 面板已展开。边长与左侧意图图标同口径（血条高 × 1.2）。
+const INTENT_BUTTON_GAP: float = 2.0
+const INTENT_BUTTON_HIT_PAD: float = 4.0
+const INTENT_BUTTON_FILL: Color = Color(1.0, 1.0, 1.0, 0.98)
+const INTENT_BUTTON_OUTLINE: Color = Color(0.02, 0.02, 0.03, 0.96)
 const HP_COLOR_OWN: Color = Color(0.36, 0.86, 0.42)
 const HP_COLOR_FOE: Color = Color(0.88, 0.30, 0.26)
 const HP_COLOR_LOW: Color = Color(0.95, 0.72, 0.25)
@@ -126,8 +122,8 @@ var _target: Vector2 = Vector2.ZERO
 var _icon_cache: Dictionary = {}
 ## 意图图标纹理缓存：必须在 _draw 之外预加载（在 _draw 里 load 的 CompressedTexture2D 首帧会被画成白块）
 var _intent_tex: Texture2D = null
-var intent_badge_text: String = ""
-var _intent_badge_label: Label = null
+## 该敌人的意图详情面板当前是否展开（由 BattleScene 通过 set_intent_panel_open 写入；只影响箭头方向）
+var intent_panel_open: bool = false
 ## Hediff 覆盖贴图缓存（同上：_draw 里只读缓存，不在绘制中 load）
 var _hediff_tex_cache: Dictionary = {}
 ## 右上角图标的**晃动相位**（每帧推进；没有图标时不重绘）
@@ -216,13 +212,6 @@ func _prewarm_draw_textures() -> void:
 	_armor_icon_texture()
 	_armor_striped_texture()
 	_armor_number_font()
-	intent_badge_font()
-
-
-static func intent_badge_font() -> Font:
-	if _intent_badge_font == null:
-		_intent_badge_font = load(INTENT_BADGE_FONT_PATH) as Font
-	return _intent_badge_font
 
 
 ## 敌人意图图标（只改表现；数据由场景算好推过来）。空串 = 收起。
@@ -235,53 +224,50 @@ func set_intent_icon(icon: StringName) -> void:
 	queue_redraw()
 
 
-## P4.2：敌人意图头顶短标签（只改表现；写入入口 = set_intent_badge；空串 = 收起）。
-func set_intent_badge(text: String) -> void:
-	if intent_badge_text == text:
+## 敌人意图三角按钮开关状态（表现层；Scene 切换面板时同步）。
+func set_intent_panel_open(open: bool) -> void:
+	if intent_panel_open == open:
 		return
-	intent_badge_text = text
-	if text.is_empty():
-		if _intent_badge_label != null and is_instance_valid(_intent_badge_label):
-			_intent_badge_label.visible = false
-		return
-	var label: Label = intent_badge_label()
-	label.text = text
-	label.position = Vector2(-INTENT_BADGE_WIDTH * 0.5, _bar_offset_y() - INTENT_BADGE_GAP_Y - INTENT_BADGE_HEIGHT)
-	label.size = Vector2(INTENT_BADGE_WIDTH, INTENT_BADGE_HEIGHT)
-	label.visible = true
+	intent_panel_open = open
+	queue_redraw()
 
 
-func intent_badge_label() -> Label:
-	if _intent_badge_label != null and is_instance_valid(_intent_badge_label):
-		return _intent_badge_label
-	var label: Label = Label.new()
-	label.name = "IntentBadge"
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.clip_text = false
-	var badge_font: Font = intent_badge_font()
-	if badge_font != null:
-		label.add_theme_font_override("font", badge_font)
-	label.add_theme_font_size_override("font_size", INTENT_BADGE_FONT_SIZE)
-	label.add_theme_color_override("font_color", INTENT_BADGE_COLOR)
-	label.add_theme_color_override("font_outline_color", INTENT_BADGE_OUTLINE_COLOR)
-	label.add_theme_constant_override("outline_size", INTENT_BADGE_OUTLINE_SIZE)
-	add_child(label)
-	label.visible = false
-	_intent_badge_label = label
-	return label
+## 这个敌人现在是否显示展开按钮：存活/在场/有意图快照，且血条在棋盘头顶（BOSS 屏幕条另行处理）。
+func has_intent_button() -> bool:
+	if unit == null:
+		return false
+	if unit.side != UnitState.Side.ENEMY or not unit.is_active() or unit.is_dead() \
+			or unit.is_downed() or unit.is_retreating() or unit.is_scripted_idle():
+		return false
+	if uses_screen_boss_bar():
+		return false
+	return intent_icon != &""
 
 
-func intent_badge_style() -> Dictionary:
-	return {
-		"font_size": INTENT_BADGE_FONT_SIZE,
-		"color": INTENT_BADGE_COLOR,
-		"outline_color": INTENT_BADGE_OUTLINE_COLOR,
-		"outline_size": INTENT_BADGE_OUTLINE_SIZE,
-		"width": INTENT_BADGE_WIDTH,
-		"height": INTENT_BADGE_HEIGHT,
-	}
+## 三角按钮外框（纯函数，测试直接断言）：在血条外侧右端；有护甲徽章时排在护甲右侧，避免叠在一起。
+func intent_button_rect(bar_y: float, bar_h: float = HP_BAR_HEIGHT, bar_w: float = HP_BAR_WIDTH, armor: int = -1) -> Rect2:
+	var side: float = bar_h * INTENT_ICON_SCALE
+	var armor_value: int = armor
+	if armor_value < 0 and unit != null:
+		armor_value = int(unit.attributes.get_final(AttributeSet.ARMOR))
+	var armor_extent: float = 0.0
+	if armor_value > 0:
+		armor_extent = ARMOR_ICON_GAP + ARMOR_ICON_SIZE * (ARMOR_ICON_VISIBLE + 1.0) * 0.5
+	var left: float = bar_w * 0.5 + armor_extent + INTENT_BUTTON_GAP
+	var top: float = bar_y + bar_h * 0.5 - side * 0.5
+	return Rect2(Vector2(left, top), Vector2(side, side))
+
+
+func intent_button_hit_rect(bar_y: float, bar_h: float = HP_BAR_HEIGHT, bar_w: float = HP_BAR_WIDTH, armor: int = -1) -> Rect2:
+	return intent_button_rect(bar_y, bar_h, bar_w, armor).grow(INTENT_BUTTON_HIT_PAD)
+
+
+## 当前帧可点击的三角按钮世界矩形（Scene 点击命中用；没有按钮返回空 Rect2）。
+func intent_button_rect_now() -> Rect2:
+	if not has_intent_button():
+		return Rect2()
+	var armor: int = int(unit.attributes.get_final(AttributeSet.ARMOR))
+	return intent_button_hit_rect(_bar_offset_y(), HP_BAR_HEIGHT, hp_bar_width(), armor)
 
 
 ## 意图图标的外框（纯函数，血条左侧、边长 = 血条高 × ICON_SCALE，测试直接断言位置）。
@@ -985,9 +971,11 @@ func _draw_hp_bar(bar_y: float, font: Font) -> void:
 			bar_w * 0.5 + ARMOR_ICON_GAP + ARMOR_ICON_SIZE * ARMOR_ICON_VISIBLE * 0.5,
 			bar_y + bar_h * 0.5)
 		_draw_armor_icon(center, armor)
-	# 敌人意图图标（血条外侧左端）
+	# 敌人意图图标（血条外侧左端）与展开三角按钮（外侧右端）
 	if intent_icon != &"":
 		_draw_intent_icon(bar_y, bar_h)
+	if has_intent_button():
+		_draw_intent_button(bar_y, bar_h, bar_w, armor)
 	# 血量数字（红 HP + 银灰护盾，整体居中）
 	_draw_hp_text(font, bar_y, bar_h)
 
@@ -1031,6 +1019,27 @@ func _draw_intent_icon(bar_y: float, bar_h: float) -> void:
 	for offset: Vector2 in intent_icon_shadow_offsets():
 		draw_texture_rect(tex, Rect2(rect.position + offset, rect.size), false, shade)
 	draw_texture_rect(tex, rect, false, Color(1.0, 1.0, 1.0, 0.98))
+
+
+## 白色黑边的尖三角：向右 = 收起（默认），向左 = 已展开。
+func _draw_intent_button(bar_y: float, bar_h: float, bar_w: float, armor: int) -> void:
+	var rect: Rect2 = intent_button_rect(bar_y, bar_h, bar_w, armor)
+	var center: Vector2 = rect.get_center()
+	var half_w: float = rect.size.x * 0.34
+	var half_h: float = rect.size.y * 0.38
+	var pts: PackedVector2Array
+	if intent_panel_open:
+		pts = PackedVector2Array([center + Vector2(half_w, -half_h), center + Vector2(-half_w, 0.0), center + Vector2(half_w, half_h)])
+	else:
+		pts = PackedVector2Array([center + Vector2(-half_w, -half_h), center + Vector2(half_w, 0.0), center + Vector2(-half_w, half_h)])
+	# 暗色投影 + 白色填充 + 黑描边（与左侧意图图标的白色黑边同一视觉口径）
+	var shadow_pts: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in pts:
+		shadow_pts.append(p + Vector2(0.8, 0.9))
+	draw_colored_polygon(shadow_pts, Color(0.02, 0.02, 0.03, 0.55))
+	draw_colored_polygon(pts, INTENT_BUTTON_FILL)
+	var outline: PackedVector2Array = PackedVector2Array([pts[0], pts[1], pts[2], pts[0]])
+	draw_polyline(outline, INTENT_BUTTON_OUTLINE, 1.8, true)
 
 
 ## 边缘阴影的偏移（纯函数，测试直接断言）：8 个方向、半径 ~1.1px 的一圈。

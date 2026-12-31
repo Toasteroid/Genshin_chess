@@ -169,11 +169,11 @@ func set_intent_icon(unit_id: int, icon: StringName) -> void:
 		view.set_intent_icon(icon)
 
 
-## P4.2：把敌人意图头顶短标签推给对应视图（空串 = 收起）。
-func set_intent_badge(unit_id: int, text: String) -> void:
+## 2026-12-31：把意图面板展开状态推给对应视图（只切换三角按钮朝向）。
+func set_intent_panel_open(unit_id: int, open: bool) -> void:
 	var view: UnitView = views.get(unit_id, null) as UnitView
-	if view != null:
-		view.set_intent_badge(text)
+	if view != null and is_instance_valid(view):
+		view.set_intent_panel_open(open)
 
 func refresh(unit_id: int) -> void:
 	var view: UnitView = views.get(unit_id, null)

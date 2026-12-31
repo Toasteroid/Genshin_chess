@@ -155,18 +155,16 @@ func _test_real_scene_and_onboarding() -> void:
 		if int(snap.get("focus_target_id", -1)) in [1, 2]:
 			focus_ok = true
 		var view: UnitView = _scene.unit_views.views.get(unit.unit_id, null)
-		if view == null or view.intent_badge_label().text != str(snap.get("short_label", "")) or not view.intent_badge_label().visible:
+		if view == null or not view.has_intent_button() or view.get_node_or_null("IntentBadge") != null:
 			labels_ok = false
 		for text: String in [str(snap.get("short_label", "")), str(snap.get("action_text", "")), str(snap.get("role_display", "")), str(snap.get("directive_display", "")), str(snap.get("reason_text", ""))]:
 			if _has_forbidden(text):
 				bad_text = true
 	_check("真实场景同时出现既有角色与新护卫（锚点/火力支援/先锋/护卫/炮兵）", roles.has("anchor") and roles.has("fire_support") and roles.has("vanguard") and roles.has("protector") and roles.has("artillery"))
-	_check("真实场景全部敌人标签与快照一致可见、集火目标有效、无点号竖线", labels_ok and focus_ok and not bad_text)
+	_check("真实场景全部敌人有三角按钮且无旧头顶标签、集火目标有效、无点号竖线", labels_ok and focus_ok and not bad_text)
 	# 详情：新敌人作为护卫显示护卫对象（既有炮兵 u4）
-	_scene.selection.set_hover(_scene.scenario.grid.get_cell_of(3))
-	_scene._sync_enemy_intent_detail()
-	await _frames(2)
-	_scene.enemy_intent_detail.show_for_unit(3, true)
+	if not _scene.enemy_intent_detail.visible or _scene.enemy_intent_detail.current_unit_id() != 3:
+		_scene.toggle_enemy_intent_panel(3)
 	await _frames(2)
 	var p = _scene.enemy_intent_detail
 	var detail_text: String = "  ".join([str(p.role_label.text), str(p.next_label.text), str(p.reason_label.text), str(p.collab_label.text), str(p.score_label.text)])

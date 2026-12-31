@@ -84,16 +84,14 @@ func _snap(uid: int) -> Dictionary:
 	return _scene.intent_presenter.intent_of(uid)
 
 
-func _badge_text(uid: int) -> String:
+func _has_intent_button(uid: int) -> bool:
 	var view: UnitView = _scene.unit_views.views.get(uid, null)
-	if view == null:
-		return ""
-	return str(view.intent_badge_label().text)
+	return view != null and is_instance_valid(view) and view.has_intent_button()
 
 
-func _badge_visible(uid: int) -> bool:
+func _has_overhead_badge(uid: int) -> bool:
 	var view: UnitView = _scene.unit_views.views.get(uid, null)
-	return view != null and view.intent_badge_label().visible
+	return view != null and is_instance_valid(view) and view.get_node_or_null("IntentBadge") != null
 
 
 func _panel_text() -> String:
@@ -114,11 +112,9 @@ func _panel_text() -> String:
 
 
 func _show_detail(uid: int) -> void:
-	var cell: Vector2i = _scene.scenario.grid.get_cell_of(uid)
-	_scene.selection.set_hover(cell)
-	_scene._sync_enemy_intent_detail()
-	await _frames(2)
-	_scene.enemy_intent_detail.show_for_unit(uid, true)
+	var panel: EnemyIntentDetailPanel = _scene.enemy_intent_detail
+	if panel == null or not panel.visible or panel.current_unit_id() != uid:
+		_scene.toggle_enemy_intent_panel(uid)
 	await _frames(2)
 
 
@@ -131,7 +127,8 @@ func _test_multi_formation_snapshots_and_detail() -> void:
 		str(s6.get("role_id", "")) == "protector" and bool(s6.get("is_protector", false)) 		and (s6.get("protect_target_ids", []) as Array).has(3) and str(s6.get("short_label", "")) == "护卫")
 	var role_set: Dictionary = {}
 	var labels: Dictionary = {}
-	var badge_ok: bool = true
+	var button_ok: bool = true
+	var badge_left: bool = false
 	var forbidden_bad: bool = false
 	var enemy_count: int = 0
 	for unit: UnitState in _scene.scenario.units:
@@ -140,17 +137,19 @@ func _test_multi_formation_snapshots_and_detail() -> void:
 		enemy_count += 1
 		var snap: Dictionary = _snap(unit.unit_id)
 		if snap.is_empty():
-			badge_ok = false
+			button_ok = false
 			continue
 		var role_id: String = str(snap.get("role_id", ""))
 		role_set[role_id] = true
 		labels[str(snap.get("short_label", ""))] = true
-		if _badge_text(unit.unit_id) != str(snap.get("short_label", "")) or not _badge_visible(unit.unit_id):
-			badge_ok = false
+		if not _has_intent_button(unit.unit_id):
+			button_ok = false
+		if _has_overhead_badge(unit.unit_id):
+			badge_left = true
 		for text: String in [str(snap.get("short_label", "")), str(snap.get("action_text", "")), str(snap.get("role_display", "")), str(snap.get("directive_display", "")), str(snap.get("reason_text", ""))]:
 			if _has_forbidden(text):
 				forbidden_bad = true
-	_check("六个真实敌人全部有快照且头顶短标签与快照逐字一致、可读", enemy_count == 6 and badge_ok)
+	_check("六个真实敌人全部有快照、血条右侧三角按钮存在且旧头顶标签已移除", enemy_count == 6 and button_ok and not badge_left)
 	_check("多编队出现 ≥5 种真实角色（含炮兵/护卫/锚点/先锋/火力支援）",
 		role_set.has("artillery") and role_set.has("protector") and role_set.has("anchor") and role_set.has("vanguard") and role_set.has("fire_support"))
 	_check("多编队同时出现「炮兵 被护卫」与「护卫」标签", labels.has("炮兵 被护卫") and labels.has("护卫"))
@@ -179,7 +178,7 @@ func _test_multi_formation_snapshots_and_detail() -> void:
 	var text6: String = _panel_text()
 	_check("护卫详情显示角色=护卫与护卫对象（u3）", text6.contains("角色：护卫") and text6.contains("指令：护送") and text6.contains("护卫对象：") and text6.contains("u3"))
 	_check("详情面板所有文案无点号竖线", not _has_forbidden(_panel_text()))
-	_check("护卫短标签文字与快照一致", _badge_text(6) == str(s6.get("short_label", "")))
+	_check("护卫三角按钮存在且无旧头顶标签（快照短标签仍为「护卫」）", _has_intent_button(6) and not _has_overhead_badge(6) and str(s6.get("short_label", "")) == "护卫")
 
 
 func _test_target_death_semantics() -> void:
@@ -189,24 +188,21 @@ func _test_target_death_semantics() -> void:
 	target.force_death()
 	_check("前置：集火目标玩家 u2 已阵亡（force_death 模拟玩家阵亡）", target.is_dead() and not target.is_active())
 	await _frames(3)
-	_scene._sync_enemy_intent_detail()
-	_scene.enemy_intent_detail.show_for_unit(3, true)
-	await _frames(2)
+	await _show_detail(3)
 	var frozen: Dictionary = _snap(3)
 	var frozen_text: String = _panel_text()
-	_check("玩家回合内目标阵亡：炮兵快照保持大回合开始值（仍指向 u2）且短标签不变",
-		int(frozen.get("focus_target_id", -1)) == 2 and str(frozen.get("short_label", "")) == str(before.get("short_label", "")) and _badge_text(3) == str(frozen.get("short_label", "")))
+	_check("玩家回合内目标阵亡：炮兵快照保持大回合开始值（仍指向 u2）且按钮仍在",
+		int(frozen.get("focus_target_id", -1)) == 2 and str(frozen.get("short_label", "")) == str(before.get("short_label", "")) and _has_intent_button(3) and not _has_overhead_badge(3))
 	_check("玩家回合内目标阵亡：详情文本仍显示原集火目标（阿廖莎）", frozen_text.contains("集火目标：") and frozen_text.contains("阿廖莎"))
 	_scene._refresh_enemy_intent_icons()
 	await _frames(4)
 	var refreshed: Dictionary = _snap(3)
 	var new_focus: int = int(refreshed.get("focus_target_id", -2))
-	_scene.enemy_intent_detail.show_for_unit(3, true)
-	await _frames(2)
+	await _show_detail(3)
 	var refreshed_text: String = _panel_text()
 	_check("下一回合/重算入口刷新后：炮兵集火目标不再指向已阵亡 u2（实际 %d）" % new_focus, not refreshed.is_empty() and new_focus != 2 and new_focus in [-1, 1])
 	_check("刷新后详情文本不再显示已阵亡目标（阿廖莎）且保留有效集火文本", not refreshed_text.contains("阿廖莎") and (new_focus < 0 or refreshed_text.contains("集火目标：") and refreshed_text.contains("马克西姆")))
-	_check("刷新后炮兵短标签与视图短标签同步", _badge_text(3) == str(refreshed.get("short_label", "")) and _badge_visible(3))
+	_check("刷新后炮兵快照与三角按钮存在且无旧头顶标签", not refreshed.is_empty() and _has_intent_button(3) and not _has_overhead_badge(3))
 
 
 func _test_role_switch_after_hvt_death() -> void:
@@ -223,8 +219,8 @@ func _test_role_switch_after_hvt_death() -> void:
 	var after3: Dictionary = _snap(3)
 	_check("HVT 阵亡后重算：u6 不再担任护卫（role=%s，short_label=%s）" % [str(after6.get("role_id", "")), str(after6.get("short_label", ""))],
 		not after6.is_empty() and str(after6.get("role_id", "")) != "protector" and not bool(after6.get("is_protector", false)))
-	_check("HVT 阵亡后重算：u6 短标签随新角色更新且视图同步", not after6.is_empty() and str(after6.get("short_label", "")) != "护卫" and _badge_text(6) == str(after6.get("short_label", "")) and _badge_visible(6))
-	_check("HVT 阵亡后重算：u3 快照清空且头顶标签隐藏", after3.is_empty() and not _badge_visible(3))
+	_check("HVT 阵亡后重算：u6 短标签随新角色更新且三角按钮仍在", not after6.is_empty() and str(after6.get("short_label", "")) != "护卫" and _has_intent_button(6) and not _has_overhead_badge(6))
+	_check("HVT 阵亡后重算：u3 快照清空且按钮与浮框关闭", after3.is_empty() and not _has_intent_button(3) and not _has_overhead_badge(3))
 	var attacker: UnitState = _scene.scenario.unit_by_id(6)
 	if not after6.is_empty():
 		await _show_detail(6)

@@ -759,6 +759,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if story_host != null:
 			story_host.press_interact()
 		return
+	# 2026-12-31：敌人血条右侧三角按钮（正常/查看模式都可点；只切只读浮框，不进入战斗意图）
+	if event is InputEventMouseButton:
+		var intent_mb: InputEventMouseButton = event as InputEventMouseButton
+		if intent_mb.pressed and intent_mb.button_index == MOUSE_BUTTON_LEFT:
+			if _try_click_enemy_intent_button(intent_mb.position):
+				get_viewport().set_input_as_handled()
+				return
 	# 查看单位模式（只读）：棋盘左键只做查看；滚轮/右键拖拽仍由 camera_controller 自己处理；
 	# 其余键鼠事件一律不进入意图层（不移动/不攻击/不改正常选择/不结束回合/不换弹）。
 	if is_inspect_mode_active():
@@ -1243,13 +1250,20 @@ func _ensure_intent_presenter() -> EnemyIntentPresenter:
 ## 大回合开始：给所有能行动的敌人各算一个「下一手」图标。
 func _refresh_enemy_intent_icons() -> void:
 	_ensure_intent_presenter().refresh_all()
-	_invalidate_intent_detail(-1)
+	_close_enemy_intent_panel()
 
 
-## 重算一个敌人的「下一手」图标并推给视图。
+## 重算一个敌人的「下一手」图标并推给视图；若该敌人的浮框正开着，保留位置并刷新内容。
 func _update_enemy_intent_icon(unit_id: int) -> void:
 	_ensure_intent_presenter().update(unit_id)
-	_invalidate_intent_detail(unit_id)
+	if enemy_intent_detail == null or not enemy_intent_detail.visible:
+		return
+	if enemy_intent_detail.current_unit_id() != unit_id:
+		return
+	if intent_presenter == null or intent_presenter.intent_of(unit_id).is_empty():
+		_close_enemy_intent_panel()
+	else:
+		enemy_intent_detail.refresh_current()
 
 
 ## 每 0.5 秒补一次缺的图标（波次新刷出来的敌人也能立刻看到预判）。
@@ -1259,8 +1273,10 @@ func _ensure_enemy_intent_icons() -> void:
 
 ## 清掉一个敌人的意图图标（回合结束 / 死亡 / 离场 / 算不出来）。
 func _clear_enemy_intent_icon(unit_id: int) -> void:
+	if enemy_intent_detail != null and enemy_intent_detail.visible \
+			and enemy_intent_detail.current_unit_id() == unit_id:
+		_close_enemy_intent_panel()
 	_ensure_intent_presenter().clear(unit_id)
-	_invalidate_intent_detail(unit_id)
 
 
 ## 只读查询（测试 / 调试用）：这个单位现在的图标；空串 = 没有。
@@ -1278,13 +1294,6 @@ func enemy_intent_of(unit_id: int) -> Dictionary:
 	return _ensure_intent_presenter().intent_of(unit_id)
 
 
-func _invalidate_intent_detail(unit_id: int) -> void:
-	if enemy_intent_detail == null or not enemy_intent_detail.visible:
-		return
-	if unit_id < 0 or enemy_intent_detail.current_unit_id() == unit_id:
-		enemy_intent_detail.hide_panel()
-
-
 func _ensure_intent_detail_panel() -> void:
 	if enemy_intent_detail != null or intent_presenter == null:
 		return
@@ -1297,40 +1306,87 @@ func _ensure_intent_detail_panel() -> void:
 	enemy_intent_detail.visible = false
 
 
-## P4.2：悬停/查看选中敌人时同步只读详情（快照只在回合开始/敌人行动时更新，不在此重算）。
-func _sync_enemy_intent_detail() -> void:
-	if enemy_intent_detail == null or intent_presenter == null or selection == null:
+## 关掉敌人意图浮框并让对应三角按钮恢复「向右（收起）」。
+func _close_enemy_intent_panel() -> void:
+	if enemy_intent_detail == null:
 		return
-	if ai_debug_panel != null and ai_debug_panel.visible:
-		if enemy_intent_detail.visible:
-			enemy_intent_detail.hide_panel()
-		return
-	if scenario == null or grid == null:
-		return
-	var desired_id: int = -1
-	var pinned: bool = false
-	if is_inspect_mode_active() and inspect_mode != null:
-		var iid: int = inspect_mode.inspected_unit_id()
-		if iid >= 0:
-			desired_id = iid
-			pinned = true
-	if desired_id < 0:
-		var hc: Vector2i = selection.hover_cell
-		if hc.x >= 0 and grid.is_inside(hc):
-			var occ: int = grid.get_occupant(hc)
-			if occ >= 0:
-				desired_id = occ
-	if desired_id >= 0:
-		var unit: UnitState = scenario.unit_by_id(desired_id)
-		if unit == null or unit.side != UnitState.Side.ENEMY or not unit.is_active() \
-				or unit.is_scripted_idle():
-			desired_id = -1
-	if desired_id >= 0:
-		if not enemy_intent_detail.visible or enemy_intent_detail.current_unit_id() != desired_id:
-			enemy_intent_detail.show_for_unit(desired_id, pinned)
-	else:
-		if enemy_intent_detail.visible:
-			enemy_intent_detail.hide_panel()
+	var old_id: int = enemy_intent_detail.current_unit_id()
+	enemy_intent_detail.hide_panel()
+	if old_id >= 0 and unit_views != null:
+		unit_views.set_intent_panel_open(old_id, false)
+
+
+## 点击三角按钮：同敌人切换开/关；另一敌人则切换内容并保持用户拖动过的位置。
+func toggle_enemy_intent_panel(unit_id: int) -> bool:
+	_ensure_intent_detail_panel()
+	if enemy_intent_detail == null or intent_presenter == null or scenario == null:
+		return false
+	var unit: UnitState = scenario.unit_by_id(unit_id)
+	if unit == null or unit.side != UnitState.Side.ENEMY or not unit.is_active() \
+			or unit.is_scripted_idle() or intent_presenter.intent_of(unit_id).is_empty():
+		return false
+	if enemy_intent_detail.visible and enemy_intent_detail.current_unit_id() == unit_id:
+		_close_enemy_intent_panel()
+		return true
+	if enemy_intent_detail.visible:
+		var old_id: int = enemy_intent_detail.current_unit_id()
+		if old_id >= 0 and unit_views != null:
+			unit_views.set_intent_panel_open(old_id, false)
+	enemy_intent_detail.show_for_unit(unit_id, true, enemy_intent_button_screen_rect(unit_id))
+	if unit_views != null:
+		unit_views.set_intent_panel_open(unit_id, true)
+	return true
+
+
+## 某敌人三角按钮的世界矩形（命中与锚定共用；没有按钮返回空 Rect2）。
+func _enemy_intent_button_world_rect(unit_id: int) -> Rect2:
+	if scenario == null or unit_views == null:
+		return Rect2()
+	var unit: UnitState = scenario.unit_by_id(unit_id)
+	if unit == null:
+		return Rect2()
+	var view: UnitView = unit_views.view_of(unit_id)
+	if view == null or not is_instance_valid(view) or not view.has_intent_button():
+		return Rect2()
+	var local_rect: Rect2 = view.intent_button_rect_now()
+	if local_rect.size.x <= 0.0 or local_rect.size.y <= 0.0:
+		return Rect2()
+	var tl: Vector2 = view.to_global(local_rect.position)
+	var br: Vector2 = view.to_global(local_rect.end)
+	return Rect2(tl, br - tl)
+
+
+## 某敌人三角按钮的屏幕矩形（BattleHUD 子节点同坐标系；用于锚定浮框与测试）。
+func enemy_intent_button_screen_rect(unit_id: int) -> Rect2:
+	if camera == null:
+		return Rect2()
+	var world_rect: Rect2 = _enemy_intent_button_world_rect(unit_id)
+	if world_rect.size.x <= 0.0:
+		return Rect2()
+	var xform: Transform2D = camera.get_canvas_transform()
+	var tl: Vector2 = BoardInteraction.world_to_screen(world_rect.position, xform)
+	var br: Vector2 = BoardInteraction.world_to_screen(world_rect.end, xform)
+	return Rect2(tl, br - tl)
+
+
+func enemy_intent_button_screen_center(unit_id: int) -> Vector2:
+	var r: Rect2 = enemy_intent_button_screen_rect(unit_id)
+	return r.get_center() if r.size.x > 0.0 else Vector2(-1.0, -1.0)
+
+
+## 点击命中三角按钮（只认按钮矩形；不吞棋盘点击）。
+func _try_click_enemy_intent_button(screen_pos: Vector2) -> bool:
+	if scenario == null or grid == null or unit_views == null or camera == null or intent_presenter == null:
+		return false
+	var world_pos: Vector2 = BoardInteraction.screen_to_world(screen_pos, camera.get_canvas_transform())
+	for raw: Variant in scenario.units:
+		var unit: UnitState = raw as UnitState
+		if unit == null or unit.side != UnitState.Side.ENEMY:
+			continue
+		var rect: Rect2 = _enemy_intent_button_world_rect(unit.unit_id)
+		if rect.size.x > 0.0 and rect.has_point(world_pos):
+			return toggle_enemy_intent_panel(unit.unit_id)
+	return false
 
 
 func _ensure_ai_debug_panel() -> void:
@@ -1990,8 +2046,6 @@ func _process(delta: float) -> void:
 	_sync_spawn_region_hints()
 	if intent_presenter != null:
 		intent_presenter.tick()
-		_ensure_intent_detail_panel()
-		_sync_enemy_intent_detail()
 	if ai_debug_panel != null:
 		ai_debug_panel.tick()
 	if story_host != null:
