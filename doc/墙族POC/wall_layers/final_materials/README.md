@@ -251,3 +251,10 @@
 - **修复**：内侧翼只清 `y0+1..oy0-1`，保留 `y0` 顶部倒角行；白边横贯角部，顶面 L 连续不变。校验：r2c2/r0c0 y5 整条；r3c3/r1c1 y5 横臂+外翼（与旧图一致）。
 - 证据：`maps/_corner_A_fixed3.png`、`screenshots/real_A_corner.png`（fairy_village_01 79.5,14.5 zoom 6.5）。
 - 快速检查：`test_wall_hd` 25/0、`test_volume_fingerprints` 25/0（指纹已重签）；**全量按用户要求暂不重跑**，等确认后再跑。
+
+
+### 22.1 角部修正后全量（2027-01-01，用户确认观感通过）
+
+- `run_all_tests.ps1 -Concurrency 8`：**SUITES=362 / TOTAL=12325 / FAILSUITES=0 / WALL=175.2s**；ARCH_GUARD=PASS / FRESH_GUARD=PASS / COMMIT_GUARD=PASS / SMOKE_EXIT=0。
+- 角部回归与倒角白条均修复并写回资产/import/指纹重签；用户确认“已经没问题了”。
+- 仍未单独跑：`check_volumes.ps1`、`volume_digest`、`battle_flow_10`；真实完整流程手测未做。

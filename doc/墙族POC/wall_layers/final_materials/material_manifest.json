@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "CORNER FIX v2: top bevel row preserved at corners (white edge bar continuous); corners L connected; quick targeted tests green; full suite not re-run (per user: do not rush tests)",
+  "status": "DONE: A/B/C high-precision redraw + D/door + corner fixes; 256 HD assets in game; import + FULL SUITE GREEN (362/12325/0/175.2s); user approved visuals",
   "summary": {
     "used_assets": {
       "walls": {
@@ -626,6 +626,7 @@
     "user": "新的小问题：边缘白条不完整",
     "cause": "角部顶面连续修复清掉了竖臂内侧翼 y0..oy0 整段，其中包括 y0 的顶部倒角行；角块顶部外缘的细白边在角部缺一小段",
     "fix": "内侧翼只清 y0+1..oy0-1（保留 y0 顶部倒角行）；y0 倒角横贯角部；顶面 L 连续不变；r2c2/r0c0 y5 整条、r3c3/r1c1 y5 横臂+外翼（与旧图一致）",
-    "verified": "maps/_corner_A_fixed3.png；screenshots/real_A_corner.png 重拍；test_wall_hd 25/0、test_volume_fingerprints 25/0；指纹已重签；全量未重跑（等用户确认）"
+    "verified": "maps/_corner_A_fixed3.png；screenshots/real_A_corner.png 重拍；test_wall_hd 25/0、test_volume_fingerprints 25/0；指纹已重签；全量未重跑（等用户确认）",
+    "full": "run_all_tests.ps1 -Concurrency 8：SUITES=362 / TOTAL=12325 / FAILSUITES=0 / WALL=175.2s；ARCH_GUARD=PASS / FRESH_GUARD=PASS / COMMIT_GUARD=PASS / SMOKE_EXIT=0（用户确认观感无问题后补跑）"
   }
 }
