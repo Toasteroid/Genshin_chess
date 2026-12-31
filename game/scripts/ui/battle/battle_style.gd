@@ -204,6 +204,18 @@ static func intent_icon(icon: StringName) -> Texture2D:
 	return null if key.is_empty() else UiStyleClass.ui_texture(key)
 
 
+## 2026-12-31：全屏 AI 日志（Vesna's Operation Room）素材统一入口（UI 脚本不得直接写 res://assets/ui/ 路径）。
+const AI_LOG_BG_KEY: String = "panel.ai_log_background"
+const AI_LOG_TITLE_FILL_KEY: String = "panel.ai_log_title_fill"
+
+static func ai_log_background_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(AI_LOG_BG_KEY)
+
+
+static func ai_log_title_fill_texture() -> Texture2D:
+	return UiStyleClass.ui_texture(AI_LOG_TITLE_FILL_KEY)
+
+
 ## ---- 战斗 HUD 固定层样式（2026-12-27 皮肤层解耦：从 battle_hud.gd 原值提取，数值逐项保持一致）----
 ## 这里只放「外观」：颜色/字号/面板样式。位置、尺寸、行为与数据读取仍归各组件。
 ## 换皮时改这里（或按规范把 *_style() 换成 StyleBoxTexture / 清单 key），不动 BattleHud 的结构与刷新契约。

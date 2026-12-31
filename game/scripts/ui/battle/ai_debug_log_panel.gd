@@ -8,8 +8,7 @@ signal closed
 
 const Explainer = preload("res://scripts/core/ai/ai_decision_explainer.gd")
 const MiniBoardClass = preload("res://scripts/ui/battle/ai_log_mini_board.gd")
-const BG_PATH: String = "res://assets/ui/button/ai_log_background.png"
-const TITLE_FILL_PATH: String = "res://assets/ui/button/ai_log_title_fill.png"
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const TITLE_MASK_PATH: String = "res://data/ui/ai_log_title_mask.png"
 const TITLE_SHADER_PATH: String = "res://shaders/ai_log_title_mask.gdshader"
 const TITLE_TEXT: String = "Vesna's Operation Room"
@@ -127,11 +126,11 @@ func _build_ui() -> void:
 	background_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg_tex: Texture2D = load(BG_PATH) as Texture2D if ResourceLoader.exists(BG_PATH) else null
+	var bg_tex: Texture2D = BattleStyleClass.ai_log_background_texture()
 	if bg_tex != null:
 		background_rect.texture = bg_tex
 	else:
-		push_warning("AiDebugLogPanel: 缺少 AI 日志背景图 %s，使用纯色回退" % BG_PATH)
+		push_warning("AiDebugLogPanel: 缺少 AI 日志背景图（panel.ai_log_background），使用纯色回退")
 	add_child(background_rect)
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "ReadabilityDim"
@@ -170,7 +169,7 @@ func _build_ui() -> void:
 	title_texture.stretch_mode = TextureRect.STRETCH_SCALE
 	title_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_texture.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var fill_tex: Texture2D = load(TITLE_FILL_PATH) as Texture2D if ResourceLoader.exists(TITLE_FILL_PATH) else null
+	var fill_tex: Texture2D = BattleStyleClass.ai_log_title_fill_texture()
 	var mask_tex: Texture2D = load(TITLE_MASK_PATH) as Texture2D if ResourceLoader.exists(TITLE_MASK_PATH) else null
 	var title_shader: Shader = load(TITLE_SHADER_PATH) as Shader if ResourceLoader.exists(TITLE_SHADER_PATH) else null
 	if fill_tex != null and mask_tex != null and title_shader != null:
