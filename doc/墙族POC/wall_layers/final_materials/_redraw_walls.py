@@ -50,12 +50,32 @@ def build_type(grp,at):
             if ox0 is not None:
                 R(ox0,oy0,ox1,y1-1,outer)
             # side bevels: horizontal top row + bottom row; vertical flanks
+            hd = [d for d in ('E','W') if d in c]; vd = [d for d in ('N','S') if d in c]
+            is_corner = (len(hd) == 1 and len(vd) == 1)
             if 'E' in c or 'W' in c:
                 xh0=0 if 'W' in c else x0; xh1=31 if 'E' in c else x1
-                R(xh0,y0,xh1,y0,side); R(xh0,y1,xh1,y1,side)
+                # 顶部倒角：N 向角块只画横臂（不横穿竖臂顶面）；其余整条
+                if is_corner and vd[0] == 'N':
+                    if 'E' in c: R(x1+1,y0,31,y0,side)
+                    if 'W' in c: R(0,y0,x0-1,y0,side)
+                else:
+                    R(xh0,y0,xh1,y0,side)
+                # 底部倒角：S 向角块只画横臂（否则会在竖臂顶面横穿出一条白线）；其余整条
+                if is_corner and vd[0] == 'S':
+                    if 'E' in c: R(x1+1,y1,31,y1,side)
+                    if 'W' in c: R(0,y1,x0-1,y1,side)
+                else:
+                    R(xh0,y1,xh1,y1,side)
             if 'N' in c or 'S' in c:
                 yv0=0 if 'N' in c else y0; yv1=31 if 'S' in c else y1
                 R(x0,yv0,x0+flank-1,yv1,side); R(x1-flank+1,yv0,x1,yv1,side)
+            # 角部转弯：竖臂的“内侧翼”在横臂顶面范围内让位，保证顶面 L 形连续（否则竖臂内侧浅色翼会切断横臂顶面，看起来转不过去）
+            if is_corner:
+                # 只清横臂顶面内部行（y0+1..oy0-1）；保留 y0 那一行顶部倒角，否则角部外缘的细白边会断一截
+                if hd[0] == 'E':
+                    side[y0+1:oy0, x1-flank+1:x1+1] = False
+                else:
+                    side[y0+1:oy0, x0:x0+flank] = False
             top = op & ~outer & ~side
         else:
             # sandbags: whole alpha uses sandbag; seams added in trim

@@ -234,3 +234,20 @@
 - 生成物守卫：`test_asset_index_fresh` 8/0、`test_generated_data_fresh` 3/0、`test_volume_fingerprints` 25/0。
 - 实拍（`screenshots/`）：`real_A.png`（A+门）、`real_B_rock.png`（B rock + A 墙混合区）、`real_B_lake.png`（B compacted）、`real_C.png`（C 沙袋）、`real_D.png`（D Solidfence）、`real_D_picket.png`、`real_door.png`（门）。真实 `battle.tscn` 真窗口 1920×1080；隐藏 HUD/剧情/小人/棋盘叠加；`tools/showcase/wall_hd_shot.gd` 定点+缩放（Camera2D zoom 直设，控制器已停）。
 - 说明：A/B/C 为高精度重画；D/door 为此前通过的重画（D 去掉了无柱横档多余压顶）；旧 32 资产在 `assets_map_rollback/`；`check_volumes.ps1` 未单独跑（全量已含指纹/资产索引/生成物守卫）。
+
+
+## 21. 第十二轮：角部转弯连通修复（2027-01-01）
+
+- 用户反馈：观感没问题了，但回归——**角部转弯的地方连不上了**。
+- **根因**：角部块（1 个横向连接 + 1 个竖向连接：`r2c2/r0c0/r3c3/r1c1` 等）的竖臂**内侧翼**在横臂顶面范围 `y0..oy0` 内仍画 `side`，把横臂顶面切断；新图的顶面在角部变成「横条 + 竖条」不连续，看起来转不过去。旧图角部顶面是连续 L。
+- **修复**：仅对这类角部块，在横臂顶面行 `y0..oy0` 内清掉竖臂内侧翼（横向 E → 清东侧 x21..26；W → 清西侧 x5..10），`top` 自动补成 L；外侧翼与砖正面不变；alpha 与边签名不变（2328 对 mismatch=0）。
+- **验证**：旧备份 vs 修复 `maps/_corner_A_fixed.png`；四角块 `zoom/_corner_tiles_fixed.png`；实拍 `screenshots/real_A_corner.png`（fairy_village_01 79.5,14.5 zoom 6.5，角部顶面 L 连续）；`real_A.png`/`real_door.png` 重拍；`test_wall_hd` 25/0、`test_volume_fingerprints` 25/0、`test_asset_index_fresh` 8/0；全量运行中。
+
+
+## 22. 第十三轮：角部顶部倒角白条补齐（2027-01-01）
+
+- 用户：新的小问题——**边缘白条不完整**。
+- **根因**：上一轮把横臂顶面内部行 `y0..oy0` 中竖臂内侧翼清掉时，把 **y0 顶部倒角行**也清了；角块顶部外缘的细白边（side 顶部倒角）在角部缺一段。
+- **修复**：内侧翼只清 `y0+1..oy0-1`，保留 `y0` 顶部倒角行；白边横贯角部，顶面 L 连续不变。校验：r2c2/r0c0 y5 整条；r3c3/r1c1 y5 横臂+外翼（与旧图一致）。
+- 证据：`maps/_corner_A_fixed3.png`、`screenshots/real_A_corner.png`（fairy_village_01 79.5,14.5 zoom 6.5）。
+- 快速检查：`test_wall_hd` 25/0、`test_volume_fingerprints` 25/0（指纹已重签）；**全量按用户要求暂不重跑**，等确认后再跑。

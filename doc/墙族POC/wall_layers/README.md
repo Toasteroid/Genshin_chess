@@ -69,3 +69,9 @@
 
 
 - 2027-01-01 全量绿：362 套件 / 12,325 断言 / 0 失败 / WALL 171.2s；ARCH/FRESH/COMMIT PASS、SMOKE=0；修 editor_assets 256 墙/门占格与生成物重签；实拍 screenshots/real_*.png。
+
+
+- 2027-01-01 第十二轮：修角部转弯回归（角块竖臂内侧翼在横臂顶面让位，top 补成 L；alpha 边签名不变）；实拍 `screenshots/real_A_corner.png`；指纹重签；全量运行中。
+
+
+- 2027-01-01 第十三轮：角部倒角白条补齐（只清 y0+1..oy0-1，保留 y0 倒角行）；实拍 `screenshots/real_A_corner.png`；全量未重跑（等用户确认）。

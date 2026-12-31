@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "DONE: A/B/C high-precision redraw + D + door written as 256 HD assets, imported, full suite green (362/12325/0), real-game screenshots ready for user review",
+  "status": "CORNER FIX v2: top bevel row preserved at corners (white edge bar continuous); corners L connected; quick targeted tests green; full suite not re-run (per user: do not rush tests)",
   "summary": {
     "used_assets": {
       "walls": {
@@ -614,5 +614,18 @@
     },
     "calls_used_total": 40,
     "spare_if_quota_144": 104
+  },
+  "round_12_corner_fix": {
+    "user": "观感没问题了，但回归：角部转弯连不上了",
+    "cause": "角部块（r2c2/r0c0/r3c3/r1c1 等 E/W×N/S）竖臂的“内侧翼”在横臂顶面 y0..oy0 范围内继续画 side，把横臂顶面切断（new 顶面在角部断开成长条+竖条，看起来转不过去）；旧图角部顶面是连续 L",
+    "fix": "仅对“1 个横向连接 + 1 个竖向连接”的角部块：在横臂顶面行 y0..oy0 内清掉竖臂内侧翼（E→清东侧 x21..26；W→清西侧 x5..10），使 top 自动补成 L；外侧翼/砖正面保持不变；alpha 与边签名不变（2328 对 0）",
+    "verified": "旧备份 vs 修复后角部 crop：maps/_corner_A_fixed.png；4 个角块 zoom/_corner_tiles_fixed.png；实拍 screenshots/real_A_corner.png（fairy_village_01 79.5,14.5 zoom 6.5）；real_A/real_door 重拍",
+    "tests": "test_wall_hd 25/0、test_volume_fingerprints 25/0、test_asset_index_fresh 8/0（指纹已重签）；全量运行中"
+  },
+  "round_13_corner_bevel": {
+    "user": "新的小问题：边缘白条不完整",
+    "cause": "角部顶面连续修复清掉了竖臂内侧翼 y0..oy0 整段，其中包括 y0 的顶部倒角行；角块顶部外缘的细白边在角部缺一小段",
+    "fix": "内侧翼只清 y0+1..oy0-1（保留 y0 顶部倒角行）；y0 倒角横贯角部；顶面 L 连续不变；r2c2/r0c0 y5 整条、r3c3/r1c1 y5 横臂+外翼（与旧图一致）",
+    "verified": "maps/_corner_A_fixed3.png；screenshots/real_A_corner.png 重拍；test_wall_hd 25/0、test_volume_fingerprints 25/0；指纹已重签；全量未重跑（等用户确认）"
   }
 }
