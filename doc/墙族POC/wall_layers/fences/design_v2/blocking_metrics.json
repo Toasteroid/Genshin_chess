@@ -1,0 +1,11 @@
+{
+  "used": [
+    "Solidfence",
+    "Picket_Planks",
+    "Brickfence_short"
+  ],
+  "pairs": 1000,
+  "edge_sig_bad": 0,
+  "edge_sig_worst": 0,
+  "design": "v2 single-body: old alpha exactly (clean silhouette); outer=whole opaque; top/side/trim empty; only wood/brick material; no luma partition"
+}

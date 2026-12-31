@@ -143,3 +143,12 @@
 - D 映射：Solidfence→fence_solid；Picket_Planks→fence_picket；Brickfence_short→A 的 `outer_brick`（米白砖，不是白漆）；side→fence_frame；top→fence_cap；trim 1px（D trim 基本为空）。重建 48 张 D final tiles。
 - 审核图：`zoom/zoom_D_v4_wood.jpg`（地图 crop）、`D_v3_wood_materials.jpg`（木料）、`D_v4_sets.jpg`（3 型 4×4）；A/C/B/门未动；累计调用 40（余 104）；未接入。
 - 配色原则更新：D 走**暖木色体系**（浅橡/蜂蜜/胡桃，木色饱和 0.22–0.38、明度分层），不再用白色；Brickfence 保留米白砖（名称/旧图是砖），若你要也改木色可以再说。
+
+
+## 13. 第四轮：D 分块重建 v2（承认材质救不了形状）
+
+- 用户：还是脏；不是更改材质能救回来的；从形状构建上整个错了；对比左侧栅栏的形状/噪点/分区。
+- **根因**：D 分块 v1 的 `top`（每段不透明顶部 2px）+ `side`（155–195 亮部）+ `trim` 把旧栅栏切成细碎面；映射到 32px 后变成锯齿、短线和噪点。材质只能遮，不能修。
+- **v2 重建**：保留旧 alpha（与旧图轮廓逐像素一致、干净）；所有不透明 = 一整块 `outer`（木头/砖）；`top/side/trim` 全空；不再用亮度分块；D 实际邻接 1000 对 alpha 边签名 mismatch=0。
+- 最终 D：Solidfence=浅橡木、Picket_Planks=蜂蜜木、Brickfence_short=A 米白砖（整块）；48 张重建；审核 `zoom/zoom_D_v5_singlebody.jpg`、`D_v5_singlebody_sets.jpg`、`fences/design_v2/`。
+- 零新增 API（累计 40，余 104）；A/C/B/门未动。

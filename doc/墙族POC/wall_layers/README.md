@@ -42,3 +42,6 @@
 
 
 - 2027-01-01 第三轮修正：D 改为暖木材质（重生成 4 张，累计 40 调用，余 104）；Brickfence 用 A 米白砖；门 v3 浅门槛；A/C/B 未动；审核 `final_materials/zoom/zoom_D_v4_wood.jpg`、`D_v3_wood_materials.jpg`。
+
+
+- 2027-01-01 第四轮：D 分块重建 v2（保留旧 alpha 整块木头，取消 top/side/trim 碎片；1000 对 alpha 边签名 0）；审核 `final_materials/zoom/zoom_D_v5_singlebody.jpg`；零新增 API（累 40，余 104）。
