@@ -1,0 +1,26 @@
+# 墙族几何分层母版（本地零 API POC）
+
+> 目标：几何/alpha/面分层/边签名全部本地固定；材质只按 mask 换 `top` / `side`（第三材质）/ `outer`，`trim` 本地另绘。重置卡不动。
+
+## 进度
+
+| 组 | 墙型 | 几何 | 边签名 | 材质（占位） | 状态 |
+|---|---|---|---|---|---|
+| A | bricks / planks / smooth（3） | 三套 alpha 逐块 IoU=1.000；共用一套 | 实际邻接 2255 对 mismatch=0 | 只换 outer（brick/plank/smooth），共享 top/side/trim | 本地通过 |
+| B | compactedmachinery / rock / rockflecked / rockflecked_m（4） | 共用 rock alpha（组内 0.9996–1.000） | 实际邻接 62 对 mismatch=0（横向 E/W 分量共识规范化） | 只换 outer（metal/rock/fleck/moss），共享 top/side/trim | 本地通过（地图仅使用前 2 型） |
+| C | sandbags（1） | 独立 alpha | 待做 | 待做 | 待做 |
+| 门 | 6 张（3 套几何） | 待做 | 待做 | 待做 | 待做 |
+| 栅栏 | 11 种（8 套几何） | 待做 | 待做 | 待做 | 待做 |
+
+## 目录约定
+
+- `A/`、`B/`：`face_id/`（32/256 分面图，黑 void / 灰 top / 浅蓝 side / 橙 outer / 绿 trim）、`masks/{top,side,outer,trim,void}/`、`edge_signatures.json`、`blueprint.json`（B 有）、`placeholder/` 或 `tiles/` + `mat*`、`review_*.jpg`、`*metrics.json`、`README.md`。
+- 分面语义：`top`=上表面；`side`=**第三材质**（外侧/内侧立面 + 上缘极细条）；`outer`=外表面（砖/板/岩/金属/苔）；`trim`=边线/描边（本地另绘，不是整圈边框）；`void`=透明。
+- 材质生成：**尚未开始**；这里全部是程序化占位。任何正式材质必须经用户确认的管线/额度，并沿用本目录的 face-ID/边签名/trim 规则。
+
+## 验证方法（本地）
+
+- `edge_signatures.json`：每块 N/E/S/W 的 run-length 面签名；实际地图邻接对 mismatch 必须为 0（A 2255、B 62）。
+- 材质接缝：同材质实际邻接的边界像素 MAD（A 4.67/14.23；B 0.18/0.34）；无旧 RGB 硬边带、无整圈边框覆盖。
+- 实际地图 crop 对旧 32 目检；`*_metrics.json`。
+- A 的 E/W 首段 side 1→2px 规范化；B 的横向 E/W 分量共识规范化——这些是**结构规范化**，写入 `face_id`，不依赖旧图颜色。

@@ -1,0 +1,20 @@
+{
+  "_comment": "B group face-ID: top=rock luma 115-155, side=155-195 (third material: outer/inner sides + thin top edge), outer=>195 (rock face), trim=dark<115 + face boundary; void=alpha 0; alpha shared from rock; E/W edges consensus-normalized over actual map pairs (horizontal); used in maps: compactedmachinery, rock only",
+  "walls": [
+    "compactedmachinery_atlas",
+    "rock_atlas",
+    "rockflecked_atlas",
+    "rockflecked_atlas_m"
+  ],
+  "geometry_alpha": "rock_atlas",
+  "used_in_maps": [
+    "compactedmachinery_atlas",
+    "rock_atlas"
+  ],
+  "unused_in_maps": [
+    "rockflecked_atlas",
+    "rockflecked_atlas_m"
+  ],
+  "pairs": 62,
+  "edge_sig_mismatch_max": 0
+}

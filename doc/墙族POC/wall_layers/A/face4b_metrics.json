@@ -1,0 +1,9 @@
+{
+  "edge_signature_mismatch_max": 0,
+  "bad_pairs": 0,
+  "pairs_total": 2255,
+  "material_seam_same_mean": 4.67,
+  "material_seam_same_max": 14.23,
+  "same_pairs": 2215,
+  "cross_pairs": 0
+}

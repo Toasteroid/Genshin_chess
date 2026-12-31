@@ -1,0 +1,17 @@
+{
+  "pairs_total": 62,
+  "edge_signature_mismatch_max": 0,
+  "bad_pairs": 0,
+  "material_seam_same_mean": 0.18,
+  "material_seam_same_max": 0.34,
+  "same_pairs": 62,
+  "cross_pairs": 0,
+  "used_in_maps": [
+    "compactedmachinery_atlas",
+    "rock_atlas"
+  ],
+  "unused_in_maps": [
+    "rockflecked_atlas",
+    "rockflecked_atlas_m"
+  ]
+}
