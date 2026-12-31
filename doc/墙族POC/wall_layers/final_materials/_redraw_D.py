@@ -85,7 +85,19 @@ for at in used:
         for key in ['outer','side','top','trim']: Image.fromarray((d[key]*255).astype(np.uint8)).save(out/'layers'/at/'masks'/key/f'{t}.png')
         Image.fromarray(((~op)*255).astype(np.uint8)).save(out/'layers'/at/'masks'/'void'/f'{t}.png')
         a256=up(op); img=np.zeros((256,256,3),np.float32); base_mat=M['brick'] if at=='Brickfence_short' else M['oak']; img[:]=base_mat
-        sm=up(d['side']); tm=up(d['top']); trm=up(d['trim']); img[sm]=M['mid'][sm]; img[tm]=M['cap'][tm]; img[trm]=M['dark'][trm]
+        sm=up(d['side']); tm=up(d['top']); img[sm]=M['mid'][sm]; img[tm]=M['cap'][tm]
+        # 细描边：256 空间 2px 内环（不是 1px@32=8px 的粗环，粗环会盖住尖桩尖成倒三角）
+        er=a256.copy()
+        for dy in (-2,-1,0,1,2):
+            for dx in (-2,-1,0,1,2):
+                if dx==0 and dy==0: continue
+                sh=np.roll(np.roll(a256,dy,0),dx,1)
+                if dy<0: sh[dy:,:]=False
+                if dy>0: sh[:dy,:]=False
+                if dx<0: sh[:,dx:]=False
+                if dx>0: sh[:,:dx]=False
+                er &= sh
+        trm=a256&~er; img[trm]=M['dark'][trm]
         Image.fromarray((np.clip(np.dstack([img,a256.astype(np.float32)]),0,1)*255).astype(np.uint8),'RGBA').save(fm/'final_tiles'/'D'/f'{at}__{t}.png')
 # edge pairs
 pairs=[]

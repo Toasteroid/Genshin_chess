@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 8: D TRUE REDRAW v10 — 16 new geometric tiles per type (build, not old alpha/luma); congruent pickets; 1000 edge pairs 0; pending user review",
+  "status": "FIX ROUND 9: D v10 redraw — trim thinned to 2px@256; picket tips point up (no inverted dark triangle); pending review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -546,5 +546,13 @@
     "calls_used_total": 40,
     "spare_if_quota_144": 104,
     "note": "零新增 API；A/C/B/门未动；未接入"
+  },
+  "fix_round_9": {
+    "user": "倒三角明显画反了",
+    "cause": "trim 描边原为 1px@32 = 8px@256，粗环包住尖桩尖，深色在尖顶形成朝下的倒三角；不是尖桩几何画反",
+    "fix": "trim 改为 256 空间 2px 内环（0.25px@32 视觉细线）；重建 D v10 final；尖顶为朝上的浅橡木尖+细深褐线；审核 zoom_D_v10_redraw",
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104,
+    "note": "零新增 API；A/C/B/门未动"
   }
 }

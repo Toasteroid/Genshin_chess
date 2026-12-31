@@ -57,3 +57,6 @@
 
 
 - 2027-01-01 第八轮：D 真正重画 v10（16 块/型，纯几何：等宽尖桩/横档/柱/压顶；旧图只读拓扑与边剖面；alpha 边 1000 对 0）；审核 `final_materials/zoom/zoom_D_v10_redraw.jpg`、`D_v10_redraw_sets.jpg`；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第九轮：D v10 描边从 1px@32(8px@256) 改为 2px@256；尖顶朝上、倒三角消失；审核 `final_materials/zoom/zoom_D_v10_redraw.jpg`；零新增 API（累 40，余 104）。
