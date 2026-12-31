@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fence_solid",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c609434b57383aa9565c8dd4fd90"
+  },
+  {
+    "id": "fence_picket",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c618da9dbcec7f8e7658856745de"
+  },
+  {
+    "id": "fence_brick",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c6285bf4a49fe8f7585bbc4ed55a"
+  },
+  {
+    "id": "fence_frame",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c6384944acf214f5ab86e78ee1e2"
+  },
+  {
+    "id": "fence_cap",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c649719bdf860c6d3b7070e95a7c"
+  }
+]

@@ -124,3 +124,13 @@
   - 已修：trim 掩码改为 **1px 单侧面边界**（并去掉 C/D 旧 dark-outline 并入）；A 的 trim 改用 `side_stone` 同色、C 改用土黄 `sandbag` 同色，因此 A/C 黑线消失；B/D 同步为 1px（D 的 trim 基本为空）。
   - 重建 A/B/C/D final tiles；审核图：`zoom/zoom_A_v4_notrim.jpg`、`zoom/zoom_C_v5_notrim.jpg`、`zoom/zoom_D_v2_trimfix.jpg`；C 土黄 v3、门镜像仍在。
 - 未新增 API；累计仍 31 次（余 113）。A v2 材质/B 不变；D 仅 trim 变细，若你觉得 D 少了描边可只对 D 恢复 trim 1px 深色或改柔和色。
+
+
+## 11. 第二轮修正（2027-01-01，D 脏色与门深色带）
+
+- 用户反馈：A、C 通过；D 颜色太脏，有大量意义不明的黑点/噪点；门下方有一条意义不明的深色带；并提醒“拼颜色之前先考虑哪些颜色能拼在一起，不要盲目拼”。
+- **D 原因**：旧 D 材质含高频深色细节（铁艺铆钉/网格、深色木槽、晶洞蓝纹、深色砖缝）；映射到 32px 的细柱/压顶/尖桩后变成黑点/噪点；且整体明度对不上旧图的高调白栅栏。
+- **D 修复**：重生成 5 张高调干净材质（+5 调用，全部 attempt 1）：`fence_solid`/`fence_picket`/`fence_brick`/`fence_frame`/`fence_cap`；浅色、低对比、无黑点/铆钉/深色花纹；本地把 `fence_frame` 压到中灰（×0.72）做价值分层。候选 `*_v2_D.png`；母版 `masters/D_v2/`、`runtime256/D_v2/`；审核 `zoom/zoom_D_v3_clean.jpg`、`D_v2_materials.jpg`。
+- **门原因**：门底部 side mask（底部 4px@32）之前填深色 `door_frame` → 深色带；旧门底是浅灰门槛。**修复**：side 改用 `fence_cap` 浅色门槛，保留左右镜像；审核 `zoom/zoom_door_v3.jpg`。
+- **配色原则（后续）**：每组先定价值层次与色相，再拼材质——A：中深灰顶 / 中灰侧 / 浅米白砖板；B：中灰顶 / 浅灰侧 / 浅岩或暗金属；C：土黄沙袋；D：象牙白外表面 + 中灰框 + 浅色压顶；门：象牙门板 + 浅门槛 + 深色细线。**小面积部位禁止用高对比/深色高频纹理**（会变黑点）。
+- 调用：D v2 +5（累计 36，余 108）；A/C/B 未动；未接入。

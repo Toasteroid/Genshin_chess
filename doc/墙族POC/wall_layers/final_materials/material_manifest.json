@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "TRIM FIX: dark dashed lines removed; trim masks 1px one-sided; A/C trim mapped to adjacent material; final tiles rebuilt; pending user review",
+  "status": "FIX ROUND 2: D clean high-key materials (5 regenerated) + mid-gray frame; door bottom dark band fixed (light sill); A/C/B unchanged; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -475,5 +475,14 @@
       "zoom/zoom_C_v5_notrim.jpg",
       "zoom/zoom_D_v2_trimfix.jpg"
     ]
+  },
+  "fix_round_2": {
+    "d_dirty_cause": "D 旧材质含高频深色细节（铁艺铆钉/网格、深色木槽、晶洞蓝纹、深色砖缝）；映射到 32px 的细柱/压顶/尖桩后变成黑点噪点；且整体明度与旧图高调白栅栏不协调",
+    "d_fix": "重生成 5 张高调干净 D 材质（+5 调用，全部 attempt 1）：fence_solid/fence_picket/fence_brick/fence_frame/fence_cap；均浅色低对比、无黑点/铆钉/深色花纹；本地把 fence_frame 压到中灰（×0.72）做价值分层；重建 D final；审核 zoom_D_v3_clean.jpg / D_v2_materials.jpg",
+    "door_band_cause": "门下方 side mask（底部 4px@32）之前填 dark door_frame → 深色带；旧门底部是浅灰门槛",
+    "door_fix": "side 改用 fence_cap（浅色门槛），保留左右镜像；重建 door final；审核 zoom_door_v3.jpg",
+    "calls_used_total": 36,
+    "spare_if_quota_144": 108,
+    "note": "A/C/B 未动；D 重生成 5 张；门本地零 API"
   }
 }
