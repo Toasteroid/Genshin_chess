@@ -2487,3 +2487,13 @@
 - **数据/基线**：`asset_index.json`/`tile_colors.json`/`editor_assets.json`/`map_editor.html` 重生成；因共享 `data/ui/asset_declarations.json` 与运行时资产字节变化，6 卷 `volume_fingerprints` 重签；`volume_digest` 不变、`battle_flow_10` 不变。
 - **验证**：Python 58/58；GDScript 全量 356 套件 / 12,097 断言 / 0 失败（WALL 115s；ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes.ps1 -Scope shared` PASS（358s；审计 0、指纹 6/6、digest OK、flow 71/0、parity 11/0）；`test_map_view`/`test_production_scene_boot`/`test_map_assets` 加 HD 守卫；`test_volume_fingerprints`/`test_generated_data_fresh.mjs` 绿。
 - **未验证**：真实窗口 zoom 0.5/1/2 实拍未执行（headless 尺寸/缩放/region/全量已验证）。
+
+## 2026-12-31 薇斯纳 Alter 图鉴立绘接入「黑金·第七近卫军的誓约」透明徽章背景
+
+- **方案**：用户选定「黑金·第七近卫军的誓约（纹章式背景）」；先出 1 张不透明预览（job `imybd4xon5d6a1f`，仅留档未接入）；因图鉴页需要透明底，用户授权另生成 1 张透明徽章背景（job `imybda23w3a4632`，1 张，1792×2400，manual，未重试），透明椭圆徽章 = 七芒星/星盘/月桂/金羽/黑金军旗+暗红衬里/风暴丝带/左右下角黑金近卫剪影/金尘余烬雪粒，徽章外 alpha=0。
+- **接入（用户「同意。允许接入。」＋「整个替换，保留原图作为备份。」）**：`game/assets/ui/avatar/full_pic_in_scenerio/enemy/Vesna_Alter.png` 整张替换为「原立绘 + 透明黑金徽章」合成版（1792×2400 RGBA，sha `2a5d2e11156371a6d864cfc3a74d6ead0c1003f33015a92e38bed359e16f82ce`）；原立绘备份 `_rollback/Vesna_Alter_original_20261231.png`（本地）与 `doc/薇斯纳Alter_黑金誓约/Vesna_Alter_original.png`（入库）；头像/Head/`avatar_heads.json`/玩家 Vesna-strike 均未动；`--import` 重导入。
+- **预览/记录**：`doc/薇斯纳Alter_黑金誓约/`（`preview_transparent.png`、`preview_codex.jpg` 图鉴页素材模拟、`preview_transparent_on_dark.jpg`、`bg_transparent_clean.png`、提示词、README、原图备份）；原始 `*_raw` 大图留在本地。
+- **守卫**：`test_vesna_alter_assets` 新增 1 项（图鉴立绘 = 黑金誓约透明徽章合成版：1792×2400、四角透明、sha 2a5d…；原立绘已备份）→ 13/0；`test_codex_page` 49/0（18 条目真实点击）；`test_volume_fingerprints` 25/0（该图不在指纹资产集，6 卷指纹均不变）；`test_volume_fingerprints`/`volume_digest`/`battle_flow_10` 不变。
+- **全量回归**：`run_all_tests.ps1` **356 套件 / 12,098 断言 / 0 失败 / WALL 122.2s**（ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS，SMOKE_EXIT=0）。
+- **未验证**：真实窗口图鉴实拍未做（用户口径无需实拍；以 `preview_codex.jpg` 模拟 + `test_codex_page` + `test_vesna_alter_assets` 守卫为准）。
+- **回滚**：复制原图备份回 `enemy/Vesna_Alter.png` 后 `--import`，或 revert 接入提交。

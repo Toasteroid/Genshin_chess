@@ -23,6 +23,19 @@ func _initialize() -> void:
 		ResourceLoader.exists(AVATAR_DIR + "avatar_pic/Vesna_Alter.png")
 		and ResourceLoader.exists(AVATAR_DIR + "avatar_circle/Vesna_Alter.png")
 		and ResourceLoader.exists(AVATAR_DIR + "full_pic_in_scenerio/enemy/Vesna_Alter.png"))
+	# 2026-12-31 用户审核通过「黑金·第七近卫军的誓约」透明徽章背景（job imybda23w3a4632）：
+	# 图鉴立绘整张替换为「原立绘 + 透明黑金徽章」合成版；原图另存备份；头像/Head 不动。
+	var alter_art_path: String = AVATAR_DIR + "full_pic_in_scenerio/enemy/Vesna_Alter.png"
+	var alter_art_texture: Texture2D = load(alter_art_path) as Texture2D
+	var alter_art_image: Image = alter_art_texture.get_image() if alter_art_texture != null else null
+	var alter_art_sha: String = FileAccess.get_sha256(alter_art_path)
+	var alter_art_corners_transparent: bool = alter_art_image != null \
+		and alter_art_image.get_pixel(0, 0).a < 0.02 and alter_art_image.get_pixel(1791, 0).a < 0.02 \
+		and alter_art_image.get_pixel(0, 2399).a < 0.02 and alter_art_image.get_pixel(1791, 2399).a < 0.02
+	_check("Vesna_Alter 图鉴立绘 = 已审核「黑金誓约」透明徽章合成版（1792×2400，四角透明；原立绘已备份）",
+		alter_art_image != null and alter_art_image.get_size() == Vector2i(1792, 2400)
+		and alter_art_corners_transparent
+		and alter_art_sha == "2a5d2e11156371a6d864cfc3a74d6ead0c1003f33015a92e38bed359e16f82ce")
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/avatar_heads.json")) as Dictionary
 	var outputs: Dictionary = meta.get("outputs", {}) as Dictionary
 	_check("avatar_heads.json 有 Vesna_Alter 的 pic/circle 条目（裁头来自头肩像 enemy/Vesna_Alter_head.png）",

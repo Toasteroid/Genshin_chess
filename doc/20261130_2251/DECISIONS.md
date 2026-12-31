@@ -5012,3 +5012,12 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **R1 渲染**：世界坐标仍 32/格；`MapHdLod` 统一 256/region 256/scale 0.125；`MapView` 按层自动（含 256 则整层，旧 32 内存升采样）；`battle_scene` 内置 Terrain 由 `MapHdLod.adapt_layer` 适配；`AssetDeclarations` 的 `"single"` 修正为 1×1 并用于 ground 规则（避免 256 被误判 8×8）；14 张 `.import` 改 Lossless+mipmaps+size_limit=0+detect_3d=0。
 - **数据/基线**：`asset_index`/`tile_colors`/`editor_assets`/`map_editor.html` 重生成；`volume_fingerprints` 6 卷重签（共享声明表 + 资产字节变）；`volume_digest`、`battle_flow_10` 不变。
 - **验证**：Python 58/58；GDScript 356 套件/12,097 断言/0 失败（ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes -Scope shared` PASS（358s；审计 0、指纹 6/6、digest OK、flow 71/0、parity 11/0）。未验证：真实窗口 zoom 0.5/1/2 实拍。
+
+## 二〇五、2026-12-31 薇斯纳 Alter 图鉴立绘接入「黑金·第七近卫军的誓约」透明徽章（整张替换 + 原图备份）
+
+- **用户口径**：选定「黑金·第七近卫军的誓约（纹章式背景）」；立绘是插入图鉴页的，需透明底；审核通过后「同意。允许接入。」并明确「整个替换，保留原图作为备份。」不做分层。
+- **生成**：背景仅作管线整图生成；v1 不透明（job `imybd4xon5d6a1f`，留档未接入）；v2 透明椭圆徽章（job `imybda23w3a4632`，1 张，1792×2400，未重试）：七芒星/星盘/月桂/金羽/黑金军旗/风暴丝带/近卫剪影/金尘雪粒，徽章外 alpha=0，无矩形底/无外框。
+- **合成与替换**：本地把原立绘 alpha 叠到透明徽章（不改立绘像素）→ 整张替换 `game/assets/ui/avatar/full_pic_in_scenerio/enemy/Vesna_Alter.png`（sha `2a5d2e11…`）；原立绘 sha `3208b849…` 备份在 `doc/薇斯纳Alter_黑金誓约/Vesna_Alter_original.png` 与 `_rollback/Vesna_Alter_original_20261231.png`；图鉴 `CodexStage._cropped_art` 按 alpha 裁边放入 560×480，无需改代码。
+- **不动**：`Vesna_Alter_head.png`、`avatar_pic/Vesna_Alter.png`、`avatar_circle/Vesna_Alter.png`、`avatar_heads.json`、玩家 `Vesna-strike`。
+- **守卫/基线**：`test_vesna_alter_assets` 13/0（新增合成版 1792×2400/四角透明/sha 守卫）；`test_codex_page` 49/0；`volume_fingerprints` 不变（25/0）、`volume_digest` 不变、`battle_flow_10` 不变；全量 **356 套件 / 12,098 断言 / 0 失败**（WALL 122.2s；ARCH/FRESH/COMMIT=PASS，SMOKE=0）；真实窗口图鉴实拍未做（用户口径无需实拍；用图鉴页素材模拟 + headless 测试）。
+- **回滚**：备份原图复制回 `enemy/Vesna_Alter.png` 后 `--import`，或 revert 接入提交。
