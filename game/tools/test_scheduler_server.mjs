@@ -1,12 +1,19 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildMapAssetUsage } from './map_asset_usage.mjs';
 
 const STATIC_FILES = {
   '/assets/dashboard.css': { file: 'test_dashboard.css', type: 'text/css; charset=utf-8' },
   '/assets/dashboard.js': { file: 'test_dashboard.js', type: 'text/javascript; charset=utf-8' },
   '/assets/dashboard-icon.svg': { file: 'test_dashboard_icon.svg', type: 'image/svg+xml' },
+  '/assets/map-assets.css': { file: 'map_assets_dashboard.css', type: 'text/css; charset=utf-8' },
+  '/assets/map-assets.js': { file: 'map_assets_dashboard.js', type: 'text/javascript; charset=utf-8' },
 };
+const MAP_ASSET_WATCH_DIRS = [
+  'data/maps', 'data/campaign', 'assets/tiles', 'assets/ui/plant', 'assets/ui/debris',
+  'assets/ui/wall', 'assets/ui/furniture', 'assets/ui/fence', 'assets/misc_baked', 'assets/filth',
+];
 const FONT_FILES = {
   '/fonts/SourceHanSansCN.otf': { file: 'SourceHanSansCN-Regular.otf', type: 'font/otf' },
   '/fonts/SourceHanSerifCN.otf': { file: 'SourceHanSerifCN-SemiBold.otf', type: 'font/otf' },
@@ -104,9 +111,72 @@ export async function startDashboardServer(options) {
   let pendingState = stateRef.state;
   let heartbeatTimer = null;
   let closing = false;
+  const assetClients = new Set();
+  let latestAssets = null;
+  let latestAssetPaths = new Set();
+  let assetError = null;
+  let assetRefreshTimer = null;
+  const assetWatchers = [];
 
   const fontsDir = path.join(projectDir, 'assets', 'fonts');
   const pagePath = path.join(toolsDir, 'test_dashboard.html');
+
+  function broadcastMapAssets() {
+    if (!latestAssets) return;
+    for (const res of assetClients) sendSse(res, 'map_assets', latestAssets);
+  }
+
+  function refreshMapAssets() {
+    try {
+      const data = buildMapAssetUsage({ projectDir, toolsDir });
+      latestAssets = data;
+      latestAssetPaths = new Set(data.assets.filter((a) => a.exists).map((a) => a.path));
+      assetError = null;
+      broadcastMapAssets();
+      return { ok: true, data };
+    } catch (error) {
+      assetError = String(error && error.message ? error.message : error);
+      console.error('[dashboard] map asset scan failed: ' + assetError);
+      for (const res of assetClients) sendSse(res, 'map_assets_error', { error: assetError, at: Date.now() });
+      return { ok: false, error: assetError };
+    }
+  }
+
+  function scheduleAssetRefresh() {
+    if (closing || assetRefreshTimer) return;
+    assetRefreshTimer = setTimeout(() => {
+      assetRefreshTimer = null;
+      if (!closing) refreshMapAssets();
+    }, 250);
+  }
+
+  function watchMapAssetSources() {
+    for (const rel of MAP_ASSET_WATCH_DIRS) {
+      const target = path.join(projectDir, rel);
+      if (!fs.existsSync(target)) continue;
+      try {
+        const watcher = fs.watch(target, { recursive: true, persistent: false }, () => scheduleAssetRefresh());
+        watcher.on('error', (error) => {
+          console.error('[dashboard] map asset watcher error (' + rel + '): ' + String(error && error.message ? error.message : error));
+        });
+        assetWatchers.push(watcher);
+      } catch (error) {
+        console.error('[dashboard] map asset watcher unavailable (' + rel + '): ' + String(error && error.message ? error.message : error));
+      }
+    }
+    const manifestPath = path.join(projectDir, 'data', 'content_manifest.json');
+    if (fs.existsSync(manifestPath)) {
+      try {
+        const watcher = fs.watch(manifestPath, { persistent: false }, () => scheduleAssetRefresh());
+        watcher.on('error', (error) => {
+          console.error('[dashboard] map asset manifest watcher error: ' + String(error && error.message ? error.message : error));
+        });
+        assetWatchers.push(watcher);
+      } catch (error) {
+        console.error('[dashboard] map asset manifest watcher unavailable: ' + String(error && error.message ? error.message : error));
+      }
+    }
+  }
 
   function currentState() {
     return stateRef.state || {};
@@ -274,6 +344,53 @@ export async function startDashboardServer(options) {
       }
       return;
     }
+    if (pathname === '/api/map-assets') {
+      const result = refreshMapAssets();
+      if (result.ok) sendJson(res, 200, result.data);
+      else sendJson(res, 500, { ok: false, error: result.error });
+      return;
+    }
+    if (pathname === '/api/map-assets/stream') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.write('retry: 1500\n\n');
+      if (!latestAssets) refreshMapAssets();
+      if (latestAssets) sendSse(res, 'map_assets', latestAssets);
+      else sendSse(res, 'map_assets_error', { error: assetError || 'map asset scan unavailable', at: Date.now() });
+      assetClients.add(res);
+      req.on('close', () => {
+        assetClients.delete(res);
+      });
+      return;
+    }
+    if (pathname === '/api/map-assets/image') {
+      const assetPath = url.searchParams.get('path') || '';
+      if (!latestAssets) refreshMapAssets();
+      if (!assetPath || !latestAssetPaths.has(assetPath)) {
+        sendJson(res, 404, { error: 'map asset not found' });
+        return;
+      }
+      const assetsRoot = path.resolve(projectDir, 'assets');
+      const fullPath = path.resolve(projectDir, assetPath.slice('res://'.length));
+      if (!fullPath.startsWith(assetsRoot + path.sep)) {
+        sendJson(res, 404, { error: 'map asset not found' });
+        return;
+      }
+      try {
+        const bytes = fs.readFileSync(fullPath);
+        const ext = path.extname(fullPath).toLowerCase();
+        const type = ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : ext === '.webp' ? 'image/webp' : 'application/octet-stream';
+        res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Length': bytes.length });
+        res.end(bytes);
+      } catch {
+        sendJson(res, 404, { error: 'map asset unreadable' });
+      }
+      return;
+    }
     if (pathname === '/api/instance') {
       const state = currentState();
       sendJson(res, 200, {
@@ -421,8 +538,17 @@ export async function startDashboardServer(options) {
         clients.delete(res);
       }
     }
+    for (const res of assetClients) {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        assetClients.delete(res);
+      }
+    }
   }, heartbeatMs);
   if (heartbeatTimer.unref) heartbeatTimer.unref();
+  refreshMapAssets();
+  watchMapAssetSources();
 
   return {
     port: actualPort,
@@ -438,7 +564,16 @@ export async function startDashboardServer(options) {
       if (closing) return;
       closing = true;
       if (stateTimer) clearTimeout(stateTimer);
+      if (assetRefreshTimer) clearTimeout(assetRefreshTimer);
       if (heartbeatTimer) clearInterval(heartbeatTimer);
+      for (const watcher of assetWatchers) {
+        try { watcher.close(); } catch { /* ignore */ }
+      }
+      assetWatchers.length = 0;
+      for (const res of assetClients) {
+        try { res.end(); } catch { /* ignore */ }
+      }
+      assetClients.clear();
       for (const res of clients) {
         try {
           res.end();

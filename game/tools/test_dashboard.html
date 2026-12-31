@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/dashboard-icon.svg">
 <link rel="alternate icon" href="/favicon.ico">
 <link rel="stylesheet" href="/assets/dashboard.css">
+<link rel="stylesheet" href="/assets/map-assets.css">
 </head>
 <body>
 <div class="app">
@@ -21,10 +22,10 @@
       </div>
       <div>
         <div class="eyebrow">GENSHIN CHESS，TEST ORCHESTRATION</div>
-        <h1>测试调度台</h1>
+        <h1 id="pageTitle">测试调度台</h1>
       </div>
     </div>
-    <div class="top-meta">
+    <div class="top-meta" data-test-only>
       <span id="runStatus" class="badge status-running" role="status" aria-live="polite"><i class="dot"></i><span id="runStatusText">连接中</span></span>
       <div class="meta-item"><span class="meta-label">Commit</span><span id="metaCommit" class="meta-value mono">—</span></div>
       <div class="meta-item"><span class="meta-label">Branch</span><span id="metaBranch" class="meta-value mono">—</span></div>
@@ -32,11 +33,15 @@
       <div class="meta-item"><span class="meta-label">Elapsed</span><span id="elapsed" class="meta-value">0.0s</span></div>
     </div>
     <div class="top-actions">
-      <button id="startBtn" class="btn gold" type="button">开始测试</button>
-      <span id="startHint" class="start-hint" role="status" aria-live="polite"></span>
-      <span id="connState" class="conn" role="status" aria-live="polite"><i></i><span id="connText">连接中</span></span>
-      <select id="historySelect" aria-label="历史运行记录"><option value="live">实时运行</option></select>
-      <button id="liveBtn" class="btn ghost" type="button" hidden>回到实时</button>
+      <nav class="view-switch" aria-label="看板视图" role="tablist">
+        <button id="viewTabTest" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="testView" data-view="test">测试调度</button>
+        <button id="viewTabAssets" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="assetsView" data-view="assets">地图素材</button>
+      </nav>
+      <button id="startBtn" class="btn gold" type="button" data-test-only>开始测试</button>
+      <span id="startHint" class="start-hint" role="status" aria-live="polite" data-test-only></span>
+      <span id="connState" class="conn" role="status" aria-live="polite" data-test-only><i></i><span id="connText">连接中</span></span>
+      <select id="historySelect" aria-label="历史运行记录" data-test-only><option value="live">实时运行</option></select>
+      <button id="liveBtn" class="btn ghost" type="button" hidden data-test-only>回到实时</button>
     </div>
   </header>
 
@@ -56,7 +61,7 @@
     </div>
   </div>
 
-  <main>
+  <main id="testView" class="view-panel" role="tabpanel" aria-labelledby="viewTabTest">
     <section id="alertsPanel" class="panel alerts-panel" aria-label="异常警报">
       <div class="alerts-head">
         <div class="alerts-head-title">
@@ -211,7 +216,106 @@
     </section>
   </main>
 
-  <footer>
+  <main id="assetsView" class="view-panel assets-view" role="tabpanel" aria-labelledby="viewTabAssets" hidden>
+    <section class="panel assets-hero" aria-label="地图素材使用概况">
+      <div class="assets-hero-head">
+        <div class="assets-hero-copy">
+          <div class="assets-kicker">MAP ASSET INVENTORY，替换优先级</div>
+          <h2 class="assets-title">地图素材使用频率</h2>
+          <p class="assets-desc">按正式关卡中实际出现的次数排序。数据源是 <code>campaign.json</code> 指向的关卡地图（RLE 图层与家具 pieces），不是调色板声明数；替换素材或改动地图后自动刷新。</p>
+        </div>
+        <div class="assets-live">
+          <span id="assetsLiveState" class="live-pill connecting" role="status" aria-live="polite"><i></i><span id="assetsLiveText">连接中</span></span>
+          <span id="assetsUpdated" class="assets-updated">尚未加载</span>
+          <button id="assetsRefreshBtn" class="btn ghost btn-sm" type="button">立即刷新</button>
+        </div>
+      </div>
+      <div id="assetsError" class="assets-error" role="alert" hidden></div>
+      <div class="assets-kpi-grid" aria-label="素材统计概览">
+        <div class="asset-kpi"><div class="kpi-label">素材种类</div><div id="assetsKpiAssets" class="kpi-value gold">—</div><div class="kpi-meta">已在地图中出现</div></div>
+        <div class="asset-kpi"><div class="kpi-label">总出现次数</div><div id="assetsKpiPlacements" class="kpi-value frost">—</div><div class="kpi-meta">RLE 格数 + 家具贴片</div></div>
+        <div class="asset-kpi"><div class="kpi-label">正式关卡</div><div id="assetsKpiMaps" class="kpi-value">—</div><div class="kpi-meta">campaign.json 收录</div></div>
+        <div class="asset-kpi"><div class="kpi-label">头号素材占比</div><div id="assetsKpiTopShare" class="kpi-value gold">—</div><div id="assetsKpiTopName" class="kpi-meta">等待数据</div></div>
+        <div class="asset-kpi"><div class="kpi-label">缺失素材</div><div id="assetsKpiMissing" class="kpi-value green">—</div><div class="kpi-meta">源文件存在性</div></div>
+      </div>
+    </section>
+
+    <section class="panel assets-controls" aria-label="素材筛选与排序">
+      <div class="assets-toolbar">
+        <div class="search-box assets-search">
+          <label class="sr-only" for="assetSearch">搜索素材名或路径</label>
+          <input id="assetSearch" type="search" placeholder="搜索素材名，路径或家具 item" autocomplete="off">
+        </div>
+        <div id="assetCategoryChips" class="chips" role="group" aria-label="素材分类筛选"></div>
+        <div class="assets-toolbar-right">
+          <label class="assets-control-label" for="assetSort">排序</label>
+          <select id="assetSort" aria-label="排序方式">
+            <option value="usage">出现次数降序（推荐）</option>
+            <option value="maps">覆盖关卡数降序</option>
+            <option value="size">像素尺寸降序</option>
+            <option value="name">名称 A → Z</option>
+          </select>
+          <label class="assets-check"><input id="assetOnlyLowRes" type="checkbox"> 仅看 32px 素材</label>
+        </div>
+      </div>
+      <div class="assets-result-line">
+        <span id="assetsResultSummary" class="row-count" role="status" aria-live="polite">加载中…</span>
+        <span class="assets-legend"><i class="legend-dot gold"></i>出现次数 = 地图实际铺设计数，排名按全量数据固定</span>
+      </div>
+    </section>
+
+    <section class="panel assets-priority" aria-label="替换优先级">
+      <div class="panel-head">
+        <h2 class="panel-title">替换优先级 <small>TOP 8</small></h2>
+        <span class="panel-sub">从出现次数最高的素材开始替换，收益最大</span>
+      </div>
+      <div id="assetsPriority" class="priority-grid"><div class="asset-empty">等待数据…</div></div>
+    </section>
+
+    <section class="assets-workbench" aria-label="素材排行与详情">
+      <article class="panel assets-table-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">素材使用排行 <small>RANKED ASSETS</small></h2>
+          <span id="assetsTableCount" class="row-count">0 项</span>
+        </div>
+        <div class="table-wrap assets-table-wrap">
+          <table class="suite-table assets-table">
+            <caption class="sr-only">按出现次数排序的地图素材列表</caption>
+            <thead>
+              <tr>
+                <th class="num" scope="col">排名</th>
+                <th scope="col">素材</th>
+                <th scope="col">分类</th>
+                <th class="num" scope="col">出现次数</th>
+                <th scope="col">占比</th>
+                <th class="num" scope="col">覆盖关卡</th>
+                <th scope="col">尺寸</th>
+              </tr>
+            </thead>
+            <tbody id="assetsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+      <aside class="panel assets-detail" aria-label="素材详情">
+        <div class="panel-head">
+          <h2 class="panel-title">素材详情 <small>DETAIL</small></h2>
+        </div>
+        <div id="assetsDetailBody" class="detail-empty">点击排行中的素材查看出现关卡与替换信息。</div>
+      </aside>
+    </section>
+
+    <section class="panel assets-maps" aria-label="关卡覆盖">
+      <div class="panel-head">
+        <h2 class="panel-title">关卡覆盖 <small>MAPS</small></h2>
+        <span class="panel-sub">每个正式关卡实际铺设的素材次数与头部素材</span>
+      </div>
+      <div id="assetsMaps" class="assets-map-grid"></div>
+    </section>
+
+    <p class="assets-foot">数据源：<code>game/tools/map_asset_usage.mjs</code>（RLE 图层 + 家具 pieces），文件变更通过 SSE 推送；缩略图按 <code>res://</code> 路径只读服务。</p>
+  </main>
+
+  <footer data-test-only>
     <div class="foot-group">
       <span>实时服务：<code id="footerUrl">—</code></span>
       <span>历史目录：<code id="footerDataDir">—</code></span>
@@ -255,5 +359,6 @@
 </div>
 
 <script src="/assets/dashboard.js" defer></script>
+<script src="/assets/map-assets.js" defer></script>
 </body>
 </html>

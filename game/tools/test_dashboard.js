@@ -27,6 +27,7 @@
   var alertsDismissedSeq = 0;
   var notifiedAlertSeqs = {};
   var startRequestInFlight = false;
+  var currentView = 'test';
 
   function cleanText(value) {
     return String(value === undefined || value === null ? '' : value)
@@ -1242,6 +1243,70 @@
     renderDrawer();
   }
 
+  function viewFromLocation() {
+    var params = new URLSearchParams(location.search || '');
+    var view = params.get('view');
+    if (view === 'assets' || view === 'test') return view;
+    if ((location.hash || '') === '#assets') return 'assets';
+    return 'test';
+  }
+
+  function applyView(view, opts) {
+    var next = view === 'assets' ? 'assets' : 'test';
+    currentView = next;
+    var testView = $('testView');
+    var assetsView = $('assetsView');
+    if (testView) testView.hidden = next !== 'test';
+    if (assetsView) assetsView.hidden = next !== 'assets';
+    document.body.classList.toggle('view-assets', next === 'assets');
+    var tabs = document.querySelectorAll('.view-tab');
+    for (var i = 0; i < tabs.length; i += 1) {
+      var isOn = tabs[i].dataset.view === next;
+      tabs[i].classList.toggle('active', isOn);
+      tabs[i].setAttribute('aria-selected', isOn ? 'true' : 'false');
+      tabs[i].tabIndex = isOn ? 0 : -1;
+    }
+    var title = $('pageTitle');
+    if (title) title.textContent = next === 'assets' ? '地图素材看板' : '测试调度台';
+    document.title = next === 'assets' ? '地图素材看板' : '测试调度台';
+    if (!opts || !opts.skipHistory) {
+      try {
+        var url = new URL(location.href);
+        url.searchParams.delete('view');
+        url.hash = next === 'assets' ? 'assets' : '';
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (err) { /* ignore */ }
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('dashboard:viewchange', { detail: { view: next } }));
+    } catch (err) { /* ignore */ }
+  }
+
+  function setupViewTabs() {
+    var tabs = document.querySelectorAll('.view-tab');
+    for (var i = 0; i < tabs.length; i += 1) {
+      tabs[i].addEventListener('click', function (event) {
+        applyView(event.currentTarget.dataset.view || 'test');
+      });
+      tabs[i].addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return;
+        event.preventDefault();
+        var list = document.querySelectorAll('.view-tab');
+        var index = Array.prototype.indexOf.call(list, event.currentTarget);
+        var target = index;
+        if (event.key === 'ArrowLeft') target = (index - 1 + list.length) % list.length;
+        else if (event.key === 'ArrowRight') target = (index + 1) % list.length;
+        else if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = list.length - 1;
+        if (list[target]) {
+          list[target].focus();
+          applyView(list[target].dataset.view || 'test');
+        }
+      });
+    }
+    applyView(viewFromLocation(), { skipHistory: true });
+  }
+
   function bindEvents() {
     var select = $('historySelect');
     if (select) {
@@ -1364,6 +1429,7 @@
 
   function init() {
     bindEvents();
+    setupViewTabs();
     updateNotifyButton();
     setConnection('', '连接中');
     var params = new URLSearchParams(location.search || '');

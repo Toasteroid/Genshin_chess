@@ -29,6 +29,16 @@ node game/tools/sync/sync_editor_assets.mjs
 godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- compare res://tests/fixtures/battle_flow_10.json
 ```
 
+## 地图素材使用频率看板（2026-12-31）
+
+测试调度台右上角「地图素材」视图，与测试调度视图合并在同一个服务器（`test_scheduler.mjs` 默认 8787 端口）中，按多文件方式拆分为数据源、后端路由、HTML 壳、独立 CSS 与独立 JS：
+
+- 数据源：`map_asset_usage.mjs`。读取 `data/campaign/campaign.json` 的正式关卡，解码 `terrain / grass / trees / debris / walls / filth` 各层 RLE，并把 `props[].pieces[]` 逐片计入家具；按实际出现次数排序（调色板声明但未铺设的不计）。结构错误显式抛 `MapAssetUsageError`，缺失素材进入 `missing_assets` 与 KPI。
+- 后端：`test_scheduler_server.mjs` 提供 `GET /api/map-assets`、`GET /api/map-assets/stream`（SSE，`fs.watch` 监视 `data/maps`、`data/campaign`、`content_manifest.json` 与地图素材目录，变更后推送 `map_assets` 事件）、`GET /api/map-assets/image?path=res://...`（只服务扫描结果中的素材路径）。
+- 多文件前端：`test_dashboard.html`（视图切换 tab + `#assetsView` 容器）、`test_dashboard.js`（视图切换与 URL hash 恢复）、`map_assets_dashboard.css`、`map_assets_dashboard.js`。沿用测试调度台的暗色金/霜蓝设计令牌，支持搜索、分类、32px 筛选、排序、TOP 8 优先级、排行表格、粘性详情、关卡覆盖与实时重连状态。
+- CLI：`node game/tools/map_asset_usage.mjs` 输出 Top 20 摘要；`--json` 输出完整 JSON 快照。
+- 守卫：`node game/tools/tests/test_map_asset_usage.mjs`（36 项：真实仓库排序/计数/元数据、合成地图 RLE 与缺失素材、多文件静态契约、API/缩略图/SSE 实时更新）。
+
 ## avatar_head_crop.py（2026-12-27）
 
 头像头部自动裁切：YOLOv11n 头部检测 + YuNet 多尺度人脸兜底 + cascade/alpha 兜底 → 统一构图的 `avatar_pic`（头部落在行动轴顶部 62% 内）与 `avatar_circle`（贴脸圆头像）512/256 输出，并写入 `game/data/ui/avatar_heads.json`。
