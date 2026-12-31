@@ -54,3 +54,6 @@
 
 
 - 2027-01-01 第七轮：D 干净部件 v8（旧 alpha + 浅橡尖桩/中褐柱档/深褐细描边，去掉 top 2px 噪点）；根因=把形状当 alpha；审核 `final_materials/zoom/zoom_D_v8_parts.jpg`；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第八轮：D 真正重画 v10（16 块/型，纯几何：等宽尖桩/横档/柱/压顶；旧图只读拓扑与边剖面；alpha 边 1000 对 0）；审核 `final_materials/zoom/zoom_D_v10_redraw.jpg`、`D_v10_redraw_sets.jpg`；零新增 API（累 40，余 104）。

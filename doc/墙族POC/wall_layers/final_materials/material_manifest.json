@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 7: D clean parts v8 — old alpha + clean part masks (outer light oak/brick, side mid-brown rails/posts, trim dark thin outline), no top rim, no hole filling; pending user review",
+  "status": "FIX ROUND 8: D TRUE REDRAW v10 — 16 new geometric tiles per type (build, not old alpha/luma); congruent pickets; 1000 edge pairs 0; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -537,5 +537,14 @@
     "calls_used_total": 40,
     "spare_if_quota_144": 104,
     "note": "零新增 API；A/C/B/门未动；如用户仍要完全新轮廓，再重画 16 块"
+  },
+  "fix_round_8": {
+    "user": "所以之前一直说要重画、一直用旧的凑合？立刻重画，保证全等",
+    "admission": "是。v8 仍是旧 alpha；之前没有真正重画",
+    "what": "D 真正重画：新增 16 块/型，纯几何构建（Picket 3 等宽尖桩/两横档；Solid 面板；Brick 砖面；统一柱/压顶/描边）；不再用旧 alpha/luma 取形；旧图只用来读 16 块连接拓扑与边剖面，供对接",
+    "level": "alpha 边 1000 对 mismatch=0；尖桩/面板/柱按同一模板重复，无左右半明暗；审核 zoom_D_v10_redraw / D_v10_redraw_sets；分块 design_v3_redraw",
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104,
+    "note": "零新增 API；A/C/B/门未动；未接入"
   }
 }
