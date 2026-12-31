@@ -30,3 +30,6 @@
 
 - 清单与预算见 [final_materials/README.md](final_materials/README.md)、[material_manifest.json](final_materials/material_manifest.json)。
 - 现状（2027-01-01）：**已按“候选 1”生成 25 料**（25 次）+ `trim` 重生成 v2（+1）= **26 次调用**；总余量 118；masters/runtime256/2×2 预览已出，待用户审；**尚未映射最终 tiles/未接入**。
+
+
+- 2027-01-01 续：最终材质已映射本地 `final_tiles/`，并出实际地图 crop 总览 `final_A-D_door_overview.jpg`；待用户看图决定重生成/换料；仍未接入。

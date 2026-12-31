@@ -96,3 +96,12 @@
 - 本地无缝：AI 原始 4 边并不严格无缝；统一做 offset+crossfade 160px 无缝修正；`materials_tiled_2x2_v2.jpg` 为 2×2 平铺预览（未见明显接缝/镜像感）；`runtime256` 用于最终映射。
 - 观察：`door_panel` 生成为带框的门板格（更适合作为门板材质，不是整扇门）；`trim` v2 已改为深墨；其余待用户审。
 - **尚未做的**：把最终材质映射到 A/B/C/D/门 masks、生成最终 256 tiles、实际地图 crop。等用户审完材质（指出要重生成哪张）后再做本地映射；不耗 API。
+
+
+## 8. 最终材质本地映射结果（2027-01-01，零额外 API）
+
+- 用 25 料 runtime256 按 manifest 映射到 A/B/C/D/门 masks，生成 `final_tiles/{A,B,C,D,door}` 共 16×6 墙 + 16×3 栅栏 + 1 门 = 97 张 256 最终 tiles（A 3 型、B 4 型、C 1 型、D 3 型、门 doorsimple）。
+- 材质接缝（实际邻接，0–255）：A mean 3.59 / max 3.72（2215 对）；B 6.80 / 12.95（62）；C 7.94 / 7.94（51）；D 11.17 / 31.33（990）。A 最稳；D 偏大（fence 图案边界），B/C 中等。
+- 实际地图 crop：`final_crop_A.jpg`（fairy_village_01 97,40）、`final_crop_B.jpg`（betegale_lake_01 3,30）、`final_crop_C.jpg`（winter_palace_01 55,27）、`final_crop_D.jpg`（fairy_village_trainground 6,53）、`final_crop_door.jpg`（fairy_village_01 48,41）；总览 `final_A-D_door_overview.jpg`。
+- 初看：A 顶面石纹偏花/棋盘感；B 与旧棕褐 compactedmachinery 色调差异大（rock 偏雪白）；C 整体偏白、沙袋色不如旧图暖；D 栅栏偏亮、接缝最大 31；门偏灰。均为**第一版材质直接映射**，需用户审后决定重生成哪张/是否调映射（如调 top 材质、换 outer_metal/rock 色调、C 换 sandbag_light、D 换 fence 系列、门换 door_panel 变体）。
+- 未接入游戏；未跑游戏测试；重置卡未再动（累计 26 次调用）。
