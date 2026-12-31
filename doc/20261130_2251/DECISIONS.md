@@ -4992,3 +4992,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **全屏 AI 日志（29df2266 + 75821c23）**：标题 `Vesna's Operation Room`；背景黑金战术指挥室 job `imyaxms13f64900` #0（用户从 2 候选选定）；标题为底图 job `imyay5pdg1d232a` #0 + 本地字形蒙版 `data/ui/ai_log_title_mask.png` + shader 的蒙版艺术字；全屏覆盖、不暂停战斗、时间轴/小棋盘/候选排名、ESC/按钮返回；旧右侧小面板退役；素材登记 catalog+provenance，UI 路径只经 BattleStyle。
 - **AI 反抖动（d30930b5）**：权重 revisit_cell_penalty=80 / window=3 / limit=4；记忆存 `ai_state.units[uid].recent_cells`（唯一所有者，随快照/存档/悔棋）；仅在成功提交后写出发格+落点；除原地外有新鲜可达落点时对近期落点扣高额分；无新鲜落点（被围）为强制例外；ghost 显形逃跑与无目标接敌 fallback 不受阻，不硬禁止回访；旧未使用 _move_round/_move_from/_move_to 字段删除。
 - **基线**：volume_fingerprints（6 卷）重签；battle_flow_10 与 volume_digest（5 卷）因 AI 行为改变重签，digest 并行 15/15 PASS、flow 71/0；全量 355 套件 / 12,071 断言 / 0 失败。
+
+## 二〇三、2026-12-31 修复第五章波次敌人主武器为空（线列军固守误判/不开枪）
+
+- **根因**：`winter_palace.mjs` 波次条目写死 `main_weapon: ''` 覆盖单位配置 equipment.main；`BattleScenario._apply_units` 把显式空串当有效覆盖；`AiSquadCoordinator.squad_units_of` 按设计排除无主武器且无技能单位 → 线列军不进小队、仅 2 塔卫成队 → outnumbered → HOLD；无主武器无 ATTACK 候选；旧档 `BattleSnapshot.apply` 重新 spawn 传空 main_weapon 同样中招。与反抖动/攻击欲望权重无关。
+- **数据语义**：条目 main_weapon/side_weapon/armor/gear 为空串或 null 视为未覆盖，回落单位配置 equipment；显式非空覆盖仍优先（改动 `BattleScenario._apply_units`，全地图审计仅 winter_palace 32 条空 main_weapon 违规，无 armor/gear/side 空覆盖）。
+- **旧档修复**：`BattleSnapshot.apply` 在 load_from_dict 前把空 main/side_weapon 同步为 scenario 实际武器定义 id，旧存档继续即可让波次敌人恢复主武器与 INFO 面板一致；不改存档版本。
+- **内容修复**：生成器改 `main_weapon: info.main_weapon` 并重生成 winter_palace_01.json（32 条补齐：fatui_rifle / heavysmg / Chosen_DisruptorRifle / fatui_inscribed_lasergun）；未改其他地图（审计均已有正确主武器）。
+- **守卫**：新增 test_enemy_wave_weapons 21/0（静态 + 真实 spawn/旧档快照 + 9v8 小队统计 9 非 outnumbered/非 HOLD/角色齐全 + 8v8 预览开火或移动后开火 + 真实 1v1 连续两回合开火）；修 test_vol5_click_flow 旧笔误；vol5_full_click_flow 测试八人全给 dev 装备（测试专用，否则 A2 被带枪第 2 波全灭导致剧情无法推进）。
+- **基线/验证**：volume_fingerprints 重签；volume_digest 仅 vol5 重签（6/6/4 回合，over=true，188/177/132 步）；battle_flow_10 不变 71/0；vol5 digest 并行 3/3 PASS；AI 探针 seed 20261206 线列军 ATTACK 13 次（修复前 0）；全量 356 套件 / 12,093 断言 / 0 失败；FRESH_GUARD 重建 map_editor.html 后通过。
+- **机制说明**：R-27 主武器开火收全部剩余 AP 并结束回合，故每回合最多 1 次主武器开火；「射两枪」若指同一回合两发，属于规则不允许（副武器/技能另算），本次只修无主武器问题。

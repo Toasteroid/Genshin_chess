@@ -14953,7 +14953,7 @@
             16,
             29
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -14966,7 +14966,7 @@
             16,
             35
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -14979,7 +14979,7 @@
             16,
             40
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -14992,7 +14992,7 @@
             16,
             46
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         }
       ]
@@ -16954,7 +16954,7 @@
             38,
             29
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -16967,7 +16967,7 @@
             38,
             35
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -16980,7 +16980,7 @@
             38,
             40
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -16993,7 +16993,7 @@
             37,
             46
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         }
       ]
@@ -19139,7 +19139,7 @@
             132,
             35
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -19152,7 +19152,7 @@
             132,
             36
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -19165,7 +19165,7 @@
             132,
             37
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -19178,7 +19178,7 @@
             132,
             38
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -19191,7 +19191,7 @@
             131,
             38
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -19204,7 +19204,7 @@
             132,
             39
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -19217,7 +19217,7 @@
             132,
             40
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -19230,7 +19230,7 @@
             131,
             41
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -19243,7 +19243,7 @@
             133,
             41
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         }
       ]
@@ -21389,7 +21389,7 @@
             108,
             35
           ],
-          "main_weapon": "",
+          "main_weapon": "heavysmg",
           "rank": "Inscribed"
         },
         {
@@ -21402,7 +21402,7 @@
             109,
             36
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -21415,7 +21415,7 @@
             109,
             37
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -21428,7 +21428,7 @@
             109,
             38
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -21441,7 +21441,7 @@
             109,
             39
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -21454,7 +21454,7 @@
             109,
             40
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         },
         {
@@ -21467,7 +21467,7 @@
             109,
             41
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Normal"
         }
       ]
@@ -23613,7 +23613,7 @@
             86,
             36
           ],
-          "main_weapon": "",
+          "main_weapon": "heavysmg",
           "rank": "Inscribed"
         },
         {
@@ -23626,7 +23626,7 @@
             86,
             37
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -23639,7 +23639,7 @@
             86,
             38
           ],
-          "main_weapon": "",
+          "main_weapon": "sword_01",
           "rank": "Elite"
         },
         {
@@ -23652,7 +23652,7 @@
             86,
             39
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -23665,7 +23665,7 @@
             86,
             40
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         },
         {
@@ -23678,7 +23678,7 @@
             86,
             41
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_rifle",
           "rank": "Elite"
         }
       ]
@@ -23700,7 +23700,7 @@
             63,
             24
           ],
-          "main_weapon": "",
+          "main_weapon": "Chosen_DisruptorRifle",
           "rank": "Inscribed",
           "unit_id": 101
         },
@@ -23714,7 +23714,7 @@
             63,
             18
           ],
-          "main_weapon": "",
+          "main_weapon": "fatui_inscribed_lasergun",
           "rank": "BOSS",
           "unit_id": 102
         }

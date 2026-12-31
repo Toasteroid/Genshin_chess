@@ -77,7 +77,19 @@ static func apply(snapshot: Dictionary, scenario, grid, director, spawner, hedif
 				errors.append("快照单位 %d 重新装配失败（%s）：%s" % [unit_id, config_id, str(scenario.errors)])
 				continue
 		wanted[unit_id] = true
-		unit.load_from_dict(state, hediff_lookup)
+		# 2026-12-31 旧档修复：旧 winter_palace 快照把 main_weapon 存成空串，但重新装配已按配置回落到真实主武器；
+		# 这里把空 id 同步成 scenario._main_weapons 的实际武器，避免单位自身状态与武器表不一致（INFO 面板显示空白）。
+		var load_state: Dictionary = state
+		var main_state: WeaponState = scenario.main_weapon_of(unit_id) if scenario != null and scenario.has_method("main_weapon_of") else null
+		if main_state != null and main_state.definition != null and str(load_state.get("main_weapon", "")).strip_edges().is_empty():
+			load_state = load_state.duplicate(true)
+			load_state["main_weapon"] = str(main_state.definition.id)
+		var side_state: WeaponState = scenario.side_weapon_of(unit_id) if scenario != null and scenario.has_method("side_weapon_of") else null
+		if side_state != null and side_state.definition != null and str(load_state.get("side_weapon", "")).strip_edges().is_empty():
+			if load_state == state:
+				load_state = load_state.duplicate(true)
+			load_state["side_weapon"] = str(side_state.definition.id)
+		unit.load_from_dict(load_state, hediff_lookup)
 		var cell_raw: Array = entry.get("cell", []) as Array
 		var cell: Vector2i = Vector2i(int(cell_raw[0]), int(cell_raw[1]))
 		grid.remove_unit(unit_id)

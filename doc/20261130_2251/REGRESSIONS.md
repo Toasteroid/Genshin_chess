@@ -1075,3 +1075,17 @@
 - **守卫**：test_dashboard_follow 27/0、e2e_dashboard_follow 27/0、test_ai_dashboard 52/0、e2e_ai_dashboard 21/0（真实 Godot BattleScene + Edge 实时）、test_ai_dashboard_telemetry 51/0、test_ai_readability 55/0、test_ai_p4_evidence 38/0、test_ai_coordination 14/0、test_ai_new_enemy_onboarding 29/0、test_ui_battle_scene_flow 116/0、ARCH_GUARD 25/0、test_map_asset_usage 36/0。
 - **本轮门禁**：SUITES=352 · TOTAL=11987 · FAILSUITES=0 · WALL=167.7s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；文档完整性 39/0；P0 复跑 P5+_P0体检_看板AI可视化后.json 与 P5_P0体检_复跑.json 逐字节一致；battle_flow_10 71/0；volume_digest 15/15 PASS（60.4s）；调度器自测 120/122（2 项托盘互斥环境失败与基线一致）；基线不重签。
 - **说明**：只读诊断/遥测不改变 AI 行为与内容；截图 [看板_敌人AI分页截图.png](../../AI升级执行文档/看板_敌人AI分页截图.png) 为真实 Godot 多编队场景 + Edge 实拍并视觉复核；用户托盘进程未动，2 项环境失败如实记录。
+
+## 八十二、vol5 波次敌人没主武器 → 线列军被排除小队误判固守、只走位不开枪（2026-12-31 用户报障）
+
+- **现象**：用户实测 winter_palace_01 数个回合，愚人众线列军标记 HOLD(固守)，每回合只 MOVE/开门，从不开火；用户告知有记录。
+- **证据**：`AppData/Local/GenshinChess/test_scheduler/ai_battles/winter_palace_01-1798685471064-8956.json` 线列军 20 条动作全 MOVE/DOOR；`godot.log` r5/r6 u13/u15/u17 显示 `role= directive=HOLD MOVE`；`slot_1.json` 所有波次敌人 `state.main_weapon=""`、`ai_state.squads` 仅 1 队 roles 只有塔卫 u18/u19、context squad_count=2 / enemy_count=8 → outnumbered=true。
+- **根因**：`tools/mapgen/winter_palace.mjs` 第 185 行波次条目固定 `main_weapon: ''` 覆盖单位配置 equipment.main；`BattleScenario._apply_units` 把显式空串当真实覆盖；`AiSquadCoordinator.squad_units_of` 按设计排除无主武器且无技能单位 → 线列军不进小队，仅 2 塔卫成队 → outnumbered 误判 HOLD；线列军无主武器 → 无开火候选，只能走位；role 为空。旧存档 `BattleSnapshot.apply` 重新 spawn 传空 main_weapon 同样中招。与反抖动/攻击权重无关，自 vol5 波次内容生成（e207e977）起存在。
+- **修复**：
+  1. `winter_palace.mjs` 波次写 `main_weapon: info.main_weapon` 并重生成 `winter_palace_01.json`（32 条补齐；diff 仅 main_weapon）；同步重建 `tools/map_editor.html`（FRESH_GUARD 抓出嵌入关卡数据仍为空）。
+  2. `BattleScenario._apply_units`：条目 main/side/armor/gear 空串/null 回落单位配置 equipment，显式非空仍优先。
+  3. `BattleSnapshot.apply`：旧档恢复时把空 main/side_weapon 同步为 scenario 实际武器 id（旧档自动恢复主武器，INFO 面板一致）。
+  4. 新增 `test_enemy_wave_weapons.gd` 21/0；修 `test_vol5_click_flow.gd:196` 旧笔误（session.unit_by_id → scenario.unit_by_id，原脚本错误截断测试）；`test_vol5_full_click_flow.gd` 测试专用装备扩到 A2+A5 八人（否则 A2 被带枪第 2 波全灭，剧情停在 A2）。
+- **守卫/基线**：test_enemy_wave_weapons 21/0、test_vol5_mapgen 76/0、test_vol5_click_flow 19/0、test_vol5_spawn_regions 10/0、test_content_pipeline 19/0、test_battle_ai_3v3 13/0、test_ai_anti_jitter 20/0；volume_fingerprints 重签；volume_digest 仅 vol5 重签（rounds 6/6/4，over=true，steps 188/177/132）；battle_flow_10 不变 71/0；vol5 digest 并行 3/3 PASS；AI 探针 seed 20261206 线列军 ATTACK 13 次（修复前 0）。
+- **全量门禁**：356 套件 / 12,093 断言 / 0 失败（WALL≈108s）；FRESH_GUARD 重建 map_editor.html 后 PASS；ARCH/COMMIT=PASS；SMOKE_EXIT=0。
+- **说明**：R-27 主武器开火收全部剩余 AP 并结束回合，每回合最多 1 次主武器开火（可先移动再用剩余 AP 开火）；本次修的是「没有主武器可开火」。

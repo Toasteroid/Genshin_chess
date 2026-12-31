@@ -193,7 +193,7 @@ func _test_full_click_flow() -> void:
 	# 必须「有 A2 我方单位踏进 x 8..10 的触发带」才刷第 1 波（4 个敌人）。
 	_check("开战后第一波（region_entered）尚未入场（在场敌人 %d 个）" % _alive_enemies(battle),
 		_alive_enemies(battle) == 0)
-	var walker: UnitState = battle.session.unit_by_id(1)
+	var walker: UnitState = battle.scenario.unit_by_id(1)
 	if walker != null and battle.grid != null:
 		battle.grid.remove_unit(1)
 		battle.grid.place_unit(1, Vector2i(8, 30))

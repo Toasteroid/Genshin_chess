@@ -50,15 +50,16 @@ func _run() -> void:
 		return
 	_check("开场章节 = vol5_1_prelude（%s）" % _battle.story_runner.current_chapter(),
 		_battle.story_runner.current_chapter() == "vol5_1_prelude")
-	# 用户 2026-12-31：A2/A5 分章屏蔽后，A5 章只有 A5 四人（3 近战+1 步枪）打第 3~5 波（22 名敌人），
-	# 玩家侧 bot 会被全灭 → **仅测试里**给 A5 四人换「测试步枪 dev_rifle + 测试护甲 dev_armor」。
+	# 用户 2026-12-31：A2/A5 分章屏蔽后，A5 章只有 A5 四人（3 近战+1 步枪）打第 3~5 波（22 名敌人）；
+	# 2026-12-31 波次敌人主武器修复后，A2 四人打第 1~2 波（8 名带枪敌人）也会被全灭导致剧情停在 A2 →
+	# **仅测试里**给八人全换「测试步枪 dev_rifle + 测试护甲 dev_armor」，让真实点击全流程能走到通关。
 	DevModeClass.use_storage_for_tests("user://dev_mode_vol5_full_flow.cfg")
 	DevModeClass.set_enabled(true)
-	var a5_applied: int = 0
-	for a5_cfg: String in ["prasatige", "jeremia", "semion", "visage"]:
-		a5_applied += _battle.scenario.apply_player_loadout(a5_cfg, "dev_rifle", "", "dev_armor", "")
-	_check("A5 四人换成测试步枪+测试护甲（applied=%d / errors=%s）" % [a5_applied, str(_battle.scenario.errors)],
-		a5_applied == 4 and not _battle.scenario.has_errors())
+	var test_loadout_applied: int = 0
+	for cfg_id: String in ["vodyanitsa", "yevgeniya", "anisya", "maxim", "prasatige", "jeremia", "semion", "visage"]:
+		test_loadout_applied += _battle.scenario.apply_player_loadout(cfg_id, "dev_rifle", "", "dev_armor", "")
+	_check("八人（A2+A5）换成测试步枪+测试护甲（applied=%d / errors=%s）" % [test_loadout_applied, str(_battle.scenario.errors)],
+		test_loadout_applied == 8 and not _battle.scenario.has_errors())
 	_driver = Driver.new()
 	root.add_child(_driver)
 	_driver.setup(_battle, {"actor_id": 1})

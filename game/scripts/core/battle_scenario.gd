@@ -695,10 +695,21 @@ func _apply_units(entries: Array) -> void:
 
 		# JSON 里的 null 不能直接 str() —— 会变成字符串 "<null>"，制造一个不存在的武器 id。
 		var equipment: Dictionary = config.get("equipment", {}) as Dictionary
-		var main_id: String = ScenarioReaderClass.as_id(entry.get("main_weapon", equipment.get("main", "")))
-		var side_id: String = ScenarioReaderClass.as_id(entry.get("side_weapon", equipment.get("side", "")))
-		var armor_id: String = ScenarioReaderClass.as_id(entry.get("armor", equipment.get("armor", "")))
-		var gear_id: String = ScenarioReaderClass.as_id(entry.get("gear", equipment.get("gear", "")))
+		# 2026-12-31 修复：条目里显式写空串/null 视为「未覆盖」，回落单位配置 equipment。
+		# 旧版 winter_palace 波次全部写 "main_weapon": ""，导致敌人没主武器、被小队排除、固守且只移动不开枪；
+		# 旧存档 BattleSnapshot 重新 spawn 也会传空 main_weapon，这里回落可让旧档敌人恢复主武器。
+		var main_id: String = ScenarioReaderClass.as_id(entry.get("main_weapon", ""))
+		if main_id.is_empty():
+			main_id = ScenarioReaderClass.as_id(equipment.get("main", ""))
+		var side_id: String = ScenarioReaderClass.as_id(entry.get("side_weapon", ""))
+		if side_id.is_empty():
+			side_id = ScenarioReaderClass.as_id(equipment.get("side", ""))
+		var armor_id: String = ScenarioReaderClass.as_id(entry.get("armor", ""))
+		if armor_id.is_empty():
+			armor_id = ScenarioReaderClass.as_id(equipment.get("armor", ""))
+		var gear_id: String = ScenarioReaderClass.as_id(entry.get("gear", ""))
+		if gear_id.is_empty():
+			gear_id = ScenarioReaderClass.as_id(equipment.get("gear", ""))
 		unit.assign_equipment(main_id, side_id, armor_id, gear_id)
 		_apply_equipment(unit, armor_id, gear_id)
 

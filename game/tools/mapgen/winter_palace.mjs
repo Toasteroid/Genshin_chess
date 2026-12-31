@@ -182,7 +182,7 @@ waveDefs.push({ id: 6, trigger: { type: 'wave_cleared', wave: 5 }, units: [
 const WAVES = waveDefs.map((w) => ({ id: w.id, trigger: w.trigger, units: w.units.map(([cfg, x, y, uid]) => {
   const info = unitInfo(cfg);
   const entry = { avatar: info.avatar, role: info.role, side: 'ENEMY', faction: 'enemy', config: cfg, cell: [x, y],
-    main_weapon: '', rank: info.rank };
+    main_weapon: info.main_weapon, rank: info.rank };
   if (uid) entry.unit_id = uid;   // 仅剧本演出需要按 id 引用的单位（决战 BOSS）显式给 id
   return entry;
 }) }));

@@ -382,28 +382,28 @@
       "winter_palace_01": {
         "games": [
           {
-            "digest": "8f0ab876b1ca38870be490bcf2a6782544094091a27815aa6fef6fcab9d8e781",
-            "flow_count": 413,
+            "digest": "6b3c25f603cc90eebc34f0050c2f9e6fa9248486260fc4b3652956fa9f7e6dd6",
+            "flow_count": 609,
             "over": true,
-            "rounds": 4,
+            "rounds": 6,
             "seed": 20261206,
-            "steps": 136
+            "steps": 188
           },
           {
-            "digest": "529cbd7c707f2a1515388a3cf279fce2b208fcd57f5a3d17430db5ebc2712b57",
-            "flow_count": 414,
+            "digest": "02597a87f2e23c59df4af309b9a31048f7a79853e94ac25464081a70ea6b1193",
+            "flow_count": 585,
+            "over": true,
+            "rounds": 6,
+            "seed": 20261337,
+            "steps": 177
+          },
+          {
+            "digest": "3ffddfd0f6063bc75958c90cd6ea169bf95e0b89db391d8676b06cf7f509285a",
+            "flow_count": 412,
             "over": true,
             "rounds": 4,
-            "seed": 20261337,
-            "steps": 136
-          },
-          {
-            "digest": "8af8a08cd43860dae7784685baccfb9b4859ded84c4b883bb4a7c52dbbd537f6",
-            "flow_count": 508,
-            "over": true,
-            "rounds": 5,
             "seed": 20261468,
-            "steps": 163
+            "steps": 132
           }
         ],
         "scenario": "res://data/maps/winter_palace_01.json",

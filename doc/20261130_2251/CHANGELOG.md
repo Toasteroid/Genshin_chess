@@ -2470,3 +2470,11 @@
 - **AI 反抖动**：weights.json/AiWeights 新增 revisit_cell_penalty=80 / revisit_window_rounds=3 / revisit_memory_limit=4；`AiTacticalState.units[uid].recent_cells` 存 `[x,y,round]`（去重/上限/窗口/快照往返）；AiDriver 仅成功提交后记录出发格+落点；TacticalPosition 在 finalists 前扣分；强制例外=无新鲜可达落点时不扣，ghost 逃跑/无目标接敌候选不受阻；移除未使用的旧 _move_round/_move_from/_move_to 字段。守卫 test_ai_anti_jitter 20/0 + AI 专项 16 套全绿；weights 属 shared 内容 → 指纹 6 卷重签；行为变化 → battle_flow_10（10 局）与 volume_digest（5 卷）重签。
 - **门禁**：全量 **355 套件 / 12,071 断言 / 0 失败 / 132.5s**；ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；digest 并行 15/15 PASS（60.7s）；flow 71/0；volume_baselines 27/0；Node ARCH 25/0、doc integrity 39/0、fresh 3/0。
 - **文档**：新增 [体验修复设计稿](../../AI升级执行文档/体验修复_意图按钮_掩体反馈_防抖动_AI日志_修改思路.md)；STATE_OWNERS 新增全屏 AI 日志行、AI 反抖动记忆行（并恢复被工具读取截断的既有尾部条目）；DECISIONS 二〇二。
+
+## 2026-12-31 修复：第五章波次敌人主武器为空 → 线列军被误判固守且只走位不开枪
+
+- **根因**：`tools/mapgen/winter_palace.mjs` 波次条目写死 `main_weapon: ''`，覆盖单位配置主武器 → 32 个波次敌人无主武器；线列军无技能被 `AiSquadCoordinator.squad_units_of` 排除出小队，小队只剩 2 名塔卫 → outnumbered=true → 指令 HOLD；无主武器无开火候选，只能移动/开门；旧存档重新 spawn 也传空 main_weapon 同样中招。用户实测记录（ai_battles/winter_palace_01-1798685471064-8956.json / godot.log / slot_1.json）已确认线列军 20 条动作全为 MOVE/DOOR、state.main_weapon=""。与反抖动/攻击权重无关。
+- **修复**：生成器 `main_weapon: info.main_weapon` 并重生成地图（32 条补齐，diff 仅 main_weapon）；`BattleScenario._apply_units` 空 main/side/armor/gear 回落单位配置 equipment（显式非空仍优先）；`BattleSnapshot.apply` 旧档回填空武器 id 同步 scenario 实际武器（旧档可自动恢复主武器）；修复 test_vol5_click_flow 旧笔误、vol5 全流程测试八人全给测试装备（测试专用）。
+- **守卫**：新增 test_enemy_wave_weapons 21/0（全地图静态守卫 + winter_palace 32 波次 + 真实 spawn/旧档快照 + 9 人小队统计/非 HOLD/角色分配 + 8v8 预览开火/移动后开火 + 真实 1v1 连续两回合开火）；test_vol5_mapgen 76/0、test_vol5_click_flow 19/0、test_vol5_spawn_regions 10/0、test_content_pipeline 19/0、test_battle_ai_3v3 13/0、test_ai_anti_jitter 20/0。
+- **基线**：volume_fingerprints 全卷重签（shared battle_scenario/battle_snapshot + vol5 map）；volume_digest 仅 vol5 重签（rounds 6/6/4，over=true，steps 188/177/132；vol1-4 不变）；battle_flow_10 不变（71/0）；vol5 digest 并行 3/3 PASS。
+- **说明**：主武器开火按 R-27 收全部剩余 AP 并结束回合，线列军每回合最多 1 次主武器开火（可先移动再用剩余 AP 开火）；修复后 AI 日志会出现 ATTACK，固守误判消失（9 敌 8 我时指令为 FLANK/FOCUS/PUSH，线列军有角色）。全量 356 套件 / 12,093 断言 / 0 失败（WALL≈108s）；FRESH_GUARD 在重建 map_editor.html 后通过。
