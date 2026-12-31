@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 9: D v10 redraw — trim thinned to 2px@256; picket tips point up (no inverted dark triangle); pending review",
+  "status": "D v10 approved by user; door redrawn v2 (clean symmetric); map previews for A/B/C/D+door rendered; A/B/C are still final materials on old geometry (not high-precision redraw); pending user direction",
   "summary": {
     "used_assets": {
       "walls": {
@@ -554,5 +554,25 @@
     "calls_used_total": 40,
     "spare_if_quota_144": 104,
     "note": "零新增 API；A/C/B/门未动"
+  },
+  "round_10": {
+    "d": "v10 用户通过",
+    "door_redraw": {
+      "what": "门重画 v2：30×21 矩形对称双开门；侧框/中缝/柱=中褐，两扇门板=浅橡，门楣+门槛=浅木，把手深褐；trim 2px@256 细环；严格左右镜像（mirror diff 0）",
+      "data": "doors/redraw_v2/",
+      "final": "final_tiles/door/door_doorsimple.png",
+      "review": "maps/map_door.jpg, maps/map_A_door.jpg"
+    },
+    "map_previews": {
+      "overview": "maps/map_overview_ABCD_door.jpg",
+      "A": "maps/map_A_door.jpg (A + 门)",
+      "B": "maps/map_B.jpg (rock) / maps/map_B_lake.jpg (compactedmachinery)",
+      "C": "maps/map_C.jpg",
+      "D": "maps/map_D.jpg",
+      "door": "maps/map_door.jpg"
+    },
+    "note": "预览=按地图真实格位替换最终 tiles 后的效果；尚未写入 game 资产/未 import/未跑全量；A/B/C 仍是旧几何+最终材质，未做高精度重画；B 预览显示 rock/compacted 与旧图有明度/质感差距",
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104
   }
 }

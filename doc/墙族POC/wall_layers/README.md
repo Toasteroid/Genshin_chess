@@ -60,3 +60,6 @@
 
 
 - 2027-01-01 第九轮：D v10 描边从 1px@32(8px@256) 改为 2px@256；尖顶朝上、倒三角消失；审核 `final_materials/zoom/zoom_D_v10_redraw.jpg`；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第十轮：D v10 通过；门重画 v2（对称双开/浅门槛/细描边）；ABCD+门地图预览 `final_materials/maps/map_overview_ABCD_door.jpg`；A/B/C 仍旧几何+材质，未高精度重画；零新增 API（累 40，余 104）。

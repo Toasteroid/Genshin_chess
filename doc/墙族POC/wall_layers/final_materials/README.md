@@ -198,3 +198,13 @@
 - **原因**：`trim` 描边原为 1px@32 = **8px@256** 的粗环；它包住尖顶，深色在尖顶形成朝下的倒三角（视觉上像尖桩尖反了）；尖桩几何本身是 y=5 宽 2 → y=6 宽 4 → y=7 宽 6 的朝上三角。
 - **修复**：trim 改为 **256 空间 2px 内环**（约 0.25px@32 的细线）；重建 D v10 final；尖顶为朝上的浅橡木尖 + 细深褐线；审核 `zoom/zoom_D_v10_redraw.jpg`。
 - 零新增 API（累计 40，余 104）；A/C/B/门未动。
+
+
+## 19. 第十轮：D v10 通过；门重画 v2；ABCD+门 地图预览
+
+- 用户：D v10 很好；要看真正接入地图的 ABCD 和门；门也需要这样重画；只有高精度重画才能保证美术质量。
+- **门重画 v2**（本地几何，非旧 alpha）：30×21 对称双开门；`side`=中褐框/中缝/柱，`outer`=浅橡双门板，`top`=浅木门楣+门槛，`trim`=2px@256 细环 + 深褐把手；严格左右镜像（mirror diff=0）；数据 `doors/redraw_v2/`；最终 `final_tiles/door/door_doorsimple.png`；审核 `maps/map_door.jpg`、`maps/map_A_door.jpg`。
+- **地图预览**（按地图真实格位替换最终 tiles，等价接入后画面；尚未写入 game 资产）：
+  - `maps/map_A_door.jpg` A 墙（A v2）+ 门新；`maps/map_B.jpg` B rock；`maps/map_B_lake.jpg` B compactedmachinery；`maps/map_C.jpg` C 沙袋；`maps/map_D.jpg` D 栅栏 v10；`maps/map_door.jpg` 门；总览 `maps/map_overview_ABCD_door.jpg`。
+- **注意**：A/B/C 仍是“旧几何 + 最终材质”，没有像 D/门那样高精度重画；B 预览里 rock 偏暗蓝、compacted 偏白，与旧图明度/质感有差距；是否把 A/B/C 也按 D/门方式重画，待用户定。
+- 零新增 API（累计 40，余 104）。
