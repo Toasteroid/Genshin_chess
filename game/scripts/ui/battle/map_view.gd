@@ -437,8 +437,10 @@ func _setup_door_visuals() -> void:
 		if not sources.has(value):
 			continue
 		var cell: Vector2i = Vector2i(index % data.width, index / data.width)
-		_door_defs[cell] = sources[value]
-		_door_defs[cell]["rotation"] = int(data.door_rotations.get(str(index), 0))
+		# 每格独立字典：不同格共用同一 palette 值时不能共享 rotation（否则一扇纵向门会把所有同贴图门都变成纵向）
+		var def: Dictionary = (sources[value] as Dictionary).duplicate()
+		def["rotation"] = int(data.door_rotations.get(str(index), 0))
+		_door_defs[cell] = def
 	if _door_defs.is_empty():
 		return
 	_door_overlay = Node2D.new()
@@ -463,6 +465,13 @@ func _on_door_state_changed(cell: Vector2i, is_open: bool) -> void:
 	_apply_door_visual(cell, is_open)
 
 
+## 门贴图 HD（256）→ 世界一格 32；旧 32 门保持 1×。
+func _door_sprite_scale(texture: Texture2D) -> Vector2:
+	if texture == null or texture.get_width() <= CELL:
+		return Vector2.ONE
+	return Vector2(float(CELL) / float(texture.get_width()), float(CELL) / float(texture.get_height()))
+
+
 func _apply_door_visual(cell: Vector2i, is_open: bool) -> void:
 	if not _door_defs.has(cell):
 		return
@@ -478,6 +487,8 @@ func _apply_door_visual(cell: Vector2i, is_open: bool) -> void:
 			rotated.centered = true
 			rotated.position = Vector2((cell.x + 0.5) * CELL, (cell.y + 0.5) * CELL)
 			rotated.rotation = PI / 2.0
+			# 门 HD（256）：Sprite 不会自动走 TileMap 的 0.125 缩放，这里按 32/贴图宽 缩回一格
+			rotated.scale = _door_sprite_scale(def["texture"] as Texture2D)
 			_door_overlay.add_child(rotated)
 			_door_sprites[cell] = rotated
 		rotated.modulate = Color(1, 1, 1, 0.45 if is_open else 1.0)
@@ -492,6 +503,7 @@ func _apply_door_visual(cell: Vector2i, is_open: bool) -> void:
 		sprite.texture = def["texture"] as Texture2D
 		sprite.centered = true
 		sprite.position = Vector2((cell.x + 0.5) * CELL, (cell.y + 0.5) * CELL)
+		sprite.scale = _door_sprite_scale(def["texture"] as Texture2D)
 		sprite.modulate = Color(1, 1, 1, 0.45)
 		_door_overlay.add_child(sprite)
 		_door_sprites[cell] = sprite

@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "D v10 approved by user; door redrawn v2 (clean symmetric); map previews for A/B/C/D+door rendered; A/B/C are still final materials on old geometry (not high-precision redraw); pending user direction",
+  "status": "DONE: A/B/C high-precision redraw + D + door written as 256 HD assets, imported, full suite green (362/12325/0), real-game screenshots ready for user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -572,6 +572,46 @@
       "door": "maps/map_door.jpg"
     },
     "note": "预览=按地图真实格位替换最终 tiles 后的效果；尚未写入 game 资产/未 import/未跑全量；A/B/C 仍是旧几何+最终材质，未做高精度重画；B 预览显示 rock/compacted 与旧图有明度/质感差距",
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104
+  },
+  "round_11_integration": {
+    "abc_redraw": {
+      "what": "A(3 型)+B(4 型)+C(1 型) 每型 16 块纯几何重画：24px 带宽墙带（A 22/B 24/C 20）+ 连接臂；top=顶面石/沙袋、side=侧棱/柱边、outer=横向臂正面（砖/板/灰泥/金属/岩/苔）、trim=仅非连接边 2px@256 细描边；C 用 10px 袋格缝；旧图只读连接拓扑（16 块 bitmask）",
+      "data": "walls/design_v3_redraw/",
+      "edge": "实际邻接 alpha 边 2328 对 mismatch=0（A 2215 / B 62 / C 51）",
+      "previews": "maps/_redraw_map_A.jpg, _redraw_map_B.jpg, _redraw_map_C.jpg, zoom/_redraw_wall_sets.jpg"
+    },
+    "written_assets": {
+      "wall_256": "8 型×16=128 张 → game/assets/ui/wall/<type>/r*.png（256×256）；旧 32 备份 assets_map_rollback/wall/<type>/",
+      "door_256": "game/assets/ui/wall/door_doorsimple.png（256；对称双开/浅门槛/细描边）；备份 rollback/wall/door/",
+      "fence_256": "3 型×16=48 张 → game/assets/ui/fence/{Solidfence,Picket_Planks,Brickfence_short}/r*.png；备份 rollback/fence/；D v10 去掉无柱横档上的多余压顶（T 帽）后重导入",
+      "untouched": "其他 5 门 / 8 种未上场栅栏仍旧 32"
+    },
+    "declarations": "data/ui/asset_declarations.json：8 条 wall_* 规则 footprint auto→single（256 仍 1×1；32 兼容）；fence/door 规则已 single；rules 33 不变",
+    "runtime_fixes": [
+      "MapView._door_sprite_scale：256 门开合/纵向 Sprite 按 32/256=0.125 缩回一格",
+      "MapView._setup_door_visuals：每格 duplicate door def，修复共享 rotation 导致“一扇纵向门把同贴图所有门都变纵向”的旧 bug"
+    ],
+    "tests": {
+      "new": "tests/test_wall_hd.gd 25 项（256 尺寸/备份/声明 1×1/墙层 MapHdLod/门 Sprite 0.125/横纵门开合/门严格镜像）",
+      "targeted": "test_asset_declarations 205、test_asset_index_fresh 8、test_resource_refs 765、test_ui_asset_catalog 47、test_battle_board_builder 34、test_grid_builder_parity 5、test_map_import 36、test_vol5_mapgen 76、test_ai_fairy_door_gradient 5、test_map_view_editor_export 14、test_content_pipeline 19、test_map_view 34、test_map_props_doors 36 全绿",
+      "fingerprints": "volume_fingerprints 重签（6 卷）；asset_index 重生成 443 条",
+      "full": "run_all_tests.ps1 -Concurrency 8：SUITES=362 / TOTAL=12325 / FAILSUITES=0 / WALL=171.2s；ARCH_GUARD=PASS / FRESH_GUARD=PASS / COMMIT_GUARD=PASS / SMOKE_EXIT=0（第三次全量；前两次发现并修：editor_assets 墙/门 HD 被按像素算成 8×8 → sync_editor_assets 改用 cells_w/cells_h；map_editor 重建；重新签名指纹）",
+      "generated": "sync_editor_assets/build_map_editor 重建（500 件素材）；test_generated_data_fresh 3/0；test_asset_index_fresh 8/0；test_volume_fingerprints 25/0"
+    },
+    "screenshots": {
+      "dir": "screenshots/",
+      "files": [
+        "real_A.png（A+门，fairy_village_01 103,44）",
+        "real_B_rock.png（B rock，winter_palace_01 14,27）",
+        "real_B_lake.png（B compacted，betegale_lake_01 6,42）",
+        "real_C.png（C 沙袋，winter_palace_01 61,31）",
+        "real_D.png / real_D_picket.png（D 栅栏，fairy_village_trainground）",
+        "real_door.png（门，fairy_village_01 54,45）"
+      ],
+      "how": "真实 battle.tscn 真窗口 1920×1080；隐藏 HUD/剧情/小人；Camera2D 定点+缩放；root viewport 截图；脚本 tools/showcase/wall_hd_shot.gd"
+    },
     "calls_used_total": 40,
     "spare_if_quota_144": 104
   }

@@ -63,3 +63,9 @@
 
 
 - 2027-01-01 第十轮：D v10 通过；门重画 v2（对称双开/浅门槛/细描边）；ABCD+门地图预览 `final_materials/maps/map_overview_ABCD_door.jpg`；A/B/C 仍旧几何+材质，未高精度重画；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第十一轮：A/B/C 高精度重画 v3（16 块/型纯几何；alpha 边 2328 对 0）；写入 game 资产（墙 128 + 门 + 栅栏 48，256 HD；旧 32 备份 rollback）；声明 footprint single；asset_index 443；volume_fingerprints 重签；MapView 修 256 门 Sprite 缩放与共享 rotation bug；新增 `test_wall_hd` 25 项；实拍 `final_materials/screenshots/real_{A,B_rock,B_lake,C,D,D_picket,door}.png`；全量运行中。
+
+
+- 2027-01-01 全量绿：362 套件 / 12,325 断言 / 0 失败 / WALL 171.2s；ARCH/FRESH/COMMIT PASS、SMOKE=0；修 editor_assets 256 墙/门占格与生成物重签；实拍 screenshots/real_*.png。

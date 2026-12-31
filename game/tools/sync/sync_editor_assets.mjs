@@ -42,8 +42,9 @@ function singleItemFromIndex(entry, layer) {
   const parts = file.split('/');
   const base = parts[parts.length - 1].replace(/\.png$/i, '');
   const parent = parts[parts.length - 2] || '';
-  const w = Math.max(1, Math.round(entry.size[0] / 32));
-  const h = Math.max(1, Math.round(entry.size[1] / 32));
+  // 占格以索引物化的 cells_w/cells_h 为准（256 HD 墙/门/地表仍 1×1，不能按像素/32 算成 8×8）
+  const w = Math.max(1, Math.round(Number(entry.cells_w ?? (entry.size[0] / 32))));
+  const h = Math.max(1, Math.round(Number(entry.cells_h ?? (entry.size[1] / 32))));
   return {
     id: entry.path,
     label: base,

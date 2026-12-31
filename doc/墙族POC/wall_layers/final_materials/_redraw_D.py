@@ -61,12 +61,10 @@ def gen(at):
             if cpost and r['N'] not in ('V','P8'): rect(13,2,18,4,topm)
             if epe: rect(24,2,30,4,topm)
             if wpe: rect(1,2,7,4,topm)
-            if not cpost and not epe and not wpe: rect(13,2,18,4,topm)
         else:
             if cpost and r['N'] not in ('V','P8'): rect(12,2,19,4,topm)
             if epe: rect(24,1 if kind=='solid' else 3,31,3 if kind=='solid' else 5,topm)
             if wpe: rect(0,1 if kind=='solid' else 3,7,3 if kind=='solid' else 5,topm)
-            if not cpost and not epe and not wpe: rect(12,2,19,4,topm)
         # picket/panel in front of rails: remove from side; then trim ring
         sidem &= ~outm
         er=op.copy()

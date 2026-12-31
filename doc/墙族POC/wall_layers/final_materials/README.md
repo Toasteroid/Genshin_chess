@@ -208,3 +208,29 @@
   - `maps/map_A_door.jpg` A 墙（A v2）+ 门新；`maps/map_B.jpg` B rock；`maps/map_B_lake.jpg` B compactedmachinery；`maps/map_C.jpg` C 沙袋；`maps/map_D.jpg` D 栅栏 v10；`maps/map_door.jpg` 门；总览 `maps/map_overview_ABCD_door.jpg`。
 - **注意**：A/B/C 仍是“旧几何 + 最终材质”，没有像 D/门那样高精度重画；B 预览里 rock 偏暗蓝、compacted 偏白，与旧图明度/质感有差距；是否把 A/B/C 也按 D/门方式重画，待用户定。
 - 零新增 API（累计 40，余 104）。
+
+
+## 20. 第十一轮：A/B/C 高精度重画 + 写入资产/导入/验证/实拍（2027-01-01）
+
+- 用户目标：A/B/C 全部按高精度方式重画；然后写入资产、导入、验证、截图审核。
+- **A/B/C 重画 v3**（纯几何，旧图只读 16 块连接拓扑与边剖面）：
+  - 墙带：A 22px（y5–26/x5–26）、B 24px（y4–27/x4–27）、C 20px（y6–25/x6–25）；16 块连接 bitmask 与旧拓扑一致；
+  - 分层：`top`=顶面（A/B 灰石；C 沙袋）、`side`=侧棱/柱边（浅灰石）、`outer`=横向臂正面（A 砖/板/灰泥；B 金属/岩/斑岩/苔；C 沙袋）、`trim`=仅非连接边 2px@256 细描边；C 另加 10px 袋格缝；连接边不描边（避免连续墙拼砖网格）；
+  - 实际邻接 alpha 边 2328 对 mismatch=0（A 2215 / B 62 / C 51）；数据 `walls/design_v3_redraw/`；预览 `maps/_redraw_map_A/B/C.jpg`、`zoom/_redraw_wall_sets.jpg`。
+- **写入资产（256 HD）**：A 3+B 4+C 1 共 8 型 ×16=128 张墙 → `game/assets/ui/wall/<type>/r*.png`；门 1 张；3 型已上场栅栏 ×16=48 张；旧 32 备份 `game/assets_map_rollback/wall|fence/`；未上场 8 栅栏与其他 5 门保持旧 32。
+- **声明/索引**：8 条 `wall_*` 规则 `footprint: single`（256 仍 1×1、兼容 32）；`asset_index` 重生成 443 条；`volume_fingerprints` 重签（6 卷）。
+- **运行时修复**：`MapView._door_sprite_scale`（256 门开合/纵向 Sprite 缩 0.125）；`_setup_door_visuals` 每格 duplicate def（修复共享 rotation 旧 bug：一扇纵向门会让同贴图门全变纵向）。
+- **D v10 微调**：去掉无柱横档上的多余压顶（实拍发现 T 帽）；重建/重导入/重拍。
+- **验证**：新增 `test_wall_hd.gd` 25 项；目标套件全绿（见 manifest）；全量运行中。
+- **实拍**：`screenshots/real_A.png`（A+门）、`real_B_rock.png`、`real_B_lake.png`、`real_C.png`、`real_D.png`/`real_D_picket.png`、`real_door.png`；真实 battle.tscn 1920×1080 真窗口，隐藏 HUD/剧情/小人，Canvas 定点+缩放；脚本 `tools/showcase/wall_hd_shot.gd`。
+- 零新增 API（累计 40，余 104）。
+
+
+### 20.1 全量验证结果与生成物修复（2027-01-01）
+
+- 第 1 次全量：`test_volume_fingerprints` 4 失败（D 栅栏去掉无柱压顶后资产字节变了未重签）+ `test_generated_data_fresh` 1 失败（`editor_assets.json` 未重生成）→ 重跑 `sync_editor_assets`、重签 6 卷指纹。
+- 第 2 次全量：`test_asset_index_fresh` 2 失败（编辑器「墙」页签 0 / 「门」页签 5）→ 根因：`sync_editor_assets.mjs` 用 `size/32` 算占格，256 HD 墙/门被算成 8×8 而排除；改用索引里的 `cells_w/cells_h`（1×1）→ 墙 128 / 门 6 恢复；重建 `map_editor.html`；重签指纹。
+- 第 3 次全量：**SUITES=362 / TOTAL=12325 / FAILSUITES=0 / WALL=171.2s**；ARCH_GUARD=PASS / FRESH_GUARD=PASS / COMMIT_GUARD=PASS / SMOKE_EXIT=0。
+- 生成物守卫：`test_asset_index_fresh` 8/0、`test_generated_data_fresh` 3/0、`test_volume_fingerprints` 25/0。
+- 实拍（`screenshots/`）：`real_A.png`（A+门）、`real_B_rock.png`（B rock + A 墙混合区）、`real_B_lake.png`（B compacted）、`real_C.png`（C 沙袋）、`real_D.png`（D Solidfence）、`real_D_picket.png`、`real_door.png`（门）。真实 `battle.tscn` 真窗口 1920×1080；隐藏 HUD/剧情/小人/棋盘叠加；`tools/showcase/wall_hd_shot.gd` 定点+缩放（Camera2D zoom 直设，控制器已停）。
+- 说明：A/B/C 为高精度重画；D/door 为此前通过的重画（D 去掉了无柱横档多余压顶）；旧 32 资产在 `assets_map_rollback/`；`check_volumes.ps1` 未单独跑（全量已含指纹/资产索引/生成物守卫）。

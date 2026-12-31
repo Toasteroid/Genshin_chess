@@ -19,59 +19,64 @@
       "match": "res://assets/ui/wall/rockflecked_atlas_m/*.png",
       "category": "lava_wall",
       "kind": "BLOCKER",
-      "footprint": "auto",
-      "_why": "用户 2026-11-22：岩浆墙（红色的那个）是纯障碍。实测红色的是 _m 后缀那张。"
+      "footprint": "single",
+      "_why": "用户 2026-11-22：岩浆墙（红色的那个）是纯障碍。实测红色的是 _m 后缀那张。 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_sandbags",
       "match": "res://assets/ui/wall/sandbags_atlas/*.png",
       "category": "half_cover",
       "kind": "PASSABLE_COVER",
-      "footprint": "auto",
-      "_why": "用户：sandbags_atlas 为沙袋，是半身掩体。"
+      "footprint": "single",
+      "_why": "用户：sandbags_atlas 为沙袋，是半身掩体。 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_rock",
       "match": "res://assets/ui/wall/rock_atlas/*.png",
       "category": "full_cover",
       "kind": "IMPASSABLE_COVER",
-      "footprint": "auto"
+      "footprint": "single",
+      "_why": " 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_rockflecked",
       "match": "res://assets/ui/wall/rockflecked_atlas/*.png",
       "category": "full_cover",
       "kind": "IMPASSABLE_COVER",
-      "footprint": "auto",
-      "_why": "不带 _m 的灰色 rockflecked_atlas 是正常墙 = 全身掩体（用户 2026-11-22 更正）。"
+      "footprint": "single",
+      "_why": "不带 _m 的灰色 rockflecked_atlas 是正常墙 = 全身掩体（用户 2026-11-22 更正）。 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_machinery",
       "match": "res://assets/ui/wall/compactedmachinery_atlas/*.png",
       "category": "full_cover",
       "kind": "IMPASSABLE_COVER",
-      "footprint": "auto"
+      "footprint": "single",
+      "_why": " 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_bricks",
       "match": "res://assets/ui/wall/wall_atlas_bricks/*.png",
       "category": "full_cover",
       "kind": "IMPASSABLE_COVER",
-      "footprint": "auto"
+      "footprint": "single",
+      "_why": " 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_planks",
       "match": "res://assets/ui/wall/wall_atlas_planks/*.png",
       "category": "full_cover",
       "kind": "IMPASSABLE_COVER",
-      "footprint": "auto"
+      "footprint": "single",
+      "_why": " 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "wall_smooth",
       "match": "res://assets/ui/wall/wall_atlas_smooth/*.png",
       "category": "full_cover",
       "kind": "IMPASSABLE_COVER",
-      "footprint": "auto"
+      "footprint": "single",
+      "_why": " 2027-01-01：墙族 256 HD 贴图（32 视觉×8），逻辑仍占 1×1；footprint=single 同时兼容旧 32 与 HD 256。"
     },
     {
       "id": "plant_tree",
