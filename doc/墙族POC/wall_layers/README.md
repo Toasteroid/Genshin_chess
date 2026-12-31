@@ -45,3 +45,6 @@
 
 
 - 2027-01-01 第四轮：D 分块重建 v2（保留旧 alpha 整块木头，取消 top/side/trim 碎片；1000 对 alpha 边签名 0）；审核 `final_materials/zoom/zoom_D_v5_singlebody.jpg`；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第五轮：D 抄旧 alpha 并填实 Picket 尖桩内部孔洞（12 块，4–10px@32）；黑方孔消失；alpha 边签名 1000 对仍 0；审核 `final_materials/zoom/zoom_D_v6_filled.jpg`；零新增 API（累 40，余 104）。

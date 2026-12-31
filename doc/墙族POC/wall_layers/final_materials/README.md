@@ -152,3 +152,11 @@
 - **v2 重建**：保留旧 alpha（与旧图轮廓逐像素一致、干净）；所有不透明 = 一整块 `outer`（木头/砖）；`top/side/trim` 全空；不再用亮度分块；D 实际邻接 1000 对 alpha 边签名 mismatch=0。
 - 最终 D：Solidfence=浅橡木、Picket_Planks=蜂蜜木、Brickfence_short=A 米白砖（整块）；48 张重建；审核 `zoom/zoom_D_v5_singlebody.jpg`、`D_v5_singlebody_sets.jpg`、`fences/design_v2/`。
 - 零新增 API（累计 40，余 104）；A/C/B/门未动。
+
+
+## 14. 第五轮：D 的黑色方孔（Picket 尖桩孔）
+
+- 用户：中间空出来的地方一堆小黑点；直接抄左侧蒙版。
+- **根因**：旧 `Picket_Planks` alpha 在尖桩中间自带小透明孔（12 块，4–10px@32）；单块 alpha 映射到木色后成了明显黑方孔；左侧旧图同样有孔，只是白色小孔不显眼。
+- **修复**：直接抄旧 alpha（轮廓一致）；把**内部透明孔洞**（不连通外部）填实；Solidfence/Brickfence 无孔；D 1000 对 alpha 边签名仍 mismatch=0；重建 48 张 D final tiles；审核 `zoom/zoom_D_v6_filled.jpg`。
+- 零新增 API（累计 40，余 104）；A/C/B/门未动。

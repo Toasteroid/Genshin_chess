@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 4: D fence blocking rebuilt v2 — single-body wood on old clean alpha, no top/side/trim fragments; pending user review",
+  "status": "FIX ROUND 5: D fence alpha holes filled (Picket_Planks pickets); old alpha copied + holes filled; no black squares; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -510,6 +510,14 @@
     "user": "还是脏；不是改材质能救的；形状构建整个错了；看栅栏形状/噪点/分区和左侧差异",
     "cause": "D 分块 v1（top 2px rim + side 155-195 + trim）把旧栅栏切成细碎面，映射到 32px 成锯齿/短线/噪点；材质只是遮羞布",
     "fix": "放弃 luma 分块；D 分块重建 v2：保留旧 alpha（与旧图轮廓逐像素一致，干净）；所有不透明=一整块 outer（木头/砖）；top/side/trim 全部为空；无任何细碎切分；材质直接用 D 木料（Solid=浅橡、Picket=蜂蜜木、Brickfence= A 米白砖）；D 1000 对 alpha 边签名 mismatch=0；重建 48 final tiles；审核 zoom_D_v5_singlebody / D_v5_singlebody_sets / design_v2",
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104,
+    "note": "零新增 API；A/C/B/门未动"
+  },
+  "fix_round_5": {
+    "user": "中间空出来的地方一堆小黑点；直接抄左侧蒙版",
+    "cause": "旧 Picket_Planks alpha 在尖桩中间自带小透明孔（12 块，4–10px@32）；单块 alpha 映射后成黑方孔（左边旧图同样有，只是白色小孔不显眼）",
+    "fix": "直接抄旧 alpha；再把内部透明孔洞（不连通外部的）填实；Solidfence/Brickfence 无孔无需；D 1000 对 alpha 边签名仍 0；重建 48 tiles；审核 zoom_D_v6_filled.jpg",
     "calls_used_total": 40,
     "spare_if_quota_144": 104,
     "note": "零新增 API；A/C/B/门未动"
