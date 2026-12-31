@@ -10,7 +10,7 @@
 | B | compactedmachinery / rock / rockflecked / rockflecked_m（4） | 共用 rock alpha（组内 0.9996–1.000） | 实际邻接 62 对 mismatch=0（横向 E/W 分量共识规范化） | 只换 outer（metal/rock/fleck/moss），共享 top/side/trim | 本地通过（地图仅使用前 2 型） |
 | C | sandbags（1） | 独立 alpha | 实际邻接 51 对（全竖）mismatch=0（B 模板裁剪 + N/S 共识；**临时**） | outer=沙袋占位；top/side/trim 共享 | 本地 POC（面模板待人工审） |
 | 门 | 6 张（3 套几何；地图实际只用 `door_doorsimple` 97 次） | 待做 | 待做 | 待做 | 待做 |
-| 栅栏 | 11 种（8 套几何；地图实际只用 `Solidfence` 636、`Picket_Planks` 464、`Brickfence_short` 6） | 待做 | 待做 | 待做 | 待做 |
+| 栅栏 | 11 种（8 套几何；地图实际只用 `Solidfence` 636、`Picket_Planks` 464、`Brickfence_short` 6） | 3 型独立 alpha；面模板来自旧图亮度 | 实际邻接 1000 对 mismatch=0（横/竖分量共识） | outer 按型（占位）；side/trim 共享；接缝偏高需细化 | 本地 POC（已上场 3 型；接缝待优化） |
 
 ## 目录约定
 

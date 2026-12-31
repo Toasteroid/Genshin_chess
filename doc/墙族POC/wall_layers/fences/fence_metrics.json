@@ -1,0 +1,13 @@
+{
+  "used": [
+    "Solidfence",
+    "Picket_Planks",
+    "Brickfence_short"
+  ],
+  "pairs_total": 1000,
+  "edge_signature_mismatch_max": 0,
+  "bad_pairs": 0,
+  "material_seam_mean": 22.53,
+  "material_seam_max": 89.91,
+  "note": "fences: outer=main bright, side=posts/rails; top empty; trim=outline; same-type pairs only; consensus E/W + N/S"
+}
