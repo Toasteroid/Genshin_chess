@@ -4,7 +4,7 @@ extends SceneTree
 ## 任何一个素材被挪走/改名/改尺寸，这里立刻红 —— 而不是等到地图铺出来才发现。
 const INDEX_PATH: String = "res://data/mapgen/asset_index.json"
 const COLORS_PATH: String = "res://data/mapgen/tile_colors.json"
-const VALID_HINTS: Array[String] = ["ground", "grass", "tree", "debris", "wall", "furniture"]
+const VALID_HINTS: Array[String] = ["ground", "grass", "tree", "debris", "wall", "furniture", "furniture_hd"]
 
 var _checks: int = 0
 var _failures: int = 0

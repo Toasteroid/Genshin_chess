@@ -22,6 +22,7 @@ const DIRS: Array[String] = [
 	"res://assets/ui/debris",
 	"res://assets/ui/wall",
 	"res://assets/ui/furniture",
+	"res://assets/ui/furniture_hd",
 ]
 
 
@@ -102,6 +103,8 @@ static func _emit(path: String, table: Dictionary, entries: Array, colors: Dicti
 		hint = "debris"
 	elif path.contains("/assets/ui/wall/"):
 		hint = "wall"
+	elif path.contains("/assets/ui/furniture_hd/"):
+		hint = "furniture_hd"
 	elif path.contains("/assets/ui/furniture/"):
 		hint = "furniture"
 	# 声明表的语义字段**全部物化**（含 door —— 以前这里只写 5 个字段把 door 丢了，

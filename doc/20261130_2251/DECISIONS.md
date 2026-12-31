@@ -5044,3 +5044,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **B3**：用户“这20张非常好！”；走 P2 同管线（2048/256，T0 透明，auto，20 次），接入后草层 HD 35 / 旧 32 6；P2 清单扩为 52 条（B2 15+B3 20+B4 17）；`test_p2_assets` 15/0、`test_map_assets` 20/0、`test_asset_declarations` 159/0；全量 357/12138/0；6 卷指纹重签。
 - **家具**：三视图/一张三格模型反复斜视；用户停家具。新想法“旧图作视角/轮廓锁、只允许轮廓内细节/色系”验证：armchair E 侧视成功（`imybkyxlr566eb8`，正侧视）、S 前视仍 3/4（`imybkyxlyb50e6b`）；`game_material` 参考图是条件引导非像素级 img2img，无法保证轮廓锁定。B5 累计 14 次生成（含作废），暂停、未接入、未提交；后续等用户决定“只做 E/N / 继续只攻 S / 家具暂缓”。
 - **回滚**：`checkpoint-b3-lowfreq-grass` / `rollback/b3-lowfreq-grass`。
+
+
+## 二〇九、2026-12-31 B5 家具整家具 N/E/S：MiniMax-H3-Image edits 路线与运行时整件映射
+
+- **背景**：本地 ComfyUI + SDXL/ControlNet/Animagine 能锁形但无手绘细节/丢形，放弃；用户建议 MiniMax 后验证成功（armchair/crate/diningchair/shelf 12 次全一次成功），用户授权自动生产。
+- **取舍**：`game_material` 无 MiniMax 图片后端（仅视频），B5 用本地批量脚本直调 `POST /api.minimaxi.com/v1/images/edits`（`MiniMax-H3-Image`），记录 request_id / revised_prompt；旧单视图放大+绿幕作参考，prompt 严格锁视角/轮廓；输出本地绿幕抠像。工单/产物在 `doc/家具波_样张/minimax/`，未改插件。
+- **N/E/S 规范**：N=back、E=side、S=front；单视图家具（木箱/桶/烛台/桌/植物/罐/靶）地图 item 无方向 → 默认 S；`tableshort_back`→N；椅子/餐椅/书架/床地图自带 `_back/_side/_front`；west 仍用 `flip_x` 镜像。多格家具按整件生成（2:1 / 1:2）再切 1024 单元；运行时整件 512×256 / 256×512，`scale=32/256`。
+- **接入**：独立目录 `assets/ui/furniture_hd/`（不改旧 `assets/ui/furniture/` 32 切片）；声明表 4 条新规则（target=OPEN，其余 half_cover/PASSABLE_COVER；1×1/2×1/1×2）；MapView 整件映射 + `_prop_sprites` 注册 + tint/flip；无 HD 回退旧 pieces。`asset_index` 389 条；`editor_assets` 家具页签仍 78 件（HD 不进编辑器页签）。
+- **结果**：14 对象×3=42 张；MiniMax 46 次（12 样张+30 批量+4 质量重试）；`test_furniture_hd` 21/0 等；6 卷指纹重签；全量 358/12,180/0（8 路 WALL 174.4s）。
+- **未验证**：真实窗口实拍；digest/flow/parity 未单独重跑；`check_volumes -Scope shared` 见提交正文。

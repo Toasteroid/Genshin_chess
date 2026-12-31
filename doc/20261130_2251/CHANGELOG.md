@@ -2542,3 +2542,14 @@
 - **B3 守卫/验收**：`test_p2_assets` 15/0（52 条）、`test_map_assets` 20/0（草 HD 35/旧 6、清单 52）、`test_asset_declarations` 159/0（反例 6）、`test_map_view` 34/0、`test_volume_fingerprints` 25/0、`test_asset_index_fresh` 8/0、`test_generated_data_fresh.mjs` 3/0；全量 **357 套件 / 12,138 断言 / 0 失败 / WALL 116.4s**（ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes -Scope shared` 见提交正文/交接。
 - **家具视角锁验证**（2 张，未接入）：E 右侧视 job `imybkyxlr566eb8`（旧 `armchair_side` 作轮廓锁）→ 正侧视成功；S 前视 job `imybkyxlyb50e6b`（旧 `armchair_front` 锁定）→ 仍前右 3/4，锁不住。审核板 `doc/家具波_样张/review_armchair_lock_ES.jpg`；B5 累计 14 次生成（含作废），暂停、未接入。
 - **回滚**：`checkpoint-b3-lowfreq-grass` / `rollback/b3-lowfreq-grass`；旧 32 在 `assets_map_rollback/p2/grass/`。
+
+
+## 2026-12-31 B5 家具 top 20 整家具 N/E/S 接入（MiniMax-H3-Image；42 张；用户授权自动生产）
+
+- **用户口径**：本地 SDXL/ComfyUI 锁形但模糊/丢形，Animagine 卡通木块；用户决定“还是来试试 Minimax”；armchair/crate/diningchair/shelf 四套样张（12 次）全部一次成功，用户“太棒了！我们成功了！”并授权自动生产；失败允许重试 2 次。
+- **生成**：MiniMax `POST /v1/images/edits`，`MiniMax-H3-Image`，旧单视图/旧整图（放大 1024 / 多格 2048×1024 / 1024×2048）合成绿幕作参考；严格“视角/轮廓锁 + 轮廓内手绘重绘” prompt；1024²（多格 2:1 / 1:2）；本地绿幕抠像（`keyGreen` 同口径）。累计 **46 次调用**：样张 12 + 批量 30 + 质量重试 4（barrel_a N/E 首版误画成书；tableshort E/S 首版纯俯视；各 1 次重试，未用满 2 次）；全部成功。
+- **对象/资产**：14 对象 × N/E/S = **42 张**；运行时 `game/assets/ui/furniture_hd/{object}_{view}.png`（1×1 256×256；shelf N/S 512×256、E 256×512；bed N/S 256×512、E 512×256）；母版 `game/assets_map_master/b5/`；`b5_manifest.json` 42 条；旧 32 切片保留回退。
+- **代码/接入**：`MapView` 新增 `FURNITURE_HD_VIEWS` 22 条 item→HD 视图映射；整件 Sprite2D `scale=32/256`、中心按 footprint、多格整件注册各格 `_prop_sprites`、tint/flip 同旧语义；无 HD 回退旧 pieces（warning 不静默）。声明表加 `furniture_hd_target` / `_1x1` / `_2x1` / `_1x2`（规则 24→28）；`asset_index_builder` 加 `furniture_hd` 目录与 hint；`asset_index.json` 389 条、`editor_assets`/`tile_colors` 重生成；6 卷指纹重签。
+- **守卫/测试**：新增 `test_furniture_hd.gd` 21/0（manifest 42/14 对象、尺寸/alpha、声明、22 item 全映射、scale/中心/flip、旧回退、target 注册）；`test_asset_declarations` 180/0；`test_map_view` 34/0；`test_map_assets` 20/0；`test_asset_index_fresh` 8/0；`test_generated_data_fresh.mjs` 3/0；`test_volume_fingerprints` 25/0；`test_doc_integrity` 39/0。全量结果见提交正文。
+- **全量**：**358 套件 / 12,180 断言 / 0 失败 / WALL 174.4s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。默认 24 路时用户后台 Minecraft/多游戏负载导致 34 套 watchdog；真失败仅 `test_battle_ui_decoupling`（已修：映射移入 `battle_style.furniture_hd_path`）与 `test_opening_poem`（单独复跑 20/0）。
+- **已知差异/未验证**：target N/E/S 均为靶面；植物/烛台/木箱 b 三面近似（对称物/单视图旧图）；MiniMax 风格偏钢笔淡彩；真实窗口实拍未做；digest/flow/parity 未单独重跑（见提交未验证项）。

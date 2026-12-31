@@ -70,7 +70,7 @@ func _initialize() -> void:
 		"id": "tint_test", "version": 1, "size": [20, 20],
 		"palette": {"terrain": ["soil"]},
 		"layers": {"terrain": [[[400, 0]]]},
-		"props": [{"item": "furniture:bed_side", "layer": "furniture", "x": 2, "y": 2, "tint": "#ff0000",
+		"props": [{"item": "furniture:bench", "layer": "furniture", "x": 2, "y": 2, "tint": "#ff0000",
 			"pieces": [{"file": "assets/ui/furniture/bed_side_r0c0.png", "col": 0, "row": 0}]}],
 		"tints": {"walls": {"12": "#00ff00"}, "terrain": {"13": "#0000ff"}},
 	})

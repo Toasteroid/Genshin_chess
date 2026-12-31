@@ -14,6 +14,11 @@ extends Node2D
 const CELL: int = 32
 ## 树的视觉基准仍然按旧美术 64×64 世界像素；P2 高清树贴图 512×512 时按 64/512 缩放。
 const TREE_VISUAL_PX: int = 64
+## B5 家具 HD：运行时贴图每格 256（旧家具 32 的 8 倍），整件按 32/256 缩回旧视觉尺寸。
+## 路径/映射统一经 battle_style（战斗 UI 素材唯一入口；本文件不直接拼 UI 素材路径）。
+## 清单见 game/tools/map_assets/b5_manifest.json；旧 32 切片仍保留作回退。
+const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const FURNITURE_HD_TEX_PER_CELL: int = 256
 
 var data: MapData = null
 var terrain_layer: TileMapLayer = null
@@ -294,6 +299,16 @@ func _stamp_props() -> bool:
 		# 编辑器 T 键镜像：flip_x = 左右翻，flip_y = 上下翻（缺省 false）
 		var flip_x: bool = bool(entry.get("flip_x", false))
 		var flip_y: bool = bool(entry.get("flip_y", false))
+		# B5 家具 HD：整件一张 N/E/S 贴图（多格家具也是整件），按 footprint 中心落位；
+		# 路径/映射经 battle_style；找不到 HD 时继续走旧 pieces 切片，保证旧图/旧地图可回退。
+		var hd_path: String = BattleStyleClass.furniture_hd_path(str(entry.get("item", "")))
+		if not hd_path.is_empty():
+			var hd_texture: Texture2D = load(hd_path) as Texture2D
+			if hd_texture != null:
+				if not _stamp_hd_prop(root, entry, hd_texture, hd_path):
+					return false
+				continue
+			push_warning("MapView: 家具 HD 贴图缺失，回退旧切片：%s" % hd_path)
 		var pieces: Variant = entry.get("pieces", [])
 		if not (pieces is Array):
 			continue
@@ -341,6 +356,54 @@ func _stamp_props() -> bool:
 				root.add_child(overlay)
 				_remember_prop_sprite(Vector2i(x + col, y + row), overlay)
 	return errors.is_empty()
+
+
+## B5 家具 HD：整件贴图按 footprint 中心落位，scale=32/256（每格 256 贴图 → 32 世界像素）；
+## 多格家具整件 512×256 / 256×512 同样按 0.125 缩放。染色 overlay 与旧切片保持同一语义。
+func _stamp_hd_prop(root: Node2D, entry: Dictionary, texture: Texture2D, path: String) -> bool:
+	var x: int = int(entry.get("x", 0))
+	var y: int = int(entry.get("y", 0))
+	var w: int = maxi(1, int(entry.get("w", 1)))
+	var h: int = maxi(1, int(entry.get("h", 1)))
+	var expect_w: int = w * FURNITURE_HD_TEX_PER_CELL
+	var expect_h: int = h * FURNITURE_HD_TEX_PER_CELL
+	if texture.get_width() != expect_w or texture.get_height() != expect_h:
+		var detail: String = "%s：贴图 %d×%d，footprint %d×%d 应为 %d×%d" % [
+			path, texture.get_width(), texture.get_height(), w, h, expect_w, expect_h]
+		errors.append("家具 HD 尺寸不符：%s" % detail)
+		push_error("MapView: 家具 HD 尺寸不符 %s" % detail)
+		return false
+	var flip_x: bool = bool(entry.get("flip_x", false))
+	var flip_y: bool = bool(entry.get("flip_y", false))
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = true
+	sprite.scale = Vector2(float(CELL) / float(FURNITURE_HD_TEX_PER_CELL),
+		float(CELL) / float(FURNITURE_HD_TEX_PER_CELL))
+	sprite.position = Vector2((x + float(w) / 2.0) * CELL, (y + float(h) / 2.0) * CELL)
+	sprite.flip_h = flip_x
+	sprite.flip_v = flip_y
+	root.add_child(sprite)
+	for dy: int in h:
+		for dx: int in w:
+			_remember_prop_sprite(Vector2i(x + dx, y + dy), sprite)
+	var tint_text: String = str(entry.get("tint", ""))
+	if not tint_text.is_empty() and Color.html_is_valid(tint_text):
+		var overlay: Sprite2D = Sprite2D.new()
+		overlay.texture = texture
+		overlay.centered = true
+		overlay.scale = sprite.scale
+		overlay.position = sprite.position
+		overlay.flip_h = flip_x
+		overlay.flip_v = flip_y
+		var color: Color = Color.html(tint_text)
+		color.a = 0.45
+		overlay.modulate = color
+		root.add_child(overlay)
+		for dy2: int in h:
+			for dx2: int in w:
+				_remember_prop_sprite(Vector2i(x + dx2, y + dy2), overlay)
+	return true
 
 
 func _res_path(file: String) -> String:

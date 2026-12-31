@@ -147,6 +147,60 @@
       "_why": "用户 2026-11-29：靶子是单格、可通行、可破坏的练习道具（不是家具掩体），用来教玩家射击；贴图仍在 furniture 目录，但语义是 OPEN。"
     },
     {
+      "id": "furniture_hd_target",
+      "match": "res://assets/ui/furniture_hd/target_*.png",
+      "match_px": [
+        256,
+        256
+      ],
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": "single",
+      "_why": "B5 高清靶子 256×256（32 视觉 × 8）：仍是单格、可通行、可破坏的练习道具（不是家具掩体），语义 OPEN。"
+    },
+    {
+      "id": "furniture_hd_1x1",
+      "match": "res://assets/ui/furniture_hd/*.png",
+      "match_px": [
+        256,
+        256
+      ],
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "footprint": "single",
+      "_why": "B5 高清家具 256×256（32 视觉 × 8）：1×1 半身掩体；不能按像素算成 8×8。"
+    },
+    {
+      "id": "furniture_hd_2x1",
+      "match": "res://assets/ui/furniture_hd/*.png",
+      "match_px": [
+        512,
+        256
+      ],
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "_why": "B5 高清多格家具 512×256（2×1 视觉 = 每格 256）：整件 2×1 半身掩体。"
+    },
+    {
+      "id": "furniture_hd_1x2",
+      "match": "res://assets/ui/furniture_hd/*.png",
+      "match_px": [
+        256,
+        512
+      ],
+      "category": "half_cover",
+      "kind": "PASSABLE_COVER",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "_why": "B5 高清多格家具 256×512（1×2 视觉 = 每格 256）：整件 1×2 半身掩体。"
+    },
+    {
       "id": "furniture",
       "match": "res://assets/ui/furniture/*.png",
       "category": "half_cover",

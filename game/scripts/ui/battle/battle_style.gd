@@ -67,6 +67,28 @@ const INTENT_ICON_KEYS: Dictionary = {
 ## 角色头像内容素材的目录约定（内容美术，不逐个登记进 UI 清单；归属见 asset_ownership.json）。
 const AVATAR_PIC_DIR: String = "res://assets/ui/avatar/avatar_pic/"
 const AVATAR_CIRCLE_DIR: String = "res://assets/ui/avatar/avatar_circle/"
+## B5 家具 HD 的 item→视图映射（唯一取路径入口；MapView 不再直接拼 res://assets/ui/）。
+## 椅子/餐椅/书架/床地图自带 _back/_side/_front（N/E/S）；单视图家具默认 S；tableshort_back→N；
+## 全量对象/母版/尺寸见 tools/map_assets/b5_manifest.json；旧 32 切片保留作回退。
+const FURNITURE_HD_VIEWS: Dictionary = {
+	"furniture:armchair_back": "armchair_N", "furniture:armchair_side": "armchair_E", "furniture:armchair_front": "armchair_S",
+	"furniture:diningchair_back": "diningchair_N", "furniture:diningchair_side": "diningchair_E", "furniture:diningchair_front": "diningchair_S",
+	"furniture:shelf_back": "shelf_N", "furniture:shelf_side": "shelf_E", "furniture:shelf_front": "shelf_S",
+	"furniture:bed_back": "bed_N", "furniture:bed_side": "bed_E", "furniture:bed_front": "bed_S",
+	"furniture:tableshort_back": "tableshort_N",
+	"furniture:crate_a": "crate_a_S", "furniture:crate_b": "crate_b_S", "furniture:barrel_a": "barrel_a_S",
+	"furniture:atwood_candles": "atwood_candles_S", "furniture:african_violet": "african_violet_S",
+	"furniture:water_plant": "water_plant_S", "furniture:house_plant": "house_plant_S",
+	"furniture:canister_a": "canister_a_S", "furniture:target": "target_S",
+}
+
+
+## 地图 item → 家具 HD 运行贴图路径；无 HD 映射返回空串（MapView 回退旧 32 pieces）。
+static func furniture_hd_path(item: String) -> String:
+	var key: String = str(FURNITURE_HD_VIEWS.get(item, ""))
+	if key.is_empty():
+		return ""
+	return "res://assets/ui/furniture_hd/%s.png" % key
 
 
 ## 本入口用到的全部清单 key（去重排序；守卫与文档用）。

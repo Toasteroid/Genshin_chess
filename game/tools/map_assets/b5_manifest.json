@@ -1,0 +1,609 @@
+{
+  "_comment": "B5 家具 top20 → 整家具对象 N/E/S（MiniMax-H3-Image edits；旧图参考 + 绿幕抠像；master 1024/格，runtime 256/格）",
+  "objects": [
+    "african_violet",
+    "armchair",
+    "atwood_candles",
+    "barrel_a",
+    "bed",
+    "canister_a",
+    "crate_a",
+    "crate_b",
+    "diningchair",
+    "house_plant",
+    "shelf",
+    "tableshort",
+    "target",
+    "water_plant"
+  ],
+  "assets": [
+    {
+      "object": "african_violet",
+      "view": "E",
+      "master": "assets_map_master/b5/african_violet/african_violet_E_master.png",
+      "runtime": "assets/ui/furniture_hd/african_violet_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "african_violet",
+      "view": "N",
+      "master": "assets_map_master/b5/african_violet/african_violet_N_master.png",
+      "runtime": "assets/ui/furniture_hd/african_violet_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "african_violet",
+      "view": "S",
+      "master": "assets_map_master/b5/african_violet/african_violet_S_master.png",
+      "runtime": "assets/ui/furniture_hd/african_violet_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "armchair",
+      "view": "E",
+      "master": "assets_map_master/b5/armchair/armchair_E_master.png",
+      "runtime": "assets/ui/furniture_hd/armchair_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "armchair",
+      "view": "N",
+      "master": "assets_map_master/b5/armchair/armchair_N_master.png",
+      "runtime": "assets/ui/furniture_hd/armchair_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "armchair",
+      "view": "S",
+      "master": "assets_map_master/b5/armchair/armchair_S_master.png",
+      "runtime": "assets/ui/furniture_hd/armchair_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "atwood_candles",
+      "view": "E",
+      "master": "assets_map_master/b5/atwood_candles/atwood_candles_E_master.png",
+      "runtime": "assets/ui/furniture_hd/atwood_candles_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "atwood_candles",
+      "view": "N",
+      "master": "assets_map_master/b5/atwood_candles/atwood_candles_N_master.png",
+      "runtime": "assets/ui/furniture_hd/atwood_candles_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "atwood_candles",
+      "view": "S",
+      "master": "assets_map_master/b5/atwood_candles/atwood_candles_S_master.png",
+      "runtime": "assets/ui/furniture_hd/atwood_candles_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "barrel_a",
+      "view": "E",
+      "master": "assets_map_master/b5/barrel_a/barrel_a_E_master.png",
+      "runtime": "assets/ui/furniture_hd/barrel_a_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "barrel_a",
+      "view": "N",
+      "master": "assets_map_master/b5/barrel_a/barrel_a_N_master.png",
+      "runtime": "assets/ui/furniture_hd/barrel_a_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "barrel_a",
+      "view": "S",
+      "master": "assets_map_master/b5/barrel_a/barrel_a_S_master.png",
+      "runtime": "assets/ui/furniture_hd/barrel_a_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "bed",
+      "view": "E",
+      "master": "assets_map_master/b5/bed/bed_E_master.png",
+      "runtime": "assets/ui/furniture_hd/bed_E.png",
+      "size": [
+        512,
+        256
+      ],
+      "master_size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "object": "bed",
+      "view": "N",
+      "master": "assets_map_master/b5/bed/bed_N_master.png",
+      "runtime": "assets/ui/furniture_hd/bed_N.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "bed",
+      "view": "S",
+      "master": "assets_map_master/b5/bed/bed_S_master.png",
+      "runtime": "assets/ui/furniture_hd/bed_S.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "canister_a",
+      "view": "E",
+      "master": "assets_map_master/b5/canister_a/canister_a_E_master.png",
+      "runtime": "assets/ui/furniture_hd/canister_a_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "canister_a",
+      "view": "N",
+      "master": "assets_map_master/b5/canister_a/canister_a_N_master.png",
+      "runtime": "assets/ui/furniture_hd/canister_a_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "canister_a",
+      "view": "S",
+      "master": "assets_map_master/b5/canister_a/canister_a_S_master.png",
+      "runtime": "assets/ui/furniture_hd/canister_a_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "crate_a",
+      "view": "E",
+      "master": "assets_map_master/b5/crate_a/crate_a_E_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_a_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "crate_a",
+      "view": "N",
+      "master": "assets_map_master/b5/crate_a/crate_a_N_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_a_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "crate_a",
+      "view": "S",
+      "master": "assets_map_master/b5/crate_a/crate_a_S_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_a_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "crate_b",
+      "view": "E",
+      "master": "assets_map_master/b5/crate_b/crate_b_E_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_b_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "crate_b",
+      "view": "N",
+      "master": "assets_map_master/b5/crate_b/crate_b_N_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_b_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "crate_b",
+      "view": "S",
+      "master": "assets_map_master/b5/crate_b/crate_b_S_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_b_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "diningchair",
+      "view": "E",
+      "master": "assets_map_master/b5/diningchair/diningchair_E_master.png",
+      "runtime": "assets/ui/furniture_hd/diningchair_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "diningchair",
+      "view": "N",
+      "master": "assets_map_master/b5/diningchair/diningchair_N_master.png",
+      "runtime": "assets/ui/furniture_hd/diningchair_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "diningchair",
+      "view": "S",
+      "master": "assets_map_master/b5/diningchair/diningchair_S_master.png",
+      "runtime": "assets/ui/furniture_hd/diningchair_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "house_plant",
+      "view": "E",
+      "master": "assets_map_master/b5/house_plant/house_plant_E_master.png",
+      "runtime": "assets/ui/furniture_hd/house_plant_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "house_plant",
+      "view": "N",
+      "master": "assets_map_master/b5/house_plant/house_plant_N_master.png",
+      "runtime": "assets/ui/furniture_hd/house_plant_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "house_plant",
+      "view": "S",
+      "master": "assets_map_master/b5/house_plant/house_plant_S_master.png",
+      "runtime": "assets/ui/furniture_hd/house_plant_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "shelf",
+      "view": "E",
+      "master": "assets_map_master/b5/shelf/shelf_E_master.png",
+      "runtime": "assets/ui/furniture_hd/shelf_E.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "shelf",
+      "view": "N",
+      "master": "assets_map_master/b5/shelf/shelf_N_master.png",
+      "runtime": "assets/ui/furniture_hd/shelf_N.png",
+      "size": [
+        512,
+        256
+      ],
+      "master_size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "object": "shelf",
+      "view": "S",
+      "master": "assets_map_master/b5/shelf/shelf_S_master.png",
+      "runtime": "assets/ui/furniture_hd/shelf_S.png",
+      "size": [
+        512,
+        256
+      ],
+      "master_size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "object": "tableshort",
+      "view": "E",
+      "master": "assets_map_master/b5/tableshort/tableshort_E_master.png",
+      "runtime": "assets/ui/furniture_hd/tableshort_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "tableshort",
+      "view": "N",
+      "master": "assets_map_master/b5/tableshort/tableshort_N_master.png",
+      "runtime": "assets/ui/furniture_hd/tableshort_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "tableshort",
+      "view": "S",
+      "master": "assets_map_master/b5/tableshort/tableshort_S_master.png",
+      "runtime": "assets/ui/furniture_hd/tableshort_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "target",
+      "view": "E",
+      "master": "assets_map_master/b5/target/target_E_master.png",
+      "runtime": "assets/ui/furniture_hd/target_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "target",
+      "view": "N",
+      "master": "assets_map_master/b5/target/target_N_master.png",
+      "runtime": "assets/ui/furniture_hd/target_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "target",
+      "view": "S",
+      "master": "assets_map_master/b5/target/target_S_master.png",
+      "runtime": "assets/ui/furniture_hd/target_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "water_plant",
+      "view": "E",
+      "master": "assets_map_master/b5/water_plant/water_plant_E_master.png",
+      "runtime": "assets/ui/furniture_hd/water_plant_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "water_plant",
+      "view": "N",
+      "master": "assets_map_master/b5/water_plant/water_plant_N_master.png",
+      "runtime": "assets/ui/furniture_hd/water_plant_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "water_plant",
+      "view": "S",
+      "master": "assets_map_master/b5/water_plant/water_plant_S_master.png",
+      "runtime": "assets/ui/furniture_hd/water_plant_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}
