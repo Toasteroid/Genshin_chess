@@ -59,3 +59,7 @@ game/tools/_probe*.mjs
 game/tools/_console_test.mjs
 game/tools/**/_editor_*.png
 game/tools/**/_edge*/
+
+# ===== 高清地图素材生成中间件（本地留档，不进版本库；成品见 assets_map_master / assets_map_rollback）=====
+game/tools/map_assets/_staging/
+game/tools/map_assets/__pycache__/
