@@ -7,3 +7,8 @@
 - 材质接缝：同型实际邻接 990 对，MAD mean **22.53** / max **89.91**（0–255）——**偏高**：`Picket_Planks` 的尖桩/缝隙与旧图在边界处材质带不一致，占位的 outer 图案不能代表最终材质；边签名/形状已对齐，但最终材质前需重做 boundary 材质或更细的面分层（例如尖桩逐个的 outer/side）。
 - 地图 crop：`review_fence_map_crop.jpg`（`fairy_village_trainground` 6,53 起 14×10，fence 35/140；旧 32 / 占位）；`Solidfence/Picket_Planks/Brickfence_short_face_blueprint.png`；`layers/{type}/face_id`、`masks`、`edge_signatures.json`、`tiles/`、`matF_*`、`fence_metrics.json`。
 - 说明：占位非最终美术；未接入；零 API；重置卡未动。下一步：门（地图实际只用 `door_doorsimple` 97 次）+ 栅栏材质接缝细化。
+
+
+## 2027-01-01 后续：自定分块 v1 已获同意 + 占位
+
+- 用户同意自定分块 v1；占位材质见 `design/`；实际邻接 990 对接缝 mean 0.05/max 0.14；旧 luma 版（tiles/）仅留对比，不再作为主线。

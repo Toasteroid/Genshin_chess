@@ -1,0 +1,5 @@
+{
+  "pairs": 1000,
+  "seam_mean": 0.05,
+  "seam_max": 0.14
+}
