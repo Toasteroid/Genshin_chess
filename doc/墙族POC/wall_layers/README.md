@@ -39,3 +39,6 @@
 
 
 - 2027-01-01 第二轮修正：D 重生成 5 张干净高调材质 + 中灰 frame（累计 36 调用，余 108）；门底深色带改浅门槛；A/C/B 未动；审核 `final_materials/zoom/zoom_D_v3_clean.jpg`、`zoom_door_v3.jpg`。
+
+
+- 2027-01-01 第三轮修正：D 改为暖木材质（重生成 4 张，累计 40 调用，余 104）；Brickfence 用 A 米白砖；门 v3 浅门槛；A/C/B 未动；审核 `final_materials/zoom/zoom_D_v4_wood.jpg`、`D_v3_wood_materials.jpg`。

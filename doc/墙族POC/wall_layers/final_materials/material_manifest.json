@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 2: D clean high-key materials (5 regenerated) + mid-gray frame; door bottom dark band fixed (light sill); A/C/B unchanged; pending user review",
+  "status": "FIX ROUND 3: D fences remade as warm WOOD (4 regenerated); Brickfence uses A cream brick; door v3 light sill; A/C/B unchanged; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -484,5 +484,26 @@
     "calls_used_total": 36,
     "spare_if_quota_144": 108,
     "note": "A/C/B 未动；D 重生成 5 张；门本地零 API"
+  },
+  "fix_round_3": {
+    "user": "为什么非要和白色过不去？栅栏不应该是木头材质纹理吗？",
+    "cause": "我误把“干净浅色”做成高调白色，套用了旧白栅栏；栅栏应为木料",
+    "d_wood": {
+      "regenerated": [
+        "fence_solid",
+        "fence_picket",
+        "fence_frame",
+        "fence_cap"
+      ],
+      "calls": 4,
+      "candidates": "*_v3_wood.png",
+      "materials": "masters/D_v3/, runtime256/D_v3/",
+      "colors": "fence_solid 浅橡木、fence_picket 暖蜂蜜木、fence_frame 深胡桃、fence_cap 暖蜜木压顶+薄雪；Brickfence_short 用 A 的 outer_brick（米白砖）",
+      "final": "final_tiles/D/",
+      "review": "zoom/zoom_D_v4_wood.jpg, D_v3_wood_materials.jpg, D_v4_sets.jpg"
+    },
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104,
+    "note": "D wood 4 张全部 attempt 1；门/A/C/B 未动"
   }
 }

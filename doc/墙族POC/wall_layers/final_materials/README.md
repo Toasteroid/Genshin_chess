@@ -134,3 +134,12 @@
 - **门原因**：门底部 side mask（底部 4px@32）之前填深色 `door_frame` → 深色带；旧门底是浅灰门槛。**修复**：side 改用 `fence_cap` 浅色门槛，保留左右镜像；审核 `zoom/zoom_door_v3.jpg`。
 - **配色原则（后续）**：每组先定价值层次与色相，再拼材质——A：中深灰顶 / 中灰侧 / 浅米白砖板；B：中灰顶 / 浅灰侧 / 浅岩或暗金属；C：土黄沙袋；D：象牙白外表面 + 中灰框 + 浅色压顶；门：象牙门板 + 浅门槛 + 深色细线。**小面积部位禁止用高对比/深色高频纹理**（会变黑点）。
 - 调用：D v2 +5（累计 36，余 108）；A/C/B 未动；未接入。
+
+
+## 12. 第三轮修正（2027-01-01，D 改木栅栏）
+
+- 用户质问：为什么非要和白色过不去？栅栏不应该是木头材质纹理吗？——我此前把“干净浅色”误做成高调白色（沿用旧白栅栏），方向错了；栅栏应为木料。
+- 重新生成 4 张木头材质（+4 调用，全部 attempt 1）：`fence_solid` 浅橡木（暖蜜木色）、`fence_picket` 暖蜂蜜木竖纹、`fence_frame` 深胡桃木、`fence_cap` 暖蜜木压顶+薄雪；候选 `*_v3_wood.png`；母版 `masters/D_v3/`；运行时 `runtime256/D_v3/`。
+- D 映射：Solidfence→fence_solid；Picket_Planks→fence_picket；Brickfence_short→A 的 `outer_brick`（米白砖，不是白漆）；side→fence_frame；top→fence_cap；trim 1px（D trim 基本为空）。重建 48 张 D final tiles。
+- 审核图：`zoom/zoom_D_v4_wood.jpg`（地图 crop）、`D_v3_wood_materials.jpg`（木料）、`D_v4_sets.jpg`（3 型 4×4）；A/C/B/门未动；累计调用 40（余 104）；未接入。
+- 配色原则更新：D 走**暖木色体系**（浅橡/蜂蜜/胡桃，木色饱和 0.22–0.38、明度分层），不再用白色；Brickfence 保留米白砖（名称/旧图是砖），若你要也改木色可以再说。
