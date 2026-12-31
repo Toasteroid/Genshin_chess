@@ -2497,3 +2497,10 @@
 - **全量回归**：`run_all_tests.ps1` **356 套件 / 12,098 断言 / 0 失败 / WALL 122.2s**（ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS，SMOKE_EXIT=0）。
 - **未验证**：真实窗口图鉴实拍未做（用户口径无需实拍；以 `preview_codex.jpg` 模拟 + `test_codex_page` + `test_vesna_alter_assets` 守卫为准）。
 - **回滚**：复制原图备份回 `enemy/Vesna_Alter.png` 后 `--import`，或 revert 接入提交。
+
+## 2026-12-31 愚人众战犬训练员立绘：两条战犬换为哈士奇（用户自行改图，Agent 导入并提交）
+
+- **用户改图**：`game/assets/ui/avatar/full_pic_in_scenerio/enemy/fatui_houndtrainer.png`（1792×2400 RGBA）由用户自行修改，内容为两条战犬换成两只哈士奇；Agent 未改画面，只负责 Godot `--import`、验证与提交。
+- **元数据**：`.import` 的 UID 随重导入更新（`uid://bdh6hbkhhlkog` → `uid://clk35teottstt`）；文件字节变化，`avatar_heads.json`/头像裁切源未动。
+- **验证**：`test_codex_page` 49/0、`test_enemy_codex_coverage` 4/0、`test_vol5_hound_summon` 14/0、`test_vol5_unit_roster` 45/0；全量套件随 P0 微调批次一并复跑。
+- **影响面**：仅 `fatui_houndtrainer.png` + `.import`；图鉴 enemies → 愚人众战犬训练员立绘；`volume_fingerprints` 不覆盖该图（不变）。
