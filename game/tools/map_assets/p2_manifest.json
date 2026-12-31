@@ -1,0 +1,1334 @@
+{
+  "schema_version": 1,
+  "batch": "P2-vegetation-wave",
+  "date": "2026-12-31",
+  "style_version": "v1",
+  "style_revision": "p0-style-lock-20261231-c",
+  "user_approval": "2026-12-31：样张“至冬本来就不应该有那么绿…确实是好事”，同意按此批量；批量“没问题，甚至可以说非常好”。",
+  "pipeline": "game_material image: 2048x2048, count=1, native transparent, manual samples + auto batch, no retry",
+  "source_plan": "game/tools/map_assets/p2_plan.json",
+  "source_prompts": "game/tools/map_assets/p2_prompts.json",
+  "targets": {
+    "master": 2048,
+    "runtime": {
+      "grass": 256,
+      "tree": 512,
+      "debris": 256
+    },
+    "runtime_per_cell": 256
+  },
+  "assets": {
+    "res://assets/ui/plant/grass/grassa.png": {
+      "id": "grassa",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": true,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybi8bsn972e49",
+      "job_name": "P2植被波_grassa_样张_v1",
+      "master_rel": "p2/grass/grassa.png",
+      "lod_rel": "p2/grass/grassa_lod256.png",
+      "rollback_rel": "p2/grass/grassa.png",
+      "runtime_path": "res://assets/ui/plant/grass/grassa.png",
+      "sha256": {
+        "master": "86d74c7b7151c3d82e39ed9f39cdcebfca7f1fe6603f35a0355c5f17bbefa7bf",
+        "lod": "7d4d5213dca9763dfc537947689097137103ab6c7817216946143f2c32afb359",
+        "rollback": "b05b86e847dcf85816d9e4782df2ffd0bc800680be63b93b8b6c0cd8ceb7006d",
+        "runtime": "7d4d5213dca9763dfc537947689097137103ab6c7817216946143f2c32afb359"
+      },
+      "alpha": {
+        "transparent": 81.7,
+        "opaque": 17.0,
+        "bbox": [
+          203,
+          234,
+          1825,
+          1791
+        ],
+        "mean": [
+          148.6,
+          162.6,
+          149.2
+        ]
+      }
+    },
+    "res://assets/ui/plant/haygrass/haygrassa.png": {
+      "id": "haygrassa",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexnl764bc4",
+      "job_name": "P2植被波_haygrassa_v1",
+      "master_rel": "p2/grass/haygrassa.png",
+      "lod_rel": "p2/grass/haygrassa_lod256.png",
+      "rollback_rel": "p2/grass/haygrassa.png",
+      "runtime_path": "res://assets/ui/plant/haygrass/haygrassa.png",
+      "sha256": {
+        "master": "feffa4846a026152189a404e74bc208975068667971cd04da416f9ba402fc0de",
+        "lod": "2abfa07256637e372e05c3b8e7d1ee77b4a346de347928cb74fdd77b97ccc86a",
+        "rollback": "21db430b52202f02096103703453e8deb6cd34870c8325fded29f13b9efda647",
+        "runtime": "2abfa07256637e372e05c3b8e7d1ee77b4a346de347928cb74fdd77b97ccc86a"
+      },
+      "alpha": {
+        "transparent": 84.2,
+        "opaque": 13.7,
+        "bbox": [
+          459,
+          298,
+          1623,
+          1732
+        ],
+        "mean": [
+          178.6,
+          180.9,
+          162.2
+        ]
+      }
+    },
+    "res://assets/ui/plant/healroot/healroot.png": {
+      "id": "healroot",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexnt7a33ae",
+      "job_name": "P2植被波_healroot_v1",
+      "master_rel": "p2/grass/healroot.png",
+      "lod_rel": "p2/grass/healroot_lod256.png",
+      "rollback_rel": "p2/grass/healroot.png",
+      "runtime_path": "res://assets/ui/plant/healroot/healroot.png",
+      "sha256": {
+        "master": "b42a8084b9bc6cfbc21dc32e510d1c1c2ebd6d7621b9e067a0e9c3288a2bb7dc",
+        "lod": "7162e7aa0f93d179d53135738673784d04c8d869b61b50620de47fea5de2865c",
+        "rollback": "9ee94042998fca26736c6fceafed1ee694b7084e078c6a3287e78afa3fab567b",
+        "runtime": "7162e7aa0f93d179d53135738673784d04c8d869b61b50620de47fea5de2865c"
+      },
+      "alpha": {
+        "transparent": 75.7,
+        "opaque": 23.6,
+        "bbox": [
+          237,
+          207,
+          1820,
+          1878
+        ],
+        "mean": [
+          124.6,
+          142.1,
+          136.1
+        ]
+      }
+    },
+    "res://assets/ui/plant/dandelion/dandelionb.png": {
+      "id": "dandelionb",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexnz3296d8",
+      "job_name": "P2植被波_dandelionb_v1",
+      "master_rel": "p2/grass/dandelionb.png",
+      "lod_rel": "p2/grass/dandelionb_lod256.png",
+      "rollback_rel": "p2/grass/dandelionb.png",
+      "runtime_path": "res://assets/ui/plant/dandelion/dandelionb.png",
+      "sha256": {
+        "master": "4d26c5fe42de0c7556dcd2cbea4f9f22d1451676a32226dbf269957ff23e1f53",
+        "lod": "027dc778452c81284c4381f0c154f962f5bf81c56894be9ade411673f1c21cec",
+        "rollback": "67bc7723e2cf0b0b60b39a4204c180fc37392fd4671953fe91b1818c09e0fbac",
+        "runtime": "027dc778452c81284c4381f0c154f962f5bf81c56894be9ade411673f1c21cec"
+      },
+      "alpha": {
+        "transparent": 85.5,
+        "opaque": 13.1,
+        "bbox": [
+          388,
+          306,
+          1666,
+          1729
+        ],
+        "mean": [
+          191.1,
+          197.2,
+          179.6
+        ]
+      }
+    },
+    "res://assets/ui/plant/bush/bush.png": {
+      "id": "bush",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexo4cdf8f2",
+      "job_name": "P2植被波_bush_v1",
+      "master_rel": "p2/grass/bush.png",
+      "lod_rel": "p2/grass/bush_lod256.png",
+      "rollback_rel": "p2/grass/bush.png",
+      "runtime_path": "res://assets/ui/plant/bush/bush.png",
+      "sha256": {
+        "master": "96402de35b040f7d74f8ed44c376cf9fc815502120e4fb77ea61ef8a1ffe6b48",
+        "lod": "44745b071fa7ab0a0f0ad25089e77839be744676a189e6f2e3d6f379c7e95b9a",
+        "rollback": "c07a1a300b61cfdd98768d2311f6880044a327a75c5f1f2842cefef518f940ad",
+        "runtime": "44745b071fa7ab0a0f0ad25089e77839be744676a189e6f2e3d6f379c7e95b9a"
+      },
+      "alpha": {
+        "transparent": 62.3,
+        "opaque": 37.2,
+        "bbox": [
+          136,
+          429,
+          1918,
+          1918
+        ],
+        "mean": [
+          133.4,
+          147.4,
+          131.7
+        ]
+      }
+    },
+    "res://assets/ui/plant/astragalus/astragalusb.png": {
+      "id": "astragalusb",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexo942be04",
+      "job_name": "P2植被波_astragalusb_v1",
+      "master_rel": "p2/grass/astragalusb.png",
+      "lod_rel": "p2/grass/astragalusb_lod256.png",
+      "rollback_rel": "p2/grass/astragalusb.png",
+      "runtime_path": "res://assets/ui/plant/astragalus/astragalusb.png",
+      "sha256": {
+        "master": "8320bd8a66189a2b0687058f4167c977d4be52a0036e30f5edaa74eb3ad0dcbb",
+        "lod": "3b1087dbbcacf03d4653cd1a99b5e5e417ed38a84e42414e0da28192691c9be8",
+        "rollback": "d59cc21db6779150738b5254102208b857da8f538c7594351742544f79e6f573",
+        "runtime": "3b1087dbbcacf03d4653cd1a99b5e5e417ed38a84e42414e0da28192691c9be8"
+      },
+      "alpha": {
+        "transparent": 87.6,
+        "opaque": 11.5,
+        "bbox": [
+          436,
+          330,
+          1594,
+          1715
+        ],
+        "mean": [
+          178.7,
+          188.4,
+          170.9
+        ]
+      }
+    },
+    "res://assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png": {
+      "id": "ambrosia_leafless",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexof8467bc",
+      "job_name": "P2植被波_ambrosia_leafless_v1",
+      "master_rel": "p2/grass/ambrosia_leafless.png",
+      "lod_rel": "p2/grass/ambrosia_leafless_lod256.png",
+      "rollback_rel": "p2/grass/ambrosia_leafless.png",
+      "runtime_path": "res://assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png",
+      "sha256": {
+        "master": "733de6474182c3920bfcd2f331d212abac58aac96a8359f89919842b85b284c2",
+        "lod": "bfcbca3bc7371758850ec777ea0b4b9ff30ef00802f5326abec00118396240ca",
+        "rollback": "a34a87e76e4eee77830d843f295f6c12694d66d9895950d69a4cdb63d537dc26",
+        "runtime": "bfcbca3bc7371758850ec777ea0b4b9ff30ef00802f5326abec00118396240ca"
+      },
+      "alpha": {
+        "transparent": 91.6,
+        "opaque": 6.3,
+        "bbox": [
+          116,
+          89,
+          1930,
+          1967
+        ],
+        "mean": [
+          175.8,
+          175.1,
+          164.1
+        ]
+      }
+    },
+    "res://assets/ui/plant/raspberryplant/raspberrybusha.png": {
+      "id": "raspberryplant_raspberrybusha",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexok9b6808",
+      "job_name": "P2植被波_raspberryplant_raspberrybusha_v1",
+      "master_rel": "p2/grass/raspberryplant_raspberrybusha.png",
+      "lod_rel": "p2/grass/raspberryplant_raspberrybusha_lod256.png",
+      "rollback_rel": "p2/grass/raspberryplant_raspberrybusha.png",
+      "runtime_path": "res://assets/ui/plant/raspberryplant/raspberrybusha.png",
+      "sha256": {
+        "master": "38ae8d20d1ae708988b17e925acfb600b389d45fce40e09a03c22772d47df115",
+        "lod": "32d6a31db5d7dd55203fed8943b53a14cdc3fdac87fb8c904461e8328e0f2e79",
+        "rollback": "5846cfe9460e3f2a302d0f5249d9d462ba5fe91a35201b0611a2903926eb7c53",
+        "runtime": "32d6a31db5d7dd55203fed8943b53a14cdc3fdac87fb8c904461e8328e0f2e79"
+      },
+      "alpha": {
+        "transparent": 55.8,
+        "opaque": 42.7,
+        "bbox": [
+          77,
+          283,
+          1850,
+          1859
+        ],
+        "mean": [
+          142.1,
+          141.9,
+          132.1
+        ]
+      }
+    },
+    "res://assets/ui/plant/raspberryimmature/raspberrybusha.png": {
+      "id": "raspberryimmature_raspberrybusha",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexop8de056",
+      "job_name": "P2植被波_raspberryimmature_raspberrybusha_v1",
+      "master_rel": "p2/grass/raspberryimmature_raspberrybusha.png",
+      "lod_rel": "p2/grass/raspberryimmature_raspberrybusha_lod256.png",
+      "rollback_rel": "p2/grass/raspberryimmature_raspberrybusha.png",
+      "runtime_path": "res://assets/ui/plant/raspberryimmature/raspberrybusha.png",
+      "sha256": {
+        "master": "c2ee1862cc215663d14de4d6f7a1751b05bd9a85f59fc778e66d33952264737b",
+        "lod": "538f3254f3de964ddaeacd387ba7906dc574ed42fd8e2e5bd12f49cc44ea086b",
+        "rollback": "809bfa870a24e51a5f3fd24ac9322d0b8e31ebe0b79f111101fa9e9d2b649d79",
+        "runtime": "538f3254f3de964ddaeacd387ba7906dc574ed42fd8e2e5bd12f49cc44ea086b"
+      },
+      "alpha": {
+        "transparent": 59.7,
+        "opaque": 38.1,
+        "bbox": [
+          83,
+          286,
+          1846,
+          1845
+        ],
+        "mean": [
+          131.8,
+          144.2,
+          124.2
+        ]
+      }
+    },
+    "res://assets/ui/plant/grass_leafless/grassa_leafless.png": {
+      "id": "grassa_leafless",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexovebc6c8",
+      "job_name": "P2植被波_grassa_leafless_v1",
+      "master_rel": "p2/grass/grassa_leafless.png",
+      "lod_rel": "p2/grass/grassa_leafless_lod256.png",
+      "rollback_rel": "p2/grass/grassa_leafless.png",
+      "runtime_path": "res://assets/ui/plant/grass_leafless/grassa_leafless.png",
+      "sha256": {
+        "master": "f3338806ff372c37e6d06f7953d582397a9e313036e981ccc5196df4ed0913e4",
+        "lod": "7e452ed40233ea430f82c521861b1f07d0074dd7a9c6f94460fdb9005298b261",
+        "rollback": "60677007e1e52cda83de935a291c42818f723c830eecba99538004fc00df800c",
+        "runtime": "7e452ed40233ea430f82c521861b1f07d0074dd7a9c6f94460fdb9005298b261"
+      },
+      "alpha": {
+        "transparent": 82.3,
+        "opaque": 15.4,
+        "bbox": [
+          196,
+          297,
+          1850,
+          1747
+        ],
+        "mean": [
+          198.9,
+          190.2,
+          165.5
+        ]
+      }
+    },
+    "res://assets/ui/plant/bush_leafless/bush_leafless.png": {
+      "id": "bush_leafless",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexp0534cf7",
+      "job_name": "P2植被波_bush_leafless_v1",
+      "master_rel": "p2/grass/bush_leafless.png",
+      "lod_rel": "p2/grass/bush_leafless_lod256.png",
+      "rollback_rel": "p2/grass/bush_leafless.png",
+      "runtime_path": "res://assets/ui/plant/bush_leafless/bush_leafless.png",
+      "sha256": {
+        "master": "21652bba98a462bccc964341da6bdd221f1e8de376aa21c338b904174c72bc48",
+        "lod": "ed9261a5d98465f227441f07bb2868602eb0c8c077cebb5359191746a13633c4",
+        "rollback": "6b972ec4937201763c80e6ff0e258db08eeb07c9190d234397b4c617a8b760b2",
+        "runtime": "ed9261a5d98465f227441f07bb2868602eb0c8c077cebb5359191746a13633c4"
+      },
+      "alpha": {
+        "transparent": 79.8,
+        "opaque": 14.8,
+        "bbox": [
+          85,
+          273,
+          1959,
+          1780
+        ],
+        "mean": [
+          147.0,
+          154.6,
+          152.6
+        ]
+      }
+    },
+    "res://assets/ui/plant/ambrosiaimmature/ambrosia.png": {
+      "id": "ambrosiaimmature_ambrosia",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexp5875d51",
+      "job_name": "P2植被波_ambrosiaimmature_ambrosia_v1",
+      "master_rel": "p2/grass/ambrosiaimmature_ambrosia.png",
+      "lod_rel": "p2/grass/ambrosiaimmature_ambrosia_lod256.png",
+      "rollback_rel": "p2/grass/ambrosiaimmature_ambrosia.png",
+      "runtime_path": "res://assets/ui/plant/ambrosiaimmature/ambrosia.png",
+      "sha256": {
+        "master": "89cc1e16107911d65dfb69a73d5d1c355df1ec85699147b2d0056043f2b7d5f1",
+        "lod": "de93614a069929a167a6e76e5e956c5a555cc2c23bfe29e47227787e38bc118e",
+        "rollback": "c7aa60bc8351d8a7ab2e61d3cc331a086447605e568b816e6fdf08a17681954e",
+        "runtime": "de93614a069929a167a6e76e5e956c5a555cc2c23bfe29e47227787e38bc118e"
+      },
+      "alpha": {
+        "transparent": 74.6,
+        "opaque": 23.6,
+        "bbox": [
+          94,
+          392,
+          1952,
+          1662
+        ],
+        "mean": [
+          140.6,
+          157.4,
+          141.8
+        ]
+      }
+    },
+    "res://assets/ui/plant/astragalus/astragalusa.png": {
+      "id": "astragalusa",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexpaa0cadc",
+      "job_name": "P2植被波_astragalusa_v1",
+      "master_rel": "p2/grass/astragalusa.png",
+      "lod_rel": "p2/grass/astragalusa_lod256.png",
+      "rollback_rel": "p2/grass/astragalusa.png",
+      "runtime_path": "res://assets/ui/plant/astragalus/astragalusa.png",
+      "sha256": {
+        "master": "376f02f50f89838ceff3ab7395f0910cf6b84a24942dcfb3230fac0b1b4f97ca",
+        "lod": "92fa343706afaf203e63ef4838a92d6a516d209239ff5bbec8f28fa9b8cb76e7",
+        "rollback": "0a1f0d78106b6c0ba96f29f34b671ab9387ecab95ff298ccc25884a2166d7436",
+        "runtime": "92fa343706afaf203e63ef4838a92d6a516d209239ff5bbec8f28fa9b8cb76e7"
+      },
+      "alpha": {
+        "transparent": 75.2,
+        "opaque": 22.8,
+        "bbox": [
+          154,
+          324,
+          1893,
+          1739
+        ],
+        "mean": [
+          148.0,
+          165.5,
+          148.1
+        ]
+      }
+    },
+    "res://assets/ui/plant/moss/mossa.png": {
+      "id": "mossa",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexpf231b30",
+      "job_name": "P2植被波_mossa_v1",
+      "master_rel": "p2/grass/mossa.png",
+      "lod_rel": "p2/grass/mossa_lod256.png",
+      "rollback_rel": "p2/grass/mossa.png",
+      "runtime_path": "res://assets/ui/plant/moss/mossa.png",
+      "sha256": {
+        "master": "ec137d74e68b78d43fc5d643e29303c3740ee1fcf0e2dacbc982db2008c1ed4a",
+        "lod": "f36b622cf8c286321df3f5062f24b8828e8d6559101785ed63e14c541f9de42d",
+        "rollback": "2a577fb2592fd5f5aa43bc8fcf2809bd3b384a6b3740758fef11bc6352e172c2",
+        "runtime": "f36b622cf8c286321df3f5062f24b8828e8d6559101785ed63e14c541f9de42d"
+      },
+      "alpha": {
+        "transparent": 58.0,
+        "opaque": 41.7,
+        "bbox": [
+          97,
+          566,
+          1883,
+          1877
+        ],
+        "mean": [
+          133.9,
+          141.4,
+          118.7
+        ]
+      }
+    },
+    "res://assets/ui/plant/dandelion/dandelionc.png": {
+      "id": "dandelionc",
+      "kind": "grass",
+      "batch": "B2",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexpm065983",
+      "job_name": "P2植被波_dandelionc_v1",
+      "master_rel": "p2/grass/dandelionc.png",
+      "lod_rel": "p2/grass/dandelionc_lod256.png",
+      "rollback_rel": "p2/grass/dandelionc.png",
+      "runtime_path": "res://assets/ui/plant/dandelion/dandelionc.png",
+      "sha256": {
+        "master": "ece6b66d96d9d62e2dca5ba789a4ac8a7824066fe714a1bf1f302c8d9207408f",
+        "lod": "b1e1c4c6f9cf9b5178c260c7005a03e361adcab2b4feab505711aafbb6b51e53",
+        "rollback": "035567000910a381d4defe561bf3530948dabe319412b64864d4a3daaaf074c1",
+        "runtime": "b1e1c4c6f9cf9b5178c260c7005a03e361adcab2b4feab505711aafbb6b51e53"
+      },
+      "alpha": {
+        "transparent": 89.2,
+        "opaque": 10.2,
+        "bbox": [
+          371,
+          412,
+          1663,
+          1689
+        ],
+        "mean": [
+          172.4,
+          179.0,
+          158.0
+        ]
+      }
+    },
+    "res://assets/ui/plant/treepine/treepinea.png": {
+      "id": "treepinea",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": true,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybi8bssef34ba",
+      "job_name": "P2植被波_treepinea_样张_v1",
+      "master_rel": "p2/tree/treepinea.png",
+      "lod_rel": "p2/tree/treepinea_lod512.png",
+      "rollback_rel": "p2/tree/treepinea.png",
+      "runtime_path": "res://assets/ui/plant/treepine/treepinea.png",
+      "sha256": {
+        "master": "fc1daf4cf54a5c0bc9a45a0e6739262fb8643a516ec2105250b67262e5b48da6",
+        "lod": "0742fe923636895b8f727561436a8b3918048c1f9a50bf453948e2cb3688a278",
+        "rollback": "39f1a9d4cfcfab9400ed572f75d2249f52bb35c818004e74a1d2f30642fc38da",
+        "runtime": "0742fe923636895b8f727561436a8b3918048c1f9a50bf453948e2cb3688a278"
+      },
+      "alpha": {
+        "transparent": 75.8,
+        "opaque": 22.6,
+        "bbox": [
+          359,
+          142,
+          1668,
+          1900
+        ],
+        "mean": [
+          96.4,
+          110.3,
+          103.8
+        ]
+      }
+    },
+    "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png": {
+      "id": "treeoak_leaflessb",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexpse08902",
+      "job_name": "P2植被波_treeoak_leaflessb_v1",
+      "master_rel": "p2/tree/treeoak_leaflessb.png",
+      "lod_rel": "p2/tree/treeoak_leaflessb_lod512.png",
+      "rollback_rel": "p2/tree/treeoak_leaflessb.png",
+      "runtime_path": "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
+      "sha256": {
+        "master": "c41184eccb84ee14d6c10e66282a9ad6f8dd544c125e10fdd0b97d2b6717d9d7",
+        "lod": "8dddc0b2b9c38b96fee8805fa4f080f52251a9574a8f884763656e1f860b0d10",
+        "rollback": "469cfb43c4b12f2d26cc8f53e8ce3e5757849d031e396f094411911ca3750daf",
+        "runtime": "8dddc0b2b9c38b96fee8805fa4f080f52251a9574a8f884763656e1f860b0d10"
+      },
+      "alpha": {
+        "transparent": 79.7,
+        "opaque": 18.6,
+        "bbox": [
+          106,
+          188,
+          1940,
+          1892
+        ],
+        "mean": [
+          114.9,
+          119.1,
+          125.8
+        ]
+      }
+    },
+    "res://assets/ui/plant/treececropia/treececropiaa.png": {
+      "id": "treececropiaa",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexpx4fc36d",
+      "job_name": "P2植被波_treececropiaa_v1",
+      "master_rel": "p2/tree/treececropiaa.png",
+      "lod_rel": "p2/tree/treececropiaa_lod512.png",
+      "rollback_rel": "p2/tree/treececropiaa.png",
+      "runtime_path": "res://assets/ui/plant/treececropia/treececropiaa.png",
+      "sha256": {
+        "master": "9851fa1857205a9bbe1eb1635d19849fa914d6605d151315f9b1209c16401425",
+        "lod": "59b36357ed121f5eee7699e01467f2024fcffc29686cedc0de340885cf580138",
+        "rollback": "08c67bfc677740fca85b4e2b3393388d54cb1768aeceb4aff136376472052a41",
+        "runtime": "59b36357ed121f5eee7699e01467f2024fcffc29686cedc0de340885cf580138"
+      },
+      "alpha": {
+        "transparent": 79.5,
+        "opaque": 19.4,
+        "bbox": [
+          193,
+          189,
+          1812,
+          2047
+        ],
+        "mean": [
+          143.7,
+          154.2,
+          144.0
+        ]
+      }
+    },
+    "res://assets/ui/plant/treeteak/treeteakb.png": {
+      "id": "treeteakb",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexq2e7809c",
+      "job_name": "P2植被波_treeteakb_v1",
+      "master_rel": "p2/tree/treeteakb.png",
+      "lod_rel": "p2/tree/treeteakb_lod512.png",
+      "rollback_rel": "p2/tree/treeteakb.png",
+      "runtime_path": "res://assets/ui/plant/treeteak/treeteakb.png",
+      "sha256": {
+        "master": "70ec3ef4f00bf0a274107fad1f76fd896b7e18fde93e1dd4b0259a339c56e91d",
+        "lod": "d88d55ccede199706c3bcf1c4a80a31e8821ffebcd22deb18d6fefcff760ca33",
+        "rollback": "f33781763566de6c51d9414c8bb65297277fe2adc06da973db4e3b9748cc4fd0",
+        "runtime": "d88d55ccede199706c3bcf1c4a80a31e8821ffebcd22deb18d6fefcff760ca33"
+      },
+      "alpha": {
+        "transparent": 68.4,
+        "opaque": 30.9,
+        "bbox": [
+          231,
+          247,
+          1781,
+          1838
+        ],
+        "mean": [
+          126.4,
+          139.0,
+          133.5
+        ]
+      }
+    },
+    "res://assets/ui/plant/treebirch/treebircha.png": {
+      "id": "treebircha",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexq84db0b3",
+      "job_name": "P2植被波_treebircha_v1",
+      "master_rel": "p2/tree/treebircha.png",
+      "lod_rel": "p2/tree/treebircha_lod512.png",
+      "rollback_rel": "p2/tree/treebircha.png",
+      "runtime_path": "res://assets/ui/plant/treebirch/treebircha.png",
+      "sha256": {
+        "master": "39ad11c06eb3a19256fdf8d63ee5b4bd69541c5c0a5f5968a8dc683bfcb78bd2",
+        "lod": "b7ed53fa968427289ea8a89ffc333e50e2dca3d21e5114459243463ba3f72893",
+        "rollback": "df8842ca41e1ad1a11e38d36dd9e283bb6969ef519d9a47d6831c9a185263eed",
+        "runtime": "b7ed53fa968427289ea8a89ffc333e50e2dca3d21e5114459243463ba3f72893"
+      },
+      "alpha": {
+        "transparent": 65.9,
+        "opaque": 33.5,
+        "bbox": [
+          249,
+          61,
+          1718,
+          1972
+        ],
+        "mean": [
+          162.1,
+          171.2,
+          161.9
+        ]
+      }
+    },
+    "res://assets/ui/plant/treebirch_leafless/treebircha_leafless.png": {
+      "id": "treebircha_leafless",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexqed09c5d",
+      "job_name": "P2植被波_treebircha_leafless_v1",
+      "master_rel": "p2/tree/treebircha_leafless.png",
+      "lod_rel": "p2/tree/treebircha_leafless_lod512.png",
+      "rollback_rel": "p2/tree/treebircha_leafless.png",
+      "runtime_path": "res://assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
+      "sha256": {
+        "master": "62d5fc01d2994dc8461e9e8b851038403bd81e52a922fb1d937708422facd446",
+        "lod": "5fed2e29f167b13b5f31684d3e07bedb7cf2f0037f09cb091bc86e06c341b564",
+        "rollback": "9ac22670ebdf8dcdd2fb89d086478f8f8b9aaad1e8021a6d24f15b37b8947ddd",
+        "runtime": "5fed2e29f167b13b5f31684d3e07bedb7cf2f0037f09cb091bc86e06c341b564"
+      },
+      "alpha": {
+        "transparent": 89.0,
+        "opaque": 7.7,
+        "bbox": [
+          349,
+          69,
+          1706,
+          1959
+        ],
+        "mean": [
+          159.6,
+          168.4,
+          177.6
+        ]
+      }
+    },
+    "res://assets/ui/plant/treeteak/treeteaka.png": {
+      "id": "treeteaka",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexqj755ffc",
+      "job_name": "P2植被波_treeteaka_v1",
+      "master_rel": "p2/tree/treeteaka.png",
+      "lod_rel": "p2/tree/treeteaka_lod512.png",
+      "rollback_rel": "p2/tree/treeteaka.png",
+      "runtime_path": "res://assets/ui/plant/treeteak/treeteaka.png",
+      "sha256": {
+        "master": "287f3fab5b710259c9455c6ef6d909e967bf155d04183b037f5c5ad85f86b767",
+        "lod": "8f4f727ae450c4d9018230d156b22b24411d796631ebcfada9367eefedf80563",
+        "rollback": "9401f6ecb15a7a8bfda6fa07676ba78e73dca78b8ecb91559c241aa18b995772",
+        "runtime": "8f4f727ae450c4d9018230d156b22b24411d796631ebcfada9367eefedf80563"
+      },
+      "alpha": {
+        "transparent": 69.9,
+        "opaque": 28.9,
+        "bbox": [
+          91,
+          61,
+          1812,
+          1829
+        ],
+        "mean": [
+          114.3,
+          125.4,
+          119.6
+        ]
+      }
+    },
+    "res://assets/ui/plant/treeoak/treeoaka.png": {
+      "id": "treeoaka",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexqoeac767",
+      "job_name": "P2植被波_treeoaka_v1",
+      "master_rel": "p2/tree/treeoaka.png",
+      "lod_rel": "p2/tree/treeoaka_lod512.png",
+      "rollback_rel": "p2/tree/treeoaka.png",
+      "runtime_path": "res://assets/ui/plant/treeoak/treeoaka.png",
+      "sha256": {
+        "master": "4daf8df29ca30b98fd1dfcbf3f3bbcfab327c6f704a23d363099ac14c018a39d",
+        "lod": "cd8b488fe3428d9ea1d5bd605752305be7d0083227ac2f81dcd1963321e4955b",
+        "rollback": "6057bc70aeb7986c43ec1b1bfe9c5fc6e7398f7602ced0ab928a02e9528f8ff3",
+        "runtime": "cd8b488fe3428d9ea1d5bd605752305be7d0083227ac2f81dcd1963321e4955b"
+      },
+      "alpha": {
+        "transparent": 68.8,
+        "opaque": 30.2,
+        "bbox": [
+          203,
+          183,
+          1844,
+          1819
+        ],
+        "mean": [
+          132.9,
+          141.3,
+          130.0
+        ]
+      }
+    },
+    "res://assets/ui/plant/treeoak/treeoakb.png": {
+      "id": "treeoakb",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexqt264d0d",
+      "job_name": "P2植被波_treeoakb_v1",
+      "master_rel": "p2/tree/treeoakb.png",
+      "lod_rel": "p2/tree/treeoakb_lod512.png",
+      "rollback_rel": "p2/tree/treeoakb.png",
+      "runtime_path": "res://assets/ui/plant/treeoak/treeoakb.png",
+      "sha256": {
+        "master": "1ecbaa9ac0dc7c531ba54dd68c231f99bdc5ee0571b3fa781f0c1d5b13ac278c",
+        "lod": "5a5b66b4eb1c9f7b3f322e64cc77c8443d825f99bf7c76b0287bccd525c52148",
+        "rollback": "8a52368f619548ac631aed27919d78da0760cfb532758c123657f44087ddd51a",
+        "runtime": "5a5b66b4eb1c9f7b3f322e64cc77c8443d825f99bf7c76b0287bccd525c52148"
+      },
+      "alpha": {
+        "transparent": 60.0,
+        "opaque": 39.2,
+        "bbox": [
+          104,
+          172,
+          1940,
+          1876
+        ],
+        "mean": [
+          136.1,
+          145.4,
+          140.3
+        ]
+      }
+    },
+    "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png": {
+      "id": "treeoak_leaflessa",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexqy15e13c",
+      "job_name": "P2植被波_treeoak_leaflessa_v1",
+      "master_rel": "p2/tree/treeoak_leaflessa.png",
+      "lod_rel": "p2/tree/treeoak_leaflessa_lod512.png",
+      "rollback_rel": "p2/tree/treeoak_leaflessa.png",
+      "runtime_path": "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
+      "sha256": {
+        "master": "349aec2126d1b52cb0f65b8e6d7960485196fdac6b24a4dd54b7f75a7cf9ade7",
+        "lod": "1f83626b8d0db0864d8c2587697173c9c33e7ef39b52a7569b74e1e94f3e0427",
+        "rollback": "544e344fcda56a26de5fa5b8aa9c37ee59c1c0b018d0bac9c0e8a626db24b566",
+        "runtime": "1f83626b8d0db0864d8c2587697173c9c33e7ef39b52a7569b74e1e94f3e0427"
+      },
+      "alpha": {
+        "transparent": 73.9,
+        "opaque": 23.2,
+        "bbox": [
+          17,
+          41,
+          2024,
+          2032
+        ],
+        "mean": [
+          137.0,
+          139.9,
+          143.5
+        ]
+      }
+    },
+    "res://assets/ui/plant/burnedtree/burnedtreeb.png": {
+      "id": "burnedtreeb",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexr5e055d2",
+      "job_name": "P2植被波_burnedtreeb_v1",
+      "master_rel": "p2/tree/burnedtreeb.png",
+      "lod_rel": "p2/tree/burnedtreeb_lod512.png",
+      "rollback_rel": "p2/tree/burnedtreeb.png",
+      "runtime_path": "res://assets/ui/plant/burnedtree/burnedtreeb.png",
+      "sha256": {
+        "master": "9aba9db66aac56b2c3dfe26292f1f9401e79e6723145586330542dbf83495579",
+        "lod": "1a3d0cf29d5388013ac74660740e960bf35653db4323ae70665cc70861f955e7",
+        "rollback": "3632a9e5035f0cf541cf220bb3241ee375155b200f5e1d0a89b21b101921bf55",
+        "runtime": "1a3d0cf29d5388013ac74660740e960bf35653db4323ae70665cc70861f955e7"
+      },
+      "alpha": {
+        "transparent": 75.2,
+        "opaque": 24.0,
+        "bbox": [
+          341,
+          69,
+          1706,
+          1975
+        ],
+        "mean": [
+          108.6,
+          104.0,
+          100.8
+        ]
+      }
+    },
+    "res://assets/ui/plant/treepoplar/treepoplara.png": {
+      "id": "treepoplara",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexrb5a1581",
+      "job_name": "P2植被波_treepoplara_v1",
+      "master_rel": "p2/tree/treepoplara.png",
+      "lod_rel": "p2/tree/treepoplara_lod512.png",
+      "rollback_rel": "p2/tree/treepoplara.png",
+      "runtime_path": "res://assets/ui/plant/treepoplar/treepoplara.png",
+      "sha256": {
+        "master": "dce000c051365b976ec72d916488ef4ccbfbe37185a682dc10c45d9f29fcff8a",
+        "lod": "f9ec7b7c0c4ccb60905cb74202e3a6c4e2e40bda58492d497fafad3cda6ea11f",
+        "rollback": "e212138267cdd8feadd900659ab748ab2ee660b040354e9615b00c6fa09f346f",
+        "runtime": "f9ec7b7c0c4ccb60905cb74202e3a6c4e2e40bda58492d497fafad3cda6ea11f"
+      },
+      "alpha": {
+        "transparent": 79.7,
+        "opaque": 19.5,
+        "bbox": [
+          660,
+          15,
+          1386,
+          2032
+        ],
+        "mean": [
+          126.6,
+          137.2,
+          126.1
+        ]
+      }
+    },
+    "res://assets/ui/plant/burnedtree/burnedtreea.png": {
+      "id": "burnedtreea",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexri039a1f",
+      "job_name": "P2植被波_burnedtreea_v1",
+      "master_rel": "p2/tree/burnedtreea.png",
+      "lod_rel": "p2/tree/burnedtreea_lod512.png",
+      "rollback_rel": "p2/tree/burnedtreea.png",
+      "runtime_path": "res://assets/ui/plant/burnedtree/burnedtreea.png",
+      "sha256": {
+        "master": "993bf4003e6b47a9a0abbc04095fb7f39e7bdf666c9e4abe72d161bce6771cdc",
+        "lod": "c3a8a5193de72ee0ba0c1ede9cce972c35e03bda219a0c72822ad1d08ba130eb",
+        "rollback": "e30219f5a5aebda1d6d5a2959d8f2c4e80f28d92cb95e35eb453de53147f90f2",
+        "runtime": "c3a8a5193de72ee0ba0c1ede9cce972c35e03bda219a0c72822ad1d08ba130eb"
+      },
+      "alpha": {
+        "transparent": 86.2,
+        "opaque": 13.4,
+        "bbox": [
+          546,
+          90,
+          1503,
+          1957
+        ],
+        "mean": [
+          68.4,
+          69.1,
+          74.2
+        ]
+      }
+    },
+    "res://assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png": {
+      "id": "treepoplar_leaflessa",
+      "kind": "tree",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        64,
+        64
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "job_id": "imybiexro09bfba",
+      "job_name": "P2植被波_treepoplar_leaflessa_v1",
+      "master_rel": "p2/tree/treepoplar_leaflessa.png",
+      "lod_rel": "p2/tree/treepoplar_leaflessa_lod512.png",
+      "rollback_rel": "p2/tree/treepoplar_leaflessa.png",
+      "runtime_path": "res://assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
+      "sha256": {
+        "master": "64133e2ecd19a92c9daa6542c19d5dd2bbff43dd0a156b4a5dde9bd678ae271f",
+        "lod": "a9eab0bc94fbb23628efa4a44725d7dd62aec1d5738544f7d97b840fe4f005e7",
+        "rollback": "3f31269bde5ceb02732c54d17a1118ad18d0fe6f1b7d88d8936cbffa8e255622",
+        "runtime": "a9eab0bc94fbb23628efa4a44725d7dd62aec1d5738544f7d97b840fe4f005e7"
+      },
+      "alpha": {
+        "transparent": 91.2,
+        "opaque": 7.5,
+        "bbox": [
+          587,
+          119,
+          1466,
+          1923
+        ],
+        "mean": [
+          155.0,
+          157.5,
+          160.7
+        ]
+      }
+    },
+    "res://assets/ui/debris/debrisstone_a.png": {
+      "id": "debrisstone_a",
+      "kind": "debris",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexru6552b4",
+      "job_name": "P2植被波_debrisstone_a_v1",
+      "master_rel": "p2/debris/debrisstone_a.png",
+      "lod_rel": "p2/debris/debrisstone_a_lod256.png",
+      "rollback_rel": "p2/debris/debrisstone_a.png",
+      "runtime_path": "res://assets/ui/debris/debrisstone_a.png",
+      "sha256": {
+        "master": "9abd1176334b27cfbd80a01155d75763a7563583656e54bbaef9900a57070635",
+        "lod": "8003d40dc6eefb625acfa62fb205b62dae357fcc48b9bbf917026cc9f53c8ae1",
+        "rollback": "25ed08b07800d742242bb328b28195e529607d239f7f201f10d3a440258bd281",
+        "runtime": "8003d40dc6eefb625acfa62fb205b62dae357fcc48b9bbf917026cc9f53c8ae1"
+      },
+      "alpha": {
+        "transparent": 79.3,
+        "opaque": 20.6,
+        "bbox": [
+          334,
+          514,
+          1716,
+          1562
+        ],
+        "mean": [
+          164.3,
+          162.2,
+          160.0
+        ]
+      }
+    },
+    "res://assets/ui/debris/debrisstone_b.png": {
+      "id": "debrisstone_b",
+      "kind": "debris",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexs14e8e47",
+      "job_name": "P2植被波_debrisstone_b_v1",
+      "master_rel": "p2/debris/debrisstone_b.png",
+      "lod_rel": "p2/debris/debrisstone_b_lod256.png",
+      "rollback_rel": "p2/debris/debrisstone_b.png",
+      "runtime_path": "res://assets/ui/debris/debrisstone_b.png",
+      "sha256": {
+        "master": "a763ef0b86545345c603734e421dababd9ff90e16642a5172ea19cbdddebbe4d",
+        "lod": "49b6dceef4e6cb37d4d61f4fa22f7d2685bc853c37906f1f8e05522a163288aa",
+        "rollback": "73f9ba176750b397479519c50ea0f9743d3b5902b9913f12481a4c87ec4e084f",
+        "runtime": "49b6dceef4e6cb37d4d61f4fa22f7d2685bc853c37906f1f8e05522a163288aa"
+      },
+      "alpha": {
+        "transparent": 87.5,
+        "opaque": 12.3,
+        "bbox": [
+          404,
+          691,
+          1599,
+          1369
+        ],
+        "mean": [
+          165.0,
+          164.3,
+          164.2
+        ]
+      }
+    },
+    "res://assets/ui/debris/debrisstone_c.png": {
+      "id": "debrisstone_c",
+      "kind": "debris",
+      "batch": "B4",
+      "sample": false,
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "job_id": "imybiexs7a4df45",
+      "job_name": "P2植被波_debrisstone_c_v1",
+      "master_rel": "p2/debris/debrisstone_c.png",
+      "lod_rel": "p2/debris/debrisstone_c_lod256.png",
+      "rollback_rel": "p2/debris/debrisstone_c.png",
+      "runtime_path": "res://assets/ui/debris/debrisstone_c.png",
+      "sha256": {
+        "master": "334813de65545dbfe1c40b7ce14564c6065845fff81773670e758519bc9b1b33",
+        "lod": "8baf3d5b7f987723b421bf7341ddac82933fec0a410e58cdfb0cbc3fa47aa107",
+        "rollback": "31e3f6912a14adcd360cc0f55434b97de7dabebcef5336f991db8017b3acfee6",
+        "runtime": "8baf3d5b7f987723b421bf7341ddac82933fec0a410e58cdfb0cbc3fa47aa107"
+      },
+      "alpha": {
+        "transparent": 79.8,
+        "opaque": 20.1,
+        "bbox": [
+          358,
+          533,
+          1687,
+          1512
+        ],
+        "mean": [
+          164.2,
+          163.6,
+          162.6
+        ]
+      }
+    }
+  }
+}

@@ -5030,3 +5030,11 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **接入/回滚**：11 张 master/LOD/runtime 更新 + manifest `local_adjust`/`local_adjust_batches` + `tile_colors`/`map_editor.html`；旧 32 备份 `assets_map_rollback` 不变；`checkpoint-p0-pre-smooth`（`8cfbe993`，含用户战犬图）/ `checkpoint-p0-smooth-v1`；本地 `_rollback/p0_pre_smooth_20261231/`。
 - **守卫/验证**：Python 59/59（新增 `LocalSmoothAdjustTests`）；全量 356 套件/12,098 断言/0 失败（WALL 120.4s；ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes` 审计/指纹/digest/flow/parity 通过，并行全量子项因 `test_map_import` 300ms 与 `test_volume_fingerprints` 45s watchdog 等负载抖动失败 5 项，单独全量复跑绿；真实窗口实拍未做。
 - **附带**：用户自行改图 `fatui_houndtrainer.png`（两条战犬→哈士奇）经 `--import` 后独立提交 `8cfbe993`；Agent 未改画面。
+
+## 二〇七、2026-12-31 P2 植被波高清接入（B2 15 + B4 17；256/512；样张计入；P0/P1 契约不动）
+
+- **背景**：P1 墙/栅栏/门「生图模型过于困难，暂不尝试」；用户确认 P2 植被无邻接、适合生图；样张 grassa + treepinea 审“至冬本来就不应该有那么绿…确实是好事”；30 张批量审“没问题，甚至可以说非常好”。
+- **取舍**：P2 用**独立** `p2_plan.json` / `p2_prompts.json`（32 条；STYLE_BLOCK/NEG_BLOCK 引用 `hd_prompts.json`），不并入 P0/P1 的 `hd_plan`/`hd_prompts` 67 条契约；草/碎石 256、树 512（旧视觉 64×64 = 2×2 格，按 256/格 ×2）；树在 `MapView` 按 64/512 缩放，草/碎石沿用 `MapHdLod` 256 层。声明表增加 HD 规则，草/树 hint 改按语义而非像素；避免把 256 草误判成树。
+- **结果**：32 张已接入（15 草 256、14 树 512、3 碎石 256）；回滚旧 32/64；`p2_manifest` 32 条 sha；全量 357/12,138/0（WALL 107.4s），新增 `test_p2_assets` 15/0，`test_map_view`/`test_map_assets`/`test_asset_declarations`/指纹/生成物守卫通过；6 卷指纹重签。
+- **未验证**：真实窗口实拍未做；`check_volumes -Scope shared` 见当次提交/交接记录。
+- **下一波**：B3 低频草 20 + B5 家具 top 20（用户选定；先出 B5 crate_a + armchair_back 小样）；P1 继续暂缓。

@@ -90,6 +90,22 @@
       "_why": "用户 2026-11-22：树改成 1×1 —— 根部下半部分占一格，上半部分向上溢出 1 格。"
     },
     {
+      "id": "plant_tree_hd",
+      "match": "res://assets/ui/plant/*.png",
+      "match_px": [
+        512,
+        512
+      ],
+      "category": "full_cover",
+      "kind": "IMPASSABLE_COVER",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "overflow": "up",
+      "_why": "P2 高清树 512×512（64 视觉 × 8），仍为 1×1 全掩体、向上溢出 1 格；不能按像素算成 16×16。"
+    },
+    {
       "id": "plant_decor",
       "match": "res://assets/ui/plant/*.png",
       "match_px": [
@@ -103,6 +119,21 @@
         "h": 1
       },
       "_why": "用户：32×32 的花草是纯装饰，不算任何掩体、不提供任何防护 → 逻辑上等于空地（不新增 CellKind）。"
+    },
+    {
+      "id": "plant_decor_hd",
+      "match": "res://assets/ui/plant/*.png",
+      "match_px": [
+        256,
+        256
+      ],
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "_why": "P2 高清草/花 256×256（32 视觉 × 8），仍为纯装饰 1×1、OPEN；不能按像素算成 8×8。"
     },
     {
       "id": "practice_target",
@@ -162,6 +193,18 @@
       "kind": "OPEN",
       "footprint": "single",
       "_why": "散乱碎石：单格装饰，不挡路、不提供掩体。"
+    },
+    {
+      "id": "debris_hd",
+      "match": "res://assets/ui/debris/*.png",
+      "match_px": [
+        256,
+        256
+      ],
+      "category": "decor",
+      "kind": "OPEN",
+      "footprint": "single",
+      "_why": "P2 高清碎石 256×256（32 视觉 × 8），仍为单格装饰 OPEN；不能按像素算成 8×8。"
     },
     {
       "id": "fence",

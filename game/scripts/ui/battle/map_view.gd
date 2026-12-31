@@ -6,11 +6,14 @@ extends Node2D
 ##   只负责「怎么画」；格子类型/占格由 MapLoader → GridState 决定，本类**不参与任何规则判定**。
 ##   依赖方向：ui → core（只读）。
 ##
-## 分层（自下而上）：Terrain(32) → Grass(32) → Debris(32) → Trees(全掩体)。
-## 树是 64×64，但**逻辑只占 1 格**（Q-1）：这里用 Sprite2D 把树根放在该格底边、
+## 分层（自下而上）：Terrain → Grass → Debris → Trees(全掩体)。
+## 草/碎石层：含 256 HD LOD 时整层由 MapHdLod 切 256/scale 0.125；旧 32 贴图在内存升采样。
+## 树是 64×64 视觉 Sprite（P2 高清为 512×512），但**逻辑只占 1 格**（Q-1）：这里用 Sprite2D 把树根放在该格底边、
 ##   树冠向上溢出；不能用 64px TileMapLayer 冒充 32px 逻辑格（会把整棵树画到 2 倍坐标）。
 
 const CELL: int = 32
+## 树的视觉基准仍然按旧美术 64×64 世界像素；P2 高清树贴图 512×512 时按 64/512 缩放。
+const TREE_VISUAL_PX: int = 64
 
 var data: MapData = null
 var terrain_layer: TileMapLayer = null
@@ -176,6 +179,10 @@ func _stamp_tree_sprites() -> bool:
 		sprite.name = "Tree_%d_%d" % [cell.x, cell.y]
 		sprite.texture = texture
 		sprite.centered = true
+		# P2 高清树（512×512）按 64/512 缩回旧美术的 64×64 视觉大小；旧 64 贴图保持 1×。
+		if texture.get_width() > TREE_VISUAL_PX or texture.get_height() > TREE_VISUAL_PX:
+			sprite.scale = Vector2(float(TREE_VISUAL_PX) / float(texture.get_width()),
+				float(TREE_VISUAL_PX) / float(texture.get_height()))
 		# 中心放在格子上边：64px 贴图的底边正好落在本格下边（树根），树冠向上溢出。
 		sprite.position = Vector2((cell.x + 0.5) * CELL, cell.y * CELL)
 		trees_root.add_child(sprite)

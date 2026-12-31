@@ -91,12 +91,13 @@ static func _emit(path: String, table: Dictionary, entries: Array, colors: Dicti
 		else:
 			kind = "OPEN"
 			category = "unknown"
-	# layer_hint：编辑器里「这个素材应该放到哪一层」——由目录与尺寸决定，不猜语义
+	# layer_hint：编辑器里「这个素材应该放到哪一层」——由目录与声明表语义决定。
+	# P2 起草/树有 HD 256/512，不能再按「像素 > 32 就是树」判断；用声明的 category/overflow。
 	var hint: String = "decor"
 	if path.contains("/assets/tiles/"):
 		hint = "ground"
 	elif path.contains("/assets/ui/plant/"):
-		hint = "grass" if size.x <= 32 else "tree"
+		hint = "tree" if (category == "full_cover" or str(decl.get("overflow", "")) == "up") else "grass"
 	elif path.contains("/assets/ui/debris/"):
 		hint = "debris"
 	elif path.contains("/assets/ui/wall/"):

@@ -37,8 +37,8 @@ func _initialize() -> void:
 			trees_expected += 1
 	_check("树 Sprite 数与数据一致（%d / %d）" % [view.trees_root.get_child_count(), trees_expected],
 		view.trees_root.get_child_count() == trees_expected)
-	# 2026-12-31 第一批 P0 运行时回填：地表层含 256 高清 LOD → 整层 R1 缩放（世界坐标仍 32/格）；
-	# 墙体/草/碎石仍是旧 32 图层（上面的 walls tile_size=32 已守）。
+	# 2026-12-31 P0 运行时回填：地表层含 256 高清 LOD → 整层 R1 缩放（世界坐标仍 32/格）。
+	# P2 植被波：草层 15 张 256、碎石层 3 张 256 → 同样切 HD 层；墙体仍旧 32（上面的 walls tile_size=32 已守）。
 	var terrain_src: TileSetAtlasSource = view.terrain_layer.tile_set.get_source(
 		view.terrain_layer.tile_set.get_source_id(0)) as TileSetAtlasSource
 	_check("地形层 HD LOD：tile_size=256 / region=256 / scale=0.125（32 世界像素/格）",
@@ -48,9 +48,21 @@ func _initialize() -> void:
 	_check("水体底色层也是 HD LOD（ocean 256）",
 		view.water_base_layer.tile_set.tile_size == Vector2i(256, 256)
 		and is_equal_approx(view.water_base_layer.scale.x, 0.125))
+	_check("草层含 P2 256 HD LOD：tile_size=256 / scale=0.125（旧 32 草内存升采样）",
+		view.grass_layer.tile_set.tile_size == Vector2i(256, 256)
+		and is_equal_approx(view.grass_layer.scale.x, 0.125))
+	if view.debris_layer.get_used_cells().size() > 0:
+		_check("碎石层含 P2 256 HD LOD：tile_size=256 / scale=0.125",
+			view.debris_layer.tile_set.tile_size == Vector2i(256, 256)
+			and is_equal_approx(view.debris_layer.scale.x, 0.125))
 	if view.trees_root.get_child_count() > 0:
 		var first_tree: Sprite2D = view.trees_root.get_child(0) as Sprite2D
-		_check("树是 64×64 Sprite", first_tree != null and first_tree.texture.get_size() == Vector2(64, 64))
+		_check("树是 512×512 HD Sprite（旧美术视觉 64×64）",
+			first_tree != null and first_tree.texture.get_size() == Vector2(512, 512))
+		_check("树 Sprite 按 64/512 缩放（scale=0.125，世界视觉仍 64×64）",
+			first_tree != null and is_equal_approx(first_tree.scale.x, 0.125)
+			and is_equal_approx(first_tree.scale.y, 0.125)
+			and is_equal_approx(first_tree.texture.get_size().x * first_tree.scale.x, 64.0))
 		_check("树根按逻辑格定位（y=%d）" % int(first_tree.position.y),
 			first_tree != null and int(first_tree.position.y) % 32 == 0)
 	# 道具 + 染色：props/tints 必须被解析并画出来

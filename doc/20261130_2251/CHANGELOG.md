@@ -2521,3 +2521,14 @@
 - **全量/门禁**：单独全量 **356 套件 / 12,098 断言 / 0 失败 / WALL 120.4s**（ARCH/FRESH/COMMIT=PASS，SMOKE=0；含用户战犬图改动）；`check_volumes -Scope shared` 审计 0 违规、指纹 6/6、digest OK、flow 71/0、parity 11/0 通过；其并行全量子项在门禁负载下 5 套失败（`test_map_import` 449ms>300ms、`test_volume_fingerprints` 45s watchdog 等，已知负载敏感），单独复跑全绿。
 - **未验证**：真实窗口游戏内实拍未做（以 256/3×3/32px 实际尺度对比板 + headless 全量/check_volumes 为准）。
 - **附**：同批还导入并提交用户自行改图的 `fatui_houndtrainer.png`（两条战犬→哈士奇，独立 commit `8cfbe993`；Agent 未改画面）。
+
+## 2026-12-31 P2 植被波高清接入（B2 高频草 15 + B4 树 14/碎石 3；32 张；256/512；用户“非常好”）
+
+- **用户口径**：P1 墙族暂缓；植被无邻接，生图效果好。P2-A/B 样张 grassa/treepinea 审核“至冬本来就不应该有那么绿…确实是好事”；批量 30 张后整体审核“没问题，甚至可以说非常好”；样张计入成品；不单独出植物族锚点；批量自动审核 + 门禁 + 对比板。下一波用户选 **B3 20 + B5 家具 top 20**，先出 crate_a + armchair_back 小样。
+- **生成**：`game_material` image；2048×2048、count=1、原生透明、无重试；样张 2 张（manual）：grassa `imybi8bsn972e49`、treepinea `imybi8bssef34ba`；批量 30 张（auto）：B2 草 14 + B4 树 13 + 碎石 3；30/30 ready。参考 = style_master + 旧素材 512 放大；提示词 = STYLE_BLOCK + P2 参考说明 + body + NEG_BLOCK + 写实/多株/地面禁项。
+- **门禁**：30/30 通过（`doc/P2植被波_样张/batch/gates.json`）：2048²、四角 alpha≤64、透明 55.8–91.6%、不透明 6.3–42.7%、主体≥500px、水平不触边、底部留白草≤385/树≤228/碎石≤678、中心偏移≤220；两张树顶/根触上下边与旧树满高一致。对比板 `B2_grass_compare.jpg` / `B4_trees_compare.jpg` / `B4_debris_compare.jpg` / 两张 1×2× 场景；样张板 `preview_grassa.jpg` / `preview_treepinea.jpg`。
+- **接入**：32 张 LOD 回填运行时（草 256、树 512、碎石 256）；母版/LOD 在 `game/assets_map_master/p2/`；旧 32/64 备份 `game/assets_map_rollback/p2/`；`p2_manifest.json` 逐张 sha256/任务/alpha；`p2_plan.json` 32 条 applied + `p2_prompts.json`；`.import` 统一 Lossless+mipmaps+size_limit=0+detect_3d=0。
+- **代码**：`MapView._stamp_tree_sprites` 对 512 树按 64/512=0.125 缩放（世界视觉仍 64×64）；草/碎石沿用 MapHdLod（含 256 整层 256/0.125）；`asset_declarations.json` 增 `plant_tree_hd(512)`/`plant_decor_hd(256)`/`debris_hd(256)`；`asset_index_builder` 草/树 hint 改按声明语义（不再按 size>32 猜树）。P0/P1 hd_plan/hd_prompts 67 条与 5 锚点未动。
+- **生成物/指纹**：`asset_index.json`/`tile_colors.json`/`editor_assets.json`/`map_editor.html` 重生成；草 HD 15/旧 32 26、树 HD 14、碎石 HD 3；6 卷 `volume_fingerprints.json` 重签。
+- **守卫/验收**：新增 `test_p2_assets.gd` 15/0；`test_map_assets` 20/0、`test_map_view` 34/0、`test_asset_declarations` 159/0、`test_volume_fingerprints` 25/0、`test_asset_index_fresh` 8/0、`test_generated_data_fresh.mjs` 3/0、Python 59/59；全量 **357 套件 / 12,138 断言 / 0 失败 / WALL 107.4s**（ARCH/FRESH/COMMIT=PASS，SMOKE=0；首次全量因并行导入竞态/负载出现 5 个失败，单独复跑全绿）。`check_volumes -Scope shared` 结果见提交正文/交接。
+- **未验证**：真实窗口游戏内实拍未做（按 1×/2× 场景对比板与 headless 全量为准）。

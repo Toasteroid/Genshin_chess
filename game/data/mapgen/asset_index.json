@@ -543,8 +543,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/ambrosiaimmature/ambrosia.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -557,8 +557,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -571,8 +571,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/astragalus/astragalusa.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -585,8 +585,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/astragalus/astragalusb.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -613,8 +613,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/burnedtree/burnedtreea.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -627,8 +627,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/burnedtree/burnedtreeb.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -641,8 +641,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/bush/bush.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -655,8 +655,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/bush_leafless/bush_leafless.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -739,8 +739,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/dandelion/dandelionb.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -753,8 +753,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/dandelion/dandelionc.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -795,8 +795,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/grass/grassa.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -809,8 +809,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/grass_leafless/grassa_leafless.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -823,8 +823,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/haygrass/haygrassa.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -837,8 +837,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/healroot/healroot.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -865,8 +865,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/moss/mossa.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -977,8 +977,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/raspberryimmature/raspberrybusha.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -991,8 +991,8 @@
       "overflow": "none",
       "path": "res://assets/ui/plant/raspberryplant/raspberrybusha.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -1117,8 +1117,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treebirch/treebircha.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1131,8 +1131,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1145,8 +1145,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treececropia/treececropiaa.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1159,8 +1159,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treeoak/treeoaka.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1173,8 +1173,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treeoak/treeoakb.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1187,8 +1187,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1201,8 +1201,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1215,8 +1215,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treepine/treepinea.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1229,8 +1229,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treepoplar/treepoplara.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1243,8 +1243,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1257,8 +1257,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treeteak/treeteaka.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1271,8 +1271,8 @@
       "overflow": "up",
       "path": "res://assets/ui/plant/treeteak/treeteakb.png",
       "size": [
-        64,
-        64
+        512,
+        512
       ]
     },
     {
@@ -1285,8 +1285,8 @@
       "overflow": "none",
       "path": "res://assets/ui/debris/debrisstone_a.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -1299,8 +1299,8 @@
       "overflow": "none",
       "path": "res://assets/ui/debris/debrisstone_b.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -1313,8 +1313,8 @@
       "overflow": "none",
       "path": "res://assets/ui/debris/debrisstone_c.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {

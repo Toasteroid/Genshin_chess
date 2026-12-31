@@ -1,0 +1,962 @@
+[
+  {
+    "id": "ambrosia_leafless",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexof8467bc",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\ambrosia_leafless_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\ambrosia_leafless_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\ambrosia_leafless_lod256.png",
+    "transparent": 91.6,
+    "opaque": 6.3,
+    "corners": [
+      0,
+      0,
+      0,
+      13
+    ],
+    "bbox": [
+      116,
+      89,
+      1930,
+      1967
+    ],
+    "bottom_margin": 80,
+    "center_x": 1023,
+    "mean": [
+      175.8,
+      175.1,
+      164.1
+    ],
+    "gates": []
+  },
+  {
+    "id": "ambrosiaimmature_ambrosia",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexp5875d51",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\ambrosiaimmature_ambrosia_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\ambrosiaimmature_ambrosia_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\ambrosiaimmature_ambrosia_lod256.png",
+    "transparent": 74.6,
+    "opaque": 23.6,
+    "corners": [
+      0,
+      0,
+      0,
+      14
+    ],
+    "bbox": [
+      94,
+      392,
+      1952,
+      1662
+    ],
+    "bottom_margin": 385,
+    "center_x": 1023,
+    "mean": [
+      140.6,
+      157.4,
+      141.8
+    ],
+    "gates": []
+  },
+  {
+    "id": "astragalusa",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexpaa0cadc",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\astragalusa_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\astragalusa_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\astragalusa_lod256.png",
+    "transparent": 75.2,
+    "opaque": 22.8,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      154,
+      324,
+      1893,
+      1739
+    ],
+    "bottom_margin": 308,
+    "center_x": 1024,
+    "mean": [
+      148.0,
+      165.5,
+      148.1
+    ],
+    "gates": []
+  },
+  {
+    "id": "astragalusb",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexo942be04",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\astragalusb_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\astragalusb_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\astragalusb_lod256.png",
+    "transparent": 87.6,
+    "opaque": 11.5,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      436,
+      330,
+      1594,
+      1715
+    ],
+    "bottom_margin": 332,
+    "center_x": 1015,
+    "mean": [
+      178.7,
+      188.4,
+      170.9
+    ],
+    "gates": []
+  },
+  {
+    "id": "bush",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexo4cdf8f2",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\bush_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\bush_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\bush_lod256.png",
+    "transparent": 62.3,
+    "opaque": 37.2,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      136,
+      429,
+      1918,
+      1918
+    ],
+    "bottom_margin": 129,
+    "center_x": 1027,
+    "mean": [
+      133.4,
+      147.4,
+      131.7
+    ],
+    "gates": []
+  },
+  {
+    "id": "bush_leafless",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexp0534cf7",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\bush_leafless_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\bush_leafless_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\bush_leafless_lod256.png",
+    "transparent": 79.8,
+    "opaque": 14.8,
+    "corners": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "bbox": [
+      85,
+      273,
+      1959,
+      1780
+    ],
+    "bottom_margin": 267,
+    "center_x": 1022,
+    "mean": [
+      147.0,
+      154.6,
+      152.6
+    ],
+    "gates": []
+  },
+  {
+    "id": "dandelionb",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexnz3296d8",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\dandelionb_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\dandelionb_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\dandelionb_lod256.png",
+    "transparent": 85.5,
+    "opaque": 13.1,
+    "corners": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "bbox": [
+      388,
+      306,
+      1666,
+      1729
+    ],
+    "bottom_margin": 318,
+    "center_x": 1027,
+    "mean": [
+      191.1,
+      197.2,
+      179.6
+    ],
+    "gates": []
+  },
+  {
+    "id": "dandelionc",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexpm065983",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\dandelionc_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\dandelionc_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\dandelionc_lod256.png",
+    "transparent": 89.2,
+    "opaque": 10.2,
+    "corners": [
+      0,
+      0,
+      0,
+      10
+    ],
+    "bbox": [
+      371,
+      412,
+      1663,
+      1689
+    ],
+    "bottom_margin": 358,
+    "center_x": 1017,
+    "mean": [
+      172.4,
+      179.0,
+      158.0
+    ],
+    "gates": []
+  },
+  {
+    "id": "grassa_leafless",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexovebc6c8",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\grassa_leafless_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\grassa_leafless_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\grassa_leafless_lod256.png",
+    "transparent": 82.3,
+    "opaque": 15.4,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      196,
+      297,
+      1850,
+      1747
+    ],
+    "bottom_margin": 300,
+    "center_x": 1023,
+    "mean": [
+      198.9,
+      190.2,
+      165.5
+    ],
+    "gates": []
+  },
+  {
+    "id": "haygrassa",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexnl764bc4",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\haygrassa_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\haygrassa_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\haygrassa_lod256.png",
+    "transparent": 84.2,
+    "opaque": 13.7,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      459,
+      298,
+      1623,
+      1732
+    ],
+    "bottom_margin": 315,
+    "center_x": 1041,
+    "mean": [
+      178.6,
+      180.9,
+      162.2
+    ],
+    "gates": []
+  },
+  {
+    "id": "healroot",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexnt7a33ae",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\healroot_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\healroot_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\healroot_lod256.png",
+    "transparent": 75.7,
+    "opaque": 23.6,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      237,
+      207,
+      1820,
+      1878
+    ],
+    "bottom_margin": 169,
+    "center_x": 1028,
+    "mean": [
+      124.6,
+      142.1,
+      136.1
+    ],
+    "gates": []
+  },
+  {
+    "id": "mossa",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexpf231b30",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\mossa_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\mossa_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\mossa_lod256.png",
+    "transparent": 58.0,
+    "opaque": 41.7,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      97,
+      566,
+      1883,
+      1877
+    ],
+    "bottom_margin": 170,
+    "center_x": 990,
+    "mean": [
+      133.9,
+      141.4,
+      118.7
+    ],
+    "gates": []
+  },
+  {
+    "id": "raspberryimmature_raspberrybusha",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexop8de056",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\raspberryimmature_raspberrybusha_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\raspberryimmature_raspberrybusha_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\raspberryimmature_raspberrybusha_lod256.png",
+    "transparent": 59.7,
+    "opaque": 38.1,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      83,
+      286,
+      1846,
+      1845
+    ],
+    "bottom_margin": 202,
+    "center_x": 964,
+    "mean": [
+      131.8,
+      144.2,
+      124.2
+    ],
+    "gates": []
+  },
+  {
+    "id": "raspberryplant_raspberrybusha",
+    "kind": "grass",
+    "batch": "B2",
+    "job": "imybiexok9b6808",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\raspberryplant_raspberrybusha_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\raspberryplant_raspberrybusha_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\raspberryplant_raspberrybusha_lod256.png",
+    "transparent": 55.8,
+    "opaque": 42.7,
+    "corners": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "bbox": [
+      77,
+      283,
+      1850,
+      1859
+    ],
+    "bottom_margin": 188,
+    "center_x": 964,
+    "mean": [
+      142.1,
+      141.9,
+      132.1
+    ],
+    "gates": []
+  },
+  {
+    "id": "debrisstone_a",
+    "kind": "debris",
+    "batch": "B4",
+    "job": "imybiexru6552b4",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\debrisstone_a_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\debrisstone_a_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\debrisstone_a_lod256.png",
+    "transparent": 79.3,
+    "opaque": 20.6,
+    "corners": [
+      0,
+      0,
+      0,
+      9
+    ],
+    "bbox": [
+      334,
+      514,
+      1716,
+      1562
+    ],
+    "bottom_margin": 485,
+    "center_x": 1025,
+    "mean": [
+      164.3,
+      162.2,
+      160.0
+    ],
+    "gates": []
+  },
+  {
+    "id": "debrisstone_b",
+    "kind": "debris",
+    "batch": "B4",
+    "job": "imybiexs14e8e47",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\debrisstone_b_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\debrisstone_b_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\debrisstone_b_lod256.png",
+    "transparent": 87.5,
+    "opaque": 12.3,
+    "corners": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "bbox": [
+      404,
+      691,
+      1599,
+      1369
+    ],
+    "bottom_margin": 678,
+    "center_x": 1002,
+    "mean": [
+      165.0,
+      164.3,
+      164.2
+    ],
+    "gates": []
+  },
+  {
+    "id": "debrisstone_c",
+    "kind": "debris",
+    "batch": "B4",
+    "job": "imybiexs7a4df45",
+    "runtime_size": 256,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\debrisstone_c_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\debrisstone_c_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\debrisstone_c_lod256.png",
+    "transparent": 79.8,
+    "opaque": 20.1,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      358,
+      533,
+      1687,
+      1512
+    ],
+    "bottom_margin": 535,
+    "center_x": 1022,
+    "mean": [
+      164.2,
+      163.6,
+      162.6
+    ],
+    "gates": []
+  },
+  {
+    "id": "burnedtreea",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexri039a1f",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\burnedtreea_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\burnedtreea_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\burnedtreea_lod512.png",
+    "transparent": 86.2,
+    "opaque": 13.4,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      546,
+      90,
+      1503,
+      1957
+    ],
+    "bottom_margin": 90,
+    "center_x": 1024,
+    "mean": [
+      68.4,
+      69.1,
+      74.2
+    ],
+    "gates": []
+  },
+  {
+    "id": "burnedtreeb",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexr5e055d2",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\burnedtreeb_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\burnedtreeb_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\burnedtreeb_lod512.png",
+    "transparent": 75.2,
+    "opaque": 24.0,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      341,
+      69,
+      1706,
+      1975
+    ],
+    "bottom_margin": 72,
+    "center_x": 1024,
+    "mean": [
+      108.6,
+      104.0,
+      100.8
+    ],
+    "gates": []
+  },
+  {
+    "id": "treebircha",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexq84db0b3",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treebircha_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treebircha_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treebircha_lod512.png",
+    "transparent": 65.9,
+    "opaque": 33.5,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      249,
+      61,
+      1718,
+      1972
+    ],
+    "bottom_margin": 75,
+    "center_x": 984,
+    "mean": [
+      162.1,
+      171.2,
+      161.9
+    ],
+    "gates": []
+  },
+  {
+    "id": "treebircha_leafless",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexqed09c5d",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treebircha_leafless_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treebircha_leafless_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treebircha_leafless_lod512.png",
+    "transparent": 89.0,
+    "opaque": 7.7,
+    "corners": [
+      0,
+      0,
+      0,
+      10
+    ],
+    "bbox": [
+      349,
+      69,
+      1706,
+      1959
+    ],
+    "bottom_margin": 88,
+    "center_x": 1028,
+    "mean": [
+      159.6,
+      168.4,
+      177.6
+    ],
+    "gates": []
+  },
+  {
+    "id": "treececropiaa",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexpx4fc36d",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treececropiaa_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treececropiaa_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treececropiaa_lod512.png",
+    "transparent": 79.5,
+    "opaque": 19.4,
+    "corners": [
+      0,
+      0,
+      0,
+      10
+    ],
+    "bbox": [
+      193,
+      189,
+      1812,
+      2047
+    ],
+    "bottom_margin": 0,
+    "center_x": 1002,
+    "mean": [
+      143.7,
+      154.2,
+      144.0
+    ],
+    "gates": []
+  },
+  {
+    "id": "treeoak_leaflessa",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexqy15e13c",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treeoak_leaflessa_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treeoak_leaflessa_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treeoak_leaflessa_lod512.png",
+    "transparent": 73.9,
+    "opaque": 23.2,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      17,
+      41,
+      2024,
+      2032
+    ],
+    "bottom_margin": 15,
+    "center_x": 1020,
+    "mean": [
+      137.0,
+      139.9,
+      143.5
+    ],
+    "gates": []
+  },
+  {
+    "id": "treeoak_leaflessb",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexpse08902",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treeoak_leaflessb_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treeoak_leaflessb_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treeoak_leaflessb_lod512.png",
+    "transparent": 79.7,
+    "opaque": 18.6,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      106,
+      188,
+      1940,
+      1892
+    ],
+    "bottom_margin": 155,
+    "center_x": 1023,
+    "mean": [
+      114.9,
+      119.1,
+      125.8
+    ],
+    "gates": []
+  },
+  {
+    "id": "treeoaka",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexqoeac767",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treeoaka_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treeoaka_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treeoaka_lod512.png",
+    "transparent": 68.8,
+    "opaque": 30.2,
+    "corners": [
+      0,
+      0,
+      0,
+      10
+    ],
+    "bbox": [
+      203,
+      183,
+      1844,
+      1819
+    ],
+    "bottom_margin": 228,
+    "center_x": 1024,
+    "mean": [
+      132.9,
+      141.3,
+      130.0
+    ],
+    "gates": []
+  },
+  {
+    "id": "treeoakb",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexqt264d0d",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treeoakb_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treeoakb_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treeoakb_lod512.png",
+    "transparent": 60.0,
+    "opaque": 39.2,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      104,
+      172,
+      1940,
+      1876
+    ],
+    "bottom_margin": 171,
+    "center_x": 1022,
+    "mean": [
+      136.1,
+      145.4,
+      140.3
+    ],
+    "gates": []
+  },
+  {
+    "id": "treepoplar_leaflessa",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexro09bfba",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treepoplar_leaflessa_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treepoplar_leaflessa_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treepoplar_leaflessa_lod512.png",
+    "transparent": 91.2,
+    "opaque": 7.5,
+    "corners": [
+      0,
+      0,
+      0,
+      11
+    ],
+    "bbox": [
+      587,
+      119,
+      1466,
+      1923
+    ],
+    "bottom_margin": 124,
+    "center_x": 1026,
+    "mean": [
+      155.0,
+      157.5,
+      160.7
+    ],
+    "gates": []
+  },
+  {
+    "id": "treepoplara",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexrb5a1581",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treepoplara_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treepoplara_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treepoplara_lod512.png",
+    "transparent": 79.7,
+    "opaque": 19.5,
+    "corners": [
+      0,
+      0,
+      0,
+      9
+    ],
+    "bbox": [
+      660,
+      15,
+      1386,
+      2032
+    ],
+    "bottom_margin": 15,
+    "center_x": 1023,
+    "mean": [
+      126.6,
+      137.2,
+      126.1
+    ],
+    "gates": []
+  },
+  {
+    "id": "treeteaka",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexqj755ffc",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treeteaka_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treeteaka_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treeteaka_lod512.png",
+    "transparent": 69.9,
+    "opaque": 28.9,
+    "corners": [
+      0,
+      0,
+      0,
+      9
+    ],
+    "bbox": [
+      91,
+      61,
+      1812,
+      1829
+    ],
+    "bottom_margin": 218,
+    "center_x": 952,
+    "mean": [
+      114.3,
+      125.4,
+      119.6
+    ],
+    "gates": []
+  },
+  {
+    "id": "treeteakb",
+    "kind": "tree",
+    "batch": "B4",
+    "job": "imybiexq2e7809c",
+    "runtime_size": 512,
+    "raw": "doc\\P2植被波_样张\\batch\\raw\\treeteakb_raw.png",
+    "master": "doc\\P2植被波_样张\\batch\\masters\\treeteakb_master.png",
+    "lod": "doc\\P2植被波_样张\\batch\\lod\\treeteakb_lod512.png",
+    "transparent": 68.4,
+    "opaque": 30.9,
+    "corners": [
+      0,
+      0,
+      0,
+      12
+    ],
+    "bbox": [
+      231,
+      247,
+      1781,
+      1838
+    ],
+    "bottom_margin": 209,
+    "center_x": 1006,
+    "mean": [
+      126.4,
+      139.0,
+      133.5
+    ],
+    "gates": []
+  }
+]

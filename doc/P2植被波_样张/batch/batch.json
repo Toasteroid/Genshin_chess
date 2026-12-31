@@ -1,0 +1,392 @@
+[
+  {
+    "id": "haygrassa",
+    "prompt_id": "P2_haygrassa",
+    "old_path": "assets/ui/plant/haygrass/haygrassa.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\haygrassa.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\haygrassa_old512.png"
+  },
+  {
+    "id": "healroot",
+    "prompt_id": "P2_healroot",
+    "old_path": "assets/ui/plant/healroot/healroot.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\healroot.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\healroot_old512.png"
+  },
+  {
+    "id": "dandelionb",
+    "prompt_id": "P2_dandelionb",
+    "old_path": "assets/ui/plant/dandelion/dandelionb.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\dandelionb.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\dandelionb_old512.png"
+  },
+  {
+    "id": "bush",
+    "prompt_id": "P2_bush",
+    "old_path": "assets/ui/plant/bush/bush.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\bush.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\bush_old512.png"
+  },
+  {
+    "id": "astragalusb",
+    "prompt_id": "P2_astragalusb",
+    "old_path": "assets/ui/plant/astragalus/astragalusb.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\astragalusb.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\astragalusb_old512.png"
+  },
+  {
+    "id": "ambrosia_leafless",
+    "prompt_id": "P2_ambrosia_leafless",
+    "old_path": "assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\ambrosia_leafless.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\ambrosia_leafless_old512.png"
+  },
+  {
+    "id": "raspberryplant_raspberrybusha",
+    "prompt_id": "P2_raspberryplant_raspberrybusha",
+    "old_path": "assets/ui/plant/raspberryplant/raspberrybusha.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\raspberryplant_raspberrybusha.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\raspberryplant_raspberrybusha_old512.png"
+  },
+  {
+    "id": "raspberryimmature_raspberrybusha",
+    "prompt_id": "P2_raspberryimmature_raspberrybusha",
+    "old_path": "assets/ui/plant/raspberryimmature/raspberrybusha.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\raspberryimmature_raspberrybusha.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\raspberryimmature_raspberrybusha_old512.png"
+  },
+  {
+    "id": "grassa_leafless",
+    "prompt_id": "P2_grassa_leafless",
+    "old_path": "assets/ui/plant/grass_leafless/grassa_leafless.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\grassa_leafless.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\grassa_leafless_old512.png"
+  },
+  {
+    "id": "bush_leafless",
+    "prompt_id": "P2_bush_leafless",
+    "old_path": "assets/ui/plant/bush_leafless/bush_leafless.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\bush_leafless.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\bush_leafless_old512.png"
+  },
+  {
+    "id": "ambrosiaimmature_ambrosia",
+    "prompt_id": "P2_ambrosiaimmature_ambrosia",
+    "old_path": "assets/ui/plant/ambrosiaimmature/ambrosia.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\ambrosiaimmature_ambrosia.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\ambrosiaimmature_ambrosia_old512.png"
+  },
+  {
+    "id": "astragalusa",
+    "prompt_id": "P2_astragalusa",
+    "old_path": "assets/ui/plant/astragalus/astragalusa.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\astragalusa.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\astragalusa_old512.png"
+  },
+  {
+    "id": "mossa",
+    "prompt_id": "P2_mossa",
+    "old_path": "assets/ui/plant/moss/mossa.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\mossa.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\mossa_old512.png"
+  },
+  {
+    "id": "dandelionc",
+    "prompt_id": "P2_dandelionc",
+    "old_path": "assets/ui/plant/dandelion/dandelionc.png",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\dandelionc.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\dandelionc_old512.png"
+  },
+  {
+    "id": "treeoak_leaflessb",
+    "prompt_id": "P2_treeoak_leaflessb",
+    "old_path": "assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treeoak_leaflessb.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treeoak_leaflessb_old512.png"
+  },
+  {
+    "id": "treececropiaa",
+    "prompt_id": "P2_treececropiaa",
+    "old_path": "assets/ui/plant/treececropia/treececropiaa.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treececropiaa.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treececropiaa_old512.png"
+  },
+  {
+    "id": "treeteakb",
+    "prompt_id": "P2_treeteakb",
+    "old_path": "assets/ui/plant/treeteak/treeteakb.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treeteakb.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treeteakb_old512.png"
+  },
+  {
+    "id": "treebircha",
+    "prompt_id": "P2_treebircha",
+    "old_path": "assets/ui/plant/treebirch/treebircha.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treebircha.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treebircha_old512.png"
+  },
+  {
+    "id": "treebircha_leafless",
+    "prompt_id": "P2_treebircha_leafless",
+    "old_path": "assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treebircha_leafless.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treebircha_leafless_old512.png"
+  },
+  {
+    "id": "treeteaka",
+    "prompt_id": "P2_treeteaka",
+    "old_path": "assets/ui/plant/treeteak/treeteaka.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treeteaka.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treeteaka_old512.png"
+  },
+  {
+    "id": "treeoaka",
+    "prompt_id": "P2_treeoaka",
+    "old_path": "assets/ui/plant/treeoak/treeoaka.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treeoaka.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treeoaka_old512.png"
+  },
+  {
+    "id": "treeoakb",
+    "prompt_id": "P2_treeoakb",
+    "old_path": "assets/ui/plant/treeoak/treeoakb.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treeoakb.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treeoakb_old512.png"
+  },
+  {
+    "id": "treeoak_leaflessa",
+    "prompt_id": "P2_treeoak_leaflessa",
+    "old_path": "assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treeoak_leaflessa.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treeoak_leaflessa_old512.png"
+  },
+  {
+    "id": "burnedtreeb",
+    "prompt_id": "P2_burnedtreeb",
+    "old_path": "assets/ui/plant/burnedtree/burnedtreeb.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\burnedtreeb.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\burnedtreeb_old512.png"
+  },
+  {
+    "id": "treepoplara",
+    "prompt_id": "P2_treepoplara",
+    "old_path": "assets/ui/plant/treepoplar/treepoplara.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treepoplara.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treepoplara_old512.png"
+  },
+  {
+    "id": "burnedtreea",
+    "prompt_id": "P2_burnedtreea",
+    "old_path": "assets/ui/plant/burnedtree/burnedtreea.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\burnedtreea.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\burnedtreea_old512.png"
+  },
+  {
+    "id": "treepoplar_leaflessa",
+    "prompt_id": "P2_treepoplar_leaflessa",
+    "old_path": "assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\treepoplar_leaflessa.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\treepoplar_leaflessa_old512.png"
+  },
+  {
+    "id": "debrisstone_a",
+    "prompt_id": "P2_debrisstone_a",
+    "old_path": "assets/ui/debris/debrisstone_a.png",
+    "kind": "debris",
+    "batch": "B4",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\debrisstone_a.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\debrisstone_a_old512.png"
+  },
+  {
+    "id": "debrisstone_b",
+    "prompt_id": "P2_debrisstone_b",
+    "old_path": "assets/ui/debris/debrisstone_b.png",
+    "kind": "debris",
+    "batch": "B4",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\debrisstone_b.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\debrisstone_b_old512.png"
+  },
+  {
+    "id": "debrisstone_c",
+    "prompt_id": "P2_debrisstone_c",
+    "old_path": "assets/ui/debris/debrisstone_c.png",
+    "kind": "debris",
+    "batch": "B4",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\P2植被波_样张\\batch\\prompts\\debrisstone_c.txt",
+    "ref_old": "doc\\P2植被波_样张\\batch\\refs\\debrisstone_c_old512.png"
+  }
+]

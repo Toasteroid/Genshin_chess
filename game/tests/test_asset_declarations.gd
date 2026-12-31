@@ -48,7 +48,7 @@ func _test_table_shape(table: Dictionary) -> void:
 	_eq("cell_px", int(table.get("cell_px", 0)), 32)
 	_eq("anchor", str(table.get("anchor", "")), "top_left")
 	var rules: Array = table.get("rules", [])
-	_eq("规则条数", rules.size(), 21)   # 12 + 水域三条 + 门 + 碎石 + 污渍 + 靶子（2026-11-29）+ void 镂空地形格（2026-12-31）
+	_eq("规则条数", rules.size(), 24)   # 21 + P2 高清 plant_tree_hd(512) / plant_decor_hd(256) / debris_hd(256)（2026-12-31）
 	var ids: Array[String] = []
 	for rule: Variant in rules:
 		ids.append(str((rule as Dictionary).get("id", "")))
@@ -103,10 +103,17 @@ func _test_spot_checks(table: Dictionary, sizes: Dictionary) -> void:
 	_expect(table, sizes, "res://assets/ui/wall/wall_atlas_smooth/r0c3.png", "full_cover", "IMPASSABLE_COVER", 1, 1)
 	_expect(table, sizes, "res://assets/ui/wall/rockflecked_atlas_m/r0c3.png", "lava_wall", "BLOCKER", 1, 1)
 	_expect(table, sizes, "res://assets/ui/wall/sandbags_atlas/r0c3.png", "half_cover", "PASSABLE_COVER", 1, 1)
-	# 植物：32×32 装饰 / 64×64 树全身掩体且只占 1×1
+	# 植物：32×32 装饰 / 64×64 树全身掩体且只占 1×1；P2 高清 256 草 / 512 树沿用同一语义
 	_expect(table, sizes, "res://assets/ui/plant/dandelion/dandelion.png", "decor", "OPEN", 1, 1)
 	_expect(table, sizes, "res://assets/ui/plant/treeoak/treeoaka.png", "full_cover", "IMPASSABLE_COVER", 1, 1)
 	_check("树声明了向上溢出", _entry(sizes, table, "res://assets/ui/plant/treeoak/treeoaka.png").get("overflow", "") == "up")
+	_expect(table, sizes, "res://assets/ui/plant/dandelion/dandelionb.png", "decor", "OPEN", 1, 1)
+	_check("P2 高清草 256 声明为 1×1 装饰、无溢出",
+		_entry(sizes, table, "res://assets/ui/plant/dandelion/dandelionb.png").get("overflow", "") == "none")
+	_expect(table, sizes, "res://assets/ui/plant/grass/grassa.png", "decor", "OPEN", 1, 1)
+	_expect(table, sizes, "res://assets/ui/plant/treepine/treepinea.png", "full_cover", "IMPASSABLE_COVER", 1, 1)
+	_check("P2 高清树 512 仍声明向上溢出",
+		_entry(sizes, table, "res://assets/ui/plant/treepine/treepinea.png").get("overflow", "") == "up")
 	# 装饰既然等于空地，就不能被当成掩体（反过来说：OPEN 的 is_cover 为 false）
 	_check("装饰(OPEN)不算掩体", not CellKind.is_cover(CellKind.Type.OPEN))
 	_check("装饰(OPEN)不挡视线也不挡路",
@@ -145,7 +152,8 @@ func _test_negatives(table: Dictionary, assets: Array) -> void:
 		if str(asset["path"]).begins_with("res://assets/ui/plant/"):
 			plant_assets.append(asset)
 	var report: Dictionary = AssetDeclarations.audit(broken, plant_assets)
-	_eq("反例：删掉 plant_decor 后未声明数量", (report["unmatched"] as Array).size(), 41)
+	# P2 后：plant_decor(32) 只剩 26 张旧草（20 张 B3 已上场 + 6 张未上场）；256 高清草走 plant_decor_hd，树走 tree_hd。
+	_eq("反例：删掉 plant_decor 后未声明数量", (report["unmatched"] as Array).size(), 26)
 	# 5) 合法条目必须返回空串（与反例成对，防止"永远报错"的假通过）
 	_eq("正例：合法条目无错误",
 		AssetDeclarations.validate(table, {"kind": "OPEN"}, Vector2i(32, 32)), "")

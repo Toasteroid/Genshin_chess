@@ -52,19 +52,20 @@ func _initialize() -> void:
 			bad_ground.append(path.get_file())
 		if hint == "ground" and kind == "BLOCKER" and not _all_transparent(path):
 			bad_void.append(path.get_file())
-		if hint == "grass" and (int(size[0]) != 32 or kind != "OPEN"):
+		# P2 植被波：草 15 张 HD 256、其余旧 32；树全部 HD 512；碎石全部 HD 256。
+		if hint == "grass" and (not (int(size[0]) == 32 or int(size[0]) == 256) or kind != "OPEN"):
 			bad_grass.append(path.get_file())
-		if hint == "tree" and (int(size[0]) != 64 or kind != "IMPASSABLE_COVER"):
+		if hint == "tree" and (not (int(size[0]) == 64 or int(size[0]) == 512) or kind != "IMPASSABLE_COVER"):
 			bad_tree.append(path.get_file())
-		if hint == "debris" and int(size[0]) != 32:
+		if hint == "debris" and (not (int(size[0]) == 32 or int(size[0]) == 256) or kind != "OPEN"):
 			bad_debris.append(path.get_file())
 	_check("所有 layer_hint 合法（非法：%s）" % str(bad_hints), bad_hints.is_empty())
 	_check("所有素材路径都存在（缺 %d）" % bad_paths.size(), bad_paths.is_empty())
 	_check("地基层：36 张，32×32 或 P0 高清 256×256（逻辑 1×1），OPEN / DEEP_WATER / BLOCKER（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 36 and bad_ground.is_empty())
 	_check("地基层的 BLOCKER 都是镂空格（全透明贴图；异常 %s）" % str(bad_void), bad_void.is_empty())
-	_check("草层：32×32，OPEN（异常 %s）" % str(bad_grass), int(by_hint.get("grass", 0)) > 0 and bad_grass.is_empty())
-	_check("树层：64×64，全身掩体（异常 %s）" % str(bad_tree), int(by_hint.get("tree", 0)) > 0 and bad_tree.is_empty())
-	_check("碎石：3 张，32×32（异常 %s）" % str(bad_debris), int(by_hint.get("debris", 0)) == 3 and bad_debris.is_empty())
+	_check("草层：32×32 或 P2 高清 256×256，OPEN（异常 %s）" % str(bad_grass), int(by_hint.get("grass", 0)) > 0 and bad_grass.is_empty())
+	_check("树层：64×64 或 P2 高清 512×512，全身掩体（异常 %s）" % str(bad_tree), int(by_hint.get("tree", 0)) > 0 and bad_tree.is_empty())
+	_check("碎石：3 张，32×32 或 P2 高清 256×256，OPEN（异常 %s）" % str(bad_debris), int(by_hint.get("debris", 0)) == 3 and bad_debris.is_empty())
 	# 2026-12-31 第一批 P0 回填：14 张地基层为 256 LOD；其余 22 张旧地基层仍 32。
 	var hd_ground: int = 0
 	var old_ground: int = 0
@@ -90,6 +91,60 @@ func _initialize() -> void:
 				and imp_text.contains("process/size_limit=0") and imp_text.contains("detect_3d/compress_to=0")):
 			bad_import.append(hd_name)
 	_check("P0 高清导入设置：Lossless + mipmaps + size_limit=0 + detect_3d=0（异常 %s）" % str(bad_import), bad_import.is_empty())
+	# 2026-12-31 P2 植被波：草 15 张 256、树 14 张 512、碎石 3 张 256；旧 32/64 进 rollback。
+	var hd_grass: int = 0
+	var old_grass: int = 0
+	var hd_tree: int = 0
+	var old_tree: int = 0
+	var hd_debris: int = 0
+	var old_debris: int = 0
+	for entry3: Dictionary in assets:
+		var h3: String = str(entry3.get("layer_hint", ""))
+		var s3: int = int((entry3.get("size", [0, 0]) as Array)[0])
+		if h3 == "grass":
+			if s3 == 256:
+				hd_grass += 1
+			else:
+				old_grass += 1
+		elif h3 == "tree":
+			if s3 == 512:
+				hd_tree += 1
+			else:
+				old_tree += 1
+		elif h3 == "debris":
+			if s3 == 256:
+				hd_debris += 1
+			else:
+				old_debris += 1
+	_check("P2 草层 HD 256 = 15 / 旧 32 = 26（实际 %d / %d；20 张 B3 + 6 张未上场）" % [hd_grass, old_grass], hd_grass == 15 and old_grass == 26)
+	_check("P2 树层 HD 512 = 14 / 旧 64 = 0（实际 %d / %d）" % [hd_tree, old_tree], hd_tree == 14 and old_tree == 0)
+	_check("P2 碎石 HD 256 = 3 / 旧 32 = 0（实际 %d / %d）" % [hd_debris, old_debris], hd_debris == 3 and old_debris == 0)
+	var p2_manifest_path: String = "res://tools/map_assets/p2_manifest.json"
+	_check("P2 清单存在", FileAccess.file_exists(p2_manifest_path))
+	if FileAccess.file_exists(p2_manifest_path):
+		var p2m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(p2_manifest_path))
+		var p2_assets: Dictionary = p2m.get("assets", {})
+		var bad_p2: Array[String] = []
+		for path2: String in p2_assets.keys():
+			var rec: Dictionary = p2_assets[path2]
+			var rt: int = int((rec.get("runtime_size", [0, 0]) as Array)[0])
+			var imp2: String = str(path2) + ".import"
+			var txt2: String = FileAccess.get_file_as_string(imp2) if FileAccess.file_exists(imp2) else ""
+			if not (txt2.contains("compress/mode=0") and txt2.contains("mipmaps/generate=true")
+					and txt2.contains("process/size_limit=0") and txt2.contains("detect_3d/compress_to=0")):
+				bad_p2.append(path2.get_file() + ":import")
+			if not FileAccess.file_exists("res://assets_map_rollback/" + str(rec.get("rollback_rel", ""))):
+				bad_p2.append(path2.get_file() + ":rollback")
+			if not FileAccess.file_exists("res://assets_map_master/" + str(rec.get("master_rel", ""))):
+				bad_p2.append(path2.get_file() + ":master")
+			var abs_rt: String = ProjectSettings.globalize_path(path2)
+			if not FileAccess.file_exists(abs_rt):
+				bad_p2.append(path2.get_file() + ":runtime")
+			else:
+				var img2: Image = Image.load_from_file(abs_rt)
+				if img2 == null or img2.get_width() != rt or img2.get_height() != rt:
+					bad_p2.append(path2.get_file() + ":size")
+		_check("P2 清单 32 张齐全、导入/母版/回滚/运行时尺寸一致（异常 %s）" % str(bad_p2), p2_assets.size() == 32 and bad_p2.is_empty())
 	var debris_names: Array[String] = []
 	for entry: Dictionary in assets:
 		if str(entry.get("layer_hint", "")) == "debris":

@@ -1,0 +1,422 @@
+[
+  {
+    "id": "ambrosia_leafless",
+    "jobId": "imybiexof8467bc",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/ambrosia_leafless/ambrosia_leafless.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\ambrosia_leafless_raw.png"
+  },
+  {
+    "id": "ambrosiaimmature_ambrosia",
+    "jobId": "imybiexp5875d51",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/ambrosiaimmature/ambrosia.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\ambrosiaimmature_ambrosia_raw.png"
+  },
+  {
+    "id": "astragalusa",
+    "jobId": "imybiexpaa0cadc",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/astragalus/astragalusa.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\astragalusa_raw.png"
+  },
+  {
+    "id": "astragalusb",
+    "jobId": "imybiexo942be04",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/astragalus/astragalusb.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\astragalusb_raw.png"
+  },
+  {
+    "id": "burnedtreea",
+    "jobId": "imybiexri039a1f",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/burnedtree/burnedtreea.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\burnedtreea_raw.png"
+  },
+  {
+    "id": "burnedtreeb",
+    "jobId": "imybiexr5e055d2",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/burnedtree/burnedtreeb.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\burnedtreeb_raw.png"
+  },
+  {
+    "id": "bush",
+    "jobId": "imybiexo4cdf8f2",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/bush/bush.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\bush_raw.png"
+  },
+  {
+    "id": "bush_leafless",
+    "jobId": "imybiexp0534cf7",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/bush_leafless/bush_leafless.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\bush_leafless_raw.png"
+  },
+  {
+    "id": "dandelionb",
+    "jobId": "imybiexnz3296d8",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/dandelion/dandelionb.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\dandelionb_raw.png"
+  },
+  {
+    "id": "dandelionc",
+    "jobId": "imybiexpm065983",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/dandelion/dandelionc.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\dandelionc_raw.png"
+  },
+  {
+    "id": "debrisstone_a",
+    "jobId": "imybiexru6552b4",
+    "kind": "debris",
+    "batch": "B4",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/debris/debrisstone_a.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\debrisstone_a_raw.png"
+  },
+  {
+    "id": "debrisstone_b",
+    "jobId": "imybiexs14e8e47",
+    "kind": "debris",
+    "batch": "B4",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/debris/debrisstone_b.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\debrisstone_b_raw.png"
+  },
+  {
+    "id": "debrisstone_c",
+    "jobId": "imybiexs7a4df45",
+    "kind": "debris",
+    "batch": "B4",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/debris/debrisstone_c.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\debrisstone_c_raw.png"
+  },
+  {
+    "id": "grassa_leafless",
+    "jobId": "imybiexovebc6c8",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/grass_leafless/grassa_leafless.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\grassa_leafless_raw.png"
+  },
+  {
+    "id": "haygrassa",
+    "jobId": "imybiexnl764bc4",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/haygrass/haygrassa.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\haygrassa_raw.png"
+  },
+  {
+    "id": "healroot",
+    "jobId": "imybiexnt7a33ae",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/healroot/healroot.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\healroot_raw.png"
+  },
+  {
+    "id": "mossa",
+    "jobId": "imybiexpf231b30",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/moss/mossa.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\mossa_raw.png"
+  },
+  {
+    "id": "raspberryimmature_raspberrybusha",
+    "jobId": "imybiexop8de056",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/raspberryimmature/raspberrybusha.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\raspberryimmature_raspberrybusha_raw.png"
+  },
+  {
+    "id": "raspberryplant_raspberrybusha",
+    "jobId": "imybiexok9b6808",
+    "kind": "grass",
+    "batch": "B2",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "old_path": "assets/ui/plant/raspberryplant/raspberrybusha.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\raspberryplant_raspberrybusha_raw.png"
+  },
+  {
+    "id": "treebircha",
+    "jobId": "imybiexq84db0b3",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treebirch/treebircha.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treebircha_raw.png"
+  },
+  {
+    "id": "treebircha_leafless",
+    "jobId": "imybiexqed09c5d",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treebirch_leafless/treebircha_leafless.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treebircha_leafless_raw.png"
+  },
+  {
+    "id": "treececropiaa",
+    "jobId": "imybiexpx4fc36d",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treececropia/treececropiaa.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treececropiaa_raw.png"
+  },
+  {
+    "id": "treeoak_leaflessa",
+    "jobId": "imybiexqy15e13c",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treeoak_leafless/treeoak_leaflessa.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treeoak_leaflessa_raw.png"
+  },
+  {
+    "id": "treeoak_leaflessb",
+    "jobId": "imybiexpse08902",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treeoak_leafless/treeoak_leaflessb.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treeoak_leaflessb_raw.png"
+  },
+  {
+    "id": "treeoaka",
+    "jobId": "imybiexqoeac767",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treeoak/treeoaka.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treeoaka_raw.png"
+  },
+  {
+    "id": "treeoakb",
+    "jobId": "imybiexqt264d0d",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treeoak/treeoakb.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treeoakb_raw.png"
+  },
+  {
+    "id": "treepoplar_leaflessa",
+    "jobId": "imybiexro09bfba",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treepoplar_leafless/treepoplar_leaflessa.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treepoplar_leaflessa_raw.png"
+  },
+  {
+    "id": "treepoplara",
+    "jobId": "imybiexrb5a1581",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treepoplar/treepoplara.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treepoplara_raw.png"
+  },
+  {
+    "id": "treeteaka",
+    "jobId": "imybiexqj755ffc",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treeteak/treeteaka.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treeteaka_raw.png"
+  },
+  {
+    "id": "treeteakb",
+    "jobId": "imybiexq2e7809c",
+    "kind": "tree",
+    "batch": "B4",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "old_path": "assets/ui/plant/treeteak/treeteakb.png",
+    "ok": true,
+    "status": "ready",
+    "raw": "D:\\Genshin_chess\\doc\\P2植被波_样张\\batch\\raw\\treeteakb_raw.png"
+  }
+]
