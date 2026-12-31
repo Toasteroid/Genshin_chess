@@ -2460,3 +2460,13 @@
 - **提交 4（本提交）**：设计文档 §9 回填、game/tools/README.md 新节、DECISIONS 二〇一、REGRESSIONS 八十一、AI_V2_MEASUREMENTS §8、截图与 P0 复跑报告入库。
 - **终验**：SUITES=352 · TOTAL=11987 · FAILSUITES=0 · WALL=167.7s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；文档完整性 39/0；P0 复跑 P5+_P0体检_看板AI可视化后.json 与 P5_P0体检_复跑.json 逐字节一致；battle_flow_10 compare 71/0；volume_digest 并行 15/15 PASS（60.4s）；volume_fingerprints 通过；调度器自测 120/122（2 项托盘互斥环境失败与基线一致）；Node/E2E 以上全绿；AI 行为/数值/内容不变，基线不重签。
 - **文档**：AI升级执行文档/看板AI可视化与自动挂接_修改思路.md、看板_敌人AI分页截图.png、P5+_P0体检_看板AI可视化后.json；game/tools/README.md。
+
+## 2026-12-31 体验修复打包：敌方意图三角浮框、Vesna's Operation Room、掩体双命中率、AI 反抖动
+
+- **提交**：`5962f9e0` 敌方意图三角按钮+可拖动花边浮框；`ebbc891c` 掩体双色命中率；`29df2266` AI 日志全屏 Vesna's Operation Room；`75821c23` 素材引用收口 BattleStyle；`d30930b5` AI 近期落点高惩罚；本提交为 CHANGELOG/DECISIONS/设计稿收口与 test_cover_feedback.gd.uid。
+- **敌方意图**：移除敌人头顶金色短标签与旧右侧意图块、取消悬停自动弹出；`UnitView` 血条右侧白色黑边三角按钮（有护甲排护甲右侧，展开时尖端向左）；`EnemyIntentDetailPanel` 复用 `dialogue.chat_frame` 九宫格花边 + BattleGlass，金色「敌人定位」+ 既有意图/评分/承诺；首开在按钮右侧，可拖动并记住位置；同按钮收起、点另一敌人切换；查看模式可点；快照刷新/清空自动收起。守卫 test_ai_intent_ui 55/0、p4_evidence 38/0、onboarding 29/0、enemy_intent_icon 52/0。
+- **掩体闪避**：核实半掩体 +20%、全掩体（目标监视探身）+40% 生效；`AttackResolver` 用唯一 `_ranged_outcome` 计算实际与不计掩体两次（实际结算不变），`AttackPreview` 输出 `62%(82%)`；`BoardView` 改 RichTextLabel，实际命中率绿色、括号与无掩体值黄色；悬停与 InfoPanel 公式同步。守卫 test_cover_feedback 23/0（无掩体对照 0.819231 与去掉掩体一致）、attack_preview 66/0、attack_resolver 77/0、ui_battle_scene_flow 116/0。
+- **AI 日志全屏**：背景用户选定黑金战术指挥室 job `imyaxms13f64900` #0（人工审核）；标题填充底图 job `imyay5pdg1d232a` #0（自动审核）；标题 Vesna's Operation Room = 底图 + `data/ui/ai_log_title_mask.png` 字形蒙版 + `shaders/ai_log_title_mask.gdshader`；`AiDebugLogPanel` 重写为全屏三栏（时间轴/实时 17×11 小棋盘/决策详情+候选卡片），不暂停战斗、每 6 帧刷新、ESC/按钮返回、打开时收起意图浮框；`AiDecisionLog` 新增可选只读 actor_cell/path/candidates/skill_label；旧小面板退役；素材入 catalog provenance（212 文件/182 key）。守卫 test_ai_intent_ui 55/0、test_ai_log_overlay 12/0、catalog 47/0、ui_decoupling 135/0、dashboard_telemetry 51/0；1920×1080 实拍目检。
+- **AI 反抖动**：weights.json/AiWeights 新增 revisit_cell_penalty=80 / revisit_window_rounds=3 / revisit_memory_limit=4；`AiTacticalState.units[uid].recent_cells` 存 `[x,y,round]`（去重/上限/窗口/快照往返）；AiDriver 仅成功提交后记录出发格+落点；TacticalPosition 在 finalists 前扣分；强制例外=无新鲜可达落点时不扣，ghost 逃跑/无目标接敌候选不受阻；移除未使用的旧 _move_round/_move_from/_move_to 字段。守卫 test_ai_anti_jitter 20/0 + AI 专项 16 套全绿；weights 属 shared 内容 → 指纹 6 卷重签；行为变化 → battle_flow_10（10 局）与 volume_digest（5 卷）重签。
+- **门禁**：全量 **355 套件 / 12,071 断言 / 0 失败 / 132.5s**；ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；digest 并行 15/15 PASS（60.7s）；flow 71/0；volume_baselines 27/0；Node ARCH 25/0、doc integrity 39/0、fresh 3/0。
+- **文档**：新增 [体验修复设计稿](../../AI升级执行文档/体验修复_意图按钮_掩体反馈_防抖动_AI日志_修改思路.md)；STATE_OWNERS 新增全屏 AI 日志行、AI 反抖动记忆行（并恢复被工具读取截断的既有尾部条目）；DECISIONS 二〇二。

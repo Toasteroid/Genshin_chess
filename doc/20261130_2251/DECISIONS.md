@@ -4984,3 +4984,11 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **实现偏差（按架构守卫）**：观察者用只读 Godot 信号替代 Callable sink；遥测脚本从 scripts/systems/telemetry 调到 scripts/ui/battle/telemetry（ARCH_GUARD「systems 不引用 core」）；server 早期 405 守卫为 POST /api/ai/event 开例外。
 - **看板修复决定**：dashboard_discovery 读 active_run.json/idle_run.json + pid 存活 + /api/instance 探活；自身 running 不跳转；旧 idle/finished 后端发现新 running（或更新 active）自动广播 follow 目标；前端跨 origin location.replace；同后端新 run（新 runId/idle→running/startedAt 变化）自动退出历史回看并切回测试调度实时视图（首次加载不误切）；historyStore.list() 每次读盘；SSE 断线轮询重连。
 - **提交与终验**：基线 94b2dfdc（地图素材分页）；自动挂接/切换 e7d393be；Godot 诊断/遥测 04453349；看板敌人AI分页 939a480d；文档/截图/终验=本提交。全量 **SUITES=352 / TOTAL=11987 / FAILSUITES=0 / WALL=167.7s**，ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；Node test_ai_dashboard 52/0、test_dashboard_follow 27/0、test_map_asset_usage 36/0、调度器自测 120/122（2 项托盘互斥环境失败）；E2E e2e_dashboard_follow 27/0、e2e_ai_dashboard 21/0；文档完整性 39/0；P0 复跑与 P5 逐字节一致；flow 71/0；digest 15/15 PASS（60.4s）。实拍截图 [看板_敌人AI分页截图.png](../../AI升级执行文档/看板_敌人AI分页截图.png)；详见 [修改思路 §9](../../AI升级执行文档/看板AI可视化与自动挂接_修改思路.md)。
+
+## 二〇二、2026-12-31 体验修复打包：意图三角浮框 / Vesna's Operation Room / 掩体双命中率 / AI 反抖动
+
+- **敌方意图（5962f9e0）**：头顶金色角色短标签与右上旧意图块退役；改为敌人血条右侧白色黑边三角按钮（展开时向左），点击复用台词框九宫格花边框 + BattleGlass 的浮框，金色「敌人定位：单位名（u#） 位置(x,y)」+ 意图详情，可拖动并记住位置；取消悬停自动弹出；快照刷新/清空自动收起。
+- **掩体命中率（ebbc891c）**：半掩体 +20%、全掩体（目标监视探身）+40% 机制核实生效；瞄准吃掩体时显示 `实际%(无掩体%)`，实际命中率绿色、括号与无掩体值黄色；AttackResolver 同一 helper 计算两次，实际结算不变；用于解释「打半掩体后目标没体感」——现在数值可见，且侧翼探身换射线绕开掩体仍符合 R-14。
+- **全屏 AI 日志（29df2266 + 75821c23）**：标题 `Vesna's Operation Room`；背景黑金战术指挥室 job `imyaxms13f64900` #0（用户从 2 候选选定）；标题为底图 job `imyay5pdg1d232a` #0 + 本地字形蒙版 `data/ui/ai_log_title_mask.png` + shader 的蒙版艺术字；全屏覆盖、不暂停战斗、时间轴/小棋盘/候选排名、ESC/按钮返回；旧右侧小面板退役；素材登记 catalog+provenance，UI 路径只经 BattleStyle。
+- **AI 反抖动（d30930b5）**：权重 revisit_cell_penalty=80 / window=3 / limit=4；记忆存 `ai_state.units[uid].recent_cells`（唯一所有者，随快照/存档/悔棋）；仅在成功提交后写出发格+落点；除原地外有新鲜可达落点时对近期落点扣高额分；无新鲜落点（被围）为强制例外；ghost 显形逃跑与无目标接敌 fallback 不受阻，不硬禁止回访；旧未使用 _move_round/_move_from/_move_to 字段删除。
+- **基线**：volume_fingerprints（6 卷）重签；battle_flow_10 与 volume_digest（5 卷）因 AI 行为改变重签，digest 并行 15/15 PASS、flow 71/0；全量 355 套件 / 12,071 断言 / 0 失败。

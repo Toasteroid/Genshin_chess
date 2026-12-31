@@ -69,3 +69,10 @@
 - 守卫：新增 `test_ai_anti_jitter.gd` 20/0（权重/往返/缺省、记忆去重/上限/窗口/快照往返/非法入参、真实场景无惩罚选 (7,5) vs 惩罚后改选 (7,6)、关罚可复现、全可达格均在记忆时强制例外与无惩罚一致）。
 - 基线：weights.json 属于 shared 内容 → `volume_fingerprints` 全卷重签；AI 行为改变 → `battle_flow_10.json` 与 `volume_digest.json` 重签（逐项说明：决策序列变化来自高惩罚减少旧落点回选；不是规则/公式错误）。
 - 回归：test_ai_commitment 35/0、test_ai_tactical_state 36/0、test_ai_brain 49/0、test_tactical_ai 14/0、test_battle_ai_3v3 13/0、test_ai_tactics_data 44/0、test_ai_no_idle 10/0、test_ai_far_route_no_loop 6/0、test_ai_behavior_metrics 15/0、test_ai_protection_metrics 15/0、test_ai_coordination 14/0、test_ai_squad_directives 16/0、test_ai_role_assignment 15/0、test_ai_breach 11/0、test_ai_macro_action 12/0、test_ai_door_exit 5/0、test_volume_fingerprints 25/0。
+### 2026-12-31 · 收口验证（本提交仅文档/uid）
+
+- 全量回归：**SUITES=355 / TOTAL=12071 / FAILSUITES=0 / WALL=132.5s**，ARCH_GUARD=PASS、FRESH_GUARD=PASS、COMMIT_GUARD=PASS、SMOKE_EXIT=0。
+- 章节门禁：digest 并行对拍 **DIGEST_PARALLEL=PASS JOBS=15 FAILED=0 WALL=60.7s**；flow 10 局对拍 **71/0**；test_volume_baselines 27/0；test_volume_fingerprints 25/0；Node ARCH 25/0（36 既有告警）、doc integrity 39/0、fresh 3/0。
+- 新增/更新守卫汇总：test_ai_intent_ui 55/0、test_cover_feedback 23/0、test_ai_log_overlay 12/0、test_ai_anti_jitter 20/0、test_ui_asset_catalog 47/0、test_battle_ui_decoupling 135/0、test_ai_readability 55/0、test_ai_dashboard_telemetry 51/0、test_ai_p4_evidence 38/0、test_ai_new_enemy_onboarding 29/0、test_enemy_intent_icon 52/0、test_ui_battle_scene_flow 116/0、test_ui_aspect 104/0、test_battle_glass 24/0、test_ui_hp_bar 43/0、test_ui_shield_boss_bar 22/0、test_ui_battle_attack_preview 66/0、test_attack_resolver 77/0、test_aim_skill_exclusive 8/0、test_tactical_overlay_style 16/0、test_ui_battle_attack_commit 26/0、test_combat_rules 30/0、AI 专项 17 套（见 D 节）。
+- 实拍目检：`tools/showcase/p4_intent_shot.gd --mode=log` 真实场景 1920×1080 截图确认黑金指挥室背景、Vesna's Operation Room 蒙版艺术字、三栏布局、候选排名（5 个候选）与小棋盘。
+- 已知边界：BOSS 使用屏幕顶栏血条（不在棋盘头顶画条），本次三角按钮覆盖常规棋盘血条敌人；BOSS 顶栏如需同款按钮可在后续追加。digest/flow 基线已按新 AI 行为重签并逐项验证。
