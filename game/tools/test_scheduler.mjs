@@ -226,29 +226,7 @@ function createHistoryStore(opts, config) {
   const maxRuns = Math.max(1, Number((config.history && config.history.max_runs) || 40));
   let summaries = [];
   const byId = new Map();
-  if (enabled) {
-    try {
-      if (fs.existsSync(runsDir)) {
-        const files = fs.readdirSync(runsDir).filter((name) => name.endsWith('.json')).sort();
-        for (const file of files) {
-          try {
-            const run = JSON.parse(fs.readFileSync(path.join(runsDir, file), 'utf8'));
-            if (run && run.runId) {
-              summaries.push(summarizeRun(run));
-              byId.set(run.runId, run);
-            }
-          } catch {
-            // ignore corrupt history entries
-          }
-        }
-        summaries.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
-        summaries = summaries.slice(0, maxRuns);
-      }
-    } catch {
-      summaries = [];
-    }
-  }
-  const bySuite = lib.normalizeHistory(summaries);
+  const bySuite = {};
   function summarizeRun(run) {
     return {
       runId: run.runId,
@@ -268,21 +246,58 @@ function createHistoryStore(opts, config) {
       suiteDurations: run.suiteDurations || {},
     };
   }
+  // 每次刷新都从 runs 目录重读：其它调度器进程新写入的历史记录无需重启即可被旧看板看到。
+  function refreshSummaries() {
+    let next = [];
+    const nextById = new Map();
+    if (enabled) {
+      try {
+        if (fs.existsSync(runsDir)) {
+          const files = fs.readdirSync(runsDir).filter((name) => name.endsWith('.json')).sort();
+          for (const file of files) {
+            try {
+              const run = JSON.parse(fs.readFileSync(path.join(runsDir, file), 'utf8'));
+              if (run && run.runId) {
+                next.push(summarizeRun(run));
+                nextById.set(run.runId, run);
+              }
+            } catch {
+              // ignore corrupt history entries
+            }
+          }
+          next.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+          next = next.slice(0, maxRuns);
+        }
+      } catch {
+        next = [];
+      }
+    }
+    summaries = next;
+    byId.clear();
+    for (const [id, run] of nextById.entries()) byId.set(id, run);
+    const normalized = lib.normalizeHistory(summaries);
+    for (const key of Object.keys(bySuite)) delete bySuite[key];
+    Object.assign(bySuite, normalized);
+  }
+  refreshSummaries();
   function list() {
+    if (enabled) refreshSummaries();
     return summaries.slice();
   }
   function get(runId) {
     if (!enabled) return null;
-    if (byId.has(runId)) return byId.get(runId);
     try {
       const file = path.join(runsDir, runId + '.json');
-      if (!fs.existsSync(file)) return null;
-      const run = JSON.parse(fs.readFileSync(file, 'utf8'));
-      byId.set(runId, run);
-      return run;
+      if (fs.existsSync(file)) {
+        const run = JSON.parse(fs.readFileSync(file, 'utf8'));
+        byId.set(runId, run);
+        return run;
+      }
     } catch {
-      return null;
+      // fall through to cached lookup
     }
+    if (byId.has(runId)) return byId.get(runId);
+    return null;
   }
   function save(runState, suiteDurations, failureLogs) {
     if (!enabled) return;
@@ -291,22 +306,12 @@ function createHistoryStore(opts, config) {
       const record = Object.assign({}, runState, { suiteDurations, failureLogs });
       const file = path.join(runsDir, runState.runId + '.json');
       fs.writeFileSync(file, JSON.stringify(record));
-      byId.set(runState.runId, record);
-      summaries = [summarizeRun(record)].concat(summaries.filter((item) => item.runId !== runState.runId));
-      summaries.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
-      if (summaries.length > maxRuns) {
-        const removed = summaries.slice(maxRuns);
-        summaries = summaries.slice(0, maxRuns);
-        for (const item of removed) {
-          byId.delete(item.runId);
-          try { fs.unlinkSync(path.join(runsDir, item.runId + '.json')); } catch { /* ignore */ }
-        }
-      }
       const allFiles = fs.readdirSync(runsDir).filter((name) => name.endsWith('.json')).sort();
       const extra = allFiles.length - maxRuns;
       for (let i = 0; i < extra; i += 1) {
         try { fs.unlinkSync(path.join(runsDir, allFiles[i])); } catch { /* ignore */ }
       }
+      refreshSummaries();
     } catch {
       // history is best effort; never fail the test gate because of history IO
     }
@@ -791,6 +796,7 @@ async function main() {
         config,
         port: opts.port,
         stateRef,
+        dataDir: runtimeDataDir,
         onHistoryList: historyListForServer,
         onHistoryRun: historyRunForServer,
         onLogs: logsForServer,

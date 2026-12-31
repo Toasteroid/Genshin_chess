@@ -28,6 +28,10 @@
   var notifiedAlertSeqs = {};
   var startRequestInFlight = false;
   var currentView = 'test';
+  var followRedirecting = false;
+  var firstSnapshotSeen = false;
+  var pollTick = 0;
+  var autoSwitchNoticeTimer = null;
 
   function cleanText(value) {
     return String(value === undefined || value === null ? '' : value)
@@ -141,16 +145,83 @@
     return Boolean(archivedRunId);
   }
 
+  function followNewBackend(url) {
+    if (!url || followRedirecting) return false;
+    try {
+      var target = new URL(url, location.href);
+      if (target.origin === location.origin) return false;
+      followRedirecting = true;
+      try { location.replace(target.href); } catch (err) { window.location.href = target.href; }
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function discoverBackend() {
+    return fetch('/api/discover', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('discover ' + res.status); return res.json(); })
+      .then(function (data) {
+        if (data && data.followUrl) followNewBackend(data.followUrl);
+        return data;
+      })
+      .catch(function () { return null; });
+  }
+
+  function autoFollowRunningTest() {
+    if (archivedRunId) {
+      goLive();
+    } else {
+      selectedSuite = null;
+      selectedTaskId = null;
+      drawerLogTaskKey = null;
+      logCache.clear();
+      resetCapPending();
+      closeDrawer();
+      viewState = liveState;
+      var select = $('historySelect');
+      if (select) select.value = 'live';
+    }
+    if (currentView !== 'test') applyView('test');
+    scheduleRender();
+    setStartHint('检测到新测试，已切换到实时运行', false);
+    if (autoSwitchNoticeTimer) clearTimeout(autoSwitchNoticeTimer);
+    autoSwitchNoticeTimer = setTimeout(function () {
+      autoSwitchNoticeTimer = null;
+      setStartHint('', false);
+    }, 5000);
+  }
+
   function updateStateFromServer(snapshot) {
     if (!snapshot || typeof snapshot !== 'object') return;
     var incomingRunId = snapshot.runId ? String(snapshot.runId) : '';
+    var incomingStatus = snapshot.status ? String(snapshot.status) : '';
+    var incomingStartedAt = snapshot.startedAt || null;
+    var previousStatus = liveState && liveState.status ? String(liveState.status) : '';
+    var previousRunId = liveRunId ? String(liveRunId) : '';
+    var previousStartedAt = liveState ? (liveState.startedAt || null) : null;
+    var newRun = false;
+    if (firstSnapshotSeen) {
+      if (incomingRunId && previousRunId && incomingRunId !== previousRunId) {
+        newRun = true;
+      } else if ((incomingStatus === 'running' || incomingStatus === 'starting') && previousStatus !== 'running' && previousStatus !== 'starting') {
+        newRun = true;
+      } else if ((incomingStatus === 'running' || incomingStatus === 'starting') && incomingStartedAt && previousStartedAt && incomingStartedAt !== previousStartedAt) {
+        newRun = true;
+      }
+    }
     if (incomingRunId && liveRunId && incomingRunId !== liveRunId) resetLiveAlerts();
     liveState = snapshot;
     if (incomingRunId) liveRunId = snapshot.runId;
     if (Array.isArray(snapshot.alerts)) setLiveAlerts(snapshot.alerts);
+    firstSnapshotSeen = true;
     if (!isArchived()) {
       viewState = liveState;
       scheduleRender();
+    }
+    if (newRun) {
+      autoFollowRunningTest();
+      scheduleHistoryRefresh();
     }
     if (snapshot.status && snapshot.status !== 'running') {
       scheduleHistoryRefresh();
@@ -267,6 +338,8 @@
     if (pollTimer) return;
     pollTimer = setInterval(function () {
       fetchStateOnce();
+      pollTick += 1;
+      if (pollTick % 3 === 0) discoverBackend();
     }, 1300);
   }
 
@@ -295,19 +368,21 @@
     eventSource.addEventListener('alert', function (event) {
       try { handleLiveAlert(JSON.parse(event.data)); } catch (err) { /* ignore */ }
     });
+    eventSource.addEventListener('backend', function (event) {
+      try {
+        var payload = JSON.parse(event.data);
+        if (payload && payload.followUrl) followNewBackend(payload.followUrl);
+      } catch (err) { /* ignore */ }
+    });
     eventSource.onopen = function () {
       stopPolling();
       setConnection('connected', '已连接');
+      discoverBackend();
     };
     eventSource.onerror = function () {
-      var st = liveState && liveState.status;
-      if (st && st !== 'running') {
-        setConnection('done', '运行结束');
-        stopPolling();
-      } else {
-        setConnection('reconnecting', '重连中');
-        startPolling();
-      }
+      stopPolling();
+      setConnection('reconnecting', '重连中');
+      startPolling();
     };
   }
 
@@ -1432,6 +1507,7 @@
     setupViewTabs();
     updateNotifyButton();
     setConnection('', '连接中');
+    discoverBackend();
     var params = new URLSearchParams(location.search || '');
     var noStream = params.get('noStream') === '1';
     fetchStateOnce().then(function (state) {
@@ -1447,6 +1523,16 @@
     setInterval(function () {
       if (!archivedRunId && liveState && liveState.status === 'running') scheduleRender();
     }, 1000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        fetchStateOnce();
+        discoverBackend();
+      }
+    });
+    window.addEventListener('focus', function () {
+      fetchStateOnce();
+      discoverBackend();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

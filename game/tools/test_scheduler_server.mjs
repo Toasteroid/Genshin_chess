@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildMapAssetUsage } from './map_asset_usage.mjs';
+import { discoverFollowBackend } from './dashboard_discovery.mjs';
 
 const STATIC_FILES = {
   '/assets/dashboard.css': { file: 'test_dashboard.css', type: 'text/css; charset=utf-8' },
@@ -96,6 +97,10 @@ export async function startDashboardServer(options) {
     onCpuCapChange,
     onStart,
     onShutdown,
+    dataDir,
+    discoveryPollMs,
+    selfPid: selfPidOption,
+    healthCheck: healthCheckOption,
   } = options;
   const serverCfg = config.server || {};
   const bindHost = host || serverCfg.host || '127.0.0.1';
@@ -117,6 +122,11 @@ export async function startDashboardServer(options) {
   let assetError = null;
   let assetRefreshTimer = null;
   const assetWatchers = [];
+  let followBackend = null;
+  let discoveryTimer = null;
+  let discoveryBusy = false;
+  const discoveryIntervalMs = Math.max(80, Number(discoveryPollMs !== undefined ? discoveryPollMs : (config.server && config.server.discovery_poll_ms)) || 700);
+  const selfPid = (selfPidOption !== undefined && selfPidOption !== null && Number(selfPidOption) > 0) ? Number(selfPidOption) : process.pid;
 
   const fontsDir = path.join(projectDir, 'assets', 'fonts');
   const pagePath = path.join(toolsDir, 'test_dashboard.html');
@@ -215,6 +225,54 @@ export async function startDashboardServer(options) {
   function broadcastSnapshot() {
     const snapshot = currentState();
     for (const res of clients) sendSse(res, 'snapshot', snapshot);
+  }
+
+  function selfUrl() {
+    return 'http://' + bindHost + ':' + actualPort + '/';
+  }
+
+  function broadcastBackend() {
+    const payload = { followUrl: followBackend ? followBackend.url : null, follow: followBackend || null };
+    for (const res of clients) {
+      try { sendSse(res, 'backend', payload); } catch { clients.delete(res); }
+    }
+  }
+
+  async function refreshDiscovery() {
+    if (!dataDir) return null;
+    if (discoveryBusy) return followBackend;
+    discoveryBusy = true;
+    try {
+      const state = currentState();
+      const self = {
+        pid: selfPid,
+        url: selfUrl(),
+        runId: state.runId ? String(state.runId) : '',
+        state: state.status ? String(state.status) : 'idle',
+        startedAt: state.startedAt || null,
+      };
+      const opts = { dataDir, self };
+      if (healthCheckOption !== undefined) opts.healthCheck = healthCheckOption;
+      const found = await discoverFollowBackend(opts);
+      const previous = JSON.stringify(followBackend || null);
+      const next = JSON.stringify(found || null);
+      if (previous !== next) {
+        followBackend = found || null;
+        broadcastBackend();
+      }
+      return followBackend;
+    } catch {
+      return followBackend;
+    } finally {
+      discoveryBusy = false;
+    }
+  }
+
+  function startDiscovery() {
+    if (!dataDir || discoveryTimer) return;
+    discoveryTimer = setInterval(() => { refreshDiscovery(); }, discoveryIntervalMs);
+    if (discoveryTimer.unref) discoveryTimer.unref();
+    refreshDiscovery();
   }
 
   async function handleRequest(req, res) {
@@ -391,6 +449,15 @@ export async function startDashboardServer(options) {
       }
       return;
     }
+    if (pathname === '/api/discover') {
+      const found = await refreshDiscovery();
+      sendJson(res, 200, {
+        ok: true,
+        followUrl: found ? found.url : null,
+        follow: found || null,
+      });
+      return;
+    }
     if (pathname === '/api/instance') {
       const state = currentState();
       sendJson(res, 200, {
@@ -404,6 +471,10 @@ export async function startDashboardServer(options) {
         startedAt: state.startedAt || null,
         finishedAt: state.finishedAt || null,
         alertsCount: Array.isArray(state.alerts) ? state.alerts.length : 0,
+        followUrl: followBackend ? followBackend.url : null,
+        followRunId: followBackend ? followBackend.runId : null,
+        followState: followBackend ? followBackend.state : null,
+        follow: followBackend || null,
         clients: clients.size,
         now: Date.now(),
       });
@@ -439,6 +510,7 @@ export async function startDashboardServer(options) {
       });
       res.write('retry: 1500\n\n');
       sendSse(res, 'snapshot', currentState());
+      if (followBackend) sendSse(res, 'backend', { followUrl: followBackend.url, follow: followBackend });
       clients.add(res);
       req.on('close', () => {
         clients.delete(res);
@@ -549,6 +621,7 @@ export async function startDashboardServer(options) {
   if (heartbeatTimer.unref) heartbeatTimer.unref();
   refreshMapAssets();
   watchMapAssetSources();
+  startDiscovery();
 
   return {
     port: actualPort,
@@ -559,12 +632,15 @@ export async function startDashboardServer(options) {
     broadcastLog,
     broadcastSnapshot,
     flushState,
+    discover: refreshDiscovery,
+    followBackend: () => followBackend,
     clientsCount: () => clients.size,
     async close() {
       if (closing) return;
       closing = true;
       if (stateTimer) clearTimeout(stateTimer);
       if (assetRefreshTimer) clearTimeout(assetRefreshTimer);
+      if (discoveryTimer) { clearInterval(discoveryTimer); discoveryTimer = null; }
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       for (const watcher of assetWatchers) {
         try { watcher.close(); } catch { /* ignore */ }
