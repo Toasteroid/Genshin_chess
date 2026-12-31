@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "PLAN ONLY — no API calls made; reset card untouched; pending user approval",
+  "status": "MATERIALS GENERATED v1 — 1 candidate per material (trim regenerated v2); local seamless fix applied; pending user review; no game integration yet",
   "summary": {
     "used_assets": {
       "walls": {
@@ -387,5 +387,24 @@
     "sheet": "1024 seamless; wrap edge MAD target <= 4/255 after optional local wrap fix; no text/border/frame/scene; palette within style (DeltaE mean <= 12); candidates reviewed on 2x2 tile sheet",
     "geometry": "material remap only; masks/edge signatures/trim unchanged; A/B/C/D local checks already pass; final tiles re-run alpha/edge/material seam/map crop",
     "zero": "geometry/docking never depends on material; a rejected candidate is selection, not asset failure; keep quota margin"
+  },
+  "execution": {
+    "candidates_mode": "1 per material (user: 候选1就行了，发现不对的再重新生成)",
+    "calls_used": 26,
+    "regenerated": [
+      {
+        "id": "trim",
+        "reason": "v1 白底放射羽毛图案，不是深色墨线；v2 重生成成功"
+      }
+    ],
+    "quota_tiles": 144,
+    "calls_remaining_if_quota_counts_materials": 118,
+    "note": "25 料各 1 张 + trim 重生成 1 张；全部 attempt 1；重置卡余量充足"
+  },
+  "local_processing": {
+    "seamless_fix": "offset+crossfade 160px (512/2 center) 本地无缝修正；masters/ 与 runtime256/",
+    "wrap_metrics": "materials_metrics_v2.json（raw/fixed/runtime 的 LR/TB 边差）",
+    "runtime": "256×256 世界坐标周期采样",
+    "trim": "使用 candidates/trim_v2.png"
   }
 }

@@ -1,0 +1,252 @@
+{
+  "top_stone": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 6.72,
+    "wrap_tb": 9.41,
+    "luma": 191.1,
+    "sat": 0.059
+  },
+  "side_stone": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 13.87,
+    "wrap_tb": 9.86,
+    "luma": 206.6,
+    "sat": 0.071
+  },
+  "outer_brick": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 16.8,
+    "wrap_tb": 46.0,
+    "luma": 214.0,
+    "sat": 0.057
+  },
+  "outer_plank": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 8.96,
+    "wrap_tb": 18.33,
+    "luma": 162.6,
+    "sat": 0.075
+  },
+  "outer_smooth": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 6.42,
+    "wrap_tb": 7.6,
+    "luma": 229.8,
+    "sat": 0.04
+  },
+  "outer_rock": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 7.21,
+    "wrap_tb": 13.34,
+    "luma": 217.4,
+    "sat": 0.047
+  },
+  "outer_metal": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 23.39,
+    "wrap_tb": 21.88,
+    "luma": 95.6,
+    "sat": 0.175
+  },
+  "outer_fleck": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 7.7,
+    "wrap_tb": 11.41,
+    "luma": 200.5,
+    "sat": 0.059
+  },
+  "outer_moss": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 39.65,
+    "wrap_tb": 27.29,
+    "luma": 180.4,
+    "sat": 0.101
+  },
+  "sandbag": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 8.67,
+    "wrap_tb": 17.0,
+    "luma": 170.9,
+    "sat": 0.212
+  },
+  "fence_solid": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 54.32,
+    "wrap_tb": 28.43,
+    "luma": 215.5,
+    "sat": 0.067
+  },
+  "fence_picket": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 26.87,
+    "wrap_tb": 12.89,
+    "luma": 208.4,
+    "sat": 0.056
+  },
+  "fence_brick": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 15.6,
+    "wrap_tb": 17.11,
+    "luma": 217.1,
+    "sat": 0.06
+  },
+  "fence_frame": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 9.16,
+    "wrap_tb": 20.07,
+    "luma": 111.5,
+    "sat": 0.151
+  },
+  "fence_cap": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 4.82,
+    "wrap_tb": 4.24,
+    "luma": 230.7,
+    "sat": 0.039
+  },
+  "door_panel": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 12.76,
+    "wrap_tb": 13.53,
+    "luma": 217.2,
+    "sat": 0.054
+  },
+  "door_frame": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 21.19,
+    "wrap_tb": 19.71,
+    "luma": 116.8,
+    "sat": 0.266
+  },
+  "trim": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 17.6,
+    "wrap_tb": 5.46,
+    "luma": 217.6,
+    "sat": 0.048
+  },
+  "outer_brick_cold": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 19.36,
+    "wrap_tb": 43.34,
+    "luma": 201.7,
+    "sat": 0.079
+  },
+  "outer_plank_dark": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 14.49,
+    "wrap_tb": 26.65,
+    "luma": 141.1,
+    "sat": 0.104
+  },
+  "outer_rock_dark": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 19.04,
+    "wrap_tb": 20.32,
+    "luma": 109.5,
+    "sat": 0.117
+  },
+  "sandbag_light": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 8.79,
+    "wrap_tb": 6.8,
+    "luma": 208.0,
+    "sat": 0.116
+  },
+  "door_panel_iron": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 19.04,
+    "wrap_tb": 21.16,
+    "luma": 123.2,
+    "sat": 0.116
+  },
+  "fence_picket_dark": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 53.86,
+    "wrap_tb": 56.58,
+    "luma": 102.0,
+    "sat": 0.196
+  },
+  "fence_solid_wood": {
+    "size": [
+      1024,
+      1024
+    ],
+    "wrap_lr": 6.43,
+    "wrap_tb": 15.98,
+    "luma": 217.9,
+    "sat": 0.055
+  }
+}

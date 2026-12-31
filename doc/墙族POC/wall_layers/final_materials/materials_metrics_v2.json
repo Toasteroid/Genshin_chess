@@ -1,0 +1,352 @@
+{
+  "top_stone": {
+    "raw_wrap": [
+      0.03,
+      0.04
+    ],
+    "fixed_wrap": [
+      0.02,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.03,
+      0.02
+    ]
+  },
+  "side_stone": {
+    "raw_wrap": [
+      0.05,
+      0.04
+    ],
+    "fixed_wrap": [
+      0.09,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.06,
+      0.01
+    ]
+  },
+  "outer_brick": {
+    "raw_wrap": [
+      0.08,
+      0.11
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.06
+    ],
+    "runtime_wrap": [
+      0.04,
+      0.1
+    ]
+  },
+  "outer_plank": {
+    "raw_wrap": [
+      0.04,
+      0.08
+    ],
+    "fixed_wrap": [
+      0.1,
+      0.02
+    ],
+    "runtime_wrap": [
+      0.05,
+      0.02
+    ]
+  },
+  "outer_smooth": {
+    "raw_wrap": [
+      0.02,
+      0.03
+    ],
+    "fixed_wrap": [
+      0.01,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.01,
+      0.01
+    ]
+  },
+  "outer_rock": {
+    "raw_wrap": [
+      0.03,
+      0.06
+    ],
+    "fixed_wrap": [
+      0.01,
+      0.02
+    ],
+    "runtime_wrap": [
+      0.02,
+      0.03
+    ]
+  },
+  "outer_metal": {
+    "raw_wrap": [
+      0.11,
+      0.09
+    ],
+    "fixed_wrap": [
+      0.08,
+      0.11
+    ],
+    "runtime_wrap": [
+      0.09,
+      0.11
+    ]
+  },
+  "outer_fleck": {
+    "raw_wrap": [
+      0.03,
+      0.04
+    ],
+    "fixed_wrap": [
+      0.02,
+      0.02
+    ],
+    "runtime_wrap": [
+      0.02,
+      0.03
+    ]
+  },
+  "outer_moss": {
+    "raw_wrap": [
+      0.15,
+      0.1
+    ],
+    "fixed_wrap": [
+      0.13,
+      0.07
+    ],
+    "runtime_wrap": [
+      0.14,
+      0.09
+    ]
+  },
+  "sandbag": {
+    "raw_wrap": [
+      0.05,
+      0.08
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.03
+    ],
+    "runtime_wrap": [
+      0.03,
+      0.03
+    ]
+  },
+  "fence_solid": {
+    "raw_wrap": [
+      0.12,
+      0.14
+    ],
+    "fixed_wrap": [
+      0.11,
+      0.17
+    ],
+    "runtime_wrap": [
+      0.19,
+      0.16
+    ]
+  },
+  "fence_picket": {
+    "raw_wrap": [
+      0.12,
+      0.06
+    ],
+    "fixed_wrap": [
+      0.22,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.07,
+      0.02
+    ]
+  },
+  "fence_brick": {
+    "raw_wrap": [
+      0.06,
+      0.07
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.06,
+      0.01
+    ]
+  },
+  "fence_frame": {
+    "raw_wrap": [
+      0.05,
+      0.1
+    ],
+    "fixed_wrap": [
+      0.02,
+      0.02
+    ],
+    "runtime_wrap": [
+      0.03,
+      0.02
+    ]
+  },
+  "fence_cap": {
+    "raw_wrap": [
+      0.02,
+      0.02
+    ],
+    "fixed_wrap": [
+      0.01,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.01,
+      0.01
+    ]
+  },
+  "door_panel": {
+    "raw_wrap": [
+      0.12,
+      0.11
+    ],
+    "fixed_wrap": [
+      0.05,
+      0.02
+    ],
+    "runtime_wrap": [
+      0.04,
+      0.02
+    ]
+  },
+  "door_frame": {
+    "raw_wrap": [
+      0.08,
+      0.08
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.03
+    ],
+    "runtime_wrap": [
+      0.04,
+      0.02
+    ]
+  },
+  "trim": {
+    "raw_wrap": [
+      0.03,
+      0.03
+    ],
+    "fixed_wrap": [
+      0.02,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.02,
+      0.01
+    ]
+  },
+  "outer_brick_cold": {
+    "raw_wrap": [
+      0.06,
+      0.17
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.04
+    ],
+    "runtime_wrap": [
+      0.05,
+      0.12
+    ]
+  },
+  "outer_plank_dark": {
+    "raw_wrap": [
+      0.06,
+      0.11
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.12
+    ],
+    "runtime_wrap": [
+      0.04,
+      0.26
+    ]
+  },
+  "outer_rock_dark": {
+    "raw_wrap": [
+      0.07,
+      0.08
+    ],
+    "fixed_wrap": [
+      0.03,
+      0.03
+    ],
+    "runtime_wrap": [
+      0.05,
+      0.04
+    ]
+  },
+  "sandbag_light": {
+    "raw_wrap": [
+      0.11,
+      0.09
+    ],
+    "fixed_wrap": [
+      0.06,
+      0.07
+    ],
+    "runtime_wrap": [
+      0.02,
+      0.02
+    ]
+  },
+  "door_panel_iron": {
+    "raw_wrap": [
+      0.07,
+      0.08
+    ],
+    "fixed_wrap": [
+      0.06,
+      0.12
+    ],
+    "runtime_wrap": [
+      0.08,
+      0.07
+    ]
+  },
+  "fence_picket_dark": {
+    "raw_wrap": [
+      0.38,
+      0.23
+    ],
+    "fixed_wrap": [
+      0.29,
+      0.02
+    ],
+    "runtime_wrap": [
+      0.2,
+      0.02
+    ]
+  },
+  "fence_solid_wood": {
+    "raw_wrap": [
+      0.02,
+      0.06
+    ],
+    "fixed_wrap": [
+      0.01,
+      0.01
+    ],
+    "runtime_wrap": [
+      0.02,
+      0.01
+    ]
+  }
+}

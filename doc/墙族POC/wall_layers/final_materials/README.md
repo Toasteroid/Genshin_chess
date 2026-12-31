@@ -86,3 +86,13 @@
 - [ ] 清单范围：必需 16 + 可选 9 是否都做？还是先只做必需 16（41 张）？
 - [ ] 候选数：P0 3 / P1 2 / 可选 2 是否合适？
 - [ ] 是否先跑 6 张 pilot 审风格，再继续剩余？
+
+
+## 7. 生成结果（2027-01-01，候选 1 模式）
+
+- 用户指示：**候选 1 就行，发现不对的再重新生成**。25 料各生成 1 张，全部 attempt 1 = **25 次调用**；`trim` v1 生成成白底放射羽毛（不对），重生成 v2（深蓝灰墨线/水彩墨晕）成功 = **+1 次**；**共 26 次调用**；按 144 口径余 **118 张**。
+- 产物：`candidates/{id}_v1.png`（trim 用 `trim_v2.png`）、`masters/{id}.png`（1024 无缝修正后）、`runtime256/{id}.png`（256）、`raw/`、`gen_log.json`、`materials_contact_sheet_v1.jpg`、`materials_tiled_2x2_v2.jpg`、`materials_metrics_v1/v2.json`。
+- 风格：25 料均为水彩+细线、低饱和晨雪冷调；具体：top_stone 冷灰石、side_stone 浅石砖、outer_brick 米白砖、outer_plank 木板、outer_smooth 灰泥、outer_rock 雪岩、outer_metal 古铜铁板、sandbag 麻布沙袋、fence_solid 实心板、fence_picket 尖桩木板、fence_brick 砖、fence_frame 木/铁梁、fence_cap 浅石/雪、door_panel 米白门板（带板框）、door_frame 深铁框、trim 深蓝灰墨、可选 9 料均生成。
+- 本地无缝：AI 原始 4 边并不严格无缝；统一做 offset+crossfade 160px 无缝修正；`materials_tiled_2x2_v2.jpg` 为 2×2 平铺预览（未见明显接缝/镜像感）；`runtime256` 用于最终映射。
+- 观察：`door_panel` 生成为带框的门板格（更适合作为门板材质，不是整扇门）；`trim` v2 已改为深墨；其余待用户审。
+- **尚未做的**：把最终材质映射到 A/B/C/D/门 masks、生成最终 256 tiles、实际地图 crop。等用户审完材质（指出要重生成哪张）后再做本地映射；不耗 API。

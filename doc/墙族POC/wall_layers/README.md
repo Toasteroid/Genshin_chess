@@ -29,4 +29,4 @@
 ## 最终材质阶段
 
 - 清单与预算见 [final_materials/README.md](final_materials/README.md)、[material_manifest.json](final_materials/material_manifest.json)。
-- 当前状态：**PLAN ONLY**；没有调用 API；重置卡未动。待用户确认范围/候选数/是否先 pilot 后再执行。
+- 现状（2027-01-01）：**已按“候选 1”生成 25 料**（25 次）+ `trim` 重生成 v2（+1）= **26 次调用**；总余量 118；masters/runtime256/2×2 预览已出，待用户审；**尚未映射最终 tiles/未接入**。

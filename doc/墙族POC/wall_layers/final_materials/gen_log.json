@@ -1,0 +1,177 @@
+[
+  {
+    "id": "top_stone",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bec44dc008fad9509f208606a1d6",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\top_stone_v1.png"
+  },
+  {
+    "id": "side_stone",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bed81d653c8f2ccc53860f7fde4f",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\side_stone_v1.png"
+  },
+  {
+    "id": "outer_brick",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bee9a3a2dcc721c4ffa8bdbe07c5",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_brick_v1.png"
+  },
+  {
+    "id": "outer_plank",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785befa05b6148c946d70fc4ef675b4",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_plank_v1.png"
+  },
+  {
+    "id": "outer_smooth",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf0f1b11223c5c3b95dfc131e487",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_smooth_v1.png"
+  },
+  {
+    "id": "outer_rock",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf1f83e9db2864e6bb4087167c47",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_rock_v1.png"
+  },
+  {
+    "id": "outer_metal",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf309e8d7a7d39a634f47353f394",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_metal_v1.png"
+  },
+  {
+    "id": "outer_fleck",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf454559e3d134a0d45d763096bf",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_fleck_v1.png"
+  },
+  {
+    "id": "outer_moss",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf642cf7f10915ba86a8bab72a0a",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_moss_v1.png"
+  },
+  {
+    "id": "sandbag",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf764b250e31a7fc73756f74224a",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\sandbag_v1.png"
+  },
+  {
+    "id": "fence_solid",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf8629ef3a41ca69593d2bb29490",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_solid_v1.png"
+  },
+  {
+    "id": "fence_picket",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bf96a1077c302d73422abdbe87d3",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_picket_v1.png"
+  },
+  {
+    "id": "fence_brick",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bfb1018cb15f1757b5eaa976ff90",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_brick_v1.png"
+  },
+  {
+    "id": "fence_frame",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bfc245566c4f4fb7f8d705a74400",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_frame_v1.png"
+  },
+  {
+    "id": "fence_cap",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bfd3fa3dad4ff92bd550f37d24c7",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_cap_v1.png"
+  },
+  {
+    "id": "door_panel",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bfe3afb707d66eed32cb962e5f0d",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\door_panel_v1.png"
+  },
+  {
+    "id": "door_frame",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785bff4ebcbd6619a043bf55a1ea3d7",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\door_frame_v1.png"
+  },
+  {
+    "id": "trim",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c005892a4122b3c41ca3882e840f",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\trim_v1.png"
+  },
+  {
+    "id": "outer_brick_cold",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c016554fcb53a690f2fd6d058955",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_brick_cold_v1.png"
+  },
+  {
+    "id": "outer_plank_dark",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c0274c5ad6d905f1e291b5be2fbc",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_plank_dark_v1.png"
+  },
+  {
+    "id": "outer_rock_dark",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c0387147b36d52adf38d90e57170",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\outer_rock_dark_v1.png"
+  },
+  {
+    "id": "sandbag_light",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c048f51b898b0b1a16565c72b3c3",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\sandbag_light_v1.png"
+  },
+  {
+    "id": "door_panel_iron",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c05802dabf1645417cc0a32379b6",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\door_panel_iron_v1.png"
+  },
+  {
+    "id": "fence_picket_dark",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c069f07cd8eb2761e38fbc0437a9",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_picket_dark_v1.png"
+  },
+  {
+    "id": "fence_solid_wood",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785c078e06ba44ba758d33a41c49036",
+    "file": "doc\\墙族POC\\wall_layers\\final_materials\\candidates\\fence_solid_wood_v1.png"
+  }
+]
