@@ -2449,3 +2449,14 @@
 - **P5.3（本提交）**：p4_intent_shot.gd 新增 --mode=probe，实拍 AI升级执行文档/P5_新敌人接入样例.png 并视觉复核（新敌人「护卫」保护既有炮兵「炮兵 被护卫」、详情/评分展开）；文档/计划/STATE_OWNERS/指南/手测清单/DECISIONS/REGRESSIONS/AI_V2_MEASUREMENTS 回填。
 - **终验**：SUITES=351 · TOTAL=11936 · FAILSUITES=0 · WALL=149.1s；ARCH/FRESH/COMMIT=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；P0 复跑 P5_P0体检_复跑.json 与 P2 改造后/vol4 报告逐项一致（fairy 117/4/105、winter 305/7/265、vol4 633/62/472；vol4 protection available=true、HVT=fatui_blizzard_artillery、near_ratio=0.061、avg_distance=16.755）；battle_flow_10 71/0；volume_digest 15/15 PASS（55.3s）；volume_fingerprints 通过；无生产 AI 行为/数值/内容改动，基线不重签。
 - **文档**：AI升级执行文档/P5_新敌人零特例接入与收尾_修改思路.md、doc/系统设计/新敌人AI接入指南.md；方案一 P0–P5 全部完成；P6（HTN/阶段计划层）不在方案一范围。
+
+
+## 2026-12-31 看板敌人AI可视化与自动挂接/自动切换修复（P5+）
+
+- **机制（用户确认）**：P2 看板新增「敌人AI」分页；Godot 只读遥测（AiDecision.explain_* 诊断 + BattleSession.telemetry_event 信号 + BattleScene 装配的 HTTP 桥）→ 本机看板后端（每场独立 JSON、SSE）→ 双栏页面（自然语言解释、程序语言公式/权重/候选、只读示意棋盘、历史回看、跟随/筛选）；新测试自动切回测试调度实时视图并跨后端/跨端口自动挂接；基线地图素材分页独立提交 94b2dfdc。
+- **提交 1（e7d393be）**：dashboard_discovery.mjs（active_run/idle_run + pid 存活 + /api/instance 探活）；server /api/discover、SSE backend、/api/instance.follow*、周期发现；scheduler historyStore 每次读盘、向看板传 dataDir；前端跨端口自动挂接 + 新 run 自动退出历史/切回实时测试视图 + 断线轮询重连；Node test_dashboard_follow 27/0；Edge 真浏览器 e2e_dashboard_follow 27/0（跨端口自动挂接、地图素材分页自动切回、历史回看自动退出）；map_assets 36/0 保持。
+- **提交 2（04453349）**：AiDecision 只读诊断字段；Explainer 诊断/遥测辅助；TacticalAi/AiDriver 候选前 6/权重/指令倍率/计划/固定循环；BattleSession 只读遥测信号（无监听者零影响，玩家 end_turn 去重）；ui/battle/telemetry payload/bridge（静态棋盘只发一次 + 每步精简快照，env/CLI/发现文件/端口，headless 默认关，静默有界队列 300）；BattleScene 装配桥；test_ai_dashboard_telemetry 51/0；既有 AI 套件 55/38/14/29/0 与真实场景流程 116/0；ARCH 25/0；STATE_OWNERS 登记只读旁路。
+- **提交 3（939a480d）**：ai_dashboard_explain/store；server /api/ai/* 与静态 ai-dashboard.css/js；test_dashboard 三 tab 与 ai 视图；ai_dashboard.js/css（时间线 + 自然/程序解释 + 候选 + 权重 + 原始 JSON + canvas 示意棋盘 + 历史/筛选/跟随/回到实时）；test_ai_dashboard 52/0；真 Godot + Edge 端到端 e2e_ai_dashboard 21/0（2 场真实战斗、实时推送、截图、历史回看、每场独立 JSON）；实拍 AI升级执行文档/看板_敌人AI分页截图.png 并 read_image 视觉复核。
+- **提交 4（本提交）**：设计文档 §9 回填、game/tools/README.md 新节、DECISIONS 二〇一、REGRESSIONS 八十一、AI_V2_MEASUREMENTS §8、截图与 P0 复跑报告入库。
+- **终验**：SUITES=352 · TOTAL=11987 · FAILSUITES=0 · WALL=167.7s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；文档完整性 39/0；P0 复跑 P5+_P0体检_看板AI可视化后.json 与 P5_P0体检_复跑.json 逐字节一致；battle_flow_10 compare 71/0；volume_digest 并行 15/15 PASS（60.4s）；volume_fingerprints 通过；调度器自测 120/122（2 项托盘互斥环境失败与基线一致）；Node/E2E 以上全绿；AI 行为/数值/内容不变，基线不重签。
+- **文档**：AI升级执行文档/看板AI可视化与自动挂接_修改思路.md、看板_敌人AI分页截图.png、P5+_P0体检_看板AI可视化后.json；game/tools/README.md。

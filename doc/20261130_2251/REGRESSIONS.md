@@ -1061,3 +1061,17 @@
 - **守卫**：test_ai_new_enemy_onboarding 29/0、test_content_pipeline 19/0、test_ai_tactics_data 44/0、test_ai_role_assignment 15/0、test_ai_coordination 14/0、test_ai_p4_evidence 38/0、ARCH_GUARD 25/0（含合成自检）、scripts/data/tests 旧面 grep 0。
 - **本轮门禁**：SUITES=351 · TOTAL=11936 · FAILSUITES=0 · WALL=149.1s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0；P0 复跑 P5_P0体检_复跑.json 与 P2 改造后/vol4 报告逐项一致；battle_flow_10 71/0、volume_digest 15/15 PASS（55.3s）、volume_fingerprints 通过、基线不重签。
 - **说明**：新敌人探针为测试夹具 + 仅测试注入（用户确认不新增生产 data/units、不改内容/基线）；正式接入按指南放入 data/units 并走校验/内容审计；历史文档保留原貌；P6 不在方案一范围。
+
+
+## 八十一、看板新测试不自动挂接/不自动切换与需重启才见最新结果 + 敌人AI可视化（2026-12-31）
+
+- **现象**：① 看板在历史回看、地图素材分页或旧 idle/完成态页面时，新测试开始不自动切回测试调度实时视图、不跟随新运行；② 新测试由其它进程/端口启动后，旧看板页一直停在旧状态，必须重启托盘/看板才能看到最新运行与结果，且其它进程新写入的历史记录不出现在旧看板；③ 缺少敌人 AI 决策的实时可视化与解释。
+- **根因**：看板后端只广播自身 stateRef，不知道 active_run.json 指向的其它后端；historyStore.list() 用启动时缓存 summaries；前端只在当前 live 视图更新、archived 时忽略实时状态，且没有跨端口发现；前端视图切到地图素材/AI 时不会因新 run 自动切回；首次加载与后续更新没有区分；AI 决策诊断只存在内存结构与 ring log，没有只读遥测出口。
+- **修复**：
+  - e7d393be：新增 dashboard_discovery.mjs；server /api/discover + SSE backend + /api/instance.followUrl + 周期发现；scheduler historyStore 每次读盘；前端自动 location.replace 跨端口挂接 + 新 run 自动退出历史回看并切回测试调度实时视图（5 秒提示）+ SSE 断线轮询重连 + focus/visibility 刷新。
+  - 04453349：AiDecision 只读 explain_* 诊断字段；TacticalAi/AiDriver 填充候选/权重/计划/固定循环；BattleSession.telemetry_event 只读信号（submit/玩家 end_turn/AI decision）；ui/battle/telemetry payload/bridge；env/CLI/发现文件/默认端口；headless 默认关、静默有界队列；BattleScene 装配桥；STATE_OWNERS 登记。
+  - 939a480d：ai_dashboard_explain/store（每场独立 JSON、静态棋盘只存一次、合并/幂等/保留/校验）；AI server 路由与 SSE；看板三视图与「敌人AI」分页（双栏、自然/程序解释、候选、权重、原始 JSON、只读 canvas 示意棋盘、历史回看、跟随/筛选/单位点击定位）。
+  - 本提交：文档 §9、README、截图、台账、完整终验。
+- **守卫**：test_dashboard_follow 27/0、e2e_dashboard_follow 27/0、test_ai_dashboard 52/0、e2e_ai_dashboard 21/0（真实 Godot BattleScene + Edge 实时）、test_ai_dashboard_telemetry 51/0、test_ai_readability 55/0、test_ai_p4_evidence 38/0、test_ai_coordination 14/0、test_ai_new_enemy_onboarding 29/0、test_ui_battle_scene_flow 116/0、ARCH_GUARD 25/0、test_map_asset_usage 36/0。
+- **本轮门禁**：SUITES=352 · TOTAL=11987 · FAILSUITES=0 · WALL=167.7s；ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；文档完整性 39/0；P0 复跑 P5+_P0体检_看板AI可视化后.json 与 P5_P0体检_复跑.json 逐字节一致；battle_flow_10 71/0；volume_digest 15/15 PASS（60.4s）；调度器自测 120/122（2 项托盘互斥环境失败与基线一致）；基线不重签。
+- **说明**：只读诊断/遥测不改变 AI 行为与内容；截图 [看板_敌人AI分页截图.png](../../AI升级执行文档/看板_敌人AI分页截图.png) 为真实 Godot 多编队场景 + Edge 实拍并视觉复核；用户托盘进程未动，2 项环境失败如实记录。

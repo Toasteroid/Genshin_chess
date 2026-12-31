@@ -125,3 +125,30 @@
 - 全量：SUITES=351 / TOTAL=11936 / FAILSUITES=0 / WALL=149.1s；ARCH_GUARD（25/0）/ FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；调度器自测 122/0；文档完整性 39/0。
 - 基线：battle_flow_10 compare 71/0；volume_digest 并行 15/15 PASS（55.3s）；volume_fingerprints 通过；不重签。
 - 方案一 P0–P5 全部完成；P6（HTN/阶段计划层等）按原共识不在方案一范围。
+
+
+## 8. P5+ 看板敌人AI可视化与自动挂接修复验收（2026-12-31）
+
+### 8.1 Godot 只读诊断与遥测证据
+
+- AiDecision.explain_* 只读字段 + BattleSession.telemetry_event 信号 + 遥测桥（scripts/ui/battle/telemetry/）：test_ai_dashboard_telemetry **51/0**（候选前 6 分数降序/选中一致/分差；权重/指令倍率/计划/战术/来源；固定循环 action_cycle/cursor；无监听者 end_turn 不递增序号；玩家 end_turn 去重；AI submit_one action+ai_decision 且 action_seq 关联；4 参数日志兼容；静态棋盘 rows 0..4/units/doors/overlay/JSON 安全；桥顺序队列/离线有界 300/恢复补发/battle_end/断开信号；env/CLI/发现文件/headless 默认关）。
+- 既有 AI/场景守卫：test_ai_readability 55/0、test_ai_p4_evidence 38/0、test_ai_coordination 14/0、test_ai_new_enemy_onboarding 29/0、test_ui_battle_scene_flow 116/0；ARCH_GUARD 25/0；STATE_OWNERS 登记遥测信号/诊断字段/桥为只读旁路（无游戏状态迁移）。
+
+### 8.2 看板修复与「敌人AI」分页证据
+
+- Node：test_dashboard_follow **27/0**、test_ai_dashboard **52/0**、test_map_asset_usage **36/0**；调度器自测 **120/122**（2 项托盘附加用例为当前托盘互斥环境失败，基线同为 120/122）。
+- 真浏览器 Edge headless/CDP：e2e_dashboard_follow **27/0**（A 旧 idle 页自动挂接另一端口新 running 后端并同文档实时更新；B 地图素材分页自动切回测试调度实时视图；C 历史回看自动退出回看并切到实时）；e2e_ai_dashboard **21/0**（真实 BattleScene 经桥推送 2 场真实战斗共 6 步/场；实时 SSE 到达；敌方 AI 步自然/程序解释/候选/权重/棋盘 62373 亮像素；第二场实时切换；历史回看与回到实时；每场独立 JSON）。
+- 截图：[看板_敌人AI分页截图.png](../../AI升级执行文档/看板_敌人AI分页截图.png)（1600×1500，真实 Godot 第 1 回合 6 步；已视觉复核：自然语言含评分/原因/候选分差/承诺，程序语言含 role/directive/weights/candidates/selected，候选表与聚焦示意棋盘完整可见）。
+- 存储/API：每场独立 JSON（静态棋盘只存一次，事件上限 2000，保留最近 20 场）；POST /api/ai/event 512KB 上限与 400/405/409/413；SSE ai_snapshot/ai_event/ai_battle/ai_battle_end；AI 遥测不写测试 state/history。
+
+### 8.3 P0 体检复跑（seed=20261206，repro=true）
+
+- 报告：[P5+_P0体检_看板AI可视化后.json](../../AI升级执行文档/P5+_P0体检_看板AI可视化后.json)；与 P5_P0体检_复跑.json **逐字节一致**（json 内容完全相同）。
+- fairy_village_01：steps=117、rounds=4、enemy_decisions=105；winter_palace_01：steps=305、rounds=7、enemy_decisions=265；fairy_village_trainground_2：steps=633、rounds=62、enemy_decisions=472；两遍确定性一致；保护/无效往返/空过率无回退。
+- 结论：只读诊断/遥测未改变 AI 行为、数值、内容、存档或基线。
+
+### 8.4 终验门禁
+
+- 全量：**SUITES=352 / TOTAL=11987 / FAILSUITES=0 / WALL=167.7s**；ARCH_GUARD（25/0）/ FRESH_GUARD / COMMIT_GUARD=PASS；SMOKE_EXIT=0；文档完整性 39/0。
+- 基线：battle_flow_10 compare **71/0**；volume_digest 并行 **15/15 PASS（60.4s）**；volume_fingerprints 全量通过；不重签。
+- 调度器自测 120/122（2 项托盘互斥环境失败已如实记录）；Node/E2E 均绿；P6（HTN/阶段计划层等）不在方案一范围。

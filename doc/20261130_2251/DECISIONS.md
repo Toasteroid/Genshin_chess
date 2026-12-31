@@ -4975,3 +4975,12 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **ARCH_GUARD 零豁免**：scripts/core/ai 禁止单位 config_id/单位名/数字 unit_id 分支字面量与 config_id 字符串/列表分支；scripts/data 禁止 ai_style/AiStyleRegistry/AiSquadIntent/AiSquadPlanner/squad_intent_enabled 与旧模块文件；敌方 tactical 结构与 role_fit/tags/behaviors 引用/值域机械校验；三条合成自检 + 临时违规探针先红后绿；ARCH 检查项 19→25。
 - **样例与终验**：p4_intent_shot.gd 新增 --mode=probe，实拍 [P5_新敌人接入样例.png](../../AI升级执行文档/P5_新敌人接入样例.png) 并视觉复核（新护卫护卫既有炮兵、详情/评分展开）；全量 351 套件 / 11936 断言 / 0 失败（WALL 149.1s），ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；调度器 122/0；文档完整性 39/0；P0 复跑 P5_P0体检_复跑.json 与 P2 改造后/vol4 报告逐项一致；battle_flow_10 71/0；volume_digest 15/15 PASS（55.3s）；volume_fingerprints 通过；无生产 AI 行为/数值/内容改动，基线不重签。
 - **历史文档口径**：保留历史记录原貌；当前指南与现行文档只写当前可用模型；P6（HTN/阶段计划层等）不在方案一范围。
+
+
+## 二〇一、看板敌人AI可视化与自动挂接/自动切换修复（2026-12-31）
+
+- **用户确认**：P2 看板新增「敌人AI」分页；Godot 运行时本机 HTTP 推送 + 前端 SSE；非 headless 玩家默认自动发现、headless/测试默认关闭、env/CLI 可覆盖、找不到看板静默不阻塞；完整决策解剖 + 精简只读棋盘快照；每场独立 JSON 文件（静态棋盘只存一次，每步 units/doors/overlay/解释，保留最近 N 场并支持历史回看）；双栏 + 只读示意棋盘（无动画、不加载游戏美术、前端只读 Godot 权威快照）；新测试出现自动切回测试调度并跟踪、跨后端/跨端口自动挂接；完整验证（Node/浏览器 Edge/CDP + Godot + 全量/flow/digest/P0）；主线程单跑 + 4 个功能提交。
+- **只读旁路原则**：AiDecision.explain_* 诊断字段与 BattleSession.telemetry_event 只读信号不参与评分/执行/存档/悔棋/快照；无监听者零额外状态变化；AI 遥测不写测试 state/history；P0 复跑与 P5 报告逐字节一致、flow 71/0、digest 15/15 不变，基线不重签。
+- **实现偏差（按架构守卫）**：观察者用只读 Godot 信号替代 Callable sink；遥测脚本从 scripts/systems/telemetry 调到 scripts/ui/battle/telemetry（ARCH_GUARD「systems 不引用 core」）；server 早期 405 守卫为 POST /api/ai/event 开例外。
+- **看板修复决定**：dashboard_discovery 读 active_run.json/idle_run.json + pid 存活 + /api/instance 探活；自身 running 不跳转；旧 idle/finished 后端发现新 running（或更新 active）自动广播 follow 目标；前端跨 origin location.replace；同后端新 run（新 runId/idle→running/startedAt 变化）自动退出历史回看并切回测试调度实时视图（首次加载不误切）；historyStore.list() 每次读盘；SSE 断线轮询重连。
+- **提交与终验**：基线 94b2dfdc（地图素材分页）；自动挂接/切换 e7d393be；Godot 诊断/遥测 04453349；看板敌人AI分页 939a480d；文档/截图/终验=本提交。全量 **SUITES=352 / TOTAL=11987 / FAILSUITES=0 / WALL=167.7s**，ARCH/FRESH/COMMIT=PASS，SMOKE_EXIT=0；Node test_ai_dashboard 52/0、test_dashboard_follow 27/0、test_map_asset_usage 36/0、调度器自测 120/122（2 项托盘互斥环境失败）；E2E e2e_dashboard_follow 27/0、e2e_ai_dashboard 21/0；文档完整性 39/0；P0 复跑与 P5 逐字节一致；flow 71/0；digest 15/15 PASS（60.4s）。实拍截图 [看板_敌人AI分页截图.png](../../AI升级执行文档/看板_敌人AI分页截图.png)；详见 [修改思路 §9](../../AI升级执行文档/看板AI可视化与自动挂接_修改思路.md)。

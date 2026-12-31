@@ -210,6 +210,58 @@
 - 前端范围：示意棋盘只读无动画、不加载原版美术；不引入外部库/CDN；新 CSS/JS 独立文件便于回滚；不覆盖用户已有地图素材代码。
 - 提交顺序：基线 94b2dfdc → ① 自动挂接/切换修复 → ② Godot 诊断/遥测 → ③ 看板 AI 分页 → ④ 文档/截图/终验；每批独立验证与可回滚。
 
-## 9. 执行结果
+## 9. 执行结果（2026-12-31，已完成）
 
-（实现与验证完成后回填）
+**提交清单：**
+
+- 基线提交（现有地图素材分页工作区改动入库）= 94b2dfdc
+- 提交 1 看板自动挂接/自动切换/实时更新修复 = e7d393be
+- 提交 2 Godot 只读决策诊断与 HTTP 遥测桥 = 04453349
+- 提交 3 看板「敌人AI」分页前后端 = 939a480d
+- 提交 4 文档/截图/终验 = 本提交（设计文档 §9、README、截图、台账与门禁结果入库）
+
+**实现偏差说明（按架构守卫与安全边界调整）：**
+
+- BattleSession 遥测观察者最终采用只读 Godot 信号 telemetry_event(payload: Dictionary)（无监听者时零额外状态变化），替代最初设想的 Callable sink；AiDriver/Bridge 通过信号收发，符合「跨系统只通过信号或事件总线」的架构约定。
+- 遥测脚本因 ARCH_GUARD「systems 不引用 core」规则，从原计划的 scripts/systems/telemetry/ 调整到 scripts/ui/battle/telemetry/（ai_dashboard_payload.gd、ai_dashboard_bridge.gd），仍是只读观察者，不写游戏状态、不反向依赖游戏规则。
+- 看板 AI 服务端在早期 405 守卫中为 POST /api/ai/event 增加例外；AI 事件不写测试调度 stateRef/history/alerts。
+
+**1. 看板自动挂接、自动切换与实时更新（e7d393be）**
+
+- 新增 dashboard_discovery.mjs：读取 active_run.json/idle_run.json + 进程存活 + /api/instance 探活，过滤自身 pid/URL，running 优先，idle 可挂接 active 结果后端，finished 只挂更新的 active；dashboard_discovery 纯逻辑覆盖。
+- test_scheduler_server.mjs：dataDir 周期发现（默认 700ms），新增 GET /api/discover，/api/instance 附加 followUrl/followState/follow，SSE 广播 backend 事件并在新连接快照后补发 follow 目标；关闭清理定时器。
+- test_scheduler.mjs：historyStore.list() 每次从 runs 目录重建摘要并刷新 bySuite；get() 优先读盘；向看板传入 dataDir。旧看板无需重启即可看到其它进程新写入的历史。
+- test_dashboard.js：启动/SSE backend/轮询周期发现跨端口后端并 location.replace 自动挂接；新 run（新 runId、idle→running、startedAt 变化）出现时自动退出历史回看、清理选择/抽屉/日志缓存并切回测试调度实时视图，显示 5 秒非阻塞提示；SSE 断开时持续轮询重连；visibilitychange/focus 恢复刷新；首次加载不误切。
+- 验证：test_dashboard_follow.mjs **27/0**；真实浏览器 Edge headless/CDP e2e_dashboard_follow.mjs **27/0**（A 旧 idle 页自动跳转挂接另一端口新 running 后端并同文档实时更新到最新结果；B 地图素材分页时新测试开始自动切回测试调度实时视图；C 历史回看时新测试开始自动退出回看并切到实时）；test_map_asset_usage.mjs **36/0**；调度器自测 **120/122**（2 项托盘附加用例为当前托盘单实例互斥环境失败，与基线一致）。
+
+**2. Godot 只读决策诊断与 HTTP 遥测桥（04453349）**
+
+- AiDecision 新增 explain_weights/explain_directive_mul/explain_plan/explain_tactical/explain_candidates/explain_source/explain_gap（默认空，只读，不参与评分/执行/存档/快照）。
+- AiDecisionExplainer 新增 score_items_from_breakdown、attach_diagnostics、fill_missing_diagnostics、telemetry_decision 与 JSON 安全转换；既有 score_items/enrich/action_text/reason_text 行为不变。
+- TacticalAi：planner 决策复制候选前 6 名（真实分数、选中标记、中文动作、formula_terms、score_items）、权重、指令倍率、计划、战术、分差；authority_era_move/combo/planner_error/inactive 分支补来源与基础诊断；AiDriver 统一补全固定循环（action_cycle/cursor）与所有决策；submit_one 捕获 action_seq；_log_ai_decision 保持 4 参数兼容。
+- BattleSession 新增只读信号 telemetry_event；submit 发出 action 事件；玩家 end_turn 发出一次去重 synthetic END_TURN；无监听者时 last_action_seq 不变、零额外逻辑。
+- 新增 scripts/ui/battle/telemetry/ai_dashboard_payload.gd：静态棋盘（rows 0..4/门/道具）、紧凑 units/doors/overlay、玩家与 AI 动作摘要、JSON 安全；新增 ai_dashboard_bridge.gd：BattleScene 装配后创建，battle_start/action/ai_decision/battle_end 顺序队列 POST /api/ai/event；URL 优先级 env/CLI → 调度器发现文件 → 默认 8787 端口；GMAT_AI_DASHBOARD=0 关闭、显式 URL 可在 headless/测试启用；headless/测试默认关闭；找不到看板静默有界队列（300），退出断开信号。
+- 验证：test_ai_dashboard_telemetry.gd **51/0**；test_ai_readability **55/0**、test_ai_p4_evidence **38/0**、test_ai_coordination **14/0**、test_ai_new_enemy_onboarding **29/0**、test_ui_battle_scene_flow **116/0**；ARCH_GUARD **25/0**；STATE_OWNERS 登记遥测信号/只读诊断字段/桥为只读旁路（非游戏状态）。
+
+**3. 看板「敌人AI」分页前后端（939a480d）**
+
+- 新增 ai_dashboard_explain.mjs：自然语言解释（回合/阵营/角色/指令/动作/评分构成/原因/下一候选与分差/承诺/固定循环/玩家操作）与程序语言伪代码（directive_mul/plan/weights/score_items/candidates/selected= candidates[0]/gap/commitment_kept/fixed_cycle）；缺字段中文回退，全文净化点号/竖线。
+- 新增 ai_dashboard_store.mjs：每场独立 JSON 文件 <dataDir>/ai_battles/<battleId>.json；静态棋盘只存一次、每步紧凑 units/doors/overlay/解释；action 与 ai_decision 按 action_seq 合并，无 action_seq 的决策（END_TURN 等）独立成步；幂等重放；保留最近 20 场、事件上限 2000、原子写、重启加载与损坏文件跳过记录；严格校验 battleId/board/actor/action/seq。
+- test_scheduler_server.mjs：GET /api/ai/health、/api/ai/state、/api/ai/battles、/api/ai/battles/:id、SSE /api/ai/stream（ai_snapshot/ai_event/ai_battle/ai_battle_end）、POST /api/ai/event（512KB 上限，400/405/409/413 错误）；静态 /assets/ai-dashboard.css/js；心跳覆盖 AI 客户端；AI 遥测不写测试 state/history。
+- test_dashboard.html/js：顶部三视图 tab（测试调度/地图素材/敌人AI），applyView/hash/body class/标题支持 ai；保留地图素材并支持新测试自动切回测试调度。
+- 新增 ai_dashboard.js/css：沿用暗色金/霜蓝玻璃令牌；工具栏实时状态/场次选择/历史回看/回合与阵营筛选/跟随最新/回到实时/刷新；左侧行动时间线；右侧自然语言解释卡片、程序语言代码块、候选排名表、生效权重与指令倍率、原始 JSON；canvas 只读示意棋盘（地块/门/道具、阵营圆点与短名、当前 actor、路径折线/箭头/落点、目标/范围框、默认聚焦行动区域并可切全图、点击单位定位最近一步）；SSE 实时更新/历史只读/空态/错误可见；不引入外部库/CDN/游戏美术。
+- 验证：test_ai_dashboard.mjs **52/0**（解释纯函数、存储合并/幂等/保留/重启/校验、HTTP/SSE、静态守卫）；真实 Godot + Edge 端到端 e2e_ai_dashboard.mjs **21/0**：真实 BattleScene（battle_p4_readability_ui.tscn）经遥测桥推送 2 场真实战斗，Edge headless 实时接收 6 步、选中敌方 AI 步骤验证自然/程序/候选/权重/棋盘像素（62373 个亮像素）、第二场实时切换、历史回看与回到实时、每场独立 JSON 落盘。
+- 实拍截图：[看板_敌人AI分页截图.png](看板_敌人AI分页截图.png)（1600×1500，真实 Godot 第 1 回合 6 步：敌方 AI 技能/移动/玩家结束回合；自然语言、程序语言、候选排名与聚焦示意棋盘完整可见；已用 read_image 视觉复核）。
+
+**4. 完整终验（本提交前实跑）**
+
+- 全量并行 run_all_tests.ps1：**SUITES=352 TOTAL=11987 FAILSUITES=0 WALL=167.7s**；**ARCH_GUARD=PASS**（25/0）、**FRESH_GUARD=PASS**、**COMMIT_GUARD=PASS**、**SMOKE_EXIT=0**（新增 test_ai_dashboard_telemetry.gd 计入 352 套件）。
+- 文档完整性：test_doc_integrity.mjs **39/0**（文档追加后复跑）。
+- Node 测试：test_ai_dashboard **52/0**、test_dashboard_follow **27/0**、test_map_asset_usage **36/0**、test_test_scheduler **120/122**（2 项托盘互斥环境失败，与基线一致，不掩盖、不杀用户托盘进程）；浏览器端到端 e2e_dashboard_follow **27/0**、e2e_ai_dashboard **21/0**。
+- P0 体检复跑（AI升级执行文档/P5+_P0体检_看板AI可视化后.json，seed=20261206，repro=true）：fairy_village_01 steps=117/rounds=4/decisions=105；winter_palace_01 steps=305/rounds=7/decisions=265；fairy_village_trainground_2 steps=633/rounds=62/decisions=472；整份报告与 P5_P0体检_复跑.json **逐字节一致**（确定性两遍一致、保护/无效往返/空过率无回退）。
+- 基线对比：battle_flow_10 compare **71/0**；volume_digest 并行 **DIGEST_PARALLEL=PASS JOBS=15 FAILED=0 WALL=60.4s**；volume_fingerprints 全量通过；AI 行为/数值/内容不变，**不重签基线**。
+
+**5. 文档与台账（本提交）**
+
+- 回填本设计文档 §9；game/tools/README.md 新增「敌人AI看板与自动挂接修复（2026-12-31）」；STATE_OWNERS 已登记遥测只读旁路；DECISIONS 二〇一、REGRESSIONS 八十一、CHANGELOG、AI_V2_MEASUREMENTS §8 追加记录；截图与 P0 复跑报告入库。
+- 未验证项：无功能未验证项。调度器自测 2 项托盘附加用例因当前托盘进程互斥环境无法在不动用户进程的前提下通过（与基线一致，属于既知环境干扰）；P6（HTN/阶段计划层等）按原共识不在方案一范围；AI 服务端事件 413 上限已在 readRequestBody(512KB) 实现；Node 测试覆盖非法 JSON(400)、未开始场次(409)、方法(405)、历史不存在(404)与非法 id(400)；未单独发送超大请求断言 413 或做浏览器压测。

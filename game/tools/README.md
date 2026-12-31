@@ -39,6 +39,30 @@ godot --headless --path game -s res://tools/godot_tools/flow_snapshot.gd -- comp
 - CLI：`node game/tools/map_asset_usage.mjs` 输出 Top 20 摘要；`--json` 输出完整 JSON 快照。
 - 守卫：`node game/tools/tests/test_map_asset_usage.mjs`（36 项：真实仓库排序/计数/元数据、合成地图 RLE 与缺失素材、多文件静态契约、API/缩略图/SSE 实时更新）。
 
+## 敌人AI看板与自动挂接修复（2026-12-31）
+
+测试调度台右上角新增第三个视图「敌人AI」（与「测试调度」「地图素材」并列，同一服务器同一套暗色金/霜蓝风格）。Godot 战斗运行时只读推送敌我行动、AI 决策诊断与精简棋盘快照，看板实时展示自然语言解释、程序语言解释（公式/权重/候选评分）与只读示意棋盘；同时修复两个看板问题：新测试不自动挂接/不自动切换、需重启才能看到最新结果。
+
+- **Godot 只读遥测**：
+  - `scripts/core/ai/ai_decision.gd` 只读诊断字段（explain_weights/explain_directive_mul/explain_plan/explain_tactical/explain_candidates/explain_source/explain_gap），由 TacticalAi.decide 与 AiDriver._build_decision 填充，不参与评分/执行/存档/快照/悔棋；固定循环/早退分支也带来源与计划，候选排名前 6 带真实分数、中文评分项与数值公式项。
+  - `BattleSession.telemetry_event(payload: Dictionary)` 只读信号：submit 发出 action 事件（玩家/敌方统一入口），玩家 end_turn 发出一次去重 END_TURN；AiDriver._log_ai_decision 发出 ai_decision（带 action_seq 关联）；无监听者时零序号/零额外状态变化。
+  - `scripts/ui/battle/telemetry/ai_dashboard_payload.gd`：静态棋盘（格类型 0..4、门、道具）、units/doors/overlay（路径/落点/目标/范围中心与半径/方向）、玩家与 AI 动作摘要、JSON 安全转换。
+  - `scripts/ui/battle/telemetry/ai_dashboard_bridge.gd`：BattleScene 装配后自动创建，监听遥测信号，顺序队列 POST /api/ai/event；battle_start 只发一次静态棋盘，后续每步只发精简快照；退出/结束发 battle_end 并断开信号。
+  - 开关与发现：非 headless 玩家程序默认自动发现本机看板（优先 `GMAT_AI_DASHBOARD_URL` / `--ai-dashboard-url=`，其次 `GMAT_SCHEDULER_DATA_DIR` 或 %LOCALAPPDATA%/GenshinChess/test_scheduler 的 active_run.json/idle_run.json，再回落 127.0.0.1:8787）；`GMAT_AI_DASHBOARD=0` 可关闭；headless/测试默认关闭，显式 URL（或 GMAT_AI_DASHBOARD=1）可启用；找不到看板时静默不阻塞、有界队列 300 条、不刷屏、不影响战斗/测试。
+- **看板后端**：
+  - `ai_dashboard_explain.mjs`：自然语言解释与程序语言伪代码/公式生成（缺字段中文回退；输出净化点号与竖线）。
+  - `ai_dashboard_store.mjs`：每场独立 JSON 文件 `<dataDir>/ai_battles/<battleId>.json`（默认目录 %LOCALAPPDATA%/GenshinChess/test_scheduler/ai_battles）；静态棋盘只存一次、每步只存 units/doors/overlay/解释；保留最近 20 场、每场事件上限 2000、原子写、重启加载与损坏跳过记录；action 与 ai_decision 按 action_seq 合并，无 action_seq 的 END_TURN 等独立成步。
+  - `test_scheduler_server.mjs`：`POST /api/ai/event`（512KB 上限）、`GET /api/ai/health|state|battles|battles/:id`、`GET /api/ai/stream`（SSE：ai_snapshot/ai_event/ai_battle/ai_battle_end）、静态 `/assets/ai-dashboard.css|js`；AI 遥测独立于测试 state/history/alerts。
+  - 自动挂接/自动切换修复：`dashboard_discovery.mjs` 读 active_run.json/idle_run.json + 进程存活 + /api/instance 探活，发现更新/运行中的新后端；server 周期发现并推送 SSE `backend` 事件 + `/api/discover` + /api/instance.followUrl；前端跨端口自动 location.replace 挂接新后端；新 run 出现时自动退出历史回看、清理归档状态并切回测试调度实时视图（跨后端）；historyStore.list() 每次从 runs 目录刷新，旧看板无需重启即可看到新结果；SSE 断开时轮询重连并兜底发现。
+- **看板前端**：`test_dashboard.html/js` 支持 test/assets/ai 三视图与 #ai/#assets 路由；`ai_dashboard.js/css` 双栏（行动时间线 + 详情）、自然语言卡片、程序语言代码块、候选排名、权重/指令倍率折叠、原始 JSON、canvas 只读示意棋盘（聚焦行动区域/全图、点击单位定位最近一步）、场次选择/历史回看/回合与阵营筛选/跟随最新/回到实时；空态与错误可见，不引入外部库/CDN/游戏美术。
+- **测试与验收命令**：
+  - `node game/tools/tests/test_ai_dashboard.mjs`（52 项：解释、存储、HTTP/SSE、静态守卫）
+  - `node game/tools/tests/test_dashboard_follow.mjs`（27 项：发现逻辑、旧看板发现新后端/SSE、历史免重启、前端静态守卫）
+  - `node game/tools/tests/e2e_dashboard_follow.mjs`（27 项 Edge headless：跨端口自动挂接、地图素材分页自动切回测试、历史回看自动退出）
+  - `node game/tools/tests/e2e_ai_dashboard.mjs`（21 项真 Godot BattleScene + Edge headless：实时推送/解释/候选/棋盘/两场切换/历史回看/落盘；实拍 `AI升级执行文档/看板_敌人AI分页截图.png`）
+  - Godot：`test_ai_dashboard_telemetry.gd`（51 项，全量并行套件内）；`test_test_scheduler.mjs` 当前环境 120/122（2 项托盘互斥环境失败，与基线一致）
+- **设计文档**：`AI升级执行文档/看板AI可视化与自动挂接_修改思路.md`（§9 有完整结果与终验数据）。
+
 ## avatar_head_crop.py（2026-12-27）
 
 头像头部自动裁切：YOLOv11n 头部检测 + YuNet 多尺度人脸兜底 + cascade/alpha 兜底 → 统一构图的 `avatar_pic`（头部落在行动轴顶部 62% 内）与 `avatar_circle`（贴脸圆头像）512/256 输出，并写入 `game/data/ui/avatar_heads.json`。
