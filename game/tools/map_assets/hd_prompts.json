@@ -1,0 +1,1022 @@
+{
+  "schema_version": 1,
+  "style_version": "v1",
+  "style_id": "9a413313-1e77-48e7-867e-1766718b7e5a",
+  "blocks": {
+    "STYLE_BLOCK": "日系奇幻手绘游戏场景美术，清透水彩铺色叠加局部薄厚涂，保留细腻水彩晕染与手绘笔触，克制的深蓝灰细线勾勒结构，2D手绘插画质感；平涂平光：只表现材质固有色与均匀柔和的固有色层次，不使用场景打光，无方向性光照、无斜射光、无投影、无阴影、无暗角、无中心光斑、无高光、无亮斑、无镜面反光、无光晕；整体亮度均匀、低饱和、低对比、安静清透、略带哀伤；以自然生态主色为底，暗部微偏晨雪冷蓝灰，霜白/月银只作为霜花、雪面、石面的固有色，少量霜薄荷点缀（不做发光）；细节尺度克制，在32至64像素显示下仍能读出材质类别；不写实、不3D渲染、不像素风、不厚涂油画堆叠、不高饱和霓虹。",
+    "T2_ALPHA_BLOCK": "只生成一个独立的墙、栅栏或门拼片/精灵：本素材会在游戏地图中与同族各种变体（直段、拐角、T形、十字、端头）相邻拼接，所以必须保持该拼片的角色、朝向、连接方向（N/E/S/W）与 32×32 逻辑格占位；外轮廓可以自由美化为更精致、更丰富的形状与装饰，不必与旧图轮廓一致，但主体与装饰不得超出所在逻辑格/画布；连接边（同族拼接处）的顶部线脚高度、底部基线、材质层次、砖缝/木纹走向、色相与透明边位置需与同族风格一致并保持可对齐（后处理会用同族规范边条统一连接边）；非连接边可自由造型；平涂平光：无打光、无方向性光照、无高光、无亮斑、无镜面反光、无光晕、无投影、无阴影，只保留材质固有色与克制的形体明暗；主体居中，背景完全透明（透明底PNG），主体以外完全透明；不要画整面墙、多片阵列、九宫格、地面、背景板、边框或投影底板；不要改变角色朝向与连接方向；边缘干净，无绿边、白边、黑边。",
+    "NEG_BLOCK": "不要文字、字母、数字、标志、水印、签名、UI控件、按钮、图标、边框、九宫格、拼贴预览、多张图、透视线、暗角、中心聚光、灯光、光束、体积光、镜头光晕、打光、高光、亮斑、镜面反光、发光、强方向投影、地面投影、阴影、照片写实、3D渲染、CG塑料感、厚涂油画、像素颗粒、锯齿、高饱和霓虹色、荧光青绿、纯黑大块、纯白过曝、密集高频噪点、绿色背景残留、白色描边残留、重复感强的大图案。",
+    "REF_INSTRUCTION_T2": "参考图说明：参考图1为旧拼片，仅用于材质、颜色、风格与连接方向/角色参考，不要求外轮廓与它一致；可以自由美化为更丰富的轮廓与装饰，但不得超出逻辑格/画布；画风严格按前面文字描述（平涂平光、无打光无高光）；不要从文字描述之外的场景借入物件或构图。",
+    "REF_INSTRUCTION_T0": "参考图说明：参考图1为旧门，仅用于材质、颜色、朝向与逻辑占位参考，不要求外轮廓与它完全一致；可以自由美化轮廓与装饰，但不得超出画布；画风严格按前面文字描述（平涂平光、无打光无高光）。",
+    "REF_INSTRUCTION_ANCHOR": "参考图说明：参考图1为全局风格母图，仅用于画风、笔触、配色与线条质感（母图仅作画风参考，不照搬其场景打光/高光）；不要复制参考图的构图、边框、文字或低清像素颗粒。"
+  },
+  "assembly": {
+    "t1": [
+      "STYLE_LOCK"
+    ],
+    "t2": [
+      "STYLE_BLOCK",
+      "REF_INSTRUCTION_T2",
+      "T2_ALPHA_BLOCK",
+      "BODY",
+      "NEG_BLOCK"
+    ],
+    "t0": [
+      "STYLE_BLOCK",
+      "REF_INSTRUCTION_T0",
+      "T2_ALPHA_BLOCK",
+      "BODY",
+      "NEG_BLOCK"
+    ],
+    "anchor": [
+      "STYLE_BLOCK",
+      "REF_INSTRUCTION_ANCHOR",
+      "BODY",
+      "NEG_BLOCK"
+    ],
+    "style_master": [
+      "BODY"
+    ],
+    "t1_note": "P0 T1 prompts are assembled by hd_style_lock.py from hd_style_lock.json (style lock is the single source of truth)."
+  },
+  "anchors": {
+    "STYLE_MASTER_01": {
+      "kind": "style_master",
+      "body": "日系奇幻手绘游戏场景美术，清透水彩铺色叠加局部厚涂，保留细腻水彩晕染与轻微纸纹，克制的深蓝灰细线勾勒结构，2D手绘插画质感；低饱和、低对比、柔和均匀的环境光，左上方轻微天光，整体安静、清透、略带哀伤；以自然生态主色为底，阴影微偏晨雪冷蓝灰，高光偏月银与霜白，少量霜薄荷点缀。画布为2K正方形，一张用于全项目地图美术的风格母图：俯视斜俯瞰视角下的一小块奇幻庭院角落——一畦暖灰褐的松软土壤与灰绿苔藓交界，几块冷灰田石与一段风化的深胡桃木板，一小片蓝灰浅水映出月银细光，一块冷灰蓝石砖墙角和半掩的木门，石面与门环上以极克制的深蓝灰浅刻四芒星与六瓣霜花作为母题点缀；各材质以大块安静色面与细腻水彩笔触衔接，细节尺度克制、在32至64像素下仍能辨认材质，画面中心保留干净平静的大色块供参考；不要文字、字母、数字、标志、水印、UI控件、边框、九宫格、色卡拼贴、多张图、透视线、暗角、中心聚光、强方向投影、镜头光晕、照片写实、3D渲染、CG塑料感、厚涂油画、像素颗粒、高饱和霓虹色、荧光青绿、纯黑大块、纯白过曝、密集高频噪点。",
+      "uses_style_block": false,
+      "uses_neg_block": false,
+      "uses_ref": false,
+      "type_block": null,
+      "refs": []
+    },
+    "ANCHOR_bricks": {
+      "kind": "family_anchor",
+      "family": "bricks",
+      "body": "一整面冷灰蓝色的手工石砖墙材质样本：砖块尺寸均匀、层高一致，细砂灰泥缝清晰而柔和，砖面有轻微磨旧、小缺角与薄霜边；顶面略亮、立面略暗，水彩铺色叠加薄厚涂石面质感与克制的深蓝灰细线，低饱和、低对比，画面铺满、不要出现单个拼片、门窗、藤蔓或大面积破损。",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "STYLE_MASTER_01"
+      ],
+      "type_block": null
+    },
+    "ANCHOR_planks": {
+      "kind": "family_anchor",
+      "family": "planks",
+      "body": "一整面风化胡桃棕色的木板墙材质样本：木板沿同一方向规律铺排，板宽一致，细木纹、暗色板缝、少量铁钉与磨旧边缘，局部薄霜；顶面暖灰、立面深胡桃，水彩铺色叠加薄厚涂木质感与克制的细线，低饱和、低对比，画面铺满、不要出现单个拼片、门窗、大破洞或亮漆反光。",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "STYLE_MASTER_01"
+      ],
+      "type_block": null
+    },
+    "ANCHOR_Solidfence": {
+      "kind": "family_anchor",
+      "family": "Solidfence",
+      "body": "一整面浅灰褐色风化的实心木栅栏样本：厚实的竖向木板与方木立柱、横向连接件，木纹细腻，磨旧边缘与霜白高光，结构稳固清晰，水彩薄涂加克制细线，低饱和、低对比，画面铺满、不要金属网、铁丝网、石墙或单个拼片。",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "STYLE_MASTER_01"
+      ],
+      "type_block": null
+    },
+    "ANCHOR_Picket": {
+      "kind": "family_anchor",
+      "family": "Picket_Planks",
+      "body": "一整面浅灰褐色的木桩尖桩栅栏样本：尖头木桩与横杆规律排列，细木纹、磨旧边与少量霜/铁钉，轻盈通透的轮廓，水彩薄涂加细线，低饱和、低对比，画面铺满、不要粗尖刺、铁丝、密藤或单个拼片。",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "STYLE_MASTER_01"
+      ],
+      "type_block": null
+    }
+  },
+  "family_blocks": {
+    "bricks": "冷灰蓝色手工石砖墙拼片（逻辑格 32×32；角色与连接方向严格按拼片角色说明，例如横向直墙连接 E/W、纵向直墙连接 N/S、拐角/T/十字按声明方向连接）：砖块层高一致、细砂灰泥缝、轻微磨旧与薄霜固有色；平涂平光，只保留材质固有色与克制的形体明暗，无打光、无高光、无投影；水彩铺色叠加薄厚涂石面质感与克制深蓝灰细线；丰富砖缝、霜边、铜/铁小饰与磨损细节；墙顶石/墙角可加入更精致的苍星（四芒为主、八芒仅高级变体）与六瓣霜花浅刻、小浮雕或星轨纹样，母题与装饰面积≤15%；外轮廓可自由美化但不得超出逻辑格；连接边与同族规范边条对齐；无发光。",
+    "planks": "风化胡桃棕木板墙拼片（逻辑格 32×32；角色与连接方向严格按拼片角色说明，例如横向直墙连接 E/W、纵向直墙连接 N/S、拐角/T/十字按声明方向连接）：细木纹、暗色板缝、磨旧边与薄霜固有色；顶面暖灰、立面深胡桃只保留固有色明度层次；平涂平光，无打光、无高光、无亮斑、无投影；水彩薄涂加薄厚涂木质感与克制细线；丰富木纹、铁钉、铜饰、霜边与磨损细节；可在铁钉头/墙角/板端加入更精致的四芒星、霜花或星轨小饰，母题与装饰面积≤15%；外轮廓可自由美化但不得超出逻辑格；连接边与同族规范边条对齐；无发光。",
+    "Solidfence": "浅灰褐风化实心木栅栏拼片（逻辑格 32×32；角色与连接方向严格按拼片角色说明）：厚实竖板/方木立柱与横撑的结构可自由美化但保持拼片角色与连接方向；细木纹、磨旧边与霜白霜边固有色，轮廓细线清楚；平涂平光、无打光、无高光、无亮斑、无投影；丰富木纹、霜沿、绳索/铁件与端头细节；立柱端头/横撑可加入更精致的四芒星、六瓣霜花或霜枝小饰，母题与装饰面积≤15%；外轮廓可自由美化但不得超出逻辑格；连接边与同族规范边条对齐；无发光。",
+    "Picket_Planks": "浅灰褐风化木桩尖桩栅栏拼片（逻辑格 32×32；角色与连接方向严格按拼片角色说明）：尖头木桩与横杆可自由美化为更精致、更丰富的造型与装饰，不要求与旧图轮廓一致；细木纹、磨旧边与少量霜/铁钉固有色，轻盈通透、透明背景保持干净；平涂平光、无打光、无高光、无亮斑、无投影、无发光；丰富尖桩木纹、霜边、铁钉/细绳与端头细节；横杆端头/立柱可加入更精致的四芒星、霜花或霜枝小饰，母题与装饰面积≤15%；不得超出逻辑格；连接边与同族规范边条对齐。"
+  },
+  "role_clauses": {
+    "r0c0": "角色：连接南与西的转角拼片（S、W 两侧与相邻拼片连续衔接，北、东两侧为墙顶/端头轮廓）。",
+    "r0c1": "角色：连接北、南、西的 T 形拼片（N、S、W 三侧连续衔接，东侧为端头/墙顶轮廓）。",
+    "r0c2": "角色：连接东、南、西的 T 形拼片（E、S、W 三侧连续衔接，北侧为端头/墙顶轮廓）。",
+    "r0c3": "角色：四向十字拼片（N、E、S、W 四侧都与相邻拼片连续衔接）。",
+    "r1c0": "角色：仅连接西侧的端头拼片（W 侧连续衔接，其余三侧为端头/墙顶轮廓）。",
+    "r1c1": "角色：连接北与西的转角拼片（N、W 两侧连续衔接，南、东两侧为端头/墙顶轮廓）。",
+    "r1c2": "角色：横向直墙拼片（E、W 两侧与左右相邻横墙连续衔接，N、S 为墙顶/墙底轮廓），沿水平方向可重复连续。",
+    "r1c3": "角色：连接北、东、西的 T 形拼片（N、E、W 三侧连续衔接，南侧为端头/墙顶轮廓）。",
+    "r2c0": "角色：仅连接南侧的端头拼片（S 侧连续衔接，其余三侧为端头/墙顶轮廓）。",
+    "r2c1": "角色：纵向直墙拼片（N、S 两侧与上下相邻竖墙连续衔接，E、W 为墙顶/墙侧轮廓），沿垂直方向可重复连续。",
+    "r2c2": "角色：连接东与南的转角拼片（E、S 两侧连续衔接，北、西两侧为端头/墙顶轮廓）。",
+    "r2c3": "角色：连接北、东、南的 T 形拼片（N、E、S 三侧连续衔接，西侧为端头/墙顶轮廓）。",
+    "r3c0": "角色：孤立端柱/单格短墙拼片（四侧都不与同族拼片连续，四周为墙顶/端头轮廓）。",
+    "r3c1": "角色：仅连接北侧的端头拼片（N 侧连续衔接，其余三侧为端头/墙顶轮廓）。",
+    "r3c2": "角色：仅连接东侧的端头拼片（E 侧连续衔接，其余三侧为端头/墙顶轮廓）。",
+    "r3c3": "角色：连接北与东的转角拼片（N、E 两侧连续衔接，南、西两侧为端头/墙顶轮廓）。"
+  },
+  "assets": {
+    "P0_soil": {
+      "class": "T1",
+      "path": "res://assets/tiles/soil.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块干净、平整、安静的暖灰褐色林地土壤材质（主色约 #6B5A48）：画面由大块柔和、平静的水彩色块组成，只有非常轻柔的深浅变化与极淡的水彩湿边，整体匀净、清透、退到背景；只表现土壤固有色，整体明暗均匀一致；四方边缘纹理自然延续，画面平静耐看；不透明满铺到画布四边。",
+      "mirror_allowed": true,
+      "uses_style_lock": true,
+      "negative_extra": "土壤这张特别注意：不要砂砾、石子、石块、碎叶、树枝、草根、颗粒、噪点、色斑、斑点、杂色斑块、污渍、粗糙纹理或明显笔触堆叠；不要把旧参考图的像素方块/马赛克块带进画面；不要出现任何具体小物件。"
+    },
+    "P0_mud": {
+      "class": "T1",
+      "path": "res://assets/tiles/mud.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深褐色湿地淤泥材质（主色约 #4E3F35）：画面由大块柔和、平静的水彩色块组成，深褐与灰褐柔和过渡，只有非常轻柔的深浅变化与极淡的水彩湿边，整体匀净、深而不黑、湿而不亮、低对比；泥浆的柔软黏稠用柔和的色块与克制的笔触表现；只表现泥土固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；整体明暗均匀、不透明满铺。",
+      "negative_extra": "淤泥这张特别注意：不要草屑、草根、砂砾、石子、石块、碎叶、树枝、颗粒、噪点、色斑、斑点、杂色斑块、污渍、粗糙纹理或明显笔触堆叠；不要把旧参考图的像素方块/马赛克块带进画面；不要出现任何具体小物件。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_marsh": {
+      "class": "T1",
+      "path": "res://assets/tiles/marsh.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块暗橄榄绿色的沼泽地表材质（主色约 #373D30）：画面由大块柔和、平静的水彩色块组成，湿润的苔藓绿与湿泥暗褐柔和过渡，只有非常轻柔的深浅变化与极淡的水彩湿边，整体匀净、低饱和、低对比；只表现地表固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；整体明暗均匀、不透明满铺。",
+      "negative_extra": "沼泽这张特别注意：不要细草根、草屑、砂砾、石子、石块、碎叶、树枝、颗粒、噪点、色斑、斑点、杂色斑块、污渍、粗糙纹理或明显笔触堆叠；不要把旧参考图的像素方块/马赛克块带进画面；不要出现任何具体小物件。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_woodfloor": {
+      "class": "T1",
+      "path": "res://assets/tiles/woodfloor.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深胡桃棕色的木地板地面材质（主色约 #4A3624，整体偏深、明度接近参考图3旧 woodfloor，不要偏亮、不要浅黄/浅棕板）：俯视正投影的满幅木地板铺面，长条木板平铺铺满整张画布，细木纹、磨旧板边与暗色木缝清楚但不抢眼，板条方向与旧地基贴图一致；所有板条都保持相近的深胡桃棕、明度接近、整体偏暗而均匀，不要浅黄/浅棕/亮橙板条，也不要深浅剧变；只表现木材固有色与均匀细纹，水彩薄涂，低饱和、低对比；不透明满铺、边缘延伸到画布四边、四方连续可无缝平铺；不是墙面、不是桌面、不是斜向透视地板。",
+      "negative_extra": "木地板这张特别注意：不要浅黄、浅棕、橙黄的亮色板条（整体要深胡桃棕、偏暗）；不要亮白色/蓝白色的反光边或霜白亮斑（板边磨旧要暗而柔和）；不要钉孔、木节、裂纹、碎屑、颗粒、噪点、色斑、污渍或明显笔触堆叠；不要把旧参考图的像素块带进画面；不要斜向透视、墙面或桌面。",
+      "mirror_allowed": false,
+      "uses_style_lock": true
+    },
+    "P0_tilestone": {
+      "class": "T1",
+      "path": "res://assets/tiles/tilestone.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深灰色的砖块地板材质（主色约 #4E5358，整体深灰、低饱和、低对比、低调安静，不要浅灰/亮灰/白砖）：俯视正投影的满幅砖砌地面，由规则的长方形深灰砖块错缝铺成，砖缝细而极淡、深灰而不黑，砖块边角微微磨圆、石面只有很轻的磨旧与冷灰固有色；所有砖块的明度非常接近，不要亮砖、暗砖、白砖或大面积浅色砖；不要亮白砖缝、霜白雪边、高光；水彩铺色加非常克制的砖面笔触，整体压暗、安静、退到背景；砖块尺度与旧地基相近；不透明满铺、边缘延伸到画布四边、四方连续可无缝平铺；这是地面砖块铺面，不是墙面、不是砖墙立面、不要透视、不要悬浮。",
+      "negative_extra": "深灰砖块地板这张特别注意：不要浅灰、白灰、亮灰砖块；不要亮砖、暗砖交替或大面积浅色砖；不要亮白色/蓝白色砖缝或霜白雪边、不要高光/亮斑；不要砖墙立面、砖墙式强凹凸、深砖缝、投影、斜视/透视/悬浮；不要破损、裂纹、缺角、苔藓、霜雪覆盖、星形/雪花图案；不要噪点、色斑、颗粒或明显笔触堆叠；不要把旧参考图的像素块带进画面。",
+      "mirror_allowed": false,
+      "uses_style_lock": true
+    },
+    "P0_watershallowramp": {
+      "class": "T1",
+      "path": "res://assets/tiles/watershallowramp.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深蓝灰色的浅水水面：先整幅铺满均匀的深蓝灰底色（主色 #565F63，明度接近旧地基，整体压暗、不要偏亮、不要浅蓝/亮青/白水），再只在这个底色上叠加低对比的清透水彩纹理——只有很轻柔的蓝灰/青灰深浅变化、极淡的水彩湿边与轻微水彩纸纹，像平光下的水面固有色，而不是画一幅水景；纹理均匀覆盖全幅、四边四角，不留纯色空白，不出现大块明暗、光斑或明显波纹；低饱和、低对比、平静、低调、退到背景；只表现水体固有色，无打光、无高光、无亮斑、无反光、无阴影、无明暗渐变；不要白色浪花、泡沫、反光点；不要明显波纹、漩涡、水花；不要池塘、水岸、植物、花、石、叶、鱼等任何具体场景物件；整体明暗均匀、不透明满铺。",
+      "negative_extra": "浅水这张特别注意：不要白色浪花、泡沫、白色高光/亮斑/反光点/水面倒影；不要浅蓝、亮青、白水或大面积浅色水；不要明显波纹线、规则波纹图案、漩涡、水花；不要池塘、水岸、岸边、水草、植物、花草、花朵、绿叶、落叶、砂石、石块、鱼、建筑或任何场景物件；不要大块明暗、深色水斑、色斑、噪点、颗粒或明显笔触堆叠；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_mossy": {
+      "class": "T1",
+      "path": "res://assets/tiles/mossy.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块灰绿色苔藓与暗褐色湿土混合的地表材质：先以灰绿与暗褐自然融合的底色铺满全幅（主色约 #53433B，明度接近旧地基，整体压暗、低调、不抢眼），再只在这层底色上叠加低对比的清透水彩纹理——只有很轻柔的灰绿/暗褐深浅变化、极淡的水彩湿边与轻微水彩纸纹；苔藓是平整、柔和的色块，不是一株株草；整体干净、安静，不画细草芽、草叶、花朵、落叶、树枝、石子或积水；低饱和、低对比，只表现地表固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；纹理均匀覆盖全幅、四边四角、不留纯色空白，整体明暗均匀、不透明满铺。",
+      "negative_extra": "苔藓这张特别注意：不要细草芽、草叶、花朵、落叶、树枝、树根、石子、石块、蘑菇、积水、水洼、水草或任何具体物件；不要写实颗粒、砂粒、细颗粒、噪点、色斑、斑点、杂色斑块、污渍或明显笔触堆叠；不要深黑大块、大块明暗、高光、反光、亮斑；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_flagstone": {
+      "class": "T1",
+      "path": "res://assets/tiles/flagstone.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块冷灰色的大石板地面材质（主色约 #9A9C9C，可向灰蓝/淡霜轻微偏冷）：大块不规则石板自然拼接，石板尺度较大、接缝细浅而柔和，磨旧边缘与淡霜固有色；石板表面以清透水彩薄涂表现，石块内部保持平静平面化、不要立体浮雕感；石板与石缝用细深蓝灰线轻勾但不锐利；低对比、安静、退到背景；零母题：不要星形、雪花、符文或任何装饰图案；不出现写实立体阴影、亮面高光与镜面水光。",
+      "mirror_allowed": false,
+      "uses_style_lock": true
+    },
+    "P0_soilrich": {
+      "class": "T1",
+      "path": "res://assets/tiles/soilrich.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深色腐殖土地表材质：先以深褐/暗棕底色铺满全幅（主色约 #493B30，明度接近旧地基，整体压暗、低调、不抢眼），再只在这层底色上叠加低对比的清透水彩纹理——只有很轻柔的暗褐/灰褐深浅变化、极淡的水彩湿边与轻微水彩纸纹；土壤是平整、柔和的色块，不画腐叶、碎屑、树枝、草根、石子或积水；低饱和、低对比，只表现土壤固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；纹理均匀覆盖全幅、四边四角、不留纯色空白，整体明暗均匀、不透明满铺。",
+      "negative_extra": "腐殖土这张特别注意：不要腐叶、碎叶、碎屑、树枝、树根、草根、草叶、花朵、石子、石块、蘑菇、虫、积水或任何具体物件；不要写实颗粒、砂粒、粗细颗粒、噪点、色斑、斑点、杂色斑块、污渍或明显笔触堆叠；不要深黑大块、大块明暗、高光、反光、亮斑；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_waterdeepramp": {
+      "class": "T1",
+      "path": "res://assets/tiles/waterdeepramp.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深蓝灰色的深水水面材质：低明度的暗涌细波、柔和的蓝灰深水与若隐若现的月银/霜白波纹固有色，水彩透明感（成品仍为不透明），深而通透、低对比；只表现水体固有色，无打光、无高光、无亮斑、无反光、无阴影、无明暗渐变；不要高亮反光或漩涡，不透明满铺。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_packeddirt": {
+      "class": "T1",
+      "path": "res://assets/tiles/packeddirt.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块灰褐色的夯土地表材质：先以灰褐/暖棕底色铺满全幅（主色约 #6B5849，明度接近旧地基，整体低饱和、低调、不抢眼），再只在这层底色上叠加低对比的清透水彩纹理——只有很轻柔的灰褐深浅变化、极淡的水彩湿边与轻微水彩纸纹；土面密实平整，可有一两道很淡的干裂纹（不要密集裂纹），不画砂粒、石子、草叶、树根、碎屑或积水；低饱和、低对比，只表现土壤固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；纹理均匀覆盖全幅、四边四角、不留纯色空白，整体明暗均匀、不透明满铺。",
+      "negative_extra": "夯土这张特别注意：不要浅砂粒、砂砾、石子、石块、碎石、草叶、草芽、树根、花朵、碎屑、垃圾、积水或任何具体物件；不要密集裂纹、规则裂纹网、裂缝、坑洞、车辙；不要写实颗粒、噪点、色斑、斑点、杂色斑块、污渍或明显笔触堆叠；不要深黑大块、大块明暗、高光、反光、亮斑；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_pavedtile": {
+      "class": "T1",
+      "path": "res://assets/tiles/pavedtile.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块大块石板铺地：先以中性灰底色铺满全幅（主色约 #626262，明度接近旧地基，整体低调、不抢眼），再只在这层底色上叠加低对比的清透水彩铺色——每张画幅约 2×2（两行两列）大块石板，横向、纵向各一条清晰但柔和的粗砖缝（砖缝约占画面的 1/24–1/16，不要细密小砖/马赛克）；每块石板内部是平整柔和的中性灰水彩色块，只有很轻柔的灰/淡霜色差、极淡的磨旧边与轻微纸纹，不出现大块明暗；低对比、秩序安静、退到背景；不要高对比、厚重阴影、立体凸起、反光；只表现砖面固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；石板与砖缝均匀覆盖全幅、四边四角、不留纯色空白，整体明暗均匀、不透明满铺。",
+      "negative_extra": "铺砖这张特别注意：不要小方砖、小长砖、密集小砖、马赛克、细密砖缝、超过 3×3 的细碎拼花；不要星形、雪花、符文、徽记、植物、花朵、草叶、苔藓、碎石、砂粒、泥土、积水或任何场景物件；不要大块深黑、大块亮白、强对比、高光、反光、投影、立体浮雕、厚重阴影；不要粗黑描边、密集裂纹、缺角碎砖、破损路面；不要文字、边框、圆角、白边、透明区域；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": false,
+      "uses_style_lock": true
+    },
+    "P0_carpet": {
+      "class": "T1",
+      "path": "res://assets/tiles/carpet.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块浅色粗纺羊毛地毯材质：先以霜白/暖白底色铺满全幅（主色约 #DFDFDF，明度接近旧地基的浅色地毯语义，整体柔和不刺眼），再只在这层底色上叠加低对比的**粗纺羊毛织纹**——粗羊毛线/粗针目，约每张画幅 6×6 到 8×8 个粗织目（或粗平织：经纬粗纱清晰，约 6 到 8 根粗纱），粗纱/线圈柔软圆润、颗粒可辨可数但不细碎，像厚实的粗针织/粗平织羊毛地毯；纱线只有很轻柔的暖白/淡霜色差与极淡的蓝灰暗纹若隐若现；不要细密绒毛、细纤维、细碎噪点、毛刺或雾状颗粒；不要粗绳、绳股、麻绳、藤编、竹编、草编、编织篮、篮筐纹或硬质编结；不要小碎花、几何大图案、边框、流苏、穗子、文字或标志；低饱和、低对比，只表现织物固有色，无打光、无高光、无亮斑、无阴影、无明暗渐变；纹理均匀覆盖全幅、四边四角、不留纯色空白，整体明暗均匀、不透明满铺。",
+      "negative_extra": "地毯这张特别注意：不要细密绒毛、细纤维、细碎噪点、雾状颗粒、毛刺、细碎织纹或纱线糊成一片；不要粗绳、绳股、麻绳、藤编、竹编、草编、编织篮、绳结、辫子、篮筐纹、硬质编结物或明显立体绳股；不要流苏、穗子、花边、边框、包边、圆角矩形框、透明边框、纸上贴片、文字、标志、徽记、星形、雪花、植物、花朵、叶片或任何图案母题；不要小碎花、密集网格图案、云斑、色斑、污点、污渍；不要深色大块、强对比、高光、反光、阴影、立体绒面、厚涂油画；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_gravel": {
+      "class": "T1",
+      "path": "res://assets/tiles/gravel.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块暖灰褐色的粗砾石地表材质：先以暖灰褐底色铺满全幅（主色约 #5C4A3A，明度接近旧地基，整体低饱和、低调、不抢眼），再只在这层底色上叠加低对比的粗砾石纹理——颗粒较粗、大小不完全均匀的砾石/碎石块，约每张画幅 4×4 到 6×6 颗（每颗砾石可辨认，浅色石面只比底色略亮、暗部只略深，石缝间有少量更细的碎石/砂屑）；颗粒较粗、可数但不细碎，不要细沙/粉末状噪点，不要大石块/巨石；低饱和、低对比，只表现石面固有色，无打光、无高光、无亮斑、无阴影投射、无明暗渐变；纹理均匀覆盖全幅、四边四角、不留纯色空白，整体明暗均匀、不透明满铺。",
+      "negative_extra": "砾石这张特别注意：不要细沙、粉末、密集小颗粒、细碎噪点、写实颗粒、砂砾糊成一片、沙尘或雾状颗粒；不要大石块、巨石、石板、砖块、明显突起或单颗焦点；不要草叶、植物、花朵、苔藓、树根、垃圾、积水、白色亮点、高光、反光、强投影、立体浮雕、厚重阴影；不要深黑大块、大块亮白、强对比、色斑、污渍；不要文字、边框、圆角、透明区域；不要把旧参考图的像素块带进画面；不要留出纯色空白或未覆盖区域。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P0_ocean": {
+      "class": "T1",
+      "path": "res://assets/tiles/ocean.png",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "body": "一块深蓝灰色的海洋水体底色材质：平静深水、细密而柔和的波纹、低饱和的冷蓝与浅蓝灰/月银固有色波纹，水彩铺色，深而不黑、通透安静；只表现水体固有色，无打光、无高光、无亮斑、无反光、无阴影、无明暗渐变；不要白色浪花与大高光，不透明满铺。",
+      "mirror_allowed": true,
+      "uses_style_lock": true
+    },
+    "P1_bricks__r1c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c2.png",
+      "family": "bricks",
+      "piece": "r1c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r1c2.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r1c2"
+    },
+    "P1_bricks__r2c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c1.png",
+      "family": "bricks",
+      "piece": "r2c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r2c1.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r2c1"
+    },
+    "P1_bricks__r2c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c2.png",
+      "family": "bricks",
+      "piece": "r2c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r2c2.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r2c2"
+    },
+    "P1_bricks__r0c0": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c0.png",
+      "family": "bricks",
+      "piece": "r0c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r0c0.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r0c0"
+    },
+    "P1_bricks__r1c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c1.png",
+      "family": "bricks",
+      "piece": "r1c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r1c1.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r1c1"
+    },
+    "P1_bricks__r3c3": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c3.png",
+      "family": "bricks",
+      "piece": "r3c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r3c3.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r3c3"
+    },
+    "P1_bricks__r1c3": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c3.png",
+      "family": "bricks",
+      "piece": "r1c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r1c3.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r1c3"
+    },
+    "P1_bricks__r0c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c2.png",
+      "family": "bricks",
+      "piece": "r0c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r0c2.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r0c2"
+    },
+    "P1_bricks__r0c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c1.png",
+      "family": "bricks",
+      "piece": "r0c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r0c1.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r0c1"
+    },
+    "P1_bricks__r3c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c1.png",
+      "family": "bricks",
+      "piece": "r3c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r3c1.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r3c1"
+    },
+    "P1_bricks__r2c3": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c3.png",
+      "family": "bricks",
+      "piece": "r2c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r2c3.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r2c3"
+    },
+    "P1_bricks__r2c0": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c0.png",
+      "family": "bricks",
+      "piece": "r2c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_bricks/r2c0.png"
+      ],
+      "family_block": "bricks",
+      "role_clause": "r2c0"
+    },
+    "P1_planks__r1c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c2.png",
+      "family": "planks",
+      "piece": "r1c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r1c2.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r1c2"
+    },
+    "P1_planks__r2c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c1.png",
+      "family": "planks",
+      "piece": "r2c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r2c1.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r2c1"
+    },
+    "P1_planks__r0c0": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c0.png",
+      "family": "planks",
+      "piece": "r0c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r0c0.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r0c0"
+    },
+    "P1_planks__r3c3": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c3.png",
+      "family": "planks",
+      "piece": "r3c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r3c3.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r3c3"
+    },
+    "P1_planks__r1c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c1.png",
+      "family": "planks",
+      "piece": "r1c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r1c1.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r1c1"
+    },
+    "P1_planks__r2c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c2.png",
+      "family": "planks",
+      "piece": "r2c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r2c2.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r2c2"
+    },
+    "P1_planks__r0c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c2.png",
+      "family": "planks",
+      "piece": "r0c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r0c2.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r0c2"
+    },
+    "P1_planks__r1c3": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c3.png",
+      "family": "planks",
+      "piece": "r1c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r1c3.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r1c3"
+    },
+    "P1_planks__r0c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c1.png",
+      "family": "planks",
+      "piece": "r0c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r0c1.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r0c1"
+    },
+    "P1_planks__r2c3": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c3.png",
+      "family": "planks",
+      "piece": "r2c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r2c3.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r2c3"
+    },
+    "P1_planks__r2c0": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c0.png",
+      "family": "planks",
+      "piece": "r2c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r2c0.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r2c0"
+    },
+    "P1_planks__r3c1": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c1.png",
+      "family": "planks",
+      "piece": "r3c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r3c1.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r3c1"
+    },
+    "P1_planks__r3c2": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c2.png",
+      "family": "planks",
+      "piece": "r3c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r3c2.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r3c2"
+    },
+    "P1_planks__r1c0": {
+      "class": "T2",
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c0.png",
+      "family": "planks",
+      "piece": "r1c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/wall_atlas_planks/r1c0.png"
+      ],
+      "family_block": "planks",
+      "role_clause": "r1c0"
+    },
+    "P1_solidfence__r0c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r0c0.png",
+      "family": "Solidfence",
+      "piece": "r0c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r0c0.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r0c0"
+    },
+    "P1_solidfence__r1c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r1c2.png",
+      "family": "Solidfence",
+      "piece": "r1c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r1c2.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r1c2"
+    },
+    "P1_solidfence__r3c3": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r3c3.png",
+      "family": "Solidfence",
+      "piece": "r3c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r3c3.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r3c3"
+    },
+    "P1_solidfence__r1c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r1c1.png",
+      "family": "Solidfence",
+      "piece": "r1c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r1c1.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r1c1"
+    },
+    "P1_solidfence__r2c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r2c2.png",
+      "family": "Solidfence",
+      "piece": "r2c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r2c2.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r2c2"
+    },
+    "P1_solidfence__r2c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r2c1.png",
+      "family": "Solidfence",
+      "piece": "r2c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r2c1.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r2c1"
+    },
+    "P1_solidfence__r2c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r2c0.png",
+      "family": "Solidfence",
+      "piece": "r2c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r2c0.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r2c0"
+    },
+    "P1_solidfence__r3c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r3c1.png",
+      "family": "Solidfence",
+      "piece": "r3c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r3c1.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r3c1"
+    },
+    "P1_solidfence__r3c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r3c2.png",
+      "family": "Solidfence",
+      "piece": "r3c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r3c2.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r3c2"
+    },
+    "P1_solidfence__r1c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r1c0.png",
+      "family": "Solidfence",
+      "piece": "r1c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r1c0.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r1c0"
+    },
+    "P1_solidfence__r3c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Solidfence/r3c0.png",
+      "family": "Solidfence",
+      "piece": "r3c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Solidfence/r3c0.png"
+      ],
+      "family_block": "Solidfence",
+      "role_clause": "r3c0"
+    },
+    "P1_picket__r1c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r1c2.png",
+      "family": "Picket_Planks",
+      "piece": "r1c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r1c2.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r1c2"
+    },
+    "P1_picket__r2c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r2c1.png",
+      "family": "Picket_Planks",
+      "piece": "r2c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r2c1.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r2c1"
+    },
+    "P1_picket__r0c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r0c0.png",
+      "family": "Picket_Planks",
+      "piece": "r0c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r0c0.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r0c0"
+    },
+    "P1_picket__r2c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r2c2.png",
+      "family": "Picket_Planks",
+      "piece": "r2c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r2c2.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r2c2"
+    },
+    "P1_picket__r1c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r1c1.png",
+      "family": "Picket_Planks",
+      "piece": "r1c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r1c1.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r1c1"
+    },
+    "P1_picket__r3c3": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r3c3.png",
+      "family": "Picket_Planks",
+      "piece": "r3c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r3c3.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r3c3"
+    },
+    "P1_picket__r3c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r3c1.png",
+      "family": "Picket_Planks",
+      "piece": "r3c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r3c1.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r3c1"
+    },
+    "P1_picket__r0c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r0c2.png",
+      "family": "Picket_Planks",
+      "piece": "r0c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r0c2.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r0c2"
+    },
+    "P1_picket__r1c3": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r1c3.png",
+      "family": "Picket_Planks",
+      "piece": "r1c3",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r1c3.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r1c3"
+    },
+    "P1_picket__r3c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r3c0.png",
+      "family": "Picket_Planks",
+      "piece": "r3c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r3c0.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r3c0"
+    },
+    "P1_picket__r3c2": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r3c2.png",
+      "family": "Picket_Planks",
+      "piece": "r3c2",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r3c2.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r3c2"
+    },
+    "P1_picket__r1c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r1c0.png",
+      "family": "Picket_Planks",
+      "piece": "r1c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r1c0.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r1c0"
+    },
+    "P1_picket__r2c0": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r2c0.png",
+      "family": "Picket_Planks",
+      "piece": "r2c0",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r2c0.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r2c0"
+    },
+    "P1_picket__r0c1": {
+      "class": "T2",
+      "path": "res://assets/ui/fence/Picket_Planks/r0c1.png",
+      "family": "Picket_Planks",
+      "piece": "r0c1",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/fence/Picket_Planks/r0c1.png"
+      ],
+      "family_block": "Picket_Planks",
+      "role_clause": "r0c1"
+    },
+    "P1_door": {
+      "class": "T0",
+      "path": "res://assets/ui/wall/door_doorsimple.png",
+      "type_block": "T2_ALPHA_BLOCK",
+      "uses_style_block": true,
+      "uses_ref": true,
+      "refs": [
+        "old:ui/wall/door_doorsimple.png"
+      ],
+      "body": "一扇独立的旧木门（单张，32×32 逻辑格占位；朝向与中心位置按逻辑格/旧门参考，可在画布内自由美化轮廓与装饰，不加门框、不超出画布）：深胡桃木门板、深蓝灰铁艺铰链与门环，门心、门环或门楣处加入更精致的深蓝灰浅刻四芒星、六瓣霜花、星轨或小浮雕（母题与装饰面积不超过门的25%）；只表现木材与铁艺固有色，平涂平光、无打光、无高光、无亮斑、无反光、无投影、无阴影、无发光；霜白/月银/微金只作固有色点缀；水彩薄涂加薄厚涂木质与铁艺细节，低饱和低对比，透明背景，无地面、无背景、无投影底板。"
+    }
+  },
+  "post_merge_notes": {
+    "note": "T2 body is assembled as family_block + newline + role_clause; concrete job prompt is assembled in hd_spec.assemble_prompt. P1/T0 reference order: ref1=old base piece, ref2=style master, ref3=family anchor (T2 only). P0 reference order: ref1=style master, ref2=old tile hue/value reference.",
+    "negative_mode": "NEG_BLOCK is appended to prompt text because game_material saveImageJob has no separate negative_prompt parameter.",
+    "user_direction_20261231": "outline moderate (alpha IoU>=0.95, bbox<=2px), old piece is primary base ref, richer decoration (wall/fence <=15%, door <=25%)",
+    "edge_priority_20261231": "User: 只要能首尾无缝相连上就好了；栅栏和墙还有各种拐角变体，重点是边缝接上。Hard gate = OAG edge seams; outline IoU relaxed/advisory."
+  },
+  "prompt_revision": "v1.6-20261231-edge-band-variant-contract-no-silhouette",
+  "v2": {
+    "note": "2026-12-31 v2 family atlas + door contract; 2K atlas 2048 split into 4x4 cells 512; wall/door inner width 22 logical px; flat albedo; no silhouette constraint",
+    "family_atlas": {
+      "bricks": {
+        "prompt_id": "FAMILY_bricks_v2",
+        "body": "输出一张 4×4 家族拼片图集（2048×2048 正方形，透明背景）：严格按参考图1旧图集的 4×4 布局与每格朝向/连接方向，从左到右、从上到下生成 16 个独立拼片（r0c0..r3c3：含横向直墙、纵向直墙、拐角、T形、十字、端头等）；每格 512×512 等大、格子之间无分隔线、无文字、无编号、无边框、无地面/背景/阴影底板；每格只放一个拼片，主体居中且不跨格；所有拼片为冷灰蓝色手工石砖墙：砖块层高一致、细砂灰泥缝、轻微磨旧与薄霜固有色；顶面与立面只保留固有色明度层次（不做打光/高光/投影）；丰富砖缝、霜边、铜/铁小饰与磨损细节；墙顶石/墙角可加入更精致的苍星（四芒为主、八芒仅高级变体）与六瓣霜花浅刻、小浮雕或星轨纹样，母题与装饰面积≤15%；外轮廓可自由美化为更丰富精致的造型，不必与旧图轮廓一致，但不得超出所在单元；同族所有拼片顶部线脚高度、底部基线、砖缝层高、色相与透明边位置保持一致，连接边按各自角色可对齐；平涂平光，无打光、无方向性光照、无高光、无亮斑、无镜面反光、无光晕、无发光、无投影、无阴影、无明暗渐变、无暗角；透明背景、边缘干净无绿边/白边/黑边。",
+        "ref": "old_atlas_bricks.png"
+      },
+      "Picket_Planks": {
+        "prompt_id": "FAMILY_Picket_Planks_v2",
+        "body": "输出一张 4×4 家族拼片图集（2048×2048 正方形，透明背景）：严格按参考图1旧图集的 4×4 布局与每格朝向/连接方向，从左到右、从上到下生成 16 个独立拼片（r0c0..r3c3：含横向直栅栏、纵向直栅栏、拐角、T形、十字、端头等）；每格 512×512 等大、格子之间无分隔线、无文字、无编号、无边框、无地面/背景/阴影底板；每格只放一个尖桩木栅栏拼片，主体居中且不跨格；浅灰褐风化木桩与横杆：细木纹、磨旧边与少量霜/铁钉固有色，轻盈通透、透明背景；平涂平光，无打光、无方向性光照、无高光、无亮斑、无镜面反光、无光晕、无发光、无投影、无阴影、无明暗渐变、无暗角；丰富尖桩木纹、霜边、铁钉/细绳与端头细节；横杆端头/立柱可加入更精致的四芒星、六瓣霜花或霜枝小饰，母题与装饰面积≤15%；外轮廓可自由美化为更丰富精致的造型，不必与旧图轮廓一致，但不得超出所在单元；同族所有拼片顶部/底部基线与透明边位置保持一致，连接边按各自角色可对齐；透明背景、边缘干净无绿边/白边/黑边。",
+        "ref": "old_atlas_Picket_Planks.png"
+      }
+    },
+    "door": {
+      "prompt_id": "DOOR_v2",
+      "body": "输出一张横向默认的旧木门（单张，2048×2048 正方形透明背景）：门体严格占据画布中间 22/32 高度的横向带（上边距 5/32 透明、下边距 5/32 透明，左右两端顶到画布边缘），与墙的内侧宽度 22 逻辑像素对齐，保证与任意墙族横向或旋转成竖向后的边缘对齐；深胡桃木门板、深蓝灰铁艺铰链与门环，门心、门环或门楣可加入更精致的四芒星、六瓣霜花、星轨浅刻或小浮雕（母题与装饰面积≤25%）；平涂平光，只表现木材与铁艺固有色，无打光、无方向性光照、无高光、无亮斑、无反光、无光晕、无发光、无投影、无阴影、无明暗渐变、无暗角；霜白/月银/微金只作固有色点缀；透明背景、无门框外溢、无地面、无背景、无投影底板；可参考图1旧门的木色与朝向，但外轮廓可自由美化，不必一致；无文字、无编号。",
+      "ref": "old_door_2048.png"
+    }
+  }
+}

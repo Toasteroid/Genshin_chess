@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "version": "v1",
+  "paths": {
+    "master_root": "assets_map_master",
+    "rollback_root": "assets_map_rollback",
+    "manifest": "tools/map_assets/map_asset_hd_manifest.json",
+    "staging": "tools/map_assets/_staging",
+    "master_ignore": ".gdignore"
+  },
+  "runtime": {
+    "cell": 32,
+    "scale": 8,
+    "master_max_side": 2048,
+    "master_min_side": 1024,
+    "expected_master_p0p1": 2048,
+    "expected_runtime_p0p1": 256,
+    "master_scale_p0p1": 64
+  },
+  "geometry": {
+    "crop_aspect_tolerance": 0.1,
+    "t1_t2_no_crop": true,
+    "default_s": 8
+  },
+  "t1": {
+    "check_scales": [
+      64,
+      256
+    ],
+    "strip_divisor": 32,
+    "strip_min": 1,
+    "strip_max": 4,
+    "thresholds": {
+      "L64": {
+        "rgb": 2,
+        "alpha": 1,
+        "rescore3": 2,
+        "outlier": 1.5
+      },
+      "L256": {
+        "rgb": 4,
+        "alpha": 2,
+        "rescore3": 2,
+        "outlier": 1.5
+      },
+      "lowfreq_range": 50,
+      "band_repaint": 15,
+      "calibration_note": "lowfreq_range calibrated 9 -> 50 using first flat-lit P0 samples (soil 27.4 / woodfloor 45.8 / tilestone 42.0 after detrend+mirror); seam metrics remain strict; 3x3 visual review required"
+    },
+    "detrend": {
+      "sigma_frac": 0.08
+    },
+    "mirror": {
+      "band_frac": 0.0625,
+      "min_band_px": 4,
+      "max_band_px": 128,
+      "center_weight": 0.5,
+      "area_warning": 0.3
+    },
+    "mirror_allowed_names": [
+      "soil",
+      "mud",
+      "marsh",
+      "mossy",
+      "soilrich",
+      "gravel",
+      "packeddirt",
+      "carpet",
+      "ocean",
+      "watershallowramp",
+      "waterdeepramp",
+      "woodfloor",
+      "tilestone",
+      "flagstone",
+      "pavedtile"
+    ],
+    "mirror_disallowed_names": [],
+    "post_mirror_detrend_sigmas": [
+      0.06,
+      0.05,
+      0.04,
+      0.03
+    ],
+    "post_mirror_detrend_note": "if mirror already fixed the seam and only the flat-light lowfreq gate remains, try these toroidal detrend sigmas in order"
+  },
+  "t2": {
+    "check_scale": 256,
+    "strip": 4,
+    "thresholds": {
+      "alpha_iou": 0,
+      "bbox_delta": 999,
+      "coverage_delta": 1,
+      "semi_alpha_mean": 8,
+      "green_spill_ratio": 0.01,
+      "lab_delta_e": 10,
+      "note": "outline/silhouette is NOT a gate for walls/fences/door; only edge seam continuity + placement contract + clean alpha"
+    },
+    "straight_roles": {
+      "r1c2": "horizontal",
+      "r2c1": "vertical"
+    },
+    "edge_thresholds": {
+      "rgb_pair": 3,
+      "alpha_pair": 3,
+      "silhouette_overlap": 0.95,
+      "note": "HARD gate is edge-pair seam continuity across Observed Adjacency Graph (all straight/corner/T/cross/end variants) and straight periodic runs; silhouette IoU/coverage are advisory per user 2026-12-31 priority"
+    },
+    "edge_band": {
+      "band_px": 64,
+      "band_frac": 0.125,
+      "canonical_v_from": "r1c2",
+      "canonical_h_from": "r2c1",
+      "blend_alpha": true,
+      "note": "all variants conform their declared N/E/S/W connect sides to family canonical RGBA bands; non-connecting sides free silhouette/decorations"
+    }
+  },
+  "t0": {
+    "thresholds": {
+      "alpha_iou": 0,
+      "bbox_delta": 999,
+      "coverage_delta": 1,
+      "semi_alpha_mean": 8,
+      "green_spill_ratio": 0.01,
+      "note": "no old-silhouette constraint for door/tree/grass/flower; placement contract only"
+    }
+  },
+  "formal_maps": [
+    "fairy_village_01",
+    "betegale_lake_01",
+    "fairy_village_trainground",
+    "fairy_village_trainground_2",
+    "winter_palace_01"
+  ],
+  "role_labels": {
+    "r0c0": {
+      "connect": [
+        "S",
+        "W"
+      ],
+      "mask": 12
+    },
+    "r0c1": {
+      "connect": [
+        "N",
+        "S",
+        "W"
+      ],
+      "mask": 13
+    },
+    "r0c2": {
+      "connect": [
+        "E",
+        "S",
+        "W"
+      ],
+      "mask": 14
+    },
+    "r0c3": {
+      "connect": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "mask": 15
+    },
+    "r1c0": {
+      "connect": [
+        "W"
+      ],
+      "mask": 8
+    },
+    "r1c1": {
+      "connect": [
+        "N",
+        "W"
+      ],
+      "mask": 9
+    },
+    "r1c2": {
+      "connect": [
+        "E",
+        "W"
+      ],
+      "mask": 10
+    },
+    "r1c3": {
+      "connect": [
+        "N",
+        "E",
+        "W"
+      ],
+      "mask": 11
+    },
+    "r2c0": {
+      "connect": [
+        "S"
+      ],
+      "mask": 4
+    },
+    "r2c1": {
+      "connect": [
+        "N",
+        "S"
+      ],
+      "mask": 5
+    },
+    "r2c2": {
+      "connect": [
+        "E",
+        "S"
+      ],
+      "mask": 6
+    },
+    "r2c3": {
+      "connect": [
+        "N",
+        "E",
+        "S"
+      ],
+      "mask": 7
+    },
+    "r3c0": {
+      "connect": [],
+      "mask": 0
+    },
+    "r3c1": {
+      "connect": [
+        "N"
+      ],
+      "mask": 1
+    },
+    "r3c2": {
+      "connect": [
+        "E"
+      ],
+      "mask": 2
+    },
+    "r3c3": {
+      "connect": [
+        "N",
+        "E"
+      ],
+      "mask": 3
+    }
+  },
+  "visual_policy": {
+    "outline_contract": "relaxed: silhouette approximate allowed; edge seam continuity is the hard usability gate",
+    "reference_priority_p1": "old piece is ref1 base geometry; style master is NOT uploaded as image ref (it leaked paper borders/scene objects into samples); style is driven by the approved STYLE_BLOCK text; anchors remain internal references, not piece refs",
+    "reference_priority_p0": "style-locked: P0 uses hd_style_lock.json; ref order = ref1 style master center crop (opaque 1024) -> optional ref2 family anchor center crop (stone: anchor_bricks, wood: anchor_planks) -> last ref old tile (hue/value/scale only). Style anchors ARE uploaded as image refs; batch generation is forbidden.",
+    "decor_density": "rich: wall/fence motif+ornament area <= 15%; door <= 25%; must stay subordinate to tactical UI",
+    "style_master_is_reference_only": true,
+    "prompt_revision": "p0-style-lock-20261231-c",
+    "alpha_gate_note": "Pass/fail per user moderate contract: alpha_iou>=0.95, bbox_delta<=2, coverage_delta<=0.05, green_spill_ratio<=0.01; semi_alpha_mean is advisory only (recorded, not a pass/fail gate).",
+    "lighting_policy": "flat albedo only: NO lighting, NO highlights, NO specular, NO glow, NO cast shadows, NO vignette/gradient; assets must be placeable anywhere on the map",
+    "edge_priority": "HARD gate = family canonical RGBA edge bands on every declared N/E/S/W connect side across all 16 roles + OAG 340 observed adjacency edges; outline is free to beautify",
+    "no_silhouette_contract_for": [
+      "fence",
+      "tree",
+      "door",
+      "grass",
+      "flower",
+      "debris",
+      "filth"
+    ],
+    "placement_contract": {
+      "wall_fence_door": "32x32 logical cell; keep role N/E/S/W connection sides; decorations stay inside cell; 2048 master / 256 LOD",
+      "tree": "64x64 visual sprite; logical 1 cell; root anchored bottom-center of cell",
+      "grass_flower_debris": "32x32 logical cell; anchored at cell; transparent",
+      "filth": "64x64/128x128 decal; anchored at cell",
+      "furniture": "T3 whole-object footprint; slice by pieces"
+    },
+    "p0_style_lock": "hd_style_lock.json (single source of truth for P0 prompt, refs, gates and generation rules)"
+  },
+  "family_atlas": {
+    "grid": 4,
+    "atlas_size": 2048,
+    "cell_size": 512,
+    "runtime_lod": 256,
+    "band_px": 64,
+    "old_reference_size": 2048,
+    "note": "2K atlas is enough: 16 cells x 512 (16x logical 32px); runtime 32-64px display / 256 LOD"
+  },
+  "wall_door_contract": {
+    "cell_logical": 32,
+    "inner_width_logical": 22,
+    "band_start_logical": 5,
+    "band_end_logical": 27,
+    "band_rows": "5..26 inclusive (22 logical px)",
+    "band_cols": "5..26 inclusive",
+    "scaled": {
+      "cell_512": {
+        "band_start": 80,
+        "band_end": 432
+      },
+      "master_2048": {
+        "band_start": 320,
+        "band_end": 1728
+      }
+    },
+    "door": {
+      "canvas": "2048x2048 horizontal default; vertical = runtime rotate 90deg",
+      "open_closed": "same texture; closed alpha 1.0; open runtime modulate alpha 0.45",
+      "edges": "horizontal E/W edges align with wall band; vertical N/S after rotation; door-wall geometry seam only (RGB may differ by material)"
+    },
+    "wall_families": [
+      "bricks",
+      "planks",
+      "smooth",
+      "ruin",
+      "lava"
+    ],
+    "note": "fixed inner width shared by walls and door; fences keep their family canonical RGBA band (picket镂空)"
+  },
+  "edge_contract": {
+    "same_family": "rgb_pair<=3.0, alpha_pair<=3.0, silhouette_overlap_edge>=0.95",
+    "cross_family_or_door": "alpha_pair<=3.0, silhouette_overlap_edge>=0.95 (ignore RGB; material color may differ)",
+    "outline": "no silhouette constraint for fence/tree/door/grass/flower/wall variants"
+  },
+  "style_lock": {
+    "path": "tools/map_assets/hd_style_lock.json",
+    "style_name": "晨雪手绘 · 清透奇幻俯视",
+    "approved_sample_pid": "P0_flagstone",
+    "approved_sample_job_id": "imyb64v8ce4352b",
+    "approved_score": 65,
+    "direction": "baseline 65: still slightly realistic; revision c pins the style to 日式 Galgame/视觉小说手绘 (柔光水彩 + 手绘背景支); keep suppressing realism and increasing Japanese hand-drawn share",
+    "prompt_revision": "p0-style-lock-20261231-c"
+  }
+}

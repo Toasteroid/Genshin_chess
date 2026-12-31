@@ -1,0 +1,1239 @@
+{
+  "schema_version": 1,
+  "source_doc": "doc/大地图部分专题/地图素材高清替换_第一步调研_第二步设计.md",
+  "style": {
+    "style_id": "9a413313-1e77-48e7-867e-1766718b7e5a",
+    "name": "晨雪手绘 · 清透奇幻俯视",
+    "version": "v1"
+  },
+  "targets": {
+    "cell": 32,
+    "runtime_scale": 8,
+    "master_scale_p0p1": 64,
+    "master_side_p0p1": 2048,
+    "runtime_side_p0p1": 256,
+    "master_max_side": 2048,
+    "master_min_side": 1024
+  },
+  "anchors": [
+    {
+      "prompt_id": "STYLE_MASTER_01",
+      "name": "style_master",
+      "kind": "style_master",
+      "master_rel": "style/style_master.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "required": true
+    },
+    {
+      "prompt_id": "ANCHOR_bricks",
+      "name": "ANCHOR_bricks",
+      "kind": "family_anchor",
+      "family": "bricks",
+      "master_rel": "style/anchors/bricks.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "required": true
+    },
+    {
+      "prompt_id": "ANCHOR_planks",
+      "name": "ANCHOR_planks",
+      "kind": "family_anchor",
+      "family": "planks",
+      "master_rel": "style/anchors/planks.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "required": true
+    },
+    {
+      "prompt_id": "ANCHOR_Solidfence",
+      "name": "ANCHOR_Solidfence",
+      "kind": "family_anchor",
+      "family": "Solidfence",
+      "master_rel": "style/anchors/Solidfence.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "required": true
+    },
+    {
+      "prompt_id": "ANCHOR_Picket",
+      "name": "ANCHOR_Picket",
+      "kind": "family_anchor",
+      "family": "Picket_Planks",
+      "master_rel": "style/anchors/Picket_Planks.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "required": true
+    }
+  ],
+  "assets": [
+    {
+      "path": "res://assets/tiles/soil.png",
+      "class": "T1",
+      "prompt_id": "P0_soil",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 15942,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/soil.png",
+      "rollback_rel": "tiles/soil.png"
+    },
+    {
+      "path": "res://assets/tiles/mud.png",
+      "class": "T1",
+      "prompt_id": "P0_mud",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 5583,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/mud.png",
+      "rollback_rel": "tiles/mud.png"
+    },
+    {
+      "path": "res://assets/tiles/marsh.png",
+      "class": "T1",
+      "prompt_id": "P0_marsh",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 5246,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/marsh.png",
+      "rollback_rel": "tiles/marsh.png"
+    },
+    {
+      "path": "res://assets/tiles/woodfloor.png",
+      "class": "T1",
+      "prompt_id": "P0_woodfloor",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 3472,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": false,
+      "master_rel": "tiles/woodfloor.png",
+      "rollback_rel": "tiles/woodfloor.png"
+    },
+    {
+      "path": "res://assets/tiles/tilestone.png",
+      "class": "T1",
+      "prompt_id": "P0_tilestone",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 2812,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": false,
+      "master_rel": "tiles/tilestone.png",
+      "rollback_rel": "tiles/tilestone.png"
+    },
+    {
+      "path": "res://assets/tiles/watershallowramp.png",
+      "class": "T1",
+      "prompt_id": "P0_watershallowramp",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 2667,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/watershallowramp.png",
+      "rollback_rel": "tiles/watershallowramp.png"
+    },
+    {
+      "path": "res://assets/tiles/mossy.png",
+      "class": "T1",
+      "prompt_id": "P0_mossy",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 2309,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/mossy.png",
+      "rollback_rel": "tiles/mossy.png"
+    },
+    {
+      "path": "res://assets/tiles/flagstone.png",
+      "class": "T1",
+      "prompt_id": "P0_flagstone",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 1376,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": false,
+      "master_rel": "tiles/flagstone.png",
+      "rollback_rel": "tiles/flagstone.png"
+    },
+    {
+      "path": "res://assets/tiles/soilrich.png",
+      "class": "T1",
+      "prompt_id": "P0_soilrich",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 587,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/soilrich.png",
+      "rollback_rel": "tiles/soilrich.png"
+    },
+    {
+      "path": "res://assets/tiles/waterdeepramp.png",
+      "class": "T1",
+      "prompt_id": "P0_waterdeepramp",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 234,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/waterdeepramp.png",
+      "rollback_rel": "tiles/waterdeepramp.png"
+    },
+    {
+      "path": "res://assets/tiles/packeddirt.png",
+      "class": "T1",
+      "prompt_id": "P0_packeddirt",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 200,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/packeddirt.png",
+      "rollback_rel": "tiles/packeddirt.png"
+    },
+    {
+      "path": "res://assets/tiles/pavedtile.png",
+      "class": "T1",
+      "prompt_id": "P0_pavedtile",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 168,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": false,
+      "master_rel": "tiles/pavedtile.png",
+      "rollback_rel": "tiles/pavedtile.png"
+    },
+    {
+      "path": "res://assets/tiles/carpet.png",
+      "class": "T1",
+      "prompt_id": "P0_carpet",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 150,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/carpet.png",
+      "rollback_rel": "tiles/carpet.png"
+    },
+    {
+      "path": "res://assets/tiles/gravel.png",
+      "class": "T1",
+      "prompt_id": "P0_gravel",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 79,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/gravel.png",
+      "rollback_rel": "tiles/gravel.png"
+    },
+    {
+      "path": "res://assets/tiles/ocean.png",
+      "class": "T1",
+      "prompt_id": "P0_ocean",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 0,
+      "family": null,
+      "piece": null,
+      "mirror_allowed": true,
+      "master_rel": "tiles/ocean.png",
+      "rollback_rel": "tiles/ocean.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c2.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r1c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 617,
+      "family": "bricks",
+      "piece": "r1c2",
+      "role": {
+        "connect": "E,W",
+        "zh": "横向直墙（E、W 连通）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r1c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r1c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c1.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r2c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 402,
+      "family": "bricks",
+      "piece": "r2c1",
+      "role": {
+        "connect": "N,S",
+        "zh": "纵向直墙（N、S 连通）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r2c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r2c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c2.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r2c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 43,
+      "family": "bricks",
+      "piece": "r2c2",
+      "role": {
+        "connect": "E,S",
+        "zh": "E、S 转角（东南）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r2c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r2c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c0.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r0c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 40,
+      "family": "bricks",
+      "piece": "r0c0",
+      "role": {
+        "connect": "S,W",
+        "zh": "S、W 转角（左下/南西）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r0c0.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r0c0.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c1.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r1c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 38,
+      "family": "bricks",
+      "piece": "r1c1",
+      "role": {
+        "connect": "N,W",
+        "zh": "N、W 转角（西北）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r1c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r1c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c3.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r3c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 38,
+      "family": "bricks",
+      "piece": "r3c3",
+      "role": {
+        "connect": "N,E",
+        "zh": "N、E 转角（东北）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r3c3.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r3c3.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r1c3.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r1c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 20,
+      "family": "bricks",
+      "piece": "r1c3",
+      "role": {
+        "connect": "N,E,W",
+        "zh": "N、E、W T形（缺 S）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r1c3.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r1c3.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c2.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r0c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 15,
+      "family": "bricks",
+      "piece": "r0c2",
+      "role": {
+        "connect": "E,S,W",
+        "zh": "E、S、W T形（缺 N）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r0c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r0c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r0c1.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r0c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 6,
+      "family": "bricks",
+      "piece": "r0c1",
+      "role": {
+        "connect": "N,S,W",
+        "zh": "N、S、W T形（缺 E）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r0c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r0c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r3c1.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r3c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 5,
+      "family": "bricks",
+      "piece": "r3c1",
+      "role": {
+        "connect": "N",
+        "zh": "仅 N 端头"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r3c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r3c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c3.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r2c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 3,
+      "family": "bricks",
+      "piece": "r2c3",
+      "role": {
+        "connect": "N,E,S",
+        "zh": "N、E、S T形（缺 W）"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r2c3.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r2c3.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_bricks/r2c0.png",
+      "class": "T2",
+      "prompt_id": "P1_bricks__r2c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 3,
+      "family": "bricks",
+      "piece": "r2c0",
+      "role": {
+        "connect": "S",
+        "zh": "仅 S 端头"
+      },
+      "master_rel": "ui/wall/wall_atlas_bricks/r2c0.png",
+      "rollback_rel": "ui/wall/wall_atlas_bricks/r2c0.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c2.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r1c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 413,
+      "family": "planks",
+      "piece": "r1c2",
+      "role": {
+        "connect": "E,W",
+        "zh": "横向直墙（E、W 连通）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r1c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r1c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c1.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r2c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 343,
+      "family": "planks",
+      "piece": "r2c1",
+      "role": {
+        "connect": "N,S",
+        "zh": "纵向直墙（N、S 连通）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r2c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r2c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c0.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r0c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 39,
+      "family": "planks",
+      "piece": "r0c0",
+      "role": {
+        "connect": "S,W",
+        "zh": "S、W 转角（左下/南西）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r0c0.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r0c0.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c3.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r3c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 39,
+      "family": "planks",
+      "piece": "r3c3",
+      "role": {
+        "connect": "N,E",
+        "zh": "N、E 转角（东北）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r3c3.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r3c3.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c1.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r1c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 37,
+      "family": "planks",
+      "piece": "r1c1",
+      "role": {
+        "connect": "N,W",
+        "zh": "N、W 转角（西北）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r1c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r1c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c2.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r2c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 36,
+      "family": "planks",
+      "piece": "r2c2",
+      "role": {
+        "connect": "E,S",
+        "zh": "E、S 转角（东南）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r2c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r2c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c2.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r0c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 11,
+      "family": "planks",
+      "piece": "r0c2",
+      "role": {
+        "connect": "E,S,W",
+        "zh": "E、S、W T形（缺 N）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r0c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r0c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c3.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r1c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 11,
+      "family": "planks",
+      "piece": "r1c3",
+      "role": {
+        "connect": "N,E,W",
+        "zh": "N、E、W T形（缺 S）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r1c3.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r1c3.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r0c1.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r0c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 9,
+      "family": "planks",
+      "piece": "r0c1",
+      "role": {
+        "connect": "N,S,W",
+        "zh": "N、S、W T形（缺 E）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r0c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r0c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c3.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r2c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 9,
+      "family": "planks",
+      "piece": "r2c3",
+      "role": {
+        "connect": "N,E,S",
+        "zh": "N、E、S T形（缺 W）"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r2c3.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r2c3.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r2c0.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r2c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 8,
+      "family": "planks",
+      "piece": "r2c0",
+      "role": {
+        "connect": "S",
+        "zh": "仅 S 端头"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r2c0.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r2c0.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c1.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r3c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 7,
+      "family": "planks",
+      "piece": "r3c1",
+      "role": {
+        "connect": "N",
+        "zh": "仅 N 端头"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r3c1.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r3c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r3c2.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r3c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 3,
+      "family": "planks",
+      "piece": "r3c2",
+      "role": {
+        "connect": "E",
+        "zh": "仅 E 端头"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r3c2.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r3c2.png"
+    },
+    {
+      "path": "res://assets/ui/wall/wall_atlas_planks/r1c0.png",
+      "class": "T2",
+      "prompt_id": "P1_planks__r1c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 2,
+      "family": "planks",
+      "piece": "r1c0",
+      "role": {
+        "connect": "W",
+        "zh": "仅 W 端头"
+      },
+      "master_rel": "ui/wall/wall_atlas_planks/r1c0.png",
+      "rollback_rel": "ui/wall/wall_atlas_planks/r1c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r0c0.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r0c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 84,
+      "family": "Solidfence",
+      "piece": "r0c0",
+      "role": {
+        "connect": "S,W",
+        "zh": "S、W 转角（左下/南西）"
+      },
+      "master_rel": "ui/fence/Solidfence/r0c0.png",
+      "rollback_rel": "ui/fence/Solidfence/r0c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r1c2.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r1c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 84,
+      "family": "Solidfence",
+      "piece": "r1c2",
+      "role": {
+        "connect": "E,W",
+        "zh": "横向直墙（E、W 连通）"
+      },
+      "master_rel": "ui/fence/Solidfence/r1c2.png",
+      "rollback_rel": "ui/fence/Solidfence/r1c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r3c3.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r3c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 81,
+      "family": "Solidfence",
+      "piece": "r3c3",
+      "role": {
+        "connect": "N,E",
+        "zh": "N、E 转角（东北）"
+      },
+      "master_rel": "ui/fence/Solidfence/r3c3.png",
+      "rollback_rel": "ui/fence/Solidfence/r3c3.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r1c1.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r1c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 72,
+      "family": "Solidfence",
+      "piece": "r1c1",
+      "role": {
+        "connect": "N,W",
+        "zh": "N、W 转角（西北）"
+      },
+      "master_rel": "ui/fence/Solidfence/r1c1.png",
+      "rollback_rel": "ui/fence/Solidfence/r1c1.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r2c2.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r2c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 69,
+      "family": "Solidfence",
+      "piece": "r2c2",
+      "role": {
+        "connect": "E,S",
+        "zh": "E、S 转角（东南）"
+      },
+      "master_rel": "ui/fence/Solidfence/r2c2.png",
+      "rollback_rel": "ui/fence/Solidfence/r2c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r2c1.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r2c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 55,
+      "family": "Solidfence",
+      "piece": "r2c1",
+      "role": {
+        "connect": "N,S",
+        "zh": "纵向直墙（N、S 连通）"
+      },
+      "master_rel": "ui/fence/Solidfence/r2c1.png",
+      "rollback_rel": "ui/fence/Solidfence/r2c1.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r2c0.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r2c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 46,
+      "family": "Solidfence",
+      "piece": "r2c0",
+      "role": {
+        "connect": "S",
+        "zh": "仅 S 端头"
+      },
+      "master_rel": "ui/fence/Solidfence/r2c0.png",
+      "rollback_rel": "ui/fence/Solidfence/r2c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r3c1.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r3c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 46,
+      "family": "Solidfence",
+      "piece": "r3c1",
+      "role": {
+        "connect": "N",
+        "zh": "仅 N 端头"
+      },
+      "master_rel": "ui/fence/Solidfence/r3c1.png",
+      "rollback_rel": "ui/fence/Solidfence/r3c1.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r3c2.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r3c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 45,
+      "family": "Solidfence",
+      "piece": "r3c2",
+      "role": {
+        "connect": "E",
+        "zh": "仅 E 端头"
+      },
+      "master_rel": "ui/fence/Solidfence/r3c2.png",
+      "rollback_rel": "ui/fence/Solidfence/r3c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r1c0.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r1c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 39,
+      "family": "Solidfence",
+      "piece": "r1c0",
+      "role": {
+        "connect": "W",
+        "zh": "仅 W 端头"
+      },
+      "master_rel": "ui/fence/Solidfence/r1c0.png",
+      "rollback_rel": "ui/fence/Solidfence/r1c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Solidfence/r3c0.png",
+      "class": "T2",
+      "prompt_id": "P1_solidfence__r3c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 15,
+      "family": "Solidfence",
+      "piece": "r3c0",
+      "role": {
+        "connect": "",
+        "zh": "孤立端柱"
+      },
+      "master_rel": "ui/fence/Solidfence/r3c0.png",
+      "rollback_rel": "ui/fence/Solidfence/r3c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r1c2.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r1c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 162,
+      "family": "Picket_Planks",
+      "piece": "r1c2",
+      "role": {
+        "connect": "E,W",
+        "zh": "横向直墙（E、W 连通）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r1c2.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r1c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r2c1.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r2c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 131,
+      "family": "Picket_Planks",
+      "piece": "r2c1",
+      "role": {
+        "connect": "N,S",
+        "zh": "纵向直墙（N、S 连通）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r2c1.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r2c1.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r0c0.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r0c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 26,
+      "family": "Picket_Planks",
+      "piece": "r0c0",
+      "role": {
+        "connect": "S,W",
+        "zh": "S、W 转角（左下/南西）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r0c0.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r0c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r2c2.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r2c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 26,
+      "family": "Picket_Planks",
+      "piece": "r2c2",
+      "role": {
+        "connect": "E,S",
+        "zh": "E、S 转角（东南）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r2c2.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r2c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r1c1.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r1c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 20,
+      "family": "Picket_Planks",
+      "piece": "r1c1",
+      "role": {
+        "connect": "N,W",
+        "zh": "N、W 转角（西北）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r1c1.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r1c1.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r3c3.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r3c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 20,
+      "family": "Picket_Planks",
+      "piece": "r3c3",
+      "role": {
+        "connect": "N,E",
+        "zh": "N、E 转角（东北）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r3c3.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r3c3.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r3c1.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r3c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 17,
+      "family": "Picket_Planks",
+      "piece": "r3c1",
+      "role": {
+        "connect": "N",
+        "zh": "仅 N 端头"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r3c1.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r3c1.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r0c2.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r0c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 15,
+      "family": "Picket_Planks",
+      "piece": "r0c2",
+      "role": {
+        "connect": "E,S,W",
+        "zh": "E、S、W T形（缺 N）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r0c2.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r0c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r1c3.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r1c3",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 15,
+      "family": "Picket_Planks",
+      "piece": "r1c3",
+      "role": {
+        "connect": "N,E,W",
+        "zh": "N、E、W T形（缺 S）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r1c3.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r1c3.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r3c0.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r3c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 9,
+      "family": "Picket_Planks",
+      "piece": "r3c0",
+      "role": {
+        "connect": "",
+        "zh": "孤立端柱"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r3c0.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r3c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r3c2.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r3c2",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 9,
+      "family": "Picket_Planks",
+      "piece": "r3c2",
+      "role": {
+        "connect": "E",
+        "zh": "仅 E 端头"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r3c2.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r3c2.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r1c0.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r1c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 6,
+      "family": "Picket_Planks",
+      "piece": "r1c0",
+      "role": {
+        "connect": "W",
+        "zh": "仅 W 端头"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r1c0.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r1c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r2c0.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r2c0",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 5,
+      "family": "Picket_Planks",
+      "piece": "r2c0",
+      "role": {
+        "connect": "S",
+        "zh": "仅 S 端头"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r2c0.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r2c0.png"
+    },
+    {
+      "path": "res://assets/ui/fence/Picket_Planks/r0c1.png",
+      "class": "T2",
+      "prompt_id": "P1_picket__r0c1",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 3,
+      "family": "Picket_Planks",
+      "piece": "r0c1",
+      "role": {
+        "connect": "N,S,W",
+        "zh": "N、S、W T形（缺 E）"
+      },
+      "master_rel": "ui/fence/Picket_Planks/r0c1.png",
+      "rollback_rel": "ui/fence/Picket_Planks/r0c1.png"
+    },
+    {
+      "path": "res://assets/ui/wall/door_doorsimple.png",
+      "class": "T0",
+      "prompt_id": "P1_door",
+      "original_size": [
+        32,
+        32
+      ],
+      "usage": 97,
+      "family": "door",
+      "piece": null,
+      "role": null,
+      "master_rel": "ui/wall/door_doorsimple.png",
+      "rollback_rel": "ui/wall/door_doorsimple.png"
+    }
+  ]
+}

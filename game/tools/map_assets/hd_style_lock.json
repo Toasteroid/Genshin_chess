@@ -1,0 +1,722 @@
+{
+  "schema_version": 1,
+  "style_id": "9a413313-1e77-48e7-867e-1766718b7e5a",
+  "style_name": "晨雪手绘 · 清透奇幻俯视",
+  "locked_at": "2026-12-31",
+  "scope": "P0 地基（T1 自平铺：15 张）",
+  "style_definition": {
+    "name": "日式 Galgame／视觉小说手绘（柔光水彩 + 手绘背景支）",
+    "summary": "以日系动漫造型为基础、带手绘笔触与清透水彩/柔光水彩上色的视觉小说美术语言：干净清爽的日系动漫手绘线、清透水彩与薄涂、水彩边缘与水分混色、柔和低刺激的低对比固有色、干净轻盈的空气感；明确排斥照片写实、3D、厚涂与写实颗粒。",
+    "traits": [
+      "干净清爽：日系动漫手绘线，精准、流畅、有虚实变化",
+      "清透水彩 / 柔光水彩：清透铺色、水彩边缘、水分混色、湿边、轻微纸纹",
+      "柔和低刺激：更柔和的基色与阴影色，削减局部对比与高光；低饱和、低对比",
+      "手绘水彩/动画风背景：纸纹、水彩晕染、柔光与空气感（本项目地基不取光影，只取用色/笔触/线条/清透度）",
+      "柔和治愈/唯美：干净清爽、轻盈透气"
+    ],
+    "not_imported_into_floor": [
+      "场景、人物、物件等母题",
+      "柔光/逆光/光斑/高光/阴影/投影/明暗渐变/暗角",
+      "时段天气差分、空气透视、强光源"
+    ],
+    "research_doc": "doc/大地图部分专题/地图素材高清替换_参考_日式Galgame手绘风格调研.md"
+  },
+  "approved_sample": {
+    "pid": "P0_flagstone",
+    "job_id": "imyb64v8ce4352b",
+    "score": 65,
+    "verdict": "方向通过，但仅勉强可以；仍偏写实，后续新地板必须继续压制写实、提高日式手绘占比",
+    "prompt_file": "game/tools/map_assets/_staging/floor_stylefix/flagstone_v2_prompt.txt",
+    "review_image": "game/tools/map_assets/_staging/floor_stylefix/flagstone_v2_final_review.jpg",
+    "user_feedback": "可以，打一个65分。不打更高分数的原因就是，这张图确实可以，但也只是勉强可以。请您把风格固化下来，下次再一出现幻觉，就再次糊弄性失败了。仍然有些偏写实，需要持续压制写实的风格，增加日式手绘风格占比。"
+  },
+  "reference_roles": {
+    "style_master": {
+      "label": "风格母图局部",
+      "source": "game/assets_map_master/style/style_master.png",
+      "crop": [
+        512,
+        512,
+        1536,
+        1536
+      ],
+      "role": "只学习它的清透水彩画法、水彩晕染、水彩边缘与水分混色、湿边、细线质感、低饱和晨雪冷调、平面化的日系手绘语言；不要照抄其中的植物、花朵、星形/雪花母题、木栈道、水面、场景物件或构图；不要学习其中的反光高光与明暗对比。"
+    },
+    "anchor_bricks": {
+      "label": "同画风石质风格锚点局部",
+      "source": "game/assets_map_master/style/anchors/bricks.png",
+      "crop": [
+        512,
+        512,
+        1536,
+        1536
+      ],
+      "role": "只学习它画整幅石质贴图时的水彩铺色、薄涂、细线勾缝、冷灰蓝低饱和色调与平面化手绘纹理的处理方式；不要照抄它的砖块排列、层高与砖形。"
+    },
+    "anchor_planks": {
+      "label": "同画风木质风格锚点局部",
+      "source": "game/assets_map_master/style/anchors/planks.png",
+      "crop": [
+        512,
+        512,
+        1536,
+        1536
+      ],
+      "role": "只学习它画整幅木质贴图时的水彩铺色、薄涂、细线木纹、冷调低饱和与平面化手绘纹理的处理方式；不要照抄它的木板排列与钉孔布局。"
+    }
+  },
+  "p0_ref_plan": {
+    "default": [
+      "style_master"
+    ],
+    "P0_watershallowramp": [],
+    "P0_flagstone": [
+      "style_master",
+      "anchor_bricks"
+    ],
+    "P0_tilestone": [
+      "style_master",
+      "anchor_bricks"
+    ],
+    "P0_pavedtile": [
+      "style_master",
+      "anchor_bricks"
+    ],
+    "P0_woodfloor": [
+      "style_master",
+      "anchor_planks"
+    ]
+  },
+  "old_ref": {
+    "label": "旧地基贴图",
+    "role": "只用于色相、整体明度与材质尺度的参考；不要复制其像素块、纹理布局或低清颗粒。",
+    "prep": "32x32 -> 2048 smooth bicubic upscale + gaussian blur radius 8 (no nearest pixel blocks; hue/value/scale only)"
+  },
+  "blocks": {
+    "style_lock": "日式 Galgame／视觉小说手绘背景美术的游戏地面贴图：清澈干净、柔和轻盈的日系动漫手绘插画语言（不是欧美儿童绘本、不是写实材质），日式 Galgame 手绘风格占比必须高于写实质感：以清透水彩铺色为主、局部薄涂为辅，明显可见水彩晕染、水彩边缘、水分混色、湿边与轻微水彩纸纹；用平面化色块概括材质（少色阶、清透、适当留白），再用干净、流畅、克制的深蓝灰细线（非纯黑、细而柔和、有虚实变化）轻勾结构；整体低饱和、低对比、柔和不刺激（柔光水彩式的柔和基色与阴影色，削减局部对比与高光；暗部只用冷蓝灰的柔和固有色层次与极轻微的冷暖/色相微差表达，不做打光与明暗塑形），清冷安静，带晨雪冷调：灰蓝、月白、淡霜色；平涂平光：只表现材质固有色与手绘笔触，不打光、无方向性光照、无高光、无亮斑、无镜面反光、无发光、无阴影、无投影、无明暗渐变、无暗角、无中心光斑、无大块明暗斑；地基是舞台背景，整体对比要低于游戏战术高亮色，不能抢眼；不追求写实材质细节：石面/土面/木面/水面的写实颗粒、噪点、细节纹理要大幅弱化，用概括的水彩色块与克制的笔触代替；把对象画得更平面、更轻、更透气、更干净清爽，而不是更立体、更厚重。",
+    "t1": "一张正方形、满幅、不透明的游戏地面无缝平铺贴图：整张画面从边到边、包括四个角都 100% 是同一种材质本体，像直接俯视一块地面；画面中没有背景、没有画布或纸张边缘、没有透明区域、没有白边、没有留白、没有圆角、没有边框、没有装裱边；全图完全不透明（Alpha=255）、四边四角都填满材质；四方连续可无缝平铺，上下左右边缘的纹理与颜色自然延续；正交俯视，无透视、无镜头畸变；单一材质，平光、无打光、无高光、无阴影、无投影、无明暗渐变、无暗角、无中心光斑、无大块明暗斑；不要在画面内画出2×2或3×3的重复布局或拼接预览小格；不要出现单独凸起的巨石、石堆、花草或明显焦点；1:1正方形构图。",
+    "negative": "不要文字、字母、数字、标志、水印、签名、UI控件、按钮、图标、边框、九宫格、拼贴预览、多张图、透视线、暗角、中心聚光、灯光、光束、体积光、镜头光晕、打光、高光、亮斑、镜面反光、发光、强方向投影、地面投影、阴影、照片写实、材质扫描、写实材质颗粒、写实噪点、3D渲染、立体浮雕、凹凸质感、CG塑料感、厚涂油画、像素颗粒、锯齿、高饱和霓虹色、荧光青绿、纯黑粗描边、纯黑大块、纯白过曝、密集高频噪点、绿色背景残留、白色描边残留、透明区域、透明边框、白边、留白、纸张边缘、圆角、卡片边框、重复感强的大图案、星形、雪花母题、符文、场景物件、建筑、砖墙、小碎砖、明显的大株植物、花朵、草叶、明显噪点、色斑、斑点、杂色斑块、污渍、马赛克方块、像素方块、低清像素块、粗糙纹理、欧美儿童绘本、卡通简笔画、儿童插画、装饰化水彩、童话风。"
+  },
+  "ref_block_lead": "参考图说明：",
+  "ref_block_close": "所有参考图都只用于上述用途；不要拼贴参考图，不要照抄参考图里的整块图案或文字。",
+  "required_positive_terms": [
+    "日式 Galgame",
+    "视觉小说",
+    "日系动漫手绘",
+    "清透水彩",
+    "水彩边缘",
+    "水分混色",
+    "深蓝灰细线",
+    "低饱和",
+    "低对比",
+    "晨雪冷调",
+    "平涂平光",
+    "干净清爽",
+    "柔光水彩",
+    "四方连续",
+    "Alpha=255",
+    "包括四个角"
+  ],
+  "style_gate": {
+    "order": [
+      "style",
+      "p0_recede",
+      "technical"
+    ],
+    "baseline_score": 65,
+    "direction_note": "65 分只是勉强通过：仍偏写实。2026-12-31 调研后修订 c 起，风格锚明确为「日式 Galgame／视觉小说手绘（柔光水彩 + 手绘背景支）」；后续每张新地板都要比基线更平面、更水彩、更干净清爽、更少写实颗粒；不取 Galgame 背景的场景/柔光/物件。",
+    "checklist": [
+      "与风格锚点并排看：是否以清透水彩/柔光水彩为主，能看见水彩晕染、水彩边缘、水分混色、湿边与轻微纸纹？",
+      "是否有干净、流畅、克制的深蓝灰日系手绘线 + 平面化色块，而不是写实颗粒/立体材质？",
+      "是否低饱和、低对比、柔和低刺激、晨雪冷调，而不是浓重明暗或高饱和？",
+      "是否平涂平光：无打光、无高光、无反光、无投影、无渐变、无暗角？",
+      "是否干净清爽、轻盈、透气的日式 Galgame/视觉小说手绘感（不是西式儿童绘本、不是写实、不是厚涂）？",
+      "地基是否退到背景、零母题（无星形/雪花/花草/道具）、无单一显眼焦点？",
+      "技术门禁是否全过：2048×2048 不透明、无透明边框、四方连续、lowfreq≤50、镜像改写≤15%？"
+    ],
+    "fail_actions": {
+      "style_reject": "立即停止，不生成其余图，不靠后处理掩盖风格失败；记录原因并向用户报告",
+      "technical_fail_only": "只对当前 1 张做确定性修复或经用户批准后重生成 1 次；不得放宽阈值",
+      "transparent_frame": "细透明边（单边 ≤10% 边长）可切掉不透明内区后等比回 2048；超过 10% 视为严重项重生成或报告"
+    }
+  },
+  "generation_rules": {
+    "single_candidate": true,
+    "manual_review": true,
+    "max_candidates_per_approval": 1,
+    "batch_generation": false,
+    "max_regenerations_per_asset": 1,
+    "stop_on_style_reject": true,
+    "no_postprocess_to_mask_style_failure": true,
+    "must_use_style_refs": true,
+    "must_use_old_ref": true,
+    "style_ref_exemptions": {
+      "P0_watershallowramp": "2026-12-31 用户批准的单张水体试点：旧图-only + 指定底色 #565F63 的低对比水彩纹理；style_master 含池塘/植物会污染纯水体，故本张不上传风格母图，但提示词仍保留完整风格锁与全部技术门禁；其它 P0 继续强制风格参考。仅授权 1 次计费生成，不自动重试。"
+    }
+  },
+  "prompt_revision": "p0-style-lock-20261231-c",
+  "revision_history": [
+    {
+      "revision": "p0-style-lock-20261231-b",
+      "date": "2026-12-31",
+      "changes": [
+        "old tile reference materialized with smooth bicubic upscale + blur (nearest 64px blocks were copied into soil and produced mosaic color blocks)",
+        "global negative adds 明显噪点/色斑/斑点/杂色斑块/污渍/马赛克方块/像素方块/低清像素块/粗糙纹理",
+        "per-asset negative_extra supported; P0_soil gets a strict clean-soil ban (no sand/pebbles/leaves/grain/noise/spots)",
+        "P0_soil body simplified to clean flat watercolor color fields (no fine grains/stones/leaf litter)"
+      ]
+    },
+    {
+      "revision": "p0-style-lock-20261231-c",
+      "date": "2026-12-31",
+      "changes": [
+        "user asked to research 日式Galgame手绘 before confirming generation; research doc = doc/大地图部分专题/地图素材高清替换_参考_日式Galgame手绘风格调研.md",
+        "style anchor now explicitly defines 日式 Galgame／视觉小说手绘背景美术 (柔光水彩 + 手绘背景支) instead of 绘本感",
+        "positive adds: 水彩边缘 / 水分混色 / 干净流畅的细线 / 柔和低刺激的固有色 / 柔光水彩式用色 / 干净清爽; removes 绘本感",
+        "negative adds: 欧美儿童绘本 / 卡通简笔画 / 儿童插画 / 装饰化水彩 / 童话风",
+        "reference images & order, P0 technical gates, 晨雪冷调, flat-light and zero-motif constraints unchanged"
+      ]
+    }
+  ],
+  "rejected_samples": [
+    {
+      "pid": "P0_soil",
+      "job_id": "imyb6fryy7fa90b",
+      "score": 0,
+      "status": "rejected_by_user",
+      "reason": "明显的噪点、色斑，整体质量非常差",
+      "root_cause": "old ref was nearest-upscaled 64px blocks and the model copied them; soil body demanded 砂砾/碎叶 causing speckles"
+    }
+  ],
+  "approved_assets": {
+    "P0_soil": {
+      "job_id": "imyb7ptoxc1b22d",
+      "job_name": "map_hd_P0_soil_stylelock_v2",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户从 A 柔光水彩 / B 赛璐璐厚涂 / C 赛璐璐平涂 / D 半厚涂 4 张对比候选中选定 A（柔光水彩，修订 c）",
+      "user_comment": "定稿 A：柔光水彩",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_raw.png",
+      "master": "game/assets_map_master/tiles/soil.png",
+      "lod256": "game/assets_map_master/lod256/tiles/soil.png",
+      "rollback": "game/assets_map_rollback/tiles/soil.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_report.json",
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_mud": {
+      "job_id": "imyb88u3b1444e5",
+      "job_name": "map_hd_P0_mud_stylelock_v1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 逐张审核通过（修订 c 柔光水彩；每张 1 候选）",
+      "user_comment": "通过，继续下一张（marsh）",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/mud/raw.png",
+      "master": "game/assets_map_master/tiles/mud.png",
+      "lod256": "game/assets_map_master/lod256/tiles/mud.png",
+      "rollback": "game/assets_map_rollback/tiles/mud.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/mud/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/mud/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/mud/report.json",
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_marsh": {
+      "job_id": "imyb8bxt29035b1",
+      "job_name": "map_hd_P0_marsh_stylelock_v1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 逐张审核通过（修订 c 柔光水彩；每张 1 候选）",
+      "user_comment": "通过，继续下一张（woodfloor）",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/marsh/raw.png",
+      "master": "game/assets_map_master/tiles/marsh.png",
+      "lod256": "game/assets_map_master/lod256/tiles/marsh.png",
+      "rollback": "game/assets_map_rollback/tiles/marsh.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/marsh/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/marsh/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/marsh/report.json",
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_woodfloor": {
+      "job_id": "imyb8k05ree32e2",
+      "job_name": "map_hd_P0_woodfloor_stylelock_v3",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 逐张审核通过（修订 c 柔光水彩；每张 1 候选）",
+      "user_comment": "通过 v3（深胡桃棕·竖向板）；v1/v2 未选，归档",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/raw.png",
+      "master": "game/assets_map_master/tiles/woodfloor.png",
+      "lod256": "game/assets_map_master/lod256/tiles/woodfloor.png",
+      "rollback": "game/assets_map_rollback/tiles/woodfloor.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/report.json",
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_tilestone": {
+      "job_id": "imyb8tb6z779047",
+      "job_name": "map_hd_P0_tilestone_stylelock_v3",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 逐张审核通过（修订 c 柔光水彩；每张 1 候选）",
+      "user_comment": "通过 v3（深灰砖块地板，低调）；v1/v2 技术失败归档",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/tilestone/raw.png",
+      "master": "game/assets_map_master/tiles/tilestone.png",
+      "lod256": "game/assets_map_master/lod256/tiles/tilestone.png",
+      "rollback": "game/assets_map_rollback/tiles/tilestone.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/tilestone/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/tilestone/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/tilestone/report.json",
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_watershallowramp": {
+      "job_id": "imyb9pa9f5017fd",
+      "job_name": "map_hd_P0_watershallowramp_oldonly_v3",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户审核通过：采用 v3 旧图-only 试点图的底色锚定打捞 std 6.1（非新生成；门禁全过）",
+      "user_comment": "2026-12-31 用户审核通过：水体这一张图非常好，采用底色锚定打捞 std 6.1 定稿",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/raw.png",
+      "master": "game/assets_map_master/tiles/watershallowramp.png",
+      "lod256": "game/assets_map_master/lod256/tiles/watershallowramp.png",
+      "rollback": "game/assets_map_rollback/tiles/watershallowramp.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/report.json",
+      "salvage": {
+        "source_job_id": "imyb9pa9f5017fd",
+        "source_job_name": "map_hd_P0_watershallowramp_oldonly_v3",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\watershallowramp\\raw.png",
+        "source_raw_sha256": "4ebef33a1d61ce994e494d1641423988f67fa32e455daf85b49e414614977fd0",
+        "source_raw_mean_rgb": [
+          86.9,
+          96.4,
+          102.2
+        ],
+        "source_raw_std": 15.2,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/salvage_v3",
+        "salvage_master_rel": "salvage_v3/std6.1_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/salvage_v3/salvage_v3_report.json",
+        "method": "toroidal_detrend(0.05) -> anchor mean RGB to old/base 86.8/96.4/98.6 -> scale detail to old std 6.1 -> repair_t1",
+        "target_std": 6.1,
+        "actual_mean_rgb": [
+          86.73,
+          96.31,
+          98.53
+        ],
+        "actual_std": 5.97,
+        "band_repaint": 0.494,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "note": "deterministic salvage of a paid generation; NOT model-native output; no new generation, no runtime write; runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_waterdeepramp": {
+      "job_id": "derived:watershallowramp@salvage_v3_std6.1",
+      "job_name": "derived_waterdeepramp_from_watershallowramp_salvage_v3_std6.1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户指示：由浅水定稿直接调色派生（深水更深、海洋再深；明显色差梯度，保证战棋边缘跳变）",
+      "user_comment": "2026-12-31 用户指示：深水比浅水更深、海洋再深；明显色差梯度保证战棋边缘跳变",
+      "master": "game/assets_map_master/tiles/waterdeepramp.png",
+      "lod256": "game/assets_map_master/lod256/tiles/waterdeepramp.png",
+      "rollback": "game/assets_map_rollback/tiles/waterdeepramp.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/compare_1to1.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/gameplay_32px_2x.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+      "derived": {
+        "derived_from": "res://assets_map_master/tiles/watershallowramp.png",
+        "derived_from_sha256": "3e96b50ee39b825d56bad414b222f72a7f653b236d455bc00c52dc34cf414335",
+        "source_job_id": "imyb9pa9f5017fd",
+        "method": "per-channel mean shift: target_mean + (source - source_mean); preserves texture/alpha/periodicity; then repair_t1 if needed",
+        "target_mean_rgb": [
+          64.0,
+          78.0,
+          102.0
+        ],
+        "actual_mean_rgb": [
+          63.73,
+          78.31,
+          101.53
+        ],
+        "actual_std": 15.87,
+        "luminance": 76.89,
+        "user_direction": "深水和海洋，可以直接在这张图上调色。深水比这个深一些，海洋则再深一些。要有明显的色差梯度，因为在玩战棋的时候，必须要能清晰的看到边缘颜色的跳变（这是为了游戏性做出的妥协）。",
+        "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+        "note": "deterministic mean-shift recolor of the approved shallow master; no new generation; staged only, runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_ocean": {
+      "job_id": "derived:watershallowramp@salvage_v3_std6.1",
+      "job_name": "derived_ocean_from_watershallowramp_salvage_v3_std6.1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户指示：由浅水定稿直接调色派生（深水更深、海洋再深；明显色差梯度，保证战棋边缘跳变）",
+      "user_comment": "2026-12-31 用户指示：深水比浅水更深、海洋再深；明显色差梯度保证战棋边缘跳变",
+      "master": "game/assets_map_master/tiles/ocean.png",
+      "lod256": "game/assets_map_master/lod256/tiles/ocean.png",
+      "rollback": "game/assets_map_rollback/tiles/ocean.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/compare_1to1.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/gameplay_32px_2x.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+      "derived": {
+        "derived_from": "res://assets_map_master/tiles/watershallowramp.png",
+        "derived_from_sha256": "3e96b50ee39b825d56bad414b222f72a7f653b236d455bc00c52dc34cf414335",
+        "source_job_id": "imyb9pa9f5017fd",
+        "method": "per-channel mean shift: target_mean + (source - source_mean); preserves texture/alpha/periodicity; then repair_t1 if needed",
+        "target_mean_rgb": [
+          40.0,
+          55.0,
+          88.0
+        ],
+        "actual_mean_rgb": [
+          39.73,
+          55.31,
+          87.53
+        ],
+        "actual_std": 20.14,
+        "luminance": 54.32,
+        "user_direction": "深水和海洋，可以直接在这张图上调色。深水比这个深一些，海洋则再深一些。要有明显的色差梯度，因为在玩战棋的时候，必须要能清晰的看到边缘颜色的跳变（这是为了游戏性做出的妥协）。",
+        "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+        "note": "deterministic mean-shift recolor of the approved shallow master; no new generation; staged only, runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_mossy": {
+      "job_id": "imybaawwu290344",
+      "job_name": "map_hd_P0_mossy_stylelock_v1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户审核通过：采用 mossy salvage_crop std 13（crop 128 去不透明圆角白角 + 底色/对比锚定；非新生成；门禁全过）",
+      "user_comment": "2026-12-31 用户审核通过：采用 mossy salvage_crop std 13 定稿",
+      "approval_note": "用户 2026-12-31 审核通过：mossy raw 风格未过（过亮/高对比/不透明圆角白边/浅色星点），采用 salvage_crop std 13 定稿；raw 未采用",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/mossy/raw.png",
+      "master": "game/assets_map_master/tiles/mossy.png",
+      "lod256": "game/assets_map_master/lod256/tiles/mossy.png",
+      "rollback": "game/assets_map_rollback/tiles/mossy.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/mossy/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/mossy/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/mossy/report.json",
+      "salvage": {
+        "source_job_id": "imybaawwu290344",
+        "source_job_name": "map_hd_P0_mossy_stylelock_v1",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\mossy\\raw.png",
+        "source_raw_sha256": "b17da0ebd4baa759166a3e57187084d53d699db541efad6488886046608976e2",
+        "source_raw_mean_rgb": [
+          107.2,
+          99.7,
+          82.2
+        ],
+        "source_raw_std": 27.7,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/mossy/salvage_crop",
+        "salvage_master_rel": "salvage_crop/std13_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/mossy/salvage_crop/probe_report.json",
+        "method": "crop inset 128 (6.25%, removes opaque rounded white corners) -> Lanczos 2048 -> toroidal_detrend(0.05) -> anchor mean to old 82.7/67.4/59.1 -> scale detail to std 13.0 -> repair_t1 (detrend+mirror)",
+        "target_std": 13.0,
+        "target_mean_rgb": [
+          82.7,
+          67.4,
+          59.1
+        ],
+        "crop_inset": 128,
+        "actual_mean_rgb": [
+          82.7,
+          67.4,
+          59.08
+        ],
+        "actual_std": 12.7,
+        "band_repaint": 1.119,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 审核通过：mossy raw 风格未过（过亮/高对比/不透明圆角白边/浅色星点），采用 salvage_crop std 13 定稿；raw 未采用",
+        "note": "deterministic salvage of paid mossy raw; NOT model-native output; crop 128 removes opaque white rounded corners; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_soilrich": {
+      "job_id": "imybakis6bc0394",
+      "job_name": "map_hd_P0_soilrich_stylelock_v1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 逐张审核通过（修订 c 柔光水彩；每张 1 候选）",
+      "user_comment": "2026-12-31 用户审核通过：soilrich raw 定稿",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/soilrich/raw.png",
+      "master": "game/assets_map_master/tiles/soilrich.png",
+      "lod256": "game/assets_map_master/lod256/tiles/soilrich.png",
+      "rollback": "game/assets_map_rollback/tiles/soilrich.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/soilrich/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/soilrich/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/soilrich/report.json",
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_packeddirt": {
+      "job_id": "imybasagn4acb67",
+      "job_name": "map_hd_P0_packeddirt_stylelock_v1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户审核通过：采用 packeddirt salvage_crop std 17（更花；crop 281 例外去透明纸边 + 底色/对比锚定；非新生成；门禁全过）",
+      "user_comment": "2026-12-31 用户审核通过：采用 packeddirt salvage_crop std 17 定稿",
+      "approval_note": "用户 2026-12-31 审核通过：packeddirt raw 技术未过（透明纸边 inset 281px > 10% 上限；偏亮偏花），采用 crop 281 例外打捞 std 17 定稿；raw 未采用",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/raw.png",
+      "master": "game/assets_map_master/tiles/packeddirt.png",
+      "lod256": "game/assets_map_master/lod256/tiles/packeddirt.png",
+      "rollback": "game/assets_map_rollback/tiles/packeddirt.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/report.json",
+      "salvage": {
+        "source_job_id": "imybasagn4acb67",
+        "source_job_name": "map_hd_P0_packeddirt_stylelock_v1",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\packeddirt\\raw.png",
+        "source_raw_sha256": "b9d322d8794bb35d5a928e69fd0dcb5ee61b22a8b72375f7c99eaa1febc3ce65",
+        "source_raw_mean_rgb": [
+          126.4,
+          111.5,
+          99.6
+        ],
+        "source_raw_std": 46.3,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/salvage_crop",
+        "salvage_master_rel": "salvage_crop/std17.0_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/salvage_crop/probe_report.json",
+        "method": "crop inset 281 (13.7%, user-authorized over the 10% limit; removes torn transparent paper border) -> Lanczos 2048 -> toroidal_detrend(0.05) -> anchor mean to old 106.9/88.4/73.0 -> scale detail to std 17.0 (user chose the more mottled option) -> repair_t1 (detrend+mirror)",
+        "target_std": 17.0,
+        "target_mean_rgb": [
+          106.9,
+          88.4,
+          73.0
+        ],
+        "crop_inset": 281,
+        "actual_mean_rgb": [
+          106.96,
+          88.38,
+          73.05
+        ],
+        "actual_std": 16.38,
+        "band_repaint": 1.553,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 审核通过：packeddirt raw 技术未过（透明纸边 inset 281px > 10% 上限；偏亮偏花），采用 crop 281 例外打捞 std 17 定稿；raw 未采用",
+        "note": "deterministic crop-281 exception salvage of paid packeddirt raw; NOT model-native; crop 13.7% exceeds the normal 10% limit and is an explicit user exception; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_pavedtile": {
+      "job_id": "imybb9c3u10beec",
+      "job_name": "map_hd_P0_pavedtile_stylelock_v2",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户审核通过：采用 pavedtile v2 粗颗粒（2×2 大块石板/粗砖缝）salvage_v2 std 11（crop 163 + 底色/对比锚定；非新生成；门禁全过）",
+      "user_comment": "2026-12-31 用户审核通过：采用 pavedtile v2 salvage_v2 std 11 定稿",
+      "approval_note": "用户 2026-12-31 反馈 v1 小砖「颗粒度太细」→ 重做 v2 大块石板；v2 raw 偏亮，采用零成本打捞 std 11 定稿",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/raw.png",
+      "master": "game/assets_map_master/tiles/pavedtile.png",
+      "lod256": "game/assets_map_master/lod256/tiles/pavedtile.png",
+      "rollback": "game/assets_map_rollback/tiles/pavedtile.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/report.json",
+      "salvage": {
+        "source_job_id": "imybb9c3u10beec",
+        "source_job_name": "map_hd_P0_pavedtile_stylelock_v2",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\pavedtile\\raw.png",
+        "source_raw_sha256": "5e46794ebafaa6469c6686d67a1d60d21160d87582bded61cae385873d83856d",
+        "source_raw_mean_rgb": [
+          125.7,
+          127.3,
+          131.0
+        ],
+        "source_raw_std": 70.1,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/salvage_v2",
+        "salvage_master_rel": "salvage_v2/std11_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/salvage_v2/probe_report.json",
+        "method": "crop inset 163 (7.96%, removes transparent frame) -> Lanczos 2048 -> toroidal_detrend(0.05) -> anchor mean to old 98.2/98.4/98.2 -> scale detail to std 11.0 -> repair_t1 (detrend+mirror)",
+        "target_std": 11.0,
+        "target_mean_rgb": [
+          98.2,
+          98.4,
+          98.2
+        ],
+        "crop_inset": 163,
+        "actual_mean_rgb": [
+          98.23,
+          98.43,
+          98.19
+        ],
+        "actual_std": 10.42,
+        "band_repaint": 1.345,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 反馈 v1 小砖「颗粒度太细」→ 重做 v2 大块石板；v2 raw 偏亮，采用零成本打捞 std 11 定稿",
+        "note": "deterministic salvage of paid pavedtile v2 raw; 2×2 coarse slabs; crop 163 removes transparent frame; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_carpet": {
+      "job_id": "imybbnr4k43d949",
+      "job_name": "map_hd_P0_carpet_stylelock_v3",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户审核通过：carpet v3 采用 std 12，再调成浅灰色、降低亮度（mean 200/200/200）；无裁切、非新生成；门禁全过",
+      "user_comment": "2026-12-31 用户审核通过：carpet v3 std 12 + 浅灰降亮定稿",
+      "approval_note": "用户 2026-12-31 反馈 v2 颗粒度太细 → 重做 v3 粗针织（粗羊毛线圈）；raw 对比/接缝未过，采用零成本 std 12 打捞并调浅灰降亮定稿",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/carpet/raw.png",
+      "master": "game/assets_map_master/tiles/carpet.png",
+      "lod256": "game/assets_map_master/lod256/tiles/carpet.png",
+      "rollback": "game/assets_map_rollback/tiles/carpet.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/carpet/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/carpet/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/carpet/report.json",
+      "salvage": {
+        "source_job_id": "imybbnr4k43d949",
+        "source_job_name": "map_hd_P0_carpet_stylelock_v3",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\carpet\\raw.png",
+        "source_raw_sha256": "d9248f9c9458bbe33eaade4e4e747701295d8334cb6cfae568072417c218eefc",
+        "source_raw_mean_rgb": [
+          215.3,
+          212.6,
+          209.7
+        ],
+        "source_raw_std": 23.3,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/carpet/salvage_v3",
+        "salvage_master_rel": "salvage_v3/std12_lightgray_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/carpet/salvage_v3/probe_report.json",
+        "method": "toroidal_detrend(0.05) -> anchor mean to old 222.7/222.8/222.7 -> scale detail to std 12.0 -> repair_t1 (detrend+mirror) -> per-channel mean shift to light gray 200/200/200 (user request: 浅灰色、降低亮度); no crop (raw alpha 255 full frame)",
+        "target_std": 12.0,
+        "target_mean_rgb": [
+          200,
+          200,
+          200
+        ],
+        "crop_inset": null,
+        "actual_mean_rgb": [
+          199.7,
+          199.81,
+          199.7
+        ],
+        "actual_std": 11.83,
+        "band_repaint": 0.781,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 反馈 v2 颗粒度太细 → 重做 v3 粗针织（粗羊毛线圈）；raw 对比/接缝未过，采用零成本 std 12 打捞并调浅灰降亮定稿",
+        "note": "deterministic salvage of paid carpet v3 raw; coarse chunky wool knit; no crop; std 12 then mean-shift to light gray 200/200/200; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    },
+    "P0_gravel": {
+      "job_id": "imybbua9a002027",
+      "job_name": "map_hd_P0_gravel_stylelock_v1",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "approved": true,
+      "score": null,
+      "user_selection": "2026-12-31 用户审核通过：gravel 采用 std 16（粗砾石可辨；无裁切，仅底色/对比锚定；非新生成；门禁全过）",
+      "user_comment": "2026-12-31 用户审核通过：gravel std 16 打捞定稿",
+      "approval_note": "用户 2026-12-31 授权最后一张 gravel；raw 粗砾石过亮（mean 166.3/159.3/153.4、std 38.8）且接缝未过；采用零成本 std 16 打捞定稿",
+      "raw": "game/tools/map_assets/_staging/floor_stylefix/gravel/raw.png",
+      "master": "game/assets_map_master/tiles/gravel.png",
+      "lod256": "game/assets_map_master/lod256/tiles/gravel.png",
+      "rollback": "game/assets_map_rollback/tiles/gravel.png",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/gravel/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/gravel/detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/gravel/report.json",
+      "salvage": {
+        "source_job_id": "imybbua9a002027",
+        "source_job_name": "map_hd_P0_gravel_stylelock_v1",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\gravel\\raw.png",
+        "source_raw_sha256": "6057f89d5c2269d53b15edb40f1595d8afc180af04269a17d3aff05e03afb87e",
+        "source_raw_mean_rgb": [
+          166.3,
+          159.3,
+          153.4
+        ],
+        "source_raw_std": 38.8,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/gravel/salvage_v1",
+        "salvage_master_rel": "salvage_v1/std16_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/gravel/salvage_v1/probe_report.json",
+        "method": "toroidal_detrend(0.05) -> anchor mean to old 91.7/74.1/57.7 -> scale detail to std 16.0 -> repair_t1 (detrend+mirror); no crop (raw alpha 255 full frame)",
+        "target_std": 16.0,
+        "target_mean_rgb": [
+          91.7,
+          74.1,
+          57.7
+        ],
+        "crop_inset": null,
+        "actual_mean_rgb": [
+          91.71,
+          74.11,
+          57.72
+        ],
+        "actual_std": 15.91,
+        "band_repaint": 0.671,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 授权最后一张 gravel；raw 粗砾石过亮（mean 166.3/159.3/153.4、std 38.8）且接缝未过；采用零成本 std 16 打捞定稿",
+        "note": "deterministic salvage of paid gravel raw; coarse pebbles visible; no crop; mean anchored to old warm gray-brown; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "runtime_written": false,
+      "manifest_status": "staged"
+    }
+  },
+  "style_experiments": [
+    {
+      "date": "2026-12-31",
+      "pid": "P0_soil",
+      "reason": "用户要求对比不同画法（赛璐璐厚涂等），打开思路；4 张各 1 候选：A 柔光水彩（修订 c） / B 赛璐璐厚涂 / C 赛璐璐平涂 / D 半厚涂",
+      "reference_note": "B/C/D 为让画法差异真正出来，只用平滑旧地基作色相/明度/尺度参照（未上传水彩风格母图）；A 用修订 c 的 ref1 style_master + ref2 old",
+      "candidates": [
+        {
+          "key": "B",
+          "label": "赛璐璐厚涂",
+          "job_id": "imyb7ykod1fa831",
+          "status": "not_selected"
+        },
+        {
+          "key": "C",
+          "label": "赛璐璐平涂",
+          "job_id": "imyb7yxil22a580",
+          "status": "not_selected"
+        },
+        {
+          "key": "D",
+          "label": "半厚涂",
+          "job_id": "imyb7zaniba9fbe",
+          "status": "not_selected"
+        }
+      ],
+      "selected": {
+        "key": "A",
+        "label": "柔光水彩（修订 c）",
+        "job_id": "imyb7ptoxc1b22d"
+      },
+      "evidence": "game/tools/map_assets/_staging/floor_stylefix/soil_style_compare.jpg / soil_style_compare_detail.jpg / soil_style_compare_32px.jpg / soil_style_batch_report.json",
+      "note": "B/C/D 未 approve、未接入、未写运行时；保留在 _staging 作为对比证据。"
+    }
+  ]
+}

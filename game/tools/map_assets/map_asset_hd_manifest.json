@@ -1,0 +1,1356 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-31T16:55:59+08:00",
+  "style_version": "v1",
+  "style_id": "9a413313-1e77-48e7-867e-1766718b7e5a",
+  "hd_scale": 8,
+  "paths": {
+    "master_root": "res://assets_map_master",
+    "rollback_root": "res://assets_map_rollback"
+  },
+  "anchors": {
+    "STYLE_MASTER_01": {
+      "prompt_id": "STYLE_MASTER_01",
+      "kind": "style_master",
+      "status": "approved",
+      "approved": true,
+      "job_id": "map_hd_STYLE_MASTER_01",
+      "job_index": 0,
+      "review_mode": "manual",
+      "raw_sha256": "605a108a7c3b4be89f0a75de45190f9ec0223f9be675eea3db0e7b30fe5547d2",
+      "master_path": "res://assets_map_master/style/style_master.png",
+      "master_rel": "style/style_master.png",
+      "master_sha256": "605a108a7c3b4be89f0a75de45190f9ec0223f9be675eea3db0e7b30fe5547d2",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "open_url": "http://localhost/?dsh-gmm=1&module=image&job=imyb2tyi11ba171",
+      "prompt_source": "game/tools/map_assets/hd_prompts.json#anchors.STYLE_MASTER_01",
+      "attempt": 1,
+      "approval_note": "user accepted 2026-12-31; style reference only, not a runtime asset"
+    },
+    "ANCHOR_bricks": {
+      "prompt_id": "ANCHOR_bricks",
+      "kind": "family_anchor",
+      "family": "bricks",
+      "status": "approved",
+      "approved": true,
+      "job_id": "map_hd_ANCHOR_bricks",
+      "job_index": 0,
+      "review_mode": "auto",
+      "raw_sha256": "49d32126c8ab5159cae0f537df29d4e3ad57ae54dd5dbca86c073ad08032f6ec",
+      "master_path": "res://assets_map_master/style/anchors/bricks.png",
+      "master_rel": "style/anchors/bricks.png",
+      "master_sha256": "49d32126c8ab5159cae0f537df29d4e3ad57ae54dd5dbca86c073ad08032f6ec",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "job_dir": "C:/Users/DELL/.dsh/game-material-master/image-jobs/imyb32h0h9c7ba7",
+      "raw_file": "out/img-00.png",
+      "note": "internal family style anchor; not a runtime asset"
+    },
+    "ANCHOR_planks": {
+      "prompt_id": "ANCHOR_planks",
+      "kind": "family_anchor",
+      "family": "planks",
+      "status": "approved",
+      "approved": true,
+      "job_id": "map_hd_ANCHOR_planks",
+      "job_index": 0,
+      "review_mode": "auto",
+      "raw_sha256": "264e46593a546a20d60c452fa9ebe9ceeecd14a534a878cd7827970f1f07386d",
+      "master_path": "res://assets_map_master/style/anchors/planks.png",
+      "master_rel": "style/anchors/planks.png",
+      "master_sha256": "264e46593a546a20d60c452fa9ebe9ceeecd14a534a878cd7827970f1f07386d",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "job_dir": "C:/Users/DELL/.dsh/game-material-master/image-jobs/imyb32ukn70a657",
+      "raw_file": "out/img-00.png",
+      "note": "internal family style anchor; not a runtime asset"
+    },
+    "ANCHOR_Picket": {
+      "prompt_id": "ANCHOR_Picket",
+      "kind": "family_anchor",
+      "family": "Picket_Planks",
+      "status": "approved",
+      "approved": true,
+      "job_id": "map_hd_ANCHOR_Picket",
+      "job_index": 0,
+      "review_mode": "auto",
+      "raw_sha256": "36d9e8af98b10e850225ba58510d8728afc24f6f95000cd9110b4c5800755508",
+      "master_path": "res://assets_map_master/style/anchors/Picket_Planks.png",
+      "master_rel": "style/anchors/Picket_Planks.png",
+      "master_sha256": "36d9e8af98b10e850225ba58510d8728afc24f6f95000cd9110b4c5800755508",
+      "size": [
+        2368,
+        1776
+      ],
+      "mode": "RGBA",
+      "job_dir": "C:/Users/DELL/.dsh/game-material-master/image-jobs/imyb33aub26d661",
+      "raw_file": "out/img-00.png",
+      "note": "internal family style anchor; not a runtime asset"
+    },
+    "P0_BASELINE_flagstone": {
+      "prompt_id": "P0_flagstone",
+      "kind": "p0_style_baseline",
+      "status": "approved",
+      "approved": true,
+      "score": 65,
+      "job_id": "imyb64v8ce4352b",
+      "review_mode": "manual",
+      "master_path": "res://assets_map_master/style/baselines/flagstone_approved_65.png",
+      "master_rel": "style/baselines/flagstone_approved_65.png",
+      "master_sha256": "cbdf299bd24050f091a3f4f6ab86d5d001157a5601be8dae7a96684b1da6b15e",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "open_url": "http://localhost/?dsh-gmm=1&module=image&job=imyb64v8ce4352b",
+      "prompt_revision": "p0-style-lock-20261231-a",
+      "approval_note": "user score 65 on 2026-12-31: accepted as style baseline, still slightly realistic; keep suppressing realism. Style baseline only, not runtime applied."
+    }
+  },
+  "assets": {
+    "res://assets/tiles/soil.png": {
+      "class": "T1",
+      "prompt_id": "P0_soil",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/soil.png",
+      "master_rel": "tiles/soil.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "07b99a54d076ee73b4a06c3165b5b0a199c0d0f06b24914679dbe9ace47fbf97",
+      "runtime_path": "res://assets/tiles/soil.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/soil.png",
+      "lod_rel": "lod256/tiles/soil.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "54605a0fca6042ff9db5d973837183642592039ac7d5319171068cedce053264",
+      "rollback_path": "res://assets_map_rollback/tiles/soil.png",
+      "original_sha256": "d9a3ee9778164152c61b9580f7903f942aa84d1a066363ac54db2b8c0dc05b33",
+      "job_id": "imyb7ptoxc1b22d",
+      "job_name": "map_hd_P0_soil_stylelock_v2",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/soil.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "repair_used": "detrend+mirror",
+      "band_repaint": 1.184,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 58.29,
+        "after_pass": true,
+        "after_lowfreq": 34.72,
+        "L64_rgb": 1.2917,
+        "L256_rgb": 0.4602,
+        "L64_outlier": 0.2083,
+        "L256_outlier": 0.2
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        124.8,
+        106.1,
+        89.6
+      ],
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_detail.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_report.json",
+      "approved_at": "2026-12-31T15:09:32+08:00",
+      "validated_at": "2026-12-31T15:09:32+08:00"
+    },
+    "res://assets/tiles/mud.png": {
+      "class": "T1",
+      "prompt_id": "P0_mud",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/mud.png",
+      "master_rel": "tiles/mud.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "fe43a5a688e86985265676932fcc7a13fcc5dd445796709f73e8bfc2a60a9300",
+      "runtime_path": "res://assets/tiles/mud.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/mud.png",
+      "lod_rel": "lod256/tiles/mud.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "ecf443ed00347559075bc5ba5933bc25a3160b1d65a63d225598dd6d49973f04",
+      "rollback_path": "res://assets_map_rollback/tiles/mud.png",
+      "original_sha256": "5a63a8ef6fae42b6134bb24af65fda80eb5b55da42caa275b70e525a53120672",
+      "job_id": "imyb88u3b1444e5",
+      "job_name": "map_hd_P0_mud_stylelock_v1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/mud.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "repair_used": "detrend+mirror+detrend",
+      "band_repaint": 2.1407,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 84.48,
+        "after_pass": true,
+        "after_lowfreq": 36.07,
+        "L64_rgb": 0.5551,
+        "L256_rgb": 0.1442,
+        "L64_outlier": 0.1316,
+        "L256_outlier": 0.0606
+      },
+      "frame": {
+        "trimmed": true,
+        "inset": 72,
+        "area_frac": 0.86432,
+        "rescale": 1.07563
+      },
+      "mean_rgb": [
+        90.2,
+        74.1,
+        64.5
+      ],
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/mud/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/mud/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/mud/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/mud/report.json",
+      "approved_at": "2026-12-31T15:15:06+08:00",
+      "validated_at": "2026-12-31T15:15:06+08:00"
+    },
+    "res://assets/tiles/marsh.png": {
+      "class": "T1",
+      "prompt_id": "P0_marsh",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/marsh.png",
+      "master_rel": "tiles/marsh.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "4e1c5c761a25d32c462d564a5efefc0298391965bc851b330687f2bab7f3f0da",
+      "runtime_path": "res://assets/tiles/marsh.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/marsh.png",
+      "lod_rel": "lod256/tiles/marsh.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "06514351a314d82f36ee8327fd106ff315f889c2c2b54a28f4db985dceee4e04",
+      "rollback_path": "res://assets_map_rollback/tiles/marsh.png",
+      "original_sha256": "e7155762ac9c03aee7112efe62f5081b4ccb7aca21a16bc2b10eab11f419223e",
+      "job_id": "imyb8bxt29035b1",
+      "job_name": "map_hd_P0_marsh_stylelock_v1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/marsh.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "repair_used": "detrend+mirror",
+      "band_repaint": 1.0536,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 40.85,
+        "after_pass": true,
+        "after_lowfreq": 28.43,
+        "L64_rgb": 1.0339,
+        "L256_rgb": 0.4113,
+        "L64_outlier": 0.16,
+        "L256_outlier": 0.2143
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        72.4,
+        75.4,
+        61.7
+      ],
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/marsh/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/marsh/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/marsh/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/marsh/report.json",
+      "approved_at": "2026-12-31T15:17:10+08:00",
+      "validated_at": "2026-12-31T15:17:10+08:00"
+    },
+    "res://assets/tiles/woodfloor.png": {
+      "class": "T1",
+      "prompt_id": "P0_woodfloor",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/woodfloor.png",
+      "master_rel": "tiles/woodfloor.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "8eb9042a5f5628a06817de1d82af7c0040bc7b6e467fb11e55639bf14efc0e8f",
+      "runtime_path": "res://assets/tiles/woodfloor.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/woodfloor.png",
+      "lod_rel": "lod256/tiles/woodfloor.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "24d242da230428ffae09d22f59ee9f2a5cd85aa1e92a5c62ec19ffa4caed3f60",
+      "rollback_path": "res://assets_map_rollback/tiles/woodfloor.png",
+      "original_sha256": "6ee46b573c8929fc466b998741282f71b437ac43a383bcec33812ab8be4ca14c",
+      "job_id": "imyb8k05ree32e2",
+      "job_name": "map_hd_P0_woodfloor_stylelock_v3",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/woodfloor.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "repair_used": "none",
+      "band_repaint": 0.0,
+      "seam_scores": {
+        "before_pass": true,
+        "before_lowfreq": 12.28,
+        "after_pass": true,
+        "after_lowfreq": 12.28,
+        "L64_rgb": 1.1602,
+        "L256_rgb": 1.6281,
+        "L64_outlier": 1.2214,
+        "L256_outlier": 1.0845
+      },
+      "frame": {
+        "trimmed": true,
+        "inset": 81,
+        "area_frac": 0.84805,
+        "rescale": 1.0859
+      },
+      "mean_rgb": [
+        72.6,
+        54.4,
+        40.2
+      ],
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/report.json",
+      "approved_at": "2026-12-31T15:23:32+08:00",
+      "validated_at": "2026-12-31T15:23:32+08:00"
+    },
+    "res://assets/tiles/tilestone.png": {
+      "class": "T1",
+      "prompt_id": "P0_tilestone",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/tilestone.png",
+      "master_rel": "tiles/tilestone.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "49dd3a24214b8bf8dcefe415c97879d59a21c61c520f46c6419def4cd78fcad7",
+      "runtime_path": "res://assets/tiles/tilestone.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/tilestone.png",
+      "lod_rel": "lod256/tiles/tilestone.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "ee5098857e58c6e8326a7b18eca6ca54743c8baecf7aa066840c69f06e163336",
+      "rollback_path": "res://assets_map_rollback/tiles/tilestone.png",
+      "original_sha256": "781297d0dce3793b81b8d28e2614140c7219b0132f74241767ae9bbdbf798aff",
+      "job_id": "imyb8tb6z779047",
+      "job_name": "map_hd_P0_tilestone_stylelock_v3",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/tilestone.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "repair_used": "detrend+mirror",
+      "band_repaint": 1.8357,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 44.72,
+        "after_pass": true,
+        "after_lowfreq": 30.72,
+        "L64_rgb": 1.2418,
+        "L256_rgb": 0.6411,
+        "L64_outlier": 0.1462,
+        "L256_outlier": 0.0652
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        82.7,
+        85.4,
+        92.2
+      ],
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/tilestone/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/tilestone/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/tilestone/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/tilestone/report.json",
+      "approved_at": "2026-12-31T15:30:48+08:00",
+      "validated_at": "2026-12-31T15:30:48+08:00"
+    },
+    "res://assets/tiles/watershallowramp.png": {
+      "class": "T1",
+      "prompt_id": "P0_watershallowramp",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/watershallowramp.png",
+      "master_rel": "tiles/watershallowramp.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "3e96b50ee39b825d56bad414b222f72a7f653b236d455bc00c52dc34cf414335",
+      "runtime_path": "res://assets/tiles/watershallowramp.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/watershallowramp.png",
+      "lod_rel": "lod256/tiles/watershallowramp.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "bbd716952ed0e6c0a44a56f1faf0cccae6dee3f1797440550fe9d6717ca6623f",
+      "rollback_path": "res://assets_map_rollback/tiles/watershallowramp.png",
+      "original_sha256": "ffe90e8c0d34652915d4e8a6d35ccf9fc5c4fcdb67b3858d9f2f677ebd7383d4",
+      "job_id": "imyb9pa9f5017fd",
+      "job_name": "map_hd_P0_watershallowramp_oldonly_v3",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/watershallowramp.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "salvage:detrend+basecolor_anchor(std=6.1)+detrend+mirror",
+      "band_repaint": 0.494,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 59.87,
+        "after_pass": true,
+        "after_lowfreq": 5.79,
+        "L64_rgb": 0.5833,
+        "L256_rgb": 0.2887,
+        "L64_outlier": 0.2143,
+        "L256_outlier": 0.3
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        86.73,
+        96.31,
+        98.53
+      ],
+      "std": 5.97,
+      "salvage": {
+        "source_job_id": "imyb9pa9f5017fd",
+        "source_job_name": "map_hd_P0_watershallowramp_oldonly_v3",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\watershallowramp\\raw.png",
+        "source_raw_sha256": "4ebef33a1d61ce994e494d1641423988f67fa32e455daf85b49e414614977fd0",
+        "source_raw_mean_rgb": [
+          86.9,
+          96.4,
+          102.2
+        ],
+        "source_raw_std": 15.2,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/salvage_v3",
+        "salvage_master_rel": "salvage_v3/std6.1_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/salvage_v3/salvage_v3_report.json",
+        "method": "toroidal_detrend(0.05) -> anchor mean RGB to old/base 86.8/96.4/98.6 -> scale detail to old std 6.1 -> repair_t1",
+        "target_std": 6.1,
+        "actual_mean_rgb": [
+          86.73,
+          96.31,
+          98.53
+        ],
+        "actual_std": 5.97,
+        "band_repaint": 0.494,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "note": "deterministic salvage of a paid generation; NOT model-native output; no new generation, no runtime write; runtime backfill remains a separate approval"
+      },
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/report.json",
+      "approved_at": "2026-12-31T16:03:00+08:00",
+      "validated_at": "2026-12-31T16:03:00+08:00"
+    },
+    "res://assets/tiles/waterdeepramp.png": {
+      "class": "T1",
+      "prompt_id": "P0_waterdeepramp",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/waterdeepramp.png",
+      "master_rel": "tiles/waterdeepramp.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "d1e98f6e563eb8da8c59ce8406040ba2d33fb6f645545f3ea2255fd787184903",
+      "runtime_path": "res://assets/tiles/waterdeepramp.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/waterdeepramp.png",
+      "lod_rel": "lod256/tiles/waterdeepramp.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "e3add454701d7efe47042e792878cca7a1edf6be036cdffb6839c80d4a3875a5",
+      "rollback_path": "res://assets_map_rollback/tiles/waterdeepramp.png",
+      "original_sha256": "e90027a18bae3382dd844f70f70f64fbb5bd2e85b9499919b4c1e6b64c5bc7cb",
+      "job_id": "derived:watershallowramp@salvage_v3_std6.1",
+      "job_name": "derived_waterdeepramp_from_watershallowramp_salvage_v3_std6.1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "derived master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/waterdeepramp.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "derived:mean_shift; repair:none",
+      "band_repaint": 0.0,
+      "seam_scores": {
+        "after_pass": true,
+        "after_lowfreq": 5.79,
+        "L64_rgb": 0.5833,
+        "L256_rgb": 0.2889,
+        "L64_outlier": 0.2143,
+        "L256_outlier": 0.3
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        63.73,
+        78.31,
+        101.53
+      ],
+      "std": 15.87,
+      "derived": {
+        "derived_from": "res://assets_map_master/tiles/watershallowramp.png",
+        "derived_from_sha256": "3e96b50ee39b825d56bad414b222f72a7f653b236d455bc00c52dc34cf414335",
+        "source_job_id": "imyb9pa9f5017fd",
+        "method": "per-channel mean shift: target_mean + (source - source_mean); preserves texture/alpha/periodicity; then repair_t1 if needed",
+        "target_mean_rgb": [
+          64.0,
+          78.0,
+          102.0
+        ],
+        "actual_mean_rgb": [
+          63.73,
+          78.31,
+          101.53
+        ],
+        "actual_std": 15.87,
+        "luminance": 76.89,
+        "user_direction": "深水和海洋，可以直接在这张图上调色。深水比这个深一些，海洋则再深一些。要有明显的色差梯度，因为在玩战棋的时候，必须要能清晰的看到边缘颜色的跳变（这是为了游戏性做出的妥协）。",
+        "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+        "note": "deterministic mean-shift recolor of the approved shallow master; no new generation; staged only, runtime backfill remains a separate approval"
+      },
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/compare_1to1.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/gameplay_32px_2x.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+      "approved_at": "2026-12-31T16:06:29+08:00",
+      "validated_at": "2026-12-31T16:06:29+08:00"
+    },
+    "res://assets/tiles/ocean.png": {
+      "class": "T1",
+      "prompt_id": "P0_ocean",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/ocean.png",
+      "master_rel": "tiles/ocean.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "fdc21cd7dac70256a0f0848e5ef67f0de77243168bba54075807ebf7dc381efc",
+      "runtime_path": "res://assets/tiles/ocean.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/ocean.png",
+      "lod_rel": "lod256/tiles/ocean.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "ec6130447f419edd6622bf011a43e59801e100b27739354322df57b52541e5ea",
+      "rollback_path": "res://assets_map_rollback/tiles/ocean.png",
+      "original_sha256": "310fa0603ba742ff12a5306080fe2e29bfdbfeb4ee2477ed24a43ed6c31825b6",
+      "job_id": "derived:watershallowramp@salvage_v3_std6.1",
+      "job_name": "derived_ocean_from_watershallowramp_salvage_v3_std6.1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "derived master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/ocean.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "derived:mean_shift; repair:none",
+      "band_repaint": 0.0,
+      "seam_scores": {
+        "after_pass": true,
+        "after_lowfreq": 5.79,
+        "L64_rgb": 0.5833,
+        "L256_rgb": 0.2889,
+        "L64_outlier": 0.2143,
+        "L256_outlier": 0.3
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        39.73,
+        55.31,
+        87.53
+      ],
+      "std": 20.14,
+      "derived": {
+        "derived_from": "res://assets_map_master/tiles/watershallowramp.png",
+        "derived_from_sha256": "3e96b50ee39b825d56bad414b222f72a7f653b236d455bc00c52dc34cf414335",
+        "source_job_id": "imyb9pa9f5017fd",
+        "method": "per-channel mean shift: target_mean + (source - source_mean); preserves texture/alpha/periodicity; then repair_t1 if needed",
+        "target_mean_rgb": [
+          40.0,
+          55.0,
+          88.0
+        ],
+        "actual_mean_rgb": [
+          39.73,
+          55.31,
+          87.53
+        ],
+        "actual_std": 20.14,
+        "luminance": 54.32,
+        "user_direction": "深水和海洋，可以直接在这张图上调色。深水比这个深一些，海洋则再深一些。要有明显的色差梯度，因为在玩战棋的时候，必须要能清晰的看到边缘颜色的跳变（这是为了游戏性做出的妥协）。",
+        "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+        "note": "deterministic mean-shift recolor of the approved shallow master; no new generation; staged only, runtime backfill remains a separate approval"
+      },
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/compare_1to1.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/gameplay_32px_2x.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
+      "approved_at": "2026-12-31T16:06:31+08:00",
+      "validated_at": "2026-12-31T16:06:31+08:00"
+    },
+    "res://assets/tiles/mossy.png": {
+      "class": "T1",
+      "prompt_id": "P0_mossy",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/mossy.png",
+      "master_rel": "tiles/mossy.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "9b1b171d8d90e223740642b06c369a5346c21c050394346faf236b68c69a255c",
+      "runtime_path": "res://assets/tiles/mossy.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/mossy.png",
+      "lod_rel": "lod256/tiles/mossy.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "4ef9867090f8b79a351dcf42e9b251a8966841c74ff833299259d21baa1108ee",
+      "rollback_path": "res://assets_map_rollback/tiles/mossy.png",
+      "original_sha256": "cb6c1c4af7f5b93c8aa317b76593418844cf8ca68676b11d658fada6769f8bb3",
+      "job_id": "imybaawwu290344",
+      "job_name": "map_hd_P0_mossy_stylelock_v1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/mossy.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "salvage:crop128+detrend+basecolor_anchor(std=13.0)+detrend+mirror",
+      "band_repaint": 1.119,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 110.52,
+        "after_pass": true,
+        "after_lowfreq": 19.22,
+        "L64_rgb": 0.3225,
+        "L256_rgb": 0.1006,
+        "L64_outlier": 0.1106,
+        "L256_outlier": 0.1154
+      },
+      "frame": {
+        "trimmed": true,
+        "inset": 128,
+        "area_frac": 0.765625,
+        "rescale": 1.142857
+      },
+      "mean_rgb": [
+        82.7,
+        67.4,
+        59.08
+      ],
+      "std": 12.7,
+      "salvage": {
+        "source_job_id": "imybaawwu290344",
+        "source_job_name": "map_hd_P0_mossy_stylelock_v1",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\mossy\\raw.png",
+        "source_raw_sha256": "b17da0ebd4baa759166a3e57187084d53d699db541efad6488886046608976e2",
+        "source_raw_mean_rgb": [
+          107.2,
+          99.7,
+          82.2
+        ],
+        "source_raw_std": 27.7,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/mossy/salvage_crop",
+        "salvage_master_rel": "salvage_crop/std13_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/mossy/salvage_crop/probe_report.json",
+        "method": "crop inset 128 (6.25%, removes opaque rounded white corners) -> Lanczos 2048 -> toroidal_detrend(0.05) -> anchor mean to old 82.7/67.4/59.1 -> scale detail to std 13.0 -> repair_t1 (detrend+mirror)",
+        "target_std": 13.0,
+        "target_mean_rgb": [
+          82.7,
+          67.4,
+          59.1
+        ],
+        "crop_inset": 128,
+        "actual_mean_rgb": [
+          82.7,
+          67.4,
+          59.08
+        ],
+        "actual_std": 12.7,
+        "band_repaint": 1.119,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 审核通过：mossy raw 风格未过（过亮/高对比/不透明圆角白边/浅色星点），采用 salvage_crop std 13 定稿；raw 未采用",
+        "note": "deterministic salvage of paid mossy raw; NOT model-native output; crop 128 removes opaque white rounded corners; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "approval_note": "用户 2026-12-31 审核通过：mossy raw 风格未过（过亮/高对比/不透明圆角白边/浅色星点），采用 salvage_crop std 13 定稿；raw 未采用",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/mossy/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/mossy/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/mossy/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/mossy/report.json",
+      "approved_at": "2026-12-31T16:17:33+08:00",
+      "validated_at": "2026-12-31T16:17:33+08:00"
+    },
+    "res://assets/tiles/soilrich.png": {
+      "class": "T1",
+      "prompt_id": "P0_soilrich",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/soilrich.png",
+      "master_rel": "tiles/soilrich.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "dabc759f0f5bb28d2470ea03c8ff8eb6159b925a3f8a97bd1473076cb778cdfa",
+      "runtime_path": "res://assets/tiles/soilrich.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/soilrich.png",
+      "lod_rel": "lod256/tiles/soilrich.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "631edc02fa1bfec7d1e9c86cdd2940e479e57ec27bfdc6b990fff0e989071b06",
+      "rollback_path": "res://assets_map_rollback/tiles/soilrich.png",
+      "original_sha256": "c7f8f8bc021bd53234149adeae787e9b24f584a4186fd928cb0e23d836cf5f9a",
+      "job_id": "imybakis6bc0394",
+      "job_name": "map_hd_P0_soilrich_stylelock_v1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/soilrich.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "repair_used": "detrend+mirror",
+      "band_repaint": 0.7548,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 33.07,
+        "after_pass": true,
+        "after_lowfreq": 18.93,
+        "L64_rgb": 0.2943,
+        "L256_rgb": 0.0458,
+        "L64_outlier": 0.1765,
+        "L256_outlier": 0.2143
+      },
+      "frame": {
+        "trimmed": true,
+        "inset": 114,
+        "area_frac": 0.78974,
+        "rescale": 1.12527
+      },
+      "mean_rgb": [
+        79.49,
+        63.71,
+        53.65
+      ],
+      "std": 12.12,
+      "raw_mean_rgb": [
+        74.4,
+        59.6,
+        50.2
+      ],
+      "raw_std": 20.8,
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/soilrich/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/soilrich/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/soilrich/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/soilrich/report.json",
+      "approved_at": "2026-12-31T16:23:30+08:00",
+      "validated_at": "2026-12-31T16:23:30+08:00"
+    },
+    "res://assets/tiles/packeddirt.png": {
+      "class": "T1",
+      "prompt_id": "P0_packeddirt",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/packeddirt.png",
+      "master_rel": "tiles/packeddirt.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "3be728ffd9f3014438f675c51b672ccd0fdbb3665df75a5bb7eeebc723b96eac",
+      "runtime_path": "res://assets/tiles/packeddirt.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/packeddirt.png",
+      "lod_rel": "lod256/tiles/packeddirt.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "a5254affa8708915de03d94aedbde405498c414c4f8cd9d437998d404b8b0c4b",
+      "rollback_path": "res://assets_map_rollback/tiles/packeddirt.png",
+      "original_sha256": "2409763f4059dfba8a23685fd26183b8ca454447b32ffbd66ec3f2a881f31d85",
+      "job_id": "imybasagn4acb67",
+      "job_name": "map_hd_P0_packeddirt_stylelock_v1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/packeddirt.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "salvage:crop281(13.7%,user-exception)+detrend+basecolor_anchor(std=17.0)+detrend+mirror",
+      "band_repaint": 1.553,
+      "seam_scores": {
+        "before_pass": null,
+        "before_lowfreq": 0.0,
+        "after_pass": true,
+        "after_lowfreq": 27.79,
+        "L64_rgb": 0.5851,
+        "L256_rgb": 0.3432,
+        "L64_outlier": 0.2414,
+        "L256_outlier": 0.12
+      },
+      "frame": {
+        "trimmed": true,
+        "inset": 281,
+        "area_frac": 0.5266,
+        "rescale": 1.3782,
+        "exception": "inset 281px = 13.7% > 10% limit; explicitly authorized by user 2026-12-31"
+      },
+      "mean_rgb": [
+        106.96,
+        88.38,
+        73.05
+      ],
+      "std": 16.38,
+      "salvage": {
+        "source_job_id": "imybasagn4acb67",
+        "source_job_name": "map_hd_P0_packeddirt_stylelock_v1",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\packeddirt\\raw.png",
+        "source_raw_sha256": "b9d322d8794bb35d5a928e69fd0dcb5ee61b22a8b72375f7c99eaa1febc3ce65",
+        "source_raw_mean_rgb": [
+          126.4,
+          111.5,
+          99.6
+        ],
+        "source_raw_std": 46.3,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/salvage_crop",
+        "salvage_master_rel": "salvage_crop/std17.0_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/salvage_crop/probe_report.json",
+        "method": "crop inset 281 (13.7%, user-authorized over the 10% limit; removes torn transparent paper border) -> Lanczos 2048 -> toroidal_detrend(0.05) -> anchor mean to old 106.9/88.4/73.0 -> scale detail to std 17.0 (user chose the more mottled option) -> repair_t1 (detrend+mirror)",
+        "target_std": 17.0,
+        "target_mean_rgb": [
+          106.9,
+          88.4,
+          73.0
+        ],
+        "crop_inset": 281,
+        "actual_mean_rgb": [
+          106.96,
+          88.38,
+          73.05
+        ],
+        "actual_std": 16.38,
+        "band_repaint": 1.553,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 审核通过：packeddirt raw 技术未过（透明纸边 inset 281px > 10% 上限；偏亮偏花），采用 crop 281 例外打捞 std 17 定稿；raw 未采用",
+        "note": "deterministic crop-281 exception salvage of paid packeddirt raw; NOT model-native; crop 13.7% exceeds the normal 10% limit and is an explicit user exception; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "approval_note": "用户 2026-12-31 审核通过：packeddirt raw 技术未过（透明纸边 inset 281px > 10% 上限；偏亮偏花），采用 crop 281 例外打捞 std 17 定稿；raw 未采用",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/report.json",
+      "approved_at": "2026-12-31T16:29:51+08:00",
+      "validated_at": "2026-12-31T16:29:51+08:00"
+    },
+    "res://assets/tiles/pavedtile.png": {
+      "class": "T1",
+      "prompt_id": "P0_pavedtile",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/pavedtile.png",
+      "master_rel": "tiles/pavedtile.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "6dc9fe62fe9d0b73a37dad222cea113fa41ee439a64cae4f5569035a230593d9",
+      "runtime_path": "res://assets/tiles/pavedtile.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/pavedtile.png",
+      "lod_rel": "lod256/tiles/pavedtile.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "3a0b5f75e5861d3c32c098d1cdfb9cb105245c0e18eaff572052e461a2320228",
+      "rollback_path": "res://assets_map_rollback/tiles/pavedtile.png",
+      "original_sha256": "88c2ac0239f1e6888826359ffdadd9a4655984cbeb96c7df0bfa1ea4873ce9c7",
+      "job_id": "imybb9c3u10beec",
+      "job_name": "map_hd_P0_pavedtile_stylelock_v2",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/pavedtile.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "salvage:crop163+detrend+basecolor_anchor(std=11.0)+detrend+mirror",
+      "band_repaint": 1.345,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 63.92,
+        "after_pass": true,
+        "after_lowfreq": 28.93,
+        "L64_rgb": 1.0625,
+        "L256_rgb": 0.4893,
+        "L64_outlier": 0.1453,
+        "L256_outlier": 0.1579
+      },
+      "frame": {
+        "trimmed": true,
+        "inset": 163,
+        "area_frac": 0.70698,
+        "rescale": 1.18931
+      },
+      "mean_rgb": [
+        98.23,
+        98.43,
+        98.19
+      ],
+      "std": 10.42,
+      "salvage": {
+        "source_job_id": "imybb9c3u10beec",
+        "source_job_name": "map_hd_P0_pavedtile_stylelock_v2",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\pavedtile\\raw.png",
+        "source_raw_sha256": "5e46794ebafaa6469c6686d67a1d60d21160d87582bded61cae385873d83856d",
+        "source_raw_mean_rgb": [
+          125.7,
+          127.3,
+          131.0
+        ],
+        "source_raw_std": 70.1,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/salvage_v2",
+        "salvage_master_rel": "salvage_v2/std11_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/salvage_v2/probe_report.json",
+        "method": "crop inset 163 (7.96%, removes transparent frame) -> Lanczos 2048 -> toroidal_detrend(0.05) -> anchor mean to old 98.2/98.4/98.2 -> scale detail to std 11.0 -> repair_t1 (detrend+mirror)",
+        "target_std": 11.0,
+        "target_mean_rgb": [
+          98.2,
+          98.4,
+          98.2
+        ],
+        "crop_inset": 163,
+        "actual_mean_rgb": [
+          98.23,
+          98.43,
+          98.19
+        ],
+        "actual_std": 10.42,
+        "band_repaint": 1.345,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 反馈 v1 小砖「颗粒度太细」→ 重做 v2 大块石板；v2 raw 偏亮，采用零成本打捞 std 11 定稿",
+        "note": "deterministic salvage of paid pavedtile v2 raw; 2×2 coarse slabs; crop 163 removes transparent frame; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "approval_note": "用户 2026-12-31 反馈 v1 小砖「颗粒度太细」→ 重做 v2 大块石板；v2 raw 偏亮，采用零成本打捞 std 11 定稿",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/report.json",
+      "approved_at": "2026-12-31T16:39:49+08:00",
+      "validated_at": "2026-12-31T16:39:49+08:00"
+    },
+    "res://assets/tiles/carpet.png": {
+      "class": "T1",
+      "prompt_id": "P0_carpet",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/carpet.png",
+      "master_rel": "tiles/carpet.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "7667ad4a46f443cf94c1534a1c6ea625ed3bb7983c4faa31c207a987b0971ecd",
+      "runtime_path": "res://assets/tiles/carpet.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/carpet.png",
+      "lod_rel": "lod256/tiles/carpet.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "95b35b9080b495bc7c56cbe6ee1ad910683ef1fd4a13986598de9c51820f7c4a",
+      "rollback_path": "res://assets_map_rollback/tiles/carpet.png",
+      "original_sha256": "72dece5bd1b241210ea0d17065e7ad944cd9904d9fa846cfb8cf197e17f90166",
+      "job_id": "imybbnr4k43d949",
+      "job_name": "map_hd_P0_carpet_stylelock_v3",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/carpet.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "salvage:detrend+basecolor_anchor(std=12.0)+detrend+mirror+meangray(200,200,200)",
+      "band_repaint": 0.781,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 57.85,
+        "after_pass": true,
+        "after_lowfreq": 17.28,
+        "L64_rgb": 1.0881,
+        "L256_rgb": 0.3494,
+        "L64_outlier": 0.0536,
+        "L256_outlier": 0.0714
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        199.7,
+        199.81,
+        199.7
+      ],
+      "std": 11.83,
+      "salvage": {
+        "source_job_id": "imybbnr4k43d949",
+        "source_job_name": "map_hd_P0_carpet_stylelock_v3",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\carpet\\raw.png",
+        "source_raw_sha256": "d9248f9c9458bbe33eaade4e4e747701295d8334cb6cfae568072417c218eefc",
+        "source_raw_mean_rgb": [
+          215.3,
+          212.6,
+          209.7
+        ],
+        "source_raw_std": 23.3,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/carpet/salvage_v3",
+        "salvage_master_rel": "salvage_v3/std12_lightgray_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/carpet/salvage_v3/probe_report.json",
+        "method": "toroidal_detrend(0.05) -> anchor mean to old 222.7/222.8/222.7 -> scale detail to std 12.0 -> repair_t1 (detrend+mirror) -> per-channel mean shift to light gray 200/200/200 (user request: 浅灰色、降低亮度); no crop (raw alpha 255 full frame)",
+        "target_std": 12.0,
+        "target_mean_rgb": [
+          200,
+          200,
+          200
+        ],
+        "crop_inset": null,
+        "actual_mean_rgb": [
+          199.7,
+          199.81,
+          199.7
+        ],
+        "actual_std": 11.83,
+        "band_repaint": 0.781,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 反馈 v2 颗粒度太细 → 重做 v3 粗针织（粗羊毛线圈）；raw 对比/接缝未过，采用零成本 std 12 打捞并调浅灰降亮定稿",
+        "note": "deterministic salvage of paid carpet v3 raw; coarse chunky wool knit; no crop; std 12 then mean-shift to light gray 200/200/200; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "approval_note": "用户 2026-12-31 反馈 v2 颗粒度太细 → 重做 v3 粗针织（粗羊毛线圈）；raw 对比/接缝未过，采用零成本 std 12 打捞并调浅灰降亮定稿",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/carpet/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/carpet/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/carpet/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/carpet/report.json",
+      "approved_at": "2026-12-31T16:51:15+08:00",
+      "validated_at": "2026-12-31T16:51:15+08:00"
+    },
+    "res://assets/tiles/gravel.png": {
+      "class": "T1",
+      "prompt_id": "P0_gravel",
+      "prompt_revision": "p0-style-lock-20261231-c",
+      "original_size": [
+        32,
+        32
+      ],
+      "aspect": "1:1",
+      "master_path": "res://assets_map_master/tiles/gravel.png",
+      "master_rel": "tiles/gravel.png",
+      "master_size": [
+        2048,
+        2048
+      ],
+      "master_scale": 64,
+      "master_sha256": "41c0be74a789a9798d50cbde18587a841dee2ff46daa99f0761570b336974bd3",
+      "runtime_path": "res://assets/tiles/gravel.png",
+      "runtime_size": [
+        32,
+        32
+      ],
+      "runtime_scale": 1,
+      "runtime_written": false,
+      "lod_path": "res://assets_map_master/lod256/tiles/gravel.png",
+      "lod_rel": "lod256/tiles/gravel.png",
+      "lod_size": [
+        256,
+        256
+      ],
+      "lod_scale": 8,
+      "lod_sha256": "437c291a4700ea61288a7cfe91d680157a40a60bd2bc6bdc14e6c3ef575e8c44",
+      "rollback_path": "res://assets_map_rollback/tiles/gravel.png",
+      "original_sha256": "b4d223b3810f137624a3628b825808847a9c32c924dcfc85847e3a11f7cc8539",
+      "job_id": "imybbua9a002027",
+      "job_name": "map_hd_P0_gravel_stylelock_v1",
+      "keyed": false,
+      "approved": true,
+      "status": "staged",
+      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/gravel.png and import settings NOT touched (separate approval needed).",
+      "repair_used": "salvage:detrend+basecolor_anchor(std=16.0)+detrend+mirror",
+      "band_repaint": 0.671,
+      "seam_scores": {
+        "before_pass": false,
+        "before_lowfreq": 103.17,
+        "after_pass": true,
+        "after_lowfreq": 17.72,
+        "L64_rgb": 0.1762,
+        "L256_rgb": 0.1054,
+        "L64_outlier": 0.0769,
+        "L256_outlier": 0.0968
+      },
+      "frame": {
+        "trimmed": false,
+        "inset": 0,
+        "area_frac": 1.0
+      },
+      "mean_rgb": [
+        91.71,
+        74.11,
+        57.72
+      ],
+      "std": 15.91,
+      "salvage": {
+        "source_job_id": "imybbua9a002027",
+        "source_job_name": "map_hd_P0_gravel_stylelock_v1",
+        "source_raw": "D:\\Genshin_chess\\game\\tools\\map_assets\\_staging\\floor_stylefix\\gravel\\raw.png",
+        "source_raw_sha256": "6057f89d5c2269d53b15edb40f1595d8afc180af04269a17d3aff05e03afb87e",
+        "source_raw_mean_rgb": [
+          166.3,
+          159.3,
+          153.4
+        ],
+        "source_raw_std": 38.8,
+        "salvage_dir": "game/tools/map_assets/_staging/floor_stylefix/gravel/salvage_v1",
+        "salvage_master_rel": "salvage_v1/std16_repaired.png",
+        "salvage_report": "game/tools/map_assets/_staging/floor_stylefix/gravel/salvage_v1/probe_report.json",
+        "method": "toroidal_detrend(0.05) -> anchor mean to old 91.7/74.1/57.7 -> scale detail to std 16.0 -> repair_t1 (detrend+mirror); no crop (raw alpha 255 full frame)",
+        "target_std": 16.0,
+        "target_mean_rgb": [
+          91.7,
+          74.1,
+          57.7
+        ],
+        "crop_inset": null,
+        "actual_mean_rgb": [
+          91.71,
+          74.11,
+          57.72
+        ],
+        "actual_std": 15.91,
+        "band_repaint": 0.671,
+        "repair_used": "detrend+mirror",
+        "approved_by_user": "2026-12-31",
+        "approval_note": "用户 2026-12-31 授权最后一张 gravel；raw 粗砾石过亮（mean 166.3/159.3/153.4、std 38.8）且接缝未过；采用零成本 std 16 打捞定稿",
+        "note": "deterministic salvage of paid gravel raw; coarse pebbles visible; no crop; mean anchored to old warm gray-brown; no new generation; no runtime write; runtime backfill remains a separate approval"
+      },
+      "approval_note": "用户 2026-12-31 授权最后一张 gravel；raw 粗砾石过亮（mean 166.3/159.3/153.4、std 38.8）且接缝未过；采用零成本 std 16 打捞定稿",
+      "review_image": "game/tools/map_assets/_staging/floor_stylefix/gravel/review.jpg",
+      "detail_image": "game/tools/map_assets/_staging/floor_stylefix/gravel/detail.jpg",
+      "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/gravel/precheck.jpg",
+      "report": "game/tools/map_assets/_staging/floor_stylefix/gravel/report.json",
+      "approved_at": "2026-12-31T16:55:59+08:00",
+      "validated_at": "2026-12-31T16:55:59+08:00"
+    }
+  }
+}
