@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 1: A void mask bug fixed + A v2 5 materials regenerated; C local ochre v3; door local mirror; pending user review",
+  "status": "TRIM FIX: dark dashed lines removed; trim masks 1px one-sided; A/C trim mapped to adjacent material; final tiles rebuilt; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -466,5 +466,14 @@
     "calls_used_total": 31,
     "spare_if_quota_144": 113,
     "note": "A v2 重生成 5 张；其余零 API"
+  },
+  "trim_fix": {
+    "cause": "trim layer: A 旧实现把面边界两侧都标成 trim（约2px@32），C/D 还把旧图 dark-outline 区域并入 trim；trim 材质是深色墨 → 黑色粗虚线/色块",
+    "fix": "trim 改为 1px 单侧边界；C/D 去掉旧 dark-outline 并入；A/C 的 trim 材质改为相邻材质（A=side_stone、C=sandbag ochre）→ 不再出现黑线；B/D 也同步 1px（D trim 基本为空）",
+    "images": [
+      "zoom/zoom_A_v4_notrim.jpg",
+      "zoom/zoom_C_v5_notrim.jpg",
+      "zoom/zoom_D_v2_trimfix.jpg"
+    ]
   }
 }

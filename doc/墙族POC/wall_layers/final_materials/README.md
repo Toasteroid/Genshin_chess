@@ -115,3 +115,12 @@
 - **门**：本地以左半为基准强制左右镜像（`final_tiles/door/door_doorsimple.png`）；审核图 `zoom/zoom_door_mirror.jpg`。
 - 调用：A v2 5 张（全部 attempt 1）；累计 **31 次**（26+5），按 144 口径余 **113**；B/D 未动。
 - 待用户再审 A v2 / C v3 / 门镜像；通过后再更新总览/最终验证；仍未接入。
+
+
+## 10. 黑色虚线归因与修复（2027-01-01）
+
+- 用户问“为什么会有黑色虚线？”——来源是 **trim 描边层**，不是材质图案/接缝：
+  - A 旧实现把每个面边界的**两侧**都标成 trim（约 2px@32），C/D 还把旧图 dark-outline 区域并入 trim；`trim` 材质是深色墨线（trim_v2），于是映射后出现粗黑带/短虚线。
+  - 已修：trim 掩码改为 **1px 单侧面边界**（并去掉 C/D 旧 dark-outline 并入）；A 的 trim 改用 `side_stone` 同色、C 改用土黄 `sandbag` 同色，因此 A/C 黑线消失；B/D 同步为 1px（D 的 trim 基本为空）。
+  - 重建 A/B/C/D final tiles；审核图：`zoom/zoom_A_v4_notrim.jpg`、`zoom/zoom_C_v5_notrim.jpg`、`zoom/zoom_D_v2_trimfix.jpg`；C 土黄 v3、门镜像仍在。
+- 未新增 API；累计仍 31 次（余 113）。A v2 材质/B 不变；D 仅 trim 变细，若你觉得 D 少了描边可只对 D 恢复 trim 1px 深色或改柔和色。
