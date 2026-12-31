@@ -1,0 +1,17 @@
+gravel 指标（256 LOD；结构类只看趋势，不替代肉眼）
+指标                             微调前                    候选
+std                            7.1                  5.06
+lf_std                        0.21                  0.34
+hf_std                        4.13                  3.47
+dark99                        18.6                  18.1
+dark995                       21.4                  20.7
+dark12                        4.45                  3.67
+mean            [91.7, 74.1, 57.7]    [90.9, 73.3, 56.9]
+seam_lr                        0.4                  0.12
+seam_tb                       0.34                  0.13
+mask_ratio                    33.3                  33.3
+struct_grad_keep                 0.935                 0.935
+struct_mean_delta                   0.1                   0.1
+inner_std                     5.89                  2.48
+inner_lf_std                  0.21                  0.34
+inner_dark12                  0.27                   0.0

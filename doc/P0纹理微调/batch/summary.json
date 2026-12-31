@@ -1,0 +1,412 @@
+{
+  "mossy": {
+    "recipe": "S",
+    "mask": null,
+    "before": {
+      "std": 7.4,
+      "lf_std": 0.28,
+      "hf_std": 3.82,
+      "dark99": 18.5,
+      "dark995": 22.2,
+      "dark12": 3.58,
+      "mean": [
+        82.7,
+        67.4,
+        59.1
+      ],
+      "seam_lr": 0.35,
+      "seam_tb": 0.29
+    },
+    "after": {
+      "std": 2.4,
+      "lf_std": 0.16,
+      "hf_std": 0.77,
+      "dark99": 2.3,
+      "dark995": 2.7,
+      "dark12": 0.0,
+      "mean": [
+        83.4,
+        68.0,
+        59.7
+      ],
+      "seam_lr": 0.11,
+      "seam_tb": 0.11
+    }
+  },
+  "mud": {
+    "recipe": "S",
+    "mask": null,
+    "before": {
+      "std": 9.89,
+      "lf_std": 1.21,
+      "hf_std": 4.81,
+      "dark99": 20.6,
+      "dark995": 26.1,
+      "dark12": 3.74,
+      "mean": [
+        98.4,
+        80.7,
+        70.3
+      ],
+      "seam_lr": 0.35,
+      "seam_tb": 0.33
+    },
+    "after": {
+      "std": 3.12,
+      "lf_std": 0.47,
+      "hf_std": 0.95,
+      "dark99": 2.4,
+      "dark995": 2.8,
+      "dark12": 0.0,
+      "mean": [
+        99.3,
+        81.5,
+        71.0
+      ],
+      "seam_lr": 0.13,
+      "seam_tb": 0.1
+    }
+  },
+  "soil": {
+    "recipe": "S",
+    "mask": null,
+    "before": {
+      "std": 7.38,
+      "lf_std": 2.01,
+      "hf_std": 2.24,
+      "dark99": 6.4,
+      "dark995": 8.1,
+      "dark12": 0.12,
+      "mean": [
+        124.8,
+        106.1,
+        89.6
+      ],
+      "seam_lr": 0.34,
+      "seam_tb": 0.38
+    },
+    "after": {
+      "std": 2.48,
+      "lf_std": 0.77,
+      "hf_std": 0.56,
+      "dark99": 1.1,
+      "dark995": 1.3,
+      "dark12": 0.0,
+      "mean": [
+        125.4,
+        106.5,
+        90.0
+      ],
+      "seam_lr": 0.09,
+      "seam_tb": 0.11
+    }
+  },
+  "marsh": {
+    "recipe": "S",
+    "mask": null,
+    "before": {
+      "std": 6.94,
+      "lf_std": 1.42,
+      "hf_std": 2.16,
+      "dark99": 9.4,
+      "dark995": 11.2,
+      "dark12": 0.37,
+      "mean": [
+        72.4,
+        75.4,
+        61.7
+      ],
+      "seam_lr": 0.34,
+      "seam_tb": 0.43
+    },
+    "after": {
+      "std": 2.19,
+      "lf_std": 0.43,
+      "hf_std": 0.52,
+      "dark99": 1.5,
+      "dark995": 1.7,
+      "dark12": 0.0,
+      "mean": [
+        73.0,
+        75.9,
+        62.2
+      ],
+      "seam_lr": 0.07,
+      "seam_tb": 0.11
+    }
+  },
+  "soilrich": {
+    "recipe": "S",
+    "mask": null,
+    "before": {
+      "std": 5.03,
+      "lf_std": 1.15,
+      "hf_std": 1.95,
+      "dark99": 8.1,
+      "dark995": 9.2,
+      "dark12": 0.11,
+      "mean": [
+        79.5,
+        63.7,
+        53.6
+      ],
+      "seam_lr": 0.35,
+      "seam_tb": 0.32
+    },
+    "after": {
+      "std": 1.61,
+      "lf_std": 0.38,
+      "hf_std": 0.46,
+      "dark99": 1.4,
+      "dark995": 1.5,
+      "dark12": 0.0,
+      "mean": [
+        79.9,
+        64.0,
+        54.0
+      ],
+      "seam_lr": 0.07,
+      "seam_tb": 0.08
+    }
+  },
+  "packeddirt": {
+    "recipe": "S",
+    "mask": null,
+    "before": {
+      "std": 7.24,
+      "lf_std": 0.7,
+      "hf_std": 3.59,
+      "dark99": 12.6,
+      "dark995": 15.4,
+      "dark12": 1.17,
+      "mean": [
+        107.0,
+        88.4,
+        73.0
+      ],
+      "seam_lr": 0.39,
+      "seam_tb": 0.37
+    },
+    "after": {
+      "std": 2.18,
+      "lf_std": 0.27,
+      "hf_std": 0.72,
+      "dark99": 1.7,
+      "dark995": 1.9,
+      "dark12": 0.0,
+      "mean": [
+        107.5,
+        88.8,
+        73.5
+      ],
+      "seam_lr": 0.11,
+      "seam_tb": 0.14
+    }
+  },
+  "pavedtile": {
+    "recipe": "S",
+    "mask": "paved_band",
+    "before": {
+      "std": 9.65,
+      "lf_std": 0.36,
+      "hf_std": 5.5,
+      "dark99": 36.3,
+      "dark995": 56.4,
+      "dark12": 2.84,
+      "mean": [
+        98.2,
+        98.4,
+        98.2
+      ],
+      "seam_lr": 0.4,
+      "seam_tb": 0.39,
+      "mask_ratio": 21.2,
+      "struct_grad_keep": 0.99,
+      "struct_mean_delta": -0.08,
+      "inner_std": 4.82,
+      "inner_lf_std": 0.38,
+      "inner_dark12": 0.24
+    },
+    "after": {
+      "std": 8.78,
+      "lf_std": 0.4,
+      "hf_std": 5.26,
+      "dark99": 36.3,
+      "dark995": 56.0,
+      "dark12": 2.64,
+      "mean": [
+        98.1,
+        98.2,
+        98.0
+      ],
+      "seam_lr": 0.4,
+      "seam_tb": 0.39,
+      "mask_ratio": 21.2,
+      "struct_grad_keep": 0.99,
+      "struct_mean_delta": -0.08,
+      "inner_std": 1.97,
+      "inner_lf_std": 0.33,
+      "inner_dark12": 0.01
+    }
+  },
+  "gravel": {
+    "recipe": "S",
+    "mask": "detect",
+    "before": {
+      "std": 7.1,
+      "lf_std": 0.21,
+      "hf_std": 4.13,
+      "dark99": 18.6,
+      "dark995": 21.4,
+      "dark12": 4.45,
+      "mean": [
+        91.7,
+        74.1,
+        57.7
+      ],
+      "seam_lr": 0.4,
+      "seam_tb": 0.34,
+      "mask_ratio": 33.3,
+      "struct_grad_keep": 0.935,
+      "struct_mean_delta": 0.1,
+      "inner_std": 5.89,
+      "inner_lf_std": 0.21,
+      "inner_dark12": 0.27
+    },
+    "after": {
+      "std": 5.06,
+      "lf_std": 0.34,
+      "hf_std": 3.47,
+      "dark99": 18.1,
+      "dark995": 20.7,
+      "dark12": 3.67,
+      "mean": [
+        90.9,
+        73.3,
+        56.9
+      ],
+      "seam_lr": 0.12,
+      "seam_tb": 0.13,
+      "mask_ratio": 33.3,
+      "struct_grad_keep": 0.935,
+      "struct_mean_delta": 0.1,
+      "inner_std": 2.48,
+      "inner_lf_std": 0.34,
+      "inner_dark12": 0.0
+    }
+  },
+  "woodfloor": {
+    "recipe": "LIGHT",
+    "mask": "joint",
+    "before": {
+      "std": 5.96,
+      "lf_std": 0.65,
+      "hf_std": 4.01,
+      "dark99": 27.6,
+      "dark995": 35.1,
+      "dark12": 4.56,
+      "mean": [
+        83.2,
+        62.4,
+        46.1
+      ],
+      "seam_lr": 3.87,
+      "seam_tb": 3.9,
+      "mask_ratio": 38.6,
+      "struct_grad_keep": 0.975,
+      "struct_mean_delta": 0.03,
+      "inner_std": 4.44,
+      "inner_lf_std": 0.64,
+      "inner_dark12": 0.05
+    },
+    "after": {
+      "std": 5.59,
+      "lf_std": 0.58,
+      "hf_std": 3.97,
+      "dark99": 27.9,
+      "dark995": 35.0,
+      "dark12": 4.58,
+      "mean": [
+        83.3,
+        62.5,
+        46.4
+      ],
+      "seam_lr": 3.39,
+      "seam_tb": 3.69,
+      "mask_ratio": 38.6,
+      "struct_grad_keep": 0.975,
+      "struct_mean_delta": 0.03,
+      "inner_std": 3.64,
+      "inner_lf_std": 0.56,
+      "inner_dark12": 0.04
+    }
+  },
+  "tilestone": {
+    "recipe": "TONE",
+    "mask": null,
+    "before": {
+      "std": 12.03,
+      "lf_std": 1.48,
+      "hf_std": 6.5,
+      "dark99": 39.4,
+      "dark995": 48.6,
+      "dark12": 7.06,
+      "mean": [
+        82.7,
+        85.4,
+        92.2
+      ],
+      "seam_lr": 0.38,
+      "seam_tb": 0.35
+    },
+    "after": {
+      "std": 11.62,
+      "lf_std": 1.24,
+      "hf_std": 6.48,
+      "dark99": 39.0,
+      "dark995": 48.0,
+      "dark12": 7.03,
+      "mean": [
+        82.5,
+        85.1,
+        91.8
+      ],
+      "seam_lr": 0.33,
+      "seam_tb": 0.39
+    }
+  },
+  "carpet": {
+    "recipe": "TONE",
+    "mask": null,
+    "before": {
+      "std": 11.26,
+      "lf_std": 0.21,
+      "hf_std": 6.74,
+      "dark99": 12.8,
+      "dark995": 15.5,
+      "dark12": 1.22,
+      "mean": [
+        199.7,
+        199.8,
+        199.7
+      ],
+      "seam_lr": 0.37,
+      "seam_tb": 0.33
+    },
+    "after": {
+      "std": 11.08,
+      "lf_std": 0.18,
+      "hf_std": 6.72,
+      "dark99": 12.7,
+      "dark995": 15.5,
+      "dark12": 1.21,
+      "mean": [
+        199.5,
+        199.5,
+        199.4
+      ],
+      "seam_lr": 0.35,
+      "seam_tb": 0.32
+    }
+  }
+}

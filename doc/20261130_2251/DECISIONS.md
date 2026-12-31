@@ -5021,3 +5021,12 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **不动**：`Vesna_Alter_head.png`、`avatar_pic/Vesna_Alter.png`、`avatar_circle/Vesna_Alter.png`、`avatar_heads.json`、玩家 `Vesna-strike`。
 - **守卫/基线**：`test_vesna_alter_assets` 13/0（新增合成版 1792×2400/四角透明/sha 守卫）；`test_codex_page` 49/0；`volume_fingerprints` 不变（25/0）、`volume_digest` 不变、`battle_flow_10` 不变；全量 **356 套件 / 12,098 断言 / 0 失败**（WALL 122.2s；ARCH/FRESH/COMMIT=PASS，SMOKE=0）；真实窗口图鉴实拍未做（用户口径无需实拍；用图鉴页素材模拟 + headless 测试）。
 - **回滚**：备份原图复制回 `enemy/Vesna_Alter.png` 后 `--import`，或 revert 接入提交。
+
+## 二〇六、2026-12-31 P0 地基素材本地微调 p0-smooth-v1（强档；11 张；结构保护；旧 32 不动）
+
+- **用户口径**：P0 多数资产“坑坑洼洼”；只做**本地微调**（不调用 `game_material`、不计费）；范围 11 张（水体 3 张不动）；坑洼 = 暗坑/黑点 + 大块花斑 + 深色划痕/裂纹，砖缝/卵石缝/针织孔隙/板缝等结构暗部保护；力度 **强档“接近平整、只留少量纹理”**；先 mossy+mud 试做确认再批量；审核“合适”后接入并提交。
+- **方法**：Lab 亮度/色度；wrap 环绕；中值 + 闭运算填暗坑/暗痕；多尺度频率分离（σ 64/16）+ 负侧强压；色度低频轻压；少量正颗粒回加；256 LOD 用 `make_lod`。纯土质 6 张走 S 无掩码；pavedtile 用 2×2 砖缝/砖缘带（21.2%）；gravel 用长连通暗隙/亮缘掩码（33.3%）；woodfloor 轻调 + 板缝掩码（38.6%）；tilestone/carpet 只轻压大块色调（TONE，高频=1）。
+- **结果**：土质 6 张 std 降至 1.6–3.1、dark12=0；pavedtile 面内 4.82→1.97 / 暗点 0.24%→0.01%；gravel 面内 5.89→2.48 / 暗点 0.27%→0；woodfloor 面内 4.44→3.64、板缝 dark12 不降；tilestone/carpet 高频不变；均值漂移 ≤ +0.9；接缝不新增；6 卷指纹重签。
+- **接入/回滚**：11 张 master/LOD/runtime 更新 + manifest `local_adjust`/`local_adjust_batches` + `tile_colors`/`map_editor.html`；旧 32 备份 `assets_map_rollback` 不变；`checkpoint-p0-pre-smooth`（`8cfbe993`，含用户战犬图）/ `checkpoint-p0-smooth-v1`；本地 `_rollback/p0_pre_smooth_20261231/`。
+- **守卫/验证**：Python 59/59（新增 `LocalSmoothAdjustTests`）；全量 356 套件/12,098 断言/0 失败（WALL 120.4s；ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes` 审计/指纹/digest/flow/parity 通过，并行全量子项因 `test_map_import` 300ms 与 `test_volume_fingerprints` 45s watchdog 等负载抖动失败 5 项，单独全量复跑绿；真实窗口实拍未做。
+- **附带**：用户自行改图 `fatui_houndtrainer.png`（两条战犬→哈士奇）经 `--import` 后独立提交 `8cfbe993`；Agent 未改画面。

@@ -491,7 +491,7 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         img = Image.open(master).convert("RGB")
         arr = np.asarray(img, dtype=np.float64)
         mean = [float(arr[..., k].mean()) for k in range(3)]
-        for got, want in zip(mean, (82.7, 67.4, 59.1)):
+        for got, want in zip(mean, (83.36, 67.97, 59.66)):
             self.assertAlmostEqual(got, want, delta=1.0)
         # 不透视白角守卫：角块均值必须回到旧图量级（raw 是 ~250；旧图 ~83）。
         self.assertLess(float(arr[:40, :40].mean()), 120.0)
@@ -517,7 +517,7 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         arr = np.asarray(img, dtype=np.float64)
         mean = [float(arr[..., k].mean()) for k in range(3)]
         # 最终母版（裁切 114 + repair 后）的实测，不是 raw 的 74.4/59.6/50.2；仍接近旧图 73.0/59.1/48.1。
-        for got, want in zip(mean, (79.49, 63.71, 53.65)):
+        for got, want in zip(mean, (79.88, 64.05, 54.01)):
             self.assertAlmostEqual(got, want, delta=1.0)
         self.assertLess(float(arr[:40, :40].mean()), 150.0)
         self.assertLess(float(arr[-40:, -40:].mean()), 150.0)
@@ -545,7 +545,7 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         img = Image.open(master).convert("RGB")
         arr = np.asarray(img, dtype=np.float64)
         mean = [float(arr[..., k].mean()) for k in range(3)]
-        for got, want in zip(mean, (106.9, 88.4, 73.0)):
+        for got, want in zip(mean, (107.5, 88.84, 73.52)):
             self.assertAlmostEqual(got, want, delta=1.0)
         self.assertLess(float(arr[:40, :40].mean()), 160.0)
         self.assertLess(float(arr[-40:, -40:].mean()), 160.0)
@@ -572,7 +572,7 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         img = Image.open(master).convert("RGB")
         arr = np.asarray(img, dtype=np.float64)
         mean = [float(arr[..., k].mean()) for k in range(3)]
-        for got, want in zip(mean, (98.2, 98.4, 98.2)):
+        for got, want in zip(mean, (98.08, 98.23, 98.03)):
             self.assertAlmostEqual(got, want, delta=1.0)
         self.assertLess(float(arr[:40, :40].mean()), 160.0)
         self.assertLess(float(arr[-40:, -40:].mean()), 160.0)
@@ -599,9 +599,9 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         img = Image.open(master).convert("RGB")
         arr = np.asarray(img, dtype=np.float64)
         mean = [float(arr[..., k].mean()) for k in range(3)]
-        for got, want in zip(mean, (200.0, 200.0, 200.0)):
+        for got, want in zip(mean, (199.46, 199.53, 199.41)):
             self.assertAlmostEqual(got, want, delta=1.0)
-        self.assertAlmostEqual(float(arr.std()), 11.83, delta=1.0)
+        self.assertAlmostEqual(float(arr.std()), 11.67, delta=0.8)
         m = seam_metrics(Image.open(master).convert("RGBA"), load_config())
         self.assertTrue(m["pass"], m["failures"])
         self.assertLessEqual(m["lowfreq_range"], 50.0)
@@ -624,7 +624,7 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         img = Image.open(master).convert("RGB")
         arr = np.asarray(img, dtype=np.float64)
         mean = [float(arr[..., k].mean()) for k in range(3)]
-        for got, want in zip(mean, (91.7, 74.1, 57.7)):
+        for got, want in zip(mean, (90.95, 73.25, 56.9)):
             self.assertAlmostEqual(got, want, delta=1.0)
         m = seam_metrics(Image.open(master).convert("RGBA"), load_config())
         self.assertTrue(m["pass"], m["failures"])
@@ -1058,6 +1058,57 @@ class StyleLockTests(unittest.TestCase):
         lock4 = json.loads(json.dumps(load_style_lock()))
         lock4["blocks"]["t1"] = lock4["blocks"]["t1"].replace("包括四个角", "")
         self.assertTrue(any("包括四个角" in e for e in validate_style_lock(lock4)))
+
+
+class LocalSmoothAdjustTests(unittest.TestCase):
+    def test_local_smooth_v1_provenance_and_structure_guard(self):
+        # 2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类结构保护）：锁范围、配方、均值/接缝/暗点与结构保护。
+        manifest = load_manifest()
+        batches = manifest.get("local_adjust_batches", [])
+        self.assertEqual(len(batches), 1)
+        batch = batches[0]
+        self.assertEqual(batch["revision"], "p0-smooth-v1")
+        self.assertEqual(batch["water_untouched"], ["watershallowramp", "waterdeepramp", "ocean"])
+        expected = {
+            "mossy": "S", "mud": "S", "soil": "S", "marsh": "S", "soilrich": "S", "packeddirt": "S",
+            "pavedtile": "S", "gravel": "S", "woodfloor": "LIGHT", "tilestone": "TONE", "carpet": "TONE",
+        }
+        self.assertEqual(set(batch["scope"]), set(expected))
+        for name, recipe in expected.items():
+            entry = manifest["assets"]["res://assets/tiles/%s.png" % name]
+            la = entry.get("local_adjust")
+            self.assertIsNotNone(la, name)
+            self.assertEqual(la["revision"], "p0-smooth-v1", name)
+            self.assertEqual(la["recipe"], recipe, name)
+            self.assertEqual(entry["master_sha256"], la["after"]["master_sha256"], name)
+            self.assertEqual(entry["lod_sha256"], la["after"]["lod_sha256"], name)
+            runtime = GAME_ROOT / "assets" / "tiles" / (name + ".png")
+            self.assertEqual(hashlib.sha256(runtime.read_bytes()).hexdigest(), entry["lod_sha256"], name)
+            m = la["metrics_256"]
+            # 均值漂移 ≤2；接缝不新增（≤ +0.5）；暗点/花斑总体不升。
+            for before, after in zip(m["mean_before"], m["mean_after"]):
+                self.assertLessEqual(abs(after - before), 2.0, name + " mean drift")
+            self.assertLessEqual(m["seam_lr_after"], m["seam_lr_before"] + 0.5, name + " seam lr")
+            self.assertLessEqual(m["seam_tb_after"], m["seam_tb_before"] + 0.5, name + " seam tb")
+            self.assertLessEqual(m["std_after"], m["std_before"], name)
+            if recipe == "S" and la["mask"] == "none":
+                self.assertLess(m["std_after"], m["std_before"] * 0.5, name + " strong flatten")
+                self.assertEqual(m["dark12_after"], 0.0, name + " dark pits")
+            if name in ("pavedtile", "gravel"):
+                self.assertGreaterEqual(m["struct_grad_keep"], 0.90, name + " structure kept")
+                self.assertLess(m["inner_std"], m["inner_std_before"] * 0.65, name + " inner flatten")
+                self.assertLessEqual(m["inner_dark12"], 0.05, name + " inner dark pits")
+            if name == "woodfloor":
+                self.assertGreaterEqual(m["struct_grad_keep"], 0.90, "woodfloor seams kept")
+                self.assertAlmostEqual(m["dark12_after"], m["dark12_before"], delta=0.2)
+                self.assertLess(m["inner_std"], m["inner_std_before"] * 0.9, "woodfloor light inner")
+            if name in ("tilestone", "carpet"):
+                # 只轻压大块色调：缝/孔隙/颗粒所在的高频暗点不降。
+                self.assertAlmostEqual(m["dark12_after"], m["dark12_before"], delta=0.05, msg=name)
+                self.assertLess(m["lf_std_after"], m["lf_std_before"], name + " tone flatten")
+        for water in ("watershallowramp", "waterdeepramp", "ocean"):
+            self.assertNotIn("local_adjust", manifest["assets"]["res://assets/tiles/%s.png" % water], water)
+        self.assertNotIn("res://assets/tiles/flagstone.png", manifest["assets"])
 
 
 class FloorFrameTests(unittest.TestCase):

@@ -1,0 +1,17 @@
+pavedtile 指标（256 LOD；结构类只看趋势，不替代肉眼）
+指标                             微调前                    候选
+std                           9.65                  8.78
+lf_std                        0.36                   0.4
+hf_std                         5.5                  5.26
+dark99                        36.3                  36.3
+dark995                       56.4                  56.0
+dark12                        2.84                  2.64
+mean            [98.2, 98.4, 98.2]    [98.1, 98.2, 98.0]
+seam_lr                        0.4                   0.4
+seam_tb                       0.39                  0.39
+mask_ratio                    21.2                  21.2
+struct_grad_keep                  0.99                  0.99
+struct_mean_delta                 -0.08                 -0.08
+inner_std                     4.82                  1.97
+inner_lf_std                  0.38                  0.33
+inner_dark12                  0.24                  0.01

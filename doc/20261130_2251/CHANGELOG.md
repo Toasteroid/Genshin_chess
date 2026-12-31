@@ -2504,3 +2504,20 @@
 - **元数据**：`.import` 的 UID 随重导入更新（`uid://bdh6hbkhhlkog` → `uid://clk35teottstt`）；文件字节变化，`avatar_heads.json`/头像裁切源未动。
 - **验证**：`test_codex_page` 49/0、`test_enemy_codex_coverage` 4/0、`test_vol5_hound_summon` 14/0、`test_vol5_unit_roster` 45/0；全量套件随 P0 微调批次一并复跑。
 - **影响面**：仅 `fatui_houndtrainer.png` + `.import`；图鉴 enemies → 愚人众战犬训练员立绘；`volume_fingerprints` 不覆盖该图（不变）。
+
+## 2026-12-31 P0 地基素材本地微调 p0-smooth-v1（11 张强档/结构保护；用户审核“合适”并接入提交）
+
+- **用户反馈与决策**：P0 大部分资产“坑坑洼洼、不太好看”；调研 → 提问 → 文档 → 试做 → 批量 → 审核 → 接入。用户选择：范围 11 张（水体 3 张不动）；坑洼 = 暗坑/暗点 + 大块花斑 + 深色划痕/裂纹（结构暗部保护）；力度 **强档**；先以 mossy+mud 试做确认，再批量；审核“合适”后接入并提交。全程**本地图像处理，不调用 `game_material`、不计费**。
+- **方案**：Lab 亮度/色度；wrap 环绕；中值去小点 + 闭运算填暗坑/划痕；多尺度频率分离（σ 64/16），负侧比正侧多压；色度低频轻压；少量原图正颗粒回加；LOD 用 `hd_geometry.make_lod`（256）。
+  - S 强（无掩码）：mossy、mud、soil、marsh、soilrich、packeddirt；std 7.40→2.40 / 9.89→3.12 / 7.38→2.48 / 6.94→2.19 / 5.03→1.61 / 7.24→2.18，暗点 dark12 全为 0。
+  - pavedtile：S + 2×2 砖缝/砖缘保护带（21.2%）；面内 std 4.82→1.97、面内暗点 0.24%→0.01%；结构梯度 0.99；砖缝保留。
+  - gravel：S + 卵石轮廓/石间保护（33.3%）；面内 std 5.89→2.48、面内暗点 0.27%→0；结构梯度 0.935；卵石轮廓/暗隙保留。
+  - woodfloor：轻调 + 板缝/木纹掩码（38.6%）；面内 std 4.44→3.64；板缝 dark12 4.56%→4.58%；结构梯度 0.975。
+  - tilestone / carpet：TONE 只轻压大块色调（高频增益=1、不预填）；hf_std 6.50→6.48 / 6.74→6.72、dark12 7.06%→7.03% / 1.22%→1.21%，砖缝/针织孔隙原样；carpet 均值 199.46/199.53/199.41（仍浅灰）。
+  - 均值漂移均 ≤ +0.9（8-bit）；所有候选接缝不新增；6 卷指纹重签。
+- **接入**：11 张母版/LOD/运行时更新；`map_asset_hd_manifest.json` 增 `local_adjust` + `local_adjust_batches`（revision/recipe/mask/before-after sha/256 指标/结构指标）；`tile_colors.json`（36 色）与 `map_editor.html` 重生成；`asset_index.json`/`editor_assets.json` 未变；旧 32 备份 `assets_map_rollback` 不动；`--import`；`hd_pipeline check` OK。
+- **回滚**：`checkpoint-p0-pre-smooth`（接入前，含用户哈士奇战犬训练员改图 `8cfbe993`）/ `checkpoint-p0-smooth-v1`（收口）；本地 `_rollback/p0_pre_smooth_20261231/{master,lod256,runtime}` + `manifest_pre.json`/`summary_pre.json`（gitignored）。
+- **守卫**：`test_hd_algorithms.py` **59/59**（新增 `LocalSmoothAdjustTests`；更新 mossy/soilrich/packedirt/pavedtile/carpet/gravel 母版实测期望）；`test_volume_fingerprints` 25/0、`test_map_assets` 15/0、`test_map_view` 31/0、`test_production_scene_boot` 4/0、`test_asset_index_fresh` 8/0、`test_generated_data_fresh.mjs` 3/0。
+- **全量/门禁**：单独全量 **356 套件 / 12,098 断言 / 0 失败 / WALL 120.4s**（ARCH/FRESH/COMMIT=PASS，SMOKE=0；含用户战犬图改动）；`check_volumes -Scope shared` 审计 0 违规、指纹 6/6、digest OK、flow 71/0、parity 11/0 通过；其并行全量子项在门禁负载下 5 套失败（`test_map_import` 449ms>300ms、`test_volume_fingerprints` 45s watchdog 等，已知负载敏感），单独复跑全绿。
+- **未验证**：真实窗口游戏内实拍未做（以 256/3×3/32px 实际尺度对比板 + headless 全量/check_volumes 为准）。
+- **附**：同批还导入并提交用户自行改图的 `fatui_houndtrainer.png`（两条战犬→哈士奇，独立 commit `8cfbe993`；Agent 未改画面）。

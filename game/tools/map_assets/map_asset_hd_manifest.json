@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T17:13:11+08:00",
+  "generated_at": "2026-12-31T19:06:02+08:00",
   "style_version": "v1",
   "style_id": "9a413313-1e77-48e7-867e-1766718b7e5a",
   "hd_scale": 8,
@@ -143,7 +143,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "07b99a54d076ee73b4a06c3165b5b0a199c0d0f06b24914679dbe9ace47fbf97",
+      "master_sha256": "8571b86fd722b0ebf3c5dc0a35e6d378b758336318dba4d183edceefdd76f5d4",
       "runtime_path": "res://assets/tiles/soil.png",
       "runtime_size": [
         32,
@@ -158,7 +158,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "54605a0fca6042ff9db5d973837183642592039ac7d5319171068cedce053264",
+      "lod_sha256": "9e02c1f2395218ae54dd26055685abe17e96d7532e11263580c860eb80c9139f",
       "rollback_path": "res://assets_map_rollback/tiles/soil.png",
       "original_sha256": "d9a3ee9778164152c61b9580f7903f942aa84d1a066363ac54db2b8c0dc05b33",
       "job_id": "imyb7ptoxc1b22d",
@@ -166,7 +166,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/soil.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/soil.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback soil",
+      "status_note": "runtime game/assets/tiles/soil.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/soil.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback soil；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "detrend+mirror",
       "band_repaint": 1.184,
       "seam_scores": {
@@ -194,13 +194,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_report.json",
       "approved_at": "2026-12-31T15:09:32+08:00",
       "validated_at": "2026-12-31T15:09:32+08:00",
-      "runtime_sha256": "54605a0fca6042ff9db5d973837183642592039ac7d5319171068cedce053264",
+      "runtime_sha256": "9e02c1f2395218ae54dd26055685abe17e96d7532e11263580c860eb80c9139f",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:13:11+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "07b99a54d076ee73b4a06c3165b5b0a199c0d0f06b24914679dbe9ace47fbf97",
+          "lod_sha256": "54605a0fca6042ff9db5d973837183642592039ac7d5319171068cedce053264",
+          "master": {
+            "mean_rgb": [
+              124.78,
+              106.09,
+              89.62
+            ],
+            "std": 16.41
+          }
+        },
+        "after": {
+          "master_sha256": "8571b86fd722b0ebf3c5dc0a35e6d378b758336318dba4d183edceefdd76f5d4",
+          "lod_sha256": "9e02c1f2395218ae54dd26055685abe17e96d7532e11263580c860eb80c9139f",
+          "runtime_sha256": "9e02c1f2395218ae54dd26055685abe17e96d7532e11263580c860eb80c9139f",
+          "master": {
+            "mean_rgb": [
+              125.4,
+              106.47,
+              90.03
+            ],
+            "std": 14.67
+          }
+        },
+        "metrics_256": {
+          "std_before": 7.38,
+          "std_after": 2.48,
+          "lf_std_before": 2.01,
+          "lf_std_after": 0.77,
+          "dark12_before": 0.12,
+          "dark12_after": 0.0,
+          "mean_before": [
+            124.8,
+            106.1,
+            89.6
+          ],
+          "mean_after": [
+            125.4,
+            106.5,
+            90.0
+          ],
+          "seam_lr_before": 0.34,
+          "seam_lr_after": 0.09,
+          "seam_tb_before": 0.38,
+          "seam_tb_after": 0.11
+        }
+      }
     },
     "res://assets/tiles/mud.png": {
       "class": "T1",
@@ -218,7 +274,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "fe43a5a688e86985265676932fcc7a13fcc5dd445796709f73e8bfc2a60a9300",
+      "master_sha256": "e61dc5c961a617ef346bdeebf4b61d26319a5abbc107b1f81309db6ed0dac0c2",
       "runtime_path": "res://assets/tiles/mud.png",
       "runtime_size": [
         32,
@@ -233,7 +289,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "ecf443ed00347559075bc5ba5933bc25a3160b1d65a63d225598dd6d49973f04",
+      "lod_sha256": "49b48e578a592da6ade97715db57cad7595897d176b8fddc73be33756b9b678a",
       "rollback_path": "res://assets_map_rollback/tiles/mud.png",
       "original_sha256": "5a63a8ef6fae42b6134bb24af65fda80eb5b55da42caa275b70e525a53120672",
       "job_id": "imyb88u3b1444e5",
@@ -241,7 +297,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/mud.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/mud.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback mud",
+      "status_note": "runtime game/assets/tiles/mud.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/mud.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback mud；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "detrend+mirror+detrend",
       "band_repaint": 2.1407,
       "seam_scores": {
@@ -271,13 +327,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/mud/report.json",
       "approved_at": "2026-12-31T15:15:06+08:00",
       "validated_at": "2026-12-31T15:15:06+08:00",
-      "runtime_sha256": "ecf443ed00347559075bc5ba5933bc25a3160b1d65a63d225598dd6d49973f04",
+      "runtime_sha256": "49b48e578a592da6ade97715db57cad7595897d176b8fddc73be33756b9b678a",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "fe43a5a688e86985265676932fcc7a13fcc5dd445796709f73e8bfc2a60a9300",
+          "lod_sha256": "ecf443ed00347559075bc5ba5933bc25a3160b1d65a63d225598dd6d49973f04",
+          "master": {
+            "mean_rgb": [
+              98.44,
+              80.73,
+              70.25
+            ],
+            "std": 16.07
+          }
+        },
+        "after": {
+          "master_sha256": "e61dc5c961a617ef346bdeebf4b61d26319a5abbc107b1f81309db6ed0dac0c2",
+          "lod_sha256": "49b48e578a592da6ade97715db57cad7595897d176b8fddc73be33756b9b678a",
+          "runtime_sha256": "49b48e578a592da6ade97715db57cad7595897d176b8fddc73be33756b9b678a",
+          "master": {
+            "mean_rgb": [
+              99.27,
+              81.47,
+              71.0
+            ],
+            "std": 12.08
+          }
+        },
+        "metrics_256": {
+          "std_before": 9.89,
+          "std_after": 3.12,
+          "lf_std_before": 1.21,
+          "lf_std_after": 0.47,
+          "dark12_before": 3.74,
+          "dark12_after": 0.0,
+          "mean_before": [
+            98.4,
+            80.7,
+            70.3
+          ],
+          "mean_after": [
+            99.3,
+            81.5,
+            71.0
+          ],
+          "seam_lr_before": 0.35,
+          "seam_lr_after": 0.13,
+          "seam_tb_before": 0.33,
+          "seam_tb_after": 0.1
+        }
+      }
     },
     "res://assets/tiles/marsh.png": {
       "class": "T1",
@@ -295,7 +407,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "4e1c5c761a25d32c462d564a5efefc0298391965bc851b330687f2bab7f3f0da",
+      "master_sha256": "cb04e0cbf2d154e4d214dd9adc2a5e4ab14bd9b938e3b4fae0b77e5d2b97929c",
       "runtime_path": "res://assets/tiles/marsh.png",
       "runtime_size": [
         32,
@@ -310,7 +422,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "06514351a314d82f36ee8327fd106ff315f889c2c2b54a28f4db985dceee4e04",
+      "lod_sha256": "70704c00681276e1a5b9841249cf4adb38c33826181d6bc6ab99c9b529021cbf",
       "rollback_path": "res://assets_map_rollback/tiles/marsh.png",
       "original_sha256": "e7155762ac9c03aee7112efe62f5081b4ccb7aca21a16bc2b10eab11f419223e",
       "job_id": "imyb8bxt29035b1",
@@ -318,7 +430,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/marsh.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/marsh.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback marsh",
+      "status_note": "runtime game/assets/tiles/marsh.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/marsh.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback marsh；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "detrend+mirror",
       "band_repaint": 1.0536,
       "seam_scores": {
@@ -347,13 +459,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/marsh/report.json",
       "approved_at": "2026-12-31T15:17:10+08:00",
       "validated_at": "2026-12-31T15:17:10+08:00",
-      "runtime_sha256": "06514351a314d82f36ee8327fd106ff315f889c2c2b54a28f4db985dceee4e04",
+      "runtime_sha256": "70704c00681276e1a5b9841249cf4adb38c33826181d6bc6ab99c9b529021cbf",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "4e1c5c761a25d32c462d564a5efefc0298391965bc851b330687f2bab7f3f0da",
+          "lod_sha256": "06514351a314d82f36ee8327fd106ff315f889c2c2b54a28f4db985dceee4e04",
+          "master": {
+            "mean_rgb": [
+              72.42,
+              75.43,
+              61.7
+            ],
+            "std": 9.47
+          }
+        },
+        "after": {
+          "master_sha256": "cb04e0cbf2d154e4d214dd9adc2a5e4ab14bd9b938e3b4fae0b77e5d2b97929c",
+          "lod_sha256": "70704c00681276e1a5b9841249cf4adb38c33826181d6bc6ab99c9b529021cbf",
+          "runtime_sha256": "70704c00681276e1a5b9841249cf4adb38c33826181d6bc6ab99c9b529021cbf",
+          "master": {
+            "mean_rgb": [
+              73.02,
+              75.9,
+              62.22
+            ],
+            "std": 6.29
+          }
+        },
+        "metrics_256": {
+          "std_before": 6.94,
+          "std_after": 2.19,
+          "lf_std_before": 1.42,
+          "lf_std_after": 0.43,
+          "dark12_before": 0.37,
+          "dark12_after": 0.0,
+          "mean_before": [
+            72.4,
+            75.4,
+            61.7
+          ],
+          "mean_after": [
+            73.0,
+            75.9,
+            62.2
+          ],
+          "seam_lr_before": 0.34,
+          "seam_lr_after": 0.07,
+          "seam_tb_before": 0.43,
+          "seam_tb_after": 0.11
+        }
+      }
     },
     "res://assets/tiles/woodfloor.png": {
       "class": "T1",
@@ -371,7 +539,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "8eb9042a5f5628a06817de1d82af7c0040bc7b6e467fb11e55639bf14efc0e8f",
+      "master_sha256": "3925999eb4d5c4567119bedf6457f95251b34b8f9319110e18c1dcb672629715",
       "runtime_path": "res://assets/tiles/woodfloor.png",
       "runtime_size": [
         32,
@@ -386,7 +554,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "24d242da230428ffae09d22f59ee9f2a5cd85aa1e92a5c62ec19ffa4caed3f60",
+      "lod_sha256": "95722f04df59173028f81e8eff70083473fb3f896994271876dfbc4678a7a1a4",
       "rollback_path": "res://assets_map_rollback/tiles/woodfloor.png",
       "original_sha256": "6ee46b573c8929fc466b998741282f71b437ac43a383bcec33812ab8be4ca14c",
       "job_id": "imyb8k05ree32e2",
@@ -394,7 +562,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/woodfloor.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/woodfloor.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback woodfloor",
+      "status_note": "runtime game/assets/tiles/woodfloor.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/woodfloor.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback woodfloor；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "none",
       "band_repaint": 0.0,
       "seam_scores": {
@@ -424,13 +592,77 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/report.json",
       "approved_at": "2026-12-31T15:23:32+08:00",
       "validated_at": "2026-12-31T15:23:32+08:00",
-      "runtime_sha256": "24d242da230428ffae09d22f59ee9f2a5cd85aa1e92a5c62ec19ffa4caed3f60",
+      "runtime_sha256": "95722f04df59173028f81e8eff70083473fb3f896994271876dfbc4678a7a1a4",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "LIGHT",
+        "mask": "joint",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "8eb9042a5f5628a06817de1d82af7c0040bc7b6e467fb11e55639bf14efc0e8f",
+          "lod_sha256": "24d242da230428ffae09d22f59ee9f2a5cd85aa1e92a5c62ec19ffa4caed3f60",
+          "master": {
+            "mean_rgb": [
+              83.21,
+              62.41,
+              46.13
+            ],
+            "std": 17.13
+          }
+        },
+        "after": {
+          "master_sha256": "3925999eb4d5c4567119bedf6457f95251b34b8f9319110e18c1dcb672629715",
+          "lod_sha256": "95722f04df59173028f81e8eff70083473fb3f896994271876dfbc4678a7a1a4",
+          "runtime_sha256": "95722f04df59173028f81e8eff70083473fb3f896994271876dfbc4678a7a1a4",
+          "master": {
+            "mean_rgb": [
+              83.29,
+              62.53,
+              46.36
+            ],
+            "std": 16.88
+          }
+        },
+        "metrics_256": {
+          "std_before": 5.96,
+          "std_after": 5.59,
+          "lf_std_before": 0.65,
+          "lf_std_after": 0.58,
+          "dark12_before": 4.56,
+          "dark12_after": 4.58,
+          "mean_before": [
+            83.2,
+            62.4,
+            46.1
+          ],
+          "mean_after": [
+            83.3,
+            62.5,
+            46.4
+          ],
+          "seam_lr_before": 3.87,
+          "seam_lr_after": 3.39,
+          "seam_tb_before": 3.9,
+          "seam_tb_after": 3.69,
+          "mask_ratio": 38.6,
+          "struct_grad_keep": 0.975,
+          "struct_mean_delta": 0.03,
+          "inner_std": 3.64,
+          "inner_dark12": 0.04,
+          "inner_std_before": 4.44,
+          "inner_dark12_before": 0.05,
+          "inner_lf_std_before": 0.64
+        }
+      }
     },
     "res://assets/tiles/tilestone.png": {
       "class": "T1",
@@ -448,7 +680,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "49dd3a24214b8bf8dcefe415c97879d59a21c61c520f46c6419def4cd78fcad7",
+      "master_sha256": "7959e29f68d19458b1c9194db17b6512e10298a64d4fa0f871fe1f2a30c596ed",
       "runtime_path": "res://assets/tiles/tilestone.png",
       "runtime_size": [
         32,
@@ -463,7 +695,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "ee5098857e58c6e8326a7b18eca6ca54743c8baecf7aa066840c69f06e163336",
+      "lod_sha256": "6dc1fbfd38b21fba662e71223a4530b01713150b50127decae89666f95f028ae",
       "rollback_path": "res://assets_map_rollback/tiles/tilestone.png",
       "original_sha256": "781297d0dce3793b81b8d28e2614140c7219b0132f74241767ae9bbdbf798aff",
       "job_id": "imyb8tb6z779047",
@@ -471,7 +703,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/tilestone.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/tilestone.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback tilestone",
+      "status_note": "runtime game/assets/tiles/tilestone.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/tilestone.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback tilestone；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "detrend+mirror",
       "band_repaint": 1.8357,
       "seam_scores": {
@@ -500,13 +732,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/tilestone/report.json",
       "approved_at": "2026-12-31T15:30:48+08:00",
       "validated_at": "2026-12-31T15:30:48+08:00",
-      "runtime_sha256": "ee5098857e58c6e8326a7b18eca6ca54743c8baecf7aa066840c69f06e163336",
+      "runtime_sha256": "6dc1fbfd38b21fba662e71223a4530b01713150b50127decae89666f95f028ae",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "TONE",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "49dd3a24214b8bf8dcefe415c97879d59a21c61c520f46c6419def4cd78fcad7",
+          "lod_sha256": "ee5098857e58c6e8326a7b18eca6ca54743c8baecf7aa066840c69f06e163336",
+          "master": {
+            "mean_rgb": [
+              82.74,
+              85.4,
+              92.18
+            ],
+            "std": 13.72
+          }
+        },
+        "after": {
+          "master_sha256": "7959e29f68d19458b1c9194db17b6512e10298a64d4fa0f871fe1f2a30c596ed",
+          "lod_sha256": "6dc1fbfd38b21fba662e71223a4530b01713150b50127decae89666f95f028ae",
+          "runtime_sha256": "6dc1fbfd38b21fba662e71223a4530b01713150b50127decae89666f95f028ae",
+          "master": {
+            "mean_rgb": [
+              82.5,
+              85.07,
+              91.82
+            ],
+            "std": 13.35
+          }
+        },
+        "metrics_256": {
+          "std_before": 12.03,
+          "std_after": 11.62,
+          "lf_std_before": 1.48,
+          "lf_std_after": 1.24,
+          "dark12_before": 7.06,
+          "dark12_after": 7.03,
+          "mean_before": [
+            82.7,
+            85.4,
+            92.2
+          ],
+          "mean_after": [
+            82.5,
+            85.1,
+            91.8
+          ],
+          "seam_lr_before": 0.38,
+          "seam_lr_after": 0.33,
+          "seam_tb_before": 0.35,
+          "seam_tb_after": 0.39
+        }
+      }
     },
     "res://assets/tiles/watershallowramp.png": {
       "class": "T1",
@@ -818,7 +1106,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "9b1b171d8d90e223740642b06c369a5346c21c050394346faf236b68c69a255c",
+      "master_sha256": "e2c771bba37b0021c7beaaa649a8b58fac76beb4c1e5772e57a7c9bd03423285",
       "runtime_path": "res://assets/tiles/mossy.png",
       "runtime_size": [
         32,
@@ -833,7 +1121,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "4ef9867090f8b79a351dcf42e9b251a8966841c74ff833299259d21baa1108ee",
+      "lod_sha256": "43f8768c40af2c83b1dc67c2dfde9839fd551b29f5acffc4258a12526c59e9b8",
       "rollback_path": "res://assets_map_rollback/tiles/mossy.png",
       "original_sha256": "cb6c1c4af7f5b93c8aa317b76593418844cf8ca68676b11d658fada6769f8bb3",
       "job_id": "imybaawwu290344",
@@ -841,7 +1129,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/mossy.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/mossy.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback mossy",
+      "status_note": "runtime game/assets/tiles/mossy.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/mossy.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback mossy；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "salvage:crop128+detrend+basecolor_anchor(std=13.0)+detrend+mirror",
       "band_repaint": 1.119,
       "seam_scores": {
@@ -907,13 +1195,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/mossy/report.json",
       "approved_at": "2026-12-31T16:17:33+08:00",
       "validated_at": "2026-12-31T16:17:33+08:00",
-      "runtime_sha256": "4ef9867090f8b79a351dcf42e9b251a8966841c74ff833299259d21baa1108ee",
+      "runtime_sha256": "43f8768c40af2c83b1dc67c2dfde9839fd551b29f5acffc4258a12526c59e9b8",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "9b1b171d8d90e223740642b06c369a5346c21c050394346faf236b68c69a255c",
+          "lod_sha256": "4ef9867090f8b79a351dcf42e9b251a8966841c74ff833299259d21baa1108ee",
+          "master": {
+            "mean_rgb": [
+              82.7,
+              67.4,
+              59.08
+            ],
+            "std": 12.7
+          }
+        },
+        "after": {
+          "master_sha256": "e2c771bba37b0021c7beaaa649a8b58fac76beb4c1e5772e57a7c9bd03423285",
+          "lod_sha256": "43f8768c40af2c83b1dc67c2dfde9839fd551b29f5acffc4258a12526c59e9b8",
+          "runtime_sha256": "43f8768c40af2c83b1dc67c2dfde9839fd551b29f5acffc4258a12526c59e9b8",
+          "master": {
+            "mean_rgb": [
+              83.36,
+              67.97,
+              59.66
+            ],
+            "std": 10.11
+          }
+        },
+        "metrics_256": {
+          "std_before": 7.4,
+          "std_after": 2.4,
+          "lf_std_before": 0.28,
+          "lf_std_after": 0.16,
+          "dark12_before": 3.58,
+          "dark12_after": 0.0,
+          "mean_before": [
+            82.7,
+            67.4,
+            59.1
+          ],
+          "mean_after": [
+            83.4,
+            68.0,
+            59.7
+          ],
+          "seam_lr_before": 0.35,
+          "seam_lr_after": 0.11,
+          "seam_tb_before": 0.29,
+          "seam_tb_after": 0.11
+        }
+      }
     },
     "res://assets/tiles/soilrich.png": {
       "class": "T1",
@@ -931,7 +1275,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "dabc759f0f5bb28d2470ea03c8ff8eb6159b925a3f8a97bd1473076cb778cdfa",
+      "master_sha256": "5a2c2236839dffe6e68de9a5a1eded94d3cd42b6f5f1bb36856d3d0b8f7cd0e3",
       "runtime_path": "res://assets/tiles/soilrich.png",
       "runtime_size": [
         32,
@@ -946,7 +1290,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "631edc02fa1bfec7d1e9c86cdd2940e479e57ec27bfdc6b990fff0e989071b06",
+      "lod_sha256": "d0b184f0bad522f8a8a0cfe1d86904777c1550cc955f6d5cb9c80110184b6356",
       "rollback_path": "res://assets_map_rollback/tiles/soilrich.png",
       "original_sha256": "c7f8f8bc021bd53234149adeae787e9b24f584a4186fd928cb0e23d836cf5f9a",
       "job_id": "imybakis6bc0394",
@@ -954,7 +1298,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/soilrich.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/soilrich.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback soilrich",
+      "status_note": "runtime game/assets/tiles/soilrich.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/soilrich.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback soilrich；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "detrend+mirror",
       "band_repaint": 0.7548,
       "seam_scores": {
@@ -991,13 +1335,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/soilrich/report.json",
       "approved_at": "2026-12-31T16:23:30+08:00",
       "validated_at": "2026-12-31T16:23:30+08:00",
-      "runtime_sha256": "631edc02fa1bfec7d1e9c86cdd2940e479e57ec27bfdc6b990fff0e989071b06",
+      "runtime_sha256": "d0b184f0bad522f8a8a0cfe1d86904777c1550cc955f6d5cb9c80110184b6356",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "dabc759f0f5bb28d2470ea03c8ff8eb6159b925a3f8a97bd1473076cb778cdfa",
+          "lod_sha256": "631edc02fa1bfec7d1e9c86cdd2940e479e57ec27bfdc6b990fff0e989071b06",
+          "master": {
+            "mean_rgb": [
+              79.49,
+              63.71,
+              53.65
+            ],
+            "std": 12.12
+          }
+        },
+        "after": {
+          "master_sha256": "5a2c2236839dffe6e68de9a5a1eded94d3cd42b6f5f1bb36856d3d0b8f7cd0e3",
+          "lod_sha256": "d0b184f0bad522f8a8a0cfe1d86904777c1550cc955f6d5cb9c80110184b6356",
+          "runtime_sha256": "d0b184f0bad522f8a8a0cfe1d86904777c1550cc955f6d5cb9c80110184b6356",
+          "master": {
+            "mean_rgb": [
+              79.88,
+              64.05,
+              54.01
+            ],
+            "std": 10.78
+          }
+        },
+        "metrics_256": {
+          "std_before": 5.03,
+          "std_after": 1.61,
+          "lf_std_before": 1.15,
+          "lf_std_after": 0.38,
+          "dark12_before": 0.11,
+          "dark12_after": 0.0,
+          "mean_before": [
+            79.5,
+            63.7,
+            53.6
+          ],
+          "mean_after": [
+            79.9,
+            64.0,
+            54.0
+          ],
+          "seam_lr_before": 0.35,
+          "seam_lr_after": 0.07,
+          "seam_tb_before": 0.32,
+          "seam_tb_after": 0.08
+        }
+      }
     },
     "res://assets/tiles/packeddirt.png": {
       "class": "T1",
@@ -1015,7 +1415,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "3be728ffd9f3014438f675c51b672ccd0fdbb3665df75a5bb7eeebc723b96eac",
+      "master_sha256": "6473f2d3c4bb89507baf1633d80bf2a83633d593130d10d646a09153912bab4b",
       "runtime_path": "res://assets/tiles/packeddirt.png",
       "runtime_size": [
         32,
@@ -1030,7 +1430,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "a5254affa8708915de03d94aedbde405498c414c4f8cd9d437998d404b8b0c4b",
+      "lod_sha256": "cc0365771ee8fcf734af9115a88fb99e6be5b8449ace1584cbfe118a05c6751c",
       "rollback_path": "res://assets_map_rollback/tiles/packeddirt.png",
       "original_sha256": "2409763f4059dfba8a23685fd26183b8ca454447b32ffbd66ec3f2a881f31d85",
       "job_id": "imybasagn4acb67",
@@ -1038,7 +1438,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/packeddirt.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/packeddirt.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback packeddirt",
+      "status_note": "runtime game/assets/tiles/packeddirt.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/packeddirt.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback packeddirt；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "salvage:crop281(13.7%,user-exception)+detrend+basecolor_anchor(std=17.0)+detrend+mirror",
       "band_repaint": 1.553,
       "seam_scores": {
@@ -1105,13 +1505,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/report.json",
       "approved_at": "2026-12-31T16:29:51+08:00",
       "validated_at": "2026-12-31T16:29:51+08:00",
-      "runtime_sha256": "a5254affa8708915de03d94aedbde405498c414c4f8cd9d437998d404b8b0c4b",
+      "runtime_sha256": "cc0365771ee8fcf734af9115a88fb99e6be5b8449ace1584cbfe118a05c6751c",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "3be728ffd9f3014438f675c51b672ccd0fdbb3665df75a5bb7eeebc723b96eac",
+          "lod_sha256": "a5254affa8708915de03d94aedbde405498c414c4f8cd9d437998d404b8b0c4b",
+          "master": {
+            "mean_rgb": [
+              106.96,
+              88.38,
+              73.05
+            ],
+            "std": 16.38
+          }
+        },
+        "after": {
+          "master_sha256": "6473f2d3c4bb89507baf1633d80bf2a83633d593130d10d646a09153912bab4b",
+          "lod_sha256": "cc0365771ee8fcf734af9115a88fb99e6be5b8449ace1584cbfe118a05c6751c",
+          "runtime_sha256": "cc0365771ee8fcf734af9115a88fb99e6be5b8449ace1584cbfe118a05c6751c",
+          "master": {
+            "mean_rgb": [
+              107.5,
+              88.84,
+              73.52
+            ],
+            "std": 14.1
+          }
+        },
+        "metrics_256": {
+          "std_before": 7.24,
+          "std_after": 2.18,
+          "lf_std_before": 0.7,
+          "lf_std_after": 0.27,
+          "dark12_before": 1.17,
+          "dark12_after": 0.0,
+          "mean_before": [
+            107.0,
+            88.4,
+            73.0
+          ],
+          "mean_after": [
+            107.5,
+            88.8,
+            73.5
+          ],
+          "seam_lr_before": 0.39,
+          "seam_lr_after": 0.11,
+          "seam_tb_before": 0.37,
+          "seam_tb_after": 0.14
+        }
+      }
     },
     "res://assets/tiles/pavedtile.png": {
       "class": "T1",
@@ -1129,7 +1585,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "6dc9fe62fe9d0b73a37dad222cea113fa41ee439a64cae4f5569035a230593d9",
+      "master_sha256": "00eede65d93d7eaa62e1520cdd79d7aa80e3c6031f7772b9eadd60859d7ccfea",
       "runtime_path": "res://assets/tiles/pavedtile.png",
       "runtime_size": [
         32,
@@ -1144,7 +1600,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "3a0b5f75e5861d3c32c098d1cdfb9cb105245c0e18eaff572052e461a2320228",
+      "lod_sha256": "7cec9b9aab22e469c3a04cd35aea786cfef4f79ef96fb362380d83d2dc665eb5",
       "rollback_path": "res://assets_map_rollback/tiles/pavedtile.png",
       "original_sha256": "88c2ac0239f1e6888826359ffdadd9a4655984cbeb96c7df0bfa1ea4873ce9c7",
       "job_id": "imybb9c3u10beec",
@@ -1152,7 +1608,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/pavedtile.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/pavedtile.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback pavedtile",
+      "status_note": "runtime game/assets/tiles/pavedtile.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/pavedtile.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback pavedtile；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "salvage:crop163+detrend+basecolor_anchor(std=11.0)+detrend+mirror",
       "band_repaint": 1.345,
       "seam_scores": {
@@ -1218,13 +1674,77 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/report.json",
       "approved_at": "2026-12-31T16:39:49+08:00",
       "validated_at": "2026-12-31T16:39:49+08:00",
-      "runtime_sha256": "3a0b5f75e5861d3c32c098d1cdfb9cb105245c0e18eaff572052e461a2320228",
+      "runtime_sha256": "7cec9b9aab22e469c3a04cd35aea786cfef4f79ef96fb362380d83d2dc665eb5",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "paved_band",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "6dc9fe62fe9d0b73a37dad222cea113fa41ee439a64cae4f5569035a230593d9",
+          "lod_sha256": "3a0b5f75e5861d3c32c098d1cdfb9cb105245c0e18eaff572052e461a2320228",
+          "master": {
+            "mean_rgb": [
+              98.23,
+              98.43,
+              98.19
+            ],
+            "std": 10.42
+          }
+        },
+        "after": {
+          "master_sha256": "00eede65d93d7eaa62e1520cdd79d7aa80e3c6031f7772b9eadd60859d7ccfea",
+          "lod_sha256": "7cec9b9aab22e469c3a04cd35aea786cfef4f79ef96fb362380d83d2dc665eb5",
+          "runtime_sha256": "7cec9b9aab22e469c3a04cd35aea786cfef4f79ef96fb362380d83d2dc665eb5",
+          "master": {
+            "mean_rgb": [
+              98.08,
+              98.23,
+              98.03
+            ],
+            "std": 9.36
+          }
+        },
+        "metrics_256": {
+          "std_before": 9.65,
+          "std_after": 8.78,
+          "lf_std_before": 0.36,
+          "lf_std_after": 0.4,
+          "dark12_before": 2.84,
+          "dark12_after": 2.64,
+          "mean_before": [
+            98.2,
+            98.4,
+            98.2
+          ],
+          "mean_after": [
+            98.1,
+            98.2,
+            98.0
+          ],
+          "seam_lr_before": 0.4,
+          "seam_lr_after": 0.4,
+          "seam_tb_before": 0.39,
+          "seam_tb_after": 0.39,
+          "mask_ratio": 21.2,
+          "struct_grad_keep": 0.99,
+          "struct_mean_delta": -0.08,
+          "inner_std": 1.97,
+          "inner_dark12": 0.01,
+          "inner_std_before": 4.82,
+          "inner_dark12_before": 0.24,
+          "inner_lf_std_before": 0.38
+        }
+      }
     },
     "res://assets/tiles/carpet.png": {
       "class": "T1",
@@ -1242,7 +1762,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "7667ad4a46f443cf94c1534a1c6ea625ed3bb7983c4faa31c207a987b0971ecd",
+      "master_sha256": "c404bfb6514cf3d3e1ab8f6b448a1cdb95b430f1e7d1b0f4a7f753fbe5963050",
       "runtime_path": "res://assets/tiles/carpet.png",
       "runtime_size": [
         32,
@@ -1257,7 +1777,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "95b35b9080b495bc7c56cbe6ee1ad910683ef1fd4a13986598de9c51820f7c4a",
+      "lod_sha256": "192d80fe635df51aa397234976fbedecabe35e33969785617af19b655ce10fed",
       "rollback_path": "res://assets_map_rollback/tiles/carpet.png",
       "original_sha256": "72dece5bd1b241210ea0d17065e7ad944cd9904d9fa846cfb8cf197e17f90166",
       "job_id": "imybbnr4k43d949",
@@ -1265,7 +1785,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/carpet.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/carpet.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback carpet",
+      "status_note": "runtime game/assets/tiles/carpet.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/carpet.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback carpet；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "salvage:detrend+basecolor_anchor(std=12.0)+detrend+mirror+meangray(200,200,200)",
       "band_repaint": 0.781,
       "seam_scores": {
@@ -1330,13 +1850,69 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/carpet/report.json",
       "approved_at": "2026-12-31T16:51:15+08:00",
       "validated_at": "2026-12-31T16:51:15+08:00",
-      "runtime_sha256": "95b35b9080b495bc7c56cbe6ee1ad910683ef1fd4a13986598de9c51820f7c4a",
+      "runtime_sha256": "192d80fe635df51aa397234976fbedecabe35e33969785617af19b655ce10fed",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "TONE",
+        "mask": "none",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "7667ad4a46f443cf94c1534a1c6ea625ed3bb7983c4faa31c207a987b0971ecd",
+          "lod_sha256": "95b35b9080b495bc7c56cbe6ee1ad910683ef1fd4a13986598de9c51820f7c4a",
+          "master": {
+            "mean_rgb": [
+              199.7,
+              199.81,
+              199.7
+            ],
+            "std": 11.83
+          }
+        },
+        "after": {
+          "master_sha256": "c404bfb6514cf3d3e1ab8f6b448a1cdb95b430f1e7d1b0f4a7f753fbe5963050",
+          "lod_sha256": "192d80fe635df51aa397234976fbedecabe35e33969785617af19b655ce10fed",
+          "runtime_sha256": "192d80fe635df51aa397234976fbedecabe35e33969785617af19b655ce10fed",
+          "master": {
+            "mean_rgb": [
+              199.46,
+              199.53,
+              199.41
+            ],
+            "std": 11.67
+          }
+        },
+        "metrics_256": {
+          "std_before": 11.26,
+          "std_after": 11.08,
+          "lf_std_before": 0.21,
+          "lf_std_after": 0.18,
+          "dark12_before": 1.22,
+          "dark12_after": 1.21,
+          "mean_before": [
+            199.7,
+            199.8,
+            199.7
+          ],
+          "mean_after": [
+            199.5,
+            199.5,
+            199.4
+          ],
+          "seam_lr_before": 0.37,
+          "seam_lr_after": 0.35,
+          "seam_tb_before": 0.33,
+          "seam_tb_after": 0.32
+        }
+      }
     },
     "res://assets/tiles/gravel.png": {
       "class": "T1",
@@ -1354,7 +1930,7 @@
         2048
       ],
       "master_scale": 64,
-      "master_sha256": "41c0be74a789a9798d50cbde18587a841dee2ff46daa99f0761570b336974bd3",
+      "master_sha256": "490a2fa8705439c8957e5c511dfd903de6ccd1b5e7c09b9e23dea1f1c97fbc22",
       "runtime_path": "res://assets/tiles/gravel.png",
       "runtime_size": [
         32,
@@ -1369,7 +1945,7 @@
         256
       ],
       "lod_scale": 8,
-      "lod_sha256": "437c291a4700ea61288a7cfe91d680157a40a60bd2bc6bdc14e6c3ef575e8c44",
+      "lod_sha256": "4cd98518ec0f3e97a5c68f655793c0b3b8b579be1e00686cb917f384f3aa787e",
       "rollback_path": "res://assets_map_rollback/tiles/gravel.png",
       "original_sha256": "b4d223b3810f137624a3628b825808847a9c32c924dcfc85847e3a11f7cc8539",
       "job_id": "imybbua9a002027",
@@ -1377,7 +1953,7 @@
       "keyed": false,
       "approved": true,
       "status": "applied",
-      "status_note": "runtime game/assets/tiles/gravel.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/gravel.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback gravel",
+      "status_note": "runtime game/assets/tiles/gravel.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/gravel.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback gravel；2026-12-31 用户审核通过 P0 本地微调（p0-smooth-v1，强档；结构类保护缝/缘）",
       "repair_used": "salvage:detrend+basecolor_anchor(std=16.0)+detrend+mirror",
       "band_repaint": 0.671,
       "seam_scores": {
@@ -1442,13 +2018,105 @@
       "report": "game/tools/map_assets/_staging/floor_stylefix/gravel/report.json",
       "approved_at": "2026-12-31T16:55:59+08:00",
       "validated_at": "2026-12-31T16:55:59+08:00",
-      "runtime_sha256": "437c291a4700ea61288a7cfe91d680157a40a60bd2bc6bdc14e6c3ef575e8c44",
+      "runtime_sha256": "4cd98518ec0f3e97a5c68f655793c0b3b8b579be1e00686cb917f384f3aa787e",
       "runtime_applied_size": [
         256,
         256
       ],
       "runtime_source": "lod256",
-      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
+      "runtime_applied_at": "2026-12-31T19:06:02+08:00",
+      "local_adjust": {
+        "revision": "p0-smooth-v1",
+        "date": "2026-12-31",
+        "method": "local_lab_frequency_separation",
+        "recipe": "S",
+        "mask": "detect",
+        "tool": "doc/P0纹理微调/_batch_smooth.py",
+        "user_selection": "2026-12-31 用户审核：强档（接近平整、只留少量纹理）；结构类按范围做结构保护轻调",
+        "before": {
+          "master_sha256": "41c0be74a789a9798d50cbde18587a841dee2ff46daa99f0761570b336974bd3",
+          "lod_sha256": "437c291a4700ea61288a7cfe91d680157a40a60bd2bc6bdc14e6c3ef575e8c44",
+          "master": {
+            "mean_rgb": [
+              91.71,
+              74.11,
+              57.72
+            ],
+            "std": 15.91
+          }
+        },
+        "after": {
+          "master_sha256": "490a2fa8705439c8957e5c511dfd903de6ccd1b5e7c09b9e23dea1f1c97fbc22",
+          "lod_sha256": "4cd98518ec0f3e97a5c68f655793c0b3b8b579be1e00686cb917f384f3aa787e",
+          "runtime_sha256": "4cd98518ec0f3e97a5c68f655793c0b3b8b579be1e00686cb917f384f3aa787e",
+          "master": {
+            "mean_rgb": [
+              90.95,
+              73.25,
+              56.9
+            ],
+            "std": 15.04
+          }
+        },
+        "metrics_256": {
+          "std_before": 7.1,
+          "std_after": 5.06,
+          "lf_std_before": 0.21,
+          "lf_std_after": 0.34,
+          "dark12_before": 4.45,
+          "dark12_after": 3.67,
+          "mean_before": [
+            91.7,
+            74.1,
+            57.7
+          ],
+          "mean_after": [
+            90.9,
+            73.3,
+            56.9
+          ],
+          "seam_lr_before": 0.4,
+          "seam_lr_after": 0.12,
+          "seam_tb_before": 0.34,
+          "seam_tb_after": 0.13,
+          "mask_ratio": 33.3,
+          "struct_grad_keep": 0.935,
+          "struct_mean_delta": 0.1,
+          "inner_std": 2.48,
+          "inner_dark12": 0.0,
+          "inner_std_before": 5.89,
+          "inner_dark12_before": 0.27,
+          "inner_lf_std_before": 0.21
+        }
+      }
     }
-  }
+  },
+  "local_adjust_batches": [
+    {
+      "revision": "p0-smooth-v1",
+      "date": "2026-12-31",
+      "scope": [
+        "mossy",
+        "mud",
+        "soil",
+        "marsh",
+        "soilrich",
+        "packeddirt",
+        "pavedtile",
+        "gravel",
+        "woodfloor",
+        "tilestone",
+        "carpet"
+      ],
+      "water_untouched": [
+        "watershallowramp",
+        "waterdeepramp",
+        "ocean"
+      ],
+      "flagstone_untouched": true,
+      "tool": "doc/P0纹理微调/_batch_smooth.py",
+      "user_review": "2026-12-31 用户审核：『合适』并授权接入提交",
+      "note": "本地处理，不调用 game_material；旧 32 回滚备份 assets_map_rollback 不变；pre-smooth 备份在 _rollback/p0_pre_smooth_20261231/ 与 Git 回滚点。"
+    }
+  ]
 }
