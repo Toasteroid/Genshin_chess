@@ -132,8 +132,8 @@ func _initialize() -> void:
 	_check("无 HD 的 item 回退旧 32 pieces（实际旧 sprite %d）" % old_sprites, old_sprites == 1)
 	_check("2×1 整件 flip_x 生效（shelf_back 镜像）", flipped_ok)
 	_check("HD sprite 中心落在 footprint 中心", bad_pos.is_empty())
-	# 靶子仍会被“按格擦掉”：HD target 注册在 (x,y)（排序后 target 第 21 个：x=(20%12)*3=24，y=(20/12)*4=4）
-	_check("HD 靶子已注册到 _prop_sprites（可被 target 销毁擦除）", view._prop_sprites.has(Vector2i(24, 4)) if items.has("furniture:target") else false)
+	# 靶子仍会被“按格擦掉”：HD target 注册在 (x,y)（B6 单格 4 条加入后，排序第 25 个：x=(24%12)*3=0，y=(24/12)*4=8）
+	_check("HD 靶子已注册到 _prop_sprites（可被 target 销毁擦除）", view._prop_sprites.has(Vector2i(0, 8)) if items.has("furniture:target") else false)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

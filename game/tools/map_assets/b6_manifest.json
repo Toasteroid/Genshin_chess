@@ -1,0 +1,179 @@
+{
+  "_comment": "B6 单格家具 4 对象 × N/E/S（MiniMax-H3-Image edits；旧图参考 + 绿幕抠像；master 1024，runtime 256）；多格小样 doublebed 另存，未经批准不接入",
+  "objects": [
+    "aquarium",
+    "aquarium_basic",
+    "chesstable",
+    "stool_side"
+  ],
+  "assets": [
+    {
+      "object": "aquarium",
+      "view": "N",
+      "master": "assets_map_master/b6/aquarium/aquarium_N_master.png",
+      "runtime": "assets/ui/furniture_hd/aquarium_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "aquarium",
+      "view": "E",
+      "master": "assets_map_master/b6/aquarium/aquarium_E_master.png",
+      "runtime": "assets/ui/furniture_hd/aquarium_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "aquarium",
+      "view": "S",
+      "master": "assets_map_master/b6/aquarium/aquarium_S_master.png",
+      "runtime": "assets/ui/furniture_hd/aquarium_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "aquarium_basic",
+      "view": "N",
+      "master": "assets_map_master/b6/aquarium_basic/aquarium_basic_N_master.png",
+      "runtime": "assets/ui/furniture_hd/aquarium_basic_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "aquarium_basic",
+      "view": "E",
+      "master": "assets_map_master/b6/aquarium_basic/aquarium_basic_E_master.png",
+      "runtime": "assets/ui/furniture_hd/aquarium_basic_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "aquarium_basic",
+      "view": "S",
+      "master": "assets_map_master/b6/aquarium_basic/aquarium_basic_S_master.png",
+      "runtime": "assets/ui/furniture_hd/aquarium_basic_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "chesstable",
+      "view": "N",
+      "master": "assets_map_master/b6/chesstable/chesstable_N_master.png",
+      "runtime": "assets/ui/furniture_hd/chesstable_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "chesstable",
+      "view": "E",
+      "master": "assets_map_master/b6/chesstable/chesstable_E_master.png",
+      "runtime": "assets/ui/furniture_hd/chesstable_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "chesstable",
+      "view": "S",
+      "master": "assets_map_master/b6/chesstable/chesstable_S_master.png",
+      "runtime": "assets/ui/furniture_hd/chesstable_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "stool_side",
+      "view": "N",
+      "master": "assets_map_master/b6/stool_side/stool_side_N_master.png",
+      "runtime": "assets/ui/furniture_hd/stool_side_N.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "stool_side",
+      "view": "E",
+      "master": "assets_map_master/b6/stool_side/stool_side_E_master.png",
+      "runtime": "assets/ui/furniture_hd/stool_side_E.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "object": "stool_side",
+      "view": "S",
+      "master": "assets_map_master/b6/stool_side/stool_side_S_master.png",
+      "runtime": "assets/ui/furniture_hd/stool_side_S.png",
+      "size": [
+        256,
+        256
+      ],
+      "master_size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}

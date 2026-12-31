@@ -1,0 +1,167 @@
+[
+  {
+    "batch": "b6_single",
+    "object": "aquarium",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a481a630fc13ff8078bba887eae4",
+    "size": "1024x1024",
+    "revised_prompt": "The rectangular fish tank with a dark top hood and colorful interior elements in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset while strictly locking its original silhouette, proportions, and placement against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, outer contour, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution rendering transforms into crisp hand-drawn watercolor textures with fine ink outlines. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, fine dark-brown ink lines define the rectangular glass panels, the two-tiered dark wooden and matte-metal top hood, and the internal aquarium contents. The upper hood features subtle wood-grain washes in muted charcoal and slate tones, with a pale frost-white highlight strip along the horizontal light fixture beneath the rim. Inside the clear glass enclosure, shallow water is rendered in soft, desaturated cyan and mint-green watercolor washes with delicate vertical glass reflections and faint frosty white edge highlights along the frame corners. At the bottom, rounded pebbles and substrate stones are painted in gentle pastel shades of lavender, ochre, coral, and cool gray, interspersed with swaying aquatic plants in muted sage and teal brushstrokes. Small tropical fish with warm orange, yellow, and violet markings swim near the upper left and among the foliage on the right, all rendered in flat, even morning-snow cool lighting without cast shadows or external environmental clutter.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\aquarium_E_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "aquarium",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4814e6fab4597446564b4e3f052",
+    "size": "1024x1024",
+    "revised_prompt": "The rectangular aquarium with a dark frame, top hood, and colorful interior in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic-like perspective, horizontal orientation, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its low-resolution pixelated rendering transforms into crisp fine-line ink work with soft, low-saturation watercolor washes. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, delicate dark brown-black ink outlines define the dark wooden or metallic outer frame, the upper grey hood, the white light bar strip, and the glass panes. The interior features clear shallow water tinted with cool morning-snow pale cyan and mint washes, revealing detailed aquatic plants with translucent emerald and sage leaves, smooth pastel pebbles, and tiny orange, yellow, and blue fish swimming among subtle rising bubbles. Soft white frost accents, gentle wood-grain textures on the dark frame, and clean vertical specular highlights along the glass edges are rendered in flat, even lighting without cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\aquarium_N_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "aquarium",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a48b10294decbba9f56e519cc45a",
+    "size": "1024x1024",
+    "revised_prompt": "The blurry rectangular aquarium with a dark frame, top hood, and colorful interior in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, slight downward viewing angle, outer silhouette, structural proportions, component placement, and canvas occupancy remain unchanged, while its blurry appearance is replaced by crisp hand-drawn linework and soft watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, delicate ink outlines define the dark wooden and metallic frame, the top hood with subtle wood grain and brushed metal highlights, and the glass tank walls. Inside the tank, clear pale-green-tinted shallow water reveals detailed aquatic plants in muted teal and sage tones, smooth pebbles along the substrate, and small pastel-colored fish swimming gently. Soft white frost-like glaze and diagonal specular reflections accent the glass panes, rendered under flat, even lighting with a low-saturation, cool morning-snow palette and no cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\aquarium_S_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "aquarium_basic",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4959edd183a2fbab97754026d0a",
+    "size": "1024x1024",
+    "revised_prompt": "The rectangular glass aquarium with a gray top hood, dark frame, and internal water, plants, rocks, and small fish in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, orientation, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution rendering transforms into crisp, low-saturation morning-snow-toned watercolor textures with fine linework. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, the heavy black outlines are replaced by delicate, clean ink lines and soft flat lighting. The top hood features subtle wood-grain or matte metallic washes in muted cool grays with gentle frost-white highlights along its upper bevels. The glass tank walls display translucent aqua-green watercolor washes, vertical specular reflections, and faint frosty condensation near the edges. Within the shallow water, the bottom gravel is rendered as distinct pebbles in pale slate and cool beige tones, flanked by layered aquatic plants painted in desaturated sage greens and a central mossy rock formation with fine surface hatching. Several small orange-gold fish swim at their original positions, drawn with crisp contours and soft watercolor shading.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\aquarium_basic_E_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "aquarium_basic",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a48d9ac7ae4f4a7b2f29298b9791",
+    "size": "1024x1024",
+    "revised_prompt": "The rectangular glass aquarium with a gray top hood, dark frame, and greenish water containing rocks and small orange fish in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing slightly elevated perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution rendering is replaced by crisp fine ink linework and soft, desaturated morning-snow cool-toned watercolor textures. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, clean dark-brown fine ink outlines define the trapezoidal light-gray top hood with subtle matte surface shading and a thin slate-blue rim beneath it, bordered by a dark charcoal-black frame around the glass tank. Through the translucent front glass, pale mint-green and icy blue water features delicate white vertical reflection streaks along the edges and a frosted white rim effect near the corners. At the bottom of the tank, layered cool-gray stones and muted teal aquatic plants sit on a sandy floor, while several small warm-orange fish swim at their original positions, rendered with flat lighting, gentle watercolor washes, and no external cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\aquarium_basic_N_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "aquarium_basic",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4960255ef7aa15fbc7513ab44c6",
+    "size": "1024x1024",
+    "revised_prompt": "The rectangular glass aquarium with a gray top hood, dark frame, shallow greenish water, rocks, aquatic plants, and small orange fish in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing slightly elevated perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution appearance transforms into crisp hand-drawn watercolor textures with fine linework. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the thick pixelated black outline becomes clean, delicate dark-brown fine ink lines. The top hood features subtle woodgrain and matte painted surface textures in muted cool gray tones with soft edge wear. The dark rim around the glass tank displays a smooth, slightly frosted metallic finish. Inside the clear glass panel, gentle diagonal white specular highlights indicate glass reflections. The water inside is rendered in low-saturation, cool morning-snow aqua and pale mint washes with visible watercolor brushstrokes and layered translucent depth. The bottom substrate consists of finely lined pebbles and slate-gray stones with light frost-white mineral accents, accompanied by slender, softly swaying sage-green aquatic plants and small, crisply outlined orange-gold fish swimming in their original positions under flat, even lighting.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\aquarium_basic_S_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "chesstable",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a49f65a29372a5d2104ff16ab1e1",
+    "size": "1024x1024",
+    "revised_prompt": "The pixelated chess table with a checkered top and arched base in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic viewpoint, proportions, outer silhouette, structural layout, and canvas occupancy remain unchanged, while its blurry pixel-art appearance is replaced by crisp fine-line ink outlines and low-saturation morning-snow cool-toned watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the upper square board features an alternating grid of creamy off-white and muted slate-gray squares painted with soft watercolor washes, delicate frost-white edge highlights, and subtle surface grain, bordered by a thin dark outline. Below the board, the arched table base is rendered in warm, desaturated dark wood tones with fine vertical wood-grain linework, gentle watercolor shading inside the arch recess, and crisp dark contour lines separating it from <Subject 2>, all under flat, shadowless illumination.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\chesstable_E_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "chesstable",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4a0ae3fa8cbc771d70fe903d091",
+    "size": "1024x1024",
+    "revised_prompt": "The pixelated chess table with a checkered top and an arched lower support in <Picture 1> is <Subject 1>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-drawn watercolor game asset from the exact same straight-on rear view, set against a solid chroma key green background. <Subject 1> is partially preserved; its exact camera angle, orientation, perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry pixelated appearance transforms into crisp fine-line and low-saturation morning-snow watercolor textures. The upper tabletop of <Subject 1> features a detailed grid of alternating creamy off-white and dark gray squares with subtle hand-painted watercolor washes, delicate ink outlines, and light frosty highlights along the edges. The lower arched base of <Subject 1> is rendered in warm dark wood tones with visible fine-line wood grain, gentle shading within the arch, and soft watercolor gradients that stay strictly inside the original contour. The entire object is lit with flat, even illumination without cast shadows, surrounded by a uniform, shadowless #00FF00 green screen background with no ground plane or extra props.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\chesstable_N_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "chesstable",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4aa5a265d1cc58ddb486173100a",
+    "size": "1024x1024",
+    "revised_prompt": "The pixelated chess table with a checkered top and arched base in <Picture 1> is <Subject 1>. The front-facing, slightly elevated perspective, outer silhouette, structural proportions, and canvas placement of the object in <Picture 1> are <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset while strictly locking <Subject 2> against a solid chroma-key green background. <Subject 1> is partially preserved; its overall structure, component positions, and proportions remain intact, while its blurry low-resolution pixel appearance transforms into a crisp, low-saturation, cool morning-snow-toned watercolor illustration with wood grain and surface textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, delicate dark-brown ink outlines define the edges and internal divisions, replacing the thick black pixel borders. The upper tabletop features an alternating grid of creamy off-white and muted slate-gray squares rendered with soft watercolor washes, subtle paper texture, light frosty highlights along the top edge, and faint wood-grain lines. The lower apron and arched legs are painted in warm, desaturated dark walnut brown with visible vertical wood grain, gentle watercolor shading transitions, and small decorative carved trim details at the leg corners. The entire background outside the exact outer contour of <Subject 1>, including the area beneath the central arch, is filled with a completely flat, uniform pure chroma-key green (#00FF00) with no ground plane, room elements, cast shadows, or ambient gradients.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\chesstable_S_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "stool_side",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4b51c406c873aa80f511d5f14e9",
+    "size": "1024x1024",
+    "revised_prompt": "The pixelated square-cushioned stool in <Picture 1> is <Subject 1>. The solid bright green background and black outline framing in <Picture 1> are <Subject 2>. The target image shows a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset redraw of <Subject 1> against a clean chroma-key green backdrop derived from <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic-like perspective, silhouette, proportions, structural layout, and canvas placement remain locked, while its blurry pixelated surface transforms into crisp fine-line ink and soft low-saturation morning-snow watercolor textures. <Subject 2> is partially preserved; the surrounding solid bright green (#00FF00) chroma-key fill remains uniform and shadowless, while the heavy black pixel border around the object is replaced by delicate hand-drawn linework. Within the locked silhouette of <Subject 1>, the upper rectangular seat cushion is rendered as a thick off-white and pale grayish-beige upholstered pad with subtle watercolor washes, faint frost-white highlights along the top edge, and delicate hand-stitched seam lines running parallel to the borders. Below the seat, the H-shaped base frame features two short vertical legs connected by a horizontal crossbar, rendered in dark muted brown wood with fine grain lines, gentle watercolor shading, and a thin layer of frosty white snow dusting the top surfaces and joints. The entire asset uses flat, even lighting without cast shadows, resting directly against the pure #00FF00 green background.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\stool_side_E_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "stool_side",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4ab4560543ab9915cb27adc6d7e",
+    "size": "1024x1024",
+    "revised_prompt": "The pixelated off-white and grayish-white square stool with short dark legs in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset of <Subject 1> viewed from the exact same angle, orientation, perspective, outer silhouette, structural proportions, component positions, and canvas occupancy against <Subject 2>. <Subject 1> is partially preserved; its exact viewpoint, front-facing slightly elevated angle, silhouette, proportions, component layout, and canvas placement remain unchanged, while its blurry pixelated appearance is replaced with crisp fine-line ink outlines and low-saturation morning-snow cool-toned watercolor textures. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, the upper square seat cushion features soft off-white and pale bluish-gray watercolor washes with subtle fabric weave texture, delicate perimeter stitching along the edges, and a light frost-like rim highlight, all rendered under flat, even illumination without cast shadows. The lower frame and four short legs of <Subject 1> are detailed with fine dark-brown linework and muted charcoal-gray woodgrain watercolor shading, maintaining clean edges directly against <Subject 2> with no ground plane, room elements, props, characters, text, or drop shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\stool_side_N_raw.png"
+  },
+  {
+    "batch": "b6_single",
+    "object": "stool_side",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4b55d54dcd0bf17387c62e916a4",
+    "size": "1024x1024",
+    "revised_prompt": "The pixelated off-white and light-gray rectangular stool with a thick upper seat block and an H-shaped lower support frame in <Picture 1> is <Subject 1>. The solid bright green background surrounding the stool in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset against <Subject 2>, maintaining its exact front-facing, slightly elevated perspective and silhouette while replacing the dark outer border from <Picture 1> with clean edges. <Subject 1> is partially preserved; its exact camera angle, orientation, perspective, outer contour, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry pixelated surface transforms into a crisp, low-saturation morning-snow-toned watercolor illustration. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, delicate ink outlines and soft flat-lit watercolor washes define the upper cushioned or wooden seat block in creamy off-white and cool pale gray tones, featuring subtle frost-like highlights along the top edge, faint fabric seam lines or gentle wood grain texture across the face, and soft ambient shading at the corners. The two vertical legs and horizontal crossbar of the lower H-frame are rendered with matching fine linework and muted cool-toned shading that preserves their original geometry without casting any external shadows onto <Subject 2>, which remains a uniform, shadowless chroma-key green (#00FF00) filling the space between the legs and around the object.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\stool_side_S_raw.png"
+  },
+  {
+    "batch": "multi_sample",
+    "object": "doublebed",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4bff1d4f9d354d7b42ff43c0ace",
+    "size": "2048x2048",
+    "revised_prompt": "The square 2 x 2 (rows x columns) game-asset tile of the east-facing right-side view of a double bed in <Picture 1> is <Subject 1>. The bright green background border surrounding <Subject 1> in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset while maintaining its exact layout against <Subject 2>. <Subject 1> is partially preserved; its exact 45-degree slightly top-down orthographic-like perspective, orientation, outer silhouette, structural proportions, component positions, 2 rows and 2 columns seamless tiling alignment, and canvas occupancy remain unchanged, while its low-resolution pixelated gray-and-white surfaces are replaced with detailed hand-drawn watercolor textures and fine linework. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the two stacked rounded-rectangular pillows on the left side—occupying row 1, column 1 and row 2, column 1—are rendered in creamy off-white watercolor washes with delicate dark-brown fine ink outlines, subtle seam stitching along their piped edges, and soft fabric creases. The main mattress and bedding area spanning across the right side and lower edge (covering row 1, columns 1 to 2 and row 2, columns 1 to 2) features a thick, cozy quilt and mattress surface in muted, low-saturation warm ivory and frost-white tones, accented with gentle pastel blue-gray shading, quilted stitch lines, and natural cloth folds that follow the existing contour. The bed frame's top headboard edge, bottom footboard bar, and four corner posts are rendered in deep warm wood tones with visible hand-drawn woodgrain lines and subtle frost-white highlights along the top ridges. The entire asset uses flat, even illumination without cast shadows or ground planes, blending seamlessly into <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\doublebed_E_raw.png"
+  },
+  {
+    "batch": "multi_sample",
+    "object": "doublebed",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4bfe02e72aa4a4c3d3c0e210aa1",
+    "size": "2048x2048",
+    "revised_prompt": "The gray rectangular bed frame structure with two light-colored rectangular pillows near the bottom and a horizontal bar along the base in <Picture 1> is <Subject 1>. The bright green background surrounding <Subject 1> in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>, preserving its exact rear-view perspective, proportions, and silhouette while replacing its pixelated surfaces with detailed wood grain, fabric folds, and stitching. <Subject 1> is partially preserved; its exact camera angle, orientation, outer contour, structural proportions, component positions, and canvas occupancy remain unchanged, while its low-resolution gray and beige fills are replaced by refined watercolor textures and linework. <Subject 2> is partially preserved; its solid chroma-key placement remains, while its uneven edges are cleaned up into a uniform #00FF00 green screen without shadows. Within the locked silhouette of <Subject 1>, the main body is rendered as a dark wooden headboard and frame featuring subtle vertical wood-grain lines, frost-white highlights along the top edge and corner posts, and soft cool-toned shading under flat morning-snow lighting. The two lower rectangular shapes become off-white pillows with delicate seam stitching around their borders and gentle crease lines across their centers. The bottom horizontal bar becomes a matching dark wood footboard rail with crisp fine-line contours and muted cool-gray washes. All elements use a desaturated, frosty palette with clean ink outlines and no cast shadows or external props.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\doublebed_N_raw.png"
+  },
+  {
+    "batch": "multi_sample",
+    "object": "doublebed",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a4cccd32f5dd8f95b309f610c626",
+    "size": "2048x2048",
+    "revised_prompt": "The double bed asset in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset with frost-white and soft low-saturation morning-snow tones, set against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing slightly elevated 45-degree perspective, orientation, outer silhouette, structural proportions, component positions, canvas occupancy, and two-by-two four-tile seamless tiling compatibility remain unchanged, while its blurry pixelated gray-and-white surfaces are replaced by crisp hand-drawn wood grain and fabric textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the dark frame, corner posts, headboard edge, and horizontal footboard bar are rendered with delicate ink outlines and flat-lit watercolor washes showing subtle vertical and horizontal wood-grain lines in muted cool taupe-brown and frosted slate-gray hues. The large central mattress and blanket area features creamy off-white and pale ice-blue watercolor shading with gentle cloth folds, stitched seams, and a soft quilted texture that tiles seamlessly across the 2 rows and 2 columns grid boundaries. The two octagonal-cornered pillows at the top are painted in warm cream and frost-white watercolor washes with fine seam lines and plump center highlights. All lighting is flat and even without cast shadows or ground contact.",
+    "file": "doc\\家具波_样张\\minimax\\b6\\raw\\doublebed_S_raw.png"
+  }
+]

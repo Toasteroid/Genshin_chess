@@ -4909,6 +4909,90 @@
       "kind": "PASSABLE_COVER",
       "layer_hint": "furniture_hd",
       "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/aquarium_basic_E.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/aquarium_basic_N.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/aquarium_basic_S.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/aquarium_E.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/aquarium_N.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/aquarium_S.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
       "path": "res://assets/ui/furniture_hd/armchair_E.png",
       "size": [
         256,
@@ -5106,6 +5190,48 @@
       "layer_hint": "furniture_hd",
       "overflow": "none",
       "path": "res://assets/ui/furniture_hd/canister_a_S.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/chesstable_E.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/chesstable_N.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/chesstable_S.png",
       "size": [
         256,
         256
@@ -5329,6 +5455,48 @@
       "kind": "PASSABLE_COVER",
       "layer_hint": "furniture_hd",
       "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/stool_side_E.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/stool_side_N.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/stool_side_S.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
       "path": "res://assets/ui/furniture_hd/tableshort_E.png",
       "size": [
         256,
@@ -5453,7 +5621,7 @@
     "decor": 48,
     "full_cover": 116,
     "ground": 36,
-    "half_cover": 167,
+    "half_cover": 179,
     "lava_wall": 16,
     "unknown": 6
   },

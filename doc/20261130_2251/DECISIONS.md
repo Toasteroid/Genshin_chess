@@ -5054,3 +5054,12 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **接入**：独立目录 `assets/ui/furniture_hd/`（不改旧 `assets/ui/furniture/` 32 切片）；声明表 4 条新规则（target=OPEN，其余 half_cover/PASSABLE_COVER；1×1/2×1/1×2）；MapView 整件映射 + `_prop_sprites` 注册 + tint/flip；无 HD 回退旧 pieces。`asset_index` 389 条；`editor_assets` 家具页签仍 78 件（HD 不进编辑器页签）。
 - **结果**：14 对象×3=42 张；MiniMax 46 次（12 样张+30 批量+4 质量重试）；`test_furniture_hd` 21/0 等；6 卷指纹重签；全量 358/12,180/0（8 路 WALL 174.4s）。
 - **未验证**：真实窗口实拍；digest/flow/parity 未单独重跑；`check_volumes -Scope shared` 见提交正文。
+
+
+## 二一〇、2026-12-31 B6 单格家具 4 对象接入 + doublebed 2×2 多格小样待批
+
+- **背景**：B5 后剩余 44 个（家具 34 切片 + filth 10）；用户同意单格按原 MiniMax 方法开工，多格须先看 1 个三视图小样才批准。
+- **分类**：单格 4（aquarium/aquarium_basic/chesstable/stool_side），多格 30 切片 / 14 对象（tablelong/doublebed/tablestovefueled/flatscreentelevision/barrel_b/tablesmithingfueled/bundle_a/billiardstable/crate_c/crate_e/tablesculpting/bundle_c/crate_d/bundle_b）。
+- **单格**：MiniMax 12 次全 attempt 1；`furniture_hd` 42→54；mapping 22→26（默认 S）；runtime 256、master 1024、`b6_manifest.json`；声明沿用 1×1；`asset_index` 401；6 卷指纹重签；新增 `test_furniture_hd_b6` 26/0；全量 359/12,206/0（8 路 WALL 174.3s）。
+- **多格小样**：选 `doublebed`（2×2、旧 back/front/side 三视图齐全、40 次出现）；旧四格合成 2048² 参考，N=后视（枕头下）、E=右侧视（枕头左）、S=前视（枕头上）；新三视图整张 2048²、切 4 格×1024；审核板 `b6/review_doublebed_sample.jpg`；**批准前不接入**（runtime/manifest/mapping 均无；`test_furniture_hd_b6` 断言未映射）。
+- **待批后**：其余 13 个多格对象按同一口径；整件运行时每格 256（doublebed 512×512），MapView 映射 `doublebed_back/front/side` 等，2×2 注册 4 格；filth 10 最后。

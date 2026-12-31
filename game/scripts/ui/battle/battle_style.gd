@@ -80,6 +80,9 @@ const FURNITURE_HD_VIEWS: Dictionary = {
 	"furniture:atwood_candles": "atwood_candles_S", "furniture:african_violet": "african_violet_S",
 	"furniture:water_plant": "water_plant_S", "furniture:house_plant": "house_plant_S",
 	"furniture:canister_a": "canister_a_S", "furniture:target": "target_S",
+	# B6 单格家具（2026-12-31）：地图 item 无方向，默认 S；多格 doublebed 小样待批准，未入映射。
+	"furniture:aquarium": "aquarium_S", "furniture:aquarium_basic": "aquarium_basic_S",
+	"furniture:chesstable": "chesstable_S", "furniture:stool_side": "stool_side_S",
 }
 
 

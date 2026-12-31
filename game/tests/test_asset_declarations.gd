@@ -58,9 +58,9 @@ func _test_table_shape(table: Dictionary) -> void:
 
 
 func _test_coverage(table: Dictionary, assets: Array) -> void:
-	_eq("素材总数（tiles+furniture+furniture_hd+wall+plant）", assets.size(), 386)   # +1: 整图家具 target.png（2026-11-28）+1: void.png（2026-12-31）+ B5 家具 HD 42（2026-12-31）
+	_eq("素材总数（tiles+furniture+furniture_hd+wall+plant）", assets.size(), 398)   # +1: 整图家具 target.png（2026-11-28）+1: void.png（2026-12-31）+ B5 家具 HD 42 + B6 单格 12（2026-12-31）
 	var report: Dictionary = AssetDeclarations.audit(table, assets)
-	_eq("已声明", (report["declared"] as Array).size(), 380)   # 330 + 6 张烘焙门图标（2026-11-24）+ target.png + void.png + B5 42
+	_eq("已声明", (report["declared"] as Array).size(), 392)   # 330 + 6 张烘焙门图标（2026-11-24）+ target.png + void.png + B5 42 + B6 12
 	_eq("未声明", (report["unmatched"] as Array).size(), 0)
 	_eq("被排除", (report["excluded"] as Array).size(), 6)
 	_eq("尺寸/占格不自洽", (report["errors"] as Array).size(), 0)
@@ -70,7 +70,7 @@ func _test_coverage(table: Dictionary, assets: Array) -> void:
 		print("  不自洽样例：", (report["errors"] as Array).slice(0, 5))
 	_eq("tiles 已声明", _count_prefix(report["declared"], "res://assets/tiles/"), 36)
 	_eq("furniture 已声明（切块后 113 块）", _count_prefix(report["declared"], "res://assets/ui/furniture/"), 113)
-	_eq("furniture_hd 已声明（B5 家具 42 张：1×1 36 + 多格 6）", _count_prefix(report["declared"], "res://assets/ui/furniture_hd/"), 42)
+	_eq("furniture_hd 已声明（B5 42 + B6 单格 12 = 54 张）", _count_prefix(report["declared"], "res://assets/ui/furniture_hd/"), 54)
 	_eq("wall 已声明", _count_prefix(report["declared"], "res://assets/ui/wall/"), 134)   # 128 + 6 张 door_*.png
 	_eq("plant 已声明", _count_prefix(report["declared"], "res://assets/ui/plant/"), 55)
 	_eq("menuicon 被排除", _count_prefix(report["excluded"], "res://assets/ui/wall/"), 6)

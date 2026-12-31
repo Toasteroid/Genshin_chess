@@ -2553,3 +2553,13 @@
 - **守卫/测试**：新增 `test_furniture_hd.gd` 21/0（manifest 42/14 对象、尺寸/alpha、声明、22 item 全映射、scale/中心/flip、旧回退、target 注册）；`test_asset_declarations` 180/0；`test_map_view` 34/0；`test_map_assets` 20/0；`test_asset_index_fresh` 8/0；`test_generated_data_fresh.mjs` 3/0；`test_volume_fingerprints` 25/0；`test_doc_integrity` 39/0。全量结果见提交正文。
 - **全量**：**358 套件 / 12,180 断言 / 0 失败 / WALL 174.4s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。默认 24 路时用户后台 Minecraft/多游戏负载导致 34 套 watchdog；真失败仅 `test_battle_ui_decoupling`（已修：映射移入 `battle_style.furniture_hd_path`）与 `test_opening_poem`（单独复跑 20/0）。
 - **已知差异/未验证**：target N/E/S 均为靶面；植物/烛台/木箱 b 三面近似（对称物/单视图旧图）；MiniMax 风格偏钢笔淡彩；真实窗口实拍未做；digest/flow/parity 未单独重跑（见提交未验证项）。
+
+
+## 2026-12-31 B6 单格家具 4 对象接入（12 张）+ doublebed 2×2 多格小样（待批准）
+
+- **用户口径**：“单格家具已经基本上没问题了，就按刚才的方法来；多格家具先看成功 1 个小样（1 个家具的三视图）才批准。”
+- **盘点**：B5 后剩余 44 个 = 家具 34 切片（18 对象）+ 污渍 10；其中单格仅 4 个（aquarium/aquarium_basic/chesstable/stool_side），其余 30 切片为 14 个多格对象。
+- **生成**：MiniMax-H3-Image edits 15 次（单格 12 + doublebed 小样 3），全部 attempt 1、无重试；raw/审核板在 `doc/家具波_样张/minimax/b6/`；单格 1024²、doublebed 2048²；绿幕抠像。
+- **单格接入**：`assets/ui/furniture_hd/` +12（256）；`assets_map_master/b6/` +12（1024）；`tools/map_assets/b6_manifest.json`；`battle_style.FURNITURE_HD_VIEWS` 22→26 条（4 个 item → S）；声明表 1×1 规则沿用，furniture_hd 54、素材 398/已声明 392；`asset_index` 401；`editor_assets` 家具仍 78；6 卷指纹重签。
+- **多格小样**：`doublebed` 2×2 三视图（旧 N/E/S 四格合成 2048² 参考 → 新 N/E/S 2048²；切 4 格 1024）；审核板 `b6/review_doublebed_sample.jpg`；**未接入**（未加 runtime/manifest/映射；`test_furniture_hd_b6` 断言 `furniture:doublebed_*` 映射为空）；待批准后批量其余 13 个多格对象。
+- **测试**：新增 `test_furniture_hd_b6.gd` 26/0；`test_furniture_hd` 21/0（target 坐标随 26 条映射更新）；`test_asset_declarations` 180/0；`test_map_view` 34/0；`test_map_assets` 20/0；`test_asset_index_fresh` 8/0；`test_generated_data_fresh` 3/0；`test_volume_fingerprints` 25/0；`test_doc_integrity` 39/0；全量 **359 套件 / 12,206 断言 / 0 失败 / WALL 174.3s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。
