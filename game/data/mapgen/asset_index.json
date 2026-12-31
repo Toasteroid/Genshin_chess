@@ -81,8 +81,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/carpet.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -165,8 +165,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/gravel.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -221,8 +221,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/marsh.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -249,8 +249,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/mossy.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -263,8 +263,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/mud.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -277,8 +277,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/ocean.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -291,8 +291,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/packeddirt.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -305,8 +305,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/pavedtile.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -375,8 +375,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/soil.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -389,8 +389,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/soilrich.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -417,8 +417,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/tilestone.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -473,8 +473,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/waterdeepramp.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -487,8 +487,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/watershallowramp.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {
@@ -501,8 +501,8 @@
       "overflow": "none",
       "path": "res://assets/tiles/woodfloor.png",
       "size": [
-        32,
-        32
+        256,
+        256
       ]
     },
     {

@@ -5002,3 +5002,13 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **守卫**：新增 test_enemy_wave_weapons 21/0（静态 + 真实 spawn/旧档快照 + 9v8 小队统计 9 非 outnumbered/非 HOLD/角色齐全 + 8v8 预览开火或移动后开火 + 真实 1v1 连续两回合开火）；修 test_vol5_click_flow 旧笔误；vol5_full_click_flow 测试八人全给 dev 装备（测试专用，否则 A2 被带枪第 2 波全灭导致剧情无法推进）。
 - **基线/验证**：volume_fingerprints 重签；volume_digest 仅 vol5 重签（6/6/4 回合，over=true，188/177/132 步）；battle_flow_10 不变 71/0；vol5 digest 并行 3/3 PASS；AI 探针 seed 20261206 线列军 ATTACK 13 次（修复前 0）；全量 356 套件 / 12,093 断言 / 0 失败；FRESH_GUARD 重建 map_editor.html 后通过。
 - **机制说明**：R-27 主武器开火收全部剩余 AP 并结束回合，故每回合最多 1 次主武器开火；「射两枪」若指同一回合两发，属于规则不允许（副武器/技能另算），本次只修无主武器问题。
+
+## 二〇四、2026-12-31 地图高清素材第一批运行时回填（回滚点 A/B + R1 HD 接入）
+
+- **用户指示**：① 创建回滚点 A，随后 GitHub 远端与本地完全同步，创建回滚点 B；② 将第一批 P0 资产接入游戏，旧低模备份以便随时回滚；③ 提交 GitHub。
+- **回滚点**：A = `checkpoint-p0-A-pre-sync`/`rollback/pre-p0-sync-A`（`f451cd2c`，P0 素材/工具/文档提交、同步前）；B = `checkpoint-p0-B-post-sync`/`rollback/post-p0-sync-B`（`8e365fe0`，同步完成、运行时回填前）；A/B 与分支已 push。`_staging` 原始候选不入库（`.gitignore`），成品入 `assets_map_master` / `assets_map_rollback`。
+- **回填范围**：manifest 14 条 P0 资产 `applied`；flagstone 为风格基线锚点（anchor: not runtime applied），不在 manifest，运行时仍 32；其余 22 张旧地表不换。运行时为 256 LOD；旧 32 备份在 `assets_map_rollback`。
+- **回滚机制**：`hd_backfill.py` + `hd_pipeline.py apply|rollback`；apply 校验 master/LOD/rollback sha 后复制 LOD→runtime、manifest applied/true；rollback 恢复旧 32、manifest staged；缺失备份时首次先存旧图；幂等；`check` 不带 `--allow-empty` OK；实测 soil 往返通过。Git 回滚用 B（接入前）/A（同步前）。
+- **R1 渲染**：世界坐标仍 32/格；`MapHdLod` 统一 256/region 256/scale 0.125；`MapView` 按层自动（含 256 则整层，旧 32 内存升采样）；`battle_scene` 内置 Terrain 由 `MapHdLod.adapt_layer` 适配；`AssetDeclarations` 的 `"single"` 修正为 1×1 并用于 ground 规则（避免 256 被误判 8×8）；14 张 `.import` 改 Lossless+mipmaps+size_limit=0+detect_3d=0。
+- **数据/基线**：`asset_index`/`tile_colors`/`editor_assets`/`map_editor.html` 重生成；`volume_fingerprints` 6 卷重签（共享声明表 + 资产字节变）；`volume_digest`、`battle_flow_10` 不变。
+- **验证**：Python 58/58；GDScript 356 套件/12,097 断言/0 失败（ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes -Scope shared` PASS（358s；审计 0、指纹 6/6、digest OK、flow 71/0、parity 11/0）。未验证：真实窗口 zoom 0.5/1/2 实拍。

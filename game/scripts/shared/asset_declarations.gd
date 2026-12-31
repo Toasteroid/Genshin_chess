@@ -131,6 +131,10 @@ static func _footprint_of(rule: Dictionary, tex_px: Vector2i, cell: int) -> Vect
 	if typeof(footprint) == TYPE_DICTIONARY:
 		var dict: Dictionary = footprint as Dictionary
 		return Vector2i(int(dict.get("w", 1)), int(dict.get("h", 1)))
+	# "single" = 一个逻辑格：高清 LOD 256×256 逻辑上仍只占 1×1，不能按 tex_px/cell 算成 8×8。
+	# （旧实现把 "single" 误落到 auto；水体的 256 贴图也会被误判。）
+	if str(footprint) == "single":
+		return Vector2i(1, 1)
 	return Vector2i(tex_px.x / cell, tex_px.y / cell)
 
 

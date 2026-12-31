@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,7 @@ from hd_geometry import (GeometryError, apply_master_plan, aspect_contract, chec
                          make_lod, master_plan_for_asset, validate_runtime_texture)
 from hd_floors import (FLOOR_P0_NAMES, FloorError, clean_floor_frame, find_opaque_inset,
                        make_runtime_lod)
+from hd_backfill import apply_runtime, rollback_runtime
 from hd_manifest import set_anchor, validate_manifest_schema
 from hd_seam import (blend_axis_seam, roll_mirror_crossfade, seam_metrics, toroidal_detrend, repair_t1)
 from hd_style_lock import (assemble_floor_prompt, load_style_lock, materialize_floor_refs,
@@ -364,8 +366,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
             self.assertEqual(updated["anchors"]["STYLE_MASTER_01"]["status"], "pending_review")
 
     def test_approved_assets_are_consistent(self):
-        # 已定稿资产（approved_assets，2026-12-31 起逐张积累）：approved job ↔ 母版/LOD/回滚备份 ↔ manifest ↔ 风格锁 一致；
-        # 运行时 game/assets/tiles/<name>.png 必须仍是原件（回填是独立批次，不能保存母版时偷换）。
+        # 已定稿资产（approved_assets）：approved job ↔ 母版/LOD/回滚备份 ↔ manifest ↔ 风格锁 一致；
+        # 运行时回填已执行（2026-12-31 第一批）：runtime 必须等于 LOD 256，回滚备份必须是旧 32×32 原件。
         def sha(p: Path) -> str:
             return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -380,7 +382,7 @@ class AdjacencyAndManifestTests(unittest.TestCase):
             self.assertEqual(entry["job_id"], approved["job_id"], name)
             self.assertTrue(entry["approved"], name)
             self.assertEqual(entry["prompt_revision"], lock["prompt_revision"], name)
-            self.assertIn(entry["status"], ("staged", "applied"), name)
+            self.assertEqual(entry["status"], "applied", name)
             master = GAME_ROOT / "assets_map_master" / "tiles" / (name + ".png")
             lod = GAME_ROOT / "assets_map_master" / "lod256" / "tiles" / (name + ".png")
             rollback = GAME_ROOT / "assets_map_rollback" / "tiles" / (name + ".png")
@@ -388,13 +390,14 @@ class AdjacencyAndManifestTests(unittest.TestCase):
             self.assertEqual(sha(master), entry["master_sha256"], name)
             self.assertEqual(sha(lod), entry["lod_sha256"], name)
             self.assertEqual(sha(rollback), entry["original_sha256"], name)
-            self.assertEqual(sha(runtime), entry["original_sha256"],
-                             name + ": runtime original must stay untouched until the separate backfill batch")
+            self.assertEqual(sha(runtime), entry["lod_sha256"],
+                             name + ": runtime must be the applied LOD 256 (rollback: assets_map_rollback)")
+            self.assertEqual(entry["runtime_sha256"], entry["lod_sha256"], name)
             self.assertEqual(Image.open(master).size, (2048, 2048), name)
             self.assertEqual(Image.open(lod).size, (256, 256), name)
-            self.assertEqual(list(Image.open(runtime).size), entry["original_size"], name)
+            self.assertEqual(Image.open(runtime).size, (256, 256), name)
             self.assertEqual(entry["runtime_size"], entry["original_size"], name)
-            self.assertFalse(entry["runtime_written"], name)
+            self.assertTrue(entry["runtime_written"], name)
         self.assertEqual(lock["style_experiments"][0]["selected"]["job_id"],
                          approved_assets["P0_soil"]["job_id"])
         for key in ("B", "C", "D"):
@@ -411,8 +414,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/watershallowramp.png"]
         self.assertEqual(entry["job_id"], "imyb9pa9f5017fd")
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertIn("salvage", entry["repair_used"])
         self.assertEqual(entry["salvage"]["source_job_id"], "imyb9pa9f5017fd")
         master = GAME_ROOT / "assets_map_master" / "tiles" / "watershallowramp.png"
@@ -444,8 +447,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
             approved = lock["approved_assets"]["P0_" + name]
             self.assertEqual(entry["job_id"], approved["job_id"], name)
             self.assertTrue(entry["approved"], name)
-            self.assertEqual(entry["status"], "staged", name)
-            self.assertFalse(entry["runtime_written"], name)
+            self.assertEqual(entry["status"], "applied", name)
+            self.assertTrue(entry["runtime_written"], name)
             if name == "watershallowramp":
                 self.assertTrue(entry.get("salvage"), name)
             else:
@@ -479,8 +482,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         self.assertEqual(approved["salvage"]["crop_inset"], 128)
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/mossy.png"]
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertIn("salvage", entry["repair_used"])
         self.assertTrue(entry["frame"]["trimmed"])
         self.assertEqual(entry["frame"]["inset"], 128)
@@ -505,8 +508,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         self.assertEqual(approved["job_id"], "imybakis6bc0394")
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/soilrich.png"]
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertTrue(entry["frame"]["trimmed"])
         self.assertEqual(entry["frame"]["inset"], 114)
         master = GAME_ROOT / "assets_map_master" / "tiles" / "soilrich.png"
@@ -533,8 +536,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         self.assertEqual(approved["salvage"]["crop_inset"], 281)
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/packeddirt.png"]
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertIn("salvage", entry["repair_used"])
         self.assertTrue(entry["frame"]["trimmed"])
         self.assertEqual(entry["frame"]["inset"], 281)
@@ -560,8 +563,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         self.assertEqual(approved["salvage"]["crop_inset"], 163)
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/pavedtile.png"]
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertIn("salvage", entry["repair_used"])
         self.assertTrue(entry["frame"]["trimmed"])
         self.assertEqual(entry["frame"]["inset"], 163)
@@ -588,8 +591,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         self.assertEqual(approved["salvage"]["target_mean_rgb"], [200, 200, 200])
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/carpet.png"]
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertIn("salvage", entry["repair_used"])
         self.assertFalse(entry["frame"]["trimmed"])
         master = GAME_ROOT / "assets_map_master" / "tiles" / "carpet.png"
@@ -613,8 +616,8 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         self.assertEqual(approved["salvage"]["target_mean_rgb"], [91.7, 74.1, 57.7])
         manifest = load_manifest()
         entry = manifest["assets"]["res://assets/tiles/gravel.png"]
-        self.assertEqual(entry["status"], "staged")
-        self.assertFalse(entry["runtime_written"])
+        self.assertEqual(entry["status"], "applied")
+        self.assertTrue(entry["runtime_written"])
         self.assertIn("salvage", entry["repair_used"])
         self.assertFalse(entry["frame"]["trimmed"])
         master = GAME_ROOT / "assets_map_master" / "tiles" / "gravel.png"
@@ -626,6 +629,89 @@ class AdjacencyAndManifestTests(unittest.TestCase):
         m = seam_metrics(Image.open(master).convert("RGBA"), load_config())
         self.assertTrue(m["pass"], m["failures"])
         self.assertLessEqual(m["lowfreq_range"], 50.0)
+
+    def test_runtime_backfill_is_applied_and_backed_up(self):
+        # 2026-12-31 第一批 P0 运行时回填：14 条 manifest 全部 applied；runtime = LOD 256；回滚备份 = 旧 32×32。
+        # flagstone 为风格基线锚点（anchor 注明 not runtime applied），不在 manifest / 本批回填范围。
+        manifest = load_manifest()
+        self.assertEqual(len(manifest["assets"]), 14)
+        self.assertEqual(validate_manifest_schema(manifest, require_applied=True), [])
+        for path, entry in manifest["assets"].items():
+            name = Path(path).stem
+            self.assertTrue(entry["approved"], name)
+            self.assertEqual(entry["status"], "applied", name)
+            self.assertTrue(entry["runtime_written"], name)
+            runtime = GAME_ROOT / "assets" / "tiles" / (name + ".png")
+            lod = GAME_ROOT / "assets_map_master" / "lod256" / "tiles" / (name + ".png")
+            rollback = GAME_ROOT / "assets_map_rollback" / "tiles" / (name + ".png")
+            self.assertEqual(hashlib.sha256(runtime.read_bytes()).hexdigest(), entry["lod_sha256"], name)
+            self.assertEqual(hashlib.sha256(runtime.read_bytes()).hexdigest(), hashlib.sha256(lod.read_bytes()).hexdigest(), name)
+            self.assertEqual(entry["runtime_sha256"], entry["lod_sha256"], name)
+            self.assertEqual(Image.open(runtime).size, (256, 256), name)
+            self.assertEqual(hashlib.sha256(rollback.read_bytes()).hexdigest(), entry["original_sha256"], name)
+            self.assertEqual(Image.open(rollback).size, (32, 32), name)
+        self.assertNotIn("res://assets/tiles/flagstone.png", manifest["assets"])
+        self.assertEqual(Image.open(GAME_ROOT / "assets" / "tiles" / "flagstone.png").size, (32, 32))
+
+    def test_apply_rollback_roundtrip_in_temp_root(self):
+        # apply/rollback 必须可逆：验证在临时目录完成，不碰真实运行时。
+        def sha(p: Path) -> str:
+            return hashlib.sha256(p.read_bytes()).hexdigest()
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            runtime_dir = root / "assets" / "tiles"
+            master_dir = root / "assets_map_master" / "tiles"
+            lod_dir = root / "assets_map_master" / "lod256" / "tiles"
+            rollback_dir = root / "assets_map_rollback" / "tiles"
+            for d in (runtime_dir, master_dir, lod_dir, rollback_dir):
+                d.mkdir(parents=True, exist_ok=True)
+            old = Image.new("RGB", (32, 32), (10, 20, 30))
+            master = Image.new("RGB", (32, 32), (80, 90, 100))
+            lod = Image.new("RGB", (512, 512), (60, 70, 80))
+            old_p, master_p, lod_p = runtime_dir / "foo.png", master_dir / "foo.png", lod_dir / "foo.png"
+            old.save(old_p); master.save(master_p); lod.save(lod_p)
+            old_sha = sha(old_p)
+            entry = {
+                "class": "T1", "prompt_id": "P0_foo", "original_size": [32, 32], "aspect": "1:1",
+                "master_path": "res://assets_map_master/tiles/foo.png", "master_rel": "tiles/foo.png",
+                "master_size": [32, 32], "master_scale": 1, "master_sha256": sha(master_p),
+                "runtime_path": "res://assets/tiles/foo.png", "runtime_size": [32, 32], "runtime_scale": 1,
+                "lod_path": "res://assets_map_master/lod256/tiles/foo.png", "lod_rel": "lod256/tiles/foo.png",
+                "lod_size": [512, 512], "lod_scale": 16, "lod_sha256": sha(lod_p),
+                "rollback_path": "res://assets_map_rollback/tiles/foo.png", "rollback_rel": "tiles/foo.png",
+                "original_sha256": old_sha, "job_id": "job_foo", "approved": True,
+                "status": "staged", "runtime_written": False,
+            }
+            manifest = {"schema_version": 1, "hd_scale": 8,
+                        "paths": {"master_root": "res://assets_map_master", "rollback_root": "res://assets_map_rollback"},
+                        "assets": {"res://assets/tiles/foo.png": entry}, "anchors": {}}
+            mp = root / "manifest.json"
+            mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+            result = apply_runtime(mp, root, ["foo"])
+            self.assertTrue(result["ok"], result["errors"])
+            self.assertEqual(result["applied"], ["foo"])
+            self.assertEqual(json.loads(mp.read_text(encoding="utf-8"))["assets"]["res://assets/tiles/foo.png"]["status"], "applied")
+            self.assertEqual(sha(runtime_dir / "foo.png"), sha(lod_p))
+            self.assertEqual(sha(rollback_dir / "foo.png"), old_sha)
+            second = apply_runtime(mp, root, ["foo"])
+            self.assertTrue(second["ok"], second["errors"])
+            self.assertEqual(second["applied"], [])
+            self.assertEqual(second["skipped"], ["foo"])
+
+            rolled = rollback_runtime(mp, root, ["foo"])
+            self.assertTrue(rolled["ok"], rolled["errors"])
+            self.assertEqual(rolled["rolled_back"], ["foo"])
+            cur = json.loads(mp.read_text(encoding="utf-8"))["assets"]["res://assets/tiles/foo.png"]
+            self.assertEqual(cur["status"], "staged")
+            self.assertFalse(cur["runtime_written"])
+            self.assertEqual(sha(runtime_dir / "foo.png"), old_sha)
+            again = apply_runtime(mp, root, ["foo"])
+            self.assertTrue(again["ok"], again["errors"])
+            self.assertEqual(again["applied"], ["foo"])
+            with self.assertRaises(ValueError):
+                apply_runtime(mp, root, ["no_such_asset"])
 
 
 class T2EdgeTests(unittest.TestCase):

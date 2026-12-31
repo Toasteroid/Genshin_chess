@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T16:55:59+08:00",
+  "generated_at": "2026-12-31T17:13:11+08:00",
   "style_version": "v1",
   "style_id": "9a413313-1e77-48e7-867e-1766718b7e5a",
   "hd_scale": 8,
@@ -150,7 +150,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/soil.png",
       "lod_rel": "lod256/tiles/soil.png",
       "lod_size": [
@@ -165,8 +165,8 @@
       "job_name": "map_hd_P0_soil_stylelock_v2",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/soil.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/soil.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/soil.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback soil",
       "repair_used": "detrend+mirror",
       "band_repaint": 1.184,
       "seam_scores": {
@@ -193,7 +193,14 @@
       "detail_image": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_detail.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/soil_v2_report.json",
       "approved_at": "2026-12-31T15:09:32+08:00",
-      "validated_at": "2026-12-31T15:09:32+08:00"
+      "validated_at": "2026-12-31T15:09:32+08:00",
+      "runtime_sha256": "54605a0fca6042ff9db5d973837183642592039ac7d5319171068cedce053264",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:13:11+08:00"
     },
     "res://assets/tiles/mud.png": {
       "class": "T1",
@@ -218,7 +225,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/mud.png",
       "lod_rel": "lod256/tiles/mud.png",
       "lod_size": [
@@ -233,8 +240,8 @@
       "job_name": "map_hd_P0_mud_stylelock_v1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/mud.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/mud.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/mud.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback mud",
       "repair_used": "detrend+mirror+detrend",
       "band_repaint": 2.1407,
       "seam_scores": {
@@ -263,7 +270,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/mud/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/mud/report.json",
       "approved_at": "2026-12-31T15:15:06+08:00",
-      "validated_at": "2026-12-31T15:15:06+08:00"
+      "validated_at": "2026-12-31T15:15:06+08:00",
+      "runtime_sha256": "ecf443ed00347559075bc5ba5933bc25a3160b1d65a63d225598dd6d49973f04",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/marsh.png": {
       "class": "T1",
@@ -288,7 +302,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/marsh.png",
       "lod_rel": "lod256/tiles/marsh.png",
       "lod_size": [
@@ -303,8 +317,8 @@
       "job_name": "map_hd_P0_marsh_stylelock_v1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/marsh.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/marsh.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/marsh.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback marsh",
       "repair_used": "detrend+mirror",
       "band_repaint": 1.0536,
       "seam_scores": {
@@ -332,7 +346,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/marsh/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/marsh/report.json",
       "approved_at": "2026-12-31T15:17:10+08:00",
-      "validated_at": "2026-12-31T15:17:10+08:00"
+      "validated_at": "2026-12-31T15:17:10+08:00",
+      "runtime_sha256": "06514351a314d82f36ee8327fd106ff315f889c2c2b54a28f4db985dceee4e04",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/woodfloor.png": {
       "class": "T1",
@@ -357,7 +378,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/woodfloor.png",
       "lod_rel": "lod256/tiles/woodfloor.png",
       "lod_size": [
@@ -372,8 +393,8 @@
       "job_name": "map_hd_P0_woodfloor_stylelock_v3",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/woodfloor.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/woodfloor.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/woodfloor.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback woodfloor",
       "repair_used": "none",
       "band_repaint": 0.0,
       "seam_scores": {
@@ -402,7 +423,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/woodfloor/report.json",
       "approved_at": "2026-12-31T15:23:32+08:00",
-      "validated_at": "2026-12-31T15:23:32+08:00"
+      "validated_at": "2026-12-31T15:23:32+08:00",
+      "runtime_sha256": "24d242da230428ffae09d22f59ee9f2a5cd85aa1e92a5c62ec19ffa4caed3f60",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/tilestone.png": {
       "class": "T1",
@@ -427,7 +455,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/tilestone.png",
       "lod_rel": "lod256/tiles/tilestone.png",
       "lod_size": [
@@ -442,8 +470,8 @@
       "job_name": "map_hd_P0_tilestone_stylelock_v3",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/tilestone.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/tilestone.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/tilestone.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback tilestone",
       "repair_used": "detrend+mirror",
       "band_repaint": 1.8357,
       "seam_scores": {
@@ -471,7 +499,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/tilestone/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/tilestone/report.json",
       "approved_at": "2026-12-31T15:30:48+08:00",
-      "validated_at": "2026-12-31T15:30:48+08:00"
+      "validated_at": "2026-12-31T15:30:48+08:00",
+      "runtime_sha256": "ee5098857e58c6e8326a7b18eca6ca54743c8baecf7aa066840c69f06e163336",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/watershallowramp.png": {
       "class": "T1",
@@ -496,7 +531,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/watershallowramp.png",
       "lod_rel": "lod256/tiles/watershallowramp.png",
       "lod_size": [
@@ -511,8 +546,8 @@
       "job_name": "map_hd_P0_watershallowramp_oldonly_v3",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/watershallowramp.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/watershallowramp.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/watershallowramp.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback watershallowramp",
       "repair_used": "salvage:detrend+basecolor_anchor(std=6.1)+detrend+mirror",
       "band_repaint": 0.494,
       "seam_scores": {
@@ -568,7 +603,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/report.json",
       "approved_at": "2026-12-31T16:03:00+08:00",
-      "validated_at": "2026-12-31T16:03:00+08:00"
+      "validated_at": "2026-12-31T16:03:00+08:00",
+      "runtime_sha256": "bbd716952ed0e6c0a44a56f1faf0cccae6dee3f1797440550fe9d6717ca6623f",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/waterdeepramp.png": {
       "class": "T1",
@@ -593,7 +635,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/waterdeepramp.png",
       "lod_rel": "lod256/tiles/waterdeepramp.png",
       "lod_size": [
@@ -608,8 +650,8 @@
       "job_name": "derived_waterdeepramp_from_watershallowramp_salvage_v3_std6.1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "derived master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/waterdeepramp.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/waterdeepramp.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/waterdeepramp.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback waterdeepramp",
       "repair_used": "derived:mean_shift; repair:none",
       "band_repaint": 0.0,
       "seam_scores": {
@@ -656,7 +698,14 @@
       "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/gameplay_32px_2x.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
       "approved_at": "2026-12-31T16:06:29+08:00",
-      "validated_at": "2026-12-31T16:06:29+08:00"
+      "validated_at": "2026-12-31T16:06:29+08:00",
+      "runtime_sha256": "e3add454701d7efe47042e792878cca7a1edf6be036cdffb6839c80d4a3875a5",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/ocean.png": {
       "class": "T1",
@@ -681,7 +730,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/ocean.png",
       "lod_rel": "lod256/tiles/ocean.png",
       "lod_size": [
@@ -696,8 +745,8 @@
       "job_name": "derived_ocean_from_watershallowramp_salvage_v3_std6.1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "derived master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/ocean.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/ocean.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/ocean.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback ocean",
       "repair_used": "derived:mean_shift; repair:none",
       "band_repaint": 0.0,
       "seam_scores": {
@@ -744,7 +793,14 @@
       "detail_image": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/gameplay_32px_2x.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/watershallowramp/deep_ocean_v1/deep_ocean_report.json",
       "approved_at": "2026-12-31T16:06:31+08:00",
-      "validated_at": "2026-12-31T16:06:31+08:00"
+      "validated_at": "2026-12-31T16:06:31+08:00",
+      "runtime_sha256": "ec6130447f419edd6622bf011a43e59801e100b27739354322df57b52541e5ea",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/mossy.png": {
       "class": "T1",
@@ -769,7 +825,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/mossy.png",
       "lod_rel": "lod256/tiles/mossy.png",
       "lod_size": [
@@ -784,8 +840,8 @@
       "job_name": "map_hd_P0_mossy_stylelock_v1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/mossy.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/mossy.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/mossy.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback mossy",
       "repair_used": "salvage:crop128+detrend+basecolor_anchor(std=13.0)+detrend+mirror",
       "band_repaint": 1.119,
       "seam_scores": {
@@ -850,7 +906,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/mossy/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/mossy/report.json",
       "approved_at": "2026-12-31T16:17:33+08:00",
-      "validated_at": "2026-12-31T16:17:33+08:00"
+      "validated_at": "2026-12-31T16:17:33+08:00",
+      "runtime_sha256": "4ef9867090f8b79a351dcf42e9b251a8966841c74ff833299259d21baa1108ee",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/soilrich.png": {
       "class": "T1",
@@ -875,7 +938,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/soilrich.png",
       "lod_rel": "lod256/tiles/soilrich.png",
       "lod_size": [
@@ -890,8 +953,8 @@
       "job_name": "map_hd_P0_soilrich_stylelock_v1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/soilrich.png and import settings NOT touched (separate approval needed). hd_pipeline.py check --allow-empty until runtime backfill flips status to applied.",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/soilrich.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/soilrich.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback soilrich",
       "repair_used": "detrend+mirror",
       "band_repaint": 0.7548,
       "seam_scores": {
@@ -927,7 +990,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/soilrich/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/soilrich/report.json",
       "approved_at": "2026-12-31T16:23:30+08:00",
-      "validated_at": "2026-12-31T16:23:30+08:00"
+      "validated_at": "2026-12-31T16:23:30+08:00",
+      "runtime_sha256": "631edc02fa1bfec7d1e9c86cdd2940e479e57ec27bfdc6b990fff0e989071b06",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/packeddirt.png": {
       "class": "T1",
@@ -952,7 +1022,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/packeddirt.png",
       "lod_rel": "lod256/tiles/packeddirt.png",
       "lod_size": [
@@ -967,8 +1037,8 @@
       "job_name": "map_hd_P0_packeddirt_stylelock_v1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/packeddirt.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/packeddirt.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/packeddirt.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback packeddirt",
       "repair_used": "salvage:crop281(13.7%,user-exception)+detrend+basecolor_anchor(std=17.0)+detrend+mirror",
       "band_repaint": 1.553,
       "seam_scores": {
@@ -1034,7 +1104,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/packeddirt/report.json",
       "approved_at": "2026-12-31T16:29:51+08:00",
-      "validated_at": "2026-12-31T16:29:51+08:00"
+      "validated_at": "2026-12-31T16:29:51+08:00",
+      "runtime_sha256": "a5254affa8708915de03d94aedbde405498c414c4f8cd9d437998d404b8b0c4b",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/pavedtile.png": {
       "class": "T1",
@@ -1059,7 +1136,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/pavedtile.png",
       "lod_rel": "lod256/tiles/pavedtile.png",
       "lod_size": [
@@ -1074,8 +1151,8 @@
       "job_name": "map_hd_P0_pavedtile_stylelock_v2",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/pavedtile.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/pavedtile.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/pavedtile.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback pavedtile",
       "repair_used": "salvage:crop163+detrend+basecolor_anchor(std=11.0)+detrend+mirror",
       "band_repaint": 1.345,
       "seam_scores": {
@@ -1140,7 +1217,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/pavedtile/report.json",
       "approved_at": "2026-12-31T16:39:49+08:00",
-      "validated_at": "2026-12-31T16:39:49+08:00"
+      "validated_at": "2026-12-31T16:39:49+08:00",
+      "runtime_sha256": "3a0b5f75e5861d3c32c098d1cdfb9cb105245c0e18eaff572052e461a2320228",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/carpet.png": {
       "class": "T1",
@@ -1165,7 +1249,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/carpet.png",
       "lod_rel": "lod256/tiles/carpet.png",
       "lod_size": [
@@ -1180,8 +1264,8 @@
       "job_name": "map_hd_P0_carpet_stylelock_v3",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/carpet.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/carpet.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/carpet.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback carpet",
       "repair_used": "salvage:detrend+basecolor_anchor(std=12.0)+detrend+mirror+meangray(200,200,200)",
       "band_repaint": 0.781,
       "seam_scores": {
@@ -1245,7 +1329,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/carpet/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/carpet/report.json",
       "approved_at": "2026-12-31T16:51:15+08:00",
-      "validated_at": "2026-12-31T16:51:15+08:00"
+      "validated_at": "2026-12-31T16:51:15+08:00",
+      "runtime_sha256": "95b35b9080b495bc7c56cbe6ee1ad910683ef1fd4a13986598de9c51820f7c4a",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     },
     "res://assets/tiles/gravel.png": {
       "class": "T1",
@@ -1270,7 +1361,7 @@
         32
       ],
       "runtime_scale": 1,
-      "runtime_written": false,
+      "runtime_written": true,
       "lod_path": "res://assets_map_master/lod256/tiles/gravel.png",
       "lod_rel": "lod256/tiles/gravel.png",
       "lod_size": [
@@ -1285,8 +1376,8 @@
       "job_name": "map_hd_P0_gravel_stylelock_v1",
       "keyed": false,
       "approved": true,
-      "status": "staged",
-      "status_note": "salvage master 2048 + LOD 256 + rollback backup staged; runtime game/assets/tiles/gravel.png and import settings NOT touched (separate approval needed).",
+      "status": "applied",
+      "status_note": "runtime game/assets/tiles/gravel.png replaced by approved LOD 256; old 32x32 backup in game/assets_map_rollback/tiles/gravel.png; rollback: python game/tools/map_assets/hd_pipeline.py rollback gravel",
       "repair_used": "salvage:detrend+basecolor_anchor(std=16.0)+detrend+mirror",
       "band_repaint": 0.671,
       "seam_scores": {
@@ -1350,7 +1441,14 @@
       "precheck_image": "game/tools/map_assets/_staging/floor_stylefix/gravel/precheck.jpg",
       "report": "game/tools/map_assets/_staging/floor_stylefix/gravel/report.json",
       "approved_at": "2026-12-31T16:55:59+08:00",
-      "validated_at": "2026-12-31T16:55:59+08:00"
+      "validated_at": "2026-12-31T16:55:59+08:00",
+      "runtime_sha256": "437c291a4700ea61288a7cfe91d680157a40a60bd2bc6bdc14e6c3ef575e8c44",
+      "runtime_applied_size": [
+        256,
+        256
+      ],
+      "runtime_source": "lod256",
+      "runtime_applied_at": "2026-12-31T17:03:28+08:00"
     }
   }
 }

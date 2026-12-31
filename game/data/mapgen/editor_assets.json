@@ -108,8 +108,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/carpet.png",
@@ -210,8 +210,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/gravel.png",
@@ -278,8 +278,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/marsh.png",
@@ -312,8 +312,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/mossy.png",
@@ -329,8 +329,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/mud.png",
@@ -346,8 +346,8 @@
           "layer": "terrain",
           "kind": "DEEP_WATER",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/ocean.png",
@@ -363,8 +363,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/packeddirt.png",
@@ -380,8 +380,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/pavedtile.png",
@@ -465,8 +465,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/soil.png",
@@ -482,8 +482,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/soilrich.png",
@@ -516,8 +516,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/tilestone.png",
@@ -584,8 +584,8 @@
           "layer": "terrain",
           "kind": "DEEP_WATER",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/waterdeepramp.png",
@@ -601,8 +601,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/watershallowramp.png",
@@ -618,8 +618,8 @@
           "layer": "terrain",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/tiles/woodfloor.png",

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from hd_adjacency import build_oag
+from hd_backfill import apply_runtime, rollback_runtime
 from hd_spec import (MANIFEST_PATH, assemble_prompt, load_config, load_manifest, load_plan,
                      load_prompts, validate_specs)
 from hd_manifest import validate_manifest_schema
@@ -69,6 +70,38 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0 if not errors else 1
 
 
+def cmd_apply(args: argparse.Namespace) -> int:
+    result = apply_runtime(names=args.rest or None)
+    if result["applied"]:
+        print("MAP HD APPLY: " + str(len(result["applied"])) + " applied -> " + ", ".join(result["applied"]))
+    if result["skipped"]:
+        print("  already applied: " + ", ".join(result["skipped"]))
+    if result["errors"]:
+        print("MAP HD APPLY FAILED:")
+        for e in result["errors"]:
+            print("  - " + e)
+        return 1
+    if not result["applied"] and not result["skipped"]:
+        print("MAP HD APPLY: nothing to apply")
+    return 0
+
+
+def cmd_rollback(args: argparse.Namespace) -> int:
+    result = rollback_runtime(names=args.rest or None)
+    if result["rolled_back"]:
+        print("MAP HD ROLLBACK: " + str(len(result["rolled_back"])) + " restored -> " + ", ".join(result["rolled_back"]))
+    if result["skipped"]:
+        print("  already old/staged: " + ", ".join(result["skipped"]))
+    if result["errors"]:
+        print("MAP HD ROLLBACK FAILED:")
+        for e in result["errors"]:
+            print("  - " + e)
+        return 1
+    if not result["rolled_back"] and not result["skipped"]:
+        print("MAP HD ROLLBACK: nothing to roll back")
+    return 0
+
+
 def cmd_not_implemented(args: argparse.Namespace) -> int:
     print("not implemented in M0 skeleton: " + args.command + " (planned in M2/M3)")
     return 3
@@ -84,7 +117,11 @@ def main(argv: list[str] | None = None) -> int:
     p_chk.add_argument("--allow-empty", action="store_true")
     p_chk.add_argument("--json", action="store_true")
     p_chk.set_defaults(func=cmd_check)
-    for name in ("ingest", "process", "report", "apply", "rollback"):
+    for name, func in (("apply", cmd_apply), ("rollback", cmd_rollback)):
+        p = sub.add_parser(name)
+        p.add_argument("rest", nargs="*")
+        p.set_defaults(func=func)
+    for name in ("ingest", "process", "report"):
         p = sub.add_parser(name)
         p.add_argument("rest", nargs="*")
         p.set_defaults(func=cmd_not_implemented)

@@ -2478,3 +2478,12 @@
 - **守卫**：新增 test_enemy_wave_weapons 21/0（全地图静态守卫 + winter_palace 32 波次 + 真实 spawn/旧档快照 + 9 人小队统计/非 HOLD/角色分配 + 8v8 预览开火/移动后开火 + 真实 1v1 连续两回合开火）；test_vol5_mapgen 76/0、test_vol5_click_flow 19/0、test_vol5_spawn_regions 10/0、test_content_pipeline 19/0、test_battle_ai_3v3 13/0、test_ai_anti_jitter 20/0。
 - **基线**：volume_fingerprints 全卷重签（shared battle_scenario/battle_snapshot + vol5 map）；volume_digest 仅 vol5 重签（rounds 6/6/4，over=true，steps 188/177/132；vol1-4 不变）；battle_flow_10 不变（71/0）；vol5 digest 并行 3/3 PASS。
 - **说明**：主武器开火按 R-27 收全部剩余 AP 并结束回合，线列军每回合最多 1 次主武器开火（可先移动再用剩余 AP 开火）；修复后 AI 日志会出现 ATTACK，固守误判消失（9 敌 8 我时指令为 FLANK/FOCUS/PUSH，线列军有角色）。全量 356 套件 / 12,093 断言 / 0 失败（WALL≈108s）；FRESH_GUARD 在重建 map_editor.html 后通过。
+
+## 2026-12-31 地图高清素材：回滚点 A/B、P0 第一批运行时回填与 R1 HD 接入
+
+- **回滚点**：A `checkpoint-p0-A-pre-sync`/`rollback/pre-p0-sync-A` = `f451cd2c`（P0 素材/工具/文档入库、同步前）；B `checkpoint-p0-B-post-sync`/`rollback/post-p0-sync-B` = `8e365fe0`（GitHub 同步完成、运行时回填前）；均已 push。收口 tag `checkpoint-p0-runtime-applied`。
+- **回填**：`hd_backfill.py` + `hd_pipeline.py apply|rollback`；14 条 manifest P0 资产 `applied`/`runtime_written=true`，运行时 256 LOD，旧 32×32 备份在 `assets_map_rollback`（sha 与 manifest original 一致）；`check`（不带 `--allow-empty`）OK；实测 `rollback soil`→`apply soil` 往返通过。flagstone 是风格基线锚点（anchor 注明 not runtime applied），不在 manifest，运行时仍 32。
+- **R1 渲染**：`map_hd_lod.gd`（tile_size=256 / region=256 / layer.scale=0.125）；`MapView` 按层判定 HD（旧 32 内存升采样）；`battle_scene` 内置 Terrain 在 `_ready` 统一适配；`asset_declarations` 修 `single`→1×1 并让 ground 规则 single；14 张 `.import` 改 Lossless+mipmaps+size_limit=0+detect_3d=0 并重导入。
+- **数据/基线**：`asset_index.json`/`tile_colors.json`/`editor_assets.json`/`map_editor.html` 重生成；因共享 `data/ui/asset_declarations.json` 与运行时资产字节变化，6 卷 `volume_fingerprints` 重签；`volume_digest` 不变、`battle_flow_10` 不变。
+- **验证**：Python 58/58；GDScript 全量 356 套件 / 12,097 断言 / 0 失败（WALL 115s；ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes.ps1 -Scope shared` PASS（358s；审计 0、指纹 6/6、digest OK、flow 71/0、parity 11/0）；`test_map_view`/`test_production_scene_boot`/`test_map_assets` 加 HD 守卫；`test_volume_fingerprints`/`test_generated_data_fresh.mjs` 绿。
+- **未验证**：真实窗口 zoom 0.5/1/2 实拍未执行（headless 尺寸/缩放/region/全量已验证）。

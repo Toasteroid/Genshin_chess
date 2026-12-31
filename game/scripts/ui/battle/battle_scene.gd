@@ -437,6 +437,10 @@ func _ready() -> void:
 		bgm_player.stop()
 	var missing: Array[String] = []
 	terrain = _bind("Terrain", terrain_path, missing) as TileMapLayer
+	# P0 高清回填（2026-12-31 第一批）：内置 Terrain 若含 256 LOD，整层切到 tile_size=256、
+	# 图层 scale=0.125（世界坐标仍 32/格）；逻辑占地由 asset_declarations 的 ground=single 保证 1×1。
+	if terrain != null:
+		MapHdLod.adapt_layer(terrain)
 	props_wall = _bind("PropsWall", props_wall_path, missing) as TileMapLayer
 	props_furniture = _bind("PropsFurniture", props_furniture_path, missing) as TileMapLayer
 	props_plant = _bind("PropsPlant", props_plant_path, missing) as TileMapLayer

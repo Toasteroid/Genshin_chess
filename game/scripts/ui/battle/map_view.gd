@@ -72,7 +72,11 @@ func _stamp_water_base() -> bool:
 	if ocean == null:
 		push_warning("MapView: 找不到 ocean.png，水面会透出背景")
 		return true
-	var source: int = _add_source(water_base_layer.tile_set, ocean)
+	var ocean_region: int = 0
+	if MapHdLod.is_hd_texture(ocean):
+		MapHdLod.configure_layer(water_base_layer)
+		ocean_region = MapHdLod.LOD_PX
+	var source: int = _add_source(water_base_layer.tile_set, ocean, ocean_region)
 	var placed: int = 0
 	for index: int in cells.size():
 		if cells[index] < 0:
@@ -108,17 +112,33 @@ func _stamp(layer: TileMapLayer, layer_name: String) -> bool:
 		push_error("MapView: 层 %s 解码失败：%s" % [layer_name, ", ".join(data.errors)])
 		return false
 	var palette: Array = data.palette_of(layer_name)
-	var sources: Array[int] = []
-	sources.resize(palette.size())
+	# 先加载整层贴图，判断是否含 256 高清 LOD；含则整层统一到 256（旧 32 贴图在内存升采样）。
+	# 不含则完全走旧 32 路径，保持既有 32px 图层（墙/草/碎石等）不变。
+	var loaded: Array = []
+	var has_hd: bool = false
 	for value: int in palette.size():
 		var texture_path: String = _texture_path(layer_name, str(palette[value]))
 		var texture: Texture2D = load(texture_path) as Texture2D
+		loaded.append(texture)
 		if texture == null:
 			errors.append("贴图加载失败：%s" % texture_path)
 			push_error("MapView: 贴图加载失败 %s" % texture_path)
-			sources[value] = -1
+		elif MapHdLod.is_hd_texture(texture):
+			has_hd = true
+	if has_hd:
+		MapHdLod.configure_layer(layer)
+	var sources: Array[int] = []
+	sources.resize(palette.size())
+	for value2: int in palette.size():
+		var tex: Texture2D = loaded[value2]
+		if tex == null:
+			sources[value2] = -1
 			continue
-		sources[value] = _add_source(layer.tile_set, texture)
+		var region: int = 0
+		if has_hd:
+			region = MapHdLod.LOD_PX
+			tex = MapHdLod.hd_texture(tex)
+		sources[value2] = _add_source(layer.tile_set, tex, region)
 	for index: int in cells.size():
 		var value: int = cells[index]
 		if value < 0 or sources[value] < 0:
@@ -172,11 +192,13 @@ func _texture_path(layer_name: String, entry: String) -> String:
 	return entry
 
 
-## 每张纹理压成一个自己的 source（32 或 64 的整图，单 tile）。
-func _add_source(tile_set: TileSet, texture: Texture2D) -> int:
+## 每张纹理压成一个自己的 source（整图单 tile）。region_px=0 用贴图原尺寸（旧 32/64 路径）；
+## region_px=256 表示 HD LOD 图层的统一格（旧贴图已升到 256），配合 tile_size=256 + 图层 scale=0.125。
+func _add_source(tile_set: TileSet, texture: Texture2D, region_px: int = 0) -> int:
 	var source: TileSetAtlasSource = TileSetAtlasSource.new()
 	source.texture = texture
-	source.texture_region_size = Vector2i(texture.get_width(), texture.get_height())
+	var px: int = region_px if region_px > 0 else texture.get_width()
+	source.texture_region_size = Vector2i(px, px)
 	source.create_tile(Vector2i.ZERO)
 	return tile_set.add_source(source)
 

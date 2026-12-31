@@ -46,7 +46,9 @@ func _initialize() -> void:
 		# BLOCKER（镂空地形格：不可通行 + 挡视线 + 无掩体；用户 2026-12-31）。
 		# 规则按 kind 说话、不点名具体文件；「BLOCKER 必须是无地基（全透明贴图）」另有一条通用断言。
 		var ground_kind_ok: bool = kind == "OPEN" or kind == "DEEP_WATER" or kind == "BLOCKER"
-		if hint == "ground" and (int(size[0]) != 32 or not ground_kind_ok):
+		# 地表逻辑恒为 1×1（cells_w/h==1）；回填后的 P0 高清贴图是 256×256（s=8），其余旧地表仍 32×32。
+		var ground_px_ok: bool = int(size[0]) == 32 or (int(size[0]) == 256 and int(entry.get("cells_w", 0)) == 1 and int(entry.get("cells_h", 0)) == 1)
+		if hint == "ground" and (not ground_px_ok or not ground_kind_ok):
 			bad_ground.append(path.get_file())
 		if hint == "ground" and kind == "BLOCKER" and not _all_transparent(path):
 			bad_void.append(path.get_file())
@@ -58,11 +60,36 @@ func _initialize() -> void:
 			bad_debris.append(path.get_file())
 	_check("所有 layer_hint 合法（非法：%s）" % str(bad_hints), bad_hints.is_empty())
 	_check("所有素材路径都存在（缺 %d）" % bad_paths.size(), bad_paths.is_empty())
-	_check("地基层：36 张，32×32，OPEN / DEEP_WATER / BLOCKER（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 36 and bad_ground.is_empty())
+	_check("地基层：36 张，32×32 或 P0 高清 256×256（逻辑 1×1），OPEN / DEEP_WATER / BLOCKER（异常 %s）" % str(bad_ground), int(by_hint.get("ground", 0)) == 36 and bad_ground.is_empty())
 	_check("地基层的 BLOCKER 都是镂空格（全透明贴图；异常 %s）" % str(bad_void), bad_void.is_empty())
 	_check("草层：32×32，OPEN（异常 %s）" % str(bad_grass), int(by_hint.get("grass", 0)) > 0 and bad_grass.is_empty())
 	_check("树层：64×64，全身掩体（异常 %s）" % str(bad_tree), int(by_hint.get("tree", 0)) > 0 and bad_tree.is_empty())
 	_check("碎石：3 张，32×32（异常 %s）" % str(bad_debris), int(by_hint.get("debris", 0)) == 3 and bad_debris.is_empty())
+	# 2026-12-31 第一批 P0 回填：14 张地基层为 256 LOD；其余 22 张旧地基层仍 32。
+	var hd_ground: int = 0
+	var old_ground: int = 0
+	for entry2: Dictionary in assets:
+		if str(entry2.get("layer_hint", "")) != "ground":
+			continue
+		if int((entry2.get("size", [0, 0]) as Array)[0]) == 256:
+			hd_ground += 1
+		else:
+			old_ground += 1
+	_check("地基层 HD 256 = 14 / 旧 32 = 22（实际 %d / %d）" % [hd_ground, old_ground], hd_ground == 14 and old_ground == 22)
+	# 高清导入契约：Lossless + mipmaps + 不自动缩图 + 不切 VRAM 压缩。
+	var hd_names: Array[String] = ["soil", "mud", "marsh", "woodfloor", "tilestone", "watershallowramp",
+		"waterdeepramp", "ocean", "mossy", "soilrich", "packeddirt", "pavedtile", "carpet", "gravel"]
+	var bad_import: Array[String] = []
+	for hd_name: String in hd_names:
+		var imp_path: String = "res://assets/tiles/%s.png.import" % hd_name
+		if not FileAccess.file_exists(imp_path):
+			bad_import.append(hd_name + ":missing")
+			continue
+		var imp_text: String = FileAccess.get_file_as_string(imp_path)
+		if not (imp_text.contains("compress/mode=0") and imp_text.contains("mipmaps/generate=true")
+				and imp_text.contains("process/size_limit=0") and imp_text.contains("detect_3d/compress_to=0")):
+			bad_import.append(hd_name)
+	_check("P0 高清导入设置：Lossless + mipmaps + size_limit=0 + detect_3d=0（异常 %s）" % str(bad_import), bad_import.is_empty())
 	var debris_names: Array[String] = []
 	for entry: Dictionary in assets:
 		if str(entry.get("layer_hint", "")) == "debris":
