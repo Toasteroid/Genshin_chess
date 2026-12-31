@@ -1,0 +1,8 @@
+{
+  "pairs_total": 51,
+  "edge_signature_mismatch_max": 0.0,
+  "bad_pairs": 0,
+  "material_seam_mean": 0.1,
+  "material_seam_max": 0.1,
+  "face_template": "B rock structural template clipped to C alpha; vertical N/S edge consensus; provisional"
+}
