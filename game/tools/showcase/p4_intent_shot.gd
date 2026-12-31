@@ -5,7 +5,7 @@ const PROBE_FIXTURE: String = "res://tests/fixtures/ai_new_enemy_probe.json"
 const PROBE_UNIT_ID: String = "ai_probe_warden"
 ## P4.3 可读性实拍：真实战斗场景（马克西姆撬棍测试场景，玩家与敌人相邻，镜头正对）下截取
 ##   --mode=detail  头顶角色短标签 + 悬停敌人详情（评分明细展开）
-##   --mode=log     AI 日志调试面板（真实 AiDriver 日志入口写入条目并展开首条评分明细）
+##   --mode=log     Vesna's Operation Room 全屏 AI 日志（真实 AiDriver 日志入口写入条目，含候选/小棋盘）
 ##   --mode=multi   多编队真实场景（炮兵被护卫 + 护卫 + 集火目标）：截取多角色头顶短标签与炮兵详情（评分明细展开）
 ##   --mode=probe   P5 新敌人接入样例：测试注入 ai_probe_warden（仅数据），真实 BattleScene 截取新护卫与既有炮兵标签/详情
 ## 用法（非 headless；建议用临时 APPDATA 隔离存档）：
@@ -94,15 +94,14 @@ func _run() -> void:
 		if enemy_uid >= 0:
 			var ai_driver: AiDriver = scene.ai_source.driver
 			var unit: UnitState = scene.scenario.unit_by_id(enemy_uid)
+			var origin_cell: Vector2i = scene.scenario.grid.get_cell_of(unit.unit_id)
 			var built: Dictionary = ai_driver.preview_decision(scene.session, scene.scenario, unit, scene.pathfinder)
 			if bool(built.get("ok", false)) and built.get("decision", null) != null:
-				ai_driver._log_ai_decision(scene.session, scene.scenario, unit, built.get("decision", null) as AiDecision)
+				ai_driver._log_ai_decision(scene.session, scene.scenario, unit, built.get("decision", null) as AiDecision, -1, origin_cell)
 		scene.hud.ai_log_button.pressed.emit()
-		await _frames(3)
+		await _frames(4)
 		if scene.ai_debug_panel != null:
-			scene.ai_debug_panel.show_panel()
-			if not scene.ai_debug_panel.rows.is_empty():
-				scene.ai_debug_panel.toggle_row(0)
+			scene.ai_debug_panel.refresh()
 		await _frames(4)
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_texture().get_image()

@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 210，含深色三线迁移与储备线素材 + 补齐火/雷/草/岩元素图标 + 毒气弹/燃烧弹图标 + 薇斯纳专属 BOSS 血条外框）、key 数 %d（应 180）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 210 and CatalogClass.keys().size() == 180)
+	_check("清单登记文件数 %d（应 212，含 AI 日志全屏背景与标题填充底图）、key 数 %d（应 182）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 212 and CatalogClass.keys().size() == 182)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -719,6 +719,39 @@ func _run() -> void:
 		window_alpha, left_window_alpha, wing_alpha],
 		boss_img != null and absf(2100.0 / 400.0 - 900.0 / (900.0 * 400.0 / 2100.0)) < 0.001
 		and window_alpha <= 0.01 and left_window_alpha <= 0.01 and wing_alpha >= 0.99)
+
+
+	# 2026-12-31：Vesna's Operation Room 全屏 AI 日志背景 + 标题填充底图（黑金渐变蒙版艺术字）
+	var ai_bg_entry: Dictionary = CatalogClass.describe("panel.ai_log_background")
+	var ai_bg_prov: Dictionary = ai_bg_entry.get("provenance", {}) as Dictionary
+	var ai_bg_src: Dictionary = ((ai_bg_prov.get("sources", []) as Array)[0] if (ai_bg_prov.get("sources", []) as Array).size() == 1 else {}) as Dictionary
+	var ai_bg_path: String = CatalogClass.path("panel.ai_log_background")
+	var ai_bg_tex: Texture2D = UiStyleClass.ui_texture("panel.ai_log_background")
+	var ai_bg_ok: bool = ai_bg_tex != null and ai_bg_tex.get_size() == Vector2(2816, 1584) and FileAccess.file_exists(ai_bg_path) \
+		and str(ai_bg_prov.get("pipeline", "")) == "game_material.image" and str(ai_bg_prov.get("selection", "")) == "manual" \
+		and str(ai_bg_src.get("job_id", "")) == "imyaxms13f64900" and int(ai_bg_src.get("index", -1)) == 0 and bool(ai_bg_src.get("approved", false)) \
+		and str(ai_bg_src.get("sha256", "")) == "54cba2755bd4285426468c836cb7c3957c1d64d54ad6c4086e2361109272598f" \
+		and FileAccess.get_sha256(ai_bg_path) == str(ai_bg_src.get("sha256", ""))
+	_check("AI 日志背景：黑金战术指挥室 job imyaxms13f64900 #0 用户选定候选、2816×1584、provenance 与 sha256 一致", ai_bg_ok)
+	var ai_tf_entry: Dictionary = CatalogClass.describe("panel.ai_log_title_fill")
+	var ai_tf_prov: Dictionary = ai_tf_entry.get("provenance", {}) as Dictionary
+	var ai_tf_src: Dictionary = ((ai_tf_prov.get("sources", []) as Array)[0] if (ai_tf_prov.get("sources", []) as Array).size() == 1 else {}) as Dictionary
+	var ai_tf_path: String = CatalogClass.path("panel.ai_log_title_fill")
+	var ai_tf_tex: Texture2D = UiStyleClass.ui_texture("panel.ai_log_title_fill")
+	var ai_tf_ok: bool = ai_tf_tex != null and ai_tf_tex.get_size() == Vector2(2816, 1584) and FileAccess.file_exists(ai_tf_path) \
+		and str(ai_tf_prov.get("pipeline", "")) == "game_material.image" and str(ai_tf_prov.get("selection", "")) == "auto" \
+		and str(ai_tf_src.get("job_id", "")) == "imyay5pdg1d232a" and int(ai_tf_src.get("index", -1)) == 0 and bool(ai_tf_src.get("approved", false)) \
+		and str(ai_tf_src.get("sha256", "")) == "ab29f8d2124cbee84ec3f5f76d4688f3e734031b1119412986872a4eb7f1a501" \
+		and FileAccess.get_sha256(ai_tf_path) == str(ai_tf_src.get("sha256", ""))
+	_check("AI 日志标题填充底图：黑金渐变 job imyay5pdg1d232a #0 自动审核（用户授权自行出图）、2816×1584、sha256 一致", ai_tf_ok)
+	var mask_path: String = "res://data/ui/ai_log_title_mask.png"
+	var mask_img: Image = null
+	if FileAccess.file_exists(mask_path):
+		mask_img = Image.load_from_file(ProjectSettings.globalize_path(mask_path))
+	var mask_ok: bool = mask_img != null and mask_img.get_size() == Vector2i(2048, 320) \
+		and mask_img.get_region(Rect2i(0, 0, 2048, 320)).get_used_rect().size.x > 1500 \
+		and FileAccess.file_exists("res://shaders/ai_log_title_mask.gdshader")
+	_check("标题字形蒙版与 shader 存在（2048×320，文字区域覆盖充分）", mask_ok)
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])

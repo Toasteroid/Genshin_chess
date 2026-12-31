@@ -240,57 +240,96 @@ func _test_detail_button_toggle_drag() -> void:
 	_scene.selection.set_hover(Vector2i(-1, -1))
 
 func _test_debug_panel() -> void:
-	# 先清空日志验证空态，再走真实 AiDriver 日志入口写入一条再打开面板
+	# 2026-12-31：AI 日志改为全屏 Vesna's Operation Room（不暂停；小棋盘/时间轴/候选/实时刷新）。
 	_scene.scenario.ai_decision_log.clear()
 	_scene.hud.ai_log_button.pressed.emit()
 	await _frames(2)
 	_scene._ensure_ai_debug_panel()
 	await _frames(2)
 	var panel: AiDebugLogPanel = _scene.ai_debug_panel
-	_check("点击 AI 日志按钮打开调试面板且按钮按下", panel != null and panel.visible and _scene.hud.ai_log_button.button_pressed)
-	_check("空日志显示空态文案（%s）" % panel.empty_label.text, panel.empty_label.visible and panel.empty_label.text == "暂无 AI 决策记录" and panel.rows.is_empty())
+	_check("点击 AI 日志按钮打开全屏日志且按钮按下", panel != null and panel.visible and _scene.hud.ai_log_button.button_pressed)
+	_check("全屏覆盖视口且不创建旧小面板（尺寸=%s，层级=%d）" % [str(panel.size), panel.z_index],
+		panel.size.x >= 1000.0 and panel.size.y >= 600.0 and panel.z_index >= 100)
+	var vp_size: Vector2 = _scene.get_viewport_rect().size
+	_check("全屏铺满视口（%s vs %s）" % [str(panel.size), str(vp_size)],
+		absf(panel.size.x - vp_size.x) <= 2.0 and absf(panel.size.y - vp_size.y) <= 2.0)
+	_check("使用已通过的黑金战术指挥室背景图", panel.background_rect != null and panel.background_rect.texture != null and panel.background_rect.texture.resource_path.ends_with("ai_log_background.png"))
+	_check("标题为蒙版艺术字（底图 + 字形蒙版 shader）", panel.title_texture != null and panel.title_texture.visible and panel.title_texture.texture != null and panel.title_texture.material is ShaderMaterial and panel.title_mask_material != null and panel.title_mask_material.get_shader_parameter("mask_tex") is Texture2D)
+	_check("空日志显示空态文案（%s）" % panel.empty_label.text, panel.empty_label.visible and panel.empty_label.text.contains("暂无 AI 决策记录") and panel.rows.is_empty())
 	panel.close_button.pressed.emit()
 	await _frames(2)
-	_check("关闭按钮隐藏面板并同步按钮弹起", not panel.visible and not _scene.hud.ai_log_button.button_pressed)
-	# 写入真实日志：用真实敌人单位与带元数据的决策
+	_check("关闭按钮隐藏全屏日志并同步按钮弹起", not panel.visible and not _scene.hud.ai_log_button.button_pressed)
+
 	var uid: int = _first_snapshot_enemy()
 	var enemy: UnitState = _scene.scenario.unit_by_id(uid)
+	var origin: Vector2i = _scene.scenario.grid.get_cell_of(uid)
 	var d: AiDecision = AiDecision.make(AiDecision.Kind.ATTACK, "tactical_fire")
 	d.target_unit_id = 1
+	d.dest_cell = origin
 	d.score = 33.1
 	d.breakdown = {"dpr": 11.0, "fire": 25.0, "target_focus": 6.0}
 	d.role_id = "artillery"
 	d.directive_id = "HOLD"
+	d.explain_candidates = [
+		{"provider": "attack", "kind": AiDecision.Kind.ATTACK, "kind_name": "ATTACK", "action_text": "开火攻击", "target_unit_id": 1, "dest_cell": null, "path_len": 0, "skill_id": "", "score": 33.1, "reason": "", "selected": true, "score_items": [{"label": "开火奖励", "value_text": "+25.0"}, {"label": "伤害期望", "value_text": "+11.0"}]},
+		{"provider": "move", "kind": AiDecision.Kind.MOVE, "kind_name": "MOVE", "action_text": "移动", "target_unit_id": -1, "dest_cell": [origin.x + 1, origin.y], "path_len": 1, "skill_id": "", "score": 21.4, "reason": "", "selected": false, "score_items": [{"label": "站位", "value_text": "+21.4"}]},
+	]
 	Explainer.enrich(d, "artillery", "HOLD")
-	_scene.ai_source.driver._log_ai_decision(_scene.session, _scene.scenario, enemy, d)
-	_check("AiDriver 真实入口写入场景日志（%d 条）" % _scene.scenario.ai_decision_log.size(), _scene.scenario.ai_decision_log.size() == 1)
+	_scene.ai_source.driver._log_ai_decision(_scene.session, _scene.scenario, enemy, d, -1, origin)
+	_check("AiDriver 真实入口写入场景日志（%d 条，含候选 %d 个）" % [_scene.scenario.ai_decision_log.size(), _scene.scenario.ai_decision_log.latest().get("candidates", []).size()],
+		_scene.scenario.ai_decision_log.size() == 1 and (_scene.scenario.ai_decision_log.latest().get("candidates", []) as Array).size() == 2)
 	_scene.hud.ai_log_button.pressed.emit()
 	await _frames(2)
 	panel.show_panel()
 	await _frames(2)
-	_check("打开面板后展示日志条目（行数=%d）" % panel.rows.size(), panel.visible and panel.rows.size() == 1 and not panel.empty_label.visible)
+	_check("打开全屏后展示日志条目（行数=%d）" % panel.rows.size(), panel.visible and panel.rows.size() == 1 and not panel.empty_label.visible)
 	if panel.rows.is_empty():
 		return
 	var row: Dictionary = panel.rows[0] as Dictionary
-	var toggle_btn: Button = row.get("toggle", null) as Button
-	var detail_box: VBoxContainer = row.get("detail", null) as VBoxContainer
-	_check("日志摘要为中文可读（%s）" % toggle_btn.text,
-		toggle_btn.text.contains("第") and toggle_btn.text.contains("回合") and toggle_btn.text.contains("炮兵") and toggle_btn.text.contains("固守") and toggle_btn.text.contains("开火") and toggle_btn.text.contains("评分") and not _has_forbidden(toggle_btn.text))
-	_check("日志评分明细默认收起", not detail_box.visible)
-	panel.toggle_row(0)
+	var row_btn: Button = row.get("button", null) as Button
+	_check("时间轴摘要为中文可读（%s）" % row_btn.text,
+		row_btn.text.contains("炮兵") and row_btn.text.contains("固守") and row_btn.text.contains("开火") and row_btn.text.contains("评分") and not _has_forbidden(row_btn.text))
+	panel.refresh()
 	await _frames(1)
-	var detail_texts: PackedStringArray = PackedStringArray()
-	for ch: Node in detail_box.get_children():
-		if ch is Label:
-			detail_texts.append((ch as Label).text)
-	_check("点击日志行展开评分明细（%d 行）" % detail_texts.size(),
-		detail_box.visible and detail_texts.size() >= 2 and " ".join(detail_texts).contains("开火奖励 +25.0") and not _has_forbidden(" ".join(detail_texts)))
-	panel.toggle_row(0)
+	_check("详情显示角色/行动/评分（%s；%s）" % [panel.detail_action.text, panel.detail_meta.text],
+		panel.detail_meta.text.contains("角色：炮兵") and panel.detail_action.text.contains("开火") and panel.detail_meta.text.contains("评分：33.1"))
+	_check("评分构成列出得分项", panel.score_box.get_child_count() >= 2)
+	var cand_panels: int = 0
+	for ch: Node in panel.candidate_box.get_children():
+		if ch is PanelContainer:
+			cand_panels += 1
+	_check("候选排名展示多个候选（%d 个）" % cand_panels, cand_panels == 2 and panel.candidate_title.text.contains("2"))
+	_check("小棋盘已绑定选中决策并聚焦行动者（focus=%s）" % str(panel.board_view.focus_cell()),
+		panel.board_view.has_entry() and panel.board_view.focus_cell() == origin)
+	# 实时刷新：不暂停战斗，追加第二条后 tick 刷新
+	var d2: AiDecision = AiDecision.make(AiDecision.Kind.OVERWATCH, "hold_position")
+	d2.score = 12.0
+	d2.role_id = "artillery"
+	d2.directive_id = "HOLD"
+	Explainer.enrich(d2, "artillery", "HOLD")
+	_scene.ai_source.driver._log_ai_decision(_scene.session, _scene.scenario, enemy, d2, -1, origin)
+	for i: int in 6:
+		panel.tick()
+	await _frames(2)
+	_check("全屏日志实时刷新（不暂停）：新增第 2 条自动出现并跟随最新", _scene.scenario.ai_decision_log.size() == 2 and panel.rows.size() == 2 and panel.detail_title.text.contains("#2"))
+	panel.toggle_row(1)
 	await _frames(1)
-	_check("再次点击日志行收起明细", not detail_box.visible)
+	_check("点击旧时间轴条目可回看（#1）", panel.detail_title.text.contains("#1") and panel.detail_action.text.contains("开火"))
+	var esc_ev: InputEventAction = InputEventAction.new()
+	esc_ev.action = "ui_cancel"
+	esc_ev.pressed = true
+	_scene._unhandled_input(esc_ev)
+	await _frames(2)
+	_check("ESC 关闭全屏日志并返回战场（按钮同步弹起）", not panel.visible and not _scene.hud.ai_log_button.button_pressed)
+	# 与敌方意图浮框互斥：先开意图浮框，再点 AI 日志 -> 意图浮框关闭/隐藏，且全屏覆盖
+	await _click_enemy_button(uid)
+	await _frames(2)
+	var intent_panel: EnemyIntentDetailPanel = _scene.enemy_intent_detail
+	_scene.hud.ai_log_button.pressed.emit()
+	await _frames(2)
+	_check("打开全屏 AI 日志时自动收起敌方意图浮框（避免遮挡）", panel.visible and not intent_panel.visible)
 	panel.close_button.pressed.emit()
 	await _frames(2)
-	_check("日志面板关闭后按钮弹起", not panel.visible and not _scene.hud.ai_log_button.button_pressed)
 
 
 func _test_no_snapshot_state() -> void:

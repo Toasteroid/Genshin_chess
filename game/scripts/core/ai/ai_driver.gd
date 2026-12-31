@@ -60,6 +60,7 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	var targets: Array = built.get("targets", []) as Array
 	var active_weights: AiWeights = built.get("active_weights", null) as AiWeights
 	var cycle_decision: bool = bool(built.get("cycle_decision", false))
+	var origin_cell: Vector2i = scenario.grid.get_cell_of(actor.unit_id) if scenario.grid != null else Vector2i(-1, -1)
 
 	last_submitted = false
 	match decision.kind:
@@ -107,7 +108,7 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 	if not cycle_decision:
 		_record_commitments(session, scenario, actor, decision, targets, active_weights)
 	var action_seq: int = session.last_action_seq() if (last_submitted and session.has_method("last_action_seq")) else -1
-	_log_ai_decision(session, scenario, actor, decision, action_seq)
+	_log_ai_decision(session, scenario, actor, decision, action_seq, origin_cell)
 	if cycle_decision and last_submitted:
 		actor.advance_action_cycle()
 	return decision
@@ -250,13 +251,13 @@ func _is_skill_kind(kind: int) -> bool:
 
 ## P4.1：AI 决策日志（写入 BattleScenario.ai_decision_log 并输出 [AI] 控制台结构化行）。
 func _log_ai_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
-		decision: AiDecision, action_seq: int = -1) -> void:
+		decision: AiDecision, action_seq: int = -1, actor_cell: Vector2i = Vector2i(-1, -1)) -> void:
 	if session == null or scenario == null or actor == null or decision == null:
 		return
 	if scenario.ai_decision_log == null:
 		scenario.ai_decision_log = AiDecisionLog.new()
 	var entry: Dictionary = scenario.ai_decision_log.append_decision(
-		decision, maxi(0, session.round_number()), actor.unit_id, last_submitted)
+		decision, maxi(0, session.round_number()), actor.unit_id, last_submitted, actor_cell)
 	if entry.is_empty():
 		push_error("AiDriver: 写入 AI 决策日志失败（u%d）" % actor.unit_id)
 	else:

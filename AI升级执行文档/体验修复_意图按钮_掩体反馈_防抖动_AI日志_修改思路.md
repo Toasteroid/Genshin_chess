@@ -51,3 +51,12 @@
 - `BoardView`：命中率牌改 `RichTextLabel`；吃掩体时 `实际%(不计掩体%)`，实际用绿色 `HIT_CHANCE_TEXT`，括号与无掩体值用黄色 `HIT_NO_COVER_TEXT`；无掩体保持单值绿色。
 - `BattleTargetIntents.update_hover_hit_chance` 传入两个百分比；`InfoPanel` 公式行在有掩体惩罚时也输出绿色实际 + 黄色括号值。
 - 守卫：新增 `test_cover_feedback.gd` 23/0（半掩体 62%(82%)、全掩体监视探身 42%(82%)、不计掩体值 = 无掩体对照 82%、双色 BBCode 与解析文本、无掩体单值/隐藏）；同步 test_ui_battle_scene_flow（RichTextLabel）；回归 test_ui_battle_attack_preview 66/0、test_attack_resolver 77/0、test_aim_skill_exclusive 8/0、test_tactical_overlay_style 16/0、test_ui_battle_attack_commit 26/0、test_combat_rules 30/0、test_ui_battle_scene_flow 116/0。
+### 2026-12-31 · B AI 决策日志全屏（Vesna's Operation Room，本提交）
+
+- 背景：用户从 2 张 game_material 候选中选定黑金战术指挥室（job `imyaxms13f64900` #0，2816×1584，人工审核）；第二候选军械档案库（`imyaxmudm0dd4f5`）留档不采用。
+- 标题：`Vesna's Operation Room`；黑金渐变蒙版艺术字——填充底图 job `imyay5pdg1d232a` #0（2K 黑金渐变，用户授权自行出图、自动审核）；字形蒙版 `data/ui/ai_log_title_mask.png`（2048×320，Bebas Neue 按标题文本生成）；`shaders/ai_log_title_mask.gdshader` 以蒙版 alpha 裁剪填充底图。缺任一资源时回退金色文字并 push_warning。
+- 面板：`AiDebugLogPanel` 从右侧 428×500 小面板重写为全屏 `Control`（`PRESET_FULL_RECT`，z_index=200，屏幕暗化 + 背景整图 cover）；三栏：左侧行动时间轴（最新在上、最多 64 条、选中高亮）、中间实时小棋盘（`AiLogMiniBoard` 局部 17×11 格：地形/掩体/门/道具/活单位/行动者金圈/目标红圈/落点绿菱/路径金线）、右侧决策详情（角色/指令/行动/原因/承诺/评分构成/候选排名卡片，含已选标记与落后分差）；右上实时监视/回合/条数/返回战场（ESC）。
+- 不暂停战斗：`tick()` 每 6 帧刷新，新决策到达自动更新时间轴并跟随最新；点击旧条目可回看；小棋盘每帧按当前战场刷新。全屏期间 `BattleScene._unhandled_input` 拦截战斗输入，ESC 关闭返回；打开时自动收起敌方意图浮框，避免遮挡。旧小面板 UI 已退役（无平行系统）。
+- 数据面扩展：`AiDecisionLog` 条目新增可选只读字段 `actor_cell / path / candidates / skill_label`（`append_decision` 从 decision 填充；旧写入方缺省为空；非法 candidates 显式拒绝）；`AiDriver._log_ai_decision` 记录提交前行动格。未新增第二份日志状态。
+- 资源登记：`panel.ai_log_background`（手动选择 job `imyaxms13f64900` #0）与 `panel.ai_log_title_fill`（自动审核 job `imyay5pdg1d232a` #0）入 `ui_asset_catalog.json` + provenance + sha256；`test_ui_asset_catalog` 47/0（清单 212 文件/182 key）；`volume_fingerprints` 重签（新增 shared UI 资产/清单）。
+- 守卫：`test_ai_intent_ui` 55/0（全屏覆盖视口、背景/标题蒙版、空态、时间轴中文摘要、详情、2 候选、小棋盘绑定、实时追加第 2 条、回看旧条目、ESC 关闭、与意图浮框互斥）；新增 `test_ai_log_overlay.gd` 12/0（真实规划候选含 4 个写入日志、actor_cell/path/candidates 落盘、深拷贝隔离、旧条目兼容、非法 candidates 拒绝、确定性）；回归 test_ai_readability 55/0、test_ai_dashboard_telemetry 51/0、test_ui_asset_catalog 47/0、test_volume_fingerprints 25/0；实拍 `tools/showcase/p4_intent_shot.gd --mode=log` 输出 1920×1080 已目检。

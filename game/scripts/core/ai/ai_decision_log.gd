@@ -95,6 +95,24 @@ func record(entry: Dictionary) -> Dictionary:
 		"position": bool((commit_raw as Dictionary).get("position", false)),
 		"plan": bool((commit_raw as Dictionary).get("plan", false)),
 	}
+	# 2026-12-31 全屏 AI 日志：新增可选只读字段（旧写入方缺省 = 空；旧格式兼容）
+	var actor_cell: Vector2i = _parse_cell(entry.get("actor_cell", Vector2i(-1, -1)))
+	var path_cells: Array = []
+	var raw_path: Variant = entry.get("path", [])
+	if raw_path is Array:
+		for raw_cell: Variant in (raw_path as Array):
+			var c: Vector2i = _parse_cell(raw_cell)
+			if c.x >= 0 and c.y >= 0:
+				path_cells.append(c)
+	var candidates: Array = []
+	var raw_candidates: Variant = entry.get("candidates", [])
+	if not (raw_candidates is Array):
+		push_error("AiDecisionLog.record: candidates 必须是数组，拒绝写入")
+		return {}
+	for raw_cand: Variant in (raw_candidates as Array):
+		if raw_cand is Dictionary:
+			candidates.append((raw_cand as Dictionary).duplicate(true))
+	var skill_label_text: String = str(entry.get("skill_label", "")) if entry.get("skill_label", null) != null else ""
 	var planned_v: Variant = entry.get("planned", false)
 	var submitted_v: Variant = entry.get("submitted", false)
 	if typeof(planned_v) != TYPE_BOOL or typeof(submitted_v) != TYPE_BOOL:
@@ -117,6 +135,10 @@ func record(entry: Dictionary) -> Dictionary:
 		"commitment_kept": commit,
 		"planned": bool(planned_v),
 		"submitted": bool(submitted_v),
+		"actor_cell": actor_cell,
+		"path": path_cells,
+		"candidates": candidates,
+		"skill_label": skill_label_text,
 		"label": "",
 	}
 	stored["seq"] = _next_seq
@@ -132,7 +154,8 @@ func record(entry: Dictionary) -> Dictionary:
 	return stored.duplicate(true)
 
 
-func append_decision(decision: AiDecision, round_number: int, actor_id: int, submitted: bool) -> Dictionary:
+func append_decision(decision: AiDecision, round_number: int, actor_id: int, submitted: bool,
+		actor_cell: Vector2i = Vector2i(-1, -1)) -> Dictionary:
 	if decision == null:
 		push_error("AiDecisionLog.append_decision: decision 为空，拒绝写入")
 		return {}
@@ -155,6 +178,10 @@ func append_decision(decision: AiDecision, round_number: int, actor_id: int, sub
 		"commitment_kept": decision.commitment_kept.duplicate(true),
 		"planned": not decision.planned_action.is_empty(),
 		"submitted": submitted,
+		"actor_cell": actor_cell,
+		"path": decision.path.duplicate(),
+		"candidates": decision.explain_candidates.duplicate(true),
+		"skill_label": decision.skill_label,
 	}
 	return record(entry)
 
@@ -187,6 +214,14 @@ func _filter(key: String, value: int) -> Array:
 		if int(item.get(key, -1)) == value:
 			out.append(item.duplicate(true))
 	return out
+
+
+func _parse_cell(raw: Variant) -> Vector2i:
+	if raw is Vector2i:
+		return raw as Vector2i
+	if raw is Array and (raw as Array).size() == 2 and _is_num((raw as Array)[0]) and _is_num((raw as Array)[1]):
+		return Vector2i(int((raw as Array)[0]), int((raw as Array)[1]))
+	return Vector2i(-1, -1)
 
 
 func to_dict() -> Dictionary:

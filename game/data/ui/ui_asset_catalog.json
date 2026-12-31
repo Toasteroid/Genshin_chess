@@ -6521,6 +6521,86 @@
           }
         ]
       }
+    },
+    "panel.ai_log_background": {
+      "path": "res://assets/ui/button/ai_log_background.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "ai_generated",
+        "shared"
+      ],
+      "nine_slice": null,
+      "usage": "Vesna's Operation Room 全屏 AI 决策日志背景（黑金战术指挥室；用户 2026-12-31 选定候选 0；2816x1584 整图；不九宫格）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "manual",
+        "size": "2816x1584",
+        "keying": false,
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/ai_log_background.png",
+            "job_id": "imyaxms13f64900",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2816,
+              1584
+            ],
+            "final_size": [
+              2816,
+              1584
+            ],
+            "source_sha256": "54cba2755bd4285426468c836cb7c3957c1d64d54ad6c4086e2361109272598f",
+            "sha256": "54cba2755bd4285426468c836cb7c3957c1d64d54ad6c4086e2361109272598f",
+            "processing": "none_exact_copy",
+            "note": "用户 2026-12-31 选定黑金战术指挥室候选 0；第二候选军械档案库 job imyaxmudm0dd4f5 留档未采用"
+          }
+        ]
+      }
+    },
+    "panel.ai_log_title_fill": {
+      "path": "res://assets/ui/button/ai_log_title_fill.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "ai_generated",
+        "shared"
+      ],
+      "nine_slice": null,
+      "usage": "Vesna's Operation Room 标题黑金渐变填充底图（用户授权自行出图、自动审核；配合 data/ui/ai_log_title_mask.png 字形蒙版与 ai_log_title_mask.gdshader 使用）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "auto",
+        "size": "2816x1584",
+        "keying": false,
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/button/ai_log_title_fill.png",
+            "job_id": "imyay5pdg1d232a",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2816,
+              1584
+            ],
+            "final_size": [
+              2816,
+              1584
+            ],
+            "source_sha256": "ab29f8d2124cbee84ec3f5f76d4688f3e734031b1119412986872a4eb7f1a501",
+            "sha256": "ab29f8d2124cbee84ec3f5f76d4688f3e734031b1119412986872a4eb7f1a501",
+            "processing": "none_exact_copy",
+            "note": "用户 2026-12-31 指定标题黑金渐变蒙版艺术字，授权自行出蒙版底图无需再审核；对应字形蒙版为 data/ui/ai_log_title_mask.png（a947fe91…）"
+          }
+        ]
+      }
     }
   }
 }

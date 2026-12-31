@@ -725,6 +725,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# ESC：关卡内菜单（等同主页菜单 + 保存）。放在最前面，对话/演出期间也能呼出。
 	_ensure_pause_menu()
+	# 2026-12-31 全屏 AI 日志：打开期间拦截所有战斗输入（不暂停战斗），ESC 关闭并返回战场。
+	if ai_debug_panel != null and ai_debug_panel.visible:
+		if event.is_action_pressed("ui_cancel"):
+			ai_debug_panel.close_panel()
+		get_viewport().set_input_as_handled()
+		return
 	# 查看单位模式：Esc 先退出查看模式（不打开暂停菜单）
 	if is_inspect_mode_active() and event.is_action_pressed("ui_cancel"):
 		inspect_mode.exit()
@@ -1406,6 +1412,8 @@ func _on_ai_log_toggle_pressed() -> void:
 	_ensure_ai_debug_panel()
 	if ai_debug_panel == null:
 		return
+	if not ai_debug_panel.visible:
+		_close_enemy_intent_panel()
 	ai_debug_panel.toggle()
 	if hud != null:
 		hud.set_ai_log_open(ai_debug_panel.visible)
