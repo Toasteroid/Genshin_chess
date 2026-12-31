@@ -105,3 +105,13 @@
 - 实际地图 crop：`final_crop_A.jpg`（fairy_village_01 97,40）、`final_crop_B.jpg`（betegale_lake_01 3,30）、`final_crop_C.jpg`（winter_palace_01 55,27）、`final_crop_D.jpg`（fairy_village_trainground 6,53）、`final_crop_door.jpg`（fairy_village_01 48,41）；总览 `final_A-D_door_overview.jpg`。
 - 初看：A 顶面石纹偏花/棋盘感；B 与旧棕褐 compactedmachinery 色调差异大（rock 偏雪白）；C 整体偏白、沙袋色不如旧图暖；D 栅栏偏亮、接缝最大 31；门偏灰。均为**第一版材质直接映射**，需用户审后决定重生成哪张/是否调映射（如调 top 材质、换 outer_metal/rock 色调、C 换 sandbag_light、D 换 fence 系列、门换 door_panel 变体）。
 - 未接入游戏；未跑游戏测试；重置卡未再动（累计 26 次调用）。
+
+
+## 9. 第一轮修正（2027-01-01，用户反馈）
+
+- 用户反馈：A 不合格（颜色/立体感/砖木质感）、B 通过、C 不像沙袋要土黄、D 通过、门似乎不对称；并选择：A 重生成材质并调尺度（外表面接近旧图：细白砖/细板、低对比）、门本地强制镜像、C 本地调土黄。
+- **A 的硬 bug**：`A/masks/void` 之前存成了 opaque（反的），导致 A 最终 alpha/映射错误；已修正为透明并重建 A final tiles。另重生成 5 张 A 材质（+5 次调用）：`top_stone` 中深灰低对比石、`side_stone` 中灰、`outer_brick` 细密米白砖、`outer_plank` 细密浅木板、`outer_smooth` 米白灰泥；`trim` 保留。候选 `*_v2_A.png`；母版 `masters/A_v2/`；运行时 `runtime256/A_v2/`；A 最终重建；审核图 `zoom/zoom_A_v2.jpg`、`A_v2_materials.jpg`。
+- **C**：本地把 `sandbag` 调成土黄（`materials_derived/sandbag_ochre_master/256.png`；v3 更沉、低饱和；C 三层共用）；审核图 `zoom/zoom_C_ochre.jpg`。
+- **门**：本地以左半为基准强制左右镜像（`final_tiles/door/door_doorsimple.png`）；审核图 `zoom/zoom_door_mirror.jpg`。
+- 调用：A v2 5 张（全部 attempt 1）；累计 **31 次**（26+5），按 144 口径余 **113**；B/D 未动。
+- 待用户再审 A v2 / C v3 / 门镜像；通过后再更新总览/最终验证；仍未接入。

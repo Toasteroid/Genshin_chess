@@ -33,3 +33,6 @@
 
 
 - 2027-01-01 续：最终材质已映射本地 `final_tiles/`，并出实际地图 crop 总览 `final_A-D_door_overview.jpg`；待用户看图决定重生成/换料；仍未接入。
+
+
+- 2027-01-01 第一轮修正：A 的 void mask 反转 bug 已修 + A 重生成 5 张材质（总调用 31，余 113）；C 本地调土黄；门本地镜像；审核图 `final_materials/zoom/zoom_A_v2.jpg`、`zoom_C_ochre.jpg`、`zoom_door_mirror.jpg`。

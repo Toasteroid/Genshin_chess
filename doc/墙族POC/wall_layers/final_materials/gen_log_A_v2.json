@@ -1,0 +1,32 @@
+[
+  {
+    "id": "top_stone",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c403f980bf6c914c37125edcaa69"
+  },
+  {
+    "id": "side_stone",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c41e64b58568679f1ffd9018ee36"
+  },
+  {
+    "id": "outer_brick",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c42fc0cc3b53cfc01c160e2ab7a8"
+  },
+  {
+    "id": "outer_plank",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c4402df48fd2b1a167d487fa23f2"
+  },
+  {
+    "id": "outer_smooth",
+    "ok": true,
+    "attempt": 1,
+    "rid": "0785c451f523394b3e672213b4ae77dc"
+  }
+]

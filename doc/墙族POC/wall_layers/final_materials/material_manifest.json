@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FINAL MATERIALS v1 mapped to masks locally; final tiles + actual map crops generated; pending user visual review; NOT integrated into game; no extra API calls",
+  "status": "FIX ROUND 1: A void mask bug fixed + A v2 5 materials regenerated; C local ochre v3; door local mirror; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -444,5 +444,27 @@
     ],
     "overview": "final_A-D_door_overview.jpg",
     "api_calls_this_step": 0
+  },
+  "fix_round_1": {
+    "a_void_mask_bug": "A/masks/void 之前存成了 opaque（反的），已修正并重建 A final tiles/zoom",
+    "a_v2": {
+      "regenerated": [
+        "top_stone",
+        "side_stone",
+        "outer_brick",
+        "outer_plank",
+        "outer_smooth"
+      ],
+      "calls": 5,
+      "prompt": "低对比、细白砖/细板、灰石接近旧图；top 中深灰 / side 中灰 / outer 浅色；trim 保留",
+      "masters": "masters/A_v2/",
+      "runtime": "runtime256/A_v2/",
+      "candidates": "candidates/*_v2_A.png"
+    },
+    "c_v3": "本地把 sandbag 调土黄（materials_derived/sandbag_ochre_*；C 三层共用；未耗 API）",
+    "door": "本地强制左右镜像（final_tiles/door/door_doorsimple.png；未耗 API）",
+    "calls_used_total": 31,
+    "spare_if_quota_144": 113,
+    "note": "A v2 重生成 5 张；其余零 API"
   }
 }
