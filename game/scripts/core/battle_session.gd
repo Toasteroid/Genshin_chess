@@ -55,6 +55,11 @@ var _event_history: Array = []
 var _phase: int = Phase.NEED_TURN_START
 var _current_unit: UnitState = null
 var _unit_turn: UnitTurnAction = null
+## P5+ 看板遥测：只读观察者信号（payload 字段固定；无监听者时零额外状态变化）。
+signal telemetry_event(payload: Dictionary)
+var _telemetry_seq: int = 0
+var _telemetry_last_action_seq: int = -1
+var _telemetry_end_turn_key: String = ""
 ## 【威权时代】额外回合调度（vol5 元帅被动）：状态所有者是 core/authority_era_turn.gd
 var _authority_era: AuthorityEraTurn = AuthorityEraTurn.new()
 var _over: bool = false
@@ -270,14 +275,52 @@ func submit(action: BattleAction) -> bool:
 		var actor_id: int = _current_unit.unit_id if _current_unit != null else -1
 		_events.append(BattleEvent.make(
 			BattleEvent.Kind.SKILL_USED, actor_id, -1, 0.0, str(action.skill_id)))
+	var submit_actor_id: int = _current_unit.unit_id if _current_unit != null else -1
 	director.push(action)
+	if telemetry_event.get_connections().size() > 0 and submit_actor_id >= 0:
+		_telemetry_seq += 1
+		_telemetry_last_action_seq = _telemetry_seq
+		emit_telemetry({
+			"type": "action", "seq": _telemetry_seq, "round": round_number(),
+			"actor_id": submit_actor_id, "action": action,
+		})
 	return true
 
 
 ## 玩家点「结束回合 / 放弃剩余 AP」。
 func end_turn() -> void:
 	if _unit_turn != null:
+		var already_ended: bool = _unit_turn.is_finished()
 		_unit_turn.request_end_turn()
+		if not already_ended and telemetry_event.get_connections().size() > 0 and _current_unit != null and _current_unit.side == UnitState.Side.PLAYER:
+			var end_key: String = "%d:%d" % [round_number(), _current_unit.unit_id]
+			if _telemetry_end_turn_key != end_key:
+				_telemetry_end_turn_key = end_key
+				_telemetry_seq += 1
+				_telemetry_last_action_seq = _telemetry_seq
+				emit_telemetry({
+					"type": "action", "seq": _telemetry_seq, "round": round_number(),
+					"actor_id": _current_unit.unit_id, "action": null, "synthetic": "END_TURN",
+				})
+
+
+## P5+ 遥测观察者入口（看板桥/测试用；不改变战斗状态）。
+func last_action_seq() -> int:
+	return _telemetry_last_action_seq
+
+
+func emit_telemetry(payload: Dictionary) -> void:
+	telemetry_event.emit(payload)
+
+
+func report_ai_decision_telemetry(_scenario: BattleScenario, actor: UnitState, decision: AiDecision,
+		submitted: bool, action_seq: int = -1) -> void:
+	if telemetry_event.get_connections().size() == 0 or actor == null or decision == null:
+		return
+	emit_telemetry({
+		"type": "ai_decision", "round": round_number(), "actor_id": actor.unit_id,
+		"decision": decision, "submitted": submitted, "action_seq": action_seq,
+	})
 
 
 ## 「等待」技能：0 AP，把自己推到本大回合行动轴最末端。

@@ -33,17 +33,22 @@ static func decide(
 	scenario: BattleScenario = null
 ) -> AiDecision:
 	if actor == null or not actor.is_active() or actor_cell.x < 0:
-		return AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
+		var inactive_dec: AiDecision = AiDecision.make(AiDecision.Kind.END_TURN, "inactive")
+		inactive_dec.explain_source = "inactive"
+		return inactive_dec
 
 	# 【威权时代】（vol5 元帅被动）：HP 掉血换来的额外回合，AP 只能用于移动 —— 保持既有规则。
 	if actor.is_move_only_turn():
-		return _authority_era_move(actor, actor_cell, weapon, pathfinder, targets, grid, cell_kind_of, weights)
+		var authority_dec: AiDecision = _authority_era_move(actor, actor_cell, weapon, pathfinder, targets, grid, cell_kind_of, weights)
+		Explainer.attach_diagnostics(authority_dec, actor, scenario, squad_plan, weights, intent_mult, "authority_era_move", [], true)
+		return authority_dec
 
 	# 0) 欠一次连击（0 AP）：必须先打掉，否则回合结束就作废了
 	if actor.has_combo_shot() and weapon != null:
 		var combo: AiDecision = _combo_decision(actor, actor_cell, weapon, targets,
 			grid, cell_kind_of, balance, weights)
 		if combo != null:
+			Explainer.attach_diagnostics(combo, actor, scenario, squad_plan, weights, intent_mult, "combo", [], true)
 			return combo
 
 	var tactical: Dictionary = {}
@@ -101,7 +106,9 @@ static func decide(
 	var decision: AiDecision = result.get("decision", null) as AiDecision
 	if decision == null:
 		push_error("TacticalAi: AiActionPlanner 未返回决策（u%d）" % actor.unit_id)
-		return AiDecision.make(AiDecision.Kind.END_TURN, "planner_error")
+		var err_dec: AiDecision = AiDecision.make(AiDecision.Kind.END_TURN, "planner_error")
+		err_dec.explain_source = "planner_error"
+		return err_dec
 	decision.planned_action = result.get("planned_action", {}) as Dictionary
 	decision.role_id = role_id
 	decision.directive_id = directive
@@ -121,6 +128,7 @@ static func decide(
 			and float(decision.breakdown.get("commitment_plan_bonus", 0.0)) > 0.0001:
 		kept["plan"] = true
 	decision.commitment_kept = kept
+	Explainer.attach_diagnostics(decision, actor, scenario, plan, weights, intent_mult, "planner", result.get("candidates", []) as Array, true)
 	Explainer.enrich(decision, role_id, directive)
 	return decision
 

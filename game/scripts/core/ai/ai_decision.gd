@@ -39,6 +39,15 @@ var score_breakdown: Array[Dictionary] = []
 ## 承诺保持：{target,position,plan}
 var commitment_kept: Dictionary = {"target": false, "position": false, "plan": false}
 
+## P5+ 看板遥测：只读决策诊断（不参与评分/执行/存档/快照；默认空）。
+var explain_weights: Dictionary = {}
+var explain_directive_mul: Dictionary = {}
+var explain_plan: Dictionary = {}
+var explain_tactical: Dictionary = {}
+var explain_candidates: Array[Dictionary] = []
+var explain_source: String = ""
+var explain_gap: float = 0.0
+
 
 static func make(p_kind: int, p_reason: String = "") -> AiDecision:
 	var decision: AiDecision = AiDecision.new()

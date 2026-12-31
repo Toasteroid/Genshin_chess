@@ -106,7 +106,8 @@ func submit_one(session: BattleSession, scenario: BattleScenario, pathfinder: Ba
 			last_submitted = _submit_crouch(session, scenario, actor)
 	if not cycle_decision:
 		_record_commitments(session, scenario, actor, decision, targets, active_weights)
-	_log_ai_decision(session, scenario, actor, decision)
+	var action_seq: int = session.last_action_seq() if (last_submitted and session.has_method("last_action_seq")) else -1
+	_log_ai_decision(session, scenario, actor, decision, action_seq)
 	if cycle_decision and last_submitted:
 		actor.advance_action_cycle()
 	return decision
@@ -167,6 +168,13 @@ func _build_decision(session: BattleSession, scenario: BattleScenario, actor: Un
 			plan, danger, intent_mult, field, scenario
 		)
 	if decision != null:
+		var source_hint: String = "fixed_cycle" if cycle_decision else ""
+		Explainer.fill_missing_diagnostics(decision, actor, scenario, plan, active_weights, intent_mult, source_hint, cycle_decision)
+		if cycle_decision:
+			if not decision.explain_plan.has("action_cycle"):
+				decision.explain_plan["action_cycle"] = actor.action_cycle.duplicate()
+			decision.explain_plan["action_cycle_cursor"] = actor.action_cycle_cursor
+			decision.explain_source = "fixed_cycle"
 		Explainer.enrich(decision, Coord.role_id_of(plan, actor.unit_id), str(plan.get("directive", "")))
 	var inputs: Dictionary = {
 		"targets": targets, "allies": allies, "danger": danger, "field": field,
@@ -242,7 +250,7 @@ func _is_skill_kind(kind: int) -> bool:
 
 ## P4.1：AI 决策日志（写入 BattleScenario.ai_decision_log 并输出 [AI] 控制台结构化行）。
 func _log_ai_decision(session: BattleSession, scenario: BattleScenario, actor: UnitState,
-		decision: AiDecision) -> void:
+		decision: AiDecision, action_seq: int = -1) -> void:
 	if session == null or scenario == null or actor == null or decision == null:
 		return
 	if scenario.ai_decision_log == null:
@@ -251,8 +259,10 @@ func _log_ai_decision(session: BattleSession, scenario: BattleScenario, actor: U
 		decision, maxi(0, session.round_number()), actor.unit_id, last_submitted)
 	if entry.is_empty():
 		push_error("AiDriver: 写入 AI 决策日志失败（u%d）" % actor.unit_id)
-		return
-	print(str(entry.get("label", "")))
+	else:
+		print(str(entry.get("label", "")))
+	if session.has_method("report_ai_decision_telemetry"):
+		session.report_ai_decision_telemetry(scenario, actor, decision, last_submitted, action_seq)
 
 
 ## 路线距离场（本大回合 + 本阵营缓存）：站位打分靠它把「离敌人多远」换算成沿真实路线的距离。

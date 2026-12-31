@@ -205,10 +205,14 @@ static func reason_text(decision: AiDecision) -> String:
 
 
 static func score_items(decision: AiDecision, limit: int = 6) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
 	if decision == null:
-		return out
-	var raw: Dictionary = decision.breakdown
+		return []
+	return score_items_from_breakdown(decision.breakdown, limit)
+
+
+## 把任意 raw breakdown 字典转换成中文评分项（候选解释与选中动作共用同一映射/排序）。
+static func score_items_from_breakdown(raw: Dictionary, limit: int = 6) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for key_v: Variant in raw.keys():
 		var key: String = str(key_v)
 		if META_KEYS.has(key):
@@ -242,6 +246,222 @@ static func score_items(decision: AiDecision, limit: int = 6) -> Array[Dictionar
 	if limit >= 0 and out.size() > limit:
 		return out.slice(0, limit)
 	return out
+
+
+static func _cell_arr(cell: Vector2i) -> Variant:
+	if cell.x < 0 or cell.y < 0:
+		return null
+	return [cell.x, cell.y]
+
+
+static func _int_list(raw: Variant) -> Array:
+	var out: Array = []
+	if raw is Array:
+		for item: Variant in (raw as Array):
+			out.append(int(item))
+	return out
+
+
+## 转成 JSON 安全值：Vector2i/Vector2 -> [x,y]，StringName -> String，字典键转字符串，NaN/Inf -> 0。
+static func to_json_safe(value: Variant) -> Variant:
+	match typeof(value):
+		TYPE_VECTOR2I:
+			var c: Vector2i = value as Vector2i
+			return [c.x, c.y]
+		TYPE_VECTOR2:
+			var v: Vector2 = value as Vector2
+			return [v.x, v.y]
+		TYPE_STRING_NAME:
+			return str(value)
+		TYPE_FLOAT:
+			var f: float = float(value)
+			return 0.0 if (is_nan(f) or is_inf(f)) else f
+		TYPE_ARRAY:
+			var arr: Array = []
+			for item: Variant in (value as Array):
+				arr.append(to_json_safe(item))
+			return arr
+		TYPE_DICTIONARY:
+			var d: Dictionary = {}
+			for k: Variant in (value as Dictionary).keys():
+				d[str(k)] = to_json_safe((value as Dictionary)[k])
+			return d
+		_:
+			return value
+
+
+static func _numeric_terms(raw: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for key_v: Variant in raw.keys():
+		var key: String = str(key_v)
+		if META_KEYS.has(key):
+			continue
+		var value: Variant = raw[key_v]
+		if typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT:
+			var f: float = float(value)
+			if not is_nan(f) and not is_inf(f):
+				out[key] = f
+	return out
+
+
+## 把只读诊断写入 AiDecision（权重/指令倍率/计划/战术/候选排名/来源/分差）；不改变任何决策结果或状态。
+static func attach_diagnostics(decision: AiDecision, actor: Variant, scenario: Variant, plan: Variant,
+		weights: Variant, intent_mult: Variant, source: String = "", candidates: Array = [],
+		force_source: bool = false) -> void:
+	if decision == null:
+		return
+	if decision.explain_weights.is_empty() and weights != null and weights.has_method("to_dict"):
+		var wd: Variant = weights.to_dict()
+		if wd is Dictionary:
+			decision.explain_weights = to_json_safe((wd as Dictionary).duplicate(true))
+	if decision.explain_directive_mul.is_empty() and intent_mult is Dictionary:
+		decision.explain_directive_mul = to_json_safe((intent_mult as Dictionary).duplicate(true))
+	if decision.explain_plan.is_empty():
+		var p: Dictionary = plan if plan is Dictionary else {}
+		var role_id: String = decision.role_id
+		var roles_raw: Variant = p.get("roles", {})
+		if roles_raw is Dictionary and actor != null:
+			var roles: Dictionary = roles_raw as Dictionary
+			var uid_v: Variant = actor.get("unit_id") if actor is Object else null
+			if uid_v != null:
+				if roles.has(uid_v):
+					role_id = str(roles[uid_v])
+				elif roles.has(str(uid_v)):
+					role_id = str(roles[str(uid_v)])
+		var directive_id: String = str(p.get("directive", decision.directive_id))
+		var prim: Variant = {}
+		if actor != null and p.get("primitives", null) is Dictionary:
+			var pm: Dictionary = p["primitives"]
+			var uid_v2: Variant = actor.get("unit_id") if actor is Object else null
+			if uid_v2 != null:
+				if pm.has(uid_v2):
+					prim = pm[uid_v2]
+				elif pm.has(str(uid_v2)):
+					prim = pm[str(uid_v2)]
+		var reason_text_value: String = ""
+		if actor != null and p.get("reasons", null) is Dictionary:
+			var rm: Dictionary = p["reasons"]
+			var uid_v3: Variant = actor.get("unit_id") if actor is Object else null
+			if uid_v3 != null:
+				if rm.has(uid_v3):
+					reason_text_value = str(rm[uid_v3])
+				elif rm.has(str(uid_v3)):
+					reason_text_value = str(rm[str(uid_v3)])
+		decision.explain_plan = {
+			"directive_id": directive_id,
+			"directive_display": directive_display_name(directive_id),
+			"role_id": role_id,
+			"role_display": role_display_name(role_id),
+			"focus_target_id": int(p.get("focus_target_id", -1)),
+			"protect_target_ids": _int_list(p.get("protect_target_ids", [])),
+			"flank_target_id": int(p.get("flank_target_id", -1)),
+			"slot_demands": to_json_safe(p.get("slot_demands", {})),
+			"primitives": to_json_safe(prim),
+			"reason_text": sanitize_for_ui(reason_text_value),
+		}
+		if decision.role_id.is_empty() and not role_id.is_empty():
+			decision.role_id = role_id
+		if decision.directive_id.is_empty() and not directive_id.is_empty():
+			decision.directive_id = directive_id
+	if decision.explain_tactical.is_empty() and scenario != null and scenario.has_method("tactical_of") and actor != null:
+		var tv: Dictionary = {}
+		var raw_t: Variant = scenario.tactical_of(int(actor.get("unit_id")))
+		if raw_t is Dictionary:
+			var vals: Variant = (raw_t as Dictionary).get("values", {})
+			if vals is Dictionary:
+				var vdict: Dictionary = vals as Dictionary
+				for key: String in ["tags", "role_fit", "behaviors", "threat_priority", "enabled_primitives"]:
+					if vdict.has(key):
+						tv[key] = to_json_safe(vdict[key])
+		decision.explain_tactical = tv
+	if not source.is_empty() and (force_source or decision.explain_source.is_empty()):
+		decision.explain_source = source
+	if not candidates.is_empty():
+		var out: Array[Dictionary] = []
+		var limit: int = mini(6, candidates.size())
+		for i: int in range(limit):
+			var c: Variant = candidates[i]
+			if c == null:
+				continue
+			var raw_bd: Variant = c.get("breakdown") if c is Object else null
+			var c_bd: Dictionary = raw_bd if raw_bd is Dictionary else {}
+			var cd_raw: Variant = c.get("decision") if c is Object else null
+			var c_dec: AiDecision = cd_raw as AiDecision if cd_raw is AiDecision else null
+			var dest_raw: Variant = c.get("dest_cell") if c is Object else null
+			var dest_val: Variant = _cell_arr(dest_raw as Vector2i) if dest_raw is Vector2i else null
+			var path_raw: Variant = c.get("path") if c is Object else null
+			var path_len: int = (path_raw as Array).size() if path_raw is Array else 0
+			var entry: Dictionary = {
+				"provider": str(c.get("provider") if c is Object else ""),
+				"kind": int(c.get("kind") if c is Object else 0),
+				"kind_name": AiDecision.kind_name(int(c.get("kind") if c is Object else 0)),
+				"action_text": sanitize_for_ui(action_text(c_dec)) if c_dec != null else str(c.get("provider") if c is Object else ""),
+				"target_unit_id": int(c.get("target_unit_id") if c is Object else -1),
+				"dest_cell": dest_val,
+				"path_len": path_len,
+				"skill_id": str(c.get("skill_id") if c is Object else ""),
+				"skill_label": sanitize_for_ui(str(c.get("skill_label") if c is Object else "")),
+				"score": float(c.get("score") if c is Object else 0.0),
+				"reason": sanitize_for_ui(str(c.get("reason") if c is Object else "")),
+				"selected": i == 0,
+				"score_items": score_items_from_breakdown(c_bd, 8),
+				"formula_terms": _numeric_terms(c_bd),
+			}
+			if c_dec != null and i == 0:
+				entry["planned_action"] = to_json_safe(c_dec.planned_action)
+			out.append(entry)
+		decision.explain_candidates = out
+		decision.explain_gap = maxf(0.0, float(candidates[0].get("score")) - float(candidates[1].get("score"))) if candidates.size() > 1 else 0.0
+
+
+static func fill_missing_diagnostics(decision: AiDecision, actor: Variant, scenario: Variant, plan: Variant,
+		weights: Variant, intent_mult: Variant, source: String = "", force_source: bool = false) -> void:
+	attach_diagnostics(decision, actor, scenario, plan, weights, intent_mult, source, [], force_source)
+
+
+## P5+ 看板遥测：导出只读决策解释数据（自然语言字段 + 权重/公式/候选/计划等程序语言数据）。
+static func telemetry_decision(decision: AiDecision, _actor: Variant = null, _scenario: Variant = null) -> Dictionary:
+	if decision == null:
+		return {}
+	var role_id: String = decision.role_id
+	var directive_id: String = decision.directive_id
+	var fixed_cycle: Dictionary = {}
+	if decision.explain_plan.has("action_cycle"):
+		fixed_cycle = {
+			"action_cycle": to_json_safe(decision.explain_plan.get("action_cycle", [])),
+			"cursor": int(decision.explain_plan.get("action_cycle_cursor", 0)),
+		}
+	return {
+		"kind": decision.kind,
+		"kind_name": AiDecision.kind_name(decision.kind),
+		"action_text": action_text(decision),
+		"reason_code": decision.reason_code,
+		"reason_text": reason_text(decision),
+		"reason": sanitize_for_ui(decision.reason),
+		"target_unit_id": decision.target_unit_id,
+		"dest_cell": _cell_arr(decision.dest_cell),
+		"path": to_json_safe(decision.path),
+		"skill_id": str(decision.skill_id),
+		"skill_label": sanitize_for_ui(decision.skill_label),
+		"skill_target_ids": _int_list(decision.skill_target_ids),
+		"direction": [decision.direction.x, decision.direction.y],
+		"score": decision.score,
+		"role_id": role_id,
+		"role_display": role_display_name(role_id),
+		"directive_id": directive_id,
+		"directive_display": directive_display_name(directive_id),
+		"score_items": score_items(decision, 8),
+		"commitment_kept": to_json_safe(decision.commitment_kept),
+		"planned_action": to_json_safe(decision.planned_action),
+		"weights": to_json_safe(decision.explain_weights),
+		"directive_mul": to_json_safe(decision.explain_directive_mul),
+		"plan": to_json_safe(decision.explain_plan),
+		"tactical": to_json_safe(decision.explain_tactical),
+		"candidates": to_json_safe(decision.explain_candidates),
+		"gap": decision.explain_gap,
+		"source": decision.explain_source,
+		"fixed_cycle": fixed_cycle,
+	}
 
 
 static func enrich(decision: AiDecision, p_role_id: String = "", p_directive_id: String = "") -> void:

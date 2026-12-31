@@ -23,6 +23,7 @@ const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
 const VolumeScopeClass = preload("res://scripts/systems/assembly/volume_scope.gd")
 const AreaWarningLayerClass = preload("res://scripts/ui/battle/area_warning_layer.gd")
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
+const AiDashboardBridgeClass = preload("res://scripts/ui/battle/telemetry/ai_dashboard_bridge.gd")
 ## 表现层：战斗场景骨架 + 玩家操作（UI-02/03/04/04b）。
 ##
 ## 依据：TASKS_BATTLE §1 + A-26（三栏归 BattleHUD）+ A-28（这是正式测试场景）。
@@ -185,6 +186,7 @@ var grid: GridState = null
 var scenario: BattleScenario = null
 var session: BattleSession = null
 var pathfinder: BattlePathfinder = null
+var ai_dashboard_bridge: Node = null
 
 var balance: CombatBalance = null
 var selection: SelectionState = SelectionState.new()
@@ -563,6 +565,7 @@ func _ready() -> void:
 		for message: String in turn_errors:
 			push_error("BattleScene: 读档回填回合态失败：" + message)
 	pathfinder = scenario.make_pathfinder()
+	_setup_ai_dashboard_bridge()
 	# 延迟区域轰炸的预警层（燃烧羽翼等）：只读各单位的 area_strike()，每帧自动对比 pending 状态
 	area_warning = AreaWarningLayerClass.new()
 	area_warning.name = "AreaWarningLayer"
@@ -1525,6 +1528,20 @@ var auto_advance: bool = true
 
 ## 一直推进到「轮到某个我方单位且等输入」为止。
 ## 实现在 battle_presenter.gd（TECH-01）：**全项目唯一集中 await 的地方**（A-05）。
+func _setup_ai_dashboard_bridge() -> void:
+	if ai_dashboard_bridge != null or scenario == null or session == null or pathfinder == null or balance == null:
+		return
+	ai_dashboard_bridge = AiDashboardBridgeClass.new()
+	ai_dashboard_bridge.name = "AiDashboardBridge"
+	add_child(ai_dashboard_bridge)
+	var level_id: String = str(scenario.id)
+	var title: String = level_id
+	if _level_meta is Dictionary:
+		level_id = str(_level_meta.get("id", level_id))
+		title = str(_level_meta.get("name", title))
+	ai_dashboard_bridge.setup(scenario, session, balance, pathfinder, {"level_id": level_id, "title": title})
+
+
 func _advance_until_player_turn() -> void:
 	# 场景没起起来（守卫拒绝/内容错误）时，任何「推进到玩家回合」都必须立刻返回：
 	# 否则测试会在这里无限等待 —— 2026-12-06 三个套件卡死的直接原因。
