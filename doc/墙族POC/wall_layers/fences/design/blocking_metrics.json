@@ -1,0 +1,12 @@
+{
+  "design": "self-defined fence blocking v1: outer=main bright; side=posts/rails; top=top-facing rim 2px@32 of each opaque run; trim=outline/rest + face boundary; void; old only reference",
+  "used": [
+    "Solidfence",
+    "Picket_Planks",
+    "Brickfence_short"
+  ],
+  "pairs_total": 1000,
+  "edge_signature_mismatch_max": 0,
+  "bad_pairs": 0,
+  "note": "blocking only; no materials generated; pending user review"
+}
