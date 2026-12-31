@@ -1,7 +1,7 @@
 {
   "schema": "wall_materials_plan_v1",
   "date": "2027-01-01",
-  "status": "FIX ROUND 6: D exact old alpha restored (no hole filling); holes/notches identical to old; pending user review",
+  "status": "FIX ROUND 7: D clean parts v8 — old alpha + clean part masks (outer light oak/brick, side mid-brown rails/posts, trim dark thin outline), no top rim, no hole filling; pending user review",
   "summary": {
     "used_assets": {
       "walls": {
@@ -529,5 +529,13 @@
     "calls_used_total": 40,
     "spare_if_quota_144": 104,
     "note": "零新增 API；A/C/B/门未动"
+  },
+  "fix_round_7": {
+    "root_cause": "旧栅栏的细/干净不是 alpha 给的，而是内部件（亮尖桩/浅灰柱档/深描边）的清晰分区与明暗给的；我先是 luma+top2px+脏材质碎分块→噪点，后改成整块木头→尖桩+横档黏成肥块；两次都错在“把形状当 alpha”",
+    "v8": "不填孔、不改 alpha、不重画轮廓；干净部件：outer=旧亮部（尖桩/板/砖，浅橡或米白砖）；side=旧亮部155-195（横档/柱，中褐木）；trim=旧暗线+边界（深褐细描边）；top 留空（去掉 top 2px 噪点源）；alpha=旧 alpha；孔洞同旧；材质：浅橡/中褐/深褐/A 米白砖",
+    "review": "zoom/zoom_D_v8_parts.jpg",
+    "calls_used_total": 40,
+    "spare_if_quota_144": 104,
+    "note": "零新增 API；A/C/B/门未动；如用户仍要完全新轮廓，再重画 16 块"
   }
 }

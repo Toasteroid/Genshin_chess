@@ -51,3 +51,6 @@
 
 
 - 2027-01-01 第六轮：D 完全抄旧 alpha（不填孔/不改孔，48 张 alpha 与旧图逐像素一致）；审核 `final_materials/zoom/zoom_D_v7_exactalpha.jpg`；零新增 API（累 40，余 104）。
+
+
+- 2027-01-01 第七轮：D 干净部件 v8（旧 alpha + 浅橡尖桩/中褐柱档/深褐细描边，去掉 top 2px 噪点）；根因=把形状当 alpha；审核 `final_materials/zoom/zoom_D_v8_parts.jpg`；零新增 API（累 40，余 104）。
