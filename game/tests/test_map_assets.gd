@@ -91,7 +91,7 @@ func _initialize() -> void:
 				and imp_text.contains("process/size_limit=0") and imp_text.contains("detect_3d/compress_to=0")):
 			bad_import.append(hd_name)
 	_check("P0 高清导入设置：Lossless + mipmaps + size_limit=0 + detect_3d=0（异常 %s）" % str(bad_import), bad_import.is_empty())
-	# 2026-12-31 P2 植被波：草 15 张 256、树 14 张 512、碎石 3 张 256；旧 32/64 进 rollback。
+	# 2026-12-31 P2 植被波（B2 15 + B3 20 + B4 17）：草 35 张 256、树 14 张 512、碎石 3 张 256；旧 32/64 进 rollback。
 	var hd_grass: int = 0
 	var old_grass: int = 0
 	var hd_tree: int = 0
@@ -116,7 +116,7 @@ func _initialize() -> void:
 				hd_debris += 1
 			else:
 				old_debris += 1
-	_check("P2 草层 HD 256 = 15 / 旧 32 = 26（实际 %d / %d；20 张 B3 + 6 张未上场）" % [hd_grass, old_grass], hd_grass == 15 and old_grass == 26)
+	_check("P2 草层 HD 256 = 35 / 旧 32 = 6（实际 %d / %d；B2 15 + B3 20 已 HD，剩 6 张未上场）" % [hd_grass, old_grass], hd_grass == 35 and old_grass == 6)
 	_check("P2 树层 HD 512 = 14 / 旧 64 = 0（实际 %d / %d）" % [hd_tree, old_tree], hd_tree == 14 and old_tree == 0)
 	_check("P2 碎石 HD 256 = 3 / 旧 32 = 0（实际 %d / %d）" % [hd_debris, old_debris], hd_debris == 3 and old_debris == 0)
 	var p2_manifest_path: String = "res://tools/map_assets/p2_manifest.json"
@@ -144,7 +144,7 @@ func _initialize() -> void:
 				var img2: Image = Image.load_from_file(abs_rt)
 				if img2 == null or img2.get_width() != rt or img2.get_height() != rt:
 					bad_p2.append(path2.get_file() + ":size")
-		_check("P2 清单 32 张齐全、导入/母版/回滚/运行时尺寸一致（异常 %s）" % str(bad_p2), p2_assets.size() == 32 and bad_p2.is_empty())
+		_check("P2 清单 52 张齐全、导入/母版/回滚/运行时尺寸一致（异常 %s）" % str(bad_p2), p2_assets.size() == 52 and bad_p2.is_empty())
 	var debris_names: Array[String] = []
 	for entry: Dictionary in assets:
 		if str(entry.get("layer_hint", "")) == "debris":

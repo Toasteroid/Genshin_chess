@@ -152,8 +152,8 @@ func _test_negatives(table: Dictionary, assets: Array) -> void:
 		if str(asset["path"]).begins_with("res://assets/ui/plant/"):
 			plant_assets.append(asset)
 	var report: Dictionary = AssetDeclarations.audit(broken, plant_assets)
-	# P2 后：plant_decor(32) 只剩 26 张旧草（20 张 B3 已上场 + 6 张未上场）；256 高清草走 plant_decor_hd，树走 tree_hd。
-	_eq("反例：删掉 plant_decor 后未声明数量", (report["unmatched"] as Array).size(), 26)
+	# B3 接入后：plant_decor(32) 只剩 6 张未上场旧草；256 高清草（B2 15 + B3 20）走 plant_decor_hd，树走 tree_hd。
+	_eq("反例：删掉 plant_decor 后未声明数量", (report["unmatched"] as Array).size(), 6)
 	# 5) 合法条目必须返回空串（与反例成对，防止"永远报错"的假通过）
 	_eq("正例：合法条目无错误",
 		AssetDeclarations.validate(table, {"kind": "OPEN"}, Vector2i(32, 32)), "")

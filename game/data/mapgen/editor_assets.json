@@ -643,8 +643,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/agave/agavea.png",
@@ -660,8 +660,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/ambrosia/ambrosia.png",
@@ -745,8 +745,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/astragalus/astragalusc.png",
@@ -796,8 +796,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/cornimmature/cornplanta.png",
@@ -813,8 +813,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/cornplant/cornplanta.png",
@@ -830,8 +830,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/cottonimmature/cottonplant.png",
@@ -847,8 +847,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/cottonplant/cottonplant.png",
@@ -864,8 +864,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/dandelion/dandelion.png",
@@ -915,8 +915,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/daylily/daylily.png",
@@ -932,8 +932,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/devilstrand/devilstrand.png",
@@ -1017,8 +1017,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/hopsplant/hopsplanta.png",
@@ -1051,8 +1051,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/moss/mossb.png",
@@ -1102,8 +1102,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/pincushioncactus/pincushioncactus.png",
@@ -1136,8 +1136,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/potatoplant/potatoplant.png",
@@ -1153,8 +1153,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/psychoidplant/psychoidplanta.png",
@@ -1204,8 +1204,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/riceplant/riceplanta.png",
@@ -1221,8 +1221,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/rose/rosea.png",
@@ -1289,8 +1289,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/smokeleafplant/smokeleafplanta.png",
@@ -1306,8 +1306,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/strawberryimmature/strawberryplant.png",
@@ -1323,8 +1323,8 @@
           "layer": "grass",
           "kind": "OPEN",
           "door": false,
-          "w": 1,
-          "h": 1,
+          "w": 8,
+          "h": 8,
           "pieces": [
             {
               "file": "assets/ui/plant/strawberryplant/strawberryplant.png",

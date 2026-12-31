@@ -1,0 +1,282 @@
+[
+  {
+    "id": "rosea",
+    "prompt_id": "P2_rosea",
+    "path": "res://assets/ui/plant/rose/rosea.png",
+    "old_path": "assets/ui/plant/rose/rosea.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\rosea.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\rosea_old512.png"
+  },
+  {
+    "id": "ambrosia",
+    "prompt_id": "P2_ambrosia",
+    "path": "res://assets/ui/plant/ambrosia/ambrosia.png",
+    "old_path": "assets/ui/plant/ambrosia/ambrosia.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\ambrosia.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\ambrosia_old512.png"
+  },
+  {
+    "id": "astragalusc",
+    "prompt_id": "P2_astragalusc",
+    "path": "res://assets/ui/plant/astragalus/astragalusc.png",
+    "old_path": "assets/ui/plant/astragalus/astragalusc.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\astragalusc.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\astragalusc_old512.png"
+  },
+  {
+    "id": "agavea",
+    "prompt_id": "P2_agavea",
+    "path": "res://assets/ui/plant/agave/agavea.png",
+    "old_path": "assets/ui/plant/agave/agavea.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\agavea.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\agavea_old512.png"
+  },
+  {
+    "id": "daylily",
+    "prompt_id": "P2_daylily",
+    "path": "res://assets/ui/plant/daylily/daylily.png",
+    "old_path": "assets/ui/plant/daylily/daylily.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\daylily.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\daylily_old512.png"
+  },
+  {
+    "id": "dandelion",
+    "prompt_id": "P2_dandelion",
+    "path": "res://assets/ui/plant/dandelion/dandelion.png",
+    "old_path": "assets/ui/plant/dandelion/dandelion.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\dandelion.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\dandelion_old512.png"
+  },
+  {
+    "id": "riceplanta",
+    "prompt_id": "P2_riceplanta",
+    "path": "res://assets/ui/plant/riceplant/riceplanta.png",
+    "old_path": "assets/ui/plant/riceplant/riceplanta.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\riceplanta.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\riceplanta_old512.png"
+  },
+  {
+    "id": "cornplanta",
+    "prompt_id": "P2_cornplanta",
+    "path": "res://assets/ui/plant/cornplant/cornplanta.png",
+    "old_path": "assets/ui/plant/cornplant/cornplanta.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\cornplanta.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\cornplanta_old512.png"
+  },
+  {
+    "id": "psychoidplanta",
+    "prompt_id": "P2_psychoidplanta",
+    "path": "res://assets/ui/plant/psychoidplant/psychoidplanta.png",
+    "old_path": "assets/ui/plant/psychoidplant/psychoidplanta.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\psychoidplanta.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\psychoidplanta_old512.png"
+  },
+  {
+    "id": "smokeleafplanta",
+    "prompt_id": "P2_smokeleafplanta",
+    "path": "res://assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+    "old_path": "assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\smokeleafplanta.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\smokeleafplanta_old512.png"
+  },
+  {
+    "id": "devilstrand",
+    "prompt_id": "P2_devilstrand",
+    "path": "res://assets/ui/plant/devilstrand/devilstrand.png",
+    "old_path": "assets/ui/plant/devilstrand/devilstrand.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\devilstrand.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\devilstrand_old512.png"
+  },
+  {
+    "id": "hopsplanta",
+    "prompt_id": "P2_hopsplanta",
+    "path": "res://assets/ui/plant/hopsplant/hopsplanta.png",
+    "old_path": "assets/ui/plant/hopsplant/hopsplanta.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\hopsplanta.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\hopsplanta_old512.png"
+  },
+  {
+    "id": "strawberryplant",
+    "prompt_id": "P2_strawberryplant",
+    "path": "res://assets/ui/plant/strawberryplant/strawberryplant.png",
+    "old_path": "assets/ui/plant/strawberryplant/strawberryplant.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\strawberryplant.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\strawberryplant_old512.png"
+  },
+  {
+    "id": "cottonimmature",
+    "prompt_id": "P2_cottonimmature",
+    "path": "res://assets/ui/plant/cottonimmature/cottonplant.png",
+    "old_path": "assets/ui/plant/cottonimmature/cottonplant.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\cottonimmature.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\cottonimmature_old512.png"
+  },
+  {
+    "id": "cornimmature",
+    "prompt_id": "P2_cornimmature",
+    "path": "res://assets/ui/plant/cornimmature/cornplanta.png",
+    "old_path": "assets/ui/plant/cornimmature/cornplanta.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\cornimmature.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\cornimmature_old512.png"
+  },
+  {
+    "id": "strawberryimmature",
+    "prompt_id": "P2_strawberryimmature",
+    "path": "res://assets/ui/plant/strawberryimmature/strawberryplant.png",
+    "old_path": "assets/ui/plant/strawberryimmature/strawberryplant.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\strawberryimmature.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\strawberryimmature_old512.png"
+  },
+  {
+    "id": "potatoplant",
+    "prompt_id": "P2_potatoplant",
+    "path": "res://assets/ui/plant/potatoplant/potatoplant.png",
+    "old_path": "assets/ui/plant/potatoplant/potatoplant.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\potatoplant.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\potatoplant_old512.png"
+  },
+  {
+    "id": "cottonplant",
+    "prompt_id": "P2_cottonplant",
+    "path": "res://assets/ui/plant/cottonplant/cottonplant.png",
+    "old_path": "assets/ui/plant/cottonplant/cottonplant.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\cottonplant.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\cottonplant_old512.png"
+  },
+  {
+    "id": "pincushioncactus",
+    "prompt_id": "P2_pincushioncactus",
+    "path": "res://assets/ui/plant/pincushioncactus/pincushioncactus.png",
+    "old_path": "assets/ui/plant/pincushioncactus/pincushioncactus.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\pincushioncactus.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\pincushioncactus_old512.png"
+  },
+  {
+    "id": "mossb",
+    "prompt_id": "P2_mossb",
+    "path": "res://assets/ui/plant/moss/mossb.png",
+    "old_path": "assets/ui/plant/moss/mossb.png",
+    "kind": "grass",
+    "batch": "B3",
+    "runtime_size": [
+      256,
+      256
+    ],
+    "prompt_file": "doc\\B3低频草_样张\\prompts\\mossb.txt",
+    "ref_old": "doc\\B3低频草_样张\\refs\\mossb_old512.png"
+  }
+]

@@ -1197,8 +1197,729 @@
         "rollback": "31e3f6912a14adcd360cc0f55434b97de7dabebcef5336f991db8017b3acfee6",
         "runtime": "8baf3d5b7f987723b421bf7341ddac82933fec0a410e58cdfb0cbc3fa47aa107"
       }
+    },
+    {
+      "prompt_id": "P2_rosea",
+      "id": "rosea",
+      "path": "res://assets/ui/plant/rose/rosea.png",
+      "old_path": "assets/ui/plant/rose/rosea.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/rosea.png",
+      "lod_rel": "p2/grass/rosea_lod256.png",
+      "rollback_rel": "p2/grass/rosea.png",
+      "runtime_rel": "res://assets/ui/plant/rose/rosea.png",
+      "job_id": "imybkls68ad475f",
+      "job_name": "B3低频草_rosea_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "28d26710bb4127ac6f1431c3f32ca0ce5ad20ad5740dbf760a3a1c36545bf58b",
+        "lod": "7b833f2b2dcd38796c8ec3e4abcdd9b6024c7478c21ffb0876bbf33297714e63",
+        "rollback": "694490144df57383eab49535d9b70887686432d55f39f847a5973514670b4828",
+        "runtime": "7b833f2b2dcd38796c8ec3e4abcdd9b6024c7478c21ffb0876bbf33297714e63"
+      }
+    },
+    {
+      "prompt_id": "P2_ambrosia",
+      "id": "ambrosia",
+      "path": "res://assets/ui/plant/ambrosia/ambrosia.png",
+      "old_path": "assets/ui/plant/ambrosia/ambrosia.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/ambrosia.png",
+      "lod_rel": "p2/grass/ambrosia_lod256.png",
+      "rollback_rel": "p2/grass/ambrosia.png",
+      "runtime_rel": "res://assets/ui/plant/ambrosia/ambrosia.png",
+      "job_id": "imybkls6haf22bc",
+      "job_name": "B3低频草_ambrosia_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "6622eec64d7fbd74c6932edb746b282919640d2fef39cb27bbf2d28135c9a02e",
+        "lod": "8476800d4a8067f8e960172ab118fe311936e4a9b3f64c89257ce4171647e2b5",
+        "rollback": "709867943afd9b7f3a4cf0a3e82b269dfc99091bc1df826e57588d424999436a",
+        "runtime": "8476800d4a8067f8e960172ab118fe311936e4a9b3f64c89257ce4171647e2b5"
+      }
+    },
+    {
+      "prompt_id": "P2_astragalusc",
+      "id": "astragalusc",
+      "path": "res://assets/ui/plant/astragalus/astragalusc.png",
+      "old_path": "assets/ui/plant/astragalus/astragalusc.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/astragalusc.png",
+      "lod_rel": "p2/grass/astragalusc_lod256.png",
+      "rollback_rel": "p2/grass/astragalusc.png",
+      "runtime_rel": "res://assets/ui/plant/astragalus/astragalusc.png",
+      "job_id": "imybkls6n46fae9",
+      "job_name": "B3低频草_astragalusc_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "757f73406fb3b5d54bee43599ff3824d2cf8c365df9b07936051df590325e7a3",
+        "lod": "6fe555e342819d83f9a587c94f3669ac795ef2b35a27589dc157bef79b8c9d87",
+        "rollback": "dc3c0fdbc7fd95445dfa7c188b265e13b25d429a4d7d00e0218e3502ef40ada2",
+        "runtime": "6fe555e342819d83f9a587c94f3669ac795ef2b35a27589dc157bef79b8c9d87"
+      }
+    },
+    {
+      "prompt_id": "P2_agavea",
+      "id": "agavea",
+      "path": "res://assets/ui/plant/agave/agavea.png",
+      "old_path": "assets/ui/plant/agave/agavea.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/agavea.png",
+      "lod_rel": "p2/grass/agavea_lod256.png",
+      "rollback_rel": "p2/grass/agavea.png",
+      "runtime_rel": "res://assets/ui/plant/agave/agavea.png",
+      "job_id": "imybkls6s9cf94c",
+      "job_name": "B3低频草_agavea_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "1852e2e04bfc2936fc443c9d29972f0e18f47163e5597181c8854c634be69c45",
+        "lod": "3ed6625461b0f4b81e35ec3f57a06640509ff656a404be87098de3c9c5d0306d",
+        "rollback": "d2910d8b45855d970bf3b4c44c0bb2792f81aa53fa11788cebfd5a498ad29277",
+        "runtime": "3ed6625461b0f4b81e35ec3f57a06640509ff656a404be87098de3c9c5d0306d"
+      }
+    },
+    {
+      "prompt_id": "P2_daylily",
+      "id": "daylily",
+      "path": "res://assets/ui/plant/daylily/daylily.png",
+      "old_path": "assets/ui/plant/daylily/daylily.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/daylily.png",
+      "lod_rel": "p2/grass/daylily_lod256.png",
+      "rollback_rel": "p2/grass/daylily.png",
+      "runtime_rel": "res://assets/ui/plant/daylily/daylily.png",
+      "job_id": "imybkls6xf1b476",
+      "job_name": "B3低频草_daylily_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "34f643b429a66b52eeeeb25df2d7897f1477a05ca8e6fb66cfd904536b61deb0",
+        "lod": "9fed4c6f4edee9703ca93188a3c801487b6baa6aea42f8430aabd309a95d231a",
+        "rollback": "7077956c1a8989d48ea289c648daba3895f975b46ddacac31008f3587a55f568",
+        "runtime": "9fed4c6f4edee9703ca93188a3c801487b6baa6aea42f8430aabd309a95d231a"
+      }
+    },
+    {
+      "prompt_id": "P2_dandelion",
+      "id": "dandelion",
+      "path": "res://assets/ui/plant/dandelion/dandelion.png",
+      "old_path": "assets/ui/plant/dandelion/dandelion.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/dandelion.png",
+      "lod_rel": "p2/grass/dandelion_lod256.png",
+      "rollback_rel": "p2/grass/dandelion.png",
+      "runtime_rel": "res://assets/ui/plant/dandelion/dandelion.png",
+      "job_id": "imybkls739a8467",
+      "job_name": "B3低频草_dandelion_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "d99e0b29fb5dc3aa4681244bf0be6f644c09a19bff09389db6659545e3956b99",
+        "lod": "28871a172994647724374adf1902ef91a4ac24f44f9376f3824545351c09fbf1",
+        "rollback": "4bf2ec21d18baa7929a87439575218215ba87c914a05a25aedc316f461ea8c00",
+        "runtime": "28871a172994647724374adf1902ef91a4ac24f44f9376f3824545351c09fbf1"
+      }
+    },
+    {
+      "prompt_id": "P2_riceplanta",
+      "id": "riceplanta",
+      "path": "res://assets/ui/plant/riceplant/riceplanta.png",
+      "old_path": "assets/ui/plant/riceplant/riceplanta.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/riceplanta.png",
+      "lod_rel": "p2/grass/riceplanta_lod256.png",
+      "rollback_rel": "p2/grass/riceplanta.png",
+      "runtime_rel": "res://assets/ui/plant/riceplant/riceplanta.png",
+      "job_id": "imybkls79bbf417",
+      "job_name": "B3低频草_riceplanta_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "70bccf8d60c630c6296229bc3c4d42dad3bf5f09560cb95d42b03e2bffad0e35",
+        "lod": "b010b9a19e0f545473dd9800095c8e7d73bb74f3bd00e95fbc36f1045818c9a3",
+        "rollback": "152c428066ba1ce1ed746ee168a1a9f0d9f146cd62826741d6e7e00324e63740",
+        "runtime": "b010b9a19e0f545473dd9800095c8e7d73bb74f3bd00e95fbc36f1045818c9a3"
+      }
+    },
+    {
+      "prompt_id": "P2_cornplanta",
+      "id": "cornplanta",
+      "path": "res://assets/ui/plant/cornplant/cornplanta.png",
+      "old_path": "assets/ui/plant/cornplant/cornplanta.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/cornplanta.png",
+      "lod_rel": "p2/grass/cornplanta_lod256.png",
+      "rollback_rel": "p2/grass/cornplanta.png",
+      "runtime_rel": "res://assets/ui/plant/cornplant/cornplanta.png",
+      "job_id": "imybkls7ef414c2",
+      "job_name": "B3低频草_cornplanta_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "64e821ec920eae2ca39424c732505cc1cf20cdbd080a78b200c303030812ba08",
+        "lod": "e759ec04bbfe2b55be206d84cfd0b487dfc53095da0ef7ef062f6c8babb298ce",
+        "rollback": "83ca3fe04fb8e37bcfae291980b1204f52f9111b3c2d0c5328d7a906cc00e379",
+        "runtime": "e759ec04bbfe2b55be206d84cfd0b487dfc53095da0ef7ef062f6c8babb298ce"
+      }
+    },
+    {
+      "prompt_id": "P2_psychoidplanta",
+      "id": "psychoidplanta",
+      "path": "res://assets/ui/plant/psychoidplant/psychoidplanta.png",
+      "old_path": "assets/ui/plant/psychoidplant/psychoidplanta.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/psychoidplanta.png",
+      "lod_rel": "p2/grass/psychoidplanta_lod256.png",
+      "rollback_rel": "p2/grass/psychoidplanta.png",
+      "runtime_rel": "res://assets/ui/plant/psychoidplant/psychoidplanta.png",
+      "job_id": "imybkls7j0c993b",
+      "job_name": "B3低频草_psychoidplanta_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "b11a0d74e354cd4d21f881b6201ba5d6f402490a74ebd9989b75c22b7f9dfb85",
+        "lod": "74f1e630fe2c3f22dc9c0e756c1f5fb4cfddfc10a816296ec61de6c8b2c57e18",
+        "rollback": "b4cd47bf0b07c3a2771d5bb6bcccd5280e372e6bc6754e265f1b93d0f5cf9392",
+        "runtime": "74f1e630fe2c3f22dc9c0e756c1f5fb4cfddfc10a816296ec61de6c8b2c57e18"
+      }
+    },
+    {
+      "prompt_id": "P2_smokeleafplanta",
+      "id": "smokeleafplanta",
+      "path": "res://assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+      "old_path": "assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/smokeleafplanta.png",
+      "lod_rel": "p2/grass/smokeleafplanta_lod256.png",
+      "rollback_rel": "p2/grass/smokeleafplanta.png",
+      "runtime_rel": "res://assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+      "job_id": "imybkls7p69a297",
+      "job_name": "B3低频草_smokeleafplanta_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "8d4e88952b122a109eb9b67f530c69857f0858f5febfbe4c6d3c393bb2ff4b27",
+        "lod": "4a581c74aa7e6a1146252faed54bd93e50ea1b401c67972ae45eecd8b7712371",
+        "rollback": "e81c459db937fd09d59036f7095e50e92fd1059407b3bdfbf821ceddd04d91ce",
+        "runtime": "4a581c74aa7e6a1146252faed54bd93e50ea1b401c67972ae45eecd8b7712371"
+      }
+    },
+    {
+      "prompt_id": "P2_devilstrand",
+      "id": "devilstrand",
+      "path": "res://assets/ui/plant/devilstrand/devilstrand.png",
+      "old_path": "assets/ui/plant/devilstrand/devilstrand.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/devilstrand.png",
+      "lod_rel": "p2/grass/devilstrand_lod256.png",
+      "rollback_rel": "p2/grass/devilstrand.png",
+      "runtime_rel": "res://assets/ui/plant/devilstrand/devilstrand.png",
+      "job_id": "imybkls7ud7eb57",
+      "job_name": "B3低频草_devilstrand_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "ed0b3a1335366dd06a8bac6c4366c323b22990af45ccdb3bdf131904ffbdbcdb",
+        "lod": "5dcdd8f82b7a975471678954f8a127eda4e5e3a2a45942ab666199d7fc5d2b3a",
+        "rollback": "6c46551ac67110e2ee973e063835e0ce83fce4e05ba25f8bc71d16cdfd0b0b79",
+        "runtime": "5dcdd8f82b7a975471678954f8a127eda4e5e3a2a45942ab666199d7fc5d2b3a"
+      }
+    },
+    {
+      "prompt_id": "P2_hopsplanta",
+      "id": "hopsplanta",
+      "path": "res://assets/ui/plant/hopsplant/hopsplanta.png",
+      "old_path": "assets/ui/plant/hopsplant/hopsplanta.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/hopsplanta.png",
+      "lod_rel": "p2/grass/hopsplanta_lod256.png",
+      "rollback_rel": "p2/grass/hopsplanta.png",
+      "runtime_rel": "res://assets/ui/plant/hopsplant/hopsplanta.png",
+      "job_id": "imybkls7zb17e6b",
+      "job_name": "B3低频草_hopsplanta_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "81f6bd07702325a155d797b4c8f2f696a6d66be1262db9014686107e97eb9dd1",
+        "lod": "6a2ff30f0889d8e63625974a0c76be28021c9c2724cae639b00d67d7c73a0dbd",
+        "rollback": "60471248a2fd50b4a086a61057956892246caf5e99d50f26453f71b187045829",
+        "runtime": "6a2ff30f0889d8e63625974a0c76be28021c9c2724cae639b00d67d7c73a0dbd"
+      }
+    },
+    {
+      "prompt_id": "P2_strawberryplant",
+      "id": "strawberryplant",
+      "path": "res://assets/ui/plant/strawberryplant/strawberryplant.png",
+      "old_path": "assets/ui/plant/strawberryplant/strawberryplant.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/strawberryplant.png",
+      "lod_rel": "p2/grass/strawberryplant_lod256.png",
+      "rollback_rel": "p2/grass/strawberryplant.png",
+      "runtime_rel": "res://assets/ui/plant/strawberryplant/strawberryplant.png",
+      "job_id": "imybkls842651b1",
+      "job_name": "B3低频草_strawberryplant_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "532b6505cc7f026ec046b598846cc236f81f4e1ff3b65c399a7a4dc1028292fd",
+        "lod": "8b317ea9cf7c0400b35baeadf91e86124f42fbf3f3a3de7aa31e61e256f08f23",
+        "rollback": "f708b63d66dc5179c89970437cf9bf57539eabe3375f8a058798b642bf40c979",
+        "runtime": "8b317ea9cf7c0400b35baeadf91e86124f42fbf3f3a3de7aa31e61e256f08f23"
+      }
+    },
+    {
+      "prompt_id": "P2_cottonimmature",
+      "id": "cottonimmature",
+      "path": "res://assets/ui/plant/cottonimmature/cottonplant.png",
+      "old_path": "assets/ui/plant/cottonimmature/cottonplant.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/cottonimmature.png",
+      "lod_rel": "p2/grass/cottonimmature_lod256.png",
+      "rollback_rel": "p2/grass/cottonimmature.png",
+      "runtime_rel": "res://assets/ui/plant/cottonimmature/cottonplant.png",
+      "job_id": "imybkls89f48dd1",
+      "job_name": "B3低频草_cottonimmature_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "41712b061ec702252e96d4b1abe583866e4c1a4c2c1d0a3f26f0eda57263410f",
+        "lod": "312181e99b2687231ba77dfa37ac3500bdb1c1717adadb9067a399f88f0fd885",
+        "rollback": "cd7b0aa10e65bcacfdb4f29d62c6ebe867e45ebd8fd7401c8a0f48a14000592e",
+        "runtime": "312181e99b2687231ba77dfa37ac3500bdb1c1717adadb9067a399f88f0fd885"
+      }
+    },
+    {
+      "prompt_id": "P2_cornimmature",
+      "id": "cornimmature",
+      "path": "res://assets/ui/plant/cornimmature/cornplanta.png",
+      "old_path": "assets/ui/plant/cornimmature/cornplanta.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/cornimmature.png",
+      "lod_rel": "p2/grass/cornimmature_lod256.png",
+      "rollback_rel": "p2/grass/cornimmature.png",
+      "runtime_rel": "res://assets/ui/plant/cornimmature/cornplanta.png",
+      "job_id": "imybkls8dae3c8c",
+      "job_name": "B3低频草_cornimmature_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "d29bee27ff95eaca538d22ca6988d4681045e757751f943f90649a7fe51510bd",
+        "lod": "9134cd103ad6e9dbcbcc17197011ebe8a51ca356706b40a7b83b3b2e9bdfce36",
+        "rollback": "181d712e43202a7e5a120fe73d12666dde8938131e36185a2fb05be358bc3f50",
+        "runtime": "9134cd103ad6e9dbcbcc17197011ebe8a51ca356706b40a7b83b3b2e9bdfce36"
+      }
+    },
+    {
+      "prompt_id": "P2_strawberryimmature",
+      "id": "strawberryimmature",
+      "path": "res://assets/ui/plant/strawberryimmature/strawberryplant.png",
+      "old_path": "assets/ui/plant/strawberryimmature/strawberryplant.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/strawberryimmature.png",
+      "lod_rel": "p2/grass/strawberryimmature_lod256.png",
+      "rollback_rel": "p2/grass/strawberryimmature.png",
+      "runtime_rel": "res://assets/ui/plant/strawberryimmature/strawberryplant.png",
+      "job_id": "imybkls8ie49dbd",
+      "job_name": "B3低频草_strawberryimmature_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "b7d290b83e7a094fe45dc93840da4d218175e9202422a9b53a658582a2677524",
+        "lod": "5c263e219746153ae3fbfedca7caa2db47a26882e9008a9402896fa3d50d29da",
+        "rollback": "3a60ea7b67090f823ce644179a65d9718cc6aeced72dca62092159c89e38a9e9",
+        "runtime": "5c263e219746153ae3fbfedca7caa2db47a26882e9008a9402896fa3d50d29da"
+      }
+    },
+    {
+      "prompt_id": "P2_potatoplant",
+      "id": "potatoplant",
+      "path": "res://assets/ui/plant/potatoplant/potatoplant.png",
+      "old_path": "assets/ui/plant/potatoplant/potatoplant.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/potatoplant.png",
+      "lod_rel": "p2/grass/potatoplant_lod256.png",
+      "rollback_rel": "p2/grass/potatoplant.png",
+      "runtime_rel": "res://assets/ui/plant/potatoplant/potatoplant.png",
+      "job_id": "imybkls8n3e7495",
+      "job_name": "B3低频草_potatoplant_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "5112f499dca25c5d8b9c109896eb17a2093d4d9d95568b8284688adc714bdc6e",
+        "lod": "8145bd097bfd4cd819da2e7ad2683cf1448c1078324486094ebdbcc6a89dd4f9",
+        "rollback": "17828b6476c28c74ec8acc68fa26dd0920c4b89911fb549c1bccf36d138e5929",
+        "runtime": "8145bd097bfd4cd819da2e7ad2683cf1448c1078324486094ebdbcc6a89dd4f9"
+      }
+    },
+    {
+      "prompt_id": "P2_cottonplant",
+      "id": "cottonplant",
+      "path": "res://assets/ui/plant/cottonplant/cottonplant.png",
+      "old_path": "assets/ui/plant/cottonplant/cottonplant.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/cottonplant.png",
+      "lod_rel": "p2/grass/cottonplant_lod256.png",
+      "rollback_rel": "p2/grass/cottonplant.png",
+      "runtime_rel": "res://assets/ui/plant/cottonplant/cottonplant.png",
+      "job_id": "imybkls8se82e33",
+      "job_name": "B3低频草_cottonplant_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "283412f6d1c05cd80a572466383ef6d17ea2281a4c3f64b76d4a5e8369c3476b",
+        "lod": "edd95df634ff621ae93f67251e03f08df594fcd54693ea1e4f6d8d6cda04697b",
+        "rollback": "ab44824c0d040fad8c945b7cbb8673c1b77b6d2db789c4201024c10b6a617f15",
+        "runtime": "edd95df634ff621ae93f67251e03f08df594fcd54693ea1e4f6d8d6cda04697b"
+      }
+    },
+    {
+      "prompt_id": "P2_pincushioncactus",
+      "id": "pincushioncactus",
+      "path": "res://assets/ui/plant/pincushioncactus/pincushioncactus.png",
+      "old_path": "assets/ui/plant/pincushioncactus/pincushioncactus.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/pincushioncactus.png",
+      "lod_rel": "p2/grass/pincushioncactus_lod256.png",
+      "rollback_rel": "p2/grass/pincushioncactus.png",
+      "runtime_rel": "res://assets/ui/plant/pincushioncactus/pincushioncactus.png",
+      "job_id": "imybkls8y740247",
+      "job_name": "B3低频草_pincushioncactus_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "f3f9f8e25e9d18cae51fba2b89906ae7ea8cae9dc210af130ae1aa6470f1c849",
+        "lod": "0f163fdc1396226950d8e58df051c93bf1a9263e1d016fb316f030cc9a8f9c57",
+        "rollback": "e0bdb31998f2abaf8c1e6de44ff6ba723a69884321df7af65ebc47a06ae5615e",
+        "runtime": "0f163fdc1396226950d8e58df051c93bf1a9263e1d016fb316f030cc9a8f9c57"
+      }
+    },
+    {
+      "prompt_id": "P2_mossb",
+      "id": "mossb",
+      "path": "res://assets/ui/plant/moss/mossb.png",
+      "old_path": "assets/ui/plant/moss/mossb.png",
+      "class": "T0",
+      "kind": "grass",
+      "batch": "B3",
+      "original_size": [
+        32,
+        32
+      ],
+      "runtime_size": [
+        256,
+        256
+      ],
+      "master_rel": "p2/grass/mossb.png",
+      "lod_rel": "p2/grass/mossb_lod256.png",
+      "rollback_rel": "p2/grass/mossb.png",
+      "runtime_rel": "res://assets/ui/plant/moss/mossb.png",
+      "job_id": "imybkls93112c5f",
+      "job_name": "B3低频草_mossb_v1",
+      "sample": false,
+      "status": "applied",
+      "runtime_written": true,
+      "old_size": [
+        32,
+        32
+      ],
+      "sha256": {
+        "master": "0604bd76e598b4c6a8ffea34f8afa41d00cbeea7a5cad009d7a3de9d2b4cf9b1",
+        "lod": "06eee1c41eb5467d536081edb2693e9e83d1342e57e3706fdba1167fb2ba085e",
+        "rollback": "9d2814751954f11a900401991ab32e4afacb88276094eb8f4a9ba41ff9e06c46",
+        "runtime": "06eee1c41eb5467d536081edb2693e9e83d1342e57e3706fdba1167fb2ba085e"
+      }
     }
   ],
   "status": "applied",
-  "applied_at": "2026-12-31"
+  "applied_at": "2026-12-31",
+  "b3_applied_at": "2026-12-31"
 }

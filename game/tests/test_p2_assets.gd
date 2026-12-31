@@ -1,6 +1,6 @@
 extends SceneTree
-## P2 植被波（B2 高频草 + B4 树/碎石）接入守卫（2026-12-31）。
-## 守：32 张成品的母版/LOD/运行时/回滚/清单/提示词/任务来源齐全；草 256、树 512、碎石 256；
+## P2 植被波（B2 高频草 + B3 低频草 + B4 树/碎石）接入守卫（2026-12-31）。
+## 守：52 张成品的母版/LOD/运行时/回滚/清单/提示词/任务来源齐全；草 256、树 512、碎石 256；
 ##   旧 32/64 原样进 assets_map_rollback；P0/P1 的 hd_plan/hd_prompts 67 条不被改动。
 
 const PLAN_PATH: String = "res://tools/map_assets/p2_plan.json"
@@ -26,8 +26,9 @@ func _initialize() -> void:
 	_check("plan/prompts/manifest schema_version = 1",
 		int(plan.get("schema_version", 0)) == 1 and int(prompts.get("schema_version", 0)) == 1 and int(manifest.get("schema_version", 0)) == 1)
 	var assets: Array = plan.get("assets", [])
-	_check("P2 计划 32 张（B2 15 + B4 17）", assets.size() == 32)
+	_check("P2 计划 52 张（B2 15 + B3 20 + B4 17）", assets.size() == 52)
 	var b2: int = 0
+	var b3: int = 0
 	var b4: int = 0
 	var bad: Array[String] = []
 	var seen_ids: Dictionary = {}
@@ -35,6 +36,8 @@ func _initialize() -> void:
 		var batch: String = str(a.get("batch", ""))
 		if batch == "B2":
 			b2 += 1
+		elif batch == "B3":
+			b3 += 1
 		elif batch == "B4":
 			b4 += 1
 		var pid: String = str(a.get("prompt_id", ""))
@@ -63,11 +66,11 @@ func _initialize() -> void:
 			bad.append(aid + ":lod")
 		if str(a.get("job_id", "")).is_empty():
 			bad.append(aid + ":job_id")
-	_check("B2 = 15 / B4 = 17（实际 %d / %d）" % [b2, b4], b2 == 15 and b4 == 17)
-	_check("32 张：运行时 256/512、母版 2048、LOD、回滚旧 32/64、prompt/body/job 齐全（异常 %s）" % str(bad), bad.is_empty())
+	_check("B2 = 15 / B3 = 20 / B4 = 17（实际 %d / %d / %d）" % [b2, b3, b4], b2 == 15 and b3 == 20 and b4 == 17)
+	_check("52 张：运行时 256/512、母版 2048、LOD、回滚旧 32/64、prompt/body/job 齐全（异常 %s）" % str(bad), bad.is_empty())
 	_check("P2 参考块与额外负面非空", not str(prompts.get("ref_block", "")).strip_edges().is_empty() and not str(prompts.get("extra_neg", "")).strip_edges().is_empty())
 	var p2_assets: Dictionary = manifest.get("assets", {})
-	_check("P2 manifest 32 条", p2_assets.size() == 32)
+	_check("P2 manifest 52 条（B2 15 + B3 20 + B4 17）", p2_assets.size() == 52)
 	_check("P2 manifest 用户通过记录", not str(manifest.get("user_approval", "")).strip_edges().is_empty())
 	var sample_count: int = 0
 	for a2: Dictionary in assets:

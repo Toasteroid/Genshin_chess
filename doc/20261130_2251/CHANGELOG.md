@@ -2532,3 +2532,13 @@
 - **生成物/指纹**：`asset_index.json`/`tile_colors.json`/`editor_assets.json`/`map_editor.html` 重生成；草 HD 15/旧 32 26、树 HD 14、碎石 HD 3；6 卷 `volume_fingerprints.json` 重签。
 - **守卫/验收**：新增 `test_p2_assets.gd` 15/0；`test_map_assets` 20/0、`test_map_view` 34/0、`test_asset_declarations` 159/0、`test_volume_fingerprints` 25/0、`test_asset_index_fresh` 8/0、`test_generated_data_fresh.mjs` 3/0、Python 59/59；全量 **357 套件 / 12,138 断言 / 0 失败 / WALL 107.4s**（ARCH/FRESH/COMMIT=PASS，SMOKE=0；首次全量因并行导入竞态/负载出现 5 个失败，单独复跑全绿）。`check_volumes -Scope shared` 结果见提交正文/交接。
 - **未验证**：真实窗口游戏内实拍未做（按 1×/2× 场景对比板与 headless 全量为准）。
+
+## 2026-12-31 B3 低频草 20 张高清接入（256；用户“这20张非常好！”）+ 家具旧图视角锁验证
+
+- **用户口径**：B3 20 张审核“这20张非常好！”；B5 家具因三视图反复斜视，用户先停家具、转做 B3；家具格式暂不管。用户另提“旧图上传 + 严格约束视角/轮廓、只允许轮廓内细节/色系”的想法，用 armchair E/S 2 张验证。
+- **B3 生成**：`game_material` image；2048²、count=1、原生透明、auto、无重试；20/20 ready；20 次生成。提示词 = STYLE_BLOCK + P2 参考说明 + body + NEG_BLOCK + 写实/多株/禁项；ref1 style_master、ref2 旧素材 512 放大；样张风格沿用 P2。
+- **B3 门禁**：20/20（`doc/B3低频草_样张/gates.json`）：2048²、四角 alpha≤64、透明 54.9–88.2%、不透明 10.8–43.8%、主体≥450px、水平不触边、底部留白 15–437、中心偏移≤60；`smokeleafplanta` 贴底（15/2048，与旧图满高一致）。
+- **B3 接入**：20 张 LOD 256 回填（旧 32 备份 `assets_map_rollback/p2/grass/`）；`p2_plan.json` 扩 52 条（B2 15 + B3 20 + B4 17）、`p2_prompts.json` 52 bodies、`p2_manifest.json` 52 条；草层 HD 35/旧 32 6；`asset_index`/`editor_assets`/`map_editor.html` 重生成；6 卷指纹重签。
+- **B3 守卫/验收**：`test_p2_assets` 15/0（52 条）、`test_map_assets` 20/0（草 HD 35/旧 6、清单 52）、`test_asset_declarations` 159/0（反例 6）、`test_map_view` 34/0、`test_volume_fingerprints` 25/0、`test_asset_index_fresh` 8/0、`test_generated_data_fresh.mjs` 3/0；全量 **357 套件 / 12,138 断言 / 0 失败 / WALL 116.4s**（ARCH/FRESH/COMMIT=PASS，SMOKE=0）；`check_volumes -Scope shared` 见提交正文/交接。
+- **家具视角锁验证**（2 张，未接入）：E 右侧视 job `imybkyxlr566eb8`（旧 `armchair_side` 作轮廓锁）→ 正侧视成功；S 前视 job `imybkyxlyb50e6b`（旧 `armchair_front` 锁定）→ 仍前右 3/4，锁不住。审核板 `doc/家具波_样张/review_armchair_lock_ES.jpg`；B5 累计 14 次生成（含作废），暂停、未接入。
+- **回滚**：`checkpoint-b3-lowfreq-grass` / `rollback/b3-lowfreq-grass`；旧 32 在 `assets_map_rollback/p2/grass/`。

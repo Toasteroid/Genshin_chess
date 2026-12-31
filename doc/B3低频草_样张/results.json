@@ -1,0 +1,162 @@
+[
+  {
+    "id": "agavea",
+    "jobId": "imybkls6s9cf94c",
+    "prompt_id": "P2_agavea",
+    "old_path": "assets/ui/plant/agave/agavea.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "ambrosia",
+    "jobId": "imybkls6haf22bc",
+    "prompt_id": "P2_ambrosia",
+    "old_path": "assets/ui/plant/ambrosia/ambrosia.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "astragalusc",
+    "jobId": "imybkls6n46fae9",
+    "prompt_id": "P2_astragalusc",
+    "old_path": "assets/ui/plant/astragalus/astragalusc.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "cornimmature",
+    "jobId": "imybkls8dae3c8c",
+    "prompt_id": "P2_cornimmature",
+    "old_path": "assets/ui/plant/cornimmature/cornplanta.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "cornplanta",
+    "jobId": "imybkls7ef414c2",
+    "prompt_id": "P2_cornplanta",
+    "old_path": "assets/ui/plant/cornplant/cornplanta.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "cottonimmature",
+    "jobId": "imybkls89f48dd1",
+    "prompt_id": "P2_cottonimmature",
+    "old_path": "assets/ui/plant/cottonimmature/cottonplant.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "cottonplant",
+    "jobId": "imybkls8se82e33",
+    "prompt_id": "P2_cottonplant",
+    "old_path": "assets/ui/plant/cottonplant/cottonplant.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "dandelion",
+    "jobId": "imybkls739a8467",
+    "prompt_id": "P2_dandelion",
+    "old_path": "assets/ui/plant/dandelion/dandelion.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "daylily",
+    "jobId": "imybkls6xf1b476",
+    "prompt_id": "P2_daylily",
+    "old_path": "assets/ui/plant/daylily/daylily.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "devilstrand",
+    "jobId": "imybkls7ud7eb57",
+    "prompt_id": "P2_devilstrand",
+    "old_path": "assets/ui/plant/devilstrand/devilstrand.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "hopsplanta",
+    "jobId": "imybkls7zb17e6b",
+    "prompt_id": "P2_hopsplanta",
+    "old_path": "assets/ui/plant/hopsplant/hopsplanta.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "mossb",
+    "jobId": "imybkls93112c5f",
+    "prompt_id": "P2_mossb",
+    "old_path": "assets/ui/plant/moss/mossb.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "pincushioncactus",
+    "jobId": "imybkls8y740247",
+    "prompt_id": "P2_pincushioncactus",
+    "old_path": "assets/ui/plant/pincushioncactus/pincushioncactus.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "potatoplant",
+    "jobId": "imybkls8n3e7495",
+    "prompt_id": "P2_potatoplant",
+    "old_path": "assets/ui/plant/potatoplant/potatoplant.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "psychoidplanta",
+    "jobId": "imybkls7j0c993b",
+    "prompt_id": "P2_psychoidplanta",
+    "old_path": "assets/ui/plant/psychoidplant/psychoidplanta.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "riceplanta",
+    "jobId": "imybkls79bbf417",
+    "prompt_id": "P2_riceplanta",
+    "old_path": "assets/ui/plant/riceplant/riceplanta.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "rosea",
+    "jobId": "imybkls68ad475f",
+    "prompt_id": "P2_rosea",
+    "old_path": "assets/ui/plant/rose/rosea.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "smokeleafplanta",
+    "jobId": "imybkls7p69a297",
+    "prompt_id": "P2_smokeleafplanta",
+    "old_path": "assets/ui/plant/smokeleafplant/smokeleafplanta.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "strawberryimmature",
+    "jobId": "imybkls8ie49dbd",
+    "prompt_id": "P2_strawberryimmature",
+    "old_path": "assets/ui/plant/strawberryimmature/strawberryplant.png",
+    "ok": true,
+    "status": "ready"
+  },
+  {
+    "id": "strawberryplant",
+    "jobId": "imybkls842651b1",
+    "prompt_id": "P2_strawberryplant",
+    "old_path": "assets/ui/plant/strawberryplant/strawberryplant.png",
+    "ok": true,
+    "status": "ready"
+  }
+]

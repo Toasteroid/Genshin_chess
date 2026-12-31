@@ -5038,3 +5038,9 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **结果**：32 张已接入（15 草 256、14 树 512、3 碎石 256）；回滚旧 32/64；`p2_manifest` 32 条 sha；全量 357/12,138/0（WALL 107.4s），新增 `test_p2_assets` 15/0，`test_map_view`/`test_map_assets`/`test_asset_declarations`/指纹/生成物守卫通过；6 卷指纹重签。
 - **未验证**：真实窗口实拍未做；`check_volumes -Scope shared` 见当次提交/交接记录。
 - **下一波**：B3 低频草 20 + B5 家具 top 20（用户选定；先出 B5 crate_a + armchair_back 小样）；P1 继续暂缓。
+
+## 二〇八、2026-12-31 B3 低频草 20 张接入（草 35 HD）与家具“旧图视角锁”验证
+
+- **B3**：用户“这20张非常好！”；走 P2 同管线（2048/256，T0 透明，auto，20 次），接入后草层 HD 35 / 旧 32 6；P2 清单扩为 52 条（B2 15+B3 20+B4 17）；`test_p2_assets` 15/0、`test_map_assets` 20/0、`test_asset_declarations` 159/0；全量 357/12138/0；6 卷指纹重签。
+- **家具**：三视图/一张三格模型反复斜视；用户停家具。新想法“旧图作视角/轮廓锁、只允许轮廓内细节/色系”验证：armchair E 侧视成功（`imybkyxlr566eb8`，正侧视）、S 前视仍 3/4（`imybkyxlyb50e6b`）；`game_material` 参考图是条件引导非像素级 img2img，无法保证轮廓锁定。B5 累计 14 次生成（含作废），暂停、未接入、未提交；后续等用户决定“只做 E/N / 继续只攻 S / 家具暂缓”。
+- **回滚**：`checkpoint-b3-lowfreq-grass` / `rollback/b3-lowfreq-grass`。
