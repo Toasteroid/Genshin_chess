@@ -1,0 +1,392 @@
+[
+  {
+    "object": "barrel_b",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a75f85408c26e8902263645a7818",
+    "size": "1024x2048",
+    "revised_prompt": "The blurry, vertically stacked two-tier wooden barrel structure with dark iron bands and two small bottom supports in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-painted watercolor game asset redrawing of <Subject 1> set against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic perspective, outer silhouette, structural proportions, component positions, multi-panel layout, and canvas occupancy remain unchanged, while its blurry grayscale appearance transforms into crisp, low-saturation watercolor textures with fine linework. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the surface is rendered in a Japanese fantasy hand-painted watercolor style featuring translucent washes, subtle impasto accents, flat lighting, and restrained dark blue-gray fine outlines. The vertical staves are painted in light aged wood and deep walnut tones with delicate woodgrain lines, while the horizontal hoops and central vertical straps are colored in muted dark gray-blue iron with subtle rust textures. Soft frost-white highlights and pale cream-gray washes accent the top edges and curved surfaces, maintaining a cool morning-snow palette without any cast shadows or ground elements.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\barrel_b_E_raw.png"
+  },
+  {
+    "object": "barrel_b",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7533a5395f7a1f8441d52b8562c",
+    "size": "1024x2048",
+    "revised_prompt": "The vertically stacked double-barrel game prop with two bottom cylindrical supports in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact orthographic front-facing perspective, outer silhouette, structural proportions, component placement, canvas occupancy, and grid-like panel divisions remain unchanged, while its blurry monochrome pixel-art appearance transforms into a crisp, low-saturation watercolor illustration of aged wooden barrels bound by dark iron hoops. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the upper and lower barrel sections are rendered as light aged wood and deep walnut planks arranged in vertical staves, divided horizontally by dark slate-blue iron hoops with subtle rust textures and small rivets at the intersections. The top edges of both barrel tiers feature a gentle frost-white sheen, and the two short cylindrical feet at the bottom are painted in matching weathered wood and dark gray-blue metal bands. The entire object is delineated with restrained dark blue-gray fine ink lines and filled with translucent watercolor washes, soft cel-shaded layering, and flat morning-snow lighting without cast shadows or background clutter.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\barrel_b_N_raw.png"
+  },
+  {
+    "object": "barrel_b",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a75fbdb3880d6437d42e76e8c5d7",
+    "size": "1024x2048",
+    "revised_prompt": "The vertically stacked two-tier cylindrical barrel structure with two small bottom support blocks in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset redrawing of <Subject 1> against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing slightly elevated perspective, outer silhouette, proportions, component placement, and multi-panel layout remain unchanged, while its blurry monochrome appearance is replaced by detailed wood grain, dark iron hoops, and soft frost accents. <Subject 2> is fully preserved. Inside the locked contours of <Subject 1>, the upper and lower stacked barrels are rendered as aged wooden casks made of vertical staves bound by horizontal dark grey-blue iron hoops, supported at the base by two small weathered wooden blocks. The artwork uses a Japanese fantasy hand-drawn watercolor style combined with thin, restrained deep blue-grey ink outlines, translucent watercolor washes, subtle semi-impasto highlights, and flat even lighting. The palette features low-saturation cool morning-snow tones dominated by creamy off-white, greyish-white, pale aged wood, deep walnut brown for the recessed seams and wood grain textures, dark grey-blue for the slightly rusted iron bands, and light frosty white accents along the top rims and edges. No cast shadows, ground plane, or extra props appear outside <Subject 1>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\barrel_b_S_raw.png"
+  },
+  {
+    "object": "billiardstable",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7fb5c488ef6a821c5ab57548ae1",
+    "size": "3072x2048",
+    "revised_prompt": "The top-down billiard table with a green felt surface, six dark pockets, white rails, two lower legs, and three small balls on the playing field in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in a high-definition Japanese fantasy hand-drawn watercolor game-asset style with fine linework while locked to its exact original top-down silhouette, proportions, and placement against <Subject 2>. <Subject 1> is partially preserved; its exact top-down orthographic perspective, outer contour, structural proportions, component positions, canvas occupancy, and the placement of the six pockets and three balls remain unchanged, while its low-resolution flat rendering is upgraded into detailed hand-drawn watercolor textures and fine linework. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, the rendering features translucent watercolor washes, subtle impasto accents, and restrained deep blue-gray fine ink outlines under flat, even lighting with a low-saturation, cool morning-snow palette. The inner playing bed is rendered as muted, desaturated moss-green woolen felt with delicate fabric grain and soft tonal mottling, retaining the faint vertical baulk line and semicircular D-zone arc on the left side in a pale frost-white wash. The surrounding cushion rails are painted in creamy off-white and grayish-white tones with subtle stitched seam lines along their inner edges, framed by a rich dark walnut wood outer rim showing delicate hand-drawn woodgrain striations. The six corner and middle pockets are rendered as dark slate-blue iron fittings with subtle metallic sheen and light rust patina. On the felt surface, the orange-brown ball near the upper-left D-zone, the red ball in the lower-center area, and the creamy white cue ball on the right each display crisp spherical shading, tiny specular highlights, and soft contact shadows directly beneath them without casting any external ground shadows onto <Subject 2>. Beneath the bottom rail, the horizontal apron and the two short cylindrical legs at the lower corners are rendered in aged light wood and dark walnut hues with subtle weathered texture and crisp ink contours.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\billiardstable_E_raw.png"
+  },
+  {
+    "object": "billiardstable",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7f65c49f8b5210cbc9bc3bd972a",
+    "size": "2048x3072",
+    "revised_prompt": "The top-down vertical billiard table with six pockets, three balls, and two bottom legs in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in a Japanese fantasy hand-painted watercolor game-asset style against <Subject 2>. <Subject 1> is partially preserved; its exact top-down perspective, outer silhouette, proportions, component positions, and canvas occupancy remain unchanged, while its blurry pixelated rendering transforms into crisp fine-line watercolor illustration. <Subject 2> is fully preserved. <Subject 1> features delicate dark blue-gray ink outlines and translucent watercolor washes in a low-saturation, cool morning-snow palette of off-white, grayish-white, light aged wood, deep walnut, and dark slate-blue iron. The playing surface is rendered as muted sage-green felt with subtle frost-white highlights, faint chalk dust, and crisp painted markings for the horizontal line and semicircle. The brown, white, and red balls display soft watercolor shading and tiny specular glints. The surrounding frame is painted in rich dark walnut wood grain with light aged-wood edge wear, fitted with weathered dark slate-blue iron corner and side pockets showing subtle rust textures. At the bottom, the crossbar and two short legs are rendered in pale grayish-white and off-white tones with gentle wood-grain texture and restrained shadow washes strictly confined within the original contours, leaving <Subject 2> completely flat and free of external cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\billiardstable_N_raw.png"
+  },
+  {
+    "object": "billiardstable",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a80dd77abfc38864740aa3bdee36",
+    "size": "2048x3072",
+    "revised_prompt": "The top-down billiard table with a green playing surface, light-colored outer frame and legs, six dark pockets, faint field markings, and three small balls in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor game asset against <Subject 2>. <Subject 1> is partially preserved; its exact top-down perspective, orientation, outer silhouette, structural proportions, component positions, canvas occupancy, and single-panel layout remain unchanged, while its blurry low-resolution rendering transforms into a crisp, desaturated morning-snow cool-toned watercolor illustration with fine linework. <Subject 2> is fully preserved. Within the locked contours of <Subject 1>, restrained deep blue-gray ink outlines define the structure, filled with translucent watercolor washes, subtle impasto accents, and flat even lighting without cast shadows or ground elements. The outer frame and two bottom legs are rendered in pale aged wood and off-white grayish tones with delicate woodgrain texture and frosty white highlights along the edges. The inner cushions and six corner and side pockets are painted in muted slate-blue and dark iron-gray tones showing subtle metallic sheen and worn edge details. The central playing bed features a low-saturation moss-green watercolor wash with soft pigment blooming, faint chalk dust, and crisp, lightly weathered boundary lines and semicircular arc markings near the lower half. The brown ball on the upper left, white cue ball on the middle right, and red ball on the lower left are rendered as smooth spheres with delicate specular highlights and soft contact shading directly beneath them.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\billiardstable_S_raw.png"
+  },
+  {
+    "object": "bundle_a",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a76bd0f008bab0b5e3a6f70cef72",
+    "size": "2048x2048",
+    "revised_prompt": "The bundled cloth-wrapped package tied with crossed dark brown cords and a central knot in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-drawn watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic-like perspective, outer silhouette, proportions, canvas occupancy, four-quadrant cord division, central knot placement, and bottom base structure remain unchanged, while its blurry low-resolution rendering and thick black outline are replaced by crisp fine-line linework and translucent watercolor textures. <Subject 2> is fully preserved. Inside the locked contour of <Subject 1>, the coarse burlap wrapping is rendered in desaturated off-white and cool grayish-white tones with delicate woven fabric texture, subtle frayed edges, and light frost-white highlights along the upper folds. Restrained deep blue-gray fine lines define the creases, corners, and internal panel divisions without altering their layout. The vertical and horizontal binding ropes feature rich dark walnut wood-brown and weathered leather-grain shading, meeting at the central knot which displays clear interwoven loops and small loose twine ends. The recessed lower section beneath the main wrapped body is shaded in muted cool gray-blue and pale aged-wood tones with subtle dark iron-gray accents, all illuminated by flat, even morning-snow lighting free of external cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_a_E_raw.png"
+  },
+  {
+    "object": "bundle_a",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a76b92e1c88f3d17a0ccad952c8f",
+    "size": "2048x2048",
+    "revised_prompt": "The off-white cloth-wrapped bundle tied with dark brown straps in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset style against <Subject 2>, while strictly locking the original top-down orthographic perspective, outer silhouette, proportions, and canvas occupancy. <Subject 1> is partially preserved; its exact top-down viewpoint, symmetrical rectangular contour, central cross-strap layout, knot position, and internal panel divisions remain unchanged, while its blurry low-resolution appearance transforms into crisp hand-drawn watercolor textures with fine linework. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the surface is rendered with translucent watercolor washes, subtle impasto accents, and restrained deep blue-gray fine ink lines under flat, even lighting. The wrapped body features a desaturated cool-toned off-white and grayish-white linen texture with delicate woven grain, soft frost-white highlights along the rounded edges, and gentle crease folds around the corners. The intersecting vertical and horizontal binding straps are detailed as deep walnut-brown leather or cord with subtle fibrous texture, meeting at the center in a tightly bound knot accented by small, muted dark gray-blue iron fittings and faint rust hints. A few pale aged-wood structural accents appear subtly beneath the lower fold of the wrapping, maintaining a clean, shadowless presentation isolated entirely against <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_a_N_raw.png"
+  },
+  {
+    "object": "bundle_a",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7785ead7a73a6cfeb44171d4f5c",
+    "size": "2048x2048",
+    "revised_prompt": "The square canvas framing, front-facing orthographic perspective, outer silhouette, and canvas occupancy of the wrapped bundle in <Picture 1> are <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The off-white and grayish-white fabric-wrapped bundle tied with a dark brown cross-shaped cord and central knot over a wooden base in <Picture 1> is <Subject 3>. The target image shows <Subject 3> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset while strictly locking its exact perspective, silhouette, and placement to <Subject 1> against <Subject 2>. <Subject 1> is fully preserved. <Subject 2> is partially preserved; its uniform #00FF00 chroma-key green color remains, while the thick black outline border around the object is removed for clean cutout edges. <Subject 3> is partially preserved; its structural proportions, component positions, cross-tie layout, and fabric folds remain, while its low-resolution pixelated rendering transforms into crisp hand-drawn watercolor textures with fine linework. Inside the locked silhouette of <Subject 1>, <Subject 3> features translucent watercolor washes, subtle semi-impasto highlights, and restrained dark blue-gray fine ink outlines under flat, even lighting. The upper wrapping cloth displays a woven burlap texture in desaturated cool morning-snow tones of creamy off-white and pale grayish-white, accented with frosty white highlights along the raised creases and soft slate-blue shadows in the recessed folds. The intersecting vertical and horizontal cords are rendered in deep walnut-brown with visible twisted fiber grain, meeting at the center in a tightly bound light aged-wood knot with subtle woodgrain lines and faint dark gray-blue iron-toned wear accents. The lower exposed base section beneath the overlapping hem shows aged light-wood planks with delicate vertical grain lines and muted shadow transitions, completely free of cast shadows or ground planes.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_a_S_raw.png"
+  },
+  {
+    "object": "bundle_b",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a78ed439faed6d04a5de8be55f1c",
+    "size": "2048x2048",
+    "revised_prompt": "The two vertical stacks of bundled cargo in <Picture 1> are <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-drawn watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, slight top-down angle, outer silhouette, structural proportions, component positions, canvas occupancy, and the arrangement of the left stack with four tied lower bales and one loose upper bale alongside the right stack with one loose upper bale over two tied lower bales remain unchanged, while its blurry low-resolution rendering changes to crisp hand-drawn watercolor textures with restrained dark blue-gray fine linework. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the blurry surfaces are replaced by translucent watercolor washes, light impasto accents, and flat lighting in a low-saturation, cool morning-snow palette dominated by creamy off-white, grayish white, pale aged wood, deep walnut, dark slate-blue iron hardware, and subtle frost-white highlights. The coarse linen wraps display delicate woven fabric grain, stitched seams, and soft edge fraying, while the cross-strapped ropes feature twisted fiber textures and knotted bindings with muted warm brown and walnut tones. Subtle rust speckles and faint frost accumulation appear along the creases, knots, and exposed wooden corners, all cleanly isolated without cast shadows or ground contact against <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_b_E_raw.png"
+  },
+  {
+    "object": "bundle_b",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a789c4e45194fe28be1ab65e87eb",
+    "size": "2048x2048",
+    "revised_prompt": "The bundle of four stacked off-white burlap-wrapped rectangular blocks tied with dark brown cords and knots in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic perspective, outer silhouette, structural proportions, two-column stacking arrangement, component positions, and canvas occupancy remain unchanged, while its low-resolution pixelated rendering changes to crisp hand-drawn watercolor textures with restrained dark blue-gray fine linework. <Subject 2> is fully preserved. Within the locked contour of <Subject 1>, the surfaces are rendered with translucent watercolor washes, subtle light impasto accents, and flat even lighting in a low-saturation cool morning-snow palette dominated by creamy off-white, grayish-white, light aged wood tones, deep walnut brown, dark slate-blue iron accents, and sparse frosty white highlights. The wrapped blocks display delicate woven burlap grain, soft fabric folds, stitched seams, and gentle edge wear, while the intersecting vertical and horizontal binding straps show fibrous rope texture converging into detailed central knots on both columns, with crisp dark blue-gray ink outlines defining all edges and internal divisions without any cast shadows or ground elements.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_b_N_raw.png"
+  },
+  {
+    "object": "bundle_b",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a796a17cac190be1b0c90f53fb3e",
+    "size": "2048x2048",
+    "revised_prompt": "The two-column stacked bundle wrapped in off-white cloth with dark crossed cords and brown knots in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor game asset with fine linework against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing slightly elevated viewpoint, outer silhouette, proportions, canvas occupancy, two-column layout, and component positions remain unchanged, while its blurry low-resolution rendering changes to crisp hand-drawn watercolor textures and restrained dark blue-gray outlines. <Subject 2> is fully preserved. Within the locked contour of <Subject 1>, the off-white burlap wrapping displays translucent watercolor washes, subtle fabric weave texture, stitched seams, soft folds, and light frost-white highlights in a cool morning-snow palette of low-saturation cream-white and grayish-white. The crossed binding straps are rendered as deep walnut wood-toned bands tied at the central intersections with detailed wooden knots, showing faint wood grain and muted dark gray-blue metallic accents under flat, even lighting without cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_b_S_raw.png"
+  },
+  {
+    "object": "bundle_c",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7ab652bdd75fd117a609445c46d",
+    "size": "2048x2048",
+    "revised_prompt": "The cylindrical off-white cloth bundle bound with dark vertical and horizontal ropes in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> against <Subject 2>, redrawn as a high-definition Japanese fantasy hand-painted watercolor game asset with fine linework while strictly locking the original viewpoint, silhouette, proportions, and grid layout. <Subject 1> is partially preserved; its exact front-facing right-side perspective, slight 45-degree top-down angle, outer contour, canvas occupancy, structural proportions, and binding arrangement of two vertical rope lines intersecting three horizontal rope bands to form a 4 rows and 3 columns (rows x columns) panel layout remain unchanged, while its low-resolution flat rendering is upgraded to crisp watercolor textures and fine linework. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, the surface is rendered with translucent watercolor washes, subtle impasto accents, and restrained dark blue-gray fine ink outlines under flat, even lighting without cast shadows. The wrapped body features a low-saturation, cool morning-snow palette of creamy off-white and grayish-white linen with delicate woven fabric grain, stitched seams along the panel edges, and soft frost-white highlights across the upper curves and lower shaded folds. The two vertical and three horizontal binding cords are depicted in pale aged wood and deep walnut tones with visible twisted fiber texture and subtle knots at the intersections, cleanly separating the 4 rows and 3 columns of cloth panels.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_c_E_raw.png"
+  },
+  {
+    "object": "bundle_c",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7a0e6d1cc6ab2ba93d829da75c4",
+    "size": "2048x2048",
+    "revised_prompt": "The rectangular beige bundle wrapped in dark brown ropes arranged in 4 rows and 3 columns of grid cells in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> against <Subject 2>, redrawn as a high-definition Japanese fantasy hand-drawn watercolor game asset with fine linework while strictly locking its original front-facing perspective, silhouette, proportions, and multi-cell layout. <Subject 1> is partially preserved; its exact frontal orientation, outer contour, structural proportions, component positions, canvas occupancy, and the 4 x 3 (rows x columns) grid division formed by two vertical cords and three horizontal cords remain unchanged, while its low-resolution flat rendering is upgraded into a detailed hand-drawn watercolor and fine-line illustration. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 1>, the surface is rendered in a translucent Japanese fantasy watercolor style combined with light impasto accents and restrained deep blue-gray fine ink outlines under flat, even lighting. The wrapping material displays delicate off-white and grayish-white linen fabric textures with subtle woven grain, stitched seams along the cell borders, and soft frost-white highlights along the upper edges. The binding cords are rendered in muted light aged wood and deep walnut tones with fibrous rope texture and gentle cool-toned watercolor washes. A desaturated morning-snow cool palette dominates the object, featuring soft color bleeding at the creases and intersections without any cast shadows or ground plane.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_c_N_raw.png"
+  },
+  {
+    "object": "bundle_c",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7adc5b7255eaeef42ed0fc305c3",
+    "size": "2048x2048",
+    "revised_prompt": "The cylindrical bundle wrapped in light beige cloth and bound by dark brown ropes arranged in 4 rows and 3 columns of visible panels in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-drawn watercolor game asset of <Subject 1> against <Subject 2>, retaining the exact front-facing perspective, outer contour, proportions, and grid structure while upgrading the surface rendering with fine linework and translucent washes. <Subject 1> is partially preserved; its front-facing orthographic-like angle, slight top-down tilt, rounded rectangular silhouette, canvas occupancy, and the 4 x 3 (rows x columns) panel division formed by two vertical and three horizontal binding ropes remain unchanged, while its low-resolution pixelated appearance transforms into a crisp hand-drawn illustration. <Subject 2> is fully preserved. Across <Subject 1>, restrained deep blue-gray fine ink lines define the outer edges, the recessed inner borders of each of the twelve panels across all four rows and three columns, and subtle fabric creases at the corners and rope intersections. The wrapping cloth features a cool-toned, low-saturation off-white and grayish-beige watercolor wash with soft wet-on-wet shading that transitions gently from lighter cream tones in the upper rows to cooler slate-tinted gray shadows along the bottom row, accented with delicate frosty white highlights. The two vertical and three horizontal binding ropes are rendered as textured dark walnut-brown hemp cords with subtle fibrous strokes and small side knots protruding slightly past the left and right edges, casting faint, flat-contact ambient occlusion onto the cloth without any external ground shadow.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\bundle_c_S_raw.png"
+  },
+  {
+    "object": "crate_c",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7bb9a8a031b338993d89c848088",
+    "size": "1024x2048",
+    "revised_prompt": "The tall, vertical rectangular wooden crate with iron corner brackets and side latches in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> against <Subject 2>, redrawn from a blurry low-resolution sprite into a high-definition Japanese fantasy hand-painted watercolor game asset while strictly locking its original orthographic right-side view, silhouette, proportions, and structural layout. <Subject 1> is partially preserved; its exact front-facing right-side elevation, outer contour, vertical plank divisions, lower horizontal base slats, top-right and middle-right and bottom-right dark metal bracket positions, and canvas occupancy remain unchanged, while its blurry pixelated surface is replaced by crisp fine-line ink work and translucent watercolor textures. <Subject 2> is partially preserved; its uniform chroma-key green fill remains, while the dark blurred edge halo around the object is cleaned up to match the sharp new contour. Within the locked silhouette of <Subject 1>, delicate dark blue-gray fine lines define the vertical wood planks, horizontal bottom boards, and iron hardware, rendered with flat lighting and no cast shadows. The wood surfaces feature low-saturation, cool morning-snow tones of creamy off-white, pale aged wood, and subtle deep walnut grain streaks, accented with light frost-white patches along the edges and seams. The three dark gray-blue iron brackets on the right column and corners display restrained rust textures and small rivet details, completing the clean, matte hand-painted watercolor aesthetic.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_c_E_raw.png"
+  },
+  {
+    "object": "crate_c",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7b8b774415d206b835edd7624cc",
+    "size": "1024x2048",
+    "revised_prompt": "The tall vertical rectangular wooden crate with horizontal slats, corner brackets, and side hinges in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset of <Subject 1> against <Subject 2>. <Subject 1> is partially preserved; its exact orthographic front-facing perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution appearance is upgraded into crisp hand-drawn watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the surface is rendered in a clean, low-saturation morning-snow cool palette featuring creamy off-white, pale aged wood, dark walnut accents, and frosty white highlights with translucent watercolor washes and restrained deep blue-gray fine ink outlines under flat, even lighting. The horizontal planks display delicate wood grain lines, subtle plank seams, and weathered cream-and-gray paint wear, while the top-right bracket, middle-right hinge, bottom-right latch plate, left-side hinges, and bottom base frame are detailed as matte dark gray-blue iron fittings with faint rust spots and small rivet heads.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_c_N_raw.png"
+  },
+  {
+    "object": "crate_c",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7c4c451e66ac820e9c7b0e7c306",
+    "size": "1024x2048",
+    "revised_prompt": "The tall vertical wooden crate with metal corner brackets and horizontal reinforcement bands in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, silhouette, structural proportions, panel divisions, and hardware placement remain unchanged, while its low-resolution pixelated surface is replaced with crisp fine linework and translucent watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the body is rendered as aged light-grayish-white and pale weathered wood planks with subtle dark walnut grain lines, delicate plank seams, and frosty off-white accents along the edges. The top, middle-right, and bottom-right metal brackets, side hinges, and lower horizontal bands are detailed in deep gray-blue iron with restrained rust textures and small nail heads. The entire object uses a unified Japanese fantasy hand-drawn watercolor style featuring clean, restrained dark blue-gray fine outlines, soft watercolor washes, light impasto highlights, flat morning-snow cool lighting, and low saturation, without any cast shadows or extra props on <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_c_S_raw.png"
+  },
+  {
+    "object": "crate_d",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7cf312b831615f4f56405819449",
+    "size": "1024x2048",
+    "revised_prompt": "The tall rectangular crate with a dark gray top section, a tan middle panel, and two lower gray paneled sections in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution appearance transforms into a crisp, detailed hand-painted illustration. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the rendering features delicate deep blue-gray fine linework, translucent watercolor washes, light impasto accents, and flat even lighting with no cast shadows or ground plane. The palette shifts to a low-saturation, cool morning-snow tone dominated by creamy off-white, grayish-white, pale aged wood, deep walnut, dark slate-blue iron fittings, and subtle frost-white highlights. The upper section of <Subject 1> displays dark slate-blue iron framing with rusted rivets enclosing a recessed glass-like pane with soft diagonal reflections and frosty edges. The middle section becomes a weathered pale aged-wood panel with subtle woodgrain lines, corner brackets, and a horizontal row of small iron nail heads along its bottom seam. The two lower sections are rendered as sturdy deep-walnut wooden planks reinforced with dark gray-blue iron bands and rivets, with gentle watercolor shading emphasizing the seams and metallic fasteners.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_d_E_raw.png"
+  },
+  {
+    "object": "crate_d",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7c7fab1efbc8657317f4e43508c",
+    "size": "1024x2048",
+    "revised_prompt": "The tall vertical crate in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset redraw of the back view of <Subject 1> set against <Subject 2>. <Subject 1> is partially preserved; its exact top-down orthographic-like rear perspective, outer silhouette, proportions, internal compartment layout, and canvas occupancy remain unchanged, while its blurry low-resolution appearance is transformed into a crisp, detailed watercolor illustration with wood grain, iron fittings, and frost details. <Subject 2> is fully preserved. Inside the locked contours of <Subject 1>, the artwork features translucent watercolor washes, subtle light impasto highlights, and restrained dark blue-gray fine linework under flat, even lighting with a low-saturation morning-snow cool palette. The upper square recessed frame is rendered as aged pale wood and grayish-white trim enclosing a frosted glass panel with soft diagonal reflections and delicate white frost along the inner edges. The middle section displays warm light-aged wood planks with fine vertical woodgrain lines, corner reinforcement plates, and small rusted dark slate-blue iron nail heads along its lower seam. The two lower rectangular sections are depicted as weathered dark walnut wooden panels divided by vertical battens and framed by oxidized dark gray-blue iron borders with subtle rust spots and frost accumulation, all isolated cleanly against <Subject 2> with no cast shadows or ground plane.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_d_N_raw.png"
+  },
+  {
+    "object": "crate_d",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7d2759a1e3890687cb88a701796",
+    "size": "1024x2048",
+    "revised_prompt": "The vertical 1 x 2 (rows x columns) tall wooden crate sprite in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset redraw of <Subject 1> against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, orientation, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry pixelated rendering is replaced with crisp watercolor textures, wood grain, and iron hardware details. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the upper compartment features a recessed dark gray-blue metal-framed panel or glass-like inset with subtle frost-white highlights and restrained deep blue-gray fine linework. The lower compartment displays light aged wood and deep walnut planks rendered with translucent watercolor washes, soft shading, and delicate wood-grain lines, bordered by dark gray-blue iron trim studded with small round rivet heads along the bottom edge and corner brackets. The entire asset uses a low-saturation, cool morning-snow palette dominated by off-white, grayish-white, light aged wood, deep walnut, dark gray-blue iron, and sparse frost-white accents under flat, even lighting, cleanly isolated against <Subject 2> with no cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_d_S_raw.png"
+  },
+  {
+    "object": "crate_e",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7ea2ac62598f71af9984a4c2644",
+    "size": "2048x2048",
+    "revised_prompt": "The cluster of five overlapping rectangular crates arranged in two vertical columns with a smaller central crate bridging them in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact orthographic right-side view, 45-degree slight top-down perspective, outer silhouette, structural proportions, component positions, multi-grid layout, and canvas occupancy remain unchanged, while its low-resolution pixelated gray-and-white appearance transforms into crisp hand-drawn wood and iron textures. <Subject 2> is fully preserved. Within the locked contours of <Subject 1>, the rough black outlines are replaced by restrained dark blue-gray fine ink lines combined with translucent watercolor washes, light impasto accents, flat lighting, and a low-saturation cold morning-snow palette. The crate bodies feature aged light wood and deep walnut planks rendered in creamy off-white, grayish-white, and muted warm brown tones, detailed with subtle wood grain, plank seams, and corner joinery. The framing edges and brackets are painted as dark gray-blue iron fittings accented with delicate rust marks and light frost-white highlights along the upper rims and corners. No ground, cast shadows, extra props, or text appear outside the clean silhouette of <Subject 1>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_e_E_raw.png"
+  },
+  {
+    "object": "crate_e",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7decf3327b8c6f5c4b768e0d7ef",
+    "size": "2048x2048",
+    "revised_prompt": "The cluster of five overlapping rectangular crates in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> against <Subject 2>, redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset from a direct rear view at an approximately 45-degree downward angle. <Subject 1> is partially preserved; its exact perspective, orientation, outer silhouette, structural proportions, component positions, multi-panel layout, and canvas occupancy remain unchanged, while its low-resolution grayscale appearance is transformed into a detailed hand-painted watercolor texture showing the rear side of the stacked wooden crates with iron edging. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the rough black outlines are replaced by restrained dark blue-gray fine ink lines over translucent watercolor washes, thin impasto highlights, and flat lighting. The crates feature aged light wood, deep walnut, off-white, and grayish-white tones with visible wood grain, plank seams, and subtle frost-white accents along the edges. Dark gray-blue iron corner brackets and edge bands wrap around the crate frames, detailed with light rust spots and metallic sheen. On the upper-right crate panel, the diagonal line is rendered as a weathered wooden brace or reinforced seam integrated into the back planking, while the central overlapping square unit displays a recessed rear frame with muted glass-like reflections and frosted detailing.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_e_N_raw.png"
+  },
+  {
+    "object": "crate_e",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7ef0af63af2c6bd436dccc77514",
+    "size": "2048x2048",
+    "revised_prompt": "The cluster of five overlapping square and rectangular panels in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset style against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry grayscale appearance transforms into detailed wooden crates with iron edging. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the panels are rendered as aged light-gray and off-white wooden crates bound with dark gray-blue iron trim, drawn with restrained deep blue-gray fine lines, translucent watercolor washes, subtle impasto accents, and flat morning-snow lighting. The surfaces feature delicate wood grain, stitched seams, faint rust on the iron edges, soft glass-like reflections, and light frost-white highlights in a low-saturation cool palette of off-white, gray-white, pale aged wood, dark walnut, and frost white, without any cast shadows or ground elements.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\crate_e_S_raw.png"
+  },
+  {
+    "object": "flatscreentelevision",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a738a3fb23f0c62c5a2523d85028",
+    "size": "1024x2048",
+    "revised_prompt": "The dark flat-screen television seen from a steep side-profile angle in <Picture 1> is <Subject 1>. The solid bright green background and outer framing in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor game asset with fine linework, strictly preserving its exact silhouette, proportions, and placement against <Subject 2>. <Subject 1> is partially preserved; its exact camera angle, orientation, perspective, outer contour, structural proportions, and component positions remain unchanged, while its blurry low-resolution surfaces are replaced by crisp, low-saturation watercolor textures and fine ink outlines. <Subject 2> is partially preserved; the solid chroma-key green (#00FF00) fill remains uniform and shadowless, while the jagged black border artifacts along the bottom and right edges are cleaned up into a smooth cutout boundary around <Subject 1>. Within the locked silhouette of <Subject 1>, the thick outer bezel and rear casing are rendered in muted charcoal, deep walnut, and slate-gray tones with subtle wood-grain and aged iron textures, accented by light frost-white highlights along the upper ridges and corners. The recessed screen area features a translucent dark gray-blue wash with soft diagonal glass reflections and delicate panel seam lines. Fine, restrained deep blue-gray ink lines define the structural edges, stepped upper housing, and lower stand base under flat, even morning-snow lighting without cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\flatscreentelevision_E_raw.png"
+  },
+  {
+    "object": "flatscreentelevision",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a735110fb4b89034ad455855c9c7",
+    "size": "2048x1024",
+    "revised_prompt": "The dark flat-screen television with a recessed back casing, outer bezel, and lower rectangular port panel in <Picture 1> is <Subject 1>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against a solid chroma key green background. <Subject 1> is partially preserved; its exact front-facing camera angle, orientation, perspective, outer silhouette, structural proportions, component placement, and canvas occupancy remain unchanged, while its blurry dark gray surface is replaced by crisp fine linework and low-saturation morning-snow cool-toned watercolor textures. Inside the locked silhouette of <Subject 1>, restrained deep blue-gray fine lines define the recessed inner back panel, outer frame edges, and the lower central rectangular connector housing. The outer bezel and structural trim are rendered in muted deep walnut wood tones and aged light wood washes with subtle vertical wood grain and delicate corner joinery seams, while the recessed rear panel features a translucent matte off-white and grayish-white watercolor wash with soft frosty white highlights along the upper inner edges. The lower rectangular port area is painted in desaturated dark slate-blue iron tones accented with tiny touches of warm rust-brown patina and faint glass-like specular reflections on small fastener heads. The entire object is lit with flat, even illumination without cast shadows or ground contact, isolated cleanly against a uniform, shadowless #00FF00 chroma key green background.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\flatscreentelevision_N_raw.png"
+  },
+  {
+    "object": "flatscreentelevision",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a742f2d52b50cf8e361ff6286e5d",
+    "size": "2048x1024",
+    "revised_prompt": "The dark flat-screen television with a rectangular bezel and bottom speaker strip in <Picture 1> is <Subject 1>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset against a solid chroma-key green background. <Subject 1> is partially preserved; its exact front-facing perspective, orientation, outer silhouette, structural proportions, component placement, and canvas occupancy remain unchanged, while its blurred dark appearance changes to a crisp, low-saturation hand-drawn watercolor texture. <Subject 1> features delicate deep blue-gray fine linework, translucent watercolor washes, and light impasto accents under flat, even lighting. Its outer frame combines muted off-white, grayish-white, and dark walnut wood tones with subtle woodgrain textures, faint frost-white edge highlights, and small iron fittings accented with light rust at the corners. The recessed screen displays a soft, low-saturation slate-blue-gray watercolor wash with gentle diagonal glass reflections, while the horizontal lower strip is rendered as a textured pale aged-wood and fabric grille with fine stitching details. The surrounding background is a completely uniform, shadowless pure chroma-key green (#00FF00) with no ground plane, cast shadows, or extra props.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\flatscreentelevision_S_raw.png"
+  },
+  {
+    "object": "tablelong",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6b3a9f068e8e2779bd1ab2f68a1",
+    "size": "3072x1024",
+    "revised_prompt": "The elongated rectangular table with three short bottom legs in <Picture 1> is <Subject 1>. The solid bright green background in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic view, horizontal orientation, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its low-resolution metallic gray surface changes to a detailed hand-painted watercolor finish with wood and iron textures. <Subject 2> is fully preserved. Within the locked contours of <Subject 1>, the top tabletop slab is rendered in a creamy off-white and pale grayish-white tone with translucent watercolor washes, subtle frosty white edge highlights, and delicate dark blue-gray fine ink outlines defining its beveled rim and panel seams. The lower apron rail and the three evenly spaced cylindrical legs at the left, center, and right bottoms are painted in muted light aged wood and deep walnut brown hues, featuring restrained vertical wood grain strokes, soft cel-shaded tonal transitions, and small dark gray-blue iron brackets and rivets with faint rust accents where the legs join the underside of the frame. The entire asset uses flat, even illumination without cast shadows or ground contact shadows, maintaining a low-saturation, cool morning-snow palette cleanly isolated against <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablelong_E_raw.png"
+  },
+  {
+    "object": "tablelong",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6b32e7163d92de563f58e8b98a4",
+    "size": "1024x3072",
+    "revised_prompt": "The tall, narrow rectangular stand with a large flat upper panel and two short lower legs connected by a horizontal crossbar in <Picture 1> is <Subject 1>. The solid bright green background surrounding the object in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing orthographic-like perspective, vertical orientation, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution surface is replaced with crisp hand-drawn line art and watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, the structure is rendered as a wooden display board or long table back view using delicate dark blue-gray fine ink outlines and translucent watercolor washes in a low-saturation, cool morning-snow palette. The large upper rectangular frame features deep walnut-brown wood grain along its borders and subtle stitching details at the corners, enclosing an off-white and grayish-white inner panel with soft frost-white highlights and gentle watercolor gradients. The two short cylindrical legs and the connecting lower horizontal bar are painted in light aged wood tones accented with restrained dark gray-blue iron brackets, faint rust spots, and a touch of frost white. The lighting is flat and even without cast shadows, keeping the entire object cleanly isolated against <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablelong_N_raw.png"
+  },
+  {
+    "object": "tablelong",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6d3425aa596c98abc439b48db42",
+    "size": "1024x3072",
+    "revised_prompt": "The tall vertical rectangular stand with a light-colored top panel and two short bottom support legs in <Picture 1> is <Subject 1>. The solid bright green background surrounding the object in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor game asset on <Subject 2>, replacing the blurry low-resolution rendering of <Picture 1> with crisp fine linework, subtle wood grain, and cool morning-snow washes. <Subject 1> is partially preserved; its exact front-facing orthographic perspective, outer silhouette, structural proportions, component placement, and canvas occupancy remain unchanged, while its surface rendering changes from a blurry white-and-gray gradient to a detailed hand-painted watercolor illustration. <Subject 2> is partially preserved; its solid chroma-key green fill remains while the soft dark green edge bleed around the perimeter of <Subject 1> is cleaned up into a sharp boundary. Within the locked silhouette of <Subject 1>, restrained deep blue-gray fine ink lines define the outer frame, the recessed upper panel border, and the two lower support legs. The large upper board is rendered in translucent off-white and grayish-white watercolor washes with gentle tonal variation, faint frost-white highlights along the inner edges, and delicate horizontal wood-grain striations. The surrounding frame and the two short cylindrical bottom legs are painted in muted light aged wood and deep walnut brown tones with thin dark gray-blue iron bracket accents at the leg joints, subtle rust speckles, and soft matte shading without any cast shadows or ground plane. <Subject 2> fills the rest of the canvas uniformly with pure #00FF00 green.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablelong_S_raw.png"
+  },
+  {
+    "object": "tablesculpting",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7241f8feecc0546ebcd6d4c6645",
+    "size": "1024x3072",
+    "revised_prompt": "The tall rectangular stone-sculpting workbench with three stacked horizontal beige blocks and a dark gray irregular mass on top in <Picture 1> is <Subject 1>. The vertical 1:3 canvas framing and outer silhouette of the object in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in a Japanese fantasy hand-painted watercolor and fine-line game asset style within <Subject 2> against a solid chroma-key green background. <Subject 1> is partially preserved; its exact orthographic right-side view, 45-degree slight top-down perspective, structural proportions, component positions, and multi-tier layout remain unchanged, while its blurry low-resolution surface is replaced by crisp hand-drawn textures and a cool morning-snow palette. <Subject 2> is fully preserved. Inside the locked silhouette of <Subject 2>, <Subject 1> is rendered with delicate deep blue-gray ink outlines, translucent watercolor washes, and flat soft lighting in a low-saturation cool tone. The three stacked horizontal blocks feature aged light wood grain and creamy off-white stone textures with subtle frost-white highlights along their edges and seams. The irregular upper mass is detailed as a rough dark gray-blue iron tool or stone block with muted rust accents and chiseled facets. The entire surrounding background outside <Subject 1> is filled with a completely uniform, shadowless pure chroma-key green (#00FF00) with no ground plane, cast shadows, or extra props.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablesculpting_E_raw.png"
+  },
+  {
+    "object": "tablesculpting",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a71afd23b6922d14abfa14a310f9",
+    "size": "3072x1024",
+    "revised_prompt": "The blurry horizontal rectangular game asset in <Picture 1>, featuring a light gray metallic frame, three vertical beige-brown blocks arranged in a row across the center, and an irregular dark gray mass overlapping the left block, is <Subject 1>. The solid bright green background border surrounding <Subject 1> in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset of a stone and wood sculpting workbench while strictly maintaining its original front-facing perspective, silhouette, proportions, and placement against <Subject 2>. <Subject 1> is partially preserved; its exact camera angle, outer contour, structural proportions, component positions, and canvas occupancy are retained, while its blurry appearance is transformed into a crisp, low-saturation morning-snow cool-toned watercolor illustration with restrained deep blue-gray fine linework. <Subject 2> is partially preserved; its layout and framing around <Subject 1> remain, while its color is standardized to a uniform pure chroma key green (#00FF00) without any shadows or gradients. Within the locked silhouette of <Subject 1>, the outer frame is rendered as a weathered dark gray-blue iron workbench structure with subtle rust textures, soft frost-white highlights along the top edges, and flat lighting. The three vertical beige-brown sections inside the frame are detailed as pale off-white stone blocks and aged light-wood planks with delicate woodgrain lines and translucent watercolor washes. The irregular dark gray shape over the left section is refined into a cluster of rough-hewn charcoal-gray stone fragments and carving tools resting on the left block, defined by clean ink outlines and gentle watercolor shading.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablesculpting_N_raw.png"
+  },
+  {
+    "object": "tablesculpting",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7298177a22d63c1a1d264551651",
+    "size": "3072x1024",
+    "revised_prompt": "The blurred horizontal rectangular carving workbench with three vertical recessed panels and a dark gray irregular rock-like mass resting on the left panel in <Picture 1> is <Subject 1>. The solid green background border surrounding <Subject 1> in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset from its exact original front-facing perspective against <Subject 2>. <Subject 1> is partially preserved; its overall outer silhouette, structural proportions, three-panel layout, component placement, and front-facing camera angle remain unchanged, while its blurry low-resolution surface is replaced with crisp hand-drawn linework and watercolor textures. <Subject 2> is fully preserved. Within the locked contour of <Subject 1>, restrained deep blue-gray fine ink lines define the frame edges, recessed panel seams, and the jagged outline of the stone block on the left. The main body of <Subject 1> features translucent watercolor washes and soft flat shading in a low-saturation cool morning-snow palette: the outer casing and lower ledge are rendered in off-white and grayish-white stone or plaster tones with subtle frosty white highlights along the top rim and corners, while the three recessed interior compartments show pale aged wood grain and warm beige-tan watercolor gradients. The irregular dark gray-blue iron or rough stone mass overlapping the first compartment displays chipped edges, muted slate-gray washes, and light frost accumulation, all illuminated by even, shadowless flat lighting with no cast shadows onto <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablesculpting_S_raw.png"
+  },
+  {
+    "object": "tablesmithingfueled",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a7003948f9b8e007478e7a04b60e",
+    "size": "1024x3072",
+    "revised_prompt": "The tall, narrow rectangular blacksmith workbench asset in <Picture 1> is <Subject 1>. The solid bright green background border surrounding <Subject 1> in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-drawn watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact orthographic right-side view, 45-degree slight top-down perspective, outer silhouette, structural proportions, internal component positions, and canvas occupancy remain unchanged, while its blurry pixelated appearance is replaced by crisp hand-drawn linework and soft watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, restrained dark blue-gray fine lines define all edges and compartments, filled with translucent watercolor washes and light impasto highlights in a low-saturation, cool morning-snow palette of cream white, grayish white, pale aged wood, deep walnut wood, dark slate-blue iron, and subtle frost-white accents. At the top left of <Subject 1>, the two horizontal bars become neatly arranged pale wooden and off-white rolled scrolls or tool handles resting on a deep walnut upper shelf with visible wood grain. On the middle right of <Subject 1>, the recessed rectangular box becomes an iron-framed storage compartment featuring a vertical strip of muted rust-orange embers or dried leather alongside a frosted glass pane with delicate diagonal specular reflections. Below that in the center of <Subject 1>, the three angled bars are rendered as slender metallic tongs, awls, and chisels in dark slate-blue iron with light rust patina and frost-kissed tips. The lower section of <Subject 1> features a weathered grayish-white stone or iron counter slab above five vertical rounded-bottom cylindrical slots at the bottom edge, detailed as forged iron ingot molds or quenching cylinders with hammered metal texture, rivets, and soft frost accumulation along their rims. The entire object is lit with flat, even illumination free of cast shadows, maintaining clean separation against <Subject 2>.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablesmithingfueled_E_raw.png"
+  },
+  {
+    "object": "tablesmithingfueled",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6fd770ae717c94b9aeaa6c22f96",
+    "size": "3072x1024",
+    "revised_prompt": "The two-part horizontal game asset in <Picture 1>, featuring a wide dark-brown left forge workbench section with vertical tool slots and an upper inset box, alongside a narrower grey right storage compartment holding five vertical cylindrical ingots above a brown base strip, is <Subject 1>. The solid bright green background border in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset while strictly preserving its exact silhouette, proportions, and multi-part layout against <Subject 2>. <Subject 1> is partially preserved; its exact orthographic front-facing perspective, outer contour, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry pixelated appearance is transformed into crisp fine-line ink and translucent watercolor washes. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, restrained deep blue-grey fine linework defines all edges, seams, and internal divisions, filled with flat-lit, low-saturation morning-snow cool tones. The left workbench body is rendered in weathered dark walnut wood with subtle hand-painted woodgrain textures, light aged-wood highlights, and faint frost-white dusting along the top edge and recessed slots. The two vertical pill-shaped slots on the far left and the three angled tool slots on the right are detailed as dark slate-blue iron brackets and worn metallic tool handles with soft rust accents. The upper-center rectangular panel becomes a frosted glass window or metal gauge housing with delicate diagonal glass reflections, a muted orange-red ember glow bar at its lower interior, and pale greyish-white framing. The right-side vertical module features a matte dark grey-blue iron casing with subtle surface wear, housing the five vertical rounded cylindrical metal ingots rendered with soft off-white and cool grey specular highlights inside their individual dark iron cradles, resting atop a warm light-aged wooden bottom plinth. All shading uses clean, even watercolor gradients without cast shadows, ground planes, or external props.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablesmithingfueled_N_raw.png"
+  },
+  {
+    "object": "tablesmithingfueled",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a715151ee19b16b26bd1cbcf0d21",
+    "size": "3072x1024",
+    "revised_prompt": "The blurred horizontal 2D game asset of a dark brown and gray fuelled tablesmithing forge workstation with an inset screen, vertical bar-like elements, and a right-side compartment in <Picture 1> is <Subject 1>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset from the exact same front-facing perspective and silhouette against a solid chroma-key green background. <Subject 1> is partially preserved; its exact front-facing orthographic perspective, outer silhouette, structural proportions, component positions, and canvas occupancy remain unchanged, while its blurry low-resolution appearance transforms into crisp hand-drawn watercolor textures with restrained deep blue-gray fine linework. Within the locked silhouette of <Subject 1>, the surfaces are rendered with translucent watercolor washes, subtle impasto accents, flat lighting, and a low-saturation cold morning-snow palette dominated by off-white, grayish-white, light aged wood, deep walnut wood, dark slate-blue iron, frost white, and muted embers. The main left body features deep walnut wood grain and dark slate-blue iron plating with subtle rust and frost-white edge highlights. The upper-left inset panel becomes a clear glass display with soft diagonal reflections over a warm orange-red ember indicator bar at its base. The two vertical bars on the far left and three angled cylindrical rods on the right of the main section are defined as forged iron tools and ingots with clean metallic shading and fine outlines. The right-hand square module is rendered as a heavy dark gray-blue iron hopper resting on a weathered wooden base, housing five neatly aligned metallic canisters or fuel rods along its lower row. The entire asset sits isolated against a uniform, shadowless pure chroma-key green (#00FF00) background with no ground plane, cast shadows, text, or extra props.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablesmithingfueled_S_raw.png"
+  },
+  {
+    "object": "tablestovefueled",
+    "view": "E",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6efdc688bff7f0600913f32aa08",
+    "size": "1024x3072",
+    "revised_prompt": "The tall, narrow vertical stove unit in <Picture 1>, featuring a black border with an outer bright green margin, a light grayish-beige upper section, a middle section containing four circular yellowish-brown burner rings arranged in 2 rows and 2 columns, a dark gray lower body, and five vertical pill-shaped slots near the bottom above a thin brown base strip, is <Subject 1>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against a solid chroma-key green background. <Subject 1> is partially preserved; its exact front-facing orthographic perspective, vertical orientation, outer silhouette, structural proportions, component positions, and canvas occupancy are strictly retained, while its blurry low-resolution appearance and black-and-green framing borders are replaced by crisp hand-drawn linework, translucent watercolor washes, and detailed material textures. The entire structure of <Subject 1> is rendered with restrained dark blue-gray fine ink outlines, flat lighting, and soft watercolor gradients in a low-saturation, cool morning-snow palette dominated by creamy off-white, pale grayish-white, light aged wood, deep walnut, and dark slate-blue iron, accented with subtle frost-white highlights. The upper section features a smooth, matte creamy off-white and pale grayish-white plaster or stone surface with delicate weathered mottling and faint frost-white dusting along the top edge. In the middle section, the four circular burners arranged in 2 rows and 2 columns are rendered as recessed dark slate-blue cast-iron rings with warm ochre-brown inner heat-tinted washes, subtle rust spots, and concentric metallic rim lines set into a cool grayish-white hearth plate. The lower section is constructed from dark slate-blue and charcoal-gray riveted iron panels showing fine hairline scratches, muted oxidation, and small dark blue-gray corner rivets, housing the five vertical pill-shaped air vents near the bottom with crisp recessed interior shadows and thin metallic frames. A thin strip of light aged wood grain forms the bottom base trim. The surrounding background outside the crisp outer contour of <Subject 1> is a completely uniform, flat chroma-key green (#00FF00) free of any ground plane, room elements, cast shadows, or extra props.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablestovefueled_E_raw.png"
+  },
+  {
+    "object": "tablestovefueled",
+    "view": "N",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6de1646f6f01fdcd850e12cd938",
+    "size": "3072x1024",
+    "revised_prompt": "The blurry stove counter unit in <Picture 1> is <Subject 1>. The solid green background surrounding the outer black border of <Subject 1> in <Picture 1> is <Subject 2>. The target image shows <Subject 1> redrawn in high definition as a Japanese fantasy hand-painted watercolor and fine-line game asset against <Subject 2>. <Subject 1> is partially preserved; its exact front-facing perspective, outer silhouette, proportions, internal multi-panel layout, and component positions remain unchanged, while its blurry pixelated appearance is replaced with crisp fine-line ink work and translucent watercolor textures. <Subject 2> is fully preserved. Within the locked silhouette of <Subject 1>, restrained dark blue-gray fine lines define all edges, panel seams, and structural boundaries, filled with low-saturation, cool morning-snow toned watercolor washes and subtle light shading without heavy oil impasto or 3D plastic rendering. The left compartment features a pale off-white and grayish-white stone-and-metal basin containing a tilted rectangular wooden board rendered in light aged wood and deep walnut tones with delicate woodgrain lines and frosty white edge highlights. The middle compartment displays four circular burner openings arranged in 2 rows and 2 columns, set into a muted gray-blue iron plate with warm ochre-brown inner rings, subtle rust textures, and soft specular reflections. The right compartment consists of a dark slate-gray and bluish-gray metal housing above five vertical pill-shaped metallic slots or handles along the lower section, resting on a thin dark walnut base strip, with gentle frost-white accents and clean flat lighting free of cast shadows.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablestovefueled_N_raw.png"
+  },
+  {
+    "object": "tablestovefueled",
+    "view": "S",
+    "ok": true,
+    "attempt": 1,
+    "request_id": "0785a6ef04a38d115ce0343b5a58f630",
+    "size": "3072x1024",
+    "revised_prompt": "The blurry stove counter sprite in <Picture 1> is <Subject 1>. The target image shows <Subject 1> redrawn as a high-definition Japanese fantasy hand-painted watercolor and fine-line game asset against a solid chroma-key green background, replacing the neon green border of <Picture 1>. <Subject 1> is partially preserved; its exact front-facing slightly elevated perspective, outer silhouette, structural proportions, component placement, and canvas ratio remain unchanged, while its blurry low-resolution appearance is transformed into a crisp, detailed illustration. The left compartment of <Subject 1> features an off-white and grayish-white countertop surface with subtle frost-white accents and light aged wood grain texture on the angled wooden board on the left, alongside four recessed circular burner eyes arranged in 2 rows and 2 columns rendered with dark walnut wood and muted warm ochre tones. The right compartment of <Subject 1> displays a dark slate-blue and charcoal iron cabinet door above five vertical metallic handle slots with subtle rust textures, resting on a dark walnut base. The entire structure is rendered with translucent watercolor washes, light impasto touches, restrained deep blue-gray fine ink outlines, flat lighting, and a desaturated cool morning-snow palette, isolated cleanly on a uniform, shadowless #00FF00 pure green background.",
+    "file": "doc\\家具波_样张\\minimax\\b7\\raw\\tablestovefueled_S_raw.png"
+  }
+]

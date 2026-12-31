@@ -69,8 +69,10 @@ func _initialize() -> void:
 	for item: String in ["furniture:aquarium", "furniture:aquarium_basic", "furniture:chesstable", "furniture:stool_side"]:
 		var path: String = BattleStyle.furniture_hd_path(item)
 		_check("%s → %s" % [item, path.get_file()], path.ends_with("/%s_S.png" % item.replace("furniture:", "")))
-	for item2: String in ["furniture:doublebed_back", "furniture:doublebed_front", "furniture:doublebed_side"]:
-		_check("多格未批准：%s 尚未进入 HD 映射" % item2, BattleStyle.furniture_hd_path(item2).is_empty())
+	# 2026-12-31 用户批准 doublebed 小样后，多格已按 B7 接入（见 test_furniture_hd_multi）；此处只守已映射。
+	for pair: Array in [["furniture:doublebed_back", "doublebed_N.png"], ["furniture:doublebed_side", "doublebed_E.png"], ["furniture:doublebed_front", "doublebed_S.png"]]:
+		var path2: String = BattleStyle.furniture_hd_path(str(pair[0]))
+		_check("多格已批准接入：%s → %s" % [str(pair[0]), path2.get_file()], path2.ends_with("/" + str(pair[1])))
 
 	# MapView：4 个单格各画 1 个 HD 整件（0.125）+ 1 个旧回退
 	var map: Dictionary = {"id": "b6_rt", "version": 1, "size": [40, 20],

@@ -2563,3 +2563,21 @@
 - **单格接入**：`assets/ui/furniture_hd/` +12（256）；`assets_map_master/b6/` +12（1024）；`tools/map_assets/b6_manifest.json`；`battle_style.FURNITURE_HD_VIEWS` 22→26 条（4 个 item → S）；声明表 1×1 规则沿用，furniture_hd 54、素材 398/已声明 392；`asset_index` 401；`editor_assets` 家具仍 78；6 卷指纹重签。
 - **多格小样**：`doublebed` 2×2 三视图（旧 N/E/S 四格合成 2048² 参考 → 新 N/E/S 2048²；切 4 格 1024）；审核板 `b6/review_doublebed_sample.jpg`；**未接入**（未加 runtime/manifest/映射；`test_furniture_hd_b6` 断言 `furniture:doublebed_*` 映射为空）；待批准后批量其余 13 个多格对象。
 - **测试**：新增 `test_furniture_hd_b6.gd` 26/0；`test_furniture_hd` 21/0（target 坐标随 26 条映射更新）；`test_asset_declarations` 180/0；`test_map_view` 34/0；`test_map_assets` 20/0；`test_asset_index_fresh` 8/0；`test_generated_data_fresh` 3/0；`test_volume_fingerprints` 25/0；`test_doc_integrity` 39/0；全量 **359 套件 / 12,206 断言 / 0 失败 / WALL 174.3s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。
+
+
+## 2026-12-31 B7 多格家具 14 对象接入（42 张；doublebed 小样批准；统一画风 block）
+
+- **用户口径**：批准 doublebed 2×2 三视图小样；“以后的多格家具最好风格统一；这个不统一也没什么事情，以后的尽量统一了。”
+- **生成**：13 个剩余多格对象 × N/E/S = 39 次 MiniMax 调用 + doublebed 3 次（B6），全部 attempt 1、无重试；13 个共用**同一段统一画风 block**（与 doublebed 同口径）；输出按每格 1024（2×2=2048²、2×1=2048×1024、1×2=1024×2048、3×1=3072×1024、1×3=1024×3072、2×3=2048×3072、3×2=3072×2048）；绿幕抠像。审核板 `b7/review_b7_{1,2,3}.jpg`。
+- **接入**：runtime `furniture_hd` +42（每格 256：512²/512×256/256×512/768×256/256×768/512×768/768×512）；master `assets_map_master/b7/` 42；`b7_manifest.json` 14 对象/42 条；`FURNITURE_HD_VIEWS` 26→48 条；新增 `FURNITURE_HD_FOOTPRINT_VIEWS`（billiardstable 2×3→S、3×2→E），`furniture_hd_path(item,w,h)`，MapView 传 w/h；整件 scale=0.125、中心按 footprint、注册全部格；无 HD 回退旧 32。
+- **声明/索引**：+5 多格规则（2×2/3×1/1×3/2×3/3×2），规则 28→33；furniture_hd 54→96；素材 398→440、已声明 392→434；asset_index 401→443；editor 家具 78；6 卷指纹重签。
+- **测试**：新增 `test_furniture_hd_multi` 48/0；`test_furniture_hd` 21/0（映射 48、target 动态坐标、footprint 按贴图实际尺寸）；`test_furniture_hd_b6` 26/0（doublebed 已接入）；`test_asset_declarations` 205/0；`test_map_view` 34/0；`test_map_assets` 20/0；`test_asset_index_fresh` 8/0；`test_generated_data_fresh` 3/0；`test_volume_fingerprints` 25/0；`test_doc_integrity` 39/0；全量见提交正文。
+- **剩余**：家具 0；仅 B9 filth 10（按需）。已知差异：长桌/炉台/锻造台/雕刻台 N/S 近似；桶/货捆/箱 N/E/S 近似（单视图旧图）；billiardstable N/S 近似、E 横向；风格为同一 block 但对象材质明度自然差异。
+
+
+### B7 返工 2 张（用户圈出 → v2 批准接入）
+
+- 用户圈出 `tablesmithingfueled S`（蓝灰玻璃/发光槽像电视）与 `tablesculpting E`（黑框+空白像相框）需重出；7 张中仅 2 张返工。
+- v2：每张 2 参考（清理后旧布局 + 已定稿 N 画风/材质）；smith S 改深木/铁箍/铁砧工具/炉门，去玻璃；sculpt E 去黑框、白石台+石块木料工具沿竖向分布；各 1 次成功（2 次调用）；对比板 `b7/rework/review_rework_compare.jpg`；用户“可以，没问题了。接入吧！”。
+- 已替换 runtime/master/manifest 注释/`b7/keyed`（v1 归档 `v1_*.png`）、重建 `review_b7_1.jpg`；返工率 2/42 = 4.8%。
+- 全量：**360 套件 / 12,279 断言 / 0 失败 / WALL 178.3s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。旧夹具适配：`test_e2e_export` 家具片数 5→3（HD 整件）；`test_new_furniture_render` 改 `furniture:legacy_billiardstable` 守旧整图回退。

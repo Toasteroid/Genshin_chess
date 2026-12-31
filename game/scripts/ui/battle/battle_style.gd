@@ -80,15 +80,36 @@ const FURNITURE_HD_VIEWS: Dictionary = {
 	"furniture:atwood_candles": "atwood_candles_S", "furniture:african_violet": "african_violet_S",
 	"furniture:water_plant": "water_plant_S", "furniture:house_plant": "house_plant_S",
 	"furniture:canister_a": "canister_a_S", "furniture:target": "target_S",
-	# B6 单格家具（2026-12-31）：地图 item 无方向，默认 S；多格 doublebed 小样待批准，未入映射。
+	# B6 单格家具（2026-12-31）：地图 item 无方向，默认 S。
 	"furniture:aquarium": "aquarium_S", "furniture:aquarium_basic": "aquarium_basic_S",
 	"furniture:chesstable": "chesstable_S", "furniture:stool_side": "stool_side_S",
+	# B7 多格家具（2026-12-31；doublebed 2×2 小样经用户批准后接入；统一画风 block 见 b7 记录）。
+	# 椅子/床/电视/柜台有 _back/_side/_front；单视图多格（桶/货捆/箱）默认 S。
+	"furniture:doublebed_back": "doublebed_N", "furniture:doublebed_side": "doublebed_E", "furniture:doublebed_front": "doublebed_S",
+	"furniture:flatscreentelevision_back": "flatscreentelevision_N", "furniture:flatscreentelevision_side": "flatscreentelevision_E", "furniture:flatscreentelevision_front": "flatscreentelevision_S",
+	"furniture:tablelong_back": "tablelong_N", "furniture:tablelong_side": "tablelong_E",
+	"furniture:tablestovefueled_back": "tablestovefueled_N", "furniture:tablestovefueled_side": "tablestovefueled_E",
+	"furniture:tablesmithingfueled_back": "tablesmithingfueled_N", "furniture:tablesmithingfueled_side": "tablesmithingfueled_E",
+	"furniture:tablesculpting_back": "tablesculpting_N", "furniture:tablesculpting_side": "tablesculpting_E",
+	"furniture:barrel_b": "barrel_b_S", "furniture:bundle_a": "bundle_a_S", "furniture:bundle_b": "bundle_b_S", "furniture:bundle_c": "bundle_c_S",
+	"furniture:crate_c": "crate_c_S", "furniture:crate_d": "crate_d_S", "furniture:crate_e": "crate_e_S",
+	"furniture:billiardstable": "billiardstable_S",
+}
+## 同 item 有多个 footprint 取向的多格家具：按地图 w/h 选 N/E/S（台球桌旧 r0 2×3 / r1 3×2）。
+const FURNITURE_HD_FOOTPRINT_VIEWS: Dictionary = {
+	"furniture:billiardstable": {"2x3": "billiardstable_S", "3x2": "billiardstable_E"},
 }
 
 
 ## 地图 item → 家具 HD 运行贴图路径；无 HD 映射返回空串（MapView 回退旧 32 pieces）。
-static func furniture_hd_path(item: String) -> String:
-	var key: String = str(FURNITURE_HD_VIEWS.get(item, ""))
+## w/h 仅用于 footprint 取向选择（台球桌 2×3 / 3×2）；不传时落默认映射。
+static func furniture_hd_path(item: String, w: int = 0, h: int = 0) -> String:
+	var key: String = ""
+	var by_fp: Dictionary = FURNITURE_HD_FOOTPRINT_VIEWS.get(item, {})
+	if not by_fp.is_empty() and w > 0 and h > 0:
+		key = str(by_fp.get("%dx%d" % [w, h], ""))
+	if key.is_empty():
+		key = str(FURNITURE_HD_VIEWS.get(item, ""))
 	if key.is_empty():
 		return ""
 	return "res://assets/ui/furniture_hd/%s.png" % key

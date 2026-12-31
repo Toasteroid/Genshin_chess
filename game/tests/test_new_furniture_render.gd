@@ -1,5 +1,6 @@
 extends SceneTree
-## 整图家具在 Godot 的落位：160/64 等整图必须按 footprint 中心画，而不是按左上格中心。
+## 整图家具在 Godot 的落位：160/64 等**无 HD 映射**的旧整图必须按 footprint 中心画，而不是按左上格中心。
+## 2026-12-31：`furniture:billiardstable` 已接入 B7 HD 整件，本夹具改用未接入 HD 的旧 item 守回退路径。
 
 var _checks: int = 0
 var _failures: int = 0
@@ -12,7 +13,7 @@ func _initialize() -> void:
 		"palette": {"terrain": ["soil"]},
 		"layers": {"terrain": [[[400, 0]]]},
 		"props": [{
-			"item": "furniture:billiardstable", "layer": "furniture", "x": 10, "y": 10,
+			"item": "furniture:legacy_billiardstable", "layer": "furniture", "x": 10, "y": 10,
 			"w": 2, "h": 3, "kind": "PASSABLE_COVER",
 			"pieces": [{"file": "assets/misc_baked/billiardstable_r0.png", "col": 0, "row": 0}],
 		}],

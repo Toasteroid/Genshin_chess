@@ -5063,3 +5063,17 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **单格**：MiniMax 12 次全 attempt 1；`furniture_hd` 42→54；mapping 22→26（默认 S）；runtime 256、master 1024、`b6_manifest.json`；声明沿用 1×1；`asset_index` 401；6 卷指纹重签；新增 `test_furniture_hd_b6` 26/0；全量 359/12,206/0（8 路 WALL 174.3s）。
 - **多格小样**：选 `doublebed`（2×2、旧 back/front/side 三视图齐全、40 次出现）；旧四格合成 2048² 参考，N=后视（枕头下）、E=右侧视（枕头左）、S=前视（枕头上）；新三视图整张 2048²、切 4 格×1024；审核板 `b6/review_doublebed_sample.jpg`；**批准前不接入**（runtime/manifest/mapping 均无；`test_furniture_hd_b6` 断言未映射）。
 - **待批后**：其余 13 个多格对象按同一口径；整件运行时每格 256（doublebed 512×512），MapView 映射 `doublebed_back/front/side` 等，2×2 注册 4 格；filth 10 最后。
+
+
+## 二一一、2026-12-31 B7 多格家具 14 对象接入：统一画风 block + footprint 选视
+
+- **背景**：用户批准 doublebed 2×2 小样；要求后续多格尽量风格统一。
+- **统一**：13 个剩余多格共用同一段 STYLE block（与 doublebed 同口径），同一模型/提示框架；对象材质明度保留自然差异。
+- **结构**：`FURNITURE_HD_VIEWS` 48 条；`FURNITURE_HD_FOOTPRINT_VIEWS` 处理台球桌同 item 两取向（2×3→S、3×2→E），`furniture_hd_path(item,w,h)`；整件 runtime 每格 256、master 每格 1024；`b7_manifest.json` 14 对象/42 条；声明 +5 规则（2×2/3×1/1×3/2×3/3×2）至 33 条。
+- **结果**：14 多格对象/42 张（含 doublebed）；furniture_hd 96；素材 440/已声明 434；asset_index 443；6 卷指纹重签；新增 `test_furniture_hd_multi` 48/0；全量见提交。
+- **剩余**：仅 B9 filth 10（按需）；P1 墙族暂缓。
+
+
+### B7 返工 2 张（2026-12-31，用户圈出）
+
+- `tablesmithingfueled S`：v1 大玻璃/发光槽 → v2 深木+铁件+铁砧工具+旧铁炉门/炉火（图2=N 定稿画风参考）；`tablesculpting E`：v1 黑框+空白 → 清理旧黑边参考后重出，白石台侧面+石块木料工具；对比板见 `b7/rework/review_rework_compare.jpg`；用户批准后替换 runtime/master；返工率 2/42；全量 360/12,279/0（8 路 WALL 178.3s）。

@@ -301,7 +301,8 @@ func _stamp_props() -> bool:
 		var flip_y: bool = bool(entry.get("flip_y", false))
 		# B5 家具 HD：整件一张 N/E/S 贴图（多格家具也是整件），按 footprint 中心落位；
 		# 路径/映射经 battle_style；找不到 HD 时继续走旧 pieces 切片，保证旧图/旧地图可回退。
-		var hd_path: String = BattleStyleClass.furniture_hd_path(str(entry.get("item", "")))
+		var hd_path: String = BattleStyleClass.furniture_hd_path(str(entry.get("item", "")),
+			int(entry.get("w", 1)), int(entry.get("h", 1)))
 		if not hd_path.is_empty():
 			var hd_texture: Texture2D = load(hd_path) as Texture2D
 			if hd_texture != null:

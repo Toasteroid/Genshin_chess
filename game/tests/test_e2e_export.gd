@@ -28,9 +28,10 @@ func _initialize() -> void:
 	var tints: Node = view.get_node_or_null("WallTints")
 	var props: Node = view.get_node_or_null("Props")
 	_check("墙染色层 1 块", tints != null and tints.get_child_count() == 1)
-	# 原图 + 染色覆盖 + 镜像家具（长桌 3×1 是 3 片）→ 至少 5 片；数量随素材变，只保证「都画出来了」
-	_check("家具层有原图+染色覆盖+镜像家具（%d 片）" % (props.get_child_count() if props != null else -1),
-		props != null and props.get_child_count() >= 5)
+	# B7 HD 后：armchair_back 整件原图 + 染色覆盖 = 2 片；tablelong_side 整件（3×1 一张 768×256）镜像 = 1 片 → 共 3 片。
+	# 旧 32 切片时是 1+1+3=5 片；数量随素材变，只保证「都画出来了」且 HD 整件不再按格拆片。
+	_check("家具层有原图+染色覆盖+镜像整件（%d 片；HD 整件应为 3）" % (props.get_child_count() if props != null else -1),
+		props != null and props.get_child_count() == 3)
 
 	# 编辑器 T 键镜像必须一路带到 Godot（数据 + 渲染都要对）
 	var flipped: Array = []

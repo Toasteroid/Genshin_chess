@@ -49,7 +49,7 @@ func _test_table_shape(table: Dictionary) -> void:
 	_eq("cell_px", int(table.get("cell_px", 0)), 32)
 	_eq("anchor", str(table.get("anchor", "")), "top_left")
 	var rules: Array = table.get("rules", [])
-	_eq("规则条数", rules.size(), 28)   # 21 + P2 高清 plant_tree_hd(512) / plant_decor_hd(256) / debris_hd(256) + B5 furniture_hd ×4（2026-12-31）
+	_eq("规则条数", rules.size(), 33)   # 21 + P2 高清 3 + B5 furniture_hd ×4 + B7 多格 furniture_hd ×5（2026-12-31）
 	var ids: Array[String] = []
 	for rule: Variant in rules:
 		ids.append(str((rule as Dictionary).get("id", "")))
@@ -58,9 +58,9 @@ func _test_table_shape(table: Dictionary) -> void:
 
 
 func _test_coverage(table: Dictionary, assets: Array) -> void:
-	_eq("素材总数（tiles+furniture+furniture_hd+wall+plant）", assets.size(), 398)   # +1: 整图家具 target.png（2026-11-28）+1: void.png（2026-12-31）+ B5 家具 HD 42 + B6 单格 12（2026-12-31）
+	_eq("素材总数（tiles+furniture+furniture_hd+wall+plant）", assets.size(), 440)   # +1: 整图家具 target.png（2026-11-28）+1: void.png（2026-12-31）+ B5 42 + B6 单格 12 + B7 多格 42（2026-12-31）
 	var report: Dictionary = AssetDeclarations.audit(table, assets)
-	_eq("已声明", (report["declared"] as Array).size(), 392)   # 330 + 6 张烘焙门图标（2026-11-24）+ target.png + void.png + B5 42 + B6 12
+	_eq("已声明", (report["declared"] as Array).size(), 434)   # 330 + 6 张烘焙门图标（2026-11-24）+ target.png + void.png + B5 42 + B6 12 + B7 42
 	_eq("未声明", (report["unmatched"] as Array).size(), 0)
 	_eq("被排除", (report["excluded"] as Array).size(), 6)
 	_eq("尺寸/占格不自洽", (report["errors"] as Array).size(), 0)
@@ -70,7 +70,7 @@ func _test_coverage(table: Dictionary, assets: Array) -> void:
 		print("  不自洽样例：", (report["errors"] as Array).slice(0, 5))
 	_eq("tiles 已声明", _count_prefix(report["declared"], "res://assets/tiles/"), 36)
 	_eq("furniture 已声明（切块后 113 块）", _count_prefix(report["declared"], "res://assets/ui/furniture/"), 113)
-	_eq("furniture_hd 已声明（B5 42 + B6 单格 12 = 54 张）", _count_prefix(report["declared"], "res://assets/ui/furniture_hd/"), 54)
+	_eq("furniture_hd 已声明（B5 42 + B6 单格 12 + B7 多格 42 = 96 张）", _count_prefix(report["declared"], "res://assets/ui/furniture_hd/"), 96)
 	_eq("wall 已声明", _count_prefix(report["declared"], "res://assets/ui/wall/"), 134)   # 128 + 6 张 door_*.png
 	_eq("plant 已声明", _count_prefix(report["declared"], "res://assets/ui/plant/"), 55)
 	_eq("menuicon 被排除", _count_prefix(report["excluded"], "res://assets/ui/wall/"), 6)
@@ -96,6 +96,12 @@ func _test_spot_checks(table: Dictionary, sizes: Dictionary) -> void:
 	_expect(table, sizes, "res://assets/ui/furniture_hd/shelf_N.png", "half_cover", "PASSABLE_COVER", 2, 1)
 	_expect(table, sizes, "res://assets/ui/furniture_hd/bed_N.png", "half_cover", "PASSABLE_COVER", 1, 2)
 	_expect(table, sizes, "res://assets/ui/furniture_hd/target_S.png", "decor", "OPEN", 1, 1)
+	# B7 多格：2×2 / 3×1 / 1×3 / 2×3 / 3×2 整件占格；不能按像素算成 16×16 等
+	_expect(table, sizes, "res://assets/ui/furniture_hd/doublebed_S.png", "half_cover", "PASSABLE_COVER", 2, 2)
+	_expect(table, sizes, "res://assets/ui/furniture_hd/tablelong_E.png", "half_cover", "PASSABLE_COVER", 3, 1)
+	_expect(table, sizes, "res://assets/ui/furniture_hd/tablelong_N.png", "half_cover", "PASSABLE_COVER", 1, 3)
+	_expect(table, sizes, "res://assets/ui/furniture_hd/billiardstable_N.png", "half_cover", "PASSABLE_COVER", 2, 3)
+	_expect(table, sizes, "res://assets/ui/furniture_hd/billiardstable_E.png", "half_cover", "PASSABLE_COVER", 3, 2)
 	# 切块没有丢掉「原物件占几格」这一信息（A-31 的占地声明）
 	var sliced: Dictionary = table.get("sliced_objects", {})
 	_eq("sliced_objects 记录 tablelong_back = 1×3", str(_cells_of(sliced, "tablelong_back")), str([1, 3]))

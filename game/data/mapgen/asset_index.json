@@ -5113,6 +5113,48 @@
     },
     {
       "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/barrel_b_E.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/barrel_b_N.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/barrel_b_S.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
       "cells_h": 1,
       "cells_w": 2,
       "door": false,
@@ -5150,6 +5192,174 @@
       "path": "res://assets/ui/furniture_hd/bed_S.png",
       "size": [
         256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/billiardstable_E.png",
+      "size": [
+        768,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/billiardstable_N.png",
+      "size": [
+        512,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/billiardstable_S.png",
+      "size": [
+        512,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_a_E.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_a_N.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_a_S.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_b_E.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_b_N.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_b_S.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_c_E.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_c_N.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/bundle_c_S.png",
+      "size": [
+        512,
         512
       ]
     },
@@ -5323,6 +5533,132 @@
     },
     {
       "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_c_E.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_c_N.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_c_S.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_d_E.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_d_N.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_d_S.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_e_E.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_e_N.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/crate_e_S.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
       "cells_h": 1,
       "cells_w": 1,
       "door": false,
@@ -5360,6 +5696,90 @@
       "path": "res://assets/ui/furniture_hd/diningchair_S.png",
       "size": [
         256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/doublebed_E.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/doublebed_N.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/doublebed_S.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 2,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/flatscreentelevision_E.png",
+      "size": [
+        256,
+        512
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/flatscreentelevision_N.png",
+      "size": [
+        512,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 2,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/flatscreentelevision_S.png",
+      "size": [
+        512,
         256
       ]
     },
@@ -5492,6 +5912,90 @@
     {
       "category": "half_cover",
       "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablelong_E.png",
+      "size": [
+        768,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablelong_N.png",
+      "size": [
+        256,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablelong_S.png",
+      "size": [
+        256,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablesculpting_E.png",
+      "size": [
+        256,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablesculpting_N.png",
+      "size": [
+        768,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablesculpting_S.png",
+      "size": [
+        768,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
       "cells_w": 1,
       "door": false,
       "kind": "PASSABLE_COVER",
@@ -5528,6 +6032,90 @@
       "path": "res://assets/ui/furniture_hd/tableshort_S.png",
       "size": [
         256,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablesmithingfueled_E.png",
+      "size": [
+        256,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablesmithingfueled_N.png",
+      "size": [
+        768,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablesmithingfueled_S.png",
+      "size": [
+        768,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 3,
+      "cells_w": 1,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablestovefueled_E.png",
+      "size": [
+        256,
+        768
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablestovefueled_N.png",
+      "size": [
+        768,
+        256
+      ]
+    },
+    {
+      "category": "half_cover",
+      "cells_h": 1,
+      "cells_w": 3,
+      "door": false,
+      "kind": "PASSABLE_COVER",
+      "layer_hint": "furniture_hd",
+      "overflow": "none",
+      "path": "res://assets/ui/furniture_hd/tablestovefueled_S.png",
+      "size": [
+        768,
         256
       ]
     },
@@ -5621,7 +6209,7 @@
     "decor": 48,
     "full_cover": 116,
     "ground": 36,
-    "half_cover": 179,
+    "half_cover": 221,
     "lava_wall": 16,
     "unknown": 6
   },

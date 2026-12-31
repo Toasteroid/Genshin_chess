@@ -84,12 +84,17 @@ func _initialize() -> void:
 	var props: Array = map["props"] as Array
 	var items: Array = BattleStyle.FURNITURE_HD_VIEWS.keys()
 	items.sort()
+	var target_cell: Vector2i = Vector2i(-1, -1)
 	for i: int in items.size():
 		var item: String = str(items[i])
-		var w: int = 2 if item in ["furniture:bed_side", "furniture:shelf_back", "furniture:shelf_front"] else 1
-		var h: int = 2 if item in ["furniture:bed_back", "furniture:bed_front", "furniture:shelf_side"] else 1
+		# 多格/单格统一按 HD 贴图实际尺寸推 footprint（每格 256）；台球桌默认 2×3。
+		var fp: Vector2i = _footprint_of(BattleStyle.furniture_hd_path(item))
+		var px: int = (i % 12) * 3
+		var py: int = (i / 12) * 4
+		if item == "furniture:target":
+			target_cell = Vector2i(px, py)
 		var kind: String = "OPEN" if item == "furniture:target" else "PASSABLE_COVER"
-		props.append({"item": item, "layer": "furniture", "x": (i % 12) * 3, "y": (i / 12) * 4, "w": w, "h": h, "kind": kind,
+		props.append({"item": item, "layer": "furniture", "x": px, "y": py, "w": fp.x, "h": fp.y, "kind": kind,
 			"pieces": [{"file": "assets/ui/furniture/armchair_back.png", "col": 0, "row": 0}]})
 	# 回退样本：map 里不在 HD 映射的 item 仍按旧 pieces 画
 	props.append({"item": "furniture:bench", "layer": "furniture", "x": 30, "y": 10, "w": 1, "h": 1, "kind": "PASSABLE_COVER",
@@ -132,8 +137,8 @@ func _initialize() -> void:
 	_check("无 HD 的 item 回退旧 32 pieces（实际旧 sprite %d）" % old_sprites, old_sprites == 1)
 	_check("2×1 整件 flip_x 生效（shelf_back 镜像）", flipped_ok)
 	_check("HD sprite 中心落在 footprint 中心", bad_pos.is_empty())
-	# 靶子仍会被“按格擦掉”：HD target 注册在 (x,y)（B6 单格 4 条加入后，排序第 25 个：x=(24%12)*3=0，y=(24/12)*4=8）
-	_check("HD 靶子已注册到 _prop_sprites（可被 target 销毁擦除）", view._prop_sprites.has(Vector2i(0, 8)) if items.has("furniture:target") else false)
+	# 靶子仍会被“按格擦掉”：HD target 注册在它的实际落位格（随映射数量动态记录）
+	_check("HD 靶子已注册到 _prop_sprites（可被 target 销毁擦除）", target_cell.x >= 0 and view._prop_sprites.has(target_cell))
 
 	print("")
 	print("检查 %d 项，失败 %d 项" % [_checks, _failures])
@@ -157,6 +162,16 @@ func _same_strings(a: Array, b: Array[String]) -> bool:
 	var want: Array[String] = b.duplicate()
 	want.sort()
 	return list == want
+
+
+## 取 HD 贴图实际像素 / 256 → footprint（测试按真实资源推占格，避免手写 footprint 漂移）。
+func _footprint_of(path: String) -> Vector2i:
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return Vector2i(1, 1)
+	var im: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+	if im == null:
+		return Vector2i(1, 1)
+	return Vector2i(maxi(1, im.get_width() / 256), maxi(1, im.get_height() / 256))
 
 
 func _check(label: String, condition: bool) -> void:

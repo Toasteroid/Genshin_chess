@@ -1,0 +1,609 @@
+{
+  "_comment": "B7 多格家具 14 对象 × N/E/S = 42 张（MiniMax-H3-Image edits；统一画风 block；旧图参考 + 绿幕抠像；master 每格 1024，runtime 每格 256；含用户批准的 doublebed 2×2；tablesmithingfueled_S 与 tablesculpting_E 为 v2 返工版（已审核））",
+  "objects": [
+    "barrel_b",
+    "billiardstable",
+    "bundle_a",
+    "bundle_b",
+    "bundle_c",
+    "crate_c",
+    "crate_d",
+    "crate_e",
+    "doublebed",
+    "flatscreentelevision",
+    "tablelong",
+    "tablesculpting",
+    "tablesmithingfueled",
+    "tablestovefueled"
+  ],
+  "assets": [
+    {
+      "object": "tablelong",
+      "view": "N",
+      "master": "assets_map_master/b7/tablelong/tablelong_N_master.png",
+      "runtime": "assets/ui/furniture_hd/tablelong_N.png",
+      "size": [
+        256,
+        768
+      ],
+      "master_size": [
+        1024,
+        3072
+      ]
+    },
+    {
+      "object": "tablelong",
+      "view": "E",
+      "master": "assets_map_master/b7/tablelong/tablelong_E_master.png",
+      "runtime": "assets/ui/furniture_hd/tablelong_E.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "tablelong",
+      "view": "S",
+      "master": "assets_map_master/b7/tablelong/tablelong_S_master.png",
+      "runtime": "assets/ui/furniture_hd/tablelong_S.png",
+      "size": [
+        256,
+        768
+      ],
+      "master_size": [
+        1024,
+        3072
+      ]
+    },
+    {
+      "object": "tablestovefueled",
+      "view": "N",
+      "master": "assets_map_master/b7/tablestovefueled/tablestovefueled_N_master.png",
+      "runtime": "assets/ui/furniture_hd/tablestovefueled_N.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "tablestovefueled",
+      "view": "E",
+      "master": "assets_map_master/b7/tablestovefueled/tablestovefueled_E_master.png",
+      "runtime": "assets/ui/furniture_hd/tablestovefueled_E.png",
+      "size": [
+        256,
+        768
+      ],
+      "master_size": [
+        1024,
+        3072
+      ]
+    },
+    {
+      "object": "tablestovefueled",
+      "view": "S",
+      "master": "assets_map_master/b7/tablestovefueled/tablestovefueled_S_master.png",
+      "runtime": "assets/ui/furniture_hd/tablestovefueled_S.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "tablesmithingfueled",
+      "view": "N",
+      "master": "assets_map_master/b7/tablesmithingfueled/tablesmithingfueled_N_master.png",
+      "runtime": "assets/ui/furniture_hd/tablesmithingfueled_N.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "tablesmithingfueled",
+      "view": "E",
+      "master": "assets_map_master/b7/tablesmithingfueled/tablesmithingfueled_E_master.png",
+      "runtime": "assets/ui/furniture_hd/tablesmithingfueled_E.png",
+      "size": [
+        256,
+        768
+      ],
+      "master_size": [
+        1024,
+        3072
+      ]
+    },
+    {
+      "object": "tablesmithingfueled",
+      "view": "S",
+      "master": "assets_map_master/b7/tablesmithingfueled/tablesmithingfueled_S_master.png",
+      "runtime": "assets/ui/furniture_hd/tablesmithingfueled_S.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "tablesculpting",
+      "view": "N",
+      "master": "assets_map_master/b7/tablesculpting/tablesculpting_N_master.png",
+      "runtime": "assets/ui/furniture_hd/tablesculpting_N.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "tablesculpting",
+      "view": "E",
+      "master": "assets_map_master/b7/tablesculpting/tablesculpting_E_master.png",
+      "runtime": "assets/ui/furniture_hd/tablesculpting_E.png",
+      "size": [
+        256,
+        768
+      ],
+      "master_size": [
+        1024,
+        3072
+      ]
+    },
+    {
+      "object": "tablesculpting",
+      "view": "S",
+      "master": "assets_map_master/b7/tablesculpting/tablesculpting_S_master.png",
+      "runtime": "assets/ui/furniture_hd/tablesculpting_S.png",
+      "size": [
+        768,
+        256
+      ],
+      "master_size": [
+        3072,
+        1024
+      ]
+    },
+    {
+      "object": "flatscreentelevision",
+      "view": "N",
+      "master": "assets_map_master/b7/flatscreentelevision/flatscreentelevision_N_master.png",
+      "runtime": "assets/ui/furniture_hd/flatscreentelevision_N.png",
+      "size": [
+        512,
+        256
+      ],
+      "master_size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "object": "flatscreentelevision",
+      "view": "E",
+      "master": "assets_map_master/b7/flatscreentelevision/flatscreentelevision_E_master.png",
+      "runtime": "assets/ui/furniture_hd/flatscreentelevision_E.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "flatscreentelevision",
+      "view": "S",
+      "master": "assets_map_master/b7/flatscreentelevision/flatscreentelevision_S_master.png",
+      "runtime": "assets/ui/furniture_hd/flatscreentelevision_S.png",
+      "size": [
+        512,
+        256
+      ],
+      "master_size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "object": "barrel_b",
+      "view": "N",
+      "master": "assets_map_master/b7/barrel_b/barrel_b_N_master.png",
+      "runtime": "assets/ui/furniture_hd/barrel_b_N.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "barrel_b",
+      "view": "E",
+      "master": "assets_map_master/b7/barrel_b/barrel_b_E_master.png",
+      "runtime": "assets/ui/furniture_hd/barrel_b_E.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "barrel_b",
+      "view": "S",
+      "master": "assets_map_master/b7/barrel_b/barrel_b_S_master.png",
+      "runtime": "assets/ui/furniture_hd/barrel_b_S.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_a",
+      "view": "N",
+      "master": "assets_map_master/b7/bundle_a/bundle_a_N_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_a_N.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_a",
+      "view": "E",
+      "master": "assets_map_master/b7/bundle_a/bundle_a_E_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_a_E.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_a",
+      "view": "S",
+      "master": "assets_map_master/b7/bundle_a/bundle_a_S_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_a_S.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_b",
+      "view": "N",
+      "master": "assets_map_master/b7/bundle_b/bundle_b_N_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_b_N.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_b",
+      "view": "E",
+      "master": "assets_map_master/b7/bundle_b/bundle_b_E_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_b_E.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_b",
+      "view": "S",
+      "master": "assets_map_master/b7/bundle_b/bundle_b_S_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_b_S.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_c",
+      "view": "N",
+      "master": "assets_map_master/b7/bundle_c/bundle_c_N_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_c_N.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_c",
+      "view": "E",
+      "master": "assets_map_master/b7/bundle_c/bundle_c_E_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_c_E.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "bundle_c",
+      "view": "S",
+      "master": "assets_map_master/b7/bundle_c/bundle_c_S_master.png",
+      "runtime": "assets/ui/furniture_hd/bundle_c_S.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "crate_c",
+      "view": "N",
+      "master": "assets_map_master/b7/crate_c/crate_c_N_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_c_N.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "crate_c",
+      "view": "E",
+      "master": "assets_map_master/b7/crate_c/crate_c_E_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_c_E.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "crate_c",
+      "view": "S",
+      "master": "assets_map_master/b7/crate_c/crate_c_S_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_c_S.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "crate_d",
+      "view": "N",
+      "master": "assets_map_master/b7/crate_d/crate_d_N_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_d_N.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "crate_d",
+      "view": "E",
+      "master": "assets_map_master/b7/crate_d/crate_d_E_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_d_E.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "crate_d",
+      "view": "S",
+      "master": "assets_map_master/b7/crate_d/crate_d_S_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_d_S.png",
+      "size": [
+        256,
+        512
+      ],
+      "master_size": [
+        1024,
+        2048
+      ]
+    },
+    {
+      "object": "crate_e",
+      "view": "N",
+      "master": "assets_map_master/b7/crate_e/crate_e_N_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_e_N.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "crate_e",
+      "view": "E",
+      "master": "assets_map_master/b7/crate_e/crate_e_E_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_e_E.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "crate_e",
+      "view": "S",
+      "master": "assets_map_master/b7/crate_e/crate_e_S_master.png",
+      "runtime": "assets/ui/furniture_hd/crate_e_S.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "billiardstable",
+      "view": "N",
+      "master": "assets_map_master/b7/billiardstable/billiardstable_N_master.png",
+      "runtime": "assets/ui/furniture_hd/billiardstable_N.png",
+      "size": [
+        512,
+        768
+      ],
+      "master_size": [
+        2048,
+        3072
+      ]
+    },
+    {
+      "object": "billiardstable",
+      "view": "E",
+      "master": "assets_map_master/b7/billiardstable/billiardstable_E_master.png",
+      "runtime": "assets/ui/furniture_hd/billiardstable_E.png",
+      "size": [
+        768,
+        512
+      ],
+      "master_size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "object": "billiardstable",
+      "view": "S",
+      "master": "assets_map_master/b7/billiardstable/billiardstable_S_master.png",
+      "runtime": "assets/ui/furniture_hd/billiardstable_S.png",
+      "size": [
+        512,
+        768
+      ],
+      "master_size": [
+        2048,
+        3072
+      ]
+    },
+    {
+      "object": "doublebed",
+      "view": "N",
+      "master": "assets_map_master/b7/doublebed/doublebed_N_master.png",
+      "runtime": "assets/ui/furniture_hd/doublebed_N.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "doublebed",
+      "view": "E",
+      "master": "assets_map_master/b7/doublebed/doublebed_E_master.png",
+      "runtime": "assets/ui/furniture_hd/doublebed_E.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "object": "doublebed",
+      "view": "S",
+      "master": "assets_map_master/b7/doublebed/doublebed_S_master.png",
+      "runtime": "assets/ui/furniture_hd/doublebed_S.png",
+      "size": [
+        512,
+        512
+      ],
+      "master_size": [
+        2048,
+        2048
+      ]
+    }
+  ]
+}
