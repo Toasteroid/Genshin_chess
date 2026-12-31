@@ -36,3 +36,18 @@
 - 状态：复用 `BattleScenario.ai_state` 的每单位记忆（唯一所有者 `AiTacticalState`，随快照/存档/悔棋）；记录每单位最近若干次落点；由 `AiDriver`/`AiActionPlanner` 读取，不新建第二份状态。
 - 规则：候选落点命中最近访问格/原路折返时扣高惩罚；撤退（flee/leash）、目标失效、无其他合法落点等强制例外不受惩罚或按数据放宽。
 - 守卫：先红后绿——合成局面 A→B→A 抖动在旧代码上红，加入惩罚后绿；真实地图固定 seed 对拍记录反复移动下降；更新必要基线并解释。
+## 进度记录
+
+### 2026-12-31 · A 敌方意图浮框（已提交 5962f9e0）
+
+- 已实现并提交：头顶金色短标签与悬停自动弹窗退役；血条右侧白色黑边三角按钮；`dialogue.chat_frame` 花边 + BattleGlass 可拖动浮框；金色「敌人定位」；快照清空/刷新自动收起。
+- 定向：test_ai_intent_ui 47/0、test_ai_p4_evidence 38/0、test_ai_new_enemy_onboarding 29/0、test_enemy_intent_icon 52/0、test_ai_readability 55/0、test_ui_battle_scene_flow 116/0、test_ui_aspect 104/0、test_battle_glass 24/0、test_ui_hp_bar 43/0、test_ui_shield_boss_bar 22/0、test_volume_fingerprints 25/0。
+
+### 2026-12-31 · C 掩体闪避与瞄准双色命中率（本提交）
+
+- 核实结论：掩体闪避链路生效——半掩体（目标正前方相邻且在射线上）+20%，全掩体（目标在监视探身暴露时）+40%；攻击方探身换射线可绕开掩体，属于 R-14 侧翼破解口径。用户体感不到主要因为缺少显式数值反馈；本次补齐。
+- `AttackResolver`：`ranged_hit_breakdown` 用同一个 `_ranged_outcome` 计算「实际」与「不计掩体」两次，新增 `shot_chance_no_cover / evasion_multiplier_no_cover`；实际结算数值不变。
+- `AttackPreview`：`hit_chance_without_cover / has_cover_penalty() / hit_chance_display()`；`describe()` 在吃掩体时写 `命中 62%(82%)`，`sources_lines()` 写明掩体加成与不计掩体命中率。
+- `BoardView`：命中率牌改 `RichTextLabel`；吃掩体时 `实际%(不计掩体%)`，实际用绿色 `HIT_CHANCE_TEXT`，括号与无掩体值用黄色 `HIT_NO_COVER_TEXT`；无掩体保持单值绿色。
+- `BattleTargetIntents.update_hover_hit_chance` 传入两个百分比；`InfoPanel` 公式行在有掩体惩罚时也输出绿色实际 + 黄色括号值。
+- 守卫：新增 `test_cover_feedback.gd` 23/0（半掩体 62%(82%)、全掩体监视探身 42%(82%)、不计掩体值 = 无掩体对照 82%、双色 BBCode 与解析文本、无掩体单值/隐藏）；同步 test_ui_battle_scene_flow（RichTextLabel）；回归 test_ui_battle_attack_preview 66/0、test_attack_resolver 77/0、test_aim_skill_exclusive 8/0、test_tactical_overlay_style 16/0、test_ui_battle_attack_commit 26/0、test_combat_rules 30/0、test_ui_battle_scene_flow 116/0。

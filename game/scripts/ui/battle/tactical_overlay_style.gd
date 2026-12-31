@@ -27,6 +27,8 @@ const SELECTED_ACCENT: Color = Color(1.0, 0.420, 0.471, 0.96)
 const COVER_ACCENT: Color = Color(1.0, 0.635, 0.290, 0.98)
 const COVER_HATCH_COLOR: Color = Color(1.0, 0.635, 0.290, 0.22)
 const HIT_CHANCE_TEXT: Color = Color(0.725, 1.0, 0.808, 1.0)
+## 2026-12-31：吃掩体时括号内的「无掩体命中率」用黄色，实际命中率仍用绿色
+const HIT_NO_COVER_TEXT: Color = Color(0.98, 0.83, 0.30, 1.0)
 const HIT_OUTLINE_COLOR: Color = Color(0.031, 0.078, 0.110, 0.92)
 const RETREAT_ACCENT: Color = Color(0.553, 0.961, 0.816, 0.95)
 const RETREAT_OUTLINE_COLOR: Color = Color(0.039, 0.098, 0.078, 0.90)

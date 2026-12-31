@@ -84,8 +84,11 @@ var _skill_direction_cells: Array[Vector2i] = []
 var _corpse_cells: Array[Vector2i] = []
 var _hit_chance_cell: Vector2i = BoardInteraction.OUT_OF_BOUNDS
 var _hit_chance_text: String = ""
+var _hit_chance_actual: int = -1
+var _hit_chance_no_cover: int = -1
 ## 命中率必须画在单位层之上（不能和棋盘一起被小人/血条盖住）。
-var _hit_label: Label = null
+## 2026-12-31：改用 RichTextLabel 以在同一块切角玻璃牌里渲染双色 78%(98%)。
+var _hit_label: RichTextLabel = null
 ## 语义色 / 线宽 / 贴图统一在 TacticalOverlayStyle（第 11 阶段·苍星霜轨）。
 ## 掩体边界是独立静态层：只在开关/数据变化时重绘，不跟悬停重绘。
 var _cover_overlay: Node2D = null
@@ -209,15 +212,25 @@ func weapon_range_cells() -> Array[Vector2i]:
 	return _weapon_range.duplicate()
 
 
-## 悬停敌人时在目标格上显示绿色命中率（-1 或空串 = 隐藏）。
-func set_hit_chance(cell: Vector2i, percent: int) -> void:
+## 悬停敌人时在目标格上显示命中率（-1 = 隐藏）。
+## percent_without_cover >= 0 且与 percent 不同时显示双色 78%(98%)：实际命中率绿色，括号与无掩体命中率黄色。
+func set_hit_chance(cell: Vector2i, percent: int, percent_without_cover: int = -1) -> void:
 	_hit_chance_cell = cell
-	_hit_chance_text = "%d%%" % percent if percent >= 0 else ""
+	_hit_chance_actual = percent
+	_hit_chance_no_cover = percent_without_cover
+	_hit_chance_text = ""
+	if percent >= 0:
+		_hit_chance_text = "%d%%" % percent
+		if percent_without_cover >= 0 and percent_without_cover != percent:
+			_hit_chance_text = "%d%%(%d%%)" % [percent, percent_without_cover]
 	_ensure_hit_label()
 	if _hit_label != null:
-		_hit_label.text = _hit_chance_text
-		_hit_label.visible = not _hit_chance_text.is_empty() 			and _hit_chance_cell != BoardInteraction.OUT_OF_BOUNDS
-		_sync_hit_label()
+		var show: bool = percent >= 0 and _hit_chance_cell != BoardInteraction.OUT_OF_BOUNDS
+		_hit_label.visible = show
+		_hit_label.text = TacticalOverlayPainterClass.hit_chance_bbcode(percent, percent_without_cover) if show else ""
+		if show:
+			_resize_hit_label()
+			_sync_hit_label()
 	queue_redraw()
 
 
@@ -228,22 +241,40 @@ func _ensure_hit_label() -> void:
 	layer.name = "HitChanceLayer"
 	layer.layer = 5
 	add_child(layer)
-	_hit_label = Label.new()
+	_hit_label = RichTextLabel.new()
 	_hit_label.name = "HitChance"
+	_hit_label.bbcode_enabled = true
+	_hit_label.fit_content = true
+	_hit_label.scroll_active = false
 	_hit_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hit_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_hit_label.size = Vector2(68, 28)
-	TacticalOverlayPainterClass.apply_hit_label_style(_hit_label)
+	TacticalOverlayPainterClass.apply_hit_rich_label_style(_hit_label)
 	layer.add_child(_hit_label)
+
+
+func _resize_hit_label() -> void:
+	if _hit_label == null:
+		return
+	var font: Font = _hit_label.get_theme_font("normal_font")
+	if font == null:
+		font = ThemeDB.fallback_font
+	var width: float = 68.0
+	if font != null:
+		width = maxf(68.0, font.get_string_size(_hit_chance_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			TacticalOverlayStyleClass.HIT_FONT_SIZE).x + 26.0)
+	_hit_label.size = Vector2(width, 28.0)
 
 
 func _sync_hit_label() -> void:
 	if _hit_label == null or _hit_chance_cell == BoardInteraction.OUT_OF_BOUNDS:
 		return
-	var center: Vector2 = get_viewport().get_canvas_transform() * BoardInteraction.cell_center(_hit_chance_cell)
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return
+	var center: Vector2 = vp.get_canvas_transform() * BoardInteraction.cell_center(_hit_chance_cell)
 	# 目标小人 + 血条/血量数字都在格心上方；命中率再抬高一层，避免被身体挡住。
-	_hit_label.position = center + Vector2(-34.0, -90.0)
+	_hit_label.position = Vector2(center.x - _hit_label.size.x * 0.5, center.y - 90.0)
 
 
 func _process(_delta: float) -> void:
@@ -253,6 +284,14 @@ func _process(_delta: float) -> void:
 
 func hit_chance_text() -> String:
 	return _hit_chance_text
+
+
+func hit_chance_actual_percent() -> int:
+	return _hit_chance_actual
+
+
+func hit_chance_without_cover_percent() -> int:
+	return _hit_chance_no_cover
 
 
 func has_destination() -> bool:
@@ -337,6 +376,11 @@ func clear_all() -> void:
 	_weapon_range.clear()
 	_hit_chance_cell = BoardInteraction.OUT_OF_BOUNDS
 	_hit_chance_text = ""
+	_hit_chance_actual = -1
+	_hit_chance_no_cover = -1
+	if _hit_label != null:
+		_hit_label.visible = false
+		_hit_label.text = ""
 	queue_redraw()
 
 

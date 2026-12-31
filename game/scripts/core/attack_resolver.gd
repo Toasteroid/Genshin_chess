@@ -80,6 +80,8 @@ class VolleyChain extends RefCounted:
 	var cover_bonus: float = 0.0
 	var evasion_multiplier: float = 1.0
 	var shot_chance: float = 0.0
+	## 2026-12-31：同一链上「不计掩体」的命中率（只供瞄准预览展示，不参与结算）
+	var shot_chance_no_cover: float = 0.0
 	var range_multiplier: float = 1.0
 	var armor_snapshot: float = 0.0
 	var damage_per_hit: float = 0.0
@@ -154,6 +156,8 @@ class VolleyPreview extends RefCounted:
 	var is_melee: bool = false
 	var shots: int = 0
 	var hit_chance: float = 0.0
+	## 2026-12-31：不计掩体时的命中率（仅展示；公式与实际命中率同源）
+	var hit_chance_no_cover: float = 0.0
 	var evasion: float = 0.0
 	var range_multiplier: float = 1.0
 	var damage_per_hit: float = 0.0
@@ -388,6 +392,7 @@ static func preview_target(
 	preview.is_melee = chain.is_melee
 	preview.shots = chain.shots
 	preview.hit_chance = chain.shot_chance
+	preview.hit_chance_no_cover = chain.shot_chance_no_cover
 	preview.evasion = 1.0 - chain.evasion_multiplier
 	preview.range_multiplier = chain.range_multiplier
 	preview.damage_per_hit = chain.damage_per_hit
@@ -447,6 +452,39 @@ static func ranged_hit_breakdown(
 	var defense_value: float = defender.attributes_proxy().get_final(AttributeSet.DEF)
 	var evasion_bonus_total: float = defender.evasion_next_attack_bonus() \
 		+ defender.evasion_bonus_vs_distance(float(distance))
+	var range_multiplier: float = CombatHitChance.range_multiplier_with_profile(
+		accuracy_profile, attacker.attributes.get_final(AttributeSet.SHOOT),
+		distance, balance.free_range)
+	var with_cover: Dictionary = _ranged_outcome(attacker, defender, defense_value, cover_bonus, def_pen,
+		balance, evasion_bonus_total, range_multiplier)
+	var without_cover: Dictionary = _ranged_outcome(attacker, defender, defense_value, 0.0, def_pen,
+		balance, evasion_bonus_total, range_multiplier)
+	return {
+		"cover_cell": cover_cell,
+		"cover_kind": cover_kind,
+		"cover_bonus": cover_bonus,
+		"defense_value": defense_value,
+		"def_pen": def_pen,
+		"evasion_multiplier": float(with_cover["evasion_multiplier"]),
+		"range_multiplier": range_multiplier,
+		"shot_chance": float(with_cover["chance"]),
+		"evasion_multiplier_no_cover": float(without_cover["evasion_multiplier"]),
+		"shot_chance_no_cover": float(without_cover["chance"]),
+	}
+
+
+## 2026-12-31：一次远程命中计算的唯一实现（含掩体 / 无掩体两次调用），
+## 保证「实际命中率」与「不计掩体命中率」只在掩体加成一项上不同。
+static func _ranged_outcome(
+	attacker: UnitState,
+	defender: CombatTarget,
+	defense_value: float,
+	cover_bonus: float,
+	def_pen: float,
+	balance: CombatBalance,
+	evasion_bonus_total: float,
+	range_multiplier: float
+) -> Dictionary:
 	var evasion_total: float = CombatEvasion.total_evasion(
 		defense_value, cover_bonus, def_pen, balance.defense_softness,
 		balance.evasion_min, balance.evasion_max, evasion_bonus_total)
@@ -454,9 +492,6 @@ static func ranged_hit_breakdown(
 	if not is_equal_approx(evasion_scale, 1.0):
 		evasion_total = clampf(evasion_total * evasion_scale, balance.evasion_min, balance.evasion_max)
 	var evasion_multiplier: float = 1.0 - evasion_total
-	var range_multiplier: float = CombatHitChance.range_multiplier_with_profile(
-		accuracy_profile, attacker.attributes.get_final(AttributeSet.SHOOT),
-		distance, balance.free_range)
 	var chance: float = clampf(range_multiplier * evasion_multiplier, 0.0, 1.0)
 	if defender.is_flying() and not attacker.is_flying():
 		chance = clampf(chance * 0.5, 0.0, 1.0)
@@ -464,16 +499,7 @@ static func ranged_hit_breakdown(
 	if not is_equal_approx(hit_multiplier, 1.0):
 		chance = clampf(chance * hit_multiplier, 0.0, 1.0)
 	chance = _apply_control_penalty(attacker, chance, balance)
-	return {
-		"cover_cell": cover_cell,
-		"cover_kind": cover_kind,
-		"cover_bonus": cover_bonus,
-		"defense_value": defense_value,
-		"def_pen": def_pen,
-		"evasion_multiplier": evasion_multiplier,
-		"range_multiplier": range_multiplier,
-		"shot_chance": chance,
-	}
+	return {"evasion_multiplier": evasion_multiplier, "chance": chance}
 
 
 ## 合法性判定 + 命中链 + 伤害端。resolve_volley 与 preview_volley 的唯一真相。
@@ -553,6 +579,7 @@ static func _prepare(
 		chain.evasion_multiplier = 1.0
 		chain.range_multiplier = 1.0
 		chain.shot_chance = 1.0
+		chain.shot_chance_no_cover = 1.0
 		chain.defense_value = 0.0
 		chain.defense_dim = 0.0
 		chain.armor_snapshot = 0.0
@@ -586,6 +613,7 @@ static func _prepare(
 		if defender.is_flying() and not attacker.is_flying():
 			chain.shot_chance = clampf(chain.shot_chance * 0.5, 0.0, 1.0)
 		chain.shot_chance = _apply_control_penalty(attacker, chain.shot_chance, balance)
+		chain.shot_chance_no_cover = chain.shot_chance
 	else:
 		var hit: Dictionary = ranged_hit_breakdown(
 			attacker, defender, attacker_cell, defender_cell, defender_is_exposed,
@@ -598,19 +626,26 @@ static func _prepare(
 		chain.evasion_multiplier = float(hit["evasion_multiplier"])
 		chain.range_multiplier = float(hit["range_multiplier"])
 		chain.shot_chance = float(hit["shot_chance"])
+		chain.shot_chance_no_cover = float(hit["shot_chance_no_cover"])
 
 	# 目标身上的「被命中率」修正（vol5【标记】等）：HIT_TAKEN 是加算百分比，+0.15 = 被命中率 +15%
 	var hit_taken: float = defender.attributes_proxy().get_final(AttributeSet.HIT_TAKEN)
 	if not is_equal_approx(hit_taken, 0.0):
 		chain.shot_chance = clampf(chain.shot_chance * (1.0 + hit_taken), 0.0, 1.0)
+		if chain.is_melee:
+			chain.shot_chance_no_cover = chain.shot_chance
+		else:
+			chain.shot_chance_no_cover = clampf(chain.shot_chance_no_cover * (1.0 + hit_taken), 0.0, 1.0)
 
 	# 开发者测试武器「最终必中」：无视距离衰减/闪避/掩体/飞行惩罚（合法性/弹药仍在上面校验）
 	if definition.guaranteed_hit:
 		chain.shot_chance = 1.0
+		chain.shot_chance_no_cover = 1.0
 
 	# 训练假人「必不中」策略（剧本演示闪避用）：仍走完整结算链，只是命中率压到 0（必然 MISS/闪避）
 	if bool(defender.profile.get("force_miss", false)):
 		chain.shot_chance = 0.0
+		chain.shot_chance_no_cover = 0.0
 
 	# ---- 护甲快照：整次开火共用同一份
 	chain.armor_snapshot = maxf(0.0, defender.get_armor())

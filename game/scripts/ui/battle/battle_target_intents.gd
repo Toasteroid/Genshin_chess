@@ -91,7 +91,10 @@ func update_hover_hit_chance(cell: Vector2i) -> void:
 		return
 	var preview: AttackPreview = AttackPreview.compute(actor, enemy, weapon, grid, balance)
 	# 非法/超程也给数字：玩家需要知道“这一枪有多难”，而不是数字凭空消失
-	board.board_view.set_hit_chance(cell, int(round(preview.hit_chance * 100.0)))
+	# 2026-12-31：吃掩体时显示 实际%(不计掩体%)（实际绿色，括号与无掩体黄色）。
+	var actual_percent: int = int(round(preview.hit_chance * 100.0))
+	var no_cover_percent: int = int(round(preview.hit_chance_without_cover * 100.0)) if preview.has_cover_penalty() else -1
+	board.board_view.set_hit_chance(cell, actual_percent, no_cover_percent)
 
 
 ## 按当前开火槽位切换小人手里的武器贴图（HUD 弹药条与立绘要同时变）。

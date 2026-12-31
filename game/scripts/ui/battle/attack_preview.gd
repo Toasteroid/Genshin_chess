@@ -20,6 +20,8 @@ var distance: int = 0
 var is_melee: bool = false
 var shots: int = 0
 var hit_chance: float = 0.0
+## 2026-12-31：不计掩体时的命中率（仅用于瞄准预览 78%(98%) 的括号值；与正式命中链同源）
+var hit_chance_without_cover: float = 0.0
 ## 总闪避率（DEF + 掩体 - 穿透），供右栏「为什么打不中」展示
 var evasion: float = 0.0
 var range_multiplier: float = 1.0
@@ -102,6 +104,7 @@ static func compute(
 	out.is_melee = preview.is_melee
 	out.shots = preview.shots
 	out.hit_chance = preview.hit_chance
+	out.hit_chance_without_cover = preview.hit_chance_no_cover
 	out.evasion = preview.evasion
 	out.range_multiplier = preview.range_multiplier
 	out.damage_per_hit = preview.damage_per_hit
@@ -162,6 +165,19 @@ static func reason_text(reason: String) -> String:
 			return "不可开火"
 
 
+## 是否真的吃了掩体惩罚：有掩体加成本且不计掩体会更高（近战不吃掩体）。
+func has_cover_penalty() -> bool:
+	return not is_melee and cover_bonus > 0.0 and hit_chance_without_cover > hit_chance + 0.0001
+
+
+## 瞄准预览的统一文本：吃掩体时 78%(98%)，否则 78%。
+func hit_chance_display() -> String:
+	var actual: int = int(round(hit_chance * 100.0))
+	if has_cover_penalty():
+		return "%d%%(%d%%)" % [actual, int(round(hit_chance_without_cover * 100.0))]
+	return "%d%%" % actual
+
+
 ## 武器的简短说明：`单手剑｜近战 1 格` / `西风猎弓｜12 格`。
 func weapon_text() -> String:
 	if weapon_name.is_empty() and weapon_max_range <= 0:
@@ -197,6 +213,9 @@ func sources_lines() -> PackedStringArray:
 			hit_chance * 100.0, range_multiplier, evasion * 100.0])
 	out.append("每发伤害 %.2f（武器攻击 %.1f，护甲 %.1f，防御减伤 %.0f%%）" % [
 		damage_per_hit, weapon_attack, armor_snapshot, defense_dim * 100.0])
+	if has_cover_penalty():
+		out.append("不计掩体命中率 %.1f%%（掩体加成 +%.0f%%，实际 %.1f%%）" % [
+			hit_chance_without_cover * 100.0, cover_bonus * 100.0, hit_chance * 100.0])
 	if used_peek:
 		out.append("判定位置 %s（探身，来自站位 %s）" % [str(judgement_cell), str(attack_from_cell)])
 	return out
@@ -216,8 +235,8 @@ func describe() -> PackedStringArray:
 	var peek_note: String = ""
 	if used_peek:
 		peek_note = "（探身至 (%d,%d)）" % [judgement_cell.x, judgement_cell.y]
-	lines.append("距离 %d 格，命中 %.0f%%，发数 %d%s，%s" % [
-		distance, hit_chance * 100.0, shots, peek_note, weapon_text()])
+	lines.append("距离 %d 格，命中 %s，发数 %d%s，%s" % [
+		distance, hit_chance_display(), shots, peek_note, weapon_text()])
 	lines.append("每发伤害 %.1f，护甲 %.1f，总闪避 %.0f%%" % [damage_per_hit, armor_snapshot, evasion * 100.0])
 	lines.append("期望伤害 %.1f" % expected_damage)
 	return lines

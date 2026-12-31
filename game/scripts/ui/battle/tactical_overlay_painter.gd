@@ -243,3 +243,24 @@ static func apply_hit_label_style(label: Label) -> void:
 	label.add_theme_color_override("font_outline_color", StyleClass.HIT_OUTLINE_COLOR)
 	label.add_theme_constant_override("outline_size", StyleClass.HIT_OUTLINE_SIZE)
 	label.add_theme_stylebox_override("normal", StyleClass.hit_chip_style())
+
+
+## 2026-12-31：吃掩体时的双色命中率牌（78% 绿色 + (98%) 黄色，同一块切角玻璃牌）。
+static func apply_hit_rich_label_style(label: RichTextLabel) -> void:
+	if label == null:
+		return
+	label.add_theme_font_size_override("normal_font_size", StyleClass.HIT_FONT_SIZE)
+	label.add_theme_color_override("default_color", StyleClass.HIT_CHANCE_TEXT)
+	label.add_theme_color_override("font_outline_color", StyleClass.HIT_OUTLINE_COLOR)
+	label.add_theme_constant_override("outline_size", StyleClass.HIT_OUTLINE_SIZE)
+	label.add_theme_stylebox_override("normal", StyleClass.hit_chip_style())
+
+
+## BBCode 颜色字面量（取同一份语义色板，不在 BoardView 硬编码颜色）。
+static func hit_chance_bbcode(actual_percent: int, no_cover_percent: int = -1) -> String:
+	var green: String = StyleClass.HIT_CHANCE_TEXT.to_html(false)
+	var yellow: String = StyleClass.HIT_NO_COVER_TEXT.to_html(false)
+	var out: String = "[color=#%s]%d%%[/color]" % [green, actual_percent]
+	if no_cover_percent >= 0 and no_cover_percent != actual_percent:
+		out += "[color=#%s](%d%%)[/color]" % [yellow, no_cover_percent]
+	return out

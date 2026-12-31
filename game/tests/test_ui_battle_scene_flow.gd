@@ -620,7 +620,7 @@ func _free_cell_at(scene, from_cell: Vector2i, distance: int) -> Vector2i:
 
 func _test_peek_arrow_cleanup(scene) -> void:
 	scene.board_view.set_hit_chance(Vector2i(2, 2), 50)
-	var hit_label: Label = scene.board_view._hit_label
+	var hit_label: RichTextLabel = scene.board_view._hit_label
 	_check("命中率用独立高层 Label（不画在棋盘层）", hit_label != null and hit_label.visible)
 	var hit_center: Vector2 = scene.board_view.get_viewport().get_canvas_transform() \
 		* BoardInteraction.cell_center(Vector2i(2, 2))

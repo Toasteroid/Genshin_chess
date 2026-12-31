@@ -546,6 +546,11 @@ func _formula_bbcode() -> String:
 	var eq: String = "[color=%s]=[/color]" % BattleStyleClass.INFO_BB_EQ
 	var rows: PackedStringArray = []
 	rows.append("%s %s %s × (1 − %s)" % [hit, eq, dist, evade])
-	rows.append("    %s × (1 − %.0f%%) = [color=%s]%.1f%%[/color]" % ["%.3f" % _preview.range_multiplier, _preview.evasion * 100.0, BattleStyleClass.INFO_BB_HIT, _preview.hit_chance * 100.0])
+	var hit_value: String = "[color=%s]%.1f%%[/color]" % [BattleStyleClass.INFO_BB_HIT, _preview.hit_chance * 100.0]
+	if _preview.has_cover_penalty():
+		hit_value = "[color=%s]%d%%[/color][color=%s](%d%%)[/color]" % [
+			BattleStyleClass.INFO_BB_HIT_GREEN, int(round(_preview.hit_chance * 100.0)),
+			BattleStyleClass.INFO_BB_NO_COVER, int(round(_preview.hit_chance_without_cover * 100.0))]
+	rows.append("    %s × (1 − %.0f%%) = %s" % ["%.3f" % _preview.range_multiplier, _preview.evasion * 100.0, hit_value])
 	rows.append("%s %s 每发 %.1f × %d 发 %s [color=%s]%.1f[/color]（护甲 %.1f）" % [damage, eq, _preview.damage_per_hit, _preview.shots, eq, BattleStyleClass.INFO_BB_DAMAGE, _preview.damage_per_hit * _preview.shots, _preview.armor_snapshot])
 	return "\n".join(rows)

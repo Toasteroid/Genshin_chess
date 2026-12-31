@@ -677,6 +677,9 @@ const INFO_HEDIFF_DURATION_COLOR: Color = Color(0.62, 0.85, 1.0)
 const INFO_FORMULA_FONT_SIZE: int = 12
 ## 公式 BBCode 里的颜色串（必须与改前字符串逐字一致）。
 const INFO_BB_HIT: String = "#7fc4ff"
+## 2026-12-31：吃掩体时实际命中率绿色、括号与无掩体命中率黄色
+const INFO_BB_HIT_GREEN: String = "#8fe0b8"
+const INFO_BB_NO_COVER: String = "#f4d27a"
 const INFO_BB_RANGE: String = "#8fe0b8"
 const INFO_BB_EVADE: String = "#ffb07a"
 const INFO_BB_DAMAGE: String = "#f4e5b1"
