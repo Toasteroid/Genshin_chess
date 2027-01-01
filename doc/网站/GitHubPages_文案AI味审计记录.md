@@ -80,5 +80,5 @@
 
 - 构建：node site/tools/build.mjs，47 页 + 404 正常生成。
 - 守卫：node site/tools/check_site.mjs，4321 项全部通过；文案里没有间隔号 U+00B7 与竖线 U+007C。
-- 文案总表：node site/tools/export_copy_sheet.mjs 生成 doc/GitHubPages_文案总表.md，共 124 条编号条目，覆盖全站正文、按钮、图注、日志、SEO 标题描述；数据类文案单独列在 §16。
+- 文案总表：node site/tools/export_copy_sheet.mjs 生成 doc/网站/GitHubPages_文案总表.md，共 124 条编号条目，覆盖全站正文、按钮、图注、日志、SEO 标题描述；数据类文案单独列在 §16。
 - 页面读回：首页标题为「寂静的春天 / The Silent Spring」，首屏标语、群像区、工作室区与画廊区新文案渲染正常；章节、角色、FAQ 等页面走同一套 guard 与链接检查，无失败项。

@@ -2,7 +2,7 @@
 
 《寂静的春天 / The Silent Spring》的 GitHub Pages 展示站源码。当前为 **v5「霜夜映画 / Frost Cinema」**（2027-01-01），零外部依赖（只用 Node 内置模块），不需要 npm install。
 
-视觉方向与五站调研见 `doc/游戏官网设计学习_五站调研与Pages迁移.md`，设计决策见 `doc/GitHubPages_设计方案.md` v5，美学库风格条目为 `霜夜映画 · 电影感游戏官网`（`ba0eef17-55df-41f4-bc8e-48d76b075cb0`）。
+视觉方向与五站调研见 `doc/网站/游戏官网设计学习_五站调研与Pages迁移.md`，设计决策见 `doc/网站/GitHubPages_设计方案.md` v5，开场体验调研见 `doc/网站/Splash与开场体验调研.md`，美学库风格条目为 `霜夜映画 · 电影感游戏官网`（`ba0eef17-55df-41f4-bc8e-48d76b075cb0`）。
 
 ## 命令
 
@@ -15,7 +15,7 @@
 - 素材预处理：`python site/tools/prepare_assets.py`（把官方剧情插画、背景素材与界面背景压成 WebP，重生成 420px 头像，更新 asset_manifest.json）
 - 字体子集化：先 build，再 `python site/tools/subset_fonts.py`，再 build（新增用字后需重跑；包含思源宋体 SemiBold/Bold、思源黑体、Bebas Neue、JetBrains Mono、霞鹜文楷）
 - 或直接 `cd site && npm run build:all`（package.json 只是把上述命令串起来）
-- 导出文案总表：`node site/tools/export_copy_sheet.mjs`（生成 `doc/GitHubPages_文案总表.md`，供人工修改后回填；会覆盖旧文件）
+- 导出文案总表：`node site/tools/export_copy_sheet.mjs`（生成 `doc/网站/GitHubPages_文案总表.md`，供人工修改后回填；会覆盖旧文件）
 
 ## 硬性规则
 

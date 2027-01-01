@@ -1,4 +1,4 @@
-// export_copy_sheet.mjs — generate the editable copy ledger (doc/GitHubPages_文案总表.md)
+// export_copy_sheet.mjs — generate the editable copy ledger (doc/网站/GitHubPages_文案总表.md)
 // The website's source files stay the single source of truth; this script only prints their copy.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(here, '..');
 const ROOT = path.resolve(SITE, '..');
 const DIST = path.join(SITE, 'dist');
-const OUT = path.join(ROOT, 'doc', 'GitHubPages_文案总表.md');
+const OUT = path.join(ROOT, 'doc', '网站', 'GitHubPages_文案总表.md');
 const facts = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/generated/facts.json'), 'utf8'));
 const chapters = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/generated/chapters.json'), 'utf8')).chapters;
 const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -82,7 +82,7 @@ function metaOf(route) {
 
 H(1, 'GitHub Pages 文案总表（回填用）');
 P('生成日期：2027-01-01  ');
-P('适用站点：site/ v5「霜夜映画」（47 页 + 404）  ');
+P('适用站点：site/ v5「霜夜映画」（48 页 + 404）  ');
 P('生成脚本：site/tools/export_copy_sheet.mjs');
 P('这份文档收拢了网站上由站点自己写的全部文案，按页面和编号列出。你直接在里面改字，改完告诉我「回填文案」，我按编号写回源码，再重新构建并跑站点守卫。数据不是站点写的（章节简介、角色技能等）在 §16 单独说明，不在这份表里改。');
 H(2, '0. 修改与回填约定');
@@ -273,7 +273,7 @@ C.gameplay.sections.forEach((s, i) => {
   ]);
 });
 entry('G-12', '玩法页页尾', 'site/tools/pages/intro.mjs → buildGameplay', [
-  ['说明文字', '规则细节以游戏内当前版本为准。数据与规则来源：doc/战棋战斗机制.md、ARCHITECTURE.md、README.md。'],
+  ['说明文字', '规则细节以游戏内当前版本为准。数据与规则来源：doc/战斗部分专题/战棋战斗机制.md、ARCHITECTURE.md、README.md。'],
   ['相关链接', '角色与敌人\n章节索引\n获取'],
 ]);
 

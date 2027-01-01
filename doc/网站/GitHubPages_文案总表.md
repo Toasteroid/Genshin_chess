@@ -4,7 +4,7 @@
 
 生成日期：2027-01-01  
 
-适用站点：site/ v5「霜夜映画」（47 页 + 404）  
+适用站点：site/ v5「霜夜映画」（48 页 + 404）  
 
 生成脚本：site/tools/export_copy_sheet.mjs
 
@@ -957,7 +957,7 @@
 
 **说明文字**
 
-> 规则细节以游戏内当前版本为准。数据与规则来源：doc/战棋战斗机制.md、ARCHITECTURE.md、README.md。
+> 规则细节以游戏内当前版本为准。数据与规则来源：doc/战斗部分专题/战棋战斗机制.md、ARCHITECTURE.md、README.md。
 
 **相关链接**
 

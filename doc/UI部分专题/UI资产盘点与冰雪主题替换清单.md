@@ -216,7 +216,7 @@
 ## 9. 参考
 
 - 章节与隔离：`DEVELOPMENT.md`、`doc/20261130_2251/ARCHITECTURE.md`、`STATE_OWNERS.md`、`data/content/asset_ownership.json`、`systems/assembly/volume_audit.gd`、`volume_scope.gd`、`volume_fingerprint.gd`、`content_families.gd`。
-- UI 现状：`game/scenes/ui/*.tscn`、`game/scripts/ui/*.gd`、`game/scripts/ui/battle/{story_view,hero_portrait,battle_hud,turn_banner,wave_bar,turn_order_bar,battle_result_layer,pause_menu}.gd`、`game/data/ui/*.json`、`doc/欢迎页与首页.md`、`doc/玩家操控UI.md`。
+- UI 现状：`game/scenes/ui/*.tscn`、`game/scripts/ui/*.gd`、`game/scripts/ui/battle/{story_view,hero_portrait,battle_hud,turn_banner,wave_bar,turn_order_bar,battle_result_layer,pause_menu}.gd`、`game/data/ui/*.json`、`doc/UI部分专题/欢迎页与首页.md`、`doc/UI部分专题/玩家操控UI.md`。
 - 三卷内容：`doc/关卡说明/第一次军事演习-上/任务清单.md`、`doc/关卡说明/第一次军事演习-上/手测清单.md`、`doc/关卡说明/贝特佳勒湖战役/START_STEPS.md`、`campaign.json`、`content_manifest.json`、`test_vol3_*`。
 
 ## 2026-12-27 第 12 批（晨雪玻璃回合/胜负横幅 + 行动轴切角玻璃卡）
@@ -284,7 +284,7 @@
 ## 2026-12-27 边缘问题修复轮（头像自动裁切 + 敌人技能统一默认图标 + 问题(3) 开放方案）
 
 - 头像：19 avatar_pic + 24 avatar_circle 按头部检测算法重裁（`game/tools/avatar_head_crop.py`；`data/ui/avatar_heads.json`；旧备份 `_vendor/avatar_before_head_crop/`），见 `doc/头像自动裁切_头部检测方案与记录.md`。
-- 敌人技能：清单新增 `kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ **173 key / 203 文件**；图鉴敌人 12 个技能统一默认图标，见 `doc/敌人技能默认图标_说明.md`。
+- 敌人技能：清单新增 `kit.icon.enemy_skill_default`（job `imy4gi6y0fd2720` #1，256×256）→ **173 key / 203 文件**；图鉴敌人 12 个技能统一默认图标，见 `doc/UI部分专题/敌人技能默认图标_说明.md`。
 - 问题 (3) 开放方案见 `doc/UI色块过渡与场景融合_行业调研与解决方案.md` §7（下一轮实施）。
 - 全量 251 套件 / 10,069 断言 / 0 失败 / WALL 53.5s。
 

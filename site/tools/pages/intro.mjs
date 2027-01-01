@@ -46,7 +46,7 @@ export function buildGameplay(emit) {
     + pageHeader({ eyebrow: '02 // GAMEPLAY AND SYSTEMS', title: '玩法与系统', sub: 'RULES, DICE AND CHAINS', summary: '本游戏的主要玩法与系统由十个部分组成，分别为：回合与行动经济、开火链、掩体与探身、回合外反应、Hediff、技能、关卡结束条件、存档与暂停、操作方式、数据驱动与可复现。' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
-    + '<div class="detail-grid"><div class="detail-main">' + body + '<div class="note-date">规则细节以游戏内当前版本为准。数据与规则来源：doc/战棋战斗机制.md、ARCHITECTURE.md、README.md。</div>' + relatedLinks(route, [['角色与敌人', 'intro/characters'], ['章节索引', 'intro/chapters'], ['获取', 'download']]) + '</div>' + toc + '</div>'
+    + '<div class="detail-grid"><div class="detail-main">' + body + '<div class="note-date">规则细节以游戏内当前版本为准。数据与规则来源：doc/战斗部分专题/战棋战斗机制.md、ARCHITECTURE.md、README.md。</div>' + relatedLinks(route, [['角色与敌人', 'intro/characters'], ['章节索引', 'intro/chapters'], ['获取', 'download']]) + '</div>' + toc + '</div>'
     + '</div>';
   emit(route, '玩法与系统', '《寂静的春天》玩法与系统：AP 与行动轴、开火链、格子掩体与探身、行动栈与反应、Hediff、技能、结束条件、存档与操作。', main);
 }

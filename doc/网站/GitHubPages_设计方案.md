@@ -6,7 +6,7 @@
 > - v2 已定：**科技风格「寒霜终端 · FROST TERMINAL」**、**HFPoet 退出网页方案**、新增**网页 Splash**；
 > - v3 已定：用户确认要「**丰富详尽、各种次级页面（游戏介绍）都做、风格统一**」，且发行包/截图等**先用占位符占着**；据此把单页方案升级为**多页面站点编排**，并补齐逐页大纲、共用外壳、占位符体系、数据单一真相与守卫。
 > - v4 已定：① **预览版实现**（`site/`，47 个页面 + 404，零依赖 Node 静态生成器）；② **前端字符硬规则：任何用户可见内容禁用间隔号 U+00B7 与竖线 |**；③ 记录实际目录、构建/守卫命令、预览方式与已知限制（§10）。
-> - **v5（本版）新增**：用户指出 v4「寒霜终端」AI 味太重，要求调研《原神》《少女前线2：追放》《明日方舟》《明日方舟：终末地》《鸣潮》五个游戏官网及其次级页面并迁移。已完成：五站调研学习文档（`doc/游戏官网设计学习_五站调研与Pages迁移.md`）、新视觉方向 **「霜夜映画 / Frost Cinema」**、美学库 style 条目 `ba0eef17-55df-41f4-bc8e-48d76b075cb0`、全站迁移与 4319 项守卫通过（§11）。
+> - **v5（本版）新增**：用户指出 v4「寒霜终端」AI 味太重，要求调研《原神》《少女前线2：追放》《明日方舟》《明日方舟：终末地》《鸣潮》五个游戏官网及其次级页面并迁移。已完成：五站调研学习文档（`doc/网站/游戏官网设计学习_五站调研与Pages迁移.md`）、新视觉方向 **「霜夜映画 / Frost Cinema」**、美学库 style 条目 `ba0eef17-55df-41f4-bc8e-48d76b075cb0`、全站迁移与 4319 项守卫通过（§11）。
 > - 本次只改 GitHub Pages 设计方案，**不改游戏本体 UI 与任何 `game/` 内容**。
 > 依据：项目内 `doc/UI部分专题/`、`game/data/` 实查（campaign / maps / units / skills）+ 本地 `dsh-ui-ux-pro-max` 设计库 + 联网风格调研（见 §8）。
 > 约束：遵守 `AGENTS.md`（§0.3 素材管线、§0.4 大型任务拆分、§12 规则公用/内容私用、§15 禁止平行系统、§8 依赖与边界）与 `CONVENTIONS.md`；不改 `game/`，不在仓库根创建 Godot 项目文件。
@@ -446,7 +446,7 @@ BaseLayout
 10. **规则数据说明**：数值来自 JSON 配置（`data/units` / `data/skills` / `data/weapons` / `data/hediffs` / `data/maps`），可复现（20 局存档对拍、全量门禁），链到 /studio/stack/。
 
 - 每节：标题 + 1–2 段 + 可选示意图（SVG 蓝图/占位）+ 可选代码/数据块；文末「以游戏内实际版本为准」。
-- 数据来源：`doc/战棋战斗机制.md`、`ARCHITECTURE.md`、`README.md`；编辑成玩家/开发者都能读的说明。
+- 数据来源：`doc/战斗部分专题/战棋战斗机制.md`、`ARCHITECTURE.md`、`README.md`；编辑成玩家/开发者都能读的说明。
 
 #### 6.4.4 章节索引 `/intro/chapters/`
 
@@ -885,17 +885,17 @@ site/
 
 ### 8.1 项目内文档（事实来源）
 
-- [AGENTS.md](AGENTS.md)（§0.3 素材管线、§0.4 大型任务拆分、§12/§13 内容工业化、§15 禁止平行系统）
-- [DEVELOPMENT.md](DEVELOPMENT.md)、[BUILD.md](BUILD.md)、[CONVENTIONS.md](doc/20261130_2251/CONVENTIONS.md)
-- [UI_Galgame风格基准与苍星冰花设计规范.md](doc/UI部分专题/UI_Galgame风格基准与苍星冰花设计规范.md)
-- [战斗内UI视觉规范_晨雪玻璃_横平竖直.md](doc/UI部分专题/战斗内UI视觉规范_晨雪玻璃_横平竖直.md)
-- [局内战斗UI深色三线迁移清单.md](doc/UI部分专题/局内战斗UI深色三线迁移清单.md)
-- [局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md](doc/UI部分专题/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md)
-- [UI色块过渡与场景融合_行业调研与解决方案.md](doc/UI部分专题/UI色块过渡与场景融合_行业调研与解决方案.md)
-- [Galgame中文字体替换说明.md](doc/UI部分专题/Galgame中文字体替换说明.md)
-- [Galgame式UI排布研究与选关页重排方向.md](doc/UI部分专题/Galgame式UI排布研究与选关页重排方向.md)
-- [局外UI定制资产目标清单.md](doc/UI部分专题/局外UI定制资产目标清单.md)、[选人页面UI改造_调查与方案预览.md](doc/UI部分专题/选人页面UI改造_调查与方案预览.md)、[开幕欢迎页_Splash技术规范与素材清单.md](doc/UI部分专题/开幕欢迎页_Splash技术规范与素材清单.md)
-- [README.md](README.md)、[doc/20261130_2251/README.md](doc/20261130_2251/README.md)、[ARCHITECTURE.md](doc/20261130_2251/ARCHITECTURE.md)
+- [AGENTS.md](../../AGENTS.md)（§0.3 素材管线、§0.4 大型任务拆分、§12/§13 内容工业化、§15 禁止平行系统）
+- [DEVELOPMENT.md](../../DEVELOPMENT.md)、[BUILD.md](../../BUILD.md)、[CONVENTIONS.md](../20261130_2251/CONVENTIONS.md)
+- [UI_Galgame风格基准与苍星冰花设计规范.md](../UI部分专题/UI_Galgame风格基准与苍星冰花设计规范.md)
+- [战斗内UI视觉规范_晨雪玻璃_横平竖直.md](../UI部分专题/战斗内UI视觉规范_晨雪玻璃_横平竖直.md)
+- [局内战斗UI深色三线迁移清单.md](../UI部分专题/局内战斗UI深色三线迁移清单.md)
+- [局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md](../UI部分专题/局内玻璃材质_长方形花边包线与Apple式背景模糊_调研与方案.md)
+- [UI色块过渡与场景融合_行业调研与解决方案.md](../UI部分专题/UI色块过渡与场景融合_行业调研与解决方案.md)
+- [Galgame中文字体替换说明.md](../UI部分专题/Galgame中文字体替换说明.md)
+- [Galgame式UI排布研究与选关页重排方向.md](../UI部分专题/Galgame式UI排布研究与选关页重排方向.md)
+- [局外UI定制资产目标清单.md](../UI部分专题/局外UI定制资产目标清单.md)、[选人页面UI改造_调查与方案预览.md](../UI部分专题/选人页面UI改造_调查与方案预览.md)、[开幕欢迎页_Splash技术规范与素材清单.md](../UI部分专题/开幕欢迎页_Splash技术规范与素材清单.md)
+- [README.md](../../README.md)、[doc/20261130_2251/README.md](../20261130_2251/README.md)、[ARCHITECTURE.md](../20261130_2251/ARCHITECTURE.md)
 - 游戏数据：`game/data/campaign/campaign.json`、`game/data/content_manifest.json`、`game/data/maps/*.json`、`game/data/units/*.json`（实查：37 单位；codex 27 条 = characters 2 + npcs 8 + enemies 17；10 个无 codex）、`game/data/skills/*.json`（62 个）、`game/data/ui/ui_asset_catalog.json`（177 key / 207 文件）、`typography.json`、`opening_poem.json`
 - 各章手测清单：`doc/关卡说明/妖精村/手测清单.md`、`doc/关卡说明/贝特佳勒湖战役/手测清单.md`、`doc/关卡说明/第一次军事演习-上/手测清单.md`、`doc/关卡说明/第一次军事演习-下/手测清单.md`、`doc/关卡说明/复仇者们/手测清单.md`
 
