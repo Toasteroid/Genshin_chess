@@ -40,6 +40,7 @@
   --amber: #D9A441;
   /* lines + translucency */
   --line-dark: rgba(244, 251, 255, 0.18);
+  --line-dark-grid: rgba(244, 251, 255, 0.07);
   --line-dark-soft: rgba(244, 251, 255, 0.1);
   --line-paper: rgba(11, 22, 32, 0.16);
   --line-paper-soft: rgba(11, 22, 32, 0.08);

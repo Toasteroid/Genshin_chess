@@ -108,7 +108,7 @@ export function buildHome(emit) {
   const castSection = '<section class="paper cast-sec" id="cast"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">03</span><span>CHARACTERS / 群像</span></div>'
     + '<div class="cast-layout">'
-    + '<div class="cast-intro"><h2 class="cast-heading">该章节提供角色与敌人的详细信息。需注意：该网站数据仅供参考，以实际游戏中显示为准。</h2>'
+    + '<div class="cast-intro"><h2>在线图鉴</h2>'
     + '<p>本页面展示角色与敌人的详细信息与档案。</p>'
     + '<p>点击头像可查看详细信息（属性、技能）与描述。部分敌人在特定章节出场，可能会造成剧透：该类敌人的信息已默认隐藏。</p>'
     + '<div class="cast-facts"><span><b>' + playable.length + '</b> 可操作角色</span><span><b>' + enemies.length + '</b> 敌人档案</span><span><b>' + f.counts.skills + '</b> 技能定义</span></div>'
@@ -124,7 +124,7 @@ export function buildHome(emit) {
     + '<figcaption class="gallery-cap"><span class="cap-zh">' + esc(g.caption) + '</span><span class="cap-en">' + esc(g.meta) + '</span></figcaption></figure>').join('');
   const gallerySection = '<section class="paper gallery-sec" id="gallery-preview"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">04</span><span>GALLERY / 画廊</span></div>'
-    + '<div class="gp-head"><h2>游戏里用过的<br>剧情插画</h2><div><p>这里放的是游戏里用过的剧情插画和界面背景。原图都是几 MB 的 PNG 或 JPG，网页上换成了压过的 WebP。实机截图和宣传片的位置先空着，等素材齐了再补。</p><a class="text-link" href="' + link('', 'gallery') + '">进入画廊 <span aria-hidden="true">→</span></a></div></div>'
+    + '<div class="gp-head"><h2>游戏插画</h2><div><p>这里放的是游戏里用过的剧情插画和界面背景。原图都是几 MB 的 PNG 或 JPG，网页上换成了压过的 WebP。实机截图和宣传片的位置先空着，等素材齐了再补。</p><a class="text-link" href="' + link('', 'gallery') + '">进入画廊 <span aria-hidden="true">→</span></a></div></div>'
     + '<div class="gp-grid">' + gp + '</div>'
     + '</div></section>';
 
