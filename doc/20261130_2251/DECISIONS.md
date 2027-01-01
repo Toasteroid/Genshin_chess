@@ -5085,3 +5085,11 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **取舍**：bile 绿色/灰烬中性，绿幕会误抠 → 用**品红幕 #FF00FF** + 品红抠像；filth 是低对比半透明贴花，生成时锁旧构图/低对比；未上场 filth 不替换。
 - **接入**：原地覆盖旧 64/128 → 256（备份 `assets_map_rollback/filth/`）；母版 `assets_map_master/b9/`；`b9_manifest.json`；`MapView` filth 层由 MapHdLod 自动 256/0.125；`filth` 声明不变；`editor_assets` 重生成；`volume_fingerprints` 仅 vol5 变。
 - **结果**：10/10；`test_filth_hd` 21/0；全量 361/12,300/0（8 路 WALL 178.1s）；非墙族 138/138 完成。
+
+
+## 二一三、2027-01-01 修复 check_volumes 假绿门禁（content/all/-Vol 恢复真实检查）
+
+- **背景**：第六章开工前复查章节隔离门禁，发现 `game/tools/check_volumes.ps1` 只有 `-Scope shared` 分支还在工作；`-Scope content` / `-Scope all` / `-Vol` 的 Step 与开章原子检查在 2026-12-26 性能提交 `2b2fc453` 重写脚本时被误删。实测 `-Scope content -Vol vol5` 190ms 退出 0，只打印标题与 PASS，0 项检查（假绿，同 §16 A6/A7）。
+- **修复**：`check_volumes.ps1` 恢复 content/all 的「章节隔离审计 + 内容指纹 + 战斗+剧本 digest」三步；恢复 `-Vol` 原子检查（`check_volume_baseline.mjs`，node 缺失按失败计）；shared 分支保留 2026-12-27 的并行优化。新增 `-DryRun`（只打印计划步骤、不启动 Godot）供门禁自检使用。脚本保持 UTF-8 + BOM（edit 后已复补并 Parser::ParseFile 复检 0 错误）。
+- **机械守卫**：`game/tools/tests/test_architecture.mjs` 新增 check 14：真实执行 `check_volumes.ps1 -DryRun` 核对 content / all / shared 三档都必须规划「审计 / 指纹 / digest /（shared 的 10 局对拍 + 大地图 parity + 全量套件）/ baseline-check」；旧脚本因不认识 `-DryRun` 直接红（26 项中 1 项失败），修复后 26/0。
+- **验证**：DryRun 三档输出步骤齐全；真实 `-Scope content -Vol vol1` 跑完（审计 0 违规、6 卷指纹一致、digest 通过、vol1 原子检查通过）；`test_architecture.mjs` 26/0。全量套件本轮未跑，留待第六章批次统一回归。

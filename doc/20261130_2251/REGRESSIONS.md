@@ -1089,3 +1089,11 @@
 - **守卫/基线**：test_enemy_wave_weapons 21/0、test_vol5_mapgen 76/0、test_vol5_click_flow 19/0、test_vol5_spawn_regions 10/0、test_content_pipeline 19/0、test_battle_ai_3v3 13/0、test_ai_anti_jitter 20/0；volume_fingerprints 重签；volume_digest 仅 vol5 重签（rounds 6/6/4，over=true，steps 188/177/132）；battle_flow_10 不变 71/0；vol5 digest 并行 3/3 PASS；AI 探针 seed 20261206 线列军 ATTACK 13 次（修复前 0）。
 - **全量门禁**：356 套件 / 12,093 断言 / 0 失败（WALL≈108s）；FRESH_GUARD 重建 map_editor.html 后 PASS；ARCH/COMMIT=PASS；SMOKE_EXIT=0。
 - **说明**：R-27 主武器开火收全部剩余 AP 并结束回合，每回合最多 1 次主武器开火（可先移动再用剩余 AP 开火）；本次修的是「没有主武器可开火」。
+
+## 八十三、check_volumes content/all 与 -Vol 原子检查被性能提交误删（假绿门禁，2027-01-01）
+
+- **现象**：`powershell -NoProfile -File game/tools/check_volumes.ps1 -Scope content -Vol vol5` 约 190ms 退出 0，只打印「章节隔离门禁：Scope=content Vol=vol5」「PASS（0s）」，没有跑审计/指纹/digest/原子检查。开发若只看 PASS 会误以为章节隔离已验。
+- **根因**：2b2fc453「全量回归 80s→43s、门禁 222s→60s」把 check_volumes.ps1 重排为 shared 后台并行时，`Step '章节隔离审计'/'内容指纹'/'战斗+剧本 digest'` 与 `-Vol` 的基线原子检查被从分支里删掉，只保留了 shared 分支的 Start-Step；最终 PASS 块被补回但没有检查步骤。属于 §16 血律三「门禁必须先证明它真的跑了，再证明它绿了」同类事故。
+- **修复**：恢复 content/all 的 3 个 Step 与 `Check-Baseline`（node 缺失即失败）；新增 `-DryRun`；保持 UTF-8 BOM、Parser::ParseFile 0 错误。
+- **守卫**：`test_architecture.mjs` check 14 真实执行 `-DryRun` 三档并断言步骤齐全（先红后绿：旧脚本失败 1 项 → 修后 26/0）。
+- **验证**：DryRun 三档步骤齐全；真实 `-Scope content -Vol vol1` 通过（审计 0 违规 / 6 卷指纹一致 / digest 通过 / vol1 原子检查通过）。

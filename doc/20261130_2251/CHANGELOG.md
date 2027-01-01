@@ -2590,3 +2590,11 @@
 - **接入**：旧 64/128 备份 `assets_map_rollback/filth/`；运行时**原路径替换**为 256×256；母版 `assets_map_master/b9/` 10 张（1024）；`tools/map_assets/b9_manifest.json`；地图 JSON 不变；`MapView` filth 层经 `MapHdLod` → tile_size 256 / scale 0.125 / mipmap；声明 `filth` 规则不变（decor/OPEN/1×1）；`editor_assets` 污渍页签 18 件重生成（10 个 256 + 8 个未上场旧 64/128）；`asset_index` 不含 filth 不变；`volume_fingerprints` 仅 **vol5** 变（filth 只被 winter_palace_01 引用）重签。
 - **测试**：新增 `test_filth_hd.gd` 21/0；`test_map_view` 34/0、`test_vol5_mapgen` 76/0、`test_map_assets` 20/0、`test_asset_declarations` 205/0、`test_volume_fingerprints` 25/0、`test_generated_data_fresh` 3/0、`test_doc_integrity` 39/0；**全量 361 套件 / 12,300 断言 / 0 失败 / WALL 178.1s**（8 路；ARCH/FRESH/COMMIT=PASS，SMOKE=0）。
 - **收尾**：非墙族已上场素材 **138/138 全部完成**；P1 墙/栅栏/门 73 个仍暂缓；未上场 filth（spatter/grainy/poolsoft/rubbleslag）保持旧图。
+
+
+## 2027-01-01 修复 check_volumes 假绿门禁（content / all / -Vol 恢复检查）
+
+- **问题**：`check_volumes.ps1` 在 2b2fc453 后只剩 `-Scope shared` 实施检查，`-Scope content` / `-Scope all` 与 `-Vol` 原子检查不执行任何步骤即 exit 0 PASS。
+- **修复**：恢复 content/all 三步（审计 / 指纹 / 战斗+剧本 digest）与 `-Vol` 的 `check_volume_baseline.mjs`；shared 保留并行；新增 `-DryRun` 供自检；保持 UTF-8 BOM 并通过 Parser 解析。
+- **守卫**：ARCH_GUARD 新增 check 14：真实执行三档 `-DryRun`，缺任一必跑步骤即红（先红后绿：旧脚本 1 项失败 → 修后 26/0）。
+- **验证**：真实 `-Scope content -Vol vol1` 通过（审计 0、指纹 6/6、digest 通过、baseline 通过）；本轮未跑全量。

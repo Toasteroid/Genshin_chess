@@ -715,6 +715,38 @@ check('ARCH AI 自检：合成单位字面量必被抓到（' + synthUnitHits.le
 check('ARCH AI 自检：合成 unit_id/config_id 分支必被抓到（' + synthBranchHits.length + '）', synthBranchHits.length >= 2);
 check('ARCH AI 自检：合成旧面字段必被抓到（' + synthOldHits.length + '）', synthOldHits.length >= 2);
 
+// 14) 章节隔离门禁自检（2026-01-01）：check_volumes.ps1 的 content / all / -Vol 分支必须真的安排检查。
+//     背景：2026-12-26 性能提交重写 check_volumes.ps1 时把 content/all 的 Step 与 -Vol 原子检查删掉，
+//     只剩 shared 分支；于是 -Scope content 0 步即 exit 0 PASS（假绿，同 §16 A6/A7）。
+//     用 DryRun 真实执行脚本（不启动 Godot）核对每个档位的计划步骤，缺任一必跑步骤即红。
+function dryRunVolumeGate(scope, vol) {
+  const args = ['-NoProfile', '-File', path.join(gameDir, 'tools', 'check_volumes.ps1'), '-Scope', scope, '-DryRun'];
+  if (vol) args.push('-Vol', vol);
+  try {
+    const out = execFileSync('powershell', args, { cwd: repoDir, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] });
+    return { ok: true, out: String(out) };
+  } catch (error) {
+    return { ok: false, out: String((error.stdout || '') + (error.stderr || '')) };
+  }
+}
+const gateContent = dryRunVolumeGate('content', 'vol1');
+const gateAll = dryRunVolumeGate('all', 'vol1');
+const gateShared = dryRunVolumeGate('shared', 'vol1');
+const gateRequired = {
+  content: ['章节隔离审计', '内容指纹', '战斗+剧本 digest', 'baseline-check'],
+  all: ['章节隔离审计', '内容指纹', '战斗+剧本 digest', 'baseline-check'],
+  shared: ['章节隔离审计', '内容指纹', '战斗+剧本 digest', '战斗核心对拍(10 局)', '大地图 parity', '全量套件', 'baseline-check'],
+};
+const gateResults = { content: gateContent, all: gateAll, shared: gateShared };
+const gateProblems = [];
+for (const [name, required] of Object.entries(gateRequired)) {
+  const res = gateResults[name];
+  if (!res.ok) { gateProblems.push(name + ' 执行失败（可能脚本解析失败/不支持 DryRun）'); continue; }
+  for (const label of required) if (!res.out.includes(label)) gateProblems.push(name + ' 缺少步骤 ' + label);
+}
+check('章节隔离门禁各档位都真的安排了检查（DryRun 探针；坏 ' + gateProblems.length + '）', gateProblems.length === 0);
+if (gateProblems.length) for (const problem of gateProblems.slice(0, 20)) console.log('  门禁缺口：' + problem);
+
 for (const warning of warnings) console.log('  WARN ' + warning);
 console.log('');
 console.log('检查 ' + checks + ' 项，失败 ' + failures + ' 项，告警 ' + warnings.length + ' 项');

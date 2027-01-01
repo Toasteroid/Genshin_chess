@@ -18,7 +18,8 @@ Scope 三档：
 param(
     [ValidateSet('content','shared','all')]
     [string]$Scope = '',
-    [string]$Vol = ''
+    [string]$Vol = '',
+    [switch]$DryRun
 )
 $ErrorActionPreference = 'Continue'
 if ([string]::IsNullOrWhiteSpace($Scope)) {
@@ -49,6 +50,7 @@ $fail = 0
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 
 function Step($name, [string[]]$argsList) {
+    if ($DryRun) { Write-Host ('  [DRY-RUN] Step: ' + $name); return }
     Write-Host ('== ' + $name + ' ==')
     $log = Join-Path $env:TEMP ('volume_gate_' + [guid]::NewGuid().ToString('N') + '.log')
     & $godot --headless --path $proj @argsList *> $log
@@ -64,6 +66,7 @@ function Step($name, [string[]]$argsList) {
 }
 
 function Start-Step($name, [string[]]$argsList) {
+    if ($DryRun) { Write-Host ('  [DRY-RUN] Step: ' + $name); return @{ dry = $true; name = $name } }
     $log = Join-Path $env:TEMP ('volume_gate_' + [guid]::NewGuid().ToString('N') + '.log')
     $argLine = @('--headless', '--path', $proj) + $argsList
     $p = Start-Process -FilePath $godot -ArgumentList $argLine -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError ($log + '.err')
@@ -71,6 +74,7 @@ function Start-Step($name, [string[]]$argsList) {
     return @{ proc = $p; log = $log; name = $name; started = (Get-Date) }
 }
 function Finish-Step($item) {
+    if ($item.dry) { return }
     $item.proc.WaitForExit()
     $code = $item.proc.ExitCode
     if ($null -eq $code) { $code = 0 }
@@ -89,6 +93,21 @@ function Finish-Step($item) {
     Remove-Item ($item.log + '.err') -ErrorAction SilentlyContinue
 }
 
+function Check-Baseline([string]$vol) {
+    Write-Host '== 新开一章：第 6+7 步原子检查 =='
+    if ($DryRun) { Write-Host ('  [DRY-RUN] baseline-check: ' + $vol); return }
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if ($node) {
+        $baselineChecker = Join-Path $repo 'game/tools/check_volume_baseline.mjs'
+        & $node.Source $baselineChecker $vol
+        if ($LASTEXITCODE -ne 0) { $script:fail++; Write-Host ('   -> ' + $vol + ' 基线/登记不齐 FAIL') }
+        else { Write-Host ('   -> ' + $vol + ' 原子检查 OK') }
+    } else {
+        Write-Host '   -> node 不可用：跳过开章原子检查（等于这一步没做）'
+        $script:fail++
+    }
+}
+
 $volLabel = if ($Vol) { $Vol } else { '(全部)' }
 Write-Host ('章节隔离门禁：Scope=' + $Scope + ' Vol=' + $volLabel)
 if ($Scope -eq 'shared') {
@@ -101,10 +120,21 @@ if ($Scope -eq 'shared') {
     $bgSteps += (Start-Step '战斗核心对拍(10 局)' @('-s', 'res://tools/godot_tools/flow_snapshot.gd', '--', 'compare', 'res://tests/fixtures/battle_flow_10.json'))
     $bgSteps += (Start-Step '大地图 parity' @('-s', 'res://tests/test_bigmap_combat_parity.gd'))
     Write-Host '== 全量套件（共享层改动必须跑；与上面 5 项后台对拍并行） =='
-    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run_all_tests.ps1')
-    if ($LASTEXITCODE -ne 0) { $fail++; Write-Host '   -> 全量套件 FAIL' }
+    if ($DryRun) {
+        Write-Host '  [DRY-RUN] Step: 全量套件'
+    } else {
+        & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run_all_tests.ps1')
+        if ($LASTEXITCODE -ne 0) { $fail++; Write-Host '   -> 全量套件 FAIL' }
+    }
     foreach ($item in $bgSteps) { Finish-Step $item }
+} else {
+    # 2026-01-01 修复（假绿）：2026-12-26 性能提交误删了 content/all 的 Step 调用与 -Vol 原子检查，
+    # 这两档此前 0 步即 exit 0 PASS。content/all 必须真的跑审计 + 指纹 + digest；-Vol 再跑开章原子检查。
+    Step '章节隔离审计' @('-s', 'res://tools/godot_tools/volume_audit_cli.gd')
+    Step '内容指纹' @('-s', 'res://tools/godot_tools/volume_fingerprint.gd', '--', 'compare', 'res://tests/fixtures/volume_fingerprints.json')
+    Step '战斗+剧本 digest' @('-s', 'res://tools/godot_tools/volume_digest.gd', '--', 'compare', 'res://tests/fixtures/volume_digest.json')
 }
+if ($Vol) { Check-Baseline $Vol }
 
 $sw.Stop()
 Write-Host ''
