@@ -1,0 +1,45 @@
+{
+  "levelId": "winter_palace_plaza",
+  "slug": "heaven-and-hell",
+  "en": "HEAVEN AND HELL",
+  "kindZh": "作乱",
+  "kindEn": "RIOT",
+  "spoiler": true,
+  "tagline": "愤怒需要发泄，发泄需要限度。有限的发泄，才是沃雅妮莎的秘诀。",
+  "tags": [
+    "作乱",
+    "第六章",
+    "剧情"
+  ],
+  "highlights": [
+    "完全不同的规则，新奇的体验。",
+    "超大候选物品池，丰富的文案。",
+    "剧情专属UI，提高沉浸感。"
+  ],
+  "art": {
+    "img": "assets/gallery/vodyanitsa_alignment_3.webp",
+    "width": 1400,
+    "height": 1045,
+    "alt": "冬宫前广场上，沃雅妮莎望着集结的妖精与至冬军士，远处宫殿火光冲天。"
+  },
+  "screenshots": [
+    {
+      "id": "chapter-shot-1",
+      "img": "assets/gallery/vodyanitsa_alignment_3.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "冬宫前广场上，沃雅妮莎望着集结的妖精与至冬军士，远处宫殿火光冲天。",
+      "caption": "冬宫广场之围",
+      "meta": "SIEGE OF WINTER PALACE PLAZA"
+    },
+    {
+      "id": "chapter-shot-2",
+      "img": "assets/gallery/vodyanitsa_alignment_4.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "从高处俯瞰冬宫前广场，妖精与至冬军士在燃烧的街区中对峙。",
+      "caption": "愤怒的发泄",
+      "meta": "RELEASE OF ANGER"
+    }
+  ]
+}

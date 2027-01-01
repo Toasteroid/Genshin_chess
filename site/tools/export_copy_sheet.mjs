@@ -12,6 +12,10 @@ const DIST = path.join(SITE, 'dist');
 const OUT = path.join(ROOT, 'doc', 'GitHubPages_文案总表.md');
 const facts = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/generated/facts.json'), 'utf8'));
 const chapters = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/generated/chapters.json'), 'utf8')).chapters;
+const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const cnNum = (n) => CN_NUM[n] || String(n);
+const chapterRouteLine = chapters.map((c) => String(c.index).padStart(2, '0') + ' ' + c.title).join('  →  ');
+const vodyCount = chapters.filter((c) => c.line === 'vodyanitsa').length;
 const units = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/generated/units.json'), 'utf8')).units;
 const gallery = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/gallery.json'), 'utf8')).items;
 const release = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/release.json'), 'utf8'));
@@ -132,7 +136,7 @@ entry('S-05', '404 页面', 'site/tools/pages/misc.mjs → buildNotFound；site/
   ['按钮', '返回首页\n游戏介绍'],
 ]);
 entry('S-06', '通用按钮与无障碍文案', 'site/tools/pages/*.mjs、site/tools/lib/core.mjs', [
-  ['按钮与提示', '跳到主内容\n查看五章战役\n获取 / 即将发布\n查看章节详情\n全部章节\n查看全部档案\n进入画廊\n全部日志\n关于工作室\n查看获取方式\nGitHub 仓库\n返回档案索引\n重播开场\n关闭\nSCROLL'],
+  ['按钮与提示', ['跳到主内容', '查看' + cnNum(chapters.length) + '章战役', '获取 / 即将发布', '查看章节详情', '全部章节', '查看全部档案', '进入画廊', '全部日志', '关于工作室', '查看获取方式', 'GitHub 仓库', '返回档案索引', '重播开场', '关闭', 'SCROLL'].join('\n')],
   ['轮播与图片', '主视觉\n上一张主视觉\n下一张主视觉\n第 {序号} 张主视觉：{图片标题}\n选择章节\n项目速览\n图片查看\n放大查看：{图片说明}\n跳过开场'],
 ]);
 entry('S-07', '占位符与待补状态文案', 'site/tools/lib/core.mjs → placeholder；site/tools/pages/misc.mjs', [
@@ -149,7 +153,7 @@ entry('H-02', '首屏标语', 'site/src/content/pages.mjs → home.taglineZh / h
   ['主文案', C.home.taglineZh + '\n' + C.home.taglineEn],
 ]);
 entry('H-03', '首屏按钮', 'site/tools/pages/home.mjs → hero', [
-  ['按钮', '查看五章战役\n获取 / 即将发布'],
+  ['按钮', ['查看' + cnNum(chapters.length) + '章战役', '获取 / 即将发布'].join('\n')],
 ]);
 const slides = [
   ['H-20', '轮播 01：寂静的春天', 'We just define some COOOOL things.', 'THE SILENT SPRING', '残破的石拱下，风仙骑士薇斯纳与海妖少女沃雅妮莎隔着一枚工作室徽记相望，身后是风仙精灵与愚人众的群像。'],
@@ -190,7 +194,7 @@ entry('H-13', '故事区：链接、图注与图片说明', 'site/tools/pages/ho
   ['竖排小字', '官方剧情插画'],
 ]);
 entry('H-14', '章节展示台：标签、按钮与图注', 'site/tools/pages/home.mjs → showcase', [
-  ['区块标签', '02  CHAPTERS / 五章战役'],
+  ['区块标签', '02  CHAPTERS / ' + cnNum(chapters.length) + '章战役'],
   ['按钮', '查看章节详情\n全部章节'],
   ['图片图注', '游戏内剧情插画 / IN-GAME ART'],
   ['免责声明小字（章节展示台）', '该网站数据仅供参考，以实际游戏中显示为准。'],
@@ -277,17 +281,17 @@ H(2, '5. 章节索引与章节页');
 entry('C-01', '章节索引页头', 'site/tools/pages/intro.mjs → buildChapters', [
   ['眉标 / 标题 / 英文副题', '03 // CHAPTER INDEX\n章节索引\nPLAYABLE CHAPTERS'],
   ['摘要', '本章节主要介绍游戏内的可玩关卡。'],
-  ['图片图注', '五章战役 / 从妖精村到冬宫'],
+  ['图片图注', cnNum(chapters.length) + '章战役 / 从妖精村到冬宫'],
 ]);
 entry('C-02', '主线路线面板', 'site/tools/pages/intro.mjs → buildChapters', [
   ['面板标题', '主线路线 / MAIN ROUTE'],
-  ['路线行（章节名来自数据）', '01 妖精村  →  02 贝特佳勒湖战役  →  03 第一次军事演习 上  →  04 第一次军事演习 下  →  05 复仇者们'],
-  ['标签', '沃雅妮莎线——5 章已实装\n薇斯纳线——框架预留\n奥黛塔线——框架预留'],
+  ['路线行（章节名来自数据）', chapterRouteLine],
+  ['标签', '沃雅妮莎线——' + vodyCount + ' 章已实装\n薇斯纳线——框架预留\n奥黛塔线——框架预留'],
   ['说明', '前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。'],
 ]);
 entry('C-03', '章节卡片模板文案', 'site/tools/lib/ui.mjs → chapterRow', [
   ['卡片小标', 'CHAPTER {两位序号} / {英文类型}'],
-  ['标签', '{类型中文}\n{HARD 或 EPIC}（仅高难度显示）\n{地图宽}×{地图高}\n{波次数} WAVES\n含剧透（仅第五章）'],
+  ['标签', '{类型中文}\n{HARD 或 EPIC}（仅高难度显示）\n{地图宽}×{地图高}\n{波次数} WAVES\n含剧透（仅 spoiler 章节）'],
   ['数据行', '{难度中文} / {剧本段数} SCRIPT PARTS / {登场人数} CAST / 查看章节 →'],
 ]);
 entry('C-04', '章节详情页公共标签', 'site/tools/pages/intro.mjs → buildChapterPages', [
@@ -296,43 +300,44 @@ entry('C-04', '章节详情页公共标签', 'site/tools/pages/intro.mjs → bui
   ['数据条标签', '地图尺寸 / MAP\n波次 / WAVES\n剧本段落 / SCRIPT PARTS\n可操作角色 / CAST\n难度 / {难度英文}'],
   ['图片图注', '{章节标题} / 官方剧情插画'],
   ['侧栏目录标题与条目（普通章节）', '本页目录 / ON THIS PAGE\n01 故事梗概\n02 规则与要点\n03 登场角色\n04 画面'],
-  ['侧栏目录标题与条目（第五章）', '本页目录 / ON THIS PAGE\n01 故事与剧透内容\n02 规则与要点\n03 可操作角色\n04 画面'],
+  ['侧栏目录标题与条目（剧透章节）', '本页目录 / ON THIS PAGE\n01 故事与剧透内容\n02 规则与要点\n03 可操作角色\n04 画面'],
   ['信息栏', '章节信息 / INFO\n卷\n关卡 ID\n角色线\n需要角色\n{人数} 名'],
   ['区块标题（普通章节）', '故事梗概 / STORY\n规则与要点 / RULES\n登场角色 / ROSTER\n画面 / SCREENS'],
-  ['区块标题（第五章）', '故事与剧透内容 / STORY / SPOILER\n规则与要点 / RULES\n可操作角色 / PLAYABLE CAST\n画面 / SCREENS'],
-  ['章节正文内的固定标签', '结束条件：\n登场敌人\n本关没有可枚举的敌人单位。\n可操作角色\n画面与截图位置在正式素材到位前使用占位符。'],
+  ['区块标题（剧透章节）', '故事与剧透内容 / STORY / SPOILER\n规则与要点 / RULES\n可操作角色 / PLAYABLE CAST\n画面 / SCREENS'],
+  ['章节正文内的固定标签', '结束条件：\n登场敌人\n本关没有可枚举的敌人单位。\n可操作角色\n画面与截图位置在正式素材到位前使用占位符。（仅含占位画面的章节显示）'],
   ['翻页与侧栏链接', 'PREV CHAPTER\nNEXT CHAPTER\n章节索引\n角色与敌人\n画廊'],
 ]);
 entry('C-05', '章节详情页的规则行与页尾文字', 'site/tools/pages/intro.mjs → buildChapterPages', [
   ['规则行模板', '结束条件：**{结束条件中文}**（{clearType，若有 gate 则追加 / gate {gate}}）'],
-  ['页尾注释', '画面与截图位置在正式素材到位前使用占位符。'],
+  ['页尾注释', '画面与截图位置在正式素材到位前使用占位符。（仅含占位画面的章节显示）'],
   ['相关链接', '玩法与系统\n角色与敌人\n章节索引'],
 ]);
-const extras = C.chapterExtras;
-const chapMeta = [
-  ['fairy-village', 'C-06', '妖精村'],
-  ['betegale-lake', 'C-07', '贝特佳勒湖战役'],
-  ['training-camp-i', 'C-08', '第一次军事演习 上'],
-  ['training-camp-ii', 'C-09', '第一次军事演习 下'],
-  ['avengers', 'C-10', '复仇者们'],
-];
-for (const [slug, id, name] of chapMeta) {
-  const ex = extras[slug];
-  const shots = ex.screenshots.map((s) => s.caption + ' / ' + s.meta).join('\n');
-  entry(id, '章节补充文案：' + name, 'site/src/content/pages.mjs → chapterExtras[\'' + slug + '\']', [
-    ['一句话导语（显示在页头摘要）', ex.tagline],
-    ['亮点列表', ex.highlights.map((h) => '- ' + h).join('\n')],
-    ['画面占位图注', shots],
+function chapterCopyId(index) {
+  const legacy = { 1: 'C-06', 2: 'C-07', 3: 'C-08', 4: 'C-09', 5: 'C-10' };
+  return legacy[index] || ('C-' + (index + 6));
+}
+for (const c of chapters.filter((x) => x.index <= 5)) {
+  entry(chapterCopyId(c.index), '章节补充文案：' + c.title, 'site/src/content/chapters/' + c.levelId + '.json', [
+    ['一句话导语（显示在页头摘要）', c.tagline],
+    ['亮点列表', c.highlights.map((h) => '- ' + h).join('\n')],
+    ['画面图注', c.screenshots.map((shot) => shot.caption + ' / ' + shot.meta).join('\n')],
   ]);
 }
 P('');
-P('说明：章节标题、英文名、类型、地图尺寸、波次、难度、剧本段数、登场角色数与简介来自游戏数据，见 §16。第五章的剧透提示块与规则说明段落由模板生成，原文如下。');
-entry('C-11', '第五章剧透与规则说明固定段落', 'site/tools/pages/intro.mjs → buildChapterPages（c.spoiler 分支）', [
-  ['剧透提示条', '剧透提示  本页涉及第五章的剧情、BOSS 与部分登场角色，相关内容默认折叠。'],
-  ['剧透折叠标题', '含第五章剧透：剧情梗概、规则亮点、BOSS 与登场敌人。点击展开查看。'],
-  ['规则区说明', '第五章的地图、可操作角色、敌人与规则细节在下方剧透折叠中。'],
+P('说明：章节标题、英文名、类型、地图尺寸、波次、难度、剧本段数、登场角色数与简介来自游戏数据，见 §16；每章的补充文案与配图来自 site/src/content/chapters/<关卡 ID>.json，新增章节只需新增该配置，无需修改页面代码。剧透提示块与规则说明段落由模板按章节动态生成，原文如下（{第N章} 按当前章节自动显示，BOSS 字样仅在关卡含 BOSS 位阶单位时出现）。');
+entry('C-11', '剧透章节模板段落（按章节动态）', 'site/tools/pages/intro.mjs → buildChapterPages（c.spoiler 分支）', [
+  ['剧透提示条', '剧透提示  本页涉及{第N章}的剧情{、BOSS }与部分登场角色，相关内容默认折叠。'],
+  ['剧透折叠标题', '含{第N章}剧透：剧情梗概、规则亮点{、BOSS }与登场敌人。点击展开查看。'],
+  ['规则区说明', '{第N章}的地图、可操作角色、敌人与规则细节在下方剧透折叠中。'],
   ['折叠内小标题', 'STORY\n规则与要点'],
 ]);
+for (const c of chapters.filter((x) => x.index > 5)) {
+  entry(chapterCopyId(c.index), '章节补充文案：' + c.title, 'site/src/content/chapters/' + c.levelId + '.json', [
+    ['一句话导语（显示在页头摘要）', c.tagline],
+    ['亮点列表', c.highlights.map((h) => '- ' + h).join('\n')],
+    ['画面图注', c.screenshots.map((shot) => shot.caption + ' / ' + shot.meta).join('\n')],
+  ]);
+}
 
 H(2, '6. 角色与敌人');
 entry('R-01', '角色索引页头', 'site/tools/pages/intro.mjs → buildCharacters', [
@@ -473,7 +478,7 @@ entry('ST-04', '工作方式', 'site/tools/pages/misc.mjs → buildStudio（meth
 ]);
 entry('ST-05', '侧栏与状态', 'site/tools/pages/misc.mjs → buildStudio', [
   ['继续阅读', '继续阅读 / NEXT\n技术与架构\n开发日志\n制作与致谢\nGitHub 仓库'],
-  ['状态栏', '当前状态 / STATUS\n版本：v' + facts.site_version + '\n构建日期：' + facts.build_date + '\n章节：5 / 5 可玩\n质量门禁：全量通过'],
+  ['状态栏', '当前状态 / STATUS\n版本：v' + facts.site_version + '\n构建日期：' + facts.build_date + '\n章节：' + facts.counts.chapters + ' / ' + facts.counts.chapters + ' 可玩\n质量门禁：全量通过'],
 ]);
 
 H(2, '11. 技术与架构（/studio/stack/）');
@@ -547,7 +552,7 @@ P('角色档案页标题规则：{角色名} / 寂静的春天；描述规则：
 
 H(2, '16. 来自游戏数据的文案（不在本表回填）');
 P('以下内容在页面上能看到，但站点并不保存它们，而是在构建时从 game/data 读取。要改这些，得改游戏数据本身，改完会影响游戏内文本，需要重跑游戏测试；请单独告诉我改哪一条，不要写进上面的回填块。');
-P('- 章节标题、英文名、类型、地图尺寸、波次、难度、剧本段数、角色线、关卡 ID、章节简介：来自 game/data/campaign/campaign.json、关卡 JSON 与 data/maps。当前五章如下（标题 / 英文 / 简介）：');
+P('- 章节标题、英文名、类型、地图尺寸、波次、难度、剧本段数、角色线、关卡 ID、章节简介：来自 game/data/campaign/campaign.json、关卡 JSON 与 data/maps。当前各章如下（标题 / 英文 / 简介）：');
 for (const c of chapters) {
   P('  - 第 ' + c.index + ' 章 ' + c.title + ' / ' + c.en + '：' + c.description);
 }

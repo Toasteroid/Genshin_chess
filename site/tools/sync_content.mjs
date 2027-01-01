@@ -29,16 +29,36 @@ function countFiles(dir, filter, recursive = false) {
   return n;
 }
 
-const CHAPTER_META = {
-  'fairy_village_01': { slug: 'fairy-village', en: 'FAIRY VILLAGE', kindZh: '歼灭型教学', kindEn: 'ANNIHILATION' },
-  'betegale_lake_01': { slug: 'betegale-lake', en: 'BETEGALE LAKE', kindZh: '营救型', kindEn: 'RESCUE' },
-  'fairy_village_trainground': { slug: 'training-camp-i', en: 'TRAINING CAMP I', kindZh: '高难度特训', kindEn: 'TRAINING / HARD' },
-  'fairy_village_trainground_2': { slug: 'training-camp-ii', en: 'TRAINING CAMP II', kindZh: '高难度特训 与结尾 MV', kindEn: 'TRAINING / HARD' },
-  'winter_palace_01': { slug: 'avengers', en: 'THE AVENGERS', kindZh: '三合一地图 与 BOSS', kindEn: '3-IN-1 MAP / BOSS' },
+const CHAPTER_DIR = path.join(SITE, 'src/content/chapters');
+const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const CLEAR_KIND = {
+  annihilation: { zh: '歼灭型', en: 'ANNIHILATION' },
+  rescue: { zh: '营救型', en: 'RESCUE' },
+  defense: { zh: '防御型', en: 'DEFENSE' },
+  survival: { zh: '生存型', en: 'SURVIVAL' },
+  riot: { zh: '作乱', en: 'RIOT' },
 };
+function readChapterConfigs() {
+  const configs = {};
+  if (!fs.existsSync(CHAPTER_DIR)) return configs;
+  for (const f of fs.readdirSync(CHAPTER_DIR).filter((n) => n.endsWith('.json')).sort()) {
+    const cfg = readJson(path.join(CHAPTER_DIR, f));
+    const levelId = cfg.levelId || f.replace('.json', '');
+    if (configs[levelId]) throw new Error('[sync] duplicate chapter config for ' + levelId);
+    configs[levelId] = cfg;
+  }
+  return configs;
+}
+function slugify(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
 
 const campaign = readJson(path.join(GAME, 'data/campaign/campaign.json'));
 const manifest = readJson(path.join(GAME, 'data/content_manifest.json'));
+// Every campaign node is published automatically; per-chapter copy/art lives in site/src/content/chapters/<level_id>.json.
+// Missing config falls back to safe defaults so a new chapter never needs a site code change.
+const chapterConfigs = readChapterConfigs();
+const nodes = campaign.nodes || [];
 const lines = Object.fromEntries((campaign.lines || []).map((l) => [l.id, l]));
 
 // ---------- skills ----------
@@ -82,7 +102,34 @@ for (const f of listJson(mapsDir)) {
   const m = readJson(path.join(mapsDir, f));
   if (m && m.level_id) mapCache[m.level_id] = m;
 }
-for (const node of campaign.nodes || []) {
+
+const usedSlugs = new Set();
+const chapterMetaByLevel = {};
+nodes.forEach((node, i) => {
+  const level = mapCache[node.id] || {};
+  const cfg = chapterConfigs[node.id] || {};
+  const clearType = (level.clear && level.clear.type) || 'annihilation';
+  const fallbackKind = CLEAR_KIND[clearType] || { zh: clearType, en: String(clearType).toUpperCase() };
+  let slug = slugify(cfg.slug || node.id);
+  if (!slug) slug = 'chapter-' + (i + 1);
+  if (usedSlugs.has(slug)) {
+    console.warn('[sync] duplicate chapter slug ' + slug + ' (level ' + node.id + '); suffixing with index');
+    slug = slug + '-' + (i + 1);
+  }
+  usedSlugs.add(slug);
+  chapterMetaByLevel[node.id] = {
+    cfg,
+    slug,
+    clearType,
+    kindZh: clean(cfg.kindZh || fallbackKind.zh),
+    kindEn: clean(cfg.kindEn || fallbackKind.en),
+  };
+});
+for (const id of Object.keys(chapterConfigs)) {
+  if (!mapCache[id]) console.warn('[sync] chapter config ' + id + '.json has no matching map under game/data/maps; using defaults');
+  if (!nodes.some((n) => n.id === id)) console.warn('[sync] chapter config ' + id + '.json is not present in campaign.json; ignored');
+}
+for (const node of nodes) {
   for (const u of node.unit_ids || []) playableSet.add(u);
 }
 for (const level of Object.values(mapCache)) {
@@ -99,9 +146,10 @@ function unitsInLevel(level) {
 
 const unitChapterMap = {};
 for (const level of Object.values(mapCache)) {
+  const meta = chapterMetaByLevel[level.level_id];
+  if (!meta) continue;
   for (const id of new Set([...(level.required_units || []), ...unitsInLevel(level)])) {
-    const slug = CHAPTER_META[level.level_id]?.slug || level.level_id;
-    (unitChapterMap[id] ||= []).push(slug);
+    (unitChapterMap[id] ||= []).push(meta.slug);
   }
 }
 
@@ -144,9 +192,9 @@ const codexUnits = units.filter((u) => u.hasCodex);
 
 // ---------- chapters ----------
 const chapters = [];
-const nodes = campaign.nodes || [];
 nodes.forEach((node, i) => {
-  const meta = CHAPTER_META[node.id] || { slug: node.id, en: node.id.toUpperCase(), kindZh: '', kindEn: '' };
+  const meta = chapterMetaByLevel[node.id];
+  const cfg = meta.cfg;
   const level = mapCache[node.id] || {};
   const size = level.size || level.grid_size || [0, 0];
   const clear = level.clear || {};
@@ -158,17 +206,57 @@ nodes.forEach((node, i) => {
   });
   const enemyIds = [...new Set((level.units || []).filter((u) => u.side === 'ENEMY' || u.faction === 'enemy').map((u) => u.config).concat(...(level.waves || []).map((w) => (w.units || []).filter((u) => u.side === 'ENEMY').map((u) => u.config))))].filter(Boolean);
   const idleCount = (level.script?.idle_units || level.idle_units || []).length;
+  const hasBoss = enemyIds.some((id) => {
+    const u = units.find((x) => x.id === id);
+    return u && u.rank === 'BOSS';
+  });
+  const title = clean(node.title || meta.slug);
+  const chapterNum = CN_NUM[i + 1] || String(i + 1);
+  const art = cfg.art && cfg.art.img
+    ? { img: clean(cfg.art.img), alt: clean(cfg.art.alt || (title + ' 章节插画')), width: Number(cfg.art.width) || 1400, height: Number(cfg.art.height) || 900 }
+    : null;
+  const screenshots = Array.isArray(cfg.screenshots) && cfg.screenshots.length
+    ? cfg.screenshots.map((shot, si) => {
+        const out = { id: clean(shot.id || ('chapter-shot-' + (si + 1))), caption: clean(shot.caption || ''), meta: clean(shot.meta || '') };
+        if (shot.img) {
+          out.img = clean(shot.img);
+          out.alt = clean(shot.alt || shot.caption || title);
+          out.width = Number(shot.width) || 1400;
+          out.height = Number(shot.height) || 900;
+        }
+        return out;
+      })
+    : [
+        { id: 'chapter-shot-1', caption: title + ' 画面 01', meta: 'PLACEHOLDER / ' + meta.slug.toUpperCase().replace(/-/g, ' ') + ' 01' },
+        { id: 'chapter-shot-2', caption: title + ' 画面 02', meta: 'PLACEHOLDER / ' + meta.slug.toUpperCase().replace(/-/g, ' ') + ' 02' },
+      ];
+  const highlights = Array.isArray(cfg.highlights) && cfg.highlights.length
+    ? cfg.highlights.map(clean)
+    : [
+        '地图尺寸 ' + (size[0] || 0) + '×' + (size[1] || 0) + '，' + (waves > 0 ? waves + ' 波敌人。' : '无波次，按剧本推进。'),
+        scriptChapters + ' 段剧本，' + (level.required_units || []).length + ' 名可操作角色。',
+        '结束条件：' + ((CLEAR_KIND[meta.clearType] && CLEAR_KIND[meta.clearType].zh) || meta.clearType) + '。',
+      ];
   chapters.push({
     index: i + 1,
+    chapterLabel: '第' + chapterNum + '章',
     slug: meta.slug,
     levelId: node.id,
     volume: node.volume || '',
-    title: clean(node.title || meta.slug),
+    title,
     manifestTitle: clean(manifest.volumes?.[node.volume]?.title || ''),
-    en: meta.en,
+    en: clean(cfg.en || String(node.id).replace(/_/g, ' ').toUpperCase()),
     kindZh: meta.kindZh,
     kindEn: meta.kindEn,
     description: clean(node.description || ''),
+    tagline: clean(cfg.tagline || node.description || ''),
+    tags: Array.isArray(cfg.tags) ? cfg.tags.map(clean) : [],
+    highlights,
+    screenshots,
+    art,
+    spoiler: cfg.spoiler !== undefined ? !!cfg.spoiler : true,
+    spoilerNote: clean(cfg.spoilerNote || ''),
+    hasBoss,
     line: node.line || '',
     lineName: clean(lines[node.line]?.name || ''),
     lineColor: lines[node.line]?.color || '#7FD4FF',
@@ -178,20 +266,19 @@ nodes.forEach((node, i) => {
     difficultyLabel: level.difficulty === 'hard' ? '高难度' : level.difficulty === 'epic' ? '史诗难度' : '普通',
     difficultyEn: level.difficulty ? String(level.difficulty).toUpperCase() : 'NORMAL',
     clear,
-    clearType: clear.type || 'annihilation',
+    clearType: meta.clearType,
     waves,
     scriptChapters,
     requiredUnits: required,
     requiredIds: (level.required_units || []),
     enemyIds,
     idleCount,
-    spoiler: node.volume === 'vol5',
   });
 });
 
 fs.writeFileSync(path.join(OUT, 'chapters.json'), JSON.stringify({
   chapters,
-  generatedFrom: ['game/data/campaign/campaign.json', 'game/data/content_manifest.json', 'game/data/maps/*.json'],
+  generatedFrom: ['game/data/campaign/campaign.json', 'game/data/content_manifest.json', 'game/data/maps/*.json', 'site/src/content/chapters/*.json'],
 }, null, 2));
 
 fs.writeFileSync(path.join(OUT, 'units.json'), JSON.stringify({
@@ -227,7 +314,7 @@ const counts = {
 counts.gdScripts = counts.scripts;
 
 // measured by run_all_tests.ps1 on 2027-01-01 (see conversation log)
-const measured = { measured_at: '2027-01-01', suites: 362, assertions: 12325, failures: 0, wall_seconds: 95.2, engines: 'ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD PASS' };
+const measured = { measured_at: '2027-01-01', suites: 368, assertions: 12511, failures: 0, wall_seconds: 112.7, engines: 'ARCH_GUARD / FRESH_GUARD / COMMIT_GUARD PASS' };
 if (counts.testFiles !== measured.suites) {
   console.warn('[sync] test file count ' + counts.testFiles + ' differs from measured suites ' + measured.suites + '; update measured facts after running the gate.');
 }

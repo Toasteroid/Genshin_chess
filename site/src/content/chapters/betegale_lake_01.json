@@ -1,0 +1,35 @@
+{
+  "levelId": "betegale_lake_01",
+  "slug": "betegale-lake",
+  "en": "BETEGALE LAKE",
+  "kindZh": "营救型",
+  "kindEn": "RESCUE",
+  "spoiler": false,
+  "tagline": "见证滔天罪业的铸成。在这里开始你的第一场营救关卡。",
+  "tags": [
+    "营救",
+    "第二章"
+  ],
+  "highlights": [
+    "在营救关卡里面敌人几乎不会攻击——专注自己的事情。",
+    "了解抱起、撤离区、时限的概念。",
+    "与剧情完全融为一体的战斗体验。",
+    "丰富的剧情与CG。"
+  ],
+  "art": {
+    "img": "assets/gallery/alyosha_1.webp",
+    "alt": "雪原上独自前行的少年。"
+  },
+  "screenshots": [
+    {
+      "id": "chapter-shot-1",
+      "caption": "雪原、湖泊与撤离区",
+      "meta": "PLACEHOLDER / BETEGALE LAKE 01"
+    },
+    {
+      "id": "chapter-shot-2",
+      "caption": "抱起幸存者走向撤离区",
+      "meta": "PLACEHOLDER / BETEGALE LAKE 02"
+    }
+  ]
+}

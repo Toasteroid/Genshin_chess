@@ -1,0 +1,37 @@
+{
+  "levelId": "winter_palace_01",
+  "slug": "avengers",
+  "en": "THE AVENGERS",
+  "kindZh": "三合一地图 与 BOSS",
+  "kindEn": "3-IN-1 MAP / BOSS",
+  "spoiler": true,
+  "tagline": "复仇者们开始行动了。对于长生者而言，活着只是活着，死亡才是意义。",
+  "tags": [
+    "第五章",
+    "BOSS",
+    "史诗难度"
+  ],
+  "highlights": [
+    "超大型地图，包含不同功能的战斗区块。",
+    "4+4的两支可操作小队，丰富的战术可供选择。",
+    "第一次遇见具有压迫感的BOSS级单位。",
+    "非常困难的战斗——即使对有一定基础的战棋玩家也是如此。"
+  ],
+  "spoilerNote": "本页有第五章的登场角色、BOSS 与剧情摘要，默认折叠。展开就会看到剧透。",
+  "art": {
+    "img": "assets/gallery/militia_brokein.webp",
+    "alt": "燃烧的殿堂中持剑的带翼女子。"
+  },
+  "screenshots": [
+    {
+      "id": "chapter-shot-1",
+      "caption": "冬宫三合一地图",
+      "meta": "PLACEHOLDER / THE AVENGERS 01"
+    },
+    {
+      "id": "chapter-shot-2",
+      "caption": "BOSS 薇斯纳 Alter",
+      "meta": "PLACEHOLDER / THE AVENGERS 02"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ export const home = {
   ],
   entries: [
     { href: 'intro/gameplay/', tag: 'SYSTEMS', title: '玩法与系统', desc: 'AP 与行动轴、开火链、掩体与探身、反应、Hediff、存档。', icon: 'circuit' },
-    { href: 'intro/chapters/', tag: 'CHAPTERS', title: '章节与故事', desc: '五个可玩章节的路线、规则、登场角色与画面。', icon: 'star' },
+    { href: 'intro/chapters/', tag: 'CHAPTERS', title: '章节与故事', desc: '六个可玩章节的路线、规则、登场角色与画面。', icon: 'star' },
     { href: 'intro/characters/', tag: 'ROSTER', title: '角色与敌人', desc: '可操作角色与敌人的档案、技能与出现章节。', icon: 'hex' },
     { href: 'studio/', tag: 'STUDIO', title: '幕后工作室', desc: '一个人的工作室，以及可验证的工程数据。', icon: 'terminal' },
   ],
@@ -35,7 +35,7 @@ export const intro = {
     ['平台', '单机 PC'],
     ['引擎', 'Godot 4.7.2 .NET'],
     ['语言', '简体中文'],
-    ['状态', '五章可玩 开发中'],
+    ['状态', '六章可玩 开发中'],
   ],
   lead: '《寂静的春天 / The Silent Spring》是一款平面网格类四格战棋。其具有自研独创的战斗规则与战斗系统，以及受到《边缘世界 / Rimworld》启发的，精美的手绘美术风格素材。',
   blocks: [
@@ -58,7 +58,7 @@ export const intro = {
       html: [
         '<p>一切的起点始于亥珀玻瑞亚，古老的“黄金城”。如今在至冬的边陲小镇中，黄金的造物们已然忘记了古老之城的覆灭，无忧无虑地生活着。然而，一切的和平却是灾灭的肇始。</p>',
         '<p>目前已实现的主线是沃雅妮莎线。薇斯纳线与奥黛塔线已经预留路线框架，关卡内容待后续更新补充。</p>',
-        '<p>按顺序阅读每个章节，请前往<a href="chapters/">章节索引</a>。第五章相关页面会把剧透内容默认折叠。</p>',
+        '<p>按顺序阅读每个章节，请前往<a href="chapters/">章节索引</a>。涉及剧透的章节页面会把剧透内容默认折叠。</p>',
       ].join(''),
     },
     {
@@ -212,80 +212,6 @@ export const gameplay = {
   ],
 };
 
-export const chapterExtras = {
-  'fairy-village': {
-    tagline: '在至冬边远的妖精聚落内，进行游戏的基础教学与第一场实战。',
-    tags: ['教学', '歼灭', '第一章'],
-    highlights: [
-      '可操作角色为三名特点各不相同的民兵，快速了解战棋中角色的分工与定位。',
-      '教学章按剧本生成与回收专属靶子，讲解移动、副武器与主武器等基本概念。',
-      '一场并不困难的实战——如果您有战棋类游戏的经验，应当不会在这里遇到什么阻碍。',
-    ],
-    screenshots: [
-      { id: 'chapter-shot-1', caption: '教学二 移动与射击演示', meta: 'PLACEHOLDER / FAIRY VILLAGE 01' },
-      { id: 'chapter-shot-2', caption: '三波敌人与心控演出', meta: 'PLACEHOLDER / FAIRY VILLAGE 02' },
-    ],
-  },
-  'betegale-lake': {
-    tagline: '见证滔天罪业的铸成。在这里开始你的第一场营救关卡。',
-    tags: ['营救', '第二章'],
-    highlights: [
-      '在营救关卡里面敌人几乎不会攻击——专注自己的事情。',
-      '了解抱起、撤离区、时限的概念。',
-      '与剧情完全融为一体的战斗体验。',
-      '丰富的剧情与CG。',
-    ],
-    screenshots: [
-      { id: 'chapter-shot-1', caption: '雪原、湖泊与撤离区', meta: 'PLACEHOLDER / BETEGALE LAKE 01' },
-      { id: 'chapter-shot-2', caption: '抱起幸存者走向撤离区', meta: 'PLACEHOLDER / BETEGALE LAKE 02' },
-    ],
-  },
-  'training-camp-i': {
-    tagline: '大战前的第一次特训，也是唯一一次。',
-    tags: ['高难度', '特训', '第三章'],
-    highlights: [
-      '了解你的第一支五人小队——其中包括强大的星之楔持有者，薇斯纳。',
-      '手把手的训练让你熟悉每一个人物的技能。',
-      '支持战前选人配装，并可从敌情简报查看本关敌人规模与位阶威胁。',
-      '第一次遭遇有战术配合的敌人小队——也许需要动动脑袋想了。',
-    ],
-    screenshots: [
-      { id: 'chapter-shot-1', caption: '特训场与训练假人', meta: 'PLACEHOLDER / TRAINING CAMP I 01' },
-      { id: 'chapter-shot-2', caption: '敌情简报与出击准备', meta: 'PLACEHOLDER / TRAINING CAMP I 02' },
-    ],
-  },
-  'training-camp-ii': {
-    tagline: '大人们总要替孩子们承担更多——包括更危险的战场。',
-    tags: ['高难度', '特训', '第四章'],
-    highlights: [
-      '了解并熟悉你的第二支小队——他们将会成为此后的战斗中坚力量。',
-      '时光赋予了他们更加强大的战斗能力，包括更加强大的技能。',
-      '手把手的特训让你熟悉每一个单位的战斗风格、技能机制。',
-      '与之前同样的敌人小队，因为自身角色不同，所需的战术也不同。',
-    ],
-    screenshots: [
-      { id: 'chapter-shot-1', caption: '特训课：掷网与假人', meta: 'PLACEHOLDER / TRAINING CAMP II 01' },
-      { id: 'chapter-shot-2', caption: '战后的结尾 MV', meta: 'PLACEHOLDER / TRAINING CAMP II 02' },
-    ],
-  },
-  'avengers': {
-    tagline: '复仇者们开始行动了。对于长生者而言，活着只是活着，死亡才是意义。',
-    tags: ['第五章', 'BOSS', '史诗难度'],
-    highlights: [
-      '超大型地图，包含不同功能的战斗区块。',
-      '4+4的两支可操作小队，丰富的战术可供选择。',
-      '第一次遇见具有压迫感的BOSS级单位。',
-      '非常困难的战斗——即使对有一定基础的战棋玩家也是如此。',
-    ],
-    spoiler: true,
-    spoilerNote: '本页有第五章的登场角色、BOSS 与剧情摘要，默认折叠。展开就会看到剧透。',
-    screenshots: [
-      { id: 'chapter-shot-1', caption: '冬宫三合一地图', meta: 'PLACEHOLDER / THE AVENGERS 01' },
-      { id: 'chapter-shot-2', caption: 'BOSS 薇斯纳 Alter', meta: 'PLACEHOLDER / THE AVENGERS 02' },
-    ],
-  },
-};
-
 export const studio = {
   whoami: [
     '> whoami',
@@ -395,13 +321,13 @@ export const faqGroups = [
       { q: '操作方式是什么？', a: '<p>鼠标驱动：点击单位或格子移动、攻击与确认技能；底部技能栏选择动作；右侧信息栏查看状态与命中推导；ESC 打开暂停菜单。</p>' },
       { q: '有存档吗？', a: '<p>有。战斗中自动存档，ESC 菜单可以手动保存与读取，主页的继续游戏页有 50 个槽位，战斗内保存有 10 个槽位。读档回到同一手。</p>' },
       { q: '失败了怎么办？', a: '<p>战败后可以选择重试当前章节，系统会恢复本章开始时的状态。如果一直打不过，可以在主页右下角点击开发者模式（神秘的黄色雪牛），装备百发百中的“测试步枪”和10护甲的“测试护甲”。唉，这框真好看！</p>' },
-      { q: '难度是怎么区分的？', a: '<p>关卡用 difficulty 字段声明难度。目前的关卡中，第三、第四章为高难度，第五章为史诗难度，前两章为普通难度；高难度关卡在选人页会给出提示与敌情简报。</p>' },
+      { q: '难度是怎么区分的？', a: '<p>关卡用 difficulty 字段声明难度。目前的关卡中，第一、第二、第六章为普通难度，第三、第四章为高难度，第五章为史诗难度；高难度关卡在选人页会给出提示与敌情简报。</p>' },
     ],
   },
   {
     id: 'content', title: '内容进度',
     items: [
-      { q: '现在有几章可以玩？', a: '<p>五个章节都可以从开场玩到结局：妖精村、贝特佳勒湖战役、第一次军事演习的上、下两篇，以及复仇者们。</p>' },
+      { q: '现在有几章可以玩？', a: '<p>六个章节都可以从开场玩到结局：妖精村、贝特佳勒湖战役、第一次军事演习的上、下两篇、复仇者们与天国与地狱。</p>' },
       { q: '后续还会有什么内容？', a: '<p>战役图已经预留薇斯纳线与奥黛塔线两条路线框架，关卡内容尚未开始或尚未公开，具体计划待公布。本游戏总体量会达到大约30个关卡。</p>' },
       { q: '在哪里看更新？', a: '<p>站点的<a href="../devlog/">开发日志</a>与 GitHub 仓库的文档会持续更新。</p>' },
     ],

@@ -41,10 +41,11 @@ for (const f of gameUnits) {
   const u = json(path.join(ROOT, 'game/data/units', f));
   if (u && u.codex) codexCount += 1;
 }
-check('chapters come from campaign.json (count 5, ids and order match)',
-  chapters.length === 5 && campaign.nodes.length === 5 && campaign.nodes.every((n, i) => n.id === chapters[i].levelId && String(n.title).replace(/\u00b7/g, ' ') === chapters[i].title));
-check('units.json codex entries match game data (' + codexCount + ')', unitsData.units.length === codexCount && codexCount === 27);
-check('units.json playable list derived from required_units union', unitsData.counts.playable === 10 && unitsData.counts.enemies === 17);
+check('chapters come from campaign.json (ids and order match, ' + chapters.length + ')',
+  chapters.length === campaign.nodes.length && campaign.nodes.every((n, i) => n.id === chapters[i].levelId && String(n.title).replace(/\u00b7/g, ' ') === chapters[i].title));
+check('chapters have unique slugs and complete metadata', new Set(chapters.map((c) => c.slug)).size === chapters.length && chapters.every((c) => c.slug && c.en && c.kindZh && c.kindEn && c.chapterLabel && Array.isArray(c.highlights)));
+check('units.json codex entries match game data (' + codexCount + ')', unitsData.units.length === codexCount && codexCount > 0);
+check('units.json playable list derived from required_units union', unitsData.counts.playable === unitsData.units.filter((u) => u.group === 'playable').length && unitsData.counts.enemies === unitsData.units.filter((u) => u.group === 'enemies').length && unitsData.counts.playable > 0);
 check('facts.json has measured_at and suite numbers', !!facts.measured_at && facts.suites > 0 && facts.assertions > 0 && facts.failures === 0);
 
 // ---------- 2. required pages / metadata / structure ----------

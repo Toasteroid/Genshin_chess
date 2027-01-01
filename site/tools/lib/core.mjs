@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { siteInfo, intro, gameplay, chapterExtras, studio, stackSections, faqGroups, credits, notFound, home } from '../../src/content/pages.mjs';
+import { siteInfo, intro, gameplay, studio, stackSections, faqGroups, credits, notFound, home } from '../../src/content/pages.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const ASSET_VERSION = 'v=' + Date.now().toString(36);
@@ -24,7 +24,6 @@ export const SITE_INFO = siteInfo;
 export const HOME = home;
 export const INTRO = intro;
 export const GAMEPLAY = gameplay;
-export const CHAPTER_EXTRAS = chapterExtras;
 export const STUDIO = studio;
 export const STACK = stackSections;
 export const FAQ = faqGroups;
@@ -36,6 +35,10 @@ export const chapterBySlug = Object.fromEntries(chapters.map((c) => [c.slug, c])
 export const units = unitsData.units;
 export const unitById = Object.fromEntries(units.map((u) => [u.id, u]));
 
+export function cnNum(n) {
+  const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  return digits[n] || String(n);
+}
 export function clean(s) {
   return String(s ?? '').replace(/\u00b7/g, ' ').replace(/\|/g, '/');
 }

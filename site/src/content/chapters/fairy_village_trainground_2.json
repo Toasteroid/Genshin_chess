@@ -1,0 +1,36 @@
+{
+  "levelId": "fairy_village_trainground_2",
+  "slug": "training-camp-ii",
+  "en": "TRAINING CAMP II",
+  "kindZh": "高难度特训 与结尾 MV",
+  "kindEn": "TRAINING / HARD",
+  "spoiler": false,
+  "tagline": "大人们总要替孩子们承担更多——包括更危险的战场。",
+  "tags": [
+    "高难度",
+    "特训",
+    "第四章"
+  ],
+  "highlights": [
+    "了解并熟悉你的第二支小队——他们将会成为此后的战斗中坚力量。",
+    "时光赋予了他们更加强大的战斗能力，包括更加强大的技能。",
+    "手把手的特训让你熟悉每一个单位的战斗风格、技能机制。",
+    "与之前同样的敌人小队，因为自身角色不同，所需的战术也不同。"
+  ],
+  "art": {
+    "img": "assets/gallery/settle_3.webp",
+    "alt": "村庄训练场上，妖精与守卫带着盾牌列队。"
+  },
+  "screenshots": [
+    {
+      "id": "chapter-shot-1",
+      "caption": "特训课：掷网与假人",
+      "meta": "PLACEHOLDER / TRAINING CAMP II 01"
+    },
+    {
+      "id": "chapter-shot-2",
+      "caption": "战后的结尾 MV",
+      "meta": "PLACEHOLDER / TRAINING CAMP II 02"
+    }
+  ]
+}

@@ -48,6 +48,14 @@ for p in sorted([f for f in STORY.iterdir() if f.suffix.lower() in (".png", ".jp
     if name == "fairy_village_1":
         save_webp(p, PUB / "hero" / "fairy_village_1.webp", 1920, 84)
 
+# 1b) chapter art supplied from backgrounds/ (Vodyanitsa_Alignment_3 / 4)
+BG = ROOT / "backgrounds"
+for name in ("Vodyanitsa_Alignment_3", "Vodyanitsa_Alignment_4"):
+    p = BG / (name + ".png")
+    if p.exists():
+        save_webp(p, PUB / "gallery" / (name.lower() + ".webp"), 1400, 82)
+        items.append({"out": "assets/gallery/" + name.lower() + ".webp", "source": "backgrounds/" + p.name, "kind": "gallery", "license": "gemini-hydrogen", "note": name})
+
 # 2) character avatars, square 420px
 srcs = {f.stem.lower(): f for f in AVATAR_SRC.glob("*.png")}
 for u in UNITS:
@@ -58,7 +66,7 @@ for u in UNITS:
     w, h = save_webp(src, PUB / "avatars" / (u["id"] + ".webp"), 420, 84, crop=True)
 
 # 3) rebuild manifest, keeping existing entries (UI bgs etc.)
-keep = {k: v for k, v in existing.items() if k.startswith("assets/gallery/lunar_flare") or k.startswith("assets/gallery/ui_bg") or k.startswith("assets/avatars/")}
+keep = {k: v for k, v in existing.items() if k.startswith("assets/gallery/lunar_flare") or k.startswith("assets/gallery/ui_bg") or k.startswith("assets/gallery/vodyanitsa_alignment_") or k.startswith("assets/avatars/")}
 for it in items:
     keep[it["out"]] = it
 for u in UNITS:

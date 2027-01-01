@@ -3,19 +3,14 @@ import {
   esc, link, asset, roleLabel, elementLabel, placeholder, clean,
 } from './core.mjs';
 
-export const CHAPTER_ART = {
-  'fairy-village': { img: 'assets/gallery/fairy_village_1.webp', alt: '雪中的妖精村，蓝发女子拥抱长着翅膀的男孩。' },
-  'betegale-lake': { img: 'assets/gallery/alyosha_1.webp', alt: '雪原上独自前行的少年。' },
-  'training-camp-i': { img: 'assets/gallery/settle_2.webp', alt: '晴朗草地上，妖精与村民在训练场边。' },
-  'training-camp-ii': { img: 'assets/gallery/settle_3.webp', alt: '村庄训练场上，妖精与守卫带着盾牌列队。' },
-  'avengers': { img: 'assets/gallery/militia_brokein.webp', alt: '燃烧的殿堂中持剑的带翼女子。' },
-};
-export function chapterArt(slug) {
-  return CHAPTER_ART[slug] || { img: 'assets/gallery/fairy_village_1.webp', alt: '官方剧情插画' };
+export const FALLBACK_CHAPTER_ART = { img: 'assets/chapter_placeholder.svg', alt: '章节视觉占位', width: 1400, height: 900 };
+export function chapterArt(c) {
+  if (c && c.art && c.art.img) return c.art;
+  return FALLBACK_CHAPTER_ART;
 }
 
 export function chapterRow(route, c) {
-  const art = chapterArt(c.slug);
+  const art = chapterArt(c);
   const tags = [];
   tags.push('<span class="chip signal">' + esc(c.kindZh) + '</span>');
   if (c.difficulty !== 'normal') tags.push('<span class="chip warn">' + esc(c.difficultyEn) + '</span>');
@@ -23,7 +18,7 @@ export function chapterRow(route, c) {
   tags.push('<span class="chip">' + c.waves + ' WAVES</span>');
   if (c.spoiler) tags.push('<span class="chip danger">含剧透</span>');
   return '<a class="chapter-row line-' + (c.line || 'vodyanitsa') + '" href="' + link(route, 'intro/chapters/' + c.slug) + '">'
-    + '<span class="cr-media"><img src="' + asset(route, art.img) + '" alt="' + esc(art.alt) + '" width="1400" height="900" loading="lazy"><span class="cr-num" aria-hidden="true">' + String(c.index).padStart(2, '0') + '</span></span>'
+    + '<span class="cr-media"><img src="' + asset(route, art.img) + '" alt="' + esc(art.alt) + '" width="' + (art.width || 1400) + '" height="' + (art.height || 900) + '" loading="lazy"><span class="cr-num" aria-hidden="true">' + String(c.index).padStart(2, '0') + '</span></span>'
     + '<span class="cr-body">'
     + '<span class="cr-kicker">CHAPTER ' + String(c.index).padStart(2, '0') + ' / ' + esc(c.kindEn) + '</span>'
     + '<span class="cr-title-row"><h3>' + esc(c.title) + '</h3><span class="cr-en">' + esc(c.en) + '</span></span>'

@@ -178,7 +178,7 @@ ul, ol { margin: 0; padding-left: 1.25em; }
 .showcase-art img.is-swap { animation: artIn 0.55s var(--ease) both; }
 @keyframes artIn { from { opacity: 0.35; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
 .showcase-art figcaption { padding: 10px 12px; font-family: var(--font-display); font-size: 11.5px; letter-spacing: 0.16em; color: var(--star-2); border-top: 1px solid var(--line-dark); }
-.showcase-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); margin-top: 8px; }
+.showcase-tabs { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); margin-top: 8px; }
 .ct-tab { appearance: none; background: transparent; border: 0; border-right: 1px solid var(--line-dark); padding: 13px 12px 14px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; color: var(--star-2); cursor: pointer; transition: background 0.2s, color 0.2s; }
 .ct-tab:last-child { border-right: 0; }
 .ct-tab:hover { background: rgba(127, 212, 255, 0.1); color: var(--star-0); }
@@ -522,7 +522,7 @@ a.chip:hover { border-color: var(--cyan-deep); color: var(--cyan-deep); }
   .nav details .dropdown a { padding: 10px 6px; font-size: 13.5px; border-bottom: 1px solid var(--line-dark-soft); }
   .header-cta { margin: 18px 0 0; align-self: flex-start; padding: 12px 22px; }
   .showcase { grid-template-columns: 1fr; }
-  .showcase-tabs { grid-template-columns: repeat(5, 1fr); }
+  .showcase-tabs { grid-auto-columns: minmax(0, 1fr); }
   .cast-layout, .story-body, .devlog-layout, .studio-layout, .gp-head { grid-template-columns: 1fr; }
   .story-head { grid-template-columns: 1fr; align-items: start; }
   .story-collage { min-height: 0; padding-bottom: 40px; max-width: 560px; }
@@ -551,7 +551,7 @@ a.chip:hover { border-color: var(--cyan-deep); color: var(--cyan-deep); }
   .gp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 170px; }
   .gp-grid .gp-1 { grid-column: span 2; grid-row: span 1; }
   .gp-grid .gp-4 { grid-column: span 2; }
-  .showcase-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; }
+  .showcase-tabs { grid-auto-columns: minmax(96px, 1fr); overflow-x: auto; }
   .ct-tab { padding: 10px 8px; }
   .ct-title { font-size: 11px; }
   .chapter-row { grid-template-columns: 1fr; }

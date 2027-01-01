@@ -1,8 +1,8 @@
 // pages/intro.mjs — intro overview, gameplay, chapters, characters
 import {
-  facts, chapters, chapterBySlug, units, unitById, INTRO, GAMEPLAY, CHAPTER_EXTRAS,
+  facts, chapters, chapterBySlug, units, unitById, INTRO, GAMEPLAY,
   esc, link, asset, numberFmt, breadcrumbs, subnav, pageHeader, sectionHead, placeholder, relatedLinks,
-  primaryChapterClear, roleLabel, elementLabel, clean,
+  primaryChapterClear, roleLabel, elementLabel, clean, cnNum,
 } from '../lib/core.mjs';
 import { chapterRow, unitCard, spoilerBlock, blockHead, statStrip, placeholderFigure, chapterArt } from '../lib/ui.mjs';
 
@@ -55,19 +55,19 @@ export function buildChapters(emit) {
   const route = 'intro/chapters';
   const routeMap = '<div class="toc-panel" style="margin-bottom: 26px;"><h3>主线路线 / MAIN ROUTE</h3>'
     + '<div class="mono" style="font-size:12px; color: var(--star-1); line-height:2;">' + chapters.map((c) => String(c.index).padStart(2, '0') + ' ' + esc(c.title)).join('  →  ') + '</div>'
-    + '<div class="chip-row" style="margin-top: 12px;"><span class="chip signal">沃雅妮莎线——5 章已实装</span><span class="chip">薇斯纳线——框架预留</span><span class="chip">奥黛塔线——框架预留</span></div>'
+    + '<div class="chip-row" style="margin-top: 12px;"><span class="chip signal">沃雅妮莎线——' + chapters.filter((c) => c.line === 'vodyanitsa').length + ' 章已实装</span><span class="chip">薇斯纳线——框架预留</span><span class="chip">奥黛塔线——框架预留</span></div>'
     + '<p class="small muted" style="margin: 10px 0 0;">前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。</p></div>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '章节' }])
-    + pageHeader({ eyebrow: '03 // CHAPTER INDEX', title: '章节索引', sub: 'PLAYABLE CHAPTERS', summary: '本章节主要介绍游戏内的可玩关卡。', image: asset(route, 'assets/gallery/vesna_alter_keyart.webp'), imageAlt: '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。', imageCaption: '五章战役 / 从妖精村到冬宫' })
+    + pageHeader({ eyebrow: '03 // CHAPTER INDEX', title: '章节索引', sub: 'PLAYABLE CHAPTERS', summary: '本章节主要介绍游戏内的可玩关卡。', image: asset(route, 'assets/gallery/vesna_alter_keyart.webp'), imageAlt: '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。', imageCaption: cnNum(chapters.length) + '章战役 / 从妖精村到冬宫' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + routeMap
     + '<div class="chapter-index">' + chapters.map((c) => chapterRow(route, c)).join('') + '</div>'
-    + '<div class="note-date">章节数据来源：game/data/campaign/campaign.json、content_manifest.json 与 data/maps 关卡 JSON。第五章剧情与 BOSS 相关的内容默认折叠。</div>'
+    + '<div class="note-date">章节数据来源：game/data/campaign/campaign.json、content_manifest.json 与 data/maps 关卡 JSON。涉及剧透的章节内容默认折叠。</div>'
     + relatedLinks(route, [['角色与敌人', 'intro/characters'], ['玩法与系统', 'intro/gameplay'], ['画廊', 'gallery']])
     + '</div>';
-  emit(route, '章节索引', '《寂静的春天》五个可玩章节：妖精村、贝特佳勒湖战役、第一次军事演习的上、下两篇与复仇者们。含类型、地图尺寸、难度与登场角色。', main);
+  emit(route, '章节索引', '《寂静的春天》' + cnNum(chapters.length) + '个可玩章节：' + chapters.map((c) => c.title).join('、') + '。含类型、地图尺寸、难度与登场角色。', main);
 }
 
 function enemyChips(route, c) {
@@ -82,7 +82,6 @@ function enemyChips(route, c) {
 export function buildChapterPages(emit) {
   chapters.forEach((c, idx) => {
     const route = 'intro/chapters/' + c.slug;
-    const ex = CHAPTER_EXTRAS[c.slug] || {};
     const title = c.title;
     const meta = [
       ['类型', c.kindZh],
@@ -98,9 +97,11 @@ export function buildChapterPages(emit) {
       { value: String(c.requiredUnits.length), label: '可操作角色', en: 'CAST' },
       { value: c.difficultyLabel, label: '难度', en: c.difficultyEn },
     ]);
-    const storyHtml = '<p>' + esc(c.description) + '</p>' + (ex.tagline ? '<p class="muted">' + esc(ex.tagline) + '</p>' : '');
-    const highlightsHtml = (ex.highlights && ex.highlights.length)
-      ? '<ul class="feature-list">' + ex.highlights.map((h) => '<li>' + esc(h) + '</li>').join('') + '</ul>'
+    const art = chapterArt(c);
+    const chapterLabel = c.chapterLabel || ('第' + c.index + '章');
+    const storyHtml = '<p>' + esc(c.description) + '</p>' + (c.tagline ? '<p class="muted">' + esc(c.tagline) + '</p>' : '');
+    const highlightsHtml = (Array.isArray(c.highlights) && c.highlights.length)
+      ? '<ul class="feature-list">' + c.highlights.map((h) => '<li>' + esc(h) + '</li>').join('') + '</ul>'
       : '';
     const rulesHtml = '<p>结束条件：<strong>' + esc(primaryChapterClear(c)) + '</strong> <span class="mono small muted">' + esc(c.clearType) + (c.clear.gate ? ' / gate ' + esc(c.clear.gate) : '') + '</span></p>' + highlightsHtml;
     const rosterPlayable = '<div class="unit-grid">' + c.requiredUnits.map((r) => {
@@ -108,7 +109,13 @@ export function buildChapterPages(emit) {
       return u ? unitCard(route, u, { tagList: '' }) : '<span class="chip">' + esc(r.name) + '</span>';
     }).join('') + '</div>';
     const rosterEnemy = '<h3 style="margin: 22px 0 10px; font-size: 16px;">登场敌人</h3>' + enemyChips(route, c);
-    const shots = (ex.screenshots || []).map((shot) => placeholderFigure(shot.id, shot.caption, shot.meta, '16 / 9')).join('');
+    const shots = (c.screenshots || []).map((shot) => {
+      if (shot.img) {
+        return '<figure class="gallery-item reveal"><div class="gallery-media"><img src="' + asset(route, shot.img) + '" alt="' + esc(shot.alt || shot.caption) + '" width="' + (shot.width || 1400) + '" height="' + (shot.height || 900) + '" loading="lazy"></div>'
+          + '<figcaption class="gallery-cap"><span class="cap-zh">' + esc(shot.caption) + '</span><span class="cap-en">' + esc(shot.meta) + '</span></figcaption></figure>';
+      }
+      return placeholderFigure(shot.id, shot.caption, shot.meta, '16 / 9');
+    }).join('');
     const shotsBlock = '<div class="gallery-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">' + shots + '</div>';
     const aside = '<aside class="detail-aside"><div class="aside-sticky">'
       + '<div class="toc-panel"><h3>本页目录 / ON THIS PAGE</h3><ul class="toc-list">'
@@ -128,10 +135,11 @@ export function buildChapterPages(emit) {
       + '</div></div></div></aside>';
     let body;
     if (c.spoiler) {
-      const wrapped = spoilerBlock('含第五章剧透：剧情梗概、规则亮点、BOSS 与登场敌人。点击展开查看。', '<h3 style="margin-top:0;">STORY</h3>' + storyHtml + '<h3>规则与要点</h3>' + rulesHtml + rosterEnemy);
-      body = '<div class="callout"><b>剧透提示</b> 本页涉及第五章的剧情、BOSS 与部分登场角色，相关内容默认折叠。</div>'
+      const spoilerSummary = '含' + chapterLabel + '剧透：剧情梗概、规则亮点' + (c.hasBoss ? '、BOSS 与登场敌人' : '与登场敌人') + '。点击展开查看。';
+      const wrapped = spoilerBlock(spoilerSummary, '<h3 style="margin-top:0;">STORY</h3>' + storyHtml + '<h3>规则与要点</h3>' + rulesHtml + rosterEnemy);
+      body = '<div class="callout"><b>剧透提示</b> 本页涉及' + chapterLabel + '的剧情' + (c.hasBoss ? '、BOSS 与部分登场角色' : '与部分登场角色') + '，相关内容默认折叠。</div>'
         + '<section class="block reveal" id="story">' + blockHead('01', '故事与剧透内容', 'STORY / SPOILER') + wrapped + '</section>'
-        + '<section class="block reveal" id="rules">' + blockHead('02', '规则与要点', 'RULES') + '<p>第五章的地图、可操作角色、敌人与规则细节在下方剧透折叠中。</p></section>'
+        + '<section class="block reveal" id="rules">' + blockHead('02', '规则与要点', 'RULES') + '<p>' + chapterLabel + '的地图、可操作角色、敌人与规则细节在下方剧透折叠中。</p></section>'
         + '<section class="block reveal" id="roster">' + blockHead('03', '可操作角色', 'PLAYABLE CAST') + rosterPlayable + '</section>'
         + '<section class="block reveal" id="shots">' + blockHead('04', '画面', 'SCREENS') + shotsBlock + '</section>';
     } else {
@@ -148,13 +156,13 @@ export function buildChapterPages(emit) {
       + '</div>';
     const main = '<div class="wrap">'
       + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '章节', route: 'intro/chapters' }, { label: title }])
-      + pageHeader({ eyebrow: 'VOL.' + String(c.index).padStart(2, '0') + ' / CHAPTER', title, sub: c.en, summary: ex.tagline || '', meta, image: asset(route, chapterArt(c.slug).img), imageAlt: chapterArt(c.slug).alt, imageCaption: title + ' / 官方剧情插画' })
+      + pageHeader({ eyebrow: 'VOL.' + String(c.index).padStart(2, '0') + ' / CHAPTER', title, sub: c.en, summary: c.tagline || '', meta, image: asset(route, art.img), imageAlt: art.alt, imageCaption: title + ' / 官方剧情插画' })
       + subnav(route)
       + '<div style="height: 18px;"></div>'
       + stats
       + '<div style="height: 28px;"></div>'
       + '<div class="detail-grid"><div class="detail-main">' + body + pager
-      + '<div class="note-date">画面与截图位置在正式素材到位前使用占位符。</div>'
+      + ((c.screenshots || []).some((shot) => !shot.img) ? '<div class="note-date">画面与截图位置在正式素材到位前使用占位符。</div>' : '')
       + relatedLinks(route, [['玩法与系统', 'intro/gameplay'], ['角色与敌人', 'intro/characters'], ['章节索引', 'intro/chapters']]) + '</div>' + aside + '</div>'
       + '</div>';
     emit(route, title, '《寂静的春天》第 ' + c.index + ' 章：' + title + '。类型：' + c.kindZh + '，地图 ' + c.size.w + '×' + c.size.h + '，难度：' + c.difficultyLabel + '。', main);

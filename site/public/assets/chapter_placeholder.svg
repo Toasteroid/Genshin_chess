@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-label="Chapter art placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050D17"/>
+      <stop offset="0.55" stop-color="#0B1D2E"/>
+      <stop offset="1" stop-color="#12314D"/>
+    </linearGradient>
+    <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M 96 0 L 0 0 0 96" fill="none" stroke="#F4FBFF" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="900" fill="url(#bg)"/>
+  <rect width="1400" height="900" fill="url(#grid)"/>
+  <circle cx="700" cy="430" r="150" fill="none" stroke="#7FD4FF" stroke-opacity="0.32" stroke-width="1"/>
+  <circle cx="700" cy="430" r="215" fill="none" stroke="#F4FBFF" stroke-opacity="0.12" stroke-width="1"/>
+  <path d="M700 240 L712 418 L890 430 L712 442 L700 620 L688 442 L510 430 L688 418 Z" fill="#7FD4FF" fill-opacity="0.34"/>
+  <text x="700" y="720" text-anchor="middle" fill="#D2E1EC" fill-opacity="0.8" font-family="Georgia, serif" font-size="30" letter-spacing="10">CHAPTER ART PLACEHOLDER</text>
+  <text x="700" y="765" text-anchor="middle" fill="#93A9B9" font-family="Arial, sans-serif" font-size="16" letter-spacing="5">LUNAR-FLARE STUDIOS</text>
+</svg>

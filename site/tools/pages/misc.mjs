@@ -94,7 +94,7 @@ export function buildStudio(emit) {
     + '<section class="block">' + blockHead('02', '工作方式', 'HOW IT IS BUILT') + method + '</section>'
     + '</div><aside class="detail-aside"><div class="aside-sticky">'
     + '<div class="aside-box"><h3>继续阅读 / NEXT</h3>' + links + '</div>'
-    + '<div class="aside-box"><h3>当前状态 / STATUS</h3><p class="small" style="margin:0; line-height:1.9;">版本：v' + esc(f.site_version) + '<br>构建日期：' + esc(f.build_date) + '<br>章节：5 / 5 可玩<br>质量门禁：全量通过</p></div>'
+    + '<div class="aside-box"><h3>当前状态 / STATUS</h3><p class="small" style="margin:0; line-height:1.9;">版本：v' + esc(f.site_version) + '<br>构建日期：' + esc(f.build_date) + '<br>章节：' + facts.counts.chapters + ' / ' + facts.counts.chapters + ' 可玩<br>质量门禁：全量通过</p></div>'
     + '</div></aside></div>'
     + '</div>';
   emit(route, '关于工作室', '关于 Lunar-Flare Studios：我们只做用心的游戏。/ We just define some COOOOL things.', main);

@@ -2,7 +2,7 @@
 import {
   facts, chapters, galleryData, releaseData, units, unitById,
   SITE_INFO, HOME, esc, link, asset, numberFmt, splashMarkup, SPLASH_HEAD_SCRIPT,
-  roleLabel, loadDevlog, SRC,
+  roleLabel, loadDevlog, SRC, cnNum,
 } from '../lib/core.mjs';
 import { chapterArt } from '../lib/ui.mjs';
 import fs from 'node:fs';
@@ -37,7 +37,7 @@ export function buildHome(emit) {
     + '<div class="hero-en">THE SILENT SPRING</div>'
     + '<p class="hero-tagline">' + esc(HOME.taglineZh) + '<br>' + esc(HOME.taglineEn) + '</p>'
     + '<div class="hero-actions">'
-    + '<a class="btn btn-solid" href="' + link('', 'intro/chapters') + '">查看五章战役 <span aria-hidden="true">→</span></a>'
+    + '<a class="btn btn-solid" href="' + link('', 'intro/chapters') + '">查看' + cnNum(chapters.length) + '章战役 <span aria-hidden="true">→</span></a>'
     + '<a class="btn btn-line" href="' + link('', 'download') + '">获取 / 即将发布</a>'
     + '</div></div>'
     + '<div class="hero-foot">'
@@ -73,9 +73,9 @@ export function buildHome(emit) {
 
   // ---- chapter showcase ----
   const first = chapters[0];
-  const firstArt = chapterArt(first.slug);
+  const firstArt = chapterArt(first);
   const tabs = chapters.map((c, i) => {
-    const art = chapterArt(c.slug);
+    const art = chapterArt(c);
     return '<button type="button" class="ct-tab' + (i === 0 ? ' is-active' : '') + '" data-chapter-tab aria-pressed="' + (i === 0 ? 'true' : 'false') + '"'
       + ' data-num="' + String(c.index).padStart(2, '0') + '" data-title="' + esc(c.title) + '" data-en="' + esc(c.en) + '" data-desc="' + esc(c.description) + '"'
       + ' data-kind="' + esc(c.kindZh + ' / ' + c.kindEn) + '" data-size="' + c.size.w + '×' + c.size.h + '" data-waves="' + c.waves + ' WAVES" data-diff="' + esc(c.difficultyLabel) + '"'
@@ -83,7 +83,7 @@ export function buildHome(emit) {
       + '<span class="ct-num">' + String(c.index).padStart(2, '0') + '</span><span class="ct-title">' + esc(c.title) + '</span></button>';
   }).join('');
   const showcase = '<section class="dark showcase-sec" id="chapters" data-showcase><div class="wrap">'
-    + '<div class="sec-label"><span class="sl-no">02</span><span>CHAPTERS / 五章战役</span></div>'
+    + '<div class="sec-label"><span class="sl-no">02</span><span>CHAPTERS / ' + cnNum(chapters.length) + '章战役</span></div>'
     + '<div class="showcase">'
     + '<div class="showcase-copy">'
     + '<div class="sc-num" data-c-num>01</div>'

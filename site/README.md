@@ -9,10 +9,10 @@
 在仓库根目录执行：
 
 - 同步游戏数据：`node site/tools/sync_content.mjs`（读取 campaign / maps / units / skills，写 site/src/data/generated/*.json）
-- 生成页面：`node site/tools/build.mjs`（生成 47 个页面 + 404 + sitemap.xml + robots.txt 到 site/dist）
-- 站点守卫：`node site/tools/check_site.mjs`（4319 项检查；任意失败则不部署）
+- 生成页面：`node site/tools/build.mjs`（按数据自动生成全部页面 + 404 + sitemap.xml + robots.txt 到 site/dist）
+- 站点守卫：`node site/tools/check_site.mjs`（全部检查通过才部署；检查项数量随章节与页面自动变化）
 - 本地预览：`cd site && node tools/serve.mjs`，然后打开 http://127.0.0.1:8899/Genshin_chess/
-- 素材预处理：`python site/tools/prepare_assets.py`（把 16 张官方剧情插画与界面背景压成 WebP，重生成 27 张 420px 头像，更新 asset_manifest.json）
+- 素材预处理：`python site/tools/prepare_assets.py`（把官方剧情插画、背景素材与界面背景压成 WebP，重生成 420px 头像，更新 asset_manifest.json）
 - 字体子集化：先 build，再 `python site/tools/subset_fonts.py`，再 build（新增用字后需重跑；包含思源宋体 SemiBold/Bold、思源黑体、Bebas Neue、JetBrains Mono、霞鹜文楷）
 - 或直接 `cd site && npm run build:all`（package.json 只是把上述命令串起来）
 - 导出文案总表：`node site/tools/export_copy_sheet.mjs`（生成 `doc/GitHubPages_文案总表.md`，供人工修改后回填；会覆盖旧文件）
@@ -26,13 +26,24 @@
 5. 站点图像只使用项目自有官方美术（尺寸/格式优化或裁切显示）；需要新的插画性美术时按 AGENTS §0.3 走 `game_material` 管线并先得到用户确认，不手拼。
 6. Splash 只在首页渲染；次级页面不播。首页 `?splash=0` 跳过、`?splash=1` 重播；带 hash 跳过；`prefers-reduced-motion` 跳过（强制重播时为静态卡）。
 
+## 新增章节（通用章节扩展机制）
+
+章节不再写死在页面代码里。sync_content.mjs 会自动遍历 game/data/campaign/campaign.json 的全部节点，并读取 src/content/chapters/<关卡 ID>.json 合并为 src/data/generated/chapters.json。
+
+- 新增一章的最小流程：登记 campaign 节点与地图 → 运行 node site/tools/sync_content.mjs → build → check_site。不做任何页面代码修改，站点就会自动生成章节卡片、章节索引行、章节详情页、上一篇/下一篇翻页与首页展示台标签。
+- 站内文案与配图放 src/content/chapters/<关卡 ID>.json：slug、en、kindZh、kindEn、spoiler、tagline、highlights、art、screenshots。没有配置文件时使用安全兜底（slug 取自关卡 ID、类型取自 clear.type、导语取自 campaign 描述、亮点自动列地图数据、默认剧透折叠、章节视觉用 assets/chapter_placeholder.svg）。字段说明见 src/content/chapters/README.md。
+- 剧透提示语按当前章节动态显示「第N章」；关卡数据中没有 BOSS 位阶单位时不出现 BOSS 字样。
+- 首页展示台标签列使用自动流式列（grid-auto-flow: column），标签数量不再写死在 CSS。
+- 守卫按 campaign 实际节点数校验章节顺序 / slug 唯一性 / 元数据完整性 / 章节页是否存在，并校验站点数据与游戏单位图鉴一致；不再写死 5 章、27 角色等数字。
+- 新图片登记：把图放进 public/assets/gallery/，在章节 JSON 里写路径，并在 public/assets/asset_manifest.json 登记来源与许可（backgrounds/ 来源的图已由 prepare_assets.py 支持）。
+
 ## 目录
 
-- `tools/sync_content.mjs` 游戏数据桥接与事实数字
+- `tools/sync_content.mjs` 游戏数据桥接与事实数字（自动发布全部 campaign 章节 + 读取章节配置）
 - `tools/build.mjs` 生成入口（`tools/pages/*.mjs` 逐页生成）
 - `tools/lib/core.mjs` 布局、页头页脚、SEO、Markdown、Splash 标记
 - `tools/lib/ui.mjs` 共用组件（章节大卡、肖像卡、占位符、统计条等）
-- `tools/check_site.mjs` 站点守卫（4319 项）
+- `tools/check_site.mjs` 站点守卫
 - `tools/serve.mjs` 本地预览服务器（支持 /Genshin_chess/ 子路径）
 - `tools/prepare_assets.py` 官方素材 WebP 化与头像生成
 - `tools/subset_fonts.py` 字体子集化
@@ -47,4 +58,4 @@
 
 ## 部署
 
-`.github/workflows/pages.yml` 在 push 到 master 时依次执行 sync → build → check → 上传 `site/dist` 到 GitHub Pages。首次使用需要在 GitHub 仓库 Settings → Pages 里把 Source 设为 GitHub Actions。
+`.github/workflows/pages.yml` 在 push 到 master 时依次执行 sync → build → check → 上传 `site/dist` 到 GitHub Pages。GitHub 仓库 Settings → Pages 的 Source 需设为 GitHub Actions（本仓库部署时切换为 workflow 构建）。

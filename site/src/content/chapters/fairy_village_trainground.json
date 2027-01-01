@@ -1,0 +1,36 @@
+{
+  "levelId": "fairy_village_trainground",
+  "slug": "training-camp-i",
+  "en": "TRAINING CAMP I",
+  "kindZh": "高难度特训",
+  "kindEn": "TRAINING / HARD",
+  "spoiler": false,
+  "tagline": "大战前的第一次特训，也是唯一一次。",
+  "tags": [
+    "高难度",
+    "特训",
+    "第三章"
+  ],
+  "highlights": [
+    "了解你的第一支五人小队——其中包括强大的星之楔持有者，薇斯纳。",
+    "手把手的训练让你熟悉每一个人物的技能。",
+    "支持战前选人配装，并可从敌情简报查看本关敌人规模与位阶威胁。",
+    "第一次遭遇有战术配合的敌人小队——也许需要动动脑袋想了。"
+  ],
+  "art": {
+    "img": "assets/gallery/settle_2.webp",
+    "alt": "晴朗草地上，妖精与村民在训练场边。"
+  },
+  "screenshots": [
+    {
+      "id": "chapter-shot-1",
+      "caption": "特训场与训练假人",
+      "meta": "PLACEHOLDER / TRAINING CAMP I 01"
+    },
+    {
+      "id": "chapter-shot-2",
+      "caption": "敌情简报与出击准备",
+      "meta": "PLACEHOLDER / TRAINING CAMP I 02"
+    }
+  ]
+}

@@ -264,7 +264,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-ii",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -330,7 +331,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-i",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -399,7 +401,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-ii",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -471,7 +474,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-i",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -540,7 +544,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-ii",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -606,7 +611,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-ii",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -685,7 +691,8 @@
       "spoiler": false,
       "chapterSlugs": [
         "training-camp-i",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -776,7 +783,8 @@
         "fairy-village",
         "training-camp-i",
         "training-camp-ii",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -856,7 +864,8 @@
         "fairy-village",
         "training-camp-i",
         "training-camp-ii",
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -1226,7 +1235,7 @@
       "role": "support",
       "element": "",
       "rank": "Inscribed",
-      "volume": "vol5",
+      "volume": "shared",
       "tab": "enemies",
       "order": 11,
       "avatarKey": "fatui_commander",
@@ -1252,7 +1261,7 @@
           "end_turn": true,
           "description": "近战攻击造成 3 连击，无视近战武器原本的连击次数。CD2，立刻结束自身回合。",
           "quote": "",
-          "volume": "vol5"
+          "volume": "shared"
         },
         {
           "id": "fatui_commander_command",
@@ -1263,7 +1272,7 @@
           "end_turn": false,
           "description": "被动：自身在场时为所有友方单位添加指挥光环（命中率 +20%，速度 +1）。",
           "quote": "",
-          "volume": "vol5"
+          "volume": "shared"
         },
         {
           "id": "fatui_commander_military_law",
@@ -1274,15 +1283,16 @@
           "end_turn": false,
           "description": "被动：立刻处决被心控的友方单位（造成等同于其当前生命值的真实伤害）。",
           "quote": "",
-          "volume": "vol5"
+          "volume": "shared"
         }
       ],
       "reactions": [],
       "playable": false,
       "group": "enemies",
-      "spoiler": true,
+      "spoiler": false,
       "chapterSlugs": [
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },
@@ -1294,7 +1304,7 @@
       "role": "support",
       "element": "",
       "rank": "Inscribed",
-      "volume": "vol5",
+      "volume": "shared",
       "tab": "enemies",
       "order": 12,
       "avatarKey": "fatui_commissar",
@@ -1317,7 +1327,7 @@
           "end_turn": false,
           "description": "自身的 SPEED 在 3 回合内爆发式增加 8 点。CD6，AP0，不结束自身回合。",
           "quote": "",
-          "volume": "vol5"
+          "volume": "shared"
         },
         {
           "id": "fatui_commissar_dogma",
@@ -1328,7 +1338,7 @@
           "end_turn": true,
           "description": "指定场上的 3 名友方单位，使其在 3 回合内造成的伤害固定增加 2，受到的伤害固定减少 1。CD6，立刻结束自身的回合。",
           "quote": "",
-          "volume": "vol5"
+          "volume": "shared"
         },
         {
           "id": "fatui_commissar_cold_winter",
@@ -1339,15 +1349,16 @@
           "end_turn": true,
           "description": "使 1 名敌人获得【恐惧】：自身的下一个自己回合开始时不受控制四处乱跑，持续 1 回合后解除。CD6，立刻结束自身的回合。",
           "quote": "",
-          "volume": "vol5"
+          "volume": "shared"
         }
       ],
       "reactions": [],
       "playable": false,
       "group": "enemies",
-      "spoiler": true,
+      "spoiler": false,
       "chapterSlugs": [
-        "avengers"
+        "avengers",
+        "heaven-and-hell"
       ],
       "hasCodex": true
     },

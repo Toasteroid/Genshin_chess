@@ -3,13 +3,6 @@
   "note": "Web-optimized copies of site images. Site images are Gemini Hydrogen generated game art. Source paths are repo-relative.",
   "items": [
     {
-      "out": "assets/avatars/Vesna_alter.webp",
-      "source": "game/assets/ui/avatar/avatar_pic/Vesna_Alter.png",
-      "kind": "avatar",
-      "license": "gemini-hydrogen",
-      "note": "Vesna_alter 头像（游戏图鉴头像优化版）"
-    },
-    {
       "out": "assets/avatars/alyosha.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Alyosha.png",
       "kind": "avatar",
@@ -115,18 +108,18 @@
       "note": "fatui_mutant 头像（游戏图鉴头像优化版）"
     },
     {
-      "out": "assets/avatars/fatui_psychics.webp",
-      "source": "game/assets/ui/avatar/avatar_pic/fatui_psychics.png",
-      "kind": "avatar",
-      "license": "gemini-hydrogen",
-      "note": "fatui_psychics 头像（游戏图鉴头像优化版）"
-    },
-    {
       "out": "assets/avatars/fatui_psychics_marshal.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_psychics.png",
       "kind": "avatar",
       "license": "gemini-hydrogen",
       "note": "fatui_psychics_marshal 头像（游戏图鉴头像优化版）"
+    },
+    {
+      "out": "assets/avatars/fatui_psychics.webp",
+      "source": "game/assets/ui/avatar/avatar_pic/fatui_psychics.png",
+      "kind": "avatar",
+      "license": "gemini-hydrogen",
+      "note": "fatui_psychics 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_towerguard.webp",
@@ -162,6 +155,13 @@
       "kind": "avatar",
       "license": "gemini-hydrogen",
       "note": "semion 头像（游戏图鉴头像优化版）"
+    },
+    {
+      "out": "assets/avatars/Vesna_alter.webp",
+      "source": "game/assets/ui/avatar/avatar_pic/Vesna_Alter.png",
+      "kind": "avatar",
+      "license": "gemini-hydrogen",
+      "note": "Vesna_alter 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/vesna.webp",
@@ -297,18 +297,32 @@
       "note": "Vesna_Alyosha"
     },
     {
-      "out": "assets/gallery/vodyanitsa_alignment.webp",
-      "source": "game/assets/ui/story/Vodyanitsa_Alignment.png",
-      "kind": "gallery",
-      "license": "gemini-hydrogen",
-      "note": "Vodyanitsa_Alignment"
-    },
-    {
       "out": "assets/gallery/vodyanitsa_alignment_2.webp",
       "source": "game/assets/ui/story/Vodyanitsa_Alignment_2.png",
       "kind": "gallery",
       "license": "gemini-hydrogen",
       "note": "Vodyanitsa_Alignment_2"
+    },
+    {
+      "out": "assets/gallery/vodyanitsa_alignment_3.webp",
+      "source": "backgrounds/Vodyanitsa_Alignment_3.png",
+      "kind": "gallery",
+      "license": "gemini-hydrogen",
+      "note": "Vodyanitsa_Alignment_3"
+    },
+    {
+      "out": "assets/gallery/vodyanitsa_alignment_4.webp",
+      "source": "backgrounds/Vodyanitsa_Alignment_4.png",
+      "kind": "gallery",
+      "license": "gemini-hydrogen",
+      "note": "Vodyanitsa_Alignment_4"
+    },
+    {
+      "out": "assets/gallery/vodyanitsa_alignment.webp",
+      "source": "game/assets/ui/story/Vodyanitsa_Alignment.png",
+      "kind": "gallery",
+      "license": "gemini-hydrogen",
+      "note": "Vodyanitsa_Alignment"
     },
     {
       "out": "assets/gallery/vodyanitsa_novel.webp",
