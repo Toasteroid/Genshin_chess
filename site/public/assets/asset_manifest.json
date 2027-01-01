@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Web-optimized copies of site images. Site images are Gemini Hydrogen generated game art. Source paths are repo-relative.",
+  "note": "Web-optimized copies of site images. Site images are Gemini Hydrogen generated game art; the Lunar-Flare Studios official emblem is project-own (source game/assets/ui/splash/lunar_flare_studios_logo.png). Source paths are repo-relative.",
   "items": [
     {
       "out": "assets/avatars/alyosha.webp",
@@ -330,6 +330,13 @@
       "kind": "gallery",
       "license": "gemini-hydrogen",
       "note": "Vodyanitsa_novel"
+    },
+    {
+      "out": "assets/splash/lunar_flare_studios_logo.webp",
+      "source": "game/assets/ui/splash/lunar_flare_studios_logo.png",
+      "kind": "splash",
+      "license": "project-own",
+      "note": "Lunar-Flare Studios 官方徽记（游戏内源资产优化版）"
     }
   ]
 }

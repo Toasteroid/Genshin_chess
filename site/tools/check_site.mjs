@@ -162,8 +162,9 @@ for (const file of htmlFiles) {
 const homeHtml = read(path.join(DIST, 'index.html'));
 check('home has splash markup', /id="boot-splash"/.test(homeHtml));
 check('home has splash skip button', /class="splash-skip"/.test(homeHtml));
+check('home has splash enter button', /class="splash-enter"/.test(homeHtml));
 check('home splash respects prefers-reduced-motion', /prefers-reduced-motion: reduce/.test(homeHtml));
-check('home splash uses sessionStorage', /sessionStorage/.test(homeHtml));
+check('home splash uses versioned localStorage', /localStorage/.test(homeHtml) && /lfs_preloader_v1/.test(homeHtml));
 for (const file of htmlFiles) {
   const rel = path.relative(DIST, file).replace(/\\/g, '/');
   if (rel === 'index.html') continue;

@@ -123,11 +123,12 @@ entry('S-03', '页脚', 'site/tools/lib/core.mjs → footerMarkup', [
   ['底部大字装饰', 'THE SILENT SPRING'],
   ['版权行', '© 2026 LUNAR-FLARE STUDIOS\nBUILD ' + facts.build_date + ' / V' + facts.site_version + '\nSOLO DEVELOPED / PERSONAL PROJECT'],
 ]);
-entry('S-04', '开场 Splash', 'site/tools/lib/core.mjs → splashMarkup', [
+entry('S-04', '开场片头（Splash）', 'site/tools/lib/core.mjs → splashMarkup', [
   ['左上 / 右上', 'LUNAR-FLARE STUDIOS\nSOLO DEVELOPMENT / GODOT 4.7.2'],
-  ['中央文字', 'LUNAR-FLARE STUDIOS\n寂静的春天\nTHE SILENT SPRING\nWe just define some COOOOL things.'],
+  ['入口态', 'LUNAR-FLARE STUDIOS\nPRESENTS\n点击进入\n跳过片头\n点击进入或按 Enter'],
+  ['片头态中央', 'LUNAR-FLARE STUDIOS\n寂静的春天\nTHE SILENT SPRING\nWe just define some COOOOL things.'],
   ['底部行（数字由构建生成）', facts.counts.chapters + ' CHAPTERS PLAYABLE / ' + facts.suites + ' SUITES / ' + Number(facts.assertions).toLocaleString('en-US') + ' ASSERTIONS / 0 FAIL'],
-  ['提示与跳过', '任意键或点击跳过\nSKIP ▸'],
+  ['跳过与重播', '跳过片头\n重播开场'],
 ]);
 entry('S-05', '404 页面', 'site/tools/pages/misc.mjs → buildNotFound；site/src/content/pages.mjs → notFound', [
   ['页头小标 / 英文行', 'ERR 404 // PATH NOT FOUND'],
@@ -136,8 +137,8 @@ entry('S-05', '404 页面', 'site/tools/pages/misc.mjs → buildNotFound；site/
   ['按钮', '返回首页\n游戏介绍'],
 ]);
 entry('S-06', '通用按钮与无障碍文案', 'site/tools/pages/*.mjs、site/tools/lib/core.mjs', [
-  ['按钮与提示', ['跳到主内容', '查看' + cnNum(chapters.length) + '章战役', '获取 / 即将发布', '查看章节详情', '全部章节', '查看全部档案', '进入画廊', '全部日志', '关于工作室', '查看获取方式', 'GitHub 仓库', '返回档案索引', '重播开场', '关闭', 'SCROLL'].join('\n')],
-  ['轮播与图片', '主视觉\n上一张主视觉\n下一张主视觉\n第 {序号} 张主视觉：{图片标题}\n选择章节\n项目速览\n图片查看\n放大查看：{图片说明}\n跳过开场'],
+  ['按钮与提示', ['跳到主内容', '查看' + cnNum(chapters.length) + '章战役', '获取 / 即将发布', '查看章节详情', '全部章节', '查看全部档案', '进入画廊', '全部日志', '关于工作室', '查看获取方式', 'GitHub 仓库', '返回档案索引', '点击进入', '跳过片头', '重播开场', '关闭', 'SCROLL'].join('\n')],
+  ['轮播与图片', '主视觉\n上一张主视觉\n下一张主视觉\n第 {序号} 张主视觉：{图片标题}\n选择章节\n项目速览\n图片查看\n放大查看：{图片说明}\n跳过片头'],
 ]);
 entry('S-07', '占位符与待补状态文案', 'site/tools/lib/core.mjs → placeholder；site/tools/pages/misc.mjs', [
   ['占位块文字', 'IMAGE PENDING\n{待补内容}\n{占位符 id} / {计划尺寸}'],

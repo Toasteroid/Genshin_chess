@@ -143,7 +143,7 @@
 > BUILD 2027-01-01 / V0.1.0-preview
 > SOLO DEVELOPED / PERSONAL PROJECT
 
-### S-04 开场 Splash
+### S-04 开场片头（Splash）
 
 来源：site/tools/lib/core.mjs → splashMarkup
 
@@ -152,7 +152,15 @@
 > LUNAR-FLARE STUDIOS
 > SOLO DEVELOPMENT / GODOT 4.7.2
 
-**中央文字**
+**入口态**
+
+> LUNAR-FLARE STUDIOS
+> PRESENTS
+> 点击进入
+> 跳过片头
+> 点击进入或按 Enter
+
+**片头态中央**
 
 > LUNAR-FLARE STUDIOS
 > 寂静的春天
@@ -163,10 +171,10 @@
 
 > 6 CHAPTERS PLAYABLE / 368 SUITES / 12,511 ASSERTIONS / 0 FAIL
 
-**提示与跳过**
+**跳过与重播**
 
-> 任意键或点击跳过
-> SKIP ▸
+> 跳过片头
+> 重播开场
 
 ### S-05 404 页面
 
@@ -207,6 +215,8 @@
 > 查看获取方式
 > GitHub 仓库
 > 返回档案索引
+> 点击进入
+> 跳过片头
 > 重播开场
 > 关闭
 > SCROLL
@@ -221,7 +231,7 @@
 > 项目速览
 > 图片查看
 > 放大查看：{图片说明}
-> 跳过开场
+> 跳过片头
 
 ### S-07 占位符与待补状态文案
 

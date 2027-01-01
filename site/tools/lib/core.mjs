@@ -172,24 +172,31 @@ export function loadDevlog() {
 // ---------- chrome: splash, header, footer ----------
 export function splashMarkup() {
   const f = facts;
-  return '<div id="boot-splash" role="presentation">'
+  return '<div id="boot-splash" role="dialog" aria-modal="true" aria-label="开场片头" data-state="gate" tabindex="-1">'
     + '<span class="splash-shade" aria-hidden="true"></span>'
+    + '<span class="splash-grain" aria-hidden="true"></span>'
+    + '<span class="splash-bar splash-bar-top" aria-hidden="true"></span>'
+    + '<span class="splash-bar splash-bar-bottom" aria-hidden="true"></span>'
+    + '<canvas class="splash-snow" aria-hidden="true"></canvas>'
     + '<div class="splash-inner">'
     + '<div class="splash-top"><span>LUNAR-FLARE STUDIOS</span><span>SOLO DEVELOPMENT / GODOT 4.7.2</span></div>'
     + '<div class="splash-center">'
-    + '<div class="splash-rule" aria-hidden="true"></div>'
+    + '<img class="splash-emblem" src="' + asset('', 'assets/splash/lunar_flare_studios_logo.webp') + '" alt="Lunar-Flare Studios 徽记" width="512" height="512" decoding="async">'
     + '<div class="splash-studio">LUNAR-FLARE STUDIOS</div>'
+    + '<div class="splash-presents">PRESENTS</div>'
+    + '<div class="splash-reveal">'
+    + '<div class="splash-rule" aria-hidden="true"></div>'
     + '<div class="splash-title">' + esc(SITE_INFO.nameZh) + '</div>'
     + '<div class="splash-en">THE SILENT SPRING</div>'
     + '<div class="splash-sub">We just define some COOOOL things.</div>'
     + '</div>'
-    + '<div class="splash-bottom"><span>' + f.counts.chapters + ' CHAPTERS PLAYABLE / ' + f.suites + ' SUITES / ' + numberFmt(f.assertions) + ' ASSERTIONS / 0 FAIL</span><span class="splash-hint">任意键或点击跳过</span><button class="splash-skip" type="button">SKIP ▸</button></div>'
+    + '<button class="splash-enter" type="button">点击进入 <span aria-hidden="true">→</span></button>'
     + '</div>'
-    + '<div class="splash-progress" aria-hidden="true"><i></i></div>'
-    + '</div>';
+    + '<div class="splash-bottom"><span>' + f.counts.chapters + ' CHAPTERS PLAYABLE / ' + f.suites + ' SUITES / ' + numberFmt(f.assertions) + ' ASSERTIONS / 0 FAIL</span><span class="splash-hint">点击进入或按 Enter</span><button class="splash-skip" type="button">跳过片头</button></div>'
+    + '</div></div>';
 }
 
-export const SPLASH_HEAD_SCRIPT = '<script>(function(){try{var r=document.documentElement;var sp=new URLSearchParams(location.search);if(sp.get("splash")==="0"||location.hash){return;}var force=sp.get("splash")==="1";var seen=false;try{seen=sessionStorage.getItem("lfs_intro_seen")==="1";}catch(e){}var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(force||(!seen&&!reduce)){r.classList.add("splash-on");if(reduce&&force){r.classList.add("splash-static");}try{sessionStorage.setItem("lfs_intro_seen","1");}catch(e){}}}catch(e){}})();</script>';
+export const SPLASH_HEAD_SCRIPT = '<script>(function(){try{var r=document.documentElement;var sp=new URLSearchParams(location.search);if(sp.get("splash")==="0"||location.hash){return;}var force=sp.get("splash")==="1";var seen=false;try{seen=localStorage.getItem("lfs_preloader_v1")==="1"||sessionStorage.getItem("lfs_preloader_v1")==="1";}catch(e){}if(force||!seen){r.classList.add("splash-on");var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(reduce){r.classList.add("splash-static");}setTimeout(function(){if(!window.__lfsSplashReady){r.classList.remove("splash-on","splash-static");}},5000);}}catch(e){}})();</script>';
 
 export function headerMarkup(route, base = '') {
   const r = base || rootOf(route);

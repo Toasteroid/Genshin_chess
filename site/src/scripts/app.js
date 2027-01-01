@@ -3,33 +3,180 @@
   var doc = document.documentElement;
   var body = document.body;
 
-  // ---- splash ----
+  // ---- preloader (silent cinematic title sequence) ----
   var splash = document.getElementById('boot-splash');
-  function finishSplash() {
-    if (!splash) return;
-    splash.classList.add('splash-leaving');
-    var s = splash;
-    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 360);
-    doc.classList.remove('splash-on', 'splash-static');
-    try {
-      var prevBehavior = doc.style.scrollBehavior;
-      doc.style.scrollBehavior = 'auto';
-      window.scrollTo(0, 0);
-      doc.style.scrollBehavior = prevBehavior;
-    } catch (e) {}
-    splash = null;
+  if (splash && doc.classList.contains('splash-on')) {
+    window.__lfsSplashReady = true;
+    var splashRoot = document.documentElement;
+    var splashReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var splashStatic = splashRoot.classList.contains('splash-static') || splashReduce;
+    var SPLASH_KEY = 'lfs_preloader_v1';
+    var SPLASH_SEQ_MS = 3600;
+    var splashEnter = splash.querySelector('.splash-enter');
+    var splashSkip = splash.querySelector('.splash-skip');
+    var splashGrain = splash.querySelector('.splash-grain');
+    var splashSnow = splash.querySelector('.splash-snow');
+    var splashState = 'gate';
+    var splashSeqTimer = null;
+    var splashRemoveTimer = null;
+    var stopSnow = null;
+    var inertNodes = [];
+
+    function setBackgroundInert(on) {
+      if (!('inert' in HTMLElement.prototype)) return;
+      if (on) {
+        if (inertNodes.length) return;
+        var nodes = document.querySelectorAll('.site-header, main > :not(#boot-splash), .site-footer');
+        Array.prototype.forEach.call(nodes, function (el) { inertNodes.push(el); el.inert = true; });
+      } else {
+        inertNodes.forEach(function (el) { el.inert = false; });
+        inertNodes = [];
+      }
+    }
+    function markPreloaderSeen() {
+      try { localStorage.setItem(SPLASH_KEY, '1'); } catch (e) {
+        try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e2) {}
+      }
+    }
+    function startGrain() {
+      if (splashStatic || !splashGrain) return;
+      var canvas = document.createElement('canvas');
+      canvas.width = 160; canvas.height = 160;
+      var ctx = canvas.getContext && canvas.getContext('2d');
+      if (!ctx) return;
+      var img = ctx.createImageData(160, 160);
+      for (var i = 0; i < img.data.length; i += 4) {
+        var v = Math.random() < 0.5 ? 255 : 0;
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v;
+        img.data[i + 3] = Math.floor(Math.random() * 34);
+      }
+      ctx.putImageData(img, 0, 0);
+      try { splashGrain.style.backgroundImage = 'url("' + canvas.toDataURL('image/png') + '")'; } catch (e) {}
+    }
+    function startSnow() {
+      if (splashStatic || !splashSnow || !splashSnow.getContext) return;
+      var ctx = splashSnow.getContext('2d');
+      if (!ctx) return;
+      var star = getComputedStyle(splashRoot).getPropertyValue('--star-0').trim() || 'rgb(244, 251, 255)';
+      var vw = 0, vh = 0, dpr = 1, flakes = [], raf = 0, running = true, last = 0;
+      function resize() {
+        vw = window.innerWidth || 1; vh = window.innerHeight || 1;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        splashSnow.width = Math.round(vw * dpr); splashSnow.height = Math.round(vh * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      var count = vw < 700 ? 24 : 52;
+      for (var i = 0; i < count; i++) {
+        flakes.push({ x: Math.random() * vw, y: Math.random() * vh, r: 0.5 + Math.random() * 1.7, vx: -0.22 + Math.random() * 0.44, vy: 0.2 + Math.random() * 0.55, a: 0.14 + Math.random() * 0.36, phase: Math.random() * Math.PI * 2 });
+      }
+      function frame(now) {
+        if (!running) return;
+        var t = now || 0;
+        var dt = last ? Math.min(48, t - last) / 16.67 : 1;
+        last = t;
+        ctx.clearRect(0, 0, vw, vh);
+        ctx.fillStyle = star;
+        for (var j = 0; j < flakes.length; j++) {
+          var f = flakes[j];
+          f.x += (f.vx + Math.sin(t * 0.00045 + f.phase) * 0.16) * dt;
+          f.y += f.vy * dt;
+          if (f.y > vh + 8) { f.y = -8; f.x = Math.random() * vw; }
+          if (f.x < -8) f.x = vw + 8;
+          if (f.x > vw + 8) f.x = -8;
+          ctx.globalAlpha = f.a;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+      stopSnow = function () {
+        running = false;
+        cancelAnimationFrame(raf);
+        ctx.clearRect(0, 0, vw, vh);
+        window.removeEventListener('resize', resize);
+        stopSnow = null;
+      };
+    }
+    function finishPreloader() {
+      if (!splash || splashState === 'leaving' || splashState === 'done') return;
+      splashState = 'leaving';
+      window.clearTimeout(splashSeqTimer);
+      window.clearTimeout(splashRemoveTimer);
+      if (stopSnow) stopSnow();
+      markPreloaderSeen();
+      splash.classList.add('splash-leaving');
+      splashRoot.classList.remove('splash-on', 'splash-static');
+      setBackgroundInert(false);
+      document.removeEventListener('keydown', onPreloaderKey);
+      try {
+        var prevBehavior = splashRoot.style.scrollBehavior;
+        splashRoot.style.scrollBehavior = 'auto';
+        window.scrollTo(0, 0);
+        splashRoot.style.scrollBehavior = prevBehavior;
+      } catch (e) {}
+      if (typeof window.__lfsStartHero === 'function') window.__lfsStartHero();
+      splashRemoveTimer = window.setTimeout(function () {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        splash = null;
+        splashState = 'done';
+      }, 380);
+    }
+    function startSequence() {
+      if (!splash || splashState !== 'gate') return;
+      splashState = 'sequence';
+      markPreloaderSeen();
+      splash.setAttribute('data-state', 'sequence');
+      if (splashSkip) { window.setTimeout(function () { try { splashSkip.focus({ preventScroll: true }); } catch (e) {} }, 0); }
+      splashSeqTimer = window.setTimeout(function () { finishPreloader(); }, SPLASH_SEQ_MS);
+    }
+    function onPreloaderKey(e) {
+      if (!splash) return;
+      if (e.key === 'Escape') { e.preventDefault(); finishPreloader(); return; }
+      if (splashState === 'sequence' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); finishPreloader(); return; }
+      if (splashState === 'gate' && (e.key === 'Enter' || e.key === ' ')) {
+        var active = document.activeElement;
+        if (active && active.closest && active.closest('a')) return;
+        e.preventDefault();
+        if (active === splashSkip) finishPreloader();
+        else if (splashStatic) finishPreloader();
+        else startSequence();
+        return;
+      }
+      if (e.key === 'Tab') {
+        var focusables = [];
+        if (splashState === 'gate' && splashEnter) focusables.push(splashEnter);
+        if (splashSkip) focusables.push(splashSkip);
+        if (!focusables.length) { e.preventDefault(); return; }
+        var idx = focusables.indexOf(document.activeElement);
+        e.preventDefault();
+        if (e.shiftKey) focusables[(idx <= 0 ? focusables.length : idx) - 1].focus();
+        else focusables[(idx + 1) % focusables.length].focus();
+      }
+    }
+    if (splashEnter) {
+      splashEnter.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (splashStatic) finishPreloader(); else startSequence();
+      });
+    }
+    if (splashSkip) {
+      splashSkip.addEventListener('click', function (e) { e.preventDefault(); finishPreloader(); });
+    }
+    document.addEventListener('keydown', onPreloaderKey);
+    setBackgroundInert(true);
+    startGrain();
+    startSnow();
+    window.setTimeout(function () {
+      if (splash && splashState === 'gate') {
+        try { splash.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }, 60);
   }
-  if (splash) {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var timer = setTimeout(finishSplash, reduce ? 600 : 2550);
-    var skip = function () { clearTimeout(timer); finishSplash(); };
-    splash.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.splash-skip')) { e.preventDefault(); } skip(); });
-    document.addEventListener('keydown', function (e) { if (splash && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key.length === 1)) skip(); }, { once: true });
-  }
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('.splash-skip');
-    if (btn) { var sp = document.getElementById('boot-splash'); if (sp) sp.click(); }
-  });
 
   // ---- header on scroll ----
   var header = document.querySelector('.site-header');
@@ -75,8 +222,10 @@
     function schedule() {
       if (reduced) return;
       clearInterval(heroTimer);
+      if (document.documentElement.classList.contains('splash-on')) return;
       heroTimer = setInterval(function () { show(cur + 1); }, 7200);
     }
+    window.__lfsStartHero = schedule;
     hero.querySelectorAll('[data-hero-prev]').forEach(function (b) { b.addEventListener('click', function () { show(cur - 1); schedule(); }); });
     hero.querySelectorAll('[data-hero-next]').forEach(function (b) { b.addEventListener('click', function () { show(cur + 1); schedule(); }); });
     dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); schedule(); }); });

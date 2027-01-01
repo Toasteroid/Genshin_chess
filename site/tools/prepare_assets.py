@@ -56,6 +56,17 @@ for name in ("Vodyanitsa_Alignment_3", "Vodyanitsa_Alignment_4"):
         save_webp(p, PUB / "gallery" / (name.lower() + ".webp"), 1400, 82)
         items.append({"out": "assets/gallery/" + name.lower() + ".webp", "source": "backgrounds/" + p.name, "kind": "gallery", "license": "gemini-hydrogen", "note": name})
 
+# 1c) official studio emblem for the home preloader
+LOGO_SRC = ROOT / "game/assets/ui/splash/lunar_flare_studios_logo.png"
+if LOGO_SRC.exists():
+    im = Image.open(LOGO_SRC).convert("RGBA")
+    if im.width > 512:
+        im = im.resize((512, 512), Image.LANCZOS)
+    dst = PUB / "splash" / "lunar_flare_studios_logo.webp"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dst, "WEBP", quality=92, method=6)
+    items.append({"out": "assets/splash/lunar_flare_studios_logo.webp", "source": "game/assets/ui/splash/lunar_flare_studios_logo.png", "kind": "splash", "license": "project-own", "note": "Lunar-Flare Studios 官方徽记（游戏内源资产优化版）"})
+
 # 2) character avatars, square 420px
 srcs = {f.stem.lower(): f for f in AVATAR_SRC.glob("*.png")}
 for u in UNITS:
@@ -66,7 +77,7 @@ for u in UNITS:
     w, h = save_webp(src, PUB / "avatars" / (u["id"] + ".webp"), 420, 84, crop=True)
 
 # 3) rebuild manifest, keeping existing entries (UI bgs etc.)
-keep = {k: v for k, v in existing.items() if k.startswith("assets/gallery/lunar_flare") or k.startswith("assets/gallery/ui_bg") or k.startswith("assets/gallery/vodyanitsa_alignment_") or k.startswith("assets/avatars/")}
+keep = {k: v for k, v in existing.items() if k.startswith("assets/gallery/lunar_flare") or k.startswith("assets/gallery/ui_bg") or k.startswith("assets/gallery/vodyanitsa_alignment_") or k.startswith("assets/splash/") or k.startswith("assets/avatars/")}
 for it in items:
     keep[it["out"]] = it
 for u in UNITS:
