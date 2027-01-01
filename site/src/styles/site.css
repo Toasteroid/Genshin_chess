@@ -541,7 +541,7 @@ a.chip:hover { border-color: var(--cyan-deep); color: var(--cyan-deep); }
   .hero-veil { background: linear-gradient(90deg, rgba(5, 13, 23, 0.92) 0%, rgba(5, 13, 23, 0.66) 58%, rgba(5, 13, 23, 0.3) 100%), linear-gradient(0deg, rgba(5, 13, 23, 0.95) 0%, rgba(5, 13, 23, 0.12) 52%, rgba(5, 13, 23, 0.5) 100%); }
   .hero-scroll { display: none; }
   .hero-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .hero-controls { align-self: flex-end; margin-top: -42px; }
+  .hero-controls { align-self: flex-end; margin-top: 0; }
   .cast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cast-grid .cast-2, .cast-grid .cast-4 { margin-top: 0; }
   .unit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

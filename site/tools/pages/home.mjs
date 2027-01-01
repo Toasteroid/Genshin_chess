@@ -17,10 +17,11 @@ export function buildHome(emit) {
 
   // ---- hero slides ----
   const slides = [
+    { img: 'assets/splash/silent_spring_c.webp', w: 2880, h: 1620, alt: '残破的石拱下，风仙骑士薇斯纳与海妖少女沃雅妮莎隔着一枚工作室徽记相望，身后是风仙精灵与愚人众的群像。', title: '寂静的春天', en: 'THE SILENT SPRING', sub: 'We just define some COOOOL things.', href: 'intro' },
     { img: 'assets/gallery/fairy_village_1.webp', w: 1400, h: 902, alt: '在一切的故事开始之前，在一切的故事结束之后。妖精们的童话总是如此温柔，而至冬的雪不会。', title: '妖精村', en: 'FAIRY VILLAGE', sub: '第一章 / 雪夜里的相遇', href: 'intro/chapters/fairy-village' },
     { img: 'assets/gallery/militia_brokein.webp', w: 1400, h: 1045, alt: '这是意志与意志的对峙。五百八十六年的执念化作了不可撼动的高山。', title: '殿堂与火焰', en: 'CHAPTER 02 / 04', sub: '贝特佳勒湖战役 / 第一次军事演习 上、下', href: 'intro/chapters' },
     { img: 'assets/gallery/vesna_alter_keyart.webp', w: 1400, h: 900, alt: '“即使你变成了这副样子，我仍然能认出你啊，◼◼◼◼◼。”', title: '复仇者们', en: 'THE AVENGERS', sub: '第五章 / 中央广场的汇合', href: 'intro/chapters/avengers' },
-    { img: 'assets/gallery/vodyanitsa_alignment_2.webp', w: 1400, h: 1045, alt: '她站在破旧的木箱上，如同至冬历史上最伟大的歌手，也如同接过白沙皇意志的传承人。', title: '寂静的春天', en: 'THE SILENT SPRING', sub: 'We just define some COOOOL things.', href: 'intro' },
+    { img: 'assets/gallery/vodyanitsa_alignment_2.webp', w: 1400, h: 1045, alt: '她站在破旧的木箱上，如同至冬历史上最伟大的歌手，也如同接过白沙皇意志的传承人。', title: '广场上的歌声', en: 'FROST AND WINGS', sub: 'KEY VISUAL / 主视觉', href: 'intro' },
   ];
   const heroSlides = slides.map((s, i) =>
     '<figure class="hero-slide' + (i === 0 ? ' is-active' : '') + '" data-hero-slide data-title="' + esc(s.title) + '" data-en="' + esc(s.en) + '" data-sub="' + esc(s.sub) + '" data-href="' + link('', s.href) + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'

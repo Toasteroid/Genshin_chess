@@ -170,7 +170,6 @@ export function loadDevlog() {
 export function splashMarkup() {
   const f = facts;
   return '<div id="boot-splash" role="presentation">'
-    + '<img class="splash-art" src="./assets/splash/silent_spring_c.webp" alt="" width="2880" height="1620" fetchpriority="high" decoding="async">'
     + '<span class="splash-shade" aria-hidden="true"></span>'
     + '<div class="splash-inner">'
     + '<div class="splash-top"><span>LUNAR-FLARE STUDIOS</span><span>SOLO DEVELOPMENT / GODOT 4.7.2</span></div>'

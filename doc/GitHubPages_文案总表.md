@@ -271,7 +271,21 @@
 > 查看五章战役
 > 获取 / 即将发布
 
-### H-04 轮播 01：妖精村
+### H-20 轮播 01：寂静的春天
+
+来源：site/tools/pages/home.mjs → slides
+
+**标题 / 英文 / 副题**
+
+> 寂静的春天
+> THE SILENT SPRING
+> We just define some COOOOL things.
+
+**图片说明（alt）**
+
+> 残破的石拱下，风仙骑士薇斯纳与海妖少女沃雅妮莎隔着一枚工作室徽记相望，身后是风仙精灵与愚人众的群像。
+
+### H-04 轮播 02：妖精村
 
 来源：site/tools/pages/home.mjs → slides
 
@@ -285,7 +299,7 @@
 
 > 在一切的故事开始之前，在一切的故事结束之后。妖精们的童话总是如此温柔，而至冬的雪不会。
 
-### H-05 轮播 02：殿堂与火焰
+### H-05 轮播 03：殿堂与火焰
 
 来源：site/tools/pages/home.mjs → slides
 
@@ -299,7 +313,7 @@
 
 > 这是意志与意志的对峙。五百八十六年的执念化作了不可撼动的高山。
 
-### H-06 轮播 03：复仇者们
+### H-06 轮播 04：复仇者们
 
 来源：site/tools/pages/home.mjs → slides
 
@@ -313,15 +327,15 @@
 
 > “即使你变成了这副样子，我仍然能认出你啊，◼◼◼◼◼。”
 
-### H-07 轮播 04：寂静的春天
+### H-07 轮播 05：广场上的歌声
 
 来源：site/tools/pages/home.mjs → slides
 
 **标题 / 英文 / 副题**
 
-> 寂静的春天
-> THE SILENT SPRING
-> We just define some COOOOL things.
+> 广场上的歌声
+> FROST AND WINGS
+> KEY VISUAL / 主视觉
 
 **图片说明（alt）**
 

@@ -9,8 +9,14 @@
     if (!splash) return;
     splash.classList.add('splash-leaving');
     var s = splash;
-    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 460);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 360);
     doc.classList.remove('splash-on', 'splash-static');
+    try {
+      var prevBehavior = doc.style.scrollBehavior;
+      doc.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      doc.style.scrollBehavior = prevBehavior;
+    } catch (e) {}
     splash = null;
   }
   if (splash) {
