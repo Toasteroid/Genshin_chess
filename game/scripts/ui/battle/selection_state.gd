@@ -45,6 +45,8 @@ var pending_skill_euclidean: bool = false
 var pending_skill_radius: float = 0.0
 ## 需要视线的远程目标技能（如明媚的春光）：绿色虚线候选与点击都过滤无视线目标
 var pending_skill_requires_los: bool = false
+## 可破坏道具选格技能（第六章【狂野打击】）：SKILL_TARGET 允许点击射程内的靶子/高价值物品格
+var pending_skill_allow_prop: bool = false
 
 
 # ---------------------------------------------------------------- 静态判定
@@ -126,6 +128,7 @@ func begin_skill_direction(caster_unit_id: int, skill_id: StringName, range_tile
 	pending_skill_id = skill_id
 	pending_skill_range = maxi(1, range_tiles)
 	pending_skill_requires_los = false
+	pending_skill_allow_prop = false
 	mode = Mode.SKILL_DIRECTION
 
 
@@ -134,7 +137,7 @@ func begin_skill_target(
 	caster_unit_id: int, skill_id: StringName, range_tiles: int = -1,
 	max_targets: int = 1, allow_corpse: bool = false, allow_downed: bool = false,
 	allow_ally: bool = false, orthogonal: bool = false, euclidean: bool = false,
-	requires_los: bool = false
+	requires_los: bool = false, allow_prop: bool = false
 ) -> void:
 	selected_unit_id = caster_unit_id
 	target_unit_id = -1
@@ -148,6 +151,7 @@ func begin_skill_target(
 	pending_skill_orthogonal = orthogonal
 	pending_skill_euclidean = euclidean
 	pending_skill_requires_los = requires_los
+	pending_skill_allow_prop = allow_prop
 	mode = Mode.SKILL_TARGET
 
 
@@ -164,6 +168,7 @@ func begin_skill_endpoint(caster_unit_id: int, skill_id: StringName, range_tiles
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
 	pending_skill_requires_los = false
+	pending_skill_allow_prop = false
 	mode = Mode.SKILL_ENDPOINT
 
 
@@ -182,6 +187,7 @@ func begin_gear_target(caster_unit_id: int, skill_id: StringName, range_tiles: f
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
 	pending_skill_requires_los = false
+	pending_skill_allow_prop = false
 	pending_skill_radius = maxf(0.0, range_tiles)
 	mode = Mode.GEAR_TARGET
 
@@ -200,6 +206,7 @@ func begin_skill_landing(caster_unit_id: int, skill_id: StringName, radius: floa
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
 	pending_skill_requires_los = false
+	pending_skill_allow_prop = false
 	mode = Mode.SKILL_LANDING
 
 
@@ -228,6 +235,7 @@ func clear() -> void:
 	pending_skill_orthogonal = false
 	pending_skill_euclidean = false
 	pending_skill_requires_los = false
+	pending_skill_allow_prop = false
 	pending_skill_radius = 0.0
 	weapon_slot = "main"
 

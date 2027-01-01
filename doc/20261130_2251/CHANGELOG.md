@@ -2598,3 +2598,12 @@
 - **修复**：恢复 content/all 三步（审计 / 指纹 / 战斗+剧本 digest）与 `-Vol` 的 `check_volume_baseline.mjs`；shared 保留并行；新增 `-DryRun` 供自检；保持 UTF-8 BOM 并通过 Parser 解析。
 - **守卫**：ARCH_GUARD 新增 check 14：真实执行三档 `-DryRun`，缺任一必跑步骤即红（先红后绿：旧脚本 1 项失败 → 修后 26/0）。
 - **验证**：真实 `-Scope content -Vol vol1` 通过（审计 0、指纹 6/6、digest 通过、baseline 通过）；本轮未跑全量。
+
+
+## 2027-01-01 第六章作乱通用机制第一批（计分靶子 / 三个破坏动作 / 选格接线）
+
+- **TargetState 扩展**：可选 `tier` / `score` 元数据 + 累计分账本 `score()` + `destroy(cell)` + `valuable_destroyed` 信号；快照只写非空字段；ScenarioReader/BattleScenario 透传并校验。
+- **LevelClearRule.RIOT**：`rounds` + `target_score`，分数达标胜 / 回合耗尽强制结算（不足负）；BattleSession `clear_context().score` 与 `score()`。
+- **动作**：`TargetDestroyAction` / `TargetAreaDamageAction` / `CoverBreakAction`（复用 GridState.break_cover + MapView.erase_cover_at + ValuableDestroyedEvents + BattleEvent.VALUABLE_DESTROYED）。
+- **UI 接线**：SelectionState allow_prop、ClickRouter、BattleBoardPresenter 候选、BattleIntents 注册表、BattleSkillCaster 三个 effect 分派（无目标 HUD+Reject）。
+- **测试**：test_target_state 24/0、test_level_clear_rule 58/0、test_riot_actions 28/0、test_riot_targeting 7/0 + 相关套件全绿。

@@ -7,6 +7,7 @@ extends RefCounted
 ##   rescue       营救型：救够人 / 幸存者全部解决（vol2 贝特佳勒湖）
 ##   defense      防御型：守住 N 回合且守护目标存活（未来）
 ##   survival     生存型：撑过 N 回合（未来）
+##   riot         作乱型：在 rounds 大回合内累计砸出 target_score 分即胜利；回合耗尽强制结算（不足即失败）
 ##
 ## 数据在关卡 JSON 顶层：
 ##   "clear": {"type": "rescue", "required": 3, "tiers": [...]}
@@ -22,7 +23,8 @@ const ANNIHILATION: String = "annihilation"
 const RESCUE: String = "rescue"
 const DEFENSE: String = "defense"
 const SURVIVAL: String = "survival"
-const TYPES: Array[String] = [ANNIHILATION, RESCUE, DEFENSE, SURVIVAL]
+const RIOT: String = "riot"
+const TYPES: Array[String] = [ANNIHILATION, RESCUE, DEFENSE, SURVIVAL, RIOT]
 
 var type: String = ""
 ## 剧本闸门：什么时候允许判定结束（剧本关才有意义）
@@ -34,9 +36,11 @@ const GATE_STORY_END: String = "story_end"
 const GATE_STORY_START: String = "story_start"
 const GATES: Array[String] = [GATE_BATTLE_START, GATE_STORY_END, GATE_STORY_START]
 var gate: String = GATE_BATTLE_START
-## rescue：通关所需人数；defense / survival：需要撑/守的回合数
+## rescue：通关所需人数；defense / survival / riot：需要撑/守/作乱的回合数
 var required: int = 0
 var rounds: int = 0
+## riot：通关所需累计分数（第六章 150）
+var target_score: int = 0
 ## rescue：**打到这里就收摊**（默认取最高档）——它和 required 不是一回事：
 ## required 是「通没通关」的线，finish_at 是「还要不要继续救」的线。
 var finish_at: int = 0
@@ -74,6 +78,15 @@ static func from_data(raw: Variant) -> LevelClearRule:
 					rule.finish_at = maxi(rule.finish_at, int((entry as Dictionary).get("rescued", 0)))
 		DEFENSE, SURVIVAL:
 			rule.rounds = maxi(1, int(data.get("rounds", 0)))
+		RIOT:
+			var raw_rounds: int = int(data.get("rounds", 0))
+			var raw_target: int = int(data.get("target_score", 0))
+			rule.rounds = maxi(1, raw_rounds)
+			rule.target_score = maxi(1, raw_target)
+			if raw_rounds <= 0:
+				rule.errors.append("作乱型缺 rounds（必须 > 0）")
+			if raw_target <= 0:
+				rule.errors.append("作乱型缺 target_score（必须 > 0）")
 	return rule
 
 
@@ -99,6 +112,7 @@ func label() -> String:
 		RESCUE: return "营救"
 		DEFENSE: return "防御"
 		SURVIVAL: return "生存"
+		RIOT: return "作乱"
 	return "未知"
 
 
@@ -119,6 +133,9 @@ func complete(ctx: Dictionary) -> bool:
 			return int(ctx.get("round", 0)) > rounds and bool(ctx.get("protected_alive", true))
 		SURVIVAL:
 			return int(ctx.get("round", 0)) > rounds
+		RIOT:
+			# 分数达标立刻结束；回合耗尽（round > rounds）也结束，由 outcome() 判胜负
+			return int(ctx.get("score", 0)) >= target_score or int(ctx.get("round", 0)) > rounds
 	return false
 
 
@@ -126,6 +143,8 @@ func complete(ctx: Dictionary) -> bool:
 ## 营救型：收摊时没救够 required = 失败（但关卡确实结束了，由 complete() 判定）。
 func outcome(ctx: Dictionary) -> String:
 	if type == RESCUE and int(ctx.get("rescued", 0)) < required:
+		return "defeat"
+	if type == RIOT and int(ctx.get("score", 0)) < target_score:
 		return "defeat"
 	return "victory"
 
@@ -147,4 +166,5 @@ func summary() -> String:
 		RESCUE: return "救出至少 %d 名幸存者" % required
 		DEFENSE: return "守住 %d 回合" % rounds
 		SURVIVAL: return "撑过 %d 回合" % rounds
+		RIOT: return "在 %d 回合内砸出 %d 分" % [rounds, target_score]
 	return "结束条件未知"

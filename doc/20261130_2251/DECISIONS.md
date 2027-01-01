@@ -5093,3 +5093,14 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **修复**：`check_volumes.ps1` 恢复 content/all 的「章节隔离审计 + 内容指纹 + 战斗+剧本 digest」三步；恢复 `-Vol` 原子检查（`check_volume_baseline.mjs`，node 缺失按失败计）；shared 分支保留 2026-12-27 的并行优化。新增 `-DryRun`（只打印计划步骤、不启动 Godot）供门禁自检使用。脚本保持 UTF-8 + BOM（edit 后已复补并 Parser::ParseFile 复检 0 错误）。
 - **机械守卫**：`game/tools/tests/test_architecture.mjs` 新增 check 14：真实执行 `check_volumes.ps1 -DryRun` 核对 content / all / shared 三档都必须规划「审计 / 指纹 / digest /（shared 的 10 局对拍 + 大地图 parity + 全量套件）/ baseline-check」；旧脚本因不认识 `-DryRun` 直接红（26 项中 1 项失败），修复后 26/0。
 - **验证**：DryRun 三档输出步骤齐全；真实 `-Scope content -Vol vol1` 跑完（审计 0 违规、6 卷指纹一致、digest 通过、vol1 原子检查通过）；`test_architecture.mjs` 26/0。全量套件本轮未跑，留待第六章批次统一回归。
+
+
+## 二一四、2027-01-01 第六章作乱通用机制第一批：计分靶子 / 三个破坏动作 / 选格接线
+
+- **上位模型**：高价值物品不另建第二套可破坏道具系统，复用 TargetState（单格、可通行、可破坏道具的唯一状态所有者），条目扩展可选 `tier` / `score`；打掉时 `_score_total` 累加（唯一计分账本，`score()`），发 `valuable_destroyed(cell,tier,score)` 信号；旧地图/旧快照形状逐字节不变（仅非空字段写入）。`BattleSession.clear_context()` 增加 `score` 只读项。
+- **结束条件**：`LevelClearRule` 新增 `riot`（作乱，`rounds` + `target_score`）：分数 ≥ target_score 立刻结束并判胜；`round > rounds` 强制结算，分数不足判负；我方全灭仍失败。校验缺 rounds/target_score 直接 invalid（不静默）。
+- **动作（core 公用）**：`TargetDestroyAction`（无视 HP 摧毁身旁 8 格 1 个可破坏道具）、`TargetAreaDamageAction`（对身旁 8 格所有可破坏道具造成固定伤害，默认 5）、`CoverBreakAction`（`GridState.break_cover` 唯一写入口打碎非门 IMPASSABLE_COVER + 对道具 1 伤害；发 `cover_destroyed` 信号，MapView `erase_cover_at` 擦墙/家具贴图）。无目标/非法目标拒绝且不扣 AP，push_warning + rejected 事件；事件统一经 `ValuableDestroyedEvents` 发 `TARGET_DESTROYED` + `VALUABLE_DESTROYED`（BattleEvent.Kind 末尾追加）。
+- **选格接线**：`CharacterSkill.KNOWN_EFFECTS` 加 `target_destroy` / `target_sweep` / `cover_break`；`SelectionState.pending_skill_allow_prop` + ClickRouter 只放行射程内 TargetState 格；BattleIntents `skill_effect_handlers` 注册 `target_destroy`；BattleBoardPresenter 绿虚线候选同口径；BattleSkillCaster 三个 effect 分派（无目标时 HUD + Reject 双通道）。
+- **STATE_OWNERS**：新增四行（高价值物品与计分 / 全身掩体破坏 / 作乱关卡结束 / 可破坏道具选格）。
+- **测试**：`test_target_state` 24/0、`test_level_clear_rule` 58/0、`test_riot_actions` 28/0、`test_riot_targeting` 7/0；相关回归 `test_ui_battle_selection_state` 32/0、`test_content_pipeline` 19/0、`test_character_skills` 38/0、`test_level_restrictions` 16/0、`test_battle_result` 30/0、`test_ui_battle_scene_flow` 116/0、`test_ui_battle_click_router` 23/0。
+- **未验证项**：真实地图上的 MapView.erase_cover_at 视觉擦除、技能数据/技能栏实点、作乱 HUD/结果页、地图生成器（后续批次）。

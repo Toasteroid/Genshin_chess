@@ -113,6 +113,8 @@ func _build_skill_effect_handlers() -> void:
 		"net": {"handler": _cast_net_skill, "needs_target": true},
 		"rob": {"handler": _cast_rob_skill, "needs_target": true},
 		"vanishing": {"handler": _cast_vanishing_skill, "needs_target": true},
+		# 第六章作乱：可破坏道具选格（目标单位为空，needs_target=false）
+		"target_destroy": {"handler": _cast_target_destroy_skill, "needs_target": false},
 	}
 
 
@@ -161,6 +163,11 @@ func _cast_rob_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
 func _cast_vanishing_skill(caster: UnitState, chosen: CharacterSkill, _cell: Vector2i,
 		target: UnitState) -> void:
 	skill_caster.cast_vanishing(caster, chosen, target)
+
+
+func _cast_target_destroy_skill(caster: UnitState, chosen: CharacterSkill, cell: Vector2i,
+		_target: UnitState) -> void:
+	skill_caster.cast_target_destroy(caster, chosen, cell)
 
 
 func _cast_control_skill(_caster: UnitState, _chosen: CharacterSkill, _cell: Vector2i,

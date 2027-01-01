@@ -265,6 +265,21 @@ func erase_prop_at(cell: Vector2i) -> int:
 	return list.size()
 
 
+## 打碎全身掩体：擦掉墙层贴图 + 该格家具贴图（第六章【破坏打击】；由 GridState.cover_destroyed 信号驱动）。
+## 门不在此列（门是门，不是掩体）。返回擦掉的贴图数；为 0 时告警（不静默）。
+func erase_cover_at(cell: Vector2i) -> int:
+	if _door_defs.has(cell):
+		return 0
+	var erased: int = 0
+	if walls_layer != null and walls_layer.get_cell_source_id(cell) != -1:
+		walls_layer.erase_cell(cell)
+		erased += 1
+	erased += erase_prop_at(cell)
+	if erased == 0:
+		push_warning("MapView: 破坏掩体 %s 没有可擦除的墙/家具贴图" % str(cell))
+	return erased
+
+
 ## 隐藏/显示某格上的家具贴图（训练道具按章显示/回收；不销毁节点，之后还能显示回来）。
 func hide_prop_at(cell: Vector2i) -> int:
 	return _set_prop_visible(cell, false)

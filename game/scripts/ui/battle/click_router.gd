@@ -79,6 +79,14 @@ static func decide(
 		var caster_cell: Vector2i = grid.get_cell_of(caster_id)
 		var occupant_skill: int = grid.get_occupant(cell)
 		var target_unit: UnitState = scenario.unit_by_id(occupant_skill) if scenario != null else null
+		# 可破坏道具选格（第六章【狂野打击】）：允许点射程内的靶子/高价值物品格（无目标单位，unit_id=-1）
+		if selection.pending_skill_allow_prop:
+			if scenario != null and scenario.targets != null and scenario.targets.has(cell):
+				var prop_reach: int = selection.pending_skill_range
+				if prop_reach < 0 or _chebyshev(caster_cell, cell) <= prop_reach:
+					result.pick = Pick.SKILL_TARGET
+					result.unit_id = -1
+			return result
 		# 抱起：目标不是敌人，而是**正上/下/左/右 range 格内倒地的同阵营单位**。
 		# 这一支必须在 can_attack 之前判，否则倒地友方会被当成"不可选"直接清空。
 		if selection.pending_skill_allow_downed:

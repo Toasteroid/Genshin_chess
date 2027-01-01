@@ -811,7 +811,14 @@ func clear_context() -> Dictionary:
 		"players_active": players_active,
 		"round": round_number(),
 		"protected_alive": true,
+		# 作乱型（第六章）：累计得分唯一账本在 TargetState，不另存计数器（读档/悔棋/快照一致）
+		"score": targets.score() if targets != null else 0,
 	}
+
+
+## 高价值物品累计得分（第六章作乱）：唯一来源 TargetState.score()，会话只是只读出口。
+func score() -> int:
+	return targets.score() if targets != null else 0
 
 
 ## 巡逻驱动开关（所有者是会话：表现层调这个方法，不再直接写字段）

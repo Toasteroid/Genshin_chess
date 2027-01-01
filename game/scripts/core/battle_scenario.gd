@@ -611,7 +611,12 @@ func _apply_targets(entries: Variant) -> void:
 			errors.append("靶子越界：%s" % str(cell))
 			continue
 		# TargetState 的数据形状用 [x, y]（纯数据，不依赖 Vector2i 的序列化）
-		list.append({"cell": [cell.x, cell.y], "hp": int(entry["hp"])})
+		var item: Dictionary = {"cell": [cell.x, cell.y], "hp": int(entry["hp"])}
+		if not str(entry.get("tier", "")).is_empty():
+			item["tier"] = str(entry["tier"])
+		if int(entry.get("score", 0)) > 0:
+			item["score"] = int(entry["score"])
+		list.append(item)
 	for message: String in targets.setup(list):
 		errors.append(message)
 

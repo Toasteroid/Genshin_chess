@@ -134,6 +134,19 @@ func cast_character_skill(actor: UnitState, skill: CharacterSkill) -> void:
 			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1)
 			hud.set_hud("选择相邻的敌人（来去无踪），右键/Esc 取消")
 			host._sync_view()
+		"target_destroy":
+			if _adjacent_target_cells(actor).is_empty():
+				Reject.warn("技能", "身旁 8 格内没有高价值物品", str(skill.id))
+				hud.set_hud("%s不可用：身旁 8 格内没有高价值物品" % skill.display_name)
+				host._clear_selection()
+				return
+			selection.begin_skill_target(actor.unit_id, skill.id, 1, 1, false, false, false, false, false, false, true)
+			hud.set_hud("选择身旁 8 格内 1 个高价值物品（%s），右键/Esc 取消" % skill.display_name)
+			host._sync_view()
+		"target_sweep":
+			cast_target_sweep(actor, skill)
+		"cover_break":
+			cast_cover_break(actor, skill)
 		_:
 			Reject.warn("技能", "技能机制未实现：%s" % skill.effect, str(skill.id))
 			hud.set_hud("技能机制未实现：%s" % skill.effect)
@@ -596,6 +609,90 @@ func cast_vanishing(actor: UnitState, skill: CharacterSkill, target: UnitState) 
 		ApEconomy.fixed_cost(skill.ap_cost, skill.ends_turn), skill.id,
 		float(skill.damage if skill.damage > 0 else 4), maxi(1, skill.step_distance if skill.step_distance > 0 else 4))
 	await apply_character_skill(actor, skill, action, grid.get_cell_of(target.unit_id), grid.get_cell_of(target.unit_id) - grid.get_cell_of(actor.unit_id))
+
+
+## 身旁 8 格内所有可破坏道具格（固定顺序，确定性）——狂野打击/范围扫击/破坏打击共用
+const ADJACENT_OFFSETS: Array[Vector2i] = [
+	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
+	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
+]
+
+
+func _adjacent_target_cells(actor: UnitState) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if actor == null or grid == null or scenario == null or scenario.targets == null:
+		return out
+	var origin: Vector2i = grid.get_cell_of(actor.unit_id)
+	if origin.x < 0:
+		return out
+	for offset: Vector2i in ADJACENT_OFFSETS:
+		var cell: Vector2i = origin + offset
+		if grid.is_inside(cell) and scenario.targets.has(cell):
+			out.append(cell)
+	return out
+
+
+## 狂野打击（目标已由 SKILL_TARGET 选中）：无视 HP 摧毁 1 个相邻高价值物品
+func cast_target_destroy(actor: UnitState, skill: CharacterSkill, cell: Vector2i) -> void:
+	if actor == null or scenario == null or scenario.targets == null:
+		Reject.warn("技能", "缺少目标状态", str(skill.id if skill != null else &""))
+		return
+	var action: TargetDestroyAction = TargetDestroyAction.new(
+		actor, cell, grid, scenario.targets, session.event_sink(),
+		AiSkillActions.skill_cost(actor, skill), str(skill.id))
+	var reason: String = action.reject_reason()
+	if not reason.is_empty():
+		Reject.warn("技能", "%s目标非法：%s" % [skill.display_name, reason], str(skill.id))
+		hud.set_hud("%s目标非法：%s" % [skill.display_name, reason])
+		host._clear_selection()
+		return
+	await apply_character_skill(actor, skill, action, cell)
+
+
+## 范围扫击：对身旁 8 格内所有高价值物品造成固定伤害（默认 5）；无目标拒绝并留痕
+func cast_target_sweep(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or scenario == null or scenario.targets == null:
+		Reject.warn("技能", "缺少目标状态", str(skill.id if skill != null else &""))
+		return
+	if _adjacent_target_cells(actor).is_empty():
+		Reject.warn("技能", "身旁 8 格内没有高价值物品", str(skill.id))
+		hud.set_hud("%s不可用：身旁 8 格内没有高价值物品" % skill.display_name)
+		host._clear_selection()
+		return
+	var action: TargetAreaDamageAction = TargetAreaDamageAction.new(
+		actor, grid, scenario.targets, session.event_sink(), AiSkillActions.skill_cost(actor, skill),
+		str(skill.id), maxi(1, skill.damage if skill.damage > 0 else 5), 1, false)
+	await apply_character_skill(actor, skill, action)
+
+
+## 破坏打击：打碎身旁 8 格内所有全身掩体 + 对高价值物品造成固定伤害（默认 1）；无事可做时拒绝
+func cast_cover_break(actor: UnitState, skill: CharacterSkill) -> void:
+	if actor == null or scenario == null:
+		Reject.warn("技能", "缺少目标状态", str(skill.id if skill != null else &""))
+		return
+	if not _has_adjacent_cover(actor) and _adjacent_target_cells(actor).is_empty():
+		Reject.warn("技能", "身旁 8 格内没有可破坏的全身掩体或高价值物品", str(skill.id))
+		hud.set_hud("%s不可用：身旁没有可破坏的全身掩体" % skill.display_name)
+		host._clear_selection()
+		return
+	var action: CoverBreakAction = CoverBreakAction.new(
+		actor, grid, scenario.targets, session.event_sink(), AiSkillActions.skill_cost(actor, skill),
+		str(skill.id), maxi(1, skill.damage if skill.damage > 0 else 1))
+	await apply_character_skill(actor, skill, action)
+
+
+func _has_adjacent_cover(actor: UnitState) -> bool:
+	if actor == null or grid == null:
+		return false
+	var origin: Vector2i = grid.get_cell_of(actor.unit_id)
+	if origin.x < 0:
+		return false
+	for offset: Vector2i in ADJACENT_OFFSETS:
+		var cell: Vector2i = origin + offset
+		if grid.is_inside(cell) and not grid.is_door(cell) \
+				and grid.get_cell_kind(cell) == CellKind.Type.IMPASSABLE_COVER:
+			return true
+	return false
 
 
 ## 提交角色技能动作 + 推进 + 冷却 + 反馈

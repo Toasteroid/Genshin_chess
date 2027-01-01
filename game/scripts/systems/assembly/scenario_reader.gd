@@ -50,7 +50,25 @@ static func read_targets(entries: Variant) -> Dictionary:
 			errors.append("靶子格重复：%s" % str(cell))
 			continue
 		seen[cell] = true
-		out.append({"cell": cell, "hp": maxi(1, int(entry.get("hp", 1)))})
+		var tier_value: String = ""
+		if entry.has("tier"):
+			var tier_raw: Variant = entry.get("tier")
+			if not (tier_raw is String):
+				errors.append("targets[%d].tier 必须是字符串" % index)
+				continue
+			tier_value = str(tier_raw)
+		var score_value: int = 0
+		if entry.has("score"):
+			var score_raw: Variant = entry.get("score")
+			if not (score_raw is int or score_raw is float):
+				errors.append("targets[%d].score 必须是数字" % index)
+				continue
+			score_value = int(score_raw)
+			if score_value < 0:
+				errors.append("targets[%d].score 不能为负" % index)
+				continue
+		out.append({"cell": cell, "hp": maxi(1, int(entry.get("hp", 1))),
+			"tier": tier_value, "score": score_value})
 	return {"targets": out, "errors": errors}
 
 

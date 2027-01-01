@@ -37,6 +37,8 @@ var _dirty_cells: Dictionary = {}
 
 ## 门开合状态变化（唯一所有者是 GridState；MapView / HUD 只订阅）
 signal door_state_changed(cell: Vector2i, is_open: bool)
+## 全身掩体被打碎（第六章【破坏打击】；逻辑与视觉的唯一通知口，MapView 订阅后擦贴图）
+signal cover_destroyed(cell: Vector2i)
 
 
 # ---------------------------------------------------------------- 尺寸
@@ -147,6 +149,22 @@ func set_cell_kind(cell: Vector2i, kind: int) -> void:
 	else:
 		_cell_kinds[cell] = kind
 	_mark_dirty(cell)
+
+
+## 打碎一格「全身掩体」（IMPASSABLE_COVER，且不是门）：唯一写入口。
+## 只接受全身掩体；门、半身掩体、纯障碍（BLOCKER）都不可打碎。失败必须返回 false 并留日志（不静默）。
+func break_cover(cell: Vector2i) -> bool:
+	if not is_inside(cell):
+		push_error("GridState: 破坏掩体越界 %s" % str(cell))
+		return false
+	if is_door(cell):
+		return false
+	if get_cell_kind(cell) != CellKind.Type.IMPASSABLE_COVER:
+		return false
+	set_cell_kind(cell, CellKind.Type.OPEN)
+	clear_prop(cell)
+	cover_destroyed.emit(cell)
+	return true
 
 
 ## 该格地形是否可以站人（不考虑单位占用）。

@@ -39,6 +39,8 @@ const KNOWN_EFFECTS: Array[String] = [
 	"area_strike", "shield_bash", "rocket_burst", "self_shield", "start_hediff", "defense_buff",
 	# vol4 车尔尼 / 西蒙 / 萨拉：掷网 / 大喘气 / 脚底抹油 / 翔闪 / 专注 / 沧桑 / 腾挪 / 劫越 / 来去无踪
 	"net", "ap_refill", "slip", "blink", "focus", "vicissitude", "evade", "rob", "vanishing",
+	# vol6 作乱（第六章）：摧毁道具 / 范围破坏道具 / 打碎全身掩体（core/target_destroy_action.gd 等）
+	"target_destroy", "target_sweep", "cover_break",
 ]
 
 var id: StringName = &""

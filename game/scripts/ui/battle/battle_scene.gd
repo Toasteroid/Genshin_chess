@@ -331,6 +331,8 @@ func _build_bigmap_grid() -> GridState:
 	var grid: GridState = MapLoader.load_grid(map_data)
 	if grid != null:
 		view.bind_door_grid(grid)
+		# 全身掩体被打碎（第六章【破坏打击】）：逻辑所有者发信号，MapView 只擦贴图
+		grid.cover_destroyed.connect(view.erase_cover_at)
 	return grid
 
 

@@ -41,6 +41,8 @@ enum Kind {
 	# 多格 / 特殊部位 BOSS 预留（ARCHITECTURE.md §9.4）：部位受损 / 部位被打空。追加在末尾，老枚举值不变。
 	PART_DAMAGED,
 	PART_DESTROYED,
+	# 第六章「作乱」：高价值物品被摧毁（amount=得分，text=品级 A~E，tag=技能 id）。追加在末尾。
+	VALUABLE_DESTROYED,
 }
 
 
@@ -112,6 +114,7 @@ static func kind_name(p_kind: int) -> String:
 		Kind.ARMOR_BLOCKED: return "BLOCK"
 		Kind.PART_DAMAGED: return "PART_DAMAGED"
 		Kind.PART_DESTROYED: return "PART_DESTROYED"
+		Kind.VALUABLE_DESTROYED: return "VALUABLE_DESTROYED"
 		_: return "UNKNOWN"
 
 

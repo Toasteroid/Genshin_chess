@@ -86,6 +86,29 @@ func _skill_candidate_cells_for_selection() -> Array[Vector2i]:
 	out.append_array(_endpoint_cells_for_selection())
 	out.append_array(_slam_landing_cells_for_selection())
 	out.append_array(_gear_target_cells_for_selection())
+	out.append_array(_prop_target_cells_for_selection())
+	return out
+
+
+## 可破坏道具选格技能候选格（第六章【狂野打击】）：绿虚线高亮射程内所有靶子/高价值物品格。
+## 与 ClickRouter / TargetDestroyAction 同口径（切比雪夫距离 ≤ pending_skill_range）。
+func _prop_target_cells_for_selection() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if scenario == null or selection == null or grid == null:
+		return out
+	if selection.mode != SelectionState.Mode.SKILL_TARGET or not selection.pending_skill_allow_prop:
+		return out
+	if scenario.targets == null:
+		return out
+	var origin: Vector2i = host._cell_of_unit(selection.selected_unit_id)
+	if origin == BoardInteraction.OUT_OF_BOUNDS:
+		return out
+	var reach: int = selection.pending_skill_range
+	for raw_cell: Variant in scenario.targets.cells():
+		var cell: Vector2i = raw_cell as Vector2i
+		if reach >= 0 and BoardMetrics.chebyshev(origin, cell) > reach:
+			continue
+		out.append(cell)
 	return out
 
 

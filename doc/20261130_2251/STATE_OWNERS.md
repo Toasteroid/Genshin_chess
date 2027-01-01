@@ -93,6 +93,11 @@
 | 训练假人反击 | **CounterFireModule**（无自有状态；配置 = data/reactions/training_counter.json 的 params） | 被动反应注册（BattleScenario.make_session）；监听 ACTION_END / MOVE_END / SHOT_RESOLVED → 连续 shots 次 AttackAction（0 AP、guaranteed_hit + damage + shots=1，统一开火链）；等待/结束回合不发点不触发 | test_vol4_skills |
 | 技能每场次数（掷网 3 次） | `UnitState._skill_uses`（既有） | `BattleScenario.character_skills_of` 按 uses_per_battle 登记；`SkillCatalog.character_entries` 设 uses_max；`NetThrowAction` 成功时 `consume_skill_use`；availability 现读 `skill_uses_left` | test_vol4_skills / test_character_skills |
 
+| 高价值物品与作乱计分 | **TargetState**：`_tier` / `_score` / `_score_total`（唯一账本） | `setup(entries)` / `damage` / `destroy` / `restore_snapshot`；`score()` / `tier(cell)` / `score_of(cell)` 只读；`valuable_destroyed(cell, tier, score)` 信号 | 累计分 = 已打掉高价值物品 score 之和；tier/score/score_total 只在有值时写快照（旧地图形状不变）；`BattleSession.clear_context()["score"]` 与 `session.score()` 只读同一账本 | test_target_state / test_riot_actions / test_riot_targeting |
+| 全身掩体破坏 | **GridState**（格子类型 + 家具标记，唯一所有者） | `break_cover(cell)`（唯一写入口：只允许非门 IMPASSABLE_COVER → OPEN + clear_prop + `cover_destroyed` 信号）；MapView `erase_cover_at` 只订阅信号擦墙/家具贴图 | 只破全身掩体（门/半身掩体/BLOCKER 不破）；失败返回 false 并告警；破坏后寻路脏格由 set_cell_kind 标记 | test_riot_actions / test_map_view |
+| 作乱关卡结束条件 | **LevelClearRule.RIOT**（shared，关卡 JSON `clear` 段）+ **BattleSession**（只问规则） | `clear_context()` 提供 round/score/players_active；`_check_battle_over` 唯一判定；outcome 以 score>=target_score 判胜负 | 分数达标立刻结束；round > rounds 强制结算且分数不足判负；我方全灭判负；不新增第二条结束路径 | test_level_clear_rule / test_riot_actions |
+| 可破坏道具选格（技能） | **SelectionState.pending_skill_allow_prop** + ClickRouter（纯判定） | `begin_skill_target(..., allow_prop=true)`；ClickRouter 在 SKILL_TARGET 下只放行射程内的 TargetState 格（unit_id=-1）；BattleIntents 经 `skill_effect_handlers` 注册表分发 `target_destroy` | 选格不写状态；候选高亮（BattleBoardPresenter）与 ClickRouter/动作层同口径（切比雪夫 ≤ range） | test_riot_targeting / test_ui_battle_click_router / test_ui_battle_selection_state |
+
 ## 改到某份状态时必须先跑的套件（10 秒级预警）
 
 | 改到 | 先跑 |

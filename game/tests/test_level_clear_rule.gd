@@ -65,6 +65,20 @@ func _test_rule_types() -> void:
 	_check("生存：撑到第 6 回合结束", survival.complete({"round": 6}))
 	_check("生存：我方全灭 → 失败", survival.failed({"players_active": 0}))
 
+	# 作乱（第六章）：在 rounds 大回合内累计分数达到 target_score 即胜利；回合耗尽强制结算，不足即失败
+	var riot: LevelClearRule = LevelClearRule.from_data({"type": "riot", "rounds": 12, "target_score": 150})
+	_check("作乱型可装配（%s）" % riot.summary(), riot.is_valid())
+	_check("作乱：标签是作乱", riot.label() == "作乱")
+	_check("作乱：回合未到且分数不足 → 继续", not riot.complete({"round": 5, "score": 149}))
+	_check("作乱：分数达到 150 → 立刻结束", riot.complete({"round": 5, "score": 150}))
+	_check("作乱：回合撑满（round 13 > 12）→ 强制结算", riot.complete({"round": 13, "score": 0}))
+	_check("作乱：第 12 回合尚未结束", not riot.complete({"round": 12, "score": 10}))
+	_check("作乱：分数达标 → 胜利", riot.outcome({"round": 5, "score": 150}) == "victory")
+	_check("作乱：回合耗尽且不足 150 → 失败", riot.outcome({"round": 13, "score": 149}) == "defeat")
+	_check("作乱：回合耗尽但分数达标 → 胜利", riot.outcome({"round": 13, "score": 150}) == "victory")
+	_check("作乱：我方全灭 → 失败", riot.failed({"players_active": 0, "round": 3, "score": 10}))
+	_check("作乱：我方仍在 → 不失败", not riot.failed({"players_active": 1, "round": 3, "score": 10}))
+
 
 ## 数据校验：缺段 / 未知类型 / 未知闸门 / 回合数非法 —— 一律留错误，不静默退回旧行为
 ## SKIP 语义：跳过含 level_clear 的章节必须**真的置位通关**（真机：最后一章 SKIP 不通关）
@@ -117,6 +131,10 @@ func _test_rule_validation() -> void:
 	var no_rounds: LevelClearRule = LevelClearRule.from_data({"type": "survival"})
 	_check("生存缺 rounds 被夹到至少 1（%d）" % no_rounds.rounds, no_rounds.rounds >= 1)
 	_check("无效规则永远不判结束", not missing.complete({"enemies_alive": 0, "pending_spawns": 0}))
+	var riot_no_rounds: LevelClearRule = LevelClearRule.from_data({"type": "riot", "target_score": 150})
+	_check("作乱缺 rounds → 无效并报错（%s）" % str(riot_no_rounds.errors), not riot_no_rounds.is_valid())
+	var riot_no_score: LevelClearRule = LevelClearRule.from_data({"type": "riot", "rounds": 12})
+	_check("作乱缺 target_score → 无效并报错（%s）" % str(riot_no_score.errors), not riot_no_score.is_valid())
 
 
 ## vol2 营救型：敌人（巡逻兵）全灭 ≠ 关卡结束。
