@@ -59,7 +59,7 @@ export function buildHome(emit) {
   // ---- story section ----
   const story = '<section class="paper story-sec" id="story"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">01</span><span>STORY / 故事</span></div>'
-    + '<div class="story-head"><h2>雪落进妖精村的<br>那一夜</h2><p class="story-lead">至冬的雪冷得刺骨，至冬的故事从不温柔。</p></div>'
+    + '<div class="story-head"><h2>长冬后的初春</h2><p class="story-lead">至冬的雪冷得刺骨，至冬的故事从不温柔。</p></div>'
     + '<div class="story-body">'
     + '<div class="story-text"><p>肇始、高歌、行军、毁灭、燃烧、奉献、牺牲......一切都是至冬人的基因中不可缺少的一部分。无知的至冬人、徒劳的至冬人、不朽的至冬人、钢铁般的至冬人、百折不挠的至冬人——一切的一切，组成了至冬的故事。</p>'
     + '<p>历史的丰碑从来不会镌刻失败者的名字，而雪葬的坟墓会。一些成功者未必成功，而失败者也不应被历史遗忘——至冬人如此想到。</p>'

@@ -170,7 +170,7 @@ entry('H-08', '速览条', 'site/tools/pages/home.mjs → tick', [
 ]);
 entry('H-09', '故事区：标签与标题', 'site/tools/pages/home.mjs → story', [
   ['区块标签', '01  STORY / 故事'],
-  ['标题', '雪落进妖精村的那一夜'],
+  ['标题', '长冬后的初春'],
 ]);
 entry('H-10', '故事区：导语', 'site/tools/pages/home.mjs → story', [
   ['导语', '至冬的雪冷得刺骨，至冬的故事从不温柔。'],
