@@ -1,320 +1,320 @@
 {
   "schema_version": 1,
-  "note": "Web-optimized copies of project-owned official assets. Source paths are repo-relative.",
+  "note": "Web-optimized copies of site images. Site images are Gemini Hydrogen generated game art. Source paths are repo-relative.",
   "items": [
     {
       "out": "assets/avatars/Vesna_alter.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Vesna_Alter.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vesna_alter 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/alyosha.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Alyosha.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "alyosha 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/anisya.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Anisya.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "anisya 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_7thguard_arsonist.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_7thguard_arsonist.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_7thguard_arsonist 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_7thguard_captain.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_7thguard_captain.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_7thguard_captain 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_biochemicals.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_biochemicals.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_biochemicals 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_blizzard_artillery.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_blizzard_artillery.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_blizzard_artillery 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_commander.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_commander.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_commander 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_commissar.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_commissar.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_commissar 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_ghost.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_ghost.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_ghost 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_guerrilla.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_guerrilla.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_guerrilla 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_houndtrainer.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_houndtrainer.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_houndtrainer 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_husky.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_husky.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_husky 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_line_infantry.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_line_infantry.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_line_infantry 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_meteorology.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_meteorology.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_meteorology 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_mutant.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_mutant.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_mutant 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_psychics.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_psychics.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_psychics 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_psychics_marshal.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_psychics.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_psychics_marshal 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/fatui_towerguard.webp",
       "source": "game/assets/ui/avatar/avatar_pic/fatui_towerguard.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "fatui_towerguard 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/jeremia.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Jeremia.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "jeremia 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/maxim.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Maxim.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "maxim 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/prasatige.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Prasatige-shield.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "prasatige 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/semion.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Semion.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "semion 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/vesna.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Vesna-strike.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "vesna 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/visage.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Visage-strike.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "visage 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/vodyanitsa.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Vodyanitsa-support.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "vodyanitsa 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/yevgeniya.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Yevgeniya.png",
       "kind": "avatar",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "yevgeniya 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/gallery/alyosha_1.webp",
       "source": "game/assets/ui/story/Alyosha_1.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Alyosha_1"
     },
     {
       "out": "assets/gallery/alyosha_2.webp",
       "source": "game/assets/ui/story/Alyosha_2.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Alyosha_2"
     },
     {
       "out": "assets/gallery/alyosha_3.webp",
       "source": "game/assets/ui/story/Alyosha_3.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Alyosha_3"
     },
     {
       "out": "assets/gallery/fairy_village_1.webp",
       "source": "game/assets/ui/story/Fairy_Village_1.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Fairy_Village_1"
     },
     {
       "out": "assets/gallery/fairy_village_2.webp",
       "source": "game/assets/ui/story/Fairy_Village_2.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Fairy_Village_2"
     },
     {
       "out": "assets/gallery/lunar_flare_splash_bg.webp",
       "source": "game/assets/ui/splash/lunar_flare_splash_bg.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Lunar-Flare Studios 启动画面背景"
     },
     {
       "out": "assets/gallery/militia_brokein.webp",
       "source": "game/assets/ui/story/Militia_brokein.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Militia_brokein"
     },
     {
       "out": "assets/gallery/settle_1.webp",
       "source": "game/assets/ui/story/settle_1.jpg",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "settle_1"
     },
     {
       "out": "assets/gallery/settle_2.webp",
       "source": "game/assets/ui/story/settle_2.jpg",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "settle_2"
     },
     {
       "out": "assets/gallery/settle_3.webp",
       "source": "game/assets/ui/story/settle_3.jpg",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "settle_3"
     },
     {
       "out": "assets/gallery/settle_4.webp",
       "source": "game/assets/ui/story/settle_4.jpg",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "settle_4"
     },
     {
       "out": "assets/gallery/ui_bg_level_select.webp",
       "source": "game/assets/ui/kit/ui_bg_level_select.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "选关界面背景"
     },
     {
       "out": "assets/gallery/vesna_2.webp",
       "source": "game/assets/ui/story/Vesna_2.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vesna_2"
     },
     {
       "out": "assets/gallery/vesna_alter_keyart.webp",
       "source": "game/assets/ui/story/Vesna_Alter_keyart.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vesna_Alter_keyart"
     },
     {
       "out": "assets/gallery/vesna_alyosha.webp",
       "source": "game/assets/ui/story/Vesna_Alyosha.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vesna_Alyosha"
     },
     {
       "out": "assets/gallery/vodyanitsa_alignment.webp",
       "source": "game/assets/ui/story/Vodyanitsa_Alignment.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vodyanitsa_Alignment"
     },
     {
       "out": "assets/gallery/vodyanitsa_alignment_2.webp",
       "source": "game/assets/ui/story/Vodyanitsa_Alignment_2.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vodyanitsa_Alignment_2"
     },
     {
       "out": "assets/gallery/vodyanitsa_novel.webp",
       "source": "game/assets/ui/story/Vodyanitsa_novel.png",
       "kind": "gallery",
-      "license": "project-owned",
+      "license": "gemini-hydrogen",
       "note": "Vodyanitsa_novel"
     }
   ]

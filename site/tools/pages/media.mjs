@@ -33,7 +33,7 @@ export function buildGallery(emit) {
     + '<div class="lightbox-bar"><span class="lb-cap"></span><button class="lb-close" type="button">关闭</button></div></div></dialog>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '画廊' }])
-    + pageHeader({ eyebrow: '05 // GALLERY', title: '画廊', sub: 'OFFICIAL ART AND ASSETS', summary: '游戏里的剧情插画、启动画面和界面背景，压成 WebP 放在这里。实机截图和宣传片还没放，先留了占位。', image: asset(route, 'assets/gallery/vodyanitsa_novel.webp'), imageAlt: '温暖灯下，蓝发女子坐在书桌前写信，壁炉里燃着火。', imageCaption: '官方插画 / 霜夜映画' })
+    + pageHeader({ eyebrow: '05 // GALLERY', title: '画廊', sub: 'OFFICIAL ART AND ASSETS', summary: '游戏里的剧情插画、启动画面和界面背景放在这里。实机截图和宣传片还没放，先留占位。', image: asset(route, 'assets/gallery/vodyanitsa_novel.webp'), imageAlt: '温暖灯下，蓝发女子坐在书桌前写信，壁炉里燃着火。', imageCaption: '官方插画 / 霜夜映画' })
     + '<div data-filter-group>' + filters
     + '<div class="gallery-grid">' + items + '</div></div>'
     + '<div class="note-date">官方素材只做尺寸与 WebP 格式优化，来源与许可记录在 assets/asset_manifest.json。占位素材登记在占位符台账中。</div>'
@@ -59,7 +59,7 @@ export function buildDevlog(emit) {
     : '<p class="muted">暂无日志。</p>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '开发日志' }])
-    + pageHeader({ eyebrow: '06 // DEVLOG', title: '开发日志', sub: 'BUILD NOTES FROM A SOLO STUDIO', summary: '一个人做五个章节，过程记在这里：改了什么、哪里错了、后来怎么补。文章按日期倒序。', image: asset(route, 'assets/gallery/settle_4.webp'), imageAlt: '木屋里众人围坐在餐桌旁，蓝发与金发妖精坐在中间。', imageCaption: '开发日志 / 构建记录' })
+    + pageHeader({ eyebrow: '06 // DEVLOG', title: '开发日志', sub: 'BUILD NOTES FROM A SOLO STUDIO', htmlSummary: '<strong>如果您是玩家，那么这里的内容对您来说可能无关紧要。这里的内容是为开发者准备的。</strong>', image: asset(route, 'assets/gallery/settle_4.webp'), imageAlt: '木屋里众人围坐在餐桌旁，蓝发与金发妖精坐在中间。', imageCaption: '开发日志 / 构建记录' })
     + list
     + relatedLinks(route, [['关于工作室', 'studio'], ['技术与架构', 'studio/stack'], ['获取', 'download']])
     + '</div>';

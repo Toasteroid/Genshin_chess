@@ -167,6 +167,7 @@ ul, ol { margin: 0; padding-left: 1.25em; }
 .showcase-copy h2 { font-family: var(--font-serif); font-size: clamp(32px, 4vw, 56px); line-height: 1.14; letter-spacing: 0.02em; }
 .sc-en { font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 30px); letter-spacing: 0.14em; color: var(--gold); margin-top: 6px; }
 .sc-desc { margin: 18px 0 0; font-size: 14.5px; line-height: 1.95; color: var(--star-1); max-height: 9.75em; overflow: hidden; }
+.sc-note { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--star-2); letter-spacing: 0.04em; }
 .sc-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; padding: 12px 0; border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); font-family: var(--font-display); font-size: 14px; letter-spacing: 0.12em; color: var(--star-1); }
 .sc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .showcase-art { margin: 0; position: relative; border: 1px solid var(--line-dark); background: var(--ink-0); box-shadow: 12px 12px 0 rgba(127, 212, 255, 0.12); }
@@ -185,6 +186,7 @@ ul, ol { margin: 0; padding-left: 1.25em; }
 /* ---------- cast ---------- */
 .cast-layout { display: grid; grid-template-columns: 0.72fr 1.28fr; gap: clamp(24px, 4vw, 60px); align-items: start; }
 .cast-intro h2 { font-family: var(--font-serif); font-size: clamp(36px, 4.6vw, 60px); line-height: 1.12; margin-bottom: 20px; }
+.cast-intro h2.cast-heading { font-size: clamp(22px, 2.3vw, 34px); line-height: 1.45; letter-spacing: 0.01em; }
 .cast-intro p { font-size: 14.5px; line-height: 2; color: var(--text-1); }
 .cast-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0; padding: 14px 0; border-top: 1px solid var(--line-paper); border-bottom: 1px solid var(--line-paper); font-size: 12px; color: var(--text-2); }
 .cast-facts b { font-family: var(--font-display); font-weight: 400; font-size: 26px; color: var(--ink-0); margin-right: 4px; }

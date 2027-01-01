@@ -18,12 +18,13 @@ export function buildDownload(emit) {
     + '<h2>Windows 发行包</h2>'
     + '<p>' + esc(r.notes) + '</p>' + chips
     + '</div><div class="release-actions">' + action
-    + '<a class="btn btn-ghost" href="' + facts.repo + '" target="_blank" rel="noopener"><span class="idx">[ 02 ]</span>GitHub 仓库</a></div></div>';
+    + '<a class="btn btn-ghost" href="' + facts.repo + '" target="_blank" rel="noopener"><span class="idx">[ 02 ]</span>GitHub 仓库</a>'
+    + '<a class="btn btn-ghost" href="' + facts.repo + '/releases" target="_blank" rel="noopener"><span class="idx">[ 03 ]</span>GitHub Releases ↗</a></div></div>';
   const reqRows = r.requirements.map((it) => '<tr><td class="mono">' + esc(it.label) + '</td><td>' + esc(it.value) + '</td></tr>').join('');
   const sourceCode = '<span class="prompt">&gt;</span> git clone ' + esc(facts.repo) + '.git\n<span class="prompt">&gt;</span> cd Genshin_chess\n<span class="dim"># 使用 Godot 4.7.2 .NET 打开 game/ 目录</span>\n<span class="dim"># 按 F5 运行，主场景为 studio_splash.tscn</span>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '获取' }])
-    + pageHeader({ eyebrow: '07 // DOWNLOAD AND RUN', title: '获取', sub: 'RELEASE AND SOURCE', summary: 'Windows 发行包正在制作中。在它准备好之前，你可以直接从源码运行整个项目。' })
+    + pageHeader({ eyebrow: '07 // DOWNLOAD AND RUN', title: '获取', sub: 'RELEASE AND SOURCE', summary: 'Windows 发行包正在制作中。在它准备好之前，您可以直接从源码运行整个项目。' })
     + releaseCard
     + '<div style="margin: 18px 0 30px;">' + placeholder('release-banner', { what: '发行版主视觉与版本信息', size: '1600x900', aspect: '16 / 7' }) + '</div>'
     + '<div class="detail-grid"><div class="detail-main">'
@@ -80,7 +81,7 @@ export function buildStudio(emit) {
     + '</ul>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '工作室' }])
-    + pageHeader({ eyebrow: '08 // STUDIO', title: '关于工作室', sub: 'LUNAR-FLARE STUDIOS / SOLO DEVELOPER', summary: '一个人做游戏，也一个人搭检查。这里写了我怎么让五个章节互不拖累。' })
+    + pageHeader({ eyebrow: '08 // STUDIO', title: '关于工作室', sub: 'LUNAR-FLARE STUDIOS / SOLO DEVELOPER', summary: '一个人的工作室。致力于创造美好而酷的事物。' })
     + '<div style="height: 20px;"></div>'
     + '<div class="studio-grid reveal">'
     + termWindow('~/lunar-flare/whoami', whoami)
@@ -96,7 +97,7 @@ export function buildStudio(emit) {
     + '<div class="aside-box"><h3>当前状态 / STATUS</h3><p class="small" style="margin:0; line-height:1.9;">版本：v' + esc(f.site_version) + '<br>构建日期：' + esc(f.build_date) + '<br>章节：5 / 5 可玩<br>质量门禁：全量通过</p></div>'
     + '</div></aside></div>'
     + '</div>';
-  emit(route, '关于工作室', '关于 Lunar-Flare Studios：一个人做游戏，也一个人搭检查；数据驱动、唯一真相、章节隔离和全量门禁。', main);
+  emit(route, '关于工作室', '关于 Lunar-Flare Studios：我们只做用心的游戏。/ We just define some COOOOL things.', main);
 }
 
 export function buildStack(emit) {
@@ -119,7 +120,7 @@ export function buildStack(emit) {
   const body = STACK.map((s) => '<section class="block reveal" id="' + esc(s.id) + '">' + blockHead(s.no, s.title, s.en) + s.html + '</section>').join('');
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '工作室', route: 'studio' }, { label: '技术与架构' }])
-    + pageHeader({ eyebrow: '09 // STACK AND ARCHITECTURE', title: '技术与架构', sub: 'ENGINEERING NOTES', summary: '给想看实现的人：五层架构、开火链为什么只有一条、章节怎么隔离、提交前跑哪些检查，以及存档和界面素材怎么管。' })
+    + pageHeader({ eyebrow: '09 // STACK AND ARCHITECTURE', title: '技术与架构', sub: 'ENGINEERING NOTES', htmlSummary: '<strong>这部分内容同样对于玩家而言，可能无关紧要。它真正的价值是给想看项目实现的人：五层架构、开火链为什么只有一条、章节怎么隔离、提交前跑哪些检查，以及存档和界面素材怎么管。这些架构可以跨项目迁移，在自己的项目中同样可以如此管理。</strong>' })
     + '<div style="height: 20px;"></div>'
     + strip
     + '<div style="height: 26px;"></div>'

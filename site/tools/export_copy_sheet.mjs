@@ -111,7 +111,7 @@ entry('S-02', '顶部导航（含下拉与按钮）', 'site/tools/lib/core.mjs �
 ]);
 entry('S-03', '页脚', 'site/tools/lib/core.mjs → footerMarkup', [
   ['品牌', 'LUNAR-FLARE / STUDIOS'],
-  ['标语（与首页共用）', C.home.tagline],
+  ['标语（与首页共用）', C.home.taglineZh + '\n' + C.home.taglineEn],
   ['实测行（数字由构建生成）', 'MEASURED ' + facts.measured_at + ' / ' + facts.suites + ' SUITES / ' + Number(facts.assertions).toLocaleString('en-US') + ' ASSERTIONS / 0 FAIL'],
   ['栏目 GAME', '游戏介绍\n玩法与系统\n章节索引\n角色与敌人\n画廊'],
   ['栏目 STUDIO', '开发日志\n获取\n关于工作室\n技术与架构\n常见问题\n制作与致谢'],
@@ -121,7 +121,7 @@ entry('S-03', '页脚', 'site/tools/lib/core.mjs → footerMarkup', [
 ]);
 entry('S-04', '开场 Splash', 'site/tools/lib/core.mjs → splashMarkup', [
   ['左上 / 右上', 'LUNAR-FLARE STUDIOS\nSOLO DEVELOPMENT / GODOT 4.7.2'],
-  ['中央文字', 'LUNAR-FLARE STUDIOS\n寂静的春天\nTHE SILENT SPRING\n一个人的工作室 / ' + facts.counts.chapters + ' 个能打完的章节 / 存档随时可以停'],
+  ['中央文字', 'LUNAR-FLARE STUDIOS\n寂静的春天\nTHE SILENT SPRING\nWe just define some COOOOL things.'],
   ['底部行（数字由构建生成）', facts.counts.chapters + ' CHAPTERS PLAYABLE / ' + facts.suites + ' SUITES / ' + Number(facts.assertions).toLocaleString('en-US') + ' ASSERTIONS / 0 FAIL'],
   ['提示与跳过', '任意键或点击跳过\nSKIP ▸'],
 ]);
@@ -145,17 +145,17 @@ entry('H-01', '首屏标题区', 'site/tools/pages/home.mjs → hero', [
   ['眉标', 'LUNAR-FLARE STUDIOS / SOLO DEVELOPED / GODOT 4.7.2'],
   ['主标题 / 英文', '寂静的春天\nTHE SILENT SPRING'],
 ]);
-entry('H-02', '首屏标语', 'site/src/content/pages.mjs → home.tagline（首页与页脚共用）', [
-  ['主文案', C.home.tagline],
+entry('H-02', '首屏标语', 'site/src/content/pages.mjs → home.taglineZh / home.taglineEn（首页与页脚共用）', [
+  ['主文案', C.home.taglineZh + '\n' + C.home.taglineEn],
 ]);
 entry('H-03', '首屏按钮', 'site/tools/pages/home.mjs → hero', [
   ['按钮', '查看五章战役\n获取 / 即将发布'],
 ]);
 const slides = [
-  ['H-04', '轮播 01：妖精村', '第一章 / 雪夜里的相遇', 'FAIRY VILLAGE', '雪中的妖精村，蓝发女子弯腰拥抱一个长着翅膀的男孩。'],
-  ['H-05', '轮播 02：殿堂与火焰', '贝特佳勒湖战役 / 第一次军事演习 上、下', 'CHAPTER 02 / 04', '燃烧的殿堂中，持剑的带翼女子站在红毯前。'],
-  ['H-06', '轮播 03：复仇者们', '第五章 / 中央广场的汇合', 'THE AVENGERS', '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。'],
-  ['H-07', '轮播 04：寂静的春天', '一个人的工作室 / 五个能打完的章节', 'THE SILENT SPRING', '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。'],
+  ['H-04', '轮播 01：妖精村', '第一章 / 雪夜里的相遇', 'FAIRY VILLAGE', '在一切的故事开始之前，在一切的故事结束之后。妖精们的童话总是如此温柔，而至冬的雪不会。'],
+  ['H-05', '轮播 02：殿堂与火焰', '贝特佳勒湖战役 / 第一次军事演习 上、下', 'CHAPTER 02 / 04', '这是意志与意志的对峙。五百八十六年的执念化作了不可撼动的高山。'],
+  ['H-06', '轮播 03：复仇者们', '第五章 / 中央广场的汇合', 'THE AVENGERS', '“即使你变成了这副样子，我仍然能认出你啊，◼◼◼◼◼。”'],
+  ['H-07', '轮播 04：寂静的春天', 'We just define some COOOOL things.', 'THE SILENT SPRING', '她站在破旧的木箱上，如同至冬历史上最伟大的歌手，也如同接过白沙皇意志的传承人。'],
 ];
 for (const [id, title, sub, en, alt] of slides) {
   const name = title.split('：')[1];
@@ -172,34 +172,35 @@ entry('H-09', '故事区：标签与标题', 'site/tools/pages/home.mjs → stor
   ['标题', '雪落进妖精村的那一夜'],
 ]);
 entry('H-10', '故事区：导语', 'site/tools/pages/home.mjs → story', [
-  ['导语', '《寂静的春天》从妖精村的雪夜讲起，经过贝特佳勒湖的营救和两次军事演习，最后收在冬宫的中央广场。五章各有自己的地图、剧本和可操作角色，故事在棋盘上开始，也在棋盘上打完。'],
+  ['导语', '至冬的雪冷得刺骨，至冬的故事从不温柔。'],
 ]);
 entry('H-11', '故事区：正文两段', 'site/tools/pages/home.mjs → story', [
-  ['第一段', '第一章是教学关：出村、移动、射击，一直教到三波敌人和心控演出。第二章把人扔到雪原上，从八十名倒地幸存者里带人回撤离区。第三、四章是两次军事演习，第五章收在冬宫。地图、遭遇、剧本和可操作角色各归各的章节，打输了可以重新布阵。'],
-  ['第二段', '台词气泡、镜头锁定和演出都跑在战斗场景里。剧本是关卡数据的一部分，由触发器推动，所以过场和开火之间没有另开一个界面。'],
+  ['第一段', '肇始、高歌、行军、毁灭、燃烧、奉献、牺牲......一切都是至冬人的基因中不可缺少的一部分。无知的至冬人、徒劳的至冬人、不朽的至冬人、钢铁般的至冬人、百折不挠的至冬人——一切的一切，组成了至冬的故事。'],
+  ['第二段', '历史的丰碑从来不会镌刻失败者的名字，而雪葬的坟墓会。一些成功者未必成功，而失败者也不应被历史遗忘——至冬人如此想到。'],
 ]);
 entry('H-12', '故事区：开篇诗篇', 'site/tools/pages/home.mjs → story（游戏原文，如无必要建议不改）', [
-  ['诗篇', '我无法寻得安宁，也无力去争斗；\n恐惧与希望交织，燃烧又似冰封；\n欲飞越苍穹，却陷于大地之牢；\n拥抱整个世界，却一无所获。'],
+  ['诗篇', '我无法寻得安宁，也无力去争斗；\n恐惧与希望交织，燃烧又似冰封；\n欲飞越苍穹，却陷于大地之牢；\n拥抱整个世界，却一无所获。\n——彼得拉克《十四行诗》'],
   ['出处小字', '开场诗篇 / OPENING POEM'],
 ]);
 entry('H-13', '故事区：链接、图注与图片说明', 'site/tools/pages/home.mjs → story', [
   ['链接', '阅读游戏介绍'],
-  ['左侧图注', '炉火旁的人们 / 官方剧情插画\n（图片说明：木屋里，蓝发妖精们与村民围在炉火旁交谈。）'],
-  ['右侧图注', '睡前故事 / 官方剧情插画\n（图片说明：木屋卧室里，蓝发女子坐在床边给男孩读书。）'],
+  ['左侧图注', '炉火旁的人们 / 官方剧情插画\n（图片说明：围炉而谈是至冬人生活中最美好的时光。）'],
+  ['右侧图注', '睡前故事 / 官方剧情插画\n（图片说明：睡前读物上讲的是什么呢？是他会感兴趣的故事吗？还是我感兴趣的？）'],
   ['竖排小字', '官方剧情插画'],
 ]);
 entry('H-14', '章节展示台：标签、按钮与图注', 'site/tools/pages/home.mjs → showcase', [
   ['区块标签', '02  CHAPTERS / 五章战役'],
   ['按钮', '查看章节详情\n全部章节'],
-  ['图片图注', '官方剧情插画 / OFFICIAL ART'],
+  ['图片图注', '游戏内剧情插画 / IN-GAME ART'],
+  ['免责声明小字（章节展示台）', '该网站数据仅供参考，以实际游戏中显示为准。'],
 ]);
 P('');
-P('说明：展示台里的章节编号、标题、英文名、类型、简介、尺寸、波次、难度、登场人数来自游戏数据（见 §16），切换按钮上的章节名也来自数据。');
+P('说明：展示台里的章节编号、标题、英文名、类型、简介、尺寸、波次、难度、登场人数均来自游戏内数据（见 §16），切换按钮上的章节名同理。该网站数据仅供参考，以实际游戏中显示为准。');
 entry('H-15', '群像区', 'site/tools/pages/home.mjs → castSection', [
   ['区块标签', '03  CHARACTERS / 群像'],
-  ['标题（数字由构建生成）', '10 位角色，\n17 类敌人。'],
-  ['正文第一段', '每个人物和敌人各有一页档案，记着属性、技能、被动，以及在哪一章出场。'],
-  ['正文第二段', '点进头像能看到技能说明和登场章节；数据从 game/data 构建时读出，跟游戏里一致。'],
+  ['标题', '该章节提供角色与敌人的详细信息。需注意：该网站数据仅供参考，以实际游戏中显示为准。'],
+  ['正文第一段', '本页面展示角色与敌人的详细信息与档案。'],
+  ['正文第二段', '点击头像可查看详细信息（属性、技能）与描述。部分敌人在特定章节出场，可能会造成剧透：该类敌人的信息已默认隐藏。'],
   ['数据行', '10 可操作角色\n17 敌人档案\n62 技能定义'],
   ['链接', '查看全部档案'],
 ]);
@@ -212,14 +213,14 @@ entry('H-16', '画廊区', 'site/tools/pages/home.mjs → gallerySection', [
 entry('H-17', '开发日志区', 'site/tools/pages/home.mjs → devlogSection', [
   ['区块标签', '05  DEVLOG / 开发日志'],
   ['标题与英文', '开发日志\nBUILD NOTES'],
-  ['正文', '一个人做五个章节，过程记在这里：改了什么、哪里错了、后来怎么补。文章按日期倒序。'],
+  ['正文', '如果您是玩家，那么该页面上的信息可能不会对您有什么帮助；如果您是开发者、修复bug以制作自己的发行版，或为游戏添加新的章节/MOD，这部分内容会对您有帮助。\n文章来自开发过程中大模型生成的文档与日志。任何大模型输出的信息都并非100%准确，请注意鉴别。'],
   ['链接', '全部日志'],
 ]);
 entry('H-18', '工作室区', 'site/tools/pages/home.mjs → studioSection', [
   ['区块标签', '06  STUDIO / 工作室'],
-  ['标题', '一个人做游戏，\n也一个人写检查。'],
-  ['正文第一段', '设计、程序、美术统筹、文本和测试都是同一个人做的。这个网站也一样，数据在构建时直接从仓库里读出来，没有另抄一份。'],
-  ['正文第二段', '五个章节现在都能从头玩到尾，不是只做了个开头。每回提交前要跑测试、架构守卫和存档对拍，数字就摆在右边。'],
+  ['标题', '在如今的时代，我们静下心，只做自己热爱的游戏。'],
+  ['正文第一段', 'AI可以帮我们解决程序、美术甚至音乐，但解决不了作者性。一个优质的游戏本身也是优质的故事，而讲好故事，是我们致力研究的课题。'],
+  ['正文第二段', '我们的游戏没有最优秀的程序，没有优质的手绘美术，但作为一个单人同人制作组，这是我所献出的——我所认为的——世间最美好的事物。我将这款游戏，如同献出一块璀璨而滚烫的红宝石一般，交予你。当你接过它时，你能听到我的心跳吗？'],
   ['链接', '关于工作室'],
   ['数据格标签（数字由构建生成）', '可玩章节 / CHAPTERS\n测试套件 / SUITES\n断言 / ASSERTIONS\n失败 / FAILURES\nGDScript 脚本\n单位配置 / UNITS\n技能定义 / SKILLS\n地图 JSON / MAPS'],
   ['数据行小字', 'MEASURED ' + facts.measured_at + ' / WALL ' + facts.wall_seconds + 'S / ARCH_GUARD + FRESH_GUARD + COMMIT_GUARD PASS / SMOKE EXIT 0'],
@@ -227,7 +228,7 @@ entry('H-18', '工作室区', 'site/tools/pages/home.mjs → studioSection', [
 entry('H-19', '获取 CTA 区', 'site/tools/pages/home.mjs → download', [
   ['区块标签', '07  DOWNLOAD / 获取'],
   ['标题与英文', '获取\nGET THE GAME'],
-  ['正文', 'Windows 版还没打包好，发布日期和系统需求定了再公布。源码和开发进度一直放在 GitHub 上。'],
+  ['正文', 'Windows 版本的可执行文件会在开发完成后公布。目前可以在[Github Releases](https://github.com/Toasteroid/Genshin_chess/releases)上获取正在开发中的版本。'],
   ['按钮', '查看获取方式\nGitHub 仓库'],
   ['状态行', 'COMING SOON / WINDOWS / v0.1.0-PREVIEW SITE'],
 ]);
@@ -256,7 +257,7 @@ entry('I-06', '数据条、页尾与相关链接', 'site/tools/pages/intro.mjs �
 H(2, '4. 玩法与系统（/intro/gameplay/）');
 entry('G-01', '页头、摘要与侧栏', 'site/tools/pages/intro.mjs → buildGameplay', [
   ['眉标 / 标题 / 英文副题', '02 // GAMEPLAY AND SYSTEMS\n玩法与系统\nRULES, DICE AND CHAINS'],
-  ['摘要', '十个主题：回合与行动经济、开火链、掩体与探身、回合外反应、Hediff、技能、关卡结束条件、存档与暂停、操作方式、数据驱动与可复现。'],
+  ['摘要', '本游戏的主要玩法与系统由十个部分组成，分别为：回合与行动经济、开火链、掩体与探身、回合外反应、Hediff、技能、关卡结束条件、存档与暂停、操作方式、数据驱动与可复现。'],
   ['侧栏标签', '本页目录 / ON THIS PAGE\n相关 / RELATED'],
   ['相关链接', '章节索引\n角色与敌人\n技术与架构'],
 ]);
@@ -273,15 +274,15 @@ entry('G-12', '玩法页页尾', 'site/tools/pages/intro.mjs → buildGameplay',
 
 H(2, '5. 章节索引与章节页');
 entry('C-01', '章节索引页头', 'site/tools/pages/intro.mjs → buildChapters', [
-  ['眉标 / 标题 / 英文副题', '03 // CHAPTER INDEX\n章节索引\nFIVE PLAYABLE CHAPTERS'],
-  ['摘要', '五章按顺序解锁，从妖精村的教学一路走到冬宫的决战。每章的类型、地图尺寸、波次与登场角色由游戏数据在构建期生成。'],
+  ['眉标 / 标题 / 英文副题', '03 // CHAPTER INDEX\n章节索引\nPLAYABLE CHAPTERS'],
+  ['摘要', '本章节主要介绍游戏内的可玩关卡。'],
   ['图片图注', '五章战役 / 从妖精村到冬宫'],
 ]);
 entry('C-02', '主线路线面板', 'site/tools/pages/intro.mjs → buildChapters', [
   ['面板标题', '主线路线 / MAIN ROUTE'],
   ['路线行（章节名来自数据）', '01 妖精村  →  02 贝特佳勒湖战役  →  03 第一次军事演习 上  →  04 第一次军事演习 下  →  05 复仇者们'],
-  ['标签', '沃雅妮莎线 / 5 章已实装\n薇斯纳线 / 框架预留\n奥黛塔线 / 框架预留'],
-  ['说明', '解锁关系由 campaign.json 的 requires 推导：前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。'],
+  ['标签', '沃雅妮莎线——5 章已实装\n薇斯纳线——框架预留\n奥黛塔线——框架预留'],
+  ['说明', '前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。'],
 ]);
 entry('C-03', '章节卡片模板文案', 'site/tools/lib/ui.mjs → chapterRow', [
   ['卡片小标', 'CHAPTER {两位序号} / {英文类型}'],
@@ -303,7 +304,7 @@ entry('C-04', '章节详情页公共标签', 'site/tools/pages/intro.mjs → bui
 ]);
 entry('C-05', '章节详情页的规则行与页尾文字', 'site/tools/pages/intro.mjs → buildChapterPages', [
   ['规则行模板', '结束条件：**{结束条件中文}**（{clearType，若有 gate 则追加 / gate {gate}}）'],
-  ['页尾注释', '章节数据由 campaign.json 与关卡 JSON 在构建期生成。画面与截图位置在正式素材到位前使用占位符。'],
+  ['页尾注释', '画面与截图位置在正式素材到位前使用占位符。'],
   ['相关链接', '玩法与系统\n角色与敌人\n章节索引'],
 ]);
 const extras = C.chapterExtras;
@@ -328,21 +329,21 @@ P('说明：章节标题、英文名、类型、地图尺寸、波次、难度�
 entry('C-11', '第五章剧透与规则说明固定段落', 'site/tools/pages/intro.mjs → buildChapterPages（c.spoiler 分支）', [
   ['剧透提示条', '剧透提示  本页涉及第五章的剧情、BOSS 与部分登场角色，相关内容默认折叠。'],
   ['剧透折叠标题', '含第五章剧透：剧情梗概、规则亮点、BOSS 与登场敌人。点击展开查看。'],
-  ['规则区说明', '第五章的 150×50 三合一地图、8 名可操作角色、6 波敌人与 7 段剧本，规则细节在下方剧透折叠中。可操作角色与画面可直接查看。'],
+  ['规则区说明', '第五章的地图、可操作角色、敌人与规则细节在下方剧透折叠中。'],
   ['折叠内小标题', 'STORY\n规则与要点'],
 ]);
 
 H(2, '6. 角色与敌人');
 entry('R-01', '角色索引页头', 'site/tools/pages/intro.mjs → buildCharacters', [
   ['眉标 / 标题 / 英文副题', '04 // ROSTER\n角色与敌人\nPLAYABLE CAST AND ENEMIES'],
-  ['摘要', '档案由 game/data/units 与 data/skills 在构建期生成。图鉴里的 27 个单位各有一页，其余单位只在相关章节出现。'],
+  ['摘要', '本章节包含游戏内截止当前开发进度的图鉴。具体信息以游戏内为准。'],
   ['图片图注', '群像 / 可操作角色与敌人档案'],
 ]);
 entry('R-02', '角色索引筛选、分组与页尾', 'site/tools/pages/intro.mjs → buildCharacters', [
   ['筛选按钮', '全部 / ALL\n可操作角色 / PLAYABLE\n敌人 / ENEMIES'],
   ['分组标题', '可操作角色\n敌人'],
   ['数据条标签', '可操作角色 / PLAYABLE\n敌人 / ENEMIES\n图鉴条目 / CODEX ENTRIES\n全部单位配置 / ALL UNITS\n技能定义 / SKILLS'],
-  ['页尾注释', '图鉴口径与游戏内一致：codex.tab 为 characters、npcs、enemies；可操作角色名单由五个关卡的 required_units 并集派生。另有 10 个未收录单位（训练假人、部分 NPC 等）不在本索引生成档案。数据统计于 ' + facts.measured_at + '。'],
+  ['页尾注释', '图鉴口径与游戏内一致；可操作角色名单由关卡派生。另有 10 个未收录单位（训练假人、部分 NPC 等）不在本索引生成档案。数据统计于 ' + facts.measured_at + '。'],
   ['相关链接', '章节索引\n玩法与系统\n幕后工作室'],
 ]);
 entry('R-03', '角色详情页模板文案', 'site/tools/pages/intro.mjs → buildCharacterPages', [
@@ -354,15 +355,15 @@ entry('R-03', '角色详情页模板文案', 'site/tools/pages/intro.mjs → bui
   ['技能行固定标签', 'AP\nCD\nEND TURN\n 或 \nPASSIVE / REACTION'],
   ['空状态文字', '该单位没有可展示的基础属性数据。\n没有登记主动技能。\n没有在已登记的关卡中出现。'],
   ['占位块', '人物档案长文（占位尺寸：文本）'],
-  ['剧透相关', '剧透提示  该单位与第五章相关，以下属性、技能与反应默认折叠。\n含第五章剧透：属性、技能与反应。点击展开查看。'],
+  ['剧透相关', '剧透提示  该单位与剧情高度相关，以下属性、技能与反应默认折叠。\n含剧透：属性、技能与反应。点击展开查看。'],
   ['翻页与侧栏', 'PREV ARCHIVE\nNEXT ARCHIVE\n全部档案\n章节索引\n玩法与系统'],
-  ['页尾注释', '档案数据来自 game/data/units 与 data/skills，构建期生成。测量日期 ' + facts.measured_at + '。'],
+  ['页尾注释', '档案数据来自游戏内文件，以游戏内实际数据为准。测量日期 ' + facts.measured_at + '。'],
 ]);
 
 H(2, '7. 画廊');
 entry('GA-01', '画廊页头', 'site/tools/pages/media.mjs → buildGallery', [
   ['眉标 / 标题 / 英文副题', '05 // GALLERY\n画廊\nOFFICIAL ART AND ASSETS'],
-  ['摘要', '游戏里的剧情插画、启动画面和界面背景，压成 WebP 放在这里。实机截图和宣传片还没放，先留了占位。'],
+  ['摘要', '游戏里的剧情插画、启动画面和界面背景放在这里。实机截图和宣传片还没放，先留占位。'],
   ['图片图注', '官方插画 / 霜夜映画'],
 ]);
 entry('GA-02', '画廊筛选、说明与灯箱', 'site/tools/pages/media.mjs → buildGallery', [
@@ -394,7 +395,7 @@ const gaEnd = 'GA-' + String(gi).padStart(2, '0');
 H(2, '8. 开发日志');
 entry('D-01', '开发日志索引页', 'site/tools/pages/media.mjs → buildDevlog', [
   ['眉标 / 标题 / 英文副题', '06 // DEVLOG\n开发日志\nBUILD NOTES FROM A SOLO STUDIO'],
-  ['摘要', '一个人做五个章节，过程记在这里：改了什么、哪里错了、后来怎么补。文章按日期倒序。'],
+  ['摘要', '**如果您是玩家，那么这里的内容对您来说可能无关紧要。这里的内容是为开发者准备的。**'],
   ['图片图注', '开发日志 / 构建记录'],
   ['相关链接', '关于工作室\n技术与架构\n获取'],
 ]);
@@ -419,7 +420,7 @@ entry('D-0' + (posts.length + 2), '日志文章页模板文案', 'site/tools/pag
 H(2, '9. 获取（/download/）');
 entry('DL-01', '获取页头', 'site/tools/pages/misc.mjs → buildDownload', [
   ['眉标 / 标题 / 英文副题', '07 // DOWNLOAD AND RUN\n获取\nRELEASE AND SOURCE'],
-  ['摘要', 'Windows 发行包正在制作中。在它准备好之前，你可以直接从源码运行整个项目。'],
+  ['摘要', 'Windows 发行包正在制作中。在它准备好之前，您可以直接从源码运行整个项目。'],
 ]);
 entry('DL-02', '发行状态卡', 'site/tools/pages/misc.mjs → buildDownload；site/src/data/release.json', [
   ['状态字', '[ ' + release.label + ' ]'],
@@ -428,6 +429,7 @@ entry('DL-02', '发行状态卡', 'site/tools/pages/misc.mjs → buildDownload�
   ['标签（每行一项）', '平台 / ' + release.platform + '\n版本 / ' + release.version + '\n发布日期 / ' + release.releaseDate + '\n大小 / ' + release.size],
   ['占位按钮（守卫要求保留 release-button 字样）', '[ PLACEHOLDER // release-button ] 发行包即将发布'],
   ['仓库按钮', 'GitHub 仓库'],
+  ['Releases 按钮', 'GitHub Releases ↗'],
 ]);
 entry('DL-03', '系统需求与占位主视觉', 'site/tools/pages/misc.mjs → buildDownload；site/src/data/release.json', [
   ['区块标题', '系统需求 / SYSTEM REQUIREMENTS'],
@@ -452,7 +454,7 @@ entry('DL-05', '帮助、目录与状态栏', 'site/tools/pages/misc.mjs → bui
 H(2, '10. 关于工作室（/studio/）');
 entry('ST-01', '工作室页头', 'site/tools/pages/misc.mjs → buildStudio', [
   ['眉标 / 标题 / 英文副题', '08 // STUDIO\n关于工作室\nLUNAR-FLARE STUDIOS / SOLO DEVELOPER'],
-  ['摘要', '一个人做游戏，也一个人搭检查。这里写了我怎么让五个章节互不拖累。'],
+  ['摘要', '一个人的工作室。致力于创造美好而酷的事物。'],
 ]);
 entry('ST-02', '终端块与工程数据', 'site/tools/pages/misc.mjs → buildStudio', [
   ['终端内容', '> whoami\nlunar-flare / solo developer / Godot 4.7.2 .NET + GDScript\n> ls\ngame/  doc/  backgrounds/  musics/  textures/  site/\n> ./run_all_tests.ps1\nSUITES=' + facts.suites + '  TOTAL=' + facts.assertions + '  FAILSUITES=0  SMOKE_EXIT=0\n# measured ' + facts.measured_at + ' / wall ' + facts.wall_seconds + 's\n> _'],
@@ -476,7 +478,7 @@ entry('ST-05', '侧栏与状态', 'site/tools/pages/misc.mjs → buildStudio', [
 H(2, '11. 技术与架构（/studio/stack/）');
 entry('K-01', '技术页页头', 'site/tools/pages/misc.mjs → buildStack', [
   ['眉标 / 标题 / 英文副题', '09 // STACK AND ARCHITECTURE\n技术与架构\nENGINEERING NOTES'],
-  ['摘要', '给想看实现的人：五层架构、开火链为什么只有一条、章节怎么隔离、提交前跑哪些检查，以及存档和界面素材怎么管。'],
+  ['摘要', '**这部分内容同样对于玩家而言，可能无关紧要。它真正的价值是给想看项目实现的人：五层架构、开火链为什么只有一条、章节怎么隔离、提交前跑哪些检查，以及存档和界面素材怎么管。这些架构可以跨项目迁移，在自己的项目中同样可以如此管理。**'],
 ]);
 entry('K-02', '技术页数据条', 'site/tools/pages/misc.mjs → buildStack', [
   ['数据条标签', '可玩章节 / CHAPTERS\nGDScript 脚本 / SCRIPTS\n测试套件 / TEST SUITES\n断言 / 0 失败 / ASSERTIONS\n单位配置 / UNITS\nUI 素材 key / UI KEYS'],

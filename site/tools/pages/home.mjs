@@ -17,10 +17,10 @@ export function buildHome(emit) {
 
   // ---- hero slides ----
   const slides = [
-    { img: 'assets/gallery/fairy_village_1.webp', w: 1400, h: 902, alt: '雪中的妖精村，蓝发女子弯腰拥抱一个长着翅膀的男孩。', title: '妖精村', en: 'FAIRY VILLAGE', sub: '第一章 / 雪夜里的相遇', href: 'intro/chapters/fairy-village' },
-    { img: 'assets/gallery/militia_brokein.webp', w: 1400, h: 1045, alt: '燃烧的殿堂中，持剑的带翼女子站在红毯前。', title: '殿堂与火焰', en: 'CHAPTER 02 / 04', sub: '贝特佳勒湖战役 / 第一次军事演习 上、下', href: 'intro/chapters' },
-    { img: 'assets/gallery/vesna_alter_keyart.webp', w: 1400, h: 900, alt: '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。', title: '复仇者们', en: 'THE AVENGERS', sub: '第五章 / 中央广场的汇合', href: 'intro/chapters/avengers' },
-    { img: 'assets/gallery/vodyanitsa_alignment_2.webp', w: 1400, h: 1045, alt: '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。', title: '寂静的春天', en: 'THE SILENT SPRING', sub: '一个人的工作室 / 五个能打完的章节', href: 'intro' },
+    { img: 'assets/gallery/fairy_village_1.webp', w: 1400, h: 902, alt: '在一切的故事开始之前，在一切的故事结束之后。妖精们的童话总是如此温柔，而至冬的雪不会。', title: '妖精村', en: 'FAIRY VILLAGE', sub: '第一章 / 雪夜里的相遇', href: 'intro/chapters/fairy-village' },
+    { img: 'assets/gallery/militia_brokein.webp', w: 1400, h: 1045, alt: '这是意志与意志的对峙。五百八十六年的执念化作了不可撼动的高山。', title: '殿堂与火焰', en: 'CHAPTER 02 / 04', sub: '贝特佳勒湖战役 / 第一次军事演习 上、下', href: 'intro/chapters' },
+    { img: 'assets/gallery/vesna_alter_keyart.webp', w: 1400, h: 900, alt: '“即使你变成了这副样子，我仍然能认出你啊，◼◼◼◼◼。”', title: '复仇者们', en: 'THE AVENGERS', sub: '第五章 / 中央广场的汇合', href: 'intro/chapters/avengers' },
+    { img: 'assets/gallery/vodyanitsa_alignment_2.webp', w: 1400, h: 1045, alt: '她站在破旧的木箱上，如同至冬历史上最伟大的歌手，也如同接过白沙皇意志的传承人。', title: '寂静的春天', en: 'THE SILENT SPRING', sub: 'We just define some COOOOL things.', href: 'intro' },
   ];
   const heroSlides = slides.map((s, i) =>
     '<figure class="hero-slide' + (i === 0 ? ' is-active' : '') + '" data-hero-slide data-title="' + esc(s.title) + '" data-en="' + esc(s.en) + '" data-sub="' + esc(s.sub) + '" data-href="' + link('', s.href) + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'
@@ -34,7 +34,7 @@ export function buildHome(emit) {
     + '<div class="hero-eyebrow">LUNAR-FLARE STUDIOS / SOLO DEVELOPED / GODOT 4.7.2</div>'
     + '<h1>' + esc(SITE_INFO.nameZh) + '</h1>'
     + '<div class="hero-en">THE SILENT SPRING</div>'
-    + '<p class="hero-tagline">' + esc(HOME.tagline) + '</p>'
+    + '<p class="hero-tagline">' + esc(HOME.taglineZh) + '<br>' + esc(HOME.taglineEn) + '</p>'
     + '<div class="hero-actions">'
     + '<a class="btn btn-solid" href="' + link('', 'intro/chapters') + '">查看五章战役 <span aria-hidden="true">→</span></a>'
     + '<a class="btn btn-line" href="' + link('', 'download') + '">获取 / 即将发布</a>'
@@ -58,15 +58,15 @@ export function buildHome(emit) {
   // ---- story section ----
   const story = '<section class="paper story-sec" id="story"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">01</span><span>STORY / 故事</span></div>'
-    + '<div class="story-head"><h2>雪落进妖精村的<br>那一夜</h2><p class="story-lead">《寂静的春天》从妖精村的雪夜讲起，经过贝特佳勒湖的营救和两次军事演习，最后收在冬宫的中央广场。五章各有自己的地图、剧本和可操作角色，故事在棋盘上开始，也在棋盘上打完。</p></div>'
+    + '<div class="story-head"><h2>雪落进妖精村的<br>那一夜</h2><p class="story-lead">至冬的雪冷得刺骨，至冬的故事从不温柔。</p></div>'
     + '<div class="story-body">'
-    + '<div class="story-text"><p>第一章是教学关：出村、移动、射击，一直教到三波敌人和心控演出。第二章把人扔到雪原上，从八十名倒地幸存者里带人回撤离区。第三、四章是两次军事演习，第五章收在冬宫。地图、遭遇、剧本和可操作角色各归各的章节，打输了可以重新布阵。</p>'
-    + '<p>台词气泡、镜头锁定和演出都跑在战斗场景里。剧本是关卡数据的一部分，由触发器推动，所以过场和开火之间没有另开一个界面。</p>'
-    + '<blockquote class="poem"><p>我无法寻得安宁，也无力去争斗；<br>恐惧与希望交织，燃烧又似冰封；<br>欲飞越苍穹，却陷于大地之牢；<br>拥抱整个世界，却一无所获。</p><cite>开场诗篇 / OPENING POEM</cite></blockquote>'
+    + '<div class="story-text"><p>肇始、高歌、行军、毁灭、燃烧、奉献、牺牲......一切都是至冬人的基因中不可缺少的一部分。无知的至冬人、徒劳的至冬人、不朽的至冬人、钢铁般的至冬人、百折不挠的至冬人——一切的一切，组成了至冬的故事。</p>'
+    + '<p>历史的丰碑从来不会镌刻失败者的名字，而雪葬的坟墓会。一些成功者未必成功，而失败者也不应被历史遗忘——至冬人如此想到。</p>'
+    + '<blockquote class="poem"><p>我无法寻得安宁，也无力去争斗；<br>恐惧与希望交织，燃烧又似冰封；<br>欲飞越苍穹，却陷于大地之牢；<br>拥抱整个世界，却一无所获。<br>——彼得拉克《十四行诗》</p><cite>开场诗篇 / OPENING POEM</cite></blockquote>'
     + '<a class="text-link" href="' + link('', 'intro') + '">阅读游戏介绍 <span aria-hidden="true">→</span></a></div>'
     + '<div class="story-collage">'
-    + '<figure class="snap snap-a"><img src="' + asset('', 'assets/gallery/fairy_village_2.webp') + '" alt="木屋里，蓝发妖精们与村民围在炉火旁交谈。" width="1400" height="900" loading="lazy"><figcaption>炉火旁的人们 / 官方剧情插画</figcaption></figure>'
-    + '<figure class="snap snap-b"><img src="' + asset('', 'assets/gallery/alyosha_2.webp') + '" alt="木屋卧室里，蓝发女子坐在床边给男孩读书。" width="1400" height="900" loading="lazy"><figcaption>睡前故事 / 官方剧情插画</figcaption></figure>'
+    + '<figure class="snap snap-a"><img src="' + asset('', 'assets/gallery/fairy_village_2.webp') + '" alt="围炉而谈是至冬人生活中最美好的时光。" width="1400" height="900" loading="lazy"><figcaption>炉火旁的人们 / 官方剧情插画</figcaption></figure>'
+    + '<figure class="snap snap-b"><img src="' + asset('', 'assets/gallery/alyosha_2.webp') + '" alt="睡前读物上讲的是什么呢？是他会感兴趣的故事吗？还是我感兴趣的？" width="1400" height="900" loading="lazy"><figcaption>睡前故事 / 官方剧情插画</figcaption></figure>'
     + '<span class="snap-mark" aria-hidden="true">官方剧情插画</span>'
     + '</div></div></div></section>';
 
@@ -91,9 +91,10 @@ export function buildHome(emit) {
     + '<div class="sc-en" data-c-en>' + esc(first.en) + '</div>'
     + '<p class="sc-desc" data-c-desc>' + esc(first.description) + '</p>'
     + '<div class="sc-meta"><span data-c-size>' + first.size.w + '×' + first.size.h + '</span><span data-c-waves>' + first.waves + ' WAVES</span><span data-c-diff>' + esc(first.difficultyLabel) + '</span></div>'
+    + '<p class="sc-note">该网站数据仅供参考，以实际游戏中显示为准。</p>'
     + '<div class="sc-actions"><a class="btn btn-solid" data-c-link href="' + link('', 'intro/chapters/' + first.slug) + '">查看章节详情 <span aria-hidden="true">→</span></a><a class="btn btn-line" href="' + link('', 'intro/chapters') + '">全部章节</a></div>'
     + '</div>'
-    + '<figure class="showcase-art"><img data-c-art src="' + asset('', firstArt.img) + '" alt="' + esc(firstArt.alt) + '" width="1400" height="900" loading="lazy"><figcaption>官方剧情插画 / OFFICIAL ART</figcaption></figure>'
+    + '<figure class="showcase-art"><img data-c-art src="' + asset('', firstArt.img) + '" alt="' + esc(firstArt.alt) + '" width="1400" height="900" loading="lazy"><figcaption>游戏内剧情插画 / IN-GAME ART</figcaption></figure>'
     + '<div class="showcase-tabs" role="group" aria-label="选择章节">' + tabs + '</div>'
     + '</div></div></section>';
 
@@ -106,9 +107,9 @@ export function buildHome(emit) {
   const castSection = '<section class="paper cast-sec" id="cast"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">03</span><span>CHARACTERS / 群像</span></div>'
     + '<div class="cast-layout">'
-    + '<div class="cast-intro"><h2>' + playable.length + ' 位角色，<br>' + enemies.length + ' 类敌人。</h2>'
-    + '<p>每个人物和敌人各有一页档案，记着属性、技能、被动，以及在哪一章出场。</p>'
-    + '<p>点进头像能看到技能说明和登场章节；数据从 game/data 构建时读出，跟游戏里一致。</p>'
+    + '<div class="cast-intro"><h2 class="cast-heading">该章节提供角色与敌人的详细信息。需注意：该网站数据仅供参考，以实际游戏中显示为准。</h2>'
+    + '<p>本页面展示角色与敌人的详细信息与档案。</p>'
+    + '<p>点击头像可查看详细信息（属性、技能）与描述。部分敌人在特定章节出场，可能会造成剧透：该类敌人的信息已默认隐藏。</p>'
     + '<div class="cast-facts"><span><b>' + playable.length + '</b> 可操作角色</span><span><b>' + enemies.length + '</b> 敌人档案</span><span><b>' + f.counts.skills + '</b> 技能定义</span></div>'
     + '<a class="text-link" href="' + link('', 'intro/characters') + '">查看全部档案 <span aria-hidden="true">→</span></a></div>'
     + '<div class="cast-grid">' + castCards + '</div>'
@@ -135,7 +136,7 @@ export function buildHome(emit) {
   const devlogSection = '<section class="dark devlog-sec" id="devlog"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">05</span><span>DEVLOG / 开发日志</span></div>'
     + '<div class="devlog-layout">'
-    + '<div class="devlog-head"><h2>开发日志</h2><div class="dv-en">BUILD NOTES</div><p>一个人做五个章节，过程记在这里：改了什么、哪里错了、后来怎么补。文章按日期倒序。</p><a class="text-link" href="' + link('', 'devlog') + '">全部日志 <span aria-hidden="true">→</span></a></div>'
+    + '<div class="devlog-head"><h2>开发日志</h2><div class="dv-en">BUILD NOTES</div><p>如果您是玩家，那么该页面上的信息可能不会对您有什么帮助；如果您是开发者、修复bug以制作自己的发行版，或为游戏添加新的章节/MOD，这部分内容会对您有帮助。<br>文章来自开发过程中大模型生成的文档与日志。任何大模型输出的信息都并非100%准确，请注意鉴别。</p><a class="text-link" href="' + link('', 'devlog') + '">全部日志 <span aria-hidden="true">→</span></a></div>'
     + '<div class="devlog-list">' + devlogRows + '</div>'
     + '</div></div></section>';
 
@@ -143,9 +144,9 @@ export function buildHome(emit) {
   const studioSection = '<section class="paper studio-sec" id="studio"><div class="wrap">'
     + '<div class="sec-label"><span class="sl-no">06</span><span>STUDIO / 工作室</span></div>'
     + '<div class="studio-layout">'
-    + '<div class="studio-copy"><h2>一个人做游戏，<br>也一个人写检查。</h2>'
-    + '<p>设计、程序、美术统筹、文本和测试都是同一个人做的。这个网站也一样，数据在构建时直接从仓库里读出来，没有另抄一份。</p>'
-    + '<p>五个章节现在都能从头玩到尾，不是只做了个开头。每回提交前要跑测试、架构守卫和存档对拍，数字就摆在右边。</p>'
+    + '<div class="studio-copy"><h2>在如今的时代，我们静下心，只做自己热爱的游戏。</h2>'
+    + '<p>AI可以帮我们解决程序、美术甚至音乐，但解决不了作者性。一个优质的游戏本身也是优质的故事，而讲好故事，是我们致力研究的课题。</p>'
+    + '<p>我们的游戏没有最优秀的程序，没有优质的手绘美术，但作为一个单人同人制作组，这是我所献出的——我所认为的——世间最美好的事物。我将这款游戏，如同献出一块璀璨而滚烫的红宝石一般，交予你。当你接过它时，你能听到我的心跳吗？</p>'
     + '<a class="text-link" href="' + link('', 'studio') + '">关于工作室 <span aria-hidden="true">→</span></a></div>'
     + '<div class="studio-nums">'
     + '<div class="sn"><b>' + f.counts.chapters + '</b><span>可玩章节 / CHAPTERS</span></div>'
@@ -167,12 +168,12 @@ export function buildHome(emit) {
     + '<div class="wrap cta-inner">'
     + '<div class="sec-label"><span class="sl-no">07</span><span>DOWNLOAD / 获取</span></div>'
     + '<h2>获取</h2><div class="cta-en">GET THE GAME</div>'
-    + '<p>Windows 版还没打包好，发布日期和系统需求定了再公布。源码和开发进度一直放在 GitHub 上。</p>'
+    + '<p>Windows 版本的可执行文件会在开发完成后公布。目前可以在<a href="https://github.com/Toasteroid/Genshin_chess/releases" target="_blank" rel="noopener">Github Releases</a>上获取正在开发中的版本。</p>'
     + '<div class="cta-actions"><a class="btn btn-solid" href="' + link('', 'download') + '">查看获取方式 <span aria-hidden="true">→</span></a><a class="btn btn-line" href="' + SITE_INFO.repo + '" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div>'
     + '<div class="cta-status"><span class="status-dot" aria-hidden="true"></span>COMING SOON / WINDOWS / v0.1.0-PREVIEW SITE</div>'
     + '</div></section>';
 
   const main = hero + ticker + story + showcase + castSection + gallerySection + devlogSection + studioSection + download + splashMarkup();
   const extraHead = SPLASH_HEAD_SCRIPT + '<style>' + splashCss + '</style>';
-  emit('', '', '《寂静的春天 / The Silent Spring》官方网站：一个人做的战棋游戏，五个章节都能从头打到尾。剧情、章节、角色档案、画廊和开发日志都在这。', main, { isHome: true, extraHead });
+  emit('', '', '我们只做用心的游戏。/ We just define some COOOOL things.', main, { isHome: true, extraHead });
 }

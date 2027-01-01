@@ -28,7 +28,7 @@ export function buildIntro(emit) {
     + '<div class="note-date">数据来源：campaign.json / content_manifest.json / game/data 目录构建期生成。测量日期 ' + esc(facts.measured_at) + '。</div>'
     + relatedLinks(route, [['玩法与系统', 'intro/gameplay'], ['章节索引', 'intro/chapters'], ['角色与敌人', 'intro/characters'], ['幕后工作室', 'studio']])
     + '</div>';
-  emit(route, '游戏介绍', '《寂静的春天 / The Silent Spring》游戏介绍：2D 平面网格战棋。战斗节奏学 X-COM，信息密度学 RimWorld；行动栈规则、叙事、存档和界面都是自己写的。', main);
+  emit(route, '游戏介绍', '肇始、高歌、行军、毁灭、燃烧、奉献、牺牲......一切都是至冬人的基因中不可缺少的一部分。无知的至冬人、徒劳的至冬人、不朽的至冬人、钢铁般的至冬人、百折不挠的至冬人——一切的一切，组成了至冬的故事。', main);
 }
 
 export function buildGameplay(emit) {
@@ -43,7 +43,7 @@ export function buildGameplay(emit) {
   const body = GAMEPLAY.sections.map((s) => '<section class="block reveal" id="' + esc(s.id) + '">' + blockHead(s.no, s.title, s.en) + s.html + '</section>').join('');
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '玩法与系统' }])
-    + pageHeader({ eyebrow: '02 // GAMEPLAY AND SYSTEMS', title: '玩法与系统', sub: 'RULES, DICE AND CHAINS', summary: '十个主题：回合与行动经济、开火链、掩体与探身、回合外反应、Hediff、技能、关卡结束条件、存档与暂停、操作方式、数据驱动与可复现。' })
+    + pageHeader({ eyebrow: '02 // GAMEPLAY AND SYSTEMS', title: '玩法与系统', sub: 'RULES, DICE AND CHAINS', summary: '本游戏的主要玩法与系统由十个部分组成，分别为：回合与行动经济、开火链、掩体与探身、回合外反应、Hediff、技能、关卡结束条件、存档与暂停、操作方式、数据驱动与可复现。' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + '<div class="detail-grid"><div class="detail-main">' + body + '<div class="note-date">规则细节以游戏内当前版本为准。数据与规则来源：doc/战棋战斗机制.md、ARCHITECTURE.md、README.md。</div>' + relatedLinks(route, [['角色与敌人', 'intro/characters'], ['章节索引', 'intro/chapters'], ['获取', 'download']]) + '</div>' + toc + '</div>'
@@ -55,11 +55,11 @@ export function buildChapters(emit) {
   const route = 'intro/chapters';
   const routeMap = '<div class="toc-panel" style="margin-bottom: 26px;"><h3>主线路线 / MAIN ROUTE</h3>'
     + '<div class="mono" style="font-size:12px; color: var(--star-1); line-height:2;">' + chapters.map((c) => String(c.index).padStart(2, '0') + ' ' + esc(c.title)).join('  →  ') + '</div>'
-    + '<div class="chip-row" style="margin-top: 12px;"><span class="chip signal">沃雅妮莎线 / 5 章已实装</span><span class="chip">薇斯纳线 / 框架预留</span><span class="chip">奥黛塔线 / 框架预留</span></div>'
-    + '<p class="small muted" style="margin: 10px 0 0;">解锁关系由 campaign.json 的 requires 推导：前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。</p></div>';
+    + '<div class="chip-row" style="margin-top: 12px;"><span class="chip signal">沃雅妮莎线——5 章已实装</span><span class="chip">薇斯纳线——框架预留</span><span class="chip">奥黛塔线——框架预留</span></div>'
+    + '<p class="small muted" style="margin: 10px 0 0;">前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。</p></div>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '章节' }])
-    + pageHeader({ eyebrow: '03 // CHAPTER INDEX', title: '章节索引', sub: 'FIVE PLAYABLE CHAPTERS', summary: '五章按顺序解锁，从妖精村的教学一路走到冬宫的决战。每章的类型、地图尺寸、波次与登场角色由游戏数据在构建期生成。', image: asset(route, 'assets/gallery/vesna_alter_keyart.webp'), imageAlt: '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。', imageCaption: '五章战役 / 从妖精村到冬宫' })
+    + pageHeader({ eyebrow: '03 // CHAPTER INDEX', title: '章节索引', sub: 'PLAYABLE CHAPTERS', summary: '本章节主要介绍游戏内的可玩关卡。', image: asset(route, 'assets/gallery/vesna_alter_keyart.webp'), imageAlt: '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。', imageCaption: '五章战役 / 从妖精村到冬宫' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + routeMap
@@ -131,7 +131,7 @@ export function buildChapterPages(emit) {
       const wrapped = spoilerBlock('含第五章剧透：剧情梗概、规则亮点、BOSS 与登场敌人。点击展开查看。', '<h3 style="margin-top:0;">STORY</h3>' + storyHtml + '<h3>规则与要点</h3>' + rulesHtml + rosterEnemy);
       body = '<div class="callout"><b>剧透提示</b> 本页涉及第五章的剧情、BOSS 与部分登场角色，相关内容默认折叠。</div>'
         + '<section class="block reveal" id="story">' + blockHead('01', '故事与剧透内容', 'STORY / SPOILER') + wrapped + '</section>'
-        + '<section class="block reveal" id="rules">' + blockHead('02', '规则与要点', 'RULES') + '<p>第五章的 150×50 三合一地图、8 名可操作角色、6 波敌人与 7 段剧本，规则细节在下方剧透折叠中。可操作角色与画面可直接查看。</p></section>'
+        + '<section class="block reveal" id="rules">' + blockHead('02', '规则与要点', 'RULES') + '<p>第五章的地图、可操作角色、敌人与规则细节在下方剧透折叠中。</p></section>'
         + '<section class="block reveal" id="roster">' + blockHead('03', '可操作角色', 'PLAYABLE CAST') + rosterPlayable + '</section>'
         + '<section class="block reveal" id="shots">' + blockHead('04', '画面', 'SCREENS') + shotsBlock + '</section>';
     } else {
@@ -154,7 +154,7 @@ export function buildChapterPages(emit) {
       + stats
       + '<div style="height: 28px;"></div>'
       + '<div class="detail-grid"><div class="detail-main">' + body + pager
-      + '<div class="note-date">章节数据由 campaign.json 与关卡 JSON 在构建期生成。画面与截图位置在正式素材到位前使用占位符。</div>'
+      + '<div class="note-date">画面与截图位置在正式素材到位前使用占位符。</div>'
       + relatedLinks(route, [['玩法与系统', 'intro/gameplay'], ['角色与敌人', 'intro/characters'], ['章节索引', 'intro/chapters']]) + '</div>' + aside + '</div>'
       + '</div>';
     emit(route, title, '《寂静的春天》第 ' + c.index + ' 章：' + title + '。类型：' + c.kindZh + '，地图 ' + c.size.w + '×' + c.size.h + '，难度：' + c.difficultyLabel + '。', main);
@@ -185,13 +185,13 @@ export function buildCharacters(emit) {
     + '</div>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '角色与敌人' }])
-    + pageHeader({ eyebrow: '04 // ROSTER', title: '角色与敌人', sub: 'PLAYABLE CAST AND ENEMIES', summary: '档案由 game/data/units 与 data/skills 在构建期生成。图鉴里的 27 个单位各有一页，其余单位只在相关章节出现。', image: asset(route, 'assets/gallery/vodyanitsa_alignment_2.webp'), imageAlt: '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。', imageCaption: '群像 / 可操作角色与敌人档案' })
+    + pageHeader({ eyebrow: '04 // ROSTER', title: '角色与敌人', sub: 'PLAYABLE CAST AND ENEMIES', summary: '本章节包含游戏内截止当前开发进度的图鉴。具体信息以游戏内为准。', image: asset(route, 'assets/gallery/vodyanitsa_alignment_2.webp'), imageAlt: '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。', imageCaption: '群像 / 可操作角色与敌人档案' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + strip
     + '<div style="height: 28px;"></div>'
     + body
-    + '<div class="note-date">图鉴口径与游戏内一致：codex.tab 为 characters、npcs、enemies；可操作角色名单由五个关卡的 required_units 并集派生。另有 ' + (facts.counts.units - units.length) + ' 个未收录单位（训练假人、部分 NPC 等）不在本索引生成档案。数据统计于 ' + esc(facts.measured_at) + '。</div>'
+    + '<div class="note-date">图鉴口径与游戏内一致；可操作角色名单由关卡派生。另有 ' + (facts.counts.units - units.length) + ' 个未收录单位（训练假人、部分 NPC 等）不在本索引生成档案。数据统计于 ' + esc(facts.measured_at) + '。</div>'
     + relatedLinks(route, [['章节索引', 'intro/chapters'], ['玩法与系统', 'intro/gameplay'], ['幕后工作室', 'studio']])
     + '</div>';
   emit(route, '角色与敌人', '《寂静的春天》角色与敌人档案索引：可操作角色、敌人、技能与出现章节。', main);
@@ -255,8 +255,8 @@ export function buildCharacterPages(emit) {
     content += '<section class="block reveal" id="chapters">' + blockHead('04', '出现章节', 'APPEARANCES') + chaptersHtml + '</section>'
       + '<section class="block reveal" id="bio">' + blockHead('05', '人物档案长文', 'LONG FORM') + placeholder('character-bio', { what: '人物档案长文', size: '文本', aspect: '16 / 5' }) + '</section>';
     if (u.spoiler) {
-      content = '<div class="callout"><b>剧透提示</b> 该单位与第五章相关，以下属性、技能与反应默认折叠。</div>'
-        + spoilerBlock('含第五章剧透：属性、技能与反应。点击展开查看。', content);
+      content = '<div class="callout"><b>剧透提示</b> 该单位与剧情高度相关，以下属性、技能与反应默认折叠。</div>'
+        + spoilerBlock('含剧透：属性、技能与反应。点击展开查看。', content);
     }
     const prev = idx > 0 ? units[idx - 1] : null;
     const next = idx < units.length - 1 ? units[idx + 1] : null;
@@ -280,7 +280,7 @@ export function buildCharacterPages(emit) {
       + subnav(route)
       + '<div style="height: 18px;"></div>'
       + '<div class="detail-grid"><div class="detail-main">' + content + pager
-      + '<div class="note-date">档案数据来自 game/data/units 与 data/skills，构建期生成。测量日期 ' + esc(facts.measured_at) + '。</div>'
+      + '<div class="note-date">档案数据来自游戏内文件，以游戏内实际数据为准。测量日期 ' + esc(facts.measured_at) + '。</div>'
       + relatedLinks(route, [['全部档案', 'intro/characters'], ['章节索引', 'intro/chapters'], ['玩法与系统', 'intro/gameplay']]) + '</div>' + profile + '</div>'
       + '</div>';
     emit(route, u.displayName, '《寂静的春天》单位档案：' + u.displayName + ' ' + u.nameEn + '，含基础属性、技能、反应与出现章节。', main);

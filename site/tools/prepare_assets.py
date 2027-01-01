@@ -44,7 +44,7 @@ existing = {it["out"]: it for it in manifest["items"]}
 for p in sorted([f for f in STORY.iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]):
     name = p.stem.lower()
     w, h = save_webp(p, PUB / "gallery" / (name + ".webp"), 1400, 82)
-    items.append({"out": "assets/gallery/" + name + ".webp", "source": "game/assets/ui/story/" + p.name, "kind": "gallery", "license": "project-owned", "note": p.stem})
+    items.append({"out": "assets/gallery/" + name + ".webp", "source": "game/assets/ui/story/" + p.name, "kind": "gallery", "license": "gemini-hydrogen", "note": p.stem})
     if name == "fairy_village_1":
         save_webp(p, PUB / "hero" / "fairy_village_1.webp", 1920, 84)
 
@@ -64,7 +64,7 @@ for it in items:
 for u in UNITS:
     k = "assets/avatars/" + u["id"] + ".webp"
     if (PUB / "avatars" / (u["id"] + ".webp")).exists() and k not in keep:
-        keep[k] = {"out": k, "source": "game/assets/ui/avatar/avatar_pic/" + str(u.get("avatarKey", u["id"])) + ".png", "kind": "avatar", "license": "project-owned", "note": u.get("displayName", u["id"])}
+        keep[k] = {"out": k, "source": "game/assets/ui/avatar/avatar_pic/" + str(u.get("avatarKey", u["id"])) + ".png", "kind": "avatar", "license": "gemini-hydrogen", "note": u.get("displayName", u["id"])}
 manifest["items"] = sorted(keep.values(), key=lambda x: x["out"])
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("gallery+hero done:", len(items), "| manifest items:", len(manifest["items"]))

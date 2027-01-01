@@ -9,23 +9,23 @@
   "requirements": [
     {
       "label": "操作系统",
-      "value": "待公布"
+      "value": "Windows 11"
     },
     {
       "label": "处理器",
-      "value": "待公布"
+      "value": "U9-285K"
     },
     {
       "label": "内存",
-      "value": "待公布"
+      "value": "32GB"
     },
     {
       "label": "显卡",
-      "value": "待公布"
+      "value": "RTX 3090"
     },
     {
       "label": "存储",
-      "value": "待公布"
+      "value": "HDD"
     }
   ],
   "links": []
