@@ -179,7 +179,7 @@ export function splashMarkup() {
     + '<div class="splash-studio">LUNAR-FLARE STUDIOS</div>'
     + '<div class="splash-title">' + esc(SITE_INFO.nameZh) + '</div>'
     + '<div class="splash-en">THE SILENT SPRING</div>'
-    + '<div class="splash-sub">一个人的工作室 / ' + f.counts.chapters + ' 个可玩的战棋章节 / 随时可停可续的存档</div>'
+    + '<div class="splash-sub">一个人的工作室 / ' + f.counts.chapters + ' 个能打完的章节 / 存档随时可以停</div>'
     + '</div>'
     + '<div class="splash-bottom"><span>' + f.counts.chapters + ' CHAPTERS PLAYABLE / ' + f.suites + ' SUITES / ' + numberFmt(f.assertions) + ' ASSERTIONS / 0 FAIL</span><span class="splash-hint">任意键或点击跳过</span><button class="splash-skip" type="button">SKIP ▸</button></div>'
     + '</div>'
@@ -249,7 +249,7 @@ export function footerMarkup(route, base = '') {
     + '</ul></div>'
     + '</div></div>'
     + '<div class="footer-word" aria-hidden="true">THE SILENT SPRING</div>'
-    + '<div class="footer-bottom"><span>© 2026 LUNAR-FLARE STUDIOS</span><span>BUILD ' + esc(facts.build_date) + ' / V' + esc(facts.site_version) + '</span><span>PERSONAL PROJECT / FAN-STYLE OFFICIAL SITE</span></div>'
+    + '<div class="footer-bottom"><span>© 2026 LUNAR-FLARE STUDIOS</span><span>BUILD ' + esc(facts.build_date) + ' / V' + esc(facts.site_version) + '</span><span>SOLO DEVELOPED / PERSONAL PROJECT</span></div>'
     + '</div></footer>';
 }
 

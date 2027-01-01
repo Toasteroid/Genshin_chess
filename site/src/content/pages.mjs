@@ -12,7 +12,7 @@ export const siteInfo = {
 export const home = {
   eyebrow: 'LUNAR-FLARE STUDIOS // SOLO DEV // GODOT 4.7',
   statusLabel: 'STATUS: PLAYABLE',
-  tagline: '一个人的工作室，五个可玩的战棋章节。战棋\u00A0×\u00A0Galgame\u00A0叙事，以及随时可停可续的存档。',
+  tagline: '一个人做的战棋游戏，五个章节都能从头打到尾。故事和台词就长在棋盘上，存档随时可以停。',
   heroCaption: 'CHAPTER 01 / FAIRY VILLAGE',
   heroNote: '官方剧情插画 第一章 妖精村',
   pillars: [
@@ -36,7 +36,7 @@ export const intro = {
     ['语言', '简体中文'],
     ['状态', '五章可玩 开发中'],
   ],
-  lead: '《寂静的春天 / The Silent Spring》是一款 2D 平面网格战棋：RimWorld 的信息密度，加 X-COM 的操作节奏，配一套自研的行动栈战斗规则，以及完整的叙事、存档与界面。',
+  lead: '《寂静的春天 / The Silent Spring》是 2D 平面网格战棋。战斗节奏学 X-COM，棋盘上的信息密度学 RimWorld；行动栈规则、叙事、存档和界面都是自己写的。',
   blocks: [
     {
       id: 'what',
@@ -44,9 +44,9 @@ export const intro = {
       title: '这是什么游戏',
       en: 'WHAT IT IS',
       html: [
-        '<p>你控制一支小队，在方格棋盘上移动、找掩体、瞄准与开火。行动点决定这一手能做多少事，行动轴决定谁先动，而监视、借机攻击与受击反击这些回合外动作，会在别人的回合里插进来改变局势。</p>',
-        '<p>战斗之外，故事没有离开棋盘。选关对话、战斗中的台词气泡、镜头锁定与演出，都直接运行在战斗场景里。剧本是关卡数据的一部分，台词由触发器驱动。</p>',
-        '<p>存档随时可停可续。自动存档、ESC 菜单存读、主页继续游戏页的 50 个槽位，读档之后回到同一手。</p>',
+        '<p>你带一支小队在方格棋盘上移动、找掩体、开火。行动点决定这个回合能做什么，行动轴决定谁先动。监视、借机攻击和受击反击会在别人的回合里插进来。</p>',
+        '<p>故事也在棋盘上。选关对话、战斗中的台词气泡、镜头锁定和演出都跑在战斗场景里；剧本是关卡数据的一部分，台词由触发器推动。</p>',
+        '<p>存档随时能停，回来还是同一手。自动存档、ESC 菜单存读，加上主页继续游戏页的 50 个槽位。</p>',
       ].join(''),
     },
     {
@@ -85,11 +85,11 @@ export const intro = {
       en: 'WHO IT IS FOR',
       html: [
         '<ul class="feature-list">',
-        '<li>喜欢 X-COM 式战术、掩体与行动点，同时又希望故事和角色有足够分量的玩家。</li>',
-        '<li>喜欢读规则细节，愿意推演命中与护盾收益的战术玩家。</li>',
-        '<li>关注独立游戏与单人工作室开发过程，喜欢看到真实数据与工程细节的开发者。</li>',
+        '<li>喜欢 X-COM 那套掩体和行动点，同时也想看故事、记角色的玩家。</li>',
+        '<li>乐意算命中率和护盾收益，会认真读规则说明的人。</li>',
+        '<li>自己也在做项目，想看看别人怎么搭工程的人。</li>',
         '</ul>',
-        '<p>如果你也是一个人做项目，<a href="../studio/stack/">技术与架构</a>也许会更有意思。</p>',
+        '<p>如果你也一个人做项目，<a href="../studio/stack/">技术与架构</a>里写得更细。</p>',
       ].join(''),
     },
   ],
@@ -219,7 +219,7 @@ export const chapterExtras = {
     tagline: '从妖精村出发，学会走位、射击与看清战场。',
     tags: ['教学', '歼灭', '第一章'],
     highlights: [
-      '从出村到三段教学，再到三波敌人与心控演出，完整走完一遍基础流程。',
+      '出村、三段教学、三波敌人，再加上心控演出，基础流程在这一章走完。',
       '可操作角色为阿廖沙与沃雅妮莎，两人各有自己的技能组。',
       '教学章按剧本生成与回收专属靶子，讲解移动、副武器与主武器。',
       '6 段剧本加尾声，3 波敌人，歼灭型结束条件由剧本 gate 放行。',
@@ -230,13 +230,13 @@ export const chapterExtras = {
     ],
   },
   'betegale-lake': {
-    tagline: '带着八十名倒地幸存者，活着走到撤离区。',
+    tagline: '雪原上躺着八十个人。能带几个走到撤离区，看你的。',
     tags: ['营救', '第二章'],
     highlights: [
       '80 名倒地幸存者分散在雪原上，6 名巡逻兵绕湖巡逻。',
       '抱起幸存者只花 0 AP，需要正交相邻；走进撤离区才算获救。',
       '营救 3 人通关，6 人优秀，9 人完美，结算页给出对应评价。',
-      '固定种子生成的地图与逐字节复现校验，9 段剧本从开场一路演到战后。',
+      '地图由固定种子生成，可逐字节复现。9 段剧本从开场演到战后。',
     ],
     screenshots: [
       { id: 'chapter-shot-1', caption: '雪原、湖泊与撤离区', meta: 'PLACEHOLDER / BETEGALE LAKE 01' },
@@ -264,7 +264,7 @@ export const chapterExtras = {
       '5 人锁定出战：耶利米亚、西蒙、维萨戈、叶甫格尼雅与薇斯纳。',
       '9 个角色技能覆盖掷网、翔闪、专注、沧桑、腾挪、劫越与来去无踪等。',
       '训练假人按章生成与回收，部分假人会用统一开火链还击。',
-      '8 段剧本，3 波敌人，战后以一支结尾 MV 收束，难度为 hard。',
+      '8 段剧本，3 波敌人，难度 hard。打完还有一段结尾 MV。',
     ],
     screenshots: [
       { id: 'chapter-shot-1', caption: '特训课：掷网与假人', meta: 'PLACEHOLDER / TRAINING CAMP II 01' },
@@ -281,7 +281,7 @@ export const chapterExtras = {
       '6 波敌人，7 段剧本，难度为 epic。',
     ],
     spoiler: true,
-    spoilerNote: '本页包含第五章的登场角色、BOSS 与剧情摘要，已默认折叠。点击展开即会看到剧透。',
+    spoilerNote: '本页有第五章的登场角色、BOSS 与剧情摘要，默认折叠。展开就会看到剧透。',
     screenshots: [
       { id: 'chapter-shot-1', caption: '冬宫三合一地图', meta: 'PLACEHOLDER / THE AVENGERS 01' },
       { id: 'chapter-shot-2', caption: 'BOSS 薇斯纳 Alter', meta: 'PLACEHOLDER / THE AVENGERS 02' },
@@ -298,9 +298,9 @@ export const studio = {
     '> ./run_all_tests.ps1',
   ],
   paragraphs: [
-    'Lunar-Flare Studios 是一个人的工作室。《寂静的春天 / The Silent Spring》的设计、程序、美术统筹、文本与测试由我一个人完成。',
-    '一个人做项目，最稀缺的不是创意，而是让自己不把事情做坏的机制。所以这个项目花了很多时间在建管线上：数据与表现分离、唯一的战斗真相入口、章节隔离、全量并行门禁、真实点击验收、存档对拍。它们不好看，但能让我在第五个章节落地之后，仍然敢改第一关的代码。',
-    '我把过程尽量公开地写在开发日志里，也把可验证的数字放在这里。数据本身会说话。',
+    'Lunar-Flare Studios 只有我一个人。《寂静的春天 / The Silent Spring》的设计、程序、美术统筹、文本和测试，都是我在做。',
+    '一个人做项目，缺的往往不是点子，是拦住自己别把东西改坏的办法。所以这个项目很多时间花在管线上：数据和表现分开，开火只留一个入口，章节之间互相隔离，提交前跑全量测试、真实点击验收和存档对拍。这些东西不好看，但第五章做完之后我还敢回头改第一章的代码，靠的就是它们。',
+    '过程写在开发日志里，测试数字直接摆在页面上，都可以自己核对。',
   ],
 };
 
@@ -420,7 +420,7 @@ export const faqGroups = [
   {
     id: 'license', title: '许可与素材',
     items: [
-      { q: '使用了哪些开源字体？', a: '<p>中文使用思源黑体，英文与数字使用 JetBrains Mono，游戏引文使用霞鹜文楷轻便版，均为 SIL OFL 1.1 许可。许可全文见<a href="../credits/">制作与致谢</a>。</p>' },
+      { q: '使用了哪些开源字体？', a: '<p>中文标题用思源宋体，正文用思源黑体，英文和数字用 Bebas Neue 与 JetBrains Mono，诗篇引文用霞鹜文楷轻便版。都是 SIL OFL 1.1 许可，全文见<a href="../credits/">制作与致谢</a>。</p>' },
       { q: '游戏素材可以转载吗？', a: '<p>除开源字体外，项目中的美术、音频等素材暂未附开源许可证。如需引用请先联系作者。</p>' },
       { q: '网站会收集数据吗？', a: '<p>不会。站点没有分析脚本、没有 Cookie、没有外部请求；开场动画只在当前浏览器会话保存一个已播放标记。</p>' },
     ],
@@ -440,7 +440,7 @@ export const credits = {
     },
     {
       title: '字体许可', en: 'FONTS',
-      html: '<ul><li>Source Han Sans CN Regular 与 Bold：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/SourceHanSans-OFL.txt">SourceHanSans-OFL.txt</a></li><li>JetBrains Mono Regular、Medium 与 Bold：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/JetBrainsMono-OFL.txt">JetBrainsMono-OFL.txt</a></li><li>LXGW WenKai Lite：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/LXGWWenKaiLite-OFL.txt">LXGWWenKaiLite-OFL.txt</a></li></ul>',
+      html: '<ul><li>Source Han Sans CN Regular 与 Bold：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/SourceHanSans-OFL.txt">SourceHanSans-OFL.txt</a></li><li>Source Han Serif CN SemiBold 与 Bold：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/SourceHanSerif-OFL.txt">SourceHanSerif-OFL.txt</a></li><li>Bebas Neue：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/BebasNeue-OFL.txt">BebasNeue-OFL.txt</a></li><li>JetBrains Mono Regular、Medium 与 Bold：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/JetBrainsMono-OFL.txt">JetBrainsMono-OFL.txt</a></li><li>LXGW WenKai Lite：SIL OFL 1.1，许可全文见 <a href="../fonts/licenses/LXGWWenKaiLite-OFL.txt">LXGWWenKaiLite-OFL.txt</a></li></ul>',
     },
     {
       title: '游戏素材', en: 'GAME ASSETS',

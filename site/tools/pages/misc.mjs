@@ -80,7 +80,7 @@ export function buildStudio(emit) {
     + '</ul>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '工作室' }])
-    + pageHeader({ eyebrow: '08 // STUDIO', title: '关于工作室', sub: 'LUNAR-FLARE STUDIOS / SOLO DEVELOPER', summary: '一个人的工作室，以及让一个人能维护五个章节的工程方法。' })
+    + pageHeader({ eyebrow: '08 // STUDIO', title: '关于工作室', sub: 'LUNAR-FLARE STUDIOS / SOLO DEVELOPER', summary: '一个人做游戏，也一个人搭检查。这里写了我怎么让五个章节互不拖累。' })
     + '<div style="height: 20px;"></div>'
     + '<div class="studio-grid reveal">'
     + termWindow('~/lunar-flare/whoami', whoami)
@@ -96,7 +96,7 @@ export function buildStudio(emit) {
     + '<div class="aside-box"><h3>当前状态 / STATUS</h3><p class="small" style="margin:0; line-height:1.9;">版本：v' + esc(f.site_version) + '<br>构建日期：' + esc(f.build_date) + '<br>章节：5 / 5 可玩<br>质量门禁：全量通过</p></div>'
     + '</div></aside></div>'
     + '</div>';
-  emit(route, '关于工作室', '关于 Lunar-Flare Studios：一个人的工作室，以及数据驱动、唯一真相、章节隔离与全量门禁。', main);
+  emit(route, '关于工作室', '关于 Lunar-Flare Studios：一个人做游戏，也一个人搭检查；数据驱动、唯一真相、章节隔离和全量门禁。', main);
 }
 
 export function buildStack(emit) {
@@ -119,7 +119,7 @@ export function buildStack(emit) {
   const body = STACK.map((s) => '<section class="block reveal" id="' + esc(s.id) + '">' + blockHead(s.no, s.title, s.en) + s.html + '</section>').join('');
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '工作室', route: 'studio' }, { label: '技术与架构' }])
-    + pageHeader({ eyebrow: '09 // STACK AND ARCHITECTURE', title: '技术与架构', sub: 'ENGINEERING NOTES', summary: '面向开发者与极客读者的技术档案：五层架构、单一战斗真相、章节隔离、质量门禁、存档系统与界面资产管线。' })
+    + pageHeader({ eyebrow: '09 // STACK AND ARCHITECTURE', title: '技术与架构', sub: 'ENGINEERING NOTES', summary: '给想看实现的人：五层架构、开火链为什么只有一条、章节怎么隔离、提交前跑哪些检查，以及存档和界面素材怎么管。' })
     + '<div style="height: 20px;"></div>'
     + strip
     + '<div style="height: 26px;"></div>'
@@ -169,7 +169,6 @@ export function buildNotFound(emit) {
     + '<p class="lede">' + esc(NOT_FOUND.body) + '</p>'
     + '<div class="hero-actions"><a class="btn btn-primary" href="/Genshin_chess/"><span class="idx">[ 01 ]</span>返回首页</a><a class="btn btn-ghost" href="/Genshin_chess/intro/"><span class="idx">[ 02 ]</span>游戏介绍</a></div>'
     + '</div>'
-    + '<pre class="code-block" style="max-width: 620px;"><code><span class="prompt">&gt;</span> cd ./\n<span class="err">404</span>  /index.html\n<span class="prompt">&gt;</span> _</code></pre>'
     + '</div>';
   emit('', '404', '页面未找到。', main, { noRoute: true, outFile: '404.html', base: '/Genshin_chess/' });
 }

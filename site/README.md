@@ -15,6 +15,7 @@
 - 素材预处理：`python site/tools/prepare_assets.py`（把 16 张官方剧情插画与界面背景压成 WebP，重生成 27 张 420px 头像，更新 asset_manifest.json）
 - 字体子集化：先 build，再 `python site/tools/subset_fonts.py`，再 build（新增用字后需重跑；包含思源宋体 SemiBold/Bold、思源黑体、Bebas Neue、JetBrains Mono、霞鹜文楷）
 - 或直接 `cd site && npm run build:all`（package.json 只是把上述命令串起来）
+- 导出文案总表：`node site/tools/export_copy_sheet.mjs`（生成 `doc/GitHubPages_文案总表.md`，供人工修改后回填；会覆盖旧文件）
 
 ## 硬性规则
 

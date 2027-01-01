@@ -28,7 +28,7 @@ export function buildIntro(emit) {
     + '<div class="note-date">数据来源：campaign.json / content_manifest.json / game/data 目录构建期生成。测量日期 ' + esc(facts.measured_at) + '。</div>'
     + relatedLinks(route, [['玩法与系统', 'intro/gameplay'], ['章节索引', 'intro/chapters'], ['角色与敌人', 'intro/characters'], ['幕后工作室', 'studio']])
     + '</div>';
-  emit(route, '游戏介绍', '《寂静的春天 / The Silent Spring》游戏介绍：2D 网格战棋，RimWorld 的信息密度与 X-COM 的操作节奏，自研行动栈规则与同场景叙事。', main);
+  emit(route, '游戏介绍', '《寂静的春天 / The Silent Spring》游戏介绍：2D 平面网格战棋。战斗节奏学 X-COM，信息密度学 RimWorld；行动栈规则、叙事、存档和界面都是自己写的。', main);
 }
 
 export function buildGameplay(emit) {
@@ -43,7 +43,7 @@ export function buildGameplay(emit) {
   const body = GAMEPLAY.sections.map((s) => '<section class="block reveal" id="' + esc(s.id) + '">' + blockHead(s.no, s.title, s.en) + s.html + '</section>').join('');
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '玩法与系统' }])
-    + pageHeader({ eyebrow: '02 // GAMEPLAY AND SYSTEMS', title: '玩法与系统', sub: 'RULES, DICE AND CHAINS', summary: '十个主题，把棋盘上发生的事情讲清楚：行动经济、开火链、掩体与探身、反应、状态、技能、结束条件、存档与操作。' })
+    + pageHeader({ eyebrow: '02 // GAMEPLAY AND SYSTEMS', title: '玩法与系统', sub: 'RULES, DICE AND CHAINS', summary: '十个主题：回合与行动经济、开火链、掩体与探身、回合外反应、Hediff、技能、关卡结束条件、存档与暂停、操作方式、数据驱动与可复现。' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + '<div class="detail-grid"><div class="detail-main">' + body + '<div class="note-date">规则细节以游戏内当前版本为准。数据与规则来源：doc/战棋战斗机制.md、ARCHITECTURE.md、README.md。</div>' + relatedLinks(route, [['角色与敌人', 'intro/characters'], ['章节索引', 'intro/chapters'], ['获取', 'download']]) + '</div>' + toc + '</div>'
@@ -185,7 +185,7 @@ export function buildCharacters(emit) {
     + '</div>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '角色与敌人' }])
-    + pageHeader({ eyebrow: '04 // ROSTER', title: '角色与敌人', sub: 'PLAYABLE CAST AND ENEMIES', summary: '档案由 game/data/units 与 data/skills 在构建期生成。27 条带图鉴条目的单位拥有独立档案页；未收录的单位只在相关章节出现。', image: asset(route, 'assets/gallery/vodyanitsa_alignment_2.webp'), imageAlt: '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。', imageCaption: '群像 / 可操作角色与敌人档案' })
+    + pageHeader({ eyebrow: '04 // ROSTER', title: '角色与敌人', sub: 'PLAYABLE CAST AND ENEMIES', summary: '档案由 game/data/units 与 data/skills 在构建期生成。图鉴里的 27 个单位各有一页，其余单位只在相关章节出现。', image: asset(route, 'assets/gallery/vodyanitsa_alignment_2.webp'), imageAlt: '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。', imageCaption: '群像 / 可操作角色与敌人档案' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + strip
