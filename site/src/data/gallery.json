@@ -15,6 +15,20 @@
       ]
     },
     {
+      "id": "g-vesna-alter",
+      "status": "ready",
+      "src": "assets/gallery/vesna_alter_keyart.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "战场上，戴军帽的金发带翼女子举起长剑，身后是举着紫光盾牌的军队与燃烧的城池。",
+      "caption": "复仇者们",
+      "meta": "KEY VISUAL / CHAPTER 05",
+      "tags": [
+        "主视觉",
+        "第五章"
+      ]
+    },
+    {
       "id": "g-vodyanitsa-alignment-2",
       "status": "ready",
       "src": "assets/gallery/vodyanitsa_alignment_2.webp",
@@ -24,7 +38,7 @@
       "caption": "广场上的歌声",
       "meta": "KEY VISUAL / FROST AND WINGS",
       "tags": [
-        "剧情插画",
+        "主视觉",
         "群像"
       ]
     },
@@ -39,7 +53,175 @@
       "meta": "STORY SCENE / THE PALACE",
       "tags": [
         "剧情插画",
-        "场景"
+        "第五章"
+      ]
+    },
+    {
+      "id": "g-fairy-village-2",
+      "status": "ready",
+      "src": "assets/gallery/fairy_village_2.webp",
+      "width": 1400,
+      "height": 902,
+      "alt": "木屋里，蓝发妖精们与村民围在炉火旁交谈，窗外是雪景。",
+      "caption": "炉火旁的人们",
+      "meta": "STORY SCENE / THE HEARTH",
+      "tags": [
+        "剧情插画",
+        "群像"
+      ]
+    },
+    {
+      "id": "g-alyosha-2",
+      "status": "ready",
+      "src": "assets/gallery/alyosha_2.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "木屋卧室里，蓝发女子坐在床边给男孩读书，炉火温暖，窗外落雪。",
+      "caption": "睡前故事",
+      "meta": "STORY SCENE / BEDTIME",
+      "tags": [
+        "剧情插画",
+        "角色"
+      ]
+    },
+    {
+      "id": "g-alyosha-3",
+      "status": "ready",
+      "src": "assets/gallery/alyosha_3.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "蓝发女子坐在床边翻开书本，男孩靠在她身旁，壁炉映亮木屋。",
+      "caption": "炉边的书页",
+      "meta": "STORY SCENE / THE BOOK",
+      "tags": [
+        "剧情插画",
+        "角色"
+      ]
+    },
+    {
+      "id": "g-alyosha-1",
+      "status": "ready",
+      "src": "assets/gallery/alyosha_1.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "雪后的小路上，棕色头发、背着行囊的男孩独自向前走，身后是积雪的树林与木栅栏。",
+      "caption": "雪原上的少年",
+      "meta": "STORY SCENE / THE JOURNEY",
+      "tags": [
+        "剧情插画",
+        "第一章"
+      ]
+    },
+    {
+      "id": "g-settle-1",
+      "status": "ready",
+      "src": "assets/gallery/settle_1.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "木屋中蓝发女子坐在床沿，门口站着另一位发光的妖精，壁炉燃烧。",
+      "caption": "雪夜的访客",
+      "meta": "CHAPTER ENDING / SETTLE 01",
+      "tags": [
+        "章节CG",
+        "角色"
+      ]
+    },
+    {
+      "id": "g-settle-2",
+      "status": "ready",
+      "src": "assets/gallery/settle_2.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "晴朗的村庄草地上，金发妖精站在草垛与弓箭靶前，几名村民坐在草垛上观看。",
+      "caption": "训练场",
+      "meta": "CHAPTER ENDING / SETTLE 02",
+      "tags": [
+        "章节CG",
+        "训练"
+      ]
+    },
+    {
+      "id": "g-settle-3",
+      "status": "ready",
+      "src": "assets/gallery/settle_3.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "村庄训练场的草地上，金发妖精张开翅膀，守卫和村民带着盾牌与装备站在一旁。",
+      "caption": "演习之后",
+      "meta": "CHAPTER ENDING / SETTLE 03",
+      "tags": [
+        "章节CG",
+        "训练"
+      ]
+    },
+    {
+      "id": "g-settle-4",
+      "status": "ready",
+      "src": "assets/gallery/settle_4.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "木屋里众人围坐在长桌旁，桌上摆满餐点，蓝发与金发妖精坐在中间。",
+      "caption": "长桌旁",
+      "meta": "CHAPTER ENDING / SETTLE 04",
+      "tags": [
+        "章节CG",
+        "群像"
+      ]
+    },
+    {
+      "id": "g-vesna-2",
+      "status": "ready",
+      "src": "assets/gallery/vesna_2.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "木屋窗前，金发与蓝发两位妖精坐在圆桌旁喝茶，桌上摆着茶壶与点心。",
+      "caption": "茶与旧事",
+      "meta": "STORY SCENE / VESNA",
+      "tags": [
+        "剧情插画",
+        "角色"
+      ]
+    },
+    {
+      "id": "g-vesna-alyosha",
+      "status": "ready",
+      "src": "assets/gallery/vesna_alyosha.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "昏暗的废墟中，金发带翼女子持剑与几名披着斗篷的人对峙。",
+      "caption": "废墟中的对峙",
+      "meta": "STORY SCENE / THE RUINS",
+      "tags": [
+        "剧情插画",
+        "第五章"
+      ]
+    },
+    {
+      "id": "g-vodyanitsa-alignment",
+      "status": "ready",
+      "src": "assets/gallery/vodyanitsa_alignment.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "夜色中的木屋里，蓝发女子坐在书桌后与几位带翅膀的村民交谈，台灯照亮桌面。",
+      "caption": "书桌前的约定",
+      "meta": "STORY SCENE / THE ACCORD",
+      "tags": [
+        "剧情插画",
+        "群像"
+      ]
+    },
+    {
+      "id": "g-vodyanitsa-novel",
+      "status": "ready",
+      "src": "assets/gallery/vodyanitsa_novel.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "温暖灯下，蓝发女子坐在书桌前写信，茶杯冒着热气，壁炉里燃着火。",
+      "caption": "灯下的手稿",
+      "meta": "STORY SCENE / THE MANUSCRIPT",
+      "tags": [
+        "剧情插画",
+        "角色"
       ]
     },
     {

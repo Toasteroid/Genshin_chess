@@ -3,46 +3,11 @@
   "note": "Web-optimized copies of project-owned official assets. Source paths are repo-relative.",
   "items": [
     {
-      "out": "assets/hero/fairy_village_1.webp",
-      "source": "game/assets/ui/story/Fairy_Village_1.png",
-      "kind": "hero",
+      "out": "assets/avatars/Vesna_alter.webp",
+      "source": "game/assets/ui/avatar/avatar_pic/Vesna_Alter.png",
+      "kind": "avatar",
       "license": "project-owned",
-      "note": "第一章 妖精村官方剧情插画"
-    },
-    {
-      "out": "assets/gallery/fairy_village_1.webp",
-      "source": "game/assets/ui/story/Fairy_Village_1.png",
-      "kind": "gallery",
-      "license": "project-owned",
-      "note": "第一章 妖精村官方剧情插画"
-    },
-    {
-      "out": "assets/gallery/vodyanitsa_alignment_2.webp",
-      "source": "game/assets/ui/story/Vodyanitsa_Alignment_2.png",
-      "kind": "gallery",
-      "license": "project-owned",
-      "note": "官方剧情群像插画"
-    },
-    {
-      "out": "assets/gallery/militia_brokein.webp",
-      "source": "game/assets/ui/story/Militia_brokein.png",
-      "kind": "gallery",
-      "license": "project-owned",
-      "note": "官方剧情插画"
-    },
-    {
-      "out": "assets/gallery/lunar_flare_splash_bg.webp",
-      "source": "game/assets/ui/splash/lunar_flare_splash_bg.png",
-      "kind": "gallery",
-      "license": "project-owned",
-      "note": "Lunar-Flare Studios 启动画面背景"
-    },
-    {
-      "out": "assets/gallery/ui_bg_level_select.webp",
-      "source": "game/assets/ui/kit/ui_bg_level_select.png",
-      "kind": "gallery",
-      "license": "project-owned",
-      "note": "选关界面背景"
+      "note": "Vesna_alter 头像（游戏图鉴头像优化版）"
     },
     {
       "out": "assets/avatars/alyosha.webp",
@@ -206,13 +171,6 @@
       "note": "vesna 头像（游戏图鉴头像优化版）"
     },
     {
-      "out": "assets/avatars/Vesna_alter.webp",
-      "source": "game/assets/ui/avatar/avatar_pic/Vesna_Alter.png",
-      "kind": "avatar",
-      "license": "project-owned",
-      "note": "Vesna_alter 头像（游戏图鉴头像优化版）"
-    },
-    {
       "out": "assets/avatars/visage.webp",
       "source": "game/assets/ui/avatar/avatar_pic/Visage-strike.png",
       "kind": "avatar",
@@ -232,6 +190,132 @@
       "kind": "avatar",
       "license": "project-owned",
       "note": "yevgeniya 头像（游戏图鉴头像优化版）"
+    },
+    {
+      "out": "assets/gallery/alyosha_1.webp",
+      "source": "game/assets/ui/story/Alyosha_1.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Alyosha_1"
+    },
+    {
+      "out": "assets/gallery/alyosha_2.webp",
+      "source": "game/assets/ui/story/Alyosha_2.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Alyosha_2"
+    },
+    {
+      "out": "assets/gallery/alyosha_3.webp",
+      "source": "game/assets/ui/story/Alyosha_3.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Alyosha_3"
+    },
+    {
+      "out": "assets/gallery/fairy_village_1.webp",
+      "source": "game/assets/ui/story/Fairy_Village_1.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Fairy_Village_1"
+    },
+    {
+      "out": "assets/gallery/fairy_village_2.webp",
+      "source": "game/assets/ui/story/Fairy_Village_2.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Fairy_Village_2"
+    },
+    {
+      "out": "assets/gallery/lunar_flare_splash_bg.webp",
+      "source": "game/assets/ui/splash/lunar_flare_splash_bg.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Lunar-Flare Studios 启动画面背景"
+    },
+    {
+      "out": "assets/gallery/militia_brokein.webp",
+      "source": "game/assets/ui/story/Militia_brokein.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Militia_brokein"
+    },
+    {
+      "out": "assets/gallery/settle_1.webp",
+      "source": "game/assets/ui/story/settle_1.jpg",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "settle_1"
+    },
+    {
+      "out": "assets/gallery/settle_2.webp",
+      "source": "game/assets/ui/story/settle_2.jpg",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "settle_2"
+    },
+    {
+      "out": "assets/gallery/settle_3.webp",
+      "source": "game/assets/ui/story/settle_3.jpg",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "settle_3"
+    },
+    {
+      "out": "assets/gallery/settle_4.webp",
+      "source": "game/assets/ui/story/settle_4.jpg",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "settle_4"
+    },
+    {
+      "out": "assets/gallery/ui_bg_level_select.webp",
+      "source": "game/assets/ui/kit/ui_bg_level_select.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "选关界面背景"
+    },
+    {
+      "out": "assets/gallery/vesna_2.webp",
+      "source": "game/assets/ui/story/Vesna_2.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Vesna_2"
+    },
+    {
+      "out": "assets/gallery/vesna_alter_keyart.webp",
+      "source": "game/assets/ui/story/Vesna_Alter_keyart.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Vesna_Alter_keyart"
+    },
+    {
+      "out": "assets/gallery/vesna_alyosha.webp",
+      "source": "game/assets/ui/story/Vesna_Alyosha.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Vesna_Alyosha"
+    },
+    {
+      "out": "assets/gallery/vodyanitsa_alignment.webp",
+      "source": "game/assets/ui/story/Vodyanitsa_Alignment.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Vodyanitsa_Alignment"
+    },
+    {
+      "out": "assets/gallery/vodyanitsa_alignment_2.webp",
+      "source": "game/assets/ui/story/Vodyanitsa_Alignment_2.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Vodyanitsa_Alignment_2"
+    },
+    {
+      "out": "assets/gallery/vodyanitsa_novel.webp",
+      "source": "game/assets/ui/story/Vodyanitsa_novel.png",
+      "kind": "gallery",
+      "license": "project-owned",
+      "note": "Vodyanitsa_novel"
     }
   ]
 }

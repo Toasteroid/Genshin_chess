@@ -1,104 +1,66 @@
-/* tokens.css — single source of truth for colors, type, spacing, radius and motion */
-@font-face {
-  font-family: "Source Han Sans CN";
-  src: url("../../fonts/SourceHanSansCN-Regular.woff2") format("woff2");
-  font-weight: 400 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Han Sans CN";
-  src: url("../../fonts/SourceHanSansCN-Bold.woff2") format("woff2");
-  font-weight: 600 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../fonts/JetBrainsMono-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../fonts/JetBrainsMono-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../fonts/JetBrainsMono-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "LXGW WenKai Lite";
-  src: url("../../fonts/LXGWWenKaiLite-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* tokens.css — design tokens and self-hosted fonts (single source of colour truth)
+   Direction: Frost Cinema (cinematic key art + frost-paper editorial), 2027-01-01 v5 */
+@font-face { font-family: "Source Han Serif CN"; src: url("../../fonts/SourceHanSerifCN-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Han Serif CN"; src: url("../../fonts/SourceHanSerifCN-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Han Sans CN"; src: url("../../fonts/SourceHanSansCN-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Han Sans CN"; src: url("../../fonts/SourceHanSansCN-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bebas Neue"; src: url("../../fonts/BebasNeue-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../fonts/JetBrainsMono-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "LXGW WenKai Lite"; src: url("../../fonts/LXGWWenKaiLite-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 :root {
-  --bg-void: #040912;
-  --night-0: #07182B;
-  --night-1: #0A1F36;
-  --night-2: #12314D;
+  /* ink + night */
+  --night-0: #050D17;
+  --ink-0: #050D17;
+  --ink-1: #081522;
+  --ink-2: #0B1D2E;
+  --ink-3: #12314D;
+  --ink-4: #1B4263;
+  /* frost paper */
+  --paper-0: #EDF1F3;
+  --paper-1: #E4EAEE;
+  --paper-2: #F6F8F9;
+  --text-0: #0B1620;
+  --text-1: #354654;
+  --text-2: #6A7A86;
+  /* light on dark */
   --star-0: #F4FBFF;
-  --star-1: #C7D8E8;
-  --muted: #7A93AA;
-  --star-2: #BAC9FF;
-  --signal: #7FD4FF;
-  --signal-strong: #2F7BFF;
-  --ok: #6FE0B0;
-  --warn: #F4E5B1;
-  --err: #FF7A8A;
-  --danger-ink: #6E1B24;
-  --danger-line: #8E2A34;
-  --line: rgba(127, 212, 255, 0.22);
-  --line-strong: rgba(127, 212, 255, 0.48);
-  --line-soft: rgba(244, 251, 255, 0.12);
-  --grid: rgba(127, 212, 255, 0.07);
-  --panel-top: rgba(12, 36, 60, 0.78);
-  --panel-bottom: rgba(7, 24, 43, 0.62);
-  --panel-solid: #0A1A2C;
-  --panel-border: rgba(244, 251, 255, 0.14);
-  --glow: rgba(127, 212, 255, 0.18);
-  --cyan-a04: rgba(127, 212, 255, 0.04);
-  --cyan-a08: rgba(127, 212, 255, 0.08);
-  --cyan-a16: rgba(127, 212, 255, 0.16);
-  --cyan-a32: rgba(127, 212, 255, 0.32);
-  --overlay-0: rgba(4, 9, 18, 0);
-  --overlay-60: rgba(4, 9, 18, 0.6);
-  --overlay-85: rgba(4, 9, 18, 0.86);
-  --overlay-96: rgba(4, 9, 18, 0.96);
-  --ink-on-cyan: #04121F;
-  --line-vodyanitsa: #4AA8FF;
-  --line-vesna: #6FE0B0;
-  --line-odette: #C78BFF;
-  --radius: 8px;
-  --radius-sm: 4px;
-  --border: 1px solid var(--panel-border);
-  --shadow: 0 16px 40px rgba(2, 8, 18, 0.45);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-  --font-cn: "Source Han Sans CN", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-kai: "LXGW WenKai Lite", "LXGW WenKai", cursive;
-  --content-max: 1200px;
-  --text-max: 70ch;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 140ms;
-  --dur-mid: 220ms;
-  --dur-slow: 520ms;
+  --star-1: #D2E1EC;
+  --star-2: #93A9B9;
+  /* accents */
+  --cyan: #7FD4FF;
+  --cyan-deep: #0C7FB7;
+  --cyan-ink: #074560;
+  --gold: #D9C59D;
+  --gold-soft: #F1E4BC;
+  --red: #B12F3E;
+  --green: #66C6A4;
+  --amber: #D9A441;
+  /* lines + translucency */
+  --line-dark: rgba(244, 251, 255, 0.18);
+  --line-dark-soft: rgba(244, 251, 255, 0.1);
+  --line-paper: rgba(11, 22, 32, 0.16);
+  --line-paper-soft: rgba(11, 22, 32, 0.08);
+  --overlay-0: rgba(5, 13, 23, 0);
+  --overlay-1: rgba(5, 13, 23, 0.55);
+  --overlay-2: rgba(5, 13, 23, 0.86);
+  --overlay-3: rgba(5, 13, 23, 0.96);
+  --tint-paper: rgba(11, 22, 32, 0.04);
+  --ok: #66C6A4;
+  --warn: #D9A441;
+  /* type */
+  --font-serif: "Source Han Serif CN", "Songti SC", "SimSun", serif;
+  --font-sans: "Source Han Sans CN", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-display: "Bebas Neue", "Arial Narrow", "Impact", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --font-kai: "LXGW WenKai Lite", "KaiTi", serif;
+  /* metrics */
+  --wrap: 1240px;
+  --gutter: clamp(18px, 4vw, 56px);
+  --header-h: 72px;
+  --radius: 0px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.45s;
 }

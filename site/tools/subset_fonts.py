@@ -39,6 +39,9 @@ jobs = [
     (TMP / "JetBrainsMono-Medium.ttf", FONTS / "JetBrainsMono-Medium.woff2"),
     (TMP / "JetBrainsMono-Bold.ttf", FONTS / "JetBrainsMono-Bold.woff2"),
     (ROOT / "game/assets/fonts/LXGWWenKaiLite-Regular.ttf", FONTS / "LXGWWenKaiLite-Regular.woff2"),
+    (ROOT / "game/assets/fonts/SourceHanSerifCN-SemiBold.otf", FONTS / "SourceHanSerifCN-SemiBold.woff2"),
+    (TMP / "SourceHanSerifCN-Bold.otf", FONTS / "SourceHanSerifCN-Bold.woff2"),
+    (ROOT / "game/assets/fonts/BebasNeue-Regular.ttf", FONTS / "BebasNeue-Regular.woff2"),
 ]
 for src, dst in jobs:
     if not src.exists():

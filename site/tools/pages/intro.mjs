@@ -4,7 +4,7 @@ import {
   esc, link, asset, numberFmt, breadcrumbs, subnav, pageHeader, sectionHead, placeholder, relatedLinks,
   primaryChapterClear, roleLabel, elementLabel, clean,
 } from '../lib/core.mjs';
-import { chapterRow, unitCard, spoilerBlock, blockHead, statStrip, placeholderFigure } from '../lib/ui.mjs';
+import { chapterRow, unitCard, spoilerBlock, blockHead, statStrip, placeholderFigure, chapterArt } from '../lib/ui.mjs';
 
 export function buildIntro(emit) {
   const route = 'intro';
@@ -19,7 +19,7 @@ export function buildIntro(emit) {
   const blocks = INTRO.blocks.map((b) => '<section class="block reveal" id="' + esc(b.id) + '">' + blockHead(b.no, b.title, b.en) + b.html + '</section>').join('');
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍' }])
-    + pageHeader({ eyebrow: '01 // GAME OVERVIEW', title: '游戏介绍', sub: 'THE SILENT SPRING / OVERVIEW', summary: INTRO.lead, meta: INTRO.meta })
+    + pageHeader({ eyebrow: '01 // GAME OVERVIEW', title: '游戏介绍', sub: 'THE SILENT SPRING / OVERVIEW', summary: INTRO.lead, meta: INTRO.meta, image: asset(route, 'assets/gallery/fairy_village_1.webp'), imageAlt: '雪中的妖精村，蓝发女子拥抱长着翅膀的男孩。', imageCaption: '妖精村 / 第一章' })
     + subnav(route)
     + '<div style="height: 26px;"></div>'
     + strip
@@ -59,7 +59,7 @@ export function buildChapters(emit) {
     + '<p class="small muted" style="margin: 10px 0 0;">解锁关系由 campaign.json 的 requires 推导：前一章通关后解锁下一章。两条预留线的关卡内容尚未公开。</p></div>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '章节' }])
-    + pageHeader({ eyebrow: '03 // CHAPTER INDEX', title: '章节索引', sub: 'FIVE PLAYABLE CHAPTERS', summary: '五章按顺序解锁，从妖精村的教学一路走到冬宫的决战。每章的类型、地图尺寸、波次与登场角色由游戏数据在构建期生成。' })
+    + pageHeader({ eyebrow: '03 // CHAPTER INDEX', title: '章节索引', sub: 'FIVE PLAYABLE CHAPTERS', summary: '五章按顺序解锁，从妖精村的教学一路走到冬宫的决战。每章的类型、地图尺寸、波次与登场角色由游戏数据在构建期生成。', image: asset(route, 'assets/gallery/vesna_alter_keyart.webp'), imageAlt: '战场上，戴军帽的带翼女子举起长剑，身后是军队与燃烧的城池。', imageCaption: '五章战役 / 从妖精村到冬宫' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + routeMap
@@ -148,7 +148,7 @@ export function buildChapterPages(emit) {
       + '</div>';
     const main = '<div class="wrap">'
       + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '章节', route: 'intro/chapters' }, { label: title }])
-      + pageHeader({ eyebrow: 'VOL.' + String(c.index).padStart(2, '0') + ' / CHAPTER', title, sub: c.en, summary: ex.tagline || '', meta })
+      + pageHeader({ eyebrow: 'VOL.' + String(c.index).padStart(2, '0') + ' / CHAPTER', title, sub: c.en, summary: ex.tagline || '', meta, image: asset(route, chapterArt(c.slug).img), imageAlt: chapterArt(c.slug).alt, imageCaption: title + ' / 官方剧情插画' })
       + subnav(route)
       + '<div style="height: 18px;"></div>'
       + stats
@@ -185,7 +185,7 @@ export function buildCharacters(emit) {
     + '</div>';
   const main = '<div class="wrap">'
     + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '角色与敌人' }])
-    + pageHeader({ eyebrow: '04 // ROSTER', title: '角色与敌人', sub: 'PLAYABLE CAST AND ENEMIES', summary: '档案由 game/data/units 与 data/skills 在构建期生成。27 条带图鉴条目的单位拥有独立档案页；未收录的单位只在相关章节出现。' })
+    + pageHeader({ eyebrow: '04 // ROSTER', title: '角色与敌人', sub: 'PLAYABLE CAST AND ENEMIES', summary: '档案由 game/data/units 与 data/skills 在构建期生成。27 条带图鉴条目的单位拥有独立档案页；未收录的单位只在相关章节出现。', image: asset(route, 'assets/gallery/vodyanitsa_alignment_2.webp'), imageAlt: '夕阳下的广场，蓝发歌手站在木箱上歌唱，周围是妖精与村民。', imageCaption: '群像 / 可操作角色与敌人档案' })
     + subnav(route)
     + '<div style="height: 20px;"></div>'
     + strip
@@ -264,9 +264,19 @@ export function buildCharacterPages(emit) {
       + (prev ? '<a href="' + link(route, 'intro/characters/' + prev.id) + '"><span class="lab">PREV ARCHIVE</span><span>' + esc(prev.displayName) + '</span></a>' : '<span class="empty"></span>')
       + (next ? '<a class="next" href="' + link(route, 'intro/characters/' + next.id) + '"><span class="lab">NEXT ARCHIVE</span><span>' + esc(next.displayName) + '</span></a>' : '<span class="empty"></span>')
       + '</div>';
+    const stage = '<header class="unit-stage">'
+      + '<img class="us-cover" src="' + asset(route, u.avatar) + '" alt="" width="420" height="420">'
+      + '<span class="us-veil" aria-hidden="true"></span>'
+      + '<div class="wrap us-inner">'
+      + '<div class="us-copy"><div class="eyebrow">ARCHIVE // ' + esc(u.id.toUpperCase()) + ' / ' + (u.group === 'playable' ? 'PLAYABLE' : 'ENEMY') + '</div>'
+      + '<h1>' + esc(u.displayName) + '</h1><div class="us-en">' + esc(u.nameEn) + '</div>'
+      + '<div class="page-meta us-meta">' + meta.map(([k, v]) => '<span class="chip">' + esc(k) + ' / ' + esc(v) + '</span>').join('') + '</div>'
+      + '<a class="us-back" href="' + link(route, 'intro/characters') + '"><span aria-hidden="true">←</span> 返回档案索引</a></div>'
+      + '<figure class="us-portrait"><img src="' + asset(route, u.avatar) + '" alt="' + esc(u.displayName) + ' 头像" width="420" height="420"></figure>'
+      + '</div></header>';
     const main = '<div class="wrap">'
       + breadcrumbs(route, [{ label: '游戏介绍', route: 'intro' }, { label: '角色与敌人', route: 'intro/characters' }, { label: u.displayName }])
-      + pageHeader({ eyebrow: 'ARCHIVE // ' + u.id.toUpperCase(), title: u.displayName, sub: u.nameEn, summary: '', meta })
+      + stage
       + subnav(route)
       + '<div style="height: 18px;"></div>'
       + '<div class="detail-grid"><div class="detail-main">' + content + pager

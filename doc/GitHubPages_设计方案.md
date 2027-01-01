@@ -1,11 +1,12 @@
-# GitHub Pages 设计方案（v4 · 寒霜终端 · 多页面编排 + 网页 Splash + 预览版实现记录）
+# GitHub Pages 设计方案（v5 · 霜夜映画 · 多页面编排 + 网页 Splash + 视觉迁移记录）
 
-> 状态：**设计方案 v4（2027-01-01 修订；v4 已按本方案产出可预览的站点实现，见 §10）**。
+> 状态：**设计方案 v5（2027-01-01 修订；v5 已把视觉方向从「寒霜终端」迁移为「霜夜映画」，见 §11 与《游戏官网设计学习_五站调研与Pages迁移.md》）。**
 > 修订说明：
 > - v1「晨雪星序 · Night-Frost Editorial」（晨雪玻璃 / 书卷 / 宋体 / HFPoet）已被**推翻**；
 > - v2 已定：**科技风格「寒霜终端 · FROST TERMINAL」**、**HFPoet 退出网页方案**、新增**网页 Splash**；
 > - v3 已定：用户确认要「**丰富详尽、各种次级页面（游戏介绍）都做、风格统一**」，且发行包/截图等**先用占位符占着**；据此把单页方案升级为**多页面站点编排**，并补齐逐页大纲、共用外壳、占位符体系、数据单一真相与守卫。
-> - **v4（本版）新增**：① **预览版实现**（`site/`，47 个页面 + 404，零依赖 Node 静态生成器）；② **前端字符硬规则：任何用户可见内容禁用间隔号 U+00B7 与竖线 |**；③ 记录实际目录、构建/守卫命令、预览方式与已知限制（§10）。
+> - v4 已定：① **预览版实现**（`site/`，47 个页面 + 404，零依赖 Node 静态生成器）；② **前端字符硬规则：任何用户可见内容禁用间隔号 U+00B7 与竖线 |**；③ 记录实际目录、构建/守卫命令、预览方式与已知限制（§10）。
+> - **v5（本版）新增**：用户指出 v4「寒霜终端」AI 味太重，要求调研《原神》《少女前线2：追放》《明日方舟》《明日方舟：终末地》《鸣潮》五个游戏官网及其次级页面并迁移。已完成：五站调研学习文档（`doc/游戏官网设计学习_五站调研与Pages迁移.md`）、新视觉方向 **「霜夜映画 / Frost Cinema」**、美学库 style 条目 `ba0eef17-55df-41f4-bc8e-48d76b075cb0`、全站迁移与 4319 项守卫通过（§11）。
 > - 本次只改 GitHub Pages 设计方案，**不改游戏本体 UI 与任何 `game/` 内容**。
 > 依据：项目内 `doc/UI部分专题/`、`game/data/` 实查（campaign / maps / units / skills）+ 本地 `dsh-ui-ux-pro-max` 设计库 + 联网风格调研（见 §8）。
 > 约束：遵守 `AGENTS.md`（§0.3 素材管线、§0.4 大型任务拆分、§12 规则公用/内容私用、§15 禁止平行系统、§8 依赖与边界）与 `CONVENTIONS.md`；不改 `game/`，不在仓库根创建 Godot 项目文件。
@@ -28,7 +29,7 @@
 | **技术路线（v4 调整）** | **预览版实现为零依赖 Node 静态生成器**（`site/tools/sync_content.mjs → build.mjs → check_site.mjs`，只用 Node 内置模块，无需 npm install），`site/` 目录 + GitHub Actions 构建上传 `site/dist`；`/Genshin_chess/` 子路径；不引入 React/Vue、不引入外部 CDN/追踪。Astro 方案保留为后续可选迁移（见 §10） |
 | **站点地址** | `https://toasteroid.github.io/Genshin_chess/` |
 | **无障碍 / 性能底线** | WCAG 2.2 AA、对比度 ≥4.5:1、可见焦点、`prefers-reduced-motion`、LCP <2.5s、CLS <0.1、INP <200ms、每屏 ≤2 个主动效；每页唯一 `title/description/canonical/h1` |
-| **本轮已完成** | 可预览实现：47 个页面 + 404（首页、游戏介绍、玩法与系统、5 章详情、角色/敌人索引 + 27 档案、画廊、开发日志 + 3 篇文章、获取、工作室、技术与架构、FAQ、致谢）；Splash；占位符体系；数据单一真相；字体子集化；站点守卫 3856 项通过（§10） |
+| **当前状态（v5）** | 47 个页面 + 404 已迁移为「霜夜映画」：全幅官方主视觉轮播首屏、纸面编辑式次级页、人物舞台、章节展示台与画廊拼贴；美学库已固化条目；守卫 4319 项通过。以下 v4 列表保留为历史记录：47 个页面 + 404（首页、游戏介绍、玩法与系统、5 章详情、角色/敌人索引 + 27 档案、画廊、开发日志 + 3 篇文章、获取、工作室、技术与架构、FAQ、致谢）；Splash；占位符体系；数据单一真相；字体子集化；站点守卫 4319 项通过（§10） |
 
 ---
 
@@ -936,7 +937,7 @@ site/
 - **零依赖 Node 静态生成器**（不引入 Astro/npm 依赖；`package.json` 只声明脚本）：
   - `site/tools/sync_content.mjs`：读 `game/data/campaign/campaign.json`、`content_manifest.json`、`maps/*.json`、`units/*.json`、`skills/*.json`、`reactions/*.json`、`ui_asset_catalog.json`，生成 `site/src/data/generated/{chapters,units,facts}.json`。
   - `site/tools/build.mjs` + `site/tools/lib/{core,ui}.mjs` + `site/tools/pages/{home,intro,media,misc}.mjs`：生成 47 个页面 + `404.html` + `sitemap.xml` + `robots.txt` 到 `site/dist`。
-  - `site/tools/check_site.mjs`：**3856 项站点守卫**（数据一致性、页面结构、meta、禁用字符、图片 alt/尺寸、本地链接、占位符台账、release 状态、裸 hex、HFPoet、Splash 仅首页、内容源禁用字符、旧数字残留）。
+  - `site/tools/check_site.mjs`：**4319 项站点守卫**（数据一致性、页面结构、meta、禁用字符、图片 alt/尺寸、本地链接、占位符台账、release 状态、裸 hex、HFPoet、Splash 仅首页、内容源禁用字符、旧数字残留）。
   - `site/tools/serve.mjs`：本地预览服务器（支持 `/Genshin_chess/` 前缀，404 也走样式）。
   - `site/tools/prepare_assets.py`（PIL 优化官方素材为 WebP/头像）、`site/tools/subset_fonts.py`（fontTools 子集化 woff2）。
 - **样式与脚本**：`src/styles/tokens.css`（全部设计令牌 + @font-face，唯一颜色真源）、`site.css`（布局与组件）、`splash.css`（仅首页内联）、`src/scripts/app.js`（Splash 跳过/会话、移动菜单、筛选、灯箱）。
@@ -956,7 +957,7 @@ cd site && node tools/serve.mjs
 # 打开 http://127.0.0.1:8899/Genshin_chess/
 ```
 
-- 已在本机验证：首页 Splash（播放、3 秒自动消失、Esc 跳过、会话不重播、次级页不播）、章节/角色/画廊/日志/获取/工作室/FAQ/致谢/404 页面、画廊筛选与灯箱、角色筛选（可操作 10 / 敌人 17）、移动端 500px 宽度布局与全屏菜单、字体子集加载、守卫 3856 项 PASS。
+- 已在本机验证：首页 Splash（播放、3 秒自动消失、Esc 跳过、会话不重播、次级页不播）、章节/角色/画廊/日志/获取/工作室/FAQ/致谢/404 页面、画廊筛选与灯箱、角色筛选（可操作 10 / 敌人 17）、移动端 500px 宽度布局与全屏菜单、字体子集加载、守卫 4319 项 PASS。
 - `.github/workflows/pages.yml` 已就绪：push 到 master 时依次执行 sync → build → check → 上传 `site/dist` 并部署 Pages；**需用户在 GitHub Settings → Pages 把 Source 设为 GitHub Actions 才会线上发布**。
 
 ### 10.3 占位符现状（尚未到位的正式素材）
@@ -974,3 +975,31 @@ cd site && node tools/serve.mjs
 4. 未接入站内搜索/命令面板（设计中的可选 P3）。
 5. 未做真实多浏览器回归（仅本机 Chrome/Edge 内核验证）；未跑 axe 自动化扫描。
 6. 字体子集基于当前站点用字；新增内容后需重跑 `subset_fonts.py` 并重建。
+
+---
+
+## 11. v5 视觉迁移：霜夜映画（Frost Cinema，2027-01-01）
+
+### 11.1 为什么迁移
+
+- 用户评审 v4 预览后明确反馈：「这个前端设计 AI 味太重了」，并要求调研《原神》《少女前线2：追放》《明日方舟》《明日方舟：终末地》《鸣潮》五个游戏官网（含次级页面），落成学习文档并迁移，同时用美学库固化风格。
+- 结论：v4 的「深蓝玻璃 + 青色辉光 + 终端 HUD 仪表盘」是典型 AI 模板语言；游戏官网的共性是全幅官方主视觉、巨型排版、原画优先、亮暗编辑节奏、硬边平面设计与克制的动效。
+- v2 的「科技/极客 + 寒霜终端」方向作废，仅保留项目冷蓝/暗金/星白色相与单人工作室的工程内容；不再使用终端仪表盘作为站点骨架。
+
+### 11.2 已落地的迁移
+
+- **新风格条目（美学库）**：`霜夜映画 · 电影感游戏官网`（style，ID `ba0eef17-55df-41f4-bc8e-48d76b075cb0`），含完整描述、生成提示词、负面提示词、14 个标签与首页预览图；通过宿主 API 的 create + setPreview 写入，并用 `aesthetic_library` 工具读回确认。
+- **设计令牌**（`site/src/styles/tokens.css`）：墨夜 `#050D17` / `#081522`、霜纸 `#EDF1F3`、墨字 `#0B1620`、星白 `#F4FBFF`、霜蓝 `#7FD4FF` 与 `#0C7FB7`、暗金 `#D9C59D`；字体新增思源宋体 SemiBold/Bold（字重 600/700）与 Bebas Neue，JetBrains Mono 仅用于代码/数据，霞鹜文楷用于诗篇引文；HFPoet 仍不使用。
+- **首页重构**（`site/tools/pages/home.mjs`）：4 张官方主视觉全幅轮播 + 巨型衬线标题 + 图注/箭头/圆点；ticker 细线速览；纸面故事区（诗篇 + 倾斜叠压插画）；深色章节展示台（点选五章切换大图、标题、描述、参数与链接）；纸面群像 4 张 3:4 肖像卡；官方插画拼贴网格；深色开发日志列表；纸面工作室 8 格大数字；全幅获取 CTA。
+- **次级页面**：统一纸面页头（超大衬线标题 + 裁切描边英文水印 + 16:6 官方插画横幅）；章节索引改为左右大卡；章节详情加剧情插画横幅；角色索引改为 3:4 高密度竖卡 + 硬边分段筛选；角色详情新增深色人物舞台（模糊头像底 + 方形头像 + 巨型姓名）；画廊 18 张自有插画/界面 + 4 占位；日志/获取/FAQ/致谢/404 统一新的纸面编辑语言。
+- **Splash 重做**（`site/src/styles/splash.css` + `core.mjs` + `app.js`）：官方主视觉缓慢推近 + 墨夜遮罩 + 细线展开 + 巨型衬线片名 + 英文片名；文案与实测数据来自 `facts.json`；逻辑仍为会话一次、`?splash=1` 重播、`?splash=0`/hash/减少动效跳过、任意键/点击跳过，2.4 秒自动结束并清理 `splash-on`。
+- **素材**：`site/tools/prepare_assets.py` 扩展为把 16 张官方剧情插画压成 1400px WebP，并重生成 27 张 420px 头像 WebP（共 45 条 manifest 记录）；未新造、未拼贴插画。
+- **字体子集**：`site/tools/subset_fonts.py` 加入思源宋体 SemiBold/Bold、Bebas Neue；每次 build 后按新页面用字重新子集（约 1.7MB 全部字体，OFL 文本并存）。
+- **导航**：顶部固定透明→墨色；一级项为 首页 / 游戏介绍（下拉：总览、玩法与系统） / 章节 / 角色与敌人 / 画廊 / 开发日志 / 工作室（下拉：关于、技术、FAQ、致谢） + 霜蓝获取方块 CTA；移动端全屏抽屉菜单。
+- **保留项**：禁用 `·` 与 `|` 的硬规则与守卫不变；占位符台账、release 状态驱动、单 JavaScript 数据真相（章节/角色/数字来自 game/data 构建期同步）、禁止裸 hex、HFPoet 禁用、Splash 仅首页、所有页面可静态无 JS 阅读核心内容。
+
+### 11.3 验证与真源
+
+- 站点守卫：**4319 项全部通过**；47 条路由与 404 在 `/Genshin_chess/` 子路径下均 200；主视觉轮播、章节展示台、画廊筛选 + 灯箱、角色筛选 10/17、剧透折叠、移动菜单、Splash 播放/跳过/不重播/次级页不播、404 均在浏览器实测；截图保存在本机 `_vendor/site_research/`（未提交）。
+- 调研与迁移细节（含五站逐站分析、共性十条、AI 味对照与页面映射表）见 [游戏官网设计学习_五站调研与Pages迁移.md](游戏官网设计学习_五站调研与Pages迁移.md)。
+- 已知限制：仍为静态插画 + CSS 动效，不含视频背景/3D/实时视差；真实截图、发行包、长文档案仍为占位；官网调研覆盖到 2027-01-01 的桌面版页面；线上 GitHub Pages 仍待用户在仓库 Settings → Pages 启用 GitHub Actions 源。
